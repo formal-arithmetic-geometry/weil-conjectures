@@ -11587,8 +11587,6 @@ public import WeilConjectures.AlgebraicGeometry.RationalP1.First.RationalP1First
 public import WeilConjectures.AlgebraicGeometry.RationalP1.FlatCoefficientExchange
 public import WeilConjectures.AlgebraicGeometry.RationalP1.FlatCoefficientPullbackCube
 public import WeilConjectures.AlgebraicGeometry.RationalP1.IntegralKernelKunneth
-public import WeilConjectures.AlgebraicGeometry.RationalP1.IntegralKernelKunnethTensorSquare
-public import WeilConjectures.AlgebraicGeometry.RationalP1.IntegralKernelKunnethTransport
 public import WeilConjectures.AlgebraicGeometry.RationalP1.IntegralKernelProjection
 public import WeilConjectures.AlgebraicGeometry.RationalP1.IntegralKernelScalarTrace
 public import WeilConjectures.AlgebraicGeometry.RationalP1.IntegralKernelSectionEvaluation
@@ -15766,6 +15764,7 @@ public import WeilConjectures.CategoryTheory.ProEtaleCoefficients.PreservesTotal
 public import WeilConjectures.CategoryTheory.ProEtaleCoefficients.RegularScalarExtensionMultiplication
 public import WeilConjectures.CategoryTheory.ProEtaleCoefficients.SectionActionInternal
 public import WeilConjectures.CategoryTheory.ProductShift.ProductCommShift
+public import WeilConjectures.CategoryTheory.Projection.KunnethPaths
 public import WeilConjectures.CategoryTheory.Projection.ProjectionFormulaArrows
 public import WeilConjectures.CategoryTheory.Projection.ProjectionFormulaBaseChangeNaturality
 public import WeilConjectures.CategoryTheory.Projection.ProjectionInternalHom
@@ -17720,6 +17719,7 @@ public import WeilConjectures.Mathlib.Algebra.Category.ModuleCat.EpiMono
 public import WeilConjectures.Mathlib.Algebra.Category.ModuleCat.ExtendScalars
 public import WeilConjectures.Mathlib.Algebra.Category.ModuleCat.FilteredColimits
 public import WeilConjectures.Mathlib.Algebra.Category.ModuleCat.FiniteProjectiveResolution
+public import WeilConjectures.Mathlib.Algebra.Category.ModuleCat.Limits
 public import WeilConjectures.Mathlib.Algebra.Category.ModuleCat.Monoidal.Adjunction
 public import WeilConjectures.Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
 public import WeilConjectures.Mathlib.Algebra.Category.ModuleCat.Monoidal.DualFinite

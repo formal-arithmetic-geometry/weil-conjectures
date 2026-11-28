@@ -145,7 +145,7 @@ private theorem kernel_section_evaluation_core
 /-- Evaluating a kernel arrow `α` on the projective diagonal: the direct image of the first
 kernel insertion followed by the terminal first-projection functional of `t` is the direct
 image of `M ◁ (support ≫ R₁ α ≫ t)` between unitors. -/
-theorem kernel_section_evaluation
+theorem integralKernel_section_evaluation
     (Λ : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})
     [MonObj Λ] [IsCommMonObj Λ]
     (Y : Scheme.{u})

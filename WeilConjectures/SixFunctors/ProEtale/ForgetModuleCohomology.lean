@@ -10,6 +10,7 @@ public import WeilConjectures.CategoryTheory.Abelian.RightDerived.Comp
 public import WeilConjectures.CategoryTheory.DerivedCategory.RightDerivedFunctor.CompExact
 public import WeilConjectures.CategoryTheory.Sites.SheafComposeMonoidal
 public import WeilConjectures.Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
+public import WeilConjectures.Mathlib.Algebra.Category.ModuleCat.Limits
 public import WeilConjectures.SixFunctors.Etale.UpperLowerStar.ExtendScalars
 public import WeilConjectures.SixFunctors.ProEtale.Comparison.LowerStarAcyclic
 
@@ -50,12 +51,6 @@ instance : (sheafForget₂ Λ X).Additive where
     apply Sheaf.hom_ext
     ext U x
     rfl
-
-instance : PreservesFiniteLimits (forget₂ (ModuleCat.{u + 1} Λ) AddCommGrpCat.{u + 1}) where
-  preservesFiniteLimits _ := ⟨fun {_} ↦ inferInstance⟩
-
-instance : PreservesFiniteColimits (forget₂ (ModuleCat.{u + 1} Λ) AddCommGrpCat.{u + 1}) where
-  preservesFiniteColimits _ := ⟨fun {_} ↦ inferInstance⟩
 
 /-- The forgetful functor to abelian sheaves preserves finite limits, limits of sheaves being
 computed on sections. -/

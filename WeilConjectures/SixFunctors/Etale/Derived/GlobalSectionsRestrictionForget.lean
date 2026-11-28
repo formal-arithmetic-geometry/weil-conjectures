@@ -9,6 +9,7 @@ public import WeilConjectures.AlgebraicGeometry.ModuleAbelianCoefficientComparis
 public import WeilConjectures.CategoryTheory.DerivedCategory.MapDerivedCategoryMate
 public import WeilConjectures.CategoryTheory.DerivedCategory.RightDerivedFunctor.BaseChange
 public import WeilConjectures.CategoryTheory.DerivedCategory.RightDerivedFunctor.KInjective
+public import WeilConjectures.Mathlib.Algebra.Category.ModuleCat.Limits
 public import WeilConjectures.SixFunctors.Etale.Derived.GlobalSectionsRestrictionBasic
 public import WeilConjectures.SixFunctors.Etale.Derived.UnitLerayQuotient
 
@@ -74,16 +75,6 @@ lemma rightDerivedFunctorUnit_app_comp_globalSectionsRestriction (A : Type*)
   erw [CategoryTheory.Functor.map_id, Category.comp_id]
 
 variable (Λ : Type (u + 1)) [CommRing Λ]
-
-/-- The forgetful functor from `Λ`-modules to abelian groups preserves finite limits. -/
-instance preservesFiniteLimits_forget₂_moduleCat :
-    PreservesFiniteLimits (forget₂ (ModuleCat.{u + 1} Λ) AddCommGrpCat.{u + 1}) where
-  preservesFiniteLimits _ := ⟨fun {_} ↦ inferInstance⟩
-
-/-- The forgetful functor from `Λ`-modules to abelian groups preserves finite colimits. -/
-instance preservesFiniteColimits_forget₂_moduleCat :
-    PreservesFiniteColimits (forget₂ (ModuleCat.{u + 1} Λ) AddCommGrpCat.{u + 1}) where
-  preservesFiniteColimits _ := ⟨fun {_} ↦ inferInstance⟩
 
 /-- Global sections commute with forgetting the module structure:
 `Γ(X, -) ⋙ forget ≅ S_X ⋙ Γ(X, -)`. -/

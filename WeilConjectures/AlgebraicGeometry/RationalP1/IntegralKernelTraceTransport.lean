@@ -521,7 +521,7 @@ local macro "kernelAmbientInverse%" Λ:term:max Y:term:max M:term:max hb:term:ma
 /-- Transport of the first terminal trace functional, assuming the scalar trace square `ht` and
 the Künneth paths `hk`: the direct image of the inverse exchange tail followed by a normalized
 counit component is the first terminal functional. -/
-theorem kernel_first_trace_transport
+theorem integralKernel_first_trace_transport
     (Λ : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})
     [MonObj Λ] [IsCommMonObj Λ] (Y : Scheme.{u})
     (L : ∀ X : Scheme.{u}, Modules Λ X) (d : Diagram Λ Y L)

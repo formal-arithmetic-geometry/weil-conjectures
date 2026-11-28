@@ -85,7 +85,7 @@ private theorem kernel_ambient_contraction
           d.support₁.hom ≫ d.R₁.R.map d.delta ≫ d.trace₁ ≫
           (singleUnitIso Λ (ProjectiveLine Y)).hom)) ≫ (ρ_ M).hom) := by
   obtain ⟨hb, hp, hunit⟩ := unit_factorization_generic Λ Y L d e M u hu
-  have htransport := kernel_first_trace_transport Λ Y L d e M v hv hb hp h₁ ht hk
+  have htransport := integralKernel_first_trace_transport Λ Y L d e M v hv hb hp h₁ ht hk
   let N := ((DerivedCategory.singleFunctor (Modules Λ (diagonalSurface Y)) 0).obj
     (L (diagonalSurface Y))) ⟦(2 : ℤ)⟧
   let R := moduleObjectDerivedPushforward Λ (ProjectiveLine Y ↘ Y)
@@ -121,7 +121,7 @@ private theorem kernel_ambient_contraction
     _ = R.map a ≫ firstTerminalFunctional Λ Y L
         d M N d.trace₁ h₁ :=
       congrArg (fun f => R.map a ≫ f) ht'
-    _ = _ := kernel_section_evaluation Λ Y L d
+    _ = _ := integralKernel_section_evaluation Λ Y L d
       M N d.delta d.trace₁ h₁
 
 section TateLine
@@ -246,15 +246,15 @@ theorem integralKernel_first_ambient_formula
     (L (diagonalSurface Y))) ⟦(2 : ℤ)⟧
   have hline : constantModelBoundedConstructible Λ (diagonalSurface Y) N :=
     integralTwistShift_constantModelBoundedConstructible ℓ E (diagonalSurface Y)
-  have h₁ := integral_kernel_projection_isIso ℓ E k (firstProjection Y) M N hM
+  have h₁ := integralKernel_projection_isIso ℓ E k (firstProjection Y) M N hM
     (fun Q _ hQ ↦ hQ _ hline)
-  have hscalar := integral_kernel_scalar_trace ℓ E Y δ family reference hY hP
+  have hscalar := integralKernel_scalar_trace ℓ E Y δ family reference hY hP
   have h := kernel_ambient_contraction
     (Profinite.padicIntegersRingObj ℓ E.val) Y
     (fun X ↦ spIntegralTwist X ℓ E) (family.integral E) _
     M u hu v hv h₁ (by with_unfolding_all exact hscalar) (by
       section_evaluation_exact
-        (kernel_native_kunneth (Profinite.padicIntegersRingObj ℓ E.val) Y M))
+        (integralKernel_native_kunneth (Profinite.padicIntegersRingObj ℓ E.val) Y M))
   exact h
 
 end AlgebraicGeometry.ProEtale.CondensedRing.IntegralRestriction

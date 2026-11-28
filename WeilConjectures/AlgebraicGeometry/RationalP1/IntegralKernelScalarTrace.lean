@@ -45,7 +45,7 @@ attribute [local semireducible] traceTate
 /-- For a family with a completed reference, the first integral trace of the diagonal family is
 the pullback of the integral trace of `ℙ¹_Y → Y` along the second projection, via the
 first trace exchange. -/
-theorem integral_kernel_scalar_trace
+theorem integralKernel_scalar_trace
     (l : ℕ) [Fact l.Prime] (E : PadicAlgCl.FiniteIntermediateField l)
     (Y : Scheme.{u})
     [∀ x : Y, Invertible (l : Y.residueField x)]

@@ -27,7 +27,7 @@ open DiagonalCoefficients CondensedRing
 /-- Over `𝒪_E`, the projection map `M ⊗ Rf_* N ⟶ Rf_*(f^* M ⊗ N)` of a proper morphism is an
 isomorphism when `M` and `N` lie in the localizing closure of the constant-model bounded
 constructible objects. -/
-theorem integral_kernel_projection_isIso
+theorem integralKernel_projection_isIso
     (l : ℕ) [Fact l.Prime] (E : PadicAlgCl.FiniteIntermediateField l)
     (k : Type u) [Field k] [Fact (ringChar k).Prime] [Fact (ringChar k ≠ l)]
     {X S : Scheme.{u}} [X.Over (Spec (.of k))] [S.Over (Spec (.of k))]
