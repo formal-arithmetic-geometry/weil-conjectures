@@ -599,6 +599,7 @@ by
   unfold pbcIsoAmbientScalarComparison
   exact (pbcIsoAmbientScalarComparison_exists l Ω e h).exists.choose_spec P
 
+omit [IsAlgClosure ℚ_[l] Ω] [IsNoetherian T] in
 private theorem ambient_coherence (h : E ≤ F) (k : F ≤ G)
     (K : pbcAmbientStage l Ω T E) :
     (pbcIsoAmbientPullback e.asIso.hom (pbcStageDatum.{u} l Ω G)).map
@@ -708,6 +709,7 @@ private theorem rational_comparison_normalization (h : E ≤ F)
   erw [Category.id_comp, (pbcScalarExtension l Ω T hdim hl h).map_id,
     Category.id_comp, Iso.inv_hom_id_app, Category.comp_id]
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem rational_comparison_normalization_full (h : E ≤ F)
     (K : pbcIntegralStage l Ω T E) :
     (pbcIsoRationalScalarComparison l Ω e hdim hl h).hom.app

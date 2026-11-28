@@ -60,6 +60,7 @@ variable (l : ℕ) [Fact l.Prime]
 set_option hygiene false in
 local notation "𝓉 " E:max => fdCoefficientTransport l (pbcFiniteField.{u} l Ω E) T
 
+omit [AlgebraicGeometry.IsNoetherian T] in
 /-- Chain-level unit equation of the ordinary transport comparison. -/
 private theorem ordinary_unit_chain (E : Padic.FiniteCoefficientFields l Ω)
     (o : FdOrdinaryScalarTransport l Ω T (le_refl E))

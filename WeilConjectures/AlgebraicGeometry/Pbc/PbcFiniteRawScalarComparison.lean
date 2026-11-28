@@ -164,6 +164,7 @@ private theorem rawScalar_integralTensor :
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+omit [IsAlgClosure ℚ_[l] Ω] in
 /-- The two finite-field scalar constructions have a unique integral-normalized
 comparison. HEq retains the canonical equality of the quotient-normalized
 coefficient maps and hence of their actual derived tensor objects. -/

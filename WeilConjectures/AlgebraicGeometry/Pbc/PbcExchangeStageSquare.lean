@@ -230,6 +230,7 @@ theorem pbcScalarIntegralComparison_hom_app_ne (h : E ≤ F) (hEF : E ≠ F)
   exact Functor.congr_obj (pbcRationalScalarExtension_exists l Ω T hdim hl h).exists.choose_spec K
 
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 /-- For distinct stages every inverse component of the scalar/integral comparison is an
 `eqToHom`. -/
 theorem pbcScalarIntegralComparison_inv_app_ne (h : E ≤ F) (hEF : E ≠ F)

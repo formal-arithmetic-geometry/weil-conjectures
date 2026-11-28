@@ -386,6 +386,7 @@ theorem commonClass_false_iff (W : Base k) (n : ℤ) (K : pbcQbarCategory l Qbar
   unfold commonClass
   exact Iff.rfl
 
+omit [IsAlgClosure ℚ_[l] Qbar] in
 /-- Finite scalar extension between stages preserves the finite-stage aisles. -/
 theorem rationalLE_stageExtension (W : Base k) {L L' : Padic.FiniteCoefficientFields l Qbar}
     (h : L ≤ L') (n : ℤ) (M : pbcStageCategory l Qbar W.scheme L)
@@ -401,6 +402,7 @@ theorem rationalLE_stageExtension (W : Base k) {L L' : Padic.FiniteCoefficientFi
       ⟨((stages l Qbar W).T h).mapIso e ≪≫ (pbcScalarIntegralComparison l Qbar W.scheme
         (baseDimension W).out (basePrimeUnit l W).out h).app K⟩⟩
 
+omit [IsAlgClosure ℚ_[l] Qbar] in
 /-- Finite scalar extension between stages preserves the finite-stage coaisles. -/
 theorem rationalGE_stageExtension (W : Base k) {L L' : Padic.FiniteCoefficientFields l Qbar}
     (h : L ≤ L') (n : ℤ) (M : pbcStageCategory l Qbar W.scheme L)

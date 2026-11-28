@@ -515,6 +515,7 @@ private abbrev rationalizeIntegralFamily
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem rationalizeIntegralFamily_beta
     (A : StageSystem.Morphism (integralStageSystem l Ω T dT.out iT.out)
       (integralStageSystem l Ω S dS.out iS.out))
@@ -562,6 +563,7 @@ set_option backward.isDefEq.respectTransparency.types false in
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem rationalPushFamily_phi (f : T ⟶ S)
     (pres : ∀ (E : Padic.FiniteCoefficientFields l Ω) (K : pbcIntegralStage l Ω T E),
       PbcIsBoundedConstructibleComplete S (pbcStageDatum.{u} l Ω E)

@@ -855,6 +855,7 @@ private theorem pbcCompleteIntegralInclusion_associator (h : E ≤ F) (k : F ≤
   apply coefficientFullSubcategory_hom_heq _ hx hy
   exact (heq_of_eq hc).trans ha.symm
 
+omit [IsNoetherian W] hDim hInv in
 private theorem pbcCompleteRaw_factor (h : E ≤ F) (hne : E ≠ F) :
     pbcAmbientCompleteLocalization l Ω W E ⋙ pbcAmbientCompleteRawTransition l Ω W h =
       pbcAmbientCompleteIntegralTransition l Ω W h ⋙
@@ -1038,6 +1039,7 @@ private theorem pbcCompleteRawAssociator_integral (h : E ≤ F) (k : F ≤ G)
     (by delta pbcAmbientCompleteRawAssociator
         exact (pbcAmbientCompleteRawAssociator_exists l Ω W h k).exists.choose_spec) K
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem pbcConstructibleRawAssociator_integral (h : E ≤ F) (k : F ≤ G)
     (he : E ≠ F) (hf : F ≠ G) (hg : E ≠ G) (K : pbcIntegralStage l Ω W E) :
     HEq ((pbcScalarAssociator l Ω W hDim.out hInv.out h k).hom.app
