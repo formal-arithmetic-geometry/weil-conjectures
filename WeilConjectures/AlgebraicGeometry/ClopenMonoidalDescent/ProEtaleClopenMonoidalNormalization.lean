@@ -54,19 +54,19 @@ namespace AlgebraicGeometry.Scheme.ProEt.ClopenMonoidalDescent
 instance modulesAbelian {X : Scheme.{t}}
     (R : Sheaf (topology X) CommRingCat.{max u (t + 1)}) :
     Abelian (clopenTensorModules.{t, u} R) :=
-  ClopenLocalization.modulesAbelian.{t, max u (t + 1), u, 0} _
+  ClopenLocalization.modulesAbelian.{t, max u (t + 1), u} _
 
 /-- Exact restriction preserves finite limits. -/
 instance restrictionLimits {X Y : Scheme.{t}} (j : Y ⟶ X) [IsOpenImmersion j]
     (R : Sheaf (topology X) CommRingCat.{max u (t + 1)}) :
     PreservesFiniteLimits (clopenTensorRestriction.{t, u} j R) :=
-  ClopenLocalization.restrictionLimits.{t, max u (t + 1), u, 0} j _
+  ClopenLocalization.restrictionLimits.{t, max u (t + 1), u} j _
 
 /-- Exact restriction preserves finite colimits. -/
 instance restrictionColimits {X Y : Scheme.{t}} (j : Y ⟶ X) [IsOpenImmersion j]
     (R : Sheaf (topology X) CommRingCat.{max u (t + 1)}) :
     PreservesFiniteColimits (clopenTensorRestriction.{t, u} j R) :=
-  ClopenLocalization.restrictionColimits.{t, max u (t + 1), u, 0} j _
+  ClopenLocalization.restrictionColimits.{t, max u (t + 1), u} j _
 
 /-- Standard unbounded localization in the fixed module universe. -/
 instance hasDerived {X : Scheme.{t}}
