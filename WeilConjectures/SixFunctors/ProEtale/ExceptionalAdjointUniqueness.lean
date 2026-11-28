@@ -134,7 +134,7 @@ end Admissibility
 section AbelianVariety
 
 variable (Λ : Type (u + 1)) [Field Λ] {k : Type u} [Field k] [IsAlgClosed k]
-  (E : Over (Spec (.of k))) [GrpObj E] [IsAbelianVariety E]
+  (E : Over (Spec (.of k))) [IsAbelianVariety E]
 
 /-- For an elliptic curve (more generally an abelian variety of positive dimension) over an
 algebraically closed field, the structure morphism carries no admissibility datum, since it does

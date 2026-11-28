@@ -1084,7 +1084,7 @@ attribute [-instance] MateModel.fixedSmall MateModel.fixedSheafify
   MateModel.fixedLocallyBijective MateModel.fixedDerived
 
 attribute [local irreducible] scalarReductionExistence scalarReductionDerivedExistence
-  integralReductionExistence integralReductionDerivedExistence constantSheaf
+  integralReductionExistence constantSheaf
   completedIntegralCoefficientSheafUnrestricted HasDerivedCategory.standard
 
 attribute [local implicit_reducible] completedIntegralCommRingSheaf

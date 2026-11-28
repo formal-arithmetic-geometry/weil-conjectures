@@ -60,12 +60,12 @@ variable {Λ : Type} [NormedField Λ] [IsUltrametricDist Λ] {T : Type*} [Topolo
   {κ ι : Type*} [Fintype κ]
   [Fintype ι]
 
--- `Fintype κ` is a section instance; replacing it by `Finite κ` would change the statement
-set_option linter.unusedFintypeInType false in
-omit [IsUltrametricDist Λ] in
+omit [IsUltrametricDist Λ] [Fintype κ] in
+variable [Finite κ] in
 /-- The rank of a matrix of continuous functions is lower semicontinuous. -/
 lemma isOpen_setOf_le_rank_field (M : Matrix κ ι (fieldFunctions Λ T)) (j : ℕ) :
     IsOpen {t | j ≤ (M.map (fieldFunctionsEval t)).rank} := by
+  have := Fintype.ofFinite κ
   have : {t | j ≤ (M.map (fieldFunctionsEval t)).rank} =
       ⋃ (e₁ : Fin j → κ) (e₂ : Fin j → ι), {t | (M.submatrix e₁ e₂).det.1 t ≠ 0} := by
     ext t

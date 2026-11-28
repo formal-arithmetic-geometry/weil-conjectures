@@ -47,8 +47,7 @@ attribute [-instance] SemilinearSections.hasDerived SemilinearSections.moduleAbe
 variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
   [Algebra ℚ_[l] E] [FiniteDimensional ℚ_[l] E]
 
-attribute [local irreducible] coefficientFiniteQuotientExistence
-  coefficientFiniteQuotientDerivedExistence coefficientFiniteQuotientModel
+attribute [local irreducible] coefficientFiniteQuotientModel
   coefficientFiniteQuotientExtension coefficientFiniteQuotientUnitSection
   SheafOfModules.monoidalCategory scalarReductionExistence scalarReductionDerivedExistence
   scalarReductionExtension coefficientFiniteQuotientDerived HasDerivedCategory.standard

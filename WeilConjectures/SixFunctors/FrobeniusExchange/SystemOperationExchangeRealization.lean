@@ -979,8 +979,6 @@ variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
 
 include hl xo yo xft xqc yft yqc fo
 
--- `hl`, `xo` and `yo` stay in the signature so that all operations share one argument list.
-set_option linter.unusedSectionVars false in
 /-- The integral direct-image construction is the recorded Roos object. -/
 theorem directImage_roos (K : sfIntegralConstructibleCategory l E X) :
     ∃ hprod : HasProduct (sfDirectImageTerm l E f K.obj),

@@ -388,7 +388,7 @@ noncomputable def completedScalarRoosEndomorphism
     (K := fun n ↦ ((integralScalarTowerFunctor l E L ι Y).obj P).obj (op n))
     (integralOperationsTowerStep ((integralScalarTowerFunctor l E L ι Y).obj P))
 
-attribute [local irreducible] completedScalarChangeData integralScalarReductionWitness
+attribute [local irreducible] completedScalarChangeData
 
 private theorem completedScalarResidue (n : ℕ) :
     completedCoefficientMap l E L ι Y ≫

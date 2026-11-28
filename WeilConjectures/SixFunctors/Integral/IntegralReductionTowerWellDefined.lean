@@ -54,7 +54,6 @@ namespace WeilConjectures
 attribute [local irreducible] completedIntegralCoefficientSheafUnrestricted
   scalarReductionExistence scalarReductionDerivedExistence
   unrestrictedIntegralReductionExistence integralReductionExistence
-  integralReductionDerivedExistence
   unrestrictedTowerUnit unrestrictedTowerTransition unrestrictedTowerResolutionIso
   unrestrictedTowerFiniteComparison unrestrictedTowerComparison
 

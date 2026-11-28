@@ -104,7 +104,6 @@ variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
   [Algebra ℚ_[l] E] [FiniteDimensional ℚ_[l] E]
 
 attribute [local irreducible] scalarReductionExistence scalarReductionDerivedExistence
-  coefficientFiniteQuotientExistence coefficientFiniteQuotientDerivedExistence
   coefficientFiniteQuotientModel coefficientFiniteQuotientUnitSection
   SheafOfModules.monoidalCategory scalarReductionExtension
   coefficientFiniteQuotientExtension coefficientSequenceEvaluation

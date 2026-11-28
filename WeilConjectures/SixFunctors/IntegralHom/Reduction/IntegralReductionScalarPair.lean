@@ -28,7 +28,7 @@ universe d t u
 open CategoryTheory CategoryTheory.Limits SheafOfModules
 namespace WeilConjectures.IntegralHom
 attribute [local irreducible] scalarReductionExistence scalarReductionDerivedExistence
-  integralReductionExistence integralReductionDerivedExistence HasDerivedCategory.standard
+  integralReductionExistence HasDerivedCategory.standard
   completedIntegralCoefficientSheafUnrestricted constantSheaf
 
 variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]

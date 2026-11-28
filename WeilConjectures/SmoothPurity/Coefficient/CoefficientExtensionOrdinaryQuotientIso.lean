@@ -75,8 +75,8 @@ attribute [local irreducible] HasDerivedCategory.standard integralScalarReductio
   constantSheaf coefficientSequenceTransition coefficientSequenceEvaluation
   completedIntegralCoefficientSheafUnrestricted
   scalarReductionExistence scalarReductionDerivedExistence unrestrictedIntegralReductionExistence
-  coefficientFiniteQuotientExtension coefficientFiniteQuotientExistence
-  coefficientFiniteQuotientDerivedExistence coefficientFiniteQuotientDerived
+  coefficientFiniteQuotientExtension
+  coefficientFiniteQuotientDerived
 section GenericAssociation
 variable {A B C : Type*} [Category A] [Category B] [Category C]
   {F : A ⥤ B} {G : B ⥤ C} {H : A ⥤ C}

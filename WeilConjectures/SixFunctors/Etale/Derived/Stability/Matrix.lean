@@ -383,7 +383,7 @@ theorem torAmplitudeIn_preservation [QuasiCompact f] [HasCompactification f]
     fun m hm a b c d K M hK hKt hM hMt ↦
       torAmplitudeIn_derivedHom Λ aX m hm a b c d hK hKt hM hMt,
     fun a b c d K M hK hKt hKd hM hMt ↦
-      torAmplitudeIn_derivedHom_of_isDualizable Λ aX a b c d hK hKt hKd hM hMt,
+      torAmplitudeIn_derivedHom_of_isDualizable Λ a b c d hK hKt hKd hM hMt,
     exists_constructibleTorAmplitudeIn_rightDerivedUpperShriek_of_topologicalKrullDim_le Λ aY f,
     fun d hd a b K hK hKt ↦ torAmplitudeIn_verdierDual Λ aX d hd a b hK hKt,
     fun K hK ↦ ⟨constructibleFiniteTor_verdierDual Λ aX hK,
@@ -450,7 +450,7 @@ theorem boundedConstructible_derivedHom_mapDerivedCategory_of_isDualizable {k : 
       (boundedConstructible_comparisonUpperStar_mapDerivedCategory_obj
         (Etale.boundedConstructible_derivedHom Λ aX a b c d hK hKt hM hMt)),
     (torAmplitudeIn _ X _ _).prop_of_iso e (torAmplitudeIn_mapDerivedCategory Λ
-      (Etale.torAmplitudeIn_derivedHom_of_isDualizable Λ aX a b c d hK hKt hKd hM hMt))⟩
+      (Etale.torAmplitudeIn_derivedHom_of_isDualizable Λ a b c d hK hKt hKd hM hMt))⟩
 
 /-- Preservation results and their actual hypotheses,
 the entries over `k = 𝔽̄_p`.

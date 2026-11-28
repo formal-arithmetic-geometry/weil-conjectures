@@ -73,7 +73,7 @@ def leg (η : regularComplex l L Y ⟶
   inclusion l E L ι Y η ≫ Pi.π (fun m : ℕ ↦ (tower l E L ι Y).obj (op m)) n
 
 -- The pure-tensor and functor APIs below do not need the existence witnesses unfolded.
-attribute [local irreducible] integralScalarReductionWitness scalarReductionExistence
+attribute [local irreducible] scalarReductionExistence
   scalarReductionDerivedExistence unrestrictedIntegralReductionExistence
 
 private theorem transition_locallySurjective (n : ℕ) :

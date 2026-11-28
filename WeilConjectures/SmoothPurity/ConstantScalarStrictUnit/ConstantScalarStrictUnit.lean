@@ -859,7 +859,6 @@ private theorem regular_scalar_strict_unit_finite_multiplication :
           finiteComplexIso_tmul l E Y L ι n (op V)
             ((integralCoefficientSheafTransition l L Y n).hom.app (op V) z) 1)
 
-attribute [local irreducible] integralScalarReductionWitness
 
 private theorem regular_scalar_strict_unit_finite_derived :
     finiteDerivedComputation l E Y L ι := by

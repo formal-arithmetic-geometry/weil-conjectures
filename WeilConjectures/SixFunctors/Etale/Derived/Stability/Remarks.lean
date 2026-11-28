@@ -385,7 +385,7 @@ theorem torAmplitudeIn_derivedHom_scope [IsAlgClosed k] [Nontrivial Λ] [HasTate
   exact ⟨fun m hm a b c d K M hK hKt hM hMt ↦
       torAmplitudeIn_derivedHom Λ aX m hm a b c d hK hKt hM hMt,
     fun a b c d K M hK hKt hKd hM hMt ↦
-      torAmplitudeIn_derivedHom_of_isDualizable Λ aX a b c d hK hKt hKd hM hMt,
+      torAmplitudeIn_derivedHom_of_isDualizable Λ a b c d hK hKt hKd hM hMt,
     not_forall_torAmplitudeIn_derivedHom Λ⟩
 
 end Finite

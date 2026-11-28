@@ -76,8 +76,6 @@ abbrev integralTensorW (E : Index l (PadicAlgCl l)) :=
       (Coefficient.{u} l (PadicAlgCl l) E)))
     (sfIntegralConstructibleCategory l (Coefficient.{u} l (PadicAlgCl l) E) X)
 
--- Keep the section instances as hypotheses of this public statement.
-set_option linter.unusedSectionVars false in
 /-- The tensor-Hom rationalization is the Verdier localization at torsion. -/
 @[instance] theorem integralTensor_localization (E : Index l (PadicAlgCl l)) :
     (stageLocalization l X E).IsLocalization (integralTensorW l X E) := by

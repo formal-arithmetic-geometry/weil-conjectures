@@ -35,8 +35,7 @@ set_option backward.isDefEq.respectTransparency.types true
 variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
   [Algebra ℚ_[l] E] [FiniteDimensional ℚ_[l] E] (W : Scheme.{t})
 
-attribute [local irreducible] coefficientFiniteQuotientExistence
-  coefficientFiniteQuotientDerivedExistence coefficientFiniteQuotientModel
+attribute [local irreducible] coefficientFiniteQuotientModel
   coefficientFiniteQuotientExtension coefficientFiniteQuotientUnitSection
   SheafOfModules.monoidalCategory scalarReductionExistence scalarReductionDerivedExistence
   scalarReductionExtension coefficientFiniteQuotientDerived HasDerivedCategory.standard

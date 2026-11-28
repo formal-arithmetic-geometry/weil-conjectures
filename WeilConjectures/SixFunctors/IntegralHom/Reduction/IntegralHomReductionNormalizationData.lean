@@ -52,7 +52,7 @@ attribute [local irreducible] SheafOfModules.monoidalCategory
 namespace WeilConjectures.IntegralHom
 
 attribute [local irreducible] scalarReductionExistence scalarReductionDerivedExistence
-  integralReductionExistence integralReductionDerivedExistence
+  integralReductionExistence
   HasDerivedCategory.standard completedIntegralCoefficientSheafUnrestricted constantSheaf
 
 universe c₁ v₁ r w₁ e ve

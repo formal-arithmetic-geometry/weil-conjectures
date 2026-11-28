@@ -67,9 +67,7 @@ section Finiteness
 variable {K : Type u} [Field K] [IsAlgClosed K] {X Y : Scheme.{u}}
   (s : Y ⟶ Spec (.of K)) (f : X ⟶ Y)
 
--- The statement keeps the standing hypothesis that `K` is algebraically closed; the comparison
--- with module objects over `ℚ̲̄_ℓ` only uses that `ℓ` is invertible in `K`.
-set_option linter.unusedSectionVars false in
+omit [IsAlgClosed K] in
 /-- **Finiteness for the derived pushforward of a constructible `ℓ`-adic sheaf, affine case**:
 over an algebraically closed field of characteristic `≠ ℓ`, the derived pushforward `Rg_* F` of a
 constructible `ℓ`-adic sheaf along a morphism `g` locally of finite type between affine schemes,

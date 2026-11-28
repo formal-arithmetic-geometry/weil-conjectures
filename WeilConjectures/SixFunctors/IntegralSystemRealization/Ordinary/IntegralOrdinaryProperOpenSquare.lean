@@ -377,14 +377,55 @@ private theorem raw_lambda_coefficient_square
     (by simpa only [δ₃, δ₄, Category.assoc] using! h₃) h₄
   simpa only [initialCoefficient, finalCoefficient] using! ht
 
--- Infer the dependent function type from the abstract application. An explicit
--- normalized type would force conversion of entire chosen derived categories.
-set_option linter.defProp false in
-@[irreducible] private def lambda_from_raw
+private theorem lambda_from_raw
     (o : Operations l E) (a : AmbientModels l E o)
     {U V W Z : Scheme.{u}} (k : U ⟶ V) (r : U ⟶ W) (p : V ⟶ Z) (i : W ⟶ Z)
     [IsOpenImmersion k] [IsOpenImmersion i] [QuasiCompact k] [QuasiCompact i]
-    [IsProper r] [IsProper p] (h : k ≫ p = r ≫ i) (L : Integral l E U) :=
+    [IsProper r] [IsProper p] (h : k ≫ p = r ≫ i) (L : Integral l E U) :
+    type_of% (
+      let s := ProEtale.StrictTower.squareLift k r p i h
+      let b := pullback.fst p i
+      let q := pullback.snd p i
+      let hs : properOpenLambda l E o a.compositors a.openComparisons k r p i h =
+          lambdaIso (Operations.shriek l E o k) (Operations.push l E o p)
+            (pull l E i) (pull l E b) (Operations.push l E o q)
+            (Operations.shriek l E o s) (Operations.push l E o s)
+            (Operations.push l E o (s ≫ q)) (Operations.push l E o r)
+            (cartesianConjugate l E o a.compositors a.openComparisons p i)
+            (restrictFactor l E o a.compositors a.openComparisons k r p i h)
+            (a.openComparisons.clopen s) (a.compositors.pushComp l E s q)
+            (eqToIso (congrArg (Operations.push l E o) (pullback.lift_snd k r h))) := by
+        unfold properOpenLambda lambdaIso
+        rfl
+      lambda_square
+        (A := nativeIntegral l E U) (B := nativeIntegral l E V)
+        (C := nativeIntegral l E Z) (D := nativeIntegral l E W)
+        (H := nativeIntegral l E (pullback p i))
+        (A' := nativeSystem l E U) (B' := nativeSystem l E V)
+        (C' := nativeSystem l E Z) (D' := nativeSystem l E W)
+        (H' := nativeSystem l E (pullback p i))
+        (calculus l E W).reduction (calculus l E U).reduction
+        (ringedOpen l E k) (ringedPush l E p) (ringedPull l E i)
+        (ringedPull l E b) (ringedPush l E q) (ringedOpen l E s) (ringedPush l E s)
+        (ringedPush l E (s ≫ q)) (ringedPush l E r)
+        (ringedCartesianConjugate l E a.ringedModels a.ringedOpenComparisons p i)
+        (ringedRestrictFactor l E a.ringedModels a.ringedOpenComparisons k r p i h)
+        (a.ringedOpenComparisons.clopen s) (ringedPushComp l E s q)
+        (eqToIso (congrArg (ringedPush l E) (pullback.lift_snd k r h)))
+        (Operations.shriek l E o k) (Operations.push l E o p) (pull l E i)
+        (pull l E b) (Operations.push l E o q)
+        (Operations.shriek l E o s) (Operations.push l E o s)
+        (Operations.push l E o (s ≫ q)) (Operations.push l E o r)
+        (cartesianConjugate l E o a.compositors a.openComparisons p i)
+        (restrictFactor l E o a.compositors a.openComparisons k r p i h)
+        (a.openComparisons.clopen s) (a.compositors.pushComp l E s q)
+        (eqToIso (congrArg (Operations.push l E o) (pullback.lift_snd k r h)))
+        (ringedProperOpenLambda l E a.ringedModels a.ringedOpenComparisons k r p i h)
+        (properOpenLambda l E o a.compositors a.openComparisons k r p i h)
+        (ringed_lambda_iso l E o a k r p i h) hs
+        L
+        (initialCoefficient l E o a k p i L)
+        (finalCoefficient l E o a.realizationModel r L)) :=
   let s := ProEtale.StrictTower.squareLift k r p i h
   let b := pullback.fst p i
   let q := pullback.snd p i

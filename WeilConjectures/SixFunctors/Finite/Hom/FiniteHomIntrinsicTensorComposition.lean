@@ -45,7 +45,6 @@ open CategoryTheory.Functor CategoryTheory.Limits Opposite
 attribute [local irreducible] constantSheaf
 attribute [local irreducible] CoefficientClosedStructure.tensor
   SheafOfModules.monoidalCategory coefficientTotalTensor coefficientTensorGenerator
-  coefficientFiniteQuotientExistence coefficientFiniteQuotientDerivedExistence
   coefficientFiniteQuotientExtension coefficientFiniteQuotientDerived
   DerivedCategory _root_.instCategoryDerivedCategory DerivedCategory.Q DerivedCategory.Qh
   HasDerivedCategory.standard SheafOfModules.instPreadditive
