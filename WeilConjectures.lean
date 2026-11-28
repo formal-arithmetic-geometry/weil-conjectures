@@ -4248,6 +4248,7 @@ public import WeilConjectures.AlgebraicGeometry.DerivedDirectImageTruncatedCopro
 public import WeilConjectures.AlgebraicGeometry.DerivedDirectImageUniformAffineTruncation
 public import WeilConjectures.AlgebraicGeometry.DerivedDirectImageUniformTruncationBound
 public import WeilConjectures.AlgebraicGeometry.DerivedEtaleCohomologyLimit
+public import WeilConjectures.AlgebraicGeometry.DerivedEtaleCohomologyLimitElementwise
 public import WeilConjectures.AlgebraicGeometry.DerivedEtaleCohomologyPullbackLaws
 public import WeilConjectures.AlgebraicGeometry.DerivedExactStructures
 public import WeilConjectures.AlgebraicGeometry.DerivedExchangeBoundedComparison
@@ -11585,6 +11586,11 @@ public import WeilConjectures.AlgebraicGeometry.RationalP1.First.RationalP1First
 public import WeilConjectures.AlgebraicGeometry.RationalP1.First.RationalP1FirstTraceTransportCounitExpandedForDiagram
 public import WeilConjectures.AlgebraicGeometry.RationalP1.FlatCoefficientExchange
 public import WeilConjectures.AlgebraicGeometry.RationalP1.FlatCoefficientPullbackCube
+public import WeilConjectures.AlgebraicGeometry.RationalP1.IntegralKernelKunneth
+public import WeilConjectures.AlgebraicGeometry.RationalP1.IntegralKernelProjection
+public import WeilConjectures.AlgebraicGeometry.RationalP1.IntegralKernelScalarTrace
+public import WeilConjectures.AlgebraicGeometry.RationalP1.IntegralKernelSectionEvaluation
+public import WeilConjectures.AlgebraicGeometry.RationalP1.IntegralKernelTraceTransport
 public import WeilConjectures.AlgebraicGeometry.RationalP1.Native.NativeNormalizedSelfSquareProjection
 public import WeilConjectures.AlgebraicGeometry.RationalP1.Native.NativeProjectionTensorInterface
 public import WeilConjectures.AlgebraicGeometry.RationalP1.Native.NativeSecondExtractProjection
@@ -14852,6 +14858,7 @@ public import WeilConjectures.CategoryTheory.DerivedCategory.RightDerivedFunctor
 public import WeilConjectures.CategoryTheory.DerivedCategory.RightDerivedFunctor.AdicTowerSequence
 public import WeilConjectures.CategoryTheory.DerivedCategory.RightDerivedFunctor.Adjunction
 public import WeilConjectures.CategoryTheory.DerivedCategory.RightDerivedFunctor.AdjunctionShift
+public import WeilConjectures.CategoryTheory.DerivedCategory.RightDerivedFunctor.BaseChange
 public import WeilConjectures.CategoryTheory.DerivedCategory.RightDerivedFunctor.BaseChangeMate
 public import WeilConjectures.CategoryTheory.DerivedCategory.RightDerivedFunctor.BaseChangeMateIsIso
 public import WeilConjectures.CategoryTheory.DerivedCategory.RightDerivedFunctor.CommIsoComp
@@ -15757,6 +15764,7 @@ public import WeilConjectures.CategoryTheory.ProEtaleCoefficients.PreservesTotal
 public import WeilConjectures.CategoryTheory.ProEtaleCoefficients.RegularScalarExtensionMultiplication
 public import WeilConjectures.CategoryTheory.ProEtaleCoefficients.SectionActionInternal
 public import WeilConjectures.CategoryTheory.ProductShift.ProductCommShift
+public import WeilConjectures.CategoryTheory.Projection.KunnethPaths
 public import WeilConjectures.CategoryTheory.Projection.ProjectionFormulaArrows
 public import WeilConjectures.CategoryTheory.Projection.ProjectionFormulaBaseChangeNaturality
 public import WeilConjectures.CategoryTheory.Projection.ProjectionInternalHom
@@ -17711,6 +17719,7 @@ public import WeilConjectures.Mathlib.Algebra.Category.ModuleCat.EpiMono
 public import WeilConjectures.Mathlib.Algebra.Category.ModuleCat.ExtendScalars
 public import WeilConjectures.Mathlib.Algebra.Category.ModuleCat.FilteredColimits
 public import WeilConjectures.Mathlib.Algebra.Category.ModuleCat.FiniteProjectiveResolution
+public import WeilConjectures.Mathlib.Algebra.Category.ModuleCat.Limits
 public import WeilConjectures.Mathlib.Algebra.Category.ModuleCat.Monoidal.Adjunction
 public import WeilConjectures.Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
 public import WeilConjectures.Mathlib.Algebra.Category.ModuleCat.Monoidal.DualFinite
@@ -21157,6 +21166,7 @@ public import WeilConjectures.SixFunctors.Etale.Derived.GlobalSections
 public import WeilConjectures.SixFunctors.Etale.Derived.GlobalSectionsRestriction
 public import WeilConjectures.SixFunctors.Etale.Derived.GlobalSectionsRestrictionBasic
 public import WeilConjectures.SixFunctors.Etale.Derived.GlobalSectionsRestrictionCoproduct
+public import WeilConjectures.SixFunctors.Etale.Derived.GlobalSectionsRestrictionForget
 public import WeilConjectures.SixFunctors.Etale.Derived.GlobalSectionsRestrictionStrictlyLocal
 public import WeilConjectures.SixFunctors.Etale.Derived.GlobalVerdierDuality
 public import WeilConjectures.SixFunctors.Etale.Derived.GlobalVerdierDualityCompact
@@ -21165,6 +21175,7 @@ public import WeilConjectures.SixFunctors.Etale.Derived.HigherDirectImageAffine
 public import WeilConjectures.SixFunctors.Etale.Derived.Hom
 public import WeilConjectures.SixFunctors.Etale.Derived.HomShift
 public import WeilConjectures.SixFunctors.Etale.Derived.HomTriangulated
+public import WeilConjectures.SixFunctors.Etale.Derived.HypercohomologyForget
 public import WeilConjectures.SixFunctors.Etale.Derived.Identity
 public import WeilConjectures.SixFunctors.Etale.Derived.IntegralCoefficients
 public import WeilConjectures.SixFunctors.Etale.Derived.IntegralConstructible
