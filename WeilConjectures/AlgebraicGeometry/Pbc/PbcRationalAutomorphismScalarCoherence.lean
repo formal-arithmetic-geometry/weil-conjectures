@@ -646,6 +646,7 @@ private theorem integral_comparison_hom (h : E ≤ F)
   exact congrArg (fun t ↦ t.app K)
     (pbcIsoIntegralScalarComparison_exists l Ω e hdim hl h).exists.choose_spec
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem integral_coherence (h : E ≤ F) (k : F ≤ G)
     (K : pbcIntegralStage l Ω T E) :
     (pbcIsoIntegralPullback e.asIso.hom (pbcStageDatum.{u} l Ω G)).map

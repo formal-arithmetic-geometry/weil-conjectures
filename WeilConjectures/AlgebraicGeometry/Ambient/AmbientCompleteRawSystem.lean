@@ -267,6 +267,7 @@ theorem pbcAmbientCompleteIntegralUnit_exists (E : Padic.FiniteCoefficientFields
 @[irreducible] def pbcAmbientCompleteIntegralUnit (E : Padic.FiniteCoefficientFields l Ω) :=
   (pbcAmbientCompleteIntegralUnit_exists l Ω W E).exists.choose
 
+omit [IsNoetherian W] hDim hInv in
 /-- Integral normalization of raw rational extension, including the equal-field branch. -/
 theorem pbcAmbientCompleteIntegralComparison_exists (h : E ≤ F) :
     ∃! c : pbcAmbientCompleteLocalization l Ω W E ⋙

@@ -227,6 +227,7 @@ private theorem rationalPullFamily_phi (f : S ⟶ T)
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem rationalPullFamily_betaSpec (f : S ⟶ T)
     (pres : ∀ (E : Padic.FiniteCoefficientFields l Ω) (K : pbcIntegralStage l Ω T E),
       PbcIsBoundedConstructibleComplete S (pbcStageDatum.{u} l Ω E)

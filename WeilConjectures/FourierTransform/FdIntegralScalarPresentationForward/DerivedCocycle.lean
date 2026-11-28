@@ -203,6 +203,7 @@ private theorem chain_cocycle_gen {V₁ V₂ V₃ W₁ W₂ W₃ : Type*} [Categ
   exact hmod (P.X n)
 
 
+omit [AlgebraicGeometry.IsNoetherian T] in
 private theorem chain_cocycle {E L M : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L)
     (k : L ≤ M) (oh : FdOrdinaryScalarTransport l Ω T h) (ok : FdOrdinaryScalarTransport l Ω T k)
     (ohk : FdOrdinaryScalarTransport l Ω T (h.trans k))
