@@ -340,6 +340,8 @@ private theorem exchange_triangle
           (Over.forget _).map_commSq sq)).app T.obj₃ :=
   triangle_morphism_of_shift _ _ _ T
 
+-- `ℓ` is an explicit argument of this public statement, unused by the proof.
+set_option linter.unusedSectionVars false in
 /-- The ambient exchange has the prescribed counit normalization, both ambient functors
 are exact with their fixed canonical shifts, and the exchange commutes with every integer
 shift. No cartesian hypothesis is imposed. -/

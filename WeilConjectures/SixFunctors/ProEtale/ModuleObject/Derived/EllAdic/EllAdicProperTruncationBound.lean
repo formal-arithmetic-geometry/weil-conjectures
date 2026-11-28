@@ -35,6 +35,8 @@ variable (Λ : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})
 
 include ℓ k hΛ
 
+omit [Fact (ringChar k).Prime] [LocallyOfFiniteType Z.hom] [QuasiCompact Z.hom]
+  [IsSeparated Z.hom] in
 /-- The direct image of a sufficiently low lower tail has no cohomology in
 degree `q` or above, uniformly on the bounded constructible localizing hull. -/
 theorem ellAdic_proper_lowerTail_bound :

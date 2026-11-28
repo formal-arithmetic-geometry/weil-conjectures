@@ -147,6 +147,8 @@ private theorem compactSupportSystemEvaluation_coordinates (n : ℕ)
   exact h'.symm
 
 include K₀ hl
+-- `hl` is an explicit hypothesis of this public statement, unused by the proof.
+set_option linter.unusedSectionVars false in
 /-- The strict comparison map exists and has the prescribed finite coordinate identity. -/
 theorem qcqsCompactSupport_strictReductionData :
     ∃ (SX : CoefficientDerivedSystemCalculus l E X)

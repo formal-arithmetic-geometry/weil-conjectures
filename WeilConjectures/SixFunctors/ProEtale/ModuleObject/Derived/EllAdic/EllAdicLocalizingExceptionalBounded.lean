@@ -733,6 +733,7 @@ private theorem exceptionalKey_rational
     ExceptionalKey Λ g :=
   rationalExceptionalInverseImage_exists (hcd := hcd) Λ ℓ k g hr
 
+omit [Fact (ringChar k).Prime] in
 /-- The canonical Brown right adjoint has finite cohomological amplitude on bounded
 constructible inputs. -/
 private theorem canonical_isBounded_of_key (hkey : ExceptionalKey Λ g)
@@ -818,6 +819,7 @@ private theorem canonical_isBounded_of_key (hkey : ExceptionalKey Λ g)
   · exact DerivedCategory.isZero_of_isGE M a i hi
   · exact DerivedCategory.isZero_of_isLE M b i hi
 
+omit [Fact (ringChar k).Prime] in
 /-- The supplied localizing right adjoint has finite cohomological amplitude on a bounded
 constructible input. -/
 private theorem isBounded_of_key (hkey : ExceptionalKey Λ g)

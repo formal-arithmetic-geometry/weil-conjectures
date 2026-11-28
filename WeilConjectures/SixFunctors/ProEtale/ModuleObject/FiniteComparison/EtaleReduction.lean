@@ -146,6 +146,7 @@ theorem nonempty_etaleReductionTensorIso (K M : Dᵇc(Y.left)⟦Profinite.padicI
         ((etaleReduction ℓ E n Y).obj K)).obj ((etaleReduction ℓ E n Y).obj M)) :=
   nonempty_etaleReductionTensorIso_of_components ℓ E n K M
 
+omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] in
 /-- **Reduction modulo `ℓⁿ` preserves `Dctf`**, read on the étale site: for a bounded
 constructible `𝒪_E`-complex `K`, the reduction `K_{𝒪_E ⧸ ℓⁿ}` is bounded constructible of finite
 Tor amplitude. -/

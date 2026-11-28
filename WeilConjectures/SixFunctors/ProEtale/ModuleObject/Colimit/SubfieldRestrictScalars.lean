@@ -267,7 +267,6 @@ noncomputable def boundedConstructibleLowerStarRestrictScalarsSubfieldIso :
       ((derivedComapLowerStarIso (Profinite.padicSubfieldRingObjMap ℓ h) g.left).hom.naturality
         f.hom))
 
-omit [Fact (ringChar k).Prime] in
 /-- The isomorphism `boundedConstructibleLowerStarRestrictScalarsSubfieldIso` is, on the
 underlying complexes, `ProEtale.CondensedRing.derivedComapLowerStarIso`. -/
 lemma boundedConstructibleLowerStarRestrictScalarsSubfieldIso_hom_app_hom
@@ -290,7 +289,6 @@ noncomputable def boundedConstructibleLowerStarExtendScalarsSubfield :
     (boundedConstructibleExtendRestrictScalarsSubfieldAdjunction Y.left ℓ h)
     (boundedConstructibleLowerStarRestrictScalarsSubfieldIso ℓ h g)
 
-omit [Fact (ringChar k).Prime] in
 /-- **(Push)** on bounded constructible complexes is, on the underlying complexes, the (Push)
 comparison `ProEtale.CondensedRing.derivedPushHom` of the unbounded derived categories. -/
 lemma boundedConstructibleLowerStarExtendScalarsSubfield_app_hom

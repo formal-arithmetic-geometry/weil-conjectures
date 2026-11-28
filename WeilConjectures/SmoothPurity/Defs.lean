@@ -376,11 +376,10 @@ lemma smoothOrientation_comp_openImmersion {Z : Over (Spec (.of k))} [LocallyOfF
     smoothOrientation_eq_smoothOrientationOfFactor ℓ f d g ι h e hp,
     smoothOrientationOfFactor_comp]
 
-omit [SmoothOfRelativeDimension d f.left] in
 /-- The orientation of a morphism smooth of pure relative dimension `d` is an isomorphism: both
 the canonical and the non-canonical orientations are (`isIso_smoothOrientationOfSmooth`), and
 so are the transports along open immersions. -/
-instance isIso_smoothOrientation [SmoothOfRelativeDimension d f.left] :
+instance isIso_smoothOrientation :
     IsIso (smoothOrientation ℓ f d) := by
   rw [smoothOrientation, dite_eq_left (isSmoothImageFactor_smoothImageFactor f d)]
   infer_instance
@@ -434,11 +433,10 @@ theorem smoothPurityMap_eq_homEquiv_smoothTrace :
       (smoothOrientation ℓ f d))).symm.trans
     (((boundedConstructibleUpperShriekAdjunction ℓ f).homEquiv _ _).apply_symm_apply _)).symm
 
-omit [SmoothOfRelativeDimension d f.left] in
 /-- **Smooth purity** (SGA 4, Exposé XVIII, Théorème 3.2.5): the
 adjoint of the trace, `ℚ̄_ℓ,X(d)[2d] ⟶ Rf^! ℚ̄_ℓ,Y`, is an isomorphism, for `f` smooth of
 relative dimension `d`. -/
-instance isIso_smoothPurityMap [SmoothOfRelativeDimension d f.left] :
+instance isIso_smoothPurityMap :
     IsIso (smoothPurityMap ℓ f d) := by
   rw [smoothPurityMap_eq_smoothOrientation]
   infer_instance

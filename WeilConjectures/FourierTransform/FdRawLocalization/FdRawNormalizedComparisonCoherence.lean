@@ -508,6 +508,7 @@ private theorem assoc_rightUnit_heq {E L : Padic.FiniteCoefficientFields l Ω} (
     (unit_app_heq₁ l Ω T L _).symm)
 
 omit [AlgebraicGeometry.IsNoetherian T] dT iT in
+omit [IsAlgClosure (Padic l) Ω] in
 /-- Right unit law for the framework associator. -/
 private theorem assoc_rightUnit {E L : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L)
     (K : GeneralAlgebraicallyClosedCoefficients.Stage l Ω T E) :
