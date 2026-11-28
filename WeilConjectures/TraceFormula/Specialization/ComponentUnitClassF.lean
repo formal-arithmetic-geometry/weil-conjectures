@@ -295,8 +295,24 @@ theorem specializationUnit_comp_inv_map_comp_exchange_eq
     rw [← reassoc_of% (lowerStarUnit_comp ℓ r ι')]
     simp [boundedConstructibleLowerStarCompOfEq]
 
-omit [LocallyOfFiniteType B'.hom] [IsSeparated B'.hom] [LocallyOfFiniteType F'.hom]
-  [IsSeparated F'.hom] in
+end Generic
+
+section GenericProper
+
+variable (ℓ : ℕ) [Fact ℓ.Prime] {k k' : Type u} [Field k] [Fact (ringChar k).Prime]
+  [Fact (ringChar k ≠ ℓ)] [Field k'] [Fact (ringChar k').Prime] [Fact (ringChar k' ≠ ℓ)]
+  {B F C : Over (Spec (.of k))} [LocallyOfFiniteType B.hom] [QuasiCompact B.hom]
+  [IsSeparated B.hom] [LocallyOfFiniteType F.hom] [QuasiCompact F.hom] [IsSeparated F.hom]
+  [LocallyOfFiniteType C.hom] [QuasiCompact C.hom] [IsSeparated C.hom]
+  {B' F' C' : Over (Spec (.of k'))} [QuasiCompact B'.hom] [QuasiCompact F'.hom]
+  [LocallyOfFiniteType C'.hom] [QuasiCompact C'.hom] [IsSeparated C'.hom]
+  (j : B ⟶ F) [IsOpenImmersion j.left] [IsProper j.left] (ι : F ⟶ C)
+  {M : NearbyCyclesModel B.left B'.left} {N : NearbyCyclesModel C.left C'.left} {g' : B' ⟶ C'}
+  (φ : M.Hom N (j ≫ ι).left g'.left)
+  (hM : M.PreservesBoundedConstructible (Profinite.padicAlgClRingObj ℓ))
+  (hN : N.PreservesBoundedConstructible (Profinite.padicAlgClRingObj ℓ))
+  (r : B' ⟶ F') (ι' : F' ⟶ C') (w : r ≫ ι' = g')
+
 /-- **Fact (III) for a morphism of models over a clopen component**: with the data of
 `specializationUnit_comp_inv_map_comp_exchange_eq`, if `B'`, `F'` and `r` are proper, the map
 `Ra_{F'!}(s ≫ ψ)` (`s = σ_F ≫ Ψ_F(e)⁻¹`, `ψ` the exchange composite), read through
@@ -315,6 +331,6 @@ theorem unitClass_comp_map_comp_exchange_eq [IsProper B'.hom] [IsProper F'.hom]
     (specializationUnit_comp_inv_map_comp_exchange_eq ℓ j ι φ hM hN r ι' w hI)
   exact h
 
-end Generic
+end GenericProper
 
 end AlgebraicGeometry.ProEtale.CondensedRing

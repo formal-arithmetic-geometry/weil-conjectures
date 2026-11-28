@@ -58,6 +58,8 @@ open Scheme
 
 attribute [local instance] boundedConstructibleBraiding
 
+section
+
 variable {ℓ : ℕ} [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).Prime]
   [Fact (ringChar k ≠ ℓ)] [IsAlgClosed k]
   {X : Over (Spec (.of k))} [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom]
@@ -85,7 +87,16 @@ lemma IsModelFrobenius.fixedLocusPoint_graphFixedLocus (hΦ : IsModelFrobenius �
     (((hΦ.graphFixedLocus hm K).isLimit.fac _ WalkingParallelPair.zero).trans
       (sigmaPointι_fixedPointsι Φ m x).symm)
 
-omit [LocallyOfFiniteType X.hom] [IsSeparated X.hom] in
+end
+
+section
+
+variable {ℓ : ℕ} [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).Prime]
+  [Fact (ringChar k ≠ ℓ)] [IsAlgClosed k]
+  {X : Over (Spec (.of k))} [QuasiCompact X.hom]
+  {k₀ : Type u} [Field k₀] [Finite k₀] [Algebra k₀ k] {X₀ : Scheme.{u}}
+  {f₀ : X₀ ⟶ Spec (.of k₀)} {p : X.left ⟶ X₀} {Φ : X ⟶ X} {m : ℕ}
+
 /-- **The trace formula on a proper smooth curve**: for a proper smooth curve `X` with the model
 Frobenius `Φ`, a Weil object `(K, φ)` and `m ≥ 1`, the trace of the global operator of the graph
 correspondence `c_m = (𝟙, Φ_m)` on `RΓ(X, K)` is the sum over the rational points `x` fixed by `Φ_m`
@@ -123,7 +134,6 @@ theorem WeilBoundedConstructible.trace_globalOperator_graph_eq_sum [IsProper X.h
   exact Correspondence.localTerm_traceClass_frobeniusGraph_eq_trace_of_smooth hΦ hm
     (K.iterateStr m).hom F x.1 x.2 (sigmaPointι k _ x) hB
 
-omit [LocallyOfFiniteType X.hom] [IsSeparated X.hom] in
 /-- **The trace formula on a proper smooth curve**, for the global Frobenius `F_{c,m}` of the
 compactly supported cohomology of the Weil object. -/
 theorem WeilBoundedConstructible.trace_globalOperator_eq_sum_of_smoothOfRelativeDimension_one
@@ -140,5 +150,7 @@ theorem WeilBoundedConstructible.trace_globalOperator_eq_sum_of_smoothOfRelative
     trace (K.globalOperator m) = ∑ x : FixedPoint Φ m, trace (K.stalkFrobenius m x.1 x.2) := by
   rw [K.globalOperator_eq_correspondenceGlobalOperator m]
   exact K.trace_globalOperator_graph_eq_sum hΦ hm
+
+end
 
 end AlgebraicGeometry.ProEtale.CondensedRing

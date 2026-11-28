@@ -356,12 +356,18 @@ noncomputable def geometricBaseChangeUpperStar :
     fun K ↦ boundedConstructible_leftDerivedUpperStar_geometricBaseChangeProj_obj ℓ X K.obj
       K.property
 
+omit [Finite k] [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] [Fact (ringChar Ω).Prime]
+  [Fact (ringChar Ω ≠ ℓ)] [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
+  [IsSeparated X.hom] in
 @[simp]
 lemma geometricBaseChangeUpperStar_obj_obj (K : Dᵇc(X.left)⟦Profinite.padicAlgClRingObj ℓ⟧) :
     ((geometricBaseChangeUpperStar Ω ℓ X).obj K).obj =
       L((geometricBaseChangeProj X)^*⟦Profinite.padicAlgClRingObj ℓ⟧).obj K.obj :=
   rfl
 
+omit [Finite k] [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] [Fact (ringChar Ω).Prime]
+  [Fact (ringChar Ω ≠ ℓ)] [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
+  [IsSeparated X.hom] in
 @[simp]
 lemma geometricBaseChangeUpperStar_map_hom {K K' : Dᵇc(X.left)⟦Profinite.padicAlgClRingObj ℓ⟧}
     (φ : K ⟶ K') :

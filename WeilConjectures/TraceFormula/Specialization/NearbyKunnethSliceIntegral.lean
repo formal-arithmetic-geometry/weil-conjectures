@@ -229,6 +229,7 @@ theorem isIso_map_exchangeRight_app_of_isPullback_trait_residueField_of_plusEtal
 -- the special fibre of `N` over `κ₁` (`hNi`) does not enter the pullback exchange; it is kept for
 -- the uniformity of the statement with
 -- `NearbyCyclesModel.Hom.isIso_pullbackExchange_app_of_isPullback_trait_padicIntegers`
+omit [IsSepClosed κ₁] in
 /-- **Invariance of nearby cycles under change of strictly henselian trait, `𝔽_E`-coefficients**
 (for the torsion coefficients `𝔽_E = 𝒪_E/ϖ`). In the situation of
 `NearbyCyclesModel.Hom.isIso_pullbackExchange_app_of_isPullback_trait`, the pullback exchange

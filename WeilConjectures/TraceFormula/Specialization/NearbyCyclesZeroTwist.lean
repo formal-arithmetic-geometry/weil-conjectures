@@ -428,6 +428,8 @@ lemma zeroTwistIso_inv (hP : M.PreservesBoundedConstructible (Profinite.padicAlg
         boundedConstructibleTensorMap hP A (boundedConstructibleTateTwist ℓ X 0 n) :=
   rfl
 
+omit [Fact (ringChar k).Prime] [Fact (ringChar k').Prime] [IsSeparated X.hom]
+  [IsSeparated X'.hom] in
 /-- **Naturality of `κ`**: `κ_B ∘ Ψ(f ▷ T) = (Ψ f ▷ T') ∘ κ_A`. -/
 lemma zeroTwistIso_hom_naturality
     (hP : M.PreservesBoundedConstructible (Profinite.padicAlgClRingObj ℓ))
@@ -457,6 +459,8 @@ lemma boundedConstructibleTensorMap_associativity_inv
   simp only [boundedConstructibleNearbyCycles_μ] at h
   exact h
 
+omit [Fact (ringChar k).Prime] [Fact (ringChar k').Prime] [IsSeparated X.hom]
+  [IsSeparated X'.hom] in
 /-- **Compatibility of `κ` with the lax tensor map** of nearby cycles, in the form of the hypothesis
 of `CategoryTheory.Verdier.isIso_nearbyDualityMap_of_iso_twist_iff`. -/
 lemma zeroTwistIso_tensor (hP : M.PreservesBoundedConstructible (Profinite.padicAlgClRingObj ℓ))
@@ -500,6 +504,8 @@ lemma zeroTwistSpecializationMap_comp_boundedConstructibleAutAction_app
     Functor.mapIso_hom, Iso.symm_hom, Category.assoc, boundedConstructibleTateTwist]
   exact twistSpecializationMap_tateTwistZero_shift_comp_autAction (ℓ := ℓ) s n
 
+omit [Fact (ringChar k).Prime] [Fact (ringChar k').Prime] [IsSeparated X.hom]
+  [IsSeparated X'.hom] in
 /-- **`κ` is invariant under the self-maps of the model**:
 `κ_A ∘ ρ(s)_{A ⊗ T} = (ρ(s)_A ▷ T') ∘ κ_A`. -/
 lemma boundedConstructibleAutAction_app_comp_zeroTwistIso_hom

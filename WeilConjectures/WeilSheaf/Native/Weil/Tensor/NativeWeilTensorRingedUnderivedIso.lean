@@ -153,7 +153,8 @@ private theorem inverse_naturality
     _ = _ := compose_naturality (E.map q) (E.map ((adj.adj P').homEquiv Q' _ (𝟙 _)))
       _ _ _ _ nh
 
-omit [∀ P Q : CochainComplex (ProEtaleWeilSheaf k₀ l X) ℤ, P.HasMapBifunctor Q T] in
+omit [T.Additive] [∀ P, (T.obj P).Additive]
+  [∀ P Q : CochainComplex (ProEtaleWeilSheaf k₀ l X) ℤ, P.HasMapBifunctor Q T] in
 /-- The pointwise underived comparisons assemble into a bifunctor isomorphism. -/
 theorem native_weil_tensor_ringed_underived_iso
     (U : NativeWeilRingedTensorUnderivedData b T adj) :
