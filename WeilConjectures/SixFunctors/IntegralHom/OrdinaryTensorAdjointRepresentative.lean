@@ -133,6 +133,7 @@ private theorem derived_map_surjective
   exact ⟨q,
     (CategoryTheory.RingedDerivedNative.GenericDerived.qHomEquiv_map P I q).symm.trans hg⟩
 
+omit [EssentiallySmall.{t + 1} Y.ProEt] in
 /-- Signed and unsigned evaluations agree after the prescribed tensor exchange. -/
 private theorem signed_evaluation_comp_exchange
     (P Q I : CochainComplex (Modules.{t, u} Y R) ℤ)
@@ -193,6 +194,7 @@ set_option backward.isDefEq.respectTransparency true in
 set_option backward.isDefEq.respectTransparency.types true in
 attribute [local irreducible] totalPair pair projection evaluate in
 attribute [-instance] GrothendieckTopology.hasSheafify_of_essentiallySmall in
+omit [EssentiallySmall.{t + 1} Y.ProEt] in
 private theorem representative_square_after_injective
     (a : TensorPresentation.{t, u} Y R)
     (S : CoefficientClosedStructure
@@ -288,6 +290,7 @@ set_option backward.isDefEq.respectTransparency true in
 set_option backward.isDefEq.respectTransparency.types true in
 attribute [local irreducible] totalPair pair projection evaluate in
 attribute [-instance] GrothendieckTopology.hasSheafify_of_essentiallySmall in
+omit [EssentiallySmall.{t + 1} Y.ProEt] in
 /-- The normalized comparison of left adjoints is the signed total-tensor exchange
 on K-flat representatives. -/
 theorem tensorAdjointComparison_representative

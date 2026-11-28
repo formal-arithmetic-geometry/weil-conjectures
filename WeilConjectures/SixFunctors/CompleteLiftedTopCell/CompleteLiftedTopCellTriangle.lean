@@ -169,7 +169,6 @@ attribute [local irreducible] scalarReductionExistence scalarReductionDerivedExi
 attribute [local instance 3000] scalarReductionSourceDerived scalarReductionTargetDerived
 
 attribute [local irreducible] unrestrictedIntegralReductionExistence
-  integralReductionExistence
   unrestrictedTowerUnit unrestrictedTowerTransition unrestrictedTowerResolutionIso
   unrestrictedTowerFiniteComparison unrestrictedTowerComparison
   strictDvrReductionComparison

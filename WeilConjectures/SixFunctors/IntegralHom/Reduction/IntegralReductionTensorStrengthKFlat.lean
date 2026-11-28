@@ -1145,7 +1145,7 @@ attribute [-instance] StrengthModel.fixedSmall StrengthModel.fixedSheafify
   StrengthModel.fixedLocallyBijective StrengthModel.fixedDerived
 
 attribute [local irreducible] scalarReductionExistence scalarReductionDerivedExistence
-  integralReductionExistence constantSheaf
+  constantSheaf
   completedIntegralCoefficientSheafUnrestricted HasDerivedCategory.standard
 
 attribute [local implicit_reducible] completedIntegralCommRingSheaf

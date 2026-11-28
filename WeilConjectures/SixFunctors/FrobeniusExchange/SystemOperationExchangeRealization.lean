@@ -979,6 +979,7 @@ variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
 
 include hl xo yo xft xqc yft yqc fo
 
+omit hl xo yo xft xqc yft yqc fo in
 /-- The integral direct-image construction is the recorded Roos object. -/
 theorem directImage_roos (K : sfIntegralConstructibleCategory l E X) :
     ∃ hprod : HasProduct (sfDirectImageTerm l E f K.obj),
@@ -1003,7 +1004,7 @@ theorem directImage_roos (K : sfIntegralConstructibleCategory l E X) :
 /-- The simultaneous direct-image realization is bounded constructible. -/
 theorem directImage_constructible (K : sfIntegralConstructibleCategory l E X) :
     sfIntegralConstructible l E Y ((integralDirectImage l E f).obj K.obj) := by
-  obtain ⟨hprod, M, hM⟩ := directImage_roos l E K₀ hl f K
+  obtain ⟨hprod, M, hM⟩ := directImage_roos l E f K
   let := hprod
   exact hM ▸ ((sfIntegralDirectImage_constructible K₀ l hl E f K.obj K.property).2.1 M).1
 

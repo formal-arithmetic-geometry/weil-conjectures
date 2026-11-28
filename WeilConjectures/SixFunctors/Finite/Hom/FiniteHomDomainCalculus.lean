@@ -268,7 +268,8 @@ variable (D : FiniteFieldDatum.{u}) (l : ℕ) [Fact l.Prime] (hl : l ≠ D.p)
   [hXsep : IsSeparated (X ↘ Spec (.of D.k))]
   [hXft : LocallyOfFiniteType (X ↘ Spec (.of D.k))] [hXqc : QuasiCompact (X ↘ Spec (.of D.k))]
 
-include D hl hXover hXsep hXft hXqc in
+omit hXsep in
+include D hXover hXft hXqc in
 /-- For a bounded constructible `T` of Tor amplitude in `[a, b]`, the scheme `X` is
 Noetherian, `T` has a bounded flat constructible K-flat model `P` in `[a, b]` whose scalar
 extension is again such a model of the reduction of `T`, and the reduction of `T` is bounded
@@ -351,7 +352,6 @@ end Pullback
 end PullbackCompatibility
 set_option backward.isDefEq.respectTransparency true in
 set_option backward.isDefEq.respectTransparency.types true in
-include D hl hXover hXsep hXft hXqc in
 /-- The canonical tensor and constant-unit comparisons make ambient coefficient change
 strong symmetric monoidal for the signed tensor and Koszul braiding; moreover
 `finiteHomEtaleTensor` agrees with `tensorIso`, and the tensor and unit comparisons satisfy
