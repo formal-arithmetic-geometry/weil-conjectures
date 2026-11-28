@@ -93,7 +93,7 @@ abbrev derivedRestriction {X Y : Scheme.{t}} (j : Y ⟶ X) [IsOpenImmersion j]
     (R : Sheaf (topology X) CommRingCat.{max u (t + 1)}) :
     DerivedCategory (clopenTensorModules.{t, u} R) ⥤
       DerivedCategory (clopenTensorModules.{t, u} ((clopenTensorRings.{t, u} j).obj R)) :=
-  ClopenLocalization.derivedRestriction.{t, max u (t + 1), u, 0} j
+  ClopenLocalization.derivedRestriction.{t, max u (t + 1), u} j
     ((sheafCompose _ (forget₂ CommRingCat.{max u (t + 1)}
       RingCat.{max u (t + 1)})).obj R)
 
