@@ -485,6 +485,7 @@ private theorem complexComparison_eq (h : E ≤ F) :
   unfold pbcIsoOrdinaryComplexComparison complexComparison
   rfl
 
+omit [IsAlgClosure ℚ_[l] Ω] [IsNoetherian T] in
 private theorem complex_coherence (h : E ≤ F) (k : F ≤ G)
     (P : CochainComplex
       (pbcModules T (pbcAdicCompletion T (pbcStageDatum.{u} l Ω E))) ℤ) :
@@ -688,6 +689,7 @@ private theorem rationalization_inv (H : Padic.FiniteCoefficientFields l Ω)
   simp only [eqToIso.inv, eqToHom_app]
   rfl
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem rational_comparison_normalization (h : E ≤ F)
     (K : pbcIntegralStage l Ω T E) :
     (pbcIsoRationalScalarComparison l Ω e hdim hl h).hom.app

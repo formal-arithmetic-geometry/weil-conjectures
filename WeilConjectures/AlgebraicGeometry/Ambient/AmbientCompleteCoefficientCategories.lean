@@ -762,6 +762,7 @@ private theorem pbcCompleteInclusion_localization (E : Padic.FiniteCoefficientFi
       (PbcIntegralRing l (pbcFiniteField.{u} l Ω E)) (pbcStageUniformizer.{u} l Ω E)
       (WeilConjectures.pbcConstructibleInclusion l (pbcFiniteField.{u} l Ω E) W)
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem pbcCompleteIntegralInclusion_eq (h : E ≤ F) :
     WeilConjectures.pbcConstructibleInclusion l (pbcFiniteField.{u} l Ω E) W ⋙
         pbcAmbientCompleteIntegralTransition l Ω W h =
@@ -785,6 +786,7 @@ private theorem pbcCompleteIntegralInclusion_eq (h : E ≤ F) :
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem pbcCompleteIntegralInclusion_associator (h : E ≤ F) (k : F ≤ G)
     (K : pbcIntegralStage l Ω W E) :
     HEq ((WeilConjectures.pbcConstructibleInclusion l (pbcFiniteField.{u} l Ω G) W).map
@@ -892,6 +894,7 @@ private theorem pbcCompleteRawIntegralComparison_id (h : E ≤ F) (hne : E ≠ F
     (by delta pbcAmbientCompleteIntegralComparison
         exact (pbcAmbientCompleteIntegralComparison_exists l Ω W h).exists.choose_spec.2 hne) K
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem pbcConstructibleRawIntegralComparison_id (h : E ≤ F) (hne : E ≠ F)
     (K : pbcIntegralStage l Ω W E) :
     HEq ((pbcScalarIntegralComparison l Ω W hDim.out hInv.out h).hom.app K)

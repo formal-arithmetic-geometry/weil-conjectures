@@ -215,6 +215,7 @@ theorem pbcScalarIntegralComparison_ne (h : E ≤ F) (hEF : E ≠ F) :
       (eqToIso (pbcRationalScalarExtension_exists l Ω T hdim hl h).exists.choose_spec) :=
   (pbcScalarIntegralComparison_exists l Ω T hdim hl h).exists.choose_spec.2 hEF
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 /-- For distinct stages every component of the scalar/integral comparison is an `eqToHom`. -/
 theorem pbcScalarIntegralComparison_hom_app_ne (h : E ≤ F) (hEF : E ≠ F)
     (K : pbcIntegralStage l Ω T E) :

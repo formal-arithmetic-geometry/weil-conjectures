@@ -114,6 +114,7 @@ attribute [local irreducible] CategoryTheory.Adjunction.rightAdjointProjectionMa
   CondensedRing.derivedUpperStarLowerStarAdjunction CondensedRing.leftDerivedUpperStarTensor
   ProEtale.derivedUpperStarLowerStarAdjunction ProEtale.leftDerivedUpperStarTensorComparison
 
+omit [DiscreteTopology A] in
 /-- Normalized coefficient encoding preserves and reflects the canonical projection property. -/
 theorem finiteCoefficientProjectionEncoding
     (e : Mon.mk R ≅ Mon.mk (coefficient A))

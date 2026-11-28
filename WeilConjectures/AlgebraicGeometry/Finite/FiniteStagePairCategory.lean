@@ -1416,6 +1416,7 @@ private theorem pbcScalarAssociator_normalization (h : E ≤ F) (k : F ≤ G)
 attribute [local irreducible] pbcScalarIntegralComparison pbcScalarAssociator
   pbcIntegralScalarAssociator
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 /-- The tensor associators satisfy the pentagon in component form. -/
 theorem pbcScalarAssociator_cocycle {H : Padic.FiniteCoefficientFields l Ω}
     (h : E ≤ F) (k : F ≤ G) (j : G ≤ H)
@@ -1540,6 +1541,7 @@ private theorem pbcScalarAssociator_rightUnit (h : E ≤ F)
     ((pbcScalarIntegralComparison l Ω T hdim hl h).hom.app K)
   simpa only [eqToIso.hom, eqToHom_app, Functor.id_map] using hn.symm
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 /-- Normalized tensor identities give the literal identity transitions and unit associators. -/
 theorem pbcScalarSystem_units (h : E ≤ F) :
     pbcScalarExtension l Ω T hdim hl (le_refl E) = 𝟭 _ ∧

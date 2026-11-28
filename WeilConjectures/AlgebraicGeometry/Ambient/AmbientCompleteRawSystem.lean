@@ -211,6 +211,7 @@ private theorem pbcAmbientCompleteRawExtension_additive (h : E ≤ F) :
     (pbcAmbientCompleteRawExtension l Ω W h).Additive :=
   ScalarLocalization.extensionAdditive _ _ _ _ _ _
 
+omit [IsNoetherian W] hDim hInv in
 /-- The rational tensor functor is uniquely determined on integral objects and arrows. -/
 theorem pbcAmbientCompleteRaw_exists (h : E ≤ F) :
     ∃! T : pbcAmbientCompleteStage l Ω W E ⥤ pbcAmbientCompleteStage l Ω W F,
@@ -378,7 +379,7 @@ theorem pbcAmbientCompleteRawAssociator_exists (h : E ≤ F) (k : F ≤ G) :
 @[irreducible] def pbcAmbientCompleteRawAssociator (h : E ≤ F) (k : F ≤ G) :=
   (pbcAmbientCompleteRawAssociator_exists l Ω W h k).exists.choose
 
-omit hDim hInv in
+omit [IsAlgClosure ℚ_[l] Ω] [IsNoetherian W] hDim hInv in
 private theorem pbcAmbientCompleteIntegralAssociator_hom (h : E ≤ F) (k : F ≤ G)
     (K : WeilConjectures.PbcComplete l (pbcFiniteField.{u} l Ω E) W) :
     ((pbcAmbientCompleteIntegralAssociator l Ω W h k).hom.app K).hom =
@@ -387,7 +388,7 @@ private theorem pbcAmbientCompleteIntegralAssociator_hom (h : E ≤ F) (k : F �
   exact congrArg (fun η ↦ η.app K)
     (eq_of_heq (pbcAmbientCompleteIntegralAssociator_exists l Ω W h k).exists.choose_spec)
 
-omit hDim hInv in
+omit [IsAlgClosure ℚ_[l] Ω] [IsNoetherian W] hDim hInv in
 private theorem pbcAmbientCompleteIntegralUnit_hom (E : Padic.FiniteCoefficientFields l Ω)
     (K : WeilConjectures.PbcComplete l (pbcFiniteField.{u} l Ω E) W) :
     ((pbcAmbientCompleteIntegralUnit l Ω W E).hom.app K).hom =
@@ -398,6 +399,7 @@ private theorem pbcAmbientCompleteIntegralUnit_hom (E : Padic.FiniteCoefficientF
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+omit hDim hInv in
 private theorem pbcAmbientCompleteIntegralAssociator_leftUnit (h : E ≤ F)
     (K : WeilConjectures.PbcComplete l (pbcFiniteField.{u} l Ω E) W) :
     (pbcAmbientCompleteIntegralAssociator l Ω W (le_refl E) h).hom.app K =
@@ -411,6 +413,7 @@ private theorem pbcAmbientCompleteIntegralAssociator_leftUnit (h : E ≤ F)
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+omit hDim hInv in
 private theorem pbcAmbientCompleteIntegralAssociator_rightUnit (h : E ≤ F)
     (K : WeilConjectures.PbcComplete l (pbcFiniteField.{u} l Ω E) W) :
     (pbcAmbientCompleteIntegralAssociator l Ω W h (le_refl F)).hom.app K =
@@ -420,6 +423,7 @@ private theorem pbcAmbientCompleteIntegralAssociator_rightUnit (h : E ≤ F)
   erw [pbcAmbientCompleteIntegralAssociator_hom, pbcAmbientCompleteIntegralUnit_hom]
   exact pbcAmbientAssociator_rightUnit l Ω W h K.obj
 
+omit hDim hInv in
 private theorem pbcAmbientCompleteIntegralAssociator_cocycle
     {H : Padic.FiniteCoefficientFields l Ω} (h : E ≤ F) (k : F ≤ G) (j : G ≤ H)
     (K : WeilConjectures.PbcComplete l (pbcFiniteField.{u} l Ω E) W) :
