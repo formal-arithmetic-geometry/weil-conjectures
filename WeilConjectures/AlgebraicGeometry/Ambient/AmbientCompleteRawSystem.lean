@@ -462,6 +462,7 @@ private theorem pbcAmbientCompleteIntegralComparison_refl
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+omit [IsNoetherian W] hDim hInv in
 private theorem pbcAmbientCompleteRawAssociator_normalization (h : E ≤ F) (k : F ≤ G)
     (K : WeilConjectures.PbcComplete l (pbcFiniteField.{u} l Ω E) W) :
     (pbcAmbientCompleteRawAssociator l Ω W h k).hom.app
@@ -480,6 +481,7 @@ private theorem pbcAmbientCompleteRawAssociator_normalization (h : E ≤ F) (k :
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+omit [IsNoetherian W] hDim hInv in
 private theorem pbcAmbientCompleteRawAssociator_leftUnit (h : E ≤ F)
     (hs : pbcAmbientCompleteRawTransition l Ω W (le_refl E) = 𝟭 _) :
     pbcAmbientCompleteRawAssociator l Ω W (le_refl E) h =
@@ -514,6 +516,7 @@ private theorem pbcAmbientCompleteRawAssociator_leftUnit (h : E ≤ F)
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+omit [IsNoetherian W] hDim hInv in
 private theorem pbcAmbientCompleteRawAssociator_rightUnit (h : E ≤ F)
     (hs : pbcAmbientCompleteRawTransition l Ω W (le_refl F) = 𝟭 _) :
     pbcAmbientCompleteRawAssociator l Ω W h (le_refl F) =
@@ -541,6 +544,7 @@ private theorem pbcAmbientCompleteRawAssociator_rightUnit (h : E ≤ F)
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+omit [IsNoetherian W] hDim hInv in
 private theorem pbcAmbientCompleteRawAssociator_cocycle
     {H : Padic.FiniteCoefficientFields l Ω} (h : E ≤ F) (k : F ≤ G) (j : G ≤ H)
     (K : pbcAmbientCompleteStage l Ω W E) :
@@ -580,6 +584,7 @@ private theorem pbcAmbientCompleteRawAssociator_cocycle
       Bj.map ((pbcAmbientCompleteIntegralComparison l Ω W k).hom.app (Ih.obj KE)) ≫
       (pbcAmbientCompleteIntegralComparison l Ω W j).hom.app (Ik.obj (Ih.obj KE)) ≫ f) hh
 
+omit [IsNoetherian W] hDim hInv in
 /-- The canonical raw system has additive transitions, normalized units and tensor pentagon. -/
 theorem pbcAmbientCompleteRaw_laws (h : E ≤ F) (k : F ≤ G)
     {H : Padic.FiniteCoefficientFields l Ω} (j : G ≤ H) :

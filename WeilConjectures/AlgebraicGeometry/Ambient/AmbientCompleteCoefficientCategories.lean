@@ -1012,6 +1012,7 @@ private theorem pbcCompleteRawInclusionComparison_id (h : E ≤ F)
   with_unfolding_all
     exact (pbcCompleteRawInclusionComparison_exists l Ω W h).exists.choose_spec K
 
+omit [IsNoetherian W] hDim hInv in
 private theorem pbcCompleteRawAssociator_integral (h : E ≤ F) (k : F ≤ G)
     (he : E ≠ F) (hf : F ≠ G) (hg : E ≠ G)
     (K : WeilConjectures.PbcComplete l (pbcFiniteField.{u} l Ω E) W) :
