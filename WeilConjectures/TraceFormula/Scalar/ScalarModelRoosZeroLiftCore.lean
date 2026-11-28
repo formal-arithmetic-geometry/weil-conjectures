@@ -81,7 +81,6 @@ attribute [local irreducible] HasDerivedCategory.standard
   completedScalarCounit
   completedIntegralCommRingSheafUnrestricted completedCoefficientMap
 
-attribute [local irreducible] completedScalarChangeData
 
 namespace ScalarRoosLiftProof
 

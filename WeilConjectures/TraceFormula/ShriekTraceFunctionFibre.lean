@@ -171,7 +171,7 @@ lemma WeilBoundedConstructible.trace_stalkFrobenius_one [IsSepClosed k]
     trace (K.stalkFrobenius 1 x hx) = trace ((weilStalk ℓ Φ x hx').obj K).frobenius.hom := by
   rw [K.stalkFrobenius_one x hx hx']
 
--- Removing the overlapping instance hypotheses would change the statement.
+-- False positive: the two hypotheses only share the implied `IsAffineHom`; neither is redundant.
 set_option linter.overlappingInstances false in
 /-- The global operator `F_{c,1}` of degree one is the compactly supported Frobenius. -/
 lemma WeilBoundedConstructible.globalOperator_one (K : WeilBoundedConstructible ℓ Φ)
@@ -250,7 +250,6 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Finite k] [Fact (r
   (hZ : IsPullback i (toPoint Z) ((geometricBaseChange k (AlgebraicClosure k)).map f)
     (geometricBaseChangePoint y.1 y.2.1))
 
--- the carriers of the Weil objects are compared up to unfolding
 include hZ in
 /-- **The local trace of the lower shriek as a trace on the geometric fibre**: placed in degree
 `0`, the local trace `t_{n+1}(Rf_!^Weil K; ȳ)` is the trace of the compactly supported Frobenius
@@ -307,7 +306,7 @@ lemma trace_weilStalk_frobenius_congr {Ω : Type u} [Field Ω] [IsSepClosed Ω]
   rfl
 
 -- the carriers of the Weil objects are compared up to unfolding
--- Removing the overlapping instance hypotheses would change the statement.
+-- False positive: the two hypotheses only share the implied `IsAffineHom`; neither is redundant.
 set_option linter.overlappingInstances false in
 include hZ in
 /-- **The sheaf–function compatibility at a point from the trace formula on its geometric

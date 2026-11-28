@@ -372,8 +372,7 @@ noncomputable def transition (E L : Index l Ω) (h : E ≤ L) :
   sfRationalScalarExtension l (Coefficient.{u} l Ω E) Y D.p hl
     (Coefficient.{u} l Ω L) (coefficientInclusion l Ω E L h)
 
--- Keep the section instances as hypotheses of this public statement.
-set_option linter.unusedSectionVars false in
+omit [IsAlgClosure (Padic l) Ω] in
 /-- The integral transition inherits the ordinary tensor shift through its canonical
 quotient-completion comparison, not through an arbitrary exact-functor witness. -/
 theorem integralTransitionCommShift_existsUnique (E L : Index l Ω) (h : E ≤ L) :

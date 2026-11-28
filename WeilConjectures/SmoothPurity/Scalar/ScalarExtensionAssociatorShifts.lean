@@ -32,7 +32,6 @@ universe d u
 open CategoryTheory TensorProduct
 namespace WeilConjectures
 
-attribute [local irreducible] rationalTriangulationDatum
 attribute [local semireducible] ObjectProperty.hasShift
 
 set_option backward.isDefEq.respectTransparency false in
