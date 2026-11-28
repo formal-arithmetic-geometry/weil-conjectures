@@ -54,19 +54,19 @@ namespace AlgebraicGeometry.Scheme.ProEt.ClopenMonoidalDescent
 instance modulesAbelian {X : Scheme.{t}}
     (R : Sheaf (topology X) CommRingCat.{max u (t + 1)}) :
     Abelian (clopenTensorModules.{t, u} R) :=
-  ClopenLocalization.modulesAbelian.{t, max u (t + 1), u} _
+  ClopenLocalization.modulesAbelian.{t, max u (t + 1), u, 0} _
 
 /-- Exact restriction preserves finite limits. -/
 instance restrictionLimits {X Y : Scheme.{t}} (j : Y ⟶ X) [IsOpenImmersion j]
     (R : Sheaf (topology X) CommRingCat.{max u (t + 1)}) :
     PreservesFiniteLimits (clopenTensorRestriction.{t, u} j R) :=
-  ClopenLocalization.restrictionLimits.{t, max u (t + 1), u} j _
+  ClopenLocalization.restrictionLimits.{t, max u (t + 1), u, 0} j _
 
 /-- Exact restriction preserves finite colimits. -/
 instance restrictionColimits {X Y : Scheme.{t}} (j : Y ⟶ X) [IsOpenImmersion j]
     (R : Sheaf (topology X) CommRingCat.{max u (t + 1)}) :
     PreservesFiniteColimits (clopenTensorRestriction.{t, u} j R) :=
-  ClopenLocalization.restrictionColimits.{t, max u (t + 1), u} j _
+  ClopenLocalization.restrictionColimits.{t, max u (t + 1), u, 0} j _
 
 /-- Standard unbounded localization in the fixed module universe. -/
 instance hasDerived {X : Scheme.{t}}
@@ -93,7 +93,7 @@ abbrev derivedRestriction {X Y : Scheme.{t}} (j : Y ⟶ X) [IsOpenImmersion j]
     (R : Sheaf (topology X) CommRingCat.{max u (t + 1)}) :
     DerivedCategory (clopenTensorModules.{t, u} R) ⥤
       DerivedCategory (clopenTensorModules.{t, u} ((clopenTensorRings.{t, u} j).obj R)) :=
-  ClopenLocalization.derivedRestriction.{t, max u (t + 1), u} j
+  ClopenLocalization.derivedRestriction.{t, max u (t + 1), u, 0} j
     ((sheafCompose _ (forget₂ CommRingCat.{max u (t + 1)}
       RingCat.{max u (t + 1)})).obj R)
 

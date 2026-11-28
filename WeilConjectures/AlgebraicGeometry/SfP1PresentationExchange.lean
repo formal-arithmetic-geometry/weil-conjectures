@@ -572,6 +572,126 @@ private theorem supported_naturality
   rw [supported_hom, ordinary_hom]
   exact raw_naturality A f
 
+-- Fix the functors before specializing the derived complexes.
+private theorem categorical_presentation
+    (A : Type (u + 1)) [CommRing A] [Finite A]
+    {S X : Scheme.{u}} (f : X ⟶ S) [IsProper f]
+    (i : X ≅ ProjectiveLine S) (hi : i.hom ≫ (ProjectiveLine S ↘ S) = f)
+    (K : DerivedCategoryModule A X)
+    (B : DerivedCategoryModule A (pullback (ProjectiveLine S ↘ S) (ProjectiveLine S ↘ S)))
+    {T₀ : DerivedCategoryModule A S} {J : DerivedCategoryModule A X}
+    (s : (ordinaryFinitePullback A (productMap f i hi)).obj B ⟶
+      L((pullback.fst f f)^*[ModuleCat.{u + 1} A]).obj K)
+    (t : (ordinaryFinitePushforward A f).obj K ⟶ T₀)
+    (c : L((f)^*[ModuleCat.{u + 1} A]).obj T₀ ⟶ J)
+    (l : (ordinaryFinitePushforward A (projectiveLineDiagonalProjection S true) ⋙
+      ordinaryFinitePullback A i.hom).obj B ⟶ J) :
+    (properExchange A (projectionSquare f i hi true)).symm.hom.app B ≫ l =
+        (ordinaryFinitePushforward A (pullback.snd f f)).map s ≫
+          (properExchange A (IsPullback.of_hasPullback f f)).inv.app K ≫
+            L((f)^*[ModuleCat.{u + 1} A]).map t ≫ c →
+      (secondProjectionComparison A f i hi).hom.app B ≫ l =
+        (rightDerivedLowerShriek (ModuleCat.{u + 1} A) (pullback.snd f f)).map s ≫
+          (TraceDiagonalDatum.baseChangeIso (Λ := A) f).inv.app K ≫
+            L((f)^*[ModuleCat.{u + 1} A]).map
+              ((rightDerivedLowerShriekIsoRightDerivedLowerStar
+                (ModuleCat.{u + 1} A) f).hom.app K ≫ t) ≫ c :=
+  @family_pasting
+    (DerivedCategoryModule A (pullback f f))
+    (DerivedCategoryModule A X) (DerivedCategoryModule A S)
+    (DerivedCategoryModule A X)
+    (DerivedCategoryModule A
+      (pullback (ProjectiveLine S ↘ S) (ProjectiveLine S ↘ S))) _ _ _ _ _
+    L((f)^*[ModuleCat.{u + 1} A])
+    L((pullback.fst f f)^*[ModuleCat.{u + 1} A])
+    (rightDerivedLowerShriek (ModuleCat.{u + 1} A) f)
+    (ordinaryFinitePushforward A f)
+    (rightDerivedLowerShriek (ModuleCat.{u + 1} A) (pullback.snd f f))
+    (ordinaryFinitePushforward A (pullback.snd f f))
+    (rightDerivedLowerShriekIsoRightDerivedLowerStar
+      (ModuleCat.{u + 1} A) (pullback.snd f f))
+    (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} A) f)
+    (TraceDiagonalDatum.baseChangeIso (Λ := A) f)
+    (properExchange A (IsPullback.of_hasPullback f f))
+    (supported_naturality A f)
+    (ordinaryFinitePullback A (productMap f i hi))
+    (ordinaryFinitePushforward A (projectiveLineDiagonalProjection S true) ⋙
+      ordinaryFinitePullback A i.hom)
+    (secondProjectionComparison A f i hi)
+    (properExchange A (projectionSquare f i hi true)).symm
+    (second_normalized A f i hi) K B _ _ s t c l
+
+private theorem raw_geometry
+    (A : Type (u + 1)) [CommRing A] [Finite A]
+    {S X : Scheme.{u}} (f : X ⟶ S) [IsProper f]
+    (i : X ≅ ProjectiveLine S) (hi : i.hom ≫ (ProjectiveLine S ↘ S) = f)
+    (B : DerivedCategoryModule A (ProjectiveLine S)) :
+    (properExchange A (projectionSquare f i hi true)).symm.hom.app
+          ((ordinaryFinitePullback A (projectiveLineDiagonalProjection S false)).obj B) ≫
+        (ordinaryFinitePullback A i.hom).map
+          ((properExchange A (projectiveProjectionSquare S true)).inv.app B) =
+      (ordinaryFinitePushforward A (pullback.snd f f)).map
+          ((derivedSquareUpperStarIso (ModuleCat.{u + 1} A)
+            (firstProjectionSquare f i hi).toCommSq).inv.app B) ≫
+        (properExchange A (IsPullback.of_hasPullback f f)).inv.app
+          ((ordinaryFinitePullback A i.hom).obj B) ≫
+          L((f)^*[ModuleCat.{u + 1} A]).map (presentationTrace A f i hi B) ≫
+            (leftDerivedUpperStarComp (ModuleCat.{u + 1} A) i.hom
+              (ProjectiveLine S ↘ S) f hi.symm).hom.app
+                ((ordinaryFinitePushforward A (ProjectiveLine S ↘ S)).obj B) →
+    (secondProjectionComparison A f i hi).hom.app
+          ((ordinaryFinitePullback A (projectiveLineDiagonalProjection S false)).obj B) ≫
+        (ordinaryFinitePullback A i.hom).map
+          ((properExchange A (projectiveProjectionSquare S true)).inv.app B) =
+      (rightDerivedLowerShriek (ModuleCat.{u + 1} A) (pullback.snd f f)).map
+          ((derivedSquareUpperStarIso (ModuleCat.{u + 1} A)
+            (firstProjectionSquare f i hi).toCommSq).inv.app B) ≫
+        (TraceDiagonalDatum.baseChangeIso (Λ := A) f).inv.app
+          ((ordinaryFinitePullback A i.hom).obj B) ≫
+          L((f)^*[ModuleCat.{u + 1} A]).map
+              ((rightDerivedLowerShriekIsoRightDerivedLowerStar
+                  (ModuleCat.{u + 1} A) f).hom.app
+                  ((ordinaryFinitePullback A i.hom).obj B) ≫
+                presentationTrace A f i hi B) ≫
+            (leftDerivedUpperStarComp (ModuleCat.{u + 1} A) i.hom
+              (ProjectiveLine S ↘ S) f hi.symm).hom.app
+                ((ordinaryFinitePushforward A (ProjectiveLine S ↘ S)).obj B) :=
+  let K : DerivedCategoryModule A X := (ordinaryFinitePullback A i.hom).obj B
+  let σ := (derivedSquareUpperStarIso (ModuleCat.{u + 1} A)
+    (firstProjectionSquare f i hi).toCommSq).inv.app B
+  categorical_presentation A f i hi K
+    ((ordinaryFinitePullback A (projectiveLineDiagonalProjection S false)).obj B)
+    σ (presentationTrace A f i hi B)
+    ((leftDerivedUpperStarComp (ModuleCat.{u + 1} A) i.hom
+      (ProjectiveLine S ↘ S) f hi.symm).hom.app
+        ((ordinaryFinitePushforward A (ProjectiveLine S ↘ S)).obj B))
+    ((ordinaryFinitePullback A i.hom).map
+      ((properExchange A (projectiveProjectionSquare S true)).inv.app B))
+
+private theorem raw_presentation
+    (A : Type (u + 1)) [CommRing A] [Finite A]
+    {S X : Scheme.{u}} (f : X ⟶ S) [IsProper f]
+    (i : X ≅ ProjectiveLine S) (hi : i.hom ≫ (ProjectiveLine S ↘ S) = f)
+    (B : DerivedCategoryModule A (ProjectiveLine S)) :
+    (secondProjectionComparison A f i hi).hom.app
+        ((ordinaryFinitePullback A (projectiveLineDiagonalProjection S false)).obj B) ≫
+      (ordinaryFinitePullback A i.hom).map
+        ((properExchange A (projectiveProjectionSquare S true)).inv.app B) =
+    (rightDerivedLowerShriek (ModuleCat.{u + 1} A) (pullback.snd f f)).map
+        ((derivedSquareUpperStarIso (ModuleCat.{u + 1} A)
+          (firstProjectionSquare f i hi).toCommSq).inv.app B) ≫
+      (TraceDiagonalDatum.baseChangeIso (Λ := A) f).inv.app
+        ((ordinaryFinitePullback A i.hom).obj B) ≫
+      (ordinaryFinitePullback A f).map
+        ((rightDerivedLowerShriekIsoRightDerivedLowerStar
+            (ModuleCat.{u + 1} A) f).hom.app
+            ((ordinaryFinitePullback A i.hom).obj B) ≫
+          presentationTrace A f i hi B) ≫
+      (leftDerivedUpperStarComp (ModuleCat.{u + 1} A) i.hom
+        (ProjectiveLine S ↘ S) f hi.symm).hom.app
+          ((ordinaryFinitePushforward A (ProjectiveLine S ↘ S)).obj B) :=
+  raw_geometry A f i hi B (ordinary_presentation_exchange A f i hi B)
+
 /-- Exchange along the presentation isomorphism, before inserting any coefficient
 comparison or trace. -/
 theorem presentationExchange
@@ -596,44 +716,7 @@ theorem presentationExchange
       (leftDerivedUpperStarComp (ModuleCat.{u + 1} A) i.hom
         (ProjectiveLine S ↘ S) f hi.symm).hom.app
           ((ordinaryFinitePushforward A (ProjectiveLine S ↘ S)).obj B) := by
-  -- Fix the functors before specializing the derived complexes.
-  have categorical_presentation :=
-    @family_pasting
-      (DerivedCategoryModule A (pullback f f))
-      (DerivedCategoryModule A X) (DerivedCategoryModule A S)
-      (DerivedCategoryModule A X)
-      (DerivedCategoryModule A
-        (pullback (ProjectiveLine S ↘ S) (ProjectiveLine S ↘ S))) _ _ _ _ _
-      L((f)^*[ModuleCat.{u + 1} A])
-      L((pullback.fst f f)^*[ModuleCat.{u + 1} A])
-      (rightDerivedLowerShriek (ModuleCat.{u + 1} A) f)
-      (ordinaryFinitePushforward A f)
-      (rightDerivedLowerShriek (ModuleCat.{u + 1} A) (pullback.snd f f))
-      (ordinaryFinitePushforward A (pullback.snd f f))
-      (rightDerivedLowerShriekIsoRightDerivedLowerStar
-        (ModuleCat.{u + 1} A) (pullback.snd f f))
-      (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} A) f)
-      (TraceDiagonalDatum.baseChangeIso (Λ := A) f)
-      (properExchange A (IsPullback.of_hasPullback f f))
-      (supported_naturality A f)
-      (ordinaryFinitePullback A (productMap f i hi))
-      (ordinaryFinitePushforward A (projectiveLineDiagonalProjection S true) ⋙
-        ordinaryFinitePullback A i.hom)
-      (secondProjectionComparison A f i hi)
-      (properExchange A (projectionSquare f i hi true)).symm
-      (second_normalized A f i hi)
-  let K : DerivedCategoryModule A X := (ordinaryFinitePullback A i.hom).obj B
-  let σ := (derivedSquareUpperStarIso (ModuleCat.{u + 1} A)
-    (firstProjectionSquare f i hi).toCommSq).inv.app B
-  exact categorical_presentation K
-    ((ordinaryFinitePullback A (projectiveLineDiagonalProjection S false)).obj B)
-    σ (presentationTrace A f i hi B)
-    ((leftDerivedUpperStarComp (ModuleCat.{u + 1} A) i.hom
-      (ProjectiveLine S ↘ S) f hi.symm).hom.app
-        ((ordinaryFinitePushforward A (ProjectiveLine S ↘ S)).obj B))
-    ((ordinaryFinitePullback A i.hom).map
-      ((properExchange A (projectiveProjectionSquare S true)).inv.app B))
-    (ordinary_presentation_exchange A f i hi B)
+  exact raw_presentation A f i hi B
 
 end ExchangeProofHelpers
 
