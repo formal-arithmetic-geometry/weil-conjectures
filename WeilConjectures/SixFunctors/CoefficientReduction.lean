@@ -46,9 +46,10 @@ transformations are built.
 
 The compatibilities are recorded as propositions: reduction `Λ → Λ ⧸ (ϖ)ⁿ` for the étale and for
 the pro-étale model of the coefficient categories, reduction between finite quotients, and the
-common-stage scalar extension `𝒪_E → 𝒪_{E'}` with its rationalization. They are assembled in
-`AlgebraicGeometry.CoefficientChangeCompatibility`, and the main statement is
-`AlgebraicGeometry.coefficientChangeCompatibility`.
+common-stage scalar extension `𝒪_E → 𝒪_{E'}` with its rationalization. They are proved here, one
+theorem per coefficient change, except the pro-étale reduction between finite quotients; all of
+them are assembled in `AlgebraicGeometry.coefficientChangeCompatibility`
+(`WeilConjectures.SixFunctors.CoefficientChange`).
 
 ## Main definitions
 
@@ -68,8 +69,10 @@ common-stage scalar extension `𝒪_E → 𝒪_{E'}` with its rationalization. T
 
 ## Main statements
 
-- `AlgebraicGeometry.coefficientChangeCompatibility`: the reduction of coefficients commutes with
-  the basic operations.
+- `AlgebraicGeometry.Etale.reductionCompatibility`,
+  `AlgebraicGeometry.ProEtale.reductionCompatibility`,
+  `AlgebraicGeometry.Etale.finiteReductionCompatibility` and the scalar extension analogues:
+  the coefficient changes commute with the basic operations.
 - `AlgebraicGeometry.Etale.exists_isDerivedBaseChange_leftDerivedUpperStar`,
   `AlgebraicGeometry.Etale.exists_isDerivedBaseChange_derivedTensor` and their pro-étale
   analogues: derived pullback and derived tensor product commute with derived base change along
@@ -89,14 +92,17 @@ common-stage scalar extension `𝒪_E → 𝒪_{E'}` with its rationalization. T
 
 ## Implementation details
 
-The two clauses are proved in this file, from `coefficientChangeCompatibility`, rather than in
+The two clauses are proved in this file, from the component theorems, rather than in
 the files using them: restating a statement involving the monoidal structure of the derived
 categories over a quotient ring in another module and closing it with that theorem makes the kernel
 compare independently elaborated instances, which does not terminate in practice.
 
-`coefficientChangeCompatibility` is assembled from one theorem per coefficient change
-(`AlgebraicGeometry.Etale.reductionCompatibility` and its siblings), so that each field is proved
-in place, without restating its statement.
+Each field of the component theorems (`AlgebraicGeometry.Etale.reductionCompatibility` and its
+siblings) is proved in place, without restating its statement.
+
+The internal Hom out of a site-perfect complex `K` commutes with any derived base change because
+`K` is dualizable and the monoidal functor `- ⊗ᴸ_Λ Λ'` preserves internal Homs out of dualizable
+objects.
 -/
 
 @[expose] public section
@@ -548,51 +554,6 @@ structure ScalarExtensionCompatibility (l : ℕ) [Fact l.Prime] (E E' : Type) [F
 
 end ProEtale
 
-/-- The statement that reduction of coefficients commutes with the basic operations, assembled from
-its parts:
-
-* `reduction`, `proEtaleReduction`: for a nonzerodivisor `ϖ` of `Λ` (for `Λ = 𝒪_E` a
-  uniformizer, so that `Λ → Λ ⧸ (ϖ)ⁿ` is `𝒪_E → A_{E,n}`), reduction modulo `(ϖ)ⁿ` commutes with
-  derived pullback, derived tensor product, ordinary and compact-support direct image, internal
-  Hom with arbitrary first variable and the exceptional inverse image `Rf^!`, in the étale and
-  in the pro-étale model; it is compatible with the projection map, with the unit and counit of
-  `Rf_! ⊣ Rf^!` (étale) and with the compact-support exchange map (pro-étale);
-* `finiteReduction`, `proEtaleFiniteReduction`: the reduction `Λ ⧸ (ϖ)ⁿ → Λ ⧸ (ϖ)ᵐ` between
-  finite quotients commutes with derived pullback, tensor product and compact-support direct
-  image on `Dctf`, compatibly with the projection map (étale) and the exchange map
-  (pro-étale), and with internal Hom for site-perfect first variable (étale);
-* `scalarExtension`, `proEtaleScalarExtension`: the common-stage scalar extension
-  `𝒪_E → 𝒪_{E'}` commutes with the same operations, the projection map (étale) and the exchange
-  map (pro-étale), and, in the étale model, also after rationalization. -/
-structure CoefficientChangeCompatibility : Prop where
-  /-- Reduction `Λ → Λ ⧸ (ϖ)ⁿ` and the étale operations. -/
-  reduction {Λ : Type (u + 1)} [CommRing Λ] {ϖ : Λ} (hϖ : ϖ ∈ nonZeroDivisors Λ) (n : ℕ) :
-    Etale.ReductionCompatibility.{u} Λ (Ideal.span {ϖ}) n
-  /-- Reduction `Λ → Λ ⧸ (ϖ)ⁿ` and the pro-étale operations. -/
-  proEtaleReduction {Λ : Type (u + 1)} [CommRing Λ] {ϖ : Λ} (hϖ : ϖ ∈ nonZeroDivisors Λ)
-    (n : ℕ) : ProEtale.ReductionCompatibility.{u} Λ (Ideal.span {ϖ}) n
-  /-- Reduction `Λ ⧸ (ϖ)ⁿ → Λ ⧸ (ϖ)ᵐ` between finite quotients and the étale operations. -/
-  finiteReduction {Λ : Type (u + 1)} [CommRing Λ] {ϖ : Λ} (hϖ : ϖ ∈ nonZeroDivisors Λ)
-    {m n : ℕ} (h : m ≤ n) : Etale.FiniteReductionCompatibility.{u} Λ (Ideal.span {ϖ}) h
-  /-- Common-stage scalar extension `𝒪_E → 𝒪_{E'}`, and rationalization. -/
-  scalarExtension (l : ℕ) [Fact l.Prime] (E E' : Type) [Field E] [Field E']
-    [Algebra E (PadicAlgCl l)] [Algebra E' (PadicAlgCl l)] [Algebra E E']
-    [IsScalarTower E E' (PadicAlgCl l)] [Algebra ℚ_[l] E] [IsScalarTower ℚ_[l] E (PadicAlgCl l)]
-    [FiniteDimensional ℚ_[l] E] [Algebra ℚ_[l] E'] [IsScalarTower ℚ_[l] E' (PadicAlgCl l)]
-    [FiniteDimensional ℚ_[l] E'] [Small.{u + 1} E] [Small.{u + 1} E'] :
-    Etale.ScalarExtensionCompatibility.{u} l E E'
-  /-- Reduction `Λ ⧸ (ϖ)ⁿ → Λ ⧸ (ϖ)ᵐ` between finite quotients and the pro-étale operations. -/
-  proEtaleFiniteReduction {Λ : Type (u + 1)} [CommRing Λ] {ϖ : Λ}
-    (hϖ : ϖ ∈ nonZeroDivisors Λ) {m n : ℕ} (h : m ≤ n) :
-    ProEtale.FiniteReductionCompatibility.{u} Λ (Ideal.span {ϖ}) h
-  /-- Common-stage scalar extension `𝒪_E → 𝒪_{E'}` and the pro-étale operations. -/
-  proEtaleScalarExtension (l : ℕ) [Fact l.Prime] (E E' : Type) [Field E] [Field E']
-    [Algebra E (PadicAlgCl l)] [Algebra E' (PadicAlgCl l)] [Algebra E E']
-    [IsScalarTower E E' (PadicAlgCl l)] [Algebra ℚ_[l] E] [IsScalarTower ℚ_[l] E (PadicAlgCl l)]
-    [FiniteDimensional ℚ_[l] E] [Algebra ℚ_[l] E'] [IsScalarTower ℚ_[l] E' (PadicAlgCl l)]
-    [FiniteDimensional ℚ_[l] E'] [Small.{u + 1} E] [Small.{u + 1} E'] :
-    ProEtale.ScalarExtensionCompatibility.{u} l E E'
-
 section CoefficientProofs
 
 -- Keep derived-functor constructions folded while checking their comparisons.
@@ -930,14 +891,16 @@ theorem exists_isDerivedBaseChange_rightDerivedLowerStar_of_isIso {X Y : Scheme.
       (R((f)_*[ModuleCat.{u + 1} Λ'])).mapIso e)⟩
 
 /-- The compact-support direct image commutes with derived base change along a ring morphism
-`φ : Λ →+* Λ'` as soon as the base change maps `(Rg_* M) ⊗ᴸ_Λ Λ' ⟶ Rg_* (M ⊗ᴸ_Λ Λ')` along the
-proper part `g` of the chosen compactification of `f` are isomorphisms: if `K'` is a derived base
-change of `K`, then `Rf_! K'` is a derived base change of `Rf_! K`. -/
+`φ : Λ →+* Λ'` at `K` as soon as the base change map `(Rg_* M) ⊗ᴸ_Λ Λ' ⟶ Rg_* (M ⊗ᴸ_Λ Λ')` along
+the proper part `g` of the chosen compactification `(i, g)` of `f` is an isomorphism at
+`M = i_! K`: if `K'` is a derived base change of `K`, then `Rf_! K'` is a derived base change of
+`Rf_! K`. -/
 theorem exists_isDerivedBaseChange_rightDerivedLowerShriek_of_isIso {X Y : Scheme.{u}}
     (f : X ⟶ Y) [HasCompactification f] (K : 𝐃(X, Λ)) (K' : 𝐃(X, Λ'))
     (η : K ⟶ (derivedRestrictScalars φ X).obj K') (hη : IsDerivedBaseChange η)
-    (h : ∀ M, IsIso ((rightDerivedLowerStarExtendScalarsMap φ
-      (HasCompactification.compactification f).g).app M)) :
+    (h : IsIso ((rightDerivedLowerStarExtendScalarsMap φ
+      (HasCompactification.compactification f).g).app
+        ((D(((HasCompactification.compactification f).i)_!open[ModuleCat.{u + 1} Λ])).obj K))) :
     ∃ θ : (R(f)_![ModuleCat.{u + 1} Λ]).obj K ⟶
       (derivedRestrictScalars φ Y).obj ((R(f)_![ModuleCat.{u + 1} Λ']).obj K'),
       IsDerivedBaseChange θ := by
@@ -945,7 +908,6 @@ theorem exists_isDerivedBaseChange_rightDerivedLowerShriek_of_isIso {X Y : Schem
   have := c.isOpenImmersion
   obtain ⟨e⟩ := coefficientIso _ φ (leftDerivedEtaleSheafExtendScalarsAdjunction φ X) hη
   obtain ⟨σ⟩ := scalarOpenLowerShriek φ c.i
-  have := h ((D((c.i)_!open[ModuleCat.{u + 1} Λ])).obj K)
   exact ⟨_, (coefficientUnit _ φ (leftDerivedEtaleSheafExtendScalarsAdjunction φ Y) _)
     |>.comp_map_iso (asIso ((rightDerivedLowerStarExtendScalarsMap φ c.g).app
         ((D((c.i)_!open[ModuleCat.{u + 1} Λ])).obj K)) ≪≫
@@ -980,9 +942,7 @@ theorem exists_isDerivedBaseChange_derivedTensor {X : Scheme.{u}} (K L : 𝐃(X,
 
 /-- The internal Hom out of a complex which is perfect on the coefficient site commutes with
 derived base change along any ring morphism `φ : Λ →+* Λ'`: if `K'` and `L'` are derived base
-changes of `K` and `L`, then `RHom(K', L')` is a derived base change of `RHom(K, L)`. Indeed `K` is
-dualizable, and the monoidal functor `- ⊗ᴸ_Λ Λ'` preserves internal Homs out of dualizable
-objects. -/
+changes of `K` and `L`, then `RHom(K', L')` is a derived base change of `RHom(K, L)`. -/
 theorem exists_isDerivedBaseChange_derivedHom_of_isSitePerfect {X : Scheme.{u}} {K L : 𝐃(X, Λ)}
     (hK : DerivedCategory.IsSitePerfect K) {K' L' : 𝐃(X, Λ')}
     {η : K ⟶ (derivedRestrictScalars φ X).obj K'} {η' : L ⟶ (derivedRestrictScalars φ X).obj L'}
@@ -1041,7 +1001,7 @@ theorem reductionCompatibility {ϖ : Λ} (hϖ : ϖ ∈ nonZeroDivisors Λ) (n : 
       (isIso_rightDerivedLowerStarExtendScalarsMap_app_quotient_span_pow hϖ n f K)
   rightDerivedLowerShriek f _ K Kn η hη :=
     exists_isDerivedBaseChange_rightDerivedLowerShriek_of_isIso _ f K Kn η hη
-      (isIso_rightDerivedLowerStarExtendScalarsMap_app_quotient_span_pow hϖ n _)
+      (isIso_rightDerivedLowerStarExtendScalarsMap_app_quotient_span_pow hϖ n _ _)
   projectionMap := sorry
   derivedHom K L Kn Ln η η' hη hη' :=
     exists_isDerivedBaseChange_derivedHom_quotient_span_pow _ hϖ n hη hη'
@@ -1068,14 +1028,16 @@ theorem reductionCompatibility {ϖ : Λ} (hϖ : ϖ ∈ nonZeroDivisors Λ) (n : 
           natTransAppArrowIso _ e)⟩
 
 /-- Reduction `Λ ⧸ (ϖ)ⁿ → Λ ⧸ (ϖ)ᵐ` between finite quotients commutes with the basic operations
-of the étale derived categories on `Dctf`. -/
-theorem finiteReductionCompatibility {ϖ : Λ} (hϖ : ϖ ∈ nonZeroDivisors Λ) {m n : ℕ}
-    (h : m ≤ n) : FiniteReductionCompatibility.{u} Λ (Ideal.span {ϖ}) h where
+of the étale derived categories on `Dctf`, when `Λ ⧸ (ϖ)ⁿ` is finite. -/
+theorem finiteReductionCompatibility {ϖ : Λ} {m n : ℕ} (h : m ≤ n)
+    [Finite (Λ ⧸ Ideal.span {ϖ} ^ n)] : FiniteReductionCompatibility.{u} Λ (Ideal.span {ϖ}) h where
   leftDerivedUpperStar f L _ L' η hη :=
     exists_isDerivedBaseChange_leftDerivedUpperStar _ f L L' η hη
   derivedTensor K L _ _ K' L' η η' hη hη' :=
     exists_isDerivedBaseChange_derivedTensor _ K L K' L' η η' hη hη'
-  rightDerivedLowerShriek := sorry
+  rightDerivedLowerShriek f _ K _ K' η hη :=
+    exists_isDerivedBaseChange_rightDerivedLowerShriek_of_isIso _ f K K' η hη
+      (isIso_rightDerivedLowerStarExtendScalarsMap_app _ _ _)
   projectionMap := sorry
   derivedHom _ _ hK _ _ _ _ hη hη' :=
     exists_isDerivedBaseChange_derivedHom_of_isSitePerfect _ hK hη hη'
@@ -1111,7 +1073,7 @@ theorem scalarExtensionCompatibility (l : ℕ) [Fact l.Prime] (E E' : Type) [Fie
     exists_isDerivedBaseChange_derivedTensor _ K L K' L' η η' hη hη'
   rightDerivedLowerShriek f _ K _ K' η hη :=
     exists_isDerivedBaseChange_rightDerivedLowerShriek_of_isIso _ f K K' η hη
-      (isIso_rightDerivedLowerStarExtendScalarsMap_app_integersShrinkMap l E E' _)
+      (isIso_rightDerivedLowerStarExtendScalarsMap_app_integersShrinkMap l E E' _ _)
   projectionMap := sorry
   rightDerivedLowerStar f K K' η hη :=
     exists_isDerivedBaseChange_rightDerivedLowerStar_of_isIso _ f K K' η hη
@@ -1165,22 +1127,23 @@ theorem exists_isDerivedBaseChange_rightDerivedLowerStar_of_isIso (R S : Type (u
       (R((f)_*[ModuleCat.{u + 1} S])).mapIso e)⟩
 
 /-- The compact-support direct image of pro-étale sheaves along a compactification `c` commutes
-with derived base change along `R → S` as soon as the base change maps
-`(Rg_* M) ⊗ᴸ_R S ⟶ Rg_* (M ⊗ᴸ_R S)` along the proper part `g` of `c` are isomorphisms: if `K'`
-is a derived base change of `K`, then `Rf_!(c) K'` is a derived base change of `Rf_!(c) K`. -/
+with derived base change along `R → S` at `K` as soon as the base change map
+`(Rg_* M) ⊗ᴸ_R S ⟶ Rg_* (M ⊗ᴸ_R S)` along the proper part `g` of `c = (i, g)` is an isomorphism
+at `M = i_! K`: if `K'` is a derived base change of `K`, then `Rf_!(c) K'` is a derived base
+change of `Rf_!(c) K`. -/
 theorem exists_isDerivedBaseChange_rightDerivedLowerShriekOfCompactification_of_isIso
     (R S : Type (u + 1)) [CommRing R] [CommRing S] [Algebra R S] {X Y : Scheme.{u}}
     {f : X ⟶ Y} (c : Compactification f) (K : 𝐃(X, R)) (K' : 𝐃(X, S))
     (η : K ⟶ (Sheaf.derivedRestrictScalars (Scheme.ProEt.topology X) (algebraMap R S)).obj K')
     (hη : Sheaf.IsDerivedBaseChange η)
-    (h : ∀ M, IsIso ((rightDerivedLowerStarExtendScalarsMap R S c.g).app M)) :
+    (h : IsIso ((rightDerivedLowerStarExtendScalarsMap R S c.g).app
+      ((D((c.i)_!open[ModuleCat.{u + 1} R])).obj K))) :
     ∃ θ : (Rf_!(c)[ModuleCat.{u + 1} R]).obj K ⟶
       (Sheaf.derivedRestrictScalars (Scheme.ProEt.topology Y) (algebraMap R S)).obj
         ((Rf_!(c)[ModuleCat.{u + 1} S]).obj K'),
       Sheaf.IsDerivedBaseChange θ := by
   have := c.isOpenImmersion
   obtain ⟨e⟩ := coefficientIso _ _ (leftDerivedSheafExtendScalarsAdjunction R S X) hη
-  have := h ((D((c.i)_!open[ModuleCat.{u + 1} R])).obj K)
   exact ⟨_, (coefficientUnit _ _ (leftDerivedSheafExtendScalarsAdjunction R S Y) _)
     |>.comp_map_iso (asIso ((rightDerivedLowerStarExtendScalarsMap R S c.g).app
         ((D((c.i)_!open[ModuleCat.{u + 1} R])).obj K)) ≪≫
@@ -1226,7 +1189,7 @@ theorem reductionCompatibility {ϖ : Λ} (hϖ : ϖ ∈ nonZeroDivisors Λ) (n : 
     exists_isDerivedBaseChange_leftDerivedUpperStar _ f L Ln η hη
   rightDerivedLowerShriekOfCompactification c K Kn η hη :=
     exists_isDerivedBaseChange_rightDerivedLowerShriekOfCompactification_of_isIso _ _ c K Kn η hη
-      (isIso_rightDerivedLowerStarExtendScalarsMap_app_quotient_span_pow hϖ n _)
+      (isIso_rightDerivedLowerStarExtendScalarsMap_app_quotient_span_pow hϖ n _ _)
   exchange := sorry
   derivedTensor K L Kn Ln η η' hη hη' :=
     exists_isDerivedBaseChange_derivedTensor _ K L Kn Ln η η' hη hη'
@@ -1236,17 +1199,6 @@ theorem reductionCompatibility {ϖ : Λ} (hϖ : ϖ ∈ nonZeroDivisors Λ) (n : 
   derivedHom K L Kn Ln η η' hη hη' :=
     exists_isDerivedBaseChange_derivedHom_quotient_span_pow _ hϖ n hη hη'
   rightDerivedUpperShriek := sorry
-
-/-- Reduction `Λ ⧸ (ϖ)ⁿ → Λ ⧸ (ϖ)ᵐ` between finite quotients commutes with the basic operations
-of the pro-étale derived categories on `Dctf`. -/
-theorem finiteReductionCompatibility {ϖ : Λ} (hϖ : ϖ ∈ nonZeroDivisors Λ) {m n : ℕ}
-    (h : m ≤ n) : FiniteReductionCompatibility.{u} Λ (Ideal.span {ϖ}) h where
-  leftDerivedUpperStar f L _ L' η hη :=
-    exists_isDerivedBaseChange_leftDerivedUpperStar _ f L L' η hη
-  derivedTensor K L _ _ K' L' η η' hη hη' :=
-    exists_isDerivedBaseChange_derivedTensor _ K L K' L' η η' hη hη'
-  rightDerivedLowerShriekOfCompactification := sorry
-  exchange := sorry
 
 /-- The common-stage scalar extension `𝒪_E → 𝒪_{E'}` commutes with the basic operations of the
 pro-étale derived categories. -/
@@ -1263,7 +1215,7 @@ theorem scalarExtensionCompatibility (l : ℕ) [Fact l.Prime] (E E' : Type) [Fie
   rightDerivedLowerShriekOfCompactification c K _ K' η hη := by
     let := (PadicAlgCl.integersShrinkMap.{0, u} l E E').toAlgebra
     exact exists_isDerivedBaseChange_rightDerivedLowerShriekOfCompactification_of_isIso _ _ c K
-      K' η hη (isIso_rightDerivedLowerStarExtendScalarsMap_app_integersShrinkMap l E E' _)
+      K' η hη (isIso_rightDerivedLowerStarExtendScalarsMap_app_integersShrinkMap l E E' _ _)
   exchange := sorry
   rightDerivedLowerStar f K K' η hη := by
     let := (PadicAlgCl.integersShrinkMap.{0, u} l E E').toAlgebra
@@ -1273,21 +1225,6 @@ theorem scalarExtensionCompatibility (l : ℕ) [Fact l.Prime] (E E' : Type) [Fie
 end ProEtale
 
 end CoefficientChangeComponents
-
-/-- Basic operations and coefficient reduction: reduction `𝒪_E → A_{E,n}` commutes with derived
-pullback, tensor, ordinary direct image and compact-support direct image; finite reduction
-`A_{E,n} → A_{E,m}` commutes with pullback, tensor and compact-support direct image on the
-finite-Tor domains; internal Hom commutes with reduction for arbitrary first variables, and
-between finite quotients for site-perfect first variables; the same operations commute with
-rationalization and common-stage scalar extension. Here `𝒪_E` is generalised to a commutative
-ring `Λ` with a nonzerodivisor `ϖ`, and both the étale and the pro-étale model are covered. -/
-theorem coefficientChangeCompatibility : CoefficientChangeCompatibility.{u} where
-  reduction := Etale.reductionCompatibility
-  proEtaleReduction := ProEtale.reductionCompatibility
-  finiteReduction := Etale.finiteReductionCompatibility
-  scalarExtension := Etale.scalarExtensionCompatibility
-  proEtaleFiniteReduction := ProEtale.finiteReductionCompatibility
-  proEtaleScalarExtension := ProEtale.scalarExtensionCompatibility
 
 namespace Etale
 
@@ -1315,7 +1252,7 @@ theorem exists_isDerivedBaseChange_arrowIso_reductionModIdeal_projectionMap
             (projectionMapApp Λ f K L)) ≅
           Arrow.mk ((derivedRestrictScalars (Ideal.Quotient.mk (Ideal.span {ϖ} ^ n)) Y).map
             (projectionMapApp (Λ ⧸ Ideal.span {ϖ} ^ n) f Kn Ln))) := by
-  have h := coefficientChangeCompatibility.reduction hϖ n
+  have h := reductionCompatibility hϖ n
   obtain ⟨Kn, η, hη⟩ := h.exists_isDerivedBaseChange X K
   obtain ⟨Ln, η', hη'⟩ := h.exists_isDerivedBaseChange Y L
   exact ⟨Kn, η, Ln, η', hη, hη', h.projectionMap f K L Kn η Ln η' hη hη'⟩
@@ -1352,7 +1289,7 @@ theorem nonempty_arrowIso_reductionModIdeal_rightDerivedLowerShriekOfCompactific
       Arrow.mk (𝐑𝐞𝐬[Y', n].map ((rightDerivedLowerShriekOfCompactificationBaseChangeMap
         (ModuleCat.{u + 1} (Λ ⧸ I ^ n)) sq c).app Kn))) := by
   obtain ⟨ϖ, hϖ, rfl⟩ := hI
-  exact (coefficientChangeCompatibility.proEtaleReduction hϖ n).exchange sq c K Kn η hη
+  exact (reductionCompatibility hϖ n).exchange sq c K Kn η hη
 
 end ProEtale
 

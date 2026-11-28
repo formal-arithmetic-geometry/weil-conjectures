@@ -28,6 +28,11 @@ isomorphism at the dualizable object `Λ'_Y`.
   the reduction `Λ ⟶ Λ/ϖⁿ` modulo a power of a nonzerodivisor `ϖ` commutes with `Rf_*`.
 - `AlgebraicGeometry.Etale.isIso_rightDerivedLowerStarExtendScalarsMap_app_of_free`:
   extension of scalars along a finite free `Λ`-algebra `Λ'` commutes with `Rf_*`.
+
+## Implementation details
+
+For a finite free `Λ`-algebra `Λ'`, the constant complex `Λ'_Y` is dualizable
+(`AlgebraicGeometry.Etale.isDualizable_constantSingle`), so the dualizable case applies.
 -/
 
 @[expose] public section
@@ -109,8 +114,7 @@ theorem isIso_rightDerivedLowerStarExtendScalarsMap_app_quotient_span_pow {ϖ : 
 
 /-- **Finite free extension of scalars commutes with `Rf_*`**: for a `Λ`-algebra `Λ'` which is
 finite free as a `Λ`-module, the base change map `(Rf_* K) ⊗ᴸ_Λ Λ' ⟶ Rf_* (K ⊗ᴸ_Λ Λ')` is an
-isomorphism for every morphism `f : X ⟶ Y` and every `K ∈ D(X_ét, Λ)`: the constant complex
-`Λ'_Y` is dualizable (`AlgebraicGeometry.Etale.isDualizable_constantSingle`). -/
+isomorphism for every morphism `f : X ⟶ Y` and every `K ∈ D(X_ét, Λ)`. -/
 theorem isIso_rightDerivedLowerStarExtendScalarsMap_app_of_free [Algebra Λ Λ']
     [Module.Free Λ Λ'] [Module.Finite Λ Λ'] {X Y : Scheme.{u}} (f : X ⟶ Y)
     (K : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
