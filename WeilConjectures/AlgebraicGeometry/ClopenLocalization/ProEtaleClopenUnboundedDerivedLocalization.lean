@@ -46,50 +46,48 @@ open scoped ZeroObject
 
 namespace AlgebraicGeometry.Scheme.ProEt.ClopenLocalization
 
--- The universes `v` and `w` only occur through `max v w` by design.
-set_option linter.checkUnivs false in
 /-- The recorded module category in a universe containing the small site and index set. -/
 abbrev Modules {X : Scheme.{t}} (R : Sheaf (topology X) RingCat.{u}) :=
-  ringedSiteModules.{max v w (t + 1)} R
+  ringedSiteModules.{max v (t + 1)} R
 
 /-- The existing Mathlib abelian structure, with both site-size witnesses explicit. -/
 instance modulesAbelian {X : Scheme.{t}} (R : Sheaf (topology X) RingCat.{u}) :
-    Abelian (Modules.{t, u, v, w} R) := by
-  letI := AlgebraicGeometry.ProEtale.surjectiveTower_hasSheafify.{t, max v w} X
-  letI := AlgebraicGeometry.ProEtale.surjectiveTower_wEqualsLocallyBijective.{t, max v w} X
+    Abelian (Modules.{t, u, v} R) := by
+  letI := AlgebraicGeometry.ProEtale.surjectiveTower_hasSheafify.{t, v} X
+  letI := AlgebraicGeometry.ProEtale.surjectiveTower_wEqualsLocallyBijective.{t, v} X
   exact SheafOfModules.instAbelian R
 
 /-- The standard unbounded localization, with its full morphism universe. -/
 instance hasDerived {X : Scheme.{t}} (R : Sheaf (topology X) RingCat.{u}) :
-    HasDerivedCategory.{max u (v + 1) (w + 1) (t + 2)} (Modules.{t, u, v, w} R) :=
-  HasDerivedCategory.standard (Modules.{t, u, v, w} R)
+    HasDerivedCategory.{max u (v + 1) (t + 2)} (Modules.{t, u, v} R) :=
+  HasDerivedCategory.standard (Modules.{t, u, v} R)
 
 /-- The existing restriction, with no change to sections or scalar actions. -/
 def restriction {X Y : Scheme.{t}} (j : Y ⟶ X) [IsOpenImmersion j]
     (R : Sheaf (topology X) RingCat.{u}) :
-    Modules.{t, u, v, w} R ⥤ Modules.{t, u, v, w} ((clopenRingRestriction j).obj R) :=
+    Modules.{t, u, v} R ⥤ Modules.{t, u, v} ((clopenRingRestriction j).obj R) :=
   clopenModuleRestriction j R
 
 /-- Additivity inherited from sectionwise restriction. -/
 instance restrictionAdditive {X Y : Scheme.{t}} (j : Y ⟶ X) [IsOpenImmersion j]
     (R : Sheaf (topology X) RingCat.{u}) :
-    (restriction.{t, u, v, w} j R).Additive := clopenModuleRestriction_additive j R
+    (restriction.{t, u, v} j R).Additive := clopenModuleRestriction_additive j R
 
 /-- Exactness of restriction used in the degreewise and localized functors. -/
 theorem restriction_exact {X Y : Scheme.{t}} (j : Y ⟶ X) [IsOpenImmersion j]
     (R : Sheaf (topology X) RingCat.{u}) :
-    PreservesFiniteLimits (restriction.{t, u, v, w} j R) ∧
-      PreservesFiniteColimits (restriction.{t, u, v, w} j R) := by
+    PreservesFiniteLimits (restriction.{t, u, v} j R) ∧
+      PreservesFiniteColimits (restriction.{t, u, v} j R) := by
   constructor
   · let Ri := (clopenRingRestriction j).obj R
-    let V := SheafOfModules.forget.{max v w (t + 1)} Ri ⋙
+    let V := SheafOfModules.forget.{max v (t + 1)} Ri ⋙
       PresheafOfModules.toPresheaf Ri.obj
-    have : PreservesFiniteLimits (restriction.{t, u, v, w} j R ⋙ V) := by
+    have : PreservesFiniteLimits (restriction.{t, u, v} j R ⋙ V) := by
       change PreservesFiniteLimits
-        ((SheafOfModules.forget.{max v w (t + 1)} R ⋙
+        ((SheafOfModules.forget.{max v (t + 1)} R ⋙
           PresheafOfModules.toPresheaf R.obj) ⋙
           (Functor.whiskeringLeft Y.ProEtᵒᵖ X.ProEtᵒᵖ
-            AddCommGrpCat.{max v w (t + 1)}).obj
+            AddCommGrpCat.{max v (t + 1)}).obj
               (MorphismProperty.Over.map ⊤ (inferInstance : WeaklyEtale j)).op)
       infer_instance
     exact preservesFiniteLimits_of_reflects_of_preserves _ V
@@ -100,8 +98,8 @@ theorem restriction_exact {X Y : Scheme.{t}} (j : Y ⟶ X) [IsOpenImmersion j]
     let ψ : R ⟶ ((MorphismProperty.Over.pullback @WeaklyEtale ⊤ j).sheafPushforwardContinuous
         RingCat (topology X) (topology Y)).obj ((clopenRingRestriction j).obj R) :=
       ⟨Functor.whiskerRight (NatTrans.op adj.counit) R.obj⟩
-    let a : restriction.{t, u, v, w} j R ⊣
-        SheafOfModules.pushforward.{max v w (t + 1)} ψ :=
+    let a : restriction.{t, u, v} j R ⊣
+        SheafOfModules.pushforward.{max v (t + 1)} ψ :=
       SheafOfModules.pushforwardPushforwardAdj adj (𝟙 _) ψ (by rfl) (by
       ext U : 2
       change R.obj.map _ ≫ R.obj.map _ = 𝟙 _
@@ -120,24 +118,24 @@ attribute [local irreducible] SheafOfModules.pushforward
 /-- The finite-limit part of the preceding exactness assertion. -/
 instance restrictionLimits {X Y : Scheme.{t}} (j : Y ⟶ X) [IsOpenImmersion j]
     (R : Sheaf (topology X) RingCat.{u}) :
-    PreservesFiniteLimits (restriction.{t, u, v, w} j R) := (restriction_exact.{t, u, v, w} j R).1
+    PreservesFiniteLimits (restriction.{t, u, v} j R) := (restriction_exact.{t, u, v} j R).1
 
 /-- The finite-colimit part of the preceding exactness assertion. -/
 instance restrictionColimits {X Y : Scheme.{t}} (j : Y ⟶ X) [IsOpenImmersion j]
     (R : Sheaf (topology X) RingCat.{u}) :
-    PreservesFiniteColimits (restriction.{t, u, v, w} j R) := (restriction_exact.{t, u, v, w} j R).2
+    PreservesFiniteColimits (restriction.{t, u, v} j R) := (restriction_exact.{t, u, v} j R).2
 
 /-- Degreewise restriction of unbounded complexes. -/
 abbrev complexRestriction {X Y : Scheme.{t}} (j : Y ⟶ X) [IsOpenImmersion j]
     (R : Sheaf (topology X) RingCat.{u}) :=
-  (restriction.{t, u, v, w} j R).mapHomologicalComplex (.up ℤ)
+  (restriction.{t, u, v} j R).mapHomologicalComplex (.up ℤ)
 
 /-- The existing exact-functor localization of restriction. -/
 abbrev derivedRestriction {X Y : Scheme.{t}} (j : Y ⟶ X) [IsOpenImmersion j]
     (R : Sheaf (topology X) RingCat.{u}) :
-    DerivedCategory (Modules.{t, u, v, w} R) ⥤
-      DerivedCategory (Modules.{t, u, v, w} ((clopenRingRestriction j).obj R)) :=
-  (restriction.{t, u, v, w} j R).mapDerivedCategory
+    DerivedCategory (Modules.{t, u, v} R) ⥤
+      DerivedCategory (Modules.{t, u, v} ((clopenRingRestriction j).obj R)) :=
+  (restriction.{t, u, v} j R).mapDerivedCategory
 
 private theorem additive_of_coordinates {J : Type*} {B : J → Type*} {D : Type*}
     [∀ k, Category (B k)] [Category D] [∀ k, Preadditive (B k)] [Preadditive D]
@@ -748,11 +746,11 @@ variable (X : Scheme.{t}) (I : Type w) [Finite I] (Y : I → Scheme.{t})
   (hcomm : ∀ (U : X.ProEtᵒᵖ) (a b : R.obj.obj U), a * b = b * a)
 
 /-- The tuple of component module categories of the recorded gluing theorem. -/
-abbrev Components := ∀ i, Modules.{t, u, v, w} ((clopenRingRestriction (j i)).obj R)
+abbrev Components := ∀ i, Modules.{t, u, max v w} ((clopenRingRestriction (j i)).obj R)
 
 /-- The module equivalence with exactly the specified sectionwise gluing data. -/
 def recordedEquivalence :
-    FixedEquivalence (Functor.pi' (fun i ↦ restriction.{t, u, v, w} (j i) R)) :=
+    FixedEquivalence (Functor.pi' (fun i ↦ restriction.{t, u, max v w} (j i) R)) :=
   (FixedEquivalence.ofExists _ _
     (clopen_ringed_module_gluing.{t, u, v, w,
       max v w (t + 1), max v w (t + 1), 0, 0} X I Y j hd hc R hcomm)
@@ -763,38 +761,38 @@ attribute [local irreducible] restriction
 
 /-- The sectionwise gluing inverse, determined by the full section and morphism formulas
 of the recorded module gluing. -/
-def gluing : Components.{t, u, v, w} X I Y j R ⥤ Modules.{t, u, v, w} R :=
+def gluing : Components.{t, u, v, w} X I Y j R ⥤ Modules.{t, u, max v w} R :=
   (recordedEquivalence.{t, u, v, w} X I Y j hd hc R hcomm).inverse
 
 /-- The specified restriction-of-sections module unit, not an arbitrary automorphism. -/
-def moduleUnit : 𝟭 _ ≅ (Functor.pi' (fun i ↦ restriction.{t, u, v, w} (j i) R)) ⋙
+def moduleUnit : 𝟭 _ ≅ (Functor.pi' (fun i ↦ restriction.{t, u, max v w} (j i) R)) ⋙
     gluing.{t, u, v, w} X I Y j hd hc R hcomm :=
   (recordedEquivalence.{t, u, v, w} X I Y j hd hc R hcomm).unitIso
 
 /-- The specified projection module counit. -/
 def moduleCounit : gluing.{t, u, v, w} X I Y j hd hc R hcomm ⋙
-    Functor.pi' (fun i ↦ restriction.{t, u, v, w} (j i) R) ≅ 𝟭 _ :=
+    Functor.pi' (fun i ↦ restriction.{t, u, max v w} (j i) R) ≅ 𝟭 _ :=
   (recordedEquivalence.{t, u, v, w} X I Y j hd hc R hcomm).counitIso
 
 /-- The selected zero insertion from the same module-gluing data. -/
-def insertion (i : I) : Modules.{t, u, v, w} ((clopenRingRestriction (j i)).obj R) ⥤
-    Modules.{t, u, v, w} R :=
+def insertion (i : I) : Modules.{t, u, max v w} ((clopenRingRestriction (j i)).obj R) ⥤
+    Modules.{t, u, max v w} R :=
   CoordinateSums.coordinateInsertion
-    (fun k ↦ Modules.{t, u, v, w} ((clopenRingRestriction (j k)).obj R)) i ⋙
+    (fun k ↦ Modules.{t, u, max v w} ((clopenRingRestriction (j k)).obj R)) i ⋙
       gluing.{t, u, v, w} X I Y j hd hc R hcomm
 
 private theorem moduleTriangle : ∀ M,
-    (Functor.pi' (fun i ↦ restriction.{t, u, v, w} (j i) R)).map
+    (Functor.pi' (fun i ↦ restriction.{t, u, max v w} (j i) R)).map
       ((moduleUnit.{t, u, v, w} X I Y j hd hc R hcomm).hom.app M) ≫
       (moduleCounit.{t, u, v, w} X I Y j hd hc R hcomm).hom.app
-        ((Functor.pi' (fun i ↦ restriction.{t, u, v, w} (j i) R)).obj M) = 𝟙 _ :=
+        ((Functor.pi' (fun i ↦ restriction.{t, u, max v w} (j i) R)).obj M) = 𝟙 _ :=
   (recordedEquivalence.{t, u, v, w} X I Y j hd hc R hcomm).functor_unitIso_comp
 
 attribute [irreducible] gluing moduleUnit moduleCounit insertion
 
-private def moduleEquivalence : Modules.{t, u, v, w} R ≌
+private def moduleEquivalence : Modules.{t, u, max v w} R ≌
     Components.{t, u, v, w} X I Y j R :=
-  ⟨Functor.pi' (fun i ↦ restriction.{t, u, v, w} (j i) R),
+  ⟨Functor.pi' (fun i ↦ restriction.{t, u, max v w} (j i) R),
     gluing.{t, u, v, w} X I Y j hd hc R hcomm,
     moduleUnit.{t, u, v, w} X I Y j hd hc R hcomm,
     moduleCounit.{t, u, v, w} X I Y j hd hc R hcomm,
@@ -802,22 +800,22 @@ private def moduleEquivalence : Modules.{t, u, v, w} R ≌
 
 private def insertionCoordinate (i k : I) :
     insertion.{t, u, v, w} X I Y j hd hc R hcomm i ⋙
-      restriction.{t, u, v, w} (j k) R ≅
+      restriction.{t, u, max v w} (j k) R ≅
     CoordinateSums.coordinateInsertion
-      (fun l ↦ Modules.{t, u, v, w} ((clopenRingRestriction (j l)).obj R)) i ⋙
+      (fun l ↦ Modules.{t, u, max v w} ((clopenRingRestriction (j l)).obj R)) i ⋙
         Pi.eval _ k := by
   let s := CoordinateSums.coordinateInsertion
-    (fun l ↦ Modules.{t, u, v, w} ((clopenRingRestriction (j l)).obj R)) i
+    (fun l ↦ Modules.{t, u, max v w} ((clopenRingRestriction (j l)).obj R)) i
   unfold insertion
   change (s ⋙ gluing.{t, u, v, w} X I Y j hd hc R hcomm) ⋙
-    restriction.{t, u, v, w} (j k) R ≅ s ⋙ Pi.eval _ k
+    restriction.{t, u, max v w} (j k) R ≅ s ⋙ Pi.eval _ k
   exact Functor.associator s _ _ ≪≫ Functor.isoWhiskerLeft s
     (Functor.isoWhiskerRight
       (moduleCounit.{t, u, v, w} X I Y j hd hc R hcomm) (Pi.eval _ k))
 
 private def insertionDiagonal (i : I) :
     insertion.{t, u, v, w} X I Y j hd hc R hcomm i ⋙
-      restriction.{t, u, v, w} (j i) R ≅ 𝟭 _ := by
+      restriction.{t, u, max v w} (j i) R ≅ 𝟭 _ := by
   refine insertionCoordinate.{t, u, v, w} X I Y j hd hc R hcomm i i ≪≫ ?_
   dsimp only [CoordinateSums.coordinateInsertion]
   refine Functor.pi'CompEval _ i ≪≫ ?_
@@ -825,12 +823,12 @@ private def insertionDiagonal (i : I) :
 
 private theorem insertionOffDiagonal (i k : I) (hki : k ≠ i) (M) :
     IsZero ((insertion.{t, u, v, w} X I Y j hd hc R hcomm i ⋙
-      restriction.{t, u, v, w} (j k) R).obj M) := by
+      restriction.{t, u, max v w} (j k) R).obj M) := by
   have hz : IsZero ((CoordinateSums.coordinateInsertion
-      (fun l ↦ Modules.{t, u, v, w} ((clopenRingRestriction (j l)).obj R)) i).obj M k) := by
+      (fun l ↦ Modules.{t, u, max v w} ((clopenRingRestriction (j l)).obj R)) i).obj M k) := by
     simpa only [CoordinateSums.coordinateInsertion, Functor.pi'_obj,
       dite_eq_right (Ne.symm hki), Functor.const_obj_obj] using
-        (HasZeroObject.zero (C := Modules.{t, u, v, w}
+        (HasZeroObject.zero (C := Modules.{t, u, max v w}
           ((clopenRingRestriction (j k)).obj R))).choose_spec
   exact hz.of_iso ((insertionCoordinate.{t, u, v, w} X I Y j hd hc R hcomm i k).app M)
 
@@ -842,7 +840,7 @@ theorem insertion_additive (i : I) :
   exact additive_of_coordinates E.functor i _
     (insertionDiagonal.{t, u, v, w} X I Y j hd hc R hcomm i)
     (fun k hki M ↦ insertionOffDiagonal.{t, u, v, w} X I Y j hd hc R hcomm i k hki M)
-    (fun k ↦ restrictionAdditive.{t, u, v, w} (j k) R)
+    (fun k ↦ restrictionAdditive.{t, u, max v w} (j k) R)
 
 attribute [instance] insertion_additive
 
@@ -860,7 +858,7 @@ theorem insertion_exact (i : I) :
     (S.map (insertion.{t, u, v, w} X I Y j hd hc R hcomm i))).mpr
   intro k
   suffices (S.map (insertion.{t, u, v, w} X I Y j hd hc R hcomm i) |>.map
-      (restriction.{t, u, v, w} (j k) R)).Exact by
+      (restriction.{t, u, max v w} (j k) R)).Exact by
     simpa only [restriction] using this
   by_cases hki : k = i
   · subst k
@@ -879,56 +877,52 @@ instance insertionColimits (i : I) :
     PreservesFiniteColimits (insertion.{t, u, v, w} X I Y j hd hc R hcomm i) :=
   (insertion_exact.{t, u, v, w} X I Y j hd hc R hcomm i).2
 
--- The universes `v` and `w` only occur through `max v w` by design.
-set_option linter.checkUnivs false in
 /-- The unbounded complexes over the ambient coefficient sheaf. -/
-abbrev Complexes := CochainComplex (Modules.{t, u, v, w} R) ℤ
+abbrev Complexes := CochainComplex (Modules.{t, u, v} R) ℤ
 
 /-- The component complex categories, with no boundedness hypothesis. -/
 abbrev ComplexComponents :=
-  ∀ i, CochainComplex (Modules.{t, u, v, w} ((clopenRingRestriction (j i)).obj R)) ℤ
+  ∀ i, CochainComplex (Modules.{t, u, max v w} ((clopenRingRestriction (j i)).obj R)) ℤ
 
 /-- The actual degreewise tuple restriction. -/
-abbrev complexFamily := Functor.pi' (fun i ↦ complexRestriction.{t, u, v, w} (j i) R)
+abbrev complexFamily := Functor.pi' (fun i ↦ complexRestriction.{t, u, max v w} (j i) R)
 
 /-- Taking the nth module of each complex in a tuple. -/
 abbrev componentDegree (n : ℤ) := Functor.pi (fun i ↦ HomologicalComplex.eval
-  (Modules.{t, u, v, w} ((clopenRingRestriction (j i)).obj R)) (.up ℤ) n)
+  (Modules.{t, u, max v w} ((clopenRingRestriction (j i)).obj R)) (.up ℤ) n)
 
 /-- The actual restriction on homotopy categories. -/
 abbrev homotopyFamily := Functor.pi' (fun i ↦
-  (restriction.{t, u, v, w} (j i) R).mapHomotopyCategory (.up ℤ))
+  (restriction.{t, u, max v w} (j i) R).mapHomotopyCategory (.up ℤ))
 
 /-- The tuple of homotopy quotient functors. -/
 abbrev componentQuotient := Functor.pi (fun i ↦ HomotopyCategory.quotient
-  (Modules.{t, u, v, w} ((clopenRingRestriction (j i)).obj R)) (.up ℤ))
+  (Modules.{t, u, max v w} ((clopenRingRestriction (j i)).obj R)) (.up ℤ))
 
--- The universes `v` and `w` only occur through `max v w` by design.
-set_option linter.checkUnivs false in
 /-- The ordinary unbounded derived category, in the standard localization universe. -/
-abbrev Derived := DerivedCategory (Modules.{t, u, v, w} R)
+abbrev Derived := DerivedCategory (Modules.{t, u, v} R)
 
 /-- The product of the ordinary component derived categories. -/
 abbrev DerivedComponents :=
-  ∀ i, DerivedCategory (Modules.{t, u, v, w} ((clopenRingRestriction (j i)).obj R))
+  ∀ i, DerivedCategory (Modules.{t, u, max v w} ((clopenRingRestriction (j i)).obj R))
 
 /-- The tuple of the canonical localization functors. -/
 abbrev componentLocalization := Functor.pi (fun i ↦
   (DerivedCategory.Q : CochainComplex
-    (Modules.{t, u, v, w} ((clopenRingRestriction (j i)).obj R)) ℤ ⥤ _))
+    (Modules.{t, u, max v w} ((clopenRingRestriction (j i)).obj R)) ℤ ⥤ _))
 
 /-- The tuple of the canonical exact-functor derived restrictions. -/
-abbrev derivedFamily := Functor.pi' (fun i ↦ derivedRestriction.{t, u, v, w} (j i) R)
+abbrev derivedFamily := Functor.pi' (fun i ↦ derivedRestriction.{t, u, max v w} (j i) R)
 
 /-- The zero insertion localized by the existing exact-functor construction. -/
 abbrev derivedInsertion (i : I) :
-    DerivedCategory (Modules.{t, u, v, w} ((clopenRingRestriction (j i)).obj R)) ⥤
-      DerivedCategory (Modules.{t, u, v, w} R) :=
+    DerivedCategory (Modules.{t, u, max v w} ((clopenRingRestriction (j i)).obj R)) ⥤
+      DerivedCategory (Modules.{t, u, max v w} R) :=
   (insertion.{t, u, v, w} X I Y j hd hc R hcomm i).mapDerivedCategory
 
 /-- Shift every component by the same integer, using its existing signed derived shift. -/
 abbrev componentShift (n : ℤ) := Functor.pi (fun i ↦ shiftFunctor
-  (DerivedCategory (Modules.{t, u, v, w} ((clopenRingRestriction (j i)).obj R))) n)
+  (DerivedCategory (Modules.{t, u, max v w} ((clopenRingRestriction (j i)).obj R))) n)
 
 attribute [local irreducible] DerivedCategory.Q Functor.mapDerivedCategory
   Functor.mapDerivedCategoryFactors
@@ -939,52 +933,54 @@ express the inverse triangulated functor directly on coordinate shifts and tuple
 of distinguished triangles,
 without selecting a second triangulated structure on any component derived category. -/
 def LocalizationStatement : Prop :=
-  ∃ complexGluing : (ComplexComponents.{t, u, v, w} X I Y j R) ⥤ (Complexes.{t, u, v, w} X R),
-  ∃ degreeIso : ∀ n : ℤ, complexGluing ⋙ HomologicalComplex.eval (Modules.{t, u, v, w} R) (.up
+  ∃ complexGluing : (ComplexComponents.{t, u, v, w} X I Y j R) ⥤ (Complexes.{t, u, max v w} X R),
+  ∃ degreeIso : ∀ n : ℤ, complexGluing ⋙ HomologicalComplex.eval (Modules.{t, u, max v w} R) (.up
     ℤ) n ≅
     componentDegree.{t, u, v, w} X I Y j R n ⋙ (gluing.{t, u, v, w} X I Y j hd hc R hcomm),
-  ∃ complexUnit : 𝟭 (Complexes.{t, u, v, w} X R) ≅ (complexFamily.{t, u, v, w} X I Y j R) ⋙
+  ∃ complexUnit : 𝟭 (Complexes.{t, u, max v w} X R) ≅ (complexFamily.{t, u, v, w} X I Y j R) ⋙
       complexGluing,
   ∃ complexCounit : complexGluing ⋙ (complexFamily.{t, u, v, w} X I Y j R) ≅ 𝟭
       (ComplexComponents.{t, u, v, w} X I Y j R),
-  ∃ homotopyGluing : (∀ i, HomotopyCategory (Modules.{t, u, v, w} ((clopenRingRestriction (j i)).obj
-      R)) (.up ℤ)) ⥤ HomotopyCategory (Modules.{t, u, v, w} R) (.up ℤ),
+  ∃ homotopyGluing : (∀ i, HomotopyCategory
+      (Modules.{t, u, max v w} ((clopenRingRestriction (j i)).obj R)) (.up ℤ)) ⥤
+      HomotopyCategory (Modules.{t, u, max v w} R) (.up ℤ),
   ∃ homotopyUnit : 𝟭 _ ≅ (homotopyFamily.{t, u, v, w} X I Y j R) ⋙ homotopyGluing,
   ∃ homotopyCounit : homotopyGluing ⋙ (homotopyFamily.{t, u, v, w} X I Y j R) ≅ 𝟭 _,
-  ∃ homotopyRestrictionFactors : HomotopyCategory.quotient (Modules.{t, u, v, w} R) (.up ℤ) ⋙
+  ∃ homotopyRestrictionFactors : HomotopyCategory.quotient (Modules.{t, u, max v w} R) (.up ℤ) ⋙
       (homotopyFamily.{t, u, v, w} X I Y j R) ≅ (complexFamily.{t, u, v, w} X I Y j R) ⋙
       (componentQuotient.{t, u, v, w} X I Y j R),
   ∃ homotopyGluingFactors : (componentQuotient.{t, u, v, w} X I Y j R) ⋙ homotopyGluing ≅
-    complexGluing ⋙ HomotopyCategory.quotient (Modules.{t, u, v, w} R) (.up ℤ),
-  ∃ derivedGluing : (DerivedComponents.{t, u, v, w} X I Y j R) ⥤ (Derived.{t, u, v, w} X R),
-  ∃ derivedUnit : 𝟭 (Derived.{t, u, v, w} X R) ≅ (derivedFamily.{t, u, v, w} X I Y j R) ⋙
+    complexGluing ⋙ HomotopyCategory.quotient (Modules.{t, u, max v w} R) (.up ℤ),
+  ∃ derivedGluing : (DerivedComponents.{t, u, v, w} X I Y j R) ⥤ (Derived.{t, u, max v w} X R),
+  ∃ derivedUnit : 𝟭 (Derived.{t, u, max v w} X R) ≅ (derivedFamily.{t, u, v, w} X I Y j R) ⋙
       derivedGluing,
   ∃ derivedCounit : derivedGluing ⋙ (derivedFamily.{t, u, v, w} X I Y j R) ≅ 𝟭
       (DerivedComponents.{t, u, v, w} X I Y j R),
-  ∃ restrictionFactors : (DerivedCategory.Q : (Complexes.{t, u, v, w} X R) ⥤ (Derived.{t, u, v, w} X
-      R)) ⋙ (derivedFamily.{t, u, v, w} X I Y j R) ≅ (complexFamily.{t, u, v, w} X I Y j R) ⋙
+  ∃ restrictionFactors : (DerivedCategory.Q : (Complexes.{t, u, max v w} X R) ⥤
+      (Derived.{t, u, max v w} X R)) ⋙ (derivedFamily.{t, u, v, w} X I Y j R) ≅
+      (complexFamily.{t, u, v, w} X I Y j R) ⋙
       (componentLocalization.{t, u, v, w} X I Y j R),
   ∃ gluingFactors : (componentLocalization.{t, u, v, w} X I Y j R) ⋙ derivedGluing ≅ complexGluing ⋙
-      (DerivedCategory.Q : (Complexes.{t, u, v, w} X R) ⥤ (Derived.{t, u, v, w} X R)),
+      (DerivedCategory.Q : (Complexes.{t, u, max v w} X R) ⥤ (Derived.{t, u, max v w} X R)),
   ∃ gluingShift : ∀ n : ℤ, componentShift.{t, u, v, w} X I Y j R n ⋙ derivedGluing ≅
-    derivedGluing ⋙ shiftFunctor (Derived.{t, u, v, w} X R) n,
+    derivedGluing ⋙ shiftFunctor (Derived.{t, u, max v w} X R) n,
   -- differential
   (∀ (K : (ComplexComponents.{t, u, v, w} X I Y j R)) (n m : ℤ),
     (degreeIso n).hom.app K ≫ (gluing.{t, u, v, w} X I Y j hd hc R hcomm).map (fun i ↦ (K i).d n
         m) =
       (complexGluing.obj K).d n m ≫ (degreeIso m).hom.app K) ∧
   -- complexUnit_degree
-  (∀ (K : (Complexes.{t, u, v, w} X R)) (n : ℤ),
+  (∀ (K : (Complexes.{t, u, max v w} X R)) (n : ℤ),
     (complexUnit.hom.app K).f n ≫ (degreeIso n).hom.app ((complexFamily.{t, u, v, w} X I Y j
         R).obj K) =
       (moduleUnit.{t, u, v, w} X I Y j hd hc R hcomm).hom.app (K.X n)) ∧
   -- complexCounit_degree
   (∀ (K : (ComplexComponents.{t, u, v, w} X I Y j R)) (i : I) (n : ℤ),
     ((complexCounit.hom.app K) i).f n =
-      (restriction.{t, u, v, w} (j i) R).map ((degreeIso n).hom.app K) ≫
+      (restriction.{t, u, max v w} (j i) R).map ((degreeIso n).hom.app K) ≫
         ((moduleCounit.{t, u, v, w} X I Y j hd hc R hcomm).hom.app (fun k ↦ (K k).X n)) i) ∧
   -- complex_triangle₁
-  (∀ K : (Complexes.{t, u, v, w} X R),
+  (∀ K : (Complexes.{t, u, max v w} X R),
     (complexFamily.{t, u, v, w} X I Y j R).map (complexUnit.hom.app K) ≫ complexCounit.hom.app
         ((complexFamily.{t, u, v, w} X I Y j R).obj K) = 𝟙 _) ∧
   -- complex_triangle₂
@@ -993,29 +989,29 @@ def LocalizationStatement : Prop :=
       (complexCounit.hom.app K) = 𝟙 _) ∧
   -- restriction_cohomology
   (∀ (i : I) (m : ℤ), Nonempty
-    (complexRestriction.{t, u, v, w} (j i) R ⋙ HomologicalComplex.homologyFunctor _ (.up ℤ) m ≅
-      HomologicalComplex.homologyFunctor (Modules.{t, u, v, w} R) (.up ℤ) m ⋙ restriction.{t, u,
-          v, w} (j i) R)) ∧
+    (complexRestriction.{t, u, max v w} (j i) R ⋙ HomologicalComplex.homologyFunctor _ (.up ℤ) m ≅
+      HomologicalComplex.homologyFunctor (Modules.{t, u, max v w} R) (.up ℤ) m ⋙ restriction.{t, u,
+          max v w} (j i) R)) ∧
   -- insertion_cohomology
   (∀ (i : I) (m : ℤ), Nonempty
     ((insertion.{t, u, v, w} X I Y j hd hc R hcomm i).mapHomologicalComplex (.up ℤ) ⋙
-        HomologicalComplex.homologyFunctor (Modules.{t, u, v, w} R) (.up ℤ) m ≅
+        HomologicalComplex.homologyFunctor (Modules.{t, u, max v w} R) (.up ℤ) m ≅
       HomologicalComplex.homologyFunctor _ (.up ℤ) m ⋙ (insertion.{t, u, v, w} X I Y j hd hc R
           hcomm) i)) ∧
   -- acyclic_iff
-  (∀ K : (Complexes.{t, u, v, w} X R), K.Acyclic ↔ ∀ i, ((complexRestriction.{t, u,
-      v, w} (j i) R).obj K).Acyclic) ∧
+  (∀ K : (Complexes.{t, u, max v w} X R), K.Acyclic ↔ ∀ i, ((complexRestriction.{t, u,
+      max v w} (j i) R).obj K).Acyclic) ∧
   -- quasiIso_iff
-  (∀ (K L : (Complexes.{t, u, v, w} X R)) (f : K ⟶ L),
-    QuasiIso f ↔ ∀ i, QuasiIso ((complexRestriction.{t, u, v, w} (j i) R).map f)) ∧
+  (∀ (K L : (Complexes.{t, u, max v w} X R)) (f : K ⟶ L),
+    QuasiIso f ↔ ∀ i, QuasiIso ((complexRestriction.{t, u, max v w} (j i) R).map f)) ∧
   -- homotopyRestriction_normalization
-  (∀ (K : (Complexes.{t, u, v, w} X R)) (i : I),
+  (∀ (K : (Complexes.{t, u, max v w} X R)) (i : I),
     (homotopyRestrictionFactors.hom.app K) i =
-      ((restriction.{t, u, v, w} (j i) R).mapHomotopyCategoryFactors (.up ℤ)).hom.app K) ∧
+      ((restriction.{t, u, max v w} (j i) R).mapHomotopyCategoryFactors (.up ℤ)).hom.app K) ∧
   -- homotopyUnit_normalization
-  (∀ K : (Complexes.{t, u, v, w} X R),
-    (HomotopyCategory.quotient (Modules.{t, u, v, w} R) (.up ℤ)).map (complexUnit.hom.app K) =
-      homotopyUnit.hom.app ((HomotopyCategory.quotient (Modules.{t, u, v, w} R) (.up ℤ)).obj K) ≫
+  (∀ K : (Complexes.{t, u, max v w} X R),
+    (HomotopyCategory.quotient (Modules.{t, u, max v w} R) (.up ℤ)).map (complexUnit.hom.app K) =
+      homotopyUnit.hom.app ((HomotopyCategory.quotient (Modules.{t, u, max v w} R) (.up ℤ)).obj K) ≫
         homotopyGluing.map (homotopyRestrictionFactors.hom.app K) ≫
           homotopyGluingFactors.hom.app ((complexFamily.{t, u, v, w} X I Y j R).obj K)) ∧
   -- homotopyCounit_normalization
@@ -1031,11 +1027,11 @@ def LocalizationStatement : Prop :=
   (∀ K, homotopyUnit.hom.app (homotopyGluing.obj K) ≫
     homotopyGluing.map (homotopyCounit.hom.app K) = 𝟙 _) ∧
   -- restrictionFactors_normalization
-  (∀ (K : (Complexes.{t, u, v, w} X R)) (i : I),
+  (∀ (K : (Complexes.{t, u, max v w} X R)) (i : I),
     (restrictionFactors.hom.app K) i =
-      (restriction.{t, u, v, w} (j i) R).mapDerivedCategoryFactors.hom.app K) ∧
+      (restriction.{t, u, max v w} (j i) R).mapDerivedCategoryFactors.hom.app K) ∧
   -- derivedUnit_normalization
-  (∀ K : (Complexes.{t, u, v, w} X R),
+  (∀ K : (Complexes.{t, u, max v w} X R),
     DerivedCategory.Q.map (complexUnit.hom.app K) =
       derivedUnit.hom.app (DerivedCategory.Q.obj K) ≫
         derivedGluing.map (restrictionFactors.hom.app K) ≫
@@ -1047,7 +1043,7 @@ def LocalizationStatement : Prop :=
       restrictionFactors.hom.app (complexGluing.obj K) ≫
         (componentLocalization.{t, u, v, w} X I Y j R).map (complexCounit.hom.app K)) ∧
   -- derived_triangle₁
-  (∀ K : (Derived.{t, u, v, w} X R), (derivedFamily.{t, u, v, w} X I Y j R).map
+  (∀ K : (Derived.{t, u, max v w} X R), (derivedFamily.{t, u, v, w} X I Y j R).map
       (derivedUnit.hom.app K) ≫
     derivedCounit.hom.app ((derivedFamily.{t, u, v, w} X I Y j R).obj K) = 𝟙 _) ∧
   -- derived_triangle₂
@@ -1055,79 +1051,80 @@ def LocalizationStatement : Prop :=
       (derivedGluing.obj K) ≫
     derivedGluing.map (derivedCounit.hom.app K) = 𝟙 _) ∧
   -- restriction_triangulated
-  (∀ i, (derivedRestriction.{t, u, v, w} (j i) R).IsTriangulated) ∧
+  (∀ i, (derivedRestriction.{t, u, max v w} (j i) R).IsTriangulated) ∧
   -- gluing_shift_zero
   (∀ K : (DerivedComponents.{t, u, v, w} X I Y j R), (gluingShift 0).hom.app K =
-    derivedGluing.map (fun i ↦ (shiftFunctorZero (DerivedCategory (Modules.{t, u, v, w}
+    derivedGluing.map (fun i ↦ (shiftFunctorZero (DerivedCategory (Modules.{t, u, max v w}
         ((clopenRingRestriction (j i)).obj R))) ℤ).hom.app (K i)) ≫
-      (shiftFunctorZero (Derived.{t, u, v, w} X R) ℤ).inv.app (derivedGluing.obj K)) ∧
+      (shiftFunctorZero (Derived.{t, u, max v w} X R) ℤ).inv.app (derivedGluing.obj K)) ∧
   -- gluing_shift_add
   (∀ (n m : ℤ) (K : (DerivedComponents.{t, u, v, w} X I Y j R)), (gluingShift (n
       + m)).hom.app K =
-    derivedGluing.map (fun i ↦ (shiftFunctorAdd (DerivedCategory (Modules.{t, u, v, w}
+    derivedGluing.map (fun i ↦ (shiftFunctorAdd (DerivedCategory (Modules.{t, u, max v w}
         ((clopenRingRestriction (j i)).obj R))) n m).hom.app (K i)) ≫
       (gluingShift m).hom.app ((componentShift.{t, u, v, w} X I Y j R n).obj K) ≫
-        (shiftFunctor (Derived.{t, u, v, w} X R) m).map ((gluingShift n).hom.app K) ≫
-          (shiftFunctorAdd (Derived.{t, u, v, w} X R) n m).inv.app (derivedGluing.obj K)) ∧
+        (shiftFunctor (Derived.{t, u, max v w} X R) m).map ((gluingShift n).hom.app K) ≫
+          (shiftFunctorAdd (Derived.{t, u, max v w} X R) n m).inv.app (derivedGluing.obj K)) ∧
   -- gluingShift_normalization
   (∀ (n : ℤ) (K : (DerivedComponents.{t, u, v, w} X I Y j R)) (i : I),
-    (derivedRestriction.{t, u, v, w} (j i) R).map ((gluingShift n).hom.app K) ≫
-        ((derivedRestriction.{t, u, v, w} (j i) R).commShiftIso n).hom.app (derivedGluing.obj K) =
+    (derivedRestriction.{t, u, max v w} (j i) R).map ((gluingShift n).hom.app K) ≫
+        ((derivedRestriction.{t, u, max v w} (j i) R).commShiftIso n).hom.app
+          (derivedGluing.obj K) =
       (derivedCounit.hom.app ((componentShift.{t, u, v, w} X I Y j R n).obj K)) i ≫
-        (shiftFunctor (DerivedCategory (Modules.{t, u, v, w} ((clopenRingRestriction (j i)).obj
+        (shiftFunctor (DerivedCategory (Modules.{t, u, max v w} ((clopenRingRestriction (j i)).obj
             R))) n).map ((derivedCounit.inv.app K) i)) ∧
   -- gluing_triangulated
-  (∀ T : ∀ i, Pretriangulated.Triangle (DerivedCategory (Modules.{t, u, v, w}
+  (∀ T : ∀ i, Pretriangulated.Triangle (DerivedCategory (Modules.{t, u, max v w}
       ((clopenRingRestriction (j i)).obj R))),
-    (∀ i, T i ∈ distTriang (DerivedCategory (Modules.{t, u, v, w}
+    (∀ i, T i ∈ distTriang (DerivedCategory (Modules.{t, u, max v w}
         ((clopenRingRestriction (j i)).obj R)))) →
       Pretriangulated.Triangle.mk
         (derivedGluing.map (fun i ↦ (T i).mor₁))
         (derivedGluing.map (fun i ↦ (T i).mor₂))
         (derivedGluing.map (fun i ↦ (T i).mor₃) ≫
           (gluingShift 1).hom.app (fun i ↦ (T i).obj₁)) ∈ distTriang
-              (Derived.{t, u, v, w} X R)) ∧
+              (Derived.{t, u, max v w} X R)) ∧
   -- restriction_insertion
   (∀ i, Nonempty (derivedInsertion.{t, u, v, w} X I Y j hd hc R hcomm i ⋙
-      derivedRestriction.{t, u, v, w} (j i) R ≅ 𝟭 _)) ∧
+      derivedRestriction.{t, u, max v w} (j i) R ≅ 𝟭 _)) ∧
   -- restriction_other_insertion
   (∀ (i k : I), i ≠ k → Nonempty
-    (derivedInsertion.{t, u, v, w} X I Y j hd hc R hcomm k ⋙ derivedRestriction.{t, u, v, w} (j
-        i) R ≅ (Functor.const (DerivedCategory (Modules.{t, u, v, w} ((clopenRingRestriction (j
-        k)).obj R)))).obj (0 : (DerivedCategory (Modules.{t, u, v, w} ((clopenRingRestriction (j
+    (derivedInsertion.{t, u, v, w} X I Y j hd hc R hcomm k ⋙ derivedRestriction.{t, u, max v w} (j
+        i) R ≅ (Functor.const (DerivedCategory (Modules.{t, u, max v w} ((clopenRingRestriction (j
+        k)).obj R)))).obj (0 : (DerivedCategory (Modules.{t, u, max v w} ((clopenRingRestriction (j
         i)).obj R)))))) ∧
   -- insertion_restriction_sum
-  (∃ b : Bicone (fun i ↦ derivedRestriction.{t, u, v, w} (j i) R ⋙
+  (∃ b : Bicone (fun i ↦ derivedRestriction.{t, u, max v w} (j i) R ⋙
       (derivedInsertion.{t, u, v, w} X I Y j hd hc R hcomm) i),
-    b.pt = 𝟭 (Derived.{t, u, v, w} X R) ∧ Nonempty b.IsBilimit) ∧
+    b.pt = 𝟭 (Derived.{t, u, max v w} X R) ∧ Nonempty b.IsBilimit) ∧
   -- gluing_sum
-  (∃ b : Bicone (fun i ↦ Pi.eval (fun k ↦ (DerivedCategory (Modules.{t, u, v, w}
+  (∃ b : Bicone (fun i ↦ Pi.eval (fun k ↦ (DerivedCategory (Modules.{t, u, max v w}
       ((clopenRingRestriction (j k)).obj R)))) i ⋙ (derivedInsertion.{t, u, v, w} X I Y j hd hc R
       hcomm) i),
     b.pt = derivedGluing ∧ Nonempty b.IsBilimit) ∧
   -- derived_cohomology
   (∀ (i : I) (m : ℤ), Nonempty
-    (derivedRestriction.{t, u, v, w} (j i) R ⋙ DerivedCategory.homologyFunctor _ m ≅
-      DerivedCategory.homologyFunctor (Modules.{t, u, v, w} R) m ⋙ restriction.{t, u, v, w} (j
+    (derivedRestriction.{t, u, max v w} (j i) R ⋙ DerivedCategory.homologyFunctor _ m ≅
+      DerivedCategory.homologyFunctor (Modules.{t, u, max v w} R) m ⋙ restriction.{t, u, max v w} (j
     i) R)) ∧
   -- isZero_iff
-  (∀ K : (Derived.{t, u, v, w} X R), IsZero K ↔ ∀ i, IsZero ((derivedRestriction.{t,
-      u, v, w} (j i) R).obj K)) ∧
+  (∀ K : (Derived.{t, u, max v w} X R), IsZero K ↔ ∀ i, IsZero ((derivedRestriction.{t,
+      u, max v w} (j i) R).obj K)) ∧
   -- isIso_iff
-  (∀ (K L : (Derived.{t, u, v, w} X R)) (f : K ⟶ L),
-    IsIso f ↔ ∀ i, IsIso ((derivedRestriction.{t, u, v, w} (j i) R).map f)) ∧
+  (∀ (K L : (Derived.{t, u, max v w} X R)) (f : K ⟶ L),
+    IsIso f ↔ ∀ i, IsIso ((derivedRestriction.{t, u, max v w} (j i) R).map f)) ∧
   -- empty_component
   (∀ i, IsEmpty (Y i) →
-    (∀ K : CochainComplex (Modules.{t, u, v, w} ((clopenRingRestriction (j i)).obj R)) ℤ, IsZero
-        K) ∧ Nonempty ((DerivedCategory (Modules.{t, u, v, w} ((clopenRingRestriction (j i)).obj
+    (∀ K : CochainComplex (Modules.{t, u, max v w} ((clopenRingRestriction (j i)).obj R)) ℤ, IsZero
+        K) ∧ Nonempty ((DerivedCategory (Modules.{t, u, max v w} ((clopenRingRestriction (j i)).obj
         R))) ≌ Discrete PUnit.{1})) ∧
   -- zero_coefficients
   ((∀ U : X.ProEtᵒᵖ, Subsingleton (R.obj.obj U)) →
-    (∀ K : (Complexes.{t, u, v, w} X R), IsZero K) ∧ Nonempty ((Derived.{t, u, v, w} X R) ≌
+    (∀ K : (Complexes.{t, u, max v w} X R), IsZero K) ∧ Nonempty ((Derived.{t, u, max v w} X R) ≌
         Discrete PUnit.{1})) ∧
   -- empty_partition
-  (IsEmpty I → IsEmpty X ∧ (∀ K : (Complexes.{t, u, v, w} X R), IsZero K) ∧
-    Nonempty ((Derived.{t, u, v, w} X R) ≌ Discrete PUnit.{1}) ∧ Nonempty ((DerivedComponents.{t,
+  (IsEmpty I → IsEmpty X ∧ (∀ K : (Complexes.{t, u, max v w} X R), IsZero K) ∧
+    Nonempty ((Derived.{t, u, max v w} X R) ≌ Discrete PUnit.{1}) ∧ Nonempty ((DerivedComponents.{t,
         u, v, w} X I Y j R) ≌ Discrete PUnit.{1}))
 
 /-- Finite-clopen degreewise gluing and its normalized unbounded derived localization,
@@ -1135,9 +1132,9 @@ with no boundedness or nonempty-index hypothesis. -/
 theorem clopen_unbounded_derived_localization :
     LocalizationStatement.{t, u, v, w} X I Y j hd hc R hcomm := by
   classical
-  let A := Modules.{t, u, v, w} R
-  let B := fun i ↦ Modules.{t, u, v, w} ((clopenRingRestriction (j i)).obj R)
-  let r : A ⥤ ∀ i, B i := Functor.pi' (fun i ↦ restriction.{t, u, v, w} (j i) R)
+  let A := Modules.{t, u, max v w} R
+  let B := fun i ↦ Modules.{t, u, max v w} ((clopenRingRestriction (j i)).obj R)
+  let r : A ⥤ ∀ i, B i := Functor.pi' (fun i ↦ restriction.{t, u, max v w} (j i) R)
   let G : (∀ i, B i) ⥤ A := gluing.{t, u, v, w} X I Y j hd hc R hcomm
   let η : 𝟭 A ≅ r ⋙ G := moduleUnit.{t, u, v, w} X I Y j hd hc R hcomm
   let ε : G ⋙ r ≅ 𝟭 _ := moduleCounit.{t, u, v, w} X I Y j hd hc R hcomm
@@ -1151,7 +1148,7 @@ theorem clopen_unbounded_derived_localization :
   have : r.Full := E.full_functor
   have : r.Additive := ⟨fun {M N} f g ↦ by
     funext i
-    exact Functor.map_add (restriction.{t, u, v, w} (j i) R)⟩
+    exact Functor.map_add (restriction.{t, u, max v w} (j i) R)⟩
   have : G.Additive := E.inverse_additive
   let Fc := complexFamily.{t, u, v, w} X I Y j R
   let Gc := ComplexAssembly.cG G
@@ -1169,14 +1166,14 @@ theorem clopen_unbounded_derived_localization :
     intro n
     exact E.unit_inverse_comp (fun i ↦ (K i).X n)
   have hcH (i : I) (m : ℤ) :=
-    (restriction.{t, u, v, w} (j i) R).mapHomologicalComplexHomologyIso (.up ℤ) m
+    (restriction.{t, u, max v w} (j i) R).mapHomologicalComplexHomologyIso (.up ℤ) m
   have heH (i : I) (m : ℤ) :=
     (insertion.{t, u, v, w} X I Y j hd hc R hcomm i).mapHomologicalComplexHomologyIso (.up ℤ) m
   have hac : ∀ K : CochainComplex A ℤ, K.Acyclic ↔ ∀ i, ((Fc.obj K) i).Acyclic := by
     intro K
     have hsc (i : I) (n : ℤ) : ((Fc.obj K) i).sc n =
         (K.sc n).map (clopenModuleRestriction (j i) R) := by
-      change (((restriction.{t, u, v, w} (j i) R).mapHomologicalComplex (.up ℤ)).obj K).sc n = _
+      change (((restriction.{t, u, max v w} (j i) R).mapHomologicalComplex (.up ℤ)).obj K).sc n = _
       unfold restriction
       rfl
     constructor
@@ -1196,7 +1193,7 @@ theorem clopen_unbounded_derived_localization :
     · intro hf i
       have := hf
       exact HomologicalComplex.quasiIso_map_of_preservesHomology f
-        (restriction.{t, u, v, w} (j i) R)
+        (restriction.{t, u, max v w} (j i) R)
     · intro hf
       constructor
       intro n
@@ -1204,7 +1201,7 @@ theorem clopen_unbounded_derived_localization :
       have : IsIso (r.map (HomologicalComplex.homologyMap f n)) := by
         apply (isIso_pi_iff _).mpr
         intro i
-        have : QuasiIso ((complexRestriction.{t, u, v, w} (j i) R).map f) := hf i
+        have : QuasiIso ((complexRestriction.{t, u, max v w} (j i) R).map f) := hf i
         have hi := (NatIso.isIso_map_iff (hcH i n) f).mp
           ((quasiIsoAt_iff_isIso_homologyMap _ n).mp inferInstance)
         exact hi
@@ -1214,7 +1211,7 @@ theorem clopen_unbounded_derived_localization :
   let Fh := homotopyFamily.{t, u, v, w} X I Y j R
   let Gh := ComplexAssembly.hG G
   let φh : Qh ⋙ Fh ≅ Fc ⋙ Ph := NatIso.pi' (fun i ↦
-    (restriction.{t, u, v, w} (j i) R).mapHomotopyCategoryFactors (.up ℤ))
+    (restriction.{t, u, max v w} (j i) R).mapHomotopyCategoryFactors (.up ℤ))
   let ψh : Ph ⋙ Gh ≅ Gc ⋙ Qh := Localization.fac _ _ _
   obtain ⟨ηh, εh, hηhn, hεhn, hηht, hεht⟩ :=
     NormalizedLocalization.normalized_localized_equivalence Fc Gc ηc εc hηc
@@ -1240,7 +1237,7 @@ theorem clopen_unbounded_derived_localization :
     infer_instance
   let Gd := Localization.lift (Gc ⋙ Qd) hGqi Pd
   let φd : Qd ⋙ Fd ≅ Fc ⋙ Pd := NatIso.pi' (fun i ↦
-    (restriction.{t, u, v, w} (j i) R).mapDerivedCategoryFactors)
+    (restriction.{t, u, max v w} (j i) R).mapDerivedCategoryFactors)
   let ψd : Pd ⋙ Gd ≅ Gc ⋙ Qd := Localization.fac _ _ _
   obtain ⟨ηd, εd, hηdn, hεdn, hηdt, hεdt⟩ :=
     NormalizedLocalization.normalized_localized_equivalence Fc Gc ηc εc hηc
@@ -1253,9 +1250,9 @@ theorem clopen_unbounded_derived_localization :
   let := ProductShift.shiftAdditive D
   let := ProductShift.productPretriangulated D
   let : Fd.CommShift ℤ := ProductShift.familyCommShift D
-    (fun i ↦ derivedRestriction.{t, u, v, w} (j i) R)
+    (fun i ↦ derivedRestriction.{t, u, max v w} (j i) R)
   have : Fd.IsTriangulated := ProductShift.familyTriangulated D
-    (fun i ↦ derivedRestriction.{t, u, v, w} (j i) R)
+    (fun i ↦ derivedRestriction.{t, u, max v w} (j i) R)
   obtain ⟨hGs, hGt, hGn⟩ := ProductShift.inverseTriangulated D Fd Gd ηd εd hηdt
   let := hGs
   let gs (n : ℤ) := Gd.commShiftIso n
@@ -1281,15 +1278,15 @@ theorem clopen_unbounded_derived_localization :
   have : Gd.Additive := by
     have : Fd.Additive := ⟨fun {M N} f g ↦ by
       funext i
-      exact Functor.map_add (derivedRestriction.{t, u, v, w} (j i) R)⟩
+      exact Functor.map_add (derivedRestriction.{t, u, max v w} (j i) R)⟩
     exact Ed.inverse_additive
   have hdH (i : I) (n : ℤ) :=
-    ((restriction.{t, u, v, w} (j i) R).mapDerivedCategoryHomologyFunctorIso n).symm
+    ((restriction.{t, u, max v w} (j i) R).mapDerivedCategoryHomologyFunctorIso n).symm
   have hdZ : ∀ K : DerivedCategory A, IsZero K ↔ ∀ i, IsZero ((Fd.obj K) i) := by
     intro K
     constructor
     · intro hK i
-      exact Functor.map_isZero (derivedRestriction.{t, u, v, w} (j i) R) hK
+      exact Functor.map_isZero (derivedRestriction.{t, u, max v w} (j i) R) hK
     · intro hK
       rw [IsZero.iff_id_eq_zero]
       apply Fd.map_injective
@@ -1300,19 +1297,19 @@ theorem clopen_unbounded_derived_localization :
     intro K L f
     constructor
     · intro hf i
-      exact inferInstanceAs (IsIso ((derivedRestriction.{t, u, v, w} (j i) R).map f))
+      exact inferInstanceAs (IsIso ((derivedRestriction.{t, u, max v w} (j i) R).map f))
     · intro hf
       have : IsIso (Fd.map f) := (isIso_pi_iff _).mpr hf
       exact isIso_of_reflects_iso f Fd
   let hei := insertionDiagonal.{t, u, v, w} X I Y j hd hc R hcomm
   let ei := derivedInsertion.{t, u, v, w} X I Y j hd hc R hcomm
-  have heiD (i : I) : ei i ⋙ derivedRestriction.{t, u, v, w} (j i) R ≅ 𝟭 _ :=
+  have heiD (i : I) : ei i ⋙ derivedRestriction.{t, u, max v w} (j i) R ≅ 𝟭 _ :=
     Functor.mapDerivedCategoryCompIso _ _ ≪≫
       Functor.mapDerivedCategoryNatIso (hei i) ≪≫ Functor.mapDerivedCategoryIdIso _
   have hez (i k : I) (hik : i ≠ k) (K : D k) :
-      IsZero ((ei k ⋙ derivedRestriction.{t, u, v, w} (j i) R).obj K) := by
+      IsZero ((ei k ⋙ derivedRestriction.{t, u, max v w} (j i) R).obj K) := by
     let F := insertion.{t, u, v, w} X I Y j hd hc R hcomm k ⋙
-      restriction.{t, u, v, w} (j i) R
+      restriction.{t, u, max v w} (j i) R
     have hF (M) : IsZero (F.obj M) := by
       exact insertionOffDiagonal.{t, u, v, w} X I Y j hd hc R hcomm k i hik M
     have : IsZero (F.mapDerivedCategory.obj K) :=
@@ -1327,7 +1324,7 @@ theorem clopen_unbounded_derived_localization :
   obtain ⟨⟨b₀, hb₀, hbil₀⟩, ⟨c₀, hc₀, hcil₀⟩⟩ :=
     CoordinateSums.concreteDecomposition D Ed
   let b := CoordinateSums.transportBicone b₀
-    (fun i ↦ Functor.isoWhiskerLeft (derivedRestriction.{t, u, v, w} (j i) R)
+    (fun i ↦ Functor.isoWhiskerLeft (derivedRestriction.{t, u, max v w} (j i) R)
       (eiso i).symm)
   have hb : Nonempty b.IsBilimit :=
     ⟨CoordinateSums.transportBicone_bilimit b₀ _ hbil₀.some⟩
@@ -1348,7 +1345,7 @@ theorem clopen_unbounded_derived_localization :
     exact Category.comp_id _
   · intro K i n
     dsimp only [Iso.refl_hom, NatTrans.id_app]
-    erw [(restriction.{t, u, v, w} (j i) R).map_id]
+    erw [(restriction.{t, u, max v w} (j i) R).map_id]
     exact (Category.id_comp _).symm
   · intro n K i
     exact congrFun (hGn n K) i
