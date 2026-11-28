@@ -6,6 +6,7 @@ Authors: Claude
 module
 
 public import WeilConjectures.CategoryTheory.Adjunction.MateTransportCompatible
+public import WeilConjectures.CategoryTheory.Adjunction.MateTransposeIsIso
 public import WeilConjectures.SixFunctors.Etale.Derived.CoefficientChangeLowerStarDualizable
 public import WeilConjectures.SixFunctors.Etale.Derived.ExtendScalarsHom
 public import WeilConjectures.SixFunctors.Etale.Derived.ExtendScalarsLowerStar
@@ -174,7 +175,7 @@ instance : IsIso (openImmersionLowerShriekExtendScalarsMap R S j) := by
       (leftDerivedUpperStarEtaleSheafExtendScalarsIso (algebraMap R S) j).inv) := by
     rw [mateEquiv_leftDerivedUpperStarEtaleSheafExtendScalarsIso_inv]
     infer_instance
-  exact Adjunction.isIso_mateEquiv_symm_of_isIso_mateEquiv _ _ 𝓐[U] 𝓐[X] _
+  exact isIso_mateEquiv_symm_of_isIso_mateEquiv _ _ 𝓐[U] 𝓐[X] _
 
 /-- **Transport compatibility for the extension by zero.** The commutation of `Ψ` with `D(j_!)`
 and the left adjoint mate of the comparison `Lj^*(K ⊗ᴸ S_X) ≅ Lj^* K ⊗ᴸ S_U` are transport

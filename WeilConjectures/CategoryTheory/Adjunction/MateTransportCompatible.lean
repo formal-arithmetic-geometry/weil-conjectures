@@ -38,8 +38,6 @@ under replacing `Tᵢ` by isomorphic functors
   `CategoryTheory.Adjunction.TransportCompatible.leftAdjoint`,
   `CategoryTheory.Adjunction.TransportCompatible.leftAdjoint_iso`,
   `CategoryTheory.Adjunction.TransportCompatible.of_hom`: its stability properties.
-- `CategoryTheory.Adjunction.isIso_mateEquiv_symm_of_isIso_mateEquiv`: the left adjoint mate of
-  a 2-cell whose other mate is invertible is invertible.
 -/
 
 @[expose] public section
@@ -244,26 +242,5 @@ lemma TransportCompatible.of_hom (e₁ : T₁' ⟶ T₁) (e₂ : T₂' ⟶ T₂)
   rw [e, reassoc_of% hn, ← reassoc_of% ha']
 
 end OfIso
-
-section Iterated
-
-variable {A B C D : Type*} [Category* A] [Category* B] [Category* C] [Category* D]
-  {F₁ : A ⥤ C} {U₁ : C ⥤ A} {F₂ : B ⥤ D} {U₂ : D ⥤ B} {L₁ : A ⥤ B} {R₁ : B ⥤ A} {L₂ : C ⥤ D}
-  {R₂ : D ⥤ C} (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂) (adj₃ : F₁ ⊣ U₁) (adj₄ : F₂ ⊣ U₂)
-
-/-- The left adjoint mate `F₁ ⋙ L₂ ⟶ L₁ ⋙ F₂` of `β : R₁ ⋙ F₂ ⟶ F₁ ⋙ R₂` is an isomorphism as
-soon as the other mate `U₂ ⋙ R₁ ⟶ R₂ ⋙ U₁` of `β` is: the iterated mate is a conjugate
-(`CategoryTheory.iterated_mateEquiv_conjugateEquiv`). -/
-lemma isIso_mateEquiv_symm_of_isIso_mateEquiv (β : TwoSquare R₁ F₂ F₁ R₂)
-    [IsIso (mateEquiv adj₄ adj₃ β)] : IsIso ((mateEquiv adj₁ adj₂).symm β) := by
-  have e := iterated_mateEquiv_conjugateEquiv adj₁ adj₂ adj₃ adj₄ ((mateEquiv adj₁ adj₂).symm β)
-  rw [Equiv.apply_symm_apply] at e
-  have : IsIso (conjugateEquiv (adj₁.comp adj₄) (adj₃.comp adj₂)
-      ((mateEquiv adj₁ adj₂).symm β)) := by
-    rw [← e]
-    infer_instance
-  exact conjugateEquiv_of_iso (adj₁.comp adj₄) (adj₃.comp adj₂) _
-
-end Iterated
 
 end CategoryTheory.Adjunction

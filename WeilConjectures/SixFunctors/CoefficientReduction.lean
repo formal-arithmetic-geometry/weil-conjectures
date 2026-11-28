@@ -1015,7 +1015,7 @@ noncomputable def reductionModIdealIsoExtendScalarsRestrictScalars {Λ : Type (u
   (derivedTensor (ModuleCat.{u + 1} Λ) X).flip.mapIso
       ((DerivedCategory.singleFunctor _ 0).mapIso
         ((constantSheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)).mapIso
-          (restrictScalarsQuotientMkUnitIso J).symm) ≪≫
+          (ModuleCat.restrictScalarsQuotientMkUnitIso J).symm) ≪≫
         (derivedSingleSheafRestrictScalarsUnitIso Λ (Λ ⧸ J) X).symm) ≪≫
     (leftDerivedTensorRightIso _).symm ≪≫
     asIso (leftDerivedSheafExtendScalarsProjection Λ (Λ ⧸ J) X)

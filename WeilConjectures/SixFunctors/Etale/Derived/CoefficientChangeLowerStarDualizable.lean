@@ -7,6 +7,7 @@ module
 
 public import WeilConjectures.SixFunctors.Etale.Derived.CoefficientChangeLowerStarFiniteType
 public import WeilConjectures.SixFunctors.Etale.Derived.ProjectionFormulaConstant
+public import WeilConjectures.Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
 
 /-!
 # Derived extension of scalars along a dualizable algebra commutes with `Rf_*`
@@ -93,19 +94,6 @@ theorem isIso_rightDerivedLowerStarExtendScalarsMap_app_of_isDualizable {X Y : S
   exact isIso_mateEquiv_leftDerivedUpperStarEtaleSheafExtendScalarsIso_app_of_isDualizable
     Λ Λ' f hΛ' K
 
-/-- The `Λ`-module underlying the unit `Λ/J`-module is `Λ/J`. -/
-noncomputable def restrictScalarsQuotientMkUnitIso (J : Ideal Λ) :
-    (ModuleCat.restrictScalars.{u + 1} (Ideal.Quotient.mk J)).obj
-        (𝟙_ (ModuleCat.{u + 1} (Λ ⧸ J))) ≅ ModuleCat.of Λ (Λ ⧸ J) :=
-  LinearEquiv.toModuleIso (X₁ := (ModuleCat.restrictScalars.{u + 1} (Ideal.Quotient.mk J)).obj
-      (𝟙_ (ModuleCat.{u + 1} (Λ ⧸ J)))) (X₂ := Λ ⧸ J)
-    { toFun := id
-      invFun := id
-      map_add' _ _ := rfl
-      map_smul' _ _ := rfl
-      left_inv _ := rfl
-      right_inv _ := rfl }
-
 /-- **Reduction modulo a power of a nonzerodivisor commutes with `Rf_*`**: for a nonzerodivisor
 `ϖ` of `Λ` and `n : ℕ`, the base change map `(Rf_* K) ⊗ᴸ_Λ Λ/ϖⁿ ⟶ Rf_* (K ⊗ᴸ_Λ Λ/ϖⁿ)` is an
 isomorphism for every morphism `f : X ⟶ Y` and every `K ∈ D(X_ét, Λ)`. -/
@@ -117,18 +105,7 @@ theorem isIso_rightDerivedLowerStarExtendScalarsMap_app_quotient_span_pow {ϖ : 
   isIso_rightDerivedLowerStarExtendScalarsMap_app_of_isDualizable _ f
     ((isDualizable_constantSingle_quotient_span_pow hϖ n Y).of_iso
       ((DerivedCategory.singleFunctor _ 0).mapIso ((constantSheaf _ _).mapIso
-        (restrictScalarsQuotientMkUnitIso _).symm))) K
-
-/-- For a `Λ`-algebra `Λ'`, the `Λ`-module underlying the unit `Λ'`-module is `Λ'`. -/
-noncomputable def restrictScalarsAlgebraMapUnitLinearEquiv [Algebra Λ Λ'] :
-    Λ' ≃ₗ[Λ] (ModuleCat.restrictScalars.{u + 1} (algebraMap Λ Λ')).obj
-      (𝟙_ (ModuleCat.{u + 1} Λ')) where
-  toFun := id
-  invFun := id
-  map_add' _ _ := rfl
-  map_smul' r x := Algebra.smul_def r x
-  left_inv _ := rfl
-  right_inv _ := rfl
+        (ModuleCat.restrictScalarsQuotientMkUnitIso _).symm))) K
 
 /-- **Finite free extension of scalars commutes with `Rf_*`**: for a `Λ`-algebra `Λ'` which is
 finite free as a `Λ`-module, the base change map `(Rf_* K) ⊗ᴸ_Λ Λ' ⟶ Rf_* (K ⊗ᴸ_Λ Λ')` is an
@@ -138,8 +115,9 @@ theorem isIso_rightDerivedLowerStarExtendScalarsMap_app_of_free [Algebra Λ Λ']
     [Module.Free Λ Λ'] [Module.Finite Λ Λ'] {X Y : Scheme.{u}} (f : X ⟶ Y)
     (K : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
     IsIso ((rightDerivedLowerStarExtendScalarsMap (algebraMap Λ Λ') f).app K) :=
-  have := Module.Finite.equiv (restrictScalarsAlgebraMapUnitLinearEquiv (Λ := Λ) (Λ' := Λ'))
-  have := Module.Projective.of_equiv (restrictScalarsAlgebraMapUnitLinearEquiv (Λ := Λ) (Λ' := Λ'))
+  have := Module.Finite.equiv (ModuleCat.restrictScalarsAlgebraMapUnitLinearEquiv (R := Λ) Λ')
+  have := Module.Projective.of_equiv
+    (ModuleCat.restrictScalarsAlgebraMapUnitLinearEquiv (R := Λ) Λ')
   isIso_rightDerivedLowerStarExtendScalarsMap_app_of_isDualizable _ f
     (isDualizable_constantSingle Y _) K
 
