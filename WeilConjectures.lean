@@ -14254,6 +14254,7 @@ public import WeilConjectures.CategoryTheory.Adjunction.ProjectionMapCupProduct
 public import WeilConjectures.CategoryTheory.Adjunction.ProjectionMapDualizable
 public import WeilConjectures.CategoryTheory.Adjunction.ProjectionMapEquivalence
 public import WeilConjectures.CategoryTheory.Adjunction.ProjectionMapMate
+public import WeilConjectures.CategoryTheory.Adjunction.ProjectionMapMateArrow
 public import WeilConjectures.CategoryTheory.Adjunction.ProjectionMapMateReflect
 public import WeilConjectures.CategoryTheory.Adjunction.ProjectionMapMonoidal
 public import WeilConjectures.CategoryTheory.Adjunction.ProjectionMapReflect
@@ -14742,6 +14743,7 @@ public import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.
 public import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.MonoidalIso
 public import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.MonoidalKFlat
 public import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.MonoidalOfIso
+public import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.MonoidalSquare
 public import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.MonoidalStructure
 public import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.NatIso
 public import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.SingleFlat
@@ -20749,6 +20751,7 @@ public import WeilConjectures.SixFunctors.Coefficient.Tensor.CoefficientTensorAs
 public import WeilConjectures.SixFunctors.Coefficient.Tensor.CoefficientTensorAssociativityRepresentatives
 public import WeilConjectures.SixFunctors.Coefficient.Tensor.CoefficientTensorCurryNormalization
 public import WeilConjectures.SixFunctors.Coefficient.Tensor.CoefficientTensorSquareOfHomSquare
+public import WeilConjectures.SixFunctors.CoefficientChange
 public import WeilConjectures.SixFunctors.CoefficientClosedStructure.ClosedTensorDualAdjunction
 public import WeilConjectures.SixFunctors.CoefficientClosedStructure.CoefficientRingedTensorHomModelSupplement
 public import WeilConjectures.SixFunctors.CoefficientReduction
@@ -21061,6 +21064,7 @@ public import WeilConjectures.SixFunctors.Etale.Derived.ExtendScalarsDerived
 public import WeilConjectures.SixFunctors.Etale.Derived.ExtendScalarsHom
 public import WeilConjectures.SixFunctors.Etale.Derived.ExtendScalarsLowerStar
 public import WeilConjectures.SixFunctors.Etale.Derived.ExtendScalarsProjection
+public import WeilConjectures.SixFunctors.Etale.Derived.ExtendScalarsProjectionMap
 public import WeilConjectures.SixFunctors.Etale.Derived.ExtendScalarsProjectionPullback
 public import WeilConjectures.SixFunctors.Etale.Derived.ExtendScalarsRestrictScalarsMate
 public import WeilConjectures.SixFunctors.Etale.Derived.FieldExtension.DirectImageBaseChange
@@ -21414,6 +21418,7 @@ public import WeilConjectures.SixFunctors.Etale.Derived.RestrictScalarsTensor
 public import WeilConjectures.SixFunctors.Etale.Derived.RestrictScalarsTorAmplitude
 public import WeilConjectures.SixFunctors.Etale.Derived.RestrictionGenerization
 public import WeilConjectures.SixFunctors.Etale.Derived.ScalarExtension
+public import WeilConjectures.SixFunctors.Etale.Derived.ScalarExtensionCompletion
 public import WeilConjectures.SixFunctors.Etale.Derived.SchemeGaloisComparison
 public import WeilConjectures.SixFunctors.Etale.Derived.SchemeGaloisIterate
 public import WeilConjectures.SixFunctors.Etale.Derived.SepClosedCohomology
@@ -22885,10 +22890,14 @@ public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.Ext
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ExtendScalars
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ExtendScalars.BaseChange
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ExtendScalars.CompactFrobenius
+public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ExtendScalars.ComparisonLowerStar
+public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ExtendScalars.ComparisonUpperShriek
+public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ExtendScalars.ComparisonUpperStar
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ExtendScalars.Constructible
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ExtendScalars.Hom
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ExtendScalars.LowerShriek
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ExtendScalars.LowerShriekBaseChange
+public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ExtendScalars.LowerShriekBaseChangeMap
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ExtendScalars.LowerShriekTransitivity
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ExtendScalars.LowerStar
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ExtendScalars.LowerStarDualizable
@@ -22966,6 +22975,7 @@ public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.Sup
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.Tensor
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.TensorResolution
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.TensorSheaf
+public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.TensorSheafComparison
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.TorAmplitude
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.TorAmplitudeResidue
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.TraceScalarExtension
@@ -24094,6 +24104,7 @@ public import WeilConjectures.SixFunctors.ProEtale.RingSheaf.UnboundedDerivedFun
 public import WeilConjectures.SixFunctors.ProEtale.RingSheaf.UpperStarSquare
 public import WeilConjectures.SixFunctors.ProEtale.ScalarExtension
 public import WeilConjectures.SixFunctors.ProEtale.ScalarExtensionCoherence
+public import WeilConjectures.SixFunctors.ProEtale.ScalarExtensionComparisonUpperStar
 public import WeilConjectures.SixFunctors.ProEtale.ScalarExtensionConstructible
 public import WeilConjectures.SixFunctors.ProEtale.ScalarExtensionFlat
 public import WeilConjectures.SixFunctors.ProEtale.ScalarExtensionMonoidal

@@ -8,6 +8,7 @@ module
 public import WeilConjectures.SixFunctors.CoefficientReduction
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ExtendScalars.LowerShriekBaseChangeMap
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ExtendScalars.LowerStar
+public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ExtendScalars.ComparisonUpperShriek
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.LocalizationFiniteTor
 import WeilConjectures.Mathlib.CategoryTheory.Comma.Arrow
 
@@ -95,7 +96,8 @@ theorem reductionCompatibility {ϖ : Λ} (hϖ : ϖ ∈ nonZeroDivisors Λ) (n : 
       (isIso_rightDerivedLowerStarExtendScalarsMap_app_quotient_span_pow hϖ n f K)
   derivedHom K L Kn Ln η η' hη hη' :=
     exists_isDerivedBaseChange_derivedHom_quotient_span_pow _ hϖ n hη hη'
-  rightDerivedUpperShriek := sorry
+  rightDerivedUpperShriek f _ _ _ L Ln η hη :=
+    exists_isDerivedBaseChange_rightDerivedUpperShriek_quotient_span_pow hϖ n f L Ln η hη
 
 set_option maxHeartbeats 400000 in
 -- Unifying the base change maps of the two compactifications in `exchange` is slow.
