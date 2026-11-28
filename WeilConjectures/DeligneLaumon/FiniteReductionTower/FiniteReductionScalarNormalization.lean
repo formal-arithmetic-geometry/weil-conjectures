@@ -33,7 +33,6 @@ attribute [local irreducible] CategoryTheory.constantSheaf HasDerivedCategory.st
   WeilConjectures.tensorScalarLevelIso
   WeilConjectures.completedIntegralCoefficientSheafUnrestricted
   WeilConjectures.unrestrictedIntegralReductionExistence
-  WeilConjectures.IntegralOnSlice.reductionWitness
 attribute [local implicit_reducible] SheafOfModules.KFlatTotalTensorModel.monoidal
   SheafOfModules.KFlatTotalTensorModel.tensor
   WeilConjectures.completedIntegralCommRingSheafUnrestricted

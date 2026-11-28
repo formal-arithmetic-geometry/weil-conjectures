@@ -43,7 +43,7 @@ variable (l : ℕ) [Fact l.Prime]
 attribute [local irreducible] HasDerivedCategory.standard
   FdOrdinaryScalarTransport.complex FdOrdinaryScalarTransport.completion
   fdCoefficientTransportFactors pbcIntegralDatum completedAdicChangeData
-  integralDetailedCoefficientComparison sfRationalTriangulationDatum
+  integralDetailedCoefficientComparison
   sfRationalScalarExtension sfRationalScalarComp sfRationalScalarUnit
   GeneralAlgebraicallyClosedCoefficients.transition
   pbcScalarCommShift pbcRationalHasShift

@@ -63,12 +63,15 @@ abbrev ring {W : Scheme.{t}} (R : Sheaf (Scheme.ProEt.topology W)
 abbrev Mod {W : Scheme.{t}} (R : Sheaf (Scheme.ProEt.topology W)
     CommRingCat.{max u (t + 1)}) := SheafOfModules.{max u (t + 1)} (ring.{t, u} R)
 
--- Untyped witness `def` (no type ascription); its `.choose` data is used downstream.
-set_option linter.defProp false in
 /-- The existing canonical tensor witness, with standard derived localizations.
 Only its ordinary functor is used here. -/
-def scalarWitness {W : Scheme.{t}}
-    {R S : Sheaf (Scheme.ProEt.topology W) CommRingCat.{max u (t + 1)}} (c : R ⟶ S) :=
+theorem scalarWitness {W : Scheme.{t}}
+    {R S : Sheaf (Scheme.ProEt.topology W) CommRingCat.{max u (t + 1)}} (c : R ⟶ S) :
+    type_of% (
+      letI := HasDerivedCategory.standard (Mod.{t, u} R)
+      letI := HasDerivedCategory.standard (Mod.{t, u} S)
+      SheafOfModules.derivedChangeOfRingsIndependentCoefficients.{_, max u (t + 1), t + 1, t}
+        c) :=
   letI := HasDerivedCategory.standard (Mod.{t, u} R)
   letI := HasDerivedCategory.standard (Mod.{t, u} S)
   SheafOfModules.derivedChangeOfRingsIndependentCoefficients.{_, max u (t + 1), t + 1, t} c

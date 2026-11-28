@@ -880,7 +880,7 @@ def ambientCompletionOnGood (W : Scheme.{t}) :
 
 attribute [local irreducible] integralOperationsLevelPullback
   Scheme.coefficientProEtaleModulePullback unrestrictedIntegralReductionFunctor
-  IntegralOnSlice.reduction IntegralOnSlice.reductionWitness
+  IntegralOnSlice.reduction
 
 /-- Construct the universal ambient pullback counit. -/
 theorem rawAmbientDerivedData {X Y : Scheme.{t}} (f : X ⟶ Y) :

@@ -244,7 +244,7 @@ attribute [local implicit_reducible] completedIntegralCommRingSheafUnrestricted
   IntegralOnSlice.Site IntegralOnSlice.siteCategory
   IntegralOnSlice.topology IntegralOnSlice.restrict IntegralOnSlice.ring
   IntegralOnSlice.finite IntegralOnSlice.projection IntegralOnSlice.tower IntegralOnSlice.level
-  IntegralOnSlice.reduction IntegralOnSlice.reductionWitness
+  IntegralOnSlice.reduction
   SemilinearSections.moduleAbelian
   IntegralOnSlice.qGood IntegralOnSlice.Good IntegralOnSlice.hasDerived
   scalarReductionSourceDerived

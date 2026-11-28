@@ -148,8 +148,6 @@ variable {X Y : Over (Spec (.of k))}
   [QuasiCompact Y.hom] [IsSeparated Y.hom]
   (f : X ⟶ Y)
 
--- Keep the section instances as hypotheses of this public statement.
-set_option linter.unusedSectionVars false in
 /-- **Deligne's finiteness theorem** for `Rf_*`: for `ℓ` invertible in `k` and a finite discrete
 ring `T` in which `ℓ` is nilpotent, the derived pushforward along a morphism of separated
 `k`-schemes of finite type carries bounded constructible complexes of `T`-sheaves to bounded
@@ -278,8 +276,6 @@ variable {X Y : Over (Spec (.of k))}
   [QuasiCompact Y.hom] [IsSeparated Y.hom]
   (f : X ⟶ Y)
 
--- Keep the section instances as hypotheses of this public statement.
-set_option linter.unusedSectionVars false in
 /-- **Deligne's finiteness theorem** for `Rf_*`: for `ℓ` invertible in `k` and the closed unit
 ball `O` of a finite extension `E` of `ℚ_ℓ`, the derived pushforward along a morphism of separated
 `k`-schemes of finite type carries bounded constructible complexes of `O`-sheaves to bounded
@@ -400,11 +396,10 @@ include hE hO
 variable (X : Over (Spec (.of k))) [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
   [IsSeparated X.hom]
 
--- The hypotheses of the instance are restated as binders; they repeat section variables.
 -- The prime `ℓ` occurs only in the instance `NormedAlgebra ℚ_[ℓ] E`; it is found from the
 -- local instance `Fact ℓ.Prime`, so the synthesis order is not the default one.
 set_option synthInstance.checkSynthOrder false in
-set_option linter.overlappingInstances false in
+omit [Fact ℓ.Prime] [Fact (ringChar k ≠ ℓ)] [NormedAlgebra ℚ_[ℓ] E] hE hO in
 /-- The bounded constructible complexes of `O`-sheaves form a monoidal subcategory of
 `D(Mod_{O_X})` for the derived tensor product: they contain the unit `O_X` and are
 stable under `- ⊗ᴸ -` (SGA 4½ [Th. finitude], 1.6; Bhatt–Scholze, Section 6.8). It is false for a
@@ -442,11 +437,10 @@ theorem boundedConstructible_hom_single
     (boundedConstructible_singleFunctor_obj _ X.left 0 F hF)
     (boundedConstructible_singleFunctor_obj _ X.left 0 G hG)
 
--- The hypotheses of the instance are restated as binders; they repeat section variables.
 -- The prime `ℓ` occurs only in the instance `NormedAlgebra ℚ_[ℓ] E`; it is found from the
 -- local instance `Fact ℓ.Prime`, so the synthesis order is not the default one.
 set_option synthInstance.checkSynthOrder false in
-set_option linter.overlappingInstances false in
+omit [Fact ℓ.Prime] [Fact (ringChar k ≠ ℓ)] [NormedAlgebra ℚ_[ℓ] E] hE hO in
 /-- The bounded constructible complexes of `O`-sheaves are stable under the derived hom
 `RHom(-, -)`, the internal hom of `D(Mod_{O_X})` (SGA 4½ [Th. finitude], 1.6;
 Bhatt–Scholze, Section 6.8). It is false for a general condensed ring: for `Λ = ℤ/4` on a geometric

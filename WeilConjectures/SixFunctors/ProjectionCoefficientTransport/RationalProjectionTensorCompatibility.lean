@@ -845,7 +845,7 @@ private theorem coefficientCompactSquare
 
 end CompactCoefficientTransport
 
-attribute [local irreducible] sfRationalTriangulationDatum sfIntegralConstructible
+attribute [local irreducible] sfIntegralConstructible
   ScalarLocalization.composition
 
 private theorem properTensorPullback_heq

@@ -120,6 +120,7 @@ def ODcomp {E L M : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L) (k : L ≤
       (pbcFiniteField.{u} l Ω M) ι T) (inclusion_comp l Ω h k))
 
 omit [AlgebraicGeometry.IsNoetherian T] in
+omit [IsAlgClosure (Padic l) Ω] in
 theorem ODcomp_eq {E L M : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L) (k : L ≤ M) :
     ODcomp l Ω T h k = integralOrdinaryDerivedScalarComp l
       (pbcFiniteField.{u} l Ω E) (pbcFiniteField.{u} l Ω L)
@@ -129,6 +130,7 @@ theorem ODcomp_eq {E L M : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L) (k 
       (pbcFiniteField.{u} l Ω M) ι T) (inclusion_comp l Ω h k)) := rfl
 
 omit [AlgebraicGeometry.IsNoetherian T] in
+omit [IsAlgClosure (Padic l) Ω] in
 theorem ODcomp_app_eq {E L M : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L) (k : L ≤ M)
     (X : DerivedCategory (integralTowerModules l (pbcFiniteField.{u} l Ω E) T)) :
     (ODcomp l Ω T h k).hom.app X = (integralOrdinaryDerivedScalarComp l
@@ -157,6 +159,7 @@ private theorem counit_isIso {E L : Padic.FiniteCoefficientFields l Ω} (h : E �
   infer_instance
 
 omit [AlgebraicGeometry.IsNoetherian T] in
+omit [IsAlgClosure (Padic l) Ω] in
 theorem ODcomp_fac {E L M : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L) (k : L ≤ M)
     (P : CochainComplex (integralTowerModules l (pbcFiniteField.{u} l Ω E) T) ℤ) :
     (ODcomp l Ω T h k).hom.app (DerivedCategory.Q.obj P) ≫

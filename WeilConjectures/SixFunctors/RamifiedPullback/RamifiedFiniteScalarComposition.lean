@@ -125,7 +125,7 @@ variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
   (L : Type u) [Field L] [Algebra ℚ_[l] L] [FiniteDimensional ℚ_[l] L]
   (ι : E →ₐ[ℚ_[l]] L)
 
-attribute [local irreducible] HasDerivedCategory.standard scalarWitness
+attribute [local irreducible] HasDerivedCategory.standard
   completedIntegralCoefficientSheafUnrestricted
   Scheme.coefficientProEtaleModuleAdjunction Scheme.coefficientProEtaleModulePullback
   Functor.leftAdjoint

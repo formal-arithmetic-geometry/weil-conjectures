@@ -183,12 +183,14 @@ private theorem oc_inv_tensor {E L : Padic.FiniteCoefficientFields l Ω} (h : E 
     (pbcFiniteField.{u} l Ω L) (pbcFiniteFieldInclusion l Ω h) T M U 1 x))
     ((oc l Ω T h o).hom_inv_id_app M)
 
+omit [IsAlgClosure (Padic l) Ω] in
 /-- Composite of the actual field inclusions. -/
 theorem inclusion_comp {E L M : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L) (k : L ≤ M) :
     (pbcFiniteFieldInclusion.{u} l Ω k).comp (pbcFiniteFieldInclusion.{u} l Ω h) =
       pbcFiniteFieldInclusion.{u} l Ω (h.trans k) :=
   (AlgebraicallyClosedCoefficients.coefficientInclusion_laws l Ω).2 E L M h k
 
+omit [IsAlgClosure (Padic l) Ω] in
 /-- The identity field inclusion. -/
 theorem inclusion_id (E : Padic.FiniteCoefficientFields l Ω) :
     pbcFiniteFieldInclusion.{u} l Ω (le_refl E) = AlgHom.id ℚ_[l] (pbcFiniteField.{u} l Ω E) :=
@@ -249,6 +251,7 @@ private theorem gunit_tensor
   ((integralOrdinaryScalarUnit_existsUnique l E T).exists.choose_spec N U 1 x).trans
     (one_smul _ x)
 
+omit [IsAlgClosure (Padic l) Ω] in
 theorem Ocomp_eq {E L M : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L) (k : L ≤ M) :
     Ocomp l Ω T h k = integralOrdinaryScalarComp l (pbcFiniteField.{u} l Ω E)
       (pbcFiniteField.{u} l Ω L)
@@ -257,6 +260,7 @@ theorem Ocomp_eq {E L M : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L) (k :
     eqToIso (congrArg (fun ι ↦ integralOrdinaryScalar l (pbcFiniteField.{u} l Ω E)
       (pbcFiniteField.{u} l Ω M) ι T) (inclusion_comp l Ω h k)) := rfl
 
+omit [IsAlgClosure (Padic l) Ω] in
 theorem Ocomp_app_eq {E L M : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L) (k : L ≤ M)
     (N : integralTowerModules l (pbcFiniteField.{u} l Ω E) T) :
     (Ocomp l Ω T h k).hom.app N = (integralOrdinaryScalarComp l (pbcFiniteField.{u} l Ω E)
@@ -266,6 +270,7 @@ theorem Ocomp_app_eq {E L M : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L) 
     eqToIso (congrArg (fun ι ↦ integralOrdinaryScalar l (pbcFiniteField.{u} l Ω E)
       (pbcFiniteField.{u} l Ω M) ι T) (inclusion_comp l Ω h k))).hom.app N := by rw [Ocomp_eq]
 
+omit [IsAlgClosure (Padic l) Ω] in
 theorem Ocomp_tensor {E L M : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L) (k : L ≤ M)
     (N : integralTowerModules l (pbcFiniteField.{u} l Ω E) T) (U : T.ProEtᵒᵖ)
     (x : N.val.obj U) :
@@ -276,11 +281,13 @@ theorem Ocomp_tensor {E L M : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L) 
   rw [Ocomp_app_eq]
   exact gcomp_tensor l T _ _ _ _ _ _ (inclusion_comp l Ω h k) N U x
 
+omit [IsAlgClosure (Padic l) Ω] in
 theorem Ounit_eq (E : Padic.FiniteCoefficientFields l Ω) :
     Ounit l Ω T E = eqToIso (congrArg (fun ι ↦ integralOrdinaryScalar l (pbcFiniteField.{u} l Ω E)
       (pbcFiniteField.{u} l Ω E) ι T) (inclusion_id l Ω E)) ≪≫
     integralOrdinaryScalarUnit l (pbcFiniteField.{u} l Ω E) T := rfl
 
+omit [IsAlgClosure (Padic l) Ω] in
 theorem Ounit_app_eq (E : Padic.FiniteCoefficientFields l Ω)
     (N : integralTowerModules l (pbcFiniteField.{u} l Ω E) T) :
     (Ounit l Ω T E).hom.app N = (eqToIso (congrArg (fun ι ↦ integralOrdinaryScalar l
@@ -288,6 +295,7 @@ theorem Ounit_app_eq (E : Padic.FiniteCoefficientFields l Ω)
       integralOrdinaryScalarUnit l (pbcFiniteField.{u} l Ω E) T).hom.app N := by
   rw [Ounit_eq]
 
+omit [IsAlgClosure (Padic l) Ω] in
 theorem Ounit_tensor (E : Padic.FiniteCoefficientFields l Ω)
     (N : integralTowerModules l (pbcFiniteField.{u} l Ω E) T) (U : T.ProEtᵒᵖ)
     (x : N.val.obj U) :

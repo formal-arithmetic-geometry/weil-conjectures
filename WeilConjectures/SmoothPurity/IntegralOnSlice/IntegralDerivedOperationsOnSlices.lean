@@ -500,10 +500,11 @@ abbrev D := DerivedCategory (Mod l E X U)
 /-- The precise cochain representatives. -/
 abbrev Cx := CochainComplex (Mod l E X U) ℤ
 
--- Untyped witness `def` (no type ascription); downstream files unfold it and mark it irreducible.
-set_option linter.defProp false in
 /-- The universal scalar-extension witness along the specified projection. -/
-def reductionWitness (n : ℕ) :=
+theorem reductionWitness (n : ℕ) :
+    type_of% (letI := HasDerivedCategory.standard (SheafOfModules.{max u (t + 1)}
+      (SheafOfModules.derivedChangeRingIndependentCoefficients (topology X U) (finite l E X U n)))
+      SheafOfModules.derivedChangeOfRingsIndependentCoefficients (projection l E X U n)) :=
   letI := HasDerivedCategory.standard (SheafOfModules.{max u (t + 1)}
     (SheafOfModules.derivedChangeRingIndependentCoefficients (topology X U) (finite l E X U n)))
   SheafOfModules.derivedChangeOfRingsIndependentCoefficients (projection l E X U n)
@@ -518,8 +519,6 @@ def reduction (n : ℕ) :
 /-- Additivity supplied by the normalized scalar-extension construction. -/
 instance reductionAdditive (n : ℕ) : (reduction l E X U n).Additive :=
   (reductionWitness l E X U n).choose_spec.choose_spec.choose_spec.choose
-
-attribute [local irreducible] reductionWitness
 
 /-- Termwise reduction with the completed action restored by the actual projection. -/
 def level (n : ℕ) : Cx l E X U ⥤ Cx l E X U :=

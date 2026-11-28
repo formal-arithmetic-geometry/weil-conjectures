@@ -41,7 +41,7 @@ attribute [local irreducible] HasDerivedCategory.standard
   unrestrictedIntegralReductionFunctor unrestrictedIntegralTransition
   integralOperationsPullbackTransition
   Scheme.coefficientProEtaleModuleAdjunction Scheme.coefficientProEtaleModulePullback
-  Functor.leftAdjoint scalarWitness
+  Functor.leftAdjoint
 
 private theorem finitePullbackModule_map_tensor {X Y : Scheme.{t}} (g : X ⟶ Y) (n : ℕ)
     {M N : integralTowerModules l E Y} (f : M ⟶ N) (V : Y.ProEt)

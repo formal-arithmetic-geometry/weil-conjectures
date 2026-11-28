@@ -64,8 +64,8 @@ private theorem scalar_total_summand (Z : Scheme.{u})
   exact HomologicalComplex.map_ιMapBifunctor_mapBifunctorComparisonX
     (Functor.OplaxMonoidal.δNatTrans d.b.extension) (.up ℤ) P Q p q n hpq
 
--- Keep the section instances as hypotheses of this public statement.
-set_option linter.unusedSectionVars false in
+omit [∀ Z : Scheme.{u}, HasDerivedCategory.{u + 1} (ModuleRingedComparison.modules R Z)]
+  [∀ Z : Scheme.{u}, HasDerivedCategory.{u + 1} (ModuleRingedComparison.modules S Z)] in
 /-- Naturality of a termwise comparison on a tensor summand. -/
 theorem coefficientScalarTensor_summandNaturality (Z : Scheme.{u})
     (F₁ : ModuleRingedComparison.internalModules R Z ⥤

@@ -35,7 +35,7 @@ namespace WeilConjectures
 namespace SfAlgebraicallyClosedCoefficients
 
 section
-attribute [local irreducible] sfRationalTriangulationDatum sfRationalScalarExtension
+attribute [local irreducible] sfRationalScalarExtension
 
 open TensorProduct
 
@@ -108,7 +108,7 @@ section ScalarShiftCoherence
 attribute [local irreducible] ScalarLocalization.composition
   completedIntegralCoefficientSheafUnrestricted integralScalarExtension integralOrdinaryScalar
   sfIntegralOrdinaryComparison sfIntegralScalarComp sfRationalScalarComp
-  sfRationalTriangulationDatum sfRationalScalarExtension
+  sfRationalScalarExtension
 
 open TensorProduct
 
@@ -310,7 +310,7 @@ private theorem correctedAssociator_pentagon_nat
     Functor.associator_hom_app, Category.id_comp] using
     correctedAssociator_pentagon p l hl E L M N Y i j k ij jk ijk hij hjk hijk hijk' K
 
-attribute [local irreducible] ScalarLocalization.category sfRationalTriangulationDatum
+attribute [local irreducible] ScalarLocalization.category
   sfRationalScalarExtension sfRationalScalarComp sfRationalScalarUnit
   sfIntegralScalarComp sfIntegralScalarUnit sfIntegralOrdinaryComparison
 open AlgebraicallyClosedCoefficients (Index Coefficient coefficientInclusion
@@ -518,6 +518,7 @@ noncomputable def unitor (E : Index l Ω) : transition D l hl Ω Y E E le_rfl �
     ((coefficientInclusion_laws l Ω).1 E)) ≪≫
     sfRationalScalarUnit l (Coefficient.{u} l Ω E) Y D.p hl
 
+omit [IsAlgClosure (Padic l) Ω] in
 private theorem associator_eq_corrected (E L M : Index l Ω) (h : E ≤ L) (k : L ≤ M) :
     associator D l hl Ω Y E L M h k =
       correctedAssociator D.p l hl
@@ -576,6 +577,7 @@ attribute [local irreducible] stageCategory
 
 -- Compare whole natural transformations before taking components. This keeps the
 -- proof-irrelevant inclusion witnesses out of large functor-object conversions.
+omit [IsAlgClosure (Padic l) Ω] in
 private theorem associator_pentagon
     (E L M N : Padic.FiniteCoefficientFields l Ω)
     (h : E ≤ L) (k : L ≤ M) (m : M ≤ N) :
