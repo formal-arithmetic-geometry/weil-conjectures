@@ -735,6 +735,7 @@ attribute [local irreducible] pbcIsoRationalScalarComparison pbcScalarIntegralCo
   pbcScalarAssociator pbcIntegralScalarAssociator pbcIsoIntegralScalarComparison
   pbcScalarExtension pbcIntegralScalarExtension pbcIsoIntegralPullback
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 /-- The scalar associator commutes with the canonical automorphism comparison. -/
 theorem pbcIsoRationalScalarComparison_comp (h : E ≤ F) (k : F ≤ G)
     (K : pbcStageCategory l Ω T E) :

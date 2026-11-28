@@ -879,6 +879,7 @@ private theorem pbcConstructibleRaw_factor (h : E ≤ F) (hne : E ≠ F) :
   exact (congrArg (pbcStageLocalization l Ω W E ⋙ ·) he).trans
     (pbcRationalScalarExtension_exists l Ω W hDim.out hInv.out h).exists.choose_spec
 
+omit [IsNoetherian W] hDim hInv in
 private theorem pbcCompleteRawIntegralComparison_id (h : E ≤ F) (hne : E ≠ F)
     (K : WeilConjectures.PbcComplete l (pbcFiniteField.{u} l Ω E) W) :
     HEq ((pbcAmbientCompleteIntegralComparison l Ω W h).hom.app K)

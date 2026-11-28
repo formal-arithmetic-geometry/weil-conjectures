@@ -332,6 +332,7 @@ theorem pbcAmbientCompleteIntegralAssociator_exists (h : E ≤ F) (k : F ≤ G) 
 @[irreducible] def pbcAmbientCompleteIntegralAssociator (h : E ≤ F) (k : F ≤ G) :=
   (pbcAmbientCompleteIntegralAssociator_exists l Ω W h k).exists.choose
 
+omit [IsNoetherian W] hDim hInv in
 /-- Rational associators are fixed by the integral balanced components. -/
 theorem pbcAmbientCompleteRawAssociator_exists (h : E ≤ F) (k : F ≤ G) :
     ∃! a : pbcAmbientCompleteRawTransition l Ω W h ⋙
@@ -443,6 +444,7 @@ private theorem pbcAmbientCompleteIntegralAssociator_cocycle
     pbcAmbientCompleteIntegralAssociator_hom]
   exact pbcAmbientScalarAssociator_cocycle l Ω W h k j K.obj
 
+omit [IsNoetherian W] hDim hInv in
 private theorem pbcAmbientCompleteIntegralComparison_refl
     (E : Padic.FiniteCoefficientFields l Ω)
     (hs : pbcAmbientCompleteRawTransition l Ω W (le_refl E) = 𝟭 _) :
