@@ -6,7 +6,10 @@ Authors: Claude
 module
 
 public import WeilConjectures.SixFunctors.CoefficientReduction
+public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ExtendScalars.LowerShriekBaseChangeMap
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ExtendScalars.LowerStar
+public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.LocalizationFiniteTor
+import WeilConjectures.Mathlib.CategoryTheory.Comma.Arrow
 
 /-!
 # Change of coefficients and the basic operations
@@ -39,7 +42,9 @@ set_option Elab.async false
 
 universe u
 
-open CategoryTheory
+open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
+
+open scoped CategoryTheory.Functor
 
 namespace AlgebraicGeometry
 
@@ -48,6 +53,20 @@ attribute [local instance 2000] CommRing.toRing
 namespace ProEtale
 
 variable {Λ : Type (u + 1)} [CommRing Λ]
+
+/-- The reduction `K ↦ K ⊗ᴸ (Λ ⧸ J)_X` of pro-étale complexes is the derived extension of scalars
+along `Λ → Λ ⧸ J` followed by restriction of scalars. -/
+noncomputable def reductionModIdealIsoExtendScalarsRestrictScalars (J : Ideal Λ) (X : Scheme.{u}) :
+    DerivedCategory.reductionModIdeal (Scheme.ProEt.topology X) J ≅
+      L(sheafExtendScalars (algebraMap Λ (Λ ⧸ J)) X) ⋙
+        Sheaf.derivedRestrictScalars (Scheme.ProEt.topology X) (Ideal.Quotient.mk J) :=
+  (-⊗ᴸ-(X)[ModuleCat.{u + 1} Λ]).flip.mapIso
+      ((DerivedCategory.singleFunctor _ 0).mapIso
+        ((constantSheaf (Scheme.ProEt.topology X) (ModuleCat.{u + 1} Λ)).mapIso
+          (ModuleCat.restrictScalarsQuotientMkUnitIso J).symm) ≪≫
+        (derivedSingleSheafRestrictScalarsUnitIso Λ (Λ ⧸ J) X).symm) ≪≫
+    (leftDerivedTensorRightIso _).symm ≪≫
+    asIso (leftDerivedSheafExtendScalarsProjection Λ (Λ ⧸ J) X)
 
 /-- Reduction `Λ → Λ ⧸ (ϖ)ⁿ` commutes with the basic operations of the pro-étale derived
 categories. -/
@@ -59,7 +78,16 @@ theorem reductionCompatibility {ϖ : Λ} (hϖ : ϖ ∈ nonZeroDivisors Λ) (n : 
   rightDerivedLowerShriekOfCompactification c K Kn η hη :=
     exists_isDerivedBaseChange_rightDerivedLowerShriekOfCompactification_of_isIso _ _ c K Kn η hη
       (isIso_rightDerivedLowerStarExtendScalarsMap_app_quotient_span_pow hϖ n _ _)
-  exchange := sorry
+  exchange sq c K Kn η hη := by
+    obtain ⟨e⟩ := nonempty_iso_leftDerivedSheafExtendScalars_of_isDerivedBaseChange _ _ _ hη
+    obtain ⟨a⟩ :=
+      nonempty_arrowIso_extendScalars_rightDerivedLowerShriekOfCompactificationBaseChangeMap
+        _ _ sq c K (isIso_rightDerivedLowerStarExtendScalarsMap_app_quotient_span_pow hϖ n _ _)
+        (isIso_rightDerivedLowerStarExtendScalarsMap_app_quotient_span_pow hϖ n _ _)
+    exact ⟨Arrow.isoOfNatIso (reductionModIdealIsoExtendScalarsRestrictScalars _ _) (Arrow.mk _) ≪≫
+      (Sheaf.derivedRestrictScalars _ _).mapArrow.mapIso (a ≪≫ Arrow.isoMapApp
+        (rightDerivedLowerShriekOfCompactificationBaseChangeMap (ModuleCat.{u + 1} _) sq c)
+        (𝟭 _) e)⟩
   derivedTensor K L Kn Ln η η' hη hη' :=
     exists_isDerivedBaseChange_derivedTensor _ K L Kn Ln η η' hη hη'
   rightDerivedLowerStar f K Kn η hη :=
@@ -69,6 +97,8 @@ theorem reductionCompatibility {ϖ : Λ} (hϖ : ϖ ∈ nonZeroDivisors Λ) (n : 
     exists_isDerivedBaseChange_derivedHom_quotient_span_pow _ hϖ n hη hη'
   rightDerivedUpperShriek := sorry
 
+set_option maxHeartbeats 400000 in
+-- Unifying the base change maps of the two compactifications in `exchange` is slow.
 /-- The common-stage scalar extension `𝒪_E → 𝒪_{E'}` commutes with the basic operations of the
 pro-étale derived categories. -/
 theorem scalarExtensionCompatibility (l : ℕ) [Fact l.Prime] (E E' : Type) [Field E]
@@ -85,13 +115,30 @@ theorem scalarExtensionCompatibility (l : ℕ) [Fact l.Prime] (E E' : Type) [Fie
     let := (PadicAlgCl.integersShrinkMap.{0, u} l E E').toAlgebra
     exact exists_isDerivedBaseChange_rightDerivedLowerShriekOfCompactification_of_isIso _ _ c K
       K' η hη (isIso_rightDerivedLowerStarExtendScalarsMap_app_integersShrinkMap l E E' _ _)
-  exchange := sorry
+  exchange {X' X Y' Y g' f' f g} sq c K _ K' η hη := by
+    let := (PadicAlgCl.integersShrinkMap.{0, u} l E E').toAlgebra
+    let R := Shrink.{u + 1} (PadicAlgCl.integers l E)
+    let S := Shrink.{u + 1} (PadicAlgCl.integers l E')
+    obtain ⟨e⟩ := nonempty_iso_leftDerivedSheafExtendScalars_of_isDerivedBaseChange R S X hη
+    have h₁ := isIso_rightDerivedLowerStarExtendScalarsMap_app_integersShrinkMap l E E' c.g
+      (D((c.i)_!open[ModuleCat.{u + 1} R]).obj K)
+    have h₂ := isIso_rightDerivedLowerStarExtendScalarsMap_app_integersShrinkMap l E E'
+      (c.ofIsPullback sq).g
+      (D(((c.ofIsPullback sq).i)_!open[ModuleCat.{u + 1} R]).obj
+        (L((g')^*[ModuleCat.{u + 1} R]).obj K))
+    obtain ⟨a⟩ :=
+      nonempty_arrowIso_extendScalars_rightDerivedLowerShriekOfCompactificationBaseChangeMap
+        R S sq c K h₁ h₂
+    exact Sheaf.exists_isDerivedBaseChange_comp_eq_of_arrowIso _ _
+      (leftDerivedSheafExtendScalarsAdjunction R S Y') _ _ ⟨a ≪≫ Arrow.isoMapApp
+        (rightDerivedLowerShriekOfCompactificationBaseChangeMap (ModuleCat.{u + 1} S) sq c) (𝟭 _) e⟩
   rightDerivedLowerStar f K K' η hη := by
     let := (PadicAlgCl.integersShrinkMap.{0, u} l E E').toAlgebra
     exact exists_isDerivedBaseChange_rightDerivedLowerStar_of_isIso _ _ f K K' η hη
       (isIso_rightDerivedLowerStarExtendScalarsMap_app_integersShrinkMap l E E' f K)
 
-
+set_option maxHeartbeats 1600000 in
+-- Unifying the base change maps of the two compactifications in `exchange` is slow.
 /-- Reduction `Λ ⧸ (ϖ)ⁿ → Λ ⧸ (ϖ)ᵐ` between finite quotients commutes with the basic operations
 of the pro-étale derived categories on `Dctf`, when `Λ ⧸ (ϖ)ⁿ` is finite. -/
 theorem finiteReductionCompatibility {ϖ : Λ} {m n : ℕ} (h : m ≤ n)
@@ -104,8 +151,20 @@ theorem finiteReductionCompatibility {ϖ : Λ} {m n : ℕ} (h : m ≤ n)
     let := (Ideal.Quotient.factor (Ideal.pow_le_pow_right (I := Ideal.span {ϖ}) h)).toAlgebra
     exact exists_isDerivedBaseChange_rightDerivedLowerShriekOfCompactification_of_isIso _ _ c K
       K' η hη (isIso_rightDerivedLowerStarExtendScalarsMap_app _ _ c.g c.i hK)
-  exchange := sorry
-
+  exchange {X' X Y' Y g' f' f g} sq c K hK K' η hη := by
+    let := (Ideal.Quotient.factor (Ideal.pow_le_pow_right (I := Ideal.span {ϖ}) h)).toAlgebra
+    obtain ⟨e⟩ := nonempty_iso_leftDerivedSheafExtendScalars_of_isDerivedBaseChange
+      (Λ ⧸ Ideal.span {ϖ} ^ n) (Λ ⧸ Ideal.span {ϖ} ^ m) X hη
+    obtain ⟨a⟩ :=
+      nonempty_arrowIso_extendScalars_rightDerivedLowerShriekOfCompactificationBaseChangeMap
+        (Λ ⧸ Ideal.span {ϖ} ^ n) (Λ ⧸ Ideal.span {ϖ} ^ m) sq c K
+      (isIso_rightDerivedLowerStarExtendScalarsMap_app _ _ c.g c.i hK)
+      (isIso_rightDerivedLowerStarExtendScalarsMap_app _ _ (c.ofIsPullback sq).g
+        (c.ofIsPullback sq).i (constructibleFiniteTor_leftDerivedFunctor_upperStar_obj g' hK))
+    exact Sheaf.exists_isDerivedBaseChange_comp_eq_of_arrowIso _ _
+      (leftDerivedSheafExtendScalarsAdjunction (Λ ⧸ Ideal.span {ϖ} ^ n) (Λ ⧸ Ideal.span {ϖ} ^ m) Y')
+      _ _ ⟨a ≪≫ Arrow.isoMapApp (rightDerivedLowerShriekOfCompactificationBaseChangeMap
+        (ModuleCat.{u + 1} (Λ ⧸ Ideal.span {ϖ} ^ m)) sq c) (𝟭 _) e⟩
 
 end ProEtale
 

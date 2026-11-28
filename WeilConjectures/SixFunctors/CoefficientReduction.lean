@@ -32,6 +32,7 @@ import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.Monoida
 import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.OpenLowerShriek
 import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.UpperLowerStar.FlatModuleCat
 import WeilConjectures.AlgebraicGeometry.CoefficientChange.CoefficientTransformationComparisons
+import WeilConjectures.Mathlib.CategoryTheory.Comma.Arrow
 
 /-!
 # The basic operations and reduction of the coefficients
@@ -603,7 +604,11 @@ theorem _root_.CategoryTheory.Sheaf.exists_isDerivedBaseChange
       (η : K ⟶ (Sheaf.derivedRestrictScalars J φ).obj K'), Sheaf.IsDerivedBaseChange η :=
   ⟨_, _, coefficientUnit J φ (Sheaf.scalarDerivedAdjunction J φ) K⟩
 
-private lemma coefficientArrow
+/-- A derived base change commutes with two morphisms `a` and `b` as soon as `S a` and `b` are
+isomorphic arrows, for `S` left adjoint to restriction of scalars: the units of `S ⊣ Res` composed
+with the restriction of scalars of the isomorphisms are derived base changes, and they form a
+commutative square from `a` to the restriction of scalars of `b`. -/
+theorem _root_.CategoryTheory.Sheaf.exists_isDerivedBaseChange_comp_eq_of_arrowIso
     {C : Type (u + 1)} [Category.{u} C] [EssentiallySmall.{u + 1} C]
     (J : GrothendieckTopology C)
     {A B : Type (u + 1)} [CommRing A] [CommRing B] (φ : A →+* B)
@@ -976,11 +981,6 @@ noncomputable def reductionModIdealIsoExtendScalarsRestrictScalars {Λ : Type (u
     (leftDerivedTensorRightIso _).symm ≪≫
     asIso (leftDerivedSheafExtendScalarsProjection Λ (Λ ⧸ J) X)
 
-/-- A natural transformation `α : F ⟶ G` gives isomorphic arrows at isomorphic objects. -/
-private def natTransAppArrowIso {C D : Type*} [Category C] [Category D] {F G : C ⥤ D}
-    (α : F ⟶ G) {A B : C} (e : A ≅ B) : Arrow.mk (α.app A) ≅ Arrow.mk (α.app B) :=
-  Arrow.isoMk (F.mapIso e) (G.mapIso e) (α.naturality e.hom)
-
 end Tensor
 
 /-- Reduction `Λ → Λ ⧸ (ϖ)ⁿ` commutes with the basic operations of the étale derived
@@ -1013,7 +1013,7 @@ theorem reductionCompatibility {ϖ : Λ} (hϖ : ϖ ∈ nonZeroDivisors Λ) (n : 
       (derivedRestrictScalars _ _).mapArrow.mapIso
         (arrowIsoRightDerivedUpperShriekCounitOfRingHom _ f
           (isDualizable_constantSingle_restrictScalars_quotient_span_pow _ hϖ n) L ≪≫
-          natTransAppArrowIso _ e)⟩
+          Arrow.isoMapApp _ (𝟭 _) e)⟩
   upperShriekUnit f _ _ _ K Kn η hη := by
     obtain ⟨e⟩ := nonempty_iso_leftDerivedSheafExtendScalars_of_isDerivedBaseChange _ _ hη
     exact ⟨Arrow.isoOfNatIso (reductionModIdealIsoExtendScalarsRestrictScalars _ _)
@@ -1021,7 +1021,7 @@ theorem reductionCompatibility {ϖ : Λ} (hϖ : ϖ ∈ nonZeroDivisors Λ) (n : 
       (derivedRestrictScalars _ _).mapArrow.mapIso
         (arrowIsoRightDerivedUpperShriekUnitOfRingHom _ f
           (isDualizable_constantSingle_restrictScalars_quotient_span_pow _ hϖ n) K ≪≫
-          natTransAppArrowIso _ e)⟩
+          Arrow.isoMapApp _ (𝟭 _) e)⟩
 
 /-- Reduction `Λ ⧸ (ϖ)ⁿ → Λ ⧸ (ϖ)ᵐ` between finite quotients commutes with the basic operations
 of the étale derived categories on `Dctf`, when `Λ ⧸ (ϖ)ⁿ` is finite. -/
