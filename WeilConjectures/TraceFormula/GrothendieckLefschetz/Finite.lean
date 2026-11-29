@@ -12,6 +12,7 @@ public import WeilConjectures.SixFunctors.Etale.Derived.FrobeniusCorrespondence
 public import WeilConjectures.SixFunctors.Etale.Derived.FrobeniusCorrespondenceOperator
 public import WeilConjectures.SixFunctors.Etale.Derived.StalkFrobeniusIterate
 public import WeilConjectures.SixFunctors.Etale.Derived.WeilComplex
+public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.EtaleReductionUpperStarCoherence
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.FrobeniusPullback
 
 /-!
@@ -118,18 +119,6 @@ lemma endIterate_hom_eq_pow_hom {X : Scheme.{u}} (e : Aut X) (m : ℕ) :
   | succ m ih => rw [endIterate_succ, ih, pow_succ, Aut.mul_asIso, Iso.trans_hom]
 
 variable {Λ : Type (u + 1)} [CommRing Λ]
-
-/-- The composition isomorphisms of derived pullbacks are compatible with rewriting the
-morphisms along equalities. -/
-lemma eqToHom_comp_leftDerivedUpperStarComp_hom_app {T S R : Scheme.{u}} (g₁ : T ⟶ S)
-    {g₂ g₂' : S ⟶ R} {g₁₂ g₁₂' : T ⟶ R} (e₂ : g₂ = g₂') (e₁₂ : g₁₂ = g₁₂')
-    (h : g₁₂ = g₁ ≫ g₂) (h' : g₁₂' = g₁ ≫ g₂')
-    (K : DerivedCategory (Sheaf R.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
-    eqToHom (by rw [e₁₂]) ≫ (leftDerivedUpperStarComp _ g₁ g₂ g₁₂ h).hom.app K ≫
-        L((g₁)^*[ModuleCat.{u + 1} Λ]).map (eqToHom (by rw [e₂])) =
-      (leftDerivedUpperStarComp _ g₁ g₂' g₁₂' h').hom.app K := by
-  subst e₂ e₁₂
-  simp
 
 /-- The iterates `iterateWeilDatum` (along `endIterate`) and `weilDatumIterate` (along
 `ProEtale.iterateHom`) of a Weil datum agree, up to the identification
