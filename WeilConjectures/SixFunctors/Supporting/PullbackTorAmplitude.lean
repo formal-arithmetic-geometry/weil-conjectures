@@ -15,6 +15,7 @@ import WeilConjectures.AlgebraicGeometry.ConstructibleEtaleModuleSheafComparison
 import WeilConjectures.SixFunctors.Etale.Derived.Stability.Basic
 import WeilConjectures.SixFunctors.Etale.Derived.Finiteness.FlatModel
 import WeilConjectures.AlgebraicGeometry.ProEtale.Constant.ProEtaleConstantModuleConstructibility
+import WeilConjectures.AlgebraicGeometry.ProEtale.ProEtaleTorAmplitudeSupport
 
 /-!
 # Pullback preserves finite Tor amplitude
@@ -57,15 +58,6 @@ noncomputable def sfFiniteDerivedPullback
     (proEtaleConstantRing Y (Padic.coefficientExtensionRing l E n))
     (proEtaleConstantRing X (Padic.coefficientExtensionRing l E n))
     (asIso (proEtaleCoefficientInverseImageMap f (Padic.coefficientExtensionRing l E n)))
-
-private theorem torAmplitude_of_iso (T : Scheme.{u}) (A : Type u) [CommRing A]
-    {K L : proEtaleDerivedCategory T A} (e : K ≅ L) (a b : ℤ)
-    (h : HasProEtaleTorAmplitude T A K a b) :
-    HasProEtaleTorAmplitude T A L a b := by
-  refine ⟨h.1, ?_⟩
-  intro C P hC f hf hP M i hi
-  obtain ⟨eC⟩ := hC
-  exact h.2 C P ⟨eC ≪≫ e.symm⟩ f hf hP M i hi
 
 private theorem etaleBounded_iff (T : Scheme.{u}) (A : Type (u + 1))
     [CommRing A] [Finite A] (K : Etale.DerivedCategoryModule A T) :
@@ -123,8 +115,7 @@ private theorem comparison_tor_iff (T : Scheme.{u}) (A : Type u)
   let R := ProEtale.finiteCoefficientIntrinsicRealization T A
   let e := (Functor.mapDerivedCategoryCompIso C R).app K
   have h := ProEtale.comparison_torAmplitudeIn_iff A T a b hab ⟨K, hK⟩
-  exact h.trans ⟨fun h ↦ torAmplitude_of_iso T A e a b h,
-    fun h ↦ torAmplitude_of_iso T A e.symm a b h⟩
+  exact h.trans ⟨fun h ↦ h.of_iso e, fun h ↦ h.of_iso e.symm⟩
 
 /-- Pullback preserves bounded constructibility and the very same Tor interval. -/
 theorem sf_pullback_torAmplitude
@@ -170,7 +161,7 @@ theorem sf_pullback_torAmplitude
     ((etaleBounded_iff X.left B P).mp hbcP).1.1
   have htL : Etale.DerivedCategory.hasTorAmplitudeIn B Y.left a b L.obj :=
     (comparison_tor_iff Y.left A a b hTor.1 L.obj hplus).mpr
-      (torAmplitude_of_iso Y.left A eL.symm a b hTor)
+      (hTor.of_iso eL.symm)
   have htP : Etale.DerivedCategory.hasTorAmplitudeIn B X.left a b P := by
     apply Etale.DerivedCategory.hasTorAmplitudeIn_iff_torAmplitudeIn.mpr
     exact (Etale.DerivedCategory.torAmplitudeIn (ModuleCat.{u + 1} B) X.left a b).prop_of_iso
@@ -189,7 +180,6 @@ theorem sf_pullback_torAmplitude
     intro i hi
     exact ⟨le_of_not_gt (fun h ↦ hi (hv i (.inl h))),
       le_of_not_gt (fun h ↦ hi (hv i (.inr h)))⟩
-  · exact torAmplitude_of_iso X.left A eP a b
-      ((comparison_tor_iff X.left A a b hTor.1 P hplusP).mp htP)
+  · exact ((comparison_tor_iff X.left A a b hTor.1 P hplusP).mp htP).of_iso eP
 
 end WeilConjectures

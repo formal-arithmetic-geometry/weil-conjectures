@@ -11,6 +11,7 @@ public import Mathlib.RingTheory.Ideal.Quotient.Index
 public import WeilConjectures.SixFunctors.Supporting.DerivedCompleteUnrestricted
 public import WeilConjectures.SmoothPurity.Derived.DerivedScalarExtensionRestrictionAdjunctionSupplement
 public import WeilConjectures.AlgebraicGeometry.ProEtale.ProEtaleTorAmplitude
+import WeilConjectures.AlgebraicGeometry.ProEtale.ProEtaleTorAmplitudeSupport
 public import WeilConjectures.AlgebraicGeometry.StrictTower.StrictConstantTowerOperationsSupplement
 public import WeilConjectures.AlgebraicGeometry.ProEtaleDerivedCategory
 public import Mathlib.AlgebraicGeometry.Sites.Proetale
@@ -138,21 +139,10 @@ private theorem tor_cohomology_bounds
     (M : proEtaleDerivedCategory Y A) (a b : ℤ)
     (hM : HasProEtaleTorAmplitude Y A M a b) (j : ℤ) (hj : j < a ∨ b < j) :
     IsZero ((DerivedCategory.homologyFunctor _ j).obj M) := by
-  let R := proEtaleConstantRing Y A
-  let C := proEtaleRingModules Y R
-  let : MonoidalCategory C := SheafOfModules.monoidalCategory R
-  let L := DerivedCategory.Q.objPreimage M
-  let eL : DerivedCategory.Q.obj L ≅ M := DerivedCategory.Q.objObjPreimageIso M
-  obtain ⟨P, f, hP, _, hf, _⟩ := CochainComplex.exists_isKFlatResolutionGeneral.{u + 1, u}
-    (J := ProEt.topology Y) (R := R) L
-  let : QuasiIso f := hf
-  have hz := hM.2 L P ⟨eL⟩ f hf hP (MonoidalCategory.tensorUnit C) j hj
-  let et : derivedTensor Y A L
-      ((HomologicalComplex.single C (.up ℤ) 0).obj (MonoidalCategory.tensorUnit C))
-      P f hf hP ≅ M :=
-    DerivedCategory.Q.mapIso (HomologicalComplex.rightUnitor P) ≪≫
-      asIso (DerivedCategory.Q.map f) ≪≫ eL
-  exact ((DerivedCategory.homologyFunctor C j).mapIso et).isZero_iff.mp hz
+  by_contra hz
+  have := proEtaleCohomologicalSupport_subset_of_hasProEtaleTorAmplitude Y A M a b hM hz
+  simp only [Set.mem_Icc] at this
+  omega
 
 private theorem reduction_transition_eq
     (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]

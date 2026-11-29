@@ -156,21 +156,6 @@ private theorem gamma_isIso_formal {U X : Scheme.{u}} {j : U ⟶ X}
   dsimp only [gamma]
   infer_instance
 
-private theorem beta_unit_formal {U' U X' X : Scheme.{u}} {a : U' ⟶ U}
-    {j' : U' ⟶ X'} {j : U ⟶ X} {h : X' ⟶ X}
-    [IsOpenImmersion j] [IsOpenImmersion j']
-    {sq : OpenImmersionSquare a j' j h} (b : OrdinaryExchange l E sq)
-    (oh : Pull l E h) (oa : Pull l E a) (oj' : Open l E j') (K : D l E U) :
-    (oh.unit l E).app ((J l E j).obj K) ≫ beta l E b oh oa oj' K =
-      b.comparison.hom.app K ≫ (J l E j').map ((oa.unit l E).app K) := by
-  simp only [Pull.unit, beta, NatTrans.comp_app, Functor.whiskerLeft_app,
-    Category.assoc, Iso.hom_inv_id_app_assoc]
-  rw [← (eta l E X').naturality_assoc]
-  simpa only [Functor.id_map, Functor.comp_obj, Functor.map_comp, Category.assoc] using
-    congrArg (fun f ↦ b.comparison.hom.app K ≫ f ≫
-      (J l E j').map (oa.comparison.hom.app K))
-      (oj'.unit_commutes ((star l E a).obj K))
-
 private theorem beta_isIso_formal {U' U X' X : Scheme.{u}} {a : U' ⟶ U}
     {j' : U' ⟶ X'} {j : U ⟶ X} {h : X' ⟶ X}
     [IsOpenImmersion j] [IsOpenImmersion j']
@@ -243,9 +228,8 @@ theorem openFactorCoherence (F : FiniteFieldDatum.{u}) (_hl : l ≠ F.p)
     l E j.left o SX SU AX AU st m c q F _hl
   obtain ⟨tx, tu, tr, htr, hgr⟩ :=
     openFactorProjectionRealization l E j.left SX SU o st AX AU m c q F _hl od hp
-  have hb := OpenExchangeRoos.openExchangeRoosRestriction l E F _hl U' U X' X a j' j h sq
   obtain ⟨oh, oa, b, r, hr, hbr, hi⟩ :=
-    openFactorExchangeRealization l E F _hl U' U X' X a j' j h sq od od' hb
+    openFactorExchange_exists l E F _hl U' U X' X a j' j h sq od od'
   refine ⟨{
     openData := od
     openData' := od'
@@ -264,11 +248,11 @@ theorem openFactorCoherence (F : FiniteFieldDatum.{u}) (_hl : l ≠ F.p)
     completedSquare := r
     square_unit := hr
     beta_iso := fun K _ ↦ beta_isIso_formal l E b oh oa od' K
-    beta_unit := fun K _ ↦ beta_unit_formal l E b oh oa od' K
+    beta_unit := fun K _ ↦ beta_unit l E b oh oa od' K
     beta_unique := ?_
     beta_restriction := hbr }⟩
   intro K hK v hv
   apply hi K hK
-  exact hv.trans (beta_unit_formal l E b oh oa od' K).symm
+  exact hv.trans (beta_unit l E b oh oa od' K).symm
 
 end WeilConjectures.OpenFactorCoherence
