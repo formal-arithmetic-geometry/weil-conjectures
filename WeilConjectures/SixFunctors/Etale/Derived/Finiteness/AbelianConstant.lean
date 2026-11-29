@@ -31,8 +31,6 @@ is stated for sheaves of `Λ`-modules. This file transports it to the constant *
 - `AlgebraicGeometry.Etale.isGE_and_isLE_rightDerivedLowerStar_constantSheaf_ab`: for a torsion
   ring `Λ`, `R⁺g_*` of the constant abelian sheaf `Λ` lies in degrees `[0, 2d]` when
   `dim T ≤ d`, by `AlgebraicGeometry.Etale.isLE_rightDerivedLowerStar_obj`.
-
-The étale finiteness and amplitude theorems used here rest on sorry leaves of other subsections.
 -/
 
 @[expose] public section

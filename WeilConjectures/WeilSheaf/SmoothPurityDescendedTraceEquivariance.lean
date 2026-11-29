@@ -12,7 +12,7 @@ public import WeilConjectures.WeilSheaf.SmoothPurityNativeTraceCriterion
 public import WeilConjectures.CategoryTheory.WeilEquivariance
 
 /-!
-# The Weil orientation from the descended finite-field trace (sorry ①, sub-problem A1+A2)
+# The Weil orientation from the descended finite-field trace
 
 Let `f : X ⟶ Y` be smooth separated of pure relative dimension `d` over the finite field `k₀`.
 The target `WeilComplex.exists_forget_upperShriek_adicConstant_iso_comm_derivedStrIso`
@@ -52,7 +52,8 @@ The main results are
 `AlgebraicGeometry.WeilComplex.nonempty_upperShriek_obj_adicConstant_iso_of_descendedTrace`
 (the Weil orientation `Rf^! ℚ̄_ℓ ≅ ℚ̄_ℓ(d)[2d]` as an isomorphism of Weil complexes) and
 `WeilComplex.exists_forget_upperShriek_adicConstant_iso_comm_derivedStrIso_of_descendedTrace`
-(the statement of sorry ①), both from `α` and `DescendedSmoothTraceUniversal`.
+(the statement of `WeilComplex.exists_forget_upperShriek_adicConstant_iso_comm_derivedStrIso`),
+both from `α` and `DescendedSmoothTraceUniversal`.
 -/
 
 @[expose] public section
@@ -215,7 +216,7 @@ theorem nonempty_upperShriek_obj_adicConstant_iso_of_descendedTrace
   nonempty_rightAdjoint_obj_adicConstant_iso_of_descendedTrace f α h
     (derivedLowerShriekUpperShriekAdjunction f)
 
-/-- **Sorry ① from the descended trace**: the statement of
+/-- **The Weil orientation from the descended trace**: the statement of
 `exists_forget_upperShriek_adicConstant_iso_comm_derivedStrIso`, from the Tate encoding `α` (A3)
 and the universality of the descended trace (A1'). -/
 theorem exists_forget_upperShriek_adicConstant_iso_comm_derivedStrIso_of_descendedTrace

@@ -36,7 +36,8 @@ internal hom of pro-étale Weil sheaves into `ω_X`
 (`AlgebraicGeometry.ProEtaleWeilSheaf.derivedHom`).
 
 The following statements of the duality theory for Weil complexes, used by the boundary duality
-in the Deligne–Laumon theorem for curves, are stated here with `sorry`:
+in the Deligne–Laumon theorem for curves, are proved here (the last one in
+`WeilConjectures.WeilSheaf.VerdierDualLocalization`):
 
 - the fact that `𝔻_X` preserves Weil complexes, its exactness, biduality `K ≅ 𝔻_X 𝔻_X K` and
   `Rf^! ≅ 𝔻_X f^* 𝔻_Y`;

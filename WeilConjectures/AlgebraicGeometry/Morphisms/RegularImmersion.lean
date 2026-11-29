@@ -99,11 +99,8 @@ section, such that the zero section is a closed immersion and `N ⟶ Z` is smoot
 dimension `c`. -/
 -- TODO(unify): construct the datum for every regular immersion.
 -- TODO: nothing ties the datum to `i`: any smooth rank-`c` projection with a closed zero section
--- is accepted, which makes the existence of a deformation to the normal cone
--- (`nonempty_deformationToNormalConeData`) false as stated. Pin the datum down. Smooth purity
--- (`nonempty_iso_dualizingComplex_twistShift`) is `sorry` until the normal bundle of the
--- diagonal is constructed as such a datum; its proof then goes through
--- `nonempty_iso_sectionInvariant_normalCone`.
+-- is accepted. For a closed section of a smooth morphism, the normal cone of its ideal is such
+-- a datum (`Scheme.Hom.normalConeData`).
 structure NormalConeData (c : ℕ) (i : Z ⟶ X) where
   /-- The normal cone `N_{Z/X}`. -/
   scheme : Scheme.{u}

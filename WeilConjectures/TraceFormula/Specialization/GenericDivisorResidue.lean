@@ -34,9 +34,6 @@ The argument, with finite coefficients throughout:
   complexes with finite `ℓ`-group monodromy reduce to the constant case
   (`nearbyCyclesVanishNear_lowerShriek_unit_residueField`, `GenericDivisorResidueConstant.lean`).
 
-The constant case over an imperfect base field is `sorry`ed (see
-`GenericDivisorResidueConstant.lean`).
-
 -/
 
 @[expose] public section
