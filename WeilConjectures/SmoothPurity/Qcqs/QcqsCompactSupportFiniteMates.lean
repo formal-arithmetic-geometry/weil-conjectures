@@ -341,23 +341,26 @@ end QuotientMate
 
 variable (l : ℕ) [Fact l.Prime]
   (E : Type u) [Field E] [Algebra (Padic l) E] [FiniteDimensional (Padic l) E]
-  (K₀ : Type u) [Field K₀]
+  (K₀ : Type u) [Field K₀] (hl : IsUnit (l : K₀))
+  {X Y : Scheme.{u}} {f : X ⟶ Y}
+  [Xbase : X.Over (Spec (.of K₀))] [Ybase : Y.Over (Spec (.of K₀))]
+  [Xft : LocallyOfFiniteType (X ↘ Spec (.of K₀))]
+  [Xqc : QuasiCompact (X ↘ Spec (.of K₀))]
+  [Yft : LocallyOfFiniteType (Y ↘ Spec (.of K₀))]
+  [Yqc : QuasiCompact (Y ↘ Spec (.of K₀))]
+  [fbase : f.IsOver (Spec (.of K₀))] [fs : IsSeparated f]
+  [fft : LocallyOfFiniteType f] [fqc : QuasiCompact f]
+  (c : Compactification f)
+
+include K₀ hl Xbase Ybase Xft Xqc Yft Yqc fbase fs fft fqc
 
 attribute [-instance] CompletedCoefficientPushforward.modAbelian
   CompletedCoefficientPushforward.hasDerived in
+-- `hl` is an explicit hypothesis of this public statement; dropping it would change it.
+set_option linter.unusedSectionVars false in
 /-- Every positive finite scalar-adjunction mate for the completed proper/open image is
 invertible. -/
 theorem sfQcqsCompactSupport_finiteMates
-    (_hl : IsUnit (l : K₀))
-    {X Y : Scheme.{u}} {f : X ⟶ Y}
-    [X.Over (Spec (.of K₀))] [Y.Over (Spec (.of K₀))]
-    [LocallyOfFiniteType (X ↘ Spec (.of K₀))]
-    [QuasiCompact (X ↘ Spec (.of K₀))]
-    [LocallyOfFiniteType (Y ↘ Spec (.of K₀))]
-    [QuasiCompact (Y ↘ Spec (.of K₀))]
-    [f.IsOver (Spec (.of K₀))] [IsSeparated f]
-    [LocallyOfFiniteType f] [QuasiCompact f]
-    (c : Compactification f)
     (K : sfIntegralConstructibleCategory l E X) :
     ∀ n : ℕ, IsIso
       ((comparison (reduction l E (n + 1) (Nat.le_add_left 1 n)) c).app K.obj) := by

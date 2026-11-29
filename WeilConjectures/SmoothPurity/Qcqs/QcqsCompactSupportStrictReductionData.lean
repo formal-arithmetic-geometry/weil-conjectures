@@ -50,8 +50,6 @@ attribute [local irreducible] HasDerivedCategory.standard Functor.mapDerivedCate
   Functor.rightDerivedFunctor
   SheafOfModules.monoidalCategory
 
-section
-
 variable (l : ℕ) [Fact l.Prime]
   (E : Type u) [Field E] [Algebra (Padic l) E] [FiniteDimensional (Padic l) E]
   (K₀ : Type u) [Field K₀] (hl : IsUnit (l : K₀))
@@ -148,21 +146,11 @@ private theorem compactSupportSystemEvaluation_coordinates (n : ℕ)
     u, v, j₀, p₀] at h' ⊢
   exact h'.symm
 
-end
-
-variable (l : ℕ) [Fact l.Prime]
-  (E : Type u) [Field E] [Algebra (Padic l) E] [FiniteDimensional (Padic l) E]
-  (K₀ : Type u) [Field K₀]
-
+include K₀ hl
+-- `hl` is an explicit hypothesis of this public statement; dropping it would change it.
+set_option linter.unusedSectionVars false in
 /-- The strict comparison map exists and has the prescribed finite coordinate identity. -/
-theorem qcqsCompactSupport_strictReductionData
-    (_hl : IsUnit (l : K₀))
-    {X Y : Scheme.{u}} {f : X ⟶ Y}
-    [X.Over (Spec (.of K₀))] [Y.Over (Spec (.of K₀))]
-    [LocallyOfFiniteType (X ↘ Spec (.of K₀))] [QuasiCompact (X ↘ Spec (.of K₀))]
-    [LocallyOfFiniteType (Y ↘ Spec (.of K₀))] [QuasiCompact (Y ↘ Spec (.of K₀))]
-    [f.IsOver (Spec (.of K₀))] [IsSeparated f] [LocallyOfFiniteType f] [QuasiCompact f]
-    (c : Compactification f) :
+theorem qcqsCompactSupport_strictReductionData :
     ∃ (SX : CoefficientDerivedSystemCalculus l E X)
       (SY : CoefficientDerivedSystemCalculus l E Y),
     let N := SX.reduction ⋙ ProEtale.VaryingRing.J (compactSupportSystemLevel l E)

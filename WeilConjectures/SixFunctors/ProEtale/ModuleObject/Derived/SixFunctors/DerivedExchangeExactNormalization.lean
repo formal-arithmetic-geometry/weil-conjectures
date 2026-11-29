@@ -277,8 +277,6 @@ attribute [local irreducible] mateEquiv ObjectProperty.liftFullSubcategoryAdjunc
   upperStar lowerStar derivedUpperStarLowerStarAdjunction
   moduleObjectDerivedPullbackSquareComparison
 
-section
-
 variable (ℓ : ℕ) [hℓPrime : Fact ℓ.Prime] {k : Type u} [Field k]
   [hCharPrime : Fact (ringChar k).Prime] [hCharNe : Fact (ringChar k ≠ ℓ)]
   {X Y X' Y' : Over (Spec (.of k))}
@@ -342,14 +340,12 @@ private theorem exchange_triangle
           (Over.forget _).map_commSq sq)).app T.obj₃ :=
   triangle_morphism_of_shift _ _ _ T
 
-end
-
+-- `ℓ` is an explicit argument of this public statement; dropping it would change it.
+set_option linter.unusedSectionVars false in
 /-- The ambient exchange has the prescribed counit normalization, both ambient functors
 are exact with their fixed canonical shifts, and the exchange commutes with every integer
 shift. No cartesian hypothesis is imposed. -/
-theorem moduleObjectDerivedExchange_exact_normalization (_ℓ : ℕ) {k : Type u} [Field k]
-    {X Y X' Y' : Over (Spec (.of k))} {p : X ⟶ Y} {g : Y' ⟶ Y} {p' : X' ⟶ Y'} {g' : X' ⟶ X}
-    (sq : CommSq g' p' p g) :
+theorem moduleObjectDerivedExchange_exact_normalization :
     (∀ (K : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X.left) Ab.{u + 1})
         (condensedRingObj Λ X.left))), (moduleObjectDerivedPullback Λ p'.left).map
         ((moduleObjectDerivedExchange Λ (show CommSq g'.left p'.left p.left g.left from
@@ -399,19 +395,7 @@ theorem moduleObjectDerivedExchange_exact_normalization (_ℓ : ℕ) {k : Type u
   generalize hE : moduleObjectDerivedExchange Λ
     (show CommSq g'.left p'.left p.left g.left from
       (Over.forget _).map_commSq sq) = B
-  have hcanonical : B =
-    (mateEquiv
-        (G := moduleObjectDerivedPullback Λ g.left)
-        (H := moduleObjectDerivedPullback Λ g'.left)
-        (L₁ := moduleObjectDerivedPullback Λ p.left)
-        (R₁ := moduleObjectDerivedPushforward Λ p.left)
-        (L₂ := moduleObjectDerivedPullback Λ p'.left)
-        (R₂ := moduleObjectDerivedPushforward Λ p'.left)
-        (derivedUpperStarLowerStarAdjunction Λ p.left)
-        (derivedUpperStarLowerStarAdjunction Λ p'.left)
-        (TwoSquare.mk _ _ _ _ (moduleObjectDerivedPullbackSquareComparison Λ
-          (show CommSq g'.left p'.left p.left g.left from
-            (Over.forget _).map_commSq sq)).hom)) :=
+  have hcanonical : B = ambientMate :=
     hE.symm.trans (exchange_eq_mate Λ
       (show CommSq g'.left p'.left p.left g.left from
         (Over.forget _).map_commSq sq))
@@ -421,31 +405,6 @@ theorem moduleObjectDerivedExchange_exact_normalization (_ℓ : ℕ) {k : Type u
 
 set_option allowUnsafeReducibility true in
 attribute [local reducible] PreservesBoundedConstructiblePushforwards
-
-section
-
-variable (ℓ : ℕ) [hℓPrime : Fact ℓ.Prime] {k : Type u} [Field k]
-  [hCharPrime : Fact (ringChar k).Prime] [hCharNe : Fact (ringChar k ≠ ℓ)]
-  {X Y X' Y' : Over (Spec (.of k))}
-  [hXFiniteType : LocallyOfFiniteType X.hom]
-  [hXQuasiCompact : QuasiCompact X.hom]
-  [hXSeparated : IsSeparated X.hom]
-  [hYFiniteType : LocallyOfFiniteType Y.hom]
-  [hYQuasiCompact : QuasiCompact Y.hom]
-  [hYSeparated : IsSeparated Y.hom]
-  [hXPrimeFiniteType : LocallyOfFiniteType X'.hom]
-  [hXPrimeQuasiCompact : QuasiCompact X'.hom]
-  [hXPrimeSeparated : IsSeparated X'.hom]
-  [hYPrimeFiniteType : LocallyOfFiniteType Y'.hom]
-  [hYPrimeQuasiCompact : QuasiCompact Y'.hom]
-  [hYPrimeSeparated : IsSeparated Y'.hom]
-  {p : X ⟶ Y} {g : Y' ⟶ Y} {p' : X' ⟶ Y'} {g' : X' ⟶ X}
-  (sq : CommSq g' p' p g)
-
-include ℓ hℓPrime hCharPrime hCharNe
-  hXFiniteType hXQuasiCompact hXSeparated hYFiniteType hYQuasiCompact hYSeparated
-  hXPrimeFiniteType hXPrimeQuasiCompact hXPrimeSeparated
-  hYPrimeFiniteType hYPrimeQuasiCompact hYPrimeSeparated
 
 omit hXPrimeFiniteType hXPrimeQuasiCompact hXPrimeSeparated
   hYPrimeFiniteType hYPrimeQuasiCompact hYPrimeSeparated in
@@ -636,7 +595,5 @@ theorem boundedConstructibleBaseChangeOfPreserves_app_eq_moduleObjectDerivedExch
         (Over.forget _).map_commSq sq))
     (conditional_baseChange_counit Λ ℓ sq (@H)) hθ
     (moduleObjectDerivedExchange_exact_normalization Λ ℓ sq).1
-
-end
 
 end AlgebraicGeometry.ProEtale.CondensedRing
