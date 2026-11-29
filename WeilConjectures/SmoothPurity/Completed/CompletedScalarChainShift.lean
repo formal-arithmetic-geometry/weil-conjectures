@@ -82,7 +82,7 @@ variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
   (L : Type u) [Field L] [Algebra ℚ_[l] L] [FiniteDimensional ℚ_[l] L]
   (ι : E →ₐ[ℚ_[l]] L) (Y : AlgebraicGeometry.Scheme.{t})
 
-attribute [local irreducible] integralScalarReduction completedScalarChangeData
+attribute [local irreducible] integralScalarReduction
   completedDerivedScalarExtension completedIntegralCoefficientSheafUnrestricted
 
 private noncomputable abbrev moduleLevel (n : ℕ) :

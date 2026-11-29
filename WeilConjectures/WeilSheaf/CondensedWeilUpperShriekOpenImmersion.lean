@@ -177,6 +177,9 @@ noncomputable def condensedUpperShriekExceptionalDatum
         ((IsoAlgebra.derivedStrIso _).hom.app L'.obj))).hom
 
 variable (k₀) in
+omit [IsSeparated (X ↘ Spec (CommRingCat.of k₀))]
+  [LocallyOfFiniteType (X ↘ Spec (CommRingCat.of k₀))]
+  [QuasiCompact (X ↘ Spec (CommRingCat.of k₀))] in
 /-- **The Frobenius structure of the condensed Weil `Rf^!` is the exceptional datum**: the
 underlying complex of `Rf^! L'` is `ī^* ḡ^! L̄'`, by an isomorphism `θ` which is Frobenius
 equivariant for the structure of `Rf^! L'` and the exceptional datum. -/

@@ -58,7 +58,6 @@ private local instance (W : Scheme.{u}) :
   integralCoefficientAbLocallyBijective.{u, u} W
 
 attribute [local irreducible] HasDerivedCategory.standard
-  completedScalarChangeData
   integralOrdinaryScalar completedIntegralCoefficientSheafUnrestricted
   completedIntegralCommRingSheafUnrestricted
 

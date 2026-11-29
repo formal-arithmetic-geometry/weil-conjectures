@@ -215,7 +215,7 @@ def stageLocalization (W : Scheme.{u}) (E : Index l Ω) :
   sfRationalConstructibleLocalization l (Coefficient.{u} l Ω E) W
 
 attribute [local irreducible] completedOrdinaryScalarExtension completedOrdinaryScalarComplex
-attribute [local irreducible] integralUnit completedScalarChangeData
+attribute [local irreducible] integralUnit
   completedScalarComparison completedDerivedScalarExtension HasDerivedCategory.standard
   sfIntegralScalarUnit sfRationalScalarComp sfRationalScalarUnit
   GeneralAlgebraicallyClosedCoefficients.associator

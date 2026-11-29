@@ -159,11 +159,10 @@ theorem isIso_pullbackExchange_app_of_isPullback_trait_padicIntegers [IsLocalHom
     (Profinite.padicIntegersRingObj ℓ E.1) φ B₀ (by exact_mod_proofs h)
   exact_mod_proofs h'
 
--- Keep the section instances as hypotheses of this public statement.
-set_option linter.unusedSectionVars false in
 -- the special fibre of `N` over `κ₁` (`hNi`) does not enter the base change morphism; it is kept
 -- for the uniformity of the statement with
 -- `NearbyCyclesModel.Hom.isIso_pullbackExchange_app_of_isPullback_trait_padicIntegers`
+omit [IsSepClosed κ₁] in
 /-- **Invariance of nearby cycles under change of strictly henselian trait, the restricted base
 change morphism with `𝔽_E`-coefficients** (for the torsion coefficients `𝔽_E = 𝒪_E/ϖ`). In
 the situation of `NearbyCyclesModel.Hom.isIso_pullbackExchange_app_of_isPullback_trait`, the base
@@ -230,6 +229,7 @@ theorem isIso_map_exchangeRight_app_of_isPullback_trait_residueField_of_plusEtal
 -- the special fibre of `N` over `κ₁` (`hNi`) does not enter the pullback exchange; it is kept for
 -- the uniformity of the statement with
 -- `NearbyCyclesModel.Hom.isIso_pullbackExchange_app_of_isPullback_trait_padicIntegers`
+omit [IsSepClosed κ₁] in
 /-- **Invariance of nearby cycles under change of strictly henselian trait, `𝔽_E`-coefficients**
 (for the torsion coefficients `𝔽_E = 𝒪_E/ϖ`). In the situation of
 `NearbyCyclesModel.Hom.isIso_pullbackExchange_app_of_isPullback_trait`, the pullback exchange

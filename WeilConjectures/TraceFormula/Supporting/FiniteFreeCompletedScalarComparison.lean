@@ -310,10 +310,13 @@ private theorem completedCoefficientMap_id :
         using 1 <;> rfl
     simp only [hq, Category.id_comp, Category.comp_id]
 
--- The definition has no explicit type, so it cannot be stated as a `theorem`.
-set_option linter.defProp false in
 /-- The existing universal derived-change-of-rings witness, with standard localizations. -/
-noncomputable def completedScalarChangeData :=
+theorem completedScalarChangeData :
+    type_of% (SheafOfModules.derivedChangeOfRingsIndependentCoefficients
+      (J := AlgebraicGeometry.Scheme.ProEt.topology Y)
+      (O := completedIntegralCommRingSheafUnrestricted l E Y)
+      (O' := completedIntegralCommRingSheafUnrestricted l L Y)
+      (completedCoefficientMap l E L ι Y)) :=
   SheafOfModules.derivedChangeOfRingsIndependentCoefficients
     (J := AlgebraicGeometry.Scheme.ProEt.topology Y)
     (O := completedIntegralCommRingSheafUnrestricted l E Y)
@@ -388,7 +391,7 @@ noncomputable def completedScalarRoosEndomorphism
     (K := fun n ↦ ((integralScalarTowerFunctor l E L ι Y).obj P).obj (op n))
     (integralOperationsTowerStep ((integralScalarTowerFunctor l E L ι Y).obj P))
 
-attribute [local irreducible] completedScalarChangeData integralScalarReductionWitness
+attribute [local irreducible] integralScalarReductionWitness
 
 private theorem completedScalarResidue (n : ℕ) :
     completedCoefficientMap l E L ι Y ≫
