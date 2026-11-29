@@ -2585,7 +2585,8 @@ private theorem whiskerLeft_squareIso (H : A₀ ⥤ B₀) {F₁ : B₀ ⥤ C₀}
     [PreservesFiniteLimits G₂] [PreservesFiniteColimits G₂] (e : F₁ ⋙ F₂ ≅ G₁ ⋙ G₂) :
     Functor.whiskerLeft H.mapDerivedCategory (Functor.mapDerivedCategoryCompIso F₁ F₂ ≪≫
         Functor.mapDerivedCategoryNatIso e ≪≫ (Functor.mapDerivedCategoryCompIso G₁ G₂).symm).hom =
-      (tripleIso H F₁ F₂).hom ≫ (Functor.mapDerivedCategoryNatIso (Functor.isoWhiskerLeft H e)).hom ≫
+      (tripleIso H F₁ F₂).hom ≫
+        (Functor.mapDerivedCategoryNatIso (Functor.isoWhiskerLeft H e)).hom ≫
         (tripleIso H G₁ G₂).inv := by
   have h := Functor.mapDerivedCategoryNatIso_isoWhiskerLeft H e
   simp only [tripleIso, Iso.trans_hom, Iso.trans_inv, Functor.isoWhiskerLeft_hom,
@@ -2773,6 +2774,90 @@ private theorem moduleSquare_restriction
   slice_rhs 3 4 => rw [hh]
   rfl
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
+/-- The derived squares over `A` and over `A/I^(n+1)` agree under finite restriction. -/
+private theorem derivedSquare_restriction
+    {f : Morphism Y X} {g : Morphism Y Y'} {h : Morphism X X'} {k : Morphism Y' X'}
+    (sq : Square f g h k) (A : Type u) [CommRing A] (I : Ideal A) (n : ℕ) :
+    Functor.whiskerRight (g.finiteRestrictionPullIso A I n).hom (k.pull A) ≫
+        Functor.whiskerLeft (g.pull (quotientRing A I n)) (k.finiteRestrictionPullIso A I n).hom ≫
+        Functor.whiskerRight (derivedSquare sq (quotientRing A I n)).hom
+          (X'.finiteRestriction A I n) =
+      Functor.whiskerLeft (Y.finiteRestriction A I n) (derivedSquare sq A).hom ≫
+        Functor.whiskerRight (f.finiteRestrictionPullIso A I n).hom (h.pull A) ≫
+        Functor.whiskerLeft (f.pull (quotientRing A I n))
+          (h.finiteRestrictionPullIso A I n).hom := by
+  let := (siteRestrictScalars_exact (ConstantCompletion.quotient Y.topology A I n)).1
+  let := (siteRestrictScalars_exact (ConstantCompletion.quotient Y.topology A I n)).2
+  let := (siteRestrictScalars_exact (ConstantCompletion.quotient Y'.topology A I n)).1
+  let := (siteRestrictScalars_exact (ConstantCompletion.quotient Y'.topology A I n)).2
+  let := (siteRestrictScalars_exact (ConstantCompletion.quotient X.topology A I n)).1
+  let := (siteRestrictScalars_exact (ConstantCompletion.quotient X.topology A I n)).2
+  let := (siteRestrictScalars_exact (ConstantCompletion.quotient X'.topology A I n)).1
+  let := (siteRestrictScalars_exact (ConstantCompletion.quotient X'.topology A I n)).2
+  dsimp only [Morphism.finiteRestrictionPullIso, derivedSquare]
+  erw [whiskerRight_squareIso, whiskerLeft_squareIso, whiskerRight_squareIso,
+    whiskerLeft_squareIso, whiskerRight_squareIso, whiskerLeft_squareIso]
+  simp only [Category.assoc, Iso.inv_hom_id_assoc]
+  simp only [mapDerivedCategoryNatIso_trans_assoc]
+  rw [moduleSquare_restriction]
+
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
+/-- Finite scalar restriction carries the ordinary exchange over `A/I^(n+1)` to the
+ordinary exchange over `A`. -/
+private theorem ordinaryExchange_restriction
+    {f : Morphism Y X} {g : Morphism Y Y'} {h : Morphism X X'} {k : Morphism Y' X'}
+    (sq : Square f g h k) (A : Type u) [CommRing A] (I : Ideal A) (n : ℕ)
+    (N : X.derived (quotientRing A I n)) :
+    (ordinaryExchange sq A).app ((X.finiteRestriction A I n).obj N) ≫
+        (k.push A).map ((h.finiteRestrictionPullIso A I n).hom.app N) ≫
+        (k.finiteRestrictionPushIso A I n).hom.app ((h.pull (quotientRing A I n)).obj N) =
+      (g.pull A).map ((f.finiteRestrictionPushIso A I n).hom.app N) ≫
+        (g.finiteRestrictionPullIso A I n).hom.app ((f.push (quotientRing A I n)).obj N) ≫
+        (Y'.finiteRestriction A I n).map ((ordinaryExchange sq (quotientRing A I n)).app N) := by
+  have h1 := mateEquiv_counit (k.adj (quotientRing A I n)) (k.adj A)
+    (TwoSquare.mk _ _ _ _ (k.finiteRestrictionPullIso A I n).hom)
+    ((h.pull (quotientRing A I n)).obj N)
+  rw [← k.finiteRestrictionPushIso_inv_eq_mate] at h1
+  have h2 := mateEquiv_counit (f.adj (quotientRing A I n)) (k.adj (quotientRing A I n))
+    (TwoSquare.mk _ _ _ _ (derivedSquare sq (quotientRing A I n)).hom) N
+  have h3 := mateEquiv_counit (f.adj A) (k.adj A)
+    (TwoSquare.mk _ _ _ _ (derivedSquare sq A).hom) ((X.finiteRestriction A I n).obj N)
+  have h4 := mateEquiv_counit (f.adj (quotientRing A I n)) (f.adj A)
+    (TwoSquare.mk _ _ _ _ (f.finiteRestrictionPullIso A I n).hom) N
+  rw [← f.finiteRestrictionPushIso_inv_eq_mate] at h4
+  have hc := congr_app (derivedSquare_restriction sq A I n) ((f.push (quotientRing A I n)).obj N)
+  have hr := (h.finiteRestrictionPullIso A I n).hom.naturality
+    ((f.adj (quotientRing A I n)).counit.app N)
+  have hk := (k.finiteRestrictionPullIso A I n).hom.naturality
+    ((ordinaryExchange sq (quotientRing A I n)).app N)
+  have hd := (derivedSquare sq A).hom.naturality ((f.finiteRestrictionPushIso A I n).hom.app N)
+  rw [← cancel_mono
+      ((k.finiteRestrictionPushIso A I n).inv.app ((h.pull (quotientRing A I n)).obj N)),
+    Category.assoc, Category.assoc, Iso.hom_inv_id_app]
+  erw [Category.comp_id]
+  apply ((k.adj A).homEquiv _ _).symm.injective
+  simp only [Adjunction.homEquiv_counit, Functor.map_comp, Category.assoc]
+  trans (derivedSquare sq A).hom.app ((f.push A).obj ((X.finiteRestriction A I n).obj N)) ≫
+    (h.pull A).map ((f.adj A).counit.app ((X.finiteRestriction A I n).obj N)) ≫
+    (h.finiteRestrictionPullIso A I n).hom.app N
+  · erw [Adjunction.counit_naturality, reassoc_of% h3]
+  · symm
+    simp only [NatTrans.comp_app, Functor.whiskerLeft_app, Functor.whiskerRight_app] at hc
+    erw [h1, reassoc_of% hk, ← (X'.finiteRestriction A I n).map_comp, h2,
+      (X'.finiteRestriction A I n).map_comp]
+    have h4' : (f.pull A).map ((f.finiteRestrictionPushIso A I n).hom.app N) ≫
+        (f.finiteRestrictionPullIso A I n).hom.app ((f.push (quotientRing A I n)).obj N) ≫
+        (X.finiteRestriction A I n).map ((f.adj (quotientRing A I n)).counit.app N) =
+        (f.adj A).counit.app ((X.finiteRestriction A I n).obj N) := by
+      erw [← h4, ← (f.pull A).map_comp_assoc, Iso.hom_inv_id_app, (f.pull A).map_id,
+        Category.id_comp]
+    erw [reassoc_of% hc, ← hr, reassoc_of% hd, ← h4']
+    simp only [Functor.map_comp, Category.assoc]
+    rfl
+
 /-- With perfect quotient coefficients, the finite projection map
 `(Rf_* K) ⊗ A/I^(n+1) → Rf_*(K ⊗ A/I^(n+1))` is an isomorphism.
 Source: Stacks 0B56, 0944. -/
@@ -2844,7 +2929,12 @@ theorem towerExchange_evaluation
         (Y'.finiteRestriction A I n).map
           ((ordinaryExchange sq (quotientRing A I n)).app
             ((X.finiteReduction A I n).obj K)) := by
-  sorry
+  have h1 := towerExchange_evaluate sq A n ((X.reduction A I).obj K)
+  have hn := (ordinaryExchange sq A).naturality ((X.finiteEvaluationIso A I n).hom.app K)
+  have h2 := ordinaryExchange_restriction sq A I n ((X.finiteReduction A I n).obj K)
+  dsimp only [finiteSourceIso, finiteTargetIso]
+  simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom, Category.assoc]
+  erw [reassoc_of% h1, ← reassoc_of% hn, h2]
 
 /-- The whole-diagram mate comparison, including invertibility and the two finite
 coefficient normalization clauses.
