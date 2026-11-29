@@ -153,7 +153,7 @@ def doublePure (n : ℕ) (P : CochainComplex (integralTowerModules l E Y) ℤ)
     (unrestrictedIntegralTensorSection l E Y n (P.X i)
       (op ((proEtaleIsoPostcompose g).obj U)) a x)
 
-attribute [local irreducible] completedScalarChangeData completedOrdinaryScalarExtension
+attribute [local irreducible] completedOrdinaryScalarExtension
   completedDerivedScalarExtension completedScalarCounit completedScalarTensorSection
   integralScalarReductionWitness integralScalarReduction integralScalarTensorSection
   unrestrictedIntegralReductionFunctor

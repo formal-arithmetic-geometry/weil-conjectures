@@ -58,7 +58,7 @@ attribute [local irreducible] completedIntegralCoefficientSheafUnrestricted
   completedIntegralCommRingSheafUnrestricted completedCoefficientMap
   completedOrdinaryScalarExtension completedDerivedScalarExtension
   completedScalarCounit completedScalarTensorSection integralScalarExtensionOfUniverses
-  completedScalarChangeData completedOrdinaryScalarComplex
+  completedOrdinaryScalarComplex
 
 variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
   [Algebra ℚ_[l] E] [FiniteDimensional ℚ_[l] E] (X : AlgebraicGeometry.Scheme.{t})
@@ -263,7 +263,7 @@ private def sheafComparison (L : integralTowerModules l E X) (N : integralTowerM
 section CounitNaturality
 
 attribute [local semireducible] completedOrdinaryScalarExtension completedDerivedScalarExtension
-  completedScalarCounit completedOrdinaryScalarComplex completedScalarChangeData
+  completedScalarCounit completedOrdinaryScalarComplex
 
 /-- The recorded cochain model computes the ordinary derived scalar extension. -/
 private theorem model_functor :
