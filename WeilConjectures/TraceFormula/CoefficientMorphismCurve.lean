@@ -126,7 +126,19 @@ theorem traceFormulaHolds_of_smoothOfRelativeDimension_one [IsAlgClosed k] [IsPr
   have h := traceFormulaHolds_frobeniusIterate_of_smoothOfRelativeDimension_one (ℓ := ℓ) hΦ le_rfl
   rwa [traceFormulaHolds_congr (frobeniusIterate_one Φ)] at h
 
-omit [Fact (ringChar k).Prime] [QuasiCompact X.hom] in
+end
+
+section
+
+variable {ℓ : ℕ} [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).Prime]
+  [Fact (ringChar k ≠ ℓ)]
+  {X : Over (Spec (.of k))} [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom]
+
+variable {k₀ : Type u} [Field k₀] [Finite k₀] [Algebra k₀ k] {X₀ : Scheme.{u}}
+  {f₀ : X₀ ⟶ Spec (.of k₀)} {p : X.left ⟶ X₀} {Φ : X ⟶ X} {m : ℕ}
+
+omit [Fact (ringChar k).Prime] [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
+  [IsSeparated X.hom] in
 /-- A scheme over `k` whose structure morphism is a closed immersion has at most one point. -/
 lemma subsingleton_left_of_isClosedImmersion [IsClosedImmersion X.hom] : Subsingleton X.left :=
   have : Subsingleton (Spec (.of k)) := inferInstanceAs (Subsingleton (PrimeSpectrum k))
