@@ -84,6 +84,7 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] {k k' : Type u} [Field k] [Fact (ringChar 
   {M : NearbyCyclesModel X.left X'.left} {N : NearbyCyclesModel Y.left Y'.left}
   {f : X ⟶ Y} {f' : X' ⟶ Y'}
 
+omit [Fact (ringChar k).Prime] [Fact (ringChar k').Prime] in
 /-- The intertwining of actions by an exchange on bounded constructible complexes, for arbitrary
 ambient transformations. -/
 private lemma comp_map_autAction_aux
@@ -131,6 +132,7 @@ private lemma unit_comp_autAction_aux
   rw [ObjectProperty.FullSubcategory.comp_hom, hβb]
   exact hyp
 
+omit [Fact (ringChar k).Prime] [Fact (ringChar k').Prime] in
 /-- **The bounded constructible pushforward exchange intertwines the actions of self-maps**
 (`NearbyCyclesModel.Hom.pushforwardExchange_app_comp_map_autAction`). -/
 lemma Hom.boundedConstructiblePushforwardExchange_app_comp_map_autAction

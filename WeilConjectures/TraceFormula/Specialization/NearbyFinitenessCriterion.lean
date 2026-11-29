@@ -100,6 +100,7 @@ theorem boundedConstructible_lowerStar_nearbyCycles_traitStdModel_of_isProper {T
         (traitToBase k' k') q B hB)
   exact (boundedConstructible _).prop_of_iso (@asIso _ _ _ _ _ hiso) h₁
 
+omit [Fact (ringChar k').Prime] in
 /-- **Deligne's criterion for a proper model over the trait** (SGA 4½, [Th. finitude], proof of
 3.2): let `q : T ⟶ S` be proper and `B` a bounded constructible complex on `T`. Suppose that
 every point of the special fibre `T_s` has an open neighbourhood `U` with finitely many
@@ -173,6 +174,7 @@ theorem boundedConstructible_nearbyCycles_traitStdModel_of_compactification
           (asIso ((derivedOpenImmersionLowerShriekUpperStarAdjunction
             (Profinite.padicAlgClRingObj ℓ) j).unit.app B)).symm)) h₂
 
+omit [Fact (ringChar k').Prime] in
 /-- **Deligne's criterion through a compactification** (SGA 4½, [Th. finitude], proof of 3.2):
 let `q : T ⟶ S` factor as an open immersion `j : T ⟶ P` followed by a proper `p : P ⟶ S` (a
 Nagata compactification, `NearbyCyclesModel.exists_isOpenImmersion_isProper_trait`), and `B` be
@@ -207,6 +209,7 @@ theorem boundedConstructible_nearbyCycles_traitStdModel_of_coordinates
     (boundedConstructible_nearbyCycles_traitStdModel_of_isProper_of_coordinates p
       (boundedConstructible_mapDerivedCategory_openImmersionLowerShriek_obj _ j B hB) H)
 
+omit [Fact (ringChar k').Prime] in
 /-- **Deligne's criterion through a compactification, pointwise form** (SGA 4½, [Th. finitude],
 proof of 3.2): let `q : T ⟶ S` factor as an open immersion `j : T ⟶ P` followed by a proper
 `p : P ⟶ S`, and `B` be bounded constructible on `T`. Suppose that every point of the special

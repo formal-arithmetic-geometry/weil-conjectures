@@ -104,6 +104,7 @@ private lemma componentSupport_special_lowerStar_obj_eq
   rw [hphg']
   rfl
 
+omit [Fact (ringChar k).Prime] in
 private lemma diagPushforwardExchange_eq_of_preserves (x : RationalPoint X)
     (hXm : (deformationModel X x.left.ker k').PreservesBoundedConstructible
       (Profinite.padicAlgClRingObj ℓ))

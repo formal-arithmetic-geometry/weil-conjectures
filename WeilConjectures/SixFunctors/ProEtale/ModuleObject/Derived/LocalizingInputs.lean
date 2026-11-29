@@ -188,6 +188,7 @@ theorem isIso_baseChangeMap_of_localizing_padicIntegersRingObj {p : X ⟶ Y} {g 
     (Profinite.padicIntegersRingObj ℓ E) ((Over.forget _).map_commSq sq.toCommSq) h₁ h₂
     (fun K hK ↦ boundedConstructible_leftDerivedUpperStar_obj_of_scheme _ g'.left K hK) h hK
 
+omit [Fact (ringChar k).Prime] in
 /-- Direct image along an open immersion, for `Λ = 𝒪̲_E`: for a quasi-compact open immersion
 `j : U ⟶ X`, `Rj_*` maps `Dbc(U, 𝒪_E)` into `Dbc(X, 𝒪_E)`. -/
 theorem boundedConstructible_rightDerivedLowerStar_openImmersion_padicIntegersRingObj
@@ -288,6 +289,7 @@ theorem isIso_baseChangeMap_of_localizing_continuousMapRingObj {p : X ⟶ Y} {g 
     (fun K hK ↦ (properDirectImage_baseChange_projectionFormula_continuousMapRingObj ℓ E p).2.1
       sq K hK) hK
 
+omit [Fact (ringChar k).Prime] in
 /-- Direct image along an open immersion, for `Λ = E̲`: for a quasi-compact open immersion
 `j : U ⟶ X`, `Rj_*` maps `Dbc(U, Λ)` into `Dbc(X, Λ)`. -/
 theorem boundedConstructible_rightDerivedLowerStar_openImmersion_continuousMapRingObj
@@ -385,6 +387,7 @@ theorem isIso_baseChangeMap_of_localizing_padicAlgClRingObj {p : X ⟶ Y} {g : Y
     (fun K hK ↦ (properDirectImage_baseChange_projectionFormula_padicAlgClRingObj ℓ p).2.1
       sq K hK) hK
 
+omit [Fact (ringChar k).Prime] in
 /-- Direct image along an open immersion, for `Λ = ℚ̲̄_ℓ`: for a quasi-compact open immersion
 `j : U ⟶ X`, `Rj_*` maps `Dbc(U, Λ)` into `Dbc(X, Λ)`. -/
 theorem boundedConstructible_rightDerivedLowerStar_openImmersion_padicAlgClRingObj

@@ -63,6 +63,7 @@ open Scheme
 variable {ℓ : ℕ} [Fact ℓ.Prime] {k : Type u} [Field k] [IsSepClosed k] [Fact (ringChar k).Prime]
   [Fact (ringChar k ≠ ℓ)]
 
+omit [Fact (ringChar k).Prime] in
 /-- **Bounded constructibility off a finite closed subscheme**: for a separated `k`-scheme `Y` of
 finite type (`k` separably closed, `ℓ ≠ char k`), an open `U` of `Y` and a closed immersion
 `i : Z ⟶ Y` onto its complement with `Z` finite over `k`, a complex `K` of `ℚ̄_ℓ`-sheaves on `Y`
@@ -280,6 +281,7 @@ theorem exists_finset_boundedConstructible_of_forall_isGenericPoint
   rw [Scheme.Opens.range_ι]
   exact v.2
 
+omit [Fact (ringChar k).Prime] in
 /-- **Deligne's criterion, assembly** (SGA 4½, [Th. finitude], proof of 3.2): let `Y` be proper
 over a separably closed field `k` (`ℓ ≠ char k`) and `C` a `ℚ̄_ℓ`-complex on `Y` with bounded
 constructible cohomology `RΓ(Y, C)`. Suppose that every point of `Y` has an open neighbourhood `U`
@@ -320,6 +322,7 @@ theorem boundedConstructible_of_forall_exists_coordinates_of_lowerStar
   rw [hrange, Scheme.Opens.range_ι, coe_finsetComplOpens]
   exact isCompl_compl
 
+omit [Fact (ringChar k).Prime] in
 /-- **Deligne's criterion, pointwise form** (SGA 4½, [Th. finitude], proof of 3.2): let `Y` be
 proper over a separably closed field `k` (`ℓ ≠ char k`) and `C` a `ℚ̄_ℓ`-complex on `Y` with
 bounded constructible cohomology `RΓ(Y, C)`. Suppose that every point of `Y` has an open
