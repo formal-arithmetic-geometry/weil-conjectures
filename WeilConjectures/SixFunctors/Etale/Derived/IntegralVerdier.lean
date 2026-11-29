@@ -10,6 +10,8 @@ public import WeilConjectures.SixFunctors.Etale.Derived.IntegralCoefficients
 import WeilConjectures.Algebra.Homology.DerivedCategory.TowerLimit
 import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.MonoidalStructure
 import WeilConjectures.CategoryTheory.Monoidal.Closed.ExceptionalDual
+import WeilConjectures.CategoryTheory.Sites.SheafComposeBraided
+import WeilConjectures.Mathlib.Algebra.Category.ModuleCat.Monoidal.RestrictScalarsBraided
 import WeilConjectures.SixFunctors.Etale.Derived.ProjectionFormula.RestrictScalars
 import WeilConjectures.SixFunctors.Etale.Derived.RestrictScalarsTorAmplitude
 import WeilConjectures.SixFunctors.Etale.Derived.Stability.VerdierDualBound
@@ -287,6 +289,64 @@ private lemma iv_bijective_comp {Λ : Type (u + 1)} [CommRing Λ] {X : Scheme.{u
   exact ObjectProperty.bijective_comp_of_distinguished hT
     (isIso_smul_id_of_isZero_reductionModIdeal hϖ C hC) hW
 
+section Biduality
+
+-- The monoidal structure of `D(X_ét, Λ)` used by the comparison
+-- `AlgebraicGeometry.Etale.isIso_ihomComparison_leftDerivedSheafExtendScalars_of_isDualizable`.
+attribute [local instance high] SymmetricCategory.toBraidedCategory
+attribute [local instance 20000] AlgebraicGeometry.Etale.sheafBraidedCategory
+
+private lemma iv_sheafExtendScalars_map_braiding_hom_δ {Λ Λ' : Type (u + 1)} [CommRing Λ]
+    [CommRing Λ'] (ρ : Λ →+* Λ') (X : Scheme.{u})
+    (F G : Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)) :
+    (sheafExtendScalars ρ X).map (β_ F G).hom ≫
+        Functor.OplaxMonoidal.δ (sheafExtendScalars ρ X) G F =
+      Functor.OplaxMonoidal.δ (sheafExtendScalars ρ X) F G ≫ (β_ _ _).hom :=
+  ((sheafExtendScalarsAdjunction ρ X).leftAdjointOplaxMonoidal_δ_braiding F G).symm
+
+/-- Biduality descends from the reduction modulo `ϖ`: if `ω` and `K` are derived complete and the
+derived base change of `K` to `Λ ⧸ (ϖ)` lies in `Dctf`, with the base change of `ω` the dualizing
+complex there, then `δ_K : K ⟶ RHom(RHom(K, ω), ω)` is an isomorphism. -/
+private lemma iv_isIso_derivedHomDoubleDual {Λ : Type (u + 1)} [CommRing Λ] {ϖ : Λ}
+    (hϖ : ϖ ∈ nonZeroDivisors Λ) [Finite (Λ ⧸ Ideal.span {ϖ} ^ 1)] {k : Type u} [Field k]
+    [IsAlgClosed k] [HasInvertibleExponent (Λ ⧸ Ideal.span {ϖ} ^ 1) (Spec (.of k))]
+    {X : Scheme.{u}} (aX : X ⟶ Spec (.of k)) [IsSeparated aX] [LocallyOfFiniteType aX]
+    [QuasiCompact aX] [HasCompactification aX] {ω K : 𝐃(X, Λ)}
+    (hω : _root_.DerivedCategory.derivedComplete X.smallEtaleTopology (Ideal.span {ϖ}) ω)
+    (hK : _root_.DerivedCategory.derivedComplete X.smallEtaleTopology (Ideal.span {ϖ}) K)
+    (eω : (sheafExtendScalars (Ideal.Quotient.mk (Ideal.span {ϖ} ^ 1)) X).leftDerivedFunctor.obj ω
+      ≅ dualizingComplex (Λ ⧸ Ideal.span {ϖ} ^ 1) aX)
+    (hKc : DerivedCategory.constructibleFiniteTor (ModuleCat.{u + 1} (Λ ⧸ Ideal.span {ϖ} ^ 1)) X
+      ((sheafExtendScalars (Ideal.Quotient.mk (Ideal.span {ϖ} ^ 1)) X).leftDerivedFunctor.obj
+        K)) :
+    IsIso (derivedHomDoubleDual (ModuleCat.{u + 1} Λ) X ω K) := by
+  let ρ := Ideal.Quotient.mk (Ideal.span {ϖ} ^ 1)
+  let Ψ := (sheafExtendScalars ρ X).leftDerivedFunctor
+  let := (sheafExtendScalars ρ X).leftDerivedFunctorMonoidal
+  let : Ψ.Braided := (sheafExtendScalars ρ X).leftDerivedFunctorBraided
+    (iv_sheafExtendScalars_map_braiding_hom_δ ρ X)
+  have hcomp (A B : 𝐃(X, Λ)) : IsIso ((Functor.LaxMonoidal.ihomComparison Ψ A).app B) :=
+    isIso_ihomComparison_leftDerivedSheafExtendScalars_of_isDualizable ρ X
+      (isDualizable_constantSingle_restrictScalars_quotient_span_pow X hϖ 1) A B
+  have (A : 𝐃(X, Λ)) : IsIso (MonoidalClosed.dualComparison Ψ eω.hom A) := by
+    have := hcomp A ω
+    rw [MonoidalClosed.dualComparison]
+    infer_instance
+  have : IsIso (Ψ.map (MonoidalClosed.toIhomIhom ω K)) :=
+    (MonoidalClosed.isIso_map_toIhomIhom_iff Ψ eω.hom K).2
+      (isIso_verdierDualDoubleDual_app _ aX hKc)
+  have hDD := derivedComplete_derivedHom (Ideal.span {ϖ}) hϖ rfl
+    (K := ((derivedHom (ModuleCat.{u + 1} Λ) X).obj (op K)).obj ω) hω
+  refine isIso_of_derivedComplete_of_isIso_reductionModIdeal hϖ _ hK hDD ?_
+  have h : IsIso ((reductionModIdeal Λ X (Ideal.span {ϖ} ^ 1)).map
+      (derivedHomDoubleDual (ModuleCat.{u + 1} Λ) X ω K)) := by
+    rw [NatIso.isIso_map_iff (reductionModIdealIsoExtendScalarsRestrictScalars _ X)]
+    exact (inferInstance : IsIso ((derivedRestrictScalars ρ X).map
+      (Ψ.map (MonoidalClosed.toIhomIhom ω K))))
+  rwa [pow_one] at h
+
+end Biduality
+
 universe v w
 
 section IntegralVerdierHomNotation
@@ -444,8 +504,97 @@ theorem boundedConstructibleIntegral_derivedHom_dualizing {K : 𝐃(X, Λ)}
           (-b - 2 * (d : ℤ) - 1) (-a - 1)
           ((reductionModIdeal Λ X (I ^ (n + 1))).obj
             (((derivedHom (ModuleCat.{u + 1} Λ) X).obj (op K)).obj ωX.pt))) ∧
-      IsIso (derivedHomDoubleDual (ModuleCat.{u + 1} Λ) X ωX.pt K) :=
-  sorry
+      IsIso (derivedHomDoubleDual (ModuleCat.{u + 1} Λ) X ωX.pt K) := by
+  classical
+  subst hI
+  let S := Spec (.of k)
+  let adj := Adjunction.ofIsLeftAdjoint (R(aX)_![ModuleCat.{u + 1} Λ])
+  let G := (R(aX)_![ModuleCat.{u + 1} Λ]).rightAdjoint
+  let : G.CommShift ℤ := adj.rightAdjointCommShift ℤ
+  have := adj.commShift_of_leftAdjoint ℤ
+  have : G.IsTriangulated := adj.isTriangulated_rightAdjoint
+  have : G.Additive := adj.right_adjoint_additive
+  have : G.Linear Λ := adj.right_adjoint_linear
+  -- `ω_X` is `Ra_X^! Λ`, and it lies in `Dᵇc(X, 𝒪_E)`
+  obtain ⟨c, hc, ⟨e⟩⟩ := iv_point_quotPowLimit (k := k) (Ideal.span {ϖ})
+  obtain ⟨e₀, -⟩ := Pretriangulated.IsHomotopyLimit.exists_iso hωX (hc.map G)
+  let eω : ωX.pt ≅ G.obj (constantComplex Λ S) := e₀ ≪≫ G.mapIso e
+  obtain ⟨ω, hω, -, hωbc, -, -⟩ := exists_isHomotopyLimit_dualizing (Ideal.span {ϖ}) hϖ rfl aX
+  obtain ⟨e₁, -⟩ := Pretriangulated.IsHomotopyLimit.exists_iso hω hωX
+  have hωXbc : DerivedCategory.boundedConstructibleIntegral (Ideal.span {ϖ}) X ωX.pt :=
+    (DerivedCategory.isClosedUnderIsomorphisms_boundedConstructibleIntegral hϖ rfl).of_iso e₁
+      hωbc
+  -- the derived base changes of `ω_X` and `K` to `Λ ⧸ (ϖᵐ)`
+  have (n : ℕ) : Finite (Λ ⧸ Ideal.span {ϖ} ^ (n + 1)) :=
+    Ideal.finite_quotient_pow (IsNoetherian.noetherian _) (n + 1)
+  have (n : ℕ) : HasInvertibleExponent (Λ ⧸ Ideal.span {ϖ} ^ (n + 1)) S :=
+    iv_quotientPow_exponent (Ideal.span {ϖ}) S (n + 1)
+  have hstage (n : ℕ) :
+      Nonempty (L(sheafExtendScalars (Ideal.Quotient.mk (Ideal.span {ϖ} ^ (n + 1))) X).obj
+          ωX.pt ≅ dualizingComplex (Λ ⧸ Ideal.span {ϖ} ^ (n + 1)) aX) ∧
+        ∀ a b : ℤ, DerivedCategory.torAmplitudeIn (ModuleCat.{u + 1} Λ) X a b
+            ((reductionModIdeal Λ X (Ideal.span {ϖ} ^ (n + 1))).obj K) →
+          DerivedCategory.boundedConstructible (ModuleCat.{u + 1} (Λ ⧸ Ideal.span {ϖ} ^ (n + 1)))
+              X (L(sheafExtendScalars (Ideal.Quotient.mk (Ideal.span {ϖ} ^ (n + 1))) X).obj K) ∧
+            DerivedCategory.torAmplitudeIn (ModuleCat.{u + 1} (Λ ⧸ Ideal.span {ϖ} ^ (n + 1))) X
+              (a + 1) b
+              (L(sheafExtendScalars (Ideal.Quotient.mk (Ideal.span {ϖ} ^ (n + 1))) X).obj K) := by
+    let m := n + 1
+    let J := Ideal.span {ϖ} ^ m
+    have hJ : J = Ideal.span {ϖ ^ m} := Ideal.span_singleton_pow ϖ m
+    have hker : RingHom.ker (Ideal.Quotient.mk J) = Ideal.span {ϖ ^ m} := by
+      rw [Ideal.mk_ker, hJ]
+    have hϖm : ϖ ^ m ∈ nonZeroDivisors Λ := pow_mem hϖ m
+    refine ⟨?_, fun a b hKt ↦ ⟨?_, ?_⟩⟩
+    · obtain ⟨eU⟩ := iv_extend_constant S J hJ
+      have hη := (isDerivedBaseChange_derivedExtendScalarsAdjunction_unit
+        Ideal.Quotient.mk_surjective hker S (constantComplex Λ S)).comp_map_iso eU
+      obtain ⟨θ, hθ⟩ := (reductionCompatibility hϖ m).rightDerivedUpperShriek
+        aX (constantComplex Λ S) (constantComplex (Λ ⧸ J) S) _ hη
+      obtain ⟨eθ⟩ := nonempty_iso_leftDerivedSheafExtendScalars_of_isDerivedBaseChange _ X hθ
+      exact ⟨(sheafExtendScalars (Ideal.Quotient.mk J) X).leftDerivedFunctor.mapIso eω ≪≫ eθ ≪≫
+        (Adjunction.rightAdjointUniq
+          (Adjunction.ofIsLeftAdjoint (R(aX)_![ModuleCat.{u + 1} (Λ ⧸ J)]))
+          (rightDerivedUpperShriekAdjunction (Λ ⧸ J) aX)).app (constantComplex (Λ ⧸ J) S)⟩
+    · obtain ⟨eK⟩ := nonempty_iso_derivedRestrictScalars_derivedExtendScalars
+        Ideal.Quotient.mk_surjective hker X K
+      rw [Ideal.mk_ker] at eK
+      obtain ⟨a₀, b₀, hKab⟩ := hK.2
+      exact (boundedConstructible_derivedRestrictScalars_iff _ _).1
+        ((DerivedCategory.boundedConstructible _ X).prop_of_iso eK.symm (hKab n).1)
+    · refine torAmplitudeIn_derivedExtendScalars Ideal.Quotient.mk_surjective hker hϖm ?_
+      rw [quotientSingle, Ideal.mk_ker]
+      exact hKt
+  obtain ⟨a₀, b₀, hKab⟩ := hK.2
+  refine ⟨((DerivedCategory.isClosedUnderIsomorphisms_boundedConstructibleIntegral hϖ rfl).of_iso
+    (Iso.refl _) (boundedConstructibleIntegral_derivedHom (Ideal.span {ϖ}) hϖ rfl aX hK
+      hωXbc).1), fun n ↦ ?_, fun d hd a b hKt n ↦ ?_, ?_⟩
+  · obtain ⟨e₂⟩ := nonempty_iso_reductionModIdeal_derivedHom_obj hϖ n K ωX.pt
+    obtain ⟨e₃⟩ := nonempty_iso_map_reductionModIdeal G hϖ n (constantComplex Λ S)
+    obtain ⟨e₄⟩ := iv_reduction_constant S (Ideal.span {ϖ} ^ n)
+    exact ⟨e₂ ≪≫ ((derivedHom (ModuleCat.{u + 1} Λ) X).obj (op K)).mapIso
+      ((reductionModIdeal Λ X _).mapIso eω ≪≫ e₃.symm ≪≫ G.mapIso e₄)⟩
+  · let J := Ideal.span {ϖ} ^ (n + 1)
+    have hker : RingHom.ker (Ideal.Quotient.mk J) = Ideal.span {ϖ ^ (n + 1)} := by
+      rw [Ideal.mk_ker]
+      exact Ideal.span_singleton_pow ϖ (n + 1)
+    obtain ⟨⟨eωn⟩, hKn⟩ := hstage n
+    obtain ⟨hKbc, hKt'⟩ := hKn a b (hKt n)
+    obtain ⟨e₂⟩ := nonempty_iso_reductionModIdeal_derivedHom (Ideal.span {ϖ}) hϖ rfl (n + 1)
+      (isDerivedBaseChange_derivedExtendScalarsAdjunction_unit Ideal.Quotient.mk_surjective hker
+        X K)
+      (isDerivedBaseChange_derivedExtendScalarsAdjunction_unit Ideal.Quotient.mk_surjective hker
+        X ωX.pt)
+    let e₃ := e₂ ≪≫ (derivedRestrictScalars (Ideal.Quotient.mk J) X).mapIso
+      (((derivedHom (ModuleCat.{u + 1} (Λ ⧸ J)) X).obj (op _)).mapIso eωn)
+    obtain ⟨-, hD⟩ := boundedConstructible_and_torAmplitudeIn_verdierDual_of_isAlgClosed
+      (Λ ⧸ J) aX d hd hKbc hKt'
+    exact (DerivedCategory.torAmplitudeIn _ X _ _).prop_of_iso e₃.symm
+      ((torAmplitudeIn_derivedRestrictScalars Ideal.Quotient.mk_surjective hker
+        (pow_mem hϖ (n + 1)) hD).mono (by lia) (by lia))
+  · obtain ⟨⟨eω₁⟩, hK₁⟩ := hstage 0
+    exact iv_isIso_derivedHomDoubleDual hϖ aX hωXbc.1 hK.1 eω₁
+      ⟨(hK₁ a₀ b₀ (hKab 0).2).1, _, _, (hK₁ a₀ b₀ (hKab 0).2).2⟩
 
 include hϖ hI hωX in
 /-- Verdier biduality on the coefficient class, at the integral stage `Λ = 𝒪_E`.
