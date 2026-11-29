@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Tactic.CategoryTheory.Monoidal.Basic
 public import WeilConjectures.CategoryTheory.Monoidal.Instances.DerivedCategorySymmetric
+public import WeilConjectures.CategoryTheory.Monoidal.TensorShiftAssoc
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.CanonicalPurityComposition
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.KummerProductBaseChange
 public import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekCompositionCoherence
@@ -307,7 +308,6 @@ section Perm
 
 variable {E : Type*} [Category* E] [MonoidalCategory E] [SymmetricCategory E]
 
-
 lemma perm_aux₁ (X Y Z : E) :
     X ◁ (β_ Y Z).hom ≫ swapLeft X Z Y ≫ Z ◁ (β_ X Y).hom ≫ swapLeft Z Y X =
       (β_ X (Y ⊗ Z)).hom ≫ (α_ Y Z X).hom := by
@@ -497,6 +497,48 @@ lemma classTensorMap_braiding_baseChange [BraidedCategory CQ] [BraidedCategory C
 
 end BaseChange
 
+section ShiftUnit
+
+variable {D : Type*} [Category* D] [MonoidalCategory D] [HasShift D ℤ] [Preadditive D]
+  [∀ n : ℤ, (shiftFunctor D n).Additive] [(curriedTensor D).CommShift₂Int]
+
+/-- For `e : A ⊗ B ≅ C`, `p + q = r` with `p * q` even, the additivity isomorphism
+`(𝟙 ⊗ C)⟦r⟧ ≅ ((𝟙 ⊗ A)⟦p⟧ ⊗ B)⟦q⟧`
+(`CategoryTheory.MonoidalCategory.tensorShiftTensorShiftIso`), followed by the reassociation
+`((𝟙 ⊗ A)⟦p⟧ ⊗ B)⟦q⟧ ≅ (𝟙 ⊗ A)⟦p⟧ ⊗ (𝟙 ⊗ B)⟦q⟧`, the left unitors, and the identification
+`A⟦p⟧ ⊗ B⟦q⟧ ≅ (A ⊗ B)⟦p + q⟧ ≅ C⟦r⟧`, is the left unitor `(𝟙 ⊗ C)⟦r⟧ ≅ C⟦r⟧`. The two shifts
+are moved out of the tensor product in different orders, which costs the sign `(-1) ^ (p * q)`. -/
+lemma MonoidalCategory.tensorShiftTensorShiftIso_unit_inv_comp_tensorShiftLeftUnitorIso_hom
+    (A B C : D)
+    (e : A ⊗ B ≅ C) {p q r : ℤ} (h : p + q = r) (hpq : Even (p * q)) :
+    (tensorShiftTensorShiftIso (𝟙_ D) e h).inv ≫
+      (tensorShiftLeftUnitorIso ((𝟙_ D ⊗ A)⟦p⟧) B q).hom ≫
+      ((λ_ A).hom⟦p⟧' ⊗ₘ (λ_ B).hom⟦q⟧') ≫
+      (((((curriedTensor D).flip.obj (B⟦q⟧)).commShiftIso p).hom.app A ≫
+      ((((curriedTensor D).obj A).commShiftIso q).hom.app B)⟦p⟧' ≫
+      (shiftFunctorAdd' D q p (p + q) (add_comm q p)).inv.app (A ⊗ B)) ≫
+      e.hom⟦p + q⟧' ≫ eqToHom (by rw [h])) = (λ_ C).hom⟦r⟧' := by
+  subst h
+  rw [Iso.inv_comp_eq, tensorShiftTensorShiftIso_unit_hom_comp]
+  have hc := (curriedTensor D).commShift₂_comm .int A B p q
+  have hn := NatTrans.shift_app_comm ((curriedTensor D).map ((λ_ A).hom⟦p⟧')) q B
+  simp only [CommShift₂Setup.int_ε, hpq.neg_one_zpow, Units.val_one, CatCenter.app_one,
+    Category.comp_id, shiftComm, Iso.app_inv, shiftFunctorComm_eq D p q (p + q) rfl,
+    Iso.trans_inv, Iso.symm_inv, NatTrans.comp_app] at hc
+  simp only [curriedTensor_obj_obj, Functor.flip_obj_obj] at hc
+  have hc' := hc =≫ (shiftFunctorAdd' D p q (p + q) rfl).inv.app (A ⊗ B)
+  simp only [Category.assoc, Iso.hom_inv_id_app, Category.comp_id] at hc'
+  simp only [curriedTensor_obj_obj, curriedTensor_map_app, Functor.comp_obj] at hn
+  simp only [tensorShiftLeftUnitorIso, Iso.trans_hom, Iso.symm_hom, Iso.app_inv,
+    Functor.mapIso_hom, Functor.mapIso_inv, Category.assoc, tensorHom_def, curriedTensor_obj_map]
+  rw [whisker_exchange_assoc, ← whiskerLeft_comp_assoc, ← Functor.map_comp, Iso.inv_hom_id,
+    Functor.map_id, whiskerLeft_id, Category.id_comp, ← cancel_epi
+      ((Functor.commShiftIso ((curriedTensor D).obj ((𝟙_ D ⊗ A)⟦p⟧)) q).hom.app B),
+    Iso.hom_inv_id_app_assoc, reassoc_of% hn, reassoc_of% hc']
+  simp
+
+end ShiftUnit
+
 end CategoryTheory
 
 namespace AlgebraicGeometry.Etale
@@ -552,7 +594,6 @@ variable (Λ : Type (u + 1)) [CommRing Λ] [Finite Λ]
 set_option hygiene false in
 local notation "𝐃(" X ")" =>
   _root_.DerivedCategory (Sheaf (Scheme.smallEtaleTopology X) (ModuleCat.{u + 1} Λ))
-
 
 section TensorMapEtale
 
@@ -938,6 +979,81 @@ theorem leftDerivedUpperStarIsoOfRightDerivedUpperShriekIso_comp_hom
 
 end Main
 
+section TwistShiftUnit
+
+variable [HasTateTwist Λ] (X : Scheme.{u}) [HasInvertibleExponent Λ X]
+
+omit [Finite Λ] in
+attribute [local instance 10000] SymmetricCategory.toBraidedCategory in
+attribute [local instance 20000] Etale.sheafBraidedCategory in
+/-- With `U(m) = Λ_X(m)[2m]`, the additivity `U(m + n) ≅ U(m)(n)[2n]`, followed by the twist
+reassociation `U(m)(n)[2n] ≅ U(m) ⊗ U(n)`, the left unitors and
+`Λ_X(m)[2m] ⊗ Λ_X(n)[2n] ≅ Λ_X(m + n)[2(m + n)]`, is the left unitor of `U(m + n)`. -/
+theorem twistShiftTwistShiftIso_inv_comp_twistShiftObjIso_hom_comp_shiftTateObjectAddIso_hom
+    (m n : ℤ) :
+    (twistShiftTwistShiftIso Λ X m n (constantComplex Λ X)).inv ≫
+      (twistShiftObjIso Λ X n ((twistShift Λ X m).obj (constantComplex Λ X))).hom ≫
+      ((twistShiftConstantComplexIso Λ X m).hom ⊗ₘ (twistShiftConstantComplexIso Λ X n).hom) ≫
+      (shiftTateObjectAddIso Λ X m n).hom = (twistShiftConstantComplexIso Λ X (m + n)).hom :=
+  MonoidalCategory.tensorShiftTensorShiftIso_unit_inv_comp_tensorShiftLeftUnitorIso_hom
+    (tateObject Λ X m) (tateObject Λ X n) _ (HasTateTwist.twistObjectAddIso X m n) (by ring)
+    ⟨2 * m * n, by ring⟩
+
+omit [Finite Λ] [HasInvertibleExponent Λ X] in
+/-- `Λ_X(m)[2m] ≅ Λ_X(m)(m)[2m]` (`AlgebraicGeometry.Etale.twistShiftConstantComplexIso`) is
+compatible with the equalities `m = m'`. -/
+lemma eqToHom_twistShiftConstantComplexIso_hom_eqToHom {m m' : ℤ} (hm : m = m')
+    (h₁ : (twistShift Λ X m').obj (constantComplex Λ X) =
+      (twistShift Λ X m).obj (constantComplex Λ X))
+    (h₂ : (tateObject Λ X m)⟦2 * m⟧ = (tateObject Λ X m')⟦2 * m'⟧) :
+    eqToHom h₁ ≫ (twistShiftConstantComplexIso Λ X m).hom ≫ eqToHom h₂ =
+      (twistShiftConstantComplexIso Λ X m').hom := by
+  subst hm
+  simp
+
+omit [Finite Λ] in
+/-- The identification `Λ_X(d + e)[2(d + e)] ≅ Λ_X(e)[2e] ⊗ Λ_X(d)[2d]` through the twists of the
+constant complex is the inverse of `AlgebraicGeometry.Etale.shiftTateObjectAddIso`. -/
+theorem eqToHom_twistShiftTwistShiftIso_inv_comp_eq_id (d e : ℕ) :
+    (eqToHom (by rw [add_comm]) :
+        (twistShift Λ X ((d : ℤ) + e)).obj (constantComplex Λ X) ⟶
+          (twistShift Λ X ((e : ℤ) + d)).obj (constantComplex Λ X)) ≫
+      (twistShiftTwistShiftIso Λ X e d (constantComplex Λ X)).inv ≫
+      (twistShiftObjIso Λ X d ((twistShift Λ X e).obj (constantComplex Λ X))).hom ≫
+      ((twistShiftConstantComplexIso Λ X e).hom ⊗ₘ (twistShiftConstantComplexIso Λ X d).hom) ≫
+      (shiftTateObjectAddIso Λ X e d).hom ≫ eqToHom (by rw [Nat.cast_add, add_comm (d : ℤ)]) ≫
+      (twistShiftConstantComplexIso Λ X (d + e : ℕ)).inv = 𝟙 _ := by
+  rw [reassoc_of%
+      twistShiftTwistShiftIso_inv_comp_twistShiftObjIso_hom_comp_shiftTateObjectAddIso_hom,
+    reassoc_of% eqToHom_twistShiftConstantComplexIso_hom_eqToHom Λ X
+      (m' := ((d + e : ℕ) : ℤ)) (by omega), Iso.hom_inv_id]
+  rfl
+
+end TwistShiftUnit
+
+section ProjectionCompOfEq
+
+variable {X Y S : Scheme.{u}}
+
+/-- The composition isomorphism `R(h)_! ≅ Rf_! ⋙ Rg_!` for `f ≫ g = h`
+(`AlgebraicGeometry.Etale.rightDerivedLowerShriekCompIsoOfEq`) is compatible with the projection
+maps, through the composition isomorphism `Lh^* ≅ Lg^* ⋙ Lf^*`. -/
+theorem rightDerivedLowerShriekCompIsoOfEq_projectionCompCompatible (f : X ⟶ Y) (g : Y ⟶ S)
+    (h : X ⟶ S) (w : f ≫ g = h) [HasCompactification f] [HasCompactification g]
+    [HasCompactification h] [QuasiCompact f] [QuasiCompact h] :
+    Adjunction.ProjectionCompCompatible
+      (fun M N ↦ ((projectionMap (ModuleCat.{u + 1} Λ) f).app M).app N)
+      (fun M N ↦ ((projectionMap (ModuleCat.{u + 1} Λ) g).app M).app N)
+      (fun M N ↦ ((projectionMap (ModuleCat.{u + 1} Λ) h).app M).app N)
+      (fun N ↦ (leftDerivedUpperStarComp _ f g h w.symm).hom.app N)
+      (rightDerivedLowerShriekCompIsoOfEq Λ f g h w) := by
+  subst w
+  have H := rightDerivedLowerShriekCompIso_projectionCompCompatible Λ f g
+  refine ⟨fun M N ↦ ?_⟩
+  simpa [rightDerivedLowerShriekCompIsoOfEq] using H.comp M N
+
+end ProjectionCompOfEq
+
 section SectionInvariantComposition
 
 variable [HasKummerClass Λ] [HasKummerClass.IsNormalized Λ]
@@ -1259,6 +1375,49 @@ theorem sectionInvariantTwistShiftIsoOfSection_comp (hxt : x ≫ f = t)
   · simp only [Category.assoc] at htw ⊢
     exact htw
 
+/-- **Composition of section invariants**: `Lx^*` of the composition isomorphism of the
+dualizing complexes, read through the section invariants of `x'` and of `t`
+(`AlgebraicGeometry.Etale.sectionInvariantTwistShiftIsoOfSection_comp`, whose compatibility of the
+projection maps and identity of twists are discharged). -/
+theorem sectionInvariantTwistShiftIsoOfSection_comp' (hxt : x ≫ f = t)
+    (hcl : (rightDerivedUpperShriekTateObjectIsoOfSection Λ (d + e) (f ≫ g) x hx aB).inv =
+      ((rightDerivedUpperShriekTateObjectIsoOfSection Λ d ft x' hx' aB).inv ≫
+        (R(x')^![Λ]).map (leftDerivedUpperStarTateShiftIso Λ j d).inv ≫
+        (R(x')^![Λ]).map (classTensorMap (fun M N ↦ rightDerivedUpperShriekTensorMap j M N)
+          (exceptionalBaseChangeClass Λ t f j ft sq
+            (rightDerivedUpperShriekTateObjectIsoOfSection Λ e g t ht aB).inv)
+          ((tateObject Λ P d)⟦2 * (d : ℤ)⟧)) ≫
+        (rightDerivedUpperShriekIsoCompOfEq x' j x hx'j).inv.app _) ≫
+        (R(x)^![Λ]).map (tateShiftBaseChangeAddIso Λ d e f).hom)
+    (hε : (rightDerivedUpperShriekDualizingComplexIsoOfCompEqId Λ (f ≫ g) x hx).inv =
+      ((rightDerivedUpperShriekDualizingComplexIsoOfCompEqId Λ ft x' hx').inv ≫
+        (R(x')^![Λ]).map (dualizingComplexBaseChangeIsoOfSmooth Λ sq d).inv ≫
+        (R(x')^![Λ]).map (classTensorMap (fun M N ↦ rightDerivedUpperShriekTensorMap j M N)
+          (exceptionalBaseChangeClass Λ t f j ft sq
+            (rightDerivedUpperShriekDualizingComplexIsoOfCompEqId Λ g t ht).inv)
+          (dualizingComplex Λ f)) ≫
+        (rightDerivedUpperShriekIsoCompOfEq x' j x hx'j).inv.app _) ≫
+        (R(x)^![Λ]).map (dualizingComplexCompTensorIso Λ d g f).hom) :
+    (sectionInvariantTwistShiftIsoOfSection Λ (d + e) (f ≫ g) x hx aB).inv =
+      (eqToHom (by rw [add_comm]) :
+        (twistShift Λ B ((d : ℤ) + e)).obj (constantComplex Λ B) ⟶
+          (twistShift Λ B ((e : ℤ) + d)).obj (constantComplex Λ B)) ≫
+        (twistShiftTwistShiftIso Λ B e d (constantComplex Λ B)).inv ≫
+        (twistShiftObjIso Λ B d ((twistShift Λ B e).obj (constantComplex Λ B))).hom ≫
+        (β_ _ _).hom ≫
+        ((sectionInvariantTwistShiftIsoOfSection Λ d ft x' hx' aB).inv ⊗ₘ
+          (sectionInvariantTwistShiftIsoOfSection Λ e g t ht aB).inv) ≫
+        (((L((x')^*[ModuleCat.{u + 1} Λ])).map (dualizingComplexBaseChangeIsoOfSmooth Λ sq d).inv ≫
+            (leftDerivedUpperStarComp _ x' j x hx'j.symm).inv.app (dualizingComplex Λ f)) ⊗ₘ
+          (leftDerivedUpperStarComp _ x f t hxt.symm).hom.app (dualizingComplex Λ g)) ≫
+        (leftDerivedUpperStarTensorIso _ x _ _).inv ≫
+        (L((x)^*[ModuleCat.{u + 1} Λ])).map
+          (dualizingComplexTensorMap Λ f (dualizingComplex Λ g) ≫
+            (rightDerivedUpperShriekCompIsoOfLowerShriek Λ f g
+              (rightDerivedLowerShriekCompIso Λ f g)).hom.app (𝟙_ _)) :=
+  sectionInvariantTwistShiftIsoOfSection_comp (hxt := hxt)
+    (hproj := rightDerivedLowerShriekCompIsoOfEq_projectionCompCompatible Λ x' j x hx'j)
+    (hcl := hcl) (hε := hε) (htw := eqToHom_twistShiftTwistShiftIso_inv_comp_eq_id Λ B d e) ..
 
 end SectionInvariantComposition
 

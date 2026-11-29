@@ -843,6 +843,22 @@ private theorem rightDerivedLowerShriekProjectionCompCompatible
     Functor.whiskerLeft_id', Category.comp_id] at hc
   exact hc
 
+/-- The composition isomorphism `R(f ≫ g)_! ≅ Rf_! ⋙ Rg_!`
+(`AlgebraicGeometry.Etale.rightDerivedLowerShriekCompIso`) is compatible with the projection
+maps of `f`, `g` and `f ≫ g`, through the composition isomorphism `L(f ≫ g)^* ≅ Lg^* ⋙ Lf^*`. -/
+theorem rightDerivedLowerShriekCompIso_projectionCompCompatible
+    (A : Type (u + 1)) [CommRing A] [Finite A]
+    {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z)
+    [HasCompactification f] [HasCompactification g] [HasCompactification (f ≫ g)]
+    [QuasiCompact f] [QuasiCompact (f ≫ g)] :
+    Adjunction.ProjectionCompCompatible
+      (fun M N ↦ ((Etale.projectionMap (ModuleCat.{u + 1} A) f).app M).app N)
+      (fun M N ↦ ((Etale.projectionMap (ModuleCat.{u + 1} A) g).app M).app N)
+      (fun M N ↦ ((Etale.projectionMap (ModuleCat.{u + 1} A) (f ≫ g)).app M).app N)
+      (fun N ↦ (Etale.leftDerivedUpperStarComp (ModuleCat.{u + 1} A) f g).hom.app N)
+      (Etale.rightDerivedLowerShriekCompIso A f g) :=
+  rightDerivedLowerShriekProjectionCompCompatible A f g
+
 /-- **Composition of the canonical tensor maps**, through the composition isomorphism
 `R(f ≫ g)_! ≅ Rf_! ⋙ Rg_!` (`AlgebraicGeometry.Etale.rightDerivedLowerShriekCompIso`) and the
 induced isomorphism `R(f ≫ g)^! ≅ Rg^! ⋙ Rf^!` of right adjoints: the canonical map
