@@ -33,6 +33,7 @@ import all WeilConjectures.AlgebraicGeometry.ProEtale.Ringed.ProEtaleRingedOpenC
 import all WeilConjectures.Algebra.Homology.SheafRingCoefficientOrdinaryAdjunction
 import WeilConjectures.AlgebraicGeometry.CompletedConstantSheafReduction
 import WeilConjectures.AlgebraicGeometry.ProperBaseChange.LatticeCoefficientPullbackIso
+import WeilConjectures.AlgebraicGeometry.ContinuousFiltration.ContinuousFiltrationAdmissibleStrata
 public import WeilConjectures.AlgebraicGeometry.Continuous.ContinuousConstructibleModule
 
 /-! # Continuous constructibility of closed direct images and open extensions by zero
@@ -246,31 +247,12 @@ private def continuousRestrictionCompOpenSliceModules {X : Scheme.{u}} (U : X.Pr
   ext V s
   rfl
 
-/-- The slice transport of continuous-coefficient modules is an equivalence. -/
-private noncomputable def openSliceEquivalence {X : Scheme.{u}} (U : X.ProEt) :
-    SheafOfModules.{u + 1} (latticeModuleRing U.left A) ≌
-      SheafOfModules.{u + 1} ((latticeModuleRing X A).over U) := by
-  letI := Scheme.ProEt.sliceDense X U
-  letI : (Scheme.ProEt.sliceEquiv X U).functor.IsContinuous
-      ((Scheme.ProEt.topology X).over U) (Scheme.ProEt.topology U.left) := inferInstance
-  exact SheafOfModules.pushforwardPushforwardEquivalence (Scheme.ProEt.sliceEquiv X U)
-    ⟨{ app := fun _ ↦ 𝟙 _
-       naturality := fun _ _ _ ↦ rfl }⟩
-    ⟨{ app := fun _ ↦ 𝟙 _
-       naturality := fun _ _ _ ↦ rfl }⟩
-    (by
-      ext V : 2
-      exact ((latticeModuleRing U.left A).obj.map_id V).trans rfl)
-    (by
-      ext V : 2
-      exact (((latticeModuleRing X A).over U).obj.map_id V).trans (by simp))
-
 /-- Extension by zero is left adjoint to the slice restriction. -/
 private def continuousModuleExtensionByZeroAdjunction {X : Scheme.{u}} (U : X.ProEt) :
     continuousModuleExtensionByZero U A ⊣
       SheafOfModules.overFunctor (latticeModuleRing X A) U ⋙
-        (openSliceEquivalence A U).inverse :=
-  (openSliceEquivalence A U).toAdjunction.comp
+        (ContinuousFiltration.openSliceEquivalence U A).inverse :=
+  (ContinuousFiltration.openSliceEquivalence U A).toAdjunction.comp
     (SheafOfModules.extensionSheafAdjunction (latticeModuleRing X A) U)
 
 /-- For an open immersion, the unit of the extension-by-zero adjunction is an isomorphism. -/
@@ -339,7 +321,7 @@ private def continuousModulePullbackExtensionByZeroIso {X : Scheme.{u}} (U : X.P
     [IsOpenImmersion U.hom] (P : SheafOfModules.{u + 1} (latticeModuleRing U.left A)) :
     continuousModulePullback U.hom A ((continuousModuleExtensionByZero U A).obj P) ≅ P := by
   have := isIso_continuousModuleExtensionByZeroAdjunction_unit A U P
-  let e := openSliceEquivalence A U
+  let e := ContinuousFiltration.openSliceEquivalence U A
   let r : continuousRestriction A U ≅
       SheafOfModules.overFunctor (latticeModuleRing X A) U ⋙ e.inverse :=
     (Functor.rightUnitor _).symm ≪≫ Functor.isoWhiskerLeft _ e.unitIso ≪≫
