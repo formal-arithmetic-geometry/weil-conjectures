@@ -80,7 +80,8 @@ theorem boundedConstructibleUpperStarIntegersModPowReductionIso_hom_app_comp (p 
       (p ≫ q).left = derivedUpperStarExtendScalarsIso
         (Profinite.padicIntegersRingObjToIntegersModPow ℓ E n) (p.left ≫ q.left) := rfl
   exact (congrArg (fun I ↦ NatTrans.app I.hom K.obj ≫
-    (leftDerivedUpperStarComp (Profinite.integersModPowRingObj ℓ E n) p.left q.left).hom.app _) e).trans H
+    (leftDerivedUpperStarComp (Profinite.integersModPowRingObj ℓ E n) p.left q.left).hom.app _)
+      e).trans H
 
 /-- The inverse of the pullback comparison of the étale reduction is the inverse comparison of the
 étale reading followed by the étale reading of the inverse condensed comparison. -/
@@ -120,7 +121,8 @@ theorem etaleReductionUpperStarIso_inv_app_comp (p : X ⟶ Y) (q : Y ⟶ Z)
           (boundedConstructibleUpperStarIntegersModPowReductionIso ℓ E n p).inv.app
             ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E) ℓ q).obj M) := by
     rw [← Iso.app_inv, Iso.inv_comp_eq, Iso.app_hom,
-      reassoc_of% (boundedConstructibleUpperStarIntegersModPowReductionIso_hom_app_comp ℓ E n p q M)]
+      reassoc_of%
+        (boundedConstructibleUpperStarIntegersModPowReductionIso_hom_app_comp ℓ E n p q M)]
     simp
   have H := app_comp_map_comp_of_compCoherence
     (boundedConstructibleUpperStarComp (Profinite.padicIntegersRingObj ℓ E) ℓ p q)
@@ -201,11 +203,14 @@ lemma _root_.AlgebraicGeometry.Etale.leftDerivedUpperStarComp_id_id_hom_app
   have hE := Etale.leftDerivedUpperStarComp_id_right_hom_app A (𝟙 T) K
   have hEq := Etale.leftDerivedUpperStarComp_inv_app_of_eq A (𝟙 T) (𝟙 T) (𝟙 T)
     (Category.comp_id _).symm K
-  rw [← cancel_mono (L(Etale.upperStar A (𝟙 T)).map ((Etale.leftDerivedUpperStarId A T).hom.app K)),
-    Category.assoc, ← CategoryTheory.Functor.map_comp, Iso.inv_hom_id_app, CategoryTheory.Functor.map_id, Category.comp_id (eqToHom _),
+  rw [← cancel_mono
+      (L(Etale.upperStar A (𝟙 T)).map ((Etale.leftDerivedUpperStarId A T).hom.app K)),
+    Category.assoc, ← CategoryTheory.Functor.map_comp, Iso.inv_hom_id_app,
+    CategoryTheory.Functor.map_id, Category.comp_id (eqToHom _),
     ← cancel_epi ((Etale.leftDerivedUpperStarComp A (𝟙 T) (𝟙 T)).inv.app K),
     Iso.inv_hom_id_app_assoc, ← hEq,
-    ← cancel_epi ((Etale.leftDerivedUpperStarComp A (𝟙 T) (𝟙 T) (𝟙 T) (Category.comp_id _).symm).hom.app K),
+    ← cancel_epi ((Etale.leftDerivedUpperStarComp A (𝟙 T) (𝟙 T) (𝟙 T)
+      (Category.comp_id _).symm).hom.app K),
     hE, Iso.hom_inv_id_app]
 
 /-- The composition law of the pullback comparisons of the étale reduction for `𝟙 ≫ 𝟙`, with the
@@ -227,7 +232,8 @@ private lemma eqToHom_comp_upperStar_map_etaleReduction_map_upperStarId_inv_app
   have hC' : (boundedConstructibleUpperStarComp (Profinite.padicIntegersRingObj ℓ E) ℓ (𝟙 Y)
       (𝟙 Y)).hom.app K = eqToHom (by rw [Category.comp_id]; rfl) ≫
         (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E) ℓ (𝟙 Y)).map
-          ((boundedConstructibleUpperStarId (Profinite.padicIntegersRingObj ℓ E) ℓ Y).inv.app K) := by
+          ((boundedConstructibleUpperStarId (Profinite.padicIntegersRingObj ℓ E) ℓ Y).inv.app
+            K) := by
     rw [← reassoc_of% hC, ← CategoryTheory.Functor.map_comp, Iso.hom_inv_id_app,
       CategoryTheory.Functor.map_id]
     exact (Category.comp_id _).symm

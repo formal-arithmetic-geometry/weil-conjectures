@@ -27,6 +27,14 @@ the traces of the operators of `θ̄_n` with coefficients `𝒪_E ⧸ ℓⁿ`
 
 - `ProEtale.CondensedRing.PadicIntegersRingObj.etaleReductionFrobenius`: the reduction
   `θ̄_n : LΦ^* K_n ⟶ K_n`.
+- `ProEtale.CondensedRing.PadicIntegersRingObj.trace_eq_algebraMap_of_pointReduction`: the
+  reduction `N ↦ RΓ(s, N_{𝒪_E ⧸ ℓⁿ})` on the point carries integral traces to their reductions
+  (stated with `sorry`).
+- `ProEtale.CondensedRing.PadicIntegersRingObj.exists_pointReduction_map_frobeniusCompactOperator`:
+  the reduction of `T_{c_m}(θ_m)` is `T_{c_m}((θ̄_n)_m)` (stated with `sorry`).
+- `ProEtale.CondensedRing.PadicIntegersRingObj.etaleReduction_map_frobeniusCoefficientIterate`,
+  `ProEtale.CondensedRing.PadicIntegersRingObj.pointReduction_map_graphStalkMap`: the reductions
+  of the iterates `θ_m` and of the stalk maps `θ_{m,x}` are those of `θ̄_n`.
 - `ProEtale.CondensedRing.PadicIntegersRingObj.trace_reduction`: the reductions of the integral
   traces.
 
@@ -38,6 +46,13 @@ traces with coefficients `𝒪_E ⧸ ℓⁿ` are endomorphisms of the unit of `D
 scalars of `𝒪_E ⧸ ℓⁿ`. The reduction is taken modulo `ℓⁿ`, as for
 `ProEtale.CondensedRing.etaleReduction`, rather than modulo `π_E^n`; the two families of ideals
 are cofinal.
+
+The proof of `trace_reduction` transports both traces along the reduction on the point
+`pointReduction`. For the stalk maps the comparison is the pullback comparison of the reduction
+along `x`, and its compatibility with the iterates comes from the composition and identity laws
+of the pullback comparisons (`ProEtale.CondensedRing.etaleReductionUpperStarIso_hom_app_comp`,
+`ProEtale.CondensedRing.etaleReductionUpperStarIso_hom_app_id`). The proof is split into several
+declarations to keep each of them within the heartbeat limit.
 
 -/
 
