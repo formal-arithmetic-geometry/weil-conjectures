@@ -15665,6 +15665,7 @@ public import WeilConjectures.CategoryTheory.Monoidal.SubcategoryShift
 public import WeilConjectures.CategoryTheory.Monoidal.SubcategoryShiftNatTrans
 public import WeilConjectures.CategoryTheory.Monoidal.TensorInverse
 public import WeilConjectures.CategoryTheory.Monoidal.TensorIso
+public import WeilConjectures.CategoryTheory.Monoidal.TensorShiftAssoc
 public import WeilConjectures.CategoryTheory.Monoidal.UncurriedComparison
 public import WeilConjectures.CategoryTheory.Monoidal.UnitComparison
 public import WeilConjectures.CategoryTheory.Monoidal.UnitIsoBijective
@@ -17336,6 +17337,7 @@ public import WeilConjectures.EtaleCohomology.Purity.Smooth.Trace
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.TraceDiagonal
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.TraceDiagonal.Basic
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.Transport
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.TwistShiftObjIsoAdd
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.WeilDatum
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.WeilEquivariance
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ZeroSectionPurity
