@@ -329,6 +329,7 @@ public import Mathlib.CategoryTheory.Sites.Abelian
 public import WeilConjectures.CategoryTheory.LocallyDerivedRingedIdealComplete
 public import WeilConjectures.CategoryTheory.RingedIdealGenerators
 public import WeilConjectures.Algebra.Homology.DerivedCategory.IsIsoEvaluation
+import all WeilConjectures.AlgebraicGeometry.StrictTower.ConstantNormalization.ConstantTowerDirectImageNormalization
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Generators
 public import WeilConjectures.CategoryTheory.RingedDerivedRestriction
 public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
@@ -1900,6 +1901,73 @@ def Morphism.evaluatePushIso {V U : Site.{u}} (f : Morphism V U)
     (A : Type u) [CommRing A] (n : ℕ) :=
   (f.evaluatePushIso_existsUnique A n).exists.choose
 
+
+/-- Evaluation of strict towers preserves K-injective complexes. -/
+instance Site.evaluateModule_preservesKInjectiveComplexes (T : Site.{u}) (A : Type u)
+    [CommRing A] (n : ℕ) : (T.evaluateModule A n).PreservesKInjectiveComplexes :=
+  ⟨fun J _ ↦ tower_evaluation_isKInjective (T.modules A) J (op n)⟩
+
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
+private theorem evaluateModule_mate {V U : Site.{u}} (f : Morphism V U)
+    (A : Type u) [CommRing A] (n : ℕ) :
+    mateEquiv ((f.moduleAdjunction A).whiskerRight ℕᵒᵖ) (f.moduleAdjunction A)
+      (TwoSquare.mk _ _ _ _ (f.evaluateModulePullIso A n).symm.hom) =
+      (Iso.refl (f.towerModulePush A ⋙ V.evaluateModule A n)).hom := by
+  refine NatTrans.ext (funext fun M ↦ ?_)
+  simp only [mateEquiv_apply, TwoSquare.mk, NatTrans.comp_app,
+    Functor.whiskerLeft_app, Functor.whiskerRight_app,
+    Functor.associator_hom_app, Functor.associator_inv_app,
+    Functor.rightUnitor_inv_app, Functor.leftUnitor_hom_app, Iso.refl_hom,
+    NatTrans.id_app, Functor.comp_obj, Functor.comp_map, Category.id_comp]
+  dsimp only [Morphism.evaluateModulePullIso, NatIso.ofComponents_hom_app, Iso.refl_hom]
+  erw [(f.modulePush A).map_id, Category.id_comp]
+  change (f.moduleAdjunction A).unit.app ((f.modulePush A).obj (M.obj (op n))) ≫
+    (f.modulePush A).map ((((f.moduleAdjunction A).whiskerRight ℕᵒᵖ).counit.app M).app
+      (op n)) = 𝟙 _
+  rw [Adjunction.whiskerRight_counit_app_app]
+  exact (f.moduleAdjunction A).right_triangle_components _
+
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
+/-- The evaluation/direct-image comparison is the mate of the evaluation/inverse-image
+comparison. -/
+theorem Morphism.evaluatePushIso_hom_eq_mate {V U : Site.{u}} (f : Morphism V U)
+    (A : Type u) [CommRing A] (n : ℕ) :
+    (f.evaluatePushIso A n).hom =
+      mateEquiv (f.towerAdjunction A) (f.adj A)
+        (TwoSquare.mk _ _ _ _ (f.evaluatePullIso A n).inv) := by
+  let Gt := f.towerModulePush A
+  let EV := V.evaluateModule A n
+  let EU := U.evaluateModule A n
+  let G := f.modulePush A
+  let e : Gt ⋙ EV ≅ EU ⋙ G := Iso.refl _
+  let c := (Functor.rightDerivedFunctorCompMapDerivedCategoryIso Gt EV).symm ≪≫
+    Functor.rightDerivedFunctorNatIso e ≪≫ Functor.rightDerivedFunctorCompIso EU G ≪≫
+      Functor.isoWhiskerRight EU.rightDerivedFunctorIsoMapDerivedCategory G.rightDerivedFunctor
+  have hc : f.evaluatePushIso_normalized A n c := by
+    intro P
+    have h := AlgebraicGeometry.ProEtale.StrictTower.ConstantNormalization.squareComparison_unit
+      Gt EU EV G e ((HomotopyCategory.quotient _ (.up ℤ)).obj P)
+    erw [AlgebraicGeometry.ProEtale.StrictTower.ConstantNormalization.factorsh_hom,
+      AlgebraicGeometry.ProEtale.StrictTower.ConstantNormalization.factorsh_hom] at h
+    simp only [e, Iso.refl_hom, NatTrans.mapHomotopyCategory_id, NatTrans.id_app] at h
+    erw [DerivedCategory.Qh.map_id, Category.id_comp] at h
+    exact h
+  have hcu : c = f.evaluatePushIso A n :=
+    (f.evaluatePushIso_existsUnique A n).unique hc
+      (f.evaluatePushIso_existsUnique A n).exists.choose_spec
+  rw [← hcu]
+  have hm := AlgebraicGeometry.ProEtale.StrictTower.ConstantNormalization.squareComparison_eq_mate
+    Gt EU EV G (f.towerModulePull A) (f.modulePull A)
+    ((f.moduleAdjunction A).whiskerRight ℕᵒᵖ) (f.moduleAdjunction A)
+    (f.evaluateModulePullIso A n).symm e (evaluateModule_mate f A n)
+  refine hm.trans ?_
+  congr 2
+  simp only [Morphism.evaluatePullIso, Iso.trans_hom, Iso.trans_inv, Iso.symm_hom, Iso.symm_inv,
+    Functor.mapDerivedCategoryNatIso_symm, Category.assoc]
+  rfl
+
 /-- Reduction retaining the finite quotient coefficient category.
 Source: Stacks 099M. -/
 abbrev Site.finiteReduction (T : Site.{u}) (A : Type u) [CommRing A]
@@ -2374,6 +2442,115 @@ def comparisonT {h : Morphism X X'} {k : Morphism Y' X'}
   NatIso.ofComponents (comparisonTComponent A I)
     (fun a ↦ comparisonT_naturality A I _ _ a)
 
+/-- The reduction/inverse-image comparison, evaluated at level n, is the finite
+coefficient inverse-image comparison under the evaluation and finite-restriction
+comparisons.
+Source: Stacks 0941, 07A4, 099N. -/
+theorem Morphism.reductionPullIso_evaluation {V U : Site.{u}} (f : Morphism V U)
+    (A : Type u) [CommRing A] (I : Ideal A) (n : ℕ) (M : V.derived A) :
+    (U.evaluate A n).map ((f.reductionPullIso A I).inv.app M) ≫
+        (f.evaluatePullIso A n).hom.app ((V.reduction A I).obj M) ≫
+        (f.pull A).map ((V.finiteEvaluationIso A I n).hom.app M) ≫
+        (f.finiteRestrictionPullIso A I n).hom.app ((V.finiteReduction A I n).obj M) =
+      (U.finiteEvaluationIso A I n).hom.app ((f.pull A).obj M) ≫
+        (U.finiteRestriction A I n).map ((f.finitePullIso A I n).hom.app M) := by
+  sorry
+
+/-- The finite restriction/inverse-image comparison is the mate of the finite
+reduction/inverse-image comparison under the finite scalar-extension adjunctions.
+Source: Stacks 06YY, 0E48. -/
+theorem Morphism.finiteRestrictionPullIso_hom_eq_mate {V U : Site.{u}} (f : Morphism V U)
+    (A : Type u) [CommRing A] (I : Ideal A) (n : ℕ) :
+    (f.finiteRestrictionPullIso A I n).hom =
+      mateEquiv (V.finiteAdjunction A I n) (U.finiteAdjunction A I n)
+        (TwoSquare.mk _ _ _ _ (f.finitePullIso A I n).hom) := by
+  sorry
+
+/-- The finite restriction/direct-image comparison is the mate of the finite
+restriction/inverse-image comparison. -/
+theorem Morphism.finiteRestrictionPushIso_inv_eq_mate {V U : Site.{u}} (f : Morphism V U)
+    (A : Type u) [CommRing A] (I : Ideal A) (n : ℕ) :
+    (f.finiteRestrictionPushIso A I n).inv =
+      mateEquiv (f.adj (quotientRing A I n)) (f.adj A)
+        (TwoSquare.mk _ _ _ _ (f.finiteRestrictionPullIso A I n).hom) := by
+  rw [f.finiteRestrictionPullIso_hom_eq_mate A I n]
+  exact (iterated_mateEquiv_conjugateEquiv (V.finiteAdjunction A I n)
+    (U.finiteAdjunction A I n) (f.adj A) (f.adj (quotientRing A I n))
+    (TwoSquare.mk _ _ _ _ (f.finitePullIso A I n).hom)).symm
+
+-- The adjunct of a mate square applied to a morphism.
+private theorem homEquiv_mateEquiv
+    {A B C D : Type*} [Category A] [Category B] [Category C] [Category D]
+    {L : A ⥤ B} {R : B ⥤ A} {L' : C ⥤ D} {R' : D ⥤ C}
+    {G : A ⥤ C} {H : B ⥤ D}
+    (adj : L ⊣ R) (adj' : L' ⊣ R') (s : TwoSquare G L L' H)
+    (M : A) (N : B) (t : L.obj M ⟶ N) :
+    adj'.homEquiv _ _ (s.app M ≫ H.map t) =
+      G.map (adj.homEquiv M N t) ≫ (mateEquiv adj adj' s).app N := by
+  simp only [Adjunction.homEquiv_unit, Functor.map_comp]
+  have hu := unit_mateEquiv adj adj' s M
+  dsimp only [Functor.id_obj] at hu
+  rw [← Category.assoc, ← hu, Category.assoc]
+  have hn := (mateEquiv adj adj' s).naturality t
+  dsimp only [Functor.comp_map] at hn
+  rw [← hn, ← Category.assoc, ← G.map_comp]
+
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
+/-- The level-n evaluation of the strict projection map is the finite projection map,
+under the evaluation and finite-restriction comparisons. -/
+theorem Morphism.towerProjection_evaluation {V U : Site.{u}} (f : Morphism V U)
+    (A : Type u) [CommRing A] (I : Ideal A) (n : ℕ) (K : U.derived A) :
+    (V.evaluate A n).map (f.towerProjection A I K) ≫
+        (f.evaluatePushIso A n).hom.app ((U.reduction A I).obj K) ≫
+        (f.push A).map ((U.finiteEvaluationIso A I n).hom.app K) ≫
+        (f.finiteRestrictionPushIso A I n).hom.app ((U.finiteReduction A I n).obj K) =
+      (V.finiteEvaluationIso A I n).hom.app ((f.push A).obj K) ≫
+        (V.finiteRestriction A I n).map (f.finiteProjection A I n K) := by
+  let M := (f.push A).obj K
+  let a := f.adj A
+  let φ := (f.reductionPullIso A I).hom.app M ≫ (U.reduction A I).map (a.counit.app K)
+  have hm := homEquiv_mateEquiv (f.towerAdjunction A) a
+    (TwoSquare.mk _ _ _ _ (f.evaluatePullIso A n).inv)
+    ((V.reduction A I).obj M) ((U.reduction A I).obj K) φ
+  rw [← f.evaluatePushIso_hom_eq_mate] at hm
+  have hs := homEquiv_mateEquiv (f.adj (quotientRing A I n)) a
+    (TwoSquare.mk _ _ _ _ (f.finiteRestrictionPullIso A I n).hom)
+    ((V.finiteReduction A I n).obj M) ((U.finiteReduction A I n).obj K)
+    ((f.finitePullIso A I n).inv.app M ≫ (U.finiteReduction A I n).map (a.counit.app K))
+  rw [← f.finiteRestrictionPushIso_inv_eq_mate] at hs
+  have hg := f.reductionPullIso_evaluation A I n M
+  have hn := (U.finiteEvaluationIso A I n).hom.naturality (a.counit.app K)
+  have hg' : (U.evaluate A n).map ((f.reductionPullIso A I).hom.app M) ≫
+      (U.finiteEvaluationIso A I n).hom.app ((f.pull A).obj M) =
+      (f.evaluatePullIso A n).hom.app ((V.reduction A I).obj M) ≫
+        (f.pull A).map ((V.finiteEvaluationIso A I n).hom.app M) ≫
+        (f.finiteRestrictionPullIso A I n).hom.app ((V.finiteReduction A I n).obj M) ≫
+        (U.finiteRestriction A I n).map ((f.finitePullIso A I n).inv.app M) := by
+    rw [← cancel_epi ((U.evaluate A n).map ((f.reductionPullIso A I).inv.app M))]
+    simp only [← Functor.map_comp_assoc, Iso.inv_hom_id_app, Functor.map_id, Category.id_comp]
+    rw [reassoc_of% hg, ← Functor.map_comp, Iso.hom_inv_id_app]
+    erw [Functor.map_id, Category.comp_id]
+  apply (cancel_mono ((f.finiteRestrictionPushIso A I n).inv.app
+    ((U.finiteReduction A I n).obj K))).mp
+  simp only [Category.assoc, Iso.hom_inv_id_app]
+  change (V.evaluate A n).map ((f.towerAdjunction A).homEquiv _ _ φ) ≫ _ ≫ _ ≫ 𝟙 _ =
+    (V.finiteEvaluationIso A I n).hom.app M ≫ (V.finiteRestriction A I n).map
+      ((f.adj (quotientRing A I n)).homEquiv _ _ ((f.finitePullIso A I n).inv.app M ≫
+        (U.finiteReduction A I n).map (a.counit.app K))) ≫ _
+  rw [Category.comp_id, ← Category.assoc]
+  erw [← hm, ← hs]
+  rw [← a.homEquiv_naturality_right]
+  erw [← a.homEquiv_naturality_left]
+  congr 1
+  rw [Category.assoc]
+  change (f.evaluatePullIso A n).inv.app _ ≫ (U.evaluate A n).map φ ≫
+      (U.finiteEvaluationIso A I n).hom.app K = (f.pull A).map _ ≫
+    (f.finiteRestrictionPullIso A I n).hom.app _ ≫ _
+  simp only [φ, Functor.map_comp, Category.assoc]
+  erw [hn, reassoc_of% hg', Iso.inv_hom_id_app_assoc]
+  rfl
+
 /-- With perfect quotient coefficients, the finite projection map
 `(Rf_* K) ⊗ A/I^(n+1) → Rf_*(K ⊗ A/I^(n+1))` is an isomorphism.
 Source: Stacks 0B56, 0944. -/
@@ -2392,7 +2569,16 @@ theorem projectionComparison_evaluation {f : Morphism Y X} {g : Morphism Y Y'}
       (Y'.finiteEvaluationIso A I n).hom.app ((g.pull A).obj ((f.push A).obj K)) ≫
         (Y'.finiteRestriction A I n).map
           (finiteProjectionComparison (f := f) (g := g) A I n K) := by
-  sorry
+  let M := (f.push A).obj K
+  have hF := congrArg (g.pull A).map (f.towerProjection_evaluation A I n K)
+  simp only [Functor.map_comp] at hF
+  have hp := (g.evaluatePullIso A n).hom.naturality (f.towerProjection A I K)
+  have hr := (g.finiteRestrictionPullIso A I n).hom.naturality (f.finiteProjection A I n K)
+  have hG := g.reductionPullIso_evaluation A I n M
+  dsimp only [projectionComparison, finiteSourceIso, finiteProjectionComparison]
+  simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom, Functor.map_comp, Category.assoc]
+  erw [reassoc_of% hp, reassoc_of% hF, hr, reassoc_of% hG]
+  rfl
 
 /-- With perfect quotient coefficients, the projection comparison is an isomorphism.
 Source: Stacks 0941, 0B56, 0E48. -/
