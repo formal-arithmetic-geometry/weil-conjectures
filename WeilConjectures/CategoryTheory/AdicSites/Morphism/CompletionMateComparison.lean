@@ -2551,6 +2551,162 @@ theorem Morphism.towerProjection_evaluation {V U : Site.{u}} (f : Morphism V U)
   erw [hn, reassoc_of% hg', Iso.inv_hom_id_app_assoc]
   rfl
 
+section DerivedSquareWhiskering
+
+variable {A₀ B₀ C₀ D₀ C₁ : Type*} [Category A₀] [Category B₀] [Category C₀] [Category D₀]
+  [Category C₁] [Abelian A₀] [Abelian B₀] [Abelian C₀] [Abelian D₀] [Abelian C₁]
+  [HasDerivedCategory A₀] [HasDerivedCategory B₀] [HasDerivedCategory C₀]
+  [HasDerivedCategory D₀] [HasDerivedCategory C₁]
+
+/-- Derived functors of a triple composite of exact functors. -/
+private def tripleIso (F : A₀ ⥤ B₀) (G : B₀ ⥤ C₀) (H : C₀ ⥤ D₀) [F.Additive] [G.Additive]
+    [H.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
+    [PreservesFiniteLimits G] [PreservesFiniteColimits G]
+    [PreservesFiniteLimits H] [PreservesFiniteColimits H] :
+    F.mapDerivedCategory ⋙ G.mapDerivedCategory ⋙ H.mapDerivedCategory ≅
+      (F ⋙ G ⋙ H).mapDerivedCategory :=
+  Functor.isoWhiskerLeft F.mapDerivedCategory (Functor.mapDerivedCategoryCompIso G H) ≪≫
+    Functor.mapDerivedCategoryCompIso F (G ⋙ H)
+
+private theorem tripleIso_inv (F : A₀ ⥤ B₀) (G : B₀ ⥤ C₀) (H : C₀ ⥤ D₀) [F.Additive]
+    [G.Additive] [H.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
+    [PreservesFiniteLimits G] [PreservesFiniteColimits G]
+    [PreservesFiniteLimits H] [PreservesFiniteColimits H] :
+    (tripleIso F G H).inv = (Functor.mapDerivedCategoryCompIso (F ⋙ G) H).inv ≫
+      Functor.whiskerRight (Functor.mapDerivedCategoryCompIso F G).inv H.mapDerivedCategory := by
+  simpa [tripleIso] using Functor.mapDerivedCategoryCompIso_assoc F G H
+
+private theorem whiskerLeft_squareIso (H : A₀ ⥤ B₀) {F₁ : B₀ ⥤ C₀} {F₂ : C₀ ⥤ D₀}
+    {G₁ : B₀ ⥤ C₁} {G₂ : C₁ ⥤ D₀} [H.Additive] [F₁.Additive] [F₂.Additive] [G₁.Additive]
+    [G₂.Additive] [PreservesFiniteLimits H] [PreservesFiniteColimits H]
+    [PreservesFiniteLimits F₁] [PreservesFiniteColimits F₁]
+    [PreservesFiniteLimits F₂] [PreservesFiniteColimits F₂]
+    [PreservesFiniteLimits G₁] [PreservesFiniteColimits G₁]
+    [PreservesFiniteLimits G₂] [PreservesFiniteColimits G₂] (e : F₁ ⋙ F₂ ≅ G₁ ⋙ G₂) :
+    Functor.whiskerLeft H.mapDerivedCategory (Functor.mapDerivedCategoryCompIso F₁ F₂ ≪≫
+        Functor.mapDerivedCategoryNatIso e ≪≫ (Functor.mapDerivedCategoryCompIso G₁ G₂).symm).hom =
+      (tripleIso H F₁ F₂).hom ≫ (Functor.mapDerivedCategoryNatIso (Functor.isoWhiskerLeft H e)).hom ≫
+        (tripleIso H G₁ G₂).inv := by
+  have h := Functor.mapDerivedCategoryNatIso_isoWhiskerLeft H e
+  simp only [tripleIso, Iso.trans_hom, Iso.trans_inv, Functor.isoWhiskerLeft_hom,
+    Functor.isoWhiskerLeft_inv, Iso.symm_hom, Functor.whiskerLeft_comp, Category.assoc]
+  rw [reassoc_of% h]
+  simp
+
+private theorem whiskerRight_squareIso {F₁ : A₀ ⥤ B₀} {F₂ : B₀ ⥤ D₀} {G₁ : A₀ ⥤ C₁}
+    {G₂ : C₁ ⥤ D₀} (H : D₀ ⥤ C₀) [H.Additive] [F₁.Additive] [F₂.Additive] [G₁.Additive]
+    [G₂.Additive] [PreservesFiniteLimits H] [PreservesFiniteColimits H]
+    [PreservesFiniteLimits F₁] [PreservesFiniteColimits F₁]
+    [PreservesFiniteLimits F₂] [PreservesFiniteColimits F₂]
+    [PreservesFiniteLimits G₁] [PreservesFiniteColimits G₁]
+    [PreservesFiniteLimits G₂] [PreservesFiniteColimits G₂] (e : F₁ ⋙ F₂ ≅ G₁ ⋙ G₂) :
+    Functor.whiskerRight (Functor.mapDerivedCategoryCompIso F₁ F₂ ≪≫
+        Functor.mapDerivedCategoryNatIso e ≪≫ (Functor.mapDerivedCategoryCompIso G₁ G₂).symm).hom
+        H.mapDerivedCategory =
+      (tripleIso F₁ F₂ H).hom ≫
+        (Functor.mapDerivedCategoryNatIso (Functor.isoWhiskerRight e H)).hom ≫
+        (tripleIso G₁ G₂ H).inv := by
+  have h := Functor.mapDerivedCategoryNatIso_isoWhiskerRight e H
+  have h2 : Functor.whiskerRight (Functor.mapDerivedCategoryNatIso e).hom H.mapDerivedCategory =
+      (Functor.mapDerivedCategoryCompIso (F₁ ⋙ F₂) H).hom ≫
+        (Functor.mapDerivedCategoryNatIso (Functor.isoWhiskerRight e H)).hom ≫
+        (Functor.mapDerivedCategoryCompIso (G₁ ⋙ G₂) H).inv := by
+    rw [h, Iso.hom_inv_id_assoc]
+  rw [← cancel_epi (tripleIso F₁ F₂ H).inv, Iso.inv_hom_id_assoc, tripleIso_inv, tripleIso_inv]
+  simp only [Iso.trans_hom, Iso.symm_hom, Functor.whiskerRight_comp, Category.assoc, h2]
+  simp [← Functor.whiskerRight_comp_assoc]
+
+private theorem mapDerivedCategoryNatIso_trans_assoc {F G H : A₀ ⥤ B₀} [F.Additive]
+    [G.Additive] [H.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
+    [PreservesFiniteLimits G] [PreservesFiniteColimits G]
+    [PreservesFiniteLimits H] [PreservesFiniteColimits H] (e₁ : F ≅ G) (e₂ : G ≅ H)
+    {Z : DerivedCategory A₀ ⥤ DerivedCategory B₀} (q : H.mapDerivedCategory ⟶ Z) :
+    (Functor.mapDerivedCategoryNatIso e₁).hom ≫ (Functor.mapDerivedCategoryNatIso e₂).hom ≫ q =
+      (Functor.mapDerivedCategoryNatIso (e₁ ≪≫ e₂)).hom ≫ q := by
+  rw [Functor.mapDerivedCategoryNatIso_trans, Category.assoc]
+
+end DerivedSquareWhiskering
+
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
+/-- Evaluation identifies the strict tower square with the ordinary derived square. -/
+private theorem towerSquare_evaluation
+    {f : Morphism Y X} {g : Morphism Y Y'} {h : Morphism X X'} {k : Morphism Y' X'}
+    (sq : Square f g h k) (A : Type u) [CommRing A] (n : ℕ) :
+    Functor.whiskerLeft (g.towerPull A) (k.evaluatePullIso A n).hom ≫
+        Functor.whiskerRight (g.evaluatePullIso A n).hom (k.pull A) ≫
+        Functor.whiskerLeft (Y.evaluate A n) (derivedSquare sq A).hom =
+      Functor.whiskerRight (towerSquare sq A).hom (X'.evaluate A n) ≫
+        Functor.whiskerLeft (f.towerPull A) (h.evaluatePullIso A n).hom ≫
+        Functor.whiskerRight (f.evaluatePullIso A n).hom (h.pull A) := by
+  dsimp only [Morphism.evaluatePullIso, derivedSquare, towerSquare]
+  rw [whiskerLeft_squareIso, whiskerRight_squareIso, whiskerLeft_squareIso,
+    whiskerRight_squareIso, whiskerLeft_squareIso, whiskerRight_squareIso]
+  simp only [Category.assoc, Iso.inv_hom_id_assoc]
+  simp only [mapDerivedCategoryNatIso_trans_assoc]
+  have hm : (g.towerModulePull A).isoWhiskerLeft (k.evaluateModulePullIso A n) ≪≫
+      Functor.isoWhiskerRight (g.evaluateModulePullIso A n) (k.modulePull A) ≪≫
+        (Y.evaluateModule A n).isoWhiskerLeft (moduleSquare sq A) =
+      Functor.isoWhiskerRight (towerModuleSquare sq A) (X'.evaluateModule A n) ≪≫
+        (f.towerModulePull A).isoWhiskerLeft (h.evaluateModulePullIso A n) ≪≫
+          Functor.isoWhiskerRight (f.evaluateModulePullIso A n) (h.modulePull A) := by
+    ext M
+    simp [Morphism.evaluateModulePullIso, towerModuleSquare]
+  rw [hm]
+
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
+/-- The level-n evaluation of the tower exchange is the ordinary exchange over `A`. -/
+private theorem towerExchange_evaluate
+    {f : Morphism Y X} {g : Morphism Y Y'} {h : Morphism X X'} {k : Morphism Y' X'}
+    (sq : Square f g h k) (A : Type u) [CommRing A] (n : ℕ) (T : X.towerDerived A) :
+    (Y'.evaluate A n).map ((towerExchange sq A).app T) ≫
+        (k.evaluatePushIso A n).hom.app ((h.towerPull A).obj T) ≫
+        (k.push A).map ((h.evaluatePullIso A n).hom.app T) =
+      (g.evaluatePullIso A n).hom.app ((f.towerPush A).obj T) ≫
+        (g.pull A).map ((f.evaluatePushIso A n).hom.app T) ≫
+        (ordinaryExchange sq A).app ((X.evaluate A n).obj T) := by
+  have h1 := mateEquiv_counit (k.towerAdjunction A) (k.adj A)
+    (TwoSquare.mk _ _ _ _ (k.evaluatePullIso A n).inv) ((h.towerPull A).obj T)
+  rw [← k.evaluatePushIso_hom_eq_mate] at h1
+  have h2 := mateEquiv_counit (f.towerAdjunction A) (k.towerAdjunction A)
+    (TwoSquare.mk _ _ _ _ (towerSquare sq A).hom) T
+  have h3 := mateEquiv_counit (f.adj A) (k.adj A)
+    (TwoSquare.mk _ _ _ _ (derivedSquare sq A).hom) ((X.evaluate A n).obj T)
+  have h4 := mateEquiv_counit (f.towerAdjunction A) (f.adj A)
+    (TwoSquare.mk _ _ _ _ (f.evaluatePullIso A n).inv) T
+  rw [← f.evaluatePushIso_hom_eq_mate] at h4
+  have hc := congr_app (towerSquare_evaluation sq A n) ((f.towerPush A).obj T)
+  apply ((k.adj A).homEquiv _ _).symm.injective
+  simp only [Adjunction.homEquiv_counit, Functor.map_comp, Category.assoc]
+  have hp := (h.evaluatePullIso A n).hom.naturality ((f.towerAdjunction A).counit.app T)
+  have hd := (derivedSquare sq A).hom.naturality ((f.evaluatePushIso A n).hom.app T)
+  trans (k.evaluatePullIso A n).inv.app ((g.towerPull A).obj ((f.towerPush A).obj T)) ≫
+    (X'.evaluate A n).map ((towerSquare sq A).hom.app ((f.towerPush A).obj T)) ≫
+    (h.evaluatePullIso A n).hom.app ((f.towerPull A).obj ((f.towerPush A).obj T)) ≫
+    (h.pull A).map ((X.evaluate A n).map ((f.towerAdjunction A).counit.app T))
+  · erw [Adjunction.counit_naturality, reassoc_of% h1,
+      (k.evaluatePullIso A n).inv.naturality_assoc]
+    congr 1
+    erw [← (X'.evaluate A n).map_comp_assoc, h2]
+    rw [Functor.map_comp, Category.assoc]
+    erw [hp]
+    rfl
+  · have hc' : (k.pull A).map ((g.evaluatePullIso A n).hom.app ((f.towerPush A).obj T)) ≫
+        (derivedSquare sq A).hom.app ((Y.evaluate A n).obj ((f.towerPush A).obj T)) =
+        (k.evaluatePullIso A n).inv.app ((g.towerPull A).obj ((f.towerPush A).obj T)) ≫
+          (X'.evaluate A n).map ((towerSquare sq A).hom.app ((f.towerPush A).obj T)) ≫
+          (h.evaluatePullIso A n).hom.app ((f.towerPull A).obj ((f.towerPush A).obj T)) ≫
+          (h.pull A).map ((f.evaluatePullIso A n).hom.app ((f.towerPush A).obj T)) := by
+      simp only [NatTrans.comp_app, Functor.whiskerLeft_app, Functor.whiskerRight_app] at hc
+      rw [← cancel_epi ((k.evaluatePullIso A n).hom.app _), Iso.hom_inv_id_app_assoc]
+      exact hc
+    symm
+    erw [h3, reassoc_of% hd]
+    erw [← (h.pull A).map_comp, h4, reassoc_of% hc']
+    simp only [Functor.map_comp]
+    erw [← (h.pull A).map_comp_assoc, Iso.hom_inv_id_app, (h.pull A).map_id, Category.id_comp]
+
 /-- With perfect quotient coefficients, the finite projection map
 `(Rf_* K) ⊗ A/I^(n+1) → Rf_*(K ⊗ A/I^(n+1))` is an isomorphism.
 Source: Stacks 0B56, 0944. -/
