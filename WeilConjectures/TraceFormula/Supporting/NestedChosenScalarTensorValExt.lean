@@ -71,8 +71,7 @@ universe u
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
 namespace WeilConjectures
 
-attribute [local irreducible] completedScalarChangeData
-  completedIntegralCommRingSheafUnrestricted completedCoefficientMap
+attribute [local irreducible] completedIntegralCommRingSheafUnrestricted completedCoefficientMap
 
 variable (l : ℕ) [Fact l.Prime]
   (E : Type u) [Field E] [Algebra ℚ_[l] E] [FiniteDimensional ℚ_[l] E]

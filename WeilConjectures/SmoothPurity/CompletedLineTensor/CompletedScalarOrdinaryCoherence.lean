@@ -73,7 +73,7 @@ attribute [local irreducible] completedIntegralCoefficientSheafUnrestricted
   completedIntegralCommRingSheafUnrestricted completedCoefficientMap
   completedOrdinaryScalarExtension completedDerivedScalarExtension
   completedScalarCounit completedScalarTensorSection integralScalarExtensionOfUniverses
-  completedScalarChangeData completedOrdinaryScalarComplex
+  completedOrdinaryScalarComplex
 
 variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
   [Algebra ℚ_[l] E] [FiniteDimensional ℚ_[l] E] (X : AlgebraicGeometry.Scheme.{t})
@@ -211,7 +211,7 @@ theorem ordinaryUnit_hom_app_Q (P : CochainComplex (integralTowerModules l E X) 
 section CounitNaturality
 
 attribute [local semireducible] completedDerivedScalarExtension completedOrdinaryScalarExtension
-  completedScalarCounit completedOrdinaryScalarComplex completedScalarChangeData
+  completedScalarCounit completedOrdinaryScalarComplex
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Universal counits commute with termwise ordinary extension of chain maps. -/

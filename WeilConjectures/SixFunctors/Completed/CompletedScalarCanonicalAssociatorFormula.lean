@@ -32,7 +32,6 @@ attribute [local irreducible] HasDerivedCategory.standard Padic
   CategoryTheory.Functor.mapDerivedCategory
   CategoryTheory.Functor.mapDerivedCategoryFactors
   WeilConjectures.completedScalarComparison
-  WeilConjectures.completedScalarChangeData
 attribute [local irreducible] CategoryTheory.sheafCompose CategoryTheory.presheafToSheaf
   CategoryTheory.Functor.leftAdjoint SheafOfModules.changeOfRings
 attribute [local instance 5000] WeilConjectures.integralTowerHasDerivedCategory

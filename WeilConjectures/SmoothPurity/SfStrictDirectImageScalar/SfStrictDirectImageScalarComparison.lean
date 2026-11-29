@@ -50,7 +50,7 @@ open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Scheme
 namespace WeilConjectures.SfStrictDirectImageScalar
 attribute [local irreducible] HasDerivedCategory.standard
   completedOrdinaryScalarExtension completedOrdinaryScalarComplex
-  completedScalarChangeData completedScalarComparison completedDerivedScalarExtension
+  completedScalarComparison completedDerivedScalarExtension
   integralUnit sfIntegralScalarUnit sfRationalScalarComp sfRationalScalarUnit
   GeneralAlgebraicallyClosedCoefficients.associator
   GeneralAlgebraicallyClosedCoefficients.unitor
