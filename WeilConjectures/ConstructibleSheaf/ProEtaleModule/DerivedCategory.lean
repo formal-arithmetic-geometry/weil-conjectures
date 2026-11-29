@@ -60,12 +60,6 @@ It is false for a general commutative ring object `R`: for `X = Spec k̄` and `R
 sheaf of the non-coherent ring `k[x₁, x₂, …]/(x₁xᵢ)ᵢ`, the cone of `x₁ : R ⟶ R` has `H⁻¹` the
 constant sheaf of the ideal `(x₂, x₃, …)`, which is not finitely generated. Noetherianity is
 assumed only there: the definition `ProEtale.boundedConstructible` makes sense on any scheme.
-
-## Sorried input
-
-The derived category itself uses the `sorry`ed instances of
-`WeilConjectures.CategoryTheory.ModuleObjects.DerivedCategory`.
-
 -/
 
 @[expose] public section
