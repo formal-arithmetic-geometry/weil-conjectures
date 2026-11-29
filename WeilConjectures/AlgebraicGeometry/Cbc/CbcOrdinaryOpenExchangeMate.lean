@@ -712,6 +712,239 @@ private theorem pbcActualModuleAdjunction_eqToHom {S T : Scheme.{u}} {m₁ m₂ 
   subst hm
   simp
 
+/-- Restriction of sections along two composable morphisms is restriction along the
+composite. -/
+private theorem sheafOfModules_map_map_apply {C : Type*} [Category C]
+    {J : GrothendieckTopology C} {R : Sheaf J RingCat.{u + 1}} (N : SheafOfModules.{u + 1} R)
+    {X Y W : C} (f : X ⟶ Y) (g : Y ⟶ W) (x : N.val.obj (Opposite.op W)) :
+    N.val.map f.op (N.val.map g.op x) = N.val.map (f ≫ g).op x := by
+  rw [op_comp, PresheafOfModules.map_comp]
+  rfl
+
+/-- Restriction of sections along an isomorphism and then along its inverse is the
+identity. -/
+private theorem sheafOfModules_map_inv_hom_apply {C : Type*} [Category C]
+    {J : GrothendieckTopology C} {R : Sheaf J RingCat.{u + 1}} (N : SheafOfModules.{u + 1} R)
+    {X Y : C} (e : X ≅ Y) (x : N.val.obj (Opposite.op X)) :
+    N.val.map e.hom.op (N.val.map e.inv.op x) = x := by
+  rw [sheafOfModules_map_map_apply, e.hom_inv_id, op_id, PresheafOfModules.map_id]
+  rfl
+
+/-- Sections of the inverse of a natural isomorphism of sheaf-of-modules valued functors undo
+the sections of the isomorphism. -/
+private theorem sheafOfModules_iso_inv_hom_apply {C : Type*} [Category C]
+    {J : GrothendieckTopology C} {R : Sheaf J RingCat.{u + 1}} {E : Type*} [Category E]
+    {F G : E ⥤ SheafOfModules.{u + 1} R} (e : F ≅ G) (N : E) (X : Cᵒᵖ)
+    (y : (F.obj N).val.obj X) :
+    (e.inv.app N).val.app X ((e.hom.app N).val.app X y) = y := by
+  rw [← ConcreteCategory.comp_apply, ← PresheafOfModules.comp_app, ← SheafOfModules.comp_val,
+    Iso.hom_inv_id_app]
+  rfl
+
+/-- Base change along a reflexive equality is the identity. -/
+private theorem pullbackCongr_refl_hom_app {C : Type*} [Category C] {P : MorphismProperty C}
+    {X Y : C} (f : X ⟶ Y) [P.HasPullbacksAlong f] [P.IsStableUnderBaseChangeAlong f]
+    (B : P.Over ⊤ Y) :
+    (MorphismProperty.Over.pullbackCongr (Q := ⊤) (rfl : f = f)).hom.app B = 𝟙 _ := by
+  ext
+  apply pullback.hom_ext <;> simp
+
+/-- Sections of the inverse of the direct-image composition comparison are restriction along
+the inverse fiber-product pasting isomorphism. -/
+private theorem pbcActualModuleDirectCompIso_inv_apply {V W Z : Scheme.{u}} (h : Z ⟶ W)
+    (k : W ⟶ V) (N : pbcModules Z (pbcAdicCompletion Z d)) (U : V.ProEt)
+    (m : ((pbcActualModulePush (h ≫ k) d).obj N).val.obj (Opposite.op U)) :
+    ((pbcActualModuleDirectCompIso h k d).inv.app N).val.app (Opposite.op U) m =
+      N.val.map ((MorphismProperty.Over.pullbackComp h k).inv.app U).op m := by
+  have hh : ((pbcActualModuleDirectCompIso h k d).hom.app N).val.app (Opposite.op U)
+      (N.val.map ((MorphismProperty.Over.pullbackComp h k).inv.app U).op m) = m :=
+    ((pbcActualModuleDirectCompIso_exists h k d).exists.choose_spec N U _).trans
+      (sheafOfModules_map_inv_hom_apply N ((MorphismProperty.Over.pullbackComp h k).app U) m)
+  calc _ = ((pbcActualModuleDirectCompIso h k d).inv.app N).val.app (Opposite.op U)
+        (((pbcActualModuleDirectCompIso h k d).hom.app N).val.app (Opposite.op U)
+          (N.val.map ((MorphismProperty.Over.pullbackComp h k).inv.app U).op m)) := by
+        rw [hh]
+    _ = _ := sheafOfModules_iso_inv_hom_apply _ N _ _
+
+/-- Sections of a composite of natural transformations of sheaf-of-modules valued functors. -/
+private theorem sheafOfModules_natTrans_comp_apply {C : Type*} [Category C]
+    {J : GrothendieckTopology C} {R : Sheaf J RingCat.{u + 1}} {E : Type*} [Category E]
+    {F G H : E ⥤ SheafOfModules.{u + 1} R} (α : F ⟶ G) (β : G ⟶ H) (N : E) (X : Cᵒᵖ)
+    (y : (F.obj N).val.obj X) :
+    ((α ≫ β).app N).val.app X y = (β.app N).val.app X ((α.app N).val.app X y) :=
+  rfl
+
+/-- Sections of a natural transformation into a direct image followed by an `eqToHom` between
+direct images along equal morphisms: restriction along the base change isomorphism of the
+equality. -/
+private theorem completedModuleDirectImage_comp_eqToHom_apply {S T : Scheme.{u}}
+    {m₁ m₂ : S ⟶ T} (e : m₁ = m₂) {F : pbcModules S (pbcAdicCompletion S d) ⥤
+      pbcModules T (pbcAdicCompletion T d)} (θ : F ⟶ pbcActualModulePush m₁ d)
+    (N : pbcModules S (pbcAdicCompletion S d)) (U : T.ProEt)
+    (x : (F.obj N).val.obj (Opposite.op U)) :
+    ((θ ≫ eqToHom (congrArg (fun m ↦ completedModuleDirectImage m d) e)).app N).val.app
+        (Opposite.op U) x =
+      N.val.map ((MorphismProperty.Over.pullbackCongr e.symm).hom.app U).op
+        ((θ.app N).val.app (Opposite.op U) x) := by
+  subst e
+  rw [eqToHom_refl, Category.comp_id, pullbackCongr_refl_hom_app]
+  simp
+
+/-- Sections of the direct-image composition comparison are restriction along the
+fiber-product pasting isomorphism. -/
+private theorem pbcActualModuleDirectCompIso_hom_apply {V W Z : Scheme.{u}} (h : Z ⟶ W)
+    (k : W ⟶ V) (N : pbcModules Z (pbcAdicCompletion Z d)) (U : V.ProEt)
+    (m : ((pbcActualModulePush h d ⋙ pbcActualModulePush k d).obj N).val.obj
+      (Opposite.op U)) :
+    ((pbcActualModuleDirectCompIso h k d).hom.app N).val.app (Opposite.op U) m =
+      N.val.map ((MorphismProperty.Over.pullbackComp h k).hom.app U).op m :=
+  (pbcActualModuleDirectCompIso_exists h k d).exists.choose_spec N U m
+
+/-- Sections of the pasting of two direct-image composition comparisons along a commutative
+square are restriction along the pasting of the fiber-product isomorphisms. -/
+private theorem pbcActualModuleDirectCompIso_paste_apply {U U' Z Z' : Scheme.{u}}
+    (h₁ : U' ⟶ U) (k₁ : U ⟶ Z) (h₂ : U' ⟶ Z') (k₂ : Z' ⟶ Z) (w : h₂ ≫ k₂ = h₁ ≫ k₁)
+    (N : pbcModules U' (pbcAdicCompletion U' d)) (V : Z.ProEt)
+    (x : ((pbcActualModulePush h₂ d ⋙ pbcActualModulePush k₂ d).obj N).val.obj
+      (Opposite.op V)) :
+    (((pbcActualModuleDirectCompIso h₂ k₂ d).hom ≫
+        eqToHom (congrArg (fun m ↦ completedModuleDirectImage m d) w) ≫
+          (pbcActualModuleDirectCompIso h₁ k₁ d).inv).app N).val.app (Opposite.op V) x =
+      N.val.map ((MorphismProperty.Over.pullbackComp h₁ k₁).inv.app V ≫
+        (MorphismProperty.Over.pullbackCongr w.symm).hom.app V ≫
+          (MorphismProperty.Over.pullbackComp h₂ k₂).hom.app V).op x := by
+  rw [← Category.assoc, sheafOfModules_natTrans_comp_apply, pbcActualModuleDirectCompIso_inv_apply,
+    completedModuleDirectImage_comp_eqToHom_apply d w, pbcActualModuleDirectCompIso_hom_apply,
+    sheafOfModules_map_map_apply, sheafOfModules_map_map_apply, Category.assoc]
+
+/-- Morphisms into an iterated base change are determined by their components to the original
+object. -/
+private theorem over_pullback_pullback_hom_ext {C : Type*} [Category C]
+    {P : MorphismProperty C} {U' Z' Z : C} {j' : U' ⟶ Z'} {g : Z' ⟶ Z}
+    [P.HasPullbacksAlong g] [P.IsStableUnderBaseChangeAlong g] [P.HasPullbacksAlong j']
+    [P.IsStableUnderBaseChangeAlong j'] {V : P.Over ⊤ Z} {A : P.Over ⊤ U'}
+    (f₁ f₂ : A ⟶ (MorphismProperty.Over.pullback P ⊤ j').obj
+      ((MorphismProperty.Over.pullback P ⊤ g).obj V))
+    (h : f₁.left ≫ pullback.fst _ j' ≫ pullback.fst V.hom g =
+      f₂.left ≫ pullback.fst _ j' ≫ pullback.fst V.hom g) : f₁ = f₂ := by
+  ext
+  apply pullback.hom_ext
+  · apply pullback.hom_ext
+    · simpa using h
+    · rw [Category.assoc, Category.assoc]
+      erw [pullback.condition]
+      exact (MorphismProperty.Over.w_assoc f₁ j').trans (MorphismProperty.Over.w_assoc f₂ j').symm
+  · exact (MorphismProperty.Over.w f₁).trans (MorphismProperty.Over.w f₂).symm
+
+/-- Pasting the unit of the open adjunction, the Beck–Chevalley comparison and the counit of
+the open adjunction is the canonical identification of the iterated base changes along the two
+sides of a commutative square. -/
+private theorem mapPullbackAdj_pullbackMapComparison_paste {C : Type*} [Category C]
+    {P : MorphismProperty C} [P.IsStableUnderComposition] {U' U Z' Z : C} {gu : U' ⟶ U}
+    {j' : U' ⟶ Z'} {j : U ⟶ Z} {g : Z' ⟶ Z} (hj : P j) (hj' : P j')
+    [P.HasPullbacksAlong gu] [P.IsStableUnderBaseChangeAlong gu] [P.HasPullbacksAlong g]
+    [P.IsStableUnderBaseChangeAlong g] [P.HasPullbacksAlong j] [P.IsStableUnderBaseChangeAlong j]
+    [P.HasPullbacksAlong j'] [P.IsStableUnderBaseChangeAlong j'] (sq : CommSq gu j' j g)
+    (V : P.Over ⊤ Z) :
+    (MorphismProperty.Over.mapPullbackAdj P ⊤ j' hj' trivial).unit.app
+        ((MorphismProperty.Over.pullback P ⊤ gu).obj
+          ((MorphismProperty.Over.pullback P ⊤ j).obj V)) ≫
+      (MorphismProperty.Over.pullback P ⊤ j').map
+        ((MorphismProperty.Over.pullbackMapComparison hj hj' sq).app
+          ((MorphismProperty.Over.pullback P ⊤ j).obj V)) ≫
+      (MorphismProperty.Over.pullback P ⊤ j').map ((MorphismProperty.Over.pullback P ⊤ g).map
+        ((MorphismProperty.Over.mapPullbackAdj P ⊤ j hj trivial).counit.app V)) =
+      (MorphismProperty.Over.pullbackComp gu j).inv.app V ≫
+        (MorphismProperty.Over.pullbackCongr sq.w).hom.app V ≫
+          (MorphismProperty.Over.pullbackComp j' g).hom.app V := by
+  apply over_pullback_pullback_hom_ext
+  simp only [Category.assoc, MorphismProperty.Comma.comp_left,
+    MorphismProperty.Over.mapPullbackAdj_unit_app, MorphismProperty.Over.mapPullbackAdj_counit_app,
+    MorphismProperty.Over.pullback_map_left, MorphismProperty.Over.pullbackMapComparison_app_left,
+    MorphismProperty.Over.homMk_hom, Over.homMk_left, Functor.id_obj, Functor.comp_obj,
+    pullback.lift_fst_assoc, pullback.lift_fst,
+    MorphismProperty.Over.pullbackComp_inv_app_left]
+  have : HasPullback (((MorphismProperty.Over.pullback P ⊤ gu).obj
+      ((MorphismProperty.Over.pullback P ⊤ j).obj V)).hom ≫ j') j' :=
+    inferInstanceAs (HasPullback ((MorphismProperty.Over.map ⊤ hj').obj
+      ((MorphismProperty.Over.pullback P ⊤ gu).obj
+        ((MorphismProperty.Over.pullback P ⊤ j).obj V))).hom j')
+  have : HasPullback (((MorphismProperty.Over.pullback P ⊤ j).obj V).hom ≫ j) g :=
+    inferInstanceAs (HasPullback ((MorphismProperty.Over.map ⊤ hj).obj
+      ((MorphismProperty.Over.pullback P ⊤ j).obj V)).hom g)
+  erw [pullback.lift_fst_assoc, Category.id_comp, pullback.lift_fst_assoc,
+    MorphismProperty.Over.pullbackComp_left_fst_fst,
+    MorphismProperty.Over.pullbackCongr_hom_app_left_fst]
+  simp
+  rfl
+
+/-- Components of the mate of a square of functors. -/
+private theorem mateEquiv_app_eq {C₁ D₁ C₂ D₂ : Type*} [Category C₁] [Category D₁]
+    [Category C₂] [Category D₂] {G : C₁ ⥤ C₂} {H : D₁ ⥤ D₂} {L₁ : C₁ ⥤ D₁} {R₁ : D₁ ⥤ C₁}
+    {L₂ : C₂ ⥤ D₂} {R₂ : D₂ ⥤ C₂} (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂)
+    (α : G ⋙ L₂ ⟶ L₁ ⋙ H) (X : D₁) :
+    (mateEquiv adj₁ adj₂ α).app X = adj₂.unit.app (G.obj (R₁.obj X)) ≫
+      R₂.map (α.app (R₁.obj X) ≫ H.map (adj₁.counit.app X)) := by
+  simp [mateEquiv]
+
+/-- Sections of a composite of morphisms of sheaves of modules. -/
+private theorem sheafOfModules_comp_apply {C : Type*} [Category C]
+    {J : GrothendieckTopology C} {R : Sheaf J RingCat.{u + 1}}
+    {M₁ M₂ M₃ : SheafOfModules.{u + 1} R} (f : M₁ ⟶ M₂) (g : M₂ ⟶ M₃) (X : Cᵒᵖ)
+    (y : M₁.val.obj X) :
+    (f ≫ g).val.app X y = g.val.app X (f.val.app X y) :=
+  rfl
+
+/-- Sections of the counit of the open restriction adjunction are restriction along the unit of
+the open-site adjunction. -/
+private theorem cbcRestrictionAdjunction_counit {U T : Scheme.{u}} (j : U ⟶ T)
+    [IsOpenImmersion j] (N : pbcModules U (pbcAdicCompletion U d)) (W : U.ProEt)
+    (x : ((proEtaleRingModuleDirectImage j (d.completedRing T) (d.completedRing U)
+      (d.integralRingIso j) ⋙ cbcOpenRestriction d j inferInstance).obj N).val.obj
+        (Opposite.op W)) :
+    ((cbcRestrictionAdjunction d j).counit.app N).val.app (Opposite.op W) x =
+      N.val.map ((MorphismProperty.Over.mapPullbackAdj @WeaklyEtale ⊤ j
+        (inferInstance : WeaklyEtale j) trivial).unit.app W).op x := by
+  unfold cbcRestrictionAdjunction
+  rfl
+
+/-- Restriction of sections along three composable morphisms is restriction along the
+composite. -/
+private theorem sheafOfModules_map_map_map_apply {C : Type*} [Category C]
+    {J : GrothendieckTopology C} {R : Sheaf J RingCat.{u + 1}} (N : SheafOfModules.{u + 1} R)
+    {X Y W T : C} (f : X ⟶ Y) (g : Y ⟶ W) (h : W ⟶ T) (x : N.val.obj (Opposite.op T)) :
+    N.val.map f.op (N.val.map g.op (N.val.map h.op x)) = N.val.map (f ≫ g ≫ h).op x := by
+  rw [sheafOfModules_map_map_apply, sheafOfModules_map_map_apply, Category.assoc]
+
+/-- Sections of the transposed underived open base change are restriction along the pasting of
+the open-site adjunction unit, the base change comparison and the open-site counit. -/
+private theorem cbcRightExchange_mate_apply [IsOpenImmersion j] [IsOpenImmersion j']
+    (sq : OpenImmersionSquare gu j' j g) (N : pbcModules U' (pbcAdicCompletion U' d))
+    (V : Z.ProEt)
+    (x : ((proEtaleRingModuleDirectImage j' (d.completedRing Z') (d.completedRing U')
+      (d.integralRingIso j') ⋙ cbcCompletedModuleDirectImage d g).obj N).val.obj
+        (Opposite.op V)) :
+    ((mateEquiv (cbcRestrictionAdjunction d j') (cbcRestrictionAdjunction d j)
+        (cbcRightExchange d sq)).app N).val.app (Opposite.op V) x =
+      N.val.map ((MorphismProperty.Over.mapPullbackAdj @WeaklyEtale ⊤ j'
+          (inferInstance : WeaklyEtale j') trivial).unit.app
+            ((proEtaleBaseChange gu).obj ((proEtaleBaseChange j).obj V)) ≫
+        (proEtaleBaseChange j').map ((MorphismProperty.Over.pullbackMapComparison
+          (cbcOpenWeaklyEtale j sq.isOpenImmersion) (cbcOpenWeaklyEtale j' sq.isOpenImmersion')
+            sq.toCommSq).app ((proEtaleBaseChange j).obj V)) ≫
+        (proEtaleBaseChange j').map ((proEtaleBaseChange g).map
+          ((MorphismProperty.Over.mapPullbackAdj @WeaklyEtale ⊤ j
+            (inferInstance : WeaklyEtale j) trivial).counit.app V))).op x := by
+  rw [mateEquiv_app_eq, sheafOfModules_comp_apply]
+  refine (congrArg _ (cbcRestrictionAdjunction_unit d j _ V x)).trans ?_
+  rw [Functor.map_comp, sheafOfModules_comp_apply]
+  refine (congrArg _ ((cbcRightExchange_exists d sq).exists.choose_spec _
+    (Opposite.op ((proEtaleBaseChange j).obj V)) _)).trans ?_
+  refine (cbcRestrictionAdjunction_counit d j' N _ _).trans ?_
+  exact sheafOfModules_map_map_map_apply N _ _ ((proEtaleBaseChange j').map
+    ((proEtaleBaseChange g).map ((MorphismProperty.Over.mapPullbackAdj @WeaklyEtale ⊤ j
+      (inferInstance : WeaklyEtale j) trivial).counit.app V))) x
+
 /-- Transposed to direct images, underived open base change is the pasting of the composition
 comparisons of direct images. On sections over `V`, both sides are restriction along the
 canonical identification of the iterated fiber products `V ×_Z U ×_U U'` and
@@ -723,7 +956,41 @@ private theorem cbcRightExchange_mate_core [IsOpenImmersion j] [IsOpenImmersion 
       (pbcActualModuleDirectCompIso j' g d).hom ≫
         eqToHom (congrArg (fun m ↦ completedModuleDirectImage m d) sq.w.symm) ≫
         (pbcActualModuleDirectCompIso gu j d).inv := by
-  sorry
+  -- Retyped with `pbcActualModulePush` throughout: the kernel checks the sectionwise
+  -- comparison cheaply only when both sides name the direct images in the same way.
+  have key : @Eq (pbcActualModulePush j' d ⋙ pbcActualModulePush g d ⟶
+        pbcActualModulePush gu d ⋙ pbcActualModulePush j d)
+      (mateEquiv (cbcRestrictionAdjunction d j') (cbcRestrictionAdjunction d j)
+        (cbcRightExchange d sq))
+      ((pbcActualModuleDirectCompIso j' g d).hom ≫
+        eqToHom (congrArg (fun m ↦ completedModuleDirectImage m d) sq.w.symm) ≫
+        (pbcActualModuleDirectCompIso gu j d).inv) := by
+    apply NatTrans.ext
+    funext N
+    apply SheafOfModules.hom_ext
+    apply PresheafOfModules.hom_ext
+    intro ⟨V⟩
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro x
+    have hμρ : (MorphismProperty.Over.mapPullbackAdj @WeaklyEtale ⊤ j'
+          (inferInstance : WeaklyEtale j') trivial).unit.app
+            ((proEtaleBaseChange gu).obj ((proEtaleBaseChange j).obj V)) ≫
+        (proEtaleBaseChange j').map ((MorphismProperty.Over.pullbackMapComparison
+          (cbcOpenWeaklyEtale j sq.isOpenImmersion) (cbcOpenWeaklyEtale j' sq.isOpenImmersion')
+            sq.toCommSq).app ((proEtaleBaseChange j).obj V)) ≫
+        (proEtaleBaseChange j').map ((proEtaleBaseChange g).map
+          ((MorphismProperty.Over.mapPullbackAdj @WeaklyEtale ⊤ j
+            (inferInstance : WeaklyEtale j) trivial).counit.app V)) =
+        (MorphismProperty.Over.pullbackComp gu j).inv.app V ≫
+          (MorphismProperty.Over.pullbackCongr sq.w.symm.symm).hom.app V ≫
+            (MorphismProperty.Over.pullbackComp j' g).hom.app V := by
+      exact mapPullbackAdj_pullbackMapComparison_paste _ _ sq.toCommSq V
+    exact (cbcRightExchange_mate_apply d sq N V x).trans
+      ((congrArg (fun f : (proEtaleBaseChange gu).obj ((proEtaleBaseChange j).obj V) ⟶
+          (proEtaleBaseChange j').obj ((proEtaleBaseChange g).obj V) ↦ N.val.map f.op x) hμρ).trans
+        (pbcActualModuleDirectCompIso_paste_apply d gu j j' g sq.w.symm N V x).symm)
+  exact key
 
 /-- Underived open base change, transposed to direct images, is the pasting of the
 composition comparisons of direct images. -/
