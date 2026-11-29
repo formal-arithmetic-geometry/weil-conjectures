@@ -198,7 +198,6 @@ private theorem coneAugmentations {A : Type*} [Category* A] [Abelian A]
       CochainComplex.mappingCone.inr_f_snd_v_assoc]
 
 attribute [local irreducible] completedIntegralCoefficientSheafUnrestricted
-  unrestrictedIntegralReductionExistence
 
 private theorem levelAugmentation
     (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
