@@ -46,9 +46,8 @@ attribute [local instance 5000] WeilConjectures.integralTowerHasDerivedCategory
 open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Scheme
 universe u
 namespace WeilConjectures
-attribute [local irreducible] completedAdicChangeData
-  completedIntegralCommRingSheafUnrestricted completedIntegralCoefficientSheafUnrestricted
-  pbcComplexCounit completedScalarCounit
+attribute [local irreducible] completedIntegralCommRingSheafUnrestricted
+  completedIntegralCoefficientSheafUnrestricted pbcComplexCounit completedScalarCounit
 
 attribute [local instance 100000] PurCompactSupport.coefficientSiteSmall
   PurCompactSupport.coefficientRingSheafify PurCompactSupport.coefficientAbSheafify
