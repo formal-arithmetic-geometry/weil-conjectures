@@ -6,6 +6,8 @@ Authors: Claude
 module
 
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothTensorCompositionEquation
+public import WeilConjectures.CategoryTheory.Adjunction.ConjugateRightAdjointUniq
+public import WeilConjectures.CategoryTheory.Monoidal.BraidedTwistTensor
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.CanonicalPurityBaseChange
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.Trace
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.TraceDiagonal.Basic
@@ -39,7 +41,7 @@ Writing `γ_h(K) = θ_{h,K} ∘ (Lh^* K ⊗ θ_h⁻¹)` through the twist reasso
 `AlgebraicGeometry.Etale.canonicalSmoothPurityMap_comp` follows from the compatibility of the
 orientations with composition, from the composition law of the canonical tensor maps
 `θ_{h,K} : ω_h ⊗ᴸ Lh^* K ⟶ Rh^! K`
-(`AlgebraicGeometry.ProEtale.dualizingComplexTensorMap_comp_rightDerivedLowerShriekCompIso`), and
+(`AlgebraicGeometry.dualizingComplexTensorMap_comp_rightDerivedLowerShriekCompIso`), and
 from the coherence of the twist reassociation with the additivity of the twists
 (`AlgebraicGeometry.Etale.twistShiftTwistShiftIso_hom_comp_twistShiftObjIso_hom`).
 
@@ -60,50 +62,7 @@ open scoped CategoryTheory.Functor
 attribute [local instance high] SymmetricCategory.toBraidedCategory
 attribute [local instance] DerivedCategory.braidedCategory'
 
-namespace CategoryTheory.Adjunction
-
-/-- The isomorphism `Rg ⋙ Rf ≅ Rh` of right adjoints conjugate to `e : Lh ≅ Lf ⋙ Lg` is the
-inverse of the isomorphism `Rh ≅ Rg ⋙ Rf` induced by `e`. -/
-private lemma conjugateIsoEquiv_comp_hom_eq_rightAdjointUniq_inv {C D E : Type*} [Category* C]
-    [Category* D] [Category* E] {Lf : C ⥤ D} {Rf : D ⥤ C} (adjf : Lf ⊣ Rf) {Lg : D ⥤ E}
-    {Rg : E ⥤ D} (adjg : Lg ⊣ Rg) {Lh : C ⥤ E} {Rh : E ⥤ C} (adjh : Lh ⊣ Rh)
-    (e : Lh ≅ Lf ⋙ Lg) :
-    (conjugateIsoEquiv (adjf.comp adjg) adjh e).hom =
-      (rightAdjointUniq (adjh.ofNatIsoLeft e) (adjf.comp adjg)).inv := by
-  ext K
-  apply ext_of_comp_counit (adj := adjh)
-  have h := rightAdjointUniq_ofNatIsoLeft_comp_counit adjf adjg adjh e K
-  rw [conjugateIsoEquiv_apply_hom, conjugateEquiv_counit, Adjunction.comp_counit_app]
-  rw [← cancel_epi (Lh.map ((rightAdjointUniq (adjh.ofNatIsoLeft e) (adjf.comp adjg)).hom.app K)),
-    ← Lh.map_comp_assoc, ← NatTrans.comp_app, Iso.hom_inv_id, NatTrans.id_app, Lh.map_id,
-    Category.id_comp]
-  rw [← cancel_epi (e.inv.app _), ← h]
-  erw [e.hom.naturality_assoc]
-  simp
-
-end CategoryTheory.Adjunction
-
 namespace AlgebraicGeometry.Etale
-
-section Generic
-
-variable {C : Type*} [Category* C] [MonoidalCategory C] [BraidedCategory C]
-
-/-- The composite `T V ⟶ V ⊗ U ⟶ V ⊗ ω ⟶ ω ⊗ V` is natural in `V`. -/
-private lemma twistTensor_naturality {T : C ⥤ C} {U ω : C} (r : ∀ V, T.obj V ⟶ V ⊗ U)
-    (hr : ∀ {V V'} (v : V ⟶ V'), T.map v ≫ r V' = r V ≫ v ▷ U) (ξ : U ⟶ ω)
-    {V V' : C} (v : V ⟶ V') :
-    T.map v ≫ r V' ≫ V' ◁ ξ ≫ (β_ V' ω).hom = (r V ≫ V ◁ ξ ≫ (β_ V ω).hom) ≫ ω ◁ v := by
-  rw [reassoc_of% (hr v), ← whisker_exchange_assoc, BraidedCategory.braiding_naturality_left]
-  simp only [Category.assoc]
-
-/-- Postcomposing `T ⟶ V ⊗ U ⟶ V ⊗ ω ⟶ ω ⊗ V` with `ψ ▷ V` replaces `ξ` by `ξ ≫ ψ`. -/
-private lemma twistTensor_comp {U ω ω' : C} {V T : C} (r : T ⟶ V ⊗ U) (ξ : U ⟶ ω) (ψ : ω ⟶ ω') :
-    (r ≫ V ◁ ξ ≫ (β_ V ω).hom) ≫ ψ ▷ V = r ≫ V ◁ (ξ ≫ ψ) ≫ (β_ V ω').hom := by
-  rw [Category.assoc, Category.assoc, ← BraidedCategory.braiding_naturality_right,
-    whiskerLeft_comp_assoc]
-
-end Generic
 
 section PullbackTwist
 
@@ -146,43 +105,6 @@ private lemma leftDerivedUpperStar_map_twistTensor (m : ℤ)
   rfl
 
 end PullbackTwist
-
-section Braid
-
-variable {C : Type*} [Category* C] [MonoidalCategory C] [BraidedCategory C]
-
-/-- A form of the Yang--Baxter equation. -/
-@[reassoc]
-private lemma braid_aux (W A B : C) :
-    (α_ W A B).inv ≫ (β_ W A).hom ▷ B ≫ (β_ (A ⊗ W) B).hom ≫ (α_ B A W).inv =
-      W ◁ (β_ A B).hom ≫ (β_ W (B ⊗ A)).hom := by
-  rw [BraidedCategory.braiding_tensor_left_hom, BraidedCategory.braiding_tensor_right_hom]
-  rw [← cancel_mono (α_ B A W).hom]
-  simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
-  exact BraidedCategory.yang_baxter W A B
-
-/-- The algebra behind `AlgebraicGeometry.Etale.twistShiftTwistShiftIso_inv_comp_twistTensor`:
-pulling `W` out of two successive twists. -/
-private lemma twistTensor_twistTensor_aux {Td : C ⥤ C} {Ud Ue Ude W ω' ωf S Te : C}
-    (rD : ∀ V, Td.obj V ⟶ V ⊗ Ud) (hrD : ∀ {V V'} (v : V ⟶ V'), Td.map v ≫ rD V' = rD V ≫ v ▷ Ud)
-    (σ : S ⟶ Td.obj Te) (rE : Te ⟶ W ⊗ Ue) (rDE : S ⟶ W ⊗ Ude) (ζ : Ude ⟶ Ue ⊗ Ud)
-    (hTW : σ ≫ Td.map rE ≫ rD (W ⊗ Ue) = rDE ≫ W ◁ ζ ≫ (α_ W Ue Ud).inv)
-    (χ : Ue ⟶ ω') (ξ : Ud ⟶ ωf) :
-    σ ≫ Td.map (rE ≫ W ◁ χ ≫ (β_ W ω').hom) ≫ rD (ω' ⊗ W) ≫ (ω' ⊗ W) ◁ ξ ≫
-        (β_ (ω' ⊗ W) ωf).hom ≫ (α_ ωf ω' W).inv =
-      rDE ≫ W ◁ (ζ ≫ (β_ Ue Ud).hom ≫ (ξ ⊗ₘ χ)) ≫ (β_ W (ωf ⊗ ω')).hom := by
-  rw [BraidedCategory.braiding_naturality_right, Td.map_comp, Td.map_comp]
-  simp only [Category.assoc]
-  rw [reassoc_of% (hrD (χ ▷ W)), ← whisker_exchange_assoc,
-    BraidedCategory.braiding_naturality_left_assoc, associator_inv_naturality_middle,
-    BraidedCategory.braiding_naturality_right_assoc, associator_inv_naturality_left_assoc,
-    reassoc_of% (hrD (β_ W Ue).hom), reassoc_of% hTW, reassoc_of% (braid_aux W Ue Ud)]
-  rw [← comp_whiskerRight, ← MonoidalCategory.tensorHom_def,
-    ← BraidedCategory.braiding_naturality_right,
-    whiskerLeft_comp, whiskerLeft_comp]
-  simp only [Category.assoc]
-
-end Braid
 
 section Twist
 
@@ -233,8 +155,8 @@ private lemma twistShiftTwistShiftIso_inv_comp_twistTensor (d e : ℤ)
     erw [← whiskerLeft_comp_assoc]
     simp
   rw [← Category.assoc (eqToHom h)]
-  refine twistTensor_twistTensor_aux _ (fun v ↦ twistShiftObjIso_hom_naturality Λ d v) _ _ _ _
-    ?_ χ ξ
+  refine BraidedCategory.twistTensor_twistTensor _
+    (fun v ↦ twistShiftObjIso_hom_naturality Λ d v) _ _ _ _ ?_ χ ξ
   simp only [Category.assoc]
   rw [hTW', Iso.inv_hom_id_assoc, reassoc_of% (eqToHom_comp_twistShiftObjIso_hom Λ X
     (add_comm d e) W h), whiskerLeft_comp_assoc, whiskerLeft_comp_assoc, whiskerLeft_comp_assoc]
@@ -273,9 +195,7 @@ inverse of the canonical orientation `θ_{f ≫ g} : ω_{f ≫ g} ≅ Λ_X(d + e
 of the tensor product of `θ_f⁻¹` and of the pullback of `θ_g⁻¹`, of the canonical tensor map
 `θ_{f, ω_g}` (`AlgebraicGeometry.Etale.dualizingComplexTensorMap`) and of the composition
 isomorphism `Rf^! Rg^! ≅ R(f ≫ g)^!` conjugate to
-`AlgebraicGeometry.Etale.rightDerivedLowerShriekCompIso`. The first identification comes from the
-additivity of the twists (`AlgebraicGeometry.Etale.twistShiftTwistShiftIso`), the twist
-reassociation and the symmetry. -/
+`AlgebraicGeometry.Etale.rightDerivedLowerShriekCompIso`. -/
 theorem dualizingComplexTwistShiftIso_comp :
     (dualizingComplexTwistShiftIso Λ (f ≫ g) (d + e) aZ).inv =
       (eqToHom (by rw [add_comm]) :
@@ -325,7 +245,7 @@ private lemma canonicalSmoothPurityMap_comp_aux₁
       dualizingComplexTensorMap Λ (f ≫ g) K := by
   have : QuasiCompact f := HasCompactification.quasiCompact_of_locallyOfFiniteType f aY
   have : QuasiCompact g := HasCompactification.quasiCompact_of_locallyOfFiniteType g aZ
-  have hc := ProEtale.dualizingComplexTensorMap_comp_rightDerivedLowerShriekCompIso Λ f g K
+  have hc := dualizingComplexTensorMap_comp_rightDerivedLowerShriekCompIso Λ f g K
   have h1 := canonicalSmoothPurityMap_naturality Λ f d aY (dualizingComplexTensorMap Λ g K)
   have h2 := lowerShriekRightAdjointUnitTensorMap_naturality (rightDerivedUpperShriekAdjunction Λ f)
     (dualizingComplexTensorMap Λ g K)
@@ -344,7 +264,7 @@ private lemma canonicalSmoothPurityMap_comp_aux₁
   simp only [← whiskerLeft_comp_assoc, Category.assoc, Iso.inv_hom_id_app] at h4
   erw [whiskerLeft_id, Category.id_comp, Iso.hom_inv_id_assoc] at h4
   conv_lhs => erw [← h4]
-  have h5 := twistTensor_naturality (T := twistShift Λ X d)
+  have h5 := BraidedCategory.twistTensor_naturality (T := twistShift Λ X d)
     (fun V ↦ (twistShiftObjIso Λ X d V).hom) (fun v ↦ twistShiftObjIso_hom_naturality Λ d v)
     (dualizingComplexTwistShiftIso Λ f d aY).inv
     (leftDerivedUpperStarTensorIso _ f (dualizingComplex Λ g)
@@ -400,7 +320,7 @@ private lemma canonicalSmoothPurityMap_comp_aux₂
   conv_lhs => rw [← Functor.map_comp_assoc, Iso.inv_hom_id, CategoryTheory.Functor.map_id,
     Category.id_comp, associator_inv_naturality_right_assoc]
   conv_lhs => erw [reassoc_of% h7]
-  rw [reassoc_of% (twistTensor_naturality (T := twistShift Λ X (d + e : ℤ))
+  rw [reassoc_of% (BraidedCategory.twistTensor_naturality (T := twistShift Λ X (d + e : ℤ))
     (fun V ↦ (twistShiftObjIso Λ X (d + e : ℤ) V).hom)
     (fun v ↦ twistShiftObjIso_hom_naturality Λ _ v) _
     ((leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) f g).app K).hom)]

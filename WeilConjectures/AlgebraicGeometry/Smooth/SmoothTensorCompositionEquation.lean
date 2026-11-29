@@ -805,6 +805,12 @@ theorem smoothTensorCompositionEquation
 
 end
 
+end AlgebraicGeometry.ProEtale
+
+namespace AlgebraicGeometry.Etale
+
+open ProEtale
+
 open HasCompactification in
 private theorem rightDerivedLowerShriekProjectionCompCompatible
     (A : Type (u + 1)) [CommRing A] [Finite A]
@@ -882,4 +888,4 @@ theorem dualizingComplexTensorMap_comp_rightDerivedLowerShriekCompIso
       (rightDerivedLowerShriekProjectionCompCompatible A f g)
       (Etale.projectionMapAssociativity A f) K
 
-end AlgebraicGeometry.ProEtale
+end AlgebraicGeometry.Etale

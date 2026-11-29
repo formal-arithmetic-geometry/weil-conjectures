@@ -14192,6 +14192,7 @@ public import WeilConjectures.CategoryTheory.Adjunction.ConjugateCounit
 public import WeilConjectures.CategoryTheory.Adjunction.ConjugateHomEquiv
 public import WeilConjectures.CategoryTheory.Adjunction.ConjugateIsoComp
 public import WeilConjectures.CategoryTheory.Adjunction.ConjugatePaste
+public import WeilConjectures.CategoryTheory.Adjunction.ConjugateRightAdjointUniq
 public import WeilConjectures.CategoryTheory.Adjunction.Derived.DerivedAdjointCochainCounit
 public import WeilConjectures.CategoryTheory.Adjunction.Derived.DerivedAdjunctionSingleZero
 public import WeilConjectures.CategoryTheory.Adjunction.Derived.DerivedForgetMate
@@ -15569,6 +15570,7 @@ public import WeilConjectures.CategoryTheory.ModuleSheafificationRestriction
 public import WeilConjectures.CategoryTheory.Mon.FilteredRingObjectCoconeColimit
 public import WeilConjectures.CategoryTheory.Monoidal.Braided.Adjunction
 public import WeilConjectures.CategoryTheory.Monoidal.BraidedLocalizationSquare
+public import WeilConjectures.CategoryTheory.Monoidal.BraidedTwistTensor
 public import WeilConjectures.CategoryTheory.Monoidal.BraidingSelfTrivial
 public import WeilConjectures.CategoryTheory.Monoidal.BraidingShiftAux
 public import WeilConjectures.CategoryTheory.Monoidal.ClassTransport
