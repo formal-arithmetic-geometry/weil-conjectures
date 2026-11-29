@@ -177,7 +177,9 @@ theorem torAmplitudeIn_derivedHom
       (hK.mapDerivedCategory_upperStar (U i).ι) hKt'
       (hM.mapDerivedCategory_upperStar (U i).ι) hMt').2
 
-omit [Finite Λ] [HasInvertibleExponent Λ X] in
+-- `aX` and the coefficient hypotheses are part of the setting, unused by the proof
+set_option linter.unusedSectionVars false in
+include aX in
 /-- **Internal Hom with finite Tor amplitude, dualizable case.** If `K` is dualizable with Tor
 amplitude in `[a, b]` and `M` has Tor amplitude in `[c, d]`, then `RHom(K, M)` has Tor amplitude
 in the sharper interval `[c - b, d - a]`. This fails without dualizability: for the origin
