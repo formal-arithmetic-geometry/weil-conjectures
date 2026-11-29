@@ -5,9 +5,14 @@ Authors: Claude
 -/
 module
 
+public import WeilConjectures.CategoryTheory.Abelian.CokernelEndPowTowerIsLimit
+public import WeilConjectures.CategoryTheory.Abelian.CokernelEndPowTowerLimits
+public import WeilConjectures.CategoryTheory.ModuleObjects.FreeSMulNatTrans
 public import WeilConjectures.ConstructibleSheaf.Defs
 public import WeilConjectures.SixFunctors.ProEtale.Comparison.Defs
+public import WeilConjectures.SixFunctors.ProEtale.IsLimitOfCover
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.LisseLatticeEmbedding
+public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.PadicIntegersSmulRegularLimit
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.UniformizerReduction
 
 /-!
@@ -68,6 +73,27 @@ theorem exists_isFiniteLocallyConstantSheaf_iso_of_isLocallyFree {X : Scheme.{u}
         ((cokernelEndPowTower (padicIntegersSmul ϖ M)).obj (op n)).X) := by
   sorry
 
+/-- For `f` weakly étale, the regular module over `f^* 𝒪_{E,X}` is the limit of its reductions
+modulo the powers of the pulled back constant section `ϖ`. -/
+noncomputable def isLimitCokernelEndPowTowerConeSmulRegularUpperStar {X U : Scheme.{u}}
+    (f : U ⟶ X) [WeaklyEtale f] (ϖ : integers ℓ E.1)
+    (hϖ : IsLocalRing.maximalIdeal (integers ℓ E.1) = Ideal.span {ϖ}) :
+    IsLimit (cokernelEndPowTowerCone (End.of ((Mod.smulNatTrans
+      (Functor.LaxMonoidal.ε (ProEtale.upperStar Ab.{u + 1} f) ≫
+        (ProEtale.upperStar Ab.{u + 1} f).map (padicIntegersConstSectionRingHom ℓ E X ϖ).hom)).app
+      (Mod.regular ((ProEtale.upperStar Ab.{u + 1} f).obj
+        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)))))) := by
+  set F := ProEtale.upperStar Ab.{u + 1} f
+  set R := condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X
+  set t := (padicIntegersConstSectionRingHom ℓ E X ϖ).hom
+  refine isLimitOfReflects (Mod.forget (F.obj R))
+    ((isLimitCokernelEndPowTowerConeMapEquiv (Mod.forget (F.obj R)) _).symm ?_)
+  change IsLimit (cokernelEndPowTowerCone (A := F.obj R) (End.of (Mod.globalSmul
+    (Functor.LaxMonoidal.ε F ≫ F.map t) (Mod.regular (F.obj R)))))
+  rw [Mod.globalSmul_regular_obj F t]
+  exact (isLimitCokernelEndPowTowerConeMapEquiv F _)
+    (isLimitOfPreserves F (isLimitCokernelEndPowTowerConeGlobalSmulRegular X ϖ hϖ))
+
 /-- **A locally free `𝒪_{E,X}`-module is the limit of its reductions.** For a uniformiser `ϖ` of
 `𝒪_E`, the cone of the projections `M ⟶ M/ϖⁿM` is a limit cone. -/
 theorem isLimit_cokernelEndPowTowerCone_of_isLocallyFree {X : Scheme.{u}}
@@ -76,7 +102,39 @@ theorem isLimit_cokernelEndPowTowerCone_of_isLocallyFree {X : Scheme.{u}}
     (hM : IsLocallyFree (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X) M)
     (ϖ : integers ℓ E.1) (hϖ : IsLocalRing.maximalIdeal (integers ℓ E.1) = Ideal.span {ϖ}) :
     Nonempty (IsLimit (cokernelEndPowTowerCone (padicIntegersSmul ϖ M))) := by
-  sorry
+  set R := condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X
+  set t := (padicIntegersConstSectionRingHom ℓ E X ϖ).hom
+  obtain ⟨𝒰, h𝒰⟩ := hM
+  suffices h : Nonempty (IsLimit (cokernelEndPowTowerCone (A := M.X)
+      (End.of (Mod.globalSmul t M)))) by
+    obtain ⟨h⟩ := h
+    exact ⟨isLimitOfReflects (Mod.forget R)
+      ((isLimitCokernelEndPowTowerConeMapEquiv (Mod.forget R) (padicIntegersSmul ϖ M)).symm h)⟩
+  refine nonempty_isLimit_of_cover _ 𝒰 fun i ↦ ?_
+  have : WeaklyEtale (𝒰.f i) :=
+    Scheme.proetalePrecoverage_le_precoverage_weaklyEtale _ 𝒰.mem₀ (.mk i)
+  set F := ProEtale.upperStar Ab.{u + 1} (𝒰.f i)
+  set s := Functor.LaxMonoidal.ε F ≫ F.map t
+  obtain ⟨n, ⟨e⟩⟩ := h𝒰 i
+  refine ⟨(isLimitCokernelEndPowTowerConeMapEquiv F _).symm ?_⟩
+  change IsLimit (cokernelEndPowTowerCone (A := F.obj M.X) (End.of (F.map (Mod.globalSmul t M))))
+  rw [← Mod.globalSmul_mapMod F t M]
+  refine isLimitCokernelEndPowTowerConeOfIso ((Mod.forget _).mapIso e.symm)
+    (End.of (Mod.globalSmul s (Mod.finiteFree (F.obj R) n))) _ ?_ ?_
+  · simp only [Mod.globalSmul_eq_smulHom]
+    exact Mod.smulHom_naturality s e.inv
+  · have hP : IsLimit (cokernelEndPowTowerCone
+        (End.of ((Mod.smulNatTrans s).app (Mod.finiteFree (F.obj R) n)))) := by
+      rw [Mod.smulNatTrans_app_finiteFree]
+      exact isLimitCokernelEndPowTowerConeBiproductMap _ _ fun _ ↦
+        isLimitCokernelEndPowTowerConeSmulRegularUpperStar (𝒰.f i) ϖ hϖ
+    have : PreservesLimitsOfShape ℕᵒᵖ
+        (Mod.forget (D := Sheaf (Scheme.ProEt.topology (𝒰.X i)) Ab.{u + 1}) (F.obj R)) :=
+      inferInstance
+    have h := isLimitOfPreserves
+      (Mod.forget (D := Sheaf (Scheme.ProEt.topology (𝒰.X i)) Ab.{u + 1}) (F.obj R)) hP
+    have h3 := (isLimitCokernelEndPowTowerConeMapEquiv _ _) h
+    exact h3
 
 /-- **Lattices of lisse `E`-modules on connected normal schemes.** Let `X` be a connected Noetherian
 scheme whose local rings are integrally closed domains and `E/ℚ_ℓ` finite. Every lisse (locally
