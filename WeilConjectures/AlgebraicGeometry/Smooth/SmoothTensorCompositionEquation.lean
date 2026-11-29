@@ -8,6 +8,7 @@ module
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekCanonicalMaps
 public import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekComposition
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.TraceDiagonal.Basic
 import WeilConjectures.AlgebraicGeometry.CompactificationProjectionComposition
 import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekProjection
 import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekComposition
@@ -803,5 +804,82 @@ theorem smoothTensorCompositionEquation
       (Etale.projectionMapAssociativity A f) K
 
 end
+
+open HasCompactification in
+private theorem rightDerivedLowerShriekProjectionCompCompatible
+    (A : Type (u + 1)) [CommRing A] [Finite A]
+    {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z)
+    [HasCompactification f] [HasCompactification g] [HasCompactification (f ≫ g)]
+    [QuasiCompact f] [QuasiCompact (f ≫ g)] :
+    etaleProjectionCompatible (ModuleCat.{u + 1} A) f g
+      (Etale.rightDerivedLowerShriekCompIso A f g) := by
+  -- The compactifications are not `let`-bound: the kernel is slow on the `let` version.
+  have h := etaleProjectionTransport (ModuleCat.{u + 1} A) f g
+    ((compactification (f ≫ g)).ofComp (compactification g)).restrict (compactification g)
+    ((compactification g).comp ((compactification (f ≫ g)).ofComp (compactification g)))
+    (Etale.rightDerivedLowerShriekIso A
+      ((compactification (f ≫ g)).ofComp (compactification g)).restrict) (Iso.refl _)
+    (Etale.rightDerivedLowerShriekIso A
+      ((compactification g).comp ((compactification (f ≫ g)).ofComp (compactification g))))
+    (Etale.rightDerivedLowerShriekOfCompactificationCompIso A (compactification g)
+      ((compactification (f ≫ g)).ofComp (compactification g)))
+    (Etale.projectionMapOfCompactification_rightDerivedLowerShriekIso A
+      ((compactification (f ≫ g)).ofComp (compactification g)).restrict)
+    (fun M N ↦ by simp [Etale.projectionMap])
+    (Etale.projectionMapOfCompactification_rightDerivedLowerShriekIso A
+      ((compactification g).comp ((compactification (f ≫ g)).ofComp (compactification g))))
+    (Etale.projectionMapOfCompactification_tower_comp A f g (compactification g)
+      ((compactification (f ≫ g)).ofComp (compactification g)))
+  unfold etaleProjectionCompatible at h ⊢
+  refine ⟨fun M N ↦ ?_⟩
+  have hc := h.comp M N
+  simp only [Iso.trans_hom, Iso.symm_hom, Functor.isoWhiskerLeft_hom, Iso.refl_hom,
+    Functor.whiskerLeft_id', Category.comp_id] at hc
+  exact hc
+
+/-- **Composition of the canonical tensor maps**, through the composition isomorphism
+`R(f ≫ g)_! ≅ Rf_! ⋙ Rg_!` (`AlgebraicGeometry.Etale.rightDerivedLowerShriekCompIso`) and the
+induced isomorphism `R(f ≫ g)^! ≅ Rg^! ⋙ Rf^!` of right adjoints: the canonical map
+`θ_{f ≫ g, K}`, precomposed with `θ_{f, ω_g} : ω_f ⊗ᴸ Lf^* ω_g ⟶ ω_{f ≫ g}`, is `θ_{f, Rg^! K}`
+after `Lf^* θ_{g, K}`. -/
+theorem dualizingComplexTensorMap_comp_rightDerivedLowerShriekCompIso
+    (A : Type (u + 1)) [CommRing A] [Finite A]
+    {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z)
+    [HasCompactification f] [HasCompactification g] [HasCompactification (f ≫ g)]
+    [QuasiCompact f] [QuasiCompact (f ≫ g)]
+    (K : Etale.DerivedCategoryModule A Z) :
+    (Etale.dualizingComplexTensorMap A f (Etale.dualizingComplex A g) ≫
+      (Adjunction.rightAdjointUniq
+        ((Etale.rightDerivedUpperShriekAdjunction A (f ≫ g)).ofNatIsoLeft
+          (Etale.rightDerivedLowerShriekCompIso A f g))
+        ((Etale.rightDerivedUpperShriekAdjunction A f).comp
+          (Etale.rightDerivedUpperShriekAdjunction A g))).inv.app (𝟙_ _)) ▷
+        (Etale.upperStar (ModuleCat.{u + 1} A) (f ≫ g)).leftDerivedFunctor.obj K ≫
+      Etale.dualizingComplexTensorMap A (f ≫ g) K ≫
+        (Adjunction.rightAdjointUniq
+          ((Etale.rightDerivedUpperShriekAdjunction A (f ≫ g)).ofNatIsoLeft
+            (Etale.rightDerivedLowerShriekCompIso A f g))
+          ((Etale.rightDerivedUpperShriekAdjunction A f).comp
+            (Etale.rightDerivedUpperShriekAdjunction A g))).hom.app K =
+      (α_ (Etale.dualizingComplex A f)
+        ((Etale.upperStar (ModuleCat.{u + 1} A) f).leftDerivedFunctor.obj
+          (Etale.dualizingComplex A g))
+        ((Etale.upperStar (ModuleCat.{u + 1} A) (f ≫ g)).leftDerivedFunctor.obj K)).hom ≫
+      (Etale.dualizingComplex A f) ◁
+        (((Etale.upperStar (ModuleCat.{u + 1} A) f).leftDerivedFunctor.obj
+          (Etale.dualizingComplex A g)) ◁
+            (Etale.leftDerivedUpperStarComp (ModuleCat.{u + 1} A) f g).hom.app K ≫
+          (Etale.leftDerivedUpperStarTensorIso (ModuleCat.{u + 1} A) f
+            (Etale.dualizingComplex A g)
+            ((Etale.upperStar (ModuleCat.{u + 1} A) g).leftDerivedFunctor.obj K)).inv ≫
+          (Etale.upperStar (ModuleCat.{u + 1} A) f).leftDerivedFunctor.map
+            (Etale.dualizingComplexTensorMap A g K)) ≫
+      Etale.dualizingComplexTensorMap A f
+        ((Etale.rightDerivedUpperShriek A g).obj K) := by
+  set_option maxRecDepth 2000 in
+    exact unitCompositionEtale A f g
+      (Etale.rightDerivedLowerShriekCompIso A f g)
+      (rightDerivedLowerShriekProjectionCompCompatible A f g)
+      (Etale.projectionMapAssociativity A f) K
 
 end AlgebraicGeometry.ProEtale
