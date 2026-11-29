@@ -103,6 +103,7 @@ theorem IsDualizable.shift_padicIntegers {L : Dᵇc(X.left)⟦Profinite.padicInt
   exact IsDualizable.tensorObj (IsDualizable.of_iso ((shiftFunctorZero _ ℤ).app L).symm hL)
     (isDualizable_shift_unit_padicIntegers ℓ E X n)
 
+omit [Fact (ringChar k).Prime] in
 /-- The shifted integral Tate twists `𝒪_{E,X}(d)[n]` are dualizable in `Dᵇc(X)⟦𝒪_E⟧`. -/
 theorem isDualizable_shift_integralTateTwistBoundedConstructible [NeZero (ℓ : k)] (d : ℕ)
     (n : ℤ) :

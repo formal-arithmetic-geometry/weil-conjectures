@@ -274,6 +274,7 @@ lemma ι_map_ihomComparison_upperStarOfMap_app {P : Over (Spec (.of k₁))}
   exact ObjectProperty.ihomComparison_monoidalLift_app_hom L((g)^*⟦𝐐⟧)
     (fun K ↦ boundedConstructible_leftDerivedUpperStar_obj_of_scheme _ g K.obj K.property) A B
 
+omit [Fact (ringChar k₁).Prime] [Fact (ringChar k₂).Prime] in
 /-- **Weakly étale pullback commutes with internal homs on bounded constructible complexes**: for
 a weakly étale `g : P' ⟶ P`, the duality map `g^* RHom(A, N) ⟶ RHom(g^* A, g^* N)` of `g^*` with
 the identity as dualizing map is invertible

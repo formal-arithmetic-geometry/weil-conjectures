@@ -72,6 +72,7 @@ theorem isIso_ihomComparison_boundedConstructibleExtendScalars
   exact Rationalization.isIso_mateEquiv_of_isLocalization (M := Submonoid.powers (ℓ : ℤ)) T T
     (ihom.adjunction A) (ihom.adjunction (T.obj A)) τ
 
+omit [Fact (ringChar k).Prime] in
 /-- For the coefficient map `E ⟶ ℚ̄_ℓ`. For
 bounded constructible `E`-complexes `A` and `B`, the comparison
 `v_{A,B} : (RHom(A, B))_{ℚ̄_ℓ} ⟶ RHom(A_{ℚ̄_ℓ}, B_{ℚ̄_ℓ})`, the transpose of
@@ -82,6 +83,7 @@ theorem isIso_ihomComparison_constructibleToPadicAlgCl
     IsIso (Functor.LaxMonoidal.ihomComparison (constructibleToPadicAlgCl X.left ℓ E) A) :=
   isIso_ihomComparison_constructibleToPadicAlgCl_of_twoColimit ℓ X E A
 
+omit [Fact (ringChar k).Prime] in
 /-- **The internal Hom comparison for `𝒪_E ⟶ ℚ̄_ℓ` is an isomorphism**: the comparison of the
 composite extension of
 scalars `𝒪_E ⟶ E ⟶ ℚ̄_ℓ` is the composite of the comparisons. -/
