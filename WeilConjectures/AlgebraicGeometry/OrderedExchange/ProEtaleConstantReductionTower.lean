@@ -6,6 +6,7 @@ Authors: Bin Wu
 module
 
 public import WeilConjectures.AlgebraicGeometry.OrderedExchange.ProEtaleConstantReductionModels
+public import WeilConjectures.CategoryTheory.AdicSites.Morphism.CompletionMateComparisonExchange
 import WeilConjectures.AlgebraicGeometry.OrderedExchange.ConstantPerfectQuotientProjection
 import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
 
