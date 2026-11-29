@@ -470,6 +470,7 @@ private theorem abstract_commShift
     obtain ⟨Y, hY⟩ := hess X
     exact ⟨Y, eqToHom hY, inferInstance⟩)
 
+omit [IsAlgClosure (Padic l) Ω] in
 private theorem jCommShift (family : RationalFamily l Ω T stage)
     (b : ∀ {E L : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L),
       I l Ω T stage E ⋙ C l Ω T h ≅ U l Ω T h ⋙ I l Ω T stage L)
@@ -545,6 +546,7 @@ private theorem jTriangulated (family : RationalFamily l Ω T stage)
     (family.identity E) (family.shift_identity E) (stage E).exact
 
 
+omit [IsAlgClosure (Padic l) Ω] in
 /-- If the integral comparisons `b` are shift-compatible and the components of `j` on integral
 objects are the localized inverses of `b` followed by the inverse integral comparison, then
 `j h` and its inverse are shift-compatible and both endpoint functors of `j h` are exact. -/
