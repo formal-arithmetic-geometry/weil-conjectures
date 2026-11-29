@@ -41,6 +41,25 @@ The completed-membership predicate and pure-tensor and open/closed generators ar
 reused from `RationalStratumIntegralModelBasic`. All comparison maps below are fixed on
 fractions, including the separate open and closed maps.
 
+## Main statements
+
+* `hasNormalizedIntegralLocalization`: rationalization is the sequential colimit of
+  multiplication by the uniformizer.
+* `isContinuousConstructible_continuousModuleDirectImage`,
+  `isContinuousConstructible_continuousModuleExtensionByZero`: closed direct image and open
+  extension by zero preserve continuous constructibility.
+* `exists_isNormalizedClosedComparison`, `exists_isNormalizedOpenComparison`: rationalization
+  commutes with closed direct image and open extension by zero.
+* `integralPieceCompletionNormalization`: the combination of these statements for an integral
+  open/closed piece.
+
+## Implementation details
+
+`integralPieceCompletionNormalization` is assembled from the statements above and from
+`isCompletedModel_of_isContinuousConstructible`. The comparison for the piece is the open
+comparison followed by extension by zero of the closed comparison; its normalization on
+generators follows from `extensionByZero_map_generator`.
+
 ## References
 
 * Bhatt--Scholze, Lemma 6.8.2(2), Definition 6.8.10, Proposition 6.8.11(3), Lemma 6.8.13 and Remark
