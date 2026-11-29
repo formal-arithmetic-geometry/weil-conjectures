@@ -386,6 +386,47 @@ noncomputable def boundedConstructibleLowerShriek :
 
 end Shriek
 
+end UnitBallRingObj
+
+end AlgebraicGeometry.ProEtale.CondensedRing
+
+namespace AlgebraicGeometry.ProEtale.CondensedRing.UnitBallRingObj
+
+open Scheme
+
+variable (ℓ : ℕ) {k : Type u} [Field k] [Fact (ringChar k).Prime] {E : Type} [NormedField E]
+  (O : Subring E) (X : Over (Spec (.of k))) [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
+  [IsSeparated X.hom]
+
+-- The prime `ℓ` occurs only in the instance `NormedAlgebra ℚ_[ℓ] E`; it is found from the
+-- local instance `Fact ℓ.Prime`, so the synthesis order is not the default one.
+set_option synthInstance.checkSynthOrder false in
+/-- The bounded constructible complexes of `O`-sheaves form a monoidal subcategory of
+`D(Mod_{O_X})` for the derived tensor product: they contain the unit `O_X` and are
+stable under `- ⊗ᴸ -` (SGA 4½ [Th. finitude], 1.6; Bhatt–Scholze, Section 6.8). It is false for a
+general condensed ring: for `Λ = ℤ/4` on a geometric point of characteristic `3`,
+`Tor_i^{ℤ/4}(ℤ/2, ℤ/2) = ℤ/2` for all `i ≥ 0`. -/
+instance isMonoidal_boundedConstructible
+    [Fact ℓ.Prime] [NormedAlgebra ℚ_[ℓ] E] [FiniteDimensional ℚ_[ℓ] E]
+    [Fact (∀ x : E, x ∈ O ↔ ‖x‖ ≤ 1)] [Fact (ringChar k ≠ ℓ)] :
+    (boundedConstructible
+      (condensedRingObj (Profinite.continuousMapRingObj O) X.left)).IsMonoidal := by
+  refine { prop_unit := ?_, prop_tensor := ?_ }
+  · exact boundedConstructible_tensor_unit _ X
+  · intro K L hK hL
+    exact UnitBallRingObj.boundedConstructible_tensor_closure ℓ O K L hK hL
+
+end AlgebraicGeometry.ProEtale.CondensedRing.UnitBallRingObj
+
+namespace AlgebraicGeometry.ProEtale.CondensedRing
+
+open Scheme
+
+variable (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).Prime]
+  [Fact (ringChar k ≠ ℓ)]
+
+namespace UnitBallRingObj
+
 section TensorHom
 
 include ℓ k
@@ -397,22 +438,6 @@ include hE hO
 
 variable (X : Over (Spec (.of k))) [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
   [IsSeparated X.hom]
-
--- The prime `ℓ` occurs only in the instance `NormedAlgebra ℚ_[ℓ] E`; it is found from the
--- local instance `Fact ℓ.Prime`, so the synthesis order is not the default one.
-set_option synthInstance.checkSynthOrder false in
-/-- The bounded constructible complexes of `O`-sheaves form a monoidal subcategory of
-`D(Mod_{O_X})` for the derived tensor product: they contain the unit `O_X` and are
-stable under `- ⊗ᴸ -` (SGA 4½ [Th. finitude], 1.6; Bhatt–Scholze, Section 6.8). It is false for a
-general condensed ring: for `Λ = ℤ/4` on a geometric point of characteristic `3`,
-`Tor_i^{ℤ/4}(ℤ/2, ℤ/2) = ℤ/2` for all `i ≥ 0`. -/
-instance isMonoidal_boundedConstructible :
-    (boundedConstructible
-      (condensedRingObj (Profinite.continuousMapRingObj O) X.left)).IsMonoidal := by
-  refine { prop_unit := ?_, prop_tensor := ?_ }
-  · exact boundedConstructible_tensor_unit _ X
-  · intro K L hK hL
-    exact UnitBallRingObj.boundedConstructible_tensor_closure ℓ O K L hK hL
 
 omit [Fact (ringChar k).Prime] in
 /-- Internal Hom of two constructible `O̲`-sheaves in degree zero is bounded constructible, for the
@@ -437,6 +462,20 @@ theorem boundedConstructible_hom_single
     (boundedConstructible_singleFunctor_obj _ X.left 0 F hF)
     (boundedConstructible_singleFunctor_obj _ X.left 0 G hG)
 
+end TensorHom
+
+end UnitBallRingObj
+
+end AlgebraicGeometry.ProEtale.CondensedRing
+
+namespace AlgebraicGeometry.ProEtale.CondensedRing.UnitBallRingObj
+
+open Scheme
+
+variable (ℓ : ℕ) {k : Type u} [Field k] [Fact (ringChar k).Prime] {E : Type} [NormedField E]
+  (O : Subring E) (X : Over (Spec (.of k))) [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
+  [IsSeparated X.hom]
+
 -- The prime `ℓ` occurs only in the instance `NormedAlgebra ℚ_[ℓ] E`; it is found from the
 -- local instance `Fact ℓ.Prime`, so the synthesis order is not the default one.
 set_option synthInstance.checkSynthOrder false in
@@ -444,11 +483,36 @@ set_option synthInstance.checkSynthOrder false in
 `RHom(-, -)`, the internal hom of `D(Mod_{O_X})` (SGA 4½ [Th. finitude], 1.6;
 Bhatt–Scholze, Section 6.8). It is false for a general condensed ring: for `Λ = ℤ/4` on a geometric
 point of characteristic `3`, `Ext^i_{ℤ/4}(ℤ/2, ℤ/2) = ℤ/2` for all `i ≥ 0`. -/
-instance isMonoidalClosed_boundedConstructible :
+instance isMonoidalClosed_boundedConstructible
+    [Fact ℓ.Prime] [NormedAlgebra ℚ_[ℓ] E] [FiniteDimensional ℚ_[ℓ] E]
+    [Fact (∀ x : E, x ∈ O ↔ ‖x‖ ≤ 1)] [Fact (ringChar k ≠ ℓ)] :
     (boundedConstructible
       (condensedRingObj (Profinite.continuousMapRingObj O) X.left)).IsMonoidalClosed :=
   UnitBallRingObj.boundedConstructible_hom_closure X ℓ O
     (boundedConstructible_hom_single ℓ O X)
+
+end AlgebraicGeometry.ProEtale.CondensedRing.UnitBallRingObj
+
+namespace AlgebraicGeometry.ProEtale.CondensedRing
+
+open Scheme
+
+variable (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).Prime]
+  [Fact (ringChar k ≠ ℓ)]
+
+namespace UnitBallRingObj
+
+section TensorHom
+
+include ℓ k
+
+variable {E : Type} [NormedField E] [NormedAlgebra ℚ_[ℓ] E] [hE : FiniteDimensional ℚ_[ℓ] E]
+  (O : Subring E) [hO : Fact (∀ x : E, x ∈ O ↔ ‖x‖ ≤ 1)]
+
+include hE hO
+
+variable (X : Over (Spec (.of k))) [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
+  [IsSeparated X.hom]
 
 /-- The derived tensor product `- ⊗ᴸ - : Dᵇc(X)⟦O̲⟧ ⥤ Dᵇc(X)⟦O̲⟧ ⥤ Dᵇc(X)⟦O̲⟧` on bounded
 constructible complexes: the tensor product of the monoidal structure on the full
