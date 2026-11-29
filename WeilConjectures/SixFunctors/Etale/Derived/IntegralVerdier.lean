@@ -46,6 +46,13 @@ The double-dual morphism is written with `AlgebraicGeometry.Etale.derivedHom`
 (`AlgebraicGeometry.Etale.derivedHomDoubleDual`): stating results at a concrete coefficient ring
 through this constant keeps the instance-found monoidal closed structure out of their types (see
 `WeilConjectures.SixFunctors.Etale.Derived.TensorStructure`).
+
+Integral Verdier duality is reduced to the finite stage `Λ ⧸ (ϖ)` through the derived extension
+of scalars `Ψ = - ⊗ᴸ_Λ Λ ⧸ (ϖ)`. It is braided monoidal and commutes with internal homs, the
+quotient `Λ ⧸ (ϖ)` being a dualizable `Λ`-module; it carries `ω_X` to the dualizing complex over
+`Λ ⧸ (ϖ)`. So `Ψ δ_K` is the finite-stage double-dual map of `Ψ K`, an isomorphism by finite
+biduality, and `δ_K` is an isomorphism by derived Nakayama, both `K` and `𝔻_X 𝔻_X K` being
+derived complete.
 -/
 
 @[expose] public section
@@ -296,6 +303,7 @@ section Biduality
 attribute [local instance high] SymmetricCategory.toBraidedCategory
 attribute [local instance 20000] AlgebraicGeometry.Etale.sheafBraidedCategory
 
+/-- Extension of scalars of étale sheaves is compatible with the braidings. -/
 private lemma iv_sheafExtendScalars_map_braiding_hom_δ {Λ Λ' : Type (u + 1)} [CommRing Λ]
     [CommRing Λ'] (ρ : Λ →+* Λ') (X : Scheme.{u})
     (F G : Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)) :
