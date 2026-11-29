@@ -345,6 +345,7 @@ abbrev pbcQbarCategory := PbcFiniteStagePairCategory l Qbar T hDim.out hInv.out
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
 attribute [-instance] ULift.module in
+omit [IsAlgClosure ℚ_[l] Qbar] in
 /-- Coefficient transport is semilinear for the actual intermediate-field inclusions. -/
 theorem pbcQbarScalarCompatible :
     StageSystem.QbarScalarCompatible l Qbar (pbcScalarSystem l Qbar T hDim.out hInv.out) := by
