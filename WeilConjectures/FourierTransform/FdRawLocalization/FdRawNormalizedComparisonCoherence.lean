@@ -516,6 +516,7 @@ private theorem assoc_rightUnit {E L : Padic.FiniteCoefficientFields l Ω} (h : 
   eq_of_heq (assoc_rightUnit_heq l Ω T h K)
 
 
+omit [IsAlgClosure (Padic l) Ω] in
 /-- If the integral comparisons `b` satisfy the cocycle and unit equations and the components
 of `j` on integral objects are the localized inverses of `b` followed by the inverse integral
 comparison, then `j` has the identity value at `E ≤ E` and satisfies the three-field

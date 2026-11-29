@@ -93,6 +93,7 @@ private theorem gODcomp_fac
 variable [IsNoetherian T]
 
 omit [AlgebraicGeometry.IsNoetherian T] in
+omit [IsAlgClosure (Padic l) Ω] in
 private theorem oc_cocycle_hom {E L M : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L)
     (k : L ≤ M) (oh : FdOrdinaryScalarTransport l Ω T h) (ok : FdOrdinaryScalarTransport l Ω T k)
     (ohk : FdOrdinaryScalarTransport l Ω T (h.trans k))
