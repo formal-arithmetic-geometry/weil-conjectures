@@ -376,7 +376,7 @@ theorem exists_isHomotopyLimit_dualizing :
     obtain ⟨eU⟩ := iv_extend_constant S J hJ
     have hη := (isDerivedBaseChange_derivedExtendScalarsAdjunction_unit
       Ideal.Quotient.mk_surjective hker S (constantComplex Λ S)).comp_map_iso eU
-    obtain ⟨θ, hθ⟩ := (coefficientChangeCompatibility.reduction hϖ (n + 1)).rightDerivedUpperShriek
+    obtain ⟨θ, hθ⟩ := (reductionCompatibility hϖ (n + 1)).rightDerivedUpperShriek
       aX (constantComplex Λ S) (constantComplex (Λ ⧸ J) S) _ hη
     obtain ⟨eθ⟩ := iv_reduction_of_baseChange X J hJ hθ
     let er := (reductionModIdeal Λ X J).mapIso eω ≪≫ eθ
