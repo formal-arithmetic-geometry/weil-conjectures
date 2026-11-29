@@ -103,7 +103,7 @@ namespace WeilConjectures.StrictQuotient
 variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
   [Algebra ℚ_[l] E] [FiniteDimensional ℚ_[l] E]
 
-attribute [local irreducible] scalarReductionExistence scalarReductionDerivedExistence
+attribute [local irreducible]
   coefficientFiniteQuotientModel coefficientFiniteQuotientUnitSection
   SheafOfModules.monoidalCategory scalarReductionExtension
   coefficientFiniteQuotientExtension coefficientSequenceEvaluation

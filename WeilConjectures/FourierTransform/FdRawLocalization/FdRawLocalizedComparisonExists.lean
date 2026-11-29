@@ -42,13 +42,14 @@ variable (l : ℕ) [Fact l.Prime]
 
 attribute [local irreducible] HasDerivedCategory.standard
   FdOrdinaryScalarTransport.complex FdOrdinaryScalarTransport.completion
-  fdCoefficientTransportFactors pbcIntegralDatum completedAdicChangeData
+  fdCoefficientTransportFactors pbcIntegralDatum
   integralDetailedCoefficientComparison sfRationalTriangulationDatum
   sfRationalScalarExtension sfRationalScalarComp sfRationalScalarUnit
   GeneralAlgebraicallyClosedCoefficients.transition
   pbcScalarCommShift pbcRationalHasShift
   ScalarLocalization.composition ScalarLocalization.category
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem stageFactors (E : Padic.FiniteCoefficientFields l Ω) :
     sfRationalConstructibleLocalization l (pbcFiniteField.{u} l Ω E) T ⋙
         suppliedJ l Ω T stage E =

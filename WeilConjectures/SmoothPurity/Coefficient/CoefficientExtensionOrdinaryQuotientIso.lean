@@ -74,7 +74,6 @@ namespace WeilConjectures
 attribute [local irreducible] HasDerivedCategory.standard integralScalarReduction
   constantSheaf coefficientSequenceTransition coefficientSequenceEvaluation
   completedIntegralCoefficientSheafUnrestricted
-  scalarReductionExistence scalarReductionDerivedExistence unrestrictedIntegralReductionExistence
   coefficientFiniteQuotientExtension
   coefficientFiniteQuotientDerived
 section GenericAssociation

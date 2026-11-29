@@ -379,8 +379,7 @@ def commonSource {X Y : Scheme.{u}} (f : X ⟶ Y)
     (commonShiftedLine l Ω X d)).prod' (commonStageDerivedPullback l Ω f) ⋙
       commonStageDerivedTensor l Ω X
 
--- Keep the section instances as hypotheses of this public statement.
-set_option linter.unusedSectionVars false in
+omit [IsAlgClosure ℚ_[l] Ω] in
 /-- The least coefficient stage is contained in every finite stage. -/
 theorem base_le (L : Index l Ω) : Padic.finiteCoefficientBase l Ω ≤ L := by
   exact (bot_le : (⊥ : IntermediateField (Padic l) Ω) ≤ L.val)
@@ -521,7 +520,7 @@ attribute [local irreducible] TensorAugmentationNormalized
 
 section TensorAugmentationProof
 attribute [local irreducible] completedIntegralCommRingSheafUnrestricted
-  completedIntegralCoefficientSheafUnrestricted unrestrictedIntegralReductionExistence
+  completedIntegralCoefficientSheafUnrestricted
   coefficientTensorGenerator StrictTensorAugmentation.map integralOperationsTotalTensorSection
   unrestrictedIntegralTensorSection
 attribute [local implicit_reducible] coefficientTotalTensor
@@ -650,7 +649,7 @@ section TensorAugmentationIsoProof
 attribute [local irreducible] StrictTensorAugmentation.map
   IntegralOnSlice.roosUnit IntegralAmbient.tensorTowerIso
   completedIntegralCommRingSheafUnrestricted completedIntegralCoefficientSheafUnrestricted
-  unrestrictedIntegralReductionExistence coefficientTensorGenerator
+  coefficientTensorGenerator
   integralOperationsTotalTensorSection unrestrictedIntegralTensorSection
 attribute [local implicit_reducible] ordinaryTotal IntegralAmbient.tensorTower
 attribute [local irreducible] coefficientTotalTensor
