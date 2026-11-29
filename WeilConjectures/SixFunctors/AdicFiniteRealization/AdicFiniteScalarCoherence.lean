@@ -149,7 +149,7 @@ private theorem normalization_heq_three
   subst c'
   rfl
 
-omit dT iT in
+omit [AlgebraicGeometry.IsNoetherian T] dT iT in
 private theorem ambient_associator
     {E F G : Padic.FiniteCoefficientFields l (PadicAlgCl l)} (h : E ≤ F) (k : F ≤ G)
     (K : pbcIntegralStage l (PadicAlgCl l) T E) :
@@ -360,7 +360,7 @@ private theorem embedding_unit_mate
   rw [hu]
   exact HEq.rfl
 
-omit dT iT in
+omit [AlgebraicGeometry.IsNoetherian T] dT iT in
 private theorem ambient_unit (E : Padic.FiniteCoefficientFields l (PadicAlgCl l))
     (K : pbcAmbientStage l (PadicAlgCl l) T E) :
     HEq ((pbcAmbientScalarUnit l (PadicAlgCl l) T E).hom.app K)

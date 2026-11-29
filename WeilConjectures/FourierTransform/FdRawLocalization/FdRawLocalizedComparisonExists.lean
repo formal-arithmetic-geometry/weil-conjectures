@@ -128,6 +128,7 @@ private def rawIsoOriginal {E L : Padic.FiniteCoefficientFields l Ω} (h : E ≤
       Functor.associator _ _ _
   exact Localization.liftNatIso Q W _ _ _ _ e
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem rawIsoOriginal_app {E L : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L)
     (b : I l Ω T stage E ⋙ C l Ω T h ≅ U l Ω T h ⋙ I l Ω T stage L)
     (K : sfIntegralConstructibleCategory l (pbcFiniteField.{u} l Ω E) T) :
@@ -150,6 +151,7 @@ private theorem rawIsoOriginal_app {E L : Padic.FiniteCoefficientFields l Ω} (h
   rw [← Category.assoc]
   exact comp_eqToHom_heq _ _
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 /-- An integral comparison `b : I E ⋙ C h ≅ U h ⋙ I L` induces a rational comparison between
 rational scalar extension followed by the supplied rational functor at `L` and the supplied
 rational functor at `E` followed by `T h`, whose component on the localization of `K` is the

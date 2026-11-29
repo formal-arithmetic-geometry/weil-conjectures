@@ -35,10 +35,6 @@ The proof:
 * by the proper exchange along `c`, `Ψ_{𝔸ⁿ} (Rc_* K) ≅ Rc_{s*} Ψ_D K`, and `Rc_{s*}` preserves
   bounded constructible complexes.
 
-The proper exchange is `sorry`ed upstream
-(`WeilConjectures.TraceFormula.Specialization.NearbyProperExchange`), as is the finiteness of
-proper direct images.
-
 -/
 
 @[expose] public section

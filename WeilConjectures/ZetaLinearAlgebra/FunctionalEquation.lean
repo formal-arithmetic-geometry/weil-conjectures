@@ -29,8 +29,8 @@ that is integral, pure, normalized and self-dual yields integer polynomials sati
 of the Weil conjectures for its counting series — the factorisation, the functional equation and
 the Riemann hypothesis.
 
-This does *not* close the `sorry` in `WeilConjectures.Statement`: that theorem is about a smooth
-proper scheme over a finite field, and producing a trace datum from such a scheme needs an actual
+This does not by itself prove `AlgebraicGeometry.Scheme.weil_conjectures`: that theorem is about a
+smooth proper scheme over a finite field, and producing a trace datum from such a scheme needs a
 Weil cohomology theory, which this chapter does not build.
 
 ## Main results

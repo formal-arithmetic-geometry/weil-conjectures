@@ -215,6 +215,7 @@ private abbrev rationalPullFamily (f : S ⟶ T)
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem rationalPullFamily_phi (f : S ⟶ T)
     (pres : ∀ (E : Padic.FiniteCoefficientFields l Ω) (K : pbcIntegralStage l Ω T E),
       PbcIsBoundedConstructibleComplete S (pbcStageDatum.{u} l Ω E)
@@ -226,6 +227,7 @@ private theorem rationalPullFamily_phi (f : S ⟶ T)
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem rationalPullFamily_betaSpec (f : S ⟶ T)
     (pres : ∀ (E : Padic.FiniteCoefficientFields l Ω) (K : pbcIntegralStage l Ω T E),
       PbcIsBoundedConstructibleComplete S (pbcStageDatum.{u} l Ω E)
@@ -445,6 +447,7 @@ private theorem ambientPullComparisonShift (f : X ⟶ Y)
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem integralPullComparisonShift (f : X ⟶ Y)
     (pres : ∀ (E : Padic.FiniteCoefficientFields l Ω)
       (K : pbcIntegralStage l Ω Y E),
@@ -507,6 +510,7 @@ private theorem integralPullComparisonShift (f : X ⟶ Y)
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem rationalPullComparisonShift (f : X ⟶ Y)
     (pres : ∀ (E : Padic.FiniteCoefficientFields l Ω)
       (K : pbcIntegralStage l Ω Y E),
@@ -584,6 +588,7 @@ private theorem rationalPullComparisonShift (f : X ⟶ Y)
   · intro K
     exact ⟨K.obj, 𝟙 _, by infer_instance⟩
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 /-- The actual rationalized completed-pullback operations form a coherent exact family,
 with the prescribed normalized scalar comparisons at every pair of stages. -/
 theorem pbcPullbackCoherentFamily (f : X ⟶ Y)
