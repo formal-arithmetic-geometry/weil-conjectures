@@ -10552,6 +10552,7 @@ public import WeilConjectures.AlgebraicGeometry.ProEtale.ProEtaleSpecializationR
 public import WeilConjectures.AlgebraicGeometry.ProEtale.ProEtaleSpecializationUnitComparison
 public import WeilConjectures.AlgebraicGeometry.ProEtale.ProEtaleSurjectiveTowerDerivedLimitSupplement
 public import WeilConjectures.AlgebraicGeometry.ProEtale.ProEtaleTorAmplitude
+public import WeilConjectures.AlgebraicGeometry.ProEtale.ProEtaleTorAmplitudeSupport
 public import WeilConjectures.AlgebraicGeometry.ProEtale.ProEtaleUnitLerayChainFormula
 public import WeilConjectures.AlgebraicGeometry.ProEtale.ProEtaleWContractibleSectionsDerived
 public import WeilConjectures.AlgebraicGeometry.ProEtale.ProEtaleWeaklyContractibleEvaluationColimitsSupplement
@@ -14111,6 +14112,8 @@ public import WeilConjectures.CategoryTheory.Abelian.AdicImageTower
 public import WeilConjectures.CategoryTheory.Abelian.AdicTowerStructure
 public import WeilConjectures.CategoryTheory.Abelian.AnnihilatorDevissage
 public import WeilConjectures.CategoryTheory.Abelian.CokernelEndPowTower
+public import WeilConjectures.CategoryTheory.Abelian.CokernelEndPowTowerIsLimit
+public import WeilConjectures.CategoryTheory.Abelian.CokernelEndPowTowerLimits
 public import WeilConjectures.CategoryTheory.Abelian.CokernelNSMul
 public import WeilConjectures.CategoryTheory.Abelian.CokernelPowTower
 public import WeilConjectures.CategoryTheory.Abelian.DerivedBottomComparison
@@ -15541,6 +15544,7 @@ public import WeilConjectures.CategoryTheory.ModuleObjects.Free
 public import WeilConjectures.CategoryTheory.ModuleObjects.FreeCokernelPowTower
 public import WeilConjectures.CategoryTheory.ModuleObjects.FreeMap
 public import WeilConjectures.CategoryTheory.ModuleObjects.FreeMapMod
+public import WeilConjectures.CategoryTheory.ModuleObjects.FreeSMulNatTrans
 public import WeilConjectures.CategoryTheory.ModuleObjects.GrothendieckAbelian
 public import WeilConjectures.CategoryTheory.ModuleObjects.KFlatScalarTower.InternalKFlatScalarTowerRealizationSupplement
 public import WeilConjectures.CategoryTheory.ModuleObjects.Linear
@@ -18508,6 +18512,7 @@ public import WeilConjectures.NumberTheory.Padics.IntegersCosetBasis
 public import WeilConjectures.NumberTheory.Padics.IntegersFinite
 public import WeilConjectures.NumberTheory.Padics.IntegersLocalizationUniformizer
 public import WeilConjectures.NumberTheory.Padics.IntegersMap
+public import WeilConjectures.NumberTheory.Padics.IntegersModElemPow
 public import WeilConjectures.NumberTheory.Padics.IntegersModPow
 public import WeilConjectures.NumberTheory.Padics.IntegersModPowResidueField
 public import WeilConjectures.NumberTheory.Padics.IntegersModPowTransition
@@ -21744,6 +21749,7 @@ public import WeilConjectures.SixFunctors.ExceptionalFiniteScalar.ExceptionalFin
 public import WeilConjectures.SixFunctors.ExceptionalFiniteScalar.FiniteScalarPreservation
 public import WeilConjectures.SixFunctors.ExceptionalFiniteScalar.FiniteScalarTorInterval
 public import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.ExceptionalIntegralCoordinateOrigin
+public import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.ExceptionalIntegralLevelEvaluation
 public import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.ExceptionalIntegralNormalizationPreservation
 public import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.ExceptionalIntegralNormalizedAdjunction
 public import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.ExceptionalIntegralOriginAdjunctionRestriction
@@ -22595,6 +22601,7 @@ public import WeilConjectures.SixFunctors.ProEtale.Adic.GlobalSectionsHom
 public import WeilConjectures.SixFunctors.ProEtale.Adic.Hom
 public import WeilConjectures.SixFunctors.ProEtale.Adic.HomCoherence
 public import WeilConjectures.SixFunctors.ProEtale.Adic.IntegersSheafBasis
+public import WeilConjectures.SixFunctors.ProEtale.Adic.IntegersSheafElemPowReduction
 public import WeilConjectures.SixFunctors.ProEtale.Adic.IntegersSheafHomologyTower
 public import WeilConjectures.SixFunctors.ProEtale.Adic.IntegersSheafLowerStar
 public import WeilConjectures.SixFunctors.ProEtale.Adic.IntegersSheafReduction
@@ -23123,6 +23130,7 @@ public import WeilConjectures.SixFunctors.ProEtale.InternalRoosCompleteness
 public import WeilConjectures.SixFunctors.ProEtale.InternalRoosOutputComplete
 public import WeilConjectures.SixFunctors.ProEtale.InternalUniformizerKoszulScalarSquare
 public import WeilConjectures.SixFunctors.ProEtale.InternalUniformizerScalarRealization
+public import WeilConjectures.SixFunctors.ProEtale.IsLimitOfCover
 public import WeilConjectures.SixFunctors.ProEtale.KummerCover
 public import WeilConjectures.SixFunctors.ProEtale.LocalizationRestrictionScalarMate
 public import WeilConjectures.SixFunctors.ProEtale.LowerStarFilteredColimit
@@ -24028,6 +24036,7 @@ public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.NonFlatPullMonoi
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.OpenClosed
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.PadicAlgClSections
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.PadicIntCokernelPowTower
+public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.PadicIntegersSmulRegularLimit
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.ProjectiveTensorUnitCover
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.PullIsoMonoidal
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.PushFiniteFree
