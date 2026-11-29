@@ -624,6 +624,7 @@ variable {X Y : Scheme.{u}} [IsNoetherian X] [IsNoetherian Y]
   [dY : Fact (∃ n : ℕ, topologicalKrullDim Y ≤ (n : WithBot ℕ∞))]
   [iY : Fact (∀ t : Y, IsUnit (l : Y.presheaf.stalk t))]
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 /-- The actual rationalized direct-image operations form a coherent exact family,
 with the prescribed normalized scalar comparisons at every pair of stages. -/
 theorem pbcDirectImageCoherentFamily (f : X ⟶ Y)
