@@ -21581,6 +21581,7 @@ public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekOpenRestricti
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekTensorMapUnit
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarCompAssoc
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarCompCoherence
+public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarCompTransport
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarIdCoherence
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarInternalHom
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal
