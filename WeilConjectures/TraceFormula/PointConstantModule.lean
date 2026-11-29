@@ -178,6 +178,45 @@ instance : PreservesFiniteColimits (pointModuleSections ℓ k E n) :=
 instance : (pointModuleSections ℓ k E n).Additive :=
   Functor.additive_of_preserves_binary_products _
 
+/-- The counit of `c ⊣ Γ(s, -)` is an isomorphism on finitely presented module objects. -/
+lemma isIso_pointConstantModuleAdjunction_counit_app {M : PointModIntegersModPow ℓ k E n}
+    (hM : Mod.IsFinitelyPresented _ M) :
+    IsIso ((pointConstantModuleAdjunction ℓ k E n).counit.app M) := by
+  obtain ⟨p, q, g, ⟨e⟩⟩ := hM
+  have h₁ (X : ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n)) :
+      IsIso ((pointConstantModuleAdjunction ℓ k E n).counit.app
+        ((pointConstantModule ℓ k E n).obj X)) := by
+    have h := (pointConstantModuleAdjunction ℓ k E n).left_triangle_components X
+    have : IsIso ((pointConstantModule ℓ k E n).map
+        ((pointConstantModuleAdjunction ℓ k E n).unit.app X) ≫
+          (pointConstantModuleAdjunction ℓ k E n).counit.app
+            ((pointConstantModule ℓ k E n).obj X)) := by
+      rw [h]
+      exact IsIso.id _
+    exact IsIso.of_isIso_comp_left ((pointConstantModule ℓ k E n).map
+        ((pointConstantModuleAdjunction ℓ k E n).unit.app X)) _
+  have := h₁ (𝟙_ _)
+  have h₀ : IsIso ((pointConstantModuleAdjunction ℓ k E n).counit.app (𝟙_ _)) :=
+    NatTrans.isIso_app_of_iso _ (Functor.Monoidal.εIso (pointConstantModule ℓ k E n))
+  have : IsIso ((pointConstantModuleAdjunction ℓ k E n).counit.app
+      (Mod.regular (condensedRingObj (Profinite.integersModPowRingObj ℓ E.1 n) (point k).left))) :=
+    h₀
+  have := NatTrans.isIso_app_cokernel_biproduct_fin
+    (pointConstantModuleAdjunction ℓ k E n).counit _ g
+  exact NatTrans.isIso_app_of_iso _ e
+
+/-- The derived constant module objects on the separably closed point are faithful: followed by
+the derived sections they are the identity, the unit of `c ⊣ Γ(s, -)` being invertible. -/
+instance faithful_leftDerivedPointConstantModule :
+    (pointConstantModule ℓ k E n).leftDerivedFunctor.Faithful :=
+  have : (pointConstantModule ℓ k E n).mapDerivedCategory.Faithful :=
+    Functor.Faithful.of_comp_iso (G := (pointModuleSections ℓ k E n).mapDerivedCategory)
+      (Functor.mapDerivedCategoryCompIso _ _ ≪≫
+        Functor.mapDerivedCategoryNatIso (asIso (pointConstantModuleAdjunction ℓ k E n).unit).symm ≪≫
+        Functor.mapDerivedCategoryIdIso _)
+  Functor.Faithful.of_iso
+    (pointConstantModule ℓ k E n).leftDerivedFunctorIsoMapDerivedCategory.symm
+
 end SepClosed
 
 end AlgebraicGeometry.ProEtale.CondensedRing
