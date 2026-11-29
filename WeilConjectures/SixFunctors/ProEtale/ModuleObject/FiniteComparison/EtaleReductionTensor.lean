@@ -47,6 +47,7 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k �
   [FiniteDimensional ℚ_[ℓ] E] (n : ℕ)
   {Y : Over (Spec (.of k))} [LocallyOfFiniteType Y.hom] [QuasiCompact Y.hom]
 
+omit [Fact (ringChar k ≠ ℓ)] in
 /-- **Reduction modulo `ℓⁿ`, read on the étale site, commutes with the tensor product**, stated
 for the composite `Rν_* ∘ Φ ∘ ι ∘ red` (see `nonempty_etaleReductionTensorIso`). -/
 theorem nonempty_etaleReductionTensorIso_of_components

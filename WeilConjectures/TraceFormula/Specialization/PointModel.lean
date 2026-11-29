@@ -121,7 +121,7 @@ noncomputable def traitSpecializationUnit :
     𝟙_ _ ⟶ (traitSpecialization k k' (ℓ := ℓ)).obj (𝟙_ _) :=
   NearbyCyclesModel.boundedConstructibleUnit ℓ _
 
-omit [Fact (ringChar k).Prime] in
+omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] in
 /-- For the strictly henselian trait `S = Spec k'⟦t⟧`, the specialization unit
 `σ_s : ℚ̄_ℓ ⟶ Ψ_s ℚ̄_ℓ = i^* Rj_* ℚ̄_ℓ` is an isomorphism: the cohomology of the geometric
 generic point of `S` is that of its closed point. -/

@@ -105,7 +105,7 @@ variable {ℓ : ℕ} [Fact ℓ.Prime] {k : Type u} [Field k]
   [IsSeparated X'.hom] {M : NearbyCyclesModel X.left X'.left}
 
 omit [Fact (ringChar k).Prime] [Fact (ringChar k').Prime] [IsSeparated X.hom]
-  [IsSeparated X'.hom] in
+  [IsSeparated X'.hom] [Fact (ringChar k ≠ ℓ)] [Fact (ringChar k' ≠ ℓ)] in
 /-- The lax tensor map of nearby cycles on bounded constructible complexes is natural. -/
 lemma boundedConstructibleTensorMap_natural
     (hP : M.PreservesBoundedConstructible (Profinite.padicAlgClRingObj ℓ))

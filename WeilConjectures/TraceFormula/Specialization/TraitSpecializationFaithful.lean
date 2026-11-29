@@ -105,6 +105,7 @@ section Point
 variable (k : Type u) [Field k] [Fact (ringChar k ≠ ℓ)]
 
 -- the ring structure on `End (𝟙_ Dᵇc(Spec k)⟦ℚ̲̄_ℓ⟧)` is found by a long instance search
+omit [Fact (ringChar k ≠ ℓ)] in
 /-- The endomorphisms of the unit of `Dᵇc(Spec k)⟦ℚ̲̄_ℓ⟧` are `H⁰(Spec k, ℚ̄_ℓ)`, the continuous
 functions on the one-point space `Spec k` with values in a finite subextension of
 `ℚ̄_ℓ / ℚ_ℓ`: placing the endomorphisms of the unit module in degree `0` is bijective, the
@@ -141,6 +142,7 @@ theorem exists_bijective_unitEnd_point :
     e₁.bijective.comp (e₂.bijective.comp (hF.comp
       (Mod.regularEndRingHom_bijective.comp (padicAlgClSectionRingHom_bijective ℓ _))))⟩
 
+omit [Fact (ringChar k ≠ ℓ)] in
 /-- Every endomorphism of the unit of `Dᵇc(Spec k)⟦ℚ̲̄_ℓ⟧` is zero or invertible: the ring
 `End (𝟙_ Dᵇc(Spec k)⟦ℚ̲̄_ℓ⟧)` is `H⁰(Spec k, ℚ̄_ℓ) = ℚ̄_ℓ`. -/
 theorem eq_zero_or_isUnit_unitEnd_point
@@ -165,6 +167,7 @@ end Point
 variable (k : Type u) [Field k] (k' : Type u) [Field k'] [Algebra k k'] [Fact (ringChar k ≠ ℓ)]
   [IsSepClosed k'] [Fact (ringChar k').Prime] [Fact (ringChar k' ≠ ℓ)]
 
+omit [Fact (ringChar k ≠ ℓ)] in
 /-- The nearby cycles `Ψ_s` of the trait `S = Spec k'⟦t⟧` are injective on the endomorphisms of
 the unit of `Dᵇc(Spec k)⟦ℚ̲̄_ℓ⟧`. -/
 theorem traitSpecialization_map_eq_zero_iff

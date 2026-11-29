@@ -115,7 +115,7 @@ section Integers
 variable (E : Type) [Field E] [Algebra E (PadicAlgCl ℓ)] [Algebra ℚ_[ℓ] E]
   [IsScalarTower ℚ_[ℓ] E (PadicAlgCl ℓ)] [FiniteDimensional ℚ_[ℓ] E]
 
-omit [Fact (ringChar k).Prime] [IsSeparated X.hom] in
+omit [Fact (ringChar k).Prime] [IsSeparated X.hom] [Fact (ringChar k ≠ ℓ)] in
 /-- `⊗ᴸ` preserves bounded constructible complexes, for `Λ = 𝒪̲_E`. -/
 theorem boundedConstructible_tensor_padicIntegersRingObj
     {K L : 𝔻[Profinite.padicIntegersRingObj.{u} ℓ E](X.left)}
@@ -211,7 +211,7 @@ set_option hygiene false in
 /-- The condensed field `E̲`. -/
 local notation "𝐄" => Profinite.continuousMapRingObj.{u} E
 
-omit [Fact (ringChar k).Prime] [IsSeparated X.hom] in
+omit [Fact (ringChar k).Prime] [IsSeparated X.hom] [Fact (ringChar k ≠ ℓ)] in
 /-- `⊗ᴸ` preserves bounded constructible complexes, for `Λ = E̲`. -/
 theorem boundedConstructible_tensor_continuousMapRingObj
     {K L : 𝔻[𝐄](X.left)}
@@ -306,7 +306,7 @@ set_option hygiene false in
 /-- The condensed field `ℚ̲̄_ℓ`. -/
 local notation "𝐐" => Profinite.padicAlgClRingObj.{u} ℓ
 
-omit [Fact (ringChar k).Prime] [IsSeparated X.hom] in
+omit [Fact (ringChar k).Prime] [IsSeparated X.hom] [Fact (ringChar k ≠ ℓ)] in
 /-- `⊗ᴸ` preserves bounded constructible complexes, for `Λ = ℚ̲̄_ℓ`. -/
 theorem boundedConstructible_tensor_padicAlgClRingObj
     {K L : 𝔻[𝐐](X.left)}

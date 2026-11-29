@@ -76,7 +76,7 @@ set_option hygiene false in
 /-- The condensed field `E̲`. -/
 local notation "𝐄" => Profinite.continuousMapRingObj.{u} E
 
-omit [Fact (ringChar k).Prime] [IsSeparated X.hom] in
+omit [Fact (ringChar k).Prime] [IsSeparated X.hom] [Fact (ringChar k ≠ ℓ)] in
 /-- Tensor closure of the rational localizing categories, the case `Λ = E`: `Dbc(X, E)` and
 `Loc(Dbc(X, E))` are closed under `⊗ᴸ`. -/
 theorem tensor_mem_localizingBoundedConstructible_continuousMapRingObj :
@@ -135,7 +135,7 @@ set_option hygiene false in
 /-- The condensed field `ℚ̲̄_ℓ`. -/
 local notation "𝐐" => Profinite.padicAlgClRingObj.{u} ℓ
 
-omit [Fact (ringChar k).Prime] [IsSeparated X.hom] in
+omit [Fact (ringChar k).Prime] [IsSeparated X.hom] [Fact (ringChar k ≠ ℓ)] in
 /-- Tensor closure of the rational localizing categories, the case `Λ = ℚ̄_ℓ`: `Dbc(X, ℚ̄_ℓ)` and
 `Loc(Dbc(X, ℚ̄_ℓ))` are closed under `⊗ᴸ`. -/
 theorem tensor_mem_localizingBoundedConstructible_padicAlgClRingObj :

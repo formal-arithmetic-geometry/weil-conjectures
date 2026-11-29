@@ -173,8 +173,9 @@ variable {X Y : Over (Spec (.of k))}
   [QuasiCompact Y.hom] [IsSeparated Y.hom]
   (f : X ⟶ Y)
 
--- Omitting the unused instances would drop them from the signature of the def
--- `boundedConstructibleUpperStar` built on this lemma, and would leave the explicit `ℓ` unused.
+-- Omitting the unused instances drops them from the def `boundedConstructibleUpperStar`, which
+-- then breaks downstream defs (`kunnethVerdierPairing` times out), and leaves the explicit `ℓ`
+-- unused.
 set_option linter.unusedSectionVars false in
 /-- The derived pullback `Lf^*` on module objects over `Λ` preserves bounded constructible
 complexes (SGA 4 XVII, 5.1.16; Bhatt–Scholze, Section 6.8). -/
@@ -224,9 +225,9 @@ variable {U X : Over (Spec (.of k))}
   [QuasiCompact X.hom] [IsSeparated X.hom]
   (j : U ⟶ X) [IsOpenImmersion j.left]
 
--- Omitting the unused instances would drop them from the signature of the def
--- `boundedConstructibleOpenImmersionLowerShriek` built on this lemma, and would leave the
--- explicit `ℓ` unused.
+-- Omitting the unused instances drops them from the def
+-- `boundedConstructibleOpenImmersionLowerShriek`, as for `boundedConstructibleUpperStar` above,
+-- and leaves the explicit `ℓ` unused.
 set_option linter.unusedSectionVars false in
 /-- The extension by zero `j_!` along an open immersion, applied levelwise to complexes of
 module objects over `Λ`, preserves bounded constructible complexes (SGA 4 XVII, 5.1.16;
@@ -328,10 +329,7 @@ variable (X : Over (Spec (.of k))) [LocallyOfFiniteType X.hom] [QuasiCompact X.h
 
 -- An instance keeps only the section variables its statement and proof mention, so its
 -- hypotheses are restated as binders; they repeat section variables.
-omit [Fact (ringChar k).Prime] [IsSeparated X.hom] in
--- omitting `[Fact (ringChar k ≠ ℓ)]` would drop it from the signatures of the defs
--- `boundedConstructibleTensor` and `boundedConstructibleTensorObjCompatibility` below
-set_option linter.unusedSectionVars false in
+omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] [IsSeparated X.hom] in
 /-- The bounded constructible complexes of `ℚ̄_ℓ`-sheaves form a monoidal subcategory of
 `D(Mod_{ℚ̄_ℓ,X})` for the derived tensor product: they contain the unit
 `ℚ̄_ℓ,X` and are stable under `- ⊗ᴸ -` (SGA 4½ [Th. finitude], 1.6; Bhatt–Scholze, Section 6.8). It
@@ -386,10 +384,7 @@ variable (X : Over (Spec (.of k))) [LocallyOfFiniteType X.hom] [QuasiCompact X.h
 
 -- An instance keeps only the section variables its statement and proof mention, so its
 -- hypotheses are restated as binders; they repeat section variables.
-omit [Fact (ringChar k).Prime] [IsSeparated X.hom] in
--- omitting `[Fact (ringChar k ≠ ℓ)]` would drop it from the signatures of the defs
--- `boundedConstructibleTensor` and `boundedConstructibleTensorObjCompatibility` below
-set_option linter.unusedSectionVars false in
+omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] [IsSeparated X.hom] in
 /-- The bounded constructible complexes of `E`-sheaves form a monoidal subcategory of
 `D(Mod_{E_X})` for the derived tensor product: they contain the unit `E_X` and are
 stable under `- ⊗ᴸ -` (SGA 4½ [Th. finitude], 1.6; Bhatt–Scholze, Section 6.8). It is false for a
@@ -448,10 +443,7 @@ variable (X : Over (Spec (.of k))) [LocallyOfFiniteType X.hom] [QuasiCompact X.h
 
 -- An instance keeps only the section variables its statement and proof mention, so its
 -- hypotheses are restated as binders; they repeat section variables.
-omit [Fact (ringChar k).Prime] [IsSeparated X.hom] in
--- omitting `[Fact (ringChar k ≠ ℓ)]` would drop it from the signatures of the defs
--- `boundedConstructibleTensor` and `boundedConstructibleTensorObjCompatibility` below
-set_option linter.unusedSectionVars false in
+omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] [IsSeparated X.hom] in
 /-- The bounded constructible complexes of `𝒪_E`-sheaves form a monoidal subcategory of
 `D(Mod_{𝒪_{E,X}})` for the derived tensor product: they contain the unit
 `𝒪_{E,X}` and are stable under `- ⊗ᴸ -` (SGA 4½ [Th. finitude], 1.6; Bhatt–Scholze, Section 6.8). It

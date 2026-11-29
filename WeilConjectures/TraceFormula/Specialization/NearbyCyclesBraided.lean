@@ -66,7 +66,7 @@ variable {ℓ : ℕ} [Fact ℓ.Prime] {k k' : Type u} [Field k] [Field k'] [Fact
   [IsSeparated X'.hom] {M : NearbyCyclesModel X.left X'.left}
 
 omit [Fact (ringChar k).Prime] [Fact (ringChar k').Prime] [IsSeparated X.hom]
-  [IsSeparated X'.hom] in
+  [IsSeparated X'.hom] [Fact (ringChar k ≠ ℓ)] [Fact (ringChar k' ≠ ℓ)] in
 /-- The tensor maps of the lax monoidal structure of nearby cycles on bounded constructible
 complexes are `NearbyCyclesModel.boundedConstructibleTensorMap`. -/
 lemma boundedConstructibleNearbyCycles_μ
