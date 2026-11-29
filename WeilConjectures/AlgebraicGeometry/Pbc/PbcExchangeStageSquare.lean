@@ -447,6 +447,7 @@ variable (X Y X' Y' : Scheme.{u})
   [dY' : Fact (∃ n : ℕ, topologicalKrullDim Y' ≤ (n : WithBot ℕ∞))]
   [iY' : Fact (∀ t : Y', IsUnit (l : Y'.presheaf.stalk t))]
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 /-- `pbcExchangeStageSquare` on integral objects, with the composite comparisons of
 `StageSystem.Morphism.comp` expanded. -/
 theorem pbcExchangeStageSquare_integral
@@ -677,6 +678,7 @@ theorem pbcExchangeStageSquare_integral
   · exact pbcActualCompletedExchange_app_eq_eqToHom l Ω sq F
       (pbcIntegralScalarExtension_obj_obj l Ω X dX.out iX.out h K)
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 /-- The prescribed localized actual exchange components satisfy the scalar
 square for already given normalized stage families. Existence and naturality of
 the stage transformations are supplied separately. -/
