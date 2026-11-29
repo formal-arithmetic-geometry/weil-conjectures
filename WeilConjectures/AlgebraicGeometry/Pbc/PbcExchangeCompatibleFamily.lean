@@ -186,6 +186,7 @@ private theorem stageExchange_exists
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+omit [IsAlgClosure ℚ_[l] Ω] in
 /-- The canonical exchange is a compatible transformation of the composite
 stage families once their comparisons have the canonical normalization. This
 asserts finite-stage compatibility only; it does not construct descended functors. -/

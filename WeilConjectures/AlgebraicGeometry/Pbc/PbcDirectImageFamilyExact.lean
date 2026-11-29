@@ -40,6 +40,7 @@ variable {X Y : Scheme.{u}} [IsNoetherian X] [IsNoetherian Y]
   [dY : Fact (∃ n : ℕ, topologicalKrullDim Y ≤ (n : WithBot ℕ∞))]
   [iY : Fact (∀ t : Y, IsUnit (l : Y.presheaf.stalk t))]
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 /-- The fixed actual direct-image family admits the compatible exact structures.
 The input family, including its scalar coherence, is supplied independently. -/
 theorem pbcDirectImageFamilyExact (f : X ⟶ Y)

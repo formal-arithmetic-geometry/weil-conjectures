@@ -618,6 +618,7 @@ instance pbcIntegralScalarCommShift (h : E ≤ F) :
       (PbcIsBoundedConstructibleComplete T (pbcStageDatum.{u} l Ω E)) ⋙
         pbcAmbientScalarExtension l Ω T h)) ℤ
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 /-- The rational tensor shift comparison is fixed by the actual integral comparison. -/
 theorem pbcScalarShift_exists (h : E ≤ F) :
     ∃! q : (pbcScalarExtension l Ω T hdim hl h).CommShift ℤ,
@@ -645,6 +646,7 @@ instance pbcScalarCommShift (h : E ≤ F) :
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
+omit [IsAlgClosure ℚ_[l] Ω] [IsNoetherian T] in
 private theorem cscAmbientAssociatorShift (h : E ≤ F) (k : F ≤ G) :
     NatTrans.CommShift (pbcAmbientScalarAssociator l Ω T h k).hom ℤ := by
   have : (pbcDerivedScalarAdjunction (pbcCompletedScalarMap l Ω T h)).CommShift ℤ :=
@@ -663,6 +665,7 @@ private theorem cscAmbientAssociatorShift (h : E ≤ F) (k : F ≤ G) :
 
 set_option backward.isDefEq.respectTransparency true in
 set_option backward.isDefEq.respectTransparency.types true in
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem cscIntegralAssociatorShift (h : E ≤ F) (k : F ≤ G) :
     NatTrans.CommShift (pbcIntegralScalarAssociator l Ω T hdim hl h k).hom ℤ := by
   exact ScalarLocalization.cscLiftAssocShift
@@ -680,6 +683,7 @@ private theorem cscIntegralAssociatorShift (h : E ≤ F) (k : F ≤ G) :
 
 set_option backward.isDefEq.respectTransparency true in
 set_option backward.isDefEq.respectTransparency.types true in
+omit [IsAlgClosure ℚ_[l] Ω] in
 /-- Tensor balancing commutes with the normalized sigma comparisons. -/
 @[instance] theorem pbcScalarAssociatorCommShift (h : E ≤ F) (k : F ≤ G) :
     NatTrans.CommShift (pbcScalarAssociator l Ω T hdim hl h k).hom ℤ := by

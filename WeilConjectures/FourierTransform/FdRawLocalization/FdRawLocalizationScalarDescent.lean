@@ -95,6 +95,7 @@ private theorem scalarPresentation {E L : Padic.FiniteCoefficientFields l Ω}
   unfold scalar GeneralAlgebraicallyClosedCoefficients.transition
   rfl
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem comparison_exists {E L : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L)
     (e : sfRationalScalarExtension l (pbcFiniteField.{u} l Ω E) T 0
         (Fact.out : l.Prime).ne_zero (pbcFiniteField.{u} l Ω L)

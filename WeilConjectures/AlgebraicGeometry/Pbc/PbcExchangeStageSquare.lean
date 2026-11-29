@@ -265,6 +265,7 @@ theorem pbcScalarExtension_eq_rational (h : E ≤ F) (hEF : E ≠ F) :
     (pbcRationalScalarExtension_exists l Ω T hdim hl h).exists.choose_spec
     (pbcStageLocalization_comp_rationalScalarExtension l Ω T hdim hl h)
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 /-- For distinct stages the scalar/integral comparison is the identity-component
 isomorphism given by the defining functor equality. -/
 theorem pbcScalarIntegralComparison_ne (h : E ≤ F) (hEF : E ≠ F) :
@@ -272,6 +273,7 @@ theorem pbcScalarIntegralComparison_ne (h : E ≤ F) (hEF : E ≠ F) :
       (eqToIso (pbcRationalScalarExtension_exists l Ω T hdim hl h).exists.choose_spec) :=
   (pbcScalarIntegralComparison_exists l Ω T hdim hl h).exists.choose_spec.2 hEF
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 /-- For distinct stages every component of the scalar/integral comparison is an `eqToHom`. -/
 theorem pbcScalarIntegralComparison_hom_app_ne (h : E ≤ F) (hEF : E ≠ F)
     (K : pbcIntegralStage l Ω T E) :
@@ -286,6 +288,7 @@ theorem pbcScalarIntegralComparison_hom_app_ne (h : E ≤ F) (hEF : E ≠ F)
   exact Functor.congr_obj (pbcRationalScalarExtension_exists l Ω T hdim hl h).exists.choose_spec K
 
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 /-- For distinct stages every inverse component of the scalar/integral comparison is an
 `eqToHom`. -/
 theorem pbcScalarIntegralComparison_inv_app_ne (h : E ≤ F) (hEF : E ≠ F)
@@ -444,6 +447,7 @@ variable (X Y X' Y' : Scheme.{u})
   [dY' : Fact (∃ n : ℕ, topologicalKrullDim Y' ≤ (n : WithBot ℕ∞))]
   [iY' : Fact (∀ t : Y', IsUnit (l : Y'.presheaf.stalk t))]
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 /-- `pbcExchangeStageSquare` on integral objects, with the composite comparisons of
 `StageSystem.Morphism.comp` expanded. -/
 theorem pbcExchangeStageSquare_integral
@@ -674,6 +678,7 @@ theorem pbcExchangeStageSquare_integral
   · exact pbcActualCompletedExchange_app_eq_eqToHom l Ω sq F
       (pbcIntegralScalarExtension_obj_obj l Ω X dX.out iX.out h K)
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 /-- The prescribed localized actual exchange components satisfy the scalar
 square for already given normalized stage families. Existence and naturality of
 the stage transformations are supplied separately. -/
