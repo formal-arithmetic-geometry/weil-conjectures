@@ -94,7 +94,7 @@ attribute [local irreducible] completedIntegralCoefficientSheafUnrestricted
   completedIntegralCommRingSheafUnrestricted completedCoefficientMap
   completedOrdinaryScalarExtension completedDerivedScalarExtension
   completedScalarCounit completedScalarTensorSection integralScalarExtensionOfUniverses
-  completedScalarChangeData completedOrdinaryScalarComplex
+  completedOrdinaryScalarComplex
 
 variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
   [Algebra ℚ_[l] E] [FiniteDimensional ℚ_[l] E] (X : AlgebraicGeometry.Scheme.{t})

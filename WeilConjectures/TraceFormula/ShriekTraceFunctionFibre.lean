@@ -171,12 +171,9 @@ lemma WeilBoundedConstructible.trace_stalkFrobenius_one [IsSepClosed k]
     trace (K.stalkFrobenius 1 x hx) = trace ((weilStalk ℓ Φ x hx').obj K).frobenius.hom := by
   rw [K.stalkFrobenius_one x hx hx']
 
--- Removing the overlapping instance hypotheses would change the statement.
-set_option linter.overlappingInstances false in
 /-- The global operator `F_{c,1}` of degree one is the compactly supported Frobenius. -/
 lemma WeilBoundedConstructible.globalOperator_one (K : WeilBoundedConstructible ℓ Φ)
-    [IsFinite Φ.left] [IsUniversalHomeomorphism Φ.left] [IsFinite (frobeniusIterate Φ 1).left]
-    [IsUniversalHomeomorphism (frobeniusIterate Φ 1).left] :
+    [IsFinite Φ.left] [IsUniversalHomeomorphism Φ.left] :
     K.globalOperator 1 = K.compactFrobenius := by
   rw [globalOperator_eq_frobeniusCompactOperator, frobeniusCompactOperator_one,
     compactFrobenius_eq]
@@ -307,8 +304,6 @@ lemma trace_weilStalk_frobenius_congr {Ω : Type u} [Field Ω] [IsSepClosed Ω]
   rfl
 
 -- the carriers of the Weil objects are compared up to unfolding
--- Removing the overlapping instance hypotheses would change the statement.
-set_option linter.overlappingInstances false in
 include hZ in
 /-- **The sheaf–function compatibility at a point from the trace formula on its geometric
 fibre**: if the restriction `K̄|_Z` of the base change of the iterate `(K, φ^{(n+1)})` to the
@@ -317,8 +312,6 @@ fibre `Z` of `f̄` at `ȳ'` satisfies the trace formula
 `t_{n+1}(Rf_!^Weil K; ȳ) = ∑_{x̄ ↦ ȳ} t_{n+1}(K; x̄)`. -/
 theorem weilStalkTraceAlternatingSum_weilLowerShriek_eq_finsum_of_fibre [IsProper f.left]
     (K : WeilBoundedConstructible ℓ eX.hom) [Fintype (FixedPoint ΦZ 1)]
-    [IsFinite (frobeniusIterate ΦZ 1).left]
-    [IsUniversalHomeomorphism (frobeniusIterate ΦZ 1).left]
     (htf : trace (((weilUpperStar ℓ ΦZ _ i hi).obj
         ((weilGeometricBaseChange (AlgebraicClosure k) ℓ X (n + 1) (eX.pow (n + 1)).hom).obj
           (K.powSucc ℓ n))).globalOperator 1) =

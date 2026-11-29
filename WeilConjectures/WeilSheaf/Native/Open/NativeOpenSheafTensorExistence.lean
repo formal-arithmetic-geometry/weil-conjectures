@@ -318,8 +318,11 @@ variable
 
 attribute [local irreducible] NativeIsKFlat
 
--- Keep the section instances as hypotheses of this public statement.
-set_option linter.unusedSectionVars false in
+omit [LocallyOfFiniteType (U ↘ Spec (CommRingCat.of k₀))]
+  [QuasiCompact (U ↘ Spec (CommRingCat.of k₀))] [IsSeparated (U ↘ Spec (CommRingCat.of k₀))]
+  [LocallyOfFiniteType (Z ↘ Spec (CommRingCat.of k₀))]
+  [QuasiCompact (Z ↘ Spec (CommRingCat.of k₀))]
+  [IsSeparated (Z ↘ Spec (CommRingCat.of k₀))] in
 /-- The normalized sheaf adjunction and balanced tensor comparisons, with
 preservation of categorical two-sided K-flatness. -/
 theorem native_open_sheaf_tensor_existence :

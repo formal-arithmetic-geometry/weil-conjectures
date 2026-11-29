@@ -38,6 +38,8 @@ open Scheme
 
 attribute [local instance] boundedConstructibleBraiding
 
+section
+
 variable {ℓ : ℕ} [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).Prime]
   [Fact (ringChar k ≠ ℓ)]
   {X : Over (Spec (.of k))} [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom]
@@ -82,8 +84,17 @@ lemma liftPoint_ofGraphFixedLocus [IsAlgClosed k] (hΦ : IsModelFrobenius Φ f�
 
 end Correspondence
 
--- The section instances overlap `[IsProper X.hom]`; keep this public statement unchanged.
-set_option linter.overlappingInstances false in
+end
+
+section
+
+variable {ℓ : ℕ} [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).Prime]
+  [Fact (ringChar k ≠ ℓ)]
+  {X : Over (Spec (.of k))} [QuasiCompact X.hom]
+
+variable {k₀ : Type u} [Field k₀] [Finite k₀] [Algebra k₀ k] {X₀ : Scheme.{u}}
+  {f₀ : X₀ ⟶ Spec (.of k₀)} {p : X.left ⟶ X₀} {Φ : X ⟶ X} {m : ℕ}
+
 /-- **The trace formula on a proper scheme in degree `m`**: for a proper `X` with the model
 Frobenius `Φ` and `m ≥ 1`, the trace formula in degree one holds for `Φ_m`. -/
 theorem traceFormulaHolds_frobeniusIterate_of_isProper [IsAlgClosed k] [IsProper X.hom]
@@ -111,8 +122,6 @@ theorem traceFormulaHolds_frobeniusIterate_of_isProper [IsAlgClosed k] [IsProper
   rintro ⟨z, rfl⟩
   rw [Set.mem_singleton_iff, Subsingleton.elim (α := Spec (.of k)) z default]
 
--- The section instances overlap `[IsProper X.hom]`; keep this public statement unchanged.
-set_option linter.overlappingInstances false in
 /-- **The trace formula on a proper scheme**: for a proper `X` with the model Frobenius `Φ` of a
 model over a finite field, the trace formula in degree one holds. -/
 theorem traceFormulaHolds_of_isProper [IsAlgClosed k] [IsProper X.hom]
@@ -120,5 +129,7 @@ theorem traceFormulaHolds_of_isProper [IsAlgClosed k] [IsProper X.hom]
     TraceFormulaHolds ℓ Φ := by
   have h := traceFormulaHolds_frobeniusIterate_of_isProper (ℓ := ℓ) hΦ le_rfl
   rwa [traceFormulaHolds_congr (frobeniusIterate_one Φ)] at h
+
+end
 
 end AlgebraicGeometry.ProEtale.CondensedRing
