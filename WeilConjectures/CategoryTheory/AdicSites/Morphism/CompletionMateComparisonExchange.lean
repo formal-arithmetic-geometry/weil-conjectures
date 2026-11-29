@@ -7,6 +7,8 @@ module
 
 public import WeilConjectures.CategoryTheory.AdicSites.Morphism.CompletionMateComparisonEvaluation
 public import WeilConjectures.Algebra.Homology.DerivedCategory.IsIsoEvaluation
+public import WeilConjectures.CategoryTheory.AdicSites.Morphism.CompletionMateComparisonComplete
+public import WeilConjectures.CategoryTheory.AdicSites.Morphism.CompletionMateComparisonProjection
 import all WeilConjectures.CategoryTheory.AdicSites.Morphism.CompletionMateComparison
 import all WeilConjectures.CategoryTheory.AdicSites.Morphism.CompletionMateComparisonFinite
 import WeilConjectures.CategoryTheory.DerivedCategory.MapDerivedCategorySquareCube
@@ -274,14 +276,6 @@ private theorem ordinaryExchange_restriction
     simp only [Functor.map_comp, Category.assoc]
     rfl
 
-/-- With perfect quotient coefficients, the finite projection map
-`(Rf_* K) ⊗ A/I^(n+1) → Rf_*(K ⊗ A/I^(n+1))` is an isomorphism.
-Source: Stacks 0B56, 0944. -/
-theorem Morphism.finiteProjection_isIso {V U : Site.{u}} (f : Morphism V U)
-    (A : Type u) [CommRing A] (I : Ideal A) (hperfect : PerfectQuotients A I) (n : ℕ)
-    (K : U.derived A) : IsIso (f.finiteProjection A I n K) := by
-  sorry
-
 /-- With perfect quotient coefficients, the projection comparison is an isomorphism.
 Source: Stacks 0941, 0B56, 0E48. -/
 theorem projectionComparison_isIso {f : Morphism Y X} {g : Morphism Y Y'}
@@ -296,20 +290,6 @@ theorem projectionComparison_isIso {f : Morphism Y X} {g : Morphism Y Y'}
     dsimp only [finiteProjectionComparison]
     infer_instance
   exact IsIso.of_isIso_comp_right _ (finiteSourceIso (f := f) (g := g) A I n.unop K).hom
-
-/-- The completed exchange agrees with the derived limit of the tower exchange, under
-the comparisons `comparisonS` and `comparisonT`.
-Source: Stacks 099N, 0941, 0E48. -/
-theorem completeExchange_comparison
-    {f : Morphism Y X} {g : Morphism Y Y'} {h : Morphism X X'} {k : Morphism Y' X'}
-    (sq : Square f g h k) (A : Type u) [CommRing A] [IsNoetherianRing A] (I : Ideal A) :
-    Functor.whiskerRight (completeExchange sq A I) (ObjectProperty.ι (Y'.IsComplete A I)) ≫
-        (comparisonT (h := h) (k := k) A I).hom =
-      comparisonS (f := f) (g := g) A I ≫
-        Functor.whiskerRight
-          (Functor.whiskerLeft (ObjectProperty.ι (X.IsComplete A I) ⋙ X.reduction A I)
-            (towerExchange sq A)) (Y'.rlim A) := by
-  sorry
 
 /-- The level-n evaluation of the tower exchange is the ordinary exchange over
 `A/I^(n+1)`, under the canonical finite-coefficient realizations.
