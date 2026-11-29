@@ -9,6 +9,8 @@ public import WeilConjectures.CategoryTheory.AdicSites.Morphism.CompletionMateCo
 import all WeilConjectures.CategoryTheory.AdicSites.Morphism.CompletionMateComparison
 import WeilConjectures.CategoryTheory.Adjunction.MateConjugateComp
 import WeilConjectures.CategoryTheory.Adjunction.ConjugateHomEquiv
+import WeilConjectures.CategoryTheory.DerivedCategory.MapDerivedCategorySquareCube
+import WeilConjectures.CategoryTheory.DerivedCategory.MapDerivedCategorySquareIsoFactors
 
 /-!
 # The completed mate as the derived limit of the tower mate
@@ -155,13 +157,159 @@ theorem Site.unit_app_eq_deltaReduction (T : Site.{u}) (A : Type u) [CommRing A]
   exact ((Equiv.apply_symm_apply ((T.deltaAdjunction A).homEquiv _ _) _).symm.trans
     ((T.deltaAdjunction A).homEquiv_unit _ _ _))
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
+/-- The ordinary strict-limit unit is the constant-limit unit followed by the limit of the
+quotient unit. -/
+private theorem ordinaryUnit_eq_constLimAdj (T : Site.{u}) (A : Type u) [CommRing A]
+    (I : Ideal A) (P : CochainComplex (T.modules A) ℤ) :
+    ConstantCompletion.ordinaryUnit T.topology A I false P =
+      (NatTrans.mapHomologicalComplex
+          (constLimAdj : ConstantCompletion.constantTower T.topology (T.ring A) ⊣
+            (lim : T.towers A ⥤ T.modules A)).unit (.up ℤ)).app P ≫
+        (ConstantCompletion.ordinaryLimit (T.ring A)).map
+          ((NatTrans.mapHomologicalComplex
+            (ConstantCompletion.reductionUnit T.topology A I false) (.up ℤ)).app P) := by
+  refine (ConstantCompletion.ordinaryUnit_existsUnique T.topology A I false P).unique
+    (ConstantCompletion.ordinaryUnit_existsUnique T.topology A I false P).exists.choose_spec ?_
+  intro q n
+  change (limit.lift _ ⟨_, 𝟙 _⟩ ≫ lim.map
+    ((ConstantCompletion.reductionUnit T.topology A I false).app (P.X q))) ≫
+      limit.π _ (op n) = _
+  rw [Category.assoc, lim_map, limMap_π, limit.lift_π_assoc]
+  exact Category.id_comp _
+
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
+/-- On a flat-term K-flat complex, the derived constant-tower/reduction map is the quotient
+unit of the strict reduction tower.
+Source: Stacks 0941, 099M. -/
+theorem Site.deltaReduction_app_Q (T : Site.{u}) (A : Type u) [CommRing A] (I : Ideal A)
+    (P : CochainComplex (T.modules A) ℤ)
+    (hP : P.IsAcyclicTensorKFlat ∧ ∀ q : ℤ, (P.X q).IsFlat) :
+    (T.deltaReduction A I).app (DerivedCategory.Q.obj P) ≫
+        (ConstantCompletion.quotientPresentation T.topology A I false).comparison.app P =
+      (ConstantCompletion.constantTower T.topology (T.ring A)).mapDerivedCategoryFactors.hom.app
+          P ≫
+        (ConstantCompletion.TQ (T.ring A)).map ((NatTrans.mapHomologicalComplex
+          (ConstantCompletion.reductionUnit T.topology A I false) (.up ℤ)).app P) := by
+  apply ((T.deltaAdjunction A).homEquiv _ _).injective
+  rw [Adjunction.homEquiv_naturality_right, Adjunction.homEquiv_naturality_right]
+  erw [Equiv.apply_symm_apply, Adjunction.homEquiv_unit]
+  have hu := (ConstantCompletion.quotientPresentation T.topology A I false).laws.2.2 P
+    ((Site.isAcyclicTensorKFlat_iff P).1 hP.1) hP.2
+  have hd := (T.deltaAdjunction_existsUnique A).exists.choose_spec P
+  have hl := (ConstantCompletion.limitComparison (T.ring A)).naturality
+    ((NatTrans.mapHomologicalComplex
+      (ConstantCompletion.reductionUnit T.topology A I false) (.up ℤ)).app P)
+  change (T.deltaAdjunction A).unit.app _ ≫ (T.rlim A).map _ = _ at hd
+  erw [hd, Category.assoc, ← hl, hu, ordinaryUnit_eq_constLimAdj, Functor.map_comp,
+    Category.assoc]
+  rfl
+
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
+/-- On underlying sheaves, the quotient unit of the strict reduction tower is the insertion
+`m ↦ 1 ⊗ m`. -/
+private theorem underlying_reductionUnit (T : Site.{u}) (A : Type u) [CommRing A]
+    (I : Ideal A) (M : T.modules A) (n : ℕ) :
+    (ConstantCompletion.underlying (T.ring A)).map
+        (((ConstantCompletion.reductionUnit T.topology A I false).app M).app (op n)) =
+      ConstantCompletion.insertion (ConstantCompletion.quotient T.topology A I n) M := by
+  apply (ConstantCompletion.insertion_existsUnique
+    (ConstantCompletion.quotient T.topology A I n) M).unique
+  · intro W m
+    exact (ConstantCompletion.reductionUnit_existsUnique T.topology A I false
+      ).exists.choose_spec M n W m
+  · exact (ConstantCompletion.insertion_existsUnique
+      (ConstantCompletion.quotient T.topology A I n) M).exists.choose_spec
+
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
+/-- The strict reduction/inverse-image comparison carries the quotient unit to the quotient
+unit. -/
+private theorem moduleReductionPullIso_reductionUnit {V U : Site.{u}} (f : Morphism V U)
+    (A : Type u) [CommRing A] (I : Ideal A) (M : V.modules A) (n : ℕ) :
+    (f.modulePull A).map (((ConstantCompletion.reductionUnit V.topology A I false).app M).app
+        (op n)) ≫ ((f.moduleReductionPullIso A I).hom.app M).app (op n) =
+      ((ConstantCompletion.reductionUnit U.topology A I false).app
+        ((f.modulePull A).obj M)).app (op n) := by
+  apply (ConstantCompletion.underlying (U.ring A)).map_injective
+  have := constantPullInsertion_isIso f A M
+  apply (cancel_epi (ConstantCompletion.pullInsertion f.algebra
+    (ConstantCompletion.constantMap f.algebra A) M)).mp
+  rw [Functor.map_comp, ← Category.assoc, ← pullInsertion_naturality,
+    underlying_reductionUnit, Category.assoc, underlying_reductionUnit]
+  exact (f.moduleReductionPullIso_existsUnique A I).exists.choose_spec M n
+
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
+/-- `Morphism.deltaReduction_pull` on a flat-term K-flat complex. -/
+private theorem Morphism.deltaReduction_pull_Q {V U : Site.{u}} (f : Morphism V U)
+    (A : Type u) [CommRing A] (I : Ideal A) (P : CochainComplex (V.modules A) ℤ)
+    (hP : P.IsAcyclicTensorKFlat ∧ ∀ q : ℤ, (P.X q).IsFlat) :
+    (f.towerPull A).map ((V.deltaReduction A I).app (DerivedCategory.Q.obj P)) ≫
+        (f.reductionPullIso A I).hom.app (DerivedCategory.Q.obj P) =
+      (f.constantPullIso A).hom.app (DerivedCategory.Q.obj P) ≫
+        (U.deltaReduction A I).app ((f.pull A).obj (DerivedCategory.Q.obj P)) := by
+  have hfP := ConstantCompletion.pull_flat_kFlat f.algebra f.direct f.adjunction
+    (ConstantCompletion.constantMap f.algebra A) P hP.1 hP.2
+  have hβ := (ConstantCompletion.quotientPresentation U.topology A I false).laws.2.1 _
+    ((Site.isAcyclicTensorKFlat_iff _).1 hfP.1) hfP.2
+  have hrP := (f.reductionPullIso_existsUnique A I).exists.choose_spec P hP.1 hP.2
+  dsimp only [comparisonSquareFormula] at hrP
+  change (f.reductionPullIso A I).hom.app _ ≫ _ ≫ _ = _ at hrP
+  have hRV := V.deltaReduction_app_Q A I P hP
+  have hRU := U.deltaReduction_app_Q A I _ ⟨hfP.1, hfP.2⟩
+  have hc := Functor.mapDerivedCategorySquareIso_hom_app_factors _ _ _ _
+    (f.constantModulePullIso A) P
+  have ht := (f.towerModulePull A).mapDerivedCategoryFactors.hom.naturality
+    ((NatTrans.mapHomologicalComplex
+      (ConstantCompletion.reductionUnit V.topology A I false) (.up ℤ)).app P)
+  have hn := (U.deltaReduction A I).naturality
+    ((f.modulePull A).mapDerivedCategoryFactors.hom.app P)
+  have hm : (NatTrans.mapHomologicalComplex (f.constantModulePullIso A).hom (.up ℤ)).app P ≫
+      (NatTrans.mapHomologicalComplex
+        (ConstantCompletion.reductionUnit U.topology A I false) (.up ℤ)).app
+          (((f.modulePull A).mapHomologicalComplex (.up ℤ)).obj P) =
+      ((f.towerModulePull A).mapHomologicalComplex (.up ℤ)).map
+        ((NatTrans.mapHomologicalComplex
+          (ConstantCompletion.reductionUnit V.topology A I false) (.up ℤ)).app P) ≫
+        (f.moduleReductionPullComplexIso A I).hom.app P := by
+    ext q : 1
+    rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f,
+      Morphism.moduleReductionPullComplexIso_hom_app_f]
+    apply NatTrans.ext
+    funext n
+    exact (Category.id_comp _).trans
+      (moduleReductionPullIso_reductionUnit f A I (P.X q) n.unop).symm
+  rw [← cancel_mono ((U.reduction A I).map
+      ((f.modulePull A).mapDerivedCategoryFactors.hom.app P) ≫
+    (ConstantCompletion.quotientPresentation U.topology A I false).comparison.app _)]
+  rw [Category.assoc, hrP, ← (f.towerPull A).map_comp_assoc, hRV, Functor.map_comp,
+    Category.assoc]
+  erw [reassoc_of% ht]
+  rw [← Functor.map_comp, ← hm, Functor.map_comp, Category.assoc]
+  erw [← reassoc_of% hn, hRU, ← reassoc_of% hc]
+  rfl
+
 /-- The derived constant-tower/reduction map commutes with inverse image.
 Source: Stacks 0941, 07A4. -/
 theorem Morphism.deltaReduction_pull {V U : Site.{u}} (f : Morphism V U) (A : Type u)
     [CommRing A] (I : Ideal A) (N : V.derived A) :
     (f.towerPull A).map ((V.deltaReduction A I).app N) ≫ (f.reductionPullIso A I).hom.app N =
       (f.constantPullIso A).hom.app N ≫ (U.deltaReduction A I).app ((f.pull A).obj N) := by
-  sorry
+  obtain ⟨P, s, hP, hs⟩ := V.flat_kFlat_resolution A (DerivedCategory.Q.objPreimage N)
+  let e : DerivedCategory.Q.obj P ≅ N :=
+    asIso (DerivedCategory.Q.map s) ≪≫ DerivedCategory.Q.objObjPreimageIso N
+  let α : V.delta A ⋙ f.towerPull A ⟶ f.pull A ⋙ U.reduction A I :=
+    Functor.whiskerRight (V.deltaReduction A I) (f.towerPull A) ≫ (f.reductionPullIso A I).hom
+  let β : V.delta A ⋙ f.towerPull A ⟶ f.pull A ⋙ U.reduction A I :=
+    (f.constantPullIso A).hom ≫ Functor.whiskerLeft (f.pull A) (U.deltaReduction A I)
+  have hQ : α.app (DerivedCategory.Q.obj P) = β.app (DerivedCategory.Q.obj P) :=
+    f.deltaReduction_pull_Q A I P hP
+  change α.app N = β.app N
+  rw [← cancel_epi ((V.delta A ⋙ f.towerPull A).map e.hom), α.naturality, β.naturality, hQ]
 
 /-- The constant-tower comparisons are compatible with the tower and derived squares. -/
 theorem constantPullIso_cube
@@ -173,7 +321,19 @@ theorem constantPullIso_cube
       (towerSquare sq A).hom.app ((Y.delta A).obj N) ≫
         (h.towerPull A).map ((f.constantPullIso A).hom.app N) ≫
         (h.constantPullIso A).hom.app ((f.pull A).obj N) := by
-  sorry
+  have hm : Functor.isoWhiskerLeft (ConstantCompletion.constantTower Y.topology (Y.ring A))
+        (towerModuleSquare sq A) ≪≫
+      Functor.isoWhiskerRight (f.constantModulePullIso A) (h.towerModulePull A) ≪≫
+      Functor.isoWhiskerLeft (f.modulePull A) (h.constantModulePullIso A) =
+    Functor.isoWhiskerRight (g.constantModulePullIso A) (k.towerModulePull A) ≪≫
+      Functor.isoWhiskerLeft (g.modulePull A) (k.constantModulePullIso A) ≪≫
+      Functor.isoWhiskerRight (moduleSquare sq A)
+        (ConstantCompletion.constantTower X'.topology (X'.ring A)) := by
+    refine Iso.ext (NatTrans.ext (funext fun M ↦ NatTrans.ext (funext fun n ↦ ?_)))
+    simp [Morphism.constantModulePullIso, towerModuleSquare]
+  exact (Functor.mapDerivedCategorySquareIso_cube (towerModuleSquare sq A)
+    (f.constantModulePullIso A) (k.constantModulePullIso A) (moduleSquare sq A)
+    (g.constantModulePullIso A) (h.constantModulePullIso A) hm N).symm
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
@@ -240,7 +400,7 @@ private theorem towerExchange_adjunct
   erw [reassoc_of% hs]
   rw [← (h.towerPull A).map_comp, hw, hbh, (X'.delta A).map_comp, Category.assoc]
   erw [reassoc_of% hn, reassoc_of% hcube]
-  simp only [Functor.map_comp, Category.assoc]
+  simp only [Functor.map_comp]
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
@@ -253,7 +413,8 @@ theorem unit_comp_rlim_towerExchange
     (Y'.limitUnit A I).app ((g.pull A).obj ((f.push A).obj K)) ≫
         (Y'.rlim A).map (projectionComparison (f := f) (g := g) A I K) ≫
         (Y'.rlim A).map ((towerExchange sq A).app ((X.reduction A I).obj K)) =
-      (ordinaryExchange sq A).app K ≫ (k.push A).map ((X'.limitUnit A I).app ((h.pull A).obj K)) ≫
+      (ordinaryExchange sq A).app K ≫
+        (k.push A).map ((X'.limitUnit A I).app ((h.pull A).obj K)) ≫
         (k.directLimitIso A).hom.app ((X'.reduction A I).obj ((h.pull A).obj K)) ≫
         (Y'.rlim A).map ((k.towerPush A).map ((h.reductionPullIso A I).inv.app K)) := by
   let adj₁ := (k.adj A).comp (X'.deltaAdjunction A)
@@ -261,7 +422,8 @@ theorem unit_comp_rlim_towerExchange
   have hdl : (k.directLimitIso A).hom = conjugateEquiv adj₁ adj₂ (k.constantPullIso A).hom :=
     rfl
   apply (adj₂.homEquiv _ _).symm.injective
-  have hL : (adj₂.homEquiv _ _).symm ((Y'.limitUnit A I).app ((g.pull A).obj ((f.push A).obj K)) ≫
+  have hL : (adj₂.homEquiv _ _).symm
+      ((Y'.limitUnit A I).app ((g.pull A).obj ((f.push A).obj K)) ≫
         (Y'.rlim A).map (projectionComparison (f := f) (g := g) A I K) ≫
         (Y'.rlim A).map ((towerExchange sq A).app ((X.reduction A I).obj K))) =
       (k.towerPull A).map ((Y'.deltaReduction A I).app ((g.pull A).obj ((f.push A).obj K)) ≫
