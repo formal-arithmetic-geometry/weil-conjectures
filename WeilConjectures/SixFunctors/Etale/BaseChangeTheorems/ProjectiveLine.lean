@@ -37,9 +37,7 @@ stalk is the pullback map `Hᵠ(ℙ¹_{κ(s̄)}, F) ⟶ Hᵠ(ℙ¹_{κ(t̄)}, F)
 fields. That map is bijective by the invariance of the cohomology of a curve under extension
 of separably closed base fields. The strictly henselian route of
 `WeilConjectures.SixFunctors.Etale.BaseChangeTheorems.ProjectiveLine.StrictHenselian`
-(Mayer–Vietoris on the two standard charts, finite étale lifting) is not used by the Lean
-proof; it is the intended proof of the `sorry`ed stalk statement, through the comparison of
-`ℙ¹` over a strictly henselian ring with its closed fibre.
+(Mayer–Vietoris on the two standard charts, finite étale lifting) is not used by this proof.
 
 Complexes are then reached by truncation dévissage
 (`AlgebraicGeometry.Etale.isIso_baseChange_app_projectiveLine`): both sides of the derived

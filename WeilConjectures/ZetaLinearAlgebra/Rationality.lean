@@ -30,9 +30,8 @@ finite type over a finite field it is a theorem, `Scheme.Hom.exists_int_zetaSeri
 final corollary of this file therefore assumes nothing beyond the existence of a trace datum
 computing the point counts.
 
-That corollary is `AlgebraicGeometry.Scheme.zetaSeries_rational` up to the trace datum: the
-`sorry` in `WeilConjectures.Statement` remains, since producing a trace datum out of a scheme
-requires a cohomology theory, which this subtree does not build.
+That corollary is `AlgebraicGeometry.Scheme.zetaSeries_rational` up to the trace datum; producing
+a trace datum out of a scheme requires a cohomology theory, which this subtree does not build.
 
 ## Main results
 
