@@ -60,6 +60,7 @@ variable (l : ℕ) [Fact l.Prime]
 set_option hygiene false in
 local notation "𝓉 " E:max => fdCoefficientTransport l (pbcFiniteField.{u} l Ω E) T
 
+omit [AlgebraicGeometry.IsNoetherian T] in
 /-- Chain-level unit equation of the ordinary transport comparison. -/
 private theorem ordinary_unit_chain (E : Padic.FiniteCoefficientFields l Ω)
     (o : FdOrdinaryScalarTransport l Ω T (le_refl E))
@@ -81,6 +82,7 @@ private theorem ordinary_unit_chain (E : Padic.FiniteCoefficientFields l Ω)
       (pbcOrdinaryScalarUnit l Ω T E) (oc_inv_tensor l Ω T (le_refl E) o)
       (Ounit_tensor l Ω T E) (Xunit_tensor l Ω T E)) P
 
+omit [IsAlgClosure ℚ_[l] Ω] [AlgebraicGeometry.IsNoetherian T] in
 /-- The ambient derived unit on representatives. -/
 private theorem ambient_unit_rep (E : Padic.FiniteCoefficientFields l Ω)
     (P : CochainComplex (pbcModules T (pbcAdicCompletion T (pbcStageDatum.{u} l Ω E))) ℤ) :

@@ -50,7 +50,7 @@ open scoped ZeroObject
 namespace WeilConjectures
 
 section
-attribute [local irreducible] rationalTriangulationDatum rationalConstructibleScalarComp
+attribute [local irreducible] rationalConstructibleScalarComp
 
 variable (D : FiniteFieldDatum.{d}) (l : ℕ) [Fact l.Prime] (hl : l ≠ D.p)
   (E : Type u) [Field E] [Algebra (Padic l) E] [FiniteDimensional (Padic l) E]
@@ -207,7 +207,7 @@ end
 
 namespace AlgebraicallyClosedCoefficients
 
-attribute [local irreducible] rationalTriangulationDatum rationalScalarExtension
+attribute [local irreducible] rationalScalarExtension
   rationalConstructibleScalarComp rationalConstructibleScalarUnit
   Padic.finiteCoefficientBase Padic.finiteCoefficientCompositum
 

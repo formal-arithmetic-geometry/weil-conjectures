@@ -300,6 +300,7 @@ noncomputable def geometricBaseChangePullbackComparison :
       ((leftDerivedUpperStarGeometricBaseChangeComparison ℓ (Ω := Ω) f).hom.naturality φ.hom))
 
 variable (f) in
+omit [Finite k] in
 /-- On the ambient derived categories, `θ_π` is
 `leftDerivedUpperStarGeometricBaseChangeComparison`. -/
 lemma geometricBaseChangePullbackComparison_hom_app_hom
@@ -341,6 +342,7 @@ lemma leftDerivedUpperStarGeometricBaseChangeComparison_eq :
   rw [pullbackCongrIso_eq_eqToIso]
 
 variable (f) in
+omit [Finite k] in
 /-- **Base change along the base change to `Ω`**: for a separable algebraic extension `Ω / k`
 and a morphism `f` of separated schemes of finite type over `k`, the base change morphism
 `Ex_π : Lπ_Y^* Rf_* ⟶ Rf̄_* Lπ_X^*` along the projection `π_Y : Ȳ ⟶ Y` of the cartesian square

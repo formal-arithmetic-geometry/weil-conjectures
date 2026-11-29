@@ -41,8 +41,7 @@ the one for the rings of integers `𝒪_E`. This file formalizes this deduction:
 These statements are made above
 `WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.BoundedConstructible`, since the
 comparisons (Push) and the integral models are proved in files importing it. They take the
-integral finiteness as a hypothesis, so that they do not depend on the `sorry`ed finiteness
-theorems of that file.
+integral finiteness as a hypothesis.
 -/
 
 @[expose] public section

@@ -291,7 +291,6 @@ private theorem scalarChainModel (W : AlgebraicGeometry.Scheme.{u}) :
       simp
   · exact (integralScalarCompletionChain_existsUnique l E L ι W).exists.choose_spec
 
-attribute [local irreducible] completedScalarChangeData
 
 private theorem exactDerivedModel
     {C : Type*} [Category C] [Abelian C] [HasDerivedCategory C]

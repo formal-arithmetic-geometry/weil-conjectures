@@ -322,6 +322,7 @@ private theorem reductionNormalization_heq {V : Scheme.{u}}
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem ambientAssociator_raw (T : Scheme.{u}) [IsNoetherian T]
     {E F G : Padic.FiniteCoefficientFields l Ω} (h : E ≤ F) (k : F ≤ G)
     (K : pbcAmbientStage l Ω T E) :
@@ -514,6 +515,7 @@ private abbrev rationalizeIntegralFamily
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem rationalizeIntegralFamily_beta
     (A : StageSystem.Morphism (integralStageSystem l Ω T dT.out iT.out)
       (integralStageSystem l Ω S dS.out iS.out))
@@ -561,6 +563,7 @@ set_option backward.isDefEq.respectTransparency.types false in
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem rationalPushFamily_phi (f : T ⟶ S)
     (pres : ∀ (E : Padic.FiniteCoefficientFields l Ω) (K : pbcIntegralStage l Ω T E),
       PbcIsBoundedConstructibleComplete S (pbcStageDatum.{u} l Ω E)
@@ -572,6 +575,7 @@ private theorem rationalPushFamily_phi (f : T ⟶ S)
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem rationalPushFamily_betaSpec (f : T ⟶ S)
     (pres : ∀ (E : Padic.FiniteCoefficientFields l Ω) (K : pbcIntegralStage l Ω T E),
       PbcIsBoundedConstructibleComplete S (pbcStageDatum.{u} l Ω E)
@@ -620,6 +624,7 @@ variable {X Y : Scheme.{u}} [IsNoetherian X] [IsNoetherian Y]
   [dY : Fact (∃ n : ℕ, topologicalKrullDim Y ≤ (n : WithBot ℕ∞))]
   [iY : Fact (∀ t : Y, IsUnit (l : Y.presheaf.stalk t))]
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 /-- The actual rationalized direct-image operations form a coherent exact family,
 with the prescribed normalized scalar comparisons at every pair of stages. -/
 theorem pbcDirectImageCoherentFamily (f : X ⟶ Y)

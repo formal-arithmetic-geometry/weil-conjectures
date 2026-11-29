@@ -98,7 +98,7 @@ private local instance (priority := 100000) :
     (Scheme.ProEt.topology S).WEqualsLocallyBijective AddCommGrpCat.{u + 1} :=
   integralCoefficientAbLocallyBijective.{u, u} S
 
-attribute [local irreducible] completedScalarChangeData integralOrdinaryScalar
+attribute [local irreducible] integralOrdinaryScalar
   completedIntegralCoefficientSheafUnrestricted
 
 private noncomputable def ordinaryScalarIso :

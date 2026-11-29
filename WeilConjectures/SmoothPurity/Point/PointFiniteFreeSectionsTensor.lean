@@ -323,7 +323,7 @@ set_option backward.defeqAttrib.useBackward true
 attribute [-instance] CategoryTheory.GrothendieckTopology.hasSheafify_of_essentiallySmall
 attribute [local irreducible] limit
 
-attribute [local irreducible] completedScalarChangeData completedCoefficientMap
+attribute [local irreducible] completedCoefficientMap
 attribute [local irreducible] completedIntegralCoefficientSheafUnrestricted
 attribute [local irreducible] integralScalarConstant completedOrdinaryScalarExtension
 attribute [local irreducible] completedScalarTensorSection

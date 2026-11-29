@@ -175,7 +175,7 @@ abbrev rings {X Y : Scheme.{t}} (j : Y ⟶ X) [IsOpenImmersion j] :=
 abbrev res {X Y : Scheme.{t}} (j : Y ⟶ X) [IsOpenImmersion j]
     (R : Sheaf (topology X) CommRingCat.{max u (t + 1)}) :
     Mods.{t, u} R ⥤ Mods.{t, u} ((rings.{t, u} j).obj R) :=
-  ClopenLocalization.restriction.{t, max u (t + 1), u, 0} j
+  ClopenLocalization.restriction.{t, max u (t + 1), u} j
     (derivedChangeRingIndependentCoefficients (topology X) R)
 
 /-- Additivity of the recorded restriction. -/
@@ -187,13 +187,13 @@ instance resAdditive {X Y : Scheme.{t}} (j : Y ⟶ X) [IsOpenImmersion j]
 instance resLimits {X Y : Scheme.{t}} (j : Y ⟶ X) [IsOpenImmersion j]
     (R : Sheaf (topology X) CommRingCat.{max u (t + 1)}) :
     PreservesFiniteLimits (res.{t, u} j R) :=
-  ClopenLocalization.restrictionLimits.{t, max u (t + 1), u, 0} j _
+  ClopenLocalization.restrictionLimits.{t, max u (t + 1), u} j _
 
 /-- The recorded restriction preserves finite colimits. -/
 instance resColimits {X Y : Scheme.{t}} (j : Y ⟶ X) [IsOpenImmersion j]
     (R : Sheaf (topology X) CommRingCat.{max u (t + 1)}) :
     PreservesFiniteColimits (res.{t, u} j R) :=
-  ClopenLocalization.restrictionColimits.{t, max u (t + 1), u, 0} j _
+  ClopenLocalization.restrictionColimits.{t, max u (t + 1), u} j _
 
 /-- The recorded derived restriction. -/
 abbrev resD {X Y : Scheme.{t}} (j : Y ⟶ X) [IsOpenImmersion j]

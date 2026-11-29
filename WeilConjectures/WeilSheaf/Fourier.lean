@@ -80,7 +80,8 @@ a scalar. This split epi–mono factorisation identifies the image of `e_ψ` wit
 of `ℚ̄_ℓ,X`-modules.
 
 The constructibility statement which makes the tensor product with a lisse sheaf land in Weil
-complexes is reduced by dévissage to the case of a single Weil sheaf, stated with `sorry`.
+complexes is reduced by dévissage to the case of a single Weil sheaf
+(`AlgebraicGeometry.WeilComplex.objectProperty_rightDerivedFunctor_ihomFunctor_singleFunctor`).
 
 `AlgebraicGeometry.affinePlane` is notation for the case `ι = PUnit` of
 `AlgebraicGeometry.affineSpacePair`, so that the line and the `𝔸^ι` declarations elaborate to the

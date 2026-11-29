@@ -61,7 +61,7 @@ attribute [local irreducible] completedIntegralCoefficientSheafUnrestricted
   completedIntegralCommRingSheafUnrestricted completedCoefficientMap
   completedOrdinaryScalarExtension completedDerivedScalarExtension
   completedScalarCounit completedScalarTensorSection integralScalarExtensionOfUniverses
-  completedScalarChangeData completedOrdinaryScalarComplex
+  completedOrdinaryScalarComplex
 
 variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
   [Algebra ℚ_[l] E] [FiniteDimensional ℚ_[l] E] (X : AlgebraicGeometry.Scheme.{t})
@@ -312,7 +312,7 @@ private theorem chain_square (L : integralTowerModules l E X)
 
 set_option backward.isDefEq.respectTransparency false in
 attribute [local semireducible] completedScalarCounit completedDerivedScalarExtension
-  completedOrdinaryScalarComplex completedOrdinaryScalarExtension completedScalarChangeData in
+  completedOrdinaryScalarComplex completedOrdinaryScalarExtension in
 /-- Naturality of the universal counit for chain maps. -/
 private theorem counit_naturality {K K' : CochainComplex (integralTowerModules l E X) ℤ}
     (g : K ⟶ K') :
@@ -329,7 +329,7 @@ private theorem counit_naturality {K K' : CochainComplex (integralTowerModules l
 
 set_option backward.isDefEq.respectTransparency false in
 attribute [local semireducible] completedScalarCounit completedDerivedScalarExtension
-  completedOrdinaryScalarComplex completedOrdinaryScalarExtension completedScalarChangeData in
+  completedOrdinaryScalarComplex completedOrdinaryScalarExtension in
 /-- The universal counit is invertible on K-flat complexes. -/
 private theorem counit_isIso (K : CochainComplex (integralTowerModules l E X) ℤ)
     (hK : CochainComplex.IsKFlatIndependentCoefficients

@@ -96,8 +96,7 @@ variable {l : ℕ} [Fact l.Prime]
   [Field L] [Algebra ℚ_[l] L] [FiniteDimensional ℚ_[l] L]
   {ι : E →ₐ[ℚ_[l]] L}
 
-attribute [local irreducible] completedScalarChangeData
-  completedIntegralCoefficientSheafUnrestricted
+attribute [local irreducible] completedIntegralCoefficientSheafUnrestricted
 private theorem exact_derived_comparison
     {C₁ : Type*} [Category C₁] [Abelian C₁] [HasDerivedCategory C₁]
     {C₂ : Type*} [Category C₂] [Abelian C₂] [HasDerivedCategory C₂]
@@ -197,6 +196,5 @@ variable {k : Type t} [Field k] {l : ℕ} [Fact l.Prime]
 
 set_option genInjectivity false in
 set_option genSizeOfSpec false in
-attribute [local irreducible] completedScalarChangeData
-  completedIntegralCoefficientSheafUnrestricted
+attribute [local irreducible] completedIntegralCoefficientSheafUnrestricted
 end WeilConjectures

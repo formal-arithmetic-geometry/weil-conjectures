@@ -44,13 +44,6 @@ exact, this is induced by the comparison
 unit, hence (both sides being right exact) at every finitely presented module. The cohomology
 sheaves of a bounded constructible complex over the separably closed point are finitely
 presented, so the induced comparison of derived categories is an isomorphism on them.
-
-This file adds no `sorry`. It inherits those of its inputs, notably the exactness of the
-extension of scalars along `E_s ⟶ ℚ̄_ℓ,s`
-(`ProEtale.CondensedRing.preservesFiniteLimits_extendScalars_padicSubfieldRingObjToPadicAlgCl`),
-the equivalence between `Mod_{𝒪̲_E,s}` and condensed `𝒪̲_E`-modules
-(`ProEtale.CondensedRing.isEquivalence_upperStarFromPointMod`), and the preservation of bounded
-constructibility used to define the extensions of scalars on `Dᵇc`.
 -/
 
 @[expose] public section

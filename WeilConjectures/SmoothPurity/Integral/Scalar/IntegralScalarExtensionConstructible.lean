@@ -198,7 +198,6 @@ private theorem scalarMap_eq_completed :
   · exact (completedCoefficientMap_existsUnique l E L ι Y).exists.choose_spec
 
 attribute [local irreducible] integralCompletedScalarMap completedCoefficientMap
-  completedScalarChangeData
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem tensorPresentation_hom_ext

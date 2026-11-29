@@ -346,6 +346,7 @@ private theorem integralPushShift_exists (f : X ⟶ Y)
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem rationalBetaShift (f : X ⟶ Y)
     (pres : ∀ (E : Padic.FiniteCoefficientFields l Ω)
       (K : pbcIntegralStage l Ω X E),
@@ -457,6 +458,7 @@ identifications. -/
     ∀ E : Padic.FiniteCoefficientFields l Ω, (R.Φ E).CommShift ℤ :=
   fun E ↦ (hR E).symm ▸ pbcDirectImageStageCommShift l Ω f pres E
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 /-- Normalized direct-image scalar comparisons commute with the fixed stage shifts.
 This asserts only the comparison equation; it constructs no stage functor,
 coherent family, or exact structure. -/

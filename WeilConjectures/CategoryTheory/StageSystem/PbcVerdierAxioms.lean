@@ -195,6 +195,7 @@ omit [IsAlgClosure ℚ_[l] Qbar] in
   rw [heq] at ht4
   exact ht4
 
+omit [IsAlgClosure ℚ_[l] Qbar] in
 /-- The prescribed coefficient tensor preserves the integral-image triangles. -/
 @[instance] theorem qbarScalarExtensionExact {E F : Padic.FiniteCoefficientFields l Qbar}
     (h : E ≤ F) : (pbcScalarExtension l Qbar T hDim.out hInv.out h).IsTriangulated := by

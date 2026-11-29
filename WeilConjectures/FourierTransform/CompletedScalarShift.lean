@@ -78,8 +78,7 @@ variable {l : ℕ} [Fact l.Prime] {E : Type u} [Field E]
   (ι : E →ₐ[ℚ_[l]] L) (Y : AlgebraicGeometry.Scheme.{t})
 
 attribute [-instance] SheafOfModules.instPreadditive in
-attribute [local irreducible] completedScalarChangeData
-  completedIntegralCoefficientSheafUnrestricted
+attribute [local irreducible] completedIntegralCoefficientSheafUnrestricted
 
 attribute [-instance] SheafOfModules.instPreadditive in
 attribute [local irreducible] completedDerivedScalarExtension

@@ -33,7 +33,6 @@ variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
   (ι : E →ₐ[ℚ_[l]] L) {X Y : Scheme.{t}} (g : X ⟶ Y) [IsIso g]
 
 attribute [local irreducible] completedIntegralCoefficientSheafUnrestricted
-  completedScalarChangeData
 
 private local instance (W : Scheme.{t}) :
     HasSheafify (ProEt.topology W) AddCommGrpCat.{max u (t + 1)} :=

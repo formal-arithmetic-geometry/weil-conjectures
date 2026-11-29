@@ -119,6 +119,7 @@ private theorem encoding_congr
   subst g
   simp
 
+omit [Finite A] [DiscreteTopology A] in
 /-- Normalized coefficient encoding identifies the actual exchange arrows. -/
 theorem finiteCoefficientExchangeEncoding
     (e : Mon.mk R ≅ Mon.mk (coefficient A))
@@ -215,6 +216,7 @@ theorem finiteCoefficientExchangeEncoding
     (CondensedRing.finiteProperExchange_eq_mate R sq.toCommSq)
     (by unfold ProEtale.derivedBaseChangeMap; rfl)
 
+omit [Finite A] [DiscreteTopology A] in
 /-- Invertibility can be checked after the canonical coefficient encoding.
 This is a consequence of the arrow comparison and reflection by an equivalence. -/
 theorem finiteCoefficientExchangeEncoding_isIso

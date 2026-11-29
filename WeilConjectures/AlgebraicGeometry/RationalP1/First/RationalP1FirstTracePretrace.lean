@@ -8,6 +8,8 @@ module
 public import WeilConjectures.AlgebraicGeometry.RationalP1.First.RationalP1FirstTraceData
 public import WeilConjectures.AlgebraicGeometry.RationalP1.RationalP1SectionEvaluation
 public import WeilConjectures.AlgebraicGeometry.RationalP1.Second.RationalP1SecondPretraceData
+import WeilConjectures.AlgebraicGeometry.RationalP1.First.FirstTracePretraceNative
+import WeilConjectures.AlgebraicGeometry.RationalP1.SectionEvaluationCongruence
 
 /-! # The trace-free first projective-line Kunneth comparison
 -/
@@ -102,6 +104,10 @@ theorem first_trace_pretrace
           (M ◁ (singleUnitIso (coefficient l c).X (ProjectiveLine Y)).hom) ≫ (ρ_ M).hom) =
     firstTerminalFunctional (coefficient l c).X Y (line l c) d M
       (((DerivedCategory.singleFunctor (Modules (coefficient l c).X (diagonalSurface Y)) 0).obj
-        (line l c (diagonalSurface Y))) ⟦(2 : ℤ)⟧) t h₁ := by sorry
+        (line l c (diagonalSurface Y))) ⟦(2 : ℤ)⟧) t h₁ := by
+  section_evaluation_exact first_trace_pretrace_native (coefficient l c).X Y (line l c)
+    (secondLineComparison l c k p hpl Y) d M
+    (by section_evaluation_exact hq) (by section_evaluation_exact hb)
+    (by section_evaluation_exact hp) (by section_evaluation_exact h₁) t
 
 end AlgebraicGeometry.ProEtale.RationalP1
