@@ -11,38 +11,28 @@ import WeilConjectures.AlgebraicGeometry.RationalStratum.IntegralCompletedModel
 
 /-! # Completion and normalized rationalization of integral open/closed pieces
 
-The completed-membership predicate and pure-tensor and open/closed generators are
-reused from `RationalStratumIntegralModelBasic`. All comparison maps below are fixed on
-fractions, including the separate open and closed maps.
+The completed-membership predicate and the pure-tensor and open/closed generators are
+reused from `RationalStratumIntegralModelBasic`.
 
 ## Main statements
 
-* `hasNormalizedIntegralLocalization`: rationalization is the sequential colimit of
-  multiplication by the uniformizer.
-* `isContinuousConstructible_continuousModuleDirectImage`,
-  `isContinuousConstructible_continuousModuleExtensionByZero`: closed direct image and open
-  extension by zero preserve continuous constructibility.
-* `exists_isNormalizedClosedComparison`, `exists_isNormalizedOpenComparison`: rationalization
-  commutes with closed direct image and open extension by zero.
-* `integralPieceCompletionNormalization`: the combination of these statements for an integral
-  open/closed piece.
+* `integralPieceCompletionNormalization`: an integral open/closed piece of a continuous
+  constructible sheaf is a constructible completed model, and rationalization commutes with
+  closed direct image and open extension by zero through comparisons fixed on all fractions.
 
 ## Implementation details
 
-`integralPieceCompletionNormalization` is assembled from the statements above and from
+`integralPieceCompletionNormalization` is assembled from `hasNormalizedIntegralLocalization`,
+the constructibility statements of `ContinuousConstructibleOpenClosed`, the comparisons
+`exists_isNormalizedClosedComparison` and `exists_isNormalizedOpenComparison`, and
 `isCompletedModel_of_isContinuousConstructible`. The comparison for the piece is the open
 comparison followed by extension by zero of the closed comparison; its normalization on
 generators follows from `extensionByZero_map_generator`.
 
 ## References
 
-* Bhatt--Scholze, Lemma 6.8.2(2), Definition 6.8.10, Proposition 6.8.11(3), Lemma 6.8.13 and Remark
-  6.8.15, pp. 59--62
-* Bhatt--Scholze, Lemma 6.8.2(2)
-* Stacks Tags 00CM, 03CY and 03EK
-* Bhatt--Scholze, Lemma 6.8.2(2) and Remark 6.8.15
-* Stacks Tag 03DJ
-* Stacks Tag 03DI
+* Bhatt--Scholze, Lemma 6.8.2(2), Definition 6.8.10, Proposition 6.8.11(3), Lemma 6.8.13 and
+  Remark 6.8.15, pp. 59--62
 -/
 
 @[expose] public noncomputable section
