@@ -6,6 +6,7 @@ Authors: Claude
 module
 
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ThomClassCup
+public import WeilConjectures.CategoryTheory.Adjunction.KunnethMap
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekCanonicalMaps
 public import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekProjectionProper
 public import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekCompIsoUnit
@@ -120,11 +121,6 @@ lemma _root_.CategoryTheory.Adjunction.homEquiv_comp_conjugateIsoEquiv_inv_app {
     (conjugateIsoEquiv adj₁ adj₂ α).inv.naturality g, conjugateIsoEquiv_apply_inv, ← Category.assoc,
     h, Category.assoc, Functor.map_comp]
 
-
-lemma _root_.CategoryTheory.Adjunction.map_homEquiv_comp_counit {F : C ⥤ D} {G : D ⥤ C}
-    (adj : F ⊣ G) {X : C} {Y : D} (g : F.obj X ⟶ Y) :
-    F.map (adj.homEquiv X Y g) ≫ adj.counit.app Y = g := by
-  simp [Adjunction.homEquiv_unit]
 
 lemma _root_.CategoryTheory.Functor.eq_comp_map_comp_hom_of_comp_map_comp_eq (F : C ⥤ D)
     {X Y Y' : C} {W T : D} {a : W ⟶ F.obj X} {θ : X ⟶ Y} {ε : Y ⟶ Y'} {θ' : X ⟶ Y'}
