@@ -85,7 +85,7 @@ private theorem shiftOne_heq_of_eqToIso
   exact ((comp_eqToHom_heq _ _).trans (eqToHom_comp_heq _ _)).symm.trans
     ((heq_of_eq hs).trans ((eqToHom_comp_heq _ _).trans (comp_eqToHom_heq _ _)))
 
-omit [IsAlgClosure ℚ_[l] Ω] [AlgebraicGeometry.IsNoetherian T] dT iT in
+omit [IsAlgClosure (Padic l) Ω] [AlgebraicGeometry.IsNoetherian T] dT iT in
 private theorem scalarFactors {E L : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L) :
     sfRationalConstructibleLocalization l (pbcFiniteField.{u} l Ω E) T ⋙
         sfRationalScalarExtension l (pbcFiniteField.{u} l Ω E) T 0
@@ -108,14 +108,14 @@ private theorem scalarFactors {E L : Padic.FiniteCoefficientFields l Ω} (h : E 
     Functor.comp_map, U] at *
   with_unfolding_all exact h
 
-omit [IsAlgClosure ℚ_[l] Ω] [AlgebraicGeometry.IsNoetherian T] dT iT in
+omit [IsAlgClosure (Padic l) Ω] [AlgebraicGeometry.IsNoetherian T] dT iT in
 /-- The framework transition is the localization of the integral transition. -/
 theorem scalarFactors' {E L : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L) :
     QS l Ω T E ⋙ scalar l Ω T h = U l Ω T h ⋙ QS l Ω T L := by
   unfold scalar GeneralAlgebraicallyClosedCoefficients.transition
   exact scalarFactors l Ω T h
 
-omit [IsAlgClosure ℚ_[l] Ω] [AlgebraicGeometry.IsNoetherian T] dT iT in
+omit [IsAlgClosure (Padic l) Ω] [AlgebraicGeometry.IsNoetherian T] dT iT in
 private theorem qsLocalization (E : Padic.FiniteCoefficientFields l Ω) :
     (QS l Ω T E).IsLocalization
       (Rationalization.W
@@ -127,7 +127,7 @@ private theorem qsLocalization (E : Padic.FiniteCoefficientFields l Ω) :
     ScalarLocalization.semilinear_all_shift_linear _ _
   exact ScalarLocalization.semilinear_localization_isLocalization _ _ _
 
-omit [IsAlgClosure ℚ_[l] Ω] [AlgebraicGeometry.IsNoetherian T] dT iT in
+omit [IsAlgClosure (Padic l) Ω] [AlgebraicGeometry.IsNoetherian T] dT iT in
 private theorem qsShiftOne (E : Padic.FiniteCoefficientFields l Ω)
     (X : sfIntegralConstructibleCategory l (pbcFiniteField.{u} l Ω E) T) :
     HEq (((sfRationalConstructibleLocalization l (pbcFiniteField.{u} l Ω E) T).commShiftIso
@@ -138,7 +138,7 @@ private theorem qsShiftOne (E : Padic.FiniteCoefficientFields l Ω)
     T).choose_spec.choose_spec.2.choose_spec.choose_spec.1 X
   exact this
 
-omit [IsAlgClosure ℚ_[l] Ω] [AlgebraicGeometry.IsNoetherian T] dT iT in
+omit [IsAlgClosure (Padic l) Ω] [AlgebraicGeometry.IsNoetherian T] dT iT in
 private theorem qsShiftObj (E : Padic.FiniteCoefficientFields l Ω)
     (X : sfIntegralConstructibleCategory l (pbcFiniteField.{u} l Ω E) T) :
     (sfRationalConstructibleLocalization l (pbcFiniteField.{u} l Ω E) T).obj
@@ -155,14 +155,14 @@ private theorem eq_eqToHom_of_heq_id {C : Type*} [Category C] {A B : C} (e : A =
   subst e
   simpa using eq_of_heq h
 
-omit [IsAlgClosure ℚ_[l] Ω] [AlgebraicGeometry.IsNoetherian T] dT iT in
+omit [IsAlgClosure (Padic l) Ω] [AlgebraicGeometry.IsNoetherian T] dT iT in
 private theorem qsShiftOne_eq (E : Padic.FiniteCoefficientFields l Ω)
     (X : sfIntegralConstructibleCategory l (pbcFiniteField.{u} l Ω E) T) :
     ((sfRationalConstructibleLocalization l (pbcFiniteField.{u} l Ω E) T).commShiftIso
       (1 : ℤ)).hom.app X = eqToHom (qsShiftObj l Ω T E X) :=
   eq_eqToHom_of_heq_id _ _ (qsShiftOne l Ω T E X)
 
-omit [IsAlgClosure ℚ_[l] Ω] [AlgebraicGeometry.IsNoetherian T] dT iT in
+omit [IsAlgClosure (Padic l) Ω] [AlgebraicGeometry.IsNoetherian T] dT iT in
 private theorem qsObjShift (E : Padic.FiniteCoefficientFields l Ω)
     (X : sfIntegralConstructibleCategory l (pbcFiniteField.{u} l Ω E) T) :
     (QS l Ω T E).obj ((shiftFunctor _ (1 : ℤ)).obj X) =
@@ -170,13 +170,13 @@ private theorem qsObjShift (E : Padic.FiniteCoefficientFields l Ω)
         ((QS l Ω T E).obj X) :=
   qsShiftObj l Ω T E X
 
-omit [IsAlgClosure ℚ_[l] Ω] [AlgebraicGeometry.IsNoetherian T] dT iT in
+omit [IsAlgClosure (Padic l) Ω] [AlgebraicGeometry.IsNoetherian T] dT iT in
 private theorem qsCommShiftOne (E : Padic.FiniteCoefficientFields l Ω)
     (X : sfIntegralConstructibleCategory l (pbcFiniteField.{u} l Ω E) T) :
     ((QS l Ω T E).commShiftIso (1 : ℤ)).hom.app X = eqToHom (qsObjShift l Ω T E X) :=
   qsShiftOne_eq l Ω T E X
 
-omit [IsAlgClosure ℚ_[l] Ω] [AlgebraicGeometry.IsNoetherian T] dT iT in
+omit [IsAlgClosure (Padic l) Ω] [AlgebraicGeometry.IsNoetherian T] dT iT in
 private theorem scalarShiftPred {E L : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L)
     (q : (scalar l Ω T h).CommShift ℤ)
     (hq : letI := q; NatTrans.CommShift (eqToIso (scalarFactors' l Ω T h)).hom ℤ)
@@ -220,7 +220,7 @@ private theorem coefficient_congr_heq.{v, v'}
   rfl
 
 set_option backward.isDefEq.respectTransparency false in
-omit [IsAlgClosure ℚ_[l] Ω] [AlgebraicGeometry.IsNoetherian T] dT iT in
+omit [IsAlgClosure (Padic l) Ω] [AlgebraicGeometry.IsNoetherian T] dT iT in
 private theorem uShift_heq {E L : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L)
     (X : sfIntegralConstructibleCategory l (pbcFiniteField.{u} l Ω E) T) :
     HEq ((QS l Ω T L).map (((U l Ω T h).commShiftIso (1 : ℤ)).hom.app X))
@@ -239,6 +239,7 @@ private theorem uShift_heq {E L : Padic.FiniteCoefficientFields l Ω} (h : E ≤
     _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ rfl HEq.rfl HEq.rfl rfl HEq.rfl HEq.rfl HEq.rfl HEq.rfl
 
 omit [AlgebraicGeometry.IsNoetherian T] dT iT in
+omit [IsAlgClosure (Padic l) Ω] in
 private theorem scalarShiftSquare {E L : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L) :
     NatTrans.CommShift (eqToIso (scalarFactors' l Ω T h)).hom ℤ := by
   let W := Rationalization.W
@@ -296,7 +297,7 @@ private theorem commShift_eq_of_heq {C D : Type*} [Category C] [Category D]
   funext n
   exact eq_of_heq (h n)
 
-omit [IsAlgClosure ℚ_[l] Ω] in
+omit [IsAlgClosure (Padic l) Ω] in
 private theorem stageFactors (E : Padic.FiniteCoefficientFields l Ω) :
     sfRationalConstructibleLocalization l (pbcFiniteField.{u} l Ω E) T ⋙
         suppliedJ l Ω T stage E =
@@ -309,7 +310,7 @@ private theorem stageFactors (E : Padic.FiniteCoefficientFields l Ω) :
     pbcStageLocalization, ScalarLocalization.localization, Functor.comp_map] at *
   with_unfolding_all exact h
 
-omit [IsAlgClosure ℚ_[l] Ω] in
+omit [IsAlgClosure (Padic l) Ω] in
 private theorem suppliedStageShift (E : Padic.FiniteCoefficientFields l Ω) :
     NatTrans.CommShift (eqToIso (stageFactors l Ω T stage E)).hom ℤ := by
   apply commShift_eqToIso
@@ -349,7 +350,7 @@ private theorem copy_eqToIso_commShift
   cases commShift_eq_of_heq J cJ cJ' hcJ
   exact hc'
 
-omit [IsAlgClosure ℚ_[l] Ω] in
+omit [IsAlgClosure (Padic l) Ω] in
 /-- The supplied rational functor is the localization of the integral identity functor. -/
 theorem stageFactorsJ (family : RationalFamily l Ω T stage)
     (E : Padic.FiniteCoefficientFields l Ω) :
@@ -371,12 +372,12 @@ private theorem coefficient_congr_heq₁.{v}
   cases haE
   rfl
 
-omit [IsAlgClosure ℚ_[l] Ω] [AlgebraicGeometry.IsNoetherian T] dT iT in
+omit [IsAlgClosure (Padic l) Ω] [AlgebraicGeometry.IsNoetherian T] dT iT in
 private theorem presentationType (E : Padic.FiniteCoefficientFields l Ω) :
     GeneralAlgebraicallyClosedCoefficients.Stage l Ω T E =
       sfRationalConstructibleCategory l (pbcFiniteField.{u} l Ω E) T := rfl
 
-omit [IsAlgClosure ℚ_[l] Ω] [AlgebraicGeometry.IsNoetherian T] dT iT in
+omit [IsAlgClosure (Padic l) Ω] [AlgebraicGeometry.IsNoetherian T] dT iT in
 private theorem presentationCategory (E : Padic.FiniteCoefficientFields l Ω) :
     HEq (GeneralAlgebraicallyClosedCoefficients.stageCategory l Ω T E)
       (inferInstance :
@@ -386,7 +387,7 @@ private theorem presentationCategory (E : Padic.FiniteCoefficientFields l Ω) :
     (inferInstance : Category (sfRationalConstructibleCategory l E T)))
     _ _ _ _ _ _ rfl HEq.rfl HEq.rfl
 
-omit [IsAlgClosure ℚ_[l] Ω] [AlgebraicGeometry.IsNoetherian T] dT iT in
+omit [IsAlgClosure (Padic l) Ω] [AlgebraicGeometry.IsNoetherian T] dT iT in
 private theorem presentationPreadditive (E : Padic.FiniteCoefficientFields l Ω) :
     HEq (GeneralAlgebraicallyClosedCoefficients.stagePreadditive l Ω T E)
       (inferInstance : Preadditive
@@ -396,7 +397,7 @@ private theorem presentationPreadditive (E : Padic.FiniteCoefficientFields l Ω)
     (inferInstance : Preadditive (sfRationalConstructibleCategory l E T)))
     _ _ _ _ _ _ rfl HEq.rfl HEq.rfl
 
-omit [IsAlgClosure ℚ_[l] Ω] [AlgebraicGeometry.IsNoetherian T] dT iT in
+omit [IsAlgClosure (Padic l) Ω] [AlgebraicGeometry.IsNoetherian T] dT iT in
 private theorem presentationShift (E : Padic.FiniteCoefficientFields l Ω) :
     HEq (GeneralAlgebraicallyClosedCoefficients.stageShift l Ω T E)
       (sfRationalConstructibleShift l (pbcFiniteField.{u} l Ω E) T) := by
@@ -404,7 +405,7 @@ private theorem presentationShift (E : Padic.FiniteCoefficientFields l Ω) :
   exact coefficient_congr_heq₁ l (fun E _ _ _ ↦ sfRationalConstructibleShift l E T)
     _ _ _ _ _ _ rfl HEq.rfl HEq.rfl
 
-omit [IsAlgClosure ℚ_[l] Ω] [AlgebraicGeometry.IsNoetherian T] dT iT in
+omit [IsAlgClosure (Padic l) Ω] [AlgebraicGeometry.IsNoetherian T] dT iT in
 private theorem presentationPretriangulated (E : Padic.FiniteCoefficientFields l Ω) :
     HEq (GeneralAlgebraicallyClosedCoefficients.stagePretriangulated l Ω T E)
       (sfRationalConstructiblePretriangulated l (pbcFiniteField.{u} l Ω E) T) := by
@@ -412,7 +413,7 @@ private theorem presentationPretriangulated (E : Padic.FiniteCoefficientFields l
   exact coefficient_congr_heq₁ l (fun E _ _ _ ↦ sfRationalConstructiblePretriangulated l E T)
     _ _ _ _ _ _ rfl HEq.rfl HEq.rfl
 
-omit [IsAlgClosure ℚ_[l] Ω] in
+omit [IsAlgClosure (Padic l) Ω] in
 private theorem stageShiftSquare (family : RationalFamily l Ω T stage)
     (E : Padic.FiniteCoefficientFields l Ω) :
     NatTrans.CommShift (eqToIso (stageFactorsJ l Ω T stage family E)).hom ℤ := by
@@ -535,7 +536,7 @@ private theorem copy_isTriangulated
   exact hT
 
 
-omit [IsAlgClosure ℚ_[l] Ω] in
+omit [IsAlgClosure (Padic l) Ω] in
 private theorem jTriangulated (family : RationalFamily l Ω T stage)
     (E : Padic.FiniteCoefficientFields l Ω) : (J l Ω T stage family E).IsTriangulated :=
   copy_isTriangulated _ _ _ _ _ _ _ _ _ _ _ _ (presentationType l Ω T E)

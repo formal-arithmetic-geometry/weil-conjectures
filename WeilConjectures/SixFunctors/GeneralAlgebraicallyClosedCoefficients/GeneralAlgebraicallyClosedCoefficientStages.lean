@@ -458,6 +458,7 @@ section
 attribute [local semireducible] ScalarLocalization.category
 attribute [local irreducible] ScalarLocalization.composition
 
+omit [IsAlgClosure (Padic l) Ω] in
 /-- The transition is a triangulated functor for its normalized shift comparison. -/
 @[instance]
 theorem transitionExact (E L : Index l Ω) (h : E ≤ L) :
