@@ -33,6 +33,7 @@ import WeilConjectures.Algebra.Homology.ProperBaseChange.ExtensionTensorComparis
 import WeilConjectures.AlgebraicGeometry.Integral.IntegralStratifiedPerfectCharacterization
 import WeilConjectures.AlgebraicGeometry.Continuous.ContinuousCoefficientImmersionRestriction
 import WeilConjectures.AlgebraicGeometry.ProEtale.Ringed.ProEtaleRingedOpenClosed
+import WeilConjectures.AlgebraicGeometry.RationalStratum.IntegralCompletedModel
 
 /-! # Completion and normalized rationalization of integral open/closed pieces
 
@@ -204,16 +205,6 @@ theorem isContinuousConstructible_continuousModuleExtensionByZero {X : Scheme.{u
     (hP : IsContinuousConstructible U.left (latticeCoefficientIntegers l E) P) :
     IsContinuousConstructible X (latticeCoefficientIntegers l E)
       ((continuousModuleExtensionByZero U (latticeCoefficientIntegers l E)).obj P) := by
-  sorry
-
-/-- On a Noetherian scheme of finite dimension on which `ℓ` is invertible, a continuous
-constructible integral module sheaf is a completed model in degree zero. -/
-theorem isCompletedModel_of_isContinuousConstructible (X : Scheme.{u}) [IsNoetherian X]
-    (hdim : ∃ n : ℕ, topologicalKrullDim X ≤ n)
-    (hl : ∀ x : X, IsUnit (l : X.presheaf.stalk x))
-    (H : SheafOfModules.{u + 1} (latticeModuleRing X (latticeCoefficientIntegers l E)))
-    (hH : IsContinuousConstructible X (latticeCoefficientIntegers l E) H) :
-    IsCompletedModel l E X H := by
   sorry
 
 /-- Ordinary rationalization commutes with direct image along a closed immersion on
