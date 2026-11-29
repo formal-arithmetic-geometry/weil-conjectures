@@ -50,12 +50,6 @@ open IntegralSystemRealization
 variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
   [Algebra ℚ_[l] E] [FiniteDimensional ℚ_[l] E]
 
-private theorem torAmplitude_of_iso (T : Scheme.{u}) (A : Type u) [CommRing A]
-    {K L : proEtaleDerivedCategory T A} (e : K ≅ L) (a b : ℤ)
-    (h : HasProEtaleTorAmplitude T A K a b) : HasProEtaleTorAmplitude T A L a b :=
-  ⟨h.1, fun P Q he f hf hQ M i hi ↦
-    h.2 P Q (he.map (fun z ↦ z ≪≫ e.symm)) f hf hQ M i hi⟩
-
 /-- Level bounds from a constructible Tor interval at every level. -/
 private theorem levelBounds_of_tor (W : Scheme.{u}) (M : System l E W) (a b : ℤ) (hab : a ≤ b)
     (h : ∀ n : ℕ,
@@ -103,14 +97,14 @@ theorem exceptionalIntegralUniformBounds
       htor, -, -⟩ := hops { carrier := E } ⟨n + 1, Nat.succ_pos n⟩
     let K : finiteTorConstructibleCategory l E (n + 1) (Nat.succ_pos n) X :=
       ⟨(coefficientSequenceDerivedEvaluation l E X n).obj N, (hlev n).1, a', b', (hlev n).2.2⟩
-    obtain ⟨e⟩ := Systems.nonempty_evaluation_left_iso l E D hl c s N hN n
+    obtain ⟨e⟩ := Systems.nonempty_evaluation_left_iso l E c s N hN n
     let e' : (F.obj K).obj ≅
         (coefficientSequenceDerivedEvaluation l E Y n).obj ((s.left l E c).obj N) :=
       eqToIso (Functor.congr_obj eF K) ≪≫ e.symm
     let := hclosed Y n
     exact ⟨ObjectProperty.prop_of_iso (intrinsicFiniteTorsionConstructible l E (n + 1)
       (Nat.succ_le_succ (Nat.zero_le n)) Y) e' (F.obj K).property.1,
-      torAmplitude_of_iso Y _ e' _ _ (htor K a' b' (hlev n).2.2)⟩
+      (htor K a' b' (hlev n).2.2).of_iso e'⟩
   · intro N hN
     obtain ⟨a, b, a', b', hab, hab', hlev⟩ := hN.2
     obtain ⟨cMinus, cPlus, hright⟩ := sfFiniteOperations_intrinsicExceptionalBounds D l hl f c
@@ -124,11 +118,11 @@ theorem exceptionalIntegralUniformBounds
       obtain ⟨hpres, -, htor⟩ := hright { carrier := E } ⟨n + 1, Nat.succ_pos n⟩
       let L : finiteTorConstructibleCategory l E (n + 1) (Nat.succ_pos n) Y :=
         ⟨(coefficientSequenceDerivedEvaluation l E Y n).obj N, (hlev n).1, a', b', (hlev n).2.2⟩
-      obtain ⟨e⟩ := Systems.nonempty_evaluation_exceptional_iso l E D hl c s N hN n
+      obtain ⟨e⟩ := Systems.nonempty_evaluation_exceptional_iso l E c s N n
       let := hclosed X n
       exact ⟨ObjectProperty.prop_of_iso (intrinsicFiniteTorsionConstructible l E (n + 1)
         (Nat.succ_le_succ (Nat.zero_le n)) X) e.symm (hpres L).1,
-        torAmplitude_of_iso X _ e.symm _ _ (htor L a' b' (hlev n).2.2)⟩
+        (htor L a' b' (hlev n).2.2).of_iso e.symm⟩
     exact levelBounds_of_tor l E X _ _ _ (hbound 0).2.1 hbound
 
 end WeilConjectures.ExceptionalIntegralReconstruction

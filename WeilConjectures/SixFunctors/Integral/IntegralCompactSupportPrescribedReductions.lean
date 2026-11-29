@@ -383,13 +383,4 @@ private theorem roosTransport
   · change (A.inv ≫ δ) ≫ (shiftFunctor C (1 : ℤ)).map (𝟙 M) = A.inv ≫ δ
     rw [CategoryTheory.Functor.map_id, Category.comp_id]
 
-private theorem torAmplitude_of_iso (X : Scheme.{u}) (A : Type u) [CommRing A]
-    {K L : proEtaleDerivedCategory X A} (e : K ≅ L) (a b : ℤ)
-    (h : HasProEtaleTorAmplitude X A L a b) :
-    HasProEtaleTorAmplitude X A K a b := by
-  refine ⟨h.1, ?_⟩
-  intro Q P hQ f hf hP M i hi
-  obtain ⟨eQ⟩ := hQ
-  exact h.2 Q P ⟨eQ ≪≫ e⟩ f hf hP M i hi
-
 end WeilConjectures

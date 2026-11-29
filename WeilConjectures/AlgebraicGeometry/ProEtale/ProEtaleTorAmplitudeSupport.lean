@@ -16,8 +16,8 @@ import WeilConjectures.Algebra.Homology.BoundedFlatIndependentCoefficients
 /-!
 # Tor amplitude bounds the cohomological support
 
-A complex on the small pro-étale site with Tor amplitude in `[a, b]` has its cohomology
-concentrated in `[a, b]`.
+Pro-étale Tor amplitude is invariant under isomorphism, and a complex on the small pro-étale
+site with Tor amplitude in `[a, b]` has its cohomology concentrated in `[a, b]`.
 
 ## Implementation details
 
@@ -36,6 +36,12 @@ universe u
 open CategoryTheory
 
 namespace AlgebraicGeometry.Scheme
+
+/-- Pro-étale Tor amplitude is invariant under isomorphism. -/
+theorem HasProEtaleTorAmplitude.of_iso {X : Scheme.{u}} {A : Type u} [CommRing A]
+    {K L : proEtaleDerivedCategory X A} (e : K ≅ L) {a b : ℤ}
+    (h : HasProEtaleTorAmplitude X A K a b) : HasProEtaleTorAmplitude X A L a b :=
+  ⟨h.1, fun P Q he f hf hQ M i hi ↦ h.2 P Q (he.map (fun z ↦ z ≪≫ e.symm)) f hf hQ M i hi⟩
 
 /-- A complex with pro-étale Tor amplitude in `[a, b]` has cohomological support in
 `[a, b]`. -/
