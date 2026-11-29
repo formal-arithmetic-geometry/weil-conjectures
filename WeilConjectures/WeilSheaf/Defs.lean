@@ -34,8 +34,7 @@ function and the global sections are constructed in `WeilConjectures.WeilSheaf.S
 operations are built from the pro-étale ones in `WeilConjectures.WeilSheaf.LowerStar`,
 `WeilConjectures.WeilSheaf.OpenImmersion`, `WeilConjectures.WeilSheaf.LowerShriek`,
 `WeilConjectures.WeilSheaf.Dual` and `WeilConjectures.WeilSheaf.Fourier`. Finiteness and
-compatibility statements that these constructions need, and that are not yet proved, are stated
-as separate lemmas with `sorry`.
+compatibility statements that these constructions need are stated as separate lemmas.
 
 The weight formalism they are phrased against is honest as well:
 `FrobeniusModule` (`WeilConjectures.ZetaLinearAlgebra.FrobeniusModule`) is an honest
