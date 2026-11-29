@@ -938,4 +938,328 @@ theorem leftDerivedUpperStarIsoOfRightDerivedUpperShriekIso_comp_hom
 
 end Main
 
+section SectionInvariantComposition
+
+variable [HasKummerClass Λ] [HasKummerClass.IsNormalized Λ]
+  {B Q P Pt : Scheme.{u}} (d e : ℕ)
+  (g : Q ⟶ B) [SmoothOfRelativeDimension e g] [HasCompactification g]
+  (t : B ⟶ Q) [IsClosedImmersion t] (ht : t ≫ g = 𝟙 B)
+  (f : P ⟶ Q) [SmoothOfRelativeDimension d f] [HasCompactification f] [QuasiCompact f]
+  [HasCompactification (f ≫ g)] [SmoothOfRelativeDimension (d + e) (f ≫ g)]
+  [QuasiCompact (f ≫ g)]
+  (x : B ⟶ P) [IsClosedImmersion x] (hx : x ≫ f ≫ g = 𝟙 B)
+  (j : Pt ⟶ P) (ft : Pt ⟶ B) (sq : IsPullback j ft f t) [IsClosedImmersion j]
+  [SmoothOfRelativeDimension d ft] [HasCompactification ft] [QuasiCompact ft]
+  (x' : B ⟶ Pt) [IsClosedImmersion x'] (hx' : x' ≫ ft = 𝟙 B) (hx'j : x' ≫ j = x)
+  {k : Type u} [Field k] (aB : B ⟶ Spec (.of k)) [IsSeparated aB] [LocallyOfFiniteType aB]
+  [HasInvertibleExponent Λ P] [HasInvertibleExponent Λ Pt] [HasInvertibleExponent Λ Q]
+  [QuasiSeparatedSpace Q] [HasInvertibleExponent Λ B]
+
+section Generic
+
+variable {C D : Type*} [Category* C] [Category* D]
+
+private lemma assembly_h1 (F : D ⥤ C) {A A' W Z : D} (β : A ≅ A') (θ : A' ⟶ W) [IsIso θ]
+    (c : W ≅ Z) : F.map (θ ≫ c.hom) ≫ F.map (β ≪≫ asIso θ ≪≫ c).inv = F.map β.inv := by
+  rw [← F.map_comp]
+  congr 1
+  simp only [Iso.trans_inv, asIso_inv, Category.assoc, Iso.hom_inv_id_assoc,
+    IsIso.hom_inv_id_assoc]
+
+private lemma assembly_h2 (F : D ⥤ C) {X Y : D} {X' Y' : C} (β₀ : X ≅ Y) (β₁ : Y ⟶ X)
+    (hs : β₀.hom ≫ β₁ = 𝟙 _) (δ₁ : F.obj Y ≅ Y') (δ₂ : F.obj X ≅ X') (b : Y' ⟶ X')
+    (hb : F.map β₁ ≫ δ₂.hom = δ₁.hom ≫ b) : δ₁.inv ≫ F.map β₀.inv = b ≫ δ₂.inv := by
+  obtain rfl : β₀.inv = β₁ := ((Iso.hom_comp_eq_id _).1 hs).symm
+  rw [Iso.inv_comp_eq, ← Category.assoc, ← hb, Category.assoc, Iso.hom_inv_id, Category.comp_id]
+
+private lemma assembly_h4 {S W V Z K : C} (φ : W ≅ S) (b : V ≅ W) (g : Z ≅ V) (k : S ⟶ K) :
+    φ.inv ≫ (b.inv ≫ g.inv) ≫ g.hom ≫ b.hom ≫ φ.hom ≫ k = k := by
+  simp
+
+private lemma assembly_h5 (F : D ⥤ C) {A A' M M' : C} {Y₁ Y₂ Z₁ Z₂ : D}
+    (φ : A ≅ A') (m : A ⟶ M) (γ : M ⟶ F.obj Z₁) (m' : A' ⟶ M') (γ' : M' ⟶ F.obj Z₂)
+    (κ₁ : Y₁ ≅ Z₁) (κ₂ : Y₂ ≅ Z₂) (φG : Y₁ ⟶ Y₂) (s₁ : F.obj Y₁ ≅ A) (s₂ : F.obj Y₂ ≅ A')
+    (h₁ : F.map κ₁.hom = s₁.hom ≫ m ≫ γ) (h₂ : F.map κ₂.hom = s₂.hom ≫ m' ≫ γ')
+    (hn : F.map φG ≫ s₂.hom = s₁.hom ≫ φ.hom) :
+    φ.inv ≫ m ≫ γ ≫ F.map (κ₁.inv ≫ φG ≫ κ₂.hom) = m' ≫ γ' := by
+  have h₃ : m ≫ γ ≫ F.map κ₁.inv = s₁.inv := by
+    rw [← cancel_epi s₁.hom, Iso.hom_inv_id, ← Category.assoc, ← Category.assoc,
+      Category.assoc s₁.hom, ← h₁, ← F.map_comp, Iso.hom_inv_id, F.map_id]
+  rw [F.map_comp, F.map_comp, h₂, reassoc_of% h₃, ← Category.assoc (F.map φG),
+    hn]
+  simp
+
+private lemma assembly_h6 [MonoidalCategory C] (F : D ⥤ C) {U V : D} {X Z₁ Z₂ Y₁ Y₂ : C}
+    (γ₀ : X ≅ F.obj U)
+    (mI : U ≅ V) (n : F.obj V ⟶ Z₁ ⊗ Z₂) [IsIso n] (δ : X ≅ Y₁ ⊗ Y₂)
+    (g₁ : Y₁ ≅ Z₁) (g₂ : Y₂ ≅ Z₂)
+    (h : δ.hom ≫ (g₁.hom ⊗ₘ g₂.hom) = γ₀.hom ≫ F.map mI.hom ≫ n) :
+    inv n ≫ F.map (inv mI.hom) ≫ γ₀.inv = (g₁.inv ⊗ₘ g₂.inv) ≫ δ.inv := by
+  rw [← cancel_epi (γ₀.hom ≫ F.map mI.hom ≫ n)]
+  conv_rhs => rw [← h]
+  simp
+
+private lemma assembly_h7 [MonoidalCategory C] [MonoidalCategory D] (F : D ⥤ C)
+    {A A' T₂ E E' : D} {Y₂ S₁ S₂ R R' : C}
+    (tf : A' ⟶ A) (addP : A ⊗ T₂ ⟶ E) (eq : E ⟶ E') (δ : F.obj (A' ⊗ T₂) ≅ F.obj A' ⊗ Y₂)
+    (δ' : F.obj (A ⊗ T₂) ≅ F.obj A ⊗ Y₂) (Te : F.obj A ⟶ S₁) (Td : Y₂ ⟶ S₂)
+    (TE : F.obj E ⟶ R) (TE' : F.obj E' ⟶ R') (addB : S₁ ⊗ S₂ ⟶ R) (eqB : R ⟶ R')
+    (hn : F.map (tf ▷ T₂) ≫ δ'.hom = δ.hom ≫ F.map tf ▷ Y₂)
+    (hadd : F.map addP ≫ TE = δ'.hom ≫ (Te ▷ Y₂ ≫ S₁ ◁ Td) ≫ addB)
+    (heq : F.map eq ≫ TE' = TE ≫ eqB) :
+    δ.inv ≫ F.map (tf ▷ T₂ ≫ addP ≫ eq) ≫ TE' = ((F.map tf ≫ Te) ⊗ₘ Td) ≫ addB ≫ eqB := by
+  simp only [F.map_comp, Category.assoc, heq]
+  rw [reassoc_of% hadd, reassoc_of% hn, Iso.inv_hom_id_assoc]
+  simp [MonoidalCategory.tensorHom_def]
+
+end Generic
+
+omit [Finite Λ] in
+/-- The monoidal computation behind
+`AlgebraicGeometry.Etale.sectionInvariantTwistShiftIsoOfSection_comp`. -/
+private lemma comp_assembly {C : Type*} [Category* C] [MonoidalCategory C] [SymmetricCategory C]
+    {TB Td Te Td' Te' Sd Se Wd We Ad Ae Xo Ofg Xc Va Vb Ua Ub Za Zb Xv Xv' Yv Yt TB' Ye' Yd' : C}
+    {Tq₁ Tq₂ : C} (q₁ : TB ⟶ Tq₁) (q₂ : Tq₁ ⟶ Tq₂) (q₃ : Tq₂ ⟶ Te ⊗ Td) (K1 : Td ⟶ Td')
+    (K2 : Te ⟶ Te')
+    (Tx' : Sd ≅ Td') (Tt : Se ≅ Te') (φx'i : Sd ⟶ Wd) (φti : Se ⟶ We)
+    (m1 : Wd ⟶ Ad) (m2 : We ⟶ Ae) (δxi : Ad ⊗ Ae ⟶ Xo) (xu' : Xo ⟶ Ofg) (xu : Ofg ⟶ Xc)
+    (xβ : Xo ⟶ Xc) (δxi' : Ae ⊗ Ad ⟶ Xc) (g1 : Xc ⟶ Va) (x'δj : Va ⟶ Vb)
+    (δx' : Vb ⟶ Ua ⊗ Ub) (γ1 : Ae ⟶ Ua) (γ2 : Ad ⟶ Ub) (x'Pb : Ua ⟶ Za) (Pa : Ub ⟶ Zb)
+    (μx' : Za ⊗ Zb ⟶ Xv) (x'μj : Xv ⟶ Xv') (g2 : Xv' ⟶ Yv) (xv : Yv ⟶ Yt) (Tx : Yt ⟶ TB')
+    (Ki : TB' ⟶ TB) (x'TJi : Sd ⟶ Zb) (ιi : Se ⟶ Za) (g2' : Za ⟶ Ye') (g2'' : Zb ⟶ Yd')
+    (δxi'' : Ye' ⊗ Yd' ⟶ Yv) (xTfe : Ye' ⟶ Te') (Txd : Yd' ⟶ Td') (addB : Te' ⊗ Td' ⟶ TB')
+    (H1 : xu' ≫ xu = xβ) (H2 : δxi ≫ xβ = (β_ Ad Ae).hom ≫ δxi')
+    (H3 : δxi' ≫ g1 ≫ x'δj ≫ δx' = γ1 ⊗ₘ γ2) (H4 : φx'i ≫ m1 ≫ γ2 ≫ Pa = x'TJi)
+    (H5 : φti ≫ m2 ≫ γ1 ≫ x'Pb = ιi) (H6 : μx' ≫ x'μj ≫ g2 = (g2' ⊗ₘ g2'') ≫ δxi'')
+    (H7 : δxi'' ≫ xv ≫ Tx = (xTfe ⊗ₘ Txd) ≫ addB) (H8 : ιi ≫ g2' ≫ xTfe = Tt.hom)
+    (H9 : x'TJi ≫ g2'' ≫ Txd = Tx'.hom) (htw : q₁ ≫ q₂ ≫ q₃ ≫ (K2 ⊗ₘ K1) ≫ addB ≫ Ki = 𝟙 TB) :
+    (q₁ ≫ q₂ ≫ q₃ ≫ (β_ _ _).hom ≫ (((K1 ≫ Tx'.inv) ≫ φx'i) ⊗ₘ ((K2 ≫ Tt.inv) ≫ φti)) ≫
+      (m1 ⊗ₘ m2) ≫ δxi ≫
+      xu') ≫ ((xu ≫ g1 ≫ x'δj ≫ δx' ≫ (x'Pb ⊗ₘ Pa) ≫ μx' ≫ x'μj ≫ g2 ≫ xv) ≫ Tx ≫ Ki) =
+      𝟙 TB := by
+  simp only [Category.assoc]
+  rw [reassoc_of% H1, reassoc_of% H2, reassoc_of% H3, reassoc_of% H6, reassoc_of% H7,
+    BraidedCategory.braiding_naturality_assoc, BraidedCategory.braiding_naturality_assoc,
+    SymmetricCategory.symmetry_assoc]
+  simp only [tensorHom_comp_tensorHom_assoc, Category.assoc, reassoc_of% H4, reassoc_of% H5, H8,
+    H9, Iso.inv_hom_id, Category.comp_id]
+  simpa only [Category.assoc] using htw
+
+/-- The isomorphism `Lf^* ω_g ⊗ᴸ ω_f ≅ ω_f ⊗ᴸ Lf^* ω_g ≅ Rf^! ω_g ≅ ω_{f ≫ g}` of the symmetry, the
+canonical tensor map of the smooth `f` and the composition isomorphism of `R^!`. -/
+noncomputable def dualizingComplexCompTensorIso :
+    (L((f)^*[ModuleCat.{u + 1} Λ])).obj (dualizingComplex Λ g) ⊗ dualizingComplex Λ f ≅
+      dualizingComplex Λ (f ≫ g) :=
+  have := isIso_dualizingComplexTensorMapOfIsIso_of_smoothOfRelativeDimension Λ f d
+    (dualizingComplex Λ g)
+  (β_ _ _) ≪≫ asIso (dualizingComplexTensorMap Λ f (dualizingComplex Λ g)) ≪≫
+    (rightDerivedUpperShriekCompIsoOfLowerShriek Λ f g (rightDerivedLowerShriekCompIso Λ f g)).app
+      (𝟙_ _)
+
+/-- The isomorphism
+`Lf^*(Λ_Q(e)[2e]) ⊗ᴸ Λ_P(d)[2d] ≅ Λ_P(e)[2e] ⊗ᴸ Λ_P(d)[2d] ≅ Λ_P(d + e)[2(d + e)]`
+(`AlgebraicGeometry.Etale.shiftTateObjectAddIso`). -/
+noncomputable def tateShiftBaseChangeAddIso :
+    (L((f)^*[ModuleCat.{u + 1} Λ])).obj ((tateObject Λ Q e)⟦2 * (e : ℤ)⟧) ⊗
+        (tateObject Λ P d)⟦2 * (d : ℤ)⟧ ≅
+      (tateObject Λ P ((d + e : ℕ) : ℤ))⟦2 * ((d + e : ℕ) : ℤ)⟧ :=
+  whiskerRightIso (leftDerivedUpperStarTateShiftIso Λ f e) _ ≪≫ shiftTateObjectAddIso Λ P e d ≪≫
+    eqToIso (by rw [Nat.cast_add, add_comm (d : ℤ)])
+
+omit [HasKummerClass.IsNormalized Λ] in
+private lemma sectionInvariantTwistShiftIsoOfSection_hom_eq {V : Scheme.{u}} (c : ℕ)
+    (g' : V ⟶ B) [SmoothOfRelativeDimension c g'] [HasCompactification g'] (s : B ⟶ V)
+    [IsClosedImmersion s] (hs : s ≫ g' = 𝟙 B) [HasInvertibleExponent Λ V]
+    [HasKummerClass.IsNormalized Λ] :
+    (sectionInvariantTwistShiftIsoOfSection Λ c g' s hs aB).hom =
+      (leftDerivedUpperStarIsoOfRightDerivedUpperShriekIso Λ s
+        (isInvertible_dualizingComplex Λ (d := c) g')
+        ((isInvertible_tateObject Λ V c).shift (2 * (c : ℤ)))
+        (rightDerivedUpperShriekTateObjectIsoOfSection Λ c g' s hs aB)
+        (rightDerivedUpperShriekDualizingComplexIsoOfCompEqId Λ g' s hs)).hom ≫
+        (leftDerivedUpperStarTateShiftIso Λ s c).hom ≫ (twistShiftConstantComplexIso Λ B c).inv :=
+  rfl
+
+omit [HasKummerClass.IsNormalized Λ] in
+private lemma sectionInvariantTwistShiftIsoOfSection_inv_eq {V : Scheme.{u}} (c : ℕ)
+    (g' : V ⟶ B) [SmoothOfRelativeDimension c g'] [HasCompactification g'] (s : B ⟶ V)
+    [IsClosedImmersion s] (hs : s ≫ g' = 𝟙 B) [HasInvertibleExponent Λ V]
+    [HasKummerClass.IsNormalized Λ] :
+    (sectionInvariantTwistShiftIsoOfSection Λ c g' s hs aB).inv =
+      ((twistShiftConstantComplexIso Λ B c).hom ≫ (leftDerivedUpperStarTateShiftIso Λ s c).inv) ≫
+      (leftDerivedUpperStarIsoOfRightDerivedUpperShriekIso Λ s
+        (isInvertible_dualizingComplex Λ (d := c) g')
+        ((isInvertible_tateObject Λ V c).shift (2 * (c : ℤ)))
+        (rightDerivedUpperShriekTateObjectIsoOfSection Λ c g' s hs aB)
+        (rightDerivedUpperShriekDualizingComplexIsoOfCompEqId Λ g' s hs)).inv :=
+  rfl
+
+set_option linter.unusedSectionVars false in
+omit [HasKummerClass Λ] [HasKummerClass.IsNormalized Λ] in
+/-- The pullback along a section `x'` of `f_t` of the square isomorphism
+`Lf_t^* Lt^* ≅ Lj^* Lf^*` is read through `Lx'^* Lf_t^* ≅ 𝟭`, `Lt^* ≅ Lf^* ⋙ Lx^*` and
+`Lx^* ≅ Lj^* ⋙ Lx'^*`. -/
+private lemma map_derivedSquareUpperStarIso_hom (hxt : x ≫ f = t) (N : 𝐃(Q)) :
+    (L((x')^*[ModuleCat.{u + 1} Λ])).map
+        (((derivedSquareUpperStarIso (ModuleCat.{u + 1} Λ) sq.flip.toCommSq).symm.app N).hom) =
+      (leftDerivedUpperStarCompSectionIso _ x' ft hx').hom.app
+          ((L((t)^*[ModuleCat.{u + 1} Λ])).obj N) ≫
+        (leftDerivedUpperStarComp _ x f t hxt.symm).hom.app N ≫
+        (leftDerivedUpperStarComp _ x' j x hx'j.symm).hom.app
+          ((L((f)^*[ModuleCat.{u + 1} Λ])).obj N) := by
+  have B1 := leftDerivedUpperStarComp_assoc'_app (ModuleCat.{u + 1} Λ) x' ft t (𝟙 B) (ft ≫ t) t
+    hx'.symm rfl (Category.id_comp t).symm N
+  have B2 := leftDerivedUpperStarComp_assoc'_app (ModuleCat.{u + 1} Λ) x' j f x (ft ≫ t) t
+    hx'j.symm sq.w.symm hxt.symm N
+  have UL := leftDerivedUpperStarComp_id_left_hom_app (ModuleCat.{u + 1} Λ) t N
+  rw [← cancel_epi ((L((x')^*[ModuleCat.{u + 1} Λ])).map
+    ((leftDerivedUpperStarComp _ ft t).hom.app N))]
+  simp only [derivedSquareUpperStarIso, leftDerivedUpperStarCompSectionIso, Iso.app_hom,
+    Iso.symm_hom, Iso.trans_inv, Iso.trans_hom, NatTrans.comp_app, Iso.symm_inv,
+    Functor.map_comp, ← Functor.map_comp_assoc, Iso.hom_inv_id_app]
+  rw [← cancel_epi ((leftDerivedUpperStarComp _ x' (ft ≫ t) t
+    (by rw [← Category.assoc, hx', Category.id_comp])).hom.app N), reassoc_of% B1]
+  simp only [CategoryTheory.Functor.map_id, Category.id_comp, Category.assoc,
+    Iso.hom_inv_id_app_assoc, reassoc_of% UL]
+  exact B2
+
+omit [Finite Λ] [HasKummerClass.IsNormalized Λ] in
+/-- The pullback identification `Lh^*(Λ(m)[2m]) ≅ Λ(m)[2m]` along an equality of twists. -/
+private lemma map_eqToHom_leftDerivedUpperStarTateShiftIso {X Y : Scheme.{u}}
+    [HasInvertibleExponent Λ X] [HasInvertibleExponent Λ Y] (h : X ⟶ Y) {m m' : ℤ}
+    (hm : m = m') (h₁ : (tateObject Λ Y m)⟦2 * m⟧ = (tateObject Λ Y m')⟦2 * m'⟧)
+    (h₂ : (tateObject Λ X m)⟦2 * m⟧ = (tateObject Λ X m')⟦2 * m'⟧) :
+    (L((h)^*[ModuleCat.{u + 1} Λ])).map (eqToHom h₁) ≫
+        (leftDerivedUpperStarTateShiftIso Λ h m').hom =
+      (leftDerivedUpperStarTateShiftIso Λ h m).hom ≫ eqToHom h₂ := by
+  subst hm
+  simp
+
+/-- **Composition of section invariants.** -/
+theorem sectionInvariantTwistShiftIsoOfSection_comp (hxt : x ≫ f = t)
+    (hproj : Adjunction.ProjectionCompCompatible
+      (fun M N ↦ ((projectionMap (ModuleCat.{u + 1} Λ) x').app M).app N)
+      (fun M N ↦ ((projectionMap (ModuleCat.{u + 1} Λ) j).app M).app N)
+      (fun M N ↦ ((projectionMap (ModuleCat.{u + 1} Λ) x).app M).app N)
+      (fun N ↦ (leftDerivedUpperStarComp _ x' j x hx'j.symm).hom.app N)
+      (rightDerivedLowerShriekCompIsoOfEq Λ x' j x hx'j))
+    (hcl : (rightDerivedUpperShriekTateObjectIsoOfSection Λ (d + e) (f ≫ g) x hx aB).inv =
+      ((rightDerivedUpperShriekTateObjectIsoOfSection Λ d ft x' hx' aB).inv ≫
+        (R(x')^![Λ]).map (leftDerivedUpperStarTateShiftIso Λ j d).inv ≫
+        (R(x')^![Λ]).map (classTensorMap (fun M N ↦ rightDerivedUpperShriekTensorMap j M N)
+          (exceptionalBaseChangeClass Λ t f j ft sq
+            (rightDerivedUpperShriekTateObjectIsoOfSection Λ e g t ht aB).inv)
+          ((tateObject Λ P d)⟦2 * (d : ℤ)⟧)) ≫
+        (rightDerivedUpperShriekIsoCompOfEq x' j x hx'j).inv.app _) ≫
+        (R(x)^![Λ]).map (tateShiftBaseChangeAddIso Λ d e f).hom)
+    (hε : (rightDerivedUpperShriekDualizingComplexIsoOfCompEqId Λ (f ≫ g) x hx).inv =
+      ((rightDerivedUpperShriekDualizingComplexIsoOfCompEqId Λ ft x' hx').inv ≫
+        (R(x')^![Λ]).map (dualizingComplexBaseChangeIsoOfSmooth Λ sq d).inv ≫
+        (R(x')^![Λ]).map (classTensorMap (fun M N ↦ rightDerivedUpperShriekTensorMap j M N)
+          (exceptionalBaseChangeClass Λ t f j ft sq
+            (rightDerivedUpperShriekDualizingComplexIsoOfCompEqId Λ g t ht).inv)
+          (dualizingComplex Λ f)) ≫
+        (rightDerivedUpperShriekIsoCompOfEq x' j x hx'j).inv.app _) ≫
+        (R(x)^![Λ]).map (dualizingComplexCompTensorIso Λ d g f).hom)
+    (htw : (eqToHom (by rw [add_comm]) :
+        (twistShift Λ B ((d : ℤ) + e)).obj (constantComplex Λ B) ⟶
+          (twistShift Λ B ((e : ℤ) + d)).obj (constantComplex Λ B)) ≫
+        (twistShiftTwistShiftIso Λ B e d (constantComplex Λ B)).inv ≫
+        (twistShiftObjIso Λ B d ((twistShift Λ B e).obj (constantComplex Λ B))).hom ≫
+        ((twistShiftConstantComplexIso Λ B e).hom ⊗ₘ (twistShiftConstantComplexIso Λ B d).hom) ≫
+        (shiftTateObjectAddIso Λ B e d).hom ≫ eqToHom (by rw [Nat.cast_add, add_comm (d : ℤ)]) ≫
+        (twistShiftConstantComplexIso Λ B (d + e : ℕ)).inv = 𝟙 _) :
+    (sectionInvariantTwistShiftIsoOfSection Λ (d + e) (f ≫ g) x hx aB).inv =
+      (eqToHom (by rw [add_comm]) :
+        (twistShift Λ B ((d : ℤ) + e)).obj (constantComplex Λ B) ⟶
+          (twistShift Λ B ((e : ℤ) + d)).obj (constantComplex Λ B)) ≫
+        (twistShiftTwistShiftIso Λ B e d (constantComplex Λ B)).inv ≫
+        (twistShiftObjIso Λ B d ((twistShift Λ B e).obj (constantComplex Λ B))).hom ≫
+        (β_ _ _).hom ≫
+        ((sectionInvariantTwistShiftIsoOfSection Λ d ft x' hx' aB).inv ⊗ₘ
+          (sectionInvariantTwistShiftIsoOfSection Λ e g t ht aB).inv) ≫
+        (((L((x')^*[ModuleCat.{u + 1} Λ])).map (dualizingComplexBaseChangeIsoOfSmooth Λ sq d).inv ≫
+            (leftDerivedUpperStarComp _ x' j x hx'j.symm).inv.app (dualizingComplex Λ f)) ⊗ₘ
+          (leftDerivedUpperStarComp _ x f t hxt.symm).hom.app (dualizingComplex Λ g)) ≫
+        (leftDerivedUpperStarTensorIso _ x _ _).inv ≫
+        (L((x)^*[ModuleCat.{u + 1} Λ])).map
+          (dualizingComplexTensorMap Λ f (dualizingComplex Λ g) ≫
+            (rightDerivedUpperShriekCompIsoOfLowerShriek Λ f g
+              (rightDerivedLowerShriekCompIso Λ f g)).hom.app (𝟙_ _)) := by
+  let := DerivedCategory.symmetricCategory' (Sheaf B.smallEtaleTopology (ModuleCat.{u + 1} Λ))
+  refine ((Iso.comp_hom_eq_id _).1 ?_).symm
+  rw [sectionInvariantTwistShiftIsoOfSection_hom_eq, sectionInvariantTwistShiftIsoOfSection_inv_eq,
+    sectionInvariantTwistShiftIsoOfSection_inv_eq,
+    leftDerivedUpperStarIsoOfRightDerivedUpperShriekIso_comp_hom Λ d e g t ht f x hx j ft sq x' hx'
+      hx'j aB hproj _ _ hcl hε]
+  refine comp_assembly _ _ _ _ _ _ _ _ _ _ _ _ _ _
+    ((L((x)^*[ModuleCat.{u + 1} Λ])).map (β_ ((L((f)^*[ModuleCat.{u + 1} Λ])).obj
+      (dualizingComplex Λ g)) (dualizingComplex Λ f)).inv)
+    ((leftDerivedUpperStarTensorIso _ x _ _).inv)
+    _ _ _ ((leftDerivedUpperStarComp _ x' j x hx'j.symm).hom.app _)
+    ((leftDerivedUpperStarComp _ x' j x hx'j.symm).hom.app _) _ _ _ _ _ _ _ _
+    ((L((x')^*[ModuleCat.{u + 1} Λ])).map (leftDerivedUpperStarTateShiftIso Λ j d).inv)
+    ((leftDerivedUpperStarComp _ x f t hxt.symm).hom.app _ ≫
+      (leftDerivedUpperStarComp _ x' j x hx'j.symm).hom.app _)
+    ((leftDerivedUpperStarComp _ x' j x hx'j.symm).inv.app _)
+    ((leftDerivedUpperStarComp _ x' j x hx'j.symm).inv.app _)
+    ((leftDerivedUpperStarTensorIso _ x _ _).inv)
+    ((L((x)^*[ModuleCat.{u + 1} Λ])).map (leftDerivedUpperStarTateShiftIso Λ f e).hom ≫
+      (leftDerivedUpperStarTateShiftIso Λ x e).hom)
+    ((leftDerivedUpperStarTateShiftIso Λ x d).hom)
+    ((shiftTateObjectAddIso Λ B e d).hom ≫ (eqToHom (by rw [Nat.cast_add, add_comm (d : ℤ)]) :
+      (tateObject Λ B ((e : ℤ) + d))⟦2 * ((e : ℤ) + d)⟧ ⟶
+        (tateObject Λ B ((d + e : ℕ) : ℤ))⟦2 * ((d + e : ℕ) : ℤ)⟧))
+    ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
+  · have := isIso_dualizingComplexTensorMapOfIsIso_of_smoothOfRelativeDimension Λ f d
+      (dualizingComplex Λ g)
+    unfold dualizingComplexCompTensorIso
+    exact assembly_h1 (L((x)^*[ModuleCat.{u + 1} Λ]))
+      (β_ ((L((f)^*[ModuleCat.{u + 1} Λ])).obj (dualizingComplex Λ g)) (dualizingComplex Λ f))
+      (dualizingComplexTensorMap Λ f (dualizingComplex Λ g))
+      ((rightDerivedUpperShriekCompIsoOfLowerShriek Λ f g
+        (rightDerivedLowerShriekCompIso Λ f g)).app (𝟙_ _))
+  · exact assembly_h2 (L((x)^*[ModuleCat.{u + 1} Λ])) _ _
+      ((DerivedCategory.symmetricCategory' (Sheaf P.smallEtaleTopology
+        (ModuleCat.{u + 1} Λ))).symmetry _ _) _ _ _
+      (leftDerivedUpperStar_map_derivedTensorBraiding_comp_tensorComparison x
+        (dualizingComplex Λ f) ((L((f)^*[ModuleCat.{u + 1} Λ])).obj (dualizingComplex Λ g)))
+  · try simp only [IsIso.inv_inv]
+    rw [Iso.inv_comp_eq]
+    exact (leftDerivedUpperStarTensorComparison_comp (ModuleCat.{u + 1} Λ) x' j x
+      hx'j.symm _ _).symm
+  · exact assembly_h4 _ ((L((x')^*[ModuleCat.{u + 1} Λ])).mapIso
+      (dualizingComplexBaseChangeIsoOfSmooth Λ sq d))
+      ((leftDerivedUpperStarComp _ x' j x hx'j.symm).app _) _
+  · exact assembly_h5 (L((x')^*[ModuleCat.{u + 1} Λ])) _ _ _ _ _ _ _ _
+      ((leftDerivedUpperStarCompSectionIso _ x' ft hx').app _)
+      ((leftDerivedUpperStarCompSectionIso _ x' ft hx').app _)
+      (map_derivedSquareUpperStarIso_hom Λ t f x j ft sq x' hx' hx'j hxt _)
+      (map_derivedSquareUpperStarIso_hom Λ t f x j ft sq x' hx' hx'j hxt _)
+      ((leftDerivedUpperStarCompSectionIso _ x' ft hx').hom.naturality _)
+  · exact assembly_h6 (L((x')^*[ModuleCat.{u + 1} Λ])) ((leftDerivedUpperStarComp _ x' j x
+      hx'j.symm).app _) (leftDerivedUpperStarTensorIso _ j _ _) _
+      (leftDerivedUpperStarTensorIso _ x _ _)
+      ((leftDerivedUpperStarComp _ x' j x hx'j.symm).app _)
+      ((leftDerivedUpperStarComp _ x' j x hx'j.symm).app _)
+      (leftDerivedUpperStarTensorComparison_comp (ModuleCat.{u + 1} Λ) x' j x hx'j.symm
+        ((L((f)^*[ModuleCat.{u + 1} Λ])).obj ((tateObject Λ Q e)⟦2 * (e : ℤ)⟧))
+        ((tateObject Λ P d)⟦2 * (d : ℤ)⟧))
+  · exact assembly_h7 (L((x)^*[ModuleCat.{u + 1} Λ])) (leftDerivedUpperStarTateShiftIso Λ f e).hom
+      _ _ (leftDerivedUpperStarTensorIso _ x _ _) (leftDerivedUpperStarTensorIso _ x _ _) _ _ _ _
+      _ _ (leftDerivedUpperStarTensorIso_hom_naturality_left x _ _)
+      (leftDerivedUpperStar_map_shiftTateObjectAddIso Λ x e d)
+      (map_eqToHom_leftDerivedUpperStarTateShiftIso Λ x (m := (e : ℤ) + d)
+        (m' := ((d + e : ℕ) : ℤ)) (by push_cast; ring) (by rw [Nat.cast_add, add_comm (d : ℤ)])
+        (by rw [Nat.cast_add, add_comm (d : ℤ)]))
+  · rw [leftDerivedUpperStarTateShiftIso_comp Λ x f t hxt.symm e]
+    simp
+  · rw [leftDerivedUpperStarTateShiftIso_comp Λ x' j x hx'j.symm d]
+    simp
+  · simp only [Category.assoc] at htw ⊢
+    exact htw
+
+
+end SectionInvariantComposition
+
 end AlgebraicGeometry.Etale
