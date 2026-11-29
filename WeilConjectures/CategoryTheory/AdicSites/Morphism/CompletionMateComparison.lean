@@ -2589,6 +2589,69 @@ private theorem finiteModuleUnit_pull {V U : Site.{u}} (f : Morphism V U)
   erw [hr]
   exact ho
 
+section ReductionEvaluation
+
+attribute [local semireducible] ConstantCompletion.reductionTower
+
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
+/-- At the module level, the restriction/inverse-image comparison on a reduction is the strict
+reduction comparison followed by the ordinary finite inverse-image comparison. -/
+private theorem finiteModuleRestrictionPullIso_reduction {V U : Site.{u}} (f : Morphism V U)
+    (A : Type u) [CommRing A] (I : Ideal A) (n : ℕ) (M : V.modules A) :
+    (f.finiteModuleRestrictionPullIso A I n).hom.app
+        ((ConstantCompletion.change (ConstantCompletion.quotient V.topology A I n)).obj M) =
+      ((f.moduleReductionPullIso A I).hom.app M).app (op n) ≫
+        (ConstantCompletion.res (ConstantCompletion.quotient U.topology A I n)).map
+          ((ConstantCompletion.ordinaryFinitePull f.algebra f.direct f.adjunction A I n).hom.app
+            M) := by
+  apply reductionPull_hom_ext f A I n M
+  have ho := (ConstantCompletion.ordinaryFinitePull_existsUnique f.algebra f.direct
+    f.adjunction A I n).exists.choose_spec M
+  change _ ≫ _ ≫ (ConstantCompletion.underlying _).map
+    ((ConstantCompletion.ordinaryFinitePull f.algebra f.direct f.adjunction A I n).hom.app
+      M) = _ at ho
+  have hr := (f.finiteModuleRestrictionPullIso_existsUnique A I n).exists.choose_spec
+    ((ConstantCompletion.change (ConstantCompletion.quotient V.topology A I n)).obj M)
+  change _ ≫ (ConstantCompletion.underlying _).map
+    ((f.finiteModuleRestrictionPullIso A I n).hom.app _) = _ at hr
+  have hm := (f.moduleReductionPullIso_existsUnique A I).exists.choose_spec M n
+  change _ ≫ _ ≫ (ConstantCompletion.underlying _).map
+    (((f.moduleReductionPullIso A I).hom.app M).app (op n)) = _ at hm
+  erw [hr, Functor.map_comp, reassoc_of% hm, ho]
+
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
+/-- The complex-level form of `finiteModuleRestrictionPullIso_reduction`. -/
+private theorem evaluationComplex_reduction {V U : Site.{u}} (f : Morphism V U)
+    (A : Type u) [CommRing A] (I : Ideal A) (n : ℕ) (P : CochainComplex (V.modules A) ℤ) :
+    (NatTrans.mapHomologicalComplex (f.evaluateModulePullIso A n).hom (.up ℤ)).app
+        (((ConstantCompletion.reductionTower V.topology A I false).mapHomologicalComplex
+          (.up ℤ)).obj P) ≫
+      ((f.modulePull A).mapHomologicalComplex (.up ℤ)).map
+        ((ConstantCompletion.quotientEvaluationComplexIso V.topology A I n).hom.app P) ≫
+      (NatTrans.mapHomologicalComplex (f.finiteModuleRestrictionPullIso A I n).hom
+        (.up ℤ)).app (((ConstantCompletion.change
+          (ConstantCompletion.quotient V.topology A I n)).mapHomologicalComplex (.up ℤ)).obj P) =
+      ((U.evaluateModule A n).mapHomologicalComplex (.up ℤ)).map
+        ((f.moduleReductionPullComplexIso A I).hom.app P) ≫
+      (ConstantCompletion.quotientEvaluationComplexIso U.topology A I n).hom.app
+        (((f.modulePull A).mapHomologicalComplex (.up ℤ)).obj P) ≫
+      ((ConstantCompletion.res (ConstantCompletion.quotient U.topology A I n)).mapHomologicalComplex
+        (.up ℤ)).map ((ConstantCompletion.mapComplexSquare (f.modulePull A)
+          (ConstantCompletion.change (ConstantCompletion.quotient U.topology A I n))
+          (ConstantCompletion.change (ConstantCompletion.quotient V.topology A I n))
+          (f.modulePull (quotientRing A I n))
+          (ConstantCompletion.ordinaryFinitePull f.algebra f.direct f.adjunction A I n)).hom.app
+            P) := by
+  ext q : 1
+  simp [ConstantCompletion.quotientEvaluationComplexIso, Morphism.moduleReductionPullComplexIso,
+    ConstantCompletion.mapComplexSquare, ConstantCompletion.quotientEvaluationIso,
+    Morphism.evaluateModulePullIso]
+  exact finiteModuleRestrictionPullIso_reduction f A I n (P.X q)
+
+end ReductionEvaluation
+
 /-- The reduction/inverse-image comparison, evaluated at level n, is the finite
 coefficient inverse-image comparison under the evaluation and finite-restriction
 comparisons.
@@ -2601,7 +2664,118 @@ theorem Morphism.reductionPullIso_evaluation {V U : Site.{u}} (f : Morphism V U)
         (f.finiteRestrictionPullIso A I n).hom.app ((V.finiteReduction A I n).obj M) =
       (U.finiteEvaluationIso A I n).hom.app ((f.pull A).obj M) ≫
         (U.finiteRestriction A I n).map ((f.finitePullIso A I n).hom.app M) := by
-  sorry
+  let cV := ConstantCompletion.quotient V.topology A I n
+  let cU := ConstantCompletion.quotient U.topology A I n
+  let := (siteRestrictScalars_exact cV).1
+  let := (siteRestrictScalars_exact cV).2
+  let := (siteRestrictScalars_exact cU).1
+  let := (siteRestrictScalars_exact cU).2
+  let α : (f.pull A ⋙ U.reduction A I) ⋙ U.evaluate A n ⟶
+      V.finiteReduction A I n ⋙ f.pull (quotientRing A I n) ⋙ U.finiteRestriction A I n :=
+    Functor.whiskerRight (f.reductionPullIso A I).inv (U.evaluate A n) ≫
+      Functor.whiskerLeft (V.reduction A I) (f.evaluatePullIso A n).hom ≫
+      Functor.whiskerRight (V.finiteEvaluationIso A I n).hom (f.pull A) ≫
+      Functor.whiskerLeft (V.finiteReduction A I n) (f.finiteRestrictionPullIso A I n).hom
+  let β : (f.pull A ⋙ U.reduction A I) ⋙ U.evaluate A n ⟶
+      V.finiteReduction A I n ⋙ f.pull (quotientRing A I n) ⋙ U.finiteRestriction A I n :=
+    Functor.whiskerLeft (f.pull A) (U.finiteEvaluationIso A I n).hom ≫
+      Functor.whiskerRight (f.finitePullIso A I n).hom (U.finiteRestriction A I n)
+  suffices hαβ : α = β from congr_app hαβ M
+  refine ConstantCompletion.resolving_nat_ext
+    (fun K : CochainComplex (V.modules A) ℤ ↦ K.IsAcyclicTensorKFlat ∧ ∀ q : ℤ, (K.X q).IsFlat)
+    (V.flat_kFlat_resolution A) α β (fun P hP ↦ ?_)
+  have hfP := ConstantCompletion.pull_flat_kFlat f.algebra f.direct f.adjunction
+    (ConstantCompletion.constantMap f.algebra A) P hP.1 hP.2
+  have : IsIso ((ConstantCompletion.extendComparison cV).app P) :=
+    (ConstantCompletion.derivedExtension cV).computation P
+      ((Site.isAcyclicTensorKFlat_iff P).1 hP.1)
+  have hfPI := (f.finitePullIso_existsUnique A I n).exists.choose_spec P hP.1 hP.2
+  have hEV := (V.finiteEvaluationIso_existsUnique A I n).exists.choose_spec P hP.1 hP.2
+  have hEU := (U.finiteEvaluationIso_existsUnique A I n).exists.choose_spec _ hfP.1 hfP.2
+  have hrP := (f.reductionPullIso_existsUnique A I).exists.choose_spec P hP.1 hP.2
+  dsimp only [pullSquareFormula, evaluationSquareFormula, comparisonSquareFormula]
+    at hfPI hEV hEU hrP
+  change (U.finiteReduction A I n).map _ ≫ _ ≫ _ =
+    (f.finitePullIso A I n).hom.app _ ≫ _ ≫ _ at hfPI
+  change (V.finiteEvaluationIso A I n).hom.app _ ≫ _ = _ at hEV
+  change (U.finiteEvaluationIso A I n).hom.app _ ≫ _ = _ at hEU
+  change (f.reductionPullIso A I).hom.app _ ≫ _ ≫ _ = _ at hrP
+  dsimp only [α, β, NatTrans.comp_app, Functor.whiskerLeft_app, Functor.whiskerRight_app]
+  let T := ((ConstantCompletion.reductionTower V.topology A I false).mapHomologicalComplex
+    (.up ℤ)).obj P
+  let N := ((ConstantCompletion.change cV).mapHomologicalComplex (.up ℤ)).obj P
+  let γ := ConstantCompletion.mapComplexSquare (f.modulePull A) (ConstantCompletion.change cU)
+    (ConstantCompletion.change cV) (f.modulePull (quotientRing A I n))
+    (ConstantCompletion.ordinaryFinitePull f.algebra f.direct f.adjunction A I n)
+  have hMG : (NatTrans.mapHomologicalComplex (f.evaluateModulePullIso A n).hom (.up ℤ)).app T ≫
+      ((f.modulePull A).mapHomologicalComplex (.up ℤ)).map
+        ((ConstantCompletion.quotientEvaluationComplexIso V.topology A I n).hom.app P) ≫
+      (NatTrans.mapHomologicalComplex (f.finiteModuleRestrictionPullIso A I n).hom
+        (.up ℤ)).app N =
+      ((U.evaluateModule A n).mapHomologicalComplex (.up ℤ)).map
+        ((f.moduleReductionPullComplexIso A I).hom.app P) ≫
+      (ConstantCompletion.quotientEvaluationComplexIso U.topology A I n).hom.app
+        (((f.modulePull A).mapHomologicalComplex (.up ℤ)).obj P) ≫
+      ((ConstantCompletion.res cU).mapHomologicalComplex (.up ℤ)).map (γ.hom.app P) :=
+    evaluationComplex_reduction f A I n P
+  let fnFac := (f.modulePull (quotientRing A I n)).mapDerivedCategoryFactors
+  let rU := (ConstantCompletion.res cU).mapDerivedCategoryFactors
+  have hEP := squareIso_hom_app_Q (f.evaluateModulePullIso A n) T
+  change (f.evaluatePullIso A n).hom.app _ ≫ _ ≫ _ = _ at hEP
+  have hR := squareIso_hom_app_Q (f.finiteModuleRestrictionPullIso A I n) N
+  change (f.finiteRestrictionPullIso A I n).hom.app _ ≫ _ ≫ _ = _ at hR
+  have n1 := (U.finiteEvaluationIso A I n).hom.naturality
+    ((f.modulePull A).mapDerivedCategoryFactors.hom.app P)
+  have n2 := (U.evaluateModule A n).mapDerivedCategoryFactors.hom.naturality
+    ((f.moduleReductionPullComplexIso A I).hom.app P)
+  have e3 := rU.inv.naturality (γ.hom.app P)
+  have e4 := (f.finiteRestrictionPullIso A I n).hom.naturality
+    ((ConstantCompletion.extendComparison cV).app P)
+  have n5 := (f.modulePull A).mapDerivedCategoryFactors.hom.naturality
+    ((ConstantCompletion.quotientEvaluationComplexIso V.topology A I n).hom.app P)
+  have n6 := (f.evaluatePullIso A n).hom.naturality
+    ((ConstantCompletion.quotientPresentation V.topology A I false).comparison.app P)
+  have h6 : (f.pull A).map ((ConstantCompletion.resFactors cV).hom.app N) ≫
+      (f.modulePull A).mapDerivedCategory.map
+        ((ConstantCompletion.res cV).mapDerivedCategoryFactors.hom.app N) = 𝟙 _ := by
+    rw [← Functor.map_comp]
+    dsimp only [ConstantCompletion.resFactors, Iso.symm_hom]
+    erw [Iso.inv_hom_id_app]
+    exact Functor.map_id _ _
+  rw [← cancel_epi ((U.evaluate A n).map ((f.reductionPullIso A I).hom.app
+    (DerivedCategory.Q.obj P)))]
+  erw [← (U.evaluate A n).map_comp_assoc, Iso.hom_inv_id_app, (U.evaluate A n).map_id,
+    Category.id_comp]
+  rw [← cancel_mono ((U.finiteRestriction A I n).map
+    ((f.pull (quotientRing A I n)).map ((ConstantCompletion.extendComparison cV).app P) ≫
+      fnFac.hom.app N) ≫ rU.hom.app (((f.modulePull (quotientRing A I n)).mapHomologicalComplex
+        (.up ℤ)).obj N))]
+  trans (U.evaluate A n).map ((f.towerPull A).map
+      ((ConstantCompletion.quotientPresentation V.topology A I false).comparison.app P)) ≫
+    (U.evaluate A n).map ((f.towerModulePull A).mapDerivedCategoryFactors.hom.app T) ≫
+    (U.evaluateModule A n).mapDerivedCategoryFactors.hom.app
+      (((f.towerModulePull A).mapHomologicalComplex (.up ℤ)).obj T) ≫
+    DerivedCategory.Q.map ((NatTrans.mapHomologicalComplex (f.evaluateModulePullIso A n).hom
+      (.up ℤ)).app T ≫
+      ((f.modulePull A).mapHomologicalComplex (.up ℤ)).map
+        ((ConstantCompletion.quotientEvaluationComplexIso V.topology A I n).hom.app P) ≫
+      (NatTrans.mapHomologicalComplex (f.finiteModuleRestrictionPullIso A I n).hom
+        (.up ℤ)).app N)
+  · simp only [Functor.map_comp, Category.assoc]
+    erw [← reassoc_of% e4, hR, ← (f.pull A).map_comp_assoc, hEV]
+    simp only [Functor.map_comp, Category.assoc]
+    erw [reassoc_of% h6, reassoc_of% n5, ← reassoc_of% n6, reassoc_of% hEP]
+  · have hrP' := congrArg (U.evaluate A n).map hrP
+    simp only [Functor.map_comp] at hrP'
+    rw [hMG]
+    symm
+    simp only [Category.assoc]
+    erw [← Functor.map_comp_assoc (U.finiteRestriction A I n), ← hfPI]
+    simp only [Functor.map_comp, Category.assoc]
+    erw [← reassoc_of% n1, reassoc_of% hEU, ← reassoc_of% e3, Iso.inv_hom_id_app, Category.comp_id]
+    dsimp only [Functor.comp_map] at n2
+    rw [reassoc_of% hrP', reassoc_of% n2]
+
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
