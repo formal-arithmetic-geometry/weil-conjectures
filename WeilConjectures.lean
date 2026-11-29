@@ -17234,6 +17234,7 @@ public import WeilConjectures.EtaleCohomology.Purity.Smooth.CartierKummerClassSm
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.CohomologicalSmoothness
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.CohomologicallySmooth
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.CohomologyHom
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.CompositionBaseChange
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.Conventions
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.Coprojection
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.Deformation
@@ -17310,6 +17311,7 @@ public import WeilConjectures.EtaleCohomology.Purity.Smooth.RegularImmersionProd
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.RegularImmersionReduction
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.SectionInvariant
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.SectionInvariantBaseChange
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.SectionInvariantComp
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.SectionInvariantCtf
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.SectionInvariantEtale
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.SectionInvariantEtaleComp
@@ -17330,6 +17332,7 @@ public import WeilConjectures.EtaleCohomology.Purity.Smooth.TensorInverseZPowMap
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ThomClass
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ThomClassAffineSpace
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ThomClassCup
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.ThomClassCupAdjoint
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ThomClassField
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ThomFrames
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ThomFramesFundamentalClass
