@@ -99,6 +99,9 @@ variable (D : FiniteFieldDatum.{u}) (hl : l ≠ D.p)
 
 include D hl
 
+omit [Y.Over (Spec (.of D.k))] [LocallyOfFiniteType (Y ↘ Spec (.of D.k))]
+  [QuasiCompact (Y ↘ Spec (.of D.k))] [f.IsOver (Spec (.of D.k))] [IsSeparated f]
+  [LocallyOfFiniteType f] [QuasiCompact f] in
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- Invertibility of the single completed-to-native compact-support scalar mate. -/

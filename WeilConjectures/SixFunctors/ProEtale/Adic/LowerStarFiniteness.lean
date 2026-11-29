@@ -64,10 +64,9 @@ variable {l : ℕ} [Fact l.Prime]
 
 section Finiteness
 
-variable {K : Type u} [Field K] [IsAlgClosed K] {X Y : Scheme.{u}}
+variable {K : Type u} [Field K] {X Y : Scheme.{u}}
   (s : Y ⟶ Spec (.of K)) (f : X ⟶ Y)
 
-omit [IsAlgClosed K] in
 /-- **Finiteness for the derived pushforward of a constructible `ℓ`-adic sheaf, affine case**:
 over an algebraically closed field of characteristic `≠ ℓ`, the derived pushforward `Rg_* F` of a
 constructible `ℓ`-adic sheaf along a morphism `g` locally of finite type between affine schemes,

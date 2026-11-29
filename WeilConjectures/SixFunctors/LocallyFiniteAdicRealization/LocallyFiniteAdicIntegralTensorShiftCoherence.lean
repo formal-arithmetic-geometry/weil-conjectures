@@ -177,6 +177,8 @@ private theorem intrinsicScalarCompletion_commShift {E L : Index l (PadicAlgCl l
 
 end OrdinaryCompletion
 
+omit [(sections l X).Additive] [PreservesFiniteLimits (sections l X)]
+  [PreservesFiniteColimits (sections l X)] in
 /-- The integral comparison is inverse balancing followed by the whiskered intrinsic
 completion square. -/
 private theorem integralTensorComparison_eq (C : CoefficientSystem l X)
@@ -196,6 +198,8 @@ private theorem integralTensorComparison_eq (C : CoefficientSystem l X)
   rw [integralTensorComparison_app]
   simp [intrinsicScalarCompletion, completedTensorComparison]
 
+omit [(sections l X).Additive] [PreservesFiniteLimits (sections l X)]
+  [PreservesFiniteColimits (sections l X)] in
 /-- The explicit inverse-balancing/completion comparison commutes with every integer shift. -/
 theorem integralTensorComparison_shift (C : CoefficientSystem l X) :
     ∀ {E L : Index l (PadicAlgCl l)} (h : E ≤ L),

@@ -80,8 +80,7 @@ theorem integralTensorAssociator_eq
   unfold integralTensorAssociator
   rfl
 
-variable [IsCommMonObj (abRing l X)] [(sections l X).Additive]
-  [PreservesFiniteLimits (sections l X)] [PreservesFiniteColimits (sections l X)]
+variable [IsCommMonObj (abRing l X)]
 
 /-- The explicit inverse-balancing and completion maps commute with shifts and are compatible
 with the integral associators of field towers `E ⊆ L ⊆ M`. -/

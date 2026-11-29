@@ -76,6 +76,8 @@ abbrev integralTensorW (E : Index l (PadicAlgCl l)) :=
       (Coefficient.{u} l (PadicAlgCl l) E)))
     (sfIntegralConstructibleCategory l (Coefficient.{u} l (PadicAlgCl l) E) X)
 
+omit [IsCommMonObj (abRing l X)] [(sections l X).Additive] [PreservesFiniteLimits (sections l X)]
+  [PreservesFiniteColimits (sections l X)] in
 /-- The tensor-Hom rationalization is the Verdier localization at torsion. -/
 @[instance] theorem integralTensor_localization (E : Index l (PadicAlgCl l)) :
     (stageLocalization l X E).IsLocalization (integralTensorW l X E) := by
