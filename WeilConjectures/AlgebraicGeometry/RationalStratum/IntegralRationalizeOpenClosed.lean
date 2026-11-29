@@ -33,6 +33,8 @@ import WeilConjectures.Algebra.Homology.ProperBaseChange.ExtensionTensorComparis
 import WeilConjectures.AlgebraicGeometry.Integral.IntegralStratifiedPerfectCharacterization
 import all WeilConjectures.AlgebraicGeometry.ProEtale.Ringed.ProEtaleRingedOpenClosed
 import WeilConjectures.AlgebraicGeometry.RationalStratum.ProEtaleChangeOfRingsLift
+import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.RestrictScalarsSquare
+import WeilConjectures.CategoryTheory.ConstantModuleScalar.ConstantScalarCoordinates
 import WeilConjectures.AlgebraicGeometry.ProEtale.Ringed.ProEtaleRingedFilteredColimits
 import WeilConjectures.AlgebraicGeometry.LatticePullbackProof.ContinuousCoefficientPullbackIsoSupplement
 import Mathlib.Topology.MetricSpace.Ultra.TotallySeparated
@@ -307,9 +309,7 @@ private theorem continuousModuleDirectImage_preservesColimitsOfShape {V S : Sche
   have : (SheafOfModules.restrictScalars ((sheafCompose (Scheme.ProEt.topology S)
       (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).map
         (continuousCoefficientInverseImageMap t 𝒪))).IsEquivalence :=
-    restrictScalars_isEquivalence ((sheafCompose (Scheme.ProEt.topology S)
-      (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).mapIso
-        (asIso (continuousCoefficientInverseImageMap t 𝒪)))
+    SheafOfModules.restrictScalars_isEquivalence_of_isIso _
   have : IsFiltered (AsSmall.{u + 1} ℕ) := IsFiltered.of_equivalence AsSmall.equiv
   have : PreservesColimitsOfShape (AsSmall.{u + 1} ℕ)
       (Scheme.proEtaleRingedDirectImage t (latticeCoefficientSheaf V 𝒪)) :=
@@ -515,10 +515,10 @@ private theorem extensionByZero_hom_ext {X : Scheme.{u}} (U : X.ProEt) (A : Type
       f.val.app (op W) ((extensionUnit U A P).app (op W) (DirectSum.of _ φ x)) =
         g.val.app (op W) ((extensionUnit U A P).app (op W) (DirectSum.of _ φ x))) :
     f = g := by
-  refine sheafification_hom_ext (fun W x ↦ ?_)
+  refine PresheafOfModules.sheafification_hom_ext (𝟙 _) _ _ (fun W x ↦ ?_)
   induction x using DirectSum.induction_on with
   | zero => simp only [map_zero]
-  | of φ y => exact h W φ y
+  | of φ y => exact h W.unop φ y
   | add x y hx hy => simp only [map_add, hx, hy]
 
 open Classical in

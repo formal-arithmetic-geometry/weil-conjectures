@@ -63,8 +63,7 @@ variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
 
 /-- The sequential localization colimit, with its transition and every leg specified
 on sections. The coefficient restriction is the actual one along the integral inclusion.
-The comparison to the cocone point is fixed by all fraction maps, rather than chosen
-as an unspecified module isomorphism. -/
+The comparison to the cocone point is fixed by all fraction maps. -/
 def HasNormalizedIntegralLocalization (T : Scheme.{u})
     (H : SheafOfModules.{u + 1} (latticeModuleRing T (latticeCoefficientIntegers l E))) :
     Prop :=

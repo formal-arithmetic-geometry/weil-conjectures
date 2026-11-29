@@ -6,6 +6,7 @@ Authors: Bin Wu
 module
 
 public import WeilConjectures.AlgebraicGeometry.RationalStratum.RationalStratumIntegralModelBasic
+import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.ChangeOfRingsTransition
 
 /-! # The universal property of change of rings on the pro-étale site
 
@@ -44,22 +45,6 @@ open scoped ChangeOfRings
 namespace AlgebraicGeometry.ProEtale
 
 variable {T : Scheme.{u}} {R₁ R₂ : Sheaf (Scheme.ProEt.topology T) CommRingCat.{u + 1}}
-
-/-- Two morphisms out of a sheafified presheaf of modules agree once they agree on the image
-of the sheafification unit. -/
-theorem sheafification_hom_ext {R : Sheaf (Scheme.ProEt.topology T) RingCat.{u + 1}}
-    {P : PresheafOfModules.{u + 1} R.obj} {F : SheafOfModules.{u + 1} R}
-    {f g : (PresheafOfModules.sheafification (𝟙 R.obj)).obj P ⟶ F}
-    (h : ∀ (W : T.ProEt) (x : P.obj (op W)),
-      f.val.app (op W) (((PresheafOfModules.sheafificationAdjunction (𝟙 R.obj)).unit.app
-        P).app (op W) x) =
-      g.val.app (op W) (((PresheafOfModules.sheafificationAdjunction (𝟙 R.obj)).unit.app
-        P).app (op W) x)) :
-    f = g := by
-  apply ((PresheafOfModules.sheafificationAdjunction (𝟙 R.obj)).homEquiv _ _).injective
-  rw [Adjunction.homEquiv_unit, Adjunction.homEquiv_unit]
-  ext W x
-  exact h W.unop x
 
 set_option hygiene false in
 local notation "𝓡" R => (sheafCompose (Scheme.ProEt.topology T)
@@ -196,15 +181,8 @@ theorem changeOfRingsHom_apply (α : R₁ ⟶ R₂) {M M' : SheafOfModules.{u + 
         ((changeOfRingsSheafificationUnit α M).app W
           (s ⊗ₜ[R₁.obj.obj W, (α.hom.app W).hom] m)) =
       (changeOfRingsSheafificationUnit α M').app W
-        (s ⊗ₜ[R₁.obj.obj W, (α.hom.app W).hom] a.val.app W m) := by
-  let p : SheafOfModules.changeOfRingsPresheaf.{u, u + 1, u + 1} α M ⟶
-      SheafOfModules.changeOfRingsPresheaf.{u, u + 1, u + 1} α M' :=
-    { app := fun U ↦ (ModuleCat.extendScalars (α.hom.app U).hom).map (a.val.app U)
-      naturality := SheafOfModules.changeOfRingsHom_naturality.{u, u + 1, u + 1} α M a }
-  have h := congrArg (fun q : SheafOfModules.changeOfRingsPresheaf.{u, u + 1, u + 1} α M ⟶ _ ↦
-    q.app W (s ⊗ₜ[R₁.obj.obj W, (α.hom.app W).hom] m))
-    ((PresheafOfModules.sheafificationAdjunction (𝟙 (𝓡 R₂).obj)).unit.naturality p)
-  exact h.symm
+        (s ⊗ₜ[R₁.obj.obj W, (α.hom.app W).hom] a.val.app W m) :=
+  SheafOfModules.changeOfRingsHom_toSheafify α M a W _
 
 /-- Restriction of scalars reflects isomorphisms, since it does not change the underlying
 sheaf of abelian groups. -/
@@ -214,28 +192,6 @@ theorem isIso_of_isIso_restrictScalars {R R' : Sheaf (Scheme.ProEt.topology T) R
   rw [← isIso_iff_of_reflects_iso f (SheafOfModules.toSheaf R')]
   exact (inferInstance :
     IsIso ((SheafOfModules.toSheaf R).map ((SheafOfModules.restrictScalars α).map f)))
-
-/-- Restriction of scalars along an isomorphism of ring sheaves is an equivalence. -/
-theorem restrictScalars_isEquivalence {R S : Sheaf (Scheme.ProEt.topology T) RingCat.{u + 1}}
-    (c : S ≅ R) : (SheafOfModules.restrictScalars.{u + 1} c.hom).IsEquivalence := by
-  let e : T.ProEt ≌ T.ProEt := CategoryTheory.Equivalence.refl
-  let : e.functor.IsContinuous (Scheme.ProEt.topology T) (Scheme.ProEt.topology T) :=
-    inferInstanceAs ((𝟭 T.ProEt).IsContinuous _ _)
-  let : e.inverse.IsContinuous (Scheme.ProEt.topology T) (Scheme.ProEt.topology T) :=
-    inferInstanceAs ((𝟭 T.ProEt).IsContinuous _ _)
-  let E := SheafOfModules.pushforwardPushforwardEquivalence.{u + 1}
-    (S := S) (R := R) e c.hom c.inv
-    (by
-      ext V x
-      dsimp [e, CategoryTheory.Equivalence.refl]
-      rw [R.obj.map_id]
-      exact congrArg (fun f ↦ f.hom.app V x) c.inv_hom_id.symm)
-    (by
-      ext V x
-      dsimp [e, CategoryTheory.Equivalence.refl]
-      rw [S.obj.map_id]
-      exact congrArg (fun f ↦ f.hom.app V x) c.hom_inv_id)
-  exact E.isEquivalence_functor
 
 end AlgebraicGeometry.ProEtale
 

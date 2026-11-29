@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 Claude. All rights reserved.
+Copyright (c) 2026 Bin Wu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Claude
+Authors: Bin Wu
 -/
 module
 
@@ -52,7 +52,7 @@ variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
 
 /-- A comparison from the constant finite residue sheaf to continuous functions that is the
 identity on constants is the canonical constant comparison. -/
-theorem finiteConstantComparison_eq (X : Scheme.{u}) (n : ℕ)
+private theorem finiteConstantComparison_eq (X : Scheme.{u}) (n : ℕ)
     (q : (constantSheaf (ProEt.topology X) CommRingCat.{u + 1}).obj
       (finiteCoefficientRing l E n) ≅ finiteContinuousCoefficientSheaf l X E n)
     (hq : ∀ (U : X.ProEtᵒᵖ) (a : finiteCoefficientRing l E n) (x : U.unop.left),
