@@ -377,7 +377,6 @@ Source: Stacks Project, Tags 099M, 099N, 0E48 and 0941.
 - `towerExchange`: the strict quotient-tower adjunction mate.
 - `completeExchange`: the independently defined completed-adjunction mate.
 - `projectionComparison`, `comparisonS`, `comparisonT`: the prescribed comparison maps.
-- `completionMateComparison`: their natural equality and finite-coefficient formulas.
 
 The auxiliary declarations specify the canonical maps appearing in the statement.
 Reduction is a functor to the derived category of strict towers, never a family
@@ -1484,6 +1483,13 @@ def Morphism.moduleReductionPullComplexIso {V U : Site.{u}} (f : Morphism V U)
     (f.modulePull A) (ConstantCompletion.reductionTower U.topology A I false)
     (f.moduleReductionPullIso A I)
 
+/-- The ordinary strict reduction comparison of complexes is degreewise the module comparison. -/
+theorem Morphism.moduleReductionPullComplexIso_hom_app_f {V U : Site.{u}} (f : Morphism V U)
+    (A : Type u) [CommRing A] (I : Ideal A) (P : CochainComplex (V.modules A) ℤ) (q : ℤ) :
+    ((f.moduleReductionPullComplexIso A I).hom.app P).f q =
+      (f.moduleReductionPullIso A I).hom.app (P.X q) :=
+  by with_unfolding_all rfl
+
 attribute [local irreducible] Morphism.moduleReductionPullComplexIso
   ConstantCompletion.reductionTower
 
@@ -2372,36 +2378,5 @@ def comparisonT {h : Morphism X X'} {k : Morphism Y' X'}
         h.towerPull A ⋙ k.towerPush A ⋙ Y'.rlim A :=
   NatIso.ofComponents (comparisonTComponent A I)
     (fun a ↦ comparisonT_naturality A I _ _ a)
-
-/-- The whole-diagram mate comparison, including invertibility and the two finite
-coefficient normalization clauses.
-
-Source: ingredient sources Stacks 099M, 099N, 0E48, 0941, 0B56, 0944. -/
-theorem completionMateComparison
-    {f : Morphism Y X} {g : Morphism Y Y'} {h : Morphism X X'} {k : Morphism Y' X'}
-    (sq : Square f g h k) (A : Type u) [CommRing A] [IsNoetherianRing A] (I : Ideal A)
-    (_hperfect : PerfectQuotients A I) :
-    (∀ K : X.Complete A I,
-      IsIso (projectionComparison (f := f) (g := g) A I K.obj)) ∧
-    (∀ (K : X.Complete A I) (n : ℕ),
-      (Y'.evaluate A n).map (projectionComparison (f := f) (g := g) A I K.obj) ≫
-          (finiteSourceIso (f := f) (g := g) A I n K.obj).hom =
-        (Y'.finiteEvaluationIso A I n).hom.app ((g.pull A).obj ((f.push A).obj K.obj)) ≫
-          (Y'.finiteRestriction A I n).map
-            (finiteProjectionComparison (f := f) (g := g) A I n K.obj)) ∧
-    (Functor.whiskerRight (completeExchange sq A I) (ObjectProperty.ι (Y'.IsComplete A I)) ≫
-        (comparisonT (h := h) (k := k) A I).hom =
-      comparisonS (f := f) (g := g) A I ≫
-        Functor.whiskerRight
-          (Functor.whiskerLeft (ObjectProperty.ι (X.IsComplete A I) ⋙ X.reduction A I)
-            (towerExchange sq A)) (Y'.rlim A)) ∧
-    (∀ (K : X.Complete A I) (n : ℕ),
-      (Y'.evaluate A n).map ((towerExchange sq A).app ((X.reduction A I).obj K.obj)) ≫
-          (finiteTargetIso (h := h) (k := k) A I n K.obj).hom =
-        (finiteSourceIso (f := f) (g := g) A I n K.obj).hom ≫
-          (Y'.finiteRestriction A I n).map
-            ((ordinaryExchange sq (quotientRing A I n)).app
-              ((X.finiteReduction A I n).obj K.obj))) := by
-  sorry
 
 end CategoryTheory.AdicSites

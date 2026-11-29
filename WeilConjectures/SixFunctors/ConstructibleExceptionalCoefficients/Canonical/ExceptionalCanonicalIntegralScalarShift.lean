@@ -103,7 +103,7 @@ private theorem restriction_iso
 
 attribute [local irreducible] HasDerivedCategory.standard Padic
   WeilConjectures.sfRationalTriangulationDatum
-  WeilConjectures.completedCoefficientMap WeilConjectures.completedScalarChangeData
+  WeilConjectures.completedCoefficientMap
   WeilConjectures.completedIntegralCoefficientSheafUnrestricted
   WeilConjectures.completedIntegralCommRingSheafUnrestricted
   CategoryTheory.ScalarLocalization.category

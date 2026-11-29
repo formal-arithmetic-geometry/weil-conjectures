@@ -51,7 +51,7 @@ attribute [local irreducible] completedIntegralCoefficientSheafUnrestricted
   completedIntegralCommRingSheafUnrestricted completedCoefficientMap
   completedOrdinaryScalarExtension completedDerivedScalarExtension
   completedScalarCounit completedScalarTensorSection integralScalarExtensionOfUniverses
-  completedScalarChangeData completedOrdinaryScalarComplex
+  completedOrdinaryScalarComplex
 
 variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
   [Algebra ℚ_[l] E] [FiniteDimensional ℚ_[l] E] (X : AlgebraicGeometry.Scheme.{t})
@@ -149,10 +149,10 @@ private theorem counit_hom_ext
     have h := (completedScalarCochainModel l E G (j.comp ι) X).computes
       P.obj (good_isKFlat l E X P)
     dsimp only [completedDerivedScalarExtension, completedOrdinaryScalarComplex,
-      completedOrdinaryScalarExtension, completedScalarChangeData] at h ⊢
+      completedOrdinaryScalarExtension] at h ⊢
     convert h using 0
     delta completedDerivedScalarExtension completedOrdinaryScalarComplex
-      completedOrdinaryScalarExtension completedScalarChangeData
+      completedOrdinaryScalarExtension
     rfl
   exact (cancel_mono (completedScalarCounit l E G (j.comp ι) X P.obj)).mp (h P)
 

@@ -43,6 +43,8 @@ open Scheme
 
 attribute [local instance] boundedConstructibleBraiding
 
+section
+
 variable {ℓ : ℕ} [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).Prime]
   [Fact (ringChar k ≠ ℓ)]
   {X : Over (Spec (.of k))} [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom]
@@ -66,8 +68,17 @@ lemma range_sigmaPointι_eq_liftPoint [IsAlgClosed k] (hΦ : IsModelFrobenius Φ
   rw [Set.mem_singleton_iff, Subsingleton.elim (α := Spec (.of k)) z default]
   rfl
 
--- The section instances on `X.hom` overlap `[IsProper X.hom]`; keep the statement unchanged.
-set_option linter.overlappingInstances false in
+end
+
+section
+
+variable {ℓ : ℕ} [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).Prime]
+  [Fact (ringChar k ≠ ℓ)]
+  {X : Over (Spec (.of k))} [QuasiCompact X.hom]
+
+variable {k₀ : Type u} [Field k₀] [Finite k₀] [Algebra k₀ k] {X₀ : Scheme.{u}}
+  {f₀ : X₀ ⟶ Spec (.of k₀)} {p : X.left ⟶ X₀} {Φ : X ⟶ X} {m : ℕ}
+
 /-- **The trace formula on a model with given local terms**: for a proper `X` with the model
 Frobenius `Φ` and `m ≥ 1`, if the local term of every map `v : LΦ_m^* K ⟶ K` at every fixed
 rational point `x` is the trace of the stalk map `v_x`, the trace formula in degree one holds for
@@ -96,8 +107,6 @@ theorem traceFormulaHolds_frobeniusIterate_of_localTerm [IsAlgClosed k] [IsPrope
       (fun _ _ h ↦ disjoint_range_sigmaPointι k _ h) (iUnion_range_sigmaPointι k _)]
   exact Finset.sum_congr rfl fun x _ ↦ hLT K v x
 
--- The section instances on `X.hom` overlap `[IsProper X.hom]`; keep the statement unchanged.
-set_option linter.overlappingInstances false in
 /-- **The trace formula on a proper smooth curve**: for `X` proper and smooth of relative
 dimension one over `k` with the model Frobenius `Φ` of a model over a finite field, the trace
 formula in degree one holds for `Φ_m`, `m ≥ 1`. -/
@@ -110,14 +119,23 @@ theorem traceFormulaHolds_frobeniusIterate_of_smoothOfRelativeDimension_one [IsA
       (Correspondence.ofGraphFixedLocus hΦ hm K v) x.1 x.2 (B := point k)
       (sigmaPointι k (FixedPoint Φ m) x) (range_sigmaPointι_eq_liftPoint hΦ hm K v x)
 
--- The section instances on `X.hom` overlap `[IsProper X.hom]`; keep the statement unchanged.
-set_option linter.overlappingInstances false in
 /-- **The trace formula on a proper smooth curve**, degree one. -/
 theorem traceFormulaHolds_of_smoothOfRelativeDimension_one [IsAlgClosed k] [IsProper X.hom]
     [SmoothOfRelativeDimension 1 X.hom] [LocallyOfFiniteType f₀] (hΦ : IsModelFrobenius Φ f₀ p)
     [IsProper Φ.left] : TraceFormulaHolds ℓ Φ := by
   have h := traceFormulaHolds_frobeniusIterate_of_smoothOfRelativeDimension_one (ℓ := ℓ) hΦ le_rfl
   rwa [traceFormulaHolds_congr (frobeniusIterate_one Φ)] at h
+
+end
+
+section
+
+variable {ℓ : ℕ} [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).Prime]
+  [Fact (ringChar k ≠ ℓ)]
+  {X : Over (Spec (.of k))} [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom]
+
+variable {k₀ : Type u} [Field k₀] [Finite k₀] [Algebra k₀ k] {X₀ : Scheme.{u}}
+  {f₀ : X₀ ⟶ Spec (.of k₀)} {p : X.left ⟶ X₀} {Φ : X ⟶ X} {m : ℕ}
 
 omit [Fact (ringChar k).Prime] [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
   [IsSeparated X.hom] in
@@ -137,5 +155,7 @@ theorem traceFormulaHolds_of_isClosedImmersion [IsAlgClosed k] [IsClosedImmersio
       (Correspondence.ofGraphFixedLocus hΦ le_rfl K v) x.1 x.2 (B := point k)
       (sigmaPointι k (FixedPoint Φ 1) x) (range_sigmaPointι_eq_liftPoint hΦ le_rfl K v x)
   rwa [traceFormulaHolds_congr (frobeniusIterate_one Φ)] at h
+
+end
 
 end AlgebraicGeometry.ProEtale.CondensedRing

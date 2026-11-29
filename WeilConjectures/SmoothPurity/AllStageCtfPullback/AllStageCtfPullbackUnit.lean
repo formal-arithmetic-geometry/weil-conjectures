@@ -20,6 +20,7 @@ public import WeilConjectures.ZetaWeil.ConstantGeometricStalkUnit.ConstantGeomet
 public import Mathlib.AlgebraicGeometry.Morphisms.Proper
 public import Mathlib.AlgebraicGeometry.Morphisms.FiniteType
 import WeilConjectures.SixFunctors.Supporting.PullbackTorAmplitude
+import WeilConjectures.AlgebraicGeometry.ProEtale.ProEtaleTorAmplitudeSupport
 import WeilConjectures.Algebra.Homology.TensorColimitsIndependentCoefficients
 import WeilConjectures.Algebra.Homology.KFlatIndependentCoefficients
 import WeilConjectures.Algebra.Homology.KFlatCoefficientUniverse
@@ -130,14 +131,6 @@ def commonUnit (P : PurityFiniteSetting.{u})
         (rationalUnit P (AlgebraicallyClosedCoefficients.Coefficient.{u}
           P.coefficients.l P.coefficients.Qbar L) f)
 
-private theorem torAmplitude_of_iso (W : Scheme.{u}) (A : Type u) [CommRing A]
-    {K L : proEtaleDerivedCategory W A} (e : K ≅ L) (a b : ℤ)
-    (h : HasProEtaleTorAmplitude W A K a b) :
-    HasProEtaleTorAmplitude W A L a b := by
-  refine ⟨h.1, ?_⟩
-  rintro C P ⟨eC⟩ f hf hP M i hi
-  exact h.2 C P ⟨eC ≪≫ e.symm⟩ f hf hP M i hi
-
 private theorem goodRepresentative (l : ℕ) [Fact l.Prime]
     (E : Type u) [Field E] [Algebra ℚ_[l] E] [FiniteDimensional ℚ_[l] E]
     (W : Scheme.{u}) (K : DerivedCategory (integralTowerModules l E W)) :
@@ -246,7 +239,7 @@ theorem preserves_ctf_and_unit (P : PurityFiniteSetting.{u})
       (Nat.succ_pos n) X.left
     have : C.IsClosedUnderIsomorphisms :=
       (proEtale_bounded_constructible_isTriangulated X.left A).1
-    exact ⟨C.prop_of_iso e hc, torAmplitude_of_iso X.left A e a b ht⟩
+    exact ⟨C.prop_of_iso e hc, ht.of_iso e⟩
   have hintegral :
     (∀ (K : DerivedCategory (scalarReductionSource P.coefficients.l P.extension Y.left)),
       sfIntegralConstructible P.coefficients.l P.extension Y.left K →
@@ -298,7 +291,7 @@ theorem preserves_ctf_and_unit (P : PurityFiniteSetting.{u})
       (openSquareDerivedPullbackModel A f.left).app _
     obtain ⟨c, d, _, hred⟩ := hK.2
     have hb := (hfinite n _ (hred n).1 a b (ht n)).2
-    exact ⟨torAmplitude_of_iso X.left A e.symm a b hb, ⟨e⟩⟩
+    exact ⟨hb.of_iso e.symm, ⟨e⟩⟩
   refine ⟨hfinite, ?_, hintegral, ?_⟩
   · rintro n K ⟨hc, a, b, ht⟩
     obtain ⟨hc', ht'⟩ := hfinite n K hc a b ht

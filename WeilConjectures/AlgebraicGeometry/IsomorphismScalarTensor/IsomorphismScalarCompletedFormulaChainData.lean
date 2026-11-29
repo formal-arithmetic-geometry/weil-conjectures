@@ -199,8 +199,7 @@ private theorem scalarTransport_square
   congr 1
   exact constantTransport_natural g _
 
-attribute [local irreducible] completedScalarChangeData
-  completedOrdinaryScalarExtension completedScalarTensorSection
+attribute [local irreducible] completedOrdinaryScalarExtension completedScalarTensorSection
   completedCoefficientMap inverseImageCompletedCoefficientMap
   completedIntegralCoefficientSheafUnrestricted
 
