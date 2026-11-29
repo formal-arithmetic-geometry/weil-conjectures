@@ -145,8 +145,8 @@ theorem exists_completedCoefficientIso (X : Scheme.{u}) :
         Iso.hom_inv_id_assoc, HasLimit.isoOfNatIso_inv_π_assoc]
       congr 1
       exact Iso.inv_hom_id_app_assoc _ _ _
-    have key : (b ≪≫ i.symm ≪≫ k.symm).inv ≫ pbcAdicProjection X (pbcIntegralDatum l E) n ≫
-        (finiteComparison l E X n).hom =
+    have key : (b ≪≫ i.symm ≪≫ k.symm).inv ≫
+        pbcAdicProjection X (pbcIntegralDatum l E) n ≫ (finiteComparison l E X n).hom =
           k.hom ≫ i.hom ≫ limit.π (finiteCoefficientTower l X E) (op n) ≫ q.hom := by
       simp only [Iso.trans_inv, Iso.symm_inv, Category.assoc, hb]
     rw [key]
