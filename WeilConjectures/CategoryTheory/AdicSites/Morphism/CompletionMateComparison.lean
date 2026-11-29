@@ -328,6 +328,7 @@ public import WeilConjectures.Algebra.Homology.QuasiIsoOfSectionsOfUniverses
 public import Mathlib.CategoryTheory.Sites.Abelian
 public import WeilConjectures.CategoryTheory.LocallyDerivedRingedIdealComplete
 public import WeilConjectures.CategoryTheory.RingedIdealGenerators
+public import WeilConjectures.Algebra.Homology.DerivedCategory.IsIsoEvaluation
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Generators
 public import WeilConjectures.CategoryTheory.RingedDerivedRestriction
 public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
@@ -2373,6 +2374,70 @@ def comparisonT {h : Morphism X X'} {k : Morphism Y' X'}
   NatIso.ofComponents (comparisonTComponent A I)
     (fun a ↦ comparisonT_naturality A I _ _ a)
 
+/-- With perfect quotient coefficients, the finite projection map
+`(Rf_* K) ⊗ A/I^(n+1) → Rf_*(K ⊗ A/I^(n+1))` is an isomorphism.
+Source: Stacks 0B56, 0944. -/
+theorem Morphism.finiteProjection_isIso {V U : Site.{u}} (f : Morphism V U)
+    (A : Type u) [CommRing A] (I : Ideal A) (hperfect : PerfectQuotients A I) (n : ℕ)
+    (K : U.derived A) : IsIso (f.finiteProjection A I n K) := by
+  sorry
+
+/-- The level-n evaluation of the projection comparison is the finite projection
+comparison, under the canonical finite-coefficient realizations.
+Source: Stacks 0941, 0B56, 0E48. -/
+theorem projectionComparison_evaluation {f : Morphism Y X} {g : Morphism Y Y'}
+    (A : Type u) [CommRing A] (I : Ideal A) (K : X.derived A) (n : ℕ) :
+    (Y'.evaluate A n).map (projectionComparison (f := f) (g := g) A I K) ≫
+        (finiteSourceIso (f := f) (g := g) A I n K).hom =
+      (Y'.finiteEvaluationIso A I n).hom.app ((g.pull A).obj ((f.push A).obj K)) ≫
+        (Y'.finiteRestriction A I n).map
+          (finiteProjectionComparison (f := f) (g := g) A I n K) := by
+  sorry
+
+/-- With perfect quotient coefficients, the projection comparison is an isomorphism.
+Source: Stacks 0941, 0B56, 0E48. -/
+theorem projectionComparison_isIso {f : Morphism Y X} {g : Morphism Y Y'}
+    (A : Type u) [CommRing A] (I : Ideal A) (hperfect : PerfectQuotients A I)
+    (K : X.derived A) : IsIso (projectionComparison (f := f) (g := g) A I K) := by
+  refine @DerivedCategory.isIso_of_isIso_evaluation ℕᵒᵖ (Y'.modules A) _ _ _ _
+    (Y'.towersHasDerived A) _ _ _ fun n ↦ ?_
+  have := f.finiteProjection_isIso A I hperfect n.unop K
+  have : IsIso ((Y'.evaluate A n.unop).map (projectionComparison (f := f) (g := g) A I K) ≫
+      (finiteSourceIso (f := f) (g := g) A I n.unop K).hom) := by
+    rw [projectionComparison_evaluation]
+    dsimp only [finiteProjectionComparison]
+    infer_instance
+  exact IsIso.of_isIso_comp_right _ (finiteSourceIso (f := f) (g := g) A I n.unop K).hom
+
+/-- The completed exchange agrees with the derived limit of the tower exchange, under
+the comparisons `comparisonS` and `comparisonT`.
+Source: Stacks 099N, 0941, 0E48. -/
+theorem completeExchange_comparison
+    {f : Morphism Y X} {g : Morphism Y Y'} {h : Morphism X X'} {k : Morphism Y' X'}
+    (sq : Square f g h k) (A : Type u) [CommRing A] [IsNoetherianRing A] (I : Ideal A) :
+    Functor.whiskerRight (completeExchange sq A I) (ObjectProperty.ι (Y'.IsComplete A I)) ≫
+        (comparisonT (h := h) (k := k) A I).hom =
+      comparisonS (f := f) (g := g) A I ≫
+        Functor.whiskerRight
+          (Functor.whiskerLeft (ObjectProperty.ι (X.IsComplete A I) ⋙ X.reduction A I)
+            (towerExchange sq A)) (Y'.rlim A) := by
+  sorry
+
+/-- The level-n evaluation of the tower exchange is the ordinary exchange over
+`A/I^(n+1)`, under the canonical finite-coefficient realizations.
+Source: Stacks 0941, 0E48. -/
+theorem towerExchange_evaluation
+    {f : Morphism Y X} {g : Morphism Y Y'} {h : Morphism X X'} {k : Morphism Y' X'}
+    (sq : Square f g h k) (A : Type u) [CommRing A] (I : Ideal A) (K : X.derived A)
+    (n : ℕ) :
+    (Y'.evaluate A n).map ((towerExchange sq A).app ((X.reduction A I).obj K)) ≫
+        (finiteTargetIso (h := h) (k := k) A I n K).hom =
+      (finiteSourceIso (f := f) (g := g) A I n K).hom ≫
+        (Y'.finiteRestriction A I n).map
+          ((ordinaryExchange sq (quotientRing A I n)).app
+            ((X.finiteReduction A I n).obj K)) := by
+  sorry
+
 /-- The whole-diagram mate comparison, including invertibility and the two finite
 coefficient normalization clauses.
 
@@ -2402,6 +2467,8 @@ theorem completionMateComparison
           (Y'.finiteRestriction A I n).map
             ((ordinaryExchange sq (quotientRing A I n)).app
               ((X.finiteReduction A I n).obj K.obj))) := by
-  sorry
+  exact ⟨fun K ↦ projectionComparison_isIso A I _hperfect K.obj,
+    fun K n ↦ projectionComparison_evaluation A I K.obj n,
+    completeExchange_comparison sq A I, fun K n ↦ towerExchange_evaluation sq A I K.obj n⟩
 
 end CategoryTheory.AdicSites
