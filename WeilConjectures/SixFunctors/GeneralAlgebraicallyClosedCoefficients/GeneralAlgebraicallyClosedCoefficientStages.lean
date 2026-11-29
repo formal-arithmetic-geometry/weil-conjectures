@@ -327,6 +327,7 @@ theorem specialization_transition (E L : AlgebraicallyClosedCoefficients.Index l
     (AlgebraicallyClosedCoefficients.coefficientInclusion l Ω E L h) Y).2
 
 include D hl in
+omit [IsAlgClosure (Padic l) Ω] in
 private theorem normalized_transitionShift_existsUnique
     (E L : AlgebraicallyClosedCoefficients.Index l Ω) (h : E ≤ L) :
     ∃! c : (transition l Ω Y E L h).CommShift ℤ,
@@ -374,6 +375,7 @@ private theorem normalized_transitionShift_existsUnique
 
 end
 
+omit [IsAlgClosure (Padic l) Ω] in
 /-- The rational transition has a unique shift comparison whose shift-one component is the
 localization of the normalized integral shift. -/
 theorem transitionCommShift_existsUnique (E L : Index l Ω) (h : E ≤ L) :
@@ -403,6 +405,7 @@ variable (D : FiniteFieldDatum.{d}) (l : ℕ) [Fact l.Prime] (hl : l ≠ D.p)
   (Ω : Type v) [Field Ω] [Algebra (Padic l) Ω] [IsAlgClosure (Padic l) Ω]
   (Y : AlgebraicGeometry.Scheme.{u})
 
+omit [IsAlgClosure (Padic l) Ω] in
 /-- The normalized shift comparison of the transition agrees with that of the transition for
 any finite-field datum `D` with `l ≠ D.p`. -/
 theorem specialization_transitionShift
@@ -455,6 +458,7 @@ section
 attribute [local semireducible] ScalarLocalization.category
 attribute [local irreducible] ScalarLocalization.composition
 
+omit [IsAlgClosure (Padic l) Ω] in
 /-- The transition is a triangulated functor for its normalized shift comparison. -/
 @[instance]
 theorem transitionExact (E L : Index l Ω) (h : E ≤ L) :

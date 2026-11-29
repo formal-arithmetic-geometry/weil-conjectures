@@ -77,6 +77,7 @@ variable (l : ℕ) [Fact l.Prime]
   (Ω : Type v) [Field Ω] [Algebra (Padic l) Ω] [IsAlgClosure (Padic l) Ω]
   (T : Scheme.{u}) (a b : AlgebraicallyClosedCoefficients.Index l Ω) (h : a ≤ b)
 
+omit [IsAlgClosure (Padic l) Ω] in
 /-- Localization of the canonical intrinsic integral scalar shift agrees with the canonical
 rational scalar shift. -/
 theorem canonical_stage_scalar_shift :

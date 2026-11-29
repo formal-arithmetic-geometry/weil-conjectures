@@ -734,8 +734,7 @@ noncomputable def pointDerivedTensorUnit :
     Functor.mapDerivedCategoryIdIso _
 
 set_option backward.isDefEq.respectTransparency.types false in
-attribute [local irreducible] completedScalarChangeData
-  completedIntegralCoefficientSheafUnrestricted
+attribute [local irreducible] completedIntegralCoefficientSheafUnrestricted
 
 section AbstractAssociator
 

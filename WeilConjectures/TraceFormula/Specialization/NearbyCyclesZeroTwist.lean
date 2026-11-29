@@ -418,8 +418,8 @@ noncomputable def zeroTwistIso
     (leftDerivedUpperStarTateTwistDerivedZeroIso M.j ℓ)
     (leftDerivedUpperStarTateTwistDerivedZeroIso M.i ℓ) n A
 
--- Keep the section instances as hypotheses of this public statement.
-set_option linter.unusedSectionVars false in
+omit [Fact (ringChar k).Prime] [Fact (ringChar k').Prime] [IsSeparated X.hom]
+  [IsSeparated X'.hom] in
 /-- The inverse of `κ_A` is the lax tensor map precomposed with `Ψ A ◁ σ`. -/
 lemma zeroTwistIso_inv (hP : M.PreservesBoundedConstructible (Profinite.padicAlgClRingObj ℓ))
     (q : M.total ⟶ trait k') (n : ℤ) (A : Dᵇc(X.left)⟦Profinite.padicAlgClRingObj ℓ⟧) :
@@ -428,6 +428,8 @@ lemma zeroTwistIso_inv (hP : M.PreservesBoundedConstructible (Profinite.padicAlg
         boundedConstructibleTensorMap hP A (boundedConstructibleTateTwist ℓ X 0 n) :=
   rfl
 
+omit [Fact (ringChar k).Prime] [Fact (ringChar k').Prime] [IsSeparated X.hom]
+  [IsSeparated X'.hom] in
 /-- **Naturality of `κ`**: `κ_B ∘ Ψ(f ▷ T) = (Ψ f ▷ T') ∘ κ_A`. -/
 lemma zeroTwistIso_hom_naturality
     (hP : M.PreservesBoundedConstructible (Profinite.padicAlgClRingObj ℓ))
@@ -457,6 +459,8 @@ lemma boundedConstructibleTensorMap_associativity_inv
   simp only [boundedConstructibleNearbyCycles_μ] at h
   exact h
 
+omit [Fact (ringChar k).Prime] [Fact (ringChar k').Prime] [IsSeparated X.hom]
+  [IsSeparated X'.hom] in
 /-- **Compatibility of `κ` with the lax tensor map** of nearby cycles, in the form of the hypothesis
 of `CategoryTheory.Verdier.isIso_nearbyDualityMap_of_iso_twist_iff`. -/
 lemma zeroTwistIso_tensor (hP : M.PreservesBoundedConstructible (Profinite.padicAlgClRingObj ℓ))
@@ -485,8 +489,8 @@ lemma Hom.boundedConstructibleAutAction_tensor (s : M.Hom M (𝟙 _) (𝟙 _))
     Hom.boundedConstructibleAutAction_app, boundedConstructibleTensorMap, ObjectProperty.homMk_hom]
   exact s.autAction_tensor _ A.obj B.obj
 
--- Keep the section instances as hypotheses of this public statement.
-set_option linter.unusedSectionVars false in
+omit [Fact (ringChar k).Prime] [Fact (ringChar k').Prime] [IsSeparated X.hom]
+  [IsSeparated X'.hom] in
 /-- **The action of a self-map fixes the specialization map of `ℚ̄_ℓ(0)[n]`**: `σ ∘ ρ(s) = σ`. -/
 lemma zeroTwistSpecializationMap_comp_boundedConstructibleAutAction_app
     (hP : M.PreservesBoundedConstructible (Profinite.padicAlgClRingObj ℓ))
@@ -500,6 +504,8 @@ lemma zeroTwistSpecializationMap_comp_boundedConstructibleAutAction_app
     Functor.mapIso_hom, Iso.symm_hom, Category.assoc, boundedConstructibleTateTwist]
   exact twistSpecializationMap_tateTwistZero_shift_comp_autAction (ℓ := ℓ) s n
 
+omit [Fact (ringChar k).Prime] [Fact (ringChar k').Prime] [IsSeparated X.hom]
+  [IsSeparated X'.hom] in
 /-- **`κ` is invariant under the self-maps of the model**:
 `κ_A ∘ ρ(s)_{A ⊗ T} = (ρ(s)_A ▷ T') ∘ κ_A`. -/
 lemma boundedConstructibleAutAction_app_comp_zeroTwistIso_hom
@@ -532,8 +538,7 @@ noncomputable def tateTwistDerivedZeroShiftTensorShiftIso (Z : Scheme.{u}) {a b 
       ((tateTwistDerivedZeroIso ℓ Z ⊗ᵢ tateTwistDerivedZeroIso ℓ Z) ≪≫ λ_ _) ≪≫
     (shiftFunctorZero' _ (a + b) h).app _
 
--- Keep the section instances as hypotheses of this public statement.
-set_option linter.unusedSectionVars false in
+omit [Fact (ringChar k).Prime] [IsSeparated X.hom] in
 /-- **The twist `ℚ̄_ℓ(0)[n]` is invertible**: its inverse is `ℚ̄_ℓ(0)[-n]`
 (`ProEtale.CondensedRing.tateTwistDerivedZeroShiftTensorShiftIso`). -/
 theorem isInvertible_boundedConstructibleTateTwist_zero (n : ℤ) :

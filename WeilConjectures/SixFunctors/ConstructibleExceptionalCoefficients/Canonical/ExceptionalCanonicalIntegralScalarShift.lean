@@ -102,7 +102,7 @@ private theorem restriction_iso
       congrArg (fun f ↦ f ≫ rG.hom.app (S.obj K) ≫ θ.hom.app K) h
 
 attribute [local irreducible] HasDerivedCategory.standard Padic
-  WeilConjectures.completedCoefficientMap WeilConjectures.completedScalarChangeData
+  WeilConjectures.completedCoefficientMap
   WeilConjectures.completedIntegralCoefficientSheafUnrestricted
   WeilConjectures.completedIntegralCommRingSheafUnrestricted
   CategoryTheory.ScalarLocalization.category
