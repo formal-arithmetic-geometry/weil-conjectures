@@ -228,9 +228,8 @@ theorem openFactorCoherence (F : FiniteFieldDatum.{u}) (_hl : l ≠ F.p)
     l E j.left o SX SU AX AU st m c q F _hl
   obtain ⟨tx, tu, tr, htr, hgr⟩ :=
     openFactorProjectionRealization l E j.left SX SU o st AX AU m c q F _hl od hp
-  have hb := OpenExchangeRoos.openExchangeRoosRestriction l E F _hl U' U X' X a j' j h sq
   obtain ⟨oh, oa, b, r, hr, hbr, hi⟩ :=
-    openFactorExchangeRealization l E F _hl U' U X' X a j' j h sq od od' hb
+    openFactorExchange_exists l E F _hl U' U X' X a j' j h sq od od'
   refine ⟨{
     openData := od
     openData' := od'

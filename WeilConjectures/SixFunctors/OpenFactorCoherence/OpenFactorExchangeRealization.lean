@@ -248,11 +248,12 @@ def ordinaryExchange {U' U X' X : Scheme.{u}} {a : U' ⟶ U} {j' : U' ⟶ X'}
   inverse K := by
     rw [Iso.symm_inv, asIso_hom, exchangeMate_app, Equiv.apply_symm_apply]
 
-/-- The strict completed exchange of an open-immersion square, together with its restricted
-unit square: there are normalized pullback comparisons, an ordinary exchange and a restriction
-isomorphism `r` compatible with the pullback units and with `beta`, and precomposition with the
-horizontal quotient unit is injective on extensions of constructible objects. -/
-theorem openFactorExchangeRealization
+/-- For an open-immersion square of finite-type schemes over the fixed field, the strict completed
+exchange exists together with its restricted unit square: there are normalized pullback
+comparisons, an ordinary exchange and a restriction isomorphism `r` compatible with the pullback
+units and with `beta`, and precomposition with the horizontal quotient unit is injective on
+extensions of constructible objects. -/
+theorem openFactorExchange_exists
     (F : FiniteFieldDatum.{u}) (hl : l ≠ F.p)
     (U' U X' X : Over (Spec (.of F.k)))
     [LocallyOfFiniteType U'.hom] [QuasiCompact U'.hom]
@@ -262,9 +263,7 @@ theorem openFactorExchangeRealization
     (a : U' ⟶ U) (j' : U' ⟶ X') (j : U ⟶ X) (h : X' ⟶ X)
     [IsOpenImmersion j.left] [IsOpenImmersion j'.left]
     (sq : OpenImmersionSquare a.left j'.left j.left h.left)
-    (od : Open l E j.left) (od' : Open l E j'.left)
-    (_hb : OpenExchangeRoos.Assertion l E a.left j'.left j.left h.left
-      (qc := OpenExchangeRoos.finiteOpenQC F U X j) sq) :
+    (od : Open l E j.left) (od' : Open l E j'.left) :
     ∃ (oh : Pull l E h.left) (oa : Pull l E a.left) (b : OrdinaryExchange l E sq)
       (r : integralDerivedPullback.{u, u} l E h.left ⋙ star l E j'.left ≅
         star l E j.left ⋙ integralDerivedPullback.{u, u} l E a.left),
@@ -305,5 +304,42 @@ theorem openFactorExchangeRealization
   obtain ⟨r, h₁, h₂, h₃⟩ := exchange_of_ordinaryExchange l E (ordinaryExchange l E sq)
     oh oa od od' ρ hρ rX' rU'
   exact ⟨oh, oa, ordinaryExchange l E sq, r, h₁, fun K _ ↦ h₂ K, fun K _ ↦ h₃ K⟩
+
+
+/-- The strict completed exchange of an open-immersion square, together with its restricted
+unit square: there are normalized pullback comparisons, an ordinary exchange and a restriction
+isomorphism `r` compatible with the pullback units and with `beta`, and precomposition with the
+horizontal quotient unit is injective on extensions of constructible objects. -/
+theorem openFactorExchangeRealization
+    (F : FiniteFieldDatum.{u}) (hl : l ≠ F.p)
+    (U' U X' X : Over (Spec (.of F.k)))
+    [LocallyOfFiniteType U'.hom] [QuasiCompact U'.hom]
+    [LocallyOfFiniteType U.hom] [QuasiCompact U.hom]
+    [LocallyOfFiniteType X'.hom] [QuasiCompact X'.hom]
+    [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
+    (a : U' ⟶ U) (j' : U' ⟶ X') (j : U ⟶ X) (h : X' ⟶ X)
+    [IsOpenImmersion j.left] [IsOpenImmersion j'.left]
+    (sq : OpenImmersionSquare a.left j'.left j.left h.left)
+    (od : Open l E j.left) (od' : Open l E j'.left)
+    (_hb : OpenExchangeRoos.Assertion l E a.left j'.left j.left h.left
+      (qc := OpenExchangeRoos.finiteOpenQC F U X j) sq) :
+    ∃ (oh : Pull l E h.left) (oa : Pull l E a.left) (b : OrdinaryExchange l E sq)
+      (r : integralDerivedPullback.{u, u} l E h.left ⋙ star l E j'.left ≅
+        star l E j.left ⋙ integralDerivedPullback.{u, u} l E a.left),
+      (∀ K : D l E X.left,
+        (star l E j'.left).map ((oh.unit l E).app K) ≫ r.hom.app K =
+          (theta l E sq).hom.app K ≫ (oa.unit l E).app ((star l E j.left).obj K)) ∧
+      (∀ K : D l E U.left, sfIntegralConstructible l E U.left K →
+        (star l E j'.left).map (beta l E b oh oa od' K) ≫
+            od'.restrictionIso.hom.app ((integralDerivedPullback.{u, u} l E a.left).obj K) =
+          r.hom.app ((J l E j.left).obj K) ≫
+            (integralDerivedPullback.{u, u} l E a.left).map (od.restrictionIso.hom.app K)) ∧
+      (∀ K : D l E U.left, sfIntegralConstructible l E U.left K →
+        Function.Injective
+          (fun v : (integralDerivedPullback.{u, u} l E h.left).obj
+              ((J l E j.left).obj K) ⟶
+              (J l E j'.left).obj ((integralDerivedPullback.{u, u} l E a.left).obj K) ↦
+            (oh.unit l E).app ((J l E j.left).obj K) ≫ v)) :=
+  openFactorExchange_exists l E F hl U' U X' X a j' j h sq od od'
 
 end WeilConjectures.OpenFactorCoherence
