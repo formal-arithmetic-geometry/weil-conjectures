@@ -48,6 +48,8 @@ import WeilConjectures.AlgebraicGeometry.Rational.RationalPullbackFlatComputatio
 import WeilConjectures.AlgebraicGeometry.Constructible.ConstructibleRationalHomComparison
 import WeilConjectures.AlgebraicGeometry.Rational.RationalPullComputation
 import WeilConjectures.FourierTransform.FdIntegralScalarPresentationForward.OrdinaryCocycle
+import WeilConjectures.CategoryTheory.ScalarLocalization.ScalarLocalizationLift
+public import WeilConjectures.AlgebraicGeometry.Rational.RationalScalarMixedCompatibility
 
 /-! # Cancellation in the specified mixed rational realization square
 
@@ -205,10 +207,125 @@ variable (g : X ⟶ Y)
   (aE : RationalRealizationPullbackComparison l E g sXE sYE)
   (aF : RationalRealizationPullbackComparison l F g sXF sYF)
 
+/-- The specified beta components are natural for integral fractions. -/
+theorem rationalMixedBetaComponent_fraction
+    (K L : PbcBoundedConstructibleComplete Y (pbcIntegralDatum l E)) (h : K ⟶ L) :
+    (pbcRationalScalarExtension l E F i X Fact.out Fact.out).map
+        (aE.rawPull.map ((pbcRationalization Y (pbcIntegralDatum l E) (pbcUniformizer l E)).map
+          h)) ≫
+        (rationalMixedBetaComponent l E F i g sXE sYE sXF sYF aE aF
+          ((pbcRationalization Y (pbcIntegralDatum l E) (pbcUniformizer l E)).obj L)).hom =
+      (rationalMixedBetaComponent l E F i g sXE sYE sXF sYF aE aF
+          ((pbcRationalization Y (pbcIntegralDatum l E) (pbcUniformizer l E)).obj K)).hom ≫
+        aF.rawPull.map ((pbcRationalScalarExtension l E F i Y Fact.out Fact.out).map
+          ((pbcRationalization Y (pbcIntegralDatum l E) (pbcUniformizer l E)).map h)) := by
+  have hE := aE.raw_fractions K L h 0
+  have hF := aF.raw_fractions _ _
+    ((pbcEmbeddingIntegralTensor l E F i Y Fact.out Fact.out).map h) 0
+  simp only [rationalPullFraction, pow_zero, one_smul] at hE hF
+  rw [hE]
+  erw [pbcRationalScalarExtension_map_rationalization]
+  rw [hF, Functor.map_comp, Functor.map_comp, eqToHom_map, eqToHom_map]
+  erw [pbcRationalScalarExtension_map_rationalization]
+  simp only [rationalMixedBetaComponent, Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom,
+    Iso.symm_hom, eqToIso.inv, Category.assoc, eqToHom_map, eqToHom_trans_assoc, eqToHom_refl,
+    Category.id_comp]
+  congr 1
+  rw [← Functor.map_comp_assoc, ← Functor.map_comp_assoc]
+  congr 2
+  apply ObjectProperty.hom_ext
+  exact (rationalScalarStrictBeta l E F i g).hom.naturality h.hom
+
+/-- The specified beta components are natural for every raw fraction morphism. -/
+theorem rationalMixedBetaComponent_naturality
+    {K L : PbcRationalDerivedCategory l E Y Fact.out Fact.out} (f : K ⟶ L) :
+    (aE.rawPull ⋙ pbcRationalScalarExtension l E F i X Fact.out Fact.out).map f ≫
+        (rationalMixedBetaComponent l E F i g sXE sYE sXF sYF aE aF L).hom =
+      (rationalMixedBetaComponent l E F i g sXE sYE sXF sYF aE aF K).hom ≫
+        (pbcRationalScalarExtension l E F i Y Fact.out Fact.out ⋙ aF.rawPull).map f :=
+  ScalarLocalization.naturality_of_localization
+    (aE.rawPull ⋙ pbcRationalScalarExtension l E F i X Fact.out Fact.out)
+    (pbcRationalScalarExtension l E F i Y Fact.out Fact.out ⋙ aF.rawPull)
+    (fun K ↦ (rationalMixedBetaComponent l E F i g sXE sYE sXF sYF aE aF K).hom)
+    (fun K L h ↦ rationalMixedBetaComponent_fraction l E F i g sXE sYE sXF sYF aE aF
+      K.obj L.obj h) f
+
+/-- The mixed square on raw integral objects. -/
+theorem rationalMixedCompatibility_integral
+    (K : PbcBoundedConstructibleComplete Y (pbcIntegralDatum l E)) :
+    (rationalBalancedTheta l E F i X sXE sXF).hom.app
+        (aE.rawPull.obj ((pbcRationalization Y (pbcIntegralDatum l E) (pbcUniformizer l E)).obj
+          K)) ≫
+      (pbcDerivedExtend (rationalBalancedCoefficient l E F i X)).map
+        (aE.alpha.hom.app ((pbcRationalization Y (pbcIntegralDatum l E)
+          (pbcUniformizer l E)).obj K)) ≫
+      (rationalMixedRecordZeta l E F i g sXE sYE sXF sYF aE aF).hom.app
+        (sYE.J.obj ((pbcRationalization Y (pbcIntegralDatum l E) (pbcUniformizer l E)).obj K)) =
+    sXF.J.map (rationalMixedBetaComponent l E F i g sXE sYE sXF sYF aE aF
+        ((pbcRationalization Y (pbcIntegralDatum l E) (pbcUniformizer l E)).obj K)).hom ≫
+      aF.alpha.hom.app ((pbcRationalScalarExtension l E F i Y Fact.out Fact.out).obj
+        ((pbcRationalization Y (pbcIntegralDatum l E) (pbcUniformizer l E)).obj K)) ≫
+      (rationalPullDerived l F g aF.rationalCoefficient).map
+        ((rationalBalancedTheta l E F i Y sYE sYF).hom.app
+          ((pbcRationalization Y (pbcIntegralDatum l E) (pbcUniformizer l E)).obj K)) := by
+  have hθ := (rationalBalancedTheta l E F i X sXE sXF).hom.naturality
+    (eqToHom (aE.raw_objects K))
+  have hθ' : (rationalBalancedTheta l E F i X sXE sXF).hom.app
+        (aE.rawPull.obj ((pbcRationalization Y (pbcIntegralDatum l E) (pbcUniformizer l E)).obj
+          K)) =
+      (pbcRationalScalarExtension l E F i X Fact.out Fact.out ⋙ sXF.J).map
+          (eqToHom (aE.raw_objects K)) ≫
+        (rationalBalancedTheta l E F i X sXE sXF).hom.app
+          ((pbcRationalization X (pbcIntegralDatum l E) (pbcUniformizer l E)).obj
+            ((aE.integral.completedFunctor l E).obj K)) ≫
+        (sXE.J ⋙ pbcDerivedExtend (rationalBalancedCoefficient l E F i X)).map
+          (eqToHom (aE.raw_objects K).symm) := by
+    rw [← Category.assoc, hθ, Category.assoc, ← Functor.map_comp, eqToHom_trans, eqToHom_refl,
+      CategoryTheory.Functor.map_id, Category.comp_id]
+  rw [hθ']
+  erw [aE.alpha_hom_app, aF.alpha_hom_app]
+  have hζ := (rationalMixedRecordZeta l E F i g sXE sYE sXF sYF aE aF).hom.naturality
+    (eqToHom (sYE.objects K).symm)
+  simp only [Functor.comp_map] at hζ
+  simp only [rationalBalancedTheta, NatIso.ofComponents_hom_app, rationalBalancedComponent,
+    rationalMixedBetaComponent, Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom,
+    Iso.symm_hom, eqToIso.inv, Category.assoc, Functor.comp_map, Functor.map_comp]
+  rw [hζ]
+  erw [RationalModuleRealization.map_rationalization]
+  simp only [Category.assoc, eqToHom_map, eqToHom_trans_assoc]
+  erw [eqToHom_refl, eqToHom_refl, eqToHom_refl, Category.id_comp, Category.id_comp,
+    Category.id_comp]
+  simp only [← Category.assoc]
+  congr 1
+  simp only [Category.assoc]
+  congr 1
+  have := aE.integral.unit_isIso K
+  have : IsIso ((pbcActualStrictCompletedPullUnit (pbcIntegralDatum l F) g).app
+      ((pbcEmbeddingAmbientTensor l E F i Y).obj K.obj)) :=
+    aF.integral.unit_isIso ((pbcEmbeddingIntegralTensor l E F i Y Fact.out Fact.out).obj K)
+  exact rationalMixedStrictCompatibility l E F i g sXE sYE sXF sYF aE aF K.obj
+
 /-- The mixed equation uses exactly the owning dependencies' theta, D, strict beta and alpha. -/
 theorem rationalScalarMixedUnitCancellation :
     Nonempty (RationalScalarMixedUnitCancellation l E F i g sXE sYE sXF sYF aE aF) := by
-  sorry
+  have hc := rationalMixedCoefficient_square l E F i g aE.rationalCoefficient
+    aF.rationalCoefficient aE.rational_normalization aF.rational_normalization
+  exact ⟨{
+    coefficient_square := hc
+    ordinary := rationalMixedOrdinary l E F i g _ _ hc
+    ordinary_units := fun M V m ↦ by
+      have h := rationalMixedOrdinary_unit l E F i g _ _ hc M V m
+      unfold rationalCoherenceUnit at h
+      exact h
+    zeta := rationalMixedZeta l E F i g _ _ aE.rational_normalization
+      aF.rational_normalization hc
+    ambient_normalization := rationalMixedZeta_normalization l E F i g _ _
+      aE.rational_normalization aF.rational_normalization hc
+    beta := NatIso.ofComponents (rationalMixedBetaComponent l E F i g sXE sYE sXF sYF aE aF)
+      (rationalMixedBetaComponent_naturality l E F i g sXE sYE sXF sYF aE aF)
+    beta_normalization := fun _ ↦ rfl
+    compatibility := fun K ↦ rationalMixedCompatibility_integral l E F i g sXE sYE sXF sYF aE aF
+      K.obj }⟩
 
 section GeometricHelpers
 variable {Z : Scheme.{u}} [IsNoetherian Z]
