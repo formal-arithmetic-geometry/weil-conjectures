@@ -89,6 +89,7 @@ variable {k : Type u} [Field k] [Fact (ringChar k).Prime] [Fact (ringChar k ≠ 
   [LocallyOfFiniteType Z.hom] [QuasiCompact Z.hom] [IsSeparated Z.hom] [LocallyOfFiniteType Y.hom]
   [QuasiCompact Y.hom] [IsSeparated Y.hom] (g : Z ⟶ Y)
 
+omit [Fact (ringChar k).Prime] in
 /-- The derived pushforward `Rg_* : Dᵇc(Z)⟦F̲⟧ ⥤ Dᵇc(Y)⟦F̲⟧` on bounded constructible complexes
 is `K`-linear, for any ring homomorphism `φ : K →+* Γ F̲`. -/
 lemma linear_boundedConstructibleLowerStar {K : Type*} [Ring K]
@@ -117,6 +118,7 @@ instance linear_boundedConstructibleLowerStar_padicSubfield :
     (ContinuousMapRingObj.boundedConstructibleLowerStar ℓ F g).Linear F :=
   linear_boundedConstructibleLowerStar ℓ F g (Profinite.continuousMapConstRingHom.{u} F)
 
+omit [Fact (ringChar k).Prime] in
 /-- The derived pushforward `Rg_*` on bounded constructible complexes commutes with the
 multiplication by a scalar `b ∈ F`. -/
 lemma boundedConstructibleLowerStar_map_smul_id (b : F)

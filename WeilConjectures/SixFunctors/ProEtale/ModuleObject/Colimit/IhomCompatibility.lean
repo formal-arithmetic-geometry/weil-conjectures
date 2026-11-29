@@ -55,6 +55,7 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField �
   {k : Type u} [Field k] [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)]
   {X : Over (Spec (.of k))} [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom]
 
+omit [Fact (ringChar k).Prime] in
 /-- **The internal Hom comparison for `𝒪_E ⟶ E` is an isomorphism**: for bounded constructible
 `𝒪_E`-complexes `A`
 and `B`, `v_{A,B} : T RHom(A, B) ⟶ RHom(T A, T B)` is an isomorphism, `T` being a rationalization

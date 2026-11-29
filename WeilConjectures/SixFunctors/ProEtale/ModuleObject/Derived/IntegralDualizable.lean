@@ -43,6 +43,7 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).
   [IsScalarTower ℚ_[ℓ] E (PadicAlgCl ℓ)] [FiniteDimensional ℚ_[ℓ] E]
   (X : Over (Spec (.of k))) [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom]
 
+omit [Fact (ringChar k).Prime] in
 /-- A locally free module object over `𝒪_{E,X}`, placed in degree `0`, is dualizable in
 `Dᵇc(X)⟦𝒪_E⟧`. -/
 theorem isDualizable_singleFunctor_of_isLocallyFree_padicIntegers
