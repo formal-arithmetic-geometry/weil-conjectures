@@ -180,18 +180,15 @@ theorem first_trace_pretrace_native
     (M : DerivedCategory (Modules Λ (ProjectiveLine Y)))
     (hq : IsIso (projectionMap Λ (ProjectiveLine Y ↘ Y)
       ((moduleObjectDerivedPushforward Λ (ProjectiveLine Y ↘ Y)).obj M)
-      (((DerivedCategory.singleFunctor
-        (Modules Λ (ProjectiveLine Y)) 0).obj
-          (L (ProjectiveLine Y))) ⟦(2 : ℤ)⟧)))
+      (((DerivedCategory.singleFunctor (Modules Λ (ProjectiveLine Y)) 0).obj
+        (L (ProjectiveLine Y))) ⟦(2 : ℤ)⟧)))
     (hb : IsIso ((condensedAmbientExchange Λ (square Y)).app M))
     (hp : IsIso (twistProjectionMap Λ (secondProjection Y)
-      (L (ProjectiveLine Y)) (L (diagonalSurface Y))
-      e
+      (L (ProjectiveLine Y)) (L (diagonalSurface Y)) e
       ((moduleObjectDerivedPullback Λ (firstProjection Y)).obj M)))
     (h₁ : IsIso (projectionMap Λ (firstProjection Y) M
-      (((DerivedCategory.singleFunctor
-        (Modules Λ (diagonalSurface Y)) 0).obj
-          (L (diagonalSurface Y))) ⟦(2 : ℤ)⟧)))
+      (((DerivedCategory.singleFunctor (Modules Λ (diagonalSurface Y)) 0).obj
+        (L (diagonalSurface Y))) ⟦(2 : ℤ)⟧)))
     (t : d.R₁.R.obj
       (((DerivedCategory.singleFunctor (Modules Λ (diagonalSurface Y)) 0).obj
         (L (diagonalSurface Y))) ⟦(2 : ℤ)⟧) ⟶
@@ -211,15 +208,9 @@ theorem first_trace_pretrace_native
             (L (diagonalSurface Y))
             ((moduleObjectDerivedPullback Λ (firstProjection Y)).obj M)).hom ≫
         @inv _ _ _ _ (twistProjectionMap Λ (secondProjection Y)
-          (L (ProjectiveLine Y)) (L (diagonalSurface Y))
-          e
+          (L (ProjectiveLine Y)) (L (diagonalSurface Y)) e
           ((moduleObjectDerivedPullback Λ (firstProjection Y)).obj M)) hp ≫
-        (twist Λ (ProjectiveLine Y)
-          (L (ProjectiveLine Y))).map
-          (by
-            unfold moduleObjectDerivedPullback moduleObjectDerivedPushforward
-            exact @inv _ _ _ _
-              ((condensedAmbientExchange Λ (square Y)).app M) hb)) ≫
+        (twist Λ (ProjectiveLine Y) (L (ProjectiveLine Y))).map (ambientInverse% Λ Y M hb)) ≫
       counitProjectionPart Λ Y (L (ProjectiveLine Y))
         ((moduleObjectDerivedPushforward Λ (ProjectiveLine Y ↘ Y)).obj M) hq ≫
       projectionMateMap Λ (ProjectiveLine Y ↘ Y) M
@@ -235,7 +226,7 @@ theorem first_trace_pretrace_native
       (moduleObjectDerivedPushforward Λ (ProjectiveLine Y ↘ Y)).map
         ((M ◁ firstNativeFunctional Λ Y L d
           (((DerivedCategory.singleFunctor (Modules Λ (diagonalSurface Y)) 0).obj
-        (L (diagonalSurface Y))) ⟦(2 : ℤ)⟧) t) ≫
+            (L (diagonalSurface Y))) ⟦(2 : ℤ)⟧) t) ≫
           (M ◁ (singleUnitIso Λ (ProjectiveLine Y)).hom) ≫ (ρ_ M).hom) =
     firstTerminalFunctional Λ Y L d M
       (((DerivedCategory.singleFunctor (Modules Λ (diagonalSurface Y)) 0).obj
