@@ -37,8 +37,6 @@ the coordinate criterion on the proper special fibre `P_s`
 pointwise form at the points over the generic points of the coordinate lines
 (`NearbyCyclesModel.boundedConstructible_nearbyCycles_traitStdModel_of_isGenericPoint`).
 
-The proper exchange and the finiteness of proper direct images are `sorry`ed upstream.
-
 -/
 
 @[expose] public section

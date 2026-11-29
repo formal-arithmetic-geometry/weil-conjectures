@@ -35,8 +35,7 @@ hom is bounded constructible
 
 `AlgebraicGeometry.ProEtaleWeilSheaf.nativeGeometricForget_derivedHomComparison` states the same
 comparison, but its proof goes through the whole closed symmetric structure on Weil complexes of
-`AlgebraicGeometry.ProEtaleWeilSheaf.native_closed_forgetful`, whose symmetry rests on a disputed
-`sorry` (`native_weil_tensor_ringed_swap_localization`). The comparison of internal homs needs
+`AlgebraicGeometry.ProEtaleWeilSheaf.native_closed_forgetful`. The comparison of internal homs needs
 neither the Weil tensor product nor its symmetry, so it is rebuilt here from the internal-hom
 models alone (`native_two_injective_hom_model`, `native_row_hom_comparison`) and the closed
 structure of the underlying `ℓ`-adic sheaves (`native_ordinary_closed_tensor_models`).
