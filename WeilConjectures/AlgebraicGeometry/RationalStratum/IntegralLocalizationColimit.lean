@@ -418,6 +418,7 @@ private def torsionSieve (T : Scheme.{u})
     rw [op_comp, PresheafOfModules.restrictₛₗ_apply, H.val.map_comp_apply]
     rfl
 
+set_option linter.style.whitespace false in
 /-- If `1 ⊗ g` vanishes in the sectionwise scalar extension, then `g` is locally killed by a
 power of the uniformizer. -/
 private theorem exists_covering_uniformizer_pow_smul_eq_zero (T : Scheme.{u})
