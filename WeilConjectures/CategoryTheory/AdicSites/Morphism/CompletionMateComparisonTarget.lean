@@ -123,7 +123,8 @@ theorem Morphism.reductionPullIso_evaluation_target {V U : Site.{u}} (f : Morphi
   simp only [Category.assoc]
   erw [← Functor.map_comp_assoc (U.finiteRestriction A I n), ← hfPI]
   simp only [Functor.map_comp, Category.assoc]
-  erw [← reassoc_of% n1, reassoc_of% hEU, ← reassoc_of% e3, Iso.inv_hom_id_app, Category.comp_id]
+  erw [← reassoc_of% n1, reassoc_of% hEU, ← reassoc_of% e3, Iso.inv_hom_id_app,
+    Category.comp_id]
   dsimp only [Functor.comp_map, Functor.comp_obj] at n2
   rw [reassoc_of% hrP', reassoc_of% n2]
 

@@ -11,6 +11,7 @@ import all WeilConjectures.CategoryTheory.AdicSites.Morphism.CompletionMateCompa
 import all WeilConjectures.AlgebraicGeometry.ConstantCompletionCore
 import all WeilConjectures.AlgebraicGeometry.Constant.ConstantCompletionInverseImageSupplement
 import WeilConjectures.CategoryTheory.DerivedCategory.MapDerivedCategorySquareIsoFactors
+import WeilConjectures.CategoryTheory.Adjunction.MateConjugateComp
 
 /-!
 # Evaluation of the strict projection comparison
@@ -82,7 +83,8 @@ theorem Morphism.reductionPullIso_evaluation {V U : Site.{u}} (f : Morphism V U)
       Functor.whiskerRight (f.finitePullIso A I n).hom (U.finiteRestriction A I n)
   suffices hαβ : α = β from congr_app hαβ M
   refine ConstantCompletion.resolving_nat_ext
-    (fun K : CochainComplex (V.modules A) ℤ ↦ K.IsAcyclicTensorKFlat ∧ ∀ q : ℤ, (K.X q).IsFlat)
+    (fun K : CochainComplex (V.modules A) ℤ ↦
+      K.IsAcyclicTensorKFlat ∧ ∀ q : ℤ, (K.X q).IsFlat)
     (V.flat_kFlat_resolution A) α β (fun P hP ↦ ?_)
   have : IsIso ((ConstantCompletion.extendComparison cV).app P) :=
     (ConstantCompletion.derivedExtension cV).computation P
@@ -102,23 +104,6 @@ theorem Morphism.reductionPullIso_evaluation {V U : Site.{u}} (f : Morphism V U)
   exact (reductionPullIso_evaluation_source f A I n P hP).trans
     (f.reductionPullIso_evaluation_target A I n P hP).symm
 
--- The adjunct of a mate square applied to a morphism.
-private theorem homEquiv_mateEquiv
-    {A B C D : Type*} [Category A] [Category B] [Category C] [Category D]
-    {L : A ⥤ B} {R : B ⥤ A} {L' : C ⥤ D} {R' : D ⥤ C}
-    {G : A ⥤ C} {H : B ⥤ D}
-    (adj : L ⊣ R) (adj' : L' ⊣ R') (s : TwoSquare G L L' H)
-    (M : A) (N : B) (t : L.obj M ⟶ N) :
-    adj'.homEquiv _ _ (s.app M ≫ H.map t) =
-      G.map (adj.homEquiv M N t) ≫ (mateEquiv adj adj' s).app N := by
-  simp only [Adjunction.homEquiv_unit, Functor.map_comp]
-  have hu := unit_mateEquiv adj adj' s M
-  dsimp only [Functor.id_obj] at hu
-  rw [← Category.assoc, ← hu, Category.assoc]
-  have hn := (mateEquiv adj adj' s).naturality t
-  dsimp only [Functor.comp_map] at hn
-  rw [← hn, ← Category.assoc, ← G.map_comp]
-
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- The level-n evaluation of the strict projection map is the finite projection map,
@@ -134,14 +119,14 @@ theorem Morphism.towerProjection_evaluation {V U : Site.{u}} (f : Morphism V U)
   let M := (f.push A).obj K
   let a := f.adj A
   let φ := (f.reductionPullIso A I).hom.app M ≫ (U.reduction A I).map (a.counit.app K)
-  have hm := homEquiv_mateEquiv (f.towerAdjunction A) a
+  have hm := (map_homEquiv_comp_mateEquiv_app (f.towerAdjunction A) a
     (TwoSquare.mk _ _ _ _ (f.evaluatePullIso A n).inv)
-    ((V.reduction A I).obj M) ((U.reduction A I).obj K) φ
+    ((V.reduction A I).obj M) ((U.reduction A I).obj K) φ).symm
   rw [← f.evaluatePushIso_hom_eq_mate] at hm
-  have hs := homEquiv_mateEquiv (f.adj (quotientRing A I n)) a
+  have hs := (map_homEquiv_comp_mateEquiv_app (f.adj (quotientRing A I n)) a
     (TwoSquare.mk _ _ _ _ (f.finiteRestrictionPullIso A I n).hom)
     ((V.finiteReduction A I n).obj M) ((U.finiteReduction A I n).obj K)
-    ((f.finitePullIso A I n).inv.app M ≫ (U.finiteReduction A I n).map (a.counit.app K))
+    ((f.finitePullIso A I n).inv.app M ≫ (U.finiteReduction A I n).map (a.counit.app K))).symm
   rw [← f.finiteRestrictionPushIso_inv_eq_mate] at hs
   have hg := f.reductionPullIso_evaluation A I n M
   have hn := (U.finiteEvaluationIso A I n).hom.naturality (a.counit.app K)

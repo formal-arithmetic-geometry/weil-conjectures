@@ -19,6 +19,8 @@ of the counit of `Lg ⊣ Rg`.
 ## Main statements
 
 - `CategoryTheory.mateEquiv_app_eq_conjugateEquiv`: the formula above.
+- `CategoryTheory.map_homEquiv_comp_mateEquiv_app`: the adjunct of a 2-square applied to a
+  morphism, computed by the mate.
 -/
 
 @[expose] public section
@@ -47,5 +49,23 @@ lemma mateEquiv_app_eq_conjugateEquiv (af : Lf ⊣ Rf) (ag : Lg ⊣ Rg) (ah : Lh
   simp only [Functor.comp_map] at hn
   rw [reassoc_of% hn, ← Lh.map_comp_assoc, af.counit_naturality, Lh.map_comp_assoc,
     ah.left_triangle_components, Category.comp_id]
+
+/-- The adjunct of a 2-square applied to a morphism is computed by the mate: for
+`t : L M ⟶ N`, `G (adj.homEquiv t) ≫ (mateEquiv adj adj' s) N` is the adjunct of
+`s M ≫ H t`. -/
+lemma map_homEquiv_comp_mateEquiv_app {A B C D : Type*} [Category* A] [Category* B]
+    [Category* C] [Category* D] {L : A ⥤ B} {R : B ⥤ A} {L' : C ⥤ D} {R' : D ⥤ C}
+    {G : A ⥤ C} {H : B ⥤ D} (adj : L ⊣ R) (adj' : L' ⊣ R') (s : TwoSquare G L L' H)
+    (M : A) (N : B) (t : L.obj M ⟶ N) :
+    G.map (adj.homEquiv M N t) ≫ (mateEquiv adj adj' s).app N =
+      adj'.homEquiv _ _ (s.app M ≫ H.map t) := by
+  symm
+  simp only [Adjunction.homEquiv_unit, Functor.map_comp]
+  have hu := unit_mateEquiv adj adj' s M
+  dsimp only [Functor.id_obj] at hu
+  rw [← Category.assoc, ← hu, Category.assoc]
+  have hn := (mateEquiv adj adj' s).naturality t
+  dsimp only [Functor.comp_map] at hn
+  rw [← hn, ← Category.assoc, ← G.map_comp]
 
 end CategoryTheory

@@ -285,7 +285,8 @@ private theorem finitePullIso_unit {V U : Site.{u}} (f : Morphism V U)
       Functor.whiskerLeft (V.finiteReduction A I n) (f.finiteRestrictionPullIso A I n).hom
   suffices hαβ : α = β from congr_app hαβ x
   refine ConstantCompletion.resolving_nat_ext
-    (fun K : CochainComplex (V.modules A) ℤ ↦ K.IsAcyclicTensorKFlat ∧ ∀ q : ℤ, (K.X q).IsFlat)
+    (fun K : CochainComplex (V.modules A) ℤ ↦
+      K.IsAcyclicTensorKFlat ∧ ∀ q : ℤ, (K.X q).IsFlat)
     (V.flat_kFlat_resolution A) α β (fun P hP ↦ ?_)
   have hfP := ConstantCompletion.pull_flat_kFlat f.algebra f.direct f.adjunction
     (ConstantCompletion.constantMap f.algebra A) P hP.1 hP.2
@@ -310,7 +311,8 @@ private theorem finitePullIso_unit {V U : Site.{u}} (f : Morphism V U)
             (ConstantCompletion.ordinaryFinitePull f.algebra f.direct f.adjunction A I n)).hom.app
               P) =
       ((f.modulePull A).mapHomologicalComplex (.up ℤ)).map
-          ((NatTrans.mapHomologicalComplex (V.finiteModuleAdjunction A I n).unit (.up ℤ)).app P) ≫
+          ((NatTrans.mapHomologicalComplex (V.finiteModuleAdjunction A I n).unit (.up ℤ)).app
+            P) ≫
         (NatTrans.mapHomologicalComplex (f.finiteModuleRestrictionPullIso A I n).hom
           (.up ℤ)).app N := by
     ext q : 1
@@ -345,7 +347,8 @@ private theorem finitePullIso_unit {V U : Site.{u}} (f : Morphism V U)
   · simp only [Category.assoc]
     erw [← Functor.map_comp_assoc (U.finiteRestriction A I n), ← hfPI]
     simp only [Functor.map_comp, Category.assoc]
-    erw [← reassoc_of% e2, reassoc_of% hU, ← reassoc_of% e3, Iso.inv_hom_id_app, Category.comp_id]
+    erw [← reassoc_of% e2, reassoc_of% hU, ← reassoc_of% e3, Iso.inv_hom_id_app,
+      Category.comp_id]
     erw [← DerivedCategory.Q.map_comp, hM, DerivedCategory.Q.map_comp]
   · symm
     simp only [Functor.map_comp, Category.assoc]

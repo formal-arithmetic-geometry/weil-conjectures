@@ -173,7 +173,8 @@ private theorem moduleSquare_restriction
   simp only [Iso.trans_hom, NatTrans.comp_app, Functor.isoWhiskerRight_hom,
     Functor.isoWhiskerLeft_hom, Functor.whiskerRight_app, Functor.whiskerLeft_app,
     Functor.map_comp, Category.assoc]
-  change _ ≫ _ ≫ (ConstantCompletion.underlying _).map ((moduleSquare sq A).hom.app _) = _ at hsA
+  change _ ≫ _ ≫ (ConstantCompletion.underlying _).map ((moduleSquare sq A).hom.app _) = _
+    at hsA
   change _ ≫ _ ≫ (ConstantCompletion.underlying _).map
     ((moduleSquare sq (quotientRing A I n)).hom.app M) = _ at hsN
   change _ ≫ (ConstantCompletion.underlying _).map
