@@ -198,8 +198,10 @@ lemma condensedCompactifiedExchange_hom_app (K) :
         ((condensedOpenImmersionGeometricExchange k₀ l f).hom.app K) := by
   simp [condensedCompactifiedExchange]
 
--- Keep the section instances as hypotheses of this public statement.
-set_option linter.unusedSectionVars false in
+omit [Fact (ringChar k₀ ≠ l)] [IsSeparated (X ↘ Spec (CommRingCat.of k₀))]
+  [LocallyOfFiniteType (X ↘ Spec (CommRingCat.of k₀))]
+  [QuasiCompact (X ↘ Spec (CommRingCat.of k₀))]
+  [LocallyOfFiniteType (Y ↘ Spec (CommRingCat.of k₀))] in
 /-- The exchange of `D(ī_!)` is the left mate of the exchange of `ī^*`, at the level of
 isomorphisms. -/
 lemma condensedOpenImmersionShriekExchange_eq :

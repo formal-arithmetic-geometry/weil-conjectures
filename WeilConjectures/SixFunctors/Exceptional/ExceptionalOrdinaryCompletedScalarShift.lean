@@ -81,7 +81,7 @@ private theorem factorh_app
 
 namespace WeilConjectures
 attribute [local irreducible] HasDerivedCategory.standard
-  completedCoefficientMap completedScalarChangeData
+  completedCoefficientMap
   completedIntegralCoefficientSheafUnrestricted completedIntegralCommRingSheafUnrestricted
 attribute [local instance 5000] integralTowerHasDerivedCategory
 universe u
@@ -132,8 +132,7 @@ theorem ordinary_completed_scalar_shift :
     have hη : η.app ((HomotopyCategory.quotient _ (.up ℤ)).obj P) =
         completedScalarCounit.{u, u} l E L i T P := by
       dsimp only [η, φ, AlgebraicGeometry.Scheme.pbcExtensionCounit,
-        AlgebraicGeometry.Scheme.reductionDerivedCounit, completedScalarCounit,
-        completedScalarChangeData]
+        AlgebraicGeometry.Scheme.reductionDerivedCounit, completedScalarCounit]
       rfl
     have htP : tH.app ((HomotopyCategory.quotient _ (.up ℤ)).obj P) =
         DerivedCategory.Q.map ((NatIso.mapHomologicalComplex t (.up ℤ)).hom.app P) := rfl

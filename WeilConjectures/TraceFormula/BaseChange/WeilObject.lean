@@ -331,8 +331,9 @@ variable [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] [Fact (ringChar �
 
 section UpperStar
 
--- Keep the section instances as hypotheses of this public statement.
-set_option linter.unusedSectionVars false in
+omit [Finite k] [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] [Fact (ringChar Ω).Prime]
+  [Fact (ringChar Ω ≠ ℓ)] [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
+  [IsSeparated X.hom] in
 /-- The derived pullback along the base change `π : X̄ ⟶ X` preserves bounded constructible
 complexes. -/
 theorem boundedConstructible_leftDerivedUpperStar_geometricBaseChangeProj_obj
@@ -355,12 +356,18 @@ noncomputable def geometricBaseChangeUpperStar :
     fun K ↦ boundedConstructible_leftDerivedUpperStar_geometricBaseChangeProj_obj ℓ X K.obj
       K.property
 
+omit [Finite k] [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] [Fact (ringChar Ω).Prime]
+  [Fact (ringChar Ω ≠ ℓ)] [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
+  [IsSeparated X.hom] in
 @[simp]
 lemma geometricBaseChangeUpperStar_obj_obj (K : Dᵇc(X.left)⟦Profinite.padicAlgClRingObj ℓ⟧) :
     ((geometricBaseChangeUpperStar Ω ℓ X).obj K).obj =
       L((geometricBaseChangeProj X)^*⟦Profinite.padicAlgClRingObj ℓ⟧).obj K.obj :=
   rfl
 
+omit [Finite k] [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] [Fact (ringChar Ω).Prime]
+  [Fact (ringChar Ω ≠ ℓ)] [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
+  [IsSeparated X.hom] in
 @[simp]
 lemma geometricBaseChangeUpperStar_map_hom {K K' : Dᵇc(X.left)⟦Profinite.padicAlgClRingObj ℓ⟧}
     (φ : K ⟶ K') :

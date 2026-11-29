@@ -198,7 +198,7 @@ private theorem complexData_eq (l : ℕ) [Fact l.Prime]
   unfold nativeNormalizedData completedData completedScalarCounit
     pbcDerivedExtend reductionDerivedChange
     completedAdicDerivedChange pbcExtensionCounit reductionDerivedCounit
-    completedDerivedScalarExtension completedScalarChangeData
+    completedDerivedScalarExtension
   with_unfolding_all rfl
 
 private theorem extension_models_eq (l : ℕ) [Fact l.Prime]
@@ -209,7 +209,7 @@ private theorem extension_models_eq (l : ℕ) [Fact l.Prime]
         DerivedCategory (integralTowerModules l E T)) =
       completedDerivedScalarExtension l E E (AlgHom.id (Padic l) E) T := by
   unfold pbcDerivedExtend reductionDerivedChange completedAdicDerivedChange
-    completedDerivedScalarExtension completedScalarChangeData
+    completedDerivedScalarExtension
   rfl
 
 private theorem ordinary_models_eq (l : ℕ) [Fact l.Prime]
@@ -218,7 +218,7 @@ private theorem ordinary_models_eq (l : ℕ) [Fact l.Prime]
     pbcExtend (completedCoefficientMap l E E (AlgHom.id (Padic l) E) T) =
       completedOrdinaryScalarExtension l E E (AlgHom.id (Padic l) E) T := by
   unfold pbcExtend reductionChange completedAdicChange
-    completedOrdinaryScalarExtension completedScalarChangeData
+    completedOrdinaryScalarExtension
   rfl
 
 private def pbc_unit_candidate (l : ℕ) [Fact l.Prime]

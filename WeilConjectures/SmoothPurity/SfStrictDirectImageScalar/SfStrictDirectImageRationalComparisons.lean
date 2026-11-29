@@ -27,7 +27,7 @@ open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Sc
 namespace WeilConjectures.SfStrictDirectImageScalar
 attribute [local irreducible] sfIntegralConstructible HasDerivedCategory.standard
   completedOrdinaryScalarExtension completedOrdinaryScalarComplex
-  completedScalarChangeData completedScalarComparison completedDerivedScalarExtension
+  completedScalarComparison completedDerivedScalarExtension
   integralUnit sfIntegralScalarUnit sfRationalScalarComp sfRationalScalarUnit
   GeneralAlgebraicallyClosedCoefficients.associator
   GeneralAlgebraicallyClosedCoefficients.unitor
