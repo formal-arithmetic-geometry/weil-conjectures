@@ -2707,6 +2707,72 @@ private theorem towerExchange_evaluate
     simp only [Functor.map_comp]
     erw [← (h.pull A).map_comp_assoc, Iso.hom_inv_id_app, (h.pull A).map_id, Category.id_comp]
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
+/-- The ordinary module squares over `A` and over `A/I^(n+1)` agree under finite scalar
+restriction. -/
+private theorem moduleSquare_restriction
+    {f : Morphism Y X} {g : Morphism Y Y'} {h : Morphism X X'} {k : Morphism Y' X'}
+    (sq : Square f g h k) (A : Type u) [CommRing A] (I : Ideal A) (n : ℕ) :
+    Functor.isoWhiskerRight (g.finiteModuleRestrictionPullIso A I n) (k.modulePull A) ≪≫
+        Functor.isoWhiskerLeft (g.modulePull (quotientRing A I n))
+          (k.finiteModuleRestrictionPullIso A I n) ≪≫
+        Functor.isoWhiskerRight (moduleSquare sq (quotientRing A I n))
+          (ConstantCompletion.res (ConstantCompletion.quotient X'.topology A I n)) =
+      Functor.isoWhiskerLeft (ConstantCompletion.res (ConstantCompletion.quotient Y.topology A I n))
+          (moduleSquare sq A) ≪≫
+        Functor.isoWhiskerRight (f.finiteModuleRestrictionPullIso A I n) (h.modulePull A) ≪≫
+        Functor.isoWhiskerLeft (f.modulePull (quotientRing A I n))
+          (h.finiteModuleRestrictionPullIso A I n) := by
+  refine Iso.ext (NatTrans.ext (funext fun M ↦ ?_))
+  apply (ConstantCompletion.underlying (X'.ring A)).map_injective
+  have := constantPullInsertion_isIso g A
+    ((ConstantCompletion.res (ConstantCompletion.quotient Y.topology A I n)).obj M)
+  have := constantPullInsertion_isIso k A
+    ((g.modulePull A).obj
+      ((ConstantCompletion.res (ConstantCompletion.quotient Y.topology A I n)).obj M))
+  rw [← cancel_epi (k.inverse.map (ConstantCompletion.pullInsertion g.algebra
+      (ConstantCompletion.constantMap g.algebra A)
+      ((ConstantCompletion.res (ConstantCompletion.quotient Y.topology A I n)).obj M)) ≫
+    ConstantCompletion.pullInsertion k.algebra (ConstantCompletion.constantMap k.algebra A)
+      ((g.modulePull A).obj
+        ((ConstantCompletion.res (ConstantCompletion.quotient Y.topology A I n)).obj M)))]
+  have hsA := (moduleSquare_existsUnique sq A).exists.choose_spec
+    ((ConstantCompletion.res (ConstantCompletion.quotient Y.topology A I n)).obj M)
+  have hsN := (moduleSquare_existsUnique sq (quotientRing A I n)).exists.choose_spec M
+  have hg := (g.finiteModuleRestrictionPullIso_existsUnique A I n).exists.choose_spec M
+  have hk := (k.finiteModuleRestrictionPullIso_existsUnique A I n).exists.choose_spec
+    ((g.modulePull (quotientRing A I n)).obj M)
+  have hf := (f.finiteModuleRestrictionPullIso_existsUnique A I n).exists.choose_spec M
+  have hh := (h.finiteModuleRestrictionPullIso_existsUnique A I n).exists.choose_spec
+    ((f.modulePull (quotientRing A I n)).obj M)
+  have nk := pullInsertion_naturality k A ((g.finiteModuleRestrictionPullIso A I n).hom.app M)
+  have nh := pullInsertion_naturality h A ((f.finiteModuleRestrictionPullIso A I n).hom.app M)
+  simp only [Iso.trans_hom, NatTrans.comp_app, Functor.isoWhiskerRight_hom,
+    Functor.isoWhiskerLeft_hom, Functor.whiskerRight_app, Functor.whiskerLeft_app,
+    Functor.map_comp, Category.assoc]
+  change _ ≫ _ ≫ (ConstantCompletion.underlying _).map ((moduleSquare sq A).hom.app _) = _ at hsA
+  change _ ≫ _ ≫ (ConstantCompletion.underlying _).map
+    ((moduleSquare sq (quotientRing A I n)).hom.app M) = _ at hsN
+  change _ ≫ (ConstantCompletion.underlying _).map
+    ((g.finiteModuleRestrictionPullIso A I n).hom.app M) = _ at hg
+  change _ ≫ (ConstantCompletion.underlying _).map
+    ((k.finiteModuleRestrictionPullIso A I n).hom.app _) = _ at hk
+  change _ ≫ (ConstantCompletion.underlying _).map
+    ((f.finiteModuleRestrictionPullIso A I n).hom.app M) = _ at hf
+  change _ ≫ (ConstantCompletion.underlying _).map
+    ((h.finiteModuleRestrictionPullIso A I n).hom.app _) = _ at hh
+  dsimp only [Functor.comp_obj] at nk nh
+  slice_lhs 2 3 => rw [← nk]
+  slice_lhs 1 2 => rw [← Functor.map_comp, hg]
+  slice_lhs 2 3 => rw [hk]
+  erw [hsN]
+  slice_rhs 1 3 => rw [hsA]
+  slice_rhs 3 4 => rw [← nh]
+  slice_rhs 2 3 => rw [← Functor.map_comp, hf]
+  slice_rhs 3 4 => rw [hh]
+  rfl
+
 /-- With perfect quotient coefficients, the finite projection map
 `(Rf_* K) ⊗ A/I^(n+1) → Rf_*(K ⊗ A/I^(n+1))` is an isomorphism.
 Source: Stacks 0B56, 0944. -/
