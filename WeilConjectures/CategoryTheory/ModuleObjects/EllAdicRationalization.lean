@@ -98,13 +98,6 @@ ring `CondensedRing.integralCoeff ℓ E`:
   multiplication by a power of `ℓ` (`CondensedRing.continuousConstructible_clear_denominators`),
   and two integral morphisms with the same image agree after multiplication by a power of `ℓ`
   (`CondensedRing.integral_scalar_map_eq`).
-
-The remaining `sorry`s are inherited from
-`WeilConjectures.ConstructibleSheaf.ProEtaleModule.DerivedCategory`,
-`WeilConjectures.CategoryTheory.ModuleObjects.DerivedExtendScalars`,
-`WeilConjectures.CategoryTheory.GrothendieckAbelian.Monoidal.FlatResolution` and
-`WeilConjectures.SixFunctors.ProEtale.ModuleObject.Basic`.
-
 -/
 
 @[expose] public section

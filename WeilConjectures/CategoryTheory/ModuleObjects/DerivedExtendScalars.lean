@@ -38,19 +38,12 @@ S ⊗ᴸ_R - ⊣ D(comap φ)
 ```
 (`Mod.derivedExtendRestrictAdjunction`, `Mod.derivedExtendMapDerivedCategoryAdjunction`).
 
-## Sorried input
+## Implementation details
 
-* `Mod.preservesKFlatQuasiIso`: if `f : K ⟶ L` is a quasi-isomorphism between K-flat complexes
-  of `R`-modules, then `S ⊗_R f` is a quasi-isomorphism. Indeed, the cone `P` of `f` is acyclic
-  and K-flat, and `S ⊗_R P` is acyclic: choosing a K-flat resolution `Q ⟶ S` of `S` as an
-  `R`-module, `Q ⊗_R P ⟶ S ⊗_R P` is a quasi-isomorphism since `P` is K-flat, and `Q ⊗_R P` is
-  acyclic since `Q` is K-flat and `P` is acyclic. Finally the underlying complex of `S ⊗_R P`
-  in `Mod C R` is `S ⊗_R P` with `S` regarded as an `R`-module through `φ`, and restriction of
-  scalars is exact, hence detects acyclicity.
-
-The remaining `sorry`s of this file are inherited from
-`WeilConjectures.CategoryTheory.ModuleObjects.DerivedCategory` and
-`WeilConjectures.CategoryTheory.GrothendieckAbelian.KInjectiveResolution`.
+`Mod.preservesKFlatQuasiIso` reduces to an acyclic K-flat complex `P` of `R`-modules. The
+underlying complex of `S ⊗_R P` in `Mod C R` is `P ⊗_R S`, with `S` regarded as an `R`-module
+through `φ`, which is acyclic since `P` is K-flat. Restriction of scalars is exact, hence detects
+acyclicity.
 -/
 
 @[expose] public section

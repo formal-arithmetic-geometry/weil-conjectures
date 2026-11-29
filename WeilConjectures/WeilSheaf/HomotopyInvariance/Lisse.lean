@@ -86,9 +86,8 @@ lemma exists_iso_affineSpace_geometricFiber_of_isPullback :
     (Equiv.ofUnique (ULift.{u} (Fin 1)) PUnit.{u + 1}), ?_⟩
   simp [NativeBaseChange.geometricMap]
 
--- Keep the section instances as hypotheses of this public statement.
-set_option linter.unusedSectionVars false in
 include hπ in
+omit [QuasiSeparated (X ↘ Spec (CommRingCat.of k₀))] in
 /-- **Homotopy invariance for lisse Weil sheaves**. For the trivial line bundle
 `π : Y ≅ X ×_{k₀} 𝔸¹ ⟶ X` and a lisse Weil sheaf `L` on `X`, the unit `L ⟶ Rπ_* π^* L` of
 `π^* ⊣ Rπ_*` is an isomorphism. -/
@@ -111,6 +110,7 @@ theorem isIso_unit_app_toComplex_of_isLisse (L : WeilSheaf k₀ l X) (hL : L.IsL
     (((Endofunctor.IsoAlgebra.forget _).mapDerivedCategorySingleFunctor 0).app L.obj)).2 h
 
 include hπ in
+omit [QuasiSeparated (X ↘ Spec (CommRingCat.of k₀))] in
 /-- **Homotopy invariance for Weil complexes with lisse cohomology.** For the trivial line bundle
 `π : Y ≅ X ×_{k₀} 𝔸¹ ⟶ X` and a Weil complex `K` on `X` whose cohomology sheaves are lisse, the
 unit `K ⟶ Rπ_* π^* K` is an isomorphism. -/

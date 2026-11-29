@@ -29,18 +29,9 @@ inherits the remaining properties of `C` needed by the K-flat machinery:
 * `Mod C R` is Grothendieck abelian, as an instance deduced from `Mod.isGrothendieckAbelian`;
 * `Mod.hasFunctorialFlatResolution`: `Mod C R` admits functorial flat resolutions if `C` does.
 
-## Sorried input
-
-The instances `Mod.monoidalClosed` and `Mod.hasFunctorialFlatResolution` are currently `sorry`ed.
-The intended arguments are:
-
-* The internal hom `Hom_R(M, N)` is the equalizer of the two maps `[M, N] ⇉ [R ⊗ M, N]`, adjoint
-  to `R ⊗ M ⊗ [M, N] ⟶ R ⊗ N ⟶ N` and to `R ⊗ M ⊗ [M, N] ⟶ M ⊗ [M, N] ⟶ N`, with the
-  `R`-action induced by that of `N`.
-* If `F` is flat in `C`, then `R ⊗ F` is flat in `Mod C R` because `(R ⊗ F) ⊗_R M ≅ F ⊗ M`; and
-  a functorial flat resolution `P(M) ⟶ M` in `C` gives the functorial epimorphism
-  `R ⊗ P(M) ⟶ R ⊗ M ⟶ M` of `R`-modules.
-
+The instances themselves are proved in
+`WeilConjectures.CategoryTheory.ModuleObjects.GrothendieckAbelian`; this file only keeps private
+helper declarations.
 -/
 
 -- After pruning, this module only keeps private declarations.

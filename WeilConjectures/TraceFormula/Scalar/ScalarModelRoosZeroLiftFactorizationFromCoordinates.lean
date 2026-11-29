@@ -40,7 +40,7 @@ namespace WeilConjectures
 
 attribute [local irreducible] HasDerivedCategory.standard
   integralComparisonSequenceScalarModel coefficientSequenceRestriction coefficientSequenceLimit
-  integralScalarExtensionOfUniverses completedScalarChangeData
+  integralScalarExtensionOfUniverses
 
 attribute [local implicit_reducible] completedOrdinaryScalarComplex integralOperationsRoos
   completedDerivedScalarExtension completedScalarCounit completedOrdinaryScalarExtension
