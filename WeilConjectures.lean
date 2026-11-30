@@ -15277,6 +15277,7 @@ public import WeilConjectures.CategoryTheory.FlatScalarUnit
 public import WeilConjectures.CategoryTheory.FormalCoproductEvaluationHomology
 public import WeilConjectures.CategoryTheory.Functor.CurryComparison
 public import WeilConjectures.CategoryTheory.Functor.KanExtension.ProjectionFormula
+public import WeilConjectures.CategoryTheory.Functor.WhiskeringEqToHom
 public import WeilConjectures.CategoryTheory.FunctorFiniteMatrixCoordinates
 public import WeilConjectures.CategoryTheory.GabrielPopescuAbelianCore
 public import WeilConjectures.CategoryTheory.GabrielPopescuLargeHomRightAdjoint
@@ -15463,6 +15464,7 @@ public import WeilConjectures.CategoryTheory.Limits.CoequalizerOfMonoidQuotient
 public import WeilConjectures.CategoryTheory.Limits.PreservesProductMapIso
 public import WeilConjectures.CategoryTheory.Limits.TowerLimitShortComplex
 public import WeilConjectures.CategoryTheory.Limits.TowerTransitionEndomorphism
+public import WeilConjectures.CategoryTheory.Linear.ScalarEndomorphisms
 public import WeilConjectures.CategoryTheory.LocalCoefficientLocalization
 public import WeilConjectures.CategoryTheory.LocalExtendedCechDescription
 public import WeilConjectures.CategoryTheory.LocalModuleHom

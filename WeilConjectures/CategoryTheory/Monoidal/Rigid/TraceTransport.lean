@@ -34,7 +34,7 @@ section Unit
 variable {X : Type*} [Category X] [MonoidalCategory X]
 
 /-- Transporting an endomorphism of an object isomorphic to the unit to an endomorphism of the
-unit does not depend on the isomorphism, since the endomorphisms of the unit commute. -/
+unit does not depend on the isomorphism. -/
 lemma inv_comp_comp_hom_eq_of_tensorUnit {Z : X} (u v : Z ≅ 𝟙_ X) (s : Z ⟶ Z) :
     u.inv ≫ s ≫ u.hom = v.inv ≫ s ≫ v.hom := by
   have h := tensorUnit_endo_comm (u.inv ≫ s ≫ u.hom) (u.inv ≫ v.hom)

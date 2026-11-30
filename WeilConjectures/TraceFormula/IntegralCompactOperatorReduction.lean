@@ -7,6 +7,7 @@ module
 
 public import WeilConjectures.TraceFormula.IntegralReductionIterate
 public import WeilConjectures.TraceFormula.IntegralCompactPullbackReduction
+public import WeilConjectures.CategoryTheory.Functor.WhiskeringEqToHom
 
 /-!
 
@@ -40,25 +41,8 @@ attribute [local instance] boundedConstructibleBraiding DerivedCategory.braidedC
 
 section Transport
 
-/-- Components of natural transformations `p₁ : F₁ ⟶ G₁ ⋙ F₁` and `p₂ : F₂ ⟶ G₂ ⋙ F₂` related by
-an equality `G₁ = G₂` and an isomorphism `F₁ ≅ F₂`, followed by a morphism `w : G₂ K ⟶ N`. -/
-lemma _root_.CategoryTheory.NatTrans.app_comp_map_eqToHom_comp_of_eq {C D : Type*} [Category C]
-    [Category D] {F₁ F₂ : C ⥤ D} {G₁ G₂ : C ⥤ C} (p₁ : F₁ ⟶ G₁ ⋙ F₁) (p₂ : F₂ ⟶ G₂ ⋙ F₂)
-    (eG : G₁ = G₂) (c : F₁ ≅ F₂)
-    (h : p₁ ≫ Functor.whiskerRight (eqToHom eG) F₁ ≫ Functor.whiskerLeft G₂ c.hom = c.hom ≫ p₂)
-    (K : C) {N : C} (w : G₂.obj K ⟶ N) :
-    p₁.app K ≫ F₁.map (eqToHom (by rw [eG]) ≫ w) ≫ c.hom.app N =
-      c.hom.app K ≫ p₂.app K ≫ F₂.map w := by
-  subst eG
-  have e := NatTrans.congr_app h K
-  simp only [eqToHom_refl, Functor.whiskerRight_id', Category.id_comp, NatTrans.comp_app,
-    Functor.whiskerLeft_app] at e
-  simp only [eqToHom_refl, Category.id_comp]
-  rw [c.hom.naturality w, reassoc_of% e]
-
 /-- The pullbacks `h^♯` on compactly supported cohomology of equal endomorphisms over equal
-structure morphisms agree, up to the transports. The comparison is made on natural
-transformations, where the definitions need not be unfolded. -/
+structure morphisms agree, up to the transports. -/
 private lemma lowerShriekPullback_congr {X' s' : Scheme.{u}} {a₁ a₂ : X' ⟶ s'} (ea : a₁ = a₂)
     {h₁ h₂ : X' ⟶ X'} (eh : h₁ = h₂) [IsProper h₁] [IsProper h₂] [QuasiCompact a₁]
     [QuasiCompact a₂] [HasCompactification a₁] [HasCompactification a₂]
