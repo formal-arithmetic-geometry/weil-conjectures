@@ -5,7 +5,8 @@ Authors: Bin Wu
 -/
 module
 
-public import WeilConjectures.CategoryTheory.AdicSites.Morphism.CompletionMateComparisonFinite
+public import WeilConjectures.CategoryTheory.AdicSites.Morphism.CoefficientIdentification
+public import WeilConjectures.CategoryTheory.AdicSites.Morphism.CoefficientPerfectModel
 import all WeilConjectures.CategoryTheory.AdicSites.Morphism.CompletionMateComparison
 
 /-!
@@ -56,17 +57,6 @@ instance Site.finiteRestriction_reflectsIsomorphisms (T : Site.{u}) (A : Type u)
     [CommRing A] (I : Ideal A) (n : ℕ) : (T.finiteRestriction A I n).ReflectsIsomorphisms :=
   siteDerivedRestrictScalars_reflectsIsomorphisms _
 
-/-- The projection map `(Rf_* K) ⊗ A/I^(n+1) → Rf_*(K ⊗ A/I^(n+1))` with coefficients `A`:
-the mate, under the derived adjunction `f^* ⊣ Rf_*`, of the canonical isomorphism
-`f^*(M ⊗ A/I^(n+1)) ≅ (f^* M) ⊗ A/I^(n+1)`. -/
-def Morphism.finiteTensorProjection {V U : Site.{u}} (f : Morphism V U)
-    (A : Type u) [CommRing A] (I : Ideal A) (n : ℕ) :
-    TwoSquare (f.push A) (U.finiteReduction A I n ⋙ U.finiteRestriction A I n)
-      (V.finiteReduction A I n ⋙ V.finiteRestriction A I n) (f.push A) :=
-  mateEquiv (f.adj A) (f.adj A)
-    (TwoSquare.mk _ _ _ _ (f.finitePullIso A I n).inv ≫ₕ
-      TwoSquare.mk _ _ _ _ (f.finiteRestrictionPullIso A I n).hom)
-
 /-- After restriction of scalars to `A`, the finite projection map is the projection map with
 coefficients `A`, up to the finite restriction/direct-image comparison. -/
 theorem Morphism.finiteRestriction_map_finiteProjection {V U : Site.{u}} (f : Morphism V U)
@@ -83,7 +73,22 @@ theorem Morphism.finiteRestriction_map_finiteProjection {V U : Site.{u}} (f : Mo
 theorem Morphism.finiteTensorProjection_isIso {V U : Site.{u}} (f : Morphism V U)
     (A : Type u) [CommRing A] (I : Ideal A) (hperfect : PerfectQuotients A I) (n : ℕ)
     (K : U.derived A) : IsIso ((f.finiteTensorProjection A I n).app K) := by
-  sorry
+  obtain ⟨L, ⟨e⟩⟩ := Functor.EssSurj.mem_essImage (F := DerivedCategory.Q) K
+  obtain ⟨J, hJ, i, _, hi⟩ := Abelian.HasKInjectiveResolutions.exists_isKInjective L
+  have : IsIso (DerivedCategory.Q.map i) := inferInstance
+  let e' : DerivedCategory.Q.obj J ≅ K := (asIso (DerivedCategory.Q.map i)).symm ≪≫ e
+  obtain ⟨N, a, b, ha, hb, hN, aug, haug⟩ := V.exists_perfectQuotientModel A I hperfect n
+  have hpull (q : ℤ) : ∃ m : ℕ, Nonempty (Retract
+      ((((f.modulePull A).mapHomologicalComplex (.up ℤ)).obj N).X q)
+      (∏ᶜ fun _ : Fin m ↦ SheafOfModules.unit (siteModuleRings (U.ring A)))) := by
+    obtain ⟨m, ⟨r⟩⟩ := hN q
+    exact ⟨m, f.pull_retract_free A _ m r⟩
+  have hK := V.isKFlat_of_retract_free A N b hN
+  have hK' := U.isKFlat_of_retract_free A
+    (((f.modulePull A).mapHomologicalComplex (.up ℤ)).obj N) b hpull
+  have hmate := f.coefficientMate_isIso_of_bounded A J N a b hN
+  have := f.finiteTensorProjection_isIso_of_coefficientMate A I n J N hK hK' aug hmate
+  exact (NatTrans.isIso_app_iff_of_iso _ e').1 this
 
 /-- With perfect quotient coefficients, the finite projection map
 `(Rf_* K) ⊗ A/I^(n+1) → Rf_*(K ⊗ A/I^(n+1))` is an isomorphism.
