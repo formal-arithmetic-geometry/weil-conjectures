@@ -1,0 +1,11 @@
+# Round 16 reduced data
+
+Primary revision: current master `ac2b2d63e4a0c672f4492bc8d8ce5919ba0424f3`, Lean toolchain `leanprover/lean4:v4.35.0`; the observational Lean source revision is `eb6cafb7290e8bd5f2937522d8d804f58f02bafc`. The scratch overlay changes `IsLeftDerivedFunctor₂` to the historical `abbrev` form and recompiles the affected library. The original source worktree remains detached and clean. [R16]
+
+`root-kernel.lean` replays the original consumer's stored type against its Kernel-inferred proof type. `control-a.out` is the stock abbreviation replay; `control-a-instrumented.out` and `control-a-counters.txt` are the observational replay. `control-b.out` and `control-b-counters.txt` use the regular current `def`. `control-c.lean`, `.out`, `-counters.txt`, and `-prefix.jsonl` record the direct `curriedTensor D` source variant. [R16,C16]
+
+`root-full-events.txt` contains complete paired operands and before/after reductions for current Root B calls 48, 49, 52, 53, 74 and 1345. `provider-probe.lean`, `provider-declarations.txt`, `proof9-{type,value}.raw`, and `class-{type,value}.raw` record complete current provider declarations and Kernel type checks. `observer-v435.patch` is the observational C++ diff. The full prior head coverage and raw Root-A occurrence maps are in the adjacent `sdtide4` directory. [R16,P16,A15]
+
+For replay from the pinned worktree, use its `lake env lean` with the overlay library first on `LEAN_PATH`; run the probes independently from a scratch directory and use a 3600-second timeout. The probe source imports `WeilConjectures.SixFunctors.Etale.Derived.Tensor`; `control-c.lean` lists its eight exact imports. The regular control omits the overlay from `LEAN_PATH`. A stock Lean binary returns the same DefEq result but has no recursive-call counter; the old and new observational v4.35.0 builds both count 8,090,218 calls for Control A. [R16,C16,A15]
+
+Historical STM Root C uses Lean 4.33.1 READY4.2, Mathlib `0df444a360`, and consumer `bdab171985`; its data remain in `sdtide4/source-transport.txt`. It is not asserted to be the current Root B comparison. No raw trace larger than 2 GB is retained here; each reduced file is under 5 MB. [S12,R16,U]
