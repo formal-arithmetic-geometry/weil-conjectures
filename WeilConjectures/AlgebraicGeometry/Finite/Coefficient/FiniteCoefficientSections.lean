@@ -234,20 +234,20 @@ section Composition
 attribute [-instance] CategoryTheory.catToReflQuiver
 
 /-- The category structure of weakly étale schemes over `S`. -/
-abbrev finiteSectionOverCategory (S : Scheme.{u}) :
+private abbrev finiteSectionOverCategory (S : Scheme.{u}) :
     Category (MorphismProperty.Over @WeaklyEtale.{u} ⊤ S) :=
   MorphismProperty.Comma.instCategory _ _ _ _ _
 
 attribute [local instance] finiteSectionOverCategory
 
 /-- Weakly étale morphisms are stable under base change along any morphism of schemes. -/
-theorem weaklyEtale_isStableUnderBaseChangeAlong {S T : Scheme.{u}} (q : S ⟶ T) :
+private theorem weaklyEtale_isStableUnderBaseChangeAlong {S T : Scheme.{u}} (q : S ⟶ T) :
     MorphismProperty.IsStableUnderBaseChangeAlong @WeaklyEtale.{u} q :=
   MorphismProperty.instIsStableUnderBaseChangeAlongOfIsStableUnderBaseChange
     (P := @WeaklyEtale.{u}) q
 
 /-- Weakly étale morphisms have pullbacks along any morphism of schemes. -/
-theorem weaklyEtale_hasPullbacksAlong {S T : Scheme.{u}} (q : S ⟶ T) :
+private theorem weaklyEtale_hasPullbacksAlong {S T : Scheme.{u}} (q : S ⟶ T) :
     MorphismProperty.HasPullbacksAlong @WeaklyEtale.{u} q :=
   ⟨fun _ _ ↦ inferInstance⟩
 

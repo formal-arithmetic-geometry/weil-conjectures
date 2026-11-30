@@ -35,9 +35,13 @@ variable {X' X Y' Y : Scheme.{u}} {g' : X' ⟶ X} {f' : X' ⟶ Y'}
   {f : X ⟶ Y} {g : Y' ⟶ Y}
 
 /-- After restriction from the continuous-function coefficient presentation to the constant
-coefficient presentation, the ambient finite exchange is invertible. The statement retains
-arbitrary coefficient identifications and only asserts invertibility after applying
-`finiteOriginToConstant`.
+coefficient presentation, the ambient finite exchange is invertible at a complex `K` with an
+étale origin witness `W`, for arbitrary coefficient identifications. The identifications of the
+constant ring with the coefficient rings transported from `Y` turn the exchange into the derived
+base change map of pro-étale sheaves of `Λ`-modules
+(`isIso_proEtaleAmbientRingedExchange_app_of_finiteSection`), which is invertible because
+the underlying sheaf of `Λ`-modules of `K` has bounded below étale origin
+(`plusEtaleOrigin_finiteSectionFunctor`).
 -/
 theorem finiteOriginToConstant_map_ambientExchange_isIso
     (Λ : Type (u + 1)) [CommRing Λ] [Finite Λ]
@@ -56,7 +60,7 @@ theorem finiteOriginToConstant_map_ambientExchange_isIso
       (proEtaleRingCompositeCoefficients f' g (finiteOriginFunctionRing Y Λ)
         (finiteOriginFunctionRing Y' Λ) (finiteOriginFunctionRing X' Λ) c_g c_f'))
     (K : DerivedCategory (proEtaleRingModules X (finiteOriginFunctionRing X Λ)))
-    (_W : FiniteEtaleOriginWitness X Λ K) :
+    (W : FiniteEtaleOriginWitness X Λ K) :
     IsIso ((finiteOriginToConstant Y' Λ).map
       ((proEtaleAmbientRingedExchange sq (finiteOriginFunctionRing X Λ)
         (finiteOriginFunctionRing Y Λ) (finiteOriginFunctionRing X' Λ)
@@ -73,7 +77,7 @@ theorem finiteOriginToConstant_map_ambientExchange_isIso
   have hsq : IsPullback g' f' f g :=
     IsPullback.of_iso_pullback sq.toCommSq sq.isoPullback sq.hom_fst sq.hom_snd
   have hK := ProEtale.isIso_derivedBaseChangeMap_app_of_isProper Λ hsq _
-    (plusEtaleOrigin_finiteSectionFunctor Λ eX K _W)
+    (plusEtaleOrigin_finiteSectionFunctor Λ eX K W)
   have := isIso_proEtaleAmbientRingedExchange_app_of_finiteSection Λ (sq := sq) hc hf hg hg'
     hf' K hK
   exact Functor.map_isIso _ _
