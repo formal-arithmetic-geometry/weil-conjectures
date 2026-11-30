@@ -11,6 +11,7 @@ public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.BaseChangeTheore
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.BoundedConstructibleMonoidalCompIntegral
 public import WeilConjectures.PoincareDuality.ProjectionFormulaBaseChange
 public import WeilConjectures.PoincareDuality.ProjectionFormulaOpenImmersionIntegral
+public import WeilConjectures.TraceFormula.Specialization.NormalizePrecoherent
 
 /-!
 # The integral projection formula is compatible with base change
@@ -22,19 +23,20 @@ intertwined by compact-support base change and the pullback comparison
 `ℚ̄_ℓ`-coefficients
 (`ProEtale.CondensedRing.pfBaseChange_boundedConstructibleExceptionalProjection`).
 
-This file proves the two pieces of a compactification `f = i ≫ p`: the proper piece
-(`PadicIntegersRingObj.pfBaseChange_boundedConstructibleProperProjection`) and the open-immersion
-piece (`PadicIntegersRingObj.pfBaseChange_boundedConstructibleOpenImmersionProjection`), together
-with the pasting lemmas for the pullback comparisons and for compact-support base change.
+For a compactification `c = (X ⟶[i] Z ⟶[p] Y)` of `f` the compatibility is assembled
+(`PadicIntegersRingObj.pfBaseChange_boundedConstructibleExceptionalProjectionOfCompactification`)
+from the proper piece (`PadicIntegersRingObj.pfBaseChange_boundedConstructibleProperProjection`)
+and the open-immersion piece
+(`PadicIntegersRingObj.pfBaseChange_boundedConstructibleOpenImmersionProjection`), and then
+transported to the chosen compactifications along the comparison of the lower shrieks of two
+compactifications.
 
 ## Implementation notes
 
-The assembly of the two pieces is left as `sorry`. It needs the identification of `PF^!` of a
-compactification with the proper projection morphism followed by the inverse open-immersion
-comparison, transported along `Lf^* ≅ Lp^* ⋙ Li^*`. Each step elaborates, but the kernel check
-runs out of time and memory: the `MonObj 𝒪̲_E` instances reached through different declarations
-carry structurally different (proof-irrelevant) `Precoherent Profinite` proofs inside very large
-terms, and comparing them unfolds the derived composition isomorphisms.
+The `MonObj 𝒪̲_E` instances reached through different declarations carry different proofs of
+`Precoherent Profinite`; comparing them makes the kernel unfold the derived composition
+isomorphisms. Where terms of different origin meet, they are first identified with
+`normalize_precoherent`.
 -/
 
 @[expose] public section
@@ -440,6 +442,123 @@ lemma boundedConstructibleLowerShriekOfCompactificationBaseChangePasting_app
     Iso.refl_hom, NatTrans.id_app, CategoryTheory.Functor.map_id]
   erw [Category.id_comp, Category.comp_id]
 
+/-- The exceptional projection morphism of a compactification `c = (X ⟶[i] Z ⟶[p] Y)`, followed by
+`Rp_* i_!` of `K ◁ α_B` for an identification `α : Lf^* ≅ Lp^* ⋙ Li^*` lifting that of the ambient
+derived categories, is the projection morphism of `Lp^* ⊣ Rp_*` followed by `Rp_*` of the inverse
+projection comparison of `i_! ⊣ Li^*`. The cancellation of `α` is done in the ambient derived
+categories. -/
+lemma homMk_exceptionalProjectionMorphismOfCompactification_comp_map_whiskerLeft
+    (c : Compactification f.left) (K : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E⟧)
+    (B : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E⟧)
+    (α : boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E) ℓ f ≅
+      boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E) ℓ c.overG ⋙
+        boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E) ℓ c.overI)
+    (hα : (boundedConstructible _).ι.map (α.inv.app B) =
+      (leftDerivedUpperStarOverCompactificationIso _ c).inv.app B.obj) :
+    ObjectProperty.homMk
+        (X := (boundedConstructibleLowerShriekOfCompactification ℓ E c).obj K ⊗ B)
+        (Y := (boundedConstructibleLowerShriekOfCompactification ℓ E c).obj
+          (K ⊗ (boundedConstructibleUpperStar _ ℓ f).obj B))
+        (exceptionalProjectionMorphismOfCompactification _ c K.obj B.obj) ≫
+      (boundedConstructibleLowerStar ℓ E c.overG).map
+        ((boundedConstructibleOpenImmersionLowerShriek _ ℓ c.overI).map (K ◁ α.hom.app B)) =
+      (boundedConstructibleUpperStarLowerStarAdjunction ℓ E c.overG).projectionMorphism
+          ((boundedConstructibleOpenImmersionLowerShriek _ ℓ c.overI).obj K) B ≫
+        (boundedConstructibleLowerStar ℓ E c.overG).map
+          (inv ((boundedConstructibleOpenImmersionLowerShriekUpperStarAdjunction _ ℓ
+              c.overI).projectionComparison K
+              ((boundedConstructibleUpperStar _ ℓ c.overG).obj B))) := by
+  have hφ : (boundedConstructible _).ι.map (α.hom.app B) =
+      (leftDerivedUpperStarOverCompactificationIso _ c).hom.app B.obj :=
+    (Iso.inv_eq_inv ((boundedConstructible _).ι.mapIso (α.app B))
+      ((leftDerivedUpperStarOverCompactificationIso _ c).app B.obj)).1 hα
+  refine (ObjectProperty.fullyFaithfulι (boundedConstructible _)).map_injective ?_
+  conv_lhs =>
+    rw [Functor.map_comp, ι_map_boundedConstructibleLowerStar_map,
+      ι_map_boundedConstructibleOpenImmersionLowerShriek_map]
+    simp only [boundedConstructible_ι_map_whiskerLeft, hφ]
+    rw [ObjectProperty.ι_map, ObjectProperty.homMk_hom,
+      exceptionalProjectionMorphismOfCompactification_eq_adjunction]
+  conv_rhs =>
+    rw [Functor.map_comp, boundedConstructibleProjectionMorphism_hom,
+      ι_map_boundedConstructibleLowerStar_map, Functor.map_inv]
+    simp only [boundedConstructibleOpenImmersionProjectionComparison_hom]
+  simp only [Category.assoc, ← Functor.map_comp, ← Iso.app_inv, ← Iso.app_hom,
+    MonoidalCategory.whiskerLeft_inv_hom, CategoryTheory.Functor.map_id, Category.comp_id]
+  rfl
+
+/-- **The exceptional projection morphism of a compactification is compatible with base change**
+(`𝒪_E`-coefficient): for a compactification `c` of `f` and a cartesian square, the exceptional
+projection morphisms of `c` and of its base change are intertwined by the pasting of proper base
+change and the base change of extension by zero, and the pullback comparison. -/
+theorem pfBaseChange_boundedConstructibleExceptionalProjectionOfCompactification
+    (c : Compactification f.left) (sq : IsPullback g' f' f g) :
+    ProjectionBaseChange.PFBaseChange
+      (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E) ℓ g)
+      (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E) ℓ g')
+      (boundedConstructibleLowerShriekOfCompactificationBaseChangePasting ℓ E c sq)
+      (boundedConstructiblePullbackSquareComparison (Profinite.padicIntegersRingObj ℓ E) ℓ
+        sq.toCommSq)
+      (boundedConstructibleExceptionalProjectionOfCompactification ℓ E c)
+      (boundedConstructibleExceptionalProjectionOfCompactification ℓ E
+        (c.ofIsPullback sq.overLeft)) := by
+  refine ProjectionBaseChange.pfBaseChange_comp
+    (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E) ℓ g)
+    (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E) ℓ
+      (c.overBaseChangeFst sq))
+    (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E) ℓ g')
+    (boundedConstructibleBaseChange ℓ E (c.overBaseChange_isPullback_g sq).toCommSq)
+    (boundedConstructibleOpenImmersionLowerShriekBaseChangeIso _ ℓ
+      (c.overBaseChange_isPullback_i sq)).hom
+    (boundedConstructibleLowerShriekOfCompactificationBaseChangePasting ℓ E c sq)
+    (boundedConstructiblePullbackSquareComparison (Profinite.padicIntegersRingObj ℓ E) ℓ
+      (c.overBaseChange_isPullback_g sq).toCommSq)
+    (boundedConstructiblePullbackSquareComparison (Profinite.padicIntegersRingObj ℓ E) ℓ
+      (c.overBaseChange_isPullback_i sq).toCommSq)
+    (boundedConstructiblePullbackSquareComparison (Profinite.padicIntegersRingObj ℓ E) ℓ
+      sq.toCommSq)
+    (boundedConstructibleProperProjection ℓ E c.overG)
+    (boundedConstructibleOpenImmersionProjection ℓ E c.overI)
+    (boundedConstructibleExceptionalProjectionOfCompactification ℓ E c)
+    (boundedConstructibleProperProjection ℓ E (c.ofIsPullback sq.overLeft).overG)
+    (boundedConstructibleOpenImmersionProjection ℓ E (c.ofIsPullback sq.overLeft).overI)
+    (boundedConstructibleExceptionalProjectionOfCompactification ℓ E
+      (c.ofIsPullback sq.overLeft))
+    (Iso.refl _) (Iso.refl _)
+    (eqToIso (congrArg (boundedConstructibleUpperStar _ ℓ) c.overI_overG.symm) ≪≫
+      boundedConstructibleUpperStarComp _ ℓ c.overI c.overG)
+    (eqToIso (congrArg (boundedConstructibleUpperStar _ ℓ)
+      (c.ofIsPullback sq.overLeft).overI_overG.symm) ≪≫
+      boundedConstructibleUpperStarComp _ ℓ (c.ofIsPullback sq.overLeft).overI
+        (c.ofIsPullback sq.overLeft).overG)
+    (fun K B ↦ ?_) (fun K B ↦ ?_)
+    (fun M ↦ boundedConstructibleLowerShriekOfCompactificationBaseChangePasting_app ℓ E c sq M)
+    (fun B ↦ boundedConstructiblePullbackSquareComparison_inv_app_compactification ℓ _ c sq B)
+    (pfBaseChange_boundedConstructibleProperProjection ℓ E (c.overBaseChange_isPullback_g sq))
+    (pfBaseChange_boundedConstructibleOpenImmersionProjection ℓ E
+      (c.overBaseChange_isPullback_i sq))
+  all_goals
+    simp only [boundedConstructibleExceptionalProjectionOfCompactification_app_app, Iso.refl_hom,
+      NatTrans.id_app, id_whiskerRight, Category.id_comp,
+      boundedConstructibleProperProjection_app_app,
+      boundedConstructibleOpenImmersionProjection_app_app]
+  · erw [Category.id_comp]
+    have key := homMk_exceptionalProjectionMorphismOfCompactification_comp_map_whiskerLeft ℓ E c K B
+    have hα := ι_map_eqToIso_trans_upperStarComp_inv_app_compactification ℓ E c B
+    revert K B
+    normalize_precoherent
+    intro K B key hα
+    exact key _ hα
+  · erw [Category.id_comp]
+    have key := homMk_exceptionalProjectionMorphismOfCompactification_comp_map_whiskerLeft ℓ E
+      (c.ofIsPullback sq.overLeft) K B
+    have hα := ι_map_eqToIso_trans_upperStarComp_inv_app_compactification ℓ E
+      (c.ofIsPullback sq.overLeft) B
+    revert K B
+    normalize_precoherent
+    intro K B key hα
+    exact key _ hα
+
 /-- **The projection formula is compatible with compact-support base change**
 (`𝒪_E`-coefficient): for a cartesian square, the exceptional projection morphisms of `f` and `f'`
 are intertwined by compact-support base change `Ex_!` and the pullback comparison
@@ -454,6 +573,15 @@ theorem pfBaseChange_boundedConstructibleExceptionalProjection (sq : IsPullback 
         sq.toCommSq)
       (boundedConstructibleExceptionalProjection ℓ E f)
       (boundedConstructibleExceptionalProjection ℓ E f') := by
-  sorry
+  rw [boundedConstructibleLowerShriekBaseChange_padicIntegers_eq]
+  exact ProjectionBaseChange.pfBaseChange_comp_whiskerLeft _ _ _ _ _
+    (boundedConstructibleExceptionalProjectionOfCompactification ℓ E
+      ((compactificationOverField f).ofIsPullback sq.overLeft)) _
+    (boundedConstructibleLowerShriekOfCompactificationIso_padicIntegers ℓ E _ _)
+    (fun K B ↦
+      boundedConstructibleLowerShriekOfCompactificationIso_padicIntegers_hom_app_whiskerRight_comp
+        ℓ E _ _ K B)
+    (pfBaseChange_boundedConstructibleExceptionalProjectionOfCompactification ℓ E
+      (compactificationOverField f) sq)
 
 end AlgebraicGeometry.ProEtale.CondensedRing.PadicIntegersRingObj
