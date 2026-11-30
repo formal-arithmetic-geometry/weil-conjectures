@@ -11,6 +11,39 @@ public import WeilConjectures.EtaleCohomology.Purity.Smooth.CompositionBaseChang
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.SectionTwistShiftTransport
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.DiagonalPasteHoriz
 
+/-!
+# Compatibility of the canonical orientations with composition
+
+For `f : X ⟶ Y` and `g : Y ⟶ Z` smooth separated of pure relative dimensions `d` and `e`, this
+file proves that the canonical orientation of `f ≫ g`
+(`AlgebraicGeometry.Etale.dualizingComplexTwistShiftIso`) is the tensor product of those of `f`
+and of `g`, through the canonical tensor map of `f` and the composition isomorphism of the
+exceptional inverse images (`AlgebraicGeometry.Etale.dualizingComplexTwistShiftIso_comp`), assuming
+nested purity for sections of smooth morphisms
+(`AlgebraicGeometry.Etale.rightDerivedUpperShriekTateObjectIsoOfSection_comp` and
+`AlgebraicGeometry.Etale.rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_comp`).
+
+## Main statements
+
+- `AlgebraicGeometry.Etale.dualizingComplexTensorMap_comp_baseChange`: the composite of the
+  canonical tensor map and of the composition isomorphism commutes with base change.
+- `AlgebraicGeometry.Etale.dualizingComplexTensorMap_comp_diagonal`: pulled back along the diagonal
+  of `f ≫ g`, it is the corresponding map of `f` and `g`.
+- `AlgebraicGeometry.Etale.dualizingComplexTwistShiftIso_comp`: the canonical orientations are
+  compatible with composition.
+
+## Implementation details
+
+The diagonal `x : X ⟶ X ×_Z X` of `f ≫ g` is a section of the composite
+`X ×_Z X ⟶ X ×_Z Y ⟶ X` of the base changes of `f` and `g`. It lies over the graph
+`t = (𝟙, f) : X ⟶ X ×_Z Y`, the base change of the diagonal of `g` along `f`, and inside the fibre
+`X ×_Y X` of `X ×_Z X ⟶ X ×_Z Y` over `t` it is the diagonal of `f`. The section invariant of a
+composite section (`AlgebraicGeometry.Etale.sectionInvariantTwistShiftIsoOfSection_comp'`) and the
+base change of section invariants
+(`AlgebraicGeometry.Etale.sectionInvariantTwistShiftIsoOfSection_baseChange`) then reduce the claim
+to formal compatibilities of the dualizing complexes, proved here for abstract cartesian squares.
+-/
+
 @[expose] public section
 
 universe u
@@ -152,8 +185,6 @@ lemma dualizingComplexBaseChangeMap_congr {X Y X' Y' : Scheme.{u}} {f : X ⟶ Y}
   subst h
   simp
 
-variable [HasTateTwist Λ]
-
 /-- The dualizing complex along an equality of morphisms. -/
 lemma dualizingComplex_congr {X Y : Scheme.{u}} {f₁ f₂ : X ⟶ Y} (h : f₁ = f₂)
     [HasCompactification f₁] [HasCompactification f₂] :
@@ -161,8 +192,11 @@ lemma dualizingComplex_congr {X Y : Scheme.{u}} {f₁ f₂ : X ⟶ Y} (h : f₁ 
   subst h
   rfl
 
+variable [HasTateTwist Λ]
+
 omit [Finite Λ] [HasTateTwist Λ] in
-/-- The monoidal computation behind `AlgebraicGeometry.Etale.dualizingComplexTensorMap_comp_baseChange`. -/
+/-- The monoidal computation behind
+`AlgebraicGeometry.Etale.dualizingComplexTensorMap_comp_baseChange`. -/
 private lemma dualizingComplexTensorMap_comp_baseChange_aux {C : Type*} [Category* C]
     [MonoidalCategory C] {S T0 T1 T2 T3 T4 W M M' M'' V R2 R1 : C}
     (LA : S ⟶ T2) (A : S ⟶ T0) (Cc : T0 ⟶ T2) (Dgf : T2 ⟶ T4) (B : T2 ⟶ T3)
@@ -291,6 +325,9 @@ lemma dualizingComplexBaseChangeMap_diagonal_fst
     h₁]
   simp
 
+omit [HasTateTwist Λ] [QuasiCompact f] [QuasiCompact (f ≫ g)] [QuasiCompact fP]
+  [QuasiCompact (fP ≫ gQ)] [HasCompactification f] [HasCompactification (f ≫ g)]
+  [HasCompactification fP] [HasCompactification (fP ≫ gQ)] in
 include htq hm in
 /-- The `g`-part of `AlgebraicGeometry.Etale.dualizingComplexTensorMap_comp_diagonal`. -/
 lemma dualizingComplexBaseChangeMap_diagonal_snd
@@ -519,9 +556,10 @@ theorem rightDerivedUpperShriekTateObjectIsoOfSection_comp :
   sorry
 
 /-- **Nested sections and the composition isomorphisms.** The isomorphism `Rx^! ω_{f ≫ g} ≅ Λ_B`
-of the section `x` of `f ≫ g` (`AlgebraicGeometry.Etale.rightDerivedUpperShriekDualizingComplexIsoOfCompEqId`)
-is the product of that of the section `x'` of `f_t` and of the base change along `f` of that of
-`t`, through `ω_{f ≫ g} ≅ Lf^* ω_g ⊗ᴸ ω_f`
+of the section `x` of `f ≫ g`
+(`AlgebraicGeometry.Etale.rightDerivedUpperShriekDualizingComplexIsoOfCompEqId`) is the product
+of that of the section `x'` of `f_t` and of the base change along `f` of that of `t`, through
+`ω_{f ≫ g} ≅ Lf^* ω_g ⊗ᴸ ω_f`
 (`AlgebraicGeometry.Etale.dualizingComplexCompTensorIso`). -/
 theorem rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_comp :
     (rightDerivedUpperShriekDualizingComplexIsoOfCompEqId Λ (f ≫ g) x hx).inv =
