@@ -368,8 +368,78 @@ variable (Λ) [Finite Λ] [HasKummerClass Λ] [HasKummerClass.IsNormalized Λ]
   {k : Type u} [Field k] (aB : B ⟶ Spec (.of k)) [IsSeparated aB] [LocallyOfFiniteType aB]
   [HasInvertibleExponent Λ P] [HasInvertibleExponent Λ Pt] [HasInvertibleExponent Λ Q]
 
-set_option maxHeartbeats 2000000 in
--- a long chain of rewrites in the derived categories
+/-- The computational core of
+`AlgebraicGeometry.Etale.restrictSupportedClass_eq_cupWithSupportsTateObject`: the pullback to
+`V(k') ∩ V(h')` of the adjoint of `γ`, compared with the adjoint of the cup product, once the
+class of `V(h₀) ⊆ V(k')` has been identified with the product of Kummer boundaries of `h₀`. -/
+lemma supportedClassMap_restrictSupportedClass_eq_aux {U : Scheme.{u}}
+    [HasInvertibleExponent Λ U] (eU : U ⟶ P) {k' : Fin e → Γ(U, ⊤)}
+    [HasInvertibleExponent Λ (U.zeroLocusSubscheme (Set.range k'))] [HasInvertibleExponent Λ B]
+    {h₀ : Fin d → Γ(U.zeroLocusSubscheme (Set.range k'), ⊤)}
+    {eP : U.zeroLocusSubscheme (Set.range k') ⟶ Pt} [AlgebraicGeometry.Etale eP]
+    (hP : IsPullback eP (U.zeroLocusSubschemeι (Set.range k')) j eU)
+    {eB : (U.zeroLocusSubscheme (Set.range k')).zeroLocusSubscheme (Set.range h₀) ⟶ B}
+    (hB : IsPullback eB ((U.zeroLocusSubscheme (Set.range k')).zeroLocusSubschemeι
+      (Set.range h₀)) x' eP)
+    (hBx : IsPullback eB ((U.zeroLocusSubscheme (Set.range k')).zeroLocusSubschemeι
+      (Set.range h₀) ≫ U.zeroLocusSubschemeι (Set.range k')) x eU)
+    (Ft : t.EtaleFrame e) {b : U ⟶ Ft.U} (hb : eU ≫ f = b ≫ Ft.e)
+    (hk : ∀ a, b.appTop (Ft.f a) = k' a) :
+    (leftDerivedUpperStarConstantComplexIso Λ eB).inv ≫
+        (L((eB)^*[ModuleCat.{u + 1} Λ])).map
+          (((rightDerivedUpperShriekTateObjectIsoOfSection Λ d ft x' hx' aB).inv ≫
+            (R(x')^![Λ]).map (leftDerivedUpperStarTateShiftIso Λ j d).inv ≫
+            (R(x')^![Λ]).map (classTensorMap (fun M N ↦ rightDerivedUpperShriekTensorMap j M N)
+              (exceptionalBaseChangeClass Λ t f j ft sq
+                (rightDerivedUpperShriekTateObjectIsoOfSection Λ e g t ht aB).inv)
+              ((tateObject Λ P d)⟦2 * (d : ℤ)⟧)) ≫
+            (rightDerivedUpperShriekIsoCompOfEq x' j x hx'j).inv.app _) ≫
+            (R(x)^![Λ]).map (tateShiftBaseChangeAddIso Λ d e f).hom) ≫
+        (rightDerivedUpperShriekBaseChangeMap Λ hBx).app _ ≫
+        (R((U.zeroLocusSubscheme (Set.range k')).zeroLocusSubschemeι (Set.range h₀) ≫
+            U.zeroLocusSubschemeι (Set.range k'))^![Λ]).map
+          (leftDerivedUpperStarTateShiftIso Λ eU ((d + e : ℕ) : ℤ)).hom =
+      supportedClassMap Λ ((U.zeroLocusSubscheme (Set.range k')).zeroLocusSubschemeι
+          (Set.range h₀)) (kummerBoundaryProduct Λ h₀) ≫
+        (R((U.zeroLocusSubscheme (Set.range k')).zeroLocusSubschemeι (Set.range h₀))^![Λ]).map
+          ((leftDerivedUpperStarTateShiftIso Λ (U.zeroLocusSubschemeι (Set.range k')) d).inv ≫
+            classTensorMap
+              (fun M N ↦
+                rightDerivedUpperShriekTensorMap (U.zeroLocusSubschemeι (Set.range k')) M N)
+              (supportedClassMap Λ (U.zeroLocusSubschemeι (Set.range k'))
+                (kummerBoundaryProduct Λ k'))
+              ((tateObject Λ U d)⟦2 * (d : ℤ)⟧)) ≫
+        (rightDerivedUpperShriekCompIsoOfEq Λ (U.zeroLocusSubschemeι (Set.range k'))
+          ((U.zeroLocusSubscheme (Set.range k')).zeroLocusSubschemeι (Set.range h₀)) _ rfl).hom.app
+            _ ≫
+        (R((U.zeroLocusSubscheme (Set.range k')).zeroLocusSubschemeι (Set.range h₀) ≫
+            U.zeroLocusSubschemeι (Set.range k'))^![Λ]).map
+          ((shiftTateObjectAddIso Λ U e d).hom ≫
+            (eqToHom (by rw [Nat.cast_add, add_comm (d : ℤ)]) : _ ⟶
+              (tateObject Λ U ((d + e : ℕ) : ℤ))⟦2 * ((d + e : ℕ) : ℤ)⟧)) := by
+  have hnat := (rightDerivedUpperShriekBaseChangeMap Λ hBx).naturality
+    (tateShiftBaseChangeAddIso Λ d e f).hom
+  simp only [Functor.comp_map] at hnat
+  have hT1 := congrArg (R((U.zeroLocusSubscheme (Set.range k')).zeroLocusSubschemeι
+      (Set.range h₀) ≫ U.zeroLocusSubschemeι (Set.range k'))^![Λ]).map
+    (leftDerivedUpperStar_map_tateShiftBaseChangeAddIso_hom Λ d e f eU)
+  have hbcl := leftDerivedUpperStar_map_classTensorMap_comp_baseChange hx'j hP hB rfl hBx
+    ((L((eU)^*[ModuleCat.{u + 1} Λ])).mapIso (leftDerivedUpperStarTateShiftIso Λ f e) ≪≫
+      leftDerivedUpperStarTateShiftIso Λ eU e) (leftDerivedUpperStarTateShiftIso Λ eU d)
+    (exceptionalBaseChangeClass Λ t f j ft sq
+      (rightDerivedUpperShriekTateObjectIsoOfSection Λ e g t ht aB).inv)
+    ((rightDerivedUpperShriekTateObjectIsoOfSection Λ d ft x' hx' aB).inv ≫
+      (R(x')^![Λ]).map (leftDerivedUpperStarTateShiftIso Λ j d).inv)
+  have hA := exceptionalBaseChangeClass_baseChange Λ e g t ht f j ft sq aB eU hP Ft hb hk
+  have hB' := rightDerivedUpperShriekTateObjectIsoOfSection_inv_baseChange Λ d j ft x' hx' aB hP hB
+  have hE := rightDerivedUpperShriekIsoCompOfEq_inv (Λ := Λ)
+    ((U.zeroLocusSubscheme (Set.range k')).zeroLocusSubschemeι (Set.range h₀))
+    (U.zeroLocusSubschemeι (Set.range k')) _ rfl
+  simp only [Functor.map_comp, Category.assoc] at hT1 hbcl hB' ⊢
+  simp only [reassoc_of% hnat, hT1]
+  simp only [reassoc_of% hbcl]
+  simp only [← hA, ← reassoc_of% hB', ← hE]
+
 /-- **Nested purity near a frame.** Let `γ` be the class with supports on `x` whose adjoint is the
 product of the class of `x'` and of the base change of the class of `t`. On an open `eU : U ⟶ P`
 with functions `k'` (pulled back from a frame of `t`) cutting out `P_t ∩ U` and `h'` restricting to
@@ -418,28 +488,8 @@ theorem restrictSupportedClass_eq_cupWithSupportsTateObject {U : Scheme.{u}}
   have hres := restrictSupportedClass_kummerBoundaryProduct Λ _ h' h₀ hh _
     (isPullback_zeroLocusSubschemeι_restrict k' h' h₀ hh)
   simp only [hres]
-  have hnat := (rightDerivedUpperShriekBaseChangeMap Λ hBx).naturality
-    (tateShiftBaseChangeAddIso Λ d e f).hom
-  simp only [Functor.comp_map] at hnat
-  have hT1 := congrArg (R((U.zeroLocusSubscheme (Set.range k')).zeroLocusSubschemeι
-      (Set.range h₀) ≫ U.zeroLocusSubschemeι (Set.range k'))^![Λ]).map
-    (leftDerivedUpperStar_map_tateShiftBaseChangeAddIso_hom Λ d e f eU)
-  have hbcl := leftDerivedUpperStar_map_classTensorMap_comp_baseChange hx'j hP hB rfl hBx
-    ((L((eU)^*[ModuleCat.{u + 1} Λ])).mapIso (leftDerivedUpperStarTateShiftIso Λ f e) ≪≫
-      leftDerivedUpperStarTateShiftIso Λ eU e) (leftDerivedUpperStarTateShiftIso Λ eU d)
-    (exceptionalBaseChangeClass Λ t f j ft sq
-      (rightDerivedUpperShriekTateObjectIsoOfSection Λ e g t ht aB).inv)
-    ((rightDerivedUpperShriekTateObjectIsoOfSection Λ d ft x' hx' aB).inv ≫
-      (R(x')^![Λ]).map (leftDerivedUpperStarTateShiftIso Λ j d).inv)
-  have hA := exceptionalBaseChangeClass_baseChange Λ e g t ht f j ft sq aB eU hP Ft hb hk
-  have hB' := rightDerivedUpperShriekTateObjectIsoOfSection_inv_baseChange Λ d j ft x' hx' aB hP hB
-  have hE := rightDerivedUpperShriekIsoCompOfEq_inv (Λ := Λ)
-    ((U.zeroLocusSubscheme (Set.range k')).zeroLocusSubschemeι (Set.range h₀))
-    (U.zeroLocusSubschemeι (Set.range k')) _ rfl
-  simp only [Functor.map_comp, Category.assoc] at hT1 hbcl hB' ⊢
-  simp only [reassoc_of% hnat, hT1]
-  simp only [reassoc_of% hbcl]
-  simp only [← hA, ← reassoc_of% hB', ← hE]
+  exact supportedClassMap_restrictSupportedClass_eq_aux Λ d e g t ht f x j ft sq x' hx' hx'j aB
+    eU hP hB hBx Ft hb hk
 
 end Local
 
