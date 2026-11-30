@@ -564,7 +564,6 @@ private theorem coordinates_transition_square
   ext i
   simp [strictTransition_app_integralExceptionalCoordinates]
 
-
 private instance levelDerived_isEquivalence (k : ℕ) :
     (integralExceptionalLevel l E T k).mapDerivedCategory.IsEquivalence :=
   letI : (integralExceptionalLevel l E T k).asEquivalence.functor.Additive :=
@@ -625,7 +624,6 @@ private theorem bijective_iff_isIso_transition
       (((coefficientSequenceEvaluation l E T n).mapHomologicalComplex (.up ℤ)).obj K))
     (coordinates_transition_square l E T P h K)
 
-
 /-- A strict coefficient sequence is normalized if and only if its image under the quotient
 coordinate change is normalized for the derived evaluation package `P`. -/
 theorem isNormalizedCoefficientSequence_iff_isNormalizedCoefficientSystem
@@ -636,7 +634,6 @@ theorem isNormalizedCoefficientSequence_iff_isNormalizedCoefficientSystem
         ((coordinates l E T).functor.obj N) :=
   ⟨fun hN _ _ h ↦ (bijective_iff_isIso_transition l E T P h N).1 (hN h),
     fun hN _ _ h ↦ (bijective_iff_isIso_transition l E T P h N).2 (hN h)⟩
-
 
 /-- Normalization of a system with respect to a derived evaluation package is invariant under
 isomorphism. -/

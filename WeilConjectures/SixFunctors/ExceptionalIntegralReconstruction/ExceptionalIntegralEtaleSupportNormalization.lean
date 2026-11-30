@@ -7,13 +7,17 @@ module
 
 public import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.ExceptionalIntegralReconstructionInterfaces
 public import WeilConjectures.Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
+import WeilConjectures.AlgebraicGeometry.Etale.Brown.EtaleBrownGeometryNormalization
+import all WeilConjectures.SmoothPurity.Integral.IntegralExceptionalInverseImage
 
 /-!
 # Normalization of étale compact support on strict systems
 
 Étale compact support `Rg_* j_!` on strict systems of sheaves of `𝒪_E/ϖⁿ`-modules preserves
-bounded-below systems, and sends bounded-below normalized systems to normalized systems:
-compact support commutes with the reduction maps `𝒪_E/ϖᵐ → 𝒪_E/ϖⁿ`.
+bounded-below systems, and sends normalized systems to normalized systems: compact support
+commutes with the reduction maps `𝒪_E/ϖᵐ → 𝒪_E/ϖⁿ`. The normalization statement is the
+proper and open projection formulas of the geometric comparisons
+(`StrictEtaleBrownGeometry.isNormalizedCoefficientSystem_functor_obj`).
 
 ## References
 
@@ -58,8 +62,8 @@ theorem exists_isGE_etaleCompactSupport_obj {X Y : Scheme.{u}} {f : X ⟶ Y}
     DerivedCategory.TStructure.t.isGE_of_iso (e.app K).symm a
   exact S.val.properDerived.boundedBelow _ ⟨a, hO⟩
 
-/-- Étale compact support on strict systems sends bounded-below normalized systems to
-normalized systems. -/
+/-- Étale compact support on strict systems sends normalized systems to normalized systems:
+it commutes with the reductions `𝒪_E/ϖᵐ → 𝒪_E/ϖⁿ`. -/
 theorem exceptionalIntegralEtaleSupportNormalization
     (D : FiniteFieldDatum.{u}) (hl : l ≠ D.p)
     {X Y : Scheme.{u}} {f : X ⟶ Y}
@@ -72,9 +76,10 @@ theorem exceptionalIntegralEtaleSupportNormalization
       (integralExceptionalUniformizer l E) c)
     (K : DerivedCategory (strictEtaleCoefficientSystem X (integralExceptionalIntegers l E)
       (integralExceptionalUniformizer l E)))
-    (hK : ∃ a : ℤ, K.IsGE a)
     (hn : IsNormalizedCoefficientSystem.{u + 1, u, u + 1, u + 2} _ _ S.PX K) :
     IsNormalizedCoefficientSystem.{u + 1, u, u + 1, u + 2} _ _ S.PY (S.functor.obj K) := by
-  sorry
+  obtain ⟨-, -, hfinite, htorsion⟩ := exceptionalStages l E
+  obtain ⟨G⟩ := etaleBrownGeometricComparisons D l hl _ _ hfinite htorsion f c S
+  exact G.isNormalizedCoefficientSystem_functor_obj K hn
 
 end WeilConjectures.ExceptionalIntegralReconstruction

@@ -55,7 +55,7 @@ theorem exceptionalIntegralNormalizationPreservation
     [LocallyOfFiniteType (X ↘ Spec (.of D.k))] [QuasiCompact (X ↘ Spec (.of D.k))]
     [LocallyOfFiniteType (Y ↘ Spec (.of D.k))] [QuasiCompact (Y ↘ Spec (.of D.k))]
     [f.IsOver (Spec (.of D.k))] [IsSeparated f] [LocallyOfFiniteType f]
-    [QuasiCompact f] (c : Compactification f) (s : Systems l E c) (_rX : Reconstruction l E X) :
+    [QuasiCompact f] (c : Compactification f) (s : Systems l E c) :
     (∀ N, normalized l E X N →
       IsNormalizedCoefficientSequence l E Y ((s.left l E c).obj N)) ∧
     (∀ N, normalized l E Y N →
@@ -77,7 +77,7 @@ theorem exceptionalIntegralNormalizationPreservation
       hX.directNormalized M hM hMn
     have hFn : IsNormalizedCoefficientSystem.{u + 1, u, u + 1, u + 2} _ _ s.ordinary.PY
         (s.ordinary.functor.obj K) :=
-      exceptionalIntegralEtaleSupportNormalization l E D hl c s.ordinary K hK hKn
+      exceptionalIntegralEtaleSupportNormalization l E D hl c s.ordinary K hKn
     have hFb := exists_isGE_etaleCompactSupport_obj l E c s.ordinary K hK
     have hYn : IsNormalizedCoefficientSystem.{u + 1, u, u + 1, u + 2} _ _ s.siteY.proEvaluation
         (s.siteY.image.system.inverse.obj (s.ordinary.functor.obj K)) :=

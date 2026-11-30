@@ -5085,6 +5085,7 @@ public import WeilConjectures.AlgebraicGeometry.Etale.Brown.EtaleBrownCanonicalS
 public import WeilConjectures.AlgebraicGeometry.Etale.Brown.EtaleBrownCoefficientCoherence
 public import WeilConjectures.AlgebraicGeometry.Etale.Brown.EtaleBrownEvaluationMate
 public import WeilConjectures.AlgebraicGeometry.Etale.Brown.EtaleBrownGeometricComparisons
+public import WeilConjectures.AlgebraicGeometry.Etale.Brown.EtaleBrownGeometryNormalization
 public import WeilConjectures.AlgebraicGeometry.Etale.Brown.EtaleBrownImageRealization
 public import WeilConjectures.AlgebraicGeometry.Etale.Brown.EtaleBrownImageRealizationDerived
 public import WeilConjectures.AlgebraicGeometry.Etale.Brown.EtaleBrownImageRealizationInverse
