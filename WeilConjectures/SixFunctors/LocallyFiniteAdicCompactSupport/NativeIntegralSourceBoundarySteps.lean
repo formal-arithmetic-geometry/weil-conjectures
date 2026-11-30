@@ -560,6 +560,21 @@ theorem integralScalar_obj_obj (i E : Index l (PadicAlgCl l)) (h : i ≤ E)
         (Coefficient.{u} l (PadicAlgCl l) i) (Coefficient.{u} l (PadicAlgCl l) E)
         (coefficientInclusion l (PadicAlgCl l) i E h) X).symm)
 
+/-- The underlying object of the scalar functor of the construction is the coefficient-level
+integral scalar extension, on either endpoint. -/
+theorem integralScalar_obj_obj_side (i E : Index l (PadicAlgCl l)) (h : i ≤ E) (side : Bool)
+    (M : finiteTorConstructibleIntegralCategory l (Coefficient.{u} l (PadicAlgCl l) i)
+      (endpoint X Y side)) :
+    ((integralScalar l D hl P i E h side).functor.obj M).obj =
+      (integralScalarExtensionOfUniverses l (Coefficient.{u} l (PadicAlgCl l) i)
+        (Coefficient.{u} l (PadicAlgCl l) E) (coefficientInclusion l (PadicAlgCl l) i E h)
+          (endpoint X Y side)).obj M.obj :=
+  (scalar_functor_obj_obj l D hl P (finiteField l i) (finiteField l E)
+    (coefficientInclusion l (PadicAlgCl l) i E h) side M).trans
+      (congrArg (fun F ↦ F.obj M.obj) (integralScalarExtensionOfUniverses_eq l
+        (Coefficient.{u} l (PadicAlgCl l) i) (Coefficient.{u} l (PadicAlgCl l) E)
+        (coefficientInclusion l (PadicAlgCl l) i E h) (endpoint X Y side)).symm)
+
 /-- The compact-support coefficient comparison of the finite-stage change is the coefficient-level
 one on components. -/
 theorem support_comparison_app_arrowHEq (i E : Index l (PadicAlgCl l)) (h : i ≤ E)
@@ -706,36 +721,106 @@ theorem normalization_naturality_change [G : NativeGeometry.{u} l] (target : Rea
   rw [integralChange_extend_map l D hl P c target i E h K]
   exact normalization_naturality_left l D hl P c target i E h K
 
-/-- The integral coefficient comparison core equation, extended to the target realization and
-moved past the common-field normalization. -/
-theorem normalized_integralComparison_core [G : NativeGeometry.{u} l] (target : Realization l Y)
+/-- The realized stage action of the canonical isomorphism to a later stage is the realized
+canonical isomorphism of the image followed by the realized transition comparison. -/
+theorem stageAction_map_isoToStage [G : NativeGeometry.{u} l] (target : Realization l Y)
+    (stage : StageAction l D hl P c) (i E : Index l (PadicAlgCl l)) (h : i ≤ E)
+    (A : GeneralAlgebraicallyClosedCoefficients.Stage l (PadicAlgCl l) X i) :
+    (sections l Y).mapDerivedCategory.map ((stage.system.functor ⋙ target.J).map
+        (StageSystem.isoToStage
+          (GeneralAlgebraicallyClosedCoefficients.stageSystem l (PadicAlgCl l) X) ⟨i, A⟩ h).hom) =
+      ((sections l Y).mapDerivedCategory.map (target.J.map
+        (StageSystem.isoToStage
+          (GeneralAlgebraicallyClosedCoefficients.stageSystem l (PadicAlgCl l) Y)
+          ⟨i, (stage.system.Φ i).obj A⟩ h).hom) :) ≫
+      ((sections l Y).mapDerivedCategory.map (target.J.map
+        (((GeneralAlgebraicallyClosedCoefficients.stageSystem l (PadicAlgCl l) Y).ι E).map
+          ((stage.system.β h).hom.app A))) :) := by
+  rw [Functor.comp_map, StageSystem.Morphism.map_isoToStage, Functor.map_comp, Functor.map_comp]
+
+/-- The realized transition comparison of the stage action at a rationalized integral object is the
+realized raw localization of the integral coefficient comparison. -/
+theorem stageAction_beta_realized [G : NativeGeometry.{u} l] (target : Realization l Y)
+    (stage : StageAction l D hl P c) (i E : Index l (PadicAlgCl l)) (h : i ≤ E)
+    (K : finiteTorConstructibleIntegralCategory l (Coefficient.{u} l (PadicAlgCl l) i) X) :
+    ArrowHEq
+      ((sections l Y).mapDerivedCategory.map (target.J.map
+        (((GeneralAlgebraicallyClosedCoefficients.stageSystem l (PadicAlgCl l) Y).ι E).map
+          ((stage.system.β h).hom.app
+            ((rationalization l (ULift.{u} (PadicAlgCl l)) (finiteField l i) X).obj K)))))
+      ((sections l Y).mapDerivedCategory.map (target.J.map
+        ((GeneralAlgebraicallyClosedCoefficients.inclusion (l := l) (Ω := PadicAlgCl l)
+          (Y := Y) E).map
+          ((sfRationalConstructibleLocalization l (Coefficient.{u} l (PadicAlgCl l) E) Y).map
+            ((finiteFieldInclusion l E Y).map
+              ((integralComparison l D hl P c i E h).hom.app K)))))) :=
+  (((stageAction_beta_arrowHEq l D hl P c stage i E h K).map
+    ((GeneralAlgebraicallyClosedCoefficients.stageSystem l (PadicAlgCl l) Y).ι E)).map
+      target.J).map (sections l Y).mapDerivedCategory
+
+/-- The canonical source boundary arrow at the integral scalar extension, in the presentation of
+the construction. -/
+theorem canonicalSource_scalar_arrowHEq [G : NativeGeometry.{u} l] (target : Realization l Y)
+    (i E : Index l (PadicAlgCl l)) (h : i ≤ E)
+    (K : finiteTorConstructibleIntegralCategory l (Coefficient.{u} l (PadicAlgCl l) i) X)
+    (KE : finiteTorConstructibleIntegralCategory l (Coefficient.{u} l (PadicAlgCl l) E) X)
+    (hKE : KE.obj =
+      (integralScalarExtension l (Coefficient.{u} l (PadicAlgCl l) i)
+        (Coefficient.{u} l (PadicAlgCl l) E)
+        (coefficientInclusion l (PadicAlgCl l) i E h) X).obj K.obj) :
+    ArrowHEq
+      ((target.integral E).hom.app
+          ((PurCompactSupport.finiteTorIntegralInclusion l
+            (Coefficient.{u} l (PadicAlgCl l) E) Y).obj
+              ((P.ring.operation c (.integral (finiteField l E))).F.obj KE)) ≫
+        (pbcDerivedExtend ((target.coefficient E).integralMap l Y)).map
+          ((P.ring.left c (.integral (finiteField l E))).hom.app KE))
+      (((target.integral E).hom.app ((finiteFieldInclusion l E Y).obj
+        ((P.ring.operation c (.integral (finiteField l E))).F.obj
+          ((integralScalar l D hl P i E h true).functor.obj K))) :) ≫
+        ((realizationExtension l target E).map
+          ((P.ring.left c (.integral (finiteField l E))).hom.app
+            ((integralScalar l D hl P i E h true).functor.obj K)) :)) := by
+  obtain rfl := integralScalar_obj_eq l D hl P i E h K KE hKE
+  exact ⟨rfl, rfl, HEq.rfl⟩
+
+private theorem app_arrowHEq_of_eq {C D : Type*} [Category C] [Category D] {F H : C ⥤ D}
+    (α : F ⟶ H) {A B : C} (h : A = B) : ArrowHEq (α.app A) (α.app B) := by
+  subst h
+  exact ArrowHEq.refl _
+
+/-- The inverse target integral realization at the integral transition is its value at the
+finite-stage scalar extension. -/
+theorem integral_inv_transition_arrowHEq [G : NativeGeometry.{u} l] (target : Realization l Y)
     (i E : Index l (PadicAlgCl l)) (h : i ≤ E)
     (K : finiteTorConstructibleIntegralCategory l (Coefficient.{u} l (PadicAlgCl l) i) X) :
-    ((realizationNormalization l target i E h
-        ((PurCompactSupport.finiteTorIntegralInclusion l
-          (Coefficient.{u} l (PadicAlgCl l) i) Y).obj
-            ((P.ring.operation c (.integral (finiteField l i))).F.obj K)).obj).inv :) ≫
+    ArrowHEq
+      ((target.integral E).inv.app
+        ((GeneralAlgebraicallyClosedCoefficients.integralTransition l (PadicAlgCl l) Y i E h).obj
+          ((PurCompactSupport.finiteTorIntegralInclusion l
+            (Coefficient.{u} l (PadicAlgCl l) i) Y).obj
+              ((P.ring.operation c (.integral (finiteField l i))).F.obj K))))
+      ((target.integral E).inv.app ((finiteFieldInclusion l E Y).obj
+        ((integralScalar l D hl P i E h false).functor.obj
+          ((P.ring.operation c (.integral (finiteField l i))).F.obj K)))) :=
+  app_arrowHEq_of_eq _ (integralTransition_operation l D hl P c i E h K)
+
+/-- The realized completed tensor comparison of the common-field normalization is the realized
+inverse scalar realization of the construction. -/
+theorem completedTensor_realized_arrowHEq [G : NativeGeometry.{u} l] (target : Realization l Y)
+    (i E : Index l (PadicAlgCl l)) (h : i ≤ E)
+    (K : finiteTorConstructibleIntegralCategory l (Coefficient.{u} l (PadicAlgCl l) i) X) :
+    ArrowHEq
+      ((pbcDerivedExtend ((target.coefficient E).integralMap l Y)).map
+        ((completedTensorComparison l Y (Coefficient.{u} l (PadicAlgCl l) i)
+          (Coefficient.{u} l (PadicAlgCl l) E) (coefficientInclusion l (PadicAlgCl l) i E h)).app
+            ((PurCompactSupport.finiteTorIntegralInclusion l
+              (Coefficient.{u} l (PadicAlgCl l) i) Y).obj
+                ((P.ring.operation c (.integral (finiteField l i))).F.obj K)).obj))
       ((realizationExtension l target E).map
         ((integralScalar l D hl P i E h false).realization.inv.app
-          ((P.ring.operation c (.integral (finiteField l i))).F.obj K)) :) ≫
-      ((realizationExtension l target E).map
-        ((RingStage.inclusion l (ULift.{u} (PadicAlgCl l)) Y (.integral (finiteField l E))).map
-          ((integralComparison l D hl P c i E h).hom.app K)) :) ≫
-      ((realizationExtension l target E).map
-        ((P.ring.left c (.integral (finiteField l E))).hom.app
-          ((integralScalar l D hl P i E h true).functor.obj K)) :) =
-    ((realizationExtension l target i).map
-        ((P.ring.left c (.integral (finiteField l i))).hom.app K) :) ≫
-      ((realizationNormalization l target i E h
-        ((PurCompactSupport.image (stageCompleted l (finiteField l i)) c).obj K.obj)).inv :) ≫
-      ((realizationExtension l target E).map
-        ((PurCompactSupport.comparison (integralChange l i E h) c).app
-          ((RingStage.inclusion l (ULift.{u} (PadicAlgCl l)) X
-            (.integral (finiteField l i))).obj K) ≫
-        (PurCompactSupport.image (stageCompleted l (finiteField l E)) c).map
-          ((integralScalar l D hl P i E h true).realization.inv.app K)) :) :=
-  normalization_assembly _ _ _ _ _ _ _ _
-    (extended_integralComparison_core l D hl P c target i E h K)
-    (normalization_naturality_change l D hl P c target i E h K)
+          ((P.ring.operation c (.integral (finiteField l i))).F.obj K))) :=
+  ArrowHEq.map _ ⟨rfl, (integralScalar_obj_obj_side l D hl P i E h false _).symm,
+    (integralScalar_realization_inv_heq l D hl P i E h false _).symm⟩
 
 end WeilConjectures.LocallyFiniteAdicCompactSupport
