@@ -214,26 +214,6 @@ section Closure
 
 variable {Λ : Type (u + 1)} [CommRing Λ] {I : Ideal Λ} {ϖ : Λ} {X Y : Scheme.{u}}
 
-/-- Derived completeness for `I = (ϖ)` is closed under isomorphisms. -/
-lemma _root_.DerivedCategory.isClosedUnderIsomorphisms_derivedComplete
-    (hϖ : ϖ ∈ nonZeroDivisors Λ) (hI : I = Ideal.span {ϖ}) :
-    (_root_.DerivedCategory.derivedComplete X.smallEtaleTopology I).IsClosedUnderIsomorphisms := by
-  rw [_root_.DerivedCategory.derivedComplete_eq_rightOrthogonal hϖ hI]
-  infer_instance
-
-/-- `Dᵇc(X, Λ)` is closed under isomorphisms. -/
-lemma DerivedCategory.isClosedUnderIsomorphisms_boundedConstructibleIntegral
-    (hϖ : ϖ ∈ nonZeroDivisors Λ) (hI : I = Ideal.span {ϖ}) :
-    (DerivedCategory.boundedConstructibleIntegral I X).IsClosedUnderIsomorphisms where
-  of_iso e := by
-    have := _root_.DerivedCategory.isClosedUnderIsomorphisms_derivedComplete (X := X) hϖ hI
-    rintro ⟨hc, a, b, h⟩
-    exact ⟨(_root_.DerivedCategory.derivedComplete _ I).prop_of_iso e hc, a, b, fun n ↦
-      ⟨(DerivedCategory.boundedConstructible _ X).prop_of_iso
-          ((reductionModIdeal Λ X _).mapIso e) (h n).1,
-        (DerivedCategory.torAmplitudeIn _ X a b).prop_of_iso
-          ((reductionModIdeal Λ X _).mapIso e) (h n).2⟩⟩
-
 /-- The reductions of `Lf^* K` are the pullbacks of the reductions of `K`; they are bounded
 constructible with the same Tor amplitude as those of `K`. -/
 lemma boundedConstructible_and_torAmplitudeIn_reductionModIdeal_leftDerivedUpperStar
