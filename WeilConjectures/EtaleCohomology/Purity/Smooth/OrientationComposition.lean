@@ -10,6 +10,8 @@ public import WeilConjectures.EtaleCohomology.Purity.Smooth.SectionInvariantComp
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.CompositionBaseChange
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.SectionTwistShiftTransport
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.DiagonalPasteHoriz
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.NestedSectionDualizing
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.NestedSectionThomClass
 
 /-!
 # Compatibility of the canonical orientations with composition
@@ -522,58 +524,6 @@ lemma sectionInvariantTwistShiftIsoOfSection_congr {V B : Scheme.{u}} (c : ℕ) 
       (sectionInvariantTwistShiftIsoOfSection Λ c g₂ s hs₂ aB).inv := by
   subst h
   simp
-
-section Nested
-
-variable {B Q P Pt : Scheme.{u}} (d e : ℕ)
-  (g : Q ⟶ B) [SmoothOfRelativeDimension e g] [HasCompactification g]
-  (t : B ⟶ Q) [IsClosedImmersion t] (ht : t ≫ g = 𝟙 B)
-  (f : P ⟶ Q) [SmoothOfRelativeDimension d f] [HasCompactification f] [QuasiCompact f]
-  [HasCompactification (f ≫ g)] [SmoothOfRelativeDimension (d + e) (f ≫ g)]
-  [QuasiCompact (f ≫ g)]
-  (x : B ⟶ P) [IsClosedImmersion x] (hx : x ≫ f ≫ g = 𝟙 B)
-  (j : Pt ⟶ P) (ft : Pt ⟶ B) (sq : IsPullback j ft f t) [IsClosedImmersion j]
-  [SmoothOfRelativeDimension d ft] [HasCompactification ft] [QuasiCompact ft]
-  (x' : B ⟶ Pt) [IsClosedImmersion x'] (hx' : x' ≫ ft = 𝟙 B) (hx'j : x' ≫ j = x)
-  {k : Type u} [Field k] (aB : B ⟶ Spec (.of k)) [IsSeparated aB] [LocallyOfFiniteType aB]
-  [HasInvertibleExponent Λ P] [HasInvertibleExponent Λ Pt] [HasInvertibleExponent Λ Q]
-  [QuasiSeparatedSpace Q]
-
-/-- **Nested purity for sections.** The purity isomorphism `Rx^!(Λ(d + e)[2(d + e)]) ≅ Λ_B` of the
-section `x` of `f ≫ g` is the product of the purity isomorphism of the section `x'` of the base
-change `f_t` of `f` along `t` and of the base change along `f` of the purity isomorphism of `t`:
-the fundamental class of `x` is the cup product of those of `x'` and of `t`. -/
-theorem rightDerivedUpperShriekTateObjectIsoOfSection_comp :
-    (rightDerivedUpperShriekTateObjectIsoOfSection Λ (d + e) (f ≫ g) x hx aB).inv =
-      ((rightDerivedUpperShriekTateObjectIsoOfSection Λ d ft x' hx' aB).inv ≫
-        (R(x')^![Λ]).map (leftDerivedUpperStarTateShiftIso Λ j d).inv ≫
-        (R(x')^![Λ]).map (classTensorMap (fun M N ↦ rightDerivedUpperShriekTensorMap j M N)
-          (exceptionalBaseChangeClass Λ t f j ft sq
-            (rightDerivedUpperShriekTateObjectIsoOfSection Λ e g t ht aB).inv)
-          ((tateObject Λ P d)⟦2 * (d : ℤ)⟧)) ≫
-        (rightDerivedUpperShriekIsoCompOfEq x' j x hx'j).inv.app _) ≫
-        (R(x)^![Λ]).map (tateShiftBaseChangeAddIso Λ d e f).hom := by
-  sorry
-
-/-- **Nested sections and the composition isomorphisms.** The isomorphism `Rx^! ω_{f ≫ g} ≅ Λ_B`
-of the section `x` of `f ≫ g`
-(`AlgebraicGeometry.Etale.rightDerivedUpperShriekDualizingComplexIsoOfCompEqId`) is the product
-of that of the section `x'` of `f_t` and of the base change along `f` of that of `t`, through
-`ω_{f ≫ g} ≅ Lf^* ω_g ⊗ᴸ ω_f`
-(`AlgebraicGeometry.Etale.dualizingComplexCompTensorIso`). -/
-theorem rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_comp :
-    (rightDerivedUpperShriekDualizingComplexIsoOfCompEqId Λ (f ≫ g) x hx).inv =
-      ((rightDerivedUpperShriekDualizingComplexIsoOfCompEqId Λ ft x' hx').inv ≫
-        (R(x')^![Λ]).map (dualizingComplexBaseChangeIsoOfSmooth Λ sq d).inv ≫
-        (R(x')^![Λ]).map (classTensorMap (fun M N ↦ rightDerivedUpperShriekTensorMap j M N)
-          (exceptionalBaseChangeClass Λ t f j ft sq
-            (rightDerivedUpperShriekDualizingComplexIsoOfCompEqId Λ g t ht).inv)
-          (dualizingComplex Λ f)) ≫
-        (rightDerivedUpperShriekIsoCompOfEq x' j x hx'j).inv.app _) ≫
-        (R(x)^![Λ]).map (dualizingComplexCompTensorIso Λ d g f).hom := by
-  sorry
-
-end Nested
 
 section Main
 
