@@ -639,4 +639,20 @@ theorem isNormalizedCoefficientSequence_iff_isNormalizedCoefficientSystem
   ⟨fun hN _ _ h ↦ (bijective_iff_isIso_transition l E T P h N).1 (hN h),
     fun hN _ _ h ↦ (bijective_iff_isIso_transition l E T P h N).2 (hN h)⟩
 
+
+/-- Normalization of a system with respect to a derived evaluation package is invariant under
+isomorphism. -/
+theorem isNormalizedCoefficientSystem_of_iso
+    (P : ExceptionalProEvaluation T (integralExceptionalIntegers l E)
+      (integralExceptionalUniformizer l E))
+    {M M' : DerivedCategory (CoefficientSystem (J := Scheme.ProEt.topology T)
+      (integralExceptionalIntegers l E) (integralExceptionalUniformizer l E))}
+    (e : M ≅ M') (hM : IsNormalizedCoefficientSystem.{u + 1, u, u + 1, u + 2} _ _ P M) :
+    IsNormalizedCoefficientSystem.{u + 1, u, u + 1, u + 2} _ _ P M' := by
+  intro m n h
+  have hh := hM h
+  rw [isIso_homEquiv_symm_iff_bijective] at hh ⊢
+  exact (bijective_comp_map_iff_of_isos _ _ _ ((P.evaluation m).mapIso e)
+    ((P.evaluation n).mapIso e) ((P.transition h).naturality e.hom)).1 hh
+
 end WeilConjectures.ExceptionalIntegralReconstruction
