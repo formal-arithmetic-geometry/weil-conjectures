@@ -9,7 +9,7 @@ public import WeilConjectures.AlgebraicGeometry.ProEtaleOriginFromFiniteModels
 public import WeilConjectures.CategoryTheory.Abelian.CokernelEndPowTowerIsLimit
 public import WeilConjectures.CategoryTheory.Abelian.CokernelEndPowTowerLimits
 public import WeilConjectures.CategoryTheory.ModuleObjects.FreeSMulNatTrans
-public import WeilConjectures.ConstructibleSheaf.SheafComposeForget₂
+public import WeilConjectures.ConstructibleSheaf.UnderlyingAbelian
 public import WeilConjectures.SixFunctors.ProEtale.Comparison.ForgetUpperStar
 public import WeilConjectures.SixFunctors.ProEtale.IsLimitOfCover
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.LisseLatticeEmbedding
