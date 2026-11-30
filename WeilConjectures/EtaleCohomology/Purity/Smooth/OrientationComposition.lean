@@ -161,6 +161,23 @@ lemma dualizingComplex_congr {X Y : Scheme.{u}} {f₁ f₂ : X ⟶ Y} (h : f₁ 
   subst h
   rfl
 
+omit [Finite Λ] [HasTateTwist Λ] in
+/-- The monoidal computation behind `AlgebraicGeometry.Etale.dualizingComplexTensorMap_comp_baseChange`. -/
+private lemma dualizingComplexTensorMap_comp_baseChange_aux {C : Type*} [Category* C]
+    [MonoidalCategory C] {S T0 T1 T2 T3 T4 W M M' M'' V R2 R1 : C}
+    (LA : S ⟶ T2) (A : S ⟶ T0) (Cc : T0 ⟶ T2) (Dgf : T2 ⟶ T4) (B : T2 ⟶ T3)
+    (U : T3 ⟶ T4)
+    (Bf : T0 ⟶ T1) (Bg' : T1 ⟶ R2) (cL : R2 ⟶ T3) (RU : R2 ⟶ R1) (c1 : R1 ⟶ T4)
+    (tiso : S ⟶ W ⊗ M) (Df : W ⟶ V) (κ : M ⟶ M') (Dg : M' ⟶ M'') (τL : V ⊗ M' ⟶ T1)
+    (Dg' : T1 ⟶ R1) (τ1 : V ⊗ M'' ⟶ R1)
+    (hL : LA = A ≫ Cc) (hgf : Dgf = B ≫ U) (h3 : Cc ≫ B = Bf ≫ Bg' ≫ cL)
+    (hn : RU ≫ c1 = cL ≫ U) (h2 : A ≫ Bf = tiso ≫ Df ▷ M ≫ V ◁ κ ≫ τL)
+    (hDg : Dg' = Bg' ≫ RU) (hτ : τL ≫ Dg' = V ◁ Dg ≫ τ1) :
+    LA ≫ Dgf = tiso ≫ (Df ⊗ₘ (κ ≫ Dg)) ≫ τ1 ≫ c1 := by
+  rw [hL, hgf, Category.assoc, reassoc_of% h3, ← hn, ← reassoc_of% hDg, reassoc_of% h2,
+    reassoc_of% hτ, MonoidalCategory.tensorHom_def, MonoidalCategory.whiskerLeft_comp]
+  simp only [Category.assoc]
+
 /-- **Base change of the composition of the canonical tensor maps**: for stacked cartesian squares
 `sqf` and `sqg`, the base change of `ω_f ⊗ᴸ Lf^* ω_g ⟶ Rf^! ω_g ≅ ω_{f ≫ g}` is the corresponding
 map of the base-changed morphisms. -/
@@ -183,7 +200,18 @@ theorem dualizingComplexTensorMap_comp_baseChange
       dualizingComplexTensorMap Λ fP (dualizingComplex Λ gQ) ≫
       (rightDerivedUpperShriekCompIsoOfLowerShriek Λ fP gQ
         (rightDerivedLowerShriekCompIso Λ fP gQ)).hom.app (𝟙_ _) := by
-  sorry
+  have h3 := rightDerivedUpperShriekCompIsoOfLowerShriek_baseChange Λ sqf sqg sqgf (𝟙_ _)
+  have hn := (rightDerivedUpperShriekCompIsoOfLowerShriek Λ fP gQ
+    (rightDerivedLowerShriekCompIso Λ fP gQ)).hom.naturality
+    (leftDerivedUpperStarUnitIso (ModuleCat.{u + 1} Λ) (f ≫ g)).hom
+  generalize rightDerivedUpperShriekCompIsoOfLowerShriek Λ fP gQ
+    (rightDerivedLowerShriekCompIso Λ fP gQ) = c' at hn h3 ⊢
+  exact dualizingComplexTensorMap_comp_baseChange_aux
+    (hL := (L((p₂)^*[ModuleCat.{u + 1} Λ])).map_comp _ _) (hn := hn) (h3 := h3)
+    (h2 := dualizingComplexTensorMap_baseChange sqf (dualizingComplex Λ g))
+    (hτ := lowerShriekRightAdjointUnitTensorMap_naturality
+      (rightDerivedUpperShriekAdjunction Λ fP) (dualizingComplexBaseChangeMap Λ sqg))
+    (hgf := rfl) (hDg := (R(fP)^![Λ]).map_comp _ _)
 
 section Diagonal
 
