@@ -14,6 +14,27 @@ public import WeilConjectures.PoincareDuality.ProjectionFormulaOpenImmersionInte
 
 /-!
 # The integral projection formula is compatible with base change
+
+For a cartesian square `g' ≫ f = f' ≫ g` of separated `k`-schemes of finite type, the exceptional
+projection morphisms `PF^!_f` and `PF^!_{f'}` on bounded constructible `𝒪_E`-complexes are
+intertwined by compact-support base change and the pullback comparison
+(`PadicIntegersRingObj.pfBaseChange_boundedConstructibleExceptionalProjection`), as for
+`ℚ̄_ℓ`-coefficients
+(`ProEtale.CondensedRing.pfBaseChange_boundedConstructibleExceptionalProjection`).
+
+This file proves the two pieces of a compactification `f = i ≫ p`: the proper piece
+(`PadicIntegersRingObj.pfBaseChange_boundedConstructibleProperProjection`) and the open-immersion
+piece (`PadicIntegersRingObj.pfBaseChange_boundedConstructibleOpenImmersionProjection`), together
+with the pasting lemmas for the pullback comparisons and for compact-support base change.
+
+## Implementation notes
+
+The assembly of the two pieces is left as `sorry`. It needs the identification of `PF^!` of a
+compactification with the proper projection morphism followed by the inverse open-immersion
+comparison, transported along `Lf^* ≅ Lp^* ⋙ Li^*`. Each step elaborates, but the kernel check
+runs out of time and memory: the `MonObj 𝒪̲_E` instances reached through different declarations
+carry structurally different (proof-irrelevant) `Precoherent Profinite` proofs inside very large
+terms, and comparing them unfolds the derived composition isomorphisms.
 -/
 
 @[expose] public section
@@ -418,5 +439,21 @@ lemma boundedConstructibleLowerShriekOfCompactificationBaseChangePasting_app
     Functor.whiskerLeft_app, Functor.whiskerRight_app, Category.id_comp, Category.comp_id,
     Iso.refl_hom, NatTrans.id_app, CategoryTheory.Functor.map_id]
   erw [Category.id_comp, Category.comp_id]
+
+/-- **The projection formula is compatible with compact-support base change**
+(`𝒪_E`-coefficient): for a cartesian square, the exceptional projection morphisms of `f` and `f'`
+are intertwined by compact-support base change `Ex_!` and the pullback comparison
+`Lg'^* Lf^* ≅ Lf'^* Lg^*`. This is the `𝒪_E`-analogue of
+`ProEtale.CondensedRing.pfBaseChange_boundedConstructibleExceptionalProjection`. -/
+theorem pfBaseChange_boundedConstructibleExceptionalProjection (sq : IsPullback g' f' f g) :
+    ProjectionBaseChange.PFBaseChange
+      (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E) ℓ g)
+      (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E) ℓ g')
+      (boundedConstructibleLowerShriekBaseChange_padicIntegers ℓ E sq)
+      (boundedConstructiblePullbackSquareComparison (Profinite.padicIntegersRingObj ℓ E) ℓ
+        sq.toCommSq)
+      (boundedConstructibleExceptionalProjection ℓ E f)
+      (boundedConstructibleExceptionalProjection ℓ E f') := by
+  sorry
 
 end AlgebraicGeometry.ProEtale.CondensedRing.PadicIntegersRingObj

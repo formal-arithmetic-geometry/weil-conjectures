@@ -6,11 +6,13 @@ Authors: Claude
 module
 
 public import WeilConjectures.CategoryTheory.Adjunction.ProjectionMorphismDualizable
+public import WeilConjectures.PoincareDuality.ProjectionFormulaBaseChangeIntegral
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.IntegralDualizable
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.IntegralSmoothBaseChange
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.OpenImmersionLowerStar
 public import WeilConjectures.SmoothPurity.IntegralDualizingComplexIso
 public import WeilConjectures.SmoothPurity.IntegralUpperShriekBaseChange
+public import WeilConjectures.SmoothPurity.IntegralUpperShriekTensorMapBaseChange
 public import WeilConjectures.SmoothPurity.IntegralUpperShriekTensorMapDualizable
 public import WeilConjectures.TraceFormula.IntegralConstructibleGenerationLowerStar
 
@@ -22,7 +24,8 @@ Let `E ⊆ ℚ̄_ℓ` be a finite extension of `ℚ_ℓ` and `f : X ⟶ Y` a mor
 finite type which is smooth of pure relative dimension `d`. This file proves that the purity map
 `γ_{f,K} : Lf^* K ⊗ Rf^! 𝒪_E ⟶ Rf^! K`
 (`ProEtale.CondensedRing.PadicIntegersRingObj.upperShriekUnitTensorMap`) is an isomorphism for every
-bounded constructible `K` (`ProEtale.CondensedRing.PadicIntegersRingObj.isIso_upperShriekUnitTensorMap`).
+bounded constructible `K`
+(`ProEtale.CondensedRing.PadicIntegersRingObj.isIso_upperShriekUnitTensorMap`).
 
 ## Implementation details
 
@@ -129,7 +132,8 @@ theorem isIso_upperShriekUnitTensorMap_lowerStar (sq : IsPullback g' f' f g)
     have : IsIso ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E) ℓ g').map
         (upperShriekUnitTensorMap ℓ E f ((boundedConstructibleLowerStar ℓ E g).obj N)) ≫
         (upperShriekBaseChange ℓ E sq).app ((boundedConstructibleLowerStar ℓ E g).obj N)) := by
-      rw [map_upperShriekUnitTensorMap_comp_upperShriekBaseChange]
+      rw [map_upperShriekUnitTensorMap_comp_upperShriekBaseChange ℓ E sq
+        (pfBaseChange_boundedConstructibleExceptionalProjection ℓ E sq)]
       infer_instance
     exact IsIso.of_isIso_comp_right _
       ((upperShriekBaseChange ℓ E sq).app ((boundedConstructibleLowerStar ℓ E g).obj N))
@@ -169,7 +173,8 @@ theorem isDualizable_upperShriek_unit_of_smoothOfRelativeDimension (f : X ⟶ Y)
     IsDualizable ((boundedConstructibleUpperShriek ℓ E f).obj
       (𝟙_ (Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E⟧))) := by
   obtain ⟨e⟩ := nonempty_iso_integralTateTwist_upperShriekUnit (ℓ := ℓ) (E := E) f d
-  exact IsDualizable.of_iso e (isDualizable_shift_integralTateTwistBoundedConstructible ℓ E (X := X) d _)
+  exact IsDualizable.of_iso e
+    (isDualizable_shift_integralTateTwistBoundedConstructible ℓ E (X := X) d _)
 
 /-- **The purity map of a smooth morphism is an isomorphism on the generators**: for `f` smooth of
 pure relative dimension `d`, a closed immersion `g : Z ⟶ Y`, an open immersion `j : U ⟶ Z` and a

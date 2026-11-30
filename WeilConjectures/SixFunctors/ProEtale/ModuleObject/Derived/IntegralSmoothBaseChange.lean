@@ -27,7 +27,8 @@ of separated `k`-schemes of finite type with `v` smooth, the base change map
 (`ProEtale.CondensedRing.PadicIntegersRingObj.isIso_boundedConstructibleBaseChange_of_smooth`).
 By derived Nakayama it suffices to check this after reduction to the residue field `𝔽_E`
 (`ProEtale.CondensedRing.isIso_boundedConstructibleBaseChange_integral_app_of_reduction`), where
-it is smooth base change with torsion coefficients (`ProEtale.isIso_derivedBaseChangeMap_app_of_smooth`).
+it is smooth base change with torsion coefficients
+(`ProEtale.isIso_derivedBaseChangeMap_app_of_smooth`).
 This is the integral step of the proof of
 `ProEtale.CondensedRing.isIso_boundedConstructibleBaseChange_of_smooth` for `ℚ̄_ℓ`.
 
