@@ -6,11 +6,13 @@ Authors: Claude
 module
 
 public import WeilConjectures.CategoryTheory.ModuleObjects.EllAdicRationalization
+public import WeilConjectures.PoincareDuality.Biduality.Integral
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Colimit.ExtendScalarsMonoidal
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Colimit.IntegralFlat
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Colimit.IntegralUpperShriekCompatibility
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Colimit.ToPadicAlgClCompatibility
 public import WeilConjectures.SmoothPurity.IntegralTateTwistExtendScalars
+public import WeilConjectures.SmoothPurity.IntegralPurityDevissage
 public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
 
 /-!
@@ -48,8 +50,10 @@ product (it is strong monoidal), hence with the twisted pullbacks
 `f^*_E(-)(d)[2d] ≅ f^!_E`. Composing the adjunction `Rf_{!,E} ⊣ Rf^!_E` with it gives the
 adjunction.
 
-The integral purity isomorphism is the only `sorry` used: mathematically it comes from the
-adjunction on constructible towers and the integral right adjoint built from towers.
+The integral purity isomorphism is the purity map `Lf^* K ⊗ᴸ Rf^! 𝒪_{E,Y} ⟶ Rf^! K`, an
+isomorphism for `f` smooth (`PadicIntegersRingObj.isIso_upperShriekUnitTensorMap`, proved by
+dévissage), composed with the identification `Rf^! 𝒪_{E,Y} ≅ 𝒪_{E,X}(d)[2d]`
+(`nonempty_iso_integralTateTwist_upperShriekUnit`).
 -/
 
 @[expose] public section
@@ -86,13 +90,21 @@ noncomputable def twistedUpperStar (f : X ⟶ Y) (d : ℕ) :
       Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧ :=
   boundedConstructibleUpperStar _ ℓ f ⋙ tensorRight (boundedConstructibleTateTwist ℓ E X d (2 * d))
 
+attribute [local instance] boundedConstructibleBraiding in
 /-- **Smooth purity with coefficients in `𝒪_E`**. For `f` smooth of pure relative dimension `d`
 there is an isomorphism, natural in `K ∈ Dᵇc(Y)⟦𝒪̲_E⟧`,
 `γ_{f,𝒪_E}(K) : f^*_{𝒪_E} K (d)[2d] ≅ f^!_{𝒪_E} K`. -/
 theorem nonempty_twistedUpperStarIsoUpperShriek (f : X ⟶ Y) (d : ℕ)
     [SmoothOfRelativeDimension d f.left] :
     Nonempty (twistedUpperStar ℓ E f d ≅ boundedConstructibleUpperShriek ℓ E.1 f) := by
-  sorry
+  have : ∀ K, IsIso ((upperShriekUnitTensorMapNatTrans ℓ E.1 f).app K) :=
+    isIso_upperShriekUnitTensorMap ℓ E.1 f d
+  have := NatIso.isIso_of_isIso_app (upperShriekUnitTensorMapNatTrans ℓ E.1 f)
+  obtain ⟨τ⟩ := nonempty_iso_integralTateTwist_upperShriekUnit (ℓ := ℓ) (E := E.1) f d
+  let τ' : boundedConstructibleTateTwist ℓ E X d (2 * d) ≅
+      (boundedConstructibleUpperShriek ℓ E.1 f).obj (𝟙_ _) := τ
+  exact ⟨Functor.isoWhiskerLeft _ ((curriedTensor _).flip.mapIso τ') ≪≫
+    asIso (upperShriekUnitTensorMapNatTrans ℓ E.1 f) ≪≫ Functor.leftUnitor _⟩
 
 end PadicIntegersRingObj
 
