@@ -20,6 +20,8 @@ living in the universe of the values.
 
 ## Main results
 
+- `ModuleCat.fullyFaithfulForget₂ULiftZMod`: additive maps between `ULift (ℤ/n)`-modules are
+  linear.
 - `CategoryTheory.Sheaf.exists_ulift_zmod_module_sheaf_of_nsmul_id_eq_zero`
 -/
 
@@ -28,6 +30,27 @@ living in the universe of the values.
 universe w v u
 
 open CategoryTheory Limits
+
+namespace ModuleCat
+
+variable (n : ℕ)
+
+/-- Additive maps between `ULift (ℤ/n)`-modules are linear: the forgetful functor from
+`ULift (ℤ/n)`-modules to abelian groups is fully faithful. -/
+def fullyFaithfulForget₂ULiftZMod :
+    (forget₂ (ModuleCat.{w} (ULift.{w} (ZMod n))) AddCommGrpCat.{w}).FullyFaithful where
+  preimage {M P} f := ModuleCat.ofHom
+    { toFun := f.hom
+      map_add' := f.hom.map_add
+      map_smul' r x := by
+        obtain ⟨z⟩ := r
+        obtain ⟨k, rfl⟩ := ZMod.intCast_surjective z
+        change f.hom (((k : ℤ) : ULift.{w} (ZMod n)) • x) =
+          ((k : ℤ) : ULift.{w} (ZMod n)) • (show P from f.hom x)
+        rw [Int.cast_smul_eq_zsmul, Int.cast_smul_eq_zsmul]
+        exact map_zsmul f.hom k x }
+
+end ModuleCat
 
 namespace CategoryTheory.Sheaf
 

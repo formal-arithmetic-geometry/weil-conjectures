@@ -20,7 +20,9 @@ Let `φ` be an endomorphism of an object `A`. This file proves two facts about t
   (`CategoryTheory.Limits.isLimitCokernelEndPowTowerConeMapEquiv`);
 * in a preadditive category, if the cones of finitely many endomorphisms `φ i` are limit cones,
   then so is the cone of their biproduct
-  (`CategoryTheory.Limits.isLimitCokernelEndPowTowerConeBiproductMap`).
+  (`CategoryTheory.Limits.isLimitCokernelEndPowTowerConeBiproductMap`), the reduction of the
+  biproduct being the biproduct of the reductions
+  (`CategoryTheory.Limits.cokernelEndPowBiproductIso`).
 -/
 
 @[expose] public section
@@ -215,6 +217,35 @@ noncomputable def isLimitCokernelEndPowTowerConeBiproductMap
           (congrArg (· ≫ cokernelEndPowBiproductπ A φ i n) (hm (.op n)))).trans
       (biproduct.lift_π (P := s.pt) (fun j ↦
         (h j).lift ((Cone.postcompose (cokernelEndPowTowerBiproductπ A φ j)).obj s)) i).symm
+
+section Iso
+
+variable [Fintype ι] [DecidableEq ι]
+
+/-- The reduction modulo `(⨁ φ)ⁿ` of a finite biproduct, as a bicone over the reductions modulo
+the `(φ i)ⁿ`. -/
+@[simps]
+noncomputable def cokernelEndPowBiproductBicone (n : ℕ) :
+    Bicone fun i ↦ cokernel (φ i ^ n).asHom where
+  pt := cokernel ((End.of (biproduct.map fun i ↦ (φ i).asHom) : End (⨁ A)) ^ n).asHom
+  π i := cokernelEndPowBiproductπ A φ i n
+  ι i := cokernelEndPowBiproductι A φ i n
+  ι_π i j := coequalizer.hom_ext (by
+    by_cases h : i = j
+    · subst h
+      simp
+    · simp [h, biproduct.ι_π_ne_assoc _ h])
+
+/-- **The reduction of a finite biproduct is the biproduct of the reductions**:
+`(⨁ A)/(⨁ φ)ⁿ ≅ ⨁ (A i/(φ i)ⁿ)`. -/
+noncomputable def cokernelEndPowBiproductIso (n : ℕ) :
+    cokernel ((End.of (biproduct.map fun i ↦ (φ i).asHom) : End (⨁ A)) ^ n).asHom ≅
+      ⨁ fun i ↦ cokernel (φ i ^ n).asHom :=
+  biproduct.uniqueUpToIso _
+    (isBilimitOfTotal (cokernelEndPowBiproductBicone A φ n)
+      (sum_cokernelEndPowBiproductπ_comp_ι A φ n))
+
+end Iso
 
 end Biproduct
 

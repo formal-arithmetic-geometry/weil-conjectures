@@ -16972,6 +16972,7 @@ public import WeilConjectures.ConstructibleSheaf.TorsorSectionEvaluation
 public import WeilConjectures.ConstructibleSheaf.TorsorSectionEvaluationBijective
 public import WeilConjectures.ConstructibleSheaf.TorsorSectionEvaluationLocal
 public import WeilConjectures.ConstructibleSheaf.TorsorSectionRepresentation
+public import WeilConjectures.ConstructibleSheaf.UnderlyingAbelian
 public import WeilConjectures.ConstructibleSheaf.UniformMittagLeffler
 public import WeilConjectures.ConstructibleSheaf.UniversalHomeomorphism
 public import WeilConjectures.ConstructibleSheaf.UniversalHomeomorphismDescent
@@ -18544,6 +18545,7 @@ public import WeilConjectures.NumberTheory.Padics.IntegersFinite
 public import WeilConjectures.NumberTheory.Padics.IntegersLocalizationUniformizer
 public import WeilConjectures.NumberTheory.Padics.IntegersMap
 public import WeilConjectures.NumberTheory.Padics.IntegersModElemPow
+public import WeilConjectures.NumberTheory.Padics.IntegersModElemPowFinite
 public import WeilConjectures.NumberTheory.Padics.IntegersModPow
 public import WeilConjectures.NumberTheory.Padics.IntegersModPowResidueField
 public import WeilConjectures.NumberTheory.Padics.IntegersModPowTransition
@@ -24068,6 +24070,7 @@ public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.LocallyFreeOfFin
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.LocallyFreeOfFinitelyPresented.FiberRank
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.LocallyFreeOfFinitelyPresented.Sections
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.LocallyFreeOfFinitelyPresentedField
+public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.LocallyFreeReduction
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.LowerShriek.Constructible
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.LowerShriek.Defs
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.LowerShriek.EtaleConstructible
