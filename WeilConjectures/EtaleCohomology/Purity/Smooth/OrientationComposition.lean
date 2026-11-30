@@ -427,7 +427,6 @@ theorem dualizingComplexTwistShiftIso_comp :
         reassoc_of% hP]
       simp
     rw [← h0, Functor.map_comp, eqToHom_map]
-    rfl
   have hDf : (sectionInvariantDiagonalIso Λ f d).hom =
       (L((pullback.diagonal f)^*[ModuleCat.{u + 1} Λ])).map
         (inv (dualizingComplexBaseChangeMap Λ (IsPullback.of_hasPullback f f).flip)) ≫
@@ -445,20 +444,12 @@ theorem dualizingComplexTwistShiftIso_comp :
         (pullback.diagonal_snd (f ≫ g))).hom.app (dualizingComplex Λ (f ≫ g)) := rfl
   dsimp only [sectionInvariant]
   simp only [dualizingComplexBaseChangeIsoOfSmooth, asIso_inv, hv, Category.assoc]
-  refine (Category.assoc _ _ _).trans ?_
-  refine (Category.assoc _ _ _).trans ?_
-  apply whisker_eq
-  iterate 3 (refine (Category.assoc _ _ _).trans ?_; apply whisker_eq)
+  iterate 4 apply whisker_eq
   rw [← tensorHom_comp_tensorHom]
-  refine (Category.assoc _ _ _).trans ?_
-  refine Eq.trans ?_ (Category.assoc _ _ _).symm
+  simp only [Category.assoc]
   apply whisker_eq
   refine Eq.trans ?_ (hC.trans ?_)
-  · refine (Category.assoc _ _ _).trans ?_
-    apply whisker_eq
-    refine (Category.assoc _ _ _).trans ?_
-    apply whisker_eq
-    apply whisker_eq
+  · iterate 3 apply whisker_eq
     refine Eq.trans ?_ (congrArg (· ≫ _) hP')
     refine Eq.trans ?_ (Category.assoc _ _ _).symm
     exact whisker_eq _ hDfg
