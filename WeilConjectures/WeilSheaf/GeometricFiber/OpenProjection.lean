@@ -17,15 +17,14 @@ public import WeilConjectures.CategoryTheory.DerivedCategory.MapDerivedCategoryR
 /-!
 # Forgetting the Weil structure commutes with the extension by zero
 
-Let `X ⟶[i] Z ⟶[g] Y` be the compactification of `f : X ⟶ Y` defining the direct image with
-compact support of Weil complexes, and `ī` the base change of the open immersion `i` to the
-geometric fibres. Forgetting the Weil structures (`For`,
+Let `j : U ⟶ X` be a quasi-compact open immersion of separated `k₀`-schemes of finite type and `ī`
+its base change to the geometric fibres. Forgetting the Weil structures (`For`,
 `AlgebraicGeometry.WeilComplex.geometricFiberBoundedConstructibleFunctor`) commutes with the
-extensions by zero: `ī_! ∘ For ≅ For ∘ i_!`, the mate `For ∘ i^* ⟶ ī^* ∘ For` of this
-isomorphism is invertible, and `For` carries a projection formula `i_! M ⊗ N ≅ i_!(M ⊗ i^* N)` of
-Weil complexes to the inverse of the projection comparison of `ī_! ⊣ ī^*` on bounded
+extensions by zero: `ī_! ∘ For ≅ For ∘ j_!`, the mate `For ∘ j^* ⟶ ī^* ∘ For` of this
+isomorphism is invertible, and `For` carries the projection formula `j_! M ⊗ N ≅ j_!(M ⊗ j^* N)`
+of Weil complexes to the inverse of the projection comparison of `ī_! ⊣ ī^*` on bounded
 constructible complexes
-(`AlgebraicGeometry.WeilComplex.exists_extensionByZero_forget_iso_projection`).
+(`AlgebraicGeometry.WeilComplex.forgetProjectionCompat_extensionByZero`).
 -/
 
 @[expose] public section

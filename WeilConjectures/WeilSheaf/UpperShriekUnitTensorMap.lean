@@ -42,14 +42,25 @@ geometric map by a formal argument on adjunctions
 natural isomorphism `Rf̄_! ∘ For ≅ For ∘ Rf₀!` whose mate `For ∘ Rf^! ⟶ Rf̄^! ∘ For` is invertible
 and which carries a projection formula for Weil complexes to the geometric projection formula.
 
-This input (`AlgebraicGeometry.WeilComplex.exists_lowerShriek_forget_iso_projection`) is pasted
-from the compactification `Rf₀! = Rg_* ∘ i_!` defining `Rf₀!`
-(`CategoryTheory.Functor.map_projectionIsoOfComp_hom_app`,
+This input
+(`AlgebraicGeometry.WeilComplex.geometricFiberBoundedConstructibleFunctorLowerShriekIso`,
+`WeilComplex.isIso_mateEquiv_geometricFiberBoundedConstructibleFunctorLowerShriekIso_app`,
+`AlgebraicGeometry.WeilComplex.forgetProjectionCompat_nativeCompactProjectionIso`) is pasted from
+the compactification `Rf₀! = Rg_* ∘ i_!` defining `Rf₀!`
+(`CategoryTheory.Functor.map_projectionIsoOfComp_hom_app_of_iso`,
 `CategoryTheory.Functor.isIso_mateEquiv_forgetCompIsoOfComp_app`): the comparisons for the open
-immersion `i` (`AlgebraicGeometry.WeilComplex.exists_extensionByZero_forget_iso_projection`) and
-for the proper `g` (`AlgebraicGeometry.WeilComplex.exists_derivedLowerStar_forget_iso_projection`),
-and the identification of `ī_! ⋙ Rḡ_*` with `Rf̄_!` together with its projection morphisms
-(`AlgebraicGeometry.WeilComplex.geometricFiberLowerShriekIso_hom_app_whiskerRight_comp`).
+immersion `i` (`AlgebraicGeometry.WeilComplex.forgetProjectionCompat_extensionByZero`) and for
+the proper `g` (`AlgebraicGeometry.WeilComplex.forgetProjectionCompat_derivedLowerStar`), and the
+identification of `ī_! ⋙ Rḡ_*` with `Rf̄_!` together with its projection morphisms
+(`AlgebraicGeometry.WeilComplex.projectionMorphismIsoCompat_geometricFiberLowerShriekIso`).
+
+## Implementation details
+
+The comparisons are named definitions and the compatibilities are stated through the predicates
+`CategoryTheory.Functor.ForgetProjectionCompat` and
+`CategoryTheory.Functor.ProjectionMorphismIsoCompat`: the geometric fibres occur with two
+definitionally equal but syntactically different ring structures on `k̄₀`, and comparing the
+unfolded statements is expensive.
 -/
 
 @[expose] public section
@@ -313,20 +324,26 @@ private theorem exists_coprojection_forget_eq_homEquiv [HasUpperShriek k₀ l f]
     (nonempty_nativeConstructibleTensor_adicConstant_iso k₀ l Y).some
     (geometricFiberBoundedConstructibleFunctorObjAdicConstantIso k₀ l Y)
 
-/-- **The co-projection map of Weil complexes lies over the geometric one.** This is a helper for
-`thm-pur-weil-equivariance-of-purity-and-trace`, not a blueprint node: it concerns the map
-`φ_{f,K} : Lf^* K ⊗ ω_f ⟶ Rf^! K` of `pur9-cs-def-phi`, at the coefficient stage `ℚ̄_ℓ`. For a
-separated morphism of finite type `f : X ⟶ Y` of separated `k₀`-schemes of finite type, there is
-a morphism of Weil complexes `f^* L ⊗ Rf^! ℚ̄_ℓ ⟶ Rf^! L`, natural in `L`, which on the geometric
-fibre `X̄` is the geometric co-projection map `f̄^* L̄ ⊗ Rf̄^! ℚ̄_ℓ ⟶ Rf̄^! L̄`
-(`AlgebraicGeometry.ProEtale.CondensedRing.upperShriekUnitTensorMap`), up to isomorphisms `ψ_L`
-of the sources and `φ_L` of the targets.
+end Coprojection
 
-The isomorphism `φ_L` is the identification of the underlying complex of `Rf^! L` with
-`Rf̄^! L̄` (`WeilComplex.nonempty_adicSheafDerivedEquivCondensedMod_forget_obj_iso_upperShriek`),
-and `ψ_L` is the comparison of pullback and tensor product with forgetting the Weil structure,
-together with `φ` at `ℚ̄_ℓ`; here both are only required to exist. -/
-theorem exists_coprojection_forget_eq_upperShriekUnitTensorMap [HasUpperShriek k₀ l f] :
+section CoprojectionMap
+
+variable {X Y : Scheme.{u}} [X.Over (Spec (CommRingCat.of k₀))] [Y.Over (Spec (CommRingCat.of k₀))]
+  (f : X ⟶ Y) [f.IsOver (Spec (CommRingCat.of k₀))]
+  [IsSeparated f] [LocallyOfFiniteType f] [QuasiCompact f]
+  [LocallyOfFiniteType (Y ↘ Spec (CommRingCat.of k₀))]
+  [QuasiCompact (Y ↘ Spec (CommRingCat.of k₀))] [QuasiSeparated (Y ↘ Spec (CommRingCat.of k₀))]
+  [IsSeparated (Y ↘ Spec (CommRingCat.of k₀))]
+  [LocallyOfFiniteType (X ↘ Spec (CommRingCat.of k₀))]
+  [IsSeparated (X ↘ Spec (CommRingCat.of k₀))] [QuasiCompact (X ↘ Spec (CommRingCat.of k₀))]
+  [HasUpperShriek k₀ l f]
+
+/-- **The co-projection map of Weil complexes lies over the geometric one**: for a separated
+morphism of finite type `f : X ⟶ Y` of separated `k₀`-schemes of finite type, there is a morphism
+of Weil complexes `f^* L ⊗ Rf^! ℚ̄_ℓ ⟶ Rf^! L`, natural in `L`, which on the geometric fibre `X̄`
+is the geometric co-projection map `f̄^* L̄ ⊗ Rf̄^! ℚ̄_ℓ ⟶ Rf̄^! L̄`, up to isomorphisms `ψ_L` of
+the sources and `φ_L` of the targets. -/
+theorem exists_coprojection_forget_eq_upperShriekUnitTensorMap :
     ∃ π : upperStar f ⋙ (𝟭 (WeilComplex k₀ l X)).prod' ((Functor.const _).obj
           ((upperShriek f).obj (WeilSheaf.toComplex.obj (WeilSheaf.adicConstant k₀ l Y)))) ⋙
           nativeConstructibleTensor k₀ l X ⟶
@@ -358,6 +375,6 @@ theorem exists_coprojection_forget_eq_upperShriekUnitTensorMap [HasUpperShriek k
   rw [Functor.map_comp, Functor.map_comp] at h'
   exact h'
 
-end Coprojection
+end CoprojectionMap
 
 end AlgebraicGeometry.WeilComplex

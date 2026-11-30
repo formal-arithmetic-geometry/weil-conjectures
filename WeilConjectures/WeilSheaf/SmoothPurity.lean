@@ -42,11 +42,12 @@ orientation `Rf^! ℚ̄_ℓ ≅ ℚ̄_ℓ(d)[2d]` and the co-projection map of W
 
 The Frobenius-equivariant orientation is proved from the native Tate encoding and the
 invertibility of the exceptional unit base change along `k₀ ⟶ k̄₀` (by Verdier duality). The
-co-projection map still rests on a statement with `sorry`: the Weil projection formula
-`AlgebraicGeometry.WeilComplex.nonempty_rightDerivedLowerStar_nativeDerivedTensor_iso`.
+co-projection map lying over the geometric one is
+`AlgebraicGeometry.WeilComplex.exists_coprojection_forget_eq_upperShriekUnitTensorMap`.
 
 The general statement `nonempty_derivedLowerShriek_adjunction_of_smooth` (no separatedness of the
-base) is stated with `sorry`; the separated case
+base) is stated with `sorry`: the `ℓ`-adic formalism on the geometric fibres is only available for
+separated schemes. The separated case
 `nonempty_derivedLowerShriek_adjunction_of_smooth_of_isSeparated` is proved and is the one used by
 `AlgebraicGeometry.Scheme.weil_conjectures`.
 -/

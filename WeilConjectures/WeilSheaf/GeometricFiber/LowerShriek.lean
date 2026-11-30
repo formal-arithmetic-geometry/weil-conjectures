@@ -23,7 +23,7 @@ constructible complexes is the direct image with compact support `Rf̄_!`
 (`AlgebraicGeometry.WeilComplex.geometricFiberLowerShriekIso`), and this identification carries
 the composite of the projection morphism of `ḡ^* ⊣ Rḡ_*` and of the inverse projection comparison
 of `ī_! ⊣ ī^*` to the exceptional projection morphism of `f̄`
-(`AlgebraicGeometry.WeilComplex.geometricFiberLowerShriekIso_hom_app_whiskerRight_comp`).
+(`AlgebraicGeometry.WeilComplex.projectionMorphismIsoCompat_geometricFiberLowerShriekIso`).
 
 ## Implementation notes
 
