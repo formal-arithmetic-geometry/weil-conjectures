@@ -20,7 +20,7 @@ For `f : X ⟶ Y` and `g : Y ⟶ Z` smooth separated of pure relative dimensions
 file proves that the canonical orientation of `f ≫ g`
 (`AlgebraicGeometry.Etale.dualizingComplexTwistShiftIso`) is the tensor product of those of `f`
 and of `g`, through the canonical tensor map of `f` and the composition isomorphism of the
-exceptional inverse images (`AlgebraicGeometry.Etale.dualizingComplexTwistShiftIso_comp`), assuming
+exceptional inverse images (`AlgebraicGeometry.Etale.dualizingComplexTwistShiftIso_comp`), using
 nested purity for sections of smooth morphisms
 (`AlgebraicGeometry.Etale.rightDerivedUpperShriekTateObjectIsoOfSection_comp` and
 `AlgebraicGeometry.Etale.rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_comp`).
