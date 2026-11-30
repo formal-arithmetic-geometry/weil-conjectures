@@ -5,6 +5,7 @@ Authors: Claude
 -/
 module
 
+public import WeilConjectures.AlgebraicGeometry.EtaleTensorTraceBaseChange
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.SectionInvariantComp
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.CompositionBaseChange
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.SectionTwistShiftTransport
@@ -122,7 +123,43 @@ variable {X Y Z P Q Pt Y₂ : Scheme.{u}} {f : X ⟶ Y} {g : Y ⟶ Z}
   [HasCompactification fP] [HasCompactification gQ] [HasCompactification (fP ≫ gQ)]
   [HasCompactification ft] [HasCompactification p₁g]
 
-include hpf in
+omit [HasTateTwist Λ] in
+include htq hpf in
+/-- Horizontal pasting of the dualizing complex base change maps. -/
+lemma dualizingComplexBaseChangeMap_paste_horiz :
+    dualizingComplexBaseChangeMap Λ sqθf =
+      (leftDerivedUpperStarComp _ j p₂ pf hpf.symm).hom.app (dualizingComplex Λ f) ≫
+        (L((j)^*[ModuleCat.{u + 1} Λ])).map (dualizingComplexBaseChangeMap Λ sqf) ≫
+        dualizingComplexBaseChangeMap Λ sq := by
+  have hu := congrArg Iso.hom (leftDerivedUpperStarConstantComplexIso_comp Λ t q₂ f htq.symm)
+  simp only [Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom] at hu
+  have hn := (rightDerivedUpperShriekBaseChangeMap Λ sq).naturality
+    (leftDerivedUpperStarConstantComplexIso Λ q₂).hom
+  simp only [Functor.comp_map] at hn
+  rw [dualizingComplexBaseChangeMap_eq, dualizingComplexBaseChangeMap_eq,
+    dualizingComplexBaseChangeMap_eq,
+    rightDerivedUpperShriekBaseChangeMap_paste_horiz sqf sq sqθf htq.symm hpf.symm]
+  simp only [Category.assoc, Functor.map_comp]
+  rw [reassoc_of% hn, hu, ← Functor.map_comp, Iso.inv_hom_id_app_assoc, Functor.map_comp]
+  rfl
+
+omit [Finite Λ] [HasTateTwist Λ] in
+/-- The section isomorphisms `Lp^* ⋙ Ls^* ≅ 𝟭` are compatible with factoring the section
+`x = x' ≫ j` and the projection `pf = j ≫ p₂`. -/
+lemma leftDerivedUpperStarCompSectionIso_hom_app_comp
+    (K : _root_.DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+    (leftDerivedUpperStarComp _ x' j x hx'j.symm).inv.app
+        ((L((p₂)^*[ModuleCat.{u + 1} Λ])).obj K) ≫
+      (leftDerivedUpperStarCompSectionIso _ x p₂ hxp).hom.app K =
+    (L((x')^*[ModuleCat.{u + 1} Λ])).map
+        ((leftDerivedUpperStarComp _ j p₂ pf hpf.symm).inv.app K) ≫
+      (leftDerivedUpperStarCompSectionIso _ x' pf hx'p).hom.app K := by
+  simp only [leftDerivedUpperStarCompSectionIso, Iso.trans_hom, Iso.symm_hom, NatTrans.comp_app]
+  rw [map_leftDerivedUpperStarComp_inv_app_leftDerivedUpperStarComp_inv_app_assoc _ x' j p₂ x pf
+    (𝟙 X) hx'j.symm hpf.symm hxp.symm]
+
+omit [HasTateTwist Λ] in
+include htq hpf in
 /-- The `f`-part of `AlgebraicGeometry.Etale.dualizingComplexTensorMap_comp_diagonal`. -/
 lemma dualizingComplexBaseChangeMap_diagonal_fst
     [IsIso (dualizingComplexBaseChangeMap Λ sq)] [IsIso (dualizingComplexBaseChangeMap Λ sqf)]
@@ -133,7 +170,19 @@ lemma dualizingComplexBaseChangeMap_diagonal_fst
     (L((x')^*[ModuleCat.{u + 1} Λ])).map (dualizingComplexBaseChangeMap Λ sq) ≫
       (L((x')^*[ModuleCat.{u + 1} Λ])).map (inv (dualizingComplexBaseChangeMap Λ sqθf)) ≫
       (leftDerivedUpperStarCompSectionIso _ x' pf hx'p).hom.app (dualizingComplex Λ f) := by
-  sorry
+  have h₁ : inv (dualizingComplexBaseChangeMap Λ sqθf) =
+      inv (dualizingComplexBaseChangeMap Λ sq) ≫
+        (L((j)^*[ModuleCat.{u + 1} Λ])).map (inv (dualizingComplexBaseChangeMap Λ sqf)) ≫
+        (leftDerivedUpperStarComp _ j p₂ pf hpf.symm).inv.app (dualizingComplex Λ f) := by
+    refine IsIso.inv_eq_of_hom_inv_id ?_
+    rw [dualizingComplexBaseChangeMap_paste_horiz sqf htq sq hpf sqθf]
+    simp
+  have h₂ := (leftDerivedUpperStarComp _ x' j x hx'j.symm).inv.naturality
+    (inv (dualizingComplexBaseChangeMap Λ sqf))
+  simp only [Functor.comp_map] at h₂
+  rw [← reassoc_of% h₂, leftDerivedUpperStarCompSectionIso_hom_app_comp hxp hpf hx'j hx'p,
+    h₁]
+  simp
 
 include htq hm in
 /-- The `g`-part of `AlgebraicGeometry.Etale.dualizingComplexTensorMap_comp_diagonal`. -/
@@ -153,6 +202,26 @@ lemma dualizingComplexBaseChangeMap_diagonal_snd
         ((L((Δg)^*[ModuleCat.{u + 1} Λ])).map (inv (dualizingComplexBaseChangeMap Λ sqθg)) ≫
           (leftDerivedUpperStarCompSectionIso _ Δg p₂g hΔ).hom.app (dualizingComplex Λ g)) := by
   sorry
+
+/-- The formal part of `AlgebraicGeometry.Etale.dualizingComplexTensorMap_comp_diagonal`: a
+monoidal pullback `F` along a section, with `G ⋙ F ≅ 𝟭`. -/
+private lemma comp_diagonal_aux {C D : Type*} [Category* C] [Category* D] [MonoidalCategory C]
+    [MonoidalCategory D] (F : D ⥤ C) (G : C ⥤ D) (σ : G ⋙ F ≅ 𝟭 C) {S₁ S₂ : C} {M N E : D}
+    {Mf Ng Ω : C} (A : S₁ ⟶ F.obj M) (B : S₂ ⟶ F.obj N) (μx : F.obj (M ⊗ N) ≅ F.obj M ⊗ F.obj N)
+    (μx' : F.obj (G.obj Mf ⊗ G.obj Ng) ≅ F.obj (G.obj Mf) ⊗ F.obj (G.obj Ng))
+    (μp : G.obj (Mf ⊗ Ng) ≅ G.obj Mf ⊗ G.obj Ng) (TP : M ⊗ N ⟶ E) (ε : E ⟶ G.obj Ω)
+    (TX : Mf ⊗ Ng ⟶ Ω) (a : M ⟶ G.obj Mf) (w : N ⟶ G.obj Ng) {Da : S₁ ⟶ Mf} {Db : S₂ ⟶ Ng}
+    (h₁ : TP ≫ ε = (a ⊗ₘ w) ≫ μp.inv ≫ G.map TX)
+    (hT : F.map μp.inv ≫ σ.hom.app (Mf ⊗ Ng) = μx'.hom ≫ (σ.hom.app Mf ⊗ₘ σ.hom.app Ng))
+    (hμ : F.map (a ⊗ₘ w) ≫ μx'.hom = μx.hom ≫ (F.map a ⊗ₘ F.map w))
+    (hA : A ≫ F.map a ≫ σ.hom.app Mf = Da) (hB : B ≫ F.map w ≫ σ.hom.app Ng = Db) :
+    (A ⊗ₘ B) ≫ μx.inv ≫ F.map TP ≫ F.map ε ≫ σ.hom.app Ω = (Da ⊗ₘ Db) ≫ TX := by
+  have hN := σ.hom.naturality TX
+  simp only [Functor.comp_map, Functor.id_map] at hN
+  rw [← F.map_comp_assoc, h₁, F.map_comp, F.map_comp, Category.assoc, Category.assoc, hN,
+    reassoc_of% hT, ← Category.assoc (F.map (a ⊗ₘ w)), hμ, Category.assoc, Iso.inv_hom_id_assoc,
+    tensorHom_comp_tensorHom_assoc, tensorHom_comp_tensorHom_assoc, Category.assoc,
+    Category.assoc, hA, hB]
 
 include htq hpf hm in
 /-- **The composition tensor map along the diagonal**: pulled back along the diagonal section
@@ -184,7 +253,61 @@ theorem dualizingComplexTensorMap_comp_diagonal
       dualizingComplexTensorMap Λ f (dualizingComplex Λ g) ≫
       (rightDerivedUpperShriekCompIsoOfLowerShriek Λ f g
         (rightDerivedLowerShriekCompIso Λ f g)).hom.app (𝟙_ _) := by
-  sorry
+  have hC1 := dualizingComplexTensorMap_comp_baseChange (Λ := Λ) sqf sqg sqgf
+  have h1 : (dualizingComplexTensorMap Λ fP (dualizingComplex Λ gQ) ≫
+      (rightDerivedUpperShriekCompIsoOfLowerShriek Λ fP gQ
+        (rightDerivedLowerShriekCompIso Λ fP gQ)).hom.app (𝟙_ _)) ≫
+      (asIso (dualizingComplexBaseChangeMap Λ sqgf)).inv =
+    (inv (dualizingComplexBaseChangeMap Λ sqf) ⊗ₘ
+        ((L((fP)^*[ModuleCat.{u + 1} Λ])).map (inv (dualizingComplexBaseChangeMap Λ sqg)) ≫
+          (derivedSquareUpperStarIso _ sqf.toCommSq).hom.app (dualizingComplex Λ g))) ≫
+      (leftDerivedUpperStarTensorIso _ p₂ _ _).inv ≫
+      (L((p₂)^*[ModuleCat.{u + 1} Λ])).map (dualizingComplexTensorMap Λ f (dualizingComplex Λ g) ≫
+        (rightDerivedUpperShriekCompIsoOfLowerShriek Λ f g
+          (rightDerivedLowerShriekCompIso Λ f g)).hom.app (𝟙_ _)) := by
+    rw [asIso_inv, IsIso.comp_inv_eq]
+    simp only [Category.assoc]
+    rw [hC1, Iso.inv_hom_id_assoc, tensorHom_comp_tensorHom_assoc]
+    simp [derivedSquareUpperStarIsoInvApp]
+  have hT := sectionPullback_tensor (ModuleCat.{u + 1} Λ) x p₂ hxp (dualizingComplex Λ f)
+    ((L((f)^*[ModuleCat.{u + 1} Λ])).obj (dualizingComplex Λ g))
+  simp only [canonicalPullbackTensorComparison_eq, ← leftDerivedUpperStarTensorIso_hom] at hT
+  have hT' : (L((x)^*[ModuleCat.{u + 1} Λ])).map (leftDerivedUpperStarTensorIso _ p₂
+      (dualizingComplex Λ f) ((L((f)^*[ModuleCat.{u + 1} Λ])).obj (dualizingComplex Λ g))).inv ≫
+      (leftDerivedUpperStarCompSectionIso _ x p₂ hxp).hom.app
+        (dualizingComplex Λ f ⊗ (L((f)^*[ModuleCat.{u + 1} Λ])).obj (dualizingComplex Λ g)) =
+      (leftDerivedUpperStarTensorIso _ x _ _).hom ≫
+        ((leftDerivedUpperStarCompSectionIso _ x p₂ hxp).hom.app (dualizingComplex Λ f) ⊗ₘ
+          (leftDerivedUpperStarCompSectionIso _ x p₂ hxp).hom.app
+            ((L((f)^*[ModuleCat.{u + 1} Λ])).obj (dualizingComplex Λ g))) := by
+    rw [← hT, ← Functor.map_comp_assoc, Iso.inv_hom_id, CategoryTheory.Functor.map_id,
+      Category.id_comp]
+  have hμ := leftDerivedUpperStarTensorIso_hom_naturality (ModuleCat.{u + 1} Λ) x
+    (inv (dualizingComplexBaseChangeMap Λ sqf))
+    ((L((fP)^*[ModuleCat.{u + 1} Λ])).map (inv (dualizingComplexBaseChangeMap Λ sqg)) ≫
+      (derivedSquareUpperStarIso _ sqf.toCommSq).hom.app (dualizingComplex Λ g))
+  have hμ' : (L((x)^*[ModuleCat.{u + 1} Λ])).map (inv (dualizingComplexBaseChangeMap Λ sqf) ⊗ₘ
+      ((L((fP)^*[ModuleCat.{u + 1} Λ])).map (inv (dualizingComplexBaseChangeMap Λ sqg)) ≫
+        (derivedSquareUpperStarIso _ sqf.toCommSq).hom.app (dualizingComplex Λ g))) ≫
+      (leftDerivedUpperStarTensorIso _ x _ _).hom =
+    (leftDerivedUpperStarTensorIso _ x _ _).hom ≫
+      ((L((x)^*[ModuleCat.{u + 1} Λ])).map (inv (dualizingComplexBaseChangeMap Λ sqf)) ⊗ₘ
+        (L((x)^*[ModuleCat.{u + 1} Λ])).map
+          ((L((fP)^*[ModuleCat.{u + 1} Λ])).map (inv (dualizingComplexBaseChangeMap Λ sqg)) ≫
+            (derivedSquareUpperStarIso _ sqf.toCommSq).hom.app (dualizingComplex Λ g))) := hμ
+  have hCf := dualizingComplexBaseChangeMap_diagonal_fst (Λ := Λ) sqf htq hxp sq hpf sqθf hx'j
+    hx'p
+  have hCg := dualizingComplexBaseChangeMap_diagonal_snd (Λ := Λ) sqf sqg htq hxt hxp sqθg hΔ sqm
+    hm hsq
+  refine comp_diagonal_aux (L((x)^*[ModuleCat.{u + 1} Λ])) (L((p₂)^*[ModuleCat.{u + 1} Λ]))
+    (leftDerivedUpperStarCompSectionIso _ x p₂ hxp) _ _ (leftDerivedUpperStarTensorIso _ x _ _)
+    (leftDerivedUpperStarTensorIso _ x _ _) (leftDerivedUpperStarTensorIso _ p₂ _ _) _ _ _ _ _ h1
+    hT' hμ' ?_ ?_
+  · dsimp only [Functor.id_obj]
+    rw [Category.assoc, hCf, ← Functor.map_comp_assoc, IsIso.inv_hom_id,
+      CategoryTheory.Functor.map_id, Category.id_comp]
+  · rw [Functor.map_comp, Category.assoc]
+    exact hCg
 
 end Diagonal
 
