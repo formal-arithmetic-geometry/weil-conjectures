@@ -46,6 +46,7 @@ section Transport
 variable {A B : Over (Spec (.of k))} [LocallyOfFiniteType A.hom] [QuasiCompact A.hom]
   [IsSeparated A.hom] [LocallyOfFiniteType B.hom] [QuasiCompact B.hom] [IsSeparated B.hom]
 
+omit [Fact (ringChar k).Prime] in
 /-- `Rp_*` and `Rq_*` agree on morphisms for `p = q`, through the casts. -/
 lemma lowerStar_map_comp_eqToHom_of_eq {p q : A ⟶ B} (h : p = q)
     {a b : Dᵇc(A.left)⟦Profinite.padicAlgClRingObj ℓ⟧} (x : a ⟶ b) :

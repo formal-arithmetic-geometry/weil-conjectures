@@ -38,7 +38,7 @@ open CategoryTheory CategoryTheory.Limits TensorProduct
 namespace WeilConjectures
 
 attribute [local irreducible] sfIntegralScalarComp
-  sfRationalTriangulationDatum sfRationalScalarExtension
+  sfRationalScalarExtension
 
 private theorem commShiftCore_neg
     {C D : Type*} [Category C] [Category D] [HasShift C ℤ] [HasShift D ℤ]

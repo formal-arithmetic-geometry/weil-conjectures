@@ -142,6 +142,7 @@ noncomputable def finiteEtaleReadingFullyFaithful (hX : EtaleOriginReading ℓ E
       (hX M)
 
 variable {ℓ E n} in
+omit [Fact (ringChar k).Prime] in
 /-- **The finite-coefficient comparison for `p^!`** (proper `p`), assuming that the étale
 reading lands in objects of étale origin on `X` and `Y`, and that the étale `Rp^!` of the étale
 reading of a bounded constructible condensed complex on `Y` lies in the essential image of the

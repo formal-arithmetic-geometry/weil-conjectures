@@ -86,6 +86,7 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k �
 
 /-! #### The coefficient ring `E` -/
 
+omit [Fact (ringChar k ≠ ℓ)] in
 /-- For the coefficient ring `E` of a finite extension
 `E` of `ℚ_ℓ` and a separated finite-type `k`-scheme `X`, the constructible sheaves are compact
 objects of `Loc(Dᵇc(X)⟦E⟧)`. -/
@@ -99,6 +100,7 @@ theorem isCompactObj_singleLocalizingBoundedConstructible_continuousMapRingObj (
       (singleLocalizingBoundedConstructible (Profinite.continuousMapRingObj.{u} E) X M hM) :=
   isCompactObj_singleFunctor_continuousMapRingObj ℓ E aX hk M hM _
 
+omit [Fact (ringChar k ≠ ℓ)] in
 /-- For the coefficient ring `E` of a finite
 extension `E` of `ℚ_ℓ` and a separated finite-type `k`-scheme `X`, the bounded constructible
 complexes are compact objects of `Loc(Dᵇc(X)⟦E⟧)`, by dévissage to constructible sheaves. -/
@@ -111,6 +113,7 @@ theorem isCompactObj_boundedConstructible_continuousMapRingObj (E : Type) [Norme
   isCompactObj_of_isCompactObj_singleLocalizingBoundedConstructible _ X
     (isCompactObj_singleLocalizingBoundedConstructible_continuousMapRingObj ℓ E aX hk) K hK
 
+omit [Fact (ringChar k ≠ ℓ)] in
 /-- Hypotheses of Brown representability, for
 the coefficient ring `E` of a finite extension `E` of `ℚ_ℓ` (including `E = ℚ_ℓ`) and a separated
 finite-type `k`-scheme `X`. The category `Loc(Dᵇc(X)⟦E⟧)` is locally small, triangulated and has
@@ -157,6 +160,7 @@ theorem lowerShriek_continuousMapRingObj (E : Type) [NormedField E]
 
 /-! #### The coefficient ring `𝒪_E` -/
 
+omit [Fact (ringChar k ≠ ℓ)] in
 /-- Compactness of constructible sheaves:
 for the coefficient ring `𝒪_E` of the ring of integers of a finite extension `E ⊆ ℚ̄_ℓ` of `ℚ_ℓ` and
 a separated finite-type `k`-scheme `X`, the constructible sheaves are compact objects of
@@ -172,6 +176,7 @@ theorem isCompactObj_singleLocalizingBoundedConstructible_padicIntegersRingObj (
       (singleLocalizingBoundedConstructible (Profinite.padicIntegersRingObj.{u} ℓ E) X M hM) :=
   isCompactObj_singleFunctor_padicIntegersRingObj ℓ E aX hk M hM _
 
+omit [Fact (ringChar k ≠ ℓ)] in
 /-- For the coefficient ring `𝒪_E` of the
 ring of integers of a finite extension `E ⊆ ℚ̄_ℓ` of `ℚ_ℓ` and a separated finite-type `k`-scheme
 `X`, the bounded constructible complexes are compact objects of `Loc(Dᵇc(X)⟦𝒪_E⟧)`, by dévissage to
@@ -186,6 +191,7 @@ theorem isCompactObj_boundedConstructible_padicIntegersRingObj (E : Type) [Field
   isCompactObj_of_isCompactObj_singleLocalizingBoundedConstructible _ X
     (isCompactObj_singleLocalizingBoundedConstructible_padicIntegersRingObj ℓ E aX hk) K hK
 
+omit [Fact (ringChar k ≠ ℓ)] in
 /-- Hypotheses of Brown representability, for
 the coefficient ring `𝒪_E` of the ring of integers of a finite extension `E ⊆ ℚ̄_ℓ` of `ℚ_ℓ`
 (including `ℤ_ℓ`, for `E = ℚ_ℓ`) and a separated finite-type `k`-scheme `X`: `Loc(Dᵇc(X)⟦𝒪_E⟧)`
@@ -234,6 +240,7 @@ theorem lowerShriek_padicIntegersRingObj (E : Type) [Field E] [Algebra E (PadicA
 
 /-! #### The coefficient ring `ℚ̄_ℓ` -/
 
+omit [Fact (ringChar k ≠ ℓ)] in
 /-- For the coefficient ring `ℚ̄_ℓ` and a separated
 finite-type `k`-scheme `X`, the constructible sheaves are compact objects of `Loc(Dᵇc(X)⟦ℚ̄_ℓ⟧)`. -/
 theorem isCompactObj_singleLocalizingBoundedConstructible_padicAlgClRingObj {X : Scheme.{u}}
@@ -245,6 +252,7 @@ theorem isCompactObj_singleLocalizingBoundedConstructible_padicAlgClRingObj {X :
       (singleLocalizingBoundedConstructible (Profinite.padicAlgClRingObj.{u} ℓ) X M hM) :=
   isCompactObj_singleFunctor_padicAlgClRingObj ℓ aX hk M hM _
 
+omit [Fact (ringChar k ≠ ℓ)] in
 /-- For the coefficient ring `ℚ̄_ℓ` and a
 separated finite-type `k`-scheme `X`, the bounded constructible complexes are compact objects of
 `Loc(Dᵇc(X)⟦ℚ̄_ℓ⟧)`, by dévissage to constructible sheaves. -/
@@ -256,6 +264,7 @@ theorem isCompactObj_boundedConstructible_padicAlgClRingObj {X : Scheme.{u}}
   isCompactObj_of_isCompactObj_singleLocalizingBoundedConstructible _ X
     (isCompactObj_singleLocalizingBoundedConstructible_padicAlgClRingObj ℓ aX hk) K hK
 
+omit [Fact (ringChar k ≠ ℓ)] in
 /-- Hypotheses of Brown representability, for
 the coefficient ring `ℚ̄_ℓ` and a separated finite-type `k`-scheme `X`: `Loc(Dᵇc(X)⟦ℚ̄_ℓ⟧)` has
 split idempotents, and `Dᵇc(X)⟦ℚ̄_ℓ⟧ = Dctf(X, ℚ̄_ℓ)` is essentially small, with a small skeleton

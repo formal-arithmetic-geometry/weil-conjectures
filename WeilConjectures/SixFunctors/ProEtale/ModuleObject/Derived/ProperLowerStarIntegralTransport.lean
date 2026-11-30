@@ -174,6 +174,7 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).
   {Z Y : Over (Spec (.of k))} [LocallyOfFiniteType Z.hom] [QuasiCompact Z.hom] [IsSeparated Z.hom]
   [LocallyOfFiniteType Y.hom] [QuasiCompact Y.hom] [IsSeparated Y.hom]
 
+omit [Fact (ringChar k).Prime] in
 /-- **Transport of the left adjointness of `Rp_*` along an isomorphism of coefficient fields**:
 if `σ : E₁ ≃+* E₂` is compatible with the embeddings into `ℚ̄_ℓ` and
 `Rp_* : Dᵇc(Z)⟦𝒪̲_{E₂}⟧ ⥤ Dᵇc(Y)⟦𝒪̲_{E₂}⟧` is a left adjoint, then so is
@@ -194,6 +195,7 @@ theorem isLeftAdjoint_boundedConstructibleLowerStar_padicIntegersRingObj_of_ring
     (Functor.associator _ _ _).symm ≪≫ Functor.isoWhiskerRight eZ.counitIso _ ≪≫
     Functor.leftUnitor _)
 
+omit [Fact (ringChar k).Prime] in
 /-- **Reduction to finite intermediate fields**: if
 `Rp_* : Dᵇc(Z)⟦𝒪̲_E⟧ ⥤ Dᵇc(Y)⟦𝒪̲_E⟧` is a left adjoint for every finite subextension `E ⊆ ℚ̄_ℓ`
 of `ℚ_ℓ`, then it is a left adjoint for every finite extension `E` of `ℚ_ℓ` embedded in `ℚ̄_ℓ`:

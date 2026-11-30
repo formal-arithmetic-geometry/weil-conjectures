@@ -70,6 +70,8 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] {k k' : Type u} [Field k]
   {M : NearbyCyclesModel X.left X'.left} {N : NearbyCyclesModel Y.left Y'.left}
   {P : NearbyCyclesModel Z.left Z'.left}
 
+omit [Fact (ringChar k).Prime] in
+omit [Fact (ringChar k').Prime] in
 /-- The composition law of exchanges on bounded constructible complexes, for arbitrary ambient
 transformations: kept abstract so that elaboration never unfolds the ambient exchanges. -/
 private lemma comp_app_of_hom_eq_aux {f : X ⟶ Y} {g : Y ⟶ Z} {fg : X ⟶ Z} {f' : X' ⟶ Y'}

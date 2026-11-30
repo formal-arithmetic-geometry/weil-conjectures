@@ -305,7 +305,7 @@ noncomputable def genericSliceDualityMap
     ((isTraitModelOfGenericBase_genericSliceModel x hb
       h.isTraitModelOver).preservesBoundedConstructible (ℓ := ℓ))) θ A
 
-omit [IsSepClosed k'] in
+omit [IsSepClosed k'] [Fact (ringChar (FractionRing (PowerSeries K))).Prime] in
 /-- The uncurried duality map of the slice is the pairing `θ ∘ Ψ_{M''}(ev) ∘ μ_{M''}`. -/
 lemma uncurry_genericSliceDualityMap
     (θ : (genericSliceNearbyCycles x ℓ h hb).obj

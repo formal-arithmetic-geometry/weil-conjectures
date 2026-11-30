@@ -75,6 +75,7 @@ variable (k₀) in
 omit [IsSeparated (X ↘ Spec (CommRingCat.of k₀))]
   [LocallyOfFiniteType (X ↘ Spec (CommRingCat.of k₀))]
   [QuasiCompact (X ↘ Spec (CommRingCat.of k₀))] in
+omit [Finite k₀] in
 /-- **Deligne's finiteness for `Rḡ_*`** in the form used by `CondensedWeilUpperShriek`. -/
 theorem condensedProperPreserves (K)
     (hK : condensedBoundedConstructible k₀ l (shriekCompactification k₀ f).Z K) :

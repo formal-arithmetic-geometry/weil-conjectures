@@ -53,7 +53,7 @@ attribute [local irreducible] ScalarLocalization.composition
   completedIntegralCoefficientSheafUnrestricted integralScalarExtension integralOrdinaryScalar
 
 attribute [local irreducible] sfIntegralOrdinaryComparison sfIntegralScalarComp
-  sfRationalScalarComp sfRationalTriangulationDatum sfRationalScalarExtension
+  sfRationalScalarComp sfRationalScalarExtension
 
 private theorem normalized_comparison_commShift
     {C D A : Type*} [Category C] [Category D] [Category A]

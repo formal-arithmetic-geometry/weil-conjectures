@@ -135,7 +135,7 @@ def rationalProjectionTensorComparison
     (X : SixFunctorSpace D) :=
   eqToIso (rationalProjectionTensorFunctorEq H X)
 
-attribute [local irreducible] sfRationalTriangulationDatum sfIntegralConstructible
+attribute [local irreducible] sfIntegralConstructible
   ScalarLocalization.composition
 
 private theorem rationalProjectionPullFunctorEq

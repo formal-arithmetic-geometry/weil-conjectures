@@ -36,7 +36,7 @@ namespace WeilConjectures.LocallyFiniteAdicRealization
 open AlgebraicallyClosedCoefficients (Index Coefficient coefficientInclusion)
 
 attribute [local irreducible] ScalarLocalization.category
-  sfRationalTriangulationDatum sfRationalScalarExtension ScalarLocalization.composition
+  sfRationalScalarExtension ScalarLocalization.composition
 
 variable (l : ℕ) [Fact l.Prime] (X : Scheme.{u})
 

@@ -362,6 +362,7 @@ variable (ℓ : ℕ) [Fact ℓ.Prime]
     (p : X ⟶ Y) [p.IsOver (Spec (.of k))] [IsProper p]
 
 include k in
+omit [Fact (ringChar k).Prime] in
 private theorem properHypotheses_rational
     (Λ : Mon (Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})) [IsCommMonObj Λ.X]
     (hΛ : (∃ E : PadicAlgCl.FiniteIntermediateField ℓ,

@@ -57,6 +57,7 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] {k k' : Type u} [Field k]
   (hM : M.PreservesBoundedConstructible (Profinite.padicAlgClRingObj ℓ))
   (hN : N.PreservesBoundedConstructible (Profinite.padicAlgClRingObj ℓ))
 
+omit [Fact (ringChar k).Prime] [Fact (ringChar k').Prime] in
 /-- The pushforward exchange on `Dᵇc` is the ambient one, through the (identity) compatibility
 isomorphisms of the restricted functors with the inclusions. -/
 theorem NearbyCyclesModel.Hom.boundedConstructiblePushforwardExchange_app_map

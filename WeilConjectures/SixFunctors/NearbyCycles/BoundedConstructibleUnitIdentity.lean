@@ -115,6 +115,7 @@ variable (φ : M.Hom N f.left f'.left)
 
 /-! ### The pushforward exchange -/
 
+omit [Fact (ringChar k).Prime] [Fact (ringChar k').Prime] in
 /-- The restricted pushforward exchange is `NearbyCyclesModel.liftExchange` of the ambient one. -/
 lemma boundedConstructiblePushforwardExchange_eq_liftExchange :
     φ.boundedConstructiblePushforwardExchange ℓ hM hN =
@@ -124,6 +125,7 @@ lemma boundedConstructiblePushforwardExchange_eq_liftExchange :
         (fun K ↦ hN K.obj K.property) (fun K ↦ hM K.obj K.property) :=
   rfl
 
+omit [Fact (ringChar k).Prime] [Fact (ringChar k').Prime] in
 /-- The components of `NearbyCyclesModel.liftExchange` of any transformation
 `χ : Rf_* ⋙ Ψ_N ⟶ Ψ_M ⋙ Rf'_*`, viewed as a transformation between the restricted functors. -/
 private lemma liftExchange_pushforward_app_hom_aux (K : Dᵇc(X.left)⟦Profinite.padicAlgClRingObj ℓ⟧)
@@ -139,6 +141,7 @@ private lemma liftExchange_pushforward_app_hom_aux (K : Dᵇc(X.left)⟦Profinit
       χ.app K.obj :=
   liftExchange_app_hom _ _ _ _ _ K
 
+omit [Fact (ringChar k).Prime] [Fact (ringChar k').Prime] in
 /-- The components of the restricted pushforward exchange are those of the ambient one. -/
 @[simp]
 lemma boundedConstructiblePushforwardExchange_app_hom (K : Dᵇc(X.left)⟦Profinite.padicAlgClRingObj

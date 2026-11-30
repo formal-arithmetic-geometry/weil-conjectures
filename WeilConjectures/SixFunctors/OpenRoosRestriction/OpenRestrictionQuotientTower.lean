@@ -28,7 +28,6 @@ set_option backward.isDefEq.respectTransparency.types true
 attribute [-instance] CategoryTheory.GrothendieckTopology.hasSheafify_of_essentiallySmall
 attribute [local irreducible] WeilConjectures.completedIntegralCoefficientSheafUnrestricted
 attribute [local irreducible] HasDerivedCategory.standard
-  WeilConjectures.IntegralOnSlice.reductionWitness
 universe t u
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry AlgebraicGeometry.Scheme
 namespace WeilConjectures.OpenRoosRestriction

@@ -69,7 +69,6 @@ private theorem tensor_hom_heq {R : Type r} [CommRing R]
 end
 
 attribute [local irreducible] HasDerivedCategory.standard Padic
-  WeilConjectures.sfRationalTriangulationDatum
   CategoryTheory.ScalarLocalization.category
   Padic.coefficientExtensionIntegers Padic.coefficientExtensionUniformizer
 

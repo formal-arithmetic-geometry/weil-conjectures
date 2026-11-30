@@ -54,6 +54,7 @@ lemma purityFieldProperAmbientExchange_hom :
 
 omit [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom]
   [LocallyOfFiniteType X'.hom] [QuasiCompact X'.hom] [IsSeparated X'.hom] in
+omit [Fact (ringChar k₁).Prime] [Fact (ringChar k₂).Prime] in
 /-- The restricted proper factor is precisely the proper base change used in the
 exceptional base change theorem. -/
 lemma purityFieldProperRestrictedExchange_hom :

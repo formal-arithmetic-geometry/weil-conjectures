@@ -227,6 +227,7 @@ private def stageTensorDatum {E L M : Index l Ω} (h : E ≤ L) (k : L ≤ M) :
   q := stageTensorComparison l Ω W k
   r := stageTensorComparison l Ω W (h.trans k)
 
+omit [IsAlgClosure (Padic l) Ω] in
 private theorem stageTensorDatum_eq {E L M : Index l Ω} (h : E ≤ L) (k : L ≤ M) :
     stageTensorDatum l Ω W h k = tensorTowerDatum l W
       (Coefficient.{u} l Ω E) (Coefficient.{u} l Ω L) (coefficientInclusion l Ω E L h)
@@ -235,6 +236,7 @@ private theorem stageTensorDatum_eq {E L M : Index l Ω} (h : E ≤ L) (k : L �
       ((AlgebraicallyClosedCoefficients.coefficientInclusion_laws l Ω).2 E L M h k) := by
   rfl
 
+omit [IsAlgClosure (Padic l) Ω] in
 private theorem stageTensor_tower {E L M : Index l Ω} (h : E ≤ L) (k : L ≤ M) :
     (stageTensorDatum l Ω W h k).Coherent := by
   rw [stageTensorDatum_eq]

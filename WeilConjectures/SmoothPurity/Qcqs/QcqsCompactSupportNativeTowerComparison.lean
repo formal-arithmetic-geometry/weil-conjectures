@@ -174,8 +174,7 @@ private theorem nativePresentation_comparison
       (G.obj (S.reduction.obj K)) ≫
         (coefficientFiniteDerivedRestriction l E Y n).map z) hf
 
--- Retain the original base-compatibility instance binder.
-set_option linter.unusedSectionVars false in
+omit [f.IsOver (Spec (.of K₀))] in
 /-- Compare the whole recorded reduction tower with native proper/open reduction. -/
 theorem qcqsCompactSupport_nativeTowerComparison
     (SX : CoefficientDerivedSystemCalculus l E X) :

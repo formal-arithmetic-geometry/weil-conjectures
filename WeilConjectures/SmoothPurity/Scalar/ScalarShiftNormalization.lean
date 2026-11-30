@@ -29,7 +29,7 @@ set_option backward.isDefEq.respectTransparency.types true
 universe u
 open CategoryTheory CategoryTheory.Limits TensorProduct
 namespace WeilConjectures
-attribute [local irreducible] sfRationalTriangulationDatum sfRationalScalarExtension
+attribute [local irreducible] sfRationalScalarExtension
 
 private theorem map_heq {C D : Type*} [Category C] [Category D]
     (F : C ⥤ D) {X X' Y Y' : C} (hX : X = X') (hY : Y = Y')

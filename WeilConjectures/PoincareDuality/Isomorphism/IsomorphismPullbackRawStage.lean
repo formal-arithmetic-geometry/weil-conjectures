@@ -47,7 +47,7 @@ open AlgebraicGeometry.Scheme
 namespace WeilConjectures
 set_option allowUnsafeReducibility true in
 attribute [local irreducible] constructibleIntegralPullback rationalDerivedPullback
-  integralDerivedPullback sfRationalTriangulationDatum sfRationalScalarExtension
+  integralDerivedPullback sfRationalScalarExtension
   rationalPullbackScalarComparison completedIntegralCoefficientSheafUnrestricted
   sfIntegralScalarComp sfIntegralScalarUnit
   GeneralAlgebraicallyClosedCoefficients.unitor GeneralAlgebraicallyClosedCoefficients.associator

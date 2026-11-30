@@ -81,6 +81,7 @@ variable {X Y : Over (Spec (.of k))}
   [QuasiCompact Y.hom] [IsSeparated Y.hom]
   (f : X ⟶ Y)
 
+omit [Fact (ringChar k).Prime] in
 /-- **Deligne's finiteness theorem** for `Rf_*` with coefficients in `𝒪_E ⧸ ℓⁿ`: the derived
 pushforward along a morphism of separated `k`-schemes of finite type carries bounded
 constructible `𝒪_E ⧸ ℓⁿ`-complexes to bounded constructible complexes. It follows from the one

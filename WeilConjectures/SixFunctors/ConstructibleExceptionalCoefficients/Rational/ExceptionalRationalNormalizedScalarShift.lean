@@ -30,7 +30,7 @@ invertible shift comparison can be cancelled. `commonStageTransition_eq` and
 @[expose] public noncomputable section
 set_option autoImplicit false
 attribute [local irreducible] HasDerivedCategory.standard Padic
-  WeilConjectures.sfIntegralConstructible WeilConjectures.sfRationalTriangulationDatum
+  WeilConjectures.sfIntegralConstructible
   CategoryTheory.ScalarLocalization.category
   Padic.coefficientExtensionIntegers Padic.coefficientExtensionUniformizer
 set_option backward.isDefEq.respectTransparency false
