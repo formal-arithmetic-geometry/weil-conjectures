@@ -61,13 +61,16 @@ lemma extendScalars_map_smulNatTrans_app (σ : 𝟙_ C ⟶ R) (M : Mod C R) :
       (smulNatTrans σ).app ((comap φ).obj ((extendScalars φ).obj M)) :=
     Mod.hom_ext _ _ (globalSmul_comap φ σ ((extendScalars φ).obj M)).symm
   have hu : (smulNatTrans σ).app M ≫ (extendRestrictAdjunction φ).unit.app M =
-      (extendRestrictAdjunction φ).unit.app M ≫ (comap φ).map ((smulNatTrans (σ ≫ φ)).app ((extendScalars φ).obj M)) := by
+      (extendRestrictAdjunction φ).unit.app M ≫
+        (comap φ).map ((smulNatTrans (σ ≫ φ)).app ((extendScalars φ).obj M)) := by
     rw [hG]
     exact ((smulNatTrans σ).naturality ((extendRestrictAdjunction φ).unit.app M)).symm
-  have hc := (extendRestrictAdjunction φ).counit.naturality ((smulNatTrans (σ ≫ φ)).app ((extendScalars φ).obj M))
+  have hc := (extendRestrictAdjunction φ).counit.naturality
+    ((smulNatTrans (σ ≫ φ)).app ((extendScalars φ).obj M))
   dsimp only [Functor.comp_map, Functor.id_map] at hc
   calc (extendScalars φ).map ((smulNatTrans σ).app M)
-      = (extendScalars φ).map ((smulNatTrans σ).app M ≫ (extendRestrictAdjunction φ).unit.app M) ≫
+      = (extendScalars φ).map
+          ((smulNatTrans σ).app M ≫ (extendRestrictAdjunction φ).unit.app M) ≫
           (extendRestrictAdjunction φ).counit.app ((extendScalars φ).obj M) := by
         rw [Functor.map_comp, Category.assoc]
         erw [(extendRestrictAdjunction φ).left_triangle_components]

@@ -102,7 +102,8 @@ instance isIso_pointReductionCounit_app
     obtain ⟨p, q, g, ⟨e⟩⟩ := isFinitelyPresented_upperStar_of_isConstructibleModuleObject
       (Profinite.integersModPowRingObj ℓ E.1 n) (Field.toIsField k) IsField.isSepClosed_toField
       (((mem_boundedConstructible_iff _ _).1
-        ((boundedConstructibleIntegersModPowReduction (point k).left ℓ E.1 n).obj N).property).2 m) (𝟙 _)
+        ((boundedConstructibleIntegersModPowReduction (point k).left ℓ E.1 n).obj N).property).2 m)
+      (𝟙 _)
     exact isIso_pointConstantModuleAdjunction_counit_app ℓ k E n
       ⟨p, q, g, ⟨((upperStarId _ _).app _).symm ≪≫ e⟩⟩
   have hA : IsIso ((Functor.mapDerivedCategoryNatTrans
@@ -138,13 +139,35 @@ noncomputable abbrev pointModIntegersModPowLinear :
   modLinear (Profinite.integersModPowRingObj ℓ E.1 n) (integersModPowCoeffConstRingHom ℓ E n)
     (point k).left
 
+omit [Fact ℓ.Prime] [Field k] [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] in
+/-- A linear functor followed by a conjugation sends the scalar `r` to the scalar `r`. -/
+private lemma conjRingEquiv_mapEndRingHom_asHom {R : Type*} [Ring R] {C D : Type*} [Category C]
+    [Category D] [Preadditive C] [Preadditive D] [Linear R C] [Linear R D] (F : C ⥤ D)
+    [F.Additive] [F.Linear R] {X : C} {Y : D} (α : F.obj X ≅ Y) {x : End X} {r : R}
+    (hx : x.asHom = r • 𝟙 X) : (α.conjRingEquiv (F.mapEndRingHom X x)).asHom = r • 𝟙 Y := by
+  rw [Iso.conjRingEquiv_apply]
+  change α.inv ≫ F.map x.asHom ≫ α.hom = _
+  rw [hx, Functor.map_smul, CategoryTheory.Functor.map_id, Linear.smul_comp, Linear.comp_smul,
+    Category.id_comp, Iso.inv_hom_id]
+
 omit [IsSepClosed k] [Fact (ringChar k).Prime] in
 /-- The integral scalar `a` on the unit of `Dᵇc(s)⟦𝒪_E⟧` is the multiplication by `a` in the
 ambient derived category. -/
 lemma ι_map_integersUnitEndRingHom (a : integers ℓ E.1) :
     letI := pointModIntegralLinear ℓ k E
     (boundedConstructible _).ι.map (integersUnitEndRingHom ℓ k E a).asHom = a • 𝟙 _ := by
-  sorry
+  let := pointModIntegralLinear ℓ k E
+  have hx : (pointIntegersUnitEndRingHom ℓ k E a).asHom = a • 𝟙 _ := by
+    rw [Mod.linearOfRingHom_smul_id]
+    exact Mod.regularEndRingHom_asHom _
+  have h₁ := congrArg End.asHom (RingEquiv.apply_symm_apply (RingEquiv.ofBijective
+    ((ObjectProperty.ι _).mapEndRingHom
+      (𝟙_ (Dᵇc((point k).left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧)))
+    ((ObjectProperty.fullyFaithfulι _).mulEquivEnd _).bijective)
+    ((asIso (Functor.LaxMonoidal.ε
+      (DerivedCategory.Qh (C := PointModIntegral ℓ k E)))).symm.conjRingEquiv
+      ((pointSingleFunctorIntegral ℓ k E).mapEndRingHom _ (pointIntegersUnitEndRingHom ℓ k E a))))
+  exact h₁.trans (conjRingEquiv_mapEndRingHom_asHom (pointSingleFunctorIntegral ℓ k E) _ hx)
 
 omit [IsSepClosed k] [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] in
 /-- The reduction modulo `ℓⁿ` of module objects sends the multiplication by `a ∈ 𝒪_E` to the
@@ -155,7 +178,18 @@ lemma extendScalars_integersModPowReduction_map_smul_id (X : PointModIntegral �
     letI := pointModIntegersModPowLinear ℓ k E n
     (Mod.extendScalars (integersModPowReduction (point k).left ℓ E.1 n)).map (a • 𝟙 X) =
       integersModPowCoeffMk ℓ E n a • 𝟙 _ := by
-  sorry
+  let := pointModIntegralLinear ℓ k E
+  let := pointModIntegersModPowLinear ℓ k E n
+  have h : (constRingHom (Profinite.padicIntegersRingObj ℓ E.1) (padicIntegersConstRingHom ℓ E)
+      (point k).left a).hom ≫ integersModPowReduction (point k).left ℓ E.1 n =
+      (constRingHom (Profinite.integersModPowRingObj ℓ E.1 n)
+        (integersModPowCoeffConstRingHom ℓ E n) (point k).left
+          (integersModPowCoeffMk ℓ E n a)).hom := by
+    rw [constRingHom_hom, constRingHom_hom, Category.assoc, ← Functor.map_comp,
+      ← MonObj.Γ.map_hom, Γ_map_padicIntegersConstRingHom_reduction]
+    rfl
+  rw [Mod.linearOfRingHom_smul_id, Mod.linearOfRingHom_smul_id,
+    Mod.extendScalars_map_smulNatTrans_app, h]
 
 omit [IsSepClosed k] [Fact (ringChar k).Prime] in
 /-- The reduction sends the integral scalar `a` on the unit to the multiplication by `a mod ℓⁿ`. -/
@@ -170,12 +204,21 @@ lemma integersModPowReductionAmbient_map_integersUnitEndRingHom (a : integers �
       (Functor.leftDerivedFunctor_map_smul_id (integersModPowCoeffMk ℓ E n) _
         (extendScalars_integersModPowReduction_map_smul_id ℓ E n) _ a)
 
-omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] in
+omit [IsSepClosed k] [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] in
 /-- The sections over the point are `𝒪_E ⧸ ℓⁿ`-linear. -/
 lemma pointModuleSections_linear :
     letI := pointModIntegersModPowLinear ℓ k E n
     (pointModuleSections ℓ k E n).Linear (integersModPowCoeff.{u} ℓ E.1 n) := by
-  sorry
+  let := pointModIntegersModPowLinear ℓ k E n
+  have key (N : PointModIntegersModPow ℓ k E n) (t : integersModPowCoeff.{u} ℓ E.1 n) :
+      (pointModuleSections ℓ k E n).map (t • 𝟙 N) = t • 𝟙 _ := by
+    ext x
+    rw [Mod.linearOfRingHom_smul_id]
+    exact (finiteCoefficientModEquivalence_smul (point k).left (PadicAlgCl.integersModPow ℓ E.1 n)
+      N _ t.down x).symm
+  refine ⟨fun {M N} f t ↦ ?_⟩
+  have hf : t • f = f ≫ (t • 𝟙 N) := by rw [Linear.comp_smul, Category.comp_id]
+  rw [hf, Functor.map_comp, key, Linear.comp_smul, Category.comp_id]
 
 omit [Fact ℓ.Prime] [Field k] [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] in
 /-- If `P ≅ F ⋙ S` with `S` linear and `F` sends `x` to the scalar `r`, then so does `P`. -/
@@ -192,6 +235,7 @@ private lemma map_comp_eq_smul_of_iso {R : Type*} [Ring R] {C A D : Type*} [Cate
   rw [h₁, h₂, Linear.smul_comp, Category.id_comp, Linear.comp_smul, Linear.smul_comp,
     Iso.hom_inv_id_app, Category.id_comp]
 
+omit [Fact (ringChar k).Prime] in
 /-- The reduction on the point sends the scalar `a ∈ 𝒪_E` on the unit to the scalar
 `a mod ℓⁿ`. -/
 lemma pointReduction_map_integersUnitEndRingHom_comp (a : integers ℓ E.1)
@@ -221,6 +265,7 @@ noncomputable def pointReductionUnitIso :
       (etaleReductionUnitIso ℓ E.1 n (point k)) ≪≫
     Etale.rightDerivedGlobalSectionsUnitIsoOfIsSepClosed (integersModPowCoeff.{u} ℓ E.1 n) k
 
+omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] in
 /-- The derived constant module objects are faithful on the endomorphisms of the unit. -/
 lemma injective_leftDerivedPointConstantModule_unitEnd :
     letI := leftDerivedPointConstantModuleBraided ℓ k E n
@@ -234,6 +279,7 @@ lemma injective_leftDerivedPointConstantModule_unitEnd :
 
 end SepClosed
 
+omit [Fact (ringChar k).Prime] in
 /-- **The reduction modulo `ℓⁿ` carries integral traces on the point to traces modulo `ℓⁿ`**: if
 an isomorphism `RΓ(s, N_{𝒪_E ⧸ ℓⁿ}) ≅ M` intertwines the reduction of an endomorphism `f` of a
 dualizable `N ∈ Dᵇc(s)⟦𝒪_E⟧` with an endomorphism `g` of a dualizable `M ∈ D(𝒪_E ⧸ ℓⁿ)`, and the
@@ -268,6 +314,7 @@ theorem trace_eq_algebraMap_of_pointReduction [IsSepClosed k]
       (integersModPowReductionAmbient ℓ E n (point k)).map x ≫
         Functor.OplaxMonoidal.η (integersModPowReductionAmbient ℓ E n (point k))) ha).trans h₂))
 
+omit [Fact (ringChar k).Prime] in
 /-- If an isomorphism `RΓ(s, N_{𝒪_E ⧸ ℓⁿ}) ≅ M` intertwines the reduction of an endomorphism `f`
 of a dualizable `N ∈ Dᵇc(s)⟦𝒪_E⟧` with an endomorphism `g` of a dualizable `M ∈ D(𝒪_E ⧸ ℓⁿ)`,
 then the trace of `f` is a scalar `a ∈ 𝒪_E` and the trace of `g` is its reduction modulo `ℓⁿ`. -/

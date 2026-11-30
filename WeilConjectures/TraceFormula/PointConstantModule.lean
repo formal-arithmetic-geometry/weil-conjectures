@@ -212,7 +212,8 @@ instance faithful_leftDerivedPointConstantModule :
   have : (pointConstantModule ℓ k E n).mapDerivedCategory.Faithful :=
     Functor.Faithful.of_comp_iso (G := (pointModuleSections ℓ k E n).mapDerivedCategory)
       (Functor.mapDerivedCategoryCompIso _ _ ≪≫
-        Functor.mapDerivedCategoryNatIso (asIso (pointConstantModuleAdjunction ℓ k E n).unit).symm ≪≫
+        Functor.mapDerivedCategoryNatIso
+          (asIso (pointConstantModuleAdjunction ℓ k E n).unit).symm ≪≫
         Functor.mapDerivedCategoryIdIso _)
   Functor.Faithful.of_iso
     (pointConstantModule ℓ k E n).leftDerivedFunctorIsoMapDerivedCategory.symm

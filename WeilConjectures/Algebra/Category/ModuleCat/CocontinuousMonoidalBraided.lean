@@ -19,9 +19,9 @@ import Mathlib.CategoryTheory.Limits.Preserves.Shapes.BinaryProducts
 Let `R` be a commutative ring. A natural transformation out of a cocontinuous functor on
 `R`-modules is determined by its component at the free module of rank one
 (`ModuleCat.natTrans_ext_of_rankOne`). Consequently, a monoidal functor `F` from `R`-modules to a
-braided monoidal category is compatible with the braidings as soon as it preserves colimits (`ModuleCat.map_braiding_hom_δ_of_preservesColimits`):
-both sides of the braided axiom are natural in both variables, and at `R ⊗ R` the braidings are
-identities.
+braided monoidal category is compatible with the braidings as soon as it preserves colimits
+(`ModuleCat.map_braiding_hom_δ_of_preservesColimits`): both sides of the braided axiom are
+natural in both variables, and at `R ⊗ R` the braidings are identities.
 -/
 
 @[expose] public section
