@@ -6,6 +6,7 @@ Authors: Bin Wu
 module
 
 public import WeilConjectures.SixFunctors.LocallyFiniteAdicCompactSupport.NativeIntegralSourceBoundaryFormula
+public import WeilConjectures.SixFunctors.LocallyFiniteAdicCompactSupport.NativeCompactSupportScalarTransitions
 import Mathlib.Util.CountHeartbeats
 import WeilConjectures.SixFunctors.LocallyFiniteAdicCompactSupport.NativeIntegralStageObject
 import WeilConjectures.AlgebraicGeometry.Rational.RationalPullComputation
@@ -822,5 +823,46 @@ theorem completedTensor_realized_arrowHEq [G : NativeGeometry.{u} l] (target : R
           ((P.ring.operation c (.integral (finiteField l i))).F.obj K))) :=
   ArrowHEq.map _ ⟨rfl, (integralScalar_obj_obj_side l D hl P i E h false _).symm,
     (integralScalar_realization_inv_heq l D hl P i E h false _).symm⟩
+
+/-- The coefficient-level inclusion of the finite-stage inclusion of the integral coefficient
+comparison is the integral coefficient comparison. -/
+theorem integralComparison_inclusion_realized [G : NativeGeometry.{u} l]
+    (target : Realization l Y) (i E : Index l (PadicAlgCl l)) (h : i ≤ E)
+    (K : finiteTorConstructibleIntegralCategory l (Coefficient.{u} l (PadicAlgCl l) i) X) :
+    (pbcDerivedExtend ((target.coefficient E).integralMap l Y)).map
+        ((sfIntegralConstructible l (Coefficient.{u} l (PadicAlgCl l) E) Y).ι.map
+          ((finiteFieldInclusion l E Y).map ((integralComparison l D hl P c i E h).hom.app K))) =
+      (realizationExtension l target E).map
+        ((RingStage.inclusion l (ULift.{u} (PadicAlgCl l)) Y (.integral (finiteField l E))).map
+          ((integralComparison l D hl P c i E h).hom.app K)) :=
+  rfl
+
+private theorem iso_inv_family_arrowHEq {α : Type*} {C : Type*} [Category C] {F G : α → C}
+    (N : ∀ a, F a ≅ G a) {a b : α} (h : a = b) : ArrowHEq (N a).inv (N b).inv := by
+  subst h
+  exact ArrowHEq.refl _
+
+set_option allowUnsafeReducibility true in
+attribute [local semireducible] WeilConjectures.integralScalarExtension
+
+/-- Compact support of the common-field scalar change, in the presentation of the construction. -/
+theorem supportScalarTransition_arrowHEq [G : NativeGeometry.{u} l] (target : Realization l Y)
+    (i E : Index l (PadicAlgCl l)) (h : i ≤ E)
+    (K : finiteTorConstructibleIntegralCategory l (Coefficient.{u} l (PadicAlgCl l) i) X) :
+    ArrowHEq
+      (((realizationNormalization l target i E h
+        ((PurCompactSupport.image (stageCompleted l (finiteField l i)) c).obj K.obj)).inv :) ≫
+      ((realizationExtension l target E).map
+        ((PurCompactSupport.comparison (integralChange l i E h) c).app
+          ((RingStage.inclusion l (ULift.{u} (PadicAlgCl l)) X
+            (.integral (finiteField l i))).obj K) ≫
+        (PurCompactSupport.image (stageCompleted l (finiteField l E)) c).map
+          ((integralScalar l D hl P i E h true).realization.inv.app K)) :))
+      (supportScalarTransition l c target i E h K.obj) :=
+  ((iso_inv_family_arrowHEq (realizationNormalization l target i E h)
+    (eq_of_heq (obj_heq_congr rfl rfl HEq.rfl HEq.rfl (finiteField_image l c i)
+      HEq.rfl))).comp
+    ((support_comparison_arrowHEq l D hl P c i E h K).map
+      (realizationExtension l target E))).trans ⟨rfl, rfl, HEq.rfl⟩
 
 end WeilConjectures.LocallyFiniteAdicCompactSupport
