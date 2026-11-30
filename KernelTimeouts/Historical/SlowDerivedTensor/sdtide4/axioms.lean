@@ -1,0 +1,4 @@
+import WeilConjectures.SixFunctors.Etale.Derived.Tensor
+
+#print axioms AlgebraicGeometry.Etale.isLeftDerivedFunctor₂_derivedTensor
+#print axioms DerivedCategory.hasDerivedMonoidalCategory

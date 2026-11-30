@@ -1,0 +1,18 @@
+--- master/Monoidal.lean
++++ trace/Monoidal.lean
+@@ -34,6 +34,7 @@
+ 
+ variable [Qh.HasDerivedMonoidalCategory (HomotopyCategory.quasiIso C (ComplexShape.up ℤ))]
+ 
++set_option trace.Meta.synthInstance true in
+ noncomputable instance instMonoidalCategory : MonoidalCategory (DerivedCategory C) :=
+   inferInstanceAs (MonoidalCategory (DerivedMonoidal Qh
+     (HomotopyCategory.quasiIso C (ComplexShape.up ℤ))))
+@@ -42,6 +43,7 @@
+   inferInstanceAs (toDerivedMonoidal Qh
+     (HomotopyCategory.quasiIso C (ComplexShape.up ℤ))).LaxMonoidal
+ 
++set_option trace.Meta.synthInstance true in
+ instance : (curriedTensor (DerivedCategory C)).IsLeftDerivedFunctor₂
+     (Functor.LaxMonoidal.μNatTrans Qh) (HomotopyCategory.quasiIso C (ComplexShape.up ℤ))
+       (HomotopyCategory.quasiIso C (ComplexShape.up ℤ)) :=
