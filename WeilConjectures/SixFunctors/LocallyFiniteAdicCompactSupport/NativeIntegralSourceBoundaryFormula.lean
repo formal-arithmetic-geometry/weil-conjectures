@@ -6,7 +6,6 @@ Authors: Bin Wu
 module
 
 public import WeilConjectures.SixFunctors.LocallyFiniteAdicCompactSupport.FiniteFieldCoefficientBridges
-import Mathlib.Util.CountHeartbeats
 
 /-! # The canonical two-arrow formula for the source integral boundary
 
@@ -118,7 +117,7 @@ theorem integralLeft_comp_inv_coefficient (E : Index l (PadicAlgCl l))
 
 /-- The source boundary arrow with its rational arrow replaced by the realized localization of
 the integral left realization. -/
-theorem integralSourceBoundary_arrowHEq [G : NativeGeometry.{u} l]
+theorem integralSourceBoundary_arrowHEq [NativeGeometry.{u} l]
     (target : Realization l Y) (E : Index l (PadicAlgCl l))
     (K : finiteTorConstructibleIntegralCategory l (Coefficient.{u} l (PadicAlgCl l) E) X)
     {U V : DerivedCategory (proEtaleRingModules Y (ringSheaf l Y))} (b : U ⟶ V)
@@ -148,7 +147,7 @@ theorem integralSourceBoundary_arrowHEq [G : NativeGeometry.{u} l]
   exact h₀'.comp (h₁.comp h₂)
 
 /-- Naturality of the target integral realization at the integral left realization. -/
-theorem integral_naturality_integralLeft [G : NativeGeometry.{u} l]
+theorem integral_naturality_integralLeft [NativeGeometry.{u} l]
     (target : Realization l Y) (E : Index l (PadicAlgCl l))
     (K : finiteTorConstructibleIntegralCategory l (Coefficient.{u} l (PadicAlgCl l) E) X) :
     (sections l Y).mapDerivedCategory.map (target.J.map
@@ -173,7 +172,7 @@ theorem integral_naturality_integralLeft [G : NativeGeometry.{u} l]
 
 /-- The coefficient-level inclusion of the integral left realization, followed by the inverse
 compact-support realization, extends to the left realization. -/
-theorem integralLeft_realized [G : NativeGeometry.{u} l]
+theorem integralLeft_realized [NativeGeometry.{u} l]
     (target : Realization l Y) (E : Index l (PadicAlgCl l))
     (K : finiteTorConstructibleIntegralCategory l (Coefficient.{u} l (PadicAlgCl l) E) X) :
     (pbcDerivedExtend ((target.coefficient E).integralMap l Y)).map
@@ -190,7 +189,7 @@ theorem integralLeft_realized [G : NativeGeometry.{u} l]
 
 /-- The endpoint-recorded first three factors determine the source boundary arrow: it is the
 target integral realization followed by extension of the left realization. -/
-theorem integralSourceBoundary_formula [G : NativeGeometry.{u} l]
+theorem integralSourceBoundary_formula [NativeGeometry.{u} l]
     (target : Realization l Y) (E : Index l (PadicAlgCl l))
     (K : finiteTorConstructibleIntegralCategory l (Coefficient.{u} l (PadicAlgCl l) E) X)
     {U V : DerivedCategory (proEtaleRingModules Y (ringSheaf l Y))} (b : U ⟶ V)

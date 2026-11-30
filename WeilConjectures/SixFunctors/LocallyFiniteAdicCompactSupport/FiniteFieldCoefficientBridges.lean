@@ -6,6 +6,7 @@ Authors: Bin Wu
 module
 
 public import WeilConjectures.SixFunctors.LocallyFiniteAdicCompactSupport.NativeIntegralScalarBoundaryConditions
+public import WeilConjectures.CategoryTheory.HEqCongruence
 
 /-! # Finite-stage coefficient presentations agree with the coefficient-level ones
 
@@ -42,41 +43,6 @@ open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Sc
 namespace WeilConjectures.LocallyFiniteAdicCompactSupport
 open AlgebraicallyClosedCoefficients (Index Coefficient coefficientInclusion)
 open ConstructibleExceptionalCoefficients
-
-section Congruence
-
-universe u₁ v₁ u₂ v₂
-
-/-- Functors identified across equal categories send identified arrows to identified arrows. -/
-theorem map_heq_congr {C C' : Type u₁} {D D' : Type u₂} [iC : Category.{v₁} C]
-    [iC' : Category.{v₁} C'] [iD : Category.{v₂} D] [iD' : Category.{v₂} D'] (hC : C = C')
-    (hD : D = D') (hiC : HEq iC iC') (hiD : HEq iD iD') {F : C ⥤ D} {F' : C' ⥤ D'}
-    (hF : HEq F F') {A B : C} (g : A ⟶ B) {A' B' : C'} (g' : A' ⟶ B') (hA : HEq A A')
-    (hB : HEq B B') (hg : HEq g g') : HEq (F.map g) (F'.map g') := by
-  subst hC hD
-  cases hiC; cases hiD; cases hF; cases hA; cases hB; cases hg
-  rfl
-
-/-- Functors identified across equal categories send identified objects to identified objects. -/
-theorem obj_heq_congr {C C' : Type u₁} {D D' : Type u₂} [iC : Category.{v₁} C]
-    [iC' : Category.{v₁} C'] [iD : Category.{v₂} D] [iD' : Category.{v₂} D'] (hC : C = C')
-    (hD : D = D') (hiC : HEq iC iC') (hiD : HEq iD iD') {F : C ⥤ D} {F' : C' ⥤ D'}
-    (hF : HEq F F') {A : C} {A' : C'} (hA : HEq A A') : HEq (F.obj A) (F'.obj A') := by
-  subst hC hD
-  cases hiC; cases hiD; cases hF; cases hA
-  rfl
-
-/-- Identified natural transformations have identified components at identified objects. -/
-theorem app_heq_congr {C C' : Type u₁} {D D' : Type u₂} [iC : Category.{v₁} C]
-    [iC' : Category.{v₁} C'] [iD : Category.{v₂} D] [iD' : Category.{v₂} D'] (hC : C = C')
-    (hD : D = D') (hiC : HEq iC iC') (hiD : HEq iD iD') {F G : C ⥤ D} {F' G' : C' ⥤ D'}
-    (hF : HEq F F') (hG : HEq G G') (α : F ⟶ G) (α' : F' ⟶ G') (hα : HEq α α') {A : C} {A' : C'}
-    (hA : HEq A A') : HEq (α.app A) (α'.app A') := by
-  subst hC hD
-  cases hiC; cases hiD; cases hF; cases hG; cases hα; cases hA
-  rfl
-
-end Congruence
 
 variable (l : ℕ) [Fact l.Prime] (E : Index l (PadicAlgCl l)) (T : Scheme.{u})
 
@@ -118,7 +84,7 @@ theorem finiteField_localization_obj
     (@sfRationalConstructibleLocalization l _ (finiteField l E).carrier
         (finiteField l E).field (finiteField l E).algebra (finiteField l E).finite T).obj S =
       (sfRationalConstructibleLocalization l (Coefficient.{u} l (PadicAlgCl l) E) T).obj S :=
-  eq_of_heq (obj_heq_congr (finiteField_integralCategory l E T)
+  eq_of_heq (Functor.obj_heq_of_heq (finiteField_integralCategory l E T)
     (finiteField_rationalCategory l E T) (finiteField_integralCategory_instance l E T)
     (finiteField_rationalCategory_instance l E T) (finiteField_localization l E T) HEq.rfl)
 
@@ -129,7 +95,7 @@ theorem finiteField_localization_map_heq
     HEq ((@sfRationalConstructibleLocalization l _ (finiteField l E).carrier
         (finiteField l E).field (finiteField l E).algebra (finiteField l E).finite T).map g)
       ((sfRationalConstructibleLocalization l (Coefficient.{u} l (PadicAlgCl l) E) T).map g) :=
-  map_heq_congr (finiteField_integralCategory l E T) (finiteField_rationalCategory l E T)
+  Functor.map_heq_of_heq (finiteField_integralCategory l E T) (finiteField_rationalCategory l E T)
     (finiteField_integralCategory_instance l E T) (finiteField_rationalCategory_instance l E T)
     (finiteField_localization l E T) _ _ HEq.rfl HEq.rfl HEq.rfl
 
