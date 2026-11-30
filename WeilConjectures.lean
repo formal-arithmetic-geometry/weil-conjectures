@@ -14192,6 +14192,7 @@ public import WeilConjectures.CategoryTheory.AdicSites.Morphism.CoefficientIdent
 public import WeilConjectures.CategoryTheory.AdicSites.Morphism.CoefficientMate
 public import WeilConjectures.CategoryTheory.AdicSites.Morphism.CoefficientPerfectModel
 public import WeilConjectures.CategoryTheory.AdicSites.Morphism.CoefficientReduction
+public import WeilConjectures.CategoryTheory.AdicSites.Morphism.CoefficientReductionPull
 public import WeilConjectures.CategoryTheory.AdicSites.Morphism.CoefficientTensor
 public import WeilConjectures.CategoryTheory.AdicSites.Morphism.CompletionMateComparison
 public import WeilConjectures.CategoryTheory.AdicSites.Morphism.CompletionMateComparisonComplete

@@ -64,7 +64,7 @@ theorem Morphism.finiteRestriction_map_finiteProjection {V U : Site.{u}} (f : Mo
     (V.finiteRestriction A I n).map (f.finiteProjection A I n K) ≫
         (f.finiteRestrictionPushIso A I n).inv.app ((U.finiteReduction A I n).obj K) =
       (f.finiteTensorProjection A I n).app K := by
-  rw [Morphism.finiteTensorProjection, mateEquiv_vcomp,
+  rw [Morphism.finiteTensorProjection, Morphism.finiteTensorPullComparison, mateEquiv_vcomp,
     ← f.finiteRestrictionPushIso_inv_eq_mate A I n]
   simp [TwoSquare.vComp, Morphism.finiteProjection, Adjunction.homEquiv_unit, mateEquiv_apply]
 

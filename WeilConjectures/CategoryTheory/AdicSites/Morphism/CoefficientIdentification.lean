@@ -6,8 +6,7 @@ Authors: Bin Wu
 module
 
 public import WeilConjectures.CategoryTheory.AdicSites.Morphism.CoefficientMate
-public import WeilConjectures.CategoryTheory.AdicSites.Morphism.CoefficientReduction
-public import WeilConjectures.CategoryTheory.AdicSites.Morphism.CompletionMateComparisonFinite
+public import WeilConjectures.CategoryTheory.AdicSites.Morphism.CoefficientReductionPull
 import all WeilConjectures.CategoryTheory.AdicSites.Morphism.CompletionMateComparison
 
 /-!
@@ -48,9 +47,7 @@ def Morphism.finiteTensorProjection {V U : Site.{u}} (f : Morphism V U)
     (A : Type u) [CommRing A] (I : Ideal A) (n : ℕ) :
     TwoSquare (f.push A) (U.finiteReduction A I n ⋙ U.finiteRestriction A I n)
       (V.finiteReduction A I n ⋙ V.finiteRestriction A I n) (f.push A) :=
-  mateEquiv (f.adj A) (f.adj A)
-    (TwoSquare.mk _ _ _ _ (f.finitePullIso A I n).inv ≫ₕ
-      TwoSquare.mk _ _ _ _ (f.finiteRestrictionPullIso A I n).hom)
+  mateEquiv (f.adj A) (f.adj A) (f.finiteTensorPullComparison A I n)
 
 /-- If the coefficient-variable projection map of a K-flat resolution `N` of `A/I^(n+1)` is
 invertible, the projection map with coefficients `A` is invertible at a K-injective `J`. -/
