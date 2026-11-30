@@ -82,10 +82,37 @@ abbrev Site.quotientModule (T : Site.{u}) (A : Type u) [CommRing A] (I : Ideal A
 
 variable {V U : Site.{u}}
 
+/-- The canonical tensor comparison of the module inverse image, unique by its pure-tensor
+normalization. -/
+def Morphism.canonicalTensorComparison (f : Morphism V U) (A : Type u) [CommRing A] :
+    SheafOfModules.CanonicalRingedTensorComparison (V.ring A) (U.ring A)
+      (f.algebra.rings.obj (V.ring A)) f.inverse (f.algebra.algebra (V.ring A))
+      (ConstantCompletion.constantMap f.algebra A) (f.modulePull A) (fun _ ↦ rfl) :=
+  Classical.choice (SheafOfModules.canonicalRingedTensorComparison_existsUnique _ _ _ _ _ _ _ _
+    f.direct f.adjunction (fun g ↦ by
+      erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]; rfl)).1
+
 /-- The canonical comparison `f^*(M ⊗ N) ≅ f^*M ⊗ f^*N`, normalized on pure tensors. -/
 def Morphism.tensorPullIso (f : Morphism V U) (A : Type u) [CommRing A] (M N : V.modules A) :
     (f.modulePull A).obj (((V.tensor A).obj M).obj N) ≅
       ((U.tensor A).obj ((f.modulePull A).obj M)).obj ((f.modulePull A).obj N) :=
+  (f.canonicalTensorComparison A).mu M N
+
+/-- The comparison `f^* 𝒪 ≅ 𝒪`, normalized by the tensor comparison and the right unitors. -/
+def Morphism.unitPullIso (f : Morphism V U) (A : Type u) [CommRing A] :
+    (f.modulePull A).obj (SheafOfModules.unit (siteModuleRings (V.ring A))) ≅
+      SheafOfModules.unit (siteModuleRings (U.ring A)) :=
+  (SheafOfModules.canonicalRingedTensorComparison_unit _ _ _ _ _ _ _ _ (fun g ↦ by
+      erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]; rfl)
+    (f.canonicalTensorComparison A)).exists.choose
+
+/-- The tensor comparison is compatible with the right unitors through `f^* 𝒪 ≅ 𝒪`. -/
+theorem Morphism.tensorPullIso_unit (f : Morphism V U) (A : Type u) [CommRing A]
+    (M : V.modules A) :
+    (f.tensorPullIso A M (SheafOfModules.unit _)).hom ≫
+        ((U.tensor A).obj ((f.modulePull A).obj M)).map (f.unitPullIso A).hom ≫
+          ((SheafOfModules.monoidalCategory (U.ring A)).rightUnitor _).hom =
+      (f.modulePull A).map ((SheafOfModules.monoidalCategory (V.ring A)).rightUnitor M).hom := by
   sorry
 
 /-- The comparison `f^*(M ⊗ N) ≅ f^*M ⊗ f^*N` is natural in both variables. -/

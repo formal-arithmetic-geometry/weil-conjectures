@@ -6,6 +6,7 @@ Authors: Bin Wu
 module
 
 public import WeilConjectures.CategoryTheory.AdicSites.Morphism.CoefficientMate
+public import WeilConjectures.CategoryTheory.AdicSites.Morphism.CoefficientReduction
 public import WeilConjectures.CategoryTheory.AdicSites.Morphism.CompletionMateComparisonFinite
 import all WeilConjectures.CategoryTheory.AdicSites.Morphism.CompletionMateComparison
 
