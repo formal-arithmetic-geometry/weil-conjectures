@@ -40,16 +40,10 @@ variable (l : ℕ) [Fact l.Prime] (Ω : Type u) [Field Ω] [Algebra (Padic l) Ω
 
 end Conjugation
 
-/- STATEMENT-DISPUTED: `TransportCoreData.F` is an arbitrary functor supplied with
-comparison isomorphisms, not a prescribed strict lift of the support composite.
-`TransportCoreData.conjugateSystemF` preserves every required data field while
-conjugating its maps by arbitrary object automorphisms. Whenever a family changes
-a map, `not_forall_system_support_map_of_conjugation` refutes the universal claim.
-The object comparison alone cannot supply this missing normalization. -/
-
 /--
 The strict-system support comparison on morphisms at one fixed field stage.
-Together with the object component, this is the map premise of `Functor.ext`. -/
+Together with the object component, this is the map premise of `Functor.ext`, for transport
+data whose functor is the strict system compact support. -/
 theorem exceptional_transport_core_system_support_map
     (l : ℕ) [Fact l.Prime] (Ω : Type u) [Field Ω] [Algebra (Padic l) Ω]
     [IsAlgClosure (Padic l) Ω] (D : FiniteFieldDatum.{u}) (hl : l ≠ D.p)
@@ -64,15 +58,19 @@ theorem exceptional_transport_core_system_support_map
       LeftRealization.{u} l Ω c s (operation s))
     (d : TransportCoreData l Ω D hl c operation left)
     (E : FieldStage.{u} l)
+    (hs : d.F E ⋙ (sequenceProperty l E Y).ι =
+      (sequenceProperty l E X).ι ⋙
+        IntegralSystemRealization.Operations.shriek l E.carrier (d.operations E) c.i ⋙
+          IntegralSystemRealization.Operations.push l E.carrier (d.operations E) c.g)
     {K K' : (sequenceProperty l E X).FullSubcategory} (u : K ⟶ K') :
     (d.F E ⋙ (sequenceProperty l E Y).ι).map u =
       eqToHom (exceptional_transport_core_system_support_obj
-        l Ω D hl f c operation left d E K) ≫
+        l Ω D hl f c operation left d E K hs) ≫
       ((sequenceProperty l E X).ι ⋙
         IntegralSystemRealization.Operations.shriek l E.carrier (d.operations E) c.i ⋙
           IntegralSystemRealization.Operations.push l E.carrier (d.operations E) c.g).map u ≫
       eqToHom (exceptional_transport_core_system_support_obj
-        l Ω D hl f c operation left d E K').symm := by
-  sorry
+        l Ω D hl f c operation left d E K' hs).symm := by
+  exact Functor.congr_hom hs u
 
 end WeilConjectures.ExceptionalIntegralScalar

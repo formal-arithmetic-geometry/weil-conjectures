@@ -25,8 +25,8 @@ namespace WeilConjectures.ExceptionalIntegralScalar
 open ConstructibleExceptionalCoefficients
 
 /--
-The strict-system transport calculation supplies the support identity for the
-transported functor. -/
+The support identity of transport data whose functor is the strict system compact
+support, assembled from its object and map components. -/
 theorem exists_exceptional_transport_core_system_support_law
     (l : ℕ) [Fact l.Prime] (Ω : Type u) [Field Ω] [Algebra (Padic l) Ω]
     [IsAlgClosure (Padic l) Ω] (D : FiniteFieldDatum.{u}) (hl : l ≠ D.p)
@@ -39,7 +39,11 @@ theorem exists_exceptional_transport_core_system_support_law
     (operation : ∀ s : RingStage.{u} l, Operation.{u} l Ω X Y (s.stage l))
     (left : ∀ s : RingStage.{u} l,
       LeftRealization.{u} l Ω c s (operation s))
-    (d : TransportCoreData l Ω D hl c operation left) :
+    (d : TransportCoreData l Ω D hl c operation left)
+    (hs : ∀ E : FieldStage.{u} l, d.F E ⋙ (sequenceProperty l E Y).ι =
+      (sequenceProperty l E X).ι ⋙
+        IntegralSystemRealization.Operations.shriek l E.carrier (d.operations E) c.i ⋙
+          IntegralSystemRealization.Operations.push l E.carrier (d.operations E) c.g) :
     Nonempty (∀ E : FieldStage.{u} l,
       d.F E ⋙ (sequenceProperty l E Y).ι =
         (sequenceProperty l E X).ι ⋙
@@ -53,9 +57,9 @@ theorem exists_exceptional_transport_core_system_support_law
         IntegralSystemRealization.Operations.push l E.carrier (d.operations E) c.g) ?_ ?_
   · intro K
     exact exceptional_transport_core_system_support_obj
-      l Ω D hl f c operation left d E K
+      l Ω D hl f c operation left d E K (hs E)
   · intro K K' u
     exact exceptional_transport_core_system_support_map
-      l Ω D hl f c operation left d E u
+      l Ω D hl f c operation left d E (hs E) u
 
 end WeilConjectures.ExceptionalIntegralScalar

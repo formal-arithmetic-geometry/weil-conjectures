@@ -62,7 +62,8 @@ structure TransportCoreSystemLaws
         (d.reconstruction E true).equivalence.counit.app
           ((d.G E).obj ((d.reconstruction E false).equivalence.functor.obj K))
 
-/-- The system laws are supplied by strict-system transport and reconstruction. -/
+/-- The system laws hold for transport data whose functor is the strict system compact
+support. -/
 theorem exists_exceptional_transport_core_system_laws
     (l : ℕ) [Fact l.Prime] (Ω : Type u) [Field Ω] [Algebra (Padic l) Ω]
     [IsAlgClosure (Padic l) Ω] (D : FiniteFieldDatum.{u}) (hl : l ≠ D.p)
@@ -75,16 +76,20 @@ theorem exists_exceptional_transport_core_system_laws
     (operation : ∀ s : RingStage.{u} l, Operation.{u} l Ω X Y (s.stage l))
     (left : ∀ s : RingStage.{u} l,
       LeftRealization.{u} l Ω c s (operation s))
-    (d : TransportCoreData l Ω D hl c operation left) :
+    (d : TransportCoreData l Ω D hl c operation left)
+    (hs : ∀ E : FieldStage.{u} l, d.F E ⋙ (sequenceProperty l E Y).ι =
+      (sequenceProperty l E X).ι ⋙
+        IntegralSystemRealization.Operations.shriek l E.carrier (d.operations E) c.i ⋙
+          IntegralSystemRealization.Operations.push l E.carrier (d.operations E) c.g) :
     Nonempty (TransportCoreSystemLaws l Ω D hl c operation left d) := by
-  obtain ⟨hs⟩ := exists_exceptional_transport_core_system_support_law
-    l Ω D hl f c operation left d
+  obtain ⟨hsupport⟩ := exists_exceptional_transport_core_system_support_law
+    l Ω D hl f c operation left d hs
   obtain ⟨ha⟩ := exists_exceptional_transport_core_system_adjunction_law
     l Ω D hl f c operation left d
   obtain ⟨hrF, hrG⟩ := exists_exceptional_transport_core_system_reduction_laws
     l Ω D hl f c operation left d
   exact ⟨{
-    support := hs
+    support := hsupport
     adjunction_eq := ha
     reductionF_eq := hrF
     reductionG_eq := hrG }⟩

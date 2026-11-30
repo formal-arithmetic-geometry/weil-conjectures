@@ -9,6 +9,7 @@ public import WeilConjectures.SixFunctors.ExceptionalIntegralScalar.TransportCor
 import WeilConjectures.SixFunctors.ExceptionalIntegralScalar.ExceptionalRingTransportCoreLawsSystem
 import WeilConjectures.SixFunctors.ExceptionalIntegralScalar.ExceptionalRingTransportCoreLawsEvaluation
 import WeilConjectures.SixFunctors.ExceptionalIntegralScalar.TransportCoreData.ExceptionalRingTransportCoreLawsNormalization
+import WeilConjectures.SixFunctors.ExceptionalIntegralScalar.TransportCoreData.ExceptionalRingTransportCoreSupportLift
 
 /-! # Compatibility laws for exceptional integral transport
 
@@ -134,16 +135,16 @@ theorem exists_exceptional_transport_core_laws
     (leftShift : ∀ s : RingStage.{u} l, (left s).hom.CommShift ℤ) :
     ∃ d : TransportCoreData l Ω D hl c operation left,
       Nonempty (TransportCoreLaws l Ω D hl c operation left d) := by
-  obtain ⟨d⟩ := exists_exceptional_transport_core_data l Ω D hl f c operation left leftShift
-  obtain ⟨hs₀⟩ := exists_exceptional_transport_core_system_laws
-    l Ω D hl f c operation left d
-  let d' := d.normalizeComparisons l Ω D hl c operation left hs₀.support
+  obtain ⟨d₀⟩ := exists_exceptional_transport_core_data l Ω D hl f c operation left leftShift
+  let d := d₀.supportLift l Ω D hl c operation left
+  have hs₀ := d₀.supportLift_support l Ω D hl c operation left
+  let d' := d.normalizeComparisons l Ω D hl c operation left hs₀
   obtain ⟨hs⟩ := exists_exceptional_transport_core_system_laws
-    l Ω D hl f c operation left d'
+    l Ω D hl f c operation left d' hs₀
   obtain ⟨he⟩ := exists_exceptional_transport_core_evaluation_laws
     l Ω D hl f c operation left d'
   obtain ⟨hn⟩ := exists_exceptional_transport_core_normalization_laws
-    l Ω D hl f c operation left d hs₀.support
+    l Ω D hl f c operation left d hs₀
   refine ⟨d', ⟨?_⟩⟩
   exact {
     support := hs.support

@@ -70,17 +70,9 @@ include d
 
 end SupportNormalization
 
-/- STATEMENT-DISPUTED: `TransportCoreData.F` is an arbitrary representative, related
-by isomorphisms to the integral operations. Isomorphisms do not imply equality of
-objects. `TransportCoreData.rebaseF` preserves all the data-field types while
-changing that representative. `not_forall_system_support_obj_of_iso` proves the
-resulting obstruction whenever the underlying outputs differ. For the constructed
-strict lift, `TransportCoreData.normalizeSupport_support` proves the full support
-identity from an ambient comparison, deriving preservation from it. The current
-hypotheses do not specify that lift or its object representatives. -/
-
 /--
-The strict-system support comparison on objects at one fixed field stage. -/
+The strict-system support comparison on objects at one fixed field stage, for transport
+data whose functor is the strict system compact support. -/
 theorem exceptional_transport_core_system_support_obj
     (l : ℕ) [Fact l.Prime] (Ω : Type u) [Field Ω] [Algebra (Padic l) Ω]
     [IsAlgClosure (Padic l) Ω] (D : FiniteFieldDatum.{u}) (hl : l ≠ D.p)
@@ -94,11 +86,15 @@ theorem exceptional_transport_core_system_support_obj
     (left : ∀ s : RingStage.{u} l,
       LeftRealization.{u} l Ω c s (operation s))
     (d : TransportCoreData l Ω D hl c operation left)
-    (E : FieldStage.{u} l) (K : (sequenceProperty l E X).FullSubcategory) :
+    (E : FieldStage.{u} l) (K : (sequenceProperty l E X).FullSubcategory)
+    (hs : d.F E ⋙ (sequenceProperty l E Y).ι =
+      (sequenceProperty l E X).ι ⋙
+        IntegralSystemRealization.Operations.shriek l E.carrier (d.operations E) c.i ⋙
+          IntegralSystemRealization.Operations.push l E.carrier (d.operations E) c.g) :
     (d.F E ⋙ (sequenceProperty l E Y).ι).obj K =
       ((sequenceProperty l E X).ι ⋙
         IntegralSystemRealization.Operations.shriek l E.carrier (d.operations E) c.i ⋙
-          IntegralSystemRealization.Operations.push l E.carrier (d.operations E) c.g).obj K := by
-  sorry
+          IntegralSystemRealization.Operations.push l E.carrier (d.operations E) c.g).obj K :=
+  Functor.congr_obj hs K
 
 end WeilConjectures.ExceptionalIntegralScalar
