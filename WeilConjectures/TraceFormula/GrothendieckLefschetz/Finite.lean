@@ -43,7 +43,10 @@ tr_Λ(F_{c,m} ∣ RΓ_c(X, K)) = ∑_{x̄} tr_Λ(F_{x̄,m} ∣ K_x̄).
 ## Main statements
 
 - `AlgebraicGeometry.Etale.trace_frobeniusCompactOperator_eq_finsum`: the trace formula for
-  Frobenius correspondences (stated with `sorry`).
+  Frobenius correspondences, from its affine case
+  `AlgebraicGeometry.Etale.frobeniusTraceFormulaHolds_of_isAffine` and its additivity along an
+  open subscheme and its closed complement
+  `AlgebraicGeometry.Etale.FrobeniusTraceFormulaHolds.of_isCompl` (both stated with `sorry`).
 - `AlgebraicGeometry.Etale.correspondenceOperator_iterateHom_geometricFiberFrobenius`,
   `AlgebraicGeometry.Etale.frobeniusStalkMap_iterateHom_geometricFiberFrobenius`: the operators
   of `κ_{m,K} ≫ v` are the Frobenius operators of `v`.
@@ -56,6 +59,12 @@ tr_Λ(F_{c,m} ∣ RΓ_c(X, K)) = ∑_{x̄} tr_Λ(F_{x̄,m} ∣ K_x̄).
   Weil complex.
 
 ## Implementation details
+
+The trace formula for all Frobenius correspondences on `X₀`
+(`AlgebraicGeometry.Etale.FrobeniusTraceFormulaHolds`) is proved by induction on the number of
+affine opens covering `X₀`: removing one affine open `U₀` leaves its reduced closed complement
+`Z₀`, covered by one affine open fewer, and the formula for `X₀` follows from those for `U₀` and
+`Z₀` by additivity.
 
 The fixed points are morphisms `x̄ : Spec k̄ ⟶ X` over `Spec k̄`; there are finitely many of
 them, and the sums are `finsum`s. The perfectness of `RΓ_c(X, K)` and of the stalks is given by
@@ -285,6 +294,129 @@ lemma leftDerivedUpperStarGeometricFiberFrobeniusIterateIso_hom_app_eq {A : Type
   dsimp only [Functor.id_map, Functor.id_obj] at hn
   erw [reassoc_of% hn, reassoc_of% hI]
 
+section Devissage
+
+variable (Λ : Type (u + 1)) [CommRing Λ] [Finite Λ]
+
+attribute [local instance] DerivedCategory.braidedCategory'
+
+/-- The trace formula for Frobenius correspondences with finite coefficients `Λ` holds for `X₀`:
+for every `K ∈ Dᵇctf(X, Λ)` on the geometric fibre `X`, every Frobenius correspondence
+`ψ : LΦ_X^* K ⟶ K` and every `m ≥ 1`,
+`tr_Λ(T_{c_m}(ψ_m) ∣ RΓ_c(X, K)) = ∑_{x̄ = Φ_X^m(x̄)} tr_Λ(ψ_{m,x̄} ∣ K_x̄)`, for all choices of
+duals. -/
+def FrobeniusTraceFormulaHolds [LocallyOfFiniteType f] [QuasiCompact f] : Prop :=
+  ∀ (_ : HasCompactification f.geometricFiberToAlgebraicClosure)
+    (K : DerivedCategoryFiniteTor (ModuleCat.{u + 1} Λ) f.geometricFiber)
+    (ψ : FrobeniusCorrespondence Λ f K) {m : ℕ} (_ : m ≠ 0)
+    [HasRightDual ((compactlySupportedGlobalSections (ModuleCat.{u + 1} Λ)
+      f.geometricFiberToAlgebraicClosure).obj ((DerivedCategoryFiniteTor.ι _ _).obj K))]
+    [∀ x : frobeniusFixedPoint f m,
+      HasRightDual ((geometricStalk Λ x.1).obj ((DerivedCategoryFiniteTor.ι _ _).obj K))],
+    trace (frobeniusCompactOperator Λ f.geometricFiberFrobenius
+        f.geometricFiberFrobenius_comp_geometricFiberToAlgebraicClosure ψ m) =
+      ∑ᶠ x : frobeniusFixedPoint f m,
+        trace (X := (geometricStalk Λ x.1).obj ((DerivedCategoryFiniteTor.ι _ _).obj K))
+          (frobeniusStalkMap x.2.2 (weilDatumIterate ψ m))
+
+variable [HasInvertibleExponent Λ (Spec (.of (AlgebraicClosure k)))]
+
+/-- **The trace formula for Frobenius correspondences on an affine scheme**: the trace formula
+with finite coefficients holds for an affine scheme `X₀` of finite type over `k`. -/
+theorem frobeniusTraceFormulaHolds_of_isAffine [IsAffine X₀] [LocallyOfFiniteType f]
+    [QuasiCompact f] : FrobeniusTraceFormulaHolds f Λ := by
+  sorry
+
+/-- **Additivity of the trace formula for an open subscheme and its closed complement**: if
+`j : U₀ ⟶ X₀` is a quasi-compact open immersion and `i : Z₀ ⟶ X₀` a closed immersion with
+complementary images, and the trace formula for Frobenius correspondences with finite
+coefficients holds for `U₀` and `Z₀`, then it holds for `X₀`. -/
+theorem FrobeniusTraceFormulaHolds.of_isCompl [LocallyOfFiniteType f] [QuasiCompact f]
+    [IsSeparated f] {U₀ Z₀ : Scheme.{u}} (j : U₀ ⟶ X₀) (i : Z₀ ⟶ X₀) [IsOpenImmersion j]
+    [QuasiCompact j] [IsClosedImmersion i] (hji : IsCompl (Set.range j.base) (Set.range i.base))
+    (hU : FrobeniusTraceFormulaHolds (j ≫ f) Λ) (hZ : FrobeniusTraceFormulaHolds (i ≫ f) Λ) :
+    FrobeniusTraceFormulaHolds f Λ := by
+  sorry
+
+/-- The trace formula for Frobenius correspondences with finite coefficients holds for a
+separated scheme of finite type over `k` covered by at most `n` affine opens. -/
+theorem frobeniusTraceFormulaHolds_of_card_le (n : ℕ) :
+    ∀ {X₀ : Scheme.{u}} (f : X₀ ⟶ Spec (.of k)) [LocallyOfFiniteType f] [QuasiCompact f]
+      [IsSeparated f] {s : Finset X₀.Opens}, s.card ≤ n → (∀ U ∈ s, IsAffineOpen U) →
+        ⨆ U ∈ s, U = ⊤ → FrobeniusTraceFormulaHolds f Λ := by
+  classical
+  induction n with
+  | zero =>
+    intro X₀ f _ _ _ s hs _ hcov
+    have : IsAffine X₀ := by
+      have h : (⊤ : X₀.Opens) = ⊥ := by
+        rw [← hcov, Finset.card_eq_zero.1 (Nat.le_zero.1 hs)]
+        simp
+      have : IsEmpty X₀ := ⟨fun x ↦ by
+        have hx : x ∈ (⊤ : X₀.Opens) := trivial
+        rw [h] at hx
+        simp at hx⟩
+      infer_instance
+    exact frobeniusTraceFormulaHolds_of_isAffine f Λ
+  | succ n ih =>
+    intro X₀ f _ _ _ s hs hsa hcov
+    obtain rfl | ⟨U, hU⟩ := s.eq_empty_or_nonempty
+    · exact ih f (by simp) hsa hcov
+    have : IsAffine U := hsa U hU
+    have : QuasiSeparatedSpace X₀ := quasiSeparatedSpace_of_quasiSeparated f
+    have : QuasiCompact U.ι := quasiCompact_of_compactSpace U.ι
+    let I := Scheme.IdealSheafData.vanishingIdeal
+      (⟨(U : Set X₀)ᶜ, U.isOpen.isClosed_compl⟩ : TopologicalSpace.Closeds X₀)
+    have hrange : Set.range I.subschemeι = (U : Set X₀)ᶜ := by
+      rw [Scheme.IdealSheafData.range_subschemeι, Scheme.IdealSheafData.coe_support_vanishingIdeal]
+      rfl
+    have hji : IsCompl (Set.range U.ι.base) (Set.range I.subschemeι.base) := by
+      erw [hrange, Scheme.Opens.range_ι]
+      exact isCompl_compl
+    refine FrobeniusTraceFormulaHolds.of_isCompl f Λ U.ι I.subschemeι hji
+      (frobeniusTraceFormulaHolds_of_isAffine _ Λ)
+      (ih (I.subschemeι ≫ f) (s := (s.erase U).image fun V ↦ I.subschemeι ⁻¹ᵁ V)
+        ((Finset.card_image_le).trans (by rw [Finset.card_erase_of_mem hU]; omega))
+        (fun V hV ↦ ?_) (eq_top_iff.2 fun z _ ↦ ?_))
+    · obtain ⟨W, hW, rfl⟩ := Finset.mem_image.1 hV
+      exact (hsa W (Finset.mem_of_mem_erase hW)).preimage I.subschemeι
+    · have hz : I.subschemeι z ∈ ⨆ V ∈ s, V := by
+        rw [hcov]
+        trivial
+      have hzU : I.subschemeι z ∉ U := by
+        have hz' : I.subschemeι z ∈ Set.range I.subschemeι := ⟨z, rfl⟩
+        rw [hrange] at hz'
+        exact hz'
+      obtain ⟨V, hV⟩ := TopologicalSpace.Opens.mem_iSup.1 hz
+      obtain ⟨hVs, hzV⟩ := TopologicalSpace.Opens.mem_iSup.1 hV
+      have hVU : V ≠ U := fun h ↦ hzU (h ▸ hzV)
+      exact TopologicalSpace.Opens.mem_iSup.2 ⟨I.subschemeι ⁻¹ᵁ V,
+        TopologicalSpace.Opens.mem_iSup.2
+          ⟨Finset.mem_image_of_mem _ (Finset.mem_erase.2 ⟨hVU, hVs⟩), hzV⟩⟩
+
+/-- **The trace formula for Frobenius correspondences with finite coefficients** holds for every
+separated scheme `X₀` of finite type over `k`. -/
+theorem frobeniusTraceFormulaHolds [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] :
+    FrobeniusTraceFormulaHolds f Λ := by
+  have : CompactSpace X₀ := QuasiCompact.compactSpace_of_compactSpace f
+  obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover
+    (fun U : X₀.affineOpens ↦ ((U : X₀.Opens) : Set X₀)) (fun U ↦ (U : X₀.Opens).isOpen)
+    (fun x _ ↦ Set.mem_iUnion.2 (by
+      obtain ⟨U, hU, hxU, -⟩ :=
+        (TopologicalSpace.Opens.isBasis_iff_nbhd.1 X₀.isBasis_affineOpens)
+          (show x ∈ (⊤ : X₀.Opens) from trivial)
+      exact ⟨⟨U, hU⟩, hxU⟩))
+  classical
+  refine frobeniusTraceFormulaHolds_of_card_le Λ _ f le_rfl (s := t.image Subtype.val)
+    (fun U hU ↦ ?_) (eq_top_iff.2 fun x _ ↦ ?_)
+  · obtain ⟨V, -, rfl⟩ := Finset.mem_image.1 hU
+    exact V.2
+  · obtain ⟨U, hU, hxU⟩ := Set.mem_iUnion₂.1 (ht (Set.mem_univ x))
+    exact TopologicalSpace.Opens.mem_iSup.2
+      ⟨U, TopologicalSpace.Opens.mem_iSup.2 ⟨Finset.mem_image_of_mem _ hU, hxU⟩⟩
+
+end Devissage
+
 section TraceFormula
 
 variable [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
@@ -303,7 +435,7 @@ tr_Λ(T_{c_m}(ψ_m) ∣ RΓ_c(X, K)) = ∑_{x̄ = Φ_X^m(x̄)} tr_Λ(ψ_{m,x̄} 
 the sum running over the `k̄`-points of `X` fixed by `Φ_X^m`. -/
 theorem trace_frobeniusCompactOperator_eq_finsum
     (K : DerivedCategoryFiniteTor (ModuleCat.{u + 1} Λ) f.geometricFiber)
-    (ψ : FrobeniusCorrespondence Λ f K) {m : ℕ} (_hm : m ≠ 0)
+    (ψ : FrobeniusCorrespondence Λ f K) {m : ℕ} (hm : m ≠ 0)
     [HasRightDual ((compactlySupportedGlobalSections (ModuleCat.{u + 1} Λ)
       f.geometricFiberToAlgebraicClosure).obj ((DerivedCategoryFiniteTor.ι _ _).obj K))]
     [∀ x : frobeniusFixedPoint f m,
@@ -312,8 +444,8 @@ theorem trace_frobeniusCompactOperator_eq_finsum
         f.geometricFiberFrobenius_comp_geometricFiberToAlgebraicClosure ψ m) =
       ∑ᶠ x : frobeniusFixedPoint f m,
         trace (X := (geometricStalk Λ x.1).obj ((DerivedCategoryFiniteTor.ι _ _).obj K))
-          (frobeniusStalkMap x.2.2 (weilDatumIterate ψ m)) := by
-  sorry
+          (frobeniusStalkMap x.2.2 (weilDatumIterate ψ m)) :=
+  frobeniusTraceFormulaHolds f Λ inferInstance K ψ hm
 
 omit [IsSeparated f] [HasInvertibleExponent Λ (Spec (.of (AlgebraicClosure k)))] in
 /-- For `v : L(g_X^m)^* K ⟶ K`, the operator of the Frobenius correspondence `κ_{m,K} ≫ v` along
