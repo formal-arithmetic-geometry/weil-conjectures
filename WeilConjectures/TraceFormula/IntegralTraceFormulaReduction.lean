@@ -5,10 +5,8 @@ Authors: Claude
 -/
 module
 
-public import WeilConjectures.SixFunctors.Etale.Derived.FrobeniusCorrespondenceOperator
-public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.EtaleReduction
-public import WeilConjectures.TraceFormula.IntegralCompactPullback
-public import WeilConjectures.TraceFormula.IntegralPointUnitEnd
+public import WeilConjectures.TraceFormula.IntegralCompactOperatorReduction
+public import WeilConjectures.TraceFormula.PointReductionTrace
 
 /-!
 
@@ -18,17 +16,11 @@ Let `E ⊆ ℚ̄_ℓ` be a finite extension of `ℚ_ℓ` with ring of integers `
 constructible `𝒪_E`-complex on `X` and `θ : LΦ^* K ⟶ K` an integral Frobenius correspondence
 for a proper endomorphism `Φ`. Write `K_n` for the reduction of `K` modulo `ℓⁿ`, read on the
 small étale site (`ProEtale.CondensedRing.etaleReduction`), and `θ̄_n : LΦ^* K_n ⟶ K_n` for the
-reduction of `θ`. This file states that the traces of the operators of `θ` reduce modulo `ℓⁿ` to
-the traces of the operators of `θ̄_n` with coefficients `𝒪_E ⧸ ℓⁿ`
+reduction of `θ` (`ProEtale.CondensedRing.PadicIntegersRingObj.etaleReductionFrobenius`). This
+file proves that the traces of the operators of `θ` reduce modulo `ℓⁿ` to the traces of the
+operators of `θ̄_n` with coefficients `𝒪_E ⧸ ℓⁿ`
 (`ProEtale.CondensedRing.PadicIntegersRingObj.trace_reduction`): both for the operator
 `T_{c_m}(θ_m)` on `RΓ_c(X, K)` and for the stalk maps `θ_{m,x}` at the fixed points of `Φ_m`.
-
-## Main results
-
-- `ProEtale.CondensedRing.PadicIntegersRingObj.etaleReductionFrobenius`: the reduction
-  `θ̄_n : LΦ^* K_n ⟶ K_n`.
-- `ProEtale.CondensedRing.PadicIntegersRingObj.trace_reduction`: the reductions of the integral
-  traces.
 
 ## Implementation details
 
@@ -38,6 +30,13 @@ traces with coefficients `𝒪_E ⧸ ℓⁿ` are endomorphisms of the unit of `D
 scalars of `𝒪_E ⧸ ℓⁿ`. The reduction is taken modulo `ℓⁿ`, as for
 `ProEtale.CondensedRing.etaleReduction`, rather than modulo `π_E^n`; the two families of ideals
 are cofinal.
+
+Both traces are transported along the reduction on the point
+(`ProEtale.CondensedRing.PadicIntegersRingObj.trace_eq_algebraMap_of_pointReduction`): for the
+global operator through
+`ProEtale.CondensedRing.PadicIntegersRingObj.exists_pointReduction_map_frobeniusCompactOperator`,
+and for the stalk maps through
+`ProEtale.CondensedRing.PadicIntegersRingObj.pointReduction_map_graphStalkMap`.
 
 -/
 
@@ -57,21 +56,51 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).
   [Fact (ringChar k ≠ ℓ)] (E : PadicAlgCl.FiniteIntermediateField ℓ) (n : ℕ)
   {X : Over (Spec (.of k))} [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom]
 
-/-- The reduction `𝒪_E →+* 𝒪_E ⧸ ℓⁿ`, with values in the universe-lifted coefficient ring of the
-étale reduction. -/
-noncomputable def integersModPowCoeffMk : integers ℓ E.1 →+* integersModPowCoeff.{u} ℓ E.1 n :=
-  ULift.ringEquiv.symm.toRingHom.comp (integersModPowMk ℓ E.1 n)
-
-/-- The reduction `θ̄_n : LΦ^* K_n ⟶ K_n` modulo `ℓⁿ` of a morphism `θ : LΦ^* K ⟶ K` of bounded
-constructible `𝒪_E`-complexes, read on the small étale site. -/
-noncomputable def etaleReductionFrobenius {Φ : X ⟶ X}
-    {K : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧}
-    (θ : (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ Φ).obj K ⟶ K) :
-    L(Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n)) Φ.left).obj
-        ((etaleReduction ℓ E.1 n X).obj K) ⟶ (etaleReduction ℓ E.1 n X).obj K :=
-  (etaleReductionUpperStarIso ℓ E.1 n Φ).inv.app K ≫ (etaleReduction ℓ E.1 n X).map θ
-
 attribute [local instance] boundedConstructibleBraiding DerivedCategory.braidedCategory'
+
+/-- The global part of `trace_reduction`. -/
+private lemma trace_reduction_global [IsSepClosed k] {Φ : X ⟶ X} [IsProper Φ.left]
+    (K : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧)
+    (θ : (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ Φ).obj K ⟶ K)
+    (m : ℕ) [HasRightDual ((boundedConstructibleLowerShriek ℓ E.1 (toPoint X)).obj K)]
+    [HasRightDual ((Etale.compactlySupportedGlobalSections
+      (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n)) X.hom).obj
+        ((etaleReduction ℓ E.1 n X).obj K))] :
+    ∃ a : integers ℓ E.1,
+      trace (frobeniusCompactOperator ℓ E.1 θ m) = (integersUnitEndRingHom ℓ k E a).asHom ∧
+      trace (Etale.frobeniusCompactOperator (integersModPowCoeff.{u} ℓ E.1 n) Φ.left (Over.w Φ)
+        (etaleReductionFrobenius ℓ E n θ) m) =
+        (algebraMap (integersModPowCoeff.{u} ℓ E.1 n)
+          (End (𝟙_ (DerivedCategory (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n)))))
+          (integersModPowCoeffMk ℓ E n a)).asHom := by
+  obtain ⟨e, he⟩ := exists_pointReduction_map_frobeniusCompactOperator ℓ E n K θ m
+  exact exists_trace_eq_and_trace_eq_of_pointReduction ℓ E n _ _ e he
+
+/-- The local part of `trace_reduction`. -/
+private lemma trace_reduction_stalk [IsSepClosed k] {Φ : X ⟶ X}
+    (K : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧)
+    (θ : (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ Φ).obj K ⟶ K)
+    (m : ℕ) (x : FixedPoint Φ m)
+    [HasRightDual ((boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ x.1).obj
+      K)]
+    [HasRightDual
+      ((Etale.rightDerivedGlobalSections (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n))
+        (point k).left).obj
+          ((L(Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n)) x.1.left)).obj
+            ((etaleReduction ℓ E.1 n X).obj K)))] :
+    ∃ a : integers ℓ E.1,
+      trace (graphStalkMap K (frobeniusIterate Φ m) (frobeniusCoefficientIterate θ m) x.1
+        x.2) = (integersUnitEndRingHom ℓ k E a).asHom ∧
+      trace (Etale.frobeniusStalkMap (x := x.1.left) (h := ProEtale.iterateHom Φ.left m)
+        (by rw [ProEtale.iterateHom, ← frobeniusIterate_left, ← Over.comp_left, x.2])
+        (Etale.weilDatumIterate (etaleReductionFrobenius ℓ E n θ) m)) =
+        (algebraMap (integersModPowCoeff.{u} ℓ E.1 n)
+          (End (𝟙_ (DerivedCategory (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n)))))
+          (integersModPowCoeffMk ℓ E n a)).asHom := by
+  exact exists_trace_eq_and_trace_eq_of_pointReduction ℓ E n _ _
+    ((Etale.rightDerivedGlobalSections (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n))
+      (point k).left).mapIso ((etaleReductionUpperStarIso ℓ E.1 n x.1).app K))
+    (pointReduction_map_graphStalkMap ℓ E n θ m x)
 
 /-- **The integral traces reduce to the traces modulo `ℓⁿ`**: for a proper endomorphism `Φ`,
 an integral Frobenius correspondence `θ : LΦ^* K ⟶ K` and `m, n ∈ ℕ`, the trace of the operator
@@ -109,6 +138,6 @@ theorem trace_reduction [IsSepClosed k] {Φ : X ⟶ X} [IsProper Φ.left]
         (algebraMap (integersModPowCoeff.{u} ℓ E.1 n)
           (End (𝟙_ (DerivedCategory (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E.1 n)))))
           (integersModPowCoeffMk ℓ E n a)).asHom := by
-  sorry
+  exact ⟨trace_reduction_global ℓ E n K θ m, fun x ↦ trace_reduction_stalk ℓ E n K θ m x⟩
 
 end AlgebraicGeometry.ProEtale.CondensedRing.PadicIntegersRingObj
