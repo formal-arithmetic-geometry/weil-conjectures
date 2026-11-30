@@ -1,0 +1,5 @@
+# Round 14 reduced data
+
+This directory contains the new measurements and focused probes cited by `../EXPERIMENTS-SDT-OCR.md`. Labels: original `ocr-source.err`; original-proof `ensureHasType` hook `ocr-source-hook.lean`, `ocr-hook.out`; exact operand and declaration audits `ocr-args.*`, `ocr-paths.*`, `ocr-decls.*`; instance-search traces `ocr-trace-*.out`, `ocr-bridge-trace.out`, `ocr-adapter-*-trace.out`; direct replays `ocr-ensure.*`, `ocr-root.*`; Kernel events `ocr-kernel-*.jsonl`; controls `ocr-def-*`, `ocr-g*`, `ocr-wrapper-control.*`. Full raw expression hashes are in `SHA256-RAW.txt`. [S]
+
+Each probe source is preserved where available, along with all 42 raw original argument expressions. The raw full proposition expressions and complete uncapped Kernel logs exceed the per-file reduced-data limit and remain in disposable scratch; the selected events retain their event IDs. The unchanged source and the instrumented source hook are distinct runs. All reported times are new round-14 measurements, not historical baseline numbers. [O,H,K,S]
