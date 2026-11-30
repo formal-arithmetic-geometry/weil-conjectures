@@ -17304,6 +17304,7 @@ public import WeilConjectures.EtaleCohomology.Purity.Smooth.KummerRelativeBaseCh
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.NestedSectionPurity
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.Normalization
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.Orientation
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.OrientationComposition
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.OrientationGeometricPoint
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ProjectiveLineClass
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ProjectiveLineCohomology

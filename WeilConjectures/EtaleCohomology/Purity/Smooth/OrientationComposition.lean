@@ -1,0 +1,471 @@
+/-
+Copyright (c) 2026 Claude. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Claude
+-/
+module
+
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.SectionInvariantComp
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.CompositionBaseChange
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.SectionTwistShiftTransport
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.DiagonalPasteHoriz
+
+@[expose] public section
+
+universe u
+
+open CategoryTheory Limits MonoidalCategory
+
+open scoped CategoryTheory.Functor
+
+namespace AlgebraicGeometry.Etale
+
+section Geometry
+
+variable {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z)
+
+/-- `X ×_Z X ⟶ X ×_Z Y`. -/
+noncomputable abbrev compPullbackMap : pullback (f ≫ g) (f ≫ g) ⟶ pullback (f ≫ g) g :=
+  pullback.map (f ≫ g) (f ≫ g) (f ≫ g) g (𝟙 X) f (𝟙 Z) (by simp) (by simp)
+
+/-- `X ×_Y X ⟶ X ×_Z X`. -/
+noncomputable abbrev pullbackMapComp : pullback f f ⟶ pullback (f ≫ g) (f ≫ g) :=
+  pullback.map f f (f ≫ g) (f ≫ g) (𝟙 X) (𝟙 X) g (by simp) (by simp)
+
+lemma isPullback_compPullbackMap :
+    IsPullback (pullback.snd (f ≫ g) (f ≫ g)) (compPullbackMap f g) f
+      (pullback.snd (f ≫ g) g) :=
+  IsPullback.of_bot (by simpa using (IsPullback.of_hasPullback (f ≫ g) (f ≫ g)).flip)
+    (by simp) (IsPullback.of_hasPullback (f ≫ g) g).flip
+
+lemma compPullbackMap_fst : compPullbackMap f g ≫ pullback.fst (f ≫ g) g =
+    pullback.fst (f ≫ g) (f ≫ g) := by simp
+
+lemma isPullback_pullbackMapComp :
+    IsPullback (pullbackMapComp f g) (pullback.fst f f) (compPullbackMap f g)
+      (pullback.lift (𝟙 X) f (by simp) : X ⟶ pullback (f ≫ g) g) :=
+  IsPullback.of_right (by simpa using (IsPullback.of_hasPullback f f).flip)
+    (by ext <;> simp) (isPullback_compPullbackMap f g)
+
+end Geometry
+
+end AlgebraicGeometry.Etale
+
+namespace AlgebraicGeometry.Etale
+
+open Scheme
+
+attribute [local instance high] SymmetricCategory.toBraidedCategory
+attribute [local instance] DerivedCategory.braidedCategory'
+
+section Formal
+
+variable {Λ : Type (u + 1)} [CommRing Λ] [Finite Λ]
+
+/-- The base change map of dualizing complexes along an equality of the base-changed morphism. -/
+lemma dualizingComplexBaseChangeMap_congr {X Y X' Y' : Scheme.{u}} {f : X ⟶ Y} {g : Y' ⟶ Y}
+    {f₁ f₂ : X' ⟶ Y'} {g' : X' ⟶ X} (h : f₁ = f₂) (sq₁ : IsPullback g' f₁ f g)
+    (sq₂ : IsPullback g' f₂ f g) [HasCompactification f] [HasCompactification f₁]
+    [HasCompactification f₂] [QuasiCompact f₁] [QuasiCompact f₂] :
+    dualizingComplexBaseChangeMap Λ sq₁ ≫ eqToHom (by subst h; rfl) =
+      dualizingComplexBaseChangeMap Λ sq₂ := by
+  subst h
+  simp
+
+variable [HasTateTwist Λ]
+
+/-- The dualizing complex along an equality of morphisms. -/
+lemma dualizingComplex_congr {X Y : Scheme.{u}} {f₁ f₂ : X ⟶ Y} (h : f₁ = f₂)
+    [HasCompactification f₁] [HasCompactification f₂] :
+    dualizingComplex Λ f₁ = dualizingComplex Λ f₂ := by
+  subst h
+  rfl
+
+/-- **Base change of the composition of the canonical tensor maps**: for stacked cartesian squares
+`sqf` and `sqg`, the base change of `ω_f ⊗ᴸ Lf^* ω_g ⟶ Rf^! ω_g ≅ ω_{f ≫ g}` is the corresponding
+map of the base-changed morphisms. -/
+theorem dualizingComplexTensorMap_comp_baseChange
+    {X Y Z P Q : Scheme.{u}} {f : X ⟶ Y} {g : Y ⟶ Z} {gQ : Q ⟶ X} {q₂ : Q ⟶ Y}
+    {fP : P ⟶ Q} {p₂ : P ⟶ X} (sqf : IsPullback p₂ fP f q₂) (sqg : IsPullback q₂ gQ g (f ≫ g))
+    (sqgf : IsPullback p₂ (fP ≫ gQ) (f ≫ g) (f ≫ g))
+    [QuasiCompact f] [QuasiCompact (f ≫ g)] [QuasiCompact fP] [QuasiCompact gQ]
+    [QuasiCompact (fP ≫ gQ)] [HasCompactification f] [HasCompactification g]
+    [HasCompactification (f ≫ g)] [HasCompactification fP] [HasCompactification gQ]
+    [HasCompactification (fP ≫ gQ)] :
+    (L((p₂)^*[ModuleCat.{u + 1} Λ])).map (dualizingComplexTensorMap Λ f (dualizingComplex Λ g) ≫
+        (rightDerivedUpperShriekCompIsoOfLowerShriek Λ f g
+          (rightDerivedLowerShriekCompIso Λ f g)).hom.app (𝟙_ _)) ≫
+      dualizingComplexBaseChangeMap Λ sqgf =
+    (leftDerivedUpperStarTensorIso _ p₂ _ _).hom ≫
+      (dualizingComplexBaseChangeMap Λ sqf ⊗ₘ
+        (derivedSquareUpperStarIsoInvApp _ sqf.toCommSq _ ≫
+          (L((fP)^*[ModuleCat.{u + 1} Λ])).map (dualizingComplexBaseChangeMap Λ sqg))) ≫
+      dualizingComplexTensorMap Λ fP (dualizingComplex Λ gQ) ≫
+      (rightDerivedUpperShriekCompIsoOfLowerShriek Λ fP gQ
+        (rightDerivedLowerShriekCompIso Λ fP gQ)).hom.app (𝟙_ _) := by
+  sorry
+
+section Diagonal
+
+variable {X Y Z P Q Pt Y₂ : Scheme.{u}} {f : X ⟶ Y} {g : Y ⟶ Z}
+  {gQ : Q ⟶ X} {q₂ : Q ⟶ Y} {fP : P ⟶ Q} {p₂ : P ⟶ X}
+  (sqf : IsPullback p₂ fP f q₂) (sqg : IsPullback q₂ gQ g (f ≫ g))
+  (sqgf : IsPullback p₂ (fP ≫ gQ) (f ≫ g) (f ≫ g))
+  {t : X ⟶ Q} (htq : t ≫ q₂ = f) {x : X ⟶ P} (hxt : x ≫ fP = t) (hxp : x ≫ p₂ = 𝟙 X)
+  {j : Pt ⟶ P} {ft : Pt ⟶ X} (sq : IsPullback j ft fP t) {pf : Pt ⟶ X} (hpf : j ≫ p₂ = pf)
+  (sqθf : IsPullback pf ft f f) {x' : X ⟶ Pt} (hx'j : x' ≫ j = x) (hx'p : x' ≫ pf = 𝟙 X)
+  {p₁g p₂g : Y₂ ⟶ Y} (sqθg : IsPullback p₂g p₁g g g) {Δg : Y ⟶ Y₂} (hΔ : Δg ≫ p₂g = 𝟙 Y)
+  {m : Q ⟶ Y₂} (sqm : IsPullback m gQ p₁g f) (hm : m ≫ p₂g = q₂) (hsq : IsPullback f t Δg m)
+  [QuasiCompact f] [QuasiCompact (f ≫ g)] [QuasiCompact fP] [QuasiCompact gQ]
+  [QuasiCompact (fP ≫ gQ)] [QuasiCompact ft] [QuasiCompact p₁g]
+  [HasCompactification f] [HasCompactification g] [HasCompactification (f ≫ g)]
+  [HasCompactification fP] [HasCompactification gQ] [HasCompactification (fP ≫ gQ)]
+  [HasCompactification ft] [HasCompactification p₁g]
+
+include hpf in
+/-- The `f`-part of `AlgebraicGeometry.Etale.dualizingComplexTensorMap_comp_diagonal`. -/
+lemma dualizingComplexBaseChangeMap_diagonal_fst
+    [IsIso (dualizingComplexBaseChangeMap Λ sq)] [IsIso (dualizingComplexBaseChangeMap Λ sqf)]
+    [IsIso (dualizingComplexBaseChangeMap Λ sqθf)] :
+    (leftDerivedUpperStarComp _ x' j x hx'j.symm).inv.app (dualizingComplex Λ fP) ≫
+      (L((x)^*[ModuleCat.{u + 1} Λ])).map (inv (dualizingComplexBaseChangeMap Λ sqf)) ≫
+      (leftDerivedUpperStarCompSectionIso _ x p₂ hxp).hom.app (dualizingComplex Λ f) =
+    (L((x')^*[ModuleCat.{u + 1} Λ])).map (dualizingComplexBaseChangeMap Λ sq) ≫
+      (L((x')^*[ModuleCat.{u + 1} Λ])).map (inv (dualizingComplexBaseChangeMap Λ sqθf)) ≫
+      (leftDerivedUpperStarCompSectionIso _ x' pf hx'p).hom.app (dualizingComplex Λ f) := by
+  sorry
+
+include htq hm in
+/-- The `g`-part of `AlgebraicGeometry.Etale.dualizingComplexTensorMap_comp_diagonal`. -/
+lemma dualizingComplexBaseChangeMap_diagonal_snd
+    [IsIso (dualizingComplexBaseChangeMap Λ sqg)] [IsIso (dualizingComplexBaseChangeMap Λ sqm)]
+    [IsIso (dualizingComplexBaseChangeMap Λ sqθg)] :
+    (leftDerivedUpperStarComp _ x fP t hxt.symm).hom.app (dualizingComplex Λ gQ) ≫
+      (L((x)^*[ModuleCat.{u + 1} Λ])).map ((L((fP)^*[ModuleCat.{u + 1} Λ])).map
+        (inv (dualizingComplexBaseChangeMap Λ sqg))) ≫
+      (L((x)^*[ModuleCat.{u + 1} Λ])).map
+        ((derivedSquareUpperStarIso _ sqf.toCommSq).hom.app (dualizingComplex Λ g)) ≫
+      (leftDerivedUpperStarCompSectionIso _ x p₂ hxp).hom.app
+        ((L((f)^*[ModuleCat.{u + 1} Λ])).obj (dualizingComplex Λ g)) =
+    (L((t)^*[ModuleCat.{u + 1} Λ])).map (inv (dualizingComplexBaseChangeMap Λ sqm)) ≫
+      (derivedSquareUpperStarIso _ hsq.toCommSq).hom.app (dualizingComplex Λ p₁g) ≫
+      (L((f)^*[ModuleCat.{u + 1} Λ])).map
+        ((L((Δg)^*[ModuleCat.{u + 1} Λ])).map (inv (dualizingComplexBaseChangeMap Λ sqθg)) ≫
+          (leftDerivedUpperStarCompSectionIso _ Δg p₂g hΔ).hom.app (dualizingComplex Λ g)) := by
+  sorry
+
+include htq hpf hm in
+/-- **The composition tensor map along the diagonal**: pulled back along the diagonal section
+`x` of `X ×_Z X ⟶ X`, the composition tensor map of the base changes of `f` and `g` is that of
+`f` and `g`, through the identifications of the section invariants with the dualizing
+complexes. -/
+theorem dualizingComplexTensorMap_comp_diagonal
+    [IsIso (dualizingComplexBaseChangeMap Λ sq)] [IsIso (dualizingComplexBaseChangeMap Λ sqf)]
+    [IsIso (dualizingComplexBaseChangeMap Λ sqg)] [IsIso (dualizingComplexBaseChangeMap Λ sqgf)]
+    [IsIso (dualizingComplexBaseChangeMap Λ sqθf)] [IsIso (dualizingComplexBaseChangeMap Λ sqm)]
+    [IsIso (dualizingComplexBaseChangeMap Λ sqθg)] :
+    (((L((x')^*[ModuleCat.{u + 1} Λ])).map (inv (dualizingComplexBaseChangeMap Λ sq)) ≫
+        (leftDerivedUpperStarComp _ x' j x hx'j.symm).inv.app (dualizingComplex Λ fP)) ⊗ₘ
+      (leftDerivedUpperStarComp _ x fP t hxt.symm).hom.app (dualizingComplex Λ gQ)) ≫
+      (leftDerivedUpperStarTensorIso _ x _ _).inv ≫
+      (L((x)^*[ModuleCat.{u + 1} Λ])).map
+        (dualizingComplexTensorMap Λ fP (dualizingComplex Λ gQ) ≫
+          (rightDerivedUpperShriekCompIsoOfLowerShriek Λ fP gQ
+            (rightDerivedLowerShriekCompIso Λ fP gQ)).hom.app (𝟙_ _)) ≫
+      (L((x)^*[ModuleCat.{u + 1} Λ])).map (asIso (dualizingComplexBaseChangeMap Λ sqgf)).inv ≫
+      (leftDerivedUpperStarCompSectionIso _ x p₂ hxp).hom.app (dualizingComplex Λ (f ≫ g)) =
+    (((L((x')^*[ModuleCat.{u + 1} Λ])).map (inv (dualizingComplexBaseChangeMap Λ sqθf)) ≫
+        (leftDerivedUpperStarCompSectionIso _ x' pf hx'p).hom.app (dualizingComplex Λ f)) ⊗ₘ
+      ((L((t)^*[ModuleCat.{u + 1} Λ])).map (inv (dualizingComplexBaseChangeMap Λ sqm)) ≫
+        (derivedSquareUpperStarIso _ hsq.toCommSq).hom.app (dualizingComplex Λ p₁g) ≫
+        (L((f)^*[ModuleCat.{u + 1} Λ])).map
+          ((L((Δg)^*[ModuleCat.{u + 1} Λ])).map (inv (dualizingComplexBaseChangeMap Λ sqθg)) ≫
+            (leftDerivedUpperStarCompSectionIso _ Δg p₂g hΔ).hom.app (dualizingComplex Λ g)))) ≫
+      dualizingComplexTensorMap Λ f (dualizingComplex Λ g) ≫
+      (rightDerivedUpperShriekCompIsoOfLowerShriek Λ f g
+        (rightDerivedLowerShriekCompIso Λ f g)).hom.app (𝟙_ _) := by
+  sorry
+
+end Diagonal
+
+end Formal
+
+/-- Inverting an equation `a ≫ b = s ≫ v ≫ w` between composites of isomorphisms. -/
+private lemma inv_comp_inv_eq_of_hom_comp_hom_eq {C : Type*} [Category* C] {A B D E F : C}
+    (a : A ≅ B) (b : B ≅ D) (s : A ≅ E) (v : E ≅ F) (w : F ≅ D)
+    (h : a.hom ≫ b.hom = s.hom ≫ v.hom ≫ w.hom) : b.inv ≫ a.inv = w.inv ≫ v.inv ≫ s.inv := by
+  rw [← cancel_epi (a.hom ≫ b.hom)]
+  conv_rhs => rw [h]
+  simp
+
+section Orientation
+
+variable (Λ : Type (u + 1)) [CommRing Λ] [Finite Λ] [HasKummerClass Λ]
+  [HasKummerClass.IsNormalized Λ]
+
+/-- The section invariant isomorphism `𝒞(g, s) ≅ Λ_B(c)[2c]` does not depend on the structure
+morphism of `B` to a field. -/
+theorem sectionInvariantTwistShiftIsoOfSection_eq {V B : Scheme.{u}} (c : ℕ) (g : V ⟶ B)
+    [SmoothOfRelativeDimension c g] [HasCompactification g] (s : B ⟶ V) [IsClosedImmersion s]
+    (hs : s ≫ g = 𝟙 B) {k k' : Type u} [Field k] [Field k'] (aB : B ⟶ Spec (.of k))
+    [IsSeparated aB] [LocallyOfFiniteType aB] (aB' : B ⟶ Spec (.of k')) [IsSeparated aB']
+    [LocallyOfFiniteType aB'] [HasInvertibleExponent Λ V] :
+    sectionInvariantTwistShiftIsoOfSection Λ c g s hs aB =
+      sectionInvariantTwistShiftIsoOfSection Λ c g s hs aB' := by
+  simp only [sectionInvariantTwistShiftIsoOfSection, rightDerivedUpperShriekTateObjectIsoOfSection,
+    thomFundamentalClassMap]
+  have := SmoothOfRelativeDimension.smooth c g
+  simp only [thomFundamentalClass_eq Λ _ _ (g ≫ aB) (g ≫ aB')]
+
+/-- The section invariant isomorphism along an equality of smooth morphisms. -/
+lemma sectionInvariantTwistShiftIsoOfSection_congr {V B : Scheme.{u}} (c : ℕ) {g₁ g₂ : V ⟶ B}
+    (h : g₁ = g₂) [SmoothOfRelativeDimension c g₁] [SmoothOfRelativeDimension c g₂]
+    [HasCompactification g₁] [HasCompactification g₂] (s : B ⟶ V) [IsClosedImmersion s]
+    (hs₁ : s ≫ g₁ = 𝟙 B) (hs₂ : s ≫ g₂ = 𝟙 B) {k : Type u} [Field k] (aB : B ⟶ Spec (.of k))
+    [IsSeparated aB] [LocallyOfFiniteType aB] [HasInvertibleExponent Λ V] :
+    (sectionInvariantTwistShiftIsoOfSection Λ c g₁ s hs₁ aB).inv ≫
+        eqToHom (by subst h; rfl) =
+      (sectionInvariantTwistShiftIsoOfSection Λ c g₂ s hs₂ aB).inv := by
+  subst h
+  simp
+
+section Nested
+
+variable {B Q P Pt : Scheme.{u}} (d e : ℕ)
+  (g : Q ⟶ B) [SmoothOfRelativeDimension e g] [HasCompactification g]
+  (t : B ⟶ Q) [IsClosedImmersion t] (ht : t ≫ g = 𝟙 B)
+  (f : P ⟶ Q) [SmoothOfRelativeDimension d f] [HasCompactification f] [QuasiCompact f]
+  [HasCompactification (f ≫ g)] [SmoothOfRelativeDimension (d + e) (f ≫ g)]
+  [QuasiCompact (f ≫ g)]
+  (x : B ⟶ P) [IsClosedImmersion x] (hx : x ≫ f ≫ g = 𝟙 B)
+  (j : Pt ⟶ P) (ft : Pt ⟶ B) (sq : IsPullback j ft f t) [IsClosedImmersion j]
+  [SmoothOfRelativeDimension d ft] [HasCompactification ft] [QuasiCompact ft]
+  (x' : B ⟶ Pt) [IsClosedImmersion x'] (hx' : x' ≫ ft = 𝟙 B) (hx'j : x' ≫ j = x)
+  {k : Type u} [Field k] (aB : B ⟶ Spec (.of k)) [IsSeparated aB] [LocallyOfFiniteType aB]
+  [HasInvertibleExponent Λ P] [HasInvertibleExponent Λ Pt] [HasInvertibleExponent Λ Q]
+  [QuasiSeparatedSpace Q]
+
+/-- **Nested purity for sections.** The purity isomorphism `Rx^!(Λ(d + e)[2(d + e)]) ≅ Λ_B` of the
+section `x` of `f ≫ g` is the product of the purity isomorphism of the section `x'` of the base
+change `f_t` of `f` along `t` and of the base change along `f` of the purity isomorphism of `t`:
+the fundamental class of `x` is the cup product of those of `x'` and of `t`. -/
+theorem rightDerivedUpperShriekTateObjectIsoOfSection_comp :
+    (rightDerivedUpperShriekTateObjectIsoOfSection Λ (d + e) (f ≫ g) x hx aB).inv =
+      ((rightDerivedUpperShriekTateObjectIsoOfSection Λ d ft x' hx' aB).inv ≫
+        (R(x')^![Λ]).map (leftDerivedUpperStarTateShiftIso Λ j d).inv ≫
+        (R(x')^![Λ]).map (classTensorMap (fun M N ↦ rightDerivedUpperShriekTensorMap j M N)
+          (exceptionalBaseChangeClass Λ t f j ft sq
+            (rightDerivedUpperShriekTateObjectIsoOfSection Λ e g t ht aB).inv)
+          ((tateObject Λ P d)⟦2 * (d : ℤ)⟧)) ≫
+        (rightDerivedUpperShriekIsoCompOfEq x' j x hx'j).inv.app _) ≫
+        (R(x)^![Λ]).map (tateShiftBaseChangeAddIso Λ d e f).hom := by
+  sorry
+
+/-- **Nested sections and the composition isomorphisms.** The isomorphism `Rx^! ω_{f ≫ g} ≅ Λ_B`
+of the section `x` of `f ≫ g` (`AlgebraicGeometry.Etale.rightDerivedUpperShriekDualizingComplexIsoOfCompEqId`)
+is the product of that of the section `x'` of `f_t` and of the base change along `f` of that of
+`t`, through `ω_{f ≫ g} ≅ Lf^* ω_g ⊗ᴸ ω_f`
+(`AlgebraicGeometry.Etale.dualizingComplexCompTensorIso`). -/
+theorem rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_comp :
+    (rightDerivedUpperShriekDualizingComplexIsoOfCompEqId Λ (f ≫ g) x hx).inv =
+      ((rightDerivedUpperShriekDualizingComplexIsoOfCompEqId Λ ft x' hx').inv ≫
+        (R(x')^![Λ]).map (dualizingComplexBaseChangeIsoOfSmooth Λ sq d).inv ≫
+        (R(x')^![Λ]).map (classTensorMap (fun M N ↦ rightDerivedUpperShriekTensorMap j M N)
+          (exceptionalBaseChangeClass Λ t f j ft sq
+            (rightDerivedUpperShriekDualizingComplexIsoOfCompEqId Λ g t ht).inv)
+          (dualizingComplex Λ f)) ≫
+        (rightDerivedUpperShriekIsoCompOfEq x' j x hx'j).inv.app _) ≫
+        (R(x)^![Λ]).map (dualizingComplexCompTensorIso Λ d g f).hom := by
+  sorry
+
+end Nested
+
+section Main
+
+variable {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) (d e : ℕ)
+  [SmoothOfRelativeDimension d f] [SmoothOfRelativeDimension e g] [IsSeparated f] [IsSeparated g]
+  [HasCompactification f] [HasCompactification g] [HasCompactification (f ≫ g)]
+  [QuasiCompact (f ≫ g)] [HasInvertibleExponent Λ X] [HasInvertibleExponent Λ Y]
+  {k : Type u} [Field k] (aY : Y ⟶ Spec (.of k)) [IsSeparated aY] [LocallyOfFiniteType aY]
+  (aZ : Z ⟶ Spec (.of k)) [IsSeparated aZ] [LocallyOfFiniteType aZ]
+
+/-- **Compatibility of the canonical orientations with composition**, finite coefficients. The
+inverse of the canonical orientation `θ_{f ≫ g} : ω_{f ≫ g} ≅ Λ_X(d + e)[2d + 2e]`
+(`AlgebraicGeometry.Etale.dualizingComplexTwistShiftIso`) is the composite
+
+`Λ_X(d + e)[2d + 2e] ≅ Λ_X(d)[2d] ⊗ᴸ Λ_X(e)[2e] ⟶ ω_f ⊗ᴸ Lf^* ω_g ⟶ Rf^! ω_g ≅ ω_{f ≫ g}`
+
+of the tensor product of `θ_f⁻¹` and of the pullback of `θ_g⁻¹`, of the canonical tensor map
+`θ_{f, ω_g}` (`AlgebraicGeometry.Etale.dualizingComplexTensorMap`) and of the composition
+isomorphism `Rf^! Rg^! ≅ R(f ≫ g)^!` conjugate to
+`AlgebraicGeometry.Etale.rightDerivedLowerShriekCompIso`. -/
+theorem dualizingComplexTwistShiftIso_comp :
+    (dualizingComplexTwistShiftIso Λ (f ≫ g) (d + e) aZ).inv =
+      (eqToHom (by rw [add_comm]) :
+        (twistShift Λ X ((d : ℤ) + e)).obj (constantComplex Λ X) ⟶
+          (twistShift Λ X ((e : ℤ) + d)).obj (constantComplex Λ X)) ≫
+        (twistShiftTwistShiftIso Λ X e d (constantComplex Λ X)).inv ≫
+        (twistShiftObjIso Λ X d ((twistShift Λ X e).obj (constantComplex Λ X))).hom ≫
+        (β_ _ _).hom ≫
+        ((dualizingComplexTwistShiftIso Λ f d aY).inv ⊗ₘ
+          ((twistShiftConstantComplexBaseChangeIso Λ f e).inv ≫
+            (L((f)^*[ModuleCat.{u + 1} Λ])).map (dualizingComplexTwistShiftIso Λ g e aZ).inv)) ≫
+        (dualizingComplexTensorMap Λ f (dualizingComplex Λ g) :
+          _ ⟶ (R(f)^![Λ]).obj ((R(g)^![Λ]).obj (𝟙_ _))) ≫
+        (rightDerivedUpperShriekCompIsoOfLowerShriek Λ f g
+          (rightDerivedLowerShriekCompIso Λ f g)).hom.app (𝟙_ _) := by
+  have : QuasiCompact f := HasCompactification.quasiCompact_of_locallyOfFiniteType f aY
+  have : QuasiCompact g := HasCompactification.quasiCompact_of_locallyOfFiniteType g aZ
+  have : QuasiSeparatedSpace Z := quasiSeparatedSpace_of_quasiSeparated aZ
+  have : QuasiSeparatedSpace Y := quasiSeparatedSpace_of_quasiSeparated aY
+  have : QuasiSeparatedSpace X := quasiSeparatedSpace_of_quasiSeparated (f ≫ aY)
+  have := quasiSeparatedSpace_of_quasiSeparated (pullback.fst (f ≫ g) g ≫ f ≫ aY)
+  have : HasInvertibleExponent Λ (pullback (f ≫ g) g) := .of_hom (pullback.fst (f ≫ g) g)
+  have : HasInvertibleExponent Λ (pullback (f ≫ g) (f ≫ g)) :=
+    .of_hom (pullback.fst (f ≫ g) (f ≫ g))
+  have : HasInvertibleExponent Λ (pullback f f) := .of_hom (pullback.fst f f)
+  have : HasInvertibleExponent Λ (pullback g g) := .of_hom (pullback.fst g g)
+  have : SmoothOfRelativeDimension d (compPullbackMap f g) :=
+    MorphismProperty.of_isPullback (isPullback_compPullbackMap f g) ‹_›
+  have : HasCompactification (compPullbackMap f g) :=
+    HasCompactification.of_isPullback (isPullback_compPullbackMap f g)
+  have : QuasiCompact (compPullbackMap f g) :=
+    MorphismProperty.of_isPullback (isPullback_compPullbackMap f g) ‹_›
+  have : HasCompactification (compPullbackMap f g ≫ pullback.fst (f ≫ g) g) :=
+    HasCompactification.of_eq (compPullbackMap_fst f g).symm
+  have : IsClosedImmersion (pullbackMapComp f g) :=
+    MorphismProperty.of_isPullback (isPullback_pullbackMapComp f g).flip inferInstance
+  have key := sectionInvariantTwistShiftIsoOfSection_comp' (Λ := Λ) d e (pullback.fst (f ≫ g) g)
+    (pullback.lift (𝟙 X) f (Category.id_comp _) : X ⟶ pullback (f ≫ g) g)
+    (pullback.lift_fst _ _ _) (compPullbackMap f g)
+    (pullback.diagonal (f ≫ g)) (by simp) (pullbackMapComp f g) (pullback.fst f f)
+    (isPullback_pullbackMapComp f g) (pullback.diagonal f) (pullback.diagonal_fst f)
+    (by ext <;> simp) ((f ≫ g) ≫ aZ) (by ext <;> simp)
+    (rightDerivedUpperShriekTateObjectIsoOfSection_comp ..)
+    (rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_comp ..)
+  have hbc := sectionInvariantTwistShiftIsoOfSection_baseChange Λ e (pullback.fst g g)
+    (pullback.diagonal g) (pullback.diagonal_fst g) (pullback.fst (f ≫ g) g)
+    (pullback.lift (𝟙 X) f (Category.id_comp _) : X ⟶ pullback (f ≫ g) g)
+    (pullback.lift_fst _ _ _) _ (isPullback_graph_diagonal f g) (g ≫ aZ) ((f ≫ g) ≫ aZ)
+    (dualizingComplexBaseChangeIso Λ (isPullback_pullbackMap_fst f g) e)
+    (rightDerivedUpperShriekDualizingComplexIsoOfCompEqId_graph_baseChange f g Λ e)
+  have : IsIso (dualizingComplexBaseChangeMap Λ (isPullback_pullbackMapComp f g)) :=
+    (dualizingComplexBaseChangeIsoOfSmooth Λ (isPullback_pullbackMapComp f g) d).isIso_hom
+  have : IsIso (dualizingComplexBaseChangeMap Λ (isPullback_compPullbackMap f g)) :=
+    (dualizingComplexBaseChangeIsoOfSmooth Λ (isPullback_compPullbackMap f g) d).isIso_hom
+  have : IsIso (dualizingComplexBaseChangeMap Λ (IsPullback.of_hasPullback (f ≫ g) g).flip) :=
+    (dualizingComplexBaseChangeIsoOfSmooth Λ (IsPullback.of_hasPullback (f ≫ g) g).flip e).isIso_hom
+  have : IsIso (dualizingComplexBaseChangeMap Λ
+      ((isPullback_compPullbackMap f g).paste_vert (IsPullback.of_hasPullback (f ≫ g) g).flip)) :=
+    (dualizingComplexBaseChangeIsoOfSmooth Λ
+      ((isPullback_compPullbackMap f g).paste_vert (IsPullback.of_hasPullback (f ≫ g) g).flip)
+      (d + e)).isIso_hom
+  have : IsIso (dualizingComplexBaseChangeMap Λ (IsPullback.of_hasPullback f f).flip) :=
+    (dualizingComplexBaseChangeIsoOfSmooth Λ (IsPullback.of_hasPullback f f).flip d).isIso_hom
+  have : IsIso (dualizingComplexBaseChangeMap Λ (IsPullback.of_hasPullback g g).flip) :=
+    (dualizingComplexBaseChangeIsoOfSmooth Λ (IsPullback.of_hasPullback g g).flip e).isIso_hom
+  have : IsIso (dualizingComplexBaseChangeMap Λ (isPullback_pullbackMap_fst f g)) :=
+    (dualizingComplexBaseChangeIsoOfSmooth Λ (isPullback_pullbackMap_fst f g) e).isIso_hom
+  have hC := dualizingComplexTensorMap_comp_diagonal (Λ := Λ) (isPullback_compPullbackMap f g)
+    (IsPullback.of_hasPullback (f ≫ g) g).flip
+    ((isPullback_compPullbackMap f g).paste_vert (IsPullback.of_hasPullback (f ≫ g) g).flip)
+    (pullback.lift_snd _ _ _) (x := pullback.diagonal (f ≫ g)) (by ext <;> simp)
+    (pullback.diagonal_snd _) (isPullback_pullbackMapComp f g) (pf := pullback.snd f f)
+    (by simp) (IsPullback.of_hasPullback f f).flip (x' := pullback.diagonal f) (by ext <;> simp)
+    (pullback.diagonal_snd _) (IsPullback.of_hasPullback g g).flip (pullback.diagonal_snd _)
+    (isPullback_pullbackMap_fst f g) (by simp) (isPullback_graph_diagonal f g)
+  simp only [dualizingComplexTwistShiftIso, Iso.trans_inv, Iso.symm_inv]
+  rw [sectionInvariantTwistShiftIsoOfSection_eq Λ d (pullback.fst f f) (pullback.diagonal f) _
+    (f ≫ aY) ((f ≫ g) ≫ aZ),
+    ← sectionInvariantTwistShiftIsoOfSection_congr Λ (d + e) (compPullbackMap_fst f g) _
+      (by simp) (pullback.diagonal_fst _) ((f ≫ g) ≫ aZ), key]
+  simp only [derivedSquareUpperStarIsoInvApp] at hbc
+  have hbc' := inv_comp_inv_eq_of_hom_comp_hom_eq
+    ((L((f)^*[ModuleCat.{u + 1} Λ])).mapIso (sectionInvariantTwistShiftIsoOfSection Λ e
+      (pullback.fst g g) (pullback.diagonal g) (pullback.diagonal_fst g) (g ≫ aZ)))
+    (twistShiftConstantComplexBaseChangeIso Λ f e)
+    ((derivedSquareUpperStarIso _ (isPullback_graph_diagonal f g).toCommSq).app
+      (dualizingComplex Λ (pullback.fst g g))).symm
+    ((L(((pullback.lift (𝟙 X) f (Category.id_comp _) :
+      X ⟶ pullback (f ≫ g) g))^*[ModuleCat.{u + 1} Λ])).mapIso
+      (dualizingComplexBaseChangeIso Λ (isPullback_pullbackMap_fst f g) e))
+    (sectionInvariantTwistShiftIsoOfSection Λ e (pullback.fst (f ≫ g) g)
+      (pullback.lift (𝟙 X) f (Category.id_comp _) : X ⟶ pullback (f ≫ g) g)
+      (pullback.lift_fst _ _ _) ((f ≫ g) ≫ aZ)) hbc
+  simp only [Functor.mapIso_inv, Iso.symm_inv, Iso.app_hom] at hbc'
+  rw [Functor.map_comp (L((f)^*[ModuleCat.{u + 1} Λ]))]
+  simp only [reassoc_of% hbc']
+  have hv : (dualizingComplexBaseChangeIso Λ (isPullback_pullbackMap_fst f g) e).inv =
+      inv (dualizingComplexBaseChangeMap Λ (isPullback_pullbackMap_fst f g)) := by
+    refine IsIso.eq_inv_of_hom_inv_id ?_
+    rw [dualizingComplexBaseChangeMap_eq,
+      ← dualizingComplexBaseChangeIso_hom_eq Λ (isPullback_pullbackMap_fst f g) e, Iso.hom_inv_id]
+  have hP := dualizingComplexBaseChangeMap_congr (Λ := Λ) (compPullbackMap_fst f g)
+    ((isPullback_compPullbackMap f g).paste_vert (IsPullback.of_hasPullback (f ≫ g) g).flip)
+    (IsPullback.of_hasPullback (f ≫ g) (f ≫ g)).flip
+  have : IsIso (dualizingComplexBaseChangeMap Λ (IsPullback.of_hasPullback (f ≫ g) (f ≫ g)).flip) :=
+    (dualizingComplexBaseChangeIsoOfSmooth Λ (IsPullback.of_hasPullback (f ≫ g) (f ≫ g)).flip
+      (d + e)).isIso_hom
+  have hP' : eqToHom (show sectionInvariant Λ (compPullbackMap f g ≫ pullback.fst (f ≫ g) g)
+      (pullback.diagonal (f ≫ g)) = sectionInvariant Λ (pullback.fst (f ≫ g) (f ≫ g))
+        (pullback.diagonal (f ≫ g)) from
+      congrArg (L((pullback.diagonal (f ≫ g))^*[ModuleCat.{u + 1} Λ])).obj
+        (dualizingComplex_congr (Λ := Λ) (compPullbackMap_fst f g))) ≫
+      (L((pullback.diagonal (f ≫ g))^*[ModuleCat.{u + 1} Λ])).map
+        (inv (dualizingComplexBaseChangeMap Λ (IsPullback.of_hasPullback (f ≫ g) (f ≫ g)).flip)) =
+      (L((pullback.diagonal (f ≫ g))^*[ModuleCat.{u + 1} Λ])).map
+        (asIso (dualizingComplexBaseChangeMap Λ
+          ((isPullback_compPullbackMap f g).paste_vert
+            (IsPullback.of_hasPullback (f ≫ g) g).flip))).inv := by
+    have h0 : eqToHom (dualizingComplex_congr (Λ := Λ) (compPullbackMap_fst f g)) ≫
+        inv (dualizingComplexBaseChangeMap Λ (IsPullback.of_hasPullback (f ≫ g) (f ≫ g)).flip) =
+        (asIso (dualizingComplexBaseChangeMap Λ
+          ((isPullback_compPullbackMap f g).paste_vert
+            (IsPullback.of_hasPullback (f ≫ g) g).flip))).inv := by
+      rw [← cancel_epi (dualizingComplexBaseChangeMap Λ
+        ((isPullback_compPullbackMap f g).paste_vert (IsPullback.of_hasPullback (f ≫ g) g).flip)),
+        reassoc_of% hP]
+      simp
+    rw [← h0, Functor.map_comp, eqToHom_map]
+    rfl
+  have hDf : (sectionInvariantDiagonalIso Λ f d).hom =
+      (L((pullback.diagonal f)^*[ModuleCat.{u + 1} Λ])).map
+        (inv (dualizingComplexBaseChangeMap Λ (IsPullback.of_hasPullback f f).flip)) ≫
+      (leftDerivedUpperStarCompSectionIso _ (pullback.diagonal f) (pullback.snd f f)
+        (pullback.diagonal_snd f)).hom.app (dualizingComplex Λ f) := rfl
+  have hDg : (sectionInvariantDiagonalIso Λ g e).hom =
+      (L((pullback.diagonal g)^*[ModuleCat.{u + 1} Λ])).map
+        (inv (dualizingComplexBaseChangeMap Λ (IsPullback.of_hasPullback g g).flip)) ≫
+      (leftDerivedUpperStarCompSectionIso _ (pullback.diagonal g) (pullback.snd g g)
+        (pullback.diagonal_snd g)).hom.app (dualizingComplex Λ g) := rfl
+  have hDfg : (sectionInvariantDiagonalIso Λ (f ≫ g) (d + e)).hom =
+      (L((pullback.diagonal (f ≫ g))^*[ModuleCat.{u + 1} Λ])).map
+        (inv (dualizingComplexBaseChangeMap Λ (IsPullback.of_hasPullback (f ≫ g) (f ≫ g)).flip)) ≫
+      (leftDerivedUpperStarCompSectionIso _ (pullback.diagonal (f ≫ g)) (pullback.snd _ _)
+        (pullback.diagonal_snd (f ≫ g))).hom.app (dualizingComplex Λ (f ≫ g)) := rfl
+  dsimp only [sectionInvariant]
+  simp only [dualizingComplexBaseChangeIsoOfSmooth, asIso_inv, hv, Category.assoc]
+  refine (Category.assoc _ _ _).trans ?_
+  refine (Category.assoc _ _ _).trans ?_
+  apply whisker_eq
+  iterate 3 (refine (Category.assoc _ _ _).trans ?_; apply whisker_eq)
+  rw [← tensorHom_comp_tensorHom]
+  refine (Category.assoc _ _ _).trans ?_
+  refine Eq.trans ?_ (Category.assoc _ _ _).symm
+  apply whisker_eq
+  refine Eq.trans ?_ (hC.trans ?_)
+  · refine (Category.assoc _ _ _).trans ?_
+    apply whisker_eq
+    refine (Category.assoc _ _ _).trans ?_
+    apply whisker_eq
+    apply whisker_eq
+    refine Eq.trans ?_ (congrArg (· ≫ _) hP')
+    refine Eq.trans ?_ (Category.assoc _ _ _).symm
+    exact whisker_eq _ hDfg
+  · rfl
+
+end Main
+
+end Orientation
+
+end AlgebraicGeometry.Etale
