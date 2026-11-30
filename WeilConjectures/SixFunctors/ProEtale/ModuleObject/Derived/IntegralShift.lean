@@ -159,7 +159,7 @@ section Braiding
 
 attribute [local instance] boundedConstructibleBraiding DerivedCategory.braidedCategory'
 
-omit [Fact (ringChar k).Prime] in
+omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] in
 /-- The Koszul braiding of `Dᵇc(X)⟦𝒪̲_E⟧` commutes with the shifts. -/
 lemma boundedConstructible_braiding_hom_commShiftIso_hom_app (a : ℤ)
     (K M : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E⟧) :
@@ -172,7 +172,7 @@ lemma boundedConstructible_braiding_hom_commShiftIso_hom_app (a : ℤ)
   ObjectProperty.braiding_hom_commShiftIso_hom_app_of_ι _ a
     (fun K M ↦ DerivedCategory.braiding_hom_commShiftIso_hom_app K M a) K M
 
-omit [Fact (ringChar k).Prime] in
+omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] in
 /-- The Koszul braiding of `Dᵇc(X)⟦𝒪̲_E⟧` is symmetric. -/
 lemma boundedConstructible_braiding_hom_braiding_hom
     (K M : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E⟧) :
