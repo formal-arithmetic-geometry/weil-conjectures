@@ -17325,9 +17325,16 @@ public import WeilConjectures.EtaleCohomology.Purity.Smooth.KummerProductAppend
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.KummerProductBaseChange
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.KummerRelative
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.KummerRelativeBaseChange
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.NestedCupRestriction
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.NestedSectionDualizing
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.NestedSectionForgetSupports
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.NestedSectionFrames
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.NestedSectionPurity
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.NestedSectionThomClass
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.NestedSectionThomClassLocal
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.Normalization
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.Orientation
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.OrientationComposition
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.OrientationGeometricPoint
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ProjectiveLineClass
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ProjectiveLineCohomology
