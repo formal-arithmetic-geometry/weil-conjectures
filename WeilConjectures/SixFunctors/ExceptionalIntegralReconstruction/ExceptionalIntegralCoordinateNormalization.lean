@@ -245,7 +245,7 @@ private theorem toSheaf_map_eqToIso_restrictScalars {C : Type*} [Category C]
 
 /-- The underlying additive map, on one section, of a semilinear map between restrictions
 of scalars, in the form used by `coefficientTransitionUnderlying`. -/
-private noncomputable def coefficientUnderlying'
+private noncomputable def semilinearUnderlying
     {R R' : Sheaf (Scheme.ProEt.topology T) CommRingCat.{u + 1}} (q : R ⟶ R')
     {Am An : Sheaf (Scheme.ProEt.topology T) RingCat.{u + 1}}
     (ιm : (sheafCompose _ (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).obj R ⟶ Am)
@@ -258,7 +258,7 @@ private noncomputable def coefficientUnderlying'
   ((SheafOfModules.toSheaf _).map φ ≫
     (siteScalarUnderlyingIso q).hom.app ((SheafOfModules.restrictScalars ιn).obj Fn)).hom.app U
 
-private theorem coefficientUnderlying'_levelComp
+private theorem semilinearUnderlying_levelComp
     {R R' : Sheaf (Scheme.ProEt.topology T) CommRingCat.{u + 1}} (q : R ⟶ R')
     {Am An : Sheaf (Scheme.ProEt.topology T) RingCat.{u + 1}}
     (ιm : (sheafCompose _ (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).obj R ⟶ Am)
@@ -268,12 +268,12 @@ private theorem coefficientUnderlying'_levelComp
       (sheafCompose _ (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).map q ≫ ιn)
     (Fm : SheafOfModules.{u + 1} Am) (Fn : SheafOfModules.{u + 1} An)
     (g : Fm ⟶ (SheafOfModules.restrictScalars qA).obj Fn) (U : T.ProEtᵒᵖ) :
-    coefficientUnderlying' T q ιm ιn Fm Fn ((SheafOfModules.restrictScalars ιm).map g ≫
+    semilinearUnderlying T q ιm ιn Fm Fn ((SheafOfModules.restrictScalars ιm).map g ≫
       ((normalizedDVRRestrictionCompIso _ _ ≪≫
         eqToIso (congrArg (fun a ↦ SheafOfModules.restrictScalars.{u + 1} a) e) ≪≫
         (normalizedDVRRestrictionCompIso _ _).symm).hom.app Fn)) U =
       restrictedUnderlying qA g U := by
-  simp only [coefficientUnderlying', restrictedUnderlying, Iso.trans_hom, NatTrans.comp_app,
+  simp only [semilinearUnderlying, restrictedUnderlying, Iso.trans_hom, NatTrans.comp_app,
     Functor.map_comp, toSheaf_map_eqToIso_restrictScalars _ _ e, normalizedDVRRestrictionCompIso,
     Iso.refl_hom, Iso.symm_hom, Iso.refl_inv, NatTrans.id_app, siteScalarUnderlyingIso]
   rfl
@@ -285,7 +285,7 @@ private noncomputable abbrev coordinateUnderlying (M : coefficientSequenceModule
       (coefficientRestriction (J := Scheme.ProEt.topology T)
         (integralExceptionalIntegers l E) (integralExceptionalUniformizer l E) h).obj
         ((integralExceptionalCoordinatesObj l E T M).level n)) (U : T.ProEtᵒᵖ) :=
-  coefficientUnderlying' T (coefficientQuotientMap (J := Scheme.ProEt.topology T)
+  semilinearUnderlying T (coefficientQuotientMap (J := Scheme.ProEt.topology T)
     (integralExceptionalIntegers l E) (integralExceptionalUniformizer l E) h)
     (integralExceptionalRingMap l E T m) (integralExceptionalRingMap l E T n)
     ((coefficientSequenceEvaluation l E T m).obj M)
@@ -341,7 +341,8 @@ private theorem restrictedUnderlying_fac {C : Type*} [Category C] {J : Grothendi
   exact h
 
 /-- The underlying additive map of a quotient transition on one section. -/
-private noncomputable def transitionAb (M : coefficientSequenceModules l E T) {m n : ℕ}
+private noncomputable def sequenceTransitionUnderlying (M : coefficientSequenceModules l E T)
+    {m n : ℕ}
     (h : n ≤ m)
     (U : T.ProEtᵒᵖ) :
     ((coefficientSequenceEvaluation l E T m).obj M).val.presheaf.obj U ⟶
@@ -349,12 +350,13 @@ private noncomputable def transitionAb (M : coefficientSequenceModules l E T) {m
   restrictedUnderlying (normalizedDVRQuotient l E T h)
     ((coefficientSequenceTransition l E T h).app M) U
 
-private theorem transitionAb_fac (M : coefficientSequenceModules l E T) {m n : ℕ}
+private theorem sequenceTransitionUnderlying_fac (M : coefficientSequenceModules l E T) {m n : ℕ}
     (h : n ≤ m) (U : T.ProEtᵒᵖ) :
     eqToHom (coefficientSequenceEvaluationAb_eq l E T M m U).symm ≫
-        transitionAb l E T M h U ≫ eqToHom (coefficientSequenceEvaluationAb_eq l E T M n U) =
+        sequenceTransitionUnderlying l E T M h U ≫
+          eqToHom (coefficientSequenceEvaluationAb_eq l E T M n U) =
       M.val.presheaf.map (Prod.mkHom (homOfLE h) (𝟙 U.unop)).op := by
-  unfold transitionAb
+  unfold sequenceTransitionUnderlying
   apply restrictedUnderlying_fac _ _ _
     (coefficientSequenceEvaluationAb_eq l E T M m U)
     (coefficientSequenceEvaluationAb_eq l E T M n U)
@@ -362,15 +364,16 @@ private theorem transitionAb_fac (M : coefficientSequenceModules l E T) {m n : �
   unfold coefficientSequenceTransition
   exact (coefficientSequenceTransition_exists l E T h).exists.choose_spec M U
 
-private theorem transitionAb_comp (M : coefficientSequenceModules l E T)
+private theorem sequenceTransitionUnderlying_comp (M : coefficientSequenceModules l E T)
     {r m n : ℕ} (hrm : m ≤ r) (hmn : n ≤ m) (U : T.ProEtᵒᵖ) :
-    transitionAb l E T M (hmn.trans hrm) U =
-      transitionAb l E T M hrm U ≫ transitionAb l E T M hmn U := by
+    sequenceTransitionUnderlying l E T M (hmn.trans hrm) U =
+      sequenceTransitionUnderlying l E T M hrm U ≫
+        sequenceTransitionUnderlying l E T M hmn U := by
   apply (cancel_epi (eqToHom (coefficientSequenceEvaluationAb_eq l E T M r U).symm)).1
   apply (cancel_mono (eqToHom (coefficientSequenceEvaluationAb_eq l E T M n U))).1
-  have h₁ := transitionAb_fac l E T M hrm U
-  have h₂ := transitionAb_fac l E T M hmn U
-  have h₃ := transitionAb_fac l E T M (hmn.trans hrm) U
+  have h₁ := sequenceTransitionUnderlying_fac l E T M hrm U
+  have h₂ := sequenceTransitionUnderlying_fac l E T M hmn U
+  have h₃ := sequenceTransitionUnderlying_fac l E T M (hmn.trans hrm) U
   have he :
       M.val.presheaf.map (Prod.mkHom (homOfLE hrm) (𝟙 U.unop)).op ≫
         M.val.presheaf.map (Prod.mkHom (homOfLE hmn) (𝟙 U.unop)).op =
@@ -381,12 +384,12 @@ private theorem transitionAb_comp (M : coefficientSequenceModules l E T)
   simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp] at hh
   simpa only [Category.assoc] using h₃.trans (hh.trans he).symm
 
-private theorem transitionAb_id (M : coefficientSequenceModules l E T) (n : ℕ)
+private theorem sequenceTransitionUnderlying_id (M : coefficientSequenceModules l E T) (n : ℕ)
     (U : T.ProEtᵒᵖ) :
-    transitionAb l E T M (Nat.le_refl n) U = 𝟙 _ := by
+    sequenceTransitionUnderlying l E T M (Nat.le_refl n) U = 𝟙 _ := by
   apply (cancel_epi (eqToHom (coefficientSequenceEvaluationAb_eq l E T M n U).symm)).1
   apply (cancel_mono (eqToHom (coefficientSequenceEvaluationAb_eq l E T M n U))).1
-  rw [Category.assoc, transitionAb_fac]
+  rw [Category.assoc, sequenceTransitionUnderlying_fac]
   have he : (Prod.mkHom (homOfLE (Nat.le_refl n)) (𝟙 U.unop)).op = 𝟙 (op (n, U.unop)) := rfl
   rw [he, CategoryTheory.Functor.map_id]
   simp
@@ -399,9 +402,9 @@ private theorem coordinateTransition_underlying (M : coefficientSequenceModules 
         ((integralExceptionalLevel l E T m).map ((coefficientSequenceTransition l E T h).app M) ≫
           (integralExceptionalLevelComp l E T h).hom.app
             ((coefficientSequenceEvaluation l E T n).obj M)) U =
-      transitionAb l E T M h U := by
+      sequenceTransitionUnderlying l E T M h U := by
   unfold integralExceptionalLevelComp
-  exact coefficientUnderlying'_levelComp T _ _ _ _ (integralExceptionalRingMap_comp l E T h) _ _
+  exact semilinearUnderlying_levelComp T _ _ _ _ (integralExceptionalRingMap_comp l E T h) _ _
     _ U
 
 private theorem strictTransition_underlying
@@ -410,13 +413,13 @@ private theorem strictTransition_underlying
     (M : coefficientSequenceModules l E T) {m n : ℕ} (h : n ≤ m) (U : T.ProEtᵒᵖ) :
     coordinateUnderlying l E T M h
         ((P.strictTransition h).app (integralExceptionalCoordinatesObj l E T M)) U =
-      transitionAb l E T M h U := by
+      sequenceTransitionUnderlying l E T M h U := by
   induction m, h using Nat.le_induction with
-  | base => rw [strictTransition_underlying_refl, transitionAb_id]
+  | base => rw [strictTransition_underlying_refl, sequenceTransitionUnderlying_id]
   | succ m h ih =>
     have hs := P.transitionsNormalized.2.1 m (integralExceptionalCoordinatesObj l E T M)
     rw [strictTransition_underlying_comp l E T P M (Nat.le_succ m) h U, ih,
-      transitionAb_comp l E T M (Nat.le_succ m) h]
+      sequenceTransitionUnderlying_comp l E T M (Nat.le_succ m) h]
     congr 1
     rw [← coordinateTransition_underlying l E T M (Nat.le_succ m) U]
     exact congrArg (fun φ ↦ coordinateUnderlying l E T M (Nat.le_succ m) φ U) hs
