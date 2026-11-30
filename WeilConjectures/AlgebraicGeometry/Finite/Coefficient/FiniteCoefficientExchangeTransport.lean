@@ -16,6 +16,15 @@ import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.LowerShrie
 
 This is the coefficient transport step for the finite-level proper base-change theorem.
 
+## Implementation details
+
+In `Scheme.finiteOriginToConstant_map_ambientExchange_isIso`, the identifications of the constant
+ring with the coefficient rings transported from `Y` turn the exchange into the derived base
+change map of pro-étale sheaves of `Λ`-modules
+(`Scheme.isIso_proEtaleAmbientRingedExchange_app_of_finiteSection`), which is invertible because
+the underlying sheaf of `Λ`-modules of `K` has bounded below étale origin
+(`Scheme.plusEtaleOrigin_finiteSectionFunctor`).
+
 ## References
 
 * Stacks Project, Tags 09C8, 09C9
@@ -36,13 +45,7 @@ variable {X' X Y' Y : Scheme.{u}} {g' : X' ⟶ X} {f' : X' ⟶ Y'}
 
 /-- After restriction from the continuous-function coefficient presentation to the constant
 coefficient presentation, the ambient finite exchange is invertible at a complex `K` with an
-étale origin witness `W`, for arbitrary coefficient identifications. The identifications of the
-constant ring with the coefficient rings transported from `Y` turn the exchange into the derived
-base change map of pro-étale sheaves of `Λ`-modules
-(`isIso_proEtaleAmbientRingedExchange_app_of_finiteSection`), which is invertible because
-the underlying sheaf of `Λ`-modules of `K` has bounded below étale origin
-(`plusEtaleOrigin_finiteSectionFunctor`).
--/
+étale origin witness `W`, for arbitrary coefficient identifications. -/
 theorem finiteOriginToConstant_map_ambientExchange_isIso
     (Λ : Type (u + 1)) [CommRing Λ] [Finite Λ]
     (sq : ChosenCartesianSquare g' f' f g) [IsProper f]

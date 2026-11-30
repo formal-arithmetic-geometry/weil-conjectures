@@ -36,6 +36,13 @@ which is bounded below of étale origin is again bounded below of étale origin.
 - `AlgebraicGeometry.ProEtale.DerivedCategory.plusEtaleOrigin_mapDerivedCategory_restrictScalars`:
   restricting scalars along a ring automorphism preserves the complexes which are bounded below
   of étale origin.
+
+## Implementation details
+
+`CategoryTheory.sheafComposeRestrictScalarsAdjunction` is `CategoryTheory.sheafComposeAdjunction`
+applied to the equivalence `ModuleCat.restrictScalarsEquivalenceOfRingEquiv τ`. Both sides of
+`AlgebraicGeometry.ProEtale.comparisonUpperStarRestrictScalarsIso` are left adjoint to the same
+functor, since restricting scalars along `τ⁻¹` commutes on the nose with the restriction `ν_*`.
 -/
 
 @[expose] public section
@@ -52,8 +59,7 @@ variable {C : Type w} [Category.{v} C] (J : GrothendieckTopology C) {R : Type u}
   (τ : R ≃+* R)
 
 /-- Restricting scalars sectionwise along a ring automorphism `τ` is left adjoint to restricting
-scalars sectionwise along `τ⁻¹`: this is `CategoryTheory.sheafComposeAdjunction` applied to the
-equivalence `ModuleCat.restrictScalarsEquivalenceOfRingEquiv τ`. -/
+scalars sectionwise along `τ⁻¹`. -/
 noncomputable def sheafComposeRestrictScalarsAdjunction :
     sheafCompose J (ModuleCat.restrictScalars.{max v w} τ.toRingHom) ⊣
       sheafCompose J (ModuleCat.restrictScalars.{max v w} τ.symm.toRingHom) :=
@@ -84,18 +90,8 @@ namespace AlgebraicGeometry.ProEtale
 
 variable {T : Scheme.{u}} {Λ : Type (u + 1)} [CommRing Λ] (τ : Λ ≃+* Λ)
 
-example : (sheafCompose (Scheme.ProEt.topology T)
-    (ModuleCat.restrictScalars.{u + 1} τ.toRingHom)).Additive := inferInstance
-
-example : PreservesFiniteLimits (sheafCompose (Scheme.ProEt.topology T)
-    (ModuleCat.restrictScalars.{u + 1} τ.toRingHom)) := inferInstance
-
-example : PreservesFiniteColimits (sheafCompose T.smallEtaleTopology
-    (ModuleCat.restrictScalars.{u + 1} τ.toRingHom)) := inferInstance
-
 /-- The comparison functor `ν^*` commutes with restricting scalars sectionwise along a ring
-automorphism `τ`: both sides are left adjoint to the same functor, since restricting scalars
-along `τ⁻¹` commutes on the nose with the restriction `ν_*`. -/
+automorphism `τ`. -/
 noncomputable def comparisonUpperStarRestrictScalarsIso :
     ν^*(T)[ModuleCat.{u + 1} Λ] ⋙
         sheafCompose (Scheme.ProEt.topology T) (ModuleCat.restrictScalars.{u + 1} τ.toRingHom) ≅
