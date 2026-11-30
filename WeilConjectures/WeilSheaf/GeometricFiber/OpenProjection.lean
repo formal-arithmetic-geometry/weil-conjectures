@@ -6,6 +6,7 @@ Authors: Claude
 module
 
 public import WeilConjectures.WeilSheaf.GeometricFiber.Forget
+public import WeilConjectures.CategoryTheory.Adjunction.ProjectionPasting
 public import WeilConjectures.WeilSheaf.LowerShriekIndependence
 public import WeilConjectures.PoincareDuality.ProjectionFormulaOpenImmersion
 public import WeilConjectures.WeilSheaf.Native.NativeCondensedRealizationCoherence
@@ -199,20 +200,14 @@ noncomputable def upperStarForgetIso :
       geometricFiberBoundedConstructibleFunctor k₀ l X ⋙
         CondensedRing.boundedConstructibleUpperStar _ l (geometricFiberHom (k₀ := k₀) j) :=
   ((ObjectProperty.fullyFaithfulι _).whiskeringRight _).preimageIso
-    (Functor.associator _ _ _ ≪≫
-      Functor.isoWhiskerLeft _ (geometricFiberBoundedConstructibleFunctorCompιIso k₀ l U) ≪≫
-      (Functor.associator _ _ _).symm ≪≫
-      Functor.isoWhiskerRight (ObjectProperty.liftFullSubcategoryCompιIso _ _ _ _) _ ≪≫
-      Functor.associator _ _ _ ≪≫
-      Functor.isoWhiskerLeft _
+    (Functor.isoWhiskerLeft (upperStar j)
+        (geometricFiberBoundedConstructibleFunctorCompιIso k₀ l U) ≪≫
+      Functor.isoWhiskerLeft (objectProperty k₀ l X).ι
         (ProEtaleWeilSheaf.derivedCondensedRealizationUpperStarIso k₀ l j).symm ≪≫
-      (Functor.associator _ _ _).symm ≪≫
-      Functor.isoWhiskerRight (geometricFiberBoundedConstructibleFunctorCompιIso k₀ l X).symm _ ≪≫
-      Functor.associator _ _ _ ≪≫
-      Functor.isoWhiskerLeft _
-        (CondensedRing.boundedConstructibleUpperStarCompatibility (Profinite.padicAlgClRingObj l) l
-          (geometricFiberHom (k₀ := k₀) j)).symm ≪≫
-      (Functor.associator _ _ _).symm)
+      Functor.isoWhiskerRight (geometricFiberBoundedConstructibleFunctorCompιIso k₀ l X).symm
+        (CondensedRing.upperStar (Profinite.padicAlgClRingObj l)
+          (Scheme.Hom.geometricFiberMap j
+            (comp_over j (Spec (CommRingCat.of k₀))))).leftDerivedFunctor)
 
 omit [IsOpenImmersion j] [QuasiCompact j] [IsSeparated j] [LocallyOfFiniteType j] in
 /-- The restriction comparison `AlgebraicGeometry.WeilComplex.upperStarForgetIso` on the ambient
@@ -226,9 +221,9 @@ lemma upperStarForgetIso_hom_app_hom (N : WeilComplex k₀ l X) :
             (comp_over j (Spec (CommRingCat.of k₀))))).leftDerivedFunctor.map
           ((geometricFiberBoundedConstructibleFunctorCompιIso k₀ l X).inv.app N) := by
   refine (ObjectProperty.whiskeringRight_preimageIso_hom_app_hom _ N).trans ?_
-  simp [CondensedRing.boundedConstructibleUpperStarCompatibility,
-    ObjectProperty.liftFullSubcategoryCompιIso]
-  erw [Category.id_comp, Category.comp_id]
+  simp only [Iso.trans_hom, NatTrans.comp_app, Functor.isoWhiskerLeft_hom, Iso.symm_hom,
+    Functor.isoWhiskerRight_hom, Functor.whiskerLeft_app, Functor.whiskerRight_app]
+  rfl
 
 /-- Forgetting the Weil structure on morphisms, on the ambient derived categories: the derived
 condensed realization, up to
@@ -306,12 +301,10 @@ theorem map_upperStarTensorComparison_app_comp (a b : WeilComplex k₀ l X) :
         (CondensedRing.boundedConstructibleUpperStar _ l (geometricFiberHom (k₀ := k₀) j)) _ _ := by
   apply ObjectProperty.hom_ext
   simp only [ObjectProperty.FullSubcategory.comp_hom]
-  rw [geometricFiberBoundedConstructibleFunctor_map_hom, upperStarForgetIso_hom_app_hom,
+  simp only [geometricFiberBoundedConstructibleFunctor_map_hom, upperStarForgetIso_hom_app_hom,
     boundedConstructibleUpperStar_map_hom,
     geometricFiberBoundedConstructibleFunctorTensorIso_hom_app_hom,
-    geometricFiberBoundedConstructibleFunctorTensorIso_hom_app_hom]
-  simp only [ObjectProperty.FullSubcategory.tensorHom_hom, upperStarForgetIso_hom_app_hom,
-    μ_boundedConstructibleUpperStar_hom]
+    ObjectProperty.FullSubcategory.tensorHom_hom, μ_boundedConstructibleUpperStar_hom]
   have H0 : (ProEtaleWeilSheaf.derivedCondensedRealization k₀ l U).map
         ((upperStarTensorComparison k₀ l j).app (a, b)).hom ≫
       (ProEtaleWeilSheaf.derivedCondensedRealizationUpperStarIso k₀ l j).inv.app
@@ -404,110 +397,72 @@ instance isIso_extensionByZeroForgetHom : IsIso (extensionByZeroForgetHom k₀ l
   rw [h', Adjunction.homEquiv_counit]
   infer_instance
 
-end OpenImmersion
-
-variable {X Y : Scheme.{u}} [X.Over (Spec (CommRingCat.of k₀))]
-  [Y.Over (Spec (CommRingCat.of k₀))]
-  [IsSeparated (X ↘ Spec (CommRingCat.of k₀))]
-  [LocallyOfFiniteType (X ↘ Spec (CommRingCat.of k₀))]
-  [QuasiCompact (X ↘ Spec (CommRingCat.of k₀))]
-  [IsSeparated (Y ↘ Spec (CommRingCat.of k₀))]
-  [LocallyOfFiniteType (Y ↘ Spec (CommRingCat.of k₀))]
-  [QuasiCompact (Y ↘ Spec (CommRingCat.of k₀))]
-  (f : X ⟶ Y) [f.IsOver (Spec (CommRingCat.of k₀))]
-  [IsSeparated f] [LocallyOfFiniteType f] [QuasiCompact f]
-  [QuasiCompact (nativeProjectionCompactification k₀ f).i]
-
-/-- **Forgetting the Weil structure commutes with the extension by zero, compatibly with the
-restrictions and the projection formulas.** For the compactification `X ⟶[i] Z ⟶[g] Y` defining
-`Rf₀!`, there is a natural isomorphism `β : ī_! ∘ For ≅ For ∘ i_!` such that
-- its mate `For ∘ i^* ⟶ ī^* ∘ For` under `i_! ⊣ i^*` and `ī_! ⊣ ī^*` is invertible;
-- for some natural isomorphism `γ : For ∘ i^* ≅ ī^* ∘ For` and some projection formula
-  `e : i_! M ⊗ N ≅ i_!(M ⊗ i^* N)` of Weil complexes, `For(e)` is the inverse of the projection
-  comparison `ī_!(M̄ ⊗ ī^* N̄) ⟶ ī_! M̄ ⊗ N̄` of `ī_! ⊣ ī^*`, up to `β`, `γ` and the tensor
-  comparisons `AlgebraicGeometry.WeilComplex.geometricFiberBoundedConstructibleFunctorTensorIso`.
--/
-theorem exists_extensionByZero_forget_iso_projection :
-    ∃ β : geometricFiberBoundedConstructibleFunctor k₀ l X ⋙
-          CondensedRing.boundedConstructibleOpenImmersionLowerShriek _ l
-            (geometricFiberHom (k₀ := k₀) (nativeProjectionCompactification k₀ f).i) ≅
-        extensionByZero (nativeProjectionCompactification k₀ f).i ⋙
-          geometricFiberBoundedConstructibleFunctor k₀ l (nativeProjectionCompactification k₀ f).Z,
-      (∀ L, IsIso ((mateEquiv
-        (extensionByZeroUpperStarAdjunction (nativeProjectionCompactification k₀ f).i)
-        (CondensedRing.boundedConstructibleOpenImmersionLowerShriekUpperStarAdjunction _ l
-          (geometricFiberHom (k₀ := k₀) (nativeProjectionCompactification k₀ f).i))
-        (TwoSquare.mk _ _ _ _ β.hom)).app L)) ∧
-      ∃ (γ : upperStar (nativeProjectionCompactification k₀ f).i ⋙
-            geometricFiberBoundedConstructibleFunctor k₀ l X ≅
-          geometricFiberBoundedConstructibleFunctor k₀ l (nativeProjectionCompactification k₀ f).Z ⋙
-            CondensedRing.boundedConstructibleUpperStar _ l
-              (geometricFiberHom (k₀ := k₀) (nativeProjectionCompactification k₀ f).i))
-        (e : (extensionByZero (nativeProjectionCompactification k₀ f).i).prod (𝟭 _) ⋙
-            nativeConstructibleTensor k₀ l (nativeProjectionCompactification k₀ f).Z ≅
-          (𝟭 _).prod (upperStar (nativeProjectionCompactification k₀ f).i) ⋙
-            nativeConstructibleTensor k₀ l X ⋙
-              extensionByZero (nativeProjectionCompactification k₀ f).i),
-        ∀ M N, (geometricFiberBoundedConstructibleFunctor k₀ l
-              (nativeProjectionCompactification k₀ f).Z).map (e.hom.app (M, N)) ≫
-            β.inv.app _ ≫
-            (CondensedRing.boundedConstructibleOpenImmersionLowerShriek _ l
-              (geometricFiberHom (k₀ := k₀) (nativeProjectionCompactification k₀ f).i)).map
-              ((geometricFiberBoundedConstructibleFunctorTensorIso k₀ l X).hom.app
-                  (M, (upperStar (nativeProjectionCompactification k₀ f).i).obj N) ≫
-                (geometricFiberBoundedConstructibleFunctor k₀ l X).obj M ◁ γ.hom.app N) =
-          (geometricFiberBoundedConstructibleFunctorTensorIso k₀ l
-              (nativeProjectionCompactification k₀ f).Z).hom.app
-              ((extensionByZero (nativeProjectionCompactification k₀ f).i).obj M, N) ≫
-            β.inv.app M ▷ (geometricFiberBoundedConstructibleFunctor k₀ l
-              (nativeProjectionCompactification k₀ f).Z).obj N ≫
-            inv ((CondensedRing.boundedConstructibleOpenImmersionLowerShriekUpperStarAdjunction _ l
-              (geometricFiberHom (k₀ := k₀)
-                (nativeProjectionCompactification k₀ f).i)).projectionComparison
-              ((geometricFiberBoundedConstructibleFunctor k₀ l X).obj M)
-              ((geometricFiberBoundedConstructibleFunctor k₀ l
-                (nativeProjectionCompactification k₀ f).Z).obj N)) := by
-  have : IsOpenImmersion (nativeProjectionCompactification k₀ f).i :=
-    (nativeProjectionCompactification k₀ f).isOpenImmersion
-  set adj := extensionByZeroUpperStarAdjunction (k₀ := k₀) (l := l)
-    (nativeProjectionCompactification k₀ f).i
-  set adj' := CondensedRing.boundedConstructibleOpenImmersionLowerShriekUpperStarAdjunction
-    (Profinite.padicAlgClRingObj l) l
-    (geometricFiberHom (k₀ := k₀) (nativeProjectionCompactification k₀ f).i)
-  have hμ := map_upperStarTensorComparison_app_comp (k₀ := k₀) (l := l)
-    (nativeProjectionCompactification k₀ f).i
-  have : IsIso ((mateEquiv adj adj').symm (TwoSquare.mk _ _ _ _
-      (upperStarForgetIso k₀ l (nativeProjectionCompactification k₀ f).i).hom)) :=
-    isIso_extensionByZeroForgetHom (k₀ := k₀) (l := l) (nativeProjectionCompactification k₀ f).i
-  have hp (M : WeilComplex k₀ l X)
-      (N : WeilComplex k₀ l (nativeProjectionCompactification k₀ f).Z) :
-      IsIso (adj.bifunctorProjectionComparison
-        (upperStarTensorComparison k₀ l (nativeProjectionCompactification k₀ f).i) M N) := by
-    have := adj.isIso_map_bifunctorProjectionComparison
-      (upperStarTensorComparison k₀ l (nativeProjectionCompactification k₀ f).i) adj'
-      (upperStarForgetIso k₀ l (nativeProjectionCompactification k₀ f).i).hom
-      (geometricFiberBoundedConstructibleFunctorTensorIso k₀ l X)
-      (geometricFiberBoundedConstructibleFunctorTensorIso k₀ l
-        (nativeProjectionCompactification k₀ f).Z) hμ M N
-    exact isIso_of_isIso_geometricFiberBoundedConstructibleFunctor_map _
-  refine ⟨asIso (extensionByZeroForgetHom k₀ l (nativeProjectionCompactification k₀ f).i),
-    fun L ↦ ?_, upperStarForgetIso k₀ l (nativeProjectionCompactification k₀ f).i,
-    adj.bifunctorProjectionIso
-      (upperStarTensorComparison k₀ l (nativeProjectionCompactification k₀ f).i),
-    fun M N ↦ adj.map_bifunctorProjectionIso_hom_app
-      (upperStarTensorComparison k₀ l (nativeProjectionCompactification k₀ f).i) adj'
-      (upperStarForgetIso k₀ l (nativeProjectionCompactification k₀ f).i).hom
-      (geometricFiberBoundedConstructibleFunctorTensorIso k₀ l X)
-      (geometricFiberBoundedConstructibleFunctorTensorIso k₀ l
-        (nativeProjectionCompactification k₀ f).Z) hμ _ rfl M N⟩
-  have h : mateEquiv adj adj' (TwoSquare.mk _ _ _ _
-      (asIso (extensionByZeroForgetHom k₀ l
-        (nativeProjectionCompactification k₀ f).i)).hom) =
-      TwoSquare.mk _ _ _ _
-        (upperStarForgetIso k₀ l (nativeProjectionCompactification k₀ f).i).hom :=
-    (mateEquiv adj adj').apply_symm_apply _
+omit [IsSeparated j] [LocallyOfFiniteType j] in
+/-- The mate `For ∘ j^* ⟶ ī^* ∘ For` of the comparison `ī_! ∘ For ≅ For ∘ j_!` of the extensions by
+zero is invertible: it is the restriction comparison
+`AlgebraicGeometry.WeilComplex.upperStarForgetIso`. -/
+theorem isIso_mateEquiv_extensionByZeroForgetHom_app (L : WeilComplex k₀ l X) :
+    IsIso ((mateEquiv (extensionByZeroUpperStarAdjunction (k₀ := k₀) (l := l) j)
+      (CondensedRing.boundedConstructibleOpenImmersionLowerShriekUpperStarAdjunction _ l
+        (geometricFiberHom (k₀ := k₀) j))
+      (TwoSquare.mk _ _ _ _ (asIso (extensionByZeroForgetHom k₀ l j)).hom)).app L) := by
+  have h : mateEquiv (extensionByZeroUpperStarAdjunction (k₀ := k₀) (l := l) j)
+      (CondensedRing.boundedConstructibleOpenImmersionLowerShriekUpperStarAdjunction _ l
+        (geometricFiberHom (k₀ := k₀) j))
+      (TwoSquare.mk _ _ _ _ (asIso (extensionByZeroForgetHom k₀ l j)).hom) =
+      TwoSquare.mk _ _ _ _ (upperStarForgetIso k₀ l j).hom :=
+    (mateEquiv _ _).apply_symm_apply _
   rw [h]
-  exact inferInstanceAs
-    (IsIso ((upperStarForgetIso k₀ l (nativeProjectionCompactification k₀ f).i).hom.app L))
+  exact inferInstanceAs (IsIso ((upperStarForgetIso k₀ l j).hom.app L))
+
+omit [IsSeparated j] [LocallyOfFiniteType j] in
+/-- The projection comparison of `j_! ⊣ j^*` built from the native pullback–tensor comparison is
+invertible: forgetting the Weil structure, which reflects isomorphisms, carries it to the
+projection comparison of `ī_! ⊣ ī^*`. -/
+instance isIso_bifunctorProjectionComparison_upperStarTensorComparison (M : WeilComplex k₀ l U)
+    (N : WeilComplex k₀ l X) :
+    IsIso ((extensionByZeroUpperStarAdjunction (k₀ := k₀) (l := l) j).bifunctorProjectionComparison
+      (upperStarTensorComparison k₀ l j) M N) := by
+  have : IsIso ((mateEquiv (extensionByZeroUpperStarAdjunction (k₀ := k₀) (l := l) j)
+      (CondensedRing.boundedConstructibleOpenImmersionLowerShriekUpperStarAdjunction _ l
+        (geometricFiberHom (k₀ := k₀) j))).symm
+      (TwoSquare.mk _ _ _ _ (upperStarForgetIso k₀ l j).hom)) :=
+    isIso_extensionByZeroForgetHom (k₀ := k₀) (l := l) j
+  have := Adjunction.isIso_map_bifunctorProjectionComparison
+    (extensionByZeroUpperStarAdjunction (k₀ := k₀) (l := l) j)
+    (upperStarTensorComparison k₀ l j)
+    (CondensedRing.boundedConstructibleOpenImmersionLowerShriekUpperStarAdjunction _ l
+      (geometricFiberHom (k₀ := k₀) j))
+    (upperStarForgetIso k₀ l j).hom (geometricFiberBoundedConstructibleFunctorTensorIso k₀ l U)
+    (geometricFiberBoundedConstructibleFunctorTensorIso k₀ l X)
+    (map_upperStarTensorComparison_app_comp (k₀ := k₀) (l := l) j) M N
+  exact isIso_of_isIso_geometricFiberBoundedConstructibleFunctor_map _
+
+omit [IsSeparated j] [LocallyOfFiniteType j] in
+/-- **Forgetting the Weil structure carries the open projection formula to the inverse projection
+comparison.** For the projection formula `j_! M ⊗ N ≅ j_!(M ⊗ j^* N)` of Weil complexes built from
+the native pullback–tensor comparison, its underlying morphism on the geometric fibres is the
+inverse of the projection comparison `ī_!(M̄ ⊗ ī^* N̄) ⟶ ī_! M̄ ⊗ N̄` of `ī_! ⊣ ī^*`, up to the
+comparisons of forgetting the Weil structure with `j_!`, `j^*` and the tensor products. -/
+theorem forgetProjectionCompat_extensionByZero :
+    Functor.ForgetProjectionCompat
+      ((extensionByZeroUpperStarAdjunction (k₀ := k₀) (l := l) j).bifunctorProjectionIso
+        (upperStarTensorComparison k₀ l j))
+      (geometricFiberBoundedConstructibleFunctorTensorIso k₀ l U)
+      (geometricFiberBoundedConstructibleFunctorTensorIso k₀ l X)
+      (asIso (extensionByZeroForgetHom k₀ l j)) (upperStarForgetIso k₀ l j)
+      (fun K N ↦ inv ((CondensedRing.boundedConstructibleOpenImmersionLowerShriekUpperStarAdjunction
+        _ l (geometricFiberHom (k₀ := k₀) j)).projectionComparison K N)) := by
+  intro M N
+  let adj := extensionByZeroUpperStarAdjunction (k₀ := k₀) (l := l) j
+  let adj' := CondensedRing.boundedConstructibleOpenImmersionLowerShriekUpperStarAdjunction
+    (Profinite.padicAlgClRingObj l) l (geometricFiberHom (k₀ := k₀) j)
+  have hμ := map_upperStarTensorComparison_app_comp (k₀ := k₀) (l := l) j
+  exact adj.map_bifunctorProjectionIso_hom_app (upperStarTensorComparison k₀ l j) adj'
+    (upperStarForgetIso k₀ l j).hom (geometricFiberBoundedConstructibleFunctorTensorIso k₀ l U)
+    (geometricFiberBoundedConstructibleFunctorTensorIso k₀ l X) hμ
+    (asIso (extensionByZeroForgetHom k₀ l j)) rfl M N
+
+end OpenImmersion
 
 end AlgebraicGeometry.WeilComplex

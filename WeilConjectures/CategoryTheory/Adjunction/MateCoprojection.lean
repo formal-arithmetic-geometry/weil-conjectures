@@ -7,6 +7,7 @@ module
 
 public import Mathlib.CategoryTheory.Monoidal.Braided.Basic
 public import WeilConjectures.CategoryTheory.Adjunction.MateTransposeIsIso
+public import WeilConjectures.CategoryTheory.Adjunction.ProjectionPasting
 
 /-!
 # Transporting a co-projection map along functors compatible with adjunctions
@@ -102,16 +103,14 @@ commutes, the bottom map being the transpose of
 theorem Adjunction.exists_natTrans_map_comp_eq_homEquiv_coprojection
     (TC : C × C ⥤ C) (TD : D × D ⥤ D) (PC : D ⥤ C) (PE : F ⥤ E)
     (α : G ⋙ L₂ ≅ L₁ ⋙ H)
-    [∀ d, IsIso ((mateEquiv adj₁ adj₂ (TwoSquare.mk _ _ _ _ α.hom)).app d)]
+    (hα : ∀ d, IsIso ((mateEquiv adj₁ adj₂ (TwoSquare.mk _ _ _ _ α.hom)).app d))
     (τC : TC ⋙ G ≅ G.prod G ⋙ tensor E) (τD : TD ⋙ H ≅ H.prod H ⋙ tensor F)
     (γ : PC ⋙ G ≅ H ⋙ PE)
     (e : L₁.prod (𝟭 D) ⋙ TD ≅ (𝟭 C).prod PC ⋙ TC ⋙ L₁)
     (pf : ∀ M K, L₂.obj M ⊗ K ⟶ L₂.obj (M ⊗ PE.obj K)) [∀ M K, IsIso (pf M K)]
     (hpf : ∀ {M M' : E} (g : M ⟶ M') (K : F),
       L₂.map g ▷ K ≫ pf M' K = pf M K ≫ L₂.map (g ▷ PE.obj K))
-    (hcompat : ∀ M K, H.map (e.hom.app (M, K)) ≫ α.inv.app _ ≫
-        L₂.map (τC.hom.app (M, PC.obj K) ≫ G.obj M ◁ γ.hom.app K) =
-      τD.hom.app (L₁.obj M, K) ≫ α.inv.app M ▷ H.obj K ≫ pf (G.obj M) (H.obj K))
+    (hcompat : Functor.ForgetProjectionCompat e τC τD α γ pf)
     (b : TC ≅ Prod.swap C C ⋙ TC) (one : D) (u : Prod.sectR one D ⋙ TD ≅ 𝟭 D)
     (υ : H.obj one ≅ 𝟙_ F) :
     ∃ π : PC ⋙ (𝟭 C).prod' ((Functor.const C).obj (R₁.obj one)) ⋙ TC ⟶ R₁,

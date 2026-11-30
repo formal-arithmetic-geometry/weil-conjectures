@@ -36,6 +36,29 @@ namespace CategoryTheory.Functor
 
 open MonoidalCategory
 
+/-- A functor `F_B` carries a projection formula `e : L A ⊗ T ≅ L (A ⊗ P T)` to a family of
+morphisms `p A B : L' A ⊗ B ⟶ L' (A ⊗ P' B)`, through the comparisons `β : F_A ⋙ L' ≅ L ⋙ F_B`,
+`γ : P ⋙ F_A ≅ F_B ⋙ P'` and `τ_A`, `τ_B` of `F_A`, `F_B` with the tensor products. -/
+def ForgetProjectionCompat {WA WB BA BB : Type*} [Category* WA] [Category* WB] [Category* BA]
+    [Category* BB] [MonoidalCategory BA] [MonoidalCategory BB]
+    {L : WA ⥤ WB} {P : WB ⥤ WA} {TA : WA × WA ⥤ WA} {TB : WB × WB ⥤ WB}
+    {FA : WA ⥤ BA} {FB : WB ⥤ BB} {L' : BA ⥤ BB} {P' : BB ⥤ BA}
+    (e : L.prod (𝟭 WB) ⋙ TB ≅ (𝟭 WA).prod P ⋙ TA ⋙ L)
+    (τA : TA ⋙ FA ≅ FA.prod FA ⋙ tensor BA) (τB : TB ⋙ FB ≅ FB.prod FB ⋙ tensor BB)
+    (β : FA ⋙ L' ≅ L ⋙ FB) (γ : P ⋙ FA ≅ FB ⋙ P')
+    (p : ∀ (A : BA) (B : BB), L'.obj A ⊗ B ⟶ L'.obj (A ⊗ P'.obj B)) : Prop :=
+  ∀ (A : WA) (T : WB), FB.map (e.hom.app (A, T)) ≫ β.inv.app _ ≫
+      L'.map (τA.hom.app (A, P.obj T) ≫ FA.obj A ◁ γ.hom.app T) =
+    τB.hom.app (L.obj A, T) ≫ β.inv.app A ▷ FB.obj T ≫ p (FA.obj A) (FB.obj T)
+
+/-- Families of morphisms `p K B : L₁ K ⊗ B ⟶ L₁ (K ⊗ P B)` and `Q K B : L₂ K ⊗ B ⟶ L₂ (K ⊗ P B)`
+correspond to each other under an isomorphism `θ : L₁ ≅ L₂`. -/
+def ProjectionMorphismIsoCompat {BA BB : Type*} [Category* BA] [Category* BB]
+    [MonoidalCategory BA] [MonoidalCategory BB] {L₁ L₂ : BA ⥤ BB} {P : BB ⥤ BA} (θ : L₁ ≅ L₂)
+    (p : ∀ (K : BA) (B : BB), L₁.obj K ⊗ B ⟶ L₁.obj (K ⊗ P.obj B))
+    (Q : ∀ (K : BA) (B : BB), L₂.obj K ⊗ B ⟶ L₂.obj (K ⊗ P.obj B)) : Prop :=
+  ∀ (K : BA) (B : BB), θ.hom.app K ▷ B ≫ Q K B = p K B ≫ θ.hom.app (K ⊗ P.obj B)
+
 variable {WX WZ WY BX BZ BY : Type*} [Category* WX] [Category* WZ] [Category* WY]
   [Category* BX] [Category* BZ] [Category* BY]
   [MonoidalCategory BX] [MonoidalCategory BZ] [MonoidalCategory BY]
@@ -96,6 +119,7 @@ noncomputable def forgetCompIsoOfComp : FX ⋙ (I' ⋙ G') ≅ Lf ⋙ FY :=
   (Functor.associator _ _ _).symm ≪≫ isoWhiskerRight βI G' ≪≫ Functor.associator _ _ _ ≪≫
     isoWhiskerLeft I βG ≪≫ (Functor.associator _ _ _).symm ≪≫ isoWhiskerRight ℓ.symm FY
 
+omit [MonoidalCategory BX] [MonoidalCategory BZ] [MonoidalCategory BY] in
 @[simp]
 lemma forgetCompIsoOfComp_inv_app (M : WX) :
     (forgetCompIsoOfComp ℓ βI βG).inv.app M =
@@ -108,6 +132,7 @@ noncomputable def forgetPullIsoOfComp : Pf ⋙ FX ≅ FY ⋙ Pf' :=
     (Functor.associator _ _ _).symm ≪≫ isoWhiskerRight γg Pi' ≪≫ Functor.associator _ _ _ ≪≫
     isoWhiskerLeft FY ε
 
+omit [MonoidalCategory BX] [MonoidalCategory BZ] [MonoidalCategory BY] in
 @[simp]
 lemma forgetPullIsoOfComp_hom_app (T : WY) :
     (forgetPullIsoOfComp pc γi γg ε).hom.app T =
@@ -211,6 +236,37 @@ theorem map_projectionIsoOfComp_hom_app
   rw [← FY.map_comp_assoc (ℓ.inv.app _), Iso.inv_hom_id_app, Functor.map_id, Category.id_comp,
     reassoc_of% (hβG _), r3, r4, reassoc_of% (hβG _), r6, r7, r8, reassoc_of% hG', r10,
     reassoc_of% h₉]
+
+/-- The variant of `CategoryTheory.Functor.map_projectionIsoOfComp_hom_app` for a functor `L'`
+isomorphic to `I' ⋙ G'` through `θ`, whose projection morphism `Q` corresponds under `θ` to the
+pasted morphism `p (I' K) B ≫ G' (q K (Pg' B) ≫ I' (K ◁ ε B))`. -/
+theorem map_projectionIsoOfComp_hom_app_of_iso {L' : BX ⥤ BY} (θ : I' ⋙ G' ≅ L')
+    (p : ∀ (A : BZ) (B : BY), G'.obj A ⊗ B ⟶ G'.obj (A ⊗ Pg'.obj B))
+    (hp : ∀ {A A' : BZ} (φ : A ⟶ A') (B : BY),
+      G'.map φ ▷ B ≫ p A' B = p A B ≫ G'.map (φ ▷ Pg'.obj B))
+    (q : ∀ (K : BX) (N : BZ), I'.obj K ⊗ N ⟶ I'.obj (K ⊗ Pi'.obj N))
+    (hq : ∀ (K : BX) {N N' : BZ} (h : N ⟶ N'),
+      I'.obj K ◁ h ≫ q K N' = q K N ≫ I'.map (K ◁ Pi'.map h))
+    (hG : ForgetProjectionCompat eG τZ τY βG γg p)
+    (hI : ForgetProjectionCompat eI τX τZ βI γi q)
+    (Q : ∀ (K : BX) (B : BY), L'.obj K ⊗ B ⟶ L'.obj (K ⊗ Pf'.obj B))
+    (hQ : ProjectionMorphismIsoCompat θ
+      (fun K B ↦ p (I'.obj K) B ≫ G'.map (q K (Pg'.obj B) ≫ I'.map (K ◁ ε.hom.app B))) Q) :
+    ForgetProjectionCompat (projectionIsoOfComp ℓ pc eI eG) τX τY
+      (isoWhiskerLeft FX θ.symm ≪≫ forgetCompIsoOfComp ℓ βI βG)
+      (forgetPullIsoOfComp pc γi γg ε) Q := by
+  intro M T
+  have hA := map_projectionIsoOfComp_hom_app ℓ pc eI eG τX τZ τY βI βG γi γg ε p hp q hq hG hI
+    M T
+  have hθ := θ.hom.naturality (τX.hom.app (M, Pf.obj T) ≫
+    FX.obj M ◁ (forgetPullIsoOfComp pc γi γg ε).hom.app T)
+  simp only [Iso.trans_inv, isoWhiskerLeft_inv, Iso.symm_inv, NatTrans.comp_app,
+    whiskerLeft_app, Category.assoc, comp_whiskerRight]
+  rw [hQ (FX.obj M) (FY.obj T)]
+  erw [← hθ]
+  rw [Functor.comp_map, reassoc_of% hA]
+  simp only [Category.assoc]
+  rfl
 
 omit [MonoidalCategory BX] [MonoidalCategory BZ] [MonoidalCategory BY] in
 /-- The pasted comparison `F_X ⋙ (I' ⋙ G') ≅ Lf ⋙ F_Y`, as a 2-square, is the vertical

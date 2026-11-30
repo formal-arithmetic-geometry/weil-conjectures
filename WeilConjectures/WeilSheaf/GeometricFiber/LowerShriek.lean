@@ -6,6 +6,7 @@ Authors: Claude
 module
 
 public import WeilConjectures.WeilSheaf.GeometricFiber.Forget
+public import WeilConjectures.CategoryTheory.Adjunction.ProjectionPasting
 public import WeilConjectures.PoincareDuality.ProjectionFormulaOpenImmersion
 import WeilConjectures.Tactic.TransportModProofs
 import WeilConjectures.Tactic.ExactModProofs
@@ -61,7 +62,9 @@ variable {X Y : Scheme.{u}} [X.Over (Spec (CommRingCat.of k₀))]
 
 omit [Finite k₀] [IsSeparated (X ↘ Spec (CommRingCat.of k₀))]
   [LocallyOfFiniteType (X ↘ Spec (CommRingCat.of k₀))]
-  [QuasiCompact (X ↘ Spec (CommRingCat.of k₀))] in
+  [QuasiCompact (X ↘ Spec (CommRingCat.of k₀))]
+  [LocallyOfFiniteType (Y ↘ Spec (CommRingCat.of k₀))]
+  [QuasiCompact (nativeProjectionCompactification k₀ f).i] in
 /-- The base changes `ī` and `ḡ` of the halves of the compactification compose to `f̄`. -/
 lemma geometricFiberHom_i_comp_g :
     geometricFiberHom (k₀ := k₀) (nativeProjectionCompactification k₀ f).i ≫
@@ -114,6 +117,11 @@ instance : IsProper (geometricFiberLowerShriekRefinement (k₀ := k₀) f).hom.l
   dsimp only [geometricFiberLowerShriekRefinement, Over.isoMk_hom_left, Iso.refl_hom]
   infer_instance
 
+omit [Finite k₀] [IsSeparated (X ↘ Spec (CommRingCat.of k₀))]
+  [LocallyOfFiniteType (X ↘ Spec (CommRingCat.of k₀))]
+  [QuasiCompact (X ↘ Spec (CommRingCat.of k₀))]
+  [LocallyOfFiniteType (Y ↘ Spec (CommRingCat.of k₀))]
+  [QuasiCompact (nativeProjectionCompactification k₀ f).i] in
 lemma isPullback_geometricFiberLowerShriekRefinement :
     IsPullback (𝟙 _) (geometricFiberHom (k₀ := k₀) (nativeProjectionCompactification k₀ f).i)
       (geometricFiberLowerShriekCompactification f).overI
@@ -121,6 +129,11 @@ lemma isPullback_geometricFiberLowerShriekRefinement :
   IsPullback.of_horiz_isIso ⟨by ext1; simp [geometricFiberLowerShriekRefinement,
     geometricFiberLowerShriekCompactification, Compactification.overI]⟩
 
+omit [Finite k₀] [IsSeparated (X ↘ Spec (CommRingCat.of k₀))]
+  [LocallyOfFiniteType (X ↘ Spec (CommRingCat.of k₀))]
+  [QuasiCompact (X ↘ Spec (CommRingCat.of k₀))]
+  [LocallyOfFiniteType (Y ↘ Spec (CommRingCat.of k₀))]
+  [QuasiCompact (nativeProjectionCompactification k₀ f).i] in
 lemma geometricFiberLowerShriekRefinement_hom_comp_overG :
     (geometricFiberLowerShriekRefinement (k₀ := k₀) f).hom ≫
         (geometricFiberLowerShriekCompactification f).overG =
@@ -162,17 +175,14 @@ noncomputable def geometricFiberLowerShriekIso :
       (geometricFiberLowerShriekRefinement_hom_comp_overG (k₀ := k₀) f)).symm ≪≫
     CondensedRing.boundedConstructibleLowerShriekOfCompactificationIso'_padicAlgCl l _ _
 
-set_option backward.isDefEq.respectTransparency false in
+omit [QuasiCompact (nativeProjectionCompactification k₀ f).i] in
 open CondensedRing in
-open scoped CategoryTheory.Obj in
 /-- **The identification `ī_! ⋙ Rḡ_* ≅ Rf̄_!` intertwines the projection morphisms**: through it,
 the exceptional projection morphism of `f̄` is the projection morphism of `ḡ^* ⊣ Rḡ_*` followed
 by the inverse projection comparison of `ī_! ⊣ ī^*` and the identification `ī^* ḡ^* ≅ f̄^*`. -/
-theorem geometricFiberLowerShriekIso_hom_app_whiskerRight_comp (K B) :
-    (geometricFiberLowerShriekIso k₀ l f).hom.app K ▷ B ≫
-        CondensedRing.boundedConstructibleExceptionalProjectionMorphism l
-          (geometricFiberHom (k₀ := k₀) f) K B =
-      ((CondensedRing.boundedConstructibleUpperStarLowerStarAdjunction l
+theorem projectionMorphismIsoCompat_geometricFiberLowerShriekIso :
+    Functor.ProjectionMorphismIsoCompat (geometricFiberLowerShriekIso k₀ l f)
+      (fun K B ↦ (CondensedRing.boundedConstructibleUpperStarLowerStarAdjunction l
           (geometricFiberHom (k₀ := k₀)
             (nativeProjectionCompactification k₀ f).g)).projectionMorphism
           ((CondensedRing.boundedConstructibleOpenImmersionLowerShriek _ l
@@ -186,10 +196,10 @@ theorem geometricFiberLowerShriekIso_hom_app_whiskerRight_comp (K B) :
                 (geometricFiberHom (k₀ := k₀) (nativeProjectionCompactification k₀ f).g)).obj B)) ≫
             (CondensedRing.boundedConstructibleOpenImmersionLowerShriek _ l
               (geometricFiberHom (k₀ := k₀) (nativeProjectionCompactification k₀ f).i)).map
-              (K ◁ (geometricFiberUpperStarCompIso k₀ l f).hom.app B))) ≫
-        (geometricFiberLowerShriekIso k₀ l f).hom.app
-          (K ⊗ (CondensedRing.boundedConstructibleUpperStar _ l
-            (geometricFiberHom (k₀ := k₀) f)).obj B) := by
+              (K ◁ (geometricFiberUpperStarCompIso k₀ l f).hom.app B)))
+      (CondensedRing.boundedConstructibleExceptionalProjectionMorphism l
+        (geometricFiberHom (k₀ := k₀) f)) := by
+  intro K B
   have hρ := CondensedRing.boundedConstructibleLowerShriekRefinementIso_hom_app_whiskerRight_comp l
     (isPullback_geometricFiberLowerShriekRefinement (k₀ := k₀) f)
     (geometricFiberLowerShriekRefinement_hom_comp_overG (k₀ := k₀) f) (geometricFiberHom_i_comp_g f)
