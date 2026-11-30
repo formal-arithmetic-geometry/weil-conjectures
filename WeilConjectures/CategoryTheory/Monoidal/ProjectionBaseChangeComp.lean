@@ -23,6 +23,8 @@ This file contains two diagram chases, for abstract functors, on the compatibili
   morphisms which are inverse to the projection comparisons of adjunctions `j_! ⊣ j^*` (with `j^*`
   monoidal) are compatible with a base change which is the exchange morphism of a monoidal
   identification `θ`.
+- `CategoryTheory.ProjectionBaseChange.pfBaseChange_comp_whiskerLeft`: `PFBaseChange` is
+  transported along a natural isomorphism intertwining the projection morphisms.
 
 -/
 
@@ -252,5 +254,35 @@ lemma pfBaseChange_of_projectionComparison {g go : 𝒵 ⥤ 𝒴} {gs : 𝒴 ⥤
     ← q.map_comp, hpfg]
 
 end ProjectionComparison
+
+section Transport
+
+/-- `PFBaseChange` is transported along a natural isomorphism `e : G₁ ≅ G₂` intertwining the
+projection morphisms `pfG₁` and `pfG₂`: the base change `BC` for `G₁` followed by `e` is then
+compatible with `pfG₂`. -/
+lemma pfBaseChange_comp_whiskerLeft {𝒱 𝒲 𝒴 𝒵 : Type*} [Category 𝒱] [Category 𝒲] [Category 𝒴]
+    [Category 𝒵] [MonoidalCategory 𝒱] [MonoidalCategory 𝒲] [MonoidalCategory 𝒴]
+    [MonoidalCategory 𝒵] {G₁ G₂ : 𝒱 ⥤ 𝒲} {Gs : 𝒲 ⥤ 𝒱} {g : 𝒵 ⥤ 𝒴} {gs : 𝒴 ⥤ 𝒵}
+    (q : 𝒴 ⥤ 𝒲) [q.Monoidal] (qZ : 𝒵 ⥤ 𝒱) [qZ.Monoidal]
+    (BC : g ⋙ q ⟶ qZ ⋙ G₁) (θ : q ⋙ Gs ≅ gs ⋙ qZ)
+    (pfg : curriedTensorInsertFunctor₁ g ⟶
+      curriedTensorPost g ⋙ (Functor.whiskeringLeft 𝒴 𝒵 𝒴).obj gs)
+    (pfG₁ : curriedTensorInsertFunctor₁ G₁ ⟶
+      curriedTensorPost G₁ ⋙ (Functor.whiskeringLeft 𝒲 𝒱 𝒲).obj Gs)
+    (pfG₂ : curriedTensorInsertFunctor₁ G₂ ⟶
+      curriedTensorPost G₂ ⋙ (Functor.whiskeringLeft 𝒲 𝒱 𝒲).obj Gs)
+    (e : G₁ ≅ G₂)
+    (he : ∀ A B, e.hom.app A ▷ B ≫ (pfG₂.app A).app B =
+      (pfG₁.app A).app B ≫ e.hom.app (A ⊗ Gs.obj B))
+    (h : PFBaseChange q qZ BC θ pfg pfG₁) :
+    PFBaseChange q qZ (BC ≫ Functor.whiskerLeft qZ e.hom) θ pfg pfG₂ := by
+  intro A B
+  have h₁ := e.hom.naturality (δ qZ A (gs.obj B) ≫ qZ.obj A ◁ θ.inv.app B)
+  dsimp at h₁ ⊢
+  rw [← G₂.map_comp, Category.assoc, ← h₁, Functor.map_comp, Category.assoc,
+    reassoc_of% (h A B), comp_whiskerRight,
+    Category.assoc, he]
+
+end Transport
 
 end CategoryTheory.ProjectionBaseChange
