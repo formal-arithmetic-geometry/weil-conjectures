@@ -71,7 +71,7 @@ theorem exceptionalIntegralReconstruction (D : FiniteFieldDatum.{u}) (hl : l ≠
   obtain ⟨rX⟩ := hrec X
   obtain ⟨rY⟩ := hrec Y
   obtain ⟨s⟩ := exceptionalIntegralSystemExistence l E D hl f c
-  obtain ⟨a⟩ := exceptionalIntegralNormalizedAdjunction l E D hl f c rX s
+  obtain ⟨a⟩ := exceptionalIntegralNormalizedAdjunction l E D hl f c s
   obtain ⟨t, ht⟩ := exceptionalIntegralRealizationAssembly l E D hl f c rX rY s a
   exact ⟨hrec, rX, rY, { s with transport := t }, a.withTransport l E c s t, ht⟩
 
