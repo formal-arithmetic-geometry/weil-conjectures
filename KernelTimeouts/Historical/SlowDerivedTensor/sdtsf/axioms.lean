@@ -1,0 +1,23 @@
+import WeilConjectures.SixFunctors.Etale.Derived.Tensor
+
+#print axioms AlgebraicGeometry.Etale.isLeftDerivedFunctor₂_derivedTensor
+#print axioms AlgebraicGeometry.Etale.derivedTensor
+#print axioms CategoryTheory.MonoidalCategory.curriedTensor
+#print axioms CategoryTheory.Functor.IsLeftDerivedFunctor₂
+#print axioms CategoryTheory.Functor.HasLeftDerivedFunctor₂
+#print axioms DerivedCategory.hasDerivedMonoidalCategory
+#print axioms DerivedCategory.monoidalCategoryOfMonoidalClosedBraidedCategory
+#print axioms DerivedCategory.isLeftDerivedFunctor₂CurriedTensor
+#print axioms DerivedCategory.instMonoidalCategory
+#print axioms CategoryTheory.toDerivedMonoidal
+#print axioms CategoryTheory.DerivedMonoidal
+#print axioms CategoryTheory.DerivedMonoidal.bifunctor
+#print axioms CategoryTheory.Functor.HasDerivedMonoidalCategory.curriedTensor_hasLeftDerivedFunctor₂
+#print axioms instMonoidalCategoryHomotopyCategoryIntUp_weilConjectures
+#print axioms HomotopyCategory.MonoidalCategory.instMonoidalCategory
+#print axioms CategoryTheory.DerivedMonoidal.instMonoidalCategory
+#print axioms CategoryTheory.DerivedMonoidal.tensorObjAux
+#print axioms CategoryTheory.DerivedMonoidal.whiskerLeftAux
+#print axioms CategoryTheory.DerivedMonoidal.whiskerRightAux
+#print axioms DerivedCategory.laxMonoidalQh
+#print axioms AlgebraicGeometry.Etale.laxMonoidal_Qh
