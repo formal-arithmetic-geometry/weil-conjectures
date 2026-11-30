@@ -530,6 +530,7 @@ private theorem associator_eq_corrected (E L M : Index l Ω) (h : E ≤ L) (k : 
   unfold associator correctedAssociator
   rfl
 
+omit [IsAlgClosure (Padic l) Ω] in
 /-- The prescribed finite-stage scalar associator commutes with its normalized shifts. -/
 theorem associator_commShift (E L M : Index l Ω) (h : E ≤ L) (k : L ≤ M) :
     NatTrans.CommShift (associator D l hl Ω Y E L M h k).hom ℤ := by

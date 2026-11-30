@@ -124,6 +124,7 @@ private theorem comparison_exists {E L : Padic.FiniteCoefficientFields l Ω} (h 
     ((suppliedFamily l Ω T stage).identity L).symm
     ((suppliedFamily l Ω T stage).identity E).symm e
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 /-- Given integral comparisons `b h : I E ⋙ C h ≅ U h ⋙ I L` satisfying the cocycle and unit
 laws, there are a rational family `J` and comparisons `j h : scalar h ⋙ J L ≅ J E ⋙ T h` which
 are shift-compatible and exact, are given on integral objects by the localization of `(b h).inv`
