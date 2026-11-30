@@ -57,8 +57,8 @@ lemma bifunctorProjectionComparison_naturality {M M' : C} {N N' : D} (f : M ⟶ 
   congr 1
   have hμ := μ.naturality (Prod.mkHom (P.map f) g)
   dsimp at hμ
-  erw [<- hμ]
-  rw [<- T_C.map_comp_assoc, <- T_C.map_comp_assoc]
+  erw [← hμ]
+  rw [← T_C.map_comp_assoc, ← T_C.map_comp_assoc]
   congr 2
   ext
   · simp
@@ -112,15 +112,15 @@ lemma mateEquiv_symm_app_comp_map_bifunctorProjectionComparison (γ : S ⋙ N_C 
   dsimp at hτ
   have hμ' := Functor.LaxMonoidal.μ_natural_left S' (β.app M) (N_D.obj N)
   simp only [Category.assoc]
-  rw [S'.map_comp, <- reassoc_of% hγ, <- N_C.map_comp_assoc, hp, N_C.map_comp_assoc,
+  rw [S'.map_comp, ← reassoc_of% hγ, ← N_C.map_comp_assoc, hp, N_C.map_comp_assoc,
     hμ (P.obj M) N, reassoc_of% hτ]
-  erw [<- hμ']
-  rw [<- comp_whiskerRight_assoc, hβ]
+  erw [← hμ']
+  rw [← comp_whiskerRight_assoc, hβ]
   simp [tensorHom_def, whisker_exchange_assoc]
 
-/-- If the base change `β` of the extensions by zero is an isomorphism and `γ` is an isomorphism at
-`N`, then `N_D` carries the projection comparison along `μ` to an isomorphism as soon as the
-projection comparison of `P' ⊣ S'` is an isomorphism. -/
+/-- If the mate `β` of `γ` is an isomorphism and `γ` is an isomorphism at `N`, then `N_D` carries
+the projection comparison along `μ` to an isomorphism as soon as the projection comparison of
+`P' ⊣ S'` is an isomorphism. -/
 lemma isIso_map_bifunctorProjectionComparison (γ : S ⋙ N_C ⟶ N_D ⋙ S')
     (τ_C : T_C ⋙ N_C ≅ N_C.prod N_C ⋙ tensor C') (τ_D : T_D ⋙ N_D ≅ N_D.prod N_D ⋙ tensor D')
     (hμ : ∀ a b : D, N_C.map (μ.app (a, b)) ≫ γ.app (T_D.obj (a, b)) ≫

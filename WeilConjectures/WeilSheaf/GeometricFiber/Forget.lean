@@ -40,10 +40,6 @@ section GeometricFiberMap
 variable {k : Type u} [Field k] {X₀ Y₀ : Scheme.{u}} {s : X₀ ⟶ Spec (.of k)}
   {t : Y₀ ⟶ Spec (.of k)} (φ : X₀ ⟶ Y₀) (h : φ ≫ t = s)
 
-/-- The base change to `k̄` of an open immersion is an open immersion. -/
-instance [IsOpenImmersion φ] : IsOpenImmersion (Scheme.Hom.geometricFiberMap φ h) :=
-  Scheme.Hom.geometricFiberMap_of_isStableUnderBaseChange (P := @IsOpenImmersion) φ h ‹_›
-
 /-- The base change to `k̄` of a proper morphism is proper. -/
 instance [IsProper φ] : IsProper (Scheme.Hom.geometricFiberMap φ h) :=
   Scheme.Hom.geometricFiberMap_of_isStableUnderBaseChange (P := @IsProper) φ h ‹_›
@@ -116,7 +112,6 @@ noncomputable def geometricFiberBoundedConstructibleFunctorTensorIso :
         (geometricFiberBoundedConstructibleFunctor k₀ l X))
         (boundedConstructibleιTensorIso k₀ l X) ≪≫
       (Functor.associator _ _ _).symm)
-
 
 end AlgebraicGeometry.WeilComplex
 

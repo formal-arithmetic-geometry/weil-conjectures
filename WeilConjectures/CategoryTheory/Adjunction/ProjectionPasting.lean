@@ -97,7 +97,6 @@ lemma projectionIsoOfComp_hom_app (M : WX) (T : WY) :
   simp [projectionIsoOfComp]
   rfl
 
-
 end Weil
 
 section Forget
@@ -298,7 +297,6 @@ theorem isIso_mateEquiv_forgetCompIsoOfComp_app {RI : WZ ⥤ WX} {RG : WY ⥤ WZ
   have := hI (RG.obj L)
   have := hG L
   infer_instance
-
 
 end Forget
 

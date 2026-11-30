@@ -13,6 +13,7 @@ public import WeilConjectures.WeilSheaf.Native.NativeCondensedRealizationCoheren
 public import WeilConjectures.CategoryTheory.Adjunction.BifunctorProjectionComparison
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.OpenClosedComplement
 public import WeilConjectures.CategoryTheory.DerivedCategory.MapDerivedCategoryReflectsIsomorphisms
+public import WeilConjectures.Mathlib.CategoryTheory.NatIsoInvApp
 
 /-!
 # Forgetting the Weil structure commutes with the extension by zero
@@ -25,6 +26,17 @@ isomorphism is invertible, and `For` carries the projection formula `j_! M ⊗ N
 of Weil complexes to the inverse of the projection comparison of `ī_! ⊣ ī^*` on bounded
 constructible complexes
 (`AlgebraicGeometry.WeilComplex.forgetProjectionCompat_extensionByZero`).
+
+## Implementation notes
+
+* Forgetting the Weil structure reflects isomorphisms because the derived condensed realization
+  does.
+* The comparison `ī_! ∘ For ⟶ For ∘ j_!` is the transpose of an isomorphism followed by the
+  counit of `ī_! ⊣ ī^*` at `For (j_! M) ≅ ī_! (For M)`, which is invertible since `ī_!` is fully
+  faithful.
+* The projection comparison of `j_! ⊣ j^*` built from the native pullback–tensor comparison is
+  invertible because `For` reflects isomorphisms and carries it to the projection comparison of
+  `ī_! ⊣ ī^*`.
 -/
 
 @[expose] public section
@@ -123,28 +135,6 @@ attribute [local instance] Compactification.over
 
 variable {k₀ : Type u} [Field k₀] [Finite k₀] {l : ℕ} [Fact l.Prime] [Fact (ringChar k₀ ≠ l)]
 
-/-- The components of a natural isomorphism of functors to a full subcategory, obtained as the
-preimage of a natural isomorphism after composition with the inclusion. -/
-lemma _root_.CategoryTheory.ObjectProperty.whiskeringRight_preimageIso_hom_app_hom
-    {C D : Type*} [Category* C] [Category* D] {P : ObjectProperty D}
-    {F G : C ⥤ P.FullSubcategory} (e : F ⋙ P.ι ≅ G ⋙ P.ι) (c : C) :
-    (((P.fullyFaithfulι.whiskeringRight C).preimageIso e).hom.app c).hom = e.hom.app c :=
-  P.fullyFaithfulι.map_preimage _
-
-/-- The tensor product of morphisms in a full monoidal subcategory is computed in the ambient
-category. -/
-lemma _root_.CategoryTheory.ObjectProperty.FullSubcategory.tensorHom_hom {C : Type*} [Category* C]
-    [MonoidalCategory C] {P : ObjectProperty C} [P.IsMonoidal] {A B A' B' : P.FullSubcategory}
-    (f : A ⟶ B) (g : A' ⟶ B') : (f ⊗ₘ g).hom = f.hom ⊗ₘ g.hom :=
-  rfl
-
-/-- The image under a functor of the inverse and the hom of a natural isomorphism cancel. -/
-@[reassoc]
-lemma _root_.CategoryTheory.Functor.map_inv_app_comp_map_hom_app {C D E : Type*} [Category* C]
-    [Category* D] [Category* E] {F G : C ⥤ D} (e : F ≅ G) (H : D ⥤ E) (c : C) :
-    H.map (e.inv.app c) ≫ H.map (e.hom.app c) = 𝟙 _ := by
-  rw [← H.map_comp, Iso.inv_hom_id_app, H.map_id]
-
 section Reflect
 
 variable {X : Scheme.{u}} [X.Over (Spec (CommRingCat.of k₀))]
@@ -152,8 +142,7 @@ variable {X : Scheme.{u}} [X.Over (Spec (CommRingCat.of k₀))]
   [LocallyOfFiniteType (X ↘ Spec (CommRingCat.of k₀))]
   [QuasiCompact (X ↘ Spec (CommRingCat.of k₀))]
 
-/-- Forgetting the Weil structure reflects isomorphisms: so does the derived condensed
-realization. -/
+/-- Forgetting the Weil structure reflects isomorphisms. -/
 lemma isIso_of_isIso_geometricFiberBoundedConstructibleFunctor_map {A B : WeilComplex k₀ l X}
     (φ : A ⟶ B) [IsIso ((geometricFiberBoundedConstructibleFunctor k₀ l X).map φ)] : IsIso φ := by
   have : (ProEtaleWeilSheaf.derivedCondensedRealization k₀ l X).ReflectsIsomorphisms :=
@@ -211,7 +200,7 @@ lemma upperStarForgetIso_hom_app_hom (N : WeilComplex k₀ l X) :
           (Scheme.Hom.geometricFiberMap j
             (comp_over j (Spec (CommRingCat.of k₀))))).leftDerivedFunctor.map
           ((geometricFiberBoundedConstructibleFunctorCompιIso k₀ l X).inv.app N) := by
-  refine (ObjectProperty.whiskeringRight_preimageIso_hom_app_hom _ N).trans ?_
+  refine ((ObjectProperty.fullyFaithfulι _).map_preimage _).trans ?_
   simp only [Iso.trans_hom, NatTrans.comp_app, Functor.isoWhiskerLeft_hom, Iso.symm_hom,
     Functor.isoWhiskerRight_hom, Functor.whiskerLeft_app, Functor.whiskerRight_app]
   rfl
@@ -236,7 +225,7 @@ lemma geometricFiberBoundedConstructibleFunctorTensorIso_hom_app_hom (A B : Weil
         (ProEtaleWeilSheaf.condensedRealizationTensor k₀ l X).hom.app (A.obj, B.obj) ≫
         ((geometricFiberBoundedConstructibleFunctorCompιIso k₀ l X).inv.app A ⊗ₘ
           (geometricFiberBoundedConstructibleFunctorCompιIso k₀ l X).inv.app B) := by
-  refine (ObjectProperty.whiskeringRight_preimageIso_hom_app_hom _ (A, B)).trans ?_
+  refine ((ObjectProperty.fullyFaithfulι _).map_preimage _).trans ?_
   simp [boundedConstructibleιTensorIso, MonoidalCategory.tensorHom_def]
 
 open scoped CategoryTheory.Obj in
@@ -295,7 +284,7 @@ theorem map_upperStarTensorComparison_app_comp (a b : WeilComplex k₀ l X) :
   simp only [geometricFiberBoundedConstructibleFunctor_map_hom, upperStarForgetIso_hom_app_hom,
     boundedConstructibleUpperStar_map_hom,
     geometricFiberBoundedConstructibleFunctorTensorIso_hom_app_hom,
-    ObjectProperty.FullSubcategory.tensorHom_hom, μ_boundedConstructibleUpperStar_hom]
+    ObjectProperty.tensorHom_hom', μ_boundedConstructibleUpperStar_hom]
   have H0 : (ProEtaleWeilSheaf.derivedCondensedRealization k₀ l U).map
         ((upperStarTensorComparison k₀ l j).app (a, b)).hom ≫
       (ProEtaleWeilSheaf.derivedCondensedRealizationUpperStarIso k₀ l j).inv.app
@@ -359,9 +348,7 @@ noncomputable def extensionByZeroForgetHom :
       (geometricFiberHom (k₀ := k₀) j))).symm
     (TwoSquare.mk _ _ _ _ (upperStarForgetIso k₀ l j).hom)
 
-/-- The comparison `ī_! ∘ For ⟶ For ∘ j_!` is an isomorphism: it is the transpose of an
-isomorphism, followed by the counit of `ī_! ⊣ ī^*` at `For (j_! M) ≅ ī_! (For M)`, invertible since
-`ī_!` is fully faithful. -/
+/-- The comparison `ī_! ∘ For ⟶ For ∘ j_!` is an isomorphism. -/
 instance isIso_extensionByZeroForgetHom : IsIso (extensionByZeroForgetHom k₀ l j) := by
   rw [NatTrans.isIso_iff_isIso_app]
   intro M
@@ -408,8 +395,7 @@ theorem isIso_mateEquiv_extensionByZeroForgetHom_app (L : WeilComplex k₀ l X) 
 
 omit [IsSeparated j] [LocallyOfFiniteType j] in
 /-- The projection comparison of `j_! ⊣ j^*` built from the native pullback–tensor comparison is
-invertible: forgetting the Weil structure, which reflects isomorphisms, carries it to the
-projection comparison of `ī_! ⊣ ī^*`. -/
+invertible. -/
 instance isIso_bifunctorProjectionComparison_upperStarTensorComparison (M : WeilComplex k₀ l U)
     (N : WeilComplex k₀ l X) :
     IsIso ((extensionByZeroUpperStarAdjunction (k₀ := k₀) (l := l) j).bifunctorProjectionComparison
