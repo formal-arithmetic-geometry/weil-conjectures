@@ -33,6 +33,8 @@ import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.OpenLowerS
 import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.UpperLowerStar.FlatModuleCat
 import WeilConjectures.AlgebraicGeometry.CoefficientChange.CoefficientTransformationComparisons
 import WeilConjectures.Mathlib.CategoryTheory.Comma.Arrow
+import WeilConjectures.SixFunctors.Etale.Derived.ExtendScalarsLowerShriekProjectionMap
+import WeilConjectures.SixFunctors.Etale.Derived.ScalarExtensionCompletion
 
 /-!
 # The basic operations and reduction of the coefficients
@@ -671,10 +673,11 @@ private lemma cochainCounit_isIso
     (F : C ⥤ D) [F.Additive] [F.PreservesKFlatQuasiIso]
     (P : CochainComplex C ℤ) (hP : (HomologicalComplex.quasiIso _ (.up ℤ)).kFlat P) :
     IsIso ((cochainCounit F).app P) := by
-  have := F.isIso_leftDerivedFunctorCounit_app_of_kFlat P hP
+  have h := F.isIso_leftDerivedFunctorCounit_app_of_kFlat P hP
   dsimp only [cochainCounit, NatTrans.comp_app, Functor.whiskerLeft_app,
     Functor.whiskerRight_app]
-  infer_instance
+  exact IsIso.comp_isIso' h ((Functor.isoWhiskerRight (F.mapHomotopyCategoryFactors (.up ℤ))
+    _root_.DerivedCategory.Qh).app P).isIso_hom
 
 private lemma comparisonFromResolution
     {C D E : Type*} [Category C] [Category D] [Category E]
@@ -983,6 +986,50 @@ noncomputable def reductionModIdealIsoExtendScalarsRestrictScalars {Λ : Type (u
 
 end Tensor
 
+/-- The derived extension of scalars `Ψ = - ⊗ᴸ_Λ Λ'` along `φ : Λ →+* Λ'` carries the projection
+map `PF_{f, K, L}` to the projection map `PF_{f, Ψ K, Ψ L}`, as arrows, as soon as the base change
+map `Ψ (Rg_* M) ⟶ Rg_* (Ψ M)` of the proper part `g` of the chosen compactification of `f` is an
+isomorphism at every `M`. -/
+theorem nonempty_arrowIso_leftDerivedSheafExtendScalars_map_projectionMapApp {X Y : Scheme.{u}}
+    (f : X ⟶ Y) [HasCompactification f]
+    (h : ∀ M, IsIso ((rightDerivedLowerStarExtendScalarsMap φ
+      (HasCompactification.compactification f).g).app M))
+    (K : 𝐃(X, Λ)) (L : 𝐃(Y, Λ)) :
+    Nonempty (Arrow.mk (L(sheafExtendScalars φ Y).map (projectionMapApp Λ f K L)) ≅
+      Arrow.mk (projectionMapApp Λ' f (L(sheafExtendScalars φ X).obj K)
+        (L(sheafExtendScalars φ Y).obj L))) := by
+  have := (HasCompactification.compactification f).isOpenImmersion
+  obtain ⟨σ⟩ := scalarOpenLowerShriek φ (HasCompactification.compactification f).i
+  -- The projection maps are elaborated here with the shortcut instance
+  -- `ModuleCat.isGrothendieckAbelian_of_commRing`, the lemma below with Mathlib's
+  -- `instIsGrothendieckAbelianModuleCat`; identifying them directly is a kernel deterministic
+  -- timeout, so the instance is generalized first.
+  unfold projectionMapApp
+  generalize ModuleCat.isGrothendieckAbelian_of_commRing Λ = i
+  generalize ModuleCat.isGrothendieckAbelian_of_commRing Λ' = i'
+  obtain rfl := Subsingleton.elim i (instIsGrothendieckAbelianModuleCat Λ)
+  obtain rfl := Subsingleton.elim i' (instIsGrothendieckAbelianModuleCat Λ')
+  exact nonempty_arrowIso_map_projectionMapOfCompactification φ _ h σ K L
+
+/-- The projection map commutes with derived base change along `φ : Λ →+* Λ'` as soon as the
+base change map `Ψ (Rg_* M) ⟶ Rg_* (Ψ M)` of the proper part `g` of the chosen compactification
+of `f` is an isomorphism at every `M`: if `K'` and `L'` are derived base changes of `K` and `L`,
+then `Ψ PF_{f, K, L}` is isomorphic, as an arrow, to `PF_{f, K', L'}`. -/
+theorem nonempty_arrowIso_leftDerivedSheafExtendScalars_map_projectionMapApp_of_isDerivedBaseChange
+    {X Y : Scheme.{u}} (f : X ⟶ Y) [HasCompactification f]
+    (h : ∀ M, IsIso ((rightDerivedLowerStarExtendScalarsMap φ
+      (HasCompactification.compactification f).g).app M))
+    {K : 𝐃(X, Λ)} {L : 𝐃(Y, Λ)} {K' : 𝐃(X, Λ')} {L' : 𝐃(Y, Λ')}
+    {η : K ⟶ (derivedRestrictScalars φ X).obj K'} {η' : L ⟶ (derivedRestrictScalars φ Y).obj L'}
+    (hη : IsDerivedBaseChange η) (hη' : IsDerivedBaseChange η') :
+    Nonempty (Arrow.mk (L(sheafExtendScalars φ Y).map (projectionMapApp Λ f K L)) ≅
+      Arrow.mk (projectionMapApp Λ' f K' L')) := by
+  obtain ⟨eK⟩ := nonempty_iso_leftDerivedSheafExtendScalars_of_isDerivedBaseChange φ X hη
+  obtain ⟨eL⟩ := nonempty_iso_leftDerivedSheafExtendScalars_of_isDerivedBaseChange φ Y hη'
+  obtain ⟨e⟩ := nonempty_arrowIso_leftDerivedSheafExtendScalars_map_projectionMapApp φ f h K L
+  exact ⟨e ≪≫ NatTrans.arrowIsoAppApp (projectionMap (ModuleCat.{u + 1} Λ') f) eK _ ≪≫
+    Arrow.isoMapApp ((projectionMap (ModuleCat.{u + 1} Λ') f).app K') (𝟭 _) eL⟩
+
 /-- Reduction `Λ → Λ ⧸ (ϖ)ⁿ` commutes with the basic operations of the étale derived
 categories. -/
 theorem reductionCompatibility {ϖ : Λ} (hϖ : ϖ ∈ nonZeroDivisors Λ) (n : ℕ) :
@@ -998,7 +1045,12 @@ theorem reductionCompatibility {ϖ : Λ} (hϖ : ϖ ∈ nonZeroDivisors Λ) (n : 
   rightDerivedLowerShriek f _ K Kn η hη :=
     exists_isDerivedBaseChange_rightDerivedLowerShriek_of_isIso _ f K Kn η hη
       (isIso_rightDerivedLowerStarExtendScalarsMap_app_quotient_span_pow hϖ n _ _)
-  projectionMap := sorry
+  projectionMap f _ K L _ _ _ _ hη hη' := by
+    obtain ⟨e⟩ :=
+      nonempty_arrowIso_leftDerivedSheafExtendScalars_map_projectionMapApp_of_isDerivedBaseChange
+        _ f (isIso_rightDerivedLowerStarExtendScalarsMap_app_quotient_span_pow hϖ n _) hη hη'
+    exact ⟨Arrow.isoOfNatIso (reductionModIdealIsoExtendScalarsRestrictScalars _ _)
+      (Arrow.mk (projectionMapApp Λ f K L)) ≪≫ (derivedRestrictScalars _ _).mapArrow.mapIso e⟩
   derivedHom K L Kn Ln η η' hη hη' :=
     exists_isDerivedBaseChange_derivedHom_quotient_span_pow _ hϖ n hη hη'
   rightDerivedUpperShriek f _ _ _ L Ln η hη := by
@@ -1034,7 +1086,11 @@ theorem finiteReductionCompatibility {ϖ : Λ} {m n : ℕ} (h : m ≤ n)
   rightDerivedLowerShriek f _ K _ K' η hη :=
     exists_isDerivedBaseChange_rightDerivedLowerShriek_of_isIso _ f K K' η hη
       (isIso_rightDerivedLowerStarExtendScalarsMap_app _ _ _)
-  projectionMap := sorry
+  projectionMap f _ _ _ _ _ _ _ _ _ hη hη' :=
+    Sheaf.exists_isDerivedBaseChange_comp_eq_of_arrowIso _ _
+      (leftDerivedEtaleSheafExtendScalarsAdjunction _ _) _ _
+      (nonempty_arrowIso_leftDerivedSheafExtendScalars_map_projectionMapApp_of_isDerivedBaseChange
+        _ f (isIso_rightDerivedLowerStarExtendScalarsMap_app _ _) hη hη')
   derivedHom _ _ hK _ _ _ _ hη hη' :=
     exists_isDerivedBaseChange_derivedHom_of_isSitePerfect _ hK hη hη'
 
@@ -1070,11 +1126,22 @@ theorem scalarExtensionCompatibility (l : ℕ) [Fact l.Prime] (E E' : Type) [Fie
   rightDerivedLowerShriek f _ K _ K' η hη :=
     exists_isDerivedBaseChange_rightDerivedLowerShriek_of_isIso _ f K K' η hη
       (isIso_rightDerivedLowerStarExtendScalarsMap_app_integersShrinkMap l E E' _ _)
-  projectionMap := sorry
+  projectionMap f _ _ _ _ _ _ _ _ _ hη hη' :=
+    Sheaf.exists_isDerivedBaseChange_comp_eq_of_arrowIso _ _
+      (leftDerivedEtaleSheafExtendScalarsAdjunction _ _) _ _
+      (nonempty_arrowIso_leftDerivedSheafExtendScalars_map_projectionMapApp_of_isDerivedBaseChange
+        _ f (isIso_rightDerivedLowerStarExtendScalarsMap_app_integersShrinkMap l E E' _) hη hη')
   rightDerivedLowerStar f K K' η hη :=
     exists_isDerivedBaseChange_rightDerivedLowerStar_of_isIso _ f K K' η hη
       (isIso_rightDerivedLowerStarExtendScalarsMap_app_integersShrinkMap l E E' f K)
-  rationalProjectionMap := sorry
+  rationalProjectionMap f _ K L _ _ _ _ hη hη' := by
+    obtain ⟨e⟩ := nonempty_arrowIso_derivedCompleteRationalScalarExtension_map l E E'
+      (projectionMapApp _ f K L)
+    obtain ⟨e'⟩ :=
+      nonempty_arrowIso_leftDerivedSheafExtendScalars_map_projectionMapApp_of_isDerivedBaseChange
+        _ f (isIso_rightDerivedLowerStarExtendScalarsMap_app_integersShrinkMap l E E' _) hη hη'
+    exact ⟨e ≪≫ (DerivedCategoryDerivedCompleteIntegral.completion _ l E' ⋙
+      DerivedCategoryDerivedCompleteRational.fromIntegral _ l E').mapArrow.mapIso e'⟩
 
 end Etale
 

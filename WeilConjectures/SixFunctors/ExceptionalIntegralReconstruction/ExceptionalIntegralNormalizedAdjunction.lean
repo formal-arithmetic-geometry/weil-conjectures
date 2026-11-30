@@ -56,9 +56,9 @@ theorem exceptionalIntegralNormalizedAdjunction
     (f : X ⟶ Y) [f.IsOver (Spec (.of D.k))]
     [IsSeparated f] [LocallyOfFiniteType f] [QuasiCompact f]
     (c : Compactification f)
-    (rX : Reconstruction l E X) (s : Systems l E c) :
+    (s : Systems l E c) :
     Nonempty (SystemAdjunction l E c s) := by
-  obtain ⟨hnL, hnR⟩ := exceptionalIntegralNormalizationPreservation l E D hl c s rX
+  obtain ⟨hnL, hnR⟩ := exceptionalIntegralNormalizationPreservation l E D hl c s
   obtain ⟨hbL, hbR⟩ := exceptionalIntegralUniformBounds l E D hl c s
   exact exceptionalIntegralOriginAdjunctionRestriction l E c s
     (fun N hN ↦ ⟨hnL N hN, hbL N hN⟩)
