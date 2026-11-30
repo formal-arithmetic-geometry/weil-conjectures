@@ -8,7 +8,13 @@ module
 public import Mathlib.Tactic.CategoryTheory.Monoidal.Basic
 public import WeilConjectures.CategoryTheory.Monoidal.Instances.DerivedCategorySymmetric
 public import WeilConjectures.CategoryTheory.Monoidal.TensorShiftAssoc
-public import WeilConjectures.EtaleCohomology.Purity.Smooth.CanonicalPurityComposition
+public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothTensorCompositionEquation
+public import WeilConjectures.CategoryTheory.Adjunction.ConjugateRightAdjointUniq
+public import WeilConjectures.CategoryTheory.Monoidal.BraidedTwistTensor
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.CanonicalPurityBaseChange
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.Trace
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.TraceDiagonal.Basic
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.TwistShiftObjIsoAdd
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.KummerProductBaseChange
 public import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekCompositionCoherence
 

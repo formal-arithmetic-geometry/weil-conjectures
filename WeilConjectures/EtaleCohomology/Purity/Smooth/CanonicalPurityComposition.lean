@@ -11,6 +11,7 @@ public import WeilConjectures.CategoryTheory.Monoidal.BraidedTwistTensor
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.CanonicalPurityBaseChange
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.Trace
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.TraceDiagonal.Basic
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.OrientationComposition
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.TwistShiftObjIsoAdd
 
 /-!
@@ -30,8 +31,6 @@ exceptional inverse images conjugate to the composition isomorphism of `R_!`
 
 ## Main statements
 
-- `AlgebraicGeometry.Etale.dualizingComplexTwistShiftIso_comp`: the canonical orientations are
-  compatible with composition.
 - `AlgebraicGeometry.Etale.canonicalSmoothPurityMap_comp`: the canonical purity maps are
   compatible with composition.
 
@@ -39,15 +38,11 @@ exceptional inverse images conjugate to the composition isomorphism of `R_!`
 
 Writing `γ_h(K) = θ_{h,K} ∘ (Lh^* K ⊗ θ_h⁻¹)` through the twist reassociation and the symmetry,
 `AlgebraicGeometry.Etale.canonicalSmoothPurityMap_comp` follows from the compatibility of the
-orientations with composition, from the composition law of the canonical tensor maps
-`θ_{h,K} : ω_h ⊗ᴸ Lh^* K ⟶ Rh^! K`
+orientations with composition (`AlgebraicGeometry.Etale.dualizingComplexTwistShiftIso_comp`),
+from the composition law of the canonical tensor maps `θ_{h,K} : ω_h ⊗ᴸ Lh^* K ⟶ Rh^! K`
 (`AlgebraicGeometry.dualizingComplexTensorMap_comp_rightDerivedLowerShriekCompIso`), and
 from the coherence of the twist reassociation with the additivity of the twists
 (`AlgebraicGeometry.Etale.twistShiftTwistShiftIso_hom_comp_twistShiftObjIso_hom`).
-
-The compatibility of the orientations, `AlgebraicGeometry.Etale.dualizingComplexTwistShiftIso_comp`,
-is still open: it should be proved by comparing both orientations on étale charts adapted to `f`
-and `g`, where they are iterated integrations along affine lines.
 -/
 
 @[expose] public section
@@ -185,33 +180,6 @@ private lemma canonicalSmoothPurityMap_eq {X Y : Scheme.{u}} (f : X ⟶ Y) (d : 
     canonicalSmoothPurityMap Λ f d aY K =
       (twistShiftObjIso Λ X d _).hom ≫ _ ◁ (dualizingComplexTwistShiftIso Λ f d aY).inv ≫
         (β_ _ _).hom ≫ dualizingComplexTensorMap Λ f K := rfl
-
-/-- **Compatibility of the canonical orientations with composition**, finite coefficients. The
-inverse of the canonical orientation `θ_{f ≫ g} : ω_{f ≫ g} ≅ Λ_X(d + e)[2d + 2e]`
-(`AlgebraicGeometry.Etale.dualizingComplexTwistShiftIso`) is the composite
-
-`Λ_X(d + e)[2d + 2e] ≅ Λ_X(d)[2d] ⊗ᴸ Λ_X(e)[2e] ⟶ ω_f ⊗ᴸ Lf^* ω_g ⟶ Rf^! ω_g ≅ ω_{f ≫ g}`
-
-of the tensor product of `θ_f⁻¹` and of the pullback of `θ_g⁻¹`, of the canonical tensor map
-`θ_{f, ω_g}` (`AlgebraicGeometry.Etale.dualizingComplexTensorMap`) and of the composition
-isomorphism `Rf^! Rg^! ≅ R(f ≫ g)^!` conjugate to
-`AlgebraicGeometry.Etale.rightDerivedLowerShriekCompIso`. -/
-theorem dualizingComplexTwistShiftIso_comp :
-    (dualizingComplexTwistShiftIso Λ (f ≫ g) (d + e) aZ).inv =
-      (eqToHom (by rw [add_comm]) :
-        (twistShift Λ X ((d : ℤ) + e)).obj (constantComplex Λ X) ⟶
-          (twistShift Λ X ((e : ℤ) + d)).obj (constantComplex Λ X)) ≫
-        (twistShiftTwistShiftIso Λ X e d (constantComplex Λ X)).inv ≫
-        (twistShiftObjIso Λ X d ((twistShift Λ X e).obj (constantComplex Λ X))).hom ≫
-        (β_ _ _).hom ≫
-        ((dualizingComplexTwistShiftIso Λ f d aY).inv ⊗ₘ
-          ((twistShiftConstantComplexBaseChangeIso Λ f e).inv ≫
-            (L((f)^*[ModuleCat.{u + 1} Λ])).map (dualizingComplexTwistShiftIso Λ g e aZ).inv)) ≫
-        (dualizingComplexTensorMap Λ f (dualizingComplex Λ g) :
-          _ ⟶ (R(f)^![Λ]).obj ((R(g)^![Λ]).obj (𝟙_ _))) ≫
-        (rightDerivedUpperShriekCompIsoOfLowerShriek Λ f g
-          (rightDerivedLowerShriekCompIso Λ f g)).hom.app (𝟙_ _) := by
-  sorry
 
 set_option hygiene false in
 local notation "ρfg" => Adjunction.rightAdjointUniq

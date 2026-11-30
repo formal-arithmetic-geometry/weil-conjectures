@@ -82,6 +82,10 @@ For exact functors between abelian categories, the induced functor
   `CategoryTheory.Functor.mapDerivedCategoryPlusCompIso_comp_id` and
   `CategoryTheory.Functor.mapDerivedCategoryPlusCompIso_assoc`: the unit and associativity
   laws relating `mapDerivedCategoryPlusCompIso` and `mapDerivedCategoryPlusIdIso`.
+- `CategoryTheory.NatTrans.mapDerivedCategory_id`,
+  `CategoryTheory.NatTrans.mapDerivedCategory_comp` and
+  `CategoryTheory.NatTrans.mapDerivedCategory_sum`: the natural transformation induced on derived
+  categories by a natural transformation of exact functors is functorial and additive.
 -/
 
 @[expose] public section
@@ -1595,3 +1599,42 @@ theorem mapDerivedCategoryFactors_commShift :
   ⟨fun _ _ ↦ inferInstance, inferInstance, inferInstance⟩
 
 end CategoryTheory.Functor
+
+namespace CategoryTheory.NatTrans
+
+open Limits
+
+variable {C₁ C₂ : Type*} [Category* C₁] [Category* C₂] [Abelian C₁] [Abelian C₂]
+  [HasDerivedCategory C₁] [HasDerivedCategory C₂]
+
+@[simp]
+lemma mapDerivedCategory_id (F : C₁ ⥤ C₂) [F.Additive]
+    [PreservesFiniteLimits F] [PreservesFiniteColimits F] :
+    NatTrans.mapDerivedCategory (𝟙 F) = 𝟙 F.mapDerivedCategory :=
+  Localization.natTrans_ext DerivedCategory.Q (HomologicalComplex.quasiIso C₁ (ComplexShape.up ℤ))
+    fun K ↦ by simp [mapDerivedCategory_app_Q_obj]
+
+@[reassoc]
+lemma mapDerivedCategory_comp {F G H : C₁ ⥤ C₂} [F.Additive] [G.Additive] [H.Additive]
+    [PreservesFiniteLimits F] [PreservesFiniteColimits F]
+    [PreservesFiniteLimits G] [PreservesFiniteColimits G]
+    [PreservesFiniteLimits H] [PreservesFiniteColimits H] (α : F ⟶ G) (β : G ⟶ H) :
+    NatTrans.mapDerivedCategory (α ≫ β) = α.mapDerivedCategory ≫ β.mapDerivedCategory :=
+  Localization.natTrans_ext DerivedCategory.Q (HomologicalComplex.quasiIso C₁ (ComplexShape.up ℤ))
+    fun K ↦ by simp [mapDerivedCategory_app_Q_obj]
+
+lemma mapDerivedCategory_sum {F G : C₁ ⥤ C₂} [F.Additive] [G.Additive]
+    [PreservesFiniteLimits F] [PreservesFiniteColimits F]
+    [PreservesFiniteLimits G] [PreservesFiniteColimits G] {ι : Type*} (s : Finset ι)
+    (α : ι → (F ⟶ G)) :
+    NatTrans.mapDerivedCategory (∑ i ∈ s, α i) = ∑ i ∈ s, (α i).mapDerivedCategory :=
+  Localization.natTrans_ext DerivedCategory.Q (HomologicalComplex.quasiIso C₁ (ComplexShape.up ℤ))
+    fun K ↦ by
+      have : (NatTrans.mapHomologicalComplex (∑ i ∈ s, α i) (ComplexShape.up ℤ)).app K =
+          ∑ i ∈ s, (NatTrans.mapHomologicalComplex (α i) (ComplexShape.up ℤ)).app K := by
+        ext n
+        simpa using ((HomologicalComplex.eval C₂ (ComplexShape.up ℤ) n).map_sum
+          (fun i ↦ (NatTrans.mapHomologicalComplex (α i) (ComplexShape.up ℤ)).app K) s).symm
+      simp [mapDerivedCategory_app_Q_obj, this, Preadditive.sum_comp, Preadditive.comp_sum]
+
+end CategoryTheory.NatTrans
