@@ -28,7 +28,7 @@ set_option genCtorIdx false
 attribute [local irreducible] HasDerivedCategory.standard Padic
   CategoryTheory.ScalarLocalization.category
   Padic.coefficientExtensionIntegers Padic.coefficientExtensionUniformizer
-attribute [local instance 2000] Shrink.instField
+
 set_option allowUnsafeReducibility true in
 attribute [local irreducible] WeilConjectures.PurCompactSupport.image
   CategoryTheory.Functor.mapDerivedCategory WeilConjectures.LocallyFiniteAdicRealization.sections
@@ -455,7 +455,6 @@ private theorem heq_app_of_heq {C D : Type*} [Category C] [Category D] {F G F' G
   cases h
   rfl
 
-#count_heartbeats in
 /-- The completed scalar comparison at a finite stage is the coefficient-level completed tensor
 comparison. -/
 theorem finiteField_completedScalarComparison (i E : Index l (PadicAlgCl l)) (h : i ≤ E)
@@ -466,7 +465,6 @@ theorem finiteField_completedScalarComparison (i E : Index l (PadicAlgCl l)) (h 
         (Coefficient.{u} l (PadicAlgCl l) E) (coefficientInclusion l (PadicAlgCl l) i E h) T) :=
   HEq.rfl
 
-#count_heartbeats in
 /-- The inverse scalar realization of the construction is the completed tensor comparison. -/
 theorem integralScalar_realization_inv_heq (i E : Index l (PadicAlgCl l)) (h : i ≤ E)
     (side : Bool) (M : finiteTorConstructibleIntegralCategory l
@@ -478,5 +476,85 @@ theorem integralScalar_realization_inv_heq (i E : Index l (PadicAlgCl l)) (h : i
   (P.ring.integralScalar_normalized (finiteField l i) (finiteField l E)
     (coefficientInclusion l (PadicAlgCl l) i E h) side M).trans
       (heq_app_of_heq _ _ rfl rfl (finiteField_completedScalarComparison l i E h _) M.obj)
+
+/-- A finite-Tor integral object over the larger field with the integral scalar extension as
+underlying object is the scalar functor of the construction applied to the original object. -/
+theorem integralScalar_obj_eq (i E : Index l (PadicAlgCl l)) (h : i ≤ E)
+    (K : finiteTorConstructibleIntegralCategory l (Coefficient.{u} l (PadicAlgCl l) i) X)
+    (KE : finiteTorConstructibleIntegralCategory l (Coefficient.{u} l (PadicAlgCl l) E) X)
+    (hKE : KE.obj =
+      (integralScalarExtension l (Coefficient.{u} l (PadicAlgCl l) i)
+        (Coefficient.{u} l (PadicAlgCl l) E)
+        (coefficientInclusion l (PadicAlgCl l) i E h) X).obj K.obj) :
+    KE = (integralScalar l D hl P i E h true).functor.obj K :=
+  ObjectProperty.FullSubcategory.ext
+    (hKE.trans (scalar_functor_obj_obj l D hl P (finiteField l i) (finiteField l E)
+      (coefficientInclusion l (PadicAlgCl l) i E h) true K).symm)
+
+/-- The integral transition of the integral operation is the finite-stage inclusion of its scalar
+extension. -/
+theorem integralTransition_operation (i E : Index l (PadicAlgCl l)) (h : i ≤ E)
+    (K : finiteTorConstructibleIntegralCategory l (Coefficient.{u} l (PadicAlgCl l) i) X) :
+    (GeneralAlgebraicallyClosedCoefficients.integralTransition l (PadicAlgCl l) Y i E h).obj
+        ((PurCompactSupport.finiteTorIntegralInclusion l
+          (Coefficient.{u} l (PadicAlgCl l) i) Y).obj
+            ((P.ring.operation c (.integral (finiteField l i))).F.obj K)) =
+      (finiteFieldInclusion l E Y).obj ((integralScalar l D hl P i E h false).functor.obj
+        ((P.ring.operation c (.integral (finiteField l i))).F.obj K)) :=
+  (scalar_functor_obj l D hl P i E h false _).symm.trans (finiteFieldInclusion_obj l E Y _)
+
+/-- The compact-support coefficient comparison of the finite-stage change is the
+coefficient-level one. -/
+theorem finiteField_comparison (i E : Index l (PadicAlgCl l)) (h : i ≤ E) :
+    HEq (PurCompactSupport.comparison (integralChange l i E h) c)
+      (PurCompactSupport.comparison
+        (PurCompactSupport.completedChange l (Coefficient.{u} l (PadicAlgCl l) i)
+          (Coefficient.{u} l (PadicAlgCl l) E) (coefficientInclusion l (PadicAlgCl l) i E h)) c) :=
+  HEq.rfl
+
+/-- The compact-support image of the finite-stage completed coefficients is the
+coefficient-level one. -/
+theorem finiteField_image (E : Index l (PadicAlgCl l)) :
+    HEq (PurCompactSupport.image (PurCompactSupport.completed l (finiteField l E).carrier) c)
+      (PurCompactSupport.image (PurCompactSupport.completed l
+        (Coefficient.{u} l (PadicAlgCl l) E)) c) :=
+  HEq.rfl
+
+#count_heartbeats in
+/-- The compact-support coefficient comparison followed by the inverse scalar realization of the
+construction is the coefficient-level comparison followed by the completed tensor comparison. -/
+theorem support_comparison_arrowHEq (i E : Index l (PadicAlgCl l)) (h : i ≤ E)
+    (K : finiteTorConstructibleIntegralCategory l (Coefficient.{u} l (PadicAlgCl l) i) X) :
+    ArrowHEq
+      (((PurCompactSupport.comparison (integralChange l i E h) c).app
+          ((RingStage.inclusion l (ULift.{u} (PadicAlgCl l)) X
+            (.integral (finiteField l i))).obj K) :) ≫
+        ((PurCompactSupport.image (PurCompactSupport.completed l (finiteField l E).carrier) c).map
+          ((integralScalar l D hl P i E h true).realization.inv.app K) :))
+      (((PurCompactSupport.comparison
+          (PurCompactSupport.completedChange l (Coefficient.{u} l (PadicAlgCl l) i)
+            (Coefficient.{u} l (PadicAlgCl l) E) (coefficientInclusion l (PadicAlgCl l) i E h))
+            c).app K.obj :) ≫
+        ((PurCompactSupport.image (PurCompactSupport.completed l
+          (Coefficient.{u} l (PadicAlgCl l) E)) c).map
+            ((completedTensorComparison l X (Coefficient.{u} l (PadicAlgCl l) i)
+              (Coefficient.{u} l (PadicAlgCl l) E)
+              (coefficientInclusion l (PadicAlgCl l) i E h)).app K.obj) :)) := by
+  have hK : ((integralScalar l D hl P i E h true).functor.obj K).obj =
+      (integralScalarExtensionOfUniverses l (Coefficient.{u} l (PadicAlgCl l) i)
+        (Coefficient.{u} l (PadicAlgCl l) E) (coefficientInclusion l (PadicAlgCl l) i E h)
+          X).obj K.obj :=
+    (scalar_functor_obj_obj l D hl P (finiteField l i) (finiteField l E)
+      (coefficientInclusion l (PadicAlgCl l) i E h) true K).trans
+        (congrArg (fun F ↦ F.obj K.obj) (integralScalarExtensionOfUniverses_eq l
+          (Coefficient.{u} l (PadicAlgCl l) i) (Coefficient.{u} l (PadicAlgCl l) E)
+          (coefficientInclusion l (PadicAlgCl l) i E h) X).symm)
+  refine ArrowHEq.comp ⟨rfl, rfl, heq_app_of_heq _ _ rfl rfl
+    (finiteField_comparison l c i E h) _⟩
+    ⟨rfl, eq_of_heq (obj_heq_congr rfl rfl HEq.rfl HEq.rfl (finiteField_image l c E)
+      (heq_of_eq hK)), ?_⟩
+  exact map_heq_congr rfl rfl HEq.rfl HEq.rfl (finiteField_image l c E) _ _ HEq.rfl
+    (heq_of_eq hK)
+    (integralScalar_realization_inv_heq l D hl P i E h true K)
 
 end WeilConjectures.LocallyFiniteAdicCompactSupport
