@@ -6,6 +6,7 @@ Authors: Claude
 module
 
 public import WeilConjectures.PoincareDuality.Biduality.Integral
+public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Colimit.IntegralReductionLowerStar
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.BoundedConstructibleMonoidalShift
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.BoundedConstructibleTriangulated
 
@@ -101,11 +102,6 @@ noncomputable instance : (boundedConstructibleUpperShriek ℓ E f).CommShift ℤ
 shifts. -/
 instance : (boundedConstructibleUpperShriekAdjunction ℓ E f).CommShift ℤ :=
   (boundedConstructibleUpperShriekAdjunction ℓ E f).commShift_of_leftAdjoint ℤ
-
-instance isTriangulated_boundedConstructibleUpperStar :
-    (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E) ℓ f).IsTriangulated := by
-  delta boundedConstructibleUpperStar
-  infer_instance
 
 instance isTriangulated_boundedConstructibleLowerShriek :
     (boundedConstructibleLowerShriek ℓ E f).IsTriangulated := by

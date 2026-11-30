@@ -45,7 +45,9 @@ the objects `Rg_* Rj_* L` with `g : Z ⟶ Y` a closed immersion, `j : U ⟶ Z` a
    (`CategoryTheory.Adjunction.isIso_exceptionalBaseChange`) and at the unit
    (`isIso_upperShriekBaseChange_of_smoothOfRelativeDimension`), `Lg'^* γ_{f, Rg_* N}` is an
    isomorphism; both its source and its target lie in the essential image of `Rg'_*` (the
-   source because `Rf^! 𝒪_E ≅ 𝒪_E(d)[2d]` is dualizable), on which `Lg'^*` is conservative.
+   source because `Rf^! 𝒪_E ≅ 𝒪_E(d)[2d]` is dualizable,
+   `isDualizable_upperShriek_unit_of_smoothOfRelativeDimension`, by
+   `nonempty_iso_integralTateTwist_upperShriekUnit`), on which `Lg'^*` is conservative.
 
 This is applied to the open immersion `j`, where `Lf_Z^* Rj_* L ≅ Rj'_* Lf_U^* L` is smooth base
 change (`isIso_boundedConstructibleBaseChange_of_smooth`), and to the closed immersion `g`,
@@ -166,8 +168,7 @@ variable [NeZero (ℓ : k)] {X Y : Over (Spec (.of k))}
 
 variable {ℓ E} in
 /-- The relative dualizing complex `Rf^! 𝒪_E` of a morphism smooth of pure relative dimension `d`
-is dualizable, being isomorphic to the shifted Tate twist `𝒪_E(d)[2d]`
-(`nonempty_iso_integralTateTwist_upperShriekUnit`). -/
+is dualizable. -/
 theorem isDualizable_upperShriek_unit_of_smoothOfRelativeDimension (f : X ⟶ Y) (d : ℕ)
     [SmoothOfRelativeDimension d f.left] :
     IsDualizable ((boundedConstructibleUpperShriek ℓ E f).obj
