@@ -86,34 +86,37 @@ local instance instEssentiallySmallEtale_rationalOperations
 
 variable {Λ : Type (u + 1)} [CommRing Λ] (M : Submonoid Λ) {I : Ideal Λ}
 
-section Completion
-
-variable [hϖI : Fact (∃ ϖ ∈ nonZeroDivisors Λ, I = Ideal.span {ϖ})]
-
 /-- The derived complete objects form a triangulated subcategory. -/
-instance isTriangulated_derivedComplete_of_fact (T : Scheme.{u}) :
+local instance isTriangulated_derivedComplete_of_fact
+    [hϖI : Fact (∃ ϖ ∈ nonZeroDivisors Λ, I = Ideal.span {ϖ})] (T : Scheme.{u}) :
     (_root_.DerivedCategory.derivedComplete T.smallEtaleTopology I).IsTriangulated :=
   have ⟨_, hϖ, hI⟩ := hϖI.out
   _root_.DerivedCategory.isTriangulated_derivedComplete hϖ hI
 
-noncomputable instance commShift_derivedCompletion_of_fact (T : Scheme.{u}) :
+/-- The derived completion commutes with the shifts, as a left adjoint. -/
+noncomputable local instance commShift_derivedCompletion_of_fact
+    [hϖI : Fact (∃ ϖ ∈ nonZeroDivisors Λ, I = Ideal.span {ϖ})] (T : Scheme.{u}) :
     (_root_.DerivedCategory.derivedCompletion T.smallEtaleTopology I hϖI.out).CommShift ℤ :=
   (_root_.DerivedCategory.derivedCompletionAdjunction _ I hϖI.out).leftAdjointCommShift ℤ
 
-instance commShift_derivedCompletionAdjunction_of_fact (T : Scheme.{u}) :
+/-- The derived completion adjunction is compatible with the shifts. -/
+local instance commShift_derivedCompletionAdjunction_of_fact
+    [hϖI : Fact (∃ ϖ ∈ nonZeroDivisors Λ, I = Ideal.span {ϖ})] (T : Scheme.{u}) :
     (_root_.DerivedCategory.derivedCompletionAdjunction T.smallEtaleTopology I
       hϖI.out).CommShift ℤ :=
   (_root_.DerivedCategory.derivedCompletionAdjunction _ I hϖI.out).commShift_of_rightAdjoint ℤ
 
-instance isTriangulated_derivedCompletion_of_fact (T : Scheme.{u}) :
+/-- The derived completion is triangulated, as a left adjoint. -/
+local instance isTriangulated_derivedCompletion_of_fact
+    [hϖI : Fact (∃ ϖ ∈ nonZeroDivisors Λ, I = Ideal.span {ϖ})] (T : Scheme.{u}) :
     (_root_.DerivedCategory.derivedCompletion T.smallEtaleTopology I hϖI.out).IsTriangulated :=
   (_root_.DerivedCategory.derivedCompletionAdjunction _ I hϖI.out).isTriangulated_leftAdjoint
 
-instance linear_derivedCompletion_of_fact (T : Scheme.{u}) :
+/-- The derived completion is `Λ`-linear, as a left adjoint. -/
+local instance linear_derivedCompletion_of_fact
+    [hϖI : Fact (∃ ϖ ∈ nonZeroDivisors Λ, I = Ideal.span {ϖ})] (T : Scheme.{u}) :
     (_root_.DerivedCategory.derivedCompletion T.smallEtaleTopology I hϖI.out).Linear Λ :=
   (_root_.DerivedCategory.derivedCompletionAdjunction _ I hϖI.out).left_adjoint_linear
-
-end Completion
 
 section Integral
 
