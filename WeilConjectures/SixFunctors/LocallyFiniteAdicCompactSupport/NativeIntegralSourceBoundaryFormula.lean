@@ -31,7 +31,6 @@ attribute [local instance 2000] Shrink.instField
 set_option allowUnsafeReducibility true in
 attribute [local irreducible] WeilConjectures.PurCompactSupport.image
   CategoryTheory.Functor.mapDerivedCategory WeilConjectures.LocallyFiniteAdicRealization.sections
-  WeilConjectures.PurCompactSupport.finiteTorIntegralInclusion
 universe u
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Scheme Opposite
 open scoped Obj
