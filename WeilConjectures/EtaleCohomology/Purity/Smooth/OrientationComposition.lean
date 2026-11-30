@@ -59,6 +59,85 @@ open Scheme
 attribute [local instance high] SymmetricCategory.toBraidedCategory
 attribute [local instance] DerivedCategory.braidedCategory'
 
+section Coherence
+
+variable (R : Type (u + 1)) [CommRing R]
+
+/-- The composite `Lt^* Lq^* ≅ Lx^* Lb^* Lq^* ≅ Lx^* La^* Lf^* ≅ Lf^*` through a section `x` of
+`a` is the composition isomorphism of `t ≫ q = f`. -/
+lemma leftDerivedUpperStarComp_derivedSquare_section_hom_app {X P Q Y : Scheme.{u}}
+    {x : X ⟶ P} {b : P ⟶ Q} {t : X ⟶ Q} {q : Q ⟶ Y} {a : P ⟶ X} {f : X ⟶ Y}
+    (hxt : x ≫ b = t) (htq : t ≫ q = f) (hxa : x ≫ a = 𝟙 X) (sq : CommSq a b f q)
+    (K : _root_.DerivedCategory (Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} R))) :
+    (leftDerivedUpperStarComp _ x b t hxt.symm).hom.app (L((q)^*[ModuleCat.{u + 1} R]).obj K) ≫
+      L((x)^*[ModuleCat.{u + 1} R]).map ((derivedSquareUpperStarIso _ sq).hom.app K) ≫
+      (leftDerivedUpperStarCompSectionIso _ x a hxa).hom.app
+        (L((f)^*[ModuleCat.{u + 1} R]).obj K) =
+    (leftDerivedUpperStarComp _ t q f htq.symm).inv.app K := by
+  simp only [derivedSquareUpperStarIso, leftDerivedUpperStarCompSectionIso, Iso.trans_hom,
+    Iso.symm_hom, NatTrans.comp_app, Functor.map_comp, Category.assoc]
+  rw [leftDerivedUpperStarComp_hom_app_map_leftDerivedUpperStarComp_inv_app_assoc _ x b q t
+    (a ≫ f) f hxt.symm sq.w htq.symm,
+    leftDerivedUpperStarComp_assoc'_app_assoc _ x a f (𝟙 X) (a ≫ f) f hxa.symm rfl
+      (Category.id_comp f).symm,
+    Iso.hom_inv_id_app_assoc, leftDerivedUpperStarComp_id_left_hom_app, Category.comp_id]
+
+/-- The composite `Lt^* Lm^* Lp^* ≅ Lf^* LΔ^* Lp^* ≅ Lf^*` through a section `Δ` of `p` is
+`Lt^*` of `Lm^* Lp^* ≅ Lq^*` followed by the composition isomorphism of `t ≫ q = f`. -/
+lemma derivedSquareUpperStarIso_section_hom_app {X Q Y Y₂ : Scheme.{u}}
+    {t : X ⟶ Q} {m : Q ⟶ Y₂} {Δ : Y ⟶ Y₂} {p : Y₂ ⟶ Y} {q : Q ⟶ Y} {f : X ⟶ Y}
+    (hm : m ≫ p = q) (htq : t ≫ q = f) (hΔ : Δ ≫ p = 𝟙 Y) (sq : CommSq f t Δ m)
+    (K : _root_.DerivedCategory (Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} R))) :
+    (derivedSquareUpperStarIso _ sq).hom.app (L((p)^*[ModuleCat.{u + 1} R]).obj K) ≫
+      L((f)^*[ModuleCat.{u + 1} R]).map
+        ((leftDerivedUpperStarCompSectionIso _ Δ p hΔ).hom.app K) =
+    L((t)^*[ModuleCat.{u + 1} R]).map ((leftDerivedUpperStarComp _ m p q hm.symm).inv.app K) ≫
+      (leftDerivedUpperStarComp _ t q f htq.symm).inv.app K := by
+  rw [← cancel_epi (L((t)^*[ModuleCat.{u + 1} R]).map
+    ((leftDerivedUpperStarComp _ m p q hm.symm).hom.app K))]
+  simp only [derivedSquareUpperStarIso, leftDerivedUpperStarCompSectionIso, Iso.trans_hom,
+    Iso.symm_hom, NatTrans.comp_app, Functor.map_comp, Category.assoc]
+  rw [map_leftDerivedUpperStarComp_hom_app_leftDerivedUpperStarComp_inv_app_assoc _ t m p
+    (f ≫ Δ) q f sq.w hm.symm (by rw [Category.assoc, hΔ, Category.comp_id]),
+    ← leftDerivedUpperStarComp_assoc'_app_assoc _ f Δ p (f ≫ Δ) (𝟙 Y) f rfl hΔ.symm
+      (by rw [Category.assoc, hΔ, Category.comp_id]),
+    ← Functor.map_comp_assoc, Iso.hom_inv_id_app, CategoryTheory.Functor.map_id, Category.id_comp,
+    leftDerivedUpperStarComp_id_right_hom_app, Category.comp_id, ← Functor.map_comp_assoc,
+    Iso.hom_inv_id_app, CategoryTheory.Functor.map_id, Category.id_comp]
+
+end Coherence
+
+section PasteHoriz
+
+variable {Λ : Type (u + 1)} [CommRing Λ] [Finite Λ]
+  {X X' X'' Y Y' Y'' : Scheme.{u}} {f : X ⟶ Y} {f' : X' ⟶ Y'} {f'' : X'' ⟶ Y''}
+  {v : Y' ⟶ Y} {w : Y'' ⟶ Y'} {v' : X' ⟶ X} {w' : X'' ⟶ X'} {v₀' : X'' ⟶ X}
+  [HasCompactification f] [HasCompactification f'] [HasCompactification f'']
+  [QuasiCompact f'] [QuasiCompact f'']
+
+/-- **Horizontal pasting of the base change maps of the dualizing complexes**. -/
+lemma dualizingComplexBaseChangeMap_paste_horiz [QuasiCompact f]
+    (sq₁ : IsPullback v' f' f v) (sq₂ : IsPullback w' f'' f' w)
+    (sq₃ : IsPullback v₀' f'' f (w ≫ v)) (hv' : v₀' = w' ≫ v') :
+    dualizingComplexBaseChangeMap Λ sq₃ =
+      (leftDerivedUpperStarComp _ w' v' v₀' hv').hom.app (dualizingComplex Λ f) ≫
+        (L((w')^*[ModuleCat.{u + 1} Λ])).map (dualizingComplexBaseChangeMap Λ sq₁) ≫
+        dualizingComplexBaseChangeMap Λ sq₂ := by
+  have hc := congrArg Iso.hom (leftDerivedUpperStarConstantComplexIso_comp Λ w v (w ≫ v) rfl)
+  simp only [Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom] at hc
+  have hn := (rightDerivedUpperShriekBaseChangeMap Λ sq₂).naturality
+    (leftDerivedUpperStarConstantComplexIso Λ v).hom
+  simp only [Functor.comp_map] at hn
+  rw [dualizingComplexBaseChangeMap_eq, dualizingComplexBaseChangeMap_eq,
+    dualizingComplexBaseChangeMap_eq,
+    rightDerivedUpperShriekBaseChangeMap_paste_horiz sq₁ sq₂ sq₃ rfl hv', hc]
+  simp only [Functor.map_comp, Category.assoc]
+  rw [reassoc_of% hn, ← Functor.map_comp_assoc, Iso.inv_hom_id_app]
+  simp only [Functor.comp_obj, CategoryTheory.Functor.map_id, Category.id_comp]
+  rfl
+
+end PasteHoriz
+
 section Formal
 
 variable {Λ : Type (u + 1)} [CommRing Λ] [Finite Λ]
@@ -117,7 +196,7 @@ variable {X Y Z P Q Pt Y₂ : Scheme.{u}} {f : X ⟶ Y} {g : Y ⟶ Z}
   (sqθf : IsPullback pf ft f f) {x' : X ⟶ Pt} (hx'j : x' ≫ j = x) (hx'p : x' ≫ pf = 𝟙 X)
   {p₁g p₂g : Y₂ ⟶ Y} (sqθg : IsPullback p₂g p₁g g g) {Δg : Y ⟶ Y₂} (hΔ : Δg ≫ p₂g = 𝟙 Y)
   {m : Q ⟶ Y₂} (sqm : IsPullback m gQ p₁g f) (hm : m ≫ p₂g = q₂) (hsq : IsPullback f t Δg m)
-  [QuasiCompact f] [QuasiCompact (f ≫ g)] [QuasiCompact fP] [QuasiCompact gQ]
+  [QuasiCompact f] [QuasiCompact g] [QuasiCompact (f ≫ g)] [QuasiCompact fP] [QuasiCompact gQ]
   [QuasiCompact (fP ≫ gQ)] [QuasiCompact ft] [QuasiCompact p₁g]
   [HasCompactification f] [HasCompactification g] [HasCompactification (f ≫ g)]
   [HasCompactification fP] [HasCompactification gQ] [HasCompactification (fP ≫ gQ)]
@@ -126,7 +205,7 @@ variable {X Y Z P Q Pt Y₂ : Scheme.{u}} {f : X ⟶ Y} {g : Y ⟶ Z}
 omit [HasTateTwist Λ] in
 include htq hpf in
 /-- Horizontal pasting of the dualizing complex base change maps. -/
-lemma dualizingComplexBaseChangeMap_paste_horiz :
+lemma dualizingComplexBaseChangeMap_paste_horiz_fst :
     dualizingComplexBaseChangeMap Λ sqθf =
       (leftDerivedUpperStarComp _ j p₂ pf hpf.symm).hom.app (dualizingComplex Λ f) ≫
         (L((j)^*[ModuleCat.{u + 1} Λ])).map (dualizingComplexBaseChangeMap Λ sqf) ≫
@@ -175,7 +254,7 @@ lemma dualizingComplexBaseChangeMap_diagonal_fst
         (L((j)^*[ModuleCat.{u + 1} Λ])).map (inv (dualizingComplexBaseChangeMap Λ sqf)) ≫
         (leftDerivedUpperStarComp _ j p₂ pf hpf.symm).inv.app (dualizingComplex Λ f) := by
     refine IsIso.inv_eq_of_hom_inv_id ?_
-    rw [dualizingComplexBaseChangeMap_paste_horiz sqf htq sq hpf sqθf]
+    rw [dualizingComplexBaseChangeMap_paste_horiz_fst sqf htq sq hpf sqθf]
     simp
   have h₂ := (leftDerivedUpperStarComp _ x' j x hx'j.symm).inv.naturality
     (inv (dualizingComplexBaseChangeMap Λ sqf))
@@ -201,7 +280,34 @@ lemma dualizingComplexBaseChangeMap_diagonal_snd
       (L((f)^*[ModuleCat.{u + 1} Λ])).map
         ((L((Δg)^*[ModuleCat.{u + 1} Λ])).map (inv (dualizingComplexBaseChangeMap Λ sqθg)) ≫
           (leftDerivedUpperStarCompSectionIso _ Δg p₂g hΔ).hom.app (dualizingComplex Λ g)) := by
-  sorry
+  have hp : dualizingComplexBaseChangeMap Λ sqg =
+      (leftDerivedUpperStarComp _ m p₂g q₂ hm.symm).hom.app (dualizingComplex Λ g) ≫
+        (L((m)^*[ModuleCat.{u + 1} Λ])).map (dualizingComplexBaseChangeMap Λ sqθg) ≫
+        dualizingComplexBaseChangeMap Λ sqm :=
+    dualizingComplexBaseChangeMap_paste_horiz sqθg sqm sqg hm.symm
+  have hinv : inv (dualizingComplexBaseChangeMap Λ sqg) =
+      inv (dualizingComplexBaseChangeMap Λ sqm) ≫
+        (L((m)^*[ModuleCat.{u + 1} Λ])).map (inv (dualizingComplexBaseChangeMap Λ sqθg)) ≫
+        (leftDerivedUpperStarComp _ m p₂g q₂ hm.symm).inv.app (dualizingComplex Λ g) := by
+    simp [hp, Functor.map_inv]
+  have nat₁ (K₁ K₂ : _root_.DerivedCategory (Sheaf Q.smallEtaleTopology (ModuleCat.{u + 1} Λ)))
+      (φ : K₁ ⟶ K₂) :
+      (leftDerivedUpperStarComp _ x fP t hxt.symm).hom.app K₁ ≫
+        (L((x)^*[ModuleCat.{u + 1} Λ])).map ((L((fP)^*[ModuleCat.{u + 1} Λ])).map φ) =
+      (L((t)^*[ModuleCat.{u + 1} Λ])).map φ ≫
+        (leftDerivedUpperStarComp _ x fP t hxt.symm).hom.app K₂ :=
+    ((leftDerivedUpperStarComp _ x fP t hxt.symm).hom.naturality φ).symm
+  have nat₂ (K₁ K₂ : _root_.DerivedCategory (Sheaf Y₂.smallEtaleTopology (ModuleCat.{u + 1} Λ)))
+      (φ : K₁ ⟶ K₂) :
+      (derivedSquareUpperStarIso _ hsq.toCommSq).hom.app K₁ ≫
+        (L((f)^*[ModuleCat.{u + 1} Λ])).map ((L((Δg)^*[ModuleCat.{u + 1} Λ])).map φ) =
+      (L((t)^*[ModuleCat.{u + 1} Λ])).map ((L((m)^*[ModuleCat.{u + 1} Λ])).map φ) ≫
+        (derivedSquareUpperStarIso _ hsq.toCommSq).hom.app K₂ :=
+    ((derivedSquareUpperStarIso _ hsq.toCommSq).hom.naturality φ).symm
+  rw [hinv, reassoc_of% nat₁, leftDerivedUpperStarComp_derivedSquare_section_hom_app _ hxt htq hxp
+    sqf.toCommSq, Functor.map_comp L((f)^*[ModuleCat.{u + 1} Λ]), reassoc_of% nat₂,
+    derivedSquareUpperStarIso_section_hom_app _ hm htq hΔ hsq.toCommSq]
+  simp only [Functor.map_comp, Category.assoc]
 
 /-- The formal part of `AlgebraicGeometry.Etale.dualizingComplexTensorMap_comp_diagonal`: a
 monoidal pullback `F` along a section, with `G ⋙ F ≅ 𝟭`. -/
