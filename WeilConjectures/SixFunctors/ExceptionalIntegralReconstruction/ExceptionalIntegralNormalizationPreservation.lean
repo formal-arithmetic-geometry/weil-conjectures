@@ -17,12 +17,15 @@ The exceptional operations on integral systems preserve normalized coefficient s
 
 ## Implementation details
 
-The proof expresses a normalized source system as the reduction of its reconstructed integral
-object via the reconstruction counit. For the left image, integral compact support and its
-successive-quotient comparison identify every scalar-adjoint transition with a composite of
-reduction isomorphisms. For the right image, the normalization clause of the transport data is
-applied in the generic quotient presentation and coordinates are changed back. No
-quotient-flatness assumption is used.
+Both halves pass to the generic quotient presentation, where normalization of a sequence is
+normalization of its coordinate system
+(`isNormalizedCoefficientSequence_iff_isNormalizedCoefficientSystem`), and normalized systems
+have étale origin (`exceptionalIntegralCoordinateOrigin`). For the right image the
+normalization clause of the transport data applies directly. For the left image the system is
+the site inverse image of its bounded-below étale direct image; étale compact support preserves
+normalization (`exceptionalIntegralEtaleSupportNormalization`), the site inverse image
+preserves it, and the compactification comparison identifies the result with the proper/open
+image.
 
 ## References
 
@@ -52,7 +55,7 @@ theorem exceptionalIntegralNormalizationPreservation
     [LocallyOfFiniteType (X ↘ Spec (.of D.k))] [QuasiCompact (X ↘ Spec (.of D.k))]
     [LocallyOfFiniteType (Y ↘ Spec (.of D.k))] [QuasiCompact (Y ↘ Spec (.of D.k))]
     [f.IsOver (Spec (.of D.k))] [IsSeparated f] [LocallyOfFiniteType f]
-    [QuasiCompact f] (c : Compactification f) (s : Systems l E c) (rX : Reconstruction l E X) :
+    [QuasiCompact f] (c : Compactification f) (s : Systems l E c) (_rX : Reconstruction l E X) :
     (∀ N, normalized l E X N →
       IsNormalizedCoefficientSequence l E Y ((s.left l E c).obj N)) ∧
     (∀ N, normalized l E Y N →
@@ -73,7 +76,8 @@ theorem exceptionalIntegralNormalizationPreservation
     have hKn : IsNormalizedCoefficientSystem.{u + 1, u, u + 1, u + 2} _ _ s.ordinary.PX K :=
       hX.directNormalized M hM hMn
     have hFn : IsNormalizedCoefficientSystem.{u + 1, u, u + 1, u + 2} _ _ s.ordinary.PY
-        (s.ordinary.functor.obj K) := exceptionalIntegralEtaleSupportNormalization l E D hl c s.ordinary K hK hKn
+        (s.ordinary.functor.obj K) :=
+      exceptionalIntegralEtaleSupportNormalization l E D hl c s.ordinary K hK hKn
     have hFb := exists_isGE_etaleCompactSupport_obj l E c s.ordinary K hK
     have hYn : IsNormalizedCoefficientSystem.{u + 1, u, u + 1, u + 2} _ _ s.siteY.proEvaluation
         (s.siteY.image.system.inverse.obj (s.ordinary.functor.obj K)) :=

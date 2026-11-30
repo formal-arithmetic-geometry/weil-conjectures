@@ -53,7 +53,7 @@ open IntegralSystemRealization SheafOfModules
 
 section UniversalArrows
 
-theorem isIso_homEquiv_symm_iff_bijective {C D : Type*} [Category C] [Category D]
+private theorem isIso_homEquiv_symm_iff_bijective {C D : Type*} [Category C] [Category D]
     {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G) {X : C} {Y : D} (f : X ⟶ G.obj Y) :
     IsIso ((adj.homEquiv X Y).symm f) ↔
       ∀ Z, Function.Bijective (fun g : Y ⟶ Z ↦ f ≫ G.map g) := by
@@ -65,7 +65,8 @@ theorem isIso_homEquiv_symm_iff_bijective {C D : Type*} [Category C] [Category D
     simp [Adjunction.homEquiv_naturality_right]
   rw [this, Function.Bijective.of_comp_iff' (adj.homEquiv X Z).bijective]
 
-theorem bijective_comp_map_iff_of_iso {B Bm : Type*} [Category B] [Category Bm] (V : B ⥤ Bm)
+private theorem bijective_comp_map_iff_of_iso {B Bm : Type*} [Category B] [Category Bm]
+    (V : B ⥤ Bm)
     {ym : Bm} {yn : B} (σ : ym ⟶ V.obj yn) {Q Q' : B} (e : Q ≅ Q') :
     Function.Bijective (fun g : yn ⟶ Q ↦ σ ≫ V.map g) ↔
       Function.Bijective (fun g : yn ⟶ Q' ↦ σ ≫ V.map g) := by
@@ -77,7 +78,7 @@ theorem bijective_comp_map_iff_of_iso {B Bm : Type*} [Category B] [Category Bm] 
   rw [h, Function.Bijective.of_comp_iff' (Equiv.bijective _),
     Function.Bijective.of_comp_iff _ (Equiv.bijective _)]
 
-theorem bijective_transfer {Am An Bm Bn : Type*} [Category Am] [Category An]
+private theorem bijective_transfer {Am An Bm Bn : Type*} [Category Am] [Category An]
     [Category Bm] [Category Bn] (U : An ⥤ Am) (V : Bn ⥤ Bm) (Φm : Am ⥤ Bm) (Φn : An ⥤ Bn)
     [Φm.Full] [Φm.Faithful] [Φn.Full] [Φn.Faithful] [Φn.EssSurj]
     (β : U ⋙ Φm ≅ Φn ⋙ V) {xm : Am} {xn : An} (τ : xm ⟶ U.obj xn) {ym : Bm} {yn : Bn}
@@ -119,7 +120,8 @@ theorem bijective_transfer {Am An Bm Bn : Type*} [Category Am] [Category An]
   · intro hQ P
     exact (key P).2 (hQ _)
 
-theorem bijective_comp_map_iff_of_isos {A Am : Type*} [Category A] [Category Am] (U : A ⥤ Am)
+private theorem bijective_comp_map_iff_of_isos {A Am : Type*} [Category A] [Category Am]
+    (U : A ⥤ Am)
     {xm xm' : Am} {xn xn' : A} (τ : xm ⟶ U.obj xn) (τ' : xm' ⟶ U.obj xn') (a : xm ≅ xm')
     (b : xn ≅ xn') (h : a.hom ≫ τ' = τ ≫ U.map b.hom) :
     (∀ P, Function.Bijective (fun f : xn ⟶ P ↦ τ ≫ U.map f)) ↔
@@ -137,7 +139,7 @@ theorem bijective_comp_map_iff_of_isos {A Am : Type*} [Category A] [Category Am]
 
 end UniversalArrows
 
-section Generic
+section DerivedRestriction
 
 variable {Nm Nn Lm Ln : Type*} [Category Nm] [Category Nn] [Category Lm] [Category Ln]
   [Abelian Nm] [Abelian Nn] [Abelian Lm] [Abelian Ln]
@@ -154,25 +156,25 @@ variable {Nm Nn Lm Ln : Type*} [Category Nm] [Category Nn] [Category Lm] [Catego
   (rF : DerivedCategory.Q ⋙ Restr ≅ cR.mapHomologicalComplex (.up ℤ) ⋙ DerivedCategory.Q)
 
 /-- Restriction on derived categories, compared with the derived restriction. -/
-noncomputable def restrictionIsoOf : Restr ≅ cR.mapDerivedCategory :=
+private noncomputable def restrictionIsoOf : Restr ≅ cR.mapDerivedCategory :=
   Localization.liftNatIso DerivedCategory.Q (HomologicalComplex.quasiIso _ (.up ℤ))
     (DerivedCategory.Q ⋙ Restr) (DerivedCategory.Q ⋙ cR.mapDerivedCategory) _ _
     (rF ≪≫ (Functor.mapDerivedCategoryFactors _).symm)
 
 /-- The derived comparison square of two restrictions. -/
-noncomputable def resIsoOf :
+private noncomputable def resIsoOf :
     Res.mapDerivedCategory ⋙ Levm.mapDerivedCategory ≅ Levn.mapDerivedCategory ⋙ Restr :=
   Functor.mapDerivedCategoryCompIso _ _ ≪≫ Functor.mapDerivedCategoryNatIso LC ≪≫
     (Functor.mapDerivedCategoryCompIso _ _).symm ≪≫
     Functor.isoWhiskerLeft _ (restrictionIsoOf cR Restr rF).symm
 
-theorem restrictionIsoOf_inv_app_Q (B : CochainComplex Ln ℤ) :
+private theorem restrictionIsoOf_inv_app_Q (B : CochainComplex Ln ℤ) :
     (restrictionIsoOf cR Restr rF).inv.app (DerivedCategory.Q.obj B) =
       cR.mapDerivedCategoryFactors.hom.app B ≫ rF.inv.app B := by
   dsimp only [restrictionIsoOf]
   simp [Localization.liftNatIso_inv, Localization.liftNatTrans_app]
 
-theorem resIsoOf_square {Am : CochainComplex Nm ℤ} {An : CochainComplex Nn ℤ}
+private theorem resIsoOf_square {Am : CochainComplex Nm ℤ} {An : CochainComplex Nn ℤ}
     (g : Am ⟶ (Res.mapHomologicalComplex (.up ℤ)).obj An)
     (φ : (Levm.mapHomologicalComplex (.up ℤ)).obj Am ⟶
       (cR.mapHomologicalComplex (.up ℤ)).obj ((Levn.mapHomologicalComplex (.up ℤ)).obj An))
@@ -198,7 +200,7 @@ theorem resIsoOf_square {Am : CochainComplex Nm ℤ} {An : CochainComplex Nn ℤ
           (.up ℤ)).inv.app An) ≫
         cR.mapDerivedCategoryFactors.inv.app ((Levn.mapHomologicalComplex (.up ℤ)).obj An) := by
     rw [← h3]
-    simp only [Category.assoc, Iso.hom_inv_id_app_assoc, ← Functor.map_comp]
+    simp only [Category.assoc]
     simp
   dsimp only [resIsoOf]
   simp only [Iso.trans_hom, Iso.symm_hom, NatTrans.comp_app, Functor.isoWhiskerLeft_hom,
@@ -208,13 +210,12 @@ theorem resIsoOf_square {Am : CochainComplex Nm ℤ} {An : CochainComplex Nn ℤ
     reassoc_of% h2, h1]
   simp only [Functor.map_comp, Category.assoc]
   rw [← Functor.map_comp_assoc Levm.mapDerivedCategory (Res.mapDerivedCategoryFactors.inv.app An)]
-  simp only [Iso.inv_hom_id_app, Functor.comp_obj, CategoryTheory.Functor.map_id, Category.id_comp,
-    Iso.inv_hom_id_app_assoc,
-    Category.assoc]
+  simp only [Iso.inv_hom_id_app, Functor.comp_obj, CategoryTheory.Functor.map_id,
+    Category.id_comp, Iso.inv_hom_id_app_assoc]
   rw [Functor.mapDerivedCategoryFactors_hom_naturality_assoc, ← hφ]
   simp only [Functor.map_comp, Category.assoc]
 
-end Generic
+end DerivedRestriction
 
 variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
   [Algebra ℚ_[l] E] [FiniteDimensional ℚ_[l] E] (T : Scheme.{u})
@@ -225,84 +226,98 @@ attribute [local irreducible] coefficientSequenceCommRingSheaf integralCoefficie
   coefficientQuotientSheaf integralCoefficientCommRingSheaf coefficientSequenceCommRingSystem
   CategoryTheory.constantSheaf CategoryTheory.presheafToSheaf
 
-section Generic
-universe w
-variable {C : Type*} [Category C] {J : GrothendieckTopology C}
-
 /-- The underlying additive map of a semilinear map of sheaves of modules on a section. -/
-noncomputable def restrictedUnderlying {R S : Sheaf J RingCat.{w}} (f : R ⟶ S)
-    {M : SheafOfModules.{w} R} {N : SheafOfModules.{w} S}
+private noncomputable def restrictedUnderlying {C : Type*} [Category C]
+    {J : GrothendieckTopology C} {R S : Sheaf J RingCat.{u + 1}} (f : R ⟶ S)
+    {M : SheafOfModules.{u + 1} R} {N : SheafOfModules.{u + 1} S}
     (g : M ⟶ (SheafOfModules.restrictScalars f).obj N) (U : Cᵒᵖ) :
     M.val.presheaf.obj U ⟶ N.val.presheaf.obj U :=
   (forget₂ (ModuleCat (R.obj.obj U)) AddCommGrpCat).map (g.val.app U)
 
-/-- The same underlying map after restricting both modules along further ring maps. -/
-noncomputable def restrictedUnderlying₂ {Bm Bn Am An : Sheaf J RingCat.{w}} (ιm : Bm ⟶ Am) (ιn : Bn ⟶ An)
-    (qB : Bm ⟶ Bn) {Fm : SheafOfModules.{w} Am} {Fn : SheafOfModules.{w} An}
-    (φ : (SheafOfModules.restrictScalars ιm).obj Fm ⟶
-      (SheafOfModules.restrictScalars qB).obj ((SheafOfModules.restrictScalars ιn).obj Fn))
-    (U : Cᵒᵖ) : Fm.val.presheaf.obj U ⟶ Fn.val.presheaf.obj U :=
-  ((SheafOfModules.toSheaf Bm).map φ).hom.app U
+private theorem toSheaf_map_eqToIso_restrictScalars {C : Type*} [Category C]
+    {J : GrothendieckTopology C} {R S : Sheaf J RingCat.{u + 1}} (a b : R ⟶ S) (e : a = b)
+    (F : SheafOfModules.{u + 1} S) :
+    (SheafOfModules.toSheaf R).map
+      ((eqToIso (congrArg (fun a ↦ SheafOfModules.restrictScalars.{u + 1} a) e)).hom.app F) =
+      𝟙 _ := by
+  subst e
+  simp
 
-theorem restrictedUnderlying₂_comp_eqToHom {Bm Bn Am An : Sheaf J RingCat.{w}}
-    (ιm : Bm ⟶ Am) (ιn : Bn ⟶ An) (qA : Am ⟶ An) (qB : Bm ⟶ Bn) (e : ιm ≫ qA = qB ≫ ιn)
-    {Fm : SheafOfModules.{w} Am} {Fn : SheafOfModules.{w} An}
-    (g : Fm ⟶ (SheafOfModules.restrictScalars qA).obj Fn) (U : Cᵒᵖ) :
-    restrictedUnderlying₂ ιm ιn qB ((SheafOfModules.restrictScalars ιm).map g ≫
+/-- The underlying additive map, on one section, of a semilinear map between restrictions
+of scalars, in the form used by `coefficientTransitionUnderlying`. -/
+private noncomputable def coefficientUnderlying'
+    {R R' : Sheaf (Scheme.ProEt.topology T) CommRingCat.{u + 1}} (q : R ⟶ R')
+    {Am An : Sheaf (Scheme.ProEt.topology T) RingCat.{u + 1}}
+    (ιm : (sheafCompose _ (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).obj R ⟶ Am)
+    (ιn : (sheafCompose _ (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).obj R' ⟶ An)
+    (Fm : SheafOfModules.{u + 1} Am) (Fn : SheafOfModules.{u + 1} An)
+    (φ : (SheafOfModules.restrictScalars ιm).obj Fm ⟶ (SheafOfModules.restrictScalars
+      ((sheafCompose _ (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).map q)).obj
+        ((SheafOfModules.restrictScalars ιn).obj Fn))
+    (U : T.ProEtᵒᵖ) : Fm.val.presheaf.obj U ⟶ Fn.val.presheaf.obj U :=
+  ((SheafOfModules.toSheaf _).map φ ≫
+    (siteScalarUnderlyingIso q).hom.app ((SheafOfModules.restrictScalars ιn).obj Fn)).hom.app U
+
+private theorem coefficientUnderlying'_levelComp
+    {R R' : Sheaf (Scheme.ProEt.topology T) CommRingCat.{u + 1}} (q : R ⟶ R')
+    {Am An : Sheaf (Scheme.ProEt.topology T) RingCat.{u + 1}}
+    (ιm : (sheafCompose _ (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).obj R ⟶ Am)
+    (ιn : (sheafCompose _ (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).obj R' ⟶ An)
+    (qA : Am ⟶ An)
+    (e : ιm ≫ qA =
+      (sheafCompose _ (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).map q ≫ ιn)
+    (Fm : SheafOfModules.{u + 1} Am) (Fn : SheafOfModules.{u + 1} An)
+    (g : Fm ⟶ (SheafOfModules.restrictScalars qA).obj Fn) (U : T.ProEtᵒᵖ) :
+    coefficientUnderlying' T q ιm ιn Fm Fn ((SheafOfModules.restrictScalars ιm).map g ≫
       ((normalizedDVRRestrictionCompIso _ _ ≪≫
-        eqToIso (congrArg (fun a ↦ SheafOfModules.restrictScalars.{w} a) e) ≪≫
+        eqToIso (congrArg (fun a ↦ SheafOfModules.restrictScalars.{u + 1} a) e) ≪≫
         (normalizedDVRRestrictionCompIso _ _).symm).hom.app Fn)) U =
       restrictedUnderlying qA g U := by
-  have key : ∀ (a b : Bm ⟶ An) (e' : a = b),
-      (SheafOfModules.toSheaf Bm).map
-        ((eqToIso (congrArg (fun a ↦ SheafOfModules.restrictScalars.{w} a) e')).hom.app
-          Fn) = 𝟙 _ := by
-    rintro a b rfl
-    simp
-  simp only [restrictedUnderlying₂, restrictedUnderlying, Iso.trans_hom, NatTrans.comp_app,
-    Functor.map_comp, key _ _ e, normalizedDVRRestrictionCompIso, Iso.refl_hom, Iso.symm_hom,
-    Iso.refl_inv, NatTrans.id_app, CategoryTheory.Functor.map_id, Category.comp_id]
+  simp only [coefficientUnderlying', restrictedUnderlying, Iso.trans_hom, NatTrans.comp_app,
+    Functor.map_comp, toSheaf_map_eqToIso_restrictScalars _ _ e, normalizedDVRRestrictionCompIso,
+    Iso.refl_hom, Iso.symm_hom, Iso.refl_inv, NatTrans.id_app, siteScalarUnderlyingIso]
   rfl
 
-end Generic
+/-- The underlying additive map of a strict transition on a coordinate system. -/
+private noncomputable abbrev coordinateUnderlying (M : coefficientSequenceModules l E T)
+    {m n : ℕ} (h : n ≤ m)
+    (φ : (integralExceptionalCoordinatesObj l E T M).level m ⟶
+      (coefficientRestriction (J := Scheme.ProEt.topology T)
+        (integralExceptionalIntegers l E) (integralExceptionalUniformizer l E) h).obj
+        ((integralExceptionalCoordinatesObj l E T M).level n)) (U : T.ProEtᵒᵖ) :=
+  coefficientUnderlying' T (coefficientQuotientMap (J := Scheme.ProEt.topology T)
+    (integralExceptionalIntegers l E) (integralExceptionalUniformizer l E) h)
+    (integralExceptionalRingMap l E T m) (integralExceptionalRingMap l E T n)
+    ((coefficientSequenceEvaluation l E T m).obj M)
+    ((coefficientSequenceEvaluation l E T n).obj M) φ U
 
-theorem test_comp
+private theorem strictTransition_underlying_comp
     (P : ExceptionalProEvaluation T (integralExceptionalIntegers l E)
       (integralExceptionalUniformizer l E))
     (M : coefficientSequenceModules l E T) {k m n : ℕ} (h₁ : m ≤ k) (h₂ : n ≤ m)
     (U : T.ProEtᵒᵖ) :
-    restrictedUnderlying₂ (integralExceptionalRingMap l E T k) (integralExceptionalRingMap l E T n)
-        ((sheafCompose _ (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).map
-          (coefficientQuotientMap (J := Scheme.ProEt.topology T)
-            (integralExceptionalIntegers l E) (integralExceptionalUniformizer l E) (h₂.trans h₁)))
-        (Fm := (coefficientSequenceEvaluation l E T k).obj M)
-        (Fn := (coefficientSequenceEvaluation l E T n).obj M)
+    coordinateUnderlying l E T M (h₂.trans h₁)
         ((P.strictTransition (h₂.trans h₁)).app (integralExceptionalCoordinatesObj l E T M)) U =
-      restrictedUnderlying₂ (integralExceptionalRingMap l E T k)
-        (integralExceptionalRingMap l E T m)
-        ((sheafCompose _ (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).map
-          (coefficientQuotientMap (J := Scheme.ProEt.topology T)
-            (integralExceptionalIntegers l E) (integralExceptionalUniformizer l E) h₁))
-        (Fm := (coefficientSequenceEvaluation l E T k).obj M)
-        (Fn := (coefficientSequenceEvaluation l E T m).obj M)
-        ((P.strictTransition h₁).app (integralExceptionalCoordinatesObj l E T M)) U ≫
-      restrictedUnderlying₂ (integralExceptionalRingMap l E T m)
-        (integralExceptionalRingMap l E T n)
-        ((sheafCompose _ (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).map
-          (coefficientQuotientMap (J := Scheme.ProEt.topology T)
-            (integralExceptionalIntegers l E) (integralExceptionalUniformizer l E) h₂))
-        (Fm := (coefficientSequenceEvaluation l E T m).obj M)
-        (Fn := (coefficientSequenceEvaluation l E T n).obj M)
-        ((P.strictTransition h₂).app (integralExceptionalCoordinatesObj l E T M)) U := by
+      coordinateUnderlying l E T M h₁
+          ((P.strictTransition h₁).app (integralExceptionalCoordinatesObj l E T M)) U ≫
+        coordinateUnderlying l E T M h₂
+          ((P.strictTransition h₂).app (integralExceptionalCoordinatesObj l E T M)) U := by
   have h3 := congrArg (fun f ↦ f.hom.app U)
     (P.transitionsNormalized.2.2 h₁ h₂ (integralExceptionalCoordinatesObj l E T M))
-  dsimp only [coefficientTransitionUnderlying, siteScalarUnderlyingIso, Iso.refl_hom,
-    NatTrans.id_app, coefficientEvaluation, Functor.comp_obj] at h3
-  simp only [Category.comp_id] at h3
-  trace_state
-  trace_state
-  sorry
+  simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app] at h3
+  exact h3
 
+private theorem strictTransition_underlying_refl
+    (P : ExceptionalProEvaluation T (integralExceptionalIntegers l E)
+      (integralExceptionalUniformizer l E))
+    (M : coefficientSequenceModules l E T) (n : ℕ) (U : T.ProEtᵒᵖ) :
+    coordinateUnderlying l E T M (Nat.le_refl n)
+        ((P.strictTransition (Nat.le_refl n)).app (integralExceptionalCoordinatesObj l E T M))
+        U = 𝟙 _ := by
+  have h3 := congrArg (fun f ↦ f.hom.app U)
+    (P.transitionsNormalized.1 n (integralExceptionalCoordinatesObj l E T M))
+  simp only [ObjectProperty.FullSubcategory.id_hom, NatTrans.id_app] at h3
+  exact h3
 
 section SequenceTransition
 
@@ -311,7 +326,7 @@ set_option backward.isDefEq.respectTransparency.types true
 attribute [local irreducible] HasDerivedCategory.standard coefficientSequenceEvaluation
   coefficientSequenceTransition
 
-theorem restrictedUnderlying_fac {C : Type*} [Category C] {J : GrothendieckTopology C}
+private theorem restrictedUnderlying_fac {C : Type*} [Category C] {J : GrothendieckTopology C}
     {R S : Sheaf J RingCat.{u + 1}} (f : R ⟶ S)
     {M : SheafOfModules.{u + 1} R} {N : SheafOfModules.{u + 1} S}
     (g : M ⟶ (SheafOfModules.restrictScalars f).obj N) (U : Cᵒᵖ)
@@ -326,14 +341,15 @@ theorem restrictedUnderlying_fac {C : Type*} [Category C] {J : GrothendieckTopol
   exact h
 
 /-- The underlying additive map of a quotient transition on one section. -/
-noncomputable def transitionAb (M : coefficientSequenceModules l E T) {m n : ℕ} (h : n ≤ m)
+private noncomputable def transitionAb (M : coefficientSequenceModules l E T) {m n : ℕ}
+    (h : n ≤ m)
     (U : T.ProEtᵒᵖ) :
     ((coefficientSequenceEvaluation l E T m).obj M).val.presheaf.obj U ⟶
       ((coefficientSequenceEvaluation l E T n).obj M).val.presheaf.obj U :=
   restrictedUnderlying (normalizedDVRQuotient l E T h)
     ((coefficientSequenceTransition l E T h).app M) U
 
-theorem transitionAb_fac (M : coefficientSequenceModules l E T) {m n : ℕ}
+private theorem transitionAb_fac (M : coefficientSequenceModules l E T) {m n : ℕ}
     (h : n ≤ m) (U : T.ProEtᵒᵖ) :
     eqToHom (coefficientSequenceEvaluationAb_eq l E T M m U).symm ≫
         transitionAb l E T M h U ≫ eqToHom (coefficientSequenceEvaluationAb_eq l E T M n U) =
@@ -346,7 +362,7 @@ theorem transitionAb_fac (M : coefficientSequenceModules l E T) {m n : ℕ}
   unfold coefficientSequenceTransition
   exact (coefficientSequenceTransition_exists l E T h).exists.choose_spec M U
 
-theorem transitionAb_comp (M : coefficientSequenceModules l E T)
+private theorem transitionAb_comp (M : coefficientSequenceModules l E T)
     {r m n : ℕ} (hrm : m ≤ r) (hmn : n ≤ m) (U : T.ProEtᵒᵖ) :
     transitionAb l E T M (hmn.trans hrm) U =
       transitionAb l E T M hrm U ≫ transitionAb l E T M hmn U := by
@@ -365,7 +381,8 @@ theorem transitionAb_comp (M : coefficientSequenceModules l E T)
   simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp] at hh
   simpa only [Category.assoc] using h₃.trans (hh.trans he).symm
 
-theorem transitionAb_id (M : coefficientSequenceModules l E T) (n : ℕ) (U : T.ProEtᵒᵖ) :
+private theorem transitionAb_id (M : coefficientSequenceModules l E T) (n : ℕ)
+    (U : T.ProEtᵒᵖ) :
     transitionAb l E T M (Nat.le_refl n) U = 𝟙 _ := by
   apply (cancel_epi (eqToHom (coefficientSequenceEvaluationAb_eq l E T M n U).symm)).1
   apply (cancel_mono (eqToHom (coefficientSequenceEvaluationAb_eq l E T M n U))).1
@@ -376,66 +393,37 @@ theorem transitionAb_id (M : coefficientSequenceModules l E T) (n : ℕ) (U : T.
 
 end SequenceTransition
 
-
-theorem strict_refl_underlying
-    (P : ExceptionalProEvaluation T (integralExceptionalIntegers l E)
-      (integralExceptionalUniformizer l E))
-    (M : coefficientSequenceModules l E T) (n : ℕ) (U : T.ProEtᵒᵖ) :
-    restrictedUnderlying₂ (integralExceptionalRingMap l E T n) (integralExceptionalRingMap l E T n)
-        ((sheafCompose _ (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).map
-          (coefficientQuotientMap (J := Scheme.ProEt.topology T)
-            (integralExceptionalIntegers l E) (integralExceptionalUniformizer l E) (Nat.le_refl n)))
-        (Fm := (coefficientSequenceEvaluation l E T n).obj M)
-        (Fn := (coefficientSequenceEvaluation l E T n).obj M)
-        ((P.strictTransition (Nat.le_refl n)).app (integralExceptionalCoordinatesObj l E T M)) U =
-      𝟙 _ := by
-  have h3 := congrArg (fun f ↦ f.hom.app U)
-    (P.transitionsNormalized.1 n (integralExceptionalCoordinatesObj l E T M))
-  dsimp only [coefficientTransitionUnderlying, siteScalarUnderlyingIso, Iso.refl_hom,
-    NatTrans.id_app, coefficientEvaluation, Functor.comp_obj] at h3
-  simp only [Category.comp_id, ObjectProperty.FullSubcategory.id_hom, NatTrans.id_app] at h3
-  exact h3
-
-theorem rhs_underlying (M : coefficientSequenceModules l E T) {m n : ℕ} (h : n ≤ m)
-    (U : T.ProEtᵒᵖ) :
-    restrictedUnderlying₂ (integralExceptionalRingMap l E T m) (integralExceptionalRingMap l E T n)
-        ((sheafCompose _ (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).map
-          (coefficientQuotientMap (J := Scheme.ProEt.topology T)
-            (integralExceptionalIntegers l E) (integralExceptionalUniformizer l E) h))
-        (Fm := (coefficientSequenceEvaluation l E T m).obj M)
-        (Fn := (coefficientSequenceEvaluation l E T n).obj M)
+private theorem coordinateTransition_underlying (M : coefficientSequenceModules l E T)
+    {m n : ℕ} (h : n ≤ m) (U : T.ProEtᵒᵖ) :
+    coordinateUnderlying l E T M h
         ((integralExceptionalLevel l E T m).map ((coefficientSequenceTransition l E T h).app M) ≫
           (integralExceptionalLevelComp l E T h).hom.app
             ((coefficientSequenceEvaluation l E T n).obj M)) U =
       transitionAb l E T M h U := by
   unfold integralExceptionalLevelComp
-  exact restrictedUnderlying₂_comp_eqToHom _ _ _ _ (integralExceptionalRingMap_comp l E T h) _ U
+  exact coefficientUnderlying'_levelComp T _ _ _ _ (integralExceptionalRingMap_comp l E T h) _ _
+    _ U
 
-
-theorem strict_underlying
+private theorem strictTransition_underlying
     (P : ExceptionalProEvaluation T (integralExceptionalIntegers l E)
       (integralExceptionalUniformizer l E))
     (M : coefficientSequenceModules l E T) {m n : ℕ} (h : n ≤ m) (U : T.ProEtᵒᵖ) :
-    restrictedUnderlying₂ (integralExceptionalRingMap l E T m) (integralExceptionalRingMap l E T n)
-        ((sheafCompose _ (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).map
-          (coefficientQuotientMap (J := Scheme.ProEt.topology T)
-            (integralExceptionalIntegers l E) (integralExceptionalUniformizer l E) h))
-        (Fm := (coefficientSequenceEvaluation l E T m).obj M)
-        (Fn := (coefficientSequenceEvaluation l E T n).obj M)
+    coordinateUnderlying l E T M h
         ((P.strictTransition h).app (integralExceptionalCoordinatesObj l E T M)) U =
       transitionAb l E T M h U := by
   induction m, h using Nat.le_induction with
-  | base => rw [strict_refl_underlying, transitionAb_id]
+  | base => rw [strictTransition_underlying_refl, transitionAb_id]
   | succ m h ih =>
     have hs := P.transitionsNormalized.2.1 m (integralExceptionalCoordinatesObj l E T M)
-    have hc := test_comp l E T P M (Nat.le_succ m) h U
-    rw [hc, ih, transitionAb_comp l E T M (Nat.le_succ m) h]
+    rw [strictTransition_underlying_comp l E T P M (Nat.le_succ m) h U, ih,
+      transitionAb_comp l E T M (Nat.le_succ m) h]
     congr 1
-    rw [← rhs_underlying l E T M (Nat.le_succ m) U]
-    exact congrArg (fun φ ↦ restrictedUnderlying₂ _ _ _ φ U) hs
+    rw [← coordinateTransition_underlying l E T M (Nat.le_succ m) U]
+    exact congrArg (fun φ ↦ coordinateUnderlying l E T M (Nat.le_succ m) φ U) hs
 
-
-theorem strictTransition_coordinates
+/-- On a coordinate system, the strict transitions of a derived evaluation package are the
+coordinate images of the quotient transitions of the sequence. -/
+theorem strictTransition_app_integralExceptionalCoordinates
     (P : ExceptionalProEvaluation T (integralExceptionalIntegers l E)
       (integralExceptionalUniformizer l E)) {m n : ℕ} (h : n ≤ m)
     (M : coefficientSequenceModules l E T) :
@@ -444,16 +432,19 @@ theorem strictTransition_coordinates
         (integralExceptionalLevelComp l E T h).hom.app
           ((coefficientSequenceEvaluation l E T n).obj M) := by
   apply (SheafOfModules.toSheaf _).map_injective
+  apply (cancel_mono ((siteScalarUnderlyingIso (coefficientQuotientMap
+    (J := Scheme.ProEt.topology T) (integralExceptionalIntegers l E)
+      (integralExceptionalUniformizer l E) h)).hom.app
+        ((integralExceptionalCoordinatesObj l E T M).level n))).1
   apply ObjectProperty.hom_ext
   apply NatTrans.ext
   funext U
-  have h₁ := strict_underlying l E T P M h U
-  have h₂ := rhs_underlying l E T M h U
-  exact h₁.trans h₂.symm
+  exact (strictTransition_underlying l E T P M h U).trans
+    (coordinateTransition_underlying l E T M h U).symm
 
 end Strict
 
-theorem seqTrans_app_Q {m n : ℕ} (h : n ≤ m)
+private theorem seqTrans_app_Q {m n : ℕ} (h : n ≤ m)
     (K : CochainComplex (coefficientSequenceModules l E T) ℤ) :
     (coefficientSequenceEvaluation l E T m).mapDerivedCategoryFactors.hom.app K ≫
       DerivedCategory.Q.map ((NatTrans.mapHomologicalComplex
@@ -472,9 +463,11 @@ theorem seqTrans_app_Q {m n : ℕ} (h : n ≤ m)
       (coefficientSequenceEvaluation l E T k).mapDerivedCategoryFactors := rfl
   have hG : Localization.Lifting.iso DerivedCategory.Q
       (HomologicalComplex.quasiIso _ (ComplexShape.up ℤ))
-      ((coefficientSequenceEvaluation l E T n ⋙ normalizedDVRModuleRes l E T h).mapHomologicalComplex
+      ((coefficientSequenceEvaluation l E T n ⋙
+        normalizedDVRModuleRes l E T h).mapHomologicalComplex
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Q)
-      (coefficientSequenceEvaluation l E T n ⋙ normalizedDVRModuleRes l E T h).mapDerivedCategory =
+      (coefficientSequenceEvaluation l E T n ⋙
+        normalizedDVRModuleRes l E T h).mapDerivedCategory =
       (coefficientSequenceEvaluation l E T n ⋙
         normalizedDVRModuleRes l E T h).mapDerivedCategoryFactors := rfl
   have hc := Functor.mapDerivedCategoryCompIso_fac (coefficientSequenceEvaluation l E T n)
@@ -491,18 +484,18 @@ theorem seqTrans_app_Q {m n : ℕ} (h : n ≤ m)
       (normalizedDVRModuleRes l E T h).mapDerivedCategoryFactors.inv.app
         (((coefficientSequenceEvaluation l E T n).mapHomologicalComplex (.up ℤ)).obj K) := by
     rw [← hc]
-    simp only [Category.assoc, Iso.hom_inv_id_app, Category.comp_id, ← Functor.map_comp,
-      Iso.hom_inv_id_app_assoc]
+    simp only [Category.assoc]
     simp
   dsimp only [coefficientSequenceDerivedTransition]
   rw [NatTrans.comp_app, Localization.liftNatTrans_app, hF, hG]
   simp only [Category.assoc, Functor.whiskerRight_app, hc', Iso.inv_hom_id_app_assoc,
     Functor.map_comp]
 
-theorem sysTrans_app_Q (P : ExceptionalProEvaluation T (integralExceptionalIntegers l E)
+private theorem sysTrans_app_Q (P : ExceptionalProEvaluation T (integralExceptionalIntegers l E)
       (integralExceptionalUniformizer l E)) {m n : ℕ} (h : n ≤ m)
     (K : CochainComplex (coefficientSequenceModules l E T) ℤ) :
-    (P.evaluation m).map ((integralExceptionalCoordinates l E T).mapDerivedCategoryFactors.hom.app K) ≫
+    (P.evaluation m).map
+        ((integralExceptionalCoordinates l E T).mapDerivedCategoryFactors.hom.app K) ≫
       (P.evaluationFactors m).hom.app
         (((integralExceptionalCoordinates l E T).mapHomologicalComplex (.up ℤ)).obj K) ≫
       DerivedCategory.Q.map ((NatTrans.mapHomologicalComplex (P.strictTransition h) (.up ℤ)).app
@@ -533,7 +526,7 @@ theorem sysTrans_app_Q (P : ExceptionalProEvaluation T (integralExceptionalInteg
     ← reassoc_of% hr]
   simp
 
-theorem coordinates_transition_square
+private theorem coordinates_transition_square
     (P : ExceptionalProEvaluation T (integralExceptionalIntegers l E)
       (integralExceptionalUniformizer l E)) {m n : ℕ} (h : n ≤ m)
     (K : CochainComplex (coefficientSequenceModules l E T) ℤ) :
@@ -566,10 +559,10 @@ theorem coordinates_transition_square
           (((integralExceptionalCoordinates l E T).mapHomologicalComplex (.up ℤ)).obj K)) := by
   refine resIsoOf_square _ _ _ _ _ _ _ _ _ ?_
   ext i
-  simp [strictTransition_coordinates]
+  simp [strictTransition_app_integralExceptionalCoordinates]
 
 
-instance levelDerived_isEquivalence (k : ℕ) :
+private instance levelDerived_isEquivalence (k : ℕ) :
     (integralExceptionalLevel l E T k).mapDerivedCategory.IsEquivalence :=
   letI : (integralExceptionalLevel l E T k).asEquivalence.functor.Additive :=
     inferInstanceAs (integralExceptionalLevel l E T k).Additive
@@ -578,11 +571,13 @@ instance levelDerived_isEquivalence (k : ℕ) :
   inferInstanceAs
     ((integralExceptionalLevel l E T k).asEquivalence.mapDerivedCategory.functor.IsEquivalence)
 
-theorem bijective_iff_isIso_transition
+private theorem bijective_iff_isIso_transition
     (P : ExceptionalProEvaluation T (integralExceptionalIntegers l E)
       (integralExceptionalUniformizer l E)) {m n : ℕ} (h : n ≤ m) (N : System l E T) :
-    (∀ X, Function.Bijective (fun f : (coefficientSequenceDerivedEvaluation l E T n).obj N ⟶ X ↦
-        (coefficientSequenceDerivedTransition l E T h).app N ≫ (normalizedDVRRes l E T h).map f)) ↔
+    (∀ X, Function.Bijective
+        (fun f : (coefficientSequenceDerivedEvaluation l E T n).obj N ⟶ X ↦
+          (coefficientSequenceDerivedTransition l E T h).app N ≫
+            (normalizedDVRRes l E T h).map f)) ↔
       IsIso (((P.scalar h).derivedAdj.homEquiv _ _).symm
         ((P.transition h).app ((coordinates l E T).functor.obj N))) := by
   rw [isIso_homEquiv_symm_iff_bijective]

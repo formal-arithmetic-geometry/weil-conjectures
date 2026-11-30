@@ -11,9 +11,9 @@ public import WeilConjectures.Mathlib.Algebra.Homology.DerivedCategory.ExactFunc
 /-!
 # Normalization of étale compact support on strict systems
 
-Étale compact support `Rg_* j_!` on strict systems of sheaves of `𝒪_E/ϖⁿ`-modules sends
-bounded-below normalized systems to normalized systems: compact support commutes with the
-reduction maps `𝒪_E/ϖᵐ → 𝒪_E/ϖⁿ`.
+Étale compact support `Rg_* j_!` on strict systems of sheaves of `𝒪_E/ϖⁿ`-modules preserves
+bounded-below systems, and sends bounded-below normalized systems to normalized systems:
+compact support commutes with the reduction maps `𝒪_E/ϖᵐ → 𝒪_E/ϖⁿ`.
 
 ## References
 
@@ -38,7 +38,8 @@ variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
   [Algebra ℚ_[l] E] [FiniteDimensional ℚ_[l] E]
 
 /-- Étale compact support on strict systems preserves bounded-below systems. -/
-theorem exists_isGE_etaleCompactSupport_obj {X Y : Scheme.{u}} {f : X ⟶ Y} (c : Compactification f)
+theorem exists_isGE_etaleCompactSupport_obj {X Y : Scheme.{u}} {f : X ⟶ Y}
+    (c : Compactification f)
     (S : StrictEtaleCompactSupport (integralExceptionalIntegers l E)
       (integralExceptionalUniformizer l E) c)
     (K : DerivedCategory (strictEtaleCoefficientSystem X (integralExceptionalIntegers l E)
