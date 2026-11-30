@@ -267,6 +267,7 @@ noncomputable def boundedConstructibleLowerStarRestrictScalarsSubfieldIso :
       ((derivedComapLowerStarIso (Profinite.padicSubfieldRingObjMap ℓ h) g.left).hom.naturality
         f.hom))
 
+omit [Fact (ringChar k).Prime] in
 /-- The isomorphism `boundedConstructibleLowerStarRestrictScalarsSubfieldIso` is, on the
 underlying complexes, `ProEtale.CondensedRing.derivedComapLowerStarIso`. -/
 lemma boundedConstructibleLowerStarRestrictScalarsSubfieldIso_hom_app_hom
