@@ -113,6 +113,7 @@ noncomputable def geometricFiberLowerShriekRefinement :
     exact Scheme.Hom.geometricFiberMap_comp_geometricFiberToAlgebraicClosure _
       (comp_over (nativeProjectionCompactification k₀ f).g (Spec (CommRingCat.of k₀))))
 
+/-- The refinement of the base-changed compactification is proper. -/
 instance : IsProper (geometricFiberLowerShriekRefinement (k₀ := k₀) f).hom.left := by
   dsimp only [geometricFiberLowerShriekRefinement, Over.isoMk_hom_left, Iso.refl_hom]
   infer_instance
@@ -122,6 +123,7 @@ omit [Finite k₀] [IsSeparated (X ↘ Spec (CommRingCat.of k₀))]
   [QuasiCompact (X ↘ Spec (CommRingCat.of k₀))]
   [LocallyOfFiniteType (Y ↘ Spec (CommRingCat.of k₀))]
   [QuasiCompact (nativeProjectionCompactification k₀ f).i] in
+/-- The refinement square of the base-changed compactification is cartesian. -/
 lemma isPullback_geometricFiberLowerShriekRefinement :
     IsPullback (𝟙 _) (geometricFiberHom (k₀ := k₀) (nativeProjectionCompactification k₀ f).i)
       (geometricFiberLowerShriekCompactification f).overI
@@ -134,6 +136,7 @@ omit [Finite k₀] [IsSeparated (X ↘ Spec (CommRingCat.of k₀))]
   [QuasiCompact (X ↘ Spec (CommRingCat.of k₀))]
   [LocallyOfFiniteType (Y ↘ Spec (CommRingCat.of k₀))]
   [QuasiCompact (nativeProjectionCompactification k₀ f).i] in
+/-- The refinement of the base-changed compactification lies over `ḡ`. -/
 lemma geometricFiberLowerShriekRefinement_hom_comp_overG :
     (geometricFiberLowerShriekRefinement (k₀ := k₀) f).hom ≫
         (geometricFiberLowerShriekCompactification f).overG =
@@ -142,6 +145,7 @@ lemma geometricFiberLowerShriekRefinement_hom_comp_overG :
   simp [geometricFiberLowerShriekRefinement, geometricFiberLowerShriekCompactification,
     Compactification.overG]
 
+/-- The pushforward comparison along the refinement is invertible. -/
 instance : IsIso (CondensedRing.boundedConstructibleOpenImmersionLowerShriekRefinementPushforward l
     (isPullback_geometricFiberLowerShriekRefinement (k₀ := k₀) f)) :=
   CondensedRing.isIso_boundedConstructibleOpenImmersionLowerShriekRefinementPushforward_padicAlgCl l

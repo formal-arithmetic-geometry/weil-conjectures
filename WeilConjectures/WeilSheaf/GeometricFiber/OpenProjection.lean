@@ -125,14 +125,6 @@ variable {k₀ : Type u} [Field k₀] [Finite k₀] {l : ℕ} [Fact l.Prime] [Fa
 
 /-- The components of a natural isomorphism of functors to a full subcategory, obtained as the
 preimage of a natural isomorphism after composition with the inclusion. -/
-lemma _root_.CategoryTheory.ObjectProperty.ι_map_whiskeringRight_preimageIso_hom_app
-    {C D : Type*} [Category* C] [Category* D] {P : ObjectProperty D}
-    {F G : C ⥤ P.FullSubcategory} (e : F ⋙ P.ι ≅ G ⋙ P.ι) (c : C) :
-    P.ι.map (((P.fullyFaithfulι.whiskeringRight C).preimageIso e).hom.app c) = e.hom.app c :=
-  P.fullyFaithfulι.map_preimage _
-
-/-- The components of a natural isomorphism of functors to a full subcategory, obtained as the
-preimage of a natural isomorphism after composition with the inclusion. -/
 lemma _root_.CategoryTheory.ObjectProperty.whiskeringRight_preimageIso_hom_app_hom
     {C D : Type*} [Category* C] [Category* D] {P : ObjectProperty D}
     {F G : C ⥤ P.FullSubcategory} (e : F ⋙ P.ι ≅ G ⋙ P.ι) (c : C) :

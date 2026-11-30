@@ -138,12 +138,15 @@ variable {X Y : Scheme.{u}} [X.Over (Spec (CommRingCat.of k₀))] [Y.Over (Spec 
   (f : X ⟶ Y) [f.IsOver (Spec (CommRingCat.of k₀))]
   [IsSeparated f] [LocallyOfFiniteType f] [QuasiCompact f]
 
+/-- The open part of the chosen compactification is an open immersion. -/
 instance : IsOpenImmersion (nativeProjectionCompactification k₀ f).i :=
   (nativeProjectionCompactification k₀ f).isOpenImmersion
 
+/-- The proper part of the chosen compactification is proper. -/
 instance : IsProper (nativeProjectionCompactification k₀ f).g :=
   (nativeProjectionCompactification k₀ f).isProper
 
+/-- The open part of the chosen compactification is quasi-compact. -/
 instance : QuasiCompact (nativeProjectionCompactification k₀ f).i := by
   have : IsLocallyNoetherian Y :=
     LocallyOfFiniteType.isLocallyNoetherian (Y ↘ Spec (CommRingCat.of k₀))

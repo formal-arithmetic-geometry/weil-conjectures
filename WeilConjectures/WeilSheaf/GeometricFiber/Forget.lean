@@ -130,9 +130,11 @@ variable {k₀ : Type u} [Field k₀] {X Y : Scheme.{u}} [X.Over (Spec (CommRing
   [QuasiCompact (Y ↘ Spec (CommRingCat.of k₀))]
   (φ : X ⟶ Y) [φ.IsOver (Spec (CommRingCat.of k₀))]
 
+/-- The base change of an open immersion to the geometric fibres is an open immersion. -/
 instance [IsOpenImmersion φ] : IsOpenImmersion (geometricFiberHom (k₀ := k₀) φ).left :=
   inferInstanceAs (IsOpenImmersion (Scheme.Hom.geometricFiberMap φ (comp_over φ _)))
 
+/-- The base change of a proper morphism to the geometric fibres is proper. -/
 instance [IsProper φ] : IsProper (geometricFiberHom (k₀ := k₀) φ).left :=
   inferInstanceAs (IsProper (Scheme.Hom.geometricFiberMap φ (comp_over φ _)))
 
