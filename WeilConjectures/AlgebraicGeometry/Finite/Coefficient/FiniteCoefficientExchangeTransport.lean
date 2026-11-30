@@ -7,6 +7,9 @@ module
 
 public import WeilConjectures.AlgebraicGeometry.Ringed.RingedEtaleOriginWitness
 public import WeilConjectures.AlgebraicGeometry.Finite.FiniteLevelRingedProEtaleBaseChange
+import WeilConjectures.AlgebraicGeometry.Finite.Coefficient.FiniteCoefficientSectionsExchange
+import WeilConjectures.AlgebraicGeometry.Finite.Coefficient.FiniteCoefficientSectionsOrigin
+import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.LowerShriekBaseChange
 
 /-!
 # Transport of finite coefficient exchange
@@ -58,6 +61,21 @@ theorem finiteOriginToConstant_map_ambientExchange_isIso
       ((proEtaleAmbientRingedExchange sq (finiteOriginFunctionRing X Λ)
         (finiteOriginFunctionRing Y Λ) (finiteOriginFunctionRing X' Λ)
         (finiteOriginFunctionRing Y' Λ) c_f c_g c_g' c_f' hc).app K)) := by
-  sorry
+  let eY := finiteOriginConstantIso Y Λ
+  let eX := finiteSectionTransport Λ f c_f eY
+  let eX' := finiteSectionTransport Λ g' c_g' eX
+  have hf := finiteSectionTransport_compatible Λ f c_f eY
+  have hg := finiteSectionTransport_compatible Λ g c_g eY
+  have hg' := finiteSectionTransport_compatible Λ g' c_g' eX
+  have hf' := FiniteSectionCompatible.of_comp hg
+    (FiniteSectionCompatible.congr sq.w hc
+      (hf.comp hg' : FiniteSectionCompatible Λ (g' ≫ f) _ eY eX'))
+  have hsq : IsPullback g' f' f g :=
+    IsPullback.of_iso_pullback sq.toCommSq sq.isoPullback sq.hom_fst sq.hom_snd
+  have hK := ProEtale.isIso_derivedBaseChangeMap_app_of_isProper Λ hsq _
+    (plusEtaleOrigin_finiteSectionFunctor Λ eX K _W)
+  have := isIso_proEtaleAmbientRingedExchange_app_of_finiteSection Λ (sq := sq) hc hf hg hg'
+    hf' K hK
+  exact Functor.map_isIso _ _
 
 end AlgebraicGeometry.Scheme
