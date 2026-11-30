@@ -274,17 +274,8 @@ lemma dualizingComplexBaseChangeMap_paste_horiz_fst :
       (leftDerivedUpperStarComp _ j p₂ pf hpf.symm).hom.app (dualizingComplex Λ f) ≫
         (L((j)^*[ModuleCat.{u + 1} Λ])).map (dualizingComplexBaseChangeMap Λ sqf) ≫
         dualizingComplexBaseChangeMap Λ sq := by
-  have hu := congrArg Iso.hom (leftDerivedUpperStarConstantComplexIso_comp Λ t q₂ f htq.symm)
-  simp only [Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom] at hu
-  have hn := (rightDerivedUpperShriekBaseChangeMap Λ sq).naturality
-    (leftDerivedUpperStarConstantComplexIso Λ q₂).hom
-  simp only [Functor.comp_map] at hn
-  rw [dualizingComplexBaseChangeMap_eq, dualizingComplexBaseChangeMap_eq,
-    dualizingComplexBaseChangeMap_eq,
-    rightDerivedUpperShriekBaseChangeMap_paste_horiz sqf sq sqθf htq.symm hpf.symm]
-  simp only [Category.assoc, Functor.map_comp]
-  rw [reassoc_of% hn, hu, ← Functor.map_comp, Iso.inv_hom_id_app_assoc, Functor.map_comp]
-  rfl
+  subst htq
+  exact dualizingComplexBaseChangeMap_paste_horiz sqf sq sqθf hpf.symm
 
 omit [Finite Λ] [HasTateTwist Λ] in
 /-- The section isomorphisms `Lp^* ⋙ Ls^* ≅ 𝟭` are compatible with factoring the section
