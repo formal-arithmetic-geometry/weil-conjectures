@@ -21544,6 +21544,7 @@ public import WeilConjectures.SixFunctors.Etale.Derived.Stability.FlatModelGener
 public import WeilConjectures.SixFunctors.Etale.Derived.Stability.GeneralAdmissibility
 public import WeilConjectures.SixFunctors.Etale.Derived.Stability.Generation
 public import WeilConjectures.SixFunctors.Etale.Derived.Stability.HomDevissage
+public import WeilConjectures.SixFunctors.Etale.Derived.Stability.LowerShriekTorAmplitude
 public import WeilConjectures.SixFunctors.Etale.Derived.Stability.Matrix
 public import WeilConjectures.SixFunctors.Etale.Derived.Stability.OpenComplement
 public import WeilConjectures.SixFunctors.Etale.Derived.Stability.OpenImmersion
