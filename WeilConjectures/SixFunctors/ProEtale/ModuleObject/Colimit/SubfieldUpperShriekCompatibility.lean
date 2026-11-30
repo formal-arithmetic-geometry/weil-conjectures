@@ -48,6 +48,7 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] {E F : FiniteIntermediateField ℓ} (h : E
   [QuasiCompact Y.hom] [IsSeparated Y.hom]
   (g : Z ⟶ Y)
 
+omit [Fact (Nat.Prime (ringChar k))] in
 /-- **`g^!` commutes with extension of scalars along `E ≤ F`**, for a proper morphism `g`: the
 mate `Rg^!_E ⋙ T_Z ⟶ T_Y ⋙ Rg^!_F` of the inverse of (Push) under the adjunctions
 `Rg_* ⊣ Rg^!` is an isomorphism. -/

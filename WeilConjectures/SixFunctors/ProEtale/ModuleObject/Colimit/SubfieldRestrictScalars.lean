@@ -290,6 +290,7 @@ noncomputable def boundedConstructibleLowerStarExtendScalarsSubfield :
     (boundedConstructibleExtendRestrictScalarsSubfieldAdjunction Y.left ℓ h)
     (boundedConstructibleLowerStarRestrictScalarsSubfieldIso ℓ h g)
 
+omit [Fact (Nat.Prime (ringChar k))] in
 /-- **(Push)** on bounded constructible complexes is, on the underlying complexes, the (Push)
 comparison `ProEtale.CondensedRing.derivedPushHom` of the unbounded derived categories. -/
 lemma boundedConstructibleLowerStarExtendScalarsSubfield_app_hom
