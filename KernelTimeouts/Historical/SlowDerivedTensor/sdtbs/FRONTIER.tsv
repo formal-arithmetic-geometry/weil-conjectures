@@ -1,0 +1,13 @@
+id	root	lineage	predicate	last_false	first_true	status	evidence
+K1-raw	Direct raw	matched source curriedTensor K	K1	before elaboration	raw compiled Types	verified; elaboration	[Direct raw inspection] k-checked.raw, k-stored.raw, round18.out
+K1-transfer	540	call 1245 to 1246	K1	raw input	call 1245 and 1246	verified; both-side projection	[Actual Kernel event] round23-full.txt.gz, round24-sources.txt
+K2-input	540	root-2 source inputs 7 and 9	K2	input and first projection	-	bounded negative	[Actual Kernel event] round23-full.txt.gz, round26-full.txt.gz
+K2-top	540	all 8090168 compared heads	K2	top-level paired tensor comparison	-	no matching paired curriedTensor K head	[Actual Kernel event] direct-index.err; gated observer yielded no match file
+D1-direct	540	selected target operands and all compared heads	D1	raw D	target checkpoints	negative under stated predicate	[Direct raw inspection; Actual Kernel event] probe33.out, direct-selected-full.txt.gz, direct-index.err
+D2-direct	540	selected target operands and all compared heads	D2	raw MC-D	target checkpoints	negative under stated predicate	[Direct raw inspection; Actual Kernel event] probe33.out, direct-selected-full.txt.gz, direct-index.err
+D-provider-wrapped	514	call 48 to 49 to 52	target provider head	call 48 common tensorObj	call 49 arg10; call 52 comparison	verified; projection exposes compiled difference	[Actual Kernel event] wrapped-root-full-events.txt
+D-provider-direct	540	call 48 to 49 to 52	target provider head	call 48 common tensorObj	-	identical full class providers at call 52	[Actual Kernel event] round29-aux.txt
+D1-STM	STM33	raw tensorObj equality	D1	before elaboration	stored raw Type	verified; source elaboration	[Independent replay] stm-stored-type.raw.gz
+D2-STM	STM33	raw tensorObj equality	D2	before elaboration	stored raw Type and provider	verified; source elaboration	[Independent replay] stm-provider-right.raw.gz
+Q-wrapper	STM33	extracted source Functor.comp	toDerivedMonoidal -> Qh	before delta/beta	after six substitutions	verified; both sides same Qh	[Independent Kernel replay] stm-q-*.raw.gz, stm33.out
+cross-link	540/STM33	direct input versus STM source	functor correspondence	different outer applications	-	unverified; distinct constructions	[Actual Kernel event; Independent replay] round27-sources.txt, stm-source-*.raw.gz

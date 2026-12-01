@@ -1,0 +1,23 @@
+# Round 33 expression provenance
+
+Evidence labels: [Direct raw inspection], [Actual Kernel event], [Compiled declaration audit], [Independent Kernel replay], [Bounded negative], [Unknown].
+
+| Edge or source | Evidence and operation | Raw capture |
+| --- | --- | --- |
+| Direct checked/stored elaborated Types to K1 | [Direct raw inspection] source `curriedTensor K.arg2`, shortcut/8 on each side; different argument-3 support selected before explicit DefEq | `data/k-checked.raw`, `data/k-stored.raw`, `data/round18.out` |
+| Wrapped checked/stored elaborated Types to K1 | [Direct raw inspection] aligned K roles have exactly the same side-specific K hashes as Direct, 839884836/2837026563 | `data/wrapped-k-checked.raw`, `data/wrapped-k-stored.raw`, `data/probe33.out` |
+| K1 isolated conversion | [Independent Kernel replay] complete K pair and argument-3 support pair each return `Kernel.isDefEq = true` | `data/k33.out` |
+| Direct source Functor.obj to Functor.mk | [Actual Kernel event] root 540 call 1245 to 1246, both-sided projection; K1 source tensor and K hashes retained | `data/round23-full.txt.gz`, `data/round24-sources.txt` |
+| Direct second source-bearing input | [Actual Kernel event] root 540 call 6199687 to 6199688; same K1 pair retained; its composition has `Functor.prod` as argument 6 | `data/round26-full.txt.gz`, `data/round27-sources.txt` |
+| Direct target provider | [Compiled declaration audit] MC-D has ten binders; compiled body is `inferInstance` with `DerivedCategory.instMonoidalCategory/11` value argument, leading to generated `_aux_1` | `data/mc-d-declaration-body.raw`, `data/specialized-bridge-body.raw` |
+| Wrapped target provider selection | [Actual Kernel event] root 514 call 48 projection exposes call-49 `_aux_1` applications with checked `hasDerivedMonoidalCategory` versus stored `derivedTensor._proof_9` at argument 10; call 52 compares them | `data/wrapped-root-full-events.txt`, `data/pair-W514-c52-enter-0.txt.gz` |
+| Direct target provider control | [Actual Kernel event] root 540 call 49/52 uses identical complete `hasDerivedMonoidalCategory/10` applications; other generated proof arguments differ only in universe lists | `data/pair-D540-c52-enter-0.txt.gz`, `data/round31-aux.txt` |
+| D'/MC-D' direct absence | [Bounded negative] raw direct Types and selected exact operands have none; all-call compared-head observer found no match in root 540 | `data/probe33.out`, `data/direct-selected-full.txt.gz`, `data/direct-index.err` |
+| STM raw D'/MC-D' | [Independent replay] explicit D' in stored equality, right MC-D' instance; checked equality follows D and specialized MC-D | `data/stm-stored-type.raw.gz`, `data/stm-checked-type.raw.gz`, `data/stm-provider-right.raw.gz` |
+| STM source pair | [Independent replay] provider WHNF, field selection, field WHNF, proof-Type inference, then argument 6 extraction yield `Functor.comp` source pair targeting the same D' | `data/stm-source-left.raw.gz`, `data/stm-source-right.raw.gz`, `data/stm33.out` |
+| STM Q wrapper | [Independent Kernel replay] compiled `toDerivedMonoidal` body exposed and six lambda arguments substituted on each side; both resulting expressions are identical Qh applications and DefEq to the wrappers | `data/stm-q-left.raw.gz`, `data/stm-q-right.raw.gz`, `data/stm-q-beta-left.raw.gz`, `data/stm-q-beta-right.raw.gz` |
+| STM to Direct | [Unknown] no structural or application-path equality was established from STM `Functor.comp.arg6 = curriedTensor K` to Direct call 1245 or branch-9 `Functor.prod` composition | `data/stm-source-left.raw.gz`, `data/round27-sources.txt` |
+
+[Compiled declaration audit] The generic field `Functor.HasDerivedMonoidalCategory.curriedTensor_hasLeftDerivedFunctor₂` has binder 4 `[MonoidalCategory C]`, but the direct compared root did not expose an actual instantiated field application with a concrete argument 4. The D' provider is a distinct compiled declaration. Its type/value and the generic field type/value are retained in `data/mc-dprime-declaration-*.raw` and `data/generic-field-*.raw`. A binder domain is not evidence for a concrete supplied K argument.
+
+[Actual Kernel event] The round-33 observer adds an environment-gated exact-head index to the pre-existing observational Kernel build. It emits only when a compared side has exact head `CategoryTheory.DerivedMonoidal`, `CategoryTheory.DerivedMonoidal.instMonoidalCategory`, or `CategoryTheory.toDerivedMonoidal`, or when both compared top heads are `curriedTensor` with K category arguments. The root-540 run finished with 8,090,168 comparisons and emitted zero rows. The exact observer source is `data/type_checker-round33.cpp`. This checks compared heads; it does not recursively inspect all nested arguments at all calls.

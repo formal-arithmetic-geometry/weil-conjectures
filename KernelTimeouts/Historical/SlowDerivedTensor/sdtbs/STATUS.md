@@ -1,0 +1,13 @@
+# Round 33 status
+
+[Stop reason] The pre-`Functor.uncurry` source-input boundary is closed with a bounded K2 negative. The selected direct target checkpoint and all compared heads give a bounded D'/MC-D' negative. A deeper nested target or K transition was not observed, so no causal operation is assigned to one. The independent STM construction remains a separate diagnostic path.
+
+[Environment] Pinned current master `ac2b2d63e4a0c672f4492bc8d8ce5919ba0424f3`, Lean v4.35.0, finished provider, isolated `abbrev IsLeftDerivedFunctor₂` overlay. The worktree was clean at the start and after the probes. The disk was 89% at every pre-build or pre-trace check. One heavy Lean replay ran at a time, each with a 3,600-second timeout. No commit or push.
+
+[Direct root] Root 540, stored Type hash 2598789972, inferred Type hash 2428420326, `Kernel.isDefEq = true`, 8,090,168 calls. Initial K1: checked/stored shortcut/8 with different colimits support at argument 3. Initial K2: false. Isolated Kernel DefEq of the complete K pair and support pair: true. Call 1245 carries the same K1 pair to call 1246. All explicit source inputs at root-2 branches 7 and 9 retain shortcut/shortcut through first projection. The all-call selected-head index recorded no top-level paired `curriedTensor K`, D', MC-D', or `toDerivedMonoidal` head.
+
+[Wrapped root] Prior pinned root 514 is retained as a separate run ID. Its call-48 projection exposes `_aux_1` at call 49, whose argument 10 is already checked `hasDerivedMonoidalCategory` versus stored `derivedTensor._proof_9`; call 52 compares them. Direct call 52 instead compares structurally identical class-provider applications. Fresh raw wrapped inventory confirms checked `curriedTensor D`, stored `derivedTensor`, MC-D counts 2/1, and the same exact checked/stored K instance hashes as the direct raw pair.
+
+[STM diagnostic] Fresh STM33 extraction has raw checked `D/MC-D` against stored `D'/MC-D'`. The extracted source tensor has canonical K left and shortcut K right; its source `Functor.comp` targets D' on both sides. Both wrapper applications independently specialize to the identical `Qh` expression and Kernel-check equal to their before expressions. The source and uncurried comparison each returned DefEq true. Correspondence to direct call 1245 was not established.
+
+[Deliverables] `ROUND33-K-DIVERGENCE.md`, `ROUND33-D-DERIVEDMONOIDAL-DIVERGENCE.md`, `ROUND33-CAUSAL-CHAIN.md`, `COMPARED-PAIRS.md`, `COMPARED-PAIRS.tsv`, `FRONTIER.tsv`, `PROVENANCE.md`, and reduced raw captures. The appendix has 92 compared-pair rows, each linked to lossless raw data.
