@@ -15,14 +15,12 @@ import WeilConjectures.SmoothPurity.Common.CommonStagePullbackRepresentativeLine
 
 /-! # Rational and common-stage automorphism shift comparisons
 
-Source: current blueprint, Weil-structures paragraph of the open-closed triangle.
-(blueprint: lem-sf-automorphism-constructible-stage-equivalence).
-The finite and integral constructions are re-exported from the stage core.
+The rational and common-stage automorphism square comparisons and their compatibility with
+shifts. The finite and integral constructions are re-exported from the stage core.
 -/
 
 @[expose] public noncomputable section
 set_option autoImplicit false
-set_option linter.unusedVariables false
 set_option Elab.async false
 set_option synthInstance.maxSize 4096
 set_option backward.isDefEq.respectTransparency false
@@ -39,8 +37,8 @@ local instance (priority := 5000)
 attribute [-instance] CategoryTheory.GrothendieckTopology.hasSheafify_of_essentiallySmall
 attribute [-instance] WeilConjectures.sfAbSheafify WeilConjectures.sfAbBijective
 attribute [local irreducible] sfIntrinsicModuleEquivalence
-  HasDerivedCategory.standard integralDerivedPullback scalarReductionExistence
-  scalarReductionDerivedExistence completedIntegralCoefficientSheafUnrestricted
+  HasDerivedCategory.standard integralDerivedPullback
+  completedIntegralCoefficientSheafUnrestricted
 
 set_option allowUnsafeReducibility true in
 attribute [local irreducible] AlgebraicGeometry.Scheme.residueField
@@ -386,14 +384,7 @@ private theorem normalized_transition_shift
   let := r L
   exact rationalPullbackTransitionShift l Ω f E L h hE hL nE.1 nL.1
 
-/-- The rational and common-stage square comparisons preserve the descended shifts.
-Source: Weil-structures paragraph, rationalization and coherent finite-field descent
-(blueprint: lem-sf-automorphism-constructible-stage-equivalence).
-Proof: extend the integral shift comparisons and square components by linearity
-on pure tensors. Their equations remain equalities after rationalization.
-At algebraically closed coefficients represent each arrow at one finite common
-stage. The scalar/compositor and scalar/shift squares identify every enlargement
-with the same equation. Thus the shift-compatible square descends. -/
+/-- The rational and common-stage square comparisons preserve the descended shifts. -/
 theorem automorphismConstructibleStage_descended_shifts
     (l : ℕ) [Fact l.Prime]
     (Ω : Type v) [Field Ω] [Algebra ℚ_[l] Ω] [IsAlgClosure ℚ_[l] Ω]
@@ -409,28 +400,28 @@ theorem automorphismConstructibleStage_descended_shifts
         automorphismStageRationalShiftNormalization l E f cf ∧
         automorphismStageRationalShiftNormalization l E eX.asIso.hom cX ∧
         automorphismStageRationalShiftNormalization l E eY.asIso.hom cY ∧
-        (fun [sf : (rationalDerivedPullback l E f).CommShift ℤ]
-          [sX : (rationalDerivedPullback l E eX.asIso.hom).CommShift ℤ]
-          [sY : (rationalDerivedPullback l E eY.asIso.hom).CommShift ℤ] ↦
+        (fun [_sf : (rationalDerivedPullback l E f).CommShift ℤ]
+          [_sX : (rationalDerivedPullback l E eX.asIso.hom).CommShift ℤ]
+          [_sY : (rationalDerivedPullback l E eY.asIso.hom).CommShift ℤ] ↦
           (rationalDerivedPullback l E f).IsTriangulated ∧
             (rationalDerivedPullback l E eX.asIso.hom).IsTriangulated ∧
             (rationalDerivedPullback l E eY.asIso.hom).IsTriangulated ∧
             NatTrans.CommShift (automorphismStageRationalSquare l E C f eX eY h).hom ℤ)
-          (sf := cf) (sX := cX) (sY := cY)) ∧
+          (_sf := cf) (_sX := cX) (_sY := cY)) ∧
     ∃ (cf : (commonStageDerivedPullback l Ω f).CommShift ℤ)
       (cX : (commonStageDerivedPullback l Ω eX.asIso.hom).CommShift ℤ)
       (cY : (commonStageDerivedPullback l Ω eY.asIso.hom).CommShift ℤ),
       automorphismStageQbarShiftNormalization l Ω f cf ∧
       automorphismStageQbarShiftNormalization l Ω eX.asIso.hom cX ∧
       automorphismStageQbarShiftNormalization l Ω eY.asIso.hom cY ∧
-      (fun [sf : (commonStageDerivedPullback l Ω f).CommShift ℤ]
-        [sX : (commonStageDerivedPullback l Ω eX.asIso.hom).CommShift ℤ]
-        [sY : (commonStageDerivedPullback l Ω eY.asIso.hom).CommShift ℤ] ↦
+      (fun [_sf : (commonStageDerivedPullback l Ω f).CommShift ℤ]
+        [_sX : (commonStageDerivedPullback l Ω eX.asIso.hom).CommShift ℤ]
+        [_sY : (commonStageDerivedPullback l Ω eY.asIso.hom).CommShift ℤ] ↦
         (commonStageDerivedPullback l Ω f).IsTriangulated ∧
           (commonStageDerivedPullback l Ω eX.asIso.hom).IsTriangulated ∧
           (commonStageDerivedPullback l Ω eY.asIso.hom).IsTriangulated ∧
           NatTrans.CommShift (automorphismStageQbarSquare l Ω C f eX eY h).hom ℤ)
-        (sf := cf) (sX := cX) (sY := cY) := by
+        (_sf := cf) (_sX := cX) (_sY := cY) := by
   classical
   constructor
   · intro E _ _ _

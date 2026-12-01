@@ -11,8 +11,9 @@ public import Mathlib.CategoryTheory.Adjunction.CompositionIso
 
 /-! # Chain-level quotient and balancing maps
 
-Source: blueprint coefficient quotient proof, Steps 2 and 3; Stacks Tags 03EK and 06YY.
-(blueprint: lem-coef-compact-support-quotient-module-maps).
+## References
+
+* [Stacks, Tags 03EK, 06YY]
 -/
 
 @[expose] public noncomputable section
@@ -22,8 +23,7 @@ attribute [local irreducible] Padic.coefficientExtensionIdeal
   HasDerivedCategory.standard SheafOfModules.monoidalCategory
   WeilConjectures.completedIntegralCommRingSheafUnrestricted
 
-attribute [local irreducible] WeilConjectures.scalarReductionExistence
-  WeilConjectures.scalarReductionExtension
+attribute [local irreducible] WeilConjectures.scalarReductionExtension
 
 universe u
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Scheme

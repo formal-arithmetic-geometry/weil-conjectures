@@ -20,7 +20,6 @@ compatible with tensor balancing (on both sides) and with the multiplication uni
 
 @[expose] public noncomputable section
 set_option autoImplicit false
-set_option linter.style.haveILetI false
 set_option synthInstance.maxSize 4096
 universe u w
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Scheme
@@ -44,10 +43,10 @@ theorem pbcTensor_ext (M : pbcModules T R) (N : pbcModules T S)
     (h : ∀ (U : T.ProEtᵒᵖ) (x : M.val.obj U),
       f.val.app U (pbcTensorSection φ M U 1 x) = g.val.app U (pbcTensorSection φ M U 1 x)) :
     f = g := by
-  haveI : HasWeakSheafify (ProEt.topology T) AddCommGrpCat.{u + 1} :=
+  have : HasWeakSheafify (ProEt.topology T) AddCommGrpCat.{u + 1} :=
     (WeilConjectures.integralCoefficientAbSheafify.{u, 0} T).isRightAdjoint
-  haveI := WeilConjectures.integralCoefficientAbLocallyBijective.{u, 0} T
-  haveI := AlgebraicGeometry.ProEtale.ModuleObjectRingedComparison.sectionRingHasSheafCompose
+  have := WeilConjectures.integralCoefficientAbLocallyBijective.{u, 0} T
+  have := AlgebraicGeometry.ProEtale.ModuleObjectRingedComparison.sectionRingHasSheafCompose
     (ProEt.topology T)
   exact RamifiedPullback.TensorProof.tensorSection_ext.{u + 1, u, u + 1} φ (pbcExtend φ)
     (pbcExtensionExistence φ).choose_spec.choose M N f g h
@@ -57,10 +56,10 @@ theorem pbcTensor_map {M N : pbcModules T R} (f : M ⟶ N) (U : T.ProEtᵒᵖ)
     (s : S.obj.obj U) (x : M.val.obj U) :
     ((pbcExtend φ).map f).val.app U (pbcTensorSection φ M U s x) =
       pbcTensorSection φ N U s (f.val.app U x) := by
-  haveI : HasWeakSheafify (ProEt.topology T) AddCommGrpCat.{u + 1} :=
+  have : HasWeakSheafify (ProEt.topology T) AddCommGrpCat.{u + 1} :=
     (WeilConjectures.integralCoefficientAbSheafify.{u, 0} T).isRightAdjoint
-  haveI := WeilConjectures.integralCoefficientAbLocallyBijective.{u, 0} T
-  haveI := AlgebraicGeometry.ProEtale.ModuleObjectRingedComparison.sectionRingHasSheafCompose
+  have := WeilConjectures.integralCoefficientAbLocallyBijective.{u, 0} T
+  have := AlgebraicGeometry.ProEtale.ModuleObjectRingedComparison.sectionRingHasSheafCompose
     (ProEt.topology T)
   exact RamifiedPullback.TensorProof.tensorSection_map.{u + 1, u, u + 1} φ (pbcExtend φ)
     (pbcExtensionExistence φ).choose_spec.choose
@@ -154,6 +153,7 @@ private def oc {E L : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L)
     (pbcFiniteField.{u} l Ω L) (pbcFiniteFieldInclusion l Ω h) T) (𝓉 L) ≪≫
     o.comparison
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem oc_hom_tensor {E L : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L)
     (o : FdOrdinaryScalarTransport l Ω T h)
     (M : integralTowerModules l (pbcFiniteField.{u} l Ω E) T) (U : T.ProEtᵒᵖ)
@@ -169,6 +169,7 @@ private theorem oc_hom_tensor {E L : Padic.FiniteCoefficientFields l Ω} (h : E 
           (pbcFiniteFieldInclusion l Ω h) T M U 1 x)) = _
   rw [scalarModelTensor, o.generators, map_one]
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem oc_inv_tensor {E L : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L)
     (o : FdOrdinaryScalarTransport l Ω T h)
     (M : integralTowerModules l (pbcFiniteField.{u} l Ω E) T) (U : T.ProEtᵒᵖ)
@@ -182,12 +183,14 @@ private theorem oc_inv_tensor {E L : Padic.FiniteCoefficientFields l Ω} (h : E 
     (pbcFiniteField.{u} l Ω L) (pbcFiniteFieldInclusion l Ω h) T M U 1 x))
     ((oc l Ω T h o).hom_inv_id_app M)
 
+omit [IsAlgClosure (Padic l) Ω] in
 /-- Composite of the actual field inclusions. -/
 theorem inclusion_comp {E L M : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L) (k : L ≤ M) :
     (pbcFiniteFieldInclusion.{u} l Ω k).comp (pbcFiniteFieldInclusion.{u} l Ω h) =
       pbcFiniteFieldInclusion.{u} l Ω (h.trans k) :=
   (AlgebraicallyClosedCoefficients.coefficientInclusion_laws l Ω).2 E L M h k
 
+omit [IsAlgClosure (Padic l) Ω] in
 /-- The identity field inclusion. -/
 theorem inclusion_id (E : Padic.FiniteCoefficientFields l Ω) :
     pbcFiniteFieldInclusion.{u} l Ω (le_refl E) = AlgHom.id ℚ_[l] (pbcFiniteField.{u} l Ω E) :=
@@ -248,6 +251,7 @@ private theorem gunit_tensor
   ((integralOrdinaryScalarUnit_existsUnique l E T).exists.choose_spec N U 1 x).trans
     (one_smul _ x)
 
+omit [IsAlgClosure (Padic l) Ω] in
 theorem Ocomp_eq {E L M : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L) (k : L ≤ M) :
     Ocomp l Ω T h k = integralOrdinaryScalarComp l (pbcFiniteField.{u} l Ω E)
       (pbcFiniteField.{u} l Ω L)
@@ -256,6 +260,7 @@ theorem Ocomp_eq {E L M : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L) (k :
     eqToIso (congrArg (fun ι ↦ integralOrdinaryScalar l (pbcFiniteField.{u} l Ω E)
       (pbcFiniteField.{u} l Ω M) ι T) (inclusion_comp l Ω h k)) := rfl
 
+omit [IsAlgClosure (Padic l) Ω] in
 theorem Ocomp_app_eq {E L M : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L) (k : L ≤ M)
     (N : integralTowerModules l (pbcFiniteField.{u} l Ω E) T) :
     (Ocomp l Ω T h k).hom.app N = (integralOrdinaryScalarComp l (pbcFiniteField.{u} l Ω E)
@@ -265,6 +270,7 @@ theorem Ocomp_app_eq {E L M : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L) 
     eqToIso (congrArg (fun ι ↦ integralOrdinaryScalar l (pbcFiniteField.{u} l Ω E)
       (pbcFiniteField.{u} l Ω M) ι T) (inclusion_comp l Ω h k))).hom.app N := by rw [Ocomp_eq]
 
+omit [IsAlgClosure (Padic l) Ω] in
 theorem Ocomp_tensor {E L M : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L) (k : L ≤ M)
     (N : integralTowerModules l (pbcFiniteField.{u} l Ω E) T) (U : T.ProEtᵒᵖ)
     (x : N.val.obj U) :
@@ -275,11 +281,13 @@ theorem Ocomp_tensor {E L M : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L) 
   rw [Ocomp_app_eq]
   exact gcomp_tensor l T _ _ _ _ _ _ (inclusion_comp l Ω h k) N U x
 
+omit [IsAlgClosure (Padic l) Ω] in
 theorem Ounit_eq (E : Padic.FiniteCoefficientFields l Ω) :
     Ounit l Ω T E = eqToIso (congrArg (fun ι ↦ integralOrdinaryScalar l (pbcFiniteField.{u} l Ω E)
       (pbcFiniteField.{u} l Ω E) ι T) (inclusion_id l Ω E)) ≪≫
     integralOrdinaryScalarUnit l (pbcFiniteField.{u} l Ω E) T := rfl
 
+omit [IsAlgClosure (Padic l) Ω] in
 theorem Ounit_app_eq (E : Padic.FiniteCoefficientFields l Ω)
     (N : integralTowerModules l (pbcFiniteField.{u} l Ω E) T) :
     (Ounit l Ω T E).hom.app N = (eqToIso (congrArg (fun ι ↦ integralOrdinaryScalar l
@@ -287,6 +295,7 @@ theorem Ounit_app_eq (E : Padic.FiniteCoefficientFields l Ω)
       integralOrdinaryScalarUnit l (pbcFiniteField.{u} l Ω E) T).hom.app N := by
   rw [Ounit_eq]
 
+omit [IsAlgClosure (Padic l) Ω] in
 theorem Ounit_tensor (E : Padic.FiniteCoefficientFields l Ω)
     (N : integralTowerModules l (pbcFiniteField.{u} l Ω E) T) (U : T.ProEtᵒᵖ)
     (x : N.val.obj U) :
@@ -304,6 +313,7 @@ def Xcomp {E L M : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L) (k : L ≤ 
     𝒳 h ⋙ 𝒳 k ≅ 𝒳 (h.trans k) :=
   pbcExtendComp _ _ _ (pbcCompletedScalarMap_comp l Ω T h k)
 
+omit [IsAlgClosure ℚ_[l] Ω] [AlgebraicGeometry.IsNoetherian T] in
 theorem Xcomp_tensor {E L M : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L) (k : L ≤ M)
     (N : pbcModules T (pbcAdicCompletion T (pbcStageDatum.{u} l Ω E))) (U : T.ProEtᵒᵖ)
     (x : N.val.obj U) :
@@ -313,7 +323,7 @@ theorem Xcomp_tensor {E L M : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L) 
       pbcTensorSection (pbcCompletedScalarMap l Ω T (h.trans k)) N U 1 x :=
   pbcExtendComp_tensor _ _ _ _ N U x
 
-omit [AlgebraicGeometry.IsNoetherian T] in
+omit [AlgebraicGeometry.IsNoetherian T] [IsAlgClosure ℚ_[l] Ω] in
 /-- Tensor-normalized comparisons are compatible with tensor balancing. The comparisons and
 balancing maps are arbitrary isomorphisms characterized on unit tensors. -/
 theorem comparison_cocycle {E L M : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L) (k : L ≤ M)
@@ -356,7 +366,7 @@ theorem comparison_cocycle {E L M : Padic.FiniteCoefficientFields l Ω} (h : E �
     ((hOc N U x).trans ((congrArg (fun y ↦ (chk.inv.app N).val.app U y)
       (hXc _ U x)).trans (hchk N U x)).symm))
 
-omit [AlgebraicGeometry.IsNoetherian T] in
+omit [AlgebraicGeometry.IsNoetherian T] [IsAlgClosure ℚ_[l] Ω] in
 /-- Tensor-normalized comparisons are compatible with the multiplication units. -/
 theorem comparison_unit (E : Padic.FiniteCoefficientFields l Ω)
     (c : 𝒪 (le_refl E) ⋙ 𝓉 E ≅ 𝓉 E ⋙ 𝒳 (le_refl E)) (Ou : 𝒪 (le_refl E) ≅ 𝟭 _)
@@ -377,6 +387,7 @@ theorem comparison_unit (E : Padic.FiniteCoefficientFields l Ω)
   exact (congrArg (fun y ↦ (((𝓉 E).map (Ou.hom.app N)).val.app U) y) (hc N U x)).trans
     ((hOu N U x).trans (hXu _ U x).symm)
 
+omit [IsAlgClosure ℚ_[l] Ω] [AlgebraicGeometry.IsNoetherian T] in
 theorem Xunit_tensor (E : Padic.FiniteCoefficientFields l Ω)
     (N : pbcModules T (pbcAdicCompletion T (pbcStageDatum.{u} l Ω E))) (U : T.ProEtᵒᵖ)
     (x : N.val.obj U) :

@@ -9,7 +9,20 @@ public import WeilConjectures.SmoothPurity.ConstructibleExceptionalCoefficients.
 public import WeilConjectures.DeligneLaumon.SfScalarExtensionComposition
 import WeilConjectures.SixFunctors.Completed.CompletedScalarCanonicalAssociatorFormula
 
-/-! # Ambient core of integral transport for a normalized scalar associator -/
+/-! # Ambient core of integral transport for a normalized scalar associator
+
+## Implementation details
+
+After applying the faithful finite-Tor integral inclusion, the normalized associator equation is
+expanded using the realization equalities and inverse-realization normalizations, and the
+resulting ordinary balanced tensor map is identified with the unique normalized completed
+integral associator.
+
+## References
+
+* [Bhatt–Scholze, *The pro-étale topology for schemes*, Definition 3.4.10, Lemma 3.4.12 and
+  Proposition 3.5.1]
+-/
 
 @[expose] public noncomputable section
 set_option autoImplicit false
@@ -22,7 +35,6 @@ attribute [local irreducible] HasDerivedCategory.standard Padic
   CategoryTheory.Functor.mapDerivedCategory
   CategoryTheory.Functor.mapDerivedCategoryFactors
   WeilConjectures.completedScalarComparison
-  WeilConjectures.completedScalarChangeData
 attribute [local irreducible] CategoryTheory.sheafCompose CategoryTheory.presheafToSheaf
   CategoryTheory.Functor.leftAdjoint SheafOfModules.changeOfRings
 attribute [local instance 5000] WeilConjectures.integralTowerHasDerivedCategory
@@ -58,16 +70,7 @@ namespace WeilConjectures.ConstructibleExceptionalCoefficients
 variable (l : ℕ) [Fact l.Prime]
   (Ω : Type v) [Field Ω] [Algebra (Padic l) Ω] [IsAlgClosure (Padic l) Ω]
 
--- The original interface retains hB and hD; the endpoint equalities suffice here.
-set_option linter.unusedVariables false in
-/-- Ambient equality underlying integral normalized scalar transport.
-Source: Definition 3.4.10 and Lemma 3.4.12, pp. 22-23; Proposition 3.5.1, p. 24.
-(blueprint: lem-sf-normalized-scalar-associator-localization-transport-integral-core).
-Proof: after applying the faithful finite-Tor integral inclusion, expand the normalized
-associator equation using the three realization equalities and inverse-realization
-normalizations; identify the resulting ordinary balanced tensor map with the unique
-normalized completed integral associator.
--/
+/-- Ambient equality underlying integral normalized scalar transport. -/
 theorem normalized_scalar_associator_integral_transport_core
     (E L M : FieldStage.{max u v} l)
     (i : E.carrier →ₐ[Padic l] L.carrier) (j : L.carrier →ₐ[Padic l] M.carrier)
@@ -81,10 +84,10 @@ theorem normalized_scalar_associator_integral_transport_core
     (hA : A.functor ⋙ (finiteTorConstructibleIntegral l L.carrier T).ι =
       (finiteTorConstructibleIntegral l E.carrier T).ι ⋙
         integralScalarExtensionOfUniverses l E.carrier L.carrier i T)
-    (hB : B.functor ⋙ (finiteTorConstructibleIntegral l M.carrier T).ι =
+    (_hB : B.functor ⋙ (finiteTorConstructibleIntegral l M.carrier T).ι =
       (finiteTorConstructibleIntegral l L.carrier T).ι ⋙
         integralScalarExtensionOfUniverses l L.carrier M.carrier j T)
-    (hD : D.functor ⋙ (finiteTorConstructibleIntegral l M.carrier T).ι =
+    (_hD : D.functor ⋙ (finiteTorConstructibleIntegral l M.carrier T).ι =
       (finiteTorConstructibleIntegral l E.carrier T).ι ⋙
         integralScalarExtensionOfUniverses l E.carrier M.carrier (j.comp i) T)
     (nA : ∀ K, HEq (A.realization.inv.app K)

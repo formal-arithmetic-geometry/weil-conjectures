@@ -31,7 +31,10 @@ import all Mathlib.Algebra.Homology.Localization
 
 The second strict substep transports the internal-image equation across the exact
 section equivalence. It is independent of the bidegree generator calculation.
-(blueprint: lem-sfb-coefficient-scalar-tensor-representative-transport)
+
+## References
+
+* Stacks Project, Cohomology on Sites, Tag 07A4
 -/
 
 @[expose] public noncomputable section
@@ -107,17 +110,10 @@ variable {R S : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1}}
   [∀ Z : Scheme.{u}, HasDerivedCategory.{u + 1} (ModuleRingedComparison.modules R Z)]
   [∀ Z : Scheme.{u}, HasDerivedCategory.{u + 1} (ModuleRingedComparison.modules S Z)]
 
--- Retain the original exactness hypothesis, although transport only uses the supplied data.
-set_option linter.unusedSectionVars false in
+omit [∀ Z : Scheme.{u}, PreservesFiniteLimits (Mod.extendScalars (coefficientMap a Z))] in
 -- Elaborate the whiskered naturality diagram without unfolding the derived tensor data.
 /-- Transport an equation known on all internal complexes to arbitrary section
-complexes satisfying the same flat-term and K-flat hypotheses. The proof uses the
-counit isomorphisms of the termwise section equivalence and naturality of all maps.
-
-Source: Stacks Project, Cohomology on Sites, Tag 07A4, transport along the section
-equivalence. This is strictly the transport step and leaves the internal equation
-as its hypothesis.
-(blueprint: lem-sfb-coefficient-scalar-tensor-representative-transport). -/
+complexes satisfying the same flat-term and K-flat hypotheses. -/
 theorem coefficientScalarTensorRepresentative_transport
     (Z : Scheme.{u})
     (d : CoefficientScalarTensorRepresentativeBasicData a Z)

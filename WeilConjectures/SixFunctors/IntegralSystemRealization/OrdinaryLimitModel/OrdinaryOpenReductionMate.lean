@@ -13,8 +13,12 @@ import all WeilConjectures.Algebra.Homology.ProperBaseChange.OpenImmersionTensor
 
 /-! # Ordinary open quotient comparison
 
-Source: Stacks Tags 03DI, 03EK, 0E8I and 0941; fix-prop-coherence, open factor.
-(blueprint: lem-sf-ordinary-open-reduction-mate).
+## References
+
+* [Stacks, Tag 03DI]
+* [Stacks, Tag 03EK]
+* [Stacks, Tag 0E8I]
+* [Stacks, Tag 0941]
 -/
 
 @[expose] public noncomputable section
@@ -22,7 +26,6 @@ set_option autoImplicit false
 set_option genSizeOfSpec false
 set_option genInjectivity false
 set_option synthInstance.maxSize 4096
-set_option linter.style.haveILetI false
 set_option backward.isDefEq.respectTransparency true
 set_option backward.isDefEq.respectTransparency.types true
 universe u
@@ -39,9 +42,7 @@ local instance actualOpen_additive {X Y : Scheme.{u}} (j : X ⟶ Y) [IsOpenImmer
     (PurCompactSupport.openExtension (PurCompactSupport.completed l E) j).Additive :=
   (PurCompactSupport.openAdjunction (PurCompactSupport.completed l E) j).left_adjoint_additive
 
-/-- The ordinary quotient/open comparison, with its specified adjunction transpose.
-Source: Stacks 03DI and 0941
-(blueprint: lem-sf-ordinary-open-reduction-mate). -/
+/-- The ordinary quotient/open comparison, with its specified adjunction transpose. -/
 def OrdinaryLimitModel.openReduction (a : OrdinaryLimitModel l E)
     {X Y : Scheme.{u}} (j : X ⟶ Y) [IsOpenImmersion j] (o : Open l E j) :
     pullbackTensorOrdinaryReduction l E X ⋙ o.ordinary ⟶
@@ -50,9 +51,7 @@ def OrdinaryLimitModel.openReduction (a : OrdinaryLimitModel l E)
   (mateEquiv (PurCompactSupport.openAdjunction (PurCompactSupport.completed l E) j)
     o.adjunction).symm (a.reductionPull l E j).hom
 
-/-- Degreewise ordinary mate, using the two separate complex functors.
-Source: Stacks 03DI and 0941
-(blueprint: lem-sf-ordinary-open-reduction-mate). -/
+/-- Degreewise ordinary mate, using the two separate complex functors. -/
 def OrdinaryLimitModel.openReductionComplex (a : OrdinaryLimitModel l E)
     {X Y : Scheme.{u}} (j : X ⟶ Y) [IsOpenImmersion j] (o : Open l E j)
     (P : CochainComplex (scalarReductionSource l E X) ℤ) :
@@ -72,16 +71,16 @@ private theorem integralOpenUnit_isIso {X Y : Scheme.{u}} (j : X ⟶ Y)
   obtain ⟨e, ⟨h⟩⟩ := proEtaleOpen_slicePresentation j (R.ring Y) (R.ring X) (R.pull j)
   let L := SheafOfModules.localizedModuleExtension.{u} (R.ring Y) (ProEt.mk j)
   let adj := SheafOfModules.localizedModuleAdjunctionIndependent (R.ring Y) (ProEt.mk j)
-  letI := SheafOfModules.localizedUnit_isIso j (R.ring Y)
-  letI : L.Full := adj.fullyFaithfulLOfIsIsoUnit.full
-  letI : L.Faithful := adj.fullyFaithfulLOfIsIsoUnit.faithful
-  letI : e.functor.Full := e.fullyFaithfulFunctor.full
-  letI : e.functor.Faithful := e.fullyFaithfulFunctor.faithful
-  letI hfull : (e.functor ⋙ L).Full := Functor.Full.comp e.functor L
-  letI hfaithful : (e.functor ⋙ L).Faithful := Functor.Faithful.comp e.functor L
-  letI : (PurCompactSupport.openExtension R j).Full :=
+  have := SheafOfModules.localizedUnit_isIso j (R.ring Y)
+  have : L.Full := adj.fullyFaithfulLOfIsIsoUnit.full
+  have : L.Faithful := adj.fullyFaithfulLOfIsIsoUnit.faithful
+  have : e.functor.Full := e.fullyFaithfulFunctor.full
+  have : e.functor.Faithful := e.fullyFaithfulFunctor.faithful
+  have hfull : (e.functor ⋙ L).Full := Functor.Full.comp e.functor L
+  have hfaithful : (e.functor ⋙ L).Faithful := Functor.Faithful.comp e.functor L
+  have : (PurCompactSupport.openExtension R j).Full :=
     @Functor.Full.of_iso _ _ _ _ _ _ hfull h.symm
-  letI : (PurCompactSupport.openExtension R j).Faithful :=
+  have : (PurCompactSupport.openExtension R j).Faithful :=
     @Functor.Faithful.of_iso _ _ _ _ _ _ hfaithful h.symm
   let hu : IsIso (PurCompactSupport.openAdjunction R j).unit :=
     (PurCompactSupport.openAdjunction R j).unit_isIso_of_L_fully_faithful
@@ -98,32 +97,17 @@ private theorem sequence_isIso_of_evaluation (W : Scheme.{u})
       (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).obj
         (coefficientSequenceCommRingSheaf l E W)) ⋙
       sheafToPresheaf _ AddCommGrpCat.{u + 1}
-  letI : ∀ V, IsIso ((T.map f).app V) := by
+  have : ∀ V, IsIso ((T.map f).app V) := by
     intro Z
     let n := Z.unop.1
     let V := Z.unop.2
     exact ((SheafOfModules.toSheaf _ ⋙ sheafToPresheaf _ AddCommGrpCat ⋙
       (CategoryTheory.evaluation _ _).obj (op V)).mapIso
         (@asIso _ _ _ _ ((coefficientSequenceEvaluation l E W n).map f) (hf n))).isIso_hom
-  letI : IsIso (T.map f) := NatIso.isIso_of_isIso_app _
+  have : IsIso (T.map f) := NatIso.isIso_of_isIso_app _
   exact isIso_of_reflects_iso f T
 
-/-- The ordinary scalar/open mate is invertible before localization.
-Source: Stacks 03DI, 03EK, 0E8I and 0941; fix-prop-coherence, open-factor sentence
-(blueprint: lem-sf-ordinary-open-reduction-mate).
-
-Proof: finite evaluation of ordinary coherent reduction is quotient tensor, with
-unit x mapped to 1 tensor x. The equations a.projections determine its pullback
-comparison as the usual quotient/pullback map: transpose the projection equation
-under the two ordinary scalar adjunctions. For an open immersion use the slice
-presentation of the site. The open adjunction identifies its inverse mate with
-[x] tensor b mapped to [x tensor b]. Balancing, restriction and sheafification
-respect this formula. The inverse sends [x tensor b] to [x] tensor b; the two
-composites are identity on extension and tensor generators. These maps commute
-with every quotient transition, so they give inverse ordinary system maps.
-Any o is identified with this extension by uniqueness of left adjoints to the
-specified inverse image; that uniqueness preserves the unit and hence the mate.
-This argument includes the empty and identity open and arbitrary modules. -/
+/-- The ordinary scalar/open mate is invertible before localization. -/
 theorem ordinaryOpenReduction_isIso (a : OrdinaryLimitModel l E)
     {X Y : Scheme.{u}} (j : X ⟶ Y) [IsOpenImmersion j] (o : Open l E j)
     (M : scalarReductionSource l E X) :
@@ -131,7 +115,7 @@ theorem ordinaryOpenReduction_isIso (a : OrdinaryLimitModel l E)
   let J := PurCompactSupport.openExtension (PurCompactSupport.completed l E) j
   let R := pullbackTensorOrdinaryReduction l E Y
   let N := R.obj (J.obj M)
-  letI hc : IsIso (o.adjunction.counit.app N) := by
+  have hc : IsIso (o.adjunction.counit.app N) := by
     apply sequence_isIso_of_evaluation l E Y
     intro n
     obtain ⟨L, adj, e, he⟩ := ordinaryOpenFiniteEvaluation l E j o n

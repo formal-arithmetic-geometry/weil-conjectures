@@ -9,7 +9,9 @@ public import WeilConjectures.WeilSheaf.Native.Weil.Tensor.NativeWeilTensorRinge
 
 /-! # The native chain swap obtained from the ringed signed swap
 
-Source: Stacks 06YU and 0FPT, signed total tensor symmetry.
+## References
+
+* Stacks Project, Tags 03EK, 06YU and 0FPT.
 -/
 
 @[expose] public noncomputable section
@@ -17,7 +19,6 @@ set_option autoImplicit false
 set_option synthInstance.maxSize 4096
 set_option backward.defeqAttrib.useBackward true
 set_option Elab.async false
-set_option linter.style.haveILetI false
 universe u
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory Opposite WeilConjectures
 namespace AlgebraicGeometry.ProEtaleWeilSheaf
@@ -39,9 +40,9 @@ private theorem ringedSwap_summand
         (P.X p ⊗ Q.X q) (((coefficientTotalTensor.{u, u, u} J R).obj (Q, P)).X n)).zsmul
         ((p * q).negOnePow : ℤ) ((β_ (P.X p) (Q.X q)).hom ≫
           RingedForgetTensorTransposition.tensorSummand J R Q P q p n hqp) := by
-  letI := SheafOfModules.isMonoidal_W_independentCoefficients R
-  letI := SheafOfModules.monoidalCategory R
-  letI := SheafOfModules.symmetricCategory R
+  let := SheafOfModules.isMonoidal_W_independentCoefficients R
+  let := SheafOfModules.monoidalCategory R
+  let := SheafOfModules.symmetricCategory R
   exact CochainComplex.Monoidal.ι_braiding_hom (K := P) (L := Q) p q n hpq
 
 -- Do the composition and scalar algebra with abstract morphisms, before specializing
@@ -82,11 +83,8 @@ variable {k₀ : Type u} [Field k₀] [Finite k₀] {l : ℕ} [Fact l.Prime]
   (adj : T ⊣₂ ihomBifunctor k₀ l X)
   (A : NativeWeilRingedTensorComplexes b T adj)
 
-/-- The underived native swap induced by the ringed braiding.
-Source: Stacks 03EK, 06YU.
-(blueprint: new-sf-native-weil-ringed-swap-summand).
-
-This is the fully faithful preimage of an explicit composite of isomorphisms. -/
+/-- The underived native swap induced by the ringed braiding: the fully faithful preimage of an
+explicit composite of isomorphisms. -/
 def nativeRingedSwapUnderived (P Q : ProEtaleWeilSheaf k₀ l X) :
     (T.obj Q).obj P ≅ (T.obj P).obj Q := by
   letI := SheafOfModules.isMonoidal_W_independentCoefficients b.R
@@ -95,15 +93,7 @@ def nativeRingedSwapUnderived (P Q : ProEtaleWeilSheaf k₀ l X) :
   exact b.native.functor.preimageIso (A.underived Q P ≪≫
     β_ (b.native.functor.obj P) (b.native.functor.obj Q) ≪≫ (A.underived P Q).symm)
 
-/-- The native signed chain swap on one homogeneous tensor summand.
-Source: Stacks 06YU, 0FPT.
-(blueprint: new-sf-native-weil-ringed-swap-summand).
-
-Proof: apply the fully faithful ringed equivalence and postcompose by the target
-chain comparison. Its defining square moves the swap to the ringed total. Apply
-the two summand normalizations and the signed braiding formula. The two signs
-on each side agree since p*q=q*p. Cancel the underived comparison and reflect
-the equality through the equivalence. -/
+/-- The native signed chain swap on one homogeneous tensor summand. -/
 theorem nativeRingedSwapComplex_summand
     (P Q : CochainComplex (ProEtaleWeilSheaf k₀ l X) ℤ)
     (p q n : ℤ) (hpq : p + q = n) (hqp : q + p = n) :
@@ -112,9 +102,9 @@ theorem nativeRingedSwapComplex_summand
       ((p * q).negOnePow : ℤ) •
         ((nativeRingedSwapUnderived b T adj A (P.X p) (Q.X q)).hom ≫
           HomologicalComplex.ιMapBifunctor P Q T (.up ℤ) p q n hpq) := by
-  letI := SheafOfModules.isMonoidal_W_independentCoefficients b.R
-  letI := SheafOfModules.monoidalCategory b.R
-  letI := SheafOfModules.symmetricCategory b.R
+  let := SheafOfModules.isMonoidal_W_independentCoefficients b.R
+  let := SheafOfModules.monoidalCategory b.R
+  let := SheafOfModules.symmetricCategory b.R
   let E := b.native.functor
   let Ec := E.mapHomologicalComplex (.up ℤ)
   let s := nativeRingedSwapUnderived b T adj A (P.X p) (Q.X q)

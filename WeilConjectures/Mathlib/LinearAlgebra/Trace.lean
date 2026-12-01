@@ -5,6 +5,7 @@ Authors: Claude
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.Basic
 public import Mathlib.Algebra.Exact.Basic
 public import Mathlib.Algebra.Module.Projective
 public import Mathlib.LinearAlgebra.Contraction
@@ -16,14 +17,22 @@ public import WeilConjectures.Mathlib.LinearAlgebra.FreeModule.Basic
 
 For a short exact sequence `0 → M → N → P → 0` of modules over a commutative ring with `M` and
 `P` finite free, and endomorphisms `φM`, `φN`, `φP` compatible with the maps,
-`tr φN = tr φM + tr φP` (`LinearMap.trace_eq_trace_add_trace_of_exact`). This is the linear
-algebra behind blueprint `proposition-properties-trace`, items (2) and (4).
+`tr φN = tr φM + tr φP` (`LinearMap.trace_eq_trace_add_trace_of_exact`).
 
 For endomorphisms `g` of `N` and `h` of `M` (free of finite rank), the endomorphism
 `f ↦ g ∘ f ∘ h` of `M →ₗ N` has trace `tr(g) tr(h)`
 (`LinearMap.trace_compLeft_compRight`). Consequently, if a perfect pairing `V × M → N`
 intertwines endomorphisms `F_V`, an automorphism `F_M` and `F_N`, then
 `tr(F_V) = tr(F_N) tr(F_M⁻¹)` (`LinearMap.trace_eq_mul_of_bijective`).
+
+For morphisms of `ModuleCat`, the trace is invariant under conjugation by an isomorphism
+(`ModuleCat.trace_hom_eq_of_iso`) and vanishes on zero modules
+(`ModuleCat.trace_hom_eq_zero_of_isZero`).
+
+## Implementation details
+
+Additivity is proved by splitting the sequence (`P` is projective): with a splitting
+`id = f ∘ r + s ∘ g`, the claim follows from the cyclicity of the trace.
 -/
 
 @[expose] public section
@@ -43,9 +52,7 @@ lemma trace_eq_zero_of_subsingleton [Subsingleton M] (φ : M →ₗ[R] M) : trac
 
 /-- **Additivity of the trace on short exact sequences**: for a short exact sequence
 `0 → M → N → P → 0` of modules with `M`, `P` finite free (hence also `N`) and endomorphisms
-`φM`, `φN`, `φP` commuting with the maps, `tr φN = tr φM + tr φP`. The sequence splits since `P`
-is projective, and with a splitting `id = f ∘ r + s ∘ g` the claim follows from the cyclicity of
-the trace. -/
+`φM`, `φN`, `φP` commuting with the maps, `tr φN = tr φM + tr φP`. -/
 theorem trace_eq_trace_add_trace_of_exact [Module.Free R M] [Module.Finite R M] [Module.Free R P]
     [Module.Finite R P] {f : M →ₗ[R] N} {g : N →ₗ[R] P} (hfg : Function.Exact f g)
     (hf : Function.Injective f) (hg : Function.Surjective g) {φM : M →ₗ[R] M} {φN : N →ₗ[R] N}
@@ -129,3 +136,25 @@ theorem trace_llcomp_comp_lcomp (g : N →ₗ[R] N) (h : M →ₗ[R] M) :
 end Pairing
 
 end LinearMap
+
+namespace ModuleCat
+
+open CategoryTheory Limits
+
+variable {R : Type*} [CommRing R]
+
+/-- The trace of the endomorphism of a module induced by `f` through an isomorphism `e` is the
+trace of `f`. -/
+lemma trace_hom_eq_of_iso {M N : ModuleCat R} (e : M ≅ N) (f : M ⟶ M) (g : N ⟶ N)
+    (h : f ≫ e.hom = e.hom ≫ g) :
+    LinearMap.trace R M f.hom = LinearMap.trace R N g.hom := by
+  have hg : g = e.inv ≫ f ≫ e.hom := by rw [h, Iso.inv_hom_id_assoc]
+  rw [hg, ← LinearMap.trace_conj' f.hom e.toLinearEquiv]
+  rfl
+
+/-- The trace of an endomorphism of a zero module is zero. -/
+lemma trace_hom_eq_zero_of_isZero {M : ModuleCat R} (hM : IsZero M) (f : M ⟶ M) :
+    LinearMap.trace R M f.hom = 0 := by
+  rw [hM.eq_of_src f 0, ModuleCat.hom_zero, map_zero]
+
+end ModuleCat

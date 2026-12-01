@@ -103,27 +103,26 @@ import WeilConjectures.SmoothPurity.Normalized.NormalizedDVREffectivity
 /-!
 # Integral compact supports have the prescribed reductions
 
-Source: Weil conjectures blueprint, sec-six-functors/sk-prop-sf-biduality-general,
-order 2135 (blueprint: lemma-change-coefficients-compact-support).
-
 The integral value is specified by a Roos triangle of the very tower used in
 `sfIntegralCompactSupportValue`. Specifying its projection retains the data needed
 for the canonical coefficient maps, which are their tensor/restriction adjoints.
 The result applies to every realization of that defining derived limit, including
 its chosen value, and imposes no extra condition on the input. Natural index n
 always denotes the positive exponent n+1.
+
+## References
+
+* [Stacks, Tag 07KC]
 -/
 
 @[expose] public section
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
-set_option linter.style.haveILetI false
 universe u
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Scheme
 namespace WeilConjectures
 attribute [local irreducible] scalarReductionDerivedExtension
-  scalarReductionExistence scalarReductionDerivedExistence
   pbcRestrictComp normalizedDVRRestrictionCompIso
 
 variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
@@ -131,9 +130,7 @@ variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
   {X Y : Scheme.{u}} {f : X ⟶ Y} (c : Compactification f)
 
 /-- Countable products for the defining compact-support tower, obtained from the
-recorded completed-coefficient derived products, with no extra existence assumption.
-Source: blueprint order 2135, Proof paragraph 2; Stacks Tag 07KC
-(blueprint: lemma-change-coefficients-compact-support). -/
+recorded completed-coefficient derived products, with no extra existence assumption. -/
 noncomputable instance coefCompactSupportHasProduct
     (K : DerivedCategory (scalarReductionSource.{u, u} l E X)) :
     HasProduct (sfCompactSupportTerm l E c K) := by
@@ -257,9 +254,9 @@ private theorem quotient_adjacent (W : Scheme.{u}) (n : ℕ) :
 private theorem restriction_iso_adjacent (W : Scheme.{u}) (n : ℕ) :
     HEq (coefCompactSupportRestrictionIso l E W n.le_succ)
       (Iso.refl (sfCompactSupportFiniteRestriction l E W n).mapDerivedCategory) := by
-  letI := proEtaleCoefficientRestrictScalars_preservesFiniteLimits W
+  have := proEtaleCoefficientRestrictScalars_preservesFiniteLimits W
     (compactSupportLevelQuotient l E (n + 1) n n.le_succ)
-  letI := proEtaleCoefficientRestrictScalars_preservesFiniteColimits W
+  have := proEtaleCoefficientRestrictScalars_preservesFiniteColimits W
     (compactSupportLevelQuotient l E (n + 1) n n.le_succ)
   unfold coefCompactSupportRestrictionIso
   have h := derived_eqToIso (normalizedDVRModuleRes l E W n.le_succ)
@@ -385,48 +382,5 @@ private theorem roosTransport
           congrArg (fun k ↦ (a (n + 1)).inv ≫ k) (ht n))).symm
   · change (A.inv ≫ δ) ≫ (shiftFunctor C (1 : ℤ)).map (𝟙 M) = A.inv ≫ δ
     rw [CategoryTheory.Functor.map_id, Category.comp_id]
-
-private theorem support_of_torAmplitude (X : Scheme.{u}) (A : Type u) [CommRing A]
-    (K : proEtaleDerivedCategory X A) (a b : ℤ)
-    (h : HasProEtaleTorAmplitude X A K a b) :
-    proEtaleCohomologicalSupport K ⊆ Set.Icc a b := by
-  classical
-  let R : Sheaf (ProEt.topology X) CommRingCat.{u + 1} := proEtaleConstantRing X A
-  let C := SheafOfModules.{u + 1}
-    ((sheafCompose _ (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).obj R)
-  let : EssentiallySmall.{u + 1} X.ProEt := essentiallySmallSelf.{u} _
-  let := SheafOfModules.isMonoidal_W_independentCoefficients.{u + 1, u, u + 1} R
-  let := SheafOfModules.monoidalCategory.{u, u + 1, u + 1} R
-  have := SheafOfModules.tensorPreadditive.{u + 1, u, u + 1} R
-  have : (DerivedCategory.Q (C := C)).EssSurj :=
-    Localization.essSurj _ (HomologicalComplex.quasiIso C (.up ℤ))
-  let L := (DerivedCategory.Q (C := C)).objPreimage K
-  let e : DerivedCategory.Q.obj L ≅ K :=
-    (DerivedCategory.Q (C := C)).objObjPreimageIso K
-  obtain ⟨P, f, hP, _, hf, _⟩ :=
-    CochainComplex.exists_isKFlatResolutionGeneral.{u + 1, u} (R := R) L
-  have : IsIso (DerivedCategory.Q.map f) :=
-    (DerivedCategory.isIso_Q_map_iff_quasiIso C f).2 hf
-  let et : derivedTensor X A L
-      ((HomologicalComplex.single C (.up ℤ) 0).obj (MonoidalCategory.tensorUnit C))
-      P f hf hP ≅ K :=
-    DerivedCategory.Q.mapIso (HomologicalComplex.rightUnitor P) ≪≫
-      asIso (DerivedCategory.Q.map f) ≪≫ e
-  intro i hi
-  by_contra hout
-  have hoff : i < a ∨ b < i := by
-    change ¬ (a ≤ i ∧ i ≤ b) at hout
-    omega
-  have hz := h.2 L P ⟨e⟩ f hf hP (MonoidalCategory.tensorUnit C) i hoff
-  exact hi (hz.of_iso ((DerivedCategory.homologyFunctor C i).mapIso et.symm))
-
-private theorem torAmplitude_of_iso (X : Scheme.{u}) (A : Type u) [CommRing A]
-    {K L : proEtaleDerivedCategory X A} (e : K ≅ L) (a b : ℤ)
-    (h : HasProEtaleTorAmplitude X A L a b) :
-    HasProEtaleTorAmplitude X A K a b := by
-  refine ⟨h.1, ?_⟩
-  intro Q P hQ f hf hP M i hi
-  obtain ⟨eQ⟩ := hQ
-  exact h.2 Q P ⟨eQ ≪≫ e⟩ f hf hP M i hi
 
 end WeilConjectures

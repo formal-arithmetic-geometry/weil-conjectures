@@ -13,7 +13,17 @@ import WeilConjectures.Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
 
 /-! # Finite native realization cocones
 
-Source: Bhatt--Scholze, Proposition 6.8.14 and Remark 6.8.15.
+## Implementation details
+
+On the integral full subcategory the realization is derived extension along the specified
+integral coefficient map, with comparisons given by inverse balanced tensor transitivity
+followed by the completed scalar comparison. The integral tensor functor inverts the
+uniformizer, so it factors through the raw rational localization; composing with the
+inverse of the derived native-section equivalence gives the native functors.
+
+## References
+
+* [Bhatt--Scholze, Proposition 6.8.11(3), Proposition 6.8.14(2) and Remark 6.8.15]
 -/
 
 @[expose] public noncomputable section
@@ -24,7 +34,6 @@ set_option genSizeOf false
 set_option genSizeOfSpec false
 set_option genInjectivity false
 set_option genCtorIdx false
-set_option linter.all false
 
 attribute [local irreducible] HasDerivedCategory.standard
 
@@ -46,9 +55,7 @@ variable [IsCommMonObj (abRing l X)] [(sections l X).Additive]
   [PreservesFiniteLimits (sections l X)] [PreservesFiniteColimits (sections l X)]
 
 /-- A finite-field realization cocone. Every comparison is specified before descent;
-no functor on the pair category, Hom descent, or essential-image assertion is assumed.
-Source: Bhatt--Scholze, Proposition 6.8.14
-(blueprint: lem-sf-locally-finite-adic-finite-cocone). -/
+no functor on the pair category, Hom descent, or essential-image assertion is assumed. -/
 structure FiniteCoconeData where
   Φ : ∀ E : Index l (PadicAlgCl l),
     GeneralAlgebraicallyClosedCoefficients.Stage l (PadicAlgCl l) X E ⥤
@@ -74,9 +81,7 @@ structure FiniteCoconeData where
       ObjectProperty.ι (sfIntegralConstructible l (Coefficient.{u} l (PadicAlgCl l) E) X) ⋙
         pbcDerivedExtend.{u} ((C.coefficient E).integralMap l X)
 
-/-- The finite-stage completion-map equation, before pair-category descent.
-Source: Bhatt--Scholze, Proposition 6.8.14, Remark 6.8.15
-(blueprint: lem-sf-locally-finite-adic-finite-cocone). -/
+/-- The finite-stage completion-map equation, before pair-category descent. -/
 @[irreducible] def FiniteCoconeData.normalized (A : FiniteCoconeData l X C) : Prop :=
   ∀ (E L : Index l (PadicAlgCl l)) (h : E ≤ L)
       (K : sfIntegralConstructibleCategory l (Coefficient.{u} l (PadicAlgCl l) E) X),
@@ -99,9 +104,7 @@ Source: Bhatt--Scholze, Proposition 6.8.14, Remark 6.8.15
           ((GeneralAlgebraicallyClosedCoefficients.integralTransition l (PadicAlgCl l) X
             E L h).obj K))
 
-/-- The finite realization data with its completion-map equation.
-Source: Bhatt--Scholze, Proposition 6.8.14
-(blueprint: lem-sf-locally-finite-adic-finite-cocone). -/
+/-- The finite realization data with its completion-map equation. -/
 structure FiniteCocone extends FiniteCoconeData l X C where
   normalization : toFiniteCoconeData.normalized l X C
 
@@ -132,8 +135,8 @@ private theorem nativeIntegralIso_hom
   simp only [nativeIntegralIso, Iso.trans_hom, NatTrans.comp_app,
     Functor.isoWhiskerLeft_hom, Functor.whiskerLeft_app, Iso.symm_hom,
     Functor.associator_hom_app, Functor.associator_inv_app,
-    Functor.rightUnitor_hom_app, Functor.comp_obj, Functor.id_obj, Category.assoc,
-    Category.id_comp, Category.comp_id]
+    Functor.rightUnitor_hom_app, Functor.comp_obj, Functor.id_obj,
+    Category.id_comp]
 
 private theorem nativeIntegralIso_inv
     {A B D N : Type*} [Category A] [Category B] [Category D] [Category N]
@@ -143,7 +146,7 @@ private theorem nativeIntegralIso_inv
   simp only [nativeIntegralIso, Iso.trans_inv, NatTrans.comp_app,
     Functor.isoWhiskerLeft_inv, Functor.whiskerLeft_app, Iso.symm_inv,
     Functor.associator_hom_app, Functor.associator_inv_app,
-    Functor.rightUnitor_inv_app, Functor.comp_obj, Category.id_comp, Category.comp_id]
+    Functor.rightUnitor_inv_app, Functor.comp_obj, Category.comp_id]
 
 private def nativeTransitionIso
     {A B D N : Type*} [Category A] [Category B] [Category D] [Category N]
@@ -176,28 +179,7 @@ private theorem sixfold_reassoc
 
 -- Keep the named equivalence available when elaborating its shift data.
 set_option cleanup.letToHave false in
-/-- The finite-field tensor realizations form a normalized coherent cocone.
-
-Source: Bhatt--Scholze, Proposition 6.8.11(3), Proposition 6.8.14(2) and Remark 6.8.15;
-native realization proof steps 3--4
-(blueprint: lem-sf-locally-finite-adic-finite-cocone).
-
-Proof in words: on the integral full subcategory use derived extension along the
-specified integral coefficient map. Its explicit comparison for E ≤ L is inverse
-balanced tensor transitivity followed by the completed scalar comparison. Finite-free
-completion makes this an isomorphism. It respects the normalized integral shifts and
-integral scalar associators. The integral tensor functor inverts the uniformizer,
-hence kills uniformizer-torsion cones and factors through the raw rational localization.
-The localization universal property lifts the integral comparisons uniquely. Their
-component formula, naturality, and the localized integral associator prove the rational
-field-tower equation. The localization counit fixes the shifts, so exactness descends
-from integral-image triangles. Compose with the inverse of the derived native-section
-equivalence to obtain the native functors and comparisons. Its counit supplies the
-integral isomorphisms. Counit naturality and the literal-object transport formula for
-the scalar transitions turn the lifted integral-component formula into exactly the
-required HEq normalization. This constructs only the finite cocone; no common-stage
-quotient or descent functor is used.
--/
+/-- The finite-field tensor realizations form a normalized coherent cocone. -/
 theorem finiteCocone_exists
     (l : ℕ) [Fact l.Prime] (X : Scheme.{u}) [IsNoetherian X]
     [Fact (∃ n : ℕ, topologicalKrullDim X ≤ n)]
@@ -208,12 +190,12 @@ theorem finiteCocone_exists
     letI := C.sectionsLimits
     letI := C.sectionsColimits
     Nonempty (FiniteCocone l X C) := by
-  letI := C.commutative
-  letI := C.sectionsAdditive
-  letI := C.sectionsLimits
-  letI := C.sectionsColimits
-  letI := ProEtale.nativeScalarForgetting_isEquivalence l X
-  haveI : (sections l X).IsEquivalence := by
+  have := C.commutative
+  have := C.sectionsAdditive
+  have := C.sectionsLimits
+  have := C.sectionsColimits
+  have := ProEtale.nativeScalarForgetting_isEquivalence l X
+  have : (sections l X).IsEquivalence := by
     unfold sections
     infer_instance
   let e : DerivedCategory.{u + 1} (ProEtale.AdicSheaf l X) ≌
@@ -221,32 +203,32 @@ theorem finiteCocone_exists
     (Functor.mapDerivedCategory.{u + 1, u + 2} (sections l X)).asEquivalence
   let a : (Functor.mapDerivedCategory.{u + 1, u + 2} (sections l X)) ≅ e.functor :=
     eqToIso (by rfl)
-  letI : e.functor.CommShift ℤ := Functor.CommShift.ofIso a ℤ
-  haveI : NatTrans.CommShift a.hom ℤ := Functor.CommShift.ofIso_compatibility a ℤ
-  haveI : e.functor.IsTriangulated := Functor.isTriangulated_of_iso a
-  haveI : e.functor.Additive := Functor.additive_of_iso a
-  haveI : e.inverse.Additive := Equivalence.inverse_additive e
-  letI : e.inverse.CommShift ℤ := e.commShiftInverse ℤ
-  letI : e.CommShift ℤ := e.commShift_of_functor ℤ
-  haveI : e.inverse.IsTriangulated :=
+  let : e.functor.CommShift ℤ := Functor.CommShift.ofIso a ℤ
+  have : NatTrans.CommShift a.hom ℤ := Functor.CommShift.ofIso_compatibility a ℤ
+  have : e.functor.IsTriangulated := Functor.isTriangulated_of_iso a
+  have : e.functor.Additive := Functor.additive_of_iso a
+  have : e.inverse.Additive := Equivalence.inverse_additive e
+  let : e.inverse.CommShift ℤ := e.commShiftInverse ℤ
+  let : e.CommShift ℤ := e.commShift_of_functor ℤ
+  have : e.inverse.IsTriangulated :=
     (Functor.isTriangulated_iff_comp_right e.counitIso).2 inferInstance
-  haveI tensorAdditive (E : Index l (PadicAlgCl l)) :
+  have tensorAdditive (E : Index l (PadicAlgCl l)) :
       (rationalTensor l X C E).Additive := rationalTensor_additive l X C E
-  letI tensorShift (E : Index l (PadicAlgCl l)) :
+  let tensorShift (E : Index l (PadicAlgCl l)) :
       (rationalTensor l X C E).CommShift ℤ := rationalTensor_shift l X C E
-  haveI tensorTriangulated (E : Index l (PadicAlgCl l)) :
+  have tensorTriangulated (E : Index l (PadicAlgCl l)) :
       (rationalTensor l X C E).IsTriangulated := rationalTensor_triangulated l X C E
-  letI stageTransitionShift {E L : Index l (PadicAlgCl l)} (h : E ≤ L) :
+  let stageTransitionShift {E L : Index l (PadicAlgCl l)} (h : E ≤ L) :
       ((GeneralAlgebraicallyClosedCoefficients.stageSystem l (PadicAlgCl l) X).T h).CommShift
         ℤ := GeneralAlgebraicallyClosedCoefficients.stageTransitionCommShift
       l (PadicAlgCl l) X E L h
-  haveI tensorTransitionShift {E L : Index l (PadicAlgCl l)} (h : E ≤ L) :
+  have tensorTransitionShift {E L : Index l (PadicAlgCl l)} (h : E ≤ L) :
       NatTrans.CommShift (rationalTensorTransition l X C h).hom ℤ :=
     rationalTensorTransition_shift l X C h
   let A : FiniteCoconeData l X C := {
     Φ := fun E ↦ rationalTensor l X C E ⋙ e.inverse
     additive := fun E ↦ by
-      haveI := rationalTensor_additive l X C E
+      have := rationalTensor_additive l X C E
       constructor
       intro P Q f g
       simp only [Functor.comp_map, Functor.map_add]

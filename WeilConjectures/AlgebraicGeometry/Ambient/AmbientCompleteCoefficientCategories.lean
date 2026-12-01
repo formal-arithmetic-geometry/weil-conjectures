@@ -762,6 +762,7 @@ private theorem pbcCompleteInclusion_localization (E : Padic.FiniteCoefficientFi
       (PbcIntegralRing l (pbcFiniteField.{u} l Ω E)) (pbcStageUniformizer.{u} l Ω E)
       (WeilConjectures.pbcConstructibleInclusion l (pbcFiniteField.{u} l Ω E) W)
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem pbcCompleteIntegralInclusion_eq (h : E ≤ F) :
     WeilConjectures.pbcConstructibleInclusion l (pbcFiniteField.{u} l Ω E) W ⋙
         pbcAmbientCompleteIntegralTransition l Ω W h =
@@ -785,6 +786,7 @@ private theorem pbcCompleteIntegralInclusion_eq (h : E ≤ F) :
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem pbcCompleteIntegralInclusion_associator (h : E ≤ F) (k : F ≤ G)
     (K : pbcIntegralStage l Ω W E) :
     HEq ((WeilConjectures.pbcConstructibleInclusion l (pbcFiniteField.{u} l Ω G) W).map
@@ -853,6 +855,7 @@ private theorem pbcCompleteIntegralInclusion_associator (h : E ≤ F) (k : F ≤
   apply coefficientFullSubcategory_hom_heq _ hx hy
   exact (heq_of_eq hc).trans ha.symm
 
+omit [IsNoetherian W] hDim hInv in
 private theorem pbcCompleteRaw_factor (h : E ≤ F) (hne : E ≠ F) :
     pbcAmbientCompleteLocalization l Ω W E ⋙ pbcAmbientCompleteRawTransition l Ω W h =
       pbcAmbientCompleteIntegralTransition l Ω W h ⋙
@@ -864,6 +867,7 @@ private theorem pbcCompleteRaw_factor (h : E ≤ F) (hne : E ≠ F) :
   exact (congrArg (pbcAmbientCompleteLocalization l Ω W E ⋙ ·) he).trans
     (pbcAmbientCompleteRaw_exists l Ω W h).exists.choose_spec
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem pbcConstructibleRaw_factor (h : E ≤ F) (hne : E ≠ F) :
     pbcStageLocalization l Ω W E ⋙ pbcScalarExtension l Ω W hDim.out hInv.out h =
       pbcIntegralScalarExtension l Ω W hDim.out hInv.out h ⋙
@@ -875,6 +879,7 @@ private theorem pbcConstructibleRaw_factor (h : E ≤ F) (hne : E ≠ F) :
   exact (congrArg (pbcStageLocalization l Ω W E ⋙ ·) he).trans
     (pbcRationalScalarExtension_exists l Ω W hDim.out hInv.out h).exists.choose_spec
 
+omit [IsNoetherian W] hDim hInv in
 private theorem pbcCompleteRawIntegralComparison_id (h : E ≤ F) (hne : E ≠ F)
     (K : WeilConjectures.PbcComplete l (pbcFiniteField.{u} l Ω E) W) :
     HEq ((pbcAmbientCompleteIntegralComparison l Ω W h).hom.app K)
@@ -891,6 +896,7 @@ private theorem pbcCompleteRawIntegralComparison_id (h : E ≤ F) (hne : E ≠ F
     (by delta pbcAmbientCompleteIntegralComparison
         exact (pbcAmbientCompleteIntegralComparison_exists l Ω W h).exists.choose_spec.2 hne) K
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem pbcConstructibleRawIntegralComparison_id (h : E ≤ F) (hne : E ≠ F)
     (K : pbcIntegralStage l Ω W E) :
     HEq ((pbcScalarIntegralComparison l Ω W hDim.out hInv.out h).hom.app K)
@@ -1006,6 +1012,7 @@ private theorem pbcCompleteRawInclusionComparison_id (h : E ≤ F)
   with_unfolding_all
     exact (pbcCompleteRawInclusionComparison_exists l Ω W h).exists.choose_spec K
 
+omit [IsNoetherian W] hDim hInv in
 private theorem pbcCompleteRawAssociator_integral (h : E ≤ F) (k : F ≤ G)
     (he : E ≠ F) (hf : F ≠ G) (hg : E ≠ G)
     (K : WeilConjectures.PbcComplete l (pbcFiniteField.{u} l Ω E) W) :
@@ -1034,6 +1041,7 @@ private theorem pbcCompleteRawAssociator_integral (h : E ≤ F) (k : F ≤ G)
     (by delta pbcAmbientCompleteRawAssociator
         exact (pbcAmbientCompleteRawAssociator_exists l Ω W h k).exists.choose_spec) K
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem pbcConstructibleRawAssociator_integral (h : E ≤ F) (k : F ≤ G)
     (he : E ≠ F) (hf : F ≠ G) (hg : E ≠ G) (K : pbcIntegralStage l Ω W E) :
     HEq ((pbcScalarAssociator l Ω W hDim.out hInv.out h k).hom.app
@@ -1189,7 +1197,6 @@ theorem pbcCompleteInclusion_coherent (h : E ≤ F) (k : F ≤ G) :
     with_unfolding_all
       exact htf
 
-set_option linter.unusedSectionVars false in
 /-- Pair category of the finite-stage ambient Karoubi categories, followed by outer Karoubi. -/
 abbrev pbcAmbientCompleteQbarCategory :=
   Idempotents.Karoubi (pbcAmbientCompleteSystem l Ω W).PairCategory

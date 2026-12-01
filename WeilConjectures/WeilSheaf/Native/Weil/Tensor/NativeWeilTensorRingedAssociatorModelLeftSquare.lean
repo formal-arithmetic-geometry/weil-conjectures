@@ -13,14 +13,22 @@ public import WeilConjectures.WeilSheaf.Native.Weil.Tensor.NativeWeilTensorRinge
 
 /-! # Pasted binary squares for the explicit native derived tensor models
 
-Source: Stacks 06YN, 06YU, 0FPT. Transport the explicit chain models through localization.
+We transport the explicit chain models through localization.
+
+## Implementation details
+
+The iterated model square is obtained by pasting the two binary model squares, moving the inner
+chain comparison by `tensorIso_naturality`, and combining the maps by tensor functoriality.
+
+## References
+
+* Stacks Project, Tags 06YN, 06YU and 0FPT.
 -/
 
 @[expose] public noncomputable section
 set_option autoImplicit false
 set_option synthInstance.maxSize 4096
 set_option Elab.async false
-set_option linter.style.haveILetI false
 universe u
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory Opposite WeilConjectures
 namespace AlgebraicGeometry.ProEtaleWeilSheaf
@@ -51,12 +59,7 @@ variable {k₀ : Type u} [Field k₀] [Finite k₀] {l : ℕ} [Fact l.Prime]
 attribute [local irreducible] nativeWeilRingedMonoidal nativeRingedTensorComparison
 
 -- The concrete model maps remain folded during tensor-square elaboration.
-/-- The left iterated native model commutes with the ringed comparison.
-Source: Stacks 0FPT
-(blueprint: lem-sf-native-weil-ringed-associator-model-left-square).
-
-Proof: paste the two binary model squares, move the inner chain comparison
-by tensorIso_naturality, and combine the maps by tensor functoriality. -/
+/-- The left iterated native model commutes with the ringed comparison. -/
 theorem nativeRingedAssociatorModel_left_square
     (P Q N : CochainComplex (ProEtaleWeilSheaf k₀ l X) ℤ)
     (_hP : NativeTensorKFlat k₀ l X T P) (hQ : NativeTensorKFlat k₀ l X T Q)
@@ -89,10 +92,10 @@ theorem nativeRingedAssociatorModel_left_square
       (μ.hom.app (q.obj P, q.obj Q) ▷ E.functor.obj (q.obj N)) ≫
       ((τ.hom.app P ⊗ₘ τ.hom.app Q) ⊗ₘ τ.hom.app N) = eL ≫ lA.hom) := by
   classical
-  letI := SheafOfModules.isMonoidal_W_independentCoefficients b.R
-  letI := SheafOfModules.monoidalCategory b.R
-  letI := SB.monoidal
-  letI := nativeWeilRingedMonoidal b SB
+  let := SheafOfModules.isMonoidal_W_independentCoefficients b.R
+  let := SheafOfModules.monoidalCategory b.R
+  let := SB.monoidal
+  let := nativeWeilRingedMonoidal b SB
   let E := nativeWeilRingedDerivedEquivalence b
   let Ec := b.native.functor.mapHomologicalComplex (.up ℤ)
   let τ := b.native.functor.mapDerivedCategoryFactors

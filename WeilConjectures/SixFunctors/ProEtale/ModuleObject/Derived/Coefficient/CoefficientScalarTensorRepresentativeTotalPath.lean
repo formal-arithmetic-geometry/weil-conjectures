@@ -13,14 +13,16 @@ import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.Coefficient.Coe
 /-! # The localized scalar total tensor path
 
 This normalizes the scalar path using the ordinary signed total tensor square.
-(blueprint: lem-sfb-coefficient-scalar-tensor-representative-total-path)
+
+## References
+
+* Stacks Project, Cohomology on Sites, Tags 06YU and 07A4
 -/
 
 @[expose] public noncomputable section
 set_option autoImplicit false
 set_option cleanup.letToHave false
 set_option synthInstance.maxSize 2048
-set_option linter.unusedSectionVars false
 universe u
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory AlgebraicGeometry
 open scoped CategoryTheory.Obj ChangeOfRings
@@ -46,6 +48,7 @@ variable {R S : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1}}
   [∀ Z : Scheme.{u}, HasDerivedCategory.{u + 1} (ModuleRingedComparison.modules R Z)]
   [∀ Z : Scheme.{u}, HasDerivedCategory.{u + 1} (ModuleRingedComparison.modules S Z)]
 
+omit [∀ Z : Scheme.{u}, PreservesFiniteLimits (Mod.extendScalars (coefficientMap a Z))] in
 private theorem scalar_natural (Z : Scheme.{u})
     (d : CoefficientScalarTensorRepresentativeBasicData a Z)
     {P Q : CochainComplex (ModuleRingedComparison.modules R Z) ℤ} (f : P ⟶ Q) :
@@ -85,15 +88,7 @@ attribute [local irreducible] coefficientInternalScalarComplex
   internalScalarTensorComparison
 
 -- Compare the scalar and localization paths on the signed total tensor.
-/-- Normalize the scalar path through the localized signed total tensor.
-Source: Stacks Project, Cohomology on Sites, Tags 06YU and 07A4.
-Normalize the reconstructed localization tensor by its defining conjugation.
-Naturality of the scalar counit moves the total comparison past the counit.
-Use the scalar comparison on the single complex P tensor Q, and then the signed
-ordinary scalar tensor square. Naturality of the localization comparison gives
-the displayed path through the internal scalar extension of the total tensor.
-No derived scalar tensor comparison, nor factor scalar equation, is used here.
-(blueprint: lem-sfb-coefficient-scalar-tensor-representative-total-path). -/
+/-- Normalize the scalar path through the localized signed total tensor. -/
 theorem coefficientScalarTensorRepresentative_totalPath
     (Z : Scheme.{u}) (d : CoefficientScalarTensorRepresentativeBasicData a Z)
     (h : CoefficientScalarTensorRepresentativeHypotheses a Z d)

@@ -18,11 +18,10 @@ field `k₀`, `z` a boundary point with closed point `x`, `W` the chosen affine 
 ring `R = Γ(C₀, W)`, `B` the integral closure of `R` in the separable closure `Ω` of `k(C)` and
 `Q` a maximal ideal of `B` over `z`. The ring `A = B_Q^{I_Q}` of inertia invariants gives a
 strictly henselian neighbourhood of the boundary point
-(`AlgebraicGeometry.WeilGroup.BoundaryNeighbourhood`, blueprint
-`lemma-boundary-stalk--1`), provided `Q` is *compatible* with the geometric point
-`x̄ = geometricFiberPointOfFinitePoint x`: the reduction modulo `Q` of the embedding
-`ι : k̄ ↪ Ω` of the geometric generic point (`AlgebraicGeometry.WeilGroup.genericEmb`) induces on
-`κ(x)` the embedding `κ(x) ↪ k̄` of `x̄`
+(`AlgebraicGeometry.WeilGroup.BoundaryNeighbourhood`), provided `Q` is *compatible* with the
+geometric point `x̄ = geometricFiberPointOfFinitePoint x`: the reduction modulo `Q` of the
+embedding `ι : k̄ ↪ Ω` of the geometric generic point (`AlgebraicGeometry.WeilGroup.genericEmb`)
+induces on `κ(x)` the embedding `κ(x) ↪ k̄` of `x̄`
 (`AlgebraicGeometry.WeilGroup.nonempty_boundaryNeighbourhood_of_compatible`). The Frobenius lift
 is given by an element `σ_F` of the decomposition group of `Q` acting on `ι(k̄)` as the
 `deg x`-th power of the geometric Frobenius.
@@ -162,8 +161,8 @@ lemma specMap_comp_eq_comp_geometricGaloisFrobenius_pow {A R : CommRingCat.{u}}
       Scheme.Hom.geometricGaloisFrobenius_pow_hom_comp_geometricFiberToAlgebraicClosure,
       hhalg, hσε, ← Category.assoc, hhalg]
 
-omit [IsCurve (C ↘ Spec (.of K))] [GeometricallyConnected (C ↘ Spec (.of K))] [ConnectedSpace C]
-  [Smooth (C ↘ Spec (.of K))] in
+omit [IsCurve (C ↘ Spec (.of K))] [GeometricallyConnected (C ↘ Spec (.of K))]
+  [ConnectedSpace C] [Smooth (C ↘ Spec (.of K))] in
 private lemma comp_pullback_snd_eq_genericGeomPoint {A R : CommRingCat.{u}}
     (g : Spec R ⟶ C) (alg : R ⟶ A) (ε : CommRingCat.of (AlgebraicClosure K) ⟶ A)
     (ι : A ⟶ CommRingCat.of Ω) (ζ : R ⟶ CommRingCat.of Ω)
@@ -187,9 +186,7 @@ private lemma comp_pullback_snd_eq_genericGeomPoint {A R : CommRingCat.{u}}
     simp only [Category.assoc]
     rw [← pullback.condition_assoc, hhalg, reassoc_of% hfst, ← Spec.map_comp, hε]
 
-set_option synthInstance.maxHeartbeats 200000 in
--- instance search through `SeparableClosure` and its integral closures is slow
-omit [IsCurve (C ↘ Spec (.of K))] [GeometricallyConnected (C ↘ Spec (.of K))] [ConnectedSpace C]
+omit [IsCurve (C ↘ Spec (.of K))] [GeometricallyConnected (C ↘ Spec (.of K))]
   [Smooth (C ↘ Spec (.of K))] in
 /-- **The Frobenius lift on `Spec B_Q^{I_Q}`.** Let `σ_F` be an element of the decomposition
 group of `Q` acting on the image of an embedding `ε₀ : k̄ ↪ Ω`, contained in `B_Q^{I_Q}` through
@@ -198,7 +195,7 @@ group of `Q` acting on the image of an embedding `ε₀ : k̄ ↪ Ω`, contained
 geometric Galois Frobenius of `C̄`, compatibly with `Spec r` and the generic point. -/
 theorem exists_frobeniusLift_inertiaInvariants {W : C.Opens} (hW : IsAffineOpen W) [Nonempty W]
     (Q : Ideal (integralClosure Γ(C, W) Ω)) [Q.IsMaximal]
-    {σF : Gal(Ω/C.functionField)} (hσF : σF ∈ MulAction.stabilizer Gal(Ω/C.functionField) Q)
+    {σF : Gal(Ω/C.functionField)} (hσF : σF ∈ affineIdealStabilizer hW Q)
     (ε₀ : AlgebraicClosure K →+* Ω)
     (ε : AlgebraicClosure K →+* Ideal.inertiaInvariants C.functionField Q)
     (r : Ideal.inertiaInvariants C.functionField Q →+* AlgebraicClosure K)
@@ -261,8 +258,6 @@ theorem exists_frobeniusLift_inertiaInvariants {W : C.Opens} (hW : IsAffineOpen 
       (specMap_commutes_of_ringHom _ _ _ hrσc)
   · exact specMap_commutes_of_ringHom _ _ _ htfc
 
-set_option synthInstance.maxHeartbeats 200000 in
--- instance search through `SeparableClosure` and its integral closures is slow
 omit [GeometricallyConnected (C ↘ Spec (.of K))] in
 /-- **A strictly henselian neighbourhood of a boundary point from a compatible point.** Let `c`
 be an affine chart at the boundary point `z` with closed point `x`, `Q` a maximal ideal over `z`
@@ -271,14 +266,15 @@ point: `ι(ι_x(ā)) ≡ a mod Q` for `a ∈ Γ(C, W)`, where `ι : k̄ ↪ Ω` 
 `ι_x : κ(x) ↪ k̄` the embedding of `x̄`. Let `σ_F` be an element of the decomposition group of
 `Q` acting on `ι(k̄)` as the `deg x`-th power of the geometric Frobenius. Then the inertia
 invariants `B_Q^{I_Q}` give a strictly henselian neighbourhood of the boundary point for the
-inertia group of `Q` and `σ_F`. (blueprint `lemma-boundary-stalk--1`) -/
+inertia group of `Q` and `σ_F`. -/
 theorem nonempty_boundaryNeighbourhood_of_compatible {z : C} (hz : z ∉ Set.range j.base)
     (c : BoundaryChart (C ↘ Spec (.of K)) j z) (x : C.finitePoints) (hx : x.1 = z)
     (Q : Ideal (integralClosure Γ(C, c.W) Ω)) [Q.IsMaximal] [Q.LiesOver c.ideal]
     (hQ : ∀ a : Γ(C, c.W), ∃ b ∈ Q, (b : Ω) =
       genericEmb (U ↘ Spec (.of K)) j ((C ↘ Spec (.of K)).geometricFiberPointEmb x
         (sectionsResidue x (hx ▸ c.mem) a)) - algebraMap Γ(C, c.W) Ω a)
-    (σF : Gal(Ω/C.functionField)) (hσF : σF ∈ MulAction.stabilizer Gal(Ω/C.functionField) Q)
+    (σF : Gal(Ω/C.functionField))
+    (hσF : σF ∈ affineIdealStabilizer c.isAffineOpen Q)
     (hσFk : ∀ y, σF (genericEmb (U ↘ Spec (.of K)) j y) = genericEmb (U ↘ Spec (.of K)) j
       (letI := Fintype.ofFinite K
        (FiniteField.geometricFrobeniusAlgEquivOfAlgebraic K (AlgebraicClosure K) ^

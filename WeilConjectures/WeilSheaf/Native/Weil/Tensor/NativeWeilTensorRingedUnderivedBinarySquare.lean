@@ -68,7 +68,12 @@ import all WeilConjectures.Algebra.Homology.InternalHom
 import all WeilConjectures.Algebra.Homology.HomComplexComponents
 import all WeilConjectures.CategoryTheory.Monoidal.Instances.CochainComplex
 
-/-! # The binary square for normalized native tensor complexes -/
+/-! # The binary square for normalized native tensor complexes
+
+## References
+
+* Stacks Project, Tags 06YS and 06YU
+-/
 
 @[expose] public noncomputable section
 set_option autoImplicit false
@@ -132,7 +137,6 @@ private theorem binaryMate_pre (P Q Q' I : RingedTensorModules.{u, u, u} J R)
     binaryMate R P Q' I (a ≫ f) = (a ⊗ₘ 𝟙 P) ≫ binaryMate R P Q I f := by
   simp only [binaryMate_eq, ← Category.assoc, tensorHom_comp_tensorHom, Category.id_comp]
 
-set_option linter.unusedSectionVars false in
 private theorem binaryMate_post (P Q I I' : RingedTensorModules.{u, u, u} J R)
     (f : Q ⟶ SheafOfModules.homObj (R := R) P I) (a : I ⟶ I') :
     binaryMate R P Q I' (f ≫ SheafOfModules.homObjMap (R := R) (𝟙 P) a) =
@@ -142,7 +146,6 @@ private theorem binaryMate_post (P Q I I' : RingedTensorModules.{u, u, u} J R)
   congr 1
   exact (SheafOfModules.tensorHomAdjunction R P).homEquiv_naturality_right_symm f a
 
-set_option linter.unusedSectionVars false in
 private theorem binaryMate_change (P P' Q I : RingedTensorModules.{u, u, u} J R)
     (a : P' ⟶ P) (f : Q ⟶ SheafOfModules.homObj (R := R) P I) :
     binaryMate R P' Q I (f ≫ SheafOfModules.homObjMap (R := R) a (𝟙 I)) =
@@ -245,19 +248,7 @@ private theorem binaryMate_forget
 
 -- Compare the two site tensor instances through the bridge.
 -- The normalized mates involve both concrete tensor constructions.
-/-- The two evaluation-normalized underived tensor comparisons form a binary square.
-Source: Stacks 06YS and 06YU
-(blueprint: new-sf-native-weil-tensor-ringed-underived-binary-square).
-
-Proof: invert all tensor comparisons and apply the ordinary tensor--Hom
-adjunction. Substitute the native uncurrying equation, `he`, and the ordinary
-uncurrying equation. Naturality of the bridge square moves the adjunct across
-its component. Its Hom square identifies the two remaining Hom maps. The
-restriction evaluation equation identifies the mate of its tensorator, and
-its symmetry equation cancels the braidings introduced by reversing the tensor
-parameter. Injectivity of the adjunction and cancellation of the isomorphisms
-give the displayed square. There are only two underived factors here; no
-complexes, signs, or associator calculations occur. -/
+/-- The two evaluation-normalized underived tensor comparisons form a binary square. -/
 theorem native_weil_tensor_ringed_underived_binary_square
     (d : NativeOrdinaryRingedTensorUnderivedData D.b)
     (P Q : ProEtaleWeilSheaf k₀ l X) :

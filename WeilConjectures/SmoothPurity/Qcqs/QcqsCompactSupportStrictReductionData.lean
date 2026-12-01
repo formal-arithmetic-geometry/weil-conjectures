@@ -11,8 +11,22 @@ public import WeilConjectures.SmoothPurity.Compact.CompactSupportNativeSystemEva
 import WeilConjectures.SmoothPurity.Supporting.Coefficient.StrictCoefficientProperReduction
 import WeilConjectures.SmoothPurity.Supporting.Coefficient.StrictCoefficientOpenReduction
 
-/-! The strict proper/open comparison and its finite coordinates.
-(blueprint: lem-qcqs-compact-support-strict-reduction-data) -/
+/-!
+# The strict proper/open comparison and its finite coordinates
+
+## Implementation details
+
+For `qcqsCompactSupport_strictReductionData`, paste the strict proper comparison after completed
+open extension with native proper image of the strict open comparison. Naturality of proper
+evaluation and the two finite comparison equations cancel the coefficient coordinates on the
+middle scheme. The proved proper/open factorization gives the ambient comparison, and the
+finite presentation isomorphisms cancel by naturality. The total-limit comparison is separate.
+
+## References
+
+* [Bhatt--Scholze, *The pro-étale topology for schemes*, Definition 6.7.6 and Lemma 6.7.7]
+* [Stacks Project, Tags 0941 and 0F7J]
+-/
 
 @[expose] public noncomputable section
 set_option autoImplicit false
@@ -33,8 +47,10 @@ attribute [local implicit_reducible] coefficientSequenceCommRingSheaf
   integralCoefficientSheafTransition compactSupportSystemLevel compactSupportSystemQuotient
   ProEtale.VaryingRing.coefficientTransition
 attribute [local irreducible] HasDerivedCategory.standard Functor.mapDerivedCategory
-  Functor.rightDerivedFunctor scalarReductionExistence scalarReductionDerivedExistence
+  Functor.rightDerivedFunctor
   SheafOfModules.monoidalCategory
+
+section
 
 variable (l : ℕ) [Fact l.Prime]
   (E : Type u) [Field E] [Algebra (Padic l) E] [FiniteDimensional (Padic l) E]
@@ -132,22 +148,21 @@ private theorem compactSupportSystemEvaluation_coordinates (n : ℕ)
     u, v, j₀, p₀] at h' ⊢
   exact h'.symm
 
-include K₀ hl
--- The existing statement retains the geometric hypotheses of its source.
-set_option linter.unusedSectionVars false in
+end
 
-/-- The strict comparison map exists and has the prescribed finite coordinate identity.
+variable (l : ℕ) [Fact l.Prime]
+  (E : Type u) [Field E] [Algebra (Padic l) E] [FiniteDimensional (Padic l) E]
+  (K₀ : Type u) [Field K₀]
 
-Source: Bhatt--Scholze, Definition 6.7.6 and Lemma 6.7.7; Stacks 0941, 0F7J
-(blueprint: lem-qcqs-compact-support-strict-reduction-data).
-
-Paste the strict proper comparison after completed open extension with native proper
-image of the strict open comparison. Naturality of proper evaluation and the two
-finite comparison equations cancel the coefficient coordinates on the middle scheme.
-The proved proper/open factorization gives the ambient comparison, and the finite
-presentation isomorphisms cancel by naturality. The total-limit comparison is separate.
--/
-theorem qcqsCompactSupport_strictReductionData :
+/-- The strict comparison map exists and has the prescribed finite coordinate identity. -/
+theorem qcqsCompactSupport_strictReductionData
+    (_hl : IsUnit (l : K₀))
+    {X Y : Scheme.{u}} {f : X ⟶ Y}
+    [X.Over (Spec (.of K₀))] [Y.Over (Spec (.of K₀))]
+    [LocallyOfFiniteType (X ↘ Spec (.of K₀))] [QuasiCompact (X ↘ Spec (.of K₀))]
+    [LocallyOfFiniteType (Y ↘ Spec (.of K₀))] [QuasiCompact (Y ↘ Spec (.of K₀))]
+    [f.IsOver (Spec (.of K₀))] [IsSeparated f] [LocallyOfFiniteType f] [QuasiCompact f]
+    (c : Compactification f) :
     ∃ (SX : CoefficientDerivedSystemCalculus l E X)
       (SY : CoefficientDerivedSystemCalculus l E Y),
     let N := SX.reduction ⋙ ProEtale.VaryingRing.J (compactSupportSystemLevel l E)

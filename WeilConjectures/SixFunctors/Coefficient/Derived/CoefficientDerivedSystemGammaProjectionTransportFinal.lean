@@ -11,14 +11,26 @@ import WeilConjectures.SixFunctors.Coefficient.Derived.CoefficientDerivedSystemG
 /-! # Finite coefficient gamma transport calculation
 
 This is the final finite fiber/base-change calculation used by the transported gamma
-projection theorem (blueprint: lem-coef-derived-system-gamma-projection-transport-final).
+projection theorem.
+
+## Implementation details
+
+The proof applies the finite enriched uncurrying identity, the evaluation-defined fiber
+comparison, and functoriality of derived sections and internal Hom; the coefficient reduction
+evaluation is natural in the first variable.
+
+## References
+
+* [Stacks, Tag 07A6]
+* [Stacks, Tag 08JA]
+* [Stacks, Tag 0D6E]
+* [Stacks, Tag 0941]
 -/
 
 @[expose] public section
 set_option autoImplicit false
 set_option Elab.async false
 set_option backward.defeqAttrib.useBackward true
-set_option linter.unusedVariables false
 attribute [-instance] CategoryTheory.GrothendieckTopology.hasSheafify_of_essentiallySmall
 universe t u
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
@@ -30,16 +42,11 @@ variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
 /-- The finite fiber/base-change composition remaining after the section projection
 reduction.  It is the concrete specialization of the finite uncurrying and evaluation
 identities in the enriched sequence projection formula.
-Source: Stacks 07A6, 08JA, 0D6E and 0941.
-Proof: apply the finite enriched uncurrying identity, the evaluation-defined fiber
-comparison, and functoriality of derived sections and internal Hom; the coefficient
-reduction evaluation is natural in the first variable.
-(blueprint: lem-coef-derived-system-gamma-projection-transport-final)
 -/
 theorem coefficientDerivedSystemGammaProjectionTransport_final
     (S : CoefficientDerivedSystemCalculus l E W)
     (D : CoefficientDerivedSystemResolutionCoherence l E W S)
-    (H : CoefficientDerivedSystemProjectionModels l E W S D)
+    (_H : CoefficientDerivedSystemProjectionModels l E W S D)
     (P : DerivedCategory (scalarReductionSource l E W))
     (N : coefficientSequenceDerived l E W)
     (hN : IsNormalizedCoefficientSequence l E W N) (n : ℕ) :

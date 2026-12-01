@@ -29,7 +29,7 @@ hypotheses used in the theory:
   `j_! g'_* ≅ g''_* j'_!` for cartesian squares with proper bottom map.
 
 The concrete instance, on the bounded below derived categories of étale sheaves, is used to
-prove the composition law of blueprint `proposition-composition-base-change-rf-shriek--1`.
+prove the composition law of compactly supported direct images.
 -/
 
 @[expose] public section
@@ -39,7 +39,8 @@ universe w v u
 open CategoryTheory Limits
 
 namespace AlgebraicGeometry
-
+-- The `max` universe comes from `ExchangeFormalism`; avoiding it would change the definition.
+-- The universe of `ExchangeFormalism` over `Scheme.{u}` is inherently `max u v (w + 1)`.
 set_option linter.checkUnivs false in
 /-- **A formalism for compactly supported direct images**: the exchange formalism
 (`CategoryTheory.ExchangeFormalism`) indexed by all schemes, with the open immersions as the

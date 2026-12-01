@@ -309,6 +309,7 @@ lemma extendScalars_map_unit_app (h : Y ⟶ X) (K : Dᵇc(X.left)⟦𝒪⟧) :
   simp only [h₂, ← Category.assoc, unit_mateEquiv]
   simp
 
+omit [Fact (ringChar k).Prime] in
 /-- On the ambient derived categories, the comparison
 `boundedConstructibleLowerStarToPadicAlgClIsoOfQcqs`
 is the derived (Push) morphism. -/

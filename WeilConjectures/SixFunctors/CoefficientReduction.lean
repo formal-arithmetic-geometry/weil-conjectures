@@ -11,7 +11,12 @@ public import WeilConjectures.CategoryTheory.DerivedCategory.Complete.IntegralCo
 public import WeilConjectures.CategoryTheory.DerivedCategory.Complete.Reduction
 public import WeilConjectures.SixFunctors.Etale.Derived.IntegralCoefficients
 public import WeilConjectures.SixFunctors.Etale.Derived.Perfect.SitePerfect
+public import WeilConjectures.SixFunctors.Etale.Derived.CoefficientChangeLowerStarDualizable
+public import WeilConjectures.SixFunctors.Etale.Derived.CoefficientChangeUpperShriek
 public import WeilConjectures.SixFunctors.Etale.Derived.ScalarExtension
+public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ExtendScalars.Hom
+public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ExtendScalars.LowerStarFree
+public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ExtendScalars.OpenImmersion
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriek
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.Hom
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.LowerShriekBaseChange
@@ -20,9 +25,16 @@ public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.Con
 
 import all Mathlib.Algebra.Homology.Localization
 import WeilConjectures.AlgebraicGeometry.EtaleRestrictScalarsFunctorComparisons
+import WeilConjectures.SixFunctors.Etale.Derived.OpenImmersionLowerShriek
+import WeilConjectures.SixFunctors.Etale.Derived.GenericFibre.Comparison
 import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.MonoidalStructure
+import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.MonoidalKFlat
 import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.OpenLowerShriek
+import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.UpperLowerStar.FlatModuleCat
 import WeilConjectures.AlgebraicGeometry.CoefficientChange.CoefficientTransformationComparisons
+import WeilConjectures.Mathlib.CategoryTheory.Comma.Arrow
+import WeilConjectures.SixFunctors.Etale.Derived.ExtendScalarsLowerShriekProjectionMap
+import WeilConjectures.SixFunctors.Etale.Derived.ScalarExtensionCompletion
 
 /-!
 # The basic operations and reduction of the coefficients
@@ -31,15 +43,16 @@ Let `Λ` be a commutative ring and `ϖ` a nonzerodivisor of `Λ`, the intended c
 `Λ = 𝒪_E` with a uniformizer `ϖ`, so that `Λ ⧸ (ϖ)ⁿ = A_{E,n}`. The reduction of a complex `K`
 of sheaves of `Λ`-modules is its derived base change `K_n = K ⊗ᴸ_Λ Λ ⧸ (ϖ)ⁿ`, characterised by
 its universal property (`CategoryTheory.Sheaf.IsDerivedBaseChange`) and read in `D(Λ)` through
-restriction of scalars. Blueprint `proposition-six-operations-change-coefficients` states that this
-reduction commutes with the basic operations, compatibly with the units and counits out of which the
-projection and exchange transformations are built.
+restriction of scalars. The main statement is that this reduction commutes with the basic
+operations, compatibly with the units and counits out of which the projection and exchange
+transformations are built.
 
 The compatibilities are recorded as propositions: reduction `Λ → Λ ⧸ (ϖ)ⁿ` for the étale and for
 the pro-étale model of the coefficient categories, reduction between finite quotients, and the
-common-stage scalar extension `𝒪_E → 𝒪_{E'}` with its rationalization. They are assembled in
-`AlgebraicGeometry.CoefficientChangeCompatibility`, and the node itself is
-`AlgebraicGeometry.coefficientChangeCompatibility`.
+common-stage scalar extension `𝒪_E → 𝒪_{E'}` with its rationalization. The étale ones and the
+steps of the pro-étale ones are proved here; the pro-étale ones are completed and all of them are
+assembled in `AlgebraicGeometry.coefficientChangeCompatibility`
+(`WeilConjectures.SixFunctors.CoefficientChange`).
 
 ## Main definitions
 
@@ -59,22 +72,36 @@ common-stage scalar extension `𝒪_E → 𝒪_{E'}` with its rationalization. T
 
 ## Main statements
 
-- `AlgebraicGeometry.coefficientChangeCompatibility`
-(`proposition-six-operations-change-coefficients`).
+- `AlgebraicGeometry.Etale.reductionCompatibility`,
+  `AlgebraicGeometry.Etale.finiteReductionCompatibility` and
+  `AlgebraicGeometry.Etale.scalarExtensionCompatibility`:
+  the coefficient changes commute with the basic operations.
+- `AlgebraicGeometry.Etale.exists_isDerivedBaseChange_leftDerivedUpperStar`,
+  `AlgebraicGeometry.Etale.exists_isDerivedBaseChange_derivedTensor` and their pro-étale
+  analogues: derived pullback and derived tensor product commute with derived base change along
+  any ring morphism.
+- `AlgebraicGeometry.Etale.exists_isDerivedBaseChange_rightDerivedLowerStar_of_isIso`,
+  `AlgebraicGeometry.Etale.exists_isDerivedBaseChange_rightDerivedLowerShriek_of_isIso` and their
+  pro-étale analogues: the (compact-support) direct image commutes with derived base change as
+  soon as the base change map of `Rg_*` is an isomorphism, which holds for the reduction modulo
+  `(ϖ)ⁿ` and for finite free scalar extensions.
 - `AlgebraicGeometry.Etale.exists_isDerivedBaseChange_arrowIso_reductionModIdeal_projectionMap`:
   the reduction of `PF_{f, K, L}` modulo `(ϖ)ⁿ` is isomorphic, as an arrow, to the restriction
   of scalars of `PF_{f, K_n, L_n}`.
-- `nonempty_arrowIso_reductionModIdeal_rightDerivedLowerShriekOfCompactificationBaseChangeMap`
-  (in the namespace `AlgebraicGeometry.ProEtale`): the reduction of the pro-étale exchange map
-  `Ex_!(c)` at `K` is isomorphic, as an arrow, to the restriction of scalars of `Ex_!(c)` at
-  `K_n`.
 
-## Implementation notes
+## Implementation details
 
-The two clauses are proved in this file, from the node, rather than in the files using them:
-restating a statement involving the monoidal structure of the derived categories over a
-quotient ring in another module and closing it with the node makes the kernel compare
-independently elaborated instances, which does not terminate in practice.
+The étale clause is proved in this file, from the component theorem, rather than in
+the files using it: restating a statement involving the monoidal structure of the derived
+categories over a quotient ring in another module and closing it with that theorem makes the kernel
+compare independently elaborated instances, which does not terminate in practice.
+
+Each field of the component theorems (`AlgebraicGeometry.Etale.reductionCompatibility` and its
+siblings) is proved in place, without restating its statement.
+
+The internal Hom out of a site-perfect complex `K` commutes with any derived base change because
+`K` is dualizable and the monoidal functor `- ⊗ᴸ_Λ Λ'` preserves internal Homs out of dualizable
+objects.
 -/
 
 @[expose] public section
@@ -150,18 +177,12 @@ local notation "𝐑𝐞𝐬[" X ", " I ", " n "]" =>
   derivedRestrictScalars (Ideal.Quotient.mk (I ^ n)) X
 
 /-- The compatibility of the reduction `Λ → Λ ⧸ Iⁿ` with the basic operations of the étale
-derived categories (the étale part of blueprint `proposition-six-operations-change-coefficients`):
-every object has a reduction (a derived base change along `Λ → Λ ⧸ Iⁿ`); the derived pullback, the
-derived tensor product, the derived direct image, the compact-support direct image and the internal
-Hom of reductions are reductions of the corresponding operations; and the reduction of the
-projection map `PF_{f, K, L}` (its image under `- ⊗ᴸ (Λ ⧸ Iⁿ)_Y`) is isomorphic as an arrow to the
-restriction of scalars of the projection map `PF_{f, K_n, L_n}` over `Λ ⧸ Iⁿ`, which expresses
-that the comparisons preserve the units, counits and associativity maps out of which the
-projection map is built. The exceptional inverse image `Rf^!` (the right adjoint of `Rf_!`)
-commutes with reduction, and the reductions of the unit and counit of `Rf_! ⊣ Rf^!` are, as
-arrows, the restrictions of scalars of the unit and counit over `Λ ⧸ Iⁿ`; these are stated
-whenever `Rf_!` is a left adjoint over `Λ` and over `Λ ⧸ Iⁿ`, which is how `Rf^!` is defined
-(`AlgebraicGeometry.Etale.rightDerivedUpperShriek`). -/
+derived categories: every object has a reduction (a derived base change along `Λ → Λ ⧸ Iⁿ`);
+the derived pullback, tensor product, direct image, compact-support direct image, internal Hom
+and exceptional inverse image `Rf^!` of reductions are reductions of the corresponding
+operations; and the reductions of the projection map `PF_{f, K, L}` and of the unit and counit of
+`Rf_! ⊣ Rf^!` are, as arrows, the restrictions of scalars of the corresponding maps over
+`Λ ⧸ Iⁿ`. -/
 structure ReductionCompatibility (Λ : Type (u + 1)) [CommRing Λ] (I : Ideal Λ) (n : ℕ) :
     Prop where
   /-- Every object has a reduction modulo `Iⁿ`. -/
@@ -246,12 +267,10 @@ structure ReductionCompatibility (Λ : Type (u + 1)) [CommRing Λ] (I : Ideal Λ
 
 /-- Compatibility of the derived base change along a ring morphism `φ : Λ →+* Λ'` with the basic
 operations of the étale derived categories, on the objects satisfying `P`: the derived pullback,
-the derived tensor product and the compact-support direct image of derived base changes are
-derived base changes of the corresponding operations, and the projection map `PF_{f, K', L'}` of
-the base changes is the base change of `PF_{f, K, L}`: there is a commutative square from
-`PF_{f, K, L}` to the restriction of scalars of `PF_{f, K', L'}` whose two sides exhibit derived
-base changes. This expresses that the comparisons preserve the units, counits and associativity
-maps out of which the projection map is built. -/
+tensor product and compact-support direct image of derived base changes are derived base changes
+of the corresponding operations, and the projection map `PF_{f, K', L'}` of the base changes is
+the base change of `PF_{f, K, L}`: there is a commutative square from `PF_{f, K, L}` to the
+restriction of scalars of `PF_{f, K', L'}` whose two sides exhibit derived base changes. -/
 structure BaseChangeCompatibility {Λ Λ' : Type (u + 1)} [CommRing Λ] [CommRing Λ']
     (φ : Λ →+* Λ') (P : ∀ X : Scheme.{u}, ObjectProperty 𝐃(X, Λ)) : Prop where
   /-- The derived pullback commutes with derived base change. -/
@@ -323,8 +342,7 @@ local notation "𝐃𝐎(" X ", " E ")" =>
     (@ModuleCat.{u + 1} (Shrink.{u + 1} (PadicAlgCl.integers l E)) CommRing.toRing))
 
 /-- The compatibility of the scalar extension `𝒪_E → 𝒪_{E'}` between two finite extensions
-`E ⊆ E'` of `ℚ_ℓ` inside `ℚ̄_ℓ` (the common-stage scalar extension of
-`proposition-inverting-ell--2`) with the basic operations: derived pullback, derived tensor
+`E ⊆ E'` of `ℚ_ℓ` inside `ℚ̄_ℓ` with the basic operations: derived pullback, derived tensor
 product, derived direct image, compact-support direct image and the projection map commute with
 the derived base change along `𝒪_E → 𝒪_{E'}`; and after rationalization, the scalar extension
 `- ⊗_E E' : D_comp(Y_ét, E) ⥤ D_comp(Y_ét, E')` of the projection map over `E` is, as an arrow,
@@ -374,15 +392,12 @@ local notation "𝐑𝐞𝐬[" X ", " I ", " n "]" =>
   Sheaf.derivedRestrictScalars (Scheme.ProEt.topology X) (Ideal.Quotient.mk (I ^ n))
 
 /-- The compatibility of the reduction `Λ → Λ ⧸ Iⁿ` with the basic operations of the pro-étale
-derived categories (the pro-étale part of blueprint
-`proposition-six-operations-change-coefficients`): every object has a reduction (a derived base
-change along `Λ → Λ ⧸ Iⁿ`); the derived pullback, the derived tensor product, the derived direct
-image, the compact-support direct image, the internal Hom (with arbitrary first variable) and the
-exceptional inverse image of reductions are reductions of the corresponding operations; and
-the reduction of the compact-support exchange map `Ex_!(c) : Lg^* Rf_!(c) ⟶ Rf'_!(c') Lg'^*`
-at `K` (its image under `- ⊗ᴸ (Λ ⧸ Iⁿ)_{Y'}`) is isomorphic as an arrow to the restriction of
-scalars of the exchange map over `Λ ⧸ Iⁿ` at `K_n`, which expresses that the comparisons
-preserve the units and counits out of which the exchange map is built. -/
+derived categories: every object has a reduction (a derived base change along `Λ → Λ ⧸ Iⁿ`);
+the derived pullback, tensor product, direct image, compact-support direct image, internal Hom
+and exceptional inverse image of reductions are reductions of the corresponding operations; and
+the reduction of the compact-support exchange map `Ex_!(c) : Lg^* Rf_!(c) ⟶ Rf'_!(c') Lg'^*` at
+`K` is isomorphic, as an arrow, to the restriction of scalars of the exchange map over `Λ ⧸ Iⁿ`
+at `K_n`. -/
 structure ReductionCompatibility (Λ : Type (u + 1)) [CommRing Λ] (I : Ideal Λ) (n : ℕ) :
     Prop where
   /-- Every object has a reduction modulo `Iⁿ`. -/
@@ -448,11 +463,11 @@ structure ReductionCompatibility (Λ : Type (u + 1)) [CommRing Λ] (I : Ideal Λ
 
 /-- Compatibility of the derived base change along a ring morphism `φ : Λ →+* Λ'` with the basic
 operations of the pro-étale derived categories, on the objects satisfying `P`: the derived
-pullback, the derived tensor product and the compact-support direct image of derived base
-changes are derived base changes of the corresponding operations, and the compact-support
-exchange map `Ex_!(c)` at the base change `K'` is the base change of `Ex_!(c)` at `K`: there is
-a commutative square from `Ex_!(c)` at `K` to the restriction of scalars of `Ex_!(c)` at `K'`
-whose two sides exhibit derived base changes. -/
+pullback, tensor product and compact-support direct image of derived base changes are derived
+base changes of the corresponding operations, and the compact-support exchange map `Ex_!(c)` at
+`K'` is the base change of `Ex_!(c)` at `K`: there is a commutative square from `Ex_!(c)` at `K`
+to the restriction of scalars of `Ex_!(c)` at `K'` whose two sides exhibit derived base
+changes. -/
 structure BaseChangeCompatibility {Λ Λ' : Type (u + 1)} [CommRing Λ] [CommRing Λ']
     (φ : Λ →+* Λ') (P : ∀ X : Scheme.{u}, ObjectProperty 𝐃(X, Λ)) : Prop where
   /-- The derived pullback commutes with derived base change. -/
@@ -507,7 +522,7 @@ structure BaseChangeCompatibility {Λ Λ' : Type (u + 1)} [CommRing Λ] [CommRin
 `m ≤ n` (for `Λ = 𝒪_E`, the reduction `A_{E,n} → A_{E,m}`), with the derived pullback, the
 derived tensor product, the compact-support direct image and the compact-support exchange map of
 the pro-étale derived categories, on `Dctf`, the bounded constructible objects of finite Tor
-amplitude (at the finite coefficient stages, the blueprint `Dctf(X, A_{E,n})`). -/
+amplitude (at the finite coefficient stages, `Dctf(X, A_{E,n})`). -/
 abbrev FiniteReductionCompatibility (Λ : Type (u + 1)) [CommRing Λ] (I : Ideal Λ) {m n : ℕ}
     (h : m ≤ n) : Prop :=
   BaseChangeCompatibility (Ideal.Quotient.factor (Ideal.pow_le_pow_right (I := I) h))
@@ -537,51 +552,6 @@ structure ScalarExtensionCompatibility (l : ℕ) [Fact l.Prime] (E E' : Type) [F
       Sheaf.IsDerivedBaseChange θ
 
 end ProEtale
-
-/-- The statement of blueprint `proposition-six-operations-change-coefficients`, assembled from its
-parts:
-
-* `reduction`, `proEtaleReduction`: for a nonzerodivisor `ϖ` of `Λ` (for `Λ = 𝒪_E` a
-  uniformizer, so that `Λ → Λ ⧸ (ϖ)ⁿ` is `𝒪_E → A_{E,n}`), reduction modulo `(ϖ)ⁿ` commutes with
-  derived pullback, derived tensor product, ordinary and compact-support direct image, internal
-  Hom with arbitrary first variable and the exceptional inverse image `Rf^!`, in the étale and
-  in the pro-étale model; it is compatible with the projection map, with the unit and counit of
-  `Rf_! ⊣ Rf^!` (étale) and with the compact-support exchange map (pro-étale);
-* `finiteReduction`, `proEtaleFiniteReduction`: the reduction `Λ ⧸ (ϖ)ⁿ → Λ ⧸ (ϖ)ᵐ` between
-  finite quotients commutes with derived pullback, tensor product and compact-support direct
-  image on `Dctf`, compatibly with the projection map (étale) and the exchange map
-  (pro-étale), and with internal Hom for site-perfect first variable (étale);
-* `scalarExtension`, `proEtaleScalarExtension`: the common-stage scalar extension
-  `𝒪_E → 𝒪_{E'}` commutes with the same operations, the projection map (étale) and the exchange
-  map (pro-étale), and, in the étale model, also after rationalization. -/
-structure CoefficientChangeCompatibility : Prop where
-  /-- Reduction `Λ → Λ ⧸ (ϖ)ⁿ` and the étale operations. -/
-  reduction {Λ : Type (u + 1)} [CommRing Λ] {ϖ : Λ} (hϖ : ϖ ∈ nonZeroDivisors Λ) (n : ℕ) :
-    Etale.ReductionCompatibility.{u} Λ (Ideal.span {ϖ}) n
-  /-- Reduction `Λ → Λ ⧸ (ϖ)ⁿ` and the pro-étale operations. -/
-  proEtaleReduction {Λ : Type (u + 1)} [CommRing Λ] {ϖ : Λ} (hϖ : ϖ ∈ nonZeroDivisors Λ)
-    (n : ℕ) : ProEtale.ReductionCompatibility.{u} Λ (Ideal.span {ϖ}) n
-  /-- Reduction `Λ ⧸ (ϖ)ⁿ → Λ ⧸ (ϖ)ᵐ` between finite quotients and the étale operations. -/
-  finiteReduction {Λ : Type (u + 1)} [CommRing Λ] {ϖ : Λ} (hϖ : ϖ ∈ nonZeroDivisors Λ)
-    {m n : ℕ} (h : m ≤ n) : Etale.FiniteReductionCompatibility.{u} Λ (Ideal.span {ϖ}) h
-  /-- Common-stage scalar extension `𝒪_E → 𝒪_{E'}`, and rationalization. -/
-  scalarExtension (l : ℕ) [Fact l.Prime] (E E' : Type) [Field E] [Field E']
-    [Algebra E (PadicAlgCl l)] [Algebra E' (PadicAlgCl l)] [Algebra E E']
-    [IsScalarTower E E' (PadicAlgCl l)] [Algebra ℚ_[l] E] [IsScalarTower ℚ_[l] E (PadicAlgCl l)]
-    [FiniteDimensional ℚ_[l] E] [Algebra ℚ_[l] E'] [IsScalarTower ℚ_[l] E' (PadicAlgCl l)]
-    [FiniteDimensional ℚ_[l] E'] [Small.{u + 1} E] [Small.{u + 1} E'] :
-    Etale.ScalarExtensionCompatibility.{u} l E E'
-  /-- Reduction `Λ ⧸ (ϖ)ⁿ → Λ ⧸ (ϖ)ᵐ` between finite quotients and the pro-étale operations. -/
-  proEtaleFiniteReduction {Λ : Type (u + 1)} [CommRing Λ] {ϖ : Λ}
-    (hϖ : ϖ ∈ nonZeroDivisors Λ) {m n : ℕ} (h : m ≤ n) :
-    ProEtale.FiniteReductionCompatibility.{u} Λ (Ideal.span {ϖ}) h
-  /-- Common-stage scalar extension `𝒪_E → 𝒪_{E'}` and the pro-étale operations. -/
-  proEtaleScalarExtension (l : ℕ) [Fact l.Prime] (E E' : Type) [Field E] [Field E']
-    [Algebra E (PadicAlgCl l)] [Algebra E' (PadicAlgCl l)] [Algebra E E']
-    [IsScalarTower E E' (PadicAlgCl l)] [Algebra ℚ_[l] E] [IsScalarTower ℚ_[l] E (PadicAlgCl l)]
-    [FiniteDimensional ℚ_[l] E] [Algebra ℚ_[l] E'] [IsScalarTower ℚ_[l] E' (PadicAlgCl l)]
-    [FiniteDimensional ℚ_[l] E'] [Small.{u + 1} E] [Small.{u + 1} E'] :
-    ProEtale.ScalarExtensionCompatibility.{u} l E E'
 
 section CoefficientProofs
 
@@ -626,7 +596,21 @@ private lemma coefficientIso
     ((ad.homEquiv_unit K K' _).symm.trans ((ad.homEquiv K K').apply_symm_apply η))
   exact ⟨asIso ((ad.homEquiv K K').symm η)⟩
 
-private lemma coefficientArrow
+/-- Every object of `D(J, A)` has a derived base change along a ring morphism `φ : A →+* B`: the
+unit of derived extension of scalars. -/
+theorem _root_.CategoryTheory.Sheaf.exists_isDerivedBaseChange
+    {C : Type (u + 1)} [Category.{u} C] [EssentiallySmall.{u + 1} C] (J : GrothendieckTopology C)
+    {A B : Type (u + 1)} [CommRing A] [CommRing B] (φ : A →+* B)
+    (K : DerivedCategory (Sheaf J (ModuleCat.{u + 1} A))) :
+    ∃ (K' : DerivedCategory (Sheaf J (ModuleCat.{u + 1} B)))
+      (η : K ⟶ (Sheaf.derivedRestrictScalars J φ).obj K'), Sheaf.IsDerivedBaseChange η :=
+  ⟨_, _, coefficientUnit J φ (Sheaf.scalarDerivedAdjunction J φ) K⟩
+
+/-- A derived base change commutes with two morphisms `a` and `b` as soon as `S a` and `b` are
+isomorphic arrows, for `S` left adjoint to restriction of scalars: the units of `S ⊣ Res` composed
+with the restriction of scalars of the isomorphisms are derived base changes, and they form a
+commutative square from `a` to the restriction of scalars of `b`. -/
+theorem _root_.CategoryTheory.Sheaf.exists_isDerivedBaseChange_comp_eq_of_arrowIso
     {C : Type (u + 1)} [Category.{u} C] [EssentiallySmall.{u + 1} C]
     (J : GrothendieckTopology C)
     {A B : Type (u + 1)} [CommRing A] [CommRing B] (φ : A →+* B)
@@ -689,10 +673,11 @@ private lemma cochainCounit_isIso
     (F : C ⥤ D) [F.Additive] [F.PreservesKFlatQuasiIso]
     (P : CochainComplex C ℤ) (hP : (HomologicalComplex.quasiIso _ (.up ℤ)).kFlat P) :
     IsIso ((cochainCounit F).app P) := by
-  have := F.isIso_leftDerivedFunctorCounit_app_of_kFlat P hP
+  have h := F.isIso_leftDerivedFunctorCounit_app_of_kFlat P hP
   dsimp only [cochainCounit, NatTrans.comp_app, Functor.whiskerLeft_app,
     Functor.whiskerRight_app]
-  infer_instance
+  exact IsIso.comp_isIso' h ((Functor.isoWhiskerRight (F.mapHomotopyCategoryFactors (.up ℤ))
+    _root_.DerivedCategory.Qh).app P).isIso_hom
 
 private lemma comparisonFromResolution
     {C D E : Type*} [Category C] [Category D] [Category E]
@@ -812,52 +797,455 @@ private lemma scalarPullback
       (lowerStarRestrictScalarsIso φ f).symm
   exact leftDerivedSquare FA EX EY FB e
 
-end Etale
+-- Both composites are left adjoint to restriction of scalars followed by `D(j^*)`.
+private lemma scalarOpenLowerShriek
+    {A B : Type (u + 1)} [CommRing A] [CommRing B] (φ : A →+* B)
+    {U X : Scheme.{u}} (j : U ⟶ X) [IsOpenImmersion j] :
+    Nonempty (L(sheafExtendScalars φ U) ⋙ D((j)_!open[ModuleCat.{u + 1} B]) ≅
+      D((j)_!open[ModuleCat.{u + 1} A]) ⋙ L(sheafExtendScalars φ X)) :=
+  ⟨(conjugateIsoEquiv
+      ((derivedOpenImmersionLowerShriekUpperStarAdjunction (ModuleCat.{u + 1} A) j).comp
+        (leftDerivedEtaleSheafExtendScalarsAdjunction φ X))
+      ((leftDerivedEtaleSheafExtendScalarsAdjunction φ U).comp
+        (derivedOpenImmersionLowerShriekUpperStarAdjunction (ModuleCat.{u + 1} B) j))).symm
+    (Functor.mapDerivedCategorySquareIso (upperStarRestrictScalarsIsoSheaf φ j))⟩
 
-namespace Etale
--- Match the monoidal structures of the public etale tensor and internal Hom.
-attribute [local instance high] SymmetricCategory.toBraidedCategory
-attribute [local instance 20000] AlgebraicGeometry.Etale.sheafBraidedCategory
-end Etale
-
-namespace Etale
 end Etale
 
 namespace ProEtale
+
+attribute [local instance 2000] CommRing.toRing
+
+private lemma scalarPullback
+    {A B : Type (u + 1)} [CommRing A] [CommRing B] (φ : A →+* B)
+    {X Y : Scheme.{u}} (f : X ⟶ Y) :
+    have := Sheaf.scalar_preservesKFlatQuasiIso (Scheme.ProEt.topology Y) φ
+    have := Sheaf.scalar_preservesKFlatQuasiIso (Scheme.ProEt.topology X) φ
+    Nonempty ((Sheaf.extendScalars (Scheme.ProEt.topology Y) φ).leftDerivedFunctor ⋙
+        L((f)^*[ModuleCat.{u + 1} B]) ≅
+      L((f)^*[ModuleCat.{u + 1} A]) ⋙
+        (Sheaf.extendScalars (Scheme.ProEt.topology X) φ).leftDerivedFunctor) := by
+  let FA := (f)^*[ModuleCat.{u + 1} A]
+  let FB := (f)^*[ModuleCat.{u + 1} B]
+  let EY := Sheaf.extendScalars (Scheme.ProEt.topology Y) φ
+  let EX := Sheaf.extendScalars (Scheme.ProEt.topology X) φ
+  let : EY.PreservesKFlatQuasiIso :=
+    Sheaf.scalar_preservesKFlatQuasiIso (Scheme.ProEt.topology Y) φ
+  let : EX.PreservesKFlatQuasiIso :=
+    Sheaf.scalar_preservesKFlatQuasiIso (Scheme.ProEt.topology X) φ
+  have : FA.PreservesFlat :=
+    ProEtale.UpperStarPreservesFlat.preservesFlat (A := ModuleCat.{u + 1} A) f
+  have := Sheaf.preservesFlat_extendScalars (Scheme.ProEt.topology Y) (f := φ)
+  -- the direct images commute with restriction of scalars, both being computed sectionwise
+  let e : EY ⋙ FB ≅ FA ⋙ EX :=
+    (conjugateIsoEquiv
+      ((upperStarLowerStarAdjunction (ModuleCat.{u + 1} A) f).comp
+        (Sheaf.extendScalarsAdjunction (Scheme.ProEt.topology X) φ))
+      ((Sheaf.extendScalarsAdjunction (Scheme.ProEt.topology Y) φ).comp
+        (upperStarLowerStarAdjunction (ModuleCat.{u + 1} B) f))).symm (Iso.refl _)
+  exact Etale.leftDerivedSquare FA EX EY FB e
+
 end ProEtale
 
 attribute [local irreducible] ProEtale.pbcFixedScalarExtension Etale.projectionMap
   ProEtale.rightDerivedLowerShriekOfCompactificationBaseChangeMap
 
--- Auxiliary field proofs avoid repeating their large elaborated instance arguments.
-
 end CoefficientProofs
 
-/-- Blueprint `proposition-six-operations-change-coefficients`: Basic operations and coefficient
-reduction.
+section CoefficientChangeComponents
 
-For the derived-complete coefficient categories, reduction `𝒪_E → A_{E,n}` commutes with derived
-pullback, tensor, ordinary direct image and compact-support direct image; finite reduction
-`A_{E,n} → A_{E,m}` commutes with pullback, tensor and compact-support direct image on the
-finite-Tor domains; internal Hom commutes with reduction `𝒪_E → A_{E,n}` for arbitrary first
-variables, and between finite quotients for site-perfect first variables; the same operations
-and comparisons commute with rationalization and common-stage scalar extension; and all the
-comparisons preserve the associativity maps, units and counits used to construct the projection
-and exchange transformations (`AlgebraicGeometry.CoefficientChangeCompatibility`).
+attribute [local instance 2000] CommRing.toRing
 
-Here `𝒪_E` is generalised to a commutative ring `Λ` with a nonzerodivisor `ϖ` (reduction modulo
-`(ϖ)ⁿ` is then the cone of `ϖⁿ`, so it commutes with every `Λ`-linear triangulated operation on
-the unbounded derived categories; the derived-complete categories are full subcategories of
-these, and the comparisons are stated there), and both the étale and the pro-étale model of
-the coefficient categories are covered. For the exceptional inverse image, the node only
-invokes the coefficient comparisons that the admissibility hypothesis
-`def-weil-exceptional-adjoint-admissibility` requires; for `𝒪_E → A_{E,n}` these hold
-unconditionally on the unbounded categories and are stated (`Rf^!` and the unit and counit of
-`Rf_! ⊣ Rf^!`), while for the finite reductions and scalar extensions they remain part of that
-hypothesis. Rationalization is stated in the étale model, where the rational categories of
-`proposition-inverting-ell--2` are formalised. -/
-theorem coefficientChangeCompatibility : CoefficientChangeCompatibility.{u} :=
-  sorry
+namespace Etale
+
+set_option hygiene false in
+/-- The derived category `D(X_ét, Λ)` of étale sheaves of `Λ`-modules on `X`. -/
+local notation "𝐃(" X ", " Λ ")" =>
+  _root_.DerivedCategory (Sheaf (Scheme.smallEtaleTopology X) (ModuleCat.{u + 1} Λ))
+
+variable {Λ Λ' : Type (u + 1)} [CommRing Λ] [CommRing Λ'] (φ : Λ →+* Λ')
+
+/-- The derived pullback commutes with derived base change along a ring morphism
+`φ : Λ →+* Λ'`: if `L'` is a derived base change of `L`, then `Lf^* L'` is a derived base change
+of `Lf^* L`. -/
+theorem exists_isDerivedBaseChange_leftDerivedUpperStar {X Y : Scheme.{u}} (f : X ⟶ Y)
+    (L : 𝐃(Y, Λ)) (L' : 𝐃(Y, Λ')) (η : L ⟶ (derivedRestrictScalars φ Y).obj L')
+    (hη : IsDerivedBaseChange η) :
+    ∃ θ : L((f)^*[ModuleCat.{u + 1} Λ]).obj L ⟶
+      (derivedRestrictScalars φ X).obj (L((f)^*[ModuleCat.{u + 1} Λ']).obj L'),
+      IsDerivedBaseChange θ := by
+  obtain ⟨e⟩ := coefficientIso _ φ (Sheaf.scalarDerivedAdjunction Y.smallEtaleTopology φ) hη
+  obtain ⟨σ⟩ := scalarPullback φ f
+  exact ⟨_, (coefficientUnit _ φ (Sheaf.scalarDerivedAdjunction X.smallEtaleTopology φ) _)
+    |>.comp_map_iso (σ.symm.app L ≪≫ (L((f)^*[ModuleCat.{u + 1} Λ'])).mapIso e)⟩
+
+/-- The derived direct image commutes with derived base change along a ring morphism
+`φ : Λ →+* Λ'` at `K` as soon as the base change map `(Rf_* K) ⊗ᴸ_Λ Λ' ⟶ Rf_* (K ⊗ᴸ_Λ Λ')` is an
+isomorphism: if `K'` is a derived base change of `K`, then `Rf_* K'` is a derived base change of
+`Rf_* K`. -/
+theorem exists_isDerivedBaseChange_rightDerivedLowerStar_of_isIso {X Y : Scheme.{u}}
+    (f : X ⟶ Y) (K : 𝐃(X, Λ)) (K' : 𝐃(X, Λ')) (η : K ⟶ (derivedRestrictScalars φ X).obj K')
+    (hη : IsDerivedBaseChange η) (h : IsIso ((rightDerivedLowerStarExtendScalarsMap φ f).app K)) :
+    ∃ θ : R((f)_*[ModuleCat.{u + 1} Λ]).obj K ⟶
+      (derivedRestrictScalars φ Y).obj (R((f)_*[ModuleCat.{u + 1} Λ']).obj K'),
+      IsDerivedBaseChange θ := by
+  obtain ⟨e⟩ := coefficientIso _ φ (leftDerivedEtaleSheafExtendScalarsAdjunction φ X) hη
+  exact ⟨_, (coefficientUnit _ φ (leftDerivedEtaleSheafExtendScalarsAdjunction φ Y) _)
+    |>.comp_map_iso (asIso ((rightDerivedLowerStarExtendScalarsMap φ f).app K) ≪≫
+      (R((f)_*[ModuleCat.{u + 1} Λ'])).mapIso e)⟩
+
+/-- The compact-support direct image commutes with derived base change along a ring morphism
+`φ : Λ →+* Λ'` at `K` as soon as the base change map `(Rg_* M) ⊗ᴸ_Λ Λ' ⟶ Rg_* (M ⊗ᴸ_Λ Λ')` along
+the proper part `g` of the chosen compactification `(i, g)` of `f` is an isomorphism at
+`M = i_! K`: if `K'` is a derived base change of `K`, then `Rf_! K'` is a derived base change of
+`Rf_! K`. -/
+theorem exists_isDerivedBaseChange_rightDerivedLowerShriek_of_isIso {X Y : Scheme.{u}}
+    (f : X ⟶ Y) [HasCompactification f] (K : 𝐃(X, Λ)) (K' : 𝐃(X, Λ'))
+    (η : K ⟶ (derivedRestrictScalars φ X).obj K') (hη : IsDerivedBaseChange η)
+    (h : IsIso ((rightDerivedLowerStarExtendScalarsMap φ
+      (HasCompactification.compactification f).g).app
+        ((D(((HasCompactification.compactification f).i)_!open[ModuleCat.{u + 1} Λ])).obj K))) :
+    ∃ θ : (R(f)_![ModuleCat.{u + 1} Λ]).obj K ⟶
+      (derivedRestrictScalars φ Y).obj ((R(f)_![ModuleCat.{u + 1} Λ']).obj K'),
+      IsDerivedBaseChange θ := by
+  let c := HasCompactification.compactification f
+  have := c.isOpenImmersion
+  obtain ⟨e⟩ := coefficientIso _ φ (leftDerivedEtaleSheafExtendScalarsAdjunction φ X) hη
+  obtain ⟨σ⟩ := scalarOpenLowerShriek φ c.i
+  exact ⟨_, (coefficientUnit _ φ (leftDerivedEtaleSheafExtendScalarsAdjunction φ Y) _)
+    |>.comp_map_iso (asIso ((rightDerivedLowerStarExtendScalarsMap φ c.g).app
+        ((D((c.i)_!open[ModuleCat.{u + 1} Λ])).obj K)) ≪≫
+      (R((c.g)_*[ModuleCat.{u + 1} Λ'])).mapIso
+        (σ.symm.app K ≪≫ (D((c.i)_!open[ModuleCat.{u + 1} Λ'])).mapIso e))⟩
+
+section Tensor
+
+attribute [local instance high] SymmetricCategory.toBraidedCategory
+attribute [local instance 20000] AlgebraicGeometry.Etale.sheafBraidedCategory
+
+/-- The derived tensor product commutes with derived base change along a ring morphism
+`φ : Λ →+* Λ'`: if `K'` and `L'` are derived base changes of `K` and `L`, then `K' ⊗ᴸ L'` is a
+derived base change of `K ⊗ᴸ L`. -/
+theorem exists_isDerivedBaseChange_derivedTensor {X : Scheme.{u}} (K L : 𝐃(X, Λ))
+    (K' L' : 𝐃(X, Λ'))
+    (η : K ⟶ (derivedRestrictScalars φ X).obj K') (η' : L ⟶ (derivedRestrictScalars φ X).obj L')
+    (hη : IsDerivedBaseChange η) (hη' : IsDerivedBaseChange η') :
+    ∃ θ : ((-⊗ᴸ-(X)[ModuleCat.{u + 1} Λ]).obj K).obj L ⟶
+      (derivedRestrictScalars φ X).obj (((-⊗ᴸ-(X)[ModuleCat.{u + 1} Λ']).obj K').obj L'),
+      IsDerivedBaseChange θ := by
+  let ad := Sheaf.scalarDerivedAdjunction X.smallEtaleTopology φ
+  obtain ⟨eK⟩ := coefficientIso _ φ ad hη
+  obtain ⟨eL⟩ := coefficientIso _ φ ad hη'
+  have := Sheaf.scalar_preservesKFlatQuasiIso X.smallEtaleTopology φ
+  have := Sheaf.preservesFlat_extendScalars X.smallEtaleTopology (f := φ)
+  have : (Sheaf.extendScalars X.smallEtaleTopology φ).IsLeftAdjoint :=
+    (Sheaf.extendScalarsAdjunction X.smallEtaleTopology φ).isLeftAdjoint
+  exact ⟨_, (coefficientUnit _ φ ad _).comp_map_iso
+    (((Sheaf.extendScalars X.smallEtaleTopology φ).leftDerivedTensorIso K).app L ≪≫
+      MonoidalCategory.tensorIso eK eL)⟩
+
+/-- The internal Hom out of a complex which is perfect on the coefficient site commutes with
+derived base change along any ring morphism `φ : Λ →+* Λ'`: if `K'` and `L'` are derived base
+changes of `K` and `L`, then `RHom(K', L')` is a derived base change of `RHom(K, L)`. -/
+theorem exists_isDerivedBaseChange_derivedHom_of_isSitePerfect {X : Scheme.{u}} {K L : 𝐃(X, Λ)}
+    (hK : DerivedCategory.IsSitePerfect K) {K' L' : 𝐃(X, Λ')}
+    {η : K ⟶ (derivedRestrictScalars φ X).obj K'} {η' : L ⟶ (derivedRestrictScalars φ X).obj L'}
+    (hη : IsDerivedBaseChange η) (hη' : IsDerivedBaseChange η') :
+    ∃ θ : ((derivedHom (ModuleCat.{u + 1} Λ) X).obj (op K)).obj L ⟶
+      (derivedRestrictScalars φ X).obj (((derivedHom (ModuleCat.{u + 1} Λ') X).obj (op K')).obj L'),
+      IsDerivedBaseChange θ := by
+  let := (sheafExtendScalars φ X).leftDerivedFunctorMonoidal
+  obtain ⟨eK⟩ := nonempty_iso_leftDerivedSheafExtendScalars_of_isDerivedBaseChange φ X hη
+  obtain ⟨eL⟩ := nonempty_iso_leftDerivedSheafExtendScalars_of_isDerivedBaseChange φ X hη'
+  obtain ⟨_⟩ := hK.isDualizable
+  obtain ⟨_⟩ := DerivedCategory.nonempty_braidedCategory
+    (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))
+  let := BraidedCategory.exactPairing_swap K Kᘁ
+  have := Functor.Monoidal.isIso_ihomComparison_app_of_exactPairing L(sheafExtendScalars φ X)
+    Kᘁ K L
+  exact ⟨_, (isDerivedBaseChange_leftDerivedEtaleSheafExtendScalarsAdjunction_unit φ X _)
+    |>.comp_map_iso
+      (asIso ((Functor.LaxMonoidal.ihomComparison L(sheafExtendScalars φ X) K).app L) ≪≫
+      ((derivedHom (ModuleCat.{u + 1} Λ') X).mapIso eK.symm.op).app _ ≪≫
+      ((derivedHom (ModuleCat.{u + 1} Λ') X).obj (op K')).mapIso eL)⟩
+
+/-- The reduction `K ↦ K ⊗ᴸ (Λ ⧸ J)_X` is the derived extension of scalars along
+`Λ → Λ ⧸ J` followed by restriction of scalars. -/
+noncomputable def reductionModIdealIsoExtendScalarsRestrictScalars {Λ : Type (u + 1)}
+    [CommRing Λ] (J : Ideal Λ) (X : Scheme.{u}) :
+    reductionModIdeal Λ X J ≅
+      L(sheafExtendScalars (Ideal.Quotient.mk J) X) ⋙
+        derivedRestrictScalars (Ideal.Quotient.mk J) X :=
+  (derivedTensor (ModuleCat.{u + 1} Λ) X).flip.mapIso
+      ((DerivedCategory.singleFunctor _ 0).mapIso
+        ((constantSheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)).mapIso
+          (ModuleCat.restrictScalarsQuotientMkUnitIso J).symm) ≪≫
+        (derivedSingleSheafRestrictScalarsUnitIso Λ (Λ ⧸ J) X).symm) ≪≫
+    (leftDerivedTensorRightIso _).symm ≪≫
+    asIso (leftDerivedSheafExtendScalarsProjection Λ (Λ ⧸ J) X)
+
+end Tensor
+
+/-- The derived extension of scalars `Ψ = - ⊗ᴸ_Λ Λ'` along `φ : Λ →+* Λ'` carries the projection
+map `PF_{f, K, L}` to the projection map `PF_{f, Ψ K, Ψ L}`, as arrows, as soon as the base change
+map `Ψ (Rg_* M) ⟶ Rg_* (Ψ M)` of the proper part `g` of the chosen compactification of `f` is an
+isomorphism at every `M`. -/
+theorem nonempty_arrowIso_leftDerivedSheafExtendScalars_map_projectionMapApp {X Y : Scheme.{u}}
+    (f : X ⟶ Y) [HasCompactification f]
+    (h : ∀ M, IsIso ((rightDerivedLowerStarExtendScalarsMap φ
+      (HasCompactification.compactification f).g).app M))
+    (K : 𝐃(X, Λ)) (L : 𝐃(Y, Λ)) :
+    Nonempty (Arrow.mk (L(sheafExtendScalars φ Y).map (projectionMapApp Λ f K L)) ≅
+      Arrow.mk (projectionMapApp Λ' f (L(sheafExtendScalars φ X).obj K)
+        (L(sheafExtendScalars φ Y).obj L))) := by
+  have := (HasCompactification.compactification f).isOpenImmersion
+  obtain ⟨σ⟩ := scalarOpenLowerShriek φ (HasCompactification.compactification f).i
+  -- The projection maps are elaborated here with the shortcut instance
+  -- `ModuleCat.isGrothendieckAbelian_of_commRing`, the lemma below with Mathlib's
+  -- `instIsGrothendieckAbelianModuleCat`; identifying them directly is a kernel deterministic
+  -- timeout, so the instance is generalized first.
+  unfold projectionMapApp
+  generalize ModuleCat.isGrothendieckAbelian_of_commRing Λ = i
+  generalize ModuleCat.isGrothendieckAbelian_of_commRing Λ' = i'
+  obtain rfl := Subsingleton.elim i (instIsGrothendieckAbelianModuleCat Λ)
+  obtain rfl := Subsingleton.elim i' (instIsGrothendieckAbelianModuleCat Λ')
+  exact nonempty_arrowIso_map_projectionMapOfCompactification φ _ h σ K L
+
+/-- The projection map commutes with derived base change along `φ : Λ →+* Λ'` as soon as the
+base change map `Ψ (Rg_* M) ⟶ Rg_* (Ψ M)` of the proper part `g` of the chosen compactification
+of `f` is an isomorphism at every `M`: if `K'` and `L'` are derived base changes of `K` and `L`,
+then `Ψ PF_{f, K, L}` is isomorphic, as an arrow, to `PF_{f, K', L'}`. -/
+theorem nonempty_arrowIso_leftDerivedSheafExtendScalars_map_projectionMapApp_of_isDerivedBaseChange
+    {X Y : Scheme.{u}} (f : X ⟶ Y) [HasCompactification f]
+    (h : ∀ M, IsIso ((rightDerivedLowerStarExtendScalarsMap φ
+      (HasCompactification.compactification f).g).app M))
+    {K : 𝐃(X, Λ)} {L : 𝐃(Y, Λ)} {K' : 𝐃(X, Λ')} {L' : 𝐃(Y, Λ')}
+    {η : K ⟶ (derivedRestrictScalars φ X).obj K'} {η' : L ⟶ (derivedRestrictScalars φ Y).obj L'}
+    (hη : IsDerivedBaseChange η) (hη' : IsDerivedBaseChange η') :
+    Nonempty (Arrow.mk (L(sheafExtendScalars φ Y).map (projectionMapApp Λ f K L)) ≅
+      Arrow.mk (projectionMapApp Λ' f K' L')) := by
+  obtain ⟨eK⟩ := nonempty_iso_leftDerivedSheafExtendScalars_of_isDerivedBaseChange φ X hη
+  obtain ⟨eL⟩ := nonempty_iso_leftDerivedSheafExtendScalars_of_isDerivedBaseChange φ Y hη'
+  obtain ⟨e⟩ := nonempty_arrowIso_leftDerivedSheafExtendScalars_map_projectionMapApp φ f h K L
+  exact ⟨e ≪≫ NatTrans.arrowIsoAppApp (projectionMap (ModuleCat.{u + 1} Λ') f) eK _ ≪≫
+    Arrow.isoMapApp ((projectionMap (ModuleCat.{u + 1} Λ') f).app K') (𝟭 _) eL⟩
+
+/-- Reduction `Λ → Λ ⧸ (ϖ)ⁿ` commutes with the basic operations of the étale derived
+categories. -/
+theorem reductionCompatibility {ϖ : Λ} (hϖ : ϖ ∈ nonZeroDivisors Λ) (n : ℕ) :
+    ReductionCompatibility.{u} Λ (Ideal.span {ϖ}) n where
+  exists_isDerivedBaseChange X := Sheaf.exists_isDerivedBaseChange _ _
+  leftDerivedUpperStar f L Ln η hη :=
+    exists_isDerivedBaseChange_leftDerivedUpperStar _ f L Ln η hη
+  derivedTensor K L Kn Ln η η' hη hη' :=
+    exists_isDerivedBaseChange_derivedTensor _ K L Kn Ln η η' hη hη'
+  rightDerivedLowerStar f K Kn η hη :=
+    exists_isDerivedBaseChange_rightDerivedLowerStar_of_isIso _ f K Kn η hη
+      (isIso_rightDerivedLowerStarExtendScalarsMap_app_quotient_span_pow hϖ n f K)
+  rightDerivedLowerShriek f _ K Kn η hη :=
+    exists_isDerivedBaseChange_rightDerivedLowerShriek_of_isIso _ f K Kn η hη
+      (isIso_rightDerivedLowerStarExtendScalarsMap_app_quotient_span_pow hϖ n _ _)
+  projectionMap f _ K L _ _ _ _ hη hη' := by
+    obtain ⟨e⟩ :=
+      nonempty_arrowIso_leftDerivedSheafExtendScalars_map_projectionMapApp_of_isDerivedBaseChange
+        _ f (isIso_rightDerivedLowerStarExtendScalarsMap_app_quotient_span_pow hϖ n _) hη hη'
+    exact ⟨Arrow.isoOfNatIso (reductionModIdealIsoExtendScalarsRestrictScalars _ _)
+      (Arrow.mk (projectionMapApp Λ f K L)) ≪≫ (derivedRestrictScalars _ _).mapArrow.mapIso e⟩
+  derivedHom K L Kn Ln η η' hη hη' :=
+    exists_isDerivedBaseChange_derivedHom_quotient_span_pow _ hϖ n hη hη'
+  rightDerivedUpperShriek f _ _ _ L Ln η hη := by
+    obtain ⟨e⟩ := nonempty_iso_leftDerivedSheafExtendScalars_of_isDerivedBaseChange _ _ hη
+    obtain ⟨i⟩ := nonempty_iso_rightDerivedUpperShriek_extendScalars_quotient_span_pow hϖ n f L
+    exact ⟨_, (isDerivedBaseChange_leftDerivedEtaleSheafExtendScalarsAdjunction_unit _ _ _)
+      |>.comp_map_iso (i ≪≫ (R(f)_![ModuleCat.{u + 1} (Λ ⧸ _)]).rightAdjoint.mapIso e)⟩
+  upperShriekCounit f _ _ _ L Ln η hη := by
+    obtain ⟨e⟩ := nonempty_iso_leftDerivedSheafExtendScalars_of_isDerivedBaseChange _ _ hη
+    exact ⟨Arrow.isoOfNatIso (reductionModIdealIsoExtendScalarsRestrictScalars _ _)
+        (Arrow.mk ((Adjunction.ofIsLeftAdjoint (R(f)_![ModuleCat.{u + 1} Λ])).counit.app L)) ≪≫
+      (derivedRestrictScalars _ _).mapArrow.mapIso
+        (arrowIsoRightDerivedUpperShriekCounitOfRingHom _ f
+          (isDualizable_constantSingle_restrictScalars_quotient_span_pow _ hϖ n) L ≪≫
+          Arrow.isoMapApp _ (𝟭 _) e)⟩
+  upperShriekUnit f _ _ _ K Kn η hη := by
+    obtain ⟨e⟩ := nonempty_iso_leftDerivedSheafExtendScalars_of_isDerivedBaseChange _ _ hη
+    exact ⟨Arrow.isoOfNatIso (reductionModIdealIsoExtendScalarsRestrictScalars _ _)
+        (Arrow.mk ((Adjunction.ofIsLeftAdjoint (R(f)_![ModuleCat.{u + 1} Λ])).unit.app K)) ≪≫
+      (derivedRestrictScalars _ _).mapArrow.mapIso
+        (arrowIsoRightDerivedUpperShriekUnitOfRingHom _ f
+          (isDualizable_constantSingle_restrictScalars_quotient_span_pow _ hϖ n) K ≪≫
+          Arrow.isoMapApp _ (𝟭 _) e)⟩
+
+/-- Reduction `Λ ⧸ (ϖ)ⁿ → Λ ⧸ (ϖ)ᵐ` between finite quotients commutes with the basic operations
+of the étale derived categories on `Dctf`, when `Λ ⧸ (ϖ)ⁿ` is finite. -/
+theorem finiteReductionCompatibility {ϖ : Λ} {m n : ℕ} (h : m ≤ n)
+    [Finite (Λ ⧸ Ideal.span {ϖ} ^ n)] : FiniteReductionCompatibility.{u} Λ (Ideal.span {ϖ}) h where
+  leftDerivedUpperStar f L _ L' η hη :=
+    exists_isDerivedBaseChange_leftDerivedUpperStar _ f L L' η hη
+  derivedTensor K L _ _ K' L' η η' hη hη' :=
+    exists_isDerivedBaseChange_derivedTensor _ K L K' L' η η' hη hη'
+  rightDerivedLowerShriek f _ K _ K' η hη :=
+    exists_isDerivedBaseChange_rightDerivedLowerShriek_of_isIso _ f K K' η hη
+      (isIso_rightDerivedLowerStarExtendScalarsMap_app _ _ _)
+  projectionMap f _ _ _ _ _ _ _ _ _ hη hη' :=
+    Sheaf.exists_isDerivedBaseChange_comp_eq_of_arrowIso _ _
+      (leftDerivedEtaleSheafExtendScalarsAdjunction _ _) _ _
+      (nonempty_arrowIso_leftDerivedSheafExtendScalars_map_projectionMapApp_of_isDerivedBaseChange
+        _ f (isIso_rightDerivedLowerStarExtendScalarsMap_app _ _) hη hη')
+  derivedHom _ _ hK _ _ _ _ hη hη' :=
+    exists_isDerivedBaseChange_derivedHom_of_isSitePerfect _ hK hη hη'
+
+/-- The base change map `(Rf_* K) ⊗ᴸ 𝒪_{E'} ⟶ Rf_* (K ⊗ᴸ 𝒪_{E'})` of the common-stage scalar
+extension `𝒪_E → 𝒪_{E'}` is an isomorphism, `𝒪_{E'}` being a finite free `𝒪_E`-module. -/
+theorem isIso_rightDerivedLowerStarExtendScalarsMap_app_integersShrinkMap (l : ℕ) [Fact l.Prime]
+    (E E' : Type) [Field E] [Field E'] [Algebra E (PadicAlgCl l)] [Algebra E' (PadicAlgCl l)]
+    [Algebra E E'] [IsScalarTower E E' (PadicAlgCl l)] [Algebra ℚ_[l] E]
+    [IsScalarTower ℚ_[l] E (PadicAlgCl l)] [FiniteDimensional ℚ_[l] E] [Algebra ℚ_[l] E']
+    [IsScalarTower ℚ_[l] E' (PadicAlgCl l)] [FiniteDimensional ℚ_[l] E'] [Small.{u + 1} E]
+    [Small.{u + 1} E'] {X Y : Scheme.{u}} (f : X ⟶ Y)
+    (K : 𝐃(X, Shrink.{u + 1} (PadicAlgCl.integers l E))) :
+    IsIso ((rightDerivedLowerStarExtendScalarsMap (PadicAlgCl.integersShrinkMap l E E') f).app
+      K) := by
+  let := (PadicAlgCl.integersShrinkMap.{0, u} l E E').toAlgebra
+  obtain ⟨n, b, -, -⟩ := PadicAlgCl.exists_basis_frobeniusForm_integersShrinkMap.{0, u} l E E'
+  have := Module.Free.of_basis b
+  have := Module.Finite.of_basis b
+  exact isIso_rightDerivedLowerStarExtendScalarsMap_app_of_free f K
+
+/-- The common-stage scalar extension `𝒪_E → 𝒪_{E'}` commutes with the basic operations of the
+étale derived categories, also after rationalization. -/
+theorem scalarExtensionCompatibility (l : ℕ) [Fact l.Prime] (E E' : Type) [Field E]
+    [Field E'] [Algebra E (PadicAlgCl l)] [Algebra E' (PadicAlgCl l)] [Algebra E E']
+    [IsScalarTower E E' (PadicAlgCl l)] [Algebra ℚ_[l] E] [IsScalarTower ℚ_[l] E (PadicAlgCl l)]
+    [FiniteDimensional ℚ_[l] E] [Algebra ℚ_[l] E'] [IsScalarTower ℚ_[l] E' (PadicAlgCl l)]
+    [FiniteDimensional ℚ_[l] E'] [Small.{u + 1} E] [Small.{u + 1} E'] :
+    ScalarExtensionCompatibility.{u} l E E' where
+  leftDerivedUpperStar f L _ L' η hη :=
+    exists_isDerivedBaseChange_leftDerivedUpperStar _ f L L' η hη
+  derivedTensor K L _ _ K' L' η η' hη hη' :=
+    exists_isDerivedBaseChange_derivedTensor _ K L K' L' η η' hη hη'
+  rightDerivedLowerShriek f _ K _ K' η hη :=
+    exists_isDerivedBaseChange_rightDerivedLowerShriek_of_isIso _ f K K' η hη
+      (isIso_rightDerivedLowerStarExtendScalarsMap_app_integersShrinkMap l E E' _ _)
+  projectionMap f _ _ _ _ _ _ _ _ _ hη hη' :=
+    Sheaf.exists_isDerivedBaseChange_comp_eq_of_arrowIso _ _
+      (leftDerivedEtaleSheafExtendScalarsAdjunction _ _) _ _
+      (nonempty_arrowIso_leftDerivedSheafExtendScalars_map_projectionMapApp_of_isDerivedBaseChange
+        _ f (isIso_rightDerivedLowerStarExtendScalarsMap_app_integersShrinkMap l E E' _) hη hη')
+  rightDerivedLowerStar f K K' η hη :=
+    exists_isDerivedBaseChange_rightDerivedLowerStar_of_isIso _ f K K' η hη
+      (isIso_rightDerivedLowerStarExtendScalarsMap_app_integersShrinkMap l E E' f K)
+  rationalProjectionMap f _ K L _ _ _ _ hη hη' := by
+    obtain ⟨e⟩ := nonempty_arrowIso_derivedCompleteRationalScalarExtension_map l E E'
+      (projectionMapApp _ f K L)
+    obtain ⟨e'⟩ :=
+      nonempty_arrowIso_leftDerivedSheafExtendScalars_map_projectionMapApp_of_isDerivedBaseChange
+        _ f (isIso_rightDerivedLowerStarExtendScalarsMap_app_integersShrinkMap l E E' _) hη hη'
+    exact ⟨e ≪≫ (DerivedCategoryDerivedCompleteIntegral.completion _ l E' ⋙
+      DerivedCategoryDerivedCompleteRational.fromIntegral _ l E').mapArrow.mapIso e'⟩
+
+end Etale
+
+namespace ProEtale
+
+set_option hygiene false in
+/-- The derived category `D(X_proét, Λ)` of pro-étale sheaves of `Λ`-modules on `X`. -/
+local notation "𝐃(" X ", " Λ ")" =>
+  _root_.DerivedCategory (Sheaf (Scheme.ProEt.topology X) (ModuleCat.{u + 1} Λ))
+
+variable {Λ Λ' : Type (u + 1)} [CommRing Λ] [CommRing Λ'] (φ : Λ →+* Λ')
+
+/-- The derived pullback of pro-étale sheaves commutes with derived base change along a ring
+morphism `φ : Λ →+* Λ'`: if `L'` is a derived base change of `L`, then `Lf^* L'` is a derived
+base change of `Lf^* L`. -/
+theorem exists_isDerivedBaseChange_leftDerivedUpperStar {X Y : Scheme.{u}} (f : X ⟶ Y)
+    (L : 𝐃(Y, Λ)) (L' : 𝐃(Y, Λ'))
+    (η : L ⟶ (Sheaf.derivedRestrictScalars (Scheme.ProEt.topology Y) φ).obj L')
+    (hη : Sheaf.IsDerivedBaseChange η) :
+    ∃ θ : L((f)^*[ModuleCat.{u + 1} Λ]).obj L ⟶
+      (Sheaf.derivedRestrictScalars (Scheme.ProEt.topology X) φ).obj
+        (L((f)^*[ModuleCat.{u + 1} Λ']).obj L'),
+      Sheaf.IsDerivedBaseChange θ := by
+  obtain ⟨e⟩ := coefficientIso _ φ (Sheaf.scalarDerivedAdjunction (Scheme.ProEt.topology Y) φ) hη
+  obtain ⟨σ⟩ := scalarPullback φ f
+  exact ⟨_, (coefficientUnit _ φ (Sheaf.scalarDerivedAdjunction (Scheme.ProEt.topology X) φ) _)
+    |>.comp_map_iso (σ.symm.app L ≪≫ (L((f)^*[ModuleCat.{u + 1} Λ'])).mapIso e)⟩
+
+/-- The derived direct image of pro-étale sheaves commutes with derived base change along
+`R → S` at `K` as soon as the base change map `(Rf_* K) ⊗ᴸ_R S ⟶ Rf_* (K ⊗ᴸ_R S)` is an
+isomorphism: if `K'` is a derived base change of `K`, then `Rf_* K'` is a derived base change of
+`Rf_* K`. -/
+theorem exists_isDerivedBaseChange_rightDerivedLowerStar_of_isIso (R S : Type (u + 1))
+    [CommRing R] [CommRing S] [Algebra R S] {X Y : Scheme.{u}} (f : X ⟶ Y) (K : 𝐃(X, R))
+    (K' : 𝐃(X, S))
+    (η : K ⟶ (Sheaf.derivedRestrictScalars (Scheme.ProEt.topology X) (algebraMap R S)).obj K')
+    (hη : Sheaf.IsDerivedBaseChange η)
+    (h : IsIso ((rightDerivedLowerStarExtendScalarsMap R S f).app K)) :
+    ∃ θ : R((f)_*[ModuleCat.{u + 1} R]).obj K ⟶
+      (Sheaf.derivedRestrictScalars (Scheme.ProEt.topology Y) (algebraMap R S)).obj
+        (R((f)_*[ModuleCat.{u + 1} S]).obj K'),
+      Sheaf.IsDerivedBaseChange θ := by
+  obtain ⟨e⟩ := coefficientIso _ _ (leftDerivedSheafExtendScalarsAdjunction R S X) hη
+  exact ⟨_, (coefficientUnit _ _ (leftDerivedSheafExtendScalarsAdjunction R S Y) _)
+    |>.comp_map_iso (asIso ((rightDerivedLowerStarExtendScalarsMap R S f).app K) ≪≫
+      (R((f)_*[ModuleCat.{u + 1} S])).mapIso e)⟩
+
+/-- The compact-support direct image of pro-étale sheaves along a compactification `c` commutes
+with derived base change along `R → S` at `K` as soon as the base change map
+`(Rg_* M) ⊗ᴸ_R S ⟶ Rg_* (M ⊗ᴸ_R S)` along the proper part `g` of `c = (i, g)` is an isomorphism
+at `M = i_! K`: if `K'` is a derived base change of `K`, then `Rf_!(c) K'` is a derived base
+change of `Rf_!(c) K`. -/
+theorem exists_isDerivedBaseChange_rightDerivedLowerShriekOfCompactification_of_isIso
+    (R S : Type (u + 1)) [CommRing R] [CommRing S] [Algebra R S] {X Y : Scheme.{u}}
+    {f : X ⟶ Y} (c : Compactification f) (K : 𝐃(X, R)) (K' : 𝐃(X, S))
+    (η : K ⟶ (Sheaf.derivedRestrictScalars (Scheme.ProEt.topology X) (algebraMap R S)).obj K')
+    (hη : Sheaf.IsDerivedBaseChange η)
+    (h : IsIso ((rightDerivedLowerStarExtendScalarsMap R S c.g).app
+      ((D((c.i)_!open[ModuleCat.{u + 1} R])).obj K))) :
+    ∃ θ : (Rf_!(c)[ModuleCat.{u + 1} R]).obj K ⟶
+      (Sheaf.derivedRestrictScalars (Scheme.ProEt.topology Y) (algebraMap R S)).obj
+        ((Rf_!(c)[ModuleCat.{u + 1} S]).obj K'),
+      Sheaf.IsDerivedBaseChange θ := by
+  have := c.isOpenImmersion
+  obtain ⟨e⟩ := coefficientIso _ _ (leftDerivedSheafExtendScalarsAdjunction R S X) hη
+  exact ⟨_, (coefficientUnit _ _ (leftDerivedSheafExtendScalarsAdjunction R S Y) _)
+    |>.comp_map_iso (asIso ((rightDerivedLowerStarExtendScalarsMap R S c.g).app
+        ((D((c.i)_!open[ModuleCat.{u + 1} R])).obj K)) ≪≫
+      (R((c.g)_*[ModuleCat.{u + 1} S])).mapIso
+        ((openImmersionLowerShriekExtendScalarsIso R S c.i).app K ≪≫
+          (D((c.i)_!open[ModuleCat.{u + 1} S])).mapIso e))⟩
+
+section Tensor
+
+attribute [local instance high] SymmetricCategory.toBraidedCategory
+
+/-- The derived tensor product of pro-étale sheaves commutes with derived base change along a
+ring morphism `φ : Λ →+* Λ'`: if `K'` and `L'` are derived base changes of `K` and `L`, then
+`K' ⊗ᴸ L'` is a derived base change of `K ⊗ᴸ L`. -/
+theorem exists_isDerivedBaseChange_derivedTensor {X : Scheme.{u}} (K L : 𝐃(X, Λ))
+    (K' L' : 𝐃(X, Λ'))
+    (η : K ⟶ (Sheaf.derivedRestrictScalars (Scheme.ProEt.topology X) φ).obj K')
+    (η' : L ⟶ (Sheaf.derivedRestrictScalars (Scheme.ProEt.topology X) φ).obj L')
+    (hη : Sheaf.IsDerivedBaseChange η) (hη' : Sheaf.IsDerivedBaseChange η') :
+    ∃ θ : ((-⊗ᴸ-(X)[ModuleCat.{u + 1} Λ]).obj K).obj L ⟶
+      (Sheaf.derivedRestrictScalars (Scheme.ProEt.topology X) φ).obj
+        (((-⊗ᴸ-(X)[ModuleCat.{u + 1} Λ']).obj K').obj L'),
+      Sheaf.IsDerivedBaseChange θ := by
+  let ad := Sheaf.scalarDerivedAdjunction (Scheme.ProEt.topology X) φ
+  obtain ⟨eK⟩ := coefficientIso _ φ ad hη
+  obtain ⟨eL⟩ := coefficientIso _ φ ad hη'
+  have := Sheaf.scalar_preservesKFlatQuasiIso (Scheme.ProEt.topology X) φ
+  have := Sheaf.preservesFlat_extendScalars (Scheme.ProEt.topology X) (f := φ)
+  have : (Sheaf.extendScalars (Scheme.ProEt.topology X) φ).IsLeftAdjoint :=
+    (Sheaf.extendScalarsAdjunction (Scheme.ProEt.topology X) φ).isLeftAdjoint
+  exact ⟨_, (coefficientUnit _ φ ad _).comp_map_iso
+    (((Sheaf.extendScalars (Scheme.ProEt.topology X) φ).leftDerivedTensorIso K).app L ≪≫
+      MonoidalCategory.tensorIso eK eL)⟩
+
+end Tensor
+
+end ProEtale
+
+end CoefficientChangeComponents
 
 namespace Etale
 
@@ -868,18 +1256,11 @@ local notation "𝐃(" X ", " Λ ")" =>
 
 variable {Λ : Type (u + 1)} [CommRing Λ] {ϖ : Λ} {X Y : Scheme.{u}}
 
-/-- Blueprint `proposition-six-operations-change-coefficients`: Basic operations and coefficient
-reduction; the compatibility of the reduction `Λ → Λ ⧸ (ϖ)ⁿ` (for `Λ = 𝒪_E`, the reduction
-`𝒪_E → A_{E,n}`) with the projection transformation.
-
+/-- Compatibility of the reduction `Λ → Λ ⧸ (ϖ)ⁿ` with the projection transformation.
 For a nonzerodivisor `ϖ` of `Λ`, `f : X ⟶ Y` admitting a compactification, `K ∈ D(X_ét, Λ)` and
 `L ∈ D(Y_ét, Λ)`, there are reductions `K_n = K ⊗ᴸ_Λ Λ ⧸ (ϖ)ⁿ` and `L_n = L ⊗ᴸ_Λ Λ ⧸ (ϖ)ⁿ`
-(derived base changes, `AlgebraicGeometry.Etale.IsDerivedBaseChange`) such that the reduction
-`ρ(PF_{f, K, L})` of the projection map, its image under `- ⊗ᴸ (Λ ⧸ (ϖ)ⁿ)_Y`, is isomorphic as an
-arrow to the restriction of scalars of the projection map `PF_{f, K_n, L_n}` over `Λ ⧸ (ϖ)ⁿ`.
-It is the reduction square that Step 1 of `lemma-projection-formula-integral-coefficients` cites
-from `sk-prop-sf-pf-reduction`, a consequence of
-`AlgebraicGeometry.coefficientChangeCompatibility`. -/
+(derived base changes) such that the reduction of the projection map `PF_{f, K, L}` is isomorphic
+as an arrow to the restriction of scalars of `PF_{f, K_n, L_n}` over `Λ ⧸ (ϖ)ⁿ`. -/
 theorem exists_isDerivedBaseChange_arrowIso_reductionModIdeal_projectionMap
     (hϖ : ϖ ∈ nonZeroDivisors Λ) (n : ℕ) (f : X ⟶ Y) [HasCompactification f]
     (K : 𝐃(X, Λ)) (L : 𝐃(Y, Λ)) :
@@ -892,51 +1273,11 @@ theorem exists_isDerivedBaseChange_arrowIso_reductionModIdeal_projectionMap
             (projectionMapApp Λ f K L)) ≅
           Arrow.mk ((derivedRestrictScalars (Ideal.Quotient.mk (Ideal.span {ϖ} ^ n)) Y).map
             (projectionMapApp (Λ ⧸ Ideal.span {ϖ} ^ n) f Kn Ln))) := by
-  have h := coefficientChangeCompatibility.reduction hϖ n
+  have h := reductionCompatibility hϖ n
   obtain ⟨Kn, η, hη⟩ := h.exists_isDerivedBaseChange X K
   obtain ⟨Ln, η', hη'⟩ := h.exists_isDerivedBaseChange Y L
   exact ⟨Kn, η, Ln, η', hη, hη', h.projectionMap f K L Kn η Ln η' hη hη'⟩
 
 end Etale
-
-namespace ProEtale
-
-set_option hygiene false in
-/-- The derived category `D(X_proét, Λ)` of pro-étale sheaves of `Λ`-modules on `X`. -/
-local notation "𝐃(" X ", " Λ ")" =>
-  _root_.DerivedCategory (Sheaf (Scheme.ProEt.topology X) (ModuleCat.{u + 1} Λ))
-
-variable {Λ : Type (u + 1)} [CommRing Λ] {I : Ideal Λ}
-  {X' X Y' Y : Scheme.{u}} {g' : X' ⟶ X} {f' : X' ⟶ Y'} {f : X ⟶ Y} {g : Y' ⟶ Y}
-
-/-- Restriction of scalars `D(X_proét, Λ/Iⁿ) ⥤ D(X_proét, Λ)` along the quotient map. -/
-local notation "𝐑𝐞𝐬[" X ", " n "]" =>
-  Sheaf.derivedRestrictScalars (Scheme.ProEt.topology X) (Ideal.Quotient.mk (I ^ n))
-
-/-- Blueprint `proposition-six-operations-change-coefficients`: Basic operations and coefficient
-reduction; the compatibility of the reduction `Λ → Λ/Iⁿ` (for `Λ = 𝒪_E` and `I = 𝔪_E`, the reduction
-`𝒪_E → A_{E,n}`) with the compact-support exchange transformation.
-
-For an ideal `I` of `Λ` generated by a nonzerodivisor, a cartesian square `g' ≫ f = f' ≫ g`, a
-compactification `c` of `f` and `K ∈ D(X_proét, Λ)` with a reduction `K_n = K ⊗ᴸ_Λ Λ/Iⁿ` (a
-derived base change `η : K ⟶ Res K_n`, `CategoryTheory.Sheaf.IsDerivedBaseChange`), the
-reduction modulo `Iⁿ` of the compact-support exchange map `Ex_!(c) : Lg^* Rf_!(c) K ⟶
-Rf'_!(c') Lg'^* K` over `Λ` is isomorphic, as an arrow, to the restriction of scalars of the
-exchange map `Ex_!(c)` over `Λ/Iⁿ` at `K_n`. It is a consequence of
-`AlgebraicGeometry.coefficientChangeCompatibility`. -/
-theorem nonempty_arrowIso_reductionModIdeal_rightDerivedLowerShriekOfCompactificationBaseChangeMap
-    (hI : ∃ ϖ ∈ nonZeroDivisors Λ, I = Ideal.span {ϖ})
-    (n : ℕ) (sq : IsPullback g' f' f g) (c : Compactification f) (K : 𝐃(X, Λ))
-    (Kn : 𝐃(X, Λ ⧸ I ^ n)) (η : K ⟶ 𝐑𝐞𝐬[X, n].obj Kn) (hη : Sheaf.IsDerivedBaseChange η) :
-    Nonempty (Arrow.mk
-        ((_root_.DerivedCategory.reductionModIdeal (Scheme.ProEt.topology Y') (I ^ n)).map
-        ((rightDerivedLowerShriekOfCompactificationBaseChangeMap (ModuleCat.{u + 1} Λ) sq
-          c).app K)) ≅
-      Arrow.mk (𝐑𝐞𝐬[Y', n].map ((rightDerivedLowerShriekOfCompactificationBaseChangeMap
-        (ModuleCat.{u + 1} (Λ ⧸ I ^ n)) sq c).app Kn))) := by
-  obtain ⟨ϖ, hϖ, rfl⟩ := hI
-  exact (coefficientChangeCompatibility.proEtaleReduction hϖ n).exchange sq c K Kn η hη
-
-end ProEtale
 
 end AlgebraicGeometry

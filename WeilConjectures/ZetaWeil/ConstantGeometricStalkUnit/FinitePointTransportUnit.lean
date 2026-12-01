@@ -16,14 +16,14 @@ set_option linter.privateModule false
 
 /-! # One-step point transport on the finite regular coefficient unit
 
-Source: the constant-sheaf clause of `theorem-grothendieck-lefschetz-trace-formula--8`, reviewed
-expansion step 4 (blueprint: lem-zl-finite-point-transport-unit).
+This file computes the one-step point transport along the geometric Frobenius on the finite
+regular coefficient unit, for the constant-sheaf case of the Grothendieck–Lefschetz trace
+formula.
 -/
 
 @[expose] public noncomputable section
 set_option autoImplicit false
 set_option synthInstance.maxSize 4096
-set_option linter.style.haveILetI false
 universe u
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
 open AlgebraicGeometry.Scheme AlgebraicGeometry.ProEtale
@@ -148,10 +148,10 @@ private theorem chain_unit (D : FiniteFieldDatum.{u}) (m : ℕ) :
   let S : integralOperationsFiniteModules l E (Spec (.of D.k)) m ⥤
       ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (m + 1))) :=
     pointFiniteSections D.k (Padic.coefficientExtensionRing l E (m + 1))
-  letI : S.Additive := pointFiniteSectionsAdditive D.k _
-  letI : IsIso (inverseImageFiniteCoefficientMap l E (frobeniusPointIso D).hom m) :=
+  let : S.Additive := pointFiniteSectionsAdditive D.k _
+  let : IsIso (inverseImageFiniteCoefficientMap l E (frobeniusPointIso D).hom m) :=
     isoSectionwiseConstantMap_isIso _ _
-  letI : (inverseImageFiniteModules.{u, u} l E (frobeniusPointIso D).hom m).Additive :=
+  let : (inverseImageFiniteModules.{u, u} l E (frobeniusPointIso D).hom m).Additive :=
     isoSectionwiseModuleInverseImage_additive _ _
   have hq : inverseImageFiniteComparisonComplex l E (frobeniusPointIso D).hom m K =
       ((finiteModuleComparison l E (frobeniusPointIso D).hom m).mapHomologicalComplex

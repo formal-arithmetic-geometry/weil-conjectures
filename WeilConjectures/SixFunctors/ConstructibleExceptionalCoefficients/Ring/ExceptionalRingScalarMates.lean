@@ -16,7 +16,22 @@ import WeilConjectures.SixFunctors.PurCompactSupport.IntegralCompactSupportCoeff
 
 This statement concerns scalar restriction and its counit mates. The operations,
 ambient left realizations, and their shift compatibility are supplied as inputs.
-Source: Zheng, Lemma 5.22 and Propositions 5.24 and 5.26.
+
+## Implementation details
+
+The endpoint scalar restrictions are chosen once, independently of the compactification: the
+literal lift of finite-target derived extension, and the published strict-tower scalar functor
+for completed extension. At each compactification the normalized system adjunction is
+reconstructed integrally and compared with the supplied operations by right-adjoint uniqueness.
+The comparison `q` is built intrinsically from system proper scalar projection and open tensor
+maps, and `b` is its system counit transpose; both are identities of system maps before taking
+the limit, without assuming that evaluations are faithful on morphisms. The identity and
+composition laws follow by induction on `Allowed` witnesses, using multiplication tensor
+unitors and balanced tensor associators.
+
+## References
+
+* [Zheng, Lemma 5.22, Construction 5.25 and Propositions 5.24 and 5.26]
 -/
 
 @[expose] public noncomputable section
@@ -29,8 +44,6 @@ attribute [local irreducible] AlgebraicGeometry.Scheme.reductionDerivedChange
   AlgebraicGeometry.Scheme.completedAdicChange AlgebraicGeometry.Scheme.reductionChange
   CategoryTheory.Functor.leftAdjoint CategoryTheory.Functor.mapDerivedCategory
   CategoryTheory.Functor.rightDerivedFunctor CategoryTheory.presheafToSheaf
-set_option linter.style.haveILetI false
-set_option linter.unusedVariables false
 set_option genInjectivity false
 set_option genSizeOf false
 set_option genSizeOfSpec false
@@ -79,7 +92,6 @@ private theorem commShift_of_whiskerRight
     NatTrans.comp_app, whiskerLeft_app, Functor.map_comp, Category.assoc,
     ← Functor.commShiftIso_hom_naturality] using ht
 
-set_option linter.flexible false in
 private theorem scalarComparison
     (D : FiniteFieldDatum.{max u v}) (hl : l ≠ D.p)
     {X Y : Scheme.{max u v}} (f : X ⟶ Y)
@@ -102,14 +114,14 @@ private theorem scalarComparison
   classical
   let IX := RingStage.inclusion.{u, v} l Ω X s
   let IY := RingStage.inclusion.{u, v} l Ω Y t
-  letI := hA
-  letI := hB
-  letI := hSX
-  letI := hSY
-  letI := PurCompactSupport.comparison_commShift a c
+  let := hA
+  let := hB
+  let := hSX
+  let := hSY
+  let := PurCompactSupport.comparison_commShift a c
   obtain ⟨hcomp, hmate⟩ :=
     ring_canonical_scalar_invertibility.{u, v} l Ω D hl f c a ha A B rA rB SX SY
-  letI := hcomp
+  let := hcomp
   let e : (A.F ⋙ SY.functor) ⋙ IY ≅ (SX.functor ⋙ B.F) ⋙ IY :=
     Functor.associator _ _ _ ≪≫ isoWhiskerLeft A.F SY.realization ≪≫
       (Functor.associator _ _ _).symm ≪≫ isoWhiskerRight rA (pbcDerivedExtend (a.map Y)) ≪≫
@@ -136,7 +148,11 @@ private theorem scalarComparison
               ((pbcDerivedExtend (a.map X)).obj (IX.obj K))) =
         (pbcDerivedExtend (a.map Y)).map (rA.hom.app K) ≫
           (PurCompactSupport.comparison a c).app (IX.obj K) by
-      simp [e, Category.assoc, ← Functor.map_comp]
+      simp only [comp_obj, Iso.trans_hom, isoWhiskerLeft_hom, Iso.symm_hom, isoWhiskerRight_hom,
+        asIso_hom, NatTrans.comp_app, associator_hom_app, whiskerLeft_app, associator_inv_app,
+        whiskerRight_app, Category.comp_id, Category.id_comp, Category.assoc,
+        Iso.inv_hom_id_app_assoc, ← map_comp, Iso.inv_hom_id_app, map_id,
+        NatIso.cancel_natIso_hom_left, e]
       exact hunit
     erw [Category.comp_id]
   have heShift : e.hom.CommShift ℤ := by
@@ -144,14 +160,14 @@ private theorem scalarComparison
       isoWhiskerRight_hom, asIso_hom]
     infer_instance
   have hqShift : q.hom.CommShift ℤ := by
-    letI : IY.Faithful := (ringFullyFaithful.{u, v} l Ω Y t).faithful
-    haveI : (whiskerRight q.hom IY).CommShift ℤ := by rw [hq]; exact heShift
+    have : IY.Faithful := (ringFullyFaithful.{u, v} l Ω Y t).faithful
+    have : (whiskerRight q.hom IY).CommShift ℤ := by rw [hq]; exact heShift
     exact commShift_of_whiskerRight (I := IY) q.hom
   let beta := (mateEquiv A.adjunction B.adjunction q.inv)
-  letI : IsIso beta := hmate q hnorm
-  letI := hqShift
-  letI : A.adjunction.CommShift ℤ := ⟨A.unitShift, A.counitShift⟩
-  letI : B.adjunction.CommShift ℤ := ⟨B.unitShift, B.counitShift⟩
+  have : IsIso beta := hmate q hnorm
+  let := hqShift
+  let : A.adjunction.CommShift ℤ := ⟨A.unitShift, A.counitShift⟩
+  let : B.adjunction.CommShift ℤ := ⟨B.unitShift, B.counitShift⟩
   have hbShift : beta.CommShift ℤ := by
     change NatTrans.CommShift
       ((A.G ⋙ SX.functor).rightUnitor.inv ≫
@@ -220,60 +236,15 @@ private theorem endpointRestrictions
   · dsimp only [endpoint]
     exact exists_ring_endpoint_scalar_restrictions.{u, v} l Ω D hl X
 
-/-- Scalar mates for supplied, ambient-realized adjunctions.
-Source: Zheng, Lemma 5.22, Construction 5.25, Propositions 5.24 and 5.26;
-coefficient construction steps 2 and 4
-(blueprint: lem-sf-ring-scalar-mates-for-realized-operations).
-
-Proof:
-1. At each endpoint restrict ambient finite-target derived extension to the full
-finite-Tor subcategory. Flat representatives show preservation of its Tor interval;
-finite scalar constructibility gives constructible cohomology. Use the literal lift
-and equality realization. For completed extension use the published strict-tower
-scalar functor, realized by the inverse finite-free completed scalar comparison.
-Its reductions preserve the common bounds. Make these choices at the endpoints,
-independently of compactification.
-2. At each compactification take the finite transported adjunctions and reconstruct
-the normalized system adjunction integrally using the reduction/total-limit
-equivalence and the proper/open system realization. Compare their left functors with the
-supplied operations by lifting the composite of their ambient realizations through
-the full inclusion. Right-adjoint uniqueness gives the corresponding right isomorphism
-preserving units and counits. Adjoint shift uniqueness and the left realization shift
-show that these changes of presentation preserve shifts.
-3. Apply finite scalar mates to finite generators. For integral reduction use the
-system evaluation isomorphisms with their units and counits. For completed extension
-use the finite-free system comparison and cofinal recovery of the ramified subsequence,
-then take total limit. Construct q intrinsically from system proper scalar
-projection and open tensor maps, and define b as its system counit transpose.
-The actual system unit/counit comparison identifies their evaluations with the
-finite mates. Their cones therefore have zero evaluations, so both are invertible.
-Reconstruction transports their counit equation by its transpose formula. The
-simultaneous proper/open realization identifies q with the canonical ambient
-coefficient mate. These are identities of system maps before limit, without
-assuming that evaluations are faithful on morphisms.
-4. Conjugate q and b by the isomorphisms of step 2 and the unique endpoint scalar
-realization isomorphisms. Naturality and the adjunction equations preserve the counit
-transpose equation. Whiskering, inversion and composition preserve shifts. The ambient
-proper/open mate gives exactly CounitQNormalized for the supplied left realizations.
-5. Lift the ambient multiplication tensor unitor, preceded by the given equality of
-coefficient maps, through the fully faithful endpoint inclusion. Its map/preimage
-equation proves the displayed ScalarIdentity normalization for every actual identity
-coefficient map, including composite Allowed witnesses.
-6. Induct on Allowed witnesses. Identities use multiplication tensor unitors; composites
-use balanced tensor associators. Proper/open mate pasting identifies the resulting q
-with the canonical map for the actual composite coefficient map. Transposition gives
-its counit equation. Compositions of the generator isomorphisms remain invertible.
-Full inclusion retains the same endpoint scalar restrictions for all compactifications.
-Empty schemes use zero objects; positive levels include the residue level, and nonflat
-quotients use derived extension. No operation, adjunction or scalar associator is
-constructed here. -/
+/-- Scalar mates for supplied, ambient-realized adjunctions. No operation, adjunction or scalar
+associator is constructed here. -/
 theorem exists_ring_scalar_mates (D : FiniteFieldDatum.{max u v}) (_hl : l ≠ D.p)
     {X Y : Scheme.{max u v}} (f : X ⟶ Y)
     [X.Over (Spec (.of D.k))] [Y.Over (Spec (.of D.k))]
     [LocallyOfFiniteType (X ↘ Spec (.of D.k))] [QuasiCompact (X ↘ Spec (.of D.k))]
     [LocallyOfFiniteType (Y ↘ Spec (.of D.k))] [QuasiCompact (Y ↘ Spec (.of D.k))]
     [f.IsOver (Spec (.of D.k))] [IsSeparated f] [LocallyOfFiniteType f] [QuasiCompact f]
-    (operation : ∀ (c : Compactification f) (s : RingStage.{max u v} l),
+    (operation : ∀ (_c : Compactification f) (s : RingStage.{max u v} l),
       Operation.{u, v} l Ω X Y (s.stage l))
     (left : ∀ (c : Compactification f) (s : RingStage.{max u v} l),
       LeftRealization.{u, v} l Ω c s (operation c s))
@@ -297,7 +268,7 @@ theorem exists_ring_scalar_mates (D : FiniteFieldDatum.{max u v}) (_hl : l ≠ D
       (left c s).hom.CommShift ℤ) :
     ∃ scalar : ∀ {s t : RingStage.{max u v} l}
       (a : PurCompactSupport.Change (s.coefficients l) (t.coefficients l))
-      (ha : Allowed l a) (side : Bool),
+      (_ha : Allowed l a) (side : Bool),
     Scalar.{u, v} l Ω a (endpoint X Y side),
     ∃ finiteScalar_eq : ∀ {s : RingStage.{max u v} l} (E : FieldStage.{max u v} l) (n : ℕ+)
       (a : PurCompactSupport.Change (s.coefficients l)
@@ -328,7 +299,7 @@ theorem exists_ring_scalar_mates (D : FiniteFieldDatum.{max u v}) (_hl : l ≠ D
         (PurCompactSupport.completedChange l E.carrier L.carrier i)
         (Allowed.integral E L i) side).realization.inv.app K)
       ((completedScalarComparison l E.carrier L.carrier i (endpoint X Y side)).app K.obj)) ∧
-    ∃ identityData : ∀ {s : RingStage.{max u v} l}
+    ∃ _identityData : ∀ {s : RingStage.{max u v} l}
       (a : PurCompactSupport.Change (s.coefficients l) (s.coefficients l))
       (h : ∀ T : Scheme.{max u v}, a.map T = 𝟙 _) (ha : Allowed l a) (side : Bool),
     ScalarIdentity.{u, v} l Ω h (endpoint X Y side) (scalar a ha side),

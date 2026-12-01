@@ -13,14 +13,15 @@ import WeilConjectures.CategoryTheory.SixFunctors.TransportedTensorComparison
 
 /-! # The normalized inverse binary forgetting square
 
-Source: Stacks 06YU, 0FPT; direct native tensor transport on representatives.
+## References
+
+* Stacks Project, Tags 06YU and 0FPT.
 -/
 
 @[expose] public section
 set_option autoImplicit false
 set_option synthInstance.maxSize 4096
 set_option Elab.async false
-set_option linter.style.haveILetI false
 
 universe u
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory Opposite WeilConjectures
@@ -34,12 +35,7 @@ attribute [local irreducible] SheafOfModules.monoidalCategory
   nativeWeilRingedTensorComplexModel
 
 -- Elaborate the explicit binary comparison without unfolding localization structures.
-/-- The inverse native binary model square under ordinary canonical normalization.
-Source: Stacks 06YU, 0FPT
-(blueprint: lem-sf-native-weil-ringed-forget-binary).
-Proof: rewrite the supplied representative square by its normalized ordinary
-model. Invert the native model and the canonical localization tensorator, then
-compose with the signed total comparison. -/
+/-- The inverse native binary model square under ordinary canonical normalization. -/
 theorem nativeRingedTensorModel_forget_binary
     (k₀ : Type u) [Field k₀] [Finite k₀] (l : ℕ) [Fact l.Prime]
     [Fact (ringChar k₀ ≠ l)] (X : Scheme.{u})
@@ -135,14 +131,14 @@ theorem nativeRingedTensorModel_forget_binary
         ε.hom.app (nativeTensorComplex T P Q) ≫ qA.map (c P Q).hom ≫
           inv (Functor.LaxMonoidal.μ qA (V.obj P) (V.obj Q)) := by
   classical
-  letI := nativeWeilRingedMonoidal b SB
+  let := nativeWeilRingedMonoidal b SB
   let U := Endofunctor.IsoAlgebra.forget (WeilSheaf.frobeniusPullback k₀ l X)
   let V := U.mapHomologicalComplex (.up ℤ)
   let F := nativeForget k₀ l X
   let q := DerivedCategory.Q (C := ProEtaleWeilSheaf k₀ l X)
   let qA := DerivedCategory.Q (C := ProEtale.AdicSheaf l
     (X ↘ Spec (CommRingCat.of k₀)).geometricFiber)
-  letI : Functor.LaxMonoidal qA := inferInstance
+  let : Functor.LaxMonoidal qA := inferInstance
   let ε := U.mapDerivedCategoryFactors
   let c (P Q : CochainComplex (ProEtaleWeilSheaf k₀ l X) ℤ) :
       V.obj (nativeTensorComplex T P Q) ≅ V.obj P ⊗ V.obj Q :=

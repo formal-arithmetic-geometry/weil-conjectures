@@ -599,10 +599,17 @@ variable (hB : B.toModule.IsQuasicoherent)
   [HasDerivedCategory.{wB} (SheafOfModules.{u}
     ((sheafCompose (Opens.grothendieckTopology Y) (forget₂ CommRingCat RingCat)).obj B.right))]
 
-set_option linter.unusedSectionVars false in
+omit [HasDerivedCategory.{w} (SheafOfModules.{u} ((sheafCompose (Opens.grothendieckTopology Y)
+      (forget₂ CommRingCat RingCat)).obj Y.sheaf))]
+  [HasDerivedCategory.{wB} (SheafOfModules.{u}
+    ((sheafCompose (Opens.grothendieckTopology Y) (forget₂ CommRingCat RingCat)).obj B.right))] in
 /-- The resolution followed by termwise algebra-valued Hom inverts quasi-isomorphisms
 after localization in D(B) (Stacks, Tags 0BV0 and 0A95). -/
-theorem sheafAlgebraHomResolution_inverts :
+theorem sheafAlgebraHomResolution_inverts
+    [HasDerivedCategory.{w} (SheafOfModules.{u} ((sheafCompose (Opens.grothendieckTopology Y)
+      (forget₂ CommRingCat RingCat)).obj Y.sheaf))]
+    [HasDerivedCategory.{wB} (SheafOfModules.{u}
+      ((sheafCompose (Opens.grothendieckTopology Y) (forget₂ CommRingCat RingCat)).obj B.right))] :
     (HomologicalComplex.quasiIso (SheafOfModules.{u} ((sheafCompose (Opens.grothendieckTopology Y)
       (forget₂ CommRingCat RingCat)).obj Y.sheaf))
       (ComplexShape.up ℤ)).IsInvertedBy
@@ -649,7 +656,10 @@ theorem derivedRHomAlgebraModule_comparison :
           DerivedCategory.Q) := by
   exact ⟨Localization.fac _ (sheafAlgebraHomResolution_inverts Y B) DerivedCategory.Q⟩
 
-set_option linter.unusedSectionVars false in
+omit [HasDerivedCategory.{w} (SheafOfModules.{u} ((sheafCompose (Opens.grothendieckTopology Y)
+      (forget₂ CommRingCat RingCat)).obj Y.sheaf))]
+  [HasDerivedCategory.{wB} (SheafOfModules.{u}
+    ((sheafCompose (Opens.grothendieckTopology Y) (forget₂ CommRingCat RingCat)).obj B.right))] in
 /-- Restriction of algebra scalars preserves finite limits (Stacks, Tag 0BV1). -/
 theorem sheafAlgebraRestrictScalars_preservesFiniteLimits :
     PreservesFiniteLimits (SheafOfModules.restrictScalars.{u}
@@ -659,7 +669,10 @@ theorem sheafAlgebraRestrictScalars_preservesFiniteLimits :
 
 attribute [instance] sheafAlgebraRestrictScalars_preservesFiniteLimits
 
-set_option linter.unusedSectionVars false in
+omit [HasDerivedCategory.{w} (SheafOfModules.{u} ((sheafCompose (Opens.grothendieckTopology Y)
+      (forget₂ CommRingCat RingCat)).obj Y.sheaf))]
+  [HasDerivedCategory.{wB} (SheafOfModules.{u}
+    ((sheafCompose (Opens.grothendieckTopology Y) (forget₂ CommRingCat RingCat)).obj B.right))] in
 /-- Restriction of algebra scalars preserves finite colimits (Stacks, Tag 0BV1). -/
 theorem sheafAlgebraRestrictScalars_preservesFiniteColimits :
     PreservesFiniteColimits (SheafOfModules.restrictScalars.{u}

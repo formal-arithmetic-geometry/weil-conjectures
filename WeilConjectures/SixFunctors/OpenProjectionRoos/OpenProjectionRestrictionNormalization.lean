@@ -7,8 +7,14 @@ module
 
 public import WeilConjectures.SixFunctors.OpenProjectionRoos.OpenProjectionRoosCompletionData
 import WeilConjectures.SixFunctors.SfOpenRoos.SfOpenRoosRestrictionUnit
+import WeilConjectures.SixFunctors.OpenProjectionRoos.OpenProjectionRestrictionUnit
 
-/-! # Restriction of the completed projection through the actual open unit -/
+/-! # Restriction of the completed projection through the actual open unit
+
+## References
+
+* Stacks Project, Tags 09BP and 0941
+-/
 
 @[expose] public noncomputable section
 set_option autoImplicit false
@@ -37,23 +43,10 @@ variable
 attribute [local irreducible] integralOperationsTensorTowerFunctor
   coefficientTotalTensor integralOperationsTensorLevel
   completedIntegralCommRingSheafUnrestricted completedIntegralCoefficientSheafUnrestricted
-  unrestrictedIntegralComplexFunctor scalarReductionExistence unrestrictedIntegralReductionExistence
+  unrestrictedIntegralComplexFunctor
 
 /-- Restricting the completed representative gives the strict finite restriction
-comparison of the same quotient towers.
-Source: Stacks 09BP and 0941; the open-factor blueprint argument
-(blueprint: lem-sf-open-projection-restriction-normalization).
-
-Proof: define delta by restricting z.gamma and composing with the inverse module
-unit termwise. Naturality of that unit gives a strict tower isomorphism and the
-stated coordinate formula. Apply the representative equation for gamma and then
-the simultaneous extension/restriction Roos unit identity of restriction_unit.
-Naturality of the restriction comparison moves the restricted Roos map past it.
-Cancel the derived open unit, identified by _unit_hom with unit, and the module
-unit, identified by _moduleUnit_hom with moduleUnit. The result is precisely the
-displayed equation with the canonical restriction isomorphism. The proof retains
-both signed summands; equality is established on chain representatives before
-localization, rather than inferred from derived limit projections. -/
+comparison of the same quotient towers. -/
 theorem openProjectionRestrictionNormalization
     [restrictionLimits : PreservesFiniteLimits (IntegralOpenReduction.restriction l E j o)]
     [restrictionColimits : PreservesFiniteColimits (IntegralOpenReduction.restriction l E j o)]
@@ -84,6 +77,14 @@ theorem openProjectionRestrictionNormalization
     RestrictionRepresentative l E j o SX SU AX AU st m c q
       restriction moduleUnit extendGood restrictGood
       tensorRestriction := by
-  sorry
+  intro tensorRestriction Q F hQ hF hK hP z hup hlow
+  refine ⟨(onTowers _).mapIso z.gamma ≪≫ (towerUnitIso moduleUnit _).symm, fun n i ↦ ?_, ?_⟩
+  · simp
+  · exact unit_inv_comp_eq (IntegralOpenReduction.shriek l E j o)
+      (IntegralOpenReduction.star l E j o) unit _ _ _ _ _ _ _ _ _ _ _
+      (by simp [tensorRestriction]) (_representative Q F hQ hF hK hP z hup hlow)
+      (roosComparison_derived_unit_inv (IntegralOpenReduction.ordinaryAdjunction l E j o)
+        moduleUnit _moduleUnit_hom unit _unit_hom extension restriction _ _ z.gamma)
+      (derivedQ_map_integralOperationsRoosMap_hom_inv z.gamma)
 
 end WeilConjectures.OpenProjectionRoos

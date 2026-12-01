@@ -118,11 +118,7 @@ Site object, site morphism, coefficient and derived morphism universes remain se
 
 @[expose] public section
 set_option autoImplicit false
-set_option linter.unusedSimpArgs false
-set_option linter.unusedTactic false
-set_option linter.unreachableTactic false
 set_option backward.isDefEq.respectTransparency false
-set_option linter.unusedSectionVars false
 set_option synthInstance.maxSize 128
 
 universe u v r wO wS wR wA
@@ -147,6 +143,8 @@ noncomputable abbrev additiveSheaf (O : Sheaf J CommRingCat.{r}) :=
   (sheafCompose J ((forget₂ CommRingCat.{r} RingCat.{r} ⋙
     forget₂ RingCat.{r} AddCommGrpCat.{r}))).obj O
 
+omit [EssentiallySmall.{r} C] [J.HasSheafCompose (forget₂ CommRingCat.{r} RingCat.{r})]
+  [J.WEqualsLocallyBijective AddCommGrpCat.{r}] [HasSheafify J AddCommGrpCat.{r}] in
 /-- Multiplication by a final-object section is uniquely specified on every section. -/
 theorem existsUnique_sectionMultiplication (O : Sheaf J CommRingCat.{r})
     (U : C) (hU : IsTerminal U) (a : O.obj.obj (op U)) :
@@ -248,6 +246,7 @@ noncomputable abbrev quotientSections :
   evaluation (derivedChangeRingIndependentCoefficients J D.S) (op D.U) ⋙
     ModuleCat.restrictScalars D.quotientSectionsMap
 
+omit [EssentiallySmall.{r} C] in
 /-- Exact abelian sections induce exact module sections, for either coefficient map. -/
 theorem sections_exact :
     (PreservesFiniteLimits D.sections ∧ PreservesFiniteColimits D.sections) ∧
@@ -356,6 +355,8 @@ private noncomputable def coefficientProjection :
         intro x
         exact ConcreteCategory.congr_hom (D.φ.hom.naturality f) x }
 
+omit [EssentiallySmall.{r} C] [J.WEqualsLocallyBijective AddCommGrpCat.{r}]
+  [HasSheafify J AddCommGrpCat.{r}] in
 private theorem coefficientMultiplication_underlying :
     (toSheaf D.Omod).map D.coefficientMultiplication =
       sectionMultiplication D.O D.U D.terminal (D.ρ D.t) := by
@@ -364,6 +365,8 @@ private theorem coefficientMultiplication_underlying :
     rfl
   · exact (existsUnique_sectionMultiplication D.O D.U D.terminal (D.ρ D.t)).exists.choose_spec
 
+omit [EssentiallySmall.{r} C] [J.WEqualsLocallyBijective AddCommGrpCat.{r}]
+  [HasSheafify J AddCommGrpCat.{r}] in
 private theorem coefficient_zero :
     D.coefficientMultiplication ≫ D.coefficientProjection = 0 := by
   apply (toSheaf D.Omod).map_injective
@@ -371,6 +374,7 @@ private theorem coefficient_zero :
   ext V x
   exact congrArg (fun f ↦ f.hom.app V x) D.zero
 
+omit [EssentiallySmall.{r} C] in
 private theorem coefficient_shortExact :
     (ShortComplex.mk D.coefficientMultiplication D.coefficientProjection
       D.coefficient_zero).ShortExact := by
@@ -412,6 +416,7 @@ private noncomputable def restrictedSheafification
 
 attribute [local irreducible] restrictedSheafification
 
+omit [EssentiallySmall.{r} C] in
 set_option backward.isDefEq.respectTransparency false in
 private theorem restrictedSheafification_underlying
     (P : PresheafOfModules.{r} D.Smod.obj) :
@@ -431,6 +436,7 @@ private theorem restrictedSheafification_underlying
   have hh := adj.homEquiv_symm_unit P.presheaf
   exact hh.symm ▸ IsIso.id _
 
+omit [EssentiallySmall.{r} C] in
 private theorem restrictedSheafification_isIso
     (P : PresheafOfModules.{r} D.Smod.obj) :
     IsIso (D.restrictedSheafification P) := by
@@ -467,6 +473,8 @@ private noncomputable def tensorQuotientIso
 
 attribute [local irreducible] tensorUnitIso tensorQuotientPresheafIso tensorQuotientIso
 
+omit [EssentiallySmall.{r} C] [J.HasSheafCompose (forget₂ CommRingCat.{r} RingCat.{r})]
+  [J.WEqualsLocallyBijective AddCommGrpCat.{r}] [HasSheafify J AddCommGrpCat.{r}] in
 private theorem quotientTensor_bijective
     (M : ModuleCat.{r} R) (N : ModuleCat.{r} D.A)
     (f : (ModuleCat.extendScalars D.quotientMap).obj M ⟶ N)
@@ -545,6 +553,7 @@ private theorem tensorUnitIso_inv_apply
     have hb := ConcreteCategory.congr_hom hc b
     exact ha.symm.trans (h.trans hb)
 
+omit [EssentiallySmall.{r} C] in
 private theorem restrictedSheafification_unit
     (P : PresheafOfModules.{r} D.Smod.obj) (V : Cᵒᵖ) (x : P.obj V) :
     (D.restrictedSheafification P).val.app V
@@ -594,7 +603,7 @@ private theorem quotientMorphism_apply
   change ((adj.unit.app _).app V) (g.app V _) = _ at hg
   rw [hg1] at hg
   simp only [quotientMorphism, comp_val, PresheafOfModules.comp_app, ModuleCat.comp_apply]
-  erw [tensorUnitIso_inv_apply]
+  erw [D.tensorUnitIso_inv_apply M V x]
   change (D.tensorQuotientIso M).hom.val.app V
     ((PresheafOfModules.sheafification (𝟙 D.Omod.obj)).map g |>.val.app V <| _) = _
   erw [← hg]
@@ -636,7 +645,7 @@ private theorem tensorMultiplication_apply
   simp only [PresheafOfModules.comp_app, ModuleCat.comp_apply] at hg
   simp only [tensorMultiplication, comp_val, PresheafOfModules.comp_app,
     ModuleCat.comp_apply]
-  erw [tensorUnitIso_inv_apply]
+  erw [D.tensorUnitIso_inv_apply M V x]
   change (D.tensorUnitIso M).hom.val.app V
     ((PresheafOfModules.sheafification (𝟙 D.Omod.obj)).map g |>.val.app V <| _) = _
   erw [← hg]
@@ -783,7 +792,13 @@ noncomputable def c (K : CochainComplex (ModuleCat.{r} R) ℤ) :
       (DerivedCategory.Q.obj K) ≫
     D.pointwiseCounit.app K ≫ DerivedCategory.Q.map (D.tensorSingleIso K).hom
 
-set_option linter.unusedSectionVars false in
+omit [HasDerivedCategory.{wO}
+    (ringedSiteModules.{r} (derivedChangeRingIndependentCoefficients J D.O))]
+  [HasDerivedCategory.{wS}
+    (ringedSiteModules.{r} (derivedChangeRingIndependentCoefficients J D.S))]
+  [HasDerivedCategory.{wR} (ModuleCat.{r} R)] [HasDerivedCategory.{wA} (ModuleCat.{r} D.A)]
+  [EssentiallySmall.{r} C] [J.HasSheafCompose (forget₂ CommRingCat.{r} RingCat.{r})]
+  [J.WEqualsLocallyBijective AddCommGrpCat.{r}] [HasSheafify J AddCommGrpCat.{r}] in
 private theorem tensorSingleIso_naturality
     {K K' : CochainComplex (ModuleCat.{r} R) ℤ} (f : K ⟶ K') :
     (((ModuleCat.mixedTensor D.quotientMap).flip.map₂CochainComplex).map f).app
@@ -800,6 +815,12 @@ private theorem tensorSingleIso_naturality
 
 attribute [local irreducible] tensorSingleIso
 
+omit [HasDerivedCategory.{wO}
+    (ringedSiteModules.{r} (derivedChangeRingIndependentCoefficients J D.O))]
+  [HasDerivedCategory.{wS}
+    (ringedSiteModules.{r} (derivedChangeRingIndependentCoefficients J D.S))]
+  [EssentiallySmall.{r} C] [J.HasSheafCompose (forget₂ CommRingCat.{r} RingCat.{r})]
+  [J.WEqualsLocallyBijective AddCommGrpCat.{r}] [HasSheafify J AddCommGrpCat.{r}] in
 private theorem c_naturality
     {K K' : CochainComplex (ModuleCat.{r} R) ℤ} (f : K ⟶ K') :
     D.c K ≫ DerivedCategory.Q.map
@@ -835,7 +856,7 @@ noncomputable def quotientSection
           ((1 : D.S.obj.obj (op D.U)) ⊗ₜ[D.O.obj.obj (op D.U),
             (D.φ.hom.app (op D.U)).hom] x))
 
-set_option linter.unusedSectionVars false in
+omit [HasDerivedCategory.{wR} (ModuleCat.{r} R)] [HasDerivedCategory.{wA} (ModuleCat.{r} D.A)] in
 set_option backward.isDefEq.respectTransparency false in
 private theorem quotientSection_naturality
     {M N : ringedSiteModules.{r} (derivedChangeRingIndependentCoefficients J D.O)}
@@ -899,6 +920,7 @@ private noncomputable def quotientSectionsHom
   rw [h, D.quotient_sections_comm]
   exact e.hom.map_smul _ _
 
+omit [HasDerivedCategory.{wR} (ModuleCat.{r} R)] [HasDerivedCategory.{wA} (ModuleCat.{r} D.A)] in
 private theorem quotientSectionsHom_apply
     (M : ringedSiteModules.{r} D.Omod) (x : M.val.obj (op D.U)) :
     D.quotientSectionsHom M x = D.quotientSection M x := by
@@ -914,6 +936,7 @@ private noncomputable def quotientSectionsTensorHom
   ModuleCat.ExtendRestrictScalarsAdj.HomEquiv.fromExtendScalars
     D.quotientMap (D.quotientSectionsHom M)
 
+omit [HasDerivedCategory.{wR} (ModuleCat.{r} R)] [HasDerivedCategory.{wA} (ModuleCat.{r} D.A)] in
 private theorem quotientSectionsTensorHom_tmul
     (M : ringedSiteModules.{r} D.Omod) (a : D.A) (x : M.val.obj (op D.U)) :
     D.quotientSectionsTensorHom M (a ⊗ₜ[R, D.quotientMap] x) =
@@ -922,6 +945,7 @@ private theorem quotientSectionsTensorHom_tmul
     (show (D.extension.E.obj M).val.obj (op D.U) from D.quotientSectionsHom M x) = _
   rw [quotientSectionsHom_apply]
 
+omit [HasDerivedCategory.{wR} (ModuleCat.{r} R)] [HasDerivedCategory.{wA} (ModuleCat.{r} D.A)] in
 private theorem quotientSection_exact
     (M : ringedSiteModules.{r} D.Omod) (hf : IsFlatOnSite (R := D.O) M) :
     Function.Surjective (D.quotientSection M) ∧
@@ -968,6 +992,7 @@ private theorem quotientSection_exact
       (show M.val.obj (op D.U) from x)
     simpa using hy
 
+omit [HasDerivedCategory.{wR} (ModuleCat.{r} R)] [HasDerivedCategory.{wA} (ModuleCat.{r} D.A)] in
 private theorem quotientSectionsTensorHom_isIso
     (M : ringedSiteModules.{r} D.Omod) (hf : IsFlatOnSite (R := D.O) M) :
     IsIso (D.quotientSectionsTensorHom M) := by
@@ -983,6 +1008,7 @@ private theorem quotientSectionsTensorHom_isIso
     simp only [map_one, one_smul] at hx'
     exact (D.quotientSection_exact M hf).2 x hx'
 
+omit [HasDerivedCategory.{wR} (ModuleCat.{r} R)] [HasDerivedCategory.{wA} (ModuleCat.{r} D.A)] in
 /-- The exact-sections quotient identification is uniquely fixed by its section formula. -/
 theorem existsUnique_theta
     (P : CochainComplex
@@ -1030,6 +1056,7 @@ noncomputable def theta
     (hflat : ∀ i : ℤ, IsFlatOnSite (R := D.O) (P.X i)) :=
   (existsUnique_theta D P hflat).exists.choose
 
+omit [HasDerivedCategory.{wR} (ModuleCat.{r} R)] [HasDerivedCategory.{wA} (ModuleCat.{r} D.A)] in
 set_option backward.isDefEq.respectTransparency false in
 private theorem theta_naturality
     {P P' : CochainComplex
@@ -1141,7 +1168,9 @@ noncomputable def resolvedComparison
   (D.G ⋙ D.L).map (inv (DerivedCategory.Q.map p)) ≫
     D.alpha P hP hflat ≫ (D.T ⋙ D.G').map (DerivedCategory.Q.map p)
 
-set_option linter.unusedSectionVars false in
+omit [HasDerivedCategory.{wS}
+    (ringedSiteModules.{r} (derivedChangeRingIndependentCoefficients J D.S))]
+  [HasDerivedCategory.{wR} (ModuleCat.{r} R)] [HasDerivedCategory.{wA} (ModuleCat.{r} D.A)] in
 private theorem common_refinement
     (M P P' : CochainComplex
       (ringedSiteModules.{r} (derivedChangeRingIndependentCoefficients J D.O)) ℤ)

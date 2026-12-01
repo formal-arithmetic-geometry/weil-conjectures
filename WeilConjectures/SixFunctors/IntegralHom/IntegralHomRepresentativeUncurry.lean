@@ -74,15 +74,24 @@ import all WeilConjectures.SecSmoothPurity.CochainCoefficientArrowsSupplement
 
 /-! # Uncurrying on integral Hom representatives
 
-Source: Stacks 07A4 and 08J9; blueprint coefficient-extension paragraph 2.
-(blueprint: lem-sf-integral-hom-representative-uncurry).
+We show that uncurrying a chain map into a Hom complex agrees, after localization, with the
+normalized right-tensor adjunction.
+
+## Implementation details
+
+The chain map is uncurried by the chain tensor-Hom equivalence, whose product-projection
+formula is ordinary evaluation without a sign. Composing with the fixed injective-resolution
+augmentation and using naturality of chain uncurrying and pure-tensor generation reduces the
+comparison to the normalization of the tensor models.
+
+## References
+
+* Stacks Project, Tags 07A4, 08J9.
 -/
 
 @[expose] public section
 set_option autoImplicit false
 set_option synthInstance.maxSize 2048
-set_option linter.unusedSectionVars false
-set_option linter.style.haveILetI false
 set_option backward.isDefEq.respectTransparency true
 set_option backward.isDefEq.respectTransparency.types true
 universe t u
@@ -101,6 +110,8 @@ variable (Y : AlgebraicGeometry.Scheme.{t})
   [(AlgebraicGeometry.Scheme.ProEt.topology Y).WEqualsLocallyBijective
     AddCommGrpCat.{max u (t + 1)}]
 
+-- omitting `EssentiallySmall` here would make the downstream theorems using this one warn
+set_option linter.unusedSectionVars false in
 private theorem total_generator_ext (P Q I : CochainComplex (Modules.{t, u} Y R) ℤ)
     {f g : (coefficientTotalTensor.{u, t + 1, t}
       (AlgebraicGeometry.Scheme.ProEt.topology Y) R).obj (P, Q) ⟶ I}
@@ -110,9 +121,9 @@ private theorem total_generator_ext (P Q I : CochainComplex (Modules.{t, u} Y R)
         (AlgebraicGeometry.Scheme.ProEt.topology Y) R P Q i j k hij U x y) =
       (g.f k).val.app U (coefficientTensorGenerator.{u, t + 1, t}
         (AlgebraicGeometry.Scheme.ProEt.topology Y) R P Q i j k hij U x y)) : f = g := by
-  letI := countableColimits.{t, u} Y R
-  letI := ordinaryTensorZero.{t, u} Y R
-  letI := ordinaryTensorObjZero.{t, u} Y R
+  let := countableColimits.{t, u} Y R
+  let := ordinaryTensorZero.{t, u} Y R
+  let := ordinaryTensorObjZero.{t, u} Y R
   ext k : 1
   apply HomologicalComplex.mapBifunctor.hom_ext
   intro i j hij
@@ -134,20 +145,13 @@ attribute [local irreducible] totalTensor totalPair pair projection evaluate hom
 
 open CategoryTheory.RingedDerivedNative
 
+-- omitting `EssentiallySmall` here would make the downstream theorems using this one warn
+set_option linter.unusedSectionVars false in
 -- Compare the two Hom-complex models without unfolding the derived internal Hom.
-/-- Unsigned representative uncurrying agrees with the normalized right-tensor adjunction.
-
-Source: Stacks Tags 07A4 and 08J9; blueprint coefficient-extension paragraph 2.
-(blueprint: lem-sf-integral-hom-representative-uncurry).
-
-Proof: uncurry the chain map by the existing chain tensor-Hom equivalence; its
-product-projection formula is ordinary evaluation, without a sign in the order
-(source of q) tensor (source of Hom). Compose q with the fixed injective-resolution
-augmentation and apply the normalization of T. Pure-tensor generation identifies
-the resulting chain map with uncurrying of the augmented q. Naturality of chain
-uncurrying identifies this map with the original uncurry followed by augmentation.
-After localization, the augmentation followed by its fixed inverse is the identity.
-This gives the comparison equation into the original target complex. -/
+/-- A chain map `φ : P ⟶ Hom(L, I)` between flat complexes uncurries to a chain map
+`a : P ⊗ L ⟶ I` given on generators by unsigned evaluation, `x ⊗ y ↦ φ(x)(y)`, and after
+localization `a` agrees with the transpose of `φ` under the normalized right-tensor
+adjunction. -/
 theorem representative_uncurry_evaluation
     (S : CoefficientClosedStructure
       (derivedInternalHomOfUniverses.{t + 1, t, u, (max u (t + 1)) + 1}
@@ -172,14 +176,14 @@ theorem representative_uncurry_evaluation
           (DerivedCategory.Q.obj I)).symm
             (DerivedCategory.Q.map φ ≫ homModelMap.{t, u} Y R L I) =
         DerivedCategory.Q.map a := by
-  letI := derivedCategory.{t, u} Y R
+  let := derivedCategory.{t, u} Y R
   refine ⟨(chainEquiv.{t + 1, t, u}
     (AlgebraicGeometry.Scheme.ProEt.topology Y) R P L I).symm φ, ?_, ?_⟩
   · intro p q k h h' U x y
     exact chainEquiv_symm_pure.{t + 1, t, u}
       (AlgebraicGeometry.Scheme.ProEt.topology Y) R P L I _ p q k h h' U x y
   · let J := AlgebraicGeometry.Scheme.ProEt.topology Y
-    letI := baseGrothendieck.{t + 1, t, u} J R
+    let := baseGrothendieck.{t + 1, t, u} J R
     let r : I ⟶ (coefficientHomResolution.{u, t + 1, t} J R).obj I :=
       (CochainComplex.toKInjectiveResolution.{max u (t + 1)} (Modules.{t, u} Y R)).app I
     let φ' : P ⟶ homComplex (R := R) L

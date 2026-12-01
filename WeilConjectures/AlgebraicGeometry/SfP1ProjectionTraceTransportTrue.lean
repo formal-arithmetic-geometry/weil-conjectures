@@ -81,12 +81,48 @@ private theorem pastingWithFamily
   exact traceTransportPasting P Q F H R R₀ U V W₀ T b d s e c
     a v l k T₀ z (g B) u uQ uP uF τ (hb B) ha hu
 
-set_option linter.defProp false in
 /-- Fix the geometry before substituting any coefficient objects. -/
-@[irreducible] private def categoricalPasting
+private theorem categoricalPasting
     (A : Type (u + 1)) [CommRing A] [Finite A]
     {S X : Scheme.{u}} (f : X ⟶ S) [IsProper f]
-    (i : X ≅ ProjectiveLine S) (hi : i.hom ≫ (ProjectiveLine S ↘ S) = f) :=
+    (i : X ≅ ProjectiveLine S) (hi : i.hom ≫ (ProjectiveLine S ↘ S) = f) :
+    ∀ {B : DerivedCategoryModule A (ProjectiveLine S)} {B' : DerivedCategoryModule A X}
+      {L : DerivedCategoryModule A (pullback (ProjectiveLine S ↘ S) (ProjectiveLine S ↘ S))}
+      {K : DerivedCategoryModule A (pullback f f)}
+      (a : (ordinaryFinitePullback A (productMap f i hi)).obj L ≅ K)
+      (v : (ordinaryFinitePullback A (projectiveLineDiagonalProjection S false)).obj B ≅ L)
+      (l : (ordinaryFinitePullback A i.hom).obj B ≅ B')
+      (k : (ordinaryFinitePullback A (pullback.fst f f)).obj B' ≅ K)
+      {J J' : DerivedCategoryModule A S} {J₀ : DerivedCategoryModule A (ProjectiveLine S)}
+      {J₁ : DerivedCategoryModule A X}
+      (u : J ⟶ J') (uQ : (ordinaryFinitePullback A (ProjectiveLine S ↘ S)).obj J ⟶ J₀)
+      (uP : (ordinaryFinitePullback A i.hom).obj J₀ ⟶ J₁)
+      (uF : (ordinaryFinitePullback A f).obj J' ⟶ J₁)
+      (τ : (ordinaryFinitePushforward A (ProjectiveLine S ↘ S)).obj B ⟶ J),
+      a.inv ≫ (ordinaryFinitePullback A (productMap f i hi)).map v.inv ≫
+            (derivedSquareUpperStarIso (ModuleCat.{u + 1} A)
+              (firstProjectionSquare f i hi).toCommSq).inv.app B =
+          k.inv ≫ (ordinaryFinitePullback A (pullback.fst f f)).map l.inv →
+        (leftDerivedUpperStarComp (ModuleCat.{u + 1} A) i.hom
+              (ProjectiveLine S ↘ S) f hi.symm).hom.app J ≫
+            (ordinaryFinitePullback A i.hom).map uQ ≫ uP =
+          (ordinaryFinitePullback A f).map u ≫ uF →
+        middleComposite (rightDerivedLowerShriek (ModuleCat.{u + 1} A) (pullback.snd f f))
+              (secondProjectionComparison A f i hi) a ≫
+            (ordinaryFinitePullback A i.hom).map
+                ((ordinaryFinitePushforward A (projectiveLineDiagonalProjection S true)).map
+                    v.inv ≫
+                  (properExchange A (projectiveProjectionSquare S true)).inv.app B) ≫
+              (ordinaryFinitePullback A i.hom).map
+                  ((ordinaryFinitePullback A (ProjectiveLine S ↘ S)).map τ ≫ uQ) ≫ uP =
+          (rightDerivedLowerShriek (ModuleCat.{u + 1} A) (pullback.snd f f)).map k.inv ≫
+            (TraceDiagonalDatum.baseChangeIso (Λ := A) f).inv.app B' ≫
+              (ordinaryFinitePullback A f).map
+                  (traceComposite (rightDerivedLowerShriek (ModuleCat.{u + 1} A) f)
+                    (ordinaryFinitePushforward A f)
+                    (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} A) f)
+                    l (presentationTrace A f i hi B) τ u) ≫
+                uF :=
   @pastingWithFamily
     (DerivedCategoryModule A (ProjectiveLine S)) (DerivedCategoryModule A X)
     (DerivedCategoryModule A S)
@@ -115,13 +151,63 @@ set_option linter.defProp false in
       (ProjectiveLine S ↘ S) f hi.symm)
     (presentationTrace A f i hi) (presentationExchange A f i hi)
 
-set_option linter.defProp false in
-@[irreducible] private def linePasting
+private theorem linePasting
     (A : Type (u + 1)) [CommRing A] [Finite A]
     (N : ℕ) (hA : (N : A) = 0) (t : OrdinaryFiniteTwistTransport A N hA)
     {S X : Scheme.{u}} (f : X ⟶ S) [IsProper f]
     (i : X ≅ ProjectiveLine S) (hi : i.hom ≫ (ProjectiveLine S ↘ S) = f)
-    (hS : IsUnit (N : Γ(S, ⊤))) :=
+    (hS : IsUnit (N : Γ(S, ⊤))) :
+    ∀ {J J' : DerivedCategoryModule A S} {J₀ : DerivedCategoryModule A (ProjectiveLine S)}
+      {J₁ : DerivedCategoryModule A X}
+      (u : J ⟶ J') (uQ : (ordinaryFinitePullback A (ProjectiveLine S ↘ S)).obj J ⟶ J₀)
+      (uP : (ordinaryFinitePullback A i.hom).obj J₀ ⟶ J₁)
+      (uF : (ordinaryFinitePullback A f).obj J' ⟶ J₁)
+      (τ : (ordinaryFinitePushforward A (ProjectiveLine S ↘ S)).obj
+        ((ordinaryFiniteLine A N hA (ProjectiveLine S))⟦(2 : ℤ)⟧) ⟶ J),
+      (coefficientComparison A N hA t f i hi hS).inv ≫
+            (ordinaryFinitePullback A (productMap f i hi)).map
+              (ordinaryFiniteShiftedLinePullback A N hA t
+                (projectiveLineDiagonalProjection S false)
+                (finiteP1_unitOnPullback N (ProjectiveLine S ↘ S) hS)).inv ≫
+            (derivedSquareUpperStarIso (ModuleCat.{u + 1} A)
+              (firstProjectionSquare f i hi).toCommSq).inv.app
+                ((ordinaryFiniteLine A N hA (ProjectiveLine S))⟦(2 : ℤ)⟧) =
+          (SfDiagonalKernel.coordinate A f
+              (CoordinateTrace.shiftedLine A (Scheme.finiteEtaleTateLine S N A hA) 1)
+              (ordinaryFiniteShiftedLinePullback A N hA t f hS).symm).inv ≫
+            (ordinaryFinitePullback A (pullback.fst f f)).map
+              (ordinaryFiniteShiftedLinePullback A N hA t i.hom
+                (finiteP1_unitOnPullback N (ProjectiveLine S ↘ S) hS)).inv →
+        (leftDerivedUpperStarComp (ModuleCat.{u + 1} A) i.hom
+              (ProjectiveLine S ↘ S) f hi.symm).hom.app J ≫
+            (ordinaryFinitePullback A i.hom).map uQ ≫ uP =
+          (ordinaryFinitePullback A f).map u ≫ uF →
+        middleComposite (rightDerivedLowerShriek (ModuleCat.{u + 1} A) (pullback.snd f f))
+              (secondProjectionComparison A f i hi) (coefficientComparison A N hA t f i hi hS) ≫
+            (ordinaryFinitePullback A i.hom).map
+                ((ordinaryFinitePushforward A (projectiveLineDiagonalProjection S true)).map
+                    (ordinaryFiniteShiftedLinePullback A N hA t
+                      (projectiveLineDiagonalProjection S false)
+                      (finiteP1_unitOnPullback N (ProjectiveLine S ↘ S) hS)).inv ≫
+                  (properExchange A (projectiveProjectionSquare S true)).inv.app
+                    ((ordinaryFiniteLine A N hA (ProjectiveLine S))⟦(2 : ℤ)⟧)) ≫
+              (ordinaryFinitePullback A i.hom).map
+                  ((ordinaryFinitePullback A (ProjectiveLine S ↘ S)).map τ ≫ uQ) ≫ uP =
+          (rightDerivedLowerShriek (ModuleCat.{u + 1} A) (pullback.snd f f)).map
+              (SfDiagonalKernel.coordinate A f
+                (CoordinateTrace.shiftedLine A (Scheme.finiteEtaleTateLine S N A hA) 1)
+                (ordinaryFiniteShiftedLinePullback A N hA t f hS).symm).inv ≫
+            (TraceDiagonalDatum.baseChangeIso (Λ := A) f).inv.app
+                ((ordinaryFiniteLine A N hA X)⟦(2 : ℤ)⟧) ≫
+              (ordinaryFinitePullback A f).map
+                  (traceComposite (rightDerivedLowerShriek (ModuleCat.{u + 1} A) f)
+                    (ordinaryFinitePushforward A f)
+                    (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} A) f)
+                    (ordinaryFiniteShiftedLinePullback A N hA t i.hom
+                      (finiteP1_unitOnPullback N (ProjectiveLine S ↘ S) hS))
+                    (presentationTrace A f i hi
+                      ((ordinaryFiniteLine A N hA (ProjectiveLine S))⟦(2 : ℤ)⟧)) τ u) ≫
+                uF :=
   @categoricalPasting A inferInstance inferInstance S X f inferInstance i hi
     ((ordinaryFiniteLine A N hA (ProjectiveLine S))⟦(2 : ℤ)⟧)
     ((ordinaryFiniteLine A N hA X)⟦(2 : ℤ)⟧)
@@ -207,14 +293,42 @@ private theorem coordinateTrace_true_eq
 
 end ProjectionNormalization
 
-set_option linter.defProp false in
-@[irreducible] private def rawPastingResult
+private theorem rawPastingResult
     (A : Type (u + 1)) [CommRing A] [Finite A]
     (N : ℕ) (hA : (N : A) = 0) (t : OrdinaryFiniteTwistTransport A N hA)
     {S X : Scheme.{u}} (f : X ⟶ S) [IsProper f]
     (i : X ≅ ProjectiveLine S) (hi : i.hom ≫ (ProjectiveLine S ↘ S) = f)
     (hS : IsUnit (N : Γ(S, ⊤)))
-    (τ : ordinaryFiniteP1SplittingTarget A N hA S ⟶ ordinaryFiniteUnit A S) :=
+    (τ : ordinaryFiniteP1SplittingTarget A N hA S ⟶ ordinaryFiniteUnit A S) :
+    middleComposite (rightDerivedLowerShriek (ModuleCat.{u + 1} A) (pullback.snd f f))
+          (secondProjectionComparison A f i hi) (coefficientComparison A N hA t f i hi hS) ≫
+        (ordinaryFinitePullback A i.hom).map
+            ((ordinaryFinitePushforward A (projectiveLineDiagonalProjection S true)).map
+                (ordinaryFiniteShiftedLinePullback A N hA t
+                  (projectiveLineDiagonalProjection S false)
+                  (finiteP1_unitOnPullback N (ProjectiveLine S ↘ S) hS)).inv ≫
+              (properExchange A (projectiveProjectionSquare S true)).inv.app
+                ((ordinaryFiniteLine A N hA (ProjectiveLine S))⟦(2 : ℤ)⟧)) ≫
+          (ordinaryFinitePullback A i.hom).map
+              ((ordinaryFinitePullback A (ProjectiveLine S ↘ S)).map τ ≫
+                (ordinaryFiniteUnitPullback A (ProjectiveLine S ↘ S)).hom) ≫
+            (constantComparison A i).hom =
+      (rightDerivedLowerShriek (ModuleCat.{u + 1} A) (pullback.snd f f)).map
+          (SfDiagonalKernel.coordinate A f
+            (CoordinateTrace.shiftedLine A (Scheme.finiteEtaleTateLine S N A hA) 1)
+            (ordinaryFiniteShiftedLinePullback A N hA t f hS).symm).inv ≫
+        (TraceDiagonalDatum.baseChangeIso (Λ := A) f).inv.app
+            ((ordinaryFiniteLine A N hA X)⟦(2 : ℤ)⟧) ≫
+          (ordinaryFinitePullback A f).map
+              (traceComposite (rightDerivedLowerShriek (ModuleCat.{u + 1} A) f)
+                (ordinaryFinitePushforward A f)
+                (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} A) f)
+                (ordinaryFiniteShiftedLinePullback A N hA t i.hom
+                  (finiteP1_unitOnPullback N (ProjectiveLine S ↘ S) hS))
+                (presentationTrace A f i hi
+                  ((ordinaryFiniteLine A N hA (ProjectiveLine S))⟦(2 : ℤ)⟧))
+                τ (constantUnit A S).hom) ≫
+            (leftDerivedUpperStarDerivedTensorUnitIso f).hom :=
   linePasting A N hA t f i hi hS
     (J := ordinaryFiniteUnit A S)
     (J' := derivedTensorUnit (ModuleCat.{u + 1} A) S)

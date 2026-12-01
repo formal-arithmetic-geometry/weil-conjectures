@@ -42,7 +42,6 @@ variable {C₁ C₂ C₃ : Type*} [Category* C₁] [Category* C₂] [Category* C
   [P₃.IsStableUnderShift ℤ] {F₁₂ : C₁ ⥤ C₂} {F₂₃ : C₂ ⥤ C₃} {F₁₃ : C₁ ⥤ C₃}
   [F₁₂.CommShift ℤ] [F₂₃.CommShift ℤ] [F₁₃.CommShift ℤ]
 
-set_option linter.flexible false in
 /-- A natural transformation between functors of full subcategories induced by functors
 commuting with the shifts, which is given componentwise by a natural transformation commuting
 with the shifts, commutes with the shifts. -/
@@ -59,7 +58,11 @@ lemma natTransCommShift_liftFullSubcategory (h₁₂ : ∀ X, P₁ X → P₂ (F
       (Functor.associator _ _ _).hom ≫ Functor.whiskerLeft P₁.ι γ ≫
       (P₁.liftFullSubcategoryCompιIso P₃ F₁₃ h₁₃).inv := by
     ext K
-    simp [liftFullSubcategoryCompιIso, hα]
+    simp only [Functor.comp_obj, ι_obj, Functor.whiskerRight_app, ι_map, hα,
+      liftFullSubcategoryCompιIso, Iso.refl_hom, Functor.whiskerLeft_id',
+      Functor.whiskerRight_id', Iso.refl_inv, Category.id_comp, NatTrans.comp_app,
+      Functor.associator_hom_app, Functor.associator_inv_app, Functor.whiskerLeft_app,
+      NatTrans.id_app]
     erw [Category.id_comp, Category.id_comp, Category.comp_id]
   have : NatTrans.CommShift (Functor.whiskerRight α P₃.ι) ℤ := by
     rw [e]
@@ -150,13 +153,13 @@ namespace WeilComplexTwoColimit
 
 variable [Fact (ringChar k₀ ≠ l)] [LocallyOfFiniteType (X ↘ Spec (CommRingCat.of k₀))]
 
-/-- Blueprint `definition-weil-structure`: `D^b_{c,W}(X, ℚ̄_ℓ) = 2-colim_E D^b_{c,W}(X, E)` is
-a pretriangulated category, the distinguished triangles being the triangles isomorphic to the
-images of distinguished triangles of a finite stage `D^b_{c,W}(X, E)`. -/
+/-- `D^b_{c,W}(X, ℚ̄_ℓ) = 2-colim_E D^b_{c,W}(X, E)` is a pretriangulated category, the
+distinguished triangles being the triangles isomorphic to the images of distinguished triangles
+of a finite stage `D^b_{c,W}(X, E)`. -/
 noncomputable instance pretriangulated : Pretriangulated (WeilComplexTwoColimit k₀ l X) :=
   StageSystem.PairCategory.pretriangulated (S := FieldWeilComplex.stageSystem (l := l) k₀ X)
 
-/-- Blueprint `definition-weil-structure`: `D^b_{c,W}(X, ℚ̄_ℓ)` is a triangulated category. -/
+/-- `D^b_{c,W}(X, ℚ̄_ℓ)` is a triangulated category. -/
 instance isTriangulated : IsTriangulated (WeilComplexTwoColimit k₀ l X) :=
   StageSystem.PairCategory.isTriangulated (S := FieldWeilComplex.stageSystem (l := l) k₀ X)
 
@@ -170,11 +173,7 @@ example (E : FiniteIntermediateField l) :
 
 `D^b_{c,W}(X, ℚ̄_ℓ) = 2-colim_E D^b_{c,W}(X, E)` (`AlgebraicGeometry.WeilComplexTwoColimit`) is
 idempotent complete, and the canonical functor into its Karoubi envelope is an exact
-equivalence: every stage `D^b_{c,W}(X, E)` is idempotent complete, an idempotent of the
-`2`-colimit is represented, and splits, at a finite stage
-(`CategoryTheory.StageSystem.PairCategory.isIdempotentComplete`), and the canonical functor of a
-pretriangulated category into its Karoubi envelope is triangulated
-(`CategoryTheory.Idempotents.toKaroubi.isTriangulated`). -/
+equivalence. -/
 theorem isIdempotentComplete_and_isEquivalence_toKaroubi_and_isTriangulated :
     IsIdempotentComplete (WeilComplexTwoColimit k₀ l X) ∧
       (Idempotents.toKaroubi (WeilComplexTwoColimit k₀ l X)).IsEquivalence ∧

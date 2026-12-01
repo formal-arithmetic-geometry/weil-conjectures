@@ -126,9 +126,6 @@ localizations are the recorded library constructions.
 @[expose] public noncomputable section
 set_option autoImplicit false
 set_option Elab.async false
-set_option linter.all false
-set_option linter.unusedVariables false
-set_option linter.unusedSectionVars false
 set_option genSizeOf false
 set_option genSizeOfSpec false
 set_option genInjectivity false
@@ -157,6 +154,8 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasSheafify J AddCommGrpCat.{w}]
 
+omit [EssentiallySmall.{w} C] [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
+  [J.WEqualsLocallyBijective AddCommGrpCat.{w}] in
 /-- Use the specified sheafification adjunction directly. -/
 theorem moduleWeakSheafify : HasWeakSheafify J AddCommGrpCat.{w} :=
   HasSheafify.isRightAdjoint
@@ -210,7 +209,7 @@ structure ScalarComparisonData
     (X0 : Sort*)
     (X1 : Sort*)
     (X2 : Sort*)
-    (P : ∀ (restriction : X0) (ordinary : X1) (derived : X2), Prop) where
+    (P : ∀ (_restriction : X0) (_ordinary : X1) (_derived : X2), Prop) where
   restriction : X0
   ordinary : X1
   derived : X2
@@ -269,14 +268,14 @@ abbrev ScalarSquare {R R' S S' : Sheaf J CommRingCat.{w}}
 /-- Abstract comparison data with its specified normalization predicate. -/
 structure ReductionComparisonData
     (X0 : Sort*)
-    (X1 : ∀ (ordinary : X0), Sort*)
-    (X2 : ∀ (ordinary : X0), Sort*)
+    (X1 : ∀ (_ordinary : X0), Sort*)
+    (X2 : ∀ (_ordinary : X0), Sort*)
     (X3 : Sort*)
-    (X4 : ∀ (ordinary : X0) (additive : X1 ordinary) (derived : X3), Sort*)
-    (X5 : ∀ (derived : X3), Sort*)
-    (P : ∀ (ordinary : X0) (additive : X1 ordinary) (evaluation : X2 ordinary)
-      (derived : X3) (counit : X4 ordinary additive derived)
-      (derivedEvaluation : X5 derived), Prop) where
+    (X4 : ∀ (ordinary : X0) (_additive : X1 ordinary) (_derived : X3), Sort*)
+    (X5 : ∀ (_derived : X3), Sort*)
+    (P : ∀ (ordinary : X0) (additive : X1 ordinary) (_evaluation : X2 ordinary)
+      (derived : X3) (_counit : X4 ordinary additive derived)
+      (_derivedEvaluation : X5 derived), Prop) where
   ordinary : X0
   additive : X1 ordinary
   evaluation : X2 ordinary
@@ -358,6 +357,7 @@ attribute [local irreducible] Functor.mapDerivedCategory Functor.mapDerivedCateg
   Functor.mapDerivedCategoryNatIso
   DerivedCategory.Q DerivedCategory.Qh DerivedCategory.quotientCompQhIso
 
+omit [EssentiallySmall.{w} C] in
 private theorem derivedSquare_eq {R R' S S' : Sheaf J CommRingCat.{w}}
     (a : R ⟶ R') (b : S ⟶ S') (e : R ≅ S) (e' : R' ≅ S')
     (ρ : restrictScalars ((sheafCompose J (forget₂ CommRingCat RingCat)).map a) ⋙
@@ -403,7 +403,7 @@ private theorem normalizedComparison_exists
     {L : A₀ ⥤ B₀} {U : B₀ ⥤ A₀} {L' : C₀ ⥤ D₀} {U' : D₀ ⥤ C₀}
     (a : L ⊣ U) (b : L' ⊣ U') (G : A₀ ⥤ C₀) (H : B₀ ⥤ D₀)
     [G.IsEquivalence] [H.IsEquivalence] (ρ : U ⋙ G ≅ H ⋙ U') :
-    ∃! j : L ⋙ H ≅ G ⋙ L', (mateEquiv a b j.inv).natTrans = ρ.hom := by
+    ∃! j : L ⋙ H ≅ G ⋙ L', mateEquiv a b j.inv = ρ.hom := by
   obtain ⟨j, hj, hu, _⟩ := exists_equivalenceAdjunctionComparison
     G.asEquivalence H.asEquivalence a b ρ
   exact ⟨j, hj, hu⟩
@@ -423,11 +423,11 @@ private theorem normalizedComparison_inv
     {L : A₀ ⥤ B₀} {U : B₀ ⥤ A₀} {L' : C₀ ⥤ D₀} {U' : D₀ ⥤ C₀}
     (a : L ⊣ U) (b : L' ⊣ U') (G : A₀ ⥤ C₀) (H : B₀ ⥤ D₀)
     [G.IsEquivalence] [H.IsEquivalence] (ρ : U ⋙ G ≅ H ⋙ U') :
-    (normalizedComparison a b G H ρ).inv = ((mateEquiv a b).symm ρ.hom).natTrans := by
+    (normalizedComparison a b G H ρ).inv = (mateEquiv a b).symm ρ.hom := by
   have hm := (normalizedComparison_exists a b G H ρ).exists.choose_spec
   change mateEquiv a b (normalizedComparison a b G H ρ).inv = ρ.hom at hm
   have he := congrArg (mateEquiv a b).symm hm
-  simpa only [Equiv.symm_apply_apply] using congrArg TwoSquare.natTrans he
+  simpa only [Equiv.symm_apply_apply] using he
 
 private instance transportIsEquivalence {R S : Sheaf J CommRingCat.{w}} (a : R ≅ S) :
     (transport a).IsEquivalence := (scalarTransportEquivalence a).isEquivalence_functor
@@ -447,8 +447,8 @@ private theorem ordinaryScalarSquare_inv {R R' S S' : Sheaf J CommRingCat.{w}}
     (h : e.hom ≫ b = a ≫ e'.hom)
     (A : SystemScalarModel a) (B : SystemScalarModel b) :
     (ordinaryScalarSquare a b e e' h A B).inv =
-      ((mateEquiv A.ordinaryAdj B.ordinaryAdj).symm
-        (scalarRestrictionSquare a b e e' h).hom).natTrans :=
+      (mateEquiv A.ordinaryAdj B.ordinaryAdj).symm
+        (scalarRestrictionSquare a b e e' h).hom :=
   normalizedComparison_inv A.ordinaryAdj B.ordinaryAdj _ _ _
 
 private theorem ordinaryScalarSquare_transpose {R R' S S' : Sheaf J CommRingCat.{w}}
@@ -481,8 +481,9 @@ private theorem ordinaryScalarSquare_tmul {R R' S S' : Sheaf J CommRingCat.{w}}
     B.ordinaryAdj.unit.app ((transport e).obj M) ≫
       (restrictScalars ((sheafCompose J (forget₂ CommRingCat RingCat)).map b)).map
         ((((mateEquiv A.ordinaryAdj B.ordinaryAdj).symm
-          (scalarRestrictionSquare a b e e' h).hom).natTrans).app M) at hu
-  rw [← ordinaryScalarSquare_inv a b e e' h A B] at hu
+          (scalarRestrictionSquare a b e e' h).hom)).app M) at hu
+  rw [show (mateEquiv A.ordinaryAdj B.ordinaryAdj).symm (scalarRestrictionSquare a b e e' h).hom =
+      ι.inv from (ordinaryScalarSquare_inv a b e e' h A B).symm] at hu
   change (transport e).map (A.ordinaryAdj.unit.app M) ≫ ρ.hom.app (A.model.E.obj M) =
     B.ordinaryAdj.unit.app ((transport e).obj M) ≫
       (restrictScalars ((sheafCompose J (forget₂ CommRingCat RingCat)).map b)).map
@@ -546,8 +547,8 @@ private theorem derivedScalarSquare_inv {R R' S S' : Sheaf J CommRingCat.{w}}
     (h : e.hom ≫ b = a ≫ e'.hom)
     (A : SystemScalarModel a) (B : SystemScalarModel b) :
     (derivedScalarSquare a b e e' h A B).inv =
-      ((mateEquiv A.adjunction B.adjunction).symm
-        (derivedSquare a b e e' (scalarRestrictionSquare a b e e' h)).hom).natTrans :=
+      (mateEquiv A.adjunction B.adjunction).symm
+        (derivedSquare a b e e' (scalarRestrictionSquare a b e e' h)).hom :=
   normalizedComparison_inv A.adjunction B.adjunction _ _ _
 
 private theorem derivedScalarSquare_transpose {R R' S S' : Sheaf J CommRingCat.{w}}
@@ -588,11 +589,11 @@ private theorem derivedMate_isoComparison
       GD.map (ρ.hom.app K) ≫ γ.hom.app (R.obj K) ≫ QC.map (τ.app K))
     (i : L ⋙ H ≅ G ⋙ L') (j : LD ⋙ HD ≅ GD ⋙ LD')
     (hi : ∀ P, b.homEquiv _ _ (i.inv.app P) = G.map (a.unit.app P) ≫ τ.app (L.obj P))
-    (hj : j.inv = ((mateEquiv ad bd).symm τD).natTrans) (P : A₀) :
+    (hj : j.inv = (mateEquiv ad bd).symm τD) (P : A₀) :
     j.hom.app (QA.obj P) ≫ LD'.map (γ.hom.app P) ≫ ε'.app (G.obj P) =
       HD.map (ε.app P) ≫ η.hom.app (L.obj P) ≫ QD.map (i.hom.app P) := by
   have ht := derivedMate_comparison a b ad bd ε ε' ρ ρ' γ η ha hb τ τD hτ i.inv hi P
-  change ((mateEquiv ad bd).symm τD).natTrans.app _ ≫ _ ≫ _ = _ at ht
+  change ((mateEquiv ad bd).symm τD).app _ ≫ _ ≫ _ = _ at ht
   rw [← hj] at ht
   exact invertComparisonForward (j.app (QA.obj P)) (QD.mapIso (i.app P)) _ _ _ _ ht
 
@@ -659,7 +660,7 @@ private theorem derivedMate_cochainIsoComparison
     (ρ : R ⋙ G ≅ H ⋙ R') (i : L ⋙ H ≅ G ⋙ L')
     (j : T ⋙ H.mapDerivedCategory ≅ G.mapDerivedCategory ⋙ T')
     (hi : ∀ P, b.homEquiv _ _ (i.inv.app P) = G.map (a.unit.app P) ≫ ρ.hom.app (L.obj P))
-    (hj : j.inv = ((mateEquiv ad bd).symm (Functor.mapDerivedCategorySquareIso ρ).hom).natTrans)
+    (hj : j.inv = (mateEquiv ad bd).symm (Functor.mapDerivedCategorySquareIso ρ).hom)
     (P : CochainComplex A₀ ℤ) :
     j.hom.app (DerivedCategory.Q.obj P) ≫ T'.map (G.mapDerivedCategoryFactors.hom.app P) ≫
         ε'.app ((G.mapHomologicalComplex (.up ℤ)).obj P) =

@@ -68,13 +68,15 @@ import all WeilConjectures.Algebra.Homology.Scalar.ScalarExtensionConstraintCohe
 
 The internal scalar coequalizer and the tensor coequalizer reduce the square
 to normalized balanced generators. No complex or derived-category assertion is used.
-(blueprint: lem-sfb-coefficient-scalar-tensor-ordinary)
+
+## References
+
+* Stacks Project, Modules on Sites, Tags 03EK and 03EL
 -/
 
 @[expose] public noncomputable section
 set_option autoImplicit false
 set_option synthInstance.maxSize 2048
-set_option linter.unusedSectionVars false
 universe u
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory AlgebraicGeometry
 open scoped CategoryTheory.Obj ChangeOfRings
@@ -97,6 +99,9 @@ variable {R S : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1}}
   [∀ Z : Scheme.{u}, HasDerivedCategory.{u + 1} (ModuleRingedComparison.modules R Z)]
   [∀ Z : Scheme.{u}, HasDerivedCategory.{u + 1} (ModuleRingedComparison.modules S Z)]
 
+omit [∀ Z : Scheme.{u}, PreservesFiniteLimits (Mod.extendScalars (coefficientMap a Z))]
+  [∀ Z : Scheme.{u}, HasDerivedCategory.{u + 1} (ModuleRingedComparison.modules R Z)]
+  [∀ Z : Scheme.{u}, HasDerivedCategory.{u + 1} (ModuleRingedComparison.modules S Z)] in
 private theorem scalar_tensor_ext (Z : Scheme.{u})
     (M N : ModuleRingedComparison.internalModules R Z)
     (W : ModuleRingedComparison.modules S Z)
@@ -131,6 +136,9 @@ private theorem scalar_tensor_ext (Z : Scheme.{u})
     | add x y hx hy => simp only [TensorProduct.tmul_add, map_add, hx, hy]
     | tmul x y => exact h V s x y
 
+omit [∀ Z : Scheme.{u}, PreservesFiniteLimits (Mod.extendScalars (coefficientMap a Z))]
+  [∀ Z : Scheme.{u}, HasDerivedCategory.{u + 1} (ModuleRingedComparison.modules R Z)]
+  [∀ Z : Scheme.{u}, HasDerivedCategory.{u + 1} (ModuleRingedComparison.modules S Z)] in
 private theorem internal_delta_unit (Z : Scheme.{u})
     (M N : ModuleRingedComparison.internalModules R Z)
     (V : Z.ProEtᵒᵖ) (x : M.X.obj.obj V) (y : N.X.obj.obj V) :
@@ -174,6 +182,7 @@ private theorem coefficient_pure_eq (Z : Scheme.{u})
       (coefficientSectionScalarMap a Z) M)
   exact ConcreteCategory.congr_hom (NatTrans.congr_app hs V) _
 
+omit [∀ Z : Scheme.{u}, PreservesFiniteLimits (Mod.extendScalars (coefficientMap a Z))] in
 private theorem coefficient_pure_natural (Z : Scheme.{u})
     (b : SheafOfModules.ScalarDerivedPair.{u + 1, u, u + 1, u + 1}
       (C := Z.ProEt) (J := Scheme.ProEt.topology Z) (coefficientSectionScalarMap a Z))
@@ -213,14 +222,7 @@ private theorem coefficient_pure_smul_unit (Z : Scheme.{u})
     Mod.extendRestrictAdjunction_unit_app_hom, map_smul] at hh
   exact hh
 
-/-- The ordinary scalar tensor square under the section equivalence.
-Source: Stacks Project, Modules on Sites, Tags 03EK and 03EL.
-Precompose with the scalar coequalizer and the internal tensor coequalizer.
-On a generator s tensor (x tensor y), scalar linearity reduces the internal
-normalization to its scalar-unit equation. Apply the two supplied generator
-formulas and naturality of pure tensor pairing. The maps agree on generators,
-so sheafification and the two coequalizer universal properties give equality.
-(blueprint: lem-sfb-coefficient-scalar-tensor-ordinary). -/
+/-- The ordinary scalar tensor square under the section equivalence. -/
 theorem coefficientScalarTensor_ordinary (Z : Scheme.{u})
     (d : CoefficientScalarTensorRepresentativeBasicData a Z)
     (h : CoefficientScalarTensorRepresentativeHypotheses a Z d)

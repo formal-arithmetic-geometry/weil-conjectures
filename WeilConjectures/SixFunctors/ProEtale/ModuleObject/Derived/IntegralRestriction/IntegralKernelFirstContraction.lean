@@ -23,8 +23,6 @@ open DiagonalCoefficients
 variable (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ)
 /-- This is the first (pushforward) contraction, a strict component of
 `integralKernel_contractions`.
-Source: sk-thm-int-restriction-line.proof.md, paragraph (1).
-(blueprint: lem-integral-kernel-first-contraction).
 The proof transports the corresponding trace/base-change rearrangement and section
 normalization through the canonical integral coefficient reference. -/
 theorem integralKernel_first_contraction
@@ -62,6 +60,7 @@ theorem integralKernel_first_contraction
   intro M
   obtain ⟨u, v, hu, hv, htransport⟩ := integralKernel_first_transport
     ℓ E k Y hq hr family _href a _hnorm M
-  have hambient := integralKernel_first_ambient_formula ℓ E k Y family M.obj u v hu hv
+  have hambient := integralKernel_first_ambient_formula ℓ E k Y family _href M.obj M.property
+    u v hu hv
   exact htransport.trans hambient
 end AlgebraicGeometry.ProEtale.CondensedRing.IntegralRestriction

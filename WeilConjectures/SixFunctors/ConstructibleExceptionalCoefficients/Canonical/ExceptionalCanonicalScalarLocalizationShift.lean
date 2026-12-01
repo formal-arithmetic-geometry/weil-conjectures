@@ -10,13 +10,20 @@ public import WeilConjectures.SixFunctors.ConstructibleExceptionalCoefficients.I
 public import WeilConjectures.SixFunctors.GeneralAlgebraicallyClosedCoefficients.GeneralAlgebraicallyClosedCoefficientStages
 import WeilConjectures.SixFunctors.Exceptional.ExceptionalCanonicalStageScalarShift
 
-/-! # Normalization of a single scalar localization square -/
+/-! # Normalization of a single scalar localization square
+
+The shift induced by the ordinary realization descends to the canonical rational scalar
+shift.
+
+## References
+
+* [Zheng, Constructions 6.2 and 6.6]
+-/
 
 @[expose] public noncomputable section
 set_option autoImplicit false
-set_option linter.style.haveILetI false
 attribute [local irreducible] HasDerivedCategory.standard Padic
-  WeilConjectures.sfIntegralConstructible WeilConjectures.sfRationalTriangulationDatum
+  WeilConjectures.sfIntegralConstructible
   CategoryTheory.ScalarLocalization.category
   Padic.coefficientExtensionIntegers Padic.coefficientExtensionUniformizer
 set_option backward.isDefEq.respectTransparency false
@@ -55,18 +62,7 @@ private theorem rationalizationShift_eq
   unfold integralRationalizationShift finiteTorIntegralShift
   rfl
 
-/-- The ordinary-realization shift descends to the published canonical rational scalar shift.
-Source: Zheng, Construction 6.2; the normalized scalar square in Construction 6.6
-(blueprint: lem-sf-canonical-scalar-localization-shift).
-
-Proof: the normalized integral restriction square compares the finite-Tor scalar
-functor with the intrinsic integral scalar functor, using their canonical shifts.
-The intrinsic scalar localization square compares this functor with rational scalar
-extension. Paste the two shift-compatible squares and the associators. Finite-Tor
-rationalization is the intrinsic rationalization composed with the full inclusion.
-Both squares have identity transport components, so their composite has the stated
-normalization. Identity field inclusions and the zero object are included. No geometric
-operation or choice of rational operation shifts occurs in this argument. -/
+/-- The ordinary-realization shift descends to the published canonical rational scalar shift. -/
 theorem canonical_scalar_localization_shift
     (a b : AlgebraicallyClosedCoefficients.Index l Ω) (h : a ≤ b)
     (T : Scheme.{max u v})
@@ -119,23 +115,23 @@ theorem canonical_scalar_localization_shift
   let QL := sfRationalConstructibleLocalization l L.carrier T
   let SI := GeneralAlgebraicallyClosedCoefficients.integralTransition l Ω T a b h
   let R := rationalScalar.{u, v} l Ω E L i T
-  letI : HasShift (C.{u, v} l Ω T (.integral E)) ℤ := shift l Ω T (.integral E)
-  letI : HasShift (C.{u, v} l Ω T (.integral L)) ℤ := shift l Ω T (.integral L)
-  letI : IE.CommShift ℤ := finiteTorIntegralShift l Ω E T
-  letI : IL.CommShift ℤ := finiteTorIntegralShift l Ω L T
-  letI : S.functor.CommShift ℤ := canonicalIntegralScalarShift l Ω S
-  letI : (rationalization.{u, v} l Ω E T).CommShift ℤ :=
+  let : HasShift (C.{u, v} l Ω T (.integral E)) ℤ := shift l Ω T (.integral E)
+  let : HasShift (C.{u, v} l Ω T (.integral L)) ℤ := shift l Ω T (.integral L)
+  let : IE.CommShift ℤ := finiteTorIntegralShift l Ω E T
+  let : IL.CommShift ℤ := finiteTorIntegralShift l Ω L T
+  let : S.functor.CommShift ℤ := canonicalIntegralScalarShift l Ω S
+  let : (rationalization.{u, v} l Ω E T).CommShift ℤ :=
     integralRationalizationShift.{u, v} l Ω E T
-  letI : (rationalization.{u, v} l Ω L T).CommShift ℤ :=
+  let : (rationalization.{u, v} l Ω L T).CommShift ℤ :=
     integralRationalizationShift.{u, v} l Ω L T
-  letI : SI.CommShift ℤ :=
+  let : SI.CommShift ℤ :=
     GeneralAlgebraicallyClosedCoefficients.integralTransitionCommShift l Ω T a b h
-  letI : R.CommShift ℤ :=
+  let : R.CommShift ℤ :=
     GeneralAlgebraicallyClosedCoefficients.transitionCommShift l Ω T a b h
   obtain ⟨eI, heI, hsI⟩ := canonical_integral_scalar_square l Ω a b h T S hS nS
   obtain ⟨eR, heR, hsR⟩ := canonical_stage_scalar_shift l Ω T a b h
-  haveI : eI.hom.CommShift ℤ := hsI
-  haveI : eR.hom.CommShift ℤ := hsR
+  have : eI.hom.CommShift ℤ := hsI
+  have : eR.hom.CommShift ℤ := hsR
   let e : rationalization.{u, v} l Ω E T ⋙ R ≅
       S.functor ⋙ rationalization.{u, v} l Ω L T :=
     Functor.associator IE QE R ≪≫ Functor.isoWhiskerLeft IE eR ≪≫

@@ -24,20 +24,33 @@ import WeilConjectures.CategoryTheory.DerivedCategory.RightDerivedFunctor.Triang
 /-!
 # Coherent compact-support reduction towers
 
-Source: Weil blueprint, `sk-def-sf-operations`, proof of
-`lem-weil-compact-support-representative-independence`, first sentence;
-Stacks Project, Tags 0940, 0941 and 06YY; Bhatt--Scholze, Definition 6.7.6
-(blueprint: lem-weil-compact-support-reduction-tower-functor).
+We construct a coherent exact integral-linear compact-support reduction tower functor.
 
 The target is the derived category of strict towers of modules over the completed
 coefficient sheaf. Evaluation comparisons are natural isomorphisms of functors.
 Every pair of positive levels is constrained by the actual quotient map; index n
 means exponent n+1. The proper image is derived separately after open extension.
+
+## Implementation details
+
+The construction forms the ringed sequence site with quotient restriction maps, whose module
+sheaves are semilinear coefficient systems admitting simultaneous K-injective resolutions.
+Derived pullback along the completed-to-system coefficient morphism gives exact simultaneous
+reduction, computed by `P ⊗ A_n` on a flat-term K-flat resolution. One then applies exact open
+extension levelwise, the right-derived proper direct image of the whole system, and restriction
+of scalars along `B_Y → A_n`. The proper comparison is normalized on K-injective replacements
+without assuming that restriction preserves K-injectives; the open comparison is the identity on
+underlying abelian sheaves. Quotient composition holds on K-flat complexes before localization.
+The derived tower action is induced levelwise, not a scalar action chosen after evaluation.
+
+## References
+
+* [Stacks, Tags 0940, 0941, 06YY]
+* [Bhatt--Scholze, Definition 6.7.6]
 -/
 
 @[expose] public noncomputable section
 set_option autoImplicit false
-set_option linter.style.haveILetI false
 attribute [local irreducible] HasDerivedCategory.standard
 attribute [-instance] WeilConjectures.SemilinearSections.abelianSheafify
   WeilConjectures.SemilinearSections.locallyBijective
@@ -339,7 +352,7 @@ private theorem compactSupportLimitLinear (W : Scheme.{u}) :
     letI := compactSupportScalarLinear l E W
     (lim : (ℕᵒᵖ ⥤ scalarReductionSource l E W) ⥤ scalarReductionSource l E W).Linear
       (Padic.coefficientExtensionIntegers l E) := by
-  letI := compactSupportScalarLinear l E W
+  let := compactSupportScalarLinear l E W
   constructor
   intro M N f a
   apply limit.hom_ext
@@ -411,8 +424,8 @@ private theorem compactSupportSystemPushLinear {X Y : Scheme.{u}} (f : X ⟶ Y) 
       _ _ _ _ _ _
       (ProEtale.VaryingRing.push (compactSupportSystemLevel l E)
         (compactSupportSystemQuotient l E) f) := by
-  letI := compactSupportSequenceLinear l E X
-  letI := compactSupportSequenceLinear l E Y
+  let := compactSupportSequenceLinear l E X
+  let := compactSupportSequenceLinear l E Y
   rw [Functor.linear_iff]
   intro M a
   apply SheafOfModules.hom_ext
@@ -465,44 +478,9 @@ private theorem compactSupportCompletedSquare
 -- Derived functors are used through their comparison lemmas, without unfolding resolutions.
 attribute [local irreducible] Functor.mapDerivedCategory Functor.rightDerivedFunctor
 
--- Preserve the original instance-binder names in the unchanged theorem signature.
-set_option linter.unusedVariables false in
 /-- There is a coherent exact integral-linear compact-support reduction tower functor.
 Its natural evaluation comparisons identify every transition with the canonical
-quotient/direct-image comparison, including adjacent and equal levels.
-Source: blueprint `lem-weil-compact-support-representative-independence`, first
-proof sentence; Stacks Tags 0940, 0941 and 06YY; Bhatt--Scholze, Definition 6.7.6
-(blueprint: lem-weil-compact-support-reduction-tower-functor).
-Proof:
-1. Form the ringed sequence site with quotient restriction maps. Its module sheaves
-are semilinear coefficient systems, and it admits simultaneous K-injective resolutions
-by lem-coef-semilinear-derived-sections, lem-weil-pbc-diagram-site-realization and
-prop-pur-kinjective-resolutions-exist.
-2. Derived pullback along the completed-to-system coefficient morphism gives exact
-simultaneous reduction, computed by P tensor A_n on a flat-term K-flat resolution
-(lem-weil-pbc-ringed-topoi-derived-pullback and lem-pc-kflat-resolution).
-The strict chain maps id tensor q compose for all pairs of coefficient levels.
-3. Apply exact open extension at every level, then the separately right-derived
-proper direct image of the entire system. The geometric clauses of
-lem-coef-semilinear-derived-sections identify its evaluations with Rp_* j_!,
-including on all derived morphisms. They apply to arbitrary semilinear sections.
-4. Restrict every level along B_Y to A_n. The projection compatibility makes the
-transitions B_Y-linear. Exact restriction descends to the derived strict-tower
-category by situation-conventions.
-5. Each factor is triangulated; use lem-pc-right-derived-functor-triangulated and
-lem-weil-pbc-triangulated-functor-composite to obtain the composite shift structure.
-6. Evaluation of the coherent system gives precisely the displayed transition:
-apply compact support to the quotient-induced map and then its canonical scalar
-comparison. The proper comparison is normalized on K-injective replacements by
-lem-weil-proetale-direct-image-restriction-of-scalars, without assuming that
-restriction preserves K-injectives; the open comparison is identity on underlying
-abelian sheaves (lem-sf-compact-support-restriction-of-scalars).
-7. Quotient composition holds on K-flat complexes before localization; the
-coefficient comparison cocycle carries it to every pair m>=n and is natural in K.
-8. Compatible constant sections define the two normalized linear structures.
-All four factors preserve these scalars on complexes and their resolution roofs,
-so their composite is R-linear. The derived tower action is induced levelwise,
-not a scalar action chosen after evaluation. -/
+quotient/direct-image comparison, including adjacent and equal levels. -/
 theorem exists_compactSupportReductionTower
     (K₀ : Type u) [Field K₀] (X Y : Scheme.{u})
     [X.Over (Spec (.of K₀))] [Y.Over (Spec (.of K₀))]
@@ -513,13 +491,14 @@ theorem exists_compactSupportReductionTower
     (_hl : IsUnit (l : K₀)) (c : Compactification f) :
     ∃ (sX : Linear (Padic.coefficientExtensionIntegers l E) (scalarReductionSource l E X))
       (sY : Linear (Padic.coefficientExtensionIntegers l E) (scalarReductionSource l E Y)),
-      (fun [linearX : Linear (Padic.coefficientExtensionIntegers l E) (scalarReductionSource l E X)]
-        [linearY : Linear (Padic.coefficientExtensionIntegers l E) (scalarReductionSource l E Y)] ↦
+      (fun
+        [_linearX : Linear (Padic.coefficientExtensionIntegers l E) (scalarReductionSource l E X)]
+        [_linearY : Linear (Padic.coefficientExtensionIntegers l E) (scalarReductionSource l E Y)] ↦
         IsCompactSupportScalarAction l E X ∧ IsCompactSupportScalarAction l E Y ∧
         ∃ T : DerivedCategory (scalarReductionSource l E X) ⥤
             DerivedCategory (pbcTowers Y (completedIntegralCommRingSheafUnrestricted l E Y)),
           CompactSupportReductionTowerFunctorSpec l E c T)
-        (linearX := sX) (linearY := sY) := by
+        (_linearX := sX) (_linearY := sY) := by
   classical
   let sX := compactSupportScalarLinear l E X
   let sY := compactSupportScalarLinear l E Y
@@ -538,39 +517,39 @@ theorem exists_compactSupportReductionTower
   let T : DerivedCategory (scalarReductionSource l E X) ⥤
       DerivedCategory (pbcTowers Y (completedIntegralCommRingSheafUnrestricted l E Y)) :=
     S.reduction ⋙ J ⋙ G ⋙ U
-  letI : (coefficientSequenceLimit.{u, u} l E X).CommShift ℤ := by
+  let : (coefficientSequenceLimit.{u, u} l E X).CommShift ℤ := by
     unfold coefficientSequenceLimit coefficientConstantTowerLimit
       coefficientSequenceDerivedRestriction
     infer_instance
-  letI : (coefficientSequenceLimit.{u, u} l E X).IsTriangulated := by
+  have : (coefficientSequenceLimit.{u, u} l E X).IsTriangulated := by
     unfold coefficientSequenceLimit coefficientConstantTowerLimit
       coefficientSequenceDerivedRestriction
     infer_instance
-  letI : S.reduction.CommShift ℤ := S.adjunction.leftAdjointCommShift ℤ
-  letI : S.adjunction.CommShift ℤ := S.adjunction.commShift_of_rightAdjoint ℤ
-  letI : S.reduction.IsTriangulated := S.adjunction.isTriangulated_leftAdjoint
-  letI : U.CommShift ℤ := by dsimp [U, coefficientSequenceDerivedRestriction]; infer_instance
-  letI : U.IsTriangulated := by dsimp [U, coefficientSequenceDerivedRestriction]; infer_instance
-  letI : J.CommShift ℤ := by dsimp only [J]; infer_instance
-  letI : G.CommShift ℤ := by dsimp only [G]; infer_instance
-  letI : J.IsTriangulated := by dsimp only [J]; infer_instance
-  letI : G.IsTriangulated := by dsimp only [G]; infer_instance
-  letI : T.CommShift ℤ := by dsimp only [T]; infer_instance
+  let : S.reduction.CommShift ℤ := S.adjunction.leftAdjointCommShift ℤ
+  let : S.adjunction.CommShift ℤ := S.adjunction.commShift_of_rightAdjoint ℤ
+  have : S.reduction.IsTriangulated := S.adjunction.isTriangulated_leftAdjoint
+  let : U.CommShift ℤ := by dsimp [U, coefficientSequenceDerivedRestriction]; infer_instance
+  have : U.IsTriangulated := by dsimp [U, coefficientSequenceDerivedRestriction]; infer_instance
+  let : J.CommShift ℤ := by dsimp only [J]; infer_instance
+  let : G.CommShift ℤ := by dsimp only [G]; infer_instance
+  have : J.IsTriangulated := by dsimp only [J]; infer_instance
+  have : G.IsTriangulated := by dsimp only [G]; infer_instance
+  let : T.CommShift ℤ := by dsimp only [T]; infer_instance
   have : T.IsTriangulated := by dsimp only [T]; infer_instance
   refine ⟨T, ?_, inferInstance, this, ?_⟩
-  · letI := compactSupportSequenceLinear l E X
-    letI := compactSupportSequenceLinear l E c.Z
-    letI := compactSupportSequenceLinear l E Y
+  · let := compactSupportSequenceLinear l E X
+    let := compactSupportSequenceLinear l E c.Z
+    let := compactSupportSequenceLinear l E Y
     have := compactSupportSequenceRestrictionLinear l E X
     have := compactSupportSequenceRestrictionLinear l E Y
     have := compactSupportLimitLinear l E X
     have := compactSupportSystemPushLinear l E c.i
     have := compactSupportSystemPushLinear l E c.g
-    letI : Linear (Padic.coefficientExtensionIntegers l E)
+    let : Linear (Padic.coefficientExtensionIntegers l E)
         (ProEtale.VaryingRing.Modules A q X) := compactSupportSequenceLinear l E X
-    letI : Linear (Padic.coefficientExtensionIntegers l E)
+    let : Linear (Padic.coefficientExtensionIntegers l E)
         (ProEtale.VaryingRing.Modules A q c.Z) := compactSupportSequenceLinear l E c.Z
-    letI : Linear (Padic.coefficientExtensionIntegers l E)
+    let : Linear (Padic.coefficientExtensionIntegers l E)
         (ProEtale.VaryingRing.Modules A q Y) := compactSupportSequenceLinear l E Y
     have : (ProEtale.VaryingRing.pull A q c.i).Linear
         (Padic.coefficientExtensionIntegers l E) :=

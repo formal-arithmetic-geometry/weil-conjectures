@@ -197,15 +197,28 @@ import Mathlib.Algebra.Homology.Functor
 
 /-! # Canonical zero-cycle class in derived global Hom
 
-Source: Stacks Project, Tags 08JA and 079P
-(blueprint: def-coef-hom-zero-cycle-class).
-
 ## Main definitions
 
 - `coefficientGlobalSections`: the recorded total derived section functor.
 - `coefficientHomZeroClass`: the actual zero-cycle class via the derived unit.
 - `coefficientHomZeroEvaluation`: evaluation by the fixed product projections.
 - `coefficientHomZeroEquiv`: the uniquely normalized recorded H⁰ RHom identification.
+
+## Implementation details
+
+For a K-flat `L` and the fixed K-injective replacement `I(M)`, the zero cycles of sections of
+`Hom(L, I(M))` are the chain maps and the boundaries are the null-homotopic maps. The universal
+sections comparison and the Hom localization factorization identify the class of a cycle with
+`Q(f)` followed by the inverse of `Q(M ⟶ I(M))`; K-flat resolutions and localization
+naturality extend this uniquely to all derived inputs. This is the recorded RHom
+global-sections comparison with its representative normalization made explicit, not a second
+cohomology notion.
+
+## References
+
+* [Stacks, Tag 08JA]
+* [Stacks, Tag 079P]
+* [Stacks, Tag 0A8X]
 -/
 
 @[expose] public section
@@ -213,7 +226,6 @@ set_option autoImplicit false
 set_option synthInstance.maxSize 2048
 set_option backward.isDefEq.respectTransparency true
 set_option backward.isDefEq.respectTransparency.types false
-set_option linter.unusedSectionVars false
 universe u c v a b w
 open CategoryTheory CategoryTheory.Limits Opposite
 namespace WeilConjectures
@@ -221,7 +233,6 @@ namespace WeilConjectures
 attribute [local irreducible] homComplexFunctor
 
 /-- Total derived global sections on the original site and coefficient ring.
-Source: Stacks 08JA (blueprint: def-coef-hom-zero-cycle-class).
 This is the derived functor underlying the recorded zeroth hypercohomology. -/
 noncomputable def coefficientGlobalSections
     {C : Type c} [Category.{v} C] (J : GrothendieckTopology C)
@@ -242,8 +253,7 @@ noncomputable def coefficientGlobalSections
     ((sheafCompose J (forget₂ CommRingCat.{max c v u} RingCat.{max c v u})).obj A)))
   F.rightDerivedFunctor
 
-/-- The ordinary global-sections functor, written using Mathlib's module unit.
-Source: Stacks 08JA (blueprint: def-coef-hom-zero-cycle-class). -/
+/-- The ordinary global-sections functor, written using Mathlib's module unit. -/
 noncomputable abbrev coefficientOrdinarySections
     {C : Type c} [Category.{v} C] (J : GrothendieckTopology C)
     [HasSheafify J AddCommGrpCat.{max c v u}]
@@ -253,8 +263,7 @@ noncomputable abbrev coefficientOrdinarySections
     ((sheafCompose J (forget₂ CommRingCat.{max c v u} RingCat.{max c v u})).obj A)))
 
 /-- The universal right-derived comparison on complexes, before inverting it on
-K-injectives. It is used to fix global-section comparisons on simultaneous resolutions.
-Source: Stacks 079P (blueprint: def-coef-hom-zero-cycle-class). -/
+K-injectives. It is used to fix global-section comparisons on simultaneous resolutions. -/
 noncomputable def coefficientRightDerivedComparison
     {A : Type a} {B : Type b} [Category.{v} A] [Abelian A] [Category.{w} B] [Abelian B]
     [HasDerivedCategory A] [HasDerivedCategory B] [Abelian.HasKInjectiveResolutions A]
@@ -266,8 +275,7 @@ noncomputable def coefficientRightDerivedComparison
     F.rightDerivedFunctor.map ((DerivedCategory.quotientCompQhIso _).app K).hom
 
 /-- The canonical site-global-sections comparison, with the Grothendieck instance
-at the correct coefficient universe.
-Source: Stacks 079P, 08JA (blueprint: def-coef-hom-zero-cycle-class). -/
+at the correct coefficient universe. -/
 noncomputable def coefficientSiteSectionsComparison
     {C : Type c} [Category.{v} C] (J : GrothendieckTopology C)
     [HasSheafify J AddCommGrpCat.{max c v u}]
@@ -632,8 +640,7 @@ variable {C : Type c} [Category.{v} C] (J : GrothendieckTopology C)
   [HasDerivedCategory.{w} (SheafOfModules.{max c v u}
     ((sheafCompose J (forget₂ CommRingCat.{max c v u} RingCat.{max c v u})).obj A))]
 
-/-- Ordinary sections of the fixed representative Hom complex.
-Source: Stacks 08JA (blueprint: def-coef-hom-zero-cycle-class). -/
+/-- Ordinary sections of the fixed representative Hom complex. -/
 noncomputable def coefficientHomSectionComplex
     (L M : CochainComplex (SheafOfModules.{max c v u}
       ((sheafCompose J (forget₂ CommRingCat.{max c v u} RingCat.{max c v u})).obj A)) ℤ) :=
@@ -641,8 +648,7 @@ noncomputable def coefficientHomSectionComplex
     (coefficientOrdinarySections.{u, c, v} J A).mapHomologicalComplex (.up ℤ)).obj
       (op L, (coefficientHomResolution.{u, c, v} J A).obj M))
 
-/-- A zero cycle's actual class in the global derived Hom, via the universal derived unit.
-Source: Stacks 08JA (blueprint: def-coef-hom-zero-cycle-class). -/
+/-- A zero cycle's actual class in the global derived Hom, via the universal derived unit. -/
 noncomputable def coefficientHomZeroClass
     (L M : CochainComplex (SheafOfModules.{max c v u}
       ((sheafCompose J (forget₂ CommRingCat.{max c v u} RingCat.{max c v u})).obj A)) ℤ)
@@ -658,8 +664,7 @@ noncomputable def coefficientHomZeroClass
       (HasDerivedCategory.standard _) 0).inv.app _
       (((coefficientHomSectionComplex.{u, c, v} J A L M).homologyπ 0) z))
 
-/-- Evaluate a zero cycle on a local section using the actual product projection.
-Source: Stacks 08JA, 0A8X (blueprint: def-coef-hom-zero-cycle-class). -/
+/-- Evaluate a zero cycle on a local section using the actual product projection. -/
 noncomputable def coefficientHomZeroEvaluation
     (L M : CochainComplex (SheafOfModules.{max c v u}
       ((sheafCompose J (forget₂ CommRingCat.{max c v u} RingCat.{max c v u})).obj A)) ℤ)
@@ -674,12 +679,18 @@ noncomputable def coefficientHomZeroEvaluation
   ((SheafOfModules.homObjSectionsEquiv (R := A) (L.X p) N)
     (h.unitHomEquiv s)).val.app U y
 
+omit [HasDerivedCategory.{w} (SheafOfModules.{max c v u}
+    ((sheafCompose J (forget₂ CommRingCat.{max c v u} RingCat.{max c v u})).obj A))] in
 private theorem zeroGrothendieck : IsGrothendieckAbelian.{max c v u}
     (SheafOfModules.{max c v u}
       ((sheafCompose J (forget₂ CommRingCat.{max c v u} RingCat.{max c v u})).obj A)) :=
   (SheafOfModules.grothendieckAbelian_and_functorial_kInjective_resolutionsOfUniverses.{c, v, u}
     J A).1
 
+omit [HasSheafify J AddCommGrpCat.{max c v u}]
+  [J.WEqualsLocallyBijective AddCommGrpCat.{max c v u}]
+  [HasDerivedCategory.{w} (SheafOfModules.{max c v u}
+    ((sheafCompose J (forget₂ CommRingCat.{max c v u} RingCat.{max c v u})).obj A))] in
 private lemma zeroGlobalComplexIso_f
     (L N : CochainComplex (SheafOfModules.{max c v u}
       ((sheafCompose J (forget₂ CommRingCat.{max c v u} RingCat.{max c v u})).obj A)) ℤ) :
@@ -690,6 +701,10 @@ private lemma zeroGlobalComplexIso_f
 attribute [local irreducible] CategoryTheory.globalComplexIso
 
 set_option backward.isDefEq.respectTransparency false in
+omit [HasSheafify J AddCommGrpCat.{max c v u}]
+  [J.WEqualsLocallyBijective AddCommGrpCat.{max c v u}]
+  [HasDerivedCategory.{w} (SheafOfModules.{max c v u}
+    ((sheafCompose J (forget₂ CommRingCat.{max c v u} RingCat.{max c v u})).obj A))] in
 private lemma zeroGlobalEvalApi
     (L N : CochainComplex (SheafOfModules.{max c v u}
       ((sheafCompose J (forget₂ CommRingCat.{max c v u} RingCat.{max c v u})).obj A)) ℤ)
@@ -716,6 +731,8 @@ private lemma zeroGlobalEvalApi
     (op L, (coefficientHomResolution.{u, c, v} J A).obj M)
 
 set_option backward.isDefEq.respectTransparency false in
+omit [HasDerivedCategory.{w} (SheafOfModules.{max c v u}
+    ((sheafCompose J (forget₂ CommRingCat.{max c v u} RingCat.{max c v u})).obj A))] in
 private lemma zeroGlobalComplexIso_v
     (L M : CochainComplex (SheafOfModules.{max c v u}
       ((sheafCompose J (forget₂ CommRingCat.{max c v u} RingCat.{max c v u})).obj A)) ℤ)
@@ -737,6 +754,8 @@ private lemma zeroGlobalComplexIso_v
     (CochainComplex.HomComplex.leftHomologyData L
       ((coefficientHomResolution.{u, c, v} J A).obj M) 0).cyclesIso
 
+omit [HasDerivedCategory.{w} (SheafOfModules.{max c v u}
+    ((sheafCompose J (forget₂ CommRingCat.{max c v u} RingCat.{max c v u})).obj A))] in
 private lemma zeroCycleCocycle_val
     (L M : CochainComplex (SheafOfModules.{max c v u}
       ((sheafCompose J (forget₂ CommRingCat.{max c v u} RingCat.{max c v u})).obj A)) ℤ)
@@ -753,6 +772,8 @@ private lemma zeroCycleCocycle_val
 
 attribute [local irreducible] zeroCycleCocycle
 
+omit [HasDerivedCategory.{w} (SheafOfModules.{max c v u}
+    ((sheafCompose J (forget₂ CommRingCat.{max c v u} RingCat.{max c v u})).obj A))] in
 private lemma zeroCycleCocycle_homOf
     (L M : CochainComplex (SheafOfModules.{max c v u}
       ((sheafCompose J (forget₂ CommRingCat.{max c v u} RingCat.{max c v u})).obj A)) ℤ)
@@ -767,6 +788,10 @@ private lemma zeroCycleCocycle_homOf
   rw [zeroCycleCocycle_val]
   exact (zeroGlobalComplexIso_v.{u, c, v} J A L M z p U y).trans (hz p U y)
 
+omit [HasSheafify J AddCommGrpCat.{max c v u}]
+  [J.WEqualsLocallyBijective AddCommGrpCat.{max c v u}]
+  [HasDerivedCategory.{w} (SheafOfModules.{max c v u}
+    ((sheafCompose J (forget₂ CommRingCat.{max c v u} RingCat.{max c v u})).obj A))] in
 private lemma zeroGlobalComplexIso_naturality
     {X Y : (CochainComplex (SheafOfModules.{max c v u}
       ((sheafCompose J (forget₂ CommRingCat.{max c v u} RingCat.{max c v u})).obj A)) ℤ)ᵒᵖ ×
@@ -794,6 +819,10 @@ set_option backward.isDefEq.respectTransparency false in
     (CategoryTheory.globalComplexIso.{c, v, u} A)
     (fun {_X _Y} f ↦ zeroGlobalComplexIso_naturality.{u, c, v} J A f)
 
+omit [HasSheafify J AddCommGrpCat.{max c v u}]
+  [J.WEqualsLocallyBijective AddCommGrpCat.{max c v u}]
+  [HasDerivedCategory.{w} (SheafOfModules.{max c v u}
+    ((sheafCompose J (forget₂ CommRingCat.{max c v u} RingCat.{max c v u})).obj A))] in
 private lemma zeroGlobalHomologyNatIso_hom_app (X :
     (CochainComplex (SheafOfModules.{max c v u}
       ((sheafCompose J (forget₂ CommRingCat.{max c v u} RingCat.{max c v u})).obj A)) ℤ)ᵒᵖ ×
@@ -808,6 +837,8 @@ private lemma zeroGlobalHomologyNatIso_hom_app (X :
 
 attribute [local irreducible] zeroGlobalHomologyNatIso
 
+omit [HasDerivedCategory.{w} (SheafOfModules.{max c v u}
+    ((sheafCompose J (forget₂ CommRingCat.{max c v u} RingCat.{max c v u})).obj A))] in
 private lemma zeroGlobalHomologyNatIso_π
     (L M : CochainComplex (SheafOfModules.{max c v u}
       ((sheafCompose J (forget₂ CommRingCat.{max c v u} RingCat.{max c v u})).obj A)) ℤ)
@@ -952,6 +983,8 @@ attribute [local irreducible] zeroSectionsHomologyComparisonNatTrans
     (HomologicalComplex.homologyFunctor AddCommGrpCat.{max c v u} (.up ℤ) 0)
     (zeroGlobalHomologyNatIso.{u, c, v} J A)
 
+omit [HasDerivedCategory.{w} (SheafOfModules.{max c v u}
+    ((sheafCompose J (forget₂ CommRingCat.{max c v u} RingCat.{max c v u})).obj A))] in
 private lemma zeroOrdinaryBifunctorIso_apply (I : K ⥤ K) (X : Kᵒᵖ × K)
     (x : (zeroOrdinaryBifunctor.{u, c, v} J A I).obj X) :
     (zeroOrdinaryBifunctorIso.{u, c, v} J A I).hom.app X x =
@@ -1069,6 +1102,8 @@ private theorem zeroHomSectionsComparison_isIso (I : K ⥤ K)
     (zeroHomSectionsComparisonNatTrans.{u, c, v, w} J A I) _ _
     f hleft hright hγP
 
+omit [HasDerivedCategory.{w} (SheafOfModules.{max c v u}
+    ((sheafCompose J (forget₂ CommRingCat.{max c v u} RingCat.{max c v u})).obj A))] in
 private lemma zeroCycleCocycle_evaluation (L M : K)
     (z : (coefficientHomSectionComplex.{u, c, v} J A L M).cycles 0)
     (p : ℤ) (U : Cᵒᵖ) (y : (L.X p).val.obj U) :
@@ -1082,17 +1117,7 @@ private lemma zeroCycleCocycle_evaluation (L M : K)
 attribute [local irreducible] coefficientHomZeroEvaluation derivedInternalHomOfUniverses
 
 set_option backward.isDefEq.respectTransparency true in
-/-- The H⁰ RHom identification is uniquely fixed by taking a cycle to its chain map.
-Source: Stacks 08JA (blueprint: def-coef-hom-zero-cycle-class).
-Proof: on a K-flat L and the fixed K-injective replacement I(M), sections of Hom(L,I(M))
-have zero cycles the chain maps and boundaries the null-homotopic maps. The universal
-sections comparison and the actual Hom localization factorization give the displayed
-class. Send it to Q(f) followed by the inverse of Q(M to I(M)). K-injectivity gives an
-additive bijection. K-flat resolutions and localization naturality extend it uniquely to
-all derived inputs, independently of the chosen resolution. Every cycle determines one
-chain map by the product projections, and every derived morphism has such a representative;
-these facts also prove uniqueness. This is the recorded rhom-global-sections comparison
-with its representative normalization made explicit, not a second cohomology notion. -/
+/-- The H⁰ RHom identification is uniquely fixed by taking a cycle to its chain map. -/
 theorem coefficientHomZeroEquiv_exists :
     ∃! e : ∀ P Q : DerivedCategory (SheafOfModules.{max c v u}
         ((sheafCompose J (forget₂ CommRingCat.{max c v u} RingCat.{max c v u})).obj A)),
@@ -1292,8 +1317,7 @@ theorem coefficientHomZeroEquiv_exists :
       exact ⟨Q.objPreimage P, ⟨Q.objObjPreimageIso P⟩⟩
     · exact hbase
 
-/-- The uniquely normalized version of the recorded H⁰ RHom equivalence.
-Source: Stacks 08JA (blueprint: def-coef-hom-zero-cycle-class). -/
+/-- The uniquely normalized version of the recorded H⁰ RHom equivalence. -/
 noncomputable def coefficientHomZeroEquiv :=
   (coefficientHomZeroEquiv_exists.{u, c, v, w} J A).choose
 

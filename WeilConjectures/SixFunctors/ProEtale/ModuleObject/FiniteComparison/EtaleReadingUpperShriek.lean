@@ -102,9 +102,7 @@ noncomputable def finiteEtaleReadingLowerShriekIso (p : X ⟶ Y) [IsProper p.lef
 variable (X) in
 /-- **The étale reading lands in objects of étale origin** on `X`: for every bounded constructible
 condensed `𝒪_E ⧸ ℓⁿ`-complex `M`, the pro-étale complex `Φ(M)` is bounded constructible of étale
-origin, i.e. isomorphic to `ν^* M₀` for a bounded constructible étale complex `M₀`. (Blueprint
-`definition-constructible-sheaves`: for finite `Λ = A_{E,n}` the comparison `ν^*` identifies the
-étale and pro-étale constructible categories; with `theorem-comparison-constructible-sheaves`.) -/
+origin, i.e. isomorphic to `ν^* M₀` for a bounded constructible étale complex `M₀`. -/
 def EtaleOriginReading : Prop :=
   ∀ M : Dᵇc(X.left)⟦Profinite.integersModPowRingObj ℓ E n⟧,
     AlgebraicGeometry.ProEtale.DerivedCategory.boundedConstructible
@@ -144,6 +142,7 @@ noncomputable def finiteEtaleReadingFullyFaithful (hX : EtaleOriginReading ℓ E
       (hX M)
 
 variable {ℓ E n} in
+omit [Fact (ringChar k).Prime] in
 /-- **The finite-coefficient comparison for `p^!`** (proper `p`), assuming that the étale
 reading lands in objects of étale origin on `X` and `Y`, and that the étale `Rp^!` of the étale
 reading of a bounded constructible condensed complex on `Y` lies in the essential image of the
@@ -202,8 +201,7 @@ instance hasInvertibleExponent_integersModPowCoeff :
 variable (X) in
 /-- **Constructible étale complexes are read from bounded constructible condensed ones** on `X`:
 for a bounded constructible étale complex `N`, the condensed `𝒪_E ⧸ ℓⁿ`-complex `Φ⁻¹ (ν^* N)` is
-bounded constructible. (Blueprint `definition-constructible-sheaves`, the converse of
-`ProEtale.CondensedRing.EtaleOriginReading`.) -/
+bounded constructible. This is the converse of `ProEtale.CondensedRing.EtaleOriginReading`. -/
 def BoundedConstructibleOfEtale : Prop :=
   ∀ N, Etale.DerivedCategory.boundedConstructible
       (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)) X.left N →

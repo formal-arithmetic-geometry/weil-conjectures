@@ -14,6 +14,8 @@ public import Mathlib.CategoryTheory.NatIso
   natural isomorphism is the component of its inverse.
 - `CategoryTheory.comp_comp_eq_comp_of_comp_eq`: the cancellation `a ≫ b ≫ c' = a ≫ a'` for
   `a ≫ b = c` and right inverses `c'`, `a'` of `c`, `a`.
+- `CategoryTheory.Functor.map_inv_app_comp_map_hom_app`: the images under a functor of the
+  components of the inverse and the hom of a natural isomorphism cancel.
 -/
 
 @[expose] public section
@@ -32,5 +34,12 @@ lemma comp_comp_eq_comp_of_comp_eq {𝒜 : Type*} [Category* 𝒜] {X Y Z : 𝒜
     (a' : Y ⟶ X) (b : Y ⟶ Z) (c : X ⟶ Z) (c' : Z ⟶ X) (hb : a ≫ b = c) (hc : c ≫ c' = 𝟙 X)
     (ha : a ≫ a' = 𝟙 X) : a ≫ b ≫ c' = a ≫ a' := by
   rw [← Category.assoc, hb, hc, ha]
+
+/-- The image under a functor of the inverse and the hom of a natural isomorphism cancel. -/
+@[reassoc]
+lemma Functor.map_inv_app_comp_map_hom_app {C D E : Type*} [Category* C] [Category* D]
+    [Category* E] {F G : C ⥤ D} (e : F ≅ G) (H : D ⥤ E) (c : C) :
+    H.map (e.inv.app c) ≫ H.map (e.hom.app c) = 𝟙 _ := by
+  rw [← H.map_comp, Iso.inv_hom_id_app, H.map_id]
 
 end CategoryTheory

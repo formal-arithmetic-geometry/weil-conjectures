@@ -387,6 +387,7 @@ abbrev pbcStageLocalization (E : Padic.FiniteCoefficientFields l Ω) :=
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem pbcStageCoefficientMap_eq (h : E ≤ F) :
     pbcCompletedScalarMap l Ω T h =
       pbcScalarCoefficientMap l (pbcFiniteField.{u} l Ω E) (pbcFiniteField.{u} l Ω F)
@@ -424,6 +425,7 @@ private theorem pbcStageCoefficientMap_eq (h : E ≤ F) :
     exact (pbcScalarCoefficientMap_exists l (pbcFiniteField.{u} l Ω E)
       (pbcFiniteField.{u} l Ω F) (pbcFiniteFieldInclusion l Ω h) T).exists.choose_spec n
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 /-- Finite coefficient extension preserves the three defining integral conditions. -/
 theorem pbcAmbientScalarExtension_preserves (h : E ≤ F)
     [IsNoetherian T] (_hdim : ∃ m : ℕ, topologicalKrullDim T ≤ m)
@@ -466,6 +468,7 @@ private theorem pbcStageLocalization_isLocalization (E : Padic.FiniteCoefficient
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem pbcIntegralScalarExtension_eq (h : E ≤ F) :
     pbcIntegralScalarExtension l Ω T hdim hl h =
       pbcEmbeddingIntegralTensor l (pbcFiniteField.{u} l Ω E) (pbcFiniteField.{u} l Ω F)
@@ -499,6 +502,7 @@ private theorem pbcStageFunctor_ext
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
 attribute [-instance] ULift.module in
+omit [IsAlgClosure ℚ_[l] Ω] in
 /-- Integral tensor extension has a unique factorization through raw localization.
 The equality fixes objects as well as integral morphisms; inverses of uniformizer
 multiples then fix every fraction. No arbitrary functor is chosen. -/
@@ -538,7 +542,7 @@ def pbcScalarExtension (h : E ≤ F) :
     exact if e : E = F then e ▸ 𝟭 _ else
       (pbcRationalScalarExtension_exists l Ω T hdim hl h).exists.choose
 
-set_option linter.unusedSectionVars false in
+omit [IsAlgClosure ℚ_[l] Ω] [IsNoetherian T] in
 /-- Coefficient maps compose exactly, including repeated fields. -/
 theorem pbcCompletedScalarMap_comp (h : E ≤ F) (k : F ≤ G) :
     pbcCompletedScalarMap l Ω T h ≫ pbcCompletedScalarMap l Ω T k =
@@ -590,7 +594,7 @@ theorem pbcCompletedScalarMap_comp (h : E ≤ F) (k : F ≤ G) :
   · exact (pbcCompletedScalarMap_exists l Ω T (h.trans k)).exists.choose_spec
 
 set_option backward.isDefEq.respectTransparency false in
-omit [IsNoetherian T] in
+omit [IsAlgClosure ℚ_[l] Ω] [IsNoetherian T] in
 private theorem pbcCompletedScalarMap_id (E : Padic.FiniteCoefficientFields l Ω) :
     pbcCompletedScalarMap l Ω T (le_refl E) = 𝟙 _ := by
   have hi : pbcIntegerInclusion.{u} l Ω (le_refl E) = RingHom.id _ := by
@@ -632,7 +636,7 @@ private theorem pbcTensorSection_smul
   simpa only [mul_one] using completedTensor_smul T φ M U r 1 x
 
 set_option backward.isDefEq.respectTransparency false in
-set_option linter.unusedSectionVars false in
+omit [IsAlgClosure ℚ_[l] Ω] [IsNoetherian T] in
 /-- The tensor unit comparison is fixed on sheafified pure tensors. -/
 theorem pbcOrdinaryScalarUnit_exists (E : Padic.FiniteCoefficientFields l Ω) :
     ∃! e : pbcExtend (pbcCompletedScalarMap l Ω T (le_refl E)) ≅
@@ -709,6 +713,7 @@ private def pbcDerivedScalarUnit (E : Padic.FiniteCoefficientFields l Ω) :
       (pbcModules T (pbcAdicCompletion T (pbcStageDatum.{u} l Ω E))) (.up ℤ))
     (pbcHomotopyScalarUnitQ l Ω T E)
 
+omit [IsAlgClosure ℚ_[l] Ω] [IsNoetherian T] in
 private theorem pbcDerivedScalarUnit_homotopy (E : Padic.FiniteCoefficientFields l Ω)
     (H : HomotopyCategory
       (pbcModules T (pbcAdicCompletion T (pbcStageDatum.{u} l Ω E))) (.up ℤ)) :
@@ -733,6 +738,7 @@ private theorem pbcDerivedScalarUnit_homotopy (E : Padic.FiniteCoefficientFields
       (DerivedCategory.Qh.map ((pbcHomotopyScalarUnit l Ω T E).hom.app H) ≫ 𝟙 _) at h
   simpa only [Category.comp_id] using h
 
+omit [IsAlgClosure ℚ_[l] Ω] [IsNoetherian T] in
 /-- The derived tensor unit is uniquely fixed by its universal counit on complexes. -/
 theorem pbcAmbientScalarUnit_exists (E : Padic.FiniteCoefficientFields l Ω) :
     ∃! e : pbcAmbientScalarExtension l Ω T (le_refl E) ≅
@@ -892,6 +898,7 @@ private theorem pbcAdjunction_complexTranspose
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+omit [IsAlgClosure ℚ_[l] Ω] [IsNoetherian T] in
 private theorem pbcAmbientScalarUnit_mate (E : Padic.FiniteCoefficientFields l Ω) :
     pbcAmbientScalarUnit l Ω T E =
       Adjunction.leftAdjointIdIso
@@ -956,6 +963,7 @@ private theorem pbcAmbientScalarUnit_mate (E : Padic.FiniteCoefficientFields l �
   rw [hv, Category.comp_id] at h
   exact h
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 /-- The integral tensor unit is the restriction of the canonical ambient one. -/
 theorem pbcIntegralScalarUnit_exists (E : Padic.FiniteCoefficientFields l Ω) :
     ∃! e : pbcIntegralScalarExtension l Ω T hdim hl (le_refl E) ≅
@@ -986,6 +994,7 @@ def pbcIntegralScalarUnit (E : Padic.FiniteCoefficientFields l Ω) :
         𝟭 (pbcIntegralStage l Ω T E) :=
   (pbcIntegralScalarUnit_exists l Ω T hdim hl E).exists.choose
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 /-- The integral/rational comparison is fixed by the tensor unit at equal fields
 and the unique localization factorization at distinct fields. -/
 theorem pbcScalarIntegralComparison_exists (h : E ≤ F) :
@@ -1046,6 +1055,7 @@ def pbcAmbientScalarAssociator (h : E ≤ F) (k : F ≤ G) :
       (pbcCompletedScalarMap l Ω T k) (pbcCompletedScalarMap l Ω T (h.trans k))
       (pbcCompletedScalarMap_comp l Ω T h k))
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 /-- Restriction of the canonical ambient associator to the full integral subcategories. -/
 theorem pbcIntegralScalarAssociator_exists (h : E ≤ F) (k : F ≤ G) :
     ∃! e : pbcIntegralScalarExtension l Ω T hdim hl h ⋙
@@ -1081,6 +1091,7 @@ def pbcIntegralScalarAssociator (h : E ≤ F) (k : F ≤ G) :
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+omit [IsAlgClosure ℚ_[l] Ω] [IsNoetherian T] in
 private theorem pbcDerivedRestriction_leftUnit (h : E ≤ F) :
     pbcDerivedRestrictComp (pbcCompletedScalarMap l Ω T (le_refl E))
         (pbcCompletedScalarMap l Ω T h) (pbcCompletedScalarMap l Ω T h)
@@ -1127,6 +1138,7 @@ private theorem pbcDerivedRestriction_leftUnit (h : E ≤ F) :
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+omit [IsAlgClosure ℚ_[l] Ω] [IsNoetherian T] in
 private theorem pbcDerivedRestriction_rightUnit (h : E ≤ F) :
     pbcDerivedRestrictComp (pbcCompletedScalarMap l Ω T h)
         (pbcCompletedScalarMap l Ω T (le_refl F)) (pbcCompletedScalarMap l Ω T h)
@@ -1174,6 +1186,7 @@ private theorem pbcDerivedRestriction_rightUnit (h : E ≤ F) :
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+omit [IsAlgClosure ℚ_[l] Ω] [IsNoetherian T] in
 private theorem pbcAmbientAssociator_leftUnit (h : E ≤ F) (K : pbcAmbientStage l Ω T E) :
     (pbcAmbientScalarAssociator l Ω T (le_refl E) h).hom.app K =
       (pbcAmbientScalarExtension l Ω T h).map ((pbcAmbientScalarUnit l Ω T E).hom.app K) := by
@@ -1190,6 +1203,7 @@ private theorem pbcAmbientAssociator_leftUnit (h : E ≤ F) (K : pbcAmbientStage
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+omit [IsAlgClosure ℚ_[l] Ω] [IsNoetherian T] in
 private theorem pbcAmbientAssociator_rightUnit (h : E ≤ F) (K : pbcAmbientStage l Ω T E) :
     (pbcAmbientScalarAssociator l Ω T h (le_refl F)).hom.app K =
       (pbcAmbientScalarUnit l Ω T F).hom.app ((pbcAmbientScalarExtension l Ω T h).obj K) := by
@@ -1206,6 +1220,7 @@ private theorem pbcAmbientAssociator_rightUnit (h : E ≤ F) (K : pbcAmbientStag
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+omit [IsAlgClosure ℚ_[l] Ω] [IsNoetherian T] in
 private theorem pbcAmbientScalarAssociator_cocycle
     {H : Padic.FiniteCoefficientFields l Ω} (h : E ≤ F) (k : F ≤ G) (j : G ≤ H)
     (K : pbcAmbientStage l Ω T E) :
@@ -1255,6 +1270,7 @@ private theorem pbcAmbientScalarAssociator_cocycle
     Functor.isoWhiskerRight_hom, Functor.whiskerRight_app,
     Functor.associator_inv_app, Category.id_comp] using hx.symm
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem pbcIntegralScalarAssociator_hom (h : E ≤ F) (k : F ≤ G)
     (K : pbcIntegralStage l Ω T E) :
     ((pbcIntegralScalarAssociator l Ω T hdim hl h k).hom.app K).hom =
@@ -1262,6 +1278,7 @@ private theorem pbcIntegralScalarAssociator_hom (h : E ≤ F) (k : F ≤ G)
   exact congrArg (fun η ↦ η.app K)
     (pbcIntegralScalarAssociator_exists l Ω T hdim hl h k).exists.choose_spec
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem pbcIntegralScalarUnit_hom (E : Padic.FiniteCoefficientFields l Ω)
     (K : pbcIntegralStage l Ω T E) :
     ((pbcIntegralScalarUnit l Ω T hdim hl E).hom.app K).hom =
@@ -1271,6 +1288,7 @@ private theorem pbcIntegralScalarUnit_hom (E : Padic.FiniteCoefficientFields l �
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem pbcIntegralAssociator_leftUnit (h : E ≤ F)
     (K : pbcIntegralStage l Ω T E) :
     (pbcIntegralScalarAssociator l Ω T hdim hl (le_refl E) h).hom.app K =
@@ -1284,6 +1302,7 @@ private theorem pbcIntegralAssociator_leftUnit (h : E ≤ F)
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem pbcIntegralAssociator_rightUnit (h : E ≤ F)
     (K : pbcIntegralStage l Ω T E) :
     (pbcIntegralScalarAssociator l Ω T hdim hl h (le_refl F)).hom.app K =
@@ -1293,6 +1312,7 @@ private theorem pbcIntegralAssociator_rightUnit (h : E ≤ F)
   erw [pbcIntegralScalarAssociator_hom, pbcIntegralScalarUnit_hom]
   exact pbcAmbientAssociator_rightUnit l Ω T h K.obj
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem pbcIntegralScalarAssociator_cocycle
     {H : Padic.FiniteCoefficientFields l Ω} (h : E ≤ F) (k : F ≤ G) (j : G ≤ H)
     (K : pbcIntegralStage l Ω T E) :
@@ -1308,6 +1328,7 @@ private theorem pbcIntegralScalarAssociator_cocycle
   simp only [ObjectProperty.FullSubcategory.comp_hom, pbcIntegralScalarAssociator_hom]
   exact pbcAmbientScalarAssociator_cocycle l Ω T h k j K.obj
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 /-- The rational associator is uniquely determined on the unchanged integral objects. -/
 theorem pbcScalarAssociator_exists (h : E ≤ F) (k : F ≤ G) :
     ∃! e : pbcScalarExtension l Ω T hdim hl h ⋙
@@ -1374,6 +1395,7 @@ def pbcScalarAssociator (h : E ≤ F) (k : F ≤ G) :
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem pbcScalarAssociator_normalization (h : E ≤ F) (k : F ≤ G)
     (K : pbcIntegralStage l Ω T E) :
     (pbcScalarAssociator l Ω T hdim hl h k).hom.app
@@ -1394,6 +1416,7 @@ private theorem pbcScalarAssociator_normalization (h : E ≤ F) (k : F ≤ G)
 attribute [local irreducible] pbcScalarIntegralComparison pbcScalarAssociator
   pbcIntegralScalarAssociator
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 /-- The tensor associators satisfy the pentagon in component form. -/
 theorem pbcScalarAssociator_cocycle {H : Padic.FiniteCoefficientFields l Ω}
     (h : E ≤ F) (k : F ≤ G) (j : G ≤ H)
@@ -1439,6 +1462,7 @@ private theorem pbcTransportIso_heq {C D : Type*} [Category* C] [Category* D]
   subst B
   simp
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem pbcScalarIntegralComparison_refl
     (E : Padic.FiniteCoefficientFields l Ω)
     (hs : pbcScalarExtension l Ω T hdim hl (le_refl E) = 𝟭 _) :
@@ -1456,6 +1480,7 @@ private theorem pbcScalarIntegralComparison_refl
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem pbcScalarAssociator_leftUnit (h : E ≤ F)
     (hs : pbcScalarExtension l Ω T hdim hl (le_refl E) = 𝟭 _) :
     pbcScalarAssociator l Ω T hdim hl (le_refl E) h =
@@ -1490,6 +1515,7 @@ private theorem pbcScalarAssociator_leftUnit (h : E ≤ F)
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem pbcScalarAssociator_rightUnit (h : E ≤ F)
     (hs : pbcScalarExtension l Ω T hdim hl (le_refl F) = 𝟭 _) :
     pbcScalarAssociator l Ω T hdim hl h (le_refl F) =
@@ -1515,6 +1541,7 @@ private theorem pbcScalarAssociator_rightUnit (h : E ≤ F)
     ((pbcScalarIntegralComparison l Ω T hdim hl h).hom.app K)
   simpa only [eqToIso.hom, eqToHom_app, Functor.id_map] using hn.symm
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 /-- Normalized tensor identities give the literal identity transitions and unit associators. -/
 theorem pbcScalarSystem_units (h : E ≤ F) :
     pbcScalarExtension l Ω T hdim hl (le_refl E) = 𝟭 _ ∧
@@ -1535,6 +1562,7 @@ theorem pbcScalarSystem_units (h : E ≤ F) :
       (pbcTransportIso_heq
         (congrArg (fun B ↦ pbcScalarExtension l Ω T hdim hl h ⋙ B) hsF) _)
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 /-- Rationalized tensor extension is additive. -/
 @[instance] theorem pbcScalarExtension_additive (h : E ≤ F) :
     (pbcScalarExtension l Ω T hdim hl h).Additive := by

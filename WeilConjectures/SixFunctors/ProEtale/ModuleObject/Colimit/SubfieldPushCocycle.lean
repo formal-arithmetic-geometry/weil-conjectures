@@ -171,6 +171,7 @@ variable {k : Type u} [Field k] [Fact (ringChar k).Prime] [Fact (ringChar k ≠ 
   [QuasiCompact Y.hom] [IsSeparated Y.hom]
   (g : Z ⟶ Y) [IsProper g.left]
 
+omit [Fact (Nat.Prime (ringChar k))] in
 /-- **The cocycle condition for (Push)**: the (Push) isomorphisms
 `α_E : Rg_*^E ⋙ T_{E,Ω} ≅ T_{E,Ω} ⋙ Rg_*^{ℚ̄_ℓ}` for a proper `g` are compatible with the (Push)
 isomorphisms `Rg_*^E ⋙ T_{E,F} ≅ T_{E,F} ⋙ Rg_*^F` between finite subextensions and with the

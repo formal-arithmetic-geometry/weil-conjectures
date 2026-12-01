@@ -8,7 +8,14 @@ module
 public import WeilConjectures.SixFunctors.LocallyFiniteAdicCompactSupport.NativeIntegralScalarBoundaryConditions
 public import WeilConjectures.SixFunctors.LocallyFiniteAdicCompactSupport.NativeCompactSupportScalarTransitions
 
-/-! # Integral scalar-mate steps for native compact support -/
+import WeilConjectures.SixFunctors.LocallyFiniteAdicCompactSupport.NativeIntegralSourceBoundarySteps
+
+/-! # Integral scalar-mate steps for native compact support
+
+## References
+
+* [Bhatt--Scholze, Proposition 6.8.14 and Remark 6.8.15]
+-/
 
 @[expose] public noncomputable section
 set_option autoImplicit false
@@ -38,30 +45,47 @@ variable (D : FiniteFieldDatum.{u}) (hl : l ≠ D.p)
   (P : CoefficientConstruction l (ULift.{u} (PadicAlgCl l)) D hl (f := f))
   (c : Compactification f)
 
-/-- The initial three-arrow boundary respects a completed finite coefficient change.
-Source: Bhatt--Scholze, Proposition 6.8.14 and Remark 6.8.15; the initial-boundary
-part of the integral numerator calculation.
+private theorem transition_assembly {𝒞 : Type*} [Category 𝒞]
+    {A₀ A₁ A₂ A₃ B₀ B₁ B₂ C₀ C₁ C₂ C₃ C₄ D₀ D₁ D₂ D₃ D₄ E₂ E₃ Q P' : 𝒞}
+    (S₀ : A₀ ⟶ A₂) (bE : A₂ ⟶ A₃) (bi : B₀ ⟶ B₁) (sST : B₁ ⟶ B₂)
+    (s : A₀ ⟶ A₁) (b : A₁ ⟶ A₂) (hB : S₀ = s ≫ b)
+    (a₁ : C₀ ⟶ C₁) (n₁ : C₁ ⟶ C₂) (t₁ : C₂ ⟶ C₃) (ai : C₃ ⟶ C₄)
+    (hS : ArrowHEq s (a₁ ≫ n₁ ≫ t₁ ≫ ai))
+    (b' : D₀ ⟶ D₁) (hb : ArrowHEq b b')
+    (αt : D₁ ⟶ D₂) (αs : D₀ ⟶ D₃) (x : D₃ ⟶ D₂) (hNat : b' ≫ αt = αs ≫ x)
+    (y : D₂ ⟶ D₄) (hbE : ArrowHEq bE (αt ≫ y))
+    (ai' : D₃ ⟶ D₀) (hai : ArrowHEq ai ai') (hInv : ai' ≫ αs = 𝟙 D₃)
+    (t₁' : E₂ ⟶ E₃) (ht : ArrowHEq t₁ t₁') (x' : E₃ ⟶ D₂) (hx : ArrowHEq x x')
+    (e : E₂ ⟶ Q) (z : Q ⟶ D₄) (hcore : t₁' ≫ x' ≫ y = e ≫ z)
+    (n₁' : C₁ ⟶ E₂) (hn : ArrowHEq n₁ n₁') (fi : C₁ ⟶ P') (n₂ : P' ⟶ Q)
+    (hnat : n₁' ≫ e = fi ≫ n₂) (hbi : ArrowHEq bi (a₁ ≫ fi))
+    (hsST : ArrowHEq (n₂ ≫ z) sST) :
+    ArrowHEq (S₀ ≫ bE) (bi ≫ sST) := by
+  obtain ⟨h₁, h₂, hS⟩ := hS
+  cases h₁; cases h₂; cases eq_of_heq hS
+  obtain ⟨h₁, h₂, hb⟩ := hb
+  cases h₁; cases h₂; cases eq_of_heq hb
+  obtain ⟨h₁, h₂, hbE⟩ := hbE
+  cases h₁; cases h₂; cases eq_of_heq hbE
+  obtain ⟨h₁, h₂, hai⟩ := hai
+  cases h₁; cases h₂; cases eq_of_heq hai
+  obtain ⟨h₁, h₂, ht⟩ := ht
+  cases h₁; cases h₂; cases eq_of_heq ht
+  obtain ⟨h₁, h₂, hx⟩ := hx
+  cases h₁; cases h₂; cases eq_of_heq hx
+  obtain ⟨h₁, h₂, hn⟩ := hn
+  cases h₁; cases h₂; cases eq_of_heq hn
+  obtain ⟨h₁, h₂, hbi⟩ := hbi
+  cases h₁; cases h₂; cases eq_of_heq hbi
+  obtain ⟨h₁, h₂, hsST⟩ := hsST
+  cases h₁; cases h₂; cases eq_of_heq hsST
+  subst hB
+  refine ⟨rfl, rfl, heq_of_eq ?_⟩
+  simp only [Category.assoc]
+  rw [reassoc_of% hNat, reassoc_of% hInv, hcore, reassoc_of% hnat]
 
-Proof: first use `P.localizationIdentity` and
-`P.fields.rationalization_normalized` to identify the recorded rationalLeft arrow
-with localization of integralLeft. Naturality of the target integral realization
-and `P.ring.integralLeft_normalized` then identify each boundary with that integral
-realization followed by extension of the recorded ordinary left realization.
-Express the stage transition by `stage.system.β h`. Its scalar normalization and
-`P.fields.rational_normalized` give the localized integral comparison. The target
-realization's `common_field` equation gives its balanced scalar associator and
-completion map. Naturality of the target integral realization moves the localized
-integral comparison into the ordinary derived category. Apply
-`P.ring.comparison_normalized` and replace ordinary scalar realization by its
-prescribed balanced tensor map using `integralScalar_normalized`. Cancel the adjacent
-realization isomorphisms. The resulting composite consists of
-the completed proper/open scalar mate and compact support of the completion map.
-Naturality of the balanced scalar associator moves the ordinary left realization
-past it, giving exactly bi followed by `supportScalarTransition`.
-This calculation uses only the initial three arrows; it contains neither the native
-scalar mate nor the final source-realization boundary. Identity field changes use
-the same normalized tensor unit, so the argument includes `i = E`.
-(blueprint: lem-sf-native-integral-source-boundary-transition). -/
+/-- The initial three-arrow boundary respects a completed finite coefficient change: it
+intertwines the stage transition with `supportScalarTransition`. -/
 theorem integralSourceBoundary_transition [G : NativeGeometry.{u} l]
     (target : Realization l Y) (stage : StageAction l D hl P c)
     (i E : Index l (PadicAlgCl l)) (h : i ≤ E)
@@ -97,6 +121,21 @@ theorem integralSourceBoundary_transition [G : NativeGeometry.{u} l]
               (GeneralAlgebraicallyClosedCoefficients.stageSystem l (PadicAlgCl l) X)
               ⟨i, (rationalization.{u, u} l (ULift.{u} (PadicAlgCl l)) (finiteField l i) X).obj K⟩
               h).hom)) ≫ bE)
-      (bi ≫ supportScalarTransition l c target i E h K.obj) := by sorry
+      (bi ≫ supportScalarTransition l c target i E h K.obj) :=
+  transition_assembly _ _ _ _ _ _
+    (stageAction_map_isoToStage l D hl P c target stage i E h _) _ _ _ _
+    (stageAction_commonField l D hl P c target stage i E h K) _
+    (stageAction_beta_realized l D hl P c target stage i E h K) _ _ _
+    (integral_naturality_comparison l D hl P c target i E h K) _
+    ((integralSourceBoundary_formula l D hl P c target E KE bE hbE).trans
+      (canonicalSource_scalar_arrowHEq l D hl P c target i E h K KE hKE)) _
+    (integral_inv_transition_arrowHEq l D hl P c target i E h K)
+    ((target.integral E).inv_hom_id_app _) _
+    (completedTensor_realized_arrowHEq l D hl P c target i E h K) _
+    ⟨rfl, rfl, heq_of_eq (integralComparison_inclusion_realized l D hl P c target i E h K)⟩
+    _ _ (extended_integralComparison_core l D hl P c target i E h K) _ (ArrowHEq.refl _) _ _
+    (normalization_naturality_change l D hl P c target i E h K)
+    (integralSourceBoundary_formula l D hl P c target i K bi hbi)
+    (supportScalarTransition_arrowHEq l D hl P c target i E h K)
 
 end WeilConjectures.LocallyFiniteAdicCompactSupport

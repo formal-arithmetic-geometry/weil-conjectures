@@ -17,8 +17,9 @@ set_option linter.privateModule false
 
 /-! # Scalar normalization of the strict finite reduction tower
 
-Source: Stacks, Tags 03EK, 06YT and 06YU.
-(blueprint: lem-a1-finite-reduction-scalar-normalization)
+## References
+
+* Stacks Project, Tags 03EK, 06YT and 06YU
 -/
 
 @[expose] public noncomputable section
@@ -31,8 +32,6 @@ attribute [-instance] CategoryTheory.GrothendieckTopology.hasSheafify_of_essenti
 attribute [local irreducible] CategoryTheory.constantSheaf HasDerivedCategory.standard
   WeilConjectures.tensorScalarLevelIso
   WeilConjectures.completedIntegralCoefficientSheafUnrestricted
-  WeilConjectures.unrestrictedIntegralReductionExistence
-  WeilConjectures.IntegralOnSlice.reductionWitness
 attribute [local implicit_reducible] SheafOfModules.KFlatTotalTensorModel.monoidal
   SheafOfModules.KFlatTotalTensorModel.tensor
   WeilConjectures.completedIntegralCommRingSheafUnrestricted

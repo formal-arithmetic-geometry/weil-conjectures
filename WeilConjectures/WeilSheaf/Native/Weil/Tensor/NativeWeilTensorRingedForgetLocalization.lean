@@ -11,7 +11,9 @@ import WeilConjectures.CategoryTheory.SixFunctors.TransportedTensorComparison
 
 /-! # Localization of the signed native forgetting associator square
 
-Source: Stacks 0FPQ, 06YU, 0FPT; naturality of localization factors.
+## References
+
+* Stacks Project, Tags 0FPQ, 06YU and 0FPT.
 -/
 
 @[expose] public noncomputable section
@@ -19,7 +21,6 @@ set_option autoImplicit false
 set_option synthInstance.maxSize 4096
 set_option Elab.async false
 set_option cleanup.letToHave false
-set_option linter.style.haveILetI false
 universe u
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory Opposite WeilConjectures
 namespace AlgebraicGeometry.ProEtaleWeilSheaf
@@ -32,13 +33,7 @@ attribute [local irreducible] Functor.mapDerivedCategory Functor.mapDerivedCateg
   SheafOfModules.monoidalCategory
 
 -- Keep the concrete total and localization constructions folded when applying naturality.
-/-- The signed chain associator square commutes after exact forgetting and localization.
-Source: Stacks 0FPQ, 06YU, 0FPT
-(blueprint: lem-sf-native-weil-ringed-forget-localization).
-
-Proof: apply naturality of the exact-forgetting localization factor to the
-native chain associator, then map the signed chain equality into the ordinary
-derived category. Functoriality gives precisely the displayed square. -/
+/-- The signed chain associator square commutes after exact forgetting and localization. -/
 theorem nativeRingedAssociatorComplex_forget_localization
     (k₀ : Type u) [Field k₀] [Finite k₀] (l : ℕ) [Fact l.Prime]
     [Fact (ringChar k₀ ≠ l)] (X : Scheme.{u})
@@ -120,10 +115,10 @@ theorem nativeRingedAssociatorComplex_forget_localization
       (ε.hom.app (nativeTensorComplex T pq N) ≫ qA.map leftTotal.hom) ≫
         qA.map (mC.associator (V.obj P) (V.obj Q) (V.obj N)).hom := by
   classical
-  letI mC : MonoidalCategory (CochainComplex (ProEtale.AdicSheaf l
+  let mC : MonoidalCategory (CochainComplex (ProEtale.AdicSheaf l
     (X ↘ Spec (CommRingCat.of k₀)).geometricFiber) ℤ) :=
     Mod.monoidalCategoryCochainComplex
-  letI := mC.toMonoidalCategoryStruct
+  let := mC.toMonoidalCategoryStruct
   intro κ hκ P Q N
   let U := Endofunctor.IsoAlgebra.forget (WeilSheaf.frobeniusPullback k₀ l X)
   let V := U.mapHomologicalComplex (.up ℤ)

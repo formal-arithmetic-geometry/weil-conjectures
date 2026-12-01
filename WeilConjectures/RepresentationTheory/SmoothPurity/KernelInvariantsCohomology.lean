@@ -17,9 +17,8 @@ import WeilConjectures.CategoryTheory.Abelian.RightDerived.Comp
 /-!
 # Exact kernel invariants and comparison of continuous cohomology
 
-Source: blueprint main-20261015, `lem-exc-dvr-galois.proof.md`, third paragraph;
-DAG proof steps 3--5 of `lem-exc-dvr-galois`.
-(blueprint: lem-exc-kernel-invariants-cohomology)
+This file is reserved for the exactness of taking invariants under the kernel of a
+surjection of profinite groups, and the resulting comparison of continuous cohomology.
 -/
 
 @[expose] public section
@@ -32,7 +31,6 @@ variable {G : Type u} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
 variable {B : Type z} [Group B] [TopologicalSpace B] [IsTopologicalGroup B]
 
 section Exactness
-set_option linter.style.haveILetI false
 variable {B₀ : Type} [Group B₀] [TopologicalSpace B₀] [IsTopologicalGroup B₀]
 variable [Finite A] [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G]
 variable [CompactSpace B₀] [T2Space B₀] [TotallyDisconnectedSpace B₀]

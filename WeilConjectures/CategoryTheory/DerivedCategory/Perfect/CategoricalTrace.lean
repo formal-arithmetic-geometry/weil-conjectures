@@ -6,6 +6,7 @@ Authors: Claude
 module
 
 public import WeilConjectures.CategoryTheory.DerivedCategory.Perfect
+public import WeilConjectures.Mathlib.Algebra.Homology.DerivedCategory.Linear
 
 /-!
 # The categorical trace of an endomorphism of a perfect complex
@@ -51,18 +52,14 @@ namespace DerivedCategory
 
 variable (R : Type u) [CommRing R] [HasDerivedCategory.{u} (ModuleCat.{u} R)]
 
-/-- Blueprint `definition-categorical-trace`: Perfect complex and its categorical trace (the
-category `D^b_fin(A)`).
-
-The perfect complexes of `D(A)`, those quasi-isomorphic to a bounded complex of finitely
+/-- The perfect complexes of `D(A)`, those quasi-isomorphic to a bounded complex of finitely
 generated projective `A`-modules, as an object property. Over a local ring such as
 `A = A_{E,n}` these are the complexes quasi-isomorphic to a bounded complex of finitely
 generated free modules (`DerivedCategory.IsPerfect.exists_free`). -/
 def perfect : ObjectProperty (DerivedCategory (ModuleCat.{u} R)) :=
   fun C ↦ C.IsPerfect
 
-/-- Blueprint `definition-categorical-trace`: the category `D^b_fin(A)` of perfect complexes, as a
-full subcategory of `D(A)`. -/
+/-- The category `D^b_fin(A)` of perfect complexes, as a full subcategory of `D(A)`. -/
 abbrev Perf : Type _ := (perfect R).FullSubcategory
 
 /-- The degree-`0` cohomology of the unit of `D(A)` is `A`: the unit is `A` placed in degree
@@ -73,9 +70,8 @@ noncomputable def homologyZeroUnitIso :
   (homologyFunctor (ModuleCat.{u} R) 0).mapIso (singleFunctorObjUnitIso _).symm ≪≫
     (singleFunctorCompHomologyFunctorIso (ModuleCat.{u} R) 0).app (𝟙_ _)
 
-/-- Blueprint `definition-categorical-trace`: the identification `End_{D(A)}(A) ⟶ A` sending an
-endomorphism of the unit `A` of `D(A)` to its degree-`0` scalar, the image of `1` under the
-induced endomorphism of `H⁰(A) = A`. -/
+/-- The identification `End_{D(A)}(A) ⟶ A` sending an endomorphism of the unit `A` of `D(A)` to
+its degree-`0` scalar, the image of `1` under the induced endomorphism of `H⁰(A) = A`. -/
 noncomputable def unitEndScalar (φ : 𝟙_ (DerivedCategory (ModuleCat.{u} R)) ⟶ 𝟙_ _) : R :=
   ((homologyZeroUnitIso R).inv ≫ (homologyFunctor (ModuleCat.{u} R) 0).map φ ≫
     (homologyZeroUnitIso R).hom).hom (1 : R)
@@ -83,6 +79,19 @@ noncomputable def unitEndScalar (φ : 𝟙_ (DerivedCategory (ModuleCat.{u} R)) 
 @[simp]
 lemma unitEndScalar_id : unitEndScalar R (𝟙 _) = 1 := by
   simp [unitEndScalar]
+
+/-- The degree-`0` scalar of the image of `r ∈ A` in `End (𝟙_ D(A))` is `r`. -/
+@[simp]
+lemma unitEndScalar_algebraMap (r : R) :
+    unitEndScalar R (algebraMap R (End (𝟙_ (DerivedCategory (ModuleCat.{u} R)))) r).asHom = r := by
+  rw [unitEndScalar, Algebra.algebraMap_eq_smul_one, End.smul_asHom, End.one_asHom,
+    Functor.map_smul, CategoryTheory.Functor.map_id]
+  simp
+
+/-- The image of `A` in `End (𝟙_ D(A))` is a copy of `A`. -/
+lemma algebraMap_injective :
+    Function.Injective (algebraMap R (End (𝟙_ (DerivedCategory (ModuleCat.{u} R))))) :=
+  fun a b h ↦ by rw [← unitEndScalar_algebraMap R a, h, unitEndScalar_algebraMap]
 
 variable {R}
 

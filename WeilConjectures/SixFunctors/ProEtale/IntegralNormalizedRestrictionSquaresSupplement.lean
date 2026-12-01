@@ -102,15 +102,19 @@ import all WeilConjectures.AlgebraicGeometry.FiniteDiscreteOrdinary.FiniteDiscre
 import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.Continuous.ContinuousCoefficientModuleEncodingSupplement
 public import Mathlib.Order.CompletePartialOrder
 
-/-! # Normalized integral restriction squares -/
+/-! # Normalized integral restriction squares
+
+## References
+
+* [Stacks, Tag 06YY](https://stacks.math.columbia.edu/tag/06YY)
+* Bhatt–Scholze, *The pro-étale topology for schemes*
+-/
 
 @[expose] public noncomputable section
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 set_option synthInstance.maxSize 4096
--- These instances must remain reducible in dependent coefficient-ring expressions.
-set_option linter.style.haveILetI false
 attribute [-instance] CategoryTheory.GrothendieckTopology.hasSheafify_of_essentiallySmall
 universe u vSite uSite uRing uModule
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -908,7 +912,7 @@ private theorem integral_projection_back (n : ℕ)
     e.hom ≫ (sheafCompose (Scheme.ProEt.topology X)
       (forget₂ RingCat.{u + 1} Ab.{u + 1})).map
         (limit.π (integralCoefficientSheafSystem l E X) (op n)) := by
-  letI := (Padic.coefficientExtensionAbsoluteValue l E).toNormedField
+  let := (Padic.coefficientExtensionAbsoluteValue l E).toNormedField
   let := Padic.finite_coefficientExtensionRing l E (n + 1) (Nat.le_add_left 1 n)
   let := DerivedNakayama.quotientDiscrete l E (n + 1)
   apply point_hom_ext X
@@ -972,7 +976,7 @@ private theorem normalizedRingComparison :
   let := hei
   obtain ⟨α, hα⟩ := integralRingComparison l E X e
   refine ⟨α, fun n ↦ ?_⟩
-  letI := (Padic.coefficientExtensionAbsoluteValue l E).toNormedField
+  let := (Padic.coefficientExtensionAbsoluteValue l E).toNormedField
   intro en
   let := Padic.finite_coefficientExtensionRing l E (n + 1) (Nat.le_add_left 1 n)
   let := DerivedNakayama.quotientDiscrete l E (n + 1)
@@ -1091,20 +1095,7 @@ private def scalarSquare (n : ℕ) (A : Encoding l E X) :
       Functor.associator _ _ _ ≪≫ Functor.isoWhiskerLeft V s ≪≫
         (Functor.associator _ _ _).symm
 
-/-- The integral-limit comparison admits identity-on-sections finite restriction squares.
-Source: blueprint integral-criterion-reductions, coefficient comparison; Stacks 06YY;
-Bhatt--Scholze, the integral-limit coefficient identification
-(blueprint: lem-pe-integral-normalized-restriction-squares).
-
-Proof: reconstruct commutative section rings from the monoidal integral-limit comparison.
-Its nth projection is the pulled-back quotient map. Use the normalized finite-discrete
-encodings of each positive quotient. Section reconstruction followed by scalar transport
-along the inverse integral comparison is an additive equivalence. On a finite-level module,
-the two restricted scalar actions agree because the integral comparison followed by its nth
-projection is the original quotient. The identity of its underlying abelian sheaf is therefore
-linear in both directions and gives the square. Its naturality is the identity on every
-module morphism. The displayed equation accounts for the recorded equalities of the concrete
-section-action functors; no derived functor or completeness hypothesis is used. -/
+/-- The integral-limit comparison admits identity-on-sections finite restriction squares. -/
 theorem integral_completion_normalized_squares :
     letI := (Padic.coefficientExtensionAbsoluteValue l E).toNormedField
     ∃ (A : Encoding l E X) (e : ∀ n : ℕ,
@@ -1122,7 +1113,7 @@ theorem integral_completion_normalized_squares :
               ((Mod.comap (AdicCompletion.quotient l E X n)).obj M)) A.functor_eq)).hom ≫
           (SheafOfModules.toSheaf (integralCoefficientSheaf.{u, u} l E X n)).map
             (eqToIso (congrArg (fun F ↦ F.obj M) (e n).ordinary_functor)).inv := by
-  letI := (Padic.coefficientExtensionAbsoluteValue l E).toNormedField
+  let := (Padic.coefficientExtensionAbsoluteValue l E).toNormedField
   obtain ⟨α, hα⟩ := normalizedRingComparison l E X
   let J := Scheme.ProEt.topology X
   let F := sheafCompose J (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})

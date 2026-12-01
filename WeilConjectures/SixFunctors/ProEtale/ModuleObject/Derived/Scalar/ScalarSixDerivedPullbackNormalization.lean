@@ -13,12 +13,18 @@ import WeilConjectures.AlgebraicGeometry.ComapUpperStarIsoMate
 import all WeilConjectures.CategoryTheory.DerivedExactSquareComposition
 public import WeilConjectures.SixFunctors.ScalarSixDerivedPullbackNormalization
 
-/-! # Normalized non-flat derived pullback comparison -/
+/-!
+# Normalized non-flat derived pullback comparison
+
+## References
+
+* [Stacks, Tag 0G7E](https://stacks.math.columbia.edu/tag/0G7E)
+* [Stacks, Tag 0D6D](https://stacks.math.columbia.edu/tag/0D6D)
+-/
 
 @[expose] public noncomputable section
 set_option autoImplicit false
 set_option backward.defeqAttrib.useBackward true
-set_option linter.unusedSimpArgs false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 set_option synthInstance.maxSize 4096
@@ -118,7 +124,7 @@ private theorem scalarSixHorizontalMateTower
     exact hd
   have hN := congrArg (fun q ↦ q.app N) h
   simp only [TwoSquare.hComp, TwoSquare.whiskerTop, TwoSquare.whiskerBottom,
-    TwoSquare.mk, NatTrans.comp_app, Functor.whiskerLeft_app, Functor.whiskerRight_app,
+    NatTrans.comp_app, Functor.whiskerLeft_app, Functor.whiskerRight_app,
     Functor.associator_hom_app, Functor.associator_inv_app,
     Category.id_comp, Category.comp_id] at hN
   have hh := congrArg (fun z ↦ L₂.map (tY.hom.app N) ≫ z) hN
@@ -511,23 +517,7 @@ private theorem scalarSixPullHomComp
     (scalarSixRestrictionComp a f g ((scalarSixChange a W).obj K))).symm
 
 /-- The canonical non-flat scalar mate is invertible and satisfies both coherences.
-
-Source: blueprint det-prop-scalar-six-pullback.proof.md, (1) and (3);
-Stacks, Cohomology on Sites, Tags 0G7E and 0D6D.
-(blueprint: lem-sfb-scalar-six-derived-pullback-normalization).
-
-Proof: the generic inverse-mate unit formula identifies each component of the specified
-scalarSixPullHom with the existing free-parameter scalar pullback comparison. Its
-non-flat invertibility theorem therefore makes scalarSixPullHom invertible. Use asIso
-for theta, so its normalization is reflexivity. For geometric composition, use the
-ordinary comapUpperStarIso composition equation and exact derived square composition.
-The unit-mate pasting calculation transposes this to the displayed theta composition
-law. For a coefficient tower, take geometric mates of the ordinary restriction
-comparisons. Their direct-image mates and the restriction compositor have identity
-underlying sheaf maps, so faithfulness of the module forgetful functor proves their
-pasting equation. Apply exact derived square composition and then scalar mates. The
-conjugate of derived restriction transitivity is precisely scalarSixTower by its
-definition. Thus its square is the required theta/tower equation. -/
+-/
 theorem scalarSixPullbackData_exists : Nonempty ScalarSixPullbackData.{u} := by
   have (Λ Λ' : ScalarSixRing.{u}) (a : Λ ⟶ Λ') (X Y : Scheme.{u}) (f : X ⟶ Y) :
       IsIso (scalarSixPullHom a f) := by

@@ -190,12 +190,14 @@ variable (l : ℕ) [Fact l.Prime] (Ω : Type v) [Field Ω] [Algebra (Padic l) Ω
   [IsAlgClosure (Padic l) Ω]
   (T : Scheme.{u}) {E F : Padic.FiniteCoefficientFields l Ω}
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 /-- Ordinary finite coefficient extension between stages preserves finite limits. -/
 theorem pbcExtend_completedScalarMap_preservesFiniteLimits (h : E ≤ F) :
     PreservesFiniteLimits (pbcExtend (pbcCompletedScalarMap l Ω T h)) := by
   rw [pbcStageCoefficientMap_eq l Ω T h]
   exact (WeilConjectures.scalarExtension_exact l _ _ _ T).1
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 /-- Ordinary finite coefficient extension between stages preserves finite colimits. -/
 theorem pbcExtend_completedScalarMap_preservesFiniteColimits (h : E ≤ F) :
     PreservesFiniteColimits (pbcExtend (pbcCompletedScalarMap l Ω T h)) := by
@@ -220,7 +222,7 @@ attribute [instance] Base.isOver Base.finiteTypeLocal Base.finiteTypeCompact Bas
 
 variable {k : Type u} [Field k] (l : ℕ) [Fact l.Prime] [hl : Fact (IsUnit (l : k))]
 
-set_option linter.unusedSectionVars false in
+omit [Fact l.Prime] in
 include hl in
 /-- Finite type over a field gives exactly the hypotheses of the recorded adic categories. -/
 theorem base_properties (W : Base k) :
@@ -384,6 +386,7 @@ theorem commonClass_false_iff (W : Base k) (n : ℤ) (K : pbcQbarCategory l Qbar
   unfold commonClass
   exact Iff.rfl
 
+omit [IsAlgClosure ℚ_[l] Qbar] in
 /-- Finite scalar extension between stages preserves the finite-stage aisles. -/
 theorem rationalLE_stageExtension (W : Base k) {L L' : Padic.FiniteCoefficientFields l Qbar}
     (h : L ≤ L') (n : ℤ) (M : pbcStageCategory l Qbar W.scheme L)
@@ -399,6 +402,7 @@ theorem rationalLE_stageExtension (W : Base k) {L L' : Padic.FiniteCoefficientFi
       ⟨((stages l Qbar W).T h).mapIso e ≪≫ (pbcScalarIntegralComparison l Qbar W.scheme
         (baseDimension W).out (basePrimeUnit l W).out h).app K⟩⟩
 
+omit [IsAlgClosure ℚ_[l] Qbar] in
 /-- Finite scalar extension between stages preserves the finite-stage coaisles. -/
 theorem rationalGE_stageExtension (W : Base k) {L L' : Padic.FiniteCoefficientFields l Qbar}
     (h : L ≤ L') (n : ℤ) (M : pbcStageCategory l Qbar W.scheme L)
@@ -414,6 +418,7 @@ theorem rationalGE_stageExtension (W : Base k) {L L' : Padic.FiniteCoefficientFi
       ⟨((stages l Qbar W).T h).mapIso e ≪≫ (pbcScalarIntegralComparison l Qbar W.scheme
         (baseDimension W).out (basePrimeUnit l W).out h).app K⟩⟩
 
+omit [IsAlgClosure (Padic l) Qbar] in
 /-- The finite-stage aisles are stable under the normalized stage shift. -/
 theorem rationalLE_shift (W : Base k) (L : Padic.FiniteCoefficientFields l Qbar)
     (n a n' : ℤ) (hn : a + n' = n) (M : pbcStageCategory l Qbar W.scheme L)
@@ -428,6 +433,7 @@ theorem rationalLE_shift (W : Base k) (L : Padic.FiniteCoefficientFields l Qbar)
         (pbcRationalHasShift l Qbar W.scheme L) a).mapIso e ≪≫
       ((pbcStageLocalization l Qbar W.scheme L).commShiftIso a).symm.app K⟩⟩
 
+omit [IsAlgClosure (Padic l) Qbar] in
 /-- The finite-stage coaisles are stable under the normalized stage shift. -/
 theorem rationalGE_shift (W : Base k) (L : Padic.FiniteCoefficientFields l Qbar)
     (n a n' : ℤ) (hn : a + n' = n) (M : pbcStageCategory l Qbar W.scheme L)

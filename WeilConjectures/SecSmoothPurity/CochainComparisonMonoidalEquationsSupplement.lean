@@ -13,9 +13,9 @@ import WeilConjectures.SecSmoothPurity.ModuleTensorGenerators
 
 /-! # Monoidal equations for the canonical cochain comparison
 
-Source: Stacks Project, sites-modules.tex, Tag 03EL, and
-sites-cohomology.tex, Tag 07A4.
-(blueprint: lem-pur-cochain-comparison-monoidal-equations)
+## References
+
+* Stacks Project, sites-modules.tex, Tag 03EL, and sites-cohomology.tex, Tag 07A4.
 -/
 
 -- After pruning, this module only keeps private declarations.
@@ -28,7 +28,6 @@ open CategoryTheory CategoryTheory.Limits MonoidalCategory
 namespace CategoryTheory.CochainPullback
 set_option autoImplicit false
 set_option Elab.async false
-set_option linter.checkUnivs false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 

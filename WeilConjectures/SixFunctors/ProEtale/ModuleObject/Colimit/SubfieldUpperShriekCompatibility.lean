@@ -20,8 +20,8 @@ Let `E ≤ F` be finite subextensions of `ℚ̄_ℓ / ℚ_ℓ` and `g : Z ⟶ Y`
 `Rg_*^E ⋙ T_Y ≅ T_Z ⋙ Rg_*^F` is an isomorphism; we show that its mate
 `Rg^!_E ⋙ T_Z ⟶ T_Y ⋙ Rg^!_F` under the adjunctions `Rg_* ⊣ Rg^!` is an isomorphism as well
 (`ProEtale.CondensedRing.isIso_mateEquiv_boundedConstructibleLowerStarExtendScalarsSubfield`).
-This is the finite-stage `f^!` clause of blueprint `proposition-six-operations-change-coefficients`
-for proper morphisms.
+This is the finite-stage compatibility of `f^!` with the coefficient change, for proper
+morphisms.
 
 The proof uses that the monads `Res ∘ T` are biproduct powers `K ↦ K ^ d`, via an `E`-basis of
 `F` (`ProEtale.CondensedRing.exists_isIso_biproductDesc_unit_smul`), compatibly with `Rg_*`,
@@ -48,6 +48,7 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] {E F : FiniteIntermediateField ℓ} (h : E
   [QuasiCompact Y.hom] [IsSeparated Y.hom]
   (g : Z ⟶ Y)
 
+omit [Fact (Nat.Prime (ringChar k))] in
 /-- **`g^!` commutes with extension of scalars along `E ≤ F`**, for a proper morphism `g`: the
 mate `Rg^!_E ⋙ T_Z ⟶ T_Y ⋙ Rg^!_F` of the inverse of (Push) under the adjunctions
 `Rg_* ⊣ Rg^!` is an isomorphism. -/

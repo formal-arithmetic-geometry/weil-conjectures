@@ -14,13 +14,13 @@ import WeilConjectures.ProperBaseChange.IntegralCoefficientPresentation.Integral
 
 /-! # The completed integral coefficient square
 
-Source: Bhatt--Scholze, Lemma 6.8.2 and Proposition 6.8.14(2).
-(blueprint: lem-sf-condensed-integral-coefficient-square)
+## References
+
+* [Bhatt--Scholze, Lemma 6.8.2 and Proposition 6.8.14(2)]
 -/
 
 @[expose] public noncomputable section
 set_option autoImplicit false
-set_option linter.all false
 set_option genSizeOf false
 set_option genSizeOfSpec false
 set_option genInjectivity false
@@ -37,21 +37,21 @@ open AlgebraicallyClosedCoefficients (Index Coefficient)
 open AdicFiniteRealization
 variable (l : ℕ) [Fact l.Prime] (X : Scheme.{u})
 
-variable [IsNoetherian X]
-  [Fact (∃ n : ℕ, topologicalKrullDim X ≤ n)]
-  [Fact (∀ x : X, IsUnit (l : X.presheaf.stalk x))]
-  [IsCommMonObj (abRing l X)]
-
 private theorem finiteValues_injective (F : Type u) [Field F] [Algebra ℚ_[l] F]
     [FiniteDimensional ℚ_[l] F] (n : ℕ) (U : X.ProEtᵒᵖ) :
     Function.Injective (fun s : (finiteContinuousCoefficientSheaf l X F n).obj.obj U ↦
       fun x ↦ finiteContinuousCoefficientValue l F X n U s x) := by
   intro s t h
-  letI : TopologicalSpace (AlgebraicGeometry.Scheme.finiteCoefficientRing l F n) := ⊥
-  letI : DiscreteTopology (AlgebraicGeometry.Scheme.finiteCoefficientRing l F n) := ⟨rfl⟩
+  let _ : TopologicalSpace (AlgebraicGeometry.Scheme.finiteCoefficientRing l F n) := ⊥
+  have : DiscreteTopology (AlgebraicGeometry.Scheme.finiteCoefficientRing l F n) := ⟨rfl⟩
   apply ContinuousMap.ext
   intro x
   exact congrFun h x
+
+variable [IsNoetherian X]
+  [Fact (∃ n : ℕ, topologicalKrullDim X ≤ n)]
+  [Fact (∀ x : X, IsUnit (l : X.presheaf.stalk x))]
+  [IsCommMonObj (abRing l X)]
 
 private theorem finiteCoefficientSquare (F : Type u) [Field F] [Algebra ℚ_[l] F]
     [FiniteDimensional ℚ_[l] F] (i : F →ₐ[ℚ_[l]] PadicAlgCl l)
@@ -83,8 +83,8 @@ private theorem finiteCoefficientSquare (F : Type u) [Field F] [Algebra ℚ_[l] 
   apply CommRingCat.hom_ext
   apply RingHom.ext
   intro a
-  letI : TopologicalSpace (AlgebraicGeometry.Scheme.finiteCoefficientRing l F n) := ⊥
-  letI : DiscreteTopology (AlgebraicGeometry.Scheme.finiteCoefficientRing l F n) := ⟨rfl⟩
+  let _ : TopologicalSpace (AlgebraicGeometry.Scheme.finiteCoefficientRing l F n) := ⊥
+  have : DiscreteTopology (AlgebraicGeometry.Scheme.finiteCoefficientRing l F n) := ⟨rfl⟩
   apply finiteValues_injective l X F n U
   funext x
   have hu := ConcreteCategory.congr_hom
@@ -135,9 +135,9 @@ private theorem integralCoefficientSquare (F : Type u) [Field F] [Algebra ℚ_[l
   rw [hπ]
   apply (cancel_mono (C.finite n.unop).hom).mp
   rw [Category.assoc, Category.assoc, finiteCoefficientSquare l X F i A C n.unop]
-  letI : TopologicalSpace
+  let _ : TopologicalSpace
       (ULift.{u + 1} (Padic.coefficientExtensionRing l F (n.unop + 1))) := ⊥
-  letI : DiscreteTopology
+  have : DiscreteTopology
       (ULift.{u + 1} (Padic.coefficientExtensionRing l F (n.unop + 1))) := ⟨rfl⟩
   apply Sheaf.hom_ext
   apply NatTrans.ext
@@ -145,9 +145,9 @@ private theorem integralCoefficientSquare (F : Type u) [Field F] [Algebra ℚ_[l
   apply CommRingCat.hom_ext
   apply RingHom.ext
   intro s
-  letI : TopologicalSpace
+  let _ : TopologicalSpace
       (ULift.{u + 1} (Padic.coefficientExtensionRing l F (n.unop + 1))) := ⊥
-  letI : DiscreteTopology
+  have : DiscreteTopology
       (ULift.{u + 1} (Padic.coefficientExtensionRing l F (n.unop + 1))) := ⟨rfl⟩
   apply finiteValues_injective l X F n.unop U
   funext x
@@ -158,22 +158,6 @@ private theorem integralCoefficientSquare (F : Type u) [Field F] [Algebra ℚ_[l
 set_option backward.isDefEq.respectTransparency false in
 /-- The two maps out of the raw completed coefficient ring agree before passing to
 module categories. This is a statement only about coefficient ring sheaves.
-
-Source: Bhatt--Scholze, Lemma 6.8.2 and Proposition 6.8.14(2).
-(blueprint: lem-sf-condensed-integral-coefficient-square).
-
-Proof in words: first compare the finite quotient identifications. Both the raw
-integral identity and the continuous realization fix every constant section, so their
-maps from the constant finite coefficient sheaf agree by sheafification. Compose with
-every inverse-limit projection. The integral residue equations for the continuous
-realization and C identify both projections with the same residue of a continuous
-integral function. Joint monicity of the limit projections identifies the completed
-maps. The two integral-to-rational inclusions agree pointwise by their normalizations.
-Finally the finiteIso normalization identifies each finite-field function under the
-fixed Shrink equivalence. The closure leg normalization, globalCoefficientIso_fac and
-the native comparison send that function to its actual embedding in PadicAlgCl;
-C.rationalInclusion_normalized specifies precisely this embedding. These identities
-compose to the asserted equality. Empty site objects have the same unique maps.
 -/
 theorem finiteCondensedIntegralCoefficientSquare (A : FiniteCondensedData l X)
     (E : Index l (PadicAlgCl l))
@@ -183,7 +167,7 @@ theorem finiteCondensedIntegralCoefficientSquare (A : FiniteCondensedData l X)
         (A.closure.leg E) ≫
           ProEtale.CondensedRing.sectionRingMap X (condensedNativeMap l X)  := by
   have hi : C.integralInclusion = (A.realization E).inclusion := by
-    letI := coefficientExtensionNormedField l (Coefficient.{u} l (PadicAlgCl l) E)
+    let _ := coefficientExtensionNormedField l (Coefficient.{u} l (PadicAlgCl l) E)
     apply Sheaf.hom_ext
     apply NatTrans.ext
     funext U

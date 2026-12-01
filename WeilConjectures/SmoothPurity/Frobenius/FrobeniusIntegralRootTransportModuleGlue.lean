@@ -17,6 +17,10 @@ import WeilConjectures.SmoothPurity.Frobenius.FrobeniusIntegralRootTransportModu
 This file isolates the categorical step that turns an additive semilinear map into a
 module isomorphism. The root-limit comparison and its tensor formula are handled by
 the parent transport theorem.
+
+## References
+
+* Stacks Project, Modules on Sites, Tag 03EL
 -/
 
 @[expose] public noncomputable section
@@ -24,7 +28,6 @@ set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency true
 set_option backward.isDefEq.respectTransparency.types true
 set_option synthInstance.maxSize 2048
-set_option linter.style.haveILetI false
 universe u
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
 open AlgebraicGeometry.Scheme
@@ -38,17 +41,8 @@ attribute [local implicit_reducible] PurCompactSupport.completed
   completedIntegralCommRingSheafUnrestricted
 
 /--
-The module adjunction transports an additive semilinear isomorphism. This is the
-categorical middle of the integral root transport argument; it does not mention the
-root comparison or any tensor formula.
-Source: Stacks Project, Modules on Sites, Tag 03EL, and the module adjunction
-constructed in `ProEtaleOperationsCanonicalAdjunction`.
-Proof: regard the additive map as a map into the direct image by its completed
-coefficient semilinearity. Transpose it under the canonical module adjunction. The
-underlying additive map is invertible, so reflection of isomorphisms along the
-forgetful sheaf functor makes the transpose invertible. The adjunction unit identity
-then gives the displayed sectionwise formula.
-(blueprint: new-weil-frobenius-integral-root-transport-module-glue). -/
+The module adjunction transports an additive semilinear isomorphism to a module isomorphism
+with the displayed sectionwise formula. -/
 theorem frobeniusIntegralRootTransport_moduleGlue
     (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
     [Algebra (Padic l) E] [FiniteDimensional (Padic l) E]
@@ -96,8 +90,8 @@ theorem frobeniusIntegralRootTransport_moduleGlue
   have hmap : IsIso ((SheafOfModules.toSheaf _).map f) := by
     have h := proEtaleIsoInverseImage_equivalence.{u, u + 2, 0, 0}
       g AddCommGrpCat.{u + 1}
-    letI : (proEtaleSheafInverseImage g AddCommGrpCat.{u + 1}).IsEquivalence := h.1
-    letI : (proEtaleSheafDirectImage g AddCommGrpCat.{u + 1}).IsEquivalence :=
+    have : (proEtaleSheafInverseImage g AddCommGrpCat.{u + 1}).IsEquivalence := h.1
+    have : (proEtaleSheafDirectImage g AddCommGrpCat.{u + 1}).IsEquivalence :=
       (proEtaleSheafAdjunction g AddCommGrpCat.{u + 1}).isEquivalence_right_of_isEquivalence_left
     have hc : IsIso ((SheafOfModules.toSheaf _).map (adj.unit.app
         (purTwistIntegralModule Y l E)) ≫

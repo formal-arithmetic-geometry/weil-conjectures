@@ -10,19 +10,24 @@ import all WeilConjectures.CategoryTheory.Exact.ExactEquivalenceDerivedSquares
 
 /-! # K-flat descent of a finite quotient/pullback comparison
 
-Source: Stacks Tags 06YY and 07A4.
-(blueprint: lem-pur-finite-quotient-pullback-descent).
+## Implementation details
+
+The homotopy counits are transported to cochain localization, where on K-flat complexes they
+are the prescribed quotient models. Restriction to K-flat representatives is fully faithful, so
+the counit square fixes the descended natural isomorphism uniquely. No termwise flatness
+condition is imposed on the given representatives.
+
+## References
+
+* Stacks Project, Tags 06YY and 07A4.
 -/
 
 @[expose] public noncomputable section
 set_option autoImplicit false
 set_option linter.privateModule false
-set_option linter.unusedSimpArgs false
 set_option backward.isDefEq.respectTransparency true
 set_option backward.isDefEq.respectTransparency.types true
 set_option synthInstance.maxSize 2048
-set_option linter.unusedVariables false
-set_option linter.unusedSectionVars false
 attribute [-instance] CategoryTheory.GrothendieckTopology.hasSheafify_of_essentiallySmall
 attribute [-instance] WeilConjectures.integralOperationsSiteSmall
 universe u
@@ -104,23 +109,13 @@ private theorem quotientComplexCounit_app (W : Scheme.{u}) {m n : ℕ} (h : n �
     (quotientComplexCounit l E W h).app P =
       (coefficientFiniteQuotientModel l E W h P hP).hom := by
   rw [quotientComplexCounit, CategoryTheory.cochainCounit_app_eq]
-  simp only [coefficientFiniteQuotientModel, Iso.trans_hom,
-    CategoryTheory.Functor.mapIso_hom, Iso.symm_hom, Iso.app_inv, asIso_hom]
+  simp only [coefficientFiniteQuotientModel]
   change _ = (coefficientFiniteQuotientDerived l E W h).map (𝟙 _) ≫ _ ≫ 𝟙 _
   simp only [CategoryTheory.Functor.map_id, Category.id_comp, Category.comp_id, asIso_hom]
 
 attribute [local irreducible] quotientComplexCounit
 
-/-- Descend a finite quotient comparison of complexes using the universal quotient counits.
-Source: Stacks Tags 06YY and 07A4
-(blueprint: lem-pur-finite-quotient-pullback-descent).
-Proof: transport the homotopy counits to cochain localization. On K-flat complexes
-these are precisely the prescribed quotient models. The first horizontal pullback
-preserves the K-flat representatives by hypothesis, and both horizontal pullbacks
-are exact. Apply the existing normalized comparison descent to their two composites.
-Restriction to K-flat representatives is fully faithful, so its counit square fixes
-the descended natural isomorphism uniquely. No termwise flatness condition is imposed
-on the given representatives. -/
+/-- A finite quotient comparison of complexes descends along the universal quotient counits. -/
 theorem finiteQuotientPullbackDescent {X Y : Scheme.{u}} (f : X ⟶ Y)
     {m n : ℕ} (h : n ≤ m)
     (c : (sfIntrinsicPullback

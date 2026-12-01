@@ -54,10 +54,11 @@ import all WeilConjectures.SmoothPurity.Integral.IntegralOperationsWellDefinedSu
 
 /-! # The recorded scalar extension as a normalized presentation
 
-Source: Stacks Tags 06YY and 07A6; blueprint Proof (3).
-(blueprint: lem-pur-completed-scalar-presentation-exists).
-
 This bundles existing scalar functors and counits without choosing a new model.
+
+## References
+
+* Stacks Project, Tags 06YY and 07A6.
 -/
 
 -- After pruning, this module only keeps private declarations.
@@ -93,7 +94,7 @@ attribute [local irreducible] completedIntegralCoefficientSheafUnrestricted
   completedIntegralCommRingSheafUnrestricted completedCoefficientMap
   completedOrdinaryScalarExtension completedDerivedScalarExtension
   completedScalarCounit completedScalarTensorSection integralScalarExtensionOfUniverses
-  completedScalarChangeData completedOrdinaryScalarComplex
+  completedOrdinaryScalarComplex
 
 variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
   [Algebra ℚ_[l] E] [FiniteDimensional ℚ_[l] E] (X : AlgebraicGeometry.Scheme.{t})

@@ -376,10 +376,17 @@ lemma smoothOrientation_comp_openImmersion {Z : Over (Spec (.of k))} [LocallyOfF
     smoothOrientation_eq_smoothOrientationOfFactor ℓ f d g ι h e hp,
     smoothOrientationOfFactor_comp]
 
--- The smoothness hypothesis is a binder of the instance: an `instance` drops unused
--- instance-implicit section variables, even under `include`. The elaborated signature has it
--- once; the linter also counts the section variable in scope.
-set_option linter.overlappingInstances false in
+end Purity
+
+section Purity
+
+variable (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).Prime]
+  [Fact (ringChar k ≠ ℓ)]
+  {X Y : Over (Spec (.of k))}
+  [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom] [LocallyOfFiniteType Y.hom]
+  [QuasiCompact Y.hom] [IsSeparated Y.hom]
+  (f : X ⟶ Y) (d : ℕ)
+
 /-- The orientation of a morphism smooth of pure relative dimension `d` is an isomorphism: both
 the canonical and the non-canonical orientations are (`isIso_smoothOrientationOfSmooth`), and
 so are the transports along open immersions. -/
@@ -387,6 +394,17 @@ instance isIso_smoothOrientation [SmoothOfRelativeDimension d f.left] :
     IsIso (smoothOrientation ℓ f d) := by
   rw [smoothOrientation, dite_eq_left (isSmoothImageFactor_smoothImageFactor f d)]
   infer_instance
+
+end Purity
+
+section Purity
+
+variable (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).Prime]
+  [Fact (ringChar k ≠ ℓ)]
+  {X Y : Over (Spec (.of k))}
+  [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom] [LocallyOfFiniteType Y.hom]
+  [QuasiCompact Y.hom] [IsSeparated Y.hom]
+  (f : X ⟶ Y) (d : ℕ) [SmoothOfRelativeDimension d f.left]
 
 /-- The **purity map** `ℚ̄_ℓ,X(d)[2d] ⟶ Rf^! ℚ̄_ℓ,Y` of a morphism `f` smooth of pure relative
 dimension `d`: the orientation `γ_f` (`smoothOrientation`). It is the adjoint of the trace map
@@ -437,10 +455,17 @@ theorem smoothPurityMap_eq_homEquiv_smoothTrace :
       (smoothOrientation ℓ f d))).symm.trans
     (((boundedConstructibleUpperShriekAdjunction ℓ f).homEquiv _ _).apply_symm_apply _)).symm
 
--- The smoothness hypothesis is a binder of the instance: an `instance` drops unused
--- instance-implicit section variables, even under `include`. The elaborated signature has it
--- once; the linter also counts the section variable in scope.
-set_option linter.overlappingInstances false in
+end Purity
+
+section Purity
+
+variable (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).Prime]
+  [Fact (ringChar k ≠ ℓ)]
+  {X Y : Over (Spec (.of k))}
+  [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom] [LocallyOfFiniteType Y.hom]
+  [QuasiCompact Y.hom] [IsSeparated Y.hom]
+  (f : X ⟶ Y) (d : ℕ)
+
 /-- **Smooth purity** (SGA 4, Exposé XVIII, Théorème 3.2.5): the
 adjoint of the trace, `ℚ̄_ℓ,X(d)[2d] ⟶ Rf^! ℚ̄_ℓ,Y`, is an isomorphism, for `f` smooth of
 relative dimension `d`. -/
@@ -448,6 +473,17 @@ instance isIso_smoothPurityMap [SmoothOfRelativeDimension d f.left] :
     IsIso (smoothPurityMap ℓ f d) := by
   rw [smoothPurityMap_eq_smoothOrientation]
   infer_instance
+
+end Purity
+
+section Purity
+
+variable (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).Prime]
+  [Fact (ringChar k ≠ ℓ)]
+  {X Y : Over (Spec (.of k))}
+  [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom] [LocallyOfFiniteType Y.hom]
+  [QuasiCompact Y.hom] [IsSeparated Y.hom]
+  (f : X ⟶ Y) (d : ℕ) [SmoothOfRelativeDimension d f.left]
 
 /-- **Smooth purity**: for a morphism `f : X ⟶ Y` of separated `k`-schemes of finite type
 which is smooth of pure relative dimension `d`, the exceptional inverse image of the constant

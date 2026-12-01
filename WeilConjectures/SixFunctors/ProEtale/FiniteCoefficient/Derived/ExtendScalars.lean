@@ -31,10 +31,10 @@ whose pullback by `g` is K-flat (`AlgebraicGeometry.ProEtale.kFlatUpperStar`).
 ## Main definitions
 
 - `AlgebraicGeometry.ProEtale.leftDerivedSheafExtendScalarsAdjunction`: the adjunction between
-  derived scalar extension `- ⊗ᴸ_R S` (blueprint `prose-03-02`) and restriction of
+  derived scalar extension `- ⊗ᴸ_R S` and restriction of
   scalars.
 - `AlgebraicGeometry.ProEtale.leftDerivedUpperStarExtendScalarsIso`: the isomorphism
-  `(Lg^* K) ⊗ᴸ_R S ≅ Lg^*(K ⊗ᴸ_R S)` (blueprint `theorem-grothendieck-lefschetz-trace-formula--7`).
+  `(Lg^* K) ⊗ᴸ_R S ≅ Lg^*(K ⊗ᴸ_R S)`.
 -/
 
 @[expose] public section
@@ -98,8 +98,8 @@ instance preservesKFlatQuasiIso_sheafExtendScalars :
       (sheafCompose J (ModuleCat.restrictScalars.{u + 1} (algebraMap R S)))]
     exact h₃
 
-/-- Derived scalar extension `- ⊗ᴸ_R S : D(X_proét, R) ⥤ D(X_proét, S)` (blueprint
-`prose-03-02`) is left adjoint to restriction of scalars. -/
+/-- Derived scalar extension `- ⊗ᴸ_R S : D(X_proét, R) ⥤ D(X_proét, S)` is left adjoint to
+restriction of scalars. -/
 noncomputable def leftDerivedSheafExtendScalarsAdjunction :
     L(sheafExtendScalars (algebraMap R S) X) ⊣
       D(sheafCompose (ProEt.topology X) (ModuleCat.restrictScalars.{u + 1} (algebraMap R S))) :=
@@ -111,7 +111,7 @@ end
 
 section Pullback
 
-variable (R S) [IsNoetherianRing R] {Y Z : Scheme.{u}} (g : Z ⟶ Y)
+variable (R S) {Y Z : Scheme.{u}} (g : Z ⟶ Y)
 
 /-- The isomorphism `g^*(S ⊗_R -) ≅ S ⊗_R g^* -` of
 `AlgebraicGeometry.ProEtale.sheafExtendScalarsCompUpperStarIso`, on homotopy categories. -/
@@ -168,7 +168,6 @@ noncomputable def leftDerivedUpperStarSheafExtendScalarsCounit :
     Functor.whiskerLeft ((g)^*[ModuleCat.{u + 1} R].mapHomotopyCategory (.up ℤ))
       (sheafExtendScalars (algebraMap R S) Z).leftDerivedFunctorCounit
 
-omit [IsNoetherianRing R] in
 /-- On a complex whose pullback by `g` is K-flat, the counit of `L(S ⊗_R -)` at the pullback is an
 isomorphism. -/
 lemma isIso_leftDerivedFunctorCounit_app_mapHomotopyCategory_obj
@@ -198,7 +197,7 @@ instance isLeftDerivedFunctor_leftDerivedUpperStarSheafExtendScalars :
 isomorphism `Lg^*(K ⊗ᴸ_R S) ≅ (Lg^* K) ⊗ᴸ_R S` of functors `D(Y_proét, R) ⥤ D(Z_proét, S)`
 induced by the isomorphism `g^*(S ⊗_R F) ≅ S ⊗_R g^* F` of
 `AlgebraicGeometry.ProEtale.sheafExtendScalarsCompUpperStarIso`: both composites are total left
-derived functors of the two sides (blueprint `theorem-grothendieck-lefschetz-trace-formula--7`). -/
+derived functors of the two sides. -/
 noncomputable def leftDerivedUpperStarExtendScalarsIso :
     L(sheafExtendScalars (algebraMap R S) Y) ⋙ L((g)^*[ModuleCat.{u + 1} S]) ≅
       L((g)^*[ModuleCat.{u + 1} R]) ⋙ L(sheafExtendScalars (algebraMap R S) Z) :=

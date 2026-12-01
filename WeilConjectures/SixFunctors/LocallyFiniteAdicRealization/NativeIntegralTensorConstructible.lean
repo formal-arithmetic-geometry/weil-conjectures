@@ -14,10 +14,23 @@ import WeilConjectures.Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
 
 /-! # Native constructibility of a finite integral tensor model
 
-Source: Bhatt--Scholze, Proposition 6.8.11(3) and Proposition 6.8.14(2).
-(blueprint: lem-sf-native-integral-tensor-constructible).
-The assertion concerns the explicit derived tensor functor, independently of
-any normalized functor on the common-stage category.
+Extension of a constructible complete integral complex to the native coefficient has bounded
+constructible cohomology (`nativeIntegralTensor_constructible`). The assertion concerns the
+explicit derived tensor functor, independently of any normalized functor on the common-stage
+category.
+
+## Implementation details
+
+The integral stratified-perfect characterization gives a bounded complex whose cohomology sheaves
+have stratified finitely presented integral local models. Extension along `C.integralMap` is exact
+(`nativeIntegralCoefficient_flat`), so its left derived functor is computed termwise, preserves the
+bounds and commutes with cohomology; `nativeIntegralCoefficient_heart` handles each cohomology
+sheaf.
+
+## References
+
+* Bhatt--Scholze, *The pro-étale topology for schemes*, Lemma 6.8.2, Proposition 6.8.11(3) and
+  Proposition 6.8.14(2).
 -/
 
 @[expose] public noncomputable section
@@ -27,7 +40,6 @@ set_option backward.isDefEq.respectTransparency.types true
 set_option genSizeOf false
 set_option genSizeOfSpec false
 set_option genInjectivity false
-set_option linter.all false
 
 attribute [local irreducible] HasDerivedCategory.standard
 
@@ -55,24 +67,7 @@ private theorem stratifiedFinitelyPresented_of_iso
     ((proEtaleModuleInverseImage (s.immersion j) _).mapIso e.symm) ≪≫ eN⟩⟩
 
 /-- Extension of a constructible complete integral complex to the native coefficient
-has bounded constructible cohomology, read through the section-module equivalence.
-
-Source: Bhatt--Scholze, Proposition 6.8.11(3), Proposition 6.8.14(2) and Lemma 6.8.2.
-(blueprint: lem-sf-native-integral-tensor-constructible).
-
-Proof in words: use the integral stratified-perfect characterization and its detailed
-coefficient transport to obtain a bounded complex whose cohomology sheaves have
-stratified finitely presented integral local models. The transport is exact and faithful,
-so it reflects the bounds. Ordinary extension along C.integralMap is exact by
-nativeIntegralCoefficient_flat and the scalar-extension adjunction. Hence its universal
-left derived functor is canonically isomorphic to its termwise exact derived functor.
-It preserves the bounds and commutes with cohomology. For each cohomology sheaf,
-nativeIntegralCoefficient_heart takes its integral local models to native constructible
-sheaves. The given isomorphism e and the exact section-module equivalence then transfer
-both conclusions to M. The comparison on homology also transports the local-model
-condition along the detailed coefficient isomorphism. Rank zero, the zero complex and
-the empty scheme satisfy the same argument.
--/
+has bounded constructible cohomology, read through the section-module equivalence. -/
 theorem nativeIntegralTensor_constructible
     (l : ℕ) [Fact l.Prime] (X : Scheme.{u}) [IsNoetherian X]
     [Fact (∃ n : ℕ, topologicalKrullDim X ≤ n)]
@@ -89,12 +84,12 @@ theorem nativeIntegralTensor_constructible
   let A := Coefficient.{u} l (PadicAlgCl l) E
   let R := SheafOfModules.restrictScalars.{u + 1}
     (integralDetailedCoefficientComparison X l A).hom
-  haveI : PreservesFiniteLimits R :=
+  have : PreservesFiniteLimits R :=
     (integralDetailedCoefficientRestriction_exact X l A).1
-  haveI : PreservesFiniteColimits R :=
+  have : PreservesFiniteColimits R :=
     (integralDetailedCoefficientRestriction_exact X l A).2
-  haveI : R.Additive := Functor.additive_of_preserves_binary_products _
-  haveI : R.Faithful := by
+  have : R.Additive := Functor.additive_of_preserves_binary_products _
+  have : R.Faithful := by
     constructor
     intro F G f g h
     ext U x
@@ -114,16 +109,16 @@ theorem nativeIntegralTensor_constructible
     apply R.bounded_of_bounded_mapDerivedCategory_obj
     exact ⟨⟨a, ha⟩, ⟨b, hb⟩⟩
   let T := pbcExtend (C.integralMap l X)
-  haveI : PreservesFiniteLimits T :=
+  have : PreservesFiniteLimits T :=
     nativeIntegralCoefficient_flat l X A (embedding l E) C
-  haveI : PreservesColimitsOfSize.{0, 0} T :=
+  have : PreservesColimitsOfSize.{0, 0} T :=
     (pbcScalarAdjunction (C.integralMap l X)).leftAdjoint_preservesColimits
-  haveI : PreservesFiniteColimits T := inferInstance
-  haveI : (pbcDerivedExtend (C.integralMap l X)).IsLeftDerivedFunctor
+  have : PreservesFiniteColimits T := inferInstance
+  have : (pbcDerivedExtend (C.integralMap l X)).IsLeftDerivedFunctor
       (pbcExtensionCounit (C.integralMap l X))
       (HomotopyCategory.quasiIso _ (.up ℤ)) :=
     pbcDerivedExtension_universal (C.integralMap l X)
-  haveI : T.mapDerivedCategory.IsLeftDerivedFunctor T.mapDerivedCategoryFactorsh.hom
+  have : T.mapDerivedCategory.IsLeftDerivedFunctor T.mapDerivedCategoryFactorsh.hom
       (HomotopyCategory.quasiIso _ (.up ℤ)) :=
     Functor.isLeftDerivedFunctor_of_inverts _ _ T.mapDerivedCategoryFactorsh
   let d : pbcDerivedExtend (C.integralMap l X) ≅ T.mapDerivedCategory :=
@@ -131,9 +126,9 @@ theorem nativeIntegralTensor_constructible
       T.mapDerivedCategoryFactorsh.hom
       (HomotopyCategory.quasiIso _ (.up ℤ)) (Iso.refl _)
   let q := e ≪≫ d.app K.obj
-  haveI : (ProEtale.AdicSheaf.forgetAb l X).IsEquivalence :=
+  have : (ProEtale.AdicSheaf.forgetAb l X).IsEquivalence :=
     ProEtale.nativeScalarForgetting_isEquivalence l X
-  haveI : (sections l X).IsEquivalence := by
+  have : (sections l X).IsEquivalence := by
     unfold sections
     infer_instance
   refine ⟨(sections l X).bounded_of_bounded_mapDerivedCategory_obj

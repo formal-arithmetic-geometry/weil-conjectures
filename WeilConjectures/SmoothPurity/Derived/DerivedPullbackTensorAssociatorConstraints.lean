@@ -23,14 +23,21 @@ import all WeilConjectures.CategoryTheory.BilinearCoefficientDescent.BilinearCoe
 
 The common-stage associator and braiding constraints, using the finite
 normalized constraints and the directed-stage representative calculation.
-(blueprint: lem-pur-derived-pullback-tensor-constraints).
+
+## Implementation details
+
+The common-stage associator is obtained by conjugating the rational associator at a common
+finite stage by the transition and tensor comparisons; the scalar-extension cocycles show that
+the result is independent of the enlargement, and a representative determines its colimit hom
+class uniquely.
+
+## References
+
+* Stacks Project, Tags 06YS, 07A4, 0941.
 -/
 
 @[expose] public noncomputable section
 set_option autoImplicit false
-set_option linter.unusedSimpArgs false
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
 set_option linter.privateModule false
 set_option Elab.async false
 set_option backward.isDefEq.respectTransparency true
@@ -62,8 +69,7 @@ attribute [local irreducible] Scheme.residueField Padic ScalarLocalization.compo
   sfIntegralConstructibleLinear
   HasDerivedCategory.standard CategoryTheory.Functor.leftAdjoint
   CategoryTheory.Functor.mapDerivedCategory
-  completedIntegralCoefficientSheafUnrestricted scalarReductionExistence
-  scalarReductionDerivedExistence
+  completedIntegralCoefficientSheafUnrestricted
   commonStageTensorComparison commonStagePullbackComparison
   operationStageTransitionIso commonStageDerivedTensor commonStageDerivedPullback
 
@@ -197,15 +203,7 @@ private theorem scalarAssoc_integral_naturality
       Functor.prod_obj, ObjectProperty.ι_obj]
     exact (pullbackTensorIntegralAssociator_existsUnique l E W M N P).exists.choose_spec
 
-/-- The prescribed rational tensor associator is natural in all three arrows.
-Source: Stacks 06YS, 07A4, 0941; the proved private calculations of
-`CommonStageTensorLineCoherenceNaturality`.
-(blueprint: lem-pur-rational-pullback-tensor-associator-natural).
-Proof: coherent reduction reflects the integral associator square, because its
-tensor comparison is natural and the system associator is natural. For rational
-arrows, use the prescribed bilinear tensor formulas. On three pure scalar tensors
-both sides are the localized integral square with the same product of scalars.
-Tensor-product induction extends the equality to arbitrary arrows. -/
+/-- The prescribed rational tensor associator is natural in all three arrows. -/
 private theorem scalarAssoc_rationalAssociator_natural
     (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
     [Algebra (Padic l) E] [FiniteDimensional (Padic l) E]
@@ -299,12 +297,7 @@ private theorem scalarAssoc_rationalAssociator_natural
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- Integral scalar extension carries the integral associator to the integral associator,
-conjugated by the prescribed integral scalar tensor comparisons.
-Source: Stacks 06YS, 07A4, 0941; blueprint coefficient conventions
-(blueprint: lem-pur-derived-pullback-tensor-constraints). Proof: apply coherent reduction. The
-coherent scalar tensor normalization identifies the reduced tensor comparison with the
-whole-system scalar tensorator, which is associative (`systemScalarTensorAssociativity`);
-conclude with the reduced associativity calculation and faithfulness of coherent reduction. -/
+conjugated by the prescribed integral scalar tensor comparisons. -/
 theorem integralScalarAssociatorSquare
     (L : Type u) [Field L] [Algebra (Padic l) L] [FiniteDimensional (Padic l) L]
     (ι : E →ₐ[Padic l] L) (W : Scheme.{u}) [∀ w : W, Invertible (l : W.residueField w)]
@@ -367,10 +360,7 @@ theorem integralScalarAssociatorSquare
     (fun A B C ↦ systemScalarTensorAssociativity l E L ι W A B C) M N P
 
 /-- Rational scalar extension carries the rational associator to the rational associator,
-conjugated by the prescribed rational scalar tensor comparisons.
-Source: Stacks 06YS, 07A4, 0941; blueprint coefficient conventions
-(blueprint: lem-pur-derived-pullback-tensor-constraints). Proof: every arrow is the
-localization of the corresponding integral arrow; apply `integralScalarAssociatorSquare`. -/
+conjugated by the prescribed rational scalar tensor comparisons. -/
 theorem rationalScalarAssociatorSquare
     (L : Type u) [Field L] [Algebra (Padic l) L] [FiniteDimensional (Padic l) L]
     (ι : E →ₐ[Padic l] L) (W : Scheme.{u}) [∀ w : W, Invertible (l : W.residueField w)]
@@ -474,19 +464,19 @@ theorem rationalScalarAssociatorSquare
   have h1 := hmap
     (A := (rationalDerivedTensor l E W).obj ((rationalDerivedTensor l E W).obj (M, N), P))
     (B := (rationalDerivedTensor l E W).obj (M, (rationalDerivedTensor l E W).obj (N, P)))
-    (by simp only [Functor.comp_obj, Functor.prod_obj, hG, hTE, hTL]; rfl)
-    (by simp only [Functor.comp_obj, Functor.prod_obj, hG, hTE, hTL]; rfl) _ _
+    (by simp only [hTE]; rfl)
+    (by simp only [hTE]; rfl) _ _
     (pullbackTensorRationalAssociator_existsUnique l E W M N P).exists.choose_spec
   have h2 := (hc M ((rationalDerivedTensor l E W).obj (N, P))).trans (hμ rfl (hTEobj N P))
   have h3 := htmap (hG M) (hG M)
-    (by simp only [Functor.comp_obj, Functor.prod_obj, hG, hTE, hTL]; rfl)
-    (by simp only [Functor.comp_obj, Functor.prod_obj, hG, hTE, hTL]; rfl) (𝟙 _)
+    (by simp only [Functor.comp_obj, hG, hTE]; rfl)
+    (by simp only [Functor.comp_obj, Functor.prod_obj, hG, hTL]; rfl) (𝟙 _)
     ((rationalTensorScalarComparison l E L ι W).hom.app (N, P))
     (𝟙 _) (μ N.obj P.obj).hom (hid M) (hc N P)
   have h4 := (hc ((rationalDerivedTensor l E W).obj (M, N)) P).trans (hμ (hTEobj M N) rfl)
   have h5 := htmap
-    (by simp only [Functor.comp_obj, Functor.prod_obj, hG, hTE, hTL]; rfl)
-    (by simp only [Functor.comp_obj, Functor.prod_obj, hG, hTE, hTL]; rfl)
+    (by simp only [Functor.comp_obj, hG, hTE]; rfl)
+    (by simp only [Functor.comp_obj, Functor.prod_obj, hG, hTL]; rfl)
     (hG P) (hG P) ((rationalTensorScalarComparison l E L ι W).hom.app (M, N)) (𝟙 _)
     (μ M.obj N.obj).hom (𝟙 _) (hc M N) (hid P)
   have h6 := (pullbackTensorRationalAssociator_existsUnique l L W
@@ -495,21 +485,21 @@ theorem rationalScalarAssociatorSquare
     ((sfRationalScalarExtension l E W 0 (Nat.Prime.ne_zero (Fact.out : l.Prime)) L ι).obj
       P)).exists.choose_spec.trans (hαL (hbase M) (hbase N) (hbase P))
   have hl := heq_comp
-    (by simp only [Functor.comp_obj, Functor.prod_obj, hG, hTE, hTL]; rfl)
-    (by simp only [Functor.comp_obj, Functor.prod_obj, hG, hTE, hTL]; rfl)
-    (by simp only [Functor.comp_obj, Functor.prod_obj, hG, hTE, hTL]; rfl) h1
+    (by simp only [hG, hTE]; rfl)
+    (by simp only [hG, hTE]; rfl)
+    (by simp only [Functor.comp_obj, Functor.prod_obj, hG, hTL]; rfl) h1
     (heq_comp
+      (by simp only [hG, hTE]; rfl)
       (by simp only [Functor.comp_obj, Functor.prod_obj, hG, hTE, hTL]; rfl)
-      (by simp only [Functor.comp_obj, Functor.prod_obj, hG, hTE, hTL]; rfl)
-      (by simp only [Functor.comp_obj, Functor.prod_obj, hG, hTE, hTL]; rfl) h2 h3)
+      (by simp only [Functor.comp_obj, Functor.prod_obj, hG, hTL]; rfl) h2 h3)
   have hr := heq_comp
+    (by simp only [Functor.comp_obj, hG, hTE]; rfl)
     (by simp only [Functor.comp_obj, Functor.prod_obj, hG, hTE, hTL]; rfl)
-    (by simp only [Functor.comp_obj, Functor.prod_obj, hG, hTE, hTL]; rfl)
-    (by simp only [Functor.comp_obj, Functor.prod_obj, hG, hTE, hTL]; rfl) h4
+    (by simp only [hG, hTL]; rfl) h4
     (heq_comp
       (by simp only [Functor.comp_obj, Functor.prod_obj, hG, hTE, hTL]; rfl)
-      (by simp only [Functor.comp_obj, Functor.prod_obj, hG, hTE, hTL]; rfl)
-      (by simp only [Functor.comp_obj, Functor.prod_obj, hG, hTE, hTL]; rfl) h5 h6)
+      (by simp only [Functor.comp_obj, Functor.prod_obj, hG, hTL]; rfl)
+      (by simp only [hG, hTL]; rfl) h5 h6)
   apply eq_of_heq
   refine hl.trans ((heq_of_eq ?_).trans hr.symm)
   have h := congrArg Q.map (integralScalarAssociatorSquare l E L ι W M.obj N.obj P.obj)
@@ -525,9 +515,7 @@ variable (l : ℕ) [Fact l.Prime]
 variable (Ω : Type v) [Field Ω] [Algebra (Padic l) Ω]
   [IsAlgClosure (Padic l) Ω]
 
-/-- The left nested tensor expressed at an arbitrary common finite stage.
-Source: Stacks 06YS, 07A4, 0941; blueprint coefficient conventions
-(blueprint: lem-pur-derived-pullback-tensor-constraints). -/
+/-- The left nested tensor expressed at an arbitrary common finite stage. -/
 def pullbackTensorCommonLeft (W : Scheme.{u})
     [hW : ∀ w : W, Invertible (l : W.residueField w)]
     (M N P : generalAlgebraicallyClosedConstructibleCategory l Ω W)
@@ -540,9 +528,7 @@ def pullbackTensorCommonLeft (W : Scheme.{u})
       (Iso.prod (commonStageTensorComparison l Ω W M N L (((Padic.finiteCoefficientFields_properties
         l Ω).1 (commonStageTensorObject l Ω W M N).stage P.stage).1.trans h)) (Iso.refl _))
 
-/-- The right nested tensor expressed at an arbitrary common finite stage.
-Source: Stacks 06YS, 07A4, 0941; blueprint coefficient conventions
-(blueprint: lem-pur-derived-pullback-tensor-constraints). -/
+/-- The right nested tensor expressed at an arbitrary common finite stage. -/
 def pullbackTensorCommonRight (W : Scheme.{u})
     [hW : ∀ w : W, Invertible (l : W.residueField w)]
     (M N P : generalAlgebraicallyClosedConstructibleCategory l Ω W)
@@ -629,7 +615,7 @@ private theorem scalarAssoc_tensorStageComparison_endpoint
     Functor.whiskerLeft_app, Functor.whiskerRight_app, NatTrans.comp_app,
     NatIso.prod_hom, NatTrans.prod, Iso.prod_hom, Functor.mapIso_hom]
   simp only [Category.assoc, ← Functor.map_comp, prod_comp, Iso.prod_hom, Iso.trans_hom,
-    Iso.symm_hom, Iso.app_inv]
+    Iso.symm_hom]
 
 attribute [local semireducible] operationStageTransitionIso commonStageTensorComparison in
 /-- The common-stage tensor comparison is the descent endpoint of the stage comparisons. -/
@@ -693,13 +679,14 @@ private theorem ca_tower (W : Scheme.{u}) [∀ w : W, Invertible (l : W.residueF
     StageTensorTower (stageSystem l Ω W) (caT l Ω W) (fun h ↦ cac l Ω W h) :=
   fun h h' X Y ↦ rationalTensorStageComparison_coherent l Ω W h h' X Y
 
+omit [IsAlgClosure (Padic l) Ω] in
 private theorem ca_hα (W : Scheme.{u}) [∀ w : W, Invertible (l : W.residueField w)] :
     ∀ i {X X' Y Y' Z Z' : Stage l Ω W i} (f : X ⟶ X') (g : Y ⟶ Y') (h : Z ⟶ Z'),
       (caT l Ω W i).map (Prod.mkHom ((caT l Ω W i).map (Prod.mkHom f g)) h) ≫
           (caα l Ω W i X' Y' Z').hom =
         (caα l Ω W i X Y Z).hom ≫ (caT l Ω W i).map (Prod.mkHom f
           ((caT l Ω W i).map (Prod.mkHom g h))) :=
-  fun i _ _ _ _ _ _ f g h ↦ scalarAssoc_rationalAssociator_natural l _ W f g h
+  fun _ _ _ _ _ _ _ f g h ↦ scalarAssoc_rationalAssociator_natural l _ W f g h
 
 private theorem ca_hAS (W : Scheme.{u}) [∀ w : W, Invertible (l : W.residueField w)] :
     ∀ {i j : AlgebraicallyClosedCoefficients.Index l Ω} (h : i ≤ j)
@@ -799,9 +786,8 @@ end CommonAssociatorTransport
 
 attribute [local irreducible] pullbackTensorCommonLeft pullbackTensorCommonRight
 
-/-- Existence half of the normalized constraint; uniqueness is proved by the parent theorem.
-Source: Stacks 06YS, 07A4, 0941.
-(blueprint: lem-pur-derived-pullback-tensor-constraints-common-associator-existence). -/
+/-- There is a common-stage associator with the prescribed representative at every larger
+field. -/
 theorem pullbackTensorCommonAssociator_exists (W : Scheme.{u})
     [hW : ∀ w : W, Invertible (l : W.residueField w)]
     (M N P : generalAlgebraicallyClosedConstructibleCategory l Ω W) :
@@ -831,13 +817,8 @@ theorem pullbackTensorCommonAssociator_exists (W : Scheme.{u})
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
-/-- The common-stage associator has its prescribed representative at every larger field.
-Source: Stacks 06YS, 07A4, 0941; blueprint coefficient conventions
-(blueprint: lem-pur-derived-pullback-tensor-constraints). Proof: Conjugate the rational associator
-by the
-  displayed transition/tensor comparisons. Their scalar-extension cocycles show independence of
-  enlargement. The inverse formula gives an inverse class. Directedness supplies common stages, and
-  a representative determines its colimit hom class uniquely. -/
+/-- The common-stage associator has its prescribed representative at every larger field,
+and it is the unique such isomorphism. -/
 theorem pullbackTensorCommonAssociator_existsUnique (W : Scheme.{u})
     [hW : ∀ w : W, Invertible (l : W.residueField w)]
     (M N P : generalAlgebraicallyClosedConstructibleCategory l Ω W) :
@@ -874,9 +855,7 @@ theorem pullbackTensorCommonAssociator_existsUnique (W : Scheme.{u})
   let hT := ((Padic.finiteCoefficientFields_properties l Ω).1 S.stage T.stage).2
   exact eq_of_heq ((hd L hS hT).trans (he L hS hT).symm)
 
-/-- The stage-independent rational associator class.
-Source: Stacks 06YS, 07A4, 0941; blueprint coefficient conventions
-(blueprint: lem-pur-derived-pullback-tensor-constraints). -/
+/-- The stage-independent rational associator class. -/
 def pullbackTensorCommonAssociator (W : Scheme.{u})
     [hW : ∀ w : W, Invertible (l : W.residueField w)]
     (M N P : generalAlgebraicallyClosedConstructibleCategory l Ω W) :=

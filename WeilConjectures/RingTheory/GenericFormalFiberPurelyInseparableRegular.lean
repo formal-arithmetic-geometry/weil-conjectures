@@ -12,17 +12,22 @@ public import WeilConjectures.RingTheory.CohenRing
 public import Mathlib.RingTheory.MvPowerSeries.Basic
 public import Mathlib.RingTheory.LocalRing.ResidueField.Ideal
 
-/-! Regularity after purely inseparable base change for generic formal fibres.
-(blueprint: new-lem-weil-pbc-generic-formal-fibre-purely-inseparable-regular) -/
+/-!
+# Generic formal fibres after purely inseparable base change
+
+Every finite purely inseparable base change of the generic formal fibre of a regular
+power-series model is regular.
+
+## References
+
+* [Stacks, Tag 07PS]
+-/
 
 @[expose] public section
 
 universe u
 
-set_option linter.style.haveILetI false in
-/-- Every finite purely inseparable base change of the generic formal fibre is regular.
-Source: Stacks Project, More on Algebra, Proposition 07PS, last two paragraphs.
-(blueprint: new-lem-weil-pbc-generic-formal-fibre-purely-inseparable-regular) -/
+/-- Every finite purely inseparable base change of the generic formal fibre is regular. -/
 theorem isRegular_genericFormalFiber_after_finite_purelyInseparable
     (A : Type u) [CommRing A] [IsDomain A] [IsRegularLocalRing A]
     (hmodel :
@@ -43,16 +48,16 @@ theorem isRegular_genericFormalFiber_after_finite_purelyInseparable
         (TensorProduct ((⊥ : Ideal A).ResidueField) k' ((⊥ : Ideal A).Fiber C)) := by
   dsimp
   intro k' instField instAlg instFinite instPI
-  letI := instField
-  letI := instAlg
-  letI := instFinite
-  letI := instPI
+  let := instField
+  let := instAlg
+  have := instFinite
+  have := instPI
   rcases hmodel with h | h
   · rcases h with ⟨k, hk, d, e⟩
-    letI := hk
+    let := hk
     exact isRegular_genericFormalFiber_fieldModel A k d e P k'
   · rcases h with ⟨Λ, hΛ, d, p, hc, e⟩
-    letI := hΛ
+    let := hΛ
     exact isRegular_genericFormalFiber_cohenModel A Λ d p hc e P k' 
 
 end

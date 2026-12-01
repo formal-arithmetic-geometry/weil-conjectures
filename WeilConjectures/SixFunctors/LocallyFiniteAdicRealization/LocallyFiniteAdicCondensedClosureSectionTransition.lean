@@ -10,13 +10,13 @@ import WeilConjectures.SixFunctors.LocallyFiniteAdicRealization.LocallyFiniteAdi
 
 /-! # Section reconstruction of the finite closure transition
 
-Source: Bhatt--Scholze, Lemma 6.8.2 and Proposition 6.8.14(2).
-(blueprint: lem-sf-finite-condensed-closure-section-transition)
+## References
+
+* [Bhatt--Scholze, Lemma 6.8.2 and Proposition 6.8.14(2)]
 -/
 
 @[expose] public noncomputable section
 set_option autoImplicit false
-set_option linter.all false
 set_option genSizeOf false
 set_option genSizeOfSpec false
 set_option genInjectivity false
@@ -77,7 +77,7 @@ private theorem whisker_factor
   ext K
   simp only [Iso.trans_hom, NatTrans.comp_app, Functor.isoWhiskerLeft_hom,
     Functor.isoWhiskerRight_hom, Functor.whiskerLeft_app, Functor.whiskerRight_app,
-    Functor.comp_obj, Functor.comp_map, Category.assoc]
+    Functor.comp_obj, Category.assoc]
 
 namespace WeilConjectures.LocallyFiniteAdicRealization
 open AlgebraicallyClosedCoefficients (Index Coefficient)
@@ -87,12 +87,29 @@ attribute [local reducible] closureRing ProEtale.constructibleExtendScalars
   ProEtale.constructibleToPadicAlgCl finiteCondensedClosureFunctor
   GeneralAlgebraicallyClosedCoefficients.Stage
   GeneralAlgebraicallyClosedCoefficients.stageCategory
-  GeneralAlgebraicallyClosedCoefficients.stageCategory._aux_1
-  GeneralAlgebraicallyClosedCoefficients.stageCategory._aux_3
-  GeneralAlgebraicallyClosedCoefficients.stageCategory._aux_5
 attribute [local instance 5000] GeneralAlgebraicallyClosedCoefficients.stageCategory
 
-variable (l : ℕ) [Fact l.Prime] (X : Scheme.{u}) [IsNoetherian X]
+variable (l : ℕ) [Fact l.Prime] (X : Scheme.{u})
+
+private theorem internalClosureComp_map {E L : Index l (PadicAlgCl l)} (h : E ≤ L)
+    (M : ProEtale.PadicSubfieldConstructible X l E) :
+    (ProEtale.boundedConstructible (ProEtale.padicAlgClRingObj X l)).ι.map
+        ((ProEtale.constructibleToPadicAlgClCompIso X l h).inv.app M) =
+      (ProEtale.derivedExtendScalarsCompIso X l h).inv.app M.obj := by
+  unfold ProEtale.constructibleToPadicAlgClCompIso
+  dsimp only [ProEtale.constructibleExtendScalars, ProEtale.constructibleToPadicAlgCl]
+  rw [Functor.fullyFaithfulCancelRight_inv_app, Functor.map_preimage]
+  simp only [Iso.trans_inv, Iso.refl_inv,
+    Functor.isoWhiskerLeft_inv, Functor.whiskerLeft_app, Category.comp_id,
+    ObjectProperty.ι_obj]
+
+private theorem internalClosureComp_hom {E L : Index l (PadicAlgCl l)} (h : E ≤ L)
+    (M : ProEtale.PadicSubfieldConstructible X l E) :
+    ((ProEtale.constructibleToPadicAlgClCompIso X l h).inv.app M).hom =
+      (ProEtale.derivedExtendScalarsCompIso X l h).inv.app M.obj :=
+  internalClosureComp_map l X h M
+
+variable [IsNoetherian X]
   [Fact (∃ n : ℕ, topologicalKrullDim X ≤ n)]
   [Fact (∀ x : X, IsUnit (l : X.presheaf.stalk x))]
 
@@ -130,47 +147,10 @@ private theorem finiteScalarEncoding_map (A : FiniteCondensedData l X)
   simp only [Functor.fullyFaithfulCancelRight_hom_app, Functor.map_preimage]
   simp only [Iso.trans_hom, Iso.symm_hom, NatTrans.comp_app,
     Functor.isoWhiskerLeft_hom, Functor.isoWhiskerRight_hom,
-    Functor.whiskerLeft_app, Functor.whiskerRight_app, Functor.comp_obj,
-    Functor.comp_map, Category.assoc]
-
-private theorem internalClosureComp_map {E L : Index l (PadicAlgCl l)} (h : E ≤ L)
-    (M : ProEtale.PadicSubfieldConstructible X l E) :
-    (ProEtale.boundedConstructible (ProEtale.padicAlgClRingObj X l)).ι.map
-        ((ProEtale.constructibleToPadicAlgClCompIso X l h).inv.app M) =
-      (ProEtale.derivedExtendScalarsCompIso X l h).inv.app M.obj := by
-  unfold ProEtale.constructibleToPadicAlgClCompIso
-  dsimp only [ProEtale.constructibleExtendScalars, ProEtale.constructibleToPadicAlgCl]
-  rw [Functor.fullyFaithfulCancelRight_inv_app, Functor.map_preimage]
-  simp only [Iso.trans_inv, Iso.refl_inv, NatTrans.comp_app,
-    Functor.isoWhiskerLeft_inv, Functor.whiskerLeft_app, Category.comp_id,
-    ObjectProperty.ι_obj]
-
-private theorem internalClosureComp_hom {E L : Index l (PadicAlgCl l)} (h : E ≤ L)
-    (M : ProEtale.PadicSubfieldConstructible X l E) :
-    ((ProEtale.constructibleToPadicAlgClCompIso X l h).inv.app M).hom =
-      (ProEtale.derivedExtendScalarsCompIso X l h).inv.app M.obj :=
-  internalClosureComp_map l X h M
+    Functor.whiskerLeft_app, Functor.whiskerRight_app, Functor.comp_obj]
 
 /-- Section reconstruction carries the condensed closure transition to the inverse
 of the ordinary closure comparison, before restriction to integral objects.
-
-Source: BS 6.8.2 and 6.8.14(2), the section-reconstruction part of the finite
-coefficient comparison.
-(blueprint: lem-sf-finite-condensed-closure-section-transition).
-
-Proof in words: expand finiteCondensedClosureTransition and its finite scalar
-comparison. The fully faithful encoding cancellation gives the specified scalar
-encoding on applying the finite section equivalence. Naturality of its counit
-cancels the finite reconstruction factors. The finite and closure section scalar
-comparisons are the mates of the identity on underlying sections. Pasting their
-unit equations identifies their composite with the section comparison of the
-internal tensor associator. The actual coefficient square and the closure cocone
-identify the remaining ordinary extension associator. Cancellation of these
-invertible comparisons leaves the inverse of closureComparison. This calculation
-is in the ambient derived category and holds for every raw stage object; it uses
-neither the raw integral lift nor a native coefficient system. The identity field
-inclusion uses the same adjunction unit and multiplication by one. Zero objects
-and the empty scheme satisfy the same naturality equations.
 -/
 theorem finiteCondensedClosureSectionComparison_transition
     (A : FiniteCondensedData l X)

@@ -6,10 +6,33 @@ Authors: Bin Wu
 module
 
 public import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.ExceptionalIntegralReconstructionInterfaces
+import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.ExceptionalIntegralLevelEvaluation
+import WeilConjectures.SixFunctors.Exceptional.ExceptionalFiniteOperations
+import WeilConjectures.SixFunctors.Exceptional.ExceptionalFiniteIntrinsicBounds
+import WeilConjectures.AlgebraicGeometry.ProEtale.ProEtaleTorAmplitudeSupport
+import WeilConjectures.AlgebraicGeometry.ProEtale.Bounded.ProEtaleBoundedConstructibleTriangulated
+import WeilConjectures.Mathlib.AlgebraicGeometry.Morphisms.FiniteType
 
-/-! # ExceptionalIntegralUniformBounds
-Source: Zheng, Section 5; integral reconstruction, step 2.
-(blueprint: lem-sf-exceptional-integral-uniform-bounds).
+/-!
+# Uniform bounds for exceptional integral systems
+
+The images of normalized systems under the exceptional operations have common finite
+cohomological and Tor intervals.
+
+## Implementation details
+
+At each coefficient exponent, the evaluated outputs are identified with the intrinsic finite
+compact-support and exceptional inverse-image functors of the evaluated inputs
+(`Systems.nonempty_evaluation_left_iso`, `Systems.nonempty_evaluation_exceptional_iso`). The
+finite operations then give Tor intervals that do not depend on the exponent: the compact
+support enlarges the upper endpoint by twice a dimension bound of the compactification, and the
+uniform exceptional constants are chosen before varying the exponent. The Tor interval also
+bounds the cohomological support, so it serves as both intervals. No absolute separatedness of
+`X` or `Y` and no flatness of coefficient quotients is used.
+
+## References
+
+* [Zheng, Propositions 2.23, 2.29, 3.16 and 5.24]
 -/
 
 @[expose] public noncomputable section
@@ -22,30 +45,25 @@ attribute [local semireducible] AlgebraicGeometry.exceptionalProSystemDerived
 universe u
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Scheme
 namespace WeilConjectures.ExceptionalIntegralReconstruction
+open IntegralSystemRealization
 
 variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
   [Algebra ℚ_[l] E] [FiniteDimensional ℚ_[l] E]
 
-/-- Common finite cohomological and Tor intervals for the actual exceptional system images.
-Source: Zheng, Propositions 2.23, 2.29, 3.16 and 5.24.
-(blueprint: lem-sf-exceptional-integral-uniform-bounds).
+/-- Level bounds from a constructible Tor interval at every level. -/
+private theorem levelBounds_of_tor (W : Scheme.{u}) (M : System l E W) (a b : ℤ) (hab : a ≤ b)
+    (h : ∀ n : ℕ,
+      intrinsicFiniteTorsionConstructible l E (n + 1) (Nat.succ_le_succ (Nat.zero_le n)) W
+          ((coefficientSequenceDerivedEvaluation l E W n).obj M) ∧
+        HasProEtaleTorAmplitude W (Padic.coefficientExtensionRing l E (n + 1))
+          ((coefficientSequenceDerivedEvaluation l E W n).obj M) a b) :
+    IntegralSystemRealization.LevelBounds l E W M :=
+  ⟨a, b, a, b, hab, hab, fun n ↦ ⟨(h n).1,
+    proEtaleCohomologicalSupport_subset_of_hasProEtaleTorAmplitude W _ _ a b (h n).2,
+    (h n).2⟩⟩
 
-Proof: give the middle scheme the structure map through its proper factor. It is
-finite type over the field, hence Noetherian, and the open factor is quasi-compact.
-Choose its finite dimension bound once. At each positive coefficient exponent,
-compose the coordinate evaluation comparison, the proper/open finite evaluation,
-and the ordinary etale support realization. The site inverse comparison identifies
-the result with the intrinsic compact-support functor. For the right image use
-the right-adjoint comparison determined by this same support realization and
-its adjunction, followed by the derived site comparison. Thus the intrinsic
-finite bounds apply to both evaluated outputs. Choose the uniform exceptional
-constants before varying the exponent, as in the finite-operations theorem.
-Transport constructibility, cohomology vanishing and Tor intervals through these
-isomorphisms, and enlarge endpoints by minima and maxima to retain ordered
-intervals. These witnesses are precisely LevelBounds. For the empty middle
-scheme both operations vanish and [0,0] works; no absolute separatedness of X or
-Y and no flatness of coefficient quotients is used.
--/
+/-- The images of normalized systems under `s.left` and `s.exceptional` satisfy
+`LevelBounds`: they have common finite cohomological and Tor intervals. -/
 theorem exceptionalIntegralUniformBounds
     (D : FiniteFieldDatum.{u}) (hl : l ≠ D.p)
     {X Y : Scheme.{u}} {f : X ⟶ Y}
@@ -57,6 +75,54 @@ theorem exceptionalIntegralUniformBounds
     (∀ N, normalized l E X N →
       IntegralSystemRealization.LevelBounds l E Y ((s.left l E c).obj N)) ∧
     (∀ N, normalized l E Y N →
-      IntegralSystemRealization.LevelBounds l E X ((s.exceptional l E c).obj N)) := by sorry
+      IntegralSystemRealization.LevelBounds l E X ((s.exceptional l E c).obj N)) := by
+  classical
+  have hclosed (T : Scheme.{u}) (n : ℕ) :
+      (intrinsicFiniteTorsionConstructible l E (n + 1) (Nat.succ_le_succ (Nat.zero_le n))
+        T).IsClosedUnderIsomorphisms :=
+    (proEtale_bounded_constructible_isTriangulated T
+      (Padic.coefficientExtensionRing l E (n + 1))).1
+  constructor
+  · intro N hN
+    obtain ⟨a, b, a', b', hab, hab', hlev⟩ := hN.2
+    let : c.Z.Over (Spec (.of D.k)) := ⟨c.g ≫ (Y ↘ Spec (.of D.k))⟩
+    let : LocallyOfFiniteType (c.Z ↘ Spec (.of D.k)) :=
+      inferInstanceAs (LocallyOfFiniteType (c.g ≫ (Y ↘ Spec (.of D.k))))
+    let : QuasiCompact (c.Z ↘ Spec (.of D.k)) :=
+      inferInstanceAs (QuasiCompact (c.g ≫ (Y ↘ Spec (.of D.k))))
+    obtain ⟨d, hd⟩ := exists_topologicalKrullDim_le (c.Z ↘ Spec (.of D.k))
+    obtain ⟨_, _, hops⟩ := exists_sfFiniteExceptionalOperations D l hl f c d hd
+    refine levelBounds_of_tor l E Y _ a' (b' + 2 * (d : ℤ)) (by omega) fun n ↦ ?_
+    obtain ⟨F, -, eF, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -,
+      htor, -, -⟩ := hops { carrier := E } ⟨n + 1, Nat.succ_pos n⟩
+    let K : finiteTorConstructibleCategory l E (n + 1) (Nat.succ_pos n) X :=
+      ⟨(coefficientSequenceDerivedEvaluation l E X n).obj N, (hlev n).1, a', b', (hlev n).2.2⟩
+    obtain ⟨e⟩ := Systems.nonempty_evaluation_left_iso l E c s N hN n
+    let e' : (F.obj K).obj ≅
+        (coefficientSequenceDerivedEvaluation l E Y n).obj ((s.left l E c).obj N) :=
+      eqToIso (Functor.congr_obj eF K) ≪≫ e.symm
+    let := hclosed Y n
+    exact ⟨ObjectProperty.prop_of_iso (intrinsicFiniteTorsionConstructible l E (n + 1)
+      (Nat.succ_le_succ (Nat.zero_le n)) Y) e' (F.obj K).property.1,
+      (htor K a' b' (hlev n).2.2).of_iso e'⟩
+  · intro N hN
+    obtain ⟨a, b, a', b', hab, hab', hlev⟩ := hN.2
+    obtain ⟨cMinus, cPlus, hright⟩ := sfFiniteOperations_intrinsicExceptionalBounds D l hl f c
+    have hbound (n : ℕ) :
+        intrinsicFiniteTorsionConstructible l E (n + 1) (Nat.succ_le_succ (Nat.zero_le n)) X
+            ((coefficientSequenceDerivedEvaluation l E X n).obj
+              ((s.exceptional l E c).obj N)) ∧
+          HasProEtaleTorAmplitude X (Padic.coefficientExtensionRing l E (n + 1))
+            ((coefficientSequenceDerivedEvaluation l E X n).obj
+              ((s.exceptional l E c).obj N)) (a' + cMinus) (b' + cPlus) := by
+      obtain ⟨hpres, -, htor⟩ := hright { carrier := E } ⟨n + 1, Nat.succ_pos n⟩
+      let L : finiteTorConstructibleCategory l E (n + 1) (Nat.succ_pos n) Y :=
+        ⟨(coefficientSequenceDerivedEvaluation l E Y n).obj N, (hlev n).1, a', b', (hlev n).2.2⟩
+      obtain ⟨e⟩ := Systems.nonempty_evaluation_exceptional_iso l E c s N n
+      let := hclosed X n
+      exact ⟨ObjectProperty.prop_of_iso (intrinsicFiniteTorsionConstructible l E (n + 1)
+        (Nat.succ_le_succ (Nat.zero_le n)) X) e.symm (hpres L).1,
+        (htor L a' b' (hlev n).2.2).of_iso e.symm⟩
+    exact levelBounds_of_tor l E X _ _ _ (hbound 0).2.1 hbound
 
 end WeilConjectures.ExceptionalIntegralReconstruction

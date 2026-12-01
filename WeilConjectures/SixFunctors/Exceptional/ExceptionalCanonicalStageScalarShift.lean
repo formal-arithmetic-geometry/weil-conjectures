@@ -8,11 +8,23 @@ module
 public import WeilConjectures.SixFunctors.GeneralAlgebraicallyClosedCoefficients.GeneralAlgebraicallyClosedCoefficientStages
 import all WeilConjectures.SmoothPurity.Scalar.ScalarShiftNormalization
 
-/-! # The canonical scalar square on intrinsic integral stages -/
+/-! # The canonical scalar square on intrinsic integral stages
+
+## Implementation details
+
+In `WeilConjectures.canonical_stage_scalar_shift` the object and pure tensor formulas identify
+both composite functors. Their identity comparison commutes with shift one: the two
+localization comparisons are identities, and the rational scalar comparison is the
+localization of the integral one. Integer shift coherence extends this equation to all
+integers.
+
+## References
+
+* [Zheng, Constructions 6.2 and 6.6]
+-/
 
 @[expose] public noncomputable section
 set_option autoImplicit false
-set_option linter.style.haveILetI false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types true
 universe u v
@@ -57,7 +69,6 @@ private theorem tensor_hom_heq {R : Type r} [CommRing R]
 end
 
 attribute [local irreducible] HasDerivedCategory.standard Padic
-  WeilConjectures.sfRationalTriangulationDatum
   CategoryTheory.ScalarLocalization.category
   Padic.coefficientExtensionIntegers Padic.coefficientExtensionUniformizer
 
@@ -66,14 +77,9 @@ variable (l : ℕ) [Fact l.Prime]
   (Ω : Type v) [Field Ω] [Algebra (Padic l) Ω] [IsAlgClosure (Padic l) Ω]
   (T : Scheme.{u}) (a b : AlgebraicallyClosedCoefficients.Index l Ω) (h : a ≤ b)
 
+omit [IsAlgClosure (Padic l) Ω] in
 /-- Localization of the canonical intrinsic integral scalar shift agrees with the canonical
-rational scalar shift. Source: Zheng, Constructions 6.2 and 6.6
-(blueprint: lem-sf-canonical-stage-scalar-shift).
-
-Proof: the object and pure tensor formulas identify both composite functors. Their identity
-comparison commutes with shift one: the two localization comparisons are identities, and the
-rational scalar comparison is the localization of the integral one. Integer shift coherence
-extends this equation to all integers. -/
+rational scalar shift. -/
 theorem canonical_stage_scalar_shift :
     let E := AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω a
     let L := AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω b
@@ -100,11 +106,11 @@ theorem canonical_stage_scalar_shift :
       (AlgebraicallyClosedCoefficients.coefficientInclusion l Ω a b h)
   let QE := sfRationalConstructibleLocalization l E T
   let QL := sfRationalConstructibleLocalization l L T
-  letI : QE.CommShift ℤ := sfRationalLocalizationCommShift l E T
-  letI : QL.CommShift ℤ := sfRationalLocalizationCommShift l L T
-  letI : S.CommShift ℤ :=
+  let : QE.CommShift ℤ := sfRationalLocalizationCommShift l E T
+  let : QL.CommShift ℤ := sfRationalLocalizationCommShift l L T
+  let : S.CommShift ℤ :=
     GeneralAlgebraicallyClosedCoefficients.integralTransitionCommShift l Ω T a b h
-  letI : R.CommShift ℤ :=
+  let : R.CommShift ℤ :=
     GeneralAlgebraicallyClosedCoefficients.transitionCommShift l Ω T a b h
   have hf : QE ⋙ R = S ⋙ QL := by
     apply Functor.hext

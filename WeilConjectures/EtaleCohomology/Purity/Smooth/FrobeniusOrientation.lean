@@ -23,21 +23,24 @@ and `g` the geometric Galois Frobenius of `X`, so that `g ≫ a = a ≫ σ` is c
 `ω = Ra^! Λ` carries the exceptional Weil datum of the square
 (`AlgebraicGeometry.Etale.upperShriekMateWeilDatum`), and the canonical orientation
 `θ : ω ≅ Λ_X(d)[2d]` (`AlgebraicGeometry.Etale.dualizingComplexTwistShiftIso`) identifies it with
-the Tate datum, on which geometric Frobenius acts by `q⁻ᵈ` (`definition-weil-structure--1`,
-`AlgebraicGeometry.Etale.frobeniusOperator_tateWeilDatum`). Over `k̄` the twist is trivial, so
+the Tate datum, on which geometric Frobenius acts by `q⁻ᵈ`
+(`AlgebraicGeometry.Etale.frobeniusOperator_tateWeilDatum`). Over `k̄` the twist is trivial, so
 this can be written without Tate twists: there is an isomorphism `o : Λ_X[2d] ≅ ω` which is a
 morphism of Weil objects from the canonical datum of `Λ_X[2d]` to `q^d` times the exceptional
 datum (`AlgebraicGeometry.Etale.exists_iso_dualizingComplex_isWeilMorphism`).
 
-The input is the compatibility of the canonical orientation with base change
-(`AlgebraicGeometry.Etale.dualizingComplexTwistShiftIso_baseChange`), the case `K = Λ` of the
-compatibility of the canonical purity map with base change
-(`AlgebraicGeometry.Etale.canonicalSmoothPurityMap_baseChange`, blueprint
-`proposition-compatibility-purity-base-change` of the smooth purity chapter).
-
 ## Main statements
 
 - `AlgebraicGeometry.Etale.exists_iso_dualizingComplex_isWeilMorphism`.
+
+## Implementation details
+
+The input is the compatibility of the canonical orientation with base change
+(`AlgebraicGeometry.Etale.dualizingComplexTwistShiftIso_baseChange`), the case `K = Λ` of the
+compatibility of the canonical purity map with base change
+(`AlgebraicGeometry.Etale.canonicalSmoothPurityMap_baseChange`). By it the exceptional datum
+corresponds to the Tate datum, and on the trivialization pulled back from `k̄` the Tate datum is
+`q⁻ᵈ` times the canonical datum.
 -/
 
 @[expose] public section
@@ -153,8 +156,6 @@ variable {k₀ : Type u} [Field k₀] [Finite k₀] {X₀ : Scheme.{u}} (f : X�
   [HasInvertibleExponent Λ f.geometricFiber]
   [HasCompactification f.geometricFiberToAlgebraicClosure]
 
-set_option maxHeartbeats 400000 in
--- the final `exact` unfolds the twist-and-shift of the geometric fibre
 /-- Frobenius equivariance of the smooth orientation of the geometric fibre
 `a : X ⟶ Spec k̄` of a smooth separated `𝔽_q`-scheme of finite type and relative dimension `d`,
 in untwisted form: there is an isomorphism `o : Λ_X[2d] ≅ ω = Ra^! Λ_{k̄}` such that
@@ -166,13 +167,8 @@ where `φ_{Λ_X}` is the canonical datum `Lg^* Λ_X ≅ Λ_X` and `φ^!` is the 
 (`AlgebraicGeometry.Etale.upperShriekMateWeilDatum`).
 
 It is the canonical orientation `θ : ω ≅ Λ_X(d)[2d]` composed with a trivialization
-`Λ_X ≅ Λ_X(d)` pulled back from `k̄`: by the base change compatibility of `θ`
-(`AlgebraicGeometry.Etale.dualizingComplexTwistShiftIso_baseChange`, blueprint
-`proposition-compatibility-purity-base-change`) the exceptional datum corresponds to the Tate datum,
-and on the pulled back trivialization the Tate datum is `q⁻ᵈ` times the canonical datum
-(`definition-weil-structure--1`, `AlgebraicGeometry.Etale.frobeniusOperator_tateWeilDatum`).
-Equivalently, geometric Frobenius acts by `q^d` on the compactly supported cohomology
-`H^{2d}_c(X, Λ)` through the trace. -/
+`Λ_X ≅ Λ_X(d)` pulled back from `k̄`. Equivalently, geometric Frobenius acts by `q^d` on the
+compactly supported cohomology `H^{2d}_c(X, Λ)` through the trace. -/
 theorem exists_iso_dualizingComplex_isWeilMorphism :
     ∃ o : (𝟙_ (DerivedCategoryModule Λ f.geometricFiber))⟦(2 * d : ℤ)⟧ ≅
         dualizingComplex Λ f.geometricFiberToAlgebraicClosure,

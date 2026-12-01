@@ -18,12 +18,13 @@ import WeilConjectures.SecSmoothPurity.ModuleTensorCoefficientEquations
 
 /-! # Signed tensor comparison and coherence on cochain sheaves
 
-Source: Stacks Project, sites-cohomology.tex, Tag 07A4, and sites-modules.tex,
-Tag 03EL (blueprint: lem-pur-cochain-pullback-tensor-coherence).
-
 The tensor, associator, Koszul symmetry and action unitors below are the existing
 homological-complex constructions. Coefficient arrows are characterized on
 scalar-extension generators, and composition uses the adjunction conjugate.
+
+## References
+
+* Stacks Project, Tags 07A4 and 03EL
 -/
 
 -- After pruning, this module only keeps private declarations.
@@ -35,7 +36,6 @@ universe w uC vC uD vD uE vE uA vA
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
 namespace CategoryTheory.CochainPullback
 set_option autoImplicit false
-set_option linter.checkUnivs false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 attribute [local irreducible] changed extensionFunctor scalarAssociation compositionModule

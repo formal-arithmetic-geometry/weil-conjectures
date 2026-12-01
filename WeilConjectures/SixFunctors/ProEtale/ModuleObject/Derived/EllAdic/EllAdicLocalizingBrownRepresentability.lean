@@ -13,9 +13,6 @@ import Mathlib.CategoryTheory.Triangulated.Opposite.Functor
 import Mathlib.CategoryTheory.Triangulated.Yoneda
 
 /-! # Brown representability for proper adic pushforward on localizing hulls
-
-Source: blueprint `theorem-exceptional-inverse-image` (1)-(3), specialized to a proper morphism.
-(blueprint: lem-sfb-adic-localizing-brown-representability)
 -/
 
 @[expose] public section
@@ -38,6 +35,7 @@ variable (Λ : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})
   (g : Z ⟶ Y) [IsProper g.left]
   (hΛ : IsEllAdicCoefficient ℓ Λ inferInstance)
 
+omit [Fact (ringChar k).Prime] [IsSeparated Z.hom] in
 /-- Represent the contravariant Hom functor of the exact coproduct-preserving
 proper localizing pushforward. -/
 theorem ellAdic_localizing_lowerStar_hom_isRepresentable
@@ -75,6 +73,7 @@ theorem ellAdic_localizing_lowerStar_hom_isRepresentable
     infer_instance
   exact ellAdic_localizing_cohomological_isRepresentable Λ ℓ Z hΛ H hH
 
+omit [Fact (ringChar k).Prime] [IsSeparated Z.hom] in
 /-- The representable Hom functors assemble to a right adjoint. -/
 theorem ellAdic_isLeftAdjoint_localizingLowerStar :
     (ellAdicLocalizingLowerStar Λ ℓ g hΛ).IsLeftAdjoint := by

@@ -14,7 +14,6 @@ import Mathlib.RingTheory.Finiteness.Cardinality
 @[expose] public noncomputable section
 set_option autoImplicit false
 set_option synthInstance.maxSize 8192
-set_option linter.style.haveILetI false
 
 universe u
 
@@ -75,13 +74,7 @@ private theorem finite_torsion_pid_resolution
       rw [e.apply_symm_apply]
       exact (k (e y)).property
 
-/-- A finite integral algebra admits an equal-rank ordinary free resolution.
-
-Source: the finite free and finitely presented coefficient extension paragraph of the
-scalar-six direct-image proof (blueprint: lem-s3-integral-finite-point-resolution-algebraic).
-
-The proof chooses a finite free presentation over the DVR, proves that its kernel is finite
-free, and uses the nonzero ell-power annihilator of the target to compare the two ranks. -/
+/-- A finite integral algebra admits an equal-rank ordinary free resolution. -/
 theorem integralFinitePointResolution_algebraic
     (ell : ℕ) [Fact ell.Prime] (E : PadicAlgCl.FiniteIntermediateField ell)
     (A : Type u) [CommRing A] [Finite A]
@@ -105,9 +98,9 @@ theorem integralFinitePointResolution_algebraic
   classical
   dsimp only
   let R := PadicAlgCl.integers ell E.1
-  letI : Module R A := Module.compHom A φ
+  let : Module R A := Module.compHom A φ
   let φ' : R →+* ULift.{u + 1} A := ULift.ringEquiv.symm.toRingHom.comp φ
-  letI : Module R (ULift.{u + 1} A) := Module.compHom (ULift.{u + 1} A) φ'
+  let : Module R (ULift.{u + 1} A) := Module.compHom (ULift.{u + 1} A) φ'
   obtain ⟨n, hn⟩ := hA
   let t : R := (ell ^ n : ℕ)
   have ht : t ≠ 0 := by

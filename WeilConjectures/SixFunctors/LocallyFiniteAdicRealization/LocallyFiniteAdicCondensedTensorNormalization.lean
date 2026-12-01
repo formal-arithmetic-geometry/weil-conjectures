@@ -11,16 +11,17 @@ public import WeilConjectures.SixFunctors.LocallyFiniteAdicRealization.LocallyFi
 public import WeilConjectures.SixFunctors.LocallyFiniteAdicRealization.LocallyFiniteAdicCondensedIntegralModel
 public import WeilConjectures.SixFunctors.LocallyFiniteAdicRealization.LocallyFiniteAdicCondensedRawIntegralFormula
 public import WeilConjectures.SixFunctors.LocallyFiniteAdicRealization.LocallyFiniteAdicCondensedCoefficientSquare
+public import WeilConjectures.SixFunctors.LocallyFiniteAdicRealization.LocallyFiniteAdicRawCompletionComparison
 
 /-! # The constructed finite condensed integral tensor model
 
-Source: Bhatt--Scholze, Lemma 6.8.2 and Proposition 6.8.14(2).
-(blueprint: def-sf-finite-condensed-integral-tensor-model)
+## References
+
+* [Bhatt--Scholze, Lemma 6.8.2 and Proposition 6.8.14(2)]
 -/
 
 @[expose] public noncomputable section
 set_option autoImplicit false
-set_option linter.all false
 set_option genSizeOf false
 set_option genSizeOfSpec false
 set_option genInjectivity false
@@ -50,9 +51,7 @@ variable [IsNoetherian X]
   [Fact (∀ x : X, IsUnit (l : X.presheaf.stalk x))]
 
 /-- The raw integral formula, transported through section reconstruction and the
-continuous realization, with the two scalar extensions still separate.
-Source: BS 6.8.2 and 6.8.14(2); raw identity and section encoding counit.
-(blueprint: def-sf-finite-condensed-integral-tensor-model). -/
+continuous realization, with the two scalar extensions still separate. -/
 @[irreducible] def finiteCondensedIntegralRawModel (A : FiniteCondensedData l X)
     (E : Index l (PadicAlgCl l)) :=
   let Q := sfRationalConstructibleLocalization l (Coefficient.{u} l (PadicAlgCl l) E) X
@@ -67,10 +66,9 @@ Source: BS 6.8.2 and 6.8.14(2); raw identity and section encoding counit.
     (pbcDerivedExtend r ⋙ pbcDerivedExtend (A.closure.leg E))
   a ≪≫ b ≪≫ d ≪≫ g
 
-/-- The explicit finite realization has its ordinary integral tensor model.
-Source: BS 6.8.2 and 6.8.14(2): compose the integral raw comparison, continuous
-realization formula, section reconstruction and the normalized coefficient square.
-(blueprint: def-sf-finite-condensed-integral-tensor-model). -/
+/-- The explicit finite realization has its ordinary integral tensor model, composed of the
+integral raw comparison, the continuous realization formula, section reconstruction and
+the normalized coefficient square. -/
 @[irreducible] def finiteCondensedIntegralTensorModel (A : FiniteCondensedData l X)
     (C : CoefficientSystem l X) (E : Index l (PadicAlgCl l)) :
     letI := C.commutative
@@ -83,18 +81,13 @@ realization formula, section reconstruction and the normalized coefficient squar
         pbcDerivedExtend ((C.coefficient E).integralMap l X) ⋙ R := by
   letI := C.commutative
   let I := (sfIntegralConstructible l (Coefficient.{u} l (PadicAlgCl l) E) X).ι
-  let r := (A.realization E).integralIso.hom ≫ (A.realization E).inclusion
+  let r := realizationCoefficientMap l X A E
   let s := r ≫ A.closure.leg E
   let t := ProEtale.CondensedRing.sectionRingMap X (condensedNativeMap l X)
   letI := sectionRingMap_isIso X (condensedNativeMap l X)
   let m := tensorThroughCoefficientSquare X (purCoefficientIso l
       (Coefficient.{u} l (PadicAlgCl l) E) X) (asIso t) s
-    ((C.coefficient E).integralMap l X)
-    (by
-      dsimp only [asIso_hom]
-      dsimp only [s, r]
-      simp only [Category.assoc]
-      exact finiteCondensedIntegralCoefficientSquare l X A E (C.coefficient E))
+    ((C.coefficient E).integralMap l X) (finiteOrdinaryCoefficientSquare l X A C E)
   let c : pbcDerivedExtend r ⋙ pbcDerivedExtend (A.closure.leg E) ≅
       pbcDerivedExtend s :=
     Adjunction.leftAdjointCompIso (pbcDerivedScalarAdjunction r)

@@ -31,11 +31,9 @@ vanishing holds near every point `ζ` of `Z` outside the closure in `X` of the i
 `Le^* Ψ_X(j_! N)[1]` since `Li^* j_! N = 0`
 (`ProEtale.CondensedRing.nonempty_specializationDefect_iso_shift`).
 
-## Unfinished
-
 The case of a lisse generator at a generic point of a principal divisor of a normal scheme lying in
-the closure of the support of the generator,
-`exists_isZero_upperStar_nearbyCycles_lowerShriek_lisseGenerator_of_mem_closure`, is `sorry`ed.
+the closure of the support of the generator is treated in
+`WeilConjectures.TraceFormula.Specialization.GenericDivisorLisseCore`.
 
 -/
 

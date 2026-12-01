@@ -21,8 +21,6 @@ union of the fixed rational points, the Lefschetz–Verdier formula
 as the sum of the local terms, and the graph of the model Frobenius is contracting at its fixed
 points, so that each local term is the trace of the stalk map
 (`ProEtale.CondensedRing.Correspondence.localTerm_traceClass_ofGraph_eq_trace_of_isContractingAt`).
-This is Step 2 of the proof of blueprint `theorem-trace-formula-frobenius-correspondence--1` (on
-`ℙ¹`), for an arbitrary proper scheme.
 
 -/
 
@@ -39,6 +37,8 @@ namespace AlgebraicGeometry.ProEtale.CondensedRing
 open Scheme
 
 attribute [local instance] boundedConstructibleBraiding
+
+section
 
 variable {ℓ : ℕ} [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).Prime]
   [Fact (ringChar k ≠ ℓ)]
@@ -57,9 +57,9 @@ lemma traceFormulaHolds_congr {Φ Φ' : X ⟶ X} (e : Φ = Φ') [IsProper Φ.lef
 
 namespace Correspondence
 
-/-- **The fixed locus of a Frobenius graph** (blueprint `lemma-frobenius-fixed-scheme--1`): for
-the model Frobenius `Φ` and `m ≥ 1`, the disjoint union `∐ Spec k` of the rational points fixed
-by `Φ_m` is a fixed locus of the graph correspondence `(𝟙, Φ_m)` with any coefficient map. -/
+/-- **The fixed locus of a Frobenius graph**: for the model Frobenius `Φ` and `m ≥ 1`, the
+disjoint union `∐ Spec k` of the rational points fixed by `Φ_m` is a fixed locus of the graph
+correspondence `(𝟙, Φ_m)` with any coefficient map. -/
 noncomputable def ofGraphFixedLocus [IsAlgClosed k] (hΦ : IsModelFrobenius Φ f₀ p) (hm : 1 ≤ m)
     [Finite (FixedPoint Φ m)] (K : Dᵇc(X.left)⟦Profinite.padicAlgClRingObj ℓ⟧)
     (v : (boundedConstructibleUpperStar (Profinite.padicAlgClRingObj ℓ) ℓ
@@ -84,9 +84,18 @@ lemma liftPoint_ofGraphFixedLocus [IsAlgClosed k] (hΦ : IsModelFrobenius Φ f�
 
 end Correspondence
 
-set_option linter.overlappingInstances false in
-/-- **The trace formula on a proper scheme in degree `m`** (blueprint
-`theorem-trace-formula-frobenius-correspondence--1`, Step 2): for a proper `X` with the model
+end
+
+section
+
+variable {ℓ : ℕ} [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).Prime]
+  [Fact (ringChar k ≠ ℓ)]
+  {X : Over (Spec (.of k))} [QuasiCompact X.hom]
+
+variable {k₀ : Type u} [Field k₀] [Finite k₀] [Algebra k₀ k] {X₀ : Scheme.{u}}
+  {f₀ : X₀ ⟶ Spec (.of k₀)} {p : X.left ⟶ X₀} {Φ : X ⟶ X} {m : ℕ}
+
+/-- **The trace formula on a proper scheme in degree `m`**: for a proper `X` with the model
 Frobenius `Φ` and `m ≥ 1`, the trace formula in degree one holds for `Φ_m`. -/
 theorem traceFormulaHolds_frobeniusIterate_of_isProper [IsAlgClosed k] [IsProper X.hom]
     [LocallyOfFiniteType f₀] (hΦ : IsModelFrobenius Φ f₀ p) [IsProper Φ.left] (hm : 1 ≤ m) :
@@ -113,16 +122,14 @@ theorem traceFormulaHolds_frobeniusIterate_of_isProper [IsAlgClosed k] [IsProper
   rintro ⟨z, rfl⟩
   rw [Set.mem_singleton_iff, Subsingleton.elim (α := Spec (.of k)) z default]
 
-set_option linter.overlappingInstances false in
-/-- **The trace formula on a proper scheme** (blueprint
-`theorem-trace-formula-frobenius-correspondence--1`, Step 2, from
-`theorem-proper-pushforward-lefschetz-verdier`, `proposition-frobenius-local-term-curve--1` and
-`lemma-frobenius-fixed-scheme--1`): for a proper `X` with the model Frobenius `Φ` of a model over a
-finite field, the trace formula in degree one holds. -/
+/-- **The trace formula on a proper scheme**: for a proper `X` with the model Frobenius `Φ` of a
+model over a finite field, the trace formula in degree one holds. -/
 theorem traceFormulaHolds_of_isProper [IsAlgClosed k] [IsProper X.hom]
     [LocallyOfFiniteType f₀] (hΦ : IsModelFrobenius Φ f₀ p) [IsProper Φ.left] :
     TraceFormulaHolds ℓ Φ := by
   have h := traceFormulaHolds_frobeniusIterate_of_isProper (ℓ := ℓ) hΦ le_rfl
   rwa [traceFormulaHolds_congr (frobeniusIterate_one Φ)] at h
+
+end
 
 end AlgebraicGeometry.ProEtale.CondensedRing

@@ -13,7 +13,16 @@ import WeilConjectures.FourierTransform.FdRawLocalization.FdRawNormalizedCompari
 
 /-! # Descent of the fixed integral scalar comparison
 
-Source: trace-definition coefficient-category sentence, raw localization steps 1--3.
+Localizing a fixed coherent integral scalar comparison yields a rational scalar comparison with
+the raw scalar system, compatible with shifts, associators and unitors.
+
+## Implementation details
+
+The proof localizes the hom and inverse of the integral comparison `b`, using that the source
+uniformizer becomes invertible in the target field. The three-field equation comes from
+localizing `hcocycle`, and the two unit equations from substituting identity extensions into
+`hcocycle` and using the scalar unit laws. Repeated fields, the zero object and the empty scheme
+are allowed; no four-field compatibility is asserted here.
 -/
 
 @[expose] public noncomputable section
@@ -37,8 +46,8 @@ variable (l : ℕ) [Fact l.Prime]
 
 attribute [local irreducible] HasDerivedCategory.standard
   FdOrdinaryScalarTransport.complex FdOrdinaryScalarTransport.completion
-  fdCoefficientTransportFactors pbcIntegralDatum completedAdicChangeData
-  integralDetailedCoefficientComparison sfRationalTriangulationDatum
+  fdCoefficientTransportFactors pbcIntegralDatum
+  integralDetailedCoefficientComparison
   sfRationalScalarExtension sfRationalScalarComp sfRationalScalarUnit
   GeneralAlgebraicallyClosedCoefficients.transition
   pbcScalarCommShift pbcRationalHasShift
@@ -86,6 +95,7 @@ private theorem scalarPresentation {E L : Padic.FiniteCoefficientFields l Ω}
   unfold scalar GeneralAlgebraicallyClosedCoefficients.transition
   rfl
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem comparison_exists {E L : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L)
     (e : sfRationalScalarExtension l (pbcFiniteField.{u} l Ω E) T 0
         (Fact.out : l.Prime).ne_zero (pbcFiniteField.{u} l Ω L)
@@ -114,42 +124,25 @@ private theorem comparison_exists {E L : Padic.FiniteCoefficientFields l Ω} (h 
     ((suppliedFamily l Ω T stage).identity L).symm
     ((suppliedFamily l Ω T stage).identity E).symm e
 
-set_option linter.unusedVariables false in
-/-- Localization of the fixed inverse integral comparison, before four-field contraction.
-Source: trace-definition final coefficient-category sentence, raw localization argument,
-steps 1--3 of lem-fd-raw-localization-scalar-coherence
-(blueprint: lem-fd-raw-localization-scalar-descent).
-
-Proof: Ordinary tensor extension and strict-tower extension are semilinear for the
-coefficient inclusion. The source uniformizer is nonzero in the final field, hence
-invertible there. Apply semilinear scalar localization to the hom and inverse of b.
-The tensor formula and the supplied stage comparison identify the localized functors
-with S followed by J, and J followed by P. On integral objects the component is
-Q(b inverse) followed by the inverse of pbcScalarIntegralComparison, exactly as
-stated. Integral naturality on pure tensors and additivity give naturality on every
-rational arrow. The localized inverse equations give an isomorphism; the specified
-shift squares and integral exactness give its shift compatibility and exactness.
-Localize hcocycle over its final field. Preservation of composition and whiskering,
-and the tensor-normalized integral-to-rational associator comparisons, give the
-three-field equation. Localizing hunit gives the displayed identity value. Substitute
-an identity extension in hcocycle in each position and use the two specified scalar
-unit laws to obtain the two unit equations. Completeness is retained through its
-actual unit, never replaced by an identity. All arguments allow repeated fields,
-the zero object and the empty scheme; no strict inclusion or faithful localization
-is required. This statement contains no four-field compatibility assertion. -/
+omit [IsAlgClosure ℚ_[l] Ω] in
+/-- Given integral comparisons `b h : I E ⋙ C h ≅ U h ⋙ I L` satisfying the cocycle and unit
+laws, there are a rational family `J` and comparisons `j h : scalar h ⋙ J L ≅ J E ⋙ T h` which
+are shift-compatible and exact, are given on integral objects by the localization of `(b h).inv`
+followed by the inverse integral comparison, and satisfy the three-field associativity law, the
+identity value and the two unit laws. -/
 theorem rawLocalizationScalarDescent
     (_D : FiniteFieldDatum.{d}) (_hl : l ≠ _D.p)
-    (hI : ∀ E : Padic.FiniteCoefficientFields l Ω, (I l Ω T stage E).IsTriangulated)
+    (_hI : ∀ E : Padic.FiniteCoefficientFields l Ω, (I l Ω T stage E).IsTriangulated)
     (ordinary : ∀ {E L : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L),
       FdOrdinaryScalarTransport l Ω T h)
     (b : ∀ {E L : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L),
       I l Ω T stage E ⋙ C l Ω T h ≅ U l Ω T h ⋙ I l Ω T stage L)
     (hshift : ∀ {E L : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L),
       NatTrans.CommShift (b h).hom ℤ ∧ NatTrans.CommShift (b h).inv ℤ)
-    (hexact : ∀ {E L : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L),
+    (_hexact : ∀ {E L : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L),
       (I l Ω T stage E ⋙ C l Ω T h).IsTriangulated ∧
         (U l Ω T h ⋙ I l Ω T stage L).IsTriangulated)
-    (hlift : ∀ {E L : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L)
+    (_hlift : ∀ {E L : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L)
       (V : (integralOperationsGoodComplex l (pbcFiniteField.{u} l Ω E) T).FullSubcategory)
       (hV : sfIntegralConstructible l (pbcFiniteField.{u} l Ω E) T
         (DerivedCategory.Q.obj V.obj)),
@@ -225,7 +218,7 @@ theorem rawLocalizationScalarDescent
           ((unit l Ω T L).hom.app
             ((scalar l Ω T h).obj K)) ≫ (j h).hom.app K) := by
   classical
-  clear hI ordinary hexact hlift
+  clear _hI ordinary _hexact _hlift
   let family := suppliedFamily l Ω T stage
   have hbase {E L : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L) :=
     rawLocalizedComparisonExists l Ω T stage h (b h)

@@ -28,8 +28,6 @@ The direct-image maps are their actual mates, without an invertibility assumptio
 
 @[expose] public noncomputable section
 
-set_option linter.all false
-set_option linter.unusedVariables false
 set_option backward.defeqAttrib.useBackward true
 set_option autoImplicit false
 set_option synthInstance.maxSize 4096
@@ -89,16 +87,16 @@ private theorem mate_rectangle
     (coh : ∀ M, gb.map (lc.app M) ≫ lg.app (c.obj M) ≫ T₃.map (sa.app M) =
       sb.app (T₀.obj M) ≫ ab.map (lf.app M) ≫ la.app (f.obj M))
     (J : A₁) :
-    cb.map ((mateEquiv af bf (TwoSquare.mk _ _ _ _ lf)).natTrans.app J) ≫
-        (mateEquiv bf bg (TwoSquare.mk _ _ _ _ sb)).natTrans.app (T₁.obj J) ≫
+    cb.map ((mateEquiv af bf (TwoSquare.mk _ _ _ _ lf)).app J) ≫
+        (mateEquiv bf bg (TwoSquare.mk _ _ _ _ sb)).app (T₁.obj J) ≫
         rgb.map (la.app J) =
       lc.app (rf.obj J) ≫
-        T₂.map ((mateEquiv af ag (TwoSquare.mk _ _ _ _ sa)).natTrans.app J) ≫
-        (mateEquiv ag bg (TwoSquare.mk _ _ _ _ lg)).natTrans.app (a.obj J) := by
-  let r := (mateEquiv af bf (TwoSquare.mk _ _ _ _ lf)).natTrans
-  let t := (mateEquiv ag bg (TwoSquare.mk _ _ _ _ lg)).natTrans
-  let e := (mateEquiv af ag (TwoSquare.mk _ _ _ _ sa)).natTrans
-  let eb := (mateEquiv bf bg (TwoSquare.mk _ _ _ _ sb)).natTrans
+        T₂.map ((mateEquiv af ag (TwoSquare.mk _ _ _ _ sa)).app J) ≫
+        (mateEquiv ag bg (TwoSquare.mk _ _ _ _ lg)).app (a.obj J) := by
+  let r := (mateEquiv af bf (TwoSquare.mk _ _ _ _ lf))
+  let t := (mateEquiv ag bg (TwoSquare.mk _ _ _ _ lg))
+  let e := (mateEquiv af ag (TwoSquare.mk _ _ _ _ sa))
+  let eb := (mateEquiv bf bg (TwoSquare.mk _ _ _ _ sb))
   have hr := mateEquiv_counit af bf (TwoSquare.mk _ _ _ _ lf) J
   have ht := mateEquiv_counit ag bg (TwoSquare.mk _ _ _ _ lg) (a.obj J)
   have he := mateEquiv_counit af ag (TwoSquare.mk _ _ _ _ sa) J
@@ -107,7 +105,7 @@ private theorem mate_rectangle
   change gb.map (t.app (a.obj J)) ≫ bg.counit.app _ = _ at ht
   change g.map (e.app J) ≫ ag.counit.app _ = _ at he
   change gb.map (eb.app (T₁.obj J)) ≫ bg.counit.app _ = _ at heb
-  dsimp only [TwoSquare.mk, TwoSquare.natTrans] at hr ht he heb
+  dsimp only [TwoSquare.mk] at hr ht he heb
   apply (bg.homEquiv _ _).symm.injective
   simp only [Adjunction.homEquiv_counit, CategoryTheory.Functor.map_comp, Category.assoc]
   change gb.map (cb.map (r.app J)) ≫ gb.map (eb.app (T₁.obj J)) ≫
@@ -150,10 +148,10 @@ private theorem mate_rectangle_of_eq
       sb.app (T₀.obj M) ≫ ab.map (lf.app M) ≫ la.app (f.obj M))
     (r : rf ⋙ T₀ ⟶ T₁ ⋙ rfb) (t : rg ⋙ T₂ ⟶ T₃ ⋙ rgb)
     (e : rf ⋙ c ⟶ a ⋙ rg) (eb : rfb ⋙ cb ⟶ ab ⋙ rgb)
-    (hr : r = (mateEquiv af bf (TwoSquare.mk _ _ _ _ lf)).natTrans)
-    (ht : t = (mateEquiv ag bg (TwoSquare.mk _ _ _ _ lg)).natTrans)
-    (he : e = (mateEquiv af ag (TwoSquare.mk _ _ _ _ sa)).natTrans)
-    (heb : eb = (mateEquiv bf bg (TwoSquare.mk _ _ _ _ sb)).natTrans)
+    (hr : r = (mateEquiv af bf (TwoSquare.mk _ _ _ _ lf)))
+    (ht : t = (mateEquiv ag bg (TwoSquare.mk _ _ _ _ lg)))
+    (he : e = (mateEquiv af ag (TwoSquare.mk _ _ _ _ sa)))
+    (heb : eb = (mateEquiv bf bg (TwoSquare.mk _ _ _ _ sb)))
     (J : A₁) :
     mateRouteLeft cb r eb la J = mateRouteRight T₂ lc e t J := by
   subst r
@@ -173,17 +171,17 @@ private theorem mate_transport
     {E₀ : A₀ ⥤ B₀} {E₁ : A₁ ⥤ B₁} {E₂ : A₂ ⥤ B₂} {E₃ : A₃ ⥤ B₃}
     (jf : f ⋙ E₁ ≅ E₀ ⋙ fb) (jg : g ⋙ E₃ ≅ E₂ ⋙ gb)
     (uf : rf ⋙ E₀ ≅ E₁ ⋙ rfb) (ug : rg ⋙ E₂ ≅ E₃ ⋙ rgb)
-    (hf : (mateEquiv af bf (TwoSquare.mk _ _ _ _ jf.inv)).natTrans = uf.hom)
-    (hg : (mateEquiv ag bg (TwoSquare.mk _ _ _ _ jg.inv)).natTrans = ug.hom)
+    (hf : (mateEquiv af bf (TwoSquare.mk _ _ _ _ jf.inv)) = uf.hom)
+    (hg : (mateEquiv ag bg (TwoSquare.mk _ _ _ _ jg.inv)) = ug.hom)
     (p : c ⋙ E₂ ≅ E₀ ⋙ cb) (q : a ⋙ E₃ ≅ E₁ ⋙ ab)
     (sa : c ⋙ g ⟶ f ⋙ a) (sb : cb ⋙ gb ⟶ fb ⋙ ab)
     (coh : ∀ M, E₃.map (sa.app M) ≫ q.hom.app (f.obj M) ≫
       ab.map (jf.hom.app M) = jg.hom.app (c.obj M) ≫
         gb.map (p.hom.app M) ≫ sb.app (E₀.obj M)) (J : A₁) :
-    E₂.map ((mateEquiv af ag (TwoSquare.mk _ _ _ _ sa)).natTrans.app J) ≫
+    E₂.map ((mateEquiv af ag (TwoSquare.mk _ _ _ _ sa)).app J) ≫
         ug.hom.app (a.obj J) ≫ rgb.map (q.hom.app J) =
       p.hom.app (rf.obj J) ≫ cb.map (uf.hom.app J) ≫
-        (mateEquiv bf bg (TwoSquare.mk _ _ _ _ sb)).natTrans.app (E₁.obj J) := by
+        (mateEquiv bf bg (TwoSquare.mk _ _ _ _ sb)).app (E₁.obj J) := by
   have hc (M : A₀) :
       gb.map (p.inv.app M) ≫ jg.inv.app (c.obj M) ≫ E₃.map (sa.app M) =
         sb.app (E₀.obj M) ≫ ab.map (jf.inv.app M) ≫ q.inv.app (f.obj M) := by
@@ -252,14 +250,14 @@ private theorem mate_transport_of_eq
     {E₀ : A₀ ⥤ B₀} {E₁ : A₁ ⥤ B₁} {E₂ : A₂ ⥤ B₂} {E₃ : A₃ ⥤ B₃}
     (jf : f ⋙ E₁ ≅ E₀ ⋙ fb) (jg : g ⋙ E₃ ≅ E₂ ⋙ gb)
     (uf : rf ⋙ E₀ ≅ E₁ ⋙ rfb) (ug : rg ⋙ E₂ ≅ E₃ ⋙ rgb)
-    (hf : (mateEquiv af bf (TwoSquare.mk _ _ _ _ jf.inv)).natTrans = uf.hom)
-    (hg : (mateEquiv ag bg (TwoSquare.mk _ _ _ _ jg.inv)).natTrans = ug.hom)
+    (hf : (mateEquiv af bf (TwoSquare.mk _ _ _ _ jf.inv)) = uf.hom)
+    (hg : (mateEquiv ag bg (TwoSquare.mk _ _ _ _ jg.inv)) = ug.hom)
     (p : c ⋙ E₂ ≅ E₀ ⋙ cb) (q : a ⋙ E₃ ≅ E₁ ⋙ ab)
     (sa : c ⋙ g ⟶ f ⋙ a) (sb : cb ⋙ gb ⟶ fb ⋙ ab)
     (coh : ∀ M, squareCoherence jf q p jg sa sb M)
     (e : rf ⋙ c ⟶ a ⋙ rg) (eb : rfb ⋙ cb ⟶ ab ⋙ rgb)
-    (he : e = (mateEquiv af ag (TwoSquare.mk _ _ _ _ sa)).natTrans)
-    (heb : eb = (mateEquiv bf bg (TwoSquare.mk _ _ _ _ sb)).natTrans)
+    (he : e = (mateEquiv af ag (TwoSquare.mk _ _ _ _ sa)))
+    (heb : eb = (mateEquiv bf bg (TwoSquare.mk _ _ _ _ sb)))
     (J : A₁) :
     mateRouteLeft E₂ e ug.hom q.hom J =
       mateRouteRight cb p.hom uf.hom eb J := by
@@ -293,11 +291,11 @@ private theorem left_route_algebra
   simp only [CategoryTheory.Functor.map_comp, Category.assoc]
   rw [reassoc_of% hq]
   have hb' := congrArg q.map hb
-  simp only [CategoryTheory.Functor.map_comp, Category.assoc] at hb'
+  simp only [CategoryTheory.Functor.map_comp] at hb'
   rw [hb']
   rw [reassoc_of% he, reassoc_of% hn, reassoc_of% hp]
   have hr' := congrArg p.map hr
-  simp only [CategoryTheory.Functor.map_comp, Category.assoc] at hr'
+  simp only [CategoryTheory.Functor.map_comp] at hr'
   rw [reassoc_of% hr']
 
 private theorem left_route_realization
@@ -376,7 +374,7 @@ private theorem right_route_algebra
   simp only [CategoryTheory.Functor.map_comp, Category.assoc]
   rw [reassoc_of% hr, hn, reassoc_of% hs]
   have he' := congrArg S.map he
-  simp only [CategoryTheory.Functor.map_comp, Category.assoc] at he'
+  simp only [CategoryTheory.Functor.map_comp] at he'
   rw [reassoc_of% he']
   rw [reassoc_of% hb, reassoc_of% hl]
 
@@ -483,7 +481,7 @@ private theorem iso_square_transport
     yb.inv.app (E₀.obj M)) (hy M)
   have hh' : E₃.map (y.inv.app M) ≫ jh.hom.app M =
       jg.hom.app (c.obj M) ≫ gb.map (jc.hom.app M) ≫ yb.inv.app (E₀.obj M) := by
-    simp only [Category.assoc, Iso.hom_inv_id_app_assoc, Iso.hom_inv_id_app,
+    simp only [Category.assoc, Iso.hom_inv_id_app,
       ← CategoryTheory.Functor.map_comp_assoc, Iso.inv_hom_id_app] at hh
     simpa [Category.assoc] using hh
   rw [reassoc_of% hh']
@@ -517,15 +515,17 @@ private theorem ambient_mate
     {f : X ⟶ Y} {f' : X' ⟶ C} (sq : ChosenCartesianSquare a f' f c) :
     scalarAmbientExchange R sq =
       (mateEquiv (adj R f) (adj R f')
-        (TwoSquare.mk _ _ _ _ (scalarPullbackSquare R sq).hom)).natTrans := by
+        (TwoSquare.mk _ _ _ _ (scalarPullbackSquare R sq).hom)) := by
   unfold scalarAmbientExchange
   rfl
 
+omit [∀ T : Scheme.{u}, HasDerivedCategory.{u + 1} (ModuleRingedComparison.modules Λ T)]
+    [∀ T : Scheme.{u}, HasDerivedCategory.{u + 1} (ModuleRingedComparison.modules Λ' T)] in
 private theorem scalar_rho_mate (φ : Λ ⟶ Λ') [IsMonHom φ]
     {U V : Scheme.{u}} (h : U ⟶ V)
     (b : D φ V ⋙ L Λ' h ≅ L Λ h ⋙ D φ U) :
     rho φ h b = (mateEquiv (adj Λ h) (adj Λ' h)
-      (TwoSquare.mk _ _ _ _ b.hom)).natTrans := by
+      (TwoSquare.mk _ _ _ _ b.hom)) := by
   unfold rho
   rfl
 
@@ -543,7 +543,7 @@ private theorem section_exchange_mate
             eqToIso (congrArg
               (fun k : X' ⟶ Y ↦ ModuleRingedComparison.derivedPullback R k)
               sq.toCommSq.w.symm) ≪≫
-            ModuleRingedComparison.derivedPullbackComposition R a f).hom)).natTrans := by
+            ModuleRingedComparison.derivedPullbackComposition R a f).hom)) := by
   unfold sectionRectangleExchange
   rfl
 
@@ -553,7 +553,7 @@ private theorem scalar_derived_mate
     [∀ T : Scheme.{u}, HasDerivedCategory.{u + 1} (ModuleRingedComparison.modules R T)]
     {U V : Scheme.{u}} (h : U ⟶ V) :
     (mateEquiv (adj R h) (ModuleRingedComparison.derivedAdjunction R h)
-      (TwoSquare.mk _ _ _ _ (scalarSectionPullComparison R h).inv)).natTrans =
+      (TwoSquare.mk _ _ _ _ (scalarSectionPullComparison R h).inv)) =
         (scalarSectionPushComparison R h).hom := by
   unfold scalarSectionPushComparison
   rfl
@@ -746,11 +746,11 @@ private theorem left_route_section (φ : Λ ⟶ Λ') [IsMonHom φ]
     (rho_section φ f (s X) (s Y) (b f) (p f) J)
     (sectionRectangleTarget φ a f' (s X') J).hom
     (sectionRectangleSource φ f c (s Y) J).hom ?_ ?_
-  · simp only [sectionRectangleTarget, Iso.trans_hom, Iso.app_hom, Iso.app,
-      Functor.mapIso_hom, Functor.map_comp, Functor.comp_obj, Category.assoc,
+  · simp only [sectionRectangleTarget, Iso.trans_hom, Iso.app,
+      Functor.mapIso_hom, Functor.map_comp, Functor.comp_obj,
       ModuleRingedComparison.derivedEquivalence, Functor.asEquivalence]
-  · simp only [sectionRectangleSource, Iso.trans_hom, Iso.app_hom, Iso.app,
-      Functor.mapIso_hom, Functor.map_comp, Functor.comp_obj, Category.assoc,
+  · simp only [sectionRectangleSource, Iso.trans_hom, Iso.app,
+      Functor.mapIso_hom, Functor.map_comp, Functor.comp_obj,
       ModuleRingedComparison.derivedEquivalence, Functor.asEquivalence]
 private theorem right_route_section (φ : Λ ⟶ Λ') [IsMonHom φ]
     {X' X C Y : Scheme.{u}} {a : X' ⟶ X} {c : C ⟶ Y}
@@ -788,10 +788,10 @@ private theorem right_route_section (φ : Λ ⟶ Λ') [IsMonHom φ]
     (exchange_section Λ sq J)
     (sectionRectangleTarget φ a f' (s X') J).hom
     (sectionRectangleSource φ f c (s Y) J).hom ?_ ?_
-  · simp only [sectionRectangleTarget, Iso.trans_hom, Iso.app_hom, Iso.app,
-      Functor.mapIso_hom, Functor.map_comp, Functor.comp_obj, Category.assoc,
+  · simp only [sectionRectangleTarget, Iso.trans_hom, Iso.app,
+      Functor.mapIso_hom, Functor.map_comp, Functor.comp_obj,
       ModuleRingedComparison.derivedEquivalence, Functor.asEquivalence]
-  · simp only [sectionRectangleSource, Iso.trans_hom, Iso.app_hom, Iso.app,
+  · simp only [sectionRectangleSource, Iso.trans_hom, Iso.app,
       Functor.mapIso_hom, Functor.map_comp, Functor.comp_obj, Category.assoc,
       ModuleRingedComparison.derivedEquivalence, Functor.asEquivalence]
 attribute [local irreducible] rho SectionPullNormalized SectionScalarNormalized

@@ -13,8 +13,14 @@ import WeilConjectures.CategoryTheory.Ringed.Tensor.RingedTensorComparisonExtens
 
 /-! # Existence of native open tensor representative data
 
-Source: Stacks 0E8I, 0GL1 and 07A4; support-open-tensor steps 5--6.
-(blueprint: lem-coef-native-open-tensor-models-data-existence).
+For an open immersion, the localized-site and finite coefficient constructions provide native
+system and finite open tensor representative data.
+
+## References
+
+* [Stacks, Tag 07A4]
+* [Stacks, Tag 0E8I]
+* [Stacks, Tag 0GL1]
 -/
 
 @[expose] public noncomputable section
@@ -100,21 +106,16 @@ end Assembly
 variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
   [Algebra ℚ_[l] E] [FiniteDimensional ℚ_[l] E]
 
--- Keep the recorded existential binder names, whose witnesses do not occur in True.
-set_option linter.unusedVariables false in
 /-- The localized-site and finite coefficient constructions provide native system and
 finite open tensor representative data. The construction uses the normalized open
-adjunction, its restriction/tensor comparison, and total K-flat representatives.
-Source: Stacks 0E8I, 0GL1 and 07A4; support-open-tensor proof steps 5--6.
-(blueprint: lem-coef-native-open-tensor-models-data-existence).
--/
+adjunction, its restriction/tensor comparison, and total K-flat representatives. -/
 theorem nativeOpenTensorModels_data_exists {X Z : Scheme.{u}} (j : X ⟶ Z)
     [IsOpenImmersion j]
     (SX : CoefficientDerivedSystemCalculus.{u, u} l E X)
     (SZ : CoefficientDerivedSystemCalculus.{u, u} l E Z) :
-    ∃ (O : SystemOpenModel l E j SX.toCoefficientDerivedSystemTensors
+    ∃ (_O : SystemOpenModel l E j SX.toCoefficientDerivedSystemTensors
         SZ.toCoefficientDerivedSystemTensors)
-      (On : ∀ n : ℕ, FiniteOpenModel l E j SX.toCoefficientDerivedSystemTensors
+      (_On : ∀ n : ℕ, FiniteOpenModel l E j SX.toCoefficientDerivedSystemTensors
         SZ.toCoefficientDerivedSystemTensors n), True := by
   obtain ⟨D, Dn, _⟩ := nativeOpenTensor_cochains_exists l E j
   obtain ⟨O⟩ : Nonempty (SystemOpenModel l E j SX.toCoefficientDerivedSystemTensors

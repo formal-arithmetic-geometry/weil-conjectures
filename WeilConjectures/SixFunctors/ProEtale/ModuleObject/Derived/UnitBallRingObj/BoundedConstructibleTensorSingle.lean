@@ -178,8 +178,6 @@ The remaining local tensor calculation on constructible sheaves in degree zero.
 
 @[expose] public section
 
-set_option linter.style.haveILetI false
-set_option linter.unusedSectionVars false
 
 universe u
 
@@ -208,8 +206,7 @@ end PadicIntegersRingObj
 namespace UnitBallRingObj
 
 /-- The tensor calculation for two constructible sheaves in degree zero, `O̲` coefficients for
-`O` the closed unit ball of a finite normed extension `E` of `ℚ_ℓ`.
-(blueprint: lem-sfb-dc-tensor-single) -/
+`O` the closed unit ball of a finite normed extension `E` of `ℚ_ℓ`. -/
 theorem boundedConstructible_tensor_single
     (ℓ : ℕ) [Fact ℓ.Prime] [Fact (ringChar k ≠ ℓ)] {E : Type} [NormedField E]
     [NormedAlgebra ℚ_[ℓ] E] [FiniteDimensional ℚ_[ℓ] E]

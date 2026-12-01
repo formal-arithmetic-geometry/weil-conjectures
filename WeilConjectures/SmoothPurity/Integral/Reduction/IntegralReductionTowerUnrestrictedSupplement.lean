@@ -47,13 +47,15 @@ public import WeilConjectures.AlgebraicGeometry.IntegralReductionTowerUnrestrict
 
 /-! # Integral reduction towers without a finite-field datum
 
-Source: Bhatt--Scholze, Definition 3.5.2; Stacks Project, Tags 03EK and 06YY
-(blueprint: def-weil-integral-reduction-tower).
-
 The completion and its projections already have unrestricted versions. This supplies
 the same reduction tower without the irrelevant global finite-field datum. The completed
 coefficient sheaf is shared with the finite-field interface.
 Index n means exponent n+1.
+
+## References
+
+* B. Bhatt, P. Scholze, *The pro-étale topology for schemes*, Definition 3.5.2
+* Stacks Project, Tags 03EK and 06YY
 -/
 
 @[expose] public section
@@ -331,12 +333,11 @@ attribute [local irreducible] identifiedMap
 end SheafOfModules.UnrestrictedTowerProof
 
 namespace WeilConjectures
-attribute [local irreducible] scalarReductionExistence HasDerivedCategory.standard
+attribute [local irreducible] HasDerivedCategory.standard
 
 variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
   [Algebra ℚ_[l] E] [FiniteDimensional ℚ_[l] E] (Y : AlgebraicGeometry.Scheme.{t})
 
-set_option linter.defProp false in
 private noncomputable def unrestrictedCoefficientStep (n : ℕ) :
     integralCoefficientCommRingSheaf l E Y (n + 1) ⟶ integralCoefficientCommRingSheaf l E Y n :=
   (constantSheaf _ CommRingCat.{max u (t + 1)}).map
@@ -361,8 +362,7 @@ private theorem unrestrictedCoefficientStep_comp (n : ℕ) :
   simpa only [integralCoefficientSheafSystem, Functor.ofOpSequence_map_homOfLE_succ,
     ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app] using h
 
-attribute [local irreducible] unrestrictedIntegralReductionExistence
-  completedIntegralCoefficientSheafUnrestricted constantSheaf
+attribute [local irreducible] completedIntegralCoefficientSheafUnrestricted constantSheaf
   SheafOfModules.changeOfRings SheafOfModules.changeOfRingsHom
 
 private theorem unrestrictedReduction_obj (n : ℕ) (M : integralTowerModules l E Y) :
@@ -451,9 +451,7 @@ private theorem unrestrictedReduction_hom_ext (n : ℕ) (M N : integralTowerModu
 
 attribute [local irreducible] unrestrictedModuleStep
 
-/-- The strict reduction tower before localization, retaining its canonical transitions.
-Source: Bhatt--Scholze, Definition 3.5.2
-(blueprint: def-weil-integral-reduction-tower). -/
+/-- The strict reduction tower before localization, retaining its canonical transitions. -/
 noncomputable def unrestrictedIntegralComplexTower
     (P : CochainComplex (integralTowerModules l E Y) ℤ) :
     ℕᵒᵖ ⥤ CochainComplex (integralTowerModules l E Y) ℤ :=

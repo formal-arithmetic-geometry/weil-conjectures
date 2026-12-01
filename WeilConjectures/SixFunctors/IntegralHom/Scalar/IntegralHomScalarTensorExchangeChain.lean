@@ -6,13 +6,23 @@ Authors: Bin Wu
 module
 public import WeilConjectures.SixFunctors.IntegralHom.Tensor.IntegralHomTensorSwap
 /-! # Scalar compatibility of the signed chain interchange
-Source: Stacks Tags 06YY and 0FPQ.
-(blueprint: lem-sfb-integral-hom-scalar-tensor-exchange-chain)
+
+We show that the normalized ordinary scalar-extension comparison of total tensors commutes with
+the Koszul-signed interchange `P ⊗ Q ≅ Q ⊗ P`.
+
+## Implementation details
+
+The proof cancels the invertible ordinary comparison and transposes each component through
+ordinary scalar extension; by sheafification and totalization it suffices to check equality on
+pure total-tensor generators, without unfolding the derived constructions.
+
+## References
+
+* Stacks Project, Tags 06YY, 0FPQ.
 -/
 @[expose] public section
 set_option autoImplicit false
 set_option synthInstance.maxSize 4096
-set_option linter.style.haveILetI false
 universe d u
 open CategoryTheory CategoryTheory.Limits Opposite
 namespace WeilConjectures.IntegralHom
@@ -27,10 +37,10 @@ private theorem total_component_ext
         (AlgebraicGeometry.Scheme.ProEt.topology X) R P Q i j k hij U x y) =
       g.val.app U (coefficientTensorGenerator.{u, u + 1, u}
         (AlgebraicGeometry.Scheme.ProEt.topology X) R P Q i j k hij U x y)) : f = g := by
-  letI := tensorLocalization.{u, u} X R
-  letI := countableColimits.{u, u} X R
-  letI := ordinaryTensorZero.{u, u} X R
-  letI := ordinaryTensorObjZero.{u, u} X R
+  let := tensorLocalization.{u, u} X R
+  let := countableColimits.{u, u} X R
+  let := ordinaryTensorZero.{u, u} X R
+  let := ordinaryTensorObjZero.{u, u} X R
   apply HomologicalComplex.mapBifunctor.hom_ext
   intro i j hij
   let adj := PresheafOfModules.sheafificationAdjunction (𝟙
@@ -58,13 +68,8 @@ private theorem unit_eq (b : IntegralHomReductionTensorData D l hl E X n)
   erw [b.scalarUnit_normalize]
   exact (Classical.choose_spec (scalarReductionExtension_adjunction l E X n)) M U x
 
--- Compare sheafified total generators without unfolding the derived constructions.
-/-- The normalized ordinary comparison commutes with Koszul interchange.
-Source: Stacks 06YY and 0FPQ. Proof: cancel the invertible ordinary comparison
-and transpose each component through ordinary scalar extension. Pure total-tensor
-generators suffice by sheafification and totalization. Naturality of the scalar
-unit and the two normalized formulas give the same Koszul-signed generator.
-(blueprint: lem-sfb-integral-hom-scalar-tensor-exchange-chain) -/
+/-- The normalized ordinary scalar-extension comparison `β` of total tensors commutes with the
+Koszul-signed interchange: `β ≫ F(swap) ≫ b.total Q P = swap`. -/
 theorem scalarTensorExchange_chain
     (b : IntegralHomReductionTensorData D l hl E X n)
     (P Q : CochainComplex (completedIntegralModuleSheaves l E X D hl) ℤ)

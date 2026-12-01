@@ -13,7 +13,7 @@ import WeilConjectures.CategoryTheory.DerivedCategory.Shift.ExactFunctor
 import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.SixFunctors.KFlatDerivedAdjunctionTransportShifts
 import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.SixFunctors.ModuleDerivedFunctorCompositorShifts
 import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Realization.DiagonalRealizationPullbackUnitComponent
-import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Realization.DiagonalRealizationPullbackLineComponent
+import all WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Realization.DiagonalRealizationPullbackLineComponent
 
 /-! # Endpoint components of the derived completed realization comparison. -/
 
@@ -22,53 +22,10 @@ set_option autoImplicit false
 set_option genSizeOf false
 set_option genInjectivity false
 set_option synthInstance.maxSize 4096
-set_option linter.style.haveILetI false
 universe u
 open CategoryTheory CategoryTheory.Limits Opposite
 open scoped CategoryTheory.Obj CategoryTheory.Functor
 namespace AlgebraicGeometry.ProEtale.DiagonalCoefficients
-
-private theorem commShift_ext
-    {C D : Type*} [Category C] [Category D] [HasShift C ℤ] [HasShift D ℤ]
-    {F : C ⥤ D} (s t : F.CommShift ℤ)
-    (h : ∀ n, F.commShiftIso (self := s) n = F.commShiftIso (self := t) n) : s = t := by
-  cases s
-  cases t
-  congr 1
-  funext n
-  exact h n
-
-private theorem adjoint_shift_eq
-    {C D : Type*} [Category C] [Category D] [HasShift C ℤ] [HasShift D ℤ]
-    {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G)
-    [s : F.CommShift ℤ] [G.CommShift ℤ] [adj.CommShift ℤ] :
-    adj.leftAdjointCommShift ℤ = s := by
-  apply commShift_ext
-  intro n
-  exact Adjunction.CommShift.compatibilityUnit_unique_left adj _ _ _
-    (Adjunction.LeftAdjointCommShift.compatibilityUnit_iso adj n)
-    (adj.shift_unit_app n)
-
-private theorem geometric_shift
-    (R : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})
-    [MonObj R] [IsCommMonObj R] {X S : Scheme.{u}} (f : X ⟶ S) :
-    NatTrans.CommShift (F₁ := derivedUpper R f)
-      (F₂ := (CondensedRing.upperStar R f).mapDerivedCategory)
-      (CondensedRing.leftDerivedUpperStarIsoMapDerivedCategory R f).hom ℤ := by
-  have ha := (CondensedRing.kflat_derived_adjunction_transport_shifts
-    (Mon.mk R) f).2.2
-  letI : (CondensedRing.derivedUpperStarLowerStarAdjunction R f).CommShift ℤ := ha
-  have he : derivedUpperCommShift R f =
-      CondensedRing.modulePullbackDerivedCommShift R f := by
-    exact adjoint_shift_eq
-      (F := CondensedRing.moduleObjectDerivedPullback R f)
-      (G := CondensedRing.moduleObjectDerivedPushforward R f)
-      (CondensedRing.derivedUpperStarLowerStarAdjunction R f)
-  change NatTrans.CommShift (F₁ := derivedUpper R f)
-    (F₂ := (CondensedRing.upperStar R f).mapDerivedCategory)
-    (CondensedRing.modulePullbackExactComparison R f).hom ℤ
-  rw [he]
-  exact (CondensedRing.module_derived_functors_exact_and_comparison_shifts R f).2.2.1
 
 structure DiagonalRealizationPullbackComparisonData (l : ℕ) [Fact l.Prime]
     {X S : Scheme.{u}} (f : X ⟶ S)
@@ -137,8 +94,8 @@ theorem diagonalRealization_pullback_comparison (l : ℕ) [Fact l.Prime]
     apply Iso.ext
     exact hc
   subst coeff
-  letI : eS.F.asEquivalence.functor.Additive := inferInstanceAs eS.F.Additive
-  letI : eX.F.asEquivalence.functor.Additive := inferInstanceAs eX.F.Additive
+  let : eS.F.asEquivalence.functor.Additive := inferInstanceAs eS.F.Additive
+  let : eX.F.asEquivalence.functor.Additive := inferInstanceAs eX.F.Additive
   let raw := Functor.mapDerivedCategorySquareIso
     (diagonalPullbackOrdinaryComparison l f eX eS)
   let upperIso := CondensedRing.leftDerivedUpperStarIsoMapDerivedCategory
@@ -147,7 +104,7 @@ theorem diagonalRealization_pullback_comparison (l : ℕ) [Fact l.Prime]
   refine ⟨{
     comparison := comparison
     shifts := by
-      letI : (CondensedRing.upperStar
+      let : (CondensedRing.upperStar
           (Profinite.continuousMapRingObj.{u} ℤ_[l]) f).leftDerivedFunctor.CommShift ℤ :=
         derivedUpperCommShift (Profinite.continuousMapRingObj.{u} ℤ_[l]) f
       have hg : NatTrans.CommShift
@@ -161,7 +118,7 @@ theorem diagonalRealization_pullback_comparison (l : ℕ) [Fact l.Prime]
             (Profinite.continuousMapRingObj.{u} ℤ_[l]) f).mapDerivedCategory)
           (F₂ := derivedUpper (Profinite.continuousMapRingObj.{u} ℤ_[l]) f)
           upperIso.symm.hom ℤ := by
-        letI : NatTrans.CommShift
+        let : NatTrans.CommShift
             (F₁ := derivedUpper (Profinite.continuousMapRingObj.{u} ℤ_[l]) f)
             (F₂ := (CondensedRing.upperStar
               (Profinite.continuousMapRingObj.{u} ℤ_[l]) f).mapDerivedCategory)
@@ -170,7 +127,7 @@ theorem diagonalRealization_pullback_comparison (l : ℕ) [Fact l.Prime]
       have hr : NatTrans.CommShift raw.hom ℤ := by
         dsimp [raw]
         infer_instance
-      letI : NatTrans.CommShift
+      let : NatTrans.CommShift
           (F₁ := (CondensedRing.upperStar
             (Profinite.continuousMapRingObj.{u} ℤ_[l]) f).mapDerivedCategory)
           (F₂ := derivedUpper (Profinite.continuousMapRingObj.{u} ℤ_[l]) f)

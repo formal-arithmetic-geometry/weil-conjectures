@@ -17,12 +17,10 @@ import Mathlib.CategoryTheory.Limits.Preserves.Limits
 set_option autoImplicit false
 set_option synthInstance.maxSize 2048
 set_option linter.privateModule false
-set_option linter.unusedTactic false
-set_option linter.unreachableTactic false
 universe t
 open CategoryTheory CategoryTheory.Limits Opposite
 namespace AlgebraicGeometry.Scheme
-attribute [local irreducible] completedAdicChangeData completedReductionCoefficient
+attribute [local irreducible] completedReductionCoefficient
 attribute [local irreducible] proEtaleRingModulePullback
 attribute [local irreducible] Functor.mapDerivedCategory Functor.rightDerivedFunctor
 attribute [local irreducible] CochainComplex.IsKFlatIndependentCoefficients

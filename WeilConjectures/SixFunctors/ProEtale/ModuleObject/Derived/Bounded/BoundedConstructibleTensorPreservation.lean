@@ -34,9 +34,6 @@ The tensor unit and the two finite truncation inductions for tensor closure.
 
 @[expose] public section
 
-set_option linter.style.haveILetI false
-set_option linter.unusedSectionVars false
-
 universe u
 
 open scoped CategoryTheory.Obj
@@ -51,10 +48,10 @@ variable (Λ : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1}) [MonObj Λ]
 variable (X : Over (Spec (.of k))) [LocallyOfFiniteType X.hom]
   [QuasiCompact X.hom] [IsSeparated X.hom]
 
+-- Keep the section instances as hypotheses of this public statement.
+set_option linter.unusedSectionVars false in
 /-- The coefficient object is bounded constructible and is the tensor unit. This is the unit
-clause needed to form the monoidal bounded-constructible subcategory.
-Source: the unit clause of `proposition-six-operations-dctf--14` in the blueprint.
-(blueprint: lem-sfb-dc-tensor-unit) -/
+clause needed to form the monoidal bounded-constructible subcategory. -/
 theorem boundedConstructible_tensor_unit :
     boundedConstructible (condensedRingObj Λ X.left)
       (𝟙_ (DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X.left) Ab.{u + 1})
@@ -66,8 +63,8 @@ theorem boundedConstructible_tensor_unit :
   have eb : DerivedCategory.TStructure.t.bounded U := by
     refine ⟨⟨0, DerivedCategory.TStructure.t.isGE_of_iso eUnit 0⟩, ?_⟩
     exact ⟨0, DerivedCategory.TStructure.t.isLE_of_iso eUnit 0⟩
-  letI : U.IsGE 0 := DerivedCategory.TStructure.t.isGE_of_iso eUnit 0
-  letI : U.IsLE 0 := DerivedCategory.TStructure.t.isLE_of_iso eUnit 0
+  have : U.IsGE 0 := DerivedCategory.TStructure.t.isGE_of_iso eUnit 0
+  have : U.IsLE 0 := DerivedCategory.TStructure.t.isLE_of_iso eUnit 0
   refine ⟨eb, fun n ↦ ?_⟩
   by_cases hn : n = 0
   · subst n
@@ -98,11 +95,11 @@ theorem boundedConstructible_tensor_unit :
       have hz := DerivedCategory.isZero_of_isLE U 0 n hpos
       exact constructible_of_isZero (condensedRingObj Λ X.left) hz
 
+omit [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom] in
 /-- The derived tensor of two bounded constructible module-object complexes is bounded
 constructible, for any coefficient ring whose bounded constructible category is triangulated
-and satisfies the degree-zero tensor calculation `hsingle` (`boundedConstructible_tensor_single`).
-Source: `proposition-six-operations-dctf--14` in the blueprint.
-(blueprint: proposition-six-operations-dctf--14) -/
+and satisfies the degree-zero tensor calculation `hsingle`
+(`boundedConstructible_tensor_single`). -/
 private theorem boundedConstructible_tensor_closure_of
     (htri : (boundedConstructible (condensedRingObj Λ X.left)).IsTriangulated)
     (hsingle : ∀ F G : Mod (Sheaf (Scheme.ProEt.topology X.left) Ab.{u + 1})
@@ -129,15 +126,14 @@ private theorem boundedConstructible_tensor_closure_of
 
 variable {X}
 
+omit [IsSeparated X.hom] in
 private theorem isNoetherian_left : IsNoetherian X.left :=
   have : IsLocallyNoetherian X.left := LocallyOfFiniteType.isLocallyNoetherian X.hom
   have : CompactSpace X.left := QuasiCompact.compactSpace_of_compactSpace X.hom
   ⟨⟩
 
 /-- The derived tensor of two bounded constructible complexes is bounded constructible,
-`ℚ̄_ℓ` coefficients. This is the tensor-closure clause of the ell-adic finiteness theorem.
-Source: `proposition-six-operations-dctf--14` in the blueprint.
-(blueprint: proposition-six-operations-dctf--14) -/
+`ℚ̄_ℓ` coefficients. This is the tensor-closure clause of the ell-adic finiteness theorem. -/
 theorem boundedConstructible_tensor_closure
     (ℓ : ℕ) [Fact ℓ.Prime] [Fact (ringChar k ≠ ℓ)]
     (K L : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X.left) Ab.{u + 1})
@@ -154,8 +150,7 @@ theorem boundedConstructible_tensor_closure
 namespace ContinuousMapRingObj
 
 /-- The derived tensor of two bounded constructible complexes is bounded constructible,
-`E̲` coefficients for `E ⊆ ℚ̄_ℓ` a finite subextension of `ℚ_ℓ`.
-(blueprint: proposition-six-operations-dctf--14) -/
+`E̲` coefficients for `E ⊆ ℚ̄_ℓ` a finite subextension of `ℚ_ℓ`. -/
 theorem boundedConstructible_tensor_closure
     (ℓ : ℕ) [Fact ℓ.Prime] [Fact (ringChar k ≠ ℓ)] (E : PadicAlgCl.FiniteIntermediateField ℓ)
     (K L : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X.left) Ab.{u + 1})
@@ -176,8 +171,7 @@ end ContinuousMapRingObj
 namespace PadicIntegersRingObj
 
 /-- The derived tensor of two bounded constructible complexes is bounded constructible,
-`𝒪̲_E` coefficients for `E ⊆ ℚ̄_ℓ` a finite subextension of `ℚ_ℓ`.
-(blueprint: proposition-six-operations-dctf--14) -/
+`𝒪̲_E` coefficients for `E ⊆ ℚ̄_ℓ` a finite subextension of `ℚ_ℓ`. -/
 theorem boundedConstructible_tensor_closure
     (ℓ : ℕ) [Fact ℓ.Prime] [Fact (ringChar k ≠ ℓ)] (E : Type) [Field E]
     [Algebra E (PadicAlgCl ℓ)] [Algebra ℚ_[ℓ] E] [IsScalarTower ℚ_[ℓ] E (PadicAlgCl ℓ)]
@@ -200,8 +194,7 @@ end PadicIntegersRingObj
 namespace UnitBallRingObj
 
 /-- The derived tensor of two bounded constructible complexes is bounded constructible,
-`O̲` coefficients for `O` the closed unit ball of a finite normed extension `E` of `ℚ_ℓ`.
-(blueprint: proposition-six-operations-dctf--14) -/
+`O̲` coefficients for `O` the closed unit ball of a finite normed extension `E` of `ℚ_ℓ`. -/
 theorem boundedConstructible_tensor_closure
     (ℓ : ℕ) [Fact ℓ.Prime] [Fact (ringChar k ≠ ℓ)] {E : Type} [NormedField E]
     [NormedAlgebra ℚ_[ℓ] E] [FiniteDimensional ℚ_[ℓ] E]

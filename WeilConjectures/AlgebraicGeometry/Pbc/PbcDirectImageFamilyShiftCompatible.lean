@@ -154,6 +154,7 @@ private theorem depCongrHEq {A : Sort*} {B : A → Sort*}
   cases h
   rfl
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
 private theorem ambientTensor_eq (T : Scheme.{u}) [IsNoetherian T]
@@ -164,6 +165,7 @@ private theorem ambientTensor_eq (T : Scheme.{u}) [IsNoetherian T]
   unfold pbcAmbientScalarExtension pbcEmbeddingAmbientTensor
   rw [pbcStageCoefficientMap_eq l Ω T h]
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
 private theorem ambientScalarShift_heq (T : Scheme.{u}) [IsNoetherian T]
@@ -196,7 +198,7 @@ private theorem actualPushShift_eq {X Y : Scheme.{u}} (f : X ⟶ Y)
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
-omit dX iX dY iY in
+omit dX iX dY iY [IsAlgClosure ℚ_[l] Ω] in
 private theorem ambientPushShift_exists (f : X ⟶ Y)
     {E F : Padic.FiniteCoefficientFields l Ω} (h : E ≤ F) :
     letI : (pbcActualDerivedPush f (pbcStageDatum.{u} l Ω E)).CommShift ℤ :=
@@ -266,6 +268,7 @@ private abbrev integralPushShift {X Y : Scheme.{u}}
   exact Functor.CommShift.ofComp (F := integralPush l Ω f pres E)
     (G := pbcStageInclusion l Ω Y E) e ℤ
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
 private theorem integralPushShift_exists (f : X ⟶ Y)
@@ -343,6 +346,7 @@ private theorem integralPushShift_exists (f : X ⟶ Y)
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem rationalBetaShift (f : X ⟶ Y)
     (pres : ∀ (E : Padic.FiniteCoefficientFields l Ω)
       (K : pbcIntegralStage l Ω X E),
@@ -454,6 +458,7 @@ identifications. -/
     ∀ E : Padic.FiniteCoefficientFields l Ω, (R.Φ E).CommShift ℤ :=
   fun E ↦ (hR E).symm ▸ pbcDirectImageStageCommShift l Ω f pres E
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 /-- Normalized direct-image scalar comparisons commute with the fixed stage shifts.
 This asserts only the comparison equation; it constructs no stage functor,
 coherent family, or exact structure. -/

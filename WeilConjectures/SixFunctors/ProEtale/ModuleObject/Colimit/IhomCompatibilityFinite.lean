@@ -48,6 +48,7 @@ variable (ℓ : ℕ) [Fact ℓ.Prime]
   {k : Type u} [Field k] [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)]
   (X : Over (Spec (.of k))) [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom]
 
+omit [Fact (ringChar k).Prime] in
 /-- **The internal Hom comparison for `E ⊆ F`** on bounded constructible complexes: for finite
 subextensions `E ≤ F` of `ℚ̄_ℓ`, the extension of scalars `Dᵇc(X)⟦E⟧ ⥤ Dᵇc(X)⟦F⟧` commutes with
 internal homs. -/
@@ -74,6 +75,7 @@ noncomputable def constructibleCoconeTMonoidal (E F : PadicAlgCl.FiniteIntermedi
     (h : E ≤ F) : ((constructibleCocone X.left ℓ).T h).Monoidal :=
   inferInstanceAs (constructibleExtendScalars X.left ℓ h).Monoidal
 
+omit [Fact (ringChar k).Prime] in
 /-- **The internal Hom comparison for `E ⟶ ℚ̄_ℓ`**, through the 2-colimit: for
 `A ∈ Dᵇc(X)⟦E⟧`, the comparison `T RHom(A, -) ⟶ RHom(T A, T -)` is an isomorphism. -/
 theorem isIso_ihomComparison_constructibleToPadicAlgCl_of_twoColimit

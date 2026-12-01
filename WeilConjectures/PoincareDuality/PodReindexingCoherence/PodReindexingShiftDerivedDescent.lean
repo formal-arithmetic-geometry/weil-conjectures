@@ -24,11 +24,12 @@ import WeilConjectures.CategoryTheory.DerivedCategory.RightDerivedFunctor.KInjec
 
 /-! # Localization descent for the derived signed shift square
 
-Source: blueprint dual-Tate compatibility, Step 4; Stacks 0A8X, 08JA
-(blueprint: lem-pod-reindexing-signed-shifts).
+The representative signed-shift equation is extended from K-injective localized objects to all
+objects of the derived category (`derived_shift_descent`).
 
-The representative equation is extended from K-injective localized objects to
-all objects of the derived category.
+## References
+
+* Stacks Project, Tags 0A8X, 08JA
 -/
 
 @[expose] public noncomputable section
@@ -91,18 +92,11 @@ private def comparisonAt {X Y : Scheme.{u}} (g : X ⟶ Y) [IsIso g]
     rw [hid] at h
     exact h)
 
--- Keep the original unused proof-binder name in the representative hypothesis.
-set_option linter.unusedVariables false in
 open SheafOfModules in
 /-- Descent of the representative signed-shift equation through localization.
 
-Source: blueprint dual-Tate compatibility, Step 4; Stacks 0A8X, 08JA.
-Proof: resolve the target object by a K-injective complex and represent the
-source by a localized complex.  Apply naturality of the comparison and the
-K-injective factorization in `Comparison.derived_model`; the representative
-hypothesis supplies the signed square on the resulting pair.  Cancel the
-isomorphisms from the chosen resolutions and use essential surjectivity of the
-localization to obtain the equation for arbitrary derived objects. -/
+If `derivedShiftEquation` holds for all localized complexes `P` and K-injective `I`, then it
+holds for all objects `M N` of the derived category. -/
 theorem derived_shift_descent {X Y : Scheme.{u}} (g : X ⟶ Y) [IsIso g]
     [∀ x : X, Invertible (l : X.residueField x)]
     [∀ y : Y, Invertible (l : Y.residueField y)]
@@ -110,7 +104,7 @@ theorem derived_shift_descent {X Y : Scheme.{u}} (g : X ⟶ Y) [IsIso g]
     (SX : Closed l E X s) (SY : Closed l E Y s)
     (TX : Models l E X s SX) (TY : Models l E Y s SY)
     (c : Comparison l E g s SX SY TX TY)
-    (hmodel : ∀ (P I : K l E Y s) (hI : I.IsKInjective) (a b : ℤ),
+    (hmodel : ∀ (P I : K l E Y s) (_hI : I.IsKInjective) (a b : ℤ),
       derivedShiftEquation l E g s SX SY TX TY c
         ((podReindexingQ l E Y s).obj P)
         ((podReindexingQ l E Y s).obj I) a b) :

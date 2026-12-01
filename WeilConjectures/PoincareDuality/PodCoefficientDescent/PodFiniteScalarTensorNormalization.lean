@@ -12,12 +12,14 @@ set_option linter.privateModule false
 
 /-! # The prescribed finite scalar tensor comparison on arbitrary K-flat inputs
 
-Source: blueprint dual-Tate compatibility, Step 5; Stacks 07A4 and 08J9.
+## References
+
+* [Stacks Project, Tag 07A4](https://stacks.math.columbia.edu/tag/07A4)
+* [Stacks Project, Tag 08J9](https://stacks.math.columbia.edu/tag/08J9)
 -/
 
 @[expose] public noncomputable section
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
 set_option synthInstance.maxSize 4096
 set_option Elab.async false
 set_option backward.isDefEq.respectTransparency true
@@ -28,7 +30,6 @@ open AlgebraicGeometry.Scheme
 namespace WeilConjectures.PodCoefficientDescent
 attribute [local irreducible] HasDerivedCategory.standard
   completedIntegralCoefficientSheafUnrestricted scalarIntegralClosed scalarClosedTensor
-  scalarReductionExistence scalarReductionDerivedExistence
 
 attribute [-instance] integralOperationsSiteSmall
   GrothendieckTopology.hasSheafify_of_essentiallySmall

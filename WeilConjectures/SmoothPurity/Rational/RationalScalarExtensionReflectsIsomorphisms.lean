@@ -12,12 +12,11 @@ import Mathlib.CategoryTheory.Functor.EpiMono
 
 /-! # Conservativity of finite rational scalar extension
 
-Source: finite separable coefficient extension and the raw rationalization
-construction (blueprint: new-sf-rational-scalar-extension-reflects-isomorphisms).
+Scalar extension along a finite separable coefficient extension reflects isomorphisms on the
+raw rational constructible categories.
 -/
 @[expose] public section
 set_option autoImplicit false
-set_option linter.style.haveILetI false
 universe u
 open CategoryTheory AlgebraicGeometry
 namespace WeilConjectures
@@ -30,12 +29,12 @@ private theorem reflects_of_split_counit
     T.ReflectsIsomorphisms := by
   classical
   choose s hs using hobj
-  letI : ∀ X, IsSplitEpi (b.counit.app X) := fun X ↦
+  have : ∀ X, IsSplitEpi (b.counit.app X) := fun X ↦
     IsSplitEpi.mk' { section_ := s X, id := hs X }
-  letI : T.Faithful := b.faithful_R_of_epi_counit_app
+  have : T.Faithful := b.faithful_R_of_epi_counit_app
   constructor
   intro X Y f hf
-  letI := hf
+  have := hf
   let g : Y ⟶ X := s Y ≫ U.map (inv (T.map f)) ≫ b.counit.app X
   have hgf : g ≫ f = 𝟙 Y := by
     have hc : b.counit.app X ≫ f = U.map (T.map f) ≫ b.counit.app Y := by
@@ -50,8 +49,8 @@ private theorem reflects_of_split_counit
         rw [← U.map_comp, IsIso.inv_hom_id, U.map_id]
         simp
       _ = 𝟙 Y := hs Y
-  letI : Mono f := T.mono_of_mono_map (by infer_instance)
-  letI : IsSplitEpi f := IsSplitEpi.mk' { section_ := g, id := hgf }
+  have : Mono f := T.mono_of_mono_map (by infer_instance)
+  have : IsSplitEpi f := IsSplitEpi.mk' { section_ := g, id := hgf }
   exact isIso_of_mono_of_isSplitEpi f
 
 noncomputable instance rationalScalarExtension_rightAdjoint_instance
@@ -78,15 +77,7 @@ noncomputable def rationalScalarExtension_leftAdjunction
   exact Adjunction.ofIsRightAdjoint _
 
 /-- Scalar extension along a finite field extension reflects isomorphisms on the
-raw rational constructible categories.
-
-Proof: represent a morphism by a localized integral morphism. Restriction of
-scalars along the finite coefficient extension is faithful on the underlying
-coefficient sheaves and detects quasi-isomorphisms after finite reduction.
-The finite-free completed comparison identifies this restriction with the
-recorded rational scalar functor after extension, so an isomorphism after scalar
-extension has an invertible cone before extension. The same argument applies
-on the full constructible subcategories. -/
+raw rational constructible categories. -/
 theorem rationalScalarExtension_reflects_isomorphisms
     (l : ℕ) [Fact l.Prime]
     (E F : Type u) [Field E] [Algebra ℚ_[l] E] [FiniteDimensional ℚ_[l] E]

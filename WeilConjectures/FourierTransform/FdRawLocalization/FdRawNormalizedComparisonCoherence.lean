@@ -8,9 +8,23 @@ module
 public import WeilConjectures.FourierTransform.FdRawLocalization.FdRawLocalizationScalarData
 import WeilConjectures.FourierTransform.FdRawLocalization.FdRawNormalizedComparisonShift
 
-/-! # Descent of the fixed integral scalar comparison
+/-! # Coherence of the normalized rational comparison
 
-Source: trace-definition coefficient-category sentence, raw localization steps 1--3.
+The integral cocycle and unit equations descend to the rational comparison whose components on
+integral objects are the localized inverse integral comparisons.
+
+## Implementation details
+
+Every rational object is the localization of an integral object, so each identity is checked
+there: the framework associator and unit on localized integral objects are the localizations of
+`integralAssoc` and `integralUnit`, and the identities reduce to the localization of the
+integral cocycle and unit equations. The two unit laws are the three-field identity specialized
+to an identity inclusion in the first or second position.
+
+The stage side uses the `Coefficient` models and `coefficientInclusion`, the integral side the
+`pbcFiniteField` models and `pbcFiniteFieldInclusion`. These agree definitionally, but asking
+the kernel to compare them inside the components of the scalar comparisons times out, so
+`coefficient_congr_heq₃` compares only the fields, their instances and the inclusions.
 -/
 
 @[expose] public noncomputable section
@@ -31,8 +45,8 @@ variable (l : ℕ) [Fact l.Prime]
 
 attribute [local irreducible] HasDerivedCategory.standard
   FdOrdinaryScalarTransport.complex FdOrdinaryScalarTransport.completion
-  fdCoefficientTransportFactors pbcIntegralDatum completedAdicChangeData
-  integralDetailedCoefficientComparison sfRationalTriangulationDatum
+  fdCoefficientTransportFactors pbcIntegralDatum
+  integralDetailedCoefficientComparison
   sfRationalScalarExtension
   pbcScalarCommShift pbcRationalHasShift
   ScalarLocalization.composition ScalarLocalization.category
@@ -211,6 +225,7 @@ private theorem scalarUnit_app_heq (K : sfRationalConstructibleCategory l E Y) :
 end Generic
 
 omit [AlgebraicGeometry.IsNoetherian T] dT iT in
+omit [IsAlgClosure (Padic l) Ω] in
 private theorem assoc_heq {E L M : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L) (k : L ≤ M) :
     assoc l Ω T h k ≍ sfRationalScalarComp l _ _
       (AlgebraicallyClosedCoefficients.coefficientInclusion.{u} l Ω E L h) T 0
@@ -220,6 +235,7 @@ private theorem assoc_heq {E L M : Padic.FiniteCoefficientFields l Ω} (h : E �
     k).exists.choose_spec.trans (scalarAssociator_heq l _ _ _ T _ _ _ _)
 
 omit [AlgebraicGeometry.IsNoetherian T] dT iT in
+omit [IsAlgClosure (Padic l) Ω] in
 private theorem integralAssoc_heq {E L M : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L)
     (k : L ≤ M) :
     integralAssoc l Ω T h k ≍ sfIntegralScalarComp l (pbcFiniteField.{u} l Ω E)
@@ -230,11 +246,8 @@ private theorem integralAssoc_heq {E L M : Padic.FiniteCoefficientFields l Ω} (
   exact trans_eqToIso_heq _ _
 
 omit [AlgebraicGeometry.IsNoetherian T] dT iT in
-/-- Congruence across two presentations of the same coefficient fields. The stage side uses
-the `Coefficient` models and `coefficientInclusion`, the integral side the `pbcFiniteField`
-models and `pbcFiniteFieldInclusion`; these agree definitionally, but asking the kernel to
-compare them inside the components of the scalar comparisons times out. Here only the fields,
-their instances and the inclusions are compared. -/
+/-- Congruence across the `Coefficient` and `pbcFiniteField` presentations of the same
+coefficient fields, comparing only the fields, their instances and the inclusions. -/
 private theorem coefficient_congr_heq₃.{v}
     {β : ∀ (E : Type u) [Field E] [Algebra ℚ_[l] E] (_ : FiniteDimensional ℚ_[l] E)
       (L : Type u) [Field L] [Algebra ℚ_[l] L] (_ : FiniteDimensional ℚ_[l] L)
@@ -275,6 +288,7 @@ private theorem coefficient_congr_heq₃.{v}
   rfl
 
 omit [AlgebraicGeometry.IsNoetherian T] dT iT in
+omit [IsAlgClosure (Padic l) Ω] in
 private theorem assoc_app_heq₁ {E L M : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L)
     (k : L ≤ M) (X : GeneralAlgebraicallyClosedCoefficients.Stage l Ω T E) :
     (assoc l Ω T h k).hom.app X ≍ (sfRationalScalarComp l _ _
@@ -287,6 +301,7 @@ private theorem assoc_app_heq₁ {E L M : Padic.FiniteCoefficientFields l Ω} (h
     (assoc_heq l Ω T h k) X
 
 omit [AlgebraicGeometry.IsNoetherian T] dT iT in
+omit [IsAlgClosure (Padic l) Ω] in
 private theorem integralAssoc_app_heq {E L M : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L)
     (k : L ≤ M) (K : sfIntegralConstructibleCategory l (pbcFiniteField.{u} l Ω E) T) :
     (QS l Ω T M).map ((integralAssoc l Ω T h k).hom.app K) ≍
@@ -323,6 +338,7 @@ private theorem integralComp_bridge {E L M : Padic.FiniteCoefficientFields l Ω}
     rfl HEq.rfl HEq.rfl HEq.rfl HEq.rfl HEq.rfl
 
 omit [AlgebraicGeometry.IsNoetherian T] dT iT in
+omit [IsAlgClosure (Padic l) Ω] in
 /-- The framework associator on a localized integral object is the localized `integralAssoc`. -/
 private theorem assoc_app_heq {E L M : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L)
     (k : L ≤ M) (K : sfIntegralConstructibleCategory l (pbcFiniteField.{u} l Ω E) T) :
@@ -332,6 +348,7 @@ private theorem assoc_app_heq {E L M : Padic.FiniteCoefficientFields l Ω} (h : 
     ((integralComp_bridge l Ω T h k K).trans (integralAssoc_app_heq l Ω T h k K).symm))
 
 omit [AlgebraicGeometry.IsNoetherian T] dT iT in
+omit [IsAlgClosure (Padic l) Ω] in
 private theorem unit_heq (E : Padic.FiniteCoefficientFields l Ω) :
     unit l Ω T E ≍ sfRationalScalarUnit l (AlgebraicallyClosedCoefficients.Coefficient.{u} l Ω E)
       T 0 (Nat.Prime.ne_zero (Fact.out : l.Prime)) := by
@@ -339,6 +356,7 @@ private theorem unit_heq (E : Padic.FiniteCoefficientFields l Ω) :
   exact eqToIso_trans_heq _ _
 
 omit [AlgebraicGeometry.IsNoetherian T] dT iT in
+omit [IsAlgClosure (Padic l) Ω] in
 private theorem unit_app_heq₁ (E : Padic.FiniteCoefficientFields l Ω)
     (X : GeneralAlgebraicallyClosedCoefficients.Stage l Ω T E) :
     (unit l Ω T E).hom.app X ≍ (sfRationalScalarUnit l
@@ -350,6 +368,7 @@ private theorem unit_app_heq₁ (E : Padic.FiniteCoefficientFields l Ω)
     (unit_heq l Ω T E) X
 
 omit [AlgebraicGeometry.IsNoetherian T] dT iT in
+omit [IsAlgClosure (Padic l) Ω] in
 private theorem integralUnit_heq (E : Padic.FiniteCoefficientFields l Ω) :
     integralUnit l Ω T E ≍ sfIntegralScalarUnit l (pbcFiniteField.{u} l Ω E) T 0
       (Nat.Prime.ne_zero (Fact.out : l.Prime)) := by
@@ -357,6 +376,7 @@ private theorem integralUnit_heq (E : Padic.FiniteCoefficientFields l Ω) :
   exact eqToIso_trans_heq _ _
 
 omit [AlgebraicGeometry.IsNoetherian T] dT iT in
+omit [IsAlgClosure (Padic l) Ω] in
 private theorem integralUnit_app_heq (E : Padic.FiniteCoefficientFields l Ω)
     (K : sfIntegralConstructibleCategory l (pbcFiniteField.{u} l Ω E) T) :
     (QS l Ω T E).map ((integralUnit l Ω T E).hom.app K) ≍
@@ -404,6 +424,7 @@ private theorem integralUnit_bridge (E : Padic.FiniteCoefficientFields l Ω)
     _ _ _ _ _ _ _ _ rfl HEq.rfl HEq.rfl HEq.rfl
 
 omit [AlgebraicGeometry.IsNoetherian T] dT iT in
+omit [IsAlgClosure (Padic l) Ω] in
 /-- The framework unit on a localized integral object is the localized `integralUnit`. -/
 private theorem unit_app_heq (E : Padic.FiniteCoefficientFields l Ω)
     (K : sfIntegralConstructibleCategory l (pbcFiniteField.{u} l Ω E) T) :
@@ -442,6 +463,7 @@ private theorem scalarComp_rightUnit (ι : E →ₐ[ℚ_[l]] L) (j : L →ₐ[�
 end Generic
 
 omit [AlgebraicGeometry.IsNoetherian T] dT iT in
+omit [IsAlgClosure (Padic l) Ω] in
 /-- Left unit law for the framework associator. -/
 private theorem assoc_leftUnit {E L : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L)
     (K : GeneralAlgebraicallyClosedCoefficients.Stage l Ω T E) :
@@ -455,6 +477,7 @@ private theorem assoc_leftUnit {E L : Padic.FiniteCoefficientFields l Ω} (h : E
       (unit_heq l Ω T E) (scalar l Ω T h) K).symm))
 
 omit [AlgebraicGeometry.IsNoetherian T] dT iT in
+omit [IsAlgClosure (Padic l) Ω] in
 private theorem assoc_rightUnit_comp {E L : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L)
     (K : GeneralAlgebraicallyClosedCoefficients.Stage l Ω T E) :
     (assoc l Ω T h (le_refl L)).hom.app K ≍ (sfRationalScalarComp l _ _
@@ -464,6 +487,7 @@ private theorem assoc_rightUnit_comp {E L : Padic.FiniteCoefficientFields l Ω} 
   assoc_app_heq₁ l Ω T h (le_refl L) K
 
 omit [AlgebraicGeometry.IsNoetherian T] dT iT in
+omit [IsAlgClosure (Padic l) Ω] in
 private theorem scalarComp_rightUnit_unit {E L : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L)
     (K : GeneralAlgebraicallyClosedCoefficients.Stage l Ω T E) :
     (sfRationalScalarComp l _ _
@@ -476,6 +500,7 @@ private theorem scalarComp_rightUnit_unit {E L : Padic.FiniteCoefficientFields l
       ((AlgebraicallyClosedCoefficients.coefficientInclusion_laws l Ω).1 L) (scalar l Ω T h) rfl K
 
 omit [AlgebraicGeometry.IsNoetherian T] dT iT in
+omit [IsAlgClosure (Padic l) Ω] in
 private theorem assoc_rightUnit_heq {E L : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L)
     (K : GeneralAlgebraicallyClosedCoefficients.Stage l Ω T E) :
     (assoc l Ω T h (le_refl L)).hom.app K ≍ (unit l Ω T L).hom.app ((scalar l Ω T h).obj K) :=
@@ -483,6 +508,7 @@ private theorem assoc_rightUnit_heq {E L : Padic.FiniteCoefficientFields l Ω} (
     (unit_app_heq₁ l Ω T L _).symm)
 
 omit [AlgebraicGeometry.IsNoetherian T] dT iT in
+omit [IsAlgClosure (Padic l) Ω] in
 /-- Right unit law for the framework associator. -/
 private theorem assoc_rightUnit {E L : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L)
     (K : GeneralAlgebraicallyClosedCoefficients.Stage l Ω T E) :
@@ -490,28 +516,11 @@ private theorem assoc_rightUnit {E L : Padic.FiniteCoefficientFields l Ω} (h : 
   eq_of_heq (assoc_rightUnit_heq l Ω T h K)
 
 
-/-- Integral cocycle and unit equations descend for a component-normalized comparison.
-Source: raw localization scalar-descent steps 2 and 3
-(blueprint: lem-fd-raw-normalized-comparison-coherence).
-
-Proof: Every raw rational object is the image of its underlying integral object.
-Evaluate the desired three-field identity on that object and substitute hcomponents
-for each comparison. Naturality of pbcScalarIntegralComparison moves the localized
-inverse b component through the PBC scalar functor. The defining normalization of
-pbcScalarAssociator cancels its adjacent integral comparisons and identifies the
-remaining associator with Q of pbcIntegralScalarAssociator. The framework associator
-is sfRationalScalarComp followed by coefficient-inclusion equality transport; its
-normalization identifies it with Q of integralAssoc. The stage tensor formula moves
-this last map through J. What remains is Q applied to hcocycle, followed by the same
-invertible scalar comparison on both sides; preservation of composition gives the
-equality. At equal fields the PBC transition is literally the identity. Its integral
-comparison is the localization of the actual integral unit, so hunit gives the
-identity value after the framework unit normalization. Finally specialize the
-three-field identity to an identity inclusion in the first and second position.
-The balanced-tensor left and right unit equations for sfRationalScalarComp, including
-the coefficient-inclusion equality transports, turn those two specializations into
-the displayed unit equations. These normalizations retain the actual completeness
-map. All arguments include repeated fields, zero objects, and the empty scheme. -/
+omit [IsAlgClosure (Padic l) Ω] in
+/-- If the integral comparisons `b` satisfy the cocycle and unit equations and the components
+of `j` on integral objects are the localized inverses of `b` followed by the inverse integral
+comparison, then `j` has the identity value at `E ≤ E` and satisfies the three-field
+associativity law and the two unit laws. -/
 theorem rawNormalizedComparisonCoherence
     (b : ∀ {E L : Padic.FiniteCoefficientFields l Ω} (h : E ≤ L),
       I l Ω T stage E ⋙ C l Ω T h ≅ U l Ω T h ⋙ I l Ω T stage L)

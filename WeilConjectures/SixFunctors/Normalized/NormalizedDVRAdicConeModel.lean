@@ -64,7 +64,27 @@ import WeilConjectures.Algebra.Homology.IndependentExtensionTensor.ExtensionTens
 import WeilConjectures.Mathlib.Algebra.Homology.ShortComplex.Exact
 import WeilConjectures.Algebra.Homology.RegularQuotientCone.RegularQuotientConeBasic
 
-/-! # Strict adic cone model for a normalized DVR Roos limit -/
+/-! # Strict adic cone model for a normalized DVR Roos limit
+
+This file constructs a strict normalized adic complex model of a Roos limit over the ring of
+integers of a DVR coefficient field, together with the bounded-free cone computation of its finite
+scalar extension (`normalizedDVR_adic_cone_model`).
+
+## Implementation details
+
+After choosing a uniformizer, the finite transitions are represented by semilinear chain maps via
+right fractions and K-flat resolutions with flat terms; flatness over each finite quotient gives
+the fields of `IsNormalizedAdicTower`. The given Roos triangle is transported to the strict model
+through the level identifications, without any fullness theorem for derived evaluation.
+Tensoring with the two-term free resolution `[R --ϖ^(n+1)--> R]` commutes with products and the
+Roos cone, so the derived reduction is the homotopy limit of the multiplication cones. No
+invertibility of the resulting projection is used; all exponents are `n+1`.
+
+## References
+
+* [B. Bhatt, P. Scholze, *The pro-étale topology for schemes*, Lemmas 3.5.4 and 3.5.5][BS15]
+* [Stacks Project, Tags 06YS, 05RT and 0941][stacks-project]
+-/
 
 @[expose] public noncomputable section
 set_option autoImplicit false
@@ -74,7 +94,6 @@ set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 set_option synthInstance.maxSize 4096
 attribute [local instance] SheafOfModules.isMonoidal_W_independentCoefficients
-set_option linter.style.haveILetI false
 universe d t u
 open CategoryTheory CategoryTheory.Limits Opposite
 open scoped ZeroObject ChangeOfRings
@@ -188,8 +207,8 @@ private theorem flatScalar_exact
     rw [ShortComplex.exact_iff_evaluation]
     intro U
     exact (ShortComplex.ab_exact_iff_function_exact _).2 (hexact U)
-  letI : PreservesFiniteLimits (tensorRight N) := hflat.1
-  letI : PreservesFiniteColimits (tensorRight N) := hflat.2
+  have : PreservesFiniteLimits (tensorRight N) := hflat.1
+  have : PreservesFiniteColimits (tensorRight N) := hflat.2
   let e := regularTensorIso N
   have he (t : (unit (derivedChangeRingIndependentCoefficients J R)).sections) :
       (tensorRight N).map ((scalar R t).app A) ≫ e.hom = e.hom ≫ (scalar R t).app N := by
@@ -215,7 +234,7 @@ private structure FiniteFlatModel (j : ℕ) (L : normalizedDVRDerived l E X j) w
 
 private theorem finite_flat_representative (j : ℕ)
     (L : normalizedDVRDerived l E X j) : Nonempty (FiniteFlatModel l E X j L) := by
-  letI := HasDerivedCategory.standard (normalizedDVRModules l E X j)
+  let := HasDerivedCategory.standard (normalizedDVRModules l E X j)
   let G := DerivedCategory.Q.objPreimage L
   obtain ⟨P, q, hk, hflat, hq, _⟩ :=
     CochainComplex.exists_isKFlatResolutionIndependentCoefficients
@@ -235,8 +254,8 @@ private theorem finite_flat_representative_map (j : ℕ)
       DerivedCategory.Q.map g ≫
           (normalizedDVRModuleRes l E X j.le_succ).mapDerivedCategoryFactors.inv.app A.P ≫
           (normalizedDVRRes l E X j.le_succ).map A.iso.hom = B.iso.hom ≫ f := by
-  letI := HasDerivedCategory.standard (normalizedDVRModules l E X j)
-  letI := HasDerivedCategory.standard (normalizedDVRModules l E X (j + 1))
+  let := HasDerivedCategory.standard (normalizedDVRModules l E X j)
+  let := HasDerivedCategory.standard (normalizedDVRModules l E X (j + 1))
   let F := normalizedDVRModuleRes l E X j.le_succ
   let Y := DerivedCategory.Q.objPreimage L'
   let eY : DerivedCategory.Q.obj Y ≅ L' := DerivedCategory.Q.objObjPreimageIso L'
@@ -322,8 +341,8 @@ private theorem completedRestrictionComp_fac {m n : ℕ} (h : n ≤ m)
     DerivedCategory.Q.map ((Functor.mapHomologicalComplexCompIso
         (completedRestrictionComp l E X D hl h) (.up ℤ)).hom.app P) ≫
       (completedIntegralRestrictScalars l E X D hl n).mapDerivedCategoryFactors.inv.app P := by
-  letI := HasDerivedCategory.standard (normalizedDVRModules l E X n)
-  letI := HasDerivedCategory.standard (normalizedDVRModules l E X m)
+  let := HasDerivedCategory.standard (normalizedDVRModules l E X n)
+  let := HasDerivedCategory.standard (normalizedDVRModules l E X m)
   let F := normalizedDVRModuleRes l E X h
   let G := completedIntegralRestrictScalars l E X D hl m
   let H := completedIntegralRestrictScalars l E X D hl n
@@ -470,9 +489,9 @@ private theorem modelTower_exact (T : NormalizedDVRTower l E X D hl) (a b : ℕ)
       ((finiteModel l E X D hl T j).P.X i) ((finiteModel l E X D hl T j).flat i)
     let F := SheafOfModules.restrictScalars.{max u (t + 1)}
       (completedIntegralCoefficientProjection l E X D hl j)
-    letI : PreservesFiniteLimits F :=
+    have : PreservesFiniteLimits F :=
       completedRestrictionLimits l E X D hl j
-    letI : PreservesFiniteColimits F :=
+    have : PreservesFiniteColimits F :=
       completedRestrictionColimits l E X D hl j
     have he' := he.map F
     refine (ShortComplex.exact_iff_of_iso ?_).1 he'
@@ -499,16 +518,14 @@ private theorem modelTower_exact (T : NormalizedDVRTower l E X D hl) (a b : ℕ)
 attribute [local irreducible] normalizedDVRUniformizer
   Functor.mapDerivedCategory normalizedDVRResCompletedComp
   completedIntegralCoefficientSheafUnrestricted
-  scalarReductionExistence scalarReductionDerivedExistence
-  unrestrictedIntegralReductionExistence
 
 private theorem modelTowerIso_successor (T : NormalizedDVRTower l E X D hl) (j : ℕ) :
     DerivedCategory.Q.map ((modelTower l E X D hl T).map
         (homOfLE (Nat.succ_le_succ j.le_succ)).op) ≫ (modelTowerIso l E X D hl T j).hom =
       (modelTowerIso l E X D hl T (j + 1)).hom ≫
         (normalizedDVRTowerTransition l E X D hl j.le_succ).app T.tower := by
-  letI := HasDerivedCategory.standard (normalizedDVRModules l E X j)
-  letI := HasDerivedCategory.standard (normalizedDVRModules l E X (j + 1))
+  let := HasDerivedCategory.standard (normalizedDVRModules l E X j)
+  let := HasDerivedCategory.standard (normalizedDVRModules l E X (j + 1))
   have hfac := completedRestrictionComp_fac l E X D hl j.le_succ
     (finiteModel l E X D hl T j).P
   apply (cancel_mono (T.evaluationIso j).hom).1
@@ -572,41 +589,17 @@ private theorem completed_exact_products :
 
 private theorem completed_derived_products :
     Nonempty (HasLimitsOfShape (Discrete ℕ) (completedIntegralDerivedCategory l E X D hl)) := by
-  letI : CountableAB4Star (completedIntegralModuleSheaves l E X D hl) :=
+  have : CountableAB4Star (completedIntegralModuleSheaves l E X D hl) :=
     completed_exact_products l E X D hl
   obtain ⟨hP, _⟩ := derivedCategory_countableProducts_core.{0}
     (completedIntegralModuleSheaves l E X D hl)
-  letI := hP
+  have := hP
   exact ⟨inferInstance⟩
 
 /-- A strict normalized adic complex model and the bounded-free cone computation
-of a finite scalar extension of a Roos limit.
-Source: Bhatt--Scholze, Lemmas 3.5.4 and 3.5.5, regular-element case; Stacks 06YS,
-05RT and 0941. (blueprint: lem-coef-normalized-dvr-adic-cone-model).
-
-Proof: write the ring of integers as a DVR and choose a uniformizer. Its constant
-action on the completed sheaf gives the indicated linear category. Successively use
-right fractions and K-flat resolutions with flat terms to represent the finite
-transitions by semilinear chain maps. After restriction to the completed sheaf these
-give U; insert the zero complex at index zero. Flatness over each finite quotient
-identifies the kernel of the b-th power with the image of the a-th power at level
-a+b. The adjoint normalization gives quasi-isomorphisms from the termwise quotients
-to the smaller levels. These are the three fields of IsNormalizedAdicTower.
-The level identifications eU cover every positive level and intertwine every
-successor map. Their products
-transport the given Roos triangle to this strict model, retaining projections; no
-fullness theorem for derived evaluation is needed. Remove the finite prefix n+1. Tensoring
-with the two-term free resolution [R --uniformizer^(n+1)--> R] commutes with products
-and the Roos cone, since only two terms and finite sums occur in every degree.
-Consequently the restricted derived reduction of M is the homotopy limit c of the
-cones, giving a. The augmentation of the multiplication cone to the quotient is
-rho followed by desc followed by the normalized cokernel map. The ordinary tensor
-adjunction on pure tensors and its derived normalization show that a, this cone
-projection and the specified level identification compose to the restriction of the adjoint of
-the original limit
-projection. This proves the displayed equation, including all signs and projections.
-No assertion that this map is invertible is used: invertibility follows separately
-from the existing strict adic tower theorem. All exponents are n+1. -/
+of a finite scalar extension of a Roos limit: the derived reduction modulo `ϖ^(n+1)` of the
+limit is the homotopy limit of the multiplication cones, compatibly with the restriction of the
+adjoint of the limit projection. -/
 theorem normalizedDVR_adic_cone_model
     (T : NormalizedDVRTower l E X D hl)
     (M : completedIntegralDerivedCategory l E X D hl)
@@ -647,7 +640,7 @@ theorem normalizedDVR_adic_cone_model
                 (T.evaluationIso n).hom := by
   classical
   let hprod := (completed_derived_products l E X D hl).some
-  letI := hprod
+  have := hprod
   refine ⟨Scalar l E X, inferInstance, inferInstance, hprod,
     scalarUniformizer l E X, modelTower l E X D hl T,
     modelTower_normalized l E X D hl T, modelTowerIso l E X D hl T,

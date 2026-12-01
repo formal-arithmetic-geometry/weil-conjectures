@@ -30,9 +30,6 @@ open CategoryTheory Opposite
 namespace CategoryTheory
 
 variable {C : Type uC} [Category.{vC} C] {J : GrothendieckTopology C}
-variable [HasSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-variable [HasSheafify J CommRingCat.{u}]
-variable [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
 variable (O : Sheaf J CommRingCat.{u})
 
 /-- Sectionwise carrier of the localization, using Mathlib's actual ring localization.
@@ -41,7 +38,6 @@ abbrev ringedSectionLocalizationCarrierOfUniverses
     (s : (O.obj ⋙ forget CommRingCat).sections) (X : Cᵒᵖ) :=
   Localization.Away (M := O.obj.obj X) (s.val X)
 
-set_option linter.unusedSectionVars false in
 /-- The image of a global section is invertible after localization on the target object.
 Source: Stacks Project, algebraization.tex, Tag 0996. -/
 theorem ringedSectionLocalization_isUnitOfUniverses
@@ -130,6 +126,10 @@ theorem ringedSectionLocalizationLinearMap_compOfUniverses
     ringedSectionLocalizationMapOfUniverses O s b (ringedSectionLocalizationMapOfUniverses O s a x)
   exact DFunLike.congr_fun h x
 
+variable [HasSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+variable [HasSheafify J CommRingCat.{u}]
+variable [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
+
 /-- The presheaf of modules `V ↦ O(V)[1/s(V)]`, with the actual localization lifts
 as its restriction maps.
 Source: Stacks Project, algebraization.tex, Tags 0996 and 099E. -/
@@ -162,7 +162,6 @@ section
 
 set_option backward.isDefEq.respectTransparency false
 set_option backward.defeqAttrib.useBackward true
-set_option linter.unusedSectionVars false
 
 /- The additive sheafification has a canonical multiplication: multiply local representatives
 and glue. Local injectivity makes the product independent of the representatives. The ring laws

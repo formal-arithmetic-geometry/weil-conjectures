@@ -15,7 +15,7 @@ Let `φ : M ⟶ N` be a morphism of models over `f : X ⟶ Y` and `f' : X' ⟶ Y
 preserve bounded constructible complexes. This file restricts the pullback exchange
 `α_f : Lf'^* Ψ_N ⟶ Ψ_M Lf^*` to bounded constructible complexes
 (`NearbyCyclesModel.Hom.boundedConstructiblePullbackExchange`) and transports the unit identity
-of the pushforward exchange (blueprint `proposition-specialization-trace-class`)
+of the pushforward exchange
 ```
 χ_f(Lf^* Λ) ∘ Ψ_N(η_f) ∘ σ_N = Rf'_*(Ψ_M(ε_f) ∘ σ_M ∘ ε_{f'}⁻¹) ∘ η_{f'}
 ```
@@ -115,6 +115,7 @@ variable (φ : M.Hom N f.left f'.left)
 
 /-! ### The pushforward exchange -/
 
+omit [Fact (ringChar k).Prime] [Fact (ringChar k').Prime] in
 /-- The restricted pushforward exchange is `NearbyCyclesModel.liftExchange` of the ambient one. -/
 lemma boundedConstructiblePushforwardExchange_eq_liftExchange :
     φ.boundedConstructiblePushforwardExchange ℓ hM hN =
@@ -124,6 +125,7 @@ lemma boundedConstructiblePushforwardExchange_eq_liftExchange :
         (fun K ↦ hN K.obj K.property) (fun K ↦ hM K.obj K.property) :=
   rfl
 
+omit [Fact (ringChar k).Prime] [Fact (ringChar k').Prime] in
 /-- The components of `NearbyCyclesModel.liftExchange` of any transformation
 `χ : Rf_* ⋙ Ψ_N ⟶ Ψ_M ⋙ Rf'_*`, viewed as a transformation between the restricted functors. -/
 private lemma liftExchange_pushforward_app_hom_aux (K : Dᵇc(X.left)⟦Profinite.padicAlgClRingObj ℓ⟧)
@@ -139,6 +141,7 @@ private lemma liftExchange_pushforward_app_hom_aux (K : Dᵇc(X.left)⟦Profinit
       χ.app K.obj :=
   liftExchange_app_hom _ _ _ _ _ K
 
+omit [Fact (ringChar k).Prime] [Fact (ringChar k').Prime] in
 /-- The components of the restricted pushforward exchange are those of the ambient one. -/
 @[simp]
 lemma boundedConstructiblePushforwardExchange_app_hom (K : Dᵇc(X.left)⟦Profinite.padicAlgClRingObj
@@ -248,8 +251,7 @@ private lemma unit_comp_map_unit_comp_liftExchange_app_aux
       (M.nearbyCycles (Profinite.padicAlgClRingObj ℓ)).map (leftDerivedUpperStarUnitIso
           (Profinite.padicAlgClRingObj ℓ) f.left).inv)) hη').symm
 
-/-- **Unit identity of the pushforward exchange on bounded constructible complexes** (blueprint
-`proposition-specialization-trace-class`):
+/-- **Unit identity of the pushforward exchange on bounded constructible complexes**:
 `χ_f(Lf^* ℚ̲̄_ℓ) ∘ Ψ_N(η_f) ∘ σ_N = Rf'_*(Ψ_M(ε_f) ∘ σ_M ∘ ε_{f'}⁻¹) ∘ η_{f'}`, where
 `ε_f : Λ_X ≅ Lf^* Λ_Y` and `ε_{f'} : Λ_{X'} ≅ Lf'^* Λ_{Y'}` are the unit comparisons of the
 strong monoidal pullbacks. -/

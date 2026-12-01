@@ -8,6 +8,7 @@ module
 public import WeilConjectures.AlgebraicGeometry.Pbc.PbcDescentInterfaces
 import all WeilConjectures.AlgebraicGeometry.Finite.FiniteStagePairCategory
 import all WeilConjectures.AlgebraicGeometry.Pbc.PbcScalarTensor
+import WeilConjectures.AlgebraicGeometry.Pbc.PbcScalarCompletedExchange
 
 /-! # Scalar square for the prescribed finite-stage exchange
 -/
@@ -153,6 +154,64 @@ theorem map_map_eq_of_comp_eq {A B C D : Type*} [Category A] [Category B] [Categ
   subst hS
   simpa using Functor.congr_hom h x
 
+
+/-- A heterogeneous equality of isomorphisms `P ⋙ Q ≅ R` and `P' ⋙ Q ≅ R`, over an equality
+of the left factors, gives their components up to the induced `eqToHom`. -/
+theorem iso_app_of_heq_left_functor {A B : Type*} [Category A] [Category B]
+    {P P' : A ⥤ A} (hP : P = P') (Q : A ⥤ B) {R : A ⥤ B}
+    {c : P ⋙ Q ≅ R} {c' : P' ⋙ Q ≅ R} (h : HEq c c') (K : A) :
+    c.hom.app K = eqToHom (by rw [hP]) ≫ c'.hom.app K := by
+  subst hP
+  rw [eq_of_heq h]
+  simp
+
+/-- At a reflexive stage whose transition functors are identities and whose associators are
+the left unitors, every comparison of a stage-system morphism is an `eqToHom`. -/
+theorem stageSystem_morphism_β_hom_app_eq_eqToHom {I : Type*} [Preorder I] {C D : I → Type*}
+    [∀ i, Category (C i)] [∀ i, Category (D i)] {S : StageSystem C} {S' : StageSystem D}
+    (Φ : S.Morphism S') {i : I} (h : i ≤ i) (hS : S.T h = 𝟭 _) (hS' : S'.T h = 𝟭 _)
+    (hA : HEq (S.assoc h h) (Functor.leftUnitor (S.T h)))
+    (hA' : HEq (S'.assoc h h) (Functor.leftUnitor (S'.T h))) (x : C i) :
+    (Φ.β h).hom.app x = eqToHom (by rw [Functor.comp_obj, Functor.comp_obj, hS, hS']; rfl) := by
+  have coh : (S'.T h).map ((Φ.β h).hom.app x) ≫ (Φ.β h).hom.app ((S.T h).obj x) ≫
+      (Φ.Φ i).map ((S.assoc h h).hom.app x) =
+        (S'.assoc h h).hom.app ((Φ.Φ i).obj x) ≫ (Φ.β h).hom.app x := Φ.coh h h x
+  rw [iso_app_of_heq_left_functor hS (S.T h) hA, iso_app_of_heq_left_functor hS' (S'.T h) hA',
+    Functor.congr_hom hS' ((Φ.β h).hom.app x),
+    NatTrans.congr (Φ.β h).hom (Functor.congr_obj hS x)] at coh
+  dsimp only [Functor.id_obj, Functor.comp_obj, Functor.leftUnitor_hom_app, Functor.id_map] at coh
+  simp only [Category.comp_id, eqToHom_map, Category.assoc,
+    eqToHom_trans, eqToHom_trans_assoc] at coh
+  have c₁ := (cancel_epi (eqToHom _)).1 coh
+  have key := (cancel_epi ((Φ.β h).hom.app x)).1 (c₁.trans (Category.comp_id _).symm)
+  rw [← Category.assoc, comp_eqToHom_iff, eqToHom_comp_iff] at key
+  rw [key]
+  simp
+
+/-- At a reflexive stage whose transition functors are identities and whose associators are
+the left unitors, every transformation between stage-system morphisms commutes with their
+comparisons. -/
+theorem stageSystem_morphism_β_naturality_refl {I : Type*} [Preorder I] {C D : I → Type*}
+    [∀ i, Category (C i)] [∀ i, Category (D i)] {S : StageSystem C} {S' : StageSystem D}
+    (Φ Ψ : S.Morphism S') {i : I} (τ : Φ.Φ i ⟶ Ψ.Φ i) (h : i ≤ i) (hS : S.T h = 𝟭 _)
+    (hS' : S'.T h = 𝟭 _) (hA : HEq (S.assoc h h) (Functor.leftUnitor (S.T h)))
+    (hA' : HEq (S'.assoc h h) (Functor.leftUnitor (S'.T h))) (x : C i) :
+    (S'.T h).map (τ.app x) ≫ (Ψ.β h).hom.app x =
+      (Φ.β h).hom.app x ≫ τ.app ((S.T h).obj x) := by
+  rw [stageSystem_morphism_β_hom_app_eq_eqToHom Ψ h hS hS' hA hA',
+    stageSystem_morphism_β_hom_app_eq_eqToHom Φ h hS hS' hA hA',
+    Functor.congr_hom hS' (τ.app x), NatTrans.congr τ (Functor.congr_obj hS x)]
+  dsimp only [Functor.id_obj, Functor.id_map]
+  simp only [eqToHom_map, Category.assoc, eqToHom_trans, eqToHom_trans_assoc]
+
+/-- Two conjugates of images of arrows by `eqToHom`s agree when the arrows do. -/
+theorem eqToHom_comp_map_comp_eqToHom_eq {C D : Type*} [Category C] [Category D] (T : C ⥤ D)
+    {x x' y y' : C} {f : x ⟶ y} {f' : x' ⟶ y'} (hx : x = x') (hy : y = y')
+    (hf : f = eqToHom hx ≫ f' ≫ eqToHom hy.symm) {a b : D} (p : a = T.obj x)
+    (q : T.obj y = b) (p' : a = T.obj x') (q' : T.obj y' = b) :
+    eqToHom p ≫ T.map f ≫ eqToHom q = eqToHom p' ≫ T.map f' ≫ eqToHom q' := by
+  subst hx hy hf
+  simp
 end GenericTransport
 
 section ScalarTransport
@@ -160,6 +219,7 @@ variable (T : Scheme.{u}) [IsNoetherian T] (hdim : ∃ m : ℕ, topologicalKrull
   (hl : ∀ t : T, IsUnit (l : T.presheaf.stalk t))
   {E F : Padic.FiniteCoefficientFields l Ω}
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 /-- Integral scalar extension of the stages is the embedding tensor of the small fields. -/
 theorem pbcIntegralScalarExtension_eq_tensor (h : E ≤ F) :
     pbcIntegralScalarExtension l Ω T hdim hl h =
@@ -170,6 +230,7 @@ theorem pbcIntegralScalarExtension_eq_tensor (h : E ≤ F) :
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
 attribute [-instance] ULift.module in
+omit [IsAlgClosure ℚ_[l] Ω] in
 /-- The rational embedding tensor is compatible with localization, objectwise literally. -/
 theorem pbcStageLocalization_comp_rationalScalarExtension (h : E ≤ F) :
     pbcStageLocalization l Ω T E ⋙ pbcRationalScalarExtension l (pbcFiniteField.{u} l Ω E)
@@ -190,6 +251,7 @@ theorem pbcStageLocalization_comp_rationalScalarExtension (h : E ≤ F) :
   simp only [map_one]
   rfl
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 /-- For distinct stages the chosen scalar extension is the rational embedding tensor. -/
 theorem pbcScalarExtension_eq_rational (h : E ≤ F) (hEF : E ≠ F) :
     pbcScalarExtension l Ω T hdim hl h =
@@ -203,6 +265,7 @@ theorem pbcScalarExtension_eq_rational (h : E ≤ F) (hEF : E ≠ F) :
     (pbcRationalScalarExtension_exists l Ω T hdim hl h).exists.choose_spec
     (pbcStageLocalization_comp_rationalScalarExtension l Ω T hdim hl h)
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 /-- For distinct stages the scalar/integral comparison is the identity-component
 isomorphism given by the defining functor equality. -/
 theorem pbcScalarIntegralComparison_ne (h : E ≤ F) (hEF : E ≠ F) :
@@ -210,6 +273,7 @@ theorem pbcScalarIntegralComparison_ne (h : E ≤ F) (hEF : E ≠ F) :
       (eqToIso (pbcRationalScalarExtension_exists l Ω T hdim hl h).exists.choose_spec) :=
   (pbcScalarIntegralComparison_exists l Ω T hdim hl h).exists.choose_spec.2 hEF
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 /-- For distinct stages every component of the scalar/integral comparison is an `eqToHom`. -/
 theorem pbcScalarIntegralComparison_hom_app_ne (h : E ≤ F) (hEF : E ≠ F)
     (K : pbcIntegralStage l Ω T E) :
@@ -224,6 +288,7 @@ theorem pbcScalarIntegralComparison_hom_app_ne (h : E ≤ F) (hEF : E ≠ F)
   exact Functor.congr_obj (pbcRationalScalarExtension_exists l Ω T hdim hl h).exists.choose_spec K
 
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 /-- For distinct stages every inverse component of the scalar/integral comparison is an
 `eqToHom`. -/
 theorem pbcScalarIntegralComparison_inv_app_ne (h : E ≤ F) (hEF : E ≠ F)
@@ -233,6 +298,39 @@ theorem pbcScalarIntegralComparison_inv_app_ne (h : E ≤ F) (hEF : E ≠ F)
   refine ⟨e.symm, ?_⟩
   rw [← cancel_epi ((pbcScalarIntegralComparison l Ω T hdim hl h).hom.app K), Iso.hom_inv_id_app,
     he, eqToHom_trans, eqToHom_refl]
+
+omit [IsAlgClosure ℚ_[l] Ω] in
+/-- The underlying object of an integral scalar extension is the ambient embedding tensor. -/
+theorem pbcIntegralScalarExtension_obj_obj (h : E ≤ F) (K : pbcIntegralStage l Ω T E) :
+    ((pbcIntegralScalarExtension l Ω T hdim hl h).obj K).obj =
+      (pbcEmbeddingAmbientTensor l (pbcFiniteField.{u} l Ω E) (pbcFiniteField.{u} l Ω F)
+        (pbcFiniteFieldInclusion l Ω h) T).obj K.obj := by
+  rw [pbcIntegralScalarExtension, ObjectProperty.lift_obj_obj, Functor.comp_obj,
+    ObjectProperty.ι_obj]
+  exact congrArg (fun ψ ↦ (pbcDerivedExtend ψ).obj K.obj) (pbcStageCoefficientMap_eq l Ω T h)
+
+omit [IsAlgClosure ℚ_[l] Ω] in
+/-- The integral scalar extension of an integral arrow is the ambient embedding tensor of
+the arrow, up to the identification of the underlying objects. -/
+theorem pbcIntegralScalarExtension_map_hom (h : E ≤ F) {K L : pbcIntegralStage l Ω T E}
+    (φ : K.obj ⟶ L.obj) :
+    ((pbcIntegralScalarExtension l Ω T hdim hl h).map (ObjectProperty.homMk φ)).hom =
+      eqToHom (pbcIntegralScalarExtension_obj_obj l Ω T hdim hl h K) ≫
+        (pbcEmbeddingAmbientTensor l (pbcFiniteField.{u} l Ω E) (pbcFiniteField.{u} l Ω F)
+          (pbcFiniteFieldInclusion l Ω h) T).map φ ≫
+        eqToHom (pbcIntegralScalarExtension_obj_obj l Ω T hdim hl h L).symm := by
+  have key : ∀ {ψ ψ' : pbcAdicCompletion T (pbcStageDatum.{u} l Ω E) ⟶
+      pbcAdicCompletion T (pbcStageDatum.{u} l Ω F)} (e : ψ = ψ'),
+      (pbcDerivedExtend ψ).map φ =
+        eqToHom (congrArg (fun ψ ↦ (pbcDerivedExtend ψ).obj K.obj) e) ≫
+          (pbcDerivedExtend ψ').map φ ≫
+          eqToHom (congrArg (fun ψ ↦ (pbcDerivedExtend ψ).obj L.obj) e).symm := by
+    intro ψ ψ' e
+    subst e
+    rw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
+  exact (show ((pbcIntegralScalarExtension l Ω T hdim hl h).map (ObjectProperty.homMk φ)).hom =
+    (pbcAmbientScalarExtension l Ω T h).map φ from rfl).trans
+      (key (pbcStageCoefficientMap_eq l Ω T h))
 end ScalarTransport
 
 section ScalarExchange
@@ -240,25 +338,6 @@ variable (E F : Type u) [Field E] [Field F] [Algebra ℚ_[l] E] [Algebra ℚ_[l]
     [FiniteDimensional ℚ_[l] E] [FiniteDimensional ℚ_[l] F] (i : E →ₐ[ℚ_[l]] F)
 variable {X' X Y' Y : Scheme.{u}} {g' : X' ⟶ X} {f' : X' ⟶ Y'}
     {f : X ⟶ Y} {g : Y' ⟶ Y} (sq : ChosenCartesianSquare g' f' f g)
-
-/-- The ambient scalar exchange equation: scalar extension along `i` carries the completed
-exchange at `E` to the completed exchange at `F`, through the scalar direct-image and
-completed-pullback comparisons. -/
-theorem pbcScalarCompletedExchange (K : PbcCompletedDerived X (pbcIntegralDatum l E)) :
-    (pbcEmbeddingAmbientTensor l E F i Y').map
-        ((pbcActualCompletedExchange (pbcIntegralDatum l E) sq).app K) ≫
-      (pbcScalarDirectImageIso l E F i f').hom.app
-        ((pbcActualCompletedPull g' (pbcIntegralDatum l E)).obj K) ≫
-      (pbcActualDerivedPush f' (pbcIntegralDatum l F)).map
-        ((pbcScalarCompletedPullIso l E F i g').inv.app K) =
-    (pbcScalarCompletedPullIso l E F i g).inv.app
-        ((pbcActualDerivedPush f (pbcIntegralDatum l E)).obj K) ≫
-      (pbcActualCompletedPull g (pbcIntegralDatum l F)).map
-        ((pbcScalarDirectImageIso l E F i f).hom.app K) ≫
-      (pbcActualCompletedExchange (pbcIntegralDatum l F) sq).app
-        ((pbcEmbeddingAmbientTensor l E F i X).obj K) := by
-  sorry
-
 
 /-- The scalar exchange equation conjugated by `eqToHom`s, with the middle exchange
 components given up to `eqToHom`s; this is the shape of the `E ≠ F` exchange branch. -/
@@ -286,6 +365,35 @@ theorem pbcScalarCompletedExchange_eqToHom_square
     (pbcScalarCompletedExchange l E F i sq K)
 
 end ScalarExchange
+
+omit [IsAlgClosure ℚ_[l] Ω] in
+/-- The completed exchange at a finite stage is the exchange at the integral datum of the
+transported coefficient field. -/
+theorem pbcActualCompletedExchange_pbcStageDatum
+    {X' X Y' Y : Scheme.{u}} {g' : X' ⟶ X} {f' : X' ⟶ Y'} {f : X ⟶ Y} {g : Y' ⟶ Y}
+    (sq : ChosenCartesianSquare g' f' f g) (E : Padic.FiniteCoefficientFields l Ω) :
+    pbcActualCompletedExchange (pbcStageDatum.{u} l Ω E) sq =
+      pbcActualCompletedExchange (pbcIntegralDatum l (pbcFiniteField.{u} l Ω E)) sq :=
+  rfl
+
+omit [IsAlgClosure ℚ_[l] Ω] in
+/-- A component of the completed exchange at a finite stage is the component of the
+exchange at the integral datum of the transported coefficient field, moved along an
+equality of objects. -/
+theorem pbcActualCompletedExchange_app_eq_eqToHom
+    {X' X Y' Y : Scheme.{u}} {g' : X' ⟶ X} {f' : X' ⟶ Y'} {f : X ⟶ Y} {g : Y' ⟶ Y}
+    (sq : ChosenCartesianSquare g' f' f g) (E : Padic.FiniteCoefficientFields l Ω)
+    {x y : PbcCompletedDerived X (pbcStageDatum.{u} l Ω E)} (e : x = y) :
+    (pbcActualCompletedExchange (pbcStageDatum.{u} l Ω E) sq).app x =
+      eqToHom (congrArg (pbcActualDerivedPush f (pbcStageDatum.{u} l Ω E) ⋙
+          pbcActualCompletedPull g (pbcStageDatum.{u} l Ω E)).obj e) ≫
+        (pbcActualCompletedExchange (pbcIntegralDatum l (pbcFiniteField.{u} l Ω E)) sq).app y ≫
+        eqToHom (congrArg (pbcActualCompletedPull g' (pbcStageDatum.{u} l Ω E) ⋙
+          pbcActualDerivedPush f' (pbcStageDatum.{u} l Ω E)).obj e).symm := by
+  subst e
+  refine (congrArg (fun τ ↦ NatTrans.app τ x)
+    (pbcActualCompletedExchange_pbcStageDatum l Ω sq E)).trans ?_
+  rw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
 
 omit [IsAlgClosure ℚ_[l] Ω] in
 /-- The rational direct image of a localized integral arrow is the localized direct image. -/
@@ -339,6 +447,7 @@ variable (X Y X' Y' : Scheme.{u})
   [dY' : Fact (∃ n : ℕ, topologicalKrullDim Y' ≤ (n : WithBot ℕ∞))]
   [iY' : Fact (∀ t : Y', IsUnit (l : Y'.presheaf.stalk t))]
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 /-- `pbcExchangeStageSquare` on integral objects, with the composite comparisons of
 `StageSystem.Morphism.comp` expanded. -/
 theorem pbcExchangeStageSquare_integral
@@ -403,6 +512,16 @@ theorem pbcExchangeStageSquare_integral
           (Lg.Φ F).map ((Rf.β h).hom.app (ScalarLocalization.mk K)) ≫
           (τ F).app
             (((pbcScalarSystem l Ω X dX.out iX.out).T h).obj (ScalarLocalization.mk K)) := by
+  intro E F h K
+  by_cases hEF : E = F
+  · subst hEF
+    have uX := pbcScalarSystem_units l Ω X dX.out iX.out (le_refl E)
+    have uY' := pbcScalarSystem_units l Ω Y' dY'.out iY'.out (le_refl E)
+    have hc := stageSystem_morphism_β_naturality_refl (Rf.comp Lg) (Lg'.comp Rf') (τ E) h
+      uX.1 uY'.1 uX.2.1 uY'.2.1 (ScalarLocalization.mk K)
+    rw [StageSystem.Morphism.comp_β_hom_app, StageSystem.Morphism.comp_β_hom_app] at hc
+    exact hc.trans (Category.assoc _ _ _)
+  revert h K
   obtain ⟨ΦRf, βRf, cohRf⟩ := Rf
   obtain ⟨ΦRf', βRf', cohRf'⟩ := Rf'
   obtain ⟨ΦLg, βLg, cohLg⟩ := Lg
@@ -411,7 +530,7 @@ theorem pbcExchangeStageSquare_integral
   obtain rfl : ΦRf' = _ := funext hRf'
   obtain rfl : ΦLg = _ := funext hLg
   obtain rfl : ΦLg' = _ := funext hLg'
-  intro E F h K
+  intro h K
   -- The four BetaSpec identities, transported to homogeneous equations.
   have bRf₀ := bRf h rfl rfl K
   have bRf'₀ := bRf' h rfl rfl ((pbcConditionalIntegral (pbcStageDatum.{u} l Ω E)
@@ -503,8 +622,6 @@ theorem pbcExchangeStageSquare_integral
     arg 2
     erw [βRf'_hom]
   simp only [βLg'_inv, βRf_hom]
-  by_cases hEF : E = F
-  · sorry
   simp only [Iso.app_hom, Iso.app_inv, Functor.mapIso_inv, Iso.symm_inv]
   have h₁ := (pbcScalarIntegralComparison_hom_app_ne l Ω Y dY.out iY.out h hEF
     ((pbcConditionalIntegral (pbcStageDatum.{u} l Ω E)
@@ -555,9 +672,13 @@ theorem pbcExchangeStageSquare_integral
   refine pbcScalarCompletedExchange_eqToHom_square (l := l) (E := pbcFiniteField l Ω E)
     (F := pbcFiniteField l Ω F) (i := pbcFiniteFieldInclusion l Ω h) (sq := sq) (K := K.obj)
     (hM := ?_) (hX := ?_) ..
-  · sorry
-  · sorry
+  · refine (pbcIntegralScalarExtension_map_hom l Ω Y' dY'.out iY'.out h _).trans ?_
+    refine eqToHom_comp_map_comp_eqToHom_eq _ rfl rfl ?_ _ _ _ _
+    exact pbcActualCompletedExchange_app_eq_eqToHom l Ω sq E rfl
+  · exact pbcActualCompletedExchange_app_eq_eqToHom l Ω sq F
+      (pbcIntegralScalarExtension_obj_obj l Ω X dX.out iX.out h K)
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 /-- The prescribed localized actual exchange components satisfy the scalar
 square for already given normalized stage families. Existence and naturality of
 the stage transformations are supplied separately. -/

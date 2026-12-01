@@ -24,7 +24,7 @@ We show that the transposes `Ψ (K ⊗ᴸ S_Y) ⟶ Ψ K` of the derived projecti
 with this comparison and with the commutation `Lg^* Ψ ≅ Ψ Lg^*`
 (`AlgebraicGeometry.ProEtale.leftDerivedUpperStarExtendScalarsIso`). This is the input needed to
 compare the base change map `Ψ (Rg_* M) ⟶ Rg_* (Ψ M)` with the projection map of `Rg_*` at
-`S_Y` (blueprint `theorem-grothendieck-lefschetz-trace-formula--7`).
+`S_Y`.
 
 ## Main definitions and results
 
@@ -194,8 +194,7 @@ g^* (S ⊗_R (P ⊗ S_Y)) ──g^* π♯──▶ g^* (S ⊗_R P)
         ▼                                ▼
 S ⊗_R g^* (P ⊗ S_Y) ──▶ S ⊗_R (g^* P ⊗ S_Z) ──π♯──▶ S ⊗_R g^* P
 ```
-commutes. It is the transpose of `AlgebraicGeometry.ProEtale.sheafExtendScalarsProjection_upperStar`
-along the adjunction between extension and restriction of scalars. -/
+commutes. -/
 lemma sheafExtendScalarsProjectionTranspose_upperStar
     (P : Sheaf (ProEt.topology Y) (ModuleCat.{u + 1} R)) :
     (ProEtale.upperStar (ModuleCat.{u + 1} S) g).map
@@ -239,8 +238,6 @@ lemma sheafExtendScalarsProjectionTranspose_upperStar
 
 section Derived
 
-variable [IsNoetherianRing R]
-
 /-- The comparison `g^*(P ⊗ S_Y) ⟶ g^* P ⊗ S_Z` on homotopy categories. -/
 noncomputable abbrev mapHomotopyCategoryTensorRestrictScalarsUnitUpperStarMap :
     (tensorRight (sheafRestrictScalarsUnit R S Y)).mapHomotopyCategory (.up ℤ) ⋙
@@ -257,7 +254,6 @@ noncomputable abbrev leftDerivedTensorRestrictScalarsUnitUpperStarMap :
       L((g)^*[ModuleCat.{u + 1} R]) ⋙ L(tensorRight (sheafRestrictScalarsUnit R S Z)) :=
   leftDerivedTensorRightUpperStarMap g (upperStarSheafRestrictScalarsUnitMap R S g)
 
-omit [IsNoetherianRing R] in
 /-- `AlgebraicGeometry.ProEtale.sheafExtendScalarsProjectionTranspose_upperStar` on homotopy
 categories. -/
 lemma mapHomotopyCategory_sheafExtendScalarsProjectionTranspose_upperStar
@@ -365,9 +361,7 @@ Lg^* Ψ (K ⊗ᴸ S_Y) ──Lg^* ϑ♯──▶ Lg^* Ψ K
 Ψ Lg^* (K ⊗ᴸ S_Y) ──▶ Ψ (Lg^* K ⊗ᴸ S_Z) ──ϑ♯──▶ Ψ Lg^* K
 ```
 commutes, where `ϑ♯ : Ψ (K ⊗ᴸ S_Y) ⟶ Ψ K` is the transpose along `Ψ ⊣ Res` of the derived
-projection map `AlgebraicGeometry.ProEtale.leftDerivedSheafExtendScalarsProjection`, the vertical
-maps are `AlgebraicGeometry.ProEtale.leftDerivedUpperStarExtendScalarsIso` and the middle map is
-`Ψ` of `AlgebraicGeometry.ProEtale.leftDerivedTensorRestrictScalarsUnitUpperStarMap`. -/
+projection map. -/
 lemma leftDerivedSheafExtendScalarsProjection_transpose_upperStar
     (K : DerivedCategory (Sheaf (ProEt.topology Y) (ModuleCat.{u + 1} R))) :
     (𝓖S).map ((Ψ[Y]).map ((leftDerivedSheafExtendScalarsProjection R S Y).app K) ≫

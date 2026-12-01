@@ -15,7 +15,15 @@ import WeilConjectures.SixFunctors.ProEtale.Adic.IntegralLatticeLocal
 
 /-! # Coefficient and section transport for the native adic realization
 
-Source: Bhatt--Scholze, Lemma 6.8.2 and Proposition 6.8.14.
+## Implementation details
+
+The completed integral ring sheaf and the sheaf of continuous integral functions are both
+limits of the same residue tower, which gives the integral comparison and its residue
+normalization; localizing at a uniformizer gives the rational function sheaf.
+
+## References
+
+* [Bhatt--Scholze, Lemma 6.8.2 and Proposition 6.8.14]
 -/
 
 @[expose] public noncomputable section
@@ -26,7 +34,6 @@ set_option genSizeOf false
 set_option genSizeOfSpec false
 set_option genInjectivity false
 set_option genCtorIdx false
-set_option linter.all false
 
 attribute [local irreducible] HasDerivedCategory.standard
 
@@ -73,8 +80,7 @@ private def towerIso :
       sheafCompose (ProEt.topology X) (forget₂ CommRingCat.{u + 1} RingCat.{u + 1}) ⟶
       integralCoefficientSheafSystem l E X := NatTrans.ofOpSequence (fun _ ↦ 𝟙 _) (by
     intro n
-    simp only [Category.comp_id, Category.id_comp, integralCoefficientSheafSystem,
-      Functor.ofOpSequence_map_homOfLE_succ]
+    simp only [integralCoefficientSheafSystem, Functor.ofOpSequence_map_homOfLE_succ]
     exact tower_step l X E n)
   exact NatIso.ofComponents (fun n ↦ Iso.refl _) (fun f ↦ a.naturality f)
 
@@ -97,7 +103,7 @@ private def completionIso : finiteCoefficientLimit l X E ≅
   unfold completionIso
   erw [Functor.preimageIso_hom, Functor.map_preimage]
   erw [Iso.trans_hom, Category.assoc, HasLimit.isoOfNatIso_hom_π]
-  simp only [towerIso, NatIso.ofComponents_hom_app, Iso.refl_hom, Category.comp_id]
+  simp only [towerIso]
   exact preservesLimitIso_hom_π _ _ _
 
 variable [IsCommMonObj (abRing l X)]
@@ -137,7 +143,6 @@ private def rationalNativeInclusion (i : E →ₐ[ℚ_[l]] PadicAlgCl l) :
     apply Isometry.continuous
     apply AddMonoidHomClass.isometry_of_norm i
     exact spectralNorm_unique_field_norm_ext hf
-
   let val (U : X.ProEtᵒᵖ) (s : C(U.unop.left, ULift.{u + 1, u} E)) :
       C(U.unop.left, PadicAlgCl l) :=
     ⟨fun x ↦ i (s x).down, hi.comp (continuous_uliftDown.comp s.continuous)⟩
@@ -333,34 +338,7 @@ private theorem presentation_scalar {i : E →ₐ[ℚ_[l]] PadicAlgCl l}
 end PresentationConstruction
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Finite-field continuous coefficient presentations, compatible with field inclusion.
-
-Source: Bhatt--Scholze, Lemma 6.8.2; native realization proof step 2
-(blueprint: lem-sf-locally-finite-adic-coefficient-presentations).
-
-Proof in words: for each positive residue quotient, the constant-sheaf comparison to
-continuous functions is an isomorphism: locally a discrete-valued function is constant,
-and constants are locally injective. Use these comparisons as the finite components.
-Both the completed integral ring sheaf and the sheaf of continuous integral functions
-are limits of this same residue tower. The unique comparison of limiting cones gives
-the integral isomorphism and its residue normalization. Localizing the integral function
-sheaf at a uniformizer gives the rational function sheaf: each continuous rational
-function is locally bounded, so locally some uniformizer power makes it integral.
-The integral inclusion and localization comparison have the specified pointwise values.
-Postcomposition by the displayed finite-field embedding gives rational inclusion into
-the native ring: its range lies in a finite-dimensional subspace, hence is locally finite.
-These maps are natural on site objects. Their pointwise definitions preserve zero, one,
-addition and multiplication. For a finite-field extension, evaluation of the completed
-scalar map followed by native inclusion is the original embedded rational function.
-For each target residue precision, use continuity of integral field inclusion to
-choose a source precision whose ideal maps into the target ideal. Compare at that
-precision using the defining completed scalar map and the integral comparison. The
-comparison is unchanged on deepening the source precision, including ramified field
-extensions. Joint injectivity of the target projections identifies the integral section.
-Composition of the two field embeddings is the original embedding,
-which proves the scalar equation. All pointwise and limiting arguments include the
-empty site object and repeated fields without any nonemptiness assumption.
--/
+/-- Finite-field continuous coefficient presentations, compatible with field inclusion. -/
 theorem coefficientPresentations_exists
     (l : ℕ) [Fact l.Prime] (X : Scheme.{u}) [IsCommMonObj (abRing l X)] :
     ∃ coefficient : ∀ E : Index l (PadicAlgCl l),

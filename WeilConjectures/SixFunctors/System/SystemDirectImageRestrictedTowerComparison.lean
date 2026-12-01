@@ -17,7 +17,11 @@ import all WeilConjectures.SmoothPurity.Sf.SfDirectImageTransitionPresentation
 
 /-! # The restricted tower of the actual system direct image
 
-Source: Zheng, Construction 4.1 and Lemma 4.10; Stacks Tag 0D6E.
+## References
+
+* [Stacks, Tag 06YY](https://stacks.math.columbia.edu/tag/06YY)
+* [Stacks, Tag 0D6E](https://stacks.math.columbia.edu/tag/0D6E)
+* Zheng, Construction 4.1, Lemma 4.10
 -/
 
 @[expose] public noncomputable section
@@ -41,7 +45,7 @@ attribute [local irreducible] Functor.mapDerivedCategory Functor.rightDerivedFun
   Functor.ofSequence Functor.ofOpSequence presheafToSheaf Functor.leftAdjoint
   MorphismProperty.Over.pullback
   completedIntegralCoefficientSheafUnrestricted
-  scalarReductionDerivedExtension scalarReductionExistence scalarReductionDerivedExistence
+  scalarReductionDerivedExtension
   compactSupportNativeDirectEvaluation
 
 attribute [local implicit_reducible] integralCoefficientSheaf integralCoefficientCommRingSheaf
@@ -63,7 +67,6 @@ attribute [local implicit_reducible] integralCoefficientSheaf integralCoefficien
 attribute [local implicit_reducible] ProEtale.lowerStar
   coefficientFiniteDerivedRestriction coefficientFiniteDerivedExtension
 
-set_option linter.style.haveILetI false
 
 attribute [local semireducible] Functor.ofSequence Functor.ofOpSequence
 
@@ -105,8 +108,49 @@ private theorem directRestrictionComp_eq (W : Scheme.{u}) (n : ℕ) :
   rw [h]
   rfl
 
-set_option linter.defProp false in
-private def directDerivedBase {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ) :=
+private theorem directDerivedBase {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ) :
+    type_of% (
+      letI := proEtaleConstantModuleDirectImage_additive f
+        (Padic.coefficientExtensionRing l E (n + 1))
+      letI := proEtaleConstantModuleDirectImage_additive f
+        (Padic.coefficientExtensionRing l E (n + 2))
+      let q := compactSupportLevelQuotient l E (n + 1) n n.le_succ
+      letI : Abelian.HasKInjectiveResolutions (scalarReductionTarget l E X n) :=
+        proEtaleRingModules_hasKInjectiveResolutions X (integralCoefficientCommRingSheaf l E X n)
+      letI : Abelian.HasKInjectiveResolutions (scalarReductionTarget l E X (n + 1)) :=
+        proEtaleRingModules_hasKInjectiveResolutions X
+          (integralCoefficientCommRingSheaf l E X (n + 1))
+      letI := proEtaleCoefficientRestrictScalars_preservesFiniteLimits X q
+      letI := proEtaleCoefficientRestrictScalars_preservesFiniteColimits X q
+      letI := proEtaleCoefficientRestrictScalars_preservesFiniteLimits Y q
+      letI := proEtaleCoefficientRestrictScalars_preservesFiniteColimits Y q
+      letI := sfRestrictionLimits l E X n
+      letI := sfRestrictionColimits l E X n
+      letI := sfRestrictionLimits l E Y n
+      letI := sfRestrictionColimits l E Y n
+      letI := sfRestrictionLimits l E X (n + 1)
+      letI := sfRestrictionColimits l E X (n + 1)
+      letI := sfRestrictionLimits l E Y (n + 1)
+      letI := sfRestrictionColimits l E Y (n + 1)
+      let Fn := proEtaleConstantModuleDirectImage f
+        (Padic.coefficientExtensionRing l E (n + 1))
+      let Fm := proEtaleConstantModuleDirectImage f
+        (Padic.coefficientExtensionRing l E (n + 2))
+      let G := sfCompletedModuleDirectImage l E f
+      let PX := scalarReductionRestriction l E X n
+      let PY := scalarReductionRestriction l E Y n
+      let QX := scalarReductionRestriction l E X (n + 1)
+      let QY := scalarReductionRestriction l E Y (n + 1)
+      let RX := proEtaleCoefficientRestrictScalars X q
+      let RY := proEtaleCoefficientRestrictScalars Y q
+      sheafDerivedTriangle
+        (C0 := scalarReductionTarget l E X n)
+        (C1 := scalarReductionTarget l E X (n + 1))
+        (C2 := scalarReductionSource l E X)
+        (D := Y.ProEt) (J := ProEt.topology Y)
+        (S0 := integralCoefficientSheaf l E Y n)
+        (S1 := integralCoefficientSheaf l E Y (n + 1))
+        Fn Fm G PX RX QX PY RY QY) :=
   letI := proEtaleConstantModuleDirectImage_additive f
     (Padic.coefficientExtensionRing l E (n + 1))
   letI := proEtaleConstantModuleDirectImage_additive f
@@ -149,8 +193,16 @@ private def directDerivedBase {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ) :=
     (S1 := integralCoefficientSheaf l E Y (n + 1))
     Fn Fm G PX RX QX PY RY QY
 
-set_option linter.defProp false in
-private def directPastingHead {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ) :=
+private theorem directPastingHead {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ) :
+    type_of% (
+      let q := compactSupportLevelQuotient l E (n + 1) n n.le_succ
+      directDerivedBase l E f n
+        (directRestriction_eq l E X n) (directRestriction_eq l E Y n)
+        (proEtaleCoefficientDirectImageComparison f q).symm
+        (sfDirectImageRestrictionComparison l E f n)
+        (sfDirectImageRestrictionComparison l E f (n + 1))
+        (sfDerivedRestrictionComparison l E f (n + 1))
+        (sfDerivedRestrictionComparison l E f n) (sfDerivedImageRestriction f q)) :=
   let q := compactSupportLevelQuotient l E (n + 1) n n.le_succ
   directDerivedBase l E f n
     (directRestriction_eq l E X n) (directRestriction_eq l E Y n)
@@ -160,22 +212,31 @@ private def directPastingHead {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ) :=
     (sfDerivedRestrictionComparison l E f (n + 1))
     (sfDerivedRestrictionComparison l E f n) (sfDerivedImageRestriction f q)
 
-set_option linter.defProp false in
-private def directPastingCompletedNormalized {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ) :=
+private theorem directPastingCompletedNormalized {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ) :
+    type_of% (
+      directPastingHead l E f n
+        (sfDerivedRestrictionComparison_existsUnique l E f (n + 1)).exists.choose_spec
+        (sfDerivedRestrictionComparison_existsUnique l E f n).exists.choose_spec) :=
   directPastingHead l E f n
     (sfDerivedRestrictionComparison_existsUnique l E f (n + 1)).exists.choose_spec
     (sfDerivedRestrictionComparison_existsUnique l E f n).exists.choose_spec
 
-set_option linter.defProp false in
-private def directPastingFiniteNormalized {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ) :=
+private theorem directPastingFiniteNormalized {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ) :
+    type_of% (
+      let q := compactSupportLevelQuotient l E (n + 1) n n.le_succ
+      directPastingCompletedNormalized l E f n
+        (by
+          intro J hJ I hI r hr
+          exact ((proEtaleDerivedDirectImage_restrictScalars f q).choose_spec J I r).2)) :=
   let q := compactSupportLevelQuotient l E (n + 1) n n.le_succ
   directPastingCompletedNormalized l E f n
     (by
       intro J hJ I hI r hr
       exact ((proEtaleDerivedDirectImage_restrictScalars f q).choose_spec J I r).2)
 
-set_option linter.defProp false in
-private def directPastingRestrictionSections {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ) :=
+private theorem directPastingRestrictionSections {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ) :
+    type_of% (
+      directPastingFiniteNormalized l E f n (scalarRestriction_identity l E Y (n + 1))) :=
   directPastingFiniteNormalized l E f n (scalarRestriction_identity l E Y (n + 1))
 
 private theorem inverseDirectSections
@@ -189,13 +250,18 @@ private theorem inverseDirectSections
     (fun U x ↦ heq_of_eq
       ((proEtaleCoefficientDirectImageComparison_existsUnique f q).choose_spec.1 M U x)) U x
 
-set_option linter.defProp false in
-private def directPastingFiniteSections {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ) :=
+private theorem directPastingFiniteSections {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ) :
+    type_of% (
+      directPastingRestrictionSections l E f n
+        (inverseDirectSections f (compactSupportLevelQuotient l E (n + 1) n n.le_succ))) :=
   directPastingRestrictionSections l E f n
     (inverseDirectSections f (compactSupportLevelQuotient l E (n + 1) n n.le_succ))
 
-set_option linter.defProp false in
-private def completeDirectPasting {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ) :=
+private theorem completeDirectPasting {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ) :
+    type_of% (
+      directPastingFiniteSections l E f n
+        (completedComparison_identity l E f n)
+        (completedComparison_identity l E f (n + 1))) :=
   directPastingFiniteSections l E f n
     (completedComparison_identity l E f n)
     (completedComparison_identity l E f (n + 1))
@@ -377,28 +443,7 @@ private def nativeTowerIso {X Y : Scheme.{u}} (f : X ⟶ Y)
 
 /-- A representing complex of the restricted system direct image evaluates to the
 finite-image tower, including its actual adjacent arrows. This comparison contains
-no inverse-limit object, product, projection or distinguished-triangle assertion.
-Source: Zheng, Construction 4.1 and Lemma 4.10; Stacks Tags 0D6E and 06YY.
-(blueprint: stage3-weil-system-direct-image-restricted-tower-comparison).
-
-Proof: choose a flat-term K-flat complex P representing K. The reductionModel field
-of S supplies a strict quotient complex C and its simultaneous finite comparisons;
-its transition equation identifies the quotient arrows with ordinary scalar reduction.
-Resolve C once by a K-injective system J and apply the sequence direct image to J.
-The ordinary evaluation/direct-image square is identity on sections. Derived
-ringed-topos composition identifies its finite evaluations with the corresponding
-finite derived direct images; its resolution normalization retains the same arrows.
-Restrict to completed coefficients. On P, the quotient arrow is the map sending
-s tensor x to rho(s) tensor x, hence is sfDerivedReductionTransition by its unique
-representative characterization. The restriction/direct-image square is the
-section-normalized sfDerivedRestrictionComparison, so transporting this arrow gives
-exactly sfDirectImageTransition. These identifications yield an isomorphism of the
-whole evaluated tower of this representative with Functor.ofOpSequence of those
-arrows. Exact evaluation sends quasi-isomorphisms of strict towers to objectwise
-isomorphisms after localization. Localization's factorization of simultaneous
-evaluation therefore transports the comparison along e to any representing T.
-This uses no boundedness, constructibility, completeness, or geometric hypothesis;
-it applies also to zero complexes and empty schemes. -/
+no inverse-limit object, product, projection or distinguished-triangle assertion. -/
 theorem systemDirectImage_restrictedTowerComparison
     (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
     [Algebra ℚ_[l] E] [FiniteDimensional ℚ_[l] E]
@@ -416,7 +461,7 @@ theorem systemDirectImage_restrictedTowerComparison
   let G : coefficientSequenceModules l E X ⥤ coefficientSequenceModules l E Y :=
     ProEtale.VaryingRing.push (compactSupportSystemLevel l E)
       (compactSupportSystemQuotient l E) f
-  letI : G.Additive :=
+  have : G.Additive :=
     ProEtale.VaryingRing.push_additive (compactSupportSystemLevel l E)
       (compactSupportSystemQuotient l E) f
   let a := Functor.rightDerivedFunctorNatIso

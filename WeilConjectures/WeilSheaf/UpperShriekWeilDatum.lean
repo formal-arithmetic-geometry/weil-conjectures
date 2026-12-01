@@ -23,11 +23,12 @@ datum*: the transport along `ī^*` of the right Weil datum of the adjunction `R�
 counit `Rḡ_* ḡ^! L̄ ⟶ L̄` is Frobenius equivariant
 (`AlgebraicGeometry.WeilComplex.exists_forget_upperShriek_obj_iso_isWeilEquivariant`).
 
-This is the formal half of blueprint `proposition-purity-trace-commute-frobenius` (the Weil
-structure of `Rf^!` is the exceptional datum of the Frobenius square); the geometric half, that
-the canonical orientation carries the exceptional datum to the Tate datum, is the trace square.
+This is the formal half of the statement that the Weil structure of `Rf^!` is the exceptional
+datum of the Frobenius square; the geometric half, that the canonical orientation carries the
+exceptional datum to the Tate datum, is the trace square.
 
-## Proof
+## Implementation details
+
 `Rf^! ≅ ḡ^! ∘ i^*` as functors of Weil complexes (`UpperShriekGeometric`), and isomorphisms of
 Weil complexes are equivariant. The structure of `i^* M` is the transport of that of `M`
 (`CategoryTheory.Endofunctor.IsoAlgebra.isWeilEquivariant_derivedExactForgetCommIso_hom_app`),
@@ -80,7 +81,9 @@ abbrev PreservesBoundedConstructibleAdicLowerStar : Prop :=
       ((adicLowerStar l
         (geometricFiberHomCompactification (k₀ := k₀) f).overG.left).rightDerivedFunctor.obj K)
 
-set_option linter.unusedSectionVars false in
+omit [Finite k₀] [IsSeparated (X ↘ Spec (CommRingCat.of k₀))]
+  [LocallyOfFiniteType (X ↘ Spec (CommRingCat.of k₀))]
+  [QuasiCompact (X ↘ Spec (CommRingCat.of k₀))] in
 /-- `Rḡ_*` preserves bounded constructible adic complexes. -/
 theorem preservesBoundedConstructibleAdicLowerStar :
     PreservesBoundedConstructibleAdicLowerStar k₀ l f := fun _ hK ↦
@@ -90,21 +93,22 @@ theorem preservesBoundedConstructibleAdicLowerStar :
 
 variable {f} [HasUpperShriek k₀ l f]
 
-set_option linter.style.longLine false in
 /-- **The exceptional datum.** For a right adjoint `ḡ^!` of `Rḡ_*` on bounded constructible adic
 complexes (`adjR'`) and a Weil complex `L` on `Y`, the Weil datum on `ī^* (ḡ^! L̄)`: the transport
 along `ī^*` of the right Weil datum of `Rḡ_* ⊣ ḡ^!` of the structure of `L`. -/
 noncomputable def upperShriekExceptionalDatum
     (hR : PreservesBoundedConstructibleAdicLowerStar k₀ l f)
     {R' : (DerivedCategory.boundedConstructibleAdic l
-        (Over.mk (Y ↘ Spec (CommRingCat.of k₀)).geometricFiberToAlgebraicClosure).left).FullSubcategory ⥤
+        (Over.mk
+          (Y ↘ Spec (CommRingCat.of k₀)).geometricFiberToAlgebraicClosure).left).FullSubcategory ⥤
       (DerivedCategory.boundedConstructibleAdic l
         (geometricFiberHomCompactification (k₀ := k₀) f).overObj.left).FullSubcategory}
     (adjR' : (DerivedCategory.boundedConstructibleAdic l
         (geometricFiberHomCompactification (k₀ := k₀) f).overObj.left).liftFullSubcategory
         (DerivedCategory.boundedConstructibleAdic l
           (Over.mk (Y ↘ Spec (CommRingCat.of k₀)).geometricFiberToAlgebraicClosure).left)
-        (adicLowerStar l (geometricFiberHomCompactification (k₀ := k₀) f).overG.left).rightDerivedFunctor
+        (adicLowerStar l
+          (geometricFiberHomCompactification (k₀ := k₀) f).overG.left).rightDerivedFunctor
         hR ⊣ R')
     (L : WeilComplex k₀ l Y) :
     (WeilSheaf.frobeniusPullback k₀ l X).mapDerivedCategory.obj
@@ -125,36 +129,40 @@ noncomputable def upperShriekExceptionalDatum
           (comp_over (shriekCompactification k₀ f).g _)) _ _
         (WeilSheaf.boundedConstructibleAdic_frobeniusPullback_mapDerivedCategory_obj_iff
           (k₀ := k₀) (l := l) (X := (shriekCompactification k₀ f).Z))
-        (fun K hK ↦ (WeilSheaf.boundedConstructibleAdic_frobeniusPullback_mapDerivedCategory_obj_iff
-          (k₀ := k₀) (l := l) (X := Y) K).2 hK) hR)
+        (fun K hK ↦
+          (WeilSheaf.boundedConstructibleAdic_frobeniusPullback_mapDerivedCategory_obj_iff
+            (k₀ := k₀) (l := l) (X := Y) K).2 hK) hR)
       (ObjectProperty.homMk
         (X := (ObjectProperty.liftFullSubcategory _ _
           (WeilSheaf.frobeniusPullback k₀ l Y).mapDerivedCategory
-          (fun K hK ↦ (WeilSheaf.boundedConstructibleAdic_frobeniusPullback_mapDerivedCategory_obj_iff
-            (k₀ := k₀) (l := l) (X := Y) K).2 hK)).obj
+          (fun K hK ↦
+            (WeilSheaf.boundedConstructibleAdic_frobeniusPullback_mapDerivedCategory_obj_iff
+              (k₀ := k₀) (l := l) (X := Y) K).2 hK)).obj
             ⟨forget.obj L, (WeilComplex.objectProperty_iff _).1 L.property⟩)
         (Y := ⟨forget.obj L, (WeilComplex.objectProperty_iff _).1 L.property⟩)
         ((IsoAlgebra.derivedStrIso _).hom.app L.obj))).hom
 
-set_option linter.style.longLine false in
-set_option linter.unusedSectionVars false in
-/-- **The Frobenius structure of the Weil `Rf^!` is the exceptional datum** (blueprint
-`proposition-purity-trace-commute-frobenius`, formal half): for a right adjoint `ḡ^!` of
-`Rḡ_*` on bounded constructible adic complexes and a Weil complex `L` on `Y`, there is an
-identification `θ` of the underlying complex of `Rf^! L` with `ī^* (ḡ^! L̄)` which is Frobenius
-equivariant for the structure of `Rf^! L` and the exceptional datum
+omit [IsSeparated (X ↘ Spec (CommRingCat.of k₀))]
+  [LocallyOfFiniteType (X ↘ Spec (CommRingCat.of k₀))]
+  [QuasiCompact (X ↘ Spec (CommRingCat.of k₀))] in
+/-- **The Frobenius structure of the Weil `Rf^!` is the exceptional datum**: for a right adjoint
+`ḡ^!` of `Rḡ_*` on bounded constructible adic complexes and a Weil complex `L` on `Y`, there is
+an identification `θ` of the underlying complex of `Rf^! L` with `ī^* (ḡ^! L̄)` which is
+Frobenius equivariant for the structure of `Rf^! L` and the exceptional datum
 `AlgebraicGeometry.WeilComplex.upperShriekExceptionalDatum`. -/
 theorem exists_forget_upperShriek_obj_iso_isWeilEquivariant
     (hR : PreservesBoundedConstructibleAdicLowerStar k₀ l f)
     {R' : (DerivedCategory.boundedConstructibleAdic l
-        (Over.mk (Y ↘ Spec (CommRingCat.of k₀)).geometricFiberToAlgebraicClosure).left).FullSubcategory ⥤
+        (Over.mk
+          (Y ↘ Spec (CommRingCat.of k₀)).geometricFiberToAlgebraicClosure).left).FullSubcategory ⥤
       (DerivedCategory.boundedConstructibleAdic l
         (geometricFiberHomCompactification (k₀ := k₀) f).overObj.left).FullSubcategory}
     (adjR' : (DerivedCategory.boundedConstructibleAdic l
         (geometricFiberHomCompactification (k₀ := k₀) f).overObj.left).liftFullSubcategory
         (DerivedCategory.boundedConstructibleAdic l
           (Over.mk (Y ↘ Spec (CommRingCat.of k₀)).geometricFiberToAlgebraicClosure).left)
-        (adicLowerStar l (geometricFiberHomCompactification (k₀ := k₀) f).overG.left).rightDerivedFunctor
+        (adicLowerStar l
+          (geometricFiberHomCompactification (k₀ := k₀) f).overG.left).rightDerivedFunctor
         hR ⊣ R')
     (L : WeilComplex k₀ l Y) :
     ∃ θ : forget.obj ((upperShriek f).obj L) ≅
@@ -220,7 +228,8 @@ theorem exists_forget_upperShriek_obj_iso_isWeilEquivariant
       (WeilComplex.objectProperty_rightDerivedLowerStar c.g) adjg L
   let ci := ProEtale.adicUpperStarGeometricFiberMapCompFrobeniusIso l c.i
     (comp_over c.i (Spec (CommRingCat.of k₀)))
-  let ī := adicUpperStar l (Scheme.Hom.geometricFiberMap c.i (comp_over c.i (Spec (CommRingCat.of k₀))))
+  let ī := adicUpperStar l
+    (Scheme.Hom.geometricFiberMap c.i (comp_over c.i (Spec (CommRingCat.of k₀))))
   -- isomorphisms of Weil complexes are equivariant
   have h₁ : IsWeilEquivariant (WeilSheaf.frobeniusPullback k₀ l X).mapDerivedCategory
       ((IsoAlgebra.derivedStrIso _).hom.app ((upperShriek f).obj L).obj)

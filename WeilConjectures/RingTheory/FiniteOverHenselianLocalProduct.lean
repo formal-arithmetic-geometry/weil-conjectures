@@ -16,8 +16,12 @@ import WeilConjectures.RingTheory.HenselianEtaleRetraction
 /-!
 # Finite algebras over henselian local rings
 
-Source: Stacks Project, Algebra, Lemma 10.153.4, Tag 04GH, parts (1) and (2)
-(blueprint: lem-weil-pbc-finite-over-henselian-local-product).
+A module-finite algebra over a henselian local ring is a finite product of henselian local
+rings, each finite over the base with a finite residue field extension.
+
+## References
+
+* [Stacks, Tag 04GH]
 -/
 
 @[expose] public section
@@ -26,28 +30,8 @@ universe u v
 
 namespace HenselianLocalRing
 
-set_option linter.style.haveILetI false in
 /-- A module-finite algebra over a henselian local ring is a finite product of henselian
-local algebras, with local structure maps and finite residue-field extensions.
-Source: Stacks Project, Algebra, Lemma 10.153.4 (Tag 04GH), parts (1) and (2)
-(blueprint: lem-weil-pbc-finite-over-henselian-local-product).
-
-Proof:
-1. The henselian étale retraction property (lem-weil-pbc-henselian-etale-retraction) and
-   lem-weil-pbc-etale-retraction-finite-product-local decompose B into finitely many local
-   factors. Each factor is finite over R because its projection is surjective.
-2. By lem-weil-pbc-finite-algebra-local-radical, each factor's maximal ideal pulls back to
-   the maximal ideal of R, so the structure map is local. Reducing finite module generators
-   modulo the factor's maximal ideal gives generators over the residue field of R. This
-   gives a finite field extension in the sense of def-pc-field-extension.
-3. Any finite algebra C over a factor is finite over R, hence is again a product of local
-   rings by the same two lemmas from Step 1. Each local component is finite over the factor,
-   so lem-weil-pbc-finite-algebra-local-radical shows its structure map is local. Its quotient
-   by the factor's maximal ideal is local too. Thus idempotents of this quotient product
-   are precisely componentwise zero-one vectors, which lift uniquely to the same vectors
-   in C. This is the henselian criterion of def-weil-pbc-henselian-terminology.
-4. Combine these properties with the product isomorphism. For the zero algebra use r = 0;
-   the product over Fin 0 is the zero ring and there are no factor conditions to check. -/
+local algebras, with local structure maps and finite residue-field extensions. -/
 theorem finite_over_henselian_exists_algEquiv_pi
     (R : Type u) (B : Type v) [CommRing R] [CommRing B]
     [HenselianLocalRing R] [Algebra R B] [Module.Finite R B] :
@@ -73,23 +57,23 @@ theorem finite_over_henselian_exists_algEquiv_pi
         (Algebra.ofId R S) hp.symm) →
     ∃ τ : S →ₐ[R] R, p = (IsLocalRing.maximalIdeal R).comap τ.toRingHom := by
     intro S _ _ hEt p _ hp hres
-    haveI := hEt
+    have := hEt
     let T := ULift.{v} R
     let E : T ≃ₐ[R] R := ULift.algEquiv
-    letI : SMul R T := (inferInstance : Algebra R T).toSMul
-    letI : HenselianLocalRing T := HenselianLocalRing.of_ringEquiv E.symm.toRingEquiv
-    letI : Algebra T S := ((algebraMap R S).comp E.toRingHom).toAlgebra
-    letI : SMul T S := (inferInstance : Algebra T S).toSMul
-    haveI : IsLocalHom E.toRingHom := IsLocalHom.of_surjective _ E.surjective
-    haveI : IsLocalHom E.symm.toRingHom := IsLocalHom.of_surjective _ E.symm.surjective
-    haveI : IsScalarTower R T S :=
+    let : SMul R T := (inferInstance : Algebra R T).toSMul
+    have : HenselianLocalRing T := HenselianLocalRing.of_ringEquiv E.symm.toRingEquiv
+    let : Algebra T S := ((algebraMap R S).comp E.toRingHom).toAlgebra
+    let : SMul T S := (inferInstance : Algebra T S).toSMul
+    have : IsLocalHom E.toRingHom := IsLocalHom.of_surjective _ E.surjective
+    have : IsLocalHom E.symm.toRingHom := IsLocalHom.of_surjective _ E.symm.surjective
+    have : IsScalarTower R T S :=
       IsScalarTower.of_algebraMap_eq (R := R) (S := T) (A := S) fun _ ↦ rfl
-    haveI : Algebra.Etale R T := Algebra.Etale.of_equiv E.symm
-    haveI : Algebra.Etale T S := Algebra.Etale.of_restrictScalars R T S
+    have : Algebra.Etale R T := Algebra.Etale.of_equiv E.symm
+    have : Algebra.Etale T S := Algebra.Etale.of_restrictScalars R T S
     have hpT : p.comap (algebraMap T S) = IsLocalRing.maximalIdeal T := by
       change (p.comap (algebraMap R S)).comap E.toRingHom = _
       rw [hp, IsLocalRing.maximalIdeal_comap]
-    haveI : AlgebraicGeometry.Etale
+    have : AlgebraicGeometry.Etale
         (AlgebraicGeometry.Scheme.Spec.map (CommRingCat.ofHom (algebraMap T S)).op) :=
       (AlgebraicGeometry.HasRingHomProperty.Spec_iff (P := @AlgebraicGeometry.Etale)).mpr
         (RingHom.etale_algebraMap.mpr inferInstance)
@@ -136,24 +120,24 @@ theorem finite_over_henselian_exists_algEquiv_pi
     exact (SetLike.ext_iff.mp (IsLocalRing.maximalIdeal_comap E.toRingHom) (τ x)).symm
   obtain ⟨r, A, rings, algebras, locals, ⟨e⟩⟩ :=
     finite_algebra_is_product_local_rings hR (B := B)
-  letI := rings
-  letI := algebras
-  letI := locals
-  haveI : Module.Finite R (∀ i, A i) := Module.Finite.equiv e.toLinearEquiv
+  let := rings
+  let := algebras
+  have := locals
+  have : Module.Finite R (∀ i, A i) := Module.Finite.equiv e.toLinearEquiv
   have hFinite (i : Fin r) : Module.Finite R (A i) := Module.Finite.of_pi A i
   have henselian (i : Fin r) : HenselianLocalRing (A i) := by
-    haveI := hFinite i
+    have := hFinite i
     exact finite_local_henselian R (A i)
   have localMaps (i : Fin r) : IsLocalHom (algebraMap R (A i)) := by
-    haveI := hFinite i
+    have := hFinite i
     apply ((IsLocalRing.local_hom_TFAE (algebraMap R (A i))).out 5 1).mp
     exact IsLocalRing.eq_maximalIdeal
       (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (IsLocalRing.maximalIdeal (A i)))
-  letI := henselian
-  letI := localMaps
+  have := henselian
+  have := localMaps
   refine ⟨r, A, rings, algebras, henselian, localMaps, ⟨e⟩, hFinite, ?_⟩
   intro i
-  haveI := hFinite i
+  have := hFinite i
   infer_instance
 
 end HenselianLocalRing

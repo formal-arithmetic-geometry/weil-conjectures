@@ -45,11 +45,16 @@ set_option linter.privateModule false
 /-!
 # Completed scalar extension and cochain shifts
 
-Source: the blueprint of the Weil conjectures, `lemma-perfect-complexes-geometric-point`,
-final equivalence display (blueprint: lem-weil-point-completed-scalar-shift).
-The representative sign calculation uses Stacks Project Tags 011G, 014E and 08TC.
-The coordinates below are mapping-cocone coordinates: the first is detected by
+Compatibility of completed scalar extension with cochain shifts.
+
+## Implementation details
+
+The coordinates are mapping-cocone coordinates: the first is detected by
 `mappingCocone.fst` and the second by `mappingCocone.snd`.
+
+## References
+
+* Stacks Project, Tags 011G, 014E and 08TC (the representative sign calculation).
 -/
 
 @[expose] public section
@@ -73,8 +78,7 @@ variable {l : ℕ} [Fact l.Prime] {E : Type u} [Field E]
   (ι : E →ₐ[ℚ_[l]] L) (Y : AlgebraicGeometry.Scheme.{t})
 
 attribute [-instance] SheafOfModules.instPreadditive in
-attribute [local irreducible] completedScalarChangeData
-  completedIntegralCoefficientSheafUnrestricted
+attribute [local irreducible] completedIntegralCoefficientSheafUnrestricted
 
 attribute [-instance] SheafOfModules.instPreadditive in
 attribute [local irreducible] completedDerivedScalarExtension

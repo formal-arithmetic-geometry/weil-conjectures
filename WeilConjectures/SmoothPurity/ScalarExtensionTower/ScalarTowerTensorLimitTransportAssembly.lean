@@ -11,14 +11,14 @@ import WeilConjectures.SmoothPurity.ScalarExtensionTower.ScalarTowerTensorLimitR
 
 /-! # Assembly of strict scalar/tensor representatives
 
-Source: Stacks 07A4 and 0941; localization and total-limit transport in
-realization step 8 of `lem-pur-scalar-extension-tower-coherence`.
-
 The remaining assembly takes strict representative witnesses as input and
 passes them through the localization, completion, realization and total-limit
 maps.  It is separated from the strict representative calculation so that the
 two arguments can be proved independently.
-(blueprint: stage3-pur-scalar-tensor-limit-transport-assembly)
+
+## References
+
+* Stacks Project, Tags 07A4 and 0941.
 -/
 
 @[expose] public noncomputable section
@@ -40,15 +40,9 @@ attribute [local irreducible]
   integralComparisonDerivedSequenceScalar integralComparisonDerivedSequencePullback
   pullbackReduction scalarReduction tensorReduction
 
-set_option linter.unusedVariables false in
 /-- Assemble strict representative witnesses into the completed limit square.
-
-This is the localization and total-limit part of the proof.  The hypothesis
-has only strict cochain data; in particular it contains no asserted equality
-between the two completed composites in the conclusion.  Its proof is the
-Roos-bridge naturality and localization argument from Stacks 07A4 and 0941.
-Source: Stacks 07A4 and 0941 (blueprint: stage3-pur-scalar-tensor-limit-transport-assembly).
--/
+The hypothesis has only strict cochain data; in particular it contains no asserted equality
+between the two completed composites in the conclusion. -/
 theorem scalarTowerTensorLimitSquare_of_strictWitnesses (W : Scheme.{u})
     (SE : CoefficientDerivedSystemCalculus.{u, u} l E W)
     (SL : CoefficientDerivedSystemCalculus.{u, u} l L W)
@@ -63,7 +57,7 @@ theorem scalarTowerTensorLimitSquare_of_strictWitnesses (W : Scheme.{u})
     (α : SE.systemClosed.tensor ⋙ integralComparisonDerivedSequenceScalar.{u, u} l E L ι W ≅
       (integralComparisonDerivedSequenceScalar.{u, u} l E L ι W).prod
         (integralComparisonDerivedSequenceScalar.{u, u} l E L ι W) ⋙ SL.systemClosed.tensor)
-    (hstrict : ∀ (P Q : Complex l E W) (hP : Good l E W P) (hQ : Good l E W Q),
+    (hstrict : ∀ (P Q : Complex l E W) (_hP : Good l E W P) (_hQ : Good l E W Q),
       ∃ w : StrictTensorWitness l E L ι W SE SL α, w.P = P ∧ w.Q = Q) :
     (scalarTensorCompleted l E L ι W M.obj N.obj M.property.1 N.property.1 hT).hom ≫
         TL.realization.hom.app

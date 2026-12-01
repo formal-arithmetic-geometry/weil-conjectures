@@ -55,20 +55,11 @@ private theorem goodRepresentative (W : Scheme.{u})
   have : L.EssSurj := Localization.essSurj L V
   exact ⟨L.objPreimage M, ⟨L.objObjPreimageIso M⟩⟩
 
-set_option linter.unusedVariables false in
-/-- The two tensor-factor shift squares for generator/model normalized signed shifts.
-Source: blueprint dual-Tate compatibility, Steps 1 and 5; Stacks 07A4, 0941
-(blueprint: lem-pod-reindexing-tensor-signed-shift-squares-r3).
+/-- For signed shifts satisfying the generator and model laws, the completed tensor
+reindexing commutes with the left and right tensor-factor shift isomorphisms.
 
-The generator and representative-model laws are necessary: the underlying shift
-structure alone permits independent sign changes of its derived isomorphisms.
-
-Proof: choose good representatives for M and N using the existing localization.
-Present M' and N' by their shifted representatives, using a and b. The separate
-Roos normalizations compute each derived path from its strict tower map with a
-common prefix and suffix. The strict tower squares identify these maps, since
-reindexing preserves degrees and the second-slot Koszul sign. Substitute these
-equalities and cancel the reindexed tensor presentation isomorphism. -/
+The generator and model laws are needed: the shift structure alone permits independent sign
+changes of its derived isomorphisms. See [Stacks, Tags 07A4, 0941]. -/
 theorem podReindexingTensorSignedShifts_tensorSquares
     {X Y : Scheme.{u}} (g : X ⟶ Y) [IsIso g]
     [∀ x : X, Invertible (l : X.residueField x)]
@@ -79,7 +70,7 @@ theorem podReindexingTensorSignedShifts_tensorSquares
     (hSY : SY.Generators l E) (hSX : SX.Generators l E)
     (mSY : SY.Model l E D.shiftSource) (mSX : SX.Model l E D.shiftTarget) :
     (∀ (M N M' N' : sfIntegralConstructibleCategory l E Y) (r : ℤ)
-      (a : M'.obj ≅ M.obj⟦r⟧) (b : N'.obj ≅ N.obj⟦r⟧),
+      (a : M'.obj ≅ M.obj⟦r⟧) (_b : N'.obj ≅ N.obj⟦r⟧),
       ((podOrdinaryReindex l E g).map (SY.left M N M' r a).hom ≫
           ((podOrdinaryReindex l E g).commShiftIso r).hom.app _ ≫ (T.tensor M N).hom⟦r⟧' =
         (T.tensor M' N).hom ≫
@@ -88,7 +79,7 @@ theorem podReindexingTensorSignedShifts_tensorSquares
             ((podOrdinaryReindex l E g).mapIso a ≪≫
               ((podOrdinaryReindex l E g).commShiftIso r).app M.obj)).hom)) ∧
     (∀ (M N M' N' : sfIntegralConstructibleCategory l E Y) (r : ℤ)
-      (a : M'.obj ≅ M.obj⟦r⟧) (b : N'.obj ≅ N.obj⟦r⟧),
+      (_a : M'.obj ≅ M.obj⟦r⟧) (b : N'.obj ≅ N.obj⟦r⟧),
       ((podOrdinaryReindex l E g).map (SY.right M N N' r b).hom ≫
           ((podOrdinaryReindex l E g).commShiftIso r).hom.app _ ≫ (T.tensor M N).hom⟦r⟧' =
         (T.tensor M N').hom ≫

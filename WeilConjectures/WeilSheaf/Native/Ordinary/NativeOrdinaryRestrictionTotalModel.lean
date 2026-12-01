@@ -12,13 +12,13 @@ import all WeilConjectures.CategoryTheory.ExactMonoidalEquivalenceDerived
 
 /-! # The ordinary restriction tensorator on representatives
 
-Source: Stacks 0E8I, 0GL1 and 015F.
-(blueprint: lem-sf-native-ordinary-restriction-total-model).
+## References
+
+* Stacks Project, Tags 012Z, 0E8I, 0GL1 and 015F.
 -/
 
 @[expose] public noncomputable section
 set_option autoImplicit false
-set_option linter.style.haveILetI false
 attribute [local irreducible]
   AlgebraicGeometry.ProEtaleWeilSheaf.nativeDerivedClosedComparison
 universe u a b
@@ -43,12 +43,12 @@ private theorem exact_total_tensor_square
     F.mapDerivedCategory.map (Functor.LaxMonoidal.μ DerivedCategory.Q P T) ≫
       F.mapDerivedCategoryFactors.hom.app (P ⊗ T) ≫
       DerivedCategory.Q.map (F.mapCochainComplexμIso P T).inv := by
-  letI := F.exactClosedDerivedMonoidal
-  letI := CategoryTheory.Functor.mapHomotopyMonoidal F
-  haveI := CategoryTheory.Functor.derivedFactorsh_monoidal F
-  haveI := CategoryTheory.Functor.mapHomotopyFactors_monoidal F
-  haveI := CategoryTheory.ExactMonoidalEquivalenceDerived.quotientCompQh_monoidal (A := C)
-  haveI := CategoryTheory.ExactMonoidalEquivalenceDerived.quotientCompQh_monoidal (A := D)
+  let := F.exactClosedDerivedMonoidal
+  let := CategoryTheory.Functor.mapHomotopyMonoidal F
+  have := CategoryTheory.Functor.derivedFactorsh_monoidal F
+  have := CategoryTheory.Functor.mapHomotopyFactors_monoidal F
+  have := CategoryTheory.ExactMonoidalEquivalenceDerived.quotientCompQh_monoidal (A := C)
+  have := CategoryTheory.ExactMonoidalEquivalenceDerived.quotientCompQh_monoidal (A := D)
   let e := CategoryTheory.ExactMonoidalEquivalenceDerived.composeFactors
     (DerivedCategory.quotientCompQhIso C) (DerivedCategory.quotientCompQhIso D)
     (F.mapHomotopyCategoryFactors (.up ℤ)) F.mapDerivedCategoryFactorsh
@@ -62,7 +62,7 @@ private theorem exact_total_tensor_square
     erw [DerivedCategory.Qh.map_id]
     simp only [Category.id_comp, Iso.inv_hom_id_app]
     exact Category.comp_id _
-  haveI : NatTrans.IsMonoidal F.mapDerivedCategoryFactors.hom := by
+  have : NatTrans.IsMonoidal F.mapDerivedCategoryFactors.hom := by
     rw [← he]
     exact CategoryTheory.ExactMonoidalEquivalenceDerived.composeFactors_monoidal
       (DerivedCategory.quotientCompQhIso C) (DerivedCategory.quotientCompQhIso D)
@@ -115,9 +115,7 @@ variable {U Z : Scheme.{u}} [U.Over (Spec (CommRingCat.of k₀))]
   [QuasiCompact (Z ↘ Spec (CommRingCat.of k₀))]
   [IsSeparated (Z ↘ Spec (CommRingCat.of k₀))]
 
-/-- The canonical balanced restriction isomorphism on ordinary total complexes.
-Source: Stacks 012Z and 0E8I, totalization of the ordinary pullback tensorator.
-(blueprint: lem-sf-native-ordinary-restriction-total-model). -/
+/-- The canonical balanced restriction isomorphism on ordinary total complexes. -/
 def nativeOrdinaryRestrictionTotal
     (P T : CochainComplex (ProEtale.AdicSheaf l
       (Z ↘ Spec (CommRingCat.of k₀)).geometricFiber) ℤ) :
@@ -144,25 +142,7 @@ def nativeOrdinaryRestrictionTotal
 
 -- The native tensor comparisons contain large sheaf and derived-category instances.
 /-- The fixed ordinary derived restriction tensorator is the localization of the
-balanced total restriction map, including arbitrary input identification isomorphisms.
-
-Source: Stacks 0E8I and 015F; the tensor/counit square of
-`residueDerivedMonoidal_counit` transported to the exact derived functor.
-(blueprint: lem-sf-native-ordinary-restriction-total-model).
-
-Proof: install the braided pullback and its induced strong module tensor structure,
-as in nativeOrdinaryRestrictionTensor. The ordinary total restriction is the inverse
-complex tensorator for this very structure. Apply residueDerivedMonoidal_counit on
-the images of P,T in the homotopy category. Substitute the canonical comparison
-from the left derived functor to the exact derived functor. Its counit equation
-identifies the substituted counit with mapDerivedCategoryFactors. The quotient to
-the homotopy category is monoidal with identity tensorator; thus the formula is the
-same for Q and nativeOrdinaryRestrictionTotal. Whisker by dZ.tensorIso and
-(dU.tensorIso).symm; the latter cancels against dU.tensorIso. Finally use naturality
-of the inverse derived tensorator along f and g and functoriality of tensor to move
-the two input isomorphisms into the two factorization maps. This proves the formula
-for arbitrary complexes, so zero complexes and unbounded diagonals require no
-K-flat assumption. -/
+balanced total restriction map, including arbitrary input identification isomorphisms. -/
 theorem native_ordinary_restriction_total_model
     (dU : NativeOrdinaryTensorIdentification k₀ l U)
     (dZ : NativeOrdinaryTensorIdentification k₀ l Z)
@@ -191,19 +171,19 @@ theorem native_ordinary_restriction_total_model
     (Scheme.Hom.geometricFiberMap j (comp_over j (Spec (CommRingCat.of k₀))))
   let G := ProEtale.upperStar (WeilCoefficients.{u} l)
     (Scheme.Hom.geometricFiberMap j (comp_over j (Spec (CommRingCat.of k₀))))
-  letI : G.Braided :=
+  let : G.Braided :=
     { toMonoidal := inferInstance
       braided X Y := Functor.LaxBraided.braided (F := G) X Y }
-  letI : R.Monoidal := by
+  let : R.Monoidal := by
     dsimp only [R, ProEtale.adicUpperStar, Adjunction.modLeft]
     infer_instance
-  letI : R.PreservesFlat := native_adic_restriction_flat l
+  let : R.PreservesFlat := native_adic_restriction_flat l
     (Scheme.Hom.geometricFiberMap j (comp_over j (Spec (CommRingCat.of k₀))))
-  letI : R.IsLeftAdjoint :=
+  let : R.IsLeftAdjoint :=
     (ProEtale.adicUpperStarLowerStarAdjunction l
       (Scheme.Hom.geometricFiberMap j (comp_over j
         (Spec (CommRingCat.of k₀))))).isLeftAdjoint
-  letI := R.exactClosedDerivedMonoidal
+  let := R.exactClosedDerivedMonoidal
   have h := exact_total_tensor_square R P T
   have hfinal := exact_total_tensor_square_transport R.mapDerivedCategory f.hom g.hom
     ((dZ.tensorIso k₀ l).hom.app (M, N))

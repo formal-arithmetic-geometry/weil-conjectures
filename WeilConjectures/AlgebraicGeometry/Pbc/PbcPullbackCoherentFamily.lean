@@ -80,6 +80,7 @@ private theorem pullScalarCoefficientsInverse
     ((pbcScalarCompletedPullIso l E G (j.comp i) g).app K)
     (pbcScalarCompletedPull_coefficients l E F i g G j K)
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
 private theorem ambientPullComparison_exists {T S : Scheme.{u}} [IsNoetherian T] [IsNoetherian S]
@@ -105,6 +106,7 @@ private def ambientPullComparison {T S : Scheme.{u}} [IsNoetherian T] [IsNoether
         pbcActualCompletedPull f (pbcStageDatum.{u} l Ω F) :=
   (ambientPullComparison_exists l Ω f h).choose
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem ambientPullComparison_heq {V W : Scheme.{u}}
     [IsNoetherian V] [IsNoetherian W] (f : W ⟶ V)
     {E F : Padic.FiniteCoefficientFields l Ω} (h : E ≤ F)
@@ -165,6 +167,7 @@ private abbrev ambientPullFamily {V W : Scheme.{u}} [IsNoetherian V] [IsNoetheri
         (pbcFiniteFieldInclusion l Ω h) f (pbcFiniteField.{u} l Ω G)
         (pbcFiniteFieldInclusion l Ω k) M) K
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
 private theorem ambientPullComparison_inv_heq {V W : Scheme.{u}}
@@ -212,6 +215,7 @@ private abbrev rationalPullFamily (f : S ⟶ T)
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem rationalPullFamily_phi (f : S ⟶ T)
     (pres : ∀ (E : Padic.FiniteCoefficientFields l Ω) (K : pbcIntegralStage l Ω T E),
       PbcIsBoundedConstructibleComplete S (pbcStageDatum.{u} l Ω E)
@@ -223,6 +227,7 @@ private theorem rationalPullFamily_phi (f : S ⟶ T)
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem rationalPullFamily_betaSpec (f : S ⟶ T)
     (pres : ∀ (E : Padic.FiniteCoefficientFields l Ω) (K : pbcIntegralStage l Ω T E),
       PbcIsBoundedConstructibleComplete S (pbcStageDatum.{u} l Ω E)
@@ -337,6 +342,7 @@ private def pullStageShiftSpec (f : X ⟶ Y)
     NatTrans.CommShift e.hom ℤ
 
 -- Restrict the canonical exact completed pullback and localize its normalized shift.
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem pullStageShift_exists (f : X ⟶ Y)
     (pres : ∀ (E : Padic.FiniteCoefficientFields l Ω)
       (K : pbcIntegralStage l Ω Y E),
@@ -420,7 +426,7 @@ private abbrev integralPullShift {Y X : Scheme.{u}}
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
-omit dX iX dY iY in
+omit dX iX dY iY [IsAlgClosure ℚ_[l] Ω] in
 private theorem ambientPullComparisonShift (f : X ⟶ Y)
     {E F : Padic.FiniteCoefficientFields l Ω} (h : E ≤ F) :
     NatTrans.CommShift (ambientPullComparison l Ω f h).hom ℤ := by
@@ -441,6 +447,7 @@ private theorem ambientPullComparisonShift (f : X ⟶ Y)
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem integralPullComparisonShift (f : X ⟶ Y)
     (pres : ∀ (E : Padic.FiniteCoefficientFields l Ω)
       (K : pbcIntegralStage l Ω Y E),
@@ -503,6 +510,7 @@ private theorem integralPullComparisonShift (f : X ⟶ Y)
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem rationalPullComparisonShift (f : X ⟶ Y)
     (pres : ∀ (E : Padic.FiniteCoefficientFields l Ω)
       (K : pbcIntegralStage l Ω Y E),
@@ -580,6 +588,7 @@ private theorem rationalPullComparisonShift (f : X ⟶ Y)
   · intro K
     exact ⟨K.obj, 𝟙 _, by infer_instance⟩
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 /-- The actual rationalized completed-pullback operations form a coherent exact family,
 with the prescribed normalized scalar comparisons at every pair of stages. -/
 theorem pbcPullbackCoherentFamily (f : X ⟶ Y)

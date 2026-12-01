@@ -64,21 +64,20 @@ import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.Coefficient.Coe
 /-!
 # Proper direct image with rational condensed coefficients: proper base change
 
-Source: blueprint main-20261015, chap-Construction-of-f,
-sk-thm-sfb-proper-base-change/sk-thm-sfb-proper-base-change-rational.md, clause 3, proper base
-change (blueprint: proposition-proper-direct-image-constructible-complexes).
+The recorded unit--square--counit base-change map with the named rational preservation proof is
+invertible.
 
-Split off from
+## Implementation details
+
+This is split off from
 `WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.Proper.ProperBaseChangeRational`
-for compile time. The recorded
-unit--square--counit base-change map with the named rational preservation proof is invertible.
+for compile time.
 -/
 
 @[expose] public noncomputable section
 
 set_option autoImplicit false
 set_option Elab.async false
-set_option linter.unusedSectionVars false
 
 universe u
 
@@ -124,6 +123,7 @@ attribute [local irreducible] boundedConstructibleUpperStar
   boundedConstructibleUpperStarCompatibility boundedConstructiblePullbackSquareComparison
   Functor.squareTransport Adjunction.restrictFullyFaithful
 
+omit [IsProper p.left] in
 private theorem baseChange_restriction_eq
     (H : PreservesBoundedConstructiblePushforwards (Profinite.padicAlgClRingObj ℓ) k)
     (sq : CommSq g' p' p g) :
@@ -132,6 +132,7 @@ private theorem baseChange_restriction_eq
   rw [boundedConstructibleBaseChange_def]
   with_unfolding_all rfl
 
+omit [IsProper p.left] in
 private theorem baseChange_restriction_eq_subfield
     (E : PadicAlgCl.FiniteIntermediateField ℓ)
     (H : PreservesBoundedConstructiblePushforwards (Profinite.continuousMapRingObj E) k)
@@ -144,17 +145,7 @@ private theorem baseChange_restriction_eq_subfield
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- The recorded unit--square--counit base-change map is invertible for every proper
-cartesian square in the standing setting, with no condition on g.
-Source: blueprint rational proper direct image, clause 3, proper base change
-(blueprint: proposition-proper-direct-image-constructible-complexes).
-
-Proof: the conditional restriction and the finiteness-coefficient restriction have
-identical functor data; their preservation arguments are proofs of the same proposition.
-After unfolding just the restricted unit, square and counit constructions, proof
-irrelevance identifies their base-change transformations. In each of the two bundled
-coefficient cases, apply the existing proper base-change theorem to this same map.
-The cartesian square is arbitrary apart from the stated properness of p.
--/
+cartesian square in the standing setting, with no condition on g. -/
 theorem isIso_properBaseChange_boundedConstructible_rational
     (Λ : Mon (Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1}))
     [IsCommMonObj Λ.X]

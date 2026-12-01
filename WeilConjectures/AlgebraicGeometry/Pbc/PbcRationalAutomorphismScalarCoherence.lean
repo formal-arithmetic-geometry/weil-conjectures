@@ -413,7 +413,7 @@ private def complexAssociator (h : E ≤ F) (k : F ≤ G) :
         (.up ℤ) :=
   Functor.mapHomologicalComplexCompIso (ordinaryAssociator l Ω h k) (.up ℤ)
 
-omit [IsNoetherian T] in
+omit [IsNoetherian T] [IsAlgClosure ℚ_[l] Ω] in
 private theorem right_comparison_section (h : E ≤ F)
     (M : pbcModules T (pbcAdicCompletion T (pbcStageDatum.{u} l Ω F)))
     (U : T.ProEtᵒᵖ)
@@ -421,6 +421,7 @@ private theorem right_comparison_section (h : E ≤ F)
     ((pbcIsoScalarRightComparison l Ω e h).hom.app M).val.app U x = x := by
   exact eq_of_heq ((pbcIsoScalarRightComparison_exists l Ω e h).exists.choose_spec M U x)
 
+omit [IsAlgClosure ℚ_[l] Ω] [IsNoetherian T] in
 private theorem ordinary_coherence (h : E ≤ F) (k : F ≤ G)
     (M : pbcModules T (pbcAdicCompletion T (pbcStageDatum.{u} l Ω E))) :
     (pbcIsoModulePullback e.asIso.hom (pbcStageDatum.{u} l Ω G)).map
@@ -474,7 +475,7 @@ private theorem ordinary_coherence (h : E ≤ F) (k : F ≤ G)
   unfold ordinaryAssociator pbcIsoOrdinaryScalarComparison
   exact hh
 
-omit [IsNoetherian T] in
+omit [IsNoetherian T] [IsAlgClosure ℚ_[l] Ω] in
 private theorem complexComparison_eq (h : E ≤ F) :
     pbcIsoOrdinaryComplexComparison l Ω e h =
       complexComparison (pbcExtend (pbcCompletedScalarMap l Ω T h))
@@ -484,6 +485,7 @@ private theorem complexComparison_eq (h : E ≤ F) :
   unfold pbcIsoOrdinaryComplexComparison complexComparison
   rfl
 
+omit [IsAlgClosure ℚ_[l] Ω] [IsNoetherian T] in
 private theorem complex_coherence (h : E ≤ F) (k : F ≤ G)
     (P : CochainComplex
       (pbcModules T (pbcAdicCompletion T (pbcStageDatum.{u} l Ω E))) ℤ) :
@@ -560,6 +562,7 @@ private theorem extensionAssociator_normalization {X : Scheme.{u}}
           (pbcRestrict ψ) (pbcRestrict φ) (pbcRestrict χ) r K) P
   exact hh
 
+omit [IsAlgClosure ℚ_[l] Ω] [IsNoetherian T] in
 private theorem ambientAssociator_normalization (h : E ≤ F) (k : F ≤ G)
     (P : CochainComplex
       (pbcModules T (pbcAdicCompletion T (pbcStageDatum.{u} l Ω E))) ℤ) :
@@ -576,7 +579,7 @@ private theorem ambientAssociator_normalization (h : E ≤ F) (k : F ≤ G)
     (pbcCompletedScalarMap l Ω T h) (pbcCompletedScalarMap l Ω T k)
     (pbcCompletedScalarMap l Ω T (h.trans k)) (pbcCompletedScalarMap_comp l Ω T h k) P
 
-omit [IsNoetherian T] in
+omit [IsNoetherian T] [IsAlgClosure ℚ_[l] Ω] in
 private theorem ambient_comparison_normalization (h : E ≤ F)
     (P : CochainComplex
       (pbcModules T (pbcAdicCompletion T (pbcStageDatum.{u} l Ω E))) ℤ) :
@@ -596,6 +599,7 @@ by
   unfold pbcIsoAmbientScalarComparison
   exact (pbcIsoAmbientScalarComparison_exists l Ω e h).exists.choose_spec P
 
+omit [IsAlgClosure ℚ_[l] Ω] [IsNoetherian T] in
 private theorem ambient_coherence (h : E ≤ F) (k : F ≤ G)
     (K : pbcAmbientStage l Ω T E) :
     (pbcIsoAmbientPullback e.asIso.hom (pbcStageDatum.{u} l Ω G)).map
@@ -634,6 +638,7 @@ private theorem ambient_coherence (h : E ≤ F) (k : F ≤ G)
 variable (hdim : ∃ m : ℕ, topologicalKrullDim T ≤ m)
   (hl : ∀ t : T, IsUnit (l : T.presheaf.stalk t))
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem integral_comparison_hom (h : E ≤ F)
     (K : pbcIntegralStage l Ω T E) :
     ((pbcIsoIntegralScalarComparison l Ω e hdim hl h).hom.app K).hom =
@@ -641,6 +646,7 @@ private theorem integral_comparison_hom (h : E ≤ F)
   exact congrArg (fun t ↦ t.app K)
     (pbcIsoIntegralScalarComparison_exists l Ω e hdim hl h).exists.choose_spec
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem integral_coherence (h : E ≤ F) (k : F ≤ G)
     (K : pbcIntegralStage l Ω T E) :
     (pbcIsoIntegralPullback e.asIso.hom (pbcStageDatum.{u} l Ω G)).map
@@ -671,18 +677,21 @@ variable (l : ℕ) [Fact l.Prime] (Ω : Type c) [Field Ω] [Algebra (Padic l) Ω
   (hl : ∀ t : T, IsUnit (l : T.presheaf.stalk t))
   {E F G : Padic.FiniteCoefficientFields l Ω}
 
+omit [IsAlgClosure ℚ_[l] Ω] [IsNoetherian T] in
 private theorem rationalization_hom (H : Padic.FiniteCoefficientFields l Ω)
     (K : pbcIntegralStage l Ω T H) :
     (eqToIso (pbcIsoRationalization l Ω e H)).hom.app K = 𝟙 _ := by
   simp only [eqToIso.hom, eqToHom_app]
   rfl
 
+omit [IsAlgClosure ℚ_[l] Ω] [IsNoetherian T] in
 private theorem rationalization_inv (H : Padic.FiniteCoefficientFields l Ω)
     (K : pbcIntegralStage l Ω T H) :
     (eqToIso (pbcIsoRationalization l Ω e H)).inv.app K = 𝟙 _ := by
   simp only [eqToIso.inv, eqToHom_app]
   rfl
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem rational_comparison_normalization (h : E ≤ F)
     (K : pbcIntegralStage l Ω T E) :
     (pbcIsoRationalScalarComparison l Ω e hdim hl h).hom.app
@@ -701,6 +710,7 @@ private theorem rational_comparison_normalization (h : E ≤ F)
   erw [Category.id_comp, (pbcScalarExtension l Ω T hdim hl h).map_id,
     Category.id_comp, Iso.inv_hom_id_app, Category.comp_id]
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 private theorem rational_comparison_normalization_full (h : E ≤ F)
     (K : pbcIntegralStage l Ω T E) :
     (pbcIsoRationalScalarComparison l Ω e hdim hl h).hom.app
@@ -725,6 +735,7 @@ attribute [local irreducible] pbcIsoRationalScalarComparison pbcScalarIntegralCo
   pbcScalarAssociator pbcIntegralScalarAssociator pbcIsoIntegralScalarComparison
   pbcScalarExtension pbcIntegralScalarExtension pbcIsoIntegralPullback
 
+omit [IsAlgClosure ℚ_[l] Ω] in
 /-- The scalar associator commutes with the canonical automorphism comparison. -/
 theorem pbcIsoRationalScalarComparison_comp (h : E ≤ F) (k : F ≤ G)
     (K : pbcStageCategory l Ω T E) :

@@ -14,10 +14,6 @@ import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.BoundedConstruc
 import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.ProperLowerStarEllAdic
 
 /-! # Proper pushforward on the localizing hull of constructible adic complexes
-
-Source: blueprint `sk-cor-existence-ii-restriction.proof.md`, part (1), and
-`theorem-exceptional-inverse-image`, part (2).
-(blueprint: lem-sfb-adic-proper-localizing-pushforward)
 -/
 
 @[expose] public section
@@ -42,6 +38,8 @@ variable (Λ : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})
 
 include ℓ k hΛ
 
+omit [Fact (ringChar k).Prime] [LocallyOfFiniteType Z.hom] [QuasiCompact Z.hom]
+  [IsSeparated Z.hom] in
 /-- Proper derived pushforward carries the source localizing hull to the target one.
 The proof uses exactness, proper finiteness on the generators, and coproduct preservation
 on the hull, through the universal property of the localizing closure. -/
@@ -90,6 +88,8 @@ instance isTriangulated_ellAdicLocalizingLowerStar :
   unfold ellAdicLocalizingLowerStar
   infer_instance
 
+omit [Fact (ringChar k).Prime] [LocallyOfFiniteType Z.hom] [QuasiCompact Z.hom]
+  [IsSeparated Z.hom] in
 /-- Its coproducts can be tested after the fully faithful target inclusion. -/
 theorem ellAdicLocalizingLowerStar_preservesCoproducts (I : Type (u + 1)) :
     PreservesColimitsOfShape (Discrete I) (ellAdicLocalizingLowerStar Λ ℓ g hΛ) := by

@@ -114,13 +114,14 @@ import WeilConjectures.Mathlib.CategoryTheory.Shift.Adjunction
 /-!
 # Canonical ambient exchange and its restriction
 
-Source: blueprint main-20261015, proper-base-change rational proof, paragraph (3)
-(blueprint: lem-sfb-derived-exchange-exact-normalization).
-
 The pullback comparison uses the published derived compositors. The exchange is their
 mate under the published derived adjunctions, with no cartesianness requirement. Pullback
 shifts are transported from the exact termwise functor along its canonical comparison;
 pushforward shifts are the canonical K-injective shifts.
+
+## References
+
+* [Stacks, Tag 015F](https://stacks.math.columbia.edu/tag/015F)
 -/
 
 @[expose] public noncomputable section
@@ -155,16 +156,12 @@ variable (Λ : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})
 
 /-- The canonical integer shifts on the actual K-flat pullback, transported along its
 canonical comparison with the exact termwise pullback. This fixes the shift structure,
-rather than selecting an unspecified one.
-Source: blueprint rational proof (3), exact derived factorization
-(blueprint: lem-sfb-derived-exchange-exact-normalization). -/
+rather than selecting an unspecified one. -/
 instance moduleObjectDerivedPullbackCommShift {X Y : Scheme.{u}} (f : X ⟶ Y) :
     (moduleObjectDerivedPullback Λ f).CommShift ℤ :=
   Functor.CommShift.ofIso (leftDerivedUpperStarIsoMapDerivedCategory Λ f).symm ℤ
 
-/-- The canonical K-injective integer shifts on the total derived module pushforward.
-Source: Stacks Tag 015F, blueprint rational proof (3)
-(blueprint: lem-sfb-derived-exchange-exact-normalization). -/
+/-- The canonical K-injective integer shifts on the total derived module pushforward. -/
 instance moduleObjectDerivedPushforwardCommShift {X Y : Scheme.{u}} (f : X ⟶ Y) :
     (moduleObjectDerivedPushforward Λ f).CommShift ℤ :=
   Functor.instCommShiftDerivedCategoryRightDerivedFunctorInt (lowerStar Λ f)
@@ -280,6 +277,8 @@ attribute [local irreducible] mateEquiv ObjectProperty.liftFullSubcategoryAdjunc
   upperStar lowerStar derivedUpperStarLowerStarAdjunction
   moduleObjectDerivedPullbackSquareComparison
 
+section
+
 variable (ℓ : ℕ) [hℓPrime : Fact ℓ.Prime] {k : Type u} [Field k]
   [hCharPrime : Fact (ringChar k).Prime] [hCharNe : Fact (ringChar k ≠ ℓ)]
   {X Y X' Y' : Over (Spec (.of k))}
@@ -319,8 +318,9 @@ local notation "ambientMate" =>
         (show CommSq g'.left p'.left p.left g.left from
           (Over.forget _).map_commSq sq)).hom))
 
-set_option linter.unusedSectionVars false
-
+omit ℓ hℓPrime hCharPrime hCharNe hXFiniteType hXQuasiCompact hXSeparated hYFiniteType
+  hYQuasiCompact hYSeparated hXPrimeFiniteType hXPrimeQuasiCompact hXPrimeSeparated
+  hYPrimeFiniteType hYPrimeQuasiCompact hYPrimeSeparated in
 private theorem exchange_triangle
     [NatTrans.CommShift (moduleObjectDerivedExchange Λ
       (show CommSq g'.left p'.left p.left g.left from
@@ -342,37 +342,14 @@ private theorem exchange_triangle
           (Over.forget _).map_commSq sq)).app T.obj₃ :=
   triangle_morphism_of_shift _ _ _ T
 
+end
+
 /-- The ambient exchange has the prescribed counit normalization, both ambient functors
 are exact with their fixed canonical shifts, and the exchange commutes with every integer
-shift. No cartesian hypothesis is imposed.
-Source: blueprint rational proof paragraph (3)
-(blueprint: lem-sfb-derived-exchange-exact-normalization).
-
-Proof:
-1. The source exactness instances give the canonical comparison between the K-flat
-pullback and its termwise derived functor. Transport triangulatedness along this
-comparison, compatibly with the prescribed shifts. The K-injective construction makes the
-additive module pushforward exact. Compose these exact functors.
-2. Apply `lem-sp-canonical-right-derived-adjunction-shift` to the underived adjunction.
-The derived-counit factorization of `lem-sc-derived-adjunction-from-underived` identifies
-the published K-flat adjunction with its transport along the exact comparison: the two
-counits agree on K-injectives, and every derived object is isomorphic to one of these.
-Thus the actual unit and counit commute with the fixed shifts.
-3. Expand the published compositor through the exact derived comparisons. The source
-library's proved shift APIs for derived natural isomorphisms and composition comparisons
-show that every factor commutes with shifts. The inverse compositor and the square
-equality preserve this compatibility as well.
-4. Write a = theta followed by the pullback of the counit. The exchange component is
-G'(a) after the unit. Counit naturality and the adjunction triangle identity give
-P'(B) followed by the counit = a.
-5. The composition and whiskering rules of
-`lem-weil-pbc-commshift-nattrans-comp-whisker` apply to the three factors of the mate.
-They give the asserted compatibility with every canonical integer shift.
-6. Naturality gives the first two squares of the image triangle morphism. Naturality at
-its third arrow, followed by the shift equation for n = 1, gives the connecting square.
-Exactness makes both image triangles distinguished.
--/
-theorem moduleObjectDerivedExchange_exact_normalization :
+shift. No cartesian hypothesis is imposed. -/
+theorem moduleObjectDerivedExchange_exact_normalization (_ℓ : ℕ) {k : Type u} [Field k]
+    {X Y X' Y' : Over (Spec (.of k))} {p : X ⟶ Y} {g : Y' ⟶ Y} {p' : X' ⟶ Y'} {g' : X' ⟶ X}
+    (sq : CommSq g' p' p g) :
     (∀ (K : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X.left) Ab.{u + 1})
         (condensedRingObj Λ X.left))), (moduleObjectDerivedPullback Λ p'.left).map
         ((moduleObjectDerivedExchange Λ (show CommSq g'.left p'.left p.left g.left from
@@ -418,11 +395,23 @@ theorem moduleObjectDerivedExchange_exact_normalization :
   have := hG _ _ p'.left
   have hB := exchange_shift Λ (show CommSq g'.left p'.left p.left g.left from
     (Over.forget _).map_commSq sq)
-  refine ⟨?_, inferInstance, inferInstance, hB, fun T _ ↦ exchange_triangle Λ ℓ sq T⟩
+  refine ⟨?_, inferInstance, inferInstance, hB, fun T _ ↦ exchange_triangle Λ sq T⟩
   generalize hE : moduleObjectDerivedExchange Λ
     (show CommSq g'.left p'.left p.left g.left from
       (Over.forget _).map_commSq sq) = B
-  have hcanonical : B = ambientMate :=
+  have hcanonical : B =
+    (mateEquiv
+        (G := moduleObjectDerivedPullback Λ g.left)
+        (H := moduleObjectDerivedPullback Λ g'.left)
+        (L₁ := moduleObjectDerivedPullback Λ p.left)
+        (R₁ := moduleObjectDerivedPushforward Λ p.left)
+        (L₂ := moduleObjectDerivedPullback Λ p'.left)
+        (R₂ := moduleObjectDerivedPushforward Λ p'.left)
+        (derivedUpperStarLowerStarAdjunction Λ p.left)
+        (derivedUpperStarLowerStarAdjunction Λ p'.left)
+        (TwoSquare.mk _ _ _ _ (moduleObjectDerivedPullbackSquareComparison Λ
+          (show CommSq g'.left p'.left p.left g.left from
+            (Over.forget _).map_commSq sq)).hom)) :=
     hE.symm.trans (exchange_eq_mate Λ
       (show CommSq g'.left p'.left p.left g.left from
         (Over.forget _).map_commSq sq))
@@ -432,6 +421,31 @@ theorem moduleObjectDerivedExchange_exact_normalization :
 
 set_option allowUnsafeReducibility true in
 attribute [local reducible] PreservesBoundedConstructiblePushforwards
+
+section
+
+variable (ℓ : ℕ) [hℓPrime : Fact ℓ.Prime] {k : Type u} [Field k]
+  [hCharPrime : Fact (ringChar k).Prime] [hCharNe : Fact (ringChar k ≠ ℓ)]
+  {X Y X' Y' : Over (Spec (.of k))}
+  [hXFiniteType : LocallyOfFiniteType X.hom]
+  [hXQuasiCompact : QuasiCompact X.hom]
+  [hXSeparated : IsSeparated X.hom]
+  [hYFiniteType : LocallyOfFiniteType Y.hom]
+  [hYQuasiCompact : QuasiCompact Y.hom]
+  [hYSeparated : IsSeparated Y.hom]
+  [hXPrimeFiniteType : LocallyOfFiniteType X'.hom]
+  [hXPrimeQuasiCompact : QuasiCompact X'.hom]
+  [hXPrimeSeparated : IsSeparated X'.hom]
+  [hYPrimeFiniteType : LocallyOfFiniteType Y'.hom]
+  [hYPrimeQuasiCompact : QuasiCompact Y'.hom]
+  [hYPrimeSeparated : IsSeparated Y'.hom]
+  {p : X ⟶ Y} {g : Y' ⟶ Y} {p' : X' ⟶ Y'} {g' : X' ⟶ X}
+  (sq : CommSq g' p' p g)
+
+include ℓ hℓPrime hCharPrime hCharNe
+  hXFiniteType hXQuasiCompact hXSeparated hYFiniteType hYQuasiCompact hYSeparated
+  hXPrimeFiniteType hXPrimeQuasiCompact hXPrimeSeparated
+  hYPrimeFiniteType hYPrimeQuasiCompact hYPrimeSeparated
 
 omit hXPrimeFiniteType hXPrimeQuasiCompact hXPrimeSeparated
   hYPrimeFiniteType hYPrimeQuasiCompact hYPrimeSeparated in
@@ -465,8 +479,8 @@ private theorem conditional_pullback_obj_val (f : X ⟶ Y)
     ((boundedConstructibleUpperStar Λ ℓ f).obj J).obj =
       (moduleObjectDerivedPullback Λ f.left).obj J.obj := rfl
 
-omit hXPrimeFiniteType hXPrimeQuasiCompact hXPrimeSeparated
-  hYPrimeFiniteType hYPrimeQuasiCompact hYPrimeSeparated in
+omit [IsCommMonObj Λ] ℓ hℓPrime hCharPrime hCharNe hXPrimeFiniteType hXPrimeQuasiCompact
+  hXPrimeSeparated hYPrimeFiniteType hYPrimeQuasiCompact hYPrimeSeparated in
 private theorem conditional_pushforward_obj_val
     (H : PreservesBoundedConstructiblePushforwards Λ k) (f : X ⟶ Y)
     (J : BoundedConstructible (condensedRingObj Λ X.left)) :
@@ -571,7 +585,7 @@ private theorem baseChange_of_counit_equations
   have hR := congrArg₂ (fun u v ↦ u ≫ v)
     (hθ ((boundedConstructibleLowerStarOfPreserves Λ H p).obj K)) hmap
   have h := hL.symm.trans (hb.trans hR)
-  simp only [conditional_pullback_obj_val, conditional_pushforward_obj_val Λ ℓ H p] at h
+  simp only [conditional_pullback_obj_val, conditional_pushforward_obj_val Λ H p] at h
   have hEq := h.trans (hnorm K.obj).symm
   let v :
       (moduleObjectDerivedPullback Λ g.left).obj
@@ -580,7 +594,7 @@ private theorem baseChange_of_counit_equations
         ((moduleObjectDerivedPullback Λ g'.left).obj K.obj) :=
     (B.app K).hom
   dsimp only [CategoryTheory.Functor.comp_obj, CategoryTheory.Functor.id_obj] at hEq
-  simp only [conditional_pullback_obj_val, conditional_pushforward_obj_val Λ ℓ H p] at hEq
+  simp only [conditional_pullback_obj_val, conditional_pushforward_obj_val Λ H p] at hEq
   change v = _
   apply ((derivedUpperStarLowerStarAdjunction Λ p'.left).homEquiv
     ((moduleObjectDerivedPullback Λ g.left).obj
@@ -595,18 +609,7 @@ private theorem baseChange_of_counit_equations
 
 /-- The bounded-constructible instance of the restriction statement, expressed with the
 recorded base-change declaration. Triangulatedness and preservation are hypotheses;
-the comparison restriction hypothesis is the equality of the actual components.
-Source: blueprint rational proof (3), bounded-constructible specialization
-(blueprint: lem-sfb-derived-exchange-exact-normalization).
-
-Proof: identify the three-step restricted base-change map with `Adjunction.squareExchange`.
-Its counit equation follows from `Adjunction.squareExchange_map_counit`. The fully faithful
-restriction API identifies the underlying restricted counits with the ambient counits;
-the restricted pullback acts by the ambient map. Apply the square-component hypothesis
-to obtain the same ambient counit equation as the normalized exchange. The inverse of
-the ambient adjunction hom equivalence is injective, so the two components agree.
-All restricted functor and adjunction constructions remain the published ones.
--/
+the comparison restriction hypothesis is the equality of the actual components. -/
 theorem boundedConstructibleBaseChangeOfPreserves_app_eq_moduleObjectDerivedExchange
     (H : PreservesBoundedConstructiblePushforwards Λ k)
     [(boundedConstructible (condensedRingObj Λ X.left)).IsTriangulated]
@@ -633,5 +636,7 @@ theorem boundedConstructibleBaseChangeOfPreserves_app_eq_moduleObjectDerivedExch
         (Over.forget _).map_commSq sq))
     (conditional_baseChange_counit Λ ℓ sq (@H)) hθ
     (moduleObjectDerivedExchange_exact_normalization Λ ℓ sq).1
+
+end
 
 end AlgebraicGeometry.ProEtale.CondensedRing

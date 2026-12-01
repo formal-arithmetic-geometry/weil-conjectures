@@ -97,13 +97,20 @@ public import WeilConjectures.AlgebraicGeometry.DerivedScalarExtensionRestrictio
 
 /-! # Derived reduction and restriction of scalars
 
-Source: Stacks Project, Tags 07A6, 06YY, 03CZ, 09T5 and 0DVC;
-blueprint `prose-03-02`, order 1468
-(blueprint: lem-weil-derived-scalar-extension-restriction-adjunction).
+Derived scalar extension along the completed coefficient projection is left adjoint to
+exact restriction of scalars, with unit normalized on every K-flat representative.
 
-The index n denotes exponent n+1. All constructions use the completed coefficient
-sheaf, with no auxiliary finite-field datum or restriction on the characteristic of Y.
-The derived adjunction is normalized by its unit on every K-flat representative.
+## Implementation details
+
+The index `n` denotes exponent `n + 1`. All constructions use the completed coefficient
+sheaf, with no auxiliary finite-field datum or restriction on the characteristic of `Y`.
+The derived adjunction is obtained by applying Mathlib's derived adjunction to the termwise
+tensor/restriction adjunction: restriction is exact, so its right derived functor is termwise
+restriction, and the left derived tensor functor is absolute, computed on K-flat resolutions.
+
+## References
+
+* Stacks Project, Tags 07A6, 06YY, 03CZ, 09T5 and 0DVC
 -/
 
 @[expose] public section
@@ -325,13 +332,12 @@ end SheafOfModules.ScalarReductionProof
 
 namespace ScalarReductionDerivedProof
 
-set_option linter.style.haveILetI false in
 private theorem ind_of_eventually_constant {J C : Type*} [Category* J] [Category* C]
     [IsFiltered J] (F : J ⥤ C) (j₀ : J)
     (hevent : F.IsEventuallyConstantFrom j₀) :
     ∃ X, IsEssentiallyConstantIndDiagram F X := by
   let c := hevent.cocone
-  letI : IsIso (c.ι.app j₀) := hevent.isIso_ι_of_isColimit hevent.isColimitCocone
+  have : IsIso (c.ι.app j₀) := hevent.isIso_ι_of_isColimit hevent.isColimitCocone
   refine ⟨c.pt, ⟨inferInstance, c.ι, j₀, (asIso (c.ι.app j₀)).inv, ?_, ?_⟩⟩
   · exact (asIso (c.ι.app j₀)).inv_hom_id
   · intro j
@@ -339,14 +345,13 @@ private theorem ind_of_eventually_constant {J C : Type*} [Category* J] [Category
     let a : j₀ ⟶ k := IsFiltered.leftToMax _ _
     let b : j ⟶ k := IsFiltered.rightToMax _ _
     refine ⟨k, a, b, ?_⟩
-    letI : IsIso (c.ι.app k) := hevent.isIso_ι_of_isColimit' hevent.isColimitCocone k a
+    have : IsIso (c.ι.app k) := hevent.isIso_ι_of_isColimit' hevent.isColimitCocone k a
     apply (cancel_mono (c.ι.app k)).1
     rw [c.ι.naturality b]
     simp only [Functor.const_obj_map, Category.assoc]
     rw [← Category.assoc, c.ι.naturality a]
     simp
 
-set_option linter.style.haveILetI false in
 private theorem exactFunctor_ind_essentialConstancy
     {A B : Type*} [Category* A] [Category* B] [Abelian A] [Abelian B]
     [HasDerivedCategory A] [HasDerivedCategory B]
@@ -361,7 +366,7 @@ private theorem exactFunctor_ind_essentialConstancy
   let J := W.Under ⊤ X
   let D := MorphismProperty.Under.forget W ⊤ X ⋙ Under.forget X ⋙
     R.mapHomotopyCategory (.up ℤ) ⋙ DerivedCategory.Qh
-  letI : IsFiltered J := by
+  have : IsFiltered J := by
     let j₀ : J := MorphismProperty.Under.mk ⊤ (𝟙 X) (W.id_mem X)
     refine { nonempty := ⟨j₀⟩, cocone_objs := ?_, cocone_maps := ?_ }
     · intro j j'
@@ -391,7 +396,7 @@ private theorem exactFunctor_ind_essentialConstancy
       apply (HomotopyCategory.quotient_map_mem_quasiIso_iff g).1
       rw [hg]
       exact hf
-    letI : QuasiIso g := hq
+    have : QuasiIso g := hq
     have hmap : HomologicalComplex.quasiIso A (.up ℤ)
         ((R.mapHomologicalComplex (.up ℤ)).map g) := by
       exact HomologicalComplex.quasiIso_map_of_preservesHomology g R
@@ -565,46 +570,24 @@ attribute [local instance] scalarReductionRestrictionLimits
 attribute [local instance] scalarReductionRestrictionColimits
 
 
-set_option linter.defProp false in
 attribute [local instance] scalarReductionExtensionAdditive
 
-attribute [local irreducible] scalarReductionExistence scalarReductionExtension
+attribute [local irreducible] scalarReductionExtension
   HasDerivedCategory.standard
 
 set_option backward.isDefEq.respectTransparency true in
 set_option backward.isDefEq.respectTransparency.types true in
-set_option linter.defProp false in
 attribute [local semireducible] scalarReductionExtension
 
 
 
 -- The proof-valued witnesses have large types; their bodies are never needed below.
-attribute [local irreducible] scalarReductionDerivedExistence
 
 
 set_option backward.isDefEq.respectTransparency true in
 set_option backward.isDefEq.respectTransparency.types true in
 /-- Derived scalar extension is left adjoint to exact restriction, and its unit is
-induced by the completed coefficient projection on every K-flat representative.
-Source: Stacks Tags 07A6, 06YY, 09T5 and 0DVC
-(blueprint: lem-weil-derived-scalar-extension-restriction-adjunction).
-Proof:
-1. Apply the same-site tensor/restriction adjunction, whose unit is x ↦ 1 tensor x.
-2. Restriction is exact: it changes only scalar actions and preserves the same kernels
-and sheafified cokernels. Its right derived functor is therefore termwise restriction.
-3. Derived change of rings along the actual limit projection supplies the universal
-left derived tensor functor, computed on K-flat resolutions, with canonical counit.
-4. Use as resolving class the homotopy objects where the left counit is an
-isomorphism. K-flat resolutions give enough such objects; naturality of the counit
-shows that the tensor functor inverts quasi-isomorphisms between them. The resolving
-class gives essentially constant denominator diagrams. Their split cones remain
-limiting after any functor, so the left derived functor is absolute. Exactness makes
-the right derived comparison, and all its postcomposites, isomorphisms.
-5. Apply Mathlib's derived adjunction to the termwise homotopy adjunction. Its unit
-factorization says that the derived unit followed by restriction of the tensor counit
-is the localized ordinary unit followed by the inverse exact-restriction comparison.
-Compose with that comparison to obtain the displayed equation, in fact on every
-homotopy object. Naturality gives the stated roof on any K-flat resolution. -/
+induced by the completed coefficient projection on every K-flat representative. -/
 theorem derivedScalarExtensionRestrictionAdjunction :
     ∃ adj : scalarReductionDerivedExtension l E Y n ⊣
         scalarReductionDerivedRestriction l E Y n,

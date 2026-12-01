@@ -20,8 +20,20 @@ import WeilConjectures.RepresentationTheory.Continuous.ContinuousCochainsInvaria
 /-!
 # Continuous inhomogeneous cochains compute derived invariants
 
-Source: Stacks Project, Etale Cohomology, Section 59.58, Tag 0DVG
-(blueprint: lem-exc-cochains-derived-invariants).
+For a profinite group `G` and a finite ring `A`, the cohomology of the complex of continuous
+inhomogeneous cochains with values in a discrete `G`-module computes the right derived functors
+of invariants on discrete `A[G]`-modules.
+
+## Implementation details
+
+The cochain cohomology forms a cohomological delta-functor whose zeroth term is invariants, and
+it is effaceable in positive degrees via the embedding into continuous coinduction. Hence it is
+universal, as are the right derived functors of invariants; two universal delta-functors that
+agree in degree zero are isomorphic in every degree.
+
+## References
+
+* [Stacks Project, Tag 0DVG]
 -/
 
 @[expose] public section
@@ -77,32 +89,12 @@ private theorem universalDeltaFunctor_iso
   · exact congrArg (fun f : CohomologicalDeltaFunctor.Hom T T ↦ f.app q) hαβ
   · exact congrArg (fun f : CohomologicalDeltaFunctor.Hom R R ↦ f.app q) hβα
 
-set_option linter.style.haveILetI false in
-set_option linter.unusedVariables false in
 /-- Continuous inhomogeneous cochains compute the right derived functors of invariants.
 The existential complex is specified by linear equivalences of its terms with continuous
 maps from `G^n` to the discrete module, its maps on coefficients, and its inhomogeneous
 differential; thus it is the usual complex up to natural termwise linear equivalence.
 The term of the sum indexed by `Fin.last n` omits the last argument; the other terms
-multiply adjacent arguments. In degree zero the formula is `g • m - m`.
-
-Proof, following the DAG: degreewise exactness
-(`lem-exc-continuous-cochains-short-exact`), the long exact homology sequence
-(`lem-weil-pbc-complex-ses-homology-long-exact`) and its naturality
-(`lem-weil-pbc-complex-ses-long-exact-naturality`) give a cohomological delta-functor
-(`def-weil-pbc-delta-functor`). Its zeroth term is invariants; invariants are additive
-and left exact by `lem-exc-discrete-modules-abelian`. The embedding into continuous
-coinduction (`lem-exc-coinduced-discrete-embedding`) and its positive-degree acyclicity
-(`lem-exc-coinduced-continuous-acyclic`) efface every positive-degree cochain cohomology.
-Apply `lem-weil-pbc-effaceable-delta-functor-universal`. Enough injectives and
-`lem-weil-pbc-right-derived-universal-delta-functor` give universality of derived
-invariants. The two universal delta-functors extend the identity in degree zero in
-both directions; uniqueness makes their composites identities, giving natural
-isomorphisms in every degree.
-
-Source: Stacks Project, Etale Cohomology, Section 59.58, Tag 0DVG, displayed
-inhomogeneous differential and final profinite comparison
-(blueprint: lem-exc-cochains-derived-invariants). -/
+multiply adjacent arguments. In degree zero the formula is `g • m - m`. -/
 theorem continuousCochains_derived_invariants
     (G : Type u) [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G]
@@ -125,7 +117,7 @@ theorem continuousCochains_derived_invariants
       ⨅ g : G, LinearMap.ker (M.obj.ρ g - LinearMap.id)
     ∃ V : DiscreteContinuousRep.{v, u, max u w} A G ⥤ ModuleCat.{max u w} A,
       ∃ a : V.Additive,
-        letI instAdditive : V.Additive := a
+        letI _instAdditive : V.Additive := a
         ∃ t : ∀ M : DiscreteContinuousRep.{v, u, max u w} A G,
             V.obj M ≃ₗ[A] S M,
           (∀ (M N : DiscreteContinuousRep.{v, u, max u w} A G) (f : M ⟶ N)
@@ -150,25 +142,25 @@ theorem continuousCochains_derived_invariants
   classical
   dsimp only
   let h := Classical.choose (discreteModules_abelian.{u, v, max u w} G A)
-  letI := h
-  letI : Preadditive (DiscreteContinuousRep.{v, u, max u w} A G) := h.toPreadditive
-  letI : Preadditive (ModuleCat.{max u w} A) :=
+  let := h
+  let : Preadditive (DiscreteContinuousRep.{v, u, max u w} A G) := h.toPreadditive
+  let : Preadditive (ModuleCat.{max u w} A) :=
     (inferInstance : Abelian (ModuleCat.{max u w} A)).toPreadditive
-  letI := (Classical.choose_spec
+  let := (Classical.choose_spec
     (discreteModules_abelian.{u, v, max u w} G A)).choose_spec.1
-  letI : ∀ M : DiscreteContinuousRep.{v, u, max u w} A G, TopologicalSpace M.obj.V :=
+  let : ∀ M : DiscreteContinuousRep.{v, u, max u w} A G, TopologicalSpace M.obj.V :=
     fun _ ↦ ⊥
-  letI : ∀ M : DiscreteContinuousRep.{v, u, max u w} A G, DiscreteTopology M.obj.V :=
+  have : ∀ M : DiscreteContinuousRep.{v, u, max u w} A G, DiscreteTopology M.obj.V :=
     fun _ ↦ ⟨rfl⟩
-  letI : ∀ M : DiscreteContinuousRep.{v, u, max u w} A G,
+  have : ∀ M : DiscreteContinuousRep.{v, u, max u w} A G,
       ContinuousConstSMul A M.obj.V :=
     fun _ ↦ ⟨fun _ ↦ continuous_of_discreteTopology⟩
   obtain ⟨F, e, hmap, hd, T, hTF⟩ :=
     continuousCochains_deltaFunctor.{u, v, w} G A
   obtain ⟨V, a, t, ht, hlim, ⟨hzero⟩⟩ :=
     continuousCochains_invariants_zero.{u, v, w} G A F e hmap hd
-  letI : V.Additive := a
-  letI : PreservesFiniteLimits V := hlim
+  have : V.Additive := a
+  have : PreservesFiniteLimits V := hlim
   obtain ⟨R, hRF, hR, ⟨hRzero⟩⟩ := V.exists_universal_rightDerived_deltaFunctor
   have hTuniv : T.IsUniversal := by
     apply effaceable_deltaFunctor_isUniversal

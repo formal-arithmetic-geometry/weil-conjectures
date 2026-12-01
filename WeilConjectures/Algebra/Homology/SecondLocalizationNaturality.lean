@@ -37,9 +37,8 @@ variable (R A B Bp D : Type u)
   [HasDerivedCategory.{w} (ModuleCat.{u} B)]
   [HasDerivedCategory.{w} (ModuleCat.{u} Bp)]
 
--- Preserve the existing scalar-tower parameters even though the proof needs fewer.
-set_option linter.unusedSectionVars false in
-include tRB tAD tBD tApD tBpD tBBpD in
+omit [Algebra A D] [Algebra B D] [Algebra Bp D] in
+include tRB in
 /-- Naturality of the characterized coefficient map on arbitrary models, for an arbitrary flat
 `B → Bp`. -/
 theorem secondLocalization_naturality (hflat : (algebraMap B Bp).Flat) (i : ℤ)

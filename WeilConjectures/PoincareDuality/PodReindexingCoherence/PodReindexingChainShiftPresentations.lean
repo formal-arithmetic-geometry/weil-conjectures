@@ -9,12 +9,19 @@ public import WeilConjectures.PoincareDuality.PodReindexingCoherence.PodReindexi
 
 /-! # Existence of the signed chain shift presentations
 
-Source: blueprint dual-Tate compatibility, Step 4; Stacks 0A8X, 08JA
-(blueprint: new-pod-reindexing-chain-shift-presentations).
-
-This is the presentation part of the chain-shift argument.  The remaining
-reindexing square is recorded separately in
+Shows that signed Hom-complex shift presentations `ChainShift` exist on both sites of a
+reindexing comparison. The reindexing square for these presentations is proved in
 `PodReindexingChainShiftSquare`.
+
+## Implementation details
+
+The presentations use the product projections of the Hom complex: in degree `r`, the component
+indexed by `p` is reindexed to `p-a` and multiplied by `(-1)^(a*r)`. The ratio of consecutive
+scalars is the sign in the Hom differential, so the projectionwise maps form chain isomorphisms.
+
+## References
+
+* Stacks Project, Tags 0A8X, 08JA
 -/
 
 @[expose] public noncomputable section
@@ -81,17 +88,7 @@ private theorem chainShift_exists (W : Scheme.{u})
     (p-a+a) p ((p-a+r)+b) (p+(r+(b-a))) (by omega) (by omega) (by omega)
     (by omega) rfl
 
-set_option linter.unusedVariables false in
-/-- Signed Hom-complex shift presentations exist on each of the two sites.
-
-The construction uses the product projections of the Hom complex.  In degree
-`r`, the component indexed by `p` is reindexed to `p-a` and multiplied by
-`(-1)^(a*r)`.  The ratio of consecutive scalars is the sign in the Hom
- differential, so the projectionwise maps form chain isomorphisms.  This
-statement is the first, strictly smaller part of Step 4.
-
-Source: blueprint dual-Tate compatibility, Step 4; Stacks 0A8X, 08JA.
-(blueprint: new-pod-reindexing-chain-shift-presentations). -/
+/-- Signed Hom-complex shift presentations exist on each of the two sites. -/
 theorem chain_shift_presentations
     {X Y : Scheme.{u}} (g : X ⟶ Y) [IsIso g]
     [∀ x : X, Invertible (l : X.residueField x)]
@@ -99,8 +96,8 @@ theorem chain_shift_presentations
     [EssentiallySmall.{u + 1} X.ProEt] [EssentiallySmall.{u + 1} Y.ProEt]
     (s : Option ℕ) (SX : Closed l E X s) (SY : Closed l E Y s)
     (TX : Models l E X s SX) (TY : Models l E Y s SY)
-    (c : Comparison l E g s SX SY TX TY) :
-    ∃ (sX : ChainShift l E X s) (sY : ChainShift l E Y s),
+    (_c : Comparison l E g s SX SY TX TY) :
+    ∃ (_sX : ChainShift l E X s) (_sY : ChainShift l E Y s),
       True := by
   obtain ⟨sX⟩ := chainShift_exists l E X s
   obtain ⟨sY⟩ := chainShift_exists l E Y s

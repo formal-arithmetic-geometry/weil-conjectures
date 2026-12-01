@@ -43,10 +43,6 @@ import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.Coefficient.Coe
 
 /-! # Scalar adjunction and tensor realization in the coefficient square
 
-Source: Stacks Project, sites-cohomology.tex, Tags 07A4 and 07A6; blueprint
-main-20261015, proper-base-change-rational.proof.md (3)
-(blueprint: lem-sfb-coefficient-scalar-tensor-realization).
-
 The section realization retains the ordinary balanced generators, the derived Hom
 bijection, and the signed total representative equation. The pullback path comparison
 is constructed by localization of the ordinary coefficient square, independently of
@@ -59,13 +55,15 @@ the derived direct-image mate. All categories are ordinary unbounded derived cat
 
 ## Main statement
 
+## References
+
+* Stacks Project, Tags 07A4, 07A6 and 0D6D
 -/
 
 @[expose] public noncomputable section
 
 set_option autoImplicit false
 set_option Elab.async false
-set_option linter.style.haveILetI false
 set_option synthInstance.maxSize 2048
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
@@ -92,7 +90,7 @@ private theorem scalarRightLax_eq (Z : Scheme.{u}) :
     letI := internalScalarMonoidal a Z
     (Mod.extendRestrictAdjunction (coefficientMap a Z)).rightAdjointLaxMonoidal =
       Mod.restrictionLaxMonoidal (coefficientMap a Z) := by
-  letI := internalScalarMonoidal a Z
+  let := internalScalarMonoidal a Z
   let φ := coefficientMap a Z
   let adj := Mod.extendRestrictAdjunction φ
   have hδ (M N : Mod (Sheaf (Scheme.ProEt.topology Z) Ab.{u + 1})
@@ -146,8 +144,8 @@ private theorem comapPush_monoidal {X Y : Scheme.{u}} (f : X ⟶ Y) :
     letI := Mod.restrictionLaxMonoidal (coefficientMap a X)
     letI := Mod.restrictionLaxMonoidal (coefficientMap a Y)
     NatTrans.IsMonoidal (comapLowerStarIso a f).hom := by
-  letI := Mod.restrictionLaxMonoidal (coefficientMap a X)
-  letI := Mod.restrictionLaxMonoidal (coefficientMap a Y)
+  let := Mod.restrictionLaxMonoidal (coefficientMap a X)
+  let := Mod.restrictionLaxMonoidal (coefficientMap a Y)
   apply monoidalIso_of_tensor
   intro M N
   apply ModuleRingedComparison.internalPureTensor_hom_ext R Y
@@ -218,26 +216,26 @@ private theorem scalarPull_monoidal {X Y : Scheme.{u}} (f : X ⟶ Y) :
     letI := monoidal_upperStar R f
     letI := monoidal_upperStar S f
     NatTrans.IsMonoidal (pullIso a f).symm.hom := by
-  letI := internalScalarMonoidal a X
-  letI := internalScalarMonoidal a Y
-  letI := monoidal_upperStar R f
-  letI := monoidal_upperStar S f
-  letI : (upperStar R f).OplaxMonoidal := (monoidal_upperStar R f).toOplaxMonoidal
-  letI : (upperStar S f).OplaxMonoidal := (monoidal_upperStar S f).toOplaxMonoidal
-  letI := Mod.restrictionLaxMonoidal (coefficientMap a X)
-  letI := Mod.restrictionLaxMonoidal (coefficientMap a Y)
-  haveI hx : (Mod.extendRestrictAdjunction (coefficientMap a X)).IsMonoidal := by
+  let := internalScalarMonoidal a X
+  let := internalScalarMonoidal a Y
+  let := monoidal_upperStar R f
+  let := monoidal_upperStar S f
+  let : (upperStar R f).OplaxMonoidal := (monoidal_upperStar R f).toOplaxMonoidal
+  let : (upperStar S f).OplaxMonoidal := (monoidal_upperStar S f).toOplaxMonoidal
+  let := Mod.restrictionLaxMonoidal (coefficientMap a X)
+  let := Mod.restrictionLaxMonoidal (coefficientMap a Y)
+  have hx : (Mod.extendRestrictAdjunction (coefficientMap a X)).IsMonoidal := by
     exact adjMonoidal_of_rightLax _ (scalarRightLax_eq a X).symm
-  haveI hy : (Mod.extendRestrictAdjunction (coefficientMap a Y)).IsMonoidal := by
+  have hy : (Mod.extendRestrictAdjunction (coefficientMap a Y)).IsMonoidal := by
     exact adjMonoidal_of_rightLax _ (scalarRightLax_eq a Y).symm
-  haveI hr : (upperStarLowerStarAdjunction R f).IsMonoidal := by
+  have hr : (upperStarLowerStarAdjunction R f).IsMonoidal := by
     exact adjMonoidal_of_leftOplax _
       (ModuleRingedComparison.internalPullOplax_eq_canonical R f)
-  haveI hs : (upperStarLowerStarAdjunction S f).IsMonoidal := by
+  have hs : (upperStarLowerStarAdjunction S f).IsMonoidal := by
     exact adjMonoidal_of_leftOplax _
       (ModuleRingedComparison.internalPullOplax_eq_canonical S f)
-  haveI hc := comapPush_monoidal a f
-  haveI hp : NatTrans.IsMonoidal (pullIso a f).hom := by
+  have hc := comapPush_monoidal a f
+  have hp : NatTrans.IsMonoidal (pullIso a f).hom := by
     exact isMonoidal_conjugateEquiv_symm
       ((Mod.extendRestrictAdjunction (coefficientMap a Y)).comp
         (upperStarLowerStarAdjunction S f))
@@ -251,19 +249,7 @@ variable [∀ Z : Scheme.{u}, PreservesFiniteLimits (Mod.extendScalars (coeffici
   [∀ Z : Scheme.{u}, HasDerivedCategory.{u + 1} (ModuleRingedComparison.modules S Z)]
 
 /-- Scalar adjunction and tensor realization, and the tensor equation for the canonical
-coefficient ringed-square pullback comparison, on all unbounded objects.
-Source: Stacks 07A4, 07A6 and 0D6D; blueprint rational proper base change, proof (3)
-(blueprint: lem-sfb-coefficient-scalar-tensor-realization).
-
-Proof: the canonical scalar oplax structure is normalized on balanced generators, so
-its adjoint restriction lax structure is the prescribed one. Check the ordinary
-restriction/direct-image comparison on generalized pure tensors, then apply monoidal
-conjugation to the scalar and geometric adjunctions. This proves ordinary monoidality
-of the actual pullIso comparison. The separate coefficientScalarSectionRealization
-lemma supplies the normalized section clauses at X and Y; the separate
-coefficientScalarDerivedTensorSquare lemma lifts this proved ordinary monoidality to
-the displayed derived tensor equation. Combine the three clauses. Nothing uses
-boundedness, constructibility or properness. -/
+coefficient ringed-square pullback comparison, on all unbounded objects. -/
 theorem coefficientScalarTensorRealization
     (ℓ : ℕ) [Fact ℓ.Prime] (k : Type u) [Field k]
     [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)]

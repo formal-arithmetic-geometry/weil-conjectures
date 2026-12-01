@@ -58,6 +58,7 @@ def PurityEtaleReducedWeilCondition (g : X.left ⟶ X.left)
     (purityEtaleReducedWeilDatum ℓ E n X g φK)
     (purityEtaleReducedWeilDatum ℓ E n X g φL) s
 
+omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] in
 /-- An equivariant finite étale isomorphism for the actual reduced data gives an
 equivariant isomorphism between the ambient derived reductions. -/
 theorem exists_equivariant_derivedReduction_iso_of_etale

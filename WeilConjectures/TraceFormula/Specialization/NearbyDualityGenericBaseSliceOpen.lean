@@ -56,7 +56,6 @@ the ambient one.
 
 universe u
 
-set_option linter.unusedSectionVars false
 
 open CategoryTheory Limits MonoidalCategory MonoidalClosed
 
@@ -603,6 +602,9 @@ noncomputable def boundedConstructibleTateTwistZeroUpperStarIso (f : Y.left ⟶ 
         (boundedConstructibleTateTwist ℓ X 0 n) ≅ boundedConstructibleTateTwist ℓ Y 0 n :=
   ObjectProperty.isoMk _ (tateTwistZeroShiftUpperStarIso ℓ f n)
 
+omit [Fact (ringChar kX).Prime] [Fact (ringChar kX').Prime] [Fact (ringChar kY).Prime]
+  [Fact (ringChar kY').Prime] [IsSeparated X.hom] [IsSeparated X'.hom] [IsSeparated Y.hom]
+  [IsSeparated Y'.hom] in
 /-- **The pullback exchange and the specialization maps of `ℚ̄_ℓ(0)[n]`** on bounded
 constructible complexes
 (`NearbyCyclesModel.Hom.pullbackExchange_ambientZeroTwistSpecializationMap`),
@@ -635,6 +637,9 @@ lemma Hom.liftExchange_zeroTwistSpecializationMap (φ : N.Hom M f f')
     zeroTwistSpecializationMap]
   transport_exact φ.pullbackExchange_ambientZeroTwistSpecializationMap (ℓ := ℓ) n
 
+omit [Fact (ringChar kX).Prime] [Fact (ringChar kX').Prime] [Fact (ringChar kY).Prime]
+  [Fact (ringChar kY').Prime] [IsSeparated X.hom] [IsSeparated X'.hom] [IsSeparated Y.hom]
+  [IsSeparated Y'.hom] in
 /-- **The twist isomorphisms `κ` and the pullback exchange** on bounded constructible complexes:
 for a morphism of models `φ : N ⟶ M` and an exchange `β` given as equal to the restriction of the
 pullback exchange, `Lf'^*(κ_M) ≫ (Lf'^* (Ψ_M A ⊗ T) ≅ Lf'^* Ψ_M A ⊗ T) ≫ β ▷ T` is

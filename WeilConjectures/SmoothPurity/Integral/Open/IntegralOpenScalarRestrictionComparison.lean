@@ -10,7 +10,15 @@ import WeilConjectures.Algebra.Homology.RingedOpenScalar.RingedOpenScalarAdjunct
 
 /-! # Generator-normalized consecutive open scalar restriction
 
-Source: Stacks 03DI, 03DA and 0E8I; Steps 1 and 2 of the open tensor quotient-model proof.
+## Implementation details
+
+The horizontal naturality square of the system ring map gives the finite transport
+square; it is composed with the inverse scalar/open comparison and the explicit forgetful
+coefficient identifications, whose generator formulas give the normalization.
+
+## References
+
+* Stacks Project, Tags 03DI, 03DA and 0E8I
 -/
 
 @[expose] public noncomputable section
@@ -408,8 +416,19 @@ private theorem finiteGenericSquare (n : ℕ) : finiteGenericRingMap l E j o (n 
           (normalizedDVRQuotient l E V (Nat.le_succ n)) ≫ finiteGenericRingMap l E j o n :=
   finiteRingSquare l E j o n
 
-set_option linter.defProp false in
-@[instance_reducible] private def nativeRings (n : ℕ) :=
+private theorem nativeRings (n : ℕ) :
+    type_of% (
+        @openScalarComparison.{t + 1, t + 1, t, t, max u (t + 1)}
+          V.ProEt inferInstance X.ProEt inferInstance (ProEt.topology V) (ProEt.topology X)
+          (IntegralOpenReduction.openAbSheafify.{t, u} (X := V))
+          (IntegralOpenReduction.openAbLocallyBijective.{t, u} (X := V))
+          (IntegralOpenReduction.openObject j)
+          (IntegralOpenReduction.sliceSite j)
+          (cbcSliceFunctor_continuous V (IntegralOpenReduction.openObject j))
+          (IntegralOpenReduction.rings l E V (n + 1)) (IntegralOpenReduction.rings l E V n)
+          (coefficientFiniteQuotient l E V (Nat.le_succ n))
+          (integralCoefficientSheaf l E X (n + 1)) (integralCoefficientSheaf l E X n)
+          (normalizedDVRQuotient l E X (Nat.le_succ n))) :=
     @openScalarComparison.{t + 1, t + 1, t, t, max u (t + 1)}
       V.ProEt inferInstance X.ProEt inferInstance (ProEt.topology V) (ProEt.topology X)
       (IntegralOpenReduction.openAbSheafify.{t, u} (X := V))
@@ -422,27 +441,46 @@ set_option linter.defProp false in
       (integralCoefficientSheaf l E X (n + 1)) (integralCoefficientSheaf l E X n)
       (normalizedDVRQuotient l E X (Nat.le_succ n))
 
-set_option linter.defProp false in
-@[instance_reducible] private def nativeMaps (n : ℕ) :=
+private theorem nativeMaps (n : ℕ) :
+    type_of% (
+      nativeRings l E j n
+        (finiteGenericRingMap l E j o (n + 1)) (finiteGenericRingMap l E j o n)) :=
   nativeRings l E j n
     (finiteGenericRingMap l E j o (n + 1)) (finiteGenericRingMap l E j o n)
 
-set_option linter.defProp false in
-@[instance_reducible] private def nativeFunctors (n : ℕ) :=
+private theorem nativeFunctors (n : ℕ) :
+    type_of% (
+      nativeMaps l E j o n
+        (finiteGenericFunctor l E j o (n + 1)) (finiteGenericFunctor l E j o n)) :=
   nativeMaps l E j o n
     (finiteGenericFunctor l E j o (n + 1)) (finiteGenericFunctor l E j o n)
 
-set_option linter.defProp false in
-@[instance_reducible] private def nativeIsos (n : ℕ) :=
+private theorem nativeIsos (n : ℕ) :
+    type_of% (
+      nativeFunctors l E j o n (finiteGenericIso l E j o (n + 1)) (finiteGenericIso l E j o n)) :=
   nativeFunctors l E j o n (finiteGenericIso l E j o (n + 1)) (finiteGenericIso l E j o n)
 
-set_option linter.defProp false in
-@[instance_reducible] private def nativeQuotient (n : ℕ) :=
+private theorem nativeQuotient (n : ℕ) :
+    type_of% (
+      nativeIsos l E j o n
+        (normalizedDVRQuotient l E V (Nat.le_succ n)) (finiteQuotient_forget l E V n)) :=
   nativeIsos l E j o n
     (normalizedDVRQuotient l E V (Nat.le_succ n)) (finiteQuotient_forget l E V n)
 
-set_option linter.defProp false in
-@[instance_reducible] private def nativeComparison (n : ℕ) :=
+private theorem nativeComparison (n : ℕ) :
+    Nonempty (@OpenScalarResult.{t + 1, t + 1, t, t, max u (t + 1)}
+      V.ProEt inferInstance X.ProEt inferInstance (ProEt.topology V) (ProEt.topology X)
+      (IntegralOpenReduction.openAbSheafify.{t, u} (X := V))
+      (IntegralOpenReduction.openAbLocallyBijective.{t, u} (X := V))
+      (IntegralOpenReduction.openObject j) (IntegralOpenReduction.sliceSite j)
+      (cbcSliceFunctor_continuous V (IntegralOpenReduction.openObject j))
+      (IntegralOpenReduction.rings l E V (n + 1)) (IntegralOpenReduction.rings l E V n)
+      (integralCoefficientSheaf l E X (n + 1)) (integralCoefficientSheaf l E X n)
+      (normalizedDVRQuotient l E X (Nat.le_succ n))
+      (finiteGenericRingMap l E j o (n + 1)) (finiteGenericRingMap l E j o n)
+      (finiteGenericFunctor l E j o (n + 1)) (finiteGenericFunctor l E j o n)
+      (finiteGenericIso l E j o (n + 1)) (finiteGenericIso l E j o n)
+      (normalizedDVRQuotient l E V (Nat.le_succ n))) :=
   nativeQuotient l E j o n (finiteGenericSquare l E j o n)
 
 private def genericResult (n : ℕ) :=
@@ -463,8 +501,21 @@ private def genericOrdinary (n : ℕ) :=
     (finiteGenericIso l E j o (n + 1)) (finiteGenericIso l E j o n)
     (normalizedDVRQuotient l E V (Nat.le_succ n)) (genericResult l E j o n)
 
-set_option linter.defProp false in
-private def genericGenerators (n : ℕ) :=
+private theorem genericGenerators (n : ℕ) :
+    type_of% (
+      @OpenScalarResult.generators.{t + 1, t + 1, t, t, max u (t + 1)}
+        V.ProEt inferInstance X.ProEt inferInstance (ProEt.topology V) (ProEt.topology X)
+        (IntegralOpenReduction.openAbSheafify.{t, u} (X := V))
+        (IntegralOpenReduction.openAbLocallyBijective.{t, u} (X := V))
+        (IntegralOpenReduction.openObject j) (IntegralOpenReduction.sliceSite j)
+        (cbcSliceFunctor_continuous V (IntegralOpenReduction.openObject j))
+        (IntegralOpenReduction.rings l E V (n + 1)) (IntegralOpenReduction.rings l E V n)
+        (integralCoefficientSheaf l E X (n + 1)) (integralCoefficientSheaf l E X n)
+        (normalizedDVRQuotient l E X (Nat.le_succ n))
+        (finiteGenericRingMap l E j o (n + 1)) (finiteGenericRingMap l E j o n)
+        (finiteGenericFunctor l E j o (n + 1)) (finiteGenericFunctor l E j o n)
+        (finiteGenericIso l E j o (n + 1)) (finiteGenericIso l E j o n)
+        (normalizedDVRQuotient l E V (Nat.le_succ n)) (genericResult l E j o n)) :=
   @OpenScalarResult.generators.{t + 1, t + 1, t, t, max u (t + 1)}
     V.ProEt inferInstance X.ProEt inferInstance (ProEt.topology V) (ProEt.topology X)
     (IntegralOpenReduction.openAbSheafify.{t, u} (X := V))
@@ -482,8 +533,9 @@ private def genericGenerators (n : ℕ) :=
 private def genericPointIso (n : ℕ) (M : normalizedDVRModules l E X n) :=
   (genericOrdinary l E j o n).app M
 
-set_option linter.defProp false in
-private def genericNaturality (n : ℕ) {M N : normalizedDVRModules l E X n} (f : M ⟶ N) :=
+private theorem genericNaturality (n : ℕ) {M N : normalizedDVRModules l E X n} (f : M ⟶ N) :
+    type_of% (
+      (genericOrdinary l E j o n).hom.naturality f) :=
   (genericOrdinary l E j o n).hom.naturality f
 
 private def nativePointIso (n : ℕ) (M : normalizedDVRModules l E X n) :
@@ -518,15 +570,8 @@ private def nativeOrdinary (n : ℕ) :
         normalizedDVRModuleRes l E V (Nat.le_succ n) :=
   NatIso.ofComponents (nativePointIso l E j o n) (nativePointNaturality l E j o n)
 
-/-- The consecutive open scalar comparison, constructed from the coefficient-system map.
-Source: Stacks 03DI, 03DA and 0E8I; parent Steps 1 and 2.
-(blueprint: lem-sf-integral-open-scalar-restriction-comparison).
-
-The horizontal naturality square of the system ring map gives the finite transport
-square. Continuous pushforward composition and congruence carry sections identically.
-Compose this transport with the inverse scalar/open comparison and the explicit
-forgetful coefficient identifications. Their generator formulas prove the asserted
-normalization, including for n=0, zero modules and the empty open. -/
+/-- The consecutive open scalar comparison, constructed from the coefficient-system map,
+with its generator normalization. -/
 theorem integralOpenScalarRestrictionComparison (n : ℕ) :
     ∃ ordinary : normalizedDVRModuleRes l E X (Nat.le_succ n) ⋙
           IntegralOpenReduction.finiteExtension l E j o (n + 1) ≅

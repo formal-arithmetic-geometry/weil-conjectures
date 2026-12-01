@@ -12,9 +12,9 @@ set_option linter.privateModule false
 
 /-! # Monoidal equations for the canonical cochain comparison
 
-Source: Stacks Project, sites-modules.tex, Tag 03EL, and
-sites-cohomology.tex, Tag 07A4.
-(auxiliary; not a blueprint node)
+## References
+
+* Stacks Project, sites-modules.tex, Tag 03EL, and sites-cohomology.tex, Tag 07A4.
 -/
 
 @[expose] public section
@@ -24,7 +24,6 @@ open CategoryTheory CategoryTheory.Limits MonoidalCategory
 namespace CategoryTheory.CochainPullback
 set_option autoImplicit false
 set_option Elab.async false
-set_option linter.checkUnivs false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 

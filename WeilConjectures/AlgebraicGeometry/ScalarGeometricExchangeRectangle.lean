@@ -32,8 +32,6 @@ other factor is invertible, so the chosen isomorphism is uniquely determined.
 
 @[expose] public noncomputable section
 
-set_option linter.all false
-set_option linter.unusedVariables false
 set_option backward.defeqAttrib.useBackward true
 set_option autoImplicit false
 set_option synthInstance.maxSize 4096
@@ -103,7 +101,7 @@ def scalarAmbientExchange (R : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1}
     {f : X ⟶ Y} {f' : X' ⟶ C} (sq : ChosenCartesianSquare a f' f c) :
     F R f ⋙ L R c ⟶ L R a ⋙ F R f' :=
   (mateEquiv (adj R f) (adj R f')
-    (TwoSquare.mk _ _ _ _ (scalarPullbackSquare R sq).hom)).natTrans
+    (TwoSquare.mk _ _ _ _ (scalarPullbackSquare R sq).hom))
 
 /-- The first route of the normalized rectangle: scalar/direct-image mate, exchange
 at the new coefficients, then the top-edge balancing map under direct image. -/
@@ -142,7 +140,7 @@ theorem scalarSectionPushMate_eq
     [∀ T : Scheme.{u}, HasDerivedCategory.{u + 1} (ModuleRingedComparison.modules R T)]
     {U V : Scheme.{u}} (h : U ⟶ V) :
     (mateEquiv (adj R h) (ModuleRingedComparison.derivedAdjunction R h)
-      (TwoSquare.mk _ _ _ _ (scalarSectionPullComparison R h).inv)).natTrans =
+      (TwoSquare.mk _ _ _ _ (scalarSectionPullComparison R h).inv)) =
         (by
           unfold F CondensedRing.moduleObjectDerivedPushforward
           exact (ModuleRingedComparison.derivedPushComparison R h).hom) := by
@@ -171,11 +169,11 @@ def scalarSectionPushComparison
       unfold F CondensedRing.moduleObjectDerivedPushforward
       exact ModuleRingedComparison.derivedPushComparison R h
     have hm : (mateEquiv (adj R h) (ModuleRingedComparison.derivedAdjunction R h)
-        (TwoSquare.mk _ _ _ _ (scalarSectionPullComparison R h).inv)).natTrans = e.hom := by
+        (TwoSquare.mk _ _ _ _ (scalarSectionPullComparison R h).inv)) = e.hom := by
       exact scalarSectionPushMate_eq R h
     exact
       { hom := (mateEquiv (adj R h) (ModuleRingedComparison.derivedAdjunction R h)
-          (TwoSquare.mk _ _ _ _ (scalarSectionPullComparison R h).inv)).natTrans
+          (TwoSquare.mk _ _ _ _ (scalarSectionPullComparison R h).inv))
         inv := e.inv
         hom_inv_id := (congrArg (fun t ↦ t ≫ e.inv) hm).trans e.hom_inv_id
         inv_hom_id := (congrArg (fun t ↦ e.inv ≫ t) hm).trans e.inv_hom_id }
@@ -221,7 +219,7 @@ def sectionRectangleRho (φ : Λ ⟶ Λ') [IsMonHom φ]
       sU.pair.derived ⋙ ModuleRingedComparison.derivedPushforward Λ' h :=
   (mateEquiv (ModuleRingedComparison.derivedAdjunction Λ h)
     (ModuleRingedComparison.derivedAdjunction Λ' h)
-    (TwoSquare.mk _ _ _ _ (sectionRectangleLambda φ h sU sV b p).hom)).natTrans
+    (TwoSquare.mk _ _ _ _ (sectionRectangleLambda φ h sU sV b p).hom))
 
 /-- Section exchange is the mate of the section geometric square compositor.
 This is the word in the last conjunct of GeometricAgreement, with g'=a and g=c. -/
@@ -242,7 +240,7 @@ def sectionRectangleExchange
         eqToIso (congrArg
           (fun k : X' ⟶ Y ↦ ModuleRingedComparison.derivedPullback R k)
           sq.toCommSq.w.symm) ≪≫
-        ModuleRingedComparison.derivedPullbackComposition R a f).hom)).natTrans
+        ModuleRingedComparison.derivedPullbackComposition R a f).hom))
 
 /-- Source comparison: geometric pullback, scalar comparison, then geometric pushforward. -/
 def sectionRectangleSource (φ : Λ ⟶ Λ') [IsMonHom φ]

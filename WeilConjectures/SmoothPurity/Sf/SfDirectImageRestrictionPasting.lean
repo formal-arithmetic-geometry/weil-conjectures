@@ -9,7 +9,12 @@ public import WeilConjectures.SmoothPurity.Sf.SfDerivedDirectImage
 public import WeilConjectures.SmoothPurity.CompactSupportProperImageTower.CompactSupportProperImageTower
 import all WeilConjectures.TraceFormula.Compact.CompactSupportDirectImageRestrictionTransition
 
-/-! # Pasting the normalized direct-image coefficient squares -/
+/-! # Pasting the normalized direct-image coefficient squares
+
+## References
+
+* Stacks Project, Tags 0D6E and 0D6J.
+-/
 
 @[expose] public noncomputable section
 set_option autoImplicit false
@@ -278,10 +283,39 @@ attribute [local irreducible] sfCompletedModuleDirectImage sheafCompose
   CommRingCat.instConcreteCategoryRingHomCarrier
   RingCat.instConcreteCategoryRingHomCarrier
 
--- Inference shares the coefficient-category interfaces with the abstract lemma.
-set_option linter.defProp false in
-private def derivedBase
-    (d : CompactSupportProperImageTower.DirectData l E p) (n : ℕ) :=
+private theorem derivedBase
+    (d : CompactSupportProperImageTower.DirectData l E p) (n : ℕ) :
+    type_of% (
+      let := d
+      let := normalizedDVRModuleRes_limits l E X (Nat.le_succ n)
+      let := normalizedDVRModuleRes_colimits l E X (Nat.le_succ n)
+      let := normalizedDVRModuleRes_limits l E Y (Nat.le_succ n)
+      let := normalizedDVRModuleRes_colimits l E Y (Nat.le_succ n)
+      let := sfRestrictionLimits l E X n
+      let := sfRestrictionColimits l E X n
+      let := sfRestrictionLimits l E Y n
+      let := sfRestrictionColimits l E Y n
+      let := sfRestrictionLimits l E X (n + 1)
+      let := sfRestrictionColimits l E X (n + 1)
+      let := sfRestrictionLimits l E Y (n + 1)
+      let := sfRestrictionColimits l E Y (n + 1)
+      let Fn := compactSupportLevelDirectImage l E p n
+      let Fm := compactSupportLevelDirectImage l E p (n + 1)
+      let G := sfCompletedModuleDirectImage l E p
+      let PX := scalarReductionRestriction l E X n
+      let PY := scalarReductionRestriction l E Y n
+      let QX := scalarReductionRestriction l E X (n + 1)
+      let QY := scalarReductionRestriction l E Y (n + 1)
+      let RX := normalizedDVRModuleRes l E X (Nat.le_succ n)
+      let RY := normalizedDVRModuleRes l E Y (Nat.le_succ n)
+      sheafDerivedTriangle
+        (C0 := normalizedDVRModules l E X n)
+        (C1 := normalizedDVRModules l E X (n + 1))
+        (C2 := scalarReductionSource.{u, u} l E X)
+        (D := Y.ProEt) (J := ProEt.topology Y)
+        (S0 := integralCoefficientSheaf l E Y n)
+        (S1 := integralCoefficientSheaf l E Y (n + 1))
+        Fn Fm G PX RX QX PY RY QY) :=
   let := d
   let := normalizedDVRModuleRes_limits l E X (Nat.le_succ n)
   let := normalizedDVRModuleRes_colimits l E X (Nat.le_succ n)
@@ -313,10 +347,22 @@ private def derivedBase
     (S1 := integralCoefficientSheaf l E Y (n + 1))
     Fn Fm G PX RX QX PY RY QY
 
--- Retain that shared interface when supplying the concrete normalizations.
-set_option linter.defProp false in
-private def completePasting
-    (d : CompactSupportProperImageTower.DirectData l E p) (n : ℕ) :=
+private theorem completePasting
+    (d : CompactSupportProperImageTower.DirectData l E p) (n : ℕ) :
+    type_of% (
+      let := d
+      derivedBase l E p d n
+        (coefficientRestrictionComp l E X (Nat.le_succ n))
+        (coefficientRestrictionComp l E Y (Nat.le_succ n)) (d.ordinary n)
+        (sfDirectImageRestrictionComparison l E p n)
+        (sfDirectImageRestrictionComparison l E p (n + 1))
+        (sfDerivedRestrictionComparison l E p (n + 1))
+        (sfDerivedRestrictionComparison l E p n) (d.comparison n)
+        (sfDerivedRestrictionComparison_existsUnique l E p (n + 1)).exists.choose_spec
+        (sfDerivedRestrictionComparison_existsUnique l E p n).exists.choose_spec
+        (d.normalization n)
+        (scalarRestriction_identity l E Y (n + 1)) (finiteComparison_identity l E p d n)
+        (completedComparison_identity l E p n) (completedComparison_identity l E p (n + 1))) :=
   let := d
   derivedBase l E p d n
     (coefficientRestrictionComp l E X (Nat.le_succ n))
@@ -332,17 +378,7 @@ private def completePasting
     (completedComparison_identity l E p n) (completedComparison_identity l E p (n + 1))
 
 /-- The normalized direct-image restriction squares respect successive restriction.
-This is independent of a completed input K and of the coefficient reduction map.
-Source: Stacks Tags 0D6E and 0D6J.
-(blueprint: lem-sf-direct-image-restriction-pasting).
-Proof: the underived completed/finite and finite/finite restriction squares preserve
-sections by sfDirectImageRestrictionComparison_existsUnique and d.sections. Their
-pastes are consequently equal after inserting the restriction compositors. Resolve a
-finite-coefficient complex by a K-injective complex, and resolve every restricted
-complex once more. Apply d.normalization and the resolution characterization of
-sfDerivedRestrictionComparison to the two pastes. The common ordinary paste gives
-equal derived maps on these models. Cancel the resolution quasi-isomorphisms and
-extend by naturality to B. This never assumes restriction preserves K-injectives. -/
+This is independent of a completed input K and of the coefficient reduction map. -/
 theorem sfDirectImageRestriction_pasting
     (d : CompactSupportProperImageTower.DirectData l E p) (n : ℕ)
     (B : normalizedDVRDerived l E X n) :

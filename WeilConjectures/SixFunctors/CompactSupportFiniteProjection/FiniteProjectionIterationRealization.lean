@@ -37,9 +37,7 @@ variable {D : FiniteFieldDatum.{u}} {C : D.CoefficientDatum}
   (L : finiteTorConstructibleCategory C.l E n hn Z.obj.left)
 
 /-- Realization of the tensor of an iterated support value. It first realizes the
-outer support, then tensors the inner support comparison.
-Source: coefficient transport in fix-prop-projection-formula.proof.md
-(blueprint: lem-sf-finite-projection-iteration-realization). -/
+outer support, then tensors the inner support comparison. -/
 def iterationSourceComparison :=
   letI := Padic.finite_coefficientExtensionRing C.l E n hn
   let RZ := realization (C := C) (E := E) (n := n) (hn := hn) Z
@@ -49,9 +47,7 @@ def iterationSourceComparison :=
     RZ.functor.mapIso ((TZ.mapIso (G.mapIso (fixedSupportRealization S f cf K))).app
       (RZ.inverse.obj L.obj))
 
-/-- Cancel the tensor coefficient unit, and realize the two successive pullbacks.
-Source: coefficient transport in fix-prop-projection-formula.proof.md
-(blueprint: lem-sf-finite-projection-iteration-realization). -/
+/-- Cancel the tensor coefficient unit, and realize the two successive pullbacks. -/
 def iterationTensorComparison :=
   letI := Padic.finite_coefficientExtensionRing C.l E n hn
   let RX := realization (C := C) (E := E) (n := n) (hn := hn) X
@@ -62,9 +58,7 @@ def iterationTensorComparison :=
         ⟨((torPull S g).obj L).obj, ((torPull S g).obj L).property.1⟩ ≪≫
         Pf.mapIso (fixedPullRealization S g ⟨L.obj, L.property.1⟩))
 
-/-- Realize the two supports and cancel the coefficient unit at their tensor input.
-Source: coefficient transport in fix-prop-projection-formula.proof.md
-(blueprint: lem-sf-finite-projection-iteration-realization). -/
+/-- Realize the two supports and cancel the coefficient unit at their tensor input. -/
 def iterationTargetComparison :=
   letI := Padic.finite_coefficientExtensionRing C.l E n hn
   let RZ := realization (C := C) (E := E) (n := n) (hn := hn) Z
@@ -284,7 +278,7 @@ private theorem fixed_component_realization
           (TX.obj k).map (fixedPullRealization S f ⟨N.obj, N.property.1⟩).hom) =
       (RY.unitIso.app ((TY.obj (RY.inverse.obj ((S.finite.support f cf).obj K).obj)).obj
         l)).inv ≫ ((TY.map (fixedSupportRealization S f cf K).hom).app l) ≫
-        fixedComponent (C := C) (E := E) (n := n) (hn := hn) f cf k l := by
+        fixedComponent (C := C) (E := E) (n := n) f cf k l := by
   let := Padic.finite_coefficientExtensionRing C.l E n hn
   let RX := realization (C := C) (E := E) (n := n) (hn := hn) X
   let RY := realization (C := C) (E := E) (n := n) (hn := hn) Y
@@ -299,13 +293,14 @@ private theorem fixed_component_realization
   have h := inverse_conjugation_factored RY
     ((TY.mapIso (fixedSupportRealization S f cf K)).app (RY.inverse.obj N.obj))
     (supportRealization S f cf M) (F.mapIso d)
-    (fixedComponent (C := C) (E := E) (n := n) (hn := hn) f cf
+    (fixedComponent (C := C) (E := E) (n := n) f cf
       (RX.inverse.obj K.obj) (RY.inverse.obj N.obj))
   change RY.inverse.map
     ((intrinsicFiniteTorsionConstructible C.l E n hn Y.obj.left).ι.map
       (component S f cf K N)) ≫ _ = _ at h
   exact h
 
+include hn in
 private theorem fixed_projection_first_coordinates
     {k k' : DerivedCategory (Sheaf (ProEt.topology X.obj.left)
       (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing C.l E n))))}
@@ -314,13 +309,14 @@ private theorem fixed_projection_first_coordinates
       (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing C.l E n))))) :
     let F := sfFixedCompactSupport (Padic.coefficientExtensionRing C.l E n) cf
     ((fixedTensor (C := C) (E := E) (n := n) Y).map (F.map a)).app N ≫
-        fixedComponent (C := C) (E := E) (n := n) (hn := hn) f cf k' N =
-      fixedComponent (C := C) (E := E) (n := n) (hn := hn) f cf k N ≫ F.map
+        fixedComponent (C := C) (E := E) (n := n) f cf k' N =
+      fixedComponent (C := C) (E := E) (n := n) f cf k N ≫ F.map
         (((fixedTensor (C := C) (E := E) (n := n) X).map a).app
           ((fixedDerivedPull (C := C) (E := E) (n := n) f).obj N)) := by
   let := Padic.finite_coefficientExtensionRing C.l E n hn
   exact fixed_projection_first (ULift.{u + 1} (Padic.coefficientExtensionRing C.l E n)) cf a N
 
+include hn in
 private theorem fixed_projection_second_coordinates
     (k : DerivedCategory (Sheaf (ProEt.topology X.obj.left)
       (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing C.l E n)))))
@@ -329,8 +325,8 @@ private theorem fixed_projection_second_coordinates
     (a : N ⟶ N') :
     let F := sfFixedCompactSupport (Padic.coefficientExtensionRing C.l E n) cf
     ((fixedTensor (C := C) (E := E) (n := n) Y).obj (F.obj k)).map a ≫
-        fixedComponent (C := C) (E := E) (n := n) (hn := hn) f cf k N' =
-      fixedComponent (C := C) (E := E) (n := n) (hn := hn) f cf k N ≫ F.map
+        fixedComponent (C := C) (E := E) (n := n) f cf k N' =
+      fixedComponent (C := C) (E := E) (n := n) f cf k N ≫ F.map
         (((fixedTensor (C := C) (E := E) (n := n) X).obj k).map
           ((fixedDerivedPull (C := C) (E := E) (n := n) f).map a)) := by
   let := Padic.finite_coefficientExtensionRing C.l E n hn
@@ -343,22 +339,7 @@ attribute [local irreducible] Functor.mapDerivedCategory Functor.rightDerivedFun
 
 /-- Iterating two conjugated projection components realizes the iteration of the
 fixed-scalar components. This contains no support compositor, no composite-map
-projection and no composition-coherence assertion.
-
-Source: fix-prop-projection-formula.proof.md, coefficient transport in the composition
-sentence; naturality of projectionMapOfCompactification and coefficient units
-(blueprint: lem-sf-finite-projection-iteration-realization).
-
-Proof: expand the two components as source comparison, realized fixed component,
-and inverse target comparison. Naturality of the outer support realization moves
-its image of the inner component past that realization. The intermediate coefficient
-unit cancels with its inverse. Naturality of the outer fixed projection in its first
-input moves fixedSupportRealization for f to the source. Naturality of the inner
-fixed projection in its second input moves fixedPullRealization for g to the target.
-The remaining target is precisely iterationTensorComparison followed by the two
-support realizations. Functoriality and associativity give the displayed equation.
-The argument uses neither boundedness beyond the stated domains nor invertibility
-of a projection, and applies to zero objects and identity maps without exceptions. -/
+projection and no composition-coherence assertion. -/
 theorem iteration_realization :
     letI := Padic.finite_coefficientExtensionRing C.l E n hn
     let RX := realization (C := C) (E := E) (n := n) (hn := hn) X
@@ -373,9 +354,9 @@ theorem iteration_realization :
       (iterationTargetComparison S f g cf cg K L).hom =
     (iterationSourceComparison S f g cf cg K L).hom ≫
       RZ.functor.map
-        (fixedComponent (C := C) (E := E) (n := n) (hn := hn) g cg
+        (fixedComponent (C := C) (E := E) (n := n) g cg
           ((sfFixedCompactSupport (Padic.coefficientExtensionRing C.l E n) cf).obj k) l ≫
-          G.map (fixedComponent (C := C) (E := E) (n := n) (hn := hn) f cf k
+          G.map (fixedComponent (C := C) (E := E) (n := n) f cf k
             (Pg.obj l))) := by
   let := Padic.finite_coefficientExtensionRing C.l E n hn
   let RX := realization (C := C) (E := E) (n := n) (hn := hn) X
@@ -394,8 +375,8 @@ theorem iteration_realization :
   let M := ((partialTensor S X).obj K).obj ((torPull S f).obj ((torPull S g).obj L))
   let rho := component S g cg ((S.finite.support f cf).obj K) L ≫
     (S.finite.support g cg).map (component S f cf K ((torPull S g).obj L))
-  let pf := fixedComponent (C := C) (E := E) (n := n) (hn := hn) f cf k (Pg.obj l)
-  let pg := fixedComponent (C := C) (E := E) (n := n) (hn := hn) g cg (F.obj k) l
+  let pf := fixedComponent (C := C) (E := E) (n := n) f cf k (Pg.obj l)
+  let pg := fixedComponent (C := C) (E := E) (n := n) g cg (F.obj k) l
   have hf := map_three_eq G (fixed_component_realization S f cf K ((torPull S g).obj L))
   have hg := split_map_tail G
     (fixed_component_realization S g cg ((S.finite.support f cf).obj K) L)

@@ -14,13 +14,15 @@ import Mathlib.CategoryTheory.Yoneda
 
 /-! # Objectwise trace splitting for rational scalar extension
 
-Source: Bhatt--Scholze, Proposition 6.8.14(2), Remark 6.8.15;
-finite-free trace coordinates.
-(blueprint: new-sf-rational-scalar-extension-counit-objectwise-split)
+The counit of the restriction--extension adjunction splits objectwise, via finite-free trace
+coordinates.
+
+## References
+
+* Bhatt--Scholze, *The pro-étale topology for schemes*, Proposition 6.8.14(2), Remark 6.8.15.
 -/
 @[expose] public section
 set_option autoImplicit false
-set_option linter.style.haveILetI false
 attribute [local irreducible] HasDerivedCategory.standard
   WeilConjectures.completedIntegralCoefficientSheafUnrestricted
 universe u v
@@ -112,13 +114,13 @@ private theorem integral_restriction_retract
           ((integralScalarExtension l E F ι W).obj K.obj) ⟶ K.obj,
         i ≫ p = 𝟙 K.obj := by
   classical
-  letI : HasSheafify (AlgebraicGeometry.Scheme.ProEt.topology W)
+  have : HasSheafify (AlgebraicGeometry.Scheme.ProEt.topology W)
       AddCommGrpCat.{u + 1} := integralCoefficientAbSheafify.{u, u} W
-  letI : (AlgebraicGeometry.Scheme.ProEt.topology W).WEqualsLocallyBijective
+  have : (AlgebraicGeometry.Scheme.ProEt.topology W).WEqualsLocallyBijective
       AddCommGrpCat.{u + 1} := integralCoefficientAbLocallyBijective.{u, u} W
-  letI : EssentiallySmall.{u + 1} W.ProEt := essentiallySmallSelf.{0} _
-  letI := ι.toAlgebra
-  haveI : FiniteDimensional E F := Module.Finite.right ℚ_[l] E F
+  have : EssentiallySmall.{u + 1} W.ProEt := essentiallySmallSelf.{0} _
+  let := ι.toAlgebra
+  have : FiniteDimensional E F := Module.Finite.right ℚ_[l] E F
   let d := Module.finrank E F
   have hd : 0 < d := Module.finrank_pos
   let j : Fin d := ⟨0, hd⟩
@@ -129,8 +131,8 @@ private theorem integral_restriction_retract
     · exact (integralCompletedScalarMap_existsUnique l E F ι W).exists.choose_spec
     · exact (completedCoefficientMap_existsUnique l E F ι W).exists.choose_spec
   let R := rationalScalarModuleRestriction l E F ι W
-  haveI : PreservesFiniteLimits R := (rationalScalarModuleRestriction_exact l E F ι W).1
-  haveI : PreservesFiniteColimits R := (rationalScalarModuleRestriction_exact l E F ι W).2
+  have : PreservesFiniteLimits R := (rationalScalarModuleRestriction_exact l E F ι W).1
+  have : PreservesFiniteColimits R := (rationalScalarModuleRestriction_exact l E F ι W).2
   let S := integralOrdinaryScalar l E F ι W
   obtain ⟨β⟩ := completedIntegralFiniteFree.{u, u} l E W F ι φ
     (integralCompletedScalarMap_projection l E F ι W)
@@ -155,7 +157,7 @@ private theorem integral_restriction_retract
         exact congrArg (fun k ↦ (SheafOfModules.restrictScalars _).map
           (eqToHom (integralOrdinaryScalar_obj l E F ι W M)) ≫ k)
           (SheafOfModules.scalarExtensionIso_naturality φ d β.symm f))
-  letI : PreservesFiniteLimits
+  have : PreservesFiniteLimits
       (finitePowerFunctor (A := integralTowerModules l E W) d) :=
     ⟨fun _ _ _ ↦ inferInstance⟩
   let δ := CategoryTheory.Functor.mapDerivedCategoryCompIso S R ≪≫
@@ -181,16 +183,7 @@ private theorem integral_restriction_retract
 
 /-- The counit of the restriction--extension adjunction is split at every rational
 E-object. The splitting is induced by a trace-dual basis of the finite separable
-coefficient extension and is the objectwise part of the conservativity argument.
-
-Proof: choose an E-basis of F and its trace-dual basis. On complete integral
-representatives, send an E-vector to the finite sum of the basis tensors with
-its dual-basis coefficients. The trace identity says that composing with the
-restriction--extension counit is the identity. Clear one common denominator in
-this finite sum, then pass through the finite-free completed comparison and the
-raw localization. The resulting localized morphism is the required section;
-its equation is preserved by the comparison isomorphisms.
-(blueprint: new-sf-rational-scalar-extension-counit-objectwise-split). -/
+coefficient extension. -/
 theorem rationalScalarExtension_counit_objectwise_split
     (l : ℕ) [Fact l.Prime]
     (E F : Type u) [Field E] [Algebra ℚ_[l] E] [FiniteDimensional ℚ_[l] E]

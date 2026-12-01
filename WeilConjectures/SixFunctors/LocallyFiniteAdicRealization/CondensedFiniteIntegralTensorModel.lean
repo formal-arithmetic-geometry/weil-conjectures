@@ -20,10 +20,19 @@ import WeilConjectures.AlgebraicGeometry.Condensed.CondensedFlatCoefficientCalcu
 
 /-! # An integral tensor presentation of a finite condensed model
 
-Source: Bhatt--Scholze, Proposition 6.8.14(2), with Lemma 6.8.2.
-(blueprint: lem-sf-condensed-finite-integral-tensor-model).
 Only one finite condensed coefficient model is considered here; no object descent
 from the algebraic closure or normalized functor is part of this assertion.
+
+## Implementation details
+
+The integral model is obtained from the essential surjectivity of finite-field continuous
+rational derived realization (integral lattices and finite Postnikov induction). The
+balanced tensor associator identifies extension to `PadicAlgCl` of the finite condensed
+realization with extension along `C.integralMap`.
+
+## References
+
+* [Bhatt--Scholze, Lemma 6.8.2, Lemma 6.8.13 and Proposition 6.8.14(2)]
 -/
 
 @[expose] public noncomputable section
@@ -33,7 +42,6 @@ set_option backward.isDefEq.respectTransparency.types true
 set_option genSizeOf false
 set_option genSizeOfSpec false
 set_option genInjectivity false
-set_option linter.all false
 
 attribute [local irreducible] HasDerivedCategory.standard
 
@@ -58,13 +66,14 @@ variable (l : ℕ) [Fact l.Prime] (X : Scheme.{u}) [IsCommMonObj (abRing l X)]
   (F : Type u) [Field F] [Algebra ℚ_[l] F] [FiniteDimensional ℚ_[l] F]
   (i : F →ₐ[ℚ_[l]] PadicAlgCl l) (C : CoefficientPresentation l X F i)
 
+omit [IsCommMonObj (abRing l X)] in
 private theorem rational_integral_projection (s : RationalModuleRealization l F X) (n : ℕ) :
     s.integralIso.hom ≫ continuousCoefficientReduction l F X n =
       pbcAdicProjection X (pbcIntegralDatum l F) n ≫ (s.finiteIso n).hom := by
   apply (cancel_epi (RationalModuleRealization.integralIso s).inv).mp
   simp only [← Category.assoc, Iso.inv_hom_id, Category.id_comp]
-  letI : TopologicalSpace (AlgebraicGeometry.Scheme.finiteCoefficientRing l F n) := ⊥
-  letI : DiscreteTopology (AlgebraicGeometry.Scheme.finiteCoefficientRing l F n) := ⟨rfl⟩
+  let _ : TopologicalSpace (AlgebraicGeometry.Scheme.finiteCoefficientRing l F n) := ⊥
+  have : DiscreteTopology (AlgebraicGeometry.Scheme.finiteCoefficientRing l F n) := ⟨rfl⟩
   apply Sheaf.hom_ext
   ext U a
   apply ContinuousMap.ext
@@ -140,7 +149,7 @@ private theorem rational_integral_square (s : RationalModuleRealization l F X) :
       (s.integralIso.hom ≫ s.inclusion) ≫ C.rationalInclusion := by
   rw [← rational_integral_comparison l X F i C s]
   simp only [CoefficientPresentation.integralMap, Category.assoc, Iso.hom_inv_id_assoc]
-  letI := coefficientExtensionNormedField l F
+  let _ := coefficientExtensionNormedField l F
   have heq : C.integralInclusion = s.inclusion := by
     apply Sheaf.hom_ext
     ext U a
@@ -246,7 +255,7 @@ private def section_tensor
       Functor.mapDerivedCategoryNatIso (ProEtale.CondensedRing.sectionModuleComapIso X a) ≪≫
       (Functor.mapDerivedCategoryCompIso ES.functor (pbcRestrict φ)).symm
   let α := ((mateEquiv adj (pbcDerivedScalarAdjunction φ)).symm
-    (TwoSquare.mk _ _ _ _ β.hom)).natTrans
+    (TwoSquare.mk _ _ _ _ β.hom))
   letI : IsIso α := isIso_inverseMate_of_equivalences adj
     (pbcDerivedScalarAdjunction φ) β
   exact (asIso α).symm
@@ -395,30 +404,6 @@ set_option synthInstance.maxSize 4096
 
 /-- A constructible complex over a finite condensed coefficient field has an integral
 model whose tensor extension is its native section-module presentation.
-
-Source: Bhatt--Scholze, Proposition 6.8.14(2), Lemma 6.8.13 and Lemma 6.8.2.
-(blueprint: lem-sf-condensed-finite-integral-tensor-model).
-
-Proof in words: use the canonical size transport on the given finite subextension E of
-PadicAlgCl; this is the same index E, with coefficient type Shrink E. Internal-module and
-section-module equivalences, together with the continuous-field local-freeness theorem,
-identify its bounded constructible category with the continuous rational coefficient
-category. Apply finite-field continuous rational derived realization, which is essentially
-surjective by the integral-lattice construction and finite Postnikov induction of
-Proposition 6.8.14(2). The raw rationalization has unchanged objects, so its preimage is an
-actual integral constructible complex L. The integral identity comparison transports L to
-sfIntegralConstructibleCategory. Its integral tensor formula and the normalized coefficient
-presentation identify its extension with the finite condensed realization. Compose with
-flat extension to PadicAlgCl. The balanced tensor associator identifies that composite with
-extension along C.integralMap: the associator sends b tensor (a tensor m) to ba tensor m.
-Finite residue maps determine the integral coefficient map by the inverse-limit property;
-the pointwise normalization determines its rational inclusion. Hence these are the given
-maps of C, rather than arbitrarily chosen ring identifications.
-The specified coefficient isomorphism in NativeEncoding and
-the exact section-module equivalence identify the other side with the displayed inverse
-encoding followed by sections. Thus the tensor associator gives the asserted isomorphism.
-This uses a finite-field model as input; descent of an arbitrary algebraic-closure object
-is separate. Zero complexes and the empty scheme use zero integral representatives.
 -/
 theorem condensedFinite_integralTensor_model
     (l : ℕ) [Fact l.Prime] (X : Scheme.{u}) [IsNoetherian X]
@@ -436,7 +421,7 @@ theorem condensedFinite_integralTensor_model
             ((ProEtale.derivedExtendScalarsToPadicAlgCl X l E).obj K.obj))) := by
   classical
   obtain ⟨p, hp, hprime⟩ := Nat.exists_infinite_primes (l + 1)
-  letI : Fact p.Prime := ⟨hprime⟩
+  have : Fact p.Prime := ⟨hprime⟩
   let D : FiniteFieldDatum.{u} :=
     { p := p, a := 1, q := p, prime := hprime, exponent_pos := le_refl 1,
       cardinality_eq := (pow_one p).symm, k₀ := ULift.{u} (ZMod p),

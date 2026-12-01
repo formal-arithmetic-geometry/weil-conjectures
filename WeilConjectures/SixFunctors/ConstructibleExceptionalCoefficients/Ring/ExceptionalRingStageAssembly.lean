@@ -19,6 +19,18 @@ import WeilConjectures.SixFunctors.ConstructibleExceptionalCoefficients.Integral
 
 This partial datum contains only finite and integral stages. Field-stage operations,
 localization comparisons and common-field comparisons are constructed separately.
+
+## Implementation details
+
+The literal scalar restrictions are chosen once for each endpoint, independently of the
+compactification. Finite stages restrict finite compact support and the finite exceptional
+functor to the full finite-Tor categories; the finite-operation bounds depend only on the
+compactification. Integral stages use strict-system transport and integral reconstruction with
+these uniform bounds, and the integral scalar-mate construction supplies the scalar data.
+
+## References
+
+* [Zheng, Lemma 5.22, Construction 5.25 and Proposition 5.24]
 -/
 
 @[expose] public noncomputable section
@@ -31,7 +43,6 @@ attribute [local irreducible] AlgebraicGeometry.Scheme.reductionDerivedChange
   AlgebraicGeometry.Scheme.completedAdicChange AlgebraicGeometry.Scheme.reductionChange
   CategoryTheory.Functor.leftAdjoint CategoryTheory.Functor.mapDerivedCategory
   CategoryTheory.Functor.rightDerivedFunctor CategoryTheory.presheafToSheaf
-set_option linter.style.haveILetI false
 set_option synthInstance.maxSize 4096
 set_option genInjectivity false
 set_option genSizeOf false
@@ -72,10 +83,10 @@ private theorem compExact {A B C : Type*} [Category* A] [Category* B] [Category*
     letI := sG
     letI := compShift F G sF sG
     (F ⋙ G).IsTriangulated := by
-  letI := sF
-  letI := sG
-  letI := hF
-  letI := hG
+  let := sF
+  let := sG
+  let := hF
+  let := hG
   infer_instance
 
 private theorem finiteOperation (D : FiniteFieldDatum.{max u v}) (hl : l ≠ D.p)
@@ -101,25 +112,25 @@ private theorem finiteOperation (D : FiniteFieldDatum.{max u v}) (hl : l ≠ D.p
   | succ m =>
     let n : ℕ+ := ⟨m + 1, Nat.succ_pos m⟩
     change ∃ A : Operation.{u, v} l Ω X Y (.finite E n), _
-    letI : (finiteTorConstructible l E.carrier n n.pos X).IsTriangulated :=
+    have : (finiteTorConstructible l E.carrier n n.pos X).IsTriangulated :=
       finiteTriangulated l E n X
-    letI : (finiteTorConstructible l E.carrier n n.pos Y).IsTriangulated :=
+    have : (finiteTorConstructible l E.carrier n n.pos Y).IsTriangulated :=
       finiteTriangulated l E n Y
-    letI := constructionInclusionShift.{u, v} l Ω X (.finite E n)
-    letI := constructionInclusionShift.{u, v} l Ω Y (.finite E n)
-    letI : (RingStage.inclusion.{u, v} l Ω X (.finite E n)).Full :=
+    let := constructionInclusionShift.{u, v} l Ω X (.finite E n)
+    let := constructionInclusionShift.{u, v} l Ω Y (.finite E n)
+    have : (RingStage.inclusion.{u, v} l Ω X (.finite E n)).Full :=
       (ringFullyFaithful.{u, v} l Ω X (.finite E n)).full
-    letI : (RingStage.inclusion.{u, v} l Ω X (.finite E n)).Faithful :=
+    have : (RingStage.inclusion.{u, v} l Ω X (.finite E n)).Faithful :=
       (ringFullyFaithful.{u, v} l Ω X (.finite E n)).faithful
-    letI : (RingStage.inclusion.{u, v} l Ω X (.finite E n)).IsTriangulated :=
+    have : (RingStage.inclusion.{u, v} l Ω X (.finite E n)).IsTriangulated :=
       ⟨fun _ hT ↦ hT⟩
-    letI : (RingStage.inclusion.{u, v} l Ω Y (.finite E n)).Full :=
+    have : (RingStage.inclusion.{u, v} l Ω Y (.finite E n)).Full :=
       (ringFullyFaithful.{u, v} l Ω Y (.finite E n)).full
-    letI : (RingStage.inclusion.{u, v} l Ω Y (.finite E n)).Faithful :=
+    have : (RingStage.inclusion.{u, v} l Ω Y (.finite E n)).Faithful :=
       (ringFullyFaithful.{u, v} l Ω Y (.finite E n)).faithful
-    letI : (RingStage.inclusion.{u, v} l Ω Y (.finite E n)).IsTriangulated :=
+    have : (RingStage.inclusion.{u, v} l Ω Y (.finite E n)).IsTriangulated :=
       ⟨fun _ hT ↦ hT⟩
-    letI := PurCompactSupport.imageCommShift
+    let := PurCompactSupport.imageCommShift
       (PurCompactSupport.finite l E.carrier n n.pos) c
     obtain ⟨d, hd⟩ := exists_topologicalKrullDim_le (c.g ≫ (Y ↘ Spec (.of D.k)))
     obtain ⟨_, _, h⟩ := exists_sfFiniteExceptionalOperations D l hl f c d hd
@@ -127,7 +138,7 @@ private theorem finiteOperation (D : FiniteFieldDatum.{max u v}) (hl : l ≠ D.p
     let F : C.{u, v} l Ω X (.finite E n) ⥤ C.{u, v} l Ω Y (.finite E n) := F₀
     let G : C.{u, v} l Ω Y (.finite E n) ⥤ C.{u, v} l Ω X (.finite E n) := G₀
     let adj : F ⊣ G := adj₀
-    letI : F.Additive := hFadd
+    have : F.Additive := hFadd
     let r : F ⋙ RingStage.inclusion.{u, v} l Ω Y (.finite E n) ≅
         RingStage.inclusion.{u, v} l Ω X (.finite E n) ⋙
           PurCompactSupport.image (PurCompactSupport.finite l E.carrier n n.pos) c :=
@@ -138,12 +149,12 @@ private theorem finiteOperation (D : FiniteFieldDatum.{max u v}) (hl : l ≠ D.p
             proEtaleRingModules_hasDerivedCategory, sfAmbientCompactSupportCandidate,
             sfIntrinsicCompactSupport] at e ⊢
           exact e)
-    letI : (RingStage.inclusion.{u, v} l Ω X (.finite E n) ⋙
+    let : (RingStage.inclusion.{u, v} l Ω X (.finite E n) ⋙
         PurCompactSupport.image (PurCompactSupport.finite l E.carrier n n.pos) c).CommShift ℤ := by
       exact compShift _ _ (constructionInclusionShift.{u, v} l Ω X (.finite E n))
         (PurCompactSupport.imageCommShift (PurCompactSupport.finite l E.carrier n n.pos) c)
-    letI : F.CommShift ℤ := Functor.CommShift.ofComp r ℤ
-    letI : r.hom.CommShift ℤ := Functor.CommShift.ofComp_compatibility r ℤ
+    let : F.CommShift ℤ := Functor.CommShift.ofComp r ℤ
+    let : r.hom.CommShift ℤ := Functor.CommShift.ofComp_compatibility r ℤ
     have ht : (RingStage.inclusion.{u, v} l Ω X (.finite E n) ⋙
         PurCompactSupport.image (PurCompactSupport.finite l E.carrier n n.pos) c).IsTriangulated :=
       by
@@ -154,10 +165,10 @@ private theorem finiteOperation (D : FiniteFieldDatum.{max u v}) (hl : l ≠ D.p
         exact compExact _ _ (constructionInclusionShift.{u, v} l Ω X (.finite E n))
           (PurCompactSupport.imageCommShift (PurCompactSupport.finite l E.carrier n n.pos) c)
           inferInstance hj
-    letI : F.IsTriangulated := (Functor.isTriangulated_iff_comp_right r).mpr ht
-    letI := adj.rightAdjointCommShift ℤ
-    letI := adj.commShift_of_leftAdjoint ℤ
-    letI := adj.right_adjoint_additive
+    have : F.IsTriangulated := (Functor.isTriangulated_iff_comp_right r).mpr ht
+    let := adj.rightAdjointCommShift ℤ
+    let := adj.commShift_of_leftAdjoint ℤ
+    have := adj.right_adjoint_additive
     refine ⟨{
       F := F
       G := G
@@ -166,7 +177,7 @@ private theorem finiteOperation (D : FiniteFieldDatum.{max u v}) (hl : l ≠ D.p
       rightExact := adj.isTriangulated_rightAdjoint
       unitShift := inferInstance
       counitShift := inferInstance }, r, ?_, inferInstance⟩
-    letI := c.hasCompactification
+    let := c.hasCompactification
     let Λ := ULift.{max u v + 1} (Padic.coefficientExtensionRing l E.carrier n)
     let rc :
         (Etale.rightDerivedLowerShriekOfCompactification (ModuleCat Λ) c).rightAdjoint ≅
@@ -239,29 +250,29 @@ private theorem integralOperation (D : FiniteFieldDatum.{max u v}) (hl : l ≠ D
          letI := constructionInclusionShift.{u, v} l Ω Y (.integral E)
          r.hom.CommShift ℤ) := by
   classical
-  haveI := integralTriangulated l E X
-  haveI := integralTriangulated l E Y
-  letI := constructionInclusionShift.{u, v} l Ω X (.integral E)
-  letI := constructionInclusionShift.{u, v} l Ω Y (.integral E)
-  letI : (RingStage.inclusion.{u, v} l Ω X (.integral E)).Full :=
+  have := integralTriangulated l E X
+  have := integralTriangulated l E Y
+  let := constructionInclusionShift.{u, v} l Ω X (.integral E)
+  let := constructionInclusionShift.{u, v} l Ω Y (.integral E)
+  have : (RingStage.inclusion.{u, v} l Ω X (.integral E)).Full :=
     (ringFullyFaithful.{u, v} l Ω X (.integral E)).full
-  letI : (RingStage.inclusion.{u, v} l Ω X (.integral E)).Faithful :=
+  have : (RingStage.inclusion.{u, v} l Ω X (.integral E)).Faithful :=
     (ringFullyFaithful.{u, v} l Ω X (.integral E)).faithful
-  letI : (RingStage.inclusion.{u, v} l Ω X (.integral E)).IsTriangulated :=
+  have : (RingStage.inclusion.{u, v} l Ω X (.integral E)).IsTriangulated :=
     ⟨fun _ hT ↦ hT⟩
-  letI : (RingStage.inclusion.{u, v} l Ω Y (.integral E)).Full :=
+  have : (RingStage.inclusion.{u, v} l Ω Y (.integral E)).Full :=
     (ringFullyFaithful.{u, v} l Ω Y (.integral E)).full
-  letI : (RingStage.inclusion.{u, v} l Ω Y (.integral E)).Faithful :=
+  have : (RingStage.inclusion.{u, v} l Ω Y (.integral E)).Faithful :=
     (ringFullyFaithful.{u, v} l Ω Y (.integral E)).faithful
-  letI : (RingStage.inclusion.{u, v} l Ω Y (.integral E)).IsTriangulated :=
+  have : (RingStage.inclusion.{u, v} l Ω Y (.integral E)).IsTriangulated :=
     ⟨fun _ hT ↦ hT⟩
-  letI := PurCompactSupport.imageCommShift (PurCompactSupport.completed l E.carrier) c
+  let := PurCompactSupport.imageCommShift (PurCompactSupport.completed l E.carrier) c
   obtain ⟨hpres, hadj⟩ := exists_integral_support_adjoint l D hl f c E
   let F : C.{u, v} l Ω X (.integral E) ⥤ C.{u, v} l Ω Y (.integral E) :=
     (finiteTorConstructibleIntegral l E.carrier Y).lift
     (RingStage.inclusion.{u, v} l Ω X (.integral E) ⋙
       PurCompactSupport.image (PurCompactSupport.completed l E.carrier) c) hpres
-  letI : F.IsLeftAdjoint := hadj
+  have : F.IsLeftAdjoint := hadj
   let G := F.rightAdjoint
   let adj : F ⊣ G := Adjunction.ofIsLeftAdjoint F
   let r : F ⋙ RingStage.inclusion.{u, v} l Ω Y (.integral E) ≅
@@ -270,12 +281,12 @@ private theorem integralOperation (D : FiniteFieldDatum.{max u v}) (hl : l ≠ D
     (finiteTorConstructibleIntegral l E.carrier Y).liftCompιIso
     (RingStage.inclusion.{u, v} l Ω X (.integral E) ⋙
       PurCompactSupport.image (PurCompactSupport.completed l E.carrier) c) hpres
-  letI : (RingStage.inclusion.{u, v} l Ω X (.integral E) ⋙
+  let : (RingStage.inclusion.{u, v} l Ω X (.integral E) ⋙
       PurCompactSupport.image (PurCompactSupport.completed l E.carrier) c).CommShift ℤ := by
     exact compShift _ _ (constructionInclusionShift.{u, v} l Ω X (.integral E))
       (PurCompactSupport.imageCommShift (PurCompactSupport.completed l E.carrier) c)
-  letI : F.CommShift ℤ := Functor.CommShift.ofComp r ℤ
-  letI : r.hom.CommShift ℤ := Functor.CommShift.ofComp_compatibility r ℤ
+  let : F.CommShift ℤ := Functor.CommShift.ofComp r ℤ
+  let : r.hom.CommShift ℤ := Functor.CommShift.ofComp_compatibility r ℤ
   have ht : (RingStage.inclusion.{u, v} l Ω X (.integral E) ⋙
       PurCompactSupport.image (PurCompactSupport.completed l E.carrier) c).IsTriangulated := by
     have hj :
@@ -285,10 +296,10 @@ private theorem integralOperation (D : FiniteFieldDatum.{max u v}) (hl : l ≠ D
     exact compExact _ _ (constructionInclusionShift.{u, v} l Ω X (.integral E))
       (PurCompactSupport.imageCommShift (PurCompactSupport.completed l E.carrier) c)
       inferInstance hj
-  letI : F.IsTriangulated := (Functor.isTriangulated_iff_comp_right r).mpr ht
-  letI := adj.rightAdjointCommShift ℤ
-  letI := adj.commShift_of_leftAdjoint ℤ
-  letI := adj.right_adjoint_additive
+  have : F.IsTriangulated := (Functor.isTriangulated_iff_comp_right r).mpr ht
+  let := adj.rightAdjointCommShift ℤ
+  let := adj.commShift_of_leftAdjoint ℤ
+  have := adj.right_adjoint_additive
   let eambient :
       (F ⋙ PurCompactSupport.finiteTorIntegralInclusion l E.carrier Y) ⋙
         (sfIntegralConstructible l E.carrier Y).ι ≅
@@ -318,34 +329,8 @@ private theorem integralOperation (D : FiniteFieldDatum.{max u v}) (hl : l ≠ D
   intro K
   exact congr_app (ff.map_preimage eambient.hom) K
 
-/-- Construct the finite and integral stages, without any field-stage adjunction.
-Source: Zheng, Lemma 5.22, Construction 5.25 and Proposition 5.24; coefficient
-construction steps 1--4 (blueprint: lem-sf-ring-stage-assembly).
-
-Proof: choose the literal scalar restrictions once for each endpoint, independently of
-compactification. Restrict finite compact support and the specified finite exceptional
-functor to the actual full finite-Tor categories. Transport the ordinary etale adjunction
-through the site comparison and give its right functor the adjoint shift structure.
-Choose the finite realization and its inverse image of the canonical proper/open scalar
-map; the counit transpose is invertible even for a nonflat quotient. The finite-operation
-bounds depend only on the compactification, not the coefficient level.
-
-Apply strict-system transport before taking evaluations, and integral reconstruction to
-its normalized finite-Tor outputs with these uniform bounds. Transport the adjunction,
-unit and counit through the reconstruction equivalence. The canonical ambient proper/open
-realization and its published tower realization give left and integralLeft with exactly
-the displayed normalization. Their inherited shifts give leftShift.
-
-Apply the integral scalar-mate construction with these transported adjunctions and the
-same ambient realizations. For finite targets use the literal ambient derived extension;
-for completed integral extensions use the published strict-tower scalar functor. Ramified
-cofinality gives the required generator comparisons. The scalar-only assertion includes
-the normalized tensor unitor. Transport the tensor associator through the full inclusion
-to prove scalarComposition.
-All endpoint scalar choices are the fixed restrictions, so they are shared by every
-compactification. Repeat for each compactification; this assertion includes no rational
-localization and no common-field descent. Empty source uses zero operations and positive
-coefficient levels include the residue level. -/
+/-- Construct the finite and integral stages, without any field-stage adjunction, rational
+localization or common-field descent. -/
 theorem exists_ring_stage_assembly (D : FiniteFieldDatum.{max u v}) (hl : l ≠ D.p)
     {X Y : Scheme.{max u v}} (f : X ⟶ Y)
     [X.Over (Spec (.of D.k))] [Y.Over (Spec (.of D.k))]
