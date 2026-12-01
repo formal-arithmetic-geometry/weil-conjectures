@@ -114,9 +114,11 @@ variable {X Z Z₁ Y : Over (Spec (.of k))}
 
 include ℓ k
 
+/-- The identity comparison for bounded constructible proper direct image. -/
 noncomputable def boundedConstructibleLowerStarOfIsProperId :=
   boundedConstructibleLowerStarId ℓ X
 
+/-- The canonical comparison between compactifications related by a proper refinement. -/
 noncomputable def boundedConstructibleLowerShriekRefinementIsoOfIsProper
     (sq : IsPullback (𝟙 X) i i₁ h)
     {p₁ : Z₁ ⟶ Y} {p : Z ⟶ Y} (wp : h ≫ p₁ = p)
