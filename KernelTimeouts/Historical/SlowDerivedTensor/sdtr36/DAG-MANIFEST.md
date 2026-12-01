@@ -1,0 +1,11 @@
+# Round 36 lossless capture manifest
+
+**[K36]** The original root is `LEAN_DEFEQ_MPRWE_ROOT=540` using the observational Lean v4.35.0 binary. The run was `Kernel.isDefEq` on the original Direct proof's inferred and stored Types. It ended true with 8,090,168 calls; full-DAG instrumentation took 239.358 s. [Probe](data/r36-kernel-root.lean), [result](data/root-dag.out), [instrumentation summary](data/root-dag.err).
+
+**[K36]** The full archive contains `data/dag-nodes.zst.part-*`, `data/dag-events.zst.part-*`, and `data/lineage.zst.part-*`. Parts are 4,800,000 bytes or smaller. `CAPTURE-SHA256.tsv` records every part and every archived reduced raw Expr; `REDUCED-SHA256.tsv` records the copied repository subset. The repository contains only the reduced raw Expr captures and probes. [Archive checksums](CAPTURE-SHA256.tsv), [reduced checksums](REDUCED-SHA256.tsv).
+
+**[K36,H35]** SHA256 of the uncompressed fresh node stream is `e0cbfcf5b6e487e31dbdf69d1723657e3f876ef07613f9966ef0b1e89250df2f`; event stream `bb692caaa2113b79ab5750106707bf2857ebf9dc0b907c30ffc4fabccd069111`; lineage `9d1025d0ae0143b37ffefb9d47c806a46f8c62bc0ac60d5d3b3e21b39715bd06`. Node/event hashes equal the round-35 root-540 capture, establishing byte identity of that event graph. [Historical manifest](../sdtr35/DAG-MANIFEST.md), [fresh DAG result](data/root-dag.out).
+
+**[K36]** From the archive root, reconstruct each full stream with `cat data/dag-nodes.zst.part-* | zstd -dc`, likewise for `dag-events` and `lineage`. The event stream keys root/call/parent/event IDs, operation and before/after node IDs; the node stream stores the exact Exprs. These are original-root events, distinct from the readable Meta extraction in `data/r36-*-source-mk.raw.zst`. [Field probe](data/r36-field-open.lean), [field log](data/field-open.out).
+
+**[L36]** The lineage scan covered every one of 8,090,168 compared operand pairs and 5,757,257 comparison-level results. Canonical K counts were zero in both classes. Inner reductions and inferred-type returns were scanned separately; a canonical head in those classes is not a paired source-operand divergence. [Root analysis](../EXPERIMENTS-SDT-R36D.md), [lineage archive checksums](CAPTURE-SHA256.tsv).
