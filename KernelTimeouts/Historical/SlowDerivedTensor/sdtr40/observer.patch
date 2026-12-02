@@ -1,0 +1,66 @@
+--- sdtr39/bridge-source.lean
++++ sdtr40/bridge-baseline-trace.lean
+@@ -32,6 +32,12 @@
+ 
+ namespace DerivedCategory
+ 
++set_option trace.Elab.command true
++set_option trace.Meta.synthInstance true
++set_option trace.Meta.isDefEq.assign true
++set_option trace.Elab.postpone true
++set_option trace.Elab.resume true
++
+ variable [Qh.HasDerivedMonoidalCategory (HomotopyCategory.quasiIso C (ComplexShape.up ℤ))]
+ 
+ noncomputable instance instMonoidalCategory : MonoidalCategory (DerivedCategory C) :=
+@@ -52,6 +58,12 @@
+     (HomotopyCategory.quasiIso C (ComplexShape.up ℤ))
+     (HomotopyCategory.quasiIso C (ComplexShape.up ℤ)))
+ 
++set_option trace.Elab.command false
++set_option trace.Meta.synthInstance false
++set_option trace.Meta.isDefEq.assign false
++set_option trace.Elab.postpone false
++set_option trace.Elab.resume false
++
+ noncomputable instance instLaxMonoidalQ : (Q (C := C)).LaxMonoidal :=
+   Functor.LaxMonoidal.ofIso (quotientCompQhIso C)
+ 
+--- sdtr39/adapter-source.lean
++++ sdtr40/adapter-baseline-trace.lean
+@@ -26,6 +26,12 @@
+ 
+ namespace DerivedCategory
+ 
++set_option trace.Elab.command true
++set_option trace.Meta.synthInstance true
++set_option trace.Meta.isDefEq.assign true
++set_option trace.Elab.postpone true
++set_option trace.Elab.resume true
++
+ variable (C : Type u) [Category.{v} C] [Abelian C] [IsGrothendieckAbelian.{w} C]
+ 
+ local instance : HasColimitsOfSize.{0, 0} C := hasColimitsOfSizeShrink C
+@@ -47,10 +53,22 @@
+     (Functor.LaxMonoidal.μNatTrans Qh) (HomotopyCategory.quasiIso C (ComplexShape.up ℤ))
+       (HomotopyCategory.quasiIso C (ComplexShape.up ℤ)) := inferInstance
+ 
++set_option trace.Elab.command false
++set_option trace.Meta.synthInstance false
++set_option trace.Meta.isDefEq.assign false
++set_option trace.Elab.postpone false
++set_option trace.Elab.resume false
++
+ noncomputable instance laxMonoidalQh : (Qh (C := C)).LaxMonoidal := inferInstance
+ 
+ end
+ 
++set_option trace.Elab.command false
++set_option trace.Meta.synthInstance false
++set_option trace.Meta.isDefEq.assign false
++set_option trace.Elab.postpone false
++set_option trace.Elab.resume false
++
+ variable [MonoidalCategory C] [MonoidalClosed C] [MonoidalPreadditive C] [BraidedCategory C]
+ 
+ /-- If `C` is braided and has functorial flat resolutions, K-flat complexes form a left

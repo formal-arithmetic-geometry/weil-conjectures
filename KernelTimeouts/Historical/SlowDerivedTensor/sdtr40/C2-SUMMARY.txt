@@ -1,0 +1,41 @@
+All controls are disposable copies at their original module positions. Fixed Exprs
+are loaded from the baseline OLean, transported by binder substitution, and
+injected with Term.elabToSyntax. The selected argument is never synthesized anew.
+
+Bridge, baseline exact fixed application, full proposition elaboration and
+temporary Kernel declaration check pass for target-D, mu-K, mu-D, mu-both.
+Every resulting target D, mu D, source K, mu K, and binder K Expr equals the
+corresponding bridge baseline Expr. See bridge-c2-kernel.trace.zst.
+
+Adapter, baseline exact fixed application, compiled at original module path:
+target-D, mu-K, mu-D, mu-both all pass temporary Kernel declaration check;
+all five final instance occurrences equal the corresponding adapter baseline
+Expr. The module path is necessary because the local HasColimitsOfSize
+support declaration's generated name depends on the source filename.
+
+Adapter, transported application from actual bridge proof argument:
+left-target-D passes Kernel check; target D and mu D equal transported left D,
+while binder/source/mu K remain shortcut and equal adapter baseline.
+left-mu-K passes Kernel check; mu K and source tensor K equal transported left
+K, while binder K remains shortcut and D occurrences remain wrapper baseline.
+left-mu-D passes Kernel check; mu D equals transported left D, while target D
+remains wrapper baseline and K occurrences remain shortcut. Thus target D
+and mu D differ structurally in this control, though the full proposition is
+well typed and Kernel checked. See adapter-c2-module.trace.zst.
+
+Bridge class-binder exact K and adapter class-binder exact K: full module
+compilation passes; final Type and value Expr equal each corresponding
+baseline. See bridge-class.trace.zst and adapter-class.trace.zst.
+
+Adapter class-binder transported canonical K: inapplicable at original site.
+The first error is unknown `DerivedCategory.monoidalCategoryOfMonoidalClosedBraidedCategory._proof_3`,
+which appears in the transported K but is declared only later in the module.
+Later diagnostics are cascading errors. This is not a successful single-factor
+control. See adapter-class-other-final.out.zst.
+
+Reverse cross-side K and wrapper D at bridge original site: inapplicable;
+the two declarations are absent there. See bridge-availability.out.
+
+The inferred source tensor has no independent source-syntax argument in the
+original proposition. Standalone C1 `curriedTensor K` is counterfactual and
+does not create a C2 source-site control.
