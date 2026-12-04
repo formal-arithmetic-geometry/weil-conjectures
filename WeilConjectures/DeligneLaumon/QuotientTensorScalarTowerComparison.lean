@@ -197,7 +197,7 @@ attribute [local implicit_reducible] completedIntegralCommRingSheafUnrestricted
   completedIntegralCommRingProjectionUnrestricted integralCoefficientSheaf
   integralCoefficientCommRingSheaf
 attribute [local irreducible] completedIntegralCoefficientSheafUnrestricted
-  IntegralOnSlice.reductionWitness IntegralOnSlice.reduction
+  IntegralOnSlice.reduction
 private theorem iso_square_of_inverse
     {D : Type*} [Category* D] {X Y X' Y' : D}
     (a : X ≅ X') (b : Y ≅ Y') (f : X ⟶ Y) (g : X' ⟶ Y')

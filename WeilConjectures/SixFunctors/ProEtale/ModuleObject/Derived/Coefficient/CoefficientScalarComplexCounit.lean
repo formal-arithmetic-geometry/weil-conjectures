@@ -46,8 +46,7 @@ attribute [local irreducible] DerivedCategory.monoidalClosed CategoryTheory.Mod.
   ModuleRingedComparison.totalComparison ModuleRingedComparison.ordinaryTensorComparison
   Localization.Monoidal.tensorBifunctor
 
--- Keep the section instances as hypotheses of the public alias of this statement.
-set_option linter.unusedSectionVars false in
+omit [∀ Z : Scheme.{u}, HasDerivedCategory.{u + 1} (ModuleRingedComparison.modules S Z)] in
 /-- The fixed scalar complex comparison is the derived counit. -/
 private theorem coefficientScalarTensor_complexCounit_private (Z : Scheme.{u})
     (K : CochainComplex (ModuleRingedComparison.internalModules R Z) ℤ) :

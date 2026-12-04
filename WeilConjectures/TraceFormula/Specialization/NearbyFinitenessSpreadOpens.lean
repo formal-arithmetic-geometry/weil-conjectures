@@ -64,6 +64,7 @@ theorem boundedConstructible_upperStar_nearbyCycles_of_opens {P Y : Scheme.{u}}
 
 variable [IsSepClosed k'] [Fact (ringChar k').Prime] [Fact (ringChar k' ≠ ℓ)]
 
+omit [Fact (ringChar k').Prime] in
 /-- **Deligne's criterion through a compactification, with the local input on open models**
 (SGA 4½, [Th. finitude], proof of 3.2): let `q : T ⟶ S` factor as an open immersion
 `j : T ⟶ P` followed by a proper `p : P ⟶ S`, and `B` be bounded constructible on `T`. Suppose

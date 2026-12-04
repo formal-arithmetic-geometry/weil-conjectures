@@ -485,6 +485,7 @@ lemma traitPointSpecialization_map_hom [IsSepClosed k']
       ((traitModelOfPoint ε).nearbyCycles (Profinite.padicAlgClRingObj ℓ)).map f.hom :=
   rfl
 
+omit [Fact (ringChar F).Prime] in
 /-- The lift of `pushforwardExchange_app_comp_map_specialIdExchange_of_eq` to bounded
 constructible complexes, for an arbitrary ambient base change morphism `bc` whose restriction is
 written as `NearbyCyclesModel.liftExchange`: kept abstract in `bc`, so that elaboration and the
@@ -596,6 +597,7 @@ private lemma pushforwardExchange_app_comp_map_rebaseExchange_app_aux
     ebc, boundedConstructibleLowerStar_map_hom, hx, hw, eρ, hu]
   exact hbc
 
+omit [Fact (ringChar F).Prime] in
 /-- **Re-basing and the proper exchanges** on bounded constructible complexes: the proper exchange
 `χ_F` of `M` over `F` followed by the re-basing exchange is the exchange `β` of the trait,
 followed by the nearby cycles of the base change morphism `ι^* Ra_* ⟶ Ra_{η*} π^*` and the

@@ -53,11 +53,13 @@ noncomputable abbrev sfRationalConstructibleCategory (l : ℕ) [Fact l.Prime]
     (sfIntegralConstructibleCategory l E Y)
     (Padic.coefficientExtensionUniformizer l E)
 
--- The statement is only given by the body (no explicit type), so this stays a `def`.
-set_option linter.defProp false in
 /-- The recorded raw scalar-localization theorem supplies precisely the induced shift
 and image triangles, with exact localization and no new objects. -/
-noncomputable def sfRationalTriangulationDatum :=
+theorem sfRationalTriangulationDatum :
+    type_of% (ScalarLocalization.exists_triangulated_scalarLocalization
+      (Padic.coefficientExtensionIntegers l E)
+      (sfIntegralConstructibleCategory l E Y)
+      (Padic.coefficientExtensionUniformizer l E)) :=
   ScalarLocalization.exists_triangulated_scalarLocalization
     (Padic.coefficientExtensionIntegers l E)
     (sfIntegralConstructibleCategory l E Y)

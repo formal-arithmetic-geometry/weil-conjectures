@@ -39,6 +39,7 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).
   [Fact (ringChar k ≠ ℓ)] (X : Over (Spec (.of k))) [LocallyOfFiniteType X.hom]
   [QuasiCompact X.hom] [IsSeparated X.hom]
 
+omit [Fact (ringChar k).Prime] in
 /-- **Change of coefficients for internal Hom.** On a separated `k`-scheme of finite type `X`, the
 comparison `T RHom(A, B) ⟶ RHom(T A, T B)` for the extension of scalars `T` along `Λ ⟶ Λ'` is an
 isomorphism for all bounded constructible `A` and `B` when `Λ ⟶ Λ'` is

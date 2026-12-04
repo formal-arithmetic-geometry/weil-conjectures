@@ -72,6 +72,4 @@ private noncomputable def rawComparison
 
 namespace WeilConjectures
 
-attribute [local irreducible] sfRationalTriangulationDatum
-
 end WeilConjectures

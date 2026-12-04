@@ -250,6 +250,8 @@ set_option hygiene false in
 local notation "𝐐" => Profinite.padicAlgClRingObj.{u} ℓ
 
 include hαM hαN in
+omit [Fact (ringChar k₁).Prime] [Fact (ringChar k₁').Prime] [Fact (ringChar k₂).Prime]
+  [Fact (ringChar k₂').Prime] in
 /-- `NearbyCyclesModel.Hom.boundedConstructiblePushforwardExchange_slice_app` for arbitrary ambient
 base change morphisms `bc₁`, `bc₂` satisfying the ambient identity, restricted to bounded
 constructible complexes by `NearbyCyclesModel.liftExchange`. -/
@@ -300,6 +302,8 @@ private lemma boundedConstructiblePushforwardExchange_slice_app_aux
   transport_exact key K.obj
 
 include htot hgen hαM hαN in
+omit [Fact (ringChar k₁).Prime] [Fact (ringChar k₁').Prime] [Fact (ringChar k₂).Prime]
+  [Fact (ringChar k₂').Prime] in
 /-- **The pushforward exchanges and slicing**: for morphisms of models `φ : N ⟶ M`,
 `φ'' : N'' ⟶ M''`, `s_M : M'' ⟶ M` and `s_N : N'' ⟶ N` with `s_N ≫ φ = φ'' ≫ s_M`, and the
 pullback exchanges `α_M`, `α_N` of `s_M`, `s_N` on bounded constructible complexes,
@@ -326,6 +330,8 @@ theorem Hom.boundedConstructiblePushforwardExchange_slice_app
   cast_proofs key
 
 include htot hgen hαM hαN in
+omit [Fact (ringChar k₁).Prime] [Fact (ringChar k₁').Prime] [Fact (ringChar k₂).Prime]
+  [Fact (ringChar k₂').Prime] in
 /-- The square of `NearbyCyclesModel.Hom.boundedConstructiblePushforwardExchange_slice_app` with
 the invertible proper exchanges and base change morphisms inverted. -/
 lemma Hom.boundedConstructiblePushforwardExchange_slice_inv_app

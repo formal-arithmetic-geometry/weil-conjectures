@@ -39,7 +39,7 @@ attribute [-instance] CategoryTheory.GrothendieckTopology.hasSheafify_of_essenti
 universe t u w
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry AlgebraicGeometry.Scheme
 namespace WeilConjectures.IntegralOnSlice
-attribute [local irreducible] ordinaryPull reductionWitness
+attribute [local irreducible] ordinaryPull
 
 section Assembly
 variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]

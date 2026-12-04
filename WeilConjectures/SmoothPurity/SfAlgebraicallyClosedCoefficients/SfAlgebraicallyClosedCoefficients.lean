@@ -225,7 +225,7 @@ private theorem pairShift_additive
 
 end PairShiftNormalization
 
-attribute [local irreducible] ScalarLocalization.category sfRationalTriangulationDatum
+attribute [local irreducible] ScalarLocalization.category
 
 open AlgebraicallyClosedCoefficients (Index Coefficient coefficientInclusion
   coefficientInclusion_laws)

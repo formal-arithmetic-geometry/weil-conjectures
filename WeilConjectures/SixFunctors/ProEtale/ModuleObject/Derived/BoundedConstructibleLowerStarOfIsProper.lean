@@ -103,6 +103,7 @@ noncomputable def boundedConstructibleLowerStarOfIsProperCompatibility :
       (boundedConstructible _).ι ⋙ R((p.left)_*⟦Profinite.padicAlgClRingObj ℓ⟧) :=
   ObjectProperty.liftCompιIso _ _ _
 
+omit [Fact (ringChar k).Prime] in
 /-- The proper-only functor is the general one restricted to proper morphisms: both are the lift
 of `R((p)_*⟦ℚ̲̄_ℓ⟧)` to `Dᵇc` (`ℚ̄_ℓ`-coefficient). -/
 @[simp]
@@ -195,6 +196,7 @@ noncomputable def boundedConstructibleLowerStarOfIsProperCompatibility :
       (boundedConstructible _).ι ⋙ R((p.left)_*⟦Profinite.continuousMapRingObj E⟧) :=
   ObjectProperty.liftCompιIso _ _ _
 
+omit [Fact (ringChar k).Prime] in
 /-- The proper-only functor is the general one restricted to proper morphisms (`E`-coefficient). -/
 @[simp]
 lemma boundedConstructibleLowerStarOfIsProper_eq :
@@ -280,6 +282,7 @@ noncomputable def boundedConstructibleLowerStarOfIsProperCompatibility :
       (boundedConstructible _).ι ⋙ R((p.left)_*⟦Profinite.padicIntegersRingObj ℓ E⟧) :=
   ObjectProperty.liftCompιIso _ _ _
 
+omit [Fact (ringChar k).Prime] in
 /-- The proper-only functor is the general one restricted to proper morphisms
 (`𝒪_E`-coefficient). -/
 @[simp]

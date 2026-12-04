@@ -162,6 +162,7 @@ private theorem rawHomTower
   rw [hs]
   exact specifiedHomScalarRational_tower l E L ι W P M j
 
+omit [IsAlgClosure (Padic l) Ω] in
 /-- The specified rational Hom comparison respects two successive coefficient extensions
 `E ≤ L ≤ M`: it is compatible with the coefficient-stage associator and the pair associator. -/
 theorem rationalHomComparison_tower {E L M : Index l Ω} (h : E ≤ L) (k : L ≤ M)

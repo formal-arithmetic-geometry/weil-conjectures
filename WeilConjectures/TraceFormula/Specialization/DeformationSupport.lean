@@ -77,6 +77,7 @@ variable [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] [LocallyOfFiniteT
   [QuasiCompact X.hom] [IsSeparated X.hom] [LocallyOfFiniteType Z.hom] [QuasiCompact Z.hom]
   [IsSeparated Z.hom]
 
+omit [Fact (ringChar k).Prime] in
 /-- **Nearby cycles of the deformation kill complexes supported away from `I`**: for a closed
 immersion `g : Z ⟶ X` with `g⁻¹ I = 𝒪_Z`, `Ψ_X(Rg_* M) ≅ Rg'_* Ψ_Z(M) = 0`, by proper base change
 for nearby cycles, the special fibre of the deformation of `Z` along `g⁻¹ I` being empty. -/
@@ -122,6 +123,7 @@ theorem isZero_deformationNearbyCycles_obj_lowerStar_obj [Fact (ringChar k' ≠ 
         ((boundedConstructibleLowerStar ℓ g).obj M))) := h3.of_iso (e1 ≪≫ e2 ≪≫ e3)
   exact IsZero.of_full_of_faithful_of_isZero (boundedConstructible _).ι _ h
 
+omit [Fact (ringChar k).Prime] in
 /-- **Specialization kills complexes supported away from the point** (step (E) of Varshavsky's
 argument): for a closed immersion `g : Z ⟶ X` whose image avoids the rational point `x`,
 `Sp_{X,x}(Rg_* M) = 0`. -/

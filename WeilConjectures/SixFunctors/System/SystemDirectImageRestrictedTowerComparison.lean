@@ -108,9 +108,49 @@ private theorem directRestrictionComp_eq (W : Scheme.{u}) (n : ℕ) :
   rw [h]
   rfl
 
--- Untyped partial application of a Prop-valued declaration; no ascription to make it a theorem.
-set_option linter.defProp false in
-private def directDerivedBase {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ) :=
+private theorem directDerivedBase {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ) :
+    type_of% (
+      letI := proEtaleConstantModuleDirectImage_additive f
+        (Padic.coefficientExtensionRing l E (n + 1))
+      letI := proEtaleConstantModuleDirectImage_additive f
+        (Padic.coefficientExtensionRing l E (n + 2))
+      let q := compactSupportLevelQuotient l E (n + 1) n n.le_succ
+      letI : Abelian.HasKInjectiveResolutions (scalarReductionTarget l E X n) :=
+        proEtaleRingModules_hasKInjectiveResolutions X (integralCoefficientCommRingSheaf l E X n)
+      letI : Abelian.HasKInjectiveResolutions (scalarReductionTarget l E X (n + 1)) :=
+        proEtaleRingModules_hasKInjectiveResolutions X
+          (integralCoefficientCommRingSheaf l E X (n + 1))
+      letI := proEtaleCoefficientRestrictScalars_preservesFiniteLimits X q
+      letI := proEtaleCoefficientRestrictScalars_preservesFiniteColimits X q
+      letI := proEtaleCoefficientRestrictScalars_preservesFiniteLimits Y q
+      letI := proEtaleCoefficientRestrictScalars_preservesFiniteColimits Y q
+      letI := sfRestrictionLimits l E X n
+      letI := sfRestrictionColimits l E X n
+      letI := sfRestrictionLimits l E Y n
+      letI := sfRestrictionColimits l E Y n
+      letI := sfRestrictionLimits l E X (n + 1)
+      letI := sfRestrictionColimits l E X (n + 1)
+      letI := sfRestrictionLimits l E Y (n + 1)
+      letI := sfRestrictionColimits l E Y (n + 1)
+      let Fn := proEtaleConstantModuleDirectImage f
+        (Padic.coefficientExtensionRing l E (n + 1))
+      let Fm := proEtaleConstantModuleDirectImage f
+        (Padic.coefficientExtensionRing l E (n + 2))
+      let G := sfCompletedModuleDirectImage l E f
+      let PX := scalarReductionRestriction l E X n
+      let PY := scalarReductionRestriction l E Y n
+      let QX := scalarReductionRestriction l E X (n + 1)
+      let QY := scalarReductionRestriction l E Y (n + 1)
+      let RX := proEtaleCoefficientRestrictScalars X q
+      let RY := proEtaleCoefficientRestrictScalars Y q
+      sheafDerivedTriangle
+        (C0 := scalarReductionTarget l E X n)
+        (C1 := scalarReductionTarget l E X (n + 1))
+        (C2 := scalarReductionSource l E X)
+        (D := Y.ProEt) (J := ProEt.topology Y)
+        (S0 := integralCoefficientSheaf l E Y n)
+        (S1 := integralCoefficientSheaf l E Y (n + 1))
+        Fn Fm G PX RX QX PY RY QY) :=
   letI := proEtaleConstantModuleDirectImage_additive f
     (Padic.coefficientExtensionRing l E (n + 1))
   letI := proEtaleConstantModuleDirectImage_additive f
@@ -153,9 +193,16 @@ private def directDerivedBase {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ) :=
     (S1 := integralCoefficientSheaf l E Y (n + 1))
     Fn Fm G PX RX QX PY RY QY
 
--- Untyped partial application of a Prop-valued declaration; no ascription to make it a theorem.
-set_option linter.defProp false in
-private def directPastingHead {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ) :=
+private theorem directPastingHead {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ) :
+    type_of% (
+      let q := compactSupportLevelQuotient l E (n + 1) n n.le_succ
+      directDerivedBase l E f n
+        (directRestriction_eq l E X n) (directRestriction_eq l E Y n)
+        (proEtaleCoefficientDirectImageComparison f q).symm
+        (sfDirectImageRestrictionComparison l E f n)
+        (sfDirectImageRestrictionComparison l E f (n + 1))
+        (sfDerivedRestrictionComparison l E f (n + 1))
+        (sfDerivedRestrictionComparison l E f n) (sfDerivedImageRestriction f q)) :=
   let q := compactSupportLevelQuotient l E (n + 1) n n.le_succ
   directDerivedBase l E f n
     (directRestriction_eq l E X n) (directRestriction_eq l E Y n)
@@ -165,25 +212,31 @@ private def directPastingHead {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ) :=
     (sfDerivedRestrictionComparison l E f (n + 1))
     (sfDerivedRestrictionComparison l E f n) (sfDerivedImageRestriction f q)
 
--- Untyped partial application of a Prop-valued declaration; no ascription to make it a theorem.
-set_option linter.defProp false in
-private def directPastingCompletedNormalized {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ) :=
+private theorem directPastingCompletedNormalized {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ) :
+    type_of% (
+      directPastingHead l E f n
+        (sfDerivedRestrictionComparison_existsUnique l E f (n + 1)).exists.choose_spec
+        (sfDerivedRestrictionComparison_existsUnique l E f n).exists.choose_spec) :=
   directPastingHead l E f n
     (sfDerivedRestrictionComparison_existsUnique l E f (n + 1)).exists.choose_spec
     (sfDerivedRestrictionComparison_existsUnique l E f n).exists.choose_spec
 
--- Untyped partial application of a Prop-valued declaration; no ascription to make it a theorem.
-set_option linter.defProp false in
-private def directPastingFiniteNormalized {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ) :=
+private theorem directPastingFiniteNormalized {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ) :
+    type_of% (
+      let q := compactSupportLevelQuotient l E (n + 1) n n.le_succ
+      directPastingCompletedNormalized l E f n
+        (by
+          intro J hJ I hI r hr
+          exact ((proEtaleDerivedDirectImage_restrictScalars f q).choose_spec J I r).2)) :=
   let q := compactSupportLevelQuotient l E (n + 1) n n.le_succ
   directPastingCompletedNormalized l E f n
     (by
       intro J hJ I hI r hr
       exact ((proEtaleDerivedDirectImage_restrictScalars f q).choose_spec J I r).2)
 
--- Untyped partial application of a Prop-valued declaration; no ascription to make it a theorem.
-set_option linter.defProp false in
-private def directPastingRestrictionSections {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ) :=
+private theorem directPastingRestrictionSections {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ) :
+    type_of% (
+      directPastingFiniteNormalized l E f n (scalarRestriction_identity l E Y (n + 1))) :=
   directPastingFiniteNormalized l E f n (scalarRestriction_identity l E Y (n + 1))
 
 private theorem inverseDirectSections
@@ -197,15 +250,18 @@ private theorem inverseDirectSections
     (fun U x ↦ heq_of_eq
       ((proEtaleCoefficientDirectImageComparison_existsUnique f q).choose_spec.1 M U x)) U x
 
--- Untyped partial application of a Prop-valued declaration; no ascription to make it a theorem.
-set_option linter.defProp false in
-private def directPastingFiniteSections {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ) :=
+private theorem directPastingFiniteSections {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ) :
+    type_of% (
+      directPastingRestrictionSections l E f n
+        (inverseDirectSections f (compactSupportLevelQuotient l E (n + 1) n n.le_succ))) :=
   directPastingRestrictionSections l E f n
     (inverseDirectSections f (compactSupportLevelQuotient l E (n + 1) n n.le_succ))
 
--- Untyped partial application of a Prop-valued declaration; no ascription to make it a theorem.
-set_option linter.defProp false in
-private def completeDirectPasting {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ) :=
+private theorem completeDirectPasting {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ) :
+    type_of% (
+      directPastingFiniteSections l E f n
+        (completedComparison_identity l E f n)
+        (completedComparison_identity l E f (n + 1))) :=
   directPastingFiniteSections l E f n
     (completedComparison_identity l E f n)
     (completedComparison_identity l E f (n + 1))

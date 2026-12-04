@@ -61,6 +61,7 @@ variable {X Y X' Y' : Scheme.{u}} [X.Over (Spec (.of k))] [Y.Over (Spec (.of k))
   [f.IsOver (Spec (.of k))] [g.IsOver (Spec (.of k))]
   [f'.IsOver (Spec (.of k))] [g'.IsOver (Spec (.of k))]
 
+omit [Fact (ringChar k).Prime] in
 /-- Restriction of the bounded-below comparison to a bounded constructible input. -/
 private theorem constructibleToQbarPushHom_isIso_of_isProper [IsProper f]
     (K : PadicSubfieldConstructible X ℓ E) :

@@ -135,7 +135,7 @@ theorem tensorAdjunction_unit [EssentiallySmall.{r} C]
 end
 end TensorProof
 
-attribute [local irreducible] HasDerivedCategory.standard scalarWitness
+attribute [local irreducible] HasDerivedCategory.standard
 
 /-- Scalar tensor sections are natural in the module. -/
 theorem scalar_map_tensor {W : Scheme.{t}}

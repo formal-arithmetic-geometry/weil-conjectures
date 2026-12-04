@@ -40,7 +40,7 @@ open LocallyFiniteAdicRealization
 open AlgebraicallyClosedCoefficients (Index Coefficient coefficientInclusion)
 open ConstructibleExceptionalCoefficients
 attribute [local irreducible] HasDerivedCategory.standard ScalarLocalization.category
-  sfRationalConstructibleLocalization sfRationalTriangulationDatum sfRationalScalarExtension
+  sfRationalConstructibleLocalization sfRationalScalarExtension
   sfRationalScalarComp GeneralAlgebraicallyClosedCoefficients.scalarAssociator
 
 private theorem transport_stage_morphism

@@ -624,8 +624,7 @@ theorem pointSectionsTensor_existsUnique :
 noncomputable def pointSectionsTensor :=
   (pointSectionsTensor_existsUnique k l E L ι).exists.choose
 
--- Keep the section instances as hypotheses of this public statement.
-set_option linter.unusedSectionVars false in
+omit [IsAlgClosed k] in
 /-- Finite-free ordinary completed coefficient extension is exact. -/
 theorem pointCompletedOrdinary_exact :
     PreservesFiniteLimits (completedOrdinaryScalarExtension.{u, u} l E L ι (Spec (.of k))) ∧
@@ -643,6 +642,7 @@ noncomputable instance pointCompletedOrdinaryColimits :
     PreservesFiniteColimits (completedOrdinaryScalarExtension.{u, u} l E L ι (Spec (.of k))) :=
   (pointCompletedOrdinary_exact k l E L ι).2
 
+omit [IsAlgClosed k] in
 /-- The universal derived tensor comparison is the termwise one for a finite-free extension. -/
 theorem pointOrdinaryDerivedComparison_existsUnique :
     ∃! δ : completedDerivedScalarExtension.{u, u} l E L ι (Spec (.of k)) ≅
@@ -682,8 +682,7 @@ noncomputable def pointDerivedSectionsTensor :
     Functor.isoWhiskerRight (pointOrdinaryDerivedComparison k l E L ι).symm
       (pointCompletedDerivedSections k l L)
 
--- Keep the section instances as hypotheses of this public statement.
-set_option linter.unusedSectionVars false in
+omit [IsAlgClosed k] in
 /-- Multiplication on ordinary sheaf tensor fixes the identity-extension identification. -/
 theorem pointOrdinaryTensorUnit_existsUnique :
     ∃! μ : completedOrdinaryScalarExtension.{u, u} l E E (AlgHom.id ℚ_[l] E) (Spec (.of k)) ≅

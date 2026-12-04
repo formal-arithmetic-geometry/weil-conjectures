@@ -110,6 +110,7 @@ variable {ℓ : ℕ} [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).
   (hε : IsPullback M.ε φ.generic (toPoint B).left (traitModel k k').ε)
 
 include hMt hi hε in
+omit [Fact (ringChar k).Prime] [Fact (ringChar k').Prime] in
 /-- The pushforward exchange `χ_a : Ψ_s Ra_* ⟶ Ra'_* Ψ_M` of a proper morphism of models to the
 trait with cartesian squares of special and of generic fibres is invertible on bounded
 constructible complexes. -/

@@ -157,6 +157,7 @@ noncomputable def boundedConstructibleBaseChangeOfMap (sq : CommSq g' f'.left f.
     (fun K ↦ boundedConstructible_leftDerivedUpperStar_obj_of_scheme _ g K.obj K.property)
     (fun K ↦ boundedConstructible_leftDerivedUpperStar_obj_of_scheme _ g' K.obj K.property)
 
+omit [Fact (ringChar k₁).Prime] [Fact (ringChar k₂).Prime] in
 /-- **Proper base change** on bounded constructible complexes, for a cartesian square of schemes
 of finite type over possibly different fields: the restriction of
 `ProEtale.CondensedRing.isIso_baseChangeMap_app_padicAlgCl_of_isProper`. -/

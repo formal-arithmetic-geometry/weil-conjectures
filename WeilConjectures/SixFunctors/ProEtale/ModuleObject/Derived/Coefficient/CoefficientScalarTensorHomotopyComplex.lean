@@ -44,8 +44,7 @@ attribute [local irreducible] DerivedCategory.monoidalClosed CategoryTheory.Mod.
   Localization.Monoidal.tensorBifunctor
 
 -- Compare the homotopy and complex presentations of the same tensor counit face.
--- Keep the section instances as hypotheses of the public alias of this statement.
-set_option linter.unusedSectionVars false in
+omit [∀ Z : Scheme.{u}, PreservesFiniteLimits (Mod.extendScalars (coefficientMap a Z))] in
 /-- The general derived tensor counit equation on internal complex representatives. -/
 private theorem coefficientScalarTensor_homotopyComplex_private (Z : Scheme.{u})
     (P Q : CochainComplex (ModuleRingedComparison.internalModules R Z) ℤ) :
