@@ -106,7 +106,8 @@ theorem exists_sfIntrinsicCompactSupport_cohomologicalSupport_subset
   let : HasInvertibleExponent Λ Y := HasInvertibleExponent.of_hom (Y ↘ Spec (.of D.k))
   let : QuasiCompact c.i := c.quasiCompact_openImmersion inferInstance
   -- the statement for a nonempty interval
-  have main (a b : ℤ) (hab : a ≤ b) (h : Scheme.proEtaleCohomologicalSupport K ⊆ Set.Icc a b) :
+  have main (a b : ℤ) (hab : a ≤ b)
+      (h : Scheme.proEtaleCohomologicalSupport K ⊆ Set.Icc a b) :
       Scheme.proEtaleCohomologicalSupport
           ((Scheme.sfIntrinsicCompactSupport c B).obj K) ⊆ Set.Icc a (b + 2 * (d : ℤ)) := by
     have hvan (i : ℤ) (hi : i < a ∨ b < i) :

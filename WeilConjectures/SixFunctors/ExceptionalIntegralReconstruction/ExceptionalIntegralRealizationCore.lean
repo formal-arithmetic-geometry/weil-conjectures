@@ -58,8 +58,8 @@ attribute [local semireducible] AlgebraicGeometry.exceptionalProSystemDerived
 attribute [local instance] integralTriangulated systemLeftShift systemRightShift
 
 /-- Inverse invertible unit components are natural. -/
-private theorem inv_unit_naturality {C₁ C₂ : Type*} [Category* C₁] [Category* C₂] {L : C₁ ⥤ C₂}
-    {R : C₂ ⥤ C₁} (adj : L ⊣ R) {A B : C₁} (g : A ⟶ B) [IsIso (adj.unit.app A)]
+private theorem inv_unit_naturality {C₁ C₂ : Type*} [Category* C₁] [Category* C₂]
+    {L : C₁ ⥤ C₂} {R : C₂ ⥤ C₁} (adj : L ⊣ R) {A B : C₁} (g : A ⟶ B) [IsIso (adj.unit.app A)]
     [IsIso (adj.unit.app B)] :
     inv (adj.unit.app A) ≫ g = R.map (L.map g) ≫ inv (adj.unit.app B) := by
   rw [IsIso.inv_comp_eq, ← Category.assoc, ← Functor.comp_map, ← adj.unit.naturality g,
@@ -149,7 +149,8 @@ def openRealization (o : Operations l E) (m : RealizationModel l E o) :
       have h₁ := (m.openReduction l E c.i).naturality g.hom
       dsimp at h₁ ⊢
       rw [Category.assoc, inv_unit_naturality (calculus l E c.Z).adjunction
-        ((ringedOpen l E c.i).map g.hom), ← Functor.map_comp_assoc, ← Functor.map_comp_assoc, h₁])
+        ((ringedOpen l E c.i).map g.hom), ← Functor.map_comp_assoc, ← Functor.map_comp_assoc,
+        h₁])
 
 /-- The realization of the integral left operation by the integral proper/open word `Rg_* j_!`,
 given an identification `e` of the system word `s.left` with the system operations: the
