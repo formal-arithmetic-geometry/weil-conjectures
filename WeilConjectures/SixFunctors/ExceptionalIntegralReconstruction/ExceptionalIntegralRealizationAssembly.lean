@@ -6,6 +6,8 @@ Authors: Bin Wu
 module
 
 public import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.ExceptionalIntegralReconstructionInterfaces
+import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.ExceptionalIntegralRealizationCore
+import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.ExceptionalIntegralSystemUniformBounds
 
 /-!
 # Realization of the reconstructed exceptional adjunction
@@ -17,11 +19,14 @@ choosing compatible transport shifts on the same functors.
 
 The transport record is rebuilt on the same ordinary adjoint, site maps and proper/open
 comparison, using their localized cochain shifts; an arbitrary transport record does not assert
-that its shift fields have this normalization. The integral adjunction is obtained by composing
-the two reconstruction equivalences with the normalized system adjunction. The left realization
-follows the total limit of the system left functor by the proper direct-image/limit comparison
-and the inverse open-adjunction mate of reduction pullback. The shift comparisons are pasted on
-the same proper/open word.
+that its shift fields have this normalization. A `RealizationCore` for the rebuilt systems
+(`exceptionalIntegralRealizationCore`) and the uniform bounds of the system operations
+(`exceptionalIntegralSystemUniformBounds`) then determine the realization
+(`RealizationCore.toRealization`): the integral adjunction is the composite of the two
+reconstruction equivalences with the normalized system adjunction, the left realization follows
+the total limit of the system left functor by the proper direct-image/limit comparison and the
+inverse open-adjunction mate of reduction pullback, and the identification with the prescribed
+tower is read off from it.
 
 ## References
 
@@ -56,6 +61,9 @@ theorem exceptionalIntegralRealizationAssembly
     ∃ t : ExceptionalSystemTransport s.right s.siteX s.siteY s.siteZ
       s.properOpen s.comparison,
       Nonempty (Realization l E c D hl rX rY { s with transport := t }
-        (a.withTransport l E c s t)) := by sorry
+        (a.withTransport l E c s t)) := by
+  obtain ⟨t, ⟨C⟩⟩ := exceptionalIntegralRealizationCore l E c D hl rX rY s a
+  obtain ⟨hL, hR⟩ := exceptionalIntegralSystemUniformBounds l E D hl c { s with transport := t }
+  exact ⟨t, ⟨C.toRealization l E c D hl hL hR⟩⟩
 
 end WeilConjectures.ExceptionalIntegralReconstruction
