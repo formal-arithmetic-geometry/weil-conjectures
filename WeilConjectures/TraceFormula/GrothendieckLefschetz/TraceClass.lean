@@ -5,7 +5,7 @@ Authors: Claude
 -/
 module
 
-public import WeilConjectures.Compactification.NagataCompactification
+public import WeilConjectures.Compactification.OfComp
 public import WeilConjectures.SixFunctors.Etale.Derived.DualBaseChange
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.ExternalDuality
 public import WeilConjectures.SixFunctors.Etale.Derived.LocalOperatorUnit
@@ -72,24 +72,7 @@ open CategoryTheory Limits MonoidalCategory Opposite
 
 open scoped CategoryTheory.Functor
 
-namespace AlgebraicGeometry
-
-/-- A morphism `f : X ⟶ Y` between schemes separated and of finite type, resp. separated and
-quasi-compact, over a quasi-compact and quasi-separated scheme `S` admits a compactification, by
-Nagata's theorem. -/
-theorem HasCompactification.of_comp_eq {S X Y : Scheme.{u}} (f : X ⟶ Y) (aX : X ⟶ S)
-    (aY : Y ⟶ S) (h : f ≫ aY = aX) [IsSeparated aX] [LocallyOfFiniteType aX] [QuasiCompact aX]
-    [IsSeparated aY] [QuasiCompact aY] [CompactSpace S] [QuasiSeparatedSpace S] :
-    HasCompactification f := by
-  subst h
-  have := IsSeparated.of_comp f aY
-  have := locallyOfFiniteType_of_comp f aY
-  have := QuasiCompact.of_comp f aY
-  have := QuasiCompact.compactSpace_of_compactSpace aY
-  have := quasiSeparatedSpace_of_quasiSeparated aY
-  infer_instance
-
-namespace Etale
+namespace AlgebraicGeometry.Etale
 
 open Scheme _root_.AlgebraicGeometry.Etale.DerivedCategory
 
@@ -318,6 +301,4 @@ noncomputable def traceClass (hK : constructibleFiniteTor (ModuleCat.{u + 1} Λ)
 
 end CohomologicalCorrespondence
 
-end Etale
-
-end AlgebraicGeometry
+end AlgebraicGeometry.Etale

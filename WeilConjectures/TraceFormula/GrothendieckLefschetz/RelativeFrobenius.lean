@@ -5,6 +5,7 @@ Authors: Claude
 -/
 module
 
+public import WeilConjectures.AlgebraicGeometry.OverPullbackFiniteType
 public import WeilConjectures.AlgebraicGeometry.RelativeFrobenius
 public import WeilConjectures.Compactification.NagataCompactification
 public import WeilConjectures.Compactification.QuasiCompact
@@ -223,11 +224,6 @@ lemma iterateHom_left_comp_left (hf : ΦX ≫ f = f ≫ ΦY) (m : ℕ) :
     iterateHom ΦX.left m ≫ f.left = f.left ≫ iterateHom ΦY.left m :=
   (CommSq.iterateHom ⟨by rw [← Over.comp_left, hf, Over.comp_left]⟩ m).w
 
-/-- The underlying morphism of a morphism of separated schemes of finite type over `Ω` is
-quasi-compact. -/
-instance quasiCompact_left (g : X ⟶ Y) : QuasiCompact g.left :=
-  HasCompactification.quasiCompact_of_locallyOfFiniteType g.left Y.hom
-
 omit [IsFinite ΦX.left] [IsUniversalHomeomorphism ΦX.left] [IsFinite ΦY.left]
   [IsUniversalHomeomorphism ΦY.left] in
 /-- The projection `f'_m : X'_m = Y ×_{Φ_Y^m, Y, f} X ⟶ Y`, a base change of `f`, admits a
@@ -268,9 +264,8 @@ noncomputable def lowerShriekFrobeniusComparisonIterate (m : ℕ) :
       (iterateHom_left_comp_left ΦX ΦY hf m))
     (relativeFrobenius_snd ..) (relativeFrobenius_fst ..)
 
-/-- **Compatibility of the Frobenius comparisons with iteration** (clause (1) of the comparison
-via relative Frobenius): after the composition isomorphisms
-`L(Φ^{m+n})^* ≅ L(Φ^m)^* ⋙ L(Φ^n)^*` on `Y` and on `X`,
+/-- **Compatibility of the Frobenius comparisons with iteration**: after the composition
+isomorphisms `L(Φ^{m+n})^* ≅ L(Φ^m)^* ⋙ L(Φ^n)^*` on `Y` and on `X`,
 `θ_{f,m+n} = θ_{f,n}(L(Φ_X^m)^* -) ∘ L(Φ_Y^n)^* θ_{f,m}`. -/
 theorem lowerShriekFrobeniusComparisonIterate_add (m n : ℕ)
     (K : _root_.DerivedCategory (Sheaf X.left.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
@@ -304,7 +299,7 @@ noncomputable def lowerShriekFrobeniusCorrespondence
       (relativeFrobenius_fst ..)).hom.app K ≫
     (R(f.left)_![ModuleCat.{u + 1} Λ]).map ψ
 
-/-- **The iterates of the pushforward** (clause (2) of the comparison via relative Frobenius):
+/-- **The iterates of the pushforward**:
 for a correspondence `ψ : LΦ_X^* K ⟶ K` and `m ≥ 1`, the iterates of its pushforward
 `ψ' = Rf_! ψ ∘ θ_{f,1}` are `ψ'_m = Rf_! ψ_m ∘ θ_{f,m}`. -/
 theorem weilDatumIterate_lowerShriekFrobeniusCorrespondence
@@ -331,7 +326,7 @@ noncomputable def compactlySupportedGlobalSectionsCompIso (f : X ⟶ Y) :
     Functor.isoWhiskerRight ((rightDerivedLowerShriekCompIso Λ f.left Y.hom).symm ≪≫
       rightDerivedLowerShriekCongrIso Λ (Over.w f)) _
 
-/-- **The operators of the pushforward** (clause (3) of the comparison via relative Frobenius):
+/-- **The operators of the pushforward**:
 the composition isomorphism `c_f : RΓ_c(Y, Rf_! K) ≅ RΓ_c(X, K)` intertwines the operators
 `T_{c_m}(ψ'_m)` of the iterates of the pushforward `ψ' = Rf_! ψ ∘ θ_{f,1}` and `T_{c_m}(ψ_m)` of
 the iterates of `ψ`, for every `m`. -/
@@ -358,10 +353,10 @@ theorem correspondenceOperator_lowerShriekFrobeniusCorrespondence
   rw [← frobeniusCompactOperator_one, ← frobeniusCompactOperator_one]
   exact frobeniusCompactOperator_lowerShriekFrobeniusCorrespondence Λ ΦX ΦY hf ψ 1
 
-/-- **The stalks of the pushforward at fixed points** (clause (4) of the comparison via relative
-Frobenius): let `m ≥ 1`, let `y` be a rational point of `Y` fixed by `Φ_Y^m`, and let
-`Z = X ×_Y y` be its fibre, with `i : Z ⟶ X`, carrying the restriction `Φ_Z` of `Φ_X^m` (for model
-Frobenii, `Z` is the base change of a scheme over `𝔽_{q^m}` with `Φ_Z` its `q^m`-power Frobenius,
+/-- **The stalks of the pushforward at fixed points**: let `m ≥ 1`, let `y` be a rational point of
+`Y` fixed by `Φ_Y^m`, and let `Z = X ×_Y y` be its fibre, with `i : Z ⟶ X`, carrying the
+restriction `Φ_Z` of `Φ_X^m` (for model Frobenii, `Z` is the base change of a scheme over
+`𝔽_{q^m}` with `Φ_Z` its `q^m`-power Frobenius,
 `ProEtale.CondensedRing.IsModelFrobenius.exists_isModelFrobenius_fibreFrobenius`). Then
 compact-support base change `(Rf_! K)_ȳ ≅ RΓ_c(Z, K|_Z)` carries the stalk map `ψ'_{m,ȳ}` of the
 iterate of the pushforward `ψ' = Rf_! ψ ∘ θ_{f,1}` to the operator `T_{c_1}(ψ_m|_Z)` of the
