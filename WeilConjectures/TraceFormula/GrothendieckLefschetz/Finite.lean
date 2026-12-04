@@ -16,6 +16,7 @@ public import WeilConjectures.SixFunctors.Etale.Derived.FrobeniusCorrespondence
 public import WeilConjectures.SixFunctors.Etale.Derived.StalkFrobeniusIterate
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarCompTransport
 public import WeilConjectures.SixFunctors.Etale.Derived.WeilComplex
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.Affine
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.FrobeniusPullback
 
 /-!
@@ -49,7 +50,10 @@ tr_Λ(F_{c,m} ∣ RΓ_c(X, K)) = ∑_{x̄} tr_Λ(F_{x̄,m} ∣ K_x̄).
   Frobenius correspondences, from its affine case
   `AlgebraicGeometry.Etale.frobeniusTraceFormulaHolds_of_isAffine` and the additivity of the
   global trace along an open subscheme and its closed complement
-  `AlgebraicGeometry.Etale.trace_frobeniusCompactOperator_eq_add` (both stated with `sorry`).
+  `AlgebraicGeometry.Etale.trace_frobeniusCompactOperator_eq_add` (stated with `sorry`).
+- `AlgebraicGeometry.Etale.frobeniusTraceFormulaHolds_of_isAffine`: the affine case, the trace
+  formula in degree one for the model Frobenius `Φ_X^m` of the model `X₀ ×_k 𝔽_{q^m}`
+  (`AlgebraicGeometry.Etale.traceFormulaHolds_of_isAffine`).
 - `AlgebraicGeometry.Etale.FrobeniusTraceFormulaHolds.of_isCompl`: the trace formula for an open
   subscheme and its closed complement gives the trace formula for `X₀`.
 - `AlgebraicGeometry.Etale.correspondenceOperator_iterateHom_geometricFiberFrobenius`,
@@ -122,6 +126,9 @@ namespace AlgebraicGeometry.Etale
 open Scheme
 
 open ProEtale (iterateHom)
+
+open ProEtale.CondensedRing (IsModelFrobenius RationalPoint frobeniusIterate frobeniusIterate_left
+  exists_finiteField_natCard_eq_pow rationalPoint_left_comp_hom)
 
 section Iterate
 
@@ -323,8 +330,8 @@ noncomputable def FrobeniusCorrespondence.restrict (φ : Y₀ ⟶ X₀)
 noncomputable def frobeniusFixedPointMap (φ : Y₀ ⟶ X₀) {m : ℕ} (y : frobeniusFixedPoint (φ ≫ f) m) :
     frobeniusFixedPoint f m :=
   ⟨y.1 ≫ Hom.geometricFiberMap φ rfl, by simpa using y.2.1, by
-    rw [Category.assoc, comp_iterateHom_eq_iterateHom_comp
-      (Hom.geometricFiberMap_comp_geometricFiberFrobenius φ rfl), reassoc_of% y.2.2]⟩
+    rw [Category.assoc, ← (CommSq.iterateHom
+      ⟨(Hom.geometricFiberMap_comp_geometricFiberFrobenius φ rfl).symm⟩ m).w, reassoc_of% y.2.2]⟩
 
 @[simp]
 lemma coe_frobeniusFixedPointMap (φ : Y₀ ⟶ X₀) {m : ℕ} (y : frobeniusFixedPoint (φ ≫ f) m) :
@@ -345,8 +352,8 @@ lemma exists_frobeniusFixedPointMap_eq (φ : Y₀ ⟶ X₀) [Mono φ] {m : ℕ}
   · rw [← Hom.geometricFiberMap_comp_geometricFiberToAlgebraicClosure φ rfl, reassoc_of% hy]
     exact x.2.1
   · rw [← cancel_mono (Hom.geometricFiberMap φ rfl), Category.assoc,
-      ← comp_iterateHom_eq_iterateHom_comp
-        (Hom.geometricFiberMap_comp_geometricFiberFrobenius φ rfl), reassoc_of% hy, hy]
+      (CommSq.iterateHom
+        ⟨(Hom.geometricFiberMap_comp_geometricFiberFrobenius φ rfl).symm⟩ m).w, reassoc_of% hy, hy]
     exact x.2.2
 
 /-- For an open immersion `j : U₀ ⟶ X₀` and a closed immersion `i : Z₀ ⟶ X₀` with complementary
@@ -453,11 +460,64 @@ def FrobeniusTraceFormulaHolds [LocallyOfFiniteType f] [QuasiCompact f] : Prop :
 
 variable [HasInvertibleExponent Λ (Spec (.of (AlgebraicClosure k)))]
 
+/-- The rational points of the geometric fibre `X`, as a scheme over `k̄`, fixed by `Φ_X^m` are the
+`k̄`-points of `X` fixed by `Φ_X^m`. -/
+noncomputable def rationalPointFixedPointEquiv (m : ℕ) :
+    {x : RationalPoint (Over.mk f.geometricFiberToAlgebraicClosure) //
+      x ≫ Over.homMk (iterateHom f.geometricFiberFrobenius m)
+        (ProEtale.iterateHom_comp_of_comp_eq
+          f.geometricFiberFrobenius_comp_geometricFiberToAlgebraicClosure m) = x} ≃
+      frobeniusFixedPoint f m where
+  toFun x := ⟨x.1.left, rationalPoint_left_comp_hom x.1, congrArg CommaMorphism.left x.2⟩
+  invFun x := ⟨Over.homMk x.1 x.2.1, Over.OverMorphism.ext x.2.2⟩
+  left_inv _ := Subtype.ext (Over.OverMorphism.ext rfl)
+  right_inv _ := rfl
+
+/-- The scheme Frobenius `Φ_X` of the geometric fibre `X = X₀ ×_k k̄` is the model Frobenius of
+the model `X₀` of `X` over `k`. -/
+lemma isModelFrobenius_geometricFiberFrobenius :
+    IsModelFrobenius (Over.homMk f.geometricFiberFrobenius
+        f.geometricFiberFrobenius_comp_geometricFiberToAlgebraicClosure :
+          Over.mk f.geometricFiberToAlgebraicClosure ⟶ Over.mk f.geometricFiberToAlgebraicClosure)
+      f f.geometricFiberProj where
+  isPullback := IsPullback.of_hasPullback f (Scheme.specAlgebraicClosure k).hom
+  exists_isFrobenius := ⟨f.modelFrobenius, f.isFrobenius_modelFrobenius,
+    f.geometricFiberFrobenius_comp_geometricFiberProj⟩
+
 /-- **The trace formula for Frobenius correspondences on an affine scheme**: the trace formula
-with finite coefficients holds for an affine scheme `X₀` of finite type over `k`. -/
+with finite coefficients holds for an affine scheme `X₀` of finite type over `k`. It is the trace
+formula in degree one for the model Frobenius `Φ_X^m` of the model `X₀ ×_k 𝔽_{q^m}` of `X`
+(`AlgebraicGeometry.Etale.traceFormulaHolds_of_isAffine`). -/
 theorem frobeniusTraceFormulaHolds_of_isAffine [IsAffine X₀] [LocallyOfFiniteType f]
     [QuasiCompact f] : FrobeniusTraceFormulaHolds f Λ := by
-  sorry
+  intro _ K ψ m hm hΓ hx
+  let X : Over (Spec (.of (AlgebraicClosure k))) := Over.mk f.geometricFiberToAlgebraicClosure
+  let Φ : X ⟶ X := Over.homMk f.geometricFiberFrobenius
+    f.geometricFiberFrobenius_comp_geometricFiberToAlgebraicClosure
+  have hΦ : IsModelFrobenius Φ f f.geometricFiberProj := isModelFrobenius_geometricFiberFrobenius f
+  obtain ⟨k₁, _, _, _, _, _, hcard⟩ := exists_finiteField_natCard_eq_pow k (AlgebraicClosure k) hm
+  have hΦm := hΦ.fieldChange (k₁ := k₁) hcard
+  have : IsSeparated f := inferInstance
+  have : LocallyOfFiniteType X.hom :=
+    inferInstanceAs (LocallyOfFiniteType (Limits.pullback.snd _ _))
+  have : QuasiCompact X.hom := inferInstanceAs (QuasiCompact (Limits.pullback.snd _ _))
+  have : IsSeparated X.hom := inferInstanceAs (IsSeparated (Limits.pullback.snd _ _))
+  have : IsAffine (Limits.pullback f (Spec.map (CommRingCat.ofHom (algebraMap k k₁)))) := by
+    infer_instance
+  have : IsFinite (frobeniusIterate Φ m).left := hΦ.isFinite m
+  let Φm : X ⟶ X := Over.homMk (iterateHom f.geometricFiberFrobenius m)
+    (ProEtale.iterateHom_comp_of_comp_eq
+      f.geometricFiberFrobenius_comp_geometricFiberToAlgebraicClosure m)
+  have : IsProper Φm.left := inferInstanceAs (IsProper (iterateHom f.geometricFiberFrobenius m))
+  have hm' : frobeniusIterate Φ m = Φm := by
+    ext1
+    exact frobeniusIterate_left Φ m
+  have H := (traceFormulaHolds_congr hm').1 (traceFormulaHolds_of_isAffine Λ hΦm)
+  let hx' (x : {x : RationalPoint X // x ≫ Φm = x}) :
+      HasRightDual ((geometricStalk Λ x.1.left).obj K.obj) :=
+    hx ⟨x.1.left, rationalPoint_left_comp_hom x.1, congrArg CommaMorphism.left x.2⟩
+  refine (@H K.obj K.property (weilDatumIterate ψ m) hΓ hx').trans ?_
+  rw [← finsum_comp_equiv (rationalPointFixedPointEquiv f m)]
 
 /-- **Additivity of the trace on compactly supported cohomology for an open subscheme and its
 closed complement**: for a quasi-compact open immersion `j : U₀ ⟶ X₀` and a closed immersion

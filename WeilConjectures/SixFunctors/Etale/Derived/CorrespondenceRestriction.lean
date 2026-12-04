@@ -6,6 +6,7 @@ Authors: Claude
 module
 
 public import WeilConjectures.SixFunctors.Etale.Derived.FrobeniusCorrespondenceOperator
+public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.CompactWeilDatum
 
 /-!
 # Restriction of cohomological correspondences along equivariant morphisms
@@ -43,15 +44,6 @@ open scoped CategoryTheory.Functor
 namespace AlgebraicGeometry.Etale
 
 open ProEtale (iterateHom iterateHom_succ)
-
-/-- A morphism `G` with `G ≫ h = h' ≫ G` satisfies `G ≫ h^m = h'^m ≫ G` for the iterates. -/
-lemma comp_iterateHom_eq_iterateHom_comp {X Y : Scheme.{u}} {h : X ⟶ X} {h' : Y ⟶ Y}
-    {G : Y ⟶ X} (hG : G ≫ h = h' ≫ G) (m : ℕ) :
-    G ≫ iterateHom h m = iterateHom h' m ≫ G := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [iterateHom_succ, iterateHom_succ, reassoc_of% hG, ih, Category.assoc]
 
 section Restrict
 
@@ -94,7 +86,7 @@ restriction `ψ_{|Y}`. -/
 theorem weilDatumIterate_upperStarRestrict (hG : G ≫ h = h' ≫ G) (ψ : L((h)^*[A]).obj K ⟶ K)
     (m : ℕ) :
     weilDatumIterate (upperStarRestrict G hG ψ) m =
-      upperStarRestrict G (comp_iterateHom_eq_iterateHom_comp hG m) (weilDatumIterate ψ m) := by
+      upperStarRestrict G ((CommSq.iterateHom ⟨hG.symm⟩ m).w.symm) (weilDatumIterate ψ m) := by
   induction m with
   | zero =>
     exact (upperStarRestrict_leftDerivedUpperStarId G _).symm
@@ -102,19 +94,19 @@ theorem weilDatumIterate_upperStarRestrict (hG : G ≫ h = h' ≫ G) (ψ : L((h)
     have hT1 : G ≫ iterateHom h (m + 1) = (G ≫ h) ≫ iterateHom h m := by
       rw [iterateHom_succ, Category.assoc]
     have hT3 : G ≫ iterateHom h (m + 1) = iterateHom h' (m + 1) ≫ G :=
-      comp_iterateHom_eq_iterateHom_comp hG (m + 1)
+      (CommSq.iterateHom ⟨hG.symm⟩ (m + 1)).w.symm
     have s1 := leftDerivedUpperStarComp_assoc'_app A G h (iterateHom h m) (G ≫ h)
       (iterateHom h (m + 1)) _ rfl (iterateHom_succ h m) hT1 K
     have s2 := leftDerivedUpperStarComp_assoc'_app A h' G (iterateHom h m) (G ≫ h)
       (G ≫ iterateHom h m) _ hG rfl hT1 K
     have s3 := leftDerivedUpperStarComp_assoc'_app A h' (iterateHom h' m) G
       (iterateHom h' (m + 1)) (G ≫ iterateHom h m) _ (iterateHom_succ h' m)
-      (comp_iterateHom_eq_iterateHom_comp hG m) hT3 K
+      ((CommSq.iterateHom ⟨hG.symm⟩ m).w.symm) hT3 K
     have key :
         (leftDerivedUpperStarComp A h' (iterateHom h' m) _ (iterateHom_succ h' m)).hom.app
             (L((G)^*[A]).obj K) ≫
           L((h')^*[A]).map ((leftDerivedUpperStarComp A (iterateHom h' m) G (G ≫ iterateHom h m)
-            (comp_iterateHom_eq_iterateHom_comp hG m)).inv.app K) ≫
+            ((CommSq.iterateHom ⟨hG.symm⟩ m).w.symm)).inv.app K) ≫
           L((h')^*[A]).map ((leftDerivedUpperStarComp A G (iterateHom h m)).hom.app K) ≫
           (leftDerivedUpperStarComp A h' G (G ≫ h) hG).inv.app
             (L((iterateHom h m)^*[A]).obj K) ≫
