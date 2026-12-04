@@ -11,6 +11,7 @@ import WeilConjectures.SixFunctors.IntegralSystemRealization.Open.IntegralOpenMa
 import WeilConjectures.SixFunctors.IntegralSystemRealization.Open.OpenSupportStepBounds
 import WeilConjectures.SmoothPurity.Supporting.DirectImagesConstructible
 import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.IntegralTowers
+import WeilConjectures.SmoothPurity.Pur.PurReductionLimitShiftUnique
 
 /-!
 # The integral proper/open realization of a system adjunction
@@ -31,6 +32,8 @@ identified with the system operations `Operations.push ∘ Operations.shriek`.
 
 ## Main statements
 
+* `integralLeft_isTriangulated`: the integral left operation is triangulated for its
+  transported shift.
 * `openRealization_isIso`: the open reduction mate and the reconstruction unit of `j_! K` are
   invertible for finite-Tor integral complexes `K`.
 
@@ -89,6 +92,39 @@ theorem leftComposite_commShift (rX : Reconstruction l E X) (rY : Reconstruction
   letI := rX.shifts.reduction_shift
   letI := rY.shifts.limit_shift
   Functor.CommShift.ofComp_compatibility (leftComposite l E c rX rY s a) ℤ
+
+/-- The system word `s.left` is triangulated: the proper/open word is exact for the shift of
+the transport record, and the coordinate changes are exact equivalences. -/
+theorem Systems.left_isTriangulated (s : Systems l E c) : (s.left l E c).IsTriangulated := by
+  let := s.transport.val.leftShift
+  have : (exceptionalProSupport s.properOpen).IsTriangulated := s.transport.2.2.2.2.2.2.2.1
+  let : (integralExceptionalCoordinates l E X).asEquivalence.functor.Additive :=
+    inferInstanceAs (integralExceptionalCoordinates l E X).Additive
+  let : (integralExceptionalCoordinates l E Y).asEquivalence.functor.Additive :=
+    inferInstanceAs (integralExceptionalCoordinates l E Y).Additive
+  have : (coordinates l E X).functor.IsTriangulated :=
+    inferInstanceAs
+      (integralExceptionalCoordinates l E X).asEquivalence.functor.mapDerivedCategory.IsTriangulated
+  have : (coordinates l E Y).inverse.IsTriangulated :=
+    inferInstanceAs
+      (integralExceptionalCoordinates l E Y).asEquivalence.inverse.mapDerivedCategory.IsTriangulated
+  exact inferInstanceAs (((coordinates l E X).functor ⋙ exceptionalProSupport s.properOpen ⋙
+    (coordinates l E Y).inverse).IsTriangulated)
+
+/-- The integral left operation is triangulated for its transported shift: its composite with
+the inclusion is the total limit of the triangulated system word on reductions. -/
+theorem integralLeft_isTriangulated (rX : Reconstruction l E X) (rY : Reconstruction l E Y)
+    (s : Systems l E c) (a : SystemAdjunction l E c s) :
+    letI := integralLeftShift l E c rX rY s a
+    (integralLeft l E c rX rY s a).IsTriangulated := by
+  let := integralLeftShift l E c rX rY s a
+  let := rX.shifts.reduction_shift
+  let := rY.shifts.limit_shift
+  have := rX.shifts.isTriangulated_reduction
+  have := rY.shifts.isTriangulated_limit
+  have := s.left_isTriangulated l E c
+  have := leftComposite_commShift l E c rX rY s a
+  exact (Functor.isTriangulated_iff_comp_right (leftComposite l E c rX rY s a)).2 inferInstance
 
 variable (D : FiniteFieldDatum.{u}) (hl : l ≠ D.p)
   [X.Over (Spec (.of D.k))] [Y.Over (Spec (.of D.k))]
@@ -174,10 +210,10 @@ def systemRealization (rX : Reconstruction l E X) (rY : Reconstruction l E Y)
 
 /-- The part of a `Realization` that is not determined formally: an identification of the
 system word `s.left` with the system operations, normalized against the finite proper/open
-projections and compatible with shifts, exactness of the integral left operation, and
-compatibility of the reconstruction comparisons and of `systemRealization` with shifts. The
-shift of the integral left operation is `integralLeftShift`, and that of the integral right
-operation is its adjoint shift. -/
+projections and compatible with shifts, and compatibility of the reconstruction comparisons
+and of `systemRealization` with shifts. The shift of the integral left operation is
+`integralLeftShift`, and that of the integral right operation is its adjoint shift. Exactness
+of the integral left operation holds for every system (`integralLeft_isTriangulated`). -/
 structure RealizationCore (rX : Reconstruction l E X) (rY : Reconstruction l E Y)
     (s : Systems l E c) (a : SystemAdjunction l E c s) where
   operations : Operations l E
@@ -198,9 +234,6 @@ structure RealizationCore (rX : Reconstruction l E X) (rY : Reconstruction l E Y
     letI := systemOpenShift l E operations c.i
     letI := systemPushShift l E operations c.g
     systemLeft.hom.CommShift ℤ
-  leftExact :
-    letI := integralLeftShift l E c rX rY s a
-    (integralLeft l E c rX rY s a).IsTriangulated
   rightCompositeShift :
     letI := integralLeftShift l E c rX rY s a
     letI := (integralAdjunction l E c rX rY s a).rightAdjointCommShift ℤ
@@ -221,7 +254,8 @@ def RealizationCore.toRealization {rX : Reconstruction l E X} {rY : Reconstructi
     (hL : UniformBounds l E (s.left l E c)) (hR : UniformBounds l E (s.exceptional l E c)) :
     Realization l E c D hl rX rY s a :=
   letI := integralLeftShift l E c rX rY s a
-  haveI : (integralLeft l E c rX rY s a).IsTriangulated := C.leftExact
+  haveI : (integralLeft l E c rX rY s a).IsTriangulated :=
+    integralLeft_isTriangulated l E c rX rY s a
   letI := (integralAdjunction l E c rX rY s a).rightAdjointCommShift ℤ
   haveI := (integralAdjunction l E c rX rY s a).commShift_of_leftAdjoint ℤ
   letI := ambientShift l E c
@@ -261,7 +295,7 @@ def RealizationCore.toRealization {rX : Reconstruction l E X} {rY : Reconstructi
     rightAdditive := (integralAdjunction l E c rX rY s a).right_adjoint_additive
     leftShift := integralLeftShift l E c rX rY s a
     rightShift := (integralAdjunction l E c rX rY s a).rightAdjointCommShift ℤ
-    leftExact := C.leftExact
+    leftExact := integralLeft_isTriangulated l E c rX rY s a
     rightExact := (integralAdjunction l E c rX rY s a).isTriangulated_rightAdjoint
     unitShift := inferInstance
     counitShift := inferInstance
