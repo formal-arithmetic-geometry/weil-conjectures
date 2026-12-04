@@ -1,0 +1,17 @@
+[CONTROL ATTEMPT; REJECTED BEFORE KERNEL DECLARATION CHECK]
+Source: SharedLocal.lean, lines 22 and 28.
+
+Both the inline and named real-body declarations report:
+
+Application type mismatch: The argument
+  (ρ_ K).inv
+has type
+  K ⟶ K ⊗ 𝟙_ (DerivedCategory (Sheaf J (ModuleCat R)))
+but is expected to have type
+  ?m ⟶ ((tensorLeft K).mapCone (DerivedCategory.quotPowCone J I)).pt
+in the application
+  ((tensorLeft K).mapCone (DerivedCategory.quotPowCone J I)).extend (ρ_ K).inv
+
+The local monoidal binder changes the dependent point type of `mapCone`.
+Neither candidate became a valid real-body declaration. The archived
+`:= sorry` shared-local diagnostics remain a separate source-level record.
