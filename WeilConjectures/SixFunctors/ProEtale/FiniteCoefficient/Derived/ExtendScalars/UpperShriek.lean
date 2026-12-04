@@ -40,12 +40,13 @@ of `Ψ(ε_R(K)) ∘ b(Rf^! K)⁻¹`.
 
 ## Implementation details
 
-The isomorphism property of `c_{R,S}(K)` is still open. Restricted back to `R`, `c_{R,S}(K)` should
-be the tensor map `Rf^! K ⊗ᴸ S_X ⟶ Rf^!(K ⊗ᴸ S_Y)` for the constant sheaf `S_Y`, whose étale
-counterpart is an isomorphism by the exceptional Künneth formula
-(`AlgebraicGeometry.Etale.isExceptionalKunneth`). This needs the commutation of restriction of
-scalars with the pro-étale `Rf^!`, the identification of `b` restricted to `R` with the projection
-map, and the comparison of both with their étale counterparts.
+Write `K = ν^* G` and `M = f^× Rν_* K`, so that `Rf^! K = ν^* M`. The comparison `c_{R,S}(K)` is
+identified, through the counit equation, with the composite of the commutation `Ψ ν^* ≅ ν^* Ψ`,
+the comparison pullback of the étale base change map `Ψ (f^× N) ⟶ f^×(Ψ N)` at `N = Rν_* K`
+(`AlgebraicGeometry.Etale.isIso_rightDerivedUpperShriekExtendScalarsMapOfFinite_app`) and
+`f^×` of the base change map `Ψ (Rν_* K) ⟶ Rν_*(Ψ K)`. The identification uses the compatibility of
+the pro-étale and étale base change maps `b` through `ν^*`
+(`AlgebraicGeometry.ProEtale.rightDerivedLowerShriekExtendScalarsMap_app_comparison`).
 -/
 
 @[expose] public section

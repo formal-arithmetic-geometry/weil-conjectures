@@ -34,6 +34,15 @@ where the vertical maps are the compact-support comparisons
 We also show that the base change map `Ψ (Rν_* K) ⟶ Rν_*(Ψ K)` is an isomorphism at objects
 `K = ν^* G` with `G` and `Ψ G` bounded below
 (`isIso_rightDerivedComparisonLowerStarExtendScalarsMap_app_mapDerivedCategory_obj`).
+
+## Implementation details
+
+The compatibility square is not proved yet. Along the chosen compactification `X ⟶[i] Z ⟶[g] Y`
+it splits into a square for the extension by zero `i_!` and a square for the proper direct image
+`Rg_*`. Both base change maps are mates of the commutations of `Ψ` with the derived pullbacks, and
+the compact-support comparison of `Rg_*` is the base change morphism of bounded below right
+derived functors induced by `ν^* g_* ⟶ g_* ν^*`. The missing input is the coherence of the three
+commutations of `Lg^*`, `Ψ` and `ν^*` with each other, and its passage to the mates.
 -/
 
 @[expose] public section
@@ -71,7 +80,7 @@ lemma plus_leftDerivedEtaleSheafExtendScalars_obj
   exact ⟨n, isGE_of_isGE_mapDerivedCategory_comparisonUpperStar hn⟩
 
 /-- The base change map `Ψ (Rν_* K) ⟶ Rν_*(Ψ K)` is an isomorphism at `K = ν^* G` for `G` and
-`Ψ G` bounded below: both sides are then identified with `Ψ G` by the units of `ν^* ⊣ Rν_*`. -/
+`Ψ G` bounded below. -/
 theorem isIso_rightDerivedComparisonLowerStarExtendScalarsMap_app_mapDerivedCategory_obj
     {G : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} R))}
     (hG : DerivedCategory.TStructure.t.plus G)
