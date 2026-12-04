@@ -5,7 +5,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import WeilConjectures.WeilSheaf.VerdierDualLocalization
-public import WeilConjectures.WeilSheaf.AffineLineBundle
+public import WeilConjectures.WeilSheaf.FourierInversion.TensorLisse
+public import WeilConjectures.WeilSheaf.HomotopyInvariance.Lisse
 public import WeilConjectures.WeilSheaf.ConstantTwistCohomology
 
 /-!
