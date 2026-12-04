@@ -132,6 +132,7 @@ lemma bijective_pre_app_of_finiteEtaleReading
     ((finiteEtaleReadingFullyFaithful (etaleOriginReading ℓ E.1 n X)).map_bijective _ _).comp
       ⟨fun f g h ↦ congrArg InducedCategory.Hom.hom h, ObjectProperty.homMk_surjective⟩
 
+omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] in
 /-- Étale Verdier biduality at the étale reading `ρ_X R K = red_X K` of the reduction of a
 bounded constructible `𝒪_E`-complex, which lies in `Dctf`
 (`ProEtale.CondensedRing.boundedConstructibleFiniteTor_etaleReduction`). -/
