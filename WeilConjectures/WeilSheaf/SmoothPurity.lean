@@ -45,8 +45,8 @@ invertibility of the exceptional unit base change along `k₀ ⟶ k̄₀` (by Ve
 co-projection map lying over the geometric one is
 `AlgebraicGeometry.WeilComplex.exists_coprojection_forget_eq_upperShriekUnitTensorMap`.
 
-The base is assumed separated over `k₀` because the `ℓ`-adic formalism on the geometric fibres is
-only available for separated schemes.
+The base is assumed separated over `k₀` because the `ℓ`-adic formalism on the geometric fibres
+is only available for separated schemes.
 -/
 
 @[expose] public section
