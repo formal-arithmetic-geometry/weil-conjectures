@@ -12,6 +12,9 @@ import WeilConjectures.SixFunctors.IntegralSystemRealization.Open.OpenSupportSte
 import WeilConjectures.SmoothPurity.Supporting.DirectImagesConstructible
 import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.IntegralTowers
 import WeilConjectures.SmoothPurity.Pur.PurReductionLimitShiftUnique
+import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.ExceptionalIntegralSystemLeftBridge
+import WeilConjectures.SixFunctors.IntegralSystemRealization.IntegralSystemOperationModels
+import WeilConjectures.SixFunctors.IntegralSystemRealization.Reduction.IntegralReductionPullbackModel
 
 /-!
 # The integral proper/open realization of a system adjunction
@@ -329,6 +332,15 @@ theorem exceptionalIntegralRealizationCore (rX : Reconstruction l E X) (rY : Rec
       s.properOpen s.comparison,
       Nonempty (RealizationCore l E c D hl rX rY { s with transport := t }
         (a.withTransport l E c s t)) := by
-  sorry
+  obtain ⟨o, -, -, -⟩ := integralSystemOperationModels l E
+  obtain ⟨m⟩ := integralReductionPullbackModel l E o
+  refine ⟨leftTransport l E c s o, ⟨{
+    operations := o
+    model := m
+    systemLeft := systemLeftBridge l E c { s with transport := leftTransport l E c s o } o
+    systemLeft_normalization := sorry
+    systemLeftShift := systemLeftBridge_commShift l E c s o
+    rightCompositeShift := sorry
+    realizationShift := sorry }⟩⟩
 
 end WeilConjectures.ExceptionalIntegralReconstruction
