@@ -30,7 +30,7 @@ set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency true
 set_option backward.isDefEq.respectTransparency.types true
 attribute [local irreducible] HasDerivedCategory.standard Padic
-  WeilConjectures.sfIntegralConstructible WeilConjectures.sfRationalTriangulationDatum
+  WeilConjectures.sfIntegralConstructible
 set_option genInjectivity false
 set_option genSizeOf false
 set_option genSizeOfSpec false

@@ -118,6 +118,7 @@ private theorem index_rational_transport
       (coefficientInclusion l Ω L M k)).exists.choose_spec
         ((sfRationalConstructibleLocalization l (Coefficient.{u} l Ω E) Y).obj K)
 
+omit [IsAlgClosure (Padic l) Ω] in
 /-- The actual rational associator is the rationalization image of the integral one.
 HEq retains the specified endpoint equalities of the rational scalar functors. -/
 theorem intrinsicRationalScalarAssociator_image

@@ -207,6 +207,7 @@ noncomputable def boundedConstructibleUpperStarSingleFunctorIso {Z W : Over (Spe
       (leftDerivedUpperStarIsoMapDerivedCategory _ g.left).app _ ≪≫
       ((g.left)^*⟦Profinite.padicIntegersRingObj ℓ E⟧.mapDerivedCategorySingleFunctor 0).app M)
 
+omit [Fact (Nat.Prime (ringChar k))] in
 /-- A locally finitely presented `𝒪_E`-sheaf on a separated `k`-scheme of finite type, placed in
 degree `0`, is dualizable in `Dᵇc(X)⟦𝒪_E⟧`: it is dualizable in the ambient derived category
 (`PadicIntegersRingObj.exists_exactPairing_singleFunctor_of_isLocallyFinitelyPresented`), and

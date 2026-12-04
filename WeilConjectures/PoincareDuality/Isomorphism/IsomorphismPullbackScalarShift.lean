@@ -34,7 +34,7 @@ open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Pr
 open TensorProduct
 namespace WeilConjectures
 attribute [local irreducible] rationalDerivedPullback
-  integralDerivedPullback sfRationalTriangulationDatum sfRationalScalarExtension
+  integralDerivedPullback sfRationalScalarExtension
   rationalPullbackScalarComparison sfIntegralScalarComp sfIntegralScalarUnit
 open AlgebraicallyClosedCoefficients
   (Index Coefficient coefficientInclusion coefficientInclusion_laws)

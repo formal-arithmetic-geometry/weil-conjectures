@@ -45,6 +45,7 @@ variable (Λ : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})
   (g : Z ⟶ Y) [IsProper g.left]
   (hΛ : IsEllAdicCoefficient ℓ Λ inferInstance)
 
+omit [Fact (ringChar k).Prime] in
 /-- Every cohomology object of the supplied localizing right adjoint on a bounded
 constructible input is constructible. -/
 private theorem homology_constructible_of_key (hkey : ExceptionalKey Λ g)

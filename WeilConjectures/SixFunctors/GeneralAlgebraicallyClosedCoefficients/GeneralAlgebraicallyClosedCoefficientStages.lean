@@ -48,7 +48,7 @@ namespace GeneralAlgebraicallyClosedCoefficients
 attribute [local irreducible] ScalarLocalization.category
 
 attribute [local irreducible] sfRationalConstructibleLocalization
-  sfRationalTriangulationDatum sfRationalScalarExtension
+  sfRationalScalarExtension
   sfRationalScalarComp sfRationalScalarUnit sfIntegralScalarComp sfIntegralScalarUnit
   sfIntegralOrdinaryComparison
 
@@ -505,6 +505,7 @@ noncomputable def scalarAssociator
 
 attribute [local irreducible] scalarAssociator
 
+omit [IsAlgClosure (Padic l) Ω] in
 /-- There is a unique associator for the transitions that agrees with `scalarAssociator`. -/
 theorem associator_existsUnique (E L M : Index l Ω) (h : E ≤ L) (k : L ≤ M) :
     ∃! a : transition l Ω Y E L h ⋙ transition l Ω Y L M k ≅
@@ -611,11 +612,13 @@ private noncomputable def normalizedAssociator
 
 attribute [local irreducible] normalizedAssociator
 
+omit [IsAlgClosure (Padic l) Ω] in
 private theorem associator_formula (E L M : Index l Ω) (h : E ≤ L) (k : L ≤ M) :
     associator l Ω Y E L M h k = normalizedAssociator l Ω Y E L M h k := by
   unfold associator normalizedAssociator
   exact eq_of_heq ((associator_existsUnique l Ω Y E L M h k).exists.choose_spec)
 
+omit [IsAlgClosure (Padic l) Ω] in
 private theorem normalized_pentagon
     (E L M N : Padic.FiniteCoefficientFields l Ω)
     (h : E ≤ L) (k : L ≤ M) (m : M ≤ N) :
@@ -641,6 +644,7 @@ attribute [local irreducible] transition
 
 -- Compare whole natural transformations before taking components. This keeps the
 -- proof-irrelevant inclusion witnesses out of large functor-object conversions.
+omit [IsAlgClosure (Padic l) Ω] in
 private theorem associator_pentagon
     (E L M N : Padic.FiniteCoefficientFields l Ω)
     (h : E ≤ L) (k : L ≤ M) (m : M ≤ N) :

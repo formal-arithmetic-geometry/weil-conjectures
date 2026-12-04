@@ -404,7 +404,7 @@ private theorem comparison_exists {R S B T : Sheaf J CommRingCat.{r}}
 
 end CoefficientBC
 
-attribute [local irreducible] HasDerivedCategory.standard scalarWitness
+attribute [local irreducible] HasDerivedCategory.standard
 
 private def scalarIso {W : Scheme.{t}}
     {R S : Sheaf (Scheme.ProEt.topology W) CommRingCat.{max u (t + 1)}} (c : R ⟶ S)

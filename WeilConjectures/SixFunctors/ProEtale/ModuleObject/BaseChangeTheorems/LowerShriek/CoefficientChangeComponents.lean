@@ -86,11 +86,13 @@ section PadicAlgCl
 
 variable (f : X ⟶ Y)
 
+omit [Fact (ringChar k).Prime] in
 lemma boundedConstructibleLowerStar_obj_obj (K : Dᵇc(X.left)⟦Profinite.padicAlgClRingObj ℓ⟧) :
     ((boundedConstructibleLowerStar ℓ f).obj K).obj =
       (lowerStar (Profinite.padicAlgClRingObj ℓ) f.left).rightDerivedFunctor.obj K.obj :=
   rfl
 
+omit [Fact (ringChar k).Prime] in
 lemma boundedConstructibleLowerStar_map_hom
     {K L : Dᵇc(X.left)⟦Profinite.padicAlgClRingObj ℓ⟧} (φ : K ⟶ L) :
     ((boundedConstructibleLowerStar ℓ f).map φ).hom =
@@ -121,11 +123,13 @@ namespace ContinuousMapRingObj
 
 variable (E : PadicAlgCl.FiniteIntermediateField ℓ) (f : X ⟶ Y)
 
+omit [Fact (ringChar k).Prime] in
 lemma boundedConstructibleLowerStar_obj_obj (K : Dᵇc(X.left)⟦Profinite.continuousMapRingObj E⟧) :
     ((boundedConstructibleLowerStar ℓ E f).obj K).obj =
       (lowerStar (Profinite.continuousMapRingObj E) f.left).rightDerivedFunctor.obj K.obj :=
   rfl
 
+omit [Fact (ringChar k).Prime] in
 lemma boundedConstructibleLowerStar_map_hom
     {K L : Dᵇc(X.left)⟦Profinite.continuousMapRingObj E⟧} (φ : K ⟶ L) :
     ((boundedConstructibleLowerStar ℓ E f).map φ).hom =

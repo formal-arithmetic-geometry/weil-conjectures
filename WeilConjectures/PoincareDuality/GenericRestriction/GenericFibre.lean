@@ -123,6 +123,7 @@ attribute [-instance] monoidalCategory_boundedConstructible
 variable {k₁ k₂ : Type u} [Field k₁] [Field k₂] [Fact (ringChar k₁).Prime]
   [Fact (ringChar k₁ ≠ ℓ)] [Fact (ringChar k₂).Prime] [Fact (ringChar k₂ ≠ ℓ)]
 
+omit [Fact (ringChar k₁).Prime] [Fact (ringChar k₂).Prime] in
 /-- The duality map `g^* RHom(A, N) ⟶ RHom(g^* A, g^* N)` of the pullback on bounded constructible
 complexes, with the identity as dualizing map, is an isomorphism as soon as the comparison
 `ProEtale.CondensedRing.ihomUpperStarComparison` of the ambient derived pullback is one at

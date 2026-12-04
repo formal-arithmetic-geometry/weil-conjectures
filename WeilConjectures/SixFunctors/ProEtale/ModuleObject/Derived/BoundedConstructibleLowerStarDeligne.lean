@@ -130,8 +130,7 @@ lemma boundedConstructible_rightDerivedLowerStar_obj_of_ringChar_ne
     (finiteTypeDirectImage_single_boundedAbove ℓ f)
     (finiteTypeDirectImage_single_constructible ℓ f) K.property
 
--- Keep the section instances as hypotheses of this public statement.
-set_option linter.unusedSectionVars false in
+omit [Fact (ringChar k).Prime] in
 /-- **Deligne's finiteness theorem** for `Rf_*` over a field of positive characteristic `≠ ℓ`
 (see `boundedConstructible_rightDerivedLowerStar_obj_of_ringChar_ne`). -/
 lemma boundedConstructible_rightDerivedLowerStar_obj
@@ -208,8 +207,7 @@ variable {X Y : Over (Spec (.of k))}
   [QuasiCompact Y.hom] [IsSeparated Y.hom]
   (f : X ⟶ Y)
 
--- Keep the section instances as hypotheses of this public statement.
-set_option linter.unusedSectionVars false in
+omit [Fact (ringChar k).Prime] in
 /-- **Deligne's finiteness theorem** for `Rf_*`: for `ℓ` invertible in `k`, the
 derived pushforward along a morphism of separated `k`-schemes of finite type carries bounded
 constructible complexes of `E`-sheaves to bounded constructible complexes (SGA 4½ [Th. finitude] for
@@ -306,8 +304,7 @@ variable {X Y : Over (Spec (.of k))}
   [QuasiCompact Y.hom] [IsSeparated Y.hom]
   (f : X ⟶ Y)
 
--- Keep the section instances as hypotheses of this public statement.
-set_option linter.unusedSectionVars false in
+omit [Fact (ringChar k).Prime] in
 /-- **Deligne's finiteness theorem** for `Rf_*`: for `ℓ` invertible in `k`, the
 derived pushforward along a morphism of separated `k`-schemes of finite type carries bounded
 constructible complexes of `𝒪_E`-sheaves to bounded constructible complexes (SGA 4½ [Th. finitude]

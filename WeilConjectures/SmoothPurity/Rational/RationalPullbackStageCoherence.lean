@@ -166,6 +166,7 @@ private theorem scalar_tower_nat
   simpa only [NatTrans.comp_app, Functor.whiskerRight_app, Functor.whiskerLeft_app] using
     scalar_tower_with_endpoint l E L M ι j κ e f K
 
+omit [IsAlgClosure (Padic l) Ω] in
 private theorem canonical_natural {X Y : Scheme.{u}} (f : X ⟶ Y)
     [∀ x : X, Invertible (l : X.residueField x)]
     [∀ y : Y, Invertible (l : Y.residueField y)]

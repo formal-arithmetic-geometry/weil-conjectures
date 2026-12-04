@@ -160,6 +160,7 @@ lemma boundedConstructibleProjectionMorphism_hom (A : Dᵇc(Z.left)⟦𝐐⟧) (
       (derivedUpperStarLowerStarAdjunction _ g.left).projectionMorphism A.obj B.obj :=
   Adjunction.ι_map_projectionMorphism_restrictFullyFaithful _ _ _ A B
 
+omit [Fact (ringChar k).Prime] in
 /-- On the ambient derived categories, the pushforward of bounded constructible complexes acts on
 morphisms as that of the derived categories. -/
 lemma ι_map_boundedConstructibleLowerStar_map {A A' : Dᵇc(Z.left)⟦𝐐⟧} (φ : A ⟶ A') :

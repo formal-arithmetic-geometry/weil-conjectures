@@ -53,6 +53,7 @@ variable {k' : Type u} [Field k'] (ℓ : ℕ) [Fact ℓ.Prime] [IsSepClosed k']
   {N : NearbyCyclesModel Y₁.left Y'.left} {qN : N.total ⟶ trait k'}
   {gN : N.generic ⟶ Spec (.of (traitGenericField k'))}
 
+omit [Fact (ringChar F).Prime] in
 /-- The naturality square of the proper exchange `χ_a` of a trait model over a generic base. -/
 lemma IsTraitModelOfGenericBase.pushforwardExchange_naturality_symm
     (h : M.IsTraitModelOfGenericBase X₁ ι q g)

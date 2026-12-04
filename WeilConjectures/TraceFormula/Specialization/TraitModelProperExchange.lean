@@ -65,6 +65,7 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] {k k' : Type u} [Field k]
   {M : NearbyCyclesModel X.left X'.left} {N : NearbyCyclesModel Y.left Y'.left}
   {f : X ⟶ Y} {f' : X' ⟶ Y'}
 
+omit [Fact (ringChar k).Prime] [Fact (ringChar k').Prime] in
 /-- A component of the restricted pushforward exchange is invertible if the corresponding
 component of the ambient pushforward exchange is. -/
 lemma Hom.isIso_boundedConstructiblePushforwardExchange_app (φ : M.Hom N f.left f'.left)

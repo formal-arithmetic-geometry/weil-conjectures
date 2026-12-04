@@ -109,6 +109,8 @@ variable (Λ : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})
 
 include ℓ k hΛ
 
+omit [Fact (ringChar k).Prime] [LocallyOfFiniteType Z.hom] [QuasiCompact Z.hom]
+  [IsSeparated Z.hom] in
 /-- Proper derived pushforward, restricted to the source localizing hull, preserves
 small coproducts. The target here is still the full ambient derived category. -/
 theorem ellAdic_localizingLowerStar_preservesCoproducts (I : Type (u + 1)) :

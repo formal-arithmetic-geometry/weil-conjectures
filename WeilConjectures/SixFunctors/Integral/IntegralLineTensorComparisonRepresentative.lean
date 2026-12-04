@@ -44,7 +44,7 @@ namespace WeilConjectures
 open IntegralOnSlice
 
 attribute [local irreducible] completedIntegralCoefficientSheafUnrestricted constantSheaf
-  HasDerivedCategory.standard reductionWitness
+  HasDerivedCategory.standard
 
 variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
   [Algebra ℚ_[l] E] [FiniteDimensional ℚ_[l] E]

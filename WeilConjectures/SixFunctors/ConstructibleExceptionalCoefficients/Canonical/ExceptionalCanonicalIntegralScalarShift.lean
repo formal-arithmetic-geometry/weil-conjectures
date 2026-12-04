@@ -102,7 +102,6 @@ private theorem restriction_iso
       congrArg (fun f ↦ f ≫ rG.hom.app (S.obj K) ≫ θ.hom.app K) h
 
 attribute [local irreducible] HasDerivedCategory.standard Padic
-  WeilConjectures.sfRationalTriangulationDatum
   WeilConjectures.completedCoefficientMap
   WeilConjectures.completedIntegralCoefficientSheafUnrestricted
   WeilConjectures.completedIntegralCommRingSheafUnrestricted

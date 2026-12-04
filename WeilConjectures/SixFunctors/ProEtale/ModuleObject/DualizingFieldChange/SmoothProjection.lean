@@ -261,6 +261,7 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] {k₁ k₂ : Type u} [Field k₁] [Field k
   [Fact (ringChar k₁).Prime] [Fact (ringChar k₁ ≠ ℓ)] [Fact (ringChar k₂).Prime]
   [Fact (ringChar k₂ ≠ ℓ)]
 
+omit [Fact (ringChar k₁).Prime] [Fact (ringChar k₂).Prime] in
 /-- The comparison of internal homs of the pullback on bounded constructible complexes is that of
 the ambient derived pullback. -/
 lemma ι_map_ihomComparison_upperStarOfMap_app {P : Over (Spec (.of k₁))}
@@ -273,6 +274,7 @@ lemma ι_map_ihomComparison_upperStarOfMap_app {P : Over (Spec (.of k₁))}
   exact ObjectProperty.ihomComparison_monoidalLift_app_hom L((g)^*⟦𝐐⟧)
     (fun K ↦ boundedConstructible_leftDerivedUpperStar_obj_of_scheme _ g K.obj K.property) A B
 
+omit [Fact (ringChar k₁).Prime] [Fact (ringChar k₂).Prime] in
 /-- **Weakly étale pullback commutes with internal homs on bounded constructible complexes**: for
 a weakly étale `g : P' ⟶ P`, the duality map `g^* RHom(A, N) ⟶ RHom(g^* A, g^* N)` of `g^*` with
 the identity as dualizing map is invertible
@@ -292,6 +294,7 @@ theorem isIso_nearbyDualityMap_upperStarOfMap_id_of_weaklyEtale {P : Over (Spec 
     infer_instance
   exact isIso_of_reflects_iso _ (boundedConstructible _).ι
 
+omit [Fact (ringChar k₂).Prime] in
 /-- **Pullback between points commutes with internal homs**: for `πₛ : Spec k₂ ⟶ Spec k₁`, the
 duality map `πₛ^* RHom(A, N) ⟶ RHom(πₛ^* A, πₛ^* N)` of `πₛ^*` with the identity as dualizing map
 is invertible: every `A` is dualizable (`ProEtale.CondensedRing.nonempty_hasLeftDual_point`) and

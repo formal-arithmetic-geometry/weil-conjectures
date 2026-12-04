@@ -124,6 +124,8 @@ variable {Z P : Over (Spec (.of k₁))} [LocallyOfFiniteType Z.hom] [QuasiCompac
   {πP : P'.left ⟶ P.left} {πZ : Z'.left ⟶ Z.left} {πP' : P''.left ⟶ P'.left}
   {πZ' : Z''.left ⟶ Z'.left}
 
+omit [Fact (ringChar k₁).Prime] [Fact (ringChar k₂).Prime]
+  [Fact (ringChar k₃).Prime] in
 /-- The horizontal pasting law on bounded constructible complexes, for arbitrary ambient
 transformations `χ₁`, `χ₂`, `χ` satisfying the ambient law. -/
 private lemma liftExchange_paste_horiz_aux
@@ -172,6 +174,7 @@ private lemma liftExchange_paste_horiz_aux
     boundedConstructibleUpperStarOfMapComp_hom_app_hom, boundedConstructibleLowerStar_map_hom]
   exact h K.obj
 
+omit [Fact (ringChar k₁).Prime] [Fact (ringChar k₂).Prime] [Fact (ringChar k₃).Prime] in
 /-- **Horizontal pasting of base change maps** on bounded constructible complexes: for two
 horizontally pasted commutative squares
 ```
@@ -217,6 +220,7 @@ lemma boundedConstructibleBaseChangeOfMap_app_paste (sq₁ : CommSq πZ f'.left 
   unfold boundedConstructibleBaseChangeOfMap
   cast_proofs h
 
+omit [Fact (ringChar k₁).Prime] [Fact (ringChar k₂).Prime] [Fact (ringChar k₃).Prime] in
 /-- The horizontal pasting law of the inverse proper base change isomorphisms, in the form of the
 hypothesis of `CategoryTheory.Adjunction.exchangeRight_app_paste`. -/
 lemma lowerStar_map_comp_inv_boundedConstructibleBaseChangeOfMap_app_paste [IsProper f.left]

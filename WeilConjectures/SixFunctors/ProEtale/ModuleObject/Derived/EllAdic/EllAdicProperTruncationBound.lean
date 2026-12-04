@@ -35,8 +35,8 @@ variable (Λ : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})
 
 include ℓ k hΛ
 
--- Keep the section instances as hypotheses of this public statement.
-set_option linter.unusedSectionVars false in
+omit [Fact (ringChar k).Prime] [LocallyOfFiniteType Z.hom] [QuasiCompact Z.hom]
+  [IsSeparated Z.hom] in
 /-- The direct image of a sufficiently low lower tail has no cohomology in
 degree `q` or above, uniformly on the bounded constructible localizing hull. -/
 theorem ellAdic_proper_lowerTail_bound :
