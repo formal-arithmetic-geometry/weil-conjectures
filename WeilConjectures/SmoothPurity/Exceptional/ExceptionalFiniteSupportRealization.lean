@@ -256,8 +256,7 @@ def integralExceptionalEtaleSupportComparison (n : ℕ) :
             (Padic.coefficientExtensionRing l E (n + 1)))) c :=
   Functor.associator _ _ _ ≪≫
     Functor.isoWhiskerLeft _
-      (WeilConjectures.integralExceptionalEtaleProperDerivedRight_exists
-        l E g c S n).choose ≪≫
+      (integralExceptionalEtaleDerivedRight l E c.g S.properImage n (S.properDerived.level n)) ≪≫
     (Functor.associator _ _ _).symm ≪≫
     Functor.isoWhiskerRight (integralExceptionalEtaleDerivedOpen l E g c S n) _ ≪≫
     Functor.associator _ _ _
