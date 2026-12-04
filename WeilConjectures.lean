@@ -21113,6 +21113,7 @@ public import WeilConjectures.SixFunctors.Etale.Derived.Composition
 public import WeilConjectures.SixFunctors.Etale.Derived.Concentrated
 public import WeilConjectures.SixFunctors.Etale.Derived.ConstantTensorProjection
 public import WeilConjectures.SixFunctors.Etale.Derived.Correspondence
+public import WeilConjectures.SixFunctors.Etale.Derived.CorrespondenceRestriction
 public import WeilConjectures.SixFunctors.Etale.Derived.CupProductCoherence
 public import WeilConjectures.SixFunctors.Etale.Derived.CupProductWeil
 public import WeilConjectures.SixFunctors.Etale.Derived.DerivedComplete
