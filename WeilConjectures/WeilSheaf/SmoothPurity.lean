@@ -25,8 +25,8 @@ import WeilConjectures.WeilSheaf.SmoothPurityOrientationOfTateEncoding
 For a smooth separated morphism `f : X ⟶ Y` of pure relative dimension `d` of `k₀`-schemes of
 finite type, the exceptional inverse image of Weil complexes is the twisted shifted pullback,
 `Rf^! ≅ f^*(d)[2d]`; equivalently, `f^*(d)[2d]` is right adjoint to the direct image with compact
-support `Rf₀!`
-(`AlgebraicGeometry.WeilComplex.nonempty_derivedLowerShriek_adjunction_of_smooth`).
+support `Rf₀!`. This is proved for a base `Y` separated over `k₀`
+(`AlgebraicGeometry.WeilComplex.nonempty_derivedLowerShriek_adjunction_of_smooth_of_isSeparated`).
 
 ## Implementation details
 
@@ -45,11 +45,8 @@ invertibility of the exceptional unit base change along `k₀ ⟶ k̄₀` (by Ve
 co-projection map lying over the geometric one is
 `AlgebraicGeometry.WeilComplex.exists_coprojection_forget_eq_upperShriekUnitTensorMap`.
 
-The general statement `nonempty_derivedLowerShriek_adjunction_of_smooth` (no separatedness of the
-base) is stated with `sorry`: the `ℓ`-adic formalism on the geometric fibres is only available for
-separated schemes. The separated case
-`nonempty_derivedLowerShriek_adjunction_of_smooth_of_isSeparated` is proved and is the one used by
-`AlgebraicGeometry.Scheme.weil_conjectures`.
+The base is assumed separated over `k₀` because the `ℓ`-adic formalism on the geometric fibres is
+only available for separated schemes.
 -/
 
 @[expose] public section
@@ -191,16 +188,6 @@ theorem nonempty_derivedLowerShriek_adjunction_of_smooth_of_isSeparated (d : ℕ
     exact isIso_of_fully_faithful (ObjectProperty.ι _) _
   have : IsIso γ := NatIso.isIso_of_isIso_app γ
   exact ⟨(derivedLowerShriekUpperShriekAdjunction f).ofNatIsoRight (asIso γ).symm⟩
-
-/-- **Smooth purity for Weil complexes**: for a smooth separated morphism `f : X ⟶ Y` of pure
-relative dimension `d` of `k₀`-schemes of finite type, the twisted shifted pullback
-`K ↦ f^* K(d)[2d]` of Weil complexes is right adjoint to the direct image with compact support
-`Rf₀!`; that is, `Rf^! ≅ f^*(d)[2d]`. -/
-theorem nonempty_derivedLowerShriek_adjunction_of_smooth (d : ℕ)
-    [SmoothOfRelativeDimension d f] :
-    Nonempty (derivedLowerShriek k₀ l f ⊣
-      upperStar f ⋙ tateTwist k₀ l X d ⋙ shiftFunctor (WeilComplex k₀ l X) (2 * d : ℤ)) :=
-  sorry
 
 variable {f} in
 /-- **The exceptional inverse image of `ℚ̄_ℓ` along a smooth morphism**: for a smooth separated
