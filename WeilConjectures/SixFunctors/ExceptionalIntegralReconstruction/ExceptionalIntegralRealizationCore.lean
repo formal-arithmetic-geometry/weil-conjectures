@@ -13,6 +13,7 @@ import WeilConjectures.SmoothPurity.Supporting.DirectImagesConstructible
 import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.IntegralTowers
 import WeilConjectures.SmoothPurity.Pur.PurReductionLimitShiftUnique
 import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.ExceptionalIntegralSystemLeftBridge
+import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.ExceptionalIntegralRealizationShift
 import WeilConjectures.SixFunctors.IntegralSystemRealization.IntegralSystemOperationModels
 import WeilConjectures.SixFunctors.IntegralSystemRealization.Reduction.IntegralReductionPullbackModel
 
@@ -341,6 +342,27 @@ theorem exceptionalIntegralRealizationCore (rX : Reconstruction l E X) (rY : Rec
     systemLeft_normalization := sorry
     systemLeftShift := systemLeftBridge_commShift l E c s o
     rightCompositeShift := sorry
-    realizationShift := sorry }⟩⟩
+    realizationShift := by
+      let := integralLeftShift l E c rX rY { s with transport := leftTransport l E c s o }
+        (a.withTransport l E c s (leftTransport l E c s o))
+      let := ambientShift l E c
+      let := rX.shifts.reduction_shift
+      let := rY.shifts.limit_shift
+      let := systemLeftShift l E c { s with transport := leftTransport l E c s o }
+      have := leftComposite_commShift l E c rX rY { s with transport := leftTransport l E c s o }
+        (a.withTransport l E c s (leftTransport l E c s o))
+      have := realizationRest_commShift l E o m c (finiteTorConstructibleIntegral l E X).ι
+        (Systems.left l E c { s with transport := leftTransport l E c s o })
+        (systemLeftBridge l E c { s with transport := leftTransport l E c s o } o)
+        (openRealization l E c D hl o m) rX.shifts rY.shifts (systemLeftBridge_commShift l E c s o)
+        (fun K ↦ (openRealization_isIso l E c D hl o m K).1)
+        (fun K ↦ by simp [openRealization])
+      exact (inferInstance : NatTrans.CommShift
+        ((leftComposite l E c rX rY { s with transport := leftTransport l E c s o }
+          (a.withTransport l E c s (leftTransport l E c s o))).hom ≫
+        (realizationRest l E o m c (finiteTorConstructibleIntegral l E X).ι
+          (Systems.left l E c { s with transport := leftTransport l E c s o })
+          (systemLeftBridge l E c { s with transport := leftTransport l E c s o } o)
+          (openRealization l E c D hl o m)).hom) ℤ) }⟩⟩
 
 end WeilConjectures.ExceptionalIntegralReconstruction
