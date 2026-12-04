@@ -87,7 +87,7 @@ private theorem commShift_of_one
   | @succ n ih => exact ih.add h
   | @pred n ih => simpa only [sub_eq_add_neg] using ih.add hn
 
-attribute [local irreducible] ScalarLocalization.category sfRationalTriangulationDatum
+attribute [local irreducible] ScalarLocalization.category
   sfRationalScalarExtension ScalarLocalization.composition
 
 /-- An integral-exact scalar transition induces an exact rational transition for its

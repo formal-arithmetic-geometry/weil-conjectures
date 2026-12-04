@@ -15,6 +15,7 @@ public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.Projecti
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.ProperPadicSubfield
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.BaseChangeTheorems.ProperAmbientIntegral
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.UpperShriekLocalizingEllAdic
+import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.LowerStarEllAdicReduction
 import WeilConjectures.Tactic.ExactModProofs
 
 /-!
@@ -24,12 +25,11 @@ The projection formula and proper base change on the localizing categories `Loc(
 for the `ℓ`-adic coefficient rings `Λ = 𝒪̲_E, E̲, ℚ̲̄_ℓ` rest on the following statements,
 stated here for the module objects over `Λ_X` of
 `WeilConjectures.SixFunctors.ProEtale.ModuleObject`. Each theorem states one result for one
-coefficient ring. They are not proved here, except that the preservation of bounded constructible
-complexes by `⊗ᴸ` and by the direct image along a quasi-compact open immersion are deduced from
-the general statements `AlgebraicGeometry.ProEtale.CondensedRing.isMonoidal_boundedConstructible`
-and `AlgebraicGeometry.ProEtale.CondensedRing.boundedConstructible_rightDerivedLowerStar_obj`, and
-that the proper direct image maps `Loc(Dbc)` into `Loc(Dbc)` and preserves direct sums there is
-deduced from `properLowerStarHypotheses_padicIntegersRingObj`,
+coefficient ring. Tensor preservation follows from
+`AlgebraicGeometry.ProEtale.CondensedRing.isMonoidal_boundedConstructible`. Open direct image
+for a finite extension field follows from the integral open-immersion case by coefficient change.
+The proper direct image maps `Loc(Dbc)` into `Loc(Dbc)` and preserves direct sums there by
+`properLowerStarHypotheses_padicIntegersRingObj`,
 `properLowerStarHypotheses_continuousMapRingObj` and `properLowerStarHypotheses_padicAlgClRingObj`
 (`localizingBoundedConstructible_rightDerivedLowerStar_of_properLowerStarHypotheses`).
 
@@ -188,6 +188,7 @@ theorem isIso_baseChangeMap_of_localizing_padicIntegersRingObj {p : X ⟶ Y} {g 
     (Profinite.padicIntegersRingObj ℓ E) ((Over.forget _).map_commSq sq.toCommSq) h₁ h₂
     (fun K hK ↦ boundedConstructible_leftDerivedUpperStar_obj_of_scheme _ g'.left K hK) h hK
 
+omit [Fact (ringChar k).Prime] in
 /-- Direct image along an open immersion, for `Λ = 𝒪̲_E`: for a quasi-compact open immersion
 `j : U ⟶ X`, `Rj_*` maps `Dbc(U, 𝒪_E)` into `Dbc(X, 𝒪_E)`. -/
 theorem boundedConstructible_rightDerivedLowerStar_openImmersion_padicIntegersRingObj
@@ -285,16 +286,27 @@ theorem isIso_baseChangeMap_of_localizing_continuousMapRingObj {p : X ⟶ Y} {g 
   exact isIso_baseChangeMap_of_localizingBoundedConstructible 𝐄
     ((Over.forget _).map_commSq sq.toCommSq) h₁ h₂
     (fun K hK ↦ boundedConstructible_leftDerivedUpperStar_obj_of_scheme _ g'.left K hK)
-    (fun K hK ↦ (properDirectImage_baseChange_projectionFormula_continuousMapRingObj ℓ E p).2.1
-      sq K hK) hK
+    (fun K hK ↦ by
+      have : IsNoetherian ((Over.forget (Spec (.of k))).obj Y) := isNoetherian_left Y
+      have : IsNoetherian ((Over.forget (Spec (.of k))).obj Y') := isNoetherian_left Y'
+      have : IsProper ((Over.forget (Spec (.of k))).map p) := ‹IsProper p.left›
+      exact isIso_baseChangeMap_app_padicSubfield_of_isProper ℓ
+        (Y := (Over.forget _).obj Y) (Y' := (Over.forget _).obj Y') Y.hom Y'.hom
+        ((Over.forget _).map_commSq sq.toCommSq) (sq.map (Over.forget _)) E K hK) hK
 
+omit [Fact (ringChar k).Prime] in
 /-- Direct image along an open immersion, for `Λ = E̲`: for a quasi-compact open immersion
 `j : U ⟶ X`, `Rj_*` maps `Dbc(U, Λ)` into `Dbc(X, Λ)`. -/
 theorem boundedConstructible_rightDerivedLowerStar_openImmersion_continuousMapRingObj
     (j : X ⟶ Y) [IsOpenImmersion j.left] [QuasiCompact j.left]
     {K : 𝔻[𝐄](X.left)} (hK : boundedConstructible (condensedRingObj 𝐄 X.left) K) :
-    boundedConstructible (condensedRingObj 𝐄 Y.left) ((R((j.left)_*⟦𝐄⟧)).obj K) :=
-  ContinuousMapRingObj.boundedConstructible_rightDerivedLowerStar_obj ℓ E j ⟨K, hK⟩
+    boundedConstructible (condensedRingObj 𝐄 Y.left) ((R((j.left)_*⟦𝐄⟧)).obj K) := by
+  have : IsNoetherian X.left := isNoetherian_of_locallyOfFiniteType X.hom
+  have : QuasiSeparated j.left := inferInstance
+  exact boundedConstructible_rightDerivedLowerStar_obj_continuousMapRingObj_of_padicIntegers
+    ℓ j.left E (fun K₀ ↦
+      boundedConstructible_rightDerivedLowerStar_openImmersion_padicIntegersRingObj
+        ℓ E.1 j K₀.property) ⟨K, hK⟩
 
 end Field
 
@@ -365,6 +377,21 @@ theorem localizingBoundedConstructible_lowerStar_lowerShriek_padicAlgClRingObj :
         (properLowerStarHypotheses_padicAlgClRingObj ℓ Y.hom p.left),
     fun j _ ↦ localizingClosure_boundedConstructible_openImmersionLowerShriek 𝐐 ℓ j⟩
 
+omit [Fact (ringChar k).Prime] [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
+  [IsSeparated X.hom] [IsSeparated Y.hom] [LocallyOfFiniteType X'.hom]
+  [QuasiCompact X'.hom] [IsSeparated X'.hom] [IsSeparated Y'.hom] in
+private theorem isIso_baseChangeMap_app_padicAlgCl_of_isProper_over
+    {p : X ⟶ Y} {g : Y' ⟶ Y} {p' : X' ⟶ Y'} {g' : X' ⟶ X}
+    [IsProper p.left] (sq : IsPullback g' p' p g)
+    (K : 𝔻[𝐐](X.left)) (hK : boundedConstructible (condensedRingObj 𝐐 X.left) K) :
+    IsIso ((baseChangeMap 𝐐 ((Over.forget _).map_commSq sq.toCommSq)).app K) := by
+  have : IsNoetherian ((Over.forget (Spec (.of k))).obj Y) := isNoetherian_left Y
+  have : IsNoetherian ((Over.forget (Spec (.of k))).obj Y') := isNoetherian_left Y'
+  have : IsProper ((Over.forget (Spec (.of k))).map p) := ‹IsProper p.left›
+  exact isIso_baseChangeMap_app_padicAlgCl_of_isProper ℓ
+    (Y := (Over.forget _).obj Y) (Y' := (Over.forget _).obj Y') Y.hom Y'.hom
+    ((Over.forget _).map_commSq sq.toCommSq) (sq.map (Over.forget _)) K hK
+
 /-- Proper base change on the localizing categories, for `Λ = ℚ̲̄_ℓ` (for which `Dctf = Dbc`): for a
 cartesian square `g' ≫ p = p' ≫ g` with `p` proper, the base change map `g^*Rp_*K ⟶ Rp'_*g'^*K` is
 an isomorphism for every `K ∈ Loc(Dbc(X, Λ))`. -/
@@ -382,9 +409,9 @@ theorem isIso_baseChangeMap_of_localizing_padicAlgClRingObj {p : X ⟶ Y} {g : Y
   exact isIso_baseChangeMap_of_localizingBoundedConstructible 𝐐
     ((Over.forget _).map_commSq sq.toCommSq) h₁ h₂
     (fun K hK ↦ boundedConstructible_leftDerivedUpperStar_obj_of_scheme _ g'.left K hK)
-    (fun K hK ↦ (properDirectImage_baseChange_projectionFormula_padicAlgClRingObj ℓ p).2.1
-      sq K hK) hK
+    (isIso_baseChangeMap_app_padicAlgCl_of_isProper_over ℓ sq) hK
 
+omit [Fact (ringChar k).Prime] in
 /-- Direct image along an open immersion, for `Λ = ℚ̲̄_ℓ`: for a quasi-compact open immersion
 `j : U ⟶ X`, `Rj_*` maps `Dbc(U, Λ)` into `Dbc(X, Λ)`. -/
 theorem boundedConstructible_rightDerivedLowerStar_openImmersion_padicAlgClRingObj

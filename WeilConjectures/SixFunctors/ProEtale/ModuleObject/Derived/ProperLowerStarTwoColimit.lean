@@ -70,6 +70,7 @@ noncomputable def boundedConstructibleLowerStarLevelwiseLeftAdjoint :
       with_reducible exact
         isIso_mateEquiv_boundedConstructibleLowerStarExtendScalarsSubfield ℓ h g
 
+omit [Fact (Nat.Prime (ringChar k))] in
 /-- If for every finite subextension `E ⊆ ℚ̄_ℓ` of `ℚ_ℓ` the derived pushforward
 `Rg_* : Dᵇc(Z)⟦E̲⟧ ⥤ Dᵇc(Y)⟦E̲⟧` along a proper `g` is a left adjoint, then so is
 `Rg_* : Dᵇc(Z)⟦ℚ̲̄_ℓ⟧ ⥤ Dᵇc(Y)⟦ℚ̲̄_ℓ⟧`. -/

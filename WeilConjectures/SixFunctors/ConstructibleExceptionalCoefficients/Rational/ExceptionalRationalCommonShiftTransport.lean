@@ -32,7 +32,7 @@ result with the original rational object.
 @[expose] public noncomputable section
 set_option autoImplicit false
 attribute [local irreducible] HasDerivedCategory.standard Padic
-  WeilConjectures.sfIntegralConstructible WeilConjectures.sfRationalTriangulationDatum
+  WeilConjectures.sfIntegralConstructible
 set_option backward.isDefEq.respectTransparency true
 set_option backward.isDefEq.respectTransparency.types true
 set_option genInjectivity false

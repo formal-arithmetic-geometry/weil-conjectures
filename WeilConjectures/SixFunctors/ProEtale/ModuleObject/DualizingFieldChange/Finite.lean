@@ -161,6 +161,7 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] {k₁ k₂ : Type u} [Field k₁] [Field k
   [Fact (ringChar k₁).Prime] [Fact (ringChar k₁ ≠ ℓ)] [Fact (ringChar k₂).Prime]
   [Fact (ringChar k₂ ≠ ℓ)]
 
+omit [Fact (ringChar k₂).Prime] in
 /-- **Pullback between points commutes with duals**: for `πₛ : Spec k₂ ⟶ Spec k₁` and an
 isomorphism `e : πₛ^* ℚ̄_ℓ ⟶ ℚ̄_ℓ`, the duality map `πₛ^* RHom(N, ℚ̄_ℓ) ⟶ RHom(πₛ^* N, ℚ̄_ℓ)` of the
 monoidal functor `πₛ^*` with dualizing map `e` is invertible: every `N` is dualizable

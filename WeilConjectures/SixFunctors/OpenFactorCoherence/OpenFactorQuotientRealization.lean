@@ -40,7 +40,6 @@ attribute [local implicit_reducible] IntegralOnSlice.Site IntegralOnSlice.siteCa
   IntegralOnSlice.restrict PurCompactSupport.completed CategoryTheory.sheafCompose
   completedIntegralCommRingSheafUnrestricted Functor.sheafPushforwardContinuous
   IntegralOnSlice.tower IntegralOnSlice.level Functor.ofOpSequence Functor.ofSequence
-attribute [local irreducible] IntegralOnSlice.reductionWitness
 
 private def scalarPower (W : Scheme.{u}) (n : ℕ) :
     𝟭 (Mod l E W none) ⟶ 𝟭 (Mod l E W none) where

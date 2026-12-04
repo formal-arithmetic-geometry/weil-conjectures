@@ -295,7 +295,7 @@ lemma boundedConstructible_ι_map_whiskerLeft' (X : Scheme.{u})
     (ObjectProperty.ι _).map (A ◁ φ) = A.obj ◁ (ObjectProperty.ι _).map φ :=
   rfl
 
-omit [IsProper g] in
+omit [IsProper g] [Finite k₀] in
 /-- On the ambient derived categories, the direct image `Rḡ_*` of bounded constructible
 complexes acts on morphisms as that of the derived categories. -/
 lemma ι_map_boundedConstructibleLowerStar_geometricFiberHom_map {M M'} (φ : M ⟶ M') :

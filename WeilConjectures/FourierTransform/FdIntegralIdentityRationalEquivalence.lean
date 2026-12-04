@@ -679,7 +679,7 @@ end Integral
 -- Keep the chosen triangulations and normalized maps abstract during final assembly.
 attribute [local irreducible] integralEquivalence integralEquivalenceAux
   localizedEquivalenceAux
-  sfRationalTriangulationDatum sfRationalCoefficientEquiv pbcRationalCoefficientEquiv
+  sfRationalCoefficientEquiv pbcRationalCoefficientEquiv
   ScalarLocalization.extensionHom ScalarLocalization.localization
 
 set_option backward.isDefEq.respectTransparency true

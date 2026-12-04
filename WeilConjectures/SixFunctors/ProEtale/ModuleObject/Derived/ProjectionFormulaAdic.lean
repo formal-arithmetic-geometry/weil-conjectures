@@ -68,6 +68,7 @@ set_option hygiene false in
 /-- The condensed ring `𝒪̲_E`. -/
 local notation "𝐎" => Profinite.padicIntegersRingObj.{u} ℓ E
 
+omit [Fact (ringChar k).Prime] in
 /-- Integral open direct image preserves constructibility: for a quasi-compact open immersion
 `j : U ⟶ X` and `K ∈ Dbc(U, 𝒪_E)`, we have `Rj_*K ∈ Dbc(X, 𝒪_E) = Dctf(X, 𝒪_E)`. -/
 theorem boundedConstructible_rightDerivedLowerStar_of_isOpenImmersion_padicIntegersRingObj

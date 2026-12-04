@@ -236,8 +236,7 @@ noncomputable def coefficientInclusion (E L : Index l Ω) (h : E ≤ L) :
   (Shrink.algEquiv (Padic l) L.val).symm.toAlgHom.comp
     ((IntermediateField.inclusion h).comp (Shrink.algEquiv (Padic l) E.val).toAlgHom)
 
--- Keep the section instances as hypotheses of this public statement.
-set_option linter.unusedSectionVars false in
+omit [IsAlgClosure (Padic l) Ω] in
 /-- The size transports preserve identity and composition of field inclusions. -/
 theorem coefficientInclusion_laws :
     (∀ E : Index l Ω, coefficientInclusion.{u} l Ω E E le_rfl =
@@ -329,6 +328,7 @@ noncomputable def tensorAssociator (E L M : Index l Ω) (h : E ≤ L) (k : L ≤
     (coefficientInclusion l Ω L M k) (coefficientInclusion l Ω E M (h.trans k))
     ((coefficientInclusion_laws l Ω).2 E L M h k)
 
+omit [IsAlgClosure (Padic l) Ω] in
 /-- The tensor formula uniquely determines the associator, including its inverse. -/
 theorem associator_specification (E L M : Index l Ω) (h : E ≤ L) (k : L ≤ M) :
     ∃! a : transition D l hl Ω Y E L h ⋙ transition D l hl Ω Y L M k ≅
@@ -342,6 +342,7 @@ noncomputable def associator (E L M : Index l Ω) (h : E ≤ L) (k : L ≤ M) :
       transition D l hl Ω Y E M (h.trans k) :=
   (associator_specification D l hl Ω Y E L M h k).exists.choose
 
+omit [IsAlgClosure (Padic l) Ω] in
 /-- The sealed associator is exactly the original tensor formula. -/
 theorem associator_formula (E L M : Index l Ω) (h : E ≤ L) (k : L ≤ M) :
     associator D l hl Ω Y E L M h k = tensorAssociator D l hl Ω Y E L M h k :=
@@ -364,6 +365,7 @@ noncomputable instance indexDirected : IsDirectedOrder (Index l Ω) where
 noncomputable instance indexNonempty : Nonempty (Index l Ω) :=
   ⟨Padic.finiteCoefficientBase l Ω⟩
 
+omit [IsAlgClosure (Padic l) Ω] in
 /-- The normalized tensor associators satisfy the stage-system cocycle. -/
 theorem associator_cocycle (E L M N : Index l Ω)
     (h : E ≤ L) (k : L ≤ M) (m : M ≤ N) (K : Stage D l hl Ω Y E) :
@@ -385,6 +387,7 @@ theorem associator_cocycle (E L M N : Index l Ω)
     ((coefficientInclusion_laws l Ω).2 E M N (h.trans k) m)
     ((coefficientInclusion_laws l Ω).2 E L N h (k.trans m)) K
 
+omit [IsAlgClosure (Padic l) Ω] in
 /-- The tensor transitions and associators uniquely determine the stage system. -/
 theorem stageSystem_existsUnique :
     ∃! S : StageSystem (Stage D l hl Ω Y),
@@ -401,11 +404,13 @@ theorem stageSystem_existsUnique :
 noncomputable def stageSystem : StageSystem (Stage D l hl Ω Y) :=
   (stageSystem_existsUnique D l hl Ω Y).exists.choose
 
+omit [IsAlgClosure (Padic l) Ω] in
 /-- The prescribed transition equality, before unfolding the concrete system. -/
 theorem stageSystem_transition (E L : Index l Ω) (h : E ≤ L) :
     (stageSystem D l hl Ω Y).T h = transition D l hl Ω Y E L h :=
   (stageSystem_existsUnique D l hl Ω Y).exists.choose_spec.1 E L h
 
+omit [IsAlgClosure (Padic l) Ω] in
 /-- The prescribed associator equality, before unfolding the concrete system. -/
 theorem stageSystem_associator (E L M : Index l Ω) (h : E ≤ L) (k : L ≤ M) :
     HEq ((stageSystem D l hl Ω Y).assoc h k) (associator D l hl Ω Y E L M h k) :=
@@ -424,6 +429,7 @@ noncomputable instance stageTransitionCommShift (E L : Index l Ω) (h : E ≤ L)
     (stageSystem_transition D l hl Ω Y E L h).symm)
     (transitionCommShift D l hl Ω Y E L h)
 
+omit [IsAlgClosure (Padic l) Ω] in
 /-- Exactness of the prescribed stage transition. -/
 @[instance]
 theorem stageTransition_exact (E L : Index l Ω) (h : E ≤ L) :
@@ -431,6 +437,7 @@ theorem stageTransition_exact (E L : Index l Ω) (h : E ≤ L) :
   exact exact_of_eq _ _
     (stageSystem_transition D l hl Ω Y E L h)
 
+omit [IsAlgClosure (Padic l) Ω] in
 /-- Additivity of the prescribed stage transition. -/
 @[instance]
 theorem stageTransition_additive (E L : Index l Ω) (h : E ≤ L) :
@@ -439,6 +446,7 @@ theorem stageTransition_additive (E L : Index l Ω) (h : E ≤ L) :
   rw [stageSystem_transition D l hl Ω Y E L h]
   exact transitionAdditive D l hl Ω Y E L h
 
+omit [IsAlgClosure (Padic l) Ω] in
 private theorem associator_commShift (E L M : Index l Ω) (h : E ≤ L) (k : L ≤ M) :
     NatTrans.CommShift (associator D l hl Ω Y E L M h k).hom ℤ := by
   rw [associator_formula]
@@ -494,6 +502,7 @@ noncomputable def transport (A B : Pair D l hl Ω Y) (L M : Common A B) (h : L �
     (f : StageHom A B L) : StageHom A B M :=
   (stageSystem D l hl Ω Y).tr h f
 
+omit [IsAlgClosure (Padic l) Ω] in
 /-- Transport is additive and preserves zero. -/
 theorem transport_additive (A B : Pair D l hl Ω Y) (L M : Common A B) (h : L ≤ M) :
     transport A B L M h 0 = 0 ∧

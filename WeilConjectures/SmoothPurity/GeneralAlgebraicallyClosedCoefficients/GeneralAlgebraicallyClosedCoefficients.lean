@@ -40,7 +40,7 @@ namespace GeneralAlgebraicallyClosedCoefficients
 attribute [local irreducible] ScalarLocalization.category
 
 attribute [local irreducible] sfRationalConstructibleLocalization
-  sfRationalTriangulationDatum sfRationalScalarExtension
+  sfRationalScalarExtension
   sfRationalScalarComp sfRationalScalarUnit sfIntegralScalarComp sfIntegralScalarUnit
   sfIntegralOrdinaryComparison
 
@@ -796,7 +796,7 @@ attribute [local irreducible] homAddCommGroup
   SfAlgebraicallyClosedCoefficients.homAddCommGroup
 
 attribute [local irreducible] ScalarLocalization.composition
-  sfRationalScalarExtension sfRationalTriangulationDatum sfRationalConstructibleLocalization
+  sfRationalScalarExtension sfRationalConstructibleLocalization
 
 private theorem normalized_comp_parameter_independent
     (l : ℕ) [Fact l.Prime]
@@ -838,6 +838,7 @@ variable (D : FiniteFieldDatum.{d}) (l : ℕ) [Fact l.Prime] (hl : l ≠ D.p)
   (Ω : Type v) [Field Ω] [Algebra (Padic l) Ω] [IsAlgClosure (Padic l) Ω]
   (Y : AlgebraicGeometry.Scheme.{u})
 
+omit [IsAlgClosure (Padic l) Ω] in
 /-- The normalized associator and identity comparison specialize canonically. -/
 theorem specialization_comparisons :
     (∀ (E L M : AlgebraicallyClosedCoefficients.Index l Ω) (h : E ≤ L) (k : L ≤ M),

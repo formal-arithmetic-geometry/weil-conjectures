@@ -80,6 +80,7 @@ noncomputable def boundedConstructibleLowerStarToPadicAlgClIsoOfQcqs (g : Z ⟶ 
       Functor.isoWhiskerLeft _ (boundedConstructibleLowerStarCompatibility ℓ g).symm ≪≫
       (Functor.associator _ _ _).symm)
 
+omit [Fact (ringChar k).Prime] in
 /-- For proper `g`, `boundedConstructibleLowerStarToPadicAlgClIsoOfQcqs` is the comparison
 `boundedConstructibleLowerStarToPadicAlgClIso`: both are the restriction of the same derived (Push)
 morphism. -/

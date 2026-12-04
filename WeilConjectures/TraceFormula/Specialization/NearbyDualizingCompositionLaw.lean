@@ -110,6 +110,7 @@ variable (ℓ) [Fact ℓ.Prime] [Fact (ringChar F).Prime] [Fact (ringChar F ≠ 
   (φ : N.Hom M i₁.left i₂.left) (hq : qN = φ.total ≫ q) (hg : gN = φ.generic ≫ g)
 
 include hq hMgen hNgen hg in
+omit [Fact (ringChar F).Prime] in
 /-- **The proper exchange of a morphism of proper trait models over a generic base** is
 invertible on bounded constructible complexes. -/
 lemma isIso_boundedConstructiblePushforwardExchange :

@@ -53,6 +53,7 @@ section Proper
 variable (p : X ⟶ Y) [IsProper p.left]
 
 omit [IsProper p.left] in
+omit [Fact (ringChar k).Prime] in
 /-- The comparison `boundedConstructibleLowerStarToPadicAlgClHom` is, on the underlying
 complexes, the derived (Push) comparison `derivedPushHom`. -/
 lemma boundedConstructibleLowerStarToPadicAlgClHom_app_hom
@@ -70,6 +71,7 @@ lemma boundedConstructibleLowerStarToPadicAlgClHom_app_hom
     ObjectProperty.lift_obj_obj, Functor.associator_inv_app, Functor.whiskerRight_app,
     CategoryTheory.Functor.map_id, Category.comp_id, Category.id_comp, ObjectProperty.homMk_hom]
 
+omit [Fact (ringChar k).Prime] in
 lemma boundedConstructibleLowerStarToPadicAlgClIso_hom_app_hom
     (K : Dᵇc(X.left)⟦Profinite.continuousMapRingObj E⟧) :
     ((boundedConstructibleLowerStarToPadicAlgClIso ℓ E p).hom.app K).hom =

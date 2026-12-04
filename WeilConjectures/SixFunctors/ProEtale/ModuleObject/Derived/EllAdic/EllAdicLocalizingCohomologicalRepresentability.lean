@@ -29,18 +29,13 @@ open Scheme
 
 variable (Λ : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})
   [MonObj Λ] [IsCommMonObj Λ] (ℓ : ℕ) [Fact ℓ.Prime]
-  {k : Type u} [Field k] [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)]
+  {k : Type u} [Field k]
   (X : Over (Spec (.of k)))
-  [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom]
-  (hΛ : IsEllAdicCoefficient ℓ Λ inferInstance)
-
-include ℓ k hΛ
-
--- The more general argument below retains every binder of the assigned statement.
-set_option linter.unusedSectionVars false in
+  [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
 
 /-- Brown representability on the localizing hull of adic constructible complexes. -/
 theorem ellAdic_localizing_cohomological_isRepresentable
+    (_hΛ : IsEllAdicCoefficient ℓ Λ inferInstance)
     (H : (boundedConstructibleLocalizingClosure Λ X.left).FullSubcategoryᵒᵖ ⥤
       AddCommGrpCat.{u + 1}) [H.IsHomological]
     (hH : ∀ I : Type (u + 1), PreservesLimitsOfShape (Discrete I) H) :

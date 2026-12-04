@@ -28,7 +28,6 @@ universe u v
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.ProEtale
 namespace WeilConjectures
 attribute [local irreducible] constructibleIntegralPullback rationalDerivedPullback
-  sfRationalTriangulationDatum
 
 /-- If the integral pullback along an isomorphism `g` is linear and triangulated, then the
 rational pullback admits a shift for which it is triangulated and whose degree-one component on

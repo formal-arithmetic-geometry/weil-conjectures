@@ -30,7 +30,6 @@ universe u
 open CategoryTheory AlgebraicGeometry TensorProduct
 namespace WeilConjectures
 attribute [local irreducible] constructibleIntegralPullback rationalDerivedPullback
-  sfRationalTriangulationDatum
 private theorem localization_shift_obj (l : ℕ) [Fact l.Prime]
     (E : Type u) [Field E] [Algebra ℚ_[l] E] [FiniteDimensional ℚ_[l] E]
     (W : Scheme.{u}) (J : sfRationalConstructibleCategory l E W) :

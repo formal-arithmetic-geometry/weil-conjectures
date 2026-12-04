@@ -80,7 +80,8 @@ omit [Fact (ringChar F).Prime] [Fact (ringChar F ≠ ℓ)] [IsSepClosed k'] [Loc
   [Fact (ringChar (FractionRing (PowerSeries (traitSliceField k'))) ≠ ℓ)]
   [LocallyOfFiniteType (genericSliceBase (traitSliceCoord k') hb).hom]
   [QuasiCompact (genericSliceBase (traitSliceCoord k') hb).hom]
-  [IsSeparated (genericSliceBase (traitSliceCoord k') hb).hom] in
+  [IsSeparated (genericSliceBase (traitSliceCoord k') hb).hom]
+  [Fact (ringChar (traitSliceField k')).Prime] in
 /-- **The pullback to the special fibre of a generic slice commutes with internal Hom**: the
 comparison `p^* RHom(A, ω_{X'}) ⟶ RHom(p^* A, p^* ω_{X'})` is an isomorphism. -/
 theorem isIso_closedHomComparison_sliceSpecialUpperStar
@@ -103,7 +104,8 @@ omit [LocallyOfFiniteType X'.hom] [QuasiCompact X'.hom] [IsSeparated X'.hom]
   [Fact (ringChar (traitSliceField k')).Prime] [Fact (ringChar (traitSliceField k') ≠ ℓ)]
   [LocallyOfFiniteType (baseChangeSpecial b (traitSlice (traitSliceCoord k'))).hom]
   [QuasiCompact (baseChangeSpecial b (traitSlice (traitSliceCoord k'))).hom]
-  [IsSeparated (baseChangeSpecial b (traitSlice (traitSliceCoord k'))).hom] in
+  [IsSeparated (baseChangeSpecial b (traitSlice (traitSliceCoord k'))).hom]
+  [Fact (ringChar (FractionRing (PowerSeries (traitSliceField k')))).Prime] in
 /-- **The pullback to the base of a generic slice commutes with internal Hom**: the comparison
 `c^* RHom(A, ω_{X₁}) ⟶ RHom(c^* A, c^* ω_{X₁})` is an isomorphism. -/
 theorem isIso_closedHomComparison_genericSliceUpperStar

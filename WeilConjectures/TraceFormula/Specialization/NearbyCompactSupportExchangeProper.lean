@@ -296,6 +296,7 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).
   (hS : T.PreservesBoundedConstructible (Profinite.padicAlgClRingObj ℓ))
 
 omit [IsProper (toPoint Y).left] [IsProper (toPoint Y').left] in
+omit [Fact (ringChar k').Prime] in
 /-- On the ambient derived categories, `Ψ_S(f)` followed by the restricted proper exchange `χ_a`
 is `Ψ_S(f)` followed by the ambient `χ_a`. -/
 lemma map_hom_comp_boundedConstructiblePushforwardExchange_app_hom
