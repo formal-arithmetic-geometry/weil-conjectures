@@ -12,6 +12,7 @@ import WeilConjectures.SixFunctors.Exceptional.ExceptionalFiniteIntrinsicBounds
 import WeilConjectures.AlgebraicGeometry.ProEtale.Finite.ProEtaleFiniteCompactSupportAmplitude
 import WeilConjectures.Mathlib.AlgebraicGeometry.Morphisms.FiniteType
 import WeilConjectures.AlgebraicGeometry.ProEtale.ProEtaleTorAmplitudeSupport
+import WeilConjectures.CategoryTheory.DerivedCategory.CohomologicalSupport
 
 /-!
 # Uniform enlargement bounds for the exceptional system operations
@@ -48,16 +49,6 @@ open IntegralSystemRealization
 variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
   [Algebra ℚ_[l] E] [FiniteDimensional ℚ_[l] E]
 
-/-- Cohomological support is invariant under isomorphism. -/
-private theorem cohomologicalSupport_eq_of_iso {T : Scheme.{u}} {A : Type u} [CommRing A]
-    {K L : proEtaleDerivedCategory T A} (e : K ≅ L) :
-    proEtaleCohomologicalSupport K = proEtaleCohomologicalSupport L := by
-  ext r
-  exact not_congr ⟨fun h ↦ h.of_iso
-    ((@DerivedCategory.homologyFunctor _ _ _ (HasDerivedCategory.standard _) r).mapIso e).symm,
-    fun h ↦ h.of_iso
-      ((@DerivedCategory.homologyFunctor _ _ _ (HasDerivedCategory.standard _) r).mapIso e)⟩
-
 /-- The system operations `s.left` and `s.exceptional` enlarge the cohomological and Tor
 intervals of evaluations of normalized systems by constants independent of the level. -/
 theorem exceptionalIntegralSystemUniformBounds
@@ -84,7 +75,9 @@ theorem exceptionalIntegralSystemUniformBounds
     · intro N hN n a b h
       obtain ⟨_, _, _, _, _, _, hlev⟩ := hN.2
       obtain ⟨e⟩ := Systems.nonempty_evaluation_left_iso l E c s N hN n
-      rw [cohomologicalSupport_eq_of_iso e, add_zero]
+      rw [show proEtaleCohomologicalSupport _ = proEtaleCohomologicalSupport _ from
+        @DerivedCategory.cohomologicalSupport_eq_of_iso _ _ _ (HasDerivedCategory.standard _) _ _ e,
+        add_zero]
       exact hsupport E (n + 1) (Nat.succ_le_succ (Nat.zero_le n)) _ (hlev n).1 a b h
     · intro N hN n a b h
       obtain ⟨_, _, _, _, _, _, hlev⟩ := hN.2
@@ -104,7 +97,8 @@ theorem exceptionalIntegralSystemUniformBounds
       obtain ⟨e⟩ := Systems.nonempty_evaluation_exceptional_iso l E c s N n
       let L : finiteTorConstructibleCategory l E (n + 1) (Nat.succ_pos n) Y :=
         ⟨(coefficientSequenceDerivedEvaluation l E Y n).obj N, (hlev n).1, a', b', (hlev n).2.2⟩
-      rw [cohomologicalSupport_eq_of_iso e]
+      rw [show proEtaleCohomologicalSupport _ = proEtaleCohomologicalSupport _ from
+        @DerivedCategory.cohomologicalSupport_eq_of_iso _ _ _ (HasDerivedCategory.standard _) _ _ e]
       exact (hinterval L a b ⟨(hlev n).1, h⟩).2
     · intro N hN n a b h
       obtain ⟨_, _, _, _, _, _, hlev⟩ := hN.2

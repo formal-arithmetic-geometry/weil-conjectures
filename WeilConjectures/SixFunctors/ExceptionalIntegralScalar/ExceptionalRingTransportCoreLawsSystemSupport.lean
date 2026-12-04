@@ -6,7 +6,6 @@ Authors: Bin Wu
 module
 
 public import WeilConjectures.SixFunctors.ExceptionalIntegralScalar.TransportCoreData.ExceptionalRingTransportCoreData
-import WeilConjectures.SixFunctors.ExceptionalIntegralScalar.TransportCoreData.ExceptionalRingTransportCoreLawsSystemSupportMaps
 
 /-! # Support law for exceptional integral transport
 
@@ -26,7 +25,7 @@ open ConstructibleExceptionalCoefficients
 
 /--
 The support identity of transport data whose functor is the strict system compact
-support, assembled from its object and map components. -/
+support. -/
 theorem exists_exceptional_transport_core_system_support_law
     (l : ℕ) [Fact l.Prime] (Ω : Type u) [Field Ω] [Algebra (Padic l) Ω]
     [IsAlgClosure (Padic l) Ω] (D : FiniteFieldDatum.{u}) (hl : l ≠ D.p)
@@ -48,18 +47,7 @@ theorem exists_exceptional_transport_core_system_support_law
       d.F E ⋙ (sequenceProperty l E Y).ι =
         (sequenceProperty l E X).ι ⋙
           IntegralSystemRealization.Operations.shriek l E.carrier (d.operations E) c.i ⋙
-            IntegralSystemRealization.Operations.push l E.carrier (d.operations E) c.g) := by
-  refine ⟨fun E => ?_⟩
-  refine CategoryTheory.Functor.ext
-    (F := d.F E ⋙ (sequenceProperty l E Y).ι)
-    (G := (sequenceProperty l E X).ι ⋙
-      IntegralSystemRealization.Operations.shriek l E.carrier (d.operations E) c.i ⋙
-        IntegralSystemRealization.Operations.push l E.carrier (d.operations E) c.g) ?_ ?_
-  · intro K
-    exact exceptional_transport_core_system_support_obj
-      l Ω D hl f c operation left d E K (hs E)
-  · intro K K' u
-    exact exceptional_transport_core_system_support_map
-      l Ω D hl f c operation left d E (hs E) u
+            IntegralSystemRealization.Operations.push l E.carrier (d.operations E) c.g) :=
+  ⟨hs⟩
 
 end WeilConjectures.ExceptionalIntegralScalar

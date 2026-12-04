@@ -6,6 +6,7 @@ Authors: Bin Wu
 module
 
 public import WeilConjectures.SixFunctors.ExceptionalIntegralScalar.TransportCoreData.ExceptionalRingTransportCoreLawsNormalization
+public import WeilConjectures.SmoothPurity.Pur.PurReconstructionRealizedIso
 import WeilConjectures.SixFunctors.IntegralSystemRealization.Open.OpenSupportStepBounds
 import WeilConjectures.SixFunctors.IntegralSystemRealization.Proper.ProperSupportStepBounds
 
@@ -43,22 +44,6 @@ theorem sequenceProperty_of_good (l : ℕ) [Fact l.Prime] (E : FieldStage.{u} l)
     intro i hi
     by_contra hz
     exact absurd ((h n).2.1 hz).2 (not_le.mpr hi)
-
-/-- A functor between conjugate categories is recovered from its conjugate. -/
-def unrealizeIso {C₁ N₁ C₂ N₂ : Type*} [Category C₁] [Category N₁] [Category C₂]
-    [Category N₂] (eX : C₁ ≌ N₁) (eY : C₂ ≌ N₂) (F : N₁ ⥤ N₂) :
-    eX.inverse ⋙ PurReconstruction.realized eX eY F ⋙ eY.functor ≅ F :=
-  Functor.isoWhiskerLeft (eX.inverse ⋙ eX.functor ⋙ F) eY.counitIso ≪≫
-    Functor.rightUnitor _ ≪≫ eX.invFunIdAssoc F
-
-/-- Functors with isomorphic conjugates are isomorphic. -/
-def isoOfRealizedIso {C₁ N₁ C₂ N₂ : Type*} [Category C₁] [Category N₁] [Category C₂]
-    [Category N₂] (eX : C₁ ≌ N₁) (eY : C₂ ≌ N₂) {F F' : N₁ ⥤ N₂}
-    (e : PurReconstruction.realized eX eY F ≅ PurReconstruction.realized eX eY F') :
-    F ≅ F' :=
-  (unrealizeIso eX eY F).symm ≪≫
-    Functor.isoWhiskerLeft eX.inverse (Functor.isoWhiskerRight e eY.functor) ≪≫
-    unrealizeIso eX eY F'
 
 section SupportLift
 
@@ -128,7 +113,8 @@ theorem TransportCoreData.supportFunctor_comp_ι (E : FieldStage.{u} l) :
 /-- The support functor is isomorphic to the transported functor `d.F`. -/
 def TransportCoreData.supportIso (E : FieldStage.{u} l) :
     d.supportFunctor l Ω D hl c operation left E ≅ d.F E :=
-  isoOfRealizedIso (d.reconstruction E true).equivalence (d.reconstruction E false).equivalence
+  PurReconstruction.isoOfRealizedIso (d.reconstruction E true).equivalence
+    (d.reconstruction E false).equivalence
     ((((finiteTorConstructibleIntegral l E.carrier Y).fullyFaithfulι.whiskeringRight
       (finiteTorConstructibleIntegralCategory l E.carrier X)).preimageIso
         (left (.integral E) ≪≫
