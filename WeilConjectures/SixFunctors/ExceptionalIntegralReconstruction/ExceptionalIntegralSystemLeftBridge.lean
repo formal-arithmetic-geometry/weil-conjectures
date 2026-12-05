@@ -151,14 +151,16 @@ instance coordinates_unit_commShift (T : Scheme.{u}) :
     NatTrans.CommShift (coordinates l E T).unitIso.hom ℤ := by
   let : (integralExceptionalCoordinates l E T).asEquivalence.functor.Additive :=
     inferInstanceAs (integralExceptionalCoordinates l E T).Additive
-  exact Equivalence.mapDerivedCategory_unit_commShift (integralExceptionalCoordinates l E T).asEquivalence
+  exact Equivalence.mapDerivedCategory_unit_commShift
+    (integralExceptionalCoordinates l E T).asEquivalence
 
 /-- The counit of the coordinate equivalence commutes with shifts. -/
 instance coordinates_counit_commShift (T : Scheme.{u}) :
     NatTrans.CommShift (coordinates l E T).counitIso.hom ℤ := by
   let : (integralExceptionalCoordinates l E T).asEquivalence.functor.Additive :=
     inferInstanceAs (integralExceptionalCoordinates l E T).Additive
-  exact Equivalence.mapDerivedCategory_counit_commShift (integralExceptionalCoordinates l E T).asEquivalence
+  exact Equivalence.mapDerivedCategory_counit_commShift
+    (integralExceptionalCoordinates l E T).asEquivalence
 
 /-- The proper/open word on pro-étale systems, written through the system operations. -/
 def supportComparison (s : Systems l E c) (o : Operations l E) :

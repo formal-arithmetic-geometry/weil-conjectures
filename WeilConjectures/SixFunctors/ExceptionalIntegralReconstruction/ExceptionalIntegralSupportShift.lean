@@ -204,9 +204,6 @@ theorem localizedInverseBridge_commShift (T : SheafOfModules.CoefficientDerivedI
     dsimp only [Localization.Lifting.iso]
     infer_instance
   apply +allowSynthFailures NatTrans.CommShift.liftNatTrans
-  simp only [Iso.trans_hom, Iso.symm_hom, Functor.isoWhiskerRight_hom,
-    Functor.isoWhiskerLeft_hom]
-  infer_instance
 
 end Abstract
 

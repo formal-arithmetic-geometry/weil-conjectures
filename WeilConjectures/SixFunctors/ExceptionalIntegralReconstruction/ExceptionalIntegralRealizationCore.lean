@@ -354,7 +354,8 @@ theorem exceptionalIntegralRealizationCore (rX : Reconstruction l E X) (rY : Rec
       let := rX.shifts.reduction_shift
       let := rY.shifts.limit_shift
       let := systemLeftShift l E c { s with transport := realizationTransport l E c s o }
-      have := leftComposite_commShift l E c rX rY { s with transport := realizationTransport l E c s o }
+      have := leftComposite_commShift l E c rX rY
+        { s with transport := realizationTransport l E c s o }
         (a.withTransport l E c s (realizationTransport l E c s o))
       have := realizationRest_commShift l E o m c (finiteTorConstructibleIntegral l E X).ι
         (Systems.left l E c { s with transport := realizationTransport l E c s o })

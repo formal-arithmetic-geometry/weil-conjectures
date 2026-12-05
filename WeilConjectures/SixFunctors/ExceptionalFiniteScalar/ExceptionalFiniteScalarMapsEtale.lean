@@ -478,7 +478,7 @@ private theorem inverseConjugateShift
   let sq : TwoSquare R₁ (𝟭 D) (𝟭 C) R₂ :=
     .mk _ _ _ _ (R₁.rightUnitor.hom ≫ β ≫ R₂.leftUnitor.inv)
   have : sq.CommShift ℤ := by dsimp only [sq]; infer_instance
-  have := NatTrans.CommShift.mateEquiv_symm adj₁ adj₂ sq
+  have := NatTrans.CommShift.mateEquiv_symm (A := ℤ) adj₁ adj₂ sq
   change (L₂.leftUnitor.inv ≫ ((mateEquiv adj₁ adj₂).symm sq) ≫
     L₁.rightUnitor.hom).CommShift ℤ
   infer_instance
