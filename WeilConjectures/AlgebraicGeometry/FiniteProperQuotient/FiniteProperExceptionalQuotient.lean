@@ -880,8 +880,9 @@ private theorem isIso_mateEquiv_inv_scalarMate_app {A B : Type (u + 1)} [CommRin
     (hL : DerivedCategory.constructibleFiniteTor (ModuleCat.{u + 1} A) Y L) :
     IsIso ((mateEquiv adjA adjB (.mk _ _ _ _ q.inv)).app L) := by
   obtain ⟨δ, hδinv, hδ⟩ := scalarMate_restrictionTranspose φ p
-  have hT := isIso_rightDerivedUpperShriekTensorMap_reductionModIdeal A (RingHom.ker φ)
+  have hT := isIso_rightDerivedUpperShriekTensorMap_constantSingle A
     (Z ↘ Spec (.of k)) (Y ↘ Spec (.of k)) p (comp_over p _) hL
+    (ModuleCat.of A (A ⧸ RingHom.ker φ))
   have hT' := isIso_lowerShriekRightAdjointTensorMap_of_iso_right
     (rightDerivedUpperShriekAdjunction A p) (M := L)
     (etaleScalarConstantCoefficientIso φ Y ≪≫

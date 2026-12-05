@@ -236,22 +236,21 @@ private lemma isIso_rightDerivedUpperShriekTensorMap_of_affine_charts {X Y : Sch
     (fun x ↦ (U x).ι) (fun x ↦ ⟨x, ⟨x, hxU x⟩, by simp⟩) _ fun x ↦ ?_
   exact hchart (V x) (U x) (hV x) (hU x) (hUV x)
 
-/-- The exceptional tensor map for a finite constant coefficient quotient is invertible:
-affine charts factor through a closed immersion into an affine space and its projection. -/
-private lemma isIso_rightDerivedUpperShriekTensorMap_reductionModIdeal {X Y : Scheme.{u}}
+/-- The exceptional tensor map `Rf^! L ⊗ᴸ Lf^* B_Y ⟶ Rf^!(L ⊗ᴸ B_Y)` for a finite constant
+coefficient module `B` is invertible on `Dctf`. -/
+theorem isIso_rightDerivedUpperShriekTensorMap_constantSingle {X Y : Scheme.{u}}
     (aX : X ⟶ Spec (.of k)) (aY : Y ⟶ Spec (.of k))
     [IsSeparated aX] [LocallyOfFiniteType aX] [QuasiCompact aX] [HasCompactification aX]
     [IsSeparated aY] [LocallyOfFiniteType aY] [QuasiCompact aY] [HasCompactification aY]
     (f : X ⟶ Y) (_hf : f ≫ aY = aX) [HasCompactification f]
     {L : _root_.DerivedCategory (Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
-    (_hL : constructibleFiniteTor (ModuleCat.{u + 1} Λ) Y L) :
-    IsIso (rightDerivedUpperShriekTensorMap f L
-      (constantSingle (ModuleCat.{u + 1} Λ) Y (ModuleCat.of Λ (Λ ⧸ J)))) := by
+    (_hL : constructibleFiniteTor (ModuleCat.{u + 1} Λ) Y L)
+    (B : ModuleCat.{u + 1} Λ) [Module.Finite Λ B] :
+    IsIso (rightDerivedUpperShriekTensorMap f L (constantSingle (ModuleCat.{u + 1} Λ) Y B)) := by
   have : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace aX
   have : CompactSpace Y := QuasiCompact.compactSpace_of_compactSpace aY
   have : IsNoetherian Y := { __ := LocallyOfFiniteType.isLocallyNoetherian aY }
   let : QuasiCompact f := inferInstance
-  let B := ModuleCat.of Λ (Λ ⧸ J)
   let N := constantSingle (ModuleCat.{u + 1} Λ) Y B
   have ht : IsIso (rightDerivedUpperShriekTensorMap f L N) := by
     have : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace (f ≫ aY)
@@ -460,7 +459,7 @@ theorem nonempty_iso_reductionModIdeal_rightDerivedUpperShriek {X Y : Scheme.{u}
   let t := rightDerivedUpperShriekTensorMap f L N
   let iT : IsIso t := by
     dsimp [t]
-    exact isIso_rightDerivedUpperShriekTensorMap_reductionModIdeal Λ J aX aY f hf hL
+    exact isIso_rightDerivedUpperShriekTensorMap_constantSingle Λ aX aY f hf hL B
   let e := leftDerivedUpperStarSingleConstantSheafIso (ModuleCat.{u + 1} Λ) f B
   let m := ((derivedTensor (ModuleCat.{u + 1} Λ) X).obj
     ((R(f)^![Λ]).obj L)).map e.inv
