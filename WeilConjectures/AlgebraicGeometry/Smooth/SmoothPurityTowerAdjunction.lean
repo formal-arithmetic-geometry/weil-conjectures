@@ -7,6 +7,7 @@ module
 
 public import WeilConjectures.AlgebraicGeometry.SpTowerCalculus.CoefficientTowerShriekInterfaces
 public import WeilConjectures.Mathlib.CategoryTheory.Adjunction.Basic
+public import WeilConjectures.CategoryTheory.Triangulated.BrownRepresentability.Localization
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityTowerLevelExtension
 
 /-!
@@ -170,8 +171,8 @@ theorem exists_adjunction_restrictedSupport (k : Type u) [Field k] [NeZero (l : 
           (reductionCompactSupport (SpTowerShriek.R l E n) c.i c.g).map β ≫
             (v n).comparison.inv.app (G.obj K).obj ≫
             (spDerivedCoefficientEvaluation l E Y (q.abelian Y) n).map (adj.counit.app K).hom := by
-  have := (restrictedSupport l E k b o q h f c).isLeftAdjoint_of_bijective_map_comp
-    (exists_bijective_restrictedSupport_map_comp l E k b o x hL q h f c)
+  choose H ε hε using exists_bijective_restrictedSupport_map_comp l E k b o x hL q h f c
+  have := (restrictedSupport l E k b o q h f c).isLeftAdjoint_of_bijective ε fun K M ↦ hε K M
   let adj := Adjunction.ofIsLeftAdjoint (restrictedSupport l E k b o q h f c)
   refine ⟨_, adj, fun K n M hM ↦ ?_⟩
   exact bijective_reductionCompactSupport_map_comp l E k b o x hL q h f c n (v n)

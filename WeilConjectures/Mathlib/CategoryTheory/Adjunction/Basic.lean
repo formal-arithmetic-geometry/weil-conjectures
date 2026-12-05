@@ -31,8 +31,6 @@ restriction `L.op ⋙ F` along a left adjoint `L ⊣ R` by `R.obj Y`.
   `R Y` when the counit is invertible at `Y`.
 - `CategoryTheory.Adjunction.subsingleton_hom_of_isZero_leftAdjoint`: there is at most one
   morphism from an object killed by a left adjoint to an object in the image of its right adjoint.
-- `CategoryTheory.Functor.isLeftAdjoint_of_bijective_map_comp`: if every object admits a
-  representing pair (an object with a universal counit), the functor has a right adjoint.
 - `CategoryTheory.Adjunction.bijective_map_comp_inv_app_comp_map`: transfer of a representing
   pair along adjunctions with an invertible mate.
 
@@ -165,22 +163,6 @@ section UniversalCounit
 namespace CategoryTheory
 
 variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
-
-/-- A functor is a left adjoint if every object of the target admits a representing pair, that is
-an object `X` and a morphism `ε : F.obj X ⟶ Y` such that `β ↦ F.map β ≫ ε` is bijective. -/
-theorem Functor.isLeftAdjoint_of_bijective_map_comp (F : C ⥤ D)
-    (h : ∀ Y : D, ∃ (X : C) (ε : F.obj X ⟶ Y),
-      ∀ M : C, Function.Bijective fun β : M ⟶ X ↦ F.map β ≫ ε) :
-    F.IsLeftAdjoint := by
-  choose X ε hε using h
-  let e (M : C) (Y : D) : (F.obj M ⟶ Y) ≃ (M ⟶ X Y) :=
-    (Equiv.ofBijective _ (hε Y M)).symm
-  have he (M' M : C) (Y : D) (f : M' ⟶ M) (g : F.obj M ⟶ Y) :
-      e M' Y (F.map f ≫ g) = f ≫ e M Y g := by
-    rw [Equiv.symm_apply_eq, Equiv.ofBijective_apply, F.map_comp, Category.assoc]
-    congr 1
-    exact ((Equiv.ofBijective _ (hε Y M)).apply_symm_apply g).symm
-  exact (Adjunction.adjunctionOfEquivRight e he).isLeftAdjoint
 
 /-- The counit of an adjunction is a representing pair: `β ↦ F.map β ≫ ε_Y` is bijective. -/
 theorem Adjunction.bijective_map_comp_counit {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G)
