@@ -99,6 +99,10 @@ public import WeilConjectures.FromJoel.CategoryTheory.Monoidal.KFlat
 public import WeilConjectures.CategoryTheory.ExactProductsRoos.DerivedLimitBaseChange
 public import WeilConjectures.AlgebraicGeometry.ProEtale.ProEtaleRingModulePullbackLimits
 import WeilConjectures.AlgebraicGeometry.ProEtaleCountableProductsExact
+import WeilConjectures.AlgebraicGeometry.ProperBaseChange.StratumSieveDetection
+import WeilConjectures.AlgebraicGeometry.Pbc.PbcPullbackExtendCounit
+import WeilConjectures.AlgebraicGeometry.Completed.CompletedReductionEvaluationTransition
+import WeilConjectures.AlgebraicGeometry.Completed.Koszul.CompletedKoszulQuotientComparison
 /-!
 # Reconstruction of a uniform local tower
 
@@ -1746,21 +1750,88 @@ def uniformReconstructionIso (M : AdicTower X d) (S : Stratification X)
       E.comparison.symm ≪≫
     (asIso ((uniformPullRlimComparison (U.hom ≫ S.immersion α) d).app M.tower)).symm
 
-/-- The derived limit of a uniformly presented adic tower is derived complete. -/
-theorem uniformReconstructionLimit_isDerivedComplete (M : AdicTower X d) {S : Stratification X}
-    (_W : UniformAdicTowerData d M S) (r : ℕ)
-    (a : Fin r → A) (ha : Ideal.span (Set.range a) = d.ideal)
-    (C : CochainComplex (pbcModules X (pbcAdicCompletion X d)) ℤ)
-    (e : DerivedCategory.Q.obj C ≅ uniformReconstructionLimit d M) :
-    IsDerivedCompleteIntrinsic X d r a ha (uniformReconstructionLimit d M) C e := by
-  sorry
+/-- The reconstruction isomorphism carries the inverse image of each derived-limit projection
+to the scalar-extension unit of the local model, followed by the equipment. -/
+theorem uniformReconstructionIso_hom_projection (M : AdicTower X d) (S : Stratification X)
+    (W : UniformAdicTowerData d M S) (α : Fin S.n) (U : (S.domain α).ProEt)
+    (f : U ⟶ ⊤_ (S.domain α).ProEt) (hf : W.cover α f)
+    (E : UniformLocalEquipment (U.hom ≫ S.immersion α) d M (W.model α U f hf)) (n : ℕ) :
+    (uniformReconstructionIso d M S W α U f hf E).hom ≫
+        (adicTowerPullback (U.hom ≫ S.immersion α) (pbcAdicCompletion X d)).map
+          (uniformTowerProjection X (pbcAdicCompletion X d) M.tower n) ≫
+        (uniformPullEvaluation (U.hom ≫ S.immersion α) d n).inv.app M.tower =
+      uniformLocalUnit (U.hom ≫ S.immersion α) d (W.model α U f hf).complex n ≫
+        (pbcTowerEvaluation U.left
+          (uniformLocalRing (U.hom ≫ S.immersion α) d) n).map E.comparison.inv := by
+  have := uniformPullRlimComparison_isIso d M S W α U f hf
+  have h := (IsIso.inv_comp_eq _).2
+    (uniformPullRlimComparison_projection (U.hom ≫ S.immersion α) d M.tower n).symm
+  simp only [uniformReconstructionIso, Iso.trans_hom, asIso_hom, Iso.symm_hom, asIso_inv,
+    Functor.mapIso_hom, Iso.symm_hom, Category.assoc]
+  erw [h, uniformTowerProjection_naturality, ← Category.assoc,
+    localReductionCompletion_projection]
+  rfl
+
+/-- The reconstruction isomorphism carries the inverse image of the semilinear adjunct of each
+quotient-linear counit, followed by the level identification, to the scalar-extension unit of
+the local model. -/
+theorem uniformReconstructionIso_hom_unit (M : AdicTower X d) (S : Stratification X)
+    (W : UniformAdicTowerData d M S) (α : Fin S.n) (U : (S.domain α).ProEt)
+    (f : U ⟶ ⊤_ (S.domain α).ProEt) (hf : W.cover α f)
+    (E : UniformLocalEquipment (U.hom ≫ S.immersion α) d M (W.model α U f hf)) (n : ℕ) :
+    (uniformReconstructionIso d M S W α U f hf E).hom ≫
+        (adicTowerPullback (U.hom ≫ S.immersion α) (pbcAdicCompletion X d)).map
+          (uniformTowerProjection X (pbcAdicCompletion X d) M.tower n ≫
+            (M.evaluation n).inv) ≫
+        (proEtaleRingRestrictionDerivedPullback (U.hom ≫ S.immersion α)
+          (pbcAdicCompletion X d) ((pbcAdicRings X d).obj (op n))
+          ((adicTowerInverseImage (U.hom ≫ S.immersion α)).obj (pbcAdicCompletion X d))
+          ((adicTowerInverseImage (U.hom ≫ S.immersion α)).obj ((pbcAdicRings X d).obj (op n)))
+          (pbcAdicProjection X d n)
+          ((adicTowerInverseImage (U.hom ≫ S.immersion α)).map (pbcAdicProjection X d n))
+          (Iso.refl _) (Iso.refl _)
+          ((Category.id_comp _).trans (Category.comp_id _).symm)).inv.app (M.level n) ≫
+        (pbcDerivedRestrict ((adicTowerInverseImage (U.hom ≫ S.immersion α)).map
+          (pbcAdicProjection X d n))).map ((W.model α U f hf).identification n).hom =
+      (pbcDerivedScalarAdjunction ((adicTowerInverseImage (U.hom ≫ S.immersion α)).map
+        (pbcAdicProjection X d n))).unit.app
+          (DerivedCategory.Q.obj (W.model α U f hf).complex) := by
+  have h := uniformReconstructionIso_hom_projection d M S W α U f hf E n =≫
+    (pbcTowerEvaluation U.left (uniformLocalRing (U.hom ≫ S.immersion α) d) n).map
+      E.comparison.hom
+  simp only [Category.assoc, ← Functor.map_comp, Iso.inv_hom_id,
+    CategoryTheory.Functor.map_id] at h
+  erw [E.evaluation n] at h
+  simp only [uniformLocalLevel, Iso.inv_hom_id_app_assoc] at h
+  rw [← cancel_mono ((localReductionEvaluation U.left (uniformLocalRing (U.hom ≫ S.immersion α) d)
+    (uniformLocalRings (U.hom ≫ S.immersion α) d)
+    (uniformLocalProjections (U.hom ≫ S.immersion α) d) n).inv.app
+      (DerivedCategory.Q.obj (W.model α U f hf).complex)), Functor.map_comp]
+  simp only [Category.assoc]
+  exact h.trans (Category.comp_id _)
 
 /-- The quotient-linear counits of the derived limit of a uniformly presented adic tower are
 invertible. -/
 theorem uniformReconstructionCounit_isIso (M : AdicTower X d) {S : Stratification X}
     (_W : UniformAdicTowerData d M S) (n : ℕ) :
     IsIso (uniformReconstructionCounit d M n) := by
-  sorry
+  refine isIso_of_stratum_sieves S ((pbcAdicRings X d).obj (op n)) _W.cover _W.covering _
+    fun α U f hf ↦ ?_
+  obtain ⟨E⟩ := uniformLocalEquipment_nonempty (U.hom ≫ S.immersion α) d M (_W.model α U f hf)
+  have h₁ := pbcPullbackExtendIso_inv_app_comp_map_homEquiv_symm (U.hom ≫ S.immersion α)
+    (pbcAdicProjection X d n) (uniformReconstructionLimit d M)
+    (M.level n) (uniformTowerProjection X (pbcAdicCompletion X d) M.tower n ≫ (M.evaluation n).inv)
+  have h₂ := congrArg ((pbcDerivedScalarAdjunction ((adicTowerInverseImage
+    (U.hom ≫ S.immersion α)).map (pbcAdicProjection X d n))).homEquiv _ _).symm
+      (uniformReconstructionIso_hom_unit d M S _W α U f hf E n)
+  rw [Adjunction.homEquiv_naturality_left_symm, ← Category.assoc,
+    Adjunction.homEquiv_naturality_right_symm] at h₂
+  erw [Adjunction.homEquiv_symm_unit] at h₂
+  rw [← h₁] at h₂
+  exact (isIso_comp_left_iff ((pbcPullbackExtendIso (U.hom ≫ S.immersion α)
+    (pbcAdicProjection X d n)).inv.app (uniformReconstructionLimit d M)) _).1
+      ((isIso_comp_right_iff _ ((_W.model α U f hf).identification n).hom).1
+        (isIso_of_hom_comp_eq_id _ h₂))
 
 /-- The quotient-linear counits are compatible with the normalizations. -/
 theorem uniformReconstructionCounit_normalization (M : AdicTower X d) (b a : ℕ) (hab : a ≤ b) :
@@ -1791,11 +1862,100 @@ theorem uniformReconstructionCounit_normalization (M : AdicTower X d) (b a : ℕ
   rw [← Category.assoc, ← Adjunction.homEquiv_unit, Equiv.apply_symm_apply,
     Category.assoc, Iso.inv_hom_id, Category.comp_id]
 
+/-- The adjoint form of the normalization compatibility of the quotient-linear counits. -/
+theorem uniformReconstructionCounit_comp_semilinearTransition (M : AdicTower X d) (b a : ℕ)
+    (hab : a ≤ b) :
+    uniformReconstructionCounit d M b ≫
+        adicTowerSemilinearTransition X d M.level M.normalization b a hab =
+      pbcReductionTransition (pbcAdicProjection X d b) (pbcAdicQuotient X d b a hab)
+          (pbcAdicProjection X d a) (pbcAdicProjection_comp X d b a hab)
+          (uniformReconstructionLimit d M) ≫
+        (pbcDerivedRestrict (pbcAdicQuotient X d b a hab)).map
+          (uniformReconstructionCounit d M a) := by
+  apply ((pbcDerivedScalarAdjunction (pbcAdicQuotient X d b a hab)).homEquiv _ _).symm.injective
+  rw [Adjunction.homEquiv_naturality_left_symm, Adjunction.homEquiv_naturality_right_symm]
+  have hσ : ((pbcDerivedScalarAdjunction (pbcAdicQuotient X d b a hab)).homEquiv _ _).symm
+      (adicTowerSemilinearTransition X d M.level M.normalization b a hab) =
+        (M.normalization b a hab).hom := by
+    rw [Equiv.symm_apply_eq]
+    exact (Adjunction.homEquiv_unit _ _ _ _).symm
+  rw [hσ]
+  exact uniformReconstructionCounit_normalization d M b a hab
+
+/-- The levelwise quotient-linear counits are compatible with the transitions of the completed
+reduction tower of the derived limit and of the given tower. -/
+theorem uniformReconstructionCounit_transition (M : AdicTower X d) (n : ℕ) :
+    ((completedReductionEvaluation X d (n + 1)).app (uniformReconstructionLimit d M) ≫
+        (pbcDerivedRestrict (pbcAdicProjection X d (n + 1))).map
+          (uniformReconstructionCounit d M (n + 1)) ≫ (M.evaluation (n + 1)).hom) ≫
+        (pbcTowerTransition X (pbcAdicCompletion X d) (n + 1) n (Nat.le_succ n)).app M.tower =
+      (pbcTowerTransition X (pbcAdicCompletion X d) (n + 1) n (Nat.le_succ n)).app
+          ((completedReductionTower X d).obj (uniformReconstructionLimit d M)) ≫
+        (completedReductionEvaluation X d n).app (uniformReconstructionLimit d M) ≫
+          (pbcDerivedRestrict (pbcAdicProjection X d n)).map (uniformReconstructionCounit d M n) ≫
+            (M.evaluation n).hom := by
+  rw [reassoc_of% (completedReductionEvaluation_transition X d n
+    (uniformReconstructionLimit d M))]
+  simp only [Category.assoc]
+  rw [← M.transition (n + 1) n (Nat.le_succ n), ← Functor.map_comp_assoc,
+    uniformReconstructionCounit_comp_semilinearTransition, Functor.map_comp_assoc]
+  congr 2
+  exact (pbcDerivedRestrictComp (pbcAdicProjection X d (n + 1))
+    (pbcAdicQuotient X d (n + 1) n (Nat.le_succ n)) (pbcAdicProjection X d n)
+    (pbcAdicProjection_comp X d (n + 1) n (Nat.le_succ n))).hom.naturality_assoc
+      (uniformReconstructionCounit d M n) _
+
+/-- The derived limit of a uniformly presented adic tower is derived complete. -/
+theorem uniformReconstructionLimit_isDerivedComplete (M : AdicTower X d) {S : Stratification X}
+    (_W : UniformAdicTowerData d M S) (r : ℕ)
+    (a : Fin r → A) (ha : Ideal.span (Set.range a) = d.ideal)
+    (C : CochainComplex (pbcModules X (pbcAdicCompletion X d)) ℤ)
+    (e : DerivedCategory.Q.obj C ≅ uniformReconstructionLimit d M) :
+    IsDerivedCompleteIntrinsic X d r a ha (uniformReconstructionLimit d M) C e := by
+  obtain ⟨F, hF⟩ := exists_derivedTower_hom_of_compatible.{u + 1}
+    ((completedReductionTower X d).obj (uniformReconstructionLimit d M)) M.tower
+    (fun n ↦ (completedReductionEvaluation X d n).app (uniformReconstructionLimit d M) ≫
+      (pbcDerivedRestrict (pbcAdicProjection X d n)).map (uniformReconstructionCounit d M n) ≫
+        (M.evaluation n).hom)
+    (uniformReconstructionCounit_transition d M)
+  have : IsIso F := derivedTower_isIso_of_evaluation F (fun n ↦ by
+    rw [hF n]
+    have := uniformReconstructionCounit_isIso d M _W n
+    infer_instance)
+  have hL := AdicCoefficientDatum.towerComplete_completedRlim X d
+    (uniformReconstructionLimit d M)
+  have hn := AdicCoefficientDatum.completionUnit_naturality d X
+    ((uniformTowerRlim X (pbcAdicCompletion X d)).map (inv F))
+  have hK : IsIso (d.completionUnit X (uniformReconstructionLimit d M)) := by
+    have : IsIso (d.completionUnit X ((uniformTowerRlim X (pbcAdicCompletion X d)).obj
+        ((completedReductionTower X d).obj (uniformReconstructionLimit d M)))) := hL
+    have : IsIso ((uniformTowerRlim X (pbcAdicCompletion X d)).map (inv F) ≫
+        d.completionUnit X ((uniformTowerRlim X (pbcAdicCompletion X d)).obj
+          ((completedReductionTower X d).obj (uniformReconstructionLimit d M)))) :=
+      inferInstance
+    rw [hn] at this
+    exact (isIso_comp_right_iff _ _).1 this
+  obtain ⟨c, hc⟩ := completedKoszulQuotientComparison X d r a ha
+    (uniformReconstructionLimit d M) C e
+  change intrinsicCompletionUnit X d r a ha _ C e ≫ c.hom =
+    d.completionUnit X (uniformReconstructionLimit d M) at hc
+  rw [← hc] at hK
+  exact IsIso.of_isIso_comp_right _ c.hom
+
 /-- The derived limit of a uniformly presented adic tower lies in the common window. -/
 theorem uniformReconstructionLimit_homology_isZero (M : AdicTower X d) (S : Stratification X)
     (W : UniformAdicTowerData d M S) (q : ℤ) (hq : q < W.lower ∨ W.upper < q) :
     IsZero ((DerivedCategory.homologyFunctor _ q).obj (uniformReconstructionLimit d M)) := by
-  sorry
+  refine isZero_homology_of_stratum_sieves S (pbcAdicCompletion X d) W.cover W.covering _ q ?_
+  intro α U f hf
+  obtain ⟨E⟩ := uniformLocalEquipment_nonempty (U.hom ≫ S.immersion α) d M (W.model α U f hf)
+  let L := (W.model α U f hf).complex
+  have hL : IsZero ((DerivedCategory.homologyFunctor _ q).obj (DerivedCategory.Q.obj L)) :=
+    (ShortComplex.isZero_homology_of_isZero_X₂ (L.sc q)
+      ((W.model α U f hf).bounded q hq)).of_iso
+        ((DerivedCategory.homologyFunctorFactors _ q).app L)
+  exact hL.of_iso ((DerivedCategory.homologyFunctor _ q).mapIso
+    (uniformReconstructionIso d M S W α U f hf E)).symm
 
 /-- Uniform reconstruction, including the actual projections, quotient-linear counits,
 normalization, cohomological window, and naturality for equipped models.
