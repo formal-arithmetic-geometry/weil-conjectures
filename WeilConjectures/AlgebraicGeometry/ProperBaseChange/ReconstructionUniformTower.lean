@@ -103,6 +103,9 @@ import WeilConjectures.AlgebraicGeometry.ProperBaseChange.StratumSieveDetection
 import WeilConjectures.AlgebraicGeometry.Pbc.PbcPullbackExtendCounit
 import WeilConjectures.AlgebraicGeometry.Completed.CompletedReductionEvaluationTransition
 import WeilConjectures.AlgebraicGeometry.Completed.Koszul.CompletedKoszulQuotientComparison
+public import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedTriangulatedOfResolutions
+public import WeilConjectures.CategoryTheory.DerivedCategory.BoundedDevissage
+import all WeilConjectures.AlgebraicGeometry.KFlatRingedToposPullback
 /-!
 # Reconstruction of a uniform local tower
 
@@ -1708,6 +1711,105 @@ theorem uniformPullRlimComparison_isIso_of_preservesLimitsOfShape
     (proEtaleRingModulePullback g (pbcAdicCompletion X d) (uniformLocalRing g d) (Iso.refl _))
     (uniformPullConstStrictIso g d) (fun _ _ ↦ rfl) N
 
+section Triangulated
+
+variable (T : Scheme.{u}) (O : Sheaf (ProEt.topology T) CommRingCat.{u + 1})
+  (Rₙ : ℕᵒᵖ ⥤ Sheaf (ProEt.topology T) CommRingCat.{u + 1})
+  (ρ : (Functor.const ℕᵒᵖ).obj O ⟶ Rₙ)
+
+/-- The derived reduction tower is the left derived functor of the strict reduction tower. -/
+instance localReductionDerived_isLeftDerivedFunctor :
+    (localReductionDerived T O Rₙ ρ).IsLeftDerivedFunctor (localReductionCounit T O Rₙ ρ)
+      (HomotopyCategory.quasiIso _ (.up ℤ)) :=
+  (localReductionDerivedData T O Rₙ ρ).universal
+
+/-- The derived reduction tower commutes with shifts, as a left derived functor. -/
+noncomputable instance localReductionDerived_commShift :
+    (localReductionDerived T O Rₙ ρ).CommShift ℤ :=
+  Functor.IsLeftDerivedFunctor.commShift (localReductionDerived T O Rₙ ρ)
+    (localReductionCounit T O Rₙ ρ) (HomotopyCategory.quasiIso _ (.up ℤ)) ℤ
+
+instance localReductionCounit_commShift :
+    NatTrans.CommShift (localReductionCounit T O Rₙ ρ) ℤ :=
+  Functor.IsLeftDerivedFunctor.natTrans_commShift (localReductionDerived T O Rₙ ρ)
+    (localReductionCounit T O Rₙ ρ) (HomotopyCategory.quasiIso _ (.up ℤ)) ℤ
+
+/-- The derived reduction tower is triangulated: it is computed on K-flat complexes, which
+are closed under mapping cones. -/
+instance localReductionDerived_isTriangulated :
+    (localReductionDerived T O Rₙ ρ).IsTriangulated := by
+  let : HasSheafify (ProEt.topology T) AddCommGrpCat.{u + 1} :=
+    WeilConjectures.integralCoefficientAbSheafify.{u, 0} T
+  let : (ProEt.topology T).WEqualsLocallyBijective AddCommGrpCat.{u + 1} :=
+    WeilConjectures.integralCoefficientAbLocallyBijective.{u, 0} T
+  let : EssentiallySmall.{u + 1} T.ProEt := essentiallySmallSelf.{0, u, u + 1} _
+  exact Functor.isTriangulated_leftDerived_of_resolutions _ (localReductionDerived T O Rₙ ρ)
+    (localReductionCounit T O Rₙ ρ) (CochainComplex.IsKFlatIndependentCoefficients (R := O))
+    (fun K ↦ by
+      obtain ⟨K', s, hK, _, hs, _⟩ :=
+        CochainComplex.exists_isKFlatResolutionIndependentCoefficients (R := O) K
+      exact ⟨K', s, hK, hs⟩)
+    (fun K L f hK hL ↦ (SheafOfModules.kFlat_cone_independent O K L f).1 hK hL)
+    (localReductionDerivedData T O Rₙ ρ).kFlat
+
+/-- The derived inverse limit commutes with shifts, as a right adjoint. -/
+noncomputable instance uniformTowerRlim_commShift : (uniformTowerRlim T O).CommShift ℤ :=
+  (uniformTowerAdjunction T O).rightAdjointCommShift ℤ
+
+instance uniformTowerAdjunction_commShift : (uniformTowerAdjunction T O).CommShift ℤ :=
+  (uniformTowerAdjunction T O).commShift_of_leftAdjoint ℤ
+
+instance uniformTowerRlim_isTriangulated : (uniformTowerRlim T O).IsTriangulated :=
+  (uniformTowerAdjunction T O).isTriangulated_rightAdjoint
+
+instance localReductionConstantMap_commShift :
+    NatTrans.CommShift (localReductionConstantMap T O Rₙ ρ) ℤ :=
+  NatTrans.CommShift.leftDerivedLift (localReductionCounit T O Rₙ ρ)
+    (HomotopyCategory.quasiIso _ (.up ℤ)) _
+
+/-- The derived completion map commutes with shifts. -/
+instance localReductionCompletion_commShift :
+    NatTrans.CommShift (localReductionCompletion T O Rₙ ρ) ℤ := by
+  unfold localReductionCompletion
+  infer_instance
+
+/-- The derived completion map is invertible on a bounded complex as soon as it is invertible
+on each of its terms placed in any single degree. -/
+theorem localReductionCompletion_isIso_of_bounded
+    (K : CochainComplex (pbcModules T O) ℤ) (a : ℤ) (n : ℕ) [K.IsStrictlyGE a]
+    [K.IsStrictlyLE (a + n)]
+    (hK : ∀ q q' : ℤ, IsIso ((localReductionCompletion T O Rₙ ρ).app
+      (DerivedCategory.Q.obj ((CochainComplex.singleFunctor _ q').obj (K.X q))))) :
+    IsIso ((localReductionCompletion T O Rₙ ρ).app (DerivedCategory.Q.obj K)) := by
+  let c := localReductionCompletion T O Rₙ ρ
+  refine DerivedCategory.prop_of_isStrictlyGE_of_isStrictlyLE (fun X ↦ IsIso (c.app X))
+    (fun e h ↦ (NatTrans.isIso_app_iff_of_iso c e).1 h)
+    (fun T hT h₁ h₃ ↦ Pretriangulated.isIso_app_obj₂_of_distinguished _ c T hT h₁ h₃)
+    (fun M ↦ ∀ q' : ℤ, IsIso (c.app (DerivedCategory.Q.obj
+      ((CochainComplex.singleFunctor _ q').obj M))))
+    (fun e h q' ↦ (NatTrans.isIso_app_iff_of_iso c (DerivedCategory.Q.mapIso
+      ((CochainComplex.singleFunctor _ q').mapIso e))).1 (h q'))
+    (fun M hM q' ↦ ?_) (fun q M h ↦ h q) n a K (fun q q' ↦ hK q q')
+  have hz : IsZero (DerivedCategory.Q.obj ((CochainComplex.singleFunctor
+      (pbcModules T O) q').obj M)) :=
+    DerivedCategory.Q.map_isZero ((CochainComplex.singleFunctor _ q').map_isZero hM)
+  exact isIso_of_source_target_iso_zero _ hz.isoZero
+    ((localReductionDerived T O Rₙ ρ ⋙ uniformTowerRlim T O).map_isZero hz).isoZero
+
+end Triangulated
+
+/-- The derived completion map is invertible on each term of a local model of a uniform
+presentation, placed in a single degree. -/
+theorem uniformLocalCompletion_single_isIso (M : AdicTower X d) (S : Stratification X)
+    (W : UniformAdicTowerData d M S) (α : Fin S.n) (U : (S.domain α).ProEt)
+    (f : U ⟶ ⊤_ (S.domain α).ProEt) (hf : W.cover α f) (q q' : ℤ) :
+    IsIso ((localReductionCompletion U.left (uniformLocalRing (U.hom ≫ S.immersion α) d)
+      (uniformLocalRings (U.hom ≫ S.immersion α) d)
+      (uniformLocalProjections (U.hom ≫ S.immersion α) d)).app
+        (DerivedCategory.Q.obj ((CochainComplex.singleFunctor _ q').obj
+          ((W.model α U f hf).complex.X q)))) := by
+  sorry
+
 /-- The derived completion map of a local model of a uniform presentation is invertible. -/
 theorem uniformLocalCompletion_isIso (M : AdicTower X d) (S : Stratification X)
     (W : UniformAdicTowerData d M S) (α : Fin S.n) (U : (S.domain α).ProEt)
@@ -1716,7 +1818,15 @@ theorem uniformLocalCompletion_isIso (M : AdicTower X d) (S : Stratification X)
       (uniformLocalRings (U.hom ≫ S.immersion α) d)
       (uniformLocalProjections (U.hom ≫ S.immersion α) d)).app
         (DerivedCategory.Q.obj (W.model α U f hf).complex)) := by
-  sorry
+  have := ((W.model α U f hf).complex.isStrictlyGE_iff W.lower).2
+    fun i hi ↦ (W.model α U f hf).bounded i (Or.inl hi)
+  have := ((W.model α U f hf).complex.isStrictlyLE_iff (W.lower + (W.upper - W.lower).toNat)).2
+    fun i hi ↦ (W.model α U f hf).bounded i (Or.inr (by lia))
+  exact localReductionCompletion_isIso_of_bounded U.left
+    (uniformLocalRing (U.hom ≫ S.immersion α) d) (uniformLocalRings (U.hom ≫ S.immersion α) d)
+    (uniformLocalProjections (U.hom ≫ S.immersion α) d)
+    (W.model α U f hf).complex W.lower (W.upper - W.lower).toNat
+    fun q q' ↦ uniformLocalCompletion_single_isIso d M S W α U f hf q q'
 
 /-- On a member of a uniform presentation cover, inverse image commutes with the derived
 limit of the tower. -/
