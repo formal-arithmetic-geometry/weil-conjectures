@@ -375,18 +375,6 @@ theorem nonempty_iso_rightDerivedUpperShriek_dualizingComplex :
     ((rightDerivedUpperShriekAdjunction _ f).comp
       (rightDerivedUpperShriekAdjunction _ aY))).app (𝟙_ _)).symm⟩
 
-/-- **Exceptional inverse image of the dualizing complex**, as data: for `f : X ⟶ Y` and the
-structure morphism `a_Y : Y ⟶ S` admitting compactifications, with `a_X = f ≫ a_Y`
-quasi-compact and compactifiable, and torsion coefficients,
-
-`Rf^! ω_Y ≅ ω_X`
-
-is the composition isomorphism `AlgebraicGeometry.Etale.rightDerivedUpperShriekCompIso`
-`R(f ≫ a_Y)^! ≅ Ra_Y^! ⋙ Rf^!` at the unit `Λ_S`. -/
-noncomputable def rightDerivedUpperShriekDualizingComplexIso [QuasiCompact (f ≫ aY)] :
-    (R(f)^![Λ]).obj (dualizingComplex _ aY) ≅ dualizingComplex _ (f ≫ aY) :=
-  ((rightDerivedUpperShriekCompIso Λ f aY).app (𝟙_ _)).symm
-
 /-- **Verdier-duality exchange.** With `a_Y : Y ⟶ S` the structure morphism of `Y` and
 `a_X = f ≫ a_Y` that of `X`, the Verdier duals `𝔻_Y = RHom_Y(-, ω_Y)` and `𝔻_X = RHom_X(-, ω_X)`
 exchange the extraordinary and the ordinary direct image: for torsion coefficients and every `M`,

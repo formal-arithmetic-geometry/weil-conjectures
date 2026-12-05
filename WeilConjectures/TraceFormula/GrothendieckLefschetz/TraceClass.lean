@@ -11,6 +11,7 @@ public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.ExternalDuality
 public import WeilConjectures.SixFunctors.Etale.Derived.LocalOperatorUnit
 public import WeilConjectures.SixFunctors.Etale.Derived.TensorHom
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekLocality
+public import WeilConjectures.SixFunctors.Etale.Derived.VerdierExchange
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.GlobalOperator
 
 /-!
@@ -124,7 +125,7 @@ noncomputable def restrict (j : B ⟶ F) [IsOpenImmersion j] [HasCompactificatio
     (leftDerivedUpperStarIsoMapDerivedCategory (ModuleCat.{u + 1} Λ) j).hom.app _ ≫
     (rightDerivedUpperShriekOpenImmersionIso Λ j).inv.app _ ≫
     (R(j)^![Λ]).map α ≫
-    (rightDerivedUpperShriekDualizingComplexIso Λ j aF).hom
+    (rightDerivedUpperShriekDualizingComplexIso Λ j aF (rightDerivedLowerShriekCompIso Λ j aF)).hom
 
 /-- The *local term* `LT_B(α) = ∫_B j^* α` of a Borel–Moore section along an open and closed
 subscheme `j : B ⟶ F` proper over `s = Spec Ω`. -/
@@ -287,7 +288,8 @@ noncomputable def traceMap (hK : constructibleFiniteTor (ModuleCat.{u + 1} Λ) X
     ((rightDerivedUpperShriekLowerStarBaseChangeIso Λ
       (isPullback_fixedScheme a c.c₁ c.c₂ c.w)).app (dualizingComplex Λ a)).hom ≫
     (R((fixedSchemeι a c.c₁ c.c₂ c.w)_*[ModuleCat.{u + 1} Λ])).map
-      (rightDerivedUpperShriekDualizingComplexIso Λ (fixedSchemeProj a c.c₁ c.c₂ c.w) a).hom
+      (rightDerivedUpperShriekDualizingComplexIso Λ (fixedSchemeProj a c.c₁ c.c₂ c.w) a
+        (rightDerivedLowerShriekCompIso Λ (fixedSchemeProj a c.c₁ c.c₂ c.w) a)).hom
 
 /-- The *trace class* `Tr_c(u) : Λ_Fix(c) ⟶ ω_Fix(c)` of a cohomological correspondence on
 `K ∈ Dctf(X, Λ)`: the `Lι^* ⊣ Rι_*` adjoint of the composite
