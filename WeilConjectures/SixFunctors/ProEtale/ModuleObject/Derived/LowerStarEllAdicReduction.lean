@@ -8,6 +8,7 @@ module
 public import WeilConjectures.CategoryTheory.ModuleObjects.EllAdicIntegralModel
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.PushIntegralDerivedIso
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.PushPadicSubfieldFinite
+import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.SixFunctors.LocalizedDirectImageComparison
 
 /-!
 # Finiteness of `Rf_*` for `E` and `ℚ̄_ℓ` from the integral case
@@ -71,10 +72,9 @@ theorem boundedConstructible_rightDerivedLowerStar_obj_continuousMapRingObj_of_p
     boundedConstructible (condensedRingObj (Profinite.continuousMapRingObj E.1) Y)
       ((R((f)_*⟦Profinite.continuousMapRingObj E.1⟧)).obj K.obj) := by
   obtain ⟨K₀, ⟨e⟩⟩ := exists_boundedConstructibleExtendScalars_obj_iso X ℓ E K
-  obtain ⟨⟨a, _⟩, -⟩ := K₀.property.1
-  have := isIso_derivedPushHom_app_padicIntegers_of_isGE ℓ E f K₀.obj a
+  have := integralLocalizationDirectImageComparison_isIso ℓ E f K₀.obj K₀.property.1.1
   exact (boundedConstructible _).prop_of_iso
-    (asIso ((derivedPushHom (padicIntegersRingObjToContinuousMapRingObj ℓ E) f).app K₀.obj) ≪≫
+    (asIso (integralLocalizationDirectImageComparison ℓ E f K₀.obj) ≪≫
       (R((f)_*⟦Profinite.continuousMapRingObj E.1⟧)).mapIso
         ((boundedConstructible _).ι.mapIso e))
     (boundedConstructible_derivedExtendScalars_obj Y ℓ E ⟨_, h K₀⟩)
