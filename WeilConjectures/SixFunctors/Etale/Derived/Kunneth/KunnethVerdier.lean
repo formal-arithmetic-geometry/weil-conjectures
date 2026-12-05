@@ -123,6 +123,29 @@ theorem nonempty_iso_externalHom [HasInvertibleExponent Λ (Spec (.of k))] {Z₁
   have := isIso_externalHomMap Λ c₁ c₂ hE₁ hE₂ hN₁ hN₂
   ⟨asIso (externalHomMap (ModuleCat.{u + 1} Λ) c₁ c₂ E₁ N₁ E₂ N₂)⟩
 
+/-- The external Hom isomorphism `β : RHom(E₁, N₁) ⊠ RHom(E₂, N₂) ≅ RHom(E₁ ⊠ E₂, N₁ ⊠ N₂)` for
+constructible objects of finite Tor dimension: the external Hom map
+`AlgebraicGeometry.Etale.externalHomMap`, an isomorphism by
+`AlgebraicGeometry.Etale.isIso_externalHomMap`. -/
+noncomputable def externalHomIso [HasInvertibleExponent Λ (Spec (.of k))] {Z₁ Z₂ : Scheme.{u}}
+    (c₁ : Z₁ ⟶ Spec (.of k)) (c₂ : Z₂ ⟶ Spec (.of k))
+    [IsSeparated c₁] [LocallyOfFiniteType c₁] [QuasiCompact c₁]
+    [IsSeparated c₂] [LocallyOfFiniteType c₂] [QuasiCompact c₂]
+    {E₁ N₁ : _root_.DerivedCategory (Sheaf Z₁.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
+    {E₂ N₂ : _root_.DerivedCategory (Sheaf Z₂.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
+    (hE₁ : constructibleFiniteTor (ModuleCat.{u + 1} Λ) Z₁ E₁)
+    (hE₂ : constructibleFiniteTor (ModuleCat.{u + 1} Λ) Z₂ E₂)
+    (hN₁ : constructibleFiniteTor (ModuleCat.{u + 1} Λ) Z₁ N₁)
+    (hN₂ : constructibleFiniteTor (ModuleCat.{u + 1} Λ) Z₂ N₂) :
+    externalProduct (ModuleCat.{u + 1} Λ) c₁ c₂
+        ((RHom(Z₁)[ModuleCat.{u + 1} Λ].obj (op E₁)).obj N₁)
+        ((RHom(Z₂)[ModuleCat.{u + 1} Λ].obj (op E₂)).obj N₂) ≅
+      (RHom(pullback c₁ c₂)[ModuleCat.{u + 1} Λ].obj
+          (op (externalProduct (ModuleCat.{u + 1} Λ) c₁ c₂ E₁ E₂))).obj
+        (externalProduct (ModuleCat.{u + 1} Λ) c₁ c₂ N₁ N₂) :=
+  have := isIso_externalHomMap Λ c₁ c₂ hE₁ hE₂ hN₁ hN₂
+  asIso (externalHomMap (ModuleCat.{u + 1} Λ) c₁ c₂ E₁ N₁ E₂ N₂)
+
 /-- The exceptional Künneth isomorphism `α` for `𝟙_X × b`: for `a : X ⟶ Spec k` of finite type,
 `b : Y ⟶ Spec k` and any `M`, with `p_X : X ×_k Y ⟶ X` the first projection,
 
@@ -141,6 +164,30 @@ theorem nonempty_iso_rightDerivedUpperShriek_pullbackFst
       (((derivedTensor _ X).mapIso (leftDerivedUpperStarUnitIso _ a)).app _ ≪≫
         derivedTensorLeftUnitor _ _ _ ≪≫ (leftDerivedUpperStarId _ X).app M).symm ≪≫ e ≪≫
     ((derivedTensor _ _).obj _).mapIso (eqToIso (by rw [Category.comp_id])) ≪≫ (β.app _).app _⟩
+
+/-- The exceptional Künneth isomorphism `α` for `𝟙_X × b`, as data: for `a : X ⟶ Spec k` of
+finite type, `b : Y ⟶ Spec k` and any `M`, with `p_X : X ×_k Y ⟶ X` the first projection,
+
+`Rp_X^! M ≅ M ⊠ ω_Y`.
+
+It is the one-sided exceptional Künneth isomorphism
+`AlgebraicGeometry.Etale.rightDerivedUpperShriekDerivedTensorIso` for `b` and `X = k ×_k X`,
+read through `La^* Λ_k ≅ Λ_X` and the left unitor, followed by the symmetry
+`AlgebraicGeometry.Etale.derivedTensorBraiding` of `⊗ᴸ`. -/
+noncomputable def rightDerivedUpperShriekPullbackFstIso
+    [HasInvertibleExponent Λ (Spec (.of k))] {X Y : Scheme.{u}} (a : X ⟶ Spec (.of k))
+    (b : Y ⟶ Spec (.of k)) [LocallyOfFiniteType a] [QuasiCompact a]
+    [HasCompactification b] [QuasiCompact b] [HasCompactification (pullback.fst a b)]
+    (M : _root_.DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+    (R(pullback.fst a b)^![Λ]).obj M ≅
+      externalProduct (ModuleCat.{u + 1} Λ) a b M (dualizingComplex _ b) :=
+  (R(pullback.fst a b)^![Λ]).mapIso
+      (((derivedTensor _ X).mapIso (leftDerivedUpperStarUnitIso _ a)).app _ ≪≫
+        derivedTensorLeftUnitor _ _ _ ≪≫ (leftDerivedUpperStarId _ X).app M).symm ≪≫
+    rightDerivedUpperShriekDerivedTensorIso Λ (𝟙 (Spec (.of k))) a
+      (IsPullback.id_vert a) b (IsPullback.of_hasPullback a b).flip (𝟙_ _) M ≪≫
+    ((derivedTensor _ _).obj _).mapIso (eqToIso (by rw [Category.comp_id])) ≪≫
+    ((derivedTensorBraiding _ (pullback a b)).app _).app _
 
 /-- The Künneth–Verdier isomorphism `κ`: for `X`, `Y` separated of finite type over a field `k`, `Λ`
 finite of invertible exponent, `M ∈ Dctf(X, Λ)` and `N ∈ Dctf(Y, Λ)`,
@@ -167,6 +214,34 @@ theorem nonempty_iso_kunnethVerdier [HasInvertibleExponent Λ (Spec (.of k))] {X
     ((RHom(pullback a b)[ModuleCat.{u + 1} Λ]).mapIso
       (externalProductUnitLeftIso Λ a b N).symm.op).app _ ≪≫
     ((RHom(pullback a b)[ModuleCat.{u + 1} Λ]).obj _).mapIso α.symm⟩
+
+/-- The Künneth–Verdier isomorphism `κ`, as data: for `X`, `Y` separated of finite type over a
+field `k`, `Λ` finite of invertible exponent, `M ∈ Dctf(X, Λ)` and `N ∈ Dctf(Y, Λ)`,
+
+`κ : M ⊠ 𝔻_Y N ≅ RHom(p_Y^* N, Rp_X^! M)`.
+
+It is the external Hom isomorphism `AlgebraicGeometry.Etale.externalHomIso` for the pairs
+`(Λ_X, M)` and `(N, ω_Y)`, read through `RHom(Λ_X, M) ≅ M` and `Λ_X ⊠ N ≅ p_Y^* N`, followed by
+the inverse of `AlgebraicGeometry.Etale.rightDerivedUpperShriekPullbackFstIso`. -/
+noncomputable def kunnethVerdierIso [HasInvertibleExponent Λ (Spec (.of k))]
+    {X Y : Scheme.{u}} (a : X ⟶ Spec (.of k)) (b : Y ⟶ Spec (.of k)) [IsSeparated a]
+    [LocallyOfFiniteType a] [QuasiCompact a] [HasCompactification b] [QuasiCompact b]
+    [HasCompactification (pullback.fst a b)]
+    {M : _root_.DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
+    {N : _root_.DerivedCategory (Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
+    (hM : constructibleFiniteTor (ModuleCat.{u + 1} Λ) X M)
+    (hN : constructibleFiniteTor (ModuleCat.{u + 1} Λ) Y N) :
+    externalProduct (ModuleCat.{u + 1} Λ) a b M ((verdierDual Λ b).obj (op N)) ≅
+      (RHom(pullback a b)[ModuleCat.{u + 1} Λ].obj
+          (op ((L((pullback.snd a b)^*[ModuleCat.{u + 1} Λ])).obj N))).obj
+        ((R(pullback.fst a b)^![Λ]).obj M) :=
+  externalProductMapIso _ a b ((derivedHomUnitIso Λ X).app M).symm (Iso.refl _) ≪≫
+    externalHomIso Λ a b (constructibleFiniteTor_unit Λ (X := X)) hN hM
+      (constructibleFiniteTor_dualizingComplex Λ (𝟙 _) b (constructibleFiniteTor_unit Λ)) ≪≫
+    ((RHom(pullback a b)[ModuleCat.{u + 1} Λ]).mapIso
+      (externalProductUnitLeftIso Λ a b N).symm.op).app _ ≪≫
+    ((RHom(pullback a b)[ModuleCat.{u + 1} Λ]).obj _).mapIso
+      (rightDerivedUpperShriekPullbackFstIso Λ a b M).symm
 
 /-- The Künneth–Verdier isomorphism over `k` for all separated finite-type `k`-schemes, in the
 form of `AlgebraicGeometry.Etale.KunnethVerdier`. -/

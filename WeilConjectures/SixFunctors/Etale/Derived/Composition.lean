@@ -5,6 +5,7 @@ Authors: Claude
 -/
 module
 
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.TraceDiagonal.Basic
 public import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekComposition
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriek
 public import WeilConjectures.SixFunctors.Etale.LowerShriek.Proper
@@ -47,7 +48,9 @@ is available in general.
 
 - `AlgebraicGeometry.Etale.nonempty_iso_rightDerivedLowerShriek_rightDerivedLowerStar`
 - `AlgebraicGeometry.Etale.exists_rightDerivedUpperShriekAdjunction_comp_eq`
-- `AlgebraicGeometry.Etale.nonempty_iso_rightDerivedUpperShriek_comp`
+- `AlgebraicGeometry.Etale.nonempty_iso_rightDerivedUpperShriek_comp`, and the isomorphism
+  `AlgebraicGeometry.Etale.rightDerivedUpperShriekCompIso`, the mate of
+  `AlgebraicGeometry.Etale.rightDerivedLowerShriekCompIso`
 -/
 
 @[expose] public section
@@ -127,6 +130,21 @@ theorem nonempty_iso_rightDerivedUpperShriek_comp (f : X ⟶ Y) (g : Y ⟶ S)
   exact ⟨Adjunction.rightAdjointUniq
     ((rightDerivedUpperShriekAdjunction _ (f ≫ g)).ofNatIsoLeft e)
     ((rightDerivedUpperShriekAdjunction _ f).comp (rightDerivedUpperShriekAdjunction _ g))⟩
+
+variable (Λ : Type (u + 1)) [CommRing Λ] [Finite Λ] in
+/-- **The composition isomorphism for `Rf^!`**, as data: for composable `f : X ⟶ Y` and
+`g : Y ⟶ S` admitting compactifications, with `f ≫ g` quasi-compact, and torsion coefficients,
+`R(f ≫ g)^! ≅ Rg^! ⋙ Rf^!` is the mate of the composition isomorphism
+`AlgebraicGeometry.Etale.rightDerivedLowerShriekCompIso : R(f ≫ g)_! ≅ Rf_! ⋙ Rg_!`, i.e. the
+comparison of the right adjoints of `R(f ≫ g)_! ≅ Rf_! ⋙ Rg_!` for the adjunction
+`R(f ≫ g)_! ⊣ R(f ≫ g)^!` and the composite adjunction `Rf_! ⋙ Rg_! ⊣ Rg^! ⋙ Rf^!`. -/
+noncomputable def rightDerivedUpperShriekCompIso (f : X ⟶ Y) (g : Y ⟶ S)
+    [HasCompactification f] [HasCompactification g] [HasCompactification (f ≫ g)]
+    [QuasiCompact (f ≫ g)] :
+    R(f ≫ g)^![Λ] ≅ R(g)^![Λ] ⋙ R(f)^![Λ] :=
+  ((rightDerivedUpperShriekAdjunction _ (f ≫ g)).ofNatIsoLeft
+      (rightDerivedLowerShriekCompIso Λ f g)).rightAdjointUniq
+    ((rightDerivedUpperShriekAdjunction _ f).comp (rightDerivedUpperShriekAdjunction _ g))
 
 end Etale
 

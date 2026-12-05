@@ -95,6 +95,38 @@ theorem nonempty_iso_rightDerivedUpperShriek_derivedTensor {T S W P Q : Scheme.{
     ((derivedTensor _ Q).mapIso e.symm).app _ ≪≫
     ((derivedTensor _ Q).obj _).mapIso ((leftDerivedUpperStarComp _ h r).app M).symm⟩
 
+/-- **The one-sided exceptional Künneth isomorphism**, as data. In the situation of
+`AlgebraicGeometry.Etale.nonempty_iso_rightDerivedUpperShriek_derivedTensor`,
+
+`Rh^!(Lq^* N ⊗ᴸ Lr^* M) ≅ Lq'^* Rg^! N ⊗ᴸ L(h ≫ r)^* M`
+
+is the inverse of the tensor map of `Rh^!` (the mate of the projection formula), followed by
+the inverse of the base change map `Lq'^* Rg^! N ⟶ Rh^! Lq^* N` and by `Lh^* Lr^* ≅ L(h ≫ r)^*`;
+both maps are isomorphisms by `AlgebraicGeometry.Etale.isExceptionalKunneth`. -/
+noncomputable def rightDerivedUpperShriekDerivedTensorIso {T S W P Q : Scheme.{u}}
+    (b : S ⟶ Spec (.of k)) (c : W ⟶ Spec (.of k)) [LocallyOfFiniteType b] [QuasiCompact b]
+    [LocallyOfFiniteType c] [QuasiCompact c] {q : P ⟶ S} {r : P ⟶ W} (sqP : IsPullback q r b c)
+    (g : T ⟶ S) [HasCompactification g] [QuasiCompact g] {q' : Q ⟶ T} {h : Q ⟶ P}
+    (sq : IsPullback q' h g q) [HasCompactification h] [QuasiCompact h]
+    (N : _root_.DerivedCategory (Sheaf S.smallEtaleTopology (ModuleCat.{u + 1} Λ)))
+    (M : _root_.DerivedCategory (Sheaf W.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+    (R(h)^![Λ]).obj (((derivedTensor (ModuleCat.{u + 1} Λ) P).obj
+        ((L((q)^*[ModuleCat.{u + 1} Λ])).obj N)).obj ((L((r)^*[ModuleCat.{u + 1} Λ])).obj M)) ≅
+      ((derivedTensor (ModuleCat.{u + 1} Λ) Q).obj ((L((q')^*[ModuleCat.{u + 1} Λ])).obj
+        ((R(g)^![Λ]).obj N))).obj
+          ((L((h ≫ r)^*[ModuleCat.{u + 1} Λ])).obj M) :=
+  have := (isIso_lowerShriekRightAdjointTensorMapOfDerivedTensor_iff
+    (rightDerivedUpperShriekAdjunction Λ h)
+    ((L((q)^*[ModuleCat.{u + 1} Λ])).obj N) ((L((r)^*[ModuleCat.{u + 1} Λ])).obj M)).2
+    ((isIsoLowerShriekRightAdjointTensorMap_iff _ _ _).1
+      ((isExceptionalKunneth Λ k g b b c sqP sq).2 N M))
+  have := (isExceptionalKunneth Λ k g b b c sqP sq).1 N
+  (asIso (lowerShriekRightAdjointTensorMapOfDerivedTensor
+      (rightDerivedUpperShriekAdjunction Λ h) _ _)).symm ≪≫
+    ((derivedTensor _ Q).mapIso
+      (asIso ((rightDerivedUpperShriekBaseChangeMap Λ sq).app N)).symm).app _ ≪≫
+    ((derivedTensor _ Q).obj _).mapIso ((leftDerivedUpperStarComp _ h r).app M).symm
+
 /-- The morphism `𝟙 × f₂ : X₁ ×_S X₂ ⟶ X₁ ×_S Y₂` over a base `S`. -/
 noncomputable abbrev pullbackMapOverBaseLeft {S X₁ X₂ Y₂ : Scheme.{u}} (a₁ : X₁ ⟶ S)
     (f₂ : X₂ ⟶ Y₂) (b₂ : Y₂ ⟶ S) : pullback a₁ (f₂ ≫ b₂) ⟶ pullback a₁ b₂ :=
