@@ -167,7 +167,7 @@ def topReduction (M : DerivedCategory (scalarReductionSource l E T)) (b : ℤ) :
 -- Prefer the same standard localizations used by the scalar-reduction functors.
 attribute [local instance 3000] scalarReductionSourceDerived scalarReductionTargetDerived
 
-attribute [local irreducible] integralReductionExistence integralReductionDerivedExistence
+attribute [local irreducible]
   unrestrictedTowerUnit unrestrictedTowerTransition unrestrictedTowerResolutionIso
   unrestrictedTowerFiniteComparison unrestrictedTowerComparison
   strictDvrReductionComparison

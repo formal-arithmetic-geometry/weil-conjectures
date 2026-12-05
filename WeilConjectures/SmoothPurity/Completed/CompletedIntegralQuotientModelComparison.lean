@@ -992,7 +992,6 @@ attribute [local irreducible] completedIntegralCoefficientSheafUnrestricted
 
 attribute [local irreducible] limit
   PrincipalQuotientCompletion.quotientTower PrincipalQuotientCompletion.quotientRoos
-  integralScalarReductionWitness
 
 private theorem integralScalarComparison_unique
     (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]

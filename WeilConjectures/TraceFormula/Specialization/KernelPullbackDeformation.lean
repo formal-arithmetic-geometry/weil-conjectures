@@ -88,7 +88,8 @@ noncomputable def boundedConstructibleNearbyCyclesLaxMonoidal
     (boundedConstructible _) _ (M.nearbyCycles (Profinite.padicAlgClRingObj ℓ))
     (M.nearbyCyclesLaxMonoidal (Profinite.padicAlgClRingObj ℓ)) _
 
-omit [IsSeparated X.hom] [IsSeparated X'.hom] in
+omit [IsSeparated X.hom] [IsSeparated X'.hom]
+  [Fact (ringChar k ≠ ℓ)] [Fact (ringChar k' ≠ ℓ)] in
 /-- The unit of the lax monoidal structure of nearby cycles on bounded constructible complexes is
 the specialization unit. -/
 lemma boundedConstructibleNearbyCyclesLaxMonoidal_ε

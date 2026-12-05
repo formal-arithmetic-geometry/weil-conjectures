@@ -970,19 +970,14 @@ end Systems
 section ConstructibleOperations
 variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
   [Algebra ℚ_[l] E] [FiniteDimensional ℚ_[l] E]
-  (K₀ : Type u) [Field K₀] (hl : IsUnit (l : K₀))
-  {X Y : Scheme.{u}}
-  [xo : X.Over (Spec (.of K₀))] [yo : Y.Over (Spec (.of K₀))]
-  [xft : LocallyOfFiniteType (X ↘ Spec (.of K₀))] [xqc : QuasiCompact (X ↘ Spec (.of K₀))]
-  [yft : LocallyOfFiniteType (Y ↘ Spec (.of K₀))] [yqc : QuasiCompact (Y ↘ Spec (.of K₀))]
-  (f : X ⟶ Y) [fo : f.IsOver (Spec (.of K₀))]
 
-include hl xo yo xft xqc yft yqc fo
-
--- `hl`, `xo` and `yo` stay in the signature so that all operations share one argument list.
-set_option linter.unusedSectionVars false in
+-- `directImage_roos` uses none of the hypotheses below, so it states them as binders.
 /-- The integral direct-image construction is the recorded Roos object. -/
-theorem directImage_roos (K : sfIntegralConstructibleCategory l E X) :
+theorem directImage_roos (K₀ : Type u) [Field K₀] (_hl : IsUnit (l : K₀)) {X Y : Scheme.{u}}
+    [X.Over (Spec (.of K₀))] [Y.Over (Spec (.of K₀))]
+    [LocallyOfFiniteType (X ↘ Spec (.of K₀))] [QuasiCompact (X ↘ Spec (.of K₀))]
+    [LocallyOfFiniteType (Y ↘ Spec (.of K₀))] [QuasiCompact (Y ↘ Spec (.of K₀))]
+    (f : X ⟶ Y) [f.IsOver (Spec (.of K₀))] (K : sfIntegralConstructibleCategory l E X) :
     ∃ hprod : HasProduct (sfDirectImageTerm l E f K.obj),
       ∃ M : @SfIntegralDirectImage l _ E _ _ _ X Y f K.obj hprod,
         M.obj = (integralDirectImage l E f).obj K.obj := by
@@ -1001,6 +996,15 @@ theorem directImage_roos (K : sfIntegralConstructibleCategory l E X) :
     { obj := N, projection := p, boundary := δ, roos := hroos }
   refine ⟨hprod, M, ?_⟩
   rfl
+
+variable (K₀ : Type u) [Field K₀] (hl : IsUnit (l : K₀))
+  {X Y : Scheme.{u}}
+  [xo : X.Over (Spec (.of K₀))] [yo : Y.Over (Spec (.of K₀))]
+  [xft : LocallyOfFiniteType (X ↘ Spec (.of K₀))] [xqc : QuasiCompact (X ↘ Spec (.of K₀))]
+  [yft : LocallyOfFiniteType (Y ↘ Spec (.of K₀))] [yqc : QuasiCompact (Y ↘ Spec (.of K₀))]
+  (f : X ⟶ Y) [fo : f.IsOver (Spec (.of K₀))]
+
+include hl xo yo xft xqc yft yqc fo
 
 /-- The simultaneous direct-image realization is bounded constructible. -/
 theorem directImage_constructible (K : sfIntegralConstructibleCategory l E X) :

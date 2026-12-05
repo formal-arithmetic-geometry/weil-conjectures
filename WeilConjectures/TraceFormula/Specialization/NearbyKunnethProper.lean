@@ -78,7 +78,7 @@ variable {k' : Type u} [Field k'] [IsSepClosed k'] [Fact (ringChar k').Prime]
   {qM : M.total ⟶ trait k'} {gM : M.generic ⟶ Spec (.of (traitGenericField k'))}
   {qN : N.total ⟶ trait k'} {gN : N.generic ⟶ Spec (.of (traitGenericField k'))}
 
-omit [IsSepClosed k'] [Fact (ringChar k').Prime] in
+omit [IsSepClosed k'] [Fact (ringChar k').Prime] [Fact (ringChar k' ≠ ℓ)] in
 /-- The source `Lf₁'^* Ψ_M A ⊗ Lf₂'^* Ψ_N B` of the Künneth map is bounded constructible if the
 nearby cycles `Ψ_M A`, `Ψ_N B` are. -/
 lemma boundedConstructible_kunnethMap_source

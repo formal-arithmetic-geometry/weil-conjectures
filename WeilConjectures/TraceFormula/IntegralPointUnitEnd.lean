@@ -71,6 +71,7 @@ noncomputable def integersUnitEndRingHom :
       (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) (point k).left))).comp
         (pointIntegersUnitEndRingHom ℓ k E))
 
+omit [Fact (ringChar k ≠ ℓ)] in
 /-- For `k` separably closed, every endomorphism of the unit of `Dᵇc(Spec k)⟦𝒪_E⟧` is a scalar
 of `𝒪_E`. -/
 theorem surjective_integersUnitEndRingHom [IsSepClosed k] :

@@ -421,8 +421,7 @@ lemma isCompactPullbackCompatible_compactlySupportedGlobalSectionsRestrictScalar
     (derivedRestrictScalarsCompRightDerivedGlobalSectionsIso_hom_app_globalSectionsTransport ρ h)
     (derivedRestrictScalarsCompRightDerivedLowerShriekIso_baseChangeMap ρ aX sq) K'
 
--- Keep the section instances as hypotheses of this public statement.
-set_option linter.unusedSectionVars false in
+omit [Finite Λ'] in
 /-- Compact cohomology commutes with finite-level coefficient reduction: for a surjection
 `ρ : Λ →+* Λ'` of finite rings whose exponent is invertible on the separably closed field `k` and a
 separated finite-type `a_X : X ⟶ Spec k`, the canonical coefficient comparison

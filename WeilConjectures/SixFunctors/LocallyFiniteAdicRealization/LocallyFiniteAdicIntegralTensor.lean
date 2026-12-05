@@ -103,8 +103,8 @@ def integralTensorBalancing {E L : Index l (PadicAlgCl l)} (h : E ≤ L) :
     (pbcDerivedScalarAdjunction _) (pbcDerivedScalarAdjunction _)
     (pbcDerivedRestrictComp _ _ _ (C.coefficient_scalar E L h))
 
--- Keep the section instances as hypotheses of this public statement.
-set_option linter.unusedSectionVars false in
+omit [IsCommMonObj (abRing l X)] [(sections l X).Additive] [PreservesFiniteLimits (sections l X)]
+  [PreservesFiniteColimits (sections l X)] in
 /-- The natural balancing comparison has exactly the prescribed component. -/
 theorem integralTensorBalancing_app {E L : Index l (PadicAlgCl l)} (h : E ≤ L)
     (K : DerivedCategory (scalarReductionSource l (Coefficient.{u} l (PadicAlgCl l) E) X)) :
@@ -133,8 +133,8 @@ def integralTensorComparison {E L : Index l (PadicAlgCl l)} (h : E ≤ L) :
         (coefficientInclusion l (PadicAlgCl l) E L h))
       (pbcDerivedExtend ((C.coefficient L).integralMap l X)))
 
--- Keep the section instances as hypotheses of this public statement.
-set_option linter.unusedSectionVars false in
+omit [(sections l X).Additive] [PreservesFiniteLimits (sections l X)]
+  [PreservesFiniteColimits (sections l X)] in
 /-- Component formula for the integral comparison. -/
 theorem integralTensorComparison_app {E L : Index l (PadicAlgCl l)} (h : E ≤ L)
     (K : sfIntegralConstructibleCategory l (Coefficient.{u} l (PadicAlgCl l) E) X) :

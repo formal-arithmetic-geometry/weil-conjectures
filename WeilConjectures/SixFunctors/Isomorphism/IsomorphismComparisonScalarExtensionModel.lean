@@ -245,7 +245,7 @@ def isomorphismScalarSheafModel (W : AlgebraicGeometry.Scheme.{u}) :=
 
 section DerivedComparison
 
-attribute [local irreducible] integralScalarReductionWitness integralScalarReduction
+attribute [local irreducible] integralScalarReduction
   integralScalarTensorSection
 
 private theorem scalarChainModel (W : AlgebraicGeometry.Scheme.{u}) :

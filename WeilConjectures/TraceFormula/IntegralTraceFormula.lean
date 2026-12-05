@@ -142,7 +142,7 @@ lemma eq_zero_of_pointModExtendScalars_map_eq_zero [IsSepClosed k]
   rw [hr0, map_zero] at hr
   exact (congrArg End.asHom hr).symm
 
-omit [Fact (ringChar k).Prime] in
+omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] in
 /-- For `k` separably closed, the extension of scalars `T = ℚ̄_ℓ ⊗ᴸ_{𝒪_E} -` kills no nonzero
 endomorphism of the unit of `Dᵇc(Spec k)⟦𝒪_E⟧`: the unit is `𝒪̲_E,s` placed in degree `0`, and
 `T` is computed by the exact extension of scalars `ℚ̄_ℓ ⊗_{𝒪_E} -` of module objects. -/

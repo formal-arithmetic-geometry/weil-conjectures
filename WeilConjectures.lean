@@ -26347,9 +26347,7 @@ public import WeilConjectures.WeilObject.Sheaf.Stalk
 public import WeilConjectures.WeilObject.Sheaf.StalkFiniteFree
 public import WeilConjectures.WeilObject.Sheaf.StalkFrobenius
 public import WeilConjectures.WeilObject.Sheaf.StalkUnit
-public import WeilConjectures.WeilSheaf.AffineLineBundle
 public import WeilConjectures.WeilSheaf.AffineLineCohomology
-public import WeilConjectures.WeilSheaf.AffineLineSmoothAdjunction
 public import WeilConjectures.WeilSheaf.AffineSpaceLinearCharacter
 public import WeilConjectures.WeilSheaf.AlgClosedCoefficientCohomology
 public import WeilConjectures.WeilSheaf.ArtinSchreierDual
@@ -26531,10 +26529,7 @@ public import WeilConjectures.WeilSheaf.GrothendieckLefschetz
 public import WeilConjectures.WeilSheaf.HigherLowerStarZero
 public import WeilConjectures.WeilSheaf.HomologySequence
 public import WeilConjectures.WeilSheaf.HomologyShift
-public import WeilConjectures.WeilSheaf.HomotopyInvariance
-public import WeilConjectures.WeilSheaf.HomotopyInvariance.Basic
 public import WeilConjectures.WeilSheaf.HomotopyInvariance.Lisse
-public import WeilConjectures.WeilSheaf.HomotopyInvariance.Restriction
 public import WeilConjectures.WeilSheaf.IhomCurry
 public import WeilConjectures.WeilSheaf.IhomLisse.Comp
 public import WeilConjectures.WeilSheaf.IhomLisse.CompWeil

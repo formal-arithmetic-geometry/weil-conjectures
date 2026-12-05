@@ -148,7 +148,8 @@ noncomputable def traitPointSpecializationUnit :
     𝟙_ _ ⟶ (traitPointSpecialization ε ℓ).obj (𝟙_ _) :=
   NearbyCyclesModel.boundedConstructibleUnit ℓ _
 
-omit [Fact (ringChar F).Prime] [Fact (ringChar k').Prime] in
+omit [Fact (ringChar F).Prime] [Fact (ringChar k').Prime]
+  [Fact (ringChar F ≠ ℓ)] [Fact (ringChar k' ≠ ℓ)] in
 /-- The specialization unit `σ_s : ℚ̄_ℓ ⟶ Ψ_s ℚ̄_ℓ = i^* Rj_* ℚ̄_ℓ` of the trait as a model of a
 point is an isomorphism: it only involves the inclusions `j` and `i`, as for the trait model of
 the base point (`ProEtale.CondensedRing.isIso_traitSpecializationUnit`). -/
@@ -213,7 +214,7 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] {F : Type u} [Field F] [Fact (ringChar F).
   [Fact (ringChar k' ≠ ℓ)] [IsSepClosed k']
   (ε : Spec (.of (traitGenericField k')) ⟶ Spec (.of F))
 
-omit [Fact (ringChar F).Prime] in
+omit [Fact (ringChar F).Prime] [Fact (ringChar F ≠ ℓ)] in
 /-- **The nearby cycles of the trait are monoidal on a point**: the nearby cycles
 `Ψ_S : Dᵇc(Spec F) ⥤ Dᵇc(Spec k')` of the trait as a model of the point `Spec F` are a monoidal
 functor with tensor maps the lax tensor maps of nearby cycles (`boundedConstructibleTensorMap`).

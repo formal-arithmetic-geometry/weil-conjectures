@@ -12,16 +12,12 @@ public import WeilConjectures.WeilSheaf.UnitForget
 public import WeilConjectures.SixFunctors.ProEtale.Adic.AffineLineLisse
 
 /-!
-# Homotopy invariance for Weil complexes with lisse cohomology
+# Homotopy invariance for lisse Weil sheaves
 
 Let `π : Y ≅ X ×_{k₀} 𝔸¹ ⟶ X` be the trivial line bundle over a `k₀`-scheme `X` of finite type,
 given by a cartesian square `Y ⟶ 𝔸¹, Y ⟶ X` over `Spec k₀`. This file proves that the unit
-`K ⟶ Rπ_* π^* K` of `π^* ⊣ Rπ_*` is an isomorphism for every Weil complex `K` whose cohomology
-sheaves are lisse (`AlgebraicGeometry.WeilComplex.isIso_unit_app_of_isLisse_homologySheaf`), from
-the case of a lisse Weil sheaf placed in degree zero
-(`AlgebraicGeometry.WeilComplex.isIso_unit_app_toComplex_of_isLisse`), by dévissage along the
-truncation triangles: the objects at which the unit of `π^* ⊣ Rπ_*` is invertible form a
-triangulated subcategory (`CategoryTheory.Adjunction.isTriangulated_isoLocus_unit`).
+`L ⟶ Rπ_* π^* L` of `π^* ⊣ Rπ_*` is an isomorphism for every lisse Weil sheaf `L` placed in
+degree zero (`AlgebraicGeometry.WeilComplex.isIso_unit_app_toComplex_of_isLisse`).
 
 The case of a lisse Weil sheaf is the `ℓ`-adic Weil form of the acyclicity of the affine line.
 Forgetting the Weil structures reflects isomorphisms and carries the unit to the unit of the
@@ -108,26 +104,5 @@ theorem isIso_unit_app_toComplex_of_isLisse (L : WeilSheaf k₀ l X) (hL : L.IsL
     (X ↘ Spec (CommRingCat.of k₀)).geometricFiberToAlgebraicClosure _ e he hL
   exact (NatTrans.isIso_app_iff_of_iso _
     (((Endofunctor.IsoAlgebra.forget _).mapDerivedCategorySingleFunctor 0).app L.obj)).2 h
-
-include hπ in
-omit [QuasiSeparated (X ↘ Spec (CommRingCat.of k₀))] in
-/-- **Homotopy invariance for Weil complexes with lisse cohomology.** For the trivial line bundle
-`π : Y ≅ X ×_{k₀} 𝔸¹ ⟶ X` and a Weil complex `K` on `X` whose cohomology sheaves are lisse, the
-unit `K ⟶ Rπ_* π^* K` is an isomorphism. -/
-theorem isIso_unit_app_of_isLisse_homologySheaf (K : WeilComplex k₀ l X)
-    (hK : ∀ n : ℤ, ((homologySheaf n).obj K).IsLisse) :
-    IsIso ((upperStarDerivedLowerStarAdjunction (k₀ := k₀) (l := l) π).unit.app K) := by
-  let P : ObjectProperty (ProEtaleWeilSheaf k₀ l X) :=
-    fun F ↦ ∃ h : WeilSheaf.objectProperty k₀ l X F, WeilSheaf.IsLisse ⟨F, h⟩
-  have : P.IsClosedUnderIsomorphisms := ⟨fun e ⟨h, hL⟩ ↦
-    ⟨(WeilSheaf.objectProperty k₀ l X).prop_of_iso e h,
-      ProEtale.IsAdicLisseSheaf.of_iso ((Endofunctor.IsoAlgebra.forget _).mapIso e) hL⟩⟩
-  rw [isIso_upperStarDerivedLowerStarAdjunction_unit_app_iff]
-  refine _root_.DerivedCategory.prop_of_bounded
-    (Q := (ProEtaleWeilSheaf.derivedUpperStarLowerStarAdjunction k₀ l π).unit.isoLocus)
-    P (fun F ⟨h, hL⟩ ↦ ?_) K.obj K.property.1
-    fun n ↦ ⟨K.property.2 n, hK n⟩
-  have := isIso_unit_app_toComplex_of_isLisse π s hπ ⟨F, h⟩ hL
-  rwa [isIso_upperStarDerivedLowerStarAdjunction_unit_app_iff] at this
 
 end AlgebraicGeometry.WeilComplex

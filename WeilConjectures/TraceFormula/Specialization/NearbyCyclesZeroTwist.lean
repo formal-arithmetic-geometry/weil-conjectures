@@ -444,7 +444,7 @@ lemma zeroTwistIso_hom_naturality
     (fun x y ↦ boundedConstructibleTensorMap_natural hP x y) f
 
 omit [Fact (ringChar k).Prime] [Fact (ringChar k').Prime] [IsSeparated X.hom]
-  [IsSeparated X'.hom] in
+  [IsSeparated X'.hom] [Fact (ringChar k ≠ ℓ)] [Fact (ringChar k' ≠ ℓ)] in
 /-- The lax tensor map of nearby cycles on bounded constructible complexes is associative. -/
 lemma boundedConstructibleTensorMap_associativity_inv
     (hP : M.PreservesBoundedConstructible (Profinite.padicAlgClRingObj ℓ))
@@ -475,7 +475,7 @@ lemma zeroTwistIso_tensor (hP : M.PreservesBoundedConstructible (Profinite.padic
     (boundedConstructibleTensorMap_associativity_inv hP) A B
 
 omit [Fact (ringChar k).Prime] [Fact (ringChar k').Prime] [IsSeparated X.hom]
-  [IsSeparated X'.hom] in
+  [IsSeparated X'.hom] [Fact (ringChar k ≠ ℓ)] [Fact (ringChar k' ≠ ℓ)] in
 /-- The action of a self-map of the model on bounded constructible complexes is monoidal
 (`NearbyCyclesModel.Hom.autAction_tensor`). -/
 lemma Hom.boundedConstructibleAutAction_tensor (s : M.Hom M (𝟙 _) (𝟙 _))
