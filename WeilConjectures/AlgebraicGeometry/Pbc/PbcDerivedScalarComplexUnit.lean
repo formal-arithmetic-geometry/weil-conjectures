@@ -6,6 +6,7 @@ Authors: Bin Wu
 module
 
 public import WeilConjectures.AlgebraicGeometry.Rational.RationalPullComputation
+public import WeilConjectures.AlgebraicGeometry.ProperBaseChange.ScalarRestrictionPullbackCoherence
 import WeilConjectures.Algebra.Homology.KFlatResolutionIndependentCoefficients
 import WeilConjectures.CategoryTheory.DerivedCategory.MapDerivedCategoryMate
 
@@ -19,8 +20,6 @@ compositors are computed on complexes by the ordinary ones.
 
 * `AlgebraicGeometry.Scheme.pbcDerivedScalarAdjunction_unit_app_Q`: the derived unit on the
   localization of a complex.
-* `AlgebraicGeometry.Scheme.pbcDerivedRestrictComp_hom_app_Q`: the derived restriction compositor
-  on the localization of a complex.
 
 ## Implementation details
 
@@ -80,22 +79,5 @@ theorem pbcDerivedScalarAdjunction_unit_app_Q {R S : Sheaf (ProEt.topology X) Co
   rw [← DerivedCategory.Q.map_comp, ← DerivedCategory.Q.map_comp]
   congr 1
   exact h5.symm
-
-/-- The derived compositor of scalar restrictions, on the localization of a complex, is the
-ordinary compositor read through the localization comparisons. -/
-theorem pbcDerivedRestrictComp_hom_app_Q {R S B : Sheaf (ProEt.topology X) CommRingCat.{u + 1}}
-    (φ : R ⟶ S) (ψ : S ⟶ B) (χ : R ⟶ B) (h : φ ≫ ψ = χ) (N : CochainComplex (pbcModules X B) ℤ) :
-    (pbcDerivedRestrictComp φ ψ χ h).hom.app (DerivedCategory.Q.obj N) ≫
-        (pbcRestrict χ).mapDerivedCategoryFactors.hom.app N =
-      (pbcDerivedRestrict φ).map ((pbcRestrict ψ).mapDerivedCategoryFactors.hom.app N) ≫
-        (pbcRestrict φ).mapDerivedCategoryFactors.hom.app
-          (((pbcRestrict ψ).mapHomologicalComplex (.up ℤ)).obj N) ≫
-        DerivedCategory.Q.map
-          ((NatTrans.mapHomologicalComplex (pbcRestrictComp φ ψ χ h).hom (.up ℤ)).app N) := by
-  have hi := Functor.mapDerivedCategoryCompIso_hom_app_factors (pbcRestrict ψ) (pbcRestrict φ) N
-  simp only [pbcDerivedRestrictComp, Iso.trans_hom, NatTrans.comp_app, Category.assoc]
-  rw [Functor.mapDerivedCategoryNatIso_fac, ← hi, Category.assoc, Iso.hom_inv_id_app_assoc]
-  simp only [Category.assoc]
-  rfl
 
 end AlgebraicGeometry.Scheme

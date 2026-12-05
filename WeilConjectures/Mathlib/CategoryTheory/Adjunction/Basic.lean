@@ -31,12 +31,16 @@ restriction `L.op ⋙ F` along a left adjoint `L ⊣ R` by `R.obj Y`.
   `R Y` when the counit is invertible at `Y`.
 - `CategoryTheory.Adjunction.subsingleton_hom_of_isZero_leftAdjoint`: there is at most one
   morphism from an object killed by a left adjoint to an object in the image of its right adjoint.
+- `CategoryTheory.Functor.isLeftAdjoint_of_bijective_map_comp`: if every object admits a
+  representing pair (an object with a universal counit), the functor has a right adjoint.
+- `CategoryTheory.Adjunction.bijective_map_comp_inv_app_comp_map`: transfer of a representing
+  pair along adjunctions with an invertible mate.
 
 -/
 
 @[expose] public section
 
-universe w v₁ v₂ v₃ u₁ u₂ u₃
+universe w v₁ v₂ v₃ v₄ u₁ u₂ u₃ u₄
 
 namespace CategoryTheory.Adjunction
 
@@ -155,3 +159,68 @@ lemma subsingleton_hom_of_isZero_leftAdjoint (adj : F ⊣ G) {A B : C} {N : D} (
     exact (adj.homEquiv _ _).symm.injective (hA.eq_of_src _ _)⟩
 
 end CategoryTheory.Adjunction
+
+section UniversalCounit
+
+namespace CategoryTheory
+
+variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
+
+/-- A functor is a left adjoint if every object of the target admits a representing pair, that is
+an object `X` and a morphism `ε : F.obj X ⟶ Y` such that `β ↦ F.map β ≫ ε` is bijective. -/
+theorem Functor.isLeftAdjoint_of_bijective_map_comp (F : C ⥤ D)
+    (h : ∀ Y : D, ∃ (X : C) (ε : F.obj X ⟶ Y),
+      ∀ M : C, Function.Bijective fun β : M ⟶ X ↦ F.map β ≫ ε) :
+    F.IsLeftAdjoint := by
+  choose X ε hε using h
+  let e (M : C) (Y : D) : (F.obj M ⟶ Y) ≃ (M ⟶ X Y) :=
+    (Equiv.ofBijective _ (hε Y M)).symm
+  have he (M' M : C) (Y : D) (f : M' ⟶ M) (g : F.obj M ⟶ Y) :
+      e M' Y (F.map f ≫ g) = f ≫ e M Y g := by
+    rw [Equiv.symm_apply_eq, Equiv.ofBijective_apply, F.map_comp, Category.assoc]
+    congr 1
+    exact ((Equiv.ofBijective _ (hε Y M)).apply_symm_apply g).symm
+  exact (Adjunction.adjunctionOfEquivRight e he).isLeftAdjoint
+
+/-- The counit of an adjunction is a representing pair: `β ↦ F.map β ≫ ε_Y` is bijective. -/
+theorem Adjunction.bijective_map_comp_counit {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G)
+    (M : C) (Y : D) :
+    Function.Bijective fun β : M ⟶ G.obj Y ↦ F.map β ≫ adj.counit.app Y := by
+  have h : (fun β : M ⟶ G.obj Y ↦ F.map β ≫ adj.counit.app Y) = (adj.homEquiv M Y).symm :=
+    funext fun β ↦ by rw [adj.homEquiv_counit]
+  rw [h]
+  exact Equiv.bijective _
+
+variable {A : Type u₃} [Category.{v₃} A] {B : Type u₄} [Category.{v₄} B]
+
+/-- Transfer of a representing pair along adjunctions `L ⊣ Ev`, `L' ⊣ Ev'` and a comparison
+`κ : F ⋙ Ev' ≅ Ev ⋙ f`. If `ε : F.obj X ⟶ Y` represents at `L.obj M`, and the mate
+`L'.obj (f.obj M) ⟶ F.obj (L.obj M)` of `κ⁻¹` is an isomorphism, then
+`β ↦ f.map β ≫ κ.inv.app X ≫ Ev'.map ε` is bijective on `M ⟶ Ev.obj X`. -/
+theorem Adjunction.bijective_map_comp_inv_app_comp_map {F : C ⥤ D} {Ev : C ⥤ A} {Ev' : D ⥤ B}
+    {f : A ⥤ B} (κ : F ⋙ Ev' ≅ Ev ⋙ f) {L : A ⥤ C} {L' : B ⥤ D} (a : L ⊣ Ev)
+    (a' : L' ⊣ Ev') {X : C} {Y : D} (ε : F.obj X ⟶ Y) (M : A)
+    (hε : Function.Bijective fun γ : L.obj M ⟶ X ↦ F.map γ ≫ ε)
+    (hμ : IsIso ((a'.homEquiv _ _).symm (f.map (a.unit.app M) ≫ κ.inv.app (L.obj M)))) :
+    Function.Bijective fun β : M ⟶ Ev.obj X ↦ f.map β ≫ κ.inv.app X ≫ Ev'.map ε := by
+  set μ := (a'.homEquiv _ _).symm (f.map (a.unit.app M) ≫ κ.inv.app (L.obj M))
+  have hcomp : (fun β : M ⟶ Ev.obj X ↦ f.map β ≫ κ.inv.app X ≫ Ev'.map ε) =
+      (a'.homEquiv _ _) ∘ (fun g : F.obj (L.obj M) ⟶ Y ↦ μ ≫ g) ∘
+        (fun γ : L.obj M ⟶ X ↦ F.map γ ≫ ε) ∘ (a.homEquiv _ _).symm := by
+    funext β
+    simp only [Function.comp_apply]
+    rw [Adjunction.homEquiv_naturality_right]
+    simp only [μ, Equiv.apply_symm_apply, Category.assoc, Functor.map_comp]
+    have hκ := κ.inv.naturality ((a.homEquiv _ _).symm β)
+    simp only [Functor.comp_map] at hκ
+    have hβ : a.unit.app M ≫ Ev.map ((a.homEquiv M X).symm β) = β :=
+      (a.homEquiv_unit _ _ _).symm.trans ((a.homEquiv M X).apply_symm_apply β)
+    rw [← reassoc_of% hκ, ← f.map_comp_assoc, hβ]
+  rw [hcomp]
+  refine (a'.homEquiv _ _).bijective.comp ?_
+  refine Function.Bijective.comp ?_ (hε.comp (a.homEquiv _ _).symm.bijective)
+  exact ⟨fun g g' hg ↦ (cancel_epi μ).1 hg, fun g ↦ ⟨inv μ ≫ g, by simp⟩⟩
+
+end CategoryTheory
+
+end UniversalCounit
