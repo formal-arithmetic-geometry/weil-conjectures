@@ -96,6 +96,9 @@ public import Mathlib.CategoryTheory.Sites.Equivalence
 public import Mathlib.CategoryTheory.Comma.StructuredArrow.Small
 public import Mathlib.CategoryTheory.Limits.EssentiallySmall
 public import WeilConjectures.FromJoel.CategoryTheory.Monoidal.KFlat
+public import WeilConjectures.CategoryTheory.ExactProductsRoos.DerivedLimitBaseChange
+public import WeilConjectures.AlgebraicGeometry.ProEtale.ProEtaleRingModulePullbackLimits
+import WeilConjectures.AlgebraicGeometry.ProEtaleCountableProductsExact
 /-!
 # Reconstruction of a uniform local tower
 
@@ -861,7 +864,7 @@ def localReductionEvaluation (n : ℕ) :
 
 /-- Natural transformations out of the derived category agree once they agree on all
 K-flat complexes. -/
-theorem natTrans_ext_of_kFlat {E : Type*} [Category E]
+theorem pbcDerivedNatTrans_ext_of_kFlat {E : Type*} [Category E]
     {F G : DerivedCategory (pbcModules Y B) ⥤ E} (τ τ' : F ⟶ G)
     (h : ∀ P : CochainComplex (pbcModules Y B) ℤ,
       CochainComplex.IsKFlatIndependentCoefficients (R := B) P →
@@ -909,7 +912,7 @@ theorem localReductionEvaluation_transition (n : ℕ) (K : DerivedCategory (pbcM
           (pbcDerivedRestrictComp (π.app (op (n + 1))) (R.map (homOfLE (Nat.le_succ n)).op)
             (π.app (op n)) hc).hom ≫
         (localReductionEvaluation Y B R π n).inv := by
-    apply natTrans_ext_of_kFlat
+    apply pbcDerivedNatTrans_ext_of_kFlat
     intro P hP
     simp only [NatTrans.comp_app, Functor.whiskerLeft_app, Functor.whiskerRight_app]
     have : IsIso (pbcComplexCounit (π.app (op n)) P) := by
@@ -1667,6 +1670,40 @@ theorem uniformPullRlimComparison_projection
   congr 1
   exact ((uniformPullEvaluation g d n).inv.naturality _).symm
 
+/-- Countable products of module sheaves on the small pro-étale site are exact. -/
+theorem pbcModules_hasExactLimitsOfShape_discrete_nat (T : Scheme.{u})
+    (R : Sheaf (ProEt.topology T) CommRingCat.{u + 1}) :
+    HasExactLimitsOfShape (Discrete ℕ) (pbcModules T R) := by
+  let : HasSheafify (ProEt.topology T) AddCommGrpCat.{u + 1} :=
+    WeilConjectures.integralCoefficientAbSheafify.{u, 0} T
+  let : (ProEt.topology T).WEqualsLocallyBijective AddCommGrpCat.{u + 1} :=
+    WeilConjectures.integralCoefficientAbLocallyBijective.{u, 0} T
+  have : (lim (J := Discrete ℕ) (C := pbcModules T R)).PreservesEpimorphisms :=
+    { preserves := by
+        intro F G f hf
+        have h := (ProEt.countableProducts_exact.{u, u, 0} T R).2.2 ℕ (fun n ↦ F.obj ⟨n⟩)
+          (fun n ↦ G.obj ⟨n⟩) (fun n ↦ f.app ⟨n⟩) (fun n ↦ inferInstance)
+        have he : lim.map f = (Pi.isoLimit _).inv ≫
+            Limits.Pi.map (fun n ↦ f.app ⟨n⟩) ≫ (Pi.isoLimit _).hom := by
+          apply limit.hom_ext
+          intro ⟨n⟩
+          simp
+        rw [he]
+        infer_instance }
+  exact hasExactLimitsOfShape_of_preservesEpi (pbcModules T R) (Discrete ℕ)
+
+/-- If inverse image preserves limits of towers, it commutes with derived limits. -/
+theorem uniformPullRlimComparison_isIso_of_preservesLimitsOfShape
+    [PreservesLimitsOfShape ℕᵒᵖ (proEtaleSheafInverseImage g AddCommGrpCat.{u + 1})]
+    (N : DerivedCategory (pbcTowers X (pbcAdicCompletion X d))) :
+    IsIso ((uniformPullRlimComparison g d).app N) := by
+  have := proEtaleRingModulePullback_preservesLimitsOfShape g (pbcAdicCompletion X d)
+    (uniformLocalRing g d) (Iso.refl _) ℕᵒᵖ
+  have := pbcModules_hasExactLimitsOfShape_discrete_nat Y (uniformLocalRing g d)
+  exact ExactProductsRoos.isIso_derivedBaseChange_constLimAdj_app
+    (proEtaleRingModulePullback g (pbcAdicCompletion X d) (uniformLocalRing g d) (Iso.refl _))
+    (uniformPullConstStrictIso g d) (fun _ _ ↦ rfl) N
+
 /-- The derived completion map of a local model of a uniform presentation is invertible. -/
 theorem uniformLocalCompletion_isIso (M : AdicTower X d) (S : Stratification X)
     (W : UniformAdicTowerData d M S) (α : Fin S.n) (U : (S.domain α).ProEt)
@@ -1683,7 +1720,12 @@ theorem uniformPullRlimComparison_isIso (M : AdicTower X d) (S : Stratification 
     (W : UniformAdicTowerData d M S) (α : Fin S.n) (U : (S.domain α).ProEt)
     (f : U ⟶ ⊤_ (S.domain α).ProEt) (_hf : W.cover α f) :
     IsIso ((uniformPullRlimComparison (U.hom ≫ S.immersion α) d).app M.tower) := by
-  sorry
+  have : WeaklyEtale U.hom := U.prop
+  have := proEtaleSheafInverseImageAb_preservesLimits_of_weaklyEtale_comp_immersion
+    U.hom (S.immersion α)
+  have := preservesLimitsOfSize_shrink.{0, u + 1, 0, u + 1}
+    (proEtaleSheafInverseImage (U.hom ≫ S.immersion α) AddCommGrpCat.{u + 1})
+  exact uniformPullRlimComparison_isIso_of_preservesLimitsOfShape _ d M.tower
 
 /-- The reconstruction isomorphism of an equipped local model: the derived completion
 of the model, the equipment, and the base change comparison. -/
