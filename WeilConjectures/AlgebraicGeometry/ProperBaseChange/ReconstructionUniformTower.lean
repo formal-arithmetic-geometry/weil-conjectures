@@ -1796,7 +1796,34 @@ theorem localReductionCompletion_isIso_of_bounded
   exact isIso_of_source_target_iso_zero _ hz.isoZero
     ((localReductionDerived T O Rₙ ρ ⋙ uniformTowerRlim T O).map_isZero hz).isoZero
 
+/-- The derived completion map is invertible on a single object in any degree as soon as it
+is invertible on that object in degree zero. -/
+theorem localReductionCompletion_isIso_single (N : pbcModules T O) (q : ℤ)
+    (h : IsIso ((localReductionCompletion T O Rₙ ρ).app
+      (DerivedCategory.Q.obj ((CochainComplex.singleFunctor _ 0).obj N)))) :
+    IsIso ((localReductionCompletion T O Rₙ ρ).app
+      (DerivedCategory.Q.obj ((CochainComplex.singleFunctor _ q).obj N))) := by
+  let e : DerivedCategory.Q.obj ((CochainComplex.singleFunctor (pbcModules T O) q).obj N) ≅
+      (DerivedCategory.Q.obj ((CochainComplex.singleFunctor _ 0).obj N))⟦-q⟧ :=
+    (DerivedCategory.singleFunctorIsoCompQ _ q).symm.app N ≪≫
+      ((DerivedCategory.singleFunctors _).shiftIso (-q) q 0 (by lia)).symm.app N ≪≫
+        (shiftFunctor _ (-q)).mapIso ((DerivedCategory.singleFunctorIsoCompQ _ 0).app N)
+  exact (NatTrans.isIso_app_iff_of_iso _ e).2
+    (Pretriangulated.isIso_app_shift_of_isIso _ _ _ (-q) h)
+
 end Triangulated
+
+/-- The derived completion map is invertible on each term of a local model of a uniform
+presentation, placed in degree zero. -/
+theorem uniformLocalCompletion_term_isIso (M : AdicTower X d) (S : Stratification X)
+    (W : UniformAdicTowerData d M S) (α : Fin S.n) (U : (S.domain α).ProEt)
+    (f : U ⟶ ⊤_ (S.domain α).ProEt) (hf : W.cover α f) (q : ℤ) :
+    IsIso ((localReductionCompletion U.left (uniformLocalRing (U.hom ≫ S.immersion α) d)
+      (uniformLocalRings (U.hom ≫ S.immersion α) d)
+      (uniformLocalProjections (U.hom ≫ S.immersion α) d)).app
+        (DerivedCategory.Q.obj ((CochainComplex.singleFunctor _ 0).obj
+          ((W.model α U f hf).complex.X q)))) := by
+  sorry
 
 /-- The derived completion map is invertible on each term of a local model of a uniform
 presentation, placed in a single degree. -/
@@ -1808,7 +1835,8 @@ theorem uniformLocalCompletion_single_isIso (M : AdicTower X d) (S : Stratificat
       (uniformLocalProjections (U.hom ≫ S.immersion α) d)).app
         (DerivedCategory.Q.obj ((CochainComplex.singleFunctor _ q').obj
           ((W.model α U f hf).complex.X q)))) := by
-  sorry
+  exact localReductionCompletion_isIso_single U.left _ _ _ _ q'
+    (uniformLocalCompletion_term_isIso d M S W α U f hf q)
 
 /-- The derived completion map of a local model of a uniform presentation is invertible. -/
 theorem uniformLocalCompletion_isIso (M : AdicTower X d) (S : Stratification X)

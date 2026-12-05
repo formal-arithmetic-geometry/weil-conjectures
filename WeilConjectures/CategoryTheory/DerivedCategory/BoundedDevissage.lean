@@ -132,4 +132,18 @@ theorem isIso_app_obj₂_of_distinguished (T : Triangle D) (hT : T ∈ distTrian
       rw [hs, ← reassoc_of% (c.naturality T.mor₃)])
   exact isIso₂_of_isIso₁₃ φ hT (G.map_distinguished T hT) h₁ h₃
 
+
+/-- For a natural transformation `𝟭 ⟶ G` compatible with the shifts, the objects at which it
+is invertible are stable under shifts. -/
+theorem isIso_app_shift_of_isIso {C : Type*} [Category* C] [HasShift C ℤ] (G : C ⥤ C)
+    [G.CommShift ℤ] (c : 𝟭 C ⟶ G) [NatTrans.CommShift c ℤ] (X : C) (n : ℤ)
+    (h : IsIso (c.app X)) : IsIso (c.app (X⟦n⟧)) := by
+  have hs := NatTrans.shift_app_comm c n X
+  simp only [Functor.commShiftIso_id_hom_app, Functor.id_obj] at hs
+  erw [Category.id_comp] at hs
+  have : IsIso (c.app (X⟦n⟧) ≫ (G.commShiftIso n).hom.app X) := by
+    rw [← hs]
+    infer_instance
+  exact IsIso.of_isIso_comp_right _ ((G.commShiftIso n).hom.app X)
+
 end CategoryTheory.Pretriangulated
