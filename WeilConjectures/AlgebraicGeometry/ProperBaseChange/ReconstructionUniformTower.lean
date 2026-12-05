@@ -9,6 +9,10 @@ public import WeilConjectures.AlgebraicGeometry.Bounded.BoundedConstructibleTowe
 public import WeilConjectures.AlgebraicGeometry.Intrinsic.IntrinsicCompletion
 public import WeilConjectures.AlgebraicGeometry.DeligneLaumon.SequentialDerivedInverseLimit
 public import WeilConjectures.CategoryTheory.ProperBaseChange.SequentialTowerEvaluationFull
+public import WeilConjectures.CategoryTheory.ProperBaseChange.SequentialTowerDerivedLift
+public import WeilConjectures.CategoryTheory.ProperBaseChange.DerivedLiftCochainCounit
+public import WeilConjectures.CategoryTheory.DerivedCategory.MapDerivedCategorySquareChainMap
+public import WeilConjectures.AlgebraicGeometry.ProperBaseChange.ScalarRestrictionPullbackCoherence
 public import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
 public import WeilConjectures.CategoryTheory.RingedStrictTowerHomotopyLimit
 public import WeilConjectures.CategoryTheory.RingedSiteModules
@@ -102,6 +106,16 @@ The auxiliary constructions keep the actual inverse-image coefficients on local 
 - `uniformTowerRlim`: the actual total right derived inverse limit.
 - `UniformLocalEquipment`: a coherent lift of the specified local level maps.
 - `reconstructionUniformTower`: reconstruction with projections, completeness and naturality.
+
+## Implementation details
+
+Equipment is obtained by lifting the specified level maps, which are compatible with the
+derived transitions, through `CategoryTheory.exists_derivedTower_hom_of_compatible`. The
+reconstruction isomorphism of an equipped model is the derived completion map
+`localReductionCompletion` of the model, followed by the equipment and the inverse of the
+base change comparison `uniformPullRlimComparison`, the mate of the commutation of constant
+towers with inverse image. Its projections are the derived scalar-extension units, and its
+naturality follows from the naturality of the three pieces.
 
 ## References
 
@@ -315,6 +329,81 @@ theorem localReductionStep_exists (n : ℕ) :
 def localReductionStep (n : ℕ) :
     localReductionLevel Y B R π (n + 1) ⟶ localReductionLevel Y B R π n :=
   (localReductionStep_exists Y B R π n).exists.choose
+
+/-- The canonical adjacent quotient map is the restriction of the adjunct of the lower
+scalar-extension unit, followed by the composition of scalar restrictions. -/
+theorem localReductionStep_eq_adjunct (n : ℕ)
+    (hc : π.app (op (n + 1)) ≫ R.map (homOfLE (Nat.le_succ n)).op = π.app (op n)) :
+    ∃ t : pbcExtend (π.app (op (n + 1))) ⟶
+        pbcExtend (π.app (op n)) ⋙ pbcRestrict (R.map (homOfLE (Nat.le_succ n)).op),
+      (pbcScalarAdjunction (π.app (op (n + 1)))).unit ≫
+          Functor.whiskerRight t (pbcRestrict (π.app (op (n + 1)))) =
+        (pbcScalarAdjunction (π.app (op n))).unit ≫
+          Functor.whiskerLeft (pbcExtend (π.app (op n)))
+            (pbcRestrictComp (π.app (op (n + 1))) (R.map (homOfLE (Nat.le_succ n)).op)
+              (π.app (op n)) hc).inv ∧
+      localReductionStep Y B R π n =
+        Functor.whiskerRight t (pbcRestrict (π.app (op (n + 1)))) ≫
+          Functor.whiskerLeft (pbcExtend (π.app (op n)))
+            (pbcRestrictComp (π.app (op (n + 1))) (R.map (homOfLE (Nat.le_succ n)).op)
+              (π.app (op n)) hc).hom := by
+  let c := π.app (op (n + 1))
+  let a := π.app (op n)
+  let q := R.map (homOfLE (Nat.le_succ n)).op
+  let e := pbcRestrictComp c q a hc
+  have he (M : pbcModules Y (R.obj (op n))) (V : Y.ProEtᵒᵖ)
+      (x : M.val.obj V) : (e.hom.app M).val.app V x = x :=
+    (pbcRestrictComp_exists c q a hc).exists.choose_spec M V x
+  have hei (M : pbcModules Y (R.obj (op n))) (V : Y.ProEtᵒᵖ)
+      (x : M.val.obj V) : (e.inv.app M).val.app V x = x := by
+    have h := congrArg (fun f ↦ f.val.app V x) (e.inv_hom_id_app M)
+    exact (he M V _).symm.trans h
+  let k : 𝟭 (pbcModules Y B) ⟶ (pbcExtend a ⋙ pbcRestrict q) ⋙ pbcRestrict c :=
+    (pbcScalarAdjunction a).unit ≫ Functor.whiskerLeft (pbcExtend a) e.inv
+  let t : pbcExtend c ⟶ pbcExtend a ⋙ pbcRestrict q :=
+    { app := fun M ↦ ((pbcScalarAdjunction c).homEquiv M _).symm (k.app M)
+      naturality := by
+        intro M N f
+        apply ((pbcScalarAdjunction c).homEquiv _ _).injective
+        rw [Adjunction.homEquiv_naturality_left, Equiv.apply_symm_apply,
+          Adjunction.homEquiv_naturality_right, Equiv.apply_symm_apply]
+        exact k.naturality f }
+  have ht : (pbcScalarAdjunction c).unit ≫ Functor.whiskerRight t (pbcRestrict c) = k := by
+    apply NatTrans.ext
+    funext M
+    have h := ((pbcScalarAdjunction c).homEquiv M _).apply_symm_apply (k.app M)
+    rw [Adjunction.homEquiv_unit] at h
+    exact h
+  refine ⟨t, ht, ?_⟩
+  let τ : localReductionLevel Y B R π (n + 1) ⟶ localReductionLevel Y B R π n :=
+    Functor.whiskerRight t (pbcRestrict c) ≫ Functor.whiskerLeft (pbcExtend a) e.hom
+  have ht_one (M : pbcModules Y B) (V : Y.ProEtᵒᵖ) (x : M.val.obj V) :
+      (t.app M).val.app V (pbcTensorSection c M V 1 x) =
+        pbcTensorSection a M V 1 x := by
+    have h : (t.app M).val.app V (((pbcScalarAdjunction c).unit.app M).val.app V x) =
+        (e.inv.app _).val.app V (((pbcScalarAdjunction a).unit.app M).val.app V x) :=
+      congrArg (fun f ↦ (f.app M).val.app V x) ht
+    have uc : ((pbcScalarAdjunction c).unit.app M).val.app V x =
+        pbcTensorSection c M V 1 x :=
+      (pbcScalarAdjunction_exists c).exists.choose_spec M V x
+    have ua : ((pbcScalarAdjunction a).unit.app M).val.app V x =
+        pbcTensorSection a M V 1 x :=
+      (pbcScalarAdjunction_exists a).exists.choose_spec M V x
+    exact (congrArg ((t.app M).val.app V) uc).symm.trans
+      (h.trans ((hei ((pbcExtend a).obj M) V _).trans ua))
+  have hτ (M : pbcModules Y B) (V : Y.ProEtᵒᵖ)
+      (b : (R.obj (op (n + 1))).obj.obj V) (x : M.val.obj V) :
+      (τ.app M).val.app V (pbcTensorSection c M V b x) =
+        pbcTensorSection a M V (q.hom.app V b) x := by
+    change (e.hom.app _).val.app V
+      ((t.app M).val.app V (pbcTensorSection c M V b x)) = _
+    rw [he, localTensorSection_smul Y B c]
+    change (t.app M).val.app V (b • pbcTensorSection c M V 1 x) = _
+    rw [((t.app M).val.app V).hom.map_smul, ht_one]
+    change (q.hom.app V b) • pbcTensorSection a M V 1 x = _
+    exact (localTensorSection_smul Y B a M V (q.hom.app V b) x).symm
+  exact (localReductionStep_exists Y B R π n).unique
+    (localReductionStep_exists Y B R π n).exists.choose_spec hτ
 
 /-- The strict quotient tower of a module, with its actual adjacent transitions. -/
 def localReductionModuleTower : pbcModules Y B ⥤ pbcTowers Y B :=
@@ -770,6 +859,93 @@ def localReductionEvaluation (n : ℕ) :
       pbcDerivedExtend (π.app (op n)) ⋙ pbcDerivedRestrict (π.app (op n)) :=
   (localReductionEvaluation_exists Y B R π n).exists.choose
 
+/-- Natural transformations out of the derived category agree once they agree on all
+K-flat complexes. -/
+theorem natTrans_ext_of_kFlat {E : Type*} [Category E]
+    {F G : DerivedCategory (pbcModules Y B) ⥤ E} (τ τ' : F ⟶ G)
+    (h : ∀ P : CochainComplex (pbcModules Y B) ℤ,
+      CochainComplex.IsKFlatIndependentCoefficients (R := B) P →
+        τ.app (DerivedCategory.Q.obj P) = τ'.app (DerivedCategory.Q.obj P)) : τ = τ' := by
+  let : HasSheafify (ProEt.topology Y) AddCommGrpCat.{u + 1} :=
+    WeilConjectures.integralCoefficientAbSheafify.{u, 0} Y
+  let : (ProEt.topology Y).WEqualsLocallyBijective AddCommGrpCat.{u + 1} :=
+    WeilConjectures.integralCoefficientAbLocallyBijective.{u, 0} Y
+  let : EssentiallySmall.{u + 1} Y.ProEt := essentiallySmallSelf.{0, u, u + 1} _
+  ext K
+  obtain ⟨P, s, hP, hs⟩ := ScalarReductionDerivedProof.kFlatResolutions
+    (J := ProEt.topology Y) (O := B) (DerivedCategory.Q.objPreimage K)
+  let e : DerivedCategory.Q.obj P ≅ K :=
+    asIso (DerivedCategory.Q.map s) ≪≫ DerivedCategory.Q.objObjPreimageIso K
+  rw [← cancel_epi (F.map e.hom), τ.naturality, τ'.naturality, h P hP]
+
+/-- The evaluation comparisons of the derived reduction tower intertwine its derived
+transitions with the reduction transitions of derived scalar extension. -/
+theorem localReductionEvaluation_transition (n : ℕ) (K : DerivedCategory (pbcModules Y B)) :
+    (localReductionEvaluation Y B R π (n + 1)).inv.app K ≫
+        (pbcTowerTransition Y B (n + 1) n (Nat.le_succ n)).app
+          ((localReductionDerived Y B R π).obj K) =
+      (pbcDerivedRestrict (π.app (op (n + 1)))).map
+          (pbcReductionTransition (π.app (op (n + 1))) (R.map (homOfLE (Nat.le_succ n)).op)
+            (π.app (op n)) (by simpa using (π.naturality (homOfLE (Nat.le_succ n)).op).symm)
+            K) ≫
+        (pbcDerivedRestrictComp (π.app (op (n + 1))) (R.map (homOfLE (Nat.le_succ n)).op)
+            (π.app (op n))
+            (by simpa using (π.naturality (homOfLE (Nat.le_succ n)).op).symm)).hom.app
+          ((pbcDerivedExtend (π.app (op n))).obj K) ≫
+        (localReductionEvaluation Y B R π n).inv.app K := by
+  have hc : π.app (op (n + 1)) ≫ R.map (homOfLE (Nat.le_succ n)).op = π.app (op n) := by
+    simpa using (π.naturality (homOfLE (Nat.le_succ n)).op).symm
+  obtain ⟨t, ht, hstep⟩ := localReductionStep_eq_adjunct Y B R π n hc
+  let N : pbcDerivedExtend (π.app (op (n + 1))) ⟶
+      pbcDerivedExtend (π.app (op n)) ⋙ pbcDerivedRestrict (R.map (homOfLE (Nat.le_succ n)).op) :=
+    { app := fun K ↦ pbcReductionTransition (π.app (op (n + 1)))
+        (R.map (homOfLE (Nat.le_succ n)).op) (π.app (op n)) hc K
+      naturality := fun _ _ f ↦ pbcReductionTransition_naturality _ _ _ hc f }
+  have key : (localReductionEvaluation Y B R π (n + 1)).inv ≫
+      Functor.whiskerLeft (localReductionDerived Y B R π)
+        (pbcTowerTransition Y B (n + 1) n (Nat.le_succ n)) =
+      Functor.whiskerRight N (pbcDerivedRestrict (π.app (op (n + 1)))) ≫
+        Functor.whiskerLeft (pbcDerivedExtend (π.app (op n)))
+          (pbcDerivedRestrictComp (π.app (op (n + 1))) (R.map (homOfLE (Nat.le_succ n)).op)
+            (π.app (op n)) hc).hom ≫
+        (localReductionEvaluation Y B R π n).inv := by
+    apply natTrans_ext_of_kFlat
+    intro P hP
+    simp only [NatTrans.comp_app, Functor.whiskerLeft_app, Functor.whiskerRight_app]
+    have : IsIso (pbcComplexCounit (π.app (op n)) P) := by
+      have := pbcExtensionCounit_isIso (π.app (op n)) P hP
+      dsimp only [pbcComplexCounit]
+      infer_instance
+    rw [← cancel_mono ((localReductionEvaluation Y B R π n).hom.app (DerivedCategory.Q.obj P) ≫
+      (pbcDerivedRestrict (π.app (op n))).map (pbcComplexCounit (π.app (op n)) P) ≫
+      (pbcRestrict (π.app (op n))).mapDerivedCategoryFactors.hom.app
+        (((pbcExtend (π.app (op n))).mapHomologicalComplex (.up ℤ)).obj P))]
+    simp only [Category.assoc, Iso.inv_hom_id_app_assoc]
+    erw [(localReductionEvaluation_exists Y B R π n).exists.choose_spec P hP]
+    rw [← NatTrans.naturality_assoc]
+    erw [derivedTowerTransition_app_Q (n + 1) n (Nat.le_succ n)
+      (((localReductionModuleTower Y B R π).mapHomologicalComplex (.up ℤ)).obj P)]
+    erw [← reassoc_of% ((localReductionEvaluation_exists Y B R π (n + 1)).exists.choose_spec P hP)]
+    erw [Iso.inv_hom_id_app_assoc]
+    have hr := (pbcDerivedRestrictComp (π.app (op (n + 1))) (R.map (homOfLE (Nat.le_succ n)).op)
+      (π.app (op n)) hc).hom.naturality (pbcComplexCounit (π.app (op n)) P)
+    erw [← reassoc_of% hr]
+    erw [pbcDerivedRestrictComp_hom_app_Q (π.app (op (n + 1)))
+      (R.map (homOfLE (Nat.le_succ n)).op) (π.app (op n)) hc
+      (((pbcExtend (π.app (op n))).mapHomologicalComplex (.up ℤ)).obj P)]
+    have hD := congrArg (pbcDerivedRestrict (π.app (op (n + 1)))).map
+      (pbcReductionTransition_kFlat Y (π.app (op (n + 1))) (R.map (homOfLE (Nat.le_succ n)).op)
+        (π.app (op n)) hc t ht P hP)
+    simp only [Functor.map_comp] at hD
+    erw [reassoc_of% hD]
+    erw [Functor.mapDerivedCategoryFactors_hom_naturality_assoc]
+    simp only [← Functor.map_comp]
+    congr 3
+    apply HomologicalComplex.Hom.ext
+    funext i
+    simp [localReductionModuleTower, hstep]
+  exact congrArg (fun τ ↦ τ.app K) key
+
 /-- Actual inverse limit of strict towers. -/
 abbrev uniformTowerLimit (X : Scheme.{u})
     (R : Sheaf (ProEt.topology X) CommRingCat.{u + 1}) :
@@ -827,6 +1003,240 @@ def uniformTowerProjection (X : Scheme.{u})
   (uniformConstantEvaluation X R n).inv.app ((uniformTowerRlim X R).obj M) ≫
     (pbcTowerEvaluation X R n).map ((uniformTowerAdjunction X R).counit.app M)
 
+/-- The constant evaluation comparison on a localized complex is the composite of the
+two factorization isomorphisms. -/
+theorem uniformConstantEvaluation_hom_app_Q (X : Scheme.{u})
+    (R : Sheaf (ProEt.topology X) CommRingCat.{u + 1}) (n : ℕ)
+    (P : CochainComplex (pbcModules X R) ℤ) :
+    (uniformConstantEvaluation X R n).hom.app (DerivedCategory.Q.obj P) =
+      (pbcTowerEvaluation X R n).map
+          ((uniformConstantTower X R).mapDerivedCategoryFactors.hom.app P) ≫
+        ((CategoryTheory.evaluation ℕᵒᵖ (pbcModules X R)).obj
+          (op n)).mapDerivedCategoryFactors.hom.app
+          (((uniformConstantTower X R).mapHomologicalComplex (.up ℤ)).obj P) := by
+  simp only [uniformConstantEvaluation, Iso.trans_hom, NatTrans.comp_app,
+    Functor.mapDerivedCategoryCompIso_hom_app_Q_obj, Functor.mapDerivedCategoryIdIso_hom_app,
+    Category.assoc]
+  erw [Functor.mapDerivedCategoryNatIso_fac_assoc (Iso.refl (uniformConstantTower X R ⋙
+    (CategoryTheory.evaluation ℕᵒᵖ (pbcModules X R)).obj (op n))) P]
+  erw [Iso.inv_hom_id_app_assoc]
+  simp only [← Functor.map_comp]
+  conv_rhs => rw [← Category.comp_id (((CategoryTheory.evaluation ℕᵒᵖ (pbcModules X R)).obj
+    (op n)).mapDerivedCategoryFactors.hom.app
+      (((uniformConstantTower X R).mapHomologicalComplex (.up ℤ)).obj P))]
+  congr 2
+  refine (congrArg DerivedCategory.Q.map (?_ : _ = 𝟙 _)).trans (DerivedCategory.Q.map_id _)
+  ext
+  simp
+
+/-- On derived constant towers, the derived transitions are identities. -/
+theorem uniformConstantEvaluation_transition_natTrans (X : Scheme.{u})
+    (R : Sheaf (ProEt.topology X) CommRingCat.{u + 1}) (b a : ℕ) (hab : a ≤ b) :
+    (uniformConstantEvaluation X R b).inv ≫
+        Functor.whiskerLeft (uniformConstantTower X R).mapDerivedCategory
+          (pbcTowerTransition X R b a hab) =
+      (uniformConstantEvaluation X R a).inv := by
+  apply Localization.natTrans_ext DerivedCategory.Q
+    (HomologicalComplex.quasiIso (pbcModules X R) (.up ℤ))
+  intro P
+  rw [← cancel_mono ((uniformConstantEvaluation X R a).hom.app _)]
+  simp only [NatTrans.comp_app, Functor.whiskerLeft_app, Category.assoc, Iso.inv_hom_id_app]
+  rw [← cancel_epi ((uniformConstantEvaluation X R b).hom.app _), Iso.hom_inv_id_app_assoc]
+  simp only [uniformConstantEvaluation, Iso.trans_hom, NatTrans.comp_app,
+    Functor.mapDerivedCategoryCompIso_hom_app_Q_obj]
+  simp only [Functor.mapDerivedCategoryIdIso_hom_app, Category.comp_id, Category.assoc]
+  erw [Functor.mapDerivedCategoryNatIso_fac_assoc (Iso.refl (uniformConstantTower X R ⋙
+    (CategoryTheory.evaluation ℕᵒᵖ (pbcModules X R)).obj (op a))) P]
+  erw [Iso.inv_hom_id_app_assoc]
+  rw [← NatTrans.naturality_assoc]
+  erw [derivedTowerTransition_app_Q_assoc b a hab
+    (((uniformConstantTower X R).mapHomologicalComplex (.up ℤ)).obj P)]
+  simp only [← Functor.map_comp]
+  congr 3
+
+/-- On a derived constant tower, the derived transitions are identities. -/
+@[reassoc]
+theorem uniformConstantEvaluation_transition (X : Scheme.{u})
+    (R : Sheaf (ProEt.topology X) CommRingCat.{u + 1}) (b a : ℕ) (hab : a ≤ b)
+    (K : DerivedCategory (pbcModules X R)) :
+    (uniformConstantEvaluation X R b).inv.app K ≫
+        (pbcTowerTransition X R b a hab).app ((uniformConstantTower X R).mapDerivedCategory.obj K) =
+      (uniformConstantEvaluation X R a).inv.app K :=
+  congrArg (fun τ ↦ τ.app K) (uniformConstantEvaluation_transition_natTrans X R b a hab)
+
+/-- Derived limit projections are natural in the tower. -/
+@[reassoc]
+theorem uniformTowerProjection_naturality (X : Scheme.{u})
+    (R : Sheaf (ProEt.topology X) CommRingCat.{u + 1})
+    {M N : DerivedCategory (pbcTowers X R)} (v : M ⟶ N) (n : ℕ) :
+    (uniformTowerRlim X R).map v ≫ uniformTowerProjection X R N n =
+      uniformTowerProjection X R M n ≫ (pbcTowerEvaluation X R n).map v := by
+  dsimp only [uniformTowerProjection]
+  have h := (uniformConstantEvaluation X R n).inv.naturality ((uniformTowerRlim X R).map v)
+  dsimp only [Functor.id_map, Functor.comp_map] at h
+  rw [reassoc_of% h, Category.assoc, ← Functor.map_comp, ← Functor.map_comp,
+    Adjunction.counit_naturality]
+
+/-- The projection of the derived limit of a constant tower, after the adjunction unit,
+is the inverse of the constant evaluation. -/
+@[reassoc]
+theorem unit_comp_uniformTowerProjection (X : Scheme.{u})
+    (R : Sheaf (ProEt.topology X) CommRingCat.{u + 1})
+    (K : DerivedCategory (pbcModules X R)) (n : ℕ) :
+    (uniformTowerAdjunction X R).unit.app K ≫
+        uniformTowerProjection X R ((uniformConstantTower X R).mapDerivedCategory.obj K) n =
+      (uniformConstantEvaluation X R n).inv.app K := by
+  dsimp only [uniformTowerProjection]
+  have h := (uniformConstantEvaluation X R n).inv.naturality
+    ((uniformTowerAdjunction X R).unit.app K)
+  dsimp only [Functor.id_map, Functor.comp_map] at h
+  rw [reassoc_of% h, ← Functor.map_comp,
+    Adjunction.left_triangle_components, CategoryTheory.Functor.map_id, Category.comp_id]
+
+/-- Derived limit projections are compatible with the derived transitions. -/
+@[reassoc]
+theorem uniformTowerProjection_transition (X : Scheme.{u})
+    (R : Sheaf (ProEt.topology X) CommRingCat.{u + 1})
+    (M : DerivedCategory (pbcTowers X R)) (b a : ℕ) (hab : a ≤ b) :
+    uniformTowerProjection X R M b ≫ (pbcTowerTransition X R b a hab).app M =
+      uniformTowerProjection X R M a := by
+  dsimp only [uniformTowerProjection]
+  rw [Category.assoc, NatTrans.naturality, uniformConstantEvaluation_transition_assoc]
+
+/-- The scalar-extension units are compatible with the transitions of the reduction tower. -/
+theorem localReductionStep_unit (n : ℕ) (M : pbcModules Y B) :
+    (pbcScalarAdjunction (π.app (op (n + 1)))).unit.app M ≫
+        (localReductionStep Y B R π n).app M =
+      (pbcScalarAdjunction (π.app (op n))).unit.app M := by
+  ext V x
+  have h1 := (pbcScalarAdjunction_exists (π.app (op (n + 1)))).exists.choose_spec M V x
+  have h2 := (localReductionStep_exists Y B R π n).exists.choose_spec M V 1 x
+  have h3 := (pbcScalarAdjunction_exists (π.app (op n))).exists.choose_spec M V x
+  rw [map_one] at h2
+  exact (congrArg (fun y ↦ ((localReductionStep Y B R π n).app M).val.app V y) h1).trans
+    (h2.trans h3.symm)
+
+/-- The strict scalar-extension units from the constant tower to the reduction tower. -/
+def localReductionConstantUnit :
+    uniformConstantTower Y B ⟶ localReductionModuleTower Y B R π where
+  app M := NatTrans.ofOpSequence
+    (F := (uniformConstantTower Y B).obj M) (G := (localReductionModuleTower Y B R π).obj M)
+    (fun n ↦ (pbcScalarAdjunction (π.app (op n))).unit.app M) (fun n ↦ by
+      simp only [localReductionModuleTower, Functor.flip_obj_map,
+        Functor.ofOpSequence_map_homOfLE_succ, Functor.const_obj_map]
+      exact (localReductionStep_unit Y B R π n M).symm)
+  naturality M N f := by
+    apply NatTrans.ext
+    funext n
+    exact (pbcScalarAdjunction (π.app n)).unit.naturality f
+
+/-- The derived map from the constant tower to the derived reduction tower. -/
+def localReductionConstantMap :
+    (uniformConstantTower Y B).mapDerivedCategory ⟶ localReductionDerived Y B R π :=
+  have := (localReductionDerivedData Y B R π).universal
+  (localReductionDerivedData Y B R π).functor.leftDerivedLift
+    (localReductionDerivedData Y B R π).counit
+    (HomotopyCategory.quasiIso (pbcModules Y B) (.up ℤ)) _
+    ((uniformConstantTower Y B).mapDerivedCategoryFactorsh.hom ≫
+      Functor.whiskerRight (NatTrans.mapHomotopyCategory
+        (localReductionConstantUnit Y B R π) (.up ℤ)) DerivedCategory.Qh)
+
+/-- The derived completion map `K ⟶ Rlim (K ⊗ᴸ Rₙ)`. -/
+def localReductionCompletion :
+    𝟭 _ ⟶ localReductionDerived Y B R π ⋙ uniformTowerRlim Y B :=
+  (uniformTowerAdjunction Y B).unit ≫
+    Functor.whiskerRight (localReductionConstantMap Y B R π) (uniformTowerRlim Y B)
+
+/-- The constant-to-reduction map, followed by the cochain counit, is the localized strict
+scalar-extension unit. -/
+theorem localReductionConstantMap_app_Q (P : CochainComplex (pbcModules Y B) ℤ) :
+    (localReductionConstantMap Y B R π).app (DerivedCategory.Q.obj P) ≫
+        localReductionComplexCounit Y B R π P =
+      (uniformConstantTower Y B).mapDerivedCategoryFactors.hom.app P ≫
+        DerivedCategory.Q.map ((NatTrans.mapHomologicalComplex
+          (localReductionConstantUnit Y B R π) (.up ℤ)).app P) := by
+  have := (localReductionDerivedData Y B R π).universal
+  exact leftDerivedLift_app_Q_comp_derivedCochainCounit (localReductionModuleTower Y B R π)
+    (uniformConstantTower Y B) (localReductionConstantUnit Y B R π)
+    (localReductionDerivedData Y B R π).functor (localReductionDerivedData Y B R π).counit P
+
+/-- The evaluated constant-to-reduction map on a K-flat complex, followed by the evaluation
+comparison, is the derived scalar-extension unit. -/
+theorem localReductionConstantMap_evaluation_kFlat (n : ℕ)
+    (P : CochainComplex (pbcModules Y B) ℤ)
+    (hP : CochainComplex.IsKFlatIndependentCoefficients (R := B) P) :
+    (uniformConstantEvaluation Y B n).inv.app (DerivedCategory.Q.obj P) ≫
+        (pbcTowerEvaluation Y B n).map
+          ((localReductionConstantMap Y B R π).app (DerivedCategory.Q.obj P)) ≫
+        (localReductionEvaluation Y B R π n).hom.app (DerivedCategory.Q.obj P) =
+      (pbcDerivedScalarAdjunction (π.app (op n))).unit.app (DerivedCategory.Q.obj P) := by
+  have : IsIso (pbcComplexCounit (π.app (op n)) P) := by
+    have := pbcExtensionCounit_isIso (π.app (op n)) P hP
+    dsimp only [pbcComplexCounit]
+    infer_instance
+  rw [← cancel_mono ((pbcDerivedRestrict (π.app (op n))).map
+      (pbcComplexCounit (π.app (op n)) P) ≫
+    (pbcRestrict (π.app (op n))).mapDerivedCategoryFactors.hom.app
+      (((pbcExtend (π.app (op n))).mapHomologicalComplex (.up ℤ)).obj P))]
+  rw [Category.assoc, Category.assoc]
+  erw [
+    (localReductionEvaluation_exists Y B R π n).exists.choose_spec P hP,
+    (pbcDerivedScalarAdjunction_exists (π.app (op n))).exists.choose_spec P hP]
+  rw [← cancel_epi ((uniformConstantEvaluation Y B n).hom.app _), Iso.hom_inv_id_app_assoc,
+    uniformConstantEvaluation_hom_app_Q, ← Functor.map_comp_assoc,
+    localReductionConstantMap_app_Q, Functor.map_comp, Category.assoc]
+  erw [Functor.mapDerivedCategoryFactors_hom_naturality]
+  simp only [Category.assoc]
+  congr 3
+
+/-- The evaluated constant-to-reduction map is the derived scalar-extension unit,
+read through the canonical evaluation comparison. -/
+theorem localReductionConstantMap_evaluation (K : DerivedCategory (pbcModules Y B)) (n : ℕ) :
+    (uniformConstantEvaluation Y B n).inv.app K ≫
+        (pbcTowerEvaluation Y B n).map ((localReductionConstantMap Y B R π).app K) =
+      (pbcDerivedScalarAdjunction (π.app (op n))).unit.app K ≫
+        (localReductionEvaluation Y B R π n).inv.app K := by
+  let : HasSheafify (ProEt.topology Y) AddCommGrpCat.{u + 1} :=
+    WeilConjectures.integralCoefficientAbSheafify.{u, 0} Y
+  let : (ProEt.topology Y).WEqualsLocallyBijective AddCommGrpCat.{u + 1} :=
+    WeilConjectures.integralCoefficientAbLocallyBijective.{u, 0} Y
+  let : EssentiallySmall.{u + 1} Y.ProEt := essentiallySmallSelf.{0, u, u + 1} _
+  have key : (uniformConstantEvaluation Y B n).inv ≫
+      Functor.whiskerRight (localReductionConstantMap Y B R π) (pbcTowerEvaluation Y B n) ≫
+      (localReductionEvaluation Y B R π n).hom =
+      (pbcDerivedScalarAdjunction (π.app (op n))).unit := by
+    ext K
+    obtain ⟨P, s, hP, hs⟩ := ScalarReductionDerivedProof.kFlatResolutions
+      (J := ProEt.topology Y) (O := B) (DerivedCategory.Q.objPreimage K)
+    let e : DerivedCategory.Q.obj P ≅ K :=
+      asIso (DerivedCategory.Q.map s) ≪≫ DerivedCategory.Q.objObjPreimageIso K
+    rw [← cancel_epi e.hom]
+    have h1 := ((uniformConstantEvaluation Y B n).inv ≫
+      Functor.whiskerRight (localReductionConstantMap Y B R π) (pbcTowerEvaluation Y B n) ≫
+      (localReductionEvaluation Y B R π n).hom).naturality e.hom
+    have h2 := (pbcDerivedScalarAdjunction (π.app (op n))).unit.naturality e.hom
+    dsimp only [Functor.id_map] at h1 h2
+    rw [h1, h2]
+    congr 1
+    simp only [NatTrans.comp_app, Functor.whiskerRight_app]
+    exact localReductionConstantMap_evaluation_kFlat Y B R π n P hP
+  rw [← cancel_mono ((localReductionEvaluation Y B R π n).hom.app K), Category.assoc,
+    Category.assoc, Iso.inv_hom_id_app, Category.comp_id]
+  simpa only [NatTrans.comp_app, Functor.whiskerRight_app, Category.assoc] using
+    congrArg (fun τ ↦ τ.app K) key
+
+/-- The projections of the derived completion map are the derived scalar-extension units. -/
+theorem localReductionCompletion_projection (K : DerivedCategory (pbcModules Y B)) (n : ℕ) :
+    (localReductionCompletion Y B R π).app K ≫
+        uniformTowerProjection Y B ((localReductionDerived Y B R π).obj K) n =
+      (pbcDerivedScalarAdjunction (π.app (op n))).unit.app K ≫
+        (localReductionEvaluation Y B R π n).inv.app K := by
+  dsimp only [localReductionCompletion, NatTrans.comp_app, Functor.whiskerRight_app]
+  rw [Category.assoc, uniformTowerProjection_naturality,
+    ← Category.assoc]
+  erw [unit_comp_uniformTowerProjection]
+  rw [localReductionConstantMap_evaluation]
+
 variable {X Y : Scheme.{u}} (g : Y ⟶ X)
   {A : Type (u + 1)} [CommRing A] (d : AdicCoefficientDatum A)
 
@@ -854,6 +1264,21 @@ def uniformLocalProjections :
     (Functor.const ℕᵒᵖ).obj (uniformLocalRing g d) ⟶ uniformLocalRings g d where
   app n := (adicTowerInverseImage g).map (pbcAdicProjection X d n.unop)
   naturality := uniformLocalProjections_naturality g d
+
+/-- The restricted coefficient diagram consists of inverse images of quotient rings. -/
+theorem uniformLocalRings_obj (n : ℕᵒᵖ) :
+    (uniformLocalRings g d).obj n = (adicTowerInverseImage g).obj ((pbcAdicRings X d).obj n) :=
+  rfl
+
+/-- The restricted limit projections are the inverse images of the global projections. -/
+theorem uniformLocalProjections_app (n : ℕᵒᵖ) :
+    (uniformLocalProjections g d).app n =
+      (adicTowerInverseImage g).map (pbcAdicProjection X d n.unop) := rfl
+
+/-- The transitions of the restricted coefficient diagram are inverse images of quotients. -/
+theorem uniformLocalRings_map_homOfLE (b a : ℕ) (hab : a ≤ b) :
+    (uniformLocalRings g d).map (homOfLE hab).op =
+      (adicTowerInverseImage g).map (pbcAdicQuotient X d b a hab) := rfl
 
 /-- Apply exact inverse image to strict towers before derived localization. -/
 abbrev uniformModuleTowerPull :=
@@ -977,6 +1402,359 @@ abbrev UniformReconstructionFamily (X : Scheme.{u})
       (adicTowerPullback (U.hom ≫ S.immersion α) (pbcAdicCompletion X d)).obj
         (uniformReconstructionLimit d M)
 
+/-- The evaluation comparison for inverse image on a localized complex of towers. -/
+@[reassoc]
+theorem uniformPullEvaluation_hom_app_Q (n : ℕ)
+    (T : CochainComplex (pbcTowers X (pbcAdicCompletion X d)) ℤ) :
+    (uniformPullEvaluation g d n).hom.app (DerivedCategory.Q.obj T) ≫
+        (adicTowerPullback g (pbcAdicCompletion X d)).map
+          (((CategoryTheory.evaluation ℕᵒᵖ (pbcModules X (pbcAdicCompletion X d))).obj
+            (op n)).mapDerivedCategoryFactors.hom.app T) ≫
+        (proEtaleRingModulePullback g (pbcAdicCompletion X d) (uniformLocalRing g d)
+          (Iso.refl _)).mapDerivedCategoryFactors.hom.app
+            ((((CategoryTheory.evaluation ℕᵒᵖ (pbcModules X (pbcAdicCompletion X d))).obj
+              (op n)).mapHomologicalComplex (.up ℤ)).obj T) =
+      (pbcTowerEvaluation Y (uniformLocalRing g d) n).map
+          ((uniformModuleTowerPull g d).mapDerivedCategoryFactors.hom.app T) ≫
+        ((CategoryTheory.evaluation ℕᵒᵖ (pbcModules Y (uniformLocalRing g d))).obj
+          (op n)).mapDerivedCategoryFactors.hom.app
+            (((uniformModuleTowerPull g d).mapHomologicalComplex (.up ℤ)).obj T) := by
+  have he : uniformPullEvaluation g d n = Functor.mapDerivedCategorySquareIso
+      (F₁ := uniformModuleTowerPull g d)
+      (F₂ := (CategoryTheory.evaluation ℕᵒᵖ (pbcModules Y (uniformLocalRing g d))).obj (op n))
+      (G₁ := (CategoryTheory.evaluation ℕᵒᵖ (pbcModules X (pbcAdicCompletion X d))).obj (op n))
+      (G₂ := proEtaleRingModulePullback g (pbcAdicCompletion X d) (uniformLocalRing g d)
+        (Iso.refl _))
+      (Iso.refl _) := rfl
+  have hs : Functor.squareChainMap
+      (F₁ := uniformModuleTowerPull g d)
+      (F₂ := (CategoryTheory.evaluation ℕᵒᵖ (pbcModules Y (uniformLocalRing g d))).obj (op n))
+      (G₁ := (CategoryTheory.evaluation ℕᵒᵖ (pbcModules X (pbcAdicCompletion X d))).obj (op n))
+      (G₂ := proEtaleRingModulePullback g (pbcAdicCompletion X d) (uniformLocalRing g d)
+        (Iso.refl _))
+      (Iso.refl _).hom T = 𝟙 _ := by
+    ext
+    simp
+  rw [he, Functor.mapDerivedCategorySquareIso_hom_app_Q, hs]
+  erw [CategoryTheory.Functor.map_id, Category.comp_id]
+
+/-- The inverse-image evaluation comparisons intertwine the derived tower transitions. -/
+@[reassoc]
+theorem uniformPullEvaluation_transition
+    (N : DerivedCategory (pbcTowers X (pbcAdicCompletion X d))) (b a : ℕ) (hab : a ≤ b) :
+    (pbcTowerTransition Y (uniformLocalRing g d) b a hab).app ((uniformTowerPull g d).obj N) ≫
+        (uniformPullEvaluation g d a).hom.app N =
+      (uniformPullEvaluation g d b).hom.app N ≫
+        (adicTowerPullback g (pbcAdicCompletion X d)).map
+          ((pbcTowerTransition X (pbcAdicCompletion X d) b a hab).app N) := by
+  have key : Functor.whiskerLeft (uniformTowerPull g d)
+        (pbcTowerTransition Y (uniformLocalRing g d) b a hab) ≫ (uniformPullEvaluation g d a).hom =
+      (uniformPullEvaluation g d b).hom ≫ Functor.whiskerRight
+        (pbcTowerTransition X (pbcAdicCompletion X d) b a hab)
+        (adicTowerPullback g (pbcAdicCompletion X d)) := by
+    apply Localization.natTrans_ext DerivedCategory.Q
+      (HomologicalComplex.quasiIso (pbcTowers X (pbcAdicCompletion X d)) (.up ℤ))
+    intro T
+    simp only [NatTrans.comp_app, Functor.whiskerLeft_app, Functor.whiskerRight_app]
+    rw [← cancel_mono ((adicTowerPullback g (pbcAdicCompletion X d)).map
+      (((CategoryTheory.evaluation ℕᵒᵖ (pbcModules X (pbcAdicCompletion X d))).obj
+        (op a)).mapDerivedCategoryFactors.hom.app T) ≫
+      (proEtaleRingModulePullback g (pbcAdicCompletion X d) (uniformLocalRing g d)
+        (Iso.refl _)).mapDerivedCategoryFactors.hom.app
+          ((((CategoryTheory.evaluation ℕᵒᵖ (pbcModules X (pbcAdicCompletion X d))).obj
+            (op a)).mapHomologicalComplex (.up ℤ)).obj T))]
+    simp only [Category.assoc]
+    rw [uniformPullEvaluation_hom_app_Q, ← Functor.map_comp_assoc]
+    erw [derivedTowerTransition_app_Q b a hab T]
+    rw [Functor.map_comp, Category.assoc]
+    erw [Functor.mapDerivedCategoryFactors_hom_naturality]
+    rw [uniformPullEvaluation_hom_app_Q_assoc, ← NatTrans.naturality_assoc]
+    congr 1
+    exact derivedTowerTransition_app_Q b a hab
+      (((uniformModuleTowerPull g d).mapHomologicalComplex (.up ℤ)).obj T)
+  exact congrArg (fun τ ↦ τ.app N) key
+
+/-- The specified level maps are compatible with the derived tower transitions. -/
+theorem uniformLocalLevel_transition (M : AdicTower X d) {a b : ℤ}
+    (L : AdicTowerLocalModel d g M a b) (n : ℕ) :
+    uniformLocalLevel g d M L (n + 1) ≫
+        (pbcTowerTransition Y (uniformLocalRing g d) (n + 1) n (Nat.le_succ n)).app
+          (uniformLocalTower g d L.complex) =
+      (pbcTowerTransition Y (uniformLocalRing g d) (n + 1) n (Nat.le_succ n)).app
+          ((uniformTowerPull g d).obj M.tower) ≫ uniformLocalLevel g d M L n := by
+  dsimp only [uniformLocalLevel, uniformLocalTower]
+  simp only [Category.assoc]
+  rw [localReductionEvaluation_transition, uniformPullEvaluation_transition_assoc]
+  congr 1
+  have hT : (pbcTowerTransition X (pbcAdicCompletion X d) (n + 1) n (Nat.le_succ n)).app
+        M.tower ≫ (M.evaluation n).inv =
+      (M.evaluation (n + 1)).inv ≫ (pbcDerivedRestrict (pbcAdicProjection X d (n + 1))).map
+        (adicTowerSemilinearTransition X d M.level M.normalization (n + 1) n (Nat.le_succ n)) ≫
+        (pbcDerivedRestrictComp (pbcAdicProjection X d (n + 1))
+          (pbcAdicQuotient X d (n + 1) n (Nat.le_succ n)) (pbcAdicProjection X d n)
+          (pbcAdicProjection_comp X d (n + 1) n (Nat.le_succ n))).hom.app (M.level n) := by
+    rw [Iso.eq_inv_comp, ← reassoc_of% (M.transition (n + 1) n (Nat.le_succ n))]
+    simp
+  slice_rhs 1 2 => rw [← Functor.map_comp, hT]
+  simp only [Functor.map_comp, Category.assoc]
+  congr 1
+  simp only [uniformLocalProjections_app, uniformLocalRings_map_homOfLE, uniformLocalRings_obj,
+    uniformLocalRing]
+  rw [restrictionDerivedPullback_comp_assoc]
+  have hn := (proEtaleRingRestrictionDerivedPullback g (pbcAdicCompletion X d)
+    ((pbcAdicRings X d).obj (op (n + 1))) ((adicTowerInverseImage g).obj (pbcAdicCompletion X d))
+    ((adicTowerInverseImage g).obj ((pbcAdicRings X d).obj (op (n + 1))))
+    (pbcAdicProjection X d (n + 1)) ((adicTowerInverseImage g).map (pbcAdicProjection X d (n + 1)))
+    (Iso.refl _) (Iso.refl _) ((Category.id_comp _).trans (Category.comp_id _).symm)).inv.naturality
+      (adicTowerSemilinearTransition X d M.level M.normalization (n + 1) n (Nat.le_succ n))
+  erw [reassoc_of% hn]
+  congr 1
+  have hr := (pbcDerivedRestrictComp
+    ((adicTowerInverseImage g).map (pbcAdicProjection X d (n + 1)))
+    ((adicTowerInverseImage g).map (pbcAdicQuotient X d (n + 1) n (Nat.le_succ n)))
+    ((adicTowerInverseImage g).map (pbcAdicProjection X d n))
+    (by rw [← Functor.map_comp, pbcAdicProjection_comp])).hom.naturality (L.identification n).hom
+  have hcomp := congrArg (pbcDerivedRestrict
+    ((adicTowerInverseImage g).map (pbcAdicProjection X d (n + 1)))).map
+      (L.compatible (n + 1) n (Nat.le_succ n))
+  dsimp only [adicTowerRestrictedTransition] at hcomp
+  simp only [Functor.map_comp, Category.assoc] at hcomp
+  erw [← reassoc_of% hr]
+  erw [reassoc_of% hcomp]
+  rfl
+
+/-- Every local model carries coherent equipment lifting its specified level maps. -/
+theorem uniformLocalEquipment_nonempty (M : AdicTower X d) {a b : ℤ}
+    (L : AdicTowerLocalModel d g M a b) : Nonempty (UniformLocalEquipment g d M L) := by
+  obtain ⟨F, hF⟩ := exists_derivedTower_hom_of_compatible.{u + 1} _ _
+    (uniformLocalLevel g d M L) (uniformLocalLevel_transition g d M L)
+  have (n : ℕ) : IsIso (uniformLocalLevel g d M L n) := by
+    dsimp only [uniformLocalLevel]
+    infer_instance
+  have : IsIso F := derivedTower_isIso_of_evaluation F (fun n ↦ by
+    rw [hF n]
+    infer_instance)
+  exact ⟨⟨asIso F, hF⟩⟩
+
+/-- Constant towers commute with exact inverse image of modules. -/
+def uniformPullConstStrictIso :
+    proEtaleRingModulePullback g (pbcAdicCompletion X d) (uniformLocalRing g d) (Iso.refl _) ⋙
+        uniformConstantTower Y (uniformLocalRing g d) ≅
+      uniformConstantTower X (pbcAdicCompletion X d) ⋙ uniformModuleTowerPull g d :=
+  NatIso.ofComponents
+    (fun K ↦ (Functor.constComp ℕᵒᵖ K (proEtaleRingModulePullback g (pbcAdicCompletion X d)
+      (uniformLocalRing g d) (Iso.refl _))).symm) (fun _ ↦ by
+      ext : 2
+      simp)
+
+/-- Derived constant towers commute with exact inverse image. -/
+def uniformPullConstIso :
+    adicTowerPullback g (pbcAdicCompletion X d) ⋙
+        (uniformConstantTower Y (uniformLocalRing g d)).mapDerivedCategory ≅
+      (uniformConstantTower X (pbcAdicCompletion X d)).mapDerivedCategory ⋙
+        uniformTowerPull g d :=
+  Functor.mapDerivedCategoryCompIso _ _ ≪≫
+    Functor.mapDerivedCategoryNatIso (uniformPullConstStrictIso g d) ≪≫
+    (Functor.mapDerivedCategoryCompIso _ _).symm
+
+/-- The constant-tower comparison for inverse image on a localized complex. -/
+theorem uniformPullConstIso_hom_app_Q
+    (P : CochainComplex (pbcModules X (pbcAdicCompletion X d)) ℤ) :
+    (uniformPullConstIso g d).hom.app (DerivedCategory.Q.obj P) ≫
+        (uniformTowerPull g d).map
+          ((uniformConstantTower X (pbcAdicCompletion X d)).mapDerivedCategoryFactors.hom.app P) ≫
+        (uniformModuleTowerPull g d).mapDerivedCategoryFactors.hom.app
+          (((uniformConstantTower X (pbcAdicCompletion X d)).mapHomologicalComplex (.up ℤ)).obj P) =
+      (uniformConstantTower Y (uniformLocalRing g d)).mapDerivedCategory.map
+          ((proEtaleRingModulePullback g (pbcAdicCompletion X d) (uniformLocalRing g d)
+            (Iso.refl _)).mapDerivedCategoryFactors.hom.app P) ≫
+        (uniformConstantTower Y (uniformLocalRing g d)).mapDerivedCategoryFactors.hom.app
+          (((proEtaleRingModulePullback g (pbcAdicCompletion X d) (uniformLocalRing g d)
+            (Iso.refl _)).mapHomologicalComplex (.up ℤ)).obj P) ≫
+        DerivedCategory.Q.map ((NatTrans.mapHomologicalComplex
+          (uniformPullConstStrictIso g d).hom (.up ℤ)).app P) := by
+  rw [← cancel_mono (DerivedCategory.Q.map ((Functor.mapHomologicalComplexCompIso
+    (Iso.refl (uniformConstantTower X (pbcAdicCompletion X d) ⋙ uniformModuleTowerPull g d))
+      (.up ℤ)).hom.app P))]
+  simp only [uniformPullConstIso, Iso.trans_hom, Iso.symm_hom, NatTrans.comp_app,
+    Functor.mapDerivedCategoryCompIso_hom_app_Q_obj, Category.assoc]
+  erw [Functor.mapDerivedCategoryCompIso_fac]
+  erw [Functor.mapDerivedCategoryNatIso_fac]
+  erw [Iso.inv_hom_id_app_assoc]
+  simp only [← Functor.map_comp]
+  congr 3
+
+/-- The base change comparison `g^* Rlim ⟶ Rlim g^*`, mate of `uniformPullConstIso`. -/
+def uniformPullRlimComparison :
+    uniformTowerRlim X (pbcAdicCompletion X d) ⋙ adicTowerPullback g (pbcAdicCompletion X d) ⟶
+      uniformTowerPull g d ⋙ uniformTowerRlim Y (uniformLocalRing g d) :=
+  mateEquiv (uniformTowerAdjunction X (pbcAdicCompletion X d))
+    (uniformTowerAdjunction Y (uniformLocalRing g d)) (uniformPullConstIso g d).hom
+
+/-- Evaluating the constant-tower comparison recovers the evaluation comparison. -/
+@[reassoc]
+theorem uniformPullConstIso_evaluation
+    (K : DerivedCategory (pbcModules X (pbcAdicCompletion X d))) (n : ℕ) :
+    (uniformConstantEvaluation Y (uniformLocalRing g d) n).inv.app
+          ((adicTowerPullback g (pbcAdicCompletion X d)).obj K) ≫
+        (pbcTowerEvaluation Y (uniformLocalRing g d) n).map
+          ((uniformPullConstIso g d).hom.app K) =
+      (adicTowerPullback g (pbcAdicCompletion X d)).map
+          ((uniformConstantEvaluation X (pbcAdicCompletion X d) n).inv.app K) ≫
+        (uniformPullEvaluation g d n).inv.app
+          ((uniformConstantTower X (pbcAdicCompletion X d)).mapDerivedCategory.obj K) := by
+  have key : Functor.whiskerRight (uniformPullConstIso g d).hom
+        (pbcTowerEvaluation Y (uniformLocalRing g d) n) ≫
+      Functor.whiskerLeft (uniformConstantTower X (pbcAdicCompletion X d)).mapDerivedCategory
+        (uniformPullEvaluation g d n).hom ≫
+      Functor.whiskerRight (uniformConstantEvaluation X (pbcAdicCompletion X d) n).hom
+        (adicTowerPullback g (pbcAdicCompletion X d)) =
+      Functor.whiskerLeft (adicTowerPullback g (pbcAdicCompletion X d))
+        (uniformConstantEvaluation Y (uniformLocalRing g d) n).hom := by
+    apply Localization.natTrans_ext DerivedCategory.Q
+      (HomologicalComplex.quasiIso (pbcModules X (pbcAdicCompletion X d)) (.up ℤ))
+    intro P
+    simp only [NatTrans.comp_app, Functor.whiskerRight_app, Functor.whiskerLeft_app]
+    rw [← cancel_mono ((proEtaleRingModulePullback g (pbcAdicCompletion X d)
+      (uniformLocalRing g d) (Iso.refl _)).mapDerivedCategoryFactors.hom.app P)]
+    erw [← NatTrans.naturality]
+    rw [uniformConstantEvaluation_hom_app_Q]
+    erw [uniformConstantEvaluation_hom_app_Q]
+    rw [Functor.map_comp]
+    simp only [Category.assoc]
+    erw [← (uniformPullEvaluation g d n).hom.naturality_assoc]
+    erw [uniformPullEvaluation_hom_app_Q g d n
+      (((uniformConstantTower X (pbcAdicCompletion X d)).mapHomologicalComplex (.up ℤ)).obj P)]
+    simp only [Functor.comp_map, ← Functor.map_comp_assoc]
+    rw [uniformPullConstIso_hom_app_Q]
+    simp only [Functor.map_comp, Category.assoc]
+    erw [Functor.mapDerivedCategoryFactors_hom_naturality]
+    have ht : (((CategoryTheory.evaluation ℕᵒᵖ (pbcModules Y (uniformLocalRing g d))).obj
+        (op n)).mapHomologicalComplex (.up ℤ)).map ((NatTrans.mapHomologicalComplex
+          (uniformPullConstStrictIso g d).hom (.up ℤ)).app P) = 𝟙 _ := by
+      ext
+      simp [uniformPullConstStrictIso]
+    rw [ht, CategoryTheory.Functor.map_id]
+    erw [Category.comp_id]
+    rfl
+  have h := congrArg (fun τ ↦ τ.app K) key
+  simp only [NatTrans.comp_app, Functor.whiskerRight_app, Functor.whiskerLeft_app] at h
+  rw [← cancel_epi ((uniformConstantEvaluation Y (uniformLocalRing g d) n).hom.app _),
+    Iso.hom_inv_id_app_assoc, ← h]
+  simp only [Category.assoc, ← Functor.map_comp_assoc, Iso.hom_inv_id_app,
+    CategoryTheory.Functor.map_id, Category.id_comp, Iso.hom_inv_id_app]
+  exact (Category.comp_id _).symm
+
+/-- The base change comparison is compatible with the derived-limit projections. -/
+theorem uniformPullRlimComparison_projection
+    (N : DerivedCategory (pbcTowers X (pbcAdicCompletion X d))) (n : ℕ) :
+    (uniformPullRlimComparison g d).app N ≫
+        uniformTowerProjection Y (uniformLocalRing g d) ((uniformTowerPull g d).obj N) n =
+      (adicTowerPullback g (pbcAdicCompletion X d)).map
+          (uniformTowerProjection X (pbcAdicCompletion X d) N n) ≫
+        (uniformPullEvaluation g d n).inv.app N := by
+  simp only [uniformPullRlimComparison, mateEquiv, Equiv.coe_fn_mk, NatTrans.comp_app,
+    Functor.rightUnitor_inv_app, Functor.whiskerLeft_app, Functor.associator_hom_app,
+    Functor.associator_inv_app, Functor.whiskerRight_app, Functor.comp_map,
+    Functor.leftUnitor_hom_app, Category.id_comp, Category.assoc]
+  erw [Category.id_comp, Category.id_comp, Category.id_comp]
+  erw [uniformTowerProjection_naturality, uniformTowerProjection_naturality_assoc]
+  rw [← Category.assoc]
+  erw [unit_comp_uniformTowerProjection]
+  erw [uniformPullConstIso_evaluation_assoc]
+  dsimp only [uniformTowerProjection]
+  rw [Functor.map_comp, Category.assoc]
+  congr 1
+  exact ((uniformPullEvaluation g d n).inv.naturality _).symm
+
+/-- The derived completion map of a local model of a uniform presentation is invertible. -/
+theorem uniformLocalCompletion_isIso (M : AdicTower X d) (S : Stratification X)
+    (W : UniformAdicTowerData d M S) (α : Fin S.n) (U : (S.domain α).ProEt)
+    (f : U ⟶ ⊤_ (S.domain α).ProEt) (hf : W.cover α f) :
+    IsIso ((localReductionCompletion U.left (uniformLocalRing (U.hom ≫ S.immersion α) d)
+      (uniformLocalRings (U.hom ≫ S.immersion α) d)
+      (uniformLocalProjections (U.hom ≫ S.immersion α) d)).app
+        (DerivedCategory.Q.obj (W.model α U f hf).complex)) := by
+  sorry
+
+/-- On a member of a uniform presentation cover, inverse image commutes with the derived
+limit of the tower. -/
+theorem uniformPullRlimComparison_isIso (M : AdicTower X d) (S : Stratification X)
+    (W : UniformAdicTowerData d M S) (α : Fin S.n) (U : (S.domain α).ProEt)
+    (f : U ⟶ ⊤_ (S.domain α).ProEt) (_hf : W.cover α f) :
+    IsIso ((uniformPullRlimComparison (U.hom ≫ S.immersion α) d).app M.tower) := by
+  sorry
+
+/-- The reconstruction isomorphism of an equipped local model: the derived completion
+of the model, the equipment, and the base change comparison. -/
+def uniformReconstructionIso (M : AdicTower X d) (S : Stratification X)
+    (W : UniformAdicTowerData d M S) (α : Fin S.n) (U : (S.domain α).ProEt)
+    (f : U ⟶ ⊤_ (S.domain α).ProEt) (hf : W.cover α f)
+    (E : UniformLocalEquipment (U.hom ≫ S.immersion α) d M (W.model α U f hf)) :
+    DerivedCategory.Q.obj (W.model α U f hf).complex ≅
+      (adicTowerPullback (U.hom ≫ S.immersion α) (pbcAdicCompletion X d)).obj
+        (uniformReconstructionLimit d M) :=
+  haveI := uniformPullRlimComparison_isIso d M S W α U f hf
+  @asIso _ _ _ _ ((localReductionCompletion U.left (uniformLocalRing (U.hom ≫ S.immersion α) d)
+      (uniformLocalRings (U.hom ≫ S.immersion α) d)
+      (uniformLocalProjections (U.hom ≫ S.immersion α) d)).app
+        (DerivedCategory.Q.obj (W.model α U f hf).complex))
+      (uniformLocalCompletion_isIso d M S W α U f hf) ≪≫
+    (uniformTowerRlim U.left (uniformLocalRing (U.hom ≫ S.immersion α) d)).mapIso
+      E.comparison.symm ≪≫
+    (asIso ((uniformPullRlimComparison (U.hom ≫ S.immersion α) d).app M.tower)).symm
+
+/-- The derived limit of a uniformly presented adic tower is derived complete. -/
+theorem uniformReconstructionLimit_isDerivedComplete (M : AdicTower X d) {S : Stratification X}
+    (_W : UniformAdicTowerData d M S) (r : ℕ)
+    (a : Fin r → A) (ha : Ideal.span (Set.range a) = d.ideal)
+    (C : CochainComplex (pbcModules X (pbcAdicCompletion X d)) ℤ)
+    (e : DerivedCategory.Q.obj C ≅ uniformReconstructionLimit d M) :
+    IsDerivedCompleteIntrinsic X d r a ha (uniformReconstructionLimit d M) C e := by
+  sorry
+
+/-- The quotient-linear counits of the derived limit of a uniformly presented adic tower are
+invertible. -/
+theorem uniformReconstructionCounit_isIso (M : AdicTower X d) {S : Stratification X}
+    (_W : UniformAdicTowerData d M S) (n : ℕ) :
+    IsIso (uniformReconstructionCounit d M n) := by
+  sorry
+
+/-- The quotient-linear counits are compatible with the normalizations. -/
+theorem uniformReconstructionCounit_normalization (M : AdicTower X d) (b a : ℕ) (hab : a ≤ b) :
+    (pbcDerivedExtend (pbcAdicQuotient X d b a hab)).map
+        (uniformReconstructionCounit d M b) ≫ (M.normalization b a hab).hom =
+      (pbcReductionNormalization (pbcAdicProjection X d b)
+        (pbcAdicQuotient X d b a hab) (pbcAdicProjection X d a)
+        (pbcAdicProjection_comp X d b a hab)
+        (uniformReconstructionLimit d M)).hom ≫ uniformReconstructionCounit d M a := by
+  have hS : ((pbcDerivedScalarAdjunction (pbcAdicQuotient X d b a hab)).homEquiv _ _)
+      (M.normalization b a hab).hom =
+        adicTowerSemilinearTransition X d M.level M.normalization b a hab :=
+    Adjunction.homEquiv_unit _ _ _ _
+  apply ((pbcDerivedScalarAdjunction (pbcAdicQuotient X d b a hab)).homEquiv _ _).injective
+  apply ((pbcDerivedScalarAdjunction (pbcAdicProjection X d b)).homEquiv _ _).injective
+  rw [← cancel_mono ((pbcDerivedRestrictComp (pbcAdicProjection X d b)
+    (pbcAdicQuotient X d b a hab) (pbcAdicProjection X d a)
+    (pbcAdicProjection_comp X d b a hab)).hom.app (M.level a) ≫ (M.evaluation a).hom)]
+  simp only [Adjunction.homEquiv_naturality_left]
+  simp only [pbcReductionNormalization, asIso_hom, pbcReductionNormalizationHom,
+    uniformReconstructionLimit, Adjunction.homEquiv_naturality_right,
+    Equiv.apply_symm_apply, pbcReductionTransition, uniformReconstructionCounit, hS,
+    Category.assoc]
+  rw [M.transition b a hab, Iso.inv_hom_id_assoc, uniformTowerProjection_transition]
+  erw [(pbcDerivedRestrictComp (pbcAdicProjection X d b) (pbcAdicQuotient X d b a hab)
+    (pbcAdicProjection X d a) (pbcAdicProjection_comp X d b a hab)).hom.naturality_assoc,
+    Iso.inv_hom_id_app_assoc]
+  rw [← Category.assoc, ← Adjunction.homEquiv_unit, Equiv.apply_symm_apply,
+    Category.assoc, Iso.inv_hom_id, Category.comp_id]
+
+/-- The derived limit of a uniformly presented adic tower lies in the common window. -/
+theorem uniformReconstructionLimit_homology_isZero (M : AdicTower X d) (S : Stratification X)
+    (W : UniformAdicTowerData d M S) (q : ℤ) (hq : q < W.lower ∨ W.upper < q) :
+    IsZero ((DerivedCategory.homologyFunctor _ q).obj (uniformReconstructionLimit d M)) := by
+  sorry
+
 /-- Uniform reconstruction, including the actual projections, quotient-linear counits,
 normalization, cohomological window, and naturality for equipped models.
 -/
@@ -1030,6 +1808,39 @@ theorem reconstructionUniformTower {k : Type u} [Field k] (X : Scheme.{u})
         h ≫ (φ N V α U f hf' E').hom = (φ M W α U f hf E).hom ≫
           (adicTowerPullback (U.hom ≫ S.immersion α) (pbcAdicCompletion X d)).map
             ((uniformTowerRlim X (pbcAdicCompletion X d)).map v)) := by
-  sorry
+  refine ⟨fun M W α U f hf E ↦ uniformReconstructionIso d M S W α U f hf E, ?_, ?_, ?_⟩
+  · intro M W α U f hf
+    refine ⟨uniformLocalEquipment_nonempty _ d M _, fun E n ↦ ?_⟩
+    have := uniformPullRlimComparison_isIso d M S W α U f hf
+    have h := (IsIso.inv_comp_eq _).2
+      (uniformPullRlimComparison_projection (U.hom ≫ S.immersion α) d M.tower n).symm
+    simp only [uniformReconstructionIso, Iso.trans_hom, asIso_hom, Iso.symm_hom, asIso_inv,
+      Functor.mapIso_hom, Iso.symm_hom, Category.assoc]
+    erw [h, uniformTowerProjection_naturality, ← Category.assoc,
+      localReductionCompletion_projection]
+    rfl
+  · exact fun M W ↦ ⟨uniformReconstructionLimit_isDerivedComplete d M W,
+      uniformReconstructionCounit_isIso d M W, uniformReconstructionCounit_normalization d M,
+      uniformReconstructionLimit_homology_isZero d M S W⟩
+  · intro M N W V α U f hf hf' E E' v h hv
+    have := uniformPullRlimComparison_isIso d M S W α U f hf
+    have := uniformPullRlimComparison_isIso d N S V α U f hf'
+    have hE : (localReductionDerived U.left (uniformLocalRing (U.hom ≫ S.immersion α) d)
+          (uniformLocalRings (U.hom ≫ S.immersion α) d)
+          (uniformLocalProjections (U.hom ≫ S.immersion α) d)).map h ≫ E'.comparison.inv =
+        E.comparison.inv ≫ (uniformTowerPull (U.hom ≫ S.immersion α) d).map v := by
+      rw [Iso.comp_inv_eq, Category.assoc, hv, Iso.inv_hom_id_assoc]
+    have hb := (uniformPullRlimComparison (U.hom ≫ S.immersion α) d).naturality v
+    rw [← IsIso.inv_comp_eq, ← Category.assoc, ← IsIso.eq_comp_inv] at hb
+    have hc := (localReductionCompletion U.left (uniformLocalRing (U.hom ≫ S.immersion α) d)
+      (uniformLocalRings (U.hom ≫ S.immersion α) d)
+      (uniformLocalProjections (U.hom ≫ S.immersion α) d)).naturality h
+    simp only [uniformReconstructionIso, Iso.trans_hom, asIso_hom, Iso.symm_hom, asIso_inv,
+      Functor.mapIso_hom, Category.assoc]
+    erw [reassoc_of% hc]
+    simp only [← Functor.map_comp_assoc, hE]
+    rw [Functor.map_comp_assoc]
+    erw [← hb]
+    rfl
 
 end AlgebraicGeometry.Scheme

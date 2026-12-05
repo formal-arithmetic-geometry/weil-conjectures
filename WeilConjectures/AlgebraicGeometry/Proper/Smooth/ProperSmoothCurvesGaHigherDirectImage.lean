@@ -20,6 +20,10 @@ public import WeilConjectures.Mathlib.Algebra.Category.ModuleCat.Sheaf.LocallyFr
 import WeilConjectures.AlgebraicGeometry.Proper.Smooth.ProperSmoothCurvesGaHigherDirectImageVanishing
 import WeilConjectures.AlgebraicGeometry.Proper.Smooth.ProperSmoothCurvesGaHigherDirectImageDegreeZero
 import WeilConjectures.CategoryTheory.DerivedCategory.RightDerivedFunctor.PlusCompatibility
+import WeilConjectures.AlgebraicGeometry.Proper.Smooth.EtaleHigherDirectImageGaComparison
+import WeilConjectures.AlgebraicGeometry.Proper.Smooth.ProperSmoothCurvesHigherDirectImageOneLocallyFree
+import WeilConjectures.AlgebraicGeometry.Cohomology.DirectImage.Sections
+import WeilConjectures.CategoryTheory.DerivedCategory.RightDerivedFunctor.Triangulated
 
 /-!
 # Étale higher direct images of `𝔾ₐ` in a family of curves
@@ -37,10 +41,11 @@ modules); it is used in case (b) of Stacks Project, Tag 0GKV.
 
 ## Implementation details
 
-The degree-one case `properSmoothCurves_higherDirectImage_ga_frobeniusLinear_one` is stated
-without proof: there is not yet a cohomology and base change theorem for `R¹f_* 𝒪_C` of a
-family of curves, nor the comparison of its étale sheaf with `R¹f_* 𝔾ₐ` compatibly with
-Frobenius.
+In degree one, `E = R¹f_* 𝒪_C` is finite locally free by
+`AlgebraicGeometry.Scheme.Modules.isFiniteLocallyFree_higherDirectImage_one_unit`, and the
+identification of `R¹f_* 𝔾ₐ` with its étale sheaf, compatibly with Frobenius, is
+`AlgebraicGeometry.Etale.exists_higherDirectImage_gaSheaf_iso_etaleTensorSectionsSheaf`; since
+`℘ = Frob - 1`, the map induced by `℘` is then `F - 1`.
 
 ## References
 
@@ -117,7 +122,27 @@ theorem properSmoothCurves_higherDirectImage_ga_frobeniusLinear_one
               ((DerivedCategory.singleFunctor _ 0).map (C.gaArtinSchreier p hpC))) ≫ e.hom =
           e.hom ≫ (sheafCompose S.smallEtaleTopology AddCommGrpCat.uliftFunctor.{u + 1, u}).map
             (F - 𝟙 _) := by
-  sorry
+  have := Scheme.Modules.isGrothendieckAbelian C
+  have : (SheafOfModules.unit C.ringCatSheaf).IsQuasicoherent :=
+    SheafOfModules.isQuasicoherent_unit (R := C.ringCatSheaf)
+  have := Scheme.Modules.isQuasicoherent_higherDirectImage f
+    (SheafOfModules.unit C.ringCatSheaf) 1
+  obtain ⟨F, hF, e, he⟩ := exists_higherDirectImage_gaSheaf_iso_etaleTensorSectionsSheaf f 1 p hpS
+  refine ⟨_, inferInstance, Scheme.Modules.isFiniteLocallyFree_higherDirectImage_one_unit f
+    (fun s ↦ (h_dim s).le), F, hF, e, ?_⟩
+  have hsub : (sheafCompose S.smallEtaleTopology AddCommGrpCat.uliftFunctor.{u + 1, u}).map
+      (F - 𝟙 _) = (sheafCompose S.smallEtaleTopology AddCommGrpCat.uliftFunctor.{u + 1, u}).map F -
+        𝟙 _ := by
+    ext U x
+    rfl
+  rw [Scheme.gaArtinSchreier_eq_gaFrobenius_sub_id, Functor.map_sub, Functor.map_sub,
+    Functor.map_sub, Preadditive.sub_comp, hsub, Preadditive.comp_sub]
+  have h1 : (DerivedCategory.homologyFunctor _ 1).map
+      ((lowerStar AddCommGrpCat.{u + 1} f).rightDerivedFunctor.map
+        ((DerivedCategory.singleFunctor _ 0).map (𝟙 C.gaSheaf))) = 𝟙 _ := by
+    simp
+  exact congrArg₂ (· - ·) he ((congrArg (· ≫ e.hom) h1).trans
+    ((Category.id_comp _).trans (Category.comp_id _).symm))
 
 /-- **Higher direct images of `𝔾ₐ` in a family of curves are Frobenius-linear vector bundles.**
 Let `f: C ⟶ S` be proper and smooth with geometrically connected one-dimensional fibres, over a
