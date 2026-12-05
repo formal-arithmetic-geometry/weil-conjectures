@@ -7,6 +7,8 @@ module
 
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.LocalizingInputs
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.LocalizingProjection
+public import
+WeilConjectures.SixFunctors.ProEtale.ModuleObject.BaseChangeTheorems.ProperAmbientIntegralFiniteType
 
 /-!
 # Open direct image, projection formula and proper base change over `𝒪_E`
@@ -77,17 +79,22 @@ theorem boundedConstructible_rightDerivedLowerStar_of_isOpenImmersion_padicInteg
     boundedConstructible (condensedRingObj 𝐎 Y.left) ((R((j.left)_*⟦𝐎⟧)).obj K) :=
   boundedConstructible_rightDerivedLowerStar_openImmersion_padicIntegersRingObj ℓ E j hK
 
+omit [Fact (ringChar k).Prime] [IsSeparated X.hom] [IsSeparated X'.hom] in
 /-- Integral proper base change on localizing categories: for a cartesian square
 `g' ≫ p = p' ≫ g` with `p : X ⟶ Y` proper, the base change map `g^*Rp_*K ⟶ Rp'_*g'^*K` is an
 isomorphism for every `K ∈ Loc(Dbc(X, 𝒪_E))`. -/
 theorem isIso_baseChangeMap_of_localizingBoundedConstructible_padicIntegersRingObj
+    (F : PadicAlgCl.FiniteIntermediateField ℓ)
     {p : X ⟶ Y} {g : Y' ⟶ Y} {p' : X' ⟶ Y'} {g' : X' ⟶ X} [IsProper p.left]
-    (sq : IsPullback g' p' p g) {K : 𝔻[𝐎](X.left)}
-    (hK : localizingBoundedConstructible 𝐎 X.left K) :
-    IsIso ((baseChangeMap 𝐎 ((Over.forget _).map_commSq sq.toCommSq)).app K) :=
-  isIso_baseChangeMap_of_localizing_padicIntegersRingObj ℓ E sq
+    (sq : IsPullback g' p' p g)
+    {K : 𝔻[Profinite.padicIntegersRingObj.{u} ℓ F.1](X.left)}
+    (hK : localizingBoundedConstructible
+      (Profinite.padicIntegersRingObj ℓ F.1) X.left K) :
+    IsIso ((baseChangeMap (Profinite.padicIntegersRingObj ℓ F.1)
+      ((Over.forget _).map_commSq sq.toCommSq)).app K) :=
+  isIso_baseChangeMap_of_localizing_padicIntegersRingObj ℓ F.1 sq
     (fun K hK' ↦
-      (properDirectImage_baseChange_projectionFormula_padicIntegersRingObj ℓ E p).2.1 sq K hK') hK
+      isIso_baseChangeMap_app_padicIntegers_of_isProper_of_finiteType ℓ F sq K hK') hK
 
 /-- The integral proper projection formula: for `p : X ⟶ Y` proper, the projection formula map
 `Rp_*K ⊗ᴸ L ⟶ Rp_*(K ⊗ᴸ p^*L)` is an isomorphism for `K ∈ Dbc(X, 𝒪_E)` and `L ∈ Dbc(Y, 𝒪_E)`;
@@ -137,8 +144,10 @@ theorem openDirectImage_baseChange_projectionFormula_padicIntegersRingObj :
         IsIso (((projectionMap 𝐎 p.left).app K).app L)) :=
   ⟨fun j _ _ _ hK ↦
       boundedConstructible_rightDerivedLowerStar_of_isOpenImmersion_padicIntegersRingObj ℓ E j hK,
-    fun sq _ hK ↦
-      isIso_baseChangeMap_of_localizingBoundedConstructible_padicIntegersRingObj ℓ E sq hK,
+    fun sq _ hK ↦ isIso_baseChangeMap_of_localizing_padicIntegersRingObj ℓ E sq
+      (fun K hK' ↦
+        (properDirectImage_baseChange_projectionFormula_padicIntegersRingObj ℓ E
+          _).2.1 sq K hK') hK,
     fun p _ _ _ hK hL ↦
       (isIso_projectionMap_of_localizingBoundedConstructible_padicIntegersRingObj ℓ E p).2.2.2
         _ _ hK hL⟩
