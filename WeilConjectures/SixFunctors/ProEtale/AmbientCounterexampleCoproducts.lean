@@ -40,7 +40,7 @@ namespace AlgebraicGeometry
 namespace ProEtale
 
 variable (Λ : Type (u + 1)) [Field Λ] {k : Type u} [Field k] [IsAlgClosed k]
-  (E : Over (Spec (.of k))) [GrpObj E] [IsAbelianVariety E]
+  (E : Over (Spec (.of k))) [IsAbelianVariety E]
 
 /-- For an elliptic curve (more generally an abelian variety of positive dimension) `E` over an
 algebraically closed field `k` and a field `Λ`, there is a pro-étale sheaf `F` of `Λ`-modules on

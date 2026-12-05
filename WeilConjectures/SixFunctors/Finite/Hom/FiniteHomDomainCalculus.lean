@@ -262,20 +262,15 @@ instance finiteHomDomainCoeffFinite (l : ℕ) [Fact l.Prime] (E : Type u) [Field
   @Finite.of_equiv _ _ (Padic.finite_coefficientExtensionRing l E (n + 1)
     (Nat.succ_le_succ (Nat.zero_le n))) Equiv.ulift.symm
 
-variable (D : FiniteFieldDatum.{u}) (l : ℕ) [Fact l.Prime] (hl : l ≠ D.p)
-  (E : Type u) [Field E] [Algebra (Padic l) E] [FiniteDimensional (Padic l) E]
-  (X : Scheme.{u}) [hXover : X.Over (Spec (.of D.k))]
-  [hXsep : IsSeparated (X ↘ Spec (.of D.k))]
-  [hXft : LocallyOfFiniteType (X ↘ Spec (.of D.k))] [hXqc : QuasiCompact (X ↘ Spec (.of D.k))]
-
--- the included hypotheses are part of the intended statement
-set_option linter.unusedSectionVars false in
-include D hl hXover hXsep hXft hXqc in
 /-- For a bounded constructible `T` of Tor amplitude in `[a, b]`, the scheme `X` is
 Noetherian, `T` has a bounded flat constructible K-flat model `P` in `[a, b]` whose scalar
 extension is again such a model of the reduction of `T`, and the reduction of `T` is bounded
 constructible of Tor amplitude in `[a, b]`. -/
-theorem finiteHomDomain_flatModel {n m : ℕ} (h : m ≤ n) (a b : ℤ) (hab : a ≤ b)
+theorem finiteHomDomain_flatModel (D : FiniteFieldDatum.{u}) (l : ℕ) [Fact l.Prime]
+    (_hl : l ≠ D.p) (E : Type u) [Field E] [Algebra (Padic l) E] [FiniteDimensional (Padic l) E]
+    (X : Scheme.{u}) [X.Over (Spec (.of D.k))] [IsSeparated (X ↘ Spec (.of D.k))]
+    [hXft : LocallyOfFiniteType (X ↘ Spec (.of D.k))] [hXqc : QuasiCompact (X ↘ Spec (.of D.k))]
+    {n m : ℕ} (h : m ≤ n) (a b : ℤ) (hab : a ≤ b)
     (T : finiteHomEtale l E X n)
     (hT : Etale.DerivedCategory.isBoundedConstructible (finiteHomDomainCoeff l E n) X T)
     (hTor : Etale.DerivedCategory.hasTorAmplitudeIn (finiteHomDomainCoeff l E n) X a b T) :
@@ -353,14 +348,15 @@ end Pullback
 end PullbackCompatibility
 set_option backward.isDefEq.respectTransparency true in
 set_option backward.isDefEq.respectTransparency.types true in
--- the included hypotheses are part of the intended statement
-set_option linter.unusedSectionVars false in
-include D hl hXover hXsep hXft hXqc in
 /-- The canonical tensor and constant-unit comparisons make ambient coefficient change
 strong symmetric monoidal for the signed tensor and Koszul braiding; moreover
 `finiteHomEtaleTensor` agrees with `tensorIso`, and the tensor and unit comparisons satisfy
 their normalization laws. -/
-theorem finiteHomDomain_monoidal {n m : ℕ} (h : m ≤ n) :
+theorem finiteHomDomain_monoidal (D : FiniteFieldDatum.{u}) (l : ℕ) [Fact l.Prime]
+    (_hl : l ≠ D.p) (E : Type u) [Field E] [Algebra (Padic l) E] [FiniteDimensional (Padic l) E]
+    (X : Scheme.{u}) [X.Over (Spec (.of D.k))] [IsSeparated (X ↘ Spec (.of D.k))]
+    [LocallyOfFiniteType (X ↘ Spec (.of D.k))] [QuasiCompact (X ↘ Spec (.of D.k))]
+    {n m : ℕ} (h : m ≤ n) :
     FiniteHomDomainMonoidal (finiteHomEtaleReduction l E X h)
       (fun U V ↦ (Etale.ExceptionalCoefficients.tensorIso
         (finiteHomQuotient l E h) X).app (U, V))

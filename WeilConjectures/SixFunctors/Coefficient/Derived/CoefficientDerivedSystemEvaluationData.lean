@@ -564,8 +564,7 @@ attribute [local irreducible] coefficientIntegralTensorModelIso
   coefficientSystemTensorModelIso coefficientFiniteTensorModelIso
 
 -- The finite-quotient models are re-exported from their independent scalar module.
-attribute [local irreducible] coefficientFiniteQuotientExistence
-  coefficientFiniteQuotientDerivedExistence coefficientFiniteQuotientModel
+attribute [local irreducible] coefficientFiniteQuotientModel
 
 /-- Finite-quotient adjunction and tensor data, with both normalizations on representatives.
 The ordinary unit is the actual sheafified 1 tensor x. The derived unit uses the

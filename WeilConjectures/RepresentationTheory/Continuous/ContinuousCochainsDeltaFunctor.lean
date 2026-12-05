@@ -54,8 +54,7 @@ variable {G : Type u} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G]
   {A : Type v} [Ring A] [Finite A]
 
--- Omitting them would drop them from the signature of `ccD`, which uses this lemma.
-set_option linter.unusedSectionVars false in
+omit [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G] [Finite A] in
 private theorem action_continuous
     (M : DiscreteContinuousRep.{v, u, max u w} A G) (n : ℕ)
     (c : @ContinuousMap (Fin n → G) M.obj.V _ ⊥) :

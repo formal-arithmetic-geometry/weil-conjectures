@@ -140,7 +140,7 @@ noncomputable abbrev pointModIntegersModPowLinear :
   modLinear (Profinite.integersModPowRingObj ℓ E.1 n) (integersModPowCoeffConstRingHom ℓ E n)
     (point k).left
 
-omit [IsSepClosed k] [Fact (ringChar k).Prime] in
+omit [IsSepClosed k] [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] in
 /-- The integral scalar `a` on the unit of `Dᵇc(s)⟦𝒪_E⟧` is the multiplication by `a` in the
 ambient derived category. -/
 lemma ι_map_integersUnitEndRingHom (a : integers ℓ E.1) :
@@ -181,7 +181,7 @@ lemma extendScalars_integersModPowReduction_map_smul_id (X : PointModIntegral �
   rw [Mod.linearOfRingHom_smul_id, Mod.linearOfRingHom_smul_id,
     Mod.extendScalars_map_smulNatTrans_app, h]
 
-omit [IsSepClosed k] [Fact (ringChar k).Prime] in
+omit [IsSepClosed k] [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] in
 /-- The reduction sends the integral scalar `a` on the unit to the multiplication by `a mod ℓⁿ`. -/
 lemma integersModPowReductionAmbient_map_integersUnitEndRingHom (a : integers ℓ E.1) :
     letI := pointModIntegersModPowLinear ℓ k E n
@@ -210,7 +210,7 @@ lemma pointModObjSections_linear :
   have hf : t • f = f ≫ (t • 𝟙 N) := by rw [Linear.comp_smul, Category.comp_id]
   rw [hf, Functor.map_comp, key, Linear.comp_smul, Category.comp_id]
 
-omit [Fact (ringChar k).Prime] in
+omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] in
 /-- The reduction on the point sends the scalar `a ∈ 𝒪_E` on the unit to the scalar
 `a mod ℓⁿ`. -/
 lemma pointReduction_map_integersUnitEndRingHom_comp (a : integers ℓ E.1)
@@ -246,7 +246,7 @@ lemma injective_leftDerivedPointConstantModObj_unitEnd :
 
 end SepClosed
 
-omit [Fact (ringChar k).Prime] in
+omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] in
 /-- **The reduction modulo `ℓⁿ` carries integral traces on the point to traces modulo `ℓⁿ`**: if
 an isomorphism `RΓ(s, N_{𝒪_E ⧸ ℓⁿ}) ≅ M` intertwines the reduction of an endomorphism `f` of a
 dualizable `N ∈ Dᵇc(s)⟦𝒪_E⟧` with an endomorphism `g` of a dualizable `M ∈ D(𝒪_E ⧸ ℓⁿ)`, and the
@@ -281,7 +281,7 @@ theorem trace_eq_algebraMap_of_pointReduction [IsSepClosed k]
       (integersModPowReductionAmbient ℓ E n (point k)).map x ≫
         Functor.OplaxMonoidal.η (integersModPowReductionAmbient ℓ E n (point k))) ha).trans h₂))
 
-omit [Fact (ringChar k).Prime] in
+omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] in
 /-- If an isomorphism `RΓ(s, N_{𝒪_E ⧸ ℓⁿ}) ≅ M` intertwines the reduction of an endomorphism `f`
 of a dualizable `N ∈ Dᵇc(s)⟦𝒪_E⟧` with an endomorphism `g` of a dualizable `M ∈ D(𝒪_E ⧸ ℓⁿ)`,
 then the trace of `f` is a scalar `a ∈ 𝒪_E` and the trace of `g` is its reduction modulo `ℓⁿ`. -/

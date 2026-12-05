@@ -344,7 +344,7 @@ private theorem ordinaryScalarModelIso_transport
 
 attribute [local irreducible] completedScalarTensorSection
 
-attribute [local irreducible] integralScalarReductionWitness integralScalarReduction
+attribute [local irreducible] integralScalarReduction
   integralScalarTensorSection
 
 private theorem complexProduct_hom_ext

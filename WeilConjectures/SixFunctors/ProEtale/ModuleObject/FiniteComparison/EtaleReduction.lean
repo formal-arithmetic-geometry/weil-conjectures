@@ -137,7 +137,7 @@ theorem nonempty_etaleReductionUpperStarIso (f : Z ⟶ Y) :
         L(Etale.upperStar (ModuleCat.{u + 1} (integersModPowCoeff.{u} ℓ E n)) f.left)) :=
   ⟨etaleReductionUpperStarIso ℓ E n f⟩
 
-omit [Fact (ringChar k).Prime] in
+omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] in
 /-- **Reduction modulo `ℓⁿ` commutes with the tensor product**, read on the étale site:
 `(K ⊗ᴸ M)_{𝒪_E ⧸ ℓⁿ} ≅ K_{𝒪_E ⧸ ℓⁿ} ⊗ᴸ M_{𝒪_E ⧸ ℓⁿ}`. -/
 theorem nonempty_etaleReductionTensorIso (K M : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E⟧) :

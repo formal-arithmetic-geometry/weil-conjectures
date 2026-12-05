@@ -177,23 +177,6 @@ theorem torAmplitudeIn_derivedHom
       (hK.mapDerivedCategory_upperStar (U i).ι) hKt'
       (hM.mapDerivedCategory_upperStar (U i).ι) hMt').2
 
--- `aX` and the coefficient hypotheses are part of the setting, unused by the proof
-set_option linter.unusedSectionVars false in
-include aX in
-/-- **Internal Hom with finite Tor amplitude, dualizable case.** If `K` is dualizable with Tor
-amplitude in `[a, b]` and `M` has Tor amplitude in `[c, d]`, then `RHom(K, M)` has Tor amplitude
-in the sharper interval `[c - b, d - a]`. This fails without dualizability: for the origin
-`i : {0} ⟶ 𝔸¹` both `i_* Λ` and `Λ` have Tor amplitude `[0, 0]` while
-`RHom(i_* Λ, Λ) = i_* Λ(-1)[-2]`. -/
-theorem torAmplitudeIn_derivedHom_of_isDualizable
-    (_hK : boundedConstructible (ModuleCat.{u + 1} Λ) X K)
-    (hKt : torAmplitudeIn (ModuleCat.{u + 1} Λ) X a b K) (hKd : IsDualizable K)
-    (_hM : boundedConstructible (ModuleCat.{u + 1} Λ) X M)
-    (hMt : torAmplitudeIn (ModuleCat.{u + 1} Λ) X c d M) :
-    torAmplitudeIn (ModuleCat.{u + 1} Λ) X (c - b) (d - a)
-      (((RHom(X)[ModuleCat.{u + 1} Λ]).obj (op K)).obj M) :=
-  torAmplitudeIn_derivedHom_of_isDualizable_aux _ hKt hKd hMt
-
 include aX in
 /-- **Constructible internal Hom with a site-perfect first variable.** If `K ∈ Dctf(X, Λ)` is
 site-perfect, that is dualizable, and `M` is bounded constructible, then `RHom(K, M)` is bounded
@@ -286,6 +269,23 @@ theorem boundedConstructible_derivedHom_singleFunctor_of_isDualizable
 end DerivedHom
 
 end Torsion
+
+/-- **Internal Hom with finite Tor amplitude, dualizable case.** If `K` is dualizable with Tor
+amplitude in `[a, b]` and `M` has Tor amplitude in `[c, d]`, then `RHom(K, M)` has Tor amplitude
+in the sharper interval `[c - b, d - a]`. This fails without dualizability: for the origin
+`i : {0} ⟶ 𝔸¹` both `i_* Λ` and `Λ` have Tor amplitude `[0, 0]` while
+`RHom(i_* Λ, Λ) = i_* Λ(-1)[-2]`. -/
+theorem torAmplitudeIn_derivedHom_of_isDualizable (Λ : Type (u + 1)) [CommRing Λ] [Finite Λ]
+    {k : Type u} [Field k] [IsAlgClosed k] {X : Scheme.{u}} (aX : X ⟶ Spec (.of k))
+    [LocallyOfFiniteType aX] [QuasiCompact aX] [HasInvertibleExponent Λ X] (a b c d : ℤ)
+    {K M : _root_.DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
+    (_hK : boundedConstructible (ModuleCat.{u + 1} Λ) X K)
+    (hKt : torAmplitudeIn (ModuleCat.{u + 1} Λ) X a b K) (hKd : IsDualizable K)
+    (_hM : boundedConstructible (ModuleCat.{u + 1} Λ) X M)
+    (hMt : torAmplitudeIn (ModuleCat.{u + 1} Λ) X c d M) :
+    torAmplitudeIn (ModuleCat.{u + 1} Λ) X (c - b) (d - a)
+      (((RHom(X)[ModuleCat.{u + 1} Λ]).obj (op K)).obj M) :=
+  torAmplitudeIn_derivedHom_of_isDualizable_aux _ hKt hKd hMt
 
 end Etale
 

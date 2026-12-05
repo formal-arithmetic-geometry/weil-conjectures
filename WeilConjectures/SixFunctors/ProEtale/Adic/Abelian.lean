@@ -53,11 +53,12 @@ namespace PadicAlgCl
 variable {l : ℕ} [Fact l.Prime] {T : Type*} [TopologicalSpace T] {κ ι : Type*} [Fintype κ]
   [Fintype ι]
 
--- `Fintype κ` is a section instance; replacing it by `Finite κ` would change the statement
-set_option linter.unusedFintypeInType false in
+omit [Fintype κ] in
+variable [Finite κ] in
 /-- The rank of a matrix of locally finite functions is lower semicontinuous. -/
 lemma isOpen_setOf_le_rank (M : Matrix κ ι (locallyFiniteFunctions l T)) (j : ℕ) :
     IsOpen {t | j ≤ (M.map (locallyFiniteFunctionsEval t)).rank} := by
+  have := Fintype.ofFinite κ
   have : {t | j ≤ (M.map (locallyFiniteFunctionsEval t)).rank} =
       ⋃ (e₁ : Fin j → κ) (e₂ : Fin j → ι), {t | (M.submatrix e₁ e₂).det.1 t ≠ 0} := by
     ext t

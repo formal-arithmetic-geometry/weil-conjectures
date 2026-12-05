@@ -166,7 +166,7 @@ noncomputable def boundedConstructibleNearbyCyclesMonoidal
   (Functor.CoreMonoidal.ofLaxMonoidal _).toMonoidal
 
 omit [Fact (ringChar k).Prime] [Fact (ringChar k').Prime] [IsSeparated X.hom]
-  [IsSeparated X'.hom] in
+  [IsSeparated X'.hom] [Fact (ringChar k ≠ ℓ)] [Fact (ringChar k' ≠ ℓ)] in
 /-- The tensor maps of `NearbyCyclesModel.boundedConstructibleNearbyCyclesMonoidal` are the lax
 tensor maps of nearby cycles. -/
 lemma boundedConstructibleNearbyCyclesMonoidal_μ (hP : M.PreservesBoundedConstructible 𝐐)
@@ -195,7 +195,7 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).
   {g : M.generic ⟶ Spec (.of (traitGenericField k'))}
 
 omit [Fact (ringChar k).Prime] [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom]
-  [LocallyOfFiniteType X'.hom] [QuasiCompact X'.hom] [IsSeparated X'.hom] in
+  [LocallyOfFiniteType X'.hom] [QuasiCompact X'.hom] [IsSeparated X'.hom] [Fact (ringChar k ≠ ℓ)] in
 /-- **The nearby cycles of the trait are monoidal on the base point**: the nearby cycles
 `Ψ_S : Dᵇc(Spec k) ⥤ Dᵇc(Spec k')` of the trait `S` as a model of `Spec k` are a monoidal functor
 with tensor maps the lax tensor maps of nearby cycles (`boundedConstructibleTensorMap`). -/

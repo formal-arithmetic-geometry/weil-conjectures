@@ -160,7 +160,47 @@ namespace AlgebraicGeometry.ProEtale.CondensedRing
 open Scheme
 
 variable (Λ : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1}) [MonObj Λ] [IsCommMonObj Λ]
-  (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)]
+
+/-! ### Finiteness of the pullback and of the extension by zero
+
+The two lemmas below are stated in the setting of this file, but their proofs use few of its
+hypotheses, so they come before the variables `ℓ` and `k` and state the setting as binders. -/
+
+/-- The derived pullback `Lf^*` on module objects over `Λ` preserves bounded constructible
+complexes (SGA 4 XVII, 5.1.16; Bhatt–Scholze, Section 6.8). -/
+lemma boundedConstructible_leftDerivedUpperStar_obj (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u}
+    [Field k] [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] {X Y : Over (Spec (.of k))}
+    [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom]
+    [LocallyOfFiniteType Y.hom] [QuasiCompact Y.hom] [IsSeparated Y.hom] (f : X ⟶ Y)
+    (K : Dᵇc(Y.left)⟦Λ⟧) :
+    boundedConstructible (condensedRingObj Λ X.left) ((L((f.left)^*⟦Λ⟧)).obj K.obj) :=
+  boundedConstructible_leftDerivedUpperStar_obj_of_scheme Λ f.left K.obj K.property
+
+/-- The extension by zero `j_!` along an open immersion, applied levelwise to complexes of
+module objects over `Λ`, preserves bounded constructible complexes (SGA 4 XVII, 5.1.16;
+Bhatt–Scholze, Section 6.8): `j_!` is exact, so it commutes with the cohomology sheaves, and it
+preserves zero objects and constructible module objects
+(`ProEtale.CondensedRing.isConstructibleModuleObject_openImmersionLowerShriek_obj`). -/
+lemma boundedConstructible_openImmersionLowerShriek_obj (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u}
+    [Field k] [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] {U X : Over (Spec (.of k))}
+    [LocallyOfFiniteType U.hom] [QuasiCompact U.hom] [IsSeparated U.hom]
+    [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom]
+    (j : U ⟶ X) [IsOpenImmersion j.left] (K : Dᵇc(U.left)⟦Λ⟧) :
+    boundedConstructible (condensedRingObj Λ X.left) ((D((j.left)_!open⟦Λ⟧)).obj K.obj) := by
+  have : TopologicalSpace.NoetherianSpace X.left := by
+    have : IsLocallyNoetherian X.left := LocallyOfFiniteType.isLocallyNoetherian X.hom
+    have : CompactSpace X.left := QuasiCompact.compactSpace_of_compactSpace X.hom
+    have : IsNoetherian X.left := {}
+    infer_instance
+  obtain ⟨⟨a, b, hab⟩, hc⟩ := (mem_boundedConstructible_iff _ K.obj).1 K.property
+  refine (mem_boundedConstructible_iff _ _).2 ⟨⟨a, b, fun i hi ↦ ?_⟩, fun n ↦ ?_⟩
+  · exact ((j.left)_!open⟦Λ⟧.map_isZero (hab i hi)).of_iso
+      ((Functor.mapDerivedCategoryHomologyFunctorIso _ i).app K.obj).symm
+  · exact (isConstructibleModuleObject_openImmersionLowerShriek_obj Λ j.left _ (hc n)).of_iso
+      ((Functor.mapDerivedCategoryHomologyFunctorIso _ n).app K.obj)
+
+variable (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).Prime]
+  [Fact (ringChar k ≠ ℓ)]
 
 /-! ### The pullback and the pushforward -/
 
@@ -172,14 +212,6 @@ variable {X Y : Over (Spec (.of k))}
   [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom] [LocallyOfFiniteType Y.hom]
   [QuasiCompact Y.hom] [IsSeparated Y.hom]
   (f : X ⟶ Y)
-
--- Keep the section instances as hypotheses of this public statement.
-set_option linter.unusedSectionVars false in
-/-- The derived pullback `Lf^*` on module objects over `Λ` preserves bounded constructible
-complexes (SGA 4 XVII, 5.1.16; Bhatt–Scholze, Section 6.8). -/
-lemma boundedConstructible_leftDerivedUpperStar_obj (K : Dᵇc(Y.left)⟦Λ⟧) :
-    boundedConstructible (condensedRingObj Λ X.left) ((L((f.left)^*⟦Λ⟧)).obj K.obj) :=
-  boundedConstructible_leftDerivedUpperStar_obj_of_scheme Λ f.left K.obj K.property
 
 /-- The derived pullback `Lf^* : Dᵇc(Y)⟦Λ⟧ ⥤ Dᵇc(X)⟦Λ⟧` on bounded constructible complexes:
 the restriction of `L((f)^*⟦Λ⟧)`. -/
@@ -222,28 +254,6 @@ variable {U X : Over (Spec (.of k))}
   [LocallyOfFiniteType U.hom] [QuasiCompact U.hom] [IsSeparated U.hom] [LocallyOfFiniteType X.hom]
   [QuasiCompact X.hom] [IsSeparated X.hom]
   (j : U ⟶ X) [IsOpenImmersion j.left]
-
--- The section variables are kept, as for all functors on `Dᵇc(-)⟦Λ⟧`, so that the restricted
--- functor `boundedConstructibleOpenImmersionLowerShriek` has the same arguments as the others.
-set_option linter.unusedSectionVars false in
-/-- The extension by zero `j_!` along an open immersion, applied levelwise to complexes of
-module objects over `Λ`, preserves bounded constructible complexes (SGA 4 XVII, 5.1.16;
-Bhatt–Scholze, Section 6.8): `j_!` is exact, so it commutes with the cohomology sheaves, and it
-preserves zero objects and constructible module objects
-(`ProEtale.CondensedRing.isConstructibleModuleObject_openImmersionLowerShriek_obj`). -/
-lemma boundedConstructible_openImmersionLowerShriek_obj (K : Dᵇc(U.left)⟦Λ⟧) :
-    boundedConstructible (condensedRingObj Λ X.left) ((D((j.left)_!open⟦Λ⟧)).obj K.obj) := by
-  have : TopologicalSpace.NoetherianSpace X.left := by
-    have : IsLocallyNoetherian X.left := LocallyOfFiniteType.isLocallyNoetherian X.hom
-    have : CompactSpace X.left := QuasiCompact.compactSpace_of_compactSpace X.hom
-    have : IsNoetherian X.left := {}
-    infer_instance
-  obtain ⟨⟨a, b, hab⟩, hc⟩ := (mem_boundedConstructible_iff _ K.obj).1 K.property
-  refine (mem_boundedConstructible_iff _ _).2 ⟨⟨a, b, fun i hi ↦ ?_⟩, fun n ↦ ?_⟩
-  · exact ((j.left)_!open⟦Λ⟧.map_isZero (hab i hi)).of_iso
-      ((Functor.mapDerivedCategoryHomologyFunctorIso _ i).app K.obj).symm
-  · exact (isConstructibleModuleObject_openImmersionLowerShriek_obj Λ j.left _ (hc n)).of_iso
-      ((Functor.mapDerivedCategoryHomologyFunctorIso _ n).app K.obj)
 
 /-- The extension by zero `j_! : Dᵇc(U)⟦Λ⟧ ⥤ Dᵇc(X)⟦Λ⟧` along an open immersion on bounded
 constructible complexes: the restriction of the levelwise functor
@@ -326,9 +336,7 @@ variable (X : Over (Spec (.of k))) [LocallyOfFiniteType X.hom] [QuasiCompact X.h
 
 -- An instance keeps only the section variables its statement and proof mention, so its
 -- hypotheses are restated as binders; they repeat section variables.
-omit [Fact (ringChar k).Prime] [IsSeparated X.hom] in
--- the statement keeps the hypothesis `ℓ ≠ char k` of the setting, unused by the proof
-set_option linter.unusedSectionVars false in
+omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] [IsSeparated X.hom] in
 /-- The bounded constructible complexes of `ℚ̄_ℓ`-sheaves form a monoidal subcategory of
 `D(Mod_{ℚ̄_ℓ,X})` for the derived tensor product: they contain the unit
 `ℚ̄_ℓ,X` and are stable under `- ⊗ᴸ -` (SGA 4½ [Th. finitude], 1.6; Bhatt–Scholze, Section 6.8). It
@@ -383,9 +391,7 @@ variable (X : Over (Spec (.of k))) [LocallyOfFiniteType X.hom] [QuasiCompact X.h
 
 -- An instance keeps only the section variables its statement and proof mention, so its
 -- hypotheses are restated as binders; they repeat section variables.
-omit [Fact (ringChar k).Prime] [IsSeparated X.hom] in
--- the statement keeps the hypothesis `ℓ ≠ char k` of the setting, unused by the proof
-set_option linter.unusedSectionVars false in
+omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] [IsSeparated X.hom] in
 /-- The bounded constructible complexes of `E`-sheaves form a monoidal subcategory of
 `D(Mod_{E_X})` for the derived tensor product: they contain the unit `E_X` and are
 stable under `- ⊗ᴸ -` (SGA 4½ [Th. finitude], 1.6; Bhatt–Scholze, Section 6.8). It is false for a
@@ -444,9 +450,7 @@ variable (X : Over (Spec (.of k))) [LocallyOfFiniteType X.hom] [QuasiCompact X.h
 
 -- An instance keeps only the section variables its statement and proof mention, so its
 -- hypotheses are restated as binders; they repeat section variables.
-omit [Fact (ringChar k).Prime] [IsSeparated X.hom] in
--- the statement keeps the hypothesis `ℓ ≠ char k` of the setting, unused by the proof
-set_option linter.unusedSectionVars false in
+omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] [IsSeparated X.hom] in
 /-- The bounded constructible complexes of `𝒪_E`-sheaves form a monoidal subcategory of
 `D(Mod_{𝒪_{E,X}})` for the derived tensor product: they contain the unit
 `𝒪_{E,X}` and are stable under `- ⊗ᴸ -` (SGA 4½ [Th. finitude], 1.6; Bhatt–Scholze, Section 6.8). It
