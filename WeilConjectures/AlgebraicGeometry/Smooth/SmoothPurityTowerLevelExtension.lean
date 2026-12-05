@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 Claude. All rights reserved.
+Copyright (c) 2026 Bin Wu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Claude
+Authors: Bin Wu
 -/
 module
 
@@ -11,6 +11,7 @@ public import WeilConjectures.Mathlib.Algebra.Homology.DerivedCategory.ExactFunc
 public import WeilConjectures.AlgebraicGeometry.ProEtale.ProEtaleTorAmplitudeSupport
 public import Mathlib.AlgebraicGeometry.Morphisms.FiniteType
 public import Mathlib.AlgebraicGeometry.Morphisms.Separated
+public import WeilConjectures.AlgebraicGeometry.Scalar.ScalarExtensionFunctor
 import all WeilConjectures.AlgebraicGeometry.Finite.FiniteCtfTriangulated
 import all WeilConjectures.AlgebraicGeometry.Constructible.ConstructibleSingleSupport
 
@@ -35,7 +36,10 @@ coefficient level, whose level `m ≤ n` is the derived scalar extension along
 
 The constructibility statement is reduced to the finite-level statement that derived scalar
 extension along `𝒪_E/ℓ^{n+1} → 𝒪_E/ℓ^{m+1}` preserves constructibility of cohomology and Tor
-amplitude (`spFiniteConstructibleTor_systemDerivedTensor`), which is not formalised.
+amplitude (`spFiniteConstructibleTor_systemDerivedTensor`). The derived scalar extension of the
+tower data is identified with `scalarExtensionFunctor` along the quotient map by uniqueness of
+left adjoints (`spSystemDerivedTensorIso`), and the latter preserves constructibility and Tor
+amplitude by `scalarExtensionFunctor_preserves_constructible_tor`.
 -/
 
 @[expose] public noncomputable section
@@ -104,6 +108,57 @@ def spDerivedCoefficientEvaluationLevelExtensionIso (n m : ℕ)
     (SheafOfModules.derivedSystemEvaluation (spCoefficientCommRings l E T) m).mapIso
       ((spDerivedCoefficientSystemEquivalence l E T D).counitIso.app _)
 
+attribute [-instance] CategoryTheory.catToReflQuiver in
+/-- The transition `𝒪_E/ℓ^{n+1} → 𝒪_E/ℓ^{m+1}` of the constant coefficient ring tower is the
+constant sheaf of the quotient map. -/
+theorem spCoefficientCommRings_map_homOfLE {m n : ℕ} (h : m ≤ n) :
+    (spCoefficientCommRings.{u, u} l E T).map (homOfLE h).op =
+      Scheme.proEtaleConstantRingMap (T := T)
+        (Ideal.Quotient.factor (Ideal.pow_le_pow_right (Nat.add_le_add_right h 1)) :
+          Padic.coefficientExtensionIntegers l E ⧸ spEllIdeal l E ^ (n + 1) →+*
+            Padic.coefficientExtensionIntegers l E ⧸ spEllIdeal l E ^ (m + 1)) := by
+  induction n, h using Nat.le_induction with
+  | base =>
+    have e : (homOfLE (Nat.le_refl m)).op = 𝟙 (Opposite.op m) := rfl
+    rw [e, CategoryTheory.Functor.map_id, Scheme.proEtaleConstantRingMap, Ideal.Quotient.factor_eq]
+    symm
+    exact CategoryTheory.Functor.map_id _ _
+  | succ n hmn ih =>
+    have e : (homOfLE (hmn.trans n.le_succ)).op = (homOfLE n.le_succ).op ≫ (homOfLE hmn).op :=
+      rfl
+    rw [e, CategoryTheory.Functor.map_comp, ih]
+    dsimp only [spCoefficientCommRings]
+    rw [Functor.ofOpSequence_map_homOfLE_succ, Scheme.proEtaleConstantRingMap,
+      Scheme.proEtaleConstantRingMap, ← CategoryTheory.Functor.map_comp]
+    congr 1
+    ext ⟨x⟩
+    obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective x
+    rfl
+
+/-- The derived scalar extension of the tower data along `𝒪_E/ℓ^{n+1} → 𝒪_E/ℓ^{m+1}` is the
+derived scalar extension along the quotient map, by uniqueness of left adjoints. -/
+def spSystemDerivedTensorIso {m n : ℕ} (h : m ≤ n) :
+    SheafOfModules.systemDerivedTensor D.scalar (spCoefficientCommRings l E T) h ≅
+      scalarExtensionFunctor
+        (Ideal.Quotient.factor (Ideal.pow_le_pow_right (Nat.add_le_add_right h 1)) :
+          Padic.coefficientExtensionIntegers l E ⧸ spEllIdeal l E ^ (n + 1) →+*
+            Padic.coefficientExtensionIntegers l E ⧸ spEllIdeal l E ^ (m + 1)) T :=
+  (D.scalar _).adjunction.leftAdjointUniq
+    ((Scheme.proEtaleRingDerivedExtensionAdjunction (Scheme.proEtaleConstantRingMap (T := T)
+      _)).ofNatIsoRight (eqToIso (congrArg (fun a ↦ (SheafOfModules.restrictScalars
+        ((sheafCompose _ (forget₂ CommRingCat RingCat)).map a)).mapDerivedCategory)
+          (spCoefficientCommRings_map_homOfLE l E T h))).symm)
+
+/-- Every element of `𝒪_E/ℓ^{n+1}` is killed by `ℓ^{n+1}`. -/
+theorem spEllQuotient_pow_smul_eq_zero (n : ℕ)
+    (x : Padic.coefficientExtensionIntegers l E ⧸ spEllIdeal l E ^ (n + 1)) :
+    (l ^ (n + 1)) • x = 0 := by
+  obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective x
+  rw [nsmul_eq_mul, ← map_natCast (Ideal.Quotient.mk _), ← map_mul,
+    Ideal.Quotient.eq_zero_iff_mem, Nat.cast_pow]
+  exact Ideal.mul_mem_right _ _
+    (Ideal.pow_mem_pow (Ideal.mem_span_singleton_self _) _)
+
 section Constructibility
 
 variable {T}
@@ -157,7 +212,24 @@ theorem spFiniteConstructibleTor_systemDerivedTensor (k : Type u) [Field k]
         (Padic.coefficientExtensionIntegers l E ⧸ spEllIdeal l E ^ (m + 1))
         ((SheafOfModules.systemDerivedTensor D.scalar (spCoefficientCommRings l E T) h).obj M)
         c d := by
-  sorry
+  obtain ⟨⟨a, b, _, hab⟩, hc, -⟩ := hM
+  have hfin : Set.Finite {i : ℤ | ¬ Limits.IsZero ((DerivedCategory.homologyFunctor
+      (Scheme.proEtaleRingModules T (Scheme.proEtaleConstantRing T
+        (Padic.coefficientExtensionIntegers l E ⧸ spEllIdeal l E ^ (n + 1)))) i).obj M)} := by
+    refine (Set.finite_Icc a b).subset fun i hi ↦ ?_
+    by_contra hne
+    rw [Set.mem_Icc, not_and_or, not_le, not_le] at hne
+    exact hi (hab i (hne.imp id id))
+  obtain ⟨-, hc', ht⟩ := scalarExtensionFunctor_preserves_constructible_tor l
+    ⟨n + 1, spEllQuotient_pow_smul_eq_zero l E n⟩ ⟨m + 1, spEllQuotient_pow_smul_eq_zero l E m⟩
+    _ T M hfin hc c d hTor
+  let e := (spSystemDerivedTensorIso l E T D h).app M
+  refine ⟨spFiniteConstructibleTor_of_iso _ e.symm ⟨⟨c, d, ht.1, fun i hi ↦ ?_⟩, hc', c, d, ht⟩,
+    ht.of_iso e.symm⟩
+  by_contra hne
+  have := Scheme.proEtaleCohomologicalSupport_subset_of_hasProEtaleTorAmplitude _ _ _ c d ht hne
+  rw [Set.mem_Icc] at this
+  omega
 
 /-- **`L_n` preserves constructibility.** For `T` separated and of finite type over a field `k`,
 the derived extension from level `n` sends an object of `D^b_ctf(T, 𝒪_E/ℓ^{n+1})` to a
