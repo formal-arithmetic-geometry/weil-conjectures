@@ -5,9 +5,12 @@ Authors: Claude
 -/
 module
 
+public import WeilConjectures.SixFunctors.Etale.Derived.CoefficientChangeUpperShriekFinite
+public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ConstructibleFiniteTorStability
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ConstructibleUpperShriek
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ExtendScalars.Constructible
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ExtendScalars.LowerShriek
+public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ExtendScalars.LowerShriekComparison
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.UpperShriekFiniteness
 
 /-!
@@ -37,12 +40,13 @@ of `Ψ(ε_R(K)) ∘ b(Rf^! K)⁻¹`.
 
 ## Implementation details
 
-The isomorphism property of `c_{R,S}(K)` is still open. Restricted back to `R`, `c_{R,S}(K)` should
-be the tensor map `Rf^! K ⊗ᴸ S_X ⟶ Rf^!(K ⊗ᴸ S_Y)` for the constant sheaf `S_Y`, whose étale
-counterpart is an isomorphism by the exceptional Künneth formula
-(`AlgebraicGeometry.Etale.isExceptionalKunneth`). This needs the commutation of restriction of
-scalars with the pro-étale `Rf^!`, the identification of `b` restricted to `R` with the projection
-map, and the comparison of both with their étale counterparts.
+Write `K = ν^* G` and `M = f^× Rν_* K`, so that `Rf^! K = ν^* M`. The comparison `c_{R,S}(K)` is
+identified, through the counit equation, with the composite of the commutation `Ψ ν^* ≅ ν^* Ψ`,
+the comparison pullback of the étale base change map `Ψ (f^× N) ⟶ f^×(Ψ N)` at `N = Rν_* K`
+(`AlgebraicGeometry.Etale.isIso_rightDerivedUpperShriekExtendScalarsMapOfFinite_app`) and
+`f^×` of the base change map `Ψ (Rν_* K) ⟶ Rν_*(Ψ K)`. The identification uses the compatibility of
+the pro-étale and étale base change maps `b` through `ν^*`
+(`AlgebraicGeometry.ProEtale.rightDerivedLowerShriekExtendScalarsMap_app_comparison`).
 -/
 
 @[expose] public section
@@ -168,7 +172,93 @@ theorem isIso_rightDerivedUpperShriekExtendScalarsMap
       (constructibleFiniteTor_leftDerivedSheafExtendScalars_rightDerivedUpperShriek_obj aY
         hK).plusEtaleOrigin
       (constructibleFiniteTor_leftDerivedSheafExtendScalars_obj_of_field (S := S) aY hK).plus) := by
-  sorry
+  have : HasInvertibleExponent R Y := .of_hom aY
+  have hK' := hK.plus
+  have hfK := constructibleFiniteTor_rightDerivedUpperShriek_obj_of_field (f := f) aY hK
+  have hΨfK := constructibleFiniteTor_leftDerivedSheafExtendScalars_rightDerivedUpperShriek_obj
+    (S := S) (f := f) aY hK
+  have hΨK :=
+    (constructibleFiniteTor_leftDerivedSheafExtendScalars_obj_of_field (S := S) aY hK).plus
+  -- `K` is the comparison pullback of an étale object `G`
+  obtain ⟨G, hG, ⟨e⟩⟩ := exists_constructibleFiniteTor_iso_mapDerivedCategory R hK
+  have hGp : DerivedCategory.TStructure.t.plus G := by
+    obtain ⟨n, hn⟩ := DerivedCategory.TStructure.t.plus.prop_of_iso e.symm hK'
+    exact ⟨n, isGE_of_isGE_mapDerivedCategory_comparisonUpperStar hn⟩
+  have hΨG := plus_leftDerivedEtaleSheafExtendScalars_obj R S
+    (DerivedCategory.TStructure.t.plus.prop_of_iso
+      ((L(sheafExtendScalars (algebraMap R S) Y)).mapIso e).symm hΨK)
+  -- the étale exceptional inverse image `M = f^× Rν_* K`, with `Rf^! K = ν^* M`
+  have hMp := plus_etaleRightDerivedUpperShriek_obj f hK'
+  have hΨM := plus_leftDerivedEtaleSheafExtendScalars_obj R S hΨfK.plus
+  -- the base change map of `Rν_*` at `K` is an isomorphism
+  have hθ : IsIso ((rightDerivedComparisonLowerStarExtendScalarsMap R S Y).app K) :=
+    (NatTrans.isIso_app_iff_of_iso _ e).1
+      (isIso_rightDerivedComparisonLowerStarExtendScalarsMap_app_mapDerivedCategory_obj R S hGp hΨG)
+  -- the étale base change map at `Rν_* K` is an isomorphism
+  have hce : IsIso ((Etale.rightDerivedUpperShriekExtendScalarsMapOfFinite R S f).app
+      ((R(ν_*(Y)[ModuleCat.{u + 1} R])).obj K)) := by
+    have hG' := Etale.isIso_rightDerivedUpperShriekExtendScalarsMapOfFinite_app R S f aY hG
+    have := isIso_derivedComparisonAdjunction_unit_app (ModuleCat.{u + 1} R) Y G hGp
+    exact (NatTrans.isIso_app_iff_of_iso _
+      (asIso ((derivedComparisonAdjunction (ModuleCat.{u + 1} R) Y).unit.app G) ≪≫
+        (R(ν_*(Y)[ModuleCat.{u + 1} R])).mapIso e)).1 hG'
+  have hc := (eq_rightDerivedUpperShriekExtendScalarsMap_iff K hK' hfK hΨfK.plusEtaleOrigin hΨK
+    ((leftDerivedEtaleSheafExtendScalarsComparisonUpperStarIso R S X).inv.app
+        ((Etale.rightDerivedUpperShriek R f).obj ((R(ν_*(Y)[ModuleCat.{u + 1} R])).obj K)) ≫
+      (D(ν^*(X)[ModuleCat.{u + 1} S])).map
+        ((Etale.rightDerivedUpperShriekExtendScalarsMapOfFinite R S f).app
+          ((R(ν_*(Y)[ModuleCat.{u + 1} R])).obj K)) ≫
+      (D(ν^*(X)[ModuleCat.{u + 1} S])).map ((Etale.rightDerivedUpperShriek S f).map
+        ((rightDerivedComparisonLowerStarExtendScalarsMap R S Y).app K)))).2 (by
+    rw [IsIso.eq_inv_comp]
+    simp only [rightDerivedUpperShriekCounit, Functor.map_comp, Category.assoc, Iso.app_hom]
+    have h1 := (rightDerivedLowerShriekComparisonIso (ModuleCat.{u + 1} S) f).hom.naturality
+      (X := ⟨_, hΨM⟩) (Y := ⟨_, plus_etaleRightDerivedUpperShriek_obj f hΨK⟩)
+      (ObjectProperty.homMk ((Etale.rightDerivedUpperShriekExtendScalarsMapOfFinite R S f).app
+          ((R(ν_*(Y)[ModuleCat.{u + 1} R])).obj K) ≫
+        (Etale.rightDerivedUpperShriek S f).map
+          ((rightDerivedComparisonLowerStarExtendScalarsMap R S Y).app K)))
+    dsimp at h1
+    simp only [Functor.map_comp, Category.assoc] at h1
+    have h2 : (Etale.rightDerivedLowerShriek (ModuleCat.{u + 1} S) f).map
+          ((Etale.rightDerivedUpperShriekExtendScalarsMapOfFinite R S f).app
+            ((R(ν_*(Y)[ModuleCat.{u + 1} R])).obj K)) ≫
+        (Etale.rightDerivedLowerShriek (ModuleCat.{u + 1} S) f).map
+          ((Etale.rightDerivedUpperShriek S f).map
+            ((rightDerivedComparisonLowerStarExtendScalarsMap R S Y).app K)) ≫
+        (Etale.rightDerivedUpperShriekAdjunction S f).counit.app
+          ((R(ν_*(Y)[ModuleCat.{u + 1} S])).obj
+            ((L(sheafExtendScalars (algebraMap R S) Y)).obj K)) =
+      (Etale.rightDerivedLowerShriekExtendScalarsIsoOfFinite R S f).hom.app
+          ((Etale.rightDerivedUpperShriek R f).obj ((R(ν_*(Y)[ModuleCat.{u + 1} R])).obj K)) ≫
+        (L(Etale.sheafExtendScalars (algebraMap R S) Y)).map
+          ((Etale.rightDerivedUpperShriekAdjunction R f).counit.app
+            ((R(ν_*(Y)[ModuleCat.{u + 1} R])).obj K)) ≫
+        (rightDerivedComparisonLowerStarExtendScalarsMap R S Y).app K := by
+      erw [(Etale.rightDerivedUpperShriekAdjunction S f).counit_naturality]
+      rw [Etale.map_rightDerivedUpperShriekExtendScalarsMapOfFinite_app_comp_counit_assoc]
+    have h2' := congrArg (D(ν^*(Y)[ModuleCat.{u + 1} S])).map h2
+    simp only [Functor.map_comp] at h2'
+    have h3 := rightDerivedLowerShriekExtendScalarsMap_app_comparison R S f ⟨_, hMp⟩ hΨM
+    have h4 := congrArg (D(ν^*(Y)[ModuleCat.{u + 1} S])).map
+      (Etale.rightDerivedLowerShriekExtendScalarsMap_app_comp_isoOfFinite_hom_app R S f
+        ((Etale.rightDerivedUpperShriek R f).obj ((R(ν_*(Y)[ModuleCat.{u + 1} R])).obj K)))
+    simp only [Functor.map_comp, CategoryTheory.Functor.map_id] at h4
+    have h5 := (leftDerivedEtaleSheafExtendScalarsComparisonUpperStarIso R S Y).inv.naturality
+      ((Etale.rightDerivedUpperShriekAdjunction R f).counit.app
+        ((R(ν_*(Y)[ModuleCat.{u + 1} R])).obj K))
+    dsimp at h5
+    have h6 := mateEquiv_counit (derivedComparisonAdjunction (ModuleCat.{u + 1} R) Y)
+      (derivedComparisonAdjunction (ModuleCat.{u + 1} S) Y)
+      (leftDerivedEtaleSheafExtendScalarsComparisonUpperStarIso R S Y).hom K
+    rw [reassoc_of% h1, reassoc_of% h2']
+    erw [reassoc_of% h3]
+    rw [reassoc_of% h4, ← reassoc_of% h5]
+    erw [h6]
+    rw [Iso.inv_hom_id_app_assoc]
+    )
+  rw [← hc]
+  infer_instance
 
 end Constructible
 
