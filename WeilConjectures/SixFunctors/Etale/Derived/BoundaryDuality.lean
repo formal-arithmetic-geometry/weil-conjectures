@@ -5,6 +5,7 @@ Authors: Claude
 -/
 module
 
+public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.RelativeMap
 public import WeilConjectures.SixFunctors.Etale.Derived.VerdierBiduality
 public import WeilConjectures.SixFunctors.Etale.Derived.Stability.UpperShriek
 public import WeilConjectures.SixFunctors.Etale.Derived.TensorHom
@@ -87,6 +88,41 @@ theorem nonempty_iso_rightDerivedUpperShriek_derivedHom {X Y : Scheme.{u}} (f : 
   let e := Functor.isoWhiskerLeft (R(f)_![ModuleCat.{u + 1} Λ]) (βY.app M) ≪≫ P ≪≫
     Functor.isoWhiskerRight (βX.app _).symm (R(f)_![ModuleCat.{u + 1} Λ])
   exact ⟨(adj₁.rightAdjointUniq (adj₂.ofNatIsoLeft e.symm)).app N⟩
+
+/-- The exceptional inverse image of an internal hom, as data: for `f : X ⟶ Y` admitting a
+compactification and a finite ring `Λ`,
+
+`Rf^! RHom_Y(M, N) ≅ RHom_X(Lf^* M, Rf^! N)`.
+
+Both sides are right adjoint to functors of `Z ∈ D(X_ét)`: the left one to `M ⊗ᴸ Rf_! Z`, the
+right one to `Rf_!(Lf^* M ⊗ᴸ Z)`; these are identified by the symmetry
+`AlgebraicGeometry.Etale.derivedTensorBraiding` of `⊗ᴸ` and the projection formula
+`AlgebraicGeometry.Etale.projectionMap`, and the isomorphism is the induced comparison
+`CategoryTheory.Adjunction.rightAdjointUniq` of the right adjoints. -/
+noncomputable def rightDerivedUpperShriekDerivedHomIso {X Y : Scheme.{u}} (f : X ⟶ Y)
+    [HasCompactification f]
+    (M N : _root_.DerivedCategory (Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+    (R(f)^![Λ]).obj ((RHom(Y)[ModuleCat.{u + 1} Λ].obj (op M)).obj N) ≅
+      (RHom(X)[ModuleCat.{u + 1} Λ].obj (op ((L((f)^*[ModuleCat.{u + 1} Λ])).obj M))).obj
+        ((R(f)^![Λ]).obj N) :=
+  have := isIso_projectionMap_of_finite Λ f
+  (((rightDerivedUpperShriekAdjunction Λ f).comp
+      (derivedTensorHomAdjunction (ModuleCat.{u + 1} Λ) M)).rightAdjointUniq
+    (((derivedTensorHomAdjunction (ModuleCat.{u + 1} Λ)
+        ((L((f)^*[ModuleCat.{u + 1} Λ])).obj M)).comp
+      (rightDerivedUpperShriekAdjunction Λ f)).ofNatIsoLeft
+      (Functor.isoWhiskerLeft (R(f)_![ModuleCat.{u + 1} Λ])
+          ((derivedTensorBraiding (ModuleCat.{u + 1} Λ) Y).app M) ≪≫
+        (NatIso.ofComponents
+            (fun Z ↦ asIso (((projectionMap (ModuleCat.{u + 1} Λ) f).app Z).app M))
+            fun g ↦ NatTrans.congr_app ((projectionMap (ModuleCat.{u + 1} Λ) f).naturality g) M :
+          R(f)_![ModuleCat.{u + 1} Λ] ⋙ (derivedTensor (ModuleCat.{u + 1} Λ) Y).flip.obj M ≅
+            (derivedTensor (ModuleCat.{u + 1} Λ) X).flip.obj
+                ((L((f)^*[ModuleCat.{u + 1} Λ])).obj M) ⋙
+              R(f)_![ModuleCat.{u + 1} Λ]) ≪≫
+        Functor.isoWhiskerRight
+          ((derivedTensorBraiding (ModuleCat.{u + 1} Λ) X).app _).symm
+          (R(f)_![ModuleCat.{u + 1} Λ])).symm)).app N
 
 /-- Exceptional restriction of a Verdier dual: for a morphism `i : Z ⟶ T` (typically a closed
 immersion) such that `i`, the structure morphism `a_T : T ⟶ S` and `a_Z = i ≫ a_T` admit
