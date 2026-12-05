@@ -20,8 +20,6 @@ shifts.
 
 ## Main statements
 
-* `SheafOfModules.CoefficientDerivedImage.inverseFactors_commShift`: the factorization of an
-  inverse image through the localization functors commutes with shifts.
 * `SheafOfModules.CoefficientDerivedImage.square_commShift`: an isomorphism of composites of
   inverse images which is the localization of an ordinary isomorphism commutes with shifts.
 * `AlgebraicGeometry.ExceptionalSystemPullbackSquare.square_commShift`: the derived square of a
@@ -42,35 +40,6 @@ namespace SheafOfModules.CoefficientDerivedImage
 
 universe d a b av bv
 
-section Factors
-
-variable {A : Type a} {B : Type b} [Category.{av} A] [Category.{bv} B]
-  [Abelian A] [Abelian B] [HasDerivedCategory.{d} A] [HasDerivedCategory.{d} B]
-  {F : A ⥤ B} {G : B ⥤ A} [F.Additive] [G.Additive] {adj : F ⊣ G}
-  [PreservesFiniteLimits F] [PreservesFiniteColimits F]
-
-/-- The factorization of the inverse image through the localization functors is the
-comparison with `F.mapDerivedCategory` followed by its factorization. -/
-lemma inverseFactors_hom_eq (T : CoefficientDerivedImage F G adj) :
-    T.inverseFactors.hom = whiskerLeft DerivedCategory.Q T.inverseIso.hom ≫
-      F.mapDerivedCategoryFactors.hom := by
-  ext K
-  simp [inverseIso, Localization.liftNatIso, Localization.liftNatTrans_app,
-    Localization.Lifting.iso]
-
-/-- The factorization of the inverse image through the localization functors commutes with
-shifts. -/
-lemma inverseFactors_commShift (T : CoefficientDerivedImage F G adj) :
-    letI := T.inverseShift
-    NatTrans.CommShift T.inverseFactors.hom ℤ := by
-  let := T.inverseShift
-  have := T.inverseIso_commShift
-  have h : NatTrans.CommShift (whiskerLeft DerivedCategory.Q T.inverseIso.hom ≫
-      F.mapDerivedCategoryFactors.hom) ℤ := inferInstance
-  rw [← inverseFactors_hom_eq] at h
-  exact h
-
-end Factors
 
 section Square
 

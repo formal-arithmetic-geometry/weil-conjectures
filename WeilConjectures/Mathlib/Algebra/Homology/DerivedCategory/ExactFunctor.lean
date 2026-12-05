@@ -18,6 +18,7 @@ public import WeilConjectures.Mathlib.CategoryTheory.Functor.ReflectsIso.Jointly
 public import WeilConjectures.Mathlib.Algebra.Homology.DerivedCategory.TStructure
 public import WeilConjectures.Mathlib.Algebra.Homology.DerivedCategory.Plus
 public import WeilConjectures.Mathlib.CategoryTheory.Triangulated.TStructure.SpectralObject
+public import WeilConjectures.Mathlib.CategoryTheory.Shift.Adjunction
 
 /-!
 # Functoriality of `mapDerivedCategory`
@@ -31,6 +32,9 @@ For exact functors between abelian categories, the induced functor
   `(F ⋙ G).mapDerivedCategory ≅ F.mapDerivedCategory ⋙ G.mapDerivedCategory`.
 - `CategoryTheory.Equivalence.mapDerivedCategory`: an equivalence of abelian categories
   induces an equivalence of derived categories.
+- `CategoryTheory.Equivalence.mapDerivedCategory_unit_commShift`,
+  `CategoryTheory.Equivalence.mapDerivedCategory_counit_commShift`: its unit and counit commute
+  with shifts.
 - `CategoryTheory.Functor.mapDerivedCategoryHomologyFunctorIso`: the commutation
   `H^n(-) ⋙ F ≅ F.mapDerivedCategory ⋙ H^n(-)` with the homology functors, with the
   bounded below variant `CategoryTheory.Functor.mapDerivedCategoryPlusHomologyFunctorIso`.
@@ -1666,3 +1670,52 @@ instance mapDerivedCategoryNatIso_commShift {F G : C₁ ⥤ C₂} [F.Additive] [
   infer_instance
 
 end CategoryTheory.Functor
+
+namespace CategoryTheory.Equivalence
+
+noncomputable section
+
+/-- The unit of a localized equivalence commutes with shifts. -/
+theorem mapDerivedCategory_unit_commShift {C D : Type*} [Category C] [Category D]
+    [Abelian C] [Abelian D] [HasDerivedCategory C] [HasDerivedCategory D]
+    (G : C ≌ D) [G.functor.Additive] [G.inverse.Additive] :
+    letI : G.mapDerivedCategory.functor.CommShift ℤ :=
+      inferInstanceAs (G.functor.mapDerivedCategory.CommShift ℤ)
+    letI : G.mapDerivedCategory.inverse.CommShift ℤ :=
+      inferInstanceAs (G.inverse.mapDerivedCategory.CommShift ℤ)
+    NatTrans.CommShift G.mapDerivedCategory.unitIso.hom ℤ := by
+  have : NatTrans.CommShift ((Functor.mapDerivedCategoryIdIso _).symm ≪≫
+      Functor.mapDerivedCategoryNatIso G.unitIso ≪≫
+      (Functor.mapDerivedCategoryCompIso G.functor G.inverse).symm).hom ℤ := by
+    simp only [Iso.trans_hom, Iso.symm_hom]
+    infer_instance
+  have : NatTrans.CommShift (Functor.mapDerivedCategoryCompIso G.inverse G.functor ≪≫
+      Functor.mapDerivedCategoryNatIso G.counitIso ≪≫
+      Functor.mapDerivedCategoryIdIso _).hom ℤ := by
+    simp only [Iso.trans_hom]
+    infer_instance
+  exact adjointifyη_commShift G.functor.mapDerivedCategory G.inverse.mapDerivedCategory
+    ((Functor.mapDerivedCategoryIdIso _).symm ≪≫ Functor.mapDerivedCategoryNatIso G.unitIso ≪≫
+      (Functor.mapDerivedCategoryCompIso _ _).symm)
+    (Functor.mapDerivedCategoryCompIso _ _ ≪≫ Functor.mapDerivedCategoryNatIso G.counitIso ≪≫
+      Functor.mapDerivedCategoryIdIso _)
+
+/-- The counit of a localized equivalence commutes with shifts. -/
+theorem mapDerivedCategory_counit_commShift {C D : Type*} [Category C] [Category D]
+    [Abelian C] [Abelian D] [HasDerivedCategory C] [HasDerivedCategory D]
+    (G : C ≌ D) [G.functor.Additive] [G.inverse.Additive] :
+    letI : G.mapDerivedCategory.functor.CommShift ℤ :=
+      inferInstanceAs (G.functor.mapDerivedCategory.CommShift ℤ)
+    letI : G.mapDerivedCategory.inverse.CommShift ℤ :=
+      inferInstanceAs (G.inverse.mapDerivedCategory.CommShift ℤ)
+    NatTrans.CommShift G.mapDerivedCategory.counitIso.hom ℤ := by
+  have : NatTrans.CommShift (Functor.mapDerivedCategoryCompIso G.inverse G.functor ≪≫
+      Functor.mapDerivedCategoryNatIso G.counitIso ≪≫
+      Functor.mapDerivedCategoryIdIso _).hom ℤ := by
+    simp only [Iso.trans_hom]
+    infer_instance
+  exact this
+
+end
+
+end CategoryTheory.Equivalence

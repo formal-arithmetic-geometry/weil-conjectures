@@ -12,7 +12,7 @@ import WeilConjectures.SmoothPurity.Pur.PurReductionLimitShiftUnique
 /-!
 # The integral right operation commutes with its adjoint shift
 
-For the transport `leftTransport` (proper/open shift transported from the system operations,
+For the transport `realizationTransport` (proper/open shift transported from the system operations,
 canonical shift on the exceptional functor), the ambient comparison `rightComposite` of the
 integral right operation commutes with shifts, where the integral right operation carries the
 shift adjoint to that of the integral left operation.
@@ -58,7 +58,7 @@ attribute [local instance] integralTriangulated coordinateShift coordinateInvers
 equivalence, commutes with shifts, provided the origin comparison commutes with shifts. -/
 theorem restrictedUnit_commShift (rX : Reconstruction l E X) (s : Systems l E c)
     (o : Operations l E)
-    (a : SystemAdjunction l E c { s with transport := leftTransport l E c s o })
+    (a : SystemAdjunction l E c { s with transport := realizationTransport l E c s o })
     (hκ : letI := siteDirectShift s.siteX
       letI := etaleSupportShift s.ordinary
       letI := siteInverseShift s.siteY
@@ -99,7 +99,7 @@ adjoint to that of the integral left operation, provided the origin comparison c
 shifts. -/
 theorem rightComposite_commShift (rX : Reconstruction l E X) (rY : Reconstruction l E Y)
     (s : Systems l E c) (o : Operations l E)
-    (a : SystemAdjunction l E c { s with transport := leftTransport l E c s o })
+    (a : SystemAdjunction l E c { s with transport := realizationTransport l E c s o })
     (hκ : letI := siteDirectShift s.siteX
       letI := etaleSupportShift s.ordinary
       letI := siteInverseShift s.siteY

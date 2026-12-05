@@ -8,6 +8,9 @@ module
 public import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.ExceptionalIntegralReconstructionInterfaces
 public import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.ExceptionalIntegralInverseImageBridge
 public import WeilConjectures.AlgebraicGeometry.Exceptional.ExceptionalSystemCanonicalShifts
+public import WeilConjectures.Mathlib.CategoryTheory.Equivalence
+public import WeilConjectures.Mathlib.CategoryTheory.Shift.Adjunction
+public import WeilConjectures.Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
 
 /-!
 # The proper/open system word as the system operations
@@ -23,19 +26,20 @@ is identified with `Operations.shriek o c.i ⋙ Operations.push o c.g` (`systemL
 * `openBridge`, `properBridge`: open extension and proper direct image agree with the system
   operations, by uniqueness of adjoints.
 * `systemLeftBridge`: the system word is the composite of the system operations.
-* `leftTransport`: the transport record of `s` with the proper/open shift transported from the
-  shifts of the system operations (`supportShift`).
+* `realizationTransport`: the transport record of `s` with the proper/open shift transported
+  from the shifts of the system operations (`supportShift`) and the canonical shift on the
+  exceptional functor (`exceptionalSystemRightShift`).
 
 ## Main statements
 
-* `systemLeftBridge_commShift`: for `leftTransport`, `systemLeftBridge` commutes with shifts.
+* `systemLeftBridge_commShift`: for `realizationTransport`, `systemLeftBridge` commutes with shifts.
 
 ## Implementation details
 
 The proper/open shift is transported along `supportComparison`, the conjugate of
 `systemLeftBridge` by the coordinate equivalences; conjugating back recovers
-`systemLeftBridge` (`conjugateBack_conjugateComparison`), and the units and counits of the
-coordinate equivalences commute with shifts.
+`systemLeftBridge` (`Equivalence.conjugateBack_conjugateComparison`), and the units and
+counits of the coordinate equivalences commute with shifts.
 
 ## References
 
@@ -142,132 +146,26 @@ section Shifts
 
 attribute [local instance] coordinateShift coordinateInverseShift
 
-/-- Adjointifying the unit of an equivalence preserves compatibility with shifts. -/
-theorem adjointifyη_commShift {C D : Type*} [Category C] [Category D] [HasShift C ℤ]
-    [HasShift D ℤ] (F : C ⥤ D) (G : D ⥤ C) [F.CommShift ℤ] [G.CommShift ℤ]
-    (η : 𝟭 C ≅ F ⋙ G) (ε : G ⋙ F ≅ 𝟭 D) [NatTrans.CommShift η.hom ℤ]
-    [NatTrans.CommShift ε.hom ℤ] :
-    NatTrans.CommShift (Equivalence.adjointifyη η ε).hom ℤ := by
-  simp only [Equivalence.adjointifyη, Trans.trans, Iso.trans_hom, Iso.symm_hom,
-    Functor.isoWhiskerLeft_hom, Functor.isoWhiskerRight_hom]
-  infer_instance
-
-/-- The unit of a localized equivalence commutes with shifts. -/
-theorem mapDerivedCategory_unit_commShift {C D : Type*} [Category C] [Category D]
-    [Abelian C] [Abelian D] [HasDerivedCategory C] [HasDerivedCategory D]
-    (G : C ≌ D) [G.functor.Additive] [G.inverse.Additive] :
-    letI : G.mapDerivedCategory.functor.CommShift ℤ :=
-      inferInstanceAs (G.functor.mapDerivedCategory.CommShift ℤ)
-    letI : G.mapDerivedCategory.inverse.CommShift ℤ :=
-      inferInstanceAs (G.inverse.mapDerivedCategory.CommShift ℤ)
-    NatTrans.CommShift G.mapDerivedCategory.unitIso.hom ℤ := by
-  have : NatTrans.CommShift ((Functor.mapDerivedCategoryIdIso _).symm ≪≫
-      Functor.mapDerivedCategoryNatIso G.unitIso ≪≫
-      (Functor.mapDerivedCategoryCompIso G.functor G.inverse).symm).hom ℤ := by
-    simp only [Iso.trans_hom, Iso.symm_hom]
-    infer_instance
-  have : NatTrans.CommShift (Functor.mapDerivedCategoryCompIso G.inverse G.functor ≪≫
-      Functor.mapDerivedCategoryNatIso G.counitIso ≪≫
-      Functor.mapDerivedCategoryIdIso _).hom ℤ := by
-    simp only [Iso.trans_hom]
-    infer_instance
-  exact adjointifyη_commShift G.functor.mapDerivedCategory G.inverse.mapDerivedCategory
-    ((Functor.mapDerivedCategoryIdIso _).symm ≪≫ Functor.mapDerivedCategoryNatIso G.unitIso ≪≫
-      (Functor.mapDerivedCategoryCompIso _ _).symm)
-    (Functor.mapDerivedCategoryCompIso _ _ ≪≫ Functor.mapDerivedCategoryNatIso G.counitIso ≪≫
-      Functor.mapDerivedCategoryIdIso _)
-
-/-- The counit of a localized equivalence commutes with shifts. -/
-theorem mapDerivedCategory_counit_commShift {C D : Type*} [Category C] [Category D]
-    [Abelian C] [Abelian D] [HasDerivedCategory C] [HasDerivedCategory D]
-    (G : C ≌ D) [G.functor.Additive] [G.inverse.Additive] :
-    letI : G.mapDerivedCategory.functor.CommShift ℤ :=
-      inferInstanceAs (G.functor.mapDerivedCategory.CommShift ℤ)
-    letI : G.mapDerivedCategory.inverse.CommShift ℤ :=
-      inferInstanceAs (G.inverse.mapDerivedCategory.CommShift ℤ)
-    NatTrans.CommShift G.mapDerivedCategory.counitIso.hom ℤ := by
-  have : NatTrans.CommShift (Functor.mapDerivedCategoryCompIso G.inverse G.functor ≪≫
-      Functor.mapDerivedCategoryNatIso G.counitIso ≪≫
-      Functor.mapDerivedCategoryIdIso _).hom ℤ := by
-    simp only [Iso.trans_hom]
-    infer_instance
-  exact this
-
 /-- The unit of the coordinate equivalence commutes with shifts. -/
 instance coordinates_unit_commShift (T : Scheme.{u}) :
     NatTrans.CommShift (coordinates l E T).unitIso.hom ℤ := by
   let : (integralExceptionalCoordinates l E T).asEquivalence.functor.Additive :=
     inferInstanceAs (integralExceptionalCoordinates l E T).Additive
-  exact mapDerivedCategory_unit_commShift (integralExceptionalCoordinates l E T).asEquivalence
+  exact Equivalence.mapDerivedCategory_unit_commShift (integralExceptionalCoordinates l E T).asEquivalence
 
 /-- The counit of the coordinate equivalence commutes with shifts. -/
 instance coordinates_counit_commShift (T : Scheme.{u}) :
     NatTrans.CommShift (coordinates l E T).counitIso.hom ℤ := by
   let : (integralExceptionalCoordinates l E T).asEquivalence.functor.Additive :=
     inferInstanceAs (integralExceptionalCoordinates l E T).Additive
-  exact mapDerivedCategory_counit_commShift (integralExceptionalCoordinates l E T).asEquivalence
-
-section Conjugation
-
-variable {C₁ D₁ C₂ D₂ : Type*} [Category C₁] [Category D₁] [Category C₂] [Category D₂]
-  (A : C₁ ≌ D₁) (B : C₂ ≌ D₂) {K : D₁ ⥤ D₂} {Q : C₁ ⥤ C₂}
-
-/-- Transport an isomorphism `A ⋙ K ⋙ B⁻¹ ≅ Q` to `A⁻¹ ⋙ Q ⋙ B ≅ K`. -/
-def conjugateComparison (β : A.functor ⋙ K ⋙ B.inverse ≅ Q) :
-    A.inverse ⋙ Q ⋙ B.functor ≅ K :=
-  let e : A.inverse ⋙ Q ⋙ B.functor ≅ (A.inverse ⋙ A.functor) ⋙ K ⋙ (B.inverse ⋙ B.functor) :=
-    Functor.isoWhiskerLeft A.inverse (Functor.isoWhiskerRight β.symm B.functor)
-  e ≪≫ Functor.isoWhiskerRight A.counitIso _ ≪≫ Functor.leftUnitor _ ≪≫
-    Functor.isoWhiskerLeft _ B.counitIso ≪≫ Functor.rightUnitor _
-
-/-- Transport an isomorphism `A⁻¹ ⋙ Q ⋙ B ≅ K` back to `A ⋙ K ⋙ B⁻¹ ≅ Q`, using the units
-and explicit associators. -/
-def conjugateBack (φ : A.inverse ⋙ Q ⋙ B.functor ≅ K) :
-    A.functor ⋙ K ⋙ B.inverse ≅ Q :=
-  Functor.isoWhiskerLeft A.functor (Functor.isoWhiskerRight φ.symm B.inverse) ≪≫
-    Functor.isoWhiskerLeft A.functor (Functor.associator _ _ _) ≪≫
-    (Functor.associator _ _ _).symm ≪≫
-    Functor.isoWhiskerRight A.unitIso.symm _ ≪≫ Functor.leftUnitor _ ≪≫
-    Functor.associator _ _ _ ≪≫
-    Functor.isoWhiskerLeft _ B.unitIso.symm ≪≫ Functor.rightUnitor _
-
-theorem conjugateBack_conjugateComparison (β : A.functor ⋙ K ⋙ B.inverse ≅ Q) :
-    conjugateBack A B (conjugateComparison A B β) = β := by
-  ext M
-  simp only [conjugateBack, conjugateComparison, Iso.trans_hom, Iso.symm_hom, Iso.trans_inv,
-    Iso.symm_inv, NatTrans.comp_app, Functor.isoWhiskerLeft_hom, Functor.isoWhiskerRight_hom,
-    Functor.isoWhiskerLeft_inv, Functor.isoWhiskerRight_inv, Functor.whiskerLeft_app,
-    Functor.whiskerRight_app, Functor.associator_hom_app, Functor.associator_inv_app,
-    Functor.leftUnitor_hom_app, Functor.leftUnitor_inv_app, Functor.rightUnitor_hom_app,
-    Functor.rightUnitor_inv_app, Category.id_comp, Functor.comp_obj,
-    Functor.comp_map, Functor.map_comp, Category.assoc]
-  erw [Category.id_comp, Category.comp_id]
-  have hn := B.unitIso.inv.naturality
-    (B.inverse.map (K.map (A.counitIso.inv.app (A.functor.obj M))) ≫
-      β.hom.app (A.inverse.obj (A.functor.obj M)) ≫ Q.map (A.unitIso.inv.app M))
-  simp only [Functor.comp_map, Functor.id_map, Functor.map_comp, Category.assoc,
-    Functor.comp_obj, Functor.id_obj] at hn
-  rw [hn]
-  have ht : B.inverse.map (B.counitIso.inv.app (K.obj (A.functor.obj M))) ≫
-      B.unitIso.inv.app (B.inverse.obj (K.obj (A.functor.obj M))) = 𝟙 _ :=
-    B.inverse_counitInv_comp _
-  rw [reassoc_of% ht]
-  have hc : A.counitIso.inv.app (A.functor.obj M) = A.functor.map (A.unitIso.hom.app M) :=
-    A.counitInv_app_functor M
-  have hb := β.hom.naturality (A.unitIso.hom.app M)
-  simp only [Functor.comp_map] at hb
-  rw [hc, ← Category.assoc]
-  erw [hb]
-  rw [Category.assoc, ← Q.map_comp, Iso.hom_inv_id_app]
-  simp
-
-end Conjugation
+  exact Equivalence.mapDerivedCategory_counit_commShift (integralExceptionalCoordinates l E T).asEquivalence
 
 /-- The proper/open word on pro-étale systems, written through the system operations. -/
 def supportComparison (s : Systems l E c) (o : Operations l E) :
     (coordinates l E X).inverse ⋙ (Operations.shriek l E o c.i ⋙ Operations.push l E o c.g) ⋙
         (coordinates l E Y).functor ≅ exceptionalProSupport s.properOpen :=
-  conjugateComparison (coordinates l E X) (coordinates l E Y) (systemLeftBridge l E c s o)
+  Equivalence.conjugateComparison (coordinates l E X) (coordinates l E Y)
+    (systemLeftBridge l E c s o)
 
 /-- The shift on the proper/open word transported from the system operations. -/
 @[instance_reducible]
@@ -311,7 +209,7 @@ theorem supportShift_isTriangulated (s : Systems l E c) (o : Operations l E) :
 /-- The transport record of `s`, with the proper/open shift transported from the system
 operations and the canonical shift `exceptionalSystemRightShift` on the exceptional functor,
 composed from the site and étale shifts. -/
-def leftTransport (s : Systems l E c) (o : Operations l E) :
+def realizationTransport (s : Systems l E c) (o : Operations l E) :
     ExceptionalSystemTransport s.right s.siteX s.siteY s.siteZ s.properOpen s.comparison :=
   ⟨{ s.transport.val with
       leftShift := supportShift l E c s o
@@ -320,24 +218,25 @@ def leftTransport (s : Systems l E c) (o : Operations l E) :
     exact ⟨h₁, h₂, h₃, h₄, h₅, h₆, supportShift_isTriangulated l E c s o,
       exceptionalSystemRightShift_isTriangulated s.right s.siteX s.siteY, h₉, h₁₀, h₁₁, h₁₂⟩⟩
 
-/-- `systemLeftBridge` commutes with shifts, for the proper/open shift of `leftTransport`. -/
+/-- `systemLeftBridge` commutes with shifts, for the proper/open shift of
+`realizationTransport`. -/
 theorem systemLeftBridge_commShift (s : Systems l E c) (o : Operations l E) :
-    letI := systemLeftShift l E c { s with transport := leftTransport l E c s o }
+    letI := systemLeftShift l E c { s with transport := realizationTransport l E c s o }
     letI := systemOpenShift l E o c.i
     letI := systemPushShift l E o c.g
     NatTrans.CommShift
-      (systemLeftBridge l E c { s with transport := leftTransport l E c s o } o).hom ℤ := by
+      (systemLeftBridge l E c { s with transport := realizationTransport l E c s o } o).hom ℤ := by
   let := systemOpenShift l E o c.i
   let := systemPushShift l E o c.g
   let := supportShift l E c s o
   have : NatTrans.CommShift (supportComparison l E c s o).hom ℤ :=
     Functor.CommShift.ofIso_compatibility _ ℤ
-  have h : NatTrans.CommShift (conjugateBack (coordinates l E X) (coordinates l E Y)
-      (supportComparison l E c s o)).hom ℤ := by
-    simp only [conjugateBack, Iso.trans_hom, Iso.symm_hom, Functor.isoWhiskerLeft_hom,
-      Functor.isoWhiskerRight_hom]
+  have h : NatTrans.CommShift (Equivalence.conjugateBack (coordinates l E X)
+      (coordinates l E Y) (supportComparison l E c s o)).hom ℤ := by
+    simp only [Equivalence.conjugateBack, Iso.trans_hom, Iso.symm_hom,
+      Functor.isoWhiskerLeft_hom, Functor.isoWhiskerRight_hom]
     infer_instance
-  rw [supportComparison, conjugateBack_conjugateComparison] at h
+  rw [supportComparison, Equivalence.conjugateBack_conjugateComparison] at h
   exact h
 
 end Shifts

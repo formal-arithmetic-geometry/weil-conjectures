@@ -11,6 +11,7 @@ public import WeilConjectures.Mathlib.CategoryTheory.Shift.Adjunction
 public import WeilConjectures.Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
 public import WeilConjectures.CategoryTheory.Adjunction.SmoothPurity.ExactDerivedAdjunctionUnitShift
 public import WeilConjectures.CategoryTheory.Shift.CommShiftExt
+public import WeilConjectures.CategoryTheory.Shift.RestrictFullyFaithful
 
 /-!
 # The transported proper/open shift is the canonical one
@@ -51,52 +52,6 @@ namespace CategoryTheory
 
 variable {A : Type*} [AddMonoid A]
 
-namespace Adjunction
-
-variable {C D : Type*} [Category* C] [Category* D] [HasShift C A] [HasShift D A]
-
-/-- The isomorphism of left adjoints given by uniqueness of adjoints commutes with shifts. -/
-theorem leftAdjointUniq_commShift {F F' : C ⥤ D} {G : D ⥤ C} [F.CommShift A] [F'.CommShift A]
-    [G.CommShift A] (adj1 : F ⊣ G) (adj2 : F' ⊣ G) [adj1.CommShift A] [adj2.CommShift A] :
-    NatTrans.CommShift (leftAdjointUniq adj1 adj2).hom A := by
-  have h : (leftAdjointUniq adj1 adj2).hom = F.leftUnitor.inv ≫
-      Functor.whiskerRight adj2.unit F ≫ (Functor.associator F' G F).hom ≫
-      Functor.whiskerLeft F' adj1.counit ≫ F'.rightUnitor.hom := by
-    ext x
-    apply (adj1.homEquiv _ _).injective
-    rw [homEquiv_leftAdjointUniq_hom_app]
-    simp [Adjunction.homEquiv_unit]
-  rw [h]
-  infer_instance
-
-/-- The isomorphism of right adjoints given by uniqueness of adjoints commutes with shifts. -/
-theorem rightAdjointUniq_commShift {F : C ⥤ D} {G G' : D ⥤ C} [F.CommShift A] [G.CommShift A]
-    [G'.CommShift A] (adj1 : F ⊣ G) (adj2 : F ⊣ G') [adj1.CommShift A] [adj2.CommShift A] :
-    NatTrans.CommShift (rightAdjointUniq adj1 adj2).hom A := by
-  have h : (rightAdjointUniq adj1 adj2).hom = G.rightUnitor.inv ≫
-      Functor.whiskerLeft G adj2.unit ≫ (Functor.associator G F G').inv ≫
-      Functor.whiskerRight adj1.counit G' ≫ G'.leftUnitor.hom := by
-    ext x
-    apply (adj2.homEquiv _ _).symm.injective
-    rw [homEquiv_symm_rightAdjointUniq_hom_app]
-    simp [Adjunction.homEquiv_counit]
-  rw [h]
-  infer_instance
-
-/-- An adjunction commuting with shifts, transported along an isomorphism of right adjoints
-commuting with shifts, commutes with shifts. -/
-theorem commShift_ofNatIsoRight {F : C ⥤ D} {G H : D ⥤ C} [F.CommShift A] [G.CommShift A]
-    [H.CommShift A] (adj : F ⊣ G) (iso : G ≅ H) [adj.CommShift A]
-    [NatTrans.CommShift iso.hom A] :
-    (adj.ofNatIsoRight iso).CommShift A := by
-  have hu : (adj.ofNatIsoRight iso).unit = adj.unit ≫ Functor.whiskerLeft F iso.hom := by
-    ext X
-    simp [Adjunction.ofNatIsoRight]
-  refine Adjunction.CommShift.mk' _ _ ?_
-  rw [hu]
-  infer_instance
-
-end Adjunction
 
 namespace Equivalence
 
@@ -190,31 +145,6 @@ end Equivalence
 
 end CategoryTheory
 
-namespace SheafOfModules.CoefficientDerivedImage
-
-universe d a b av bv
-
-variable {A : Type a} {B : Type b} [Category.{av} A] [Category.{bv} B]
-  [Abelian A] [Abelian B] [HasDerivedCategory.{d} A] [HasDerivedCategory.{d} B]
-  {F : A ⥤ B} {G : B ⥤ A} [F.Additive] [G.Additive] {adj : F ⊣ G}
-  [PreservesFiniteLimits F] [PreservesFiniteColimits F]
-
-/-- The factorization of the inverse image of a derived image through `DerivedCategory.Q`
-commutes with shifts. -/
-theorem inverseFactors_commShift (T : CoefficientDerivedImage F G adj) :
-    letI := T.inverseShift
-    NatTrans.CommShift T.inverseFactors.hom ℤ := by
-  let := T.inverseShift
-  have := T.inverseIso_commShift
-  have h : T.inverseFactors.hom = Functor.whiskerLeft DerivedCategory.Q T.inverseIso.hom ≫
-      F.mapDerivedCategoryFactors.hom := by
-    ext K
-    simp [inverseIso, Localization.liftNatTrans_app, Localization.Lifting.iso]
-  rw [h]
-  infer_instance
-
-end SheafOfModules.CoefficientDerivedImage
-
 namespace WeilConjectures.ExceptionalIntegralReconstruction
 
 section Abstract
@@ -293,8 +223,8 @@ variable {A : Type*} [AddMonoid A]
 theorem conjugateComparison_commShift (β : A₀.functor ⋙ K ⋙ B.inverse ≅ Q)
     [NatTrans.CommShift β.hom A] [NatTrans.CommShift A₀.counitIso.hom A]
     [NatTrans.CommShift B.counitIso.hom A] :
-    NatTrans.CommShift (conjugateComparison A₀ B β).hom A := by
-  have h : (conjugateComparison A₀ B β).hom =
+    NatTrans.CommShift (Equivalence.conjugateComparison A₀ B β).hom A := by
+  have h : (Equivalence.conjugateComparison A₀ B β).hom =
       Functor.whiskerLeft A₀.inverse (Functor.whiskerRight β.inv B.functor) ≫
       Functor.whiskerLeft A₀.inverse
         (Functor.associator A₀.functor (K ⋙ B.inverse) B.functor).hom ≫
@@ -303,7 +233,7 @@ theorem conjugateComparison_commShift (β : A₀.functor ⋙ K ⋙ B.inverse ≅
       (Functor.associator K B.inverse B.functor).hom ≫
       Functor.whiskerLeft K B.counitIso.hom ≫ (Functor.rightUnitor K).hom := by
     ext M
-    simp [conjugateComparison]
+    simp [Equivalence.conjugateComparison]
   rw [h]
   infer_instance
 
@@ -389,7 +319,7 @@ theorem derivedInverseBridge_commShift {T S : Scheme.{u}} (g : T ⟶ S)
     (pullbackTensorSequenceInverse l E g) PD.system (ordinaryInverseBridge l E g P)
 
 /-- The system open adjunction commutes with shifts. -/
-theorem extensionAdj_commShift (o : Operations l E) {U V : Scheme.{u}} (j : U ⟶ V)
+theorem openAdj_commShift (o : Operations l E) {U V : Scheme.{u}} (j : U ⟶ V)
     [IsOpenImmersion j] :
     letI := systemOpenShift l E o j
     letI := systemPullShift l E j
@@ -419,7 +349,7 @@ theorem openBridge_commShift (s : Systems l E c) (o : Operations l E) :
   have := coordinates_commShift l E c.Z
   have : s.properOpen.val.derivedOpenAdjunction.CommShift ℤ :=
     s.properOpen.val.derivedOpenAdjunction.commShift_of_rightAdjoint ℤ
-  have : (o.extension c.i).adj.CommShift ℤ := extensionAdj_commShift l E o c.i
+  have : (o.extension c.i).adj.CommShift ℤ := openAdj_commShift l E o c.i
   have : NatTrans.CommShift
       (derivedInverseBridge l E c.i s.properOpen.val.openDerived).hom ℤ :=
     derivedInverseBridge_commShift l E c.i s.properOpen.val.openDerived

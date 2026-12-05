@@ -6,7 +6,9 @@ Authors: Bin Wu
 module
 
 public import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.ExceptionalIntegralSystemLeftBridge
+public import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.ExceptionalIntegralSupportShift
 public import WeilConjectures.SmoothPurity.Pur.PurReductionLimitShiftUnique
+public import WeilConjectures.Mathlib.CategoryTheory.Shift.CommShift
 public import WeilConjectures.CategoryTheory.Adjunction.SmoothPurity.ExactDerivedAdjunctionUnitShift
 import all WeilConjectures.SmoothPurity.SequenceKInjectiveComparison.SequenceKInjectiveComparisonShifts
 import all WeilConjectures.SixFunctors.Integral.IntegralScalarExtensionWellDefined
@@ -400,37 +402,12 @@ theorem push_commShift (o : Operations l E) (m : RealizationModel l E o)
     ((ringedAdj l E f).comp (pullbackTensorCalculus l E X).adjunction) (m.reductionPull f).hom
 
 
-/-- The inverse mate of a natural transformation commuting with shifts, with respect to
-adjunctions commuting with shifts, commutes with shifts. -/
-theorem _root_.CategoryTheory.NatTrans.CommShift.mateEquiv_symm {A : Type*} [AddMonoid A]
-    {C D E' F : Type*} [Category* C] [Category* D] [Category* E'] [Category* F]
-    [HasShift C A] [HasShift D A] [HasShift E' A] [HasShift F A]
-    {G : C ⥤ D} {H : E' ⥤ F} {L₁ : C ⥤ E'} {R₁ : E' ⥤ C} {L₂ : D ⥤ F} {R₂ : F ⥤ D}
-    [G.CommShift A] [H.CommShift A] [L₁.CommShift A] [R₁.CommShift A] [L₂.CommShift A]
-    [R₂.CommShift A] (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂) [adj₁.CommShift A] [adj₂.CommShift A]
-    (β : R₁ ⋙ G ⟶ H ⋙ R₂) [NatTrans.CommShift β A] :
-    NatTrans.CommShift ((mateEquiv adj₁ adj₂).symm β) A := by
-  dsimp only [mateEquiv, Equiv.coe_fn_symm_mk]
-  infer_instance
-
 /-- The localized open adjunction commutes with shifts. -/
 theorem ringedOpenAdj_commShift {U X : Scheme.{u}} (j : U ⟶ X) [IsOpenImmersion j] :
     (ringedOpenAdj l E j).CommShift ℤ := by
   unfold ringedOpenAdj PurCompactSupport.openDerivedAdjunction
   exact Adjunction.CommShift.mk' _ _
     ((PurCompactSupport.openAdjunction _ j).mapExactDerivedCategory_unit_commShift).2
-
-/-- The system open adjunction commutes with shifts. -/
-theorem openAdj_commShift (o : Operations l E) {U X : Scheme.{u}} (j : U ⟶ X)
-    [IsOpenImmersion j] :
-    letI := systemOpenShift l E o j
-    letI := systemPullShift l E j
-    (o.extension j).adj.CommShift ℤ := by
-  let := systemOpenShift l E o j
-  let := systemPullShift l E j
-  unfold Open.adj SheafOfModules.OpenTensorNormalization.exactDerivedAdjunction
-  exact Adjunction.CommShift.mk' _ _
-    ((o.extension j).adjunction.mapExactDerivedCategory_unit_commShift).2
 
 /-- The open reduction of a realization model commutes with shifts. -/
 theorem openReduction_commShift (o : Operations l E) (m : RealizationModel l E o)
@@ -449,21 +426,6 @@ theorem openReduction_commShift (o : Operations l E) (m : RealizationModel l E o
   exact NatTrans.CommShift.mateEquiv_symm (ringedOpenAdj l E j) (o.extension j).adj
     (m.reductionPull j).hom
 
-
-/-- A natural transformation commutes with shifts if its composite with a componentwise
-monomorphic natural transformation commuting with shifts does. -/
-theorem _root_.CategoryTheory.NatTrans.CommShift.of_comp_mono {C D : Type*} [Category* C]
-    [Category* D] [HasShift C ℤ] [HasShift D ℤ] {F G H : C ⥤ D} [F.CommShift ℤ]
-    [G.CommShift ℤ] [H.CommShift ℤ] (τ : F ⟶ G) (β : G ⟶ H) [NatTrans.CommShift (τ ≫ β) ℤ]
-    [NatTrans.CommShift β ℤ] (hβ : ∀ X, Mono (β.app X)) : NatTrans.CommShift τ ℤ where
-  shift_comm a := by
-    ext X
-    have h₁ := NatTrans.shift_app_comm (τ ≫ β) a X
-    have h₂ := NatTrans.shift_app_comm β a X
-    dsimp at h₁ h₂ ⊢
-    have := hβ X
-    rw [← cancel_mono ((β.app X)⟦a⟧'), Category.assoc, ← Functor.map_comp, h₁,
-      Category.assoc, Category.assoc, h₂]
 
 /-- A comparison `F ⋙ red ⋙ j_! ⋙ R lim ≅ F ⋙ j_!` whose composite with the reduction unit is
 the open reduction commutes with shifts. -/

@@ -61,7 +61,7 @@ theorem siteAdjunction_commShift :
     letI := siteInverseShift C
     letI := siteDirectShift C
     C.image.system.adjunction.CommShift ℤ := by
-  letI := siteInverseShift C
+  let := siteInverseShift C
   exact C.image.system.adjunction.commShift_of_leftAdjoint ℤ
 
 theorem siteInverse_isTriangulated :
@@ -79,8 +79,8 @@ theorem siteInverse_additive : C.image.system.inverse.Additive := by
 theorem siteDirect_isTriangulated :
     letI := siteDirectShift C
     C.image.system.direct.IsTriangulated := by
-  letI := siteInverseShift C
-  letI := siteDirectShift C
+  let := siteInverseShift C
+  let := siteDirectShift C
   have := siteInverse_isTriangulated C
   have := siteAdjunction_commShift C
   have := siteInverse_additive C
@@ -121,9 +121,9 @@ theorem etaleSupport_isTriangulated :
   let : PreservesFiniteColimits S.openImage.inverse := S.openImage.systemExact.2
   let : PreservesFiniteLimits S.properImage.inverse := S.properImage.systemExact.1
   let : PreservesFiniteColimits S.properImage.inverse := S.properImage.systemExact.2
-  letI := S.openDerived.system.inverseShift
-  letI := etaleOpenShift S
-  letI := etaleProperShift S
+  let := S.openDerived.system.inverseShift
+  let := etaleOpenShift S
+  let := etaleProperShift S
   have := S.openDerived.system.inverse_isTriangulated
   have : S.derivedOpenAdjunction.CommShift ℤ :=
     S.derivedOpenAdjunction.commShift_of_rightAdjoint ℤ
@@ -143,14 +143,14 @@ theorem etaleAdjunction_commShift :
     letI := etaleSupportShift S
     letI := etaleRightShift G
     G.adjunction.CommShift ℤ := by
-  letI := etaleSupportShift S
+  let := etaleSupportShift S
   exact G.adjunction.commShift_of_leftAdjoint ℤ
 
 theorem etaleRight_isTriangulated :
     letI := etaleRightShift G
     G.right.IsTriangulated := by
-  letI := etaleSupportShift S
-  letI := etaleRightShift G
+  let := etaleSupportShift S
+  let := etaleRightShift G
   have := etaleSupport_isTriangulated S
   have := etaleAdjunction_commShift G
   have : S.functor.Additive := G.adjunction.left_adjoint_additive
@@ -172,9 +172,9 @@ def exceptionalSystemRightShift : (exceptionalSystemRight G CX CY).CommShift ℤ
 theorem exceptionalSystemRightShift_isTriangulated :
     letI := exceptionalSystemRightShift G CX CY
     (exceptionalSystemRight G CX CY).IsTriangulated := by
-  letI := siteDirectShift CY
-  letI := etaleRightShift G
-  letI := siteInverseShift CX
+  let := siteDirectShift CY
+  let := etaleRightShift G
+  let := siteInverseShift CX
   have := siteDirect_isTriangulated CY
   have := etaleRight_isTriangulated G
   have := siteInverse_isTriangulated CX

@@ -25,6 +25,7 @@ import WeilConjectures.CategoryTheory.GrothendieckDerivedBrownCohomologicalRepre
 import Mathlib.CategoryTheory.Triangulated.Yoneda
 import WeilConjectures.CategoryTheory.GrothendieckDerivedBrownRetract
 import Mathlib.CategoryTheory.Retract
+import WeilConjectures.Mathlib.CategoryTheory.Shift.Adjunction
 import Mathlib.CategoryTheory.Adjunction.FullyFaithful
 import WeilConjectures.CategoryTheory.GrothendieckDerivedBrownRetractData
 import Mathlib.CategoryTheory.Adjunction.Basic
@@ -467,27 +468,6 @@ private theorem scalarRestrictionShift {A B : Type (u + 1)} [CommRing A] [CommRi
     Functor.mapDerivedCategorySquareIso]
   infer_instance
 
-private theorem inverseMateShift
-    {C D E F : Type*} [Category C] [Category D] [Category E] [Category F]
-    [HasShift C ℤ] [HasShift D ℤ] [HasShift E ℤ] [HasShift F ℤ]
-    {G : C ⥤ E} {H : D ⥤ F} {L₁ : C ⥤ D} {R₁ : D ⥤ C}
-    {L₂ : E ⥤ F} {R₂ : F ⥤ E}
-    [G.CommShift ℤ] [H.CommShift ℤ] [L₁.CommShift ℤ] [R₁.CommShift ℤ]
-    [L₂.CommShift ℤ] [R₂.CommShift ℤ]
-    (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂) [adj₁.CommShift ℤ] [adj₂.CommShift ℤ]
-    (β : TwoSquare R₁ H G R₂) [β.CommShift ℤ] :
-    ((mateEquiv adj₁ adj₂).symm β).CommShift ℤ := by
-  change ((Functor.leftUnitor (G ⋙ L₂)).inv ≫
-    Functor.whiskerRight adj₁.unit (G ⋙ L₂) ≫
-    (Functor.associator (L₁ ⋙ R₁) G L₂).inv ≫
-    Functor.whiskerRight (Functor.associator L₁ R₁ G).hom L₂ ≫
-    Functor.whiskerRight (Functor.whiskerLeft L₁ β) L₂ ≫
-    Functor.whiskerRight (Functor.associator L₁ H R₂).inv L₂ ≫
-    (Functor.associator (L₁ ⋙ H) R₂ L₂).hom ≫
-    Functor.whiskerLeft (L₁ ⋙ H) adj₂.counit ≫
-    (Functor.rightUnitor (L₁ ⋙ H)).hom).CommShift ℤ
-  infer_instance
-
 private theorem inverseConjugateShift
     {C D : Type*} [Category C] [Category D] [HasShift C ℤ] [HasShift D ℤ]
     {L₁ L₂ : C ⥤ D} {R₁ R₂ : D ⥤ C}
@@ -498,7 +478,7 @@ private theorem inverseConjugateShift
   let sq : TwoSquare R₁ (𝟭 D) (𝟭 C) R₂ :=
     .mk _ _ _ _ (R₁.rightUnitor.hom ≫ β ≫ R₂.leftUnitor.inv)
   have : sq.CommShift ℤ := by dsimp only [sq]; infer_instance
-  have := inverseMateShift adj₁ adj₂ sq
+  have := NatTrans.CommShift.mateEquiv_symm adj₁ adj₂ sq
   change (L₂.leftUnitor.inv ≫ ((mateEquiv adj₁ adj₂).symm sq) ≫
     L₁.rightUnitor.hom).CommShift ℤ
   infer_instance
@@ -528,7 +508,7 @@ private theorem scalarPullbackShift {A B : Type (u + 1)} [CommRing A] [CommRing 
   rw [← Etale.scalarPullback_eq]
   dsimp only [ProEtale.scalarPullbackEtaleIsoFromMate, Iso.symm_hom, asIso_inv]
   have h : (ProEtale.scalarPullbackReverseEtale a f).CommShift ℤ := by
-    exact inverseMateShift _ _ _
+    exact NatTrans.CommShift.mateEquiv_symm _ _ _
   let := (ProEtale.scalarPullbackReverse_isIso a f).2
   exact NatTrans.CommShift.of_isIso _ ℤ
 

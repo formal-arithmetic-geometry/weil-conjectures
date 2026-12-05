@@ -338,36 +338,36 @@ theorem exceptionalIntegralRealizationCore (rX : Reconstruction l E X) (rY : Rec
         (a.withTransport l E c s t)) := by
   obtain ⟨o, -, -, -⟩ := integralSystemOperationModels l E
   obtain ⟨m⟩ := integralReductionPullbackModel l E o
-  refine ⟨leftTransport l E c s o, ⟨{
+  refine ⟨realizationTransport l E c s o, ⟨{
     operations := o
     model := m
-    systemLeft := systemLeftBridge l E c { s with transport := leftTransport l E c s o } o
+    systemLeft := systemLeftBridge l E c { s with transport := realizationTransport l E c s o } o
     systemLeft_normalization := sorry
     systemLeftShift := systemLeftBridge_commShift l E c s o
     rightCompositeShift := rightComposite_commShift l E c rX rY s o _ (by
       rw [supportShift_eq]
       exact exceptionalSystemOriginComparison_commShift s.comparison)
     realizationShift := by
-      let := integralLeftShift l E c rX rY { s with transport := leftTransport l E c s o }
-        (a.withTransport l E c s (leftTransport l E c s o))
+      let := integralLeftShift l E c rX rY { s with transport := realizationTransport l E c s o }
+        (a.withTransport l E c s (realizationTransport l E c s o))
       let := ambientShift l E c
       let := rX.shifts.reduction_shift
       let := rY.shifts.limit_shift
-      let := systemLeftShift l E c { s with transport := leftTransport l E c s o }
-      have := leftComposite_commShift l E c rX rY { s with transport := leftTransport l E c s o }
-        (a.withTransport l E c s (leftTransport l E c s o))
+      let := systemLeftShift l E c { s with transport := realizationTransport l E c s o }
+      have := leftComposite_commShift l E c rX rY { s with transport := realizationTransport l E c s o }
+        (a.withTransport l E c s (realizationTransport l E c s o))
       have := realizationRest_commShift l E o m c (finiteTorConstructibleIntegral l E X).ι
-        (Systems.left l E c { s with transport := leftTransport l E c s o })
-        (systemLeftBridge l E c { s with transport := leftTransport l E c s o } o)
+        (Systems.left l E c { s with transport := realizationTransport l E c s o })
+        (systemLeftBridge l E c { s with transport := realizationTransport l E c s o } o)
         (openRealization l E c D hl o m) rX.shifts rY.shifts (systemLeftBridge_commShift l E c s o)
         (fun K ↦ (openRealization_isIso l E c D hl o m K).1)
         (fun K ↦ by simp [openRealization])
       exact (inferInstance : NatTrans.CommShift
-        ((leftComposite l E c rX rY { s with transport := leftTransport l E c s o }
-          (a.withTransport l E c s (leftTransport l E c s o))).hom ≫
+        ((leftComposite l E c rX rY { s with transport := realizationTransport l E c s o }
+          (a.withTransport l E c s (realizationTransport l E c s o))).hom ≫
         (realizationRest l E o m c (finiteTorConstructibleIntegral l E X).ι
-          (Systems.left l E c { s with transport := leftTransport l E c s o })
-          (systemLeftBridge l E c { s with transport := leftTransport l E c s o } o)
+          (Systems.left l E c { s with transport := realizationTransport l E c s o })
+          (systemLeftBridge l E c { s with transport := realizationTransport l E c s o } o)
           (openRealization l E c D hl o m)).hom) ℤ) }⟩⟩
 
 end WeilConjectures.ExceptionalIntegralReconstruction

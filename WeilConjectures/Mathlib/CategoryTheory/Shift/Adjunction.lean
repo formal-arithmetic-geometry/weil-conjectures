@@ -7,6 +7,7 @@ module
 
 public import Mathlib.CategoryTheory.Shift.Adjunction
 public import Mathlib.CategoryTheory.Adjunction.Mates
+public import Mathlib.CategoryTheory.Adjunction.Unique
 
 /-!
 # Mates and transported adjunctions commuting with shifts
@@ -15,8 +16,14 @@ public import Mathlib.CategoryTheory.Adjunction.Mates
   commutes with shifts commutes with shifts (`NatTrans.CommShift.mateEquiv`). In particular, so
   does the conjugate of a natural transformation between left adjoints
   (`NatTrans.CommShift.conjugateEquiv`).
+* The inverse mate of a natural transformation commuting with shifts commutes with shifts
+  (`NatTrans.CommShift.mateEquiv_symm`).
 * An adjunction commuting with shifts, transported along an isomorphism of left adjoints
   commuting with shifts, commutes with shifts (`Adjunction.commShift_ofNatIsoLeft`).
+* The isomorphisms of adjoints given by uniqueness of adjoints commute with shifts
+  (`Adjunction.leftAdjointUniq_commShift`, `Adjunction.rightAdjointUniq_commShift`).
+* Adjointifying the unit of an equivalence preserves compatibility with shifts
+  (`Equivalence.adjointifyη_commShift`).
 -/
 
 @[expose] public section
@@ -41,6 +48,13 @@ commuting with shifts, commutes with shifts. -/
 lemma mateEquiv (α : TwoSquare G L₁ L₂ H) [NatTrans.CommShift α A] :
     NatTrans.CommShift (mateEquiv adj₁ adj₂ α) A := by
   dsimp only [CategoryTheory.mateEquiv, Equiv.coe_fn_mk, TwoSquare.mk]
+  infer_instance
+
+/-- The inverse mate of a natural transformation commuting with shifts, with respect to
+adjunctions commuting with shifts, commutes with shifts. -/
+lemma mateEquiv_symm (β : R₁ ⋙ G ⟶ H ⋙ R₂) [NatTrans.CommShift β A] :
+    NatTrans.CommShift ((CategoryTheory.mateEquiv adj₁ adj₂).symm β) A := by
+  dsimp only [CategoryTheory.mateEquiv, Equiv.coe_fn_symm_mk]
   infer_instance
 
 end NatTrans.CommShift
@@ -81,6 +95,40 @@ lemma commShift_ofNatIsoLeft (adj : F ⊣ H) (iso : F ≅ G) [adj.CommShift A]
 
 end Adjunction
 
+namespace Adjunction
+
+variable {C D : Type*} [Category* C] [Category* D] [HasShift C A] [HasShift D A]
+
+/-- The isomorphism of left adjoints given by uniqueness of adjoints commutes with shifts. -/
+theorem leftAdjointUniq_commShift {F F' : C ⥤ D} {G : D ⥤ C} [F.CommShift A] [F'.CommShift A]
+    [G.CommShift A] (adj1 : F ⊣ G) (adj2 : F' ⊣ G) [adj1.CommShift A] [adj2.CommShift A] :
+    NatTrans.CommShift (leftAdjointUniq adj1 adj2).hom A := by
+  have h : (leftAdjointUniq adj1 adj2).hom = F.leftUnitor.inv ≫
+      Functor.whiskerRight adj2.unit F ≫ (Functor.associator F' G F).hom ≫
+      Functor.whiskerLeft F' adj1.counit ≫ F'.rightUnitor.hom := by
+    ext x
+    apply (adj1.homEquiv _ _).injective
+    rw [homEquiv_leftAdjointUniq_hom_app]
+    simp [Adjunction.homEquiv_unit]
+  rw [h]
+  infer_instance
+
+/-- The isomorphism of right adjoints given by uniqueness of adjoints commutes with shifts. -/
+theorem rightAdjointUniq_commShift {F : C ⥤ D} {G G' : D ⥤ C} [F.CommShift A] [G.CommShift A]
+    [G'.CommShift A] (adj1 : F ⊣ G) (adj2 : F ⊣ G') [adj1.CommShift A] [adj2.CommShift A] :
+    NatTrans.CommShift (rightAdjointUniq adj1 adj2).hom A := by
+  have h : (rightAdjointUniq adj1 adj2).hom = G.rightUnitor.inv ≫
+      Functor.whiskerLeft G adj2.unit ≫ (Functor.associator G F G').inv ≫
+      Functor.whiskerRight adj1.counit G' ≫ G'.leftUnitor.hom := by
+    ext x
+    apply (adj2.homEquiv _ _).symm.injective
+    rw [homEquiv_symm_rightAdjointUniq_hom_app]
+    simp [Adjunction.homEquiv_counit]
+  rw [h]
+  infer_instance
+
+end Adjunction
+
 namespace NatTrans.CommShift
 
 variable {C D E : Type*} [Category* C] [Category* D] [Category* E] [HasShift C A] [HasShift D A]
@@ -99,5 +147,20 @@ lemma of_homEquiv (τ : F ⋙ L ⟶ G) [NatTrans.CommShift τ A] (σ : F ⟶ G �
   infer_instance
 
 end NatTrans.CommShift
+
+namespace Equivalence
+
+variable {C D : Type*} [Category* C] [Category* D] [HasShift C A] [HasShift D A]
+
+/-- Adjointifying the unit of an equivalence preserves compatibility with shifts. -/
+theorem adjointifyη_commShift (F : C ⥤ D) (G : D ⥤ C) [F.CommShift A] [G.CommShift A]
+    (η : 𝟭 C ≅ F ⋙ G) (ε : G ⋙ F ≅ 𝟭 D) [NatTrans.CommShift η.hom A]
+    [NatTrans.CommShift ε.hom A] :
+    NatTrans.CommShift (Equivalence.adjointifyη η ε).hom A := by
+  simp only [Equivalence.adjointifyη, Trans.trans, Iso.trans_hom, Iso.symm_hom,
+    Functor.isoWhiskerLeft_hom, Functor.isoWhiskerRight_hom]
+  infer_instance
+
+end Equivalence
 
 end CategoryTheory
