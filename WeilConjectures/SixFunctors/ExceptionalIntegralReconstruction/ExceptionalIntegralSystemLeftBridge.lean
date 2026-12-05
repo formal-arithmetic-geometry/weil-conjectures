@@ -7,6 +7,7 @@ module
 
 public import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.ExceptionalIntegralReconstructionInterfaces
 public import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.ExceptionalIntegralInverseImageBridge
+public import WeilConjectures.AlgebraicGeometry.Exceptional.ExceptionalSystemCanonicalShifts
 
 /-!
 # The proper/open system word as the system operations
@@ -308,13 +309,16 @@ theorem supportShift_isTriangulated (s : Systems l E c) (o : Operations l E) :
   exact Functor.isTriangulated_of_iso (supportComparison l E c s o)
 
 /-- The transport record of `s`, with the proper/open shift transported from the system
-operations. -/
+operations and the canonical shift `exceptionalSystemRightShift` on the exceptional functor,
+composed from the site and étale shifts. -/
 def leftTransport (s : Systems l E c) (o : Operations l E) :
     ExceptionalSystemTransport s.right s.siteX s.siteY s.siteZ s.properOpen s.comparison :=
-  ⟨{ s.transport.val with leftShift := supportShift l E c s o }, by
-    obtain ⟨h₁, h₂, h₃, h₄, h₅, h₆, _, h₈, h₉, h₁₀, h₁₁, h₁₂⟩ := s.transport.property
-    exact ⟨h₁, h₂, h₃, h₄, h₅, h₆, supportShift_isTriangulated l E c s o, h₈, h₉, h₁₀, h₁₁,
-      h₁₂⟩⟩
+  ⟨{ s.transport.val with
+      leftShift := supportShift l E c s o
+      rightShift := exceptionalSystemRightShift s.right s.siteX s.siteY }, by
+    obtain ⟨h₁, h₂, h₃, h₄, h₅, h₆, _, _, h₉, h₁₀, h₁₁, h₁₂⟩ := s.transport.property
+    exact ⟨h₁, h₂, h₃, h₄, h₅, h₆, supportShift_isTriangulated l E c s o,
+      exceptionalSystemRightShift_isTriangulated s.right s.siteX s.siteY, h₉, h₁₀, h₁₁, h₁₂⟩⟩
 
 /-- `systemLeftBridge` commutes with shifts, for the proper/open shift of `leftTransport`. -/
 theorem systemLeftBridge_commShift (s : Systems l E c) (o : Operations l E) :

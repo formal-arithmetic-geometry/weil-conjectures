@@ -14,6 +14,9 @@ import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.IntegralTow
 import WeilConjectures.SmoothPurity.Pur.PurReductionLimitShiftUnique
 import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.ExceptionalIntegralSystemLeftBridge
 import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.ExceptionalIntegralRealizationShift
+import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.ExceptionalIntegralRightCompositeShift
+import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.ExceptionalIntegralSupportShift
+import WeilConjectures.AlgebraicGeometry.Exceptional.ExceptionalSystemComparisonShift
 import WeilConjectures.SixFunctors.IntegralSystemRealization.IntegralSystemOperationModels
 import WeilConjectures.SixFunctors.IntegralSystemRealization.Reduction.IntegralReductionPullbackModel
 
@@ -341,7 +344,9 @@ theorem exceptionalIntegralRealizationCore (rX : Reconstruction l E X) (rY : Rec
     systemLeft := systemLeftBridge l E c { s with transport := leftTransport l E c s o } o
     systemLeft_normalization := sorry
     systemLeftShift := systemLeftBridge_commShift l E c s o
-    rightCompositeShift := sorry
+    rightCompositeShift := rightComposite_commShift l E c rX rY s o _ (by
+      rw [supportShift_eq]
+      exact exceptionalSystemOriginComparison_commShift s.comparison)
     realizationShift := by
       let := integralLeftShift l E c rX rY { s with transport := leftTransport l E c s o }
         (a.withTransport l E c s (leftTransport l E c s o))

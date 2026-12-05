@@ -6,7 +6,6 @@ Authors: Bin Wu
 module
 
 public import WeilConjectures.SixFunctors.ExceptionalIntegralScalar.TransportCoreData.ExceptionalRingTransportCoreData
-import WeilConjectures.SixFunctors.ExceptionalIntegralScalar.ExceptionalRingTransportCoreLawsSystemSupport
 import WeilConjectures.SixFunctors.ExceptionalIntegralScalar.ExceptionalRingTransportCoreLawsSystemAdjunction
 import WeilConjectures.SixFunctors.ExceptionalIntegralScalar.ExceptionalRingTransportCoreLawsSystemReduction
 
@@ -82,14 +81,12 @@ theorem exists_exceptional_transport_core_system_laws
         IntegralSystemRealization.Operations.shriek l E.carrier (d.operations E) c.i ⋙
           IntegralSystemRealization.Operations.push l E.carrier (d.operations E) c.g) :
     Nonempty (TransportCoreSystemLaws l Ω D hl c operation left d) := by
-  obtain ⟨hsupport⟩ := exists_exceptional_transport_core_system_support_law
-    l Ω D hl f c operation left d hs
   obtain ⟨ha⟩ := exists_exceptional_transport_core_system_adjunction_law
     l Ω D hl f c operation left d
   obtain ⟨hrF, hrG⟩ := exists_exceptional_transport_core_system_reduction_laws
     l Ω D hl f c operation left d
   exact ⟨{
-    support := hsupport
+    support := hs
     adjunction_eq := ha
     reductionF_eq := hrF
     reductionG_eq := hrG }⟩
