@@ -191,8 +191,8 @@ def directLevelUnderlying (n : ℕ) (Y : normalizedDVRModules l E T n) :
   Iso.refl _
 
 open SheafOfModules in
-/-- The level counit, built as the set-theoretic counit of the geometric inverse image,
-which is linear once the coefficient sections match. -/
+/-- When the coefficient sections match, the counit of the geometric inverse image, composed
+with the module comparison of `P.lift n`, is the underlying map of a morphism of modules. -/
 theorem levelCounit_exists (n : ℕ)
     (P : ExceptionalProOrdinaryImage (integralExceptionalIntegers l E)
       (integralExceptionalUniformizer l E) g)

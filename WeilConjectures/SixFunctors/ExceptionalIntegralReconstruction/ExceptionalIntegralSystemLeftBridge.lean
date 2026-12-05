@@ -141,17 +141,6 @@ section Shifts
 
 attribute [local instance] coordinateShift coordinateInverseShift
 
-/-- The localized isomorphism of a natural isomorphism of exact functors commutes with shifts. -/
-instance mapDerivedCategoryNatIso_commShift {C D : Type*} [Category C] [Category D]
-    [Abelian C] [Abelian D] [HasDerivedCategory C] [HasDerivedCategory D]
-    {F G : C ⥤ D} [F.Additive] [G.Additive]
-    [PreservesFiniteLimits F] [PreservesFiniteColimits F]
-    [PreservesFiniteLimits G] [PreservesFiniteColimits G] (e : F ≅ G) :
-    NatTrans.CommShift (Functor.mapDerivedCategoryNatIso e).hom ℤ := by
-  apply +allowSynthFailures NatTrans.CommShift.liftNatTrans
-  exact (inferInstance : NatTrans.CommShift (Functor.whiskerRight
-    (NatTrans.mapHomologicalComplex e.hom (.up ℤ)) DerivedCategory.Q) ℤ)
-
 /-- Adjointifying the unit of an equivalence preserves compatibility with shifts. -/
 theorem adjointifyη_commShift {C D : Type*} [Category C] [Category D] [HasShift C ℤ]
     [HasShift D ℤ] (F : C ⥤ D) (G : D ⥤ C) [F.CommShift ℤ] [G.CommShift ℤ]

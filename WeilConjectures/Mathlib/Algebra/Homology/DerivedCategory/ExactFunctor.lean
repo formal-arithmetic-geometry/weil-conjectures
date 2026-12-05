@@ -1638,3 +1638,31 @@ lemma mapDerivedCategory_sum {F G : C₁ ⥤ C₂} [F.Additive] [G.Additive]
       simp [mapDerivedCategory_app_Q_obj, this, Preadditive.sum_comp, Preadditive.comp_sum]
 
 end CategoryTheory.NatTrans
+
+namespace CategoryTheory.Functor
+
+open Limits
+
+variable {C₁ C₂ : Type*} [Category* C₁] [Category* C₂] [Abelian C₁] [Abelian C₂]
+  [HasDerivedCategory C₁] [HasDerivedCategory C₂]
+
+/-- The derived isomorphism of an isomorphism of exact functors is the derived
+natural transformation of its forward map. -/
+lemma mapDerivedCategoryNatIso_hom_eq {F G : C₁ ⥤ C₂} [F.Additive] [G.Additive]
+    [PreservesFiniteLimits F] [PreservesFiniteColimits F]
+    [PreservesFiniteLimits G] [PreservesFiniteColimits G] (e : F ≅ G) :
+    (mapDerivedCategoryNatIso e).hom = NatTrans.mapDerivedCategory e.hom := by
+  refine Localization.natTrans_ext DerivedCategory.Q
+    (HomologicalComplex.quasiIso C₁ (.up ℤ)) (fun K ↦ ?_)
+  rw [NatTrans.mapDerivedCategory_app_Q_obj,
+    ← cancel_mono (G.mapDerivedCategoryFactors.hom.app K), mapDerivedCategoryNatIso_fac]
+  simp
+
+instance mapDerivedCategoryNatIso_commShift {F G : C₁ ⥤ C₂} [F.Additive] [G.Additive]
+    [PreservesFiniteLimits F] [PreservesFiniteColimits F]
+    [PreservesFiniteLimits G] [PreservesFiniteColimits G] (e : F ≅ G) :
+    NatTrans.CommShift (mapDerivedCategoryNatIso e).hom ℤ := by
+  rw [mapDerivedCategoryNatIso_hom_eq]
+  infer_instance
+
+end CategoryTheory.Functor

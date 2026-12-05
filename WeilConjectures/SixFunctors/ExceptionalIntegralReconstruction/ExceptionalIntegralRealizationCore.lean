@@ -66,8 +66,8 @@ attribute [local instance] integralTriangulated systemLeftShift systemRightShift
 
 /-- Inverse invertible unit components are natural. -/
 private theorem inv_unit_naturality {C₁ C₂ : Type*} [Category* C₁] [Category* C₂]
-    {L : C₁ ⥤ C₂} {R : C₂ ⥤ C₁} (adj : L ⊣ R) {A B : C₁} (g : A ⟶ B) [IsIso (adj.unit.app A)]
-    [IsIso (adj.unit.app B)] :
+    {L : C₁ ⥤ C₂} {R : C₂ ⥤ C₁} (adj : L ⊣ R) {A B : C₁} (g : A ⟶ B)
+    [IsIso (adj.unit.app A)] [IsIso (adj.unit.app B)] :
     inv (adj.unit.app A) ≫ g = R.map (L.map g) ≫ inv (adj.unit.app B) := by
   rw [IsIso.inv_comp_eq, ← Category.assoc, ← Functor.comp_map, ← adj.unit.naturality g,
     Functor.id_map, Category.assoc, IsIso.hom_inv_id, Category.comp_id]

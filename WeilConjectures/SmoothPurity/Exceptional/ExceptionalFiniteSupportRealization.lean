@@ -5,7 +5,6 @@ Authors: Bin Wu
 -/
 module
 public import WeilConjectures.SmoothPurity.Exceptional.ExceptionalFiniteRealization
-public import WeilConjectures.SmoothPurity.Exceptional.ExceptionalFiniteSupportProperComparison
 import WeilConjectures.CategoryTheory.SixFunctors.MateIsoAlongEquivalences
 import WeilConjectures.CategoryTheory.InverseMateEquivalence
 /-! # Compact-support realization of the actual finite adjunction
