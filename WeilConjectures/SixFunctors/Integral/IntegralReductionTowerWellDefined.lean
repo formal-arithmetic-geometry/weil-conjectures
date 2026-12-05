@@ -52,8 +52,6 @@ namespace WeilConjectures
 
 -- Avoid unfolding the inverse limit and the constructed maps when identifying interfaces.
 attribute [local irreducible] completedIntegralCoefficientSheafUnrestricted
-  integralReductionExistence
-  integralReductionDerivedExistence
   unrestrictedTowerUnit unrestrictedTowerTransition unrestrictedTowerResolutionIso
   unrestrictedTowerFiniteComparison unrestrictedTowerComparison
 

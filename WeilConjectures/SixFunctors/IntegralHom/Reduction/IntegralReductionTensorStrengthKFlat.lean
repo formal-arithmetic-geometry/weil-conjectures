@@ -1143,7 +1143,7 @@ variable (D : FiniteFieldDatum.{d}) (hl : l ≠ D.p)
 attribute [-instance] StrengthModel.fixedSmall StrengthModel.fixedSheafify
   StrengthModel.fixedLocallyBijective StrengthModel.fixedDerived
 
-attribute [local irreducible] integralReductionExistence integralReductionDerivedExistence
+attribute [local irreducible]
   constantSheaf
   completedIntegralCoefficientSheafUnrestricted HasDerivedCategory.standard
 

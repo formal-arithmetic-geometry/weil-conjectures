@@ -96,7 +96,7 @@ lemma boundedConstructibleUpperStarOfMap_map (g : Y.left ⟶ X.left)
   rfl
 
 omit [Fact (ringChar k₁).Prime] [Fact (ringChar k₂).Prime] [IsSeparated X.hom]
-  [IsSeparated Y.hom] in
+  [IsSeparated Y.hom] [Fact (ringChar k₁ ≠ ℓ)] [Fact (ringChar k₂ ≠ ℓ)] in
 /-- The tensor comparison of the derived pullback along a morphism of schemes on bounded
 constructible complexes is that of the ambient derived pullback. -/
 lemma μ_boundedConstructibleUpperStarOfMap (g : Y.left ⟶ X.left)
@@ -127,6 +127,8 @@ variable {ℓ : ℕ} [Fact ℓ.Prime] {k₁ k₁' k₂ k₂' : Type u} [Field k�
 omit [Fact (ringChar k₁).Prime] [Fact (ringChar k₁').Prime] [Fact (ringChar k₂).Prime]
   [Fact (ringChar k₂').Prime] [IsSeparated X.hom] [IsSeparated X'.hom] [IsSeparated Y.hom]
   [IsSeparated Y'.hom] in
+omit [Fact (ringChar k₁ ≠ ℓ)] [Fact (ringChar k₁' ≠ ℓ)] [Fact (ringChar k₂ ≠ ℓ)]
+  [Fact (ringChar k₂' ≠ ℓ)] in
 /-- The restriction `NearbyCyclesModel.liftExchange` to bounded constructible complexes of a
 monoidal transformation `α : Ψ_M ⋙ Lj'^* ⟶ Lj^* ⋙ Ψ_N`, along morphisms of schemes over possibly
 different fields, is monoidal. -/
@@ -322,7 +324,8 @@ lemma uncurry_genericSliceDualityMap
 
 omit [Fact (ringChar F).Prime] [IsSeparated X₁.hom] [IsSeparated X'.hom]
   [Fact (ringChar (FractionRing (PowerSeries K))).Prime] [IsSeparated (genericSliceBase x hb).hom]
-  [IsSeparated (baseChangeSpecial b (traitSlice x)).hom] in
+  [IsSeparated (baseChangeSpecial b (traitSlice x)).hom]
+  [Fact (ringChar F ≠ ℓ)] [Fact (ringChar (FractionRing (PowerSeries K)) ≠ ℓ)] in
 /-- **The slice exchange is monoidal**:
 `Ψ_{M''}(μ_{c^*}) ∘ μ_{M''} ∘ (α ⊗ α) = α ∘ p^*(μ_M) ∘ μ_{p^*}`. -/
 lemma genericSliceExchange_tensor (A B : Dᵇc(X₁.left)⟦Profinite.padicAlgClRingObj ℓ⟧) :
@@ -351,7 +354,8 @@ omit [Fact (ringChar F).Prime] [Fact (ringChar F ≠ ℓ)] [IsSepClosed k'] [Fac
   [LocallyOfFiniteType X'.hom] [QuasiCompact X'.hom] [IsSeparated X'.hom]
   [Fact (ringChar (FractionRing (PowerSeries K))).Prime]
   [IsSeparated (genericSliceBase x hb).hom]
-  [IsSeparated (baseChangeSpecial b (traitSlice x)).hom] in
+  [IsSeparated (baseChangeSpecial b (traitSlice x)).hom]
+  [Fact (ringChar (FractionRing (PowerSeries K)) ≠ ℓ)] in
 /-- **The action of a self-map of the generic slice model on nearby cycles is monoidal**:
 `μ_{M''} ∘ (ρ(ψ) ⊗ ρ(ψ)) = ρ(ψ) ∘ μ_{M''}`. -/
 lemma genericSliceSelfAction_tensor

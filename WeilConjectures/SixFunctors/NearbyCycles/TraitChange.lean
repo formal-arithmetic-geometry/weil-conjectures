@@ -253,13 +253,11 @@ variable {ℓ : ℕ} [Fact ℓ.Prime]
   [IsStrictlyHenselianLocalRing R₂] {ι : R₁ →+* R₂}
   {Ω₁ Ω₂ : Type u} [Field Ω₁] [IsAlgClosed Ω₁] [Field Ω₂] [IsAlgClosed Ω₂]
   {a₁ : R₁ →+* Ω₁} {a₂ : R₂ →+* Ω₂} {c : Ω₁ →+* Ω₂}
-  {κ₁ κ₂ : Type u} [Field κ₁] [IsSepClosed κ₁] [Field κ₂] [IsSepClosed κ₂]
+  {κ₁ κ₂ : Type u} [Field κ₁] [Field κ₂] [IsSepClosed κ₂]
   {b₁ : R₁ →+* κ₁} {b₂ : R₂ →+* κ₂}
   {X X' Y Y' : Scheme.{u}} {M : NearbyCyclesModel X X'} {N : NearbyCyclesModel Y Y'}
   {f : X ⟶ Y} {f' : X' ⟶ Y'}
 
--- `IsSepClosed κ₁` is unused but kept for the uniformity of the statement (see below)
-set_option linter.unusedSectionVars false in
 -- the special fibre of `N` over `κ₁` (`_hNi`) does not enter the base change morphism; it is
 -- kept, with `κ₁` separably closed, for the uniformity of the statement with
 -- `NearbyCyclesModel.Hom.isIso_pullbackExchange_app_of_isPullback_trait`

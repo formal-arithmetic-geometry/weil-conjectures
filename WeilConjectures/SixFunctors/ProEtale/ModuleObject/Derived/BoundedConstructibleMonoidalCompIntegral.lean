@@ -95,7 +95,7 @@ section Braided
 
 attribute [local instance] boundedConstructibleBraiding
 
-omit [Fact (ringChar k).Prime] [IsSeparated X.hom] in
+omit [Fact (ringChar k).Prime] [IsSeparated X.hom] [Fact (ringChar k ≠ ℓ)] in
 lemma boundedConstructible_braiding_hom_hom
     (K M : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E⟧) :
     (β_ K M).hom.hom =

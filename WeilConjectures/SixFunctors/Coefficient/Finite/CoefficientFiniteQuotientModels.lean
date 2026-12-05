@@ -93,10 +93,8 @@ noncomputable def coefficientFiniteQuotient {m n : ℕ} (h : n ≤ m) :
       naturality := fun {_ _} f ↦ (forget₂ CommRingCat RingCat).map_injective
         ((normalizedDVRQuotient l E W h).hom.naturality f) }
 
--- Kept as a `def`: downstream files mark it `attribute [local irreducible]`.
-set_option linter.defProp false in
 /-- The recorded universal change-of-rings witness, now for B_m → B_n. -/
-noncomputable def coefficientFiniteQuotientExistence {m n : ℕ} (h : n ≤ m) :
+theorem coefficientFiniteQuotientExistence {m n : ℕ} (h : n ≤ m) :
     ∃ (F : normalizedDVRModules l E W m ⥤ normalizedDVRModules l E W n)
       (hobj : ∀ M : normalizedDVRModules l E W m,
         F.obj M = SheafOfModules.changeOfRings (coefficientFiniteQuotient l E W h) M)
@@ -126,7 +124,6 @@ noncomputable def coefficientFiniteQuotientExistence {m n : ℕ} (h : n ≤ m) :
   SheafOfModules.derivedChangeOfRingsIndependentCoefficients
     (J := Scheme.ProEt.topology W) (coefficientFiniteQuotient l E W h)
 
-attribute [local irreducible] coefficientFiniteQuotientExistence
 
 /-- Ordinary extension along the actual finite quotient, with tensor objects and maps fixed. -/
 noncomputable def coefficientFiniteQuotientExtension {m n : ℕ} (h : n ≤ m) :
@@ -145,10 +142,8 @@ noncomputable instance coefficientFiniteQuotientExtensionAdditive {m n : ℕ} (h
     (coefficientFiniteQuotientExtension l E W h).Additive :=
   (coefficientFiniteQuotientExistence l E W h).choose_spec.choose_spec.choose_spec.choose
 
--- Kept as a `def`: downstream files mark it `attribute [local irreducible]`.
-set_option linter.defProp false in
 /-- The universal derived pair for the actual finite quotient. -/
-noncomputable def coefficientFiniteQuotientDerivedExistence {m n : ℕ} (h : n ≤ m) :
+theorem coefficientFiniteQuotientDerivedExistence {m n : ℕ} (h : n ≤ m) :
     ∃ (LF : normalizedDVRDerived l E W m ⥤ normalizedDVRDerived l E W n)
       (ε : DerivedCategory.Qh ⋙ LF ⟶
         (coefficientFiniteQuotientExtension l E W h).mapHomotopyCategory (.up ℤ) ⋙
@@ -162,7 +157,6 @@ noncomputable def coefficientFiniteQuotientDerivedExistence {m n : ℕ} (h : n �
             IsIso (ε.app ((HomotopyCategory.quotient _ (.up ℤ)).obj P)) :=
   (coefficientFiniteQuotientExistence l E W h).choose_spec.choose_spec.choose_spec.choose_spec.2.2
 
-attribute [local irreducible] coefficientFiniteQuotientDerivedExistence
 
 /-- Derived scalar extension B_m → B_n from the recorded change-of-rings construction. -/
 noncomputable def coefficientFiniteQuotientDerived {m n : ℕ} (h : n ≤ m) :

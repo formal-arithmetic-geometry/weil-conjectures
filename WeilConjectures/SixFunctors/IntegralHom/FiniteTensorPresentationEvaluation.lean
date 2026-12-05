@@ -104,6 +104,7 @@ variable
       (AlgebraicGeometry.Scheme.ProEt.topology Y) R S)
 
 -- Keep the representative calculation separate from construction of the adjunction.
+omit [EssentiallySmall.{t + 1} Y.ProEt] in
 private theorem evaluation_for_adj
     (S : CoefficientClosedStructure
       (derivedInternalHomOfUniverses.{t + 1, t, u, (max u (t + 1)) + 1}

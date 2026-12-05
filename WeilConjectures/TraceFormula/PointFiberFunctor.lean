@@ -313,7 +313,7 @@ lemma boundedFiniteCohomology_pointFiberFunctor_obj
     (B.prop_of_iso (pointFiberFunctorUnitIso ℓ k).symm
       (DerivedCategory.boundedFiniteCohomology_singleFunctor _)) n)
 
-omit [Fact (ringChar k).Prime] in
+omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] in
 /-- Every bounded complex of `ℚ̄_ℓ`-vector spaces with finite-dimensional cohomology is in the
 essential image of `Fib_s`: it is a finite direct sum of shifts of `ℚ̄_ℓ[0] = Fib_s(ℚ̲̄_ℓ,s)`. -/
 lemma exists_pointFiberFunctor_obj_iso

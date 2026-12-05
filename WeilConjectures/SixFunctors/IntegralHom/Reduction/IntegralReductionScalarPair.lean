@@ -27,7 +27,7 @@ attribute [-instance] CategoryTheory.GrothendieckTopology.hasSheafify_of_essenti
 universe d t u
 open CategoryTheory CategoryTheory.Limits SheafOfModules
 namespace WeilConjectures.IntegralHom
-attribute [local irreducible] integralReductionExistence integralReductionDerivedExistence
+attribute [local irreducible]
   HasDerivedCategory.standard
   completedIntegralCoefficientSheafUnrestricted constantSheaf
 

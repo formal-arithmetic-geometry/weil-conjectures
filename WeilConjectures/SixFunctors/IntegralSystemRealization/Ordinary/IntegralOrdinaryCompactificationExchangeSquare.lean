@@ -304,10 +304,7 @@ private theorem ringedCompactificationMap
       (a.ringedOpenComparisons.beta x cf'.i cf.i z wi hi) := by
   rfl
 
--- Infer this proposition from the categorical application. An explicit normalized
--- type forces conversion through the chosen derived categories.
-set_option linter.defProp false in
-@[irreducible] private def compactificationProperRaw
+private theorem compactificationProperRaw
     (o : Operations l E) (a : AmbientModels l E o)
     {B : Scheme.{u}} {U V U' V' : Over B}
     (f : U ⟶ V) (f' : U' ⟶ V') (cf : Compactification f.left)
@@ -315,7 +312,21 @@ set_option linter.defProp false in
     (_wi : x.left ≫ cf.i = cf'.i ≫ z) (wp : z ≫ cf.g = cf'.g ≫ y.left)
     (_hi : IsPullback x.left cf'.i cf.i z)
     (L : Integral l E U.left) (M : System l E U.left)
-    (q : (calculus l E U.left).reduction.obj L ⟶ M) :=
+    (q : (calculus l E U.left).reduction.obj L ⟶ M) :
+    type_of% (
+      let qJ := GeneratorReduction.inverseOrZero
+        ((a.realizationModel.openReduction l E cf.i).app L) ≫
+          (Operations.shriek l E o cf.i).map q
+      matePastingNaturalSquare
+        (ringedAdj l E cf.g) (ringedAdj l E cf'.g)
+        (o.direct cf.g).adj (o.direct cf'.g).adj
+        (a.realizationModel.reductionPull cf.g) (a.realizationModel.reductionPull cf'.g)
+        (a.realizationModel.reductionPull y.left).hom
+        (a.realizationModel.reductionPull z).hom
+        (TwoSquare.mk _ _ _ _ (ringedSquare l E z cf'.g cf.g y.left wp).hom)
+        (TwoSquare.mk _ _ _ _ (a.compositors.square l E z cf'.g cf.g y.left wp).hom)
+        (properPullCoeff l E o a z cf'.g cf.g y.left wp)
+        ((ringedOpen l E cf.i).obj L) qJ) :=
   let qJ := GeneratorReduction.inverseOrZero
     ((a.realizationModel.openReduction l E cf.i).app L) ≫
       (Operations.shriek l E o cf.i).map q
@@ -330,9 +341,7 @@ set_option linter.defProp false in
     (properPullCoeff l E o a z cf'.g cf.g y.left wp)
     ((ringedOpen l E cf.i).obj L) qJ
 
--- Kept as `def`: its type is inferred from the application, as for the one above.
-set_option linter.defProp false in
-@[irreducible] private def compactificationRaw
+private theorem compactificationRaw
     (o : Operations l E) (a : AmbientModels l E o)
     {B : Scheme.{u}} {U V U' V' : Over B}
     (f : U ⟶ V) (f' : U' ⟶ V') (cf : Compactification f.left)
@@ -340,7 +349,32 @@ set_option linter.defProp false in
     (wi : x.left ≫ cf.i = cf'.i ≫ z) (wp : z ≫ cf.g = cf'.g ≫ y.left)
     (hi : IsPullback x.left cf'.i cf.i z)
     (L : Integral l E U.left) (M : System l E U.left)
-    (q : (calculus l E U.left).reduction.obj L ⟶ M) :=
+    (q : (calculus l E U.left).reduction.obj L ⟶ M) :
+    type_of% (
+      let qJ := GeneratorReduction.inverseOrZero
+        ((a.realizationModel.openReduction l E cf.i).app L) ≫
+          (Operations.shriek l E o cf.i).map q
+      compactCompositeSquare
+        (AX := nativeIntegral l E U.left) (AB := nativeIntegral l E cf.Z)
+        (AY := nativeIntegral l E V.left) (AX' := nativeIntegral l E U'.left)
+        (AB' := nativeIntegral l E cf'.Z) (AY' := nativeIntegral l E V'.left)
+        (BX := nativeSystem l E U.left) (BB := nativeSystem l E cf.Z)
+        (BY := nativeSystem l E V.left) (BX' := nativeSystem l E U'.left)
+        (BB' := nativeSystem l E cf'.Z) (BY' := nativeSystem l E V'.left)
+        (s := (a.realizationModel.reductionPull y.left).hom.app
+          ((ringedPush l E cf.g).obj ((ringedOpen l E cf.i).obj L)) ≫
+          (pull l E y.left).map
+            ((ordinaryPushReduction l E o a.realizationModel cf.g).app
+              ((ringedOpen l E cf.i).obj L) ≫ (Operations.push l E o cf.g).map qJ))
+        (q₀ := (a.realizationModel.reductionPull z).hom.app ((ringedOpen l E cf.i).obj L) ≫
+          (pull l E z).map qJ)
+        (q₁ := GeneratorReduction.inverseOrZero ((a.realizationModel.openReduction l E cf'.i).app
+          ((ringedPull l E x.left).obj L)) ≫ (Operations.shriek l E o cf'.i).map
+            ((a.realizationModel.reductionPull x.left).hom.app L ≫ (pull l E x.left).map q))
+        (L := L) (M := M)
+        (ordinaryPushReduction l E o a.realizationModel cf'.g)
+        (ringedCompactificationMap l E o a cf cf' x.left y.left z wi wp hi)
+        (compactificationMap l E o a cf cf' x.left y.left z wi wp hi)) :=
   let qJ := GeneratorReduction.inverseOrZero
     ((a.realizationModel.openReduction l E cf.i).app L) ≫
       (Operations.shriek l E o cf.i).map q

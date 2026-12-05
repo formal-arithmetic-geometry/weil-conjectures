@@ -63,6 +63,7 @@ noncomputable def shiftUnitTensorShiftUnitIsoPoint (a b : ℤ) (h : a + b = 0) :
       (shiftFunctor _ _).mapIso (λ_ U) ≪≫
       eqToIso (by rw [h]) ≪≫ (shiftFunctorZero _ ℤ).app U)
 
+omit [Fact (ringChar k ≠ ℓ)] in
 /-- The shifts `𝟙⟦n⟧` of the unit of `Dᵇc(s)⟦ℚ̲̄_ℓ⟧` are dualizable: they are invertible, with
 inverse `𝟙⟦-n⟧`. -/
 theorem isDualizable_shift_unit_point (n : ℤ) :

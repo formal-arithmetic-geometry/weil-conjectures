@@ -168,8 +168,7 @@ private theorem associator_formula {E L M : Index l (PadicAlgCl l)} (h : E ≤ L
       (CompletedLineTensor.intrinsic_complete l _ X K))), map_chi_cancel]
   rfl
 
-variable [IsCommMonObj (abRing l X)] [(sections l X).Additive]
-  [PreservesFiniteLimits (sections l X)] [PreservesFiniteColimits (sections l X)]
+variable [IsCommMonObj (abRing l X)]
 
 private theorem tower_aux (C : CoefficientSystem l X) {E L M : Index l (PadicAlgCl l)}
     (h : E ≤ L) (k : L ≤ M)
