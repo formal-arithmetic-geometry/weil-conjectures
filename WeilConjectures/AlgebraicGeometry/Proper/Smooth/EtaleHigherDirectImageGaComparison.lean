@@ -41,13 +41,6 @@ namespace AlgebraicGeometry
 
 namespace Scheme
 
-/-- The Frobenius `x ↦ xᵖ`, additive in a commutative ring in which the prime `p` vanishes. -/
-noncomputable def _root_.powAddHomOfNatCastEqZero {R : Type*} [CommRing R] (p : ℕ)
-    [hp : Fact p.Prime] (h : (p : R) = 0) : R →+ R where
-  toFun x := x ^ p
-  map_zero' := zero_pow hp.out.ne_zero
-  map_add' := add_pow_prime_of_natCast_eq_zero p h
-
 /-- The **Frobenius** `x ↦ xᵖ` of `𝔾ₐ` on the small étale site of a scheme `X` with `p = 0` in
 `Γ(X, 𝒪)`. -/
 noncomputable def gaFrobenius (X : Scheme.{u}) (p : ℕ) [Fact p.Prime] (hp : (p : Γ(X, ⊤)) = 0) :

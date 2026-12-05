@@ -66,6 +66,12 @@ lemma add_pow_prime_of_natCast_eq_zero (h : (p : R) = 0) (x y : R) :
   have : CharP R p := (CharP.charP_iff_prime_eq_zero hp.out).2 h
   exact add_pow_char x y p
 
+/-- The Frobenius `x ↦ xᵖ`, additive in a ring in which the prime `p` vanishes. -/
+noncomputable def powAddHomOfNatCastEqZero (h : (p : R) = 0) : R →+ R where
+  toFun x := x ^ p
+  map_zero' := zero_pow hp.out.ne_zero
+  map_add' := add_pow_prime_of_natCast_eq_zero p h
+
 /-- The Artin–Schreier map `x ↦ xᵖ - x`, additive in a ring in which `p = 0`. -/
 noncomputable def artinSchreierAddHom (h : (p : R) = 0) : R →+ R where
   toFun x := x ^ p - x
