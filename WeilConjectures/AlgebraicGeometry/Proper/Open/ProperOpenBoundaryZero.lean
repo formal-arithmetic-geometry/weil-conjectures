@@ -20,6 +20,8 @@ import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.Open.OpenExtens
 import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.Finite.FiniteProperBaseChange
 import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.Integral.IntegralProperBaseChange
 import WeilConjectures.SixFunctors.ProEtale.ModuleObject.BaseChangeTheorems.Proper
+import WeilConjectures.SixFunctors.ProEtale.ModuleObject.BaseChangeTheorems.ProperNoetherianBase
+import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.ProperPadicSubfield
 import WeilConjectures.SixFunctors.ProEtale.ModuleObject.ChangeOfCoefficients
 import WeilConjectures.AlgebraicGeometry.Condensed.CondensedCoefficientIsoConstructible
 import WeilConjectures.AlgebraicGeometry.ProEtaleModuleConstructiblePullback
@@ -148,6 +150,69 @@ private theorem boundaryVanishing_transport
     exact e₁ ≪≫ e₂
   exact IsZero.of_full_of_faithful_of_isZero (T Z) _ hout
 
+/-- A natural transformation transports vanishing at an isomorphic component. -/
+private theorem isZero_source_of_natTrans_app
+    {A B C D : Type*} [Category A] [Category B] [Category C] [Category D]
+    {F : A ⥤ B} {G : B ⥤ D} {F' : A ⥤ C} {G' : C ⥤ D}
+    (β : F ⋙ G ⟶ F' ⋙ G') (K : A) (hβ : IsIso (β.app K))
+    (hz : IsZero (G'.obj (F'.obj K))) : IsZero (G.obj (F.obj K)) :=
+  hz.of_iso (@asIso _ _ _ _ (β.app K) hβ)
+
+/-- Boundary vanishing with a finite intermediate p-adic field as coefficient ring. -/
+private theorem boundaryVanishing_continuousMapRingObj
+    (ℓ : ℕ) [Fact ℓ.Prime]
+    (k : Type u) [Field k] [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)]
+    {W Ybar Z : Over (Spec (.of k))}
+    [LocallyOfFiniteType W.hom] [QuasiCompact W.hom] [IsSeparated W.hom]
+    [LocallyOfFiniteType Ybar.hom] [QuasiCompact Ybar.hom] [IsSeparated Ybar.hom]
+    [LocallyOfFiniteType Z.hom] [QuasiCompact Z.hom] [IsSeparated Z.hom]
+    (r : W ⟶ Ybar) [IsProper r.left] (c : Z ⟶ Ybar)
+    (E : PadicAlgCl.FiniteIntermediateField ℓ) :
+    BoundaryVanishing (Profinite.continuousMapRingObj E) r.left c.left := by
+  let sq : CommSq (pullback.fst r.left c.left) (pullback.snd r.left c.left)
+      r.left c.left := ⟨pullback.condition⟩
+  have hsq : IsPullback (pullback.fst r.left c.left) (pullback.snd r.left c.left)
+      r.left c.left :=
+    IsPullback.of_hasPullback r.left c.left
+  have : IsNoetherian Ybar.left := isNoetherian_of_locallyOfFiniteType Ybar.hom
+  have : IsNoetherian Z.left := isNoetherian_of_locallyOfFiniteType Z.hom
+  unfold BoundaryVanishing
+  intro K hK hz
+  have hβ : IsIso ((baseChangeMap (Profinite.continuousMapRingObj E) sq).app K.obj) :=
+    isIso_baseChangeMap_app_padicSubfield_of_isProper ℓ
+      Ybar.hom Z.hom sq hsq E K.obj hK
+  have hzpush := (lowerStar (Profinite.continuousMapRingObj E)
+    (pullback.snd r.left c.left)).isZero_rightDerivedFunctor_obj hz
+  exact isZero_source_of_natTrans_app
+    (baseChangeMap (Profinite.continuousMapRingObj E) sq) K.obj hβ hzpush
+
+/-- Boundary vanishing with the p-adic algebraic closure as coefficient ring. -/
+private theorem boundaryVanishing_padicAlgClRingObj
+    (ℓ : ℕ) [Fact ℓ.Prime]
+    (k : Type u) [Field k] [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)]
+    {W Ybar Z : Over (Spec (.of k))}
+    [LocallyOfFiniteType W.hom] [QuasiCompact W.hom] [IsSeparated W.hom]
+    [LocallyOfFiniteType Ybar.hom] [QuasiCompact Ybar.hom] [IsSeparated Ybar.hom]
+    [LocallyOfFiniteType Z.hom] [QuasiCompact Z.hom] [IsSeparated Z.hom]
+    (r : W ⟶ Ybar) [IsProper r.left] (c : Z ⟶ Ybar) :
+    BoundaryVanishing (Profinite.padicAlgClRingObj ℓ) r.left c.left := by
+  let sq : CommSq (pullback.fst r.left c.left) (pullback.snd r.left c.left)
+      r.left c.left := ⟨pullback.condition⟩
+  have hsq : IsPullback (pullback.fst r.left c.left) (pullback.snd r.left c.left)
+      r.left c.left :=
+    IsPullback.of_hasPullback r.left c.left
+  have : IsNoetherian Ybar.left := isNoetherian_of_locallyOfFiniteType Ybar.hom
+  have : IsNoetherian Z.left := isNoetherian_of_locallyOfFiniteType Z.hom
+  unfold BoundaryVanishing
+  intro K hK hz
+  have hβ : IsIso ((baseChangeMap (Profinite.padicAlgClRingObj ℓ) sq).app K.obj) :=
+    isIso_baseChangeMap_app_padicAlgCl_of_isProper ℓ
+      Ybar.hom Z.hom sq hsq K.obj hK
+  have hzpush := (lowerStar (Profinite.padicAlgClRingObj ℓ)
+    (pullback.snd r.left c.left)).isZero_rightDerivedFunctor_obj hz
+  exact isZero_source_of_natTrans_app
+    (baseChangeMap (Profinite.padicAlgClRingObj ℓ) sq) K.obj hβ hzpush
+
 private theorem boundaryVanishing_rational
     (ℓ : ℕ) [Fact ℓ.Prime]
     (k : Type u) [Field k] [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)]
@@ -162,42 +227,11 @@ private theorem boundaryVanishing_rational
       R = Mon.mk (Profinite.continuousMapRingObj E)) ∨
         R = Mon.mk (Profinite.padicAlgClRingObj ℓ)) :
     BoundaryVanishing R.X r.left c.left := by
-  unfold BoundaryVanishing
-  intro K hK hz
-  let T : Over (Spec (.of k)) := Over.mk (pullback.fst r.left c.left ≫ W.hom)
-  let a : T ⟶ W := Over.homMk (pullback.fst r.left c.left) rfl
-  let b : T ⟶ Z := Over.homMk (pullback.snd r.left c.left)
-    (by
-      change _ = pullback.fst r.left c.left ≫ W.hom
-      rw [← Over.w r, ← Over.w c, pullback.condition_assoc])
-  have : LocallyOfFiniteType T.hom := by
-    dsimp [T]
-    infer_instance
-  have : QuasiCompact T.hom := by
-    dsimp [T]
-    infer_instance
-  have : IsSeparated T.hom := by
-    dsimp [T]
-    infer_instance
-  have sq : IsPullback a b r c := by
-    apply IsPullback.of_map (Over.forget (Spec (.of k)))
-      (by ext; exact pullback.condition)
-    exact IsPullback.of_hasPullback r.left c.left
   rcases hR with ⟨E, hE⟩ | hQ
   · subst R
-    let := isIso_boundedConstructibleBaseChange_of_isProper ℓ E sq
-    let β := (ContinuousMapRingObj.boundedConstructibleBaseChange ℓ E
-      sq.toCommSq).app ⟨K.obj, hK⟩
-    have : IsIso β := inferInstance
-    exact ((lowerStar (Profinite.continuousMapRingObj E) b.left).isZero_rightDerivedFunctor_obj
-      hz).of_iso ((ObjectProperty.ι _).mapIso (asIso β))
+    exact boundaryVanishing_continuousMapRingObj ℓ k r c E
   · subst R
-    let := isIso_boundedConstructibleBaseChange_of_isProper_padicAlgCl ℓ sq
-    let β := (boundedConstructibleBaseChange ℓ
-      sq.toCommSq).app ⟨K.obj, hK⟩
-    have : IsIso β := inferInstance
-    exact ((lowerStar (Profinite.padicAlgClRingObj ℓ) b.left).isZero_rightDerivedFunctor_obj
-      hz).of_iso ((ObjectProperty.ι _).mapIso (asIso β))
+    exact boundaryVanishing_padicAlgClRingObj ℓ k r c
 
 private theorem field_model (ℓ : ℕ) [Fact ℓ.Prime]
     (E : Type) [NormedField E] [NormedAlgebra ℚ_[ℓ] E]
