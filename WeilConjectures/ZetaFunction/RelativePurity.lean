@@ -75,7 +75,7 @@ namespace AlgebraicGeometry
 
 namespace ProEtale
 
-variable {l : ℕ} [Fact l.Prime] {K : Type u} [Field K] [IsAlgClosed K] {X Y : Scheme.{u}}
+variable {l : ℕ} [Fact l.Prime] {K : Type u} [Field K] {X Y : Scheme.{u}}
 
 /-- **Local constancy over a point.** Over an algebraically closed field `K` of characteristic
 `≠ ℓ`, the higher direct images of a lisse `ℓ`-adic sheaf along any quasi-compact quasi-separated

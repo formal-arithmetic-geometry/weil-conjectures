@@ -117,7 +117,7 @@ private lemma comp_map_autAction_aux
   exact hyp K.obj
 
 omit [Fact (ringChar k).Prime] [Fact (ringChar k').Prime] [IsSeparated X.hom]
-  [IsSeparated X'.hom] in
+  [IsSeparated X'.hom] [Fact (ringChar k ≠ ℓ)] [Fact (ringChar k' ≠ ℓ)] in
 /-- The action of a self-map on bounded constructible complexes fixes the specialization unit if
 the ambient one does. -/
 private lemma unit_comp_autAction_aux
@@ -154,7 +154,7 @@ lemma Hom.boundedConstructiblePushforwardExchange_app_comp_map_autAction
     _ (fun K ↦ by rw [Hom.boundedConstructibleAutAction_app, ObjectProperty.homMk_hom]) E
 
 omit [Fact (ringChar k).Prime] [Fact (ringChar k').Prime] [IsSeparated X.hom]
-  [IsSeparated X'.hom] in
+  [IsSeparated X'.hom] [Fact (ringChar k ≠ ℓ)] [Fact (ringChar k' ≠ ℓ)] in
 /-- **The action of a self-map fixes the bounded constructible specialization unit**
 (`NearbyCyclesModel.Hom.unit_comp_autAction`). -/
 lemma Hom.boundedConstructibleUnit_comp_autAction (s : M.Hom M (𝟙 _) (𝟙 _))

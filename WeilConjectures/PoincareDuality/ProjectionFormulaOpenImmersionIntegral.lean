@@ -149,7 +149,7 @@ lemma ι_map_boundedConstructibleLowerStar_map {A A' : Dᵇc(Z.left)⟦𝐎⟧} 
 
 end LowerStar
 
-omit [Fact (ringChar k).Prime] in
+omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] in
 /-- The inclusion of bounded constructible `𝒪_E`-complexes into the derived category commutes with
 left whiskering. -/
 lemma boundedConstructible_ι_map_whiskerLeft {W : Over (Spec (.of k))} [LocallyOfFiniteType W.hom]

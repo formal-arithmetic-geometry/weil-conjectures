@@ -190,10 +190,8 @@ lemma projective_constantSheaf_spec (Λ : Type (u + 1)) [CommRing Λ] (k : Type 
 section AbelianVariety
 
 variable (Λ : Type (u + 1)) [Field Λ] {k : Type u} [Field k] [IsAlgClosed k]
-  (E : Over (Spec (.of k))) [GrpObj E] [IsAbelianVariety E]
+  (E : Over (Spec (.of k))) [IsAbelianVariety E]
 
--- the group structure `[GrpObj E]` is part of the statement but is not needed in the proof
-set_option linter.unusedSectionVars false in
 /-- The evaluation functor of the counterexample: for an elliptic curve (more generally an abelian
 variety of positive dimension) `E` over an algebraically closed field `k` and a field `Λ`, there is
 an exact functor `U` from pro-étale sheaves of `Λ`-modules on `E` to `Λ`-linear representations of

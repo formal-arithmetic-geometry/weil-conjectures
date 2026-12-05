@@ -40,8 +40,7 @@ variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
   (L : Type u) [Field L] [Algebra ℚ_[l] L] [FiniteDimensional ℚ_[l] L]
   (ι : E →ₐ[ℚ_[l]] L) {X Y : Scheme.{t}} (g : X ⟶ Y) [IsIso g]
 
-attribute [local irreducible] integralScalarReductionWitness
-  completedIntegralCoefficientSheafUnrestricted
+attribute [local irreducible] completedIntegralCoefficientSheafUnrestricted
 
 private def rightModuleQuotient (n : ℕ) :
     completedOrdinaryScalarExtension l E L ι Y ⋙ inverseImageIntegralModules l L g ⟶

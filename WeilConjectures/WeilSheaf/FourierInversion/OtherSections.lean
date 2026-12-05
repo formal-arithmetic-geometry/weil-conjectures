@@ -5,8 +5,6 @@ Authors: Claude
 -/
 module
 
-public import WeilConjectures.WeilSheaf.AffineLineBundle
-public import WeilConjectures.WeilSheaf.AffineLineSmoothAdjunction
 import WeilConjectures.WeilSheaf.SmoothPurityThomFromTate
 public import WeilConjectures.WeilSheaf.FourierInversion.Defs
 public import WeilConjectures.WeilSheaf.Localization
@@ -21,8 +19,7 @@ Statements from other parts of the theory (the projection formula, the open–cl
 the Thom isomorphism for Weil complexes) used in the proof of Fourier inversion.
 The projection formula is
 `AlgebraicGeometry.WeilComplex.derivedLowerShriekCompTensorLisseIso`; the Thom isomorphism is
-deduced from smooth purity via `WeilConjectures.WeilSheaf.AffineLineSmoothAdjunction`
-and the homotopy invariance of `WeilConjectures.WeilSheaf.AffineLineBundle`.
+`AlgebraicGeometry.WeilComplex.purity_nonempty_trivialLineThom`, deduced from absolute purity.
 
 ## Implementation details
 

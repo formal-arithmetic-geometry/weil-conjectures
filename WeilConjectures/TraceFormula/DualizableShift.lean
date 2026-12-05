@@ -47,6 +47,7 @@ noncomputable def boundedConstructibleShiftTensorShiftIso
       DerivedCategory.shiftTensorShiftIso _ (ι.obj A) (ι.obj B) a b ≪≫
       ((ι.commShiftIso (a + b)).app (A ⊗ B)).symm)
 
+omit [Fact (ringChar k ≠ ℓ)] in
 /-- The shifts `𝟙⟦n⟧` of the unit of `Dᵇc(X)⟦ℚ̲̄_ℓ⟧` are dualizable: they are invertible, with
 inverse `𝟙⟦-n⟧`. -/
 theorem isDualizable_shift_unit (n : ℤ) :
@@ -60,6 +61,7 @@ theorem isDualizable_shift_unit (n : ℤ) :
   exact isDualizable_of_tensorIso (e n (-n) (add_neg_cancel n)) (e (-n) n (neg_add_cancel n))
 
 variable {X} in
+omit [Fact (ringChar k ≠ ℓ)] in
 /-- The shifts of a dualizable object of `Dᵇc(X)⟦ℚ̲̄_ℓ⟧` are dualizable:
 `L⟦n⟧ ≅ L ⊗ 𝟙⟦n⟧`, a tensor product of dualizable objects. -/
 theorem IsDualizable.shift {L : Dᵇc(X.left)⟦Profinite.padicAlgClRingObj ℓ⟧}

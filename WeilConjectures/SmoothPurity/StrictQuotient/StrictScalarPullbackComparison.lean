@@ -22,7 +22,6 @@ set_option synthInstance.maxSize 4096
 attribute [-instance] CategoryTheory.GrothendieckTopology.hasSheafify_of_essentiallySmall
 attribute [-instance] WeilConjectures.sfAbSheafify WeilConjectures.sfAbBijective
 attribute [local irreducible] CategoryTheory.Functor.leftAdjoint
-  WeilConjectures.coefficientFiniteQuotientExistence
   WeilConjectures.coefficientFiniteQuotientExtension
   WeilConjectures.coefficientFiniteQuotientUnitSection
   WeilConjectures.normalizedDVRQuotient

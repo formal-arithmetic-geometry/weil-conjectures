@@ -21,7 +21,6 @@ import all WeilConjectures.SmoothPurity.StrictQuotient.StrictTensorOrdinaryAdjun
 set_option autoImplicit false
 set_option synthInstance.maxSize 4096
 attribute [local irreducible] CategoryTheory.Functor.leftAdjoint
-  WeilConjectures.coefficientFiniteQuotientExistence
   WeilConjectures.coefficientFiniteQuotientExtension
   WeilConjectures.coefficientFiniteQuotientUnitSection
   WeilConjectures.normalizedDVRQuotient

@@ -92,8 +92,7 @@ def boundedExtensionCompatibility :
 
 attribute [local instance] modulesLinear
 
--- Keep the section instances as hypotheses of this public statement.
-set_option linter.unusedSectionVars false in
+omit [FiniteDimensional ℚ_[l] E] in
 /-- Extension of scalars sends multiplication by `a ∈ O_E` to multiplication by `a ∈ E`. -/
 theorem extension_scalar (a : integers l E)
     (M : Mod (Sheaf (Scheme.ProEt.topology T) Ab.{u + 1}) (integralRing l E T)) :
@@ -168,8 +167,8 @@ private lemma map_scalar_identity_of_iso
   rw [e.hom.naturality, h]
   simp only [Linear.comp_smul, Linear.smul_comp, Category.id_comp, Category.comp_id]
 
--- Keep the section instances as hypotheses of this public statement.
-set_option linter.unusedSectionVars false in
+omit [(boundedConstructible (integralRing l E T)).IsTriangulated]
+  [(boundedConstructible (fieldRing l E T)).IsTriangulated] in
 /-- `boundedExtension` sends multiplication by `a ∈ O_E` to multiplication by `a ∈ E`. -/
 theorem boundedExtension_scalar (a : integers l E) (K : Integral l E T) :
     (boundedExtension l E T).map (a • 𝟙 K) =

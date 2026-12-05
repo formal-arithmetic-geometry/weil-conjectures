@@ -69,8 +69,8 @@ lemma unitMatrix_sub (ψ ψ' : (⨁ fun _ : ι ↦ unit l V) ⟶ ⨁ fun _ : κ 
   simp only [unitMatrix, Preadditive.sub_comp, Preadditive.comp_sub, Matrix.sub_apply]
   exact unitEndFunAddHom.map_sub _ _
 
--- Replacing the section variable `[Fintype ι]` by `Finite` would change the statement.
-set_option linter.unusedFintypeInType false in
+omit [Fintype ι] in
+variable [Finite ι] in
 /-- For an idempotent endomorphism `p` of a finite free `ℚ̄_ℓ,V`-module, the kernel of `1 - p`
 is lisse: the pointwise ranks of `p` and `1 - p` are lower semicontinuous and add up to the rank
 of the module, so they are locally constant. -/
@@ -78,6 +78,7 @@ theorem isAdicLisseSheaf_kernel_one_sub_of_idempotent
     (p : (⨁ fun _ : ι ↦ unit l V) ⟶ ⨁ fun _ : ι ↦ unit l V) (hp : p ≫ p = p) :
     IsAdicLisseSheaf (kernel (𝟙 _ - p)) := by
   classical
+  have := Fintype.ofFinite ι
   refine (isAdicLisseSheaf_kernel_cokernel_of_isLocallyConstant _ ?_).1
   have hM : unitMatrix (𝟙 _ - p) = 1 - unitMatrix p := by
     rw [unitMatrix_sub, unitMatrix_id]
