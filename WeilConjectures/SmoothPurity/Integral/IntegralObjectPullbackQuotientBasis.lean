@@ -42,7 +42,6 @@ attribute [local irreducible] constantSheaf CategoryTheory.Limits.limit
   AlgebraicGeometry.Scheme.coefficientProEtaleModulePullback Functor.leftAdjoint
   IntegralObjectQuotient.basisSection
   integralScalarTransition integralScalarReduction integralScalarReductionConcrete
-  integralScalarReductionWitness
 
 private noncomputable instance (priority := 5000) fixedAbSheafify (T : Scheme.{u}) :
     HasSheafify (ProEt.topology T) AddCommGrpCat.{u + 1} :=

@@ -84,7 +84,7 @@ lemma ProEtale.DerivedCategory.boundedConstructibleAdic.mapDerivedCategory_adicU
 
 section Finiteness
 
-variable {k : Type u} [Field k] [IsAlgClosed k] {Y X : Scheme.{u}} (s : X ⟶ Spec (.of k))
+variable {k : Type u} [Field k] {Y X : Scheme.{u}} (s : X ⟶ Spec (.of k))
   [LocallyOfFiniteType s] [QuasiCompact s] (hk : ringChar k ≠ l)
 
 include s hk in
@@ -140,7 +140,7 @@ end Finiteness
 
 section Localization
 
-variable {k : Type u} [Field k] [IsAlgClosed k] {Z U X : Scheme.{u}} (s : X ⟶ Spec (.of k))
+variable {k : Type u} [Field k] {Z U X : Scheme.{u}} (s : X ⟶ Spec (.of k))
   [LocallyOfFiniteType s] [QuasiCompact s] (hk : ringChar k ≠ l)
   (i : Z ⟶ X) [IsClosedImmersion i] (j : U ⟶ X) [IsOpenImmersion j] [QuasiCompact j]
   (hij : IsCompl (Set.range i.base) (Set.range j.base))

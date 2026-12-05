@@ -36,8 +36,8 @@ variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E] [Algebra ℚ_[l] E]
 -- Keep the fixed ordinary functors abstract while comparing their termwise applications.
 attribute [local irreducible] finiteHomEtaleData finiteHomEtaleClosedGeneral
   finiteHomEtaleClosedWitnessRing SheafOfModules.monoidalCategory
-  coefficientFiniteQuotientExtension coefficientFiniteQuotientExistence
-  coefficientFiniteQuotientDerived coefficientFiniteQuotientDerivedExistence
+  coefficientFiniteQuotientExtension
+  coefficientFiniteQuotientDerived
   ProEtale.etaleSheafExtendScalars ProEtale.finiteCoefficientIntrinsicComparison
 
 /-- The route extending the inverse-image tensor map before applying the mate. -/

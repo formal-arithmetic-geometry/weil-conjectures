@@ -1082,7 +1082,7 @@ variable (D : FiniteFieldDatum.{u}) (hl : l ≠ D.p)
 attribute [-instance] MateModel.fixedSmall MateModel.fixedSheafify
   MateModel.fixedLocallyBijective MateModel.fixedDerived
 
-attribute [local irreducible] integralReductionExistence integralReductionDerivedExistence
+attribute [local irreducible]
   constantSheaf
   completedIntegralCoefficientSheafUnrestricted HasDerivedCategory.standard
 

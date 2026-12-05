@@ -75,25 +75,40 @@ noncomputable instance integralReductionSourceHasDerivedCategory :
     HasDerivedCategory (completedIntegralModuleSheaves l E Y D hl) :=
   HasDerivedCategory.standard _
 
--- Kept as `def`: downstream files mark it `[local irreducible]`, not allowed on theorems.
-set_option linter.defProp false in
 /-- The recorded derived-change-of-rings theorem applied to the actual limit projection.
 It includes the fixed sectionwise tensor action, its derived universal property,
 exactness, and its counit isomorphism on every K-flat complex. -/
-noncomputable def integralReductionExistence :=
-  letI := HasDerivedCategory.standard (SheafOfModules.{max u (t + 1)}
+theorem integralReductionExistence :
+    type_of% (
+      letI := HasDerivedCategory.standard (SheafOfModules.{max u (t + 1)}
+        (SheafOfModules.derivedChangeRingIndependentCoefficients
+          (AlgebraicGeometry.Scheme.ProEt.topology Y)
+          (completedIntegralCommRingSheaf l E Y D hl)))
+      letI := HasDerivedCategory.standard (SheafOfModules.{max u (t + 1)}
+        (SheafOfModules.derivedChangeRingIndependentCoefficients
+          (AlgebraicGeometry.Scheme.ProEt.topology Y)
+          (integralCoefficientCommRingSheaf l E Y n)))
+      SheafOfModules.derivedChangeOfRingsIndependentCoefficients
+        (J := AlgebraicGeometry.Scheme.ProEt.topology Y)
+        (O := completedIntegralCommRingSheaf l E Y D hl)
+        (O' := integralCoefficientCommRingSheaf l E Y n)
+        (completedIntegralCommRingProjection l E Y D hl n)) := by
+  have : HasSheafify (AlgebraicGeometry.Scheme.ProEt.topology Y) AddCommGrpCat.{max u (t + 1)} :=
+    SheafOfModules.hasSheafify_coefficientUniverse
+  let := HasDerivedCategory.standard (SheafOfModules.{max u (t + 1)}
     (SheafOfModules.derivedChangeRingIndependentCoefficients
       (AlgebraicGeometry.Scheme.ProEt.topology Y)
       (completedIntegralCommRingSheaf l E Y D hl)))
-  letI := HasDerivedCategory.standard (SheafOfModules.{max u (t + 1)}
+  let := HasDerivedCategory.standard (SheafOfModules.{max u (t + 1)}
     (SheafOfModules.derivedChangeRingIndependentCoefficients
       (AlgebraicGeometry.Scheme.ProEt.topology Y)
       (integralCoefficientCommRingSheaf l E Y n)))
-  SheafOfModules.derivedChangeOfRingsIndependentCoefficients
+  have h := SheafOfModules.derivedChangeOfRingsIndependentCoefficients
     (J := AlgebraicGeometry.Scheme.ProEt.topology Y)
     (O := completedIntegralCommRingSheaf l E Y D hl)
     (O' := integralCoefficientCommRingSheaf l E Y n)
     (completedIntegralCommRingProjection l E Y D hl n)
+  exact h
 
 /-- Ordinary change of rings along the coefficient projection, with objects and morphisms
 fixed by the sectionwise tensor product and sheafification. -/
@@ -109,11 +124,9 @@ theorem integralReductionChangeOfRingsAdditive :
 
 attribute [local instance] integralReductionChangeOfRingsAdditive
 
--- Kept as `def`: downstream files mark it `[local irreducible]`, not allowed on theorems.
-set_option linter.defProp false in
 /-- The full derived pair supplied by the general change-of-rings theorem.
 Its universal property, exactness and K-flat computation fix the construction. -/
-noncomputable def integralReductionDerivedExistence :
+theorem integralReductionDerivedExistence :
     ∃ (LF : completedIntegralDerivedCategory l E Y D hl ⥤
         DerivedCategory
           (SheafOfModules.{max u (t + 1)} (integralCoefficientSheaf l E Y n)))

@@ -234,7 +234,7 @@ variable {ℓ : ℕ} [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).
   [IsSeparated X'.hom] {M : NearbyCyclesModel X.left X'.left}
 
 omit [Fact (ringChar k).Prime] [Fact (ringChar k').Prime] [IsSeparated X.hom]
-  [IsSeparated X'.hom] in
+  [IsSeparated X'.hom] [Fact (ringChar k ≠ ℓ)] [Fact (ringChar k' ≠ ℓ)] in
 /-- **Nearby cycles of bounded constructible complexes commute with twists by dualizable
 objects**: for a dualizable `W` on the total space, `e : Lε^* T ≅ Lj^* W` and an identification
 `e' : W' ≅ Li^* W`, the lax tensor map `μ_{A,T} : Ψ A ⊗ Ψ T ⟶ Ψ (A ⊗ T)`, precomposed with

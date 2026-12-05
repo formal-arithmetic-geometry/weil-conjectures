@@ -174,7 +174,7 @@ noncomputable def pointScalar : PadicAlgCl ℓ →+* End (𝟙_ (DerivedCategory
     (𝟙_ (Dᵇc((point k).left)⟦Profinite.padicAlgClRingObj ℓ⟧))).comp
     (padicAlgClUnitEndRingHom ℓ (point k))
 
-omit [Fact (ringChar k).Prime] in
+omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] in
 lemma bijective_pointScalar [IsSepClosed k] : Function.Bijective (pointScalar ℓ k) :=
   (((ObjectProperty.fullyFaithfulι _).mulEquivEnd _).bijective).comp
     (bijective_padicAlgClUnitEndRingHom_point ℓ k)
@@ -208,7 +208,7 @@ noncomputable def gradedHomHom {n : ℤ} {Y : DerivedCategory (PointMod ℓ k)}
     (x : (gradedHom ℓ k n).obj Y) : shiftedUnit ℓ k n ⟶ Y :=
   x
 
-omit [Fact (ringChar k).Prime] in
+omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] in
 lemma gradedHomHom_smul (n : ℤ) (Y : DerivedCategory (PointMod ℓ k)) (c : PadicAlgCl ℓ)
     (x : (gradedHom ℓ k n).obj Y) :
     gradedHomHom ℓ k (c • x) =
@@ -216,7 +216,7 @@ lemma gradedHomHom_smul (n : ℤ) (Y : DerivedCategory (PointMod ℓ k)) (c : Pa
         gradedHomHom ℓ k x :=
   rfl
 
-omit [Fact (ringChar k).Prime] in
+omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] in
 lemma gradedHomHom_map_apply (n : ℤ) {Y Y' : DerivedCategory (PointMod ℓ k)} (f : Y ⟶ Y')
     (x : (gradedHom ℓ k n).obj Y) :
     gradedHomHom ℓ k (((gradedHom ℓ k n).map f).hom x) = gradedHomHom ℓ k x ≫ f :=
@@ -329,7 +329,7 @@ noncomputable def shiftedUnitEquiv (n : ℤ) :
       change (shiftFunctor _ n).map (pointScalar ℓ k c).asHom ≫ 𝟙 _ = _
       rw [Category.comp_id, hc, Functor.map_preimage])
 
-omit [Fact (ringChar k).Prime] in
+omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] in
 lemma gradedHomHom_shiftedUnitEquiv (n : ℤ) (c : PadicAlgCl ℓ) :
     gradedHomHom ℓ k (shiftedUnitEquiv ℓ k n c) =
       (shiftFunctor (DerivedCategory (PointMod ℓ k)) n).map (pointScalar ℓ k c).asHom := by
@@ -389,7 +389,7 @@ attribute [local instance] DerivedCategory.braidedCategory'
 noncomputable instance shiftedUnitHasRightDual (n : ℤ) : HasRightDual (shiftedUnit ℓ k n) :=
   (DerivedCategory.isDualizable_shift isDualizable_unit n).some
 
-omit [Fact (ringChar k).Prime] in
+omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] in
 /-- The trace of `c • 𝟙` on `𝟙⟦m⟧` is `(-1)ᵐ c`. -/
 lemma trace_gradedHomHom_shiftedUnitEquiv (m : ℤ) (c : PadicAlgCl ℓ) :
     trace (gradedHomHom ℓ k (shiftedUnitEquiv ℓ k m c)) =
@@ -473,6 +473,7 @@ noncomputable def gradedHomShift (n : ℤ) (Y : DerivedCategory (PointMod ℓ k)
     simp only [Functor.comp_map] at h
     rw [Functor.map_comp, reassoc_of% h]
 
+omit [Fact (ringChar k ≠ ℓ)] in
 lemma gradedHomHom_gradedHomShift (n : ℤ) (Y : DerivedCategory (PointMod ℓ k))
     (x : (gradedHom ℓ k (n - 1)).obj Y) :
     gradedHomHom ℓ k (gradedHomShift ℓ k n Y x) =
@@ -480,6 +481,7 @@ lemma gradedHomHom_gradedHomShift (n : ℤ) (Y : DerivedCategory (PointMod ℓ k
         (shiftFunctor (DerivedCategory (PointMod ℓ k)) (1 : ℤ)).map (gradedHomHom ℓ k x) :=
   rfl
 
+omit [Fact (ringChar k ≠ ℓ)] in
 lemma bijective_gradedHomShift (n : ℤ) (Y : DerivedCategory (PointMod ℓ k)) :
     Function.Bijective (gradedHomShift ℓ k n Y) := by
   constructor
@@ -496,6 +498,7 @@ lemma bijective_gradedHomShift (n : ℤ) (Y : DerivedCategory (PointMod ℓ k)) 
     change _ ≫ (shiftFunctor _ (1 : ℤ)).map ((shiftFunctor _ (1 : ℤ)).preimage _) = _
     rw [Functor.map_preimage, Iso.hom_inv_id_app_assoc]
 
+omit [Fact (ringChar k ≠ ℓ)] in
 /-- `gradedHomShift` is compatible with the maps induced by morphisms. -/
 lemma gradedHomShift_map (n : ℤ) {Y Y' : DerivedCategory (PointMod ℓ k)} (h : Y ⟶ Y')
     (x : (gradedHom ℓ k (n - 1)).obj Y) :
@@ -512,12 +515,14 @@ noncomputable def gradedHomConnecting (n : ℤ) {Y₃ Y₁ : DerivedCategory (Po
   (LinearEquiv.ofBijective _ (bijective_gradedHomShift ℓ k n Y₁)).symm.toLinearMap ∘ₗ
     ((gradedHom ℓ k n).map δ).hom
 
+omit [Fact (ringChar k ≠ ℓ)] in
 lemma gradedHomShift_gradedHomConnecting (n : ℤ) {Y₃ Y₁ : DerivedCategory (PointMod ℓ k)}
     (δ : Y₃ ⟶ (shiftFunctor (DerivedCategory (PointMod ℓ k)) (1 : ℤ)).obj Y₁)
     (y : (gradedHom ℓ k n).obj Y₃) :
     gradedHomShift ℓ k n Y₁ (gradedHomConnecting ℓ k n δ y) = ((gradedHom ℓ k n).map δ).hom y :=
   (LinearEquiv.ofBijective _ (bijective_gradedHomShift ℓ k n Y₁)).apply_symm_apply _
 
+omit [Fact (ringChar k ≠ ℓ)] in
 /-- The maps induced on `Hⁿ` by a commutative square `v ≫ f = f ≫ v'` commute. -/
 lemma gradedHom_map_comp_comm (n : ℤ) {Y Y' : DerivedCategory (PointMod ℓ k)} {f : Y ⟶ Y'}
     {v : Y ⟶ Y} {v' : Y' ⟶ Y'} (h : v ≫ f = f ≫ v') :
@@ -530,6 +535,7 @@ section Exact
 variable {Y₁ Y₂ Y₃ : DerivedCategory (PointMod ℓ k)} {f : Y₁ ⟶ Y₂} {g : Y₂ ⟶ Y₃}
   {δ : Y₃ ⟶ (shiftFunctor (DerivedCategory (PointMod ℓ k)) (1 : ℤ)).obj Y₁}
 
+omit [Fact (ringChar k ≠ ℓ)] in
 /-- Exactness of `Hⁿ(Y₁) ⟶ Hⁿ(Y₂) ⟶ Hⁿ(Y₃)` for a distinguished triangle. -/
 lemma exact_gradedHom_map_map (n : ℤ) (hT : Triangle.mk f g δ ∈ distTriang _) :
     Function.Exact ((gradedHom ℓ k n).map f).hom ((gradedHom ℓ k n).map g).hom := by
@@ -542,6 +548,7 @@ lemma exact_gradedHom_map_map (n : ℤ) (hT : Triangle.mk f g δ ∈ distTriang 
     change (gradedHomHom ℓ k x ≫ f) ≫ g = 0
     rw [Category.assoc, show f ≫ g = 0 from comp_distTriang_mor_zero₁₂ _ hT, Limits.comp_zero]
 
+omit [Fact (ringChar k ≠ ℓ)] in
 /-- Exactness of `Hⁿ(Y₂) ⟶ Hⁿ(Y₃) ⟶ Hⁿ⁻¹(Y₁)` for a distinguished triangle. -/
 lemma exact_gradedHom_map_gradedHomConnecting (n : ℤ) (hT : Triangle.mk f g δ ∈ distTriang _) :
     Function.Exact ((gradedHom ℓ k n).map g).hom (gradedHomConnecting ℓ k n δ) := by
@@ -558,6 +565,7 @@ lemma exact_gradedHom_map_gradedHomConnecting (n : ℤ) (hT : Triangle.mk f g δ
     change (gradedHomHom ℓ k x ≫ g) ≫ δ = 0
     rw [Category.assoc, show g ≫ δ = 0 from comp_distTriang_mor_zero₂₃ _ hT, Limits.comp_zero]
 
+omit [Fact (ringChar k ≠ ℓ)] in
 /-- Exactness of `Hⁿ(Y₃) ⟶ Hⁿ⁻¹(Y₁) ⟶ Hⁿ⁻¹(Y₂)` for a distinguished triangle. -/
 lemma exact_gradedHomConnecting_gradedHom_map (n : ℤ) (hT : Triangle.mk f g δ ∈ distTriang _) :
     Function.Exact (gradedHomConnecting ℓ k n δ) ((gradedHom ℓ k (n - 1)).map f).hom := by
@@ -587,6 +595,7 @@ lemma exact_gradedHomConnecting_gradedHom_map (n : ℤ) (hT : Triangle.mk f g δ
     erw [comp_distTriang_mor_zero₃₁ _ hT]
     rw [Limits.comp_zero]
 
+omit [Fact (ringChar k ≠ ℓ)] in
 /-- The connecting maps commute with the maps induced by an endomorphism of the triangle. -/
 lemma gradedHomConnecting_comm (n : ℤ) {v₁ : Y₁ ⟶ Y₁} {v₃ : Y₃ ⟶ Y₃}
     (h₃ : v₃ ≫ δ = δ ≫ (shiftFunctor (DerivedCategory (PointMod ℓ k)) (1 : ℤ)).map v₁) :

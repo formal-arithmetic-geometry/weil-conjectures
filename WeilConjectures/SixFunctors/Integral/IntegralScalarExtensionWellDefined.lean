@@ -328,23 +328,94 @@ noncomputable def integralScalarRho (n : ℕ) :
 
 attribute [local irreducible] integralScalarRho
 
--- Kept as `def`: its type is inferred and other files mark it `[local irreducible]`.
-set_option linter.defProp false in
 /-- The recorded change-of-rings witness, fixing the ordinary functor on objects and maps. -/
-noncomputable def integralScalarReductionWitness (n : ℕ) :=
-  letI := HasDerivedCategory.standard (SheafOfModules.{max u (t + 1)}
+theorem integralScalarReductionWitness (n : ℕ) :
+    letI := HasDerivedCategory.standard (SheafOfModules.{max u (t + 1)}
+      (SheafOfModules.derivedChangeRingIndependentCoefficients
+        (AlgebraicGeometry.Scheme.ProEt.topology Y)
+        (completedIntegralCommRingSheafUnrestricted l E Y)))
+    letI := HasDerivedCategory.standard (SheafOfModules.{max u (t + 1)}
+      (SheafOfModules.derivedChangeRingIndependentCoefficients
+        (AlgebraicGeometry.Scheme.ProEt.topology Y)
+        (integralCoefficientCommRingSheaf l L Y n)))
+    ∃ (F : SheafOfModules.{max u (t + 1)}
+        (SheafOfModules.derivedChangeRingIndependentCoefficients
+          (AlgebraicGeometry.Scheme.ProEt.topology Y)
+          (completedIntegralCommRingSheafUnrestricted l E Y)) ⥤
+        SheafOfModules.{max u (t + 1)}
+          (SheafOfModules.derivedChangeRingIndependentCoefficients
+            (AlgebraicGeometry.Scheme.ProEt.topology Y)
+            (integralCoefficientCommRingSheaf l L Y n)))
+      (h : ∀ M : SheafOfModules.{max u (t + 1)}
+          (SheafOfModules.derivedChangeRingIndependentCoefficients
+            (AlgebraicGeometry.Scheme.ProEt.topology Y)
+            (completedIntegralCommRingSheafUnrestricted l E Y)),
+        F.obj M = SheafOfModules.changeOfRings (integralScalarRho l E L ι Y n) M)
+      (_ : ∀ {M N : SheafOfModules.{max u (t + 1)}
+          (SheafOfModules.derivedChangeRingIndependentCoefficients
+            (AlgebraicGeometry.Scheme.ProEt.topology Y)
+            (completedIntegralCommRingSheafUnrestricted l E Y))} (a : M ⟶ N),
+        F.map a = eqToHom (h M) ≫ SheafOfModules.changeOfRingsHom
+          (integralScalarRho l E L ι Y n) M a ≫
+          eqToHom (h N).symm)
+      (_ : F.Additive),
+      (∀ {P Q : CochainComplex (SheafOfModules.{max u (t + 1)}
+          (SheafOfModules.derivedChangeRingIndependentCoefficients
+            (AlgebraicGeometry.Scheme.ProEt.topology Y)
+            (completedIntegralCommRingSheafUnrestricted l E Y))) ℤ} (α : P ⟶ Q),
+        CochainComplex.IsKFlatIndependentCoefficients
+            (J := AlgebraicGeometry.Scheme.ProEt.topology Y)
+            (R := completedIntegralCommRingSheafUnrestricted l E Y) P →
+          CochainComplex.IsKFlatIndependentCoefficients
+            (J := AlgebraicGeometry.Scheme.ProEt.topology Y)
+            (R := completedIntegralCommRingSheafUnrestricted l E Y) Q → QuasiIso α →
+          QuasiIso ((F.mapHomologicalComplex (ComplexShape.up ℤ)).map α)) ∧
+      (F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙
+          DerivedCategory.Qh).HasPointwiseLeftDerivedFunctor
+          (HomotopyCategory.quasiIso (SheafOfModules.{max u (t + 1)}
+            (SheafOfModules.derivedChangeRingIndependentCoefficients
+              (AlgebraicGeometry.Scheme.ProEt.topology Y)
+              (completedIntegralCommRingSheafUnrestricted l E Y)))
+            (ComplexShape.up ℤ)) ∧
+      ∃ (LF : DerivedCategory (SheafOfModules.{max u (t + 1)}
+          (SheafOfModules.derivedChangeRingIndependentCoefficients
+            (AlgebraicGeometry.Scheme.ProEt.topology Y)
+            (completedIntegralCommRingSheafUnrestricted l E Y))) ⥤
+          DerivedCategory (SheafOfModules.{max u (t + 1)}
+            (SheafOfModules.derivedChangeRingIndependentCoefficients
+              (AlgebraicGeometry.Scheme.ProEt.topology Y)
+              (integralCoefficientCommRingSheaf l L Y n))))
+        (ε : DerivedCategory.Qh ⋙ LF ⟶
+          F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh),
+        LF.IsLeftDerivedFunctor ε
+            (HomotopyCategory.quasiIso (SheafOfModules.{max u (t + 1)}
+              (SheafOfModules.derivedChangeRingIndependentCoefficients
+                (AlgebraicGeometry.Scheme.ProEt.topology Y)
+                (completedIntegralCommRingSheafUnrestricted l E Y)))
+              (ComplexShape.up ℤ)) ∧
+          (∃ (_ : LF.CommShift ℤ), LF.IsTriangulated) ∧
+          ∀ P : CochainComplex (SheafOfModules.{max u (t + 1)}
+              (SheafOfModules.derivedChangeRingIndependentCoefficients
+                (AlgebraicGeometry.Scheme.ProEt.topology Y)
+                (completedIntegralCommRingSheafUnrestricted l E Y))) ℤ,
+            CochainComplex.IsKFlatIndependentCoefficients
+              (J := AlgebraicGeometry.Scheme.ProEt.topology Y)
+              (R := completedIntegralCommRingSheafUnrestricted l E Y) P →
+              IsIso (ε.app ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj P)) := by
+  let := HasDerivedCategory.standard (SheafOfModules.{max u (t + 1)}
     (SheafOfModules.derivedChangeRingIndependentCoefficients
       (AlgebraicGeometry.Scheme.ProEt.topology Y)
       (completedIntegralCommRingSheafUnrestricted l E Y)))
-  letI := HasDerivedCategory.standard (SheafOfModules.{max u (t + 1)}
+  let := HasDerivedCategory.standard (SheafOfModules.{max u (t + 1)}
     (SheafOfModules.derivedChangeRingIndependentCoefficients
       (AlgebraicGeometry.Scheme.ProEt.topology Y)
       (integralCoefficientCommRingSheaf l L Y n)))
-  SheafOfModules.derivedChangeOfRingsIndependentCoefficients
+  have h := SheafOfModules.derivedChangeOfRingsIndependentCoefficients
     (J := AlgebraicGeometry.Scheme.ProEt.topology Y)
     (O := completedIntegralCommRingSheafUnrestricted l E Y)
     (O' := integralCoefficientCommRingSheaf l L Y n)
     (integralScalarRho l E L ι Y n)
+  exact h
 
 /-- Ordinary sheafified sectionwise extension along ρ_n, with its finite target action. -/
 noncomputable def integralScalarReductionConcrete (n : ℕ) :
@@ -488,7 +559,7 @@ private theorem integralScalarRho_transition (n : ℕ) :
   rw [Category.assoc, integralScalarQuotientSheafMap_transition,
     ← Category.assoc, unrestrictedCoefficientStep_comp]
 
-attribute [local irreducible] limit integralScalarReductionWitness
+attribute [local irreducible] limit
 
 private theorem integralScalarReduction_obj (n : ℕ) (M : integralTowerModules l E Y) :
     (integralScalarReduction l E L ι Y n).obj M =
@@ -1549,7 +1620,7 @@ attribute [local irreducible] ScalarModuleRoosProof.modulePi ScalarModuleRoosPro
 attribute [local irreducible] ScalarConeProof.coneFunctor RoosComparisonProof.strictRoos
 
 attribute [local instance 3000] integralTowerHasDerivedCategory
-attribute [local irreducible] limit integralScalarReductionWitness integralOperationsGoodComplex
+attribute [local irreducible] limit integralOperationsGoodComplex
   completedIntegralCoefficientSheafUnrestricted
 
 private local instance integralScalarGood_binaryProducts :

@@ -265,7 +265,7 @@ lemma ι_map_geometricFiberBoundedConstructibleFunctor_map (X : Scheme.{u})
   rfl
 
 open scoped CategoryTheory.Obj in
-omit [Finite k₀] in
+omit [Finite k₀] [Fact (ringChar k₀ ≠ l)] in
 /-- The inclusion of bounded constructible complexes into the derived category commutes with
 right whiskering. -/
 lemma boundedConstructible_ι_map_whiskerRight (X : Scheme.{u})
@@ -280,7 +280,7 @@ lemma boundedConstructible_ι_map_whiskerRight (X : Scheme.{u})
   rfl
 
 open scoped CategoryTheory.Obj in
-omit [Finite k₀] in
+omit [Finite k₀] [Fact (ringChar k₀ ≠ l)] in
 /-- The inclusion of bounded constructible complexes into the derived category commutes with
 left whiskering. -/
 lemma boundedConstructible_ι_map_whiskerLeft' (X : Scheme.{u})

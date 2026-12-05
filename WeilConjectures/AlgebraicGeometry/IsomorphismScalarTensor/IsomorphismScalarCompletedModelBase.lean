@@ -155,7 +155,7 @@ def doublePure (n : ℕ) (P : CochainComplex (integralTowerModules l E Y) ℤ)
 
 attribute [local irreducible] completedOrdinaryScalarExtension
   completedDerivedScalarExtension completedScalarCounit completedScalarTensorSection
-  integralScalarReductionWitness integralScalarReduction integralScalarTensorSection
+  integralScalarReduction integralScalarTensorSection
   unrestrictedIntegralReductionFunctor
   unrestrictedIntegralTensorSection inverseImageCompletedCoefficientMap finiteChangeData
   finitePure doublePure
