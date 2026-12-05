@@ -32,6 +32,7 @@ public import Mathlib.CategoryTheory.Functor.OfSequence
 public import Mathlib.CategoryTheory.Limits.Shapes.Countable
 public import Mathlib.Algebra.Homology.DerivedCategory.ShortExact
 public import WeilConjectures.Algebra.Homology.KInjectiveProductsTermwise
+public import WeilConjectures.Mathlib.CategoryTheory.Triangulated.Generators
 public import Mathlib.Algebra.Homology.HomologicalComplexLimits
 public import Mathlib.Algebra.Homology.DerivedCategory.KInjective
 public import WeilConjectures.Algebra.Homology.HomotopyCategory.Products
@@ -1734,8 +1735,7 @@ instance localReductionCounit_commShift :
   Functor.IsLeftDerivedFunctor.natTrans_commShift (localReductionDerived T O Rₙ ρ)
     (localReductionCounit T O Rₙ ρ) (HomotopyCategory.quasiIso _ (.up ℤ)) ℤ
 
-/-- The derived reduction tower is triangulated: it is computed on K-flat complexes, which
-are closed under mapping cones. -/
+/-- The derived reduction tower is triangulated. -/
 instance localReductionDerived_isTriangulated :
     (localReductionDerived T O Rₙ ρ).IsTriangulated := by
   let : HasSheafify (ProEt.topology T) AddCommGrpCat.{u + 1} :=
@@ -1809,7 +1809,7 @@ theorem localReductionCompletion_isIso_single (N : pbcModules T O) (q : ℤ)
       ((DerivedCategory.singleFunctors _).shiftIso (-q) q 0 (by lia)).symm.app N ≪≫
         (shiftFunctor _ (-q)).mapIso ((DerivedCategory.singleFunctorIsoCompQ _ 0).app N)
   exact (NatTrans.isIso_app_iff_of_iso _ e).2
-    (Pretriangulated.isIso_app_shift_of_isIso _ _ _ (-q) h)
+    ((NatTrans.isIso_app_shift_iff _ _ (-q)).2 h)
 
 end Triangulated
 
@@ -1951,24 +1951,24 @@ theorem uniformReconstructionIso_hom_unit (M : AdicTower X d) (S : Stratificatio
 /-- The quotient-linear counits of the derived limit of a uniformly presented adic tower are
 invertible. -/
 theorem uniformReconstructionCounit_isIso (M : AdicTower X d) {S : Stratification X}
-    (_W : UniformAdicTowerData d M S) (n : ℕ) :
+    (W : UniformAdicTowerData d M S) (n : ℕ) :
     IsIso (uniformReconstructionCounit d M n) := by
-  refine isIso_of_stratum_sieves S ((pbcAdicRings X d).obj (op n)) _W.cover _W.covering _
+  refine isIso_of_stratum_sieves S ((pbcAdicRings X d).obj (op n)) W.cover W.covering _
     fun α U f hf ↦ ?_
-  obtain ⟨E⟩ := uniformLocalEquipment_nonempty (U.hom ≫ S.immersion α) d M (_W.model α U f hf)
+  obtain ⟨E⟩ := uniformLocalEquipment_nonempty (U.hom ≫ S.immersion α) d M (W.model α U f hf)
   have h₁ := pbcPullbackExtendIso_inv_app_comp_map_homEquiv_symm (U.hom ≫ S.immersion α)
     (pbcAdicProjection X d n) (uniformReconstructionLimit d M)
     (M.level n) (uniformTowerProjection X (pbcAdicCompletion X d) M.tower n ≫ (M.evaluation n).inv)
   have h₂ := congrArg ((pbcDerivedScalarAdjunction ((adicTowerInverseImage
     (U.hom ≫ S.immersion α)).map (pbcAdicProjection X d n))).homEquiv _ _).symm
-      (uniformReconstructionIso_hom_unit d M S _W α U f hf E n)
+      (uniformReconstructionIso_hom_unit d M S W α U f hf E n)
   rw [Adjunction.homEquiv_naturality_left_symm, ← Category.assoc,
     Adjunction.homEquiv_naturality_right_symm] at h₂
   erw [Adjunction.homEquiv_symm_unit] at h₂
   rw [← h₁] at h₂
   exact (isIso_comp_left_iff ((pbcPullbackExtendIso (U.hom ≫ S.immersion α)
     (pbcAdicProjection X d n)).inv.app (uniformReconstructionLimit d M)) _).1
-      ((isIso_comp_right_iff _ ((_W.model α U f hf).identification n).hom).1
+      ((isIso_comp_right_iff _ ((W.model α U f hf).identification n).hom).1
         (isIso_of_hom_comp_eq_id _ h₂))
 
 /-- The quotient-linear counits are compatible with the normalizations. -/
@@ -2045,7 +2045,7 @@ theorem uniformReconstructionCounit_transition (M : AdicTower X d) (n : ℕ) :
 
 /-- The derived limit of a uniformly presented adic tower is derived complete. -/
 theorem uniformReconstructionLimit_isDerivedComplete (M : AdicTower X d) {S : Stratification X}
-    (_W : UniformAdicTowerData d M S) (r : ℕ)
+    (W : UniformAdicTowerData d M S) (r : ℕ)
     (a : Fin r → A) (ha : Ideal.span (Set.range a) = d.ideal)
     (C : CochainComplex (pbcModules X (pbcAdicCompletion X d)) ℤ)
     (e : DerivedCategory.Q.obj C ≅ uniformReconstructionLimit d M) :
@@ -2058,7 +2058,7 @@ theorem uniformReconstructionLimit_isDerivedComplete (M : AdicTower X d) {S : St
     (uniformReconstructionCounit_transition d M)
   have : IsIso F := derivedTower_isIso_of_evaluation F (fun n ↦ by
     rw [hF n]
-    have := uniformReconstructionCounit_isIso d M _W n
+    have := uniformReconstructionCounit_isIso d M W n
     infer_instance)
   have hL := AdicCoefficientDatum.towerComplete_completedRlim X d
     (uniformReconstructionLimit d M)
