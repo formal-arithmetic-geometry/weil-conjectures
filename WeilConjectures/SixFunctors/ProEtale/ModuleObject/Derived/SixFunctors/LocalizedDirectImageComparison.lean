@@ -86,6 +86,25 @@ def localizedDirectImageComparison (ℓ : ℕ) [Fact ℓ.Prime]
     fun Z ↦ (padicIntegers_invertEll Z ℓ E).choose_spec.2.choose_spec.2.2.choose_spec.2.2.2
   (derivedPushHom (padicIntegersRingObjToContinuousMapRingObj ℓ E) f).app C
 
+/-- The integral localization comparison expressed as the direct adjunction mate. -/
+def integralLocalizationDirectImageComparison (ℓ : ℕ) [Fact ℓ.Prime]
+    (E : PadicAlgCl.FiniteIntermediateField ℓ) {X Y : Scheme.{u}} (f : X ⟶ Y)
+    (C : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))) :
+    (Mod.extendScalars (padicIntegersToPadicSubfield Y ℓ E)).leftDerivedFunctor.obj
+        ((moduleObjectDerivedPushforward (Profinite.padicIntegersRingObj ℓ E.1) f).obj C) ⟶
+      (moduleObjectDerivedPushforward (Profinite.continuousMapRingObj E.1) f).obj
+        ((Mod.extendScalars (padicIntegersToPadicSubfield X ℓ E)).leftDerivedFunctor.obj C) :=
+  let : ∀ Z : Scheme.{u}, PreservesFiniteLimits
+      (Mod.extendScalars (coefficientMap (padicIntegersRingObjToContinuousMapRingObj ℓ E) Z)) :=
+    fun Z ↦ (padicIntegers_invertEll Z ℓ E).choose_spec.2.choose_spec.2.2.choose_spec.2.2.2
+  (Adjunction.pushHomOfComapIso
+    (Mod.derivedExtendMapDerivedCategoryAdjunction
+      (padicIntegersToPadicSubfield X ℓ E))
+    (Mod.derivedExtendMapDerivedCategoryAdjunction
+      (padicIntegersToPadicSubfield Y ℓ E))
+    (derivedComapLowerStarIso (padicIntegersRingObjToContinuousMapRingObj ℓ E) f)).app C
+
 set_option backward.isDefEq.respectTransparency false in
 private theorem mate_unit_comap
     {A B C D : Type*} [Category A] [Category B] [Category C] [Category D]
@@ -131,7 +150,12 @@ private theorem bounded_integralScalarPushHom_isIso (ℓ : ℕ) [Fact ℓ.Prime]
     (K : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
       (condensedRingObj (integralCoeff ℓ E) X)))
     (hK : DerivedCategory.TStructure.t.plus K) :
-    IsIso ((derivedPushHom (integralScalarMap ℓ E) f).app K) := by
+    IsIso ((Adjunction.pushHomOfComapIso
+      (Mod.derivedExtendMapDerivedCategoryAdjunction
+        (coefficientMap (integralScalarMap ℓ E) X))
+      (Mod.derivedExtendMapDerivedCategoryAdjunction
+        (coefficientMap (integralScalarMap ℓ E) Y))
+      (derivedComapLowerStarIso (integralScalarMap ℓ E) f)).app K) := by
   let : MonoidalCategory (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
       (condensedRingObj (integralCoeff ℓ E) X)) := inferInstance
   let : MonoidalCategory (Mod (Sheaf (Scheme.ProEt.topology Y) Ab.{u + 1})
@@ -173,7 +197,7 @@ private theorem bounded_integralScalarPushHom_isIso (ℓ : ℕ) [Fact ℓ.Prime]
   let κ := derivedComapLowerStarIso a f
   let β : (Mod.extendScalars (coefficientMap a Y)).leftDerivedFunctor.obj (G.obj K) ⟶
       (lowerStar (Profinite.continuousMapRingObj E) f).rightDerivedFunctor.obj
-        (LX.obj K) := (derivedPushHom a f).app K
+        (LX.obj K) := (Adjunction.pushHomOfComapIso adjX adjY κ).app K
   have : G.Additive := inferInstance
   have hGK : DerivedCategory.TStructure.t.plus (G.obj K) :=
     DerivedCategory.TStructure.t.plus.prop_of_iso
@@ -259,7 +283,10 @@ private theorem bounded_integralScalarPushHom_isIso_of_eq
     (C : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
       (condensedRingObj a.left.X X)))
     (hC : DerivedCategory.TStructure.t.plus C) :
-    IsIso ((derivedPushHom a.hom.hom.hom f).app C) := by
+    IsIso ((Adjunction.pushHomOfComapIso
+      (Mod.derivedExtendMapDerivedCategoryAdjunction (coefficientMap a.hom.hom.hom X))
+      (Mod.derivedExtendMapDerivedCategoryAdjunction (coefficientMap a.hom.hom.hom Y))
+      (derivedComapLowerStarIso a.hom.hom.hom f)).app C) := by
   subst a
   exact bounded_integralScalarPushHom_isIso ℓ E f C hC
 
@@ -277,6 +304,35 @@ theorem localizedDirectImageComparison_isIso (ℓ : ℕ) [Fact ℓ.Prime]
       (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)))
     (hC : DerivedCategory.TStructure.t.plus C) :
     IsIso (localizedDirectImageComparison ℓ E f C) := by
+  let := PadicAlgCl.normedFieldOfAlgebra ℓ E.1
+  let : NormedAlgebra ℚ_[ℓ] E.1 :=
+    { norm_smul_le c x := by
+        change ‖algebraMap E.1 (PadicAlgCl ℓ) (c • x)‖ ≤
+          ‖c‖ * ‖algebraMap E.1 (PadicAlgCl ℓ) x‖
+        rw [Algebra.smul_def, map_mul, ← IsScalarTower.algebraMap_apply, norm_mul,
+          PadicAlgCl.norm_extends] }
+  let a := Arrow.mk (show CommMon.mk (Profinite.padicIntegersRingObj.{u} ℓ E.1) ⟶
+      CommMon.mk (Profinite.continuousMapRingObj E.1) from
+    CommMon.homMk (Mon.Hom.mk (padicIntegersRingObjToContinuousMapRingObj ℓ E)))
+  have : IsCommMonObj a.left.toMon.X := a.left.comm
+  have : IsCommMonObj a.right.toMon.X := a.right.comm
+  have : ∀ Z : Scheme.{u}, PreservesFiniteLimits
+      (Mod.extendScalars (coefficientMap a.hom.hom.hom Z)) :=
+    fun Z ↦ (padicIntegers_invertEll Z ℓ E).choose_spec.2.choose_spec.2.2.choose_spec.2.2.2
+  have ha : a = Arrow.mk (show CommMon.mk (integralCoeff ℓ E.1) ⟶
+      CommMon.mk (Profinite.continuousMapRingObj E.1) from
+    CommMon.homMk (Mon.Hom.mk (integralScalarMap ℓ E.1))) := rfl
+  have h := bounded_integralScalarPushHom_isIso_of_eq ℓ E.1 a ha f C hC
+  exact h
+
+/-- The direct integral localization mate is invertible on bounded-below complexes. -/
+theorem integralLocalizationDirectImageComparison_isIso (ℓ : ℕ) [Fact ℓ.Prime]
+    (E : PadicAlgCl.FiniteIntermediateField ℓ) {X Y : Scheme.{u}} (f : X ⟶ Y)
+    [QuasiCompact f] [QuasiSeparated f]
+    (C : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)))
+    (hC : DerivedCategory.TStructure.t.plus C) :
+    IsIso (integralLocalizationDirectImageComparison ℓ E f C) := by
   let := PadicAlgCl.normedFieldOfAlgebra ℓ E.1
   let : NormedAlgebra ℚ_[ℓ] E.1 :=
     { norm_smul_le c x := by
