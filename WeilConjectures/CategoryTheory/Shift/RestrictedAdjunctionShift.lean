@@ -8,6 +8,7 @@ module
 public import Mathlib.CategoryTheory.Shift.Adjunction
 public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
 public import WeilConjectures.CategoryTheory.Shift.CommShiftExt
+public import WeilConjectures.CategoryTheory.Monoidal.SubcategoryShiftNatTrans
 
 /-!
 # Shifts and adjunctions between full subcategories
@@ -33,24 +34,6 @@ set_option synthInstance.maxSize 4096
 open CategoryTheory Category Functor
 
 namespace CategoryTheory
-
-/-- A natural transformation commutes with shifts if, after whiskering with a faithful functor,
-it agrees up to invertible transformations commuting with shifts with one commuting with
-shifts. -/
-theorem NatTrans.CommShift.of_whiskerRight_eq {I C D : Type*} [Category* I] [Category* C]
-    [Category* D] [HasShift I ℤ] [HasShift C ℤ] [HasShift D ℤ]
-    {H K : I ⥤ C} [H.CommShift ℤ] [K.CommShift ℤ] (u : H ⟶ K) (e : C ⥤ D) [e.CommShift ℤ]
-    [e.Faithful] {A B : I ⥤ D} [A.CommShift ℤ] [B.CommShift ℤ]
-    (α : A ⟶ H ⋙ e) (β : K ⋙ e ⟶ B) (ξ : A ⟶ B) [IsIso α] [IsIso β]
-    [NatTrans.CommShift α ℤ] [NatTrans.CommShift β ℤ] [NatTrans.CommShift ξ ℤ]
-    (h : α ≫ Functor.whiskerRight u e ≫ β = ξ) : NatTrans.CommShift u ℤ := by
-  have hu : Functor.whiskerRight u e = inv α ≫ ξ ≫ inv β := by
-    rw [← h]; simp
-  have := NatTrans.CommShift.of_isIso α ℤ
-  have := NatTrans.CommShift.of_isIso β ℤ
-  have : NatTrans.CommShift (Functor.whiskerRight u e) ℤ := by
-    rw [hu]; infer_instance
-  exact NatTrans.CommShift.of_comp_faithful (h := this)
 
 section Transpose
 
@@ -155,14 +138,20 @@ theorem NatTrans.CommShift.of_transpose
   have : NatTrans.CommShift α ℤ := by dsimp only [α]; infer_instance
   have : NatTrans.CommShift γ ℤ := by dsimp only [γ]; infer_instance
   have : NatTrans.CommShift β ℤ := by dsimp only [β]; infer_instance
-  refine NatTrans.CommShift.of_whiskerRight_eq u cX.functor α β
+  have : NatTrans.CommShift (asIso α).symm.hom ℤ := NatTrans.CommShift.of_isIso α ℤ
+  have : NatTrans.CommShift (asIso β).hom ℤ := ‹NatTrans.CommShift β ℤ›
+  have h : α ≫ Functor.whiskerRight u cX.functor ≫ β =
+      Functor.whiskerLeft (H ⋙ cX.functor) (transposeComparison (iX := iX) cY adjY adjG T κ) := by
+    ext K
+    have := hu K
+    simp only [α, β, γ, NatTrans.comp_app, whiskerLeft_app, whiskerRight_app, rightUnitor_hom_app,
+      associator_hom_app, associator_inv_app, transposeComparison_app, comp_obj,
+      Category.comp_id, Category.id_comp, Category.assoc] at this ⊢
+    simpa using this
+  refine NatTrans.CommShift.of_whiskerRight_eq u cX.functor (asIso α).symm (asIso β)
     (Functor.whiskerLeft (H ⋙ cX.functor) (transposeComparison (iX := iX) cY adjY adjG T κ)) ?_
-  ext K
-  have := hu K
-  simp only [α, β, γ, NatTrans.comp_app, whiskerLeft_app, whiskerRight_app, rightUnitor_hom_app,
-    associator_hom_app, associator_inv_app, transposeComparison_app, comp_obj,
-    Category.comp_id, Category.id_comp, Category.assoc] at this ⊢
-  simpa using this
+  rw [← h]
+  simp
 
 end Transpose
 
@@ -312,8 +301,8 @@ theorem rightComparison_commShift
       Iso.inv_hom_id_app_assoc, Equivalence.symm_unit, Functor.comp_map, ObjectProperty.lift_map,
       ObjectProperty.ι_map, leftUnitor_hom_app, rightUnitor_inv_app, whiskerLeft_app,
       associator_inv_app, whiskerRight_app, whiskerRight_comp, whiskerRight_twice,
-      NatTrans.comp_app, map_id, associator_hom_app, NatIso.isIso_inv_app, Functor.map_inv, comp_id,
-      id_comp, Iso.trans_inv, isoWhiskerRight_inv, isoWhiskerLeft_inv, whiskerLeft_comp,
+      NatTrans.comp_app, Functor.map_id, associator_hom_app, NatIso.isIso_inv_app, Functor.map_inv,
+      comp_id, id_comp, Iso.trans_inv, isoWhiskerRight_inv, isoWhiskerLeft_inv, whiskerLeft_comp,
       whiskerLeft_twice]
     rw [h2, ← Functor.map_inv, ← Functor.map_inv, hinv]
     simp only [Category.assoc, Iso.inv_hom_id_app_assoc, Functor.map_comp]
