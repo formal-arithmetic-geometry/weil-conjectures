@@ -85,20 +85,4 @@ lemma isIso_whiskerLeft_toSheafify (P : Dᵒᵖ ⥤ A) (hP : Presheaf.IsSheaf J 
 
 end Functor.IsDenseSubsite
 
-namespace Functor.IsCoverDense
-
-variable {C D : Type*} [Category* C] [Category* D] (G : C ⥤ D)
-  (K : GrothendieckTopology D) [G.IsCoverDense K]
-  {A : Type*} [Category* A] {FA : A → A → Type*} {CA : A → Type*}
-  [∀ X Y, FunLike (FA X Y) (CA X) (CA Y)] [ConcreteCategory A FA]
-
-/-- Two sections of a sheaf with values in a concrete category which agree after restriction
-along every morphism from an object in the image of a cover-dense functor are equal. -/
-theorem ext_of_concrete [K.HasSheafCompose (forget A)] (ℱ : Sheaf K A) (X : D)
-    {s t : ToType (ℱ.obj.obj (Opposite.op X))}
-    (h : ∀ ⦃Y : C⦄ (f : G.obj Y ⟶ X), ℱ.obj.map f.op s = ℱ.obj.map f.op t) : s = t :=
-  Functor.IsCoverDense.ext G ((sheafCompose K (forget A)).obj ℱ) X h
-
-end Functor.IsCoverDense
-
 end CategoryTheory

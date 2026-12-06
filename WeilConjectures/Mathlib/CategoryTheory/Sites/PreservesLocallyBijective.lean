@@ -12,7 +12,8 @@ public import Mathlib.CategoryTheory.Sites.PreservesLocallyBijective
 
 If `G : C ⥤ D` is cover-dense for a Grothendieck topology `K` on `D`, a morphism of presheaves
 on `D` which is injective (resp. surjective) on all objects `G.obj X` is locally injective
-(resp. locally surjective) for `K`.
+(resp. locally surjective) for `K`, and sections of a sheaf with values in a concrete category
+are detected by restriction to such objects.
 -/
 
 @[expose] public section
@@ -54,6 +55,13 @@ lemma isLocallySurjective_of_surjective {P Q : Dᵒᵖ ⥤ A} (φ : P ⟶ Q)
     refine ⟨P.map c.lift.op t, ?_⟩
     rw [NatTrans.naturality_apply, ht, ← ConcreteCategory.comp_apply, ← Functor.map_comp,
       ← op_comp, c.fac]
+
+/-- Two sections of a sheaf with values in a concrete category which agree after restriction
+along every morphism from an object in the image of a cover-dense functor are equal. -/
+theorem ext_of_concrete [K.HasSheafCompose (forget A)] (ℱ : Sheaf K A) (X : D)
+    {s t : ToType (ℱ.obj.obj (op X))}
+    (h : ∀ ⦃Y : C⦄ (f : G.obj Y ⟶ X), ℱ.obj.map f.op s = ℱ.obj.map f.op t) : s = t :=
+  Functor.IsCoverDense.ext G ((sheafCompose K (forget A)).obj ℱ) X h
 
 end Functor.IsCoverDense
 
