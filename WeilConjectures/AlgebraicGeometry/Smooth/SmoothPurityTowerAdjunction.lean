@@ -42,9 +42,20 @@ The adjunction is assembled from pointwise representing pairs
 (`exists_bijective_restrictedSupport_map_comp`). Their levels are handled by testing against the
 left adjoint `L_n` of level evaluation (`spDerivedCoefficientLevelAdjunction`):
 `Hom(M, H_n) = Hom(L_n M, H)`, `L_n M` is a constructible tower, and `Rf_{!,•}` commutes with
-`L_n` on `D^b_ctf`. The existence of the representing pairs (the trace map of the projective line
-and the gluing of local adjunctions in the topos of towers) and the commutation of compact support
-with `L_n` are not formalised.
+`L_n` on `D^b_ctf`.
+
+The commutation of compact support with `L_n` is checked level by level
+(`spDerivedCoefficientEvaluation_isIso_iff`). Above level `n` both sides vanish. At level `n` the
+units of `L_n ⊣ Ev_n` are invertible, so the level `n` of the mate is the invertible map
+`Rf_!(η_M) ≫ c⁻¹`. Below level `n` (`isIso_spDerivedCoefficientEvaluation_map_homEquiv_symm_of_lt`)
+the level `m` of `L_n N` is the derived reduction `N ⊗^L 𝒪_E/ℓ^{m+1}`, and the level `m` map is
+the coefficient-change comparison `Rf_!(M) ⊗^L 𝒪_E/ℓ^{m+1} ⟶ Rf_!(M ⊗^L 𝒪_E/ℓ^{m+1})`, which is
+invertible on `D^b_ctf` by the projection formula. Identifying the level `m` map with this
+comparison needs the compatibility of the level comparisons `SpTowerShriek.Fcomparison` with the
+transition maps of towers.
+
+The existence of the representing pairs (the trace map of the projective line and the gluing of
+local adjunctions in the topos of towers) and the level `m < n` comparison are not formalised.
 -/
 
 @[expose] public section
@@ -83,6 +94,57 @@ theorem exists_bijective_restrictedSupport_map_comp (k : Type u) [Field k] [NeZe
         (restrictedSupport l E k b o q h f c).map β ≫ ε := by
   sorry
 
+/-- **Compact support commutes with `L_n` below level `n`.** In the situation of
+`isIso_homEquiv_symm_reductionCompactSupport_map_unit`, for every level `m < n` the level `m`
+of the mate `L' (Rf_! M) ⟶ Rf_{!,•} (L M)` is an isomorphism. -/
+theorem isIso_spDerivedCoefficientEvaluation_map_homEquiv_symm_of_lt (k : Type u) [Field k]
+    [NeZero (l : k)] (b : SpTowerShriek.Base l E) (o : SpTowerShriek.Operations l E b)
+    (x : SpTowerShriek.OpenExchange l E b o) (_hL : SpTowerShriek.Laws l E b o x)
+    (q : Coordinates l E b) {X Y : Scheme.{u}}
+    [X.Over (Spec (.of k))] [IsSeparated (X ↘ Spec (.of k))]
+    [LocallyOfFiniteType (X ↘ Spec (.of k))] [QuasiCompact (X ↘ Spec (.of k))]
+    [Y.Over (Spec (.of k))] [IsSeparated (Y ↘ Spec (.of k))]
+    [LocallyOfFiniteType (Y ↘ Spec (.of k))] [QuasiCompact (Y ↘ Spec (.of k))]
+    (f : X ⟶ Y) [f.IsOver (Spec (.of k))]
+    [IsSeparated f] [LocallyOfFiniteType f] [QuasiCompact f] (c : Compactification f) (n : ℕ)
+    (v : Evaluation l E b o q c n)
+    {L : proEtaleDerivedCategory X (SpTowerShriek.R l E n) ⥤
+      spDerivedCoefficientTowers l E X (q.abelian X)}
+    {L' : proEtaleDerivedCategory Y (SpTowerShriek.R l E n) ⥤
+      spDerivedCoefficientTowers l E Y (q.abelian Y)}
+    (a : L ⊣ spDerivedCoefficientEvaluation l E X (q.abelian X) n)
+    (a' : L' ⊣ spDerivedCoefficientEvaluation l E Y (q.abelian Y) n)
+    (M : proEtaleDerivedCategory X (SpTowerShriek.R l E n))
+    (_hM : spFiniteConstructibleTor X (SpTowerShriek.R l E n) M) {m : ℕ} (_hm : m < n) :
+    IsIso ((spDerivedCoefficientEvaluation l E Y (q.abelian Y) m).map ((a'.homEquiv _ _).symm
+      ((reductionCompactSupport (SpTowerShriek.R l E n) c.i c.g).map (a.unit.app M) ≫
+        v.comparison.inv.app (L.obj M)))) := by
+  sorry
+
+/-- The levels above `n` of `Rf_{!,•} (L M)` vanish, for `L` a left adjoint of level `n`
+evaluation. -/
+theorem isZero_spDerivedCoefficientEvaluation_compactSupport_obj_of_lt
+    (b : SpTowerShriek.Base l E) (o : SpTowerShriek.Operations l E b)
+    (q : Coordinates l E b) {X Y : Scheme.{u}} {f : X ⟶ Y} (c : Compactification f)
+    {m n : ℕ} (hm : n < m)
+    {L : proEtaleDerivedCategory X (SpTowerShriek.R l E n) ⥤
+      spDerivedCoefficientTowers l E X (q.abelian X)}
+    (a : L ⊣ spDerivedCoefficientEvaluation l E X (q.abelian X) n)
+    (M : proEtaleDerivedCategory X (SpTowerShriek.R l E n)) :
+    Limits.IsZero ((spDerivedCoefficientEvaluation l E Y (q.abelian Y) m).obj
+      ((F l E b o q c).obj (L.obj M))) := by
+  have hz : Limits.IsZero ((SpTowerShriek.Ev l E X m).obj
+      ((realization l E b X (q.abelian X)).functor.obj (L.obj M))) :=
+    (isZero_spDerivedCoefficientEvaluation_obj_of_lt l E X (q.abelian X) hm a M).of_iso
+      ((levelComparison l E b q X m).app (L.obj M))
+  refine (Functor.map_isZero (SpTowerShriek.finiteF l E b c m) hz).of_iso ?_
+  exact (levelComparison l E b q Y m).symm.app ((F l E b o q c).obj (L.obj M)) ≪≫
+    (SpTowerShriek.Ev l E Y m).mapIso ((realization l E b Y (q.abelian Y)).counitIso.app
+      ((SpTowerShriek.F l E b o c).obj
+        ((realization l E b X (q.abelian X)).functor.obj (L.obj M)))) ≪≫
+    (SpTowerShriek.Fcomparison l E b o c m).app
+      ((realization l E b X (q.abelian X)).functor.obj (L.obj M))
+
 /-- **Compact support commutes with the left adjoints of level evaluation.** For `f : X ⟶ Y`
 separated and of finite type over a field `k` in which `ℓ` is invertible, and left adjoints `L`,
 `L'` of the level `n` evaluations on `X` and `Y`, the mate
@@ -110,7 +172,25 @@ theorem isIso_homEquiv_symm_reductionCompactSupport_map_unit (k : Type u) [Field
     IsIso ((a'.homEquiv _ _).symm
       ((reductionCompactSupport (SpTowerShriek.R l E n) c.i c.g).map (a.unit.app M) ≫
         v.comparison.inv.app (L.obj M))) := by
-  sorry
+  rw [spDerivedCoefficientEvaluation_isIso_iff]
+  intro m
+  rcases lt_trichotomy m n with hm | rfl | hm
+  · exact isIso_spDerivedCoefficientEvaluation_map_homEquiv_symm_of_lt l E k b o x _hL q f c n v
+      a a' M _hM hm
+  · have := spDerivedCoefficientEvaluation_isIso_unit l E X (q.abelian X) a
+    have := spDerivedCoefficientEvaluation_isIso_unit l E Y (q.abelian Y) a'
+    let g := (reductionCompactSupport (SpTowerShriek.R l E m) c.i c.g).map (a.unit.app M) ≫
+      v.comparison.inv.app (L.obj M)
+    have h := a'.homEquiv_unit _ _ ((a'.homEquiv _ _).symm g)
+    rw [Equiv.apply_symm_apply] at h
+    have : IsIso (a'.unit.app _ ≫ (spDerivedCoefficientEvaluation l E Y (q.abelian Y) m).map
+        ((a'.homEquiv _ _).symm g)) := by
+      rw [← h]
+      infer_instance
+    exact IsIso.of_isIso_comp_left (a'.unit.app _) _
+  · exact Limits.isIso_of_source_target_iso_zero _
+      (isZero_spDerivedCoefficientEvaluation_obj_of_lt l E Y (q.abelian Y) hm a' _).isoZero
+      (isZero_spDerivedCoefficientEvaluation_compactSupport_obj_of_lt l E b o q c hm a M).isoZero
 
 /-- **Levels of a representing pair.** If `ε : Rf_{!,•} H ⟶ K` is a representing pair for
 `Hom(Rf_{!,•}(-), K)` on constructible towers, then for every level `n` the pair formed by `H_n`
