@@ -64,6 +64,12 @@ fibres (`AlgebraicGeometry.Etale.lowerShriekFrobeniusComparison_stalk`). The pus
 defined through `θ_{f,1}` and the identifications `Φ^1 = Φ`, so that its iterates are computed
 from the composition law without unfolding the comparisons.
 
+Terms `lowerShriekFrobeniusComparison ...` that differ only in proof or instance arguments are
+definitionally equal, but checking this below `Iso.hom` unfolds the whole comparison. The
+transport lemmas therefore take the comparisons as variables `θ'`, `θ''` with defining equations:
+they are instantiated syntactically from the goal and the equations close by `rfl` at the level
+of isomorphisms, where the check is cheap.
+
 -/
 
 @[expose] public section
@@ -646,6 +652,100 @@ noncomputable def lowerShriekFrobeniusCorrespondence
     (R(f.left)_![ModuleCat.{u + 1} Λ]).map
       (eqToHom (congrArg (fun g ↦ L((g)^*[ModuleCat.{u + 1} Λ]).obj K) (iterateHom_one ΦX.left)) ≫
         ψ)
+
+omit [IsFinite ΦX.left] [IsUniversalHomeomorphism ΦX.left] [IsFinite ΦY.left]
+  [IsUniversalHomeomorphism ΦY.left] [LocallyOfFiniteType Y.hom] in
+/-- The Frobenius comparison `θ'` for endomorphisms `g_X = Φ_X`, `g_Y = Φ_Y`, followed by the
+identification `Lg_X^* K = LΦ_X^* K`, is the identification `Lg_Y^* Rf_! K = LΦ_Y^* Rf_! K`
+followed by the Frobenius comparison `θ''` for `Φ_X`, `Φ_Y`. -/
+theorem lowerShriekFrobeniusComparison_hom_app_map_eqToHom_comp {gX : X.left ⟶ X.left}
+    {gY : Y.left ⟶ Y.left} [iX : IsFinite gX] [jX : IsUniversalHomeomorphism gX]
+    [iY : IsFinite gY] [jY : IsUniversalHomeomorphism gY] [iX' : IsFinite ΦX.left]
+    [jX' : IsUniversalHomeomorphism ΦX.left] [iY' : IsFinite ΦY.left]
+    [jY' : IsUniversalHomeomorphism ΦY.left] [c : HasCompactification (pullback.fst gY f.left)]
+    [c' : HasCompactification (pullback.fst ΦY.left f.left)] (eX : ΦX.left = gX)
+    (eY : ΦY.left = gY) (h : gX ≫ f.left = f.left ≫ gY)
+    (hfl : ΦX.left ≫ f.left = f.left ≫ ΦY.left)
+    (θ' : R(f.left)_![ModuleCat.{u + 1} Λ] ⋙ L((gY)^*[ModuleCat.{u + 1} Λ]) ≅
+      L((gX)^*[ModuleCat.{u + 1} Λ]) ⋙ R(f.left)_![ModuleCat.{u + 1} Λ])
+    (θ'' : R(f.left)_![ModuleCat.{u + 1} Λ] ⋙ L((ΦY.left)^*[ModuleCat.{u + 1} Λ]) ≅
+      L((ΦX.left)^*[ModuleCat.{u + 1} Λ]) ⋙ R(f.left)_![ModuleCat.{u + 1} Λ])
+    (hθ' : θ' = lowerShriekFrobeniusComparison Λ (IsPullback.of_hasPullback gY f.left).flip
+      (relativeFrobenius f.left gX gY h) (relativeFrobenius_snd ..) (relativeFrobenius_fst ..))
+    (hθ'' : θ'' = lowerShriekFrobeniusComparison Λ (IsPullback.of_hasPullback ΦY.left f.left).flip
+      (relativeFrobenius f.left ΦX.left ΦY.left hfl) (relativeFrobenius_snd ..)
+      (relativeFrobenius_fst ..))
+    (K : _root_.DerivedCategory (Sheaf X.left.smallEtaleTopology (ModuleCat.{u + 1} Λ)))
+    {Z : _root_.DerivedCategory (Sheaf Y.left.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
+    (g : (R(f.left)_![ModuleCat.{u + 1} Λ]).obj (L((ΦX.left)^*[ModuleCat.{u + 1} Λ]).obj K) ⟶ Z) :
+    θ'.hom.app K ≫ (R(f.left)_![ModuleCat.{u + 1} Λ]).map (eqToHom (by rw [eX])) ≫ g =
+      eqToHom (by rw [eY]) ≫ θ''.hom.app K ≫ g := by
+  subst hθ' hθ'' eX eY
+  obtain rfl : h = hfl := rfl
+  obtain rfl : iX = iX' := rfl
+  obtain rfl : jX = jX' := rfl
+  obtain rfl : iY = iY' := rfl
+  obtain rfl : jY = jY' := rfl
+  obtain rfl : c = c' := rfl
+  rw [eqToHom_refl, eqToHom_refl, CategoryTheory.Functor.map_id, Category.id_comp]
+  exact congrArg (_ ≫ ·) (Category.id_comp g)
+
+omit [IsFinite ΦX.left] [IsUniversalHomeomorphism ΦX.left] [IsFinite ΦY.left]
+  [IsUniversalHomeomorphism ΦY.left] [LocallyOfFiniteType Y.hom] in
+/-- For endomorphisms `g_X = Φ_X`, `g_Y = Φ_Y`, the composite
+```
+L(Φ_Y^{m+1})^* Rf_! ≅ Lg_Y^* L(Φ_Y^m)^* Rf_! --θ_{f,m}--> Lg_Y^* Rf_! L(Φ_X^m)^*
+  --θ'--> Rf_! Lg_X^* L(Φ_X^m)^* ≅ Rf_! L(Φ_X^{m+1})^*
+```
+built from the Frobenius comparison `θ'` for `g_X`, `g_Y` agrees with the one built from the
+Frobenius comparison `θ''` for `Φ_X`, `Φ_Y`. -/
+theorem leftDerivedUpperStarComp_hom_app_map_lowerShriekFrobeniusComparison_hom_app_comp
+    {gX : X.left ⟶ X.left} {gY : Y.left ⟶ Y.left} [iX : IsFinite gX]
+    [jX : IsUniversalHomeomorphism gX] [iY : IsFinite gY] [jY : IsUniversalHomeomorphism gY]
+    [iX' : IsFinite ΦX.left] [jX' : IsUniversalHomeomorphism ΦX.left] [iY' : IsFinite ΦY.left]
+    [jY' : IsUniversalHomeomorphism ΦY.left] [c : HasCompactification (pullback.fst gY f.left)]
+    [c' : HasCompactification (pullback.fst ΦY.left f.left)] (eX : ΦX.left = gX)
+    (eY : ΦY.left = gY) (h : gX ≫ f.left = f.left ≫ gY)
+    (hfl : ΦX.left ≫ f.left = f.left ≫ ΦY.left)
+    (θ' : R(f.left)_![ModuleCat.{u + 1} Λ] ⋙ L((gY)^*[ModuleCat.{u + 1} Λ]) ≅
+      L((gX)^*[ModuleCat.{u + 1} Λ]) ⋙ R(f.left)_![ModuleCat.{u + 1} Λ])
+    (θ'' : R(f.left)_![ModuleCat.{u + 1} Λ] ⋙ L((ΦY.left)^*[ModuleCat.{u + 1} Λ]) ≅
+      L((ΦX.left)^*[ModuleCat.{u + 1} Λ]) ⋙ R(f.left)_![ModuleCat.{u + 1} Λ])
+    (hθ' : θ' = lowerShriekFrobeniusComparison Λ (IsPullback.of_hasPullback gY f.left).flip
+      (relativeFrobenius f.left gX gY h) (relativeFrobenius_snd ..) (relativeFrobenius_fst ..))
+    (hθ'' : θ'' = lowerShriekFrobeniusComparison Λ (IsPullback.of_hasPullback ΦY.left f.left).flip
+      (relativeFrobenius f.left ΦX.left ΦY.left hfl) (relativeFrobenius_snd ..)
+      (relativeFrobenius_fst ..)) (m : ℕ)
+    (hX : iterateHom ΦX.left (m + 1) = gX ≫ iterateHom ΦX.left m)
+    (hY : iterateHom ΦY.left (m + 1) = gY ≫ iterateHom ΦY.left m)
+    (K : _root_.DerivedCategory (Sheaf X.left.smallEtaleTopology (ModuleCat.{u + 1} Λ)))
+    {Z : _root_.DerivedCategory (Sheaf Y.left.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
+    (g : (R(f.left)_![ModuleCat.{u + 1} Λ]).obj
+      (L((iterateHom ΦX.left (m + 1))^*[ModuleCat.{u + 1} Λ]).obj K) ⟶ Z) :
+    (leftDerivedUpperStarComp _ gY (iterateHom ΦY.left m) _ hY).hom.app
+        ((R(f.left)_![ModuleCat.{u + 1} Λ]).obj K) ≫
+      L((gY)^*[ModuleCat.{u + 1} Λ]).map
+        ((lowerShriekFrobeniusComparisonIterate Λ ΦX ΦY hf m).hom.app K) ≫
+      θ'.hom.app (L((iterateHom ΦX.left m)^*[ModuleCat.{u + 1} Λ]).obj K) ≫
+      (R(f.left)_![ModuleCat.{u + 1} Λ]).map
+        ((leftDerivedUpperStarComp _ gX (iterateHom ΦX.left m) _ hX).inv.app K) ≫ g =
+    (leftDerivedUpperStarComp _ ΦY.left (iterateHom ΦY.left m) _
+        (ProEtale.iterateHom_succ ΦY.left m)).hom.app ((R(f.left)_![ModuleCat.{u + 1} Λ]).obj K) ≫
+      L((ΦY.left)^*[ModuleCat.{u + 1} Λ]).map
+        ((lowerShriekFrobeniusComparisonIterate Λ ΦX ΦY hf m).hom.app K) ≫
+      θ''.hom.app (L((iterateHom ΦX.left m)^*[ModuleCat.{u + 1} Λ]).obj K) ≫
+      (R(f.left)_![ModuleCat.{u + 1} Λ]).map
+        ((leftDerivedUpperStarComp _ ΦX.left (iterateHom ΦX.left m) _
+          (ProEtale.iterateHom_succ ΦX.left m)).inv.app K) ≫ g := by
+  subst hθ' hθ'' eX eY
+  obtain rfl : h = hfl := rfl
+  obtain rfl : iX = iX' := rfl
+  obtain rfl : jX = jX' := rfl
+  obtain rfl : iY = iY' := rfl
+  obtain rfl : jY = jY' := rfl
+  obtain rfl : c = c' := rfl
+  rw [show hX = ProEtale.iterateHom_succ ΦX.left m from rfl,
+    show hY = ProEtale.iterateHom_succ ΦY.left m from rfl]
 
 omit [LocallyOfFiniteType Y.hom] in
 /-- **The iterates of the pushforward**:
