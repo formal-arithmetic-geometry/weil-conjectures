@@ -10,7 +10,7 @@ public import WeilConjectures.AlgebraicGeometry.ProEtaleInverseImage
 public import Mathlib.Algebra.Homology.BifunctorShift
 import WeilConjectures.Algebra.Homology.KFlatIndependentCoefficients
 import WeilConjectures.Algebra.Homology.BoundedFlatIndependentCoefficients
-import Mathlib.Algebra.Homology.HomotopyCategory.ShiftSequence
+import WeilConjectures.Mathlib.Algebra.Homology.HomotopyCategory.ShiftSequence
 import WeilConjectures.FromJoel.Algebra.Homology.ShortComplex.HomologicalComplex
 
 /-!
@@ -30,13 +30,6 @@ universe u
 
 open CategoryTheory CategoryTheory.Limits
 
-/-- Acyclicity of cochain complexes is stable under shifts. -/
-private theorem acyclic_shift {C : Type*} [Category* C] [Abelian C]
-    {K : CochainComplex C ℤ} (hK : K.Acyclic) (n : ℤ) : (K⟦n⟧).Acyclic := fun i ↦ by
-  rw [HomologicalComplex.exactAt_iff_isZero_homology]
-  exact (((HomologicalComplex.homologyFunctor C (.up ℤ) 0).shiftIso n i _ rfl).app K).isZero_iff.2
-    (hK (n + i)).isZero_homology
-
 namespace AlgebraicGeometry.Scheme
 
 /-- K-flatness of complexes of sheaves of modules on the small pro-étale site is stable under
@@ -51,7 +44,7 @@ theorem isKFlatTensor_shift {Y : Scheme.{u}} {R : Sheaf (ProEt.topology Y) CommR
   let : EssentiallySmall.{u + 1} Y.ProEt := essentiallySmallSelf.{u} _
   have := SheafOfModules.tensorPreadditive.{u + 1, u, u + 1} R
   intro F hF
-  exact (acyclic_shift (hP F hF) n).of_iso
+  exact ((hP F hF).shift n).of_iso
     (CochainComplex.mapBifunctorShift₂Iso F P (MonoidalCategory.curriedTensor _) n).symm
 
 /-- If `K` has pro-étale Tor amplitude in `[a, b]`, then `K⟦n⟧` has pro-étale Tor amplitude in
