@@ -30,11 +30,12 @@ open adjunctions `j_! ⊣ j^*` is, and this transpose is the base change map `j^
 (`PurCompactSupport.isIso_mateEquiv_symm_restrictionDerivedPullback_inv`).
 
 The statement for `Rg_*` is not formal. The counit of the reverse adjunction at an `A`-complex
-`K` is the boundary of the Koszul triangle `K → K → K/π^(n+1) → K[1]`, shifted by `[-1]`, so the
-statement says that `Rg_*` carries this boundary of `K` to that of `Rg_* K`, through the
-restriction isomorphism `proEtaleRingRestrictionDerivedDirectImage` and the shift isomorphism of
-`Rg_*`; this is checked on K-injective resolutions, which commute with the multiplication by
-`π^(n+1)` and with mapping cones.
+`K` is the boundary of the Koszul triangle `K → K → K/π^(n+1) → K[1]`, shifted by `[-1]`
+(`regularQuotientReverseAdjunction_counit_app`), and `Rg_*` carries this boundary of `K` to that
+of `Rg_* K`, through the restriction isomorphism `proEtaleRingRestrictionDerivedDirectImage` and
+the shift isomorphism of `Rg_*` (`regularQuotientBoundary_directImage`, checked on K-injective
+complexes with injective terms). Hence the mate is the restriction isomorphism followed by the
+shift isomorphism (`mateEquiv_symm_eq_of_counit`).
 
 ## References
 
@@ -58,14 +59,14 @@ private theorem comp_comp_id_comp_inv_comp {C : Type*} [Category* C] {A B D : C}
 variable (l : ℕ) [Fact l.Prime]
 
 /-- The open coefficient comparison along a finite reduction is invertible. -/
-theorem isIso_openComparison_reduction (E : FieldStage.{u} l) (n : ℕ) {U V : Scheme.{u}}
+instance isIso_openComparison_reduction (E : FieldStage.{u} l) (n : ℕ) {U V : Scheme.{u}}
     (j : U ⟶ V) [IsOpenImmersion j] :
     IsIso (PurCompactSupport.openComparison
       (PurCompactSupport.reduction l E.carrier (n + 1) (Nat.succ_pos n)) j) :=
   @NatIso.isIso_of_isIso_app _ _ _ _ _ _ _ (fun K ↦ PurCompactSupport.openComparison_isIso _ j K)
 
 /-- The proper coefficient comparison along a finite reduction is invertible. -/
-theorem isIso_properComparison_reduction (E : FieldStage.{u} l) (n : ℕ) {U V : Scheme.{u}}
+instance isIso_properComparison_reduction (E : FieldStage.{u} l) (n : ℕ) {U V : Scheme.{u}}
     (g : U ⟶ V) :
     IsIso (PurCompactSupport.properComparison
       (PurCompactSupport.reduction l E.carrier (n + 1) (Nat.succ_pos n)) g) :=
@@ -127,7 +128,6 @@ theorem isIso_mateEquiv_symm_regularQuotientReverseAdjunction_proper (E : FieldS
       (TwoSquare.mk _ _ _ _ (@inv _ _ _ _ (PurCompactSupport.properComparison
         (PurCompactSupport.reduction l E.carrier (n + 1) (Nat.succ_pos n)) g)
         (isIso_properComparison_reduction l E n g)))) := by
-  have := isIso_properComparison_reduction l E n g
   let Rg := proEtaleRingDerivedDirectImage g ((PurCompactSupport.completed l E.carrier).ring V)
     ((PurCompactSupport.completed l E.carrier).ring U)
     ((PurCompactSupport.completed l E.carrier).pull g)

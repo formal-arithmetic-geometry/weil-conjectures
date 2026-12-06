@@ -56,7 +56,8 @@ variable (l : ℕ) [Fact l.Prime] (E : FieldStage.{u} l) (n : ℕ) (T : Scheme.{
 /-- The Koszul boundary `Res (Ext K) ⟶ K[1]` of the regular quotient `A → A/π^(n+1)`: the
 normalized cone boundary, transported to the project's derived extension `pbcDerivedExtend`. -/
 def regularQuotientBoundary :
-    pbcDerivedExtend.{u} ((PurCompactSupport.reduction l E.carrier (n + 1) (Nat.succ_pos n)).map T) ⋙
+    pbcDerivedExtend.{u}
+        ((PurCompactSupport.reduction l E.carrier (n + 1) (Nat.succ_pos n)).map T) ⋙
         scalarReductionDerivedRestriction.{u, u} l E.carrier T n ⟶
       shiftFunctor (DerivedCategory (scalarReductionSource.{u, u} l E.carrier T)) (1 : ℤ) :=
   Functor.whiskerRight (reductionCochainModelIso l E.carrier T n ≪≫
@@ -93,7 +94,8 @@ theorem regularQuotientReverseAdjunction_counit_app
           (reductionAugmentation l E.carrier T n).traceCounit.app X :=
       ((reductionAugmentationCoinductionAdjunction l E.carrier T n).homEquiv _ _).symm_apply_apply _
     rw [h, hc] at ht
-    rw [← ht, ← Category.assoc, ← (reductionAugmentationRestrictionIso l E.carrier T n).inv.naturality,
+    rw [← ht, ← Category.assoc,
+      ← (reductionAugmentationRestrictionIso l E.carrier T n).inv.naturality,
       Category.assoc, Iso.inv_hom_id_app_assoc]
   have key : (scalarReductionDerivedRestriction.{u, u} l E.carrier T n).map
         ((reductionCochainModel l E.carrier T n).T.map
@@ -118,7 +120,7 @@ theorem regularQuotientReverseAdjunction_counit_app
   refine (Adjunction.ofNatIsoRight_counit_app _ _ M).trans ?_
   simp only [Adjunction.comp_counit_app, Equivalence.toAdjunction_counit,
     regularQuotientCoinductionShiftIso, Iso.trans_inv, Iso.symm_inv, NatTrans.comp_app,
-    Functor.isoWhiskerLeft_inv, Functor.isoWhiskerRight_inv, Functor.associator_inv_app,
+    Functor.isoWhiskerLeft_inv, Functor.isoWhiskerRight_inv,
     Functor.leftUnitor_inv_app, Functor.whiskerLeft_app, Functor.whiskerRight_app, asIso_hom,
     Functor.comp_map, Category.id_comp, Functor.map_comp, Category.assoc]
   simp only [regularQuotientBoundary, NatTrans.comp_app, Functor.whiskerRight_app,
@@ -129,6 +131,7 @@ theorem regularQuotientReverseAdjunction_counit_app
   rfl
 
 set_option maxHeartbeats 1000000 in
+-- The defeq checks between the presentations of the module categories are expensive.
 open SheafOfModules.RegularQuotientCone CochainComplex.mappingCone in
 /-- The Koszul boundary on a short exact sequence `0 ⟶ A ⟶ X ⟶ X ⟶ 0` of multiplication by
 `π^(n+1)` with `A[1]` restricted from `N`: it is minus the transpose of the cone projection. -/
@@ -157,12 +160,12 @@ theorem regularQuotientBoundary_app_Q_of_shortExact
           (((pbcDerivedScalarAdjunction
             ((PurCompactSupport.reduction l E.carrier (n + 1) (Nat.succ_pos n)).map T)).homEquiv
               _ _).symm (DerivedCategory.Q.map ((triangle ε).mor₃ ≫ e.hom) ≫
-                (scalarReductionRestriction.{u, u} l E.carrier T n).mapDerivedCategoryFactors.inv.app
-                  N)) ≫
+                (scalarReductionRestriction.{u, u} l E.carrier T
+                  n).mapDerivedCategoryFactors.inv.app N)) ≫
         (scalarReductionRestriction.{u, u} l E.carrier T n).mapDerivedCategoryFactors.hom.app N ≫
         DerivedCategory.Q.map (e.inv ≫ ε⟦(1 : ℤ)⟧') ≫
         (DerivedCategory.Q.commShiftIso (1 : ℤ)).hom.app X) := by
-  haveI := quasiIso_descShortComplex hS
+  have := quasiIso_descShortComplex hS
   have hb := (reductionAugmentation l E.carrier T n).boundary_app_Q_of_shortExact
     (reductionScalar_zero l E.carrier T n) ε hε hS e
   let b := reductionAugmentation l E.carrier T n
@@ -191,14 +194,16 @@ theorem regularQuotientBoundary_app_Q_of_shortExact
     rw [e, Functor.map_comp, ← Category.assoc]
     erw [h₁, ← h₂, Category.assoc, ← Functor.map_comp, Iso.hom_inv_id_app,
       CategoryTheory.Functor.map_id, Category.comp_id, h₃]
-  have hri' : ri.inv.app (DerivedCategory.Q.obj N) ≫ b.restriction_factor.hom.app N = rf.hom.app N := by
+  have hri' : ri.inv.app (DerivedCategory.Q.obj N) ≫ b.restriction_factor.hom.app N =
+      rf.hom.app N := by
     rw [← cancel_epi (ri.hom.app (DerivedCategory.Q.obj N)), Iso.hom_inv_id_app_assoc, hri,
       Category.assoc, Iso.inv_hom_id_app, Category.comp_id]
   let σ0 := (b.adjunction.homEquiv _ _).symm (DerivedCategory.Q.map
     ((triangle ε).mor₃ ≫ e.hom) ≫ b.restriction_factor.inv.app N)
   have hσ : (reductionCochainModelIso l E.carrier T n ≪≫
       (PurCompactSupport.finiteReductionIso l E.carrier T n).symm).inv.app _ ≫ σ0 =
-      (ER.homEquiv _ _).symm (DerivedCategory.Q.map ((triangle ε).mor₃ ≫ e.hom) ≫ rf.inv.app N) := by
+      (ER.homEquiv _ _).symm
+        (DerivedCategory.Q.map ((triangle ε).mor₃ ≫ e.hom) ≫ rf.inv.app N) := by
     apply (ER.homEquiv _ _).injective
     rw [Equiv.apply_symm_apply, Adjunction.homEquiv_unit, Functor.map_comp, ← Category.assoc]
     erw [UC]

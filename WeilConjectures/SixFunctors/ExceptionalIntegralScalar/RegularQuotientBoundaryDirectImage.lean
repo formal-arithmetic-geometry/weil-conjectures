@@ -74,12 +74,14 @@ private theorem descShortComplex_congr {C : Type*} [Category* C] [Abelian C]
 
 /-- Every object of the derived category is `Q (Z[-1])` for a K-injective complex `Z` with
 injective terms. -/
-private theorem exists_iso_Q_shift (N : DerivedCategory (scalarReductionSource.{u, u} l E.carrier U)) :
+private theorem exists_iso_Q_shift
+    (N : DerivedCategory (scalarReductionSource.{u, u} l E.carrier U)) :
     ∃ Z : CochainComplex (scalarReductionSource.{u, u} l E.carrier U) ℤ, Z.IsKInjective ∧
       (∀ i, Injective (Z.X i)) ∧ Nonempty (DerivedCategory.Q.obj (Z⟦(-1 : ℤ)⟧) ≅ N) := by
   obtain ⟨_, _, Rf, η, hRf⟩ :=
     SheafOfModules.grothendieckAbelian_and_functorial_kInjective_resolutionsOfUniverses.{
-      u + 1, u, u + 1} (Scheme.ProEt.topology U) (completedIntegralCommRingSheafUnrestricted l E.carrier U)
+      u + 1, u, u + 1} (Scheme.ProEt.topology U)
+      (completedIntegralCommRingSheafUnrestricted l E.carrier U)
   let K := DerivedCategory.Q.objPreimage (N⟦(1 : ℤ)⟧)
   obtain ⟨hq, hK, hinj⟩ := hRf K
   refine ⟨Rf.obj K, hK, hinj, ⟨?_⟩⟩
@@ -92,6 +94,7 @@ private theorem exists_iso_Q_shift (N : DerivedCategory (scalarReductionSource.{
     (shiftFunctorCompIsoId _ (1 : ℤ) (-1) (by omega)).app N
 
 set_option maxHeartbeats 20000000 in
+-- The defeq checks between the presentations of the module categories are expensive.
 /-- The compatibility of the Koszul boundary with `Rg_*` on `Q (Z[-1])` for a K-injective complex
 `Z` with injective terms. -/
 private theorem regularQuotientBoundary_directImage_Q
@@ -100,10 +103,12 @@ private theorem regularQuotientBoundary_directImage_Q
     (regularQuotientBoundary l E n V).app
         ((proEtaleRingDerivedDirectImage g ((PurCompactSupport.completed l E.carrier).ring V)
           ((PurCompactSupport.completed l E.carrier).ring U)
-          ((PurCompactSupport.completed l E.carrier).pull g)).obj (DerivedCategory.Q.obj (Z⟦(-1 : ℤ)⟧))) =
+          ((PurCompactSupport.completed l E.carrier).pull g)).obj
+            (DerivedCategory.Q.obj (Z⟦(-1 : ℤ)⟧))) =
       (scalarReductionDerivedRestriction.{u, u} l E.carrier V n).map
           ((PurCompactSupport.properComparison
-            (PurCompactSupport.reduction l E.carrier (n + 1) (Nat.succ_pos n)) g).app (DerivedCategory.Q.obj (Z⟦(-1 : ℤ)⟧))) ≫
+            (PurCompactSupport.reduction l E.carrier (n + 1) (Nat.succ_pos n)) g).app
+              (DerivedCategory.Q.obj (Z⟦(-1 : ℤ)⟧))) ≫
         (proEtaleRingRestrictionDerivedDirectImage g
           ((PurCompactSupport.completed l E.carrier).ring V)
           ((PurCompactSupport.finite l E.carrier (n + 1) (Nat.succ_pos n)).ring V)
@@ -121,7 +126,8 @@ private theorem regularQuotientBoundary_directImage_Q
             ((regularQuotientBoundary l E n U).app (DerivedCategory.Q.obj (Z⟦(-1 : ℤ)⟧))) ≫
         ((proEtaleRingDerivedDirectImage g ((PurCompactSupport.completed l E.carrier).ring V)
           ((PurCompactSupport.completed l E.carrier).ring U)
-          ((PurCompactSupport.completed l E.carrier).pull g)).commShiftIso (1 : ℤ)).hom.app (DerivedCategory.Q.obj (Z⟦(-1 : ℤ)⟧)) := by
+          ((PurCompactSupport.completed l E.carrier).pull g)).commShiftIso (1 : ℤ)).hom.app
+            (DerivedCategory.Q.obj (Z⟦(-1 : ℤ)⟧)) := by
   let R := PurCompactSupport.completed l E.carrier
   let S := PurCompactSupport.finite l E.carrier (n + 1) (Nat.succ_pos n)
   let a := PurCompactSupport.reduction l E.carrier (n + 1) (Nat.succ_pos n)
@@ -135,9 +141,11 @@ private theorem regularQuotientBoundary_directImage_Q
   let Cc := (scalarReductionCoinduction.{u} l E.carrier U n).mapHomologicalComplex (.up ℤ)
   let εZ : VcU.obj (Cc.obj Z) ⟶ Z := (adjm.mapHomologicalComplex (.up ℤ)).counit.app Z
   let tU := SheafOfModules.RegularQuotientCone.complexScalar
-    (completedIntegralCommRingSheafUnrestricted l E.carrier U) (reductionScalarSection l E.carrier U n)
+    (completedIntegralCommRingSheafUnrestricted l E.carrier U)
+    (reductionScalarSection l E.carrier U n)
   let tV := SheafOfModules.RegularQuotientCone.complexScalar
-    (completedIntegralCommRingSheafUnrestricted l E.carrier V) (reductionScalarSection l E.carrier V n)
+    (completedIntegralCommRingSheafUnrestricted l E.carrier V)
+    (reductionScalarSection l E.carrier V n)
   have hε : εZ⟦(-1 : ℤ)⟧' ≫ tU.app (Z⟦(-1 : ℤ)⟧) = 0 := by
     ext i : 1
     exact SheafOfModules.RegularQuotientCone.counit_scalar_zero _ _
@@ -156,11 +164,12 @@ private theorem regularQuotientBoundary_directImage_Q
     ((Gc.commShiftIso (1 : ℤ)).app _).symm ≪≫ Gc.mapIso e ≪≫ ρc.symm
   have hε' : Gc.map (εZ⟦(-1 : ℤ)⟧') ≫ tV.app (Gc.obj (Z⟦(-1 : ℤ)⟧)) = 0 :=
     directImage_map_comp_scalar_eq_zero l E.carrier g n _ hε
-  have hS' : (ShortComplex.mk (Gc.map (εZ⟦(-1 : ℤ)⟧')) (tV.app (Gc.obj (Z⟦(-1 : ℤ)⟧))) hε').ShortExact :=
+  have hS' : (ShortComplex.mk (Gc.map (εZ⟦(-1 : ℤ)⟧')) (tV.app (Gc.obj (Z⟦(-1 : ℤ)⟧)))
+      hε').ShortExact :=
     shortExact_directImage_scalar l E.carrier g n _ hε hS (fun i ↦ hZ (i + -1))
   have TFV := regularQuotientBoundary_app_Q_of_shortExact l E n V _ hε' hS' e'
   let du := proEtaleRingDirectImageDerivedUnit g (R.ring V) (R.ring U) (R.pull g)
-  haveI : IsIso (du (Z⟦(-1 : ℤ)⟧)) := isIso_proEtaleRingDirectImageDerivedUnit _ _ _ _ _
+  have : IsIso (du (Z⟦(-1 : ℤ)⟧)) := isIso_proEtaleRingDirectImageDerivedUnit _ _ _ _ _
   rw [← cancel_epi ((scalarReductionDerivedRestriction.{u, u} l E.carrier V n).map
     ((pbcDerivedExtend.{u} (a.map V)).map (du (Z⟦(-1 : ℤ)⟧))))]
   have hL := (regularQuotientBoundary l E n V).naturality (du (Z⟦(-1 : ℤ)⟧))
@@ -183,8 +192,8 @@ private theorem regularQuotientBoundary_directImage_Q
   let p := CochainComplex.mappingCone.descShortComplex (ShortComplex.mk ε (tU.app (Z⟦(-1 : ℤ)⟧)) hε)
   let p' := CochainComplex.mappingCone.descShortComplex
     (ShortComplex.mk ε' (tV.app (Gc.obj (Z⟦(-1 : ℤ)⟧))) hε')
-  haveI : QuasiIso p := CochainComplex.mappingCone.quasiIso_descShortComplex hS
-  haveI : QuasiIso p' := CochainComplex.mappingCone.quasiIso_descShortComplex hS'
+  have : QuasiIso p := CochainComplex.mappingCone.quasiIso_descShortComplex hS
+  have : QuasiIso p' := CochainComplex.mappingCone.quasiIso_descShortComplex hS'
   let σU := ((pbcDerivedScalarAdjunction (a.map U)).homEquiv _ _).symm
     (DerivedCategory.Q.map (CochainComplex.mappingCone.triangle ε).mor₃ ≫
       DerivedCategory.Q.map e.hom ≫ rfU.inv.app (Cc.obj Z))
@@ -195,7 +204,8 @@ private theorem regularQuotientBoundary_directImage_Q
   have step₁ := ρ.hom.naturality (ExtU.map (inv (DerivedCategory.Q.map p)))
   have step₂ := ρ.hom.naturality σU
   have step₃ : ResV.map (ExtV.map (du (Z⟦(-1 : ℤ)⟧))) ≫
-      ResV.map ((PurCompactSupport.properComparison a g).app (DerivedCategory.Q.obj (Z⟦(-1 : ℤ)⟧))) ≫
+      ResV.map ((PurCompactSupport.properComparison a g).app
+        (DerivedCategory.Q.obj (Z⟦(-1 : ℤ)⟧))) ≫
       ResV.map (RgS.map (ExtU.map (inv (DerivedCategory.Q.map p)))) ≫ ResV.map (RgS.map σU) =
       ResV.map (ExtV.map (inv (DerivedCategory.Q.map p'))) ≫ ResV.map σV ≫ ResV.map duS := by
     let econe := CochainComplex.mappingCone.mapHomologicalComplexIso ε G
@@ -226,7 +236,8 @@ private theorem regularQuotientBoundary_directImage_Q
     have KE : ExtV.map (DerivedCategory.Q.map econe.inv ≫ du (CochainComplex.mappingCone ε)) ≫
         (PurCompactSupport.properComparison a g).app
           (DerivedCategory.Q.obj (CochainComplex.mappingCone ε)) ≫ RgS.map σU = σV ≫ duS := by
-      have hnat₂ : DerivedCategory.Q.map (Gc.map ((CochainComplex.mappingCone.triangle ε).mor₃ ≫ e.hom)) ≫
+      have hnat₂ : DerivedCategory.Q.map
+          (Gc.map ((CochainComplex.mappingCone.triangle ε).mor₃ ≫ e.hom)) ≫
           du (VcU.obj (Cc.obj Z)) = du (CochainComplex.mappingCone ε) ≫
             Rg.map (DerivedCategory.Q.map ((CochainComplex.mappingCone.triangle ε).mor₃ ≫ e.hom)) :=
         proEtaleRingDirectImageDerivedUnit_naturality g (R.ring V) (R.ring U) (R.pull g) _
@@ -240,8 +251,7 @@ private theorem regularQuotientBoundary_directImage_Q
         rw [← cancel_epi (rfV.hom.app (GSc.obj (Cc.obj Z)) ≫ DerivedCategory.Q.map ρc.hom)]
         simp only [Category.assoc]
         rw [← reassoc_of% h₄]
-        simp only [← Functor.map_comp_assoc, Iso.hom_inv_id_app, Iso.hom_inv_id_app_assoc,
-          Category.comp_id]
+        simp only [← Functor.map_comp_assoc, Iso.hom_inv_id_app]
         erw [CategoryTheory.Functor.map_id, Category.id_comp, Iso.hom_inv_id_app, Category.comp_id,
           Iso.hom_inv_id, CategoryTheory.Functor.map_id, Category.id_comp, Iso.hom_inv_id_app_assoc]
       have L2' : DerivedCategory.Q.map (CochainComplex.mappingCone.triangle ε').mor₃ ≫
@@ -256,7 +266,7 @@ private theorem regularQuotientBoundary_directImage_Q
         congr 1
         rw [h₃]
         simp only [e', Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom, Iso.app_inv, Category.assoc,
-          Iso.hom_inv_id_app_assoc, Functor.map_comp]
+          Functor.map_comp]
         erw [Iso.hom_inv_id_app_assoc]
       apply ((pbcDerivedScalarAdjunction (a.map V)).homEquiv _ _).injective
       have hm := homEquiv_mateEquiv_symm_app_comp (pbcDerivedScalarAdjunction (a.map U))
@@ -291,7 +301,8 @@ private theorem regularQuotientBoundary_directImage_Q
   have step₄ : ResV.map duS ≫ ρ.hom.app _ ≫ Rg.map (rfU.hom.app (Cc.obj Z)) =
       rfV.hom.app _ ≫ DerivedCategory.Q.map ρc.hom ≫
         du (VcU.obj (Cc.obj Z)) :=
-    proEtaleRingRestrictionDerivedDirectImage_hom_app_Q g (R.ring V) (S.ring V) (R.ring U) (S.ring U)
+    proEtaleRingRestrictionDerivedDirectImage_hom_app_Q g (R.ring V) (S.ring V) (R.ring U)
+      (S.ring U)
       (a.map V) (a.map U) (R.pull g) (S.pull g) (a.square g) (Cc.obj Z)
   have step₅ : du (VcU.obj (Cc.obj Z)) ≫ Rg.map (DerivedCategory.Q.map e.inv) ≫
       Rg.map (DerivedCategory.Q.map (ε⟦(1 : ℤ)⟧')) =
@@ -353,7 +364,8 @@ theorem regularQuotientBoundary_directImage
           ((PurCompactSupport.completed l E.carrier).ring U)
           ((PurCompactSupport.completed l E.carrier).pull g)).commShiftIso (1 : ℤ)).hom.app N := by
   let Rg := proEtaleRingDerivedDirectImage g ((PurCompactSupport.completed l E.carrier).ring V)
-    ((PurCompactSupport.completed l E.carrier).ring U) ((PurCompactSupport.completed l E.carrier).pull g)
+    ((PurCompactSupport.completed l E.carrier).ring U)
+    ((PurCompactSupport.completed l E.carrier).pull g)
   let F₂ : Rg ⋙ (pbcDerivedExtend.{u}
       ((PurCompactSupport.reduction l E.carrier (n + 1) (Nat.succ_pos n)).map V) ⋙
         scalarReductionDerivedRestriction.{u, u} l E.carrier V n) ⟶
