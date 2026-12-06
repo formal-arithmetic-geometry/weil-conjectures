@@ -115,39 +115,36 @@ private theorem integralExceptionalProLevelOpen_inv_Q (n : ℕ)
     (J : CochainComplex (coefficientLevelModules (J := Scheme.ProEt.topology X)
       (integralExceptionalIntegers l E) (integralExceptionalUniformizer l E) n) ℤ) :
     (ProEtale.openImmersionLowerShriek
-      (ModuleCat.{u + 1}
-        (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) c.i).mapDerivedCategory.map
-          ((integralExceptionalProRealization l E X n).mapDerivedCategoryFactors.inv.app J) ≫
-            (integralExceptionalProLevelOpen l E c P n).inv.app (DerivedCategory.Q.obj J) ≫
+        (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))))
+        c.i).mapDerivedCategory.map
+      ((integralExceptionalProRealization l E X n).mapDerivedCategoryFactors.inv.app J) ≫
+      (integralExceptionalProLevelOpen l E c P n).inv.app (DerivedCategory.Q.obj J) ≫
       (integralExceptionalProRealization l E c.Z n).mapDerivedCategory.map
         ((P.val.levelOpenFactors n).hom.app J) ≫
-          (integralExceptionalProRealization l E c.Z n).mapDerivedCategoryFactors.hom.app
-            (((P.val.levelOpen n).mapHomologicalComplex (.up ℤ)).obj J) =
+        (integralExceptionalProRealization l E c.Z n).mapDerivedCategoryFactors.hom.app
+        (((P.val.levelOpen n).mapHomologicalComplex (.up ℤ)).obj J) =
     (ProEtale.openImmersionLowerShriek
-      (ModuleCat.{u + 1}
-        (ULift.{u + 1}
-          (Padic.coefficientExtensionRing l E (n + 1)))) c.i).mapDerivedCategoryFactors.hom.app
-            (((integralExceptionalProRealization l E X n).mapHomologicalComplex (.up ℤ)).obj J) ≫
-              DerivedCategory.Q.map
-      ((NatTrans.mapHomologicalComplex (integralExceptionalProOpen l E c P n).hom
-        (.up ℤ)).app J) := by
+        (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))))
+        c.i).mapDerivedCategoryFactors.hom.app
+      (((integralExceptionalProRealization l E X n).mapHomologicalComplex (.up ℤ)).obj J) ≫
+      DerivedCategory.Q.map
+      ((NatTrans.mapHomologicalComplex (integralExceptionalProOpen l E c P n).hom (.up ℤ)).app
+          J) := by
   have : Mono (DerivedCategory.Q.map
-      ((NatTrans.mapHomologicalComplex (integralExceptionalProOpen l E c P n).inv
-        (.up ℤ)).app J)) :=
+      ((NatTrans.mapHomologicalComplex (integralExceptionalProOpen l E c P n).inv (.up ℤ)).app
+          J)) :=
     inferInstanceAs (Mono (DerivedCategory.Q.mapIso
-      ((NatIso.mapHomologicalComplex (integralExceptionalProOpen l E c P n)
-        (.up ℤ)).app J).symm).hom)
+      ((NatIso.mapHomologicalComplex (integralExceptionalProOpen l E c P n) (.up ℤ)).app
+          J).symm).hom)
   rw [← cancel_mono (DerivedCategory.Q.map
     ((NatTrans.mapHomologicalComplex (integralExceptionalProOpen l E c P n).inv (.up ℤ)).app J))]
   simp only [Category.assoc]
   rw [← integralExceptionalProLevelOpen_hom_app_Q l E c P n J, Iso.inv_hom_id_app_assoc,
     ←
       (ProEtale.openImmersionLowerShriek
-        (ModuleCat.{u + 1}
-          (ULift.{u + 1}
-            (Padic.coefficientExtensionRing l E
-              (n + 1)))) c.i).mapDerivedCategory.map_comp_assoc, Iso.inv_hom_id_app,
-                CategoryTheory.Functor.map_id, Category.id_comp,
+        (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))))
+        c.i).mapDerivedCategory.map_comp_assoc, Iso.inv_hom_id_app, CategoryTheory.Functor.map_id,
+      Category.id_comp,
     ← Functor.map_comp, ← NatTrans.comp_app, ← NatTrans.mapHomologicalComplex_comp, Iso.hom_inv_id,
     NatTrans.mapHomologicalComplex_id, NatTrans.id_app, CategoryTheory.Functor.map_id]
   exact (Category.comp_id _).symm
@@ -159,151 +156,113 @@ private theorem integralExceptionalProLevelOpen_unit_Q_open (n : ℕ)
     (integralExceptionalProRealization l E X n).mapDerivedCategoryFactors.inv.app J ≫
       (OpenTensorNormalization.exactDerivedAdjunction
         (ProEtale.openImmersionLowerShriekUpperStarAdjunction
-          (ModuleCat.{u + 1}
-            (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) c.i)).unit.app
-              ((integralExceptionalProRealization l E X n).mapDerivedCategory.obj
-                (DerivedCategory.Q.obj J)) ≫
+          (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))))
+          c.i)).unit.app
+      ((integralExceptionalProRealization l E X n).mapDerivedCategory.obj
+        (DerivedCategory.Q.obj J)) ≫
       (ProEtale.upperStar
-        (ModuleCat.{u + 1}
-          (ULift.{u + 1}
-            (Padic.coefficientExtensionRing l E (n + 1)))) c.i).mapDerivedCategory.map
-              ((integralExceptionalProLevelOpen l E c P n).inv.app (DerivedCategory.Q.obj J)) ≫
-                (ProEtale.upperStar
-                  (ModuleCat.{u + 1}
-                    (ULift.{u + 1}
-                      (Padic.coefficientExtensionRing l E (n + 1)))) c.i).mapDerivedCategory.map
-                        ((integralExceptionalProRealization l E c.Z n).mapDerivedCategory.map
-                          ((P.val.levelOpenFactors n).hom.app J)) ≫
+          (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))))
+          c.i).mapDerivedCategory.map
+        ((integralExceptionalProLevelOpen l E c P n).inv.app (DerivedCategory.Q.obj J)) ≫
+        (ProEtale.upperStar
+          (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))))
+          c.i).mapDerivedCategory.map
+        ((integralExceptionalProRealization l E c.Z n).mapDerivedCategory.map
+          ((P.val.levelOpenFactors n).hom.app J)) ≫
       (ProEtale.upperStar
-        (ModuleCat.{u + 1}
-          (ULift.{u + 1}
-            (Padic.coefficientExtensionRing l E (n + 1)))) c.i).mapDerivedCategory.map
-              ((integralExceptionalProRealization l E c.Z n).mapDerivedCategoryFactors.hom.app
-                (((P.val.levelOpen n).mapHomologicalComplex (.up ℤ)).obj J)) ≫
-                  (ProEtale.upperStar
-                    (ModuleCat.{u + 1}
-                      (ULift.{u + 1}
-                        (Padic.coefficientExtensionRing l E
-                          (n + 1)))) c.i).mapDerivedCategoryFactors.hom.app
-                            (((integralExceptionalProRealization l E c.Z n).mapHomologicalComplex
-                              (.up ℤ)).obj
-                                (((P.val.levelOpen n).mapHomologicalComplex (.up ℤ)).obj J)) =
+          (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))))
+          c.i).mapDerivedCategory.map
+        ((integralExceptionalProRealization l E c.Z n).mapDerivedCategoryFactors.hom.app
+          (((P.val.levelOpen n).mapHomologicalComplex (.up ℤ)).obj J)) ≫
+        (ProEtale.upperStar
+          (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))))
+          c.i).mapDerivedCategoryFactors.hom.app
+        (((integralExceptionalProRealization l E c.Z n).mapHomologicalComplex (.up ℤ)).obj
+          (((P.val.levelOpen n).mapHomologicalComplex (.up ℤ)).obj J)) =
     DerivedCategory.Q.map
       (((ProEtale.openImmersionLowerShriekUpperStarAdjunction
-        (ModuleCat.{u + 1}
-          (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) c.i).mapHomologicalComplex
-            (.up ℤ)).unit.app
-              (((integralExceptionalProRealization l E X n).mapHomologicalComplex
-                (.up ℤ)).obj J)) ≫
-                  DerivedCategory.Q.map
-                    (((ProEtale.upperStar
-                      (ModuleCat.{u + 1}
-                        (ULift.{u + 1}
-                          (Padic.coefficientExtensionRing l E
-                            (n + 1)))) c.i).mapHomologicalComplex (.up ℤ)).map
-      ((NatTrans.mapHomologicalComplex (integralExceptionalProOpen l E c P n).hom
-        (.up ℤ)).app J)) := by
+            (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))))
+            c.i).mapHomologicalComplex (.up ℤ)).unit.app
+        (((integralExceptionalProRealization l E X n).mapHomologicalComplex (.up ℤ)).obj J)) ≫
+      DerivedCategory.Q.map
+      (((ProEtale.upperStar
+            (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))))
+            c.i).mapHomologicalComplex (.up ℤ)).map
+      ((NatTrans.mapHomologicalComplex (integralExceptionalProOpen l E c P n).hom (.up ℤ)).app
+          J)) := by
   have r₁ : (integralExceptionalProRealization l E X n).mapDerivedCategoryFactors.inv.app J ≫
       (OpenTensorNormalization.exactDerivedAdjunction
         (ProEtale.openImmersionLowerShriekUpperStarAdjunction
-          (ModuleCat.{u + 1}
-            (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) c.i)).unit.app
-              ((integralExceptionalProRealization l E X n).mapDerivedCategory.obj
-                (DerivedCategory.Q.obj J)) =
+          (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))))
+          c.i)).unit.app
+      ((integralExceptionalProRealization l E X n).mapDerivedCategory.obj
+        (DerivedCategory.Q.obj J)) =
       (OpenTensorNormalization.exactDerivedAdjunction
-        (ProEtale.openImmersionLowerShriekUpperStarAdjunction
-          (ModuleCat.{u + 1}
-            (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) c.i)).unit.app
-              (DerivedCategory.Q.obj
-                (((integralExceptionalProRealization l E X n).mapHomologicalComplex
-                  (.up ℤ)).obj J)) ≫
-                    (ProEtale.upperStar
-                      (ModuleCat.{u + 1}
-                        (ULift.{u + 1}
-                          (Padic.coefficientExtensionRing l E
-                            (n + 1)))) c.i).mapDerivedCategory.map
-                              ((ProEtale.openImmersionLowerShriek
-                                (ModuleCat.{u + 1}
-                                  (ULift.{u + 1}
-                                    (Padic.coefficientExtensionRing l E
-                                      (n + 1)))) c.i).mapDerivedCategory.map
-                                        ((integralExceptionalProRealization l E X
-                                          n).mapDerivedCategoryFactors.inv.app J)) :=
+          (ProEtale.openImmersionLowerShriekUpperStarAdjunction
+            (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))))
+            c.i)).unit.app
+        (DerivedCategory.Q.obj
+          (((integralExceptionalProRealization l E X n).mapHomologicalComplex (.up ℤ)).obj J)) ≫
+        (ProEtale.upperStar
+          (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))))
+          c.i).mapDerivedCategory.map
+        ((ProEtale.openImmersionLowerShriek
+            (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))))
+            c.i).mapDerivedCategory.map
+          ((integralExceptionalProRealization l E X n).mapDerivedCategoryFactors.inv.app J)) :=
     (OpenTensorNormalization.exactDerivedAdjunction
-      (ProEtale.openImmersionLowerShriekUpperStarAdjunction
-        (ModuleCat.{u + 1}
-          (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) c.i)).unit.naturality _
+        (ProEtale.openImmersionLowerShriekUpperStarAdjunction
+          (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))))
+          c.i)).unit.naturality _
   have r₂ :=
       congrArg
-        (ProEtale.upperStar
-          (ModuleCat.{u + 1}
-            (ULift.{u + 1}
-              (Padic.coefficientExtensionRing l E (n + 1)))) c.i).mapDerivedCategory.map
-                (integralExceptionalProLevelOpen_inv_Q l E c P n J)
+      (ProEtale.upperStar
+        (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))))
+        c.i).mapDerivedCategory.map (integralExceptionalProLevelOpen_inv_Q l E c P n J)
   simp only [Functor.map_comp] at r₂
   have hη :=
       exactDerivedAdjunction_unit_Q
-        (ProEtale.openImmersionLowerShriekUpperStarAdjunction
-          (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) c.i)
-            (((integralExceptionalProRealization l E X n).mapHomologicalComplex (.up ℤ)).obj J)
+      (ProEtale.openImmersionLowerShriekUpperStarAdjunction
+        (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) c.i)
+      (((integralExceptionalProRealization l E X n).mapHomologicalComplex (.up ℤ)).obj J)
   have r₃ :
       (OpenTensorNormalization.exactDerivedAdjunction
         (ProEtale.openImmersionLowerShriekUpperStarAdjunction
-          (ModuleCat.{u + 1}
-            (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) c.i)).unit.app
-              (DerivedCategory.Q.obj
-                (((integralExceptionalProRealization l E X n).mapHomologicalComplex
-                  (.up ℤ)).obj J)) ≫
-                    (ProEtale.upperStar
-                      (ModuleCat.{u + 1}
-                        (ULift.{u + 1}
-                          (Padic.coefficientExtensionRing l E
-                            (n + 1)))) c.i).mapDerivedCategory.map
-                              ((ProEtale.openImmersionLowerShriek
-                                (ModuleCat.{u + 1}
-                                  (ULift.{u + 1}
-                                    (Padic.coefficientExtensionRing l E
-                                      (n + 1)))) c.i).mapDerivedCategoryFactors.hom.app
-                                        (((integralExceptionalProRealization l E X
-                                          n).mapHomologicalComplex (.up ℤ)).obj J)) =
+          (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))))
+          c.i)).unit.app
+      (DerivedCategory.Q.obj
+        (((integralExceptionalProRealization l E X n).mapHomologicalComplex (.up ℤ)).obj J)) ≫
+      (ProEtale.upperStar
+        (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))))
+        c.i).mapDerivedCategory.map
+      ((ProEtale.openImmersionLowerShriek
+          (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))))
+          c.i).mapDerivedCategoryFactors.hom.app
+        (((integralExceptionalProRealization l E X n).mapHomologicalComplex (.up ℤ)).obj J)) =
       DerivedCategory.Q.map
         (((ProEtale.openImmersionLowerShriekUpperStarAdjunction
-          (ModuleCat.{u + 1}
-            (ULift.{u + 1}
-              (Padic.coefficientExtensionRing l E (n + 1)))) c.i).mapHomologicalComplex
-                (.up ℤ)).unit.app
-                  (((integralExceptionalProRealization l E X n).mapHomologicalComplex
-                    (.up ℤ)).obj J)) ≫
-                      (ProEtale.upperStar
-                        (ModuleCat.{u + 1}
-                          (ULift.{u + 1}
-                            (Padic.coefficientExtensionRing l E
-                              (n + 1)))) c.i).mapDerivedCategoryFactors.inv.app
-                                (((ProEtale.openImmersionLowerShriek
-                                  (ModuleCat.{u + 1}
-                                    (ULift.{u + 1}
-                                      (Padic.coefficientExtensionRing l E
-                                        (n + 1)))) c.i).mapHomologicalComplex (.up ℤ)).obj
-                                          (((integralExceptionalProRealization l E X
-                                            n).mapHomologicalComplex (.up ℤ)).obj J)) :=
+              (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))))
+              c.i).mapHomologicalComplex (.up ℤ)).unit.app
+          (((integralExceptionalProRealization l E X n).mapHomologicalComplex (.up ℤ)).obj J)) ≫
+        (ProEtale.upperStar
+          (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))))
+          c.i).mapDerivedCategoryFactors.inv.app
+        (((ProEtale.openImmersionLowerShriek
+              (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))))
+              c.i).mapHomologicalComplex (.up ℤ)).obj
+          (((integralExceptionalProRealization l E X n).mapHomologicalComplex (.up ℤ)).obj J)) :=
     (Iso.eq_comp_inv
-      ((ProEtale.upperStar
-        (ModuleCat.{u + 1}
-          (ULift.{u + 1}
-            (Padic.coefficientExtensionRing l E
-              (n + 1)))) c.i).mapDerivedCategoryFactors.app _)).2 ((Category.assoc _ _ _).trans hη)
+        ((ProEtale.upperStar
+            (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))))
+            c.i).mapDerivedCategoryFactors.app _)).2 ((Category.assoc _ _ _).trans hη)
   have r₄ :=
       (Iso.inv_comp_eq
         ((ProEtale.upperStar
-          (ModuleCat.{u + 1}
-            (ULift.{u + 1}
-              (Padic.coefficientExtensionRing l E
-                (n + 1)))) c.i).mapDerivedCategoryFactors.app _)).2
-                  ((ProEtale.upperStar
-                    (ModuleCat.{u + 1}
-                      (ULift.{u + 1}
-                        (Padic.coefficientExtensionRing l E
-                          (n + 1)))) c.i).mapDerivedCategoryFactors.hom.naturality
+            (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))))
+            c.i).mapDerivedCategoryFactors.app _)).2
+      ((ProEtale.upperStar
+          (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))))
+          c.i).mapDerivedCategoryFactors.hom.naturality
       ((NatTrans.mapHomologicalComplex (integralExceptionalProOpen l E c P n).hom (.up ℤ)).app J))
   exact unitRight_chase r₁ r₂ r₃ r₄
 
@@ -313,34 +272,29 @@ private theorem integralExceptionalProLevelOpen_unit_Q_level (n : ℕ)
       (integralExceptionalIntegers l E) (integralExceptionalUniformizer l E) n) ℤ) :
     (integralExceptionalProRealization l E X n).mapDerivedCategoryFactors.inv.app J ≫
       (integralExceptionalProRealization l E X n).mapDerivedCategory.map
-        ((P.val.levelDerivedOpenAdjunction n).unit.app (DerivedCategory.Q.obj J)) ≫
+      ((P.val.levelDerivedOpenAdjunction n).unit.app (DerivedCategory.Q.obj J)) ≫
       (integralExceptionalProLevelInverse l E c.i P.val.openImage n
-        (P.val.openDerived.level n)).hom.app
-          ((P.val.levelDerivedOpen n).obj (DerivedCategory.Q.obj J)) ≫
-            (ProEtale.upperStar
-              (ModuleCat.{u + 1}
-                (ULift.{u + 1}
-                  (Padic.coefficientExtensionRing l E (n + 1)))) c.i).mapDerivedCategory.map
-                    ((integralExceptionalProRealization l E c.Z n).mapDerivedCategory.map
-                      ((P.val.levelOpenFactors n).hom.app J)) ≫
+          (P.val.openDerived.level n)).hom.app
+        ((P.val.levelDerivedOpen n).obj (DerivedCategory.Q.obj J)) ≫
+        (ProEtale.upperStar
+          (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))))
+          c.i).mapDerivedCategory.map
+        ((integralExceptionalProRealization l E c.Z n).mapDerivedCategory.map
+          ((P.val.levelOpenFactors n).hom.app J)) ≫
       (ProEtale.upperStar
-        (ModuleCat.{u + 1}
-          (ULift.{u + 1}
-            (Padic.coefficientExtensionRing l E (n + 1)))) c.i).mapDerivedCategory.map
-              ((integralExceptionalProRealization l E c.Z n).mapDerivedCategoryFactors.hom.app
-                (((P.val.levelOpen n).mapHomologicalComplex (.up ℤ)).obj J)) ≫
-                  (ProEtale.upperStar
-                    (ModuleCat.{u + 1}
-                      (ULift.{u + 1}
-                        (Padic.coefficientExtensionRing l E
-                          (n + 1)))) c.i).mapDerivedCategoryFactors.hom.app
-                            (((integralExceptionalProRealization l E c.Z n).mapHomologicalComplex
-                              (.up ℤ)).obj
-                                (((P.val.levelOpen n).mapHomologicalComplex (.up ℤ)).obj J)) =
+          (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))))
+          c.i).mapDerivedCategory.map
+        ((integralExceptionalProRealization l E c.Z n).mapDerivedCategoryFactors.hom.app
+          (((P.val.levelOpen n).mapHomologicalComplex (.up ℤ)).obj J)) ≫
+        (ProEtale.upperStar
+          (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))))
+          c.i).mapDerivedCategoryFactors.hom.app
+        (((integralExceptionalProRealization l E c.Z n).mapHomologicalComplex (.up ℤ)).obj
+          (((P.val.levelOpen n).mapHomologicalComplex (.up ℤ)).obj J)) =
     DerivedCategory.Q.map
       (((integralExceptionalProRealization l E X n).mapHomologicalComplex (.up ℤ)).map
         (((P.val.levelOpenAdjunction n).mapHomologicalComplex (.up ℤ)).unit.app J)) ≫
-          DerivedCategory.Q.map
+      DerivedCategory.Q.map
       ((NatTrans.mapHomologicalComplex
         (integralExceptionalProInverse l E c.i P.val.openImage n).inv (.up ℤ)).app
           (((P.val.levelOpen n).mapHomologicalComplex (.up ℤ)).obj J)) := by
@@ -349,61 +303,60 @@ private theorem integralExceptionalProLevelOpen_unit_Q_level (n : ℕ)
       (P.val.openDerived.level n).inverse.map ((P.val.levelOpenFactors n).hom.app J) =
       DerivedCategory.Q.map
         (((P.val.levelOpenAdjunction n).mapHomologicalComplex (.up ℤ)).unit.app J) ≫
-          (P.val.openDerived.level n).inverseFactors.inv.app
-            (((P.val.levelOpen n).mapHomologicalComplex (.up ℤ)).obj J) := by
+        (P.val.openDerived.level n).inverseFactors.inv.app
+        (((P.val.levelOpen n).mapHomologicalComplex (.up ℤ)).obj J) := by
     simpa [Adjunction.homEquiv_unit] using hldT n J _ (𝟙 _)
   have n₁ :
       (integralExceptionalProLevelInverse l E c.i P.val.openImage n
         (P.val.openDerived.level n)).hom.app
-          ((P.val.levelDerivedOpen n).obj (DerivedCategory.Q.obj J)) ≫
-            (ProEtale.upperStar
-              (ModuleCat.{u + 1}
-                (ULift.{u + 1}
-                  (Padic.coefficientExtensionRing l E (n + 1)))) c.i).mapDerivedCategory.map
-                    ((integralExceptionalProRealization l E c.Z n).mapDerivedCategory.map
-                      ((P.val.levelOpenFactors n).hom.app J)) =
+      ((P.val.levelDerivedOpen n).obj (DerivedCategory.Q.obj J)) ≫
+      (ProEtale.upperStar
+        (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))))
+        c.i).mapDerivedCategory.map
+      ((integralExceptionalProRealization l E c.Z n).mapDerivedCategory.map
+        ((P.val.levelOpenFactors n).hom.app J)) =
       (integralExceptionalProRealization l E X n).mapDerivedCategory.map
         ((P.val.openDerived.level n).inverse.map ((P.val.levelOpenFactors n).hom.app J)) ≫
-          (integralExceptionalProLevelInverse l E c.i P.val.openImage n
-            (P.val.openDerived.level n)).hom.app
-              (DerivedCategory.Q.obj (((P.val.levelOpen n).mapHomologicalComplex (.up ℤ)).obj J)) :=
+        (integralExceptionalProLevelInverse l E c.i P.val.openImage n
+          (P.val.openDerived.level n)).hom.app
+        (DerivedCategory.Q.obj (((P.val.levelOpen n).mapHomologicalComplex (.up ℤ)).obj J)) :=
     ((integralExceptionalProLevelInverse l E c.i P.val.openImage n
-      (P.val.openDerived.level n)).hom.naturality _).symm
+          (P.val.openDerived.level n)).hom.naturality _).symm
   have n₂ : (integralExceptionalProRealization l E X n).mapDerivedCategory.map
       ((P.val.levelDerivedOpenAdjunction n).unit.app (DerivedCategory.Q.obj J)) ≫
-        (integralExceptionalProRealization l E X n).mapDerivedCategory.map
-          ((P.val.openDerived.level n).inverse.map ((P.val.levelOpenFactors n).hom.app J)) =
+      (integralExceptionalProRealization l E X n).mapDerivedCategory.map
+      ((P.val.openDerived.level n).inverse.map ((P.val.levelOpenFactors n).hom.app J)) =
       (integralExceptionalProRealization l E X n).mapDerivedCategory.map
         (DerivedCategory.Q.map
           (((P.val.levelOpenAdjunction n).mapHomologicalComplex (.up ℤ)).unit.app J)) ≫
-            (integralExceptionalProRealization l E X n).mapDerivedCategory.map
-              ((P.val.openDerived.level n).inverseFactors.inv.app
-                (((P.val.levelOpen n).mapHomologicalComplex (.up ℤ)).obj J)) := by
+        (integralExceptionalProRealization l E X n).mapDerivedCategory.map
+        ((P.val.openDerived.level n).inverseFactors.inv.app
+          (((P.val.levelOpen n).mapHomologicalComplex (.up ℤ)).obj J)) := by
     simpa only [Functor.map_comp] using congrArg
       (integralExceptionalProRealization l E X n).mapDerivedCategory.map e3
   have n₄ : (integralExceptionalProRealization l E X n).mapDerivedCategory.map
       ((P.val.openDerived.level n).inverseFactors.inv.app
         (((P.val.levelOpen n).mapHomologicalComplex (.up ℤ)).obj J)) ≫
-          (integralExceptionalProRealization l E X n).mapDerivedCategory.map
-            ((P.val.openDerived.level n).inverseFactors.hom.app
-              (((P.val.levelOpen n).mapHomologicalComplex (.up ℤ)).obj J)) = 𝟙 _ :=
+      (integralExceptionalProRealization l E X n).mapDerivedCategory.map
+      ((P.val.openDerived.level n).inverseFactors.hom.app
+        (((P.val.levelOpen n).mapHomologicalComplex (.up ℤ)).obj J)) = 𝟙 _ :=
     ((integralExceptionalProRealization l E X n).mapDerivedCategory.map_comp _ _).symm.trans
       ((congrArg (integralExceptionalProRealization l E X n).mapDerivedCategory.map
-        ((P.val.openDerived.level n).inverseFactors.inv_hom_id_app
-          (((P.val.levelOpen n).mapHomologicalComplex (.up ℤ)).obj J))).trans
-            ((integralExceptionalProRealization l E X n).mapDerivedCategory.map_id _))
+          ((P.val.openDerived.level n).inverseFactors.inv_hom_id_app
+            (((P.val.levelOpen n).mapHomologicalComplex (.up ℤ)).obj J))).trans
+        ((integralExceptionalProRealization l E X n).mapDerivedCategory.map_id _))
   have n₅ : (integralExceptionalProRealization l E X n).mapDerivedCategoryFactors.inv.app J ≫
       (integralExceptionalProRealization l E X n).mapDerivedCategory.map
-        (DerivedCategory.Q.map
-          (((P.val.levelOpenAdjunction n).mapHomologicalComplex (.up ℤ)).unit.app J)) ≫
+      (DerivedCategory.Q.map
+        (((P.val.levelOpenAdjunction n).mapHomologicalComplex (.up ℤ)).unit.app J)) ≫
       (integralExceptionalProRealization l E X n).mapDerivedCategoryFactors.hom.app _ =
         DerivedCategory.Q.map
-          (((integralExceptionalProRealization l E X n).mapHomologicalComplex (.up ℤ)).map
-            (((P.val.levelOpenAdjunction n).mapHomologicalComplex (.up ℤ)).unit.app J)) :=
+        (((integralExceptionalProRealization l E X n).mapHomologicalComplex (.up ℤ)).map
+          (((P.val.levelOpenAdjunction n).mapHomologicalComplex (.up ℤ)).unit.app J)) :=
     (Iso.inv_comp_eq
-      ((integralExceptionalProRealization l E X n).mapDerivedCategoryFactors.app _)).2
-        ((integralExceptionalProRealization l E X n).mapDerivedCategoryFactors.hom.naturality
-          (((P.val.levelOpenAdjunction n).mapHomologicalComplex (.up ℤ)).unit.app J))
+        ((integralExceptionalProRealization l E X n).mapDerivedCategoryFactors.app _)).2
+      ((integralExceptionalProRealization l E X n).mapDerivedCategoryFactors.hom.naturality
+        (((P.val.levelOpenAdjunction n).mapHomologicalComplex (.up ℤ)).unit.app J))
   exact unitLeft_chase n₁ n₂ (integralExceptionalProLevelInverse_hom_app_Q l E c.i P.val.openImage n
     (P.val.openDerived.level n) (((P.val.levelOpen n).mapHomologicalComplex (.up ℤ)).obj J)) n₄ n₅
 
@@ -412,44 +365,37 @@ private theorem integralExceptionalProLevelOpen_unit_Q (n : ℕ)
     (J : CochainComplex (coefficientLevelModules (J := Scheme.ProEt.topology X)
       (integralExceptionalIntegers l E) (integralExceptionalUniformizer l E) n) ℤ) :
     (OpenTensorNormalization.exactDerivedAdjunction
-      (ProEtale.openImmersionLowerShriekUpperStarAdjunction
-        (ModuleCat.{u + 1}
-          (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) c.i)).unit.app
-            ((integralExceptionalProRealization l E X n).mapDerivedCategory.obj
-              (DerivedCategory.Q.obj J)) ≫
-                (ProEtale.upperStar
-                  (ModuleCat.{u + 1}
-                    (ULift.{u + 1}
-                      (Padic.coefficientExtensionRing l E (n + 1)))) c.i).mapDerivedCategory.map
-                        ((integralExceptionalProLevelOpen l E c P n).inv.app
-                          (DerivedCategory.Q.obj J)) =
+        (ProEtale.openImmersionLowerShriekUpperStarAdjunction
+          (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))))
+          c.i)).unit.app
+      ((integralExceptionalProRealization l E X n).mapDerivedCategory.obj
+        (DerivedCategory.Q.obj J)) ≫
+      (ProEtale.upperStar
+        (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))))
+        c.i).mapDerivedCategory.map
+      ((integralExceptionalProLevelOpen l E c P n).inv.app (DerivedCategory.Q.obj J)) =
     (integralExceptionalProRealization l E X n).mapDerivedCategory.map
       ((P.val.levelDerivedOpenAdjunction n).unit.app (DerivedCategory.Q.obj J)) ≫
-        (integralExceptionalProLevelInverse l E c.i P.val.openImage n
-          (P.val.openDerived.level n)).hom.app
-            ((P.val.levelDerivedOpen n).obj (DerivedCategory.Q.obj J)) := by
+      (integralExceptionalProLevelInverse l E c.i P.val.openImage n
+        (P.val.openDerived.level n)).hom.app
+      ((P.val.levelDerivedOpen n).obj (DerivedCategory.Q.obj J)) := by
   have hE := congrArg DerivedCategory.Q.map (HomologicalComplex.Hom.ext (funext fun i ↦
     (unit_mateEquiv_symm (P.val.levelOpenAdjunction n)
-      (ProEtale.openImmersionLowerShriekUpperStarAdjunction
-        (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) c.i)
+        (ProEtale.openImmersionLowerShriekUpperStarAdjunction
+          (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) c.i)
       (TwoSquare.mk _ _ _ _ (integralExceptionalProInverse l E c.i P.val.openImage n).inv)
-        (J.X i))) :
-          ((integralExceptionalProRealization l E X n).mapHomologicalComplex (.up ℤ)).map
-            (((P.val.levelOpenAdjunction n).mapHomologicalComplex (.up ℤ)).unit.app J) ≫
-              (NatTrans.mapHomologicalComplex
+        (J.X i))) : ((integralExceptionalProRealization l E X n).mapHomologicalComplex (.up ℤ)).map
+          (((P.val.levelOpenAdjunction n).mapHomologicalComplex (.up ℤ)).unit.app J) ≫
+          (NatTrans.mapHomologicalComplex
           (integralExceptionalProInverse l E c.i P.val.openImage n).inv (.up ℤ)).app
             (((P.val.levelOpen n).mapHomologicalComplex (.up ℤ)).obj J) =
       ((ProEtale.openImmersionLowerShriekUpperStarAdjunction
-        (ModuleCat.{u + 1}
-          (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) c.i).mapHomologicalComplex
-            (.up ℤ)).unit.app
-              (((integralExceptionalProRealization l E X n).mapHomologicalComplex
-                (.up ℤ)).obj J) ≫
-                  ((ProEtale.upperStar
-                    (ModuleCat.{u + 1}
-                      (ULift.{u + 1}
-                        (Padic.coefficientExtensionRing l E (n + 1)))) c.i).mapHomologicalComplex
-                          (.up ℤ)).map ((NatTrans.mapHomologicalComplex
+            (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))))
+            c.i).mapHomologicalComplex (.up ℤ)).unit.app
+        (((integralExceptionalProRealization l E X n).mapHomologicalComplex (.up ℤ)).obj J) ≫
+        ((ProEtale.upperStar
+            (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))))
+            c.i).mapHomologicalComplex (.up ℤ)).map ((NatTrans.mapHomologicalComplex
         (integralExceptionalProOpen l E c P n).hom (.up ℤ)).app J))
   simp only [Functor.map_comp] at hE
   apply
@@ -458,25 +404,20 @@ private theorem integralExceptionalProLevelOpen_unit_Q (n : ℕ)
   apply
       (cancel_mono
         ((ProEtale.upperStar
-          (ModuleCat.{u + 1}
-            (ULift.{u + 1}
-              (Padic.coefficientExtensionRing l E (n + 1)))) c.i).mapDerivedCategory.map
-                ((integralExceptionalProRealization l E c.Z n).mapDerivedCategory.map
-                  ((P.val.levelOpenFactors n).hom.app J)) ≫
-                    (ProEtale.upperStar
-                      (ModuleCat.{u + 1}
-                        (ULift.{u + 1}
-                          (Padic.coefficientExtensionRing l E
-                            (n + 1)))) c.i).mapDerivedCategory.map
-                              ((integralExceptionalProRealization l E c.Z
-                                n).mapDerivedCategoryFactors.hom.app
-                                  (((P.val.levelOpen n).mapHomologicalComplex (.up ℤ)).obj J)) ≫
+            (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))))
+            c.i).mapDerivedCategory.map
+          ((integralExceptionalProRealization l E c.Z n).mapDerivedCategory.map
+            ((P.val.levelOpenFactors n).hom.app J)) ≫
+          (ProEtale.upperStar
+            (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))))
+            c.i).mapDerivedCategory.map
+          ((integralExceptionalProRealization l E c.Z n).mapDerivedCategoryFactors.hom.app
+            (((P.val.levelOpen n).mapHomologicalComplex (.up ℤ)).obj J)) ≫
     (ProEtale.upperStar
-      (ModuleCat.{u + 1}
-        (ULift.{u + 1}
-          (Padic.coefficientExtensionRing l E (n + 1)))) c.i).mapDerivedCategoryFactors.hom.app
-            (((integralExceptionalProRealization l E c.Z n).mapHomologicalComplex (.up ℤ)).obj
-              (((P.val.levelOpen n).mapHomologicalComplex (.up ℤ)).obj J)))).1
+        (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))))
+        c.i).mapDerivedCategoryFactors.hom.app
+      (((integralExceptionalProRealization l E c.Z n).mapHomologicalComplex (.up ℤ)).obj
+        (((P.val.levelOpen n).mapHomologicalComplex (.up ℤ)).obj J)))).1
   simp only [Category.assoc]
   exact (integralExceptionalProLevelOpen_unit_Q_open l E c P n J).trans
     (hE.symm.trans (integralExceptionalProLevelOpen_unit_Q_level l E c P n J).symm)
@@ -505,86 +446,71 @@ theorem integralExceptionalProLevelOpen_unit (n : ℕ)
   have a₁ : (integralExceptionalProRealization l E X n).mapDerivedCategory.map e.hom ≫
       (OpenTensorNormalization.exactDerivedAdjunction
         (ProEtale.openImmersionLowerShriekUpperStarAdjunction
-          (ModuleCat.{u + 1}
-            (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) c.i)).unit.app
-              ((integralExceptionalProRealization l E X n).mapDerivedCategory.obj V) =
+          (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))))
+          c.i)).unit.app ((integralExceptionalProRealization l E X n).mapDerivedCategory.obj V) =
       (OpenTensorNormalization.exactDerivedAdjunction
-        (ProEtale.openImmersionLowerShriekUpperStarAdjunction
-          (ModuleCat.{u + 1}
-            (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) c.i)).unit.app
-              ((integralExceptionalProRealization l E X n).mapDerivedCategory.obj
-                (DerivedCategory.Q.obj K)) ≫
-                  (ProEtale.upperStar
-                    (ModuleCat.{u + 1}
-                      (ULift.{u + 1}
-                        (Padic.coefficientExtensionRing l E (n + 1)))) c.i).mapDerivedCategory.map
-                          ((ProEtale.openImmersionLowerShriek
-                            (ModuleCat.{u + 1}
-                              (ULift.{u + 1}
-                                (Padic.coefficientExtensionRing l E
-                                  (n + 1)))) c.i).mapDerivedCategory.map
-                                    ((integralExceptionalProRealization l E X
-                                      n).mapDerivedCategory.map e.hom)) :=
+          (ProEtale.openImmersionLowerShriekUpperStarAdjunction
+            (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))))
+            c.i)).unit.app
+        ((integralExceptionalProRealization l E X n).mapDerivedCategory.obj
+          (DerivedCategory.Q.obj K)) ≫
+        (ProEtale.upperStar
+          (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))))
+          c.i).mapDerivedCategory.map
+        ((ProEtale.openImmersionLowerShriek
+            (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))))
+            c.i).mapDerivedCategory.map
+          ((integralExceptionalProRealization l E X n).mapDerivedCategory.map e.hom)) :=
     (OpenTensorNormalization.exactDerivedAdjunction
-      (ProEtale.openImmersionLowerShriekUpperStarAdjunction
-        (ModuleCat.{u + 1}
-          (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) c.i)).unit.naturality _
+        (ProEtale.openImmersionLowerShriekUpperStarAdjunction
+          (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))))
+          c.i)).unit.naturality _
   have a₂ :
       (ProEtale.upperStar
-        (ModuleCat.{u + 1}
-          (ULift.{u + 1}
-            (Padic.coefficientExtensionRing l E (n + 1)))) c.i).mapDerivedCategory.map
-              ((ProEtale.openImmersionLowerShriek
-                (ModuleCat.{u + 1}
-                  (ULift.{u + 1}
-                    (Padic.coefficientExtensionRing l E (n + 1)))) c.i).mapDerivedCategory.map
-                      ((integralExceptionalProRealization l E X n).mapDerivedCategory.map e.hom))
-                        ≫
-                          (ProEtale.upperStar
-                            (ModuleCat.{u + 1}
-                              (ULift.{u + 1}
-                                (Padic.coefficientExtensionRing l E
-                                  (n + 1)))) c.i).mapDerivedCategory.map
-                                    ((integralExceptionalProLevelOpen l E c P n).inv.app V) =
+        (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))))
+        c.i).mapDerivedCategory.map
+      ((ProEtale.openImmersionLowerShriek
+          (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))))
+          c.i).mapDerivedCategory.map
+        ((integralExceptionalProRealization l E X n).mapDerivedCategory.map e.hom)) ≫
       (ProEtale.upperStar
-        (ModuleCat.{u + 1}
-          (ULift.{u + 1}
-            (Padic.coefficientExtensionRing l E (n + 1)))) c.i).mapDerivedCategory.map
-              ((integralExceptionalProLevelOpen l E c P n).inv.app (DerivedCategory.Q.obj K)) ≫
-                (ProEtale.upperStar
-                  (ModuleCat.{u + 1}
-                    (ULift.{u + 1}
-                      (Padic.coefficientExtensionRing l E (n + 1)))) c.i).mapDerivedCategory.map
-                        ((integralExceptionalProRealization l E c.Z n).mapDerivedCategory.map
-                          ((P.val.levelDerivedOpen n).map e.hom)) := by
+        (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))))
+        c.i).mapDerivedCategory.map ((integralExceptionalProLevelOpen l E c P n).inv.app V) =
+      (ProEtale.upperStar
+          (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))))
+          c.i).mapDerivedCategory.map
+        ((integralExceptionalProLevelOpen l E c P n).inv.app (DerivedCategory.Q.obj K)) ≫
+        (ProEtale.upperStar
+          (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))))
+          c.i).mapDerivedCategory.map
+        ((integralExceptionalProRealization l E c.Z n).mapDerivedCategory.map
+          ((P.val.levelDerivedOpen n).map e.hom)) := by
     simpa only [Functor.map_comp, Functor.comp_map] using congrArg
       (ProEtale.upperStar
-        (ModuleCat.{u + 1}
-          (ULift.{u + 1}
-            (Padic.coefficientExtensionRing l E (n + 1)))) c.i).mapDerivedCategory.map
-              ((integralExceptionalProLevelOpen l E c P n).inv.naturality e.hom)
+        (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))))
+        c.i).mapDerivedCategory.map
+      ((integralExceptionalProLevelOpen l E c P n).inv.naturality e.hom)
   have b₂ : (integralExceptionalProRealization l E X n).mapDerivedCategory.map
       ((P.val.openDerived.level n).inverse.map ((P.val.levelDerivedOpen n).map e.hom)) ≫
-        (integralExceptionalProLevelInverse l E c.i P.val.openImage n
-          (P.val.openDerived.level n)).hom.app ((P.val.levelDerivedOpen n).obj V) =
       (integralExceptionalProLevelInverse l E c.i P.val.openImage n
-        (P.val.openDerived.level n)).hom.app
-          ((P.val.levelDerivedOpen n).obj (DerivedCategory.Q.obj K)) ≫
-            (ProEtale.upperStar
-              (ModuleCat.{u + 1}
-                (ULift.{u + 1}
-                  (Padic.coefficientExtensionRing l E (n + 1)))) c.i).mapDerivedCategory.map
-                    ((integralExceptionalProRealization l E c.Z n).mapDerivedCategory.map
-                      ((P.val.levelDerivedOpen n).map e.hom)) :=
+        (P.val.openDerived.level n)).hom.app ((P.val.levelDerivedOpen n).obj V) =
+      (integralExceptionalProLevelInverse l E c.i P.val.openImage n
+          (P.val.openDerived.level n)).hom.app
+        ((P.val.levelDerivedOpen n).obj (DerivedCategory.Q.obj K)) ≫
+        (ProEtale.upperStar
+          (ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))))
+          c.i).mapDerivedCategory.map
+        ((integralExceptionalProRealization l E c.Z n).mapDerivedCategory.map
+          ((P.val.levelDerivedOpen n).map e.hom)) :=
     (integralExceptionalProLevelInverse l E c.i P.val.openImage n
-      (P.val.openDerived.level n)).hom.naturality ((P.val.levelDerivedOpen n).map e.hom)
+        (P.val.openDerived.level n)).hom.naturality ((P.val.levelDerivedOpen n).map e.hom)
   have b₁ : (integralExceptionalProRealization l E X n).mapDerivedCategory.map e.hom ≫
       (integralExceptionalProRealization l E X n).mapDerivedCategory.map
-        ((P.val.levelDerivedOpenAdjunction n).unit.app V) =
+      ((P.val.levelDerivedOpenAdjunction n).unit.app V) =
       (integralExceptionalProRealization l E X n).mapDerivedCategory.map
         ((P.val.levelDerivedOpenAdjunction n).unit.app (DerivedCategory.Q.obj K)) ≫
-          (integralExceptionalProRealization l E X n).mapDerivedCategory.map
-            ((P.val.openDerived.level n).inverse.map ((P.val.levelDerivedOpen n).map e.hom)) := by
+        (integralExceptionalProRealization l E X n).mapDerivedCategory.map
+        ((P.val.openDerived.level n).inverse.map ((P.val.levelDerivedOpen n).map e.hom)) := by
     simpa only [Functor.map_comp, Functor.comp_map, Functor.id_map] using
       congrArg (integralExceptionalProRealization l E X n).mapDerivedCategory.map
         ((P.val.levelDerivedOpenAdjunction n).unit.naturality e.hom)
