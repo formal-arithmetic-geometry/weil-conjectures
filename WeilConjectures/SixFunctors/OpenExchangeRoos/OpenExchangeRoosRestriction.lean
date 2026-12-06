@@ -132,6 +132,13 @@ import Mathlib.CategoryTheory.Sites.CompatibleSheafification
 import Mathlib.CategoryTheory.Limits.Types.Products
 import Mathlib.CategoryTheory.Sites.EpiMono
 import Mathlib.CategoryTheory.Sites.Abelian
+import WeilConjectures.AlgebraicGeometry.Cbc.CbcOpenSquareUnit
+import WeilConjectures.AlgebraicGeometry.Completed.Open.CompletedOpenStrictMateLimit
+import WeilConjectures.ProperBaseChange.IntegralCoefficientCompletenessTransportSupplement
+import WeilConjectures.AlgebraicGeometry.Pbc.PbcIntrinsicTowerComplete
+import WeilConjectures.AlgebraicGeometry.Cbc.CbcProperCoefficientSquare
+import all WeilConjectures.AlgebraicGeometry.ImmersionCompletedPullback.SfImmersionFiniteReductionInterval
+import WeilConjectures.Tactic.TransportModProofs
 
 /-! # Restriction of the completed open exchange in strict Roos coordinates
 
@@ -148,6 +155,14 @@ endpoint comparisons. No equality is tested by separate derived evaluations.
 The signed coordinates below are `(y,x)`, the order of `strictRoosCoordinates`;
 in these coordinates the augmentation is `(0,gamma)`.
 
+The proof of `openExchangeRoosRestriction` assembles `cbcCompletedOpenSquare_existsUnique`,
+`completedOpenExchangeComparison`, `cbcDatumCompletedExchange_rlim` and
+`cbcDatumCompletedExchange_openUnit`. The definitions `Square`, `SquareUnit` and `Assertion`
+contain abstracted instance proofs, which differ syntactically from those in the statements of
+these lemmas; `transport_mod_proofs` bridges them without kernel unfolding. The alternative
+`Abelian` instances on module sheaves are disabled so that both sides use
+`SheafOfModules.instAbelian`.
+
 ## References
 
 * Stacks Project, Tags 099N, 09BN, 0D6D, 01T1, 01K5
@@ -158,6 +173,8 @@ in these coordinates the augmentation is `(0,gamma)`.
 set_option autoImplicit false
 set_option synthInstance.maxSize 4096
 set_option backward.isDefEq.respectTransparency false
+attribute [-instance] WeilConjectures.SemilinearSections.moduleAbelian
+  WeilConjectures.SemilinearSections.hasDerived CategoryTheory.flatConstantModulesAbelian
 
 universe u uA vA uB vB
 open CategoryTheory CategoryTheory.Functor CategoryTheory.Limits Opposite
@@ -229,6 +246,27 @@ theorem finiteOpenQC (F : FiniteFieldDatum.{u})
     j.left.isOpenEmbedding.isInducing.noetherianSpace
   infer_instance
 
+/-- Roos completeness is intrinsic completeness for the singleton uniformizer tuple. -/
+theorem complete_iff_cbcCompleteProperty (W : Scheme.{u})
+    (K : (pbcIntegralDatum l E).derived W) :
+    complete l E W K ↔
+      cbcCompleteProperty (pbcIntegralDatum l E) W 1 (generators l E) (generators_span l E) K := by
+  have e : ImmersionCompletedPullback.completedRingIso l E W = purCoefficientIso l E W :=
+    (purCoefficientIso_existsUnique l E W).unique
+      (ImmersionCompletedPullback.coefficientIso_eq l E W)
+      (purCoefficientIso_existsUnique l E W).exists.choose_spec
+  have ht : (ImmersionCompletedPullback.transport l E W).obj K =
+      (purCoefficientModel l E W).functor.obj K := by
+    simp only [ImmersionCompletedPullback.transport, e]
+    rfl
+  change IntegralOnSlice.IsComplete l E W none ((ImmersionCompletedPullback.transport l E W).obj K)
+    ↔ _
+  rw [ht, ← (purCoefficientModel_predicates l E W K).1]
+  exact ⟨fun hK ↦ cbcCompleteProperty_of_towerComplete _ W 1 _ _ K
+      (pbcIntrinsicComplete_towerComplete _ W K hK),
+    fun hK ↦ pbcTowerComplete_intrinsicComplete _ W K
+      (cbcTowerComplete_of_completeProperty _ W 1 _ _ K hK)⟩
+
 /-- Clause-by-clause assertion on the fixed completed coefficient presentation.
 The square is uniquely determined by its actual unit equation. Its exchange is the
 specified one, transported to the fixed strict endpoints. -/
@@ -288,6 +326,26 @@ theorem openExchangeRoosRestriction (F : FiniteFieldDatum.{u}) (_hl : l ≠ F.p)
     (sq : OpenImmersionSquare a.left j'.left j.left h.left) :
     Assertion l E a.left j'.left j.left h.left
       (qc := finiteOpenQC F U X j) sq := by
-  sorry
+  let : QuasiCompact j.left := finiteOpenQC F U X j
+  obtain ⟨c, hc, hcM, hcu⟩ := cbcCompletedOpenSquare_existsUnique (pbcIntegralDatum l E) sq.w
+    (complete l E X.left)
+  refine ⟨c, ⟨fun H ↦ ?_, fun K hK ↦ ?_⟩, fun c' hc' ↦ hcu c' fun H ↦ ?_⟩
+  · transport_mod_proofs hc H
+  · have hI := (complete_iff_cbcCompleteProperty l E U.left K).1 hK
+    obtain ⟨hiso, hcomp⟩ := completedOpenExchangeComparison (pbcIntegralDatum l E) sq 1
+      (generators l E) (generators_span l E)
+    obtain ⟨h₁, h₂, h₃⟩ := hcomp ⟨K, hI⟩
+    have hJ : complete l E X.left
+        ((cbcDerivedOpenShriek (pbcIntegralDatum l E) j.left inferInstance).obj K) :=
+      (complete_iff_cbcCompleteProperty l E X.left _).2 h₁
+    refine ⟨hI, hJ, ?_, ?_, ?_, ?_, ?_⟩
+    · exact (complete_iff_cbcCompleteProperty l E X'.left _).2 h₂
+    · exact (complete_iff_cbcCompleteProperty l E X'.left _).2 h₃
+    · exact NatIso.isIso_app_of_isIso _ _
+    · transport_mod_proofs cbcDatumCompletedExchange_rlim _ sq 1 _ _ K hI
+    · unfold openUnit
+      transport_mod_proofs
+        cbcDatumCompletedExchange_openUnit _ sq 1 _ _ (complete l E X.left) c hcM K hI hJ
+  · transport_mod_proofs hc'.1 H
 
 end WeilConjectures.OpenExchangeRoos
