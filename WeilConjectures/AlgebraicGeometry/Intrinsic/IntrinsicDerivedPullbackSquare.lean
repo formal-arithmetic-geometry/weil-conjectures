@@ -9,6 +9,7 @@ public import WeilConjectures.AlgebraicGeometry.Intrinsic.IntrinsicConjugateComp
 public import WeilConjectures.AlgebraicGeometry.Sf.SfOpenExceptionalBaseChange
 public import WeilConjectures.Algebra.Homology.OpenTensorNormalization.ExactDerivedAdjunctionSupplement
 import all WeilConjectures.AlgebraicGeometry.Intrinsic.IntrinsicConjugateComparisonTransport
+import WeilConjectures.CategoryTheory.Exact.ExactLocalizationInverseMate
 
 /-!
 # The intrinsic derived pullback square and the finite adjunctions
@@ -28,9 +29,16 @@ for the finite adjunctions are the intrinsic comparisons of the right and left a
 * `AlgebraicGeometry.Scheme.sfIntrinsicDerivedDirectImageComparison_mate`: the mate of the inverse
   of the square, for the derived direct-image adjunctions, is the inverse of the intrinsic
   derived direct-image comparison.
+* `AlgebraicGeometry.Scheme.sfIntrinsicOpenExtensionComparison_mate`: for an open immersion, the
+  inverse mate of the underived square, for the open adjunctions, is the intrinsic open-extension
+  comparison.
 * `AlgebraicGeometry.Scheme.sfIntrinsicDerivedOpenComparison_mate`: for an open immersion, the
   mate of the intrinsic open-extension comparison, for the derived open adjunctions, is the
   square.
+
+## Implementation details
+
+The derived open statement follows from the underived one by `exact_localization_inverse_mate`.
 -/
 
 @[expose] public noncomputable section
@@ -66,6 +74,57 @@ theorem sfIntrinsicDerivedDirectImageComparison_mate (A : Type u) [CommRing A] [
       (sfIntrinsicDerivedDirectImageComparison g A).inv :=
   derived_realization_mate A g
 
+/-- For an open immersion `j`, the inverse mate of the square
+`j^* ⋙ ι_U ≅ ι_T ⋙ ι_T⁻¹ ⋙ j^* ⋙ ι_U`, for the fixed-scalar and the intrinsic open adjunctions, is
+the intrinsic open-extension comparison. -/
+theorem sfIntrinsicOpenExtensionComparison_mate (A : Type u) [CommRing A] [Finite A]
+    {U T : Scheme.{u}} (j : U ⟶ T) [IsOpenImmersion j] :
+    (mateEquiv
+      (openImmersionLowerShriekUpperStarAdjunction (ModuleCat.{u + 1} (ULift.{u + 1} A)) j)
+      (sfIntrinsicOpenAdjunction A j)).symm
+      (TwoSquare.mk _ _ _ _ ((sfIntrinsicModuleEquivalence T A).funInvIdAssoc
+        (upperStar (ModuleCat.{u + 1} (ULift.{u + 1} A)) j ⋙
+          (sfIntrinsicModuleEquivalence U A).functor)).inv) =
+    TwoSquare.mk _ _ _ _ (sfIntrinsicOpenExtensionComparison A j).hom := by
+  rw [Equiv.symm_apply_eq]
+  refine NatTrans.ext (funext fun X ↦ ?_)
+  simp only [mateEquiv, Equiv.coe_fn_mk]
+  simp only [Functor.comp_obj, sfIntrinsicPullback, sfIntrinsicTransport,
+    Equivalence.funInvIdAssoc_inv_app, Functor.id_obj, Functor.comp_map, sfIntrinsicExtensionByZero,
+    sfIntrinsicOpenAdjunction, Equivalence.symm_functor, Equivalence.symm_inverse,
+    sfIntrinsicOpenExtensionComparison, Iso.trans_hom, Iso.symm_hom, Functor.isoWhiskerRight_hom,
+    Functor.whiskerRight_comp, Functor.whiskerRight_twice, Category.assoc, Functor.whiskerLeft_comp,
+    NatTrans.comp_app, Functor.rightUnitor_inv_app, Functor.whiskerLeft_app,
+    Adjunction.comp_unit_app, Equivalence.toAdjunction_unit, Equivalence.symm_unit,
+    Equivalence.counitInv_app_functor,
+    Functor.associator_hom_app, Functor.associator_inv_app, Functor.whiskerRight_app,
+    CategoryTheory.Functor.map_id, Equivalence.inv_fun_map, Functor.map_comp,
+    Functor.leftUnitor_hom_app, Category.comp_id, Category.id_comp, cancelIso]
+  let EU := U.sfIntrinsicModuleEquivalence A
+  let adj := openImmersionLowerShriekUpperStarAdjunction (ModuleCat.{u + 1} (ULift.{u + 1} A)) j
+  let Y := (upperStar (ModuleCat.{u + 1} (ULift.{u + 1} A)) j).obj X
+  have h₁ : EU.unit.app Y ≫ adj.unit.app (EU.inverse.obj (EU.functor.obj Y)) ≫
+      (upperStar (ModuleCat.{u + 1} (ULift.{u + 1} A)) j).map
+        ((openImmersionLowerShriek (ModuleCat.{u + 1} (ULift.{u + 1} A)) j).map
+          (EU.unitIso.inv.app Y)) = adj.unit.app Y := by
+    have hn := adj.unit.naturality (EU.unitIso.inv.app Y)
+    dsimp only [Functor.id_map, Functor.comp_map, Functor.comp_obj, Functor.id_obj] at hn
+    rw [← hn]
+    simp [EU]
+  have key : EU.unit.app Y ≫ adj.unit.app (EU.inverse.obj (EU.functor.obj Y)) ≫
+      (upperStar (ModuleCat.{u + 1} (ULift.{u + 1} A)) j).map
+        ((openImmersionLowerShriek (ModuleCat.{u + 1} (ULift.{u + 1} A)) j).map
+          (EU.unitIso.inv.app Y)) ≫
+      (upperStar (ModuleCat.{u + 1} (ULift.{u + 1} A)) j).map (adj.counit.app X) ≫
+      (upperStar (ModuleCat.{u + 1} (ULift.{u + 1} A)) j).map
+        ((T.sfIntrinsicModuleEquivalence A).unit.app X) =
+      (upperStar (ModuleCat.{u + 1} (ULift.{u + 1} A)) j).map
+        ((T.sfIntrinsicModuleEquivalence A).unit.app X) := by
+    rw [reassoc_of% h₁, adj.right_triangle_components_assoc]
+  conv_lhs => rw [← key]
+  simp only [Functor.map_comp]
+  rfl
+
 /-- For an open immersion `j`, the mate of the intrinsic open-extension comparison, for the
 fixed-scalar and the intrinsic derived open adjunctions, is `sfIntrinsicDerivedPullbackSquare`. -/
 theorem sfIntrinsicDerivedOpenComparison_mate (A : Type u) [CommRing A] [Finite A]
@@ -76,6 +135,26 @@ theorem sfIntrinsicDerivedOpenComparison_mate (A : Type u) [CommRing A] [Finite 
         (sfIntrinsicOpenAdjunction A j))
       (Functor.mapDerivedCategorySquareIso (sfIntrinsicOpenExtensionComparison A j)).hom =
     (sfIntrinsicDerivedPullbackSquare A j).hom := by
-  sorry
+  let a₁ := openImmersionLowerShriekUpperStarAdjunction (ModuleCat.{u + 1} (ULift.{u + 1} A)) j
+  let a₂ := sfIntrinsicOpenAdjunction A j
+  let τ := ((T.sfIntrinsicModuleEquivalence A).funInvIdAssoc
+    (upperStar (ModuleCat.{u + 1} (ULift.{u + 1} A)) j ⋙
+      (U.sfIntrinsicModuleEquivalence A).functor)).symm
+  have hm : (mateEquiv a₁ a₂).symm (TwoSquare.mk _ _ _ _ τ.hom) =
+      TwoSquare.mk _ _ _ _ (sfIntrinsicOpenExtensionComparison A j).hom :=
+    sfIntrinsicOpenExtensionComparison_mate A j
+  have : IsIso ((mateEquiv a₁ a₂).symm (TwoSquare.mk _ _ _ _ τ.hom)) := by
+    rw [hm]
+    exact inferInstanceAs (IsIso (sfIntrinsicOpenExtensionComparison A j).hom)
+  obtain ⟨-, h, -, -⟩ := exact_localization_inverse_mate a₁ a₂ τ
+  have he : asIso ((mateEquiv a₁ a₂).symm (TwoSquare.mk _ _ _ _ τ.hom)) =
+      sfIntrinsicOpenExtensionComparison A j := Iso.ext hm
+  rw [he] at h
+  change (mateEquiv (SheafOfModules.OpenTensorNormalization.exactDerivedAdjunction a₁)
+      (SheafOfModules.OpenTensorNormalization.exactDerivedAdjunction a₂)).symm
+      (Functor.mapDerivedCategorySquareIso τ).hom =
+    (Functor.mapDerivedCategorySquareIso (sfIntrinsicOpenExtensionComparison A j)).hom at h
+  rw [← h]
+  exact Equiv.apply_symm_apply _ _
 
 end AlgebraicGeometry.Scheme
