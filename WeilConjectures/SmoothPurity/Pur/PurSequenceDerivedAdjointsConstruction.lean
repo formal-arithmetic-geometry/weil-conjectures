@@ -148,11 +148,13 @@ theorem ordinaryModel_homEquiv (Q : CochainComplex (scalarReductionSource l E W)
 
 /-- The adjunct of the ordinary unit followed by the derived limit unit. -/
 def reductionAdjunct :
-    𝟭 (CochainComplex (scalarReductionSource l E W) ℤ) ⋙ DerivedCategory.Q ⟶
+    (DerivedCategory.Q : CochainComplex (scalarReductionSource l E W) ℤ ⥤ _) ⟶
       O.pullback.mapHomologicalComplex (.up ℤ) ⋙ DerivedCategory.Q ⋙
         coefficientSequenceLimit l E W :=
-  Functor.whiskerRight (O.ordinaryModel.adjunction.mapHomologicalComplex (.up ℤ)).unit
+  (Functor.leftUnitor _).inv ≫
+    Functor.whiskerRight (O.ordinaryModel.adjunction.mapHomologicalComplex (.up ℤ)).unit
       DerivedCategory.Q ≫
+    (Functor.associator _ _ _).hom ≫
     Functor.whiskerLeft (O.pullback.mapHomologicalComplex (.up ℤ))
       (OrdinaryQuotient.systemLimitUnit l E W O.ordinaryModel
         (OrdinaryQuotient.constantLimitUnit l E W))
@@ -165,8 +167,11 @@ def reductionUnit :
     DerivedCategory.Q ⋙ S.reduction ⟶
       O.pullback.mapHomologicalComplex (.up ℤ) ⋙ DerivedCategory.Q :=
   Functor.whiskerRight O.reductionAdjunct S.reduction ≫
-    Functor.whiskerLeft (O.pullback.mapHomologicalComplex (.up ℤ) ⋙ DerivedCategory.Q)
-      S.adjunction.counit
+    (Functor.associator _ _ _).hom ≫
+    Functor.whiskerLeft (O.pullback.mapHomologicalComplex (.up ℤ))
+      ((Functor.associator _ _ _).hom ≫
+        Functor.whiskerLeft DerivedCategory.Q S.adjunction.counit ≫
+        (Functor.rightUnitor _).hom)
 
 theorem homEquiv_reductionUnit_app (Q : CochainComplex (scalarReductionSource l E W) ℤ) :
     S.adjunction.homEquiv (DerivedCategory.Q.obj Q)
@@ -184,7 +189,7 @@ theorem homEquiv_reductionUnit_app (Q : CochainComplex (scalarReductionSource l 
           (OrdinaryQuotient.constantLimitUnit l E W)).app
             ((O.pullback.mapHomologicalComplex (.up ℤ)).obj Q)) := by
     rw [Adjunction.homEquiv_counit]
-    rfl
+    simp [reductionUnit, reductionAdjunct]
   rw [h]
   exact (S.adjunction.homEquiv _ _).apply_symm_apply _
 
