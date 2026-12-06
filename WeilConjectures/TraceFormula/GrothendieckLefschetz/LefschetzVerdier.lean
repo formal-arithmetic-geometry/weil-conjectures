@@ -74,7 +74,7 @@ scheme,
 ```
 tr_Λ(T_c(u) ∣ RΓ(X, K)) = ∫_Fix(c) Tr_c(u).
 ```
-The trace does not depend on the choice of the dual of `RΓ(X, K)`. -/
+-/
 theorem trace_globalOperator_eq_integral_traceClass [IsAlgClosed Ω]
     [HasInvertibleExponent Λ (Spec (.of Ω))]
     (hK : constructibleFiniteTor (ModuleCat.{u + 1} Λ) X K) [IsProper c.c₂]

@@ -50,4 +50,3 @@ lemma rightDerivedFunctorNatIso_hom_comp_rightDerivedFunctorIsoMapDerivedCategor
   exact Category.comp_id _
 
 end CategoryTheory.Functor
-

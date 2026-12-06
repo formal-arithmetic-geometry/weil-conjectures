@@ -277,8 +277,8 @@ theorem BorelMooreSection.localTerm_eq_integral [IsSepClosed Ω] {aF : F ⟶ Spe
 
 /-- The pullback of an extension by zero `Rj_! M` along a morphism whose range misses the range
 of the open immersion `j` vanishes. -/
-lemma isZero_leftDerivedUpperStar_obj_rightDerivedLowerShriek {W : Scheme.{u}} (k : W ⟶ F)
-    (hjk : Disjoint (Set.range j.base) (Set.range k.base))
+lemma isZero_leftDerivedUpperStar_obj_rightDerivedLowerShriek_of_disjoint_range {W : Scheme.{u}}
+    (k : W ⟶ F) (hjk : Disjoint (Set.range j.base) (Set.range k.base))
     (M : DerivedCategory (Sheaf B.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
     IsZero (L((k)^*[ModuleCat.{u + 1} Λ]).obj ((R(j)_![ModuleCat.{u + 1} Λ]).obj M)) :=
   (isZero_mapDerivedCategoryUpperStar_obj_openImmersionLowerShriek_of_disjoint_range _ j k
@@ -316,8 +316,8 @@ theorem sum_clopenSection_comp_counit {F : Scheme.{u}} {ι : Type*} [Fintype ι]
     Adjunction.clopenCounit_comp_clopenSection _ _ _ _ _
       (unit_app_comp_map_comp_counit_app_eq_id (j i)) K
   have hzero (i k : ι) (hik : i ≠ k) : L((j k)^*[ModuleCat.{u + 1} Λ]).map (R i) = 0 :=
-    (isZero_leftDerivedUpperStar_obj_rightDerivedLowerShriek (j i) (j k) (hdisj hik) _).eq_of_src
-      _ _
+    (isZero_leftDerivedUpperStar_obj_rightDerivedLowerShriek_of_disjoint_range (j i) (j k)
+      (hdisj hik) _).eq_of_src _ _
   have horth (i k : ι) (hik : i ≠ k) : R i ≫ S k = 0 := by
     have hn := (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (j k)).unit.naturality
       (R i)
