@@ -62,6 +62,7 @@ lemma map_inv_comp_comp_map_hom_comp_mapIso_symm_hom {C D : Type*} [Category C] 
   subst h
   simp
 
+omit [LocallyOfFiniteType Y.hom] in
 /-- **The trace of the stalk map of the pushforward at a fixed point**: for `y` fixed by `Φ_Y`,
 if the trace formula in degree one holds on every model of the fibre `Z = X ×_Y y`, the trace of
 the stalk map at `y` of the pushforward `ψ' = Rf_! ψ ∘ θ_f` is the sum of the traces of the stalk
