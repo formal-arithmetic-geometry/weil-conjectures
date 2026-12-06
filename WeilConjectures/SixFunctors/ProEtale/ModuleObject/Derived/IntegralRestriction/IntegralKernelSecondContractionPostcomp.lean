@@ -8,7 +8,6 @@ public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.Integral
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.IntegralRestriction.IntegralNormalizedFamily
 import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.IntegralRestriction.IntegralKernelSecondAmbientFormula
 import all WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.IntegralRestriction.IntegralKernelUnitCounit
-import all WeilConjectures.AlgebraicGeometry.RationalP1.Projective.ProjectiveNormalizedUnitCounitRestriction
 /-! # Ambient transport step for the second integral contraction
 
 ## Implementation details
@@ -16,6 +15,12 @@ import all WeilConjectures.AlgebraicGeometry.RationalP1.Projective.ProjectiveNor
 The restricted unit at `q^*K(1)[2]` is transported along the canonical twist comparison
 `q^*K(1)[2] ≅ q^*K ⊗ 𝒪_E(1)[2]` by naturality of the ambient unit, which reduces the
 statement to `integralKernel_second_ambient_formula`.
+
+The transport itself is proved for abstract functors, so that the identification of
+`(q^* ⋙ twist).obj K` with `twist.obj (q^* K)` is free. The recorded unit normalization contains
+its own elaboration of the shifted-line comparison; as in `integralKernel_first_transport`, the
+literal terms of that normalization are read off by a short tactic and the two elaborations of
+the comparison are identified through the underlying isomorphism of their casts.
 -/
 @[expose] public noncomputable section
 set_option autoImplicit false
@@ -158,10 +163,12 @@ private theorem unit_normalized_transport
     (M : IntegralCompactSupport.Ambient Λ (ProjectiveLine Y))
     (η : M ⟶ S.obj ((moduleObjectDerivedPushforward Λ (ProjectiveLine Y ↘ Y)).obj M))
     (hu : ∃ hb hp,
-      HEq (η ≫ comparison.hom.app ((moduleObjectDerivedPushforward Λ (ProjectiveLine Y ↘ Y)).obj M))
+      HEq (η ≫ comparison.hom.app
+          ((moduleObjectDerivedPushforward Λ (ProjectiveLine Y ↘ Y)).obj M))
         (RationalP1.unitComponent Λ Y L d e M hb hp)) :
     RationalP1.UnitComponentNormalized Λ Y L d e' M
-      (η ≫ comparison.hom.app ((moduleObjectDerivedPushforward Λ (ProjectiveLine Y ↘ Y)).obj M)) := by
+      (η ≫ comparison.hom.app
+        ((moduleObjectDerivedPushforward Λ (ProjectiveLine Y ↘ Y)).obj M)) := by
   subst he
   exact hu
 
