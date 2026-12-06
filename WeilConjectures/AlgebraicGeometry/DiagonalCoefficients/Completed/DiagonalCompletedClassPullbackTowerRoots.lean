@@ -9,6 +9,8 @@ public import WeilConjectures.AlgebraicGeometry.DiagonalTrace.ClassLimitPresenta
 public import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.DiagonalIntegralBoundaryPullback
 public import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Coefficient.DiagonalCoefficientSourcePullback
 public import WeilConjectures.AlgebraicGeometry.DiagonalTrace.DiagonalRlimPullbackEndpoints
+import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Completed.DiagonalRootTowerCycle
+import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Completed.DiagonalRootTowerLevel
 
 /-! # The root comparison of a natural tower class
 
@@ -40,6 +42,7 @@ namespace AlgebraicGeometry.ProEtale.DiagonalCoefficients
 open DiagonalTrace
 
 variable (l : ℕ) [Fact l.Prime]
+
 
 /-- A comparison `ρ` of root towers relating the tower classes of two limit presentations under
 the termwise inverse image, together with the normalized reduced integral source pullback `σ`,
@@ -89,6 +92,23 @@ theorem diagonalRootTower_of_classEquation {Y Y' : Scheme.{u}} (g : Y' ⟶ Y)
     d.roots.hom.app (op n) ≫
       Scheme.proEtaleRootsOfUnityDirectImageMap (baseW g) (l ^ (n + 1)) ≫
       (lowerStar Ab.{u + 1} (baseW g)).map (d'.roots.inv.app (op n)) := by
-  sorry
+  exact rootTower_level_of_finiteCycleNormalization (diagonalRlimPull l (baseW g)) d.c d'.c _
+    d.boundary_normalization _ d'.boundary_normalization σ ρ hclass _ _ _ _ _ _ _ _ _ _
+    (finiteCartierNormalization_cycle l Y hY D.ordinary d.H d.roots d.c d.finite_normalization)
+    (finiteCartierNormalization_cycle l Y' hY' D'.ordinary d'.H d'.roots d'.c
+      d'.finite_normalization) n (diagonalFiniteSourcePullback l g geometry n)
+    (he := diagonalFiniteSourcePullback_isIso l g geometry n)
+    (diagonalFiniteLinePullback l g hY n (diagonalFiniteLineTransport l n))
+    (diagonalSourceTower_level l g geometry D.ordinary D'.ordinary σ n (hσ n))
+    (diagonalFiniteCartierClass_pullback l g geometry hY hY' n)
+    (finiteCartierClass_comp_mk₀_injective l Y' hY' n)
+    (fun r ↦ (diagonalForget l (diagonalSurface Y)).map
+      (((upperStarLowerStarAdjunction (ModuleCat.{u + 1} (ULift.{u + 1} ℤ_[l]))
+        (baseW g)).homEquiv _ _) r) =
+      d.roots.hom.app (op n) ≫
+        Scheme.proEtaleRootsOfUnityDirectImageMap (baseW g) (l ^ (n + 1)) ≫
+        (lowerStar Ab.{u + 1} (baseW g)).map (d'.roots.inv.app (op n)))
+    (diagonalRootTower_level l g hY hY' d.H d.roots d'.H d'.roots n
+      (diagonalFiniteLineTransport l n))
 
 end AlgebraicGeometry.ProEtale.DiagonalCoefficients
