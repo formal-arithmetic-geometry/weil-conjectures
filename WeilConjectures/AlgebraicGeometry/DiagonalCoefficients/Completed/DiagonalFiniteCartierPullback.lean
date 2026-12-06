@@ -12,7 +12,7 @@ public import WeilConjectures.AlgebraicGeometry.Cartier.CartierReductionPullback
 public import WeilConjectures.AlgebraicGeometry.ProEtaleRootsOfUnityInverseImage
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.RestrictScalars
 import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Completed.DiagonalCompletedClassPullbackTowerClass
-import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Completed.DiagonalRootTowerExtAlgebra
+import WeilConjectures.Mathlib.Algebra.Homology.DerivedCategory.Ext.Map
 import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Completed.DiagonalFiniteCartierPullbackNormalization
 import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.RestrictScalarsUnit
 import all WeilConjectures.AlgebraicGeometry.DiagonalTrace.DiagonalFiniteCartierEndomorphismDetection
@@ -160,7 +160,7 @@ theorem diagonalFiniteCartierClass_pullback {Y Y' : Scheme.{u}} (g : Y' ⟶ Y)
   rw [finiteCartierClass_eq_canonical, finiteCartierClass_eq_canonical]
   unfold diagonalFiniteSourcePullback diagonalFiniteLinePullback
   rw [Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom]
-  exact Ext.mk₀_comp_mapExactFunctor_of_iso (diagonalFiniteToPadic l n (diagonalSurface Y))
+  exact Ext.mk₀_comp_mapExactFunctor_of_square (diagonalFiniteToPadic l n (diagonalSurface Y))
     (upperStar (ModuleCat.{u + 1} (ULift.{u + 1} ℤ_[l])) (baseW g))
     (upperStar (ModuleCat.{u + 1} (diagonalResidue.{u} l n)) (baseW g))
     (diagonalFiniteToPadic l n (diagonalSurface Y'))

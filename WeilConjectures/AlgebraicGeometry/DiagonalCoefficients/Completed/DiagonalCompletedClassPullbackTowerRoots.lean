@@ -10,7 +10,7 @@ public import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.DiagonalInt
 public import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Coefficient.DiagonalCoefficientSourcePullback
 public import WeilConjectures.AlgebraicGeometry.DiagonalTrace.DiagonalRlimPullbackEndpoints
 import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Completed.DiagonalRootTowerClassLevel
-import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Completed.DiagonalRootTowerExtAlgebra
+import WeilConjectures.Mathlib.Algebra.Homology.DerivedCategory.Ext.Map
 import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Completed.DiagonalRootTowerLevel
 
 /-! # The root comparison of a natural tower class
