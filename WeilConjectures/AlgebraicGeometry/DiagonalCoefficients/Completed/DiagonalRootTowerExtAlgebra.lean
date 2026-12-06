@@ -168,4 +168,34 @@ lemma of_comp_mk₀_of_natural {E H P Q : A} {E' H' P' Q' : B}
 
 end Level
 
+section Square
+
+variable {C D E : Type*} [Category C] [Abelian C] [Category D] [Abelian D]
+  [Category E] [Abelian E] [HasExt.{w} A] [HasExt.{w} B] [HasExt.{w} C] [HasExt.{w} D]
+
+/-- Let `s : V ⋙ U ≅ H ⋙ W` be an isomorphism of composites of exact functors. If a degree-two
+class `κ'` is the image `H(κ)` of a class `κ` through comparisons `e` and `t`, then `W(κ')` is
+`U(V(κ))` through the comparisons `s ≫ W(e)` and `s ≫ W(t)`. -/
+lemma mk₀_comp_mapExactFunctor_of_iso (V : A ⥤ C) (U : C ⥤ D) (H : A ⥤ B) (W : B ⥤ D)
+    [V.Additive] [U.Additive] [H.Additive] [W.Additive]
+    [PreservesFiniteLimits V] [PreservesFiniteColimits V]
+    [PreservesFiniteLimits U] [PreservesFiniteColimits U]
+    [PreservesFiniteLimits H] [PreservesFiniteColimits H]
+    [PreservesFiniteLimits W] [PreservesFiniteColimits W]
+    (s : V ⋙ U ≅ H ⋙ W) {X Y : A} {X' Y' : B} (e : H.obj X ⟶ X') (t : H.obj Y ⟶ Y')
+    (κ : Ext X Y 2) (κ' : Ext X' Y' 2)
+    (hκ : (mk₀ e).comp κ' (zero_add 2) = (κ.mapExactFunctor H).comp (mk₀ t) (add_zero 2)) :
+    (mk₀ (s.hom.app X ≫ W.map e)).comp (κ'.mapExactFunctor W) (zero_add 2) =
+      ((κ.mapExactFunctor V).mapExactFunctor U).comp (mk₀ (s.hom.app Y ≫ W.map t))
+        (add_zero 2) := by
+  have h₁ := congrArg (mapExactFunctor W) hκ
+  rw [mapExactFunctor_comp, mapExactFunctor_comp, mapExactFunctor_mk₀,
+    mapExactFunctor_mk₀] at h₁
+  have h₂ := mapExactFunctor_comp_mk₀_natTransApp κ s.hom
+  rw [comp_mapExactFunctor, comp_mapExactFunctor] at h₂
+  rw [← mk₀_comp_mk₀_assoc, h₁, ← mk₀_comp_mk₀, ← comp_assoc_of_third_deg_zero, ← h₂,
+    comp_assoc_of_third_deg_zero]
+
+end Square
+
 end CategoryTheory.Abelian.Ext

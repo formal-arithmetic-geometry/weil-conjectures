@@ -11,6 +11,9 @@ public import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Coefficient
 public import WeilConjectures.AlgebraicGeometry.Cartier.CartierReductionPullback
 public import WeilConjectures.AlgebraicGeometry.ProEtaleRootsOfUnityInverseImage
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.RestrictScalars
+import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Completed.DiagonalCompletedClassPullbackTowerClass
+import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Completed.DiagonalRootTowerExtAlgebra
+import all WeilConjectures.AlgebraicGeometry.DiagonalTrace.DiagonalFiniteCartierEndomorphismDetection
 
 /-! # Naturality of the finite Cartier classes of the diagonal
 
@@ -40,6 +43,7 @@ open CategoryTheory CategoryTheory.Abelian CategoryTheory.Limits Opposite
 namespace AlgebraicGeometry.ProEtale.DiagonalCoefficients
 
 open DiagonalTrace
+
 
 variable (l : ℕ) [Fact l.Prime]
 
@@ -78,9 +82,17 @@ def diagonalFiniteLinePullback {Y Y' : Scheme.{u}} (g : Y' ⟶ Y) (hY : IsUnit (
 
 /-- The comparison of the supported finite constants is invertible. -/
 theorem diagonalFiniteSourcePullback_isIso {Y Y' : Scheme.{u}} (g : Y' ⟶ Y)
-    (geometry : BaseSquares g) (n : ℕ) :
-    IsIso (diagonalFiniteSourcePullback l g geometry n) := by
-  sorry
+    (geometry : BaseSquares g) (hY : IsUnit (l : Γ(Y, ⊤))) (hY' : IsUnit (l : Γ(Y', ⊤)))
+    (n : ℕ) : IsIso (diagonalFiniteSourcePullback l g geometry n) := by
+  let := cartierResidue_finite.{u} l (Fact.out : l.Prime) (n + 1)
+  obtain ⟨t, ht⟩ := geoCartierCanonicalClass_pullback (diagonalResidue.{u} l n) (l ^ (n + 1))
+    (pow_pos (Fact.out : l.Prime).pos _) (cartierResidue_cast l (n + 1))
+  have := (ht (diagonalImmersion Y) (diagonalImmersion Y') (baseW g) (baseP g)
+    (baseSquares_diagonal_isPullback g geometry) (diagonalImmersion_cartier Y)
+    (diagonalImmersion_cartier Y') (diagonalSurface_power_unit l Y hY n)
+    (diagonalSurface_power_unit l Y' hY' n)).1
+  unfold diagonalFiniteSourcePullback
+  infer_instance
 
 /-- A transport of the finite Tate lines on level `n` for which the canonical finite Cartier
 classes are natural under inverse image (`geoCartierCanonicalClass_pullback`). -/
@@ -90,6 +102,45 @@ def diagonalFiniteLineTransport (n : ℕ) :
   letI := cartierResidue_finite.{u} l (Fact.out : l.Prime) (n + 1)
   (geoCartierCanonicalClass_pullback (diagonalResidue.{u} l n) (l ^ (n + 1))
     (pow_pos (Fact.out : l.Prime).pos _) (cartierResidue_cast l (n + 1))).choose
+
+/-- The canonical finite Cartier class of the diagonal is natural under inverse image along
+`baseW g`, for the closed exchange and the transport `diagonalFiniteLineTransport`. -/
+theorem diagonalCanonicalClass_pullback {Y Y' : Scheme.{u}} (g : Y' ⟶ Y)
+    (geometry : BaseSquares g) (hY : IsUnit (l : Γ(Y, ⊤))) (hY' : IsUnit (l : Γ(Y', ⊤)))
+    (n : ℕ) :
+    (Ext.mk₀ (geoCartierExchange (diagonalResidue.{u} l n) (diagonalImmersion Y)
+      (diagonalImmersion Y') (baseW g) (baseP g) ⟨geometry.diagonal_square.symm⟩)).comp
+        (geoCartierCanonicalClass (diagonalResidue.{u} l n) (l ^ (n + 1))
+          (pow_pos (Fact.out : l.Prime).pos _) (cartierResidue_cast l (n + 1))
+          (diagonalImmersion Y') (diagonalImmersion_cartier Y')
+          (diagonalSurface_power_unit l Y' hY' n)) (zero_add 2) =
+      ((geoCartierCanonicalClass (diagonalResidue.{u} l n) (l ^ (n + 1))
+          (pow_pos (Fact.out : l.Prime).pos _) (cartierResidue_cast l (n + 1))
+          (diagonalImmersion Y) (diagonalImmersion_cartier Y)
+          (diagonalSurface_power_unit l Y hY n)).mapExactFunctor
+        (upperStar (ModuleCat.{u + 1} (diagonalResidue.{u} l n)) (baseW g))).comp
+        (Ext.mk₀ (geoCartierLinePullback (diagonalResidue.{u} l n) (l ^ (n + 1))
+          (cartierResidue_cast l (n + 1)) (diagonalFiniteLineTransport l n) (baseW g)
+          (diagonalSurface_power_unit l Y hY n)).hom) (add_zero 2) := by
+  let := cartierResidue_finite.{u} l (Fact.out : l.Prime) (n + 1)
+  exact ((geoCartierCanonicalClass_pullback (diagonalResidue.{u} l n) (l ^ (n + 1))
+    (pow_pos (Fact.out : l.Prime).pos _) (cartierResidue_cast l (n + 1))).choose_spec
+    (diagonalImmersion Y) (diagonalImmersion Y') (baseW g) (baseP g)
+    (baseSquares_diagonal_isPullback g geometry) (diagonalImmersion_cartier Y)
+    (diagonalImmersion_cartier Y') (diagonalSurface_power_unit l Y hY n)
+    (diagonalSurface_power_unit l Y' hY' n)).2
+
+/-- The finite Cartier class of the diagonal is the canonical finite Cartier class, read
+through restriction of scalars to `ℤ_ℓ`. -/
+theorem finiteCartierClass_eq_canonical (Y : Scheme.{u}) (hY : IsUnit (l : Γ(Y, ⊤))) (n : ℕ) :
+    finiteCartierClass l Y hY n =
+      (geoCartierCanonicalClass (diagonalResidue.{u} l n) (l ^ (n + 1))
+          (pow_pos (Fact.out : l.Prime).pos _) (cartierResidue_cast l (n + 1))
+          (diagonalImmersion Y) (diagonalImmersion_cartier Y)
+          (diagonalSurface_power_unit l Y hY n)).mapExactFunctor
+        (diagonalFiniteToPadic l n (diagonalSurface Y)) := by
+  unfold finiteCartierClass diagonalExactFunctorExtImage
+  rw [reduced_eq_canonical l (n + 1) (Nat.succ_pos n)]
 
 /-- The finite Cartier class of the diagonal is natural under inverse image along `baseW g`: the
 comparisons of the supported constants and of the lines carry the inverse image of the class on
@@ -103,7 +154,15 @@ theorem diagonalFiniteCartierClass_pullback {Y Y' : Scheme.{u}} (g : Y' ⟶ Y)
         (upperStar (ModuleCat.{u + 1} (ULift.{u + 1} ℤ_[l])) (baseW g))).comp
         (Ext.mk₀ (diagonalFiniteLinePullback l g hY n
           (diagonalFiniteLineTransport l n)).hom) (add_zero 2) := by
-  sorry
+  rw [finiteCartierClass_eq_canonical, finiteCartierClass_eq_canonical]
+  unfold diagonalFiniteSourcePullback diagonalFiniteLinePullback
+  rw [Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom]
+  exact Ext.mk₀_comp_mapExactFunctor_of_iso (diagonalFiniteToPadic l n (diagonalSurface Y))
+    (upperStar (ModuleCat.{u + 1} (ULift.{u + 1} ℤ_[l])) (baseW g))
+    (upperStar (ModuleCat.{u + 1} (diagonalResidue.{u} l n)) (baseW g))
+    (diagonalFiniteToPadic l n (diagonalSurface Y'))
+    (upperStarRestrictScalarsIso (diagonalResidueProjection.{u} l n) (baseW g)) _ _ _ _
+    (diagonalCanonicalClass_pullback l g geometry hY hY' n)
 
 /-- The comparison of the supported finite constants preserves the integral generator: its
 adjoint transpose, after the generator on `W`, is the adjoint transpose of the integral source
