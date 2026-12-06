@@ -36,7 +36,7 @@ private lemma canonicalUnit_eq
     (h : ∀ P : CochainComplex C ℤ,
       η.app P ≫ (eqToIso (rfl : F.rightDerivedFunctor = F.rightDerivedFunctor)).hom.app
         (DerivedCategory.Q.obj P) = F.rightDerivedFunctorUnitQ P) :
-    η = canonicalDiagonalUnit F := by
+    η = F.rightDerivedFunctorUnitComplexes := by
   ext P
   have hh := h P
   change η.app P ≫ 𝟙 _ = _ at hh

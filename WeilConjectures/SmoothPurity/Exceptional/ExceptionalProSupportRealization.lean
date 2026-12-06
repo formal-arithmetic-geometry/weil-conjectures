@@ -6,7 +6,7 @@ Authors: Bin Wu
 module
 public import WeilConjectures.SmoothPurity.Exceptional.ExceptionalProBaseChangeRealization
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.LowerShriek
-import WeilConjectures.CategoryTheory.DerivedCategory.RightDerivedFunctor.ShortExactPullback
+public import WeilConjectures.CategoryTheory.DerivedCategory.RightDerivedFunctor.UnitComplexes
 
 /-!
 # Realization of the pro-étale open extension and proper direct image on strict levels
@@ -132,30 +132,6 @@ private theorem exactSquare
     rfl
   exact ⟨δ, (hiff δ).mpr hδ, fun e he ↦ hu e ((hiff e).mp he)⟩
 end ExactSquare
-
-section CochainRightUnit
-universe a av aw b bv bw
-variable {A : Type a} [Category.{av} A] [Abelian A] [HasDerivedCategory.{aw} A]
-  {B : Type b} [Category.{bv} B] [Abelian B] [HasDerivedCategory.{bw} B]
-  [Abelian.HasKInjectiveResolutions A]
-
-/-- The right-derived unit of `F` on cochain complexes, through the homotopy category. -/
-def cochainRightUnit (F : A ⥤ B) [F.Additive] :
-    F.mapHomologicalComplex (.up ℤ) ⋙ DerivedCategory.Q ⟶
-      DerivedCategory.Q ⋙ F.rightDerivedFunctor where
-  app J :=
-    (DerivedCategory.quotientCompQhIso B).inv.app _ ≫
-      F.rightDerivedFunctorUnit.app ((HomotopyCategory.quotient _ _).obj J) ≫
-      F.rightDerivedFunctor.map ((DerivedCategory.quotientCompQhIso A).hom.app J)
-  naturality _ _ f := F.rightDerivedFunctorUnitQ_naturality f
-
-private theorem cochainRightUnit_computes (F : A ⥤ B) [F.Additive]
-    (J : CochainComplex A ℤ) (hJ : J.IsKInjective) :
-    IsIso ((cochainRightUnit F).app J) := by
-  change IsIso (F.rightDerivedFunctorUnitQ J)
-  rw [F.rightDerivedFunctorUnitQ_eq]
-  infer_instance
-end CochainRightUnit
 
 section RightSquare
 universe a av aw b bv bw c cv cw d dv dw
@@ -365,7 +341,7 @@ theorem integralExceptionalProLevelProper_existsUnique (n : ℕ) :
           (((P.val.properImage.right n).mapHomologicalComplex (.up ℤ)).obj J) ≫
         DerivedCategory.Q.map ((NatTrans.mapHomologicalComplex
           (integralExceptionalProRight l E c.g P.val.properImage n).hom (.up ℤ)).app J) ≫
-        (cochainRightUnit (ProEtale.lowerStar (ModuleCat.{u + 1}
+        (Functor.rightDerivedFunctorUnitComplexes (ProEtale.lowerStar (ModuleCat.{u + 1}
           (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) c.g)).app
           (((integralExceptionalProRealization l E c.Z n).mapHomologicalComplex (.up ℤ)).obj
             J) := by
@@ -384,7 +360,7 @@ theorem integralExceptionalProLevelProper_existsUnique (n : ℕ) :
     (ProEtale.lowerStar (ModuleCat.{u + 1}
       (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) c.g).rightDerivedFunctor
     (P.val.properDerived.level n).directUnit (P.val.properDerived.level n).computes
-    (cochainRightUnit _) (cochainRightUnit_computes _)
+    (Functor.rightDerivedFunctorUnitComplexes _) (fun _ hJ ↦ by have := hJ; infer_instance)
     (integralExceptionalProRealization l E c.Z n).mapDerivedCategoryFactors
     (integralExceptionalProRealization l E Y n).mapDerivedCategoryFactors
     (integralExceptionalProRight l E c.g P.val.properImage n)
