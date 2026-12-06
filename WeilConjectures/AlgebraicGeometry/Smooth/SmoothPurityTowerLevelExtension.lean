@@ -7,6 +7,7 @@ module
 
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityNormalizedTowers
 public import WeilConjectures.Algebra.Homology.System.SystemSingleDerivedEvaluation
+public import WeilConjectures.Algebra.Homology.System.SystemDerivedEvaluation
 public import WeilConjectures.Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
 public import WeilConjectures.AlgebraicGeometry.ProEtale.ProEtaleTorAmplitudeSupport
 public import Mathlib.AlgebraicGeometry.Morphisms.FiniteType
@@ -29,6 +30,12 @@ coefficient level, whose level `m ≤ n` is the derived scalar extension along
   `L_n ⊣ Ev_n`.
 * `AlgebraicGeometry.ProEtale.spDerivedCoefficientEvaluation_isRightAdjoint`: level evaluation is a
   right adjoint.
+* `AlgebraicGeometry.ProEtale.spDerivedCoefficientEvaluation_isIso_iff`: level evaluations jointly
+  detect isomorphisms.
+* `AlgebraicGeometry.ProEtale.spDerivedCoefficientEvaluation_isIso_unit`: the unit of any left
+  adjoint of level `n` evaluation is invertible.
+* `AlgebraicGeometry.ProEtale.isZero_spDerivedCoefficientEvaluation_obj_of_lt`: such a left adjoint
+  has vanishing levels above `n`.
 * `AlgebraicGeometry.ProEtale.spConstructibleTorTowers_levelExtension_obj`: `L_n` sends an object of
   `D^b_ctf(T, 𝒪_E/ℓ^{n+1})` to a constructible tower.
 
@@ -107,6 +114,67 @@ def spDerivedCoefficientEvaluationLevelExtensionIso (n m : ℕ)
       (SheafOfModules.systemEvaluation (spCoefficientCommRings l E T) m)).symm.app _ ≪≫
     (SheafOfModules.derivedSystemEvaluation (spCoefficientCommRings l E T) m).mapIso
       ((spDerivedCoefficientSystemEquivalence l E T D).counitIso.app _)
+
+/-- Level evaluation of derived coefficient towers is level evaluation of strict systems after
+the derived equivalence. -/
+def spDerivedCoefficientSystemEvaluationIso (m : ℕ) :
+    (spDerivedCoefficientSystemEquivalence l E T D).inverse ⋙
+        spDerivedCoefficientEvaluation l E T D m ≅
+      SheafOfModules.derivedSystemEvaluation (spCoefficientCommRings l E T) m :=
+  letI := D.hasDerived
+  letI := D.equivalenceAdditive
+  Functor.isoWhiskerLeft _ (Functor.mapDerivedCategoryCompIso D.equivalence.functor
+      (SheafOfModules.systemEvaluation (spCoefficientCommRings l E T) m)).symm ≪≫
+    (Functor.associator _ _ _).symm ≪≫
+    Functor.isoWhiskerRight (spDerivedCoefficientSystemEquivalence l E T D).counitIso _ ≪≫
+    Functor.leftUnitor _
+
+/-- Level evaluations jointly detect isomorphisms of derived coefficient towers. -/
+theorem spDerivedCoefficientEvaluation_isIso_iff {K L : spDerivedCoefficientTowers l E T D}
+    (f : K ⟶ L) : IsIso f ↔ ∀ m : ℕ, IsIso ((spDerivedCoefficientEvaluation l E T D m).map f) := by
+  let := D.hasDerived
+  let := D.equivalenceAdditive
+  refine ⟨fun _ m ↦ inferInstance, fun h ↦ ?_⟩
+  have : IsIso ((spDerivedCoefficientSystemEquivalence l E T D).functor.map f) := by
+    rw [SheafOfModules.systemDerivedEvaluation_isIso_iff]
+    intro m
+    exact (NatIso.isIso_map_iff (Functor.mapDerivedCategoryCompIso D.equivalence.functor
+      (SheafOfModules.systemEvaluation (spCoefficientCommRings l E T) m)) f).2 (h m)
+  exact isIso_of_reflects_iso f (spDerivedCoefficientSystemEquivalence l E T D).functor
+
+/-- Level `n` of the derived extension from level `n` is the identity. -/
+def spDerivedCoefficientLevelExtensionCompEvaluationIso (n : ℕ) :
+    spDerivedCoefficientLevelExtension l E T D n ⋙ spDerivedCoefficientEvaluation l E T D n ≅
+      𝟭 _ :=
+  Functor.associator _ _ _ ≪≫
+    Functor.isoWhiskerLeft _ (spDerivedCoefficientSystemEvaluationIso l E T D n) ≪≫
+    SheafOfModules.systemSingleDerivedBelow (spCoefficientCommRings l E T) (Nat.le_refl n)
+      D.scalar D.tensor ≪≫
+    D.tensor.derivedUnit _ n
+
+/-- The unit of any left adjoint of level evaluation is an isomorphism. -/
+theorem spDerivedCoefficientEvaluation_isIso_unit {n : ℕ}
+    {L : Scheme.proEtaleDerivedCategory T
+        (Padic.coefficientExtensionIntegers l E ⧸ spEllIdeal l E ^ (n + 1)) ⥤
+      spDerivedCoefficientTowers l E T D}
+    (a : L ⊣ spDerivedCoefficientEvaluation l E T D n) : IsIso a.unit :=
+  a.isIso_unit_of_iso (Functor.isoWhiskerRight
+    (a.leftAdjointUniq (spDerivedCoefficientLevelAdjunction l E T D n)) _ ≪≫
+      spDerivedCoefficientLevelExtensionCompEvaluationIso l E T D n)
+
+/-- The levels above `n` of a left adjoint of level `n` evaluation vanish. -/
+theorem isZero_spDerivedCoefficientEvaluation_obj_of_lt {m n : ℕ} (hm : n < m)
+    {L : Scheme.proEtaleDerivedCategory T
+        (Padic.coefficientExtensionIntegers l E ⧸ spEllIdeal l E ^ (n + 1)) ⥤
+      spDerivedCoefficientTowers l E T D}
+    (a : L ⊣ spDerivedCoefficientEvaluation l E T D n)
+    (M : Scheme.proEtaleDerivedCategory T
+      (Padic.coefficientExtensionIntegers l E ⧸ spEllIdeal l E ^ (n + 1))) :
+    Limits.IsZero ((spDerivedCoefficientEvaluation l E T D m).obj (L.obj M)) :=
+  (SheafOfModules.systemSingleDerivedAbove D.scalar D.tensor (spCoefficientCommRings l E T) m n
+    hm M).of_iso ((spDerivedCoefficientEvaluation l E T D m).mapIso
+      ((a.leftAdjointUniq (spDerivedCoefficientLevelAdjunction l E T D n)).app M) ≪≫
+    spDerivedCoefficientEvaluationLevelExtensionIso l E T D n m M)
 
 attribute [-instance] CategoryTheory.catToReflQuiver in
 /-- The transition `𝒪_E/ℓ^{n+1} → 𝒪_E/ℓ^{m+1}` of the constant coefficient ring tower is the
