@@ -124,20 +124,20 @@ variable {A : Type a} {B : Type b} [Category.{v} A] [Category.{w} B]
 
 private def modelIso (R : DiagonalRightDerived F) : F.rightDerivedFunctor ≅ R.R := by
   let := R.universal
-  let := canonicalDiagonalUnit_universal F
-  exact Functor.rightDerivedUnique _ _ (canonicalDiagonalUnit F) R.η
+  let := isRightDerivedFunctor_rightDerivedFunctorUnitComplexes F
+  exact Functor.rightDerivedUnique _ _ F.rightDerivedFunctorUnitComplexes R.η
     (HomologicalComplex.quasiIso A (.up ℤ))
 
 private theorem modelIso_fac (R : DiagonalRightDerived F) (P : CochainComplex A ℤ) :
     F.rightDerivedFunctorUnitQ P ≫ (modelIso F R).hom.app (DerivedCategory.Q.obj P) =
       R.η.app P := by
   let := R.universal
-  let := canonicalDiagonalUnit_universal F
-  simpa only [canonicalDiagonalUnit, modelIso, Functor.rightDerivedUnique,
+  let := isRightDerivedFunctor_rightDerivedFunctorUnitComplexes F
+  simpa only [Functor.rightDerivedFunctorUnitComplexes, modelIso, Functor.rightDerivedUnique,
     Functor.rightDerivedNatIso_hom,
     Iso.refl_hom, NatTrans.id_app, Category.id_comp] using
     Functor.rightDerivedNatTrans_app F.rightDerivedFunctor R.R
-      (canonicalDiagonalUnit F) R.η (HomologicalComplex.quasiIso A (.up ℤ))
+      F.rightDerivedFunctorUnitComplexes R.η (HomologicalComplex.quasiIso A (.up ℤ))
       (𝟙 _) P
 end ModelComparison
 

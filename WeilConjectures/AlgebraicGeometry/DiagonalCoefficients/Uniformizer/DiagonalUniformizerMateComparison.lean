@@ -158,20 +158,20 @@ variable {A : Type a} {B : Type b} [Category.{v} A] [Category.{w} B]
 
 private def modelIso (R : DiagonalRightDerived F) : F.rightDerivedFunctor ≅ R.R := by
   let := R.universal
-  let := canonicalDiagonalUnit_universal F
-  exact Functor.rightDerivedUnique _ _ (canonicalDiagonalUnit F) R.η
+  let := isRightDerivedFunctor_rightDerivedFunctorUnitComplexes F
+  exact Functor.rightDerivedUnique _ _ F.rightDerivedFunctorUnitComplexes R.η
     (HomologicalComplex.quasiIso A (.up ℤ))
 
 private theorem modelIso_fac (R : DiagonalRightDerived F) (P : CochainComplex A ℤ) :
     F.rightDerivedFunctorUnitQ P ≫ (modelIso F R).hom.app (DerivedCategory.Q.obj P) =
       R.η.app P := by
   let := R.universal
-  let := canonicalDiagonalUnit_universal F
-  simpa only [canonicalDiagonalUnit, modelIso, Functor.rightDerivedUnique,
+  let := isRightDerivedFunctor_rightDerivedFunctorUnitComplexes F
+  simpa only [Functor.rightDerivedFunctorUnitComplexes, modelIso, Functor.rightDerivedUnique,
     Functor.rightDerivedNatIso_hom,
     Iso.refl_hom, NatTrans.id_app, Category.id_comp] using
     Functor.rightDerivedNatTrans_app F.rightDerivedFunctor R.R
-      (canonicalDiagonalUnit F) R.η (HomologicalComplex.quasiIso A (.up ℤ))
+      F.rightDerivedFunctorUnitComplexes R.η (HomologicalComplex.quasiIso A (.up ℤ))
       (𝟙 _) P
 end ModelComparison
 
@@ -299,8 +299,8 @@ private def dataSquare : RestrictionSquare (Λ := Λ.X) (Λ' := Λ'.X) a.hom.hom
     simp only [hd] at h
     have hp := NatTrans.congr_app hm (DerivedCategory.Q.obj P)
     erw [hp] at h
-    simpa only [canonicalDiagonalRightDerived, canonicalDiagonalUnit, chainDerivedUnit,
-      Functor.rightDerivedFunctorUnitQ] using h
+    simpa only [canonicalDiagonalRightDerived, Functor.rightDerivedFunctorUnitComplexes,
+      chainDerivedUnit, Functor.rightDerivedFunctorUnitQ] using h
 
 private theorem dataSquare_mate (K : DerivedCategory (Modules Λ.X X)) :
     ((dataSquare D a f).mate (Λ := Λ.X) (Λ' := Λ'.X) a.hom.hom).app K = gamma D a f K := by
@@ -324,7 +324,7 @@ private def transportedDataSquare
           (.up ℤ)).obj P)))
       ((dataSquare D a f).normalization P)
     simpa only [Functor.comp_obj, Category.assoc, canonicalDiagonalRightDerived,
-      canonicalDiagonalUnit, modelIso_fac] using h
+      Functor.rightDerivedFunctorUnitComplexes, modelIso_fac] using h
 
 private theorem mate_isIso_of_gamma
     (R : DiagonalRightDerived (CondensedRing.lowerStar Λ.X f))

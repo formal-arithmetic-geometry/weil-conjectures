@@ -7,7 +7,7 @@ module
 
 public import WeilConjectures.SmoothPurity.ConstructibleExceptionalCoefficients.ConstructibleExceptionalAdjunctionCoefficientsData
 import Mathlib.CategoryTheory.Adjunction.Restrict
-import WeilConjectures.SixFunctors.Regular.RegularQuotientTraceIsIso
+public import WeilConjectures.SixFunctors.Regular.RegularQuotientTraceIsIso
 import WeilConjectures.SixFunctors.Regular.RegularQuotientRestrictionBounds
 import WeilConjectures.SixFunctors.Regular.RegularQuotientRestrictionComplete
 
@@ -59,21 +59,6 @@ private local instance (T : Scheme.{u}) :
   integralCoefficientAbLocallyBijective.{u, u} T
 attribute [local instance] scalarReductionRestrictionLimits scalarReductionRestrictionColimits
 
-private noncomputable def reverseShiftAdjunction
-    {A B : Type*} [Category* A] [Category* B] [HasShift A ℤ]
-    {U : B ⥤ A} {G F : A ⥤ B} (a : U ⊣ G)
-    (e : G ≅ shiftFunctor A (-1 : ℤ) ⋙ F) :
-    U ⋙ shiftFunctor A (-1 : ℤ) ⊣ F := by
-  let s : shiftFunctor A (-1 : ℤ) ⊣ shiftFunctor A (1 : ℤ) :=
-    (shiftEquiv' A (-1 : ℤ) 1 (by omega)).toAdjunction
-  let aa : U ⋙ shiftFunctor A (-1 : ℤ) ⊣ shiftFunctor A (1 : ℤ) ⋙ G := a.comp s
-  let ee : shiftFunctor A (1 : ℤ) ⋙ G ≅ F :=
-    Functor.isoWhiskerLeft (shiftFunctor A (1 : ℤ)) e ≪≫
-      (Functor.associator _ _ F).symm ≪≫
-      Functor.isoWhiskerRight (shiftFunctorCompIsoId A 1 (-1 : ℤ) (by omega)) F ≪≫
-      F.leftUnitor
-  exact aa.ofNatIsoRight ee
-
 private theorem restrictReverseAdjunction
     (l : ℕ) [Fact l.Prime]
     (Ω : Type u) [Field Ω] [Algebra (Padic l) Ω] [IsAlgClosure (Padic l) Ω]
@@ -96,45 +81,49 @@ private theorem restrictReverseAdjunction
     (finiteTorConstructibleIntegral l E.carrier T).fullyFaithfulι
     (L := L) (R := S.functor) (Iso.refl _) S.realization.symm).isRightAdjoint
 
-private theorem regularQuotientScalarRightAdjoint_of_trace
-    (l : ℕ) [Fact l.Prime]
-    (Ω : Type u) [Field Ω] [Algebra (Padic l) Ω] [IsAlgClosure (Padic l) Ω]
+/-- Derived coinduction along the regular quotient `A → A/π^(n+1)`, precomposed with `[1]`, is
+derived extension: the shifted inverse of the normalized trace `[-1] ⋙ Ext ⟶ Coind`. -/
+def regularQuotientCoinductionShiftIso (l : ℕ) [Fact l.Prime] (E : FieldStage.{u} l) (n : ℕ)
+    (T : Scheme.{u}) :
+    shiftFunctor (DerivedCategory (scalarReductionSource.{u, u} l E.carrier T)) (1 : ℤ) ⋙
+        scalarReductionDerivedCoinduction l E.carrier T n ≅
+      pbcDerivedExtend.{u}
+        ((PurCompactSupport.reduction l E.carrier (n + 1) (Nat.succ_pos n)).map T) :=
+  letI := reductionCoinductionTrace_isIso l E.carrier T n
+  Functor.isoWhiskerLeft _ (asIso (reductionCoinductionTrace l E.carrier T n)).symm ≪≫
+    (Functor.associator _ _ _).symm ≪≫
+    Functor.isoWhiskerRight (shiftFunctorCompIsoId _ (1 : ℤ) (-1) (by omega)) _ ≪≫
+    Functor.leftUnitor _ ≪≫ reductionCochainModelIso l E.carrier T n ≪≫
+    (PurCompactSupport.finiteReductionIso l E.carrier T n).symm
+
+/-- Derived restriction along the regular quotient `A → A/π^(n+1)`, followed by `[-1]`, is left
+adjoint to derived extension. -/
+def regularQuotientReverseAdjunction (l : ℕ) [Fact l.Prime] (E : FieldStage.{u} l) (n : ℕ)
+    (T : Scheme.{u}) :
+    scalarReductionDerivedRestriction.{u, u} l E.carrier T n ⋙
+        shiftFunctor (DerivedCategory (scalarReductionSource.{u, u} l E.carrier T)) (-1 : ℤ) ⊣
+      pbcDerivedExtend.{u}
+        ((PurCompactSupport.reduction l E.carrier (n + 1) (Nat.succ_pos n)).map T) :=
+  ((scalarReductionDerivedCoinductionAdjunction l E.carrier T n).comp
+    (shiftEquiv' _ (-1 : ℤ) 1 (by omega)).toAdjunction).ofNatIsoRight
+      (regularQuotientCoinductionShiftIso l E n T)
+
+/-- Derived restriction along the regular quotient, followed by `[-1]`, sends finite-Tor
+constructible complexes to integral finite-Tor constructible complexes. -/
+theorem finiteTorConstructibleIntegral_regularQuotientReverse (l : ℕ) [Fact l.Prime]
     (E : FieldStage.{u} l) (n : ℕ) (T : Scheme.{u})
-    (S : Scalar.{u, u} l Ω (s := .integral E)
-      (t := .finite E ⟨n + 1, Nat.succ_pos n⟩)
-      (PurCompactSupport.reduction l E.carrier (n + 1) (Nat.succ_pos n)) T)
-    (ht : IsIso (reductionCoinductionTrace.{u} l E.carrier T n))
-    (hb : ∀ (K : DerivedCategory (scalarReductionTarget.{u, u} l E.carrier T n)),
-      finiteTorConstructible l E.carrier (n + 1) (Nat.succ_pos n) T K →
-      ∃ a b : ℤ, a ≤ b ∧ ∀ m : ℕ,
-        intrinsicFiniteTorsionConstructible l E.carrier (m + 1) (Nat.succ_pos m) T
-            ((scalarReductionDerivedExtension.{u, u} l E.carrier T m).obj
-              ((scalarReductionDerivedRestriction.{u, u} l E.carrier T n).obj K)) ∧
-          proEtaleCohomologicalSupport
-            ((scalarReductionDerivedExtension.{u, u} l E.carrier T m).obj
-              ((scalarReductionDerivedRestriction.{u, u} l E.carrier T n).obj K)) ⊆ Set.Icc a b ∧
-          HasProEtaleTorAmplitude T (Padic.coefficientExtensionRing l E.carrier (m + 1))
-            ((scalarReductionDerivedExtension.{u, u} l E.carrier T m).obj
-              ((scalarReductionDerivedRestriction.{u, u} l E.carrier T n).obj K)) a b) :
-    S.functor.IsRightAdjoint := by
-  let := ht
-  let U := scalarReductionDerivedRestriction.{u, u} l E.carrier T n
-  let V := U ⋙ shiftFunctor _ (-1 : ℤ)
-  let a := (reverseShiftAdjunction
-    (scalarReductionDerivedCoinductionAdjunction l E.carrier T n)
-    (asIso (reductionCoinductionTrace l E.carrier T n)).symm).ofNatIsoRight
-      (reductionCochainModelIso l E.carrier T n ≪≫
-        (PurCompactSupport.finiteReductionIso l E.carrier T n).symm)
-  have hU (K : C.{u, u} l Ω T (.finite E ⟨n + 1, Nat.succ_pos n⟩)) :
-      finiteTorConstructibleIntegral l E.carrier T (U.obj K.obj) := by
-    obtain ⟨c, d, hcd, h⟩ := hb K.obj K.property
-    exact ⟨⟨scalarReductionDerivedRestriction_complete l E.carrier T n K.obj,
-      c, d, hcd, fun m ↦ ⟨(h m).1, (h m).2.1⟩⟩,
-      c, d, hcd, fun m ↦ (h m).2.2⟩
+    (K : DerivedCategory (scalarReductionTarget.{u, u} l E.carrier T n))
+    (hK : finiteTorConstructible l E.carrier (n + 1) (Nat.succ_pos n) T K) :
+    finiteTorConstructibleIntegral l E.carrier T
+      ((scalarReductionDerivedRestriction.{u, u} l E.carrier T n ⋙
+        shiftFunctor (DerivedCategory (scalarReductionSource.{u, u} l E.carrier T))
+          (-1 : ℤ)).obj K) := by
   have : (finiteTorConstructibleIntegral l E.carrier T).IsTriangulated :=
     integralTriangulated l E T
-  exact restrictReverseAdjunction l Ω E n T S V a (fun K ↦
-    (finiteTorConstructibleIntegral l E.carrier T).le_shift (-1 : ℤ) _ (hU K))
+  obtain ⟨c, d, hcd, h⟩ := scalarReductionDerivedRestriction_bounds l E.carrier T n K hK
+  exact (finiteTorConstructibleIntegral l E.carrier T).le_shift (-1 : ℤ) _
+    ⟨⟨scalarReductionDerivedRestriction_complete l E.carrier T n K,
+      c, d, hcd, fun m ↦ ⟨(h m).1, (h m).2.1⟩⟩, c, d, hcd, fun m ↦ (h m).2.2⟩
 
 /-- Regular quotient extension, restricted to the prescribed finite-Tor categories,
 has a left adjoint. This assertion contains no geometric operation or compactification. -/
@@ -145,9 +134,8 @@ theorem regularQuotientScalarRightAdjoint
     (S : Scalar.{u} l Ω (s := .integral E)
       (t := .finite E ⟨n + 1, Nat.succ_pos n⟩)
       (PurCompactSupport.reduction l E.carrier (n + 1) (Nat.succ_pos n)) T) :
-    S.functor.IsRightAdjoint := by
-  exact regularQuotientScalarRightAdjoint_of_trace l Ω E n T S
-    (reductionCoinductionTrace_isIso l E.carrier T n)
-    (scalarReductionDerivedRestriction_bounds l E.carrier T n)
+    S.functor.IsRightAdjoint :=
+  restrictReverseAdjunction l Ω E n T S _ (regularQuotientReverseAdjunction l E n T)
+    (fun K ↦ finiteTorConstructibleIntegral_regularQuotientReverse l E n T K.obj K.property)
 
 end WeilConjectures.ExceptionalIntegralScalar
