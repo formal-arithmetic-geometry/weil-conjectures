@@ -107,15 +107,6 @@ end CategoryTheory.Equivalence
 
 namespace CategoryTheory.Functor
 
-/-- The composition isomorphism of the identity isomorphism is the identity. -/
-theorem mapHomologicalComplexCompIso_refl_inv_app {C₁ C₂ C₃ : Type*} [Category C₁]
-    [Category C₂] [Category C₃] [Preadditive C₁] [Preadditive C₂] [Preadditive C₃]
-    (F : C₁ ⥤ C₂) (G : C₂ ⥤ C₃) [F.Additive] [G.Additive] {ι : Type*} (c : ComplexShape ι)
-    (K : HomologicalComplex C₁ c) :
-    (mapHomologicalComplexCompIso (Iso.refl (F ⋙ G)) c).inv.app K = 𝟙 _ := by
-  ext n
-  simp
-
 /-- The composite of a composition isomorphism with the inverse of the identity one. -/
 theorem Q_map_mapHomologicalComplexCompIso {C₁ C₂ C₃ : Type*} [Category C₁]
     [Category C₂] [Category C₃] [Abelian C₁] [Abelian C₂] [Abelian C₃] [HasDerivedCategory C₃]
@@ -125,7 +116,10 @@ theorem Q_map_mapHomologicalComplexCompIso {C₁ C₂ C₃ : Type*} [Category C�
     DerivedCategory.Q.map ((mapHomologicalComplexCompIso e (.up ℤ)).hom.app K ≫
       (mapHomologicalComplexCompIso (Iso.refl (F' ⋙ G')) (.up ℤ)).inv.app K) =
     DerivedCategory.Q.map ((NatTrans.mapHomologicalComplex e.hom (.up ℤ)).app K) := by
-  rw [mapHomologicalComplexCompIso_refl_inv_app, Category.comp_id]
+  have h : (mapHomologicalComplexCompIso (Iso.refl (F' ⋙ G')) (.up ℤ)).inv.app K = 𝟙 _ := by
+    ext n
+    simp
+  rw [h, Category.comp_id]
   rfl
 
 end CategoryTheory.Functor
@@ -414,25 +408,38 @@ private def canInvT :=
       (PT.evaluationFactors n).hom.app _) ≫
     (integralExceptionalProRealization l E T n).mapDerivedCategoryFactors.hom.app _
 
-set_option maxHeartbeats 2000000 in
--- The bridge unfolds to a long chain of localization lifts.
+/-- The inverse of the ordinary bridge on a complex, through the evaluation functor. The
+objects are given explicitly so that they match the representatives `canCoordT` and `canInvT`
+syntactically. -/
+private abbrev bridgeInvRep :=
+  mapOfFactors (PT.evaluationFactors n)
+    (K := ((integralExceptionalCoordinates l E T).mapHomologicalComplex (.up ℤ)).obj
+      (((pullbackTensorSequenceInverse l E g).mapHomologicalComplex (.up ℤ)).obj X))
+    (K' := (P.inverse.mapHomologicalComplex (.up ℤ)).obj
+      (((integralExceptionalCoordinates l E S).mapHomologicalComplex (.up ℤ)).obj X))
+    ((NatIso.mapHomologicalComplex (ordinaryInverseBridge l E g P) (.up ℤ)).inv.app X)
+
 private theorem step₃ :
     (PT.evaluation n ⋙ (integralExceptionalProRealization l E T n).mapDerivedCategory).map
         ((derivedInverseBridge l E g PD).inv.app (DerivedCategory.Q.obj X)) ≫
       canInvT l E g PD n X =
     canCoordT l E g (PT := PT) n X ≫ DerivedCategory.Q.map
       (((integralExceptionalProRealization l E T n).mapHomologicalComplex (.up ℤ)).map
-        (mapOfFactors (PT.evaluationFactors n)
-          ((NatIso.mapHomologicalComplex (ordinaryInverseBridge l E g P) (.up ℤ)).inv.app X))) := by
+        (bridgeInvRep l E g (P := P) (PT := PT) n X)) := by
   have h := invOfHomRep (derivedInverseBridge_hom_app_Q l E g PD X) (Iso.inv_hom_id_app _ _)
     (DerivedCategory.Q.mapIso ((NatIso.mapHomologicalComplex (ordinaryInverseBridge l E g P)
       (.up ℤ)).app X)).hom_inv_id
   refine twoFunctorStep (PT.evaluation n)
     (integralExceptionalProRealization l E T n).mapDerivedCategory
-    (b' := DerivedCategory.Q.map (mapOfFactors (PT.evaluationFactors n)
-      ((NatIso.mapHomologicalComplex (ordinaryInverseBridge l E g P) (.up ℤ)).inv.app X))) h ?_ ?_
-  · exact (PT.evaluationFactors n).hom.naturality _
-  · exact (integralExceptionalProRealization l E T n).mapDerivedCategoryFactors.hom.naturality _
+    (b' := DerivedCategory.Q.map (bridgeInvRep l E g (P := P) (PT := PT) n X)) h ?_ ?_
+  · exact (PT.evaluationFactors n).hom.naturality
+      (X := ((integralExceptionalCoordinates l E T).mapHomologicalComplex (.up ℤ)).obj
+          (((pullbackTensorSequenceInverse l E g).mapHomologicalComplex (.up ℤ)).obj X))
+      (Y := (P.inverse.mapHomologicalComplex (.up ℤ)).obj
+          (((integralExceptionalCoordinates l E S).mapHomologicalComplex (.up ℤ)).obj X))
+      ((NatIso.mapHomologicalComplex (ordinaryInverseBridge l E g P) (.up ℤ)).inv.app X)
+  · exact (integralExceptionalProRealization l E T n).mapDerivedCategoryFactors.hom.naturality
+      (bridgeInvRep l E g (P := P) (PT := PT) n X)
 
 private theorem repStep {C D : Type*} [Category C] [Category D] (G : C ⥤ D)
     {A B At Bt Wm W Z : C} {W' Z' : D} {ηO : A ⟶ B} {ηQ : At ⟶ Bt} {Fc : A ⟶ At}

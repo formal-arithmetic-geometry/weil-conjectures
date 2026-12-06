@@ -272,57 +272,59 @@ private theorem cancel_chain {C D : Type*} [Category C] [Category D] (F : C ⥤ 
   simp only [Category.assoc, reassoc_of% he, ← F.map_comp_assoc, reassoc_of% h₅,
     reassoc_of% h₄, reassoc_of% h₃, reassoc_of% h₂, h₁, F.map_id, Category.id_comp, hφ]
 
+private theorem map_chain_eq {C₁ C₂ D : Type*} [Category C₁] [Category C₂] [Category D]
+    (Q : C₂ ⥤ D) (H : C₁ ⥤ C₂) {A₀ A₁ A₂ A₃ : C₂} {B₀ B₁ B₂ B₃ B₄ B₅ : C₁}
+    {x₁ : A₀ ⟶ H.obj B₀} {x₂ : B₀ ⟶ B₁} {x₃ : B₁ ⟶ B₂} {x₄ : B₂ ⟶ B₃} {x₅ : B₃ ⟶ B₄}
+    {x₆ : B₄ ⟶ B₅} {x₇ : H.obj B₅ ⟶ A₁} {x₈ : A₁ ⟶ A₂} {y₁ : A₀ ⟶ A₃} {y₂ : A₃ ⟶ A₂}
+    (h : x₁ ≫ H.map x₂ ≫ H.map x₃ ≫ H.map x₄ ≫ H.map x₅ ≫ H.map x₆ ≫ x₇ ≫ x₈ = y₁ ≫ y₂) :
+    Q.map x₁ ≫ (H ⋙ Q).map x₂ ≫ (H ⋙ Q).map x₃ ≫ (H ⋙ Q).map x₄ ≫ (H ⋙ Q).map x₅ ≫
+      (H ⋙ Q).map x₆ ≫ Q.map x₇ ≫ Q.map x₈ = Q.map y₁ ≫ Q.map y₂ := by
+  rw [← Q.map_comp y₁ y₂, ← h]
+  simp only [Functor.comp_map, Functor.map_comp]
+
 private instance canEnd_isIso : IsIso (canEnd l E g n X) := by
   unfold canEnd
   infer_instance
 
-set_option maxHeartbeats 4000000 in
--- The chase composes nine representative computations of derived functors.
-attribute [local implicit_reducible] integralCoefficientSheaf integralCoefficientCommRingSheaf in
-attribute [local irreducible] HasDerivedCategory.standard in
-theorem derivedInverseLevelNat_eq :
-    derivedInverseLevelNat l E g PD n = (pullbackTensorDerivedEvaluation l E g n).hom := by
-  apply Localization.natTrans_ext DerivedCategory.Q (HomologicalComplex.quasiIso _ (.up ℤ))
-  intro X
-  rw [← cancel_mono (canEnd l E g n X)]
-  simp only [derivedInverseLevelNat, derivedInverseLevelFixedNat, NatTrans.comp_app,
-    Functor.whiskerLeft_app, Functor.whiskerRight_app, Category.assoc, Functor.map_comp]
-  refine (finalChain (sfIntrinsicDerivedEquivalence T
-      (Padic.coefficientExtensionRing l E (n + 1))).functor (step₉ l E g n X) (step₈ l E g n X) rfl
-    (step₆ l E g n X) (step₅ l E g PD n X) (step₄ l E g PD n X) (step₃ l E g PD n X)
-    (step₂ l E g n X)
-    ((sfIntrinsicModuleEquivalence T
-      (Padic.coefficientExtensionRing l E
-        (n + 1))).functor.mapDerivedCategoryFactors.hom.naturality _)
-    ((sfIntrinsicModuleEquivalence T
-      (Padic.coefficientExtensionRing l E
-        (n + 1))).functor.mapDerivedCategoryFactors.hom.naturality _)
-    ((sfIntrinsicModuleEquivalence T
-      (Padic.coefficientExtensionRing l E
-        (n + 1))).functor.mapDerivedCategoryFactors.hom.naturality _)
-    ((sfIntrinsicModuleEquivalence T
-      (Padic.coefficientExtensionRing l E
-        (n + 1))).functor.mapDerivedCategoryFactors.hom.naturality _)
-    ((sfIntrinsicModuleEquivalence T
-      (Padic.coefficientExtensionRing l E
-        (n + 1))).functor.mapDerivedCategoryFactors.hom.naturality _)
-    rfl (step₁ l E g n X)).trans ?_
-  rw [lhs_rep]
-  refine congrArg (canEvT l E g n X ≫ ·) ?_
-  -- Degreewise, the remaining identity is `inverseLevelOrdinary_eq` up to inverse cancellations.
-  simp only [Functor.comp_map]
-  simp only [← Functor.map_comp]
-  refine congrArg DerivedCategory.Q.map ?_
-  apply HomologicalComplex.hom_ext
-  intro i
-  simp only [HomologicalComplex.comp_f, Functor.mapHomologicalComplex_map_f,
-    NatTrans.mapHomologicalComplex_app_f, NatIso.mapHomologicalComplex_hom_app_f,
-    NatIso.mapHomologicalComplex_inv_app_f, Iso.symm_hom]
-  have hR : ((pullbackTensorInverseEvaluationComplex l E g n).inv.app X).f i =
-      (pullbackTensorSequenceInverseEvaluation l E g n).inv.app (X.X i) := by
-    simp [pullbackTensorInverseEvaluationComplex]
-  rw [hR]
-  refine eq_of_chain (inverseLevelOrdinary_eq l E g P n (X.X i)) ?_ (Iso.hom_inv_id_app _ _)
+/-- The degreewise form of `derivedInverseLevelNat_eq`: on a single sequence of modules, the
+composite of the constituents is the ordinary comparison of `pullbackTensorLevelIntrinsic`. -/
+private theorem inverseLevel_degree (M : coefficientSequenceModules l E S) :
+    (sfIntrinsicModuleEquivalence T (Padic.coefficientExtensionRing l E (n + 1))).counitInv.app
+        ((coefficientSequenceEvaluation l E T n).obj
+          ((pullbackTensorSequenceInverse l E g).obj M)) ≫
+      (sfIntrinsicModuleEquivalence T (Padic.coefficientExtensionRing l E (n + 1))).functor.map
+        ((integralExceptionalLevelFixed l E T n).inv.app
+          ((coefficientSequenceEvaluation l E T n).obj
+            ((pullbackTensorSequenceInverse l E g).obj M))) ≫
+      (sfIntrinsicModuleEquivalence T (Padic.coefficientExtensionRing l E (n + 1))).functor.map
+        ((integralExceptionalProRealization l E T n).map
+          ((coefficientEvaluation.{u + 1, u, u + 1} (J := Scheme.ProEt.topology T)
+            (O := integralExceptionalIntegers l E) (ell := integralExceptionalUniformizer l E)
+              n).map ((ordinaryInverseBridge l E g P).inv.app M))) ≫
+      (sfIntrinsicModuleEquivalence T (Padic.coefficientExtensionRing l E (n + 1))).functor.map
+        ((integralExceptionalProRealization l E T n).map
+          ((P.inverseEvaluation n).hom.app ((integralExceptionalCoordinates l E S).obj M))) ≫
+      (sfIntrinsicModuleEquivalence T (Padic.coefficientExtensionRing l E (n + 1))).functor.map
+        ((integralExceptionalProInverse l E g P n).inv.app _) ≫
+      (sfIntrinsicModuleEquivalence T (Padic.coefficientExtensionRing l E (n + 1))).functor.map
+        ((ProEtale.upperStar (ModuleCat.{u + 1}
+          (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) g).map
+          ((integralExceptionalLevelFixed l E S n).hom.app
+            ((coefficientSequenceEvaluation l E S n).obj M))) ≫
+      ((sfIntrinsicModuleEquivalence S (Padic.coefficientExtensionRing l E (n + 1))).funInvIdAssoc
+        (ProEtale.upperStar (ModuleCat.{u + 1}
+          (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) g ⋙
+          (sfIntrinsicModuleEquivalence T
+            (Padic.coefficientExtensionRing l E (n + 1))).functor)).inv.app
+        ((sfIntrinsicModuleEquivalence S (Padic.coefficientExtensionRing l E (n + 1))).inverse.obj
+          ((coefficientSequenceEvaluation l E S n).obj M)) ≫
+      (sfIntrinsicPullback (Padic.coefficientExtensionRing l E (n + 1)) g).map
+        ((sfIntrinsicModuleEquivalence S (Padic.coefficientExtensionRing l E (n + 1))).counit.app
+          ((coefficientSequenceEvaluation l E S n).obj M)) =
+    (pullbackTensorSequenceInverseEvaluation l E g n).inv.app M ≫
+      (pullbackTensorLevelIntrinsic l E g n).hom.app
+        ((coefficientSequenceEvaluation l E S n).obj M) := by
+  refine eq_of_chain (inverseLevelOrdinary_eq l E g P n M) ?_ (Iso.hom_inv_id_app _ _)
     (Iso.inv_hom_id_app _ _)
   refine cancel_chain (sfIntrinsicModuleEquivalence T
     (Padic.coefficientExtensionRing l E (n + 1))).functor ?_ ?_ ?_ ?_ ?_ ?_ ?_
@@ -346,6 +348,94 @@ theorem derivedInverseLevelNat_eq :
         ((sfIntrinsicModuleEquivalence S
           (Padic.coefficientExtensionRing l E (n + 1))).unit_inverse_comp _)).trans
         (CategoryTheory.Functor.map_id _ _))
+
+/-- The nine representative computations, assembled along the derived functors. -/
+private theorem chain_eq : type_of% (finalChain (sfIntrinsicDerivedEquivalence T
+      (Padic.coefficientExtensionRing l E (n + 1))).functor (step₉ l E g n X) (step₈ l E g n X) rfl
+    (step₆ l E g n X) (step₅ l E g PD n X) (step₄ l E g PD n X) (step₃ l E g PD n X)
+    (step₂ l E g n X)
+    ((sfIntrinsicModuleEquivalence T
+      (Padic.coefficientExtensionRing l E
+        (n + 1))).functor.mapDerivedCategoryFactors.hom.naturality _)
+    ((sfIntrinsicModuleEquivalence T
+      (Padic.coefficientExtensionRing l E
+        (n + 1))).functor.mapDerivedCategoryFactors.hom.naturality _)
+    ((sfIntrinsicModuleEquivalence T
+      (Padic.coefficientExtensionRing l E
+        (n + 1))).functor.mapDerivedCategoryFactors.hom.naturality _)
+    ((sfIntrinsicModuleEquivalence T
+      (Padic.coefficientExtensionRing l E
+        (n + 1))).functor.mapDerivedCategoryFactors.hom.naturality _)
+    ((sfIntrinsicModuleEquivalence T
+      (Padic.coefficientExtensionRing l E
+        (n + 1))).functor.mapDerivedCategoryFactors.hom.naturality _)
+    rfl (step₁ l E g n X)) :=
+  finalChain (sfIntrinsicDerivedEquivalence T
+      (Padic.coefficientExtensionRing l E (n + 1))).functor (step₉ l E g n X) (step₈ l E g n X) rfl
+    (step₆ l E g n X) (step₅ l E g PD n X) (step₄ l E g PD n X) (step₃ l E g PD n X)
+    (step₂ l E g n X)
+    ((sfIntrinsicModuleEquivalence T
+      (Padic.coefficientExtensionRing l E
+        (n + 1))).functor.mapDerivedCategoryFactors.hom.naturality _)
+    ((sfIntrinsicModuleEquivalence T
+      (Padic.coefficientExtensionRing l E
+        (n + 1))).functor.mapDerivedCategoryFactors.hom.naturality _)
+    ((sfIntrinsicModuleEquivalence T
+      (Padic.coefficientExtensionRing l E
+        (n + 1))).functor.mapDerivedCategoryFactors.hom.naturality _)
+    ((sfIntrinsicModuleEquivalence T
+      (Padic.coefficientExtensionRing l E
+        (n + 1))).functor.mapDerivedCategoryFactors.hom.naturality _)
+    ((sfIntrinsicModuleEquivalence T
+      (Padic.coefficientExtensionRing l E
+        (n + 1))).functor.mapDerivedCategoryFactors.hom.naturality _)
+    rfl (step₁ l E g n X)
+
+/-- The second factor of the right-hand side of an equation `a = f ≫ t`. -/
+private abbrev tailOf {C : Type*} [Category C] {X Y Z : C} {a : X ⟶ Z} {f : X ⟶ Y} {t : Y ⟶ Z}
+    (_ : a = f ≫ t) : Y ⟶ Z :=
+  t
+
+/-- After the representatives are cancelled, the remaining identity of images of maps of
+complexes holds degreewise by `inverseLevel_degree`. -/
+private theorem chain_tail_eq :
+    tailOf (chain_eq l E g PD n X) = tailOf (lhs_rep l E g n X) := by
+  refine map_chain_eq DerivedCategory.Q
+    ((sfIntrinsicModuleEquivalence T
+      (Padic.coefficientExtensionRing l E (n + 1))).functor.mapHomologicalComplex (.up ℤ))
+    (B₀ := ((sfIntrinsicModuleEquivalence T
+      (Padic.coefficientExtensionRing l E (n + 1))).inverse.mapHomologicalComplex (.up ℤ)).obj
+        (((coefficientSequenceEvaluation l E T n).mapHomologicalComplex (.up ℤ)).obj
+          (((pullbackTensorSequenceInverse l E g).mapHomologicalComplex (.up ℤ)).obj X)))
+    (B₅ := ((ProEtale.upperStar (ModuleCat.{u + 1}
+      (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) g).mapHomologicalComplex
+        (.up ℤ)).obj (((sfIntrinsicModuleEquivalence S
+          (Padic.coefficientExtensionRing l E (n + 1))).inverse.mapHomologicalComplex (.up ℤ)).obj
+            (((coefficientSequenceEvaluation l E S n).mapHomologicalComplex (.up ℤ)).obj X))) ?_
+  apply HomologicalComplex.hom_ext
+  intro i
+  simp only [HomologicalComplex.comp_f, Functor.mapHomologicalComplex_map_f,
+    NatTrans.mapHomologicalComplex_app_f, NatIso.mapHomologicalComplex_hom_app_f,
+    NatIso.mapHomologicalComplex_inv_app_f, Iso.symm_hom]
+  have hR : ((pullbackTensorInverseEvaluationComplex l E g n).inv.app X).f i =
+      (pullbackTensorSequenceInverseEvaluation l E g n).inv.app (X.X i) := by
+    simp [pullbackTensorInverseEvaluationComplex]
+  rw [hR]
+  exact inverseLevel_degree l E g (P := P) n (X.X i)
+
+attribute [local implicit_reducible] integralCoefficientSheaf integralCoefficientCommRingSheaf in
+attribute [local irreducible] HasDerivedCategory.standard in
+/-- The pro-étale level realization of sequence pullback is the evaluation comparison
+`pullbackTensorDerivedEvaluation`. -/
+theorem derivedInverseLevelNat_eq :
+    derivedInverseLevelNat l E g PD n = (pullbackTensorDerivedEvaluation l E g n).hom := by
+  apply Localization.natTrans_ext DerivedCategory.Q (HomologicalComplex.quasiIso _ (.up ℤ))
+  intro X
+  rw [← cancel_mono (canEnd l E g n X)]
+  simp only [derivedInverseLevelNat, derivedInverseLevelFixedNat, NatTrans.comp_app,
+    Functor.whiskerLeft_app, Functor.whiskerRight_app, Category.assoc, Functor.map_comp]
+  exact (chain_eq l E g PD n X).trans ((congrArg (canEvT l E g n X ≫ ·)
+    (chain_tail_eq l E g PD n X)).trans (lhs_rep l E g n X).symm)
 
 end Representatives
 

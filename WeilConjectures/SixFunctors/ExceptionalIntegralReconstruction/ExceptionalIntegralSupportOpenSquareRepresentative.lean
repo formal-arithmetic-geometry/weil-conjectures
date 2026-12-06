@@ -8,6 +8,7 @@ module
 public import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.ExceptionalIntegralSupportLevelRealization
 public import WeilConjectures.Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
 import WeilConjectures.CategoryTheory.Derived.DerivedMateComparison
+import WeilConjectures.CategoryTheory.DerivedCategory.MapDerivedCategoryMate
 import all WeilConjectures.Algebra.Homology.Coefficient.CoefficientSystemUnboundedComparison
 
 /-!
@@ -111,14 +112,6 @@ section Extension
 variable {C₁ C₂ C₃ C₄ : Type*} [Category C₁] [Category C₂] [Category C₃] [Category C₄]
   [Abelian C₁] [Abelian C₂] [Abelian C₃] [Abelian C₄]
 
-/-- The comparison of complexes of a composite functor with itself is the identity. -/
-theorem mapHomologicalComplexCompIso_refl_hom_app (F : C₁ ⥤ C₂) (G : C₂ ⥤ C₄)
-    [F.Additive] [G.Additive] (K : CochainComplex C₁ ℤ) :
-    (Functor.mapHomologicalComplexCompIso (Iso.refl (F ⋙ G)) (ComplexShape.up ℤ)).hom.app K =
-      𝟙 _ := by
-  ext i
-  simp [Functor.mapHomologicalComplexCompIso]
-
 variable [HasDerivedCategory C₁] [HasDerivedCategory C₂] [HasDerivedCategory C₃]
   [HasDerivedCategory C₄]
 
@@ -139,10 +132,10 @@ theorem extension_fac (F₁ : C₁ ⥤ C₂) (G₁ : C₂ ⥤ C₄) (F₂ : C₁
         G₁.mapDerivedCategoryFactors.hom.app ((F₁.mapHomologicalComplex (.up ℤ)).obj K) ≫
         DerivedCategory.Q.map ((NatTrans.mapHomologicalComplex e.hom (.up ℤ)).app K) := by
   have h₂ := Functor.mapDerivedCategoryCompIso_fac F₂ G₂ K
-  simp only [mapHomologicalComplexCompIso_refl_hom_app] at h₂
+  simp only [Functor.mapHomologicalComplexCompIso_refl_hom_app] at h₂
   erw [CategoryTheory.Functor.map_id, Category.comp_id] at h₂
   rw [h₂, Functor.mapDerivedCategoryNatIso_fac, Functor.mapDerivedCategoryCompIso_hom_app_Q_obj]
-  simp [mapHomologicalComplexCompIso_refl_hom_app]
+  simp [Functor.mapHomologicalComplexCompIso_refl_hom_app]
 
 /-- The inverse composition isomorphism on bounded below derived categories is the restriction
 of the composition isomorphism on unbounded derived categories. -/
