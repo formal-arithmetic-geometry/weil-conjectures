@@ -30,6 +30,7 @@ its limit.
   epimorphic transitions, the ordinary limit computes the derived limit.
 - `localReductionCompletion_isIso_of_kFlat`: the derived completion map is invertible on a
   K-flat complex of complete modules.
+- `LocalReductionComplete.pi`: finite products of copies of a complete module are complete.
 
 ## Implementation details
 

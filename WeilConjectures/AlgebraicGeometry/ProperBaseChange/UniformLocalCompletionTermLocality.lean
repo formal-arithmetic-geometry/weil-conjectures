@@ -31,6 +31,10 @@ invertibility of the inverse image of the completion map.
 - `uniformLocalCompletion_pullback_isIso_of_adicLisseLocalModel`: the derived completion map
   of a module which is locally a completed constant module is invertible on the trivializing
   pro-étale objects.
+- `uniformLocalRing_pullback_localReductionComplete`: the coefficient ring on such an object is
+  complete for its reduction tower.
+- `exists_finiteFree_resolution_of_adicLisseLocalModel`: such a module is represented by a
+  bounded above complex of finite free modules.
 
 ## Implementation details
 
@@ -39,6 +43,17 @@ commutation `localPullConstIso` of constant towers with inverse image) and, on K
 complexes with flat terms, with the strict reduction tower (`localReductionPullComparison`).
 The compatibility with the maps from constant towers is checked on such representatives
 (`localReductionPullbackCompatible`).
+
+On a trivializing object the module is the completed constant module `lim (N ⊗ Rₙ)` of an
+`I`-adically complete module `N` which is finite over the completion of `A`. A resolution of
+`N` by finite free modules gives a bounded above complex of finite free modules quasi-isomorphic
+to it, by exactness of the completed constant module on finite modules (Artin--Rees, and
+exactness of limits of towers with epimorphic transitions on the replete pro-étale site). On
+such a complex the derived completion map is invertible
+(`localReductionCompletion_isIso_of_kFlat`), since finite free modules are complete as soon as
+the coefficient ring is. The coefficient ring is complete because the inverse image of the
+completed constant ring along `V ⟶ X` is the limit of the inverse images of its finite
+quotients, which are constant sheaves with surjective transitions.
 
 ## References
 
