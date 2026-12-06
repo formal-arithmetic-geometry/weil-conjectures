@@ -169,8 +169,6 @@ theorem homEquiv_commShiftIso {C D : Type*} [Category C] [Category D] [HasShift 
   rw [hn, reassoc_of% h]
   erw [Category.comp_id]
 
-set_option maxHeartbeats 400000 in
--- The defeq checks between good complexes and their images are slow.
 /-- The reduction model commutes with shifts, for any reduction shift making the
 reconstruction adjunction commute with shifts. -/
 theorem reductionModel_shift [(pullbackTensorCalculus l E W).reduction.CommShift ℤ]
