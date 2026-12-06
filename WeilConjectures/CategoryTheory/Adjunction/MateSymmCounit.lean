@@ -6,13 +6,14 @@ Authors: Bin Wu
 module
 
 public import Mathlib.CategoryTheory.Adjunction.Mates
+public import WeilConjectures.CategoryTheory.Adjunction.ProjectionTrivial
 
 /-! # Inverse mates determined by counits
 
 The inverse mate `G ⋙ L₂ ⟶ L₁ ⋙ H` of a 2-square `R₁ ⋙ G ⟶ H ⋙ R₂` is determined by its
 compatibility with the counits (`CategoryTheory.mateEquiv_symm_eq_of_counit`). We also record the
-counit of an adjunction transported along an isomorphism of right adjoints
-(`CategoryTheory.Adjunction.ofNatIsoRight_counit_app`) and the transposes of an inverse mate
+unit of an adjunction transported along an isomorphism of right adjoints
+(`CategoryTheory.Adjunction.ofNatIsoRight_unit_app`) and the transposes of an inverse mate
 (`CategoryTheory.homEquiv_mateEquiv_symm_app_comp`).
 -/
 
@@ -21,13 +22,6 @@ counit of an adjunction transported along an isomorphism of right adjoints
 namespace CategoryTheory
 
 variable {A B C D : Type*} [Category* A] [Category* B] [Category* C] [Category* D]
-
-/-- The counit of `adj.ofNatIsoRight e` is `F e⁻¹` followed by the counit of `adj`. -/
-lemma Adjunction.ofNatIsoRight_counit_app {F : A ⥤ B} {G G' : B ⥤ A} (adj : F ⊣ G)
-    (e : G ≅ G') (X : B) :
-    (adj.ofNatIsoRight e).counit.app X = F.map (e.inv.app X) ≫ adj.counit.app X := by
-  rw [← Adjunction.homEquiv_symm_id, Adjunction.homEquiv_ofNatIsoRight_symm_apply,
-    Category.id_comp, Adjunction.homEquiv_counit]
 
 /-- The unit of `adj.ofNatIsoRight e` is the unit of `adj` followed by `e`. -/
 lemma Adjunction.ofNatIsoRight_unit_app {F : A ⥤ B} {G G' : B ⥤ A} (adj : F ⊣ G)
