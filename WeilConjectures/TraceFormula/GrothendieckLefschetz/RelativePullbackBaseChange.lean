@@ -103,6 +103,7 @@ lemma map_unit_comp_rightDerivedLowerShriekBaseChangeMap_app (hT : IsPullback p 
     ((derivedSquareUpperStarIso (ModuleCat.{u + 1} Λ) hT.toCommSq).hom.app M)
   exact congrArg (CategoryStruct.comp _) h₂
 
+omit [QuasiCompact f''] in
 /-- **Base change of the pullback along a proper morphism**: for cartesian squares
 `p ≫ r = t ≫ q` (with `r` and `t` proper) and `q ≫ f'' = f' ≫ a`, with outer rectangle
 `p ≫ g = g' ≫ a` where `g = r ≫ f''` and `g' = t ≫ f'`, the compact-support base change of the
@@ -150,6 +151,7 @@ section Coherence
 variable {X X'a X'b X'ab : Scheme.{u}} {ra : X ⟶ X'a} {t : X'a ⟶ X'ab} {q : X'ab ⟶ X'b}
   {pb : X'b ⟶ X} {pa : X'a ⟶ X} {rb : X ⟶ X'b}
 
+omit [Finite Λ] in
 /-- The coherence of the composition isomorphisms of the derived pullbacks behind the
 composition law of the Frobenius comparisons: for a commutative square `pa ≫ rb = t ≫ q` and
 `aX = ra ≫ pa`, `bX = rb ≫ pb`, `abX = aX ≫ bX`, the two identifications of
@@ -191,6 +193,33 @@ lemma leftDerivedUpperStarComp_inv_app_relativeFrobenius {aX bX abX : X ⟶ X}
     map_leftDerivedUpperStarComp_inv_app_leftDerivedUpperStarComp_inv_app (ModuleCat.{u + 1} Λ)
       (ra ≫ t) q pb (ra ≫ pa ≫ rb) (q ≫ pb) abX (by rw [w.w, Category.assoc]) rfl
       (by rw [hX, hbX, haX]; simp)]
+
+omit [Finite Λ] in
+/-- The coherence of the composition isomorphisms of the derived pullbacks at a fibre of the
+relative Frobenius: for a commutative square `(j ≫ p) ≫ r = Φ_Z ≫ j`, the identifications of
+`LΦ_Z^* Lj^* Lp^*` with `L((j ≫ p) ≫ r ≫ p)^*` through `Lj^* Lp^* ≅ L(j ≫ p)^*`, the square and
+`Lr^* Lp^* ≅ L(r ≫ p)^*`, and through `LΦ_Z^* L(j ≫ p)^* ≅ L(Φ_Z ≫ j ≫ p)^*`, agree. -/
+lemma leftDerivedUpperStarComp_relativeFrobenius_fibre {Z : Scheme.{u}} {ΦZ : Z ⟶ Z}
+    {j : Z ⟶ X'b} {p : X'b ⟶ X} {r : X ⟶ X'b} (w : CommSq (j ≫ p) ΦZ r j)
+    (h : (j ≫ p) ≫ r ≫ p = ΦZ ≫ j ≫ p)
+    (K : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+    (L((ΦZ)^*[ModuleCat.{u + 1} Λ])).map
+        ((leftDerivedUpperStarComp _ j p (j ≫ p) rfl).hom.app K) ≫
+      (derivedSquareUpperStarIso (ModuleCat.{u + 1} Λ) w).hom.app
+        ((L((p)^*[ModuleCat.{u + 1} Λ])).obj K) ≫
+      (L((j ≫ p)^*[ModuleCat.{u + 1} Λ])).map
+        ((leftDerivedUpperStarComp _ r p (r ≫ p) rfl).inv.app K) =
+    (leftDerivedUpperStarComp _ ΦZ (j ≫ p) ((j ≫ p) ≫ r ≫ p) h).inv.app K ≫
+      (leftDerivedUpperStarComp _ (j ≫ p) (r ≫ p) ((j ≫ p) ≫ r ≫ p) rfl).hom.app K := by
+  have he : (j ≫ p) ≫ r ≫ p = ((j ≫ p) ≫ r) ≫ p := by simp
+  rw [derivedSquareUpperStarIso_hom_app_eq (ModuleCat.{u + 1} Λ) w ((j ≫ p) ≫ r) rfl,
+    Category.assoc,
+    map_leftDerivedUpperStarComp_hom_app_leftDerivedUpperStarComp_inv_app_assoc
+      (ModuleCat.{u + 1} Λ) ΦZ j p ((j ≫ p) ≫ r) (j ≫ p) ((j ≫ p) ≫ r ≫ p) w.w rfl
+      (by rw [he, w.w]),
+    leftDerivedUpperStarComp_hom_app_map_leftDerivedUpperStarComp_inv_app
+      (ModuleCat.{u + 1} Λ) (j ≫ p) r p ((j ≫ p) ≫ r) (r ≫ p) ((j ≫ p) ≫ r ≫ p) rfl rfl he,
+    Iso.hom_inv_id_app_assoc]
 
 end Coherence
 
