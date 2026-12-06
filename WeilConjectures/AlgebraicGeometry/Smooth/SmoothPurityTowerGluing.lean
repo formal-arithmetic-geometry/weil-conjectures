@@ -268,7 +268,7 @@ theorem hasRepresentingPair_of_cover (b : SpTowerShriek.Base l E)
         (shiftU N₀ h₀))
       (iso
         ((shiftFunctor _ (1 : ℤ)).mapIso e₁ ≪≫ (shiftFunctor _ (1 : ℤ)).mapBiprod _ _)
-        (Functor.bijective_map_comp_biprod G ε (shiftU N₁ h₁) (shiftV N₂ h₂)).2))
+        (Functor.bijective_map_comp_biprod G ε (shiftU N₁ h₁) (shiftV N₂ h₂))).2)
 
 /-- **Representing pairs on étale charts.** Let `f : X ⟶ Y` be a smooth morphism of separated
 schemes of finite type over a field `k` in which `ℓ` is invertible, with a compactification
