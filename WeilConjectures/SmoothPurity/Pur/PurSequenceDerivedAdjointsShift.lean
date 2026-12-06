@@ -107,7 +107,8 @@ theorem sequenceLimitUnit_app (I : CochainComplex (coefficientSequenceModules l 
     ext i
     simp [Functor.mapHomologicalComplexCompIso]
   simp only [sequenceLimitUnit, NatTrans.comp_app, Functor.whiskerRight_app,
-    Functor.whiskerLeft_app, Functor.associator_hom_app, Functor.associator_inv_app, h, Category.id_comp]
+    Functor.whiskerLeft_app, Functor.associator_hom_app, Functor.associator_inv_app, h,
+    Category.id_comp]
   erw [CategoryTheory.Functor.map_id, Category.id_comp, Category.comp_id]
 
 namespace PurSequenceOrdinaryAdjoints
