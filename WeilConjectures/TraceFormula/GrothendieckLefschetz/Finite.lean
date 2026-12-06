@@ -51,7 +51,10 @@ tr_Λ(F_{c,m} ∣ RΓ_c(X, K)) = ∑_{x̄} tr_Λ(F_{x̄,m} ∣ K_x̄).
   Frobenius correspondences, from its affine case
   `AlgebraicGeometry.Etale.frobeniusTraceFormulaHolds_of_isAffine` and the additivity of the
   global trace along an open subscheme and its closed complement
-  `AlgebraicGeometry.Etale.trace_frobeniusCompactOperator_eq_add` (stated with `sorry`).
+  `AlgebraicGeometry.Etale.trace_frobeniusCompactOperator_eq_add`, itself obtained from filtered
+  additivity of the trace
+  (`DerivedCategory.trace_eq_trace_add_trace_of_shortExact_of_isPerfect`) and the filtered lift
+  `AlgebraicGeometry.Etale.exists_shortExact_frobeniusCompactOperator` (stated with `sorry`).
 - `AlgebraicGeometry.Etale.frobeniusTraceFormulaHolds_of_isAffine`: the affine case, the trace
   formula in degree one for the model Frobenius `Φ_X^m` of the model `X₀ ×_k 𝔽_{q^m}`
   (`AlgebraicGeometry.Etale.traceFormulaHolds_of_isAffine`).
