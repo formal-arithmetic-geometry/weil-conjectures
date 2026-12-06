@@ -34,6 +34,8 @@ open CategoryTheory CategoryTheory.Limits Opposite
 
 namespace CategoryTheory
 
+namespace ExactProductsRoos
+
 /-- An endomorphism of a product of a tower with the projection equations of `1 - T` is an
 epimorphism as soon as `1 - T` on the chosen product is. -/
 theorem epi_of_fan_one_sub {C : Type*} [Category* C] [Preadditive C] (K : ℕ → C)
@@ -56,8 +58,6 @@ theorem epi_of_fan_one_sub {C : Type*} [Category* C] [Preadditive C] (K : ℕ �
       ← Category.assoc, h₃]
   rw [he]
   infer_instance
-
-namespace ExactProductsRoos
 
 variable {B : Type u} [Category.{v} B] [Abelian B] [HasCountableProducts B]
   [HasLimitsOfShape ℕᵒᵖ B]

@@ -226,16 +226,12 @@ theorem LocalReductionComplete.of_iso {M M' : pbcModules Y B} (e : M ≅ M')
   exact ⟨fun n ↦ have := h₁ n; epi_app_of_iso _ e,
     (NatTrans.isIso_app_iff_of_iso _ e).1 h₂⟩
 
-private theorem isIso_of_isZero {C : Type*} [Category C] [Preadditive C] {X X' : C}
-    (hX : IsZero X) (hX' : IsZero X') (f : X ⟶ X') : IsIso f :=
-  ⟨⟨0, hX.eq_of_src _ _, hX'.eq_of_src _ _⟩⟩
-
 /-- A zero module is complete for the coefficient tower. -/
 theorem LocalReductionComplete.of_isZero {M : pbcModules Y B} (hM : IsZero M) :
     LocalReductionComplete Y B R π M := by
   rw [localReductionComplete_iff]
-  refine ⟨fun n ↦ ?_, isIso_of_isZero hM (Functor.map_isZero _ hM) _⟩
-  have := isIso_of_isZero (Functor.map_isZero
+  refine ⟨fun n ↦ ?_, hM.isIso (Functor.map_isZero _ hM) _⟩
+  have := IsZero.isIso (Functor.map_isZero
     (localReductionModuleTower Y B R π ⋙ (CategoryTheory.evaluation ℕᵒᵖ _).obj (op (n + 1))) hM)
     (Functor.map_isZero _ hM) ((localReductionTransition Y B R π n).app M)
   infer_instance

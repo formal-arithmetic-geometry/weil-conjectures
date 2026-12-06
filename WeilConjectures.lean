@@ -99,6 +99,7 @@ public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.ReductionExtendSc
 public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.RestrictCoextendScalars
 public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.RestrictScalars
 public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.RestrictScalarsSquare
+public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.RestrictScalarsUnit
 public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.RingedDirectImagePairingLax
 public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.RingedPushforwardBilinearTransfer
 public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.RingedToposFlatPullback
@@ -1344,6 +1345,7 @@ public import WeilConjectures.AlgebraicGeometry.Adic.AdicConstructibilityPredica
 public import WeilConjectures.AlgebraicGeometry.Adic.AdicDerivedGlobalSectionsCoproducts
 public import WeilConjectures.AlgebraicGeometry.Adic.AdicDerivedInverseLimit
 public import WeilConjectures.AlgebraicGeometry.Adic.AdicGlobalDerivedHom
+public import WeilConjectures.AlgebraicGeometry.Adic.AdicLisseLocalModelUniqueness
 public import WeilConjectures.AlgebraicGeometry.Adic.AdicLisseModuleSupplement
 public import WeilConjectures.AlgebraicGeometry.Adic.AdicLisseRelativeRestriction
 public import WeilConjectures.AlgebraicGeometry.Adic.AdicModuleHomComparisonCore
@@ -10778,6 +10780,7 @@ public import WeilConjectures.AlgebraicGeometry.ProEtaleSectionModuleFunctors
 public import WeilConjectures.AlgebraicGeometry.ProEtaleSectionsLimitsColimits
 public import WeilConjectures.AlgebraicGeometry.ProEtaleSheafificationWcontractibleSections
 public import WeilConjectures.AlgebraicGeometry.ProEtaleSiteComparison
+public import WeilConjectures.AlgebraicGeometry.ProEtaleSliceLinearIso
 public import WeilConjectures.AlgebraicGeometry.ProEtaleSliceOrdinaryComparison
 public import WeilConjectures.AlgebraicGeometry.ProEtaleSmallModelComparison
 public import WeilConjectures.AlgebraicGeometry.ProEtaleStratifiedCounit
@@ -11203,6 +11206,7 @@ public import WeilConjectures.AlgebraicGeometry.ProperBaseChange.UniformLocalCom
 public import WeilConjectures.AlgebraicGeometry.ProperBaseChange.UniformLocalCompletionTermKFlat
 public import WeilConjectures.AlgebraicGeometry.ProperBaseChange.UniformLocalCompletionTermLocality
 public import WeilConjectures.AlgebraicGeometry.ProperBaseChange.UniformLocalCompletionTermScalarPullback
+public import WeilConjectures.AlgebraicGeometry.ProperBaseChange.UniformLocalRingComplete
 public import WeilConjectures.AlgebraicGeometry.ProperBaseChange.UniversallyInjectiveInverseLimitDescent
 public import WeilConjectures.AlgebraicGeometry.ProperBaseChange.UnmarkedCurveDiagramModel
 public import WeilConjectures.AlgebraicGeometry.ProperBaseChange.WContractibleAffineEvaluation
@@ -11881,6 +11885,7 @@ public import WeilConjectures.AlgebraicGeometry.RegularMaximalJacobianPresentati
 public import WeilConjectures.AlgebraicGeometry.RegularOpens
 public import WeilConjectures.AlgebraicGeometry.Relative.RelativeCocycleCoordinates
 public import WeilConjectures.AlgebraicGeometry.Relative.RelativeCompletedModuleRealizationExact
+public import WeilConjectures.AlgebraicGeometry.Relative.RelativeCompletedModuleRealizationLocalModel
 public import WeilConjectures.AlgebraicGeometry.Relative.RelativeComponentLiftPullbackSpace
 public import WeilConjectures.AlgebraicGeometry.Relative.RelativeDifferentialSheafBaseChange
 public import WeilConjectures.AlgebraicGeometry.Relative.RelativeEtaleCohomology
@@ -16436,6 +16441,7 @@ public import WeilConjectures.CategoryTheory.Sites.ConstantResidue.ResidueKummer
 public import WeilConjectures.CategoryTheory.Sites.ConstantRingSheafEndomorphism
 public import WeilConjectures.CategoryTheory.Sites.ConstantRingSheafMonObj
 public import WeilConjectures.CategoryTheory.Sites.ConstantSheafCompose
+public import WeilConjectures.CategoryTheory.Sites.ConstantSheafLocallySurjective
 public import WeilConjectures.CategoryTheory.Sites.ConstantSheafMonoidal
 public import WeilConjectures.CategoryTheory.Sites.ConstantTowerStandardization
 public import WeilConjectures.CategoryTheory.Sites.ContractedProductPresentation
@@ -18434,6 +18440,7 @@ public import WeilConjectures.Mathlib.RepresentationTheory.Invariants
 public import WeilConjectures.Mathlib.RepresentationTheory.Irreducible
 public import WeilConjectures.Mathlib.RepresentationTheory.Semisimple
 public import WeilConjectures.Mathlib.RepresentationTheory.Subrepresentation
+public import WeilConjectures.Mathlib.RingTheory.AdicCompletion.AsTensorProduct
 public import WeilConjectures.Mathlib.RingTheory.AdicCompletion.Basic
 public import WeilConjectures.Mathlib.RingTheory.AdicCompletion.Functoriality
 public import WeilConjectures.Mathlib.RingTheory.Adjoin.FG
@@ -19140,6 +19147,7 @@ public import WeilConjectures.RingTheory.AdicCompletion.FiniteModule
 public import WeilConjectures.RingTheory.AdicCompletion.FlatQuotients
 public import WeilConjectures.RingTheory.AdicCompletion.Quotient
 public import WeilConjectures.RingTheory.AdicCompletion.QuotientPowers
+public import WeilConjectures.RingTheory.AdicCompletionFinite
 public import WeilConjectures.RingTheory.AdicCompletionNoetherian
 public import WeilConjectures.RingTheory.AdicCompletionNoetherianOfQuotient
 public import WeilConjectures.RingTheory.AdicCompletionRingEquiv
@@ -19515,6 +19523,7 @@ public import WeilConjectures.RingTheory.FiniteFreeExactSequenceResolution
 public import WeilConjectures.RingTheory.FiniteFreeLocalFieldFactorization
 public import WeilConjectures.RingTheory.FiniteFreeMapResidueLocalization
 public import WeilConjectures.RingTheory.FiniteFreeMapResidueLocalizationStrong
+public import WeilConjectures.RingTheory.FiniteFreeProjectiveResolution
 public import WeilConjectures.RingTheory.FiniteFreeResolution
 public import WeilConjectures.RingTheory.FiniteFreeSplitTopCancellation
 public import WeilConjectures.RingTheory.FiniteGabberFlatSplit
