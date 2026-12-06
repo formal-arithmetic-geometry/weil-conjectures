@@ -124,6 +124,9 @@ lemma gaFrobenius_comp_gaSheafToLowerStarGaSheaf (g : X ⟶ Y) (p : ℕ) [Fact p
     ((Limits.pullback.fst V.unop.hom g).appTop (ULift.down (α := Γ(V.unop.left, ⊤)) x)) ^ p
   rw [map_pow]
 
+instance (g : X ⟶ Y) [Etale g] : IsIso (upperStarGaSheafToGaSheaf g) :=
+  isIso_upperStarGaSheafToGaSheaf g
+
 /-- The comparison `g^* 𝔾ₐ ⟶ 𝔾ₐ` intertwines the Frobenius maps. -/
 @[reassoc]
 lemma upperStar_map_gaFrobenius_comp_upperStarGaSheafToGaSheaf (g : X ⟶ Y) (p : ℕ)

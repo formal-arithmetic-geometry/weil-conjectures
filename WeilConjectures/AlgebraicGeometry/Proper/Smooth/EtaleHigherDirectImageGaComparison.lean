@@ -10,8 +10,8 @@ public import WeilConjectures.SixFunctors.Etale.UpperLowerStar.Defs
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperLowerStarCoherence
 public import WeilConjectures.AlgebraicGeometry.DerivedCategories
 public import WeilConjectures.AlgebraicGeometry.EtaleTensorSectionsSheaf
-public import WeilConjectures.AlgebraicGeometry.Sites.ArtinSchreier
 public import WeilConjectures.AlgebraicGeometry.Proper.Smooth.EtaleHigherDirectImageGaAction
+public import WeilConjectures.AlgebraicGeometry.Cohomology.UnitCohomologyFunctor
 public import WeilConjectures.AlgebraicGeometry.Cohomology.DirectImage.Basic
 public import WeilConjectures.AlgebraicGeometry.AbelianHigherDirectImageFunctorComparison
 public import Mathlib.AlgebraicGeometry.Sites.AffineEtale
@@ -30,9 +30,10 @@ corresponds to a Frobenius-linear endomorphism of this étale sheaf
 
 ## Main definitions
 
-- `AlgebraicGeometry.Scheme.gaFrobenius`: the Frobenius `x ↦ xᵖ` of `𝔾ₐ`.
 - `AlgebraicGeometry.Etale.higherDirectImageRawPresheafFunctor`: the presheaf
   `U ↦ Hᵠ(X ×_S U, G)` on `S_ét`, as a functor of the sheaf `G` on `X_ét`.
+- `AlgebraicGeometry.Etale.affineEtaleBaseChange`: the base change `U ↦ U ×_S X` of affine
+  étale `S`-schemes.
 
 ## Implementation details
 
@@ -45,6 +46,17 @@ morphism `φ` of presheaves on `S_ét`, which sheafifies to the isomorphism `e`.
 endomorphism `F` is the transport of the Frobenius along `e` (the universe lift is fully
 faithful). Its Frobenius-linearity holds on affine étale schemes because `φ` intertwines the two
 Frobenius maps, and then everywhere by `etaleSheaf_hom_smul_of_affineEtale`.
+
+On an affine étale `S`-scheme `U`, the comparison `φ` is the composite of an isomorphism from
+`Hᵠ(U ×_S X, 𝔾ₐ)` to the Zariski cohomology `Hᵠ(U ×_S X, 𝒪)`
+(`exists_higherDirectImageRawPresheaf_gaSheaf_unitCohomology_comparison`, Stacks 03DW) and an
+isomorphism from `Hᵠ(U ×_S X, 𝒪)` to `Γ(U, (Rᵠf_* 𝒪_X)|_U)`
+(`exists_unitCohomology_etaleTensorSectionsSheaf_comparison`, Leray and flat base change),
+both natural in `U` and linear over `Γ(U, 𝒪)`. Here `Γ(U, 𝒪)` acts on the raw presheaf through
+`higherDirectImageGaSMul`, and on Zariski cohomology through multiplication by the pullback
+to `U ×_S X`. Since the Frobenius is `p`-semilinear for `higherDirectImageGaSMul`
+(`higherDirectImageGaSMul_comp_frobenius`), the linearity of `φ` gives its compatibility with
+the Frobenius maps.
 
 ## References
 
@@ -95,6 +107,74 @@ theorem nonempty_higherDirectImageRawPresheafFunctor_sheafification_iso {X S : S
       (lowerStar AddCommGrpCat.{u + 1} f).rightDerivedFunctorPlusCompatibility
         (DerivedCategory.homologyFunctor _ (q : ℤ)))⟩
 
+set_option backward.isDefEq.respectTransparency.types false in
+/-- The base change `V ↦ V ×_S X` of affine étale `S`-schemes along `f : X ⟶ S`. -/
+noncomputable def affineEtaleBaseChange {X S : Scheme.{u}} (f : X ⟶ S) :
+    S.AffineEtale ⥤ Scheme.{u} where
+  obj V := Limits.pullback ((AffineEtale.Spec S).obj V).hom f
+  map g := Limits.pullback.map _ _ _ _ ((AffineEtale.Spec S).map g).left (𝟙 X) (𝟙 S)
+    (by simpa using (MorphismProperty.Over.w ((AffineEtale.Spec S).map g)).symm) (by simp)
+  map_id V := by
+    apply Limits.pullback.hom_ext
+    · simp only [Limits.pullback.lift_fst, Limits.pullback.map, CategoryTheory.Functor.map_id]
+      exact Category.comp_id _
+    · simp
+  map_comp g h := by
+    apply Limits.pullback.hom_ext
+    · simp
+      rfl
+    · simp
+
+set_option backward.isDefEq.respectTransparency.types false in
+/-- **Raw étale cohomology of `𝔾ₐ` is Zariski cohomology of `𝒪`.** For a morphism
+`f : X ⟶ S`, the raw presheaf `U ↦ Hᵠ(U ×_S X, 𝔾ₐ)` on the affine étale site of `S` is
+isomorphic to the universe lift of the presheaf `U ↦ Hᵠ(U ×_S X, 𝒪)` of Zariski cohomology of
+the structure sheaf, by a morphism `ψ` sending the action `higherDirectImageGaSMul` of
+`a ∈ Γ(U, 𝒪)` to multiplication by its pullback to `U ×_S X`. -/
+theorem exists_higherDirectImageRawPresheaf_gaSheaf_unitCohomology_comparison
+    {X S : Scheme.{u}} (f : X ⟶ S) (q : ℕ) :
+    ∃ ψ : (AffineEtale.Spec S).op ⋙ (higherDirectImageRawPresheafFunctor f q).obj X.gaSheaf ⟶
+        (affineEtaleBaseChange f).op ⋙ Modules.unitCohomologyFunctor q ⋙
+          AddCommGrpCat.uliftFunctor.{u + 1, u},
+      (∀ V : S.AffineEtale, Function.Bijective (ψ.app (op V))) ∧
+      ∀ (V : S.AffineEtale) (a : Γ(((AffineEtale.Spec S).obj V).left, ⊤))
+        (x : ((higherDirectImageRawPresheafFunctor f q).obj X.gaSheaf).obj
+          (op ((AffineEtale.Spec S).obj V))),
+        (ψ.app (op V) (higherDirectImageGaSMul f ((AffineEtale.Spec S).obj V) q a x)).down =
+          (Limits.pullback.fst ((AffineEtale.Spec S).obj V).hom f).appTop a •
+            (show Modules.H (X := Limits.pullback ((AffineEtale.Spec S).obj V).hom f)
+              (SheafOfModules.unit _) q from (ψ.app (op V) x).down) := by
+  sorry
+
+set_option backward.isDefEq.respectTransparency.types false in
+/-- **Zariski cohomology of `𝒪` on affine étale `S`-schemes and coherent higher direct
+images.** For a quasi-compact quasi-separated `f : X ⟶ S`, the presheaf
+`U ↦ Hᵠ(U ×_S X, 𝒪)` on the affine étale site of `S` is isomorphic to the presheaf
+`U ↦ Γ(U, (Rᵠf_* 𝒪_X)|_U)`, after universe lift, by a `Γ(U, 𝒪)`-linear morphism. -/
+theorem exists_unitCohomology_etaleTensorSectionsSheaf_comparison {X S : Scheme.{u}}
+    (f : X ⟶ S) [QuasiCompact f] [QuasiSeparated f] [HasInjectiveResolutions X.Modules]
+    (q : ℕ) [((Modules.higherDirectImage f q).obj
+      (SheafOfModules.unit X.ringCatSheaf)).IsQuasicoherent] :
+    ∃ χ : (affineEtaleBaseChange f).op ⋙ Modules.unitCohomologyFunctor q ⋙
+          AddCommGrpCat.uliftFunctor.{u + 1, u} ⟶
+        (AffineEtale.Spec S).op ⋙
+          ((sheafCompose S.smallEtaleTopology AddCommGrpCat.uliftFunctor.{u + 1, u}).obj
+            (Modules.etaleTensorSectionsSheaf
+              ((Modules.higherDirectImage f q).obj (SheafOfModules.unit X.ringCatSheaf)))).obj,
+      (∀ V : S.AffineEtale, Function.Bijective (χ.app (op V))) ∧
+      ∀ (V : S.AffineEtale) (a : Γ(((AffineEtale.Spec S).obj V).left, ⊤))
+        (z : Modules.H (X := Limits.pullback ((AffineEtale.Spec S).obj V).hom f)
+          (SheafOfModules.unit _) q),
+        (χ.app (op V)
+            (ULift.up
+              ((Limits.pullback.fst ((AffineEtale.Spec S).obj V).hom f).appTop a • z))).down =
+          (((Modules.tensorPullback ((AffineEtale.Spec S).obj V).hom).obj
+            ((Modules.higherDirectImage f q).obj
+              (SheafOfModules.unit X.ringCatSheaf))).smul a).asHom.hom
+            (χ.app (op V) (ULift.up z)).down := by
+  sorry
+
+set_option backward.isDefEq.respectTransparency.types false in
 /-- **Raw étale cohomology of `𝔾ₐ` and coherent higher direct images of `𝒪`, linearly.** For a
 quasi-compact quasi-separated `f : X ⟶ S`, the restrictions to the affine étale site of `S` of
 the raw presheaf `U ↦ Hᵠ(X ×_S U, 𝔾ₐ)` (`higherDirectImageRawPresheafFunctor`) and of the
@@ -119,7 +199,16 @@ theorem exists_linear_higherDirectImageRawPresheaf_gaSheaf_comparison {X S : Sch
             ((Modules.higherDirectImage f q).obj
               (SheafOfModules.unit X.ringCatSheaf))).smul a).asHom.hom
             (φ.app (op V) x).down := by
-  sorry
+  obtain ⟨ψ, hψb, hψl⟩ := exists_higherDirectImageRawPresheaf_gaSheaf_unitCohomology_comparison f q
+  obtain ⟨χ, hχb, hχl⟩ := exists_unitCohomology_etaleTensorSectionsSheaf_comparison f q
+  refine ⟨ψ ≫ χ, fun V ↦ (hχb V).comp (hψb V), fun V a x ↦ ?_⟩
+  have hψ : ψ.app (op V) (higherDirectImageGaSMul f ((AffineEtale.Spec S).obj V) q a x) =
+      ULift.up ((Limits.pullback.fst ((AffineEtale.Spec S).obj V).hom f).appTop a •
+        (show Modules.H (X := Limits.pullback ((AffineEtale.Spec S).obj V).hom f)
+          (SheafOfModules.unit _) q from (ψ.app (op V) x).down)) :=
+    ULift.ext (hψl V a x)
+  rw [NatTrans.comp_app, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, hψ]
+  exact hχl V a (ψ.app (op V) x).down
 
 /-- **Raw étale cohomology of `𝔾ₐ` and coherent higher direct images of `𝒪` on affine étale
 schemes.** For a quasi-compact quasi-separated `f : X ⟶ S`, the restrictions to the affine étale
