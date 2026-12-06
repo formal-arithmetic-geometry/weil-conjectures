@@ -74,6 +74,7 @@ public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.FlatCoproduct
 public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.FlatEquationalCriterionOfUniverses
 public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.FlatLocalRelationsOfUniverses
 public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.FlatOnSite
+public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.FlatOnSiteFiniteFree
 public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.FrobeniusChangeOfRings
 public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.FrobeniusUnitComp
 public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.HasSheafComposeForgetCommRingCat

@@ -10,6 +10,8 @@ public import WeilConjectures.AlgebraicGeometry.ProperBaseChange.UniformLocalCom
 import all Mathlib.Algebra.Homology.Localization
 import WeilConjectures.AlgebraicGeometry.ProperBaseChange.UniformLocalCompletionTermKFlat
 public import WeilConjectures.AlgebraicGeometry.ProperBaseChange.UniformLocalCompletionTermComplete
+import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.FlatOnSiteFiniteFree
+import WeilConjectures.Algebra.Homology.BoundedFlatIndependentCoefficients
 import all WeilConjectures.CategoryTheory.Exact.ExactEquivalenceDerivedSquares
 import WeilConjectures.Algebra.Homology.TensorColimitsIndependentCoefficients
 
@@ -448,6 +450,55 @@ theorem localReductionCompletion_isIso_pullback (V : T.ProEt)
 
 end Pullback
 
+/-- On a pro-étale object `V` of a stratum cover, the coefficient ring, as a module over itself,
+is complete for its reduction tower: the inverse images of the quotients `Λ/Iⁿ⁺¹` have
+epimorphic transitions, and the inverse image of the completed ring is their limit. -/
+theorem uniformLocalRing_pullback_localReductionComplete {S : Stratification X}
+    {α : Fin S.n} (U : (S.domain α).ProEt) (V : U.left.ProEt) :
+    LocalReductionComplete V.left
+      ((adicTowerInverseImage V.hom).obj (uniformLocalRing (U.hom ≫ S.immersion α) d))
+      (uniformLocalRings (U.hom ≫ S.immersion α) d ⋙ adicTowerInverseImage V.hom)
+      (localReductionPullbackProjections _ _ (uniformLocalProjections _ d) V.hom)
+      (SheafOfModules.unit ((adicLisseForget V.left).obj
+        ((adicTowerInverseImage V.hom).obj (uniformLocalRing (U.hom ≫ S.immersion α) d)))) := by
+  sorry
+
+/-- On a pro-étale object over which a module, restricted to the constant completed
+coefficients, is isomorphic to the completed constant sheaf of an adically complete
+`A`-module that is finite modulo the ideal, the inverse image of the module, placed in degree
+zero, is represented by a bounded above complex of finite free modules. -/
+theorem exists_finiteFree_resolution_of_adicLisseLocalModel {S : Stratification X}
+    {α : Fin S.n} {U : (S.domain α).ProEt}
+    (F : pbcModules U.left (uniformLocalRing (U.hom ≫ S.immersion α) d)) (V : U.left.ProEt)
+    (N : ModuleCat.{u + 1} A) (hN : IsAdicComplete d.ideal N)
+    (hfin : Module.Finite A (N ⧸ (d.ideal • ⊤ : Submodule A N)))
+    (hV : IsAdicLisseLocalModel U.left
+      ((adicLisseForget U.left).obj ((adicTowerInverseImage (U.hom ≫ S.immersion α)).obj
+        (adicLisseConstantRing X A)))
+      ((adicLisseForget U.left).obj ((adicTowerInverseImage (U.hom ≫ S.immersion α)).obj
+        (adicLisseCompletedRing X d.ideal)))
+      (fun n ↦ (adicLisseForget U.left).obj ((adicTowerInverseImage (U.hom ≫ S.immersion α)).obj
+        ((adicLisseRingSystem X d.ideal).obj (op n))))
+      (fun n ↦ (adicLisseForget U.left).map ((adicTowerInverseImage (U.hom ≫ S.immersion α)).map
+        ((constantSheaf (ProEt.topology X) CommRingCat.{u + 1}).map
+          (CommRingCat.ofHom (Ideal.Quotient.mk (d.ideal ^ (n + 1)))))))
+      (fun n ↦ (adicLisseForget U.left).map ((adicTowerInverseImage (U.hom ≫ S.immersion α)).map
+        (limit.π (adicLisseRingSystem X d.ideal) (op n))))
+      (adicLisseModuleSystem X d.ideal N ⋙
+        proEtaleModuleInverseImage (U.hom ≫ S.immersion α) (adicLisseConstantRing X A))
+      ((pbcRestrict ((adicTowerInverseImage (U.hom ≫ S.immersion α)).map
+        (pbcCompletedComparison X d).hom)).obj F) V) :
+    ∃ (P : CochainComplex (pbcModules V.left
+        ((adicTowerInverseImage V.hom).obj (uniformLocalRing (U.hom ≫ S.immersion α) d))) ℤ)
+      (b : ℤ), P.IsStrictlyLE b ∧
+      (∀ p : ℤ, ∃ r : ℕ, Nonempty (P.X p ≅ ∏ᶜ fun _ : Fin r ↦
+        SheafOfModules.unit ((adicLisseForget V.left).obj
+          ((adicTowerInverseImage V.hom).obj (uniformLocalRing (U.hom ≫ S.immersion α) d))))) ∧
+      Nonempty ((adicTowerPullback V.hom _).obj
+        (DerivedCategory.Q.obj ((CochainComplex.singleFunctor _ 0).obj F)) ≅
+          DerivedCategory.Q.obj P) := by
+  sorry
+
 /-- On a pro-étale object over which a module, restricted to the constant completed
 coefficients, is isomorphic to the completed constant sheaf of an adically complete
 `A`-module that is finite modulo the ideal, the inverse image of the module, placed in degree
@@ -484,7 +535,21 @@ theorem exists_kFlat_localReductionComplete_of_adicLisseLocalModel {S : Stratifi
       Nonempty ((adicTowerPullback V.hom _).obj
         (DerivedCategory.Q.obj ((CochainComplex.singleFunctor _ 0).obj F)) ≅
           DerivedCategory.Q.obj P) := by
-  sorry
+  let B := (adicTowerInverseImage V.hom).obj (uniformLocalRing (U.hom ≫ S.immersion α) d)
+  let : HasSheafify (ProEt.topology V.left) AddCommGrpCat.{u + 1} :=
+    WeilConjectures.integralCoefficientAbSheafify.{u, 0} V.left
+  let : (ProEt.topology V.left).WEqualsLocallyBijective AddCommGrpCat.{u + 1} :=
+    WeilConjectures.integralCoefficientAbLocallyBijective.{u, 0} V.left
+  let : EssentiallySmall.{u + 1} V.left.ProEt := essentiallySmallSelf.{0, u, u + 1} _
+  obtain ⟨P, b, hb, hfree, e⟩ :=
+    exists_finiteFree_resolution_of_adicLisseLocalModel d F V N hN hfin hV
+  refine ⟨P, SheafOfModules.isKFlatIndependentCoefficients_of_boundedAbove_flatOnSite B P b
+    fun p ↦ ?_, fun p ↦ ?_, e⟩
+  · obtain ⟨r, ⟨ep⟩⟩ := hfree p
+    exact SheafOfModules.isFlatOnSite_of_iso B ep.symm (SheafOfModules.isFlatOnSite_pi_unit B r)
+  · obtain ⟨r, ⟨ep⟩⟩ := hfree p
+    exact ((uniformLocalRing_pullback_localReductionComplete d U V).pi _ _ _ _ r).of_iso
+      _ _ _ _ ep.symm
 
 /-- On a pro-étale object over which a module, restricted to the constant completed
 coefficients, is isomorphic to the completed constant sheaf of an adically complete

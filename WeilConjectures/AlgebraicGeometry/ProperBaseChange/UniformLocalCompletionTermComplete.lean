@@ -169,4 +169,125 @@ theorem localReductionCompletion_isIso_of_kFlat (P : CochainComplex (pbcModules 
     infer_instance
   exact IsIso.of_isIso_comp_right _ (Rlim.map (localReductionComplexCounit Y B R π P))
 
+section Closure
+
+/-- The transition maps `M ⊗ Rₙ₊₁ ⟶ M ⊗ Rₙ` of the reduction tower, as a natural
+transformation. -/
+private abbrev localReductionTransition (n : ℕ) :
+    localReductionModuleTower Y B R π ⋙ (CategoryTheory.evaluation ℕᵒᵖ _).obj (op (n + 1)) ⟶
+      localReductionModuleTower Y B R π ⋙ (CategoryTheory.evaluation ℕᵒᵖ _).obj (op n) :=
+  Functor.whiskerLeft _ ((CategoryTheory.evaluation ℕᵒᵖ (pbcModules Y B)).map
+    (homOfLE (Nat.le_succ n)).op)
+
+/-- The comparison `M ⟶ lim (M ⊗ Rₙ)`, as a natural transformation. -/
+private abbrev localReductionLimitComparison :
+    𝟭 (pbcModules Y B) ⟶ localReductionModuleTower Y B R π ⋙ uniformTowerLimit Y B :=
+  (constLimAdj : uniformConstantTower Y B ⊣ uniformTowerLimit Y B).unit ≫
+    Functor.whiskerRight (localReductionConstantUnit Y B R π) (uniformTowerLimit Y B)
+
+private theorem localReductionLimitComparison_app (M : pbcModules Y B) :
+    (localReductionLimitComparison Y B R π).app M =
+      limit.lift _ (Cone.mk M ((localReductionConstantUnit Y B R π).app M)) := by
+  apply limit.hom_ext
+  intro n
+  simp [constLimAdj]
+
+private theorem localReductionComplete_iff (M : pbcModules Y B) :
+    LocalReductionComplete Y B R π M ↔
+      (∀ n : ℕ, Epi ((localReductionTransition Y B R π n).app M)) ∧
+        IsIso ((localReductionLimitComparison Y B R π).app M) := by
+  rw [localReductionLimitComparison_app]
+  refine and_congr Iff.rfl ⟨fun ⟨hl⟩ ↦ ?_, fun h ↦ ⟨?_⟩⟩
+  · have he : limit.lift _ (Cone.mk M ((localReductionConstantUnit Y B R π).app M)) =
+        (limit.isoLimitCone ⟨_, hl⟩).inv := by
+      apply limit.hom_ext
+      intro n
+      simp [limit.isoLimitCone]
+    rw [he]
+    infer_instance
+  · exact IsLimit.ofIsoLimit (limit.isLimit _)
+      (Cone.ext (asIso (limit.lift _ (Cone.mk M ((localReductionConstantUnit Y B R π).app M))))
+        (fun j ↦ (limit.lift_π _ j).symm)).symm
+
+private theorem epi_app_of_iso {C D : Type*} [Category C] [Category D] {F G : C ⥤ D}
+    (τ : F ⟶ G) {X X' : C} (e : X ≅ X') [Epi (τ.app X)] : Epi (τ.app X') := by
+  have h : τ.app X' = F.map e.inv ≫ τ.app X ≫ G.map e.hom := by
+    rw [← τ.naturality, ← Functor.map_comp_assoc, e.inv_hom_id, CategoryTheory.Functor.map_id,
+      Category.id_comp]
+  rw [h]
+  infer_instance
+
+/-- Completeness for the coefficient tower is invariant under isomorphism. -/
+theorem LocalReductionComplete.of_iso {M M' : pbcModules Y B} (e : M ≅ M')
+    (h : LocalReductionComplete Y B R π M) : LocalReductionComplete Y B R π M' := by
+  rw [localReductionComplete_iff] at h ⊢
+  obtain ⟨h₁, h₂⟩ := h
+  exact ⟨fun n ↦ have := h₁ n; epi_app_of_iso _ e,
+    (NatTrans.isIso_app_iff_of_iso _ e).1 h₂⟩
+
+private theorem isIso_of_isZero {C : Type*} [Category C] [Preadditive C] {X X' : C}
+    (hX : IsZero X) (hX' : IsZero X') (f : X ⟶ X') : IsIso f :=
+  ⟨⟨0, hX.eq_of_src _ _, hX'.eq_of_src _ _⟩⟩
+
+/-- A zero module is complete for the coefficient tower. -/
+theorem LocalReductionComplete.of_isZero {M : pbcModules Y B} (hM : IsZero M) :
+    LocalReductionComplete Y B R π M := by
+  rw [localReductionComplete_iff]
+  refine ⟨fun n ↦ ?_, isIso_of_isZero hM (Functor.map_isZero _ hM) _⟩
+  have := isIso_of_isZero (Functor.map_isZero
+    (localReductionModuleTower Y B R π ⋙ (CategoryTheory.evaluation ℕᵒᵖ _).obj (op (n + 1))) hM)
+    (Functor.map_isZero _ hM) ((localReductionTransition Y B R π n).app M)
+  infer_instance
+
+/-- A natural transformation between additive functors, at a binary biproduct, is the
+biproduct of its components. -/
+private theorem natTrans_app_biprod {C D : Type*} [Category C] [Category D] [Preadditive C]
+    [Preadditive D] [HasBinaryBiproducts C] [HasBinaryBiproducts D] {F G : C ⥤ D}
+    [F.Additive] [G.Additive] [PreservesBinaryBiproducts F] [PreservesBinaryBiproducts G]
+    (τ : F ⟶ G) (X X' : C) :
+    τ.app (X ⊞ X') = (F.mapBiprod X X').hom ≫ biprod.map (τ.app X) (τ.app X') ≫
+      (G.mapBiprod X X').inv := by
+  rw [← cancel_epi (F.mapBiprod X X').inv, Iso.inv_hom_id_assoc]
+  apply biprod.hom_ext'
+  · rw [Functor.mapBiprod_inv, biprod.inl_desc_assoc, τ.naturality, biprod.inl_map_assoc,
+      Functor.mapBiprod_inv, biprod.inl_desc]
+  · rw [Functor.mapBiprod_inv, biprod.inr_desc_assoc, τ.naturality, biprod.inr_map_assoc,
+      Functor.mapBiprod_inv, biprod.inr_desc]
+
+/-- Completeness for the coefficient tower is stable under binary biproducts. -/
+theorem LocalReductionComplete.biprod {M M' : pbcModules Y B}
+    (h : LocalReductionComplete Y B R π M) (h' : LocalReductionComplete Y B R π M') :
+    LocalReductionComplete Y B R π (M ⊞ M') := by
+  rw [localReductionComplete_iff] at h h' ⊢
+  obtain ⟨h₁, h₂⟩ := h
+  obtain ⟨h₁', h₂'⟩ := h'
+  have : HasFiniteBiproducts (pbcModules Y B) := HasFiniteBiproducts.of_hasFiniteProducts
+  have (F : pbcModules Y B ⥤ pbcModules Y B) [F.Additive] : PreservesBinaryBiproducts F :=
+    preservesBinaryBiproducts_of_preservesBiproducts F
+  refine ⟨fun n ↦ ?_, ?_⟩
+  · have := h₁ n
+    have := h₁' n
+    rw [natTrans_app_biprod]
+    infer_instance
+  · rw [natTrans_app_biprod]
+    have := (biprod.mapIso (asIso ((localReductionLimitComparison Y B R π).app M))
+      (asIso ((localReductionLimitComparison Y B R π).app M'))).isIso_hom
+    dsimp only [biprod.mapIso, asIso_hom] at this
+    infer_instance
+
+/-- A finite product of copies of a complete module is complete. -/
+theorem LocalReductionComplete.pi {M : pbcModules Y B} (h : LocalReductionComplete Y B R π M)
+    (r : ℕ) : LocalReductionComplete Y B R π (∏ᶜ fun _ : Fin r ↦ M) := by
+  induction r with
+  | zero =>
+    exact .of_isZero Y B R π ((IsZero.iff_id_eq_zero _).2 (Pi.hom_ext _ _ fun i ↦ i.elim0))
+  | succ r ih =>
+    let f : Fin (r + 1) → pbcModules Y B := fun _ ↦ M
+    let e : (∏ᶜ f) ≅ M ⨯ ∏ᶜ (fun _ : Fin r ↦ M) :=
+      (limit.isLimit (Discrete.functor f)).conePointUniqueUpToIso
+        (extendFanIsLimit f (limit.isLimit _) (prodIsProd _ _))
+    exact (h.biprod Y B R π ih).of_iso Y B R π (e ≪≫ (biprod.isoProd _ _).symm).symm
+
+end Closure
+
 end AlgebraicGeometry.Scheme
