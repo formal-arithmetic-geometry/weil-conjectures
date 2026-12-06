@@ -10,6 +10,10 @@ public import WeilConjectures.Mathlib.AlgebraicGeometry.Morphisms.Smooth
 public import WeilConjectures.Mathlib.CategoryTheory.Triangulated.Yoneda
 public import WeilConjectures.CategoryTheory.FilteredTwoColimitAdjunction
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityConstructibleTowersShift
+public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityConstructibleTowersOpen
+public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityConstructibleTowersTriangulated
+public import WeilConjectures.AlgebraicGeometry.SpTowerCalculus.CoefficientTowerOpenRestriction
+public import WeilConjectures.AlgebraicGeometry.SpTowerCalculus.CoefficientTowerMayerVietoris
 
 /-!
 # Gluing representing pairs for compact support on constructible towers
@@ -125,6 +129,14 @@ noncomputable instance : (openExtension l E b o q j).CommShift ℤ :=
   show ((realization l E b U (q.abelian U)).functor ⋙ SpTowerShriek.openD l E b (o.openOp j) ⋙
     (realization l E b X (q.abelian X)).inverse).CommShift ℤ from inferInstance
 
+noncomputable instance (e : U ⟶ X) : (etalePullback l E b o q e).CommShift ℤ :=
+  show ((realization l E b X (q.abelian X)).functor ⋙ SpTowerShriek.pull l E b (o.geometry e) ⋙
+    (realization l E b U (q.abelian U)).inverse).CommShift ℤ from inferInstance
+
+instance (e : U ⟶ X) : (etalePullback l E b o q e).IsTriangulated :=
+  show ((realization l E b X (q.abelian X)).functor ⋙ SpTowerShriek.pull l E b (o.geometry e) ⋙
+    (realization l E b U (q.abelian U)).inverse).IsTriangulated from inferInstance
+
 end CompactSupportInstances
 
 /-- **Representing pairs for compact support on constructible towers.** For an open immersion
@@ -172,6 +184,205 @@ def IsRepresentingOn (b : SpTowerShriek.Base l E) (o : SpTowerShriek.Operations 
       (F l E b o q (⟨Z, g, i, rfl, inferInstance, inferInstance⟩ :
         Compactification (i ≫ g))).map β ≫ ε
 
+section GluingLemmas
+
+/-- For a fully faithful functor `L`, post-composition with `L.map f` is bijective on morphisms
+out of `L.obj X` if and only if post-composition with `f` is bijective on morphisms out of `X`. -/
+theorem _root_.CategoryTheory.Functor.FullyFaithful.bijective_comp_map_iff {C D : Type*}
+    [Category* C] [Category* D] {L : C ⥤ D} (hL : L.FullyFaithful) (X : C) {A B : C}
+    (f : A ⟶ B) :
+    Function.Bijective (fun β : L.obj X ⟶ L.obj A ↦ β ≫ L.map f) ↔
+      Function.Bijective (fun β : X ⟶ A ↦ β ≫ f) := by
+  have key : (fun β : L.obj X ⟶ L.obj A ↦ β ≫ L.map f) ∘ L.map =
+      L.map ∘ (fun β : X ⟶ A ↦ β ≫ f) := by
+    funext β
+    simp
+  rw [← Function.Bijective.of_comp_iff _ (hL.map_bijective X A), key]
+  exact Function.Bijective.of_comp_iff' (hL.map_bijective X B) _
+
+/-- For an adjunction `L ⊣ R` with `L` fully faithful, post-composition with the counit
+`L R H ⟶ H` is bijective on morphisms out of `L N`. -/
+theorem _root_.CategoryTheory.Adjunction.bijective_comp_counit_app {C D : Type*}
+    [Category* C] [Category* D] {L : C ⥤ D} {R : D ⥤ C} (adj : L ⊣ R) (hL : L.FullyFaithful)
+    (N : C) (H : D) :
+    Function.Bijective (fun β : L.obj N ⟶ L.obj (R.obj H) ↦ β ≫ adj.counit.app H) := by
+  have key : (fun β : L.obj N ⟶ L.obj (R.obj H) ↦ β ≫ adj.counit.app H) ∘ L.map =
+      (adj.homEquiv N H).symm := by
+    funext β
+    simp [Adjunction.homEquiv_counit]
+  rw [← Function.Bijective.of_comp_iff _ (hL.map_bijective N (R.obj H)), key]
+  exact (adj.homEquiv N H).symm.bijective
+
+/-- Let `F` be a triangulated functor and `A ⟶ B₁ ⊞ B₂ ⟶ X ⟶` a distinguished triangle. If `F`
+sends the component `A ⟶ B₂` to an isomorphism, it sends the composite `B₁ ⟶ X` to an
+isomorphism. -/
+theorem _root_.CategoryTheory.Functor.isIso_map_inl_comp_of_distTriang {C D : Type*}
+    [Category* C] [Category* D] [Preadditive C] [HasZeroObject C] [HasShift C ℤ]
+    [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C] [Preadditive D] [HasZeroObject D]
+    [HasShift D ℤ] [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D]
+    [HasBinaryBiproducts C] [HasBinaryBiproducts D]
+    (F : C ⥤ D) [F.CommShift ℤ] [F.IsTriangulated] [F.Additive] {A B₁ B₂ X : C}
+    (u : A ⟶ B₁ ⊞ B₂)
+    (v : B₁ ⊞ B₂ ⟶ X) (w : X ⟶ A⟦(1 : ℤ)⟧) (hT : Triangle.mk u v w ∈ distTriang C)
+    (h : IsIso (F.map (u ≫ biprod.snd))) : IsIso (F.map (biprod.inl ≫ v)) := by
+  have := preservesBinaryBiproducts_of_preservesBiproducts F
+  have : IsIso ((F.mapTriangle.obj (Triangle.mk u v w)).mor₁ ≫ (F.mapBiprod B₁ B₂).hom ≫
+      biprod.snd) := by
+    rw [Functor.mapBiprod_hom, biprod.lift_snd]
+    simpa using h
+  have h' := Triangle.isIso_inl_comp_mor₂ (F.map_distinguished _ hT) (F.mapBiprod B₁ B₂)
+  rw [Functor.mapBiprod_inv, biprod.inl_desc_assoc] at h'
+  simpa using h'
+
+/-- Let `F` be a triangulated functor and `A ⟶ B₁ ⊞ B₂ ⟶ X ⟶` a distinguished triangle. If `F`
+sends the component `A ⟶ B₁` to an isomorphism, it sends the composite `B₂ ⟶ X` to an
+isomorphism. -/
+theorem _root_.CategoryTheory.Functor.isIso_map_inr_comp_of_distTriang {C D : Type*}
+    [Category* C] [Category* D] [Preadditive C] [HasZeroObject C] [HasShift C ℤ]
+    [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C] [Preadditive D] [HasZeroObject D]
+    [HasShift D ℤ] [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D]
+    [HasBinaryBiproducts C] [HasBinaryBiproducts D]
+    (F : C ⥤ D) [F.CommShift ℤ] [F.IsTriangulated] [F.Additive] {A B₁ B₂ X : C}
+    (u : A ⟶ B₁ ⊞ B₂)
+    (v : B₁ ⊞ B₂ ⟶ X) (w : X ⟶ A⟦(1 : ℤ)⟧) (hT : Triangle.mk u v w ∈ distTriang C)
+    (h : IsIso (F.map (u ≫ biprod.fst))) : IsIso (F.map (biprod.inr ≫ v)) := by
+  have := preservesBinaryBiproducts_of_preservesBiproducts F
+  have : IsIso ((F.mapTriangle.obj (Triangle.mk u v w)).mor₁ ≫
+      (F.mapBiprod B₁ B₂ ≪≫ biprod.braiding _ _).hom ≫ biprod.snd) := by
+    rw [Iso.trans_hom, Category.assoc, biprod.braiding, biprod.lift_snd, Functor.mapBiprod_hom,
+      biprod.lift_fst]
+    simpa using h
+  have h' := Triangle.isIso_inl_comp_mor₂ (F.map_distinguished _ hT)
+    (F.mapBiprod B₁ B₂ ≪≫ biprod.braiding _ _)
+  rw [Iso.trans_inv, Category.assoc, biprod.braiding, Functor.mapBiprod_inv] at h'
+  simpa using h'
+
+
+/-- Extension by zero along an open immersion is fully faithful, since the unit of the open
+adjunction is an isomorphism. -/
+noncomputable def openExtensionFullyFaithful (b : SpTowerShriek.Base l E)
+    (o : SpTowerShriek.Operations l E b) (q : Coordinates l E b) {U T : Scheme.{u}}
+    (j : U ⟶ T) [IsOpenImmersion j] : (openExtension l E b o q j).FullyFaithful :=
+  haveI := isIso_openAdjunction_unit l E b o q j
+  haveI : IsIso (openAdjunction l E b o q j).unit := NatIso.isIso_of_isIso_app _
+  (openAdjunction l E b o q j).fullyFaithfulLOfIsIsoUnit
+
+/-- Restriction to an open subscheme sends the counit of the open adjunction to an
+isomorphism. -/
+theorem isIso_etalePullback_map_openAdjunction_counit (b : SpTowerShriek.Base l E)
+    (o : SpTowerShriek.Operations l E b) (q : Coordinates l E b) {U T : Scheme.{u}}
+    (j : U ⟶ T) [IsOpenImmersion j] (M : spDerivedCoefficientTowers l E T (q.abelian T)) :
+    IsIso ((etalePullback l E b o q j).map ((openAdjunction l E b o q j).counit.app M)) := by
+  have := isIso_openAdjunction_unit l E b o q j ((etalePullback l E b o q j).obj M)
+  have : IsIso ((openAdjunction l E b o q j).unit.app ((etalePullback l E b o q j).obj M) ≫
+      (etalePullback l E b o q j).map ((openAdjunction l E b o q j).counit.app M)) := by
+    rw [Adjunction.right_triangle_components]
+    exact IsIso.id _
+  exact IsIso.of_isIso_comp_left ((openAdjunction l E b o q j).unit.app _) _
+
+/-- Base change: for a pullback square of open immersions `h : U' ⟶ V`, `j' : U' ⟶ U`,
+`eV : V ⟶ T`, `eU : U ⟶ T`, if `h^*` sends a morphism `f` to an isomorphism, then so does
+`eU^* eV_!`. -/
+theorem isIso_etalePullback_map_openExtension_map (b : SpTowerShriek.Base l E)
+    (o : SpTowerShriek.Operations l E b) (x : SpTowerShriek.OpenExchange l E b o)
+    (q : Coordinates l E b) {U' U V T : Scheme.{u}} (h : U' ⟶ V) (j' : U' ⟶ U) (eV : V ⟶ T)
+    (eU : U ⟶ T) [IsOpenImmersion eV] [IsOpenImmersion j'] (sq : IsPullback h j' eV eU)
+    {M N : spDerivedCoefficientTowers l E V (q.abelian V)} (f : M ⟶ N)
+    (hf : IsIso ((etalePullback l E b o q h).map f)) :
+    IsIso ((etalePullback l E b o q eU).map ((openExtension l E b o q eV).map f)) :=
+  (NatIso.isIso_map_iff (openExtensionBaseChange l E b o q x h j' eV eU sq) f).2
+    (inferInstanceAs (IsIso ((openExtension l E b o q j').map ((etalePullback l E b o q h).map f))))
+
+/-- Extensions by zero along equal open immersions are isomorphic. -/
+theorem nonempty_openExtension_obj_iso_of_eq (b : SpTowerShriek.Base l E)
+    (o : SpTowerShriek.Operations l E b) (q : Coordinates l E b) {U T : Scheme.{u}}
+    {j j' : U ⟶ T} [IsOpenImmersion j] [IsOpenImmersion j'] (h : j = j')
+    (N : spDerivedCoefficientTowers l E U (q.abelian U)) :
+    Nonempty ((openExtension l E b o q j).obj N ≅ (openExtension l E b o q j').obj N) := by
+  subst h
+  exact ⟨Iso.refl _⟩
+
+/-- If `(H, ε)` represents `Hom(R(f e)_{!,•}(-), K)` at `N`, then `e_! H`, with the composite
+`θ : Rf_{!,•} e_! H ≅ R(f e)_{!,•} H ⟶ K`, represents `Hom(Rf_{!,•}(-), K)` at `e_! N`. -/
+theorem bijective_map_comp_openExtensionCompactSupportIso (b : SpTowerShriek.Base l E)
+    (o : SpTowerShriek.Operations l E b) (q : Coordinates l E b) {T Z Y U : Scheme.{u}}
+    (i : T ⟶ Z) [IsOpenImmersion i] (g : Z ⟶ Y) [IsProper g] (e : U ⟶ T) [IsOpenImmersion e]
+    {K : spDerivedCoefficientTowers l E Y (q.abelian Y)}
+    {H N : spDerivedCoefficientTowers l E U (q.abelian U)}
+    (ε : (F l E b o q (⟨Z, g, e ≫ i, rfl, inferInstance, inferInstance⟩ :
+      Compactification ((e ≫ i) ≫ g))).obj H ⟶ K)
+    (h : Function.Bijective fun β : N ⟶ H ↦
+      (F l E b o q (⟨Z, g, e ≫ i, rfl, inferInstance, inferInstance⟩ :
+        Compactification ((e ≫ i) ≫ g))).map β ≫ ε) :
+    Function.Bijective fun β : (openExtension l E b o q e).obj N ⟶
+        (openExtension l E b o q e).obj H ↦
+      (F l E b o q (⟨Z, g, i, rfl, inferInstance, inferInstance⟩ :
+        Compactification (i ≫ g))).map β ≫
+        (openExtensionCompactSupportIso l E b o q i g e).hom.app H ≫ ε := by
+  refine (Function.Bijective.of_comp_iff _
+    ((openExtensionFullyFaithful l E b o q e).map_bijective N H)).1 ?_
+  have key : (fun β : (openExtension l E b o q e).obj N ⟶ (openExtension l E b o q e).obj H ↦
+      (F l E b o q (⟨Z, g, i, rfl, inferInstance, inferInstance⟩ :
+        Compactification (i ≫ g))).map β ≫
+        (openExtensionCompactSupportIso l E b o q i g e).hom.app H ≫ ε) ∘
+        (openExtension l E b o q e).map =
+      (fun γ ↦ (openExtensionCompactSupportIso l E b o q i g e).hom.app N ≫ γ) ∘
+        (fun β : N ⟶ H ↦ (F l E b o q (⟨Z, g, e ≫ i, rfl, inferInstance, inferInstance⟩ :
+          Compactification ((e ≫ i) ≫ g))).map β ≫ ε) := by
+    funext β
+    exact (openExtensionCompactSupportIso l E b o q i g e).hom.naturality_assoc β ε
+  rw [key]
+  refine Function.Bijective.comp ⟨fun _ _ hγ ↦ (cancel_epi _).1 hγ, fun γ ↦
+    ⟨(openExtensionCompactSupportIso l E b o q i g e).inv.app N ≫ γ, by simp⟩⟩ h
+
+/-- Let `(H', ε')` be a representing pair for `Hom(R(f e)_{!,•}(-), K)` on the constructible
+towers on `U`, and `ψ : e_! H' ⟶ H` a morphism compatible with `ε'` and `ε : Rf_{!,•} H ⟶ K`
+whose restriction to `U` is an isomorphism. Then `(H, ε)` represents `Hom(Rf_{!,•}(-), K)` on
+the extensions by zero from `U`. -/
+theorem isRepresentingOn_of_isIso_etalePullback_map (b : SpTowerShriek.Base l E)
+    (o : SpTowerShriek.Operations l E b) (q : Coordinates l E b) {T Z Y U : Scheme.{u}}
+    (i : T ⟶ Z) [IsOpenImmersion i] (g : Z ⟶ Y) [IsProper g] (e : U ⟶ T) [IsOpenImmersion e]
+    {K : spDerivedCoefficientTowers l E Y (q.abelian Y)}
+    {H : spDerivedCoefficientTowers l E T (q.abelian T)}
+    (ε : (F l E b o q (⟨Z, g, i, rfl, inferInstance, inferInstance⟩ :
+      Compactification (i ≫ g))).obj H ⟶ K)
+    {H' : spDerivedCoefficientTowers l E U (q.abelian U)}
+    (ε' : (F l E b o q (⟨Z, g, e ≫ i, rfl, inferInstance, inferInstance⟩ :
+      Compactification ((e ≫ i) ≫ g))).obj H' ⟶ K)
+    (hε' : ∀ N : spDerivedCoefficientTowers l E U (q.abelian U),
+      spConstructibleTorTowers l E U (q.abelian U) N →
+      Function.Bijective fun β : N ⟶ H' ↦
+        (F l E b o q (⟨Z, g, e ≫ i, rfl, inferInstance, inferInstance⟩ :
+          Compactification ((e ≫ i) ≫ g))).map β ≫ ε')
+    (ψ : (openExtension l E b o q e).obj H' ⟶ H)
+    (hψ : (F l E b o q (⟨Z, g, i, rfl, inferInstance, inferInstance⟩ :
+      Compactification (i ≫ g))).map ψ ≫ ε =
+        (openExtensionCompactSupportIso l E b o q i g e).hom.app H' ≫ ε')
+    (hiso : IsIso ((etalePullback l E b o q e).map ψ)) :
+    IsRepresentingOn l E b o q i g ε e := by
+  intro N hN
+  rw [bijective_map_comp_openExtension_iff]
+  have := isIso_openAdjunction_unit l E b o q e H'
+  let s := (openAdjunction l E b o q e).unit.app H' ≫ (etalePullback l E b o q e).map ψ
+  have key : (F l E b o q (⟨Z, g, e ≫ i, rfl, inferInstance, inferInstance⟩ :
+      Compactification ((e ≫ i) ≫ g))).map s ≫ restrictCounit l E b o q i g e ε = ε' := by
+    dsimp only [s, restrictCounit]
+    rw [Functor.map_comp_assoc, NatTrans.naturality_assoc, Functor.comp_map,
+      ← Functor.map_comp_assoc]
+    erw [(openAdjunction l E b o q e).counit_naturality ψ]
+    rw [Functor.map_comp_assoc, hψ, NatTrans.naturality_assoc, Functor.comp_map,
+      ← Functor.map_comp_assoc]
+    erw [(openAdjunction l E b o q e).left_triangle_components H']
+    simp
+  refine Functor.bijective_map_comp_of_iso _ (Iso.refl N) (asIso s).symm (Iso.refl K) _ _ ?_
+    (hε' N hN)
+  rw [← key]
+  simp
+
+end GluingLemmas
+
+-- The construction does not use the covering hypothesis `hcov`.
+set_option linter.unusedVariables false in
 /-- **Gluing representing pairs, construction.** Let `U ⟶ T` and `V ⟶ T` be open immersions of
 quasi-compact schemes covering the quasi-separated scheme `T`. Given representing pairs on `U`
 and on `V`, there is a constructible tower `H` on `T` with a morphism `ε : Rf_{!,•} H ⟶ K`
@@ -192,7 +403,116 @@ theorem exists_isRepresentingOn_of_hasRepresentingPair (b : SpTowerShriek.Base l
       (ε : (F l E b o q (⟨Z, g, i, rfl, inferInstance, inferInstance⟩ :
         Compactification (i ≫ g))).obj H ⟶ K),
       IsRepresentingOn l E b o q i g ε eU ∧ IsRepresentingOn l E b o q i g ε eV := by
-  sorry
+  obtain ⟨HU, hHU, εU, hεU⟩ := hU
+  obtain ⟨HV, hHV, εV, hεV⟩ := hV
+  have : QuasiSeparatedSpace U := (quasiSeparated_iff_quasiSeparatedSpace eU).1 inferInstance
+  have : QuasiSeparatedSpace V := (quasiSeparated_iff_quasiSeparatedSpace eV).1 inferInstance
+  let G := F l E b o q (⟨Z, g, i, rfl, inferInstance, inferInstance⟩ : Compactification (i ≫ g))
+  let a := pullback.fst eU eV
+  let a' := pullback.snd eU eV
+  -- The counits `Rf_{!,•} e_{U!} H_U ⟶ K` and `Rf_{!,•} e_{V!} H_V ⟶ K`.
+  let θU := (openExtensionCompactSupportIso l E b o q i g eU).hom.app HU ≫ εU
+  let θV := (openExtensionCompactSupportIso l E b o q i g eV).hom.app HV ≫ εV
+  -- The restrictions of `H_U` and `H_V` to `W = U ×_T V`, extended by zero to `T`.
+  let P := (openExtension l E b o q eU).obj
+    ((openExtension l E b o q a).obj ((etalePullback l E b o q a).obj HU))
+  let P' := (openExtension l E b o q eV).obj
+    ((openExtension l E b o q a').obj ((etalePullback l E b o q a').obj HV))
+  let φU₀ : P ⟶ (openExtension l E b o q eU).obj HU :=
+    (openExtension l E b o q eU).map ((openAdjunction l E b o q a).counit.app HU)
+  let φV₀ : P' ⟶ (openExtension l E b o q eV).obj HV :=
+    (openExtension l E b o q eV).map ((openAdjunction l E b o q a').counit.app HV)
+  let θP := G.map φU₀ ≫ θU
+  let θP' := G.map φV₀ ≫ θV
+  have hP (N : spDerivedCoefficientTowers l E (pullback eU eV) (q.abelian (pullback eU eV)))
+      (hN : spConstructibleTorTowers l E _ (q.abelian (pullback eU eV)) N) :
+      Function.Bijective fun β : (openExtension l E b o q eU).obj
+          ((openExtension l E b o q a).obj N) ⟶ P ↦ G.map β ≫ θP := by
+    have key : (fun β : (openExtension l E b o q eU).obj
+        ((openExtension l E b o q a).obj N) ⟶ P ↦ G.map β ≫ θP) =
+        (fun γ ↦ G.map γ ≫ θU) ∘ (fun β ↦ β ≫ φU₀) := by
+      funext β
+      simp [θP]
+    rw [key]
+    exact (bijective_map_comp_openExtensionCompactSupportIso l E b o q i g eU εU
+      (hεU _ (spConstructibleTorTowers_openExtension l E b o q a hN))).comp
+      (((openExtensionFullyFaithful l E b o q eU).bijective_comp_map_iff _ _).2
+        ((openAdjunction l E b o q a).bijective_comp_counit_app
+          (openExtensionFullyFaithful l E b o q a) N HU))
+  have hP' (N : spDerivedCoefficientTowers l E (pullback eU eV) (q.abelian (pullback eU eV)))
+      (hN : spConstructibleTorTowers l E _ (q.abelian (pullback eU eV)) N) :
+      Function.Bijective fun β : (openExtension l E b o q eV).obj
+          ((openExtension l E b o q a').obj N) ⟶ P' ↦ G.map β ≫ θP' := by
+    have key : (fun β : (openExtension l E b o q eV).obj
+        ((openExtension l E b o q a').obj N) ⟶ P' ↦ G.map β ≫ θP') =
+        (fun γ ↦ G.map γ ≫ θV) ∘ (fun β ↦ β ≫ φV₀) := by
+      funext β
+      simp [θP']
+    rw [key]
+    exact (bijective_map_comp_openExtensionCompactSupportIso l E b o q i g eV εV
+      (hεV _ (spConstructibleTorTowers_openExtension l E b o q a' hN))).comp
+      (((openExtensionFullyFaithful l E b o q eV).bijective_comp_map_iff _ _).2
+        ((openAdjunction l E b o q a').bijective_comp_counit_app
+          (openExtensionFullyFaithful l E b o q a') N HV))
+  have hκ (N : spDerivedCoefficientTowers l E (pullback eU eV) (q.abelian (pullback eU eV))) :
+      Nonempty ((openExtension l E b o q eU).obj ((openExtension l E b o q a).obj N) ≅
+        (openExtension l E b o q eV).obj ((openExtension l E b o q a').obj N)) := by
+    obtain ⟨κ⟩ := nonempty_openExtension_obj_iso_of_eq l E b o q
+      (pullback.condition (f := eU) (g := eV)) N
+    exact ⟨(openExtensionComp l E b o q a eU).app N ≪≫ κ ≪≫
+      ((openExtensionComp l E b o q a' eV).app N).symm⟩
+  have hHUW := spConstructibleTorTowers_etalePullback l E b o q a hHU
+  have hHVW := spConstructibleTorTowers_etalePullback l E b o q a' hHV
+  obtain ⟨κ₁⟩ := hκ ((etalePullback l E b o q a).obj HU)
+  obtain ⟨κ₂⟩ := hκ ((etalePullback l E b o q a').obj HV)
+  -- The two restrictions to `W` are isomorphic, compatibly with the counits.
+  obtain ⟨τ, hτ⟩ := G.exists_iso_map_comp_eq θP θP'
+    (G.bijective_map_comp_of_iso κ₁ (Iso.refl _) (Iso.refl K) θP' θP' (by simp)
+      (hP' _ hHUW)).2
+    (G.bijective_map_comp_of_iso κ₂.symm (Iso.refl _) (Iso.refl K) θP θP (by simp)
+      (hP _ hHVW)).2
+    (hP _ hHUW).1 (hP' _ hHVW).1
+  let φV : P ⟶ (openExtension l E b o q eV).obj HV := τ.hom ≫ φV₀
+  have hφV : G.map φV ≫ θV = θP := by
+    rw [Functor.map_comp_assoc]
+    exact hτ
+  obtain ⟨H, ψ, δ, hT⟩ := distinguished_cocone_triangle (biprod.lift φU₀ (-φV))
+  let θ' : G.obj ((openExtension l E b o q eU).obj HU ⊞ (openExtension l E b o q eV).obj HV) ⟶
+      K := G.map biprod.fst ≫ θU + G.map biprod.snd ≫ θV
+  obtain ⟨ε, hε⟩ : ∃ ε, θ' = G.map ψ ≫ ε :=
+    Triangle.yoneda_exact₂ _ (G.map_distinguished _ hT) θ' (by
+      simp [θ', Preadditive.comp_add, ← G.map_comp_assoc, hφV, θP])
+  have hctf : spConstructibleTorTowers l E T (q.abelian T) H :=
+    spConstructibleTorTowers_ext₃ l E (q.abelian T) _ hT
+      (spConstructibleTorTowers_openExtension l E b o q eU
+        (spConstructibleTorTowers_openExtension l E b o q a hHUW))
+      (spConstructibleTorTowers_biprod l E (q.abelian T)
+        (spConstructibleTorTowers_openExtension l E b o q eU hHU)
+        (spConstructibleTorTowers_openExtension l E b o q eV hHV))
+  refine ⟨H, hctf, ε, ?_, ?_⟩
+  · refine isRepresentingOn_of_isIso_etalePullback_map l E b o q i g eU ε εU hεU
+      (biprod.inl ≫ ψ) ?_ ?_
+    · rw [Functor.map_comp_assoc, ← hε]
+      simp [G, θ', θU, Preadditive.comp_add, ← Functor.map_comp_assoc]
+    · refine Functor.isIso_map_inl_comp_of_distTriang _ _ ψ δ hT ?_
+      rw [biprod.lift_snd, Functor.map_neg]
+      have : IsIso ((etalePullback l E b o q eU).map φV) := by
+        have := isIso_etalePullback_map_openExtension_map l E b o x q a' a eV eU
+          (IsPullback.of_hasPullback eU eV).flip _
+          (isIso_etalePullback_map_openAdjunction_counit l E b o q a' HV)
+        dsimp only [φV]
+        rw [Functor.map_comp]
+        infer_instance
+      exact ⟨-inv ((etalePullback l E b o q eU).map φV), by simp, by simp⟩
+  · refine isRepresentingOn_of_isIso_etalePullback_map l E b o q i g eV ε εV hεV
+      (biprod.inr ≫ ψ) ?_ ?_
+    · rw [Functor.map_comp_assoc, ← hε]
+      simp [G, θ', θV, Preadditive.comp_add, ← Functor.map_comp_assoc]
+    · refine Functor.isIso_map_inr_comp_of_distTriang _ _ ψ δ hT ?_
+      rw [biprod.lift_fst]
+      exact isIso_etalePullback_map_openExtension_map l E b o x q a a' eU eV
+        (IsPullback.of_hasPullback eU eV) _
+        (isIso_etalePullback_map_openAdjunction_counit l E b o q a HU)
 
 /-- **Mayer–Vietoris triangle for constructible towers.** Let `U ⟶ T` and `V ⟶ T` be open
 immersions of quasi-compact schemes covering the quasi-separated scheme `T`. Every constructible
@@ -217,7 +537,16 @@ theorem exists_distTriang_openExtension (b : SpTowerShriek.Base l E)
       Nonempty (Δ.obj₂ ≅
         (openExtension l E b o q eU).obj N₁ ⊞ (openExtension l E b o q eV).obj N₂) ∧
       Nonempty (Δ.obj₃ ≅ M) := by
-  sorry
+  obtain ⟨Δ, hΔ, ⟨e₁⟩, ⟨e₂⟩, ⟨e₃⟩⟩ :=
+    exists_distTriang_openExtension_mayerVietoris l E b o x _hL q eU eV hcov M
+  have : QuasiSeparatedSpace U := (quasiSeparated_iff_quasiSeparatedSpace eU).1 inferInstance
+  refine ⟨Δ, hΔ, (openExtension l E b o q (pullback.fst eU eV)).obj
+    ((etalePullback l E b o q (pullback.fst eU eV ≫ eU)).obj M), _, _,
+    spConstructibleTorTowers_openExtension l E b o q _
+      (spConstructibleTorTowers_etalePullback l E b o q _ hM),
+    spConstructibleTorTowers_etalePullback l E b o q _ hM,
+    spConstructibleTorTowers_etalePullback l E b o q _ hM,
+    ⟨e₁ ≪≫ ((openExtensionComp l E b o q _ eU).app _).symm⟩, ⟨e₂⟩, ⟨e₃⟩⟩
 
 /-- **Gluing representing pairs.** Let `U ⟶ T` and `V ⟶ T` be open immersions of quasi-compact
 schemes covering the quasi-separated scheme `T`. If `K` admits representing pairs on `U` and on
