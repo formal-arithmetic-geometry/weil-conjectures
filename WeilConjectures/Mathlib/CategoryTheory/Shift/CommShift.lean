@@ -12,7 +12,7 @@ public import Mathlib.Algebra.Group.Int.Defs
 # Detecting the compatibility of a natural transformation with shifts
 
 Let `τ : F₁ ⟶ F₂` be a natural transformation between functors which commute with shifts.
-We give two criteria for `τ` to commute with shifts (`NatTrans.CommShift τ A`):
+We give three criteria for `τ` to commute with shifts (`NatTrans.CommShift τ A`):
 
 - `CategoryTheory.NatTrans.CommShift.of_whiskerRight`: it suffices that `τ` commutes with
   shifts after composition with a faithful functor `G` commuting with shifts;
@@ -22,6 +22,8 @@ We give two criteria for `τ` to commute with shifts (`NatTrans.CommShift τ A`)
   applies for instance when `L` is essentially surjective, or when `L` is the inclusion of
   a class of objects such as complexes of injective objects, through which every object is
   resolved.
+- `CategoryTheory.NatTrans.CommShift.of_comp_mono`: it suffices that `τ ≫ β` commutes with
+  shifts for some componentwise monomorphic `β` commuting with shifts.
 
 We also record `CategoryTheory.Functor.map_shift_comp_shiftFunctorAdd'_inv`, which splits a
 degree-two shift pushed through a functor commuting with shifts into two degree-one shifts.
@@ -68,6 +70,21 @@ lemma of_whiskerLeft (L : E ⥤ C) [L.CommShift A]
     rw [← cancel_mono ((F₂.map f)⟦a⟧'), Category.assoc, ← Functor.map_comp,
       ← τ.naturality, Functor.map_comp, ← Functor.commShiftIso_hom_naturality_assoc, hY,
       Category.assoc, ← Functor.commShiftIso_hom_naturality, τ.naturality_assoc]
+
+/-- A natural transformation commutes with shifts if its composite with a componentwise
+monomorphic natural transformation commuting with shifts does. -/
+theorem of_comp_mono {C D : Type*} [Category* C]
+    [Category* D] [HasShift C ℤ] [HasShift D ℤ] {F G H : C ⥤ D} [F.CommShift ℤ]
+    [G.CommShift ℤ] [H.CommShift ℤ] (τ : F ⟶ G) (β : G ⟶ H) [NatTrans.CommShift (τ ≫ β) ℤ]
+    [NatTrans.CommShift β ℤ] (hβ : ∀ X, Mono (β.app X)) : NatTrans.CommShift τ ℤ where
+  shift_comm a := by
+    ext X
+    have h₁ := NatTrans.shift_app_comm (τ ≫ β) a X
+    have h₂ := NatTrans.shift_app_comm β a X
+    dsimp at h₁ h₂ ⊢
+    have := hβ X
+    rw [← cancel_mono ((β.app X)⟦a⟧'), Category.assoc, ← Functor.map_comp, h₁,
+      Category.assoc, Category.assoc, h₂]
 
 end CategoryTheory.NatTrans.CommShift
 

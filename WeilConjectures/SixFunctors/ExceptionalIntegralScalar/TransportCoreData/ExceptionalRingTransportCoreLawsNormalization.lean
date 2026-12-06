@@ -222,15 +222,16 @@ theorem TransportCoreData.openRealization_naturality (E : FieldStage.{u} l)
     (d.openGood l Ω D hl c operation left E K)
     (d.openGood l Ω D hl c operation left E N) _
 
-/-- The prescribed system realization, using the actual support equality and the
-proper/open comparisons. All maps are specified; no existence witness is selected. -/
-def TransportCoreData.canonicalSystemRealization (E : FieldStage.{u} l)
-    (hs : d.F E ⋙ (sequenceProperty l E Y).ι =
+/-- The prescribed system realization of any functor `F` between the reconstruction
+categories satisfying the support equality, using the proper/open comparisons. -/
+def TransportCoreData.supportRealization (E : FieldStage.{u} l)
+    (F : (sequenceProperty l E X).FullSubcategory ⥤ (sequenceProperty l E Y).FullSubcategory)
+    (hs : F ⋙ (sequenceProperty l E Y).ι =
       (sequenceProperty l E X).ι ⋙
         IntegralSystemRealization.Operations.shriek l E.carrier (d.operations E) c.i ⋙
           IntegralSystemRealization.Operations.push l E.carrier (d.operations E) c.g) :
     PurReconstruction.realized (d.reconstruction E true).equivalence
-        (d.reconstruction E false).equivalence (d.F E) ⋙
+        (d.reconstruction E false).equivalence F ⋙
         (finiteTorConstructibleIntegral l E.carrier Y).ι ≅
       (finiteTorConstructibleIntegral l E.carrier X).ι ⋙
         PurCompactSupport.image (PurCompactSupport.completed l E.carrier) c := by
@@ -256,9 +257,9 @@ def TransportCoreData.canonicalSystemRealization (E : FieldStage.{u} l)
       Functor.isoWhiskerRight rX.equivalence.unitIso.symm
         (finiteTorConstructibleIntegral l E.carrier X).ι
   have hsource :
-      PurReconstruction.realized rX.equivalence rY.equivalence (d.F E) ⋙
+      PurReconstruction.realized rX.equivalence rY.equivalence F ⋙
           (finiteTorConstructibleIntegral l E.carrier Y).ι = R ⋙ J ⋙ P ⋙ LY := by
-    exact (congrArg (fun H ↦ (rX.equivalence.functor ⋙ d.F E) ⋙ H) rY.limit).trans
+    exact (congrArg (fun H ↦ (rX.equivalence.functor ⋙ F) ⋙ H) rY.limit).trans
       (congrArg (fun H ↦ rX.equivalence.functor ⋙ H ⋙ LY) hs)
   exact eqToIso hsource ≪≫
     Functor.isoWhiskerLeft (R ⋙ J)
@@ -266,6 +267,20 @@ def TransportCoreData.canonicalSystemRealization (E : FieldStage.{u} l)
         (d.realizations E).realizationModel c.g) ≪≫
     Functor.isoWhiskerRight eopen p ≪≫
     Functor.isoWhiskerRight einput (j ⋙ p)
+
+/-- The prescribed system realization of the transported functor, using the actual support
+equality and the proper/open comparisons. -/
+def TransportCoreData.canonicalSystemRealization (E : FieldStage.{u} l)
+    (hs : d.F E ⋙ (sequenceProperty l E Y).ι =
+      (sequenceProperty l E X).ι ⋙
+        IntegralSystemRealization.Operations.shriek l E.carrier (d.operations E) c.i ⋙
+          IntegralSystemRealization.Operations.push l E.carrier (d.operations E) c.g) :
+    PurReconstruction.realized (d.reconstruction E true).equivalence
+        (d.reconstruction E false).equivalence (d.F E) ⋙
+        (finiteTorConstructibleIntegral l E.carrier Y).ι ≅
+      (finiteTorConstructibleIntegral l E.carrier X).ι ⋙
+        PurCompactSupport.image (PurCompactSupport.completed l E.carrier) c :=
+  d.supportRealization l Ω D hl c operation left E (d.F E) hs
 
 /-- Lift the specified system realization through the fully faithful integral
 inclusion, fixing the comparison with the supplied integral operation. -/
@@ -319,7 +334,8 @@ theorem TransportCoreData.canonicalRealizeF_normalized (E : FieldStage.{u} l)
     (d.canonicalSystemRealization l Ω D hl c operation left E hs).hom.app K ≫
       (left (.integral E)).inv.app K at hm
   rw [hm, Category.assoc, Iso.inv_hom_id_app, Category.comp_id]
-  dsimp only [TransportCoreData.canonicalSystemRealization]
+  dsimp only [TransportCoreData.canonicalSystemRealization,
+    TransportCoreData.supportRealization]
   simp only [Iso.trans_hom, NatTrans.comp_app, eqToIso.hom, eqToHom_app]
   refine (eqToHom_comp_heq _ _).trans ?_
   apply heq_of_eq

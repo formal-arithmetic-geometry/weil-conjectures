@@ -18,6 +18,9 @@ already satisfy the triangle identity, the adjointification does not change `η`
 
 - `CategoryTheory.Equivalence.adjointifyη_eq`: if `F η ≫ ε F = 𝟙`, then
   `adjointifyη η ε = η`.
+- `CategoryTheory.Equivalence.conjugateComparison`, `CategoryTheory.Equivalence.conjugateBack`:
+  conjugating an isomorphism `A ⋙ K ⋙ B⁻¹ ≅ Q` by equivalences `A`, `B`, and back; the round
+  trip is the identity (`CategoryTheory.Equivalence.conjugateBack_conjugateComparison`).
 -/
 
 @[expose] public section
@@ -39,5 +42,62 @@ lemma adjointifyη_eq (η : 𝟭 C ≅ F ⋙ G) (ε : G ⋙ F ≅ 𝟭 D)
   change F.map _ = F.map _
   rw [← cancel_mono (ε.hom.app (F.obj X)), adjointify_η_ε, h]
   rfl
+
+section Conjugation
+
+variable {C₁ D₁ C₂ D₂ : Type*} [Category C₁] [Category D₁] [Category C₂] [Category D₂]
+  (A : C₁ ≌ D₁) (B : C₂ ≌ D₂) {K : D₁ ⥤ D₂} {Q : C₁ ⥤ C₂}
+
+/-- Transport an isomorphism `A ⋙ K ⋙ B⁻¹ ≅ Q` to `A⁻¹ ⋙ Q ⋙ B ≅ K`. -/
+def conjugateComparison (β : A.functor ⋙ K ⋙ B.inverse ≅ Q) :
+    A.inverse ⋙ Q ⋙ B.functor ≅ K :=
+  let e : A.inverse ⋙ Q ⋙ B.functor ≅ (A.inverse ⋙ A.functor) ⋙ K ⋙ (B.inverse ⋙ B.functor) :=
+    Functor.isoWhiskerLeft A.inverse (Functor.isoWhiskerRight β.symm B.functor)
+  e ≪≫ Functor.isoWhiskerRight A.counitIso _ ≪≫ Functor.leftUnitor _ ≪≫
+    Functor.isoWhiskerLeft _ B.counitIso ≪≫ Functor.rightUnitor _
+
+/-- Transport an isomorphism `A⁻¹ ⋙ Q ⋙ B ≅ K` back to `A ⋙ K ⋙ B⁻¹ ≅ Q`, using the units
+and explicit associators. -/
+def conjugateBack (φ : A.inverse ⋙ Q ⋙ B.functor ≅ K) :
+    A.functor ⋙ K ⋙ B.inverse ≅ Q :=
+  Functor.isoWhiskerLeft A.functor (Functor.isoWhiskerRight φ.symm B.inverse) ≪≫
+    Functor.isoWhiskerLeft A.functor (Functor.associator _ _ _) ≪≫
+    (Functor.associator _ _ _).symm ≪≫
+    Functor.isoWhiskerRight A.unitIso.symm _ ≪≫ Functor.leftUnitor _ ≪≫
+    Functor.associator _ _ _ ≪≫
+    Functor.isoWhiskerLeft _ B.unitIso.symm ≪≫ Functor.rightUnitor _
+
+theorem conjugateBack_conjugateComparison (β : A.functor ⋙ K ⋙ B.inverse ≅ Q) :
+    conjugateBack A B (conjugateComparison A B β) = β := by
+  ext M
+  simp only [conjugateBack, conjugateComparison, Iso.trans_hom, Iso.symm_hom, Iso.trans_inv,
+    Iso.symm_inv, NatTrans.comp_app, Functor.isoWhiskerLeft_hom, Functor.isoWhiskerRight_hom,
+    Functor.isoWhiskerLeft_inv, Functor.isoWhiskerRight_inv, Functor.whiskerLeft_app,
+    Functor.whiskerRight_app, Functor.associator_hom_app, Functor.associator_inv_app,
+    Functor.leftUnitor_hom_app, Functor.leftUnitor_inv_app, Functor.rightUnitor_hom_app,
+    Functor.rightUnitor_inv_app, Category.id_comp, Functor.comp_obj,
+    Functor.comp_map, Functor.map_comp, Category.assoc]
+  erw [Category.id_comp, Category.comp_id]
+  have hn := B.unitIso.inv.naturality
+    (B.inverse.map (K.map (A.counitIso.inv.app (A.functor.obj M))) ≫
+      β.hom.app (A.inverse.obj (A.functor.obj M)) ≫ Q.map (A.unitIso.inv.app M))
+  simp only [Functor.comp_map, Functor.id_map, Functor.map_comp, Category.assoc,
+    Functor.comp_obj, Functor.id_obj] at hn
+  rw [hn]
+  have ht : B.inverse.map (B.counitIso.inv.app (K.obj (A.functor.obj M))) ≫
+      B.unitIso.inv.app (B.inverse.obj (K.obj (A.functor.obj M))) = 𝟙 _ :=
+    B.inverse_counitInv_comp _
+  rw [reassoc_of% ht]
+  have hc : A.counitIso.inv.app (A.functor.obj M) = A.functor.map (A.unitIso.hom.app M) :=
+    A.counitInv_app_functor M
+  have hb := β.hom.naturality (A.unitIso.hom.app M)
+  simp only [Functor.comp_map] at hb
+  rw [hc, ← Category.assoc]
+  erw [hb]
+  rw [Category.assoc, ← Q.map_comp, Iso.hom_inv_id_app]
+  simp
+
+
+end Conjugation
 
 end CategoryTheory.Equivalence

@@ -27,33 +27,6 @@ open CategoryTheory CategoryTheory.Limits Opposite
 open scoped CategoryTheory.Obj CategoryTheory.Functor
 namespace AlgebraicGeometry.ProEtale.DiagonalCoefficients
 
-section
-
-variable {C D : Type*} [Category C] [Category D] [Abelian C] [Abelian D]
-  [HasDerivedCategory C] [HasDerivedCategory D]
-
-/-- The derived isomorphism of an isomorphism of exact functors is the derived
-natural transformation of its forward map. -/
-theorem mapDerivedCategoryNatIso_hom_eq {F G : C ⥤ D} [F.Additive] [G.Additive]
-    [PreservesFiniteLimits F] [PreservesFiniteColimits F]
-    [PreservesFiniteLimits G] [PreservesFiniteColimits G] (e : F ≅ G) :
-    (Functor.mapDerivedCategoryNatIso e).hom = NatTrans.mapDerivedCategory e.hom := by
-  refine Localization.natTrans_ext DerivedCategory.Q
-    (HomologicalComplex.quasiIso C (.up ℤ)) (fun K ↦ ?_)
-  rw [NatTrans.mapDerivedCategory_app_Q_obj,
-    ← cancel_mono (G.mapDerivedCategoryFactors.hom.app K),
-    Functor.mapDerivedCategoryNatIso_fac]
-  simp
-
-instance mapDerivedCategoryNatIso_commShift {F G : C ⥤ D} [F.Additive] [G.Additive]
-    [PreservesFiniteLimits F] [PreservesFiniteColimits F]
-    [PreservesFiniteLimits G] [PreservesFiniteColimits G] (e : F ≅ G) :
-    NatTrans.CommShift (Functor.mapDerivedCategoryNatIso e).hom ℤ := by
-  rw [mapDerivedCategoryNatIso_hom_eq]
-  infer_instance
-
-end
-
 /-- Composing a mapped shift comparison with the outer shift comparison. -/
 theorem map_commShiftIso_comp_shift
     {C D K : Type*} [Category C] [Category D] [Category K]
