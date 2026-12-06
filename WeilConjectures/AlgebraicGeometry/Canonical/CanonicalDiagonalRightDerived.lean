@@ -7,6 +7,7 @@ module
 
 public import WeilConjectures.AlgebraicGeometry.Diagonal.DiagonalTowerLimit
 public import WeilConjectures.CategoryTheory.DerivedCategory.RightDerivedFunctor.ShortExactPullback
+public import WeilConjectures.CategoryTheory.DerivedCategory.RightDerivedFunctor.UnitComplexes
 import WeilConjectures.CategoryTheory.DerivedCategory.RightDerivedFunctor.Triangulated
 
 /-! # The canonical model of a diagonal right derived functor
@@ -43,24 +44,15 @@ private theorem canonicalDerives (F : C ⥤ D) [F.Additive] :
   change IsIso (DerivedCategory.Q.map ((F.mapHomologicalComplex (.up ℤ)).map f.hom))
   infer_instance
 
-/-- The full canonical unit on cochain complexes. -/
-def canonicalDiagonalUnit (F : C ⥤ D) [F.Additive]
+/-- The right-derived unit on cochain complexes is universal. -/
+theorem isRightDerivedFunctor_rightDerivedFunctorUnitComplexes (F : C ⥤ D) [F.Additive]
     [Abelian.HasKInjectiveResolutions C] :
-    F.mapHomologicalComplex (.up ℤ) ⋙ DerivedCategory.Q ⟶
-      DerivedCategory.Q ⋙ F.rightDerivedFunctor where
-  app K := F.rightDerivedFunctorUnitQ K
-  naturality _ _ f := F.rightDerivedFunctorUnitQ_naturality f
-
-/-- The canonical cochain unit is universal. -/
-theorem canonicalDiagonalUnit_universal (F : C ⥤ D) [F.Additive]
-    [Abelian.HasKInjectiveResolutions C] :
-    F.rightDerivedFunctor.IsRightDerivedFunctor (canonicalDiagonalUnit F)
+    F.rightDerivedFunctor.IsRightDerivedFunctor F.rightDerivedFunctorUnitComplexes
       (HomologicalComplex.quasiIso C (.up ℤ)) := by
   apply (canonicalDerives F).isRightDerivedFunctor_of_isIso
   intro I
   have : I.obj.IsKInjective := I.property
-  change IsIso (F.rightDerivedFunctorUnitQ I.obj)
-  rw [F.rightDerivedFunctorUnitQ_eq]
+  change IsIso (F.rightDerivedFunctorUnitComplexes.app I.obj)
   infer_instance
 
 /-- The right derived functor with its complete unit on complexes,
@@ -68,12 +60,10 @@ K-injective computation, shift structure and triangulation. -/
 def canonicalDiagonalRightDerived (F : C ⥤ D) [F.Additive]
     [Abelian.HasKInjectiveResolutions C] : DiagonalRightDerived F where
   R := F.rightDerivedFunctor
-  η := canonicalDiagonalUnit F
-  universal := canonicalDiagonalUnit_universal F
+  η := F.rightDerivedFunctorUnitComplexes
+  universal := isRightDerivedFunctor_rightDerivedFunctorUnitComplexes F
   computation K hK := by
     let : K.IsKInjective := hK
-    change IsIso (F.rightDerivedFunctorUnitQ K)
-    rw [F.rightDerivedFunctorUnitQ_eq]
     infer_instance
   triangulated := inferInstance
 
