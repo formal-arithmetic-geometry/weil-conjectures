@@ -12,6 +12,7 @@ public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityTowerLevelExt
 public import WeilConjectures.AlgebraicGeometry.SpShriekTransition.ShriekLevelExtensionReduction
 public import WeilConjectures.AlgebraicGeometry.SpShriekTransition.ShriekProperReduction
 public import WeilConjectures.AlgebraicGeometry.SpShriekTransition.ShriekProperScalarIsIso
+public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityTowerGluing
 
 /-!
 # The adjunction `Rf_! ⊣ f^!` on constructible towers
@@ -96,7 +97,11 @@ theorem exists_bijective_restrictedSupport_map_comp (k : Type u) [Field k] [NeZe
     ∃ (H : C l E b q X) (ε : (restrictedSupport l E k b o q h f c).obj H ⟶ K),
       ∀ M : C l E b q X, Function.Bijective fun β : M ⟶ H ↦
         (restrictedSupport l E k b o q h f c).map β ≫ ε := by
-  sorry
+  obtain ⟨H, hH, ε, hε⟩ := hasRepresentingPair_of_smooth l E k b o x _hL q h f c K.property
+  refine ⟨⟨H, hH⟩, ObjectProperty.homMk ε, fun M ↦ ⟨fun β₁ β₂ hβ ↦ ?_, fun φ ↦ ?_⟩⟩
+  · exact ObjectProperty.hom_ext _ ((hε M.obj M.property).1 (congrArg (·.hom) hβ))
+  · obtain ⟨β, hβ⟩ := (hε M.obj M.property).2 φ.hom
+    exact ⟨ObjectProperty.homMk β, ObjectProperty.hom_ext _ hβ⟩
 
 /-- **Compact support commutes with `L_n` at level `n`.** For left adjoints `L`, `L'` of the
 level `n` evaluations, the level `n` of the mate `L' (Rf_! M) ⟶ Rf_{!,•} (L M)` of the level `n`
