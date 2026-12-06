@@ -100,7 +100,6 @@ theorem regularQuotientOppositeCompactSupportMate
     hYB hYA (L := LY) (R := SY.functor) (Iso.refl _)
     SY.realization.symm
   let q := d.q (s := .integral E) (t := .finite E ⟨n + 1, Nat.succ_pos n⟩) a ha
-  have := isIso_mateEquiv_symm_regularQuotientReverseAdjunction l E n c
   let Θ : PurCompactSupport.image (PurCompactSupport.completed l E.carrier) c ⋙
       pbcDerivedExtend.{u} (a.map Y) ⟶ pbcDerivedExtend.{u} (a.map X) ⋙
         PurCompactSupport.image (PurCompactSupport.finite l E.carrier (n + 1) (Nat.succ_pos n)) c :=
