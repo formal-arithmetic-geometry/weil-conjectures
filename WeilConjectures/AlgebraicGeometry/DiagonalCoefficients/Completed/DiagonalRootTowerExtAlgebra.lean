@@ -34,7 +34,7 @@ variable {A : Type u} [Category.{v} A] [Abelian A] {B : Type u'} [Category.{v'} 
 
 section Tower
 
-variable [HasExt.{w} (ℕᵒᵖ ⥤ A)] [HasExt.{w'} (ℕᵒᵖ ⥤ B)] [HasExt.{w} A] [HasExt.{w'} B]
+variable [extA : HasExt.{w} (ℕᵒᵖ ⥤ A)] [extB : HasExt.{w'} (ℕᵒᵖ ⥤ B)] [HasExt.{w} A] [HasExt.{w'} B]
   [HasDerivedCategory.{w} (ℕᵒᵖ ⥤ A)] [HasDerivedCategory.{w'} (ℕᵒᵖ ⥤ B)]
   (F : A ⥤ B) [F.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
   [PreservesFiniteLimits ((Functor.whiskeringRight ℕᵒᵖ A B).obj F)]
@@ -135,6 +135,36 @@ lemma eq_of_comp_mk₀_of_natural {E H P Q : A} {E' H' P' Q' : B}
   rw [Iso.inv_comp_eq, Category.comp_id] at hid
   rw [← Category.assoc, Iso.eq_comp_inv, ← hid, ← Category.assoc (F.map t.hom), ← F.map_comp,
     Iso.hom_inv_id, F.map_id, Category.id_comp]
+
+/-- Let `c`, `c'` be identified with classes `κ`, `κ'` in some normalized identifications, and
+let `F(c) ∘ ρ = σ ∘ c'`. If `κ` is natural under `F` for an invertible source comparison `e` and
+a target comparison `μ`, if `σ` is `e` in all normalized identifications, and if postcomposition
+with `κ'` detects endomorphisms, then `ρ` satisfies every predicate `R` satisfied by the
+conjugates of `μ` by normalized identifications of the targets. -/
+lemma of_comp_mk₀_of_natural {E H P Q : A} {E' H' P' Q' : B}
+    (c : Ext E H 2) (c' : Ext E' H' 2) (κ : Ext P Q 2) (κ' : Ext P' Q' 2)
+    (sourceNorm : (E ≅ P) → Prop) (targetNorm : (H ≅ Q) → Prop)
+    (sourceNorm' : (E' ≅ P') → Prop) (targetNorm' : (H' ≅ Q') → Prop)
+    (hc : ∃ (s : E ≅ P) (t : H ≅ Q), sourceNorm s ∧ targetNorm t ∧
+      (mk₀ s.inv).comp (c.comp (mk₀ t.hom) (add_zero 2)) (zero_add 2) = κ)
+    (hc' : ∃ (s' : E' ≅ P') (t' : H' ≅ Q'), sourceNorm' s' ∧ targetNorm' t' ∧
+      (mk₀ s'.inv).comp (c'.comp (mk₀ t'.hom) (add_zero 2)) (zero_add 2) = κ')
+    (σ : F.obj E ⟶ E') (ρ : F.obj H ⟶ H')
+    (h : (c.mapExactFunctor F).comp (mk₀ ρ) (add_zero 2) = (mk₀ σ).comp c' (zero_add 2))
+    (e : F.obj P ⟶ P') [he : IsIso e] (μ : F.obj Q ≅ Q')
+    (hσ : ∀ (s : E ≅ P) (s' : E' ≅ P'), sourceNorm s → sourceNorm' s' →
+      F.map s.inv ≫ σ ≫ s'.hom = e)
+    (hκ : (mk₀ e).comp κ' (zero_add 2) = (κ.mapExactFunctor F).comp (mk₀ μ.hom) (add_zero 2))
+    (hdet : Function.Injective (fun f : Q' ⟶ Q' ↦ κ'.comp (mk₀ f) (add_zero 2)))
+    (R : (F.obj H ⟶ H') → Prop)
+    (hR : ∀ (t : H ≅ Q) (t' : H' ≅ Q'), targetNorm t → targetNorm' t' →
+      R (F.map t.hom ≫ μ.hom ≫ t'.inv)) :
+    R ρ := by
+  obtain ⟨s, t, hs, ht, hct⟩ := hc
+  obtain ⟨s', t', hs', ht', hct'⟩ := hc'
+  rw [eq_of_comp_mk₀_of_natural F c c' κ κ' s t s' t' hct hct' σ ρ h e μ (hσ s s' hs hs') hκ
+    hdet]
+  exact hR t t' ht ht'
 
 end Level
 
