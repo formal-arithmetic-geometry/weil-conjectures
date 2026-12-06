@@ -76,22 +76,10 @@ theorem AdicCoefficientDatum.pull_map_ordinaryToCompleted_bijective {U V W : Sch
   adjunction_precomp_bijective (cbcPullPushAdjunction d k) (d.ordinaryToCompleted h M) N
     ((d.completedPull_reflection h).2 M ((d.push k).obj N) (d.push_complete k N hN))
 
-/-- A natural isomorphism is uniquely determined by its composite with a natural map whose
-components are reflections into a class of objects containing both targets. -/
-private theorem existsUnique_iso_of_reflections {C D : Type*} {_ : Category C}
-    {_ : Category D} (P F G : C ⥤ D) (p : ∀ K, P.obj K ⟶ F.obj K)
-    (hp : ∀ {K L : C} (f : K ⟶ L), P.map f ≫ p L = p K ≫ F.map f)
-    (q : ∀ K, P.obj K ⟶ G.obj K)
-    (hq : ∀ {K L : C} (f : K ⟶ L), P.map f ≫ q L = q K ≫ G.map f) (S : D → Prop)
-    (hF : ∀ K, S (F.obj K)) (hG : ∀ K, S (G.obj K))
-    (hpb : ∀ K N, S N → Function.Bijective (fun a : F.obj K ⟶ N ↦ p K ≫ a))
-    (hqb : ∀ K N, S N → Function.Bijective (fun a : G.obj K ⟶ N ↦ q K ≫ a)) :
-    ∃! α : F ≅ G, ∀ K, p K ≫ α.hom.app K = q K :=
-  unit_normalized_iso P F G { app := p, naturality := fun _ _ f ↦ hp f }
-    { app := q, naturality := fun _ _ f ↦ hq f } S hF hG hpb hqb
-
-/-- `existsUnique_iso_of_reflections` on a full subcategory, for components defined on the
-ambient category; the normalization is also stated on explicit objects of the subcategory. -/
+/-- A natural isomorphism on a full subcategory is uniquely determined by its composite with a
+natural map whose components are reflections into a class of objects containing both targets.
+The components are defined on the ambient category, and the normalization is also stated on
+explicit objects of the subcategory. -/
 private theorem exists_iso_of_reflections_fullSubcategory {C D : Type*} {_ : Category C}
     {_ : Category D} (P : ObjectProperty C) (F₀ F G : C ⥤ D) (p : ∀ X, F₀.obj X ⟶ F.obj X)
     (hp : ∀ {X Y : C} (f : X ⟶ Y), F₀.map f ≫ p Y = p X ≫ F.map f)
@@ -104,8 +92,9 @@ private theorem exists_iso_of_reflections_fullSubcategory {C D : Type*} {_ : Cat
       (∀ (M : C) (hM : P M), p M ≫ α.hom.app ⟨M, hM⟩ = q M) ∧
       ∀ β : P.ι ⋙ F ≅ P.ι ⋙ G, (∀ H : P.FullSubcategory, p H.obj ≫ β.hom.app H = q H.obj) →
         β = α := by
-  obtain ⟨α, hα, hu⟩ := existsUnique_iso_of_reflections (P.ι ⋙ F₀) (P.ι ⋙ F) (P.ι ⋙ G)
-    (fun H ↦ p H.obj) (fun f ↦ hp f.hom) (fun H ↦ q H.obj) (fun f ↦ hq f.hom) S
+  obtain ⟨α, hα, hu⟩ := unit_normalized_iso (P.ι ⋙ F₀) (P.ι ⋙ F) (P.ι ⋙ G)
+    { app := fun H ↦ p H.obj, naturality := fun _ _ f ↦ hp f.hom }
+    { app := fun H ↦ q H.obj, naturality := fun _ _ f ↦ hq f.hom } S
     (fun H ↦ hF H.obj) (fun H ↦ hG H.obj) (fun H N hN ↦ hpb H.obj N hN)
     (fun H N hN ↦ hqb H.obj N hN)
   exact ⟨α, hα, fun M hM ↦ hα ⟨M, hM⟩, hu⟩
