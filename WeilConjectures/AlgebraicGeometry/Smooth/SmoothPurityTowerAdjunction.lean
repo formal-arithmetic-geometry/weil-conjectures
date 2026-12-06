@@ -59,8 +59,9 @@ invertible. The reduction of `Rf_{!,•}(L_n M) = Rg_*(j_!(L_n M))` is invertibl
 is invertible at `j_! M` for `M` in `D^b_ctf` (`SpShriekTransition.isIso_reduction_push`,
 `SpShriekTransition.isIso_directImageScalarComparison_app_extensionByZero`).
 
-The existence of the representing pairs (the trace map of the projective line and the gluing of
-local adjunctions in the topos of towers) is not formalised.
+The representing pairs are glued from étale charts over affine spaces in
+`WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityTowerGluing`
+(`hasRepresentingPair_of_smooth`).
 -/
 
 @[expose] public section

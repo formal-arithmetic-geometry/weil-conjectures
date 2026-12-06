@@ -12,7 +12,7 @@ public import Mathlib.CategoryTheory.Triangulated.Yoneda
 
 For a functor `F : C ⥤ D`, an object `H : C` and a morphism `ε : F.obj H ⟶ K`, consider the
 maps `β ↦ F.map β ≫ ε` from `X ⟶ H` to `F.obj X ⟶ K`. We show that the objects `X` on which
-they are bijective are closed under isomorphisms, under binary biproducts when `F` is additive,
+they are bijective are closed under binary biproducts when `F` is additive,
 and, when `F` is triangulated, under the third vertex of a distinguished triangle whose first two
 vertices and their shifts have this property (a five lemma).
 
@@ -26,25 +26,6 @@ vertices and their shifts have this property (a five lemma).
 namespace CategoryTheory.Functor
 
 open Limits Pretriangulated
-
-/-- If `β ↦ F(β) ≫ ε` is bijective on morphisms from `X'` to `H`, then it is bijective on
-morphisms from any object isomorphic to `X'`. -/
-theorem bijective_map_comp_of_iso {C D : Type*} [Category* C] [Category* D] (F : C ⥤ D)
-    {H : C} {K : D} (ε : F.obj H ⟶ K) {X X' : C} (e : X ≅ X')
-    (h : Function.Bijective fun β : X' ⟶ H ↦ F.map β ≫ ε) :
-    Function.Bijective fun β : X ⟶ H ↦ F.map β ≫ ε := by
-  refine ⟨fun β₁ β₂ hβ ↦ ?_, fun φ ↦ ?_⟩
-  · replace hβ : F.map β₁ ≫ ε = F.map β₂ ≫ ε := hβ
-    have : e.inv ≫ β₁ = e.inv ≫ β₂ := h.1 (by
-      change F.map (e.inv ≫ β₁) ≫ ε = F.map (e.inv ≫ β₂) ≫ ε
-      rw [F.map_comp, F.map_comp, Category.assoc, Category.assoc, hβ])
-    simpa using this
-  · obtain ⟨β, hβ⟩ := h.2 (F.map e.inv ≫ φ)
-    replace hβ : F.map β ≫ ε = F.map e.inv ≫ φ := hβ
-    refine ⟨e.hom ≫ β, ?_⟩
-    change F.map (e.hom ≫ β) ≫ ε = φ
-    rw [F.map_comp, Category.assoc, hβ, ← Category.assoc, ← F.map_comp, e.hom_inv_id,
-      F.map_id, Category.id_comp]
 
 /-- If `β ↦ F(β) ≫ ε` is bijective on morphisms from `X` and from `Y` to `H`, then it is
 bijective on morphisms from `X ⊞ Y` to `H`. -/

@@ -8,6 +8,8 @@ module
 public import WeilConjectures.AlgebraicGeometry.SpTowerCalculus.CoefficientTowerShriekInterfaces
 public import WeilConjectures.Mathlib.AlgebraicGeometry.Morphisms.Smooth
 public import WeilConjectures.Mathlib.CategoryTheory.Triangulated.Yoneda
+public import WeilConjectures.CategoryTheory.FilteredTwoColimitAdjunction
+public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityConstructibleTowersShift
 
 /-!
 # Gluing representing pairs for compact support on constructible towers
@@ -46,7 +48,8 @@ The gluing over `T = U ∪ V` has three steps.
   pair on `U`.
 * `exists_distTriang_openExtension`: the Mayer–Vietoris triangle
   `j_{W!}(M|_W) ⟶ j_{U!}(M|_U) ⊕ j_{V!}(M|_V) ⟶ M ⟶` of a constructible tower `M` on `T`;
-  only the shape of its terms is recorded (`j_{W!} = j_{U!} j'_!` for `j' : W ⟶ U`).
+  only the shape of its terms is recorded: `N₁ = M|_U`, `N₂ = M|_V` and `N₀ = j'_!(M|_W)` for
+  `j' : W ⟶ U`, so that `j_{W!}(M|_W) = j_{U!} N₀`.
 * the five lemma (`CategoryTheory.Functor.bijective_map_comp_of_distTriang`), applied to the
   Mayer–Vietoris triangle of a test object `M`, as in the finite case.
 
@@ -124,12 +127,6 @@ noncomputable instance : (openExtension l E b o q j).CommShift ℤ :=
 
 end CompactSupportInstances
 
-/-- Constructible towers are stable under shifts. -/
-theorem spConstructibleTorTowers_shift {T : Scheme.{u}} (a : SpCoefficientTowersAbelian l E T)
-    {K : spDerivedCoefficientTowers l E T a} (hK : spConstructibleTorTowers l E T a K) (n : ℤ) :
-    spConstructibleTorTowers l E T a (K⟦n⟧) := by
-  sorry
-
 /-- **Representing pairs for compact support on constructible towers.** For an open immersion
 `i : T ⟶ Z` and a proper morphism `g : Z ⟶ Y`, a tower `K` on `Y` admits a representing pair
 for `Hom(Rf_{!,•}(-), K)` on constructible towers on `T`, where `Rf_{!,•}` is compact support
@@ -201,7 +198,7 @@ theorem exists_isRepresentingOn_of_hasRepresentingPair (b : SpTowerShriek.Base l
 immersions of quasi-compact schemes covering the quasi-separated scheme `T`. Every constructible
 tower `M` on `T` is the third vertex of a distinguished triangle
 `e_{U!} N₀ ⟶ e_{U!} N₁ ⊞ e_{V!} N₂ ⟶ M ⟶` with constructible towers `N₀`, `N₁` on `U` and
-`N₂` on `V` (namely `N₁ = M|_U`, `N₂ = M|_V` and `N₀` the extension by zero of `M|_{U ∩ V}`). -/
+`N₂` on `V`. -/
 theorem exists_distTriang_openExtension (b : SpTowerShriek.Base l E)
     (o : SpTowerShriek.Operations l E b) (x : SpTowerShriek.OpenExchange l E b o)
     (_hL : SpTowerShriek.Laws l E b o x) (q : Coordinates l E b)
@@ -242,30 +239,34 @@ theorem hasRepresentingPair_of_cover (b : SpTowerShriek.Base l E)
   obtain ⟨Δ, hΔ, N₀, N₁, N₂, h₀, h₁, h₂, ⟨e₀⟩, ⟨e₁⟩, ⟨e₂⟩⟩ :=
     exists_distTriang_openExtension l E b o x hL q eU eV hcov M hM
   let G := F l E b o q (⟨Z, g, i, rfl, inferInstance, inferInstance⟩ : Compactification (i ≫ g))
+  have iso : ∀ {A A' : spDerivedCoefficientTowers l E T (q.abelian T)} (σ : A ≅ A'),
+      Function.Bijective (fun β : A' ⟶ H ↦ G.map β ≫ ε) →
+      Function.Bijective (fun β : A ⟶ H ↦ G.map β ≫ ε) := fun σ ↦
+    G.bijective_map_comp_of_iso σ (Iso.refl H) (Iso.refl K) ε ε (by simp)
   have shiftU : ∀ N : spDerivedCoefficientTowers l E U (q.abelian U),
       spConstructibleTorTowers l E U (q.abelian U) N →
       Function.Bijective fun β : ((openExtension l E b o q eU).obj N)⟦(1 : ℤ)⟧ ⟶ H ↦
         G.map β ≫ ε := fun N hN ↦
-    Functor.bijective_map_comp_of_iso G ε
+    iso
       (((openExtension l E b o q eU).commShiftIso (1 : ℤ)).app N).symm
       (hεU _ (spConstructibleTorTowers_shift l E (q.abelian U) hN 1))
   have shiftV : ∀ N : spDerivedCoefficientTowers l E V (q.abelian V),
       spConstructibleTorTowers l E V (q.abelian V) N →
       Function.Bijective fun β : ((openExtension l E b o q eV).obj N)⟦(1 : ℤ)⟧ ⟶ H ↦
         G.map β ≫ ε := fun N hN ↦
-    Functor.bijective_map_comp_of_iso G ε
+    iso
       (((openExtension l E b o q eV).commShiftIso (1 : ℤ)).app N).symm
       (hεV _ (spConstructibleTorTowers_shift l E (q.abelian V) hN 1))
   have := preservesBinaryBiproducts_of_preservesBinaryProducts
     (shiftFunctor (spDerivedCoefficientTowers l E T (q.abelian T)) (1 : ℤ))
-  refine Functor.bijective_map_comp_of_iso G ε e₂.symm
+  refine iso e₂.symm
     (Functor.bijective_map_comp_of_distTriang G ε Δ hΔ
-      (Functor.bijective_map_comp_of_iso G ε e₀ (hεU N₀ h₀))
-      (Functor.bijective_map_comp_of_iso G ε e₁
+      (iso e₀ (hεU N₀ h₀))
+      (iso e₁
         (Functor.bijective_map_comp_biprod G ε (hεU N₁ h₁) (hεV N₂ h₂)))
-      (Functor.bijective_map_comp_of_iso G ε ((shiftFunctor _ (1 : ℤ)).mapIso e₀)
+      (iso ((shiftFunctor _ (1 : ℤ)).mapIso e₀)
         (shiftU N₀ h₀))
-      (Functor.bijective_map_comp_of_iso G ε
+      (iso
         ((shiftFunctor _ (1 : ℤ)).mapIso e₁ ≪≫ (shiftFunctor _ (1 : ℤ)).mapBiprod _ _)
         (Functor.bijective_map_comp_biprod G ε (shiftU N₁ h₁) (shiftV N₂ h₂))))
 
