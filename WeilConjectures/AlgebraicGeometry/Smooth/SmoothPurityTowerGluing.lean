@@ -14,7 +14,7 @@ public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityConstructible
 /-!
 # Gluing representing pairs for compact support on constructible towers
 
-Let `T ⟶ Z` be an open immersion and `g : Z ⟶ Y` a proper morphism. A *representing pair* for
+Let `i : T ⟶ Z` be an open immersion and `g : Z ⟶ Y` a proper morphism. A *representing pair* for
 `Hom(Rf_{!,•}(-), K)` on constructible towers on `T`, where `Rf_{!,•}` is the compactly supported
 direct image for the compactification `(i, g)`, is a constructible tower `H` on `T` with a
 morphism `ε : Rf_{!,•} H ⟶ K` such that `β ↦ ε ∘ Rf_{!,•}(β)` is a bijection
