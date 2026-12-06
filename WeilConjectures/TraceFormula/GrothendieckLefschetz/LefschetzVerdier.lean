@@ -33,6 +33,28 @@ proper pullback leg `c₂`. This file states:
   open and closed point `{x}` of the fixed scheme of the graph correspondence `(𝟙, Φ^m)` with
   coefficient `ψ` is the trace of the stalk map `ψ_x` on `K_x`.
 
+## Implementation details
+
+The first formula is deduced from the decomposition of the integral into local terms
+(`AlgebraicGeometry.Etale.BorelMooreSection.integral_eq_sum_localTerm`) and from
+`tr_Λ(T_c(u)) = ∫_Fix(c) Tr_c(u)`
+(`AlgebraicGeometry.Etale.CohomologicalCorrespondence.trace_globalOperator_eq_integral_traceClass`).
+The latter pushes `c` forward to the point `s = Spec Ω`: the pushforward
+(`AlgebraicGeometry.Etale.CohomologicalCorrespondence.pushforwardToPoint`) is the graph
+correspondence of `𝟙_s` on `Ra_! K` whose coefficient is the global operator before global
+sections. Its global operator is `T_c(u)` read through `R(𝟙_s)_! ≅ 𝟭`, the integrands of the two
+trace classes agree
+(`AlgebraicGeometry.Etale.CohomologicalCorrespondence.integrand_traceClass_eq_pushforwardToPoint`,
+the compatibility of trace classes with proper pushforward to the point), and on the point the
+integral of the trace class is the trace
+(`AlgebraicGeometry.Etale.CohomologicalCorrespondence.trace_globalOperator_graph_id_eq_integral`).
+
+The compatibility with pushforward to the point is not yet proved. As for the pro-étale
+`ProEtale.CondensedRing.Correspondence.ProperPushforwardDiagram.traceClassPushforward_eq`, it
+needs the pushforward of the trace morphism along the proper maps `C ⟶ s` and `X ⟶ s`: the
+exceptional Künneth isomorphism and the evaluation kernel commute with proper pushforward, and
+dual base change is compatible with the composition isomorphisms of the lower shriek.
+
 -/
 
 @[expose] public section
@@ -78,7 +100,7 @@ over `s = Spec Ω`, `K ∈ Dctf(X, Λ)` and a correspondence `c` on `K` with pro
 integrand of the trace class `Tr_c(u)` over the proper fixed scheme `Fix(c)` is the integrand of
 the trace class of the pushforward of `c` to the point, the graph correspondence of `𝟙_s` on
 `Ra_! K` with coefficient the global operator `T_c(u)` before global sections. -/
-theorem integrand_traceClass_eq_integrand_traceClass_pushforwardToPoint
+theorem integrand_traceClass_eq_pushforwardToPoint
     [HasInvertibleExponent Λ (Spec (.of Ω))]
     (hK : constructibleFiniteTor (ModuleCat.{u + 1} Λ) X K) [IsProper c.c₂] :
     (c.traceClass hK).integrand =
@@ -127,25 +149,28 @@ lemma map_lowerShriekPullback_app_comp_map_pushforwardToPoint [IsProper c.c₂] 
 
 /-- The trace of the global operator of `c` is the trace of the global operator of its
 pushforward to the point. -/
-lemma trace_globalOperator_eq_trace_globalOperator_pushforwardToPoint [IsProper c.c₂]
+lemma trace_globalOperator_eq_pushforwardToPoint [IsProper c.c₂]
     [HasRightDual ((compactlySupportedGlobalSections (ModuleCat.{u + 1} Λ) a).obj K)]
     [HasRightDual ((compactlySupportedGlobalSections (ModuleCat.{u + 1} Λ)
       (𝟙 (Spec (.of Ω)))).obj ((R(a)_![ModuleCat.{u + 1} Λ]).obj K))] :
     trace c.globalOperator = trace c.pushforwardToPoint.globalOperator := by
   have h₁ : c.pushforwardToPoint.globalOperator = correspondenceOperator Λ (𝟙 (Spec (.of Ω)))
-      (Category.comp_id _)
-      ((leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) _).hom.app ((R(a)_![ModuleCat.{u + 1} Λ]).obj K) ≫ c.lowerShriekOperator) :=
+      (Category.comp_id _) ((leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) _).hom.app
+        ((R(a)_![ModuleCat.{u + 1} Λ]).obj K) ≫ c.lowerShriekOperator) :=
     globalOperator_graph _ _ _
-  refine (trace_eq_of_iso (X := (compactlySupportedGlobalSections (ModuleCat.{u + 1} Λ)
-    (𝟙 (Spec (.of Ω)))).obj ((R(a)_![ModuleCat.{u + 1} Λ]).obj K)) (X' := (compactlySupportedGlobalSections (ModuleCat.{u + 1} Λ)
-      a).obj K) ((rightDerivedGlobalSections (ModuleCat.{u + 1} Λ) (Spec (.of Ω))).mapIso ((rightDerivedLowerShriekIdIso (ModuleCat.{u + 1} Λ) _).app ((R(a)_![ModuleCat.{u + 1} Λ]).obj K)))
-    _ _ ?_).symm
+  refine (trace_eq_of_iso
+    (X := (compactlySupportedGlobalSections (ModuleCat.{u + 1} Λ) (𝟙 (Spec (.of Ω)))).obj
+      ((R(a)_![ModuleCat.{u + 1} Λ]).obj K))
+    (X' := (compactlySupportedGlobalSections (ModuleCat.{u + 1} Λ) a).obj K)
+    ((rightDerivedGlobalSections (ModuleCat.{u + 1} Λ) (Spec (.of Ω))).mapIso
+      ((rightDerivedLowerShriekIdIso (ModuleCat.{u + 1} Λ) _).app
+        ((R(a)_![ModuleCat.{u + 1} Λ]).obj K))) _ _ ?_).symm
   rw [h₁]
   exact c.map_lowerShriekPullback_app_comp_map_pushforwardToPoint
 
 /-- The integral of the trace class of `c` is the integral of the trace class of its pushforward
 to the point. -/
-lemma integral_traceClass_eq_integral_traceClass_pushforwardToPoint [IsAlgClosed Ω]
+lemma integral_traceClass_eq_pushforwardToPoint [IsAlgClosed Ω]
     [HasInvertibleExponent Λ (Spec (.of Ω))]
     (hK : constructibleFiniteTor (ModuleCat.{u + 1} Λ) X K) [IsProper c.c₂] :
     (c.traceClass hK).integral = (c.pushforwardToPoint.traceClass
@@ -153,7 +178,7 @@ lemma integral_traceClass_eq_integral_traceClass_pushforwardToPoint [IsAlgClosed
   congrArg (fun φ ↦ (rightDerivedGlobalSectionsUnitIsoOfIsSepClosed Λ Ω).inv ≫
     (rightDerivedGlobalSections (ModuleCat.{u + 1} Λ) (Spec (.of Ω))).map φ ≫
     (rightDerivedGlobalSectionsUnitIsoOfIsSepClosed Λ Ω).hom)
-    (c.integrand_traceClass_eq_integrand_traceClass_pushforwardToPoint hK)
+    (c.integrand_traceClass_eq_pushforwardToPoint hK)
 
 /-- **The Lefschetz–Verdier formula for proper pushforward to the point, integral form**: for `Ω`
 algebraically closed, `X` proper over `Ω`, `K ∈ Dctf(X, Λ)` and a correspondence `c` on `K` with
@@ -170,8 +195,8 @@ theorem trace_globalOperator_eq_integral_traceClass [IsAlgClosed Ω]
       ((rightDerivedGlobalSections (ModuleCat.{u + 1} Λ) (Spec (.of Ω))).mapIso
         ((rightDerivedLowerShriekIdIso (ModuleCat.{u + 1} Λ) _).app
           ((R(a)_![ModuleCat.{u + 1} Λ]).obj K)))
-  rw [c.integral_traceClass_eq_integral_traceClass_pushforwardToPoint hK,
-    c.trace_globalOperator_eq_trace_globalOperator_pushforwardToPoint]
+  rw [c.integral_traceClass_eq_pushforwardToPoint hK,
+    c.trace_globalOperator_eq_pushforwardToPoint]
   exact trace_globalOperator_graph_id_eq_integral _ _
 
 /-- **The Lefschetz–Verdier formula for proper pushforward to the point**: let `Ω` be

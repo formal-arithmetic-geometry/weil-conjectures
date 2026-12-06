@@ -35,7 +35,7 @@ the operator `R(𝟙)_! ψ ∘ 𝟙^♯` on `R(𝟙)_! K`
 - `AlgebraicGeometry.Etale.CohomologicalCorrespondence.trace_globalOperator_graph_id_eq_integral`:
   the point case of the Lefschetz–Verdier formula.
 
-## TODO
+## Implementation details
 
 `AlgebraicGeometry.Etale.CohomologicalCorrespondence.integrand_traceClass_graph_id` is not yet
 proved. It amounts to the zigzag identity, on the point, of the coevaluation built from the
