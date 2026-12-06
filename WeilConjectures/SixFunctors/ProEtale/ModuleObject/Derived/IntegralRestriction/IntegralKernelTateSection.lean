@@ -194,17 +194,6 @@ private theorem integralShiftedTwistPullIso_comp {X S R : Scheme.{u}}
     integralShiftedTwistPullIso_eq ℓ E (f ≫ g), Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom,
     Functor.map_comp, Category.assoc] using h
 
-private theorem integralShiftedTwistPullIso_congr {X S : Scheme.{u}} (f g : X ⟶ S) (h : f = g)
-    [∀ x : X, Invertible (ℓ : X.residueField x)]
-    [∀ x : S, Invertible (ℓ : S.residueField x)] :
-    (integralShiftedTwistPullIso ℓ E f).hom =
-      eqToHom (congrArg (fun k ↦
-        (moduleObjectDerivedPullback (Profinite.padicIntegersRingObj ℓ E.val) k).obj
-          (((DerivedCategory.singleFunctor _ 0).obj (spIntegralTwist S ℓ E)) ⟦(2 : ℤ)⟧)) h) ≫
-        (integralShiftedTwistPullIso ℓ E g).hom := by
-  subst g
-  simp only [eqToHom_refl, Category.id_comp]
-
 attribute [local irreducible] integralShiftedTwistPullIso
 
 /-- The section calculation for an arbitrary coefficient ring and an arbitrary compatible

@@ -272,7 +272,6 @@ private theorem integralPullEndpoint_shift (l : ℕ) [Fact l.Prime]
   unfold integralShiftedTwistPullIso integralLinePullIso
   exact h
 
--- Assemble the completed square and the integral scalar transport.
 /-- For a family with a completed reference, the exchange along the second projection carries
 the second integral trace of the diagonal family to the pullback of the integral trace of
 `ℙ¹_Y → Y`. -/

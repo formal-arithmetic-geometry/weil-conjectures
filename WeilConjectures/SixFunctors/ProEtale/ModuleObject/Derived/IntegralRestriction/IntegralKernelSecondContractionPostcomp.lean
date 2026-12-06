@@ -31,7 +31,6 @@ set_option backward.isDefEq.respectTransparency.types false
 universe u
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
 open scoped CategoryTheory.Obj CategoryTheory.Functor
-open Lean Meta Elab Tactic
 namespace AlgebraicGeometry.ProEtale.CondensedRing.IntegralRestriction
 open DiagonalCoefficients
 variable (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ)
@@ -172,6 +171,7 @@ private theorem unit_normalized_transport
   subst he
   exact hu
 
+open Lean Meta Elab Tactic in
 /-- The recorded unit normalization at a restricted object, with the shifted-line comparison
 elaborated afresh. -/
 private theorem unit_normalized_of
@@ -189,7 +189,7 @@ private theorem unit_normalized_of
         ((IntegralCompactSupport.push (Profinite.padicIntegersRingObj ℓ E.val)
           (ProjectiveSpace (ULift.{u} (Fin 2)) Y ↘ Y)).obj K))
     (family : Family ℓ Y) (a : IntegralUnitCounitType ℓ E Y hq hr)
-    (_hnorm : IntegralUnitCounitNormalized ℓ E Y hq hr family a)
+    (hnorm : IntegralUnitCounitNormalized ℓ E Y hq hr family a)
     (M : (IntegralCompactSupport.localizing (Profinite.padicIntegersRingObj ℓ E.val)
       (ProjectiveLine Y)).FullSubcategory) :
     RationalP1.UnitComponentNormalized (Profinite.padicIntegersRingObj ℓ E.val) Y
@@ -200,7 +200,7 @@ private theorem unit_normalized_of
         ((moduleObjectDerivedPushforward (Profinite.padicIntegersRingObj ℓ E.val)
           (ProjectiveLine Y ↘ Y)).obj M.obj)) := by
   run_tac withMainContext do
-    let hnorm ← getLocalDeclFromUserName `_hnorm
+    let hnorm ← getLocalDeclFromUserName `hnorm
     let m ← getLocalDeclFromUserName `M
     let unit ← mkAppM ``And.left #[hnorm.toExpr]
     let unitType ← whnf (← inferType (mkApp unit m.toExpr))
