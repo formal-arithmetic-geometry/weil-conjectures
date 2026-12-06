@@ -15679,6 +15679,7 @@ public import WeilConjectures.CategoryTheory.Monoidal.Closed.ProjectionMapIhom
 public import WeilConjectures.CategoryTheory.Monoidal.Closed.ProjectionPairing
 public import WeilConjectures.CategoryTheory.Monoidal.Closed.SwapEvPairing
 public import WeilConjectures.CategoryTheory.Monoidal.Closed.UnitEnd
+public import WeilConjectures.CategoryTheory.Monoidal.ComonoidalOfUnitLaws
 public import WeilConjectures.CategoryTheory.Monoidal.Conjugate
 public import WeilConjectures.CategoryTheory.Monoidal.DerivedBraided
 public import WeilConjectures.CategoryTheory.Monoidal.DerivedCompAux
@@ -15745,6 +15746,7 @@ public import WeilConjectures.CategoryTheory.Monoidal.Rigid.Flat
 public import WeilConjectures.CategoryTheory.Monoidal.Rigid.Trace
 public import WeilConjectures.CategoryTheory.Monoidal.Rigid.TraceShiftDecomposition
 public import WeilConjectures.CategoryTheory.Monoidal.Rigid.TraceTransport
+public import WeilConjectures.CategoryTheory.Monoidal.Rigid.TraceTwistedZigzag
 public import WeilConjectures.CategoryTheory.Monoidal.Rigid.TraceZigzag
 public import WeilConjectures.CategoryTheory.Monoidal.ShiftProduct
 public import WeilConjectures.CategoryTheory.Monoidal.SubcategoryShift
@@ -21676,6 +21678,7 @@ public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.Comp
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.CompUnit
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.Comparison
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.Derived
+public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.IdComonoidal
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.KFlat
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.Pairing
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.Shift
@@ -25727,6 +25730,9 @@ public import WeilConjectures.TraceFormula.GrothendieckLefschetz.LocalTerm
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.Point
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointCount
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClass
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClassCoefficient
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClassOperator
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClassZigzag
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.Rational
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.RelativeFrobenius
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.RelativePullbackBaseChange

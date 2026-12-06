@@ -10,6 +10,8 @@ public import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.
 public import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.MonoidalStructure
 public import WeilConjectures.CategoryTheory.Monoidal.Rigid.TraceTransport
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.LocalTerm
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClassCoefficient
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClassOperator
 
 /-!
 # The trace class on the point with finite coefficients
@@ -37,14 +39,16 @@ the operator `R(𝟙)_! ψ ∘ 𝟙^♯` on `R(𝟙)_! K`
 
 ## Implementation details
 
-`AlgebraicGeometry.Etale.CohomologicalCorrespondence.integrand_traceClass_graph_id` is not yet
-proved. It amounts to the zigzag identity, on the point, of the coevaluation built from the
-Künneth–Verdier isomorphism `AlgebraicGeometry.Etale.kunnethVerdierIso` and of the evaluation,
-and needs characterisations of the exceptional Künneth isomorphism
-`AlgebraicGeometry.Etale.rightDerivedUpperShriekPullbackFstIso`, of
-`AlgebraicGeometry.Etale.rightDerivedUpperShriekDerivedHomIso`, of dual base change and of the
-composition isomorphisms of dualizing complexes along the isomorphisms
-`s ≅ s ×_s s ≅ Fix(c)`.
+`AlgebraicGeometry.Etale.CohomologicalCorrespondence.integrand_traceClass_graph_id` is deduced
+from the computation of the integrand on the point as the evaluation of a coevaluation
+satisfying a twisted zigzag identity
+(`WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClassZigzag`,
+`WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClassCoefficient`), whose trace is
+the trace of `ψ`, and from the computation of the operator `R(𝟙)_! ψ ∘ 𝟙^♯`
+(`AlgebraicGeometry.Etale.CohomologicalCorrespondence.trace_lowerShriekOperator_pointGraph`).
+The duality data of `K` are transported from those of `R(𝟙)_! K` along `R(𝟙)_! ≅ 𝟭`. Some steps
+of the first computation are not yet proved; see the implementation details of these two
+modules.
 -/
 
 @[expose] public section
@@ -200,7 +204,14 @@ theorem integrand_traceClass_graph_id [IsAlgClosed Ω] [HasInvertibleExponent Λ
         hK).integrand =
       trace (graphOfLeftDerived (a := 𝟙 (Spec (.of Ω))) (𝟙 _) (Category.comp_id _)
         ψ).lowerShriekOperator := by
-  sorry
+  let : HasRightDual K := @HasRightDual.mk _ _ _ _ _ (exactPairingCongrLeft
+    (X' := (R(𝟙 (Spec (.of Ω)))_![ModuleCat.{u + 1} Λ]).obj K)
+    (Y := ((R(𝟙 (Spec (.of Ω)))_![ModuleCat.{u + 1} Λ]).obj K)ᘁ)
+    ((rightDerivedLowerShriekIdIso (ModuleCat.{u + 1} Λ) (Spec (.of Ω))).app K).symm)
+  rw [traceClass_eq_traceClassOf, integrand_traceClassOf_pointGraph, Category.assoc,
+    Category.assoc, map_evaluationKernel_comp_pointGraph, ← Category.assoc,
+    trace_lowerShriekOperator_pointGraph]
+  exact comp_evaluation_eq_trace_of_zigzag _ _ (pointGraph_zigzag hK ψ)
 
 /-- **The Lefschetz–Verdier formula on the point**: let `Ω` be algebraically closed, `Λ` a finite
 ring of exponent invertible in `Ω`, `s = Spec Ω`, `K ∈ Dctf(s, Λ)` and `ψ : L(𝟙)^* K ⟶ K`. The
