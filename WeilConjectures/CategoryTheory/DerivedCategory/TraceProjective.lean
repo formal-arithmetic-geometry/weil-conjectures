@@ -5,7 +5,7 @@ Authors: Claude
 -/
 module
 
-public import Mathlib.RingTheory.Finiteness.Cardinality
+public import WeilConjectures.Mathlib.Algebra.Category.ModuleCat.Projective
 public import WeilConjectures.CategoryTheory.DerivedCategory.Perfect
 public import WeilConjectures.CategoryTheory.DerivedCategory.TraceLaws
 
@@ -43,22 +43,6 @@ open CategoryTheory Limits MonoidalCategory
 namespace DerivedCategory
 
 variable {R : Type u} [CommRing R]
-
-/-- A finitely generated projective module `M` has a complement `N` such that `M × N` is finite
-free; `N` may be taken to be zero if `M` is. -/
-lemma exists_free_prod (M : ModuleCat.{u} R) [Module.Projective R M] [Module.Finite R M] :
-    ∃ N : ModuleCat.{u} R, Module.Free R (M × N) ∧ Module.Finite R (M × N) ∧
-      (Subsingleton M → Subsingleton N) := by
-  by_cases hM : Subsingleton M
-  · exact ⟨ModuleCat.of R PUnit, inferInstance, inferInstance, fun _ ↦ inferInstance⟩
-  obtain ⟨n, π, hπ⟩ := Module.Finite.exists_fin' R M
-  obtain ⟨s, hs⟩ := Module.projective_lifting_property π LinearMap.id hπ
-  have hexact : Function.Exact (LinearMap.ker π).subtype π := fun x ↦ by simp
-  let e := (hexact.splitSurjectiveEquiv (Submodule.subtype_injective _) ⟨s, hs⟩).1
-  let e' : (M × LinearMap.ker π) ≃ₗ[R] (Fin n → R) :=
-    (LinearEquiv.prodComm R _ _).trans e.symm
-  exact ⟨ModuleCat.of R (LinearMap.ker π), Module.Free.of_equiv e'.symm,
-    Module.Finite.equiv e'.symm, fun h ↦ (hM h).elim⟩
 
 /-- The complex with terms `P ^ i × N ^ i` and differential `d × 0`. -/
 noncomputable def padComplex (P : CochainComplex (ModuleCat.{u} R) ℤ) (N : ℤ → ModuleCat.{u} R) :
@@ -188,11 +172,11 @@ theorem trace_eq_trace_add_trace_of_shortExact_of_projective
   choose N₁ hfree₁ hfin₁' hN₁ using fun i ↦
     have := hproj₁ i
     have := hfin₁ i
-    exists_free_prod (S.X₁.X i)
+    ModuleCat.exists_free_prod (S.X₁.X i)
   choose N₃ hfree₃ hfin₃' hN₃ using fun i ↦
     have := hproj₃ i
     have := hfin₃ i
-    exists_free_prod (S.X₃.X i)
+    ModuleCat.exists_free_prod (S.X₃.X i)
   let N₂ (i : ℤ) : ModuleCat.{u} R := ModuleCat.of R (N₁ i × N₃ i)
   let f' (i : ℤ) : (S.X₁.X i × N₁ i) →ₗ[R] (S.X₂.X i × N₂ i) :=
     (S.f.f i).hom.prodMap (LinearMap.inl R _ _)

@@ -77,7 +77,7 @@ theorem trace_eq_trace_add_trace_of_shortExact_of_isPerfect
   have : IsIso (Q.map κ) := by rw [hκ]; infer_instance
   obtain ⟨γ, ψ, q, hq₁, hq₃, h₁, h₂, h₃⟩ :=
     CochainComplex.exists_endomorphism_mappingCone_model S hS φ bL (bT + 1) p₁ κ
-  have hS' := CochainComplex.shortExact_triangleRotateShortComplex γ
+  have hS' := CochainComplex.mappingCone.shortExact_triangleRotateShortComplex γ
   have : IsIso (Q.map q.τ₁) := by rw [hq₁]; infer_instance
   have : IsIso (Q.map q.τ₃) := by rw [hq₃]; infer_instance
   have : IsIso (Q.map q.τ₂) := Pretriangulated.isIso₂_of_isIso₁₃ (triangleOfSES.map hS' hS q)

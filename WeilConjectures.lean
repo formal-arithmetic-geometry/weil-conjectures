@@ -17972,6 +17972,7 @@ public import WeilConjectures.Mathlib.Algebra.Homology.HomotopyCategory
 public import WeilConjectures.Mathlib.Algebra.Homology.HomotopyCategory.Acyclic
 public import WeilConjectures.Mathlib.Algebra.Homology.HomotopyCategory.HomComplex
 public import WeilConjectures.Mathlib.Algebra.Homology.HomotopyCategory.HomComplexSingle
+public import WeilConjectures.Mathlib.Algebra.Homology.HomotopyCategory.HomologicalFunctor
 public import WeilConjectures.Mathlib.Algebra.Homology.HomotopyCategory.KInjective
 public import WeilConjectures.Mathlib.Algebra.Homology.HomotopyCategory.MappingCocone
 public import WeilConjectures.Mathlib.Algebra.Homology.HomotopyCategory.MappingCone

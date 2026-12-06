@@ -8,6 +8,8 @@ module
 public import Mathlib.Algebra.Homology.DerivedCategory.ShortExact
 public import Mathlib.Algebra.Homology.HomotopyCategory.DegreewiseSplit
 public import WeilConjectures.Algebra.Homology.DerivedCategory.ProjectiveHom
+public import WeilConjectures.Mathlib.Algebra.Homology.HomotopyCategory.HomComplex
+public import WeilConjectures.Mathlib.Algebra.Homology.HomotopyCategory.HomologicalFunctor
 
 /-!
 # Projective models of short exact sequences with an endomorphism
@@ -44,45 +46,7 @@ open HomComplex
 
 variable {C : Type u} [Category.{v} C] [Abelian C]
 
-namespace HomComplex.Cochain
-
-/-- A cochain with values in the target of a degreewise epimorphism `g`, out of a degreewise
-projective complex, lifts along `g`. -/
-lemma exists_comp_ofHom_eq_of_epi {P X Y : CochainComplex C ℤ} [∀ n, Projective (P.X n)]
-    (g : X ⟶ Y) [∀ n, Epi (g.f n)] {n : ℤ} (y : Cochain P Y n) :
-    ∃ x : Cochain P X n, x.comp (Cochain.ofHom g) (add_zero n) = y :=
-  ⟨Cochain.mk fun p q hpq ↦ Projective.factorThru (y.v p q hpq) (g.f q), by
-    ext p q hpq
-    simp⟩
-
-variable (S : ShortComplex (CochainComplex C ℤ)) (hS : S.ShortExact)
-include hS
-
-/-- A cochain with values in the middle term of a short exact sequence of complexes whose
-composition with the second map vanishes factors through the first map. -/
-lemma exists_comp_ofHom_f_eq {P : CochainComplex C ℤ} {n : ℤ} (y : Cochain P S.X₂ n)
-    (hy : y.comp (Cochain.ofHom S.g) (add_zero n) = 0) :
-    ∃ x : Cochain P S.X₁ n, x.comp (Cochain.ofHom S.f) (add_zero n) = y := by
-  have hS' (q : ℤ) := (HomologicalComplex.shortExact_iff_degreewise_shortExact S).1 hS q
-  have (q : ℤ) : Mono (S.map (HomologicalComplex.eval C _ q)).f := (hS' q).mono_f
-  refine ⟨Cochain.mk fun p q hpq ↦ (hS' q).exact.lift (y.v p q hpq)
-    (by simpa using Cochain.congr_v hy p q hpq), ?_⟩
-  ext p q hpq
-  simpa using (hS' q).exact.lift_f (y.v p q hpq) _
-
-/-- Composition with the first map of a short exact sequence of complexes is injective on
-cochains. -/
-lemma comp_ofHom_f_injective {P : CochainComplex C ℤ} {n : ℤ} {x x' : Cochain P S.X₁ n}
-    (h : x.comp (Cochain.ofHom S.f) (add_zero n) = x'.comp (Cochain.ofHom S.f) (add_zero n)) :
-    x = x' := by
-  have hS' (q : ℤ) := (HomologicalComplex.shortExact_iff_degreewise_shortExact S).1 hS q
-  have (q : ℤ) : Mono (S.f.f q) := (hS' q).mono_f
-  ext p q hpq
-  simpa [cancel_mono] using Cochain.congr_v h p q hpq
-
-end HomComplex.Cochain
-
-section ShiftCochain
+section Cone
 
 variable (K : CochainComplex C ℤ)
 
@@ -132,13 +96,7 @@ lemma desc_comp_eq_triangle_mor₃_comp {K L X Y : CochainComplex C ℤ} (γ : K
   · rw [← Cochain.ofHom_comp, ← Cochain.ofHom_comp, mappingCone.inr_desc_assoc,
       mappingCone.inr_triangleδ_assoc, hβ, zero_comp]
 
-/-- The short complex `0 → L → Cone(γ) → K⟦1⟧ → 0` is short exact. -/
-lemma shortExact_triangleRotateShortComplex {K L : CochainComplex C ℤ} (γ : K ⟶ L) :
-    (mappingCone.triangleRotateShortComplex γ).ShortExact :=
-  HomologicalComplex.shortExact_of_degreewise_shortExact _ fun n ↦
-    (mappingCone.triangleRotateShortComplexSplitting γ n).shortExact
-
-end ShiftCochain
+end Cone
 
 section Model
 
@@ -314,7 +272,7 @@ lemma exists_Q_map_sub_eq (φ : S ⟶ S) {L K : CochainComplex C ℤ} (bK : ℤ)
     rw [Cochain.ofHom_zero, Cochain.ofHom_comp, he]
     apply Cochain.comp_ofHom_f_injective S hS
     rw [Cochain.comp_assoc_of_third_is_zero_cochain, he₀, hD''inr, Cochain.zero_comp]
-  have hS'' := shortExact_triangleRotateShortComplex γ
+  have hS'' := mappingCone.shortExact_triangleRotateShortComplex γ
   have := hS''.epi_g
   obtain ⟨e', he'⟩ := hS''.exact.desc' e hinre
   obtain ⟨E, hE⟩ := DerivedCategory.Q_map_surjective_of_projective (K⟦(1 : ℤ)⟧) L (bK - 1)
