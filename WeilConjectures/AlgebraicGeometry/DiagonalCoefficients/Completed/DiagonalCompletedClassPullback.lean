@@ -93,7 +93,7 @@ theorem diagonalCompletedClass_pullback (l : ℕ) [Fact l.Prime]
   have h := completedArrow_realization_pullback (baseW g) eW' eW s eW.lineIso s' eW'.lineIso
     (PullEndpoint.ofIso data.supported) data.endpoints.lineW cs cl hcs hcl δ
   rw [diagonalCompletedClass_pullback_completed l g hY hY' D D' δ δ' hdelta hdelta'
-    eP eW eP' eW' s s' hs hs' data cs hcs cl hcl] at h
+    eP eW eP' eW' s s' hs hs' rfl data cs hcs cl hcl] at h
   rw [PullEndpoint.derived, Category.assoc] at h
   exact h
 

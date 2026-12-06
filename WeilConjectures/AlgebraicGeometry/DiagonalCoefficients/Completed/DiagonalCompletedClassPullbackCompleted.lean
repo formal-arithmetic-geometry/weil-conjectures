@@ -78,6 +78,7 @@ theorem diagonalCompletedClass_pullback_cones (l : ℕ) [Fact l.Prime]
       (zlLine l (ProjectiveLine Y')).X}
     {mW : (upperStar Ab.{u + 1} (baseW g)).obj (zlLine l (diagonalSurface Y)).X ⟶
       (zlLine l (diagonalSurface Y')).X}
+    (hmW : mW = spIntegralComparison (baseW g) l (bottomField l))
     (data : SourcePullback (Profinite.continuousMapRingObj.{u} ℤ_[l]) g (zlLine l) mP mW)
     (cs : (diagonalRealizationPull l (baseW g)).obj (diagonalCompletedSource l Y) ≅
       diagonalCompletedSource l Y')
@@ -109,7 +110,7 @@ theorem diagonalCompletedClass_pullback_cones (l : ℕ) [Fact l.Prime]
           (diagonalCompletedSource l Y') _ d'.s₀ ≫ d'.L.R.map d'.towerClass := by
   obtain ⟨σ, ρ, hσ, hρ, hθ⟩ := diagonalCartierClass_towerPullback l g data.geometry hY hY' D D' d d'
   obtain ⟨M, hu, hl⟩ := diagonalLimitCones_pullback l g hY hY' D D' d d' eP eW eP' eW' s s' hs hs'
-    data cs hcs cl hcl σ hσ ρ hρ
+    hmW data cs hcs cl hcl σ hσ ρ hρ
   exact pullback_arrow_of_cones
     (diagonalRealizationPull l (baseW g)).mapDerivedCategory
     (diagonalCompletedUnderlying l (diagonalSurface Y))
@@ -157,6 +158,7 @@ theorem diagonalCompletedClass_pullback_completed (l : ℕ) [Fact l.Prime]
       (zlLine l (ProjectiveLine Y')).X}
     {mW : (upperStar Ab.{u + 1} (baseW g)).obj (zlLine l (diagonalSurface Y)).X ⟶
       (zlLine l (diagonalSurface Y')).X}
+    (hmW : mW = spIntegralComparison (baseW g) l (bottomField l))
     (data : SourcePullback (Profinite.continuousMapRingObj.{u} ℤ_[l]) g (zlLine l) mP mW)
     (cs : (diagonalRealizationPull l (baseW g)).obj (diagonalCompletedSource l Y) ≅
       diagonalCompletedSource l Y')
@@ -185,6 +187,6 @@ theorem diagonalCompletedClass_pullback_completed (l : ℕ) [Fact l.Prime]
   obtain ⟨d', hd'⟩ := ClassLimitPresentation.exists_characterizes δ' hdelta'
   refine d'.eq_of_characterizes ((d'.characterizes_iff _).mpr ?_) hd'
   exact diagonalCompletedClass_pullback_cones l g hY hY' D D' d d' δ
-    ((d.characterizes_iff δ).mp hd) eP eW eP' eW' s s' hs hs' data cs hcs cl hcl
+    ((d.characterizes_iff δ).mp hd) eP eW eP' eW' s s' hs hs' hmW data cs hcs cl hcl
 
 end AlgebraicGeometry.ProEtale.DiagonalCoefficients

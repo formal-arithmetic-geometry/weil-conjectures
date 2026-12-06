@@ -8,6 +8,7 @@ module
 public import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Completed.DiagonalCompletedClassPullbackSteps
 public import WeilConjectures.AlgebraicGeometry.DiagonalTrace.DiagonalRlimPullbackScalars
 public import WeilConjectures.AlgebraicGeometry.DiagonalTrace.DiagonalRlimPullbackFormal
+public import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Completed.DiagonalCompletedTargetConePullback
 import all WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Local.DiagonalLocalChernPullbackData
 import all WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Local.DiagonalLocalChernRootPullback
 
@@ -216,21 +217,6 @@ theorem exists_diagonalRlimMate {A : Type a} {B : Type b} [Category.{v} A] [Cate
       (DiagonalRlim.counit_commShift LB adjB (exists_isKInjective_tower B) hB),
     fun K c ↦ diagonalRlim_mate_coneMap F LA LB adjA adjB hA hB K c⟩
 
-/-- The canonical comparison of the restriction of completed modules to the discrete scalars
-with inverse image along `f`: the inverse-image mate of the section-preserving comparison of
-completed direct image with restriction. -/
-def diagonalCompletedRestrictionPull {X S : Scheme.{u}} (f : X ⟶ S)
-    [DiagonalTraceLocalizations l X] [DiagonalTraceLocalizations l S] :
-    diagonalCompletedRestriction l S ⋙ diagonalRlimPull l f ≅
-      diagonalRealizationPull l f ⋙ diagonalCompletedRestriction l X :=
-  have := diagonalCompletedScalarMate_isIso l f _
-    (diagonalCompletedScalarPush_exists l f).choose_spec
-  asIso ((mateEquiv (Scheme.proEtaleRingModuleAdjunction f
-      (Scheme.purTwistZlCompletion S l) (Scheme.purTwistZlCompletion X l)
-      (asIso (diagonalCompletedCoefficientMap l f)))
-    (upperStarLowerStarAdjunction (ModuleCat.{u + 1} (ULift.{u + 1} ℤ_[l])) f)).symm
-    (TwoSquare.mk _ _ _ _ (diagonalCompletedScalarPush_exists l f).choose.hom))
-
 section Cones
 
 variable {Y Y' : Scheme.{u}} (g : Y' ⟶ Y)
@@ -305,7 +291,8 @@ theorem diagonalSourceCone_pullback
 
 /-- The inverse image along `baseW g` of the limit cone of the root tower `H` on `W`, read through
 the normalized completed Tate-line comparison `cl` and the normalized tower comparison `ρ`, is the
-limit cone of the root tower `H'` on `W'`. -/
+limit cone of the root tower `H'` on `W'`, when the line endpoint of `data` is the integral
+comparison `spIntegralComparison`. -/
 theorem diagonalTargetCone_pullback
     (hY : IsUnit (l : Γ(Y, ⊤))) (hY' : IsUnit (l : Γ(Y', ⊤)))
     (H : ℕᵒᵖ ⥤ DiagonalMod l (diagonalSurface Y))
@@ -328,6 +315,7 @@ theorem diagonalTargetCone_pullback
       (zlLine l (ProjectiveLine Y')).X}
     {mW : (upperStar Ab.{u + 1} (baseW g)).obj (zlLine l (diagonalSurface Y)).X ⟶
       (zlLine l (diagonalSurface Y')).X}
+    (hmW : mW = spIntegralComparison (baseW g) l (bottomField l))
     (data : SourcePullback (Profinite.continuousMapRingObj.{u} ℤ_[l]) g (zlLine l) mP mW)
     (cl : (diagonalRealizationPull l (baseW g)).obj
         (Scheme.purTwistZlModule (diagonalSurface Y) l) ≅
@@ -347,8 +335,20 @@ theorem diagonalTargetCone_pullback
         (diagonalRlimPull l (baseW g)).map (t₀.hom ≫ limit.π H (op n)) ≫ ρ.app (op n) =
       (diagonalCompletedRestriction l (diagonalSurface Y')).map cl.hom ≫ t₀'.hom ≫
         limit.π H' (op n) := by
-  sorry
-
+  subst hmW
+  have hP : IsUnit (l : Γ(ProjectiveLine Y, ⊤)) := by
+    simpa only [map_natCast] using hY.map (ProjectiveLine Y ↘ Y).appTop.hom
+  have hP' : IsUnit (l : Γ(ProjectiveLine Y', ⊤)) := by
+    simpa only [map_natCast] using hY'.map (ProjectiveLine Y' ↘ Y').appTop.hom
+  have hW : IsUnit (l : Γ(diagonalSurface Y, ⊤)) := by
+    simpa only [map_natCast] using hP.map
+      (pullback.fst (ProjectiveLine Y ↘ Y) (ProjectiveLine Y ↘ Y)).appTop.hom
+  have hW' : IsUnit (l : Γ(diagonalSurface Y', ⊤)) := by
+    simpa only [map_natCast] using hP'.map
+      (pullback.fst (ProjectiveLine Y' ↘ Y') (ProjectiveLine Y' ↘ Y')).appTop.hom
+  exact diagonalTargetCone_pullback_of_normalized l (baseW g) H roots H' roots' t₀ t₀' ht₀ ht₀'
+    cl (completedLine_normalization_of_pullEndpoint l (baseW g) hW' hW eW' eW
+      data.endpoints.lineW cl hcl) ρ hρ n
 
 /-- The derived limit commutes with inverse image along `baseW g`, compatibly with the source and
 target cones of the limit characterizations of the presentations `d`, `d'`: for normalized
@@ -381,6 +381,7 @@ theorem diagonalLimitCones_pullback
       (zlLine l (ProjectiveLine Y')).X}
     {mW : (upperStar Ab.{u + 1} (baseW g)).obj (zlLine l (diagonalSurface Y)).X ⟶
       (zlLine l (diagonalSurface Y')).X}
+    (hmW : mW = spIntegralComparison (baseW g) l (bottomField l))
     (data : SourcePullback (Profinite.continuousMapRingObj.{u} ℤ_[l]) g (zlLine l) mP mW)
     (cs : (diagonalRealizationPull l (baseW g)).obj (diagonalCompletedSource l Y) ≅
       diagonalCompletedSource l Y')
@@ -464,7 +465,7 @@ theorem diagonalLimitCones_pullback
       (diagonalRealizationPull l (baseW g)) (diagonalRlimPull l (baseW g))
       (diagonalCompletedRestrictionPull l (baseW g)) d.L d'.L Mt hMc cl d.t₀ d'.t₀ ρ
       (diagonalTargetCone_pullback l g hY hY' d.H d.roots d'.H d'.roots d.t₀ d'.t₀
-        d.target_normalization d'.target_normalization eW eW' data cl hcl ρ hρ)⟩
+        d.target_normalization d'.target_normalization eW eW' hmW data cl hcl ρ hρ)⟩
 
 end Cones
 

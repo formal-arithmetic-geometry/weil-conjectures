@@ -14,6 +14,8 @@ public import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Realization
 public import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Coefficient.DiagonalCoefficientReference
 public import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Coefficient.DiagonalCoefficientSourcePullback
 public import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Quotient.DiagonalQuotientSourcePullback
+import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Completed.DiagonalCompletedClassPullbackTowerClass
+import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Completed.DiagonalCompletedClassPullbackTowerRoots
 
 /-! # Steps of the base change of the completed diagonal class
 
@@ -251,7 +253,9 @@ theorem diagonalCartierClass_towerPullback (geometry : BaseSquares g)
             (diagonalRlimPull l (baseW g))).mapDerivedCategorySingleFunctor 0).hom.app
             (D.ordinary.E.obj (diagonalIntegralSource Y))) ≫
           (DerivedCategory.singleFunctor _ 0).map σ) ≫ d'.towerClass := by
-  sorry
+  obtain ⟨σ, ρ, hσ, hcl⟩ := diagonalTowerClass_pullback_exists l g geometry hY hY' D D' d d'
+  exact ⟨σ, ρ, hσ,
+    diagonalRootTower_of_classEquation l g geometry hY hY' D D' d d' σ ρ hσ hcl, hcl⟩
 
 end Steps
 
