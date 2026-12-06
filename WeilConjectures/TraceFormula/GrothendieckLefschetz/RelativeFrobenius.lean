@@ -837,10 +837,10 @@ theorem frobeniusCompactOperator_lowerShriekFrobeniusCorrespondence
   · have hzY := lowerShriekPullback_app_comp_map_of_eq_id Λ
       (ProEtale.iterateHom_comp_of_comp_eq (Over.w ΦY) 0) (ProEtale.iterateHom_zero ΦY.left)
       (weilDatumIterate (lowerShriekFrobeniusCorrespondence Λ ΦX ΦY hf ψ) 0)
-      (heq_of_eq (weilDatumIterate_zero _))
+      ((weilDatumIterate_zero _).trans (Category.id_comp _).symm)
     have hzX := lowerShriekPullback_app_comp_map_of_eq_id Λ
       (ProEtale.iterateHom_comp_of_comp_eq (Over.w ΦX) 0) (ProEtale.iterateHom_zero ΦX.left)
-      (weilDatumIterate ψ 0) (heq_of_eq (weilDatumIterate_zero _))
+      (weilDatumIterate ψ 0) ((weilDatumIterate_zero _).trans (Category.id_comp _).symm)
     rw [frobeniusCompactOperator, frobeniusCompactOperator, correspondenceOperator,
       correspondenceOperator, hzY, hzX, CategoryTheory.Functor.map_id,
       CategoryTheory.Functor.map_id]

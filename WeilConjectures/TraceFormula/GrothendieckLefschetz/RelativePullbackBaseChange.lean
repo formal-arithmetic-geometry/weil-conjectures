@@ -11,7 +11,7 @@ public import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekLowerStarExch
 public import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekCompIsoExchangeCompatible
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarCompCoherence
 public import WeilConjectures.SixFunctors.Etale.Derived.EtaleLowerShriekCompactificationBaseChange
-public import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekBaseChangeIsoMate
+public import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekBaseChangeProperMate
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.IdentitySquareBaseChange
 
 /-!
@@ -31,9 +31,6 @@ via the relative Frobenius.
   and the square isomorphism `Lt^* Lq^* ≅ Lp^* Lr^*`.
 - `map_lowerShriekPullbackOfComp_app_comp_compIso`: `Ra_{Y!}` of the pullback `u^♯` over `Y` is
   the pullback `u^♯` over `s`.
-- `unit_app_comp_map_rightDerivedLowerShriekBaseChangeMap_app_of_isProper`: compact-support base
-  change of a cartesian square with proper vertical sides is adjoint to the composition
-  isomorphism.
 - `lowerShriekPullback_app_comp_map_rightDerivedLowerShriekBaseChangeMap_app`: for a cartesian
   square `p ≫ f = f' ≫ Φ_Y` with `Φ_Y` over `a_Y`, the pullback `Φ_Y^♯` followed by
   compact-support base change is the pullback `p^♯`.
@@ -44,13 +41,9 @@ via the relative Frobenius.
 The base change of `u^♯` transports the unit of `Lr^* ⊣ Rr_*` through the vertical pasting of
 the compact-support base change maps, using that `Rr_! ≅ Rr_*` intertwines `Ex_!` and the derived
 base change map `Ex_*` of the upper square, whose unit form is the square isomorphism. The
-compatibility of `Ex_!` with the units along proper vertical sides is proved by
-`AlgebraicGeometry.Etale.unit_app_comp_map_rightDerivedLowerShriekBaseChangeMap_app` when the
-vertical sides are isomorphisms; for general proper vertical sides it is stated here and left
-open. It would follow, as for `ℚ̄_ℓ`-sheaves on the pro-étale site
-(`ProEtale.CondensedRing.boundedConstructibleLowerShriekBaseChange_padicAlgCl_eq_mateEquiv'`),
-from the computation of both sides through triangles of compactifications in the exchange
-formalism of the derived étale lower shriek.
+pullback along a proper endomorphism of the base uses the compatibility of `Ex_!` with the units
+along proper vertical sides
+(`AlgebraicGeometry.Etale.unit_app_comp_map_rightDerivedLowerShriekBaseChangeMap_app_of_isProper`).
 -/
 
 @[expose] public section
@@ -356,39 +349,6 @@ lemma congrIso_hom_app_comp_lowerShriekPullbackOfComp_app (u : X ⟶ X') [IsProp
 
 end Pushforward
 
-section ProperUnit
-
-variable {X X' s s' : Scheme.{u}} {g : X' ⟶ X} {h : s' ⟶ s} {a : X ⟶ s} {a' : X' ⟶ s'}
-  [QuasiCompact a] [HasCompactification a] [QuasiCompact a'] [HasCompactification a']
-
-/-- **Compact-support base change is adjoint to the composition isomorphism** along proper
-vertical maps: for a cartesian square `g ≫ a = a' ≫ h` with `g` and `h` proper,
-`Ex_! : Lh^* Ra_! ⟶ Ra'_! Lg^*` is adjoint, under `Lh^* ⊣ Rh_*`, to the composite
-```
-Ra_! ⟶ Ra_! Rg_* Lg^* ≅ Ra_! Rg_! Lg^* ≅ R(g ≫ a)_! Lg^* = R(a' ≫ h)_! Lg^* ≅ Rh_! Ra'_! Lg^*
-  ≅ Rh_* Ra'_! Lg^*.
-``` -/
-theorem unit_app_comp_map_rightDerivedLowerShriekBaseChangeMap_app_of_isProper [IsProper g]
-    [IsProper h] (sq : IsPullback g a' a h) [HasCompactification (a' ≫ h)]
-    [QuasiCompact (a' ≫ h)] [HasCompactification (g ≫ a)] [QuasiCompact (g ≫ a)]
-    (K : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
-    (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) h).unit.app
-        ((R(a)_![ModuleCat.{u + 1} Λ]).obj K) ≫
-      (R((h)_*[ModuleCat.{u + 1} Λ])).map ((rightDerivedLowerShriekBaseChangeMap Λ sq).app K) =
-      (R(a)_![ModuleCat.{u + 1} Λ]).map
-          ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) g).unit.app K) ≫
-        (R(a)_![ModuleCat.{u + 1} Λ]).map
-          ((rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) g).inv.app
-            ((L((g)^*[ModuleCat.{u + 1} Λ])).obj K)) ≫
-        (rightDerivedLowerShriekCompIso Λ g a).inv.app ((L((g)^*[ModuleCat.{u + 1} Λ])).obj K) ≫
-        (rightDerivedLowerShriekCongrIso Λ sq.w).hom.app ((L((g)^*[ModuleCat.{u + 1} Λ])).obj K) ≫
-        (rightDerivedLowerShriekCompIso Λ a' h).hom.app ((L((g)^*[ModuleCat.{u + 1} Λ])).obj K) ≫
-        (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) h).hom.app
-          ((R(a')_![ModuleCat.{u + 1} Λ]).obj ((L((g)^*[ModuleCat.{u + 1} Λ])).obj K)) := by
-  sorry
-
-end ProperUnit
-
 section FrobeniusPullback
 
 variable {s X X' Y : Scheme.{u}} {p : X' ⟶ X} {f' : X' ⟶ Y} {f : X ⟶ Y} {ΦY : Y ⟶ Y}
@@ -572,12 +532,10 @@ lemma lowerShriekPullback_app_comp_map_of_eq_id {h : X ⟶ X} [hP : IsProper h] 
     (e : h = 𝟙 X)
     {K : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
     (φ : L((h)^*[ModuleCat.{u + 1} Λ]).obj K ⟶ K)
-    (hφ : HEq φ ((leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) X).hom.app K)) :
+    (hφ : φ = eqToHom (by rw [e]) ≫ (leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) X).hom.app K) :
     (lowerShriekPullback Λ h hh).app K ≫ (R(a)_![ModuleCat.{u + 1} Λ]).map φ = 𝟙 _ := by
-  subst e
-  obtain rfl := eq_of_heq hφ
-  have := lowerShriekPullback_id_app_comp_map_leftDerivedUpperStarId Λ rfl hh K
-  rwa [eqToHom_refl, Category.id_comp] at this
+  subst hφ
+  exact lowerShriekPullback_id_app_comp_map_leftDerivedUpperStarId Λ e hh K
 
 end Identity
 
