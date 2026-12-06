@@ -7,6 +7,7 @@ module
 
 public import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.ExceptionalIntegralSupportLevelRealization
 public import WeilConjectures.SmoothPurity.Exceptional.ExceptionalProEtaleCoordinatesNaturality
+public import WeilConjectures.AlgebraicGeometry.Canonical.CanonicalCompactSupportSiteComparisonSplit
 import WeilConjectures.AlgebraicGeometry.Exceptional.ExceptionalProperOpenOriginProperties
 import all WeilConjectures.SmoothPurity.Integral.IntegralExceptionalInverseImage
 
@@ -22,6 +23,8 @@ compact-support site comparison (`Systems.levelComparison_realization`).
 
 ## Main statements
 
+* `Systems.levelComparison_realization`: the realized level comparison is compatible with the
+  étale support realization and the compact-support site comparison.
 * `Systems.supportMap_levelRealization`: the support map, followed by the pro-étale
   identification, is the finite proper/open projection.
 * `systemLeftBridge_normalization`: `systemLeftBridge` is normalized against
@@ -35,6 +38,14 @@ pro-étale sheaves, the coordinate/evaluation comparisons are natural, and the f
 of `exceptionalSystemComparison` is `exceptionalSystemLevelComparison`
 (`exceptionalProperOpenOriginProperties`); the site realizations of the inverse evaluations then
 cancel.
+
+`Systems.levelComparison_realization` splits along the open extension and the proper direct
+image: the level comparison is the mate of the level proper square followed by the level open
+comparison, the pro-étale level support realization is the level proper realization followed by
+the level open realization, and the compact-support site comparison is the open-extension site
+comparison followed by the direct-image site mate (`compactSupportSiteComparison_inv_app`). The
+open and proper squares are `Systems.levelOpenComparison_realization` and
+`Systems.levelProperComparison_realization`.
 -/
 
 @[expose] public noncomputable section
@@ -55,6 +66,81 @@ open IntegralSystemRealization SheafOfModules
 variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
   [Algebra ℚ_[l] E] [FiniteDimensional ℚ_[l] E]
   {X Y : Scheme.{u}} {f : X ⟶ Y} (c : Compactification f)
+
+/-- The open level square: at level `n`, the realized level open comparison of `s.comparison`,
+followed by the pro-étale level open realization and the extension by zero of the site
+realization at `X`, is the site realization at `c.Z` followed by the étale level open realization
+and the open-extension site comparison, on étale level complexes with bounded-below realization.
+-/
+theorem Systems.levelOpenComparison_realization (s : Systems l E c) (n : ℕ)
+    (B : DerivedCategory (strictEtaleLevel X (integralExceptionalIntegers l E)
+      (integralExceptionalUniformizer l E) n))
+    (h : DerivedCategory.TStructure.t.plus
+      ((integralExceptionalEtaleRealization l E X n).mapDerivedCategory.obj B)) :
+    (integralExceptionalProRealization l E c.Z n).mapDerivedCategory.map
+        ((s.comparison.levelOpenComparison n).hom.app B) ≫
+      (integralExceptionalProLevelOpen l E c s.properOpen n).hom.app
+        ((s.siteX.image.level n).inverse.obj B) ≫
+      (ProEtale.openImmersionLowerShriek (ModuleCat.{u + 1}
+        (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) c.i).mapDerivedCategory.map
+        ((integralExceptionalSiteDerivedInverse l E X s.ordinary.PX
+          (Systems.siteRealization l E X s.ordinary.PX s.siteX) n).hom.app B) =
+    (integralExceptionalSiteDerivedInverse l E c.Z s.ordinary.PZ
+        (Systems.siteRealization l E c.Z s.ordinary.PZ s.siteZ) n).hom.app
+        ((s.ordinary.levelDerivedOpen n).obj B) ≫
+      (ProEtale.comparisonUpperStar (ModuleCat.{u + 1}
+        (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) c.Z).mapDerivedCategory.map
+        ((integralExceptionalEtaleDerivedOpen l E f c s.ordinary n).hom.app B) ≫
+      DerivedCategory.Plus.ι.map ((ProEtale.properOpenSiteExtensionIso
+        (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))) c.i).hom.app
+          ⟨(integralExceptionalEtaleRealization l E X n).mapDerivedCategory.obj B, h⟩) := by
+  sorry
+
+/-- The proper level square: at level `n`, the realized mate of the level proper square of
+`s.comparison`, followed by the pro-étale level proper realization and the direct image of the
+site realization at `c.Z`, is the site realization at `Y` followed by the étale level proper
+realization and the canonical direct-image site mate, on étale level complexes with bounded-below
+realization. -/
+theorem Systems.levelProperComparison_realization (s : Systems l E c) (n : ℕ)
+    (V : DerivedCategory (strictEtaleLevel c.Z (integralExceptionalIntegers l E)
+      (integralExceptionalUniformizer l E) n))
+    (h : DerivedCategory.TStructure.t.plus
+      ((integralExceptionalEtaleRealization l E c.Z n).mapDerivedCategory.obj V)) :
+    (integralExceptionalProRealization l E Y n).mapDerivedCategory.map
+        ((mateEquiv (s.ordinary.properDerived.level n).adjunction
+          (s.properOpen.val.properDerived.level n).adjunction
+          (.mk _ _ _ _ (s.comparison.properSquare.derivedLevel n).hom)).app V) ≫
+      (integralExceptionalProLevelProper l E c s.properOpen n).hom.app
+        ((s.siteZ.image.level n).inverse.obj V) ≫
+      (ProEtale.lowerStar (ModuleCat.{u + 1}
+        (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) c.g).rightDerivedFunctor.map
+        ((integralExceptionalSiteDerivedInverse l E c.Z s.ordinary.PZ
+          (Systems.siteRealization l E c.Z s.ordinary.PZ s.siteZ) n).hom.app V) =
+    (integralExceptionalSiteDerivedInverse l E Y s.ordinary.PY
+        (Systems.siteRealization l E Y s.ordinary.PY s.siteY) n).hom.app
+        ((s.ordinary.properDerived.level n).direct.obj V) ≫
+      (ProEtale.comparisonUpperStar (ModuleCat.{u + 1}
+        (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) Y).mapDerivedCategory.map
+        ((integralExceptionalEtaleDerivedRight l E c.g s.ordinary.properImage n
+          (s.ordinary.properDerived.level n)).hom.app V) ≫
+      (ProEtale.fixedComparisonDirectImageMateι
+        (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))) c.g).app
+          ⟨(integralExceptionalEtaleRealization l E c.Z n).mapDerivedCategory.obj V, h⟩ := by
+  sorry
+
+
+/-- The diagram chase for `Systems.levelComparison_realization`, in an arbitrary category. -/
+private theorem levelComparison_chase {C : Type*} [Category C]
+    {o₀ o₁ o₂ o₃ o₄ o₅ p₁ p₂ q₁ q₂ q₃ q₅ : C}
+    {i₀ : o₀ ⟶ o₀} {j₀ : q₁ ⟶ q₁} {x₁ : o₀ ⟶ o₁} {x₂ : o₁ ⟶ o₂} {x₃ : o₂ ⟶ o₃}
+    {x₄ : o₃ ⟶ o₄} {x₅ : o₄ ⟶ o₅}
+    {L : o₁ ⟶ p₁} {y : p₁ ⟶ o₃} {s : p₁ ⟶ p₂} {z : p₂ ⟶ q₅} {r₅ : q₅ ⟶ o₅}
+    {r₁ : o₀ ⟶ q₁} {r₂ : q₁ ⟶ q₂} {θ : q₂ ⟶ p₂} {r₃ : q₂ ⟶ q₃} {θ' : q₃ ⟶ q₅}
+    (ha : x₂ ≫ x₃ = L ≫ y) (hc : y ≫ x₄ ≫ x₅ = s ≫ z ≫ r₅)
+    (hb : x₁ ≫ L ≫ s = r₁ ≫ r₂ ≫ θ) (hd : r₃ ≫ θ' = θ ≫ z) (hi : i₀ = 𝟙 _) (hj : j₀ = 𝟙 _) :
+    i₀ ≫ x₁ ≫ x₂ ≫ x₃ ≫ x₄ ≫ x₅ = r₁ ≫ j₀ ≫ r₂ ≫ r₃ ≫ θ' ≫ r₅ := by
+  rw [hi, hj, Category.id_comp, Category.id_comp, reassoc_of% ha, hc, reassoc_of% hb,
+    reassoc_of% hd]
 
 /-- At level `n`, the realized proper/open level comparison of `s.comparison`, followed by the
 pro-étale level support realization and the site realization at `X`, is the site realization at
@@ -82,7 +168,33 @@ theorem Systems.levelComparison_realization (s : Systems l E c) (n : ℕ)
       ((ProEtale.compactSupportSiteComparison
         (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))) c).app
           ⟨(integralExceptionalEtaleRealization l E X n).mapDerivedCategory.obj B, h⟩).inv := by
-  sorry
+  let A := ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))
+  let ρetX := (integralExceptionalEtaleRealization l E X n).mapDerivedCategory
+  let ρetZ := (integralExceptionalEtaleRealization l E c.Z n).mapDerivedCategory
+  let V := (s.ordinary.levelDerivedOpen n).obj B
+  let eO := integralExceptionalEtaleDerivedOpen l E f c s.ordinary n
+  let K : DerivedCategory.Plus (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} A)) := ⟨ρetX.obj B, h⟩
+  let K' := (Etale.openImmersionLowerShriek (ModuleCat.{u + 1} A) c.i).mapDerivedCategoryPlus.obj K
+  have hV : DerivedCategory.TStructure.t.plus (ρetZ.obj V) :=
+    ObjectProperty.prop_of_iso _ (eO.app B).symm K'.property
+  let φ : (⟨ρetZ.obj V, hV⟩ : DerivedCategory.Plus (Sheaf c.Z.smallEtaleTopology
+    (ModuleCat.{u + 1} A))) ⟶ K' := ObjectProperty.homMk (eO.hom.app B)
+  have ha := (integralExceptionalProLevelProper l E c s.properOpen n).hom.naturality
+    ((s.comparison.levelOpenComparison n).hom.app B)
+  have hb := s.levelProperComparison_realization l E c n V hV
+  have hc := congrArg (ProEtale.lowerStar (ModuleCat.{u + 1} A) c.g).rightDerivedFunctor.map
+    (s.levelOpenComparison_realization l E c n B h)
+  simp only [Functor.map_comp] at hc
+  have hd := (ProEtale.fixedComparisonDirectImageMateι A c.g).naturality φ
+  rw [ProEtale.compactSupportSiteComparison_inv_app]
+  simp only [exceptionalSystemLevelComparison, integralExceptionalProLevelSupport,
+    integralExceptionalEtaleSupportComparison, NatTrans.comp_app, Iso.trans_hom,
+    Functor.associator_hom_app, Functor.associator_inv_app, Functor.whiskerLeft_app,
+    Functor.whiskerRight_app, Functor.isoWhiskerLeft_hom, Functor.isoWhiskerRight_hom,
+    Functor.map_comp, Category.id_comp, Category.comp_id, Category.assoc,
+    Iso.symm_hom, Functor.comp_map]
+  exact levelComparison_chase ha hc hb hd (CategoryTheory.Functor.map_id _ _)
+    (CategoryTheory.Functor.map_id _ _)
 
 /-- Conjugating a component of a natural transformation by an isomorphism, after a functor. -/
 private theorem nat_cancel₃ {C D E : Type*} [Category C] [Category D] [Category E]
