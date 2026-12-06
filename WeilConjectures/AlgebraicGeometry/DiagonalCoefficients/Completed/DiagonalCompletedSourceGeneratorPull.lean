@@ -14,11 +14,29 @@ public import WeilConjectures.Mathlib.CategoryTheory.Sites.Monoidal
 import all WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Completed.DiagonalCompletedOrdinaryUnit
 import all WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Cyclic.DiagonalCyclicQuotientNormalizedSourceEndpointLemmas
 
-/-! # The supported-source pullback on underlying sheaves
+/-! # The generator transport of the completed supported-source pullback
 
 The adjoint transpose of the canonical ordinary supported-source map `sourcePullbackMap` is, on
 underlying sheaves, the direct image along the diagonal of the coefficient direct-image map
-along `baseP g`, followed by the composition comparisons of direct images.
+along `baseP g`, followed by the composition comparisons of direct images. Consequently, the
+adjoint transpose of a completed supported-source comparison realizing `sourcePullbackMap` sends
+the integral generator on `W` to the transpose of the abelian closed exchange followed by the
+integral generator on `W'`.
+
+## Main statements
+
+* `sourcePullbackMap_homEquiv_hom`: the underlying adjoint transpose of `sourcePullbackMap`.
+* `completedRestrictionPull_homEquiv_comp`: the adjoint transpose of the comparison of
+  restriction with inverse image.
+* `diagonalGeneratorPull`: the generator transport.
+
+## Implementation details
+
+The lemmas are stated so that the kernel only compares syntactically equal instance terms: the
+congruence isomorphism of direct images of module objects is restated here
+(`condensedLowerStarCongr_hom_app_hom`), the exchange is matched through `lowerStarCongr_hom_eq`,
+and the generator transport is proved directly by rewriting rather than by instantiating a
+generic chase with hypotheses elaborated in other files.
 -/
 
 @[expose] public noncomputable section
@@ -168,9 +186,7 @@ theorem constantDirectImageMap_eq_ε {X Y : Scheme.{u}} (f : X ⟶ Y) :
       Functor.LaxMonoidal.ε (lowerStar Ab.{u + 1} f) := by
   apply ((sheafificationAdjunction (Scheme.ProEt.topology Y) Ab.{u + 1}).homEquiv _ _).injective
   rw [Scheme.proEtaleConstantDirectImageMap, Equiv.apply_symm_apply]
-  change _ = toSheafify (Scheme.ProEt.topology Y)
-    ((Functor.const Y.ProEtᵒᵖ).obj (AddCommGrpCat.of (ULift.{u + 1} ℤ))) ≫
-      (Functor.LaxMonoidal.ε (lowerStar Ab.{u + 1} f)).hom
+  rw [Adjunction.homEquiv_unit]
   apply NatTrans.ext
   funext T
   exact (Functor.ε_sheafToPresheaf_app_comp_ε_sheafPushforwardContinuous_app
@@ -226,9 +242,9 @@ theorem UnitPullEndpoint.constantUnit_homEquiv_iso_hom
     {X S : Scheme.{u}} {p : X ⟶ S} (c : UnitPullEndpoint Λ p) :
     constantUnit (condensedRingObj Λ S) ≫
         (((CondensedRing.upperStarLowerStarAdjunction Λ p).homEquiv _ _) c.iso.hom).hom =
-      Scheme.proEtaleConstantDirectImageMap p Ab.{u + 1} (AddCommGrpCat.of (ULift.{u + 1} ℤ)) ≫
+      integralConstantDirectImageMap p ≫
         (lowerStar Ab.{u + 1} p).map (constantUnit (condensedRingObj Λ X)) := by
-  rw [constantDirectImageMap_eq_ε]
+  rw [integralConstantDirectImageMap, constantDirectImageMap_eq_ε]
   exact UnitPullEndpoint.one_homEquiv_iso_hom c
 
 /-- The completed unit of `P`, restricted along the completed coefficient map of `i` and pushed
@@ -386,7 +402,11 @@ theorem diagonalGeneratorPull {Y Y' : Scheme.{u}} (g : Y' ⟶ Y)
         (diagonalForget l (diagonalSurface Y)).map
           ((DiagonalTrace.diagonalCompletedScalarPush_exists l (baseW g)).choose.hom.app
             (diagonalCompletedSource l Y')) =
-      (upperStarLowerStarAdjunction Ab.{u + 1} (baseW g)).homEquiv _ _
+      (upperStarLowerStarAdjunction Ab.{u + 1} (baseW g)).homEquiv
+          ((lowerStar Ab.{u + 1} (diagonalImmersion Y)).obj
+            (IntegralSourceExchange.integralConstant (ProjectiveLine Y)))
+          ((lowerStar Ab.{u + 1} (diagonalImmersion Y')).obj
+            (IntegralSourceExchange.integralConstant (ProjectiveLine Y')))
           (IntegralSourceExchange.integralExchange (diagonalImmersion Y) (diagonalImmersion Y')
             (baseW g) (baseP g) ⟨h.symm⟩) ≫
         (lowerStar Ab.{u + 1} (baseW g)).map (diagonalCompletedGenerator l Y') := by

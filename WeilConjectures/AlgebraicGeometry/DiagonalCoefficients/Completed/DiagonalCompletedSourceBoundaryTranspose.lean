@@ -15,6 +15,13 @@ adjoint transpose along `g` of the abelian closed exchange `integralExchange` on
 constants is the direct image along `i` of the constant direct-image map along `w`, followed by
 the composition comparisons of direct images. For the diagonal of the projective line, the
 constant direct-image map is the unit of the lax monoidal structure of the direct image.
+
+## Implementation details
+
+`integralExchange_homEquiv` is stated with the objects `integralConstant` and the direct images
+`lowerStar` in which `integralExchange` is defined, through `integralConstantDirectImageMap`;
+stating it with the unfolded objects of `Scheme.proEtaleConstantDirectImageMap` makes the kernel
+check of its proof very expensive.
 -/
 
 @[expose] public noncomputable section
@@ -122,6 +129,11 @@ theorem integralSquare_eq {D D' Z Z' : Scheme.{u}}
     integralSquare i i' g w sq = (upperStarComp Ab.{u + 1} i' g).symm ≪≫
       upperStarCongr Ab.{u + 1} sq.w.symm ≪≫ upperStarComp Ab.{u + 1} w i := rfl
 
+/-- The constant direct-image map of the integral constants along `w`. -/
+def integralConstantDirectImageMap {D D' : Scheme.{u}} (w : D' ⟶ D) :
+    integralConstant D ⟶ (lowerStar Ab.{u + 1} w).obj (integralConstant D') :=
+  Scheme.proEtaleConstantDirectImageMap w Ab.{u + 1} (AddCommGrpCat.of (ULift.{u + 1} ℤ))
+
 /-- The adjoint transpose of the constant inverse-image map is the constant direct-image map. -/
 theorem constantInverseImageMap_homEquiv {X Y : Scheme.{u}} (f : X ⟶ Y) :
     (upperStarLowerStarAdjunction Ab.{u + 1} f).homEquiv _ _
@@ -173,25 +185,36 @@ theorem integralExchange_homEquiv_conjugate {D D' Z Z' : Scheme.{u}}
     (Scheme.proEtaleConstantInverseImageMap w Ab.{u + 1} (AddCommGrpCat.of (ULift.{u + 1} ℤ)))
 
 
+/-- The conjugate of the canonical inverse-image square of integral constants is the composite of
+the composition comparisons of direct images. -/
+theorem conjugateEquiv_integralSquare_app {D D' Z Z' : Scheme.{u}}
+    (i : D ⟶ Z) (i' : D' ⟶ Z') (g : Z' ⟶ Z) (w : D' ⟶ D) (sq : CommSq w i' i g)
+    (M : Sheaf (Scheme.ProEt.topology D') Ab.{u + 1}) :
+    (conjugateEquiv ((upperStarLowerStarAdjunction Ab.{u + 1} i).comp
+        (upperStarLowerStarAdjunction Ab.{u + 1} w))
+        ((upperStarLowerStarAdjunction Ab.{u + 1} g).comp
+          (upperStarLowerStarAdjunction Ab.{u + 1} i'))
+        (integralSquare i i' g w sq).hom).app M =
+      (lowerStarComp Ab.{u + 1} w i).hom.app M ≫
+        (lowerStarCongr Ab.{u + 1} sq.w.symm.symm).hom.app M ≫
+        (lowerStarComp Ab.{u + 1} i' g).inv.app M := by
+  rw [integralSquare_eq]
+  exact conjugateEquiv_upperStarSquare_app_ab sq.w.symm M
+
 /-- The adjoint transpose along `g` of the abelian closed exchange on integral constants is the
 direct image of the constant direct-image map along `w`, followed by the composition comparisons
 of direct images. -/
 theorem integralExchange_homEquiv {D D' Z Z' : Scheme.{u}}
     (i : D ⟶ Z) (i' : D' ⟶ Z') (g : Z' ⟶ Z) (w : D' ⟶ D) (sq : CommSq w i' i g) :
-    (upperStarLowerStarAdjunction Ab.{u + 1} g).homEquiv _ _ (integralExchange i i' g w sq) =
-      (lowerStar Ab.{u + 1} i).map (Scheme.proEtaleConstantDirectImageMap w Ab.{u + 1}
-          (AddCommGrpCat.of (ULift.{u + 1} ℤ))) ≫
-        (lowerStarComp Ab.{u + 1} w i).hom.app _ ≫
-        (lowerStarCongr Ab.{u + 1} sq.w.symm.symm).hom.app _ ≫
-        (lowerStarComp Ab.{u + 1} i' g).inv.app _ := by
+    (upperStarLowerStarAdjunction Ab.{u + 1} g).homEquiv ((lowerStar Ab.{u + 1} i).obj
+        (integralConstant D)) ((lowerStar Ab.{u + 1} i').obj (integralConstant D'))
+        (integralExchange i i' g w sq) =
+      (lowerStar Ab.{u + 1} i).map (integralConstantDirectImageMap w) ≫
+        (lowerStarComp Ab.{u + 1} w i).hom.app (integralConstant D') ≫
+        (lowerStarCongr Ab.{u + 1} sq.w.symm.symm).hom.app (integralConstant D') ≫
+        (lowerStarComp Ab.{u + 1} i' g).inv.app (integralConstant D') := by
   rw [integralExchange_eq, integralExchange_homEquiv_conjugate, constantInverseImageMap_homEquiv,
-    integralSquare_eq, conjugateEquiv_upperStarSquare_app_ab sq.w.symm]
-
-/-- The inverse of the congruence isomorphism of direct images is the congruence isomorphism of
-the reversed equation, for arbitrary proofs. -/
-theorem lowerStarCongr_inv_eq' {Z Y : Scheme.{u}} {g g' : Z ⟶ Y} (p : g = g') (q : g' = g) :
-    (lowerStarCongr Ab.{u + 1} p).inv = (lowerStarCongr Ab.{u + 1} q).hom := by
-  subst p
+    conjugateEquiv_integralSquare_app]
   rfl
 
 /-- The congruence isomorphism of direct images does not depend on the proof. -/
