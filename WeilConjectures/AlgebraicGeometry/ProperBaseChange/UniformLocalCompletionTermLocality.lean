@@ -9,6 +9,7 @@ public import WeilConjectures.AlgebraicGeometry.ProperBaseChange.ReconstructionU
 public import WeilConjectures.AlgebraicGeometry.ProperBaseChange.UniformLocalCompletionTermScalarPullback
 import all Mathlib.Algebra.Homology.Localization
 import WeilConjectures.AlgebraicGeometry.ProperBaseChange.UniformLocalCompletionTermKFlat
+public import WeilConjectures.AlgebraicGeometry.ProperBaseChange.UniformLocalCompletionTermComplete
 import all WeilConjectures.CategoryTheory.Exact.ExactEquivalenceDerivedSquares
 import WeilConjectures.Algebra.Homology.TensorColimitsIndependentCoefficients
 
@@ -449,6 +450,44 @@ end Pullback
 
 /-- On a pro-étale object over which a module, restricted to the constant completed
 coefficients, is isomorphic to the completed constant sheaf of an adically complete
+`A`-module that is finite modulo the ideal, the inverse image of the module, placed in degree
+zero, is represented by a K-flat complex of complete modules. -/
+theorem exists_kFlat_localReductionComplete_of_adicLisseLocalModel {S : Stratification X}
+    {α : Fin S.n} {U : (S.domain α).ProEt}
+    (F : pbcModules U.left (uniformLocalRing (U.hom ≫ S.immersion α) d)) (V : U.left.ProEt)
+    (N : ModuleCat.{u + 1} A) (hN : IsAdicComplete d.ideal N)
+    (hfin : Module.Finite A (N ⧸ (d.ideal • ⊤ : Submodule A N)))
+    (hV : IsAdicLisseLocalModel U.left
+      ((adicLisseForget U.left).obj ((adicTowerInverseImage (U.hom ≫ S.immersion α)).obj
+        (adicLisseConstantRing X A)))
+      ((adicLisseForget U.left).obj ((adicTowerInverseImage (U.hom ≫ S.immersion α)).obj
+        (adicLisseCompletedRing X d.ideal)))
+      (fun n ↦ (adicLisseForget U.left).obj ((adicTowerInverseImage (U.hom ≫ S.immersion α)).obj
+        ((adicLisseRingSystem X d.ideal).obj (op n))))
+      (fun n ↦ (adicLisseForget U.left).map ((adicTowerInverseImage (U.hom ≫ S.immersion α)).map
+        ((constantSheaf (ProEt.topology X) CommRingCat.{u + 1}).map
+          (CommRingCat.ofHom (Ideal.Quotient.mk (d.ideal ^ (n + 1)))))))
+      (fun n ↦ (adicLisseForget U.left).map ((adicTowerInverseImage (U.hom ≫ S.immersion α)).map
+        (limit.π (adicLisseRingSystem X d.ideal) (op n))))
+      (adicLisseModuleSystem X d.ideal N ⋙
+        proEtaleModuleInverseImage (U.hom ≫ S.immersion α) (adicLisseConstantRing X A))
+      ((pbcRestrict ((adicTowerInverseImage (U.hom ≫ S.immersion α)).map
+        (pbcCompletedComparison X d).hom)).obj F) V) :
+    ∃ P : CochainComplex (pbcModules V.left
+        ((adicTowerInverseImage V.hom).obj (uniformLocalRing (U.hom ≫ S.immersion α) d))) ℤ,
+      CochainComplex.IsKFlatIndependentCoefficients
+        (R := (adicTowerInverseImage V.hom).obj (uniformLocalRing (U.hom ≫ S.immersion α) d)) P ∧
+      (∀ p : ℤ, LocalReductionComplete V.left
+        ((adicTowerInverseImage V.hom).obj (uniformLocalRing (U.hom ≫ S.immersion α) d))
+        (uniformLocalRings (U.hom ≫ S.immersion α) d ⋙ adicTowerInverseImage V.hom)
+        (localReductionPullbackProjections _ _ (uniformLocalProjections _ d) V.hom) (P.X p)) ∧
+      Nonempty ((adicTowerPullback V.hom _).obj
+        (DerivedCategory.Q.obj ((CochainComplex.singleFunctor _ 0).obj F)) ≅
+          DerivedCategory.Q.obj P) := by
+  sorry
+
+/-- On a pro-étale object over which a module, restricted to the constant completed
+coefficients, is isomorphic to the completed constant sheaf of an adically complete
 `A`-module that is finite modulo the ideal, the derived completion map of the inverse image
 of the module, placed in degree zero, is invertible. -/
 theorem uniformLocalCompletion_pullback_isIso_of_adicLisseLocalModel {S : Stratification X}
@@ -478,6 +517,9 @@ theorem uniformLocalCompletion_pullback_isIso_of_adicLisseLocalModel {S : Strati
       (localReductionPullbackProjections _ _ (uniformLocalProjections _ d) V.hom)).app
         ((adicTowerPullback V.hom _).obj
           (DerivedCategory.Q.obj ((CochainComplex.singleFunctor _ 0).obj F)))) := by
-  sorry
+  obtain ⟨P, hP, hc, ⟨e⟩⟩ :=
+    exists_kFlat_localReductionComplete_of_adicLisseLocalModel d F V N hN hfin hV
+  exact (NatTrans.isIso_app_iff_of_iso _ e.symm).1
+    (localReductionCompletion_isIso_of_kFlat _ _ _ _ P hP hc)
 
 end AlgebraicGeometry.Scheme
