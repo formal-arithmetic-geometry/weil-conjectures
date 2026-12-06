@@ -29,6 +29,14 @@ lemma Adjunction.ofNatIsoRight_counit_app {F : A ⥤ B} {G G' : B ⥤ A} (adj : 
   rw [← Adjunction.homEquiv_symm_id, Adjunction.homEquiv_ofNatIsoRight_symm_apply,
     Category.id_comp, Adjunction.homEquiv_counit]
 
+/-- The unit of `adj.ofNatIsoRight e` is the unit of `adj` followed by `e`. -/
+lemma Adjunction.ofNatIsoRight_unit_app {F : A ⥤ B} {G G' : B ⥤ A} (adj : F ⊣ G)
+    (e : G ≅ G') (X : A) :
+    (adj.ofNatIsoRight e).unit.app X = adj.unit.app X ≫ e.hom.app (F.obj X) := by
+  rw [← Adjunction.homEquiv_id, Adjunction.homEquiv_ofNatIsoRight_apply, Adjunction.homEquiv_unit,
+    Functor.map_id]
+  simp
+
 variable {G : A ⥤ C} {H : B ⥤ D} {L₁ : A ⥤ B} {R₁ : B ⥤ A} {L₂ : C ⥤ D} {R₂ : D ⥤ C}
   (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂)
 
