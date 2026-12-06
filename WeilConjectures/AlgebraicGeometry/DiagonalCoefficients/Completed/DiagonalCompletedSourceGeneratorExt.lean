@@ -157,4 +157,22 @@ theorem diagonalCompletedSource_hom_ext (l : ℕ) [Fact l.Prime] (Y : Scheme.{u}
       Functor.map_nsmul, CategoryTheory.Functor.map_id, Preadditive.nsmul_comp,
       Category.id_comp, hk]
 
+/-- The levels of a reduction presentation are killed by `ℓ ^ (n + 1)`. -/
+theorem DiagonalReductionPresentation.nsmul_id_eq_zero {A : Type*} [Category A] [Abelian A]
+    {B : Type*} [Category B] [Abelian B] (l : ℕ) {F : A ⥤ B}
+    (D : DiagonalReductionPresentation l F) (M : A) (n : ℕ) :
+    (l ^ (n + 1)) • 𝟙 ((D.E.obj M).obj (op n)) = 0 := by
+  have : Epi ((D.π n).app M) := Cofork.IsColimit.epi (D.quotient n M)
+  apply (cancel_epi ((D.π n).app M)).mp
+  simp only [Preadditive.comp_nsmul, comp_zero]
+  erw [Category.comp_id]
+  simpa only [Preadditive.nsmul_comp, Category.id_comp] using D.zero n M
+
+/-- The sections of a sheaf of `ℤ_ℓ`-modules `T` with `k • 𝟙 T = 0` are killed by `k`. -/
+theorem diagonalMod_nsmul_eq_zero (l : ℕ) [Fact l.Prime] {X : Scheme.{u}} {T : DiagonalMod l X}
+    {k : ℕ} (h : k • 𝟙 T = 0) (U : X.ProEtᵒᵖ) (x : T.obj.obj U) : k • x = 0 := by
+  have h' : ((k • 𝟙 T.obj : T.obj ⟶ T.obj).app U) x = 0 :=
+    congrArg (fun φ : T ⟶ T ↦ φ.hom.app U x) h
+  simpa using h'
+
 end AlgebraicGeometry.ProEtale.DiagonalCoefficients

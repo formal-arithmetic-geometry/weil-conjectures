@@ -231,71 +231,6 @@ theorem UnitPullEndpoint.constantUnit_homEquiv_iso_hom
   rw [constantDirectImageMap_eq_ε]
   exact UnitPullEndpoint.one_homEquiv_iso_hom c
 
-/-- The generator transport of a completed supported pullback comparison: if the realized
-identifications send the integral generators to the units of the condensed coefficient rings,
-then the adjoint transpose of the comparison sends the generator on `W` to the transpose of the
-abelian closed exchange followed by the generator on `W'`. The two composition comparisons of
-direct images are given by the transformations `α`, `β`, `δ` and `α`, `β'`, `δ`. -/
-theorem generatorPull_of_units {W W' P P' : Scheme.{u}} (i : P ⟶ W) (i' : P' ⟶ W')
-    (f : W' ⟶ W) (w : P' ⟶ P) (sq : CommSq w i' i f)
-    [IsIso (diagonalCompletedCoefficientMap l f)]
-    {G₁ G₂ : Sheaf (Scheme.ProEt.topology P') Ab.{u + 1} ⥤
-      Sheaf (Scheme.ProEt.topology W) Ab.{u + 1}}
-    (α : lowerStar Ab.{u + 1} w ⋙ lowerStar Ab.{u + 1} i ⟶ G₁) (β β' : G₁ ⟶ G₂)
-    (hβ : β' = β) (δ : G₂ ⟶ lowerStar Ab.{u + 1} i' ⋙ lowerStar Ab.{u + 1} f)
-    (eW : CompletedRealization l W) (eW' : CompletedRealization l W')
-    {M : DiagonalCompleted l W} {N : DiagonalCompleted l W'}
-    (s : eW.F.obj M ≅ (CondensedRing.lowerStar (Profinite.continuousMapRingObj.{u} ℤ_[l]) i).obj
-      (Mod.regular (condensedRingObj (Profinite.continuousMapRingObj.{u} ℤ_[l]) P)))
-    (s' : eW'.F.obj N ≅
-      (CondensedRing.lowerStar (Profinite.continuousMapRingObj.{u} ℤ_[l]) i').obj
-        (Mod.regular (condensedRingObj (Profinite.continuousMapRingObj.{u} ℤ_[l]) P')))
-    (e : (CondensedRing.upperStar (Profinite.continuousMapRingObj.{u} ℤ_[l]) f).obj
-        ((CondensedRing.lowerStar (Profinite.continuousMapRingObj.{u} ℤ_[l]) i).obj
-          (Mod.regular (condensedRingObj (Profinite.continuousMapRingObj.{u} ℤ_[l]) P))) ⟶
-      (CondensedRing.lowerStar (Profinite.continuousMapRingObj.{u} ℤ_[l]) i').obj
-        (Mod.regular (condensedRingObj (Profinite.continuousMapRingObj.{u} ℤ_[l]) P')))
-    (cP : UnitPullEndpoint (Profinite.continuousMapRingObj.{u} ℤ_[l]) w)
-    (he : ((CondensedRing.upperStarLowerStarAdjunction
-        (Profinite.continuousMapRingObj.{u} ℤ_[l]) f).homEquiv _ _ e).hom =
-      (lowerStar Ab.{u + 1} i).map ((CondensedRing.upperStarLowerStarAdjunction
-          (Profinite.continuousMapRingObj.{u} ℤ_[l]) w).homEquiv _ _ cP.iso.hom).hom ≫
-        α.app (Mod.regular (condensedRingObj (Profinite.continuousMapRingObj.{u} ℤ_[l]) P')).X ≫
-        β.app (Mod.regular (condensedRingObj (Profinite.continuousMapRingObj.{u} ℤ_[l]) P')).X ≫
-        δ.app (Mod.regular (condensedRingObj (Profinite.continuousMapRingObj.{u} ℤ_[l]) P')).X)
-    (hX : (upperStarLowerStarAdjunction Ab.{u + 1} f).homEquiv _ _
-        (IntegralSourceExchange.integralExchange i i' f w sq) =
-      (lowerStar Ab.{u + 1} i).map (Scheme.proEtaleConstantDirectImageMap w Ab.{u + 1}
-          (AddCommGrpCat.of (ULift.{u + 1} ℤ))) ≫
-        α.app _ ≫
-        β'.app _ ≫
-        δ.app _)
-    (c : (diagonalRealizationPull l f).obj M ≅ N)
-    (hc : (diagonalPullbackOrdinaryComparison l f eW' eW).hom.app M ≫
-        (CondensedRing.upperStar (Profinite.continuousMapRingObj.{u} ℤ_[l]) f).map s.hom ≫
-          e = eW'.F.map c.hom ≫ s'.hom)
-    (gen : (lowerStar Ab.{u + 1} i).obj (IntegralSourceExchange.integralConstant P) ⟶
-      (diagonalForget l W).obj ((diagonalCompletedRestriction l W).obj M))
-    (hgen : gen ≫ eW.underlying.inv.app M ≫ s.hom.hom = (lowerStar Ab.{u + 1} i).map
-      (constantUnit (condensedRingObj (Profinite.continuousMapRingObj.{u} ℤ_[l]) P)))
-    (gen' : (lowerStar Ab.{u + 1} i').obj (IntegralSourceExchange.integralConstant P') ⟶
-      (diagonalForget l W').obj ((diagonalCompletedRestriction l W').obj N))
-    (hgen' : (lowerStar Ab.{u + 1} i').map
-        (constantUnit (condensedRingObj (Profinite.continuousMapRingObj.{u} ℤ_[l]) P')) ≫
-      s'.inv.hom ≫ eW'.underlying.hom.app N = gen') :
-    gen ≫ (diagonalForget l W).map ((diagonalCompletedRestriction l W).map
-        ((Scheme.proEtaleRingModuleAdjunction f (Scheme.purTwistZlCompletion W l)
-          (Scheme.purTwistZlCompletion W' l) (diagonalPullbackCoefficientIso l f)).homEquiv _ _
-            c.hom)) ≫
-        (diagonalForget l W).map
-          ((DiagonalTrace.diagonalCompletedScalarPush_exists l f).choose.hom.app N) =
-      (upperStarLowerStarAdjunction Ab.{u + 1} f).homEquiv _ _
-          (IntegralSourceExchange.integralExchange i i' f w sq) ≫
-        (lowerStar Ab.{u + 1} f).map gen' := by
-  subst hβ
-  rw [completedPull_transpose_underlying l f eW' eW s s' e c hc, reassoc_of% hgen, he, hX]
-  exact generator_chase α β' δ (UnitPullEndpoint.constantUnit_homEquiv_iso_hom cP) hgen'
-
 /-- The completed unit of `P`, restricted along the completed coefficient map of `i` and pushed
 forward along `i`. -/
 def completedSupportedSourceOf {P W : Scheme.{u}} (i : P ⟶ W) : DiagonalCompleted l W :=
@@ -366,5 +301,100 @@ private theorem units_generator_of_heq {P W : Scheme.{u}} (i : P ⟶ W)
     congrArg Iso.inv hab
   rw [hinv, ← Functor.map_comp, eq_of_heq hγ]
   exact congrArg _ (unitRealization_inv_one l P eP)
+
+/-- A realized identification of the completed supported source of the diagonal which is the
+direct image of the realized unit sends the integral generator to the unit of the condensed
+coefficient ring. -/
+theorem diagonalCompletedGenerator_units (Y : Scheme.{u})
+    (eP : CompletedRealization l (ProjectiveLine Y))
+    (eW : CompletedRealization l (diagonalSurface Y))
+    (s : eW.F.obj (diagonalCompletedSource l Y) ≅
+      source (Profinite.continuousMapRingObj.{u} ℤ_[l]) Y)
+    (hs : HEq (eW.underlying.inv.app (diagonalCompletedSource l Y) ≫ s.hom.hom)
+      ((lowerStar Ab.{u + 1} (diagonalImmersion Y)).map
+        (eP.underlying.inv.app (SheafOfModules.unit
+          (Scheme.purTwistRing (ProjectiveLine Y)
+            (Scheme.purTwistZlCompletion (ProjectiveLine Y) l))) ≫ eP.unitIso.hom.hom))) :
+    diagonalCompletedGenerator l Y ≫ eW.underlying.inv.app (diagonalCompletedSource l Y) ≫
+        s.hom.hom =
+      (lowerStar Ab.{u + 1} (diagonalImmersion Y)).map
+        (constantUnit (condensedRingObj (Profinite.continuousMapRingObj.{u} ℤ_[l])
+          (ProjectiveLine Y))) :=
+  generator_units_of_heq l (diagonalImmersion Y) eP eW rfl s hs _
+    (heq_of_eq (completed_generator_unit l Y))
+
+/-- The inverse of a realized identification of the completed supported source of the diagonal
+which is the direct image of the realized unit sends the unit of the condensed coefficient ring
+to the integral generator. -/
+theorem units_diagonalCompletedGenerator (Y : Scheme.{u})
+    (eP : CompletedRealization l (ProjectiveLine Y))
+    (eW : CompletedRealization l (diagonalSurface Y))
+    (s : eW.F.obj (diagonalCompletedSource l Y) ≅
+      source (Profinite.continuousMapRingObj.{u} ℤ_[l]) Y)
+    (hs : HEq (eW.underlying.inv.app (diagonalCompletedSource l Y) ≫ s.hom.hom)
+      ((lowerStar Ab.{u + 1} (diagonalImmersion Y)).map
+        (eP.underlying.inv.app (SheafOfModules.unit
+          (Scheme.purTwistRing (ProjectiveLine Y)
+            (Scheme.purTwistZlCompletion (ProjectiveLine Y) l))) ≫ eP.unitIso.hom.hom))) :
+    (lowerStar Ab.{u + 1} (diagonalImmersion Y)).map
+        (constantUnit (condensedRingObj (Profinite.continuousMapRingObj.{u} ℤ_[l])
+          (ProjectiveLine Y))) ≫
+      s.inv.hom ≫ eW.underlying.hom.app (diagonalCompletedSource l Y) =
+    diagonalCompletedGenerator l Y :=
+  units_generator_of_heq l (diagonalImmersion Y) eP eW rfl s hs _
+    (heq_of_eq (completed_generator_unit l Y))
+
+/-- The generator transport of a completed supported pullback comparison: if the realization of
+the comparison `cs` is the canonical ordinary supported-source map, read through realized
+identifications which send the integral generators to the units of the condensed coefficient
+rings, then the adjoint transpose of `cs`, followed by the section-preserving comparison of
+completed direct image with restriction, sends the generator on `W` to the transpose of the
+abelian closed exchange followed by the generator on `W'`. -/
+theorem diagonalGeneratorPull {Y Y' : Scheme.{u}} (g : Y' ⟶ Y)
+    (h : diagonalImmersion Y' ≫ baseW g = baseP g ≫ diagonalImmersion Y)
+    (cP : UnitPullEndpoint (Profinite.continuousMapRingObj.{u} ℤ_[l]) (baseP g))
+    (eP : CompletedRealization l (ProjectiveLine Y))
+    (eW : CompletedRealization l (diagonalSurface Y))
+    (eP' : CompletedRealization l (ProjectiveLine Y'))
+    (eW' : CompletedRealization l (diagonalSurface Y'))
+    (s : eW.F.obj (diagonalCompletedSource l Y) ≅
+      source (Profinite.continuousMapRingObj.{u} ℤ_[l]) Y)
+    (s' : eW'.F.obj (diagonalCompletedSource l Y') ≅
+      source (Profinite.continuousMapRingObj.{u} ℤ_[l]) Y')
+    (hs : HEq (eW.underlying.inv.app (diagonalCompletedSource l Y) ≫ s.hom.hom)
+      ((lowerStar Ab.{u + 1} (diagonalImmersion Y)).map
+        (eP.underlying.inv.app (SheafOfModules.unit
+          (Scheme.purTwistRing (ProjectiveLine Y)
+            (Scheme.purTwistZlCompletion (ProjectiveLine Y) l))) ≫ eP.unitIso.hom.hom)))
+    (hs' : HEq (eW'.underlying.inv.app (diagonalCompletedSource l Y') ≫ s'.hom.hom)
+      ((lowerStar Ab.{u + 1} (diagonalImmersion Y')).map
+        (eP'.underlying.inv.app (SheafOfModules.unit
+          (Scheme.purTwistRing (ProjectiveLine Y')
+            (Scheme.purTwistZlCompletion (ProjectiveLine Y') l))) ≫ eP'.unitIso.hom.hom)))
+    (cs : (diagonalRealizationPull l (baseW g)).obj (diagonalCompletedSource l Y) ≅
+      diagonalCompletedSource l Y')
+    (hcs : (diagonalPullbackOrdinaryComparison l (baseW g) eW' eW).hom.app
+          (diagonalCompletedSource l Y) ≫
+        (CondensedRing.upperStar (Profinite.continuousMapRingObj.{u} ℤ_[l]) (baseW g)).map
+          s.hom ≫ sourcePullbackMap _ g h cP = eW'.F.map cs.hom ≫ s'.hom) :
+    diagonalCompletedGenerator l Y ≫ (diagonalForget l (diagonalSurface Y)).map
+        ((diagonalCompletedRestriction l (diagonalSurface Y)).map
+        ((Scheme.proEtaleRingModuleAdjunction (baseW g)
+          (Scheme.purTwistZlCompletion (diagonalSurface Y) l)
+          (Scheme.purTwistZlCompletion (diagonalSurface Y') l)
+          (diagonalPullbackCoefficientIso l (baseW g))).homEquiv _ _ cs.hom)) ≫
+        (diagonalForget l (diagonalSurface Y)).map
+          ((DiagonalTrace.diagonalCompletedScalarPush_exists l (baseW g)).choose.hom.app
+            (diagonalCompletedSource l Y')) =
+      (upperStarLowerStarAdjunction Ab.{u + 1} (baseW g)).homEquiv _ _
+          (IntegralSourceExchange.integralExchange (diagonalImmersion Y) (diagonalImmersion Y')
+            (baseW g) (baseP g) ⟨h.symm⟩) ≫
+        (lowerStar Ab.{u + 1} (baseW g)).map (diagonalCompletedGenerator l Y') := by
+  rw [completedPull_transpose_underlying l (baseW g) eW' eW s s' _ cs hcs,
+    reassoc_of% (diagonalCompletedGenerator_units l Y eP eW s hs),
+    sourcePullbackMap_homEquiv_hom, integralExchange_homEquiv]
+  exact generator_chase' _ _ _ (lowerStarCongr_hom_eq _ _) _ rfl
+    (UnitPullEndpoint.constantUnit_homEquiv_iso_hom cP)
+    (units_diagonalCompletedGenerator l Y' eP' eW' s' hs')
 
 end AlgebraicGeometry.ProEtale.DiagonalCoefficients
