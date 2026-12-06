@@ -307,8 +307,7 @@ def ReplacementShiftsFor : Prop :=
       ((F.mapDerivedCategory ⋙ G.rightDerivedFunctor).commShiftIso r).hom.app
         (DerivedCategory.Q.obj N) ≫ (comparisonIso F G N J v).hom⟦r⟧'
 
-/-- The supplied-replacement comparison commutes with shifts. -/
-theorem comparisonIso_shifts : ReplacementShiftsFor F G := by
+private theorem comparisonIso_shifts : ReplacementShiftsFor F G := by
   intro N J _ v _ r
   have hR := NatTrans.shift_app_comm F.mapDerivedCategoryFactors.hom r N
   have hm := model_shift G J r

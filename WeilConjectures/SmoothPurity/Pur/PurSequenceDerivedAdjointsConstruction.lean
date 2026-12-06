@@ -61,6 +61,13 @@ attribute [local instance] systemKInjectives
 
 attribute [local implicit_reducible] coefficientSequenceLimit
 
+/-- The localization comparison for exact termwise restriction, with the derived restriction
+used in the specified total limit. -/
+def coefficientSequenceRestrictionFactors :
+    DerivedCategory.Q ⋙ coefficientSequenceDerivedRestriction l E W ≅
+      (coefficientSequenceRestriction l E W).mapHomologicalComplex (.up ℤ) ⋙ DerivedCategory.Q :=
+  (coefficientSequenceRestriction l E W).mapDerivedCategoryFactors
+
 namespace PurSequenceOrdinaryAdjoints
 
 variable (O : PurSequenceOrdinaryAdjoints l E W)
@@ -273,8 +280,7 @@ def limitModel (N : CochainComplex (coefficientSequenceModules l E W) ℤ)
       DerivedCategory.Q.obj (((lim : (ℕᵒᵖ ⥤ scalarReductionSource l E W) ⥤
         scalarReductionSource l E W).mapHomologicalComplex (.up ℤ)).obj J) :=
   (coefficientConstantTowerLimit l E W).mapIso
-      ((coefficientSequenceRestriction l E W).mapDerivedCategoryFactors.app N ≪≫
-        asIso (DerivedCategory.Q.map j)) ≪≫
+      (coefficientSequenceRestrictionFactors.app N ≪≫ asIso (DerivedCategory.Q.map j)) ≪≫
     purSequenceTowerLimitModel l E W J
 
 theorem limitUnit_limitModel (I : CochainComplex (coefficientSequenceModules l E W) ℤ)
@@ -298,10 +304,11 @@ theorem limitUnit_limitModel (I : CochainComplex (coefficientSequenceModules l E
   have h1 : (coefficientConstantTowerLimit l E W).map
         ((coefficientSequenceRestriction l E W).mapDerivedCategoryFactors.inv.app I) ≫
         (coefficientConstantTowerLimit l E W).map
-          ((coefficientSequenceRestriction l E W).mapDerivedCategoryFactors.hom.app I ≫
-            DerivedCategory.Q.map j) =
+          (coefficientSequenceRestrictionFactors.hom.app I ≫ DerivedCategory.Q.map j) =
       (coefficientConstantTowerLimit l E W).map (DerivedCategory.Q.map j) := by
-    rw [← Functor.map_comp, Iso.inv_hom_id_app_assoc]
+    rw [← Functor.map_comp]
+    exact congrArg (coefficientConstantTowerLimit l E W).map
+      ((coefficientSequenceRestriction l E W).mapDerivedCategoryFactors.inv_hom_id_app_assoc I _)
   rw [reassoc_of% h1, ← reassoc_of% hn]
   change _ ≫ _ ≫ _ ≫ _ ≫ (lim.rightDerivedFunctorObjQIso J).hom = _
   rw [hnorm]

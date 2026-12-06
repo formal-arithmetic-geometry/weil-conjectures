@@ -11,7 +11,7 @@ public import WeilConjectures.Algebra.Homology.System.SystemRingedSequenceSite
 public import Mathlib.CategoryTheory.Shift.Adjunction
 public import WeilConjectures.Compactification.FiniteFieldDatum.FiniteFieldFiberSupplement
 public import Mathlib.AlgebraicGeometry.Morphisms.FiniteType
-import WeilConjectures.SmoothPurity.Pur.PurSequenceDerivedAdjointsShift
+public import WeilConjectures.SmoothPurity.Pur.PurSequenceDerivedAdjointsShift
 import WeilConjectures.SmoothPurity.Pur.PurSequenceOrdinaryFactorization
 import WeilConjectures.Algebra.Homology.DerivedChangeOfRingsCochainModel
 import WeilConjectures.Algebra.Homology.DerivedChangeOfRingsIndependentCoefficients
@@ -338,6 +338,46 @@ structure PurSequenceAdjointShifts
   adjoint_counit : ∀ r : ℤ,
     purSequenceCounitShiftCompatibility D.adjunction left.left_shift right.right_shift r
 
+/-- The shift data of the derived sequence-site adjoints, for any shift of the constant-tower
+limit commuting with its right-derived unit. -/
+theorem purSequenceAdjointShifts_nonempty (O : PurSequenceOrdinaryAdjoints l E W)
+    (S : CoefficientDerivedSystemCalculus l E W)
+    [(coefficientConstantTowerLimit l E W).CommShift ℤ]
+    [NatTrans.CommShift (coefficientConstantTowerLimitUnit (l := l) (E := E) (W := W)) ℤ] :
+    Nonempty (PurSequenceAdjointShifts l E W S O (O.derivedAdjoints S)) :=
+  ⟨{
+    left := {
+      left_shift := S.reductionCommShift
+      reduction_shift := S.reductionCommShift
+      finite_shift := @CoefficientDerivedSystemCalculus.finiteCommShift _ _ _ _ _ _ _ S
+        S.reductionCommShift
+      left_comparison := O.derivedAdjoints_left_comparison S S.reductionCommShift
+      left_resolution := O.derivedAdjoints_left_resolution S S.reductionCommShift
+        S.adjunction_commShift
+      left_terms := fun Q r i ↦
+        heq_of_eq (Functor.mapHomologicalComplex_commShiftIso_hom_app_f _ _ _ _)
+      finite_resolution := S.finiteReductionModel_shift S.reductionCommShift
+        S.adjunction_commShift
+      finite_evaluation := S.reductionEvaluation_shift S.reductionCommShift }
+    right := {
+      right_shift := coefficientSequenceLimitCommShift
+      limit_shift := coefficientSequenceLimitCommShift
+      right_comparison := O.derivedAdjoints_right_comparison S coefficientSequenceLimitCommShift
+      shifted_quasiIso := fun N J j _ r ↦ by
+        simp only [purSequenceShiftedReplacement]
+        infer_instance
+      right_resolution := by
+        intro N J j _ _ r _
+        with_unfolding_all exact O.derivedAdjoints_right_resolution S N J j r
+      shifted_degree := fun N J j r i ↦ by
+        simp only [purSequenceShiftedReplacement]
+        refine heq_of_eq ?_
+        simp only [Functor.mapHomologicalComplex_map_f, HomologicalComplex.comp_f,
+          Functor.mapHomologicalComplex_commShiftIso_hom_app_f]
+        rfl }
+    adjoint_unit := S.unitShiftCompatibility
+    adjoint_counit := S.counitShiftCompatibility }⟩
+
 /-- Resolution-normalized identification of the sequence-site derived adjoints. -/
 theorem purSequenceAdjointResolutionShifts
     (F : FiniteFieldDatum.{t}) (_hl : l ≠ F.p)
@@ -348,45 +388,8 @@ theorem purSequenceAdjointResolutionShifts
     ∃ A : PurSequenceResolutionData l E W S,
       Nonempty (PurSequenceAdjointShifts l E W S A.ordinary A.derived) := by
   obtain ⟨O, ⟨fac⟩⟩ := purSequenceOrdinaryFactorization l E W
-  refine ⟨⟨O, fac, O.derivedAdjoints S⟩, ⟨?_⟩⟩
-  let := S.reductionCommShift
-  exact {
-    left := {
-      left_shift := S.reductionCommShift
-      reduction_shift := S.reductionCommShift
-      finite_shift := S.finiteCommShift
-      left_comparison := fun P r ↦ by
-        simp [PurSequenceOrdinaryAdjoints.derivedAdjoints]
-      left_resolution := fun Q r ↦ by
-        simp only [purSequenceShiftIso]
-        exact O.reductionUnit_shift S Q r
-      left_terms := fun Q r i ↦
-        heq_of_eq (Functor.mapHomologicalComplex_commShiftIso_hom_app_f _ _ _ _)
-      finite_resolution := fun n Q r hQ hQr ↦ by
-        simp only [purSequenceShiftIso]
-        exact S.finiteReductionModel_shift n Q r hQ hQr
-      finite_evaluation := fun n P r ↦ by
-        simp only [purSequenceShiftIso]
-        exact S.reductionEvaluation_shift n P r }
-    right := {
-      right_shift := SequenceKInjectiveComparison.totalLimitCommShift l E W
-      limit_shift := SequenceKInjectiveComparison.totalLimitCommShift l E W
-      right_comparison := fun N r ↦ by
-        simp [PurSequenceOrdinaryAdjoints.derivedAdjoints]
-      shifted_quasiIso := fun N J j _ r ↦ by
-        simp only [purSequenceShiftedReplacement]
-        infer_instance
-      right_resolution := by
-        intro N J j _ _ r _
-        simp only [purSequenceShiftIso, purSequenceShiftedReplacement]
-        exact PurSequenceOrdinaryAdjoints.limitModel_shift N J j r
-      shifted_degree := fun N J j r i ↦ by
-        simp only [purSequenceShiftedReplacement]
-        refine heq_of_eq ?_
-        simp only [Functor.mapHomologicalComplex_map_f, HomologicalComplex.comp_f,
-          Functor.mapHomologicalComplex_commShiftIso_hom_app_f]
-        rfl }
-    adjoint_unit := S.unitShiftCompatibility
-    adjoint_counit := S.counitShiftCompatibility }
+  let := coefficientConstantTowerLimitCommShift (l := l) (E := E) (W := W)
+  have := coefficientConstantTowerLimitUnit_commShift (l := l) (E := E) (W := W)
+  exact ⟨⟨O, fac, O.derivedAdjoints S⟩, purSequenceAdjointShifts_nonempty l E W O S⟩
 
 end WeilConjectures
