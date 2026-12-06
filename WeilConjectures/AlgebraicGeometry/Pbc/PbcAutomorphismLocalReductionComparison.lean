@@ -11,6 +11,7 @@ public import WeilConjectures.AlgebraicGeometry.Completed.CompletedTowerPullback
 public import WeilConjectures.AlgebraicGeometry.Pbc.PbcAutomorphismLocalComplex
 public import WeilConjectures.AlgebraicGeometry.ProEtaleDerivedPullbackComposition
 public import WeilConjectures.CategoryTheory.DerivedCategory.MapDerivedCategoryMate
+public import WeilConjectures.AlgebraicGeometry.ProperBaseChange.ScalarRestrictionPullbackCoherence
 import all WeilConjectures.AlgebraicGeometry.AdicCoefficientDatum.FourCornersSupplement
 import all WeilConjectures.AlgebraicGeometry.Completed.CompletedTowerPullbackSupplement
 import all WeilConjectures.AlgebraicGeometry.Constant.ConstantAdicRestrictedTower
@@ -236,23 +237,6 @@ theorem pbcRelabelExtend_transition
     (pbcDerivedRestrictSquare_comp ψ.hom κS.hom κB.hom a b c hc a' b' c' hc' wa wb wc _)
 
 end Relabel
-
-/-- Reduction transitions are natural in the reduced object. -/
-theorem pbcReductionTransition_naturality {T : Scheme.{u}}
-    {R S B : Sheaf (ProEt.topology T) CommRingCat.{u + 1}}
-    (a : R ⟶ S) (b : S ⟶ B) (c : R ⟶ B) (hc : a ≫ b = c)
-    {E F : DerivedCategory (pbcModules T R)} (q : E ⟶ F) :
-    (pbcDerivedExtend a).map q ≫ pbcReductionTransition a b c hc F =
-      pbcReductionTransition a b c hc E ≫
-        (pbcDerivedRestrict b).map ((pbcDerivedExtend c).map q) := by
-  unfold pbcReductionTransition
-  rw [← Adjunction.homEquiv_naturality_left_symm,
-    ← Adjunction.homEquiv_naturality_right_symm]
-  congr 1
-  rw [← Category.assoc, ← (pbcDerivedScalarAdjunction c).unit_naturality q]
-  simp only [Category.assoc]
-  congr 1
-  exact (pbcDerivedRestrictComp a b c hc).inv.naturality ((pbcDerivedExtend c).map q)
 
 section Iso
 
