@@ -9,6 +9,9 @@ public import WeilConjectures.AlgebraicGeometry.SpTowerCalculus.CoefficientTower
 public import WeilConjectures.Mathlib.CategoryTheory.Adjunction.Basic
 public import WeilConjectures.CategoryTheory.Triangulated.BrownRepresentability.Localization
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityTowerLevelExtension
+public import WeilConjectures.AlgebraicGeometry.SpShriekTransition.ShriekLevelExtensionReduction
+public import WeilConjectures.AlgebraicGeometry.SpShriekTransition.ShriekProperReduction
+public import WeilConjectures.AlgebraicGeometry.SpShriekTransition.ShriekProperScalarIsIso
 
 /-!
 # The adjunction `Rf_! ⊣ f^!` on constructible towers
@@ -47,15 +50,16 @@ left adjoint `L_n` of level evaluation (`spDerivedCoefficientLevelAdjunction`):
 The commutation of compact support with `L_n` is checked level by level
 (`spDerivedCoefficientEvaluation_isIso_iff`). Above level `n` both sides vanish. At level `n` the
 units of `L_n ⊣ Ev_n` are invertible, so the level `n` of the mate is the invertible map
-`Rf_!(η_M) ≫ c⁻¹`. Below level `n` (`isIso_spDerivedCoefficientEvaluation_map_homEquiv_symm_of_lt`)
-the level `m` of `L_n N` is the derived reduction `N ⊗^L 𝒪_E/ℓ^{m+1}`, and the level `m` map is
-the coefficient-change comparison `Rf_!(M) ⊗^L 𝒪_E/ℓ^{m+1} ⟶ Rf_!(M ⊗^L 𝒪_E/ℓ^{m+1})`, which is
-invertible on `D^b_ctf` by the projection formula. Identifying the level `m` map with this
-comparison needs the compatibility of the level comparisons `SpTowerShriek.Fcomparison` with the
-transition maps of towers.
+`Rf_!(η_M) ≫ c⁻¹`. Below level `n` the level `n` statement is transported down by the reduction
+maps `ρ : C_n ⊗^L 𝒪_E/ℓ^{m+1} ⟶ C_m` of strict systems, which are natural
+(`isIso_spDerivedCoefficientEvaluation_map_of_isIso_of_le`). The reduction of `L_n N` is
+invertible. The reduction of `Rf_{!,•}(L_n M) = Rg_*(j_!(L_n M))` is invertible since
+`j_!(L_n M) ≅ L_n(j_! M)` has invertible reduction and the proper coefficient-change comparison
+is invertible at `j_! M` for `M` in `D^b_ctf` (`SpShriekTransition.isIso_reduction_push`,
+`SpShriekTransition.isIso_directImageScalarComparison_app_extensionByZero`).
 
 The existence of the representing pairs (the trace map of the projective line and the gluing of
-local adjunctions in the topos of towers) and the level `m < n` comparison are not formalised.
+local adjunctions in the topos of towers) is not formalised.
 -/
 
 @[expose] public section
@@ -94,19 +98,13 @@ theorem exists_bijective_restrictedSupport_map_comp (k : Type u) [Field k] [NeZe
         (restrictedSupport l E k b o q h f c).map β ≫ ε := by
   sorry
 
-/-- **Compact support commutes with `L_n` below level `n`.** In the situation of
-`isIso_homEquiv_symm_reductionCompactSupport_map_unit`, for every level `m < n` the level `m`
-of the mate `L' (Rf_! M) ⟶ Rf_{!,•} (L M)` is an isomorphism. -/
-theorem isIso_spDerivedCoefficientEvaluation_map_homEquiv_symm_of_lt (k : Type u) [Field k]
-    [NeZero (l : k)] (b : SpTowerShriek.Base l E) (o : SpTowerShriek.Operations l E b)
-    (x : SpTowerShriek.OpenExchange l E b o) (_hL : SpTowerShriek.Laws l E b o x)
-    (q : Coordinates l E b) {X Y : Scheme.{u}}
-    [X.Over (Spec (.of k))] [IsSeparated (X ↘ Spec (.of k))]
-    [LocallyOfFiniteType (X ↘ Spec (.of k))] [QuasiCompact (X ↘ Spec (.of k))]
-    [Y.Over (Spec (.of k))] [IsSeparated (Y ↘ Spec (.of k))]
-    [LocallyOfFiniteType (Y ↘ Spec (.of k))] [QuasiCompact (Y ↘ Spec (.of k))]
-    (f : X ⟶ Y) [f.IsOver (Spec (.of k))]
-    [IsSeparated f] [LocallyOfFiniteType f] [QuasiCompact f] (c : Compactification f) (n : ℕ)
+/-- **Compact support commutes with `L_n` at level `n`.** For left adjoints `L`, `L'` of the
+level `n` evaluations, the level `n` of the mate `L' (Rf_! M) ⟶ Rf_{!,•} (L M)` of the level `n`
+comparison of compact support is an isomorphism, since the units of `L ⊣ Ev_n` and
+`L' ⊣ Ev_n` are invertible. -/
+theorem isIso_spDerivedCoefficientEvaluation_map_homEquiv_symm_self
+    (b : SpTowerShriek.Base l E) (o : SpTowerShriek.Operations l E b)
+    (q : Coordinates l E b) {X Y : Scheme.{u}} {f : X ⟶ Y} (c : Compactification f) (n : ℕ)
     (v : Evaluation l E b o q c n)
     {L : proEtaleDerivedCategory X (SpTowerShriek.R l E n) ⥤
       spDerivedCoefficientTowers l E X (q.abelian X)}
@@ -114,12 +112,85 @@ theorem isIso_spDerivedCoefficientEvaluation_map_homEquiv_symm_of_lt (k : Type u
       spDerivedCoefficientTowers l E Y (q.abelian Y)}
     (a : L ⊣ spDerivedCoefficientEvaluation l E X (q.abelian X) n)
     (a' : L' ⊣ spDerivedCoefficientEvaluation l E Y (q.abelian Y) n)
-    (M : proEtaleDerivedCategory X (SpTowerShriek.R l E n))
-    (_hM : spFiniteConstructibleTor X (SpTowerShriek.R l E n) M) {m : ℕ} (_hm : m < n) :
-    IsIso ((spDerivedCoefficientEvaluation l E Y (q.abelian Y) m).map ((a'.homEquiv _ _).symm
+    (M : proEtaleDerivedCategory X (SpTowerShriek.R l E n)) :
+    IsIso ((spDerivedCoefficientEvaluation l E Y (q.abelian Y) n).map ((a'.homEquiv _ _).symm
       ((reductionCompactSupport (SpTowerShriek.R l E n) c.i c.g).map (a.unit.app M) ≫
         v.comparison.inv.app (L.obj M)))) := by
-  sorry
+  have := spDerivedCoefficientEvaluation_isIso_unit l E X (q.abelian X) a
+  have := spDerivedCoefficientEvaluation_isIso_unit l E Y (q.abelian Y) a'
+  have h := a'.homEquiv_unit _ _ ((a'.homEquiv _ _).symm
+    ((reductionCompactSupport (SpTowerShriek.R l E n) c.i c.g).map (a.unit.app M) ≫
+      v.comparison.inv.app (L.obj M)))
+  rw [Equiv.apply_symm_apply] at h
+  have : IsIso (a'.unit.app _ ≫ (spDerivedCoefficientEvaluation l E Y (q.abelian Y) n).map
+      ((a'.homEquiv _ _).symm
+        ((reductionCompactSupport (SpTowerShriek.R l E n) c.i c.g).map (a.unit.app M) ≫
+          v.comparison.inv.app (L.obj M)))) := by
+    rw [← h]
+    infer_instance
+  exact IsIso.of_isIso_comp_left (a'.unit.app _) _
+
+/-- **Transport of invertibility to lower levels.** Let `L`, `L'` be left adjoints of the level
+`n` evaluations on `X` and `Y`, and `M` an object of `D^b_ctf(X, 𝒪_E/ℓ^{n+1})`. An arrow
+`φ : L' N ⟶ Rf_{!,•} (L M)` which is invertible at level `n` is invertible at every level
+`m ≤ n`: in strict system coordinates, the reduction maps from level `n` to level `m` of the
+source and of the target are invertible, and they are natural. -/
+theorem isIso_spDerivedCoefficientEvaluation_map_of_isIso_of_le
+    (b : SpTowerShriek.Base l E) (o : SpTowerShriek.Operations l E b)
+    (q : Coordinates l E b) {X Y : Scheme.{u}} {f : X ⟶ Y} (c : Compactification f) {n : ℕ}
+    {L : proEtaleDerivedCategory X (SpTowerShriek.R l E n) ⥤
+      spDerivedCoefficientTowers l E X (q.abelian X)}
+    {L' : proEtaleDerivedCategory Y (SpTowerShriek.R l E n) ⥤
+      spDerivedCoefficientTowers l E Y (q.abelian Y)}
+    (a : L ⊣ spDerivedCoefficientEvaluation l E X (q.abelian X) n)
+    (a' : L' ⊣ spDerivedCoefficientEvaluation l E Y (q.abelian Y) n)
+    (M : proEtaleDerivedCategory X (SpTowerShriek.R l E n))
+    (hM : spFiniteConstructibleTor X (SpTowerShriek.R l E n) M)
+    (N : proEtaleDerivedCategory Y (SpTowerShriek.R l E n))
+    (φ : L'.obj N ⟶ (F l E b o q c).obj (L.obj M))
+    [hφ : IsIso ((spDerivedCoefficientEvaluation l E Y (q.abelian Y) n).map φ)]
+    {m : ℕ} (hm : m ≤ n) :
+    IsIso ((spDerivedCoefficientEvaluation l E Y (q.abelian Y) m).map φ) := by
+  let aX := realizationLevelAdjunction l E b q X a
+  let aZ := realizationLevelAdjunction l E b q c.Z
+    (spDerivedCoefficientLevelAdjunction l E c.Z (q.abelian c.Z) n)
+  have := isIso_realizationLevelAdjunction_unit l E b q X a
+  have := isIso_realizationLevelAdjunction_unit l E b q Y a'
+  have := isIso_realizationLevelAdjunction_unit l E b q c.Z
+    (spDerivedCoefficientLevelAdjunction l E c.Z (q.abelian c.Z) n)
+  let C := (realization l E b X (q.abelian X)).functor.obj (L.obj M)
+  let ε := (realization l E b Y (q.abelian Y)).counitIso.hom.app
+    ((SpTowerShriek.F l E b o c).obj C)
+  have hN := SpShriekTransition.isIso_reduction_openD_obj l E b o c.i hm aX aZ M
+  have hχ : IsIso ((directImageScalarComparison (SpShriekTransition.quotientMap l E hm) c.g).app
+      ((SpTowerShriek.Ev l E c.Z n).obj ((SpTowerShriek.openD l E b (o.openOp c.i)).obj C))) :=
+    (NatTrans.isIso_app_iff_of_iso _
+      ((sfIntrinsicDerivedOpen (SpTowerShriek.R l E n) c.i).mapIso (asIso (aX.unit.app M)) ≪≫
+        ((SpTowerShriek.openEvaluation l E b (o.openOp c.i) n).app C).symm)).1
+      (SpShriekTransition.isIso_directImageScalarComparison_app_extensionByZero l E c hm M hM)
+  have : IsIso (WeilConjectures.SemilinearSections.reduction (ProEt.topology Y)
+      (SpTowerShriek.B l E Y) (SpTowerShriek.tau l E Y) hm ((b.calculus Y).scalar hm)
+      ((𝟭 (SpTowerShriek.D l E Y)).obj ((SpTowerShriek.F l E b o c).obj C))) :=
+    SpShriekTransition.isIso_reduction_push l E b o c.g hm _ hN hχ
+  have : IsIso (WeilConjectures.SemilinearSections.reduction (ProEt.topology Y)
+      (SpTowerShriek.B l E Y) (SpTowerShriek.tau l E Y) hm ((b.calculus Y).scalar hm)
+      ((realization l E b Y (q.abelian Y)).functor.obj (L'.obj N))) :=
+    WeilConjectures.SemilinearSections.isIso_reduction_obj_of_isIso_unit.{u + 1, u, u + 1}
+      _ _ _ hm _ (L := L' ⋙ (realization l E b Y (q.abelian Y)).functor)
+      (realizationLevelAdjunction l E b q Y a') N
+  have : IsIso ((SpTowerShriek.Ev l E Y n).map
+      ((realization l E b Y (q.abelian Y)).functor.map φ ≫ ε)) := by
+    have := (NatIso.isIso_map_iff (levelComparison l E b q Y n) φ).2 hφ
+    rw [Functor.map_comp]
+    exact IsIso.comp_isIso' this inferInstance
+  have := WeilConjectures.SemilinearSections.isIso_e_map_of_isIso_reduction.{u + 1, u, u + 1}
+    _ _ _ hm ((b.calculus Y).scalar hm)
+    ((realization l E b Y (q.abelian Y)).functor.map φ ≫ ε)
+  rw [Functor.map_comp] at this
+  have := IsIso.of_isIso_comp_right
+    ((SpTowerShriek.Ev l E Y m).map ((realization l E b Y (q.abelian Y)).functor.map φ))
+    ((SpTowerShriek.Ev l E Y m).map ε)
+  exact (NatIso.isIso_map_iff (levelComparison l E b q Y m) φ).1 this
 
 /-- The levels above `n` of `Rf_{!,•} (L M)` vanish, for `L` a left adjoint of level `n`
 evaluation. -/
@@ -168,26 +239,15 @@ theorem isIso_homEquiv_symm_reductionCompactSupport_map_unit (k : Type u) [Field
     (a : L ⊣ spDerivedCoefficientEvaluation l E X (q.abelian X) n)
     (a' : L' ⊣ spDerivedCoefficientEvaluation l E Y (q.abelian Y) n)
     (M : proEtaleDerivedCategory X (SpTowerShriek.R l E n))
-    (_hM : spFiniteConstructibleTor X (SpTowerShriek.R l E n) M) :
+    (hM : spFiniteConstructibleTor X (SpTowerShriek.R l E n) M) :
     IsIso ((a'.homEquiv _ _).symm
       ((reductionCompactSupport (SpTowerShriek.R l E n) c.i c.g).map (a.unit.app M) ≫
         v.comparison.inv.app (L.obj M))) := by
   rw [spDerivedCoefficientEvaluation_isIso_iff]
   intro m
-  rcases lt_trichotomy m n with hm | rfl | hm
-  · exact isIso_spDerivedCoefficientEvaluation_map_homEquiv_symm_of_lt l E k b o x _hL q f c n v
-      a a' M _hM hm
-  · have := spDerivedCoefficientEvaluation_isIso_unit l E X (q.abelian X) a
-    have := spDerivedCoefficientEvaluation_isIso_unit l E Y (q.abelian Y) a'
-    let g := (reductionCompactSupport (SpTowerShriek.R l E m) c.i c.g).map (a.unit.app M) ≫
-      v.comparison.inv.app (L.obj M)
-    have h := a'.homEquiv_unit _ _ ((a'.homEquiv _ _).symm g)
-    rw [Equiv.apply_symm_apply] at h
-    have : IsIso (a'.unit.app _ ≫ (spDerivedCoefficientEvaluation l E Y (q.abelian Y) m).map
-        ((a'.homEquiv _ _).symm g)) := by
-      rw [← h]
-      infer_instance
-    exact IsIso.of_isIso_comp_left (a'.unit.app _) _
+  rcases le_or_gt m n with hm | hm
+  · have := isIso_spDerivedCoefficientEvaluation_map_homEquiv_symm_self l E b o q c n v a a' M
+    exact isIso_spDerivedCoefficientEvaluation_map_of_isIso_of_le l E b o q c a a' M hM _ _ hm
   · exact Limits.isIso_of_source_target_iso_zero _
       (isZero_spDerivedCoefficientEvaluation_obj_of_lt l E Y (q.abelian Y) hm a' _).isoZero
       (isZero_spDerivedCoefficientEvaluation_compactSupport_obj_of_lt l E b o q c hm a M).isoZero
