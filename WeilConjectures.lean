@@ -2369,6 +2369,7 @@ public import WeilConjectures.AlgebraicGeometry.Cbc.CbcCompactSupportCoefficient
 public import WeilConjectures.AlgebraicGeometry.Cbc.CbcIntegralNormalizedCoefficientSquare
 public import WeilConjectures.AlgebraicGeometry.Cbc.CbcLocalizedCoefficientSquare
 public import WeilConjectures.AlgebraicGeometry.Cbc.CbcOpenCoefficientSquare
+public import WeilConjectures.AlgebraicGeometry.Cbc.CbcOpenSquareUnit
 public import WeilConjectures.AlgebraicGeometry.Cbc.CbcOrdinaryOpenExchangeMate
 public import WeilConjectures.AlgebraicGeometry.Cbc.CbcProperCoefficientSquare
 public import WeilConjectures.AlgebraicGeometry.Cbc.CbcRationalExchangeCoefficientSquare
@@ -3251,6 +3252,7 @@ public import WeilConjectures.AlgebraicGeometry.Completed.Open.CompletedOpenKFla
 public import WeilConjectures.AlgebraicGeometry.Completed.Open.CompletedOpenRestrictionPullback
 public import WeilConjectures.AlgebraicGeometry.Completed.Open.CompletedOpenScalarLimitSquare
 public import WeilConjectures.AlgebraicGeometry.Completed.Open.CompletedOpenStrictMateIdentification
+public import WeilConjectures.AlgebraicGeometry.Completed.Open.CompletedOpenStrictMateLimit
 public import WeilConjectures.AlgebraicGeometry.Completed.Open.CompletedOpenStrictMateTranspose
 public import WeilConjectures.AlgebraicGeometry.Completed.Pullback.CompletedPullbackAdjunctionSupplement
 public import WeilConjectures.AlgebraicGeometry.Completed.Pullback.CompletedPullbackFiniteMate
@@ -14309,6 +14311,7 @@ public import WeilConjectures.CategoryTheory.Adjunction.MateTransport
 public import WeilConjectures.CategoryTheory.Adjunction.MateTransportCompatible
 public import WeilConjectures.CategoryTheory.Adjunction.MateTransposeIsIso
 public import WeilConjectures.CategoryTheory.Adjunction.MateTwoColimit
+public import WeilConjectures.CategoryTheory.Adjunction.MateUnitInverse
 public import WeilConjectures.CategoryTheory.Adjunction.MateUnitIsIso
 public import WeilConjectures.CategoryTheory.Adjunction.MateVCompIsIso
 public import WeilConjectures.CategoryTheory.Adjunction.MateWhiskerHComp
