@@ -32,7 +32,7 @@ corresponds to a Frobenius-linear endomorphism of this étale sheaf
 
 - `AlgebraicGeometry.Etale.higherDirectImageRawPresheafFunctor`: the presheaf
   `U ↦ Hᵠ(X ×_S U, G)` on `S_ét`, as a functor of the sheaf `G` on `X_ét`.
-- `AlgebraicGeometry.Etale.affineEtaleBaseChange`: the base change `U ↦ U ×_S X` of affine
+- `AlgebraicGeometry.Etale.affineEtalePullback`: the base change `U ↦ U ×_S X` of affine
   étale `S`-schemes.
 
 ## Implementation details
@@ -109,7 +109,7 @@ theorem nonempty_higherDirectImageRawPresheafFunctor_sheafification_iso {X S : S
 
 set_option backward.isDefEq.respectTransparency.types false in
 /-- The base change `V ↦ V ×_S X` of affine étale `S`-schemes along `f : X ⟶ S`. -/
-noncomputable def affineEtaleBaseChange {X S : Scheme.{u}} (f : X ⟶ S) :
+noncomputable def affineEtalePullback {X S : Scheme.{u}} (f : X ⟶ S) :
     S.AffineEtale ⥤ Scheme.{u} where
   obj V := Limits.pullback ((AffineEtale.Spec S).obj V).hom f
   map g := Limits.pullback.map _ _ _ _ ((AffineEtale.Spec S).map g).left (𝟙 X) (𝟙 S)
@@ -134,7 +134,7 @@ the structure sheaf, by a morphism `ψ` sending the action `higherDirectImageGaS
 theorem exists_higherDirectImageRawPresheaf_gaSheaf_unitCohomology_comparison
     {X S : Scheme.{u}} (f : X ⟶ S) (q : ℕ) :
     ∃ ψ : (AffineEtale.Spec S).op ⋙ (higherDirectImageRawPresheafFunctor f q).obj X.gaSheaf ⟶
-        (affineEtaleBaseChange f).op ⋙ Modules.unitCohomologyFunctor q ⋙
+        (affineEtalePullback f).op ⋙ Modules.unitCohomologyFunctor q ⋙
           AddCommGrpCat.uliftFunctor.{u + 1, u},
       (∀ V : S.AffineEtale, Function.Bijective (ψ.app (op V))) ∧
       ∀ (V : S.AffineEtale) (a : Γ(((AffineEtale.Spec S).obj V).left, ⊤))
@@ -155,7 +155,7 @@ theorem exists_unitCohomology_etaleTensorSectionsSheaf_comparison {X S : Scheme.
     (f : X ⟶ S) [QuasiCompact f] [QuasiSeparated f] [HasInjectiveResolutions X.Modules]
     (q : ℕ) [((Modules.higherDirectImage f q).obj
       (SheafOfModules.unit X.ringCatSheaf)).IsQuasicoherent] :
-    ∃ χ : (affineEtaleBaseChange f).op ⋙ Modules.unitCohomologyFunctor q ⋙
+    ∃ χ : (affineEtalePullback f).op ⋙ Modules.unitCohomologyFunctor q ⋙
           AddCommGrpCat.uliftFunctor.{u + 1, u} ⟶
         (AffineEtale.Spec S).op ⋙
           ((sheafCompose S.smallEtaleTopology AddCommGrpCat.uliftFunctor.{u + 1, u}).obj
