@@ -21,13 +21,68 @@ and surjectivity on the shift of the second suffice).
 
 * `CategoryTheory.Functor.bijective_map_comp_of_distTriang`: the five lemma for these maps.
 * `CategoryTheory.Functor.exists_iso_map_comp_eq`: uniqueness of representing pairs.
+* `CategoryTheory.Pretriangulated.Triangle.isIso_inl_comp_mor₂`: in a distinguished triangle
+  `A ⟶ B₁ ⊞ B₂ ⟶ C ⟶` whose component `A ⟶ B₂` is an isomorphism, `B₁ ⟶ C` is an isomorphism.
 -/
 
 @[expose] public section
 
-namespace CategoryTheory.Functor
+namespace CategoryTheory
 
 open Limits Pretriangulated
+
+namespace Pretriangulated.Triangle
+
+variable {C : Type*} [Category* C] [Preadditive C] [HasZeroObject C] [HasShift C ℤ]
+  [∀ n : ℤ, (CategoryTheory.shiftFunctor C n).Additive] [Pretriangulated C] {T : Triangle C}
+
+/-- Let `T` be a distinguished triangle whose second object is identified with `B₁ ⊞ B₂`. If the
+component `T.obj₁ ⟶ B₂` of `T.mor₁` is an isomorphism, then the composite `B₁ ⟶ T.obj₃` of the
+inclusion and `T.mor₂` is an isomorphism. -/
+lemma isIso_inl_comp_mor₂ (hT : T ∈ distTriang C) {B₁ B₂ : C} [HasBinaryBiproduct B₁ B₂]
+    (e : T.obj₂ ≅ B₁ ⊞ B₂)
+    [IsIso (T.mor₁ ≫ e.hom ≫ biprod.snd)] : IsIso (biprod.inl ≫ e.inv ≫ T.mor₂) := by
+  set u := T.mor₁ ≫ e.hom ≫ biprod.snd with hu
+  have hinr : (biprod.inr : B₂ ⟶ B₁ ⊞ B₂) ≫ e.inv ≫ T.mor₂ =
+      -(inv u ≫ T.mor₁ ≫ e.hom ≫ biprod.fst ≫ biprod.inl ≫ e.inv ≫ T.mor₂) := by
+    have hdec : (biprod.inr : B₂ ⟶ B₁ ⊞ B₂) = inv u ≫ T.mor₁ ≫ e.hom -
+        inv u ≫ T.mor₁ ≫ e.hom ≫ biprod.fst ≫ biprod.inl := by
+      apply biprod.hom_ext
+      · simp
+      · simp [hu]
+    rw [hdec]
+    simp [comp_distTriang_mor_zero₁₂ _ hT]
+  refine isIso_of_yoneda_map_bijective _ fun Y ↦ ⟨fun a a' h ↦ ?_, fun v ↦ ?_⟩
+  · rw [← sub_eq_zero]
+    replace h : (a - a') ≫ biprod.inl ≫ e.inv ≫ T.mor₂ = 0 := by
+      rw [Preadditive.sub_comp]; exact sub_eq_zero.2 h
+    obtain ⟨w, hw⟩ := coyoneda_exact₂ T hT ((a - a') ≫ biprod.inl ≫ e.inv)
+      (by simpa only [Category.assoc] using h)
+    have hw0 : w = 0 := by
+      rw [← cancel_mono u, zero_comp]
+      simpa [u] using congrArg (· ≫ e.hom ≫ biprod.snd) hw.symm
+    simpa [hw0] using congrArg (· ≫ e.hom ≫ biprod.fst) hw
+  · have hmono : Mono (T.mor₁⟦(1 : ℤ)⟧') := by
+      have : IsIso (u⟦(1 : ℤ)⟧') := inferInstance
+      have : Mono (T.mor₁⟦(1 : ℤ)⟧' ≫ (e.hom ≫ biprod.snd)⟦(1 : ℤ)⟧') := by
+        rw [← Functor.map_comp]; infer_instance
+      exact mono_of_mono _ ((e.hom ≫ biprod.snd)⟦(1 : ℤ)⟧')
+    have hv : v ≫ T.mor₃ = 0 := by
+      rw [← cancel_mono (T.mor₁⟦(1 : ℤ)⟧'), Category.assoc, comp_distTriang_mor_zero₃₁ _ hT,
+        comp_zero, zero_comp]
+    obtain ⟨b, rfl⟩ := coyoneda_exact₃ T hT v hv
+    refine ⟨b ≫ e.hom ≫ biprod.fst - b ≫ e.hom ≫ biprod.snd ≫ inv u ≫ T.mor₁ ≫ e.hom ≫
+      biprod.fst, ?_⟩
+    change (_ - _) ≫ _ = _
+    have ht : b ≫ T.mor₂ = b ≫ e.hom ≫ (biprod.fst ≫ biprod.inl + biprod.snd ≫ biprod.inr) ≫
+        e.inv ≫ T.mor₂ := by simp
+    rw [ht, Preadditive.add_comp, Preadditive.comp_add, Category.assoc, Category.assoc, hinr]
+    simp only [Preadditive.add_comp, Preadditive.comp_add, Preadditive.comp_neg,
+      Preadditive.neg_comp, Category.assoc, sub_eq_add_neg]
+
+end Pretriangulated.Triangle
+
+namespace Functor
 
 /-- If `β ↦ F(β) ≫ ε` is bijective on morphisms from `X` and from `Y` to `H`, then it is
 bijective on morphisms from `X ⊞ Y` to `H`. -/
@@ -138,4 +193,6 @@ theorem bijective_map_comp_of_distTriang (F : C ⥤ D) [F.CommShift ℤ] [F.IsTr
     rw [Functor.map_add, Preadditive.add_comp, Functor.map_comp, Category.assoc, hk, hw]
     simp
 
-end CategoryTheory.Functor
+end Functor
+
+end CategoryTheory
