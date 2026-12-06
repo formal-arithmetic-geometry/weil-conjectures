@@ -323,6 +323,83 @@ theorem lowerShriekFrobeniusComparison_stalk {ΦX : X ⟶ X} {ΦY : Y ⟶ Y} {f 
 
 end Fibre
 
+/-! ### The comparison on compactly supported cohomology -/
+
+section Pullback
+
+variable {X Y X' s : Scheme.{u}}
+
+/-- **The Frobenius comparison on compactly supported cohomology**: under the composition
+isomorphism `Ra_{Y!} Rf_! ≅ Ra_{X!}`, the pullback `Φ_Y^♯` followed by `Ra_{Y!}(θ)` is the
+pullback `Φ_X^♯`. -/
+theorem lowerShriekPullback_comp_lowerShriekFrobeniusComparison {ΦX : X ⟶ X} {ΦY : Y ⟶ Y}
+    {f : X ⟶ Y} {p : X' ⟶ X} {f' : X' ⟶ Y} [HasCompactification f] [QuasiCompact f]
+    [HasCompactification f'] [QuasiCompact f'] (sq : IsPullback p f' f ΦY) (r : X ⟶ X')
+    [IsProper r] [IsUniversalHomeomorphism r] (hrp : r ≫ p = ΦX) (hrf : r ≫ f' = f)
+    {aX : X ⟶ s} {aY : Y ⟶ s} [QuasiCompact aX] [HasCompactification aX] [QuasiCompact aY]
+    [HasCompactification aY] [HasCompactification (f ≫ aY)] [QuasiCompact (f ≫ aY)]
+    [HasCompactification (f' ≫ aY)] [QuasiCompact (f' ≫ aY)] [HasCompactification (f' ≫ ΦY)]
+    [QuasiCompact (f' ≫ ΦY)] [IsProper ΦX] [IsProper ΦY] (hX : ΦX ≫ aX = aX)
+    (hY : ΦY ≫ aY = aY) (hf : f ≫ aY = aX)
+    (K : _root_.DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+    (lowerShriekPullback Λ ΦY hY).app ((R(f)_![ModuleCat.{u + 1} Λ]).obj K) ≫
+      (R(aY)_![ModuleCat.{u + 1} Λ]).map
+        ((lowerShriekFrobeniusComparison Λ sq r hrp hrf).hom.app K) ≫
+      (rightDerivedLowerShriekCompIso Λ f aY).inv.app (L((ΦX)^*[ModuleCat.{u + 1} Λ]).obj K) ≫
+      (rightDerivedLowerShriekCongrIso Λ hf).hom.app (L((ΦX)^*[ModuleCat.{u + 1} Λ]).obj K) =
+    (rightDerivedLowerShriekCompIso Λ f aY).inv.app K ≫
+      (rightDerivedLowerShriekCongrIso Λ hf).hom.app K ≫
+      (lowerShriekPullback Λ ΦX hX).app K := by
+  subst hrp hrf hf
+  have : IsProper p := MorphismProperty.of_isPullback (P := @IsProper) sq.flip ‹_›
+  have hf' : f' ≫ aY = p ≫ (r ≫ f') ≫ aY := by
+    rw [← Category.assoc, sq.w, Category.assoc, hY]
+  have : HasCompactification (p ≫ (r ≫ f') ≫ aY) := .of_eq hf'
+  have : QuasiCompact (p ≫ (r ≫ f') ≫ aY) := by rw [← hf']; infer_instance
+  have : HasCompactification (p ≫ r ≫ f') := .of_eq sq.w.symm
+  have : QuasiCompact (p ≫ r ≫ f') := by rw [sq.w]; infer_instance
+  have : HasCompactification ((p ≫ r ≫ f') ≫ aY) := .of_eq (hf'.trans (by simp))
+  have : QuasiCompact ((p ≫ r ≫ f') ≫ aY) := by rw [Category.assoc, ← hf']; infer_instance
+  have : HasCompactification ((f' ≫ ΦY) ≫ aY) := .of_eq (by rw [Category.assoc, hY])
+  have : QuasiCompact ((f' ≫ ΦY) ≫ aY) := by rw [Category.assoc, hY]; infer_instance
+  have : HasCompactification (f' ≫ ΦY ≫ aY) := .of_eq (by rw [hY])
+  have : QuasiCompact (f' ≫ ΦY ≫ aY) := by rw [hY]; infer_instance
+  have : HasCompactification (ΦY ≫ aY) := .of_eq hY.symm
+  have : QuasiCompact (ΦY ≫ aY) := by rw [hY]; infer_instance
+  have : HasCompactification (r ≫ f' ≫ aY) := .of_eq (Category.assoc _ _ _)
+  have : QuasiCompact (r ≫ f' ≫ aY) := by rw [← Category.assoc]; infer_instance
+  have hM := lowerShriekPullback_app_comp_map_rightDerivedLowerShriekBaseChangeMap_app Λ sq hY hf' K
+  have h' : r ≫ p ≫ (r ≫ f') ≫ aY = (r ≫ f') ≫ aY := by rw [← Category.assoc, hX]
+  have hPf := map_lowerShriekPullbackOfComp_app_comp_compIso Λ r f' aY
+    ((L((p)^*[ModuleCat.{u + 1} Λ])).obj K)
+  have hcP := congrIso_hom_app_comp_lowerShriekPullbackOfComp_app Λ r hf'
+    (rfl : r ≫ f' ≫ aY = r ≫ f' ≫ aY) h' (Category.assoc r f' aY).symm
+    ((L((p)^*[ModuleCat.{u + 1} Λ])).obj K)
+  have hX₁ : (R(aY)_![ModuleCat.{u + 1} Λ]).map
+        ((lowerShriekPullbackOfComp Λ r (rfl : r ≫ f' = r ≫ f')).app
+          ((L((p)^*[ModuleCat.{u + 1} Λ])).obj K)) ≫
+      (rightDerivedLowerShriekCompIso Λ (r ≫ f') aY).inv.app
+        ((L((r)^*[ModuleCat.{u + 1} Λ])).obj ((L((p)^*[ModuleCat.{u + 1} Λ])).obj K)) =
+      (rightDerivedLowerShriekCompIso Λ f' aY).inv.app ((L((p)^*[ModuleCat.{u + 1} Λ])).obj K) ≫
+        (rightDerivedLowerShriekCongrIso Λ hf').hom.app ((L((p)^*[ModuleCat.{u + 1} Λ])).obj K) ≫
+        (lowerShriekPullbackOfComp Λ r h').app ((L((p)^*[ModuleCat.{u + 1} Λ])).obj K) := by
+    rw [hcP, ← reassoc_of% hPf, rightDerivedLowerShriekCongrIso_hom_app_trans,
+      rightDerivedLowerShriekCongrIso_hom_app_self, Category.comp_id]
+  have hn₁ := (rightDerivedLowerShriekCompIso Λ (r ≫ f') aY).inv.naturality
+    (X := L((r)^*[ModuleCat.{u + 1} Λ]).obj ((L((p)^*[ModuleCat.{u + 1} Λ])).obj K))
+    (Y := L((r ≫ p)^*[ModuleCat.{u + 1} Λ]).obj K)
+    ((leftDerivedUpperStarComp _ r p (r ≫ p) rfl).inv.app K)
+  rw [Functor.comp_map] at hn₁
+  have hcomp := lowerShriekPullbackOfComp_comp_app Λ r p (r ≫ p) rfl h' rfl hX K
+  rw [lowerShriekFrobeniusComparison_hom_app,
+    ← lowerShriekPullbackOfComp_eq_lowerShriekPullback Λ (r ≫ p) hX, hcomp]
+  simp only [rightDerivedLowerShriekCongrIso_hom_app_self, Functor.map_comp, Category.assoc]
+  dsimp only [Functor.comp_obj]
+  simp only [Category.id_comp, Category.comp_id]
+  rw [hn₁, reassoc_of% hX₁, reassoc_of% hM]
+
+end Pullback
+
 /-! ### Degree one -/
 
 section DegreeOne
@@ -396,7 +473,7 @@ lemma frobeniusStalkMap_weilDatumIterate_one {Φ : X ⟶ X} {x : s ⟶ X}
 omit [Finite Λ] [QuasiCompact a] [HasCompactification a] in
 /-- The composition isomorphisms of derived pullbacks along equal first factors agree up to the
 cast. -/
-lemma leftDerivedUpperStarComp_hom_app_of_eq {g g' b ab : X ⟶ X} (e : g = g')
+lemma leftDerivedUpperStarComp_hom_app_eq_comp_eqToHom {g g' b ab : X ⟶ X} (e : g = g')
     (h : ab = g ≫ b) (h' : ab = g' ≫ b)
     (K : _root_.DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
     (leftDerivedUpperStarComp _ g' b ab h').hom.app K =
@@ -409,7 +486,7 @@ lemma leftDerivedUpperStarComp_hom_app_of_eq {g g' b ab : X ⟶ X} (e : g = g')
 omit [Finite Λ] [QuasiCompact a] [HasCompactification a] in
 /-- The inverses of the composition isomorphisms of derived pullbacks along equal first factors
 agree up to the cast. -/
-lemma leftDerivedUpperStarComp_inv_app_of_eq {g g' b ab : X ⟶ X} (e : g = g')
+lemma leftDerivedUpperStarComp_inv_app_eq_eqToHom_comp {g g' b ab : X ⟶ X} (e : g = g')
     (h : ab = g ≫ b) (h' : ab = g' ≫ b)
     (K : _root_.DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
     (leftDerivedUpperStarComp _ g' b ab h').inv.app K =
@@ -421,7 +498,7 @@ lemma leftDerivedUpperStarComp_inv_app_of_eq {g g' b ab : X ⟶ X} (e : g = g')
 
 omit [Finite Λ] [QuasiCompact a] [HasCompactification a] in
 /-- The derived pullbacks along equal morphisms agree up to the casts. -/
-lemma leftDerivedUpperStar_map_eqToHom {g g' : X ⟶ X} (e : g = g')
+lemma leftDerivedUpperStar_map_comp_eqToHom_of_eq {g g' : X ⟶ X} (e : g = g')
     {K K' : _root_.DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
     (φ : K ⟶ K') :
     L((g)^*[ModuleCat.{u + 1} Λ]).map φ ≫
@@ -580,12 +657,12 @@ theorem weilDatumIterate_lowerShriekFrobeniusCorrespondence
     rw [Functor.comp_map, Functor.comp_map] at hn
     rw [weilDatumIterate_succ, weilDatumIterate_succ, ih, lowerShriekFrobeniusCorrespondence,
       lowerShriekFrobeniusComparisonIterate_add Λ ΦX ΦY hf m 1,
-      leftDerivedUpperStarComp_hom_app_of_eq _ (iterateHom_one ΦY.left).symm
+      leftDerivedUpperStarComp_hom_app_eq_comp_eqToHom _ (iterateHom_one ΦY.left).symm
         (ProEtale.iterateHom_succ ΦY.left m) (ProEtale.iterateHom_add ΦY.left m 1),
-      leftDerivedUpperStarComp_inv_app_of_eq _ (iterateHom_one ΦX.left).symm
+      leftDerivedUpperStarComp_inv_app_eq_eqToHom_comp _ (iterateHom_one ΦX.left).symm
         (ProEtale.iterateHom_succ ΦX.left m) (ProEtale.iterateHom_add ΦX.left m 1)]
     have hX := congrArg (R(f.left)_![ModuleCat.{u + 1} Λ]).map
-      (leftDerivedUpperStar_map_eqToHom Λ (iterateHom_one ΦX.left) (weilDatumIterate ψ m))
+      (leftDerivedUpperStar_map_comp_eqToHom_of_eq Λ (iterateHom_one ΦX.left) (weilDatumIterate ψ m))
     rw [Functor.map_comp, Functor.map_comp] at hX
     have hc : (R(f.left)_![ModuleCat.{u + 1} Λ]).map
           ((leftDerivedUpperStarComp _ ΦX.left (iterateHom ΦX.left m) (iterateHom ΦX.left (m + 1))
@@ -595,10 +672,10 @@ theorem weilDatumIterate_lowerShriekFrobeniusCorrespondence
             (ProEtale.iterateHom_succ ΦX.left m)).hom.app K) = 𝟙 _ := by
       rw [← Functor.map_comp, Iso.inv_hom_id_app, CategoryTheory.Functor.map_id]
     simp only [Functor.map_comp, Category.assoc, reassoc_of% hc]
-    simp only [reassoc_of% (leftDerivedUpperStar_map_eqToHom Λ (iterateHom_one ΦY.left).symm
+    simp only [reassoc_of% (leftDerivedUpperStar_map_comp_eqToHom_of_eq Λ (iterateHom_one ΦY.left).symm
         ((R(f.left)_![ModuleCat.{u + 1} Λ]).map (weilDatumIterate ψ m))),
       reassoc_of% hn, reassoc_of% hX,
-      reassoc_of% (leftDerivedUpperStar_map_eqToHom Λ (iterateHom_one ΦY.left).symm
+      reassoc_of% (leftDerivedUpperStar_map_comp_eqToHom_of_eq Λ (iterateHom_one ΦY.left).symm
         ((lowerShriekFrobeniusComparisonIterate Λ ΦX ΦY hf m).hom.app K))]
 
 omit [IsFinite ΦX.left] [IsUniversalHomeomorphism ΦX.left] [IsFinite ΦY.left]
@@ -629,7 +706,61 @@ theorem frobeniusCompactOperator_lowerShriekFrobeniusCorrespondence
         (compactlySupportedGlobalSectionsCompIso Λ f).hom.app K =
       (compactlySupportedGlobalSectionsCompIso Λ f).hom.app K ≫
         frobeniusCompactOperator Λ ΦX.left (Over.w ΦX) ψ m := by
-  sorry
+  have : IsLocallyNoetherian Y.left := LocallyOfFiniteType.isLocallyNoetherian Y.hom
+  have : CompactSpace Y.left := QuasiCompact.compactSpace_of_compactSpace Y.hom
+  have : QuasiSeparatedSpace Y.left := IsLocallyNoetherian.quasiSeparatedSpace
+  let : HasCompactification (f.left ≫ Y.hom) := .of_eq (Over.w f).symm
+  let : QuasiCompact (f.left ≫ Y.hom) := by
+    rw [Over.w f]
+    infer_instance
+  have hc : (compactlySupportedGlobalSectionsCompIso Λ f).hom.app K =
+      (rightDerivedGlobalSections (ModuleCat.{u + 1} Λ) (Spec (.of Ω))).map
+        ((rightDerivedLowerShriekCompIso Λ f.left Y.hom).inv.app K ≫
+          (rightDerivedLowerShriekCongrIso Λ (Over.w f)).hom.app K) := by
+    have h₀ : compactlySupportedGlobalSectionsCompIso Λ f =
+        (Functor.associator _ _ _).symm ≪≫
+          Functor.isoWhiskerRight ((rightDerivedLowerShriekCompIso Λ f.left Y.hom).symm ≪≫
+            rightDerivedLowerShriekCongrIso Λ (Over.w f)) _ := rfl
+    rw [h₀, Iso.trans_hom, NatTrans.comp_app, Iso.symm_hom, Functor.associator_inv_app]
+    refine (Category.id_comp _).trans ?_
+    rw [Functor.isoWhiskerRight_hom, Functor.whiskerRight_app, Iso.trans_hom, NatTrans.comp_app,
+      Iso.symm_hom]
+  rcases Nat.eq_zero_or_pos m with rfl | hm
+  · have hzY := lowerShriekPullback_app_comp_map_of_eq_id Λ
+      (ProEtale.iterateHom_comp_of_comp_eq (Over.w ΦY) 0) (ProEtale.iterateHom_zero ΦY.left)
+      (weilDatumIterate (lowerShriekFrobeniusCorrespondence Λ ΦX ΦY hf ψ) 0)
+      (heq_of_eq (weilDatumIterate_zero _))
+    have hzX := lowerShriekPullback_app_comp_map_of_eq_id Λ
+      (ProEtale.iterateHom_comp_of_comp_eq (Over.w ΦX) 0) (ProEtale.iterateHom_zero ΦX.left)
+      (weilDatumIterate ψ 0) (heq_of_eq (weilDatumIterate_zero _))
+    rw [frobeniusCompactOperator, frobeniusCompactOperator, correspondenceOperator,
+      correspondenceOperator, hzY, hzX, CategoryTheory.Functor.map_id,
+      CategoryTheory.Functor.map_id]
+    exact (Category.id_comp _).trans (Category.comp_id _).symm
+  · have e : lowerShriekFrobeniusComparisonIterate Λ ΦX ΦY hf m =
+        lowerShriekFrobeniusComparison Λ
+          (IsPullback.of_hasPullback (iterateHom ΦY.left m) f.left).flip
+          (relativeFrobenius f.left _ _ (iterateHom_left_comp_left ΦX ΦY hf m))
+          (relativeFrobenius_snd ..) (relativeFrobenius_fst ..) := rfl
+    have hE := lowerShriekPullback_comp_lowerShriekFrobeniusComparison Λ
+      (IsPullback.of_hasPullback (iterateHom ΦY.left m) f.left).flip
+      (relativeFrobenius f.left _ _ (iterateHom_left_comp_left ΦX ΦY hf m))
+      (relativeFrobenius_snd ..) (relativeFrobenius_fst ..)
+      (ProEtale.iterateHom_comp_of_comp_eq (Over.w ΦX) m)
+      (ProEtale.iterateHom_comp_of_comp_eq (Over.w ΦY) m) (Over.w f) K
+    have n₁ := (rightDerivedLowerShriekCompIso Λ f.left Y.hom).inv.naturality
+      (X := L((iterateHom ΦX.left m)^*[ModuleCat.{u + 1} Λ]).obj K) (Y := K)
+      (weilDatumIterate ψ m)
+    have n₂ := (rightDerivedLowerShriekCongrIso Λ (Over.w f)).hom.naturality
+      (X := L((iterateHom ΦX.left m)^*[ModuleCat.{u + 1} Λ]).obj K) (Y := K)
+      (weilDatumIterate ψ m)
+    rw [Functor.comp_map] at n₁
+    rw [frobeniusCompactOperator, frobeniusCompactOperator, correspondenceOperator,
+      correspondenceOperator, weilDatumIterate_lowerShriekFrobeniusCorrespondence Λ ΦX ΦY hf ψ hm,
+      e, hc, ← Functor.map_comp, ← Functor.map_comp]
+    congr 1
+    simp only [Functor.map_comp, Category.assoc]
+    rw [reassoc_of% n₁, n₂, reassoc_of% hE]
 
 /-- The operators of the pushforward in degree one: the composition isomorphism
 `c_f : RΓ_c(Y, Rf_! K) ≅ RΓ_c(X, K)` intertwines `T(ψ')` and `T(ψ)`. -/
