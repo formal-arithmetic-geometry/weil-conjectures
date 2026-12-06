@@ -234,7 +234,8 @@ theorem coordinatesFixed_hom_app_Q (W : Scheme.{u})
   have hψ₁ := ((integralExceptionalLevel l E W n).mapDerivedCategoryCompIso
     (integralExceptionalProRealization l E W n)).hom.naturality
       ((coefficientSequenceEvaluation l E W n).mapDerivedCategoryFactors.hom.app Y)
-  have hψ₂ := (Functor.mapDerivedCategoryNatIso (integralExceptionalLevelFixed l E W n)).hom.naturality
+  have hψ₂ := (Functor.mapDerivedCategoryNatIso
+    (integralExceptionalLevelFixed l E W n)).hom.naturality
       ((coefficientSequenceEvaluation l E W n).mapDerivedCategoryFactors.hom.app Y)
   have hk₁ := Functor.mapDerivedCategoryCompIso_hom_app_Q_obj (integralExceptionalLevel l E W n)
     (integralExceptionalProRealization l E W n)
@@ -286,9 +287,11 @@ private abbrev mapOfFactors {C D : Type*} [Category C] [Category D] [Abelian C] 
 
 /-- The representative of the evaluation of sequence pullback. -/
 private def canEvT :
-    (coefficientSequenceDerivedEvaluation l E T n).obj ((pull l E g).obj (DerivedCategory.Q.obj X)) ⟶
+    (coefficientSequenceDerivedEvaluation l E T n).obj ((pull l E g).obj
+      (DerivedCategory.Q.obj X)) ⟶
       DerivedCategory.Q.obj (((coefficientSequenceEvaluation l E T n).mapHomologicalComplex
-        (.up ℤ)).obj (((pullbackTensorSequenceInverse l E g).mapHomologicalComplex (.up ℤ)).obj X)) :=
+        (.up ℤ)).obj (((pullbackTensorSequenceInverse l E g).mapHomologicalComplex
+          (.up ℤ)).obj X)) :=
   (coefficientSequenceDerivedEvaluation l E T n).map
       ((pullbackTensorSequenceInverse l E g).mapDerivedCategoryFactors.hom.app X) ≫
     (coefficientSequenceEvaluation l E T n).mapDerivedCategoryFactors.hom.app _
@@ -423,7 +426,8 @@ private theorem step₃ :
   have h := invOfHomRep (derivedInverseBridge_hom_app_Q l E g PD X) (Iso.inv_hom_id_app _ _)
     (DerivedCategory.Q.mapIso ((NatIso.mapHomologicalComplex (ordinaryInverseBridge l E g P)
       (.up ℤ)).app X)).hom_inv_id
-  refine twoFunctorStep (PT.evaluation n) (integralExceptionalProRealization l E T n).mapDerivedCategory
+  refine twoFunctorStep (PT.evaluation n)
+    (integralExceptionalProRealization l E T n).mapDerivedCategory
     (b' := DerivedCategory.Q.map (mapOfFactors (PT.evaluationFactors n)
       ((NatIso.mapHomologicalComplex (ordinaryInverseBridge l E g P) (.up ℤ)).inv.app X))) h ?_ ?_
   · exact (PT.evaluationFactors n).hom.naturality _

@@ -147,7 +147,8 @@ private theorem ordinaryEvaluation_inv_counit (n : ℕ) (N : coefficientSequence
         ((pullbackTensorSequenceDirect l E g).obj N)) ≫
       (pullbackTensorSequenceInverseEvaluation l E g n).hom.app
         ((pullbackTensorSequenceDirect l E g).obj N) ≫
-      (coefficientSequenceEvaluation l E T n).map ((pullbackTensorSequenceAdjunction l E g).counit.app N) =
+      (coefficientSequenceEvaluation l E T n).map
+        ((pullbackTensorSequenceAdjunction l E g).counit.app N) =
     (sfIntrinsicPullback (finiteCoefficientRing l E (n + 1)) g).map
         ((pullbackTensorSequenceDirectEvaluation l E g n).hom.app N) ≫
       (sfIntrinsicConstantModuleAdjunction g (finiteCoefficientRing l E (n + 1))).counit.app
@@ -173,7 +174,8 @@ private theorem ordinaryEvaluation_inv_counit (n : ℕ) (N : coefficientSequence
     erw [CategoryTheory.Functor.map_id, Category.id_comp]
     rfl
   rw [key, Adjunction.homEquiv_counit]
-  have hn : (pullbackTensorLevelIntrinsic l E g n).inv.app ((coefficientSequenceEvaluation l E S n).obj
+  have hn : (pullbackTensorLevelIntrinsic l E g n).inv.app
+    ((coefficientSequenceEvaluation l E S n).obj
         ((pullbackTensorSequenceDirect l E g).obj N)) ≫
       (coefficientProEtaleModulePullback.{u, u} g
         (CommRingCat.of (ULift.{u + 1} (finiteCoefficientRing l E (n + 1))))).map
@@ -204,7 +206,8 @@ theorem ordinaryInverseBridge_hom_counit (N : coefficientSequenceModules l E T) 
 
 /-- The inverse of the pro-étale level realization of the evaluation comparison. -/
 def inverseLevelOrdinaryInv (n : ℕ) :
-    coefficientSequenceEvaluation l E S n ⋙ sfIntrinsicPullback (finiteCoefficientRing l E (n + 1)) g ⟶
+    coefficientSequenceEvaluation l E S n ⋙ sfIntrinsicPullback (finiteCoefficientRing l E
+      (n + 1)) g ⟶
       pullbackTensorSequenceInverse l E g ⋙ coefficientSequenceEvaluation l E T n :=
   let τ₁ : coefficientSequenceEvaluation l E S n ⋙
         (sfIntrinsicModuleEquivalence S (Padic.coefficientExtensionRing l E (n + 1))).inverse ⋙
@@ -242,7 +245,8 @@ def inverseLevelOrdinaryInv (n : ℕ) :
 private theorem inverseLevel_fixed_counit (n : ℕ) (N : coefficientSequenceModules l E T) :
     (ProEtale.upperStar (ModuleCat.{u + 1}
         (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) g).map
-        ((integralExceptionalLevelFixed l E S n).inv.app ((coefficientSequenceEvaluation l E S n).obj
+        ((integralExceptionalLevelFixed l E S n).inv.app
+          ((coefficientSequenceEvaluation l E S n).obj
           ((pullbackTensorSequenceDirect l E g).obj N))) ≫
       (integralExceptionalProInverse l E g P n).hom.app _ ≫
       (integralExceptionalProRealization l E T n).map ((P.inverseEvaluation n).inv.app
@@ -269,14 +273,16 @@ private theorem inverseLevel_fixed_counit (n : ℕ) (N : coefficientSequenceModu
         (levelCounit l E g P n ((coefficientSequenceEvaluation l E T n).obj N)) ≫
       (integralExceptionalLevelFixed l E T n).hom.app _ := by
   have h₁ := (integralExceptionalLevelFixed l E T n).hom.naturality
-    ((coefficientSequenceEvaluation l E T n).map ((pullbackTensorSequenceAdjunction l E g).counit.app N))
+    ((coefficientSequenceEvaluation l E T n).map
+      ((pullbackTensorSequenceAdjunction l E g).counit.app N))
   have h₂ : (coefficientEvaluation.{u + 1, u, u + 1} (J := Scheme.ProEt.topology T)
       (O := integralExceptionalIntegers l E) (ell := integralExceptionalUniformizer l E) n).map
         ((ordinaryInverseBridge l E g P).hom.app ((pullbackTensorSequenceDirect l E g).obj N)) ≫
       (integralExceptionalLevel l E T n).map ((coefficientSequenceEvaluation l E T n).map
         ((pullbackTensorSequenceAdjunction l E g).counit.app N)) =
       (P.inverseEvaluation n).hom.app
-          ((integralExceptionalCoordinates l E S).obj ((pullbackTensorSequenceDirect l E g).obj N)) ≫
+          ((integralExceptionalCoordinates l E S).obj
+            ((pullbackTensorSequenceDirect l E g).obj N)) ≫
         (P.lift n).modules.map ((integralExceptionalLevel l E S n).map
           ((pullbackTensorSequenceDirectEvaluation l E g n).hom.app N)) ≫
         levelCounit l E g P n ((coefficientSequenceEvaluation l E T n).obj N) := by
@@ -286,7 +292,8 @@ private theorem inverseLevel_fixed_counit (n : ℕ) (N : coefficientSequenceModu
     rw [Functor.map_comp] at hb
     exact hb
   have h₄ := (integralExceptionalProInverse l E g P n).hom.naturality
-    ((integralExceptionalLevel l E S n).map ((pullbackTensorSequenceDirectEvaluation l E g n).hom.app N))
+    ((integralExceptionalLevel l E S n).map
+      ((pullbackTensorSequenceDirectEvaluation l E g n).hom.app N))
   have h₅ := (integralExceptionalLevelFixed l E S n).inv.naturality
     ((pullbackTensorSequenceDirectEvaluation l E g n).hom.app N)
   dsimp only [Functor.comp_map, Functor.comp_obj, Functor.id_obj] at h₁ h₄ h₅
@@ -297,16 +304,19 @@ private theorem inverseLevel_fixed_counit (n : ℕ) (N : coefficientSequenceModu
 
 private theorem inverseLevelOrdinaryInv_counit (n : ℕ) (N : coefficientSequenceModules l E T) :
     (inverseLevelOrdinaryInv l E g P n).app ((pullbackTensorSequenceDirect l E g).obj N) ≫
-      (coefficientSequenceEvaluation l E T n).map ((pullbackTensorSequenceAdjunction l E g).counit.app N) =
+      (coefficientSequenceEvaluation l E T n).map
+        ((pullbackTensorSequenceAdjunction l E g).counit.app N) =
     (sfIntrinsicPullback (finiteCoefficientRing l E (n + 1)) g).map
         ((pullbackTensorSequenceDirectEvaluation l E g n).hom.app N) ≫
       (sfIntrinsicConstantModuleAdjunction g (finiteCoefficientRing l E (n + 1))).counit.app
         ((coefficientSequenceEvaluation l E T n).obj N) := by
   have hc := (sfIntrinsicModuleEquivalence T
     (Padic.coefficientExtensionRing l E (n + 1))).counit.naturality
-      ((coefficientSequenceEvaluation l E T n).map ((pullbackTensorSequenceAdjunction l E g).counit.app N))
+      ((coefficientSequenceEvaluation l E T n).map
+        ((pullbackTensorSequenceAdjunction l E g).counit.app N))
   have hf := congrArg (sfIntrinsicModuleEquivalence T
-    (Padic.coefficientExtensionRing l E (n + 1))).functor.map (inverseLevel_fixed_counit l E g P n N)
+    (Padic.coefficientExtensionRing l E (n + 1))).functor.map
+      (inverseLevel_fixed_counit l E g P n N)
   have hk := levelCounit_counit l E g P n ((coefficientSequenceEvaluation l E T n).obj N)
   dsimp only [Functor.comp_map, Functor.id_map, Functor.comp_obj, Functor.id_obj] at hc
   simp only [Functor.map_comp] at hf hk

@@ -76,7 +76,8 @@ private def canUpS :=
         (PS.evaluationFactors n).hom.app _) ≫
       (integralExceptionalProRealization l E S n).mapDerivedCategoryFactors.hom.app _) ≫
     (ProEtale.upperStar (ModuleCat.{u + 1}
-      (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) g).mapDerivedCategoryFactors.hom.app
+      (ULift.{u + 1} (Padic.coefficientExtensionRing l E
+        (n + 1)))) g).mapDerivedCategoryFactors.hom.app
         _
 
 private theorem step₅ :
@@ -114,7 +115,8 @@ private def canUpFixS :=
       (sfIntrinsicModuleEquivalence S
         (Padic.coefficientExtensionRing l E (n + 1))).inverse.mapDerivedCategoryFactors.hom.app _) ≫
     (ProEtale.upperStar (ModuleCat.{u + 1}
-      (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) g).mapDerivedCategoryFactors.hom.app
+      (ULift.{u + 1} (Padic.coefficientExtensionRing l E
+        (n + 1)))) g).mapDerivedCategoryFactors.hom.app
         _
 
 private theorem step₆ :
@@ -129,7 +131,8 @@ private theorem step₆ :
             (.up ℤ)).obj X))) :=
   repOuter _ (coordinatesFixed_hom_app_Q l E S PS n X)
     ((ProEtale.upperStar (ModuleCat.{u + 1}
-      (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) g).mapDerivedCategoryFactors.hom.naturality
+      (ULift.{u + 1} (Padic.coefficientExtensionRing l E
+        (n + 1)))) g).mapDerivedCategoryFactors.hom.naturality
         _) rfl rfl
 
 /-- The representative of `ι_T` applied to the pullback of the fixed realization. -/
@@ -147,17 +150,20 @@ private def canPullIota :=
         ((sfIntrinsicDerivedEquivalence S (Padic.coefficientExtensionRing l E (n + 1))).inverse.map
           ((coefficientSequenceEvaluation l E S n).mapDerivedCategoryFactors.hom.app X) ≫
         (sfIntrinsicModuleEquivalence S
-          (Padic.coefficientExtensionRing l E (n + 1))).inverse.mapDerivedCategoryFactors.hom.app _) ≫
+          (Padic.coefficientExtensionRing l E
+            (n + 1))).inverse.mapDerivedCategoryFactors.hom.app _) ≫
       (sfIntrinsicModuleEquivalence S
         (Padic.coefficientExtensionRing l E (n + 1))).functor.mapDerivedCategoryFactors.hom.app _) ≫
-    (sfIntrinsicPullback (Padic.coefficientExtensionRing l E (n + 1)) g).mapDerivedCategoryFactors.hom.app
+    (sfIntrinsicPullback (Padic.coefficientExtensionRing l E
+      (n + 1)) g).mapDerivedCategoryFactors.hom.app
       _
 
 /-- The representative of the intrinsic pullback of the evaluation. -/
 private def canEnd :=
   (sfIntrinsicPullback (Padic.coefficientExtensionRing l E (n + 1)) g).mapDerivedCategory.map
       ((coefficientSequenceEvaluation l E S n).mapDerivedCategoryFactors.hom.app X) ≫
-    (sfIntrinsicPullback (Padic.coefficientExtensionRing l E (n + 1)) g).mapDerivedCategoryFactors.hom.app
+    (sfIntrinsicPullback (Padic.coefficientExtensionRing l E
+      (n + 1)) g).mapDerivedCategoryFactors.hom.app
       _
 
 private theorem step₈ :
@@ -179,7 +185,8 @@ private theorem step₈ :
 
 private theorem step₉ :
     (finiteDerivedPullback l E n g).map
-        ((sfIntrinsicDerivedEquivalence S (Padic.coefficientExtensionRing l E (n + 1))).counitIso.hom.app
+        ((sfIntrinsicDerivedEquivalence S (Padic.coefficientExtensionRing l E
+          (n + 1))).counitIso.hom.app
           ((coefficientSequenceDerivedEvaluation l E S n).obj (DerivedCategory.Q.obj X))) ≫
       canEnd l E g n X =
     canPullIota l E g n X ≫ DerivedCategory.Q.map
@@ -276,15 +283,20 @@ theorem derivedInverseLevelNat_eq :
     (step₆ l E g n X) (step₅ l E g PD n X) (step₄ l E g PD n X) (step₃ l E g PD n X)
     (step₂ l E g n X)
     ((sfIntrinsicModuleEquivalence T
-      (Padic.coefficientExtensionRing l E (n + 1))).functor.mapDerivedCategoryFactors.hom.naturality _)
+      (Padic.coefficientExtensionRing l E
+        (n + 1))).functor.mapDerivedCategoryFactors.hom.naturality _)
     ((sfIntrinsicModuleEquivalence T
-      (Padic.coefficientExtensionRing l E (n + 1))).functor.mapDerivedCategoryFactors.hom.naturality _)
+      (Padic.coefficientExtensionRing l E
+        (n + 1))).functor.mapDerivedCategoryFactors.hom.naturality _)
     ((sfIntrinsicModuleEquivalence T
-      (Padic.coefficientExtensionRing l E (n + 1))).functor.mapDerivedCategoryFactors.hom.naturality _)
+      (Padic.coefficientExtensionRing l E
+        (n + 1))).functor.mapDerivedCategoryFactors.hom.naturality _)
     ((sfIntrinsicModuleEquivalence T
-      (Padic.coefficientExtensionRing l E (n + 1))).functor.mapDerivedCategoryFactors.hom.naturality _)
+      (Padic.coefficientExtensionRing l E
+        (n + 1))).functor.mapDerivedCategoryFactors.hom.naturality _)
     ((sfIntrinsicModuleEquivalence T
-      (Padic.coefficientExtensionRing l E (n + 1))).functor.mapDerivedCategoryFactors.hom.naturality _)
+      (Padic.coefficientExtensionRing l E
+        (n + 1))).functor.mapDerivedCategoryFactors.hom.naturality _)
     rfl (step₁ l E g n X)).trans ?_
   rw [lhs_rep]
   refine congrArg (canEvT l E g n X ≫ ·) ?_

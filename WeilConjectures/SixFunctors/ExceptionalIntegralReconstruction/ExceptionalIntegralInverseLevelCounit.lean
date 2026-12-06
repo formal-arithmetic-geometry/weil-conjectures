@@ -140,7 +140,8 @@ private theorem levelFixed_hom_app_functor (W : Scheme.{u}) (n : ℕ)
         ((sfIntrinsicModuleEquivalence W (Padic.coefficientExtensionRing l E (n + 1))).functor.obj
           M) =
       (integralExceptionalFixedUnit l E W n).hom.app M ≫
-        (sfIntrinsicModuleEquivalence W (Padic.coefficientExtensionRing l E (n + 1))).unit.app M := by
+        (sfIntrinsicModuleEquivalence W (Padic.coefficientExtensionRing l E
+          (n + 1))).unit.app M := by
   have h : (integralExceptionalLevelFixed l E W n).hom.app
       ((sfIntrinsicModuleEquivalence W (Padic.coefficientExtensionRing l E (n + 1))).functor.obj
         M) ≫ (sfIntrinsicModuleEquivalence W
@@ -292,7 +293,8 @@ private theorem levelDirectGamma_key_naturality (n : ℕ) {V V' : normalizedDVRM
       (proEtaleConstantModuleDirectImage g (Padic.coefficientExtensionRing l E (n + 1))).map h =
     (proEtaleConstantModuleDirectImage g (Padic.coefficientExtensionRing l E (n + 1))).map h ≫
       (sfIntrinsicModuleEquivalence S (Padic.coefficientExtensionRing l E (n + 1))).counitInv.app
-        ((proEtaleConstantModuleDirectImage g (Padic.coefficientExtensionRing l E (n + 1))).obj V') ≫
+        ((proEtaleConstantModuleDirectImage g (Padic.coefficientExtensionRing l E
+          (n + 1))).obj V') ≫
       (sfIntrinsicModuleEquivalence S (Padic.coefficientExtensionRing l E (n + 1))).functor.map
         (levelDirectGamma l E g P n V') ≫
       (sfIntrinsicDirectImageComparison g (Padic.coefficientExtensionRing l E (n + 1))).inv.app

@@ -117,7 +117,8 @@ private theorem fixedChase {C : Type*} [Category C] {A₀ A₁ A₂ A₃ A₄ B 
     {i₁ : A₀ ⟶ A₁} {i₂ : A₁ ⟶ A₂} {i₃ : A₂ ⟶ A₃} {b : A₃ ⟶ B} {c : A₀ ⟶ A₄} {d : A₄ ⟶ B}
     {e : B ⟶ B'} {Bp : C} {p : A₄ ⟶ Bp} {q : Bp ⟶ B'} {r : B' ⟶ R} {Rs : C} {s : Bp ⟶ Rs}
     {t : Rs ⟶ R} {w : R ⟶ U} {Ux : C} {x : Rs ⟶ Ux} {z : Ux ⟶ U} {z' : U ⟶ U'} {v : U' ⟶ V}
-    {m : Ux ⟶ V} {a : A₀ ⟶ A₃} (ha : i₁ ≫ i₂ ≫ i₃ = a) (h₁ : a ≫ b = c ≫ d) (h₂ : d ≫ e = p ≫ q) (h₃ : q ≫ r = s ≫ t)
+    {m : Ux ⟶ V} {a : A₀ ⟶ A₃} (ha : i₁ ≫ i₂ ≫ i₃ = a) (h₁ : a ≫ b = c ≫ d) (h₂ : d ≫ e = p ≫ q)
+      (h₃ : q ≫ r = s ≫ t)
     (h₄ : t ≫ w = x ≫ z) (h₅ : z ≫ z' ≫ v = m) :
     i₁ ≫ i₂ ≫ i₃ ≫ b ≫ e ≫ r ≫ w ≫ z' ≫ v = c ≫ p ≫ s ≫ x ≫ m := by
   rw [reassoc_of% ha, reassoc_of% h₁, reassoc_of% h₂, reassoc_of% h₃, reassoc_of% h₄, h₅]
@@ -128,7 +129,8 @@ theorem derivedInverseLevelFixed_eq (n : ℕ)
       (integralExceptionalIntegers l E) (integralExceptionalUniformizer l E))) :
     (derivedInverseLevelFixed l E g PD n N).hom =
       (derivedInverseLevelFixedNat l E g PD n).app ((coordinates l E S).inverse.obj N) := by
-  simp only [derivedInverseLevelFixed, derivedInverseCoordinates, integralExceptionalCoordinatesInvFixed,
+  simp only [derivedInverseLevelFixed, derivedInverseCoordinates,
+    integralExceptionalCoordinatesInvFixed,
     Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom, Functor.mapIso_inv, Iso.app_hom, Iso.app_inv,
     Iso.trans_inv, Iso.symm_inv, Functor.map_comp, Category.assoc, derivedInverseLevelFixedNat,
     NatTrans.comp_app, Functor.whiskerLeft_app, Functor.whiskerRight_app]
@@ -144,7 +146,8 @@ theorem derivedInverseLevelFixed_eq (n : ℕ)
       (sfIntrinsicDerivedEquivalence T (Padic.coefficientExtensionRing l E (n + 1))).inverse.map
         ((coefficientSequenceDerivedEvaluation l E T n).map φ) :=
     integralExceptionalCoordinatesFixed_naturality l E T PT φ n
-  have h₁ : (sfIntrinsicDerivedEquivalence T (Padic.coefficientExtensionRing l E (n + 1))).inverse.map
+  have h₁ : (sfIntrinsicDerivedEquivalence T (Padic.coefficientExtensionRing l E
+    (n + 1))).inverse.map
       ((coefficientSequenceDerivedEvaluation l E T n).map φ) ≫
       (integralExceptionalCoordinatesFixed l E T PT
         ((coordinates l E T).inverse.obj (PD.system.inverse.obj N)) n).inv =
@@ -164,7 +167,8 @@ theorem derivedInverseLevelFixed_eq (n : ℕ)
       ← Functor.map_comp]
     congr 2
     simp [φ]
-  have ha : (sfIntrinsicDerivedEquivalence T (Padic.coefficientExtensionRing l E (n + 1))).inverse.map
+  have ha : (sfIntrinsicDerivedEquivalence T (Padic.coefficientExtensionRing l E
+    (n + 1))).inverse.map
         ((coefficientSequenceDerivedEvaluation l E T n).map
           ((coordinates l E T).unitIso.hom.app ((pull l E g).obj M))) ≫
       (sfIntrinsicDerivedEquivalence T (Padic.coefficientExtensionRing l E (n + 1))).inverse.map
