@@ -13,6 +13,8 @@ public import WeilConjectures.AlgebraicGeometry.ProEtaleRootsOfUnityInverseImage
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.RestrictScalars
 import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Completed.DiagonalCompletedClassPullbackTowerClass
 import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Completed.DiagonalRootTowerExtAlgebra
+import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Completed.DiagonalFiniteCartierPullbackNormalization
+import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.RestrictScalarsUnit
 import all WeilConjectures.AlgebraicGeometry.DiagonalTrace.DiagonalFiniteCartierEndomorphismDetection
 
 /-! # Naturality of the finite Cartier classes of the diagonal
@@ -43,6 +45,7 @@ open CategoryTheory CategoryTheory.Abelian CategoryTheory.Limits Opposite
 namespace AlgebraicGeometry.ProEtale.DiagonalCoefficients
 
 open DiagonalTrace
+
 
 
 variable (l : ℕ) [Fact l.Prime]
@@ -164,6 +167,17 @@ theorem diagonalFiniteCartierClass_pullback {Y Y' : Scheme.{u}} (g : Y' ⟶ Y)
     (upperStarRestrictScalarsIso (diagonalResidueProjection.{u} l n) (baseW g)) _ _ _ _
     (diagonalCanonicalClass_pullback l g geometry hY hY' n)
 
+/-- Forgetting the scalars of a restriction of finite scalars to `ℤ_ℓ` is forgetting the finite
+scalars. -/
+theorem diagonalForget_map_restrictScalars_map (n : ℕ) {W : Scheme.{u}}
+    {M M' : Sheaf (Scheme.ProEt.topology W) (ModuleCat.{u + 1} (diagonalResidue.{u} l n))}
+    (k : M ⟶ M') :
+    (diagonalForget l W).map
+      ((Sheaf.restrictScalars (Scheme.ProEt.topology W)
+        (diagonalResidueProjection.{u} l n)).map k) =
+      (cartierForget (diagonalResidue.{u} l n) W).map k :=
+  rfl
+
 /-- The comparison of the supported finite constants preserves the integral generator: its
 adjoint transpose, after the generator on `W`, is the adjoint transpose of the integral source
 pullback followed by the generator on `W'`. -/
@@ -177,7 +191,9 @@ theorem diagonalFiniteSourcePullback_generator {Y Y' : Scheme.{u}} (g : Y' ⟶ Y
           (diagonalBoundarySource (baseW g) (baseP g) ⟨geometry.diagonal_square.symm⟩) ≫
         (lowerStar Ab.{u + 1} (baseW g)).map
           (cartierProIntegralGenerator (diagonalResidue.{u} l n) (diagonalImmersion Y')) := by
-  sorry
+  unfold diagonalFiniteSourcePullback diagonalFiniteToPadic
+  rw [homEquiv_upperStarRestrictScalarsIso_hom_app_comp, diagonalForget_map_restrictScalars_map]
+  exact geoCartierExchange_diagonal_generator (diagonalResidue.{u} l n) g geometry
 
 /-- The comparison of the finite Tate lines preserves the roots of unity: its adjoint
 transpose, after the roots of unity on `W`, is the direct-image map of the roots of unity
@@ -197,6 +213,11 @@ theorem diagonalFiniteLinePullback_root {Y Y' : Scheme.{u}} (g : Y' ⟶ Y)
           (cartierProRootMap (diagonalResidue.{u} l n) (l ^ (n + 1))
             (cartierResidue_cast l (n + 1)) (diagonalSurface Y')
             (pow_pos (Fact.out : l.Prime).pos _) (diagonalSurface_power_unit l Y' hY' n)) := by
-  sorry
+  unfold diagonalFiniteLinePullback diagonalFiniteToPadic
+  rw [Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom,
+    homEquiv_upperStarRestrictScalarsIso_hom_app_comp, diagonalForget_map_restrictScalars_map]
+  exact geoCartierLinePullback_root (diagonalResidue.{u} l n) (l ^ (n + 1))
+    (pow_pos (Fact.out : l.Prime).pos _) (cartierResidue_cast l (n + 1)) t (baseW g)
+    (diagonalSurface_power_unit l Y hY n) (diagonalSurface_power_unit l Y' hY' n)
 
 end AlgebraicGeometry.ProEtale.DiagonalCoefficients
