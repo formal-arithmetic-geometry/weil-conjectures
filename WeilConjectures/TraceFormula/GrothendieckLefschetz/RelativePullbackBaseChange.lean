@@ -176,10 +176,9 @@ variable {X X'a X'b X'ab : Scheme.{u}} {ra : X ⟶ X'a} {t : X'a ⟶ X'ab} {q : 
   {pb : X'b ⟶ X} {pa : X'a ⟶ X} {rb : X ⟶ X'b}
 
 omit [Finite Λ] in
-/-- The coherence of the composition isomorphisms of the derived pullbacks behind the
-composition law of the Frobenius comparisons: for a commutative square `pa ≫ rb = t ≫ q` and
-`aX = ra ≫ pa`, `bX = rb ≫ pb`, `abX = aX ≫ bX`, the two identifications of
-`Lra^* Lt^* Lq^* Lpb^*` with `L(abX)^*` agree. -/
+/-- The coherence of the composition isomorphisms of the derived pullbacks: for a commutative
+square `pa ≫ rb = t ≫ q` and `aX = ra ≫ pa`, `bX = rb ≫ pb`, `abX = aX ≫ bX`, the two
+identifications of `Lra^* Lt^* Lq^* Lpb^*` with `L(abX)^*` agree. -/
 lemma leftDerivedUpperStarComp_inv_app_relativeFrobenius {aX bX abX : X ⟶ X}
     (w : CommSq pa t rb q) (haX : aX = ra ≫ pa) (hbX : bX = rb ≫ pb) (hX : abX = aX ≫ bX)
     (h₁ : abX = (ra ≫ t) ≫ q ≫ pb)
@@ -403,10 +402,9 @@ variable {s X X' Y : Scheme.{u}} {p : X' ⟶ X} {f' : X' ⟶ Y} {f : X ⟶ Y} {�
   [HasCompactification (f' ≫ ΦY ≫ aY)] [QuasiCompact (f' ≫ ΦY ≫ aY)]
   [HasCompactification (ΦY ≫ aY)] [QuasiCompact (ΦY ≫ aY)]
 
-/-- The coherence of the composition isomorphisms of the lower shriek behind
-`AlgebraicGeometry.Etale.lowerShriekPullback_app_comp_map_rightDerivedLowerShriekBaseChangeMap_app`:
-for `p ≫ f = f' ≫ Φ_Y` and `Φ_Y ≫ a_Y = a_Y`, the two identifications of
-`Ra_{Y!} Rf_! Rp_!` with `R(p ≫ f ≫ a_Y)_!` agree. -/
+/-- The coherence of the composition isomorphisms of the lower shriek: for `p ≫ f = f' ≫ Φ_Y` and
+`Φ_Y ≫ a_Y = a_Y`, the two identifications of `Ra_{Y!} Rf_! Rp_!` with `R(p ≫ f ≫ a_Y)_!`
+agree. -/
 lemma rightDerivedLowerShriekCompIso_inv_app_frobenius [HasCompactification p] [QuasiCompact p]
     [HasCompactification ΦY] [QuasiCompact ΦY] (w : p ≫ f = f' ≫ ΦY) (hY : ΦY ≫ aY = aY)
     (hf' : f' ≫ aY = p ≫ f ≫ aY)

@@ -639,8 +639,7 @@ example (k : ℕ) : lowerShriekFrobeniusComparisonIterate Λ ΦX ΦY hf k =
 
 /-- The *pushforward* `ψ' = Rf_! ψ ∘ θ_{f,1} : LΦ_Y^* Rf_! K ⟶ Rf_! K` of a correspondence
 `ψ : LΦ_X^* K ⟶ K` along `f`, for the Frobenius comparison `θ_{f,1}` of the relative Frobenius
-`r_1 = (f, Φ_X) : X ⟶ Y ×_{Φ_Y, Y, f} X`, read through `Φ^1 = Φ`. The correspondence `ψ` need
-not be invertible. -/
+`r_1 = (f, Φ_X) : X ⟶ Y ×_{Φ_Y, Y, f} X`, read through `Φ^1 = Φ`. -/
 noncomputable def lowerShriekFrobeniusCorrespondence
     {K : _root_.DerivedCategory (Sheaf X.left.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
     (ψ : L((ΦX.left)^*[ModuleCat.{u + 1} Λ]).obj K ⟶ K) :
