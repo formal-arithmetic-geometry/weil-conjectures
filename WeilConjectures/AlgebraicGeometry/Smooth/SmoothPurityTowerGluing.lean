@@ -261,14 +261,14 @@ theorem hasRepresentingPair_of_cover (b : SpTowerShriek.Base l E)
     (shiftFunctor (spDerivedCoefficientTowers l E T (q.abelian T)) (1 : ℤ))
   refine iso e₂.symm
     (Functor.bijective_map_comp_of_distTriang G ε Δ hΔ
-      (iso e₀ (hεU N₀ h₀))
+      (iso e₀ (hεU N₀ h₀)).1
       (iso e₁
         (Functor.bijective_map_comp_biprod G ε (hεU N₁ h₁) (hεV N₂ h₂)))
       (iso ((shiftFunctor _ (1 : ℤ)).mapIso e₀)
         (shiftU N₀ h₀))
       (iso
         ((shiftFunctor _ (1 : ℤ)).mapIso e₁ ≪≫ (shiftFunctor _ (1 : ℤ)).mapBiprod _ _)
-        (Functor.bijective_map_comp_biprod G ε (shiftU N₁ h₁) (shiftV N₂ h₂))))
+        (Functor.bijective_map_comp_biprod G ε (shiftU N₁ h₁) (shiftV N₂ h₂)).2))
 
 /-- **Representing pairs on étale charts.** Let `f : X ⟶ Y` be a smooth morphism of separated
 schemes of finite type over a field `k` in which `ℓ` is invertible, with a compactification

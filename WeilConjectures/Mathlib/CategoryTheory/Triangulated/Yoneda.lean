@@ -14,7 +14,8 @@ For a functor `F : C ⥤ D`, an object `H : C` and a morphism `ε : F.obj H ⟶ 
 maps `β ↦ F.map β ≫ ε` from `X ⟶ H` to `F.obj X ⟶ K`. We show that the objects `X` on which
 they are bijective are closed under binary biproducts when `F` is additive,
 and, when `F` is triangulated, under the third vertex of a distinguished triangle whose first two
-vertices and their shifts have this property (a five lemma).
+vertices and their shifts have this property (a five lemma, where injectivity on the first vertex
+and surjectivity on the shift of the second suffice).
 
 ## Main statements
 
@@ -64,56 +65,56 @@ variable {C D : Type*} [Category* C] [Category* D] [HasZeroObject C] [HasZeroObj
   [Pretriangulated C] [Pretriangulated D]
 
 /-- **Five lemma for representing pairs.** Let `F` be a triangulated functor, `ε : F H ⟶ K` and
-`T` a distinguished triangle. If `β ↦ F(β) ≫ ε` is bijective on morphisms from `T.obj₁`,
-`T.obj₂`, `T.obj₁⟦1⟧` and `T.obj₂⟦1⟧` to `H`, then it is bijective on morphisms from
-`T.obj₃` to `H`. -/
+`T` a distinguished triangle. If `β ↦ F(β) ≫ ε` is injective on morphisms from `T.obj₁`,
+bijective on morphisms from `T.obj₂` and `T.obj₁⟦1⟧` and surjective on morphisms from
+`T.obj₂⟦1⟧` to `H`, then it is bijective on morphisms from `T.obj₃` to `H`. -/
 theorem bijective_map_comp_of_distTriang (F : C ⥤ D) [F.CommShift ℤ] [F.IsTriangulated]
     {H : C} {K : D} (ε : F.obj H ⟶ K) (T : Triangle C) (hT : T ∈ distTriang C)
-    (h₁ : Function.Bijective fun β : T.obj₁ ⟶ H ↦ F.map β ≫ ε)
+    (h₁ : Function.Injective fun β : T.obj₁ ⟶ H ↦ F.map β ≫ ε)
     (h₂ : Function.Bijective fun β : T.obj₂ ⟶ H ↦ F.map β ≫ ε)
     (h₁' : Function.Bijective fun β : T.obj₁⟦(1 : ℤ)⟧ ⟶ H ↦ F.map β ≫ ε)
-    (h₂' : Function.Bijective fun β : T.obj₂⟦(1 : ℤ)⟧ ⟶ H ↦ F.map β ≫ ε) :
+    (h₂' : Function.Surjective fun β : T.obj₂⟦(1 : ℤ)⟧ ⟶ H ↦ F.map β ≫ ε) :
     Function.Bijective fun β : T.obj₃ ⟶ H ↦ F.map β ≫ ε := by
-  have hT' : Triangle.mk (F.map T.mor₂) (F.map T.mor₃)
-      (F.map (-T.mor₁⟦(1 : ℤ)⟧') ≫ (F.commShiftIso (1 : ℤ)).hom.app T.obj₂) ∈ distTriang D :=
-    F.map_distinguished _ (rot_of_distTriang _ hT)
-  refine ⟨fun β₁ β₂ hβ ↦ ?_, fun φ ↦ ?_⟩
-  · replace hβ : F.map β₁ ≫ ε = F.map β₂ ≫ ε := hβ
-    rw [← sub_eq_zero]
-    have hβ0 : F.map (β₁ - β₂) ≫ ε = 0 := by
-      rw [F.map_sub, Preadditive.sub_comp, hβ, sub_self]
-    have h20 : F.map (T.mor₂ ≫ (β₁ - β₂)) ≫ ε = F.map 0 ≫ ε := by
-      rw [F.map_comp, Category.assoc, hβ0, F.map_zero, Limits.zero_comp, Limits.comp_zero]
-    obtain ⟨a, ha⟩ := Triangle.yoneda_exact₃ T hT (β₁ - β₂) (h₂.1 h20)
-    obtain ⟨γ, hγ⟩ := Triangle.yoneda_exact₃ _ hT' (F.map a ≫ ε) (by
-      change F.map T.mor₃ ≫ F.map a ≫ ε = 0
-      rw [← Category.assoc, ← F.map_comp, ← ha, hβ0])
-    replace hγ : F.map a ≫ ε =
-        (F.map (-T.mor₁⟦(1 : ℤ)⟧') ≫ (F.commShiftIso (1 : ℤ)).hom.app T.obj₂) ≫ γ := hγ
-    obtain ⟨b, hb⟩ := h₂'.2 ((F.commShiftIso (1 : ℤ)).hom.app T.obj₂ ≫ γ)
-    replace hb : F.map b ≫ ε = (F.commShiftIso (1 : ℤ)).hom.app T.obj₂ ≫ γ := hb
-    have hab : a = (-T.mor₁⟦(1 : ℤ)⟧') ≫ b := h₁'.1 (by
-      change F.map a ≫ ε = F.map ((-T.mor₁⟦(1 : ℤ)⟧') ≫ b) ≫ ε
-      rw [hγ, F.map_comp, Category.assoc, Category.assoc, hb])
-    rw [ha, hab, Preadditive.neg_comp, Preadditive.comp_neg, ← Category.assoc,
-      comp_distTriang_mor_zero₃₁ _ hT, Limits.zero_comp, neg_zero]
-  · obtain ⟨c, hc⟩ := h₂.2 (F.map T.mor₂ ≫ φ)
-    replace hc : F.map c ≫ ε = F.map T.mor₂ ≫ φ := hc
-    have hc0 : T.mor₁ ≫ c = 0 := h₁.1 (by
-      change F.map (T.mor₁ ≫ c) ≫ ε = F.map 0 ≫ ε
-      rw [F.map_comp, Category.assoc, hc, ← Category.assoc, ← F.map_comp,
-        comp_distTriang_mor_zero₁₂ _ hT, F.map_zero, Limits.zero_comp, F.map_zero,
-        Limits.zero_comp])
-    obtain ⟨b', hb'⟩ := Triangle.yoneda_exact₂ T hT c hc0
-    obtain ⟨ψ, hψ⟩ := Triangle.yoneda_exact₂ _ hT' (φ - F.map b' ≫ ε) (by
-      change F.map T.mor₂ ≫ (φ - F.map b' ≫ ε) = 0
-      rw [Preadditive.comp_sub, ← hc, hb', F.map_comp, Category.assoc, sub_self])
-    replace hψ : φ - F.map b' ≫ ε = F.map T.mor₃ ≫ ψ := hψ
-    obtain ⟨a, ha⟩ := h₁'.2 ψ
-    replace ha : F.map a ≫ ε = ψ := ha
-    refine ⟨b' + T.mor₃ ≫ a, ?_⟩
-    change F.map (b' + T.mor₃ ≫ a) ≫ ε = φ
-    rw [F.map_add, Preadditive.add_comp, F.map_comp, Category.assoc, ha, ← hψ]
-    abel
+  have hF : Triangle.mk (F.map T.mor₁) (F.map T.mor₂)
+      (F.map T.mor₃ ≫ (F.commShiftIso (1 : ℤ)).hom.app T.obj₁) ∈ distTriang D :=
+    F.map_distinguished _ hT
+  refine ⟨fun g₁ g₂ hg ↦ ?_, fun y ↦ ?_⟩
+  · rw [← sub_eq_zero]
+    have h0 : F.map (g₁ - g₂) ≫ ε = 0 := by
+      rw [Functor.map_sub, Preadditive.sub_comp, sub_eq_zero]
+      exact hg
+    generalize g₁ - g₂ = g at h0 ⊢
+    obtain ⟨g', rfl⟩ := Triangle.yoneda_exact₃ _ hT g (h₂.1 (by simp [h0]))
+    have hF' : Triangle.mk (F.map T.mor₂)
+        (F.map T.mor₃ ≫ (F.commShiftIso (1 : ℤ)).hom.app T.obj₁)
+        (-(F.map T.mor₁)⟦(1 : ℤ)⟧') ∈ distTriang D :=
+      rot_of_distTriang _ hF
+    obtain ⟨k₀, hk₀⟩ := Triangle.yoneda_exact₃ _ hF'
+      ((F.commShiftIso (1 : ℤ)).inv.app T.obj₁ ≫ F.map g' ≫ ε) (by simpa using h0)
+    obtain ⟨k, hk⟩ := h₂' ((F.commShiftIso (1 : ℤ)).hom.app T.obj₂ ≫ k₀)
+    obtain rfl : g' = -(T.mor₁⟦(1 : ℤ)⟧' ≫ k) := h₁'.1 (by
+      dsimp only at hk ⊢
+      rw [← Iso.hom_inv_id_app_assoc (F.commShiftIso (1 : ℤ)) T.obj₁ (F.map g' ≫ ε), hk₀,
+        Functor.map_neg, Preadditive.neg_comp, Functor.map_comp, Category.assoc, hk,
+        F.commShiftIso_hom_naturality_assoc]
+      simp)
+    rw [Preadditive.comp_neg, ← Category.assoc, comp_distTriang_mor_zero₃₁ _ hT, zero_comp,
+      neg_zero]
+  · obtain ⟨x, hx⟩ := h₂.2 (F.map T.mor₂ ≫ y)
+    dsimp only at hx
+    obtain ⟨z, rfl⟩ := Triangle.yoneda_exact₂ _ hT x (h₁ (by
+      dsimp only
+      rw [Functor.map_comp, Category.assoc, hx, ← Functor.map_comp_assoc,
+        comp_distTriang_mor_zero₁₂ _ hT]
+      simp))
+    obtain ⟨w, hw⟩ := Triangle.yoneda_exact₃ _ hF (y - F.map z ≫ ε) (by
+      rw [Functor.map_comp, Category.assoc] at hx
+      simp [Preadditive.comp_sub, ← hx])
+    obtain ⟨k, hk⟩ := h₁'.2 ((F.commShiftIso (1 : ℤ)).hom.app T.obj₁ ≫ w)
+    rw [sub_eq_iff_eq_add'] at hw
+    refine ⟨z + T.mor₃ ≫ k, ?_⟩
+    dsimp only at hk ⊢
+    rw [Functor.map_add, Preadditive.add_comp, Functor.map_comp, Category.assoc, hk, hw]
+    simp
 
 end CategoryTheory.Functor
