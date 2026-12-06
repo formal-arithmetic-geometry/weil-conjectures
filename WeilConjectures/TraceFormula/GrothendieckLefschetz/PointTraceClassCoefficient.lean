@@ -5,7 +5,8 @@ Authors: Claude
 -/
 module
 
-public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClassZigzag
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClassKunneth
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClassTransport
 
 /-!
 # The coefficient of the graph correspondence on the point
@@ -100,37 +101,6 @@ variable {Λ : Type (u + 1)} [CommRing Λ] [Finite Λ] {Ω : Type u} [Field Ω]
   {K : _root_.DerivedCategory (Sheaf (𝔰).smallEtaleTopology (ModuleCat.{u + 1} Λ))}
 
 variable [HasInvertibleExponent Λ 𝔰]
-
-/-- **The transport of the coefficient on the point**: the mate of the coefficient `ψ` of the
-graph correspondence `(𝟙, 𝟙)` followed by the external duality isomorphism, transported along
-`Lδ^*` and paired through the inverse of the Künneth–Verdier isomorphism, is `ψ`. -/
-lemma pointGraph_transport (hK : constructibleFiniteTor (ModuleCat.{u + 1} Λ) 𝔰 K)
-    (ψ : L((𝟙 𝔰)^*[ModuleCat.{u + 1} Λ]).obj K ⟶ K) :
-    (ρ_ K).inv ≫
-      ((pointDiagonalUpperStarProjIso p₂𝔰 (pullback.diagonal_snd _) K).inv ⊗ₘ
-        (((pointGraph ψ).mate ≫ ((pointGraph ψ).verdierDualityIso hK).hom) ≫
-          (pointDiagonalUpperShriekIso Λ Ω).hom.app (𝔈 K) :
-            𝟙_ _ ⟶ (𝔏δ).obj
-              ((L((p₁𝔰)^*[ModuleCat.{u + 1} Λ])).obj K ⊗
-                (L((p₂𝔰)^*[ModuleCat.{u + 1} Λ])).obj (𝔇 K)))) ≫
-      μ (𝔏δ) ((L((p₂𝔰)^*[ModuleCat.{u + 1} Λ])).obj K)
-        ((L((p₁𝔰)^*[ModuleCat.{u + 1} Λ])).obj K ⊗ (L((p₂𝔰)^*[ModuleCat.{u + 1} Λ])).obj (𝔇 K)) ≫
-      (𝔏δ).map
-        ((α_ ((L((p₂𝔰)^*[ModuleCat.{u + 1} Λ])).obj K) ((L((p₁𝔰)^*[ModuleCat.{u + 1} Λ])).obj K)
-            ((L((p₂𝔰)^*[ModuleCat.{u + 1} Λ])).obj (𝔇 K))).inv ≫
-          (β_ ((L((p₂𝔰)^*[ModuleCat.{u + 1} Λ])).obj K)
-            ((L((p₁𝔰)^*[ModuleCat.{u + 1} Λ])).obj K)).hom ▷
-              (L((p₂𝔰)^*[ModuleCat.{u + 1} Λ])).obj (𝔇 K) ≫
-          (α_ ((L((p₁𝔰)^*[ModuleCat.{u + 1} Λ])).obj K) ((L((p₂𝔰)^*[ModuleCat.{u + 1} Λ])).obj K)
-            ((L((p₂𝔰)^*[ModuleCat.{u + 1} Λ])).obj (𝔇 K))).hom ≫
-          (L((p₁𝔰)^*[ModuleCat.{u + 1} Λ])).obj K ◁
-            μ (L((p₂𝔰)^*[ModuleCat.{u + 1} Λ])) K (𝔇 K) ≫
-          (L((p₁𝔰)^*[ModuleCat.{u + 1} Λ])).obj K ◁
-            (L((p₂𝔰)^*[ModuleCat.{u + 1} Λ])).map (verdierDualEvaluation Λ (𝟙 𝔰) K) ≫
-          (rightDerivedUpperShriekPullbackFstIso Λ (𝟙 𝔰) (𝟙 𝔰) K).inv) ≫
-      (pointDiagonalUpperShriekFstIso K).hom =
-      (leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) 𝔰).inv.app K ≫ ψ := by
-  sorry
 
 /-- **The twisted zigzag identity on the point**: the mate of the coefficient of the graph
 correspondence `(𝟙, 𝟙)` with coefficient `ψ` on the point followed by the external duality

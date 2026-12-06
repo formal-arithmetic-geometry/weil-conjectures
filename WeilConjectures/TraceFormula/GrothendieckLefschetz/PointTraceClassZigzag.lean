@@ -218,24 +218,6 @@ lemma pointDiagonal_μ_evaluation :
   exact leftDerivedUpperStarCompSectionIso_μ_map _ (X := pullback (𝟙 𝔰) (𝟙 𝔰)) δ𝔰 p₂𝔰
     (pullback.diagonal_snd _) (verdierDualEvaluation Λ (𝟙 𝔰) K)
 
-variable [HasInvertibleExponent Λ 𝔰]
-
-/-- **The exceptional Künneth isomorphism on the point**: the inverse of the exceptional Künneth
-isomorphism `Rp₁^! K ≅ K ⊠ ω_s` (`AlgebraicGeometry.Etale.rightDerivedUpperShriekPullbackFstIso`),
-transported along `Lδ^*` and read through `Lδ^* Rp₁^! ≅ 𝟭` and `Lδ^* Lp_i^* ≅ 𝟭`, is
-`K ⊗ ω_s ≅ K ⊗ Λ_s ≅ K`. -/
-lemma pointDiagonal_μ_rightDerivedUpperShriekPullbackFstIso_inv :
-    μ (𝔏δ) ((L((p₁𝔰)^*[ModuleCat.{u + 1} Λ])).obj K)
-        ((L((p₂𝔰)^*[ModuleCat.{u + 1} Λ])).obj (dualizingComplex Λ (𝟙 𝔰))) ≫
-      (𝔏δ).map
-        (rightDerivedUpperShriekPullbackFstIso Λ (𝟙 𝔰) (𝟙 𝔰) K).inv ≫
-      (pointDiagonalUpperShriekFstIso K).hom =
-      ((pointDiagonalUpperStarProjIso p₁𝔰 (pullback.diagonal_fst _) K).hom ⊗ₘ
-        (pointDiagonalUpperStarProjIso p₂𝔰 (pullback.diagonal_snd _)
-          (dualizingComplex Λ (𝟙 𝔰))).hom) ≫
-        K ◁ (dualizingComplexIdIso Λ 𝔰).hom ≫ (ρ_ K).hom := by
-  sorry
-
 end Transport
 
 
@@ -286,21 +268,6 @@ variable {Λ : Type (u + 1)} [CommRing Λ] [Finite Λ] {Ω : Type u} [Field Ω]
 noncomputable abbrev pointGraph (ψ : L((𝟙 𝔰)^*[ModuleCat.{u + 1} Λ]).obj K ⟶ K) :
     CohomologicalCorrespondence Λ (𝟙 𝔰) K :=
   graphOfLeftDerived (a := 𝟙 𝔰) (𝟙 _) (Category.comp_id _) ψ
-
-/-- **The integrand on the point**: the integrand of the Borel–Moore section of the fixed scheme
-of the graph correspondence `(𝟙, 𝟙)` on the point induced by `z : Λ_s ⟶ Rδ^! RΔ_* ω_s` is `z`
-followed by `Rδ^! ≅ Lδ^*`, the counit of `LΔ^* ⊣ RΔ_*` and `ω_s ≅ Λ_s`. -/
-theorem integrand_traceClassOf_pointGraph (ψ : L((𝟙 𝔰)^*[ModuleCat.{u + 1} Λ]).obj K ⟶ K)
-    [IsProper (pointGraph ψ).fixedSchemeHom]
-    (z : 𝟙_ _ ⟶ (R((pointGraph ψ).support)^![Λ]).obj
-      ((R((δ𝔰)_*[ModuleCat.{u + 1} Λ])).obj (dualizingComplex Λ (𝟙 𝔰)))) :
-    ((pointGraph ψ).traceClassOf z).integrand =
-      z ≫ (pointDiagonalUpperShriekIso Λ Ω).hom.app
-          ((R((δ𝔰)_*[ModuleCat.{u + 1} Λ])).obj (dualizingComplex Λ (𝟙 𝔰))) ≫
-        (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) δ𝔰).counit.app
-          (dualizingComplex Λ (𝟙 𝔰)) ≫
-        (dualizingComplexIdIso Λ 𝔰).hom := by
-  sorry
 
 /-- The evaluation kernel `K ⊠ 𝔻K ⟶ RΔ_* ω` read through `LΔ^* ⊣ RΔ_*` is the evaluation. -/
 @[reassoc]

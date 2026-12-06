@@ -11,6 +11,7 @@ public import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.
 public import WeilConjectures.CategoryTheory.Monoidal.Rigid.TraceTransport
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.LocalTerm
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClassCoefficient
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClassIntegrand
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClassOperator
 
 /-!
@@ -197,8 +198,6 @@ categorical trace, in `D(s_ét, Λ)`, of its global operator before global secti
 theorem integrand_traceClass_graph_id [IsAlgClosed Ω] [HasInvertibleExponent Λ (Spec (.of Ω))]
     (hK : constructibleFiniteTor (ModuleCat.{u + 1} Λ) (Spec (.of Ω)) K)
     (ψ : L((𝟙 (Spec (.of Ω)))^*[ModuleCat.{u + 1} Λ]).obj K ⟶ K)
-    [IsProper (graphOfLeftDerived (a := 𝟙 (Spec (.of Ω))) (𝟙 _) (Category.comp_id _)
-      ψ).fixedSchemeHom]
     [HasRightDual ((R(𝟙 (Spec (.of Ω)))_![ModuleCat.{u + 1} Λ]).obj K)] :
     ((graphOfLeftDerived (a := 𝟙 (Spec (.of Ω))) (𝟙 _) (Category.comp_id _) ψ).traceClass
         hK).integrand =
@@ -221,8 +220,6 @@ theorem trace_globalOperator_graph_id_eq_integral [IsAlgClosed Ω]
     [HasInvertibleExponent Λ (Spec (.of Ω))]
     (hK : constructibleFiniteTor (ModuleCat.{u + 1} Λ) (Spec (.of Ω)) K)
     (ψ : L((𝟙 (Spec (.of Ω)))^*[ModuleCat.{u + 1} Λ]).obj K ⟶ K)
-    [IsProper (graphOfLeftDerived (a := 𝟙 (Spec (.of Ω))) (𝟙 _) (Category.comp_id _)
-      ψ).fixedSchemeHom]
     [HasRightDual
       ((compactlySupportedGlobalSections (ModuleCat.{u + 1} Λ) (𝟙 (Spec (.of Ω)))).obj K)] :
     trace (graphOfLeftDerived (a := 𝟙 (Spec (.of Ω))) (𝟙 _) (Category.comp_id _)
