@@ -5,7 +5,7 @@ Authors: Bin Wu
 -/
 module
 public import WeilConjectures.SmoothPurity.Exceptional.ExceptionalSiteRealization
-import WeilConjectures.CategoryTheory.DerivedCategory.RightDerivedFunctor.ShortExactPullback
+import WeilConjectures.CategoryTheory.DerivedCategory.RightDerivedFunctor.UnitComplexes
 /-! # Derived realization of the actual etale/pro-etale system comparison
 
 All ordinary maps are fixed on sections or by adjunction transposes; their derived maps retain
@@ -107,29 +107,6 @@ private theorem exactSquare
     rfl
   exact ⟨δ, (hiff δ).mpr hδ, fun e he ↦ hu e ((hiff e).mp he)⟩
 end ExactSquare
-
-section CochainRightUnit
-universe a av aw b bv bw
-variable {A : Type a} [Category.{av} A] [Abelian A] [HasDerivedCategory.{aw} A]
-  {B : Type b} [Category.{bv} B] [Abelian B] [HasDerivedCategory.{bw} B]
-  [Abelian.HasKInjectiveResolutions A]
-
-private def cochainRightUnit (F : A ⥤ B) [F.Additive] :
-    F.mapHomologicalComplex (.up ℤ) ⋙ DerivedCategory.Q ⟶
-      DerivedCategory.Q ⋙ F.rightDerivedFunctor where
-  app J :=
-    (DerivedCategory.quotientCompQhIso B).inv.app _ ≫
-      F.rightDerivedFunctorUnit.app ((HomotopyCategory.quotient _ _).obj J) ≫
-      F.rightDerivedFunctor.map ((DerivedCategory.quotientCompQhIso A).hom.app J)
-  naturality _ _ f := F.rightDerivedFunctorUnitQ_naturality f
-
-private theorem cochainRightUnit_computes (F : A ⥤ B) [F.Additive]
-    (J : CochainComplex A ℤ) (hJ : J.IsKInjective) :
-    IsIso ((cochainRightUnit F).app J) := by
-  change IsIso (F.rightDerivedFunctorUnitQ J)
-  rw [F.rightDerivedFunctorUnitQ_eq]
-  infer_instance
-end CochainRightUnit
 
 section RightSquare
 universe a av aw b bv bw c cv cw d dv dw
@@ -373,7 +350,7 @@ theorem integralExceptionalSiteDerivedRight_existsUnique (n : ℕ) :
   exact rightSquare F G H I (B.derived.level n).direct G.mapDerivedCategory
     H.mapDerivedCategory I.rightDerivedFunctor
     (B.derived.level n).directUnit (B.derived.level n).computes
-    (cochainRightUnit I) (cochainRightUnit_computes I)
+    I.rightDerivedFunctorUnitComplexes (fun _ hJ ↦ by have := hJ; infer_instance)
     G.mapDerivedCategoryFactors H.mapDerivedCategoryFactors
     (integralExceptionalSiteRight l E W P B n)
 

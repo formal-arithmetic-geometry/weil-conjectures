@@ -12,7 +12,7 @@ import WeilConjectures.SixFunctors.IntegralSystemRealization.Open.OpenSupportSte
 import WeilConjectures.SmoothPurity.Supporting.DirectImagesConstructible
 import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.IntegralTowers
 import WeilConjectures.SmoothPurity.Pur.PurReductionLimitShiftUnique
-import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.ExceptionalIntegralSystemLeftBridge
+import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.ExceptionalIntegralSupportMapRealization
 import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.ExceptionalIntegralRealizationShift
 import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.ExceptionalIntegralRightCompositeShift
 import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.ExceptionalIntegralSupportShift
@@ -328,6 +328,7 @@ def RealizationCore.toRealization {rX : Reconstruction l E X} {rY : Reconstructi
       dsimp only [e, Iso.trans_hom]
       infer_instance }
 
+omit [IsSeparated f] [LocallyOfFiniteType f] in
 /-- A normalized system adjunction admits, for a suitable choice `t` of transport shifts on
 the same functors, a `RealizationCore`. -/
 theorem exceptionalIntegralRealizationCore (rX : Reconstruction l E X) (rY : Reconstruction l E Y)
@@ -342,7 +343,7 @@ theorem exceptionalIntegralRealizationCore (rX : Reconstruction l E X) (rY : Rec
     operations := o
     model := m
     systemLeft := systemLeftBridge l E c { s with transport := realizationTransport l E c s o } o
-    systemLeft_normalization := sorry
+    systemLeft_normalization := systemLeftBridge_normalization l E c _ o
     systemLeftShift := systemLeftBridge_commShift l E c s o
     rightCompositeShift := rightComposite_commShift l E c rX rY s o _ (by
       rw [supportShift_eq]

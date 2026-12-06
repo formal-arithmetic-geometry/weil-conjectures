@@ -151,8 +151,8 @@ private theorem pushLine_complete (l : ℕ) [Fact l.Prime]
     (ModuleCat.{u + 1} (ULift.{u + 1} ℤ_[l])) f).mapDerivedCategoryRightDerivedAdjunction
   let G := lowerStar (ModuleCat.{u + 1} (ULift.{u + 1} ℤ_[l])) f
   have := p.Rf.universal
-  have := canonicalDiagonalUnit_universal G
-  let e := Functor.rightDerivedUnique _ _ p.Rf.η (canonicalDiagonalUnit G)
+  have := isRightDerivedFunctor_rightDerivedFunctorUnitComplexes G
+  let e := Functor.rightDerivedUnique _ _ p.Rf.η G.rightDerivedFunctorUnitComplexes
     (HomologicalComplex.quasiIso (DiagonalMod l X) (.up ℤ))
   have hpush := complete_via_rightAdjoint adj l _ (line_complete l X hX)
   intro V hV
