@@ -253,16 +253,24 @@ private theorem lhs_rep :
   rw [canEvT, Category.assoc]
   exact pullbackTensorDerivedEvaluation_hom_app_Q l E g n X
 
-private theorem Q_map_chain {C : Type*} {_ : Category C} {_ : Abelian C} {_ : HasDerivedCategory C}
-    {K₀ K₁ K₂ K₃ K₄ K₅ K₆ K₇ K₈ K₉ Kw : CochainComplex C ℤ} {a₁ : K₀ ⟶ K₁} {a₂ : K₁ ⟶ K₂}
-    {a₃ : K₂ ⟶ K₃} {a₄ : K₃ ⟶ K₄} {a₅ : K₄ ⟶ K₅} {a₆ : K₅ ⟶ K₆} {a₇ : K₆ ⟶ K₇} {a₈ : K₇ ⟶ K₈}
-    {a₉ : K₈ ⟶ K₉} {w₁ : K₀ ⟶ Kw} {w₂ : Kw ⟶ K₉}
-    (h : a₁ ≫ a₂ ≫ a₃ ≫ a₄ ≫ a₅ ≫ a₆ ≫ a₇ ≫ a₈ ≫ a₉ = w₁ ≫ w₂) :
-    DerivedCategory.Q.map a₁ ≫ DerivedCategory.Q.map a₂ ≫ DerivedCategory.Q.map a₃ ≫
-      DerivedCategory.Q.map a₄ ≫ DerivedCategory.Q.map a₅ ≫ DerivedCategory.Q.map a₆ ≫
-      DerivedCategory.Q.map a₇ ≫ DerivedCategory.Q.map a₈ ≫ DerivedCategory.Q.map a₉ =
-    DerivedCategory.Q.map w₁ ≫ DerivedCategory.Q.map w₂ := by
-  simp only [← Functor.map_comp, h]
+private theorem eq_of_chain {C : Type*} [Category C] {A B C' : C} {u : A ⟶ B} {u' : B ⟶ A}
+    {v : B ⟶ C'} {v' : C' ⟶ B} {w : A ⟶ C'} {L : C' ⟶ A} (hw : u ≫ v = w)
+    (hL : w ≫ L = 𝟙 A) (hu : u' ≫ u = 𝟙 B) (hv : v' ≫ v = 𝟙 C') : L = v' ≫ u' := by
+  calc L = v' ≫ u' ≫ (u ≫ v ≫ L) := by
+        rw [reassoc_of% hu, reassoc_of% hv]
+    _ = v' ≫ u' := by rw [reassoc_of% hw, hL, Category.comp_id]
+
+private theorem cancel_chain {C D : Type*} [Category C] [Category D] (F : C ⥤ D)
+    {x₀ x₁ x₂ x₃ x₄ x₅ : C} {y z : D}
+    {t₁ : x₀ ⟶ x₁} {t₂ : x₁ ⟶ x₂} {t₃ : x₂ ⟶ x₃} {t₄ : x₃ ⟶ x₄} {t₅ : x₄ ⟶ x₅}
+    {a₁ : x₁ ⟶ x₀} {a₂ : x₂ ⟶ x₁} {a₃ : x₃ ⟶ x₂} {a₄ : x₄ ⟶ x₃} {a₅ : x₅ ⟶ x₄}
+    {e : F.obj x₅ ⟶ y} {e' : y ⟶ F.obj x₅} {φ : F.obj x₀ ⟶ z} {ψ : z ⟶ F.obj x₀}
+    (h₁ : t₁ ≫ a₁ = 𝟙 _) (h₂ : t₂ ≫ a₂ = 𝟙 _) (h₃ : t₃ ≫ a₃ = 𝟙 _) (h₄ : t₄ ≫ a₄ = 𝟙 _)
+    (h₅ : t₅ ≫ a₅ = 𝟙 _) (he : e ≫ e' = 𝟙 _) (hφ : φ ≫ ψ = 𝟙 _) :
+    (F.map (t₁ ≫ t₂ ≫ t₃ ≫ t₄ ≫ t₅) ≫ e) ≫ e' ≫ F.map a₅ ≫ F.map a₄ ≫ F.map a₃ ≫
+      F.map a₂ ≫ F.map a₁ ≫ φ ≫ ψ = 𝟙 _ := by
+  simp only [Category.assoc, reassoc_of% he, ← F.map_comp_assoc, reassoc_of% h₅,
+    reassoc_of% h₄, reassoc_of% h₃, reassoc_of% h₂, h₁, F.map_id, Category.id_comp, hφ]
 
 private instance canEnd_isIso : IsIso (canEnd l E g n X) := by
   unfold canEnd
@@ -301,9 +309,43 @@ theorem derivedInverseLevelNat_eq :
     rfl (step₁ l E g n X)).trans ?_
   rw [lhs_rep]
   refine congrArg (canEvT l E g n X ≫ ·) ?_
-  -- Remaining: the identity of cochain maps underlying both sides (degreewise, this is
-  -- `inverseLevelOrdinary_eq`); combining the `Q.map`s times out (see report).
-  sorry
+  -- Degreewise, the remaining identity is `inverseLevelOrdinary_eq` up to inverse cancellations.
+  simp only [Functor.comp_map]
+  simp only [← Functor.map_comp]
+  refine congrArg DerivedCategory.Q.map ?_
+  apply HomologicalComplex.hom_ext
+  intro i
+  simp only [HomologicalComplex.comp_f, Functor.mapHomologicalComplex_map_f,
+    NatTrans.mapHomologicalComplex_app_f, NatIso.mapHomologicalComplex_hom_app_f,
+    NatIso.mapHomologicalComplex_inv_app_f, Iso.symm_hom]
+  have hR : ((pullbackTensorInverseEvaluationComplex l E g n).inv.app X).f i =
+      (pullbackTensorSequenceInverseEvaluation l E g n).inv.app (X.X i) := by
+    simp [pullbackTensorInverseEvaluationComplex]
+  rw [hR]
+  refine eq_of_chain (inverseLevelOrdinary_eq l E g P n (X.X i)) ?_ (Iso.hom_inv_id_app _ _)
+    (Iso.inv_hom_id_app _ _)
+  refine cancel_chain (sfIntrinsicModuleEquivalence T
+    (Padic.coefficientExtensionRing l E (n + 1))).functor ?_ ?_ ?_ ?_ ?_ ?_ ?_
+  · exact ((ProEtale.upperStar (ModuleCat.{u + 1} (ULift.{u + 1}
+      (Padic.coefficientExtensionRing l E (n + 1)))) g).mapIso
+        ((integralExceptionalLevelFixed l E S n).app _)).inv_hom_id
+  · exact (integralExceptionalProInverse l E g P n).hom_inv_id_app _
+  · exact ((integralExceptionalProRealization l E T n).mapIso
+      ((P.inverseEvaluation n).app _)).inv_hom_id
+  · exact ((integralExceptionalProRealization l E T n).mapIso
+      ((coefficientEvaluation.{u + 1, u, u + 1} (J := Scheme.ProEt.topology T)
+        (O := integralExceptionalIntegers l E) (ell := integralExceptionalUniformizer l E)
+          n).mapIso ((ordinaryInverseBridge l E g P).app _))).hom_inv_id
+  · exact (integralExceptionalLevelFixed l E T n).hom_inv_id_app _
+  · exact (sfIntrinsicModuleEquivalence T
+      (Padic.coefficientExtensionRing l E (n + 1))).counitIso.hom_inv_id_app _
+  · exact (CategoryTheory.Functor.map_comp _ _ _).symm.trans
+      ((CategoryTheory.Functor.congr_map (ProEtale.upperStar (ModuleCat.{u + 1} (ULift.{u + 1}
+        (Padic.coefficientExtensionRing l E (n + 1)))) g ⋙ (sfIntrinsicModuleEquivalence T
+          (Padic.coefficientExtensionRing l E (n + 1))).functor)
+        ((sfIntrinsicModuleEquivalence S
+          (Padic.coefficientExtensionRing l E (n + 1))).unit_inverse_comp _)).trans
+        (CategoryTheory.Functor.map_id _ _))
 
 end Representatives
 
