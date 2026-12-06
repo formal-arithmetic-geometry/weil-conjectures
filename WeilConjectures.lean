@@ -25726,6 +25726,7 @@ public import WeilConjectures.TraceFormula.GrothendieckLefschetz.LefschetzVerdie
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.LocalTerm
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.Point
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointCount
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClass
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.Rational
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.RelativeFrobenius
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.RelativePullbackBaseChange
