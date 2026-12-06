@@ -9,6 +9,7 @@ public import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Completed.D
 public import WeilConjectures.AlgebraicGeometry.DiagonalTrace.ClassLimitPresentation.DiagonalClassLimitPresentation
 public import WeilConjectures.AlgebraicGeometry.DiagonalTrace.DiagonalRlimPullbackEndpoints
 import WeilConjectures.AlgebraicGeometry.DiagonalTrace.DiagonalFiniteCartierEndomorphismDetection
+import all WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Cyclic.DiagonalCyclicQuotientNormalizedSourceEndpointLemmas
 
 /-! # Levelwise comparisons of normalized root towers
 
@@ -93,7 +94,11 @@ theorem finiteCartierClass_comp_mk₀_injective (Y : Scheme.{u})
           (geoCartierLine (diagonalResidue.{u} l n) (l ^ (n + 1))
             (cartierResidue_cast l (n + 1)) (diagonalSurface Y)) ↦
       (finiteCartierClass l Y hY n).comp (Ext.mk₀ f) (add_zero 2)) := by
-  sorry
+  intro f k h
+  apply finiteCartierClass_endomorphism_injective l Y hY n
+  have h' := congrArg Ext.hom h
+  simp only [Ext.comp_hom, Ext.mk₀_hom, ShiftedHom.comp_mk₀] at h'
+  exact h'
 
 variable {l} in
 /-- The level `n` of the tower class of a limit presentation of the diagonal, as an `Ext` class
@@ -130,6 +135,11 @@ theorem _root_.AlgebraicGeometry.ProEtale.DiagonalTrace.ClassLimitPresentation.f
   have h := d.finite_normalization
   unfold FiniteCartierNormalization diagonalFiniteCycleNormalization at h
   exact h n
+
+/-- The integral generator of the supported finite constant of the diagonal is an epimorphism. -/
+theorem cartierProIntegralGenerator_diagonal_epi (Y : Scheme.{u}) (n : ℕ) :
+    Epi (cartierProIntegralGenerator (diagonalResidue.{u} l n) (diagonalImmersion Y)) :=
+  cyclic_generator_epi l Y n
 
 /-- A termwise map `σ` of reduced integral sources, normalized by the integral source pullback,
 is on level `n` the comparison of the supported finite constants, in all normalized
@@ -168,7 +178,30 @@ theorem diagonalSourceTower_level {Y Y' : Scheme.{u}} (g : Y' ⟶ Y)
     (hs' : DiagonalSourceNormalization l Y' E' n s') :
     (diagonalRlimPull l (baseW g)).map s.inv ≫ σ.app (op n) ≫
         s'.hom = diagonalFiniteSourcePullback l g geometry n := by
-  sorry
+  unfold DiagonalSourceNormalization at hs hs'
+  have h₁ := eq_of_heq hs
+  have h₂ := eq_of_heq hs'
+  have : (diagonalForget l (diagonalSurface Y)).Faithful := by
+    unfold diagonalForget
+    infer_instance
+  have := cartierProIntegralGenerator_diagonal_epi l Y n
+  apply ((upperStarLowerStarAdjunction (ModuleCat.{u + 1} (ULift.{u + 1} ℤ_[l]))
+    (baseW g)).homEquiv _ _).injective
+  apply (diagonalForget l (diagonalSurface Y)).map_injective
+  apply (cancel_epi (cartierProIntegralGenerator (diagonalResidue.{u} l n)
+    (diagonalImmersion Y))).1
+  have hU : (diagonalForget l (diagonalSurface Y)).map
+      ((lowerStar (ModuleCat.{u + 1} (ULift.{u + 1} ℤ_[l])) (baseW g)).map s'.hom) =
+      (lowerStar Ab.{u + 1} (baseW g)).map ((diagonalForget l (diagonalSurface Y')).map s'.hom) :=
+    rfl
+  have hσ' := hσ
+  simp only [Functor.map_comp, Functor.comp_obj, evaluation_obj_obj] at hσ'
+  rw [diagonalFiniteSourcePullback_generator, ← h₁, Adjunction.homEquiv_naturality_left,
+    Adjunction.homEquiv_naturality_right]
+  simp only [Functor.map_comp, Category.assoc]
+  rw [← Functor.map_comp_assoc (diagonalForget l (diagonalSurface Y)) s.hom, Iso.hom_inv_id,
+    CategoryTheory.Functor.map_id, Category.id_comp, reassoc_of% hσ', hU, ← h₂]
+  simp only [Functor.map_comp]
 
 /-- In identifications of the levels of two root towers with the finite Tate lines normalized
 by the roots of unity, the comparison of the finite Tate lines is the inverse image of the roots
@@ -201,6 +234,19 @@ theorem diagonalRootTower_level {Y Y' : Scheme.{u}} (g : Y' ⟶ Y)
     roots.hom.app (op n) ≫
       Scheme.proEtaleRootsOfUnityDirectImageMap (baseW g) (l ^ (n + 1)) ≫
       (lowerStar Ab.{u + 1} (baseW g)).map (roots'.inv.app (op n)) := by
-  sorry
+  unfold FiniteRootNormalization at ht ht'
+  have h₁ := eq_of_heq ht
+  have h₂ := eq_of_heq ht'
+  have hU : (diagonalForget l (diagonalSurface Y)).map
+      ((lowerStar (ModuleCat.{u + 1} (ULift.{u + 1} ℤ_[l])) (baseW g)).map t'.inv) =
+      (lowerStar Ab.{u + 1} (baseW g)).map ((diagonalForget l (diagonalSurface Y')).map t'.inv) :=
+    rfl
+  rw [Adjunction.homEquiv_naturality_left, Adjunction.homEquiv_naturality_right,
+    Functor.map_comp, Functor.map_comp, h₁, Category.assoc,
+    reassoc_of% (diagonalFiniteLinePullback_root l g hY hY' n τ), hU, ← Functor.map_comp]
+  congr 3
+  rw [← cancel_epi (roots'.hom.app (op n)), ← Category.assoc, ← h₂, ← Functor.map_comp,
+    Iso.hom_inv_id, CategoryTheory.Functor.map_id, Iso.hom_inv_id_app]
+  rfl
 
 end AlgebraicGeometry.ProEtale.DiagonalCoefficients
