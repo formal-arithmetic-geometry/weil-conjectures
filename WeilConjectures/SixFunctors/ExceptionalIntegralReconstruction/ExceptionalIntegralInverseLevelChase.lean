@@ -268,9 +268,10 @@ private instance canEnd_isIso : IsIso (canEnd l E g n X) := by
   unfold canEnd
   infer_instance
 
+set_option maxHeartbeats 4000000 in
+-- The chase composes nine representative computations of derived functors.
 attribute [local implicit_reducible] integralCoefficientSheaf integralCoefficientCommRingSheaf in
 attribute [local irreducible] HasDerivedCategory.standard in
-set_option maxHeartbeats 4000000 in
 theorem derivedInverseLevelNat_eq :
     derivedInverseLevelNat l E g PD n = (pullbackTensorDerivedEvaluation l E g n).hom := by
   apply Localization.natTrans_ext DerivedCategory.Q (HomologicalComplex.quasiIso _ (.up ℤ))

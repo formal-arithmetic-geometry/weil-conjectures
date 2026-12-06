@@ -218,7 +218,7 @@ theorem coordinatesFixed_hom_app_Q (W : Scheme.{u})
       DerivedCategory.Q.map ((NatTrans.mapHomologicalComplex
         (integralExceptionalLevelFixed l E W n).hom (.up ℤ)).app
           (((coefficientSequenceEvaluation l E W n).mapHomologicalComplex (.up ℤ)).obj Y)) := by
-  letI := (sfIntrinsicModuleEquivalence W
+  have := (sfIntrinsicModuleEquivalence W
     (Padic.coefficientExtensionRing l E (n + 1))).inverse_additive
   have hm₁ := (integralExceptionalProEvaluationModel l E W PW n).hom.naturality
     ((integralExceptionalCoordinates l E W).mapDerivedCategoryFactors.hom.app Y)
@@ -384,7 +384,7 @@ theorem derivedInverseBridge_hom_app_Q :
     Localization.Lifting.compLeft, Iso.refl_hom, Iso.refl_inv, NatTrans.id_app, Category.id_comp,
     Category.comp_id, Iso.trans_hom, NatTrans.comp_app, Functor.isoWhiskerRight_hom,
     Functor.isoWhiskerLeft_hom, Functor.whiskerRight_app, Functor.whiskerLeft_app,
-    Functor.associator_hom_app, Functor.associator_inv_app, Iso.symm_hom, Iso.symm_inv,
+    Functor.associator_hom_app, Functor.associator_inv_app, Iso.symm_hom,
     Category.assoc]
   refine bridgeCancel (integralExceptionalCoordinates l E T).mapDerivedCategory ?_
     (Iso.inv_hom_id_app _ _) (Iso.inv_hom_id_app _ _)
@@ -415,6 +415,7 @@ private def canInvT :=
     (integralExceptionalProRealization l E T n).mapDerivedCategoryFactors.hom.app _
 
 set_option maxHeartbeats 2000000 in
+-- The bridge unfolds to a long chain of localization lifts.
 private theorem step₃ :
     (PT.evaluation n ⋙ (integralExceptionalProRealization l E T n).mapDerivedCategory).map
         ((derivedInverseBridge l E g PD).inv.app (DerivedCategory.Q.obj X)) ≫
