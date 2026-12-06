@@ -64,6 +64,14 @@ attribute [local instance] scalarReductionRestrictionLimits scalarReductionRestr
 
 variable (l : ℕ) [Fact l.Prime] (E : FieldStage.{u} l) (n : ℕ) {U V : Scheme.{u}} (g : U ⟶ V)
 
+private theorem descShortComplex_congr {C : Type*} [Category* C] [Abelian C]
+    {A X : CochainComplex C ℤ} (f : A ⟶ X) {g₁ g₂ : X ⟶ X} (h : g₁ = g₂) (h₁ : f ≫ g₁ = 0)
+    (h₂ : f ≫ g₂ = 0) :
+    CochainComplex.mappingCone.descShortComplex (ShortComplex.mk f g₁ h₁) =
+      CochainComplex.mappingCone.descShortComplex (ShortComplex.mk f g₂ h₂) := by
+  subst h
+  rfl
+
 /-- Every object of the derived category is `Q (Z[-1])` for a K-injective complex `Z` with
 injective terms. -/
 private theorem exists_iso_Q_shift (N : DerivedCategory (scalarReductionSource.{u, u} l E.carrier U)) :
@@ -83,7 +91,7 @@ private theorem exists_iso_Q_shift (N : DerivedCategory (scalarReductionSource.{
       DerivedCategory.Q.objObjPreimageIso (N⟦(1 : ℤ)⟧)) ≪≫
     (shiftFunctorCompIsoId _ (1 : ℤ) (-1) (by omega)).app N
 
-set_option maxHeartbeats 2000000 in
+set_option maxHeartbeats 20000000 in
 /-- The compatibility of the Koszul boundary with `Rg_*` on `Q (Z[-1])` for a K-injective complex
 `Z` with injective terms. -/
 private theorem regularQuotientBoundary_directImage_Q
@@ -192,16 +200,75 @@ private theorem regularQuotientBoundary_directImage_Q
       ResV.map (ExtV.map (inv (DerivedCategory.Q.map p'))) ≫ ResV.map σV ≫ ResV.map duS := by
     let econe := CochainComplex.mappingCone.mapHomologicalComplexIso ε G
     have L1 : econe.inv ≫ Gc.map p = p' := by
-      sorry
+      have hp' : p' = CochainComplex.mappingCone.descShortComplex
+          ((ShortComplex.mk ε (tU.app (Z⟦(-1 : ℤ)⟧)) hε).map Gc) :=
+        descShortComplex_congr ε' (complexScalar_directImage l E.carrier g n (Z⟦(-1 : ℤ)⟧)) _ _
+      have h₀ := CochainComplex.mappingCone.mapHomologicalComplexIso_hom_descShortComplex G
+        (ShortComplex.mk ε (tU.app (Z⟦(-1 : ℤ)⟧)) hε)
+      rw [hp']
+      exact (Iso.inv_comp_eq _).2 h₀.symm
     have L2 := CochainComplex.mappingCone.map_δ ε G
     have F1 : du (Z⟦(-1 : ℤ)⟧) ≫ Rg.map (inv (DerivedCategory.Q.map p)) =
         inv (DerivedCategory.Q.map p') ≫ DerivedCategory.Q.map econe.inv ≫
           du (CochainComplex.mappingCone ε) := by
-      sorry
+      have hnat : DerivedCategory.Q.map (Gc.map p) ≫ du (Z⟦(-1 : ℤ)⟧) =
+          du (CochainComplex.mappingCone ε) ≫ Rg.map (DerivedCategory.Q.map p) :=
+        proEtaleRingDirectImageDerivedUnit_naturality g (R.ring V) (R.ring U) (R.pull g) p
+      have hp' : DerivedCategory.Q.map p' = DerivedCategory.Q.map econe.inv ≫
+          DerivedCategory.Q.map (Gc.map p) := by
+        exact (congrArg DerivedCategory.Q.map L1).symm.trans (Functor.map_comp _ _ _)
+      have key : DerivedCategory.Q.map p' ≫ du (Z⟦(-1 : ℤ)⟧) = DerivedCategory.Q.map econe.inv ≫
+          du (CochainComplex.mappingCone ε) ≫ Rg.map (DerivedCategory.Q.map p) := by
+        exact (congrArg (· ≫ du (Z⟦(-1 : ℤ)⟧)) hp').trans ((Category.assoc _ _ _).trans
+          (congrArg (DerivedCategory.Q.map econe.inv ≫ ·) hnat))
+      rw [IsIso.eq_inv_comp, reassoc_of% key, ← Functor.map_comp, IsIso.hom_inv_id,
+        CategoryTheory.Functor.map_id, Category.comp_id]
     have KE : ExtV.map (DerivedCategory.Q.map econe.inv ≫ du (CochainComplex.mappingCone ε)) ≫
         (PurCompactSupport.properComparison a g).app
           (DerivedCategory.Q.obj (CochainComplex.mappingCone ε)) ≫ RgS.map σU = σV ≫ duS := by
-      sorry
+      have hnat₂ : DerivedCategory.Q.map (Gc.map ((CochainComplex.mappingCone.triangle ε).mor₃ ≫ e.hom)) ≫
+          du (VcU.obj (Cc.obj Z)) = du (CochainComplex.mappingCone ε) ≫
+            Rg.map (DerivedCategory.Q.map ((CochainComplex.mappingCone.triangle ε).mor₃ ≫ e.hom)) :=
+        proEtaleRingDirectImageDerivedUnit_naturality g (R.ring V) (R.ring U) (R.pull g) _
+      have step₄' : du (VcU.obj (Cc.obj Z)) ≫ Rg.map (rfU.inv.app (Cc.obj Z)) ≫ ρ.inv.app _ =
+          DerivedCategory.Q.map ρc.inv ≫ rfV.inv.app (GSc.obj (Cc.obj Z)) ≫ ResV.map duS := by
+        have h₄ : ResV.map duS ≫ ρ.hom.app _ ≫ Rg.map (rfU.hom.app (Cc.obj Z)) =
+            rfV.hom.app (GSc.obj (Cc.obj Z)) ≫ DerivedCategory.Q.map ρc.hom ≫
+              du (VcU.obj (Cc.obj Z)) :=
+          proEtaleRingRestrictionDerivedDirectImage_hom_app_Q g (R.ring V) (S.ring V) (R.ring U)
+            (S.ring U) (a.map V) (a.map U) (R.pull g) (S.pull g) (a.square g) (Cc.obj Z)
+        rw [← cancel_epi (rfV.hom.app (GSc.obj (Cc.obj Z)) ≫ DerivedCategory.Q.map ρc.hom)]
+        simp only [Category.assoc]
+        rw [← reassoc_of% h₄]
+        simp only [← Functor.map_comp_assoc, Iso.hom_inv_id_app, Iso.hom_inv_id_app_assoc,
+          Category.comp_id]
+        erw [CategoryTheory.Functor.map_id, Category.id_comp, Iso.hom_inv_id_app, Category.comp_id,
+          Iso.hom_inv_id, CategoryTheory.Functor.map_id, Category.id_comp, Iso.hom_inv_id_app_assoc]
+      have L2' : DerivedCategory.Q.map (CochainComplex.mappingCone.triangle ε').mor₃ ≫
+          DerivedCategory.Q.map e'.hom = DerivedCategory.Q.map econe.inv ≫
+            DerivedCategory.Q.map (Gc.map ((CochainComplex.mappingCone.triangle ε).mor₃ ≫ e.hom)) ≫
+              DerivedCategory.Q.map ρc.inv := by
+        have h₃ : (CochainComplex.mappingCone.triangle ε').mor₃ = econe.inv ≫
+            Gc.map (CochainComplex.mappingCone.triangle ε).mor₃ ≫
+              (Gc.commShiftIso (1 : ℤ)).hom.app _ :=
+          (Iso.eq_inv_comp econe).2 L2.symm
+        simp only [← Functor.map_comp]
+        congr 1
+        rw [h₃]
+        simp only [e', Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom, Iso.app_inv, Category.assoc,
+          Iso.hom_inv_id_app_assoc, Functor.map_comp]
+        erw [Iso.hom_inv_id_app_assoc]
+      apply ((pbcDerivedScalarAdjunction (a.map V)).homEquiv _ _).injective
+      have hm := homEquiv_mateEquiv_symm_app_comp (pbcDerivedScalarAdjunction (a.map U))
+        (pbcDerivedScalarAdjunction (a.map V)) (TwoSquare.mk _ _ _ _ ρ.inv) σU
+      rw [Adjunction.homEquiv_naturality_left]
+      erw [hm]
+      rw [Adjunction.homEquiv_naturality_right]
+      erw [Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+      simp only [Functor.map_comp, Category.assoc]
+      erw [reassoc_of% L2', ← step₄', reassoc_of% hnat₂]
+      simp only [Functor.map_comp, Category.assoc]
+      rfl
     have hP : ExtV.map (Rg.map (inv (DerivedCategory.Q.map p))) ≫
         (PurCompactSupport.properComparison a g).app
           (DerivedCategory.Q.obj (CochainComplex.mappingCone ε)) =
