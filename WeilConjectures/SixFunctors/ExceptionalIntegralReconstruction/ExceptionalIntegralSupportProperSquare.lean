@@ -10,6 +10,10 @@ public import WeilConjectures.SmoothPurity.Exceptional.ExceptionalProEtaleCoordi
 public import WeilConjectures.AlgebraicGeometry.Canonical.CanonicalCompactSupportSiteComparisonSplit
 import WeilConjectures.AlgebraicGeometry.Exceptional.ExceptionalProperOpenOriginProperties
 import all WeilConjectures.SmoothPurity.Integral.IntegralExceptionalInverseImage
+import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.ExceptionalIntegralSupportProperSquareEtale
+import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.ExceptionalIntegralSupportProperSquareOrdinary
+import WeilConjectures.SixFunctors.ExceptionalIntegralReconstruction.ExceptionalIntegralSupportProperSquareSite
+import WeilConjectures.CategoryTheory.ProperBaseChange.ExchangeMateCube
 
 /-!
 # The proper level square of the étale proper/open comparison
@@ -17,6 +21,15 @@ import all WeilConjectures.SmoothPurity.Integral.IntegralExceptionalInverseImage
 At level `n`, the realized mate of the level proper square of a system of compactification data,
 followed by the pro-étale level proper realization, agrees with the étale direct-image realization
 and the direct-image site mate (`Systems.levelProperComparison_realization`).
+
+## Implementation details
+
+The three direct-image realizations are mates of inverse-image realizations: the pro-étale one by
+its counit equation, the étale one by `integralExceptionalEtaleDerivedRight_hom_app_eq_mateEquiv`,
+and the direct-image site mate by `fixedComparisonDirectImageMateι_app_eq`. The statement is
+therefore `exchangeMate_cube` for the cube of derived inverse images, whose commutativity is
+checked on representatives (`derivedCube_inv_of_representative`) and reduces to the ordinary cube
+`Systems.properLevelInverseCube`.
 -/
 
 @[expose] public noncomputable section
@@ -37,6 +50,87 @@ open IntegralSystemRealization SheafOfModules
 variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
   [Algebra ℚ_[l] E] [FiniteDimensional ℚ_[l] E]
   {X Y : Scheme.{u}} {f : X ⟶ Y} (c : Compactification f)
+
+/-- The derived cube of the level proper square: the level inverse-image realizations, the derived
+site realizations at `Y` and `c.Z` and the comparison `g^* ν_Y^* ≅ ν_Z^* g^*` are compatible with
+the derived level proper square, in the form of the hypothesis of `exchangeMate_cube`. -/
+private theorem Systems.properLevelDerivedCube (s : Systems l E c) (n : ℕ)
+    (W : DerivedCategory (strictEtaleLevel Y (integralExceptionalIntegers l E)
+      (integralExceptionalUniformizer l E) n)) :
+    (ProEtale.upperStar (ModuleCat.{u + 1}
+        (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) c.g).mapDerivedCategory.map
+        ((integralExceptionalSiteDerivedInverse l E Y s.ordinary.PY
+          (Systems.siteRealization l E Y s.ordinary.PY s.siteY) n).inv.app W) ≫
+      (integralExceptionalProLevelInverse l E c.g s.properOpen.val.properImage n
+        (s.properOpen.val.properDerived.level n)).inv.app
+        ((s.siteY.image.level n).inverse.obj W) ≫
+      (integralExceptionalProRealization l E c.Z n).mapDerivedCategory.map
+        ((s.comparison.properSquare.derivedLevel n).hom.app W) =
+    (ProEtale.unboundedDirectImagePullbackIso
+        (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))) c.g).hom.app
+        ((integralExceptionalEtaleRealization l E Y n).mapDerivedCategory.obj W) ≫
+      (ProEtale.comparisonUpperStar (ModuleCat.{u + 1}
+        (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) c.Z).mapDerivedCategory.map
+        ((integralExceptionalEtaleLevelInverse l E c.g s.ordinary.properImage n
+          (s.ordinary.properDerived.level n)).inv.app W) ≫
+      (integralExceptionalSiteDerivedInverse l E c.Z s.ordinary.PZ
+        (Systems.siteRealization l E c.Z s.ordinary.PZ s.siteZ) n).inv.app
+        ((s.ordinary.properDerived.level n).inverse.obj W) :=
+  derivedCube_inv_of_representative (s.comparison.properSquare.property.2.2.1 n)
+    (integralExceptionalSiteDerivedInverse_isRepresentativeSquare l E Y s.ordinary.PY
+      (Systems.siteRealization l E Y s.ordinary.PY s.siteY) n)
+    (integralExceptionalSiteDerivedInverse_isRepresentativeSquare l E c.Z s.ordinary.PZ
+      (Systems.siteRealization l E c.Z s.ordinary.PZ s.siteZ) n)
+    (integralExceptionalProLevelInverse_hom_app_Q l E c.g s.properOpen.val.properImage n
+      (s.properOpen.val.properDerived.level n))
+    (integralExceptionalEtaleLevelInverse_hom_app_Q l E c.g s.ordinary.properImage n
+      (s.ordinary.properDerived.level n))
+    (isRepresentativeSquare_mapDerivedCategory _)
+    (Systems.properLevelInverseCube l E c s n) W
+
+/-- The pro-étale level proper realization is the mate of the inverse of the level inverse-image
+realization. -/
+private theorem integralExceptionalProLevelProper_hom_app_eq_mateEquiv
+    {PX : ExceptionalProEvaluation X (integralExceptionalIntegers l E)
+      (integralExceptionalUniformizer l E)}
+    {PY : ExceptionalProEvaluation Y (integralExceptionalIntegers l E)
+      (integralExceptionalUniformizer l E)}
+    {PZ : ExceptionalProEvaluation c.Z (integralExceptionalIntegers l E)
+      (integralExceptionalUniformizer l E)}
+    (P : ExceptionalProCompactSupport (integralExceptionalIntegers l E)
+      (integralExceptionalUniformizer l E) c PX PY PZ) (n : ℕ)
+    (W : DerivedCategory (coefficientLevelModules (J := Scheme.ProEt.topology c.Z)
+      (integralExceptionalIntegers l E) (integralExceptionalUniformizer l E) n)) :
+    (mateEquiv (P.val.properDerived.level n).adjunction
+      (ProEtale.upperStarLowerStarAdjunction (ModuleCat.{u + 1}
+        (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) c.g
+        ).mapDerivedCategoryRightDerivedAdjunction
+      (.mk _ _ _ _ (integralExceptionalProLevelInverse l E c.g P.val.properImage n
+        (P.val.properDerived.level n)).inv)).app W =
+      (integralExceptionalProLevelProper l E c P n).hom.app W := by
+  apply ((ProEtale.upperStarLowerStarAdjunction (ModuleCat.{u + 1}
+    (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) c.g
+    ).mapDerivedCategoryRightDerivedAdjunction.homEquiv _ _).symm.injective
+  rw [Adjunction.homEquiv_counit, Adjunction.homEquiv_counit, mateEquiv_counit,
+    ← integralExceptionalProLevelProper_counit l E c P n, Iso.inv_hom_id_app_assoc]
+
+/-- On a bounded below object, the canonical direct-image mate is the mate of the comparison of
+inverse images. -/
+private theorem fixedComparisonDirectImageMateι_app_eq_mateEquiv (n : ℕ)
+    (K : DerivedCategory.Plus (Sheaf c.Z.smallEtaleTopology (ModuleCat.{u + 1}
+      (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))))) :
+    (mateEquiv (Etale.upperStarLowerStarAdjunction (ModuleCat.{u + 1}
+        (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) c.g
+        ).mapDerivedCategoryRightDerivedAdjunction
+      (ProEtale.upperStarLowerStarAdjunction (ModuleCat.{u + 1}
+        (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) c.g
+        ).mapDerivedCategoryRightDerivedAdjunction
+      (.mk _ _ _ _ (ProEtale.unboundedDirectImagePullbackIso
+        (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))) c.g).hom)).app K.obj =
+      (ProEtale.fixedComparisonDirectImageMateι
+        (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))) c.g).app K := by
+  rw [ProEtale.fixedComparisonDirectImageMateι_app_eq, mateEquiv_app_eq_homEquiv]
+  rfl
 
 /-- The proper level square: at level `n`, the realized mate of the level proper square of
 `s.comparison`, followed by the pro-étale level proper realization and the direct image of the
@@ -68,6 +162,33 @@ theorem Systems.levelProperComparison_realization (s : Systems l E c) (n : ℕ)
       (ProEtale.fixedComparisonDirectImageMateι
         (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))) c.g).app
           ⟨(integralExceptionalEtaleRealization l E c.Z n).mapDerivedCategory.obj V, h⟩ := by
-  sorry
+  have key := exchangeMate_cube (s.ordinary.properDerived.level n).adjunction
+    (s.properOpen.val.properDerived.level n).adjunction
+    (Etale.upperStarLowerStarAdjunction (ModuleCat.{u + 1}
+      (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) c.g
+      ).mapDerivedCategoryRightDerivedAdjunction
+    (ProEtale.upperStarLowerStarAdjunction (ModuleCat.{u + 1}
+      (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) c.g
+      ).mapDerivedCategoryRightDerivedAdjunction
+    (integralExceptionalEtaleRealization l E Y n).mapDerivedCategory
+    (integralExceptionalEtaleRealization l E c.Z n).mapDerivedCategory
+    (integralExceptionalProRealization l E Y n).mapDerivedCategory
+    (integralExceptionalProRealization l E c.Z n).mapDerivedCategory
+    (integralExceptionalEtaleLevelInverse l E c.g s.ordinary.properImage n
+      (s.ordinary.properDerived.level n))
+    (integralExceptionalSiteDerivedInverse l E Y s.ordinary.PY
+      (Systems.siteRealization l E Y s.ordinary.PY s.siteY) n)
+    (integralExceptionalSiteDerivedInverse l E c.Z s.ordinary.PZ
+      (Systems.siteRealization l E c.Z s.ordinary.PZ s.siteZ) n)
+    (integralExceptionalProLevelInverse l E c.g s.properOpen.val.properImage n
+      (s.properOpen.val.properDerived.level n))
+    (s.comparison.properSquare.derivedLevel n).hom
+    (ProEtale.unboundedDirectImagePullbackIso
+      (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1))) c.g).hom
+    (Systems.properLevelDerivedCube l E c s n) V
+  rw [← integralExceptionalEtaleDerivedRight_hom_app_eq_mateEquiv,
+    integralExceptionalProLevelProper_hom_app_eq_mateEquiv,
+    fixedComparisonDirectImageMateι_app_eq_mateEquiv l E c n ⟨_, h⟩] at key
+  exact key
 
 end WeilConjectures.ExceptionalIntegralReconstruction
