@@ -10,6 +10,8 @@ public import WeilConjectures.SixFunctors.ExceptionalIntegralScalar.ExceptionalI
 public import WeilConjectures.SmoothPurity.Completed.CompletedQuotientProperMate
 public import WeilConjectures.SmoothPurity.PurCompactSupport.IntegralCompactSupportRestrictionComposition
 import WeilConjectures.SixFunctors.PurCompactSupport.OpenComparisonConjugate
+import WeilConjectures.SixFunctors.ExceptionalIntegralScalar.RegularQuotientBoundaryDirectImage
+import WeilConjectures.CategoryTheory.Adjunction.MateSymmCounit
 
 /-! # Compact support and the reverse regular-quotient adjunction
 
@@ -125,7 +127,50 @@ theorem isIso_mateEquiv_symm_regularQuotientReverseAdjunction_proper (E : FieldS
       (TwoSquare.mk _ _ _ _ (@inv _ _ _ _ (PurCompactSupport.properComparison
         (PurCompactSupport.reduction l E.carrier (n + 1) (Nat.succ_pos n)) g)
         (isIso_properComparison_reduction l E n g)))) := by
-  sorry
+  have := isIso_properComparison_reduction l E n g
+  let Rg := proEtaleRingDerivedDirectImage g ((PurCompactSupport.completed l E.carrier).ring V)
+    ((PurCompactSupport.completed l E.carrier).ring U)
+    ((PurCompactSupport.completed l E.carrier).pull g)
+  let ρ := proEtaleRingRestrictionDerivedDirectImage g
+    ((PurCompactSupport.completed l E.carrier).ring V)
+    ((PurCompactSupport.finite l E.carrier (n + 1) (Nat.succ_pos n)).ring V)
+    ((PurCompactSupport.completed l E.carrier).ring U)
+    ((PurCompactSupport.finite l E.carrier (n + 1) (Nat.succ_pos n)).ring U)
+    ((PurCompactSupport.reduction l E.carrier (n + 1) (Nat.succ_pos n)).map V)
+    ((PurCompactSupport.reduction l E.carrier (n + 1) (Nat.succ_pos n)).map U)
+    ((PurCompactSupport.completed l E.carrier).pull g)
+    ((PurCompactSupport.finite l E.carrier (n + 1) (Nat.succ_pos n)).pull g)
+    ((PurCompactSupport.reduction l E.carrier (n + 1) (Nat.succ_pos n)).square g)
+  let κ := (Functor.associator _ _ _).symm ≪≫
+    Functor.isoWhiskerRight ρ (shiftFunctor _ (-1 : ℤ)) ≪≫ Functor.associator _ _ _ ≪≫
+    Functor.isoWhiskerLeft _ (Rg.commShiftIso (-1 : ℤ)).symm ≪≫ (Functor.associator _ _ _).symm
+  have h : (mateEquiv (regularQuotientReverseAdjunction l E n U)
+      (regularQuotientReverseAdjunction l E n V)).symm
+      (TwoSquare.mk _ _ _ _ (@inv _ _ _ _ (PurCompactSupport.properComparison
+        (PurCompactSupport.reduction l E.carrier (n + 1) (Nat.succ_pos n)) g)
+        (isIso_properComparison_reduction l E n g))) = κ.hom := by
+    refine mateEquiv_symm_eq_of_counit (regularQuotientReverseAdjunction l E n U)
+      (regularQuotientReverseAdjunction l E n V) _ _ (fun N ↦ ?_)
+    rw [regularQuotientReverseAdjunction_counit_app, regularQuotientReverseAdjunction_counit_app,
+      regularQuotientBoundary_directImage]
+    simp only [κ, Iso.trans_hom, Iso.symm_hom, NatTrans.comp_app, Functor.associator_inv_app,
+      Functor.associator_hom_app, Functor.isoWhiskerRight_hom, Functor.isoWhiskerLeft_hom,
+      Functor.whiskerRight_app, Functor.whiskerLeft_app, Category.id_comp, Functor.comp_map,
+      Functor.map_comp, Category.assoc]
+    have e₁ : (inv (PurCompactSupport.properComparison
+        (PurCompactSupport.reduction l E.carrier (n + 1) (Nat.succ_pos n)) g)).app N ≫
+          (PurCompactSupport.properComparison
+            (PurCompactSupport.reduction l E.carrier (n + 1) (Nat.succ_pos n)) g).app N = 𝟙 _ :=
+      by rw [NatIso.isIso_inv_app, IsIso.inv_hom_id]
+    have e₂ := (Rg.commShiftIso (-1 : ℤ)).inv.naturality ((regularQuotientBoundary l E n U).app N)
+    have e₃ := Functor.map_shiftFunctorCompIsoId_hom_app Rg N (1 : ℤ) (-1) (by omega)
+    dsimp only [Functor.comp_map, Functor.comp_obj] at e₂
+    erw [← Functor.map_comp_assoc, ← Functor.map_comp, e₁, CategoryTheory.Functor.map_id,
+      CategoryTheory.Functor.map_id, Category.id_comp, Category.id_comp, e₃, ← reassoc_of% e₂,
+      Iso.inv_hom_id_app_assoc]
+    rfl
+  rw [h]
+  infer_instance
 
 /-- Compact support commutes with derived restriction along the regular quotient
 `A → A/π^(n+1)` followed by `[-1]`: the mate of the inverse compact-support comparison under the
