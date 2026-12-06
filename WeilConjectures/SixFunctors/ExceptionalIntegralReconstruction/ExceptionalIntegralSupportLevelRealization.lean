@@ -19,19 +19,19 @@ coordinate/evaluation comparisons `integralExceptionalCoordinatesInvFixed`, the 
 evaluations of `s.properOpen`, the level realizations `integralExceptionalProLevelOpen` and
 `integralExceptionalProLevelProper`, and the intrinsic comparisons.
 
-The normalization of `systemLeftBridge` against `Systems.supportProjection` is then reduced to
-three statements: the level-`n` evaluations of `openBridge` and `properBridge`, followed by the
-evaluations of the system operations, are these pro-étale identifications
-(`openBridge_levelRealization`, `properBridge_levelRealization`); and the étale proper/open
-comparison `Systems.supportMap`, followed by the pro-étale identification, is the finite
-proper/open projection (`Systems.supportMap_levelRealization`).
+For any system operations, the level-`n` evaluation of `systemLeftBridge` is this
+identification as soon as the level-`n` evaluations of `openBridge` and `properBridge`, followed
+by the evaluations of the system operations, are the corresponding open and proper
+identifications (`openBridge_levelRealization`, `properBridge_levelRealization`).
 
 ## Main definitions
 
-* `Systems.openLevelRealization`: the level-`n` evaluation of the open word
-  `coordinates ⋙ j_! ⋙ coordinates⁻¹` is the intrinsic extension by zero.
-* `Systems.properLevelRealization`: the level-`n` evaluation of the proper word
-  `coordinates ⋙ Rg_* ⋙ coordinates⁻¹` is the intrinsic derived direct image.
+* `Systems.openLevelFixed`, `Systems.openLevelRealization`: the level-`n` evaluation of the open
+  word `coordinates ⋙ j_! ⋙ coordinates⁻¹` is the extension by zero, on fixed and on intrinsic
+  pro-étale sheaves.
+* `Systems.properLevelFixed`, `Systems.properLevelRealization`: the level-`n` evaluation of the
+  proper word `coordinates ⋙ Rg_* ⋙ coordinates⁻¹` is the derived direct image, on fixed and on
+  intrinsic pro-étale sheaves.
 * `Systems.supportLevelRealization`: the level-`n` evaluation of `s.left` is the intrinsic
   compact-support candidate.
 
@@ -39,8 +39,6 @@ proper/open projection (`Systems.supportMap_levelRealization`).
 
 * `systemLeftBridge_levelRealization`: the level-`n` evaluation of `systemLeftBridge`, followed by
   `supportEvaluation`, is `Systems.supportLevelRealization`.
-* `systemLeftBridge_normalization`: `systemLeftBridge` is normalized against
-  `Systems.supportProjection`.
 
 ## Implementation details
 
@@ -81,10 +79,38 @@ def sfIntrinsicDerivedOpenComparison (n : ℕ) :
         c.i) ≪≫
     (Functor.mapDerivedCategoryCompIso _ _).symm
 
+/-- The open word `coordinates ⋙ j_! ⋙ coordinates⁻¹` on `coordinates⁻¹ N`, evaluated at level
+`n` and realized on fixed pro-étale sheaves, is the fixed extension by zero of the realized
+evaluation of `coordinates⁻¹ N`: the coordinate/evaluation comparisons, the open evaluation of
+`s.properOpen` and the level open realization `integralExceptionalProLevelOpen`. -/
+def Systems.openLevelFixed (s : Systems l E c) (n : ℕ)
+    (N : DerivedCategory (CoefficientSystem (J := Scheme.ProEt.topology X)
+      (integralExceptionalIntegers l E) (integralExceptionalUniformizer l E))) :
+    (sfIntrinsicDerivedEquivalence c.Z (Padic.coefficientExtensionRing l E (n + 1))).inverse.obj
+      ((coefficientSequenceDerivedEvaluation l E c.Z n).obj
+        ((coordinates l E c.Z).inverse.obj (s.properOpen.val.derivedOpen.obj
+          ((coordinates l E X).functor.obj ((coordinates l E X).inverse.obj N))))) ≅
+    (ProEtale.openImmersionLowerShriek (ModuleCat.{u + 1}
+        (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) c.i).mapDerivedCategory.obj
+      ((sfIntrinsicDerivedEquivalence X (Padic.coefficientExtensionRing l E (n + 1))).inverse.obj
+        ((coefficientSequenceDerivedEvaluation l E X n).obj
+          ((coordinates l E X).inverse.obj N))) :=
+  let M := (coordinates l E X).functor.obj ((coordinates l E X).inverse.obj N)
+  integralExceptionalCoordinatesInvFixed l E c.Z s.siteZ.proEvaluation
+      (s.properOpen.val.derivedOpen.obj M) n ≪≫
+    (integralExceptionalProRealization l E c.Z n).mapDerivedCategory.mapIso
+      ((s.properOpen.val.openDerivedEvaluation n).app M ≪≫
+        (s.properOpen.val.levelDerivedOpen n).mapIso
+          ((s.siteX.proEvaluation.evaluation n).mapIso ((coordinates l E X).counitIso.app N))) ≪≫
+    (integralExceptionalProLevelOpen l E c s.properOpen n).app
+      ((s.siteX.proEvaluation.evaluation n).obj N) ≪≫
+    (ProEtale.openImmersionLowerShriek (ModuleCat.{u + 1}
+        (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) c.i).mapDerivedCategory.mapIso
+      (integralExceptionalCoordinatesInvFixed l E X s.siteX.proEvaluation N n).symm
+
 /-- The level-`n` evaluation of the open word `coordinates ⋙ j_! ⋙ coordinates⁻¹` on
 `coordinates⁻¹ N` is the intrinsic extension by zero of the evaluation of `coordinates⁻¹ N`:
-the coordinate/evaluation comparisons, the open evaluation of `s.properOpen` and the level
-open realization `integralExceptionalProLevelOpen`. -/
+`Systems.openLevelFixed`, transported to intrinsic sheaves. -/
 def Systems.openLevelRealization (s : Systems l E c) (n : ℕ)
     (N : DerivedCategory (CoefficientSystem (J := Scheme.ProEt.topology X)
       (integralExceptionalIntegers l E) (integralExceptionalUniformizer l E))) :
@@ -95,28 +121,46 @@ def Systems.openLevelRealization (s : Systems l E c) (n : ℕ)
         (Padic.coefficientExtensionRing l E (n + 1))).mapDerivedCategory.obj
       ((coefficientSequenceDerivedEvaluation l E X n).obj ((coordinates l E X).inverse.obj N)) :=
   let A := Padic.coefficientExtensionRing l E (n + 1)
-  let EX := sfIntrinsicDerivedEquivalence X A
-  let EZ := sfIntrinsicDerivedEquivalence c.Z A
-  let I := (ProEtale.openImmersionLowerShriek (ModuleCat.{u + 1} (ULift.{u + 1} A))
-    c.i).mapDerivedCategory
-  let M := (coordinates l E X).functor.obj ((coordinates l E X).inverse.obj N)
-  let e := integralExceptionalCoordinatesInvFixed l E c.Z s.siteZ.proEvaluation
-      (s.properOpen.val.derivedOpen.obj M) n ≪≫
-    (integralExceptionalProRealization l E c.Z n).mapDerivedCategory.mapIso
-      ((s.properOpen.val.openDerivedEvaluation n).app M ≪≫
-        (s.properOpen.val.levelDerivedOpen n).mapIso
-          ((s.siteX.proEvaluation.evaluation n).mapIso ((coordinates l E X).counitIso.app N))) ≪≫
-    (integralExceptionalProLevelOpen l E c s.properOpen n).app
-      ((s.siteX.proEvaluation.evaluation n).obj N) ≪≫
-    I.mapIso (integralExceptionalCoordinatesInvFixed l E X s.siteX.proEvaluation N n).symm
-  EZ.counitIso.symm.app _ ≪≫ EZ.functor.mapIso e ≪≫
+  (sfIntrinsicDerivedEquivalence c.Z A).counitIso.symm.app _ ≪≫
+    (sfIntrinsicDerivedEquivalence c.Z A).functor.mapIso (s.openLevelFixed l E c n N) ≪≫
     (sfIntrinsicDerivedOpenComparison l E c n).symm.app _ ≪≫
-    (sfIntrinsicExtensionByZero c.i A).mapDerivedCategory.mapIso (EX.counitIso.app _)
+    (sfIntrinsicExtensionByZero c.i A).mapDerivedCategory.mapIso
+      ((sfIntrinsicDerivedEquivalence X A).counitIso.app _)
+
+/-- The proper word `coordinates ⋙ Rg_* ⋙ coordinates⁻¹` on `coordinates⁻¹ M`, evaluated at
+level `n` and realized on fixed pro-étale sheaves, is the fixed derived direct image of the
+realized evaluation of `coordinates⁻¹ M`: the coordinate/evaluation comparisons, the
+direct-image evaluation of `s.properOpen` and the level proper realization
+`integralExceptionalProLevelProper`. -/
+def Systems.properLevelFixed (s : Systems l E c) (n : ℕ)
+    (M : DerivedCategory (CoefficientSystem (J := Scheme.ProEt.topology c.Z)
+      (integralExceptionalIntegers l E) (integralExceptionalUniformizer l E))) :
+    (sfIntrinsicDerivedEquivalence Y (Padic.coefficientExtensionRing l E (n + 1))).inverse.obj
+      ((coefficientSequenceDerivedEvaluation l E Y n).obj
+        ((coordinates l E Y).inverse.obj (s.properOpen.val.properDerived.system.direct.obj
+          ((coordinates l E c.Z).functor.obj ((coordinates l E c.Z).inverse.obj M))))) ≅
+    (ProEtale.lowerStar (ModuleCat.{u + 1}
+        (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) c.g).rightDerivedFunctor.obj
+      ((sfIntrinsicDerivedEquivalence c.Z (Padic.coefficientExtensionRing l E (n + 1))).inverse.obj
+        ((coefficientSequenceDerivedEvaluation l E c.Z n).obj
+          ((coordinates l E c.Z).inverse.obj M))) :=
+  let K := (coordinates l E c.Z).functor.obj ((coordinates l E c.Z).inverse.obj M)
+  integralExceptionalCoordinatesInvFixed l E Y s.siteY.proEvaluation
+      (s.properOpen.val.properDerived.system.direct.obj K) n ≪≫
+    (integralExceptionalProRealization l E Y n).mapDerivedCategory.mapIso
+      ((s.properOpen.val.properDerived.directEvaluation n).app K ≪≫
+        (s.properOpen.val.properDerived.level n).direct.mapIso
+          ((s.siteZ.proEvaluation.evaluation n).mapIso
+            ((coordinates l E c.Z).counitIso.app M))) ≪≫
+    (integralExceptionalProLevelProper l E c s.properOpen n).app
+      ((s.siteZ.proEvaluation.evaluation n).obj M) ≪≫
+    (ProEtale.lowerStar (ModuleCat.{u + 1} (ULift.{u + 1}
+      (Padic.coefficientExtensionRing l E (n + 1)))) c.g).rightDerivedFunctor.mapIso
+      (integralExceptionalCoordinatesInvFixed l E c.Z s.siteZ.proEvaluation M n).symm
 
 /-- The level-`n` evaluation of the proper word `coordinates ⋙ Rg_* ⋙ coordinates⁻¹` on
 `coordinates⁻¹ M` is the intrinsic derived direct image of the evaluation of
-`coordinates⁻¹ M`: the coordinate/evaluation comparisons, the direct-image evaluation of
-`s.properOpen` and the level proper realization `integralExceptionalProLevelProper`. -/
+`coordinates⁻¹ M`: `Systems.properLevelFixed`, transported to intrinsic sheaves. -/
 def Systems.properLevelRealization (s : Systems l E c) (n : ℕ)
     (M : DerivedCategory (CoefficientSystem (J := Scheme.ProEt.topology c.Z)
       (integralExceptionalIntegers l E) (integralExceptionalUniformizer l E))) :
@@ -128,22 +172,11 @@ def Systems.properLevelRealization (s : Systems l E c) (n : ℕ)
         ((coordinates l E c.Z).inverse.obj M)) :=
   let A := Padic.coefficientExtensionRing l E (n + 1)
   let EY := sfIntrinsicDerivedEquivalence Y A
-  let EZ := sfIntrinsicDerivedEquivalence c.Z A
-  let G := (ProEtale.lowerStar (ModuleCat.{u + 1} (ULift.{u + 1} A)) c.g).rightDerivedFunctor
-  let K := (coordinates l E c.Z).functor.obj ((coordinates l E c.Z).inverse.obj M)
-  let e := integralExceptionalCoordinatesInvFixed l E Y s.siteY.proEvaluation
-      (s.properOpen.val.properDerived.system.direct.obj K) n ≪≫
-    (integralExceptionalProRealization l E Y n).mapDerivedCategory.mapIso
-      ((s.properOpen.val.properDerived.directEvaluation n).app K ≪≫
-        (s.properOpen.val.properDerived.level n).direct.mapIso
-          ((s.siteZ.proEvaluation.evaluation n).mapIso
-            ((coordinates l E c.Z).counitIso.app M))) ≪≫
-    (integralExceptionalProLevelProper l E c s.properOpen n).app
-      ((s.siteZ.proEvaluation.evaluation n).obj M) ≪≫
-    G.mapIso (integralExceptionalCoordinatesInvFixed l E c.Z s.siteZ.proEvaluation M n).symm
+  let e := s.properLevelFixed l E c n M
   EY.counitIso.symm.app _ ≪≫ EY.functor.mapIso e ≪≫
     (sfIntrinsicDerivedDirectImageComparison c.g A).symm.app _ ≪≫
-    (proEtaleConstantDerivedDirectImage c.g A).mapIso (EZ.counitIso.app _)
+    (proEtaleConstantDerivedDirectImage c.g A).mapIso
+      ((sfIntrinsicDerivedEquivalence c.Z A).counitIso.app _)
 
 /-- The level-`n` evaluation of the proper/open system word `s.left` on `coordinates⁻¹ N` is
 the intrinsic compact-support candidate of the evaluation of `coordinates⁻¹ N`: the coordinate
@@ -240,35 +273,5 @@ theorem systemLeftBridge_levelRealization (s : Systems l E c) (o : Operations l 
   simp only [Functor.map_comp, Category.assoc]
   rw [reassoc_of% key]
   rfl
-
-/-- The étale proper/open comparison `Systems.supportMap`, evaluated at level `n` and followed
-by the pro-étale identification `Systems.supportLevelRealization`, is the finite proper/open
-projection `Systems.supportProjection`. -/
-theorem Systems.supportMap_levelRealization (s : Systems l E c)
-    (A : DerivedCategory (strictEtaleCoefficientSystem X (integralExceptionalIntegers l E)
-      (integralExceptionalUniformizer l E))) (n : ℕ)
-    (h : DerivedCategory.TStructure.t.plus
-      ((integralExceptionalEtaleRealization l E X n).mapDerivedCategory.obj
-        ((s.ordinary.PX.evaluation n).obj A))) :
-    (coefficientSequenceDerivedEvaluation l E Y n).map (s.supportMap l E c A) ≫
-      (s.supportLevelRealization l E c n (s.siteX.image.system.inverse.obj A)).hom =
-    (s.supportProjection l E c A n h).hom := by
-  sorry
-
-/-- `systemLeftBridge` is normalized against the finite proper/open projections
-`Systems.supportProjection`. -/
-theorem systemLeftBridge_normalization (s : Systems l E c) (o : Operations l E)
-    (A : DerivedCategory (strictEtaleCoefficientSystem X (integralExceptionalIntegers l E)
-      (integralExceptionalUniformizer l E))) (n : ℕ)
-    (h : DerivedCategory.TStructure.t.plus
-      ((integralExceptionalEtaleRealization l E X n).mapDerivedCategory.obj
-        ((s.ordinary.PX.evaluation n).obj A))) :
-    (coefficientSequenceDerivedEvaluation l E Y n).map
-        (s.supportMap l E c A ≫ (systemLeftBridge l E c s o).hom.app (s.etaleInput l E c A)) ≫
-      (supportEvaluation l E o c n).hom.app (s.etaleInput l E c A) =
-    (s.supportProjection l E c A n h).hom := by
-  rw [Functor.map_comp, Category.assoc]
-  exact (congrArg _ (systemLeftBridge_levelRealization l E c s o n
-    (s.siteX.image.system.inverse.obj A))).trans (s.supportMap_levelRealization l E c A n h)
 
 end WeilConjectures.ExceptionalIntegralReconstruction

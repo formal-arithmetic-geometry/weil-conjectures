@@ -25,6 +25,8 @@ zero `i_!` and the total right derived direct image `Rg_*` of pro-étale sheaves
   `P.levelDerivedOpen n ⋙ Dρ_Z ≅ Dρ_X ⋙ D(i_!)`, fixed on every cochain representative.
 * `integralExceptionalProLevelProper`: the derived comparison
   `(P.properDerived.level n).direct ⋙ Dρ_Y ≅ Dρ_Z ⋙ Rg_*`, fixed by both right-derived units.
+* `integralExceptionalProLevelSupport`: their composite
+  `(P.levelDerivedOpen n ⋙ (P.properDerived.level n).direct) ⋙ Dρ_Y ≅ Dρ_X ⋙ Rf_!`.
 
 ## Implementation details
 
@@ -396,5 +398,20 @@ def integralExceptionalProLevelProper (n : ℕ) :
         (ProEtale.lowerStar (ModuleCat.{u + 1}
           (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) c.g).rightDerivedFunctor :=
   (integralExceptionalProLevelProper_existsUnique l E c P n).exists.choose
+
+/-- The derived compact-support realization
+`(P.levelDerivedOpen n ⋙ (P.properDerived.level n).direct) ⋙ Dρ_Y ≅ Dρ_X ⋙ Rf_!`:
+`integralExceptionalProLevelOpen` followed by `integralExceptionalProLevelProper`. -/
+def integralExceptionalProLevelSupport (n : ℕ) :
+    (P.val.levelDerivedOpen n ⋙ (P.val.properDerived.level n).direct) ⋙
+        (integralExceptionalProRealization l E Y n).mapDerivedCategory ≅
+      (integralExceptionalProRealization l E X n).mapDerivedCategory ⋙
+        ProEtale.rightDerivedLowerShriekOfCompactification (ModuleCat.{u + 1}
+          (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) c :=
+  Functor.associator _ _ _ ≪≫
+    Functor.isoWhiskerLeft _ (integralExceptionalProLevelProper l E c P n) ≪≫
+    (Functor.associator _ _ _).symm ≪≫
+    Functor.isoWhiskerRight (integralExceptionalProLevelOpen l E c P n) _ ≪≫
+    Functor.associator _ _ _
 
 end WeilConjectures
