@@ -5,8 +5,7 @@ Authors: Bin Wu
 -/
 module
 
-public import Mathlib.CategoryTheory.Sites.DenseSubsite.Basic
-public import Mathlib.CategoryTheory.Sites.LocallyBijective
+public import Mathlib.CategoryTheory.Sites.PreservesLocallyBijective
 
 /-!
 # Local bijectivity detected on a cover-dense subcategory

@@ -15,7 +15,7 @@ public import WeilConjectures.AlgebraicGeometry.Cohomology.DirectImage.Basic
 public import WeilConjectures.AlgebraicGeometry.AbelianHigherDirectImageFunctorComparison
 public import Mathlib.AlgebraicGeometry.Sites.AffineEtale
 import WeilConjectures.CategoryTheory.DerivedCategory.RightDerivedFunctor.PlusCompatibility
-import WeilConjectures.CategoryTheory.Sites.CoverDenseLocallyBijective
+import WeilConjectures.Mathlib.CategoryTheory.Sites.PreservesLocallyBijective
 import WeilConjectures.AlgebraicGeometry.AbelianHigherDirectImagePresheaf
 
 /-!

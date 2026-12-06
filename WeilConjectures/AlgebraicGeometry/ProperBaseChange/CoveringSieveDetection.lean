@@ -41,4 +41,5 @@ theorem isIso_of_covering_sieve {Y : Scheme.{u}}
     fun _ V f hf ↦ ?_
   have h := hφ V f hf
   rwa [← Category.comp_id V.hom] at h
+
 end AlgebraicGeometry.Scheme

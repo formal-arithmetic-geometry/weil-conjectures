@@ -16407,7 +16407,6 @@ public import WeilConjectures.CategoryTheory.Sites.ConstantSheafCompose
 public import WeilConjectures.CategoryTheory.Sites.ConstantSheafMonoidal
 public import WeilConjectures.CategoryTheory.Sites.ConstantTowerStandardization
 public import WeilConjectures.CategoryTheory.Sites.ContractedProductPresentation
-public import WeilConjectures.CategoryTheory.Sites.CoverDenseLocallyBijective
 public import WeilConjectures.CategoryTheory.Sites.CoveringRepresentableCoequalizer
 public import WeilConjectures.CategoryTheory.Sites.DerivedAdicComplete
 public import WeilConjectures.CategoryTheory.Sites.DisjointGluing
@@ -18277,6 +18276,7 @@ public import WeilConjectures.Mathlib.CategoryTheory.Sites.Point.Conservative
 public import WeilConjectures.Mathlib.CategoryTheory.Sites.Point.ConstantSheaf
 public import WeilConjectures.Mathlib.CategoryTheory.Sites.Point.Skyscraper
 public import WeilConjectures.Mathlib.CategoryTheory.Sites.PrecoverageToGrothendieck
+public import WeilConjectures.Mathlib.CategoryTheory.Sites.PreservesLocallyBijective
 public import WeilConjectures.Mathlib.CategoryTheory.Sites.PreservesSheafification
 public import WeilConjectures.Mathlib.CategoryTheory.Sites.Pullback
 public import WeilConjectures.Mathlib.CategoryTheory.Sites.Sheaf
