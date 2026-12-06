@@ -7,8 +7,20 @@ module
 
 public import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Coefficient.DiagonalCoefficientReference
 public import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Coefficient.DiagonalCoefficientSourcePullback
+import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Completed.DiagonalCompletedClassPullbackCompleted
+import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Completed.DiagonalCompletedClassPullbackSource
 
 /-! # Completed diagonal class under geometric inverse image
+
+## Implementation details
+
+The completed classes `δ`, `δ'` are characterized by `DiagonalTrace.IsDiagonalLimit`, presented by
+`DiagonalTrace.ClassLimitPresentation` through the tower Cartier–Kummer classes and the derived
+limit. The naturality of the tower class (`diagonalCartierClass_towerPullback`) and the
+commutation of the derived limit with inverse image (`diagonalLimitCones_pullback`) show that the
+inverse image of `δ` satisfies the characterizing equation of `δ'`, hence equals `δ'`
+(`diagonalCompletedClass_pullback_completed`). The realization of this identity is the derived
+inverse image of the realized class (`completedArrow_realization_pullback`).
 -/
 
 @[expose] public noncomputable section
@@ -70,6 +82,19 @@ theorem diagonalCompletedClass_pullback (l : ℕ) [Fact l.Prime]
       (derivedUpper R (baseW g)).map δz ≫ data.endpoints.lineW.shift =
         (singlePullback R (baseW g) (source R Y)).hom ≫
           (DerivedCategory.singleFunctor (Modules R (diagonalSurface Y')) 0).map
-            data.supported.hom ≫ δz' := by sorry
+            data.supported.hom ≫ δz' := by
+  dsimp only
+  obtain ⟨data⟩ := nonempty_sourcePullback_zl l g geometry hY hY'
+  refine ⟨data, ?_⟩
+  obtain ⟨cs, hcs⟩ := exists_completedPullbackNormalization l (baseW g) eW' eW s s'
+    (PullEndpoint.ofIso data.supported)
+  obtain ⟨cl, hcl⟩ := exists_completedPullbackNormalization l (baseW g) eW' eW eW.lineIso
+    eW'.lineIso data.endpoints.lineW
+  have h := completedArrow_realization_pullback (baseW g) eW' eW s eW.lineIso s' eW'.lineIso
+    (PullEndpoint.ofIso data.supported) data.endpoints.lineW cs cl hcs hcl δ
+  rw [diagonalCompletedClass_pullback_completed l g hY hY' D D' δ δ' hdelta hdelta'
+    eP eW eP' eW' s s' hs hs' rfl data cs hcs cl hcl] at h
+  rw [PullEndpoint.derived, Category.assoc] at h
+  exact h
 
 end AlgebraicGeometry.ProEtale.DiagonalCoefficients
