@@ -20,6 +20,7 @@ and surjectivity on the shift of the second suffice).
 ## Main statements
 
 * `CategoryTheory.Functor.bijective_map_comp_of_distTriang`: the five lemma for these maps.
+* `CategoryTheory.Functor.exists_iso_map_comp_eq`: uniqueness of representing pairs.
 -/
 
 @[expose] public section
@@ -58,6 +59,26 @@ theorem bijective_map_comp_biprod {C D : Type*} [Category* C] [Category* D] [Pre
     conv_lhs => rw [← Category.id_comp (F.map (biprod.desc a c) ≫ ε), ← htotal]
     simp only [Preadditive.add_comp, Category.assoc, ← F.map_comp_assoc, biprod.inl_desc,
       biprod.inr_desc, ha, hc]
+
+/-- **Uniqueness of representing pairs.** If `β ↦ F(β) ≫ ε'` is surjective on morphisms
+`H ⟶ H'`, `β ↦ F(β) ≫ ε` is surjective on morphisms `H' ⟶ H`, and both maps are injective on
+endomorphisms, then there is an isomorphism `σ : H ≅ H'` with `F(σ) ≫ ε' = ε`. -/
+theorem exists_iso_map_comp_eq {C D : Type*} [Category* C] [Category* D] (F : C ⥤ D)
+    {H H' : C} {K : D} (ε : F.obj H ⟶ K) (ε' : F.obj H' ⟶ K)
+    (h : Function.Surjective fun β : H ⟶ H' ↦ F.map β ≫ ε')
+    (h' : Function.Surjective fun β : H' ⟶ H ↦ F.map β ≫ ε)
+    (hH : Function.Injective fun β : H ⟶ H ↦ F.map β ≫ ε)
+    (hH' : Function.Injective fun β : H' ⟶ H' ↦ F.map β ≫ ε') :
+    ∃ σ : H ≅ H', F.map σ.hom ≫ ε' = ε := by
+  obtain ⟨a, ha⟩ := h ε
+  obtain ⟨b, hb⟩ := h' ε'
+  replace ha : F.map a ≫ ε' = ε := ha
+  replace hb : F.map b ≫ ε = ε' := hb
+  refine ⟨⟨a, b, hH ?_, hH' ?_⟩, ha⟩
+  · change F.map (a ≫ b) ≫ ε = F.map (𝟙 H) ≫ ε
+    rw [F.map_comp, Category.assoc, hb, ha, F.map_id, Category.id_comp]
+  · change F.map (b ≫ a) ≫ ε' = F.map (𝟙 H') ≫ ε'
+    rw [F.map_comp, Category.assoc, ha, hb, F.map_id, Category.id_comp]
 
 variable {C D : Type*} [Category* C] [Category* D] [HasZeroObject C] [HasZeroObject D]
   [Preadditive C] [Preadditive D] [HasShift C ℤ] [HasShift D ℤ]
