@@ -5,6 +5,7 @@ Authors: Claude
 -/
 module
 
+public import WeilConjectures.CategoryTheory.Adjunction.SectionIntegral
 public import WeilConjectures.Compactification.OfComp
 public import WeilConjectures.SixFunctors.Etale.Derived.DualBaseChange
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.ExternalDuality
@@ -56,7 +57,8 @@ composition isomorphism of the dualizing complexes.
 
 ## Main definitions
 
-- `AlgebraicGeometry.Etale.BorelMooreSection`, `BorelMooreSection.integral`,
+- `AlgebraicGeometry.Etale.BorelMooreSection`, `BorelMooreSection.integrand`,
+  `BorelMooreSection.integral`,
   `BorelMooreSection.restrict`, `BorelMooreSection.localTerm`.
 - `AlgebraicGeometry.Etale.evaluationKernel`.
 - `AlgebraicGeometry.Etale.CohomologicalCorrespondence.traceClassSource`,
@@ -89,27 +91,23 @@ abbrev BorelMooreSection {F S : Scheme.{u}} (aF : F ⟶ S) [HasCompactification 
 
 namespace BorelMooreSection
 
-variable {F B : Scheme.{u}} {aF : F ⟶ Spec (.of Ω)} [HasCompactification aF]
+section Base
 
-/-- The *integral* `∫_F α`, an endomorphism of the unit of `D(Λ)`, of a Borel–Moore section of a
-scheme `F` proper over `s = Spec Ω`, `Ω` separably closed:
+variable {F B S : Scheme.{u}} {aF : F ⟶ S} [HasCompactification aF]
+
+/-- The *integrand* of a Borel–Moore section `α` of `F` proper over a base `S`, the endomorphism
 ```
-Λ ≅ RΓ(s, Λ_s) ⟶ RΓ(s, Ra_{F*} La_F^* Λ_s) ≅ RΓ(s, Ra_{F*} Λ_F) ≅ RΓ(s, Ra_{F!} Λ_F)
-  --α^♭--> RΓ(s, Λ_s) ≅ Λ,
+Λ_S ⟶ Ra_{F*} La_F^* Λ_S ≅ Ra_{F*} Λ_F ≅ Ra_{F!} Λ_F --α^♭--> Λ_S
 ```
-the unit of `La_F^* ⊣ Ra_{F*}`, the unit isomorphism of `La_F^*`, the identification
-`Ra_{F!} ≅ Ra_{F*}` of the proper `a_F`, the adjoint `α^♭` of `α` for `Ra_{F!} ⊣ Ra_F^!` and
-`RΓ(s, Λ_s) ≅ Λ`. -/
-noncomputable def integral [IsSepClosed Ω] [IsProper aF] (α : BorelMooreSection Λ aF) :
-    𝟙_ (DerivedCategory (ModuleCat.{u + 1} Λ)) ⟶ 𝟙_ (DerivedCategory (ModuleCat.{u + 1} Λ)) :=
-  (rightDerivedGlobalSectionsUnitIsoOfIsSepClosed Λ Ω).inv ≫
-    (rightDerivedGlobalSections (ModuleCat.{u + 1} Λ) (Spec (.of Ω))).map
-      ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) aF).unit.app (𝟙_ _) ≫
-        (R((aF)_*[ModuleCat.{u + 1} Λ])).map
-          (leftDerivedUpperStarUnitIso (ModuleCat.{u + 1} Λ) aF).hom ≫
-        (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) aF).inv.app _ ≫
-        ((rightDerivedUpperShriekAdjunction Λ aF).homEquiv _ _).symm α) ≫
-    (rightDerivedGlobalSectionsUnitIsoOfIsSepClosed Λ Ω).hom
+of the unit of `D(S_ét, Λ)`: the unit of `La_F^* ⊣ Ra_{F*}`, the unit isomorphism of `La_F^*`,
+the identification `Ra_{F!} ≅ Ra_{F*}` of the proper `a_F` and the adjoint `α^♭` of `α` for
+`Ra_{F!} ⊣ Ra_F^!`. -/
+noncomputable def integrand [IsProper aF] (α : BorelMooreSection Λ aF) :
+    𝟙_ (DerivedCategory (Sheaf S.smallEtaleTopology (ModuleCat.{u + 1} Λ))) ⟶ 𝟙_ _ :=
+  Adjunction.sectionIntegral (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) aF)
+    (rightDerivedUpperShriekAdjunction Λ aF)
+    (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) aF)
+    (leftDerivedUpperStarUnitIso (ModuleCat.{u + 1} Λ) aF) α
 
 /-- The *restriction* of a Borel–Moore section along an open immersion `j : B ⟶ F`:
 ```
@@ -121,11 +119,29 @@ isomorphism of the dualizing complexes. -/
 noncomputable def restrict (j : B ⟶ F) [IsOpenImmersion j] [HasCompactification j]
     [QuasiCompact j] [HasCompactification (j ≫ aF)] [QuasiCompact (j ≫ aF)]
     (α : BorelMooreSection Λ aF) : BorelMooreSection Λ (j ≫ aF) :=
-  (leftDerivedUpperStarUnitIso (ModuleCat.{u + 1} Λ) j).inv ≫
-    (leftDerivedUpperStarIsoMapDerivedCategory (ModuleCat.{u + 1} Λ) j).hom.app _ ≫
-    (rightDerivedUpperShriekOpenImmersionIso Λ j).inv.app _ ≫
-    (R(j)^![Λ]).map α ≫
-    (rightDerivedUpperShriekDualizingComplexIso Λ j aF (rightDerivedLowerShriekCompIso Λ j aF)).hom
+  Adjunction.sectionRestrict
+    (leftDerivedUpperStarIsoMapDerivedCategory (ModuleCat.{u + 1} Λ) j ≪≫
+      (rightDerivedUpperShriekOpenImmersionIso Λ j).symm)
+    (leftDerivedUpperStarUnitIso (ModuleCat.{u + 1} Λ) j)
+    (rightDerivedUpperShriekDualizingComplexIso Λ j aF (rightDerivedLowerShriekCompIso Λ j aF)) α
+
+end Base
+
+variable {F B : Scheme.{u}} {aF : F ⟶ Spec (.of Ω)} [HasCompactification aF]
+
+/-- The *integral* `∫_F α`, an endomorphism of the unit of `D(Λ)`, of a Borel–Moore section of a
+scheme `F` proper over `s = Spec Ω`, `Ω` separably closed:
+```
+Λ ≅ RΓ(s, Λ_s) ⟶ RΓ(s, Ra_{F*} La_F^* Λ_s) ≅ RΓ(s, Ra_{F*} Λ_F) ≅ RΓ(s, Ra_{F!} Λ_F)
+  --α^♭--> RΓ(s, Λ_s) ≅ Λ,
+```
+the global sections of the integrand of `α` (`AlgebraicGeometry.Etale.BorelMooreSection.integrand`)
+read through `RΓ(s, Λ_s) ≅ Λ`. -/
+noncomputable def integral [IsSepClosed Ω] [IsProper aF] (α : BorelMooreSection Λ aF) :
+    𝟙_ (DerivedCategory (ModuleCat.{u + 1} Λ)) ⟶ 𝟙_ (DerivedCategory (ModuleCat.{u + 1} Λ)) :=
+  (rightDerivedGlobalSectionsUnitIsoOfIsSepClosed Λ Ω).inv ≫
+    (rightDerivedGlobalSections (ModuleCat.{u + 1} Λ) (Spec (.of Ω))).map α.integrand ≫
+    (rightDerivedGlobalSectionsUnitIsoOfIsSepClosed Λ Ω).hom
 
 /-- The *local term* `LT_B(α) = ∫_B j^* α` of a Borel–Moore section along an open and closed
 subscheme `j : B ⟶ F` proper over `s = Spec Ω`. -/
