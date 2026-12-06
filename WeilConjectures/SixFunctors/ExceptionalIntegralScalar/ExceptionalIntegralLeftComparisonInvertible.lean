@@ -66,7 +66,9 @@ private theorem completedComparison_isIso {X Y : Scheme.{u}} {f : X ⟶ Y}
   rw [PurCompactSupport.comparison_factorization]
   infer_instance
 
-private theorem reductionComparison_isIso {X Y : Scheme.{u}} {f : X ⟶ Y}
+/-- The compact-support comparison along a finite reduction of the completed coefficients is
+invertible at every complex. -/
+theorem isIso_comparison_reduction_app {X Y : Scheme.{u}} {f : X ⟶ Y}
     (c : Compactification f) (E : FieldStage.{u} l) (n : ℕ+)
     (K : DerivedCategory (scalarReductionSource l E.carrier X)) :
     IsIso ((PurCompactSupport.comparison
@@ -92,6 +94,15 @@ private theorem reductionComparison_isIso {X Y : Scheme.{u}} {f : X ⟶ Y}
     rw [PurCompactSupport.comparison_factorization]
     apply IsIso.comp_isIso' hproper
     infer_instance
+
+/-- The compact-support comparison along a finite reduction of the completed coefficients is
+invertible. -/
+instance isIso_comparison_reduction {X Y : Scheme.{u}} {f : X ⟶ Y}
+    (c : Compactification f) (E : FieldStage.{u} l) (n : ℕ) :
+    IsIso (PurCompactSupport.comparison
+      (PurCompactSupport.reduction l E.carrier (n + 1) (Nat.succ_pos n)) c) :=
+  @NatIso.isIso_of_isIso_app _ _ _ _ _ _ _
+    (fun K ↦ isIso_comparison_reduction_app l c E ⟨n + 1, Nat.succ_pos n⟩ K)
 
 /-- The specified ambient proper/open scalar comparison is invertible on the
 constructible finite-Tor domain for every allowed coefficient change. -/
@@ -130,7 +141,7 @@ theorem integralLeftComparison_isIso
       rfl
     | reduction E n =>
       intro K
-      exact reductionComparison_isIso l c E n K.obj
+      exact isIso_comparison_reduction_app l c E n K.obj
     | integral E L i =>
       intro K
       exact completedComparison_isIso l c E L i K.obj
