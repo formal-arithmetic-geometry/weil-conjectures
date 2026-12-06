@@ -76,6 +76,37 @@ theorem nonempty_iso_derivedHom_rightDerivedUpperShriek_externalProduct {X C : S
       ((RHom(C)[ModuleCat.{u + 1} Λ]).obj _).mapIso (σ.app K) ≪≫ χ.symm ≪≫
       (R(c)^![Λ]).mapIso κ.symm⟩
 
+/-- External duality for correspondences with finite coefficients, as data: for a separated
+`k`-scheme of finite type `X`, `K ∈ Dctf(X, Λ)` and a correspondence `c : C ⟶ X ×_k X` with legs
+`c₁ = c ≫ p₁` and `c₂ = c ≫ p₂`,
+
+`𝓗_c(K) = RHom(c₂^* K, Rc₁^! K) ≅ Rc^! (K ⊠ 𝔻_X K)`.
+
+It is built from `Lc₂^* ≅ Lc^* Lp₂^*`, the composition isomorphism
+`AlgebraicGeometry.Etale.rightDerivedUpperShriekCompIso` for `c₁ = c ≫ p₁`, the inverse of
+`AlgebraicGeometry.Etale.rightDerivedUpperShriekDerivedHomIso` and the Künneth–Verdier
+isomorphism `AlgebraicGeometry.Etale.kunnethVerdierIso`. -/
+noncomputable def derivedHomRightDerivedUpperShriekExternalProductIso {X C : Scheme.{u}}
+    (a : X ⟶ Spec (.of k)) [IsSeparated a] [LocallyOfFiniteType a] [QuasiCompact a]
+    [HasCompactification a] [HasCompactification (pullback.fst a a)]
+    (c : C ⟶ pullback a a) [HasCompactification c]
+    [HasCompactification (c ≫ pullback.fst a a)] [QuasiCompact (c ≫ pullback.fst a a)]
+    {K : _root_.DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
+    (hK : constructibleFiniteTor (ModuleCat.{u + 1} Λ) X K) :
+    (RHom(C)[ModuleCat.{u + 1} Λ].obj
+          (op ((L((c ≫ pullback.snd a a)^*[ModuleCat.{u + 1} Λ])).obj K))).obj
+        ((R(c ≫ pullback.fst a a)^![Λ]).obj K) ≅
+      (R(c)^![Λ]).obj (externalProduct (ModuleCat.{u + 1} Λ) a a K
+        ((verdierDual Λ a).obj (op K))) :=
+  ((RHom(C)[ModuleCat.{u + 1} Λ]).mapIso
+        ((leftDerivedUpperStarComp _ c (pullback.snd a a)).app K).symm.op).app _ ≪≫
+    ((RHom(C)[ModuleCat.{u + 1} Λ]).obj _).mapIso
+      ((rightDerivedUpperShriekCompIso Λ c (pullback.fst a a)).app K) ≪≫
+    (rightDerivedUpperShriekDerivedHomIso Λ c
+      ((L((pullback.snd a a)^*[ModuleCat.{u + 1} Λ])).obj K)
+      ((R(pullback.fst a a)^![Λ]).obj K)).symm ≪≫
+    (R(c)^![Λ]).mapIso (kunnethVerdierIso Λ a a hK hK).symm
+
 end Etale
 
 end AlgebraicGeometry
