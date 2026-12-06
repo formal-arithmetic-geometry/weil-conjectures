@@ -7,7 +7,7 @@ module
 
 public import WeilConjectures.TraceFormula.Frobenius
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.DegreeOne
-public import WeilConjectures.TraceFormula.GrothendieckLefschetz.TraceClass
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.LocalTerm
 
 /-!
 # The Lefschetz–Verdier formula and the Frobenius local terms on a curve, finite coefficients
@@ -24,6 +24,10 @@ proper pullback leg `c₂`. This file states:
   ```
   tr_Λ(T_c(u) ∣ RΓ(X, K)) = ∫_Fix(c) Tr_c(u) = ∑_β LT_{B_β}(Tr_c(u));
   ```
+  it follows from the formula `tr_Λ(T_c(u) ∣ RΓ(X, K)) = ∫_Fix(c) Tr_c(u)`
+  (`CohomologicalCorrespondence.trace_globalOperator_eq_integral_traceClass`)
+  and the decomposition of the integral into local terms
+  (`AlgebraicGeometry.Etale.BorelMooreSection.integral_eq_sum_localTerm`);
 * **the Frobenius local term on a curve**
   (`AlgebraicGeometry.Etale.CohomologicalCorrespondence.localTerm_traceClass_graph_eq_trace`): for
   `X` a smooth curve over `Ω` with the model Frobenius `Φ` of a model over a finite field, a map
@@ -62,6 +66,22 @@ instance isProper_fixedSchemeHom [IsProper c.c₂] : IsProper c.fixedSchemeHom :
   rw [fixedSchemeHom, ← fixedSchemeι_comp_snd_assoc]
   infer_instance
 
+/-- **The Lefschetz–Verdier trace formula as an integral**: let `Ω` be algebraically closed, `Λ` a
+finite ring of exponent invertible in `Ω`, `X` proper over `Ω`, `K ∈ Dctf(X, Λ)` and
+`c = (C, c₁, c₂, u)` a cohomological correspondence on `K` with proper pullback leg `c₂`. The trace
+of the global operator `T_c(u)` on `RΓ(X, K)` is the integral of the trace class over the fixed
+scheme,
+```
+tr_Λ(T_c(u) ∣ RΓ(X, K)) = ∫_Fix(c) Tr_c(u).
+```
+The trace does not depend on the choice of the dual of `RΓ(X, K)`. -/
+theorem trace_globalOperator_eq_integral_traceClass [IsAlgClosed Ω]
+    [HasInvertibleExponent Λ (Spec (.of Ω))]
+    (hK : constructibleFiniteTor (ModuleCat.{u + 1} Λ) X K) [IsProper c.c₂]
+    [HasRightDual ((compactlySupportedGlobalSections (ModuleCat.{u + 1} Λ) a).obj K)] :
+    trace c.globalOperator = (c.traceClass hK).integral := by
+  sorry
+
 /-- **The Lefschetz–Verdier formula for proper pushforward to the point**: let `Ω` be
 algebraically closed, `Λ` a finite ring of exponent invertible in `Ω`, `X` proper over `Ω`,
 `K ∈ Dctf(X, Λ)` and `c = (C, c₁, c₂, u)` a cohomological correspondence on `K` with proper
@@ -82,7 +102,8 @@ theorem trace_globalOperator_eq_sum_localTerm [IsAlgClosed Ω]
     (hdisj : Pairwise fun i i' ↦ Disjoint (Set.range (j i).base) (Set.range (j i').base))
     (hcover : ⋃ i, Set.range (j i).base = Set.univ) :
     trace c.globalOperator = ∑ i, (c.traceClass hK).localTerm (j i) := by
-  sorry
+  rw [c.trace_globalOperator_eq_integral_traceClass hK,
+    BorelMooreSection.integral_eq_sum_localTerm B j hdisj hcover]
 
 end Proper
 
