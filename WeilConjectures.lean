@@ -25701,6 +25701,7 @@ public import WeilConjectures.TraceFormula.GrothendieckLefschetz.Point
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointCount
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.Rational
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.RelativeFrobenius
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.RelativePullbackBaseChange
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.TraceClass
 public import WeilConjectures.TraceFormula.HomologyUnit
 public import WeilConjectures.TraceFormula.HomologyWeilLowerShriek

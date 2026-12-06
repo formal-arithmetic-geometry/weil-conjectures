@@ -46,9 +46,23 @@ Frobenii of a morphism of models over a finite field. For `m : ℕ` put
    of `ψ_m` to the fibre
    (`AlgebraicGeometry.Etale.frobeniusStalkMap_lowerShriekFrobeniusCorrespondence`).
 
-The geometric statements 1–4 are stated here; their degree-one specializations
+The degree-one specializations
 (`AlgebraicGeometry.Etale.correspondenceOperator_lowerShriekFrobeniusCorrespondence`,
 `AlgebraicGeometry.Etale.frobeniusStalkMap_lowerShriekFrobeniusCorrespondence_one`) are derived.
+
+## Implementation details
+
+Statements 1–4 are first proved for an arbitrary cartesian square and relative Frobenius:
+the comparison is compact-support base change followed by the pullback `r^♯` along the relative
+Frobenius (`AlgebraicGeometry.Etale.lowerShriekFrobeniusComparison_hom_app`); the comparisons of
+two pairs of endomorphisms and of their composites satisfy a composition law
+(`AlgebraicGeometry.Etale.lowerShriekFrobeniusComparison_comp`), obtained by pasting the
+cartesian squares and base changing the pullbacks; and the comparison is compatible with the
+pullbacks on compactly supported cohomology
+(`AlgebraicGeometry.Etale.lowerShriekPullback_comp_lowerShriekFrobeniusComparison`) and at the
+fibres (`AlgebraicGeometry.Etale.lowerShriekFrobeniusComparison_stalk`). The pushforward `ψ'` is
+defined through `θ_{f,1}` and the identifications `Φ^1 = Φ`, so that its iterates are computed
+from the composition law without unfolding the comparisons.
 
 -/
 
@@ -241,10 +255,12 @@ theorem lowerShriekFrobeniusComparison_comp (aX bX abX : X ⟶ X) (aY bY abY : Y
     (Y := L((pa)^*[ModuleCat.{u + 1} Λ]).obj (L((rb ≫ pb)^*[ModuleCat.{u + 1} Λ]).obj K))
     ((derivedSquareUpperStarIso (ModuleCat.{u + 1} Λ) hT.toCommSq).hom.app
         (L((pb)^*[ModuleCat.{u + 1} Λ]).obj K) ≫
-      L((pa)^*[ModuleCat.{u + 1} Λ]).map ((leftDerivedUpperStarComp _ rb pb (rb ≫ pb) rfl).inv.app K))
+      L((pa)^*[ModuleCat.{u + 1} Λ]).map
+        ((leftDerivedUpperStarComp _ rb pb (rb ≫ pb) rfl).inv.app K))
   rw [Functor.comp_map, Functor.map_comp, Category.assoc] at hN₂
   have hCoh := congrArg (R(rb ≫ f'b)_![ModuleCat.{u + 1} Λ]).map
-    (leftDerivedUpperStarComp_inv_app_relativeFrobenius Λ (ra := ra) (pb := pb) hT.toCommSq rfl rfl rfl
+    (leftDerivedUpperStarComp_inv_app_relativeFrobenius Λ (ra := ra) (pb := pb) hT.toCommSq rfl
+      rfl rfl
       (by simp only [Category.assoc, reassoc_of% ht₁]) K)
   simp only [Category.assoc]
   simp only [reassoc_of% hEx, reassoc_of% hB, reassoc_of% hN₂]
@@ -539,13 +555,6 @@ instance hasCompactification_pullbackFst_iterateHom (g : X ⟶ Y) (m : ℕ) :
     HasCompactification (pullback.fst (iterateHom ΦY.left m) g.left) :=
   .of_isPullback (IsPullback.of_hasPullback _ _).flip
 
-omit [IsFinite ΦX.left] [IsUniversalHomeomorphism ΦX.left] [IsFinite ΦY.left]
-  [IsUniversalHomeomorphism ΦY.left] in
-/-- The projection `Y ×_{φ, Y, f} X ⟶ Y`, a base change of `f`, admits a compactification. -/
-instance hasCompactification_pullbackFst (φ : Y.left ⟶ Y.left) (g : X ⟶ Y) :
-    HasCompactification (pullback.fst φ g.left) :=
-  .of_isPullback (IsPullback.of_hasPullback _ _).flip
-
 omit [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom]
   [LocallyOfFiniteType Y.hom] [QuasiCompact Y.hom] [IsSeparated Y.hom] in
 /-- **The relative Frobenius in degree `m`**: `r_m = (f, Φ_X^m) : X ⟶ X'_m` into
@@ -578,6 +587,7 @@ noncomputable def lowerShriekFrobeniusComparisonIterate (m : ℕ) :
       (iterateHom_left_comp_left ΦX ΦY hf m))
     (relativeFrobenius_snd ..) (relativeFrobenius_fst ..)
 
+omit [LocallyOfFiniteType Y.hom] in
 /-- **Compatibility of the Frobenius comparisons with iteration**: after the composition
 isomorphisms `L(Φ^{m+n})^* ≅ L(Φ^m)^* ⋙ L(Φ^n)^*` on `Y` and on `X`,
 `θ_{f,m+n} = θ_{f,n}(L(Φ_X^m)^* -) ∘ L(Φ_Y^n)^* θ_{f,m}`. -/
@@ -637,6 +647,7 @@ noncomputable def lowerShriekFrobeniusCorrespondence
       (eqToHom (congrArg (fun g ↦ L((g)^*[ModuleCat.{u + 1} Λ]).obj K) (iterateHom_one ΦX.left)) ≫
         ψ)
 
+omit [LocallyOfFiniteType Y.hom] in
 /-- **The iterates of the pushforward**:
 for a correspondence `ψ : LΦ_X^* K ⟶ K` and `m ≥ 1`, the iterates of its pushforward
 `ψ' = Rf_! ψ ∘ θ_{f,1}` are `ψ'_m = Rf_! ψ_m ∘ θ_{f,m}`. -/
@@ -662,7 +673,8 @@ theorem weilDatumIterate_lowerShriekFrobeniusCorrespondence
       leftDerivedUpperStarComp_inv_app_eq_eqToHom_comp _ (iterateHom_one ΦX.left).symm
         (ProEtale.iterateHom_succ ΦX.left m) (ProEtale.iterateHom_add ΦX.left m 1)]
     have hX := congrArg (R(f.left)_![ModuleCat.{u + 1} Λ]).map
-      (leftDerivedUpperStar_map_comp_eqToHom_of_eq Λ (iterateHom_one ΦX.left) (weilDatumIterate ψ m))
+      (leftDerivedUpperStar_map_comp_eqToHom_of_eq Λ (iterateHom_one ΦX.left)
+        (weilDatumIterate ψ m))
     rw [Functor.map_comp, Functor.map_comp] at hX
     have hc : (R(f.left)_![ModuleCat.{u + 1} Λ]).map
           ((leftDerivedUpperStarComp _ ΦX.left (iterateHom ΦX.left m) (iterateHom ΦX.left (m + 1))
@@ -672,7 +684,8 @@ theorem weilDatumIterate_lowerShriekFrobeniusCorrespondence
             (ProEtale.iterateHom_succ ΦX.left m)).hom.app K) = 𝟙 _ := by
       rw [← Functor.map_comp, Iso.inv_hom_id_app, CategoryTheory.Functor.map_id]
     simp only [Functor.map_comp, Category.assoc, reassoc_of% hc]
-    simp only [reassoc_of% (leftDerivedUpperStar_map_comp_eqToHom_of_eq Λ (iterateHom_one ΦY.left).symm
+    simp only [reassoc_of%
+      (leftDerivedUpperStar_map_comp_eqToHom_of_eq Λ (iterateHom_one ΦY.left).symm
         ((R(f.left)_![ModuleCat.{u + 1} Λ]).map (weilDatumIterate ψ m))),
       reassoc_of% hn, reassoc_of% hX,
       reassoc_of% (leftDerivedUpperStar_map_comp_eqToHom_of_eq Λ (iterateHom_one ΦY.left).symm
@@ -775,6 +788,7 @@ theorem correspondenceOperator_lowerShriekFrobeniusCorrespondence
   rw [← frobeniusCompactOperator_one, ← frobeniusCompactOperator_one]
   exact frobeniusCompactOperator_lowerShriekFrobeniusCorrespondence Λ ΦX ΦY hf ψ 1
 
+omit [LocallyOfFiniteType Y.hom] in
 /-- **The stalks of the pushforward at fixed points**: let `m ≥ 1`, let `y` be a rational point of
 `Y` fixed by `Φ_Y^m`, and let `Z = X ×_Y y` be its fibre, with `i : Z ⟶ X`, carrying the
 restriction `Φ_Z` of `Φ_X^m` (for model Frobenii, `Z` is the base change of a scheme over
@@ -830,6 +844,7 @@ theorem frobeniusStalkMap_lowerShriekFrobeniusCorrespondence
   simp only [Functor.map_comp, Category.assoc] at key ⊢
   exact key
 
+omit [LocallyOfFiniteType Y.hom] in
 /-- The stalks of the pushforward at fixed points in degree one: for a rational point `y` fixed
 by `Φ_Y` with fibre `Z = X ×_Y y` carrying the restriction `Φ_Z` of `Φ_X`, compact-support base
 change `(Rf_! K)_ȳ ≅ RΓ_c(Z, K|_Z)` carries the stalk map `ψ'_ȳ` to `T(ψ_1|_Z)`. -/

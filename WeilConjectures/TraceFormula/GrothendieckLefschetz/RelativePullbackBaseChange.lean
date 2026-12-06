@@ -15,22 +15,42 @@ public import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekBaseChangeIso
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.IdentitySquareBaseChange
 
 /-!
-# Base change of the pullbacks along proper morphisms
+# Pullbacks along proper morphisms and compact-support base change
 
-Let `Λ` be a finite coefficient ring. For a proper morphism `r : X ⟶ X''` over `f'' : X'' ⟶ Y`
-the pullback `r^♯ : Rf''_! ⟶ Lr^* ⋙ R(r ≫ f'')_!`
+Let `Λ` be a finite coefficient ring. For a proper morphism `u : X ⟶ X'` over `a' : X' ⟶ s`
+the pullback `u^♯ : Ra'_! ⟶ Lu^* ⋙ R(u ≫ a')_!`
 (`AlgebraicGeometry.Etale.lowerShriekPullbackOfComp`) is built from the unit of
-`Lr^* ⊣ Rr_*`. For cartesian squares `p ≫ r = t ≫ q` and `q ≫ f'' = f' ≫ a`, the compact-support
-base change `Ex_!` of the pasted rectangle carries `La^*(r^♯)` to the pullback `t^♯` composed with
-the base change of the lower square and the square isomorphism of the derived pullbacks of the
-upper square
-(`AlgebraicGeometry.Etale.map_lowerShriekPullbackOfComp_app_comp_rightDerivedLowerShriekBaseChangeMap_app`).
+`Lu^* ⊣ Ru_*`. This file proves the compatibilities of these pullbacks used for the comparison
+via the relative Frobenius.
+
+## Main statements
+
+- `map_lowerShriekPullbackOfComp_app_comp_rightDerivedLowerShriekBaseChangeMap_app`: for
+  cartesian squares `p ≫ r = t ≫ q` and `q ≫ f'' = f' ≫ a`, compact-support base change of the
+  pasted rectangle carries `La^*(r^♯)` to the base change of the lower square, the pullback `t^♯`
+  and the square isomorphism `Lt^* Lq^* ≅ Lp^* Lr^*`.
+- `map_lowerShriekPullbackOfComp_app_comp_compIso`: `Ra_{Y!}` of the pullback `u^♯` over `Y` is
+  the pullback `u^♯` over `s`.
+- `unit_app_comp_map_rightDerivedLowerShriekBaseChangeMap_app_of_isProper`: compact-support base
+  change of a cartesian square with proper vertical sides is adjoint to the composition
+  isomorphism.
+- `lowerShriekPullback_app_comp_map_rightDerivedLowerShriekBaseChangeMap_app`: for a cartesian
+  square `p ≫ f = f' ≫ Φ_Y` with `Φ_Y` over `a_Y`, the pullback `Φ_Y^♯` followed by
+  compact-support base change is the pullback `p^♯`.
+- `lowerShriekPullback_app_comp_map_of_eq_id`: the pullback along the identity is the identity.
 
 ## Implementation details
 
-The proof transports the unit of `Lr^* ⊣ Rr_*` through the vertical pasting of the
-compact-support base change maps, using that `Rr_! ≅ Rr_*` intertwines `Ex_!` and the derived
-base change map `Ex_*` of the upper square, whose unit form is the square isomorphism.
+The base change of `u^♯` transports the unit of `Lr^* ⊣ Rr_*` through the vertical pasting of
+the compact-support base change maps, using that `Rr_! ≅ Rr_*` intertwines `Ex_!` and the derived
+base change map `Ex_*` of the upper square, whose unit form is the square isomorphism. The
+compatibility of `Ex_!` with the units along proper vertical sides is proved by
+`AlgebraicGeometry.Etale.unit_app_comp_map_rightDerivedLowerShriekBaseChangeMap_app` when the
+vertical sides are isomorphisms; for general proper vertical sides it is stated here and left
+open. It would follow, as for `ℚ̄_ℓ`-sheaves on the pro-étale site
+(`ProEtale.CondensedRing.boundedConstructibleLowerShriekBaseChange_padicAlgCl_eq_mateEquiv'`),
+from the computation of both sides through triangles of compactifications in the exchange
+formalism of the derived étale lower shriek.
 -/
 
 @[expose] public section
@@ -100,7 +120,8 @@ lemma map_unit_comp_rightDerivedLowerShriekBaseChangeMap_app (hT : IsPullback p 
   rw [Functor.map_comp, Category.assoc,
     leftDerivedUpperStar_map_lowerStarIso_inv_comp_rightDerivedLowerShriekBaseChangeMap,
     reassoc_of% h₁, Category.assoc]
-  have h₂ := (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) t).inv.naturality
+  have h₂ :=
+    (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) t).inv.naturality
     (X := (L((t)^*[ModuleCat.{u + 1} Λ])).obj ((L((q)^*[ModuleCat.{u + 1} Λ])).obj M))
     (Y := (L((p)^*[ModuleCat.{u + 1} Λ])).obj ((L((r)^*[ModuleCat.{u + 1} Λ])).obj M))
     ((derivedSquareUpperStarIso (ModuleCat.{u + 1} Λ) hT.toCommSq).hom.app M)
@@ -324,7 +345,8 @@ lemma congrIso_hom_app_comp_lowerShriekPullbackOfComp_app (u : X ⟶ X') [IsProp
     (N : DerivedCategory (Sheaf X'.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
     (rightDerivedLowerShriekCongrIso Λ e).hom.app N ≫ (lowerShriekPullbackOfComp Λ u h').app N =
       (lowerShriekPullbackOfComp Λ u h).app N ≫
-        (rightDerivedLowerShriekCongrIso Λ hab).hom.app ((L((u)^*[ModuleCat.{u + 1} Λ])).obj N) := by
+        (rightDerivedLowerShriekCongrIso Λ hab).hom.app
+          ((L((u)^*[ModuleCat.{u + 1} Λ])).obj N) := by
   subst e hab
   obtain rfl : h = h' := rfl
   rw [rightDerivedLowerShriekCongrIso_hom_app_self, rightDerivedLowerShriekCongrIso_hom_app_self,
@@ -442,7 +464,8 @@ theorem lowerShriekPullback_app_comp_map_rightDerivedLowerShriekBaseChangeMap_ap
     (X := L((ΦY)^*[ModuleCat.{u + 1} Λ]).obj ((R(f)_![ModuleCat.{u + 1} Λ]).obj K))
     (Y := (R(f')_![ModuleCat.{u + 1} Λ]).obj ((L((p)^*[ModuleCat.{u + 1} Λ])).obj K))
     ((rightDerivedLowerShriekBaseChangeMap Λ sq).app K)
-  have n₃ := (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) ΦY).inv.naturality
+  have n₃ :=
+    (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) ΦY).inv.naturality
     (X := L((ΦY)^*[ModuleCat.{u + 1} Λ]).obj ((R(f)_![ModuleCat.{u + 1} Λ]).obj K))
     (Y := (R(f')_![ModuleCat.{u + 1} Λ]).obj ((L((p)^*[ModuleCat.{u + 1} Λ])).obj K))
     ((rightDerivedLowerShriekBaseChangeMap Λ sq).app K)
@@ -478,7 +501,8 @@ lemma derivedUpperStarLowerStarAdjunction_id_unit_app
     (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (𝟙 X)).unit.app K ≫
         (R((𝟙 X)_*[ModuleCat.{u + 1} Λ])).map ((leftDerivedUpperStarId _ X).hom.app K) =
       (rightDerivedLowerStarIdNatIso Λ X).inv.app K := by
-  have ht := (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (𝟙 X)).left_triangle_components K
+  have ht :=
+    (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (𝟙 X)).left_triangle_components K
   rw [derivedUpperStarLowerStarAdjunction_id_counit_app] at ht
   have hn := (leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) X).hom.naturality
     ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (𝟙 X)).unit.app K)
@@ -529,7 +553,8 @@ lemma lowerShriekPullback_id_app_comp_map_leftDerivedUpperStarId {g : X ⟶ X} [
     rw [hI₀, Iso.trans_inv, NatTrans.comp_app]
   have hL := rightDerivedLowerShriekCompIso_id_left_hom_app Λ a K
   have hL' : (rightDerivedLowerShriekCompIso Λ (𝟙 X) a).inv.app K =
-      (R(a)_![ModuleCat.{u + 1} Λ]).map ((rightDerivedLowerShriekIdIso (ModuleCat.{u + 1} Λ) X).hom.app K) ≫
+      (R(a)_![ModuleCat.{u + 1} Λ]).map
+          ((rightDerivedLowerShriekIdIso (ModuleCat.{u + 1} Λ) X).hom.app K) ≫
         (rightDerivedLowerShriekCongrIso Λ (Category.id_comp a)).inv.app K := by
     rw [← cancel_epi ((rightDerivedLowerShriekCompIso Λ (𝟙 X) a).hom.app K), Iso.hom_inv_id_app,
       reassoc_of% hL, Iso.hom_inv_id_app]
