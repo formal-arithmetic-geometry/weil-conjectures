@@ -11,6 +11,7 @@ public import WeilConjectures.SixFunctors.Etale.Derived.UpperLowerStarCoherence
 public import WeilConjectures.AlgebraicGeometry.DerivedCategories
 public import WeilConjectures.AlgebraicGeometry.EtaleTensorSectionsSheaf
 public import WeilConjectures.AlgebraicGeometry.Sites.ArtinSchreier
+public import WeilConjectures.AlgebraicGeometry.Proper.Smooth.EtaleHigherDirectImageGaAction
 public import WeilConjectures.AlgebraicGeometry.Cohomology.DirectImage.Basic
 public import WeilConjectures.AlgebraicGeometry.AbelianHigherDirectImageFunctorComparison
 public import Mathlib.AlgebraicGeometry.Sites.AffineEtale
@@ -58,44 +59,6 @@ open CategoryTheory Opposite
 
 namespace AlgebraicGeometry
 
-namespace Scheme
-
-/-- The **Frobenius** `x ↦ xᵖ` of `𝔾ₐ` on the small étale site of a scheme `X` with `p = 0` in
-`Γ(X, 𝒪)`. -/
-noncomputable def gaFrobenius (X : Scheme.{u}) (p : ℕ) [Fact p.Prime] (hp : (p : Γ(X, ⊤)) = 0) :
-    X.gaSheaf ⟶ X.gaSheaf :=
-  ⟨{ app U := AddCommGrpCat.ofHom (AddEquiv.ulift.symm.toAddMonoidHom.comp
-        ((powAddHomOfNatCastEqZero p (natCast_eq_zero_of_etale X p hp U.unop)).comp
-          AddEquiv.ulift.toAddMonoidHom))
-     naturality U V g := by
-       ext x
-       apply ULift.ext
-       change (g.unop.left.appTop (ULift.down (α := Γ(U.unop.left, ⊤)) x)) ^ p =
-         g.unop.left.appTop ((ULift.down (α := Γ(U.unop.left, ⊤)) x) ^ p)
-       rw [map_pow] }⟩
-
-variable (X : Scheme.{u}) (p : ℕ) [Fact p.Prime] (hp : (p : Γ(X, ⊤)) = 0)
-
-lemma gaFrobenius_app_apply (U : X.Etaleᵒᵖ) (x : X.gaSheaf.obj.obj U) :
-    ULift.down (α := Γ(U.unop.left, ⊤)) ((X.gaFrobenius p hp).hom.app U x) =
-      (ULift.down (α := Γ(U.unop.left, ⊤)) x) ^ p :=
-  rfl
-
-/-- The Artin--Schreier map `℘` is `F - 1` for the Frobenius `F` of `𝔾ₐ`. -/
-lemma gaArtinSchreier_eq_gaFrobenius_sub_id :
-    X.gaArtinSchreier p hp = X.gaFrobenius p hp - 𝟙 X.gaSheaf := by
-  ext U x
-  apply ULift.ext
-  rfl
-
-/-- If a natural number vanishes in the global functions of the target of a morphism of schemes,
-it vanishes in the global functions of its source. -/
-lemma Hom.natCast_eq_zero_of_base {X S : Scheme.{u}} (f : X ⟶ S) {p : ℕ}
-    (hp : (p : Γ(S, ⊤)) = 0) : (p : Γ(X, ⊤)) = 0 := by
-  rw [← map_natCast f.appTop.hom, hp, map_zero]
-
-end Scheme
-
 namespace Etale
 
 open Scheme
@@ -132,6 +95,32 @@ theorem nonempty_higherDirectImageRawPresheafFunctor_sheafification_iso {X S : S
       (lowerStar AddCommGrpCat.{u + 1} f).rightDerivedFunctorPlusCompatibility
         (DerivedCategory.homologyFunctor _ (q : ℤ)))⟩
 
+/-- **Raw étale cohomology of `𝔾ₐ` and coherent higher direct images of `𝒪`, linearly.** For a
+quasi-compact quasi-separated `f : X ⟶ S`, the restrictions to the affine étale site of `S` of
+the raw presheaf `U ↦ Hᵠ(X ×_S U, 𝔾ₐ)` (`higherDirectImageRawPresheafFunctor`) and of the
+universe lift of the presheaf `U ↦ Γ(U, (Rᵠf_* 𝒪_X)|_U)` are isomorphic, by a morphism `φ`
+which is `Γ(U, 𝒪)`-linear for the action `higherDirectImageGaSMul` of functions on the raw
+presheaf. -/
+theorem exists_linear_higherDirectImageRawPresheaf_gaSheaf_comparison {X S : Scheme.{u}}
+    (f : X ⟶ S) [QuasiCompact f] [QuasiSeparated f] [HasInjectiveResolutions X.Modules]
+    (q : ℕ) [((Modules.higherDirectImage f q).obj
+      (SheafOfModules.unit X.ringCatSheaf)).IsQuasicoherent] :
+    ∃ φ : (AffineEtale.Spec S).op ⋙ (higherDirectImageRawPresheafFunctor f q).obj X.gaSheaf ⟶
+        (AffineEtale.Spec S).op ⋙
+          ((sheafCompose S.smallEtaleTopology AddCommGrpCat.uliftFunctor.{u + 1, u}).obj
+            (Modules.etaleTensorSectionsSheaf
+              ((Modules.higherDirectImage f q).obj (SheafOfModules.unit X.ringCatSheaf)))).obj,
+      (∀ V : S.AffineEtale, Function.Bijective (φ.app (op V))) ∧
+      ∀ (V : S.AffineEtale) (a : Γ(((AffineEtale.Spec S).obj V).left, ⊤))
+        (x : ((higherDirectImageRawPresheafFunctor f q).obj X.gaSheaf).obj
+          (op ((AffineEtale.Spec S).obj V))),
+        (φ.app (op V) (higherDirectImageGaSMul f ((AffineEtale.Spec S).obj V) q a x)).down =
+          (((Modules.tensorPullback ((AffineEtale.Spec S).obj V).hom).obj
+            ((Modules.higherDirectImage f q).obj
+              (SheafOfModules.unit X.ringCatSheaf))).smul a).asHom.hom
+            (φ.app (op V) x).down := by
+  sorry
+
 /-- **Raw étale cohomology of `𝔾ₐ` and coherent higher direct images of `𝒪` on affine étale
 schemes.** For a quasi-compact quasi-separated `f : X ⟶ S`, the restrictions to the affine étale
 site of `S` of the raw presheaf `U ↦ Hᵠ(X ×_S U, 𝔾ₐ)` (`higherDirectImageRawPresheafFunctor`)
@@ -166,7 +155,19 @@ theorem exists_higherDirectImageRawPresheaf_gaSheaf_comparison {X S : Scheme.{u}
               (φ.app (op V) (((higherDirectImageRawPresheafFunctor f q).map
                 (X.gaFrobenius p (f.natCast_eq_zero_of_base hpS))).app
                 (op ((AffineEtale.Spec S).obj V)) x)).down := by
-  sorry
+  obtain ⟨φ, hbij, hlin⟩ := exists_linear_higherDirectImageRawPresheaf_gaSheaf_comparison f q
+  refine ⟨φ, hbij, fun V a x y hxy ↦ ?_⟩
+  have hy : y = higherDirectImageGaSMul f ((AffineEtale.Spec S).obj V) q a x :=
+    (hbij V).1 (ULift.ext (hxy.trans (hlin V a x).symm))
+  subst hy
+  have hF := ConcreteCategory.congr_hom (higherDirectImageGaSMul_comp_frobenius f
+    ((AffineEtale.Spec S).obj V) q p (f.natCast_eq_zero_of_base hpS) a) x
+  rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply] at hF
+  change (φ.app (op V) ((abelianHigherDirectImageRawPresheafMap f q
+    (X.gaFrobenius p (f.natCast_eq_zero_of_base hpS))).app (op ((AffineEtale.Spec S).obj V))
+      (higherDirectImageGaSMul f _ q a x))).down = _
+  rw [hF]
+  exact hlin V (a ^ p) _
 
 /-- Let `E` be an abelian sheaf on `S_ét` with endomorphisms `σ U a` of its sections over each
 `U` for `a : Γ(U, 𝒪)`, compatible with restriction (`σ U a` restricts to `σ V (g^* a)`). An

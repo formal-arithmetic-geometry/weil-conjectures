@@ -11131,6 +11131,7 @@ public import WeilConjectures.AlgebraicGeometry.Proper.ProperLocallyAcyclicSpeci
 public import WeilConjectures.AlgebraicGeometry.Proper.ProperReducedGlobalSectionsProduct
 public import WeilConjectures.AlgebraicGeometry.Proper.ProperRestrictionSiteSquare
 public import WeilConjectures.AlgebraicGeometry.Proper.ProperTorsionDirectImageBound
+public import WeilConjectures.AlgebraicGeometry.Proper.Smooth.EtaleHigherDirectImageGaAction
 public import WeilConjectures.AlgebraicGeometry.Proper.Smooth.EtaleHigherDirectImageGaComparison
 public import WeilConjectures.AlgebraicGeometry.Proper.Smooth.ProperSmoothConnectedFibreDimensionLoci
 public import WeilConjectures.AlgebraicGeometry.Proper.Smooth.ProperSmoothCurvesArtinSchreierKernel
@@ -12758,6 +12759,7 @@ public import WeilConjectures.AlgebraicGeometry.Sites.FiniteGaloisInvariantGermD
 public import WeilConjectures.AlgebraicGeometry.Sites.FiniteGaloisSectionsDescent
 public import WeilConjectures.AlgebraicGeometry.Sites.FiniteSupport
 public import WeilConjectures.AlgebraicGeometry.Sites.Ga
+public import WeilConjectures.AlgebraicGeometry.Sites.GaFrobenius
 public import WeilConjectures.AlgebraicGeometry.Sites.GaGmLowerStar
 public import WeilConjectures.AlgebraicGeometry.Sites.GaloisCech
 public import WeilConjectures.AlgebraicGeometry.Sites.GaloisCoverInvariantSections
