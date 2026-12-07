@@ -59,7 +59,7 @@ lemma discreteAverage_apply_apply
   obtain ⟨U, hU⟩ := hρ.exists_openNormalSubgroup v
   have hgv (h : G) (hh : h ∈ U) : ρ h (ρ g v) = ρ g v := by
     have hconj : h * g = g * (g⁻¹ * h * g) := by group
-    rw [← Module.End.mul_apply, ← map_mul, hconj, map_mul, Module.End.mul_apply,
+    rw [← mul_apply_eq_comp, ← map_mul, hconj, map_mul, mul_apply_eq_comp,
       hU _ (Subgroup.Normal.conj_mem' inferInstance h hh g)]
   ext
   rw [discreteAverage_eq hA hρ hgv, discreteAverage_eq hA hρ hU, cosetSum_apply_apply hU]

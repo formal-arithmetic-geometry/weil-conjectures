@@ -71,9 +71,9 @@ and only if `v ∈ U`, form a subgroup. -/
 def stabilizer (ρ : Representation k G V) (U : Submodule k V) : Subgroup G where
   carrier := {g | ∀ v, ρ g v ∈ U ↔ v ∈ U}
   mul_mem' {g h} hg hh v := by
-    rw [map_mul, Module.End.mul_apply, hg, hh]
+    rw [map_mul, mul_apply_eq_comp, hg, hh]
   one_mem' v := by
-    rw [map_one, Module.End.one_apply]
+    rw [map_one, one_apply_eq_self]
   inv_mem' {g} hg v := by
     rw [← hg, self_inv_apply]
 
@@ -108,11 +108,11 @@ variable {ρ : Representation k G V} {N : Subgroup G} [N.Normal]
 theorem translate_translate (g h : G) (U : Subrepresentation (ρ.comp N.subtype)) :
     translate ρ N g (translate ρ N h U) = translate ρ N (g * h) U :=
   SetLike.ext fun v ↦ by
-    rw [mem_translate, mem_translate, mem_translate, mul_inv_rev, map_mul, Module.End.mul_apply]
+    rw [mem_translate, mem_translate, mem_translate, mul_inv_rev, map_mul, mul_apply_eq_comp]
 
 /-- Translating by `1` is the identity. -/
 theorem translate_one (U : Subrepresentation (ρ.comp N.subtype)) : translate ρ N 1 U = U :=
-  SetLike.ext fun v ↦ by rw [mem_translate, inv_one, map_one, Module.End.one_apply]
+  SetLike.ext fun v ↦ by rw [mem_translate, inv_one, map_one, one_apply_eq_self]
 
 /-- The linear isomorphism `ρ g : U ≃ ρ g U` onto the translate of a subrepresentation of the
 restriction of `ρ` to a normal subgroup. -/
@@ -146,7 +146,7 @@ noncomputable def translateEquiv (g : G) {X Y : Subrepresentation (ρ.comp N.sub
         ext
         simp only [coe_translateLinearEquiv_symm_apply, coe_toRepresentation_apply,
           MonoidHom.coe_comp, Function.comp_apply, Subgroup.coe_subtype]
-        rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul]
+        rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
         simp [mul_assoc]
       ext
       simp only [LinearEquiv.coe_coe, LinearEquiv.trans_apply, LinearMap.coe_comp,
@@ -154,7 +154,7 @@ noncomputable def translateEquiv (g : G) {X Y : Subrepresentation (ρ.comp N.sub
         Representation.Equiv.coe_toIntertwiningMap, Representation.Equiv.apply_apply,
         coe_translateLinearEquiv_apply, coe_toRepresentation_apply, MonoidHom.coe_comp,
         Subgroup.coe_subtype]
-      rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul]
+      rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
       simp [mul_assoc]
 
 end Translate
@@ -267,7 +267,7 @@ theorem isIrreducible_comp_inclusion_of_equiv_translate [IsAlgClosed k]
       Representation.Equiv.coe_toLinearMap, Representation.Equiv.apply_apply,
       coe_toRepresentation_apply, MonoidHom.coe_comp, Function.comp_apply, Subgroup.coe_subtype,
       conj]
-    rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul]
+    rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
     simp [mul_assoc]
   -- The operator `f ↦ ρ ψ ∘ f ∘ T` on `Hom_N(S, W)`.
   let Φ : Module.End k (Representation.IntertwiningMap S.toRepresentation σ) :=
@@ -278,7 +278,7 @@ theorem isIrreducible_comp_inclusion_of_equiv_translate [IsAlgClosed k]
         ext
         simp only [σ, coe_toRepresentation_apply, MonoidHom.coe_comp, Function.comp_apply,
           Subgroup.coe_subtype, Subgroup.coe_inclusion, conj, ψ']
-        rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul]
+        rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
         simp [mul_assoc]⟩
       map_add' f g := by
         ext

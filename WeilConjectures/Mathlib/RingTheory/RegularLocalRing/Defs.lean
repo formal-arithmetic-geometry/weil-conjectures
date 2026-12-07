@@ -250,7 +250,7 @@ theorem IsRegularLocalRing.of_flat_of_map_maximalIdeal_eq {R S : Type*} [CommRin
     (h : (maximalIdeal R).map (algebraMap R S) = maximalIdeal S) : IsRegularLocalRing S := by
   apply IsRegularLocalRing.of_spanFinrank_maximalIdeal_le
   have : (maximalIdeal S).LiesOver (maximalIdeal R) :=
-    ⟨(((local_hom_TFAE (algebraMap R S)).out 1 5 rfl rfl).mp inferInstance).symm⟩
+    ⟨(((IsLocalRing.local_hom_tfae (algebraMap R S)).out 1 5 rfl rfl).mp inferInstance).symm⟩
   rw [← h, ← maximalIdeal_height_eq_ringKrullDim,
     Ideal.height_eq_height_add_of_liesOver_of_hasGoingDown (maximalIdeal R) (maximalIdeal S)]
   calc (((maximalIdeal R).map (algebraMap R S)).spanFinrank : WithBot ℕ∞)

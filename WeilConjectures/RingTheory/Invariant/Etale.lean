@@ -203,7 +203,7 @@ theorem isSeparable_of_mem_minimalPrimes [IsReduced A] (hfin : (minimalPrimes A)
       change (IsFractionRing.stabilizerHom G P Q K L ⟨g, hg⟩) (_ / _) = _ / _ at this
       rw [h, map_div₀, IsFractionRing.stabilizerHom_apply_apply_mk,
         IsScalarTower.algebraMap_apply (R ⧸ P) K L, AlgEquiv.commutes,
-        ← IsScalarTower.algebraMap_apply, div_left_inj' ha] at this
+        ← IsScalarTower.algebraMap_apply, div_left_inj₀ ha] at this
       rw [← Ideal.Quotient.eq]
       exact IsFractionRing.injective (A ⧸ Q) L this
     obtain ⟨y, z, hz, hyz⟩ := exists_algebraMap_sub_algebraMap_mul_mem (R := R) Q hQ hfin b hb

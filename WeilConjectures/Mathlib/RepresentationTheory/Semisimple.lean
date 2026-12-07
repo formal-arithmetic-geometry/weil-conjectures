@@ -74,7 +74,7 @@ instance isSemisimpleRepresentation_comp_subtype :
   let T' : Subrepresentation ρ :=
     ⟨(e.symm T).toSubmodule, fun g v hv ↦ by
       refine e.le_symm_apply.2 (hT g) (Subrepresentation.mem_translate.2 ?_)
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
       exact hv⟩
   obtain ⟨C, hC⟩ := exists_isCompl T'
   let C' : Subrepresentation σ := ⟨C.toSubmodule, fun n _ hv ↦ C.apply_mem_toSubmodule n hv⟩

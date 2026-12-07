@@ -35,7 +35,7 @@ variable {l : ℕ} [Fact l.Prime] {E : IntermediateField ℚ_[l] (PadicAlgCl l)}
 
 /-- The norm of `E` is the norm of `ℚ̄_ℓ`. -/
 lemma mem_integers_iff_norm_le_one_intermediateField (x : E) : x ∈ integers l E ↔ ‖x‖ ≤ 1 := by
-  rw [mem_integers_iff, ← NNReal.coe_le_coe, coe_nnnorm, NNReal.coe_one]
+  rw [mem_integers_iff, ← NNReal.coe_le_coe, coe_nnNorm, NNReal.coe_one]
   rfl
 
 /-- The norm of `ℓ` in `E` is `ℓ⁻¹`. -/

@@ -92,7 +92,7 @@ theorem exists_isIrreducible_pow_apply_mem_of_twist [Nontrivial V] (ρ : Represe
     obtain ⟨b, hb⟩ := hφs a
     refine ⟨b, fun m ↦ ?_⟩
     have := LinearMap.congr_fun (congrArg Subtype.val hb) m
-    simp only [φ, LinearMap.coe_mk, AddHom.coe_mk, Module.End.mul_apply] at this
+    simp only [φ, LinearMap.coe_mk, AddHom.coe_mk, mul_apply_eq_comp] at this
     rw [Subalgebra.smul_def, Subalgebra.smul_def, Module.End.smul_def, Module.End.smul_def,
       ← this]
     simp

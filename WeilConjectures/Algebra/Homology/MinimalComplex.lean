@@ -105,7 +105,7 @@ lemma LinearMap.free_and_finite_ker_of_isIdempotentElem {V : Type*} [AddCommGrou
     Module.Free A (LinearMap.ker p) ∧ Module.Finite A (LinearMap.ker p) := by
   have hmem (y : V) : (LinearMap.id - p : V →ₗ[A] V) y ∈ LinearMap.ker p := by
     have := LinearMap.congr_fun hp y
-    simp only [Module.End.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     simp [this]
   refine (LinearMap.ker p).free_and_finite_of_retraction
     ((LinearMap.id - p).codRestrict _ hmem) (LinearMap.ext fun ⟨y, hy⟩ ↦ Subtype.ext ?_)

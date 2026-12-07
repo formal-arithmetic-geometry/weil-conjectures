@@ -200,7 +200,7 @@ theorem exists_lattice_of_forall_mem {G : Type*} [Group G] {V : Type*} [AddCommG
       refine Submodule.span_le.mpr ?_
       rintro _ ⟨⟨h, i⟩, rfl⟩
       change σ g (σ h (b i)) ∈ L
-      rw [← Module.End.mul_apply, ← map_mul]
+      rw [← mul_apply_eq_comp, ← map_mul]
       exact Submodule.subset_span ⟨(g * h, i), rfl⟩
     exact fun x hx ↦ this hx
   -- finiteness and freeness of `L`

@@ -84,7 +84,7 @@ theorem Module.End.exists_pow_smul_eq (Θ : Module.End k M)
     intro a
     obtain ⟨b, hb⟩ := ih a
     obtain ⟨c, hc⟩ := h b
-    exact ⟨c, fun m ↦ by rw [pow_succ', Module.End.mul_apply, hb, hc, Module.End.mul_apply]⟩
+    exact ⟨c, fun m ↦ by rw [pow_succ', mul_apply_eq_comp, hb, hc, mul_apply_eq_comp]⟩
 
 /-- Powers of an operator twisting the `R`-action again twist the `R`-action. -/
 theorem Module.End.exists_pow_smul_eq' (Θ : Module.End k M)
@@ -96,7 +96,7 @@ theorem Module.End.exists_pow_smul_eq' (Θ : Module.End k M)
     intro a
     obtain ⟨b, hb⟩ := ih a
     obtain ⟨c, hc⟩ := h b
-    exact ⟨c, fun m ↦ by rw [pow_succ, Module.End.mul_apply, hc, hb, Module.End.mul_apply]⟩
+    exact ⟨c, fun m ↦ by rw [pow_succ, mul_apply_eq_comp, hc, hb, mul_apply_eq_comp]⟩
 
 /-- A bijective operator twisting the `R`-action maps simple submodules to simple submodules. -/
 theorem Submodule.isSimpleModule_twistedMap {Θ : M →ₗ[k] M} (hΘ : Function.Bijective Θ)
@@ -193,7 +193,7 @@ theorem Submodule.exists_isSimpleModule_pow_apply_mem [IsAlgClosed k] [FiniteDim
   obtain ⟨S, hS, -⟩ := (eq_bot_or_exists_atom_le (⊤ : Submodule R M)).resolve_left top_ne_bot
   have : IsSimpleModule R S := isSimpleModule_iff_isAtom.mpr hS
   have hbij (n : ℕ) : Function.Bijective ⇑(Θ ^ n) := by
-    rw [Module.End.coe_pow]
+    rw [FunLike.coe_pow_eq_iterate]
     exact hΘ.iterate n
   let T (n : ℕ) := S.twistedMap (Θ ^ n) (Θ.exists_pow_smul_eq' h₂ n)
   have hT (n : ℕ) : IsSimpleModule R (T n) :=
@@ -217,9 +217,9 @@ theorem Submodule.exists_isSimpleModule_pow_apply_mem [IsAlgClosed k] [FiniteDim
     simp only [T, Submodule.mem_twistedMap]
     constructor
     · rintro ⟨y, hy, rfl⟩
-      exact ⟨(Θ ^ a) y, ⟨y, hy, rfl⟩, by rw [← Module.End.mul_apply, pow_sub_mul_pow Θ hab.le]⟩
+      exact ⟨(Θ ^ a) y, ⟨y, hy, rfl⟩, by rw [← mul_apply_eq_comp, pow_sub_mul_pow Θ hab.le]⟩
     · rintro ⟨_, ⟨y, hy, rfl⟩, rfl⟩
-      exact ⟨y, hy, by rw [← Module.End.mul_apply, pow_sub_mul_pow Θ hab.le]⟩
+      exact ⟨y, hy, by rw [← mul_apply_eq_comp, pow_sub_mul_pow Θ hab.le]⟩
   obtain ⟨C, hC, hCΘ⟩ := (T a).exists_isSimpleModule_apply_mem (hbij _).1 _
     (e.symm.trans (LinearEquiv.ofEq _ _ hTb))
   exact ⟨b - a, Nat.sub_pos_of_lt hab, C, hC, hCΘ⟩
@@ -246,7 +246,7 @@ theorem Submodule.exists_covBy_pow_apply_mem [IsAlgClosed k] [FiniteDimensional 
   have hmkpow (n : ℕ) (x : M) : (ΘQ ^ n) (A.mkQ x) = A.mkQ ((Θ ^ n) x) := by
     induction n with
     | zero => rfl
-    | succ n ih => rw [pow_succ', Module.End.mul_apply, ih, hmk, ← Module.End.mul_apply, pow_succ']
+    | succ n ih => rw [pow_succ', mul_apply_eq_comp, ih, hmk, ← mul_apply_eq_comp, pow_succ']
   have hsurj : Function.Surjective ΘQ := by
     intro q
     obtain ⟨x, rfl⟩ := A.mkQ_surjective q
@@ -300,7 +300,7 @@ theorem Submodule.exists_chain_covBy_pow_apply_mem [IsAlgClosed k] [FiniteDimens
   by_cases hAtop : A = ⊤
   · exact ⟨m₀, hm₀, dvd_rfl, 0, fun _ ↦ A, rfl, hAtop, fun _ ↦ hA, fun i ↦ i.elim0⟩
   have hbij : Function.Bijective ⇑(Θ ^ m₀) := by
-    rw [Module.End.coe_pow]
+    rw [FunLike.coe_pow_eq_iterate]
     exact hΘ.iterate m₀
   obtain ⟨j, hj, C, hAC, hcov, hC⟩ := Submodule.exists_covBy_pow_apply_mem hbij
     (Θ.exists_pow_smul_eq h₁ m₀) (Θ.exists_pow_smul_eq' h₂ m₀) hAtop hA

@@ -33,6 +33,6 @@ noncomputable def zmodAddEquivRootsOfUnity (h : IsPrimitiveRoot ζ n) :
 
 lemma zmodAddEquivRootsOfUnity_natCast (h : IsPrimitiveRoot ζ n) (a : ℕ) :
     ((Additive.toMul (h.zmodAddEquivRootsOfUnity a) : rootsOfUnity n R) : Rˣ) = ζ ^ a := by
-  simp [zmodAddEquivRootsOfUnity, zmodEquivZPowers_apply_coe_nat]
+  simp [zmodAddEquivRootsOfUnity, IsPrimitiveRoot.zmodEquivZPowers_apply_natCast]
 
 end IsPrimitiveRoot

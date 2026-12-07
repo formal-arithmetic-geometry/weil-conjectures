@@ -100,7 +100,7 @@ lemma local_right_inv (V : C)
     PresheafOfModules.comp_app, ConcreteCategory.comp_apply,
     pushforwardComp_inv_app_val_app,
     pushforwardCongr₂, pushforwardNatIso_inv, pushforwardCongr_hom_app_val_app,
-    pushforwardNatTrans_app_val_app_apply]
+    SheafOfModules.pushforwardNatTrans_app_val_app]
   rfl
 
 @[irreducible]

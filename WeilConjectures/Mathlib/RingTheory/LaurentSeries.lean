@@ -63,7 +63,7 @@ private theorem isEisensteinAt_X_pow_add_C_mul_X_pow_sub_one {c : k} (hc : c ≠
     rw [natDegree_add_eq_left_of_degree_lt (by rwa [degree_X_pow]), natDegree_X_pow]
   refine ⟨?_, fun {i} hi ↦ ?_, ?_⟩
   · rw [hmon.leadingCoeff, Ideal.mem_span_singleton]
-    exact PowerSeries.X_prime.not_dvd_one
+    exact PowerSeries.prime_X.not_dvd_one
   · rw [hnat] at hi
     rw [Ideal.mem_span_singleton]
     have : (X ^ n : (PowerSeries k)[X]).coeff i = 0 := by rw [coeff_X_pow]; simp; omega
@@ -74,8 +74,8 @@ private theorem isEisensteinAt_X_pow_add_C_mul_X_pow_sub_one {c : k} (hc : c ≠
       simp [coeff_X_pow, coeff_one, show 0 ≠ n by omega, show 0 ≠ n - 1 by omega]
     rw [this, dvd_neg, pow_two]
     rintro h
-    have := (mul_dvd_mul_iff_right PowerSeries.X_prime.ne_zero).1 h
-    exact PowerSeries.X_prime.not_dvd_one (this.trans ⟨PowerSeries.C c⁻¹, by
+    have := (mul_dvd_mul_iff_right PowerSeries.prime_X.ne_zero).1 h
+    exact PowerSeries.prime_X.not_dvd_one (this.trans ⟨PowerSeries.C c⁻¹, by
       rw [← map_mul, mul_inv_cancel₀ hc, map_one]⟩)
 
 namespace LaurentSeries
@@ -100,7 +100,7 @@ theorem irreducible_X_pow_sub_X_sub_C_single {n : ℕ} (hn : 2 ≤ n) {b : k} (h
   have hPirr : Irreducible (P.map (algebraMap (PowerSeries k) K)) :=
     (hPmon.irreducible_iff_irreducible_map_fraction_map).1
       ((isEisensteinAt_X_pow_add_C_mul_X_pow_sub_one (inv_ne_zero hb) hn).irreducible
-        (Ideal.span_singleton_prime PowerSeries.X_prime.ne_zero |>.2 PowerSeries.X_prime)
+        (Ideal.span_singleton_prime PowerSeries.prime_X.ne_zero |>.2 PowerSeries.prime_X)
         hPmon.isPrimitive (by rw [hPnat]; omega))
   have hfmon : f.Monic := by
     unfold f

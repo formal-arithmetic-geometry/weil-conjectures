@@ -29,7 +29,7 @@ theorem ShortExact.isZero_left_or_right {S : ShortComplex C} (hS : S.ShortExact)
   have : Epi S.g := hS.epi_g
   by_cases hf : S.f = 0
   · exact Or.inl (IsZero.of_mono_eq_zero S.f hf)
-  · have : IsIso S.f := isIso_of_mono_of_nonzero hf
+  · have : IsIso S.f := CategoryTheory.isIso_of_mono_of_ne_zero hf
     apply Or.inr
     apply IsZero.of_epi_eq_zero S.g
     rw [← cancel_epi S.f, S.zero, comp_zero]

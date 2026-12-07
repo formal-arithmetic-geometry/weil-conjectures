@@ -187,11 +187,11 @@ private theorem rightTranslation_open (G : Type u) [Group G] [TopologicalSpace G
       mul_mem' := by
         intro h k hh hk
         change rightTranslation G V (h * k) f = f
-        rw [map_mul, Module.End.mul_apply, hk, hh]
+        rw [map_mul, mul_apply_eq_comp, hk, hh]
       inv_mem' := by
         intro h hh
         have he := congrArg (fun z ↦ rightTranslation G V h⁻¹ z) hh
-        simpa [← Module.End.mul_apply, ← map_mul] using he.symm }
+        simpa [← mul_apply_eq_comp, ← map_mul] using he.symm }
   have hle : (U : Set G) ⊆ H := by
     intro h hh
     change rightTranslation G V h f = f
@@ -218,7 +218,7 @@ private def orbitFunction (G : Type u) [Group G] [TopologicalSpace G]
     · intro y hy
       change M.obj.ρ (x⁻¹ * y) m = m at hy
       have he := congrArg (fun z ↦ M.obj.ρ x z) hy
-      simpa [← Module.End.mul_apply, ← map_mul] using he
+      simpa [← mul_apply_eq_comp, ← map_mul] using he
 
 private def integerOrbitMap (G : Type u) [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G]
@@ -249,7 +249,7 @@ private def integerOrbitMap (G : Type u) [Group G] [TopologicalSpace G]
         apply LocallyConstant.ext
         intro x
         change M.obj.ρ x (M.obj.ρ h m) = M.obj.ρ (x * h) m
-        simp [map_mul, Module.End.mul_apply] })
+        simp [map_mul, mul_apply_eq_comp] })
 
 private theorem integerOrbitMap_mono (G : Type u) [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G]

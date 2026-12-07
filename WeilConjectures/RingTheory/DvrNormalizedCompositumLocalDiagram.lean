@@ -183,7 +183,7 @@ theorem dvr_normalized_compositum_local_diagram
   have hU : IsDiscreteValuationRing U :=
     IsLocalization.AtPrime.isDiscreteValuationRing_of_dedekind_domain C hRne U
   have hBU : IsLocalHom (algebraMap B U) := by
-    apply ((IsLocalRing.local_hom_TFAE _).out 5 1).mp
+    apply ((IsLocalRing.local_hom_tfae _).out 5 1).mp
     rw [IsScalarTower.algebraMap_eq B C U, ← Ideal.comap_comap]
     rw [show (IsLocalRing.maximalIdeal U).comap (algebraMap C U) = R from
       Localization.AtPrime.under_maximalIdeal (I := R)]
