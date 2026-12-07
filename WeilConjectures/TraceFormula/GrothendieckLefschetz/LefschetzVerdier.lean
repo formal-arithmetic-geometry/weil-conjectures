@@ -53,10 +53,9 @@ integral of the trace class is the trace
 The compatibility with pushforward to the point pushes both trace classes to the kernel sections
 on `X ×_s X` and `s ×_s s`
 (`AlgebraicGeometry.Etale.CohomologicalCorrespondence.integrand_traceClass_eq_kernelSection`);
-what remains is that the kernel section is compatible with pushforward along `a × a`
-(`CohomologicalCorrespondence.pushforward_kernelSection_pushforwardToPoint`),
-that is, that the exceptional Künneth isomorphism and the evaluation kernel commute with proper
-pushforward.
+what remains, not yet proved, is that the kernel section is compatible with pushforward
+along `a × a`, that is, that the exceptional Künneth isomorphism and the evaluation kernel
+commute with proper pushforward.
 
 -/
 

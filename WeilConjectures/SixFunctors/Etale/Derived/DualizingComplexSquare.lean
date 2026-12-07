@@ -7,6 +7,7 @@ module
 
 public import WeilConjectures.CategoryTheory.Adjunction.SectionIntegral
 public import WeilConjectures.SixFunctors.Etale.Derived.DualBaseChangeCounit
+public import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekBaseChangeIsoMate
 public import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekCompIsoAssoc
 public import WeilConjectures.SixFunctors.Etale.Derived.VerdierExchange
 public import WeilConjectures.Tactic.ExactModProofs
@@ -92,23 +93,6 @@ section Congr
 
 variable {X Y : Scheme.{u}}
 
-omit [Finite Λ] in
-private lemma congrIso_hom_app_comp_hom_app {f f' f'' : X ⟶ Y} [HasCompactification f]
-    [HasCompactification f'] [HasCompactification f''] (e : f = f') (e' : f' = f'')
-    (K : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
-    (rightDerivedLowerShriekCongrIso Λ e).hom.app K ≫
-        (rightDerivedLowerShriekCongrIso Λ e').hom.app K =
-      (rightDerivedLowerShriekCongrIso Λ (e.trans e')).hom.app K := by
-  subst e e'
-  simp [rightDerivedLowerShriekCongrIso_refl]
-
-omit [Finite Λ] in
-private lemma congrIso_inv {f f' : X ⟶ Y} [HasCompactification f] [HasCompactification f']
-    (e : f = f') :
-    (rightDerivedLowerShriekCongrIso Λ e).inv = (rightDerivedLowerShriekCongrIso Λ e.symm).hom := by
-  subst e
-  simp [rightDerivedLowerShriekCongrIso_refl]
-
 /-- The composition isomorphism of the lower shriek is natural in the first morphism. -/
 private lemma compIso_hom_app_comp_map_congrIso {S : Scheme.{u}} {f f' : X ⟶ Y} (g : Y ⟶ S)
     [HasCompactification f] [HasCompactification f'] [HasCompactification g]
@@ -168,9 +152,9 @@ lemma rightDerivedLowerShriekCompIso_square (w : ι ≫ c = d ≫ Δ) (hΔ : Δ 
     rw [← h₂, Iso.hom_inv_id_app_assoc]
   rw [← Functor.map_comp_assoc, Iso.hom_inv_id_app, CategoryTheory.Functor.map_id,
     Category.id_comp, reassoc_of% h₃, reassoc_of% h₂', Iso.hom_inv_id_app_assoc]
-  rw [congrIso_inv, reassoc_of% congrIso_hom_app_comp_hom_app,
-    reassoc_of% congrIso_hom_app_comp_hom_app, congrIso_inv, rightDerivedLowerShriekCongrIso_refl,
-    Iso.refl_hom, NatTrans.id_app, Category.comp_id]
+  rw [rightDerivedLowerShriekCongrIso_inv, rightDerivedLowerShriekCongrIso_hom_app_trans_assoc,
+    rightDerivedLowerShriekCongrIso_hom_app_trans_assoc, rightDerivedLowerShriekCongrIso_inv,
+    rightDerivedLowerShriekCongrIso_refl, Iso.refl_hom, NatTrans.id_app, Category.comp_id]
 
 /-- **The composition isomorphisms of the dualizing complexes around a square**: for a commutative
 square `ι ≫ c = d ≫ Δ` over a base `S` through `a_P` and `a = Δ ≫ a_P`, the identifications
@@ -207,7 +191,7 @@ theorem rightDerivedUpperShriekDualizingComplexIso_square (w : ι ≫ c = d ≫ 
     (rightDerivedLowerShriekCompIso Λ d a) (rightDerivedLowerShriekCompIso Λ ι (c ≫ aP))
     (rightDerivedLowerShriekCongrIso Λ hΔ) (rightDerivedLowerShriekCongrIso Λ hb)
     (rightDerivedLowerShriekCompIso_square Λ w hΔ hb) (𝟙_ _)
-  rw [congrIso_inv] at h
+  rw [rightDerivedLowerShriekCongrIso_inv] at h
   dsimp only [Functor.comp_obj] at h
   dsimp only [dualizingComplex, Functor.comp_obj]
   exact_mod_proofs h

@@ -6,6 +6,7 @@ Authors: Claude
 module
 
 public import WeilConjectures.CategoryTheory.Adjunction.ConjugateComp
+public import WeilConjectures.CategoryTheory.Adjunction.SquareCompatibleMate
 
 /-!
 # Dual base change and the counits of the exceptional adjunctions
@@ -21,32 +22,6 @@ of `Δ_! ⊣ Δ^!` is the conjugate `Δ^! ⋙ d^! ⟶ c^! ⋙ ι^!` of `Sq` foll
 @[expose] public section
 
 namespace CategoryTheory.Adjunction
-
-section OfNatIsoRight
-
-variable {A B C D : Type*} [Category A] [Category B] [Category C] [Category D]
-  {G : A ⥤ C} {H : B ⥤ D} {L₁ : A ⥤ B} {R₁ R₁' : B ⥤ A} {L₂ : C ⥤ D} {R₂ R₂' : D ⥤ C}
-
-/-- The mate along adjunctions transported along isomorphisms of the right adjoints. -/
-lemma mateEquiv_ofNatIsoRight (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂) (e₁ : R₁ ≅ R₁') (e₂ : R₂ ≅ R₂')
-    (α : G ⋙ L₂ ⟶ L₁ ⋙ H) :
-    mateEquiv (adj₁.ofNatIsoRight e₁) (adj₂.ofNatIsoRight e₂) α =
-      Functor.whiskerRight e₁.inv G ≫ mateEquiv adj₁ adj₂ α ≫ Functor.whiskerLeft H e₂.hom := by
-  ext X
-  have h₁ := α.naturality (e₁.inv.app X)
-  have h₂ := e₂.hom.naturality (L₂.map (G.map (e₁.inv.app X)))
-  have h₃ := adj₂.unit.naturality (G.map (e₁.inv.app X))
-  simp only [Functor.comp_map, Functor.comp_obj, Functor.id_map, Functor.id_obj] at h₁ h₂ h₃
-  simp only [Functor.comp_obj, mateEquiv_apply, ofNatIsoRight_unit, Functor.whiskerLeft_comp,
-    Functor.whiskerLeft_twice, ofNatIsoRight_counit, Functor.whiskerRight_comp,
-    Functor.whiskerRight_twice, Category.assoc, Iso.inv_hom_id_assoc, NatTrans.comp_app,
-    Functor.id_obj, Functor.rightUnitor_inv_app, Functor.whiskerLeft_app,
-    Functor.associator_inv_app, Functor.associator_hom_app, Functor.whiskerRight_app,
-    Functor.comp_map, Functor.leftUnitor_hom_app, Category.comp_id, Category.id_comp,
-    NatTrans.naturality, NatTrans.naturality_assoc]
-  rw [← R₂'.map_comp_assoc, ← h₁, R₂'.map_comp_assoc, ← reassoc_of% h₂, ← reassoc_of% h₃]
-
-end OfNatIsoRight
 
 variable {CC CF CX CP : Type*} [Category CC] [Category CF] [Category CX] [Category CP]
   {ιs : CC ⥤ CF} {Lι Sι : CF ⥤ CC} (Bι : ιs ⊣ Sι) (σι : Lι ≅ Sι)
@@ -72,7 +47,7 @@ lemma conjugateEquiv_baseChange_app_comp_counit (Ex : Lc ⋙ Δs ⟶ ιs ⋙ Ld)
       Sι.map (Θ.app M) ≫ σι.inv.app (Rι.obj (Rc.obj M)) ≫ Aι.counit.app (Rc.obj M) := by
   have hEx' :
       Ex = (mateEquiv (Bι.ofNatIsoRight σι.symm) (BΔ.ofNatIsoRight σΔ.symm)).symm Sq.hom := by
-    rw [Equiv.eq_symm_apply, mateEquiv_ofNatIsoRight, hEx]
+    rw [Equiv.eq_symm_apply, CategoryTheory.mateEquiv_ofNatIsoRight, hEx]
     ext X
     simp
   apply (Ac.homEquiv _ _).symm.injective

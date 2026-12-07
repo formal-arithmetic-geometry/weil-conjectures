@@ -123,33 +123,34 @@ variable {X : Scheme.{u}} {a : X ⟶ Spec (.of Ω)} [IsProper a]
 
 variable (a) in
 /-- The structure morphism `a_P : X ×_s X ⟶ s`. -/
-noncomputable abbrev productHom : pullback a a ⟶ Spec (.of Ω) :=
+noncomputable abbrev structureMorphismProduct : pullback a a ⟶ Spec (.of Ω) :=
   pullback.fst a a ≫ a
 
 omit [IsProper a] in
 /-- The diagonal followed by `a_P` is `a`. -/
-lemma diagonal_comp_productHom : (pullback.diagonal a : X ⟶ pullback a a) ≫ productHom a = a := by
-  rw [productHom, pullback.diagonal_fst_assoc]
+lemma diagonal_comp_structureMorphismProduct :
+    (pullback.diagonal a : X ⟶ pullback a a) ≫ structureMorphismProduct a = a := by
+  rw [structureMorphismProduct, pullback.diagonal_fst_assoc]
 
 variable (a) in
 /-- The *trace of the diagonal* `τ_Δ : RΔ_* ω_X ⟶ ω_P`, the counit of `RΔ_! ⊣ RΔ^!` read through
 `RΔ_! ≅ RΔ_*` and `RΔ^! ω_P ≅ ω_X`. -/
 noncomputable abbrev diagonalTrace :
     (R(lowerStar (ModuleCat.{u + 1} Λ) (Y := pullback a a) (pullback.diagonal a))).obj
-        (dualizingComplex Λ a) ⟶ dualizingComplex Λ (productHom a) :=
-  dualizingComplexTrace Λ (Y := pullback a a) (pullback.diagonal a) (productHom a)
-    (diagonal_comp_productHom (a := a))
+        (dualizingComplex Λ a) ⟶ dualizingComplex Λ (structureMorphismProduct a) :=
+  dualizingComplexTrace Λ (Y := pullback a a) (pullback.diagonal a) (structureMorphismProduct a)
+    (diagonal_comp_structureMorphismProduct (a := a))
 
 instance [IsProper c.c₂] : IsProper (c.c₁ ≫ a) := by
   rw [c.w]
   infer_instance
 
-instance [IsProper c.c₂] : IsProper (c.support ≫ productHom a) := by
+instance [IsProper c.c₂] : IsProper (c.support ≫ structureMorphismProduct a) := by
   rw [pullback.lift_fst_assoc]
   infer_instance
 
 instance [IsProper c.c₂] : IsProper c.support :=
-  IsProper.of_comp c.support (productHom a)
+  IsProper.of_comp c.support (structureMorphismProduct a)
 
 variable [HasInvertibleExponent Λ (Spec (.of Ω))]
 
@@ -162,23 +163,23 @@ variable [HasInvertibleExponent Λ (Spec (.of Ω))]
 -/
 noncomputable def supportSection [IsProper c.c₂]
     (hK : constructibleFiniteTor (ModuleCat.{u + 1} Λ) X K) :
-    BorelMooreSection Λ (c.support ≫ productHom a) :=
+    BorelMooreSection Λ (c.support ≫ structureMorphismProduct a) :=
   c.mate ≫ (c.verdierDualityIso hK).hom ≫
     (R(c.support)^![Λ]).map (evaluationKernel a K ≫ diagonalTrace a) ≫
-    (rightDerivedUpperShriekDualizingComplexIso Λ c.support (productHom a)
-      (rightDerivedLowerShriekCompIso Λ c.support (productHom a))).hom
+    (rightDerivedUpperShriekDualizingComplexIso Λ c.support (structureMorphismProduct a)
+      (rightDerivedLowerShriekCompIso Λ c.support (structureMorphismProduct a))).hom
 
 /-- The *kernel section* `c_* σ_c(u) : Λ_P ⟶ ω_P` of a cohomological correspondence on
 `K ∈ Dctf(X, Λ)`, the pushforward of the support section along the support `c : C ⟶ X ×_s X`. -/
 noncomputable def kernelSection [IsProper c.c₂]
     (hK : constructibleFiniteTor (ModuleCat.{u + 1} Λ) X K) :
-    BorelMooreSection Λ (productHom a) :=
+    BorelMooreSection Λ (structureMorphismProduct a) :=
   BorelMooreSection.pushforward c.support (c.supportSection hK)
 
 omit [IsProper a] [HasInvertibleExponent Λ (Spec (.of Ω))] in
 /-- The structure morphism of the fixed scheme through the support. -/
 lemma fixedSchemeHom_eq_ι_comp_support :
-    c.fixedSchemeHom = fixedSchemeι a c.c₁ c.c₂ c.w ≫ c.support ≫ productHom a := by
+    c.fixedSchemeHom = fixedSchemeι a c.c₁ c.c₂ c.w ≫ c.support ≫ structureMorphismProduct a := by
   rw [fixedSchemeHom_eq, pullback.lift_fst_assoc]
 
 omit [IsProper a] [HasInvertibleExponent Λ (Spec (.of Ω))] in
@@ -201,16 +202,16 @@ lemma traceMap_tail_comp_trace [IsProper c.c₂] :
       (fixedSchemeι a c.c₁ c.c₂ c.w)).inv.app _ ≫
     (R(fixedSchemeι a c.c₁ c.c₂ c.w)_![ModuleCat.{u + 1} Λ]).map
       (rightDerivedUpperShriekDualizingComplexIso Λ (fixedSchemeι a c.c₁ c.c₂ c.w)
-        (c.support ≫ productHom a) (rightDerivedLowerShriekCompIso Λ
-          (fixedSchemeι a c.c₁ c.c₂ c.w) (c.support ≫ productHom a))).inv ≫
+        (c.support ≫ structureMorphismProduct a) (rightDerivedLowerShriekCompIso Λ
+          (fixedSchemeι a c.c₁ c.c₂ c.w) (c.support ≫ structureMorphismProduct a))).inv ≫
     (rightDerivedUpperShriekAdjunction Λ (fixedSchemeι a c.c₁ c.c₂ c.w)).counit.app
-      (dualizingComplex Λ (c.support ≫ productHom a)) =
+      (dualizingComplex Λ (c.support ≫ structureMorphismProduct a)) =
     (R(c.support)^![Λ]).map (diagonalTrace a) ≫
-      (rightDerivedUpperShriekDualizingComplexIso Λ c.support (productHom a)
-        (rightDerivedLowerShriekCompIso Λ c.support (productHom a))).hom := by
+      (rightDerivedUpperShriekDualizingComplexIso Λ c.support (structureMorphismProduct a)
+        (rightDerivedLowerShriekCompIso Λ c.support (structureMorphismProduct a))).hom := by
   have := isProper_fixedSchemeProj c
   exact rightDerivedUpperShriekLowerStarBaseChangeIso_hom_app_comp_trace Λ (c := c.support)
-    (isPullback_fixedScheme a c.c₁ c.c₂ c.w) (diagonal_comp_productHom (a := a))
+    (isPullback_fixedScheme a c.c₁ c.c₂ c.w) (diagonal_comp_structureMorphismProduct (a := a))
     c.fixedSchemeHom_eq_ι_comp_support
 
 /-- **The pushforward of the trace class to the support**: the pushforward along
@@ -229,8 +230,9 @@ theorem pushforward_traceClass [IsProper c.c₂]
       (fixedSchemeι a c.c₁ c.c₂ c.w))
     (leftDerivedUpperStarUnitIso (ModuleCat.{u + 1} Λ) (fixedSchemeι a c.c₁ c.c₂ c.w))
     (rightDerivedUpperShriekDualizingComplexIso Λ (fixedSchemeι a c.c₁ c.c₂ c.w)
-      (c.support ≫ productHom a)
-      (rightDerivedLowerShriekCompIso Λ (fixedSchemeι a c.c₁ c.c₂ c.w) (c.support ≫ productHom a)))
+      (c.support ≫ structureMorphismProduct a)
+      (rightDerivedLowerShriekCompIso Λ (fixedSchemeι a c.c₁ c.c₂ c.w)
+          (c.support ≫ structureMorphismProduct a)))
     (c.mate ≫ c.traceMap hK) _).trans ?_
   rw [Category.assoc, supportSection]
   refine congrArg (c.mate ≫ ·) ?_
