@@ -78,8 +78,11 @@ theorem mateEquiv_rightDerivedLowerShriekBaseChangeMap_of_isProper [IsProper g] 
   rfl
 
 variable {F C P : Scheme.{u}} {ι : F ⟶ C} {d : F ⟶ X} {c : C ⟶ P} {Δ : X ⟶ P}
-  [IsProper ι] [IsProper Δ] [HasCompactification c] [QuasiCompact c] [HasCompactification d]
-  [QuasiCompact d] [HasCompactification (ι ≫ c)] [QuasiCompact (ι ≫ c)]
+
+section Square
+
+variable [HasCompactification ι] [HasCompactification Δ] [HasCompactification c]
+  [HasCompactification d] [HasCompactification (ι ≫ c)] [QuasiCompact (ι ≫ c)]
   [HasCompactification (d ≫ Δ)] [QuasiCompact (d ≫ Δ)]
 
 /-- The composition law `Rι_! ⋙ Rc_! ≅ R(ι ≫ c)_! = R(d ≫ Δ)_! ≅ Rd_! ⋙ RΔ_!` of a commutative
@@ -89,6 +92,12 @@ noncomputable def rightDerivedLowerShriekSquareIso (w : ι ≫ c = d ≫ Δ) :
       R(d)_![ModuleCat.{u + 1} Λ] ⋙ R(Δ)_![ModuleCat.{u + 1} Λ] :=
   (rightDerivedLowerShriekCompIso Λ ι c).symm ≪≫ rightDerivedLowerShriekCongrIso Λ w ≪≫
     rightDerivedLowerShriekCompIso Λ d Δ
+
+end Square
+
+variable [IsProper ι] [IsProper Δ] [HasCompactification c] [QuasiCompact c] [HasCompactification d]
+  [QuasiCompact d] [HasCompactification (ι ≫ c)] [QuasiCompact (ι ≫ c)]
+  [HasCompactification (d ≫ Δ)] [QuasiCompact (d ≫ Δ)]
 
 /-- **Dual base change and the exceptional counits**: for a cartesian square `ι ≫ c = d ≫ Δ` with
 `ι` and `Δ` proper and `M ∈ D(P_ét, Λ)`,

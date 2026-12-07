@@ -21272,6 +21272,7 @@ public import WeilConjectures.SixFunctors.Etale.Derived.DualBaseChangeCounit
 public import WeilConjectures.SixFunctors.Etale.Derived.DualBaseChangeOfIsIso
 public import WeilConjectures.SixFunctors.Etale.Derived.DualityPullback
 public import WeilConjectures.SixFunctors.Etale.Derived.Dualizing
+public import WeilConjectures.SixFunctors.Etale.Derived.DualizingComplexSquare
 public import WeilConjectures.SixFunctors.Etale.Derived.EtaleLocalization
 public import WeilConjectures.SixFunctors.Etale.Derived.EtaleLocalizationUpperShriek
 public import WeilConjectures.SixFunctors.Etale.Derived.EtaleLowerShriekBaseChange
