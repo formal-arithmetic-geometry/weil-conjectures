@@ -6,7 +6,10 @@ Authors: Claude
 module
 
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClassZigzag
-public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekBaseChangePasteHoriz
+public import WeilConjectures.CategoryTheory.Adjunction.ExceptionalBaseChangePasteHoriz
+public import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekBaseChangePaste
+public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekCanonicalMaps
+import WeilConjectures.EtaleCohomology.Purity.Smooth.DiagonalPasteHoriz
 import WeilConjectures.Tactic.ExactByKernel
 
 /-!

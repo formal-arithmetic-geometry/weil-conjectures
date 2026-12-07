@@ -32,7 +32,7 @@ open CategoryTheory
 open scoped CategoryTheory.Functor
 
 /-- The computation behind the compact-support base change of a section which is an isomorphism. -/
-lemma CategoryTheory.comp_eq_of_baseChange_section {C D : Type*} [Category* C] [Category* D]
+private lemma comp_eq_of_baseChange_section {C D : Type*} [Category* C] [Category* D]
     {Lu R1 Rep : C ⥤ C} {Rp : D ⥤ C} {Rex Res Linv : C ⥤ D} {Le : D ⥤ C}
     (lam : Lu ≅ 𝟭 C) (zeta : R1 ≅ 𝟭 C) (comp : Rep ≅ Rex ⋙ Rp) (cg : Rep ≅ R1)
     (c₁ : Rex ≅ Res) (c₂ : Res ≅ Linv) (K : C) (u : K ⟶ Le.obj (Linv.obj K))

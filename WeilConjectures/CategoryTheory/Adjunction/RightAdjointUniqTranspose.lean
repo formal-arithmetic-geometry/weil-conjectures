@@ -31,7 +31,8 @@ variable {C D : Type*} [Category* C] [Category* D]
 transpose along `F ⊣ G'` of its transpose along `F ⊣ G`. -/
 lemma comp_rightAdjointUniq_hom_app {F : C ⥤ D} {G G' : D ⥤ C} (adj₁ : F ⊣ G) (adj₂ : F ⊣ G')
     {X : C} {Y : D} (f : X ⟶ G.obj Y) :
-    f ≫ (rightAdjointUniq adj₁ adj₂).hom.app Y = adj₂.homEquiv _ _ ((adj₁.homEquiv _ _).symm f) := by
+    f ≫ (rightAdjointUniq adj₁ adj₂).hom.app Y =
+      adj₂.homEquiv _ _ ((adj₁.homEquiv _ _).symm f) := by
   apply (adj₂.homEquiv _ _).symm.injective
   rw [Equiv.symm_apply_apply, homEquiv_naturality_left_symm,
     homEquiv_symm_rightAdjointUniq_hom_app, homEquiv_counit]
@@ -106,7 +107,6 @@ lemma unit_comp_rightAdjointUniq_ofNatIsoLeft_comp_eq_id (K : C) :
     simp
   simp only [← Category.assoc] at h₁ h₃ h₄ ⊢
   rw [h₁, h₃, h₄]
-
 
 /-- In the situation of `unit_comp_rightAdjointUniq_ofNatIsoLeft_comp_eq_id`, let moreover
 `L₀ ⊣ R₀` be an adjunction with `z₀ : L₀ ≅ 𝟭`, `λ : H' ≅ 𝟭` and `α : H ⋙ L₀ ⟶ F₂ ⋙ H'`. If the
