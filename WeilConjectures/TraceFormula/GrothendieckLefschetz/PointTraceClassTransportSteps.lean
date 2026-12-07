@@ -6,7 +6,8 @@ Authors: Claude
 module
 
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClassZigzag
-public import WeilConjectures.CategoryTheory.IsoAppWrapper
+public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekIsoOfIsoBaseChange
+public import WeilConjectures.CategoryTheory.NatIso.HomApp
 import WeilConjectures.Tactic.ExactByKernel
 
 /-!
@@ -86,7 +87,6 @@ set_option hygiene false in
 local notation "𝔈" K => externalProduct (ModuleCat.{u + 1} Λ) (𝟙 (Spec (CommRingCat.of Ω)))
   (𝟙 (Spec (CommRingCat.of Ω))) K ((verdierDual Λ (𝟙 (Spec (CommRingCat.of Ω)))).obj (op K))
 
-
 set_option hygiene false in
 /-- The object `Lp₂^* K` of `D(s ×_s s)`. -/
 local notation "𝔄" => (L((pullback.snd (𝟙 (Spec (CommRingCat.of Ω)))
@@ -96,19 +96,6 @@ set_option hygiene false in
 /-- The object `Rp₁^! K` of `D(s ×_s s)`. -/
 local notation "𝔅" => (R(pullback.fst (𝟙 (Spec (CommRingCat.of Ω)))
   (𝟙 (Spec (CommRingCat.of Ω))))^![Λ]).obj K
-
-/-- The exceptional inverse images along equal morphisms, composed along `f = f'` and `f' = f`,
-are the identity. -/
-@[reassoc]
-lemma rightDerivedUpperShriekIsoOfEq_hom_app_comp_hom_app {Λ : Type (u + 1)} [CommRing Λ]
-    [Finite Λ] {X Y : Scheme.{u}} {f f' : X ⟶ Y} [HasCompactification f]
-    [HasCompactification f'] (h : f = f') (h' : f' = f)
-    (M : _root_.DerivedCategory (Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
-    (rightDerivedUpperShriekIsoOfEq (Λ := Λ) h).hom.app M ≫
-      (rightDerivedUpperShriekIsoOfEq (Λ := Λ) h').hom.app M = 𝟙 _ := by
-  subst h
-  cases h'
-  exact Category.comp_id _
 
 namespace CohomologicalCorrespondence
 

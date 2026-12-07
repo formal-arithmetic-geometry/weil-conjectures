@@ -6,6 +6,8 @@ Authors: Claude
 module
 
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClassTransportSteps
+import WeilConjectures.Mathlib.CategoryTheory.Category.Basic
+import WeilConjectures.CategoryTheory.Monoidal.Closed.CurryInternalHom
 import WeilConjectures.Tactic.ExactByKernel
 
 /-!
@@ -66,14 +68,9 @@ set_option hygiene false in
 local notation "p₂𝔰" => pullback.snd (𝟙 (Spec (CommRingCat.of Ω))) (𝟙 (Spec (CommRingCat.of Ω)))
 
 set_option hygiene false in
-/-- The Verdier dual `𝔻K` of `K` on the point. -/
-local notation "𝔇" K => (verdierDual Λ (𝟙 (Spec (CommRingCat.of Ω)))).obj (op K)
-
-set_option hygiene false in
 /-- The external product `K ⊠ 𝔻K` on `s ×_s s`. -/
 local notation "𝔈" K => externalProduct (ModuleCat.{u + 1} Λ) (𝟙 (Spec (CommRingCat.of Ω)))
   (𝟙 (Spec (CommRingCat.of Ω))) K ((verdierDual Λ (𝟙 (Spec (CommRingCat.of Ω)))).obj (op K))
-
 
 set_option hygiene false in
 /-- The object `Lp₂^* K` of `D(s ×_s s)`. -/
@@ -98,12 +95,41 @@ local notation "𝔓" => (L((pullback.fst (𝟙 (Spec (CommRingCat.of Ω)))
       (𝟙 (Spec (CommRingCat.of Ω))))^*[ModuleCat.{u + 1} Λ])).obj
         ((verdierDual Λ (𝟙 (Spec (CommRingCat.of Ω)))).obj (op K))
 
+/-- The composition isomorphism `L(g₁₂)^* ≅ L(g₂)^* ⋙ L(g₁)^*` does not depend on the choice of
+the composite `g₁₂`, up to `eqToHom`. -/
+lemma leftDerivedUpperStarComp_inv_app_comp_eqToHom {Λ : Type (u + 1)} [CommRing Λ]
+    {T S R : Scheme.{u}} (g₁ : T ⟶ S) (g₂ : S ⟶ R) (g₁₂ g₁₂' : T ⟶ R) (h : g₁₂ = g₁ ≫ g₂)
+    (h' : g₁₂' = g₁ ≫ g₂)
+    (M : _root_.DerivedCategory (Sheaf R.smallEtaleTopology (ModuleCat.{u + 1} Λ)))
+    (e : (L((g₁₂)^*[ModuleCat.{u + 1} Λ])).obj M = (L((g₁₂')^*[ModuleCat.{u + 1} Λ])).obj M) :
+    ((leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) g₁ g₂ g₁₂ h).app M).inv ≫ eqToHom e =
+      (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) g₁ g₂ g₁₂' h').inv.app M := by
+  obtain rfl := h.trans h'.symm
+  rw [eqToHom_refl, Category.comp_id, Iso.app_inv]
+
 namespace CohomologicalCorrespondence
 
 section Point
 
 variable {Λ : Type (u + 1)} [CommRing Λ] [Finite Λ] {Ω : Type u} [Field Ω]
   {K : _root_.DerivedCategory (Sheaf (𝔰).smallEtaleTopology (ModuleCat.{u + 1} Λ))}
+
+/-- The coefficient of the graph correspondence `(𝟙, 𝟙)` on the point, read through the
+identifications entering its external duality isomorphism, is
+`AlgebraicGeometry.Etale.CohomologicalCorrespondence.pointGraphDiagonalCoeff`. -/
+private lemma pointGraph_coeff_transport_eq_pointGraphDiagonalCoeff
+    (ψ : L((𝟙 𝔰)^*[ModuleCat.{u + 1} Λ]).obj K ⟶ K) :
+    ((leftDerivedUpperStarComp _ (pointGraph ψ).support p₂𝔰).app K).inv ≫
+      (eqToIso (by rw [pullback.lift_snd]) :
+        (L(((pointGraph ψ).support ≫ p₂𝔰)^*[ModuleCat.{u + 1} Λ])).obj K ≅
+          (L(((pointGraph ψ).c₂)^*[ModuleCat.{u + 1} Λ])).obj K).hom ≫ (pointGraph ψ).coeff ≫
+      ((rightDerivedUpperShriekIsoOfEq (Λ := Λ)
+        (pullback.lift_fst (pointGraph ψ).c₁ (pointGraph ψ).c₂ (pointGraph ψ).w).symm).app K).hom ≫
+      ((rightDerivedUpperShriekCompIso Λ (pointGraph ψ).support p₁𝔰).app K).hom =
+      pointGraphDiagonalCoeff ψ := by
+  rw [eqToIso.hom, ← Category.assoc, leftDerivedUpperStarComp_inv_app_comp_eqToHom _ _ _
+    (pointGraph ψ).c₂ _ (pullback.lift_snd _ _ _).symm]
+  exact_by_kernel (Eq.refl (pointGraphDiagonalCoeff ψ))
 
 variable [HasInvertibleExponent Λ 𝔰]
 
@@ -122,7 +148,26 @@ lemma pointGraph_mate_comp_verdierDualityIso_hom
         (rightDerivedUpperShriekDerivedHomIso Λ δ𝔰 𝔄 𝔅).inv ≫
         (R(δ𝔰)^![Λ]).map (kunnethVerdierIso Λ (𝟙 𝔰) (𝟙 𝔰) hK hK).inv ≫
         ((pointDiagonalUpperShriekIso Λ Ω).hom.app (𝔈 K) : _ ⟶ (𝔏δ).obj 𝔓) := by
-  sorry
+  rw [verdierDualityIso, derivedHomRightDerivedUpperShriekExternalProductIso]
+  simp only [Iso.trans_hom, Category.assoc]
+  refine Eq.trans (MonoidalClosed.curry'_comp_internalHom_mapIso
+    (C := _root_.DerivedCategory (Sheaf (𝔰).smallEtaleTopology (ModuleCat.{u + 1} Λ)))
+    (pointGraph ψ).coeff
+    (eqToIso (by rw [pullback.lift_snd]) :
+        (L(((pointGraph ψ).support ≫ p₂𝔰)^*[ModuleCat.{u + 1} Λ])).obj K ≅
+          (L(((pointGraph ψ).c₂)^*[ModuleCat.{u + 1} Λ])).obj K)
+    ((rightDerivedUpperShriekIsoOfEq (Λ := Λ)
+      (pullback.lift_fst (pointGraph ψ).c₁ (pointGraph ψ).c₂ (pointGraph ψ).w).symm).app K)
+    ((leftDerivedUpperStarComp _ (pointGraph ψ).support p₂𝔰).app K)
+    ((rightDerivedUpperShriekCompIso Λ (pointGraph ψ).support p₁𝔰).app K)
+    ((rightDerivedUpperShriekDerivedHomIso Λ (pointGraph ψ).support 𝔄 𝔅).symm.hom ≫
+      ((R((pointGraph ψ).support)^![Λ]).mapIso
+        (kunnethVerdierIso Λ (𝟙 𝔰) (𝟙 𝔰) hK hK).symm).hom ≫
+      (pointDiagonalUpperShriekIso Λ Ω).hom.app (𝔈 K))
+    (pointGraphDiagonalCoeff ψ) (pointGraph_coeff_transport_eq_pointGraphDiagonalCoeff ψ)) ?_
+  refine comp_congr rfl (comp_congr ?_ (comp_congr ?_ rfl))
+  · exact_by_kernel Iso.symm_hom (rightDerivedUpperShriekDerivedHomIso Λ δ𝔰 𝔄 𝔅)
+  · exact_by_kernel Functor.mapIso_hom (R(δ𝔰)^![Λ]) (kunnethVerdierIso Λ (𝟙 𝔰) (𝟙 𝔰) hK hK).symm
 
 end Point
 

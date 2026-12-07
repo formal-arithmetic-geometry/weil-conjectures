@@ -336,5 +336,16 @@ lemma rightDerivedUpperShriekIsoOfIso_comp_eq_baseChangeMap
 
 end Section
 
+/-- The exceptional inverse images along equal morphisms, composed along `f = f'` and `f' = f`,
+are the identity. -/
+@[reassoc]
+lemma rightDerivedUpperShriekIsoOfEq_hom_app_comp_hom_app [Finite Λ] {X Y : Scheme.{u}}
+    {f f' : X ⟶ Y} [HasCompactification f] [HasCompactification f'] (h : f = f') (h' : f' = f)
+    (M : _root_.DerivedCategory (Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+    (rightDerivedUpperShriekIsoOfEq (Λ := Λ) h).hom.app M ≫
+      (rightDerivedUpperShriekIsoOfEq (Λ := Λ) h').hom.app M = 𝟙 _ := by
+  subst h
+  cases h'
+  exact Category.comp_id _
 
 end AlgebraicGeometry.Etale

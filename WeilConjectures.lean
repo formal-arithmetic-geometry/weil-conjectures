@@ -15579,7 +15579,6 @@ public import WeilConjectures.CategoryTheory.InvertibleFactorTensorHom
 public import WeilConjectures.CategoryTheory.IsAlphaCompact.AlphaCompactExtensions
 public import WeilConjectures.CategoryTheory.IsAlphaCompact.AlphaCompactObjectProperties
 public import WeilConjectures.CategoryTheory.IsSaturatedTriangulatedMultiplicativeSystem
-public import WeilConjectures.CategoryTheory.IsoAppWrapper
 public import WeilConjectures.CategoryTheory.JointEssentialSurjectivity
 public import WeilConjectures.CategoryTheory.K.KFlatBifunctorTensorHom
 public import WeilConjectures.CategoryTheory.K.KInjectiveDerivedMapComputation
@@ -15755,6 +15754,7 @@ public import WeilConjectures.CategoryTheory.Monoidal.BraidingSelfTrivial
 public import WeilConjectures.CategoryTheory.Monoidal.BraidingShiftAux
 public import WeilConjectures.CategoryTheory.Monoidal.ClassTransport
 public import WeilConjectures.CategoryTheory.Monoidal.Closed.BidualityTruncation
+public import WeilConjectures.CategoryTheory.Monoidal.Closed.CurryInternalHom
 public import WeilConjectures.CategoryTheory.Monoidal.Closed.DualFullyFaithful
 public import WeilConjectures.CategoryTheory.Monoidal.Closed.DualizableCoefficientHomAction
 public import WeilConjectures.CategoryTheory.Monoidal.Closed.DualizableSecondHomExchange
@@ -15860,6 +15860,7 @@ public import WeilConjectures.CategoryTheory.MonoidalConjugate
 public import WeilConjectures.CategoryTheory.MonoidalProjectionConjugate
 public import WeilConjectures.CategoryTheory.MorphismProperty.IndSpreads
 public import WeilConjectures.CategoryTheory.MultiplicationDifference
+public import WeilConjectures.CategoryTheory.NatIso.HomApp
 public import WeilConjectures.CategoryTheory.NatTransFromResolvingClass
 public import WeilConjectures.CategoryTheory.Native.NativeForwardSelfSquareProjection
 public import WeilConjectures.CategoryTheory.Native.NativeOpenTensorDescentData
@@ -18187,6 +18188,7 @@ public import WeilConjectures.Mathlib.CategoryTheory.Adjunction.Parametrized
 public import WeilConjectures.Mathlib.CategoryTheory.Adjunction.Reflective
 public import WeilConjectures.Mathlib.CategoryTheory.Adjunction.Restrict
 public import WeilConjectures.Mathlib.CategoryTheory.Adjunction.Unique
+public import WeilConjectures.Mathlib.CategoryTheory.Category.Basic
 public import WeilConjectures.Mathlib.CategoryTheory.CofilteredSystem
 public import WeilConjectures.Mathlib.CategoryTheory.Comma.Arrow
 public import WeilConjectures.Mathlib.CategoryTheory.Comma.CardinalArrow
@@ -21472,6 +21474,7 @@ public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.FlatSingle.TopHo
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.Formal
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.KunnethMap
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.KunnethVerdier
+public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.KunnethVerdierUnit
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.LimitBaseChange
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.Limits.CommShiftPlus
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.Limits.DescentColimit

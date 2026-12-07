@@ -65,7 +65,9 @@ variable {C : Type*} [Category* C] [MonoidalCategory C] {L R F : C ⥤ C} (adj :
   (ζ : L ≅ 𝟭 C) (lam : F ≅ 𝟭 C)
 
 /-- A variant of `CategoryTheory.Adjunction.projectionTensorMap_comp_rightAdjointUniq_id` with the
-tensor product written through a bifunctor `T` equal to `curriedTensor C`. -/
+tensor product written through a bifunctor `T` equal to `curriedTensor C`. The hypothesis
+`hT` only serves to state the lemma in the spelling `(T.obj M).obj N` of the tensor product used by
+derived categories, which is not syntactically `M ⊗ N`. -/
 lemma projectionTensorMap_comp_rightAdjointUniq_id_of_curriedTensor (T : C ⥤ C ⥤ C)
     (hT : T = curriedTensor C)
     (π : ∀ (M N : C), (T.obj (L.obj M)).obj N ⟶ L.obj ((T.obj M).obj (F.obj N)))

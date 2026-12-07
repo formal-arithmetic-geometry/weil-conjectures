@@ -11,6 +11,7 @@ public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClass
 public import WeilConjectures.SixFunctors.Etale.Derived.DerivedTensorBraidingSymmetry
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekIdTensorMap
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekIsoOfIsoBaseChange
+public import WeilConjectures.CategoryTheory.NatIso.HomApp
 import WeilConjectures.Tactic.ExactByKernel
 import WeilConjectures.Tactic.ExactModProofs
 import WeilConjectures.Tactic.RflByKernel
@@ -42,8 +43,8 @@ over arbitrary morphisms, to which the concrete side conditions are fed one by o
 The objects of the derived categories have several spellings (for instance two instance paths
 to the braiding of `ModuleCat Λ`), and the kernel compares components `θ.hom.app X` of
 isomorphisms of derived functors by unfolding `θ`. The proofs therefore go through regular
-definitions with canonical types (`isoHomApp`, `idξ`, `idζ`), and match library statements with
-`exact_by_kernel` and `exact_mod_proofs` at the level of statements only.
+definitions with canonical types (`CategoryTheory.Iso.homApp`, `idξ`, `idζ`), and match library
+statements with `exact_by_kernel` and `exact_mod_proofs` at the level of statements only.
 -/
 
 @[expose] public section
@@ -162,24 +163,6 @@ section Transport
 variable {Λ : Type (u + 1)} [CommRing Λ] [Finite Λ] {Ω : Type u} [Field Ω]
   (K : _root_.DerivedCategory (Sheaf (𝔰).smallEtaleTopology (ModuleCat.{u + 1} Λ)))
 
-/-- The component `θ.inv.app X` of an isomorphism of functors, as a regular definition. The kernel
-compares applications of `isoInvApp` argument by argument. -/
-private def isoInvApp {C D : Type*} [Category C] [Category D] {F G : C ⥤ D} (θ : F ≅ G)
-    (X : C) : G.obj X ⟶ F.obj X :=
-  θ.inv.app X
-
-/-- The component `θ.hom.app X` of an isomorphism of functors, as a regular definition. The kernel
-compares applications of `isoHomApp` argument by argument. -/
-private def isoHomApp {C D : Type*} [Category C] [Category D] {F G : C ⥤ D} (θ : F ≅ G)
-    (X : C) : F.obj X ⟶ G.obj X :=
-  θ.hom.app X
-
-private lemma inv_app_eq_isoInvApp {C D : Type*} [Category C] [Category D] {F G : C ⥤ D}
-    (θ : F ≅ G) (X : C) : θ.inv.app X = isoInvApp θ X := rfl
-
-private lemma hom_app_eq_isoHomApp {C D : Type*} [Category C] [Category D] {F G : C ⥤ D}
-    (θ : F ≅ G) (X : C) : θ.hom.app X = isoHomApp θ X := rfl
-
 variable (Λ) in
 /-- The component of `R(𝟙)^! ≅ 𝟭` at `A`, with target `A`. -/
 private noncomputable def idξ (X : Scheme.{u})
@@ -225,9 +208,9 @@ private lemma tensorMap_id_comp_idξ (X : Scheme.{u})
       idξ Λ X A ▷ (L((𝟙 X)^*[ModuleCat.{u + 1} Λ])).obj B ≫ A ◁ idζ B := by
   have h :=
     rightDerivedUpperShriekAdjunction_id_homEquiv_comp_rightDerivedUpperShriekIdIso Λ X A B
-  rw [hom_app_eq_isoHomApp (rightDerivedUpperShriekIdIso Λ X)
+  rw [Iso.hom_app_eq_homApp (rightDerivedUpperShriekIdIso Λ X)
     (((derivedTensor (ModuleCat.{u + 1} Λ) X).obj A).obj B)] at h
-  rw [idξ, idξ, idζ, hom_app_eq_isoHomApp (rightDerivedUpperShriekIdIso Λ X) (A ⊗ B)]
+  rw [idξ, idξ, idζ, Iso.hom_app_eq_homApp (rightDerivedUpperShriekIdIso Λ X) (A ⊗ B)]
   exact_by_kernel h
 
 /-- The tensor map of the right adjoint `Rf^!` of `Rf_!` is natural in both variables. -/
@@ -263,9 +246,9 @@ private lemma pointDiagonalUpperShriekFstIso_hom_eq :
     (pullback.diagonal_fst _) isPullback_pointDiagonal_fst K
   rw [pointDiagonalUpperShriekFstIso, Iso.trans_hom, Iso.trans_hom, Iso.trans_hom, Iso.symm_hom,
     Iso.symm_hom, Iso.app_inv, Iso.app_inv, Iso.app_hom, Iso.app_hom, idζ, idξ]
-  rw [inv_app_eq_isoInvApp, inv_app_eq_isoInvApp, hom_app_eq_isoHomApp,
-    hom_app_eq_isoHomApp] at h
-  rw [inv_app_eq_isoInvApp, inv_app_eq_isoInvApp, hom_app_eq_isoHomApp, hom_app_eq_isoHomApp]
+  rw [Iso.inv_app_eq_invApp, Iso.inv_app_eq_invApp, Iso.hom_app_eq_homApp,
+    Iso.hom_app_eq_homApp] at h
+  rw [Iso.inv_app_eq_invApp, Iso.inv_app_eq_invApp, Iso.hom_app_eq_homApp, Iso.hom_app_eq_homApp]
   exact_by_kernel h
 
 /-- `Lδ^* Rp₁^! ≅ 𝟭` is natural. -/
@@ -527,7 +510,7 @@ lemma pointDiagonal_μ_rightDerivedUpperShriekPullbackFstIso_inv :
     simp only [pointDiagonal_map_baseChangeMap_comp_baseChangeMap_assoc,
       map_leftDerivedUpperStarComp_id_id_hom_app_comp_map_idζ_assoc,
       baseChangeMap_point_id_comp_idξ_assoc, idζ_naturality]
-    simp only [inv_app_eq_isoInvApp]
+    simp only [Iso.inv_app_eq_invApp]
     rw [dualizingComplexIdIso_hom_eq_idξ]
     rfl_by_kernel
   case hC =>

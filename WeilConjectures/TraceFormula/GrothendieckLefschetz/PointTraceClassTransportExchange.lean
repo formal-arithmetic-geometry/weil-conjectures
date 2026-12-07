@@ -6,7 +6,7 @@ Authors: Claude
 module
 
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClassZigzag
-public import WeilConjectures.CategoryTheory.IsoAppWrapper
+public import WeilConjectures.CategoryTheory.NatIso.HomApp
 import WeilConjectures.Tactic.ExactByKernel
 
 /-!
@@ -56,24 +56,6 @@ local notation "𝔏δ" => L(upperStar (Y := pullback (𝟙 (Spec (CommRingCat.o
     (pullback.diagonal (𝟙 (Spec (CommRingCat.of Ω)))))
 
 set_option hygiene false in
-/-- The first projection `p₁ : s ×_s s ⟶ s`. -/
-local notation "p₁𝔰" => pullback.fst (𝟙 (Spec (CommRingCat.of Ω))) (𝟙 (Spec (CommRingCat.of Ω)))
-
-set_option hygiene false in
-/-- The second projection `p₂ : s ×_s s ⟶ s`. -/
-local notation "p₂𝔰" => pullback.snd (𝟙 (Spec (CommRingCat.of Ω))) (𝟙 (Spec (CommRingCat.of Ω)))
-
-set_option hygiene false in
-/-- The Verdier dual `𝔻K` of `K` on the point. -/
-local notation "𝔇" K => (verdierDual Λ (𝟙 (Spec (CommRingCat.of Ω)))).obj (op K)
-
-set_option hygiene false in
-/-- The external product `K ⊠ 𝔻K` on `s ×_s s`. -/
-local notation "𝔈" K => externalProduct (ModuleCat.{u + 1} Λ) (𝟙 (Spec (CommRingCat.of Ω)))
-  (𝟙 (Spec (CommRingCat.of Ω))) K ((verdierDual Λ (𝟙 (Spec (CommRingCat.of Ω)))).obj (op K))
-
-
-set_option hygiene false in
 /-- The object `Lp₂^* K` of `D(s ×_s s)`. -/
 local notation "𝔄" => (L((pullback.snd (𝟙 (Spec (CommRingCat.of Ω)))
   (𝟙 (Spec (CommRingCat.of Ω))))^*[ModuleCat.{u + 1} Λ])).obj K
@@ -87,14 +69,6 @@ set_option hygiene false in
 /-- The object `RHom(Lp₂^* K, Rp₁^! K)` of `D(s ×_s s)`. -/
 local notation "𝔥" => (RHom(pullback (𝟙 (Spec (CommRingCat.of Ω)))
   (𝟙 (Spec (CommRingCat.of Ω))))[ModuleCat.{u + 1} Λ].obj (op 𝔄)).obj 𝔅
-
-set_option hygiene false in
-/-- The object `Lp₁^* K ⊗ Lp₂^* 𝔻K` of `D(s ×_s s)`. -/
-local notation "𝔓" => (L((pullback.fst (𝟙 (Spec (CommRingCat.of Ω)))
-  (𝟙 (Spec (CommRingCat.of Ω))))^*[ModuleCat.{u + 1} Λ])).obj K ⊗
-    (L((pullback.snd (𝟙 (Spec (CommRingCat.of Ω)))
-      (𝟙 (Spec (CommRingCat.of Ω))))^*[ModuleCat.{u + 1} Λ])).obj
-        ((verdierDual Λ (𝟙 (Spec (CommRingCat.of Ω)))).obj (op K))
 
 namespace CohomologicalCorrespondence
 
