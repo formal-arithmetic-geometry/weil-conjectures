@@ -62,20 +62,17 @@ lemma constantSection_comp {F G : Sheaf J AddCommGrpCat.{w}}
   rw [constantSection_eq, constantSection_eq]
   rfl
 
-/-- Two additive maps out of `ULift ℤ` agreeing on `1` are equal. -/
-lemma _root_.AddCommGrpCat.hom_ext_uliftInt {G : AddCommGrpCat.{w}}
-    {f g : AddCommGrpCat.of (ULift.{w} ℤ) ⟶ G} (h : f (ULift.up 1) = g (ULift.up 1)) : f = g := by
-  have h' : f.hom.comp AddEquiv.ulift.symm.toAddMonoidHom =
-      g.hom.comp AddEquiv.ulift.symm.toAddMonoidHom := AddMonoidHom.ext_int h
-  ext x
-  exact DFunLike.congr_fun h' x.down
-
 /-- **A morphism out of the constant sheaf `ℤ` is determined by its global section.** -/
 lemma constantSection_injective (F : Sheaf J AddCommGrpCat.{w}) :
     Function.Injective (constantSection hT (F := F)) := by
   intro m m' h
-  exact ((constantSheafAdj J AddCommGrpCat.{w} hT).homEquiv _ _).injective
-    (AddCommGrpCat.hom_ext_uliftInt h)
+  refine ((constantSheafAdj J AddCommGrpCat.{w} hT).homEquiv _ _).injective ?_
+  have h' : (((constantSheafAdj J AddCommGrpCat.{w} hT).homEquiv _ _) m).hom.comp
+      AddEquiv.ulift.symm.toAddMonoidHom =
+      (((constantSheafAdj J AddCommGrpCat.{w} hT).homEquiv _ _) m').hom.comp
+      AddEquiv.ulift.symm.toAddMonoidHom := AddMonoidHom.ext_int h
+  ext x
+  exact DFunLike.congr_fun h' x.down
 
 /-- The global sections defined by a morphism out of `ℤ` over two terminal objects correspond
 under restriction. -/

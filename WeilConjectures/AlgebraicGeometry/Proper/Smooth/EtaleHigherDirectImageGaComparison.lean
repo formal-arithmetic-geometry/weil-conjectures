@@ -31,12 +31,15 @@ a base where the prime `p` vanishes, the map induced by the Frobenius `x ↦ x�
 corresponds to a Frobenius-linear endomorphism of this étale sheaf
 (`AlgebraicGeometry.Etale.exists_higherDirectImage_gaSheaf_iso_etaleTensorSectionsSheaf`).
 
-## Main definitions
+## Main statements
 
-- `AlgebraicGeometry.Etale.higherDirectImageRawPresheafFunctor`: the presheaf
-  `U ↦ Hᵠ(X ×_S U, G)` on `S_ét`, as a functor of the sheaf `G` on `X_ét`.
-- `AlgebraicGeometry.Etale.affineEtalePullback`: the base change `U ↦ U ×_S X` of affine
-  étale `S`-schemes.
+- `AlgebraicGeometry.Etale.exists_higherDirectImageRawPresheaf_gaSheaf_comparison`: the
+  comparison of the raw presheaf of `𝔾ₐ` with the étale sheaf of `Rᵠf_* 𝒪_X` on affine étale
+  schemes.
+- `AlgebraicGeometry.Etale.exists_higherDirectImage_gaSheaf_iso_etaleTensorSectionsSheaf`.
+
+The raw presheaf `higherDirectImageRawPresheafFunctor` and the base change
+`affineEtalePullback` are defined in `EtaleHigherDirectImageGaDefs.lean`.
 
 ## Implementation details
 
