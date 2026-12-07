@@ -319,4 +319,17 @@ noncomputable def traceClass (hK : constructibleFiniteTor (ModuleCat.{u + 1} Λ)
 
 end CohomologicalCorrespondence
 
+namespace CohomologicalCorrespondence
+
+variable {X : Scheme.{u}} {a : X ⟶ Spec (.of Ω)} [IsProper a]
+  {K : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
+  (c : CohomologicalCorrespondence Λ a K)
+
+/-- The fixed scheme of a correspondence with proper pullback leg on a proper scheme is proper. -/
+instance isProper_fixedSchemeHom [IsProper c.c₂] : IsProper c.fixedSchemeHom := by
+  rw [fixedSchemeHom, ← fixedSchemeι_comp_snd_assoc]
+  infer_instance
+
+end CohomologicalCorrespondence
+
 end AlgebraicGeometry.Etale

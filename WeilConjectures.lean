@@ -1304,6 +1304,7 @@ public import WeilConjectures.AlgebraicGeometry.AbelianRawPullbackIdentity
 public import WeilConjectures.AlgebraicGeometry.AbelianReplacementSectionHomotopies
 public import WeilConjectures.AlgebraicGeometry.AbelianReplacementSectionHomotopiesCore
 public import WeilConjectures.AlgebraicGeometry.AbelianReplacementSectionHomotopiesCoreParts
+public import WeilConjectures.AlgebraicGeometry.AbelianRepresentableCohomologyMapCoefficient
 public import WeilConjectures.AlgebraicGeometry.AbelianRepresentableCohomologyMapNaturality
 public import WeilConjectures.AlgebraicGeometry.AbelianRepresentableGeneratorCoherence
 public import WeilConjectures.AlgebraicGeometry.AbelianResolutionComparisonEvaluation
@@ -3033,6 +3034,10 @@ public import WeilConjectures.AlgebraicGeometry.Cohomology.Restriction
 public import WeilConjectures.AlgebraicGeometry.Cohomology.Serre
 public import WeilConjectures.AlgebraicGeometry.Cohomology.SerreCriterion
 public import WeilConjectures.AlgebraicGeometry.Cohomology.StructuralUnitCoefficientComposition
+public import WeilConjectures.AlgebraicGeometry.Cohomology.UnitCohomologyFlatBaseChange
+public import WeilConjectures.AlgebraicGeometry.Cohomology.UnitCohomologyFunctor
+public import WeilConjectures.AlgebraicGeometry.Cohomology.UnitCohomologyLeray
+public import WeilConjectures.AlgebraicGeometry.Cohomology.UnitCohomologyLerayPullback
 public import WeilConjectures.AlgebraicGeometry.Cohomology.UnitCohomologyPullbackLinear
 public import WeilConjectures.AlgebraicGeometry.CohomologyFiniteExtension
 public import WeilConjectures.AlgebraicGeometry.CohomologyFiniteExtensionExtension
@@ -11152,7 +11157,10 @@ public import WeilConjectures.AlgebraicGeometry.Proper.ProperLocallyAcyclicSpeci
 public import WeilConjectures.AlgebraicGeometry.Proper.ProperReducedGlobalSectionsProduct
 public import WeilConjectures.AlgebraicGeometry.Proper.ProperRestrictionSiteSquare
 public import WeilConjectures.AlgebraicGeometry.Proper.ProperTorsionDirectImageBound
+public import WeilConjectures.AlgebraicGeometry.Proper.Smooth.EtaleHigherDirectImageGaAction
 public import WeilConjectures.AlgebraicGeometry.Proper.Smooth.EtaleHigherDirectImageGaComparison
+public import WeilConjectures.AlgebraicGeometry.Proper.Smooth.EtaleHigherDirectImageGaDefs
+public import WeilConjectures.AlgebraicGeometry.Proper.Smooth.EtaleHigherDirectImageGaZariski
 public import WeilConjectures.AlgebraicGeometry.Proper.Smooth.ProperSmoothConnectedFibreDimensionLoci
 public import WeilConjectures.AlgebraicGeometry.Proper.Smooth.ProperSmoothCurvesArtinSchreierKernel
 public import WeilConjectures.AlgebraicGeometry.Proper.Smooth.ProperSmoothCurvesFiniteModule
@@ -11163,6 +11171,11 @@ public import WeilConjectures.AlgebraicGeometry.Proper.Smooth.ProperSmoothCurves
 public import WeilConjectures.AlgebraicGeometry.Proper.Smooth.ProperSmoothCurvesPrimeCharP
 public import WeilConjectures.AlgebraicGeometry.Proper.Smooth.ProperSmoothCurvesPrimeCoefficients
 public import WeilConjectures.AlgebraicGeometry.Proper.Smooth.ProperSmoothGeometricComponentsLocallyConstant
+public import WeilConjectures.AlgebraicGeometry.Proper.Smooth.UnitCohomologyEtaleBijective
+public import WeilConjectures.AlgebraicGeometry.Proper.Smooth.UnitCohomologyEtaleGlobal
+public import WeilConjectures.AlgebraicGeometry.Proper.Smooth.UnitCohomologyEtaleGluing
+public import WeilConjectures.AlgebraicGeometry.Proper.Smooth.UnitCohomologyEtaleLocal
+public import WeilConjectures.AlgebraicGeometry.Proper.Smooth.UnitCohomologyEtaleTensorSections
 public import WeilConjectures.AlgebraicGeometry.Proper.Unbounded.ProperUnboundedCoproductComparison
 public import WeilConjectures.AlgebraicGeometry.Proper.Unbounded.ProperUnboundedCoproducts
 public import WeilConjectures.AlgebraicGeometry.Proper.Unbounded.ProperUnboundedWindow
@@ -11842,6 +11855,7 @@ public import WeilConjectures.AlgebraicGeometry.RawModuleScalarSourceFactors
 public import WeilConjectures.AlgebraicGeometry.RawModuleScalarSourcePrefix
 public import WeilConjectures.AlgebraicGeometry.RawModuleScalarSourceSquareCore
 public import WeilConjectures.AlgebraicGeometry.RawRestrictedCohomologyClass
+public import WeilConjectures.AlgebraicGeometry.RawRestrictedCohomologyComparisonCoefficient
 public import WeilConjectures.AlgebraicGeometry.RawRestrictedCohomologyComparisonEvaluationIsIso
 public import WeilConjectures.AlgebraicGeometry.RawRestrictedCohomologyComparisonIsIso
 public import WeilConjectures.AlgebraicGeometry.RawRestrictedCohomologyComparisonMap
@@ -12779,7 +12793,13 @@ public import WeilConjectures.AlgebraicGeometry.Sites.FiniteGaloisInvariantGermD
 public import WeilConjectures.AlgebraicGeometry.Sites.FiniteGaloisSectionsDescent
 public import WeilConjectures.AlgebraicGeometry.Sites.FiniteSupport
 public import WeilConjectures.AlgebraicGeometry.Sites.Ga
+public import WeilConjectures.AlgebraicGeometry.Sites.GaCohomologyPullback
+public import WeilConjectures.AlgebraicGeometry.Sites.GaFrobenius
 public import WeilConjectures.AlgebraicGeometry.Sites.GaGmLowerStar
+public import WeilConjectures.AlgebraicGeometry.Sites.GaZariskiComparison
+public import WeilConjectures.AlgebraicGeometry.Sites.GaZariskiComparisonBijective
+public import WeilConjectures.AlgebraicGeometry.Sites.GaZariskiComparisonDefs
+public import WeilConjectures.AlgebraicGeometry.Sites.GaZariskiComparisonNaturality
 public import WeilConjectures.AlgebraicGeometry.Sites.GaloisCech
 public import WeilConjectures.AlgebraicGeometry.Sites.GaloisCoverInvariantSections
 public import WeilConjectures.AlgebraicGeometry.Sites.GaloisModule
@@ -12861,6 +12881,8 @@ public import WeilConjectures.AlgebraicGeometry.Sites.UpperStarSectionsLimit
 public import WeilConjectures.AlgebraicGeometry.Sites.UpperStarSectionsLimitModule
 public import WeilConjectures.AlgebraicGeometry.Sites.UpperStarSectionsModule
 public import WeilConjectures.AlgebraicGeometry.Sites.ZariskiSite
+public import WeilConjectures.AlgebraicGeometry.Sites.ZariskiULift
+public import WeilConjectures.AlgebraicGeometry.Sites.ZariskiULiftConstant
 public import WeilConjectures.AlgebraicGeometry.SixFunctors.AbsoluteFrobeniusSite
 public import WeilConjectures.AlgebraicGeometry.SixFunctors.AlgClRestrictionIndConstructible
 public import WeilConjectures.AlgebraicGeometry.SixFunctors.BrownHypothesesSmall
@@ -14224,6 +14246,7 @@ public import WeilConjectures.CategoryTheory.Abelian.DerivedHomComparisonSurject
 public import WeilConjectures.CategoryTheory.Abelian.DerivedSingleShiftNormalization
 public import WeilConjectures.CategoryTheory.Abelian.DimensionShifting
 public import WeilConjectures.CategoryTheory.Abelian.ExactFunctorHigherDerivedVanishing
+public import WeilConjectures.CategoryTheory.Abelian.Ext.ComparisonBijective
 public import WeilConjectures.CategoryTheory.Abelian.Ext.MapExactFunctor
 public import WeilConjectures.CategoryTheory.Abelian.Ext.MapExactFunctorConj
 public import WeilConjectures.CategoryTheory.Abelian.Ext.MapExactFunctorExtension
@@ -14273,6 +14296,7 @@ public import WeilConjectures.CategoryTheory.Abelian.RightDerived.InjExactSquare
 public import WeilConjectures.CategoryTheory.Abelian.RightDerived.InjectivelyExactSquare
 public import WeilConjectures.CategoryTheory.Abelian.RightDerived.LongExactSequence
 public import WeilConjectures.CategoryTheory.Abelian.RightDerived.ResolutionNaturality
+public import WeilConjectures.CategoryTheory.Abelian.RightDerived.ShortExactMap
 public import WeilConjectures.CategoryTheory.Abelian.RightDerived.SimpleShortExactDichotomy
 public import WeilConjectures.CategoryTheory.Abelian.RightDerivedInjectiveBoundary
 public import WeilConjectures.CategoryTheory.Abelian.RightDerivedTriangleConnecting
@@ -14315,6 +14339,7 @@ public import WeilConjectures.CategoryTheory.Adjunction.ComparisonNotFormal
 public import WeilConjectures.CategoryTheory.Adjunction.CompositionCounitComparison
 public import WeilConjectures.CategoryTheory.Adjunction.CompositionCounitScalarTransport
 public import WeilConjectures.CategoryTheory.Adjunction.ConjugateComp
+public import WeilConjectures.CategoryTheory.Adjunction.ConjugateCompIso
 public import WeilConjectures.CategoryTheory.Adjunction.ConjugateCompRight
 public import WeilConjectures.CategoryTheory.Adjunction.ConjugateCounit
 public import WeilConjectures.CategoryTheory.Adjunction.ConjugateHomEquiv
@@ -14350,6 +14375,7 @@ public import WeilConjectures.CategoryTheory.Adjunction.KunnethMap
 public import WeilConjectures.CategoryTheory.Adjunction.KunnethNatTrans
 public import WeilConjectures.CategoryTheory.Adjunction.KunnethNatTransRestriction
 public import WeilConjectures.CategoryTheory.Adjunction.KunnethTranspose
+public import WeilConjectures.CategoryTheory.Adjunction.LeftAdjointUniqOfNatIso
 public import WeilConjectures.CategoryTheory.Adjunction.LiftedCommGrpBranch
 public import WeilConjectures.CategoryTheory.Adjunction.LiftedCommRingBranch
 public import WeilConjectures.CategoryTheory.Adjunction.LiftsGroupRingObjects
@@ -14423,10 +14449,12 @@ public import WeilConjectures.CategoryTheory.Adjunction.ProperOpenTransport
 public import WeilConjectures.CategoryTheory.Adjunction.PullbackOfComp
 public import WeilConjectures.CategoryTheory.Adjunction.PushHomComp
 public import WeilConjectures.CategoryTheory.Adjunction.RestrictEssImage
+public import WeilConjectures.CategoryTheory.Adjunction.RightAdjointUniqCompId
 public import WeilConjectures.CategoryTheory.Adjunction.RingAdjunctPreservesOperations
 public import WeilConjectures.CategoryTheory.Adjunction.RingCoadjunctPreservesOperations
 public import WeilConjectures.CategoryTheory.Adjunction.RingHomEquivCore
 public import WeilConjectures.CategoryTheory.Adjunction.SectionIntegral
+public import WeilConjectures.CategoryTheory.Adjunction.SectionIntegralHomEquiv
 public import WeilConjectures.CategoryTheory.Adjunction.SixFunctors.CoefficientCounitMateCocycle
 public import WeilConjectures.CategoryTheory.Adjunction.SixFunctors.CompatibleRightComparison
 public import WeilConjectures.CategoryTheory.Adjunction.SixFunctors.CompositionAdjunctionNormalization
@@ -14907,6 +14935,7 @@ public import WeilConjectures.CategoryTheory.DerivedCategory.MapDerivedCategoryB
 public import WeilConjectures.CategoryTheory.DerivedCategory.MapDerivedCategoryCocycle
 public import WeilConjectures.CategoryTheory.DerivedCategory.MapDerivedCategoryHomologyComp
 public import WeilConjectures.CategoryTheory.DerivedCategory.MapDerivedCategoryHomologyNatIso
+public import WeilConjectures.CategoryTheory.DerivedCategory.MapDerivedCategoryLeftAdjointUniq
 public import WeilConjectures.CategoryTheory.DerivedCategory.MapDerivedCategoryMate
 public import WeilConjectures.CategoryTheory.DerivedCategory.MapDerivedCategoryNatTrans
 public import WeilConjectures.CategoryTheory.DerivedCategory.MapDerivedCategoryNatTransAdditive
@@ -15753,6 +15782,7 @@ public import WeilConjectures.CategoryTheory.Monoidal.Closed.ProjectionMapIhom
 public import WeilConjectures.CategoryTheory.Monoidal.Closed.ProjectionPairing
 public import WeilConjectures.CategoryTheory.Monoidal.Closed.SwapEvPairing
 public import WeilConjectures.CategoryTheory.Monoidal.Closed.UnitEnd
+public import WeilConjectures.CategoryTheory.Monoidal.ComonoidalOfUnitLaws
 public import WeilConjectures.CategoryTheory.Monoidal.Conjugate
 public import WeilConjectures.CategoryTheory.Monoidal.DerivedBraided
 public import WeilConjectures.CategoryTheory.Monoidal.DerivedCompAux
@@ -15819,6 +15849,7 @@ public import WeilConjectures.CategoryTheory.Monoidal.Rigid.Flat
 public import WeilConjectures.CategoryTheory.Monoidal.Rigid.Trace
 public import WeilConjectures.CategoryTheory.Monoidal.Rigid.TraceShiftDecomposition
 public import WeilConjectures.CategoryTheory.Monoidal.Rigid.TraceTransport
+public import WeilConjectures.CategoryTheory.Monoidal.Rigid.TraceTwistedZigzag
 public import WeilConjectures.CategoryTheory.Monoidal.Rigid.TraceZigzag
 public import WeilConjectures.CategoryTheory.Monoidal.ShiftProduct
 public import WeilConjectures.CategoryTheory.Monoidal.SubcategoryShift
@@ -16475,6 +16506,7 @@ public import WeilConjectures.CategoryTheory.Sites.ConstantRingSheafMonObj
 public import WeilConjectures.CategoryTheory.Sites.ConstantSheafCompose
 public import WeilConjectures.CategoryTheory.Sites.ConstantSheafLocallySurjective
 public import WeilConjectures.CategoryTheory.Sites.ConstantSheafMonoidal
+public import WeilConjectures.CategoryTheory.Sites.ConstantSheafSection
 public import WeilConjectures.CategoryTheory.Sites.ConstantTowerStandardization
 public import WeilConjectures.CategoryTheory.Sites.ContractedProductPresentation
 public import WeilConjectures.CategoryTheory.Sites.CoveringRepresentableCoequalizer
@@ -21245,6 +21277,7 @@ public import WeilConjectures.SixFunctors.Etale.Derived.DoubleDualCompat
 public import WeilConjectures.SixFunctors.Etale.Derived.DoubleDualProper
 public import WeilConjectures.SixFunctors.Etale.Derived.DoubleDualProperComposite
 public import WeilConjectures.SixFunctors.Etale.Derived.DualBaseChange
+public import WeilConjectures.SixFunctors.Etale.Derived.DualBaseChangeOfIsIso
 public import WeilConjectures.SixFunctors.Etale.Derived.DualityPullback
 public import WeilConjectures.SixFunctors.Etale.Derived.Dualizing
 public import WeilConjectures.SixFunctors.Etale.Derived.EtaleLocalization
@@ -21741,6 +21774,8 @@ public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekConstantTenso
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekDualBaseChange
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekInvertible
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekIso
+public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekIsoCounit
+public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekIsoOfIsoUnit
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekLocality
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekOpenCoverLocality
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekOpenRestriction
@@ -21750,6 +21785,7 @@ public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarCompCoherence
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarCompTransport
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarIdCoherence
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarInternalHom
+public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarLowerStarIsoUnit
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.Braided
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.CommSq
@@ -21757,6 +21793,7 @@ public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.Comp
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.CompUnit
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.Comparison
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.Derived
+public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.IdComonoidal
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.KFlat
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.Pairing
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.Shift
@@ -25834,6 +25871,14 @@ public import WeilConjectures.TraceFormula.GrothendieckLefschetz.LefschetzVerdie
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.LocalTerm
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.Point
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointCount
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClass
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClassCoefficient
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClassIntegrand
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClassKunneth
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClassOperator
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClassTransport
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClassZigzag
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PushforwardToPoint
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.Rational
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.RelativeFrobenius
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.RelativePullbackBaseChange
