@@ -365,6 +365,7 @@ public import WeilConjectures.Algebra.Homology.DerivedCategory.Ext.MapExactFunct
 public import WeilConjectures.Algebra.Homology.DerivedCategory.Ext.ModuleOfRingHom
 public import WeilConjectures.Algebra.Homology.DerivedCategory.Ext.TowerLimit
 public import WeilConjectures.Algebra.Homology.DerivedCategory.Ext.TowerLimitIso
+public import WeilConjectures.Algebra.Homology.DerivedCategory.FilteredProjectiveModel
 public import WeilConjectures.Algebra.Homology.DerivedCategory.HomToInjective
 public import WeilConjectures.Algebra.Homology.DerivedCategory.HomologyDevissage
 public import WeilConjectures.Algebra.Homology.DerivedCategory.InjectiveHom
@@ -15122,7 +15123,9 @@ public import WeilConjectures.CategoryTheory.DerivedCategory.TorAmplitudeResidue
 public import WeilConjectures.CategoryTheory.DerivedCategory.TorAmplitudeTest
 public import WeilConjectures.CategoryTheory.DerivedCategory.TorAmplitudeTriangulated
 public import WeilConjectures.CategoryTheory.DerivedCategory.TraceCounterexamples
+public import WeilConjectures.CategoryTheory.DerivedCategory.TraceFilteredAdditivity
 public import WeilConjectures.CategoryTheory.DerivedCategory.TraceLaws
+public import WeilConjectures.CategoryTheory.DerivedCategory.TraceProjective
 public import WeilConjectures.CategoryTheory.DerivedCategory.TraceScalarExtension
 public import WeilConjectures.CategoryTheory.DerivedCategory.UnboundedCohomologyObstruction.DerivedUnboundedCohomologyObstruction
 public import WeilConjectures.CategoryTheory.DerivedCategory.UniversalCoefficient
@@ -18021,6 +18024,7 @@ public import WeilConjectures.Mathlib.Algebra.Homology.HomologicalComplexLimits
 public import WeilConjectures.Mathlib.Algebra.Homology.HomologySequence
 public import WeilConjectures.Mathlib.Algebra.Homology.HomotopyCategory
 public import WeilConjectures.Mathlib.Algebra.Homology.HomotopyCategory.Acyclic
+public import WeilConjectures.Mathlib.Algebra.Homology.HomotopyCategory.DegreewiseSplit
 public import WeilConjectures.Mathlib.Algebra.Homology.HomotopyCategory.HomComplex
 public import WeilConjectures.Mathlib.Algebra.Homology.HomotopyCategory.HomComplexSingle
 public import WeilConjectures.Mathlib.Algebra.Homology.HomotopyCategory.KInjective
