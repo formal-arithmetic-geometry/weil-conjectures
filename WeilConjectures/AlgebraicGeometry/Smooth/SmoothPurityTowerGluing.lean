@@ -81,8 +81,8 @@ support is proved in `CoefficientTowerCompactSupportComposition`. Two inputs rem
   adjunction `Rq_* ⊣ q^*(-)(1)[2]` for `q : ℙ¹_S ⟶ S` on towers, and `j_! ⊣ j^*` for
   `j : 𝔸¹_S ⟶ ℙ¹_S` restricts it to `𝔸¹_S`.
 
-The categories of towers on a scheme with no points are not identified with zero here; the
-finite cover by charts is therefore glued by induction on nonempty finite sets of points.
+The finite cover by charts is glued by induction on nonempty finite sets of points, which avoids
+the empty union; bounded below towers on the empty scheme are zero (`isZero_of_isEmpty`).
 -/
 
 @[expose] public section
@@ -651,6 +651,16 @@ theorem hasRepresentingPair_comp (k : Type u) [Field k] (b : SpTowerShriek.Base 
   obtain ⟨φ⟩ := nonempty_compactSupport_comp_iso l E b o k x hL q f₁ f₂ hf c₁ c₂ c
   exact HasRepresentingPair.comp l E c₁ c₂ c φ (fun M hM ↦ h f₁ c₁ M hM) (h₂ c₂) (h₁ c₁)
 
+/-- A scheme over `Y` inherits separatedness, local finite type and quasi-compactness over `S`
+from those of `Y ⟶ S` and of its structure morphism. -/
+private theorem isSeparated_and_locallyOfFiniteType_and_quasiCompact_over {Z Y S : Scheme.{u}}
+    [Y.Over S] [Z.Over S] (g : Z ⟶ Y) [g.IsOver S] [IsSeparated g] [LocallyOfFiniteType g]
+    [QuasiCompact g] [IsSeparated (Y ↘ S)] [LocallyOfFiniteType (Y ↘ S)]
+    [QuasiCompact (Y ↘ S)] :
+    IsSeparated (Z ↘ S) ∧ LocallyOfFiniteType (Z ↘ S) ∧ QuasiCompact (Z ↘ S) := by
+  rw [← comp_over g S]
+  exact ⟨inferInstance, inferInstance, inferInstance⟩
+
 /-- **Representing pairs for affine space.** Let `Y` be a separated scheme of finite type over a
 field `k` in which `ℓ` is invertible, and let `c` be a compactification of the projection
 `p : 𝔸ⁿ_Y ⟶ Y`. Every constructible tower `K` on `Y` admits a representing pair for
@@ -670,34 +680,25 @@ theorem hasRepresentingPair_affineSpace (k : Type u) [Field k] [NeZero (l : k)]
     let : 𝔸(ULift.{u} (Fin 0); Y).Over (Spec (.of k)) :=
       ⟨𝔸(ULift.{u} (Fin 0); Y) ↘ Y ≫ Y ↘ Spec (.of k)⟩
     have : (𝔸(ULift.{u} (Fin 0); Y) ↘ Y).IsOver (Spec (.of k)) := ⟨rfl⟩
-    have : IsSeparated (𝔸(ULift.{u} (Fin 0); Y) ↘ Spec (.of k)) :=
-      inferInstanceAs (IsSeparated (_ ≫ _))
-    have : LocallyOfFiniteType (𝔸(ULift.{u} (Fin 0); Y) ↘ Spec (.of k)) :=
-      inferInstanceAs (LocallyOfFiniteType (_ ≫ _))
-    have : QuasiCompact (𝔸(ULift.{u} (Fin 0); Y) ↘ Spec (.of k)) :=
-      inferInstanceAs (QuasiCompact (_ ≫ _))
+    obtain ⟨_, _, _⟩ := isSeparated_and_locallyOfFiniteType_and_quasiCompact_over
+      (S := Spec (.of k)) (𝔸(ULift.{u} (Fin 0); Y) ↘ Y)
     exact hasRepresentingPair_of_etale l E k b o x hL q _ c hK
   | succ n ih =>
     let B := 𝔸(ULift.{u} (Fin n); Y)
     let C := 𝔸(ULift.{u} (Fin 1); B)
     let A := 𝔸(ULift.{u} (Fin (n + 1)); Y)
     let : B.Over (Spec (.of k)) := ⟨B ↘ Y ≫ Y ↘ Spec (.of k)⟩
-    have : IsSeparated (B ↘ Spec (.of k)) := inferInstanceAs (IsSeparated (_ ≫ _))
-    have : LocallyOfFiniteType (B ↘ Spec (.of k)) :=
-      inferInstanceAs (LocallyOfFiniteType (_ ≫ _))
-    have : QuasiCompact (B ↘ Spec (.of k)) := inferInstanceAs (QuasiCompact (_ ≫ _))
-    let : C.Over (Spec (.of k)) := ⟨C ↘ B ≫ B ↘ Spec (.of k)⟩
-    have : IsSeparated (C ↘ Spec (.of k)) := inferInstanceAs (IsSeparated (_ ≫ _))
-    have : LocallyOfFiniteType (C ↘ Spec (.of k)) :=
-      inferInstanceAs (LocallyOfFiniteType (_ ≫ _))
-    have : QuasiCompact (C ↘ Spec (.of k)) := inferInstanceAs (QuasiCompact (_ ≫ _))
-    let : A.Over (Spec (.of k)) := ⟨A ↘ Y ≫ Y ↘ Spec (.of k)⟩
-    have : IsSeparated (A ↘ Spec (.of k)) := inferInstanceAs (IsSeparated (_ ≫ _))
-    have : LocallyOfFiniteType (A ↘ Spec (.of k)) :=
-      inferInstanceAs (LocallyOfFiniteType (_ ≫ _))
-    have : QuasiCompact (A ↘ Spec (.of k)) := inferInstanceAs (QuasiCompact (_ ≫ _))
     have : (B ↘ Y).IsOver (Spec (.of k)) := ⟨rfl⟩
+    obtain ⟨_, _, _⟩ := isSeparated_and_locallyOfFiniteType_and_quasiCompact_over
+      (S := Spec (.of k)) (B ↘ Y)
+    let : C.Over (Spec (.of k)) := ⟨C ↘ B ≫ B ↘ Spec (.of k)⟩
     have : (C ↘ B).IsOver (Spec (.of k)) := ⟨rfl⟩
+    obtain ⟨_, _, _⟩ := isSeparated_and_locallyOfFiniteType_and_quasiCompact_over
+      (S := Spec (.of k)) (C ↘ B)
+    let : A.Over (Spec (.of k)) := ⟨A ↘ Y ≫ Y ↘ Spec (.of k)⟩
+    have : (A ↘ Y).IsOver (Spec (.of k)) := ⟨rfl⟩
+    obtain ⟨_, _, _⟩ := isSeparated_and_locallyOfFiniteType_and_quasiCompact_over
+      (S := Spec (.of k)) (A ↘ Y)
     have : (AffineSpace.succIso n Y).hom.IsOver (Spec (.of k)) :=
       ⟨show _ ≫ (C ↘ B) ≫ (B ↘ Y) ≫ _ = _ by
         rw [AffineSpace.succIso_hom_over_over_assoc]; rfl⟩

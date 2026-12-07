@@ -12,6 +12,7 @@ public import WeilConjectures.Compactification.Comp
 public import WeilConjectures.Compactification.Refinement
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityConstructibleTowersOpen
 public import WeilConjectures.AlgebraicGeometry.SmoothPurity.CompactifiableOverField
+public import WeilConjectures.ConstructibleSheaf.Devissage
 public import WeilConjectures.Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
 import WeilConjectures.Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
 
@@ -61,25 +62,6 @@ namespace AlgebraicGeometry.ProEtale.SpTowerCalculus
 variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
   [Algebra (Padic l) E] [FiniteDimensional (Padic l) E]
   (b : SpTowerShriek.Base l E) (o : SpTowerShriek.Operations l E b)
-
-/-- An open immersion has a closed complement. -/
-theorem exists_isClosedImmersion_range_eq_compl {U T : Scheme.{u}} (a : U ⟶ T)
-    [IsOpenImmersion a] :
-    ∃ (Z : Scheme.{u}) (i : Z ⟶ T), IsClosedImmersion i ∧ Set.range a = (Set.range i)ᶜ := by
-  let C : TopologicalSpace.Closeds T :=
-    ⟨(Set.range a)ᶜ, a.isOpenEmbedding.isOpen_range.isClosed_compl⟩
-  refine ⟨_, (Scheme.IdealSheafData.vanishingIdeal C).subschemeι, inferInstance, ?_⟩
-  rw [Scheme.IdealSheafData.range_subschemeι,
-    Scheme.IdealSheafData.coe_support_vanishingIdeal]
-  exact (compl_compl _).symm
-
-/-- A pullback of two morphisms with disjoint ranges is empty. -/
-theorem isEmpty_pullback_of_disjoint {A B T : Scheme.{u}} (f : A ⟶ T) (k : B ⟶ T)
-    (h : Disjoint (Set.range f) (Set.range k)) : IsEmpty (Limits.pullback f k : Scheme.{u}) := by
-  refine ⟨fun p ↦ Set.disjoint_left.1 h
-    (Set.mem_range_self (f := ⇑f) ((Limits.pullback.fst f k : Limits.pullback f k ⟶ A) p)) ?_⟩
-  refine ⟨(Limits.pullback.snd f k : Limits.pullback f k ⟶ B) p, ?_⟩
-  rw [← Scheme.Hom.comp_apply, ← Limits.pullback.condition, Scheme.Hom.comp_apply]
 
 /-- Bounded below towers with an étale origin at every level. -/
 def IsGood (T : Scheme.{u}) : ObjectProperty (SpTowerShriek.D l E T) :=
@@ -198,7 +180,7 @@ theorem isIso_swapHom {Zc : Scheme.{u}} (k : Zc ⟶ Z₂) [IsClosedImmersion k]
   · have hdisj : Disjoint (Set.range i₂) (Set.range k) := by
       rw [hc]
       exact disjoint_compl_left
-    have := isEmpty_pullback_of_disjoint i₂ k hdisj
+    have := Scheme.isEmpty_pullback i₂ k hdisj
     have hsrc : IsZero ((SpTowerShriek.pull l E b (o.geometry k)).obj
         ((SpTowerShriek.openD l E b (o.openOp i₂)).obj (P.obj N.obj))) := by
       refine IsZero.of_iso ?_ ((x.exchange (Limits.pullback.fst i₂ k)
@@ -210,7 +192,7 @@ theorem isIso_swapHom {Zc : Scheme.{u}} (k : Zc ⟶ Z₂) [IsClosedImmersion k]
       refine hdisj.mono_left ?_
       rintro _ ⟨z, rfl⟩
       exact ⟨g₁ z, (Scheme.Hom.comp_apply g₁ i₂ z).symm⟩
-    have := isEmpty_pullback_of_disjoint (g₁ ≫ i₂) k hdisj'
+    have := Scheme.isEmpty_pullback (g₁ ≫ i₂) k hdisj'
     have hiso := hL.exchange_iso (IsPullback.of_hasPullback (g₁ ≫ i₂) k) e ⟨N.obj, N.property.1⟩
       (fun n ↦ (N.property.2 n).some)
     obtain ⟨m'', hm''⟩ := N.property.1
@@ -267,7 +249,8 @@ theorem nonempty_refinementIso {X Y : Scheme.{u}} {f : X ⟶ Y} {c d : Compactif
     {x : SpTowerShriek.OpenExchange l E b o} (hL : SpTowerShriek.Laws l E b o x) :
     Nonempty ((IsGood l E b X).ι ⋙ SpTowerShriek.F l E b o c ≅
       (IsGood l E b X).ι ⋙ SpTowerShriek.F l E b o d) := by
-  obtain ⟨Zc, k, _, hc⟩ := exists_isClosedImmersion_range_eq_compl d.i
+  obtain ⟨Zc, k, _, hk⟩ := exists_isClosedImmersion_range_eq_compl d.i
+  have hc : Set.range d.i = (Set.range k)ᶜ := by rw [hk, compl_compl]
   let σ := swapIso l E b o c.i (𝟙 X) r.hom d.i hr k hc hL
   let τ : SpTowerShriek.push l E b (o.geometry c.g) ≅
       SpTowerShriek.push l E b (o.geometry r.hom) ⋙ SpTowerShriek.push l E b (o.geometry d.g) :=
@@ -332,7 +315,8 @@ theorem nonempty_compactSupport_comp_iso (k : Type u) [Field k]
   have : QuasiCompact e.i := e.quasiCompact_openImmersion inferInstance
   have sq : IsPullback e.i c₁.g e.g c₂.i :=
     (Compactification.isPullback_of_isProper_of_isSchemeTheoreticallyDominant e).flip
-  obtain ⟨Zc, κ, _, hc⟩ := exists_isClosedImmersion_range_eq_compl c₂.i
+  obtain ⟨Zc, κ, _, hκ⟩ := exists_isClosedImmersion_range_eq_compl c₂.i
+  have hc : Set.range c₂.i = (Set.range κ)ᶜ := by rw [hκ, compl_compl]
   let σ := swapIso l E b o e.i c₁.g e.g c₂.i sq κ hc hL
   -- The composite compactification `c'` of `f₁ ≫ f₂`.
   let c' : Compactification (f₁ ≫ f₂) :=
