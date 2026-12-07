@@ -11,6 +11,7 @@ public import WeilConjectures.SixFunctors.Etale.Derived.UpperLowerStarCoherence
 public import WeilConjectures.AlgebraicGeometry.DerivedCategories
 public import WeilConjectures.AlgebraicGeometry.EtaleTensorSectionsSheaf
 public import WeilConjectures.AlgebraicGeometry.Proper.Smooth.EtaleHigherDirectImageGaAction
+public import WeilConjectures.AlgebraicGeometry.Proper.Smooth.EtaleHigherDirectImageUnitCohomologySections
 public import WeilConjectures.AlgebraicGeometry.Cohomology.UnitCohomologyFunctor
 public import WeilConjectures.AlgebraicGeometry.Cohomology.DirectImage.Basic
 public import WeilConjectures.AlgebraicGeometry.AbelianHigherDirectImageFunctorComparison
@@ -75,22 +76,6 @@ namespace Etale
 
 open Scheme
 
-/-- The raw cohomology presheaf functor: a sheaf `G` on `X_ét` goes to the presheaf
-`U ↦ Hom(f^* ℤ[U][0], G[q])` on `S_ét`, where `ℤ[U]` is the free abelian sheaf on `U`, so that
-its value at `U` is the étale cohomology `Hᵠ(X ×_S U, G)`. Its sheafification is `Rᵠf_* G`
-(`nonempty_higherDirectImageRawPresheafFunctor_sheafification_iso`). -/
-noncomputable abbrev higherDirectImageRawPresheafFunctor {X S : Scheme.{u}} (f : X ⟶ S)
-    (q : ℕ) : Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1} ⥤
-      (S.Etaleᵒᵖ ⥤ AddCommGrpCat.{u + 1}) :=
-  DerivedCategory.Plus.singleFunctor (Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}) 0 ⋙
-    shiftFunctor _ (q : ℤ) ⋙ preadditiveYoneda ⋙
-    (Functor.whiskeringLeft _ _ _).obj
-      (uliftYoneda.{u + 1} ⋙
-        (Functor.whiskeringRight _ _ _).obj AddCommGrpCat.free ⋙
-        presheafToSheaf S.smallEtaleTopology AddCommGrpCat.{u + 1} ⋙
-        upperStar AddCommGrpCat.{u + 1} f ⋙
-        DerivedCategory.Plus.singleFunctor _ 0).op
-
 /-- The sheafified raw cohomology presheaf functor is naturally isomorphic to the degree-`q`
 étale higher direct image functor `G ↦ Hᵠ(Rf_* G[0])`. -/
 theorem nonempty_higherDirectImageRawPresheafFunctor_sheafification_iso {X S : Scheme.{u}}
@@ -106,73 +91,6 @@ theorem nonempty_higherDirectImageRawPresheafFunctor_sheafification_iso {X S : S
     ((Functor.associator _ _ _).symm ≪≫ Functor.isoWhiskerRight
       (lowerStar AddCommGrpCat.{u + 1} f).rightDerivedFunctorPlusCompatibility
         (DerivedCategory.homologyFunctor _ (q : ℤ)))⟩
-
-set_option backward.isDefEq.respectTransparency.types false in
-/-- The base change `V ↦ V ×_S X` of affine étale `S`-schemes along `f : X ⟶ S`. -/
-noncomputable def affineEtalePullback {X S : Scheme.{u}} (f : X ⟶ S) :
-    S.AffineEtale ⥤ Scheme.{u} where
-  obj V := Limits.pullback ((AffineEtale.Spec S).obj V).hom f
-  map g := Limits.pullback.map _ _ _ _ ((AffineEtale.Spec S).map g).left (𝟙 X) (𝟙 S)
-    (by simpa using (MorphismProperty.Over.w ((AffineEtale.Spec S).map g)).symm) (by simp)
-  map_id V := by
-    apply Limits.pullback.hom_ext
-    · simp only [Limits.pullback.lift_fst, Limits.pullback.map, CategoryTheory.Functor.map_id]
-      exact Category.comp_id _
-    · simp
-  map_comp g h := by
-    apply Limits.pullback.hom_ext
-    · simp
-      rfl
-    · simp
-
-set_option backward.isDefEq.respectTransparency.types false in
-/-- **Raw étale cohomology of `𝔾ₐ` is Zariski cohomology of `𝒪`.** For a morphism
-`f : X ⟶ S`, the raw presheaf `U ↦ Hᵠ(U ×_S X, 𝔾ₐ)` on the affine étale site of `S` is
-isomorphic to the universe lift of the presheaf `U ↦ Hᵠ(U ×_S X, 𝒪)` of Zariski cohomology of
-the structure sheaf, by a morphism `ψ` sending the action `higherDirectImageGaSMul` of
-`a ∈ Γ(U, 𝒪)` to multiplication by its pullback to `U ×_S X`. -/
-theorem exists_higherDirectImageRawPresheaf_gaSheaf_unitCohomology_comparison
-    {X S : Scheme.{u}} (f : X ⟶ S) (q : ℕ) :
-    ∃ ψ : (AffineEtale.Spec S).op ⋙ (higherDirectImageRawPresheafFunctor f q).obj X.gaSheaf ⟶
-        (affineEtalePullback f).op ⋙ Modules.unitCohomologyFunctor q ⋙
-          AddCommGrpCat.uliftFunctor.{u + 1, u},
-      (∀ V : S.AffineEtale, Function.Bijective (ψ.app (op V))) ∧
-      ∀ (V : S.AffineEtale) (a : Γ(((AffineEtale.Spec S).obj V).left, ⊤))
-        (x : ((higherDirectImageRawPresheafFunctor f q).obj X.gaSheaf).obj
-          (op ((AffineEtale.Spec S).obj V))),
-        (ψ.app (op V) (higherDirectImageGaSMul f ((AffineEtale.Spec S).obj V) q a x)).down =
-          (Limits.pullback.fst ((AffineEtale.Spec S).obj V).hom f).appTop a •
-            (show Modules.H (X := Limits.pullback ((AffineEtale.Spec S).obj V).hom f)
-              (SheafOfModules.unit _) q from (ψ.app (op V) x).down) := by
-  sorry
-
-set_option backward.isDefEq.respectTransparency.types false in
-/-- **Zariski cohomology of `𝒪` on affine étale `S`-schemes and coherent higher direct
-images.** For a quasi-compact quasi-separated `f : X ⟶ S`, the presheaf
-`U ↦ Hᵠ(U ×_S X, 𝒪)` on the affine étale site of `S` is isomorphic to the presheaf
-`U ↦ Γ(U, (Rᵠf_* 𝒪_X)|_U)`, after universe lift, by a `Γ(U, 𝒪)`-linear morphism. -/
-theorem exists_unitCohomology_etaleTensorSectionsSheaf_comparison {X S : Scheme.{u}}
-    (f : X ⟶ S) [QuasiCompact f] [QuasiSeparated f] [HasInjectiveResolutions X.Modules]
-    (q : ℕ) [((Modules.higherDirectImage f q).obj
-      (SheafOfModules.unit X.ringCatSheaf)).IsQuasicoherent] :
-    ∃ χ : (affineEtalePullback f).op ⋙ Modules.unitCohomologyFunctor q ⋙
-          AddCommGrpCat.uliftFunctor.{u + 1, u} ⟶
-        (AffineEtale.Spec S).op ⋙
-          ((sheafCompose S.smallEtaleTopology AddCommGrpCat.uliftFunctor.{u + 1, u}).obj
-            (Modules.etaleTensorSectionsSheaf
-              ((Modules.higherDirectImage f q).obj (SheafOfModules.unit X.ringCatSheaf)))).obj,
-      (∀ V : S.AffineEtale, Function.Bijective (χ.app (op V))) ∧
-      ∀ (V : S.AffineEtale) (a : Γ(((AffineEtale.Spec S).obj V).left, ⊤))
-        (z : Modules.H (X := Limits.pullback ((AffineEtale.Spec S).obj V).hom f)
-          (SheafOfModules.unit _) q),
-        (χ.app (op V)
-            (ULift.up
-              ((Limits.pullback.fst ((AffineEtale.Spec S).obj V).hom f).appTop a • z))).down =
-          (((Modules.tensorPullback ((AffineEtale.Spec S).obj V).hom).obj
-            ((Modules.higherDirectImage f q).obj
-              (SheafOfModules.unit X.ringCatSheaf))).smul a).asHom.hom
-            (χ.app (op V) (ULift.up z)).down := by
-  sorry
 
 set_option backward.isDefEq.respectTransparency.types false in
 /-- **Raw étale cohomology of `𝔾ₐ` and coherent higher direct images of `𝒪`, linearly.** For a
@@ -199,12 +117,13 @@ theorem exists_linear_higherDirectImageRawPresheaf_gaSheaf_comparison {X S : Sch
             ((Modules.higherDirectImage f q).obj
               (SheafOfModules.unit X.ringCatSheaf))).smul a).asHom.hom
             (φ.app (op V) x).down := by
-  obtain ⟨ψ, hψb, hψl⟩ := exists_higherDirectImageRawPresheaf_gaSheaf_unitCohomology_comparison f q
+  obtain ⟨ψ, hψb, hψl⟩ :=
+    exists_higherDirectImageRawPresheaf_gaSheaf_unitCohomology_comparison f q
   obtain ⟨χ, hχb, hχl⟩ := exists_unitCohomology_etaleTensorSectionsSheaf_comparison f q
   refine ⟨ψ ≫ χ, fun V ↦ (hχb V).comp (hψb V), fun V a x ↦ ?_⟩
   have hψ : ψ.app (op V) (higherDirectImageGaSMul f ((AffineEtale.Spec S).obj V) q a x) =
-      ULift.up ((Limits.pullback.fst ((AffineEtale.Spec S).obj V).hom f).appTop a •
-        (show Modules.H (X := Limits.pullback ((AffineEtale.Spec S).obj V).hom f)
+      ULift.up ((Limits.pullback.snd f ((AffineEtale.Spec S).obj V).hom).appTop a •
+        (show Modules.H (X := Limits.pullback f ((AffineEtale.Spec S).obj V).hom)
           (SheafOfModules.unit _) q from (ψ.app (op V) x).down)) :=
     ULift.ext (hψl V a x)
   rw [NatTrans.comp_app, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, hψ]
