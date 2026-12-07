@@ -7,6 +7,9 @@ module
 
 public import WeilConjectures.TraceFormula.Frobenius
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.DegreeOne
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClass
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PushforwardToPoint
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.RelativePullbackBaseChange
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.TraceClass
 
 /-!
@@ -30,6 +33,28 @@ proper pullback leg `c₂`. This file states:
   `ψ : L(Φ^m)^* K ⟶ K`, `m ≥ 1`, and a rational point `x` fixed by `Φ^m`, the local term at the
   open and closed point `{x}` of the fixed scheme of the graph correspondence `(𝟙, Φ^m)` with
   coefficient `ψ` is the trace of the stalk map `ψ_x` on `K_x`.
+
+## Implementation details
+
+The first formula is deduced from the decomposition of the integral into local terms
+(`AlgebraicGeometry.Etale.BorelMooreSection.integral_eq_sum_localTerm`) and from
+`tr_Λ(T_c(u)) = ∫_Fix(c) Tr_c(u)`
+(`AlgebraicGeometry.Etale.CohomologicalCorrespondence.trace_globalOperator_eq_integral_traceClass`).
+The latter pushes `c` forward to the point `s = Spec Ω`: the pushforward
+(`AlgebraicGeometry.Etale.CohomologicalCorrespondence.pushforwardToPoint`) is the graph
+correspondence of `𝟙_s` on `Ra_! K` whose coefficient is the global operator before global
+sections. Its global operator is `T_c(u)` read through `R(𝟙_s)_! ≅ 𝟭`, the integrands of the two
+trace classes agree
+(`AlgebraicGeometry.Etale.CohomologicalCorrespondence.integrand_traceClass_eq_pushforwardToPoint`,
+the compatibility of trace classes with proper pushforward to the point), and on the point the
+integral of the trace class is the trace
+(`AlgebraicGeometry.Etale.CohomologicalCorrespondence.trace_globalOperator_graph_id_eq_integral`).
+
+The compatibility with pushforward to the point is not yet proved. As for the pro-étale
+`ProEtale.CondensedRing.Correspondence.ProperPushforwardDiagram.traceClassPushforward_eq`, it
+needs the pushforward of the trace morphism along the proper maps `C ⟶ s` and `X ⟶ s`: the
+exceptional Künneth isomorphism and the evaluation kernel commute with proper pushforward, and
+dual base change is compatible with the composition isomorphisms of the lower shriek.
 
 -/
 
@@ -57,10 +82,96 @@ variable {X : Scheme.{u}} {a : X ⟶ Spec (.of Ω)} [IsProper a]
   {K : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
   (c : CohomologicalCorrespondence Λ a K)
 
-/-- The fixed scheme of a correspondence with proper pullback leg on a proper scheme is proper. -/
-instance isProper_fixedSchemeHom [IsProper c.c₂] : IsProper c.fixedSchemeHom := by
-  rw [fixedSchemeHom, ← fixedSchemeι_comp_snd_assoc]
-  infer_instance
+/-- The operator of the pushforward to the point, before global sections, is the global
+operator of `c` before global sections, read through `R(𝟙_s)_! ≅ 𝟭`. -/
+lemma lowerShriekPullback_app_comp_map_pushforwardToPoint [IsProper c.c₂] :
+    (lowerShriekPullback Λ (𝟙 (Spec (.of Ω))) (Category.comp_id _)).app
+        ((R(a)_![ModuleCat.{u + 1} Λ]).obj K) ≫
+      (R(𝟙 (Spec (.of Ω)))_![ModuleCat.{u + 1} Λ]).map
+        ((leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) _).hom.app
+          ((R(a)_![ModuleCat.{u + 1} Λ]).obj K) ≫ c.lowerShriekOperator) ≫
+      (rightDerivedLowerShriekIdIso (ModuleCat.{u + 1} Λ) _).hom.app
+        ((R(a)_![ModuleCat.{u + 1} Λ]).obj K) =
+    (rightDerivedLowerShriekIdIso (ModuleCat.{u + 1} Λ) _).hom.app
+        ((R(a)_![ModuleCat.{u + 1} Λ]).obj K) ≫ c.lowerShriekOperator := by
+  have h₁ := lowerShriekPullback_app_comp_map_of_eq_id Λ (Category.comp_id (𝟙 (Spec (.of Ω))))
+    rfl ((leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) _).hom.app
+      ((R(a)_![ModuleCat.{u + 1} Λ]).obj K)) (by simp)
+  have h₂ := (rightDerivedLowerShriekIdIso (ModuleCat.{u + 1} Λ) _).hom.naturality
+    c.lowerShriekOperator
+  rw [Functor.id_map] at h₂
+  rw [Functor.map_comp, ← Category.assoc, ← Category.assoc, h₁, Category.id_comp, h₂]
+
+/-- The global sections of `lowerShriekPullback_app_comp_map_pushforwardToPoint`. -/
+lemma map_lowerShriekPullback_app_comp_map_pushforwardToPoint [IsProper c.c₂] :
+    (rightDerivedGlobalSections (ModuleCat.{u + 1} Λ) (Spec (.of Ω))).map
+        ((lowerShriekPullback Λ (𝟙 (Spec (.of Ω))) (Category.comp_id _)).app
+          ((R(a)_![ModuleCat.{u + 1} Λ]).obj K) ≫
+        (R(𝟙 (Spec (.of Ω)))_![ModuleCat.{u + 1} Λ]).map
+          ((leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) _).hom.app
+            ((R(a)_![ModuleCat.{u + 1} Λ]).obj K) ≫ c.lowerShriekOperator)) ≫
+      (rightDerivedGlobalSections (ModuleCat.{u + 1} Λ) (Spec (.of Ω))).map
+        ((rightDerivedLowerShriekIdIso (ModuleCat.{u + 1} Λ) _).hom.app
+          ((R(a)_![ModuleCat.{u + 1} Λ]).obj K)) =
+    (rightDerivedGlobalSections (ModuleCat.{u + 1} Λ) (Spec (.of Ω))).map
+        ((rightDerivedLowerShriekIdIso (ModuleCat.{u + 1} Λ) _).hom.app
+          ((R(a)_![ModuleCat.{u + 1} Λ]).obj K)) ≫
+      (rightDerivedGlobalSections (ModuleCat.{u + 1} Λ) (Spec (.of Ω))).map
+        c.lowerShriekOperator := by
+  rw [← Functor.map_comp, ← Functor.map_comp, Category.assoc,
+    c.lowerShriekPullback_app_comp_map_pushforwardToPoint]
+
+/-- The trace of the global operator of `c` is the trace of the global operator of its
+pushforward to the point. -/
+lemma trace_globalOperator_eq_pushforwardToPoint [IsProper c.c₂]
+    [HasRightDual ((compactlySupportedGlobalSections (ModuleCat.{u + 1} Λ) a).obj K)]
+    [HasRightDual ((compactlySupportedGlobalSections (ModuleCat.{u + 1} Λ)
+      (𝟙 (Spec (.of Ω)))).obj ((R(a)_![ModuleCat.{u + 1} Λ]).obj K))] :
+    trace c.globalOperator = trace c.pushforwardToPoint.globalOperator := by
+  have h₁ : c.pushforwardToPoint.globalOperator = correspondenceOperator Λ (𝟙 (Spec (.of Ω)))
+      (Category.comp_id _) ((leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) _).hom.app
+        ((R(a)_![ModuleCat.{u + 1} Λ]).obj K) ≫ c.lowerShriekOperator) :=
+    globalOperator_graph _ _ _
+  refine (trace_eq_of_iso
+    (X := (compactlySupportedGlobalSections (ModuleCat.{u + 1} Λ) (𝟙 (Spec (.of Ω)))).obj
+      ((R(a)_![ModuleCat.{u + 1} Λ]).obj K))
+    (X' := (compactlySupportedGlobalSections (ModuleCat.{u + 1} Λ) a).obj K)
+    ((rightDerivedGlobalSections (ModuleCat.{u + 1} Λ) (Spec (.of Ω))).mapIso
+      ((rightDerivedLowerShriekIdIso (ModuleCat.{u + 1} Λ) _).app
+        ((R(a)_![ModuleCat.{u + 1} Λ]).obj K))) _ _ ?_).symm
+  rw [h₁]
+  exact c.map_lowerShriekPullback_app_comp_map_pushforwardToPoint
+
+/-- The integral of the trace class of `c` is the integral of the trace class of its pushforward
+to the point. -/
+lemma integral_traceClass_eq_pushforwardToPoint [IsAlgClosed Ω]
+    [HasInvertibleExponent Λ (Spec (.of Ω))]
+    (hK : constructibleFiniteTor (ModuleCat.{u + 1} Λ) X K) [IsProper c.c₂] :
+    (c.traceClass hK).integral = (c.pushforwardToPoint.traceClass
+      (constructibleFiniteTor_rightDerivedLowerShriek Λ (𝟙 _) a hK)).integral :=
+  congrArg (fun φ ↦ (rightDerivedGlobalSectionsUnitIsoOfIsSepClosed Λ Ω).inv ≫
+    (rightDerivedGlobalSections (ModuleCat.{u + 1} Λ) (Spec (.of Ω))).map φ ≫
+    (rightDerivedGlobalSectionsUnitIsoOfIsSepClosed Λ Ω).hom)
+    (c.integrand_traceClass_eq_pushforwardToPoint hK)
+
+/-- **The Lefschetz–Verdier formula for proper pushforward to the point, integral form**: for `Ω`
+algebraically closed, `X` proper over `Ω`, `K ∈ Dctf(X, Λ)` and a correspondence `c` on `K` with
+proper pullback leg, the trace of the global operator is the integral of the trace class,
+`tr_Λ(T_c(u) ∣ RΓ(X, K)) = ∫_Fix(c) Tr_c(u)`. -/
+theorem trace_globalOperator_eq_integral_traceClass [IsAlgClosed Ω]
+    [HasInvertibleExponent Λ (Spec (.of Ω))]
+    (hK : constructibleFiniteTor (ModuleCat.{u + 1} Λ) X K) [IsProper c.c₂]
+    [HasRightDual ((compactlySupportedGlobalSections (ModuleCat.{u + 1} Λ) a).obj K)] :
+    trace c.globalOperator = (c.traceClass hK).integral := by
+  let : HasRightDual ((compactlySupportedGlobalSections (ModuleCat.{u + 1} Λ)
+      (𝟙 (Spec (.of Ω)))).obj ((R(a)_![ModuleCat.{u + 1} Λ]).obj K)) :=
+    hasRightDualOfIso (Q := (compactlySupportedGlobalSections (ModuleCat.{u + 1} Λ) a).obj K)
+      ((rightDerivedGlobalSections (ModuleCat.{u + 1} Λ) (Spec (.of Ω))).mapIso
+        ((rightDerivedLowerShriekIdIso (ModuleCat.{u + 1} Λ) _).app
+          ((R(a)_![ModuleCat.{u + 1} Λ]).obj K)))
+  rw [c.integral_traceClass_eq_pushforwardToPoint hK,
+    c.trace_globalOperator_eq_pushforwardToPoint]
+  exact trace_globalOperator_graph_id_eq_integral _ _
 
 /-- **The Lefschetz–Verdier formula for proper pushforward to the point**: let `Ω` be
 algebraically closed, `Λ` a finite ring of exponent invertible in `Ω`, `X` proper over `Ω`,
@@ -82,7 +193,8 @@ theorem trace_globalOperator_eq_sum_localTerm [IsAlgClosed Ω]
     (hdisj : Pairwise fun i i' ↦ Disjoint (Set.range (j i).base) (Set.range (j i').base))
     (hcover : ⋃ i, Set.range (j i).base = Set.univ) :
     trace c.globalOperator = ∑ i, (c.traceClass hK).localTerm (j i) := by
-  sorry
+  rw [c.trace_globalOperator_eq_integral_traceClass hK,
+    BorelMooreSection.integral_eq_sum_localTerm B j hdisj hcover]
 
 end Proper
 
