@@ -6,7 +6,7 @@ Authors: Claude
 module
 
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.RelativePullbackBaseChange
-public import WeilConjectures.TraceFormula.GrothendieckLefschetz.TraceClass
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KernelSection
 public import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekCompIsoAssoc
 
 /-!
@@ -33,7 +33,7 @@ compares objects such as `(𝟭 _).obj (Rd₁^! K)` and `Rd₁^! K` by unfolding
 
 universe u
 
-open CategoryTheory
+open CategoryTheory Limits
 
 open scoped CategoryTheory.Functor
 
@@ -229,5 +229,22 @@ theorem lowerShriekOperatorMk_coefficientPushforward [QuasiCompact a] [HasCompac
   simp only [Category.assoc]
   rw [← Functor.map_comp_assoc, lowerShriekPullbackOfComp_app_comp_counit,
     coefficientPushforward, hiso, Iso.refl_hom, NatTrans.id_app, Category.comp_id]
+
+namespace CohomologicalCorrespondence
+
+variable {Ω : Type u} [Field Ω] {a : X ⟶ Spec (.of Ω)} [IsProper a]
+  (c : CohomologicalCorrespondence Λ a K)
+
+/-- **The global operator through the support**: the global operator of a correspondence with
+proper pullback leg on a proper scheme is the global operator, along the projections of
+`X ×_s X`, of the pushforward of its coefficient along the support `c : C ⟶ X ×_s X`. -/
+theorem lowerShriekOperator_eq_coefficientPushforward_support [IsProper c.c₂] :
+    c.lowerShriekOperator = lowerShriekOperatorMk (pullback.fst a a) (pullback.snd a a)
+      pullback.condition (coefficientPushforward c.support (pullback.fst a a) (pullback.snd a a)
+        (pullback.lift_fst _ _ _) (pullback.lift_snd _ _ _) c.coeff) := by
+  have := c.quasiCompact
+  rw [lowerShriekOperator, lowerShriekOperatorMk_coefficientPushforward]
+
+end CohomologicalCorrespondence
 
 end AlgebraicGeometry.Etale
