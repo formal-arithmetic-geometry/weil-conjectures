@@ -42,7 +42,8 @@ noncomputable def constantSection {F : Sheaf J AddCommGrpCat.{w}}
   ((constantSheafAdj J AddCommGrpCat.{w} hT).homEquiv _ _ m) (ULift.up 1)
 
 /-- The unit of the constant sheaf adjunction is the sheafification map of the constant presheaf. -/
-lemma _root_.CategoryTheory.constantSheafAdj_unit_app_eq (a : AddCommGrpCat.{w}) :
+lemma _root_.CategoryTheory.constantSheafAdj_unit_app_eq_toSheafify
+    (a : AddCommGrpCat.{w}) :
     (constantSheafAdj J AddCommGrpCat.{w} hT).unit.app a =
       (toSheafify J ((Functor.const Cᵒᵖ).obj a)).app (op T) := by
   simp [constantSheafAdj, Adjunction.comp_unit_app]
@@ -81,7 +82,7 @@ lemma constantSection_of_isTerminal {T' : C} (hT' : IsTerminal T') {F : Sheaf J 
     constantSection hT' m = F.obj.map (hT.from T').op (constantSection hT m) := by
   rw [constantSection_eq, constantSection_eq, ← NatTrans.naturality_apply]
   congr 1
-  rw [constantSheafAdj_unit_app_eq, constantSheafAdj_unit_app_eq]
+  rw [constantSheafAdj_unit_app_eq_toSheafify, constantSheafAdj_unit_app_eq_toSheafify]
   erw [NatTrans.naturality_apply]
   rfl
 

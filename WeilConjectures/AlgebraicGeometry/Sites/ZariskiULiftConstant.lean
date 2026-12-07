@@ -74,8 +74,8 @@ lemma constantSection_constantSheafULiftIso_hom :
       (sheafificationAdjunction J _) (sheafificationAdjunction J _) P]
     erw [toSheafify_naturality_assoc]
     rfl
-  rw [constantSection_eq, constantSection_eq, constantSheafAdj_unit_app_eq,
-    constantSheafAdj_unit_app_eq]
+  rw [constantSection_eq, constantSection_eq, constantSheafAdj_unit_app_eq_toSheafify,
+    constantSheafAdj_unit_app_eq_toSheafify]
   exact ConcreteCategory.congr_hom (NatTrans.congr_app key (op ⊤)) (ULift.up 1)
 
 variable (A : Type*) [Category A]
