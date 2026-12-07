@@ -6,10 +6,9 @@ Authors: Claude
 module
 
 public import Mathlib.Algebra.Homology.DerivedCategory.ShortExact
-public import Mathlib.Algebra.Homology.HomotopyCategory.DegreewiseSplit
 public import WeilConjectures.Algebra.Homology.DerivedCategory.ProjectiveHom
 public import WeilConjectures.Mathlib.Algebra.Homology.HomotopyCategory.HomComplex
-public import WeilConjectures.Mathlib.Algebra.Homology.HomotopyCategory.HomologicalFunctor
+public import WeilConjectures.Mathlib.Algebra.Homology.HomotopyCategory.DegreewiseSplit
 
 /-!
 # Projective models of short exact sequences with an endomorphism
@@ -51,21 +50,21 @@ section Cone
 variable (K : CochainComplex C ℤ)
 
 /-- The identity of `K`, as a cochain of degree `-1` from `K` to `K⟦1⟧`. -/
-noncomputable def shiftCochain : Cochain K (K⟦(1 : ℤ)⟧) (-1) :=
+private noncomputable def shiftCochain : Cochain K (K⟦(1 : ℤ)⟧) (-1) :=
   (Cochain.ofHom (𝟙 K)).rightShift 1 (-1) (by omega)
 
 @[simp]
-lemma δ_shiftCochain : δ (-1) 0 (shiftCochain K) = 0 := by
+private lemma δ_shiftCochain : δ (-1) 0 (shiftCochain K) = 0 := by
   rw [shiftCochain, Cochain.δ_rightShift _ 1 (-1) 0 (by omega) 1 (by omega), δ_ofHom,
     Cochain.rightShift_zero, smul_zero]
 
-lemma inl_comp_ofHom_triangle_mor₃ {L : CochainComplex C ℤ} (γ : K ⟶ L) :
+private lemma inl_comp_ofHom_triangle_mor₃ {L : CochainComplex C ℤ} (γ : K ⟶ L) :
     (mappingCone.inl γ).comp (Cochain.ofHom (mappingCone.triangle γ).mor₃) (add_zero _) =
       -shiftCochain K := by
   ext p q hpq
   simp [shiftCochain, Cochain.rightShift_v _ 1 (-1) _ p q hpq p (add_zero p)]
 
-lemma ofHom_comp_shiftCochain (a : K ⟶ K) :
+private lemma ofHom_comp_shiftCochain (a : K ⟶ K) :
     (Cochain.ofHom a).comp (shiftCochain K) (zero_add _) =
       (shiftCochain K).comp (Cochain.ofHom (a⟦(1 : ℤ)⟧')) (add_zero _) := by
   ext p q hpq
@@ -75,13 +74,13 @@ lemma ofHom_comp_shiftCochain (a : K ⟶ K) :
 
 /-- The cochain `-(shiftCochain K) ≫ κ` of degree `-1` attached to `κ : K⟦1⟧ ⟶ X` is a
 cocycle. -/
-lemma δ_neg_shiftCochain_comp {K X : CochainComplex C ℤ} (κ : K⟦(1 : ℤ)⟧ ⟶ X) :
+private lemma δ_neg_shiftCochain_comp {K X : CochainComplex C ℤ} (κ : K⟦(1 : ℤ)⟧ ⟶ X) :
     δ (-1) 0 (-(shiftCochain K).comp (Cochain.ofHom κ) (add_zero _)) = 0 := by
   simp
 
 /-- The composition `q ≫ g` of a morphism out of `Cone(γ)` given by `desc` with a morphism
 `g` is determined by `α ≫ g`. -/
-lemma desc_comp_eq_triangle_mor₃_comp {K L X Y : CochainComplex C ℤ} (γ : K ⟶ L)
+private lemma desc_comp_eq_triangle_mor₃_comp {K L X Y : CochainComplex C ℤ} (γ : K ⟶ L)
     (α : Cochain K X (-1)) (β : L ⟶ X) (eq : δ (-1) 0 α = Cochain.ofHom (γ ≫ β)) (g : X ⟶ Y)
     (κ : K⟦(1 : ℤ)⟧ ⟶ Y) (hβ : β ≫ g = 0)
     (hα : α.comp (Cochain.ofHom g) (add_zero _) =
@@ -107,12 +106,12 @@ open DerivedCategory
 variable (S : ShortComplex (CochainComplex C ℤ)) (hS : S.ShortExact)
 include hS
 
-/-- Construction of the morphism `Cone(γ) ⟶ X₂`: given bounded above complexes of projectives
-`L`, `K` and morphisms `p₁ : L ⟶ X₁`, `κ : K⟦1⟧ ⟶ X₃` with `p₁` invertible in the derived
-category, there are `γ : K ⟶ L`, a morphism `q₂ : Cone(γ) ⟶ X₂` compatible with `p₁` and `κ`,
-a morphism `z : K ⟶ X₁` with `Q(γ ≫ p₁) = Q(z)` and a cochain `α₀ : K ⟶ X₂` of degree `-1`
-lifting `-(shiftCochain K) ≫ κ` with coboundary `z ≫ f`. -/
-lemma exists_mappingCone_hom {L K : CochainComplex C ℤ} (bK : ℤ) [K.IsStrictlyLE bK]
+/-- For bounded above complexes of projectives `L`, `K` and morphisms `p₁ : L ⟶ X₁`,
+`κ : K⟦1⟧ ⟶ X₃` with `p₁` invertible in the derived category, there are `γ : K ⟶ L`, a
+morphism `q₂ : Cone(γ) ⟶ X₂` compatible with `p₁` and `κ`, a morphism `z : K ⟶ X₁` with
+`Q(γ ≫ p₁) = Q(z)` and a cochain `α₀ : K ⟶ X₂` of degree `-1` lifting
+`-(shiftCochain K) ≫ κ` with coboundary `z ≫ f`. -/
+private lemma exists_mappingCone_hom {L K : CochainComplex C ℤ} (bK : ℤ) [K.IsStrictlyLE bK]
     [∀ n, Projective (K.X n)] (p₁ : L ⟶ S.X₁) [IsIso (Q.map p₁)] (κ : K⟦(1 : ℤ)⟧ ⟶ S.X₃) :
     ∃ (γ : K ⟶ L) (q₂ : mappingCone γ ⟶ S.X₂) (z : K ⟶ S.X₁) (α₀ : Cochain K S.X₂ (-1)),
       mappingCone.inr γ ≫ q₂ = p₁ ≫ S.f ∧ q₂ ≫ S.g = (mappingCone.triangle γ).mor₃ ≫ κ ∧
@@ -153,7 +152,7 @@ lemma exists_mappingCone_hom {L K : CochainComplex C ℤ} (bK : ℤ) [K.IsStrict
 `CochainComplex.exists_mappingCone_hom` and an endomorphism `a₃` of `K` such that `a₃⟦1⟧ ≫ κ`
 is homotopic to `κ ≫ φ₃` through `u`, the morphisms `a₃ ≫ z` and `z ≫ φ₁` agree in the
 derived category. -/
-lemma Q_map_comp_eq_Q_map_comp_τ₁ (φ : S ⟶ S) {K : CochainComplex C ℤ}
+private lemma Q_map_comp_eq_Q_map_comp_τ₁ (φ : S ⟶ S) {K : CochainComplex C ℤ}
     [∀ n, Projective (K.X n)] (κ : K⟦(1 : ℤ)⟧ ⟶ S.X₃) (z : K ⟶ S.X₁) (α₀ : Cochain K S.X₂ (-1))
     (hα₀ : α₀.comp (Cochain.ofHom S.g) (add_zero _) =
       -(shiftCochain K).comp (Cochain.ofHom κ) (add_zero _))
@@ -197,11 +196,11 @@ lemma Q_map_comp_eq_Q_map_comp_τ₁ (φ : S ⟶ S) {K : CochainComplex C ℤ}
     (Cochain.equivHomotopy _ _).symm ⟨m, by rw [hδm]; abel⟩
   exact DerivedCategory.Q_map_eq_of_homotopy C H
 
-/-- Correction of the endomorphism of `Cone(γ)`: for an endomorphism `ψ` of `Cone(γ)` inducing
-`a₁` on `L` and `a₃⟦1⟧` on `K⟦1⟧`, with `a₁ ≫ p₁` homotopic to `p₁ ≫ φ₁` and `a₃⟦1⟧ ≫ κ`
-homotopic to `κ ≫ φ₃`, the difference `ψ ≫ q₂ - q₂ ≫ φ₂` agrees in the derived category with a
+/-- For an endomorphism `ψ` of `Cone(γ)` inducing `a₁` on `L` and `a₃⟦1⟧` on `K⟦1⟧`, with
+`a₁ ≫ p₁` homotopic to `p₁ ≫ φ₁` and `a₃⟦1⟧ ≫ κ` homotopic to `κ ≫ φ₃`, the difference
+`ψ ≫ q₂ - q₂ ≫ φ₂` agrees in the derived category with a
 morphism factoring as `Cone(γ) ⟶ K⟦1⟧ ⟶ L ⟶ X₁ ⟶ X₂`. -/
-lemma exists_Q_map_sub_eq (φ : S ⟶ S) {L K : CochainComplex C ℤ} (bK : ℤ)
+private lemma exists_Q_map_sub_eq (φ : S ⟶ S) {L K : CochainComplex C ℤ} (bK : ℤ)
     [K.IsStrictlyLE bK] [∀ n, Projective (K.X n)] (p₁ : L ⟶ S.X₁) [IsIso (Q.map p₁)]
     (κ : K⟦(1 : ℤ)⟧ ⟶ S.X₃) (γ : K ⟶ L) (q₂ : mappingCone γ ⟶ S.X₂)
     (hq₁ : mappingCone.inr γ ≫ q₂ = p₁ ≫ S.f)

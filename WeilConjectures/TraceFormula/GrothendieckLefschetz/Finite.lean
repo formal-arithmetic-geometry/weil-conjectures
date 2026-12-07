@@ -6,9 +6,9 @@ Authors: Claude
 module
 
 public import WeilConjectures.AlgebraicGeometry.ClosedImmersionLiftReduced
-public import WeilConjectures.CategoryTheory.DerivedCategory.TraceFilteredAdditivity
 public import WeilConjectures.AlgebraicGeometry.FrobeniusTwistFixedPoints
 public import WeilConjectures.AlgebraicGeometry.GeometricFiberFrobenius
+public import WeilConjectures.CategoryTheory.DerivedCategory.TraceFilteredAdditivity
 public import WeilConjectures.Compactification.NagataCompactification
 public import WeilConjectures.EtaleCohomology.PoincareDuality.CompactSupportPerfect
 public import WeilConjectures.SixFunctors.Etale.Derived.AdicFrobenius
