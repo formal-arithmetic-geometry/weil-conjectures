@@ -5,7 +5,7 @@ Authors: Claude
 -/
 module
 
-public import WeilConjectures.TraceFormula.GrothendieckLefschetz.TraceClass
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KernelSection
 
 /-!
 # The pushforward of a correspondence to the point, finite coefficients
@@ -48,6 +48,35 @@ noncomputable abbrev pushforwardToPoint [IsProper c.c₂] :
   graphOfLeftDerived (𝟙 _) (Category.comp_id _)
     ((leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) _).hom.app _ ≫ c.lowerShriekOperator)
 
+variable (a) in
+/-- The product map `a × a : X ×_s X ⟶ s ×_s s`. -/
+noncomputable abbrev productMap :
+    pullback a a ⟶ pullback (𝟙 (Spec (.of Ω))) (𝟙 (Spec (.of Ω))) :=
+  pullback.map a a (𝟙 _) (𝟙 _) a a (𝟙 _) (by simp) (by simp)
+
+omit [IsProper a] in
+lemma productHom_eq_productMap_comp :
+    productHom a = productMap a ≫ productHom (𝟙 (Spec (.of Ω))) := by
+  simp [productHom]
+
+instance : IsProper (productMap a) := by
+  have : IsProper (productMap a ≫ productHom (𝟙 (Spec (.of Ω)))) := by
+    rw [← productHom_eq_productMap_comp]
+    infer_instance
+  exact IsProper.of_comp (productMap a) (productHom (𝟙 (Spec (.of Ω))))
+
+/-- **The kernel section of the pushforward to the point**: the pushforward along
+`a × a : X ×_s X ⟶ s ×_s s` of the kernel section `c_* σ_c(u)` is the kernel section of the
+pushforward of `c` to the point. -/
+theorem pushforward_kernelSection_pushforwardToPoint
+    [HasInvertibleExponent Λ (Spec (.of Ω))]
+    (hK : constructibleFiniteTor (ModuleCat.{u + 1} Λ) X K) [IsProper c.c₂] :
+    BorelMooreSection.pushforward (productMap a) (c.kernelSection hK ≫
+        eqToHom (dualizingComplex_congr Λ (productHom_eq_productMap_comp (a := a)))) =
+      c.pushforwardToPoint.kernelSection
+        (constructibleFiniteTor_rightDerivedLowerShriek Λ (𝟙 _) a hK) := by
+  sorry
+
 /-- **Compatibility of the trace class with proper pushforward to the point**: for `X` proper
 over `s = Spec Ω`, `K ∈ Dctf(X, Λ)` and a correspondence `c` on `K` with proper pullback leg, the
 integrand of the trace class `Tr_c(u)` over the proper fixed scheme `Fix(c)` is the integrand of
@@ -59,7 +88,10 @@ theorem integrand_traceClass_eq_pushforwardToPoint
     (c.traceClass hK).integrand =
       (c.pushforwardToPoint.traceClass
         (constructibleFiniteTor_rightDerivedLowerShriek Λ (𝟙 _) a hK)).integrand := by
-  sorry
+  rw [integrand_traceClass_eq_kernelSection, integrand_traceClass_eq_kernelSection,
+    ← c.pushforward_kernelSection_pushforwardToPoint hK,
+    BorelMooreSection.integrand_pushforward,
+    BorelMooreSection.integrand_comp_eqToHom productHom_eq_productMap_comp]
 
 end CohomologicalCorrespondence
 
