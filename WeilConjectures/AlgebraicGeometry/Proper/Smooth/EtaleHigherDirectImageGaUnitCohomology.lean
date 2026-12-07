@@ -101,7 +101,47 @@ theorem exists_higherDirectImageRawPresheaf_gaSheaf_unitCohomology_comparison
           (Limits.pullback.snd f ((AffineEtale.Spec S).obj V).hom).appTop a •
             (show Modules.H (X := Limits.pullback f ((AffineEtale.Spec S).obj V).hom)
               (SheafOfModules.unit _) q from (ψ.app (op V) x).down) := by
-  sorry
+  let T (V : S.AffineEtale) := Limits.pullback f ((AffineEtale.Spec S).obj V).hom
+  let c (V : S.AffineEtale) := AddEquiv.ofBijective _ (unitCohomologyToGaCohomology_bijective (T V) q)
+  let ρ (V : S.AffineEtale) := higherDirectImageGaCohomology f q ((AffineEtale.Spec S).obj V)
+  refine ⟨{ app V := AddCommGrpCat.ofHom (AddEquiv.ulift.symm.toAddMonoidHom.comp
+      ((c V.unop).symm.toAddMonoidHom.comp (ρ V.unop)))
+            naturality V W v := ?_ }, fun V ↦ ?_, fun V a x ↦ ?_⟩
+  · ext x
+    let t := (affineEtalePullback f).map v.unop
+    have hW : Etale (Limits.pullback.fst f ((AffineEtale.Spec S).obj W.unop).hom) :=
+      MorphismProperty.pullback_fst _ _ ((AffineEtale.Spec S).obj W.unop).prop
+    have hV : Etale (Limits.pullback.fst f ((AffineEtale.Spec S).obj V.unop).hom) :=
+      MorphismProperty.pullback_fst _ _ ((AffineEtale.Spec S).obj V.unop).prop
+    have : Etale t := by
+      have ht : t ≫ Limits.pullback.fst f ((AffineEtale.Spec S).obj V.unop).hom =
+          Limits.pullback.fst f ((AffineEtale.Spec S).obj W.unop).hom := by
+        simp [t, affineEtalePullback]
+      have : Etale (t ≫ Limits.pullback.fst f ((AffineEtale.Spec S).obj V.unop).hom) :=
+        ht ▸ hW
+      exact MorphismProperty.of_postcomp (W := @Etale) (W' := @Etale) t
+        (Limits.pullback.fst f ((AffineEtale.Spec S).obj V.unop).hom) hV this
+    apply ULift.ext
+    change (c W.unop).symm (ρ W.unop _) =
+      Modules.unitCohomologyPullback t q ((c V.unop).symm (ρ V.unop x))
+    apply (c W.unop).injective
+    rw [AddEquiv.apply_symm_apply]
+    have h : unitCohomologyToGaCohomology (T V.unop) q ((c V.unop).symm (ρ V.unop x)) =
+        ρ V.unop x := (c V.unop).apply_symm_apply (ρ V.unop x)
+    refine (higherDirectImageGaCohomology_naturality f q ((AffineEtale.Spec S).map v.unop)
+      x).trans (Eq.trans ?_ (unitCohomologyToGaCohomology_naturality t q _).symm)
+    erw [h]
+    rfl
+  · exact AddEquiv.ulift.symm.bijective.comp
+      ((c V).symm.bijective.comp (higherDirectImageGaCohomology_bijective f q _))
+  · change (c V).symm (ρ V _) = _ • (c V).symm (ρ V x)
+    apply (c V).injective
+    rw [AddEquiv.apply_symm_apply]
+    have h : unitCohomologyToGaCohomology (T V) q ((c V).symm (ρ V x)) = ρ V x :=
+      (c V).apply_symm_apply (ρ V x)
+    refine (higherDirectImageGaCohomology_smul f _ q a x).trans
+      (Eq.trans ?_ (unitCohomologyToGaCohomology_smul (T V) q _ _).symm)
+    erw [h]
 
 end Etale
 
