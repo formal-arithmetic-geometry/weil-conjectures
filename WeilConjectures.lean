@@ -21270,6 +21270,7 @@ public import WeilConjectures.SixFunctors.Etale.Derived.DoubleDualProperComposit
 public import WeilConjectures.SixFunctors.Etale.Derived.DualBaseChange
 public import WeilConjectures.SixFunctors.Etale.Derived.DualBaseChangeCounit
 public import WeilConjectures.SixFunctors.Etale.Derived.DualBaseChangeOfIsIso
+public import WeilConjectures.SixFunctors.Etale.Derived.DualBaseChangeTrace
 public import WeilConjectures.SixFunctors.Etale.Derived.DualityPullback
 public import WeilConjectures.SixFunctors.Etale.Derived.Dualizing
 public import WeilConjectures.SixFunctors.Etale.Derived.DualizingComplexSquare

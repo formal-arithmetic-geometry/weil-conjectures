@@ -5,7 +5,9 @@ Authors: Claude
 -/
 module
 
+public import WeilConjectures.SixFunctors.Etale.Derived.DualBaseChangeTrace
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.LocalTerm
+public import WeilConjectures.Tactic.ExactModProofs
 
 /-!
 # The trace class pushed forward to the support and to `X ×_s X`
@@ -57,13 +59,6 @@ open Scheme _root_.AlgebraicGeometry.Etale.DerivedCategory
 
 variable {Λ : Type (u + 1)} [CommRing Λ] [Finite Λ] {Ω : Type u} [Field Ω]
 
-variable (Λ) in
-/-- The dualizing complexes along equal structure morphisms are equal. -/
-lemma dualizingComplex_congr {X S : Scheme.{u}} {f f' : X ⟶ S} [HasCompactification f]
-    [HasCompactification f'] (e : f = f') : dualizingComplex Λ f = dualizingComplex Λ f' := by
-  subst e
-  rfl
-
 namespace BorelMooreSection
 
 variable {F B S : Scheme.{u}}
@@ -99,6 +94,26 @@ lemma integrand_pushforward {aF : F ⟶ S} [IsProper aF] (j : B ⟶ F) [IsProper
 
 end BorelMooreSection
 
+omit [Finite Λ] in
+private lemma unit_app_comp_map_homEquiv_symm_comp {𝒞 𝒟 : Type*} [Category 𝒞] [Category 𝒟]
+    {F : 𝒞 ⥤ 𝒟} {G : 𝒟 ⥤ 𝒞} (adj : F ⊣ G) {A : 𝒞} {B B' : 𝒟} {Z : 𝒞} (T : A ⟶ G.obj B)
+    (g : B ⟶ B') (h : G.obj B' ⟶ Z) :
+    adj.unit.app A ≫ G.map ((adj.homEquiv A B).symm T ≫ g) ≫ h = T ≫ G.map g ≫ h := by
+  have := adj.homEquiv_naturality_right ((adj.homEquiv A B).symm T) g
+  rw [Equiv.apply_symm_apply, Adjunction.homEquiv_unit] at this
+  simp only [Functor.comp_obj] at this
+  rw [reassoc_of% this]
+
+omit [Finite Λ] in
+private lemma sectionPushforward_inv_comp_homEquiv_symm_comp {C₁ C₂ : Type*} [Category C₁]
+    [Category C₂] {U : C₂ ⥤ C₁} {L : C₁ ⥤ C₂} (a : U ⊣ L) {S : C₁ ⥤ C₂} {R : C₂ ⥤ C₁}
+    (b : S ⊣ R) (I : S ≅ L) {e₂ : C₂} {e₁ : C₁} (ε : U.obj e₂ ≅ e₁) {ω₂ : C₂} {ω₁ ω₁' : C₁}
+    (d : R.obj ω₂ ≅ ω₁) (T : e₂ ⟶ L.obj ω₁') (x : ω₁' ⟶ ω₁) :
+    Adjunction.sectionPushforward a b I ε d ((ε.inv ≫ (a.homEquiv _ _).symm T) ≫ x) =
+      T ≫ L.map x ≫ I.inv.app ω₁ ≫ S.map d.inv ≫ b.counit.app ω₂ := by
+  simp only [Adjunction.sectionPushforward, Category.assoc, Iso.hom_inv_id_assoc]
+  rw [unit_app_comp_map_homEquiv_symm_comp]
+
 namespace CohomologicalCorrespondence
 
 variable {X : Scheme.{u}} {a : X ⟶ Spec (.of Ω)} [IsProper a]
@@ -111,23 +126,17 @@ noncomputable abbrev productHom : pullback a a ⟶ Spec (.of Ω) :=
   pullback.fst a a ≫ a
 
 omit [IsProper a] in
-lemma diagonal_comp_productHom : pullback.diagonal a ≫ productHom a = a := by
+lemma diagonal_comp_productHom : (pullback.diagonal a : X ⟶ pullback a a) ≫ productHom a = a := by
   rw [productHom, pullback.diagonal_fst_assoc]
 
 variable (a) in
 /-- The *trace of the diagonal* `τ_Δ : RΔ_* ω_X ⟶ ω_P`, the counit of `RΔ_! ⊣ RΔ^!` read through
 `RΔ_! ≅ RΔ_*` and `RΔ^! ω_P ≅ ω_X`. -/
-noncomputable def diagonalTrace :
-    (R((pullback.diagonal a)_*[ModuleCat.{u + 1} Λ])).obj (dualizingComplex Λ a) ⟶
-      dualizingComplex Λ (productHom a) :=
-  (R((pullback.diagonal a)_*[ModuleCat.{u + 1} Λ])).map
-      (eqToHom (dualizingComplex_congr Λ (diagonal_comp_productHom (a := a)).symm)) ≫
-    (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ)
-      (pullback.diagonal a)).inv.app _ ≫
-    (R(pullback.diagonal a)_![ModuleCat.{u + 1} Λ]).map
-      (rightDerivedUpperShriekDualizingComplexIso Λ (pullback.diagonal a) (productHom a)
-        (rightDerivedLowerShriekCompIso Λ (pullback.diagonal a) (productHom a))).inv ≫
-    (rightDerivedUpperShriekAdjunction Λ (pullback.diagonal a)).counit.app _
+noncomputable abbrev diagonalTrace :
+    (R(lowerStar (ModuleCat.{u + 1} Λ) (Y := pullback a a) (pullback.diagonal a))).obj
+        (dualizingComplex Λ a) ⟶ dualizingComplex Λ (productHom a) :=
+  dualizingComplexTrace Λ (Y := pullback a a) (pullback.diagonal a) (productHom a)
+    (diagonal_comp_productHom (a := a))
 
 instance [IsProper c.c₂] : IsProper (c.c₁ ≫ a) := by
   rw [c.w]
@@ -169,6 +178,37 @@ lemma fixedSchemeHom_eq_ι_comp_support :
     c.fixedSchemeHom = fixedSchemeι a c.c₁ c.c₂ c.w ≫ c.support ≫ productHom a := by
   rw [fixedSchemeHom_eq, pullback.lift_fst_assoc]
 
+omit [IsProper a] [HasInvertibleExponent Λ (Spec (.of Ω))] in
+private lemma isProper_fixedSchemeProj [IsProper a] [IsProper c.c₂] :
+    IsProper (fixedSchemeProj a c.c₁ c.c₂ c.w) :=
+  IsProper.of_comp _ a
+
+omit [HasInvertibleExponent Λ (Spec (.of Ω))] in
+/-- The tail of the trace morphism followed by the trace along `ι : Fix(c) ⟶ C` is the trace of the
+diagonal followed by `Rc^! ω_P ≅ ω_C`. -/
+lemma traceMap_tail_comp_trace [IsProper c.c₂] :
+    ((rightDerivedUpperShriekLowerStarBaseChangeIso Λ
+      (isPullback_fixedScheme a c.c₁ c.c₂ c.w)).app (dualizingComplex Λ a)).hom ≫
+    (R((fixedSchemeι a c.c₁ c.c₂ c.w)_*[ModuleCat.{u + 1} Λ])).map
+      ((rightDerivedUpperShriekDualizingComplexIso Λ (fixedSchemeProj a c.c₁ c.c₂ c.w) a
+        (rightDerivedLowerShriekCompIso Λ (fixedSchemeProj a c.c₁ c.c₂ c.w) a)).hom ≫
+        eqToHom (dualizingComplex_congr Λ c.fixedSchemeHom_eq_ι_comp_support)) ≫
+    (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ)
+      (fixedSchemeι a c.c₁ c.c₂ c.w)).inv.app _ ≫
+    (R(fixedSchemeι a c.c₁ c.c₂ c.w)_![ModuleCat.{u + 1} Λ]).map
+      (rightDerivedUpperShriekDualizingComplexIso Λ (fixedSchemeι a c.c₁ c.c₂ c.w)
+        (c.support ≫ productHom a) (rightDerivedLowerShriekCompIso Λ
+          (fixedSchemeι a c.c₁ c.c₂ c.w) (c.support ≫ productHom a))).inv ≫
+    (rightDerivedUpperShriekAdjunction Λ (fixedSchemeι a c.c₁ c.c₂ c.w)).counit.app
+      (dualizingComplex Λ (c.support ≫ productHom a)) =
+    (R(c.support)^![Λ]).map (diagonalTrace a) ≫
+      (rightDerivedUpperShriekDualizingComplexIso Λ c.support (productHom a)
+        (rightDerivedLowerShriekCompIso Λ c.support (productHom a))).hom := by
+  have := isProper_fixedSchemeProj c
+  exact rightDerivedUpperShriekLowerStarBaseChangeIso_hom_app_comp_trace Λ (c := c.support)
+    (isPullback_fixedScheme a c.c₁ c.c₂ c.w) (diagonal_comp_productHom (a := a))
+    c.fixedSchemeHom_eq_ι_comp_support
+
 /-- **The pushforward of the trace class to the support**: the pushforward along
 `ι : Fix(c) ⟶ C` of the trace class `Tr_c(u)` is the support section `σ_c(u)`. -/
 theorem pushforward_traceClass [IsProper c.c₂]
@@ -176,7 +216,26 @@ theorem pushforward_traceClass [IsProper c.c₂]
     BorelMooreSection.pushforward (fixedSchemeι a c.c₁ c.c₂ c.w)
         (c.traceClass hK ≫ eqToHom (dualizingComplex_congr Λ c.fixedSchemeHom_eq_ι_comp_support)) =
       c.supportSection hK := by
-  sorry
+  have : IsProper (fixedSchemeProj a c.c₁ c.c₂ c.w) := IsProper.of_comp _ a
+  refine (sectionPushforward_inv_comp_homEquiv_symm_comp
+    (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (fixedSchemeι a c.c₁ c.c₂ c.w))
+    (rightDerivedUpperShriekAdjunction Λ (fixedSchemeι a c.c₁ c.c₂ c.w))
+    (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ)
+      (fixedSchemeι a c.c₁ c.c₂ c.w))
+    (leftDerivedUpperStarUnitIso (ModuleCat.{u + 1} Λ) (fixedSchemeι a c.c₁ c.c₂ c.w))
+    (rightDerivedUpperShriekDualizingComplexIso Λ (fixedSchemeι a c.c₁ c.c₂ c.w)
+      (c.support ≫ productHom a)
+      (rightDerivedLowerShriekCompIso Λ (fixedSchemeι a c.c₁ c.c₂ c.w) (c.support ≫ productHom a)))
+    (c.mate ≫ c.traceMap hK) _).trans ?_
+  rw [Category.assoc, supportSection]
+  refine congrArg (c.mate ≫ ·) ?_
+  rw [traceMap]
+  simp only [Category.assoc]
+  refine congrArg ((c.verdierDualityIso hK).hom ≫ ·) ?_
+  rw [Functor.map_comp, Category.assoc]
+  refine congrArg ((R(c.support)^![Λ]).map (evaluationKernel a K) ≫ ·) ?_
+  rw [← Functor.map_comp_assoc]
+  exact c.traceMap_tail_comp_trace
 
 /-- The integrand of the trace class `Tr_c(u)` is the integrand of the kernel section
 `c_* σ_c(u)`. -/
