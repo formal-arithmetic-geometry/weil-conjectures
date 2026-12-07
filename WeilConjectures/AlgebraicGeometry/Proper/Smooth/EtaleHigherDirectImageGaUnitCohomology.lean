@@ -102,7 +102,8 @@ theorem exists_higherDirectImageRawPresheaf_gaSheaf_unitCohomology_comparison
             (show Modules.H (X := Limits.pullback f ((AffineEtale.Spec S).obj V).hom)
               (SheafOfModules.unit _) q from (ψ.app (op V) x).down) := by
   let T (V : S.AffineEtale) := Limits.pullback f ((AffineEtale.Spec S).obj V).hom
-  let c (V : S.AffineEtale) := AddEquiv.ofBijective _ (unitCohomologyToGaCohomology_bijective (T V) q)
+  let c (V : S.AffineEtale) :=
+    AddEquiv.ofBijective _ (unitCohomologyToGaCohomology_bijective (T V) q)
   let ρ (V : S.AffineEtale) := higherDirectImageGaCohomology f q ((AffineEtale.Spec S).obj V)
   refine ⟨{ app V := AddCommGrpCat.ofHom (AddEquiv.ulift.symm.toAddMonoidHom.comp
       ((c V.unop).symm.toAddMonoidHom.comp (ρ V.unop)))
