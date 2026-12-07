@@ -8,6 +8,8 @@ module
 public import WeilConjectures.AlgebraicGeometry.SpTowerCalculus.CoefficientTowerShriekInterfaces
 public import WeilConjectures.Mathlib.AlgebraicGeometry.Morphisms.Smooth
 public import WeilConjectures.Mathlib.CategoryTheory.Triangulated.Yoneda
+public import WeilConjectures.Mathlib.CategoryTheory.Functor.FullyFaithful
+public import WeilConjectures.Mathlib.CategoryTheory.Adjunction.FullyFaithful
 public import WeilConjectures.CategoryTheory.FilteredTwoColimitAdjunction
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityConstructibleTowersShift
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityConstructibleTowersOpen
@@ -42,18 +44,19 @@ The gluing over `T = U ∪ V` has three steps.
 * `exists_isRepresentingOn_of_hasRepresentingPair`: from representing pairs `(H_U, ε_U)` and
   `(H_V, ε_V)` on `U` and `V` one constructs a constructible tower `H` on `T` with a counit
   `ε : Rf_{!,•} H ⟶ K` which represents `Hom(Rf_{!,•}(-), K)` on the extensions by zero of
-  constructible towers on `U` and on `V`. One takes for `H` the cone of
-  `j_{W!}H_W ⟶ j_{U!}H_U ⊕ j_{V!}H_V`, where `W = U ∩ V` and `H_W` is the common restriction of
-  `H_U` and `H_V` (the two restrictions represent the same functor on `W`, hence are uniquely
-  isomorphic compatibly with the counits), and lifts `ε_U` and `ε_V`, which agree on
-  `Rf_{!,•} j_{W!} H_W`, along the exact Hom sequence. By adjunction `j_! ⊣ j^*` and the
-  composition `Rf_{!,•} j_{U!} ≅ R(f j_U)_{!,•}` (`openComposition`), representing on the
-  extensions by zero from `U` means that the restriction of `(H, ε)` to `U` is a representing
-  pair on `U`.
+  constructible towers on `U` and on `V`. Let `W = U ∩ V`. Since `j_!` is fully faithful,
+  `j_{U!}H_U` and `j_{V!}H_V` both represent `Hom(Rf_{!,•}(-), K)` on the extensions by zero from
+  `W`, and so do `j_{W!}(H_U|_W)` and `j_{W!}(H_V|_W)`, which are therefore uniquely isomorphic
+  compatibly with the counits (`CategoryTheory.Functor.exists_iso_map_comp_eq`). This gives a
+  map `j_{W!}(H_U|_W) ⟶ j_{U!}H_U ⊞ j_{V!}H_V` along which the two counits agree; `H` is its
+  cone and `ε` is lifted along the exact Hom sequence. Restricting the triangle to `U` with base
+  change for extension by zero shows that `H|_U ≅ H_U` compatibly with the counits
+  (`CategoryTheory.Pretriangulated.Triangle.isIso_inl_comp_mor₂`), and by `j_! ⊣ j^*` this is
+  representability on the extensions by zero from `U`.
 * `exists_distTriang_openExtension`: the Mayer–Vietoris triangle
-  `j_{W!}(M|_W) ⟶ j_{U!}(M|_U) ⊕ j_{V!}(M|_V) ⟶ M ⟶` of a constructible tower `M` on `T`;
-  only the shape of its terms is recorded: `N₁ = M|_U`, `N₂ = M|_V` and `N₀ = j'_!(M|_W)` for
-  `j' : W ⟶ U`, so that `j_{W!}(M|_W) = j_{U!} N₀`.
+  `j_{W!}(M|_W) ⟶ j_{U!}(M|_U) ⊕ j_{V!}(M|_V) ⟶ M ⟶` of a constructible tower `M` on `T`
+  (`exists_distTriang_openExtension_mayerVietoris`), with `N₁ = M|_U`, `N₂ = M|_V` and
+  `N₀ = j'_!(M|_W)` for `j' : W ⟶ U`, so that `j_{W!}(M|_W) ≅ j_{U!} N₀`.
 * the five lemma (`CategoryTheory.Functor.bijective_map_comp_of_distTriang`), applied to the
   Mayer–Vietoris triangle of a test object `M`, as in the finite case.
 
@@ -186,78 +189,6 @@ def IsRepresentingOn (b : SpTowerShriek.Base l E) (o : SpTowerShriek.Operations 
 
 section GluingLemmas
 
-/-- For a fully faithful functor `L`, post-composition with `L.map f` is bijective on morphisms
-out of `L.obj X` if and only if post-composition with `f` is bijective on morphisms out of `X`. -/
-theorem _root_.CategoryTheory.Functor.FullyFaithful.bijective_comp_map_iff {C D : Type*}
-    [Category* C] [Category* D] {L : C ⥤ D} (hL : L.FullyFaithful) (X : C) {A B : C}
-    (f : A ⟶ B) :
-    Function.Bijective (fun β : L.obj X ⟶ L.obj A ↦ β ≫ L.map f) ↔
-      Function.Bijective (fun β : X ⟶ A ↦ β ≫ f) := by
-  have key : (fun β : L.obj X ⟶ L.obj A ↦ β ≫ L.map f) ∘ L.map =
-      L.map ∘ (fun β : X ⟶ A ↦ β ≫ f) := by
-    funext β
-    simp
-  rw [← Function.Bijective.of_comp_iff _ (hL.map_bijective X A), key]
-  exact Function.Bijective.of_comp_iff' (hL.map_bijective X B) _
-
-/-- For an adjunction `L ⊣ R` with `L` fully faithful, post-composition with the counit
-`L R H ⟶ H` is bijective on morphisms out of `L N`. -/
-theorem _root_.CategoryTheory.Adjunction.bijective_comp_counit_app {C D : Type*}
-    [Category* C] [Category* D] {L : C ⥤ D} {R : D ⥤ C} (adj : L ⊣ R) (hL : L.FullyFaithful)
-    (N : C) (H : D) :
-    Function.Bijective (fun β : L.obj N ⟶ L.obj (R.obj H) ↦ β ≫ adj.counit.app H) := by
-  have key : (fun β : L.obj N ⟶ L.obj (R.obj H) ↦ β ≫ adj.counit.app H) ∘ L.map =
-      (adj.homEquiv N H).symm := by
-    funext β
-    simp [Adjunction.homEquiv_counit]
-  rw [← Function.Bijective.of_comp_iff _ (hL.map_bijective N (R.obj H)), key]
-  exact (adj.homEquiv N H).symm.bijective
-
-/-- Let `F` be a triangulated functor and `A ⟶ B₁ ⊞ B₂ ⟶ X ⟶` a distinguished triangle. If `F`
-sends the component `A ⟶ B₂` to an isomorphism, it sends the composite `B₁ ⟶ X` to an
-isomorphism. -/
-theorem _root_.CategoryTheory.Functor.isIso_map_inl_comp_of_distTriang {C D : Type*}
-    [Category* C] [Category* D] [Preadditive C] [HasZeroObject C] [HasShift C ℤ]
-    [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C] [Preadditive D] [HasZeroObject D]
-    [HasShift D ℤ] [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D]
-    [HasBinaryBiproducts C] [HasBinaryBiproducts D]
-    (F : C ⥤ D) [F.CommShift ℤ] [F.IsTriangulated] [F.Additive] {A B₁ B₂ X : C}
-    (u : A ⟶ B₁ ⊞ B₂)
-    (v : B₁ ⊞ B₂ ⟶ X) (w : X ⟶ A⟦(1 : ℤ)⟧) (hT : Triangle.mk u v w ∈ distTriang C)
-    (h : IsIso (F.map (u ≫ biprod.snd))) : IsIso (F.map (biprod.inl ≫ v)) := by
-  have := preservesBinaryBiproducts_of_preservesBiproducts F
-  have : IsIso ((F.mapTriangle.obj (Triangle.mk u v w)).mor₁ ≫ (F.mapBiprod B₁ B₂).hom ≫
-      biprod.snd) := by
-    rw [Functor.mapBiprod_hom, biprod.lift_snd]
-    simpa using h
-  have h' := Triangle.isIso_inl_comp_mor₂ (F.map_distinguished _ hT) (F.mapBiprod B₁ B₂)
-  rw [Functor.mapBiprod_inv, biprod.inl_desc_assoc] at h'
-  simpa using h'
-
-/-- Let `F` be a triangulated functor and `A ⟶ B₁ ⊞ B₂ ⟶ X ⟶` a distinguished triangle. If `F`
-sends the component `A ⟶ B₁` to an isomorphism, it sends the composite `B₂ ⟶ X` to an
-isomorphism. -/
-theorem _root_.CategoryTheory.Functor.isIso_map_inr_comp_of_distTriang {C D : Type*}
-    [Category* C] [Category* D] [Preadditive C] [HasZeroObject C] [HasShift C ℤ]
-    [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C] [Preadditive D] [HasZeroObject D]
-    [HasShift D ℤ] [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D]
-    [HasBinaryBiproducts C] [HasBinaryBiproducts D]
-    (F : C ⥤ D) [F.CommShift ℤ] [F.IsTriangulated] [F.Additive] {A B₁ B₂ X : C}
-    (u : A ⟶ B₁ ⊞ B₂)
-    (v : B₁ ⊞ B₂ ⟶ X) (w : X ⟶ A⟦(1 : ℤ)⟧) (hT : Triangle.mk u v w ∈ distTriang C)
-    (h : IsIso (F.map (u ≫ biprod.fst))) : IsIso (F.map (biprod.inr ≫ v)) := by
-  have := preservesBinaryBiproducts_of_preservesBiproducts F
-  have : IsIso ((F.mapTriangle.obj (Triangle.mk u v w)).mor₁ ≫
-      (F.mapBiprod B₁ B₂ ≪≫ biprod.braiding _ _).hom ≫ biprod.snd) := by
-    rw [Iso.trans_hom, Category.assoc, biprod.braiding, biprod.lift_snd, Functor.mapBiprod_hom,
-      biprod.lift_fst]
-    simpa using h
-  have h' := Triangle.isIso_inl_comp_mor₂ (F.map_distinguished _ hT)
-    (F.mapBiprod B₁ B₂ ≪≫ biprod.braiding _ _)
-  rw [Iso.trans_inv, Category.assoc, biprod.braiding, Functor.mapBiprod_inv] at h'
-  simpa using h'
-
-
 /-- Extension by zero along an open immersion is fully faithful, since the unit of the open
 adjunction is an isomorphism. -/
 noncomputable def openExtensionFullyFaithful (b : SpTowerShriek.Base l E)
@@ -381,10 +312,8 @@ theorem isRepresentingOn_of_isIso_etalePullback_map (b : SpTowerShriek.Base l E)
 
 end GluingLemmas
 
--- The construction does not use the covering hypothesis `hcov`.
-set_option linter.unusedVariables false in
 /-- **Gluing representing pairs, construction.** Let `U ⟶ T` and `V ⟶ T` be open immersions of
-quasi-compact schemes covering the quasi-separated scheme `T`. Given representing pairs on `U`
+quasi-compact schemes into the quasi-separated scheme `T`. Given representing pairs on `U`
 and on `V`, there is a constructible tower `H` on `T` with a morphism `ε : Rf_{!,•} H ⟶ K`
 which represents `Hom(Rf_{!,•}(-), K)` on the extensions by zero of the constructible towers on
 `U` and on `V`. -/
@@ -394,7 +323,6 @@ theorem exists_isRepresentingOn_of_hasRepresentingPair (b : SpTowerShriek.Base l
     {T Z Y U V : Scheme.{u}} [QuasiSeparatedSpace T] [CompactSpace U] [CompactSpace V]
     (i : T ⟶ Z) [IsOpenImmersion i] (g : Z ⟶ Y) [IsProper g]
     (eU : U ⟶ T) (eV : V ⟶ T) [IsOpenImmersion eU] [IsOpenImmersion eV]
-    (hcov : eU.opensRange ⊔ eV.opensRange = ⊤)
     {K : spDerivedCoefficientTowers l E Y (q.abelian Y)}
     (hU : HasRepresentingPair l E b o q (eU ≫ i) g K)
     (hV : HasRepresentingPair l E b o q (eV ≫ i) g K) :
@@ -563,7 +491,7 @@ theorem hasRepresentingPair_of_cover (b : SpTowerShriek.Base l E)
     (hV : HasRepresentingPair l E b o q (eV ≫ i) g K) :
     HasRepresentingPair l E b o q i g K := by
   obtain ⟨H, hH, ε, hεU, hεV⟩ :=
-    exists_isRepresentingOn_of_hasRepresentingPair l E b o x hL q i g eU eV hcov hU hV
+    exists_isRepresentingOn_of_hasRepresentingPair l E b o x hL q i g eU eV hU hV
   refine ⟨H, hH, ε, fun M hM ↦ ?_⟩
   obtain ⟨Δ, hΔ, N₀, N₁, N₂, h₀, h₁, h₂, ⟨e₀⟩, ⟨e₁⟩, ⟨e₂⟩⟩ :=
     exists_distTriang_openExtension l E b o x hL q eU eV hcov M hM

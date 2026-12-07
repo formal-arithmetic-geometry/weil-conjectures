@@ -6,6 +6,7 @@ Authors: Claude
 module
 
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityConstructibleTowersShift
+public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityTowerLevelExtension
 import WeilConjectures.AlgebraicGeometry.ProEtale.Bounded.ProEtaleBoundedConstructibleTriangulated
 import WeilConjectures.AlgebraicGeometry.ProEtale.ProEtaleTorAmplitudeSupport
 import all WeilConjectures.AlgebraicGeometry.Finite.FiniteCtfTriangulated
@@ -98,35 +99,6 @@ private theorem finite_homology_support_of_bounded {T : Scheme.{u}} {A : Type u}
     rw [Set.mem_Icc, not_and_or, not_le, not_le] at h
     exact hi (hz i h)
 
-/-- Finite-level `D^b_ctf` is invariant under isomorphism. -/
-private theorem spFiniteConstructibleTor_of_iso' {T : Scheme.{u}} (A : Type u) [CommRing A]
-    [Finite A] {K L : Scheme.proEtaleDerivedCategory T A} (e : K ≅ L)
-    (h : spFiniteConstructibleTor T A K) : spFiniteConstructibleTor T A L := by
-  obtain ⟨⟨a, b, hab, hz⟩, hc, c, d, ht⟩ := h
-  obtain ⟨hPi, -⟩ := Scheme.proEtale_bounded_constructible_isTriangulated T A
-  refine ⟨⟨a, b, hab, fun i hi ↦ (hz i hi).of_iso ?_⟩,
-    (hPi.of_iso e ⟨finite_homology_support_of_bounded hz, hc⟩).2, c, d,
-    Scheme.HasProEtaleTorAmplitude.of_iso e ht⟩
-  exact (@DerivedCategory.homologyFunctor _ _ _ (HasDerivedCategory.standard _) i).mapIso e.symm
-
-/-- A zero object lies in finite-level `D^b_ctf` and has Tor amplitude in `[0, 0]`. -/
-private theorem spFiniteConstructibleTor_of_isZero' {T : Scheme.{u}} (A : Type u) [CommRing A]
-    [Finite A] {K : Scheme.proEtaleDerivedCategory T A} (hK : IsZero K) :
-    spFiniteConstructibleTor T A K ∧ Scheme.HasProEtaleTorAmplitude T A K 0 0 := by
-  obtain ⟨hPi, hPt⟩ := Scheme.proEtale_bounded_constructible_isTriangulated T A
-  have hamp : Scheme.HasProEtaleTorAmplitude T A K 0 0 := by
-    refine ⟨le_rfl, fun L P hL f hf hP M i _ ↦ ?_⟩
-    obtain ⟨F, _, _, hcomp⟩ := Scheme.tensor_functor T A M
-    obtain ⟨e⟩ := hL
-    obtain ⟨q⟩ := hcomp L P f hf hP
-    exact ((DerivedCategory.homologyFunctor (Scheme.torModules T A) i).map_isZero
-      (F.map_isZero (hK.of_iso e))).of_iso
-      ((DerivedCategory.homologyFunctor (Scheme.torModules T A) i).mapIso q.symm)
-  obtain ⟨Z, hZ, hPZ⟩ := hPt.exists_zero
-  exact ⟨⟨⟨0, 0, le_rfl, fun i _ ↦
-      (@DerivedCategory.homologyFunctor _ _ _ (HasDerivedCategory.standard _) i).map_isZero hK⟩,
-    (hPi.of_iso (hZ.iso hK) hPZ).2, 0, 0, hamp⟩, hamp⟩
-
 /-- Finite-level `D^b_ctf` is closed under extensions. -/
 theorem spFiniteConstructibleTor_ext₂ {T : Scheme.{u}} (A : Type u) [CommRing A] [Finite A]
     (Tr : Triangle (Scheme.proEtaleDerivedCategory T A)) (hT : Tr ∈ distTriang _)
@@ -162,7 +134,7 @@ namespace SpTowerCalculus
 instance (D : SpCoefficientTowersAbelian l E T) :
     (spConstructibleTorTowers l E T D).IsClosedUnderIsomorphisms where
   of_iso {_ _} e := fun ⟨hlev, a, b, c, d, hab, hcd, hu⟩ ↦
-    ⟨fun n ↦ spFiniteConstructibleTor_of_iso' _
+    ⟨fun n ↦ spFiniteConstructibleTor_of_iso _
         ((spDerivedCoefficientEvaluation l E T D n).mapIso e) (hlev n),
       a, b, c, d, hab, hcd, fun n ↦
         ⟨fun i hi ↦ ((hu n).1 i hi).of_iso
@@ -193,8 +165,8 @@ theorem spConstructibleTorTowers_ext₂ {T : Scheme.{u}} (D : SpCoefficientTower
 theorem spConstructibleTorTowers_of_isZero {T : Scheme.{u}} (D : SpCoefficientTowersAbelian l E T)
     {K : spDerivedCoefficientTowers l E T D} (hK : IsZero K) :
     spConstructibleTorTowers l E T D K := by
-  have h (n : ℕ) := spFiniteConstructibleTor_of_isZero' _
-    ((spDerivedCoefficientEvaluation l E T D n).map_isZero hK)
+  have h (n : ℕ) := spFiniteConstructibleTor_of_isZero _
+    ((spDerivedCoefficientEvaluation l E T D n).map_isZero hK) (le_refl (0 : ℤ))
   exact ⟨fun n ↦ (h n).1, 0, 0, 0, 0, le_rfl, le_rfl, fun n ↦
     ⟨fun i _ ↦
       (@DerivedCategory.homologyFunctor _ _ _ (HasDerivedCategory.standard _) i).map_isZero

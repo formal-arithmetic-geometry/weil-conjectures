@@ -193,6 +193,51 @@ theorem bijective_map_comp_of_distTriang (F : C ⥤ D) [F.CommShift ℤ] [F.IsTr
     rw [Functor.map_add, Preadditive.add_comp, Functor.map_comp, Category.assoc, hk, hw]
     simp
 
+/-- Let `F` be a triangulated functor and `A ⟶ B₁ ⊞ B₂ ⟶ X ⟶` a distinguished triangle. If `F`
+sends the component `A ⟶ B₂` to an isomorphism, it sends the composite `B₁ ⟶ X` to an
+isomorphism. -/
+theorem isIso_map_inl_comp_of_distTriang {C D : Type*}
+    [Category* C] [Category* D] [Preadditive C] [HasZeroObject C] [HasShift C ℤ]
+    [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C] [Preadditive D] [HasZeroObject D]
+    [HasShift D ℤ] [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D]
+    [HasBinaryBiproducts C] [HasBinaryBiproducts D]
+    (F : C ⥤ D) [F.CommShift ℤ] [F.IsTriangulated] [F.Additive] {A B₁ B₂ X : C}
+    (u : A ⟶ B₁ ⊞ B₂)
+    (v : B₁ ⊞ B₂ ⟶ X) (w : X ⟶ A⟦(1 : ℤ)⟧) (hT : Triangle.mk u v w ∈ distTriang C)
+    (h : IsIso (F.map (u ≫ biprod.snd))) : IsIso (F.map (biprod.inl ≫ v)) := by
+  have := preservesBinaryBiproducts_of_preservesBiproducts F
+  have : IsIso ((F.mapTriangle.obj (Triangle.mk u v w)).mor₁ ≫ (F.mapBiprod B₁ B₂).hom ≫
+      biprod.snd) := by
+    rw [Functor.mapBiprod_hom, biprod.lift_snd]
+    simpa using h
+  have h' := Triangle.isIso_inl_comp_mor₂ (F.map_distinguished _ hT) (F.mapBiprod B₁ B₂)
+  rw [Functor.mapBiprod_inv, biprod.inl_desc_assoc] at h'
+  simpa using h'
+
+/-- Let `F` be a triangulated functor and `A ⟶ B₁ ⊞ B₂ ⟶ X ⟶` a distinguished triangle. If `F`
+sends the component `A ⟶ B₁` to an isomorphism, it sends the composite `B₂ ⟶ X` to an
+isomorphism. -/
+theorem isIso_map_inr_comp_of_distTriang {C D : Type*}
+    [Category* C] [Category* D] [Preadditive C] [HasZeroObject C] [HasShift C ℤ]
+    [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C] [Preadditive D] [HasZeroObject D]
+    [HasShift D ℤ] [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D]
+    [HasBinaryBiproducts C] [HasBinaryBiproducts D]
+    (F : C ⥤ D) [F.CommShift ℤ] [F.IsTriangulated] [F.Additive] {A B₁ B₂ X : C}
+    (u : A ⟶ B₁ ⊞ B₂)
+    (v : B₁ ⊞ B₂ ⟶ X) (w : X ⟶ A⟦(1 : ℤ)⟧) (hT : Triangle.mk u v w ∈ distTriang C)
+    (h : IsIso (F.map (u ≫ biprod.fst))) : IsIso (F.map (biprod.inr ≫ v)) := by
+  have := preservesBinaryBiproducts_of_preservesBiproducts F
+  have : IsIso ((F.mapTriangle.obj (Triangle.mk u v w)).mor₁ ≫
+      (F.mapBiprod B₁ B₂ ≪≫ biprod.braiding _ _).hom ≫ biprod.snd) := by
+    rw [Iso.trans_hom, Category.assoc, biprod.braiding, biprod.lift_snd, Functor.mapBiprod_hom,
+      biprod.lift_fst]
+    simpa using h
+  have h' := Triangle.isIso_inl_comp_mor₂ (F.map_distinguished _ hT)
+    (F.mapBiprod B₁ B₂ ≪≫ biprod.braiding _ _)
+  rw [Iso.trans_inv, Category.assoc, biprod.braiding, Functor.mapBiprod_inv] at h'
+  simpa using h'
+
+
 end Functor
 
 end CategoryTheory
