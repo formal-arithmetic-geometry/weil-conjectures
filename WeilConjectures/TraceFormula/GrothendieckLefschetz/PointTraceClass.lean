@@ -47,9 +47,11 @@ satisfying a twisted zigzag identity
 `WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClassCoefficient`), whose trace is
 the trace of `ψ`, and from the computation of the operator `R(𝟙)_! ψ ∘ 𝟙^♯`
 (`AlgebraicGeometry.Etale.CohomologicalCorrespondence.trace_lowerShriekOperator_pointGraph`).
-The duality data of `K` are transported from those of `R(𝟙)_! K` along `R(𝟙)_! ≅ 𝟭`. Some steps
-of the first computation are not yet proved; see the implementation details of these two
-modules.
+The duality data of `K` are transported from those of `R(𝟙)_! K` along `R(𝟙)_! ≅ 𝟭`.
+
+The lax braided structure of the constant sheaf functor
+(`AlgebraicGeometry.Etale.constantSheafLaxBraided`) is the one of the composite of the constant
+presheaf functor, lax braided for the pointwise tensor product, and of sheafification.
 -/
 
 @[expose] public section
@@ -70,9 +72,7 @@ section ConstantSheaf
 
 variable (Λ : Type (u + 1)) [CommRing Λ]
 
-/-- The constant sheaf functor `Λ-Mod ⥤ Sheaf(X_ét, Λ)` is lax braided: it is the composite of
-the constant presheaf functor, which is lax braided for the pointwise tensor product, and of
-sheafification. -/
+/-- The constant sheaf functor `Λ-Mod ⥤ Sheaf(X_ét, Λ)` is lax braided. -/
 @[instance_reducible]
 noncomputable def constantSheafLaxBraided (X : Scheme.{u}) :
     (constantSheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)).LaxBraided := by

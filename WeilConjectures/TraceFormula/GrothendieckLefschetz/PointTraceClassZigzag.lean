@@ -23,15 +23,17 @@ integrand of the trace class to a trace in `D(s_ét, Λ)`:
   (`AlgebraicGeometry.Etale.CohomologicalCorrespondence.traceClass_eq_traceClassOf`);
 - on the point, the integrand of such a section is read through `Rδ^! ≅ Lδ^*` and the counit of
   `Lδ^* ⊣ Rδ_*` along the diagonal `δ : s ⟶ s ×_s s`
-  (`AlgebraicGeometry.Etale.CohomologicalCorrespondence.integrand_traceClassOf_pointGraph`);
+  (`AlgebraicGeometry.Etale.CohomologicalCorrespondence.integrand_traceClassOf_pointGraph`, in
+  `WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClassIntegrand`);
 - the evaluation of a coevaluation satisfying the zigzag identity twisted by `v` is the trace
   of `v` (`AlgebraicGeometry.Etale.CohomologicalCorrespondence.comp_evaluation_eq_trace_of_zigzag`);
 - the identifications along `δ` needed to transport the zigzag identity along the monoidal functor
   `Lδ^*` (`AlgebraicGeometry.Etale.diagonalUpperStarExternalProductIso_hom_point`,
   `AlgebraicGeometry.Etale.pointDiagonal_μ_braiding`,
   `AlgebraicGeometry.Etale.pointDiagonal_μ_evaluation`,
-  `AlgebraicGeometry.Etale.pointDiagonal_μ_rightDerivedUpperShriekPullbackFstIso_inv`); the
-  zigzag identity itself is in
+  `AlgebraicGeometry.Etale.pointDiagonal_μ_rightDerivedUpperShriekPullbackFstIso_inv`, in
+  `WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClassKunneth`); the zigzag
+  identity itself is in
   `WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClassCoefficient`.
 
 ## Implementation details
@@ -42,22 +44,6 @@ inferred from `pullback.diagonal`. The kernel unfolds the abbreviation `pullback
 after the large definitions around it, so that comparing terms which differ in this way only is
 very slow.
 
-Two steps are not yet proved:
-
-- `AlgebraicGeometry.Etale.CohomologicalCorrespondence.integrand_traceClassOf_pointGraph`. The
-  fixed scheme of `(𝟙, 𝟙)` maps isomorphically to `s` by `ι` and by the projection. Unfold
-  `CategoryTheory.Adjunction.sectionIntegral`: the identifications `Ra_! ≅ Ra_*` and
-  `Ra^! ≅ La^*` along an isomorphism `a` are both comparisons of adjoints of the same functor
-  (`CategoryTheory.Adjunction.rightAdjointUniq`), so that the `Ra_! ⊣ Ra^!` adjoint of a section
-  is its `La^* ⊣ Ra_*` adjoint; dual base change in the fixed square, all of whose maps are
-  isomorphisms, is the composition isomorphism of the inverse images `L(-)^*`, and the
-  composition isomorphism of the dualizing complexes is the one of `R(-)^!`.
-- `AlgebraicGeometry.Etale.pointDiagonal_μ_rightDerivedUpperShriekPullbackFstIso_inv`. The
-  exceptional Künneth isomorphism is built from the inverses of the tensor map of `Rp₁^!` (the
-  mate of the projection formula) and of the base change map. For the isomorphism `p₁`, through
-  `Rp₁^! ≅ Lp₁^*`, the former is the monoidal structure of `Lp₁^*` and the latter the
-  composition isomorphism of the inverse images; `Lδ^*` of the result is computed by
-  `AlgebraicGeometry.Etale.leftDerivedUpperStarCompSectionIso_μ_map`.
 -/
 
 @[expose] public section

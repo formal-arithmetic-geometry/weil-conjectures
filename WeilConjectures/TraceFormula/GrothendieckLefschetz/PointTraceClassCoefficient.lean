@@ -21,22 +21,6 @@ transport along the monoidal functor `Lδ^*`
 (`CategoryTheory.MonoidalCategory.zigzag_eq_of_transport_tensor`) from the computation of the
 transported coefficient
 (`AlgebraicGeometry.Etale.CohomologicalCorrespondence.pointGraph_transport`).
-
-## Implementation details
-
-`AlgebraicGeometry.Etale.CohomologicalCorrespondence.pointGraph_transport` is not yet proved. The
-Künneth–Verdier isomorphism `κ` is the transpose of the pairing of the statement
-(`CategoryTheory.curry_eq_externalHomMap_comp`, once `RHom(Λ, M) ≅ M` and `Λ ⊠ N ≅ Lp₂^* N` are
-identified with `CategoryTheory.MonoidalClosed.unitNatIso` and `CategoryTheory.unitExternalMap`).
-By naturality of `Rδ^! ≅ Lδ^*`, `Rδ^! κ⁻¹` cancels against the pairing, leaving the evaluation of
-`Rδ^! RHom(Lp₂^* K, Rp₁^! K) ≅ RHom(Lδ^* Lp₂^* K, Rδ^! Rp₁^! K)`
-(`AlgebraicGeometry.Etale.rightDerivedUpperShriekDerivedHomIso`). For the isomorphism `δ` this
-comparison of right adjoints is, through `Rδ^! ≅ Lδ^*`, the closed structure of the monoidal
-functor `Lδ^*`: both come from the identification of the projection formula of `Rδ_!` with the
-monoidal structure of `L(δ⁻¹)^*`. What remains is the evaluation of the transpose `curry' u` of
-the coefficient `u`, which is `u` read through the composition isomorphisms `Lδ^* Lp₂^* ≅ L(𝟙)^*`
-and `Rδ^! Rp₁^! ≅ R(𝟙)^!`, and `u` read through `R(𝟙)^! ≅ 𝟭` is `ψ`
-(`AlgebraicGeometry.Etale.CohomologicalCorrespondence.coeff_graphOfLeftDerived_comp`).
 -/
 
 @[expose] public section

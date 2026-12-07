@@ -14,6 +14,15 @@ Let `s = Spec Ω`, `Λ` a finite ring of exponent invertible in `Ω` and `δ : s
 diagonal. This file computes the inverse of the exceptional Künneth isomorphism
 `Rp₁^! K ≅ K ⊠ ω_s` transported along `Lδ^*`: it is `K ⊗ ω_s ≅ K ⊗ Λ_s ≅ K`
 (`AlgebraicGeometry.Etale.pointDiagonal_μ_rightDerivedUpperShriekPullbackFstIso_inv`).
+
+## Implementation details
+
+The computation is not yet proved. The exceptional Künneth isomorphism is built from the inverses
+of the tensor map of `Rp₁^!` (the mate of the projection formula) and of the base change map. The
+identification `Lδ^* Rp₁^! ≅ 𝟭` is the exceptional base change map of the square
+`δ ≫ p₁ = 𝟙 ≫ 𝟙` followed by `R(𝟙)^! ≅ 𝟭`; through it, the tensor map of `Rp₁^!` reduces to the
+one of `R(𝟙)^!`, which is the identity, and the base change part reduces, by horizontal pasting
+of base change squares, to the base change map of the identity square.
 -/
 
 @[expose] public section
