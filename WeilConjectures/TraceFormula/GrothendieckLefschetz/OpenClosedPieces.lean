@@ -25,15 +25,22 @@ Let `Λ` be a ring, `h : X ⟶ X` an endomorphism and `ψ : Lh^* K ⟶ K` a map 
   ```
   through base change for the extension by zero in the cartesian square and the composition
   isomorphisms of the derived pullbacks.
+* For `f : T ⟶ X`, an endomorphism `h' : T ⟶ T` with `h' ≫ f = f ≫ h` and a coefficient
+  `ψ' : Lh'^* M ⟶ M` of the graph of `h'`, the *pushforward* of `ψ'` along `f`
+  (`AlgebraicGeometry.Etale.graphPushforwardCoeff`) is
+  ```
+  f_* ψ' : Lh^* Rf_* M --β--> Rf_* Lh'^* M --Rf_* ψ'--> Rf_* M,
+  ```
+  where `β` is the `Lf^* ⊣ Rf_*` adjoint of
+  `Lf^* Lh^* Rf_* M ≅ L(h' ≫ f)^* Rf_* M ≅ Lh'^* Lf^* Rf_* M ⟶ Lh'^* M`.
 * For a morphism `x : T ⟶ X` with `x ≫ h = x`, the *closed piece* of `K` is `K^Z = Rx_* Lx^* K`
   (`AlgebraicGeometry.Etale.closedPiece`), and `ψ` induces the *closed piece coefficient*
-  (`AlgebraicGeometry.Etale.closedPieceCoeff`)
+  `ψ_Z = x_* ψ_x : Lh^* K^Z ⟶ K^Z` (`AlgebraicGeometry.Etale.closedPieceCoeff`), the
+  pushforward along `x` of the *point coefficient* (`AlgebraicGeometry.Etale.pointCoeff`)
   ```
-  ψ_Z : Lh^* Rx_* Lx^* K --β--> Rx_* Lx^* K --Rx_* ψ_x--> Rx_* Lx^* K,
+  ψ_x : L(𝟙)^* Lx^* K ≅ Lx^* K ≅ Lx^* Lh^* K --Lx^* ψ--> Lx^* K
   ```
-  where `β` is the `Lx^* ⊣ Rx_*` adjoint of `Lx^* Lh^* Rx_* ≅ L(x ≫ h)^* Rx_* = Lx^* Rx_* ⟶ 𝟭`
-  and `ψ_x : Lx^* K ≅ Lx^* Lh^* K ⟶ Lx^* K` is the pullback of `ψ` along `x`. For `x` a closed
-  point, `ψ_Z` is the pushforward along `x` of the point correspondence `ψ_x`.
+  of the graph of `𝟙 T`.
 
 ## Main results
 
@@ -42,6 +49,8 @@ Let `Λ` be a ring, `h : X ⟶ X` an endomorphism and `ψ : Lh^* K ⟶ K` a map 
 - `AlgebraicGeometry.Etale.isZero_leftDerivedUpperStar_openPiece`: the open piece vanishes after
   pullback along any morphism with image disjoint from `U`; in particular its stalks at the points
   outside `U` vanish.
+- `AlgebraicGeometry.Etale.closedPieceCoeff_eq_graphPushforwardCoeff`: the closed piece coefficient
+  is the pushforward along `x` of the point coefficient.
 - `AlgebraicGeometry.Etale.constructibleFiniteTor_closedPiece`: for `x` a closed immersion into a
   scheme of finite type over a field and `Λ` finite, the closed piece of `K ∈ Dctf(X, Λ)` lies in
   `Dctf(X, Λ)`.
@@ -118,6 +127,34 @@ lemma isZero_leftDerivedUpperStar_openPiece {T : Scheme.{u}} (x : T ⟶ X)
 
 end Open
 
+/-! ### The pushforward of a graph coefficient -/
+
+section Pushforward
+
+variable {Λ} {T : Scheme.{u}} {f : T ⟶ X}
+
+/-- The *pushforward* `f_* ψ' : Lh^* Rf_* M ⟶ Rf_* M` along `f : T ⟶ X` of a coefficient
+`ψ' : Lh'^* M ⟶ M` of the graph of `h' : T ⟶ T`, for `h' ≫ f = f ≫ h`:
+```
+Lh^* Rf_* M --β--> Rf_* Lh'^* M --Rf_* ψ'--> Rf_* M,
+```
+where `β` is the `Lf^* ⊣ Rf_*` adjoint of
+`Lf^* Lh^* Rf_* M ≅ L(h' ≫ f)^* Rf_* M ≅ Lh'^* Lf^* Rf_* M ⟶ Lh'^* M`, the composition
+isomorphisms followed by the counit. -/
+noncomputable def graphPushforwardCoeff {h : X ⟶ X} {h' : T ⟶ T} (w : h' ≫ f = f ≫ h)
+    {M : DerivedCategory (Sheaf T.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
+    (ψ' : (L((h')^*[ModuleCat.{u + 1} Λ])).obj M ⟶ M) :
+    (L((h)^*[ModuleCat.{u + 1} Λ])).obj ((R((f)_*[ModuleCat.{u + 1} Λ])).obj M) ⟶
+      (R((f)_*[ModuleCat.{u + 1} Λ])).obj M :=
+  ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) f).homEquiv _ _
+      ((leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) f h (h' ≫ f) w).inv.app _ ≫
+        (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) h' f (h' ≫ f) rfl).hom.app _ ≫
+        (L((h')^*[ModuleCat.{u + 1} Λ])).map
+          ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) f).counit.app M))) ≫
+    (R((f)_*[ModuleCat.{u + 1} Λ])).map ψ'
+
+end Pushforward
+
 /-! ### The closed piece -/
 
 section Closed
@@ -132,20 +169,37 @@ noncomputable abbrev closedPiece
 
 variable {Λ x}
 
+/-- The *point coefficient* `ψ_x : L(𝟙)^* Lx^* K ⟶ Lx^* K` of `ψ : Lh^* K ⟶ K` at `x` with
+`x ≫ h = x`, the coefficient of the graph of `𝟙 T`:
+```
+L(𝟙)^* Lx^* K ≅ Lx^* K ≅ Lx^* Lh^* K --Lx^* ψ--> Lx^* K.
+```
+-/
+noncomputable def pointCoeff {h : X ⟶ X} (hx : x ≫ h = x)
+    {K : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
+    (ψ : (L((h)^*[ModuleCat.{u + 1} Λ])).obj K ⟶ K) :
+    (L((𝟙 T)^*[ModuleCat.{u + 1} Λ])).obj ((L((x)^*[ModuleCat.{u + 1} Λ])).obj K) ⟶
+      (L((x)^*[ModuleCat.{u + 1} Λ])).obj K :=
+  (leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) T).hom.app _ ≫
+    (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) x h x hx.symm).hom.app K ≫
+    (L((x)^*[ModuleCat.{u + 1} Λ])).map ψ
+
 /-- The *closed piece coefficient* `ψ_Z : Lh^* K^Z ⟶ K^Z` of `ψ : Lh^* K ⟶ K`, for `x ≫ h = x`:
-the `Lx^* ⊣ Rx_*` adjoint of `Lx^* Lh^* Rx_* Lx^* K ≅ Lx^* Rx_* Lx^* K ⟶ Lx^* K` (the composition
-isomorphism for `x ≫ h = x` and the counit), followed by `Rx_*` of the pullback
-`ψ_x : Lx^* K ≅ Lx^* Lh^* K --Lx^* ψ--> Lx^* K`. -/
+the pushforward along `x` of the point coefficient `ψ_x` (`AlgebraicGeometry.Etale.pointCoeff`)
+of the graph of `𝟙 T`. -/
 noncomputable def closedPieceCoeff {h : X ⟶ X} (hx : x ≫ h = x)
     {K : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
     (ψ : (L((h)^*[ModuleCat.{u + 1} Λ])).obj K ⟶ K) :
     (L((h)^*[ModuleCat.{u + 1} Λ])).obj (closedPiece Λ x K) ⟶ closedPiece Λ x K :=
-  ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) x).homEquiv _ _
-      ((leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) x h x hx.symm).inv.app _ ≫
-        (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) x).counit.app _)) ≫
-    (R((x)_*[ModuleCat.{u + 1} Λ])).map
-      ((leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) x h x hx.symm).hom.app K ≫
-        (L((x)^*[ModuleCat.{u + 1} Λ])).map ψ)
+  graphPushforwardCoeff ((Category.id_comp x).trans hx.symm) (pointCoeff hx ψ)
+
+/-- **The closed piece is a pushforward**: the closed piece coefficient `ψ_Z` is the pushforward
+along `x` of the point coefficient `ψ_x` of the graph of `𝟙 T`. -/
+lemma closedPieceCoeff_eq_graphPushforwardCoeff {h : X ⟶ X} (hx : x ≫ h = x)
+    {K : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
+    (ψ : (L((h)^*[ModuleCat.{u + 1} Λ])).obj K ⟶ K) (w : 𝟙 T ≫ x = x ≫ h) :
+    closedPieceCoeff hx ψ = graphPushforwardCoeff w (pointCoeff hx ψ) :=
+  rfl
 
 variable (x)
 
