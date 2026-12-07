@@ -70,12 +70,9 @@ composites: representing pairs compose along `W ⟶ 𝔸ⁿ_Y ⟶ Y`
 (`HasRepresentingPair.comp`), given an isomorphism `Rf_{!,•} ≅ Rf_{2!,•} ∘ Rf_{1!,•}` on
 constructible towers (`nonempty_compactSupport_comp_iso`), and the compactifications of the
 pieces exist by Nagata. For `p : 𝔸ⁿ_Y ⟶ Y` we induct on `n`, writing `𝔸ⁿ⁺¹_Y ≅ 𝔸¹_{𝔸ⁿ_Y}`
-(`AlgebraicGeometry.AffineSpace.succIso`); isomorphisms are étale. Three inputs remain open.
+(`AlgebraicGeometry.AffineSpace.succIso`); isomorphisms are étale. Composition of compact
+support is proved in `CoefficientTowerCompactSupportComposition`. Two inputs remain open.
 
-* `nonempty_compactSupport_comp_iso`: composition of compact support on constructible towers.
-  Each level is the finite composition isomorphism; on towers it is obtained by dominating the
-  two compactifications by a third one and using proper base change for towers, with
-  `SpTowerShriek.Laws.detects` to check that the comparison maps are isomorphisms.
 * `hasRepresentingPair_of_etale`: the pair `(e^* K, ε)` with `ε` the counit of the étale
   adjunction `e_! ⊣ e^*` on towers, after identifying `Re_{!,•}` with `e_!`.
 * `hasRepresentingPair_affineLine`: the pair `(p^* K(1)[2], ε)`. The trace of `ℙ¹_S` is a single

@@ -327,7 +327,8 @@ theorem nonempty_compactSupport_comp_iso (k : Type u) [Field k]
   have := hasCompactification_of_finiteType_over_field k c₁.Z c₂.Z (c₁.g ≫ c₂.i)
   let e₀ := HasCompactification.compactification (c₁.g ≫ c₂.i)
   let e := Compactification.inf e₀ e₀
-  have : IsSchemeTheoreticallyDominant e.i := Compactification.isSchemeTheoreticallyDominant_inf_i _ _
+  have : IsSchemeTheoreticallyDominant e.i :=
+    Compactification.isSchemeTheoreticallyDominant_inf_i _ _
   have : QuasiCompact e.i := e.quasiCompact_openImmersion inferInstance
   have sq : IsPullback e.i c₁.g e.g c₂.i :=
     (Compactification.isPullback_of_isProper_of_isSchemeTheoreticallyDominant e).flip
