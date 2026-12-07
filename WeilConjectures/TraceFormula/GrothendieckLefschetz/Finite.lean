@@ -6,7 +6,6 @@ Authors: Claude
 module
 
 public import WeilConjectures.AlgebraicGeometry.ClosedImmersionLiftReduced
-public import WeilConjectures.CategoryTheory.DerivedCategory.TraceFilteredAdditivity
 public import WeilConjectures.AlgebraicGeometry.FrobeniusTwistFixedPoints
 public import WeilConjectures.AlgebraicGeometry.GeometricFiberFrobenius
 public import WeilConjectures.Compactification.NagataCompactification
@@ -51,10 +50,7 @@ tr_Λ(F_{c,m} ∣ RΓ_c(X, K)) = ∑_{x̄} tr_Λ(F_{x̄,m} ∣ K_x̄).
   Frobenius correspondences, from its affine case
   `AlgebraicGeometry.Etale.frobeniusTraceFormulaHolds_of_isAffine` and the additivity of the
   global trace along an open subscheme and its closed complement
-  `AlgebraicGeometry.Etale.trace_frobeniusCompactOperator_eq_add`, itself obtained from filtered
-  additivity of the trace
-  (`DerivedCategory.trace_eq_trace_add_trace_of_shortExact_of_isPerfect`) and the filtered lift
-  `AlgebraicGeometry.Etale.exists_shortExact_frobeniusCompactOperator` (stated with `sorry`).
+  `AlgebraicGeometry.Etale.trace_frobeniusCompactOperator_eq_add` (stated with `sorry`).
 - `AlgebraicGeometry.Etale.frobeniusTraceFormulaHolds_of_isAffine`: the affine case, the trace
   formula in degree one for the model Frobenius `Φ_X^m` of the model `X₀ ×_k 𝔽_{q^m}`
   (`AlgebraicGeometry.Etale.traceFormulaHolds_of_isAffine`).
@@ -523,45 +519,6 @@ theorem frobeniusTraceFormulaHolds_of_isAffine [IsAffine X₀] [LocallyOfFiniteT
   refine (@H K.obj K.property (weilDatumIterate ψ m) hΓ hx').trans ?_
   rw [← finsum_comp_equiv (rationalPointFixedPointEquiv f m)]
 
-/-- **The compactly supported localization triangle is a two-step filtered object with
-endomorphism**: for a quasi-compact open immersion `j : U₀ ⟶ X₀` and a closed immersion
-`i : Z₀ ⟶ X₀` with complementary images, `K ∈ Dᵇctf(X, Λ)`, a Frobenius correspondence `ψ` on `K`
-and `m ≥ 1`, there are a short exact sequence `0 → C₁ → C₂ → C₃ → 0` of complexes of
-`Λ`-modules with an endomorphism `(v₁, v₂, v₃)` and isomorphisms
-`RΓ_c(U, K_{|U}) ≅ C₁`, `RΓ_c(X, K) ≅ C₂` and `RΓ_c(Z, K_{|Z}) ≅ C₃` in `D(Λ)` under which `vₖ`
-corresponds to the operator `T_{c_m}` of the restriction of `ψ` (of `ψ` itself for `k = 2`). -/
-theorem exists_shortExact_frobeniusCompactOperator [LocallyOfFiniteType f] [QuasiCompact f]
-    [IsSeparated f] {U₀ Z₀ : Scheme.{u}} (j : U₀ ⟶ X₀) (i : Z₀ ⟶ X₀) [IsOpenImmersion j]
-    [QuasiCompact j] [IsClosedImmersion i] (hji : IsCompl (Set.range j.base) (Set.range i.base))
-    [HasCompactification f.geometricFiberToAlgebraicClosure]
-    [HasCompactification (j ≫ f).geometricFiberToAlgebraicClosure]
-    [HasCompactification (i ≫ f).geometricFiberToAlgebraicClosure]
-    (K : DerivedCategoryFiniteTor (ModuleCat.{u + 1} Λ) f.geometricFiber)
-    (ψ : FrobeniusCorrespondence Λ f K) {m : ℕ} (hm : m ≠ 0) :
-    ∃ (S : ShortComplex (CochainComplex (ModuleCat.{u + 1} Λ) ℤ)) (_ : S.ShortExact)
-      (φ : S ⟶ S)
-      (e₁ : (compactlySupportedGlobalSections (ModuleCat.{u + 1} Λ)
-        (j ≫ f).geometricFiberToAlgebraicClosure).obj ((DerivedCategoryFiniteTor.ι _ _).obj
-          ((DerivedCategoryFiniteTor.leftDerivedUpperStar _ (Hom.geometricFiberMap j rfl)).obj
-            K)) ≅ _root_.DerivedCategory.Q.obj S.X₁)
-      (e₂ : (compactlySupportedGlobalSections (ModuleCat.{u + 1} Λ)
-        f.geometricFiberToAlgebraicClosure).obj ((DerivedCategoryFiniteTor.ι _ _).obj K) ≅
-          _root_.DerivedCategory.Q.obj S.X₂)
-      (e₃ : (compactlySupportedGlobalSections (ModuleCat.{u + 1} Λ)
-        (i ≫ f).geometricFiberToAlgebraicClosure).obj ((DerivedCategoryFiniteTor.ι _ _).obj
-          ((DerivedCategoryFiniteTor.leftDerivedUpperStar _ (Hom.geometricFiberMap i rfl)).obj
-            K)) ≅ _root_.DerivedCategory.Q.obj S.X₃),
-      frobeniusCompactOperator Λ (j ≫ f).geometricFiberFrobenius
-          (j ≫ f).geometricFiberFrobenius_comp_geometricFiberToAlgebraicClosure
-          (ψ.restrict f j) m ≫ e₁.hom = e₁.hom ≫ _root_.DerivedCategory.Q.map φ.τ₁ ∧
-      frobeniusCompactOperator Λ f.geometricFiberFrobenius
-          f.geometricFiberFrobenius_comp_geometricFiberToAlgebraicClosure ψ m ≫ e₂.hom =
-        e₂.hom ≫ _root_.DerivedCategory.Q.map φ.τ₂ ∧
-      frobeniusCompactOperator Λ (i ≫ f).geometricFiberFrobenius
-          (i ≫ f).geometricFiberFrobenius_comp_geometricFiberToAlgebraicClosure
-          (ψ.restrict f i) m ≫ e₃.hom = e₃.hom ≫ _root_.DerivedCategory.Q.map φ.τ₃ := by
-  sorry
-
 /-- **Additivity of the trace on compactly supported cohomology for an open subscheme and its
 closed complement**: for a quasi-compact open immersion `j : U₀ ⟶ X₀` and a closed immersion
 `i : Z₀ ⟶ X₀` with complementary images, `K ∈ Dᵇctf(X, Λ)`, a Frobenius correspondence `ψ` on `K`
@@ -594,18 +551,7 @@ theorem trace_frobeniusCompactOperator_eq_add [LocallyOfFiniteType f] [QuasiComp
         trace (frobeniusCompactOperator Λ (i ≫ f).geometricFiberFrobenius
           (i ≫ f).geometricFiberFrobenius_comp_geometricFiberToAlgebraicClosure
           (ψ.restrict f i) m) := by
-  obtain ⟨S, hS, φ, e₁, e₂, e₃, h₁, h₂, h₃⟩ :=
-    exists_shortExact_frobeniusCompactOperator f Λ j i hji K ψ hm
-  have hU : (_root_.DerivedCategory.Q.obj S.X₁).IsPerfect :=
-    (isPerfect_compactlySupportedGlobalSections Λ _ _
-      ((DerivedCategoryFiniteTor.leftDerivedUpperStar _ (Hom.geometricFiberMap j rfl)).obj
-        K).property).of_iso e₁
-  have hZ : (_root_.DerivedCategory.Q.obj S.X₃).IsPerfect :=
-    (isPerfect_compactlySupportedGlobalSections Λ _ _
-      ((DerivedCategoryFiniteTor.leftDerivedUpperStar _ (Hom.geometricFiberMap i rfl)).obj
-        K).property).of_iso e₃
-  exact _root_.DerivedCategory.trace_eq_trace_add_trace_of_shortExact_of_isPerfect S hS φ hU hZ
-    _ _ _ _ _ _ e₁ e₂ e₃ h₁ h₂ h₃
+  sorry
 
 /-- **Additivity of the trace formula for an open subscheme and its closed complement**: if
 `j : U₀ ⟶ X₀` is a quasi-compact open immersion and `i : Z₀ ⟶ X₀` a closed immersion with

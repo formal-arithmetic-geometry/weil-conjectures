@@ -6,8 +6,8 @@ Authors: Claude
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Projective
-public import Mathlib.RingTheory.Finiteness.Projective
 public import Mathlib.Algebra.Exact.Basic
+public import Mathlib.RingTheory.Finiteness.Projective
 
 /-!
 # Finite projective modules are summands of free modules of finite rank
@@ -37,7 +37,6 @@ lemma ModuleCat.exists_sum_comp_eq_id_of_projective {R : Type u} [CommRing R]
     simp [Finset.sum_apply, Pi.single_apply]
   rw [ModuleCat.hom_sum, LinearMap.sum_apply]
   exact (map_sum f _ _).symm.trans ((congrArg f hx).trans congr($hfg x))
-
 
 /-- A finitely generated projective module `M` has a complement `N` such that `M × N` is finite
 free; `N` may be taken to be zero if `M` is. -/
