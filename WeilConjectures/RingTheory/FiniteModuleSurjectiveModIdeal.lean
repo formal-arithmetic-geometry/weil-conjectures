@@ -39,9 +39,9 @@ theorem surjective_of_extendScalars_mod_ideal {R : Type u} [CommRing R]
     (M N : ModuleCat.{max u v} R) [Module.Finite R N] (f : M ⟶ N)
     (hf : Function.Surjective ((ModuleCat.extendScalars (Ideal.Quotient.mk I)).map f)) :
     Function.Surjective f := by
-  have hI : I ≤ (⊥ : Ideal R).jacobson := by
+  have hI : I ≤ Ring.jacobson R := by
     intro x hx
-    apply Ideal.mem_jacobson_bot.mpr
+    apply Ring.mem_jacobson_iff.mpr
     intro y
     simpa only [add_comm] using hunits ⟨x * y, I.mul_mem_right y hx⟩
   apply LinearMap.surjective_of_surjective_comp_mkQ f.hom I hI

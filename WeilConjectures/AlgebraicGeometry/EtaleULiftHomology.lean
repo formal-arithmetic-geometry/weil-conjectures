@@ -11,6 +11,8 @@ public import Mathlib.Algebra.Homology.ShortComplex.PreservesHomology
 public import Mathlib.CategoryTheory.Sites.Whiskering
 public import Mathlib.Algebra.Category.Grp.Ulift
 
+import Mathlib.Algebra.Category.Grp.Abelian
+import Mathlib.Algebra.Category.Grp.EpiMono
 import Mathlib.CategoryTheory.Abelian.Exact
 import Mathlib.CategoryTheory.Sites.EpiMono
 

@@ -78,12 +78,12 @@ theorem fgMap_apply_of_apply_eq {y : N} {x : M} (hx : u x = f • y) :
 
 theorem fgMap_comp_self : fgMap u hker hcoker hf hg ∘ₗ u = (f * g) • LinearMap.id := by
   ext m
-  rw [comp_apply, fgMap_apply_of_apply_eq hker hcoker hf hg (map_smul u f m), smul_apply,
+  rw [comp_apply, fgMap_apply_of_apply_eq hker hcoker hf hg (map_smul u f m), LinearMap.smul_apply,
     id_apply, smul_smul, mul_comm]
 
 theorem comp_fgMap : u ∘ₗ fgMap u hker hcoker hf hg = (f * g) • LinearMap.id := by
   ext y
-  rw [comp_apply, smul_apply, id_apply]
+  rw [comp_apply, LinearMap.smul_apply, id_apply]
   obtain ⟨x, hx⟩ := exists_apply_eq_smul_of_le_annihilator_coker hcoker hf y
   rw [fgMap_apply_of_apply_eq hker hcoker hf hg hx, map_smul, hx, smul_smul, mul_comm]
 
@@ -111,7 +111,7 @@ theorem mul_le_annihilator_ker_and_coker {v : P →ₗ[A] R}
     rintro ⟨p, hp⟩
     obtain ⟨k, hk, -⟩ := hv f hf g hg
     have h := congrArg (· p) hk
-    simp only [comp_apply, mem_ker.mp hp, map_zero, smul_apply, id_apply] at h
+    simp only [comp_apply, mem_ker.mp hp, map_zero, LinearMap.smul_apply, id_apply] at h
     ext
     simp [← h]
   · refine Submodule.mul_le.mpr fun f hf g hg => Module.mem_annihilator.mpr ?_
@@ -120,7 +120,7 @@ theorem mul_le_annihilator_ker_and_coker {v : P →ₗ[A] R}
     | H r =>
       obtain ⟨k, -, hk⟩ := hv f hf g hg
       have h := congrArg (· r) hk
-      simp only [comp_apply, smul_apply, id_apply] at h
+      simp only [comp_apply, LinearMap.smul_apply, id_apply] at h
       rw [← Submodule.Quotient.mk_smul, Submodule.Quotient.mk_eq_zero, ← h]
       exact mem_range_self v _
 

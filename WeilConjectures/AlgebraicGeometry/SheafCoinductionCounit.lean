@@ -285,6 +285,7 @@ private lemma coinductionEval_transpose
   refine (congrArg (fun z => z.app (op (Over.mk (𝟙 U.unop))) (1 : S.obj.obj U))
     (coinductionIso_hom_inv R S α H i F U.unop _)).trans ?_
   simp [coinductionCurry, coinductionCurryApp, PresheafOfModules.map_id]
+  rfl
 
 private lemma coinductionTranspose_eval
     {G : SheafOfModules.{u} A}

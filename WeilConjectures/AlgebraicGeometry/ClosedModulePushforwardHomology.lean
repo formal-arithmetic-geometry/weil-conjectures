@@ -9,6 +9,7 @@ module
 public import Mathlib.AlgebraicGeometry.Modules.Sheaf
 public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
 import Mathlib.Topology.Sheaves.Abelian
+import Mathlib.Algebra.Category.Grp.EpiMono
 import Mathlib.Algebra.Category.Grp.Zero
 import Mathlib.Topology.Sheaves.LocallySurjective
 import WeilConjectures.Mathlib.Algebra.Category.ModuleCat.Presheaf.Sheafification

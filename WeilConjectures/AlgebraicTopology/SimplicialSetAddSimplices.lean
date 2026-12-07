@@ -155,7 +155,7 @@ private theorem simplexChain_exists {S : SSet.{u}} (V : S.Subcomplex)
   let missing (A : S.Subcomplex) : Finset V.toSSet.N :=
     Finset.univ.filter (fun s ↦ s.simplex.val ∉ A.obj (op ⦋s.dim⦌))
   induction hm : (missing U).card using Nat.strong_induction_on generalizing U with
-  | h m ih =>
+  | ind m ih =>
     by_cases hEq : U = V
     · subst U
       exact simplexChain_refl V

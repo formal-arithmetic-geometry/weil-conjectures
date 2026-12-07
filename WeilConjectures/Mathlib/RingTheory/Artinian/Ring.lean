@@ -100,7 +100,7 @@ theorem IsAlgClosed.exists_pow_eq_of_finite {k A : Type*} [Field k] [IsAlgClosed
     AdjoinRoot.liftAlgHom (X ^ n - C (u : A)) (Algebra.ofId A B) w (by
       simp only [eval₂_sub, eval₂_X_pow, eval₂_C, hw, sub_eq_zero]
       rfl)
-  let l := Algebra.FormallySmooth.lift N (IsArtinianRing.isNilpotent_nilradical) g
+  let l := Algebra.FormallySmooth.lift N (IsArtinianRing.isNilpotent_nilradical _) g
   have hl : l (AdjoinRoot.root _) ^ n = u := by
     have h0 := AdjoinRoot.eval₂_root (X ^ n - C (u : A))
     rw [eval₂_sub, eval₂_X_pow, eval₂_C, ← AdjoinRoot.algebraMap_eq] at h0

@@ -102,11 +102,9 @@ private theorem map_stdIdeal :
       popescuAuxIdeal A ι k m f := by
   classical
   rw [stdIdeal, popescuAuxIdeal, Ideal.map_span, Set.image_union]
-  congr 1
-  apply congrArg₂ (· ∪ ·)
+  refine congrArg Ideal.span (congrArg₂ (fun s t : Set _ ↦ s ∪ t) ?_ ?_)
   · rw [← Set.range_comp]
-    congr 1
-    funext j
+    refine congrArg Set.range (funext fun j ↦ ?_)
     change polyEquiv.{u} A ι k m (stdIncl A ι k m (f j) - _) = _
     rw [map_sub, polyEquiv_incl, map_sum]
     congr 1

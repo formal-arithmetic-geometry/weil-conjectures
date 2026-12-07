@@ -74,6 +74,30 @@ private theorem internalHomOverEquivMap_injective {Y : Scheme.{u}} (U : Y.Opens)
   exact congrArg (fun t ↦ t.app W x) h
 
 set_option backward.isDefEq.respectTransparency false in
+/-- A morphism of underlying abelian presheaves between presheaves of modules is linear as soon
+as it is linear on the objects in the essential image of an essentially surjective functor. -/
+private theorem map_smul_of_essSurj {C D : Type*} [Category C] [Category D]
+    {R : Cᵒᵖ ⥤ RingCat} {M N : PresheafOfModules R} (t : M.presheaf ⟶ N.presheaf)
+    (G : D ⥤ Cᵒᵖ) [G.EssSurj]
+    (h : ∀ (W : D) (r : R.obj (G.obj W)) (m : M.obj (G.obj W)),
+      t.app (G.obj W) (r • m) = r • (show N.obj (G.obj W) from t.app (G.obj W) m))
+    (X : Cᵒᵖ) (r : R.obj X) (m : M.obj X) :
+    t.app X (r • m) = r • (show N.obj X from t.app X m) := by
+  let W := G.objPreimage X
+  let e := G.objObjPreimageIso X
+  have hinj : Function.Injective (N.presheaf.map e.inv) :=
+    ((ConcreteCategory.isIso_iff_bijective (N.presheaf.map e.inv)).1 (by
+      infer_instance)).1
+  apply hinj
+  have hn (x : M.obj X) : N.map e.inv (t.app X x) = t.app (G.obj W) (M.map e.inv x) :=
+    (ConcreteCategory.congr_hom (t.naturality e.inv) x).symm
+  exact (hn (r • m)).trans <|
+    (congrArg (fun x : M.obj (G.obj W) ↦ t.app (G.obj W) x) (M.map_smul e.inv r m)).trans <|
+    (h W (R.map e.inv r) (M.map e.inv m)).trans <|
+    (congrArg (fun x : N.obj (G.obj W) ↦ R.map e.inv r • x) (hn m).symm).trans <|
+    (N.map_smul e.inv r (t.app X m)).symm
+
+set_option backward.isDefEq.respectTransparency false in
 set_option backward.defeqAttrib.useBackward true in
 private theorem internalHomOverEquivMap_surjective {Y : Scheme.{u}} (U : Y.Opens)
     (A B : SheafOfModules.{u} (Y.ringCatSheaf.over U))
@@ -89,38 +113,19 @@ private theorem internalHomOverEquivMap_surjective {Y : Scheme.{u}} (U : Y.Opens
   let t : M.presheaf ⟶ N.presheaf := Q.preimage ((PresheafOfModules.toPresheaf _).map ψ)
   have ht := Q.map_preimage (X := M.presheaf) (Y := N.presheaf)
     ((PresheafOfModules.toPresheaf _).map ψ)
+  have hval (W : (Over V.unop)ᵒᵖ) (x : M.obj (H.op.obj W)) : t.app (H.op.obj W) x = ψ.app W x :=
+    ConcreteCategory.congr_hom (NatTrans.congr_app ht W) x
   have htlin (W : (Over V.unop)ᵒᵖ)
       (r : ((Y.toRingedSpace.sheaf.over U).obj.obj
         (Opposite.op (H.obj W.unop).left))) (m : M.obj (H.op.obj W)) :
       t.app (H.op.obj W) (r • m) = r • (show N.obj (H.op.obj W) from t.app (H.op.obj W) m) := by
-    have he := NatTrans.congr_app ht W
-    have hval (x : M.obj (H.op.obj W)) : t.app (H.op.obj W) x = ψ.app W x :=
-      ConcreteCategory.congr_hom he x
-    exact (hval (r • m)).trans ((ψ.app W).hom.map_smul r m |>.trans
-      (congrArg (fun x : N.obj (H.op.obj W) ↦ r • x) (hval m).symm))
-  refine ⟨PresheafOfModules.homMk t ?_, ?_⟩
-  · intro W r m
-    let W' := H.op.objPreimage W
-    let e := H.op.objObjPreimageIso W
-    let S := (Over.forget (U.overEquivalence.inverse.obj V.unop)).op ⋙
-      (Y.toRingedSpace.sheaf.over U).obj
-    have hinj : Function.Injective (N.presheaf.map e.inv) :=
-      ((ConcreteCategory.isIso_iff_bijective (N.presheaf.map e.inv)).1 (by
-        infer_instance)).1
-    apply hinj
-    have hn (x : M.obj W) : N.map e.inv (t.app W x) =
-        t.app (H.op.obj W') (M.map e.inv x) :=
-      (ConcreteCategory.congr_hom (t.naturality e.inv) x).symm
-    exact (hn (r • m)).trans <|
-      (congrArg (fun x : M.obj (H.op.obj W') ↦ t.app (H.op.obj W') x)
-        (M.map_smul e.inv r m)).trans <|
-      (htlin W' (S.map e.inv r) (M.map e.inv m)).trans <|
-      (congrArg (fun x : N.obj (H.op.obj W') ↦ S.map e.inv r • x) (hn m).symm).trans <|
-      (N.map_smul e.inv r (t.app W m)).symm
-  · apply PresheafOfModules.hom_ext
-    intro W
-    ext x
-    exact ConcreteCategory.congr_hom (NatTrans.congr_app ht W) x
+    exact (hval W (r • m)).trans ((ψ.app W).hom.map_smul r m |>.trans
+      (congrArg (fun x : N.obj (H.op.obj W) ↦ r • x) (hval W m).symm))
+  refine ⟨PresheafOfModules.homMk t (map_smul_of_essSurj t H.op htlin), ?_⟩
+  apply PresheafOfModules.hom_ext
+  intro W
+  ext x
+  exact hval W x
 
 /-- The equivalence from the over-open site to the open subscheme preserves internal
 Hom, naturally in both module arguments (Stacks, Tag 08DL). -/
@@ -152,7 +157,7 @@ theorem internalHom_overEquiv {Y : Scheme.{u}} (U : Y.Opens) :
         (F.obj A) (F.obj B)) ep
     have he : es.hom = internalHomOverEquivMap U A B := rfl
     rw [← he]
-    infer_instance
+    exact es.isIso_hom
   let e := fun A B ↦ asIso (internalHomOverEquivMap U A B)
   refine ⟨e, ?_⟩
   intro A A' B B' f g

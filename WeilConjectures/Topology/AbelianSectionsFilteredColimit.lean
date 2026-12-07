@@ -8,6 +8,7 @@ module
 
 public import Mathlib.Topology.Sheaves.Abelian
 public import Mathlib.Topology.Compactness.Compact
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
 import Mathlib.CategoryTheory.Limits.ConcreteCategory.Basic
 import Mathlib.Topology.Sheaves.SheafCondition.UniqueGluing
 

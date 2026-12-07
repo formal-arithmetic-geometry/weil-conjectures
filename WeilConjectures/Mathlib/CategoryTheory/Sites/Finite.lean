@@ -23,7 +23,7 @@ instance : (Precoverage.finite C).IsStableUnderSup where
   sup_mem_coverings hR hS := hR.union hS
 
 def Precoverage.singleton (C : Type*) [Category* C] : Precoverage C where
-  coverings X R := ∃ (Y : C) (f : Y ⟶ X), R = .singleton f
+  coverings X := {R | ∃ (Y : C) (f : Y ⟶ X), R = .singleton f}
 
 @[simp, grind .]
 lemma Precoverage.singleton_mem_singleton {X Y : C} (f : Y ⟶ X) :

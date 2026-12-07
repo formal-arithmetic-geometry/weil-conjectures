@@ -152,7 +152,7 @@ theorem bijective_pullbackStalkMap (M : S.Modules) :
           (pushforwardSkyscraperIso g t I rfl).hom)) := by
     ext k : 1
     rw [Function.comp_apply, ← comp_pullbackStalkLinearMap_eq, pullbackStalkMap,
-      LinearMap.liftBaseChange_comp]
+      LinearMap.comp_liftBaseChange]
   rw [this]
   refine (LinearEquiv.bijective _).comp ((Equiv.bijective _).comp ?_)
   have hpost : Function.Bijective

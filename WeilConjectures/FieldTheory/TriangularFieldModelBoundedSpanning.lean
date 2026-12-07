@@ -153,7 +153,7 @@ private theorem triangularFieldModel_bounded_mul
   have stable : ∀ (n : ℕ) (i : Fin m), i.val = n → ∀ z ∈ S, z * y i ∈ S := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro i hin z hz
       have lower (j : Fin m) (hji : j.val < i.val) (z : Q) (hz : z ∈ S) :
           z * y j ∈ S := ih j.val (by omega) j rfl z hz

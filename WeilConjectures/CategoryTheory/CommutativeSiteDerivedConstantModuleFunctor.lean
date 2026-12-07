@@ -117,8 +117,8 @@ theorem commutativeSiteConstantModuleFunctor_exact (R : Type (max u v)) [CommRin
       (P ⋙ PresheafOfModules.sheafification (realizationRingUnit J R)) :=
     comp_preservesFiniteColimits _ _
   refine ⟨?_, inferInstance, inferInstance⟩
-  apply leftExactFunctor_le_additiveFunctor _ _
-  rw [leftExactFunctor_iff]
+  apply preservesFiniteLimits_le_additiveFunctor _ _
+  rw [ObjectProperty.preservesFiniteLimits_iff]
   infer_instance
 
 /-- Additivity supplied by exact constant realization.

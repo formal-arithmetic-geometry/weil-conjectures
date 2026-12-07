@@ -67,7 +67,7 @@ theorem exists_mul_eq_of_isUnit_det_submatrix (A : Matrix m n R) {ρ : ℕ} (e�
       ext (a | a) (b | b) <;> rfl
     rw [hN', det_fromBlocks₁₁, Matrix.det_unique (n := Fin 1)] at hN
     have h2 := ((isUnit_det_of_invertible B).mul_right_eq_zero).1 hN
-    rw [sub_apply, sub_eq_zero, invOf_eq_nonsing_inv] at h2
+    rw [Matrix.sub_apply, sub_eq_zero, invOf_eq_nonsing_inv] at h2
     refine h2.trans ?_
     simp only [Matrix.mul_apply, Matrix.submatrix_apply, id]
   · rw [← Matrix.mul_assoc, one_submatrix_id_mul]

@@ -79,7 +79,7 @@ theorem exists_finitePurelyInseparable_separablyGenerated
         Algebra.IsSeparablyGenerated l' L' := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro l L hl hL alL hfgL s hs hfin hn
       by_cases hsep : Field.finInsepDegree (IntermediateField.adjoin l (s : Set L)) L = 1
       · have hseparable : Algebra.IsSeparable (IntermediateField.adjoin l (s : Set L)) L :=

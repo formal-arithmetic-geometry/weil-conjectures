@@ -106,7 +106,7 @@ theorem frobeniusAlgEquivOfAlgebraic_apply_eq_self_iff {x : L} :
   refine ⟨fun hx ↦ ?_, fun ⟨a, ha⟩ ↦ ha ▸ AlgEquiv.commutes _ a⟩
   have hq : 1 < Fintype.card K := Fintype.one_lt_card
   set f : Polynomial L := Polynomial.X ^ Fintype.card K - Polynomial.X
-  have hf : f ≠ 0 := X_pow_card_sub_X_ne_zero L hq
+  have hf : f ≠ 0 := Polynomial.X_pow_sub_X_ne_zero hq
   have hroot {y : L} : y ∈ f.roots.toFinset ↔ y ^ Fintype.card K = y := by
     simp [f, Polynomial.mem_roots hf, sub_eq_zero]
   have himage : Finset.univ.image (algebraMap K L) = f.roots.toFinset := by
@@ -116,7 +116,7 @@ theorem frobeniusAlgEquivOfAlgebraic_apply_eq_self_iff {x : L} :
     · rw [Finset.card_image_of_injective _ (algebraMap K L).injective, Finset.card_univ]
       calc f.roots.toFinset.card ≤ Multiset.card f.roots := Multiset.toFinset_card_le _
         _ ≤ f.natDegree := Polynomial.card_roots' f
-        _ = Fintype.card K := FiniteField.X_pow_card_sub_X_natDegree_eq L hq
+        _ = Fintype.card K := Polynomial.natDegree_X_pow_sub_X hq
   have hx' : x ∈ f.roots.toFinset := hroot.mpr hx
   rw [← himage] at hx'
   obtain ⟨a, -, rfl⟩ := Finset.mem_image.mp hx'
@@ -174,7 +174,7 @@ theorem X_pow_card_sub_X_eq_prod : (X ^ Fintype.card k - X : k[X]) = ∏ c, (X -
   have hq := Fintype.one_lt_card (α := k)
   rw [← prod_multiset_X_sub_C_of_monic_of_roots_card_eq
     (monic_X_pow_sub (by rw [degree_X]; exact_mod_cast hq))
-    (by rw [roots_X_pow_card_sub_X, X_pow_card_sub_X_natDegree_eq k hq]; rfl),
+    (by rw [roots_X_pow_card_sub_X, Polynomial.natDegree_X_pow_sub_X hq]; rfl),
     roots_X_pow_card_sub_X]
   rfl
 

@@ -52,7 +52,8 @@ theorem hasEigenvalue_map_pow {W : Type*} [AddCommGroup W] [Module K W] {f : Mod
   refine Module.End.hasEigenvalue_of_hasEigenvector (x := ⨂ₜ[K] _ : Fin n, v) ⟨?_, ?_⟩
   · rw [Module.End.mem_eigenspace_iff, map_tprod]
     simp only [hv.apply_eq_smul]
-    rw [MultilinearMap.map_smul_univ, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+    rw [MultilinearMap.map_smul_univ, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
+      RingHom.id_apply]
   · exact tprod_ne_zero fun _ ↦ hv.2
 
 end PiTensorProduct

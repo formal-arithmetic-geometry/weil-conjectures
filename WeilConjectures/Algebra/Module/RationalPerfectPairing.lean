@@ -84,7 +84,7 @@ theorem smul_eq_zero_of_pairing_eq_zero (Pm : E →ₗ[R] F →ₗ[R] M) (hPm : 
     (hx : ∀ b, Pm x (σ b) = 0) : r • x = 0 := by
   refine hPm (LinearMap.ext fun y ↦ ?_)
   obtain ⟨b, hb⟩ := hσ y
-  rw [map_smul, smul_apply, ← map_smul, ← hb, hx, map_zero, zero_apply]
+  rw [map_smul, LinearMap.smul_apply, ← map_smul, ← hb, hx, map_zero, LinearMap.zero_apply]
 
 /-- **Reduction of the left kernel.** Let `P : A × B ⟶ R` reduce, along `ρ : A ⟶ E`,
 `σ : B ⟶ F` and `φ : R ⟶ M`, to a pairing `Pₘ : E × F ⟶ M` with injective left adjoint. If
@@ -97,7 +97,7 @@ theorem exists_pow_smul_eq_of_pairing (P : A →ₗ[R] B →ₗ[R] R) (Pm : E �
   refine hker _ ?_
   rw [map_smul]
   exact smul_eq_zero_of_pairing_eq_zero Pm hPm hrange fun b ↦ by
-    rw [hcompat, ha, zero_apply, map_zero]
+    rw [hcompat, ha, LinearMap.zero_apply, map_zero]
 
 /-- The kernel of `ρ` is `ϖᵐ A` when `A --ϖᵐ--> A --ρ--> E` is exact (the first part of the
 Bockstein sequence). -/
@@ -132,7 +132,7 @@ theorem apply_eq_zero_of_mem_torsion (P : A →ₗ[R] B →ₗ[R] R) {a : A}
   ext b
   have hra' : r • a = 0 := hra
   have h : r * P a b = 0 := by
-    rw [← smul_eq_mul, ← smul_apply, ← map_smul, hra', map_zero, zero_apply]
+    rw [← smul_eq_mul, ← LinearMap.smul_apply, ← map_smul, hra', map_zero, LinearMap.zero_apply]
   exact (mul_eq_zero.1 h).resolve_left (nonZeroDivisors.ne_zero hr)
 
 /-- **Torsion left kernel.** Let `P : A × B ⟶ R` be a pairing over a Noetherian domain, with
@@ -269,15 +269,15 @@ theorem injective_of_span_eq_top [Module.Finite R A] [Module.Finite R B] (ι : A
       have hy := apply_eq_zero_of_mem_torsion P.flip (hdecB y)
       have hPy : P x y = ∑ j, bB.repr (TB.mkQ y) j * P x (b j) := by
         have := congr($hy x)
-        simp only [map_sub, map_sum, map_smul, flip_apply, sub_apply, LinearMap.sum_apply,
-          smul_apply, zero_apply, sub_eq_zero] at this
+        simp only [map_sub, map_sum, map_smul, flip_apply, LinearMap.sub_apply, LinearMap.sum_apply,
+          LinearMap.smul_apply, LinearMap.zero_apply, sub_eq_zero] at this
         simpa [smul_eq_mul] using this
-      rw [hPy, zero_apply]
+      rw [hPy, LinearMap.zero_apply]
       refine Finset.sum_eq_zero fun j _ ↦ ?_
       have hj := congr_fun hc j
       simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply] at hj
       have : P x (b j) = 0 := by
-        simp only [x, map_sum, map_smul, LinearMap.sum_apply, smul_apply, smul_eq_mul]
+        simp only [x, map_sum, map_smul, LinearMap.sum_apply, LinearMap.smul_apply, smul_eq_mul]
         exact hj
       rw [this, mul_zero]
     have hx0 : TA.mkQ x = 0 := by
@@ -312,8 +312,8 @@ theorem injective_of_span_eq_top [Module.Finite R A] [Module.Finite R B] (ι : A
     refine funext (Fintype.linearIndependent_iff.1 hrowsK c ?_)
     ext j
     have := congr($((LinearMap.mem_ker).1 hv) (κ (b j)))
-    simp only [map_sum, map_smul, LinearMap.sum_apply, smul_apply, hQ, zero_apply,
-      smul_eq_mul] at this
+    simp only [map_sum, map_smul, LinearMap.sum_apply, LinearMap.smul_apply, hQ,
+      LinearMap.zero_apply, smul_eq_mul] at this
     simpa [Finset.sum_apply, Function.comp] using this
   simp [hc]
 

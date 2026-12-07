@@ -74,7 +74,7 @@ theorem mem_iff_pow_card_pow_finrank_eq (E : IntermediateField k Ω) [FiniteDime
     rw [hQ] at this
     exact congrArg Subtype.val this
   · have h1 : 1 < Q := Nat.one_lt_pow finrank_pos.ne' Fintype.one_lt_card
-    have hne : (X ^ Q - X : Ω[X]) ≠ 0 := FiniteField.X_pow_card_sub_X_ne_zero Ω h1
+    have hne : (X ^ Q - X : Ω[X]) ≠ 0 := X_pow_sub_X_ne_zero h1
     let T := (X ^ Q - X : Ω[X]).roots.toFinset
     have hT {y : Ω} : y ∈ T ↔ y ^ Q = y := by
       simp [T, mem_roots hne, sub_eq_zero]
@@ -89,7 +89,7 @@ theorem mem_iff_pow_card_pow_finrank_eq (E : IntermediateField k Ω) [FiniteDime
     have hcard : T.card ≤ S.card := by
       rw [Finset.card_map, Finset.card_univ, hQ]
       exact (Multiset.toFinset_card_le _).trans
-        ((card_roots' _).trans (FiniteField.X_pow_card_sub_X_natDegree_eq Ω h1).le)
+        ((card_roots' _).trans (natDegree_X_pow_sub_X h1).le)
     have hxT : x ∈ T := hT.2 hx
     rw [← Finset.eq_of_subset_of_card_le hS hcard] at hxT
     simpa [S] using hxT

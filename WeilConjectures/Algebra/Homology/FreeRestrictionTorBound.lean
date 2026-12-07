@@ -17,6 +17,7 @@ import Mathlib.Algebra.Category.ModuleCat.AB
 import Mathlib.Algebra.Homology.HomologicalComplexLimits
 import Mathlib.Algebra.Homology.ShortComplex.FunctorEquivalence
 import Mathlib.Algebra.Category.ModuleCat.Products
+import Mathlib.CategoryTheory.Abelian.FunctorCategory
 
 /-! # Tor bounds for restricted free modules
 

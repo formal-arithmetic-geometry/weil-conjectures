@@ -51,7 +51,6 @@ lemma sheafToPresheafCompWhiskeringRightIsoSheafCompose_hom_app (P : Sheaf J A) 
   simp only [sheafToPresheafCompWhiskeringRightIsoSheafCompose,
     sheafToPresheafCompWhiskeringRightCompPresheafToSheafIso] at this ⊢
   simp
-  rfl
 
 /-- The tensor map `μ` of the lax monoidal postcomposition `G_*` of sheaves, read on underlying
 presheaves after `μ` of the lax monoidal functor `sheafToPresheaf`, is the postcomposition with

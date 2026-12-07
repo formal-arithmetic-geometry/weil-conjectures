@@ -37,7 +37,6 @@ private theorem fraction_tensor_domain
     apply IsScalarTower.of_algebraMap_eq'
     ext x
     simp [f, RingHom.algebraMap_toAlgebra]
-    rfl
   have hloc : IsLocalization
       ((nonZeroDivisors B).map (Algebra.TensorProduct.includeRight (R := K) (A := E)))
       (E ⊗[K] L) := by

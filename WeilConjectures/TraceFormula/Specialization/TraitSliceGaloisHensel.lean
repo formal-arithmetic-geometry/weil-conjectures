@@ -60,7 +60,7 @@ theorem IsAdicComplete.exists_isRoot_sub_mem {R : Type*} [CommRing R] (I : Ideal
     exact (ih.eval f).trans h₁
   have hf'c : ∀ n, IsUnit (f'.eval (c n)) := by
     intro n
-    have := isLocalHom_of_le_jacobson_bot I (IsAdicComplete.le_jacobson_bot I)
+    have := isLocalHom_of_le_jacobson (IsAdicComplete.le_jacobson I)
     apply IsUnit.of_map (Ideal.Quotient.mk I)
     convert! h₂ using 1
     exact SModEq.def.mp ((hc_mod n).eval _)
@@ -181,7 +181,7 @@ theorem Polynomial.exists_isRoot_powerSeries_of_sq_mul_X_dvd {k : Type*} [Field 
   obtain ⟨G, hG⟩ := hdvd
   have hc2 : c ^ 2 ≠ 0 := pow_ne_zero 2 hc
   have hG0 : G.coeff 0 = 0 := by
-    have := congr(coeff $hG 0)
+    have := congr(($hG).coeff 0)
     rw [coeff_sub, coeff_sub, coeff_C_zero, coeff_C_mul_X, hT, taylor_coeff_zero, coeff_C_mul]
       at this
     have h' : c ^ 2 * G.coeff 0 = 0 := by
@@ -189,7 +189,7 @@ theorem Polynomial.exists_isRoot_powerSeries_of_sq_mul_X_dvd {k : Type*} [Field 
       simp
     exact (mul_eq_zero.mp h').resolve_left hc2
   have hG1 : G.coeff 1 = 0 := by
-    have := congr(coeff $hG 1)
+    have := congr(($hG).coeff 1)
     rw [coeff_sub, coeff_sub, coeff_C, coeff_C_mul_X, hT, taylor_coeff_one, coeff_C_mul,
       ← hc_def] at this
     have h' : c ^ 2 * G.coeff 1 = 0 := by

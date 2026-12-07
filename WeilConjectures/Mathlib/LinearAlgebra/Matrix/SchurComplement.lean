@@ -80,7 +80,7 @@ lemma schur_eq_zero_of_rank_le (f : T → R →+* K) (hf : ∀ x, (∀ t, f t x 
   have hdet : (B.map (f t)).det ≠ 0 := (isUnit_det_of_invertible _).ne_zero
   have h2 := (mul_eq_zero.1 hN).resolve_left hdet
   refine Eq.trans ?_ h2
-  simp only [sub_apply, map_sub, Matrix.mul_apply, map_sum, map_mul, Matrix.submatrix_apply,
+  simp only [Matrix.sub_apply, map_sub, Matrix.mul_apply, map_sum, map_mul, Matrix.submatrix_apply,
     Matrix.map_apply, id]
   rfl
 

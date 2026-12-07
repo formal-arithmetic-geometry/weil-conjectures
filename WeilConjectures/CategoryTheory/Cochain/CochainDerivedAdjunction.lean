@@ -187,8 +187,8 @@ theorem exists_cochainDerivedAdjunction
     exact hh
   let WA := HomotopyCategory.quasiIso A (.up ℤ)
   let WB := HomotopyCategory.quasiIso B (.up ℤ)
-  let P' : Set (HomotopyCategory A (.up ℤ)) := fun X ↦
-    ∃ K : CochainComplex A ℤ, P K ∧ q.obj K = X
+  let P' : Set (HomotopyCategory A (.up ℤ)) := {X |
+    ∃ K : CochainComplex A ℤ, P K ∧ q.obj K = X}
   have hres' : ∀ X : HomotopyCategory A (.up ℤ),
       ∃ (Y : HomotopyCategory A (.up ℤ)) (s : Y ⟶ X), Y ∈ P' ∧ WA s := by
     intro X

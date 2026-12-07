@@ -23,7 +23,8 @@ variable {M R : Type*} [Group M] [Ring R] [MulSemiringAction M R] {P : Ideal R}
 itself. -/
 lemma conj_mem_inertia {σ h : M} (hσ : σ ∈ MulAction.stabilizer M P) (hh : h ∈ P.inertia M) :
     σ * h * σ⁻¹ ∈ P.inertia M :=
-  AddSubgroup.coe_mem_inertia.2 (Subgroup.Normal.conj_mem inferInstance
+  AddSubgroup.coe_mem_inertia.2 (Subgroup.Normal.conj_mem
+    (H := P.inertia (MulAction.stabilizer M P))
     ⟨h, inertia_le_stabilizer P hh⟩ (AddSubgroup.coe_mem_inertia.1 hh) ⟨σ, hσ⟩)
 
 end Ideal

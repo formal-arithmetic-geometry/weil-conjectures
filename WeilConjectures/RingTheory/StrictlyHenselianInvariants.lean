@@ -125,7 +125,7 @@ theorem henselianLocalRing_subring [HenselianLocalRing A]
     have hfix : a ∈ FixedPoints.subring A G := fun g ↦ by
       have hfA : g • fA = fA := by
         ext n
-        simp only [fA, coeff_smul, coeff_map, Subring.subtype_apply]
+        simp only [fA, AddMonoidAlgebra.coeff_smul_apply, coeff_map, Subring.subtype_apply]
         exact (f.coeff n).2 g
       have hroot : fA.IsRoot (g • a) := by
         rw [IsRoot, ← hfA, smul_eval_smul, ha.eq_zero, smul_zero]
@@ -193,7 +193,7 @@ theorem isStrictlyHenselianLocalRing_subring [IsStrictlyHenselianLocalRing A]
     have hfix : b ∈ S := fun g ↦ by
       have hfA : g • PA = PA := by
         ext n
-        simp only [PA, coeff_smul, coeff_map, Subring.subtype_apply]
+        simp only [PA, AddMonoidAlgebra.coeff_smul_apply, coeff_map, Subring.subtype_apply]
         exact (P.coeff n).2 g
       have hroot : PA.IsRoot (g • b) := by
         rw [IsRoot, ← hfA, smul_eval_smul, hb.eq_zero, smul_zero]

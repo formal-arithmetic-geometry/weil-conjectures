@@ -60,10 +60,10 @@ theorem eq_of_coeff_zero_eq_one_of_roots_eq {K : Type*} [Field K] [IsAlgClosed K
     rw [hm, h]
     exact C_leadingCoeff_mul_prod_multiset_X_sub_C (splits_iff_card_roots.1 (IsAlgClosed.splits Q))
   have hPc : P.leadingCoeff * m.coeff 0 = 1 := by
-    have h1 := congrArg (fun p => Polynomial.coeff p 0) hPm
+    have h1 := congrArg (fun p : K[X] => p.coeff 0) hPm
     simpa [hP] using h1
   have hQc : Q.leadingCoeff * m.coeff 0 = 1 := by
-    have h1 := congrArg (fun p => Polynomial.coeff p 0) hQm
+    have h1 := congrArg (fun p : K[X] => p.coeff 0) hQm
     simpa [hQ] using h1
   have hm0 : m.coeff 0 ≠ 0 := by
     intro h0

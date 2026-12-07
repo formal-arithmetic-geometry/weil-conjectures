@@ -156,8 +156,8 @@ theorem exists_leftDerived_adjunction
   let WA := HomotopyCategory.quasiIso A (.up ℤ)
   let WB := HomotopyCategory.quasiIso B (.up ℤ)
   let F := E.mapHomotopyCategory (.up ℤ) ⋙ DerivedCategory.Qh (C := B)
-  let Q : Set (HomotopyCategory A (.up ℤ)) := fun X ↦
-    ∃ Y : CochainComplex A ℤ, P Y ∧ (HomotopyCategory.quotient A (.up ℤ)).obj Y = X
+  let Q : Set (HomotopyCategory A (.up ℤ)) := {X |
+    ∃ Y : CochainComplex A ℤ, P Y ∧ (HomotopyCategory.quotient A (.up ℤ)).obj Y = X}
   have hres' : ∀ X : HomotopyCategory A (.up ℤ),
       ∃ (Y : HomotopyCategory A (.up ℤ)) (s : Y ⟶ X), Y ∈ Q ∧ WA s := by
     intro X

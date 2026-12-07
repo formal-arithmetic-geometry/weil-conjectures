@@ -48,7 +48,9 @@ theorem cech_sheaf_restrict_exact_positive
   let x := (kernel.ι (K.sc (p + 1)).g).app W y
   have hx : (K.sc (p + 1)).g.app W x = 0 := by
     have h := congrArg (fun f ↦ f.app W y) (kernel.condition (K.sc (p + 1)).g)
-    simpa [x, Scheme.Modules.Hom.comp_app, ConcreteCategory.comp_apply] using h
+    simp only [Scheme.Modules.Hom.comp_app, ConcreteCategory.comp_apply,
+      Scheme.Modules.Hom.zero_app] at h
+    exact h
   obtain ⟨z, hz⟩ := cech_sheaf_restrict_positive_section_boundary U F D e hd i p W x hx
   change (cokernel.π (K.sc (p + 1)).f).app W x = 0
   rw [← hz]

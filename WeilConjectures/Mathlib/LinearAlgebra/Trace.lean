@@ -75,8 +75,8 @@ theorem trace_eq_trace_add_trace_of_exact [Module.Free R M] [Module.Finite R M] 
   have hid : f ∘ₗ r + s ∘ₗ g = LinearMap.id := by
     rw [hef, heg]
     ext x
-    simp only [add_apply, coe_comp, LinearEquiv.coe_coe, Function.comp_apply, coe_inl, coe_fst,
-      coe_inr, coe_snd, id_coe, id_eq, r, s]
+    simp only [LinearMap.add_apply, coe_comp, LinearEquiv.coe_coe, Function.comp_apply, coe_inl,
+      coe_fst, coe_inr, coe_snd, id_coe, id_eq, r, s]
     rw [← map_add, Prod.fst_add_snd, LinearEquiv.symm_apply_apply]
   calc trace R N φN = trace R N ((φN ∘ₗ f) ∘ₗ r) + trace R N ((φN ∘ₗ s) ∘ₗ g) := by
         rw [← map_add, comp_assoc, comp_assoc, ← comp_add, hid, comp_id]

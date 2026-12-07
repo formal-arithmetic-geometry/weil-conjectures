@@ -109,7 +109,7 @@ theorem eq_zero_of_algebraMap_mul_eq_zero [IsDomain R] (hx : x ≠ 0)
     intro n
     rw [← Ideal.Quotient.eq_zero_iff_mem]
     apply hy
-    have := congrArg (coeff · n) h2
+    have := congrArg (·.coeff n) h2
     simpa [coeff_mul_C, mul_comm] using this
   rw [Ideal.map_span, Set.image_singleton, Ideal.mem_span_singleton'] at hq'
   obtain ⟨q', rfl⟩ := hq'

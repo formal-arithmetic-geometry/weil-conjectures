@@ -167,7 +167,15 @@ theorem tensor_homology_pairing {k : Type u} [CommRing k]
           (show (ComplexShape.up ℤ).Rel q (q + 1) from rfl)]
       have ha : A.iCycles p ((A.sc p).toCycles x) = A.d r p x :=
         congrArg (fun f ↦ f x) (A.sc p).toCycles_i
-      simp [curriedTensor, hb, I, ha]
+      simp only [curriedTensor, ComplexShape.ε₁_def, one_smul, ComplexShape.ε₂_def,
+        ComplexShape.ε_up_ℤ, ModuleCat.hom_add, ModuleCat.hom_comp, ModuleCat.hom_smul,
+        LinearMap.add_apply, LinearMap.coe_comp, Function.comp_apply,
+        ModuleCat.MonoidalCategory.whiskerRight_apply, LinearMap.smul_apply,
+        ModuleCat.MonoidalCategory.whiskerLeft_apply, hb, TensorProduct.tmul_zero, map_zero,
+        smul_zero, add_zero, shortComplexFunctor_obj_X₁,
+        ModuleCat.MonoidalCategory.tensorHom_tmul, I]
+      congr 2
+      exact ha.symm
     have heq : t (((A.sc p).toCycles x) ⊗ₜ[k] b) = T.toCycles (n - 1) n w := by
       apply (ModuleCat.mono_iff_injective (T.iCycles n)).mp inferInstance
       have ht' := congrArg (fun f ↦ f (((A.sc p).toCycles x) ⊗ₜ[k] b)) ht
@@ -205,7 +213,15 @@ theorem tensor_homology_pairing {k : Type u} [CommRing k]
           (show (ComplexShape.up ℤ).Rel r q from hr) n hpq]
       have hb : B.iCycles q ((B.sc q).toCycles y) = B.d r q y :=
         congrArg (fun f ↦ f y) (B.sc q).toCycles_i
-      simp [curriedTensor, ha, I, hb, ε]
+      simp only [curriedTensor, ComplexShape.ε₁_def, one_smul, ComplexShape.ε₂_def,
+        ComplexShape.ε_up_ℤ, ModuleCat.hom_add, ModuleCat.hom_comp, ModuleCat.hom_smul,
+        LinearMap.add_apply, LinearMap.coe_comp, Function.comp_apply,
+        ModuleCat.MonoidalCategory.whiskerRight_apply, ha, TensorProduct.zero_tmul, map_zero,
+        LinearMap.smul_apply, ModuleCat.MonoidalCategory.whiskerLeft_apply, zero_add,
+        shortComplexFunctor_obj_X₁, ModuleCat.MonoidalCategory.tensorHom_tmul,
+        smul_left_cancel_iff, ε, I]
+      congr 2
+      exact hb.symm
     have heq : ε • t (a ⊗ₜ[k] ((B.sc q).toCycles y)) = T.toCycles (n - 1) n w := by
       apply (ModuleCat.mono_iff_injective (T.iCycles n)).mp inferInstance
       have ht' := congrArg (fun f ↦ f (a ⊗ₜ[k] ((B.sc q).toCycles y))) ht

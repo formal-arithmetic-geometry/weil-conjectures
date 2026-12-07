@@ -147,7 +147,7 @@ theorem jacobiZariski_left_injective_of_regularSequence
     change Extension.Cotangent.map j
       ((Extension.Cotangent.map i).liftBaseChange C x.val) =
         (Extension.Cotangent.map f).liftBaseChange C x.val
-    rw [← LinearMap.comp_apply, LinearMap.liftBaseChange_comp,
+    rw [← LinearMap.comp_apply, LinearMap.comp_liftBaseChange,
       ← Extension.Cotangent.map_comp]
     have H : (Extension.Cotangent.map (j.comp i)).liftBaseChange C -
         (Extension.Cotangent.map f).liftBaseChange C =

@@ -236,7 +236,7 @@ private theorem weak_quot_of_pow {R : Type u} [CommRing R]
     apply (isWeaklyRegular_iff A rs).mpr
     intro i hi
     induction i using Nat.strong_induction_on with
-    | h i ih =>
+    | ind i ih =>
       have hA : IsWeaklyRegular A (rs.take i) := by
         constructor
         intro j hj

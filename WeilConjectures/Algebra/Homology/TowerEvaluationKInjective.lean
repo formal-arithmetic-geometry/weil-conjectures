@@ -48,8 +48,8 @@ theorem tower_evaluation_isKInjective
     exact preservesFiniteLimits_of_natIso e.symm
   have : PreservesFiniteLimits G := ⟨fun J _ _ ↦
     preservesLimitsOfShape_of_evaluation G J (fun m ↦ inferInstance)⟩
-  have : G.Additive := leftExactFunctor_le_additiveFunctor A (ℕᵒᵖ ⥤ A) G
-    (by rw [leftExactFunctor_iff]; infer_instance)
+  have : G.Additive := preservesFiniteLimits_le_additiveFunctor A (ℕᵒᵖ ⥤ A) G
+    (by rw [ObjectProperty.preservesFiniteLimits_iff]; infer_instance)
   have : G.IsLeftAdjoint := (evaluationAdjunctionRight A n).isLeftAdjoint
   have : (evaluationLeftAdjoint A n).PreservesHomology := inferInstanceAs G.PreservesHomology
   have := (evaluationAdjunctionRight A n).preservesKInjectiveComplexes

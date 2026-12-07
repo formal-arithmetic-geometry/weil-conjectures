@@ -57,7 +57,7 @@ theorem LinearMap.trace_eq_add_of_exact {k M₁ M₂ M₃ : Type*} [Field k]
   have hsplit : i ∘ₗ r + s ∘ₗ q = LinearMap.id := by
     ext x
     obtain ⟨y, hy⟩ := (hex (x - s (q x))).1 (by simp [hqs])
-    have : r x = y := by simp only [r, comp_apply, sub_apply, id_apply]; rw [← hy, hr₀i]
+    have : r x = y := by rw [← hr₀i y, hy]; rfl
     simp [this, hy]
   calc trace k M₂ g₂ = trace k M₂ (g₂ ∘ₗ (i ∘ₗ r + s ∘ₗ q)) := by rw [hsplit, comp_id]
     _ = trace k M₂ ((g₂ ∘ₗ i) ∘ₗ r) + trace k M₂ ((g₂ ∘ₗ s) ∘ₗ q) := by
@@ -78,13 +78,13 @@ def IsFinitePotent (φ : Module.End k V) : Prop :=
 
 lemma pow_apply_comm (φ : Module.End k V) (n : ℕ) (x : V) :
     (φ ^ n) (φ x) = φ ((φ ^ n) x) := by
-  rw [← mul_apply, ← mul_apply, ← pow_succ, ← pow_succ']
+  rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← pow_succ, ← pow_succ']
 
 lemma range_pow_le_of_le (φ : Module.End k V) {m n : ℕ} (h : n ≤ m) :
     range (φ ^ m) ≤ range (φ ^ n) := by
   rintro _ ⟨y, rfl⟩
   refine ⟨(φ ^ (m - n)) y, ?_⟩
-  rw [← mul_apply, ← pow_add, Nat.add_sub_cancel' h]
+  rw [← mul_apply_eq_comp, ← pow_add, Nat.add_sub_cancel' h]
 
 lemma mapsTo_range_pow (φ : Module.End k V) (n : ℕ) :
     ∀ x ∈ range (φ ^ n), φ x ∈ range (φ ^ n) := by
@@ -95,7 +95,8 @@ lemma coe_restrict_pow (φ : Module.End k V) {U : Submodule k V} (h : ∀ x ∈ 
     (n : ℕ) (x : U) : (((φ.restrict h) ^ n) x : V) = (φ ^ n) x := by
   induction n with
   | zero => simp
-  | succ n ih => rw [pow_succ', mul_apply, coe_restrict_apply, ih, pow_succ', mul_apply]
+  | succ n ih =>
+    rw [pow_succ', mul_apply_eq_comp, coe_restrict_apply, ih, pow_succ', mul_apply_eq_comp]
 
 open Classical in
 /-- Tate's trace of a finite-potent endomorphism: the trace of `φ` on `φ ^ n (V)` for the least
@@ -127,7 +128,8 @@ lemma trace_restrict_eq_of_le {φ : Module.End k V} {R U : Submodule k V} (hRU :
     | zero => intro y; rfl
     | succ n ih =>
       intro y
-      rw [pow_succ', mul_apply, ih, mkQ_apply, mapQ_apply, ← mkQ_apply, pow_succ', mul_apply]
+      rw [pow_succ', mul_apply_eq_comp, ih, mkQ_apply, mapQ_apply, ← mkQ_apply,
+        pow_succ', mul_apply_eq_comp]
   have hnil : IsNilpotent (R'.mapQ R' g hR') := by
     refine ⟨m, ?_⟩
     ext y
@@ -261,7 +263,7 @@ lemma pow_succ_comp (a : V →ₗ[k] V₂) (b : V₂ →ₗ[k] V) (n : ℕ) (x :
     (((a ∘ₗ b : Module.End k V₂)) ^ (n + 1)) x = a (((b ∘ₗ a : Module.End k V) ^ n) (b x)) := by
   induction n with
   | zero => simp
-  | succ n ih => rw [pow_succ', mul_apply, ih, pow_succ' (b ∘ₗ a), mul_apply]; rfl
+  | succ n ih => rw [pow_succ', mul_apply_eq_comp, ih, pow_succ' (b ∘ₗ a), mul_apply_eq_comp]; rfl
 
 /-- `Tr (b ∘ a) = Tr (a ∘ b)` when `b ∘ a` is finite-potent. -/
 theorem tateTrace_comp_comm (a : V →ₗ[k] V₂) (b : V₂ →ₗ[k] V)
@@ -292,7 +294,8 @@ lemma pow_comp_eq_comp_pow {V₁ : Type*} [AddCommGroup V₁] [Module k V₁] {i
     (φ ^ n) (i x) = i ((φ₁ ^ n) x) := by
   induction n with
   | zero => simp
-  | succ n ih => rw [pow_succ', mul_apply, ih, pow_succ', mul_apply, ← comp_apply, h, comp_apply]
+  | succ n ih =>
+    rw [pow_succ', mul_apply_eq_comp, ih, pow_succ', mul_apply_eq_comp, ← comp_apply, h, comp_apply]
 
 /-- **(T1)** Additivity of Tate's trace in a short exact sequence `0 → V₁ → V → V₃ → 0` of
 spaces with compatible endomorphisms, `φ` finite-potent. -/

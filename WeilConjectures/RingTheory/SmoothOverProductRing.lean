@@ -45,6 +45,7 @@ theorem smooth_over_product_ring
   let : Algebra (R₁ × R₂) A₂ := (φ₂.comp (RingHom.snd R₁ R₂)).toAlgebra
   let : IsScalarTower (R₁ × R₂) R₁ A₁ := IsScalarTower.of_algebraMap_eq' rfl
   let : IsScalarTower (R₁ × R₂) R₂ A₂ := IsScalarTower.of_algebraMap_eq' rfl
+  have : Etale (R₁ × R₂) R₂ := Etale.of_isLocalizationAway (0, 1)
   let : Smooth (R₁ × R₂) A₁ := Smooth.comp (R₁ × R₂) R₁ A₁
   let : Smooth (R₁ × R₂) A₂ := Smooth.comp (R₁ × R₂) R₂ A₂
   exact Smooth.prod (R₁ × R₂) A₁ A₂

@@ -49,7 +49,7 @@ theorem henselianRing_quotient_maximalIdeal
   let : Nontrivial ((A ⧸ I) ⧸ (maximalIdeal A).map π) :=
     Ideal.Quotient.nontrivial_iff.mpr (hmax ▸ (maximalIdeal.isMaximal (A ⧸ I)).ne_top)
   refine ⟨?_, ?_⟩
-  · rw [hmax, jacobson_eq_maximalIdeal ⊥ bot_ne_top]
+  · rw [hmax, ringJacobson_eq_maximalIdeal]
   · intro f hf b hb hu
     obtain ⟨g, rfl, -, hg⟩ := Polynomial.lifts_and_natDegree_eq_and_monic
       (Polynomial.map_surjective π Ideal.Quotient.mk_surjective f) hf

@@ -32,7 +32,7 @@ theorem pow_card_eq_self_iff_mem_range {E L : Type*} [Field E] [Fintype E] [Fiel
   refine ⟨fun hx ↦ ?_, fun ⟨a, ha⟩ ↦ by rw [← ha, ← map_pow, pow_card]⟩
   have hq : 1 < Fintype.card E := Fintype.one_lt_card
   set f : Polynomial L := Polynomial.X ^ Fintype.card E - Polynomial.X
-  have hf : f ≠ 0 := X_pow_card_sub_X_ne_zero L hq
+  have hf : f ≠ 0 := Polynomial.X_pow_sub_X_ne_zero hq
   have hroot {y : L} : y ∈ f.roots.toFinset ↔ y ^ Fintype.card E = y := by
     simp [f, Polynomial.mem_roots hf, sub_eq_zero]
   have himage : Finset.univ.image ι = f.roots.toFinset := by
@@ -42,7 +42,7 @@ theorem pow_card_eq_self_iff_mem_range {E L : Type*} [Field E] [Fintype E] [Fiel
     · rw [Finset.card_image_of_injective _ ι.injective, Finset.card_univ]
       calc f.roots.toFinset.card ≤ Multiset.card f.roots := Multiset.toFinset_card_le _
         _ ≤ f.natDegree := Polynomial.card_roots' f
-        _ = Fintype.card E := X_pow_card_sub_X_natDegree_eq L hq
+        _ = Fintype.card E := Polynomial.natDegree_X_pow_sub_X hq
   have hx' : x ∈ f.roots.toFinset := hroot.mpr hx
   rw [← himage] at hx'
   obtain ⟨a, -, rfl⟩ := Finset.mem_image.mp hx'
