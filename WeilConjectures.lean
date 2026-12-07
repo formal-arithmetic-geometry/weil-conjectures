@@ -21233,6 +21233,7 @@ public import WeilConjectures.SixFunctors.Etale.Derived.CupProductCoherence
 public import WeilConjectures.SixFunctors.Etale.Derived.CupProductWeil
 public import WeilConjectures.SixFunctors.Etale.Derived.DerivedComplete
 public import WeilConjectures.SixFunctors.Etale.Derived.DerivedEtaleLowerShriekAdjunctionEq
+public import WeilConjectures.SixFunctors.Etale.Derived.DerivedTensorBraidingSymmetry
 public import WeilConjectures.SixFunctors.Etale.Derived.DiagonalSectionRestriction
 public import WeilConjectures.SixFunctors.Etale.Derived.DirectImageAmplitude
 public import WeilConjectures.SixFunctors.Etale.Derived.DirectImageCohomologicalDimension
@@ -25843,6 +25844,7 @@ public import WeilConjectures.TraceFormula.GrothendieckLefschetz.LocalTerm
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.Point
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointCount
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClass
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClassBaseChange
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClassCoefficient
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClassIntegrand
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClassKunneth

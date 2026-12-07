@@ -54,7 +54,8 @@ lemma CategoryTheory.comp_eq_of_baseChange_section {C D : Type*} [Category* C] [
   have n₄ := c₁.inv.naturality u
   simp only [Functor.id_map, Functor.comp_map] at n₁ n₂ n₃ n₄
   simp only [Iso.trans_inv, Iso.trans_hom, NatTrans.comp_app, Functor.map_comp, Category.assoc]
-  rw [n₁, Iso.hom_inv_id_app_assoc, ← n₂, ← reassoc_of% n₃, ← Rp.map_comp_assoc (c₁.inv.app K), ← n₄]
+  rw [n₁, Iso.hom_inv_id_app_assoc, ← n₂, ← reassoc_of% n₃,
+    ← Rp.map_comp_assoc (c₁.inv.app K), ← n₄]
   simp only [Functor.map_comp, Category.assoc]
 
 namespace AlgebraicGeometry.Etale
@@ -133,13 +134,15 @@ lemma derivedUpperStarLowerStarAdjunction_unit_app_leftDerivedUpperStar_inv {S P
               e.hom_inv_id.symm).hom.app K) := by
   have hu := derivedUpperStarLowerStarAdjunction_unit_app_comp_of_iso Λ e
     ((L((e.inv)^*[ModuleCat.{u + 1} Λ])).obj K)
-  rw [← cancel_mono ((rightDerivedLowerStarIsoLeftDerivedUpperStarInv (ModuleCat.{u + 1} Λ) e).hom.app
+  rw [← cancel_mono
+      ((rightDerivedLowerStarIsoLeftDerivedUpperStarInv (ModuleCat.{u + 1} Λ) e).hom.app
       ((L((e.hom)^*[ModuleCat.{u + 1} Λ])).obj ((L((e.inv)^*[ModuleCat.{u + 1} Λ])).obj K)) ≫
     (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) e.inv e.hom (𝟙 P) (by simp)).inv.app
       ((L((e.inv)^*[ModuleCat.{u + 1} Λ])).obj K) ≫
     (leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) P).hom.app
       ((L((e.inv)^*[ModuleCat.{u + 1} Λ])).obj K)), hu, Category.assoc]
-  erw [(rightDerivedLowerStarIsoLeftDerivedUpperStarInv (ModuleCat.{u + 1} Λ) e).hom.naturality_assoc]
+  erw [(rightDerivedLowerStarIsoLeftDerivedUpperStarInv (ModuleCat.{u + 1} Λ)
+    e).hom.naturality_assoc]
   rw [Iso.inv_hom_id_app_assoc]
   exact (leftDerivedUpperStarComp_zigzag Λ e.hom e.inv e.hom_inv_id.symm e.inv_hom_id.symm K).symm
 
@@ -206,7 +209,8 @@ lemma rightDerivedUpperShriekIsoOfEq_hom_app_comp_rightAdjointUniq {X : Scheme.{
         ((rightDerivedUpperShriekAdjunction Λ f').rightAdjointUniq
           (Adjunction.id.ofNatIsoLeft z.symm)).hom.app K =
       ((rightDerivedUpperShriekAdjunction Λ f).rightAdjointUniq
-          (Adjunction.id.ofNatIsoLeft (rightDerivedLowerShriekCongrIso Λ e ≪≫ z).symm)).hom.app K := by
+          (Adjunction.id.ofNatIsoLeft
+            (rightDerivedLowerShriekCongrIso Λ e ≪≫ z).symm)).hom.app K := by
   subst e
   have h : rightDerivedLowerShriekCongrIso Λ (rfl : f = f) ≪≫ z = z := by
     ext
@@ -252,7 +256,8 @@ lemma rightDerivedLowerShriekBaseChangeMap_app_leftDerivedUpperStar_inv
       ((L((𝟙 S)^*[ModuleCat.{u + 1} Λ])).map
           ((R(p)_![ModuleCat.{u + 1} Λ]).map
               ((rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) e.hom ≪≫
-                rightDerivedLowerStarIsoLeftDerivedUpperStarInv (ModuleCat.{u + 1} Λ) e).inv.app K) ≫
+                rightDerivedLowerStarIsoLeftDerivedUpperStarInv (ModuleCat.{u + 1} Λ)
+                  e).inv.app K) ≫
             (rightDerivedLowerShriekCompIso Λ e.hom p).inv.app K ≫
             (rightDerivedLowerShriekCongrIso Λ hp ≪≫
               rightDerivedLowerShriekIdIso (ModuleCat.{u + 1} Λ) S).hom.app K) ≫
@@ -276,7 +281,8 @@ lemma rightDerivedLowerShriekBaseChangeMap_app_leftDerivedUpperStar_inv
     (Rp := R(p)_![ModuleCat.{u + 1} Λ]) (Rex := R(e.hom)_![ModuleCat.{u + 1} Λ])
     (Res := R((e.hom)_*[ModuleCat.{u + 1} Λ])) (Linv := L((e.inv)^*[ModuleCat.{u + 1} Λ]))
     (Le := L((e.hom)^*[ModuleCat.{u + 1} Λ])) (leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) S)
-    (rightDerivedLowerShriekIdIso (ModuleCat.{u + 1} Λ) S) (rightDerivedLowerShriekCompIso Λ e.hom p)
+    (rightDerivedLowerShriekIdIso (ModuleCat.{u + 1} Λ) S)
+    (rightDerivedLowerShriekCompIso Λ e.hom p)
     (rightDerivedLowerShriekCongrIso Λ hp)
     (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) e.hom)
     (rightDerivedLowerStarIsoLeftDerivedUpperStarInv (ModuleCat.{u + 1} Λ) e) K u _ hEx
