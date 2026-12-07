@@ -9,6 +9,7 @@ module
 public import WeilConjectures.AlgebraicGeometry.FlatBaseChangeMapSectionsDefs
 public import Mathlib.AlgebraicGeometry.Morphisms.QuasiSeparated
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
+public import WeilConjectures.AlgebraicGeometry.Cohomology.FlatCohomologyComparison
 import WeilConjectures.AlgebraicGeometry.Cohomology.FlatCohomologySeparated
 import WeilConjectures.AlgebraicGeometry.Cohomology.FlatCohomologyGluing
 import WeilConjectures.Mathlib.AlgebraicGeometry.Modules.Tilde
@@ -34,7 +35,11 @@ attribute [local instance] Scheme.Modules.enoughInjectives
 
 -- Stacks 02KH, qcqs paragraph: the Mayer–Vietoris alternative.
 -- Quantifying over open immersions makes the induction invariant under open-chart models.
-private theorem flatCohomologyBaseChange_bijective
+/-- **Flat base change for cohomology over an affine base.** For a quasi-compact
+quasi-separated scheme `X` over `Spec R` and a flat `R`-algebra `B`, the canonical comparison
+`B ⊗_R Hᵠ(X, M) ⟶ Hᵠ(X_B, M_B)` is bijective for every quasi-coherent `M`
+(Stacks, Tag 02KH). -/
+theorem Scheme.Modules.H.baseChange_bijective_of_flat
     {R B : Type u} [CommRing R] [CommRing B] [Algebra R B] [Module.Flat R B]
     {X : Scheme.{u}} [CompactSpace X] [QuasiSeparatedSpace X]
     (f : X ⟶ Spec (.of R)) (M : X.Modules) [M.IsQuasicoherent] (q : ℕ) :
@@ -129,7 +134,7 @@ theorem Scheme.Modules.flatBaseChangeResolutionBeta_isIso
     have : IsAffine V.toScheme := hV
     have : QuasiSeparatedSpace (f ⁻¹ᵁ V).toScheme :=
       quasiSeparatedSpace_of_quasiSeparated (f ∣_ V)
-    have hb := flatCohomologyBaseChange_bijective
+    have hb := Scheme.Modules.H.baseChange_bijective_of_flat
       (B := Γ(S', W.1)) (f.resLE V (f ⁻¹ᵁ V) le_rfl ≫ V.toSpecΓ)
       ((Scheme.Modules.pullback (f ⁻¹ᵁ V).ι).obj F) p
     have hb' := (Scheme.Modules.flatBaseChangeResolutionBeta_affine_bijective_iff

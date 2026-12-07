@@ -11,6 +11,7 @@ public import WeilConjectures.AlgebraicGeometry.DiagonalTrace.DiagonalRlimPullba
 public import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Completed.DiagonalCompletedTargetConePullback
 import all WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Local.DiagonalLocalChernPullbackData
 import all WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Local.DiagonalLocalChernRootPullback
+import WeilConjectures.AlgebraicGeometry.DiagonalCoefficients.Completed.DiagonalCompletedSourceConePullback
 
 /-! # The derived limit of the diagonal characterization under inverse image
 
@@ -287,7 +288,11 @@ theorem diagonalSourceCone_pullback
           (s₀.hom ≫ limit.π (E.E.obj (diagonalIntegralSource Y)) (op n)) ≫ σ.app (op n) =
       (diagonalCompletedRestriction l (diagonalSurface Y')).map cs.hom ≫ s₀'.hom ≫
         limit.π (E'.E.obj (diagonalIntegralSource Y')) (op n) := by
-  sorry
+  -- The invertibility of `l` is not needed for the source cone.
+  have _ := hY
+  have _ := hY'
+  exact diagonalSourceCone_pullback_of_realization l g E E' s₀ s₀' hs₀ hs₀' eP eW eP' eW' s s' hs
+    hs' data cs hcs σ hσ n
 
 /-- The inverse image along `baseW g` of the limit cone of the root tower `H` on `W`, read through
 the normalized completed Tate-line comparison `cl` and the normalized tower comparison `ρ`, is the
