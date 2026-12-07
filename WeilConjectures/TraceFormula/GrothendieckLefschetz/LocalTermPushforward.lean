@@ -63,12 +63,6 @@ lemma rightDerivedLowerShriekCongrIso_eq_eqToIso {X Y : Scheme.{u}} {f f' : X �
   subst h
   rfl
 
-/-- The dualizing complexes along equal structure morphisms agree. -/
-lemma dualizingComplex_congr {F S : Scheme.{u}} {aF aF' : F ⟶ S} [HasCompactification aF]
-    [HasCompactification aF'] (e : aF = aF') : dualizingComplex Λ aF = dualizingComplex Λ aF' := by
-  subst e
-  rfl
-
 /-- **Associativity of the dualizing isomorphisms**: for `e : T ⟶ B`, `g : B ⟶ F` and
 `a_F : F ⟶ S`, the isomorphism `Re^! Rg^! ω_F ≅ Re^! ω_B ≅ ω_T` is
 `Re^! Rg^! ω_F ≅ R(e ≫ g)^! ω_F ≅ ω_T`, the conjugate of the composition isomorphism of the
@@ -82,7 +76,7 @@ lemma rightDerivedUpperShriekDualizingComplexIso_inv_comp {T B F S : Scheme.{u}}
         (rightDerivedLowerShriekCompIso Λ e (g ≫ aF))).inv ≫
       (R(e)^![Λ]).map (rightDerivedUpperShriekDualizingComplexIso Λ g aF
         (rightDerivedLowerShriekCompIso Λ g aF)).inv =
-      eqToHom (dualizingComplex_congr (Category.assoc e g aF)).symm ≫
+      eqToHom (dualizingComplex_congr (Λ := Λ) (Category.assoc e g aF)).symm ≫
         (rightDerivedUpperShriekDualizingComplexIso Λ (e ≫ g) aF
           (rightDerivedLowerShriekCompIso Λ (e ≫ g) aF)).inv ≫
         (conjugateIsoEquiv (rightDerivedUpperShriekAdjunction Λ (e ≫ g))
@@ -123,7 +117,7 @@ variable {F S : Scheme.{u}}
 morphisms. -/
 noncomputable def ofEq {aF aF' : F ⟶ S} [HasCompactification aF] [HasCompactification aF']
     (e : aF = aF') (α : BorelMooreSection Λ aF) : BorelMooreSection Λ aF' :=
-  α ≫ eqToHom (dualizingComplex_congr e)
+  α ≫ eqToHom (dualizingComplex_congr (Λ := Λ) e)
 
 /-- The transport along `rfl` is the identity. -/
 @[simp]
@@ -195,7 +189,7 @@ theorem pushforward_comp [QuasiCompact aF] (e : T ⟶ B) (g : B ⟶ F) [IsProper
     (rightDerivedUpperShriekDualizingComplexIso Λ g aF (rightDerivedLowerShriekCompIso Λ g aF))
     (rightDerivedUpperShriekDualizingComplexIso Λ (e ≫ g) aF
       (rightDerivedLowerShriekCompIso Λ (e ≫ g) aF) ≪≫
-        eqToIso (dualizingComplex_congr (Category.assoc e g aF)))
+        eqToIso (dualizingComplex_congr (Λ := Λ) (Category.assoc e g aF)))
     (lowerShriekComp_dualizingComplexComp_counit_aux _ _ _ _ _ _ _
       (by
         rw [rightDerivedUpperShriekDualizingComplexIso_inv_comp, Iso.trans_inv, eqToIso.inv]

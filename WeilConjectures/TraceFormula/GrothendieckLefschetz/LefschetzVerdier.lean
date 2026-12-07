@@ -274,7 +274,7 @@ theorem traceClass_graph_eq_add [HasInvertibleExponent Λ (Spec (.of Ω))] {h : 
   sorry
 
 /-- **Open–closed additivity of the local term at a fixed rational point**: in the situation of
-`traceClass_graph_eq_add`, with `Ω` algebraically closed, for an open and closed subscheme
+`traceClass_graph_eq_add`, with `Ω` separably closed, for an open and closed subscheme
 `j : B ⟶ Fix(h)` of the fixed scheme of the graph correspondence `(𝟙, h)`, proper over `Ω`, the
 local term of `ψ` along `B` is the sum of the local terms of the open piece coefficient `ψ_U` and
 of the closed piece coefficient `ψ_Z`:
@@ -282,7 +282,7 @@ of the closed piece coefficient `ψ_Z`:
 LT_B(ψ) = LT_B(ψ_U) + LT_B(ψ_Z).
 ```
 -/
-theorem localTerm_traceClass_graph_eq_add [IsAlgClosed Ω]
+theorem localTerm_traceClass_graph_eq_add [IsSepClosed Ω]
     [HasInvertibleExponent Λ (Spec (.of Ω))] {h : X ⟶ X}
     (hK : constructibleFiniteTor (ModuleCat.{u + 1} Λ) X.left K)
     (ψ : (L((h.left)^*[ModuleCat.{u + 1} Λ])).obj K ⟶ K) (x : RationalPoint X) (hx : x ≫ h = x)
