@@ -15,6 +15,8 @@ A functor `F` which preserves homology commutes with the homology functors of co
 complexes (`Functor.mapHomologicalComplexHomologyIso`). We show that these isomorphisms are
 compatible with the shift sequence structure on the homology functors, i.e. with the
 isomorphisms `(K⟦n⟧).homology a ≅ K.homology a'` for `n + a = a'`.
+We also show that acyclicity of cochain complexes is stable under shifts
+(`HomologicalComplex.Acyclic.shift`).
 -/
 
 @[expose] public section
@@ -80,3 +82,14 @@ lemma mapHomologicalComplexHomologyIso_hom_app_shiftIso (n a a' : ℤ) (h : n + 
   rfl
 
 end CategoryTheory.Functor
+
+namespace HomologicalComplex
+
+/-- Acyclicity of cochain complexes is stable under shifts. -/
+theorem Acyclic.shift {C : Type*} [Category* C] [Abelian C]
+    {K : CochainComplex C ℤ} (hK : K.Acyclic) (n : ℤ) : (K⟦n⟧).Acyclic := fun i ↦ by
+  rw [exactAt_iff_isZero_homology]
+  exact (((homologyFunctor C (.up ℤ) 0).shiftIso n i _ rfl).app K).isZero_iff.2
+    (hK (n + i)).isZero_homology
+
+end HomologicalComplex
