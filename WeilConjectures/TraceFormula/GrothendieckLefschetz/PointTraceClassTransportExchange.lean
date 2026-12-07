@@ -7,7 +7,8 @@ module
 
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClassZigzag
 public import WeilConjectures.CategoryTheory.NatIso.HomApp
-import WeilConjectures.Tactic.ExactByKernel
+public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekDerivedHomIsoOfIso
+import WeilConjectures.Tactic.ExactModProofs
 
 /-!
 # The exchange of `Rδ^!` with internal homs on the point
@@ -77,10 +78,11 @@ section Point
 variable {Λ : Type (u + 1)} [CommRing Λ] [Finite Λ] {Ω : Type u} [Field Ω]
   {K : _root_.DerivedCategory (Sheaf (𝔰).smallEtaleTopology (ModuleCat.{u + 1} Λ))}
 
-variable [HasInvertibleExponent Λ 𝔰]
-
 /-- The isomorphism `Rδ^! RHom(Lp₂^* K, Rp₁^! K) ≅ RHom(Lδ^* Lp₂^* K, Rδ^! Rp₁^! K)` is
-compatible, through `Rδ^! ≅ Lδ^*` and the monoidal structure of `Lδ^*`, with the evaluations. -/
+compatible, through `Rδ^! ≅ Lδ^*` and the monoidal structure of `Lδ^*`, with the evaluation maps:
+`Lδ^*` of the evaluation of `RHom(A, B)` corresponds to the evaluation of
+`RHom(Lδ^* A, Rδ^! B)`, for `A = Lp₂^* K` and `B = Rp₁^! K`. This is the case `g = δ` of
+`AlgebraicGeometry.Etale.rightDerivedUpperShriekDerivedHomIso_inv_comp_counit_of_isProper`. -/
 lemma pointDiagonal_derivedHomIso_inv_comp_counit :
     (𝔏δ).obj 𝔄 ◁ ((rightDerivedUpperShriekDerivedHomIso Λ δ𝔰 𝔄 𝔅).inv ≫
         (pointDiagonalUpperShriekIso Λ Ω).hom.app 𝔥) ≫ μ (𝔏δ) 𝔄 𝔥 ≫
@@ -91,7 +93,15 @@ lemma pointDiagonal_derivedHomIso_inv_comp_counit :
       (𝔏δ).obj 𝔄 ⊗ (RHom(𝔰)[ModuleCat.{u + 1} Λ].obj (op ((𝔏δ).obj 𝔄))).obj
         ((R(δ𝔰)^![Λ]).obj 𝔅) ⟶ _) ≫
       (pointDiagonalUpperShriekIso Λ Ω).hom.app 𝔅 := by
-  sorry
+  have h := rightDerivedUpperShriekDerivedHomIso_inv_comp_counit_of_isProper (Λ := Λ)
+    (P := pullback (𝟙 𝔰) (𝟙 𝔰)) δ𝔰 (pointDiagonalUpperShriekIso Λ Ω) ?_ 𝔄 𝔅
+  · simp only [Iso.hom_app_eq_homApp] at h ⊢
+    exact_mod_proofs h
+  · intro X
+    have hu :=
+      unit_app_comp_rightDerivedUpperShriekIsoOfIso_hom_app_comp_counit_app Λ (asIso δ𝔰) X
+    simp only [Iso.hom_app_eq_homApp] at hu ⊢
+    exact_mod_proofs hu
 
 end Point
 
