@@ -52,4 +52,37 @@ lemma whiskerLeft_unit_braiding_monoidalProjection (N : C) :
   simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
   exact left_unitality_hom F N
 
+/-- The projection map at the unit, for a functor `S ≅ G` and a projection map
+`PF_Z : S Z ⊗ N ⟶ S (Z ⊗ F N)` of `S` which `S ≅ G` carries to the projection map of `G`. -/
+lemma whiskerLeft_unit_braiding_projection {S : D ⥤ C} (ι : S ≅ G) (N : C)
+    (PF : ∀ Z : D, S.obj Z ⊗ N ⟶ S.obj (Z ⊗ F.obj N))
+    (hPF : ∀ Z, PF Z ≫ ι.hom.app _ = ι.hom.app Z ▷ N ≫ adj.monoidalProjection Z N) :
+    N ◁ (adj.unit.app (𝟙_ C) ≫ ι.inv.app (F.obj (𝟙_ C))) ≫
+        (β_ N (S.obj (F.obj (𝟙_ C)))).hom ≫ PF (F.obj (𝟙_ C)) ≫
+        S.map ((β_ (F.obj N) (F.obj (𝟙_ C))).inv ≫ F.obj N ◁ η F ≫ (ρ_ (F.obj N)).hom) =
+      (ρ_ N).hom ≫ adj.unit.app N ≫ ι.inv.app (F.obj N) := by
+  rw [← cancel_mono (ι.hom.app (F.obj N))]
+  simp only [Category.assoc, Iso.inv_hom_id_app, Category.comp_id, Functor.comp_obj]
+  rw [ι.hom.naturality, reassoc_of% (hPF (F.obj (𝟙_ C))),
+    ← whiskerLeft_unit_braiding_monoidalProjection adj N, whiskerLeft_comp, Category.assoc]
+  congr 1
+  rw [← BraidedCategory.braiding_naturality_right_assoc, ← whiskerLeft_comp_assoc,
+    Iso.inv_hom_id_app, whiskerLeft_id, Category.id_comp]
+
+/-- The projection map at the unit, for the projection isomorphism
+`S ⋙ (- ⊗ N) ≅ (- ⊗ F N) ⋙ S` of a functor `S ≅ G` read through the braidings, in the
+bifunctorial form `curriedTensor`. -/
+lemma map_unit_comp_projectionIso_hom_app {S : D ⥤ C} (ι : S ≅ G) (N : C)
+    (PF : S ⋙ (curriedTensor C).flip.obj N ≅ (curriedTensor D).flip.obj (F.obj N) ⋙ S)
+    (hPF : ∀ Z, PF.hom.app Z ≫ ι.hom.app (((curriedTensor D).obj Z).obj (F.obj N)) =
+      ι.hom.app Z ▷ N ≫ adj.monoidalProjection Z N) :
+    ((curriedTensor C).obj N).map (adj.unit.app (𝟙_ C) ≫ ι.inv.app (F.obj (𝟙_ C))) ≫
+        (Functor.isoWhiskerLeft S ((BraidedCategory.curriedBraidingNatIso C).app N) ≪≫ PF ≪≫
+          Functor.isoWhiskerRight ((BraidedCategory.curriedBraidingNatIso D).app (F.obj N)).symm
+            S).hom.app (F.obj (𝟙_ C)) ≫
+        S.map (((curriedTensor D).obj (F.obj N)).map (η F) ≫ (ρ_ (F.obj N)).hom) =
+      (ρ_ N).hom ≫ adj.unit.app N ≫ ι.inv.app (F.obj N) := by
+  rw [← whiskerLeft_unit_braiding_projection adj ι N (fun Z ↦ PF.hom.app Z) hPF]
+  simp
+
 end CategoryTheory.Adjunction
