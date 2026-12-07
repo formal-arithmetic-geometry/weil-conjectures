@@ -14451,6 +14451,7 @@ public import WeilConjectures.CategoryTheory.Adjunction.PullbackOfComp
 public import WeilConjectures.CategoryTheory.Adjunction.PushHomComp
 public import WeilConjectures.CategoryTheory.Adjunction.RestrictEssImage
 public import WeilConjectures.CategoryTheory.Adjunction.RightAdjointUniqCompId
+public import WeilConjectures.CategoryTheory.Adjunction.RightAdjointUniqHomEquiv
 public import WeilConjectures.CategoryTheory.Adjunction.RingAdjunctPreservesOperations
 public import WeilConjectures.CategoryTheory.Adjunction.RingCoadjunctPreservesOperations
 public import WeilConjectures.CategoryTheory.Adjunction.RingHomEquivCore
@@ -15808,6 +15809,7 @@ public import WeilConjectures.CategoryTheory.Monoidal.KFlatEquivalence
 public import WeilConjectures.CategoryTheory.Monoidal.KernelAdjunction
 public import WeilConjectures.CategoryTheory.Monoidal.KernelAdjunctionBaseChange
 public import WeilConjectures.CategoryTheory.Monoidal.KernelAdjunctionClass
+public import WeilConjectures.CategoryTheory.Monoidal.KernelAdjunctionProjectionUnit
 public import WeilConjectures.CategoryTheory.Monoidal.KernelAdjunctionTriangle
 public import WeilConjectures.CategoryTheory.Monoidal.KernelAdjunctionUnit
 public import WeilConjectures.CategoryTheory.Monoidal.MapIhomUnit
