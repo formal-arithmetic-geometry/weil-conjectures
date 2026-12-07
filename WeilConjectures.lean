@@ -1539,6 +1539,7 @@ public import WeilConjectures.AlgebraicGeometry.Affine.Space.AffineSpaceIsoTrace
 public import WeilConjectures.AlgebraicGeometry.Affine.Space.AffineSpaceIsoTraceInvariance
 public import WeilConjectures.AlgebraicGeometry.Affine.Space.AffineSpaceLinearTraceInvariance
 public import WeilConjectures.AlgebraicGeometry.Affine.Space.AffineSpacePolynomialDeformation
+public import WeilConjectures.AlgebraicGeometry.Affine.Space.AffineSpaceSucc
 public import WeilConjectures.AlgebraicGeometry.Affine.Space.AffineSpaceTopTrace
 public import WeilConjectures.AlgebraicGeometry.Affine.Trace.AffineTraceCompactComparisonRestriction
 public import WeilConjectures.AlgebraicGeometry.Affine.Trace.AffineTraceConstruction
