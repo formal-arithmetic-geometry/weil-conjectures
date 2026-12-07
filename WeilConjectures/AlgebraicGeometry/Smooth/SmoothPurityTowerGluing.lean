@@ -721,13 +721,15 @@ theorem hasRepresentingPair_affineSpace (k : Type u) [Field k] [NeZero (l : k)]
     have : QuasiCompact (A ↘ Spec (.of k)) := inferInstanceAs (QuasiCompact (_ ≫ _))
     have : (B ↘ Y).IsOver (Spec (.of k)) := ⟨rfl⟩
     have : (C ↘ B).IsOver (Spec (.of k)) := ⟨rfl⟩
-    have : (AffineSpace.succHom n Y).IsOver (Spec (.of k)) :=
+    have : (AffineSpace.succIso n Y).hom.IsOver (Spec (.of k)) :=
       ⟨show _ ≫ (C ↘ B) ≫ (B ↘ Y) ≫ _ = _ by
-        rw [AffineSpace.succHom_over_assoc, AffineSpace.reindex_over_assoc]; rfl⟩
-    refine hasRepresentingPair_comp l E k b o x hL q h (AffineSpace.succHom n Y ≫ C ↘ B)
-      (B ↘ Y) (by simp [C, B]) c (fun c₂ ↦ ih c₂ hK) fun c₁ H hH ↦ ?_
-    exact hasRepresentingPair_comp l E k b o x hL q h (AffineSpace.succHom n Y) (C ↘ B) rfl c₁
-      (fun c₂ ↦ hasRepresentingPair_affineLine l E k b o x hL q c₂ hH)
+        rw [AffineSpace.succIso_hom_over_over_assoc]; rfl⟩
+    refine hasRepresentingPair_comp l E k b o x hL q h
+      ((AffineSpace.succIso n Y).hom ≫ C ↘ B) (B ↘ Y)
+      (by rw [Category.assoc]; exact AffineSpace.succIso_hom_over_over n Y) c
+      (fun c₂ ↦ ih c₂ hK) fun c₁ H hH ↦ ?_
+    exact hasRepresentingPair_comp l E k b o x hL q h (AffineSpace.succIso n Y).hom (C ↘ B) rfl
+      c₁ (fun c₂ ↦ hasRepresentingPair_affineLine l E k b o x hL q c₂ hH)
       fun c₁' H' hH' ↦ hasRepresentingPair_of_etale l E k b o x hL q _ c₁' hH'
 
 /-- **Representing pairs on étale charts.** Let `f : X ⟶ Y` be a smooth morphism of separated
