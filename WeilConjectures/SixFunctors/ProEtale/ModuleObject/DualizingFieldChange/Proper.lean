@@ -13,6 +13,7 @@ public import WeilConjectures.TateTwist.Pullback
 public import WeilConjectures.AlgebraicGeometry.ProjectiveSpace.Differentials
 public import WeilConjectures.TraceFormula.PurityBaseChangeRestriction
 public import WeilConjectures.AlgebraicGeometry.ChowLemma
+public import WeilConjectures.Mathlib.CategoryTheory.Functor.FullyFaithful
 
 /-!
 
@@ -94,26 +95,6 @@ lemma bijective_comp_iff_of_iso {A A' K K' : C} (e : A ≅ A') (φ : K ⟶ K') :
     exact (e.homCongr (Iso.refl K')).symm.bijective.comp (hb.comp
       (e.homCongr (Iso.refl K)).bijective)
 
-/-- Bijectivity of the composition with `φ` is reflected by fully faithful functors. -/
-lemma Functor.FullyFaithful.bijective_comp_map_iff {F : C ⥤ D} (hF : F.FullyFaithful)
-    {A K K' : C} (φ : K ⟶ K') :
-    Function.Bijective (fun a : F.obj A ⟶ F.obj K ↦ a ≫ F.map φ) ↔
-      Function.Bijective (fun a : A ⟶ K ↦ a ≫ φ) := by
-  have h : (fun a : F.obj A ⟶ F.obj K ↦ a ≫ F.map φ) = hF.homEquiv ∘
-      (fun a : A ⟶ K ↦ a ≫ φ) ∘ hF.homEquiv.symm := by
-    funext a
-    change _ = F.map (hF.preimage a ≫ φ)
-    simp
-  rw [h]
-  constructor
-  · intro hb
-    have := (hF.homEquiv.symm.bijective.comp hb).comp hF.homEquiv.bijective
-    convert this using 1
-    funext a
-    simp
-  · intro hb
-    exact hF.homEquiv.bijective.comp (hb.comp hF.homEquiv.symm.bijective)
-
 end CategoryTheory
 
 namespace AlgebraicGeometry.ProEtale.CondensedRing
@@ -154,7 +135,7 @@ lemma bijective_comp_of_isZero_leftDerivedUpperStar
   let e : (boundedConstructible _).ι.obj ((boundedConstructibleLowerStar ℓ i).obj Q) ≅ A :=
     (asIso ((derivedUpperStarLowerStarAdjunction 𝐐 i.left).unit.app A)).symm
   rw [bijective_comp_iff_of_iso e.symm]
-  exact ((ObjectProperty.fullyFaithfulι _).bijective_comp_map_iff φ).2
+  exact ((ObjectProperty.fullyFaithfulι _).bijective_comp_map_iff _ φ).2
     ((lowerStarUpperShriekAdjunction ℓ i).bijective_comp_of_isIso_map φ Q)
 
 /-- **Open–closed detection with the exceptional inverse image**: for a quasi-compact open
