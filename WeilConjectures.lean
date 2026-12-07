@@ -14407,6 +14407,7 @@ public import WeilConjectures.CategoryTheory.Adjunction.ProjectionTensorMap
 public import WeilConjectures.CategoryTheory.Adjunction.ProjectionTensorMapCounit
 public import WeilConjectures.CategoryTheory.Adjunction.ProjectionTensorMapIsoUnit
 public import WeilConjectures.CategoryTheory.Adjunction.ProjectionTensorMapRightAdjointUniq
+public import WeilConjectures.CategoryTheory.Adjunction.ProjectionTensorMapRightAdjointUniqId
 public import WeilConjectures.CategoryTheory.Adjunction.ProjectionTrivial
 public import WeilConjectures.CategoryTheory.Adjunction.ProperBaseChange.AdjunctionSquareExchange
 public import WeilConjectures.CategoryTheory.Adjunction.ProperBaseChange.AdjunctionSquareShiftMate
@@ -14417,6 +14418,7 @@ public import WeilConjectures.CategoryTheory.Adjunction.PullbackOfComp
 public import WeilConjectures.CategoryTheory.Adjunction.PushHomComp
 public import WeilConjectures.CategoryTheory.Adjunction.RestrictEssImage
 public import WeilConjectures.CategoryTheory.Adjunction.RightAdjointUniqCompId
+public import WeilConjectures.CategoryTheory.Adjunction.RightAdjointUniqTranspose
 public import WeilConjectures.CategoryTheory.Adjunction.RingAdjunctPreservesOperations
 public import WeilConjectures.CategoryTheory.Adjunction.RingCoadjunctPreservesOperations
 public import WeilConjectures.CategoryTheory.Adjunction.RingHomEquivCore
@@ -15745,6 +15747,7 @@ public import WeilConjectures.CategoryTheory.Monoidal.Closed.InvertibleDualizing
 public import WeilConjectures.CategoryTheory.Monoidal.Closed.LeftProjectionComp
 public import WeilConjectures.CategoryTheory.Monoidal.Closed.PairingComparison
 public import WeilConjectures.CategoryTheory.Monoidal.Closed.Preadditive
+public import WeilConjectures.CategoryTheory.Monoidal.Closed.ProjectionIhomExchange
 public import WeilConjectures.CategoryTheory.Monoidal.Closed.ProjectionMapIhom
 public import WeilConjectures.CategoryTheory.Monoidal.Closed.ProjectionPairing
 public import WeilConjectures.CategoryTheory.Monoidal.Closed.SwapEvPairing
@@ -21730,6 +21733,7 @@ public import WeilConjectures.SixFunctors.Etale.Derived.UpperLowerStarCoherence
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriek
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekBaseChange
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekBaseChangeMapComparison
+public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekBaseChangePasteHoriz
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekBaseChangeUnit
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekBoundedBelow
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekCanonicalMaps
@@ -21737,9 +21741,11 @@ public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekCanonicalMaps
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekCanonicalMapsComposition
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekConstantTensor
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekDualBaseChange
+public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekIdTensorMap
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekInvertible
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekIso
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekIsoCounit
+public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekIsoOfIsoBaseChange
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekIsoOfIsoUnit
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekLocality
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekOpenCoverLocality
