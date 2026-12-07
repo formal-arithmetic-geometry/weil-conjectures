@@ -14321,6 +14321,7 @@ public import WeilConjectures.CategoryTheory.AdjointEquivalenceConjugation.Adjoi
 public import WeilConjectures.CategoryTheory.AdjointProjectionTensorTransfer.AdjointProjectionTensorTransfer
 public import WeilConjectures.CategoryTheory.Adjunction.AcyclicCohomologyDerivedCounit
 public import WeilConjectures.CategoryTheory.Adjunction.AdjunctionReductionCounit
+public import WeilConjectures.CategoryTheory.Adjunction.BaseChangeCounit
 public import WeilConjectures.CategoryTheory.Adjunction.BifunctorProjectionComparison
 public import WeilConjectures.CategoryTheory.Adjunction.ClopenIdempotent
 public import WeilConjectures.CategoryTheory.Adjunction.CompUnitCounit
@@ -21267,6 +21268,7 @@ public import WeilConjectures.SixFunctors.Etale.Derived.DoubleDualCompat
 public import WeilConjectures.SixFunctors.Etale.Derived.DoubleDualProper
 public import WeilConjectures.SixFunctors.Etale.Derived.DoubleDualProperComposite
 public import WeilConjectures.SixFunctors.Etale.Derived.DualBaseChange
+public import WeilConjectures.SixFunctors.Etale.Derived.DualBaseChangeCounit
 public import WeilConjectures.SixFunctors.Etale.Derived.DualBaseChangeOfIsIso
 public import WeilConjectures.SixFunctors.Etale.Derived.DualityPullback
 public import WeilConjectures.SixFunctors.Etale.Derived.Dualizing
