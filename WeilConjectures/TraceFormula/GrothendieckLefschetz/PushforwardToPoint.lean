@@ -5,7 +5,7 @@ Authors: Claude
 -/
 module
 
-public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KernelSection
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PushforwardComp
 
 /-!
 # The pushforward of a correspondence to the point, finite coefficients
@@ -21,9 +21,11 @@ pushforward
 and reduces it to the kernel sections on `X ×_s X` and `s ×_s s`: both integrands are the
 integrands of the kernel sections
 (`AlgebraicGeometry.Etale.CohomologicalCorrespondence.integrand_traceClass_eq_kernelSection`), and
-integrands are invariant under proper pushforward. The remaining step, that the pushforward along
-`a × a : X ×_s X ⟶ s ×_s s` of the kernel section of `c` is the kernel section of the pushforward
-to the point, is not yet proved.
+integrands are invariant under proper pushforward. Since `c ≫ (a × a) = (c₁ ≫ a) ≫ Δ_s` and the
+pushforward is functorial
+(`AlgebraicGeometry.Etale.BorelMooreSection.pushforward_comp`), this reduces further to the
+support sections: the remaining step, that the pushforward along `c₁ ≫ a : C ⟶ s` of the support
+section of `c` is the support section of the pushforward to the point, is not yet proved.
 -/
 
 @[expose] public section
@@ -90,7 +92,25 @@ theorem integrand_traceClass_eq_pushforwardToPoint
     ← BorelMooreSection.integrand_pushforward (prodMapStructure a)]
   -- It remains that the kernel section is compatible with the pushforward along `a × a`.
   congr 1
-  sorry
+  have hsupp : c.support ≫ prodMapStructure a =
+      (c.c₁ ≫ a : c.C ⟶ c.pushforwardToPoint.C) ≫ c.pushforwardToPoint.support := by
+    ext <;> simp [c.w, -pullback.fst_comp_eq_toBase, -pullback.snd_comp_eq_toBase]
+  have hstr : c.support ≫ structureMorphismProduct a =
+      (c.c₁ ≫ a : c.C ⟶ c.pushforwardToPoint.C) ≫ c.pushforwardToPoint.support ≫
+        structureMorphismProduct (𝟙 (Spec (.of Ω))) := by
+    rw [structureMorphismProduct_eq_prodMapStructure_comp, reassoc_of% hsupp, Category.assoc]
+  -- The core statement: the pushforward along `C ⟶ s` of the support section of `c` is the
+  -- support section of the pushforward to the point.
+  have hcore : BorelMooreSection.pushforward (c.c₁ ≫ a : c.C ⟶ c.pushforwardToPoint.C)
+      (c.supportSection hK ≫ eqToHom (dualizingComplex_eq_of_eq Λ hstr)) =
+      c.pushforwardToPoint.supportSection
+        (constructibleFiniteTor_rightDerivedLowerShriek Λ (𝟙 _) a hK) := by
+    sorry
+  rw [kernelSection, kernelSection,
+    BorelMooreSection.pushforward_comp_eqToHom structureMorphismProduct_eq_prodMapStructure_comp,
+    BorelMooreSection.pushforward_comp, BorelMooreSection.pushforward_congr hsupp, ← hcore,
+    BorelMooreSection.pushforward_comp]
+  simp only [Category.assoc, eqToHom_trans]
 
 end CohomologicalCorrespondence
 
