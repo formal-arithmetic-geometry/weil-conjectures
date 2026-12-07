@@ -469,14 +469,6 @@ private lemma eqToIso_inv_comp_leftDerivedUpperStarComp_fst_id
   exact leftDerivedUpperStarComp_id_right_hom_app (ModuleCat.{u + 1} Λ) p₁𝔰 K
 
 omit [Finite Λ] in
-/-- `Lδ^*` is braided. -/
-private lemma pointDiagonal_μ_braiding'
-    (X Y : _root_.DerivedCategory (Sheaf (pullback (𝟙 𝔰) (𝟙 𝔰)).smallEtaleTopology
-      (ModuleCat.{u + 1} Λ))) :
-    μ (𝔏δ) X Y ≫ (𝔏δ).map (β_ X Y).hom = (β_ ((𝔏δ).obj X) ((𝔏δ).obj Y)).hom ≫ μ (𝔏δ) Y X := by
-  exact leftDerivedUpperStar_μ_map_braiding_hom _ _ _ _
-
-omit [Finite Λ] in
 /-- `Lδ^*` carries the symmetry of the derived tensor product to the braiding. -/
 private lemma pointDiagonal_μ_map_derivedTensorBraiding
     (X Y : _root_.DerivedCategory (Sheaf (pullback (𝟙 𝔰) (𝟙 𝔰)).smallEtaleTopology
@@ -486,7 +478,7 @@ private lemma pointDiagonal_μ_map_derivedTensorBraiding
           (pullback (𝟙 𝔰) (𝟙 𝔰))).inv.app Y).app X) =
       (β_ ((𝔏δ).obj X) ((𝔏δ).obj Y)).hom ≫ μ (𝔏δ) Y X := by
   rw [derivedTensorBraiding_inv_app_app]
-  exact pointDiagonal_μ_braiding' X Y
+  exact leftDerivedUpperStar_μ_map_braiding_hom _ _ _ _
 
 variable [HasInvertibleExponent Λ 𝔰]
 

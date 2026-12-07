@@ -28,14 +28,11 @@ open scoped CategoryTheory.Functor
 
 namespace AlgebraicGeometry.Etale
 
-
-
 attribute [local instance 10000]
   CategoryTheory.Abelian.hasKInjectiveResolutions_of_isGrothendieckAbelian
   AlgebraicGeometry.Etale.lowerStar_additive CategoryTheory.Sheaf.instHasColimitsOfShape
   CategoryTheory.Limits.hasExactColimitsOfShape_int AlgebraicGeometry.Etale.additive_upperStar
   AlgebraicGeometry.Etale.hasFunctorialFlatResolution_sheaf
-
 
 variable (Λ : Type (u + 1)) [CommRing Λ] [Finite Λ]
 
