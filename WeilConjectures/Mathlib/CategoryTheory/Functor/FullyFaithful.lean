@@ -30,4 +30,18 @@ noncomputable def compYonedaCompWhiskeringLeftIso (hF : F.FullyFaithful) :
   NatIso.ofComponents hF.opCompYonedaObjIso
     (fun g ↦ by ext T x; exact hF.map_injective (by simp [opCompYonedaObjIso]))
 
+/-- For a fully faithful functor `L`, post-composition with `L.map f` is bijective on morphisms
+out of `L.obj X` if and only if post-composition with `f` is bijective on morphisms out of `X`. -/
+theorem bijective_comp_map_iff {C D : Type*}
+    [Category* C] [Category* D] {L : C ⥤ D} (hL : L.FullyFaithful) (X : C) {A B : C}
+    (f : A ⟶ B) :
+    Function.Bijective (fun β : L.obj X ⟶ L.obj A ↦ β ≫ L.map f) ↔
+      Function.Bijective (fun β : X ⟶ A ↦ β ≫ f) := by
+  have key : (fun β : L.obj X ⟶ L.obj A ↦ β ≫ L.map f) ∘ L.map =
+      L.map ∘ (fun β : X ⟶ A ↦ β ≫ f) := by
+    funext β
+    simp
+  rw [← Function.Bijective.of_comp_iff _ (hL.map_bijective X A), key]
+  exact Function.Bijective.of_comp_iff' (hL.map_bijective X B) _
+
 end CategoryTheory.Functor.FullyFaithful

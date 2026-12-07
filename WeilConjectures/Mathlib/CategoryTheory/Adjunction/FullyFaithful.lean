@@ -186,6 +186,19 @@ lemma isIso_unit_of_fullyFaithful_comp {E : Type*} [Category E] {F' : D ⥤ E} {
     exact IsIso.of_isIso_comp_right _ (G.map (adj'.unit.app (F.obj X)))
   exact NatIso.isIso_of_isIso_app _
 
+/-- For an adjunction `L ⊣ R` with `L` fully faithful, post-composition with the counit
+`L R H ⟶ H` is bijective on morphisms out of `L N`. -/
+theorem bijective_comp_counit_app {C D : Type*}
+    [Category* C] [Category* D] {L : C ⥤ D} {R : D ⥤ C} (adj : L ⊣ R) (hL : L.FullyFaithful)
+    (N : C) (H : D) :
+    Function.Bijective (fun β : L.obj N ⟶ L.obj (R.obj H) ↦ β ≫ adj.counit.app H) := by
+  have key : (fun β : L.obj N ⟶ L.obj (R.obj H) ↦ β ≫ adj.counit.app H) ∘ L.map =
+      (adj.homEquiv N H).symm := by
+    funext β
+    simp [Adjunction.homEquiv_counit]
+  rw [← Function.Bijective.of_comp_iff _ (hL.map_bijective N (R.obj H)), key]
+  exact (adj.homEquiv N H).symm.bijective
+
 end Adjunction
 
 end CategoryTheory
