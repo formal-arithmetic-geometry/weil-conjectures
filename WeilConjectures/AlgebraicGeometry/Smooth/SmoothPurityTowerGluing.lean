@@ -18,6 +18,7 @@ public import WeilConjectures.AlgebraicGeometry.SpTowerCalculus.CoefficientTower
 public import WeilConjectures.AlgebraicGeometry.SpTowerCalculus.CoefficientTowerMayerVietoris
 public import WeilConjectures.AlgebraicGeometry.SmoothPurity.CompactifiableOverField
 public import WeilConjectures.AlgebraicGeometry.Affine.Space.AffineSpaceSucc
+public import WeilConjectures.AlgebraicGeometry.SpTowerCalculus.CoefficientTowerCompactSupportComposition
 
 /-!
 # Gluing representing pairs for compact support on constructible towers
@@ -588,27 +589,6 @@ theorem HasRepresentingPair.comp {b : SpTowerShriek.Base l E}
     ((hε₂ _ (hF M hM)).comp (hε₁ M hM)))
   exact (congrArg Function.Bijective key).mpr hb
 
-/-- **Composition of compact support on constructible towers.** For separated morphisms
-`f₁ : X ⟶ S` and `f₂ : S ⟶ Y` of finite type between separated schemes of finite type over a
-field `k`, and compactifications `c₁`, `c₂` and `c` of `f₁`, `f₂` and `f = f₁ ≫ f₂`, there is a
-natural isomorphism `Rf_{!,•} ≅ Rf_{2!,•} ∘ Rf_{1!,•}` on constructible towers on `X`. -/
-theorem nonempty_compactSupport_comp_iso (k : Type u) [Field k] (b : SpTowerShriek.Base l E)
-    (o : SpTowerShriek.Operations l E b) (x : SpTowerShriek.OpenExchange l E b o)
-    (_hL : SpTowerShriek.Laws l E b o x) (q : Coordinates l E b) {X S Y : Scheme.{u}}
-    [X.Over (Spec (.of k))] [IsSeparated (X ↘ Spec (.of k))]
-    [LocallyOfFiniteType (X ↘ Spec (.of k))] [QuasiCompact (X ↘ Spec (.of k))]
-    [S.Over (Spec (.of k))] [IsSeparated (S ↘ Spec (.of k))]
-    [LocallyOfFiniteType (S ↘ Spec (.of k))] [QuasiCompact (S ↘ Spec (.of k))]
-    [Y.Over (Spec (.of k))] [IsSeparated (Y ↘ Spec (.of k))]
-    [LocallyOfFiniteType (Y ↘ Spec (.of k))] [QuasiCompact (Y ↘ Spec (.of k))]
-    (f₁ : X ⟶ S) [f₁.IsOver (Spec (.of k))] [IsSeparated f₁] [LocallyOfFiniteType f₁]
-    [QuasiCompact f₁] (f₂ : S ⟶ Y) [f₂.IsOver (Spec (.of k))] [IsSeparated f₂]
-    [LocallyOfFiniteType f₂] [QuasiCompact f₂] {f : X ⟶ Y} (_hf : f₁ ≫ f₂ = f)
-    (c₁ : Compactification f₁) (c₂ : Compactification f₂) (c : Compactification f) :
-    Nonempty (inclusion l E b q X ⋙ F l E b o q c ≅
-      inclusion l E b q X ⋙ F l E b o q c₁ ⋙ F l E b o q c₂) := by
-  sorry
-
 /-- **Representing pairs for étale morphisms.** Let `e : X ⟶ Y` be an étale separated
 quasi-compact morphism of separated schemes of finite type over a field `k` in which `ℓ` is
 invertible, with a compactification `c`. Every constructible tower `K` on `Y` admits a
@@ -671,7 +651,7 @@ theorem hasRepresentingPair_comp (k : Type u) [Field k] (b : SpTowerShriek.Base 
   have := hasCompactification_of_finiteType_over_field k S Y f₂
   let c₁ := HasCompactification.compactification f₁
   let c₂ := HasCompactification.compactification f₂
-  obtain ⟨φ⟩ := nonempty_compactSupport_comp_iso l E k b o x hL q f₁ f₂ hf c₁ c₂ c
+  obtain ⟨φ⟩ := nonempty_compactSupport_comp_iso l E b o k x hL q f₁ f₂ hf c₁ c₂ c
   exact HasRepresentingPair.comp l E c₁ c₂ c φ (fun M hM ↦ h f₁ c₁ M hM) (h₂ c₂) (h₁ c₁)
 
 /-- **Representing pairs for affine space.** Let `Y` be a separated scheme of finite type over a
