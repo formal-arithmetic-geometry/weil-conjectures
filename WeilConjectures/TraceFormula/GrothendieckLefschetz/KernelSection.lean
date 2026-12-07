@@ -7,7 +7,6 @@ module
 
 public import WeilConjectures.SixFunctors.Etale.Derived.DualBaseChangeTrace
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.LocalTerm
-public import WeilConjectures.Tactic.ExactModProofs
 
 /-!
 # The trace class pushed forward to the support and to `X ×_s X`
@@ -41,7 +40,7 @@ Borel–Moore sections are pushed forward along a proper `j : B ⟶ F` by
 `CategoryTheory.Adjunction.sectionPushforward`, whose integrand is the integrand of the section
 (`AlgebraicGeometry.Etale.BorelMooreSection.integrand_sectionPushforward`). Since the type of
 Borel–Moore sections depends on the structure morphism, sections are transported along equal
-structure morphisms by composing with `eqToHom (dualizingComplex_congr _)`.
+structure morphisms by composing with `eqToHom (dualizingComplex_eq_of_eq _)`.
 
 -/
 
@@ -67,7 +66,7 @@ variable {F B S : Scheme.{u}}
 integrand of the section. -/
 lemma integrand_comp_eqToHom {aF aF' : F ⟶ S} [IsProper aF] [IsProper aF'] (e : aF = aF')
     (α : BorelMooreSection Λ aF) :
-    integrand (aF := aF') (α ≫ eqToHom (dualizingComplex_congr Λ e)) = α.integrand := by
+    integrand (aF := aF') (α ≫ eqToHom (dualizingComplex_eq_of_eq Λ e)) = α.integrand := by
   subst e
   simp
 
@@ -95,6 +94,7 @@ lemma integrand_pushforward {aF : F ⟶ S} [IsProper aF] (j : B ⟶ F) [IsProper
 end BorelMooreSection
 
 omit [Finite Λ] in
+/-- The unit followed by the image of an adjoint morphism. -/
 private lemma unit_app_comp_map_homEquiv_symm_comp {𝒞 𝒟 : Type*} [Category 𝒞] [Category 𝒟]
     {F : 𝒞 ⥤ 𝒟} {G : 𝒟 ⥤ 𝒞} (adj : F ⊣ G) {A : 𝒞} {B B' : 𝒟} {Z : 𝒞} (T : A ⟶ G.obj B)
     (g : B ⟶ B') (h : G.obj B' ⟶ Z) :
@@ -105,6 +105,7 @@ private lemma unit_app_comp_map_homEquiv_symm_comp {𝒞 𝒟 : Type*} [Category
   rw [reassoc_of% this]
 
 omit [Finite Λ] in
+/-- The pushforward of the adjoint of `T`, read through `ε`, is `T` followed by the trace. -/
 private lemma sectionPushforward_inv_comp_homEquiv_symm_comp {C₁ C₂ : Type*} [Category C₁]
     [Category C₂] {U : C₂ ⥤ C₁} {L : C₁ ⥤ C₂} (a : U ⊣ L) {S : C₁ ⥤ C₂} {R : C₂ ⥤ C₁}
     (b : S ⊣ R) (I : S ≅ L) {e₂ : C₂} {e₁ : C₁} (ε : U.obj e₂ ≅ e₁) {ω₂ : C₂} {ω₁ ω₁' : C₁}
@@ -126,6 +127,7 @@ noncomputable abbrev productHom : pullback a a ⟶ Spec (.of Ω) :=
   pullback.fst a a ≫ a
 
 omit [IsProper a] in
+/-- The diagonal followed by `a_P` is `a`. -/
 lemma diagonal_comp_productHom : (pullback.diagonal a : X ⟶ pullback a a) ≫ productHom a = a := by
   rw [productHom, pullback.diagonal_fst_assoc]
 
@@ -174,11 +176,13 @@ noncomputable def kernelSection [IsProper c.c₂]
   BorelMooreSection.pushforward c.support (c.supportSection hK)
 
 omit [IsProper a] [HasInvertibleExponent Λ (Spec (.of Ω))] in
+/-- The structure morphism of the fixed scheme through the support. -/
 lemma fixedSchemeHom_eq_ι_comp_support :
     c.fixedSchemeHom = fixedSchemeι a c.c₁ c.c₂ c.w ≫ c.support ≫ productHom a := by
   rw [fixedSchemeHom_eq, pullback.lift_fst_assoc]
 
 omit [IsProper a] [HasInvertibleExponent Λ (Spec (.of Ω))] in
+/-- The projection of the fixed scheme to `X` is proper. -/
 private lemma isProper_fixedSchemeProj [IsProper a] [IsProper c.c₂] :
     IsProper (fixedSchemeProj a c.c₁ c.c₂ c.w) :=
   IsProper.of_comp _ a
@@ -192,7 +196,7 @@ lemma traceMap_tail_comp_trace [IsProper c.c₂] :
     (R((fixedSchemeι a c.c₁ c.c₂ c.w)_*[ModuleCat.{u + 1} Λ])).map
       ((rightDerivedUpperShriekDualizingComplexIso Λ (fixedSchemeProj a c.c₁ c.c₂ c.w) a
         (rightDerivedLowerShriekCompIso Λ (fixedSchemeProj a c.c₁ c.c₂ c.w) a)).hom ≫
-        eqToHom (dualizingComplex_congr Λ c.fixedSchemeHom_eq_ι_comp_support)) ≫
+        eqToHom (dualizingComplex_eq_of_eq Λ c.fixedSchemeHom_eq_ι_comp_support)) ≫
     (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ)
       (fixedSchemeι a c.c₁ c.c₂ c.w)).inv.app _ ≫
     (R(fixedSchemeι a c.c₁ c.c₂ c.w)_![ModuleCat.{u + 1} Λ]).map
@@ -214,9 +218,10 @@ lemma traceMap_tail_comp_trace [IsProper c.c₂] :
 theorem pushforward_traceClass [IsProper c.c₂]
     (hK : constructibleFiniteTor (ModuleCat.{u + 1} Λ) X K) :
     BorelMooreSection.pushforward (fixedSchemeι a c.c₁ c.c₂ c.w)
-        (c.traceClass hK ≫ eqToHom (dualizingComplex_congr Λ c.fixedSchemeHom_eq_ι_comp_support)) =
+        (c.traceClass hK ≫
+          eqToHom (dualizingComplex_eq_of_eq Λ c.fixedSchemeHom_eq_ι_comp_support)) =
       c.supportSection hK := by
-  have : IsProper (fixedSchemeProj a c.c₁ c.c₂ c.w) := IsProper.of_comp _ a
+  have := isProper_fixedSchemeProj c
   refine (sectionPushforward_inv_comp_homEquiv_symm_comp
     (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (fixedSchemeι a c.c₁ c.c₂ c.w))
     (rightDerivedUpperShriekAdjunction Λ (fixedSchemeι a c.c₁ c.c₂ c.w))

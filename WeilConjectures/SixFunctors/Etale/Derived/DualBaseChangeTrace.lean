@@ -43,7 +43,7 @@ noncomputable def dualizingComplexTrace {X Y S : Scheme.{u}} (f : X ⟶ Y) [IsPr
     (aY : Y ⟶ S) {aX : X ⟶ S} [HasCompactification aY] [HasCompactification aX]
     [HasCompactification (f ≫ aY)] [QuasiCompact (f ≫ aY)] (h : f ≫ aY = aX) :
     (R((f)_*[ModuleCat.{u + 1} Λ])).obj (dualizingComplex Λ aX) ⟶ dualizingComplex Λ aY :=
-  (R((f)_*[ModuleCat.{u + 1} Λ])).map (eqToHom (dualizingComplex_congr Λ h.symm)) ≫
+  (R((f)_*[ModuleCat.{u + 1} Λ])).map (eqToHom (dualizingComplex_eq_of_eq Λ h.symm)) ≫
     (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) f).inv.app
       (dualizingComplex Λ (f ≫ aY)) ≫
     (R(f)_![ModuleCat.{u + 1} Λ]).map
@@ -74,7 +74,8 @@ theorem rightDerivedUpperShriekLowerStarBaseChangeIso_hom_app_comp_trace
     ((rightDerivedUpperShriekLowerStarBaseChangeIso Λ sq).app (dualizingComplex Λ a)).hom ≫
         (R((ι)_*[ModuleCat.{u + 1} Λ])).map
           ((rightDerivedUpperShriekDualizingComplexIso Λ d a
-            (rightDerivedLowerShriekCompIso Λ d a)).hom ≫ eqToHom (dualizingComplex_congr Λ hb)) ≫
+            (rightDerivedLowerShriekCompIso Λ d a)).hom ≫
+            eqToHom (dualizingComplex_eq_of_eq Λ hb)) ≫
         (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) ι).inv.app _ ≫
         (R(ι)_![ModuleCat.{u + 1} Λ]).map
           (rightDerivedUpperShriekDualizingComplexIso Λ ι (c ≫ aP)
@@ -101,17 +102,17 @@ theorem rightDerivedUpperShriekLowerStarBaseChangeIso_hom_app_comp_trace
   have hε := (rightDerivedUpperShriekAdjunction Λ ι).counit.naturality
     (rightDerivedUpperShriekDualizingComplexIso Λ c aP (rightDerivedLowerShriekCompIso Λ c aP)).hom
   have hBC := (rightDerivedUpperShriekLowerStarBaseChangeIso Λ sq).hom.naturality
-    (eqToHom (dualizingComplex_congr Λ hΔ.symm) ≫
+    (eqToHom (dualizingComplex_eq_of_eq Λ hΔ.symm) ≫
       (rightDerivedUpperShriekDualizingComplexIso Λ Δ aP
         (rightDerivedLowerShriekCompIso Λ Δ aP)).inv)
   simp only [Functor.comp_map, Functor.id_map] at hI₁ hI₂ hI₃ hε hBC
   have hBC' : (R(c)^![Λ]).map ((R((Δ)_*[ModuleCat.{u + 1} Λ])).map
-      (eqToHom (dualizingComplex_congr Λ hΔ.symm) ≫
+      (eqToHom (dualizingComplex_eq_of_eq Λ hΔ.symm) ≫
         (rightDerivedUpperShriekDualizingComplexIso Λ Δ aP
           (rightDerivedLowerShriekCompIso Λ Δ aP)).inv)) =
       ((rightDerivedUpperShriekLowerStarBaseChangeIso Λ sq).app (dualizingComplex Λ a)).hom ≫
         (R((ι)_*[ModuleCat.{u + 1} Λ])).map ((R(d)^![Λ]).map
-          (eqToHom (dualizingComplex_congr Λ hΔ.symm) ≫
+          (eqToHom (dualizingComplex_eq_of_eq Λ hΔ.symm) ≫
             (rightDerivedUpperShriekDualizingComplexIso Λ Δ aP
               (rightDerivedLowerShriekCompIso Λ Δ aP)).inv)) ≫
         (rightDerivedUpperShriekLowerStarBaseChangeMap Λ sq).app

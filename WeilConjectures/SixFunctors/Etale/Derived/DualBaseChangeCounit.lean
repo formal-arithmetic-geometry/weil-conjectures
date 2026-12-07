@@ -8,17 +8,15 @@ module
 public import WeilConjectures.CategoryTheory.Adjunction.BaseChangeCounit
 public import WeilConjectures.SixFunctors.Etale.Derived.DualBaseChange
 public import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekBaseChangeProperMate
-public import WeilConjectures.Tactic.ExactModProofs
 import all WeilConjectures.AlgebraicGeometry.Unbounded.UnboundedEtaleCompactSupportComparisonsSupplement
 
 /-!
 # Dual base change and the counits along proper maps
 
 Let `Λ` be a finite coefficient ring and `ι ≫ c = d ≫ Δ` a cartesian square of schemes with `ι`
-and `Δ` proper. This file proves that the dual base change `Rd^! RΔ_* ⟶ ... `, more precisely
-`Rι_* Rd^! ⟶ Rc^! RΔ_*`, followed by `Rc^!` of the counit of `RΔ_! ⊣ RΔ^!`, is the composition
-isomorphism `Rd^! RΔ^! ≅ Rι^! Rc^!` of the exceptional inverse images followed by the counit of
-`Rι_! ⊣ Rι^!`
+and `Δ` proper. This file proves that the dual base change `Rι_* Rd^! ⟶ Rc^! RΔ_*`, followed by
+`Rc^!` of the counit of `RΔ_! ⊣ RΔ^!`, is the composition isomorphism `Rd^! RΔ^! ≅ Rι^! Rc^!` of
+the exceptional inverse images followed by the counit of `Rι_! ⊣ Rι^!`
 (`AlgebraicGeometry.Etale.rightDerivedUpperShriekLowerStarBaseChangeMap_app_comp_counit`).
 
 ## Implementation details

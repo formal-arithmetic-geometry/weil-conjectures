@@ -43,16 +43,16 @@ open Scheme
 variable (Λ : Type (u + 1)) [CommRing Λ] [Finite Λ]
 
 /-- The dualizing complexes along equal structure morphisms are equal. -/
-lemma dualizingComplex_congr {X S : Scheme.{u}} {f f' : X ⟶ S} [HasCompactification f]
+lemma dualizingComplex_eq_of_eq {X S : Scheme.{u}} {f f' : X ⟶ S} [HasCompactification f]
     [HasCompactification f'] (e : f = f') : dualizingComplex Λ f = dualizingComplex Λ f' := by
   subst e
   rfl
 
 /-- The identification of the dualizing complexes along equal structure morphisms is the
 component at the unit of the conjugate of `R(f')_! ≅ R(f)_!`. -/
-lemma eqToHom_dualizingComplex_congr {X S : Scheme.{u}} {f f' : X ⟶ S} [HasCompactification f]
-    [HasCompactification f'] (e : f = f') :
-    eqToHom (dualizingComplex_congr Λ e) =
+lemma eqToHom_dualizingComplex_eq_of_eq {X S : Scheme.{u}} {f f' : X ⟶ S}
+    [HasCompactification f] [HasCompactification f'] (e : f = f') :
+    eqToHom (dualizingComplex_eq_of_eq Λ e) =
       (conjugateEquiv (rightDerivedUpperShriekAdjunction Λ f)
         (rightDerivedUpperShriekAdjunction Λ f')
         (rightDerivedLowerShriekCongrIso Λ e.symm).hom).app (𝟙_ _) := by
@@ -181,7 +181,7 @@ and `Rd^! ω_a ≅ ω_{d ≫ a} = ω_{ι ≫ c ≫ a_P} ≅ Rι^! ω_{c ≫ a_P}
 conjugate of the composition law of the square. -/
 theorem rightDerivedUpperShriekDualizingComplexIso_square (w : ι ≫ c = d ≫ Δ) (hΔ : Δ ≫ aP = a)
     (hb : d ≫ a = ι ≫ c ≫ aP) :
-    (R(d)^![Λ]).map (eqToHom (dualizingComplex_congr Λ hΔ.symm) ≫
+    (R(d)^![Λ]).map (eqToHom (dualizingComplex_eq_of_eq Λ hΔ.symm) ≫
         (rightDerivedUpperShriekDualizingComplexIso Λ Δ aP
           (rightDerivedLowerShriekCompIso Λ Δ aP)).inv) ≫
       (conjugateEquiv ((rightDerivedUpperShriekAdjunction Λ d).comp
@@ -191,10 +191,10 @@ theorem rightDerivedUpperShriekDualizingComplexIso_square (w : ι ≫ c = d ≫ 
       (R(ι)^![Λ]).map (rightDerivedUpperShriekDualizingComplexIso Λ c aP
         (rightDerivedLowerShriekCompIso Λ c aP)).hom =
     (rightDerivedUpperShriekDualizingComplexIso Λ d a (rightDerivedLowerShriekCompIso Λ d a)).hom ≫
-      eqToHom (dualizingComplex_congr Λ hb) ≫
+      eqToHom (dualizingComplex_eq_of_eq Λ hb) ≫
       (rightDerivedUpperShriekDualizingComplexIso Λ ι (c ≫ aP)
         (rightDerivedLowerShriekCompIso Λ ι (c ≫ aP))).inv := by
-  rw [eqToHom_dualizingComplex_congr Λ hΔ.symm, eqToHom_dualizingComplex_congr Λ hb,
+  rw [eqToHom_dualizingComplex_eq_of_eq Λ hΔ.symm, eqToHom_dualizingComplex_eq_of_eq Λ hb,
     rightDerivedUpperShriekDualizingComplexIso_inv, rightDerivedUpperShriekDualizingComplexIso_inv,
     rightDerivedUpperShriekDualizingComplexIso_hom, rightDerivedUpperShriekDualizingComplexIso_hom]
   have h := Adjunction.conjugateEquiv_square_app (rightDerivedUpperShriekAdjunction Λ ι)

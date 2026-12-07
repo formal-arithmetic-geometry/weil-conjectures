@@ -15,8 +15,15 @@ Let `Ω` be a field, `Λ` a finite ring, `X` a proper `Ω`-scheme with structure
 `c₂`. The *pushforward of `c` to the point* `s = Spec Ω`
 (`AlgebraicGeometry.Etale.CohomologicalCorrespondence.pushforwardToPoint`) is the graph
 correspondence of `𝟙_s` on `Ra_! K` whose coefficient is the global operator of `c` before global
-sections. This file states the compatibility of trace classes with this pushforward
-(`AlgebraicGeometry.Etale.CohomologicalCorrespondence.integrand_traceClass_eq_pushforwardToPoint`).
+sections. This file proves the compatibility of the integrands of the trace classes with this
+pushforward
+(`AlgebraicGeometry.Etale.CohomologicalCorrespondence.integrand_traceClass_eq_pushforwardToPoint`)
+from the compatibility of the kernel sections on `X ×_s X` and `s ×_s s` with the pushforward along
+`a × a`
+(`CohomologicalCorrespondence.pushforward_kernelSection_pushforwardToPoint`):
+both integrands are the integrands of the kernel sections
+(`AlgebraicGeometry.Etale.CohomologicalCorrespondence.integrand_traceClass_eq_kernelSection`), and
+integrands are invariant under proper pushforward.
 -/
 
 @[expose] public section
@@ -72,7 +79,7 @@ theorem pushforward_kernelSection_pushforwardToPoint
     [HasInvertibleExponent Λ (Spec (.of Ω))]
     (hK : constructibleFiniteTor (ModuleCat.{u + 1} Λ) X K) [IsProper c.c₂] :
     BorelMooreSection.pushforward (productMap a) (c.kernelSection hK ≫
-        eqToHom (dualizingComplex_congr Λ (productHom_eq_productMap_comp (a := a)))) =
+        eqToHom (dualizingComplex_eq_of_eq Λ (productHom_eq_productMap_comp (a := a)))) =
       c.pushforwardToPoint.kernelSection
         (constructibleFiniteTor_rightDerivedLowerShriek Λ (𝟙 _) a hK) := by
   sorry
