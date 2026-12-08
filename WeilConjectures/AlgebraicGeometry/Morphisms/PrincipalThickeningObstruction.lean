@@ -9,6 +9,7 @@ module
 public import WeilConjectures.AlgebraicGeometry.Morphisms.FiniteEtaleAdicSectionsTransfer
 public import WeilConjectures.AlgebraicGeometry.Cohomology.Defs
 
+import Mathlib.CategoryTheory.Abelian.Exact
 import WeilConjectures.AlgebraicGeometry.Cohomology.LongExact
 import WeilConjectures.AlgebraicGeometry.Morphisms.PrincipalThickeningCokernelSections
 

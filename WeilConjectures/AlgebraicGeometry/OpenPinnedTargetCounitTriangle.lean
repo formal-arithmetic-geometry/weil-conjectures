@@ -96,7 +96,7 @@ def openPinnedHomotopyTargetCompositionIso
 -- Compare the chosen functors through their interfaces, without expanding sheaf data.
 attribute [local irreducible] Scheme.Modules.tensorPullbackCompositionIso
   Scheme.Modules.tensorPullback Scheme.Modules.tensorPullbackObj
-attribute [local instance_reducible] Scheme.Modules TopCat.Sheaf
+attribute [local instance_reducible] Scheme.Modules
 attribute [local implicit_reducible] DerivedCategory
   HomotopyCategory DerivedCategory.Q DerivedCategory.Qh
 attribute [local irreducible] singleComplexOpenPullbackIso openPinnedTensorOpenIso
