@@ -8,6 +8,9 @@ module
 public import WeilConjectures.TraceFormula.Frobenius
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.DegreeOne
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.GraphPushforward
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.OpenClosedTraceClass
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.OpenClosedTriangle
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PieceVanishing
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClass
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PushforwardToPoint
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.RelativePullbackBaseChange
@@ -272,7 +275,26 @@ theorem traceClass_graph_eq_add [HasInvertibleExponent Λ (Spec (.of Ω))] {h : 
         ((graphOfLeftDerived h.left (Over.w _)
           (closedPieceCoeff (left_comp_left_eq_of_comp_eq hx) ψ)).traceClass
             (constructibleFiniteTor_closedPiece x.left X.hom hK)) := by
-  sorry
+  have hx' := left_comp_left_eq_of_comp_eq hx
+  have hjx : Set.range x.left.base = (Set.range jU.base)ᶜ := by rw [hjU, compl_compl]
+  have hdisj : Disjoint (Set.range jU.base) (Set.range x.left.base) := by
+    rw [hjU]
+    exact disjoint_compl_left
+  obtain ⟨δ, hT⟩ := exists_distTriang_openPieceCounit_closedPieceUnit jU x.left hjx K
+  have hA := constructibleFiniteTor_leftDerivedUpperStar (ModuleCat.{u + 1} Λ) x.left hK
+  have hB := constructibleFiniteTor_leftDerivedUpperStar (ModuleCat.{u + 1} Λ) jU hK
+  have : HasCompactification (pullback.lift (𝟙 X.left) h.left
+      (graphOfLeftDerived h.left (Over.w _) ψ).w) :=
+    inferInstanceAs (HasCompactification (graphOfLeftDerived h.left (Over.w _) ψ).support)
+  exact traceClass_graphOfLeftDerived_eq_add_of_distTriang h.left (Over.w _) ψ hK
+    (constructibleFiniteTor_openPiece jU hK) (constructibleFiniteTor_closedPiece x.left X.hom hK)
+    hT (openPieceCoeff sq ψ) (closedPieceCoeff hx' ψ)
+    (leftDerivedUpperStar_map_openPieceCounit_comp sq ψ)
+    (leftDerivedUpperStar_map_closedPieceUnit_comp hx' ψ)
+    (fun φ ↦ eq_zero_of_lowerShriek_graph_closedPiece hdisj _ hx' hA hB φ)
+    (fun φ ↦ eq_zero_of_openPiece_closedPiece hdisj hA hB hB hK φ)
+    (fun φ ↦ eq_zero_of_closedPiece_closedPiece hdisj hA hA hB hK φ)
+    (fun φ ↦ eq_zero_of_openPiece_shift_diagonal hdisj hA hB φ)
 
 /-- **Open–closed additivity of the local term at a fixed rational point**: in the situation of
 `traceClass_graph_eq_add`, with `Ω` separably closed, for an open and closed subscheme
