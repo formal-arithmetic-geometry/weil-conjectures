@@ -104,13 +104,16 @@ For a quasi-compact open immersion `j` this applies to `j_! ⊣ j^*`
   `η` and a counit `ε` whose triangle composites are invertible give representing pairs
   (`HasRepresentingPair.of_isIso_comp`): if `α = G ε ∘ η_G` and `β = ε_F ∘ F η` are invertible,
   then `β ↦ ε ∘ F β` has inverse `γ ↦ G (β⁻¹ ≫ γ) ∘ η` up to `α`. Invertibility is checked level
-  by level (`spDerivedCoefficientEvaluation_isIso_iff`). The input that remains open is
-  `exists_unit_counit_projectiveLine`: `G = q^*(-)(1)[2]`, with `ε` the trace and `η` built from
-  the diagonal class of `ℙ¹_S`. The intended construction: since the Kummer sequence is exact in
-  towers, the trace of `ℙ¹_S` and the diagonal class are single morphisms of towers, and at each
-  level `η` and `ε` should be the unit and counit of the finite adjunction
-  `Rq_* ⊣ q^*(-)(1)[2]` (`Etale.exists_ordinaryFiniteP1Adjunction`), so that the triangle
-  composites are identities at each level. This identification is not yet proved.
+  by level (`spDerivedCoefficientEvaluation_isIso_iff`): if at level `n` the unit and counit are
+  those of a finite adjunction `Rq_* ⊣ G_n`, read through `compactSupportLevelIso` and an
+  identification of `G` with `G_n`, the triangle composites are identities at that level
+  (`CategoryTheory.Adjunction.map_comp_map_eq_id_of_unit_counit`). The input that remains open
+  is `exists_levelAdjunction_projectiveLine`: `G = q^*(-)(1)[2]`, with `ε` the trace and `η`
+  built from the diagonal class of `ℙ¹_S`. The intended construction: since the Kummer sequence
+  is exact in towers, the trace of `ℙ¹_S` and the diagonal class are single morphisms of towers,
+  and at each level `η` and `ε` should be the unit and counit of the finite adjunction
+  `Rq_* ⊣ q^*(-)(1)[2]`, which exists on the étale site
+  (`Etale.exists_projectiveLineAdjunction`) and has to be transported to the pro-étale site.
 
 The finite cover by charts is glued by induction on nonempty finite sets of points, which avoids
 the empty union; bounded below towers on the empty scheme are zero (`isZero_of_isEmpty`).
