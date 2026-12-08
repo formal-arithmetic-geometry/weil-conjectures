@@ -5,6 +5,7 @@ Authors: Claude
 -/
 module
 
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KunnethVerdierPushforward
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.VerdierDualEvaluation
 
 /-!
@@ -29,10 +30,16 @@ the kernel section of the pushforward to the point
 (`AlgebraicGeometry.Etale.CohomologicalCorrespondence.pushforward_kernelSection_eq`), by two steps
 through the Künneth map to the point `ρ : Ra_! K ⊠ 𝔻_s (Ra_! K) ⟶ Rq_* (K ⊠ 𝔻_X K)`:
 * *maps into `P`*: `Rq_* θ_c(u)` is `θ_{c'}` followed by `ρ`
-  (`AlgebraicGeometry.Etale.CohomologicalCorrespondence.unit_comp_map_kernelPoint_eq`, not yet
-  proved);
+  (`AlgebraicGeometry.Etale.CohomologicalCorrespondence.unit_comp_map_kernelPoint_eq`);
 * *evaluation*: `ρ` exchanges the evaluation kernels
   (`CohomologicalCorrespondence.kunnethPushforwardMap_comp_map_evaluationKernel`).
+
+The step *maps into `P`* is reduced to the same statement for the kernel maps
+`Λ_P ⟶ RHom(Lp₂^* K, Rp₁^! K)`, read through the pushforward map of internal homs
+(`CohomologicalCorrespondence.unit_comp_map_kernelHom_comp_derivedHomPushforwardMap`,
+not yet proved), and to the compatibility of the Künneth–Verdier isomorphisms with `ρ`
+(`CohomologicalCorrespondence.kunnethPushforwardMap_comp_derivedHomPushforwardMap`), since `ρ` is
+an isomorphism by the Künneth formula.
 -/
 
 @[expose] public section
@@ -66,6 +73,33 @@ noncomputable abbrev pushforwardToPoint [IsProper c.c₂] :
 
 variable [HasInvertibleExponent Λ (Spec (.of Ω))]
 
+/-- **Maps into `P`, without the Künneth–Verdier isomorphisms**: the pushforward along
+`a × a : X ×_s X ⟶ s ×_s s` of the kernel map `Λ_P ⟶ RHom(Lp₂^* K, Rp₁^! K)` of `c`, followed
+by the pushforward map of internal homs, is the kernel map of the pushforward of `c` to the
+point. -/
+theorem unit_comp_map_kernelHom_comp_derivedHomPushforwardMap [IsProper c.c₂] :
+    (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (prodMapStructure a)).unit.app _ ≫
+        (R((prodMapStructure a)_*[ModuleCat.{u + 1} Λ])).map
+          ((leftDerivedUpperStarUnitIso (ModuleCat.{u + 1} Λ) (prodMapStructure a)).hom ≫
+            c.kernelHom) ≫
+        derivedHomPushforwardMap a K =
+      c.pushforwardToPoint.kernelHom := by
+  sorry
+
+omit [Finite Λ] in
+/-- If `ρ` is invertible and `ρ ≫ F κ_X ≫ Φ = κ_S`, then `F κ_X⁻¹` is `Φ ≫ κ_S⁻¹ ≫ ρ`, so that
+`ℓ ≫ F (x ≫ y) ≫ Φ = θ` gives `ℓ ≫ F (x ≫ y ≫ κ_X⁻¹) = (θ ≫ κ_S⁻¹) ≫ ρ`. -/
+private lemma comp_map_inv_eq_of_comp {𝒞 𝒟 : Type*} [Category 𝒞] [Category 𝒟] (F : 𝒞 ⥤ 𝒟)
+    {T A C : 𝒟} {P H B E : 𝒞} (ℓ : T ⟶ F.obj B) (x : B ⟶ E) (y : E ⟶ H) (θ : T ⟶ C)
+    (κX : P ≅ H) (ρ : A ⟶ F.obj P) [IsIso ρ] (Φ : F.obj H ⟶ C) (κS : A ≅ C)
+    (h₁ : ρ ≫ F.map κX.hom ≫ Φ = κS.hom) (h₂ : ℓ ≫ F.map (x ≫ y) ≫ Φ = θ) :
+    ℓ ≫ F.map (x ≫ y ≫ κX.inv) = (θ ≫ κS.inv) ≫ ρ := by
+  have : F.map κX.inv = Φ ≫ κS.inv ≫ ρ := by
+    rw [← cancel_epi (F.map κX.hom), ← F.map_comp, κX.hom_inv_id, F.map_id,
+      ← cancel_epi ρ, Category.comp_id, reassoc_of% h₁, κS.hom_inv_id_assoc]
+  rw [← Category.assoc x, F.map_comp, this, ← h₂]
+  simp only [Category.assoc]
+
 /-- **Maps into the external product, pushed forward to the point**: the pushforward along
 `a × a : X ×_s X ⟶ s ×_s s` of the kernel point `θ_c(u) : Λ_P ⟶ K ⊠ 𝔻_X K` is the kernel point
 of the pushforward of `c` to the point, followed by the Künneth map to the point. -/
@@ -78,7 +112,10 @@ theorem unit_comp_map_kernelPoint_eq [IsProper c.c₂]
       c.pushforwardToPoint.kernelPoint
           (constructibleFiniteTor_rightDerivedLowerShriek Λ (𝟙 _) a hK) ≫
         kunnethPushforwardMap a K := by
-  sorry
+  rw [kernelPoint_eq, kernelPoint_eq]
+  exact comp_map_inv_eq_of_comp _ _ _ _ _ _ _ _ _
+    (kunnethPushforwardMap_comp_derivedHomPushforwardMap a K hK)
+    (unit_comp_map_kernelHom_comp_derivedHomPushforwardMap c)
 
 /-- The pushforward along `a × a : X ×_s X ⟶ s ×_s s` of the kernel section of `c` is the kernel
 section of the pushforward of `c` to the point. -/

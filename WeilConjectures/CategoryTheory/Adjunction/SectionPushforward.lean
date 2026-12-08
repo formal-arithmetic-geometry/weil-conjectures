@@ -14,7 +14,8 @@ For adjunctions `U ⊣ L`, `S ⊣ R` with an identification `I : S ≅ L` (the s
 `Rf_! ⊣ Rf^!` and `Rf_! ≅ Rf_*` for a proper morphism `f`), this file shows that
 
 * the pushforward of a section of the form `κ ≫ R t ≫ d` is the integral of `κ` followed by `t`
-  (`CategoryTheory.Adjunction.sectionPushforward_comp_map_comp`);
+  (`CategoryTheory.Adjunction.sectionPushforward_comp_map_comp`), and the integral of `α ≫ R f`
+  is the integral of `α` followed by `f` (`CategoryTheory.Adjunction.sectionIntegral_comp_map`);
 * traces `L ω₁ ≅ S ω₁ ≅ S R ω₂ ⟶ ω₂` compose along composites of such adjunctions
   (`CategoryTheory.Adjunction.map_trace_comp_trace`).
 -/
@@ -44,6 +45,14 @@ lemma sectionPushforward_comp_map_comp {U : C₂ ⥤ C₁} {L : C₁ ⥤ C₂} (
     rw [I.inv.naturality_assoc, hc]
   simp only [sectionPushforward, sectionIntegral, homEquiv_counit, Functor.map_comp,
     Category.assoc, reassoc_of% h₁, h₂, reassoc_of% hI]
+
+/-- The integral of a section followed by the image under `R` of a morphism `f` is the integral
+of the section followed by `f`. -/
+lemma sectionIntegral_comp_map {U : C₂ ⥤ C₁} {L : C₁ ⥤ C₂} (a : U ⊣ L) {S : C₁ ⥤ C₂}
+    {R : C₂ ⥤ C₁} (b : S ⊣ R) (I : S ≅ L) {e₂ : C₂} {e₁ : C₁} (ε : U.obj e₂ ≅ e₁) {ω ω' : C₂}
+    (α : e₁ ⟶ R.obj ω) (f : ω ⟶ ω') :
+    sectionIntegral a b I ε (α ≫ R.map f) = sectionIntegral a b I ε α ≫ f := by
+  simp only [sectionIntegral, Category.assoc, homEquiv_naturality_right_symm]
 
 /-- **Composition of traces**: for identifications `I : S ≅ L` of left adjoints with right
 adjoints `L`, compatible with the composition isomorphisms, and isomorphisms `d` of the dualizing
