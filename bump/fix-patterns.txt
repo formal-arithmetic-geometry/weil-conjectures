@@ -165,3 +165,7 @@ simpa using ha U _ x U (𝟙 U) b _ leaving restrictScalarsId'App .inv -> have h
 # agent C-s2: SingleSupportedFiniteFreeHomQC: cache ∀ V : Over U, HasWeakSheafify/WEqualsLocallyBijective, Abelian over U, HasCoproduct, (isQuasicoherent _).IsClosedUnderIsomorphisms at proof start
 # agent C-s2: ModuleCechResolutionColumnZero: dsimp [G, SheafOfModules.evaluation]; infer_instance (Additive / PreservesFiniteLimits of evaluation ⋙ restrictScalars) -> dsimp only [...]
 # agent C-s2: simp leaving restrictScalarsId'App .inv x = x / ConcreteCategory.hom (𝟙 _) x = x -> add `; rfl` or `simp only [PresheafOfModules.map_id, ModuleCat.restrictScalarsId'_inv_app]; rfl` (FlatLocalizationKoszulCohomologyComparison, FieldLinearModuleCohomologyOperations)
+- `attribute [local implicit_reducible] … sheafCompose` -> drop `sheafCompose` (it is implicit_reducible in Mathlib now). The lists are often multi-line, so a grep on the attribute line alone misses them.
+- `let P : Set _ := fun X ↦ …` -> `{X | …}` (`Set` is a structure now).
+- `Module.End.one_apply` -> `one_apply_eq_self`.
+- Unused-tactic linter "`try`/`all_goals` can be removed": only the wrapper is unused; keep the inner tactic (deleting the whole line breaks the proof).
