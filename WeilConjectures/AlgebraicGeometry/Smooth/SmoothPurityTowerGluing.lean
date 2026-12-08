@@ -22,6 +22,7 @@ public import WeilConjectures.AlgebraicGeometry.SpTowerCalculus.CoefficientTower
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityConstructibleTowersPullback
 public import WeilConjectures.Compactification.ProjectiveSpace
 public import WeilConjectures.AlgebraicGeometry.SpTowerCalculus.CoefficientTowerEtaleExtension
+public import WeilConjectures.AlgebraicGeometry.SpTowerCalculus.CoefficientTowerEtaleCompactSupport
 
 /-!
 # Gluing representing pairs for compact support on constructible towers
@@ -84,12 +85,17 @@ For a quasi-compact open immersion `j` this applies to `j_! ⊣ j^*`
 * `hasRepresentingPair_of_etale`: the pair `(e^* K, ε)`, where `e^* K` is constructible
   (`spConstructibleTorTowers_pullback`), and the counit of the étale extension
   `e_{!,•} ⊣ e^*` on towers (`isRightAdjoint_etalePullback`, proved in
-  `CoefficientTowerEtaleExtension`). One input remains open:
-  `Re_{!,•} ≅ e_{!,•}` on constructible towers (`nonempty_compactSupport_iso_of_etale`):
-  write `e = g ∘ i`; the graph `X ⟶ X ×_Y Z` of `i` is an open and closed immersion, so
-  `g^* e_! M ≅ e'_! g'^* M` (étale base change) splits off `i_! M`, and the transpose of the
-  projection is a map `e_! M ⟶ Rg_* i_! M` whose levels are the finite isomorphisms
-  `e_! ≅ Re_!`, so it is invertible by detection at each level.
+  `CoefficientTowerEtaleExtension`). Compact support agrees with the étale extension on
+  constructible towers (`nonempty_compactSupport_iso_of_etale`) through the comparison
+  `e_{!,•} M ⟶ Re_{!,•} M` of `CoefficientTowerEtaleCompactSupport`, the transpose of a map
+  `M ⟶ e^* Re_{!,•} M` built from the clopen graph of `i` and the compact-support exchange
+  along `e`. One input remains open: the comparison is invertible at every level
+  (`isIso_evaluation_etaleCompactSupportComparison`). At level `n` its source is the finite
+  étale extension of `M_n` and its target the finite compact support of `M_n`, so this is the
+  finite graph comparison `e_! ≅ Re_!`
+  (`AlgebraicGeometry.Etale.isIso_compactSupportGraphDerivedComparison`, on the étale site),
+  once the level evaluations of the units, counits and exchanges entering the comparison are
+  identified with their finite counterparts and transported to the pro-étale site.
 * `hasRepresentingPair_affineLine`: for `j : 𝔸¹_S ⟶ ℙ¹_S` and `q : ℙ¹_S ⟶ S`, compact support of
   `𝔸¹_S ⟶ S` is `Rq_* ∘ j_!` on constructible towers, so representing pairs compose from the
   open immersion `j` and from `q`. The input for `q` remains open
@@ -667,13 +673,14 @@ theorem hasRepresentingPair_openImmersion (b : SpTowerShriek.Base l E)
     (Functor.isoWhiskerLeft _ (compactSupportOpenImmersionIso l E b o q j))
     (spConstructibleTorTowers_pullback l E b o q j hK)
 
-/-- **Compact support along an étale morphism is étale extension.** Let `e : X ⟶ Y` be an
-étale separated quasi-compact morphism of separated schemes of finite type over a field `k` in
-which `ℓ` is invertible, with a compactification `c`. Every left adjoint `L` of restriction of
-towers along `e` agrees with `Re_{!,•}` on constructible towers on `X`. -/
-theorem nonempty_compactSupport_iso_of_etale (k : Type u) [Field k] [NeZero (l : k)]
+/-- **The étale comparison is invertible at every level.** Let `e : X ⟶ Y` be an étale
+separated quasi-compact morphism of separated schemes of finite type over a field `k` in which
+`ℓ` is invertible, with a compactification `c`, and let `L` be a left adjoint of restriction of
+towers along `e`. At every level `n`, the comparison `L M ⟶ Re_{!,•} M` of a constructible
+tower `M` on `X` is an isomorphism. -/
+theorem isIso_evaluation_etaleCompactSupportComparison (k : Type u) [Field k] [NeZero (l : k)]
     (b : SpTowerShriek.Base l E) (o : SpTowerShriek.Operations l E b)
-    (x : SpTowerShriek.OpenExchange l E b o) (_hL : SpTowerShriek.Laws l E b o x)
+    (x : SpTowerShriek.OpenExchange l E b o) (hL : SpTowerShriek.Laws l E b o x)
     (q : Coordinates l E b) {X Y : Scheme.{u}}
     [X.Over (Spec (.of k))] [IsSeparated (X ↘ Spec (.of k))]
     [LocallyOfFiniteType (X ↘ Spec (.of k))] [QuasiCompact (X ↘ Spec (.of k))]
@@ -683,9 +690,34 @@ theorem nonempty_compactSupport_iso_of_etale (k : Type u) [Field k] [NeZero (l :
     (c : Compactification e)
     {L : spDerivedCoefficientTowers l E X (q.abelian X) ⥤
       spDerivedCoefficientTowers l E Y (q.abelian Y)}
-    (_adj : L ⊣ etalePullback l E b o q e) :
-    Nonempty (inclusion l E b q X ⋙ F l E b o q c ≅ inclusion l E b q X ⋙ L) := by
+    (adj : L ⊣ etalePullback l E b o q e) (M : C l E b q X) (n : ℕ) :
+    IsIso ((spDerivedCoefficientEvaluation l E Y (q.abelian Y) n).map
+      ((etaleCompactSupportComparison l E b o q e c hL adj).app M)) := by
   sorry
+
+/-- **Compact support along an étale morphism is étale extension.** Let `e : X ⟶ Y` be an
+étale separated quasi-compact morphism of separated schemes of finite type over a field `k` in
+which `ℓ` is invertible, with a compactification `c`. Every left adjoint `L` of restriction of
+towers along `e` agrees with `Re_{!,•}` on constructible towers on `X`. -/
+theorem nonempty_compactSupport_iso_of_etale (k : Type u) [Field k] [NeZero (l : k)]
+    (b : SpTowerShriek.Base l E) (o : SpTowerShriek.Operations l E b)
+    (x : SpTowerShriek.OpenExchange l E b o) (hL : SpTowerShriek.Laws l E b o x)
+    (q : Coordinates l E b) {X Y : Scheme.{u}}
+    [X.Over (Spec (.of k))] [IsSeparated (X ↘ Spec (.of k))]
+    [LocallyOfFiniteType (X ↘ Spec (.of k))] [QuasiCompact (X ↘ Spec (.of k))]
+    [Y.Over (Spec (.of k))] [IsSeparated (Y ↘ Spec (.of k))]
+    [LocallyOfFiniteType (Y ↘ Spec (.of k))] [QuasiCompact (Y ↘ Spec (.of k))]
+    (e : X ⟶ Y) [e.IsOver (Spec (.of k))] [Etale e] [IsSeparated e] [QuasiCompact e]
+    (c : Compactification e)
+    {L : spDerivedCoefficientTowers l E X (q.abelian X) ⥤
+      spDerivedCoefficientTowers l E Y (q.abelian Y)}
+    (adj : L ⊣ etalePullback l E b o q e) :
+    Nonempty (inclusion l E b q X ⋙ F l E b o q c ≅ inclusion l E b q X ⋙ L) := by
+  have : ∀ M, IsIso ((etaleCompactSupportComparison l E b o q e c hL adj).app M) := fun M ↦
+    (spDerivedCoefficientEvaluation_isIso_iff l E Y (q.abelian Y) _).2
+      (isIso_evaluation_etaleCompactSupportComparison l E k b o x hL q e c adj M)
+  have := NatIso.isIso_of_isIso_app (etaleCompactSupportComparison l E b o q e c hL adj)
+  exact ⟨(asIso (etaleCompactSupportComparison l E b o q e c hL adj)).symm⟩
 
 /-- **Representing pairs for étale morphisms.** Let `e : X ⟶ Y` be an étale separated
 quasi-compact morphism of separated schemes of finite type over a field `k` in which `ℓ` is
