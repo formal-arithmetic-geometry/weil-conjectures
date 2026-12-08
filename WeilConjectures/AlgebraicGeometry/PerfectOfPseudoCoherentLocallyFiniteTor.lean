@@ -57,10 +57,8 @@ theorem isPerfect_of_isPseudoCoherent_of_hasLocallyFiniteTorDimension (S : Schem
         (R := (moduleRings S.toRingedSpace).over U) (ULift.{uP} (Fin r))) ≅
         SheafOfModules.free
           (R := (moduleRings S.toRingedSpace).over V) (ULift.{uP} (Fin r)) :=
-      (asIso (Limits.sigmaComparison F (fun _ : ULift.{uP} (Fin r) ↦
-        SheafOfModules.unit ((moduleRings S.toRingedSpace).over U)))).symm ≪≫
-          Limits.Sigma.mapIso (fun _ ↦ SheafOfModules.overMapUnitIso
-            (R := moduleRings S.toRingedSpace) (homOfLE hVU))
+      (SheafOfModules.mapFreeIso F (ULift.{uP} (Fin r))
+        (SheafOfModules.overMapUnitIso (R := moduleRings S.toRingedSpace) (homOfLE hVU)).symm).symm
     exact ⟨r, ⟨F.mapIso e ≪≫ ef⟩⟩
   have : Limits.PreservesFiniteLimits (G ⋙ F) := Limits.comp_preservesFiniteLimits _ _
   have : Limits.PreservesFiniteColimits (G ⋙ F) := Limits.comp_preservesFiniteColimits _ _
