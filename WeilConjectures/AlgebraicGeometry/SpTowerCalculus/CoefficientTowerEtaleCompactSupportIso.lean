@@ -64,9 +64,6 @@ theorem towerUnit_app (K : (IsGood l E b X).FullSubcategory) :
   simp [towerUnit, towerPreUnit]
 
 
-set_option maxHeartbeats 1000000 in
--- The level operations and the realization use different instance paths for the same derived
--- category, and matching composites across them is slow.
 /-- **The tower unit is realized by the pro-étale unit.** If `a : Ψ K' ≅ Ev_n K` realizes a
 good tower `K` by a complex `K'` bounded below of étale origin, the tower unit
 `K ⟶ e^* Rp_* j_! K` is realized by the pro-étale unit built from the realized graph
@@ -93,10 +90,14 @@ theorem realizationSquare_towerUnit (K : (IsGood l E b X).FullSubcategory) {n : 
   rw [towerUnit_app]
   exact h₁.comp (h₂.comp h₃)
 
+/-- Cancelling the last factor of `hsq` in `isIso_towerComparison_app`, over abstract
+morphisms, so that it is checked without unfolding the realization functors. -/
+private lemma comp_eq_comp_hom_of_comp_inv_eq {C : Type*} [Category C] {x₀ x₁ x₂ x₃ y w : C}
+    {A : x₀ ⟶ x₁} {B : x₁ ⟶ x₂} {D : x₂ ⟶ x₃} {q : x₃ ⟶ y} {r : x₀ ⟶ w} {U : w ⟶ y}
+    {p : y ⟶ x₃} (h : A ≫ B ≫ D ≫ q = r ≫ U) (hqp : q ≫ p = 𝟙 x₃) :
+    A ≫ B ≫ D = r ≫ U ≫ p := by
+  rw [← reassoc_of% h, hqp, Category.comp_id]
 
-set_option maxHeartbeats 1000000 in
--- The level operations and the realization use different instance paths for the same derived
--- category, and matching composites across them is slow.
 /-- **The comparison of étale extension with compact support is invertible on good towers.**
 At each level, it is the transpose under `De_! ⊣ Le^*` of the pro-étale unit realizing the
 tower unit, up to isomorphisms, and that transpose is invertible. -/
@@ -121,9 +122,7 @@ theorem isIso_towerComparison_app (K : (IsGood l E b X).FullSubcategory) :
     (pushRealizationIso o c.g (openRealizationIso o c.i og.realization))
     (compactificationEtaleUnitOfGraphIso (ULift.{u + 1, u} (SpTowerShriek.R l E n)) e c
       ⟨_, hK'⟩ (towerGraphRealizationIso o e c og.realization))
-    (by
-      rw [← reassoc_of% hsq]
-      erw [Iso.inv_hom_id_app, Category.comp_id])
+    (comp_eq_comp_hom_of_comp_inv_eq hsq (Iso.inv_hom_id_app _ _))
   erw [H]
   have := isIso_homEquiv_symm_compactificationEtaleUnitOfGraphIso
     (ULift.{u + 1, u} (SpTowerShriek.R l E n)) e c ⟨_, hK'⟩

@@ -242,9 +242,17 @@ theorem realizationSquare_unit {T' T : Scheme.{u}} (f : T' ⟶ T) {N : LevelShea
   rw [← Functor.map_comp_assoc, Iso.hom_inv_id_app]
   erw [CategoryTheory.Functor.map_id, Category.id_comp, Iso.hom_inv_id_app, Category.comp_id]
 
-set_option maxHeartbeats 1000000 in
--- The level operations and the realization use different instance paths for the same derived
--- category, and matching composites across them is slow.
+/-- The diagram chase behind `realizationSquare_openCounit`, over abstract morphisms, so that it
+is checked without unfolding the realization functors. -/
+private lemma realizationSquare_openCounit_chase {C : Type*} [Category C]
+    {x₀ x₁ x₂ x₃ x₄ y₁ y₂ y₃ : C} {X : x₀ ⟶ x₃} {α : x₃ ⟶ x₄} {O : x₀ ⟶ x₁} {P : x₁ ⟶ x₂}
+    {ε : x₂ ⟶ x₃} {D : x₂ ⟶ y₁} {Q : y₁ ⟶ y₂} {R : y₂ ⟶ y₃} {Y : y₃ ⟶ x₄} {R' : y₃ ⟶ y₂}
+    {Q' : y₂ ⟶ y₁} {ε' : y₁ ⟶ x₄} (hX : X = O ≫ P ≫ ε) (hY : Y = R' ≫ Q' ≫ ε')
+    (hR : R ≫ R' = 𝟙 y₂) (hQ : Q ≫ Q' = 𝟙 y₁) (hn : D ≫ ε' = ε ≫ α) :
+    X ≫ α = O ≫ P ≫ D ≫ Q ≫ R ≫ Y := by
+  subst hX hY
+  simp only [Category.assoc, reassoc_of% hR, reassoc_of% hQ, hn]
+
 /-- **The open counit is realized by the derived open counit.** For an open immersion `j`, the
 counit `Dj_! Lj^* N ⟶ N` realizes the counit `j_! j^* K ⟶ K` of the open adjunction. -/
 theorem realizationSquare_openCounit {U T : Scheme.{u}} (j : U ⟶ T) [IsOpenImmersion j]
@@ -256,16 +264,14 @@ theorem realizationSquare_openCounit {U T : Scheme.{u}} (j : U ⟶ T) [IsOpenImm
         (ModuleCat.{u + 1} (ULift.{u + 1, u} (SpTowerShriek.R l E n))) j).counit.app N)
       ((o.openOp j).derivedAdjunction.counit.app K) := by
   unfold RealizationSquare
-  rw [ev_map_open_derivedAdjunction_counit_app]
-  rw [comparisonFiniteRealization_map_counit_app]
   simp only [openRealizationIso, pullRealizationIso, Iso.trans_hom, Iso.app_hom,
-    Functor.mapIso_hom, Iso.symm_hom, Iso.app_inv, Functor.map_comp, Category.assoc,
-    Iso.inv_hom_id_app_assoc]
+    Functor.mapIso_hom, Iso.symm_hom, Iso.app_inv, Functor.map_comp, Category.assoc]
   have hid := ((sfIntrinsicDerivedOpen (SpTowerShriek.R l E n) j).mapIso
     (((o.geometry j).pullEvaluation n).app K)).inv_hom_id
   simp only [Functor.mapIso_inv, Functor.mapIso_hom, Iso.app_inv, Iso.app_hom] at hid
-  rw [reassoc_of% hid,
-    (SpTowerShriek.comparisonLevelOpenAdjunction l E b j n).counit_naturality a.hom]
+  exact realizationSquare_openCounit_chase (comparisonFiniteRealization_map_counit_app l E b j n N)
+    (ev_map_open_derivedAdjunction_counit_app l E b o j n K) (Iso.inv_hom_id_app _ _) hid
+    ((SpTowerShriek.comparisonLevelOpenAdjunction l E b j n).counit_naturality a.hom)
 
 /-- **The open unit is realized by the derived open unit.** For an open immersion `j`, the
 unit `N ⟶ Lj^* Dj_! N` realizes the unit `K ⟶ j^* j_! K` of the open adjunction. -/
@@ -313,9 +319,6 @@ theorem realization_derivedBaseChangeMap_app (N : LevelSheaves l E n c.Z) :
     (SpTowerShriek.strictFiniteCoordinates l E b) (IsPullback.of_hasPullback c.g e) n N)
   heq_congr
 
-set_option maxHeartbeats 1000000 in
--- The level operations and the realization use different instance paths for the same derived
--- category, and matching composites across them is slow.
 /-- **Level formula for the tower base change map, solved form**: at level `n`, the evaluation
 of `towerBaseChange` is the constant-ring base change map, conjugated by the evaluation
 comparisons. -/
@@ -340,9 +343,19 @@ theorem ev_map_towerBaseChange_app [Etale e] (K : SpTowerShriek.D l E c.Z) :
   exact (Category.comp_id _).symm
 
 
-set_option maxHeartbeats 1000000 in
--- The level operations and the realization use different instance paths for the same derived
--- category, and matching composites across them is slow.
+/-- The diagram chase behind `realizationSquare_baseChange`, over abstract morphisms, so that it
+is checked without unfolding the realization functors. -/
+private lemma realizationSquare_baseChange_chase {C : Type*} [Category C]
+    {x₀ x₁ x₂ x₃ x₄ x₅ x₆ y₁ y₂ y₃ y₄ y₅ : C} {R : x₀ ⟶ x₁} {S : x₁ ⟶ x₂} {P : x₂ ⟶ x₃}
+    {A : x₃ ⟶ x₄} {I : x₄ ⟶ x₅} {J : x₅ ⟶ x₆} {P' : x₀ ⟶ y₁} {S' : y₁ ⟶ y₂} {L : y₂ ⟶ x₃}
+    {A' : y₂ ⟶ y₃} {I' : y₃ ⟶ y₄} {J' : y₄ ⟶ y₅} {T : y₅ ⟶ x₆} {H' : y₅ ⟶ y₄}
+    {G' : y₄ ⟶ y₃} {L' : y₃ ⟶ x₄} (hR : R ≫ S ≫ P = P' ≫ S' ≫ L)
+    (hT : T = H' ≫ G' ≫ L' ≫ I ≫ J) (hL : L ≫ A = A' ≫ L') (hI : I' ≫ G' = 𝟙 y₃)
+    (hJ : J' ≫ H' = 𝟙 y₄) :
+    R ≫ S ≫ P ≫ A ≫ I ≫ J = P' ≫ S' ≫ A' ≫ I' ≫ J' ≫ T := by
+  subst hT
+  simp only [reassoc_of% hR, reassoc_of% hL, reassoc_of% hI, reassoc_of% hJ]
+
 /-- **The tower base change map is realized by the pro-étale derived base change map.** -/
 theorem realizationSquare_baseChange [Etale e] {N : LevelSheaves l E n c.Z}
     {K : SpTowerShriek.D l E c.Z}
@@ -368,11 +381,10 @@ theorem realizationSquare_baseChange [Etale e] {N : LevelSheaves l E n c.Z}
   have hid := ((proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n) e).mapIso
       (((o.geometry c.g).pushEvaluation n).app K)).inv_hom_id
   simp only [Functor.mapIso_inv, Functor.mapIso_hom, Iso.app_inv, Iso.app_hom] at hid
-  rw [ev_map_towerBaseChange_app]
   simp only [pullRealizationIso, pushRealizationIso, Iso.trans_hom, Iso.app_hom,
-    Functor.mapIso_hom, Iso.symm_hom, Iso.app_inv, Functor.map_comp, Category.assoc,
-    Iso.inv_hom_id_app_assoc]
-  rw [reassoc_of% realization_derivedBaseChangeMap_app, reassoc_of% hnat, reassoc_of% hid]
+    Functor.mapIso_hom, Iso.symm_hom, Iso.app_inv, Functor.map_comp, Category.assoc]
+  exact realizationSquare_baseChange_chase (realization_derivedBaseChangeMap_app (b := b) e c N)
+    (ev_map_towerBaseChange_app (o := o) (n := n) e c K) hnat hid (Iso.inv_hom_id_app _ _)
 
 end BaseChange
 
