@@ -21515,6 +21515,7 @@ public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.FlatSingle.TopHo
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.Formal
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.KunnethMap
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.KunnethVerdier
+public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.KunnethVerdierPairing
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.KunnethVerdierUnit
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.LimitBaseChange
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.Limits.CommShiftPlus
