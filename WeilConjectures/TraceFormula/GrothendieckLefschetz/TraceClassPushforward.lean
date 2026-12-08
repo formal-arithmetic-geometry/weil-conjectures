@@ -48,7 +48,9 @@ from two steps:
   trace of `d`
   (`AlgebraicGeometry.Etale.lowerShriek_map_baseChangeTail_comp_baseChangeTailTranspose`), and
   from the *trace cube*, an identity between composition laws of the lower shriek and traces
-  (`AlgebraicGeometry.Etale.rightDerivedLowerStarLowerShriekSquare_comp_baseChangeTailTranspose`).
+  (`AlgebraicGeometry.Etale.rightDerivedLowerStarLowerShriekSquare_comp_baseChangeTailTranspose`),
+  read on lower shrieks through `Rp_! ≅ Rp_*` for the proper maps, where it is
+  `AlgebraicGeometry.Etale.rightDerivedLowerShriekSquareIso_trace_cube`.
 
 ## Main definitions
 
@@ -71,21 +73,23 @@ The kernel class and the tail of the trace morphism are definitions, so that the
 by rewriting; the statement of the theorem is then the `Lι^* ⊣ Rι_*` adjoint of the composite,
 through the compatibility of the units of `g ≫ ι` and `ι' ≫ φ`. The tails of dual base change
 and the trace cube are stated for variable squares and specialised to the fixed squares, which
-keeps the specialisations syntactic; the diagonal is taken with target `pullback a a`
-(`AlgebraicGeometry.Etale.productDiagonal`), the target of the support.
+keeps the specialisations syntactic. The diagonal is taken with target `pullback a a`, the target of
+the support (`AlgebraicGeometry.Etale.productDiagonal`): `pullback.diagonal a` has target
+`pullback.diagonalObj a`, which is `pullback a a` only after unfolding, and the kernel then times
+out on instantiating the generic lemmas at the fixed squares.
 
-Two steps are not yet proved. The trace cube: after `Rp_! ≅ Rp_*` for the proper maps, both sides
-are maps `Rc_! Rg_! Rι'_! ω_F' ⟶ RΔ_! ω_X` made of composition laws of the lower shriek, followed by
-`RΔ_!` of the trace of `d' ≫ f = φ ≫ d`, by the compatibility of the traces with composition
-(`CategoryTheory.lowerShriekComp_dualizingComplexComp_counit_aux` and
-`AlgebraicGeometry.Etale.rightDerivedUpperShriekDualizingComplexIso_assoc`), and the two
-composites of composition laws agree by associativity
-(`AlgebraicGeometry.Etale.rightDerivedLowerShriekCompIso_congr_assoc_app`). The kernel step for
-graph correspondences: by the Künneth formula for `f × f` and the exchange `𝔻 Rf_* ≅ Rf_* 𝔻`, the
-map `Rc_! Λ ⟶ K' ⊠ 𝔻 K'` adjoint to the kernel class of `f_* ψ'` is the pushforward of the one of
-`ψ'` (both are computed by the projection formulas for `c₁ = 𝟙` and `c₁' = 𝟙`), and the
-evaluation `e_{K'}` is the pushforward of `e_M` followed by the trace of `f`, as the exchange
-`𝔻 Rf_* ≅ Rf_* 𝔻` is defined by the trace of `f`.
+The trace cube is reduced to lower shrieks by an abstract lemma over arbitrary functors and
+isomorphisms `σ : S ≅ P` (`traceCube_aux`), instantiated with `Rp_! ≅ Rp_*`: unfolding the
+composition law of a square of direct images directly makes the kernel time out.
+
+The kernel step for graph correspondences is not yet proved. The intended proof: by the Künneth
+formula for `f × f` and the exchange `𝔻 Rf_* ≅ Rf_* 𝔻`, the map `Rc_! Λ ⟶ K' ⊠ 𝔻 K'` adjoint to
+the kernel class of `f_* ψ'` is the pushforward of the one of `ψ'` (both are computed by the
+projection formulas for `c₁ = 𝟙` and `c₁' = 𝟙`), and the evaluation `e_{K'}` is the pushforward
+of `e_M` followed by the trace of `f`, as the exchange `𝔻 Rf_* ≅ Rf_* 𝔻` is defined by the trace
+of `f`. Both kernel classes pass through the Künneth–Verdier isomorphism
+`AlgebraicGeometry.Etale.kunnethVerdierIso`, so the first identity needs its compatibility with
+the direct image along `f × f`, which the library does not have yet.
 
 -/
 
@@ -101,7 +105,8 @@ namespace AlgebraicGeometry.Etale
 
 open Scheme _root_.AlgebraicGeometry.Etale.DerivedCategory
 
-/-- The diagonal `X ⟶ X ×_S X` of a morphism `a : X ⟶ S`, as a morphism to `pullback a a`. -/
+/-- The diagonal `X ⟶ X ×_S X` of a morphism `a : X ⟶ S`, as a morphism to `pullback a a`, the
+target of the supports of correspondences, rather than to `pullback.diagonalObj a`. -/
 noncomputable abbrev productDiagonal {X S : Scheme.{u}} (a : X ⟶ S) : X ⟶ pullback a a :=
   pullback.diagonal a
 
