@@ -14480,6 +14480,7 @@ public import WeilConjectures.CategoryTheory.Adjunction.RingCoadjunctPreservesOp
 public import WeilConjectures.CategoryTheory.Adjunction.RingHomEquivCore
 public import WeilConjectures.CategoryTheory.Adjunction.SectionIntegral
 public import WeilConjectures.CategoryTheory.Adjunction.SectionIntegralHomEquiv
+public import WeilConjectures.CategoryTheory.Adjunction.SectionPushforward
 public import WeilConjectures.CategoryTheory.Adjunction.SixFunctors.CoefficientCounitMateCocycle
 public import WeilConjectures.CategoryTheory.Adjunction.SixFunctors.CompatibleRightComparison
 public import WeilConjectures.CategoryTheory.Adjunction.SixFunctors.CompositionAdjunctionNormalization
@@ -25910,6 +25911,7 @@ public import WeilConjectures.TraceFormula.GrothendieckLefschetz.ClosedUnitCorre
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.CoefficientChange
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.Curve
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.DegreeOne
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.EvaluationPushforward
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.Fibres
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.Finite
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.FrobeniusPullback
@@ -25917,6 +25919,7 @@ public import WeilConjectures.TraceFormula.GrothendieckLefschetz.FrobeniusPullba
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.GlobalOperator
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.GraphPushforward
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.Integral
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KernelPoint
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KernelSection
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.LefschetzVerdier
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.LocalTerm
@@ -25945,6 +25948,7 @@ public import WeilConjectures.TraceFormula.GrothendieckLefschetz.Rational
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.RelativeFrobenius
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.RelativePullbackBaseChange
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.TraceClass
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.VerdierDualEvaluation
 public import WeilConjectures.TraceFormula.HomologyUnit
 public import WeilConjectures.TraceFormula.HomologyWeilLowerShriek
 public import WeilConjectures.TraceFormula.HomologyWeilLowerStar
