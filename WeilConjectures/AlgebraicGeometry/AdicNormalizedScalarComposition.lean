@@ -32,7 +32,7 @@ attribute [local implicit_reducible] SheafOfModules.restrictScalars change
   PresheafOfModules.restrictScalars PresheafOfModules.restrictScalarsObj
   ModuleCat.restrictScalars ModuleCat.RestrictScalars.obj'
   extend extendComparison
-  SheafOfModules.unit PresheafOfModules.unit CategoryTheory.sheafCompose
+  SheafOfModules.unit PresheafOfModules.unit
 variable {C : Type w} [SmallCategory C] {T : GrothendieckTopology C}
   {R S V : Sheaf T CommRingCat.{w}}
 

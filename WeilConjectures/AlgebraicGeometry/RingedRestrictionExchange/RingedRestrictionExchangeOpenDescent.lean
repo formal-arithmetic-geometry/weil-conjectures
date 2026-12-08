@@ -621,7 +621,8 @@ private theorem identityDirect_inv_sections (Z : Scheme.{u})
     (((identityDirect Z R).inv.app N).val.app (op V) m) = m at hi
   rw [hi, identityDirect_hom_sections]
   rw [← PresheafOfModules.map_comp_apply, ← op_comp, Iso.inv_hom_id_app]
-  simp
+  simp only [op_id, PresheafOfModules.map_id, ModuleCat.restrictScalarsId'_inv_app]
+  rfl
 
 private theorem baseCongr_eq {X Y : Scheme.{u}} {f g : X ⟶ Y} (e : f = g) :
     MorphismProperty.Over.pullbackCongr (P := @WeaklyEtale) (Q := ⊤) e =

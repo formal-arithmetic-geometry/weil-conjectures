@@ -389,7 +389,8 @@ private theorem ringTensor_generator_restrict (M : pbcModules Y R)
         (completedReductionInverseImageGenerator.{u} g R M V U f m) := by
   rw [ringTensor_restrict]
   unfold completedReductionInverseImageGenerator
-  simp
+  simp only [op_id, PresheafOfModules.map_id, ModuleCat.restrictScalarsId'_inv_app]
+  rfl
 
 private theorem quotientUnit_hom_ext (T : Scheme.{u})
     {B D : Sheaf (ProEt.topology T) CommRingCat.{u + 1}} (phi : B ⟶ D)

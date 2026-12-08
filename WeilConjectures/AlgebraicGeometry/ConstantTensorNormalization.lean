@@ -85,7 +85,8 @@ private lemma singleTensor_ι_hom
     ← whiskerLeft_comp, Iso.inv_hom_id, whiskerLeft_id]
   rfl
 
-omit [∀ (X Y Z W : GradedObject ℤ B), GradedObject.HasTensor₄ObjExt X Y Z W] in
+omit [∀ (X Y Z W : GradedObject ℤ B), GradedObject.HasTensor₄ObjExt X Y Z W]
+  [∀ X : B, PreservesColimit (Functor.empty.{0} B) (tensorLeft X)] in
 private lemma unitTensorInv_f
     (K : CochainComplex B ℤ) (p : ℤ) :
     (λ_ K).inv.f p = (λ_ (K.X p)).inv ≫
@@ -94,7 +95,8 @@ private lemma unitTensorInv_f
       HomologicalComplex.ιTensorObj (𝟙_ _) K 0 p p (zero_add p) := by
   exact HomologicalComplex.leftUnitor'_inv K p
 
-omit [∀ (X Y Z W : GradedObject ℤ B), GradedObject.HasTensor₄ObjExt X Y Z W] in
+omit [∀ (X Y Z W : GradedObject ℤ B), GradedObject.HasTensor₄ObjExt X Y Z W]
+  [∀ X : B, PreservesColimit (Functor.empty.{0} B) (tensorLeft X)] in
 private lemma unitTensor_ι_hom
     (K : CochainComplex B ℤ) (p : ℤ) :
     HomologicalComplex.ιTensorObj (𝟙_ _) K 0 p p (zero_add p) ≫
@@ -110,7 +112,8 @@ private lemma unitTensor_ι_hom
   simp only [← comp_whiskerRight_assoc, Iso.inv_hom_id,
     id_whiskerRight, Category.id_comp, Iso.inv_hom_id]
 
-omit [∀ (X Y Z W : GradedObject ℤ B), GradedObject.HasTensor₄ObjExt X Y Z W] in
+omit [∀ (X Y Z W : GradedObject ℤ B), GradedObject.HasTensor₄ObjExt X Y Z W]
+  [∀ X : B, PreservesColimit (Functor.empty.{0} B) (tensorLeft X)] in
 private lemma quotientUnitComparison_f
     (Q : B) :
     ((CochainComplex.mapBifunctorSingle₂Iso (curriedTensor _) Q (𝟙_ _)).inv ≫
@@ -133,7 +136,8 @@ private lemma quotientUnitComparison_f
       (HomologicalComplex.singleObjXSelf (.up ℤ) 0 Q).hom,
     Iso.inv_hom_id, whiskerLeft_id, Category.id_comp]
 
-omit [∀ (X Y Z W : GradedObject ℤ B), GradedObject.HasTensor₄ObjExt X Y Z W] in
+omit [∀ (X Y Z W : GradedObject ℤ B), GradedObject.HasTensor₄ObjExt X Y Z W]
+  [∀ X : B, PreservesColimit (Functor.empty.{0} B) (tensorLeft X)] in
 private lemma tensorSummand_whiskerLeft
     (P K L : CochainComplex B ℤ) (c : K ⟶ L)
     (p q k : ℤ) (h : p + q = k) :
@@ -146,7 +150,8 @@ private lemma tensorSummand_whiskerLeft
     curriedTensor_obj_map]
   exact Category.id_comp _
 
-omit [∀ (X Y Z W : GradedObject ℤ B), GradedObject.HasTensor₄ObjExt X Y Z W] in
+omit [∀ (X Y Z W : GradedObject ℤ B), GradedObject.HasTensor₄ObjExt X Y Z W]
+  [∀ X : B, PreservesColimit (Functor.empty.{0} B) (tensorLeft X)] in
 private lemma normalizedSummands
     (K P : CochainComplex B ℤ) (Q : B)
     (u : 𝟙_ B ⟶ K.X 0) [IsIso u] (q : 𝟙_ B ⟶ Q)
