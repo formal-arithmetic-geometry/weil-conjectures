@@ -21,6 +21,8 @@ and each of its levels admits an étale origin.
 
 * `AlgebraicGeometry.ProEtale.SpTowerCalculus.exists_isGE_realization`: the realization of a
   constructible tower is bounded below.
+* `AlgebraicGeometry.ProEtale.SpTowerCalculus.boundedBelowTowers`: the towers whose realization is
+  bounded below; constructible towers are among them.
 * `AlgebraicGeometry.ProEtale.SpTowerCalculus.nonempty_origin_realization`: every level of the
   realization of a constructible tower has an étale origin.
 
@@ -108,6 +110,18 @@ theorem exists_isGE_realization (b : SpTowerShriek.Base l E) (q : Coordinates l 
   exact ((h n).1 i (Or.inl hi)).of_iso
     (((SpTowerShriek.ev l E T n).mapDerivedCategoryHomologyFunctorIso i).app _ ≪≫
       (DerivedCategory.homologyFunctor _ i).mapIso ((levelComparison l E b q T n).app M))
+
+/-- The towers on `T` whose strict-system realization is bounded below. -/
+def boundedBelowTowers (b : SpTowerShriek.Base l E) (q : Coordinates l E b) (T : Scheme.{u}) :
+    ObjectProperty (spDerivedCoefficientTowers l E T (q.abelian T)) :=
+  fun X ↦ ∃ m : ℤ, ((realization l E b T (q.abelian T)).functor.obj X).IsGE m
+
+/-- Constructible towers are bounded below. -/
+theorem boundedBelowTowers_of_constructible (b : SpTowerShriek.Base l E)
+    (q : Coordinates l E b) {T : Scheme.{u}} {M : spDerivedCoefficientTowers l E T (q.abelian T)}
+    (hM : spConstructibleTorTowers l E T (q.abelian T) M) :
+    boundedBelowTowers l E b q T M :=
+  exists_isGE_realization l E b q hM
 
 /-- Every level of the strict-system realization of a constructible tower has an étale
 origin. -/
