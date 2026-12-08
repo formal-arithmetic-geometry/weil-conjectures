@@ -221,7 +221,7 @@ private theorem inv_comp_eq_of_tmul {S T : Type u} [CommRing S] [CommRing T] (φ
     (β : ((ModuleCat.extendScalars φ).mapHomologicalComplex (.up ℤ)).obj M ≅ C₁)
     (δ : C₁ ≅ C₂) (τ : ((ModuleCat.extendScalars φ).mapHomologicalComplex (.up ℤ)).obj M ≅ C₂)
     (h : ∀ (j : ℤ) (x : M.X j),
-      δ.hom.f j (β.hom.f j ((1 : T) ⊗ₜ[S, φ] x)) = τ.hom.f j ((1 : T) ⊗ₜ[S, φ] x)) :
+      δ.hom.f j (β.hom.f j ((1 : T) ⊗ₜ[S,φ] x)) = τ.hom.f j ((1 : T) ⊗ₜ[S,φ] x)) :
     β.inv ≫ τ.hom = δ.hom := by
   refine (β.inv_comp_eq).2 ?_
   apply HomologicalComplex.hom_ext
@@ -390,22 +390,13 @@ theorem exists_affineStalkBaseSecondLocalizationComparison
   have hloc := hLoc Q n k δ (equalCoefficientComplexIso_tmul Aq D φ₁ ρ hcoeff Q)
   refine ⟨e₀ ≪≫ eLoc Q n k, ?_⟩
   intro τ hτ
-  have hchain : β.hom ≫ δ.hom = τ.hom := by
-    apply HomologicalComplex.hom_ext
-    intro j
-    apply ModuleCat.ExtendScalars.hom_ext
-    intro x
-    change δ.hom.f j (β.hom.f j ((1 : D) ⊗ₜ[A, κ.comp φg'] x)) = _
-    have hb := congrArg (fun z ↦ δ.hom.f j z) (hβ j x)
-    exact hb.trans
+  have hσ : β.inv ≫ τ.hom = δ.hom := inv_comp_eq_of_tmul _ M β δ τ fun j x ↦
+    (congrArg (fun z ↦ δ.hom.f j z) (hβ j x)).trans
       ((equalCoefficientComplexIso_tmul Aq D φ₁ ρ hcoeff Q j 1 _).trans (hτ j x).symm)
-  have hσ : β.inv ≫ τ.hom = δ.hom := (β.inv_comp_eq).2 hchain.symm
   exact (congrArg
     (fun t ↦ (@ModuleCat.BaseDerivedTensorCohomologyModel.localizedComparison
       R Aq R' _ _ _ _ _ hRorig hBorig Q D _ _ m i) ≫
         HomologicalComplex.homologyMap t i) hσ).trans
-    ((congrArg (fun t ↦ t ≫ HomologicalComplex.homologyMap δ.hom i) he₀.symm).trans
-      ((Category.assoc _ _ _).trans
-        ((congrArg (fun t ↦ e₀.hom ≫ t) hloc).trans (Category.assoc _ _ _).symm)))
+    (comp_eq_trans_hom_comp e₀ (eLoc Q n k) _ _ _ _ he₀ hloc)
 
 end AlgebraicGeometry
