@@ -104,7 +104,9 @@ For a quasi-compact open immersion `j` this applies to `j_! ⊣ j^*`
   `U ⟶ S`, an open immersion onto the preimage of `U`. Compact support of `ℙ¹_U ⟶ S` is
   `j_! ∘ Rq_{U*}`, so a pair for `j^* K` over `U` gives a pair for `K` on `ℙ¹_U`
   (`HasRepresentingPair.comp_openImmersion`, by the adjunction `j_! ⊣ j^*`), and these glue as
-  for smooth morphisms. Over an affine base (`hasRepresentingPair_projectiveLine_of_isAffine`) a
+  for smooth morphisms. In `hasRepresentingPair_projectiveLine_affineOpen` the open immersion
+  is written `ι ≫ 𝟙`, only to match the shape `c.i` of a compactification
+  `(c.i, ℙ¹_S ⟶ S)`. Over an affine base (`hasRepresentingPair_projectiveLine_of_isAffine`) a
   unit `η` and a counit `ε` whose triangle composites are invertible give representing pairs
   (`HasRepresentingPair.of_isIso_comp`): if `α = G ε ∘ η_G` and `β = ε_F ∘ F η` are invertible,
   then `β ↦ ε ∘ F β` has inverse `γ ↦ G (β⁻¹ ≫ γ) ∘ η` up to `α`. Invertibility is checked level
@@ -945,14 +947,19 @@ theorem hasRepresentingPair_projectiveLine_affineOpen (k : Type u) [Field k] [Ne
     (q : Coordinates l E b) {S : Scheme.{u}}
     [S.Over (Spec (.of k))] [IsSeparated (S ↘ Spec (.of k))]
     [LocallyOfFiniteType (S ↘ Spec (.of k))] [QuasiCompact (S ↘ Spec (.of k))]
-    (U : S.Opens) (hU : IsAffineOpen U) [IsOpenImmersion
-      (ProjectiveSpace.map (Option (ULift.{u} (Fin 1))) U.ι)]
+    (U : S.Opens) (hU : IsAffineOpen U)
     {K : spDerivedCoefficientTowers l E S (q.abelian S)}
     (hK : spConstructibleTorTowers l E S (q.abelian S) K) :
+    haveI : IsOpenImmersion (ProjectiveSpace.map (Option (ULift.{u} (Fin 1))) U.ι) :=
+      MorphismProperty.of_isPullback (P := @IsOpenImmersion)
+        (ProjectiveSpace.isPullback_map _ U.ι).flip inferInstance
     HasRepresentingPair l E b o q
       (ProjectiveSpace.map (Option (ULift.{u} (Fin 1))) U.ι ≫ 𝟙 ℙ(Option (ULift.{u} (Fin 1)); S))
       (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) K := by
   have : IsAffine U := hU
+  have : IsOpenImmersion (ProjectiveSpace.map (Option (ULift.{u} (Fin 1))) U.ι) :=
+    MorphismProperty.of_isPullback (P := @IsOpenImmersion)
+      (ProjectiveSpace.isPullback_map _ U.ι).flip inferInstance
   let P := ℙ(Option (ULift.{u} (Fin 1)); S)
   let PU := ℙ(Option (ULift.{u} (Fin 1)); U)
   let ι : PU ⟶ P := ProjectiveSpace.map (Option (ULift.{u} (Fin 1))) U.ι
