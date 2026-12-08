@@ -12,6 +12,8 @@ public import WeilConjectures.SixFunctors.Etale.Derived.ClopenTransfer
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.IdentitySquareBaseChange
 public import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekProjectionExchange
 import all WeilConjectures.AlgebraicGeometry.Affine.Trace.AffineTraceLineOpenCounitBaseChange
+import WeilConjectures.Tactic.HEqCongr
+import WeilConjectures.Tactic.TransportExact
 
 /-!
 # The open counit and pushforwards of Frobenius correspondences
@@ -420,8 +422,8 @@ theorem leftDerivedUpperStar_map_lowerShriekOpenCounit_comp {gU : U ⟶ U} {gX :
       (M := L((p)^*[ModuleCat.{u + 1} Λ]).obj (L((j)^*[ModuleCat.{u + 1} Λ]).obj K)),
     ← lowerShriekOpenCounit_naturality Λ j ψ,
     ← Functor.map_comp_assoc, ← Functor.map_comp_assoc]
-  -- TODO: closing this goal requires matching implicit objects/instances; the kernel times out.
-  sorry
+  rewrite [leftDerivedUpperStarComp_coherence_upperStarRestrict Λ sq.toCommSq r hrp hrf hG ψ]
+  heq_congr
 
 /-- `AlgebraicGeometry.Etale.leftDerivedUpperStar_map_lowerShriekOpenCounit_comp` for
 endomorphisms `g_U'`, `g_X'` equal to `g_U`, `g_X`, through the identifications
@@ -457,6 +459,7 @@ variable {Ω : Type u} [Field Ω] {U X : Over (Spec (.of Ω))}
 
 attribute [local instance] HasCompactification.of_over
 
+omit [LocallyOfFiniteType X.hom] in
 /-- **The open counit intertwines a correspondence with the pushforward of its restriction**: for
 a quasi-compact open immersion `j : U ⟶ X` with `Φ_U ≫ j = j ≫ Φ_X` and a correspondence
 `ψ : LΦ_X^* K ⟶ K`, the counit `Rj_! Lj^* K ⟶ K` is compatible with the pushforward
@@ -485,6 +488,12 @@ theorem lowerShriekOpenCounit_comp_eq {j : U ⟶ X} (hj : ΦU ≫ j = j ≫ ΦX)
     (TopCat.epi_iff_surjective _).2 (IsUniversalHomeomorphism.homeomorph _).surjective
   have := IsOpenImmersion.isIso (relativeFrobenius j.left (iterateHom ΦU.left 1)
     (iterateHom ΦX.left 1) (iterateHom_left_comp_left ΦU ΦX hj 1))
-  sorry
+  rw [lowerShriekFrobeniusCorrespondence, lowerShriekFrobeniusComparisonIterate]
+  transport_exact leftDerivedUpperStar_map_lowerShriekOpenCounit_comp_of_eq Λ
+    (iterateHom_one ΦU.left) (iterateHom_one ΦX.left)
+    (IsPullback.of_hasPullback (iterateHom ΦX.left 1) j.left).flip
+    (relativeFrobenius j.left (iterateHom ΦU.left 1) (iterateHom ΦX.left 1)
+      (iterateHom_left_comp_left ΦU ΦX hj 1))
+    (relativeFrobenius_snd ..) (relativeFrobenius_fst ..) (congrArg CommaMorphism.left hj).symm ψ
 
 end AlgebraicGeometry.Etale

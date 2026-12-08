@@ -10,6 +10,7 @@ public import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekTensorRightMa
 public import WeilConjectures.SixFunctors.Etale.Derived.Stability.OpenImmersion
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperLowerStarAdjunctionCompat
 public import WeilConjectures.SixFunctors.OpenClosed.Derived
+import WeilConjectures.Tactic.HEqCongr
 
 /-!
 # The localization triangle through the lower shriek
@@ -95,9 +96,7 @@ lemma mapDerivedUpperStarLowerStarAdjunction_unit_app_comp (i : Z ⟶ X) [IsClos
   simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom, Iso.app_inv]
   rewrite [mapDerivedUpperStarLowerStarAdjunction_unit_app, lowerShriekClosedUnit, Category.assoc,
     ← Functor.map_comp_assoc, Iso.hom_inv_id_app, CategoryTheory.Functor.map_id, Category.id_comp]
-  -- TODO: both sides now print identically (with `pp.explicit`), but closing the goal by `rfl`
-  -- makes the kernel time out (presumably differing proof subterms inside instance arguments)
-  sorry
+  heq_congr
 
 /-- **The localization triangle** `Rj_! Lj^* K ⟶ K ⟶ Ri_! Li^* K ⟶` for complementary open and
 closed immersions, with the counit `AlgebraicGeometry.Etale.lowerShriekOpenCounit` and the unit

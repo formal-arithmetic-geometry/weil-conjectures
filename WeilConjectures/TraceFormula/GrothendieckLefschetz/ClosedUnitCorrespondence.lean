@@ -10,6 +10,8 @@ public import WeilConjectures.TraceFormula.GrothendieckLefschetz.RelativeFrobeni
 public import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekLowerStarExchange
 public import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekCompIsoUnit
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarCompCoherence
+import WeilConjectures.Tactic.HEqCongr
+import WeilConjectures.Tactic.TransportExact
 
 /-!
 # The closed unit and pushforwards of Frobenius correspondences
@@ -313,6 +315,7 @@ variable {Ω : Type u} [Field Ω] {X Z : Over (Spec (.of Ω))}
 
 attribute [local instance] HasCompactification.of_over
 
+omit [LocallyOfFiniteType X.hom] in
 /-- **The closed unit intertwines a correspondence with the pushforward of its restriction**: for
 a closed immersion `i : Z ⟶ X` with `Φ_Z ≫ i = i ≫ Φ_X` and a correspondence
 `ψ : LΦ_X^* K ⟶ K`, the unit `K ⟶ Ri_! Li^* K` is compatible with `ψ` and with the pushforward
@@ -325,17 +328,21 @@ theorem lowerShriekClosedUnit_comp_eq {i : Z ⟶ X} (hi : ΦZ ≫ i = i ≫ ΦX)
       L((ΦX.left)^*[ModuleCat.{u + 1} Λ]).map (lowerShriekClosedUnit Λ i.left K) ≫
         lowerShriekFrobeniusCorrespondence Λ ΦZ ΦX hi
           (upperStarRestrict _ (congrArg CommaMorphism.left hi).symm ψ) := by
-  -- The elaborator accepts the following proof, but the kernel times out on it (mixed braiding
-  -- instances on `L(-)^*` between `lowerShriekClosedUnit`, the comparison `θ` and the helper
-  -- lemmas); see the task report.
-  -- have hU : lowerShriekClosedUnit Λ i.left K = (unit ≫ iso.inv) := rfl
-  -- rw [hU, lowerShriekFrobeniusCorrespondence, lowerShriekFrobeniusComparisonIterate,
-  --   ← Category.assoc (L((ΦX.left)^*[ModuleCat.{u + 1} Λ]).map _),
-  --   leftDerivedUpperStar_map_comp_eqToHom Λ (ProEtale.iterateHom_one ΦX.left).symm,
-  --   Category.assoc, map_unit_comp_lowerShriekFrobeniusComparison_hom_app_assoc]
-  -- exact comp_unit_app_comp_inv_app_eq Λ _ _ _ (relativeFrobenius_snd ..)
-  --   (relativeFrobenius_fst ..) (ProEtale.iterateHom_one ΦX.left).symm
-  --   (ProEtale.iterateHom_one ΦZ.left) (congrArg CommaMorphism.left hi).symm ψ
-  sorry
+  have hU : lowerShriekClosedUnit Λ i.left K =
+      (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) i.left).unit.app K ≫
+        (rightDerivedLowerShriekIsoRightDerivedLowerStar _ i.left).inv.app
+          ((L((i.left)^*[ModuleCat.{u + 1} Λ])).obj K) := by
+    rewrite [lowerShriekClosedUnit]
+    heq_congr
+  rw [hU, lowerShriekFrobeniusCorrespondence, lowerShriekFrobeniusComparisonIterate,
+    ← Category.assoc (L((ΦX.left)^*[ModuleCat.{u + 1} Λ]).map _),
+    leftDerivedUpperStar_map_comp_eqToHom Λ (ProEtale.iterateHom_one ΦX.left).symm,
+    Category.assoc, map_unit_comp_lowerShriekFrobeniusComparison_hom_app_assoc]
+  transport_exact comp_unit_app_comp_inv_app_eq Λ i.left (hι := inferInstance)
+    (IsPullback.of_hasPullback (ProEtale.iterateHom ΦX.left 1) i.left).flip.toCommSq
+    (relativeFrobenius i.left (ProEtale.iterateHom ΦZ.left 1) (ProEtale.iterateHom ΦX.left 1)
+      (iterateHom_left_comp_left ΦZ ΦX hi 1)) (relativeFrobenius_snd ..)
+    (relativeFrobenius_fst ..) (ProEtale.iterateHom_one ΦX.left).symm
+    (ProEtale.iterateHom_one ΦZ.left) (congrArg CommaMorphism.left hi).symm ψ
 
 end AlgebraicGeometry.Etale
