@@ -35,7 +35,6 @@ through the Künneth map to the point `ρ : Ra_! K ⊠ 𝔻_s (Ra_! K) ⟶ Rq_* 
   (`CohomologicalCorrespondence.kunnethPushforwardMap_comp_map_evaluationKernel`).
 -/
 
-
 @[expose] public section
 
 universe u
