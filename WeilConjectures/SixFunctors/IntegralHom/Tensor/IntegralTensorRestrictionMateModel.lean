@@ -868,7 +868,9 @@ private theorem totalPair_map_second
     ((((totalTensor.{u, u} X R).obj P).map g).f (i + j)).val.app V
         (totalPair.{u, u} X R P Q i j V x y) =
       totalPair.{u, u} X R P Q' i j V x ((g.f j).val.app V y) := by
-  simpa using totalPair_map X R (𝟙 P) g i j V x y
+  have h := totalPair_map X R (𝟙 P) g i j V x y
+  erw [(totalTensor.{u, u} X R).map_id, NatTrans.id_app, Category.id_comp] at h
+  exact h
 
 private theorem ordinary_square (n : ℕ)
     (P Q Z : CochainComplex (scalarReductionSource l E X) ℤ)

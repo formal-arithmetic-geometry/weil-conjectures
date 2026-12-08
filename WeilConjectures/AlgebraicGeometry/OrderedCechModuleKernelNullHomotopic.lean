@@ -57,6 +57,9 @@ private theorem fullCoordinate_eq_zero {X' T' : Scheme.{u}} (f' : X' ⟶ T')
     all_goals rfl
   have he' := congrArg (fun x ↦ (e p).inv.app (op (f' ⁻¹ᵁ B)) x) he
   have hv : E.hom.app B s = 0 := by
+    have hinv := Iso.hom_inv_id_apply ((e p).app (op (f' ⁻¹ᵁ B))) (E.hom.app B s)
+    rw [Iso.app_hom, Iso.app_inv] at hinv
+    rw [← hinv]
     simpa using he'
   have hv' := congrArg (fun x ↦ E.inv.app B x) hv
   simpa only [← ConcreteCategory.comp_apply, ← Hom.comp_app, E.hom_inv_id,

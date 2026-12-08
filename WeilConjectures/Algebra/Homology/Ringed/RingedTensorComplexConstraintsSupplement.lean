@@ -35,7 +35,8 @@ variable {A : Type*} [Category* A] [Preadditive A] [HasZeroObject A]
   [∀ X : A, PreservesColimitsOfSize.{0, 0} (tensorLeft X)]
   [∀ X : A, PreservesColimitsOfSize.{0, 0} (tensorRight X)]
 
-omit [∀ (W X Y Z : GradedObject ℤ A), GradedObject.HasTensor₄ObjExt W X Y Z] in
+omit [∀ (W X Y Z : GradedObject ℤ A), GradedObject.HasTensor₄ObjExt W X Y Z]
+  [∀ X : A, PreservesColimitsOfSize.{0, 0} (tensorLeft X)] in
 private theorem leftUnitor_summand (P : CochainComplex A ℤ) (n : ℤ) :
     (HomologicalComplex.singleObjXSelf (.up ℤ) (0 : ℤ) (𝟙_ A)).inv ▷ P.X n ≫
       HomologicalComplex.ιTensorObj (𝟙_ _) P 0 n n (zero_add n) ≫
@@ -49,7 +50,8 @@ private theorem leftUnitor_summand (P : CochainComplex A ℤ) (n : ℤ) :
     _ = 𝟙 _ := congrArg (fun f ↦ f.f n) (λ_ P).inv_hom_id
     _ = _ := (λ_ (P.X n)).inv_hom_id.symm
 
-omit [∀ (W X Y Z : GradedObject ℤ A), GradedObject.HasTensor₄ObjExt W X Y Z] in
+omit [∀ (W X Y Z : GradedObject ℤ A), GradedObject.HasTensor₄ObjExt W X Y Z]
+  [∀ X : A, PreservesColimitsOfSize.{0, 0} (tensorLeft X)] in
 private theorem rightUnitor_summand (P : CochainComplex A ℤ) (n : ℤ) :
     P.X n ◁ (HomologicalComplex.singleObjXSelf (.up ℤ) (0 : ℤ) (𝟙_ A)).inv ≫
       HomologicalComplex.ιTensorObj P (𝟙_ _) n 0 n (add_zero n) ≫
@@ -63,7 +65,8 @@ private theorem rightUnitor_summand (P : CochainComplex A ℤ) (n : ℤ) :
     _ = 𝟙 _ := congrArg (fun f ↦ f.f n) (ρ_ P).inv_hom_id
     _ = _ := (ρ_ (P.X n)).inv_hom_id.symm
 
-omit [∀ (W X Y Z : GradedObject ℤ A), GradedObject.HasTensor₄ObjExt W X Y Z] in
+omit [∀ (W X Y Z : GradedObject ℤ A), GradedObject.HasTensor₄ObjExt W X Y Z]
+  [∀ X : A, PreservesColimitsOfSize.{0, 0} (tensorLeft X)] in
 private theorem associator_summand (P Q N : CochainComplex A ℤ)
     (p q r pq qr n : ℤ) (hpq : p + q = pq) (hqr : q + r = qr)
     (hn : pq + r = n) (hn' : p + qr = n) :

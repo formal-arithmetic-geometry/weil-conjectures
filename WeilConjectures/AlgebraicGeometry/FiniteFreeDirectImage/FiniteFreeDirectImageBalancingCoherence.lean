@@ -779,7 +779,7 @@ private theorem rightIdentity
   simp only [Functor.id_map, Iso.symm_hom, Functor.leftUnitor_inv_app,
     Category.comp_id]
   erw [Category.comp_id]
-  all_goals rfl
+  rfl
 
 private theorem rightSquare_id {Z W : Scheme.{u}} {q : Z ⟶ W} (R : Coefficients q) :
     rightSquare (CoefficientMap.id R) =

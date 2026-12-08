@@ -85,11 +85,11 @@ theorem qcoh_acyclic_derived_sections_truncation_isIso {X Y : Scheme.{u}}
   let A := PresheafOfModules.evaluation (moduleRings Y.toRingedSpace).obj
       (Opposite.op v) ⋙ forget₂ _ AddCommGrpCat.{u}
   let F := S ⋙ A
-  have : F.Additive := by dsimp [F, S, A]; infer_instance
+  have : F.Additive := by dsimp only [F, S, A]; infer_instance
   have : PreservesLimitsOfShape (Discrete ℕ) F := by
     change PreservesLimitsOfShape (Discrete ℕ)
       (RingedSpace.openModuleSections X.toRingedSpace (f ⁻¹ᵁ v))
-    dsimp [RingedSpace.openModuleSections]
+    dsimp only [RingedSpace.openModuleSections]
     infer_instance
   have hN (M : C) (hM : M.IsQuasicoherent) (p : ℕ) (hp : 1 ≤ p) :
       IsZero ((F.rightDerived p).obj M) := by
@@ -111,7 +111,7 @@ theorem qcoh_acyclic_derived_sections_truncation_isIso {X Y : Scheme.{u}}
     DerivedCategory.isIso_homologyMap_mor₂ Δ hΔ i (i + 1) rfl
       (hz i le_rfl) (hz (i + 1) (by omega))
   let H := DerivedCategory.homologyFunctor AddCommGrpCat.{u} i
-  have : S.Additive := by dsimp [S]; infer_instance
+  have : S.Additive := by dsimp only [S]; infer_instance
   let c : F.rightDerivedFunctor ≅ S.rightDerivedFunctor ⋙ A.mapDerivedCategory :=
     F.rightDerivedFunctorIsoKInjectives ≪≫
     Functor.isoWhiskerLeft

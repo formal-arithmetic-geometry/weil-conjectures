@@ -648,7 +648,7 @@ private theorem comparison_conjugate_comp
     dsimp only [TwoSquare.whiskerLeft, TwoSquare.whiskerRight, α, TwoSquare.vComp,
       NatTrans.comp_app, Functor.whiskerLeft_app, Functor.whiskerRight_app,
       Functor.associator_hom_app, Functor.associator_inv_app]
-    try simp only [Category.id_comp, Category.comp_id]
+    simp only [Category.id_comp, Category.comp_id]
     change r.inv.app X ≫ W.map (d.hom.app X) =
       db.hom.app (U.obj X) ≫ Kb.map (p.inv.app X) ≫ q.inv.app (L.obj X)
     apply (cancel_epi (r.hom.app X)).mp

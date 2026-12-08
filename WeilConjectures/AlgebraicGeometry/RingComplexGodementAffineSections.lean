@@ -73,7 +73,7 @@ private theorem godement_eval_quasiIso (X : Scheme.{u}) (U : X.Opens)
   let E := RingedSpace.openModuleSections X.toRingedSpace U
   have : E.Additive := inferInstance
   have : PreservesFiniteLimits E := by
-    dsimp [E, RingedSpace.openModuleSections]
+    dsimp only [E, RingedSpace.openModuleSections]
     infer_instance
   let F := SheafOfModules.unit (moduleRings X.toRingedSpace)
   have : F.IsQuasicoherent := SheafOfModules.isQuasicoherent_unit.{u, u, u}

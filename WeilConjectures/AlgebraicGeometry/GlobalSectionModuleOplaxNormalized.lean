@@ -118,7 +118,7 @@ private noncomputable def constantComparison
       apply LinearMap.ext
       intro x
       change M.val.map (𝟙 (op (Discrete.mk PUnit.unit))) x = x
-      simp)) ?_
+      simp; rfl)) ?_
   · intro M N f
     ext X x
     rfl

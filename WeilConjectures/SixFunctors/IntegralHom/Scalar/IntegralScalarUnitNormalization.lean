@@ -31,7 +31,7 @@ attribute [local instance 20000] abSheafify abLocallyBijective
 attribute [local irreducible] completedIntegralCoefficientSheafUnrestricted
   HasDerivedCategory.standard
 attribute [local implicit_reducible] completedIntegralCommRingSheafUnrestricted
-  CategoryTheory.sheafCompose IntegralOnSlice.Site IntegralOnSlice.siteCategory
+  IntegralOnSlice.Site IntegralOnSlice.siteCategory
   IntegralOnSlice.topology IntegralOnSlice.restrict IntegralOnSlice.ring IntegralOnSlice.finite
   IntegralOnSlice.projection SheafOfModules.restrictScalars
   completedIntegralCommRingProjectionUnrestricted integralCoefficientSheaf

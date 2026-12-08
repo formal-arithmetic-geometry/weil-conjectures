@@ -223,7 +223,7 @@ theorem truncated_directImage_affine_finiteSupport
       rw [← Category.assoc, hd]
       rw [show Sigma.ι (fun i ↦ ev.obj (M i)) i ≫ k = ev.map (Sigma.ι M i) from
         by
-          dsimp [k]
+          dsimp only [k]
           rw [← Category.assoc, ModuleCat.ι_coprodIsoDirectSum_hom]
           ext x
           change l (DirectSum.lof R I (fun i ↦ ↥(ev.obj (M i))) i x) = _

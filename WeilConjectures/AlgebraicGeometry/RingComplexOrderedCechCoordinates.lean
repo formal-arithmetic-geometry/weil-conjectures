@@ -172,7 +172,7 @@ private theorem signs_apply (A : CommRingCat.{u}) (M : ModuleCat.{u} A) (q : ℕ
     induction n with
     | zero => simp
     | succ n ih =>
-      rw [pow_succ', LinearEquiv.mul_apply, LinearEquiv.neg_apply, ih, pow_succ]
+      rw [pow_succ', mul_apply_eq_comp, LinearEquiv.neg_apply, ih, pow_succ]
       simp only [mul_neg, mul_one, neg_smul]
   exact hpow (q + 1)
 

@@ -104,9 +104,9 @@ theorem exists_derivedPullback {T S : Scheme.{u}} (g : T ⟶ S)
       SheafOfModules.{u} (moduleRings T.toRingedSpace) := Scheme.Modules.tensorPullback g
   obtain ⟨adj⟩ := Scheme.Modules.nonempty_tensorPullbackAdjunction g
   let : E.IsLeftAdjoint := ⟨_, ⟨adj⟩⟩
-  let : E.Additive := CategoryTheory.rightExactFunctor_le_additiveFunctor _ _ E
+  let : E.Additive := CategoryTheory.preservesFiniteColimits_le_additiveFunctor _ _ E
     (by
-      rw [CategoryTheory.rightExactFunctor_iff]
+      rw [CategoryTheory.ObjectProperty.preservesFiniteColimits_iff]
       infer_instance)
   let A := SheafOfModules.{u} (moduleRings S.toRingedSpace)
   let q := HomotopyCategory.quotient A (ComplexShape.up ℤ)
