@@ -32,7 +32,7 @@ through the Künneth map to the point `ρ : Ra_! K ⊠ 𝔻_s (Ra_! K) ⟶ Rq_* 
   (`AlgebraicGeometry.Etale.CohomologicalCorrespondence.unit_comp_map_kernelPoint_eq`, not yet
   proved);
 * *evaluation*: `ρ` exchanges the evaluation kernels
-  (`AlgebraicGeometry.Etale.CohomologicalCorrespondence.kunnethPushforwardMap_comp_map_evaluationKernel`).
+  (`CohomologicalCorrespondence.kunnethPushforwardMap_comp_map_evaluationKernel`).
 -/
 
 
