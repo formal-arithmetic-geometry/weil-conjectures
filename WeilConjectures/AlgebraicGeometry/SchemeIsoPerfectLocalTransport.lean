@@ -62,6 +62,14 @@ private theorem localRestrictionSquare {X Y : Scheme.{u}} (s : X ≅ Y)
   let EV := Modules.overEquiv V
   let EU := Modules.overEquiv U
   let eO := (EV.trans eI).trans EU.symm
+  have : e₀.functor.PreservesZeroMorphisms :=
+    Functor.preservesZeroMorphisms_of_isLeftAdjoint _
+  have : eI.functor.PreservesZeroMorphisms :=
+    Functor.preservesZeroMorphisms_of_isLeftAdjoint _
+  have : eO.functor.PreservesZeroMorphisms :=
+    Functor.preservesZeroMorphisms_of_isLeftAdjoint _
+  have : eO.inverse.PreservesZeroMorphisms :=
+    Functor.preservesZeroMorphisms_of_isLeftAdjoint _
   have : e₀.functor.Additive := Functor.additive_of_preserves_binary_products _
   have : eI.functor.Additive := Functor.additive_of_preserves_binary_products _
   have : eO.functor.Additive := Functor.additive_of_preserves_binary_products _

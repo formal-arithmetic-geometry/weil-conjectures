@@ -127,7 +127,9 @@ theorem coherentFormalModule_kernel_affine_section_quotients
     have hz : q m z = 0 ↔ t m (q m z) = 0 := by
       constructor
       · intro h; rw [h, map_zero]
-      · intro h; apply hi m; simpa using h
+      · intro h; apply hi m
+        change t m (q m z) = t m 0
+        simpa only [map_zero] using h
     exact hz.trans ((Iff.of_eq (congrArg (fun x ↦ x = 0) (hjq m z))).trans
       (hpk m (L.subtype z)))
 

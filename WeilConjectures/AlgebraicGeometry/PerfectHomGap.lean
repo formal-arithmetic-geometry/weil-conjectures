@@ -65,7 +65,8 @@ private noncomputable def sections_equiv (X : Scheme.{u})
         exact s.property (homOfLE (show U.unop ≤ ⊤ from le_top)).op
       right_inv := fun x ↦ by
         change M.val.map (𝟙 (Opposite.op ⊤)) x = x
-        simp }
+        simp only [PresheafOfModules.map_id, ModuleCat.restrictScalarsId'_inv_app]
+        rfl }
   map_add' f g := rfl
 
 set_option backward.isDefEq.respectTransparency false in
@@ -101,9 +102,10 @@ private theorem exists_qcoh_zerothHypercohomology_gap (X : Scheme.{u})
       IsZero ((S.rightDerived p).obj M) := by
     intro M hM p hp
     simpa only [Scheme.Hom.preimage_top] using hN ⊤ (isAffineOpen_top _) M hM p hp
-  have : PreservesLimitsOfShape (Discrete ℕ) S := by
-    dsimp [S, RingedSpace.openModuleSections]
-    infer_instance
+  have : PreservesLimitsOfShape (Discrete ℕ) S :=
+    comp_preservesLimitsOfShape (SheafOfModules.forget (moduleRings X.toRingedSpace))
+      (PresheafOfModules.toPresheaf (moduleRings X.toRingedSpace).obj ⋙
+        (CategoryTheory.evaluation (X.Opens)ᵒᵖ AddCommGrpCat.{u}).obj (Opposite.op ⊤))
   refine ⟨N, ?_⟩
   intro E hE hgap
   let t := DerivedCategory.TStructure.t (C := C)
