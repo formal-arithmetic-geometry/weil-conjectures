@@ -53,6 +53,8 @@ private theorem qcoh_openRestriction (X : Scheme.{u₁}) (U : X.Opens)
       ((schemeOpenRestriction X U).mapDerivedCategory.obj E) := by
   classical
   let F := schemeOpenRestriction X U
+  have : F.Additive := schemeOpenRestriction_additive X U
+  have : F.PreservesZeroMorphisms := Functor.preservesZeroMorphisms_of_additive _
   let K := DerivedCategory.Q.objPreimage E
   let e : DerivedCategory.Q.obj K ≅ E := DerivedCategory.Q.objObjPreimageIso E
   intro n

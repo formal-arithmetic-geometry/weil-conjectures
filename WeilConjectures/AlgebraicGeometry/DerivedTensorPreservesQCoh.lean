@@ -38,26 +38,16 @@ noncomputable local instance DerivedTensorPreservesQCoh_monoidalCategory (X : Sc
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
--- The independent localizations and their tensor instances require extra elaboration steps.
 set_option synthInstance.maxSize 2048 in
-/-- Affine-local cohomology calculation for a K-flat tensor representative
-(Stacks, Tags 08DX and 06Z0). -/
-theorem derivedTensor_cohomology_over_affine {X : Scheme.{uX}}
-    [HasDerivedCategory.{wD} (SheafOfModules.{uX} (moduleRings X.toRingedSpace))]
-    (P N : CochainComplex (SheafOfModules.{uX} (moduleRings X.toRingedSpace)) ℤ)
-    (hP : CochainComplex.IsKFlatTensor (R := X.sheaf) P)
-    (hPQ : schemeDerivedQCohProperty X (DerivedCategory.Q.obj P))
-    (hNQ : schemeDerivedQCohProperty X (DerivedCategory.Q.obj N))
-    (n : ℤ) (U : X.Opens) (hU : IsAffineOpen U) :
-    (((DerivedCategory.homologyFunctor
-      (SheafOfModules.{uX} (moduleRings X.toRingedSpace)) n).obj
-        (DerivedCategory.Q.obj
-          (CochainComplex.mapBifunctor P N (curriedTensor _)))).over U).IsQuasicoherent := by
+/-- On an affine scheme, a derived tensor product of objects with quasi-coherent cohomology
+has quasi-coherent cohomology (Stacks, Tag 08DX). -/
+private theorem derivedTensor_cohomology_isQuasicoherent_of_isAffine.{wS}
+    (S : Scheme.{uX}) [IsAffine S]
+    [HasDerivedCategory.{wS} (SheafOfModules.{uX} (moduleRings S.toRingedSpace))]
+    (E F : schemeDerivedCategory S)
+    (hE : schemeDerivedQCohProperty S E) (hF : schemeDerivedQCohProperty S F) (i : ℤ) :
+    ((DerivedCategory.homologyFunctor _ i).obj (E ⊗ F)).IsQuasicoherent := by
   classical
-  let : HasDerivedCategory (SheafOfModules.{uX}
-      (moduleRings U.toScheme.toRingedSpace)) := HasDerivedCategory.standard _
-  let S := U.toScheme
-  have : IsAffine S := hU
   let : HasDerivedCategory (SheafOfModules.{uX}
       (moduleRings (Spec Γ(S, ⊤)).toRingedSpace)) := HasDerivedCategory.standard _
   let : HasDerivedCategory (ModuleCat.{uX} Γ(S, ⊤)) := HasDerivedCategory.standard _
@@ -78,30 +68,6 @@ theorem derivedTensor_cohomology_over_affine {X : Scheme.{uX}}
   have : ∀ W : (Spec Γ(S, ⊤)).Opens,
       ((Opens.grothendieckTopology (Spec Γ(S, ⊤))).over W).WEqualsLocallyBijective
         AddCommGrpCat.{uX} := inferInstance
-  let O := SheafOfModules.overFunctor.{uX} (moduleRings X.toRingedSpace) U ⋙
-    Equivalence.functor
-      (C := SheafOfModules.{uX} ((moduleRings X.toRingedSpace).over U))
-      (D := SheafOfModules.{uX} (moduleRings S.toRingedSpace))
-      (Scheme.Modules.overEquiv U)
-  let : Limits.PreservesFiniteLimits O := Limits.comp_preservesFiniteLimits _ _
-  let : Limits.PreservesFiniteColimits O := Limits.comp_preservesFiniteColimits _ _
-  let : O.Additive := Functor.additive_of_preserves_binary_products O
-  let E := O.mapDerivedCategory.obj (DerivedCategory.Q.obj P)
-  let F := O.mapDerivedCategory.obj (DerivedCategory.Q.obj N)
-  have hE : schemeDerivedQCohProperty S E :=
-    (schemeDerivedQCoh_openRestriction_iff X U (DerivedCategory.Q.obj P)).2 (fun i ↦ by
-      have := hPQ i
-      exact SheafOfModules.isQuasicoherent_over
-        ((DerivedCategory.homologyFunctor
-          (SheafOfModules.{uX} (moduleRings X.toRingedSpace)) i).obj
-            (DerivedCategory.Q.obj P)) U)
-  have hF : schemeDerivedQCohProperty S F :=
-    (schemeDerivedQCoh_openRestriction_iff X U (DerivedCategory.Q.obj N)).2 (fun i ↦ by
-      have := hNQ i
-      exact SheafOfModules.isQuasicoherent_over
-        ((DerivedCategory.homologyFunctor
-          (SheafOfModules.{uX} (moduleRings X.toRingedSpace)) i).obj
-            (DerivedCategory.Q.obj N)) U)
   obtain ⟨M, ⟨eM⟩⟩ := exists_affine_module_complex_representative S E hE
   obtain ⟨L, ⟨eL⟩⟩ := exists_affine_module_complex_representative S F hF
   let T := @Functor.mapHomologicalComplex _ _ _ _ _ _ _
@@ -138,17 +104,73 @@ theorem derivedTensor_cohomology_over_affine {X : Scheme.{uX}}
       (moduleRings (Spec Γ(S, ⊤)).toRingedSpace)).prop_of_iso
       ((DerivedCategory.homologyFunctor _ i).mapIso (tildeIso.app B))
       ((a.functor.obj (DerivedCategory.Q.obj B)).property i)
+  have : ((DerivedCategory.homologyFunctor
+      (SheafOfModules.{uX} (moduleRings (Spec Γ(S, ⊤)).toRingedSpace)) i).obj
+        (DerivedCategory.Q.obj (T.obj B))).IsQuasicoherent := hT i
+  let c := (DerivedCategory.homologyFunctor _ i).mapIso model ≪≫
+    (DerivedCategory.homologyFunctorFactors _ i).app _ ≪≫
+    (R.mapHomologicalComplexHomologyIso (.up ℤ) i).app (T.obj B) ≪≫
+    R.mapIso ((DerivedCategory.homologyFunctorFactors _ i).symm.app (T.obj B))
+  exact (SheafOfModules.isQuasicoherent (moduleRings S.toRingedSpace)).prop_of_iso c.symm
+    (@Scheme.Modules.isQuasicoherent_restrictFunctor _ _ S.toSpecΓ inferInstance _ this)
+
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
+-- The independent localizations and their tensor instances require extra elaboration steps.
+set_option synthInstance.maxSize 2048 in
+/-- Affine-local cohomology calculation for a K-flat tensor representative
+(Stacks, Tags 08DX and 06Z0). -/
+theorem derivedTensor_cohomology_over_affine {X : Scheme.{uX}}
+    [HasDerivedCategory.{wD} (SheafOfModules.{uX} (moduleRings X.toRingedSpace))]
+    (P N : CochainComplex (SheafOfModules.{uX} (moduleRings X.toRingedSpace)) ℤ)
+    (hP : CochainComplex.IsKFlatTensor (R := X.sheaf) P)
+    (hPQ : schemeDerivedQCohProperty X (DerivedCategory.Q.obj P))
+    (hNQ : schemeDerivedQCohProperty X (DerivedCategory.Q.obj N))
+    (n : ℤ) (U : X.Opens) (hU : IsAffineOpen U) :
+    (((DerivedCategory.homologyFunctor
+      (SheafOfModules.{uX} (moduleRings X.toRingedSpace)) n).obj
+        (DerivedCategory.Q.obj
+          (CochainComplex.mapBifunctor P N (curriedTensor _)))).over U).IsQuasicoherent := by
+  classical
+  let : HasDerivedCategory (SheafOfModules.{uX}
+      (moduleRings U.toScheme.toRingedSpace)) := HasDerivedCategory.standard _
+  let S := U.toScheme
+  have : IsAffine S := hU
+  -- Cache the site instances before repeatedly forming quasi-coherence predicates.
+  let : Abelian (SheafOfModules.{uX} (moduleRings S.toRingedSpace)) := inferInstance
+  have : ∀ W : S.Opens,
+      HasWeakSheafify ((Opens.grothendieckTopology S).over W)
+        AddCommGrpCat.{uX} := inferInstance
+  have : ∀ W : S.Opens,
+      ((Opens.grothendieckTopology S).over W).WEqualsLocallyBijective
+        AddCommGrpCat.{uX} := inferInstance
+  let O := SheafOfModules.overFunctor.{uX} (moduleRings X.toRingedSpace) U ⋙
+    Equivalence.functor
+      (C := SheafOfModules.{uX} ((moduleRings X.toRingedSpace).over U))
+      (D := SheafOfModules.{uX} (moduleRings S.toRingedSpace))
+      (Scheme.Modules.overEquiv U)
+  let : Limits.PreservesFiniteLimits O := Limits.comp_preservesFiniteLimits _ _
+  let : Limits.PreservesFiniteColimits O := Limits.comp_preservesFiniteColimits _ _
+  let : O.Additive := Functor.additive_of_preserves_binary_products O
+  let E := O.mapDerivedCategory.obj (DerivedCategory.Q.obj P)
+  let F := O.mapDerivedCategory.obj (DerivedCategory.Q.obj N)
+  have hE : schemeDerivedQCohProperty S E :=
+    (schemeDerivedQCoh_openRestriction_iff X U (DerivedCategory.Q.obj P)).2 (fun i ↦ by
+      have := hPQ i
+      exact SheafOfModules.isQuasicoherent_over
+        ((DerivedCategory.homologyFunctor
+          (SheafOfModules.{uX} (moduleRings X.toRingedSpace)) i).obj
+            (DerivedCategory.Q.obj P)) U)
+  have hF : schemeDerivedQCohProperty S F :=
+    (schemeDerivedQCoh_openRestriction_iff X U (DerivedCategory.Q.obj N)).2 (fun i ↦ by
+      have := hNQ i
+      exact SheafOfModules.isQuasicoherent_over
+        ((DerivedCategory.homologyFunctor
+          (SheafOfModules.{uX} (moduleRings X.toRingedSpace)) i).obj
+            (DerivedCategory.Q.obj N)) U)
   have hAffine (i : ℤ) :
-      ((DerivedCategory.homologyFunctor _ i).obj (E ⊗ F)).IsQuasicoherent := by
-    have : ((DerivedCategory.homologyFunctor
-        (SheafOfModules.{uX} (moduleRings (Spec Γ(S, ⊤)).toRingedSpace)) i).obj
-          (DerivedCategory.Q.obj (T.obj B))).IsQuasicoherent := hT i
-    let c := (DerivedCategory.homologyFunctor _ i).mapIso model ≪≫
-      (DerivedCategory.homologyFunctorFactors _ i).app _ ≪≫
-      (R.mapHomologicalComplexHomologyIso (.up ℤ) i).app (T.obj B) ≪≫
-      R.mapIso ((DerivedCategory.homologyFunctorFactors _ i).symm.app (T.obj B))
-    exact (SheafOfModules.isQuasicoherent (moduleRings S.toRingedSpace)).prop_of_iso c.symm
-      (@Scheme.Modules.isQuasicoherent_restrictFunctor _ _ S.toSpecΓ inferInstance _ this)
+      ((DerivedCategory.homologyFunctor _ i).obj (E ⊗ F)).IsQuasicoherent :=
+    derivedTensor_cohomology_isQuasicoherent_of_isAffine S E F hE hF i
   obtain ⟨restrictionIso⟩ := derivedTensor_openRestriction_iso_universes X U
     (DerivedCategory.Q.obj P) (DerivedCategory.Q.obj N)
   let CP := (Functor.const PUnit.{1}).obj P

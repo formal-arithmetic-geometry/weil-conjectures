@@ -122,15 +122,15 @@ private theorem exact_single_complexUnit_apply
     let H := DerivedCategory.homologyFunctor (ModuleCat.{u} R) 0
     let F := S.rightDerivedFunctor ⋙ H
     let Φ := DerivedCategory.homologyFunctorFactors (ModuleCat.{u} R) 0
+    ∀ y, HomologicalComplex.homologyMap ((S.mapHomologicalComplex (.up ℤ)).map e.inv) 0 x = y →
     F.map i.inv
         (H.map ((openComparisonComplexUnit S).app L)
           ((Φ.app ((S.mapHomologicalComplex (.up ℤ)).obj L)).inv x)) =
       F.map (T.mapDerivedCategoryFactors.inv.app K)
         (H.map ((openComparisonComplexUnit S).app J)
-          ((Φ.app ((S.mapHomologicalComplex (.up ℤ)).obj J)).inv
-            (HomologicalComplex.homologyMap
-              ((S.mapHomologicalComplex (.up ℤ)).map e.inv) 0 x))) := by
-  intro J L e i H F Φ
+          ((Φ.app ((S.mapHomologicalComplex (.up ℤ)).obj J)).inv y)) := by
+  intro J L e i H F Φ y hy
+  subst hy
   have hn := congrArg (fun f ↦ f x) (complexUnit_homology_naturality S e.inv)
   simp only [ModuleCat.comp_apply] at hn
   rw [exact_single_iso T a b, F.map_comp, ModuleCat.comp_apply]
@@ -176,40 +176,11 @@ theorem openComparison_structure_class (A : Type u) [CommRing A]
   intro T F O K L C η₀ η j i
   let B := (moduleRings U.toScheme.toRingedSpace).obj.obj (op ⊤)
   let := HasDerivedCategory.standard (ModuleCat.{u} B)
-  let S := RingedSpace.globalSectionsFunctor U.toScheme.toRingedSpace
-  let H := DerivedCategory.homologyFunctor (ModuleCat.{u} B) 0
-  let Φ := DerivedCategory.homologyFunctorFactors (ModuleCat.{u} B) 0
-  let J := (T.mapHomologicalComplex (.up ℤ)).obj C
-  let V := (S.mapHomologicalComplex (.up ℤ)).obj J
-  let D := (CochainComplex.singleFunctor
-    (SheafOfModules.{u} (moduleRings U.toScheme.toRingedSpace)) 0).obj
-      (SheafOfModules.unit (moduleRings U.toScheme.toRingedSpace))
-  let e : J ≅ D :=
-    (T.mapHomologicalComplex (.up ℤ)).mapIso (openComparisonStructureComplexIso A) ≪≫
-      (HomologicalComplex.singleMapHomologicalComplex T (.up ℤ) 0).app _ ≪≫
-      (CochainComplex.singleFunctor
-        (SheafOfModules.{u} (moduleRings U.toScheme.toRingedSpace)) 0).mapIso
-          (TopologicalSpace.Opens.sheafOfModulesEquivOverUnit U _)
-  let VD := (S.mapHomologicalComplex (.up ℤ)).obj D
-  let ε : VD.homology 0 ≅ ModuleCat.of B B :=
-    (HomologicalComplex.homologyFunctor _ (.up ℤ) 0).mapIso
-      ((HomologicalComplex.singleMapHomologicalComplex S (.up ℤ) 0).app _) ≪≫
-      HomologicalComplex.singleObjHomologySelfIso (.up ℤ) 0 (ModuleCat.of B B)
-  have ho : HomologicalComplex.homologyMap
-      ((S.mapHomologicalComplex (.up ℤ)).map e.inv) 0 (ε.inv (1 : B)) =
-      (openComparisonOrdinaryIso A U C).inv
-        ((HomologicalComplex.homologyMap η 0) (j.inv (1 : A))) := by
-    exact openComparison_ordinary_structure_class A U
-  calc
-    _ = F.map (T.mapDerivedCategoryFactors.inv.app C)
-        (H.map ((openComparisonComplexUnit S).app J)
-          ((Φ.app V).inv
-            (HomologicalComplex.homologyMap
-              ((S.mapHomologicalComplex (.up ℤ)).map e.inv) 0 (ε.inv (1 : B))))) :=
-      exact_single_complexUnit_apply T S (openComparisonStructureComplexIso A)
-        (TopologicalSpace.Opens.sheafOfModulesEquivOverUnit U _) (ε.inv (1 : B))
-    _ = _ := congrArg (fun z ↦ F.map (T.mapDerivedCategoryFactors.inv.app C)
-      (H.map ((openComparisonComplexUnit S).app J) ((Φ.app V).inv z))) ho
+  exact exact_single_complexUnit_apply T
+    (RingedSpace.globalSectionsFunctor U.toScheme.toRingedSpace)
+    (openComparisonStructureComplexIso A)
+    (TopologicalSpace.Opens.sheafOfModulesEquivOverUnit U _) _ _
+    (openComparison_ordinary_structure_class A U)
 
 end
 end AlgebraicGeometry

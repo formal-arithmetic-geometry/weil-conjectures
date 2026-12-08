@@ -106,7 +106,8 @@ theorem localizedMixedDerivedPullback_finiteFree_model
         SheafOfModules.{u} ((moduleRings U.toScheme.toRingedSpace).over V) :=
       (Scheme.Modules.overEquiv V).inverse
     let : E.Additive := by
-      change (Scheme.Modules.overEquiv V).inverse.Additive
+      have : E.IsLeftAdjoint := (Scheme.Modules.overEquiv V).symm.toAdjunction.isLeftAdjoint
+      have : E.PreservesZeroMorphisms := Functor.preservesZeroMorphisms_of_isLeftAdjoint _
       exact Functor.additive_of_preserves_binary_products _
     let oldW : HasDerivedCategory.{wW}
         (SheafOfModules.{u} (moduleRings W.toScheme.toRingedSpace)) := inferInstance
@@ -148,6 +149,16 @@ theorem localizedMixedDerivedPullback_finiteFree_model
       Functor.isoWhiskerRight rw _ ≪≫
         (Functor.associator _ _ _).symm ≪≫
         Functor.isoWhiskerRight comp.symm E ≪≫ eL.symm
+    have : E.PreservesZeroMorphisms := Functor.preservesZeroMorphisms_of_additive _
+    have : (Scheme.Modules.tensorPullback g).PreservesZeroMorphisms :=
+      Functor.preservesZeroMorphisms_of_additive _
+    have : R.Additive := schemeOpenRestriction_additive T W
+    have : R.PreservesZeroMorphisms := Functor.preservesZeroMorphisms_of_additive _
+    have : L.PreservesZeroMorphisms := Functor.preservesZeroMorphisms_of_additive _
+    have : (Scheme.Modules.tensorPullback g ⋙ E).PreservesZeroMorphisms :=
+      Functor.preservesZeroMorphisms_comp _ _
+    have : (R ⋙ Scheme.Modules.tensorPullback g ⋙ E).PreservesZeroMorphisms :=
+      Functor.preservesZeroMorphisms_comp _ _
     exact ⟨left ≪≫ DerivedCategory.Q.mapIso
       ((NatIso.mapHomologicalComplex t (.up ℤ)).app P)⟩
 

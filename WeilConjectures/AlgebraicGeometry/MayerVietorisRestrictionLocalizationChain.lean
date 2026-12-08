@@ -44,13 +44,13 @@ def schemeMVRestrictionLocalizationChain
           (((RingedSpace.moduleDirectImage h.toLRSHom.toShHom).mapHomologicalComplex
             (.up ℤ)).obj I)) ⟶
       (schemeDerivedDirectImage (h ∣_ W)).obj
-        ((schemeMVDerivedRestriction X (h ⁻¹ᵁ W)).obj (DerivedCategory.Q.obj I)) :=
+        ((schemeMVDerivedRestriction X (h ⁻¹ᵁ W)).obj (DerivedCategory.Q.obj I)) := by
   let LX := schemeOpenRestriction X (h ⁻¹ᵁ W)
   let LY := schemeOpenRestriction Y W
   let J := (LX.mapHomologicalComplex (.up ℤ)).obj I
   let F := (RingedSpace.moduleDirectImage h.toLRSHom.toShHom).mapHomologicalComplex
     (.up ℤ)
-  (LY.mapDerivedCategoryFactors.hom.app (F.obj I) ≫
+  exact (LY.mapDerivedCategoryFactors.hom.app (F.obj I) ≫
     DerivedCategory.Q.map
       ((NatTrans.mapHomologicalComplex (schemeMVUnderivedOpenRestriction h W).hom
         (.up ℤ)).app I) ≫
