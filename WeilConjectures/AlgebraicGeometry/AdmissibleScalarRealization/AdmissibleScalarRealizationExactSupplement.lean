@@ -309,8 +309,8 @@ private lemma modelFunctor_exact (T : Scheme.{u})
   have hcolim : PreservesFiniteColimits (modelFunctor A T) := by
     dsimp [modelFunctor]
     infer_instance
-  exact ⟨hlim, hcolim, rightExactFunctor_le_additiveFunctor _ _ _ (by
-    rw [rightExactFunctor_iff]
+  exact ⟨hlim, hcolim, preservesFiniteColimits_le_additiveFunctor _ _ _ (by
+    rw [ObjectProperty.preservesFiniteColimits_iff]
     infer_instance)⟩
 
 private theorem scalar_assertions (T : Scheme.{u}) [IsNoetherianRing A]
@@ -355,8 +355,8 @@ private theorem scalar_assertions (T : Scheme.{u}) [IsNoetherianRing A]
   have hcc : PreservesFiniteColimits (localizedModel A T U) := by
     dsimp [localizedModel]
     infer_instance
-  exact ⟨rightExactFunctor_le_additiveFunctor _ _ _ (by
-    rw [rightExactFunctor_iff]
+  exact ⟨preservesFiniteColimits_le_additiveFunctor _ _ _ (by
+    rw [ObjectProperty.preservesFiniteColimits_iff]
     exact hcc), hll, hcc⟩
 
 private theorem pid_scalar_assertions [IsDomain A] [IsPrincipalIdealRing A]

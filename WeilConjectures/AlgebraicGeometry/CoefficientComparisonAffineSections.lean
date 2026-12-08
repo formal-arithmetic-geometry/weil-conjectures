@@ -281,7 +281,7 @@ theorem coefficientComparison_affineSections_vanishing (X : Scheme.{u})
         ((K.arrows_mem_toPrecoverage_iff S).2 hS)
     simpa only [Sieve.generate_sieve] using hs
   let M := (constructibleComparisonPullback.{u, v} X A).obj I
-  apply module_cech_vanishing J K hK _ B (model_affine_basis X) ?_
+  apply module_cech_vanishing J K hK _ {U | B U} (model_affine_basis X) ?_
     (model_finite_refinement X) M ?_ _ ?_ q
   · intro U T V f hU hV S p a
     exact cech_objects_mem B S hU hV p a

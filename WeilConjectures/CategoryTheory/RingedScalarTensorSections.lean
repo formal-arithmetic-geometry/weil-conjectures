@@ -28,7 +28,7 @@ variable {C : Type w} [SmallCategory C] {T : GrothendieckTopology C}
 attribute [local instance] SheafOfModules.monoidalCategory
   SheafOfModules.symmetricCategory
 attribute [local implicit_reducible] SheafOfModules.unit SheafOfModules.restrictScalars
-  CategoryTheory.sheafCompose change PresheafOfModules.restrictScalars
+  change PresheafOfModules.restrictScalars
   PresheafOfModules.toPresheaf
 
 /-- The constructed ordinary module comparison sends x tensor s to s tensor x.
