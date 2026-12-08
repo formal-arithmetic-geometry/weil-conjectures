@@ -33,18 +33,17 @@ import WeilConjectures.SixFunctors.Integral.IntegralReductionDevissage
 
 For an arbitrary commutative coefficient ring `A`, finite Tor amplitude on the small pro-étale
 site is characterised by bounded flat models. For a quasi-compact open immersion `j : U ⟶ T`
-and a finite coefficient ring `A`, extension by zero `j_!` and restriction `j^*` preserve
-flatness, constructibility and every cohomological interval. Hence both preserve
-`spFiniteConstructibleTor` and every Tor interval.
+and a finite coefficient ring `A`, extension by zero `j_!` preserves flatness, constructibility
+and every cohomological interval. Hence it preserves `spFiniteConstructibleTor` and every Tor
+interval. Restriction along an arbitrary morphism is treated in
+`WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityConstructibleTowersPullback`.
 
 ## Main statements
 
 * `AlgebraicGeometry.Scheme.hasProEtaleTorAmplitude_iff_exists_flat_model`
 * `AlgebraicGeometry.Scheme.HasProEtaleTorAmplitude.sfIntrinsicDerivedOpen`
-* `AlgebraicGeometry.Scheme.HasProEtaleTorAmplitude.constantRingDerivedPullback`
 * `AlgebraicGeometry.ProEtale.spFiniteConstructibleTor_mapDerivedCategory`
 * `AlgebraicGeometry.ProEtale.spFiniteConstructibleTor_sfIntrinsicDerivedOpen`
-* `AlgebraicGeometry.ProEtale.spFiniteConstructibleTor_constantRingDerivedPullback`
 -/
 
 @[expose] public section
@@ -194,16 +193,6 @@ theorem HasProEtaleTorAmplitude.sfIntrinsicDerivedOpen {U Y : Scheme.{u}} (j : U
     (AlgebraicGeometry.openClosedFlatness_proEtale A j j.closedComplement
       j.range_closedComplement ((sfIntrinsicExtensionByZero j A).obj M)).2.1 M hM
 
-/-- Restriction along a quasi-compact open immersion preserves every pro-étale Tor
-interval, for any finite coefficient ring. -/
-theorem HasProEtaleTorAmplitude.constantRingDerivedPullback {U Y : Scheme.{u}} (j : U ⟶ Y)
-    [IsOpenImmersion j] [QuasiCompact j] {A : Type u} [CommRing A] [Finite A]
-    {K : proEtaleDerivedCategory Y A} {a b : ℤ} (h : HasProEtaleTorAmplitude Y A K a b) :
-    HasProEtaleTorAmplitude U A ((proEtaleConstantRingDerivedPullback A j).obj K) a b :=
-  h.mapDerivedCategory (proEtaleConstantRingPullback A j) fun M hM ↦
-    ((AlgebraicGeometry.openClosedFlatness_proEtale A j j.closedComplement
-      j.range_closedComplement M).1.mp hM).1
-
 /-- Inverse image of module sheaves over constant finite rings preserves constructibility. -/
 theorem isConstructibleProEtaleModuleSheaf_constantRingPullback (A : Type u) [CommRing A]
     [Finite A] {X Y : Scheme.{u}} (g : Y ⟶ X)
@@ -245,15 +234,5 @@ theorem spFiniteConstructibleTor_sfIntrinsicDerivedOpen {U Y : Scheme.{u}} (j : 
     spFiniteConstructibleTor Y A ((sfIntrinsicDerivedOpen A j).obj K) :=
   spFiniteConstructibleTor_mapDerivedCategory (sfIntrinsicExtensionByZero j A)
     (extension_constructible j A) (fun _ _ _ h ↦ h.sfIntrinsicDerivedOpen j) hK
-
-/-- Restriction along a quasi-compact open immersion preserves `spFiniteConstructibleTor` for
-any finite coefficient ring. -/
-theorem spFiniteConstructibleTor_constantRingDerivedPullback {U Y : Scheme.{u}} (j : U ⟶ Y)
-    [IsOpenImmersion j] [QuasiCompact j] {A : Type u} [CommRing A] [Finite A]
-    {K : proEtaleDerivedCategory Y A} (hK : spFiniteConstructibleTor Y A K) :
-    spFiniteConstructibleTor U A ((proEtaleConstantRingDerivedPullback A j).obj K) :=
-  spFiniteConstructibleTor_mapDerivedCategory (proEtaleConstantRingPullback A j)
-    (isConstructibleProEtaleModuleSheaf_constantRingPullback A j)
-    (fun _ _ _ h ↦ h.constantRingDerivedPullback j) hK
 
 end AlgebraicGeometry.ProEtale
