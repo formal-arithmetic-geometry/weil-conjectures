@@ -21,6 +21,9 @@ Along an isomorphism `e : F ⋙ G ≅ 𝟭` compatible with the comonoidal struc
 morphism out of a tensor product is computed by `e`
 (`CategoryTheory.Functor.LaxMonoidal.μ_map_map_comp_of_comonoidal`).
 
+If `ι : G ≅ 𝟭` is comonoidal at `(𝟙_, 𝟙_)`, then the counit `η` of `G` is `ι` at the unit
+(`CategoryTheory.Functor.OplaxMonoidal.η_eq_of_δ_comp_tensorHom`).
+
 ## Implementation details
 
 Writing `D = δ ≫ (ι ⊗ ι)`, the compatibility of `c` and the unit laws give
@@ -90,5 +93,32 @@ lemma LaxMonoidal.μ_map_map_comp_of_comonoidal {P S : Type*} [Category P] [Cate
   simp only [Category.assoc]
   rw [← Functor.map_comp_assoc, Monoidal.μ_δ, Functor.map_id, Category.id_comp,
     Monoidal.μ_δ_assoc]
+
+/-- For an oplax monoidal endofunctor `G` with invertible `δ` at `(𝟙_, 𝟙_)` and a natural
+isomorphism `ι : G ≅ 𝟭` which is comonoidal at `(𝟙_, 𝟙_)`, the counit `η` of `G` is `ι` at the
+unit. -/
+lemma OplaxMonoidal.η_eq_of_δ_comp_tensorHom (G : C ⥤ C) [G.OplaxMonoidal]
+    [IsIso (δ G (𝟙_ C) (𝟙_ C))] (ι : G ≅ 𝟭 C)
+    (h : δ G (𝟙_ C) (𝟙_ C) ≫ (ι.hom.app (𝟙_ C) ⊗ₘ ι.hom.app (𝟙_ C)) =
+      ι.hom.app (𝟙_ C ⊗ 𝟙_ C)) :
+    η G = ι.hom.app (𝟙_ C) := by
+  have hn := ι.hom.naturality (λ_ (𝟙_ C)).hom
+  simp only [Functor.id_map] at hn
+  rw [← left_unitality_hom G (𝟙_ C), ← h] at hn
+  simp only [Category.assoc] at hn
+  have h₁ := (cancel_epi (δ G (𝟙_ C) (𝟙_ C))).1 hn
+  rw [MonoidalCategory.tensorHom_def, Category.assoc] at h₁
+  simp only [Functor.id_obj, MonoidalCategory.leftUnitor_naturality] at h₁
+  have h₂ : η G ▷ G.obj (𝟙_ C) = ι.hom.app (𝟙_ C) ▷ G.obj (𝟙_ C) := by
+    apply (cancel_mono ((λ_ (G.obj (𝟙_ C))).hom ≫ ι.hom.app (𝟙_ C))).1
+    simpa only [Category.assoc, Functor.id_obj] using h₁
+  have h₃ : η G ▷ 𝟙_ C = ι.hom.app (𝟙_ C) ▷ 𝟙_ C := by
+    have hw := MonoidalCategory.whisker_exchange (η G) (ι.hom.app (𝟙_ C))
+    have hw' := MonoidalCategory.whisker_exchange (ι.hom.app (𝟙_ C)) (ι.hom.app (𝟙_ C))
+    dsimp only [Functor.id_obj] at hw hw' ⊢
+    rw [← cancel_epi (G.obj (𝟙_ C) ◁ ι.hom.app (𝟙_ C)), hw, hw', h₂]
+  rw [← cancel_mono (ρ_ (𝟙_ C)).inv]
+  simpa only [MonoidalCategory.rightUnitor_inv_naturality] using
+    congrArg (fun t ↦ (ρ_ _).inv ≫ t) h₃
 
 end CategoryTheory.Functor
