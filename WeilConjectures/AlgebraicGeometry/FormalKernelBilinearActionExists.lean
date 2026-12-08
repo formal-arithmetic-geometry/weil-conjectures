@@ -137,8 +137,16 @@ theorem formalKernel_bilinear_action_exists {X : Scheme.{u}} [IsNoetherian X]
             ((Scheme.idealSheafPower I.toModulesι m).2.val.app (op U) a)) • t := by
     have h := hout m n U ((formalAssociatedGradedπ I m).val.app (op U) a) x
       U le_rfl a t
-    have h := h (by simp; rfl) (by simp; exact ht)
-    simp at h
+    have h := h (by simp; rfl) (by
+      simp only [sheafCompose_obj_obj, Functor.comp_obj, CommRingCat.forgetToRingCat_obj,
+        homOfLE_leOfHom, homOfLE_refl, op_id, Functor.comp_map,
+        CommRingCat.forgetToRingCat_map_hom, PresheafOfModules.map_id,
+        ModuleCat.restrictScalarsId'_inv_app]
+      exact ht)
+    simp only [sheafCompose_obj_obj, Functor.comp_obj, CommRingCat.forgetToRingCat_obj,
+      homOfLE_leOfHom, homOfLE_refl, op_id, Functor.comp_map,
+      CommRingCat.forgetToRingCat_map_hom, PresheafOfModules.map_id,
+      ModuleCat.restrictScalarsId'_inv_app, id_eq] at h
     exact h
   have hq (m : ℕ) : Epi (formalAssociatedGradedπ I m) := by
     unfold formalAssociatedGradedπ formalModuleQuotientπ
