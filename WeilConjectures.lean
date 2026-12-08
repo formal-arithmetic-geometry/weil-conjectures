@@ -14503,6 +14503,7 @@ public import WeilConjectures.CategoryTheory.Adjunction.SquareCompatible
 public import WeilConjectures.CategoryTheory.Adjunction.SquareCompatibleIsIso
 public import WeilConjectures.CategoryTheory.Adjunction.SquareCompatibleMate
 public import WeilConjectures.CategoryTheory.Adjunction.SquareCompatiblePaste
+public import WeilConjectures.CategoryTheory.Adjunction.SupportedRestriction
 public import WeilConjectures.CategoryTheory.Adjunction.TensorInvertible
 public import WeilConjectures.CategoryTheory.Adjunction.TowerTransitionTransport
 public import WeilConjectures.CategoryTheory.Adjunction.UniqueAdjointComparison
@@ -18458,6 +18459,7 @@ public import WeilConjectures.Mathlib.Data.Multiset.MapFold
 public import WeilConjectures.Mathlib.Data.Multiset.UnionInter
 public import WeilConjectures.Mathlib.Data.Nat.Choose.Dvd
 public import WeilConjectures.Mathlib.Data.Nat.Factorization.Induction
+public import WeilConjectures.Mathlib.Data.Nat.Squarefree
 public import WeilConjectures.Mathlib.Data.Set.Image
 public import WeilConjectures.Mathlib.Data.ZMod.Basic
 public import WeilConjectures.Mathlib.FieldTheory.Finite.Basic
@@ -21333,6 +21335,7 @@ public import WeilConjectures.SixFunctors.Etale.Derived.Exchange.BaseChange
 public import WeilConjectures.SixFunctors.Etale.Derived.Exchange.Basic
 public import WeilConjectures.SixFunctors.Etale.Derived.Exchange.OpenClosed
 public import WeilConjectures.SixFunctors.Etale.Derived.ExcisionComparison
+public import WeilConjectures.SixFunctors.Etale.Derived.ExtendScalarsConstructible
 public import WeilConjectures.SixFunctors.Etale.Derived.ExtendScalarsDerived
 public import WeilConjectures.SixFunctors.Etale.Derived.ExtendScalarsHom
 public import WeilConjectures.SixFunctors.Etale.Derived.ExtendScalarsLowerShriekProjectionMap
@@ -21665,6 +21668,7 @@ public import WeilConjectures.SixFunctors.Etale.Derived.PointFiberIntegralMilnor
 public import WeilConjectures.SixFunctors.Etale.Derived.PointFiberIntegralUnit
 public import WeilConjectures.SixFunctors.Etale.Derived.PointFiberRational
 public import WeilConjectures.SixFunctors.Etale.Derived.PointUnit
+public import WeilConjectures.SixFunctors.Etale.Derived.PrimaryDecomposition
 public import WeilConjectures.SixFunctors.Etale.Derived.ProjectionFormula
 public import WeilConjectures.SixFunctors.Etale.Derived.ProjectionFormula.Integral
 public import WeilConjectures.SixFunctors.Etale.Derived.ProjectionFormula.Rational
@@ -25834,9 +25838,11 @@ public import WeilConjectures.TraceFormula.CurveLocal.CoversDegreePrimeToEll
 public import WeilConjectures.TraceFormula.CurveLocal.DerivedFiniteEtaleTrace
 public import WeilConjectures.TraceFormula.CurveLocal.DescentVanishingFiniteEtale
 public import WeilConjectures.TraceFormula.CurveLocal.ExchangeRestriction
+public import WeilConjectures.TraceFormula.CurveLocal.ExchangeRestrictionTransfer
 public import WeilConjectures.TraceFormula.CurveLocal.ExtensionByZero
 public import WeilConjectures.TraceFormula.CurveLocal.FrobeniusGraphSquare
 public import WeilConjectures.TraceFormula.CurveLocal.FrobeniusModel
+public import WeilConjectures.TraceFormula.CurveLocal.GraphFixedPointRestrictionZero
 public import WeilConjectures.TraceFormula.CurveLocal.IntegralModelPointStalk
 public import WeilConjectures.TraceFormula.CurveLocal.LocalExchangeRestriction
 public import WeilConjectures.TraceFormula.CurveLocal.Model
@@ -25947,6 +25953,7 @@ public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PushforwardToPo
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.Rational
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.RelativeFrobenius
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.RelativePullbackBaseChange
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.SupportedRestriction
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.TraceClass
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.VerdierDualEvaluation
 public import WeilConjectures.TraceFormula.HomologyUnit
