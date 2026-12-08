@@ -22,6 +22,7 @@ public import WeilConjectures.AlgebraicGeometry.SpTowerCalculus.CoefficientTower
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityConstructibleTowersPullback
 public import WeilConjectures.Compactification.ProjectiveSpace
 public import WeilConjectures.AlgebraicGeometry.SpTowerCalculus.CoefficientTowerEtaleExtension
+public import WeilConjectures.AlgebraicGeometry.SpTowerCalculus.CoefficientTowerEtaleCompactSupportIso
 
 /-!
 # Gluing representing pairs for compact support on constructible towers
@@ -84,12 +85,13 @@ For a quasi-compact open immersion `j` this applies to `j_! ⊣ j^*`
 * `hasRepresentingPair_of_etale`: the pair `(e^* K, ε)`, where `e^* K` is constructible
   (`spConstructibleTorTowers_pullback`), and the counit of the étale extension
   `e_{!,•} ⊣ e^*` on towers (`isRightAdjoint_etalePullback`, proved in
-  `CoefficientTowerEtaleExtension`). One input remains open:
-  `Re_{!,•} ≅ e_{!,•}` on constructible towers (`nonempty_compactSupport_iso_of_etale`):
-  write `e = g ∘ i`; the graph `X ⟶ X ×_Y Z` of `i` is an open and closed immersion, so
-  `g^* e_! M ≅ e'_! g'^* M` (étale base change) splits off `i_! M`, and the transpose of the
-  projection is a map `e_! M ⟶ Rg_* i_! M` whose levels are the finite isomorphisms
-  `e_! ≅ Re_!`, so it is invertible by detection at each level.
+  `CoefficientTowerEtaleExtension`). Compact support agrees with the étale extension on
+  constructible towers (`nonempty_compactSupport_iso_of_etale`): the comparison
+  `e_{!,•} K ⟶ Re_{!,•} K` of `CoefficientTowerEtaleCompactSupport`, the transpose of the
+  tower analogue of the étale-site unit `K ⟶ e^* Rp_* j_! K` built from the clopen graph of `j`,
+  is invertible on good towers (`isIso_towerComparison`): at every level it is the pro-étale
+  comparison `e_! ⟶ Re_!` (`ProEtale.isIso_compactificationEtaleComparison_app`), transported
+  from the étale site.
 * `hasRepresentingPair_affineLine`: for `j : 𝔸¹_S ⟶ ℙ¹_S` and `q : ℙ¹_S ⟶ S`, compact support of
   `𝔸¹_S ⟶ S` is `Rq_* ∘ j_!` on constructible towers, so representing pairs compose from the
   open immersion `j` and from `q`. The input for `q` remains open
@@ -673,7 +675,7 @@ which `ℓ` is invertible, with a compactification `c`. Every left adjoint `L` o
 towers along `e` agrees with `Re_{!,•}` on constructible towers on `X`. -/
 theorem nonempty_compactSupport_iso_of_etale (k : Type u) [Field k] [NeZero (l : k)]
     (b : SpTowerShriek.Base l E) (o : SpTowerShriek.Operations l E b)
-    (x : SpTowerShriek.OpenExchange l E b o) (_hL : SpTowerShriek.Laws l E b o x)
+    (x : SpTowerShriek.OpenExchange l E b o) (hL : SpTowerShriek.Laws l E b o x)
     (q : Coordinates l E b) {X Y : Scheme.{u}}
     [X.Over (Spec (.of k))] [IsSeparated (X ↘ Spec (.of k))]
     [LocallyOfFiniteType (X ↘ Spec (.of k))] [QuasiCompact (X ↘ Spec (.of k))]
@@ -683,9 +685,18 @@ theorem nonempty_compactSupport_iso_of_etale (k : Type u) [Field k] [NeZero (l :
     (c : Compactification e)
     {L : spDerivedCoefficientTowers l E X (q.abelian X) ⥤
       spDerivedCoefficientTowers l E Y (q.abelian Y)}
-    (_adj : L ⊣ etalePullback l E b o q e) :
+    (adj : L ⊣ etalePullback l E b o q e) :
     Nonempty (inclusion l E b q X ⋙ F l E b o q c ≅ inclusion l E b q X ⋙ L) := by
-  sorry
+  let R := fun T : Scheme.{u} ↦ realization l E b T (q.abelian T)
+  let adj₀ : (R X).functor ⋙ (etaleSystemExtension l E b o e).mapDerivedCategory ⋙
+      (R Y).inverse ⊣ etalePullback l E b o q e :=
+    ((R X).toAdjunction.comp (etaleDerivedAdjunction l E b o e)).comp (R Y).symm.toAdjunction
+  let G : C l E b q X ⥤ (IsGood l E b X).FullSubcategory :=
+    ObjectProperty.lift _ (inclusion l E b q X ⋙ (R X).functor)
+      fun M ↦ isGood_realization l E b q M.property
+  exact ⟨Functor.isoWhiskerLeft G
+      (Functor.isoWhiskerRight (asIso (towerComparison l E b o e c hL)).symm (R Y).inverse) ≪≫
+    Functor.isoWhiskerLeft (inclusion l E b q X) (adj₀.leftAdjointUniq adj)⟩
 
 /-- **Representing pairs for étale morphisms.** Let `e : X ⟶ Y` be an étale separated
 quasi-compact morphism of separated schemes of finite type over a field `k` in which `ℓ` is

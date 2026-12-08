@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import WeilConjectures.WeilSheaf.SmoothPurityDescendedTraceUniversal
+public import WeilConjectures.CategoryTheory.Adjunction.MateEqOfCounit
 public import WeilConjectures.CategoryTheory.Adjunction.MateRestrictionComparison
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.BaseChangeTheorems.EtaleExtensionByZero
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.OpenImmersionUpperShriek
@@ -120,16 +121,6 @@ lemma isIso_mateEquiv_iff (α : TwoSquare G a b H) :
     IsIso (mateEquiv adjS adjS' α) ↔ IsIso (mateEquiv adj adj' α) := by
   rw [NatTrans.isIso_iff_isIso_app, NatTrans.isIso_iff_isIso_app]
   exact forall_congr' fun U ↦ isIso_mateEquiv_app_iff adj adjS adj' adjS' α U
-
-/-- The mate of `α` is `c` as soon as `α` carries the counit of `a ⊣ S` to that of `b ⊣ S'`
-through `c`. -/
-lemma mateEquiv_eq_of_counit (α : TwoSquare G a b H) (c : TwoSquare S H G S')
-    (h : ∀ M, α.app (S.obj M) ≫ H.map (adjS.counit.app M) =
-      b.map (c.app M) ≫ adjS'.counit.app (H.obj M)) :
-    mateEquiv adjS adjS' α = c := by
-  ext M
-  apply (adjS'.homEquiv _ _).symm.injective
-  rw [homEquiv_counit, homEquiv_counit, mateEquiv_counit, h]
 
 /-- The mate of `α` under `a ⊣ a'` and `b ⊣ b'` is invertible as soon as `α` carries the counit
 of some other adjunction `a ⊣ S` to that of some `b ⊣ S'` through an isomorphism `c`. -/
