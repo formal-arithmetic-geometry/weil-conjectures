@@ -68,6 +68,9 @@ theorem HasProEtaleTorAmplitude.derivedPullback {X Y : Scheme.{u}} (f : X ⟶ Y)
   h.mapDerivedCategory (proEtaleConstantRingPullback A f)
     (isFlatOnSite_constantRingPullback A f)
 
+@[deprecated (since := "2026-12-08")]
+alias HasProEtaleTorAmplitude.constantRingDerivedPullback := HasProEtaleTorAmplitude.derivedPullback
+
 end AlgebraicGeometry.Scheme
 
 namespace AlgebraicGeometry.ProEtale
@@ -83,6 +86,10 @@ theorem spFiniteConstructibleTor_derivedPullback {X Y : Scheme.{u}} (f : X ⟶ Y
   spFiniteConstructibleTor_mapDerivedCategory (proEtaleConstantRingPullback A f)
     (isConstructibleProEtaleModuleSheaf_constantRingPullback A f)
     (fun _ _ _ h ↦ h.derivedPullback f) hK
+
+@[deprecated (since := "2026-12-08")]
+alias spFiniteConstructibleTor_constantRingDerivedPullback :=
+  spFiniteConstructibleTor_derivedPullback
 
 namespace SpTowerCalculus
 
@@ -105,6 +112,9 @@ theorem spConstructibleTorTowers_pullback (b : SpTowerShriek.Base l E)
       ((DerivedCategory.homologyFunctor _ i).mapIso (etalePullbackEvaluationIso l E b o q f n M))
   · exact ((hbd n).2.derivedPullback f).of_iso
       (etalePullbackEvaluationIso l E b o q f n M).symm
+
+@[deprecated (since := "2026-12-08")]
+alias spConstructibleTorTowers_etalePullback := spConstructibleTorTowers_pullback
 
 end SpTowerCalculus
 

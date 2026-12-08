@@ -82,7 +82,7 @@ For a quasi-compact open immersion `j` this applies to `j_! ⊣ j^*`
 
 * `hasRepresentingPair_of_etale`: the pair `(e^* K, ε)`, where `e^* K` is constructible
   (`spConstructibleTorTowers_pullback`). Two inputs remain open. The first is the étale
-  extension `e_{!,•} ⊣ e^*` on towers (`exists_etaleExtension_adjunction`): restriction along
+  extension `e_{!,•} ⊣ e^*` on towers (`isRightAdjoint_etalePullback`): restriction along
   `e` is restriction to a slice of the pro-étale site, whose extension by zero is exact on
   strict systems, so it derives termwise (`Adjunction.mapDerivedCategoryAdjunction`). The
   second is `Re_{!,•} ≅ e_{!,•}` on constructible towers (`nonempty_compactSupport_iso_of_etale`):
@@ -424,8 +424,8 @@ theorem exists_isRepresentingOn_of_hasRepresentingPair (b : SpTowerShriek.Base l
       (pullback.condition (f := eU) (g := eV)) N
     exact ⟨(openExtensionComp l E b o q a eU).app N ≪≫ κ ≪≫
       ((openExtensionComp l E b o q a' eV).app N).symm⟩
-  have hHUW := spConstructibleTorTowers_etalePullback l E b o q a hHU
-  have hHVW := spConstructibleTorTowers_etalePullback l E b o q a' hHV
+  have hHUW := spConstructibleTorTowers_pullback l E b o q a hHU
+  have hHVW := spConstructibleTorTowers_pullback l E b o q a' hHV
   obtain ⟨κ₁⟩ := hκ ((etalePullback l E b o q a).obj HU)
   obtain ⟨κ₂⟩ := hκ ((etalePullback l E b o q a').obj HV)
   -- The two restrictions to `W` are isomorphic, compatibly with the counits.
@@ -506,9 +506,9 @@ theorem exists_distTriang_openExtension (b : SpTowerShriek.Base l E)
   refine ⟨Δ, hΔ, (openExtension l E b o q (pullback.fst eU eV)).obj
     ((etalePullback l E b o q (pullback.fst eU eV ≫ eU)).obj M), _, _,
     spConstructibleTorTowers_openExtension l E b o q _
-      (spConstructibleTorTowers_etalePullback l E b o q _ hM),
-    spConstructibleTorTowers_etalePullback l E b o q _ hM,
-    spConstructibleTorTowers_etalePullback l E b o q _ hM,
+      (spConstructibleTorTowers_pullback l E b o q _ hM),
+    spConstructibleTorTowers_pullback l E b o q _ hM,
+    spConstructibleTorTowers_pullback l E b o q _ hM,
     ⟨e₁ ≪≫ ((openExtensionComp l E b o q _ eU).app _).symm⟩, ⟨e₂⟩, ⟨e₃⟩⟩
 
 /-- **Gluing representing pairs.** Let `U ⟶ T` and `V ⟶ T` be open immersions of quasi-compact
@@ -665,16 +665,14 @@ theorem hasRepresentingPair_openImmersion (b : SpTowerShriek.Base l E)
     HasRepresentingPair l E b o q j (𝟙 T) K :=
   HasRepresentingPair.of_adjunction l E (openAdjunction l E b o q j)
     (Functor.isoWhiskerLeft _ (compactSupportOpenImmersionIso l E b o q j))
-    (spConstructibleTorTowers_etalePullback l E b o q j hK)
+    (spConstructibleTorTowers_pullback l E b o q j hK)
 
 /-- **Étale extension of towers.** For an étale morphism `e : X ⟶ Y`, restriction of towers
 along `e` admits a left adjoint `e_{!,•}`. -/
-theorem exists_etaleExtension_adjunction (b : SpTowerShriek.Base l E)
+theorem isRightAdjoint_etalePullback (b : SpTowerShriek.Base l E)
     (o : SpTowerShriek.Operations l E b) (q : Coordinates l E b) {X Y : Scheme.{u}}
     (e : X ⟶ Y) [Etale e] :
-    ∃ L : spDerivedCoefficientTowers l E X (q.abelian X) ⥤
-      spDerivedCoefficientTowers l E Y (q.abelian Y),
-      Nonempty (L ⊣ etalePullback l E b o q e) := by
+    (etalePullback l E b o q e).IsRightAdjoint := by
   sorry
 
 /-- **Compact support along an étale morphism is étale extension.** Let `e : X ⟶ Y` be an
@@ -713,7 +711,8 @@ theorem hasRepresentingPair_of_etale (k : Type u) [Field k] [NeZero (l : k)]
     (c : Compactification e) {K : spDerivedCoefficientTowers l E Y (q.abelian Y)}
     (hK : spConstructibleTorTowers l E Y (q.abelian Y) K) :
     HasRepresentingPair l E b o q c.i c.g K := by
-  obtain ⟨L, ⟨adj⟩⟩ := exists_etaleExtension_adjunction l E b o q e
+  have := isRightAdjoint_etalePullback l E b o q e
+  let adj := Adjunction.ofIsRightAdjoint (etalePullback l E b o q e)
   obtain ⟨φ⟩ := nonempty_compactSupport_iso_of_etale l E k b o x hL q e c adj
   exact HasRepresentingPair.of_adjunction l E adj φ
     (spConstructibleTorTowers_pullback l E b o q e hK)
