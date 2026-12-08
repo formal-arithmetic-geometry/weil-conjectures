@@ -250,7 +250,7 @@ private def uncurryVal (M : StrictRingSystem B) :
       ((M.level Y.unop.1).val.obj (op Y.unop.2)))
     { toFun := fun x ↦ (M.level Y.unop.1).val.map f.unop.2.op
         ((M.transition (leOfHom f.unop.1)).val.app (op X.unop.2) x)
-      map_add' := by intros; simp
+      map_add' := by intros; simp only [map_add]
       map_smul' := by
         intro r x
         have h := ((M.transition (leOfHom f.unop.1)).val.app (op X.unop.2)).hom.map_smul r x

@@ -41,7 +41,8 @@ private noncomputable def pointMap {A : Type u} [CommRing A]
         obtain rfl := point_eq W
         obtain rfl : a = 𝟙 _ := Subsingleton.elim _ _
         ext x
-        simp }
+        simp
+        rfl }
 
 private noncomputable def pointIso {A : Type u} [CommRing A]
     {M N : RingSiteModules A}

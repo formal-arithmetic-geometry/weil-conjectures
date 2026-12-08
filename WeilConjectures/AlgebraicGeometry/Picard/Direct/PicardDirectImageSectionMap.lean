@@ -101,7 +101,14 @@ def picardDirectImageSectionMap {X S : Scheme.{v}} (f : X ⟶ S)
         rw [hm]
         change N.presheaf.map _ (0 : Γ(N, _)) = 0
         exact map_zero _
-      map_add' := by intros; simp [m, Preadditive.comp_add, Preadditive.add_comp] }
+      map_add' := by
+        intro ξ ξ'
+        have hm : m (ξ + ξ') = m ξ + m ξ' := by
+          simp only [m, Functor.map_add, Preadditive.comp_add, Preadditive.add_comp]
+        rw [hm]
+        change N.presheaf.map _ ((m ξ).val.app (Opposite.op ⊤) (1 : Γ(T, ⊤)) +
+          (m ξ').val.app (Opposite.op ⊤) (1 : Γ(T, ⊤))) = _
+        exact map_add _ _ _ }
 
 end
 end AlgebraicGeometry.Scheme

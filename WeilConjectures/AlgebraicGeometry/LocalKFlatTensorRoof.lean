@@ -36,8 +36,8 @@ private theorem tensorAdditive {X Y : Scheme.{u}} (f : X ⟶ Y) :
     (Scheme.Modules.tensorPullback f).Additive := by
   let : (Scheme.Modules.tensorPullback f).IsLeftAdjoint :=
     ⟨_, Scheme.Modules.nonempty_tensorPullbackAdjunction f⟩
-  exact CategoryTheory.rightExactFunctor_le_additiveFunctor _ _ _
-    (by rw [CategoryTheory.rightExactFunctor_iff]; infer_instance)
+  exact CategoryTheory.preservesFiniteColimits_le_additiveFunctor _ _ _
+    (by rw [ObjectProperty.preservesFiniteColimits_iff]; infer_instance)
 
 /-- Two resolutions of the same complex on U have a common quasi-isomorphism
 roof after tensor pullback and restriction to V intersect i^{-1}(U)
@@ -63,6 +63,7 @@ theorem exists_local_kflat_tensor_roof
   let g : W.toScheme ⟶ U.toScheme := (V.ι ≫ i) ∣_ U
   let E := Scheme.Modules.overEquiv W
   have : (Scheme.Modules.tensorPullback g).Additive := tensorAdditive g
+  have : E.inverse.PreservesZeroMorphisms := Functor.preservesZeroMorphisms_of_isLeftAdjoint _
   have : PreservesBinaryBiproducts E.inverse :=
     preservesBinaryBiproducts_of_preservesBinaryProducts _
   have : E.inverse.Additive := Functor.additive_of_preservesBinaryBiproducts _

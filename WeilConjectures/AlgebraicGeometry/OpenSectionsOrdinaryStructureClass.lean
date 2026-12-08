@@ -373,6 +373,44 @@ private theorem section_iso_one (A : Type u) [CommRing A]
 
 
 set_option backward.defeqAttrib.useBackward true in
+private theorem ordinary_structure_degree_zero (A : Type u) [CommRing A]
+    (U : (Spec (.of A)).Opens) :
+    let T := openComparisonRestriction A U
+    let K := (ChainComplex.single₀ (ModuleCat.{u} A)).obj (ModuleCat.of A A)
+    let L := K.extend ComplexShape.embeddingDownNat
+    let C := ((koszulOpenTilde A).mapHomologicalComplex (.up ℤ)).obj L
+    let η₀ : 𝟭 (ModuleCat.{u} A) ⟶ koszulOpenTilde A ⋙ affineOpenSections A U :=
+      { app := fun M ↦ tilde.toOpen M U
+        naturality := fun _ _ g ↦ (tilde.toOpen_map_app g U).symm }
+    let η := (NatTrans.mapHomologicalComplex η₀ (.up ℤ)).app L
+    let e₀ : L ≅ (CochainComplex.singleFunctor (ModuleCat.{u} A) 0).obj
+        (ModuleCat.of A A) :=
+      HomologicalComplex.extendSingleIso ComplexShape.embeddingDownNat
+        (ModuleCat.of A A) 0 0 rfl
+    let e₁ : C ≅ (CochainComplex.singleFunctor
+        (SheafOfModules.{u} (moduleRings (Spec (.of A)).toRingedSpace)) 0).obj
+          (SheafOfModules.unit (moduleRings (Spec (.of A)).toRingedSpace)) :=
+      ((koszulOpenTilde A).mapHomologicalComplex (.up ℤ)).mapIso e₀ ≪≫
+      (HomologicalComplex.singleMapHomologicalComplex (koszulOpenTilde A) (.up ℤ) 0).app
+        (ModuleCat.of A A)
+    let B := (moduleRings U.toScheme.toRingedSpace).obj.obj (op ⊤)
+    let S := RingedSpace.globalSectionsFunctor U.toScheme.toRingedSpace
+    let a₀ : ModuleCat.of B B ⟶ S.obj (T.obj (C.X 0)) := S.map (T.map (e₁.inv.f 0))
+    let z := (NatIso.mapHomologicalComplex (openComparisonSectionsIso A U) (.up ℤ)).app C
+    z.hom.f 0 (a₀ (1 : B)) = η.f 0 (e₀.inv.f 0 (1 : A)) := by
+  intro T K L C η₀ η e₀ e₁ B S a₀ z
+  have he₁ : e₁.inv.f 0 = (koszulOpenTilde A).map (e₀.inv.f 0) := by rfl
+  have hs : z.hom.f 0 (a₀ (1 : B)) =
+      ((affineOpenSections A U).map (e₁.inv.f 0))
+        (tilde.toOpen (ModuleCat.of A A) U (1 : A)) :=
+    section_iso_one A U (e₁.inv.f 0)
+  have hn := ConcreteCategory.congr_hom
+    (tilde.toOpen_map_app (e₀.inv.f 0) U) (1 : A)
+  rw [hs, he₁]
+  exact hn
+
+
+set_option backward.defeqAttrib.useBackward true in
 /-- The restricted ordinary class of one agrees with the tilde/sections unit class
 (Stacks, Tag 06Z0). -/
 theorem openComparison_ordinary_structure_class (A : Type u) [CommRing A]
@@ -437,20 +475,8 @@ theorem openComparison_ordinary_structure_class (A : Type u) [CommRing A]
   let l₀ := (HomologicalComplex.eval _ (.up ℤ) 0).mapIso e₀ ≪≫
     HomologicalComplex.singleObjXSelf (.up ℤ) 0 (ModuleCat.of A A)
   let z := (NatIso.mapHomologicalComplex (openComparisonSectionsIso A U) (.up ℤ)).app C
-  have hdegree : z.hom.f 0 (a₀.inv (1 : B)) = η.f 0 (l₀.inv (1 : A)) := by
-    have he : a₀.inv = S.map (T.map (e₁.inv.f 0)) := by rfl
-    have hl : l₀.inv = e₀.inv.f 0 := by rfl
-    have he₁ : e₁.inv.f 0 = (koszulOpenTilde A).map (e₀.inv.f 0) := by rfl
-    have hs : z.hom.f 0 (a₀.inv (1 : B)) =
-        ((affineOpenSections A U).map (e₁.inv.f 0))
-          (tilde.toOpen (ModuleCat.of A A) U (1 : A)) := by
-      have hh := section_iso_one A U (e₁.inv.f 0)
-      rw [he]
-      exact hh
-    have hn := ConcreteCategory.congr_hom
-      (tilde.toOpen_map_app (e₀.inv.f 0) U) (1 : A)
-    rw [hs, he₁, hl]
-    exact hn
+  have hdegree : z.hom.f 0 (a₀.inv (1 : B)) = η.f 0 (l₀.inv (1 : A)) :=
+    ordinary_structure_degree_zero A U
   have h := normalized_forget_comparison_apply (R := B) (S := A)
     (X := X) (Y := Y) (Z := L) (M := ModuleCat.of B B)
     (N := (affineOpenSections A U).obj O) (E := ModuleCat.of A A)
@@ -463,7 +489,10 @@ theorem openComparison_ordinary_structure_class (A : Type u) [CommRing A]
         ε.inv ≫ HomologicalComplex.homologyMap
           ((S.mapHomologicalComplex (.up ℤ)).map e.inv) 0 :=
     mapped_single_homology_inv S e
-  erw [ha, ← hj] at h
+  have h1 := ConcreteCategory.congr_hom ha (1 : B)
+  rw [ConcreteCategory.comp_apply] at h1
+  rw [hj]
+  refine h1.symm.trans ?_
   exact h
 
 end

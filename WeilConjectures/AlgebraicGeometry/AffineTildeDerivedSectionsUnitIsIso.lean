@@ -124,9 +124,8 @@ theorem affineTildeDerivedSectionsUnit_isIso (A : Type u) [CommRing A]
       ((moduleSpecΓFunctor (R := .of A)).obj k)
       (asIso (Scheme.Modules.fromTildeΓ (R := .of A) k))
   let : Limits.PreservesFiniteLimits T := Functor.preservesFiniteLimits_of_preservesKernels T
-  have : Limits.PreservesFiniteLimits S := by
-    dsimp [S, RingedSpace.globalSectionsFunctor]
-    infer_instance
+  have : Limits.PreservesFiniteLimits S :=
+    Limits.comp_preservesFiniteLimits (SheafOfModules.evaluation _ _) _
   let b : T ⊣ S := tilde.adjunction (R := .of A)
   let a := b.mapDerivedCategoryRightDerivedAdjunction
   have hplus (P : DerivedCategory.Plus (ModuleCat.{u} A)) :

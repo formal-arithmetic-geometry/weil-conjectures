@@ -214,6 +214,29 @@ private theorem equalCoefficientComplexIso_tmul
   unfold equalCoefficientComplexIso
   rfl
 
+/-- Two isomorphisms out of a base-changed complex agreeing on pure tensors `1 ⊗ x`
+are related by the expected triangle. -/
+private theorem inv_comp_eq_of_tmul {S T : Type u} [CommRing S] [CommRing T] (φ : S →+* T)
+    (M : CochainComplex (ModuleCat.{u} S) ℤ) {C₁ C₂ : CochainComplex (ModuleCat.{u} T) ℤ}
+    (β : ((ModuleCat.extendScalars φ).mapHomologicalComplex (.up ℤ)).obj M ≅ C₁)
+    (δ : C₁ ≅ C₂) (τ : ((ModuleCat.extendScalars φ).mapHomologicalComplex (.up ℤ)).obj M ≅ C₂)
+    (h : ∀ (j : ℤ) (x : M.X j),
+      δ.hom.f j (β.hom.f j ((1 : T) ⊗ₜ[S, φ] x)) = τ.hom.f j ((1 : T) ⊗ₜ[S, φ] x)) :
+    β.inv ≫ τ.hom = δ.hom := by
+  refine (β.inv_comp_eq).2 ?_
+  apply HomologicalComplex.hom_ext
+  intro j
+  apply ModuleCat.ExtendScalars.hom_ext
+  intro x
+  exact (h j x).symm
+
+/-- Reassociation of the final comparison square. -/
+private theorem comp_eq_trans_hom_comp {𝒞 : Type*} [Category 𝒞] {X Y Z V W : 𝒞}
+    (e₀ : X ≅ Y) (e : Y ≅ Z) (a : Y ⟶ V) (b : X ⟶ V) (y : V ⟶ W) (c : Z ⟶ W)
+    (he₀ : e₀.hom ≫ a = b) (hloc : a ≫ y = e.hom ≫ c) :
+    b ≫ y = (e₀ ≪≫ e).hom ≫ c := by
+  rw [← he₀, Category.assoc, hloc, Iso.trans_hom, Category.assoc]
+
 variable [∀ Y : Scheme.{u},
   HasDerivedCategory.{w} (SheafOfModules.{u} (moduleRings Y.toRingedSpace))]
 
