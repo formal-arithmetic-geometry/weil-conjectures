@@ -187,13 +187,6 @@ lemma dualizingComplexBaseChangeMap_congr {X Y X' Y' : Scheme.{u}} {f : X ⟶ Y}
   subst h
   simp
 
-/-- The dualizing complex along an equality of morphisms. -/
-lemma dualizingComplex_congr {X Y : Scheme.{u}} {f₁ f₂ : X ⟶ Y} (h : f₁ = f₂)
-    [HasCompactification f₁] [HasCompactification f₂] :
-    dualizingComplex Λ f₁ = dualizingComplex Λ f₂ := by
-  subst h
-  rfl
-
 variable [HasTateTwist Λ]
 
 omit [Finite Λ] [HasTateTwist Λ] in

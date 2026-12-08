@@ -7,10 +7,13 @@ module
 
 public import WeilConjectures.TraceFormula.Frobenius
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.DegreeOne
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.GraphPushforward
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClass
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PushforwardToPoint
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.RelativePullbackBaseChange
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.TraceClass
+public import WeilConjectures.TraceFormula.IntegralPointThickening
+public import WeilConjectures.TraceFormula.PointComplement
 
 /-!
 # The Lefschetz–Verdier formula and the Frobenius local terms on a curve, finite coefficients
@@ -34,6 +37,22 @@ proper pullback leg `c₂`. This file states:
   open and closed point `{x}` of the fixed scheme of the graph correspondence `(𝟙, Φ^m)` with
   coefficient `ψ` is the trace of the stalk map `ψ_x` on `K_x`.
 
+It also states the steps of the proof of the second formula:
+
+* **additivity of the trace class at the point**
+  (`AlgebraicGeometry.Etale.CohomologicalCorrespondence.traceClass_graph_eq_add`):
+  `Tr(ψ) = Tr(ψ_U) + Tr(ψ_Z)` for the open piece `ψ_U` on `j_! Lj^* K`, `j : X ∖ {x} ⟶ X`,
+  and the closed piece `ψ_Z` on `Rx_* Lx^* K`
+  (`AlgebraicGeometry.Etale.openPieceCoeff`, `AlgebraicGeometry.Etale.closedPieceCoeff`), hence
+  `LT_B(ψ) = LT_B(ψ_U) + LT_B(ψ_Z)`
+  (`AlgebraicGeometry.Etale.CohomologicalCorrespondence.localTerm_traceClass_graph_eq_add`);
+* **the local term of the closed piece**
+  (`Etale.CohomologicalCorrespondence.localTerm_traceClass_graph_closedPieceCoeff_eq_trace`):
+  `LT_B(ψ_Z) = tr_Λ(ψ_x ∣ K_x)`;
+* **vanishing at a zero stalk**
+  (`Etale.CohomologicalCorrespondence.localTerm_traceClass_graph_eq_zero_of_isZero`):
+  on a smooth curve, `LT_B(ψ) = 0` for the Frobenius graph when `Lx^* K = 0`.
+
 ## Implementation details
 
 The first formula is deduced from the decomposition of the integral into local terms
@@ -56,6 +75,23 @@ on `X ×_s X` and `s ×_s s`
 what remains, not yet proved, is that the kernel section is compatible with pushforward
 along `a × a`, that is, that the exceptional Künneth isomorphism and the evaluation kernel
 commute with proper pushforward.
+
+The Frobenius local term follows SGA 5, III B. The model Frobenius `Φ^m` is a universal
+homeomorphism, so the open complement `U = X ∖ {x}` of the fixed point satisfies
+`(Φ^m)⁻¹(U) = U`, and the square `Φ^m|_U ≫ j = j ≫ Φ^m` is cartesian. This is stronger than the
+condition `c₁⁻¹(Z) ⊆ c₂⁻¹(Z)` of a general invariant decomposition, and is what the construction
+of the open piece coefficient `ψ_U` uses. The open–closed triangle `j_! Lj^* K ⟶ K ⟶ Rx_* Lx^* K ⟶`
+splits `Tr(ψ)` into the trace classes of the pieces `ψ_U` and `ψ_Z`, and the local term is
+additive. The open piece has zero stalk at `x`, so its local term vanishes. The closed piece
+coefficient is by definition the pushforward along `x` of the point coefficient `ψ_x`
+(`AlgebraicGeometry.Etale.closedPieceCoeff_eq_graphPushforwardCoeff`), so by the compatibility
+of trace classes with proper pushforward
+(`AlgebraicGeometry.Etale.CohomologicalCorrespondence.traceClass_graph_graphPushforwardCoeff`)
+its local term is the integral of the trace class of `ψ_x` on the point, which is `tr_Λ(ψ_x)`
+(`AlgebraicGeometry.Etale.CohomologicalCorrespondence.integrand_traceClass_graph_id`).
+Additivity of the trace class needs the filtered lift of the trace map along the open–closed
+triangle, and the vanishing needs the local computation of the supported restriction on the
+strict localization of `X ×_Ω X` at `(x, x)`; both are not yet proved.
 
 -/
 
@@ -212,6 +248,157 @@ noncomputable def graphFixedPoint (h : X ⟶ X)
   fixedSchemeLift X.hom _ _ _ x.left
     ((Category.comp_id _).trans (left_comp_left_eq_of_comp_eq hx).symm)
 
+/-- **Additivity of the trace class along the open–closed decomposition at a fixed rational
+point**: let `Λ` be a finite ring of exponent invertible in `Ω`, `K ∈ Dctf(X, Λ)`, `h : X ⟶ X` an
+endomorphism over `Ω`, `ψ : Lh^* K ⟶ K` and `x` a rational point fixed by `h`. Let `j_U : U ⟶ X`
+be the open complement of `x`, stable under `h` with cartesian square `h_U ≫ j_U = j_U ≫ h`. The
+trace class of the graph correspondence `(𝟙, h)` with coefficient `ψ` is the sum of the trace
+classes of the open piece coefficient `ψ_U` on `K^U = j_{U!} Lj_U^* K` and of the closed piece
+coefficient `ψ_Z` on `K^Z = Rx_* Lx^* K`:
+```
+Tr(ψ) = Tr(ψ_U) + Tr(ψ_Z).
+```
+-/
+theorem traceClass_graph_eq_add [HasInvertibleExponent Λ (Spec (.of Ω))] {h : X ⟶ X}
+    (hK : constructibleFiniteTor (ModuleCat.{u + 1} Λ) X.left K)
+    (ψ : (L((h.left)^*[ModuleCat.{u + 1} Λ])).obj K ⟶ K) (x : RationalPoint X) (hx : x ≫ h = x)
+    {U : Scheme.{u}} (jU : U ⟶ X.left) [IsOpenImmersion jU] [QuasiCompact jU]
+    (hjU : Set.range jU.base = (Set.range x.left.base)ᶜ) {hU : U ⟶ U}
+    (sq : IsPullback hU jU jU h.left) :
+    (graphOfLeftDerived h.left (Over.w _) ψ).traceClass hK =
+      @HAdd.hAdd (BorelMooreSection Λ (graphOfLeftDerived h.left (Over.w _) ψ).fixedSchemeHom) _ _
+        instHAdd ((graphOfLeftDerived h.left (Over.w _) (openPieceCoeff sq ψ)).traceClass
+          (constructibleFiniteTor_openPiece jU hK))
+        ((graphOfLeftDerived h.left (Over.w _)
+          (closedPieceCoeff (left_comp_left_eq_of_comp_eq hx) ψ)).traceClass
+            (constructibleFiniteTor_closedPiece x.left X.hom hK)) := by
+  sorry
+
+/-- **Open–closed additivity of the local term at a fixed rational point**: in the situation of
+`traceClass_graph_eq_add`, with `Ω` separably closed, for an open and closed subscheme
+`j : B ⟶ Fix(h)` of the fixed scheme of the graph correspondence `(𝟙, h)`, proper over `Ω`, the
+local term of `ψ` along `B` is the sum of the local terms of the open piece coefficient `ψ_U` and
+of the closed piece coefficient `ψ_Z`:
+```
+LT_B(ψ) = LT_B(ψ_U) + LT_B(ψ_Z).
+```
+-/
+theorem localTerm_traceClass_graph_eq_add [IsSepClosed Ω]
+    [HasInvertibleExponent Λ (Spec (.of Ω))] {h : X ⟶ X}
+    (hK : constructibleFiniteTor (ModuleCat.{u + 1} Λ) X.left K)
+    (ψ : (L((h.left)^*[ModuleCat.{u + 1} Λ])).obj K ⟶ K) (x : RationalPoint X) (hx : x ≫ h = x)
+    {U : Scheme.{u}} (jU : U ⟶ X.left) [IsOpenImmersion jU] [QuasiCompact jU]
+    (hjU : Set.range jU.base = (Set.range x.left.base)ᶜ) {hU : U ⟶ U}
+    (sq : IsPullback hU jU jU h.left) {B : Scheme.{u}}
+    (j : B ⟶ (graphOfLeftDerived h.left (Over.w _) ψ).fixedScheme)
+    [IsOpenImmersion j] [IsClosedImmersion j]
+    [IsProper (j ≫ (graphOfLeftDerived h.left (Over.w _) ψ).fixedSchemeHom)] :
+    ((graphOfLeftDerived h.left (Over.w _) ψ).traceClass hK).localTerm j =
+      BorelMooreSection.localTerm (aF := (graphOfLeftDerived h.left (Over.w _) ψ).fixedSchemeHom) j
+          ((graphOfLeftDerived h.left (Over.w _) (openPieceCoeff sq ψ)).traceClass
+            (constructibleFiniteTor_openPiece jU hK)) +
+        BorelMooreSection.localTerm (aF := (graphOfLeftDerived h.left (Over.w _) ψ).fixedSchemeHom)
+          j ((graphOfLeftDerived h.left (Over.w _)
+            (closedPieceCoeff (left_comp_left_eq_of_comp_eq hx) ψ)).traceClass
+              (constructibleFiniteTor_closedPiece x.left X.hom hK)) := by
+  rw [traceClass_graph_eq_add hK ψ x hx jU hjU sq]
+  exact BorelMooreSection.localTerm_add
+    (aF := (graphOfLeftDerived h.left (Over.w _) ψ).fixedSchemeHom) j _ _
+
+/-- **The local term of the closed piece at a fixed rational point**: let `Ω` be algebraically
+closed, `Λ` a finite ring of exponent invertible in `Ω`, `K ∈ Dctf(X, Λ)`, `h : X ⟶ X` an
+endomorphism over `Ω`, `ψ : Lh^* K ⟶ K` and `x` a rational point fixed by `h`. For an open and
+closed subscheme `j : B ⟶ Fix(h)` of the fixed scheme of the graph correspondence `(𝟙, h)`, proper
+over `Ω`, with underlying set `{x}`, the local term along `B` of the closed piece coefficient
+`ψ_Z` on `K^Z = Rx_* Lx^* K` is the trace of the stalk map `ψ_x` on `K_x`:
+```
+LT_B(ψ_Z) = tr_Λ(ψ_x ∣ K_x).
+```
+-/
+theorem localTerm_traceClass_graph_closedPieceCoeff_eq_trace [IsAlgClosed Ω]
+    [HasInvertibleExponent Λ (Spec (.of Ω))] {h : X ⟶ X}
+    (hK : constructibleFiniteTor (ModuleCat.{u + 1} Λ) X.left K)
+    (ψ : (L((h.left)^*[ModuleCat.{u + 1} Λ])).obj K ⟶ K) (x : RationalPoint X) (hx : x ≫ h = x)
+    {B : Scheme.{u}} (j : B ⟶ (graphOfLeftDerived h.left (Over.w _)
+      (closedPieceCoeff (left_comp_left_eq_of_comp_eq hx) ψ)).fixedScheme)
+    [IsOpenImmersion j] [IsClosedImmersion j]
+    [IsProper (j ≫ (graphOfLeftDerived h.left (Over.w _)
+      (closedPieceCoeff (left_comp_left_eq_of_comp_eq hx) ψ)).fixedSchemeHom)]
+    (hB : Set.range j.base = {(graphFixedPoint h
+      (closedPieceCoeff (left_comp_left_eq_of_comp_eq hx) ψ) x hx (IsLocalRing.closedPoint Ω))})
+    [HasRightDual ((geometricStalk Λ x.left).obj K)] :
+    ((graphOfLeftDerived h.left (Over.w _)
+      (closedPieceCoeff (left_comp_left_eq_of_comp_eq hx) ψ)).traceClass
+        (constructibleFiniteTor_closedPiece x.left X.hom hK)).localTerm j =
+      trace (X := (geometricStalk Λ x.left).obj K)
+        (frobeniusStalkMap (left_comp_left_eq_of_comp_eq hx) ψ) := by
+  have hx' := left_comp_left_eq_of_comp_eq hx
+  have w : 𝟙 (Spec (.of Ω)) ≫ x.left = x.left ≫ h.left := (Category.id_comp _).trans hx'.symm
+  have hι := (fixedSchemeι X.hom (𝟙 X.left) h.left
+    (by rw [Over.w h, Category.id_comp])).isClosedEmbedding.injective
+  have hj : Set.range (graphFixedSchemeMap X.hom (𝟙 (Spec (.of Ω))) (Over.w h)
+      (Category.comp_id _) w).base ⊆ Set.range j.base := by
+    rintro _ ⟨p, rfl⟩
+    have hmem : (graphFixedPoint h (closedPieceCoeff hx' ψ) x hx).base
+        (IsLocalRing.closedPoint Ω) ∈ Set.range j.base := by
+      rw [hB]
+      rfl
+    obtain ⟨q, hq⟩ := hmem
+    refine ⟨q, hq.trans (hι ?_)⟩
+    have hgp : graphFixedPoint h (closedPieceCoeff hx' ψ) x hx ≫
+        fixedSchemeι X.hom (𝟙 X.left) h.left (by rw [Over.w h, Category.id_comp]) = x.left :=
+      fixedSchemeLift_ι _ _ _ _ _ _
+    refine ((Scheme.Hom.comp_apply _ _ _).symm.trans ?_).trans (Scheme.Hom.comp_apply _ _ _)
+    rw [hgp, graphFixedSchemeMap_ι, Scheme.Hom.comp_apply]
+    exact congrArg x.left.base (Subsingleton.elim (α := Spec (.of Ω)) _ _)
+  have : @IsOpenImmersion _ (graphOfLeftDerived h.left (Over.w _)
+      (graphPushforwardCoeff w (pointCoeff hx' ψ))).fixedScheme j := ‹IsOpenImmersion j›
+  have : @IsClosedImmersion _ (graphOfLeftDerived h.left (Over.w _)
+      (graphPushforwardCoeff w (pointCoeff hx' ψ))).fixedScheme j := ‹IsClosedImmersion j›
+  have : IsProper (@CategoryStruct.comp Scheme _ B (graphOfLeftDerived h.left (Over.w _)
+      (graphPushforwardCoeff w (pointCoeff hx' ψ))).fixedScheme _ j (graphOfLeftDerived h.left
+        (Over.w _) (graphPushforwardCoeff w (pointCoeff hx' ψ))).fixedSchemeHom) :=
+    ‹IsProper (j ≫ _)›
+  refine (localTerm_traceClass_graph_graphPushforwardCoeff (aT := 𝟙 (Spec (.of Ω))) (Over.w x)
+    (Over.w h) (Category.comp_id _) w (pointCoeff hx' ψ)
+    (constructibleFiniteTor_leftDerivedUpperStar _ x.left hK) _ j hj).trans ?_
+  let M := (L((x.left)^*[ModuleCat.{u + 1} Λ])).obj K
+  let : HasRightDual ((rightDerivedGlobalSections (ModuleCat.{u + 1} Λ) (Spec (.of Ω))).obj M) :=
+    ‹HasRightDual ((geometricStalk Λ x.left).obj K)›
+  let : HasRightDual M := hasRightDualOfRightDerivedGlobalSections Λ M
+  let : HasRightDual ((R(𝟙 (Spec (.of Ω)))_![ModuleCat.{u + 1} Λ]).obj M) :=
+    @HasRightDual.mk _ _ _ _ _ (exactPairingCongrLeft (X' := M) (Y := Mᘁ)
+      ((rightDerivedLowerShriekIdIso (ModuleCat.{u + 1} Λ) (Spec (.of Ω))).app M))
+  rw [BorelMooreSection.integral, integrand_traceClass_graph_id,
+    trace_lowerShriekOperator_pointGraph, pointCoeff]
+  erw [Iso.inv_hom_id_app_assoc]
+  exact (trace_rightDerivedGlobalSections_map_of_isSepClosed Λ (P := M) _
+    (rightDerivedGlobalSectionsUnitIsoOfIsSepClosed Λ Ω)).symm
+
+/-- **Vanishing of the Frobenius local term at a zero stalk**: let `Ω` be algebraically closed,
+`Λ` a finite ring of exponent invertible in `Ω`, `X` smooth of relative dimension one over `Ω`
+with the model Frobenius `Φ` of a model over a finite field, `K ∈ Dctf(X, Λ)`, `m ≥ 1` and
+`ψ : L(Φ^m)^* K ⟶ K` arbitrary. For a rational point `x` fixed by `Φ^m` with `Lx^* K = 0` and an
+open and closed subscheme `j : B ⟶ Fix(Φ^m)` of the fixed scheme of the graph correspondence
+`(𝟙, Φ^m)`, proper over `Ω`, with underlying set `{x}`, the local term `LT_B(ψ)` vanishes. -/
+theorem localTerm_traceClass_graph_eq_zero_of_isZero [IsAlgClosed Ω]
+    [HasInvertibleExponent Λ (Spec (.of Ω))] [SmoothOfRelativeDimension 1 X.hom]
+    {k₀ : Type u} [Field k₀] [Finite k₀] [Algebra k₀ Ω] {X₀ : Scheme.{u}}
+    {f₀ : X₀ ⟶ Spec (.of k₀)} [LocallyOfFiniteType f₀] {p : X.left ⟶ X₀} {Φ : X ⟶ X}
+    (hΦ : IsModelFrobenius Φ f₀ p) {m : ℕ} (hm : 1 ≤ m)
+    (hK : constructibleFiniteTor (ModuleCat.{u + 1} Λ) X.left K)
+    (ψ : (L(((frobeniusIterate Φ m).left)^*[ModuleCat.{u + 1} Λ])).obj K ⟶ K)
+    (x : RationalPoint X) (hx : x ≫ frobeniusIterate Φ m = x) {B : Scheme.{u}}
+    (j : B ⟶ (graphOfLeftDerived (frobeniusIterate Φ m).left (Over.w _) ψ).fixedScheme)
+    [IsOpenImmersion j] [IsClosedImmersion j]
+    [IsProper (j ≫ (graphOfLeftDerived (frobeniusIterate Φ m).left (Over.w _) ψ).fixedSchemeHom)]
+    (hB : Set.range j.base =
+      {graphFixedPoint (frobeniusIterate Φ m) ψ x hx (IsLocalRing.closedPoint Ω)})
+    (hKx : IsZero ((L((x.left)^*[ModuleCat.{u + 1} Λ])).obj K)) :
+    ((graphOfLeftDerived (frobeniusIterate Φ m).left (Over.w _) ψ).traceClass hK).localTerm j =
+      0 := by
+  sorry
+
 /-- **The Frobenius local term on a curve**: let `Ω` be algebraically closed, `Λ` a finite ring
 of exponent invertible in `Ω`, `X` smooth of relative dimension one over `Ω` with the model
 Frobenius `Φ` of a model `X₀` over a finite field `k₀`, `K ∈ Dctf(X, Λ)`, `m ≥ 1` and
@@ -241,7 +428,38 @@ theorem localTerm_traceClass_graph_eq_trace [IsAlgClosed Ω]
     ((graphOfLeftDerived (frobeniusIterate Φ m).left (Over.w _) ψ).traceClass hK).localTerm j =
       trace (X := (geometricStalk Λ x.left).obj K)
         (frobeniusStalkMap (left_comp_left_eq_of_comp_eq hx) ψ) := by
-  sorry
+  have := hΦ.isUniversalHomeomorphism m
+  obtain ⟨hU, sq⟩ := exists_isPullback_pointComplι x (frobeniusIterate Φ m)
+    (frobeniusIterate Φ m).left.injective hx
+  have sq' : IsPullback hU.left (pointComplι x).left (pointComplι x).left
+      (frobeniusIterate Φ m).left := sq.map (Over.forget _)
+  have : QuasiCompact ((pointComplι x).left ≫ X.hom) :=
+    inferInstanceAs (QuasiCompact (pointCompl x).hom)
+  have : QuasiCompact (pointComplι x).left := QuasiCompact.of_comp _ X.hom
+  have : @IsOpenImmersion _ (graphOfLeftDerived (frobeniusIterate Φ m).left (Over.w _)
+      (openPieceCoeff sq' ψ)).fixedScheme j := ‹IsOpenImmersion j›
+  have : @IsClosedImmersion _ (graphOfLeftDerived (frobeniusIterate Φ m).left (Over.w _)
+      (openPieceCoeff sq' ψ)).fixedScheme j := ‹IsClosedImmersion j›
+  have : IsProper (@CategoryStruct.comp Scheme _ B (graphOfLeftDerived (frobeniusIterate Φ m).left
+      (Over.w _) (openPieceCoeff sq' ψ)).fixedScheme _ j (graphOfLeftDerived
+        (frobeniusIterate Φ m).left (Over.w _) (openPieceCoeff sq' ψ)).fixedSchemeHom) :=
+    ‹IsProper (j ≫ _)›
+  have h₀ := localTerm_traceClass_graph_eq_zero_of_isZero hΦ hm
+    (constructibleFiniteTor_openPiece _ hK) (openPieceCoeff sq' ψ) x hx j hB
+    (isZero_leftDerivedUpperStar_openPiece _ x.left (isCompl_range_pointComplι x).disjoint.symm K)
+  have : @IsOpenImmersion _ (graphOfLeftDerived (frobeniusIterate Φ m).left (Over.w _)
+      (closedPieceCoeff (left_comp_left_eq_of_comp_eq hx) ψ)).fixedScheme j := ‹IsOpenImmersion j›
+  have : @IsClosedImmersion _ (graphOfLeftDerived (frobeniusIterate Φ m).left (Over.w _)
+      (closedPieceCoeff (left_comp_left_eq_of_comp_eq hx) ψ)).fixedScheme j :=
+    ‹IsClosedImmersion j›
+  have : IsProper (@CategoryStruct.comp Scheme _ B (graphOfLeftDerived (frobeniusIterate Φ m).left
+      (Over.w _) (closedPieceCoeff (left_comp_left_eq_of_comp_eq hx) ψ)).fixedScheme _ j
+        (graphOfLeftDerived (frobeniusIterate Φ m).left (Over.w _)
+          (closedPieceCoeff (left_comp_left_eq_of_comp_eq hx) ψ)).fixedSchemeHom) :=
+    ‹IsProper (j ≫ _)›
+  have h₁ := localTerm_traceClass_graph_closedPieceCoeff_eq_trace hK ψ x hx j hB
+  rw [localTerm_traceClass_graph_eq_add hK ψ x hx _ (range_pointComplι x) sq' j]
+  exact (congrArg₂ (· + ·) h₀ h₁).trans (zero_add _)
 
 end Curve
 

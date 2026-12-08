@@ -87,6 +87,13 @@ noncomputable def dualizingComplex : _root_.DerivedCategory (Sheaf X.smallEtaleT
     (ModuleCat.{u + 1} Λ)) :=
   (R(a)^![Λ]).obj (𝟙_ _)
 
+/-- The dualizing complexes along equal structure morphisms agree. -/
+lemma dualizingComplex_congr {X Y : Scheme.{u}} {f₁ f₂ : X ⟶ Y} (h : f₁ = f₂)
+    [HasCompactification f₁] [HasCompactification f₂] :
+    dualizingComplex Λ f₁ = dualizingComplex Λ f₂ := by
+  subst h
+  rfl
+
 /-- The Verdier dual `𝔻_X = RHom_X(-, ω_X) : D(X_ét)ᵒᵖ ⥤ D(X_ét)`, the internal hom into the
 dualizing complex `AlgebraicGeometry.Etale.dualizingComplex`. -/
 noncomputable def verdierDual :
