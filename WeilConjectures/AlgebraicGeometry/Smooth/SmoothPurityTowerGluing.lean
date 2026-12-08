@@ -107,13 +107,16 @@ For a quasi-compact open immersion `j` this applies to `j_! ⊣ j^*`
   by level (`spDerivedCoefficientEvaluation_isIso_iff`): if at level `n` the unit and counit are
   those of a finite adjunction `Rq_* ⊣ G_n`, read through `compactSupportLevelIso` and an
   identification of `G` with `G_n`, the triangle composites are identities at that level
-  (`CategoryTheory.Adjunction.map_comp_map_eq_id_of_unit_counit`). The input that remains open
-  is `exists_levelAdjunction_projectiveLine`: `G = q^*(-)(1)[2]`, with `ε` the trace and `η`
-  built from the diagonal class of `ℙ¹_S`. The intended construction: since the Kummer sequence
-  is exact in towers, the trace of `ℙ¹_S` and the diagonal class are single morphisms of towers,
-  and at each level `η` and `ε` should be the unit and counit of the finite adjunction
-  `Rq_* ⊣ q^*(-)(1)[2]`, which exists on the étale site
-  (`Etale.exists_projectiveLineAdjunction`) and has to be transported to the pro-étale site.
+  (`CategoryTheory.Adjunction.map_comp_map_eq_id_of_unit_counit`). Two inputs remain open:
+  finite duality `isLeftAdjoint_reductionCompactSupport_projectiveLine` (the finite `Rq_*` is a
+  left adjoint), and `exists_levelAdjunction_projectiveLine`: `G = q^*(-)(1)[2]`, with `ε` the
+  trace and `η` built from the diagonal class of `ℙ¹_S`, matching every finite adjunction.
+  Matching one adjunction suffices for all, as right adjoints are unique up to unique
+  isomorphism. The intended construction: since the Kummer sequence is exact in towers, the
+  trace of `ℙ¹_S` and the diagonal class are single morphisms of towers, and at each level `η`
+  and `ε` should be the unit and counit of the finite adjunction `Rq_* ⊣ q^*(-)(1)[2]`, which
+  exists on the étale site (`Etale.exists_projectiveLineAdjunction`) and has to be transported
+  to the pro-étale site.
 
 The finite cover by charts is glued by induction on nonempty finite sets of points, which avoids
 the empty union; bounded below towers on the empty scheme are zero (`isZero_of_isEmpty`).
@@ -824,13 +827,26 @@ noncomputable def compactSupportLevelIso (b : SpTowerShriek.Base l E)
     Functor.isoWhiskerRight (levelComparison l E b q X n)
       (reductionCompactSupport (SpTowerShriek.R l E n) c.i c.g)
 
+/-- **Finite duality for the projective line.** Let `S` be a separated scheme of finite type
+over a field `k` in which `ℓ` is invertible, and let `q : P ⟶ S` be the projective line over
+`S`. With coefficients `O_E/ℓ^{n+1}`, the derived direct image `Rq_*` on pro-étale derived
+categories is a left adjoint. -/
+theorem isLeftAdjoint_reductionCompactSupport_projectiveLine (k : Type u) [Field k]
+    [NeZero (l : k)] (S : Scheme.{u})
+    [S.Over (Spec (.of k))] [IsSeparated (S ↘ Spec (.of k))]
+    [LocallyOfFiniteType (S ↘ Spec (.of k))] [QuasiCompact (S ↘ Spec (.of k))] (n : ℕ) :
+    (reductionCompactSupport (SpTowerShriek.R l E n) (𝟙 ℙ(Option (ULift.{u} (Fin 1)); S))
+      (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)).IsLeftAdjoint := by
+  sorry
+
 /-- **Levels of the unit and counit for the projective line on towers.** Let `S` be a separated
 scheme of finite type over a field `k` in which `ℓ` is invertible, and let `q : P ⟶ S` be the
 projective line over `S`. There are a functor `G` from towers on `S` to towers on `P` preserving
 constructibility (namely `q^*(-)(1)[2]`), a unit `M ⟶ G (Rq_{*,•} M)` on constructible towers
-and a counit `Rq_{*,•} (G K) ⟶ K` on bounded below towers (the trace) such that at every level
-`n` they are the unit and the counit of an adjunction `Rq_* ⊣ G_n` with coefficients
-`O_E/ℓ^{n+1}`, under level identifications of `Rq_{*,•}` with `Rq_*` and of `G` with `G_n`. -/
+and a counit `Rq_{*,•} (G K) ⟶ K` on bounded below towers (the trace) such that, for every
+level `n` and every adjunction `Rq_* ⊣ G_n` with coefficients `O_E/ℓ^{n+1}`, they are its unit
+and counit at level `n`, under `compactSupportLevelIso` and some identification of `G` with
+`G_n`. -/
 theorem exists_levelAdjunction_projectiveLine (k : Type u) [Field k] [NeZero (l : k)]
     (b : SpTowerShriek.Base l E) (o : SpTowerShriek.Operations l E b)
     (x : SpTowerShriek.OpenExchange l E b o) (hL : SpTowerShriek.Laws l E b o x)
@@ -854,11 +870,11 @@ theorem exists_levelAdjunction_projectiveLine (k : Type u) [Field k] [NeZero (l 
         spConstructibleTorTowers l E S (q.abelian S) K →
           spConstructibleTorTowers l E ℙ(Option (ULift.{u} (Fin 1)); S)
             (q.abelian ℙ(Option (ULift.{u} (Fin 1)); S)) (G.obj K)) ∧
-      ∀ n : ℕ, ∃ (G' : proEtaleDerivedCategory S (SpTowerShriek.R l E n) ⥤
+      ∀ (n : ℕ) (G' : proEtaleDerivedCategory S (SpTowerShriek.R l E n) ⥤
           proEtaleDerivedCategory ℙ(Option (ULift.{u} (Fin 1)); S) (SpTowerShriek.R l E n))
         (adj : reductionCompactSupport (SpTowerShriek.R l E n)
-          (𝟙 ℙ(Option (ULift.{u} (Fin 1)); S)) (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) ⊣ G')
-        (ψ : G ⋙ spDerivedCoefficientEvaluation l E ℙ(Option (ULift.{u} (Fin 1)); S)
+          (𝟙 ℙ(Option (ULift.{u} (Fin 1)); S)) (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) ⊣ G'),
+        ∃ (ψ : G ⋙ spDerivedCoefficientEvaluation l E ℙ(Option (ULift.{u} (Fin 1)); S)
             (q.abelian ℙ(Option (ULift.{u} (Fin 1)); S)) n ≅
           spDerivedCoefficientEvaluation l E S (q.abelian S) n ⋙ G'),
         (∀ (M : spDerivedCoefficientTowers l E ℙ(Option (ULift.{u} (Fin 1)); S)
@@ -933,12 +949,14 @@ theorem exists_unit_counit_projectiveLine (k : Type u) [Field k] [NeZero (l : k)
             ε.app ⟨_, boundedBelowTowers_compactSupport l E b o x hL q _ hM⟩)) := by
   obtain ⟨G, η, ε, hG, h⟩ := exists_levelAdjunction_projectiveLine l E k b o x hL q S
   refine ⟨G, η, ε, hG, fun K hK n ↦ ?_, fun M hM n ↦ ?_⟩
-  · obtain ⟨G', adj, ψ, hη, hε⟩ := h n
-    rw [Adjunction.map_comp_map_eq_id_of_unit_counit adj _ ψ _ _ (hη _ (hG K hK))
+  · have := isLeftAdjoint_reductionCompactSupport_projectiveLine l E k S n
+    obtain ⟨ψ, hη, hε⟩ := h n _ (Adjunction.ofIsLeftAdjoint _)
+    rw [Adjunction.map_comp_map_eq_id_of_unit_counit _ _ ψ _ _ (hη _ (hG K hK))
       (hε K (boundedBelowTowers_of_constructible l E b q hK))]
     exact IsIso.id _
-  · obtain ⟨G', adj, ψ, hη, hε⟩ := h n
-    rw [Adjunction.map_map_comp_eq_id_of_unit_counit adj _ ψ _ _ (hη M hM)
+  · have := isLeftAdjoint_reductionCompactSupport_projectiveLine l E k S n
+    obtain ⟨ψ, hη, hε⟩ := h n _ (Adjunction.ofIsLeftAdjoint _)
+    rw [Adjunction.map_map_comp_eq_id_of_unit_counit _ _ ψ _ _ (hη M hM)
       (hε _ (boundedBelowTowers_compactSupport l E b o x hL q _ hM))]
     exact IsIso.id _
 
