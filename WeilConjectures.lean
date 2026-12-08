@@ -25919,6 +25919,7 @@ public import WeilConjectures.TraceFormula.GrothendieckLefschetz.Rational
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.RelativeFrobenius
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.RelativePullbackBaseChange
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.TraceClass
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.VerdierDualEvaluation
 public import WeilConjectures.TraceFormula.HomologyUnit
 public import WeilConjectures.TraceFormula.HomologyWeilLowerShriek
 public import WeilConjectures.TraceFormula.HomologyWeilLowerStar

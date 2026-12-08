@@ -10,7 +10,7 @@ public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KernelPoint
 public import WeilConjectures.Tactic.ExactModProofs
 
 /-!
-# Evaluation kernels pushed forward to the point
+# The Künneth map to the point
 
 Let `Ω` be a field, `Λ` a finite ring, `X` a proper `Ω`-scheme with structure morphism `a`,
 `s = Spec Ω`, `q = a × a : X ×_s X ⟶ s ×_s s` and `K ∈ Dctf(X, Λ)`. This file defines the
@@ -18,20 +18,16 @@ Let `Ω` be a field, `Λ` a finite ring, `X` a proper `Ω`-scheme with structure
 (`AlgebraicGeometry.Etale.CohomologicalCorrespondence.kunnethPushforwardMap`), built from
 `Ra_! ≅ Ra_*`, the Verdier-duality exchange `𝔻_s Ra_! K ⟶ Ra_* 𝔻_X K`
 (`AlgebraicGeometry.Etale.CohomologicalCorrespondence.verdierDualExchangeMap`) and the Künneth
-map, and shows that it exchanges the evaluation kernels: `e_{Ra_! K}` is `ρ` followed by
-`Rq_* e_K` and the trace `τ_a`
-(`CohomologicalCorrespondence.kunnethPushforwardMap_comp_map_evaluationKernel_comp_trace`).
+map, and shows that the Künneth map restricted to the diagonals is the lax monoidal map
+`Ra_* A ⊗ Ra_* B ⟶ Ra_* (A ⊗ B)`
+(`CohomologicalCorrespondence.kunnethMapOfSquares_comp_map_homEquiv_diagonal`), a coherence of
+the composition isomorphisms of the derived pullbacks with their tensor comparisons. The lax
+monoidal map is the `μ` of `CategoryTheory.Adjunction.rightAdjointLaxMonoidal`
+(`CohomologicalCorrespondence.lowerStarTensorMap_eq_μ`) and the cup product of the direct image
+(`CohomologicalCorrespondence.lowerStarTensorMap_eq_rightDerivedLowerStarCupProduct`).
 
-This is reduced to two statements:
-* the Künneth map restricted to the diagonals is the lax monoidal map
-  `Ra_* A ⊗ Ra_* B ⟶ Ra_* (A ⊗ B)`
-  (`CohomologicalCorrespondence.kunnethMapOfSquares_comp_map_homEquiv_diagonal`),
-  a coherence of the composition isomorphisms of the derived pullbacks with their tensor
-  comparisons;
-* the Verdier-duality exchange identifies the evaluation of `Ra_! K` with the direct image of the
-  evaluation of `K` followed by the trace
-  (`CohomologicalCorrespondence.verdierDualEvaluation_rightDerivedLowerShriek`),
-  which is not yet proved.
+That `ρ` exchanges the evaluation kernels is shown in
+`WeilConjectures.TraceFormula.GrothendieckLefschetz.VerdierDualEvaluation`.
 
 ## Implementation details
 
@@ -41,7 +37,6 @@ coherence is an abstract statement about functors and bifunctors
 (`tensorComparison_comp_eq_of_eq`), all of whose arguments are unified from the goal; the
 restriction maps of the diagonal are wrapped in the private definition `diagonalRestrictApp`.
 -/
-
 
 @[expose] public section
 
@@ -60,12 +55,11 @@ open Scheme _root_.AlgebraicGeometry.Etale.DerivedCategory
 variable {Λ : Type (u + 1)} [CommRing Λ] [Finite Λ] {Ω : Type u} [Field Ω]
 
 omit [Finite Λ] in
-/-- Precomposition and postcomposition of an adjoint morphism. -/
-private lemma comp_comp_homEquiv_comp_map {𝒞 𝒟 : Type*} [Category 𝒞] [Category 𝒟] {F : 𝒞 ⥤ 𝒟}
-    {G : 𝒟 ⥤ 𝒞} (adj : F ⊣ G) {A₀ A₁ A : 𝒞} {B B' : 𝒟} (x : A₀ ⟶ A₁) (y : A₁ ⟶ A)
-    (f : F.obj A ⟶ B) (g : B ⟶ B') :
-    x ≫ y ≫ adj.homEquiv _ _ f ≫ G.map g = adj.homEquiv _ _ (F.map (x ≫ y) ≫ f ≫ g) := by
-  rw [adj.homEquiv_naturality_left, adj.homEquiv_naturality_right, Category.assoc]
+/-- Postcomposing the transpose of a composite with the image of a morphism. -/
+private lemma homEquiv_comp_comp_map {𝒞 𝒟 : Type*} [Category 𝒞] [Category 𝒟] {F : 𝒞 ⥤ 𝒟}
+    {G : 𝒟 ⥤ 𝒞} (adj : F ⊣ G) {A : 𝒞} {B C D : 𝒟} (x : F.obj A ⟶ B) (y : B ⟶ C) (z : C ⟶ D) :
+    adj.homEquiv _ _ (x ≫ y) ≫ G.map z = adj.homEquiv _ _ (x ≫ y ≫ z) := by
+  rw [← Adjunction.homEquiv_naturality_right, Category.assoc]
 
 omit [Finite Λ] in
 /-- Two morphisms in each variable of a bifunctor, composed alternately. -/
@@ -423,6 +417,41 @@ private lemma map_lowerStarTensorMap_comp_counit
   rw [lowerStarTensorMap, Equiv.symm_apply_apply]
 
 omit [IsProper a] [Finite Λ] in
+/-- The lax monoidal map of the direct image is the `μ` of the lax monoidal structure
+`CategoryTheory.Adjunction.rightAdjointLaxMonoidal` of the right adjoint of the monoidal functor
+`La^*`. -/
+lemma lowerStarTensorMap_eq_μ
+    (A B : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+    letI := leftDerivedUpperStarMonoidal (ModuleCat.{u + 1} Λ) a
+    letI := (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) a).rightAdjointLaxMonoidal
+    lowerStarTensorMap a A B = Functor.LaxMonoidal.μ (R((a)_*[ModuleCat.{u + 1} Λ])) A B := by
+  let := leftDerivedUpperStarMonoidal (ModuleCat.{u + 1} Λ) a
+  let := (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) a).rightAdjointLaxMonoidal
+  rw [Adjunction.rightAdjointLaxMonoidal_μ, lowerStarTensorMap, MonoidalCategory.tensorHom_def]
+  rfl
+
+omit [IsProper a] [Finite Λ] in
+/-- The lax monoidal map of the direct image is its cup product. -/
+lemma lowerStarTensorMap_eq_rightDerivedLowerStarCupProduct
+    (A B : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+    lowerStarTensorMap a A B = rightDerivedLowerStarCupProduct (ModuleCat.{u + 1} Λ) a A B :=
+  (homEquiv_comp_comp_map _ _ _ _).symm
+
+omit [IsProper a] [Finite Λ] in
+/-- Naturality of the lax monoidal map of the direct image in the second variable. -/
+@[reassoc]
+lemma lowerStarTensorMap_naturality_right
+    (A : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)))
+    {B B' : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))} (g : B ⟶ B') :
+    (R((a)_*[ModuleCat.{u + 1} Λ])).obj A ◁ (R((a)_*[ModuleCat.{u + 1} Λ])).map g ≫
+        lowerStarTensorMap a A B' =
+      lowerStarTensorMap a A B ≫ (R((a)_*[ModuleCat.{u + 1} Λ])).map (A ◁ g) := by
+  let := leftDerivedUpperStarMonoidal (ModuleCat.{u + 1} Λ) a
+  let := (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) a).rightAdjointLaxMonoidal
+  rw [lowerStarTensorMap_eq_μ, lowerStarTensorMap_eq_μ]
+  exact Functor.LaxMonoidal.μ_natural_right _ _ _
+
+omit [IsProper a] [Finite Λ] in
 /-- **The Künneth map on the diagonal**: the Künneth map
 `Ra_* A ⊠ Ra_* B ⟶ R(a × a)_* (A ⊠ B)` followed by the direct image of the transpose of
 `LΔ_X^* (A ⊠ B) ≅ A ⊗ B` is the transpose of `LΔ_s^* (Ra_* A ⊠ Ra_* B) ≅ Ra_* A ⊗ Ra_* B`
@@ -477,82 +506,6 @@ theorem kunnethMapOfSquares_comp_map_homEquiv_diagonal
     (leftDerivedUpperStarComp_hom_app_comp_tensorIso _ _ _ _ _ _)
     (map_tensorBaseChangeCounitApp_comp_diagonalRestrictApp _ _ _ _ _ _)
     (map_tensorBaseChangeCounitApp_comp_diagonalRestrictApp _ _ _ _ _ _)
-
-variable [HasInvertibleExponent Λ (Spec (.of Ω))]
-
-/-- **Verdier duality defined by the trace**: the evaluation of `Ra_! K` is
-`Ra_! K ⊗ 𝔻_s Ra_! K ⟶ Ra_* K ⊗ Ra_* 𝔻_X K ⟶ Ra_* (K ⊗ 𝔻_X K) ⟶ Ra_* ω_X ⟶ ω_s`, the identification
-`Ra_! ≅ Ra_*` and the Verdier-duality exchange, the lax monoidal map, the evaluation of `K` and
-the trace of `a`. -/
-theorem verdierDualEvaluation_rightDerivedLowerShriek
-    (hK : constructibleFiniteTor (ModuleCat.{u + 1} Λ) X K) :
-    ((derivedTensor (ModuleCat.{u + 1} Λ) _).map
-        ((rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) a).hom.app
-          K)).app _ ≫
-      ((derivedTensor (ModuleCat.{u + 1} Λ) _).obj _).map (verdierDualExchangeMap a K) ≫
-      lowerStarTensorMap a K ((verdierDual Λ a).obj (op K)) ≫
-      (R((a)_*[ModuleCat.{u + 1} Λ])).map (verdierDualEvaluation Λ a K) ≫
-      dualizingComplexTrace Λ a (𝟙 _) (Category.comp_id a) =
-    verdierDualEvaluation Λ (𝟙 _) ((R(a)_![ModuleCat.{u + 1} Λ]).obj K) := by
-  sorry
-
-/-- **Evaluation, pushed forward to the point**: the evaluation kernel of `Ra_! K` is the Künneth
-map to the point followed by the pushforward along `a × a` of the evaluation kernel `e_K` and the
-trace `τ_a : Ra_* ω_X ⟶ ω_s`, read through `R(a × a)_* RΔ_{X*} ≅ RΔ_{s*} Ra_*`. -/
-theorem kunnethPushforwardMap_comp_map_evaluationKernel_comp_trace
-    (hK : constructibleFiniteTor (ModuleCat.{u + 1} Λ) X K) :
-    kunnethPushforwardMap a K ≫
-        (R((prodMapStructure a)_*[ModuleCat.{u + 1} Λ])).map (evaluationKernel a K) ≫
-        (diagonalLowerStarIso a).hom.app _ ≫
-        (R((pullback.diagonal (𝟙 (Spec (.of Ω))))_*[ModuleCat.{u + 1} Λ])).map
-          (dualizingComplexTrace Λ a (𝟙 _) (Category.comp_id a)) =
-      evaluationKernel (𝟙 _) ((R(a)_![ModuleCat.{u + 1} Λ]).obj K) := by
-  have hev := (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ)
-    (pullback.diagonal a)).homEquiv_naturality_right
-      (diagonalUpperStarExternalProductIso a K ((verdierDual Λ a).obj (op K))).hom
-      (verdierDualEvaluation Λ a K)
-  have hD := (diagonalLowerStarIso (Λ := Λ) a).hom.naturality (verdierDualEvaluation Λ a K)
-  simp only [Functor.comp_map] at hD
-  rw [evaluationKernel, evaluationKernel, hev, Functor.map_comp, Category.assoc, reassoc_of% hD,
-    ← Category.assoc (kunnethPushforwardMap a K), kunnethPushforwardMap]
-  simp only [Category.assoc]
-  rw [reassoc_of% (kunnethMapOfSquares_comp_map_homEquiv_diagonal (a := a) K
-    ((verdierDual Λ a).obj (op K))), ← Functor.map_comp]
-  refine (comp_comp_homEquiv_comp_map (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ)
-    (pullback.diagonal (𝟙 (Spec (.of Ω))))) _ _ _ _).trans ?_
-  simp only [Category.assoc]
-  rw [diagonalUpperStarExternalProductIso_hom_naturality_assoc]
-  exact_mod_proofs congrArg (fun t ↦ (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ)
-    (pullback.diagonal (𝟙 (Spec (.of Ω))))).homEquiv _ _
-      ((diagonalUpperStarExternalProductIso (𝟙 (Spec (.of Ω))) _ _).hom ≫ t))
-    (verdierDualEvaluation_rightDerivedLowerShriek (a := a) hK)
-
-/-- **Evaluation, pushed forward to the point**: the Künneth map to the point, followed by the
-pushforward along `a × a` of the evaluation kernel `e_K`, the trace of the diagonal of `X` and
-the trace of `a × a`, is the evaluation kernel of `Ra_! K` followed by the trace of the diagonal
-of `s`. -/
-theorem kunnethPushforwardMap_comp_map_evaluationKernel
-    (hK : constructibleFiniteTor (ModuleCat.{u + 1} Λ) X K) :
-    kunnethPushforwardMap a K ≫
-        (R((prodMapStructure a)_*[ModuleCat.{u + 1} Λ])).map
-          (evaluationKernel a K ≫ diagonalTrace a) ≫
-        dualizingComplexTrace Λ (prodMapStructure a) (structureMorphismProduct (𝟙 _))
-          structureMorphismProduct_eq_prodMapStructure_comp.symm =
-      evaluationKernel (𝟙 _) ((R(a)_![ModuleCat.{u + 1} Λ]).obj K) ≫ diagonalTrace (𝟙 _) := by
-  have h₁ := map_dualizingComplexTrace_comp_dualizingComplexTrace Λ (pullback.diagonal a)
-    (prodMapStructure a) _ rfl structureMorphismProduct_eq_prodMapStructure_comp.symm
-    (diagonal_comp_structureMorphismProduct (a := a))
-    (by rw [Category.assoc, ← structureMorphismProduct_eq_prodMapStructure_comp,
-      diagonal_comp_structureMorphismProduct])
-  have h₂ := map_dualizingComplexTrace_comp_dualizingComplexTrace Λ a
-    (pullback.diagonal (𝟙 (Spec (.of Ω)))) _ diagonal_comp_prodMapStructure.symm
-    (diagonal_comp_structureMorphismProduct (a := 𝟙 (Spec (.of Ω)))) (Category.comp_id a)
-    (by rw [Category.assoc, ← structureMorphismProduct_eq_prodMapStructure_comp,
-      diagonal_comp_structureMorphismProduct])
-  rw [← kunnethPushforwardMap_comp_map_evaluationKernel_comp_trace hK]
-  simp only [Functor.map_comp, Category.assoc, diagonalTrace, diagonalLowerStarIso, Iso.trans_hom,
-    Iso.symm_hom, NatTrans.comp_app]
-  rw [h₁, h₂, Iso.inv_hom_id_app_assoc]
 
 end CohomologicalCorrespondence
 

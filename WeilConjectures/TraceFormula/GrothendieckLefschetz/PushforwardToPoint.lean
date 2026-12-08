@@ -5,7 +5,7 @@ Authors: Claude
 -/
 module
 
-public import WeilConjectures.TraceFormula.GrothendieckLefschetz.EvaluationPushforward
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.VerdierDualEvaluation
 
 /-!
 # The pushforward of a correspondence to the point, finite coefficients
@@ -93,7 +93,7 @@ theorem pushforward_kernelSection_eq [IsProper c.c₂]
       structureMorphismProduct_eq_prodMapStructure_comp, kernelSection_eq, kernelSection_eq,
     ← Category.assoc _ (c.kernelPoint hK), Functor.map_comp]
   simp only [Category.assoc]
-  rw [← kunnethPushforwardMap_comp_map_evaluationKernel hK,
+  rw [← kunnethPushforwardMap_comp_map_evaluationKernel (a := a) (K := K),
     ← reassoc_of% (unit_comp_map_kernelPoint_eq c hK)]
 
 /-- **Compatibility of the trace class with proper pushforward to the point**: for `X` proper over
