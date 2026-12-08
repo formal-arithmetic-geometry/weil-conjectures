@@ -40,8 +40,8 @@ def condensedRingScalarSections
     (pointUpperStarLowerStarAdjunction.comp
       (ProEtale.upperStarLowerStarAdjunction Ab.{u + 1} (toSpecZ X))).isLeftAdjoint
   letI : (upperStarFromPoint X).Additive :=
-    rightExactFunctor_le_additiveFunctor _ _ _ (by
-      rw [rightExactFunctor_iff]
+    preservesFiniteColimits_le_additiveFunctor _ _ _ (by
+      rw [ObjectProperty.preservesFiniteColimits_iff]
       infer_instance)
   Γ.mapFunctor (upperStarFromPoint X)
 

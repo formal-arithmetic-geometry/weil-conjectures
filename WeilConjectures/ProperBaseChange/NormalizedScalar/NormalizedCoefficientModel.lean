@@ -80,11 +80,11 @@ def FieldModel.integerEquiv (m : FieldModel l E) :
       integers l E where
   toFun a := ⟨m.equiv a, by
     change ‖m.equiv a‖₊ ≤ 1
-    rw [m.isometry.nnnorm_map_of_map_zero m.equiv.map_zero]
+    rw [m.isometry.nnNorm_map_of_map_zero m.equiv.map_zero]
     exact a.property⟩
   invFun a := ⟨m.equiv.symm a, by
     change ‖m.equiv.symm a‖₊ ≤ 1
-    have h := m.isometry.nnnorm_map_of_map_zero m.equiv.map_zero (m.equiv.symm a)
+    have h := m.isometry.nnNorm_map_of_map_zero m.equiv.map_zero (m.equiv.symm a)
     rw [m.equiv.apply_symm_apply] at h
     rw [← h]
     exact a.property⟩
@@ -210,7 +210,7 @@ instance integers_isLocalization :
       exists_pow_lt_of_lt_one (inv_pos.mpr (norm_pos_iff.mpr hs)) hnorm
     have hmem : s * (ℓ : E) ^ n ∈ integers ℓ E := by
       change ‖s * (ℓ : E) ^ n‖₊ ≤ 1
-      rw [← NNReal.coe_le_coe, NNReal.coe_one, coe_nnnorm, norm_mul, norm_pow]
+      rw [← NNReal.coe_le_coe, NNReal.coe_one, coe_nnNorm, norm_mul, norm_pow]
       calc
         ‖s‖ * ‖(ℓ : E)‖ ^ n ≤ ‖s‖ * ‖s‖⁻¹ :=
           (mul_lt_mul_of_pos_left hn (norm_pos_iff.mpr hs)).le

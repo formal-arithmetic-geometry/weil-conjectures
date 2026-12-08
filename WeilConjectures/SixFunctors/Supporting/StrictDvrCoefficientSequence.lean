@@ -275,8 +275,8 @@ private theorem constantModuleFunctor_exact (A : Type r) [CommRing A] :
       (P ⋙ PresheafOfModules.sheafification.{r} (constantRingUnit J A)) :=
     comp_preservesFiniteColimits _ _
   refine ⟨?_, inferInstance, inferInstance⟩
-  apply leftExactFunctor_le_additiveFunctor _ _
-  rw [leftExactFunctor_iff]
+  apply preservesFiniteLimits_le_additiveFunctor _ _
+  rw [ObjectProperty.preservesFiniteLimits_iff]
   infer_instance
 
 private instance constantModuleFunctor_additive (A : Type r) [CommRing A] :

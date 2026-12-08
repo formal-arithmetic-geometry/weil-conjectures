@@ -127,7 +127,7 @@ private lemma beta_pasting
   change p.hom = q.hom
   apply (cancel_mono p.inv).1
   rw [p.hom_inv_id, hi, q.hom_inv_id]
-  all_goals rfl
+  rfl
 
 namespace AlgebraicGeometry.ProEtale.ComponentDerivedSquare
 

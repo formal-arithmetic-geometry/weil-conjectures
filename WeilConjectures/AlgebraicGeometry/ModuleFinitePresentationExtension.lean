@@ -73,6 +73,69 @@ private theorem finitePresentation_affine_enlargement
     infer_instance
   exact ⟨K, hK, hKfp, ψ, hψW⟩
 
+-- Enlarge the open of finite presentation one affine open at a time.
+private theorem exists_finitePresentation_approximation
+    (X : Scheme.{u}) [QuasiSeparatedSpace X]
+    (U : X.Opens) (hU : IsCompact (U : Set X))
+    (H : X.Modules) [H.IsQuasicoherent] [(H.over U).IsFinitePresentation]
+    (t : Finset X.affineOpens) :
+    ∃ (E : X.Modules), E.IsQuasicoherent ∧
+      (E.over (U ⊔ t.sup fun V ↦ V.1)).IsFinitePresentation ∧
+      ∃ (j : E ⟶ H), IsIso (j.over U) := by
+  classical
+  induction t using Finset.induction_on with
+  | empty =>
+    refine ⟨H, inferInstance, ?_, 𝟙 H, ?_⟩
+    · rw [Finset.sup_empty, sup_bot_eq]
+      infer_instance
+    · change IsIso ((SheafOfModules.overFunctor _ U).map (𝟙 H))
+      rw [CategoryTheory.Functor.map_id]
+      infer_instance
+  | insert V t hV ih =>
+    obtain ⟨E, hE, hEfp, j, hj⟩ := ih
+    have : E.IsQuasicoherent := hE
+    have : (E.over (U ⊔ t.sup fun V ↦ V.1)).IsFinitePresentation := hEfp
+    have hW : IsCompact ((U ⊔ t.sup fun V ↦ V.1 : X.Opens) : Set X) := by
+      rw [Opens.coe_sup, Opens.coe_finset_sup, Finset.sup_eq_iSup]
+      exact hU.union (t.isCompact_biUnion fun V _ ↦ V.2.isCompact)
+    obtain ⟨E', hE', hE'fp, j', hj'⟩ :=
+      finitePresentation_affine_enlargement X _ hW V E
+    have he : U ⊔ (insert V t).sup (fun V ↦ V.1) =
+        (U ⊔ t.sup fun V ↦ V.1) ⊔ V.1 := by
+      rw [Finset.sup_insert, sup_comm V.1 (t.sup fun V ↦ V.1), ← sup_assoc]
+    have : IsIso (j.over U) := hj
+    have : IsIso (j'.over (U ⊔ t.sup fun V ↦ V.1)) := hj'
+    have : IsIso (j'.over U) := by
+      apply (NatIso.isIso_map_iff
+        (SheafOfModules.overFunctorMap X.ringCatSheaf
+          (homOfLE (show U ≤ U ⊔ t.sup fun V ↦ V.1 from le_sup_left))) j').mp
+      change IsIso ((SheafOfModules.overMap X.ringCatSheaf
+        (homOfLE (show U ≤ U ⊔ t.sup fun V ↦ V.1 from le_sup_left))).map
+          (j'.over (U ⊔ t.sup fun V ↦ V.1)))
+      infer_instance
+    refine ⟨E', hE', by rwa [he], j' ≫ j, ?_⟩
+    change IsIso ((SheafOfModules.overFunctor _ U).map (j' ≫ j))
+    rw [Functor.map_comp]
+    infer_instance
+
+-- Finitely many affine opens together with `U` cover a quasi-compact scheme.
+private theorem exists_finset_affineOpens_sup_eq_top
+    (X : Scheme.{u}) [CompactSpace X] (U : X.Opens) :
+    ∃ t : Finset X.affineOpens, U ⊔ t.sup (fun V ↦ V.1) = ⊤ := by
+  have hcov : (Set.univ : Set X) ⊆ ⋃ V : X.affineOpens, (V.1 : Set X) := by
+    intro x _
+    have hx : x ∈ (⊤ : X.Opens) := trivial
+    rw [← iSup_affineOpens_eq_top X] at hx
+    obtain ⟨V, hV⟩ := Opens.mem_iSup.mp hx
+    exact Set.mem_iUnion.mpr ⟨V, hV⟩
+  obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover
+    (fun V : X.affineOpens ↦ (V.1 : Set X)) (fun V ↦ V.1.isOpen) hcov
+  refine ⟨t, top_unique ?_⟩
+  intro x _
+  obtain ⟨V, hVt, hxV⟩ := Set.mem_iUnion₂.mp (ht (Set.mem_univ x))
+  exact (le_sup_right : t.sup (fun V ↦ V.1) ≤ U ⊔ t.sup (fun V ↦ V.1))
+    ((Finset.le_sup (f := fun V ↦ V.1) hVt) hxV)
+
 /-- A morphism from a finitely presented module on a quasi-compact open of a qcqs scheme
 into a quasi-coherent module extends to a finitely presented module on the whole scheme
 (Stacks, Tag 01PI). -/
@@ -94,60 +157,8 @@ theorem exists_finitePresentation_extension
   have : (H.over U).IsFinitePresentation :=
     (SheafOfModules.isFinitePresentation (X.ringCatSheaf.over U)).prop_of_iso
       α.symm inferInstance
-  have key : ∀ t : Finset X.affineOpens,
-      ∃ (E : X.Modules), E.IsQuasicoherent ∧
-        (E.over (U ⊔ t.sup fun V ↦ V.1)).IsFinitePresentation ∧
-        ∃ (j : E ⟶ H), IsIso (j.over U) := by
-    intro t
-    induction t using Finset.induction_on with
-    | empty =>
-      refine ⟨H, inferInstance, ?_, 𝟙 H, ?_⟩
-      · rw [Finset.sup_empty, sup_bot_eq]
-        infer_instance
-      · change IsIso ((SheafOfModules.overFunctor _ U).map (𝟙 H))
-        rw [CategoryTheory.Functor.map_id]
-        infer_instance
-    | insert V t hV ih =>
-      obtain ⟨E, hE, hEfp, j, hj⟩ := ih
-      have : E.IsQuasicoherent := hE
-      have : (E.over (U ⊔ t.sup fun V ↦ V.1)).IsFinitePresentation := hEfp
-      have hW : IsCompact ((U ⊔ t.sup fun V ↦ V.1 : X.Opens) : Set X) := by
-        rw [Opens.coe_sup, Opens.coe_finset_sup, Finset.sup_eq_iSup]
-        exact hU.union (t.isCompact_biUnion fun V _ ↦ V.2.isCompact)
-      obtain ⟨E', hE', hE'fp, j', hj'⟩ :=
-        finitePresentation_affine_enlargement X _ hW V E
-      have he : U ⊔ (insert V t).sup (fun V ↦ V.1) =
-          (U ⊔ t.sup fun V ↦ V.1) ⊔ V.1 := by
-        rw [Finset.sup_insert, sup_comm V.1 (t.sup fun V ↦ V.1), ← sup_assoc]
-      have : IsIso (j.over U) := hj
-      have : IsIso (j'.over (U ⊔ t.sup fun V ↦ V.1)) := hj'
-      have : IsIso (j'.over U) := by
-        apply (NatIso.isIso_map_iff
-          (SheafOfModules.overFunctorMap X.ringCatSheaf
-            (homOfLE (show U ≤ U ⊔ t.sup fun V ↦ V.1 from le_sup_left))) j').mp
-        change IsIso ((SheafOfModules.overMap X.ringCatSheaf
-          (homOfLE (show U ≤ U ⊔ t.sup fun V ↦ V.1 from le_sup_left))).map
-            (j'.over (U ⊔ t.sup fun V ↦ V.1)))
-        infer_instance
-      refine ⟨E', hE', by rwa [he], j' ≫ j, ?_⟩
-      change IsIso ((SheafOfModules.overFunctor _ U).map (j' ≫ j))
-      rw [Functor.map_comp]
-      infer_instance
-  have hcov : (Set.univ : Set X) ⊆ ⋃ V : X.affineOpens, (V.1 : Set X) := by
-    intro x _
-    have hx : x ∈ (⊤ : X.Opens) := trivial
-    rw [← iSup_affineOpens_eq_top X] at hx
-    obtain ⟨V, hV⟩ := Opens.mem_iSup.mp hx
-    exact Set.mem_iUnion.mpr ⟨V, hV⟩
-  obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover
-    (fun V : X.affineOpens ↦ (V.1 : Set X)) (fun V ↦ V.1.isOpen) hcov
-  have he : U ⊔ t.sup (fun V ↦ V.1) = ⊤ := by
-    apply top_unique
-    intro x _
-    obtain ⟨V, hVt, hxV⟩ := Set.mem_iUnion₂.mp (ht (Set.mem_univ x))
-    exact (le_sup_right : t.sup (fun V ↦ V.1) ≤ U ⊔ t.sup (fun V ↦ V.1))
-      ((Finset.le_sup (f := fun V ↦ V.1) hVt) hxV)
-  obtain ⟨E, hE, hEfp, j, hj⟩ := key t
+  obtain ⟨t, he⟩ := exists_finset_affineOpens_sup_eq_top X U
+  obtain ⟨E, hE, hEfp, j, hj⟩ := exists_finitePresentation_approximation X U hU H t
   have : (E.over (⊤ : X.Opens)).IsFinitePresentation := by rwa [he] at hEfp
   have : IsIso (j.over U) := hj
   refine ⟨E, finitePresentation_of_top X E, j ≫ ψ, asIso (j.over U) ≪≫ α, ?_⟩

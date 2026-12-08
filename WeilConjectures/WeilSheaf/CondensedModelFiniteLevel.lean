@@ -76,7 +76,7 @@ lemma map_prod_X_sub_C_eq (h : φ.comp (algebraMap k K) = ψ.comp (algebraMap k 
   have hj : Q.coeff j ∈ (⊥ : IntermediateField k K) := by
     rw [mem_bot_iff_fixed]
     intro σ
-    simpa using congrArg (coeff · j) (hQ σ)
+    simpa using congrArg (·.coeff j) (hQ σ)
   obtain ⟨c, hc⟩ := IntermediateField.mem_bot.mp hj
   rw [coeff_map, coeff_map, ← hc]
   exact congrArg (· c) h

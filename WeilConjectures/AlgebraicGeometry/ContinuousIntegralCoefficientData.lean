@@ -70,7 +70,7 @@ instance continuousIntegers_isLocalization :
       exists_pow_lt_of_lt_one (inv_pos.mpr (norm_pos_iff.mpr hs)) hnorm
     have hmem : s * (ℓ : E) ^ n ∈ continuousIntegers ℓ E := by
       change ‖s * (ℓ : E) ^ n‖₊ ≤ 1
-      rw [← NNReal.coe_le_coe, NNReal.coe_one, coe_nnnorm, norm_mul, norm_pow]
+      rw [← NNReal.coe_le_coe, NNReal.coe_one, coe_nnNorm, norm_mul, norm_pow]
       calc
         ‖s‖ * ‖(ℓ : E)‖ ^ n ≤ ‖s‖ * ‖s‖⁻¹ :=
           (mul_lt_mul_of_pos_left hn (norm_pos_iff.mpr hs)).le
@@ -107,7 +107,7 @@ theorem continuousIntegralFunctions_isLocalization
     obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one (inv_pos.mpr hb) hnorm
     have hmem (x : S) : f x * (ℓ : E) ^ n ∈ continuousIntegers ℓ E := by
       change ‖f x * (ℓ : E) ^ n‖₊ ≤ 1
-      rw [← NNReal.coe_le_coe, NNReal.coe_one, coe_nnnorm, norm_mul, norm_pow]
+      rw [← NNReal.coe_le_coe, NNReal.coe_one, coe_nnNorm, norm_mul, norm_pow]
       calc
         ‖f x‖ * ‖(ℓ : E)‖ ^ n ≤ (‖f‖ + 1) * ‖(ℓ : E)‖ ^ n :=
           mul_le_mul_of_nonneg_right (f.norm_coe_le_norm x |>.trans (by linarith))
@@ -152,7 +152,7 @@ instance integralResidue_discreteTopology : DiscreteTopology (integralResidue �
       simpa only [dist_zero_right] using hx
     have hdiv : (x : E) / ℓ ∈ continuousIntegers ℓ E := by
       change ‖(x : E) / ℓ‖₊ ≤ 1
-      rw [← NNReal.coe_le_coe, NNReal.coe_one, coe_nnnorm, norm_div]
+      rw [← NNReal.coe_le_coe, NNReal.coe_one, coe_nnNorm, norm_div]
       exact (div_le_one (norm_pos_iff.mpr hp)).2 hx'.le
     change x ∈ Ideal.span {(ℓ : continuousIntegers ℓ E)}
     rw [Ideal.mem_span_singleton]

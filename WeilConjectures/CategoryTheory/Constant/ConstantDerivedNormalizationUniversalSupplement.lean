@@ -377,7 +377,7 @@ private theorem derivedCoefficient_pasting (E' : DerivedCategory (ModuleCat.{u +
     ConstantScalarRealization.derivedRestrictionIso, Iso.symm_inv, Iso.trans_hom,
     Iso.trans_inv, Iso.symm_hom, NatTrans.comp_app,
     Functor.mapDerivedCategoryNatIso_symm, Category.assoc]
-  all_goals rfl
+  rfl
 
 private theorem normalization_transport
     {E : DerivedCategory (ModuleCat.{u + 1} R)}

@@ -89,7 +89,9 @@ theorem open_derived_restriction_comparison
   have : F.Additive := inferInstance
   let M := F.mapDerivedCategory
   let L := r.mapDerivedCategory
-  let c : M ≅ L ⋙ e.mapDerivedCategory := (Functor.mapDerivedCategoryCompIso r e).symm
+  let E := e.mapDerivedCategory
+  let c : M ≅ L ⋙ E := (Functor.mapDerivedCategoryCompIso r e).symm
+  have he : E.FullyFaithful := .ofFullyFaithful _
   refine ⟨hD, (nonempty_derivedOpenLocalization.{u, w} U.toScheme).some, R, adj,
     ?_, ?_, ?_, ?_⟩
   · intro K hK
@@ -117,12 +119,11 @@ theorem open_derived_restriction_comparison
     have hc : Subsingleton (M.obj (Q⟦n⟧) ⟶ M.obj K) := by
       apply Equiv.subsingleton_congr
         (Iso.homCongr (c.app (Q⟦n⟧)) (c.app K)) |>.mpr
-      have he : e.mapDerivedCategory.FullyFaithful := .ofFullyFaithful _
       exact Equiv.subsingleton_congr he.homEquiv |>.mp h
     exact Equiv.subsingleton_congr (Iso.homCongr a (Iso.refl _)) |>.mp hc
   · intro K hK
-    have hE : IsZero (e.mapDerivedCategory.obj (L.obj K)) :=
+    have hE : IsZero (E.obj (L.obj K)) :=
       hK.of_iso (c.app K).symm
-    exact IsZero.of_full_of_faithful_of_isZero e.mapDerivedCategory (L.obj K) hE
+    exact IsZero.of_full_of_faithful_of_isZero E (L.obj K) hE
 
 end AlgebraicGeometry

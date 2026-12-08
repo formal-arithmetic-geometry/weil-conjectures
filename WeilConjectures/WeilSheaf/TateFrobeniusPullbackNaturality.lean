@@ -58,7 +58,7 @@ lemma upperStar_map_upperStarRootsOfUnitySheafHom_comp (N : ℕ) :
     Category.id_comp, ← NatTrans.naturality_assoc]
   simp only [Category.assoc]
   erw [Iso.inv_hom_id_app_assoc]
-  try rfl
+  rfl
 
 /-- The comparison `g^* μ_N ⟶ μ_N` along `g₁ ≫ g = g'`, through the factorization isomorphism
 `g^* ⋙ g₁^* ≅ g'^*`. -/
@@ -211,7 +211,7 @@ lemma upperStar_map_upperStarMapModTateModuleIsoUnit_hom_hom_comp_leg (n : ℕ) 
     ← Functor.comp_map (g)^*[Ab.{u + 1}] (g₁)^*[Ab.{u + 1}]]
   erw [(upperStarFactorIso g₁ g h).hom.naturality_assoc
     (limit.π (tateModuleSystem X ℓ) (op n)).hom]
-  try rfl
+  rfl
 
 omit [WeaklyEtale g₁] in
 include h hf in

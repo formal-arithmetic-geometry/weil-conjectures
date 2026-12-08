@@ -83,7 +83,7 @@ lemma upperStarCokernelPowIso_naturality (ℓ n : ℕ) :
   refine Cofork.IsColimit.hom_ext (isColimitCoforkMapOfIsColimit' (g)^*[Ab.{u + 1}]
     (cokernel.condition (((ℓ ^ (n + 1) : ℕ) : ℤ) • 𝟙 (𝟙_ (Sheaf (ProEt.topology Y) Ab.{u + 1}))))
     (cokernelIsCokernel _)) ?_
-  try simp only [Cofork.π_ofπ]
+  simp only [Cofork.π_ofπ]
   rw [← Functor.map_comp_assoc, cokernel_π_cokernelPowTransition,
     upperStar_map_cokernel_π_comp_upperStarCokernelPowIso_hom,
     upperStar_map_cokernel_π_comp_upperStarCokernelPowIso_hom_assoc,
@@ -149,7 +149,7 @@ theorem upperStar_map_cokernelPowIsoRootsOfUnitySheaf_hom_geometricGaloisFrobeni
     (cokernel.condition (((ℓ ^ n : ℕ) : ℤ) •
       𝟙 (𝟙_ (Sheaf (ProEt.topology a.geometricFiber) Ab.{u + 1}))))
     (cokernelIsCokernel _)) ?_
-  try simp only [Cofork.π_ofπ]
+  simp only [Cofork.π_ofπ]
   rw [← Functor.map_comp_assoc, cokernel_π_cokernelPowIsoRootsOfUnitySheaf_hom,
     upperStar_map_cokernel_π_comp_upperStarCokernelPowIso_hom_assoc, Preadditive.comp_zsmul,
     cokernel_π_cokernelPowIsoRootsOfUnitySheaf_hom, upperStarRootsOfUnitySheafHom,

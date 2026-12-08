@@ -6,7 +6,7 @@ Authors: Bin Wu
 
 module
 
-public import WeilConjectures.AlgebraicGeometry.SchemeDerivedDirectImage
+public import WeilConjectures.AlgebraicGeometry.DerivedOpenRestrictionMaps
 public import Mathlib.AlgebraicGeometry.Restrict
 import WeilConjectures.Algebra.Homology.KInjectiveRestrictOpen
 import WeilConjectures.CategoryTheory.DerivedCategory.RightDerivedFunctor.MapDerivedCategory
@@ -28,7 +28,6 @@ open CategoryTheory CategoryTheory.Limits
 
 namespace AlgebraicGeometry
 
--- The explicit additivity witnesses require a larger typeclass-search budget.
 /-- Restricting `Rf_*` to an open `V` is naturally isomorphic to first restricting to
 `f ⁻¹ᵁ V` and then applying the derived direct image of the induced morphism `f ∣_ V`.
 The components of this functor isomorphism are the canonical comparisons for every E
@@ -48,7 +47,7 @@ theorem schemeDerivedDirectImage_openRestriction {X Y : Scheme.{u}}
               (C := SheafOfModules.{u} ((moduleRings Y.toRingedSpace).over V))
               (D := SheafOfModules.{u} (moduleRings V.toScheme.toRingedSpace))
               (Scheme.Modules.overEquiv V))
-            (Functor.additive_of_preserves_binary_products _)
+            (schemeOpenRestriction_additive Y V)
             (comp_preservesFiniteLimits _ _) (comp_preservesFiniteColimits _ _))) ≅
         (@Functor.mapDerivedCategory _ _ _ _ _ _ _ _
           (SheafOfModules.overFunctor.{u} (moduleRings X.toRingedSpace) (f ⁻¹ᵁ V) ⋙
@@ -57,7 +56,7 @@ theorem schemeDerivedDirectImage_openRestriction {X Y : Scheme.{u}}
               (D := SheafOfModules.{u}
                 (moduleRings (f ⁻¹ᵁ V).toScheme.toRingedSpace))
               (Scheme.Modules.overEquiv (f ⁻¹ᵁ V)))
-          (Functor.additive_of_preserves_binary_products _)
+          (schemeOpenRestriction_additive X (f ⁻¹ᵁ V))
           (comp_preservesFiniteLimits _ _) (comp_preservesFiniteColimits _ _)) ⋙
           schemeDerivedDirectImage (f ∣_ V)) := by
   classical
@@ -73,8 +72,8 @@ theorem schemeDerivedDirectImage_openRestriction {X Y : Scheme.{u}}
     (Scheme.Modules.overEquiv V)
   have : rX.Additive := Functor.additive_of_preserves_binary_products _
   have : eX.Additive := Functor.additive_of_preserves_binary_products _
-  have : (rX ⋙ eX).Additive := Functor.additive_of_preserves_binary_products _
-  have : (rY ⋙ eY).Additive := Functor.additive_of_preserves_binary_products _
+  have : (rX ⋙ eX).Additive := schemeOpenRestriction_additive X (f ⁻¹ᵁ V)
+  have : (rY ⋙ eY).Additive := schemeOpenRestriction_additive Y V
   have : PreservesFiniteLimits (rX ⋙ eX) := comp_preservesFiniteLimits _ _
   have : PreservesFiniteColimits (rX ⋙ eX) := comp_preservesFiniteColimits _ _
   have : PreservesFiniteLimits (rY ⋙ eY) := comp_preservesFiniteLimits _ _

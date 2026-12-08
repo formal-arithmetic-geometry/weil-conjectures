@@ -84,7 +84,9 @@ private theorem functorialResolution :
           (forget₂ CommRingCat RingCat)).obj R))
   have (X : A) : PreservesColimitsOfShape ℤ ((curriedTensor A).flip.obj X) :=
     preservesColimitsOfShape_of_natIso (F := tensorLeft X)
-      (NatIso.ofComponents (fun Z ↦ β_ X Z) (by intros; simp [curriedTensor]))
+      (NatIso.ofComponents (fun Z ↦ β_ X Z) (by
+        intro _ _ f
+        simpa [curriedTensor] using BraidedCategory.braiding_naturality_right X f))
   let Λ := (Classical.arbitrary (Abelian.LeftResolution
     (ObjectProperty.flat.ι : _ ⥤ A))).reduced
   refine ⟨Λ.resolutionFunctor, Λ.resolutionNatTrans, fun P ↦ inferInstance, ?_⟩

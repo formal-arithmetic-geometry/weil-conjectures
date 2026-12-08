@@ -113,7 +113,7 @@ lemma upperStar_map_cokernelPowIsoRootsOfUnitySheaf_hom_of_comp_eq (n : ℕ) :
   refine Cofork.IsColimit.hom_ext (isColimitCoforkMapOfIsColimit' (g₁)^*[Ab.{u + 1}]
     (cokernel.condition (((ℓ ^ n : ℕ) : ℤ) • 𝟙 (𝟙_ (Sheaf (ProEt.topology U) Ab.{u + 1}))))
     (cokernelIsCokernel _)) ?_
-  try simp only [Cofork.π_ofπ]
+  simp only [Cofork.π_ofπ]
   rw [← Functor.map_comp_assoc, cokernel_π_cokernelPowIsoRootsOfUnitySheaf_hom,
     upperStar_map_cokernel_π_comp_upperStarCokernelPowIso_hom_assoc,
     cokernel_π_cokernelPowIsoRootsOfUnitySheaf_hom, upperStarRootsOfUnitySheafHom,
@@ -146,7 +146,7 @@ lemma upperStarMapModTateModuleIsoUnit_hom_comp_π (n : ℕ) :
     IsLimit.conePointUniqueUpToIso_hom_comp, limit.cone_π, HasLimit.isoOfNatIso_hom_π,
     preservesLimitIso_hom_π_assoc, upperStarTateModuleSystemIso,
     asIso_hom]
-  try rfl
+  rfl
 
 end Projection
 
