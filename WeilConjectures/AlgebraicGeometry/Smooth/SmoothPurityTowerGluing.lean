@@ -23,7 +23,7 @@ public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityConstructible
 public import WeilConjectures.Compactification.ProjectiveSpace
 public import WeilConjectures.AlgebraicGeometry.SpTowerCalculus.CoefficientTowerEtaleExtension
 public import WeilConjectures.AlgebraicGeometry.SpTowerCalculus.CoefficientTowerEtaleCompactSupportIso
-import WeilConjectures.AlgebraicGeometry.SpTowerCalculus.CoefficientTowerOrigin
+public import WeilConjectures.AlgebraicGeometry.SpTowerCalculus.CoefficientTowerOrigin
 import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityTowerLevelExtension
 
 /-!
@@ -786,18 +786,6 @@ theorem hasRepresentingPair_of_etale (k : Type u) [Field k] [NeZero (l : k)]
   obtain ⟨φ⟩ := nonempty_compactSupport_iso_of_etale l E k b o x hL q e c adj
   exact HasRepresentingPair.of_adjunction l E adj φ
     (spConstructibleTorTowers_pullback l E b o q e hK)
-
-/-- The towers on `T` whose strict-system realization is bounded below. -/
-def boundedBelowTowers (b : SpTowerShriek.Base l E) (q : Coordinates l E b) (T : Scheme.{u}) :
-    ObjectProperty (spDerivedCoefficientTowers l E T (q.abelian T)) :=
-  fun X ↦ ∃ m : ℤ, ((realization l E b T (q.abelian T)).functor.obj X).IsGE m
-
-/-- Constructible towers are bounded below. -/
-theorem boundedBelowTowers_of_constructible (b : SpTowerShriek.Base l E)
-    (q : Coordinates l E b) {T : Scheme.{u}} {M : spDerivedCoefficientTowers l E T (q.abelian T)}
-    (hM : spConstructibleTorTowers l E T (q.abelian T) M) :
-    boundedBelowTowers l E b q T M :=
-  exists_isGE_realization l E b q hM
 
 /-- Compact support of a constructible tower is bounded below. -/
 theorem boundedBelowTowers_compactSupport (b : SpTowerShriek.Base l E)
