@@ -13,12 +13,35 @@ public import WeilConjectures.Tactic.ExactModProofs
 # Evaluation kernels pushed forward to the point
 
 Let `Ω` be a field, `Λ` a finite ring, `X` a proper `Ω`-scheme with structure morphism `a`,
-`s = Spec Ω` and `K ∈ Dctf(X, Λ)`. This file defines the *Künneth map to the point*
-`Ra_! K ⊠ 𝔻_s (Ra_! K) ⟶ R(a × a)_* (K ⊠ 𝔻_X K)`
-(`AlgebraicGeometry.Etale.CohomologicalCorrespondence.kunnethPushforwardMap`) and states that it
-exchanges the evaluation kernels of `K` and of `Ra_! K`
-(`AlgebraicGeometry.Etale.CohomologicalCorrespondence.kunnethPushforwardMap_comp_map_evaluationKernel_comp_trace`).
+`s = Spec Ω`, `q = a × a : X ×_s X ⟶ s ×_s s` and `K ∈ Dctf(X, Λ)`. This file defines the
+*Künneth map to the point* `ρ : Ra_! K ⊠ 𝔻_s (Ra_! K) ⟶ Rq_* (K ⊠ 𝔻_X K)`
+(`AlgebraicGeometry.Etale.CohomologicalCorrespondence.kunnethPushforwardMap`), built from
+`Ra_! ≅ Ra_*`, the Verdier-duality exchange `𝔻_s Ra_! K ⟶ Ra_* 𝔻_X K`
+(`AlgebraicGeometry.Etale.CohomologicalCorrespondence.verdierDualExchangeMap`) and the Künneth
+map, and shows that it exchanges the evaluation kernels: `e_{Ra_! K}` is `ρ` followed by
+`Rq_* e_K` and the trace `τ_a`
+(`CohomologicalCorrespondence.kunnethPushforwardMap_comp_map_evaluationKernel_comp_trace`).
+
+This is reduced to two statements:
+* the Künneth map restricted to the diagonals is the lax monoidal map
+  `Ra_* A ⊗ Ra_* B ⟶ Ra_* (A ⊗ B)`
+  (`CohomologicalCorrespondence.kunnethMapOfSquares_comp_map_homEquiv_diagonal`),
+  a coherence of the composition isomorphisms of the derived pullbacks with their tensor
+  comparisons;
+* the Verdier-duality exchange identifies the evaluation of `Ra_! K` with the direct image of the
+  evaluation of `K` followed by the trace
+  (`CohomologicalCorrespondence.verdierDualEvaluation_rightDerivedLowerShriek`),
+  which is not yet proved.
+
+## Implementation details
+
+The objects of `D(X ×_s X)` appear spelled both through `pullback a a` and through
+`pullback.diagonalObj a`. To keep the kernel checks cheap, the final step of the Künneth
+coherence is an abstract statement about functors and bifunctors
+(`tensorComparison_comp_eq_of_eq`), all of whose arguments are unified from the goal; the
+restriction maps of the diagonal are wrapped in the private definition `diagonalRestrictApp`.
 -/
+
 
 @[expose] public section
 
@@ -53,6 +76,104 @@ private lemma bifunctor_map_app_comp_map {𝒞 𝒟 ℰ : Type*} [Category 𝒞]
       (T.map (a ≫ a')).app B ≫ (T.obj A'').map (b ≫ b') := by
   rw [(T.map a').naturality_assoc]
   simp only [Functor.map_comp, NatTrans.comp_app, Category.assoc]
+
+omit [Finite Λ] in
+/-- Transposing a composite of two adjoint morphisms through a composite of left adjoints. -/
+private lemma map_comp_map_map_comp_compIso_hom_comp_counit {𝒞 𝒟 ℰ : Type*} [Category 𝒞]
+    [Category 𝒟] [Category ℰ] {F₁ : 𝒞 ⥤ 𝒟} {G₁ : 𝒟 ⥤ 𝒞} (adj₁ : F₁ ⊣ G₁) {F₂ : 𝒟 ⥤ ℰ}
+    {G₂ : ℰ ⥤ 𝒟} (adj₂ : F₂ ⊣ G₂) {F : 𝒞 ⥤ ℰ} (e : F ≅ F₁ ⋙ F₂) {M : 𝒞} {Q : 𝒟} {T : ℰ}
+    (κ : M ⟶ G₁.obj Q) (η : Q ⟶ G₂.obj T) :
+    F.map κ ≫ F.map (G₁.map η) ≫ e.hom.app _ ≫ F₂.map (adj₁.counit.app _) ≫
+        adj₂.counit.app T =
+      e.hom.app M ≫ F₂.map ((adj₁.homEquiv _ _).symm κ) ≫ (adj₂.homEquiv _ _).symm η := by
+  have h := e.hom.naturality (κ ≫ G₁.map η)
+  simp only [Functor.comp_map] at h
+  rw [← F.map_comp_assoc, reassoc_of% h]
+  simp only [Adjunction.homEquiv_counit, Functor.map_comp, Category.assoc]
+  have hc := adj₁.counit.naturality η
+  simp only [Functor.comp_map, Functor.id_map] at hc
+  rw [← F₂.map_comp_assoc (F₁.map (G₁.map η)), hc, F₂.map_comp_assoc]
+
+omit [Finite Λ] in
+/-- Transposing an adjoint morphism through a composite of left adjoints. -/
+private lemma map_compIso_hom_comp_counit {𝒞 𝒟 ℰ : Type*} [Category 𝒞]
+    [Category 𝒟] [Category ℰ] {F₁ : 𝒞 ⥤ 𝒟} {G₁ : 𝒟 ⥤ 𝒞} (adj₁ : F₁ ⊣ G₁) {F₂ : 𝒟 ⥤ ℰ}
+    {G₂ : ℰ ⥤ 𝒟} (adj₂ : F₂ ⊣ G₂) {F : 𝒞 ⥤ ℰ} (e : F ≅ F₁ ⋙ F₂) {M : 𝒞} {T : ℰ}
+    (κ : M ⟶ G₁.obj (G₂.obj T)) :
+    F.map κ ≫ e.hom.app _ ≫ F₂.map (adj₁.counit.app _) ≫ adj₂.counit.app T =
+      e.hom.app M ≫ F₂.map ((adj₁.homEquiv _ _).symm κ) ≫ adj₂.counit.app T := by
+  have h := e.hom.naturality κ
+  simp only [Functor.comp_map] at h
+  rw [reassoc_of% h, ← F₂.map_comp_assoc, Adjunction.homEquiv_counit]
+
+omit [Finite Λ] in
+/-- The transpose of the Künneth map of squares. -/
+private lemma homEquiv_symm_kunnethMapOfSquares {W P X₁ X₂ Y₁ Y₂ : Scheme.{u}}
+    (h : W ⟶ P) (q₁ : W ⟶ X₁) (q₂ : W ⟶ X₂) (π₁ : P ⟶ Y₁) (π₂ : P ⟶ Y₂) (f₁ : X₁ ⟶ Y₁)
+    (f₂ : X₂ ⟶ Y₂) (w₁ : h ≫ π₁ = q₁ ≫ f₁) (w₂ : h ≫ π₂ = q₂ ≫ f₂)
+    (M₁ : DerivedCategory (Sheaf X₁.smallEtaleTopology (ModuleCat.{u + 1} Λ)))
+    (M₂ : DerivedCategory (Sheaf X₂.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+    ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) h).homEquiv _ _).symm
+        (kunnethMapOfSquares (ModuleCat.{u + 1} Λ) h q₁ q₂ π₁ π₂ f₁ f₂ w₁ w₂ M₁ M₂) =
+      ((leftDerivedUpperStarTensorComparison (ModuleCat.{u + 1} Λ) h).app _).app _ ≫
+        ((derivedTensor (ModuleCat.{u + 1} Λ) W).map
+          (tensorBaseChangeCounitApp (ModuleCat.{u + 1} Λ) h q₁ π₁ f₁ w₁ M₁)).app _ ≫
+        ((derivedTensor (ModuleCat.{u + 1} Λ) W).obj _).map
+          (tensorBaseChangeCounitApp (ModuleCat.{u + 1} Λ) h q₂ π₂ f₂ w₂ M₂) := by
+  rw [kunnethMapOfSquares, Equiv.symm_apply_apply]
+
+omit [Finite Λ] in
+/-- Two composites of three morphisms in each variable of a bifunctor agree as soon as they agree
+in each variable. -/
+private lemma bifunctor_comp₃_eq_of_eq {𝒞 𝒟 ℰ : Type*} [Category 𝒞] [Category 𝒟] [Category ℰ]
+    (T : 𝒞 ⥤ 𝒟 ⥤ ℰ) {Z : ℰ} {K₁ K₁' K₁'' J₁ I₁ A : 𝒞} {K₂ K₂' K₂'' J₂ I₂ B : 𝒟}
+    (t : Z ⟶ (T.obj K₁).obj K₂) (c₁ : K₁ ⟶ K₁') (x₁ : K₁' ⟶ K₁'') (r₁ : K₁'' ⟶ A)
+    (c₂ : K₂ ⟶ K₂') (x₂ : K₂' ⟶ K₂'') (r₂ : K₂'' ⟶ B)
+    (d₁ : K₁ ⟶ J₁) (y₁ : J₁ ⟶ I₁) (z₁ : I₁ ⟶ A) (d₂ : K₂ ⟶ J₂) (y₂ : J₂ ⟶ I₂) (z₂ : I₂ ⟶ B)
+    (h₁ : c₁ ≫ x₁ ≫ r₁ = d₁ ≫ y₁ ≫ z₁) (h₂ : c₂ ≫ x₂ ≫ r₂ = d₂ ≫ y₂ ≫ z₂) :
+    t ≫ (T.map c₁).app K₂ ≫ (T.obj K₁').map c₂ ≫ (T.map x₁).app K₂' ≫ (T.obj K₁'').map x₂ ≫
+        (T.map r₁).app K₂'' ≫ (T.obj A).map r₂ =
+      t ≫ (T.map d₁).app K₂ ≫ (T.obj J₁).map d₂ ≫ (T.map y₁).app J₂ ≫ (T.obj I₁).map y₂ ≫
+        (T.map z₁).app I₂ ≫ (T.obj A).map z₂ := by
+  rw [bifunctor_map_app_comp_map, bifunctor_map_app_comp_map, bifunctor_map_app_comp_map,
+    bifunctor_map_app_comp_map]
+  simp only [h₁, h₂]
+
+omit [Finite Λ] in
+/-- An abstract form of the restriction of the Künneth map to the diagonals: two composites of
+tensor comparisons and morphisms in each variable agree as soon as the comparisons are compatible
+and the composites agree in each variable. -/
+private lemma tensorComparison_comp_eq_of_eq {𝒞 𝒟 ℰ : Type*} [Category 𝒞] [Category 𝒟]
+    [Category ℰ] (LΔ : 𝒞 ⥤ 𝒟) (La : ℰ ⥤ 𝒟) (TP : 𝒞 ⥤ 𝒞 ⥤ 𝒞) (TX : 𝒟 ⥤ 𝒟 ⥤ 𝒟)
+    (TS : ℰ ⥤ ℰ ⥤ ℰ)
+    (tΔ : ∀ K M : 𝒞, LΔ.obj ((TP.obj K).obj M) ⟶ (TX.obj (LΔ.obj K)).obj (LΔ.obj M))
+    (ta : ∀ K M : ℰ, La.obj ((TS.obj K).obj M) ⟶ (TX.obj (La.obj K)).obj (La.obj M))
+    (nΔl : ∀ {K K' : 𝒞} (f : K ⟶ K') (M : 𝒞),
+      LΔ.map ((TP.map f).app M) ≫ tΔ K' M = tΔ K M ≫ (TX.map (LΔ.map f)).app _)
+    (nΔr : ∀ (K : 𝒞) {M M' : 𝒞} (f : M ⟶ M'),
+      LΔ.map ((TP.obj K).map f) ≫ tΔ K M' = tΔ K M ≫ (TX.obj _).map (LΔ.map f))
+    (nal : ∀ {K K' : ℰ} (f : K ⟶ K') (M : ℰ),
+      La.map ((TS.map f).app M) ≫ ta K' M = ta K M ≫ (TX.map (La.map f)).app _)
+    (nar : ∀ (K : ℰ) {M M' : ℰ} (f : M ⟶ M'),
+      La.map ((TS.obj K).map f) ≫ ta K M' = ta K M ≫ (TX.obj _).map (La.map f))
+    {W : 𝒟} {Q P₁ P₂ P₁' P₂' : 𝒞} {Q' S₁ S₂ S₁' S₂' : ℰ} {A B C₁ C₂ : 𝒟}
+    (e₁ : W ⟶ LΔ.obj Q) (tq : Q ⟶ (TP.obj P₁).obj P₂) (b₁ : P₁ ⟶ P₁') (b₂ : P₂ ⟶ P₂')
+    (r₁ : LΔ.obj P₁' ⟶ A) (r₂ : LΔ.obj P₂' ⟶ B)
+    (e₂ : W ⟶ La.obj Q') (ts : Q' ⟶ (TS.obj S₁).obj S₂) (b₁' : S₁ ⟶ S₁') (b₂' : S₂ ⟶ S₂')
+    (r₁' : La.obj S₁' ⟶ A) (r₂' : La.obj S₂' ⟶ B)
+    (tc : W ⟶ (TX.obj C₁).obj C₂) (g₁ : C₁ ⟶ LΔ.obj P₁) (g₂ : C₂ ⟶ LΔ.obj P₂)
+    (k₁ : C₁ ⟶ La.obj S₁) (k₂ : C₂ ⟶ La.obj S₂)
+    (hc₁ : e₁ ≫ LΔ.map tq ≫ tΔ P₁ P₂ = tc ≫ (TX.map g₁).app C₂ ≫ (TX.obj _).map g₂)
+    (hc₂ : e₂ ≫ La.map ts ≫ ta S₁ S₂ = tc ≫ (TX.map k₁).app C₂ ≫ (TX.obj _).map k₂)
+    (h₁ : g₁ ≫ LΔ.map b₁ ≫ r₁ = k₁ ≫ La.map b₁' ≫ r₁')
+    (h₂ : g₂ ≫ LΔ.map b₂ ≫ r₂ = k₂ ≫ La.map b₂' ≫ r₂') :
+    e₁ ≫ LΔ.map tq ≫ LΔ.map ((TP.map b₁).app P₂) ≫ LΔ.map ((TP.obj P₁').map b₂) ≫
+        tΔ P₁' P₂' ≫ (TX.map r₁).app (LΔ.obj P₂') ≫ (TX.obj A).map r₂ =
+      e₂ ≫ La.map ts ≫ La.map ((TS.map b₁').app S₂) ≫ La.map ((TS.obj S₁').map b₂') ≫
+        ta S₁' S₂' ≫ (TX.map r₁').app (La.obj S₂') ≫ (TX.obj A).map r₂' := by
+  rw [reassoc_of% (nΔr P₁' b₂), reassoc_of% (nΔl b₁ P₂), reassoc_of% hc₁,
+    reassoc_of% (nar S₁' b₂'), reassoc_of% (nal b₁' S₂), reassoc_of% hc₂]
+  exact bifunctor_comp₃_eq_of_eq TX tc _ _ _ _ _ _ _ _ _ _ _ _ h₁ h₂
 
 namespace CohomologicalCorrespondence
 
@@ -126,8 +247,9 @@ noncomputable def diagonalLowerStarIso :
         R((prodMapStructure a)_*[ModuleCat.{u + 1} Λ]) ≅
       R((a)_*[ModuleCat.{u + 1} Λ]) ⋙
         R((pullback.diagonal (𝟙 (Spec (.of Ω))))_*[ModuleCat.{u + 1} Λ]) :=
-  rightDerivedLowerStarCompIsoOfComp (ModuleCat.{u + 1} Λ) _ _ _ diagonal_comp_prodMapStructure ≪≫
-    (rightDerivedLowerStarCompIsoOfComp (ModuleCat.{u + 1} Λ) _ _ _ rfl).symm
+  rightDerivedLowerStarCompIsoOfComp (ModuleCat.{u + 1} Λ) _ _ _ rfl ≪≫
+    (rightDerivedLowerStarCompIsoOfComp (ModuleCat.{u + 1} Λ) a (pullback.diagonal (𝟙 _)) _
+      diagonal_comp_prodMapStructure.symm).symm
 
 omit [IsProper a] in
 /-- The restriction `LΔ^* Lp^* M ⟶ L(𝟙)^* M ⟶ M` to the diagonal of a pullback along a
@@ -150,6 +272,61 @@ private lemma diagonalRestrictApp_naturality (p : pullback a a ⟶ X)
       diagonalRestrictApp p hp M ≫ f := by
   rw [diagonalRestrictApp, diagonalRestrictApp, ← Functor.comp_map, NatTrans.naturality_assoc,
     NatTrans.naturality, Functor.id_map, Category.assoc]
+
+omit [IsProper a] [Finite Λ] in
+private lemma diagonalRestrictApp_unfold (p : pullback a a ⟶ X)
+    (hp : pullback.diagonal a ≫ p = 𝟙 X)
+    (M : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+    diagonalRestrictApp p hp M =
+      (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) (pullback.diagonal a) p (𝟙 X)
+        hp.symm).inv.app M ≫ (leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) X).hom.app M :=
+  rfl
+
+omit [IsProper a] [Finite Λ] in
+private lemma diagonalRestrictApp_eq (p : pullback a a ⟶ X)
+    (hp : pullback.diagonal a ≫ p = 𝟙 X)
+    (M : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+    diagonalRestrictApp p hp M =
+      (leftDerivedUpperStarCompSectionIso (ModuleCat.{u + 1} Λ) (pullback.diagonal a) p
+        hp).hom.app M :=
+  rfl
+
+omit [IsProper a] [Finite Λ] in
+/-- The counit of the base change in a factor of the Künneth map, restricted to the diagonals:
+`LΔ_X^*` of `L(a × a)^* Lπ^* Ra_* A ⟶ Lp^* A`, read at the diagonal, is the restriction to the
+diagonal of `s` followed by the counit of `La^* ⊣ Ra_*`. -/
+private lemma map_tensorBaseChangeCounitApp_comp_diagonalRestrictApp (p : pullback a a ⟶ X)
+    (π : pullback (𝟙 (Spec (.of Ω))) (𝟙 (Spec (.of Ω))) ⟶ Spec (.of Ω))
+    (hp : pullback.diagonal a ≫ p = 𝟙 X) (hπ : pullback.diagonal (𝟙 (Spec (.of Ω))) ≫ π = 𝟙 _)
+    (w : prodMapStructure a ≫ π = p ≫ a)
+    (A : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+    (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) (pullback.diagonal a)
+        (prodMapStructure a)).hom.app ((L((π)^*[ModuleCat.{u + 1} Λ])).obj
+          ((R((a)_*[ModuleCat.{u + 1} Λ])).obj A)) ≫
+      (L((pullback.diagonal a)^*[ModuleCat.{u + 1} Λ])).map
+        (tensorBaseChangeCounitApp (ModuleCat.{u + 1} Λ) (prodMapStructure a) p π a w A) ≫
+      diagonalRestrictApp p hp A =
+    (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) a (pullback.diagonal (𝟙 (Spec (.of Ω))))
+        _ diagonal_comp_prodMapStructure).hom.app _ ≫
+      (L((a)^*[ModuleCat.{u + 1} Λ])).map
+        (diagonalRestrictApp (a := 𝟙 (Spec (.of Ω))) π hπ ((R((a)_*[ModuleCat.{u + 1} Λ])).obj A)) ≫
+      (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) a).counit.app A := by
+  have S := leftDerivedUpperStar_map_comp_compSectionIso (ModuleCat.{u + 1} Λ) a π p
+    (prodMapStructure a) (pullback.diagonal (𝟙 _)) (pullback.diagonal a) w
+    diagonal_comp_prodMapStructure hπ hp ((R((a)_*[ModuleCat.{u + 1} Λ])).obj A)
+  have N : (L((pullback.diagonal a)^*[ModuleCat.{u + 1} Λ])).map
+        ((L((p)^*[ModuleCat.{u + 1} Λ])).map
+        ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) a).counit.app A)) ≫
+        diagonalRestrictApp p hp A =
+      diagonalRestrictApp p hp ((L((a)^*[ModuleCat.{u + 1} Λ])).obj
+        ((R((a)_*[ModuleCat.{u + 1} Λ])).obj A)) ≫
+        (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) a).counit.app A :=
+    diagonalRestrictApp_naturality p hp _
+  simp only [Functor.map_comp, Category.assoc] at S
+  rw [tensorBaseChangeCounitApp]
+  simp only [Functor.map_comp, Category.assoc]
+  rw [N, diagonalRestrictApp_eq, diagonalRestrictApp_eq, reassoc_of% S]
+  simp only [Iso.hom_inv_id_app_assoc]
 
 omit [IsProper a] [Finite Λ] in
 /-- Naturality of the identification `LΔ^* (M ⊠ N) ≅ M ⊗ N` of the restriction of an external
@@ -209,6 +386,43 @@ noncomputable def lowerStarTensorMap
       ((derivedTensor (ModuleCat.{u + 1} Λ) X).obj A).map
         ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) a).counit.app B))
 
+omit [Finite Λ] in
+/-- The monoidality of the composition isomorphism `L(g₁ ≫ g₂)^* ≅ Lg₂^* ⋙ Lg₁^*`, written with
+the derived tensor product. -/
+@[reassoc]
+private lemma leftDerivedUpperStarComp_hom_app_comp_tensorIso {T S R : Scheme.{u}} (g₁ : T ⟶ S)
+    (g₂ : S ⟶ R) (g₁₂ : T ⟶ R) (hg : g₁₂ = g₁ ≫ g₂)
+    (K M : DerivedCategory (Sheaf R.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+    (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) g₁ g₂ g₁₂ hg).hom.app
+        (((derivedTensor (ModuleCat.{u + 1} Λ) R).obj K).obj M) ≫
+      (L((g₁)^*[ModuleCat.{u + 1} Λ])).map
+        (leftDerivedUpperStarTensorIso (ModuleCat.{u + 1} Λ) g₂ K M).hom ≫
+      (leftDerivedUpperStarTensorIso (ModuleCat.{u + 1} Λ) g₁ _ _).hom =
+    (leftDerivedUpperStarTensorIso (ModuleCat.{u + 1} Λ) g₁₂ K M).hom ≫
+      ((derivedTensor (ModuleCat.{u + 1} Λ) T).map
+        ((leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) g₁ g₂ g₁₂ hg).hom.app K)).app _ ≫
+      ((derivedTensor (ModuleCat.{u + 1} Λ) T).obj _).map
+        ((leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) g₁ g₂ g₁₂ hg).hom.app M) := by
+  have h := leftDerivedUpperStarTensorComparison_comp (ModuleCat.{u + 1} Λ) g₁ g₂ g₁₂ hg K M
+  rw [MonoidalCategory.tensorHom_def] at h
+  exact h.symm
+
+omit [IsProper a] [Finite Λ] in
+/-- The transpose of the lax monoidal map of the direct image. -/
+private lemma map_lowerStarTensorMap_comp_counit
+    (A B : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+    (L((a)^*[ModuleCat.{u + 1} Λ])).map (lowerStarTensorMap a A B) ≫
+        (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) a).counit.app (A ⊗ B) =
+      (leftDerivedUpperStarTensorIso (ModuleCat.{u + 1} Λ) a _ _).hom ≫
+        ((derivedTensor (ModuleCat.{u + 1} Λ) X).map
+          ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) a).counit.app A)).app _ ≫
+        ((derivedTensor (ModuleCat.{u + 1} Λ) X).obj A).map
+          ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) a).counit.app B) := by
+  refine ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) a).homEquiv_counit
+    (g := lowerStarTensorMap a A B)).symm.trans ?_
+  rw [lowerStarTensorMap, Equiv.symm_apply_apply]
+
+omit [IsProper a] [Finite Λ] in
 /-- **The Künneth map on the diagonal**: the Künneth map
 `Ra_* A ⊠ Ra_* B ⟶ R(a × a)_* (A ⊠ B)` followed by the direct image of the transpose of
 `LΔ_X^* (A ⊠ B) ≅ A ⊗ B` is the transpose of `LΔ_s^* (Ra_* A ⊠ Ra_* B) ≅ Ra_* A ⊗ Ra_* B`
@@ -229,7 +443,40 @@ theorem kunnethMapOfSquares_comp_map_homEquiv_diagonal
         ((R((a)_*[ModuleCat.{u + 1} Λ])).obj (A ⊗ B))
       ((diagonalUpperStarExternalProductIso (𝟙 (Spec (.of Ω))) _ _).hom ≫
         lowerStarTensorMap a A B) := by
-  sorry
+  rw [← cancel_mono ((rightDerivedLowerStarCompIsoOfComp (ModuleCat.{u + 1} Λ) a
+    (pullback.diagonal (𝟙 _)) _ diagonal_comp_prodMapStructure.symm).hom.app (A ⊗ B))]
+  simp only [diagonalLowerStarIso, Iso.trans_hom, Iso.symm_hom, NatTrans.comp_app,
+    Category.assoc, Iso.inv_hom_id_app, Category.comp_id]
+  apply ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ)
+    (pullback.diagonal a ≫ prodMapStructure a)).homEquiv _ _).symm.injective
+  simp only [Adjunction.homEquiv_counit, Functor.map_comp, Category.assoc,
+    map_rightDerivedLowerStarCompIsoOfComp_hom_app_comp_counit]
+  rw [map_comp_map_map_comp_compIso_hom_comp_counit, map_compIso_hom_comp_counit]
+  simp only [homEquiv_symm_kunnethMapOfSquares]
+  unfold externalProduct
+  simp only [Equiv.symm_apply_apply, Functor.map_comp, Category.assoc]
+  rw [map_lowerStarTensorMap_comp_counit]
+  unfold diagonalUpperStarExternalProductIso
+  dsimp only [Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom, Iso.symm_hom, Iso.app_inv]
+  simp only [← diagonalRestrictApp_unfold (pullback.fst a a) (by simp) A,
+    ← diagonalRestrictApp_unfold (pullback.snd a a) (by simp) B,
+    ← diagonalRestrictApp_unfold (a := 𝟙 (Spec (.of Ω))) (pullback.fst _ _) (by simp)
+      ((R((a)_*[ModuleCat.{u + 1} Λ])).obj A),
+    ← diagonalRestrictApp_unfold (a := 𝟙 (Spec (.of Ω))) (pullback.snd _ _) (by simp)
+      ((R((a)_*[ModuleCat.{u + 1} Λ])).obj B)]
+  simp only [← leftDerivedUpperStarTensorIso_hom, Functor.map_comp, Category.assoc]
+  exact tensorComparison_comp_eq_of_eq _ _ _ _ _
+    (fun K M ↦ (leftDerivedUpperStarTensorIso (ModuleCat.{u + 1} Λ) _ K M).hom)
+    (fun K M ↦ (leftDerivedUpperStarTensorIso (ModuleCat.{u + 1} Λ) _ K M).hom)
+    (fun f M ↦ leftDerivedUpperStarTensorIso_hom_naturality_left _ f M)
+    (fun K _ _ f ↦ leftDerivedUpperStarTensorIso_hom_naturality_right _ K f)
+    (fun f M ↦ leftDerivedUpperStarTensorIso_hom_naturality_left _ f M)
+    (fun K _ _ f ↦ leftDerivedUpperStarTensorIso_hom_naturality_right _ K f)
+    _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+    (leftDerivedUpperStarComp_hom_app_comp_tensorIso _ _ _ _ _ _)
+    (leftDerivedUpperStarComp_hom_app_comp_tensorIso _ _ _ _ _ _)
+    (map_tensorBaseChangeCounitApp_comp_diagonalRestrictApp _ _ _ _ _ _)
+    (map_tensorBaseChangeCounitApp_comp_diagonalRestrictApp _ _ _ _ _ _)
 
 variable [HasInvertibleExponent Λ (Spec (.of Ω))]
 
@@ -293,14 +540,15 @@ theorem kunnethPushforwardMap_comp_map_evaluationKernel
           structureMorphismProduct_eq_prodMapStructure_comp.symm =
       evaluationKernel (𝟙 _) ((R(a)_![ModuleCat.{u + 1} Λ]).obj K) ≫ diagonalTrace (𝟙 _) := by
   have h₁ := map_dualizingComplexTrace_comp_dualizingComplexTrace Λ (pullback.diagonal a)
-    (prodMapStructure a) _ diagonal_comp_prodMapStructure
-    structureMorphismProduct_eq_prodMapStructure_comp.symm
+    (prodMapStructure a) _ rfl structureMorphismProduct_eq_prodMapStructure_comp.symm
     (diagonal_comp_structureMorphismProduct (a := a))
-    (by rw [Category.assoc, diagonal_comp_structureMorphismProduct, Category.comp_id])
+    (by rw [Category.assoc, ← structureMorphismProduct_eq_prodMapStructure_comp,
+      diagonal_comp_structureMorphismProduct])
   have h₂ := map_dualizingComplexTrace_comp_dualizingComplexTrace Λ a
-    (pullback.diagonal (𝟙 (Spec (.of Ω)))) _ rfl
+    (pullback.diagonal (𝟙 (Spec (.of Ω)))) _ diagonal_comp_prodMapStructure.symm
     (diagonal_comp_structureMorphismProduct (a := 𝟙 (Spec (.of Ω)))) (Category.comp_id a)
-    (by rw [Category.assoc, diagonal_comp_structureMorphismProduct, Category.comp_id])
+    (by rw [Category.assoc, ← structureMorphismProduct_eq_prodMapStructure_comp,
+      diagonal_comp_structureMorphismProduct])
   rw [← kunnethPushforwardMap_comp_map_evaluationKernel_comp_trace hK]
   simp only [Functor.map_comp, Category.assoc, diagonalTrace, diagonalLowerStarIso, Iso.trans_hom,
     Iso.symm_hom, NatTrans.comp_app]
