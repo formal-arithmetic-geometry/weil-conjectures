@@ -68,6 +68,8 @@ theorem compactSupportSiteComparison_inv_app_eq {X Y : Scheme.{u}} {f : X ⟶ Y}
 variable {X Y : Scheme.{u}} (e : X ⟶ Y)
   (c : Compactification e)
 
+set_option maxHeartbeats 800000 in
+-- The unfolded graph isomorphism makes this coherence check heavy.
 /-- **`ν^*` carries the étale graph isomorphism to the pro-étale one**: the isomorphism
 `Lσ^* Lq^* ≅ Lσ^* Lq_Z^* Dj_!` (`AlgebraicGeometry.ProEtale.compactificationEtaleGraphIso`) at
 `ν^* K` is `ν^*` of the étale one at `K`
