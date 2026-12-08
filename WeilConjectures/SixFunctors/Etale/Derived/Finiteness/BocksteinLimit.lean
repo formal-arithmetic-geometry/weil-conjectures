@@ -79,13 +79,15 @@ noncomputable abbrev constantUnitSingle :
 variable (X) in
 /-- The first morphism `ϖⁿ : Λ_X ⟶ Λ_X` of `DerivedCategory.quotPowTriangle`, with its vertices
 given as `constantUnitSingle X`. -/
-private noncomputable def quotPowMor₁ (n : ℕ) : constantUnitSingle (Λ := Λ) X ⟶ constantUnitSingle X :=
+private noncomputable def quotPowMor₁ (n : ℕ) :
+    constantUnitSingle (Λ := Λ) X ⟶ constantUnitSingle X :=
   (DerivedCategory.quotPowTriangle X.smallEtaleTopology hϖ hI n).mor₁
 
 variable (X) in
 /-- The second morphism `Λ_X ⟶ (Λ ⧸ Iⁿ)_X` of `DerivedCategory.quotPowTriangle`. -/
 private noncomputable def quotPowMor₂ (n : ℕ) :
-    constantUnitSingle (Λ := Λ) X ⟶ (DerivedCategory.quotPowTriangle X.smallEtaleTopology hϖ hI n).obj₃ :=
+    constantUnitSingle (Λ := Λ) X ⟶
+      (DerivedCategory.quotPowTriangle X.smallEtaleTopology hϖ hI n).obj₃ :=
   (DerivedCategory.quotPowTriangle X.smallEtaleTopology hϖ hI n).mor₂
 
 variable (X) in
@@ -97,7 +99,8 @@ private noncomputable def quotPowMor₃ (n : ℕ) :
 
 variable (X) in
 /-- The first component `ϖ : Λ_X ⟶ Λ_X` of `DerivedCategory.quotPowTriangleMap`. -/
-private noncomputable def quotPowMapHom₁ (n : ℕ) : constantUnitSingle (Λ := Λ) X ⟶ constantUnitSingle X :=
+private noncomputable def quotPowMapHom₁ (n : ℕ) :
+    constantUnitSingle (Λ := Λ) X ⟶ constantUnitSingle X :=
   (DerivedCategory.quotPowTriangleMap X.smallEtaleTopology hϖ hI n).hom₁
 
 private lemma quotPowMor₁_eq (n : ℕ) : quotPowMor₁ X hϖ hI n = ϖ ^ n • 𝟙 _ :=
