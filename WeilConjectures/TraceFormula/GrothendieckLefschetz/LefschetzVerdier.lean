@@ -50,11 +50,12 @@ the compatibility of trace classes with proper pushforward to the point), and on
 integral of the trace class is the trace
 (`AlgebraicGeometry.Etale.CohomologicalCorrespondence.trace_globalOperator_graph_id_eq_integral`).
 
-The compatibility with pushforward to the point is not yet proved. As for the pro-étale
-`ProEtale.CondensedRing.Correspondence.ProperPushforwardDiagram.traceClassPushforward_eq`, it
-needs the pushforward of the trace morphism along the proper maps `C ⟶ s` and `X ⟶ s`: the
-exceptional Künneth isomorphism and the evaluation kernel commute with proper pushforward, and
-dual base change is compatible with the composition isomorphisms of the lower shriek.
+The compatibility with pushforward to the point pushes both trace classes to the kernel sections
+on `X ×_s X` and `s ×_s s`
+(`AlgebraicGeometry.Etale.CohomologicalCorrespondence.integrand_traceClass_eq_kernelSection`);
+what remains, not yet proved, is that the kernel section is compatible with pushforward
+along `a × a`, that is, that the exceptional Künneth isomorphism and the evaluation kernel
+commute with proper pushforward.
 
 -/
 
