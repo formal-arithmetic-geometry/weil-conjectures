@@ -66,7 +66,7 @@ lemma twist_apply (σ : L ≃ₐ[K] L) (a : (L ≃ₐ[K] L) → L) (ρ : L ≃�
 lemma twist_mul_lam (σ : L ≃ₐ[K] L) (x : L) :
     twist f σ * lam x = lam (σ x) * twist f σ :=
   LinearMap.ext fun a => funext fun ρ => by
-    simp only [Module.End.mul_apply, twist_apply, lam_apply, map_mul, mul_assoc]
+    simp only [mul_apply_eq_comp, twist_apply, lam_apply, map_mul, mul_assoc]
 
 variable {f}
 
@@ -88,7 +88,7 @@ lemma twist_mul_twist (σ τ : L ≃ₐ[K] L) :
     twist f σ * twist f τ = lam (f σ τ : L) * twist f (σ * τ) :=
   LinearMap.ext fun a => funext fun ρ => by
     obtain ⟨ν, rfl⟩ : ∃ ν, ρ = σ * τ * ν := ⟨(σ * τ)⁻¹ * ρ, by simp [mul_assoc]⟩
-    simp only [Module.End.mul_apply, twist_apply, lam_apply, mul_assoc, mul_inv_rev,
+    simp only [mul_apply_eq_comp, twist_apply, lam_apply, mul_assoc, mul_inv_rev,
       inv_mul_cancel_left, map_mul, AlgEquiv.mul_apply]
     linear_combination (-(σ (τ (a ν)))) * hf σ τ ν
 
@@ -364,13 +364,13 @@ theorem IsQuasiAlgClosed.exists_mul_eq_of_galois_cocycle (K L : Type u) [Field K
     have hm0 : 0 < m := Nat.pos_of_ne_zero (NeZero.ne m)
     exact Nat.eq_of_mul_eq_mul_left hm0 (h.trans (mul_one m).symm)
   obtain ⟨v, hv⟩ := exists_ne (0 : Fin m → K)
-  have hspan := (finrank_eq_one_iff_of_nonzero' v hv).mp hrank
+  have hspan := (finrank_eq_one_iff_of_ne_zero' v hv).mp hrank
   choose c hc using fun σ => hspan (ψ (gen hf σ) v)
   have hc0 : ∀ σ, c σ ≠ 0 := by
     intro σ h
     have h0 : ψ (gen hf σ) v = 0 := by rw [← hc, h, zero_smul]
     have : ((f σ⁻¹ σ : L) * f 1 1) • v = 0 := by
-      rw [hsmul, ← gen_inv_mul_gen, map_mul, Module.End.mul_apply, h0, map_zero]
+      rw [hsmul, ← gen_inv_mul_gen, map_mul, mul_apply_eq_comp, h0, map_zero]
     exact hv ((smul_eq_zero.mp this).resolve_left
       (mul_ne_zero (Units.ne_zero _) (Units.ne_zero _)))
   refine ⟨fun σ => Units.mk0 (c σ) (hc0 σ), fun σ τ => ?_⟩
@@ -378,9 +378,9 @@ theorem IsQuasiAlgClosed.exists_mul_eq_of_galois_cocycle (K L : Type u) [Field K
   refine smul_left_injective L hv ?_
   simp only
   calc ((f σ τ : L) * c (σ * τ)) • v = ψ (ι hf (f σ τ) * gen hf (σ * τ)) v := by
-        rw [mul_smul, hc, hsmul, map_mul, Module.End.mul_apply]
+        rw [mul_smul, hc, hsmul, map_mul, mul_apply_eq_comp]
     _ = ψ (gen hf σ) (ψ (ι hf (c τ)) v) := by
-        rw [← gen_mul_gen, map_mul, Module.End.mul_apply, ← hc, hsmul]
+        rw [← gen_mul_gen, map_mul, mul_apply_eq_comp, ← hc, hsmul]
     _ = (σ (c τ) * c σ) • v := by
-        rw [← Module.End.mul_apply, ← map_mul, gen_mul_ι, map_mul, Module.End.mul_apply, ← hc,
+        rw [← mul_apply_eq_comp, ← map_mul, gen_mul_ι, map_mul, mul_apply_eq_comp, ← hc,
           ← hsmul, mul_smul]

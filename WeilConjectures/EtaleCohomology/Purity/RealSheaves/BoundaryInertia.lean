@@ -238,7 +238,7 @@ lemma exists_isMaximal_liesOver :
       IsScalarTower.algebraMap_apply Γ(C, c.W) C.functionField Ω b] at h'
     exact IsFractionRing.injective Γ(C, c.W) C.functionField ((algebraMap _ Ω).injective h')
   have : Algebra.IsIntegral Γ(C, c.W) (integralClosure Γ(C, c.W) Ω) :=
-    integralClosure.AlgebraIsIntegral
+    integralClosure.algebraIsIntegral
   exact Ideal.exists_maximal_ideal_liesOver_of_isIntegral (S := integralClosure Γ(C, c.W) Ω)
     c.ideal
 
