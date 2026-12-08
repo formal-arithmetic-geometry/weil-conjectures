@@ -821,9 +821,18 @@ theorem derivedWeaklyEtaleLowerShriekAdjunction_eq (Λ : Type (u + 1)) [CommRing
   rw [derivedWeaklyEtaleLowerShriekAdjunction,
     Adjunction.mapDerivedCategoryAdjunction_eq_onDerivedCategory]
 
-set_option maxHeartbeats 1000000 in
--- The instance arguments of the two pro-étale worlds (with and without small-site
--- sheafification) only agree after unfolding, which is expensive.
+/-- The derived square of the inverse of the ordinary pullback square, at `M`, is the inverse
+of the derived square. -/
+private lemma mapDerivedCategorySquareIso_comparisonFiniteOrdinaryPull_symm_hom_app (n : ℕ)
+    (M : DerivedCategory (Sheaf (ProEt.topology Y)
+      (ModuleCat.{u + 1} (ULift.{u + 1} (SpTowerShriek.R l E n))))) :
+    (Functor.mapDerivedCategorySquareIso
+        (SpTowerShriek.comparisonFiniteOrdinaryPull l E b e n).symm).hom.app M =
+      (Functor.mapDerivedCategorySquareIso
+        (SpTowerShriek.comparisonFiniteOrdinaryPull l E b e n)).inv.app M := by
+  rw [Functor.mapDerivedCategorySquareIso_symm]
+  rfl
+
 /-- **Transposes of the derived finite étale adjunction in fixed-scalar coordinates.** The
 realization of a transpose under `De_! ⊣ Le^*` is, through `finiteEtaleDerivedComparison`
 and `comparisonFinitePull`, the transpose under the derived finite étale adjunction. -/
@@ -849,16 +858,18 @@ theorem finiteEtaleDerivedAdjunction_homEquiv_symm_coordinates (n : ℕ)
     (SpTowerShriek.comparisonFiniteOrdinaryPull l E b e n).symm
     (finiteEtaleAdjunction_counit_coordinates l E b e n)
     (f ≫ (leftDerivedUpperStarIsoMapDerivedCategory _ e).hom.app M)
-  rw [derivedWeaklyEtaleLowerShriekAdjunction_eq]
   have h2 := Adjunction.homEquiv_ofNatIsoRight_symm_apply
     (weaklyEtaleLowerShriekAdjunction
       (ModuleCat.{u + 1} (ULift.{u + 1} (SpTowerShriek.R l E n))) e).onDerivedCategory
     (leftDerivedUpperStarIsoMapDerivedCategory _ e).symm f
-  refine ((SpTowerShriek.comparisonFiniteRealization l E b Y n).congr_map h2).trans
+  refine ((SpTowerShriek.comparisonFiniteRealization l E b Y n).congr_map
+    ((congrArg (fun adj => (adj.homEquiv K M).symm f)
+      (derivedWeaklyEtaleLowerShriekAdjunction_eq e _)).trans h2)).trans
     (h.trans ?_)
   congr 2
-  rw [Functor.map_comp, Category.assoc, Functor.mapDerivedCategorySquareIso_symm,
-    SpTowerShriek.comparisonFinitePull]
+  refine (Functor.map_comp_assoc (X.sfIntrinsicModuleEquivalence
+    (SpTowerShriek.R l E n)).functor.mapDerivedCategory f _ _).trans ?_
+  rw [mapDerivedCategorySquareIso_comparisonFiniteOrdinaryPull_symm_hom_app]
   rfl
 
 /-- **Levels of the transposes of the derived étale adjunction of towers, in fixed-scalar
