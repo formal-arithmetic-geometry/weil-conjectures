@@ -36,7 +36,57 @@ namespace AlgebraicGeometry
 attribute [local instance] Functor.additive_of_preserves_binary_products
   comp_preservesFiniteLimits comp_preservesFiniteColimits
 
+/-- Transport a derived image of `J`-mapped complexes along a natural isomorphism
+`J ⋙ R ≅ V ⋙ P`. -/
+private theorem nonempty_mapDerivedCategory_obj_Q_iso
+    {A B C D : Type*} [Category* A] [Category* B] [Category* C] [Category* D]
+    [Preadditive A] [Preadditive C] [Abelian B] [Abelian D]
+    [HasDerivedCategory B] [HasDerivedCategory D]
+    {J : A ⥤ B} {R : B ⥤ D} {V : A ⥤ C} {P : C ⥤ D}
+    [J.Additive] [R.Additive] [V.Additive] [P.Additive]
+    [PreservesFiniteLimits R] [PreservesFiniteColimits R]
+    (δ : J ⋙ R ≅ V ⋙ P) (K : CochainComplex A ℤ) :
+    Nonempty (R.mapDerivedCategory.obj
+      (DerivedCategory.Q.obj ((J.mapHomologicalComplex (.up ℤ)).obj K)) ≅
+      DerivedCategory.Q.obj
+        ((P.mapHomologicalComplex (.up ℤ)).obj ((V.mapHomologicalComplex (.up ℤ)).obj K))) :=
+  ⟨R.mapDerivedCategoryFactors.app _ ≪≫ DerivedCategory.Q.mapIso
+    (HomologicalComplex.Hom.isoOfComponents (fun n ↦ δ.app (K.X n))
+      (fun i j _ ↦ (δ.hom.naturality (K.d i j)).symm))⟩
+
 -- The restriction comparison uses independent localization universes.
+/-- The derived pullback of a K-flat complex is computed termwise by the module pullback. -/
+private theorem nonempty_derivedPullback_obj_Q_iso {Y S : Scheme.{u}} (r : Y ⟶ S)
+    [HasDerivedCategory.{w} (SheafOfModules.{u} (moduleRings S.toRingedSpace))]
+    [HasDerivedCategory.{w} (SheafOfModules.{u} (moduleRings Y.toRingedSpace))]
+    (P : CochainComplex (SheafOfModules.{u} (moduleRings S.toRingedSpace)) ℤ)
+    (hK : CochainComplex.IsAcyclicTensorKFlat (R := S.sheaf) P) :
+    Nonempty ((derivedPullback r).obj (DerivedCategory.Q.obj P) ≅
+      DerivedCategory.Q.obj
+        (((Scheme.Modules.pullback r).mapHomologicalComplex (.up ℤ)).obj P)) := by
+  have : (Scheme.Modules.pullback r).Additive := Scheme.Modules.instAdditivePullback r
+  obtain ⟨I, hI, hImap, hIadd, hIlim, hIcolim, hIres,
+    F, hF, hFmap, hFadd, ε, hL, htri, hflat⟩ :=
+    (derivedPullback_spec r)
+  let H : SheafOfModules.{u} (moduleRings S.toRingedSpace) ⥤
+      SheafOfModules.{u} (moduleRings Y.toRingedSpace) :=
+    Scheme.Modules.tensorPullback r
+  have hEq : F = H :=
+    CategoryTheory.Functor.ext hF (fun _ _ a ↦ hFmap a)
+  subst F
+  have : IsIso (ε.app ((HomotopyCategory.quotient _ (.up ℤ)).obj P)) := hflat P hK
+  let τ : H ≅ Scheme.Modules.pullback r :=
+    (Scheme.Modules.nonempty_tensorPullbackAdjunction r).some.leftAdjointUniq
+      (Scheme.Modules.pullbackPushforwardAdjunction r)
+  exact ⟨(derivedPullback r).mapIso ((DerivedCategory.quotientCompQhIso _).app P).symm ≪≫
+      asIso (ε.app ((HomotopyCategory.quotient _ (.up ℤ)).obj P)) ≪≫
+      (DerivedCategory.Qh (C := SheafOfModules.{u}
+        (moduleRings Y.toRingedSpace))).mapIso
+        ((H.mapHomotopyCategoryFactors (.up ℤ)).app P) ≪≫
+      (DerivedCategory.quotientCompQhIso
+        (SheafOfModules.{u} (moduleRings Y.toRingedSpace))).app _ ≪≫
+      DerivedCategory.Q.mapIso ((NatIso.mapHomologicalComplex τ (.up ℤ)).app P)⟩
+
 /-- A K-flat model on an open computes pullback along a morphism factoring through it. -/
 theorem derivedPullback_local_kFlat_model {T X : Scheme.{u}} (f : T ⟶ X)
     [HasDerivedCategory.{w} (SheafOfModules.{u} (moduleRings X.toRingedSpace))]
@@ -92,7 +142,7 @@ theorem derivedPullback_local_kFlat_model {T X : Scheme.{u}} (f : T ⟶ X)
   have hr : b ≫ g = r := by
     apply (cancel_mono U.ι).1
     rw [Category.assoc, hcomp, Scheme.Hom.resLE_comp_ι]
-  have : V.Additive := Functor.additive_of_preserves_binary_products _
+  have : V.Additive := (Scheme.Modules.overEquiv U).toAdjunction.left_adjoint_additive
   let PR : SheafOfModules.{u} (moduleRings U.toScheme.toRingedSpace) ⥤
       SheafOfModules.{u} (moduleRings W.toScheme.toRingedSpace) := Scheme.Modules.pullback r
   have : PR.Additive := Scheme.Modules.instAdditivePullback r
@@ -105,30 +155,7 @@ theorem derivedPullback_local_kFlat_model {T X : Scheme.{u}} (f : T ⟶ X)
     (Functor.mapDerivedCategoryCompIso RX V).symm.app E ≪≫
       V.mapDerivedCategory.mapIso m ≪≫ V.mapDerivedCategoryFactors.app K
   obtain ⟨θ⟩ := derivedPullback_openRestriction_iso_universes f W U hUV
-  obtain ⟨I, hI, hImap, hIadd, hIlim, hIcolim, hIres,
-    F, hF, hFmap, hFadd, ε, hL, htri, hflat⟩ :=
-    (derivedPullback_spec r)
-  let H : SheafOfModules.{u} (moduleRings U.toScheme.toRingedSpace) ⥤
-      SheafOfModules.{u} (moduleRings W.toScheme.toRingedSpace) :=
-    Scheme.Modules.tensorPullback r
-  have hEq : F = H :=
-    CategoryTheory.Functor.ext hF (fun _ _ a ↦ hFmap a)
-  subst F
-  have : IsIso (ε.app ((HomotopyCategory.quotient _ (.up ℤ)).obj P)) := hflat P hK
-  let τ : H ≅ PR :=
-    (Scheme.Modules.nonempty_tensorPullbackAdjunction r).some.leftAdjointUniq
-      (Scheme.Modules.pullbackPushforwardAdjunction r)
-  let q : (derivedPullback r).obj (DerivedCategory.Q.obj P) ≅
-      DerivedCategory.Q.obj
-        ((PR.mapHomologicalComplex (.up ℤ)).obj P) :=
-    (derivedPullback r).mapIso ((DerivedCategory.quotientCompQhIso _).app P).symm ≪≫
-      asIso (ε.app ((HomotopyCategory.quotient _ (.up ℤ)).obj P)) ≪≫
-      (DerivedCategory.Qh (C := SheafOfModules.{u}
-        (moduleRings W.toScheme.toRingedSpace))).mapIso
-        ((H.mapHomotopyCategoryFactors (.up ℤ)).app P) ≪≫
-      (DerivedCategory.quotientCompQhIso
-        (SheafOfModules.{u} (moduleRings W.toScheme.toRingedSpace))).app _ ≪≫
-      DerivedCategory.Q.mapIso ((NatIso.mapHomologicalComplex τ (.up ℤ)).app P)
+  obtain ⟨q⟩ := nonempty_derivedPullback_obj_Q_iso r P hK
   let left : RT.mapDerivedCategory.obj ((derivedPullback f).obj E) ≅
       DerivedCategory.Q.obj
         ((PR.mapHomologicalComplex (.up ℤ)).obj P) :=
@@ -146,15 +173,7 @@ theorem derivedPullback_local_kFlat_model {T X : Scheme.{u}} (f : T ⟶ X)
           (Scheme.Modules.restrictFunctorIsoPullback b)) ≪≫
       Functor.isoWhiskerLeft V (Scheme.Modules.pullbackComp b g) ≪≫
       Functor.isoWhiskerLeft V (Scheme.Modules.pullbackCongr hr)
-  let right : RT.mapDerivedCategory.obj
-      (DerivedCategory.Q.obj ((J.mapHomologicalComplex (.up ℤ)).obj K)) ≅
-      DerivedCategory.Q.obj
-        ((PR.mapHomologicalComplex (.up ℤ)).obj P) :=
-    RT.mapDerivedCategoryFactors.app _ ≪≫ DerivedCategory.Q.mapIso
-      (((Functor.mapHomologicalComplexCompIso (Iso.refl (J ⋙ RT)) (.up ℤ)).app K).symm ≪≫
-        (NatIso.mapHomologicalComplex δ (.up ℤ)).app K ≪≫
-        (Functor.mapHomologicalComplexCompIso
-          (Iso.refl (V ⋙ PR)) (.up ℤ)).app K)
+  obtain ⟨right⟩ := nonempty_mapDerivedCategory_obj_Q_iso δ K
   exact ⟨RT.mapDerivedCategory.preimageIso (left ≪≫ right.symm)⟩
 
 end AlgebraicGeometry

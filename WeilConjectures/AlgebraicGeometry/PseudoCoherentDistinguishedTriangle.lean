@@ -136,6 +136,12 @@ private theorem affine_finiteFree_module_model (X : Scheme.{u}) (U : X.Opens)
     CategoryTheory.Limits.HasBinaryBiproducts.of_hasBinaryProducts
   have : CategoryTheory.Limits.HasBinaryBiproducts D :=
     CategoryTheory.Limits.HasBinaryBiproducts.of_hasBinaryProducts
+  have : E.functor.IsLeftAdjoint := E.toAdjunction.isLeftAdjoint
+  have : E.inverse.IsLeftAdjoint := E.symm.toAdjunction.isLeftAdjoint
+  have : E.functor.PreservesZeroMorphisms :=
+    Functor.preservesZeroMorphisms_of_isLeftAdjoint _
+  have : E.inverse.PreservesZeroMorphisms :=
+    Functor.preservesZeroMorphisms_of_isLeftAdjoint _
   have : CategoryTheory.Limits.PreservesBinaryBiproducts E.functor :=
       CategoryTheory.Limits.preservesBinaryBiproducts_of_preservesBinaryProducts _
   have : CategoryTheory.Limits.PreservesBinaryBiproducts E.inverse :=

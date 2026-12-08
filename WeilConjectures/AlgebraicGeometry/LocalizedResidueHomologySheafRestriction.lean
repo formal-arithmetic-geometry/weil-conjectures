@@ -219,6 +219,106 @@ private theorem tensorPullback_iso_equivalence {Y Y' : Scheme.{u}} (i : Y' ≅ Y
 set_option synthInstance.maxSize 2048 in
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+/-- Before residue fields, the derived open restriction through the over-site agrees with the
+derived pullback along the open immersion, after changing the source localization. -/
+private theorem open_restriction_transport (S : Scheme.{u})
+    [hA : HasDerivedCategory.{w} (SheafOfModules.{u} (moduleRings S.toRingedSpace))]
+    [∀ U : S.Opens, HasDerivedCategory.{w}
+      (SheafOfModules.{u} ((moduleRings S.toRingedSpace).over U))]
+    (U : S.Opens) :
+    letI : HasDerivedCategory.{u + 1} U.toScheme.Modules :=
+      HasDerivedCategory.standard _
+    letI : HasDerivedCategory.{u + 1}
+        (SheafOfModules.{u} (moduleRings U.toScheme.toRingedSpace)) :=
+      HasDerivedCategory.standard _
+    letI : (Scheme.Modules.overEquiv U).functor.Additive :=
+      Functor.additive_of_preserves_binary_products _
+    Nonempty
+      ((SheafOfModules.overFunctor.{u}
+          (moduleRings S.toRingedSpace) U).mapDerivedCategory ⋙
+        (Scheme.Modules.overEquiv U).functor.mapDerivedCategory.{w, u + 1} ≅
+      (Localization.uniq (@DerivedCategory.Qh _ _ _ hA)
+          (@DerivedCategory.Qh _ _ _ (HasDerivedCategory.standard _))
+          (HomotopyCategory.quasiIso
+            (SheafOfModules.{u} (moduleRings S.toRingedSpace)) (.up ℤ))).functor ⋙
+        @derivedPullback _ _ U.ι (HasDerivedCategory.standard _)
+          (HasDerivedCategory.standard _)) := by
+  let A := SheafOfModules.{u} (moduleRings S.toRingedSpace)
+  let O := SheafOfModules.{u} ((moduleRings S.toRingedSpace).over U)
+  let B := SheafOfModules.{u} (moduleRings U.toScheme.toRingedSpace)
+  let hO : HasDerivedCategory.{w} O := inferInstance
+  let hB := HasDerivedCategory.standard B
+  let R : A ⥤ O := SheafOfModules.overFunctor.{u} (moduleRings S.toRingedSpace) U
+  let E : O ⥤ B := (Scheme.Modules.overEquiv U).functor
+  let : E.Additive := Functor.additive_of_preserves_binary_products _
+  have : E.IsEquivalence := by dsimp [E]; infer_instance
+  have : Limits.PreservesFiniteLimits R := by dsimp [R]; infer_instance
+  have : Limits.PreservesFiniteColimits R := by dsimp [R]; infer_instance
+  have : Limits.PreservesFiniteLimits (R ⋙ E) := Limits.comp_preservesFiniteLimits _ _
+  have : Limits.PreservesFiniteColimits (R ⋙ E) := Limits.comp_preservesFiniteColimits _ _
+  let comp : @Functor.mapDerivedCategory _ _ _ hA _ _ _ hO R _ _ _ ⋙
+        @Functor.mapDerivedCategory _ _ _ hO _ _ _ hB E _ _ _ ≅
+      @Functor.mapDerivedCategory _ _ _ hA _ _ _ hB (R ⋙ E) _ _ _ :=
+    Functor.mapDerivedCategoryCompIso R E
+  obtain ⟨α⟩ := exact_source_transport (R ⋙ E) hA (HasDerivedCategory.standard A) hB
+  let η : (Scheme.Modules.tensorPullback U.ι : A ⥤ B) ≅ R ⋙ E :=
+    (Scheme.Modules.nonempty_tensorPullbackAdjunction U.ι).some.leftAdjointUniq
+      (Scheme.Modules.pullbackPushforwardAdjunction U.ι) ≪≫
+      (Scheme.Modules.restrictFunctorIsoPullback U.ι).symm ≪≫
+      (Scheme.Modules.overFunctorEquiv U).symm
+  have : Limits.PreservesFiniteLimits (Scheme.Modules.tensorPullback U.ι : A ⥤ B) :=
+    Limits.preservesFiniteLimits_of_natIso η.symm
+  have : Limits.PreservesFiniteColimits (Scheme.Modules.tensorPullback U.ι : A ⥤ B) :=
+    Limits.preservesFiniteColimits_of_natIso η.symm
+  have : (Scheme.Modules.tensorPullback U.ι).Additive :=
+    Functor.additive_of_preserves_binary_products _
+  obtain ⟨openCompare⟩ := exact_pullback (hX := hB) (hY := HasDerivedCategory.standard A) U.ι
+  exact ⟨comp ≪≫ α ≪≫ Functor.isoWhiskerLeft _
+    ((@Functor.mapDerivedCategoryNatIso A B _ _ _ _ (HasDerivedCategory.standard A) hB
+      (Scheme.Modules.tensorPullback U.ι) (R ⋙ E) _ _ _ _ _ _ η).symm ≪≫ openCompare.symm)⟩
+
+set_option synthInstance.maxSize 2048 in
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
+/-- Derived pullback to a residue field of an open subscheme, followed by zeroth homology,
+agrees with the residue homology of the ambient scheme pulled back along the residue field
+isomorphism. -/
+private theorem residue_homology_restriction (S : Scheme.{u})
+    [d : ∀ X : Scheme.{u}, HasDerivedCategory.{w}
+      (SheafOfModules.{u} (moduleRings X.toRingedSpace))]
+    (U : S.Opens) (x : U.toScheme) :
+    Nonempty
+      (derivedPullback U.ι ⋙ derivedPullback (U.toScheme.fromSpecResidueField x) ⋙
+        DerivedCategory.homologyFunctor
+          (SheafOfModules.{u}
+            (moduleRings (Spec (U.toScheme.residueField x)).toRingedSpace)) 0 ≅
+      derivedPullback (S.fromSpecResidueField (U.ι x)) ⋙
+        DerivedCategory.homologyFunctor
+          (SheafOfModules.{u}
+            (moduleRings (Spec (S.residueField (U.ι x))).toRingedSpace)) 0 ⋙
+        Scheme.Modules.tensorPullback (Spec.map (U.ι.residueFieldMap x))) := by
+  let g := S.fromSpecResidueField (U.ι x)
+  let r := Spec.map (U.ι.residueFieldMap x)
+  let T : SheafOfModules.{u} (moduleRings (Spec (S.residueField (U.ι x))).toRingedSpace) ⥤
+      SheafOfModules.{u} (moduleRings (Spec (U.toScheme.residueField x)).toRingedSpace) :=
+    Scheme.Modules.tensorPullback r
+  let HD := DerivedCategory.homologyFunctor
+    (SheafOfModules.{u} (moduleRings (Spec (U.toScheme.residueField x)).toRingedSpace)) 0
+  obtain ⟨_, _, _, c, _⟩ := exists_derivedPullbackComposition.{u, w}
+  have square : r ≫ g = U.toScheme.fromSpecResidueField x ≫ U.ι :=
+    U.ι.SpecMap_residueFieldMap_fromSpecResidueField x
+  have : T.IsEquivalence := tensorPullback_iso_equivalence (asIso r)
+  have : T.Additive := Functor.additive_of_preserves_binary_products _
+  obtain ⟨exactCompare⟩ := exact_pullback r
+  exact ⟨Functor.isoWhiskerRight (c _ _ ≪≫
+      eqToIso (congrArg (fun k ↦ derivedPullback k) square.symm) ≪≫ (c r g).symm) HD ≪≫
+    Functor.isoWhiskerLeft (derivedPullback g)
+      (Functor.isoWhiskerRight exactCompare HD ≪≫
+        (T.mapDerivedCategoryHomologyFunctorIso 0).symm)⟩
+
+set_option synthInstance.maxSize 2048 in
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
 /-- The residue homology sheaf of a restriction is the tensor pullback of the original
 residue homology sheaf, before applying global sections or changing their scalars.
 (Stacks, Tags 08DW, 0D5S) -/
@@ -252,98 +352,19 @@ theorem nonempty_localizedResidueHomology_sheaf_restriction_iso (S : Scheme.{u})
           (SheafOfModules.{u}
             (moduleRings (Spec (S.residueField (U.ι x))).toRingedSpace)) 0 ⋙
         Scheme.Modules.tensorPullback (Spec.map (U.ι.residueFieldMap x))) := by
-  classical
-  let A := SheafOfModules.{u} (moduleRings S.toRingedSpace)
-  let O := SheafOfModules.{u} ((moduleRings S.toRingedSpace).over U)
-  let : Abelian O := inferInstance
-  let B := SheafOfModules.{u} (moduleRings U.toScheme.toRingedSpace)
   let C := SheafOfModules.{u} (moduleRings (Spec (S.residueField (U.ι x))).toRingedSpace)
-  let D := SheafOfModules.{u} (moduleRings (Spec (U.toScheme.residueField x)).toRingedSpace)
-  let : Abelian A := inferInstance
-  let : Abelian B := inferInstance
-  let : Abelian C := inferInstance
-  let : Abelian D := inferInstance
-  let hA : HasDerivedCategory.{w} A := inferInstance
-  let hO : HasDerivedCategory.{w} O := inferInstance
-  let hC : HasDerivedCategory.{w} C := inferInstance
-  let hB := HasDerivedCategory.standard B
-  let hD := HasDerivedCategory.standard D
-  let : HasDerivedCategory.{u + 1} B := hB
-  let : HasDerivedCategory.{u + 1} D := hD
-  let R : A ⥤ O := SheafOfModules.overFunctor.{u} (moduleRings S.toRingedSpace) U
-  let E : O ⥤ B := (Scheme.Modules.overEquiv U).functor
-  let : E.Additive := Functor.additive_of_preserves_binary_products _
-  have : E.IsEquivalence := by dsimp [E]; infer_instance
-  have : Limits.PreservesFiniteLimits R := by dsimp [R]; infer_instance
-  have : Limits.PreservesFiniteColimits R := by dsimp [R]; infer_instance
-  let F := @Functor.mapDerivedCategory _ _ _ hA _ _ _ hO R _ _ _ ⋙
-    @Functor.mapDerivedCategory _ _ _ hO _ _ _ hB E _ _ _
-  have : Limits.PreservesFiniteLimits (R ⋙ E) := Limits.comp_preservesFiniteLimits _ _
-  have : Limits.PreservesFiniteColimits (R ⋙ E) := Limits.comp_preservesFiniteColimits _ _
-  let combined := @Functor.mapDerivedCategory _ _ _ hA _ _ _ hB (R ⋙ E) _ _ _
-  let comp : combined ≅ F := (Functor.mapDerivedCategoryCompIso R E).symm
+  let T : C ⥤ _ := Scheme.Modules.tensorPullback (Spec.map (U.ι.residueFieldMap x))
   let g := S.fromSpecResidueField (U.ι x)
-  let r := Spec.map (U.ι.residueFieldMap x)
-  let T : C ⥤ D := Scheme.Modules.tensorPullback r
-  let L := @derivedPullback _ _ g hA hC
-  let Lx := @derivedPullback _ _ (U.toScheme.fromSpecResidueField x) hB hD
-  let HC := @DerivedCategory.homologyFunctor _ _ _ hC 0
-  let HD := @DerivedCategory.homologyFunctor _ _ _ hD 0
-  change Nonempty (F ⋙ Lx ⋙ HD ≅ L ⋙ HC ⋙ T)
-  let sA := HasDerivedCategory.standard A
-  let sO := HasDerivedCategory.standard O
-  let sC := HasDerivedCategory.standard C
-  let : ∀ X : Scheme.{u}, HasDerivedCategory.{u + 1}
-      (SheafOfModules.{u} (moduleRings X.toRingedSpace)) :=
-    fun _ ↦ HasDerivedCategory.standard _
-  let : HasDerivedCategory.{u + 1} A := sA
-  let : HasDerivedCategory.{u + 1} O := sO
-  let : HasDerivedCategory.{u + 1} B := hB
-  let : HasDerivedCategory.{u + 1} C := sC
-  let : HasDerivedCategory.{u + 1} D := hD
-  let eA := (Localization.uniq (@DerivedCategory.Qh _ _ _ hA)
-    (@DerivedCategory.Qh _ _ _ sA) (HomotopyCategory.quasiIso A (.up ℤ))).functor
-  let eC := (Localization.uniq (@DerivedCategory.Qh _ _ _ hC)
-    (@DerivedCategory.Qh _ _ _ sC) (HomotopyCategory.quasiIso C (.up ℤ))).functor
-  obtain ⟨α⟩ := exact_source_transport (R ⋙ E) hA sA hB
-  let first : F ≅ eA ⋙ (R ⋙ E).mapDerivedCategory :=
-    comp.symm ≪≫ α
-  let η : (Scheme.Modules.tensorPullback U.ι : A ⥤ B) ≅ R ⋙ E :=
-    (Scheme.Modules.nonempty_tensorPullbackAdjunction U.ι).some.leftAdjointUniq
-      (Scheme.Modules.pullbackPushforwardAdjunction U.ι) ≪≫
-      (Scheme.Modules.restrictFunctorIsoPullback U.ι).symm ≪≫
-      (Scheme.Modules.overFunctorEquiv U).symm
-  have : Limits.PreservesFiniteLimits (Scheme.Modules.tensorPullback U.ι : A ⥤ B) :=
-    Limits.preservesFiniteLimits_of_natIso η.symm
-  have : Limits.PreservesFiniteColimits (Scheme.Modules.tensorPullback U.ι : A ⥤ B) :=
-    Limits.preservesFiniteColimits_of_natIso η.symm
-  have : (Scheme.Modules.tensorPullback U.ι).Additive :=
-    Functor.additive_of_preserves_binary_products _
-  obtain ⟨openCompare⟩ := exact_pullback U.ι
-  let openIso : (R ⋙ E).mapDerivedCategory ≅ derivedPullback U.ι :=
-    (@Functor.mapDerivedCategoryNatIso A B _ _ _ _ sA hB
-      (Scheme.Modules.tensorPullback U.ι) (R ⋙ E) _ _ _ _ _ _ η).symm ≪≫ openCompare.symm
-  obtain ⟨_, _, _, c, _⟩ := exists_derivedPullbackComposition
-  have square : r ≫ g = U.toScheme.fromSpecResidueField x ≫ U.ι :=
-    U.ι.SpecMap_residueFieldMap_fromSpecResidueField x
-  let residueIso : derivedPullback U.ι ⋙ Lx ≅ derivedPullback g ⋙ derivedPullback r :=
-    c _ _ ≪≫
-      eqToIso (congrArg (fun k ↦ derivedPullback k) square.symm) ≪≫ (c r g).symm
-  have : T.IsEquivalence := tensorPullback_iso_equivalence (asIso r)
-  have : T.Additive := Functor.additive_of_preserves_binary_products _
-  obtain ⟨exactCompare⟩ := exact_pullback r
-  obtain ⟨β⟩ := pullback_transport g hC hA sC sA
-  obtain ⟨γ⟩ := homology_transport C hC sC 0
-  let core : (R ⋙ E).mapDerivedCategory ⋙ Lx ⋙ HD ≅
-      derivedPullback g ⋙ DerivedCategory.homologyFunctor C 0 ⋙ T :=
-    Functor.isoWhiskerRight openIso (Lx ⋙ HD) ≪≫
-      Functor.isoWhiskerRight residueIso HD ≪≫
-      Functor.isoWhiskerLeft (derivedPullback g)
-        (Functor.isoWhiskerRight exactCompare HD ≪≫
-          (T.mapDerivedCategoryHomologyFunctorIso 0).symm)
-  exact ⟨Functor.isoWhiskerRight first (Lx ⋙ HD) ≪≫
-    Functor.isoWhiskerLeft eA core ≪≫
-    Functor.isoWhiskerRight β.symm (DerivedCategory.homologyFunctor C 0 ⋙ T) ≪≫
-    Functor.isoWhiskerLeft L (Functor.isoWhiskerRight γ T)⟩
+  obtain ⟨first⟩ := open_restriction_transport S U
+  obtain ⟨core⟩ := residue_homology_restriction.{u, u + 1} S
+    (d := fun _ ↦ HasDerivedCategory.standard _) U x
+  obtain ⟨β⟩ := pullback_transport g inferInstance inferInstance
+    (HasDerivedCategory.standard _) (HasDerivedCategory.standard _)
+  obtain ⟨γ⟩ := homology_transport C inferInstance (HasDerivedCategory.standard _) 0
+  exact ⟨(Functor.associator _ _ _).symm ≪≫ Functor.isoWhiskerRight first _ ≪≫
+    Functor.associator _ _ _ ≪≫ Functor.isoWhiskerLeft _ core ≪≫
+    (Functor.associator _ _ _).symm ≪≫ Functor.isoWhiskerRight β.symm _ ≪≫
+    Functor.associator _ _ _ ≪≫ Functor.isoWhiskerLeft _
+      ((Functor.associator _ _ _).symm ≪≫ Functor.isoWhiskerRight γ T)⟩
 
 end AlgebraicGeometry

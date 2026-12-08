@@ -128,7 +128,7 @@ theorem isAffineOpen_of_isDedekindDomain (U : X.Opens) : IsAffineOpen U := by
       (I : FractionalIdeal Γ(X, ⊤)⁰ X.functionField)⁻¹ : FractionalIdeal _ _),
       ∃ t ∈ Ideal.span s, X.germToFunctionField U t = y := by
     intro y hy
-    rw [← FractionalIdeal.mem_coe, FractionalIdeal.coe_mul] at hy
+    rw [← FractionalIdeal.mem_coeToSubmodule, FractionalIdeal.coeToSubmodule_mul] at hy
     refine Submodule.mul_induction_on hy (fun m hm n hn ↦ ?_) fun y₁ y₂ ⟨t₁, ht₁, e₁⟩
       ⟨t₂, ht₂, e₂⟩ ↦ ⟨t₁ + t₂, add_mem ht₁ ht₂, by rw [map_add, e₁, e₂]⟩
     obtain ⟨a, ha, rfl⟩ := (FractionalIdeal.mem_coeIdeal _).1 hm
@@ -141,7 +141,7 @@ theorem isAffineOpen_of_isDedekindDomain (U : X.Opens) : IsAffineOpen U := by
       Ideal.mul_mem_right _ _ (Ideal.subset_span ⟨a, ha, rfl⟩), ?_⟩
     rw [map_mul, hβ, Scheme.germToFunctionField_map_quasiProjective]
     rfl
-  rw [FractionalIdeal.coe_ideal_mul_inv I hI0] at key
+  rw [FractionalIdeal.coeIdeal_mul_inv I hI0] at key
   obtain ⟨t, ht, ht1⟩ := key 1 (FractionalIdeal.one_mem_one _)
   have ht' : t = 1 := X.germToFunctionField_injective U (by rw [ht1, map_one])
   refine isAffineOpen_of_isAffineOpen_basicOpen U s

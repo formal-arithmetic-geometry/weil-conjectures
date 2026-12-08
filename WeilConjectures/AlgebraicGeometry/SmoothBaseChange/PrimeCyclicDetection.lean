@@ -46,7 +46,7 @@ private theorem prime_cyclic_vanishing_in_integer_coefficients
   have hr : (r : P) = 0 := by
     apply ULift.ext
     exact ZMod.natCast_self r
-  have hi : (Ideal.span {(r : P)} : Ideal P) = ⊥ := by simp [hr]
+  have hi : (Ideal.span {(r : P)} : Ideal P) = ⊥ := by simp
   let l : ModuleCat.of.{u + 1} P (P ⧸ (Ideal.span {(r : P)} : Ideal P)) ≅
       ModuleCat.of.{u + 1} P P :=
     (Submodule.quotEquivOfEqBot _ hi).toModuleIso

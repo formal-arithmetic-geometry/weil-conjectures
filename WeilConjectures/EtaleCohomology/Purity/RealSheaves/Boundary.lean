@@ -215,7 +215,7 @@ theorem residueFrobenius_mem_boundaryStalk (ρ : Representation (PadicAlgCl l) W
   rw [← D.normalizes_inertia s] at hg
   obtain ⟨h, hh, rfl⟩ := Subgroup.mem_map.1 hg
   change ρ (D.residueFrobenius s * h * (D.residueFrobenius s)⁻¹) (ρ (D.residueFrobenius s) v) = _
-  rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel_right, map_mul, Module.End.mul_apply]
+  rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel_right, map_mul, mul_apply_eq_comp]
   exact congrArg _ (hv ⟨h, hh⟩)
 
 /-- The residue Frobenius `F_s` acting on the boundary stalk `V ^ (I_s)`, the Frobenius of the stalk
@@ -233,7 +233,7 @@ theorem apply_eq_boundaryFrobenius (ρ : Representation (PadicAlgCl l) WU.carrie
   have hv : ρ ((D.residueFrobenius s)⁻¹ * g) v = v :=
     (Representation.mem_invariants _ _).1 v.2 ⟨_, hg⟩
   calc ρ g v = ρ (D.residueFrobenius s) (ρ ((D.residueFrobenius s)⁻¹ * g) v) := by
-        rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel_left]
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel_left]
     _ = D.boundaryFrobenius l ρ s v := by rw [hv]; rfl
 
 omit [FiniteDimensional (PadicAlgCl l) V] in
@@ -253,12 +253,12 @@ theorem boundaryStalk_conj (ρ : Representation (PadicAlgCl l) WU.carrier V) (w 
       change ρ (w * h * w⁻¹) v = v at this
       change ρ h (ρ w⁻¹ v) = ρ w⁻¹ v
       conv_rhs => rw [← this]
-      rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul]
+      rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
       simp [mul_assoc]
-    · rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    · rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
   · rintro ⟨u, hu, rfl⟩ ⟨_, ⟨h, hh, rfl⟩⟩
     change ρ (w * h * w⁻¹) (ρ w u) = ρ w u
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel_right, map_mul, Module.End.mul_apply,
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel_right, map_mul, mul_apply_eq_comp,
       hu ⟨h, hh⟩]
 
 /-- The boundary stalk with its residue Frobenius is independent of the path up to
@@ -268,7 +268,7 @@ noncomputable def boundaryStalkConjEquiv (ρ : Representation (PadicAlgCl l) WU.
     (w : WU.carrier) (s : ↥((Set.range j.base)ᶜ)) :
     D.boundaryStalk l ρ s ≃ₗ[PadicAlgCl l] (D.conj w).boundaryStalk l ρ s :=
   (Submodule.equivMapOfInjective (ρ w) (fun a b h ↦ by
-      simpa [← Module.End.mul_apply, ← map_mul] using congrArg (ρ w⁻¹) h) _).trans
+      simpa [← mul_apply_eq_comp, ← map_mul] using congrArg (ρ w⁻¹) h) _).trans
     (LinearEquiv.ofEq _ _ (D.boundaryStalk_conj l ρ w s).symm)
 
 omit [FiniteDimensional (PadicAlgCl l) V] in
@@ -288,7 +288,7 @@ theorem boundaryStalkConjEquiv_boundaryFrobenius
       (D.conj w).boundaryFrobenius l ρ s (D.boundaryStalkConjEquiv l ρ w s v) := by
   ext
   change ρ w (ρ (D.residueFrobenius s) v) = ρ (w * D.residueFrobenius s * w⁻¹) (ρ w v)
-  rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel_right]
+  rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel_right]
 
 /-- A lisse Weil sheaf on `C₀` restricts to a lisse Weil sheaf on `U₀`: the geometric part of
 `W(U₀)` maps continuously into that of `W(C₀)`. -/
