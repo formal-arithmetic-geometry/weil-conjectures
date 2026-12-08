@@ -15149,6 +15149,7 @@ public import WeilConjectures.CategoryTheory.DerivedCategory.TraceFilteredAdditi
 public import WeilConjectures.CategoryTheory.DerivedCategory.TraceLaws
 public import WeilConjectures.CategoryTheory.DerivedCategory.TraceProjective
 public import WeilConjectures.CategoryTheory.DerivedCategory.TraceScalarExtension
+public import WeilConjectures.CategoryTheory.DerivedCategory.TriangleStrictification
 public import WeilConjectures.CategoryTheory.DerivedCategory.UnboundedCohomologyObstruction.DerivedUnboundedCohomologyObstruction
 public import WeilConjectures.CategoryTheory.DerivedCategory.UniversalCoefficient
 public import WeilConjectures.CategoryTheory.DerivedCategory.ZSMul
@@ -21423,6 +21424,7 @@ public import WeilConjectures.SixFunctors.Etale.Derived.Finiteness.TargetLocal
 public import WeilConjectures.SixFunctors.Etale.Derived.ForgetCohomologyVanishing
 public import WeilConjectures.SixFunctors.Etale.Derived.FrobeniusCorrespondence
 public import WeilConjectures.SixFunctors.Etale.Derived.FrobeniusCorrespondenceOperator
+public import WeilConjectures.SixFunctors.Etale.Derived.FrobeniusCorrespondenceOperatorKInjective
 public import WeilConjectures.SixFunctors.Etale.Derived.GenericFibre.ClosedSupport
 public import WeilConjectures.SixFunctors.Etale.Derived.GenericFibre.Comparison
 public import WeilConjectures.SixFunctors.Etale.Derived.GenericFibre.DirectImage
@@ -25903,6 +25905,7 @@ public import WeilConjectures.TraceFormula.GenericBaseChangePullback
 public import WeilConjectures.TraceFormula.GenericQuotient
 public import WeilConjectures.TraceFormula.GraphPieces
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.Affine
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.ClosedUnitCorrespondence
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.CoefficientChange
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.Curve
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.DegreeOne
@@ -25915,6 +25918,8 @@ public import WeilConjectures.TraceFormula.GrothendieckLefschetz.Integral
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KernelSection
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.LefschetzVerdier
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.LocalTerm
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.LocalizationTriangle
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.OpenCounitCorrespondence
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.Point
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointCount
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClass
@@ -25929,6 +25934,7 @@ public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClass
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClassTransportPairing
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClassTransportSteps
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClassZigzag
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.ProperTriangleAdditivity
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PushforwardComp
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PushforwardToPoint
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.Rational
