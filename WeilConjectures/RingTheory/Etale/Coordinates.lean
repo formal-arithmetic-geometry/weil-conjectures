@@ -222,8 +222,8 @@ theorem exists_etale_aeval_sumElim_of_ker [Smooth R A] [Smooth R B]
     IsLocalizedModule.map_apply p.primeCompl l₁ l₂ e x
   have hsurj : Function.Surjective eₚ := by
     refine LinearMap.range_eq_top.mp (top_unique ?_)
-    refine Submodule.le_of_le_smul_of_le_jacobson_bot (I := IsLocalRing.maximalIdeal Ap)
-      Module.Finite.fg_top (IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top).ge ?_
+    refine Submodule.le_of_le_smul_of_le_jacobson (I := IsLocalRing.maximalIdeal Ap)
+      Module.Finite.fg_top (IsLocalRing.ringJacobson_eq_maximalIdeal Ap).ge ?_
     have hspanA : Submodule.span Ap (l₂ '' Set.univ) = ⊤ :=
       span_eq_top_of_isLocalizedModule Ap p.primeCompl l₂ Submodule.span_univ
     rw [← hspanA, Submodule.span_le]

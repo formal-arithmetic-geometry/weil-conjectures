@@ -160,9 +160,9 @@ theorem flat_and_flat_of_flat_fibre_noetherian
       rw [← hres] at hx'
       exact Submodule.smul_mono
         (IsLocalRing.map_maximalIdeal_le (algebraMap S S')) le_rfl hx'
-    exact top_ne_bot (Submodule.eq_bot_of_le_smul_of_le_jacobson_bot
+    exact top_ne_bot (Submodule.eq_bot_of_le_smul_of_le_jacobson
       (IsLocalRing.maximalIdeal S') ⊤ Module.Finite.fg_top hle
-      (by rw [IsLocalRing.jacobson_eq_maximalIdeal _ bot_ne_top]))
+      (IsLocalRing.ringJacobson_eq_maximalIdeal S').ge)
   have : Module.FaithfullyFlat S M :=
     { hSM with
       submodule_ne_top := fun m hm => by

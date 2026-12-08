@@ -97,10 +97,10 @@ theorem homogeneous_independence_localization
     have hmap : m ≤ Ideal.span (Set.range z) ⊔ m ^ 2 := by
       simpa only [Ideal.map_sup, Ideal.map_pow, Ideal.map_span, ← Set.range_comp', m, z]
         using Ideal.map_mono (f := algebraMap A R) hI
-    have hJac : m ≤ Ideal.jacobson (⊥ : Ideal R) := by
-      rw [hm, IsLocalRing.jacobson_eq_maximalIdeal _ bot_ne_top]
+    have hJac : m ≤ Ring.jacobson R := by
+      rw [hm, IsLocalRing.ringJacobson_eq_maximalIdeal]
     apply le_antisymm
-    · exact Submodule.le_of_le_smul_of_le_jacobson_bot
+    · exact Submodule.le_of_le_smul_of_le_jacobson
         (IsNoetherian.noetherian m) hJac (by simpa only [smul_eq_mul, pow_two] using hmap)
     · apply Ideal.span_le.mpr
       rintro _ ⟨i, rfl⟩

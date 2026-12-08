@@ -74,13 +74,13 @@ theorem lan_preserves_colimit_of_representables
       rfl
     rw [eq]
     infer_instance
-  have : IsIso (Functor.whiskerLeft (Presheaf.functorToRepresentables.{u + 1} G) a') := by
+  have : IsIso (Functor.whiskerLeft
+      (CostructuredArrow.proj uliftYoneda.{u + 1} G ⋙ uliftYoneda.{u + 1}) a') := by
     rw [NatTrans.isIso_iff_isIso_app]
     intro i
-    exact happ i.unop.1.unop
-  have : IsIso (a'.app G) := isIso_app_coconePt_of_preservesColimit
-    (Presheaf.functorToRepresentables.{u + 1} G) a' (Presheaf.coconeOfRepresentable.{u + 1} G)
-      (Presheaf.colimitOfRepresentable.{u + 1} G)
+    exact happ i.left
+  have : IsIso (a'.app G) := isIso_app_coconePt_of_preservesColimit _ a' _
+    (denseAtUliftYoneda.{u + 1} G)
   have : IsIso (colimit.desc (K ⋙ B.op.lan.obj G)
       ((B.op.lan.obj G).mapCocone c)) := by exact this
   have : IsIso ((colimit.isColimit (K ⋙ B.op.lan.obj G)).desc

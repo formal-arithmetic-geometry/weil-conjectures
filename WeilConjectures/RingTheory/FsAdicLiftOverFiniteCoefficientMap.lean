@@ -243,8 +243,8 @@ theorem exists_fs_adic_lift_over_finite_coefficient_map
     finite_coefficient_tensor_kernel_reduction α hα hres γ hγ φ ψ hψγ F hF hflat hsurj
       (by rw [hqψ]; exact hkerθ)
   have hker : RingHom.ker F = ⊥ :=
-    Submodule.eq_bot_of_le_smul_of_le_jacobson_bot L (RingHom.ker F)
-      (IsNoetherian.noetherian _) hK hrad
+    Submodule.eq_bot_of_le_smul_of_le_jacobson L (RingHom.ker F)
+      (IsNoetherian.noetherian _) hK (Ideal.jacobson_bot (R := D) ▸ hrad)
   have hinj : Function.Injective F := (RingHom.injective_iff_ker_eq_bot F).mpr hker
   exact ⟨C, instC, instLocalC, instAlgC, hnoeth, hcomplete, γ, hγ, hlocalγ,
     hsmooth, ψ, hlocalψ, hψγ, F, ⟨hinj, hsurj⟩, hF⟩

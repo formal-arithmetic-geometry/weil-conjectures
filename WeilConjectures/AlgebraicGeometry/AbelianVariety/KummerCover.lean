@@ -43,8 +43,8 @@ open CategoryTheory IsLocalRing Opposite
 ideal is zero (Nakayama's lemma). -/
 theorem IsLocalRing.maximalIdeal_eq_bot_of_le_sq {R : Type*} [CommRing R] [IsLocalRing R]
     [IsNoetherianRing R] (h : maximalIdeal R ≤ maximalIdeal R ^ 2) : maximalIdeal R = ⊥ :=
-  Submodule.eq_bot_of_le_smul_of_le_jacobson_bot _ _ (IsNoetherian.noetherian _)
-    (by rwa [smul_eq_mul, ← pow_two]) (jacobson_eq_maximalIdeal ⊥ bot_ne_top).ge
+  Submodule.eq_bot_of_le_smul_of_le_jacobson _ _ (IsNoetherian.noetherian _)
+    (by rwa [smul_eq_mul, ← pow_two]) (ringJacobson_eq_maximalIdeal R).ge
 
 namespace AlgebraicGeometry
 

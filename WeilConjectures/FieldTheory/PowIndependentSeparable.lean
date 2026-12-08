@@ -68,7 +68,7 @@ theorem PowIndependent.eq_zero_of_mem_adjoin {x : Q} (hx : Transcendental k x) {
     rw [coeff_mul_C, ← map_frobenius_expand p, coeff_map, coeff_expand_mul' hp.pos, frobenius_def]
   intro E
   have h' := hf E
-  have hfE : f E = 0 := Polynomial.ext fun n ↦ by rw [hcoeff n E, coeff_zero]
+  have hfE : f E = 0 := AddMonoidAlgebra.ext <| Finsupp.ext fun n ↦ by rw [hcoeff n E, coeff_zero]
   rw [hfE, map_zero] at h'
   exact (mul_eq_zero.1 h').resolve_right hD
 

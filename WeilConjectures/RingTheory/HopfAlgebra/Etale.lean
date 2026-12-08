@@ -112,8 +112,8 @@ theorem isNilpotent_ker_identityComponentCounit :
   have : IsArtinianRing (A ⧸ identityComponentIdeal K A) := .of_finite K _
   have h := IsLocalRing.eq_maximalIdeal (RingHom.ker_isMaximal_of_surjective
     (identityComponentCounit K A) fun c ↦ ⟨algebraMap K _ c, by simp⟩)
-  rw [h, ← IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top]
-  exact IsArtinianRing.isNilpotent_jacobson_bot
+  rw [h, ← IsLocalRing.ringJacobson_eq_maximalIdeal]
+  exact IsArtinianRing.isNilpotent_jacobson _
 
 /-- The identity component is a closed subgroup scheme: its ideal is a coideal, so the local ring
 at the identity inherits a bialgebra structure. The comultiplication `ψ : A → A_𝔪 ⊗ A_𝔪` sends

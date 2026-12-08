@@ -50,7 +50,7 @@ theorem proper_closed_fiber_open_eq_top
   rw [range_comap_of_surjective _ _ Ideal.Quotient.mk_surjective,
     Ideal.mk_ker]
   change I ≤ (f (g t)).asIdeal
-  have hIm : I ≤ m := (IsAdicComplete.le_jacobson_bot I).trans
+  have hIm : I ≤ m := ((IsAdicComplete.le_jacobson I).trans Ideal.jacobson_bot.ge).trans
     ((Ideal.jacobson_mono (show (⊥ : Ideal A) ≤ m from bot_le)).trans
       (by let := hm; exact le_of_eq (Ideal.jacobson_eq_self_of_isMaximal (I := m))))
   change I ≤ (h t).asIdeal

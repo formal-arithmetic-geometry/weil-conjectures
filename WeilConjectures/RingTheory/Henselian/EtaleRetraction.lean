@@ -465,8 +465,8 @@ theorem henselianLocalRing_of_forall_exists_isIdempotentElem
       refine Submodule.add_mem_sup ⟨p.eval b, rfl⟩ ?_
       rw [Ideal.smul_top_eq_map]
       exact hmem
-    have := Submodule.le_of_le_smul_of_le_jacobson_bot (Module.Finite.fg_top)
-      (maximalIdeal_le_jacobson ⊥) htop
+    have := Submodule.le_of_le_smul_of_le_jacobson (Module.Finite.fg_top)
+      (ringJacobson_eq_maximalIdeal _).ge htop
     exact fun a ↦ this Submodule.mem_top
   -- the root
   obtain ⟨a, ha⟩ := hsurj (π x)

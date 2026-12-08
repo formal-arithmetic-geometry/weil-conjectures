@@ -117,7 +117,7 @@ theorem root_normalization_generic_stalk_maximalIdeal
     exact hcot
   apply le_antisymm
   · exact IsLocalRing.map_maximalIdeal_le v
-  · exact Submodule.le_of_le_smul_of_le_jacobson_bot
-      (IsNoetherian.noetherian m) (IsLocalRing.maximalIdeal_le_jacobson (⊥ : Ideal C)) hle
+  · exact Submodule.le_of_le_smul_of_le_jacobson
+      (IsNoetherian.noetherian m) (IsLocalRing.ringJacobson_eq_maximalIdeal C).ge hle
 
 end AlgebraicGeometry.Scheme

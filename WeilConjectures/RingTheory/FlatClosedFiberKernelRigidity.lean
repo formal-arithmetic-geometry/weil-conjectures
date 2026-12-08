@@ -57,12 +57,12 @@ private theorem injective_of_flat_target_of_ker_le
   have hK : K ≤ (maximalIdeal A).map (algebraMap A D) • K := by
     intro d hd
     exact (SetLike.ext_iff.mp heq d).mp hd
-  have hm : (maximalIdeal A).map (algebraMap A D) ≤ (⊥ : Ideal D).jacobson := by
-    rw [Ideal.jacobson_bot, IsLocalRing.ringJacobson_eq_maximalIdeal]
+  have hm : (maximalIdeal A).map (algebraMap A D) ≤ Ring.jacobson D := by
+    rw [IsLocalRing.ringJacobson_eq_maximalIdeal]
     exact Ideal.map_le_iff_le_comap.mpr (by
       intro a ha
       exact map_nonunit (algebraMap A D) a ha)
-  have hzero : K = ⊥ := Submodule.eq_bot_of_le_smul_of_le_jacobson_bot
+  have hzero : K = ⊥ := Submodule.eq_bot_of_le_smul_of_le_jacobson
     _ K (IsNoetherian.noetherian K) hK hm
   exact (RingHom.injective_iff_ker_eq_bot g.toRingHom).mpr hzero
 

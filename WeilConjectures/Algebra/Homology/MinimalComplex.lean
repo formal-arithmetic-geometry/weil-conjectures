@@ -70,8 +70,8 @@ lemma LinearMap.bijective_of_sub_mem_maximalIdeal_smul_top {V : Type*} [AddCommG
     Function.Bijective u := by
   refine OrzechProperty.bijective_of_surjective_endomorphism u ?_
   rw [← LinearMap.range_eq_top, ← top_le_iff]
-  refine Submodule.le_of_le_smul_of_le_jacobson_bot (Module.finite_def.mp inferInstance)
-    (IsLocalRing.maximalIdeal_le_jacobson ⊥) fun x _ ↦ ?_
+  refine Submodule.le_of_le_smul_of_le_jacobson (Module.finite_def.mp inferInstance)
+    (IsLocalRing.ringJacobson_eq_maximalIdeal A).ge fun x _ ↦ ?_
   have hx : x = u x - (u x - x) := by abel
   rw [hx]
   exact Submodule.sub_mem _ (Submodule.mem_sup_left (LinearMap.mem_range_self u x))

@@ -114,7 +114,7 @@ lemma toModuleCat_map_globalSectionsFrobeniusPow_apply
     rfl
   | succ m hm ih =>
     rw [globalSectionsFrobeniusPow_succ, Functor.map_comp, ModuleCat.hom_comp,
-      LinearMap.comp_apply, ih, pow_succ', Module.End.mul_apply]
+      LinearMap.comp_apply, ih, pow_succ', mul_apply_eq_comp]
     rfl
 
 variable (s : Spec (.of (AlgebraicClosure k₀)) ⟶ (X ↘ Spec (CommRingCat.of k₀)).geometricFiber)

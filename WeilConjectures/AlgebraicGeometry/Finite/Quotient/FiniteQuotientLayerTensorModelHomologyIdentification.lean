@@ -118,8 +118,8 @@ private theorem baseConstantExact (X : Scheme.{t}) (B : Type t) [CommRing B] :
   have : PreservesFiniteLimits (baseConstantFunctor X B) := comp_preservesFiniteLimits _ _
   have : PreservesFiniteColimits (baseConstantFunctor X B) := comp_preservesFiniteColimits _ _
   refine ⟨?_, inferInstance, inferInstance⟩
-  apply leftExactFunctor_le_additiveFunctor _ _
-  rw [leftExactFunctor_iff]
+  apply CategoryTheory.preservesFiniteLimits_le_additiveFunctor _ _
+  rw [CategoryTheory.ObjectProperty.preservesFiniteLimits_iff]
   infer_instance
 
 @[irreducible] private def modelHomologyIso (X : Scheme.{t}) (B : Type t) [CommRing B]

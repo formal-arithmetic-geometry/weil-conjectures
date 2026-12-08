@@ -430,7 +430,7 @@ theorem isFlatOnSite_of_local_equationalCriterion
   have := CategoryTheory.hasSheafify_addCommGrp_of_weak.{uC, vC, m} J
   have hright := siteSheafTensorRight_preservesFiniteColimits R M
   have : (siteSheafTensorRight M).Additive :=
-    (CategoryTheory.rightExactFunctor_le_additiveFunctor _ _) _ hright
+    CategoryTheory.preservesFiniteColimits_le_additiveFunctor _ _ _ hright
   have : (siteSheafTensorRight M).PreservesMonomorphisms :=
     ⟨fun g _ ↦ tensorSheaf_mono M hM g⟩
   refine ⟨?_, hright⟩
@@ -465,7 +465,7 @@ theorem isFlatOnSite_iff_local_equationalCriterion
   · intro hM
     have hright := siteSheafTensorRight_preservesFiniteColimits R M
     have : (siteSheafTensorRight M).Additive :=
-      (CategoryTheory.rightExactFunctor_le_additiveFunctor _ _) _ hright
+      CategoryTheory.preservesFiniteColimits_le_additiveFunctor _ _ _ hright
     have : (siteSheafTensorRight M).PreservesMonomorphisms :=
       ⟨fun g _ ↦ tensorSheaf_mono M hM g⟩
     refine ⟨?_, hright⟩

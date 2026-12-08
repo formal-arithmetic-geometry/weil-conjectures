@@ -133,8 +133,8 @@ theorem spanFinrank_localized_ideal_le_of_conormal_generators
     rw [Ideal.Quotient.eq_zero_iff_mem.mpr hz]
     exact q.asIdeal.zero_mem
   have hle : IA ≤ JA := by
-    apply Submodule.le_of_le_smul_of_le_jacobson_bot (hI.map (algebraMap P A))
-      (hmax.trans (IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top).ge)
+    apply Submodule.le_of_le_smul_of_le_jacobson (hI.map (algebraMap P A))
+      (hmax.trans (IsLocalRing.ringJacobson_eq_maximalIdeal A).ge)
     simpa only [pow_two, Ideal.smul_eq_mul] using hsmall
   have hEq : IA = JA := le_antisymm hle (Ideal.map_mono hJI)
   change IA.spanFinrank ≤ c

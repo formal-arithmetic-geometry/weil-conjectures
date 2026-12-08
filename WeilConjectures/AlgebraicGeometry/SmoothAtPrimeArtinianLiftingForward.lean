@@ -88,13 +88,13 @@ theorem smooth_on_open_artinian_lifting_forward
         exact RingHom.congr_fun hcomm r }
   let φR : B' →ₐ[R] B := { toRingHom := φ, commutes' := fun _ => rfl }
   have hker : IsNilpotent (RingHom.ker φ) := by
-    obtain ⟨n, hn⟩ := IsArtinianRing.isNilpotent_jacobson_bot (R := B')
+    obtain ⟨n, hn⟩ := IsArtinianRing.isNilpotent_jacobson B'
     refine ⟨n, ?_⟩
     apply le_antisymm _ bot_le
     change (RingHom.ker φ) ^ n ≤ 0
     rw [← hn]
     apply pow_le_pow_left'
-    rw [IsLocalRing.jacobson_eq_maximalIdeal _ bot_ne_top]
+    rw [IsLocalRing.ringJacobson_eq_maximalIdeal]
     exact IsLocalRing.le_maximalIdeal (RingHom.ker_ne_top φ)
   let l := Algebra.FormallySmooth.liftOfSurjective agR φR hφ hker
   refine ⟨l.toRingHom.comp (algebraMap A L), ?_, ?_⟩

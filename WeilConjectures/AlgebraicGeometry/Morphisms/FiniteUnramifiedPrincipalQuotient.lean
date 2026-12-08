@@ -43,9 +43,9 @@ private theorem algebra_unramified_of_quotient
     intro x hx
     exact (Submodule.Quotient.mk_eq_zero _).mp (Subsingleton.elim _ 0)
   have : Module.Finite A Ω[B⁄A] := Module.Finite.trans B Ω[B⁄A]
-  have hbot := Submodule.eq_bot_of_le_smul_of_le_jacobson_bot I
+  have hbot := Submodule.eq_bot_of_le_smul_of_le_jacobson I
     (⊤ : Submodule A Ω[B⁄A]) Module.Finite.fg_top hle
-    (hI.trans (IsLocalRing.maximalIdeal_le_jacobson _))
+    (hI.trans (IsLocalRing.ringJacobson_eq_maximalIdeal A).ge)
   refine subsingleton_of_forall_eq 0 fun x ↦ ?_
   have hx : x ∈ (⊥ : Submodule A Ω[B⁄A]) := hbot ▸ Submodule.mem_top
   simpa using hx

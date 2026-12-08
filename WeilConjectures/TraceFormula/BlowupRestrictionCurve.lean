@@ -45,8 +45,8 @@ lemma TangentConesMeetAtOrigin.maximalIdeal_le_radical {I J : Ideal R}
     (hIJ : TangentConesMeetAtOrigin R I J) : maximalIdeal R ≤ (I ⊔ J).radical := by
   obtain ⟨N, hN⟩ := hIJ
   have hle : maximalIdeal R ^ N ≤ I ⊔ J := by
-    refine Submodule.le_of_le_smul_of_le_jacobson_bot (I := maximalIdeal R)
-      (IsNoetherian.noetherian _) (by rw [jacobson_eq_maximalIdeal ⊥ bot_ne_top]) ?_
+    refine Submodule.le_of_le_smul_of_le_jacobson (I := maximalIdeal R)
+      (IsNoetherian.noetherian _) (ringJacobson_eq_maximalIdeal R).ge ?_
     refine (hN N le_rfl).trans (sup_le (sup_le ?_ ?_) ?_)
     · exact le_sup_of_le_left (inf_le_left.trans le_sup_left)
     · exact le_sup_of_le_left (inf_le_left.trans le_sup_right)

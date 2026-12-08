@@ -53,7 +53,7 @@ lemma natCast_mem_maximalIdeal_integers (E : Type*) [Field E] [Algebra E (PadicA
     rw [map_natCast]
     exact valuation_p l
   have h₄ := congrArg (‖·‖₊) h₂
-  simp only [nnNorm_mul, nnnorm_one, h₃] at h₄
+  simp only [nnNorm_mul, nnNorm_one, h₃] at h₄
   have hl : (1 : NNReal) < l := by exact_mod_cast (Fact.out : l.Prime).one_lt
   have : 1 / (l : NNReal) * ‖algebraMap E (PadicAlgCl l) (v : E)‖₊ < 1 :=
     calc 1 / (l : NNReal) * ‖algebraMap E (PadicAlgCl l) (v : E)‖₊ ≤ 1 / (l : NNReal) * 1 :=
