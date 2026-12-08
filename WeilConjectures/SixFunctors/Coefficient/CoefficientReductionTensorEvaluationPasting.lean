@@ -86,7 +86,7 @@ attribute [local implicit_reducible] CategoryTheory.uniformProd
   WeilConjectures.integralCoefficientSheaf WeilConjectures.integralCoefficientCommRingSheaf
   WeilConjectures.integralReductionTargetHasDerivedCategory
   WeilConjectures.coefficientFiniteHasDerived
-  CategoryTheory.sheafCompose CommRingCat.hasForgetToRingCat
+  CommRingCat.hasForgetToRingCat
 attribute [-instance] CategoryTheory.GrothendieckTopology.hasSheafify_of_essentiallySmall
 universe t u
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry

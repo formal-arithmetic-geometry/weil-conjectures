@@ -13,6 +13,9 @@ public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Sheaf
 public import Mathlib.CategoryTheory.Sites.Spaces
 public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.HasExt
 public import Mathlib.Algebra.Category.Grp.AB
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
+public import Mathlib.Algebra.Category.Grp.Limits
+public import Mathlib.CategoryTheory.Sites.LeftExact
 
 import WeilConjectures.Topology.FiniteClosedCoverCohomologyVanishing
 import WeilConjectures.Topology.IrreducibleIntegerExtensionVanishing
@@ -79,7 +82,7 @@ theorem noetherian_vanishing_irreducible
         (r : ℕ), e < r → IsZero (Sheaf.H' G r (⊤ : Opens Y)) := by
     intro e
     induction e using Nat.strong_induction_on with
-    | h e ih =>
+    | ind e ih =>
       intro Y _ _ hdimY G r hr
       apply vanishing_at_bound_of_irreducible e r ?_ Y hdimY G
       intro Z _ _ _ hdimZ H

@@ -49,8 +49,10 @@ instance {T X : Scheme.{u}} (g : T ⟶ X) (U : X.Opens) :
     (Scheme.Modules.localizedPullback g U).Additive := by
   have : (Scheme.Modules.overEquiv U).functor.Additive :=
     Functor.additive_of_preserves_binary_products _
-  have : (Scheme.Modules.overEquiv (g ⁻¹ᵁ U)).inverse.Additive :=
+  have : (Scheme.Modules.overEquiv (g ⁻¹ᵁ U)).functor.Additive :=
     Functor.additive_of_preserves_binary_products _
+  have : (Scheme.Modules.overEquiv (g ⁻¹ᵁ U)).inverse.Additive :=
+    Equivalence.inverse_additive _
   unfold Scheme.Modules.localizedPullback
   infer_instance
 

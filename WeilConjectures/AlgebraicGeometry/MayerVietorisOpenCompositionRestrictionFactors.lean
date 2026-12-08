@@ -59,11 +59,13 @@ theorem schemeMVOpenComposition_restriction_factors
       schemeMVDirectImageComposition (h ∣_ W) W.ι
     (schemeDerivedDirectImage h).map (schemeMVOpenImageLocalization X (h ⁻¹ᵁ W) I) ≫
       (schemeMVOpenComparison h W (DerivedCategory.Q.obj I)).hom =
-    (schemeDerivedDirectImage h).map ((schemeMVDirectImageLocalization (h ⁻¹ᵁ W).ι).app J) ≫
+    ((schemeDerivedDirectImage h).map ((schemeMVDirectImageLocalization (h ⁻¹ᵁ W).ι).app J) ≫
       β.hom.app (DerivedCategory.Q.obj J) ≫
       (schemeDerivedDirectImage W.ι).map
         ((schemeDerivedDirectImage (h ∣_ W)).map (LX.mapDerivedCategoryFactors.inv.app I) ≫
-          (schemeMVOpenRestrictionComparison h W).inv.app (DerivedCategory.Q.obj I)) := by
+          (schemeMVOpenRestrictionComparison h W).inv.app (DerivedCategory.Q.obj I)) :
+      (schemeDerivedDirectImage h).obj
+        (DerivedCategory.Q.obj (schemeOpenModuleImageComplex X (h ⁻¹ᵁ W) I)) ⟶ _) := by
   intro LX J β
   exact restriction_factors (schemeDerivedDirectImage h)
     (schemeDerivedDirectImage (h ⁻¹ᵁ W).ι) (schemeDerivedDirectImage (h ∣_ W))

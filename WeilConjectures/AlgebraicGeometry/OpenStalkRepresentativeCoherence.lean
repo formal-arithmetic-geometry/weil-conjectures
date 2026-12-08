@@ -250,6 +250,13 @@ private theorem representative_cohomology
   rfl
 
 
+/-- Shortcut: the open restriction preserves zero morphisms because it is additive. -/
+theorem schemeOpenRestriction_preservesZeroMorphisms (X : Scheme.{u}) (U : X.Opens) :
+    (schemeOpenRestriction X U).PreservesZeroMorphisms :=
+  Functor.preservesZeroMorphisms_of_additive _
+
+attribute [local instance high] schemeOpenRestriction_preservesZeroMorphisms
+
 /-- Exact open stalk comparison on a morphism of representatives. -/
 theorem openStalk_representative_coherence
     [∀ Y : Scheme.{u},

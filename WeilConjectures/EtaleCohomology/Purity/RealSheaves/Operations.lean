@@ -260,7 +260,7 @@ theorem zero_notMem_localEigenvalues (x : C.finitePoints) :
   have h0 : ρ (W.frobenius x) v = 0 := by rw [hv.apply_eq_smul, zero_smul]
   have : v = 0 := by
     have hv' : v = ρ (W.frobenius x)⁻¹ (ρ (W.frobenius x) v) := by
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
     rw [hv', h0, map_zero]
   exact hv.2 this
 
@@ -307,7 +307,7 @@ theorem isReal_of_map_conj_localEigenvalues
   have h₁ : ((W.localPolynomial l ρ x).map ι).map (starRingEnd ℂ) =
       (W.localPolynomial l ρ x).map ι := by
     rw [map_localPolynomial, Polynomial.map_multiset_prod_one_sub_C_mul_X, h x]
-  simpa [Polynomial.coeff_map] using congrArg (Polynomial.coeff · n) h₁
+  simpa [Polynomial.coeff_map] using congrArg (fun p : Polynomial ℂ ↦ p.coeff n) h₁
 
 /-- If the local characteristic polynomials of `σ` are those of an `ι`-real representation `ρ`,
 then every exterior power of `σ` is `ι`-real. -/

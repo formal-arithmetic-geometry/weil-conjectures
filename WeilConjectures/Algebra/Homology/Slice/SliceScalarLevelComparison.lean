@@ -24,7 +24,6 @@ set_option autoImplicit false
 universe c v r
 open CategoryTheory Opposite
 open scoped ChangeOfRings
-attribute [local implicit_reducible] CategoryTheory.sheafCompose
 attribute [local irreducible] SheafOfModules.sliceScalarComponentHom
 
 namespace SheafOfModules

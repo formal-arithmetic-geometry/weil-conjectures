@@ -35,7 +35,7 @@ set_option maxRecDepth 2048
 
 attribute [local irreducible] Scheme.Modules.tensorPullback
   Scheme.Modules.tensorPullbackCompositionIso Scheme.Modules.tensorPullbackObj
-attribute [local instance_reducible] Scheme.Modules TopCat.Sheaf
+attribute [local instance_reducible] Scheme.Modules
 attribute [local implicit_reducible] Scheme.Modules.Hom DerivedCategory
   HomotopyCategory DerivedCategory.Q DerivedCategory.Qh
   HomologicalComplexUpToQuasiIso.Qh HomotopyCategory.singleFunctors
