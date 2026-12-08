@@ -127,7 +127,7 @@ attribute [local implicit_reducible] HomotopyCategory.singleFunctors
 attribute [local irreducible] Scheme.Modules.tensorPullbackObj
   schemeDerivedBaseChangeMap Scheme.picardTermwiseSingleMap
 attribute [local implicit_reducible] Scheme.Modules.tensorPullback
-attribute [local instance_reducible] Scheme.Modules TopCat.Sheaf
+attribute [local instance_reducible] Scheme.Modules
 attribute [local implicit_reducible] Scheme.Modules.Hom DerivedCategory
   HomotopyCategory DerivedCategory.Q DerivedCategory.Qh
   HomologicalComplexUpToQuasiIso.Qh

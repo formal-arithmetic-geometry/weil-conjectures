@@ -75,7 +75,8 @@ theorem torsion_local_section_separation
   have : IsIso ((βi i).inv.app (op n)) := ((βi i).app (op n)).isIso_inv
   let p := formalModuleQuotientπ (J.comap (U i).ι) (n + 1) (Fi i).obj
   have : HasBinaryBiproduct (H.obj.over (U i)) ((N.obj.obj (op n)).over (U i)) :=
-    inferInstance
+    (HasBinaryBiproducts.of_hasBinaryProducts
+      (C := SheafOfModules.{u} (X.ringCatSheaf.over (U i)))).has_binary_biproduct _ _
   let c := biprod.lift (bi i) (qi i (op n))
   have : Mono c := by
     apply Preadditive.mono_of_cancel_zero
