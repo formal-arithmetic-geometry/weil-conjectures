@@ -492,10 +492,10 @@ lemma prodMapKunnethMap_comp_map_evaluationKernel :
 /-- **The kernel pushforward exchanges the evaluation kernels**:
 `e_{Rf_* M} ∘ ρ_f = RΔ_* τ_f ∘ Rq_* e_M`, read through `Rq_* RΔ_{T*} ≅ RΔ_{X*} Rf_*`. -/
 theorem kernelPushforward_comp_evaluationKernel :
-    kernelPushforward hf M ≫ evaluationKernel a ((R((f)_*[ModuleCat.{u + 1} Λ])).obj M) =
-      (R((prodMap a aT hf)_*[ModuleCat.{u + 1} Λ])).map (evaluationKernel aT M) ≫
+    kernelPushforward hf M ≫ evaluationKernelProd a ((R((f)_*[ModuleCat.{u + 1} Λ])).obj M) =
+      (R((prodMap a aT hf)_*[ModuleCat.{u + 1} Λ])).map (evaluationKernelProd aT M) ≫
         diagonalPushforwardTrace hf := by
-  rw [kernelPushforward, Category.assoc,
+  rw [evaluationKernelProd, evaluationKernelProd, kernelPushforward, Category.assoc,
     IsIso.inv_comp_eq, map_verdierDualPushforwardMap_comp_evaluationKernel,
     prodMapKunnethMap_comp_map_evaluationKernel]
 

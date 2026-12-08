@@ -892,55 +892,6 @@ theorem traceClass_eq_pushforward_of_kernelClass [HasInvertibleExponent Λ (Spec
 
 end Pushforward
 
-/-! ### The kernel step for graph correspondences -/
-
-section Graph
-
-variable {X T : Scheme.{u}} {a : X ⟶ Spec (.of Ω)} {aT : T ⟶ Spec (.of Ω)} {f : T ⟶ X}
-  {h : X ⟶ X} {h' : T ⟶ T} [IsSeparated a] [LocallyOfFiniteType a] [QuasiCompact a]
-  [IsSeparated aT] [LocallyOfFiniteType aT] [QuasiCompact aT] [IsProper f]
-  [HasInvertibleExponent Λ (Spec (.of Ω))]
-  {M : DerivedCategory (Sheaf T.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
-  (hf : f ≫ a = aT) (hh : h ≫ a = a) (hh' : h' ≫ aT = aT) (w : h' ≫ f = f ≫ h)
-  (ψ' : (L((h')^*[ModuleCat.{u + 1} Λ])).obj M ⟶ M)
-  (hM : constructibleFiniteTor (ModuleCat.{u + 1} Λ) T M)
-  (hfM : constructibleFiniteTor (ModuleCat.{u + 1} Λ) X ((R((f)_*[ModuleCat.{u + 1} Λ])).obj M))
-
-/-- The graph correspondence `(𝟙, h)` with the pushforward coefficient `f_* ψ'`. -/
-local notation "𝔠" => graphOfLeftDerived h hh (graphPushforwardCoeff w ψ')
-
-/-- The graph correspondence `(𝟙, h')` with the coefficient `ψ'`. -/
-local notation "𝔠'" => graphOfLeftDerived h' hh' ψ'
-
-/-- The scheme `X` of the correspondence `(𝟙, h)`. -/
-local notation "𝒳" => CohomologicalCorrespondence.C
-  (graphOfLeftDerived h hh (graphPushforwardCoeff w ψ'))
-
-/-- The scheme `T` of the correspondence `(𝟙, h')`. -/
-local notation "𝒯" => CohomologicalCorrespondence.C (graphOfLeftDerived h' hh' ψ')
-
-/-- **The kernel step of the proper pushforward of trace classes, for graph correspondences**:
-for `f : T ⟶ X` proper over `Ω`, `h' ≫ f = f ≫ h` and `ψ' : Lh'^* M ⟶ M`, the kernel class
-`Λ_X ⟶ Rs^! (K' ⊠ 𝔻 K') ⟶ Rs^! RΔ_* ω_X` of the pushforward coefficient `f_* ψ'` on `K' = Rf_* M`
-along the support `s = (𝟙, h)` is the transport along `f` of the kernel class of `ψ'`, followed by
-the kernel exchange of the square `f ≫ s = s' ≫ (f × f)`:
-```
-Λ_X ⟶ Rf_* Λ_T ⟶ Rf_* Rs'^! RΔ_{T*} ω_T --E--> Rs^! R(f × f)_* RΔ_{T*} ω_T
-  ≅ Rs^! RΔ_{X*} Rf_* ω_T --Rs^! RΔ_{X*} τ_f--> Rs^! RΔ_{X*} ω_X.
-```
--/
-theorem kernelClass_graphPushforwardCoeff :
-    (𝔠).kernelClass hfM =
-      (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (Z := 𝒯) (Y := 𝒳) f).unit.app
-          (𝟙_ _) ≫
-        (R(lowerStar (ModuleCat.{u + 1} Λ) (Z := 𝒯) (Y := 𝒳) f)).map
-          ((leftDerivedUpperStarUnitIso (ModuleCat.{u + 1} Λ) (Z := 𝒯) (Y := 𝒳) f).hom ≫
-            (𝔠').kernelClass hM) ≫
-        (𝔠).kernelExchange 𝔠' f hf (support_graph_comp_prodMap hf hh hh' w _ _) := by
-  sorry
-
-end Graph
-
 end CohomologicalCorrespondence
 
 end AlgebraicGeometry.Etale

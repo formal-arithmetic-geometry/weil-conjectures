@@ -46,6 +46,14 @@ variable {Λ : Type (u + 1)} [CommRing Λ] [Finite Λ] {Ω : Type u} [Field Ω]
 
 namespace CohomologicalCorrespondence
 
+/-- The evaluation kernel `e_K : K ⊠ 𝔻_X K ⟶ RΔ_* ω_X`, with the diagonal `Δ = productDiagonal a`
+of target `pullback a a`, the spelling of the kernel class. -/
+noncomputable def evaluationKernelProd {X : Scheme.{u}} (a : X ⟶ Spec (.of Ω))
+    [HasCompactification a] (K : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+    externalProduct (ModuleCat.{u + 1} Λ) a a K ((verdierDual Λ a).obj (op K)) ⟶
+      (R((productDiagonal a)_*[ModuleCat.{u + 1} Λ])).obj (dualizingComplex Λ a) :=
+  evaluationKernel a K
+
 /-! ### The kernel class in shriek form -/
 
 section KernelShriek
@@ -69,9 +77,9 @@ by the evaluation kernel. -/
 lemma kernelClass_eq_homEquiv (hK : constructibleFiniteTor (ModuleCat.{u + 1} Λ) X K) :
     c.kernelClass hK =
       (rightDerivedUpperShriekAdjunction Λ c.support).homEquiv _ _
-        (c.kernelShriek hK ≫ evaluationKernel a K) := by
+        (c.kernelShriek hK ≫ evaluationKernelProd a K) := by
   rw [Adjunction.homEquiv_naturality_right, kernelShriek, Equiv.apply_symm_apply, kernelClass,
-    Category.assoc]
+    Category.assoc, evaluationKernelProd]
 
 end KernelShriek
 
