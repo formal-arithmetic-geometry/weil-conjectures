@@ -39,6 +39,9 @@ theorem coherent_kernel_intersection_finiteType
     (f : SheafOfModules.free (R := X.ringCatSheaf.over W) (ULift.{u} (Fin n)) ⟶
       F.over W) :
     ((kernel f).over (Over.mk (homOfLE (inf_le_left : W ⊓ U ≤ W)))).IsFiniteType := by
+  -- Fix the instance paths of the goal before introducing local instances.
+  let P := fun D' ↦ ((kernel f).over D').IsFiniteType
+  change P (Over.mk (homOfLE (inf_le_left : W ⊓ U ≤ W)))
   let V : U.toScheme.Opens := U.ι ⁻¹ᵁ W
   let Z : X.Opens := U.ι ''ᵁ V
   have hZ : Z = W ⊓ U := by
@@ -156,6 +159,6 @@ theorem coherent_kernel_intersection_finiteType
     subst Z'
     congr 1
   have hD : D = Over.mk (homOfLE (inf_le_left : W ⊓ U ≤ W)) := mk_eq Z hZ i
-  exact hD ▸ hfinal
+  exact hD ▸ (hfinal : P D)
 
 end AlgebraicGeometry

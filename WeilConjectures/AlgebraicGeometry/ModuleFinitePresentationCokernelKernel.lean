@@ -219,6 +219,27 @@ private theorem finiteType_kernel_of_equivOver {X : RingedSpace.{u}}
   exact finiteType_of_iso (R := (moduleRings X).over U)
     (M := E.inverse.obj (E.functor.obj (kernel f))) (E.unitIso.app (kernel f)).symm
 
+/-- The restricted kernel of `cokernel.π f` is of finite type when `G` is. -/
+private theorem finiteType_kernel_equivOver_cokernel_π
+    (X : RingedSpace.{u}) (U : TopologicalSpace.Opens X)
+    {G H : SheafOfModules.{u} (moduleRings X)} (f : G ⟶ H) [G.IsFiniteType] :
+    (kernel ((U.sheafOfModulesEquivOver (moduleRings X)).functor.map
+      ((SheafOfModules.overFunctor (moduleRings X) U).map (cokernel.π f)))).IsFiniteType := by
+  let R := moduleRings X
+  let A := SheafOfModules.overFunctor R U
+  let E := U.sheafOfModulesEquivOver R
+  let Y : RingedSpace := X.restrict U.isOpenEmbedding
+  have hG : (G.over U).IsFiniteType := by
+    exact finiteType_pushforward_leftAdjoint (Over.forget U) (𝟙 _) (Iso.refl _)
+  have : (E.functor.obj (G.over U)).IsFiniteType := finiteType_equivOver U _
+  -- Exactness gives an epimorphism from the restricted source onto ker(c).
+  let T := ((ShortComplex.mk f (cokernel.π f) (by simp)).map A).map E.functor
+  have : T.X₁.IsFiniteType := by
+    change (E.functor.obj (G.over U)).IsFiniteType
+    infer_instance
+  exact finiteType_kernel_of_exact Y T
+    (((ShortComplex.exact_cokernel f).map A).map E.functor)
+
 set_option backward.isDefEq.respectTransparency false in
 /-- The relations of the quotient presentation are of finite type: the kernel of the
 composite of the generators map of `P` with `cokernel.π f` is of finite type
@@ -236,23 +257,13 @@ theorem kernel_composite_cokernel_isFiniteType
   -- The finite relation family generates the kernel of the presentation map.
   have hP : (kernel P.generators.π).IsFiniteType :=
     finiteType_of_generatingSectionsData (R := R.over U) P.relations
-  have hG : (G.over U).IsFiniteType := by
-    exact finiteType_pushforward_leftAdjoint (Over.forget U) (𝟙 _) (Iso.refl _)
-  have : (E.functor.obj (G.over U)).IsFiniteType := finiteType_equivOver U _
   have : (E.functor.obj (kernel P.generators.π)).IsFiniteType := finiteType_equivOver U _
   let π := E.functor.map P.generators.π
   let c := E.functor.map (A.map (cokernel.π f))
   have : (kernel π).IsFiniteType :=
     finiteType_of_iso (R := U.sheafRestrict.obj R)
       (PreservesKernel.iso E.functor P.generators.π)
-  -- Exactness gives an epimorphism from the restricted source onto ker(c).
-  have hc : (kernel c).IsFiniteType := by
-    let T := ((ShortComplex.mk f (cokernel.π f) (by simp)).map A).map E.functor
-    have : T.X₁.IsFiniteType := by
-      change (E.functor.obj (G.over U)).IsFiniteType
-      infer_instance
-    exact finiteType_kernel_of_exact Y T
-      (((ShortComplex.exact_cokernel f).map A).map E.functor)
+  have hc : (kernel c).IsFiniteType := finiteType_kernel_equivOver_cokernel_π X U f
   have : Epi π := by dsimp [π]; infer_instance
   -- Use the ambient kernels directly for these composite maps.
   have : HasKernel (π ≫ c) := HasKernels.has_limit _

@@ -69,6 +69,12 @@ instance binarySubmoduleInclusion_mono (X : Scheme.{u}) (W V : X.Opens)
   have : (SheafOfModules.overPullback (moduleRings X.toRingedSpace)
       (homOfLE (show V ≤ W ⊔ V from le_sup_right))).IsRightAdjoint :=
     (binarySubmoduleAdjunction X W V).isRightAdjoint
+  have : PreservesLimitsOfShape WalkingCospan (SheafOfModules.overPullback
+      (moduleRings X.toRingedSpace) (homOfLE (show V ≤ W ⊔ V from le_sup_right))) :=
+    inferInstance
+  have : (SheafOfModules.overPullback (moduleRings X.toRingedSpace)
+      (homOfLE (show V ≤ W ⊔ V from le_sup_right))).PreservesMonomorphisms :=
+    preservesMonomorphisms_of_preservesLimitsOfShape _
   have : Mono (binarySubmoduleMap X W V H Q ι) := by
     exact Functor.map_mono
       (SheafOfModules.overPullback (moduleRings X.toRingedSpace)

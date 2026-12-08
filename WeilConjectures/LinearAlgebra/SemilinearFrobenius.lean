@@ -96,7 +96,7 @@ private theorem isAlgebraic_of_pow_pow_mem (W : Submodule k K) [FiniteDimensiona
     have hq : aeval x (∑ j : Fin (d + 1), C (g j) * X ^ p ^ (j : ℕ)) = 0 := by
       simpa [Algebra.smul_def] using hg
     have h0 := (transcendental_iff.mp h) _ hq
-    have := congrArg (coeff · (p ^ (i : ℕ))) h0
+    have := congrArg (·.coeff (p ^ (i : ℕ))) h0
     simp only [finsetSum_coeff, coeff_C_mul_X_pow, coeff_zero] at this
     rwa [Finset.sum_eq_single i (fun j _ hj ↦ by
         rw [ite_eq_right]; exact fun e ↦ hj (Fin.ext

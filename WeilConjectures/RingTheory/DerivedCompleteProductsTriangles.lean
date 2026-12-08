@@ -6,6 +6,9 @@ Authors: Bin Wu
 module
 public import WeilConjectures.RingTheory.DerivedCompleteModuleComplex
 import Mathlib.Algebra.Category.ModuleCat.AB
+import Mathlib.Algebra.Category.Grp.EpiMono
+import Mathlib.CategoryTheory.Abelian.Exact
+import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 import WeilConjectures.CategoryTheory.Triangulated.DerivedCountableProductsExistence
 
 /-!

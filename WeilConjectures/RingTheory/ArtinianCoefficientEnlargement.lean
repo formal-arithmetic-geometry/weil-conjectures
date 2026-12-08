@@ -72,7 +72,8 @@ private theorem exists_separable_pow
       (IsScalarTower.toAlgHom F (separableClosure F K) K)
         (IsScalarTower.toAlgHom F (separableClosure F K) K).injective
   refine ⟨e, ?_⟩
-  exact hsep.map K.val K.val.injective
+  have h := hsep.map K.val K.val.injective
+  rwa [map_pow] at h
 
 private theorem essentiallySmooth_of_smooth
     {R : Type u} [CommRing R] (S : Type (max u v)) [CommRing S] [Algebra R S]

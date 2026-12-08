@@ -139,6 +139,31 @@ private theorem scalarTransport {A R S : Type u} [CommRing A] [CommRing R]
     change b (d ((1 : S) ⊗ₜ[R, ψ] n)) = (1 : S) ⊗ₜ[R, ψ] n
     rw [hd, hb, c.apply_symm_apply]
 
+/-- The additive inverse-image stalk comparison, compatible with germs. -/
+private theorem exists_inverseImage_stalk_ab_comparison {X Y : Scheme.{u}}
+    (f : X ⟶ Y) (x : X) (G : Y.Modules) :
+    ∃ c : TopCat.Presheaf.stalk (C := Ab.{u}) (X := Y.toTopCat) G.val.presheaf (f x) ≅
+      TopCat.Presheaf.stalk (C := Ab.{u}) (X := X.toTopCat)
+        (TopCat.Sheaf.inverseImageModule f.base Y.sheaf G).val.presheaf x,
+    ∀ (V : Y.Opens) (hx : f x ∈ V) (s : G.val.obj (op V)),
+      c.hom (TopCat.Presheaf.germ G.val.presheaf V (f x) hx s) =
+        TopCat.Presheaf.germ
+          (TopCat.Sheaf.inverseImageModule f.base Y.sheaf G).val.presheaf
+          (f ⁻¹ᵁ V) x hx
+          (((Functor.sheafPullbackConstruction.sheafAdjunctionContinuous
+            (Opens.map f.base) AddCommGrpCat.{u}
+            (Opens.grothendieckTopology Y) (Opens.grothendieckTopology X)).unit.app
+              ((SheafOfModules.toSheaf _).obj G)).hom.app (op V) s) := by
+  obtain ⟨cA₀, hcA₀, _⟩ := TopCat.Sheaf.exists_inverseImage_stalk_iso_ab f.base x
+  let H := (SheafOfModules.toSheaf _).obj G
+  obtain ⟨c, hc⟩ := explicitStalkComparison Ab f.base x H (cA₀.app H) (by
+    intro V hx
+    ext s
+    exact hcA₀ H V hx s)
+  refine ⟨c, ?_⟩
+  intro V hx s
+  exact ConcreteCategory.congr_hom (hc V hx) s
+
 /-- Scalar transport through the inverse-image stalk isomorphisms. -/
 theorem exists_inverseImage_stalk_scalar_transport {X Y : Scheme.{u}}
     (f : X ⟶ Y) (x : X) :
@@ -200,28 +225,7 @@ theorem exists_inverseImage_stalk_scalar_transport {X Y : Scheme.{u}}
     have hs := congrArg (fun q ↦ q.hom.app (op V) a) hu
     rw [Scheme.Hom.germ_stalkMap_apply]
     exact congrArg (fun t ↦ X.presheaf.germ (f ⁻¹ᵁ V) x hx t) hs
-  obtain ⟨cA₀, hcA₀, _⟩ := TopCat.Sheaf.exists_inverseImage_stalk_iso_ab f.base x
-  have hA (G : Y.Modules) :
-      ∃ c : TopCat.Presheaf.stalk (C := Ab.{u}) (X := Y.toTopCat) G.val.presheaf (f x) ≅
-        TopCat.Presheaf.stalk (C := Ab.{u}) (X := X.toTopCat)
-          (TopCat.Sheaf.inverseImageModule f.base Y.sheaf G).val.presheaf x,
-      ∀ (V : Y.Opens) (hx : f x ∈ V) (s : G.val.obj (op V)),
-        c.hom (TopCat.Presheaf.germ G.val.presheaf V (f x) hx s) =
-          TopCat.Presheaf.germ
-            (TopCat.Sheaf.inverseImageModule f.base Y.sheaf G).val.presheaf
-            (f ⁻¹ᵁ V) x hx
-            (((Functor.sheafPullbackConstruction.sheafAdjunctionContinuous
-              (Opens.map f.base) AddCommGrpCat.{u}
-              (Opens.grothendieckTopology Y) (Opens.grothendieckTopology X)).unit.app
-                ((SheafOfModules.toSheaf _).obj G)).hom.app (op V) s) := by
-    let H := (SheafOfModules.toSheaf _).obj G
-    obtain ⟨c, hc⟩ := explicitStalkComparison Ab f.base x H (cA₀.app H) (by
-      intro V hx
-      ext s
-      exact hcA₀ H V hx s)
-    refine ⟨c, ?_⟩
-    intro V hx s
-    exact ConcreteCategory.congr_hom (hc V hx) s
+  have hA := exists_inverseImage_stalk_ab_comparison f x
   choose cA hcA using hA
   have hsmul (G : Y.Modules) (a : Y.presheaf.stalk (f x))
       (m : TopCat.Presheaf.stalk (C := Ab.{u}) (X := Y.toTopCat) G.val.presheaf (f x)) :

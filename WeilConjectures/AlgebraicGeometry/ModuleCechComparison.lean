@@ -120,7 +120,8 @@ private theorem moduleCechZero_naturality {X : Scheme.{u}} {ι : Type u}
     FormalCoproduct.evalOp, AlgebraicTopology.alternatingCofaceMapComplex,
     AlgebraicTopology.AlternatingCofaceMapComplex.map]
   simp only [Category.assoc]
-  erw [Pi.map_π, Pi.lift_comp_π_assoc, Pi.lift_comp_π]
+  erw [Limits.Pi.map_π (C := ModuleCat.{u} Γ(X, ⊤)),
+    Pi.lift_comp_π_assoc (C := ModuleCat.{u} Γ(X, ⊤)), Pi.lift_comp_π (C := ModuleCat.{u} Γ(X, ⊤))]
   ext x
   simp only [ModuleCat.comp_apply]
   exact PresheafOfModules.naturality_apply f.val _ x
@@ -146,8 +147,9 @@ private theorem moduleCechZero_d {X : Scheme.{u}} {ι : Type u}
   dsimp [moduleCechZero, FormalCoproduct.cosimplicialObjectFunctor,
     FormalCoproduct.evalOp, CosimplicialObject.δ]
   simp only [Category.assoc]
-  erw [Pi.lift_comp_π, Pi.lift_comp_π]
-  erw [Pi.lift_comp_π_assoc, Pi.lift_comp_π_assoc]
+  rw [Pi.lift_comp_π (C := ModuleCat.{u} Γ(X, ⊤)), Pi.lift_comp_π (C := ModuleCat.{u} Γ(X, ⊤))]
+  erw [Pi.lift_comp_π_assoc (C := ModuleCat.{u} Γ(X, ⊤)),
+    Pi.lift_comp_π_assoc (C := ModuleCat.{u} Γ(X, ⊤))]
   congr 1
   erw [← F.presheafModuleCat.map_comp, ← F.presheafModuleCat.map_comp]
   congr 1
@@ -175,7 +177,7 @@ theorem moduleCechAlpha_comm {X : Scheme.{u}} {ι : Type u} (U : ι → X.Opens)
       HomologicalComplex₂.d₁_eq _ _ hnm 0 m (by simp [← hnm]),
       HomologicalComplex₂.d₂_eq' _ _ n (show (0 : ℕ) + 1 = 1 from rfl)]
     dsimp
-    simp only [one_smul, Linear.comp_units_smul]
+    simp only [one_smul, Linear.comp_units_smul (C := ModuleCat.{u} Γ(X, ⊤))]
     have hv : moduleCechZero U (I.cocomplex.X n) ≫
         ((moduleCechDouble U I).X n).d 0 1 = 0 := by
       change moduleCechZero U (I.cocomplex.X n) ≫

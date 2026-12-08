@@ -6,6 +6,7 @@ Authors: Bin Wu
 
 module
 public import Mathlib.Topology.Sheaves.Abelian
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
 import WeilConjectures.AlgebraicGeometry.Cohomology.OpenEmbeddingSheafPullbackMonomorphisms
 
 /-! Auxiliary extension-by-zero adjunction for open embeddings.

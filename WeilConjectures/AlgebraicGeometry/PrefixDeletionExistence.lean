@@ -15,6 +15,15 @@ set_option autoImplicit false
 universe v
 namespace AlgebraicGeometry.Scheme
 
+private theorem cechStableSort_iff_eq_sort {I : Type*} [LinearOrder I] {n : ℕ}
+    {t : Fin n → I} {σ : Equiv.Perm (Fin n)} : cechStableSort t σ ↔ σ = Tuple.sort t := by
+  rw [Tuple.eq_sort_iff, cechStableSort]
+  refine and_congr_right fun _ ↦ ⟨fun h i j hij he ↦ ?_, fun h i j hij he ↦ ?_⟩
+  · rcases hij.lt_or_eq with hlt | rfl
+    · exact (h i j hlt he).le
+    · exact le_rfl
+  · exact lt_of_le_of_ne (h hij.le he) (σ.injective.ne hij.ne)
+
 private abbrev PrefixOutgoing {I : Type v} [LinearOrder I] (p : ℕ)
     (t : Fin (p + 2) → I) :=
   {x : Equiv.Perm (Fin (p + 2)) × Fin (p + 2) ×
@@ -161,8 +170,8 @@ private theorem prefix_delete_injective {I : Type v} [LinearOrder I] (p : ℕ)
   obtain ⟨ha, hr, hj⟩ := prefix_delete_spec p t x
   obtain ⟨ha', hr', hj'⟩ := prefix_delete_spec p t x'
   have hσ : x.val.1 = x'.val.1 :=
-    (Tuple.eq_sort_iff.mpr x.property.1.1).trans
-      (Tuple.eq_sort_iff.mpr x'.property.1.1).symm
+    (cechStableSort_iff_eq_sort.mp x.property.1.1).trans
+      (cechStableSort_iff_eq_sort.mp x'.property.1.1).symm
   have hav : x.val.2.1.val = x'.val.2.1.val := by
     rw [ha, ha', he]
   have haeq : x.val.2.1 = x'.val.2.1 := Fin.ext hav
@@ -185,12 +194,12 @@ private theorem prefix_delete_surjective {I : Type v} [LinearOrder I] (p : ℕ)
   let b := y.val.2.2.1
   let η := y.val.2.2.2
   let σ := Tuple.sort t
-  have hs : cechStableSort t σ := Tuple.eq_sort_iff.mp rfl
+  have hs : cechStableSort t σ := cechStableSort_iff_eq_sort.mpr rfl
   let r := σ.symm j
   have hrj : σ r = j := σ.apply_symm_apply j
   have hρ : deletePerm σ r = ρ := by
-    apply (Tuple.eq_sort_iff.mpr ?_).trans
-      (Tuple.eq_sort_iff.mpr y.property.1.1).symm
+    apply (cechStableSort_iff_eq_sort.mp ?_).trans
+      (cechStableSort_iff_eq_sort.mp y.property.1.1).symm
     simpa only [cechStableSort, hrj] using
       stable_restrict t σ (deletePerm σ r) r.succAbove (σ r).succAbove
         (Fin.strictMono_succAbove r) (Fin.strictMono_succAbove (σ r))

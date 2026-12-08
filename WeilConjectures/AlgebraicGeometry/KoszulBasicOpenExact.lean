@@ -72,7 +72,7 @@ theorem koszul_basicOpen_exact
       h''.homologyMap_eq n
   have : IsIso (0 : L.homology n ⟶ L.homology n) := by
     rw [← hz]
-    infer_instance
+    exact (HomologicalComplex.homologyMapIso (asIso t) n).isIso_hom
   change L.ExactAt n
   exact (L.exactAt_iff_isZero_homology n).mpr
     ((isIsoZero_iff_source_target_isZero (L.homology n) (L.homology n)).mp

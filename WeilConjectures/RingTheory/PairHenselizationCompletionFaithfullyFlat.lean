@@ -121,7 +121,8 @@ theorem pair_henselization_completion_faithfullyFlat
     rw [Ideal.map_map, hη]
   have hjac : J ≤ Ideal.jacobson (⊥ : Ideal c.pt.right) := by
     rw [hJ]
-    have hmap := Ideal.map_mono (f := E.toRingHom) hH.jac
+    have hmap := Ideal.map_mono (f := E.toRingHom)
+      (Ideal.jacobson_bot (R := d.pt.right) ▸ hH.jac)
     have heq := Ideal.map_jacobson_of_bijective (I := (⊥ : Ideal d.pt.right))
       (f := E.toRingHom) E.bijective
     rw [Ideal.map_bot] at heq

@@ -208,6 +208,9 @@ theorem idealPowersLocalCoefficientSpan {A : Type v} [CommRing A]
   dsimp [tW] at hcore
   convert hcore using 1
   · congr 2
+  · simp only [CommRingCat.hom_comp, RingHom.comp_apply]
+    rfl
+  · rfl
 
 
 end AlgebraicGeometry

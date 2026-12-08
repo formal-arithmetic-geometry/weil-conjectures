@@ -24,7 +24,7 @@ namespace AlgebraicGeometry.Scheme.Modules
 -- Generate ordinary congruence proofs without unfolding functors at differing proof arguments.
 -- Heterogeneous congruence lets proof irrelevance handle even different proposition types.
 -- The resulting expression is checked by the kernel; this helper is used only for elaboration.
-private def structuralEquality : Nat → Lean.Expr → Lean.Expr → Bool → Lean.Meta.MetaM Lean.Expr
+private meta def structuralEquality : Nat → Lean.Expr → Lean.Expr → Bool → Lean.Meta.MetaM Lean.Expr
   | 0, _, _, _ => throwError "Structural congruence exhausted its recursion bound"
   | fuel + 1, a, b, heterogeneous => do
     let a := a.consumeMData

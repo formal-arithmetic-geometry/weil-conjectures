@@ -55,6 +55,7 @@ def picardUnitHomTopEquiv {X : Scheme.{v}} (M : X.Modules) :
     rw [Equiv.apply_symm_apply]
     change M.val.map (𝟙 _) x = x
     simp
+    rfl
   map_add' f g := rfl
 
 /-- Conjugation by two isomorphisms is an additive equivalence of morphism groups. -/

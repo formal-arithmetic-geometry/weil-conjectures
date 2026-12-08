@@ -11,6 +11,7 @@ public import WeilConjectures.SixFunctors.ProEtale.Adic.InternalHom
 public import WeilConjectures.SixFunctors.ProEtale.Adic.OpenImmersion
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.LowerShriek.Open.Conservative
 public import WeilConjectures.Mathlib.CategoryTheory.Monoidal.Braided.Basic
+import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 
 /-!
 # The internal hom out of a lisse sheaf is exact

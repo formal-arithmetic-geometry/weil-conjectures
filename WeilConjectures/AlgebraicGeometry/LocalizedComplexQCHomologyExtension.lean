@@ -29,6 +29,32 @@ universe u
 open CategoryTheory CategoryTheory.Limits TopologicalSpace
 
 namespace AlgebraicGeometry
+/-- Shortcut instance: avoids repeated expensive instance searches over the localized site. -/
+local instance (priority := high) instIsRightAdjointSheafToPresheafOverOver
+    (T : TopCat.{u}) (U : Opens T) (W : Over U) :
+    (sheafToPresheaf (((Opens.grothendieckTopology T).over U).over W)
+      AddCommGrpCat.{u}).IsRightAdjoint :=
+  inferInstance
+
+/-- Shortcut instance: avoids repeated expensive instance searches over the localized site. -/
+local instance (priority := high) instWEqualsLocallyBijectiveOverOver
+    (T : TopCat.{u}) (U : Opens T) (W : Over U) :
+    (((Opens.grothendieckTopology T).over U).over W).WEqualsLocallyBijective
+      AddCommGrpCat.{u} :=
+  inferInstance
+
+/-- Shortcut instance: avoids repeated expensive instance searches over the localized site. -/
+local instance (priority := high) instIsRightAdjointSheafToPresheafOpensOver
+    (T : TopCat.{u}) (W : Opens T) :
+    (sheafToPresheaf ((Opens.grothendieckTopology T).over W)
+      AddCommGrpCat.{u}).IsRightAdjoint :=
+  inferInstance
+
+/-- Shortcut instance: avoids repeated expensive instance searches over the localized site. -/
+local instance (priority := high) instWEqualsLocallyBijectiveOpensOver
+    (T : TopCat.{u}) (W : Opens T) :
+    ((Opens.grothendieckTopology T).over W).WEqualsLocallyBijective AddCommGrpCat.{u} :=
+  inferInstance
 
 private theorem qc_overEquiv (X : Scheme.{u}) (U : X.Opens)
     (M : SheafOfModules.{u} (X.ringCatSheaf.over U)) (hM : M.IsQuasicoherent) :

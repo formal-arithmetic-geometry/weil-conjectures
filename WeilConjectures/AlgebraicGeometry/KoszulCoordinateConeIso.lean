@@ -139,6 +139,8 @@ private theorem koszul_cone_coordinates (A : Type u) [CommRing A] (r : ℕ)
       u, v, e₀, e] at h ⊢
     convert h using 1
   · intro n x
+    have hneg : ∀ (M : Type u) [AddCommGroup M] [Module A M] (z : TensorProduct A M A),
+        TensorProduct.rid A M (-z) = -TensorProduct.rid A M z := fun _ _ _ _ ↦ map_neg _ _
     have h := congrArg ((u (n + 1)).prodCongr (u n)) (hd n ((v (n + 2)).symm x))
     dsimp only [ExteriorAlgebra.koszulComplexTensor, ExteriorAlgebra.koszulComplex] at h ⊢
     erw [ChainComplex.of_d _ _ (n + 1), ChainComplex.of_d _ _ (n + 1),
@@ -151,8 +153,9 @@ private theorem koszul_cone_coordinates (A : Type u) [CommRing A] (r : ℕ)
       Equiv.toFun_as_coe, EquivLike.coe_coe, AddEquiv.coe_mk, Equiv.invFun_as_coe,
       AddEquiv.coe_toEquiv_symm, AddEquiv.symm_mk, ConcreteCategory.hom_ofHom,
       TensorProduct.rid_symm_apply, LinearMap.rTensor_tmul, LinearEquiv.coe_mk,
-      LinearMap.coe_mk, AddHom.coe_mk, Prod.map_apply, map_add, rid_naturality, map_smul,
-      map_neg, LinearEquiv.trans_apply, Prod.map_fst, Prod.map_snd, u, v, e] at h ⊢
+      LinearMap.coe_mk, AddHom.coe_mk, Prod.map_apply, LinearEquiv.map_add, rid_naturality,
+      LinearEquiv.map_smul, hneg, LinearEquiv.trans_apply, Prod.map_fst, Prod.map_snd,
+      u, v, e] at h ⊢
     convert h using 1
 
 /-- The sheafified Koszul complex, with one distinguished coordinate, is the

@@ -106,7 +106,7 @@ theorem popescu_lift_nilpotent
         (fun C : CommAlgCat.{max u v} R ↦ Smooth R C) (CommAlgCat.of R Λ) := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro R _ Λ _ _ I hn hIn hΛ hflat
       by_cases hsmall : n ≤ 2
       · have hI2 : I ^ 2 = ⊥ := by
