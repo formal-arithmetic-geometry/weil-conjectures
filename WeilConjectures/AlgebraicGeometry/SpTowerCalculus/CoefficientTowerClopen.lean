@@ -18,8 +18,8 @@ tower `C` on `P`.
 
 ## Main statements
 
-* `AlgebraicGeometry.ProEtale.SpTowerCalculus.exists_isOpenImmersion_range_eq_compl`: the
-  complement of a clopen immersion is the range of a quasi-compact open immersion.
+* `exists_isOpenImmersion_range_eq_compl_of_isClosedImmersion`:
+  the complement of a clopen immersion is the range of a quasi-compact open immersion.
 * `AlgebraicGeometry.ProEtale.SpTowerCalculus.isIso_clopenComparison_app`: the comparison
   `s_! N ⟶ s_* N` is an isomorphism on bounded below towers.
 * `AlgebraicGeometry.ProEtale.SpTowerCalculus.clopenProjection`: the projection
@@ -52,8 +52,8 @@ namespace AlgebraicGeometry.ProEtale.SpTowerCalculus
 
 /-- The complement of the range of a morphism which is both an open and a closed immersion is
 the range of a quasi-compact open immersion. -/
-theorem exists_isOpenImmersion_range_eq_compl {X P : Scheme.{u}} (s : X ⟶ P)
-    [IsOpenImmersion s] [IsClosedImmersion s] :
+theorem exists_isOpenImmersion_range_eq_compl_of_isClosedImmersion {X P : Scheme.{u}}
+    (s : X ⟶ P) [IsOpenImmersion s] [IsClosedImmersion s] :
     ∃ (U : Scheme.{u}) (a : U ⟶ P), IsOpenImmersion a ∧ QuasiCompact a ∧
       Set.range a = (Set.range s)ᶜ := by
   let W : P.Opens := ⟨(Set.range s)ᶜ, s.isClosedEmbedding.isClosed_range.isOpen_compl⟩
@@ -80,7 +80,7 @@ theorem preservesFiniteLimits_and_preservesFiniteColimits_push [IsClosedImmersio
     {x : SpTowerShriek.OpenExchange l E b o}
     (hL : SpTowerShriek.Laws l E b o x) :
     PreservesFiniteLimits (o.geometry s).push ∧ PreservesFiniteColimits (o.geometry s).push := by
-  obtain ⟨U, a, _, _, hc⟩ := exists_isOpenImmersion_range_eq_compl s
+  obtain ⟨U, a, _, _, hc⟩ := exists_isOpenImmersion_range_eq_compl_of_isClosedImmersion s
   obtain ⟨d⟩ := hL.localization s a hc
   exact ⟨d.closedLimits, d.closedColimits⟩
 
@@ -95,7 +95,7 @@ def clopenUnit :
     (Functor.mapDerivedCategoryCompIso (o.geometry s).pull (o.geometry s).push).inv
 
 /-- The unit `N ≅ s^* s_! N` of the open adjunction, as an isomorphism. -/
-def openUnitIso {U T : Scheme.{u}} (j : U ⟶ T) [IsOpenImmersion j] :
+def openDerivedUnitIso {U T : Scheme.{u}} (j : U ⟶ T) [IsOpenImmersion j] :
     𝟭 (SpTowerShriek.D l E U) ≅
       SpTowerShriek.openD l E b (o.openOp j) ⋙ SpTowerShriek.pull l E b (o.geometry j) :=
   haveI : IsIso (o.openOp j).derivedAdjunction.unit := by
@@ -107,14 +107,15 @@ def openUnitIso {U T : Scheme.{u}} (j : U ⟶ T) [IsOpenImmersion j] :
 def clopenComparison :
     SpTowerShriek.openD l E b (o.openOp s) ⟶ (o.geometry s).push.mapDerivedCategory :=
   Functor.whiskerLeft _ (clopenUnit l E b o s) ≫ (Functor.associator _ _ _).inv ≫
-    Functor.whiskerRight (openUnitIso l E b o s).inv _ ≫ (Functor.leftUnitor _).hom
+    Functor.whiskerRight (openDerivedUnitIso l E b o s).inv _ ≫ (Functor.leftUnitor _).hom
 
 /-- The comparison `s_! N ⟶ s_* N` is the termwise unit at `s_! N` followed by `s_*` of the inverse
 open unit. -/
 theorem clopenComparison_app (N : SpTowerShriek.D l E X) :
     (clopenComparison l E b o s).app N =
       (clopenUnit l E b o s).app ((SpTowerShriek.openD l E b (o.openOp s)).obj N) ≫
-        (o.geometry s).push.mapDerivedCategory.map ((openUnitIso l E b o s).inv.app N) := by
+        (o.geometry s).push.mapDerivedCategory.map
+          ((openDerivedUnitIso l E b o s).inv.app N) := by
   simp only [clopenComparison, NatTrans.comp_app, Functor.whiskerLeft_app,
     Functor.associator_inv_app, Functor.whiskerRight_app, Functor.leftUnitor_hom_app,
     Category.id_comp]
@@ -126,7 +127,7 @@ theorem isIso_clopenComparison_app [IsClosedImmersion s] {x : SpTowerShriek.Open
     (hN : DerivedCategory.TStructure.t.plus N) :
     IsIso ((clopenComparison l E b o s).app N) := by
   rw [clopenComparison_app]
-  obtain ⟨U, a, _, _, hc⟩ := exists_isOpenImmersion_range_eq_compl s
+  obtain ⟨U, a, _, _, hc⟩ := exists_isOpenImmersion_range_eq_compl_of_isClosedImmersion s
   obtain ⟨d⟩ := hL.localization s a hc
   obtain ⟨m, hm⟩ := hN
   have := hm
