@@ -88,15 +88,14 @@ private def kummerData (l : ℕ) [Fact l.Prime] (T : Scheme.{u})
   zero := kummerZero l T
   exact := kummerExact l T hT
 
-/-- Normalized simultaneous Kummer reduction admits the actual tensor/Hom line twist.
--/
-theorem exists_diagonalTraceChernTwist (l : ℕ) [Fact l.Prime]
+/-- On a noetherian scheme on which `ℓ` is invertible, there is normalized Chern data for the
+coefficient towers with coefficients in `E`, with finite Kummer normalization and a tensor/Hom
+twisting by its Tate line. -/
+theorem _root_.AlgebraicGeometry.ProEtale.SpTowerClasses.exists_chern_twisting (l : ℕ)
+    [Fact l.Prime] (E : Type u) [Field E] [Algebra (Padic l) E] [FiniteDimensional (Padic l) E]
     (T : Scheme.{u}) [IsNoetherian T] (hT : IsUnit (l : Γ(T, ⊤))) :
-    ∃ c : Chern l (ULift.{u} (Padic l)) T,
-      c.Normalized l (ULift.{u} (Padic l)) ∧
-      FiniteChernNormalization l (ULift.{u} (Padic l)) c ∧
-      Nonempty (Twisting l (ULift.{u} (Padic l)) c) := by
-  let E := ULift.{u} (Padic l)
+    ∃ c : Chern l E T, c.Normalized l E ∧ FiniteChernNormalization l E c ∧
+      Nonempty (Twisting l E c) := by
   let k := kummerData l T hT
   obtain ⟨r, M, i, a, b, ha, hb⟩ := exists_normalizedKummerReduction l T hT k
   obtain ⟨s⟩ := (WeilConjectures.SemilinearSections.semilinearScalarData.{u + 1, u, u + 1}
@@ -119,5 +118,15 @@ theorem exists_diagonalTraceChernTwist (l : ℕ) [Fact l.Prime]
   have hc : c.Normalized l E := ⟨ha, hb, he⟩
   exact ⟨c, hc, finiteChernNormalization_of_normalized l E c hc,
     nonempty_kummerLineTwisting l E T hT c⟩
+
+/-- Normalized simultaneous Kummer reduction admits the actual tensor/Hom line twist.
+-/
+theorem exists_diagonalTraceChernTwist (l : ℕ) [Fact l.Prime]
+    (T : Scheme.{u}) [IsNoetherian T] (hT : IsUnit (l : Γ(T, ⊤))) :
+    ∃ c : Chern l (ULift.{u} (Padic l)) T,
+      c.Normalized l (ULift.{u} (Padic l)) ∧
+      FiniteChernNormalization l (ULift.{u} (Padic l)) c ∧
+      Nonempty (Twisting l (ULift.{u} (Padic l)) c) :=
+  SpTowerClasses.exists_chern_twisting l (ULift.{u} (Padic l)) T hT
 
 end AlgebraicGeometry.ProEtale.DiagonalTrace
