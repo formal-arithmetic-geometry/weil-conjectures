@@ -105,13 +105,13 @@ section Integral
 variable {F T B : Scheme.{u}} {aF : F ⟶ Spec (.of Ω)}
 
 /-- **Invariance of the integral under proper pushforward**: for a proper morphism `g : T ⟶ F`
-of schemes proper over `s`, `∫_F g_* β = ∫_T β`. -/
+of schemes proper over `Ω`, `∫_F g_* β = ∫_T β`. -/
 theorem integral_pushforward [IsSepClosed Ω] [IsProper aF] (g : T ⟶ F) [IsProper g]
     (β : BorelMooreSection Λ (g ≫ aF)) : (pushforward g β).integral = β.integral :=
   integral_sectionPushforward g β
 
 /-- **The local term of a pushforward**: for an open and closed subscheme `j : B ⟶ F`, proper over
-`s`, and a proper morphism `g : T ⟶ F` from a scheme proper over `s` with image in `B`, the local
+`Ω`, and a proper morphism `g : T ⟶ F` from a scheme proper over `Ω` with image in `B`, the local
 term along `B` of the pushforward `g_* β` is `∫_T β`. -/
 theorem localTerm_pushforward [IsSepClosed Ω] [HasCompactification aF] [QuasiCompact aF]
     (j : B ⟶ F) [IsOpenImmersion j] [IsClosedImmersion j] [IsProper (j ≫ aF)] (g : T ⟶ F)
