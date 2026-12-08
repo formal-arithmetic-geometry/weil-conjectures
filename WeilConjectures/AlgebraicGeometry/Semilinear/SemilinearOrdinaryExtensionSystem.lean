@@ -115,7 +115,8 @@ theorem transition_trans_app (M : Systems.{c, v, max c v r} J B τ)
       (transition.{c, v, max c v r} J B τ k).app M ≫
         (res.{c, v, max c v r} (coefficientMap.{c, v, max c v r} J B τ k)).map
           ((transition.{c, v, max c v r} J B τ h).app M) ≫
-        (resCompIso.{c, v, r} J B τ h k).hom.app ((evaluation.{c, v, max c v r} J B τ l).obj M) := by
+        (resCompIso.{c, v, r} J B τ h k).hom.app
+          ((evaluation.{c, v, max c v r} J B τ l).obj M) := by
   ext U x
   have he := OrdinarySource.sourceStrict_compose.{c, v, r} J B τ M h k U x
   unfold OrdinarySource.sourceSection at he

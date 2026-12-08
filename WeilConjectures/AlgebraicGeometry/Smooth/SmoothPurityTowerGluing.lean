@@ -21,6 +21,7 @@ public import WeilConjectures.AlgebraicGeometry.Affine.Space.AffineSpaceSucc
 public import WeilConjectures.AlgebraicGeometry.SpTowerCalculus.CoefficientTowerCompactSupportComposition
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityConstructibleTowersPullback
 public import WeilConjectures.Compactification.ProjectiveSpace
+public import WeilConjectures.AlgebraicGeometry.SpTowerCalculus.CoefficientTowerEtaleExtension
 
 /-!
 # Gluing representing pairs for compact support on constructible towers
@@ -666,14 +667,6 @@ theorem hasRepresentingPair_openImmersion (b : SpTowerShriek.Base l E)
   HasRepresentingPair.of_adjunction l E (openAdjunction l E b o q j)
     (Functor.isoWhiskerLeft _ (compactSupportOpenImmersionIso l E b o q j))
     (spConstructibleTorTowers_pullback l E b o q j hK)
-
-/-- **Étale extension of towers.** For an étale morphism `e : X ⟶ Y`, restriction of towers
-along `e` admits a left adjoint `e_{!,•}`. -/
-theorem isRightAdjoint_etalePullback (b : SpTowerShriek.Base l E)
-    (o : SpTowerShriek.Operations l E b) (q : Coordinates l E b) {X Y : Scheme.{u}}
-    (e : X ⟶ Y) [Etale e] :
-    (etalePullback l E b o q e).IsRightAdjoint := by
-  sorry
 
 /-- **Compact support along an étale morphism is étale extension.** Let `e : X ⟶ Y` be an
 étale separated quasi-compact morphism of separated schemes of finite type over a field `k` in
