@@ -40,6 +40,20 @@ The step *maps into `P`* is reduced to the same statement for the kernel maps
 not yet proved), and to the compatibility of the Künneth–Verdier isomorphisms with `ρ`
 (`CohomologicalCorrespondence.kunnethPushforwardMap_comp_derivedHomPushforwardMap`), since `ρ` is
 an isomorphism by the Künneth formula.
+
+## Implementation details
+
+The κ-free step
+(`CohomologicalCorrespondence.unit_comp_map_kernelHom_comp_derivedHomPushforwardMap`) is open.
+After uncurrying along `Lπ₂^* Ra_! K ⊗ - ⊣ RHom(Lπ₂^* Ra_! K, -)` and transposing along
+`Rπ₁_! ⊣ Rπ₁^!`, both sides are morphisms `Rπ₁_! (Lπ₂^* Ra_! K ⊗ Λ) ⟶ Ra_! K`. The kernel map
+of the pushforward to the point gives the global operator `T_c(u)`, read through
+`Rπ₁_! Lπ₂^* ≅ 𝟭` (the graph correspondence on the point, as in
+`CohomologicalCorrespondence.pointGraph_mate_comp_verdierDualityIso_hom`). The kernel map of `c`
+is, after uncurrying, `Lp₂^* K ⟶ Rc_* Lc^* Lp₂^* K ≅ Rc_! Lc₂^* K ⟶ Rc_! Rc₁^! K ⟶ Rp₁^! K`, the
+adjoint of the mate of `u` through `Rc^! RHom(A, B) ≅ RHom(Lc^* A, Rc^! B)`; its pushforward is
+`T_c(u)` by the compatibility of the projection formulas and of the units with composition along
+`c ≫ p₁ = c₁`, `(a × a) ≫ π₁ = p₁ ≫ a` and `c₁ ≫ a = c₂ ≫ a`.
 -/
 
 @[expose] public section
