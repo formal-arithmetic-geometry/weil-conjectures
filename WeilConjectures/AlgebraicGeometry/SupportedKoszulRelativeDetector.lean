@@ -45,9 +45,7 @@ private theorem open_scheme_derived_localization (X : Scheme.{u}) (V : X.Opens)
   let e := CategoryTheory.Equivalence.symm
     (C := SheafOfModules.{u} ((moduleRings X.toRingedSpace).over V))
     (D := D) (Scheme.Modules.overEquiv V)
-  have : e.functor.PreservesZeroMorphisms := Functor.preservesZeroMorphisms_of_isLeftAdjoint _
   let : e.functor.Additive := Functor.additive_of_preserves_binary_products _
-  have : e.inverse.PreservesZeroMorphisms := Functor.preservesZeroMorphisms_of_isLeftAdjoint _
   let : e.inverse.Additive := Functor.additive_of_preserves_binary_products _
   let F := e.mapDerivedCategory.functor
   let : LocallySmall.{w} (DerivedCategory D) := locallySmall_of_faithful F
