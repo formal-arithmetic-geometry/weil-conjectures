@@ -320,6 +320,7 @@ private theorem site_ordinary_monoidal
     intro H z
     change ((eqToHom (hobj H).symm ≫ eqToHom (hobj H)).val.app V) z = z
     simp
+    rfl
   have hpure {T U T' U' : SheafOfModules.ScalarExtensionConstraintModules B}
       (hT : T = T') (hU : U = U') (z : T.val.obj V) (w : U.val.obj V) :
       ((eqToHom hT ⊗ₘ eqToHom hU).val.app V)
@@ -328,6 +329,7 @@ private theorem site_ordinary_monoidal
           ((eqToHom hT).val.app V z) ((eqToHom hU).val.app V w) := by
     subst T' U'
     simp
+    rfl
   change ((eqToHom (hobj M).symm ⊗ₘ
     eqToHom (hobj N).symm).val.app V)
       ((d.tensorIso M N).hom.val.app V

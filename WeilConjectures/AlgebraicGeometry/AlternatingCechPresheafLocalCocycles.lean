@@ -58,5 +58,6 @@ theorem alternatingCechSheafPresheaf_local_cocycles
   have hab : a ≫ b = 𝟙 (op V) := Subsingleton.elim _ _
   rw [hab]
   simp
+  rfl
 
 end AlgebraicGeometry
