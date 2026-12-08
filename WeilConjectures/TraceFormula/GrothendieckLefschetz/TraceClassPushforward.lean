@@ -7,8 +7,8 @@ module
 
 public import WeilConjectures.CategoryTheory.Adjunction.MateComp
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.LocalTermPushforward
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.LowerShriekTrace
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.OpenClosedPieces
-import WeilConjectures.Tactic.RflByKernel
 import WeilConjectures.Tactic.TransportExact
 
 /-!
@@ -254,6 +254,64 @@ end DualBaseChange
 
 /-! ### The trace cube -/
 
+/-- The trace cube, abstractly: the cube of lower shrieks, read through `σ : S ≅ P` on the
+lower stars of the proper maps. -/
+private lemma traceCube_aux {𝒜F' 𝒜C' 𝒜T 𝒜P' 𝒜F 𝒜C 𝒜X 𝒜P : Type*} [Category 𝒜F'] [Category 𝒜C']
+    [Category 𝒜T] [Category 𝒜P'] [Category 𝒜F] [Category 𝒜C] [Category 𝒜X] [Category 𝒜P]
+    {Sc : 𝒜C ⥤ 𝒜P} {Sc' : 𝒜C' ⥤ 𝒜P'} {Pg Sg : 𝒜C' ⥤ 𝒜C} {Pq Sq : 𝒜P' ⥤ 𝒜P}
+    {Pι' Sι' : 𝒜F' ⥤ 𝒜C'} {PΔ' SΔ' : 𝒜T ⥤ 𝒜P'} {Sd' : 𝒜F' ⥤ 𝒜T} {PΔ SΔ : 𝒜X ⥤ 𝒜P}
+    {Pf Sf : 𝒜T ⥤ 𝒜X} {PΔ'q SΔ'q : 𝒜T ⥤ 𝒜P} {Pι Sι : 𝒜F ⥤ 𝒜C} {Pφ Sφ : 𝒜F' ⥤ 𝒜F}
+    {Sd : 𝒜F ⥤ 𝒜X} {Pι'g Sι'g : 𝒜F' ⥤ 𝒜C}
+    (σg : Sg ≅ Pg) (σq : Sq ≅ Pq) (σι' : Sι' ≅ Pι') (σΔ' : SΔ' ≅ PΔ') (σΔ : SΔ ≅ PΔ)
+    (σf : Sf ≅ Pf) (σΔ'q : SΔ'q ≅ PΔ'q) (σι : Sι ≅ Pι) (σφ : Sφ ≅ Pφ) (σι'g : Sι'g ≅ Pι'g)
+    (Sqc : Sg ⋙ Sc ≅ Sc' ⋙ Sq) (Sqw' : Sι' ⋙ Sc' ≅ Sd' ⋙ SΔ') (Sqw : Sι ⋙ Sc ≅ Sd ⋙ SΔ)
+    (Ξ : Pg ⋙ Sc ⟶ Sc' ⋙ Pq)
+    (hΞ : Ξ = Functor.whiskerRight σg.inv Sc ≫ Sqc.hom ≫ Functor.whiskerLeft Sc' σq.hom)
+    {ω' : 𝒜F'} {ωT : 𝒜T} {ωF : 𝒜F} {ωX : 𝒜X}
+    {Z' : 𝒜T} {Z : 𝒜X} (a₁ : Sd'.obj ω' ⟶ Z') (e₁ : Z' ⟶ ωT) (tf : Sf.obj ωT ⟶ ωX)
+    (tφ : Sφ.obj ω' ⟶ ωF) (a₂ : Sd.obj ωF ⟶ Z) (e₂ : Z ⟶ ωX)
+    (B' : Sc'.obj (Pι'.obj ω') ⟶ PΔ'.obj ωT)
+    (hB' : B' = Sc'.map (σι'.inv.app ω') ≫ Sqw'.hom.app ω' ≫ SΔ'.map (a₁ ≫ e₁) ≫ σΔ'.hom.app ωT)
+    (lΔ'q : PΔ' ⋙ Pq ≅ PΔ'q) (lfΔ : Pf ⋙ PΔ ≅ PΔ'q) (dtf : Pf.obj ωT ⟶ ωX)
+    (τ : Pq.obj (PΔ'.obj ωT) ⟶ PΔ.obj ωX)
+    (hτ : τ = lΔ'q.hom.app ωT ≫ lfΔ.inv.app ωT ≫ PΔ.map dtf)
+    {Y₁ Y₂ : 𝒜P} {Y₃ Y₄ : 𝒜C} (κ₁a : Sq.obj (SΔ'.obj ωT) ⟶ Y₁) (κ₁b : Y₁ ⟶ SΔ'q.obj ωT)
+    (hl1 : lΔ'q.hom.app ωT = Pq.map (σΔ'.inv.app ωT) ≫ σq.inv.app (SΔ'.obj ωT) ≫ κ₁a ≫ κ₁b ≫
+      σΔ'q.hom.app ωT)
+    (κ₂a : SΔ'q.obj ωT ⟶ Y₂) (κ₂b : Y₂ ⟶ SΔ.obj (Sf.obj ωT))
+    (hl2 : lfΔ.inv.app ωT = σΔ'q.inv.app ωT ≫ κ₂a ≫ κ₂b ≫ σΔ.hom.app (Sf.obj ωT) ≫
+      PΔ.map (σf.hom.app ωT))
+    (hdtf : dtf = σf.inv.app ωT ≫ tf)
+    (lι'g : Pι' ⋙ Pg ≅ Pι'g) (lφι : Pφ ⋙ Pι ≅ Pι'g) (dtφ : Pφ.obj ω' ⟶ ωF)
+    (κ₃a : Sg.obj (Sι'.obj ω') ⟶ Y₃) (κ₃b : Y₃ ⟶ Sι'g.obj ω')
+    (hl3 : lι'g.hom.app ω' = Pg.map (σι'.inv.app ω') ≫ σg.inv.app (Sι'.obj ω') ≫ κ₃a ≫ κ₃b ≫
+      σι'g.hom.app ω')
+    (κ₄a : Sι'g.obj ω' ⟶ Y₄) (κ₄b : Y₄ ⟶ Sι.obj (Sφ.obj ω'))
+    (hl4 : lφι.inv.app ω' = σι'g.inv.app ω' ≫ κ₄a ≫ κ₄b ≫ σι.hom.app (Sφ.obj ω') ≫
+      Pι.map (σφ.hom.app ω'))
+    (hdtφ : dtφ = σφ.inv.app ω' ≫ tφ)
+    (B : Sc.obj (Pι.obj ωF) ⟶ PΔ.obj ωX)
+    (hB : B = Sc.map (σι.inv.app ωF) ≫ Sqw.hom.app ωF ≫ SΔ.map (a₂ ≫ e₂) ≫ σΔ.hom.app ωX)
+    (hcube : Sqc.hom.app (Sι'.obj ω') ≫ Sq.map (Sqw'.hom.app ω') ≫ Sq.map (SΔ'.map a₁) ≫
+        Sq.map (SΔ'.map e₁) ≫ κ₁a ≫ κ₁b ≫ κ₂a ≫ κ₂b ≫ SΔ.map tf =
+      Sc.map κ₃a ≫ Sc.map κ₃b ≫ Sc.map κ₄a ≫ Sc.map κ₄b ≫ Sc.map (Sι.map tφ) ≫
+        Sqw.hom.app ωF ≫ SΔ.map a₂ ≫ SΔ.map e₂) :
+    Ξ.app (Pι'.obj ω') ≫ Pq.map B' ≫ τ =
+      Sc.map (lι'g.hom.app ω' ≫ lφι.inv.app ω' ≫ Pι.map dtφ) ≫ B := by
+  subst hΞ hB' hτ hB hdtf hdtφ
+  rw [hl1, hl2, hl3, hl4]
+  have n₁ := Sqc.hom.naturality (σι'.inv.app ω')
+  have n₂ := σg.inv.naturality (σι'.inv.app ω')
+  simp only [Functor.comp_map] at n₁
+  simp only [NatTrans.comp_app, Functor.whiskerRight_app, Functor.whiskerLeft_app,
+    Functor.map_comp, Category.assoc, Iso.hom_inv_id_app_map_assoc, Iso.hom_inv_id_app_assoc]
+  rw [← σq.hom.naturality_assoc, ← σq.hom.naturality_assoc, ← σq.hom.naturality_assoc,
+    ← σq.hom.naturality_assoc,
+    Iso.hom_inv_id_app_assoc, ← σΔ.hom.naturality, ← reassoc_of% n₁, ← Sc.map_comp_assoc, ← n₂,
+    Sc.map_comp_assoc, ← Sc.map_comp_assoc (σι.hom.app _) (Pι.map tφ), ← σι.hom.naturality,
+    Sc.map_comp_assoc, Iso.hom_inv_id_app_map_assoc]
+  rw [reassoc_of% hcube]
+
 section TraceCube
 
 variable (Λ : Type (u + 1)) [CommRing Λ] [Finite Λ] {S X T F F' C C' P P' : Scheme.{u}}
@@ -284,7 +342,7 @@ variable [IsProper ι] [IsProper Δ] [HasCompactification c] [QuasiCompact c]
   [QuasiCompact (c' ≫ q)] [HasCompactification a] [HasCompactification aT]
   [HasCompactification (d ≫ a)] [QuasiCompact (d ≫ a)] [HasCompactification (d' ≫ aT)]
   [QuasiCompact (d' ≫ aT)] [HasCompactification (f ≫ a)] [QuasiCompact (f ≫ a)]
-  [HasCompactification (φ ≫ d ≫ a)] [QuasiCompact (φ ≫ d ≫ a)]
+  [HasCompactification (φ ≫ d ≫ a)] [QuasiCompact (φ ≫ d ≫ a)] [QuasiCompact a]
 
 /-- **The trace cube**: for squares `ι ≫ c = d ≫ Δ` and `ι' ≫ c' = d' ≫ Δ'` and proper maps
 `(φ, g, f, q)` between them, the composition law of the square `g ≫ c = c' ≫ q`, followed by
@@ -307,7 +365,74 @@ theorem rightDerivedLowerStarLowerShriekSquare_comp_baseChangeTailTranspose
           (dualizingComplexTrace Λ φ (d ≫ a) (by rw [reassoc_of% wd, hf]))) ≫
       baseChangeTailTranspose Λ w (rightDerivedUpperShriekDualizingComplexIso Λ d a
         (rightDerivedLowerShriekCompIso Λ d a)) := by
-  sorry
+  have : HasCompactification (d' ≫ f) := HasCompactification.comp_of_isProper d' f
+  have : HasCompactification (φ ≫ d) := .of_eq wd.symm
+  have : HasCompactification ((ι' ≫ c') ≫ q) := HasCompactification.comp_of_isProper _ q
+  have : HasCompactification (ι' ≫ g ≫ c) :=
+    .of_eq (by rw [Category.assoc, ← wc] : (ι' ≫ c') ≫ q = ι' ≫ g ≫ c)
+  have hcube := rightDerivedLowerShriekSquareIso_trace_cube Λ wc w w' wΔ wι wd hf
+    (by rw [reassoc_of% wd, hf])
+  rw [lowerShriekDualizingComplexTrace_eq_map_comp_counit,
+    lowerShriekDualizingComplexTrace_eq_map_comp_counit] at hcube
+  have hΔ : (rightDerivedLowerShriekSquareIso Λ wΔ).inv.app (dualizingComplex Λ aT) =
+      (rightDerivedLowerShriekCompIso Λ Δ' q).inv.app _ ≫
+        (rightDerivedLowerShriekCongrIso Λ (rfl : Δ' ≫ q = Δ' ≫ q)).hom.app _ ≫
+        (rightDerivedLowerShriekCongrIso Λ wΔ).inv.app _ ≫
+        (rightDerivedLowerShriekCompIso Λ f Δ).hom.app _ := by
+    simp [rightDerivedLowerShriekSquareIso]
+  have hι : (rightDerivedLowerShriekCompIso Λ ι' g).inv.app (dualizingComplex Λ (d' ≫ aT)) ≫
+      (rightDerivedLowerShriekCongrIso Λ wι).inv.app _ =
+      (rightDerivedLowerShriekCompIso Λ ι' g).inv.app _ ≫
+        (rightDerivedLowerShriekCongrIso Λ (rfl : ι' ≫ g = ι' ≫ g)).hom.app _ ≫
+        (rightDerivedLowerShriekCongrIso Λ wι).inv.app _ := by
+    simp
+  rw [hΔ, reassoc_of% hι] at hcube
+  simp only [Functor.map_comp, Category.assoc] at hcube
+  have key := traceCube_aux
+    (ω' := dualizingComplex Λ (d' ≫ aT)) (ωT := dualizingComplex Λ aT)
+    (ωF := dualizingComplex Λ (d ≫ a)) (ωX := dualizingComplex Λ a)
+    (Z' := (R(d')_![ModuleCat.{u + 1} Λ]).obj ((R(d')^![Λ]).obj (dualizingComplex Λ aT)))
+    (Z := (R(d)_![ModuleCat.{u + 1} Λ]).obj ((R(d)^![Λ]).obj (dualizingComplex Λ a)))
+    (σg := rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) g)
+    (σq := rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) q)
+    (σι' := rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) ι')
+    (σΔ' := rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) Δ')
+    (σΔ := rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) Δ)
+    (σf := rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) f)
+    (σΔ'q := rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) (Δ' ≫ q))
+    (σι := rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) ι)
+    (σφ := rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) φ)
+    (σι'g := rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) (ι' ≫ g))
+    (Sqc := rightDerivedLowerShriekSquareIso Λ wc) (Sqw' := rightDerivedLowerShriekSquareIso Λ w')
+    (Sqw := rightDerivedLowerShriekSquareIso Λ w)
+    (Ξ := rightDerivedLowerStarLowerShriekSquare Λ wc) (hΞ := rfl)
+    (a₁ := (R(d')_![ModuleCat.{u + 1} Λ]).map (rightDerivedUpperShriekDualizingComplexIso Λ d' aT
+        (rightDerivedLowerShriekCompIso Λ d' aT)).inv)
+    (e₁ := (rightDerivedUpperShriekAdjunction Λ d').counit.app (dualizingComplex Λ aT))
+    (tf := lowerShriekDualizingComplexTrace Λ f a hf)
+    (tφ := lowerShriekDualizingComplexTrace Λ φ (d ≫ a) (by rw [reassoc_of% wd, hf]))
+    (a₂ := (R(d)_![ModuleCat.{u + 1} Λ]).map (rightDerivedUpperShriekDualizingComplexIso Λ d a
+        (rightDerivedLowerShriekCompIso Λ d a)).inv)
+    (e₂ := (rightDerivedUpperShriekAdjunction Λ d).counit.app (dualizingComplex Λ a))
+    (B' := baseChangeTailTranspose Λ w' (rightDerivedUpperShriekDualizingComplexIso Λ d' aT
+          (rightDerivedLowerShriekCompIso Λ d' aT))) (hB' := rfl)
+    (lΔ'q := rightDerivedLowerStarCompIsoOfComp (ModuleCat.{u + 1} Λ) Δ' q _ rfl)
+    (lfΔ := rightDerivedLowerStarCompIsoOfComp (ModuleCat.{u + 1} Λ) f Δ _ wΔ)
+    (dtf := dualizingComplexTrace Λ f a hf)
+    (τ := dualizingComplexTraceSquare Λ wΔ hf) (hτ := rfl)
+    (hl1 := rightDerivedLowerStarCompIsoOfComp_hom_app_eq Λ Δ' q _ rfl _)
+    (hl2 := rightDerivedLowerStarCompIsoOfComp_inv_app_eq Λ f Δ _ wΔ _)
+    (hdtf := dualizingComplexTrace_eq_lowerShriekDualizingComplexTrace Λ f a hf)
+    (lι'g := rightDerivedLowerStarCompIsoOfComp (ModuleCat.{u + 1} Λ) ι' g _ rfl)
+    (lφι := rightDerivedLowerStarCompIsoOfComp (ModuleCat.{u + 1} Λ) φ ι _ wι)
+    (dtφ := dualizingComplexTrace Λ φ (d ≫ a) (by rw [reassoc_of% wd, hf]))
+    (hl3 := rightDerivedLowerStarCompIsoOfComp_hom_app_eq Λ ι' g _ rfl _)
+    (hl4 := rightDerivedLowerStarCompIsoOfComp_inv_app_eq Λ φ ι _ wι _)
+    (hdtφ := dualizingComplexTrace_eq_lowerShriekDualizingComplexTrace Λ φ (d ≫ a) _)
+    (B := baseChangeTailTranspose Λ w (rightDerivedUpperShriekDualizingComplexIso Λ d a
+        (rightDerivedLowerShriekCompIso Λ d a))) (hB := rfl)
+    (hcube := by transport_exact hcube)
+  transport_exact key
 
 end TraceCube
 
