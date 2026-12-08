@@ -38,21 +38,6 @@ open Scheme ProEtale.CondensedRing
 variable (Λ : Type (u + 1)) [CommRing Λ] [Finite Λ] {Ω : Type u} [Field Ω]
   {X : Over (Spec (.of Ω))}
 
-omit [Finite Λ] in
-/-- A model over a finite field of a quasi-compact scheme over `Ω` is quasi-compact. -/
-lemma quasiCompact_of_isModelFrobenius [QuasiCompact X.hom] {k₀ : Type u} [Field k₀]
-    [Algebra k₀ Ω] {X₀ : Scheme.{u}} {f₀ : X₀ ⟶ Spec (.of k₀)} {p : X.left ⟶ X₀} {Φ : X ⟶ X}
-    (hΦ : IsModelFrobenius Φ f₀ p) : QuasiCompact f₀ := by
-  have : Subsingleton (Spec (.of k₀)) := inferInstanceAs (Subsingleton (PrimeSpectrum k₀))
-  have : Surjective (Spec.map (CommRingCat.ofHom (algebraMap k₀ Ω))) :=
-    ⟨fun y ↦ ⟨IsLocalRing.closedPoint Ω, Subsingleton.elim _ _⟩⟩
-  have : Surjective p := MorphismProperty.of_isPullback hΦ.isPullback.flip this
-  have := QuasiCompact.compactSpace_of_compactSpace X.hom
-  have : CompactSpace X₀ := ⟨by
-    rw [← Set.range_eq_univ.mpr p.surjective]
-    exact isCompact_range p.continuous⟩
-  infer_instance
-
 /-- **The trace formula on a proper smooth curve in degree `m`**: for `X` proper and smooth of
 relative dimension one over `Ω` with the model Frobenius `Φ` of a model over a finite field and
 `m ≥ 1`, the trace formula in degree one with finite coefficients holds for `Φ^m`. -/
@@ -68,19 +53,12 @@ theorem traceFormulaHolds_frobeniusIterate_of_smoothOfRelativeDimension_one [IsA
   let := Fintype.ofFinite (FixedPoint Φ m)
   have : Subsingleton (Spec (.of Ω)) := inferInstanceAs (Subsingleton (PrimeSpectrum Ω))
   let c := CohomologicalCorrespondence.graphOfLeftDerived (frobeniusIterate Φ m).left (Over.w _) ψ
-  obtain ⟨l⟩ := hΦ.nonempty_isLimit_fixedPointsFork hm
-  let e : (sigmaPoint Ω (FixedPoint Φ m)).left ≅ c.fixedScheme :=
-    IsLimit.conePointUniqueUpToIso (isLimitForkMapOfIsLimit (Over.forget _) _ l)
-      (fixedSchemeIsLimit X.hom c.c₁ c.c₂ c.w)
-  have he : e.hom ≫ fixedSchemeι X.hom c.c₁ c.c₂ c.w = (fixedPointsι Φ m).left :=
-    IsLimit.conePointUniqueUpToIso_hom_comp _ _ WalkingParallelPair.zero
+  obtain ⟨e, he⟩ := CohomologicalCorrespondence.exists_iso_sigmaPoint_fixedScheme hΦ hm ψ
   let j (x : FixedPoint Φ m) : Spec (.of Ω) ⟶ c.fixedScheme :=
     (sigmaPointι Ω (FixedPoint Φ m) x).left ≫ e.hom
   have hj (x : FixedPoint Φ m) :
-      j x = CohomologicalCorrespondence.graphFixedPoint (frobeniusIterate Φ m) ψ x.1 x.2 := by
-    rw [← cancel_mono (fixedSchemeι X.hom c.c₁ c.c₂ c.w),
-      CohomologicalCorrespondence.graphFixedPoint, fixedSchemeLift_ι, Category.assoc, he,
-      ← Over.comp_left, sigmaPointι_fixedPointsι]
+      j x = CohomologicalCorrespondence.graphFixedPoint (frobeniusIterate Φ m) ψ x.1 x.2 :=
+    he x
   have hrange (x : FixedPoint Φ m) : Set.range (j x).base =
       e.hom.base '' Set.range (sigmaPointι Ω (FixedPoint Φ m) x).left.base := by
     rw [← Set.range_comp]
