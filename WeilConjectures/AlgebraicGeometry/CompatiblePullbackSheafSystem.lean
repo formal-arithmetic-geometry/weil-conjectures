@@ -72,8 +72,7 @@ theorem compatiblePullbackSheafSystem
       (upperStar AddCommGrpCat.{u + 1} (d.π.app (op j))).map (φ f) ≫ (eS j).inv) := by
   refine ⟨?_, ?_, ?_⟩
   · intro i
-    exact upperStarComp_inv_of_eq_id G (v i) (D.map (𝟙 (op i)))
-      (D.map_id (op i)) (wv i i (𝟙 i))
+    exact upperStarComp_inv_of_eq_id G (v i) _ (D.map_id (op i)) (wv i i (𝟙 i))
   · intro i j k f g
     have h := upperStarComp_hom_app_map_upperStarComp_inv_app
       AddCommGrpCat.{u + 1} (D.map g.op) (D.map f.op) (v i)
