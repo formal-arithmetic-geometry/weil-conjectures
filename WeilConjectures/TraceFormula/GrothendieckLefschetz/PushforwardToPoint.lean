@@ -5,7 +5,8 @@ Authors: Claude
 -/
 module
 
-public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PushforwardComp
+public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.External
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KernelPoint
 
 /-!
 # The pushforward of a correspondence to the point, finite coefficients
@@ -32,7 +33,7 @@ section of `c` is the support section of the pushforward to the point, is not ye
 
 universe u
 
-open CategoryTheory Limits MonoidalCategory
+open CategoryTheory Limits MonoidalCategory Opposite
 
 open scoped CategoryTheory.Functor
 
@@ -76,13 +77,92 @@ instance : IsProper (prodMapStructure a) := by
     infer_instance
   exact IsProper.of_comp (prodMapStructure a) (structureMorphismProduct (𝟙 (Spec (.of Ω))))
 
+variable (a K) in
+/-- The *Verdier-duality exchange* `𝔻_s (Ra_! K) ⟶ Ra_* 𝔻_X K` of the proper `a : X ⟶ s`: the
+inverse of the tensor–Hom exchange `Ra_* RHom(K, Ra^! ω_s) ≅ RHom(Ra_! K, ω_s)` followed by
+`Ra^! ω_s ≅ ω_X`. -/
+noncomputable def verdierDualExchangeMap :
+    (verdierDual Λ (𝟙 (Spec (.of Ω)))).obj (op ((R(a)_![ModuleCat.{u + 1} Λ]).obj K)) ⟶
+      (R((a)_*[ModuleCat.{u + 1} Λ])).obj ((verdierDual Λ a).obj (op K)) :=
+  ((derivedHomRightDerivedLowerShriekIsoOfFinite Λ a).inv.app (op K)).app
+      (dualizingComplex Λ (𝟙 (Spec (.of Ω)))) ≫
+    (R((a)_*[ModuleCat.{u + 1} Λ])).map (((RHom(X)[ModuleCat.{u + 1} Λ]).obj (op K)).map
+      ((rightDerivedUpperShriekDualizingComplexIso Λ a (𝟙 _)
+        (rightDerivedLowerShriekCompIso Λ a (𝟙 _))).hom ≫
+        eqToHom (dualizingComplex_eq_of_eq Λ (Category.comp_id a))))
+
+variable (a K) in
+/-- The *Künneth map to the point* `Ra_! K ⊠ 𝔻_s (Ra_! K) ⟶ R(a × a)_* (K ⊠ 𝔻_X K)`: the
+identification `Ra_! ≅ Ra_*` on the first factor, the Verdier-duality exchange on the second
+factor and the Künneth map `Ra_* K ⊠ Ra_* 𝔻_X K ⟶ R(a × a)_* (K ⊠ 𝔻_X K)`. -/
+noncomputable def kunnethPushforwardMap :
+    externalProduct (ModuleCat.{u + 1} Λ) (𝟙 (Spec (.of Ω))) (𝟙 (Spec (.of Ω)))
+        ((R(a)_![ModuleCat.{u + 1} Λ]).obj K)
+        ((verdierDual Λ (𝟙 (Spec (.of Ω)))).obj (op ((R(a)_![ModuleCat.{u + 1} Λ]).obj K))) ⟶
+      (R((prodMapStructure a)_*[ModuleCat.{u + 1} Λ])).obj
+        (externalProduct (ModuleCat.{u + 1} Λ) a a K ((verdierDual Λ a).obj (op K))) :=
+  ((derivedTensor (ModuleCat.{u + 1} Λ) _).map
+      ((L((pullback.fst (𝟙 (Spec (.of Ω))) (𝟙 (Spec (.of Ω))))^*[ModuleCat.{u + 1} Λ])).map
+        ((rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) a).hom.app
+          K))).app _ ≫
+    ((derivedTensor (ModuleCat.{u + 1} Λ) _).obj _).map
+      ((L((pullback.snd (𝟙 (Spec (.of Ω))) (𝟙 (Spec (.of Ω))))^*[ModuleCat.{u + 1} Λ])).map
+        (verdierDualExchangeMap a K)) ≫
+    kunnethMapOfSquares (ModuleCat.{u + 1} Λ) (prodMapStructure a) (pullback.fst a a)
+      (pullback.snd a a) (pullback.fst _ _) (pullback.snd _ _) a a (by simp) (by simp) K _
+
+variable [HasInvertibleExponent Λ (Spec (.of Ω))]
+
+/-- **Maps into the external product, pushed forward to the point**: the pushforward along
+`a × a : X ×_s X ⟶ s ×_s s` of the kernel point `θ_c(u) : Λ_P ⟶ K ⊠ 𝔻_X K` is the kernel point
+of the pushforward of `c` to the point, followed by the Künneth map to the point. -/
+theorem unit_comp_map_kernelPoint_eq [IsProper c.c₂]
+    (hK : constructibleFiniteTor (ModuleCat.{u + 1} Λ) X K) :
+    (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (prodMapStructure a)).unit.app _ ≫
+        (R((prodMapStructure a)_*[ModuleCat.{u + 1} Λ])).map
+          ((leftDerivedUpperStarUnitIso (ModuleCat.{u + 1} Λ) (prodMapStructure a)).hom ≫
+            c.kernelPoint hK) =
+      c.pushforwardToPoint.kernelPoint
+          (constructibleFiniteTor_rightDerivedLowerShriek Λ (𝟙 _) a hK) ≫
+        kunnethPushforwardMap a K := by
+  sorry
+
+/-- **Evaluation, pushed forward to the point**: the Künneth map to the point, followed by the
+pushforward along `a × a` of the evaluation kernel `e_K`, the trace of the diagonal of `X` and
+the trace of `a × a`, is the evaluation kernel of `Ra_! K` followed by the trace of the diagonal
+of `s`. -/
+theorem kunnethPushforwardMap_comp_map_evaluationKernel
+    (hK : constructibleFiniteTor (ModuleCat.{u + 1} Λ) X K) :
+    kunnethPushforwardMap a K ≫
+        (R((prodMapStructure a)_*[ModuleCat.{u + 1} Λ])).map
+          (evaluationKernel a K ≫ diagonalTrace a) ≫
+        dualizingComplexTrace Λ (prodMapStructure a) (structureMorphismProduct (𝟙 _))
+          structureMorphismProduct_eq_prodMapStructure_comp.symm =
+      evaluationKernel (𝟙 _) ((R(a)_![ModuleCat.{u + 1} Λ]).obj K) ≫ diagonalTrace (𝟙 _) := by
+  sorry
+
+/-- The pushforward along `a × a : X ×_s X ⟶ s ×_s s` of the kernel section of `c` is the kernel
+section of the pushforward of `c` to the point. -/
+theorem pushforward_kernelSection_eq [IsProper c.c₂]
+    (hK : constructibleFiniteTor (ModuleCat.{u + 1} Λ) X K) :
+    BorelMooreSection.pushforward (prodMapStructure a)
+        (c.kernelSection hK ≫
+          eqToHom (dualizingComplex_eq_of_eq Λ structureMorphismProduct_eq_prodMapStructure_comp)) =
+      c.pushforwardToPoint.kernelSection
+        (constructibleFiniteTor_rightDerivedLowerShriek Λ (𝟙 _) a hK) := by
+  rw [BorelMooreSection.pushforward_comp_eqToHom_eq _
+      structureMorphismProduct_eq_prodMapStructure_comp, kernelSection_eq, kernelSection_eq,
+    ← Category.assoc _ (c.kernelPoint hK), Functor.map_comp]
+  simp only [Category.assoc]
+  rw [← kunnethPushforwardMap_comp_map_evaluationKernel hK,
+    ← reassoc_of% (unit_comp_map_kernelPoint_eq c hK)]
+
 /-- **Compatibility of the trace class with proper pushforward to the point**: for `X` proper over
 `s = Spec Ω`, `K ∈ Dctf(X, Λ)` and a correspondence `c` on `K` with proper pullback leg, the
 integrand of the trace class `Tr_c(u)` over the proper fixed scheme `Fix(c)` is the integrand of
 the trace class of the pushforward of `c` to the point, the graph correspondence of `𝟙_s` on
 `Ra_! K` with coefficient the global operator `T_c(u)` before global sections. -/
 theorem integrand_traceClass_eq_pushforwardToPoint
-    [HasInvertibleExponent Λ (Spec (.of Ω))]
     (hK : constructibleFiniteTor (ModuleCat.{u + 1} Λ) X K) [IsProper c.c₂] :
     (c.traceClass hK).integrand =
       (c.pushforwardToPoint.traceClass
@@ -90,27 +170,7 @@ theorem integrand_traceClass_eq_pushforwardToPoint
   rw [integrand_traceClass_eq_kernelSection, integrand_traceClass_eq_kernelSection,
     ← BorelMooreSection.integrand_comp_eqToHom structureMorphismProduct_eq_prodMapStructure_comp,
     ← BorelMooreSection.integrand_pushforward (prodMapStructure a)]
-  -- It remains that the kernel section is compatible with the pushforward along `a × a`.
-  congr 1
-  have hsupp : c.support ≫ prodMapStructure a =
-      (c.c₁ ≫ a : c.C ⟶ c.pushforwardToPoint.C) ≫ c.pushforwardToPoint.support := by
-    ext <;> simp [c.w, -pullback.fst_comp_eq_toBase, -pullback.snd_comp_eq_toBase]
-  have hstr : c.support ≫ structureMorphismProduct a =
-      (c.c₁ ≫ a : c.C ⟶ c.pushforwardToPoint.C) ≫ c.pushforwardToPoint.support ≫
-        structureMorphismProduct (𝟙 (Spec (.of Ω))) := by
-    rw [structureMorphismProduct_eq_prodMapStructure_comp, reassoc_of% hsupp, Category.assoc]
-  -- The core statement: the pushforward along `C ⟶ s` of the support section of `c` is the
-  -- support section of the pushforward to the point.
-  have hcore : BorelMooreSection.pushforward (c.c₁ ≫ a : c.C ⟶ c.pushforwardToPoint.C)
-      (c.supportSection hK ≫ eqToHom (dualizingComplex_eq_of_eq Λ hstr)) =
-      c.pushforwardToPoint.supportSection
-        (constructibleFiniteTor_rightDerivedLowerShriek Λ (𝟙 _) a hK) := by
-    sorry
-  rw [kernelSection, kernelSection,
-    BorelMooreSection.pushforward_comp_eqToHom structureMorphismProduct_eq_prodMapStructure_comp,
-    BorelMooreSection.pushforward_comp, BorelMooreSection.pushforward_congr hsupp, ← hcore,
-    BorelMooreSection.pushforward_comp]
-  simp only [Category.assoc, eqToHom_trans]
+  exact congrArg _ (c.pushforward_kernelSection_eq hK)
 
 end CohomologicalCorrespondence
 

@@ -25875,6 +25875,7 @@ public import WeilConjectures.TraceFormula.GrothendieckLefschetz.FrobeniusPullba
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.FrobeniusPullbackTriv
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.GlobalOperator
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.Integral
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KernelPoint
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KernelSection
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.LefschetzVerdier
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.LocalTerm
