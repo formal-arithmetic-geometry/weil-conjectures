@@ -101,7 +101,10 @@ with `ψ` lifted to a chain map `LΦ_X^* I ⟶ I`, the short exact sequence
 realising the three operators, and the traces add by
 `DerivedCategory.trace_eq_trace_add_trace_of_shortExact_of_isPerfect`. The pullback
 `(Φ_X^m)^♯` is built from the composition and compactification isomorphisms of `Rf_!`, which
-exist only in the derived category; a chain-level model of them is missing.
+exist only in the derived category; a chain-level model of them is missing. A morphism of the
+distinguished triangles alone does not suffice: over `ℤ/ℓ²` the trace is not additive along an
+arbitrary endomorphism of a distinguished triangle
+(`DerivedCategory.exists_triangle_endomorphism_trace_ne_add`).
 
 The geometric fibre over `k̄` (`AlgebraicGeometry.Scheme.Hom.geometricFiberOverField`) lies over
 `Spec k̄` with the ring structure `Field.toCommRing`, as in the statements over a field `Ω` that
