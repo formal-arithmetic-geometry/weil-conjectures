@@ -6,7 +6,9 @@ Authors: Claude
 module
 
 public import WeilConjectures.AlgebraicGeometry.SpTowerCalculus.CoefficientTowerEtaleExtension
+public import WeilConjectures.AlgebraicGeometry.SpTowerCalculus.CoefficientTowerOpenLevels
 public import WeilConjectures.CategoryTheory.DerivedCategory.MapDerivedCategoryMate
+public import WeilConjectures.CategoryTheory.DerivedCategory.MapDerivedCategorySquareIsoSymm
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.EtaleLowerShriekCompactification
 public import WeilConjectures.AlgebraicGeometry.SpTowerShriek.SmoothPurityStrictCompactificationComparisonData
 import all WeilConjectures.AlgebraicGeometry.Semilinear.SemilinearOrdinaryExtensionSystem
@@ -73,7 +75,7 @@ variable {A B A' B' : Type*} [Category A] [Category B] [Category A'] [Category B
 
 /-- The termwise morphism of complexes `F₂ F₁ K ⟶ G₂ G₁ K` of an isomorphism
 `F₁ ⋙ F₂ ≅ G₁ ⋙ G₂`. -/
-abbrev mapHomologicalComplexSquare (e : F₁ ⋙ F₂ ≅ G₁ ⋙ G₂) :
+private abbrev mapHomologicalComplexSquare (e : F₁ ⋙ F₂ ≅ G₁ ⋙ G₂) :
     F₁.mapHomologicalComplex (ComplexShape.up ℤ) ⋙ F₂.mapHomologicalComplex (ComplexShape.up ℤ) ≅
       G₁.mapHomologicalComplex (ComplexShape.up ℤ) ⋙ G₂.mapHomologicalComplex (ComplexShape.up ℤ) :=
   mapHomologicalComplexCompIso (Iso.refl _) _ ≪≫ NatIso.mapHomologicalComplex e _ ≪≫
@@ -82,7 +84,7 @@ abbrev mapHomologicalComplexSquare (e : F₁ ⋙ F₂ ≅ G₁ ⋙ G₂) :
 /-- On the image of a complex, the isomorphism `D(F₁) ⋙ D(F₂) ≅ D(G₁) ⋙ D(G₂)` induced by
 `e : F₁ ⋙ F₂ ≅ G₁ ⋙ G₂` is the image of the termwise isomorphism. -/
 @[reassoc]
-lemma mapDerivedCategorySquareIso_hom_app_Q (e : F₁ ⋙ F₂ ≅ G₁ ⋙ G₂)
+private lemma mapDerivedCategorySquareIso_hom_app_Q (e : F₁ ⋙ F₂ ≅ G₁ ⋙ G₂)
     (K : CochainComplex A ℤ) :
     (mapDerivedCategorySquareIso e).hom.app (DerivedCategory.Q.obj K) ≫
         G₂.mapDerivedCategory.map (G₁.mapDerivedCategoryFactors.hom.app K) ≫
@@ -106,7 +108,7 @@ lemma mapDerivedCategorySquareIso_hom_app_Q (e : F₁ ⋙ F₂ ≅ G₁ ⋙ G₂
 
 /-- The inverse form of `Functor.mapDerivedCategorySquareIso_hom_app_Q`. -/
 @[reassoc]
-lemma mapDerivedCategorySquareIso_inv_app_Q (e : F₁ ⋙ F₂ ≅ G₁ ⋙ G₂)
+private lemma mapDerivedCategorySquareIso_inv_app_Q (e : F₁ ⋙ F₂ ≅ G₁ ⋙ G₂)
     (K : CochainComplex A ℤ) :
     (mapDerivedCategorySquareIso e).inv.app (DerivedCategory.Q.obj K) ≫
         F₂.mapDerivedCategory.map (F₁.mapDerivedCategoryFactors.hom.app K) ≫
@@ -118,13 +120,6 @@ lemma mapDerivedCategorySquareIso_inv_app_Q (e : F₁ ⋙ F₂ ≅ G₁ ⋙ G₂
     Iso.hom_inv_id_app_assoc, mapDerivedCategorySquareIso_hom_app_Q_assoc,
     ← DerivedCategory.Q.map_comp, Iso.hom_inv_id_app]
   erw [CategoryTheory.Functor.map_id, Category.comp_id]
-
-/-- The isomorphism induced on derived categories by the inverse of an isomorphism of
-composites is the inverse of the induced isomorphism. -/
-lemma mapDerivedCategorySquareIso_symm (e : F₁ ⋙ F₂ ≅ G₁ ⋙ G₂) :
-    mapDerivedCategorySquareIso e.symm = (mapDerivedCategorySquareIso e).symm := by
-  ext1
-  simp [mapDerivedCategoryNatIso_symm]
 
 end Functor
 
@@ -671,72 +666,6 @@ theorem etaleSystemAdjunction_unit_evaluation (n : ℕ) (M : SpTowerShriek.S l E
   erw [CategoryTheory.Functor.map_id, Category.comp_id]
   rfl
 
-/-- Transport of the termwise model of derived pull evaluation, with the generic geometry as
-free variables. -/
-private theorem pullEvaluation_eq_of_generic (b : SpTowerShriek.Base l E) {Z Y : Scheme.{u}}
-    {p : Z ⟶ Y} (g : SpTowerShriek.Geometry l E b p) (n : ℕ)
-    (Cf : ℕ → Sheaf (ProEt.topology Z) CommRingCat.{u + 1}) (σ : ∀ k, Cf (k + 1) ⟶ Cf k)
-    (Lk : SemilinearSections.Mod.{u + 1, u, u + 1} (ProEt.topology Y)
-        (SpTowerShriek.B l E Y n) ⥤
-      SemilinearSections.Mod.{u + 1, u, u + 1} (ProEt.topology Z) (Cf n))
-    [Lk.Additive] [PreservesFiniteLimits Lk] [PreservesFiniteColimits Lk]
-    (Rt : SemilinearSections.Mod.{u + 1, u, u + 1} (ProEt.topology Z) (Cf n) ⥤
-      SemilinearSections.Mod.{u + 1, u, u + 1} (ProEt.topology Y) (SpTowerShriek.B l E Y n))
-    (adj : Lk ⊣ Rt)
-    (pullG : SpTowerShriek.S l E Y ⥤
-      SemilinearSections.Systems.{u + 1, u, u + 1} (ProEt.topology Z) Cf σ)
-    [pullG.Additive] [PreservesFiniteLimits pullG] [PreservesFiniteColimits pullG]
-    (eG : pullG ⋙ SemilinearSections.evaluation.{u + 1, u, u + 1} (ProEt.topology Z) Cf σ n ≅
-      SpTowerShriek.ev l E Y n ⋙ Lk)
-    (EG : pullG.mapDerivedCategory ⋙
-        SemilinearSections.e.{u + 1, u, u + 1} (ProEt.topology Z) Cf σ n ≅
-      SpTowerShriek.Ev l E Y n ⋙ SemilinearSections.derivedExact.{u + 1, u, u + 1, u + 1, u}
-        (ProEt.topology Y) (ProEt.topology Z) (SpTowerShriek.B l E Y n) (Cf n) Lk)
-    (hEG : EG = Functor.mapDerivedCategoryCompIso _ _ ≪≫ Functor.mapDerivedCategoryNatIso eG ≪≫
-      (Functor.mapDerivedCategoryCompIso _ _).symm)
-    (hC : Cf = SpTowerShriek.B l E Z) (hσ : σ ≍ SpTowerShriek.tau l E Z)
-    (hL : HEq
-      (⟨Lk, Rt, adj⟩ :
-        Σ L' : SemilinearSections.Mod.{u + 1, u, u + 1}
-            (Scheme.ProEt.topology Y) (SpTowerShriek.B l E Y n) ⥤
-          SemilinearSections.Mod.{u + 1, u, u + 1} (Scheme.ProEt.topology Z) (Cf n),
-        Σ R' : SemilinearSections.Mod.{u + 1, u, u + 1} (Scheme.ProEt.topology Z) (Cf n) ⥤
-          SemilinearSections.Mod.{u + 1, u, u + 1}
-            (Scheme.ProEt.topology Y) (SpTowerShriek.B l E Y n), L' ⊣ R')
-      (⟨proEtaleConstantRingPullback (SpTowerShriek.R l E n) p,
-        proEtaleConstantRingPushforward (SpTowerShriek.R l E n) p,
-        proEtaleConstantRingAdjunction (SpTowerShriek.R l E n) p⟩ :
-        Σ L' : SemilinearSections.Mod.{u + 1, u, u + 1}
-            (Scheme.ProEt.topology Y) (SpTowerShriek.B l E Y n) ⥤
-          SemilinearSections.Mod.{u + 1, u, u + 1}
-            (Scheme.ProEt.topology Z) (SpTowerShriek.B l E Z n),
-        Σ R' : SemilinearSections.Mod.{u + 1, u, u + 1}
-            (Scheme.ProEt.topology Z) (SpTowerShriek.B l E Z n) ⥤
-          SemilinearSections.Mod.{u + 1, u, u + 1}
-            (Scheme.ProEt.topology Y) (SpTowerShriek.B l E Y n), L' ⊣ R'))
-    (hpull : g.pull ≍ pullG) (he : g.ordinaryPullEvaluation n ≍ eG)
-    (hE : g.pullEvaluation n ≍ EG) :
-    g.pullEvaluation n = Functor.mapDerivedCategorySquareIso (g.ordinaryPullEvaluation n) := by
-  subst hC
-  obtain rfl := eq_of_heq hσ
-  obtain rfl := eq_of_heq hpull
-  obtain rfl : Lk = proEtaleConstantRingPullback (SpTowerShriek.R l E n) p :=
-    congrArg Sigma.fst (eq_of_heq hL)
-  obtain rfl := eq_of_heq he
-  obtain rfl := eq_of_heq hE
-  exact hEG
-
-/-- **Derived pull evaluation is termwise.** The recorded derived evaluation of inverse image
-is the isomorphism induced on derived categories by its ordinary evaluation. -/
-theorem geometry_pullEvaluation_eq (b : SpTowerShriek.Base l E) {Z Y : Scheme.{u}}
-    {p : Z ⟶ Y} (g : SpTowerShriek.Geometry l E b p) (n : ℕ) :
-    g.pullEvaluation n = Functor.mapDerivedCategorySquareIso (g.ordinaryPullEvaluation n) :=
-  pullEvaluation_eq_of_generic l E b g n g.generic.coefficients g.generic.coefficientTransition
-    (g.generic.inverseImage n).modules (g.generic.levelPush n) (g.generic.levelAdjunction n)
-    g.generic.pull (g.generic.ordinaryPullEvaluation n) (g.generic.pullEvaluation n)
-    (g.generic.pullEvaluation_model n) g.coefficients g.transitions (g.levelAdjunction_eq n)
-    g.pull_eq (g.ordinaryPullEvaluation_eq n) (g.pullEvaluation_eq n)
-
 /-- Finite étale extension is additive. -/
 instance finiteEtaleExtension_additive (A : Type u) [CommRing A] [Finite A] :
     (finiteEtaleExtension e A).Additive :=
@@ -793,7 +722,7 @@ theorem etaleDerivedAdjunction_homEquiv_symm_evaluation (n : ℕ) {K : SpTowerSh
       (etaleDerivedEvaluationIso l E b o e n).hom.app K ≫
         ((finiteEtaleDerivedAdjunction l E b e n).homEquiv _ _).symm
           ((SpTowerShriek.Ev l E X n).map f ≫ ((o.geometry e).pullEvaluation n).hom.app M) := by
-  rw [geometry_pullEvaluation_eq]
+  rw [pullEvaluation_eq_mapDerivedCategorySquareIso]
   exact Adjunction.onDerivedCategory_homEquiv_symm_square _ _ _ _
     (etaleSystemAdjunction_counit_evaluation l E b o e n) f
 
