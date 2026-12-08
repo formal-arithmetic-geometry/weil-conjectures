@@ -55,7 +55,7 @@ def etaleSheafSupport {X : Scheme.{u}}
 
 /-- The support of a derived abelian etale sheaf is the union, over every integer `q`,
 of the supports of its cohomology sheaves `H^q`. -/
-def etaleComplexSupport {X : Scheme.{u}}
+noncomputable def etaleComplexSupport {X : Scheme.{u}}
     (K : DerivedCategory (Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1})) : Set X :=
   ⋃ q : ℤ, etaleSheafSupport
     ((DerivedCategory.homologyFunctor

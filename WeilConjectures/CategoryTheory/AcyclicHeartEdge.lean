@@ -479,8 +479,7 @@ private theorem descent_data (F : A ⥤ B) [F.Additive] [PreservesFiniteLimits F
           (HomologicalComplex.homologyMap f q)
           (F.map ((DerivedCategory.homologyFunctorFactors A q).inv.app L))
         dsimp only [Functor.comp_map, RH, HomologicalComplex.homologyFunctor_map] at hh hs ⊢
-        rw [Category.assoc, Category.assoc, ← F.map_comp, ← hh, F.map_comp,
-          HomologicalComplex.homologyFunctor_map, ← hs]
+        rw [Category.assoc, Category.assoc, ← F.map_comp, ← hh, F.map_comp, ← hs]
         simp only [← Category.assoc, ← Functor.map_comp, h]
         rw [DerivedCategory.Q.map_comp]
         rfl }

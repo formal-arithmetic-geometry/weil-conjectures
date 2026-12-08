@@ -180,7 +180,7 @@ noncomputable def piLift (S : Finset P) (h : K) (hh : ∀ x ∉ S, h ∈ O x) : 
     by_cases hx : x ∈ S
     · rw [ite_eq_left hx]
       exact projO_mem O x _
-    · rw [ite_eq_right hx, mul_apply, act_apply, smul_eq_mul]
+    · rw [ite_eq_right hx, mul_apply_eq_comp, act_apply, smul_eq_mul]
       exact (O x).mul_mem (hh x hx) (projO_mem O x _)
 
 lemma piLift_apply (S : Finset P) (h : K) (hh : ∀ x ∉ S, h ∈ O x) (v : 𝔸) (x : P) :
@@ -255,7 +255,7 @@ theorem res_integralPart_smul_D (f g : K) (S : Finset P) (hf : ∀ x ∉ S, f �
     ext v y
     rw [LinearMap.sum_apply, Submodule.coe_sum, Finset.sum_apply]
     simp only [T, comp_apply, coe_single, evalAt_apply, Finset.sum_pi_single]
-    rw [LinearMap.sub_apply, Submodule.coe_sub, Pi.sub_apply, mul_apply, mul_apply,
+    rw [LinearMap.sub_apply, Submodule.coe_sub, Pi.sub_apply, mul_apply_eq_comp, mul_apply_eq_comp,
       piLift_apply, piLift_apply, piLift_apply, piLift_apply]
     split_ifs with hy
     · rfl
@@ -266,7 +266,7 @@ theorem res_integralPart_smul_D (f g : K) (S : Finset P) (hf : ∀ x ∉ S, f �
       rw [h1, h2, mul_left_comm, sub_self]
   have hTself : ∀ x (v : 𝔸), (T x * T x) v = single O hfin x ((X x * X x) ((v : P → K) x)) := by
     intro x v
-    simp only [T, mul_apply, comp_apply, evalAt_single_self]
+    simp only [T, mul_apply_eq_comp, comp_apply, evalAt_single_self]
     rfl
   have hTT : ∀ x y, (range (T x * T y)).FG := by
     intro x y
@@ -277,7 +277,7 @@ theorem res_integralPart_smul_D (f g : K) (S : Finset P) (hf : ∀ x ∉ S, f �
       exact ⟨(X x * X x) ((v : P → K) x), ⟨(v : P → K) x, rfl⟩, (hTself x v).symm⟩
     · have : T x * T y = 0 := by
         ext v
-        simp [T, mul_apply, evalAt_single_of_ne O hfin hxy]
+        simp [T, mul_apply_eq_comp, evalAt_single_of_ne O hfin hxy]
       rw [this, range_zero]
       exact fg_bot
   rw [hcomm, tateTrace_sum S T fun x _ y _ ↦ hTT x y]

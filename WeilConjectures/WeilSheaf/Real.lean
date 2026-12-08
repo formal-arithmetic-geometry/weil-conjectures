@@ -68,7 +68,7 @@ theorem isReal_iff_map_conj_roots_charpoly [IsAlgClosed K] (ι : K →+* ℂ)
     refine ⟨fun h ↦ ?_, fun h n ↦ ?_⟩
     · ext n
       simpa [coeff_map] using h n
-    · simpa [coeff_map] using congrArg (coeff · n) h
+    · simpa [coeff_map] using congrArg (·.coeff n) h
   rw [key, hP, map_multiset_prod_one_sub_C_mul_X]
   refine ⟨fun h ↦ ?_, fun h ↦ by rw [h]⟩
   have := congrArg roots h

@@ -52,7 +52,7 @@ theorem henselianRing_of_isIntegral
     have hcom : (M.comap (algebraMap A B)).IsMaximal :=
       Ideal.isMaximal_under_of_isIntegral_of_isMaximal M
     apply Ideal.map_le_iff_le_comap.mpr
-    exact HenselianRing.jac.trans (sInf_le ⟨bot_le, hcom⟩)
+    exact HenselianRing.jac.trans (Ring.jacobson_le_of_isMaximal _)
   apply (henselianRing_iff_factorization_criterion B J).1.mpr
   refine ⟨hJ, ?_⟩
   intro f hf g₀ h₀ hg₀ hh₀ hc hfac

@@ -90,23 +90,12 @@ private theorem finiteType_pushforward.{u₁, u₂, v₁, v₂}
   dsimp [LocalGeneratorsData.shrink, d]
   infer_instance
 
-/-- The finite-type submodule on the union `W ⊔ V` with an affine open, constructed before
-extending it to `X` (Stacks, Tag 01PF). -/
-theorem exists_finiteType_affine_union
-    (X : Scheme.{u}) [QuasiSeparatedSpace X]
-    (W : X.Opens) (hW : IsCompact (W : Set X)) (V : X.affineOpens)
-    (H : SheafOfModules.{u} (moduleRings X.toRingedSpace)) [H.IsQuasicoherent]
-    [(H.over W).IsFiniteType] :
-    ∃ G : SheafOfModules.{u} ((moduleRings X.toRingedSpace).over (W ⊔ V.1)),
-      G.IsQuasicoherent ∧ G.IsFiniteType ∧ ∃ (φ : G ⟶ H.over (W ⊔ V.1)),
-        Mono φ ∧ IsIso ((SheafOfModules.overMap (moduleRings X.toRingedSpace)
-          (homOfLE (show W ≤ W ⊔ V.1 from le_sup_left))).map φ) := by
+/-- Finite type of `H` on `W` descends to the open `K ≤ W`. -/
+private theorem finiteType_over_of_le (X : Scheme.{u}) (W K : X.Opens) (hKW : K ≤ W)
+    (H : SheafOfModules.{u} (moduleRings X.toRingedSpace)) [(H.over W).IsFiniteType] :
+    (H.over K).IsFiniteType := by
   let R := moduleRings X.toRingedSpace
-  let K : X.Opens := W ⊓ V.1
-  have hK : IsCompact (K : Set X) :=
-    show IsCompact ((W : Set X) ∩ (V.1 : Set X)) from
-      QuasiSeparatedSpace.inter_isCompact _ _ W.isOpen hW V.1.isOpen V.2.isCompact
-  let f : K ⟶ W := homOfLE inf_le_left
+  let f : K ⟶ W := homOfLE hKW
   let : (Over.map f).Faithful :=
     { map_injective := fun h ↦ by
         ext
@@ -135,8 +124,26 @@ theorem exists_finiteType_affine_union
       (SheafOfModules.overMapUnitIso f) (H.over W)
   let : ((SheafOfModules.overFunctor R W ⋙ SheafOfModules.overMap R f).obj H).IsFiniteType :=
     hfinite
-  have : (H.over K).IsFiniteType :=
+  exact
     finiteType_of_iso.{u, u, u} ((SheafOfModules.overFunctorMap R f).app H)
+
+/-- The finite-type submodule on the union `W ⊔ V` with an affine open, constructed before
+extending it to `X` (Stacks, Tag 01PF). -/
+theorem exists_finiteType_affine_union
+    (X : Scheme.{u}) [QuasiSeparatedSpace X]
+    (W : X.Opens) (hW : IsCompact (W : Set X)) (V : X.affineOpens)
+    (H : SheafOfModules.{u} (moduleRings X.toRingedSpace)) [H.IsQuasicoherent]
+    [(H.over W).IsFiniteType] :
+    ∃ G : SheafOfModules.{u} ((moduleRings X.toRingedSpace).over (W ⊔ V.1)),
+      G.IsQuasicoherent ∧ G.IsFiniteType ∧ ∃ (φ : G ⟶ H.over (W ⊔ V.1)),
+        Mono φ ∧ IsIso ((SheafOfModules.overMap (moduleRings X.toRingedSpace)
+          (homOfLE (show W ≤ W ⊔ V.1 from le_sup_left))).map φ) := by
+  let R := moduleRings X.toRingedSpace
+  let K : X.Opens := W ⊓ V.1
+  have hK : IsCompact (K : Set X) :=
+    show IsCompact ((W : Set X) ∩ (V.1 : Set X)) from
+      QuasiSeparatedSpace.inter_isCompact _ _ W.isOpen hW V.1.isOpen V.2.isCompact
+  have : (H.over K).IsFiniteType := finiteType_over_of_le X W K inf_le_left H
   obtain ⟨Q, hQ, hQft, ι, hι, hιK⟩ := exists_finiteType_affine_capture X V K hK inf_le_right H
   have : Q.IsQuasicoherent := hQ
   have : Q.IsFiniteType := hQft

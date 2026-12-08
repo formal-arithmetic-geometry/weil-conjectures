@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bin Wu
 -/
 module
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
 public import Mathlib.CategoryTheory.Sites.Equivalence
 public import WeilConjectures.Algebra.Homology.HomotopyCategory.Products
 public import WeilConjectures.CategoryTheory.DerivedCategory.RightDerivedFunctor.KInjective

@@ -101,6 +101,8 @@ theorem koszulRegularImmersion_ext_offRank_stalk
           (DerivedCategory.singleFunctor
             (SheafOfModules.{u} (moduleRings Y.toRingedSpace)) 0).obj
               (SheafOfModules.unit Y.ringCatSheaf)))
+  have : (Scheme.Modules.overEquiv U.1).inverse.PreservesZeroMorphisms :=
+    Functor.preservesZeroMorphisms_of_isLeftAdjoint _
   have hF : IsZero (F.over U.1) :=
     ((Scheme.Modules.overEquiv U.1).inverse.map_isZero
       ((Scheme.Modules.restrictFunctor U.2.isoSpec.hom).map_isZero

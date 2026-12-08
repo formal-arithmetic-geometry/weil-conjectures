@@ -167,10 +167,10 @@ theorem nonempty_derivedChangeOfRingsCochainModel :
   let : E.Additive := hadd
   let F := E.mapHomotopyCategory (.up ℤ) ⋙ DerivedCategory.Qh (C := B)
   -- K-flat representatives give a resolving class in the homotopy category.
-  let P : Set (HomotopyCategory A (.up ℤ)) := fun X ↦
+  let P : Set (HomotopyCategory A (.up ℤ)) := {X |
     ∃ K : CochainComplex A ℤ,
       CochainComplex.IsKFlatIndependentCoefficients (R := O) K ∧
-        (HomotopyCategory.quotient A (.up ℤ)).obj K = X
+        (HomotopyCategory.quotient A (.up ℤ)).obj K = X}
   have hres : ∀ X : HomotopyCategory A (.up ℤ),
       ∃ (X' : HomotopyCategory A (.up ℤ)) (s : X' ⟶ X),
         X' ∈ P ∧ HomotopyCategory.quasiIso A (.up ℤ) s := by

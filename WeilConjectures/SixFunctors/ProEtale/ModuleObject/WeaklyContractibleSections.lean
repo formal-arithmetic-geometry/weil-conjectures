@@ -6,6 +6,7 @@ Authors: Claude
 module
 
 public import Mathlib.Algebra.Category.Grp.Zero
+import Mathlib.Algebra.Category.Grp.EpiMono
 public import WeilConjectures.CategoryTheory.Sites.WeaklyContractible
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.UpperLowerStar.Defs
 

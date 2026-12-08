@@ -228,6 +228,32 @@ private theorem isIso_map_cokernel_desc_of_epi_kernel
   infer_instance
 
 set_option backward.isDefEq.respectTransparency false in
+/-- The cokernel of `ι ≫ α.hom ≫ kernel.ι φ` is finitely presented and maps to the target of
+`φ` by a morphism which is an isomorphism after restriction along `f`. -/
+private theorem exists_finitePresentation_cokernel_slice {X : Scheme.{u}} {U K : X.Opens}
+    (f : K ⟶ U) {n : ℕ} {M L Q : SheafOfModules.{u} ((moduleRings X.toRingedSpace).over U)}
+    (φ : free (R := (moduleRings X.toRingedSpace).over U) (ULift.{u} (Fin n)) ⟶ M) (ι : Q ⟶ L)
+    (α : L ≅ kernel φ) [Q.IsFiniteType]
+    [Epi ((SheafOfModules.overMap (moduleRings X.toRingedSpace) f).map φ)]
+    [IsIso ((SheafOfModules.overMap (moduleRings X.toRingedSpace) f).map ι)] :
+    ∃ E : SheafOfModules.{u} ((moduleRings X.toRingedSpace).over U),
+      E.IsFinitePresentation ∧ ∃ (j : E ⟶ M),
+        IsIso ((SheafOfModules.overMap (moduleRings X.toRingedSpace) f).map j) := by
+  let T := SheafOfModules.overMap (moduleRings X.toRingedSpace) f
+  have : PreservesColimitsOfSize.{u, u} T := inferInstance
+  have : PreservesLimitsOfSize.{u, u} T := limits_overMap f
+  have : PreservesLimitsOfSize.{0, 0} T := preservesSmallestLimits_of_preservesLimits T
+  have : PreservesColimitsOfSize.{0, 0} T := preservesColimitsOfSize_shrink T
+  let κ := ι ≫ α.hom
+  have : IsIso (T.map κ) := by dsimp [κ]; rw [Functor.map_comp]; infer_instance
+  have : Epi (T.map κ) := IsIso.epi_of_iso _
+  let a := κ ≫ kernel.ι φ
+  have ha : a ≫ φ = 0 := by simp [a]
+  have := fp_free_slice U n
+  exact ⟨cokernel a, fp_cokernel_slice U a, cokernel.desc a φ ha,
+    isIso_map_cokernel_desc_of_epi_kernel T φ κ⟩
+
+set_option backward.isDefEq.respectTransparency false in
 /-- Replace a quasi-coherent module on an affine open by a finitely presented module,
 with a map which is an isomorphism on the overlap with the previous open
 (Stacks, Tag 01PI). -/
@@ -295,18 +321,7 @@ theorem exists_finitePresentation_affine_replacement
   obtain ⟨Q, hQ, hQft, ι, hι, hιK⟩ :=
     exists_finiteType_affine_capture X V K hK inf_le_right L
   have : Q.IsFiniteType := hQft
-  let κ : Q ⟶ kernel φ := ι ≫ α.hom
   have : IsIso (T.map ι) := hιK
-  have : IsIso (T.map κ) := by dsimp [κ]; rw [Functor.map_comp]; infer_instance
-  have : Epi (T.map κ) := IsIso.epi_of_iso _
-  let a : Q ⟶ free (R := R.over V.1) (ULift.{u} (Fin n)) := κ ≫ kernel.ι φ
-  have ha : a ≫ φ = 0 := by simp [a]
-  let E : SheafOfModules.{u} (R.over V.1) := cokernel a
-  let j : E ⟶ H.over V.1 := cokernel.desc a φ ha
-  have : (free (R := R.over V.1) (ULift.{u} (Fin n))).IsFinitePresentation :=
-    fp_free_slice V.1 n
-  have hE : E.IsFinitePresentation := fp_cokernel_slice V.1 a
-  refine ⟨E, hE, j, ?_⟩
-  exact isIso_map_cokernel_desc_of_epi_kernel T φ κ
+  exact exists_finitePresentation_cokernel_slice f φ ι α
 
 end AlgebraicGeometry.Scheme.Modules

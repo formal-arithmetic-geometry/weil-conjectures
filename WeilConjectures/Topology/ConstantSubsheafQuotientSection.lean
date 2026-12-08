@@ -27,6 +27,13 @@ universe u
 
 namespace TopCat.Sheaf
 
+/-- Shortcut instance: colimits in abelian sheaves on `X` come from sheafification. Without it,
+instance search for `HasColimitsOfShape` diverges through the essentially-small-site instances. -/
+local instance (priority := high) (X : TopCat.{u}) {K : Type*} [Category* K]
+    [HasColimitsOfShape K AddCommGrpCat.{u}] :
+    HasColimitsOfShape K (TopCat.Sheaf AddCommGrpCat.{u} X) :=
+  CategoryTheory.Sheaf.instHasColimitsOfShape
+
 /-- If the cokernel of `l : L ⟶ K` vanishes on the lower-label union `V` and `L` vanishes off
 `V`, there is a morphism from the extension by zero of the constant integer sheaf on `U` to the
 cokernel which is an isomorphism on stalks at points of `U` outside `V`. -/

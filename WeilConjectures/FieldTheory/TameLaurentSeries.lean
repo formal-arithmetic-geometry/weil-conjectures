@@ -170,7 +170,7 @@ theorem irreducible_X_pow_sub_C_X_of_ne_zero {N : ℕ} (hN : N ≠ 0) :
   have hmon : (Polynomial.X ^ N - Polynomial.C (PowerSeries.X : K⟦X⟧)).Monic :=
     monic_X_pow_sub_C _ hN
   have hdeg : (Polynomial.X ^ N - Polynomial.C (PowerSeries.X : K⟦X⟧)).natDegree = N :=
-    natDegree_X_pow_sub_C
+    natDegree_X_pow_sub_C _
   have hP : Ideal.span {(PowerSeries.X : K⟦X⟧)} ≠ ⊤ := by
     rw [Ne, Ideal.span_singleton_eq_top]
     exact irreducible_X.not_isUnit

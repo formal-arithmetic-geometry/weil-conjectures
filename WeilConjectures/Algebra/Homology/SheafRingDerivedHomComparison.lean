@@ -160,10 +160,10 @@ theorem sheafRingDerivedHomComparison (φ : O ⟶ O')
     derivedChangeOfRingsIndependentCoefficients.{w} φ
   have he : E₀ = E := homComparison_presentation_eq φ E₀ E h₀ h hm₀ hm
   subst E₀
-  let P : Set (HomotopyCategory A (.up ℤ)) := fun X ↦
+  let P : Set (HomotopyCategory A (.up ℤ)) := {X |
     ∃ K : CochainComplex A ℤ,
       CochainComplex.IsKFlatIndependentCoefficients (R := O) K ∧
-        (HomotopyCategory.quotient A (.up ℤ)).obj K = X
+        (HomotopyCategory.quotient A (.up ℤ)).obj K = X}
   have hres : ∀ X : HomotopyCategory A (.up ℤ),
       ∃ (X' : HomotopyCategory A (.up ℤ)) (s : X' ⟶ X),
         X' ∈ P ∧ WA s := by

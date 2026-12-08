@@ -129,7 +129,7 @@ theorem henselization_pair_noetherian_and_maximal_regular
   let J := I.map f
   have : HenselianRing B J := hc.2.1
   -- Henselianness and quotient surjectivity give representatives modulo every maximal ideal.
-  have hJm : J ≤ m := HenselianRing.jac.trans (sInf_le ⟨bot_le, hm⟩)
+  have hJm : J ≤ m := HenselianRing.jac.trans (Ring.jacobson_le_of_isMaximal m)
   let p := m.comap f
   let R := Localization.AtPrime p
   let S := Localization.AtPrime m
