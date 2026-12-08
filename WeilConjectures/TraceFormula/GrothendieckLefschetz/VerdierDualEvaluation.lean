@@ -191,16 +191,16 @@ local notation "φₐ" => (rightDerivedUpperShriekDualizingComplexIso Λ a (𝟙
   (rightDerivedLowerShriekCompIso Λ a (𝟙 _))).hom ≫
     eqToHom (dualizingComplex_eq_of_eq Λ (Category.comp_id a))
 
-/-- The lax monoidal map of the direct image is natural with respect to `RHom(K, φ)`. -/
-private lemma map_map_comp_lowerStarTensorMap :
+/-- The cup product of the direct image is natural with respect to `RHom(K, φ)`. -/
+private lemma map_map_comp_rightDerivedLowerStarCupProduct :
     ((derivedTensor (ModuleCat.{u + 1} Λ) _).obj ((R((a)_*[ModuleCat.{u + 1} Λ])).obj K)).map
         ((R((a)_*[ModuleCat.{u + 1} Λ])).map
           (((RHom(X)[ModuleCat.{u + 1} Λ]).flip.map (φₐ)).app (op K))) ≫
-      lowerStarTensorMap a K ((verdierDual Λ a).obj (op K)) =
-    lowerStarTensorMap a K Zₐ ≫
+      rightDerivedLowerStarCupProduct (ModuleCat.{u + 1} Λ) a K ((verdierDual Λ a).obj (op K)) =
+    rightDerivedLowerStarCupProduct (ModuleCat.{u + 1} Λ) a K Zₐ ≫
       (R((a)_*[ModuleCat.{u + 1} Λ])).map
         (K ◁ ((RHom(X)[ModuleCat.{u + 1} Λ]).flip.map (φₐ)).app (op K)) :=
-  lowerStarTensorMap_naturality_right K _
+  rightDerivedLowerStarCupProduct_naturality_right K _
 
 /-- Naturality of `Ra_* ≅ Ra_!` at the evaluation. -/
 private lemma map_derivedHomEvaluation_comp_inv_app :
@@ -233,15 +233,14 @@ private lemma map_whiskerLeft_comp_map_verdierDualEvaluation_comp_trace :
   rw [reassoc_of% map_whiskerLeft_comp_map_verdierDualEvaluation, map_comp_dualizingComplexTrace,
     reassoc_of% map_derivedHomEvaluation_comp_inv_app]
 
-/-- The lax monoidal map of the direct image, read through `Ra_! ≅ Ra_*`, is the mixed-support
-cup product. -/
-private lemma map_app_comp_lowerStarTensorMap_comp_inv_app :
+/-- The cup product of the direct image, read through `Ra_! ≅ Ra_*`, is the mixed-support cup
+product. -/
+private lemma map_app_comp_rightDerivedLowerStarCupProduct_comp_inv_app :
     ((derivedTensor (ModuleCat.{u + 1} Λ) _).map ((Iₐ).hom.app K)).app
         ((R((a)_*[ModuleCat.{u + 1} Λ])).obj Zₐ) ≫
-      lowerStarTensorMap a K Zₐ ≫
+      rightDerivedLowerStarCupProduct (ModuleCat.{u + 1} Λ) a K Zₐ ≫
         (Iₐ).inv.app (((derivedTensor (ModuleCat.{u + 1} Λ) X).obj K).obj Zₐ) =
     mixedSupportCupProduct (ModuleCat.{u + 1} Λ) a K Zₐ := by
-  rw [lowerStarTensorMap_eq_rightDerivedLowerStarCupProduct]
   exact rightDerivedLowerStarCupProduct_comp_inv _ a K _
 
 /-- The evaluation of `Ra_! K` is the inverse of the tensor–Hom exchange followed by the
@@ -262,27 +261,28 @@ compactification of `a` given by `a` itself. -/
 private theorem verdierDualEvaluation_rightDerivedLowerShriek_aux :
     ((derivedTensor (ModuleCat.{u + 1} Λ) _).map ((Iₐ).hom.app K)).app _ ≫
       ((derivedTensor (ModuleCat.{u + 1} Λ) _).obj _).map (verdierDualExchangeMap a K) ≫
-      lowerStarTensorMap a K ((verdierDual Λ a).obj (op K)) ≫
+      rightDerivedLowerStarCupProduct (ModuleCat.{u + 1} Λ) a K ((verdierDual Λ a).obj (op K)) ≫
       (R((a)_*[ModuleCat.{u + 1} Λ])).map (verdierDualEvaluation Λ a K) ≫
       dualizingComplexTrace Λ a (𝟙 _) (Category.comp_id a) =
     verdierDualEvaluation Λ (𝟙 _) ((R(a)_![ModuleCat.{u + 1} Λ]).obj K) :=
   map_app_comp_obj_map_comp_eq (derivedTensor (ModuleCat.{u + 1} Λ) _) _ _ _ _ _ _ _ _ _ _ _
-    map_map_comp_lowerStarTensorMap map_whiskerLeft_comp_map_verdierDualEvaluation_comp_trace
-    map_app_comp_lowerStarTensorMap_comp_inv_app
+    map_map_comp_rightDerivedLowerStarCupProduct
+    map_whiskerLeft_comp_map_verdierDualEvaluation_comp_trace
+    map_app_comp_rightDerivedLowerStarCupProduct_comp_inv_app
     verdierDualEvaluation_rightDerivedLowerShriek_eq_exchange
 
 end ProperInstance
 
 /-- **Verdier duality defined by the trace**: the evaluation of `Ra_! K` is
 `Ra_! K ⊗ 𝔻_s Ra_! K ⟶ Ra_* K ⊗ Ra_* 𝔻_X K ⟶ Ra_* (K ⊗ 𝔻_X K) ⟶ Ra_* ω_X ⟶ ω_s`, the identification
-`Ra_! ≅ Ra_*` and the Verdier-duality exchange, the lax monoidal map, the evaluation of `K` and
-the trace of `a`. -/
+`Ra_! ≅ Ra_*` and the Verdier-duality exchange, the cup product of the direct image, the evaluation
+of `K` and the trace of `a`. -/
 theorem verdierDualEvaluation_rightDerivedLowerShriek :
     ((derivedTensor (ModuleCat.{u + 1} Λ) _).map
         ((rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) a).hom.app
           K)).app _ ≫
       ((derivedTensor (ModuleCat.{u + 1} Λ) _).obj _).map (verdierDualExchangeMap a K) ≫
-      lowerStarTensorMap a K ((verdierDual Λ a).obj (op K)) ≫
+      rightDerivedLowerStarCupProduct (ModuleCat.{u + 1} Λ) a K ((verdierDual Λ a).obj (op K)) ≫
       (R((a)_*[ModuleCat.{u + 1} Λ])).map (verdierDualEvaluation Λ a K) ≫
       dualizingComplexTrace Λ a (𝟙 _) (Category.comp_id a) =
     verdierDualEvaluation Λ (𝟙 _) ((R(a)_![ModuleCat.{u + 1} Λ]).obj K) := by

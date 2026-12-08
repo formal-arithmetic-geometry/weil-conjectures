@@ -18,13 +18,12 @@ Let `Ω` be a field, `Λ` a finite ring, `X` a proper `Ω`-scheme with structure
 (`AlgebraicGeometry.Etale.CohomologicalCorrespondence.kunnethPushforwardMap`), built from
 `Ra_! ≅ Ra_*`, the Verdier-duality exchange `𝔻_s Ra_! K ⟶ Ra_* 𝔻_X K`
 (`AlgebraicGeometry.Etale.CohomologicalCorrespondence.verdierDualExchangeMap`) and the Künneth
-map, and shows that the Künneth map restricted to the diagonals is the lax monoidal map
-`Ra_* A ⊗ Ra_* B ⟶ Ra_* (A ⊗ B)`
+map, and shows that the Künneth map restricted to the diagonals is the cup product
+`Ra_* A ⊗ Ra_* B ⟶ Ra_* (A ⊗ B)` of the direct image
 (`CohomologicalCorrespondence.kunnethMapOfSquares_comp_map_homEquiv_diagonal`), a coherence of
-the composition isomorphisms of the derived pullbacks with their tensor comparisons. The lax
-monoidal map is the `μ` of `CategoryTheory.Adjunction.rightAdjointLaxMonoidal`
-(`CohomologicalCorrespondence.lowerStarTensorMap_eq_μ`) and the cup product of the direct image
-(`CohomologicalCorrespondence.lowerStarTensorMap_eq_rightDerivedLowerStarCupProduct`).
+the composition isomorphisms of the derived pullbacks with their tensor comparisons. The cup
+product is the `μ` of `CategoryTheory.Adjunction.rightAdjointLaxMonoidal`
+(`CohomologicalCorrespondence.rightDerivedLowerStarCupProduct_eq_μ`).
 
 That `ρ` exchanges the evaluation kernels is shown in
 `WeilConjectures.TraceFormula.GrothendieckLefschetz.VerdierDualEvaluation`.
@@ -365,21 +364,6 @@ lemma diagonalUpperStarExternalProductIso_hom_naturality
   dsimp only [Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom, Iso.symm_hom, Iso.app_inv]
   simpa only [Category.assoc] using key
 
-variable (a) in
-/-- The *lax monoidal map* `Ra_* A ⊗ Ra_* B ⟶ Ra_* (A ⊗ B)` of the direct image: the transpose of
-`La^* (Ra_* A ⊗ Ra_* B) ≅ La^* Ra_* A ⊗ La^* Ra_* B ⟶ A ⊗ B`, the tensor comparison followed by
-the counits. -/
-noncomputable def lowerStarTensorMap
-    (A B : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
-    (R((a)_*[ModuleCat.{u + 1} Λ])).obj A ⊗ (R((a)_*[ModuleCat.{u + 1} Λ])).obj B ⟶
-      (R((a)_*[ModuleCat.{u + 1} Λ])).obj (A ⊗ B) :=
-  (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) a).homEquiv _ _
-    ((leftDerivedUpperStarTensorIso (ModuleCat.{u + 1} Λ) a _ _).hom ≫
-      ((derivedTensor (ModuleCat.{u + 1} Λ) X).map
-        ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) a).counit.app A)).app _ ≫
-      ((derivedTensor (ModuleCat.{u + 1} Λ) X).obj A).map
-        ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) a).counit.app B))
-
 omit [Finite Λ] in
 /-- The monoidality of the composition isomorphism `L(g₁ ≫ g₂)^* ≅ Lg₂^* ⋙ Lg₁^*`, written with
 the derived tensor product. -/
@@ -402,10 +386,26 @@ private lemma leftDerivedUpperStarComp_hom_app_comp_tensorIso {T S R : Scheme.{u
   exact h.symm
 
 omit [IsProper a] [Finite Λ] in
-/-- The transpose of the lax monoidal map of the direct image. -/
-private lemma map_lowerStarTensorMap_comp_counit
+/-- The cup product of the direct image is the transpose of
+`La^* (Ra_* A ⊗ Ra_* B) ≅ La^* Ra_* A ⊗ La^* Ra_* B ⟶ A ⊗ B`, the tensor comparison followed by
+the counits. -/
+private lemma rightDerivedLowerStarCupProduct_eq_homEquiv
     (A B : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
-    (L((a)^*[ModuleCat.{u + 1} Λ])).map (lowerStarTensorMap a A B) ≫
+    rightDerivedLowerStarCupProduct (ModuleCat.{u + 1} Λ) a A B =
+      (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) a).homEquiv _ _
+        ((leftDerivedUpperStarTensorIso (ModuleCat.{u + 1} Λ) a _ _).hom ≫
+          ((derivedTensor (ModuleCat.{u + 1} Λ) X).map
+            ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) a).counit.app A)).app _ ≫
+          ((derivedTensor (ModuleCat.{u + 1} Λ) X).obj A).map
+            ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) a).counit.app B)) :=
+  homEquiv_comp_comp_map _ _ _ _
+
+omit [IsProper a] [Finite Λ] in
+/-- The transpose of the cup product of the direct image. -/
+private lemma map_rightDerivedLowerStarCupProduct_comp_counit
+    (A B : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+    (L((a)^*[ModuleCat.{u + 1} Λ])).map
+        (rightDerivedLowerStarCupProduct (ModuleCat.{u + 1} Λ) a A B) ≫
         (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) a).counit.app (A ⊗ B) =
       (leftDerivedUpperStarTensorIso (ModuleCat.{u + 1} Λ) a _ _).hom ≫
         ((derivedTensor (ModuleCat.{u + 1} Λ) X).map
@@ -413,49 +413,47 @@ private lemma map_lowerStarTensorMap_comp_counit
         ((derivedTensor (ModuleCat.{u + 1} Λ) X).obj A).map
           ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) a).counit.app B) := by
   refine ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) a).homEquiv_counit
-    (g := lowerStarTensorMap a A B)).symm.trans ?_
-  rw [lowerStarTensorMap, Equiv.symm_apply_apply]
+    (g := rightDerivedLowerStarCupProduct (ModuleCat.{u + 1} Λ) a A B)).symm.trans ?_
+  rw [rightDerivedLowerStarCupProduct_eq_homEquiv]
+  exact Equiv.symm_apply_apply _ _
 
 omit [IsProper a] [Finite Λ] in
-/-- The lax monoidal map of the direct image is the `μ` of the lax monoidal structure
+/-- The cup product of the direct image is the `μ` of the lax monoidal structure
 `CategoryTheory.Adjunction.rightAdjointLaxMonoidal` of the right adjoint of the monoidal functor
 `La^*`. -/
-lemma lowerStarTensorMap_eq_μ
+lemma rightDerivedLowerStarCupProduct_eq_μ
     (A B : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
     letI := leftDerivedUpperStarMonoidal (ModuleCat.{u + 1} Λ) a
     letI := (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) a).rightAdjointLaxMonoidal
-    lowerStarTensorMap a A B = Functor.LaxMonoidal.μ (R((a)_*[ModuleCat.{u + 1} Λ])) A B := by
+    rightDerivedLowerStarCupProduct (ModuleCat.{u + 1} Λ) a A B =
+      Functor.LaxMonoidal.μ (R((a)_*[ModuleCat.{u + 1} Λ])) A B := by
   let := leftDerivedUpperStarMonoidal (ModuleCat.{u + 1} Λ) a
   let := (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) a).rightAdjointLaxMonoidal
-  rw [Adjunction.rightAdjointLaxMonoidal_μ, lowerStarTensorMap, MonoidalCategory.tensorHom_def]
+  rw [Adjunction.rightAdjointLaxMonoidal_μ, rightDerivedLowerStarCupProduct_eq_homEquiv,
+    MonoidalCategory.tensorHom_def]
   rfl
 
 omit [IsProper a] [Finite Λ] in
-/-- The lax monoidal map of the direct image is its cup product. -/
-lemma lowerStarTensorMap_eq_rightDerivedLowerStarCupProduct
-    (A B : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
-    lowerStarTensorMap a A B = rightDerivedLowerStarCupProduct (ModuleCat.{u + 1} Λ) a A B :=
-  (homEquiv_comp_comp_map _ _ _ _).symm
-
-omit [IsProper a] [Finite Λ] in
-/-- Naturality of the lax monoidal map of the direct image in the second variable. -/
+/-- Naturality of the cup product of the direct image in the second variable. -/
 @[reassoc]
-lemma lowerStarTensorMap_naturality_right
+lemma rightDerivedLowerStarCupProduct_naturality_right
     (A : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)))
     {B B' : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))} (g : B ⟶ B') :
     (R((a)_*[ModuleCat.{u + 1} Λ])).obj A ◁ (R((a)_*[ModuleCat.{u + 1} Λ])).map g ≫
-        lowerStarTensorMap a A B' =
-      lowerStarTensorMap a A B ≫ (R((a)_*[ModuleCat.{u + 1} Λ])).map (A ◁ g) := by
+        rightDerivedLowerStarCupProduct (ModuleCat.{u + 1} Λ) a A B' =
+      rightDerivedLowerStarCupProduct (ModuleCat.{u + 1} Λ) a A B ≫
+        (R((a)_*[ModuleCat.{u + 1} Λ])).map (A ◁ g) := by
   let := leftDerivedUpperStarMonoidal (ModuleCat.{u + 1} Λ) a
   let := (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) a).rightAdjointLaxMonoidal
-  rw [lowerStarTensorMap_eq_μ, lowerStarTensorMap_eq_μ]
+  rw [rightDerivedLowerStarCupProduct_eq_μ, rightDerivedLowerStarCupProduct_eq_μ]
   exact Functor.LaxMonoidal.μ_natural_right _ _ _
 
 omit [IsProper a] [Finite Λ] in
 /-- **The Künneth map on the diagonal**: the Künneth map
 `Ra_* A ⊠ Ra_* B ⟶ R(a × a)_* (A ⊠ B)` followed by the direct image of the transpose of
 `LΔ_X^* (A ⊠ B) ≅ A ⊗ B` is the transpose of `LΔ_s^* (Ra_* A ⊠ Ra_* B) ≅ Ra_* A ⊗ Ra_* B`
-followed by the lax monoidal map, read through `R(a × a)_* RΔ_{X*} ≅ RΔ_{s*} Ra_*`. -/
+followed by the cup product of the direct image, read through
+`R(a × a)_* RΔ_{X*} ≅ RΔ_{s*} Ra_*`. -/
 theorem kunnethMapOfSquares_comp_map_homEquiv_diagonal
     (A B : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
     kunnethMapOfSquares (ModuleCat.{u + 1} Λ) (prodMapStructure a) (pullback.fst a a)
@@ -471,7 +469,7 @@ theorem kunnethMapOfSquares_comp_map_homEquiv_diagonal
           ((R((a)_*[ModuleCat.{u + 1} Λ])).obj A) ((R((a)_*[ModuleCat.{u + 1} Λ])).obj B))
         ((R((a)_*[ModuleCat.{u + 1} Λ])).obj (A ⊗ B))
       ((diagonalUpperStarExternalProductIso (𝟙 (Spec (.of Ω))) _ _).hom ≫
-        lowerStarTensorMap a A B) := by
+        rightDerivedLowerStarCupProduct (ModuleCat.{u + 1} Λ) a A B) := by
   rw [← cancel_mono ((rightDerivedLowerStarCompIsoOfComp (ModuleCat.{u + 1} Λ) a
     (pullback.diagonal (𝟙 _)) _ diagonal_comp_prodMapStructure.symm).hom.app (A ⊗ B))]
   simp only [diagonalLowerStarIso, Iso.trans_hom, Iso.symm_hom, NatTrans.comp_app,
@@ -484,7 +482,7 @@ theorem kunnethMapOfSquares_comp_map_homEquiv_diagonal
   simp only [homEquiv_symm_kunnethMapOfSquares]
   unfold externalProduct
   simp only [Equiv.symm_apply_apply, Functor.map_comp, Category.assoc]
-  rw [map_lowerStarTensorMap_comp_counit]
+  rw [map_rightDerivedLowerStarCupProduct_comp_counit]
   unfold diagonalUpperStarExternalProductIso
   dsimp only [Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom, Iso.symm_hom, Iso.app_inv]
   simp only [← diagonalRestrictApp_unfold (pullback.fst a a) (by simp) A,
