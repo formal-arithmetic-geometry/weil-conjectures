@@ -63,7 +63,10 @@ variable (Λ) in
 `ω_{f ≫ g ≫ a_F} = ω_{(f ≫ g) ≫ a_F} ≅ R(f ≫ g)^! ω_F ≅ Rf^! Rg^! ω_F`, the last isomorphism
 being the conjugate of the composition isomorphism of the lower shriek. -/
 theorem rightDerivedUpperShriekDualizingComplexIso_assoc (f : A ⟶ B) (g : B ⟶ F) (aF : F ⟶ S)
-    [IsProper f] [IsProper g] [IsProper aF] :
+    [HasCompactification f] [HasCompactification g] [HasCompactification aF]
+    [HasCompactification (f ≫ g)] [HasCompactification (g ≫ aF)]
+    [HasCompactification ((f ≫ g) ≫ aF)] [HasCompactification (f ≫ g ≫ aF)] [QuasiCompact f]
+    [QuasiCompact g] [QuasiCompact aF] :
     (rightDerivedUpperShriekDualizingComplexIso Λ f (g ≫ aF)
         (rightDerivedLowerShriekCompIso Λ f (g ≫ aF))).inv ≫
       (R(f)^![Λ]).map (rightDerivedUpperShriekDualizingComplexIso Λ g aF
@@ -130,8 +133,10 @@ lemma pushforward_congr {aF : F ⟶ S} [IsProper aF] {j j' : B ⟶ F} (e : j = j
 
 /-- **Functoriality of the pushforward** of Borel–Moore sections along proper morphisms:
 `g_* (f_* β) = (f ≫ g)_* β`, up to the transport along `f ≫ g ≫ a_F = (f ≫ g) ≫ a_F`. -/
-theorem pushforward_comp {aF : F ⟶ S} [IsProper aF] (f : A ⟶ B) (g : B ⟶ F) [IsProper f]
-    [IsProper g] (β : BorelMooreSection Λ (f ≫ g ≫ aF)) :
+theorem pushforward_comp {aF : F ⟶ S} [HasCompactification aF] [QuasiCompact aF] (f : A ⟶ B)
+    (g : B ⟶ F) [IsProper f] [IsProper g] [HasCompactification (g ≫ aF)]
+    [HasCompactification (f ≫ g ≫ aF)] [HasCompactification ((f ≫ g) ≫ aF)]
+    (β : BorelMooreSection Λ (f ≫ g ≫ aF)) :
     pushforward g (pushforward f β) =
       pushforward (f ≫ g)
         (β ≫ eqToHom (dualizingComplex_eq_of_eq Λ (Category.assoc f g aF).symm)) := by
