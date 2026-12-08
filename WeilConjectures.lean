@@ -25869,6 +25869,7 @@ public import WeilConjectures.TraceFormula.GrothendieckLefschetz.Affine
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.CoefficientChange
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.Curve
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.DegreeOne
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.EvaluationPushforward
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.Fibres
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.Finite
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.FrobeniusPullback
