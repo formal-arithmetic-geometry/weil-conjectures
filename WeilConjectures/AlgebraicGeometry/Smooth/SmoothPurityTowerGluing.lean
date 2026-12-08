@@ -110,11 +110,12 @@ For a quasi-compact open immersion `j` this applies to `j_! ⊣ j^*`
   then `β ↦ ε ∘ F β` has inverse `γ ↦ G (β⁻¹ ≫ γ) ∘ η` up to `α`. Invertibility is checked level
   by level (`spDerivedCoefficientEvaluation_isIso_iff`). The input that remains open is
   `exists_unit_counit_projectiveLine`, which is only used over affine bases:
-  `G = q^*(-)(1)[2]`, with `ε` the trace and `η` built from the diagonal class of `ℙ¹_S`. The intended construction: since the
-  Kummer sequence is exact in towers, the trace of `ℙ¹_S` and the diagonal class are single
-  morphisms of towers, and at each level `η` and `ε` should be the unit and counit of the finite
-  adjunction `Rq_* ⊣ q^*(-)(1)[2]` (`Etale.exists_projectiveLineAdjunction`), so that the
-  triangle composites are identities at each level. This identification is not yet proved.
+  `G = q^*(-)(1)[2]`, with `ε` the trace and `η` built from the diagonal class of `ℙ¹_S`. The
+  intended construction: since the Kummer sequence is exact in towers, the trace of `ℙ¹_S` and
+  the diagonal class are single morphisms of towers, and at each level `η` and `ε` should be the
+  unit and counit of the finite adjunction `Rq_* ⊣ q^*(-)(1)[2]`
+  (`Etale.exists_projectiveLineAdjunction`), so that the triangle composites are identities at
+  each level. This identification is not yet proved.
 
 The finite cover by charts is glued by induction on nonempty finite sets of points, which avoids
 the empty union; bounded below towers on the empty scheme are zero (`isZero_of_isEmpty`).
