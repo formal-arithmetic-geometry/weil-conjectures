@@ -126,6 +126,10 @@ theorem affine_open_perfect_source_model
     ((Modules.restrictFunctorComp hU.isoSpec.hom hU.isoSpec.inv).symm ≪≫
       Modules.restrictFunctorCongr (by simp) ≪≫ Modules.restrictFunctorId)
   let e₀ : S ≌ D := e.trans (Modules.overEquiv U).symm
+  have : e₀.functor.PreservesZeroMorphisms :=
+    Functor.preservesZeroMorphisms_of_isLeftAdjoint _
+  have : e₀.inverse.PreservesZeroMorphisms :=
+    Functor.preservesZeroMorphisms_of_isLeftAdjoint _
   have : e₀.functor.Additive := Functor.additive_of_preserves_binary_products _
   have : e₀.inverse.Additive := Functor.additive_of_preserves_binary_products _
   have : r.Additive := Functor.additive_of_preserves_binary_products _
