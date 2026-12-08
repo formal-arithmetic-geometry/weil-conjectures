@@ -41,12 +41,21 @@ from two steps:
   (`AlgebraicGeometry.Etale.CohomologicalCorrespondence.kernelClass_graphPushforwardCoeff`);
 * the *fixed-locus step*: the kernel exchange followed by the tail of the trace morphism of `c` is
   the tail of the trace morphism of `c'`, transported along `g`, followed by the trace of `φ`
-  (`AlgebraicGeometry.Etale.CohomologicalCorrespondence.kernelExchange_comp_traceMapTail`).
+  (`AlgebraicGeometry.Etale.CohomologicalCorrespondence.kernelExchange_comp_traceMapTail`). It
+  is deduced from the *transpose of dual base change*: for a cartesian square
+  `ι ≫ c = d ≫ Δ`, the `Rc_! ⊣ Rc^!` adjoint of the inverse of
+  `Rc^! RΔ_* ω_X ≅ Rι_* Rd^! ω_X ≅ Rι_* ω_F` is the composition law of the square followed by the
+  trace of `d`
+  (`AlgebraicGeometry.Etale.lowerShriek_map_baseChangeTail_comp_baseChangeTailTranspose`), and
+  from the *trace cube*, an identity between composition laws of the lower shriek and traces
+  (`AlgebraicGeometry.Etale.rightDerivedLowerStarLowerShriekSquare_comp_baseChangeTailTranspose`).
 
 ## Main definitions
 
 - `AlgebraicGeometry.Etale.rightDerivedLowerStarUpperShriekExchange`: the exchange map
   `Rg_* Rs'^! ⟶ Rs^! Rq_*` of a commutative square `g ≫ s = s' ≫ q` with `g` and `q` proper.
+- `AlgebraicGeometry.Etale.baseChangeTail`, `AlgebraicGeometry.Etale.baseChangeTailTranspose`:
+  the tail of dual base change of a square and its transpose.
 - `AlgebraicGeometry.Etale.CohomologicalCorrespondence.kernelClass`,
   `CohomologicalCorrespondence.traceMapTail`, `CohomologicalCorrespondence.kernelExchange`.
 - `AlgebraicGeometry.Etale.CohomologicalCorrespondence.graphFixedSchemeMap`: the morphism of
@@ -60,8 +69,23 @@ The exchange map is the mate, under `Rs'_! ⊣ Rs'^!` and `Rs_! ⊣ Rs^!`, of th
 `Rs_! Rg_* ≅ Rs_! Rg_! ≅ R(g ≫ s)_! = R(s' ≫ q)_! ≅ Rq_! Rs'_! ≅ Rq_* Rs'_!` of the lower shriek.
 The kernel class and the tail of the trace morphism are definitions, so that the two steps compose
 by rewriting; the statement of the theorem is then the `Lι^* ⊣ Rι_*` adjoint of the composite,
-through the compatibility of the units of `g ≫ ι` and `ι' ≫ φ`. The kernel step and the
-fixed-locus step are not yet proved.
+through the compatibility of the units of `g ≫ ι` and `ι' ≫ φ`. The tails of dual base change
+and the trace cube are stated for variable squares and specialised to the fixed squares, which
+keeps the specialisations syntactic; the diagonal is taken with target `pullback a a`
+(`AlgebraicGeometry.Etale.productDiagonal`), the target of the support.
+
+Two steps are not yet proved. The trace cube: after `Rp_! ≅ Rp_*` for the proper maps, both sides
+are maps `Rc_! Rg_! Rι'_! ω_F' ⟶ RΔ_! ω_X` made of composition laws of the lower shriek, followed by
+`RΔ_!` of the trace of `d' ≫ f = φ ≫ d`, by the compatibility of the traces with composition
+(`CategoryTheory.lowerShriekComp_dualizingComplexComp_counit_aux` and
+`AlgebraicGeometry.Etale.rightDerivedUpperShriekDualizingComplexIso_assoc`), and the two
+composites of composition laws agree by associativity
+(`AlgebraicGeometry.Etale.rightDerivedLowerShriekCompIso_congr_assoc_app`). The kernel step for
+graph correspondences: by the Künneth formula for `f × f` and the exchange `𝔻 Rf_* ≅ Rf_* 𝔻`, the
+map `Rc_! Λ ⟶ K' ⊠ 𝔻 K'` adjoint to the kernel class of `f_* ψ'` is the pushforward of the one of
+`ψ'` (both are computed by the projection formulas for `c₁ = 𝟙` and `c₁' = 𝟙`), and the
+evaluation `e_{K'}` is the pushforward of `e_M` followed by the trace of `f`, as the exchange
+`𝔻 Rf_* ≅ Rf_* 𝔻` is defined by the trace of `f`.
 
 -/
 
@@ -266,8 +290,7 @@ variable [IsProper ι] [IsProper Δ] [HasCompactification c] [QuasiCompact c]
 `(φ, g, f, q)` between them, the composition law of the square `g ≫ c = c' ≫ q`, followed by
 the transpose of the tail of dual base change of the second square and the trace of `f`, is the
 transport of the trace of `φ` followed by the transpose of the tail of dual base change of the
-first square. As maps `Rc_! Rg_* Rι'_* ω_F' ⟶ RΔ_* ω_X`, both are composition laws of the lower
-shriek followed by the traces of `d' ≫ f = φ ≫ d`. -/
+first square, as maps `Rc_! Rg_* Rι'_* ω_F' ⟶ RΔ_* ω_X`. -/
 theorem rightDerivedLowerStarLowerShriekSquare_comp_baseChangeTailTranspose
     (wc : g ≫ c = c' ≫ q) (w : ι ≫ c = d ≫ Δ) (w' : ι' ≫ c' = d' ≫ Δ')
     (wΔ : f ≫ Δ = Δ' ≫ q) (wι : φ ≫ ι = ι' ≫ g) (wd : φ ≫ d = d' ≫ f) (hf : f ≫ a = aT) :
@@ -282,8 +305,8 @@ theorem rightDerivedLowerStarLowerShriekSquare_comp_baseChangeTailTranspose
         (rightDerivedLowerStarCompIsoOfComp (ModuleCat.{u + 1} Λ) φ ι _ wι).inv.app _ ≫
         (R((ι)_*[ModuleCat.{u + 1} Λ])).map
           (dualizingComplexTrace Λ φ (d ≫ a) (by rw [reassoc_of% wd, hf]))) ≫
-      baseChangeTailTranspose Λ w
-        (rightDerivedUpperShriekDualizingComplexIso Λ d a (rightDerivedLowerShriekCompIso Λ d a)) := by
+      baseChangeTailTranspose Λ w (rightDerivedUpperShriekDualizingComplexIso Λ d a
+        (rightDerivedLowerShriekCompIso Λ d a)) := by
   sorry
 
 end TraceCube
@@ -558,9 +581,8 @@ variable (φ : c'.fixedScheme ⟶ c.fixedScheme) [IsProper φ]
 
 /-- **The trace cube**: the composition law of the square of the supports, followed by the
 transpose of the tail of the trace morphism of `c'` and the trace of `f` on the diagonals, is the
-transport of the trace of `φ` followed by the transpose of the tail of the trace morphism of `c`.
-As maps `Rc_! Rg_* Rι'_* ω_Fix(c') ⟶ RΔ_{X*} ω_X`, both are composition laws of lower shrieks
-followed by the traces of `d' ≫ f = φ ≫ d`. -/
+transport of the trace of `φ` followed by the transpose of the tail of the trace morphism of `c`,
+as maps `Rc_! Rg_* Rι'_* ω_Fix(c') ⟶ RΔ_{X*} ω_X`. -/
 theorem lowerStarLowerShriekSquare_comp_traceMapTailTranspose :
     (rightDerivedLowerStarLowerShriekSquare Λ wc).app
         ((R((fixedSchemeι aT c'.c₁ c'.c₂ c'.w)_*[ModuleCat.{u + 1} Λ])).obj
