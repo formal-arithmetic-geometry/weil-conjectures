@@ -65,11 +65,22 @@ theorem compactSupportSiteComparison_inv_app_eq {X Y : Scheme.{u}} {f : X ⟶ Y}
     fixedComparisonDirectImageMateι_app_eq, ι_map_properOpenSiteExtensionIso_hom_app]
   rfl
 
+/-- The diagram chase behind `compactificationEtaleGraphIso_hom_app_comparisonUpperStar`, over
+abstract morphisms, so that it is checked without unfolding the derived functors. -/
+private lemma compactificationEtaleGraphIso_chase {C : Type*} [Category C]
+    {x₀ x₁ x₂ x₃ x₄ y₁ y₂ z₁ z₂ z₃ z₄ w₁ w₂ : C}
+    {S : x₀ ⟶ x₁} {U : x₁ ⟶ x₂} {G : x₂ ⟶ x₃} {H : x₃ ⟶ x₄} {P : y₁ ⟶ x₀} {Q : x₀ ⟶ y₁}
+    {A : y₁ ⟶ y₂} {E₁ : y₂ ⟶ x₁} {E₂ : x₁ ⟶ z₁} {I : z₁ ⟶ z₂} {φ : z₂ ⟶ x₂} {G' : z₂ ⟶ z₃}
+    {φ' : z₃ ⟶ x₃} {H' : z₃ ⟶ z₄} {φ'' : z₄ ⟶ x₄} {E₃ : z₁ ⟶ w₁} {B : w₁ ⟶ w₂} {J : w₂ ⟶ z₄}
+    (h₁ : P ≫ S = A ≫ E₁) (h₂ : E₂ ≫ I ≫ φ = U) (h₃ : I ≫ G' ≫ H' = E₃ ≫ B ≫ J)
+    (n₁ : φ ≫ G = G' ≫ φ') (n₂ : φ' ≫ H = H' ≫ φ'') (hQP : Q ≫ P = 𝟙 x₀) :
+    S ≫ U ≫ G ≫ H = Q ≫ A ≫ E₁ ≫ E₂ ≫ E₃ ≫ B ≫ J ≫ φ'' := by
+  rw [← h₂, ← Category.id_comp S, ← hQP]
+  simp only [Category.assoc, reassoc_of% h₁, reassoc_of% n₁, n₂, reassoc_of% h₃]
+
 variable {X Y : Scheme.{u}} (e : X ⟶ Y)
   (c : Compactification e)
 
-set_option maxHeartbeats 800000 in
--- The unfolded graph isomorphism makes this coherence check heavy.
 /-- **`ν^*` carries the étale graph isomorphism to the pro-étale one**: the isomorphism
 `Lσ^* Lq^* ≅ Lσ^* Lq_Z^* Dj_!` (`AlgebraicGeometry.ProEtale.compactificationEtaleGraphIso`) at
 `ν^* K` is `ν^*` of the étale one at `K`
@@ -102,16 +113,37 @@ theorem compactificationEtaleGraphIso_hom_app_comparisonUpperStar
     NatTrans.comp_app, asIso_hom, Functor.isoWhiskerLeft_hom, Functor.whiskerLeft_app,
     Iso.symm_hom, Functor.associator_inv_app, Category.comp_id, Functor.map_comp,
     Category.assoc]
-  have n1 := (leftDerivedUpperStarCongr (ModuleCat.{u + 1} Λ) c.selfGraph_fst.symm).hom.naturality
-    ((fixSiteOpenComparison Λ c.i).hom.app K)
-  have n2 := (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) c.selfGraph
-    (pullback.fst c.g e)).hom.naturality ((fixSiteOpenComparison Λ c.i).hom.app K)
-  rw [← cancel_epi (L(ProEtale.upperStar (ModuleCat.{u + 1} Λ) c.selfGraph).map
-      ((derivedComparisonUpperStarUpperStarIso (ModuleCat.{u + 1} Λ) (pullback.snd c.g e)).inv.app
-        K)), reassoc_of% h1, ← Functor.map_comp_assoc, Iso.inv_hom_id_app,
-    CategoryTheory.Functor.map_id, Category.id_comp, ← h2]
-  simp only [Functor.comp_obj, Functor.comp_map, Category.assoc] at n1 n2 ⊢
-  simp only [reassoc_of% n1, n2, reassoc_of% h3]
+  have n1 : L(ProEtale.upperStar (ModuleCat.{u + 1} Λ) c.i).map
+        ((fixSiteOpenComparison Λ c.i).hom.app K) ≫
+      (leftDerivedUpperStarCongr (ModuleCat.{u + 1} Λ) c.selfGraph_fst.symm).hom.app
+        (D((c.i)_!open[ModuleCat.{u + 1} Λ]).obj (D(ν^*(X)[ModuleCat.{u + 1} Λ]).obj K)) =
+      (leftDerivedUpperStarCongr (ModuleCat.{u + 1} Λ) c.selfGraph_fst.symm).hom.app
+        (D(ν^*(c.Z)[ModuleCat.{u + 1} Λ]).obj
+          (D(Etale.openImmersionLowerShriek (ModuleCat.{u + 1} Λ) c.i).obj K)) ≫
+      L(ProEtale.upperStar (ModuleCat.{u + 1} Λ) (c.selfGraph ≫ pullback.fst c.g e)).map
+        ((fixSiteOpenComparison Λ c.i).hom.app K) :=
+    (leftDerivedUpperStarCongr (ModuleCat.{u + 1} Λ) c.selfGraph_fst.symm).hom.naturality
+      ((fixSiteOpenComparison Λ c.i).hom.app K)
+  have n2 : L(ProEtale.upperStar (ModuleCat.{u + 1} Λ) (c.selfGraph ≫ pullback.fst c.g e)).map
+        ((fixSiteOpenComparison Λ c.i).hom.app K) ≫
+      (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) c.selfGraph (pullback.fst c.g e)).hom.app
+        (D((c.i)_!open[ModuleCat.{u + 1} Λ]).obj (D(ν^*(X)[ModuleCat.{u + 1} Λ]).obj K)) =
+      (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) c.selfGraph (pullback.fst c.g e)).hom.app
+        (D(ν^*(c.Z)[ModuleCat.{u + 1} Λ]).obj
+          (D(Etale.openImmersionLowerShriek (ModuleCat.{u + 1} Λ) c.i).obj K)) ≫
+      L(ProEtale.upperStar (ModuleCat.{u + 1} Λ) c.selfGraph).map
+        (L(ProEtale.upperStar (ModuleCat.{u + 1} Λ) (pullback.fst c.g e)).map
+          ((fixSiteOpenComparison Λ c.i).hom.app K)) :=
+    (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) c.selfGraph
+      (pullback.fst c.g e)).hom.naturality ((fixSiteOpenComparison Λ c.i).hom.app K)
+  have hQP : L(ProEtale.upperStar (ModuleCat.{u + 1} Λ) c.selfGraph).map
+        ((derivedComparisonUpperStarUpperStarIso (ModuleCat.{u + 1} Λ) (pullback.snd c.g e)).hom.app
+          K) ≫
+      L(ProEtale.upperStar (ModuleCat.{u + 1} Λ) c.selfGraph).map
+        ((derivedComparisonUpperStarUpperStarIso (ModuleCat.{u + 1} Λ) (pullback.snd c.g e)).inv.app
+          K) = 𝟙 _ := by
+    rw [← Functor.map_comp, Iso.hom_inv_id_app, CategoryTheory.Functor.map_id]
+  exact compactificationEtaleGraphIso_chase h1 h2 h3 n1 n2 hQP
 
 /-- **`ν^*` carries the étale graph map to the pro-étale one**: for `K` on `X_ét`, `ν^*` of the
 étale map `Lq^* K ⟶ Lq_Z^* Dj_! K` (`AlgebraicGeometry.Etale.compactificationEtaleGraphMap`),

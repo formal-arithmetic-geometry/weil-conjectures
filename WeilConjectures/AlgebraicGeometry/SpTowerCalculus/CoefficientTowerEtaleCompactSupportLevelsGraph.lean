@@ -87,11 +87,16 @@ theorem ext {x' y' : N₁ ⟶ N₂} {x : K₁ ⟶ K₂}
   refine (SpTowerShriek.comparisonFiniteRealization l E b T n).map_injective ?_
   rw [← cancel_mono a₂.hom, h₁, h₂]
 
+/-- Realization squares can be transported along equalities of the realizing and the realized
+maps. -/
+private theorem of_eq {x' y' : N₁ ⟶ N₂} {x y : K₁ ⟶ K₂}
+    (h : RealizationSquare l E b n a₁ a₂ x' x) (hx' : x' = y') (hx : x = y) :
+    RealizationSquare l E b n a₁ a₂ y' y := by
+  subst hx' hx
+  exact h
+
 end RealizationSquare
 
-set_option maxHeartbeats 1000000 in
--- The level operations and the realization use different instance paths for the same derived
--- category, and matching composites across them is slow.
 /-- **The clopen projection is realized by the unit of `Lσ^* ⊣ Dσ_!`.** For a clopen immersion
 `σ`, the projection `C ⟶ σ_! σ^* C` of a bounded below tower is realized by the unit
 `T ⟶ Dσ_! Lσ^* T`. -/
@@ -115,15 +120,14 @@ theorem realizationSquare_clopenProjection {X W : Scheme.{u}} (σ : X ⟶ W) [Is
       (o.openOp σ).derivedAdjunction.unit.app
         ((SpTowerShriek.pull l E b (o.geometry σ)).obj C.obj) :=
     pull_map_clopenProjection_app l E b o σ hL C
-  have h₂ := realizationSquare_openUnit (o := o) σ (pullRealizationIso o σ γ)
-  rw [← hσ] at h₂
+  have h₂ := RealizationSquare.of_eq (realizationSquare_openUnit (o := o) σ
+    (pullRealizationIso o σ γ)) rfl hσ.symm
   have key := Adjunction.eq_unit_app_of_map_eq
     (clopenUpperStarLowerShriekAdjunction (ULift.{u + 1, u} (SpTowerShriek.R l E n)) σ)
     (derivedOpenImmersionLowerShriekLeftDerivedUpperStarAdjunction _ σ)
     (fun X ↦ by rw [clopenUpperStarLowerShriekAdjunction_counit_app, IsIso.hom_inv_id]) _
     (RealizationSquare.ext (hu.pull σ) h₂)
-  rw [← key]
-  exact hu
+  exact RealizationSquare.of_eq hu key rfl
 
 section Graph
 
@@ -165,9 +169,6 @@ theorem realizationSquare_towerGraphRealizationIso :
       (towerGraphRealizationIso o e c a).hom ((towerGraphIso l E b o e c).hom.app K) :=
   RealizationSquare.preimage _
 
-set_option maxHeartbeats 1000000 in
--- The level operations and the realization use different instance paths for the same derived
--- category, and matching composites across them is slow.
 /-- **The tower graph map is realized by the pro-étale graph map.** The map
 `q^* K ⟶ q_Z^* j_! K` of `towerGraphMap` is realized by the `ambiTransfer` of the realized
 graph isomorphism. -/

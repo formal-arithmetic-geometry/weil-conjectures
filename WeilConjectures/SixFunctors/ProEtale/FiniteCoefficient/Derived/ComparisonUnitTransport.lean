@@ -116,7 +116,6 @@ theorem ι_map_properOpenSiteExtensionIso_hom_app [Finite Λ] {U X : Scheme.{u}}
     Functor.ι_map_mapDerivedCategoryPlusCompIso_hom_app]
   erw [hi]
 
-set_option maxRecDepth 2048 in
 set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 /-- The sheaf-level open unit compatibility: `ν_U^*` of the étale unit of `j_! ⊣ j^*`, followed by
@@ -157,7 +156,8 @@ private theorem comparisonUpperStar_openImmersionLowerShriekUpperStarAdjunction_
     ((openImmersionLowerShriekComparisonUpperStarIso B j).hom.app F)
   dsimp only [B, Functor.comp_obj] at hn
   erw [hn]
-  exact h
+  simp only [Category.assoc] at h
+  refine Eq.trans ?_ (Eq.trans h ?_) <;> rfl
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.defeqAttrib.useBackward true in
