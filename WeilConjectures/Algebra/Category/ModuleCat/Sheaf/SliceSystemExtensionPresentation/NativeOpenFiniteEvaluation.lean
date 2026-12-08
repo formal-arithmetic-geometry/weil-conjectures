@@ -25,7 +25,6 @@ native-to-constant coefficient presentation or finiteOpenIso is used.
 set_option autoImplicit false
 set_option synthInstance.maxSize 4096
 set_option backward.defeqAttrib.useBackward true
-attribute [local implicit_reducible] CategoryTheory.sheafCompose
 
 universe c v r
 open CategoryTheory CategoryTheory.Limits Opposite

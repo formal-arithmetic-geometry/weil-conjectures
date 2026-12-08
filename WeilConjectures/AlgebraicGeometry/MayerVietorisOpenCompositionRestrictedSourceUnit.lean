@@ -26,6 +26,14 @@ set_option synthInstance.maxSize 2048
 noncomputable section
 namespace AlgebraicGeometry
 attribute [local instance 2000] schemeMVModuleAbelian
+
+/-- Shortcut: the open restriction preserves zero morphisms because it is additive. -/
+theorem schemeOpenRestriction_preservesZeroMorphisms_of_additive (X : Scheme.{u})
+    (U : X.Opens) : (schemeOpenRestriction X U).PreservesZeroMorphisms :=
+  Functor.preservesZeroMorphisms_of_additive _
+
+attribute [local instance high] schemeOpenRestriction_preservesZeroMorphisms_of_additive
+
 /-- The open-composition unit equation with its source in the open-image complex notation
 (Stacks, Tags 08FE, 0D5T and 079V). -/
 theorem schemeMVOpenComposition_restricted_source_unit

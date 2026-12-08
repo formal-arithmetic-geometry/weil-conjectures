@@ -68,6 +68,11 @@ private theorem relativeTensorComplex_bound
     (Modules.tensorPullbackRingMap f)
   let B := (sheafCompose ((Opens.grothendieckTopology X).over U)
     (forget₂ CommRingCat.{u} RingCat.{u})).map α
+  have : HasColimitsOfSize.{0, 0}
+      (SheafOfModules.{u} ((moduleRings X.toRingedSpace).over U)) :=
+    hasColimitsOfSizeShrink.{0, 0, u, u} _
+  have : HomologicalComplex.HasMapBifunctor L GU (curriedTensor _) (.up ℤ) := fun _ ↦
+    HasColimitsOfShape.has_colimit (J := Discrete _) _
   intro n hn
   have hGU (q : ℤ) (hq : q < c ∨ d < q) : IsZero (GU.X q) :=
     (SheafOfModules.overFunctor.{u} (moduleRings X.toRingedSpace) U).map_isZero
