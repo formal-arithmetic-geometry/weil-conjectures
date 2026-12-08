@@ -79,7 +79,7 @@ private theorem unit_section' (M : Mod.{c, v, max c v r} J R) (U : Cᵒᵖ)
   rw [← h]
   change _ = ((eqToHom (S.model.obj_eq M) ≫
     eqToHom (S.model.obj_eq M).symm).val.app U) _
-  simp
+  simp; rfl
 
 private theorem tensor_hom_ext (M N H : Mod.{c, v, max c v r} J R)
     {f g : ordinaryTensor.{c, v, r} J R M N ⟶ H}
