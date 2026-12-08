@@ -274,19 +274,22 @@ private theorem chartLift_raw_naturality {S X : Scheme.{u}} (f : X ⟶ S)
     [IsIso (rawRestrictedCohomologyComparison
       (pullback.snd (D.map l.hom).left (pullback.snd f (D.obj j).hom) ≫
         pullback.snd f (D.obj j).hom) q
-      (((pullback.snd (D.map l.hom).left (pullback.snd f (D.obj j).hom))^*[AddCommGrpCat.{u + 1}]).obj
+      (((pullback.snd (D.map l.hom).left
+          (pullback.snd f (D.obj j).hom))^*[AddCommGrpCat.{u + 1}]).obj
         F₀) W)]
     [IsIso (rawRestrictedCohomologyComparison
       (pullback.snd (D.map m.hom).left (pullback.snd f (D.obj j).hom) ≫
         pullback.snd f (D.obj j).hom) q
-      (((pullback.snd (D.map m.hom).left (pullback.snd f (D.obj j).hom))^*[AddCommGrpCat.{u + 1}]).obj
+      (((pullback.snd (D.map m.hom).left
+          (pullback.snd f (D.obj j).hom))^*[AddCommGrpCat.{u + 1}]).obj
         F₀) W)]
     (x : restrictedOverCohomology (pullback.snd f (D.obj j).hom) F₀ (q : ℤ)
       ((cartesianChartDiagram f D j).obj l) W) :
     (asIso (rawRestrictedCohomologyComparison
       (pullback.snd (D.map m.hom).left (pullback.snd f (D.obj j).hom) ≫
         pullback.snd f (D.obj j).hom) q
-      (((pullback.snd (D.map m.hom).left (pullback.snd f (D.obj j).hom))^*[AddCommGrpCat.{u + 1}]).obj
+      (((pullback.snd (D.map m.hom).left
+          (pullback.snd f (D.obj j).hom))^*[AddCommGrpCat.{u + 1}]).obj
         F₀) W)).inv
       (restrictedOverCohomologyMap (pullback.snd f (D.obj j).hom) F₀ (q : ℤ)
         ((cartesianChartDiagram f D j).map a) W x) =
@@ -295,9 +298,11 @@ private theorem chartLift_raw_naturality {S X : Scheme.{u}} (f : X ⟶ S)
         pullback.snd f (D.obj j).hom)
       (pullback.snd (D.map m.hom).left (pullback.snd f (D.obj j).hom) ≫
         pullback.snd f (D.obj j).hom) hw q
-      (((pullback.snd (D.map l.hom).left (pullback.snd f (D.obj j).hom))^*[AddCommGrpCat.{u + 1}]).obj
+      (((pullback.snd (D.map l.hom).left
+          (pullback.snd f (D.obj j).hom))^*[AddCommGrpCat.{u + 1}]).obj
         F₀)
-      (((pullback.snd (D.map m.hom).left (pullback.snd f (D.obj j).hom))^*[AddCommGrpCat.{u + 1}]).obj
+      (((pullback.snd (D.map m.hom).left
+          (pullback.snd f (D.obj j).hom))^*[AddCommGrpCat.{u + 1}]).obj
         F₀)
       ((upperStarComp AddCommGrpCat.{u + 1} l'
         (pullback.snd (D.map l.hom).left (pullback.snd f (D.obj j).hom))
@@ -305,7 +310,8 @@ private theorem chartLift_raw_naturality {S X : Scheme.{u}} (f : X ⟶ S)
       ((asIso (rawRestrictedCohomologyComparison
         (pullback.snd (D.map l.hom).left (pullback.snd f (D.obj j).hom) ≫
           pullback.snd f (D.obj j).hom) q
-        (((pullback.snd (D.map l.hom).left (pullback.snd f (D.obj j).hom))^*[AddCommGrpCat.{u + 1}]).obj
+        (((pullback.snd (D.map l.hom).left
+            (pullback.snd f (D.obj j).hom))^*[AddCommGrpCat.{u + 1}]).obj
           F₀) W)).inv x) := by
   subst hl'
   have := isIso_rawRestrictedCohomologyComparison
@@ -373,21 +379,25 @@ private theorem chartLift_naturality_of_raw
     (z : (abelianHigherDirectImageRawPresheaf
       (pullback.snd (D.map l.hom).left (pullback.snd f (D.obj j).hom) ≫
         pullback.snd f (D.obj j).hom) q
-      (((pullback.snd (D.map l.hom).left (pullback.snd f (D.obj j).hom))^*[AddCommGrpCat.{u + 1}]).obj
+      (((pullback.snd (D.map l.hom).left
+          (pullback.snd f (D.obj j).hom))^*[AddCommGrpCat.{u + 1}]).obj
         (((pullback.fst f (D.obj j).hom)^*[AddCommGrpCat.{u + 1}]).obj F))).obj (op W))
     (z' : (abelianHigherDirectImageRawPresheaf
       (pullback.snd (D.map m.hom).left (pullback.snd f (D.obj j).hom) ≫
         pullback.snd f (D.obj j).hom) q
-      (((pullback.snd (D.map m.hom).left (pullback.snd f (D.obj j).hom))^*[AddCommGrpCat.{u + 1}]).obj
+      (((pullback.snd (D.map m.hom).left
+          (pullback.snd f (D.obj j).hom))^*[AddCommGrpCat.{u + 1}]).obj
         (((pullback.fst f (D.obj j).hom)^*[AddCommGrpCat.{u + 1}]).obj F))).obj (op W))
     (hz : z' = abelianHigherDirectImageRawPullback l'
       (pullback.snd (D.map l.hom).left (pullback.snd f (D.obj j).hom) ≫
         pullback.snd f (D.obj j).hom)
       (pullback.snd (D.map m.hom).left (pullback.snd f (D.obj j).hom) ≫
         pullback.snd f (D.obj j).hom) hw q
-      (((pullback.snd (D.map l.hom).left (pullback.snd f (D.obj j).hom))^*[AddCommGrpCat.{u + 1}]).obj
+      (((pullback.snd (D.map l.hom).left
+          (pullback.snd f (D.obj j).hom))^*[AddCommGrpCat.{u + 1}]).obj
         (((pullback.fst f (D.obj j).hom)^*[AddCommGrpCat.{u + 1}]).obj F))
-      (((pullback.snd (D.map m.hom).left (pullback.snd f (D.obj j).hom))^*[AddCommGrpCat.{u + 1}]).obj
+      (((pullback.snd (D.map m.hom).left
+          (pullback.snd f (D.obj j).hom))^*[AddCommGrpCat.{u + 1}]).obj
         (((pullback.fst f (D.obj j).hom)^*[AddCommGrpCat.{u + 1}]).obj F))
       ((upperStarComp AddCommGrpCat.{u + 1} l'
         (pullback.snd (D.map l.hom).left (pullback.snd f (D.obj j).hom))
@@ -452,17 +462,20 @@ private theorem cartesianChartCohomologyLift_naturality_of_raw
     [IsIso (rawRestrictedCohomologyComparison
       (pullback.snd (D.map l.hom).left (pullback.snd f (D.obj j).hom) ≫
         pullback.snd f (D.obj j).hom) q
-      (((pullback.snd (D.map l.hom).left (pullback.snd f (D.obj j).hom))^*[AddCommGrpCat.{u + 1}]).obj
+      (((pullback.snd (D.map l.hom).left
+          (pullback.snd f (D.obj j).hom))^*[AddCommGrpCat.{u + 1}]).obj
         (((pullback.fst f (D.obj j).hom)^*[AddCommGrpCat.{u + 1}]).obj F)) W)]
     [IsIso (rawRestrictedCohomologyComparison
       (pullback.snd (D.map m.hom).left (pullback.snd f (D.obj j).hom) ≫
         pullback.snd f (D.obj j).hom) q
-      (((pullback.snd (D.map m.hom).left (pullback.snd f (D.obj j).hom))^*[AddCommGrpCat.{u + 1}]).obj
+      (((pullback.snd (D.map m.hom).left
+          (pullback.snd f (D.obj j).hom))^*[AddCommGrpCat.{u + 1}]).obj
         (((pullback.fst f (D.obj j).hom)^*[AddCommGrpCat.{u + 1}]).obj F)) W)]
     (hz : (asIso (rawRestrictedCohomologyComparison
         (pullback.snd (D.map m.hom).left (pullback.snd f (D.obj j).hom) ≫
           pullback.snd f (D.obj j).hom) q
-        (((pullback.snd (D.map m.hom).left (pullback.snd f (D.obj j).hom))^*[AddCommGrpCat.{u + 1}]).obj
+        (((pullback.snd (D.map m.hom).left
+            (pullback.snd f (D.obj j).hom))^*[AddCommGrpCat.{u + 1}]).obj
           (((pullback.fst f (D.obj j).hom)^*[AddCommGrpCat.{u + 1}]).obj F)) W)).inv
         (restrictedOverCohomologyMap (pullback.snd f (D.obj j).hom)
           (((pullback.fst f (D.obj j).hom)^*[AddCommGrpCat.{u + 1}]).obj F)
@@ -472,9 +485,11 @@ private theorem cartesianChartCohomologyLift_naturality_of_raw
           pullback.snd f (D.obj j).hom)
         (pullback.snd (D.map m.hom).left (pullback.snd f (D.obj j).hom) ≫
           pullback.snd f (D.obj j).hom) hw q
-        (((pullback.snd (D.map l.hom).left (pullback.snd f (D.obj j).hom))^*[AddCommGrpCat.{u + 1}]).obj
+        (((pullback.snd (D.map l.hom).left
+            (pullback.snd f (D.obj j).hom))^*[AddCommGrpCat.{u + 1}]).obj
           (((pullback.fst f (D.obj j).hom)^*[AddCommGrpCat.{u + 1}]).obj F))
-        (((pullback.snd (D.map m.hom).left (pullback.snd f (D.obj j).hom))^*[AddCommGrpCat.{u + 1}]).obj
+        (((pullback.snd (D.map m.hom).left
+            (pullback.snd f (D.obj j).hom))^*[AddCommGrpCat.{u + 1}]).obj
           (((pullback.fst f (D.obj j).hom)^*[AddCommGrpCat.{u + 1}]).obj F))
         ((upperStarComp AddCommGrpCat.{u + 1} l'
           (pullback.snd (D.map l.hom).left (pullback.snd f (D.obj j).hom))
@@ -483,7 +498,8 @@ private theorem cartesianChartCohomologyLift_naturality_of_raw
         ((asIso (rawRestrictedCohomologyComparison
           (pullback.snd (D.map l.hom).left (pullback.snd f (D.obj j).hom) ≫
             pullback.snd f (D.obj j).hom) q
-          (((pullback.snd (D.map l.hom).left (pullback.snd f (D.obj j).hom))^*[AddCommGrpCat.{u + 1}]).obj
+          (((pullback.snd (D.map l.hom).left
+              (pullback.snd f (D.obj j).hom))^*[AddCommGrpCat.{u + 1}]).obj
             (((pullback.fst f (D.obj j).hom)^*[AddCommGrpCat.{u + 1}]).obj F)) W)).inv x)) :
     cartesianChartCohomologyLift f D c F q j W V r hr l x ≫
       (shiftFunctor _ (q : ℤ)).map
