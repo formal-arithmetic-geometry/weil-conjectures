@@ -53,19 +53,12 @@ theorem traceFormulaHolds_frobeniusIterate_of_smoothOfRelativeDimension_one [IsA
   let := Fintype.ofFinite (FixedPoint Φ m)
   have : Subsingleton (Spec (.of Ω)) := inferInstanceAs (Subsingleton (PrimeSpectrum Ω))
   let c := CohomologicalCorrespondence.graphOfLeftDerived (frobeniusIterate Φ m).left (Over.w _) ψ
-  obtain ⟨l⟩ := hΦ.nonempty_isLimit_fixedPointsFork hm
-  let e : (sigmaPoint Ω (FixedPoint Φ m)).left ≅ c.fixedScheme :=
-    IsLimit.conePointUniqueUpToIso (isLimitForkMapOfIsLimit (Over.forget _) _ l)
-      (fixedSchemeIsLimit X.hom c.c₁ c.c₂ c.w)
-  have he : e.hom ≫ fixedSchemeι X.hom c.c₁ c.c₂ c.w = (fixedPointsι Φ m).left :=
-    IsLimit.conePointUniqueUpToIso_hom_comp _ _ WalkingParallelPair.zero
+  obtain ⟨e, he⟩ := CohomologicalCorrespondence.exists_iso_sigmaPoint_fixedScheme hΦ hm ψ
   let j (x : FixedPoint Φ m) : Spec (.of Ω) ⟶ c.fixedScheme :=
     (sigmaPointι Ω (FixedPoint Φ m) x).left ≫ e.hom
   have hj (x : FixedPoint Φ m) :
-      j x = CohomologicalCorrespondence.graphFixedPoint (frobeniusIterate Φ m) ψ x.1 x.2 := by
-    rw [← cancel_mono (fixedSchemeι X.hom c.c₁ c.c₂ c.w),
-      CohomologicalCorrespondence.graphFixedPoint, fixedSchemeLift_ι, Category.assoc, he,
-      ← Over.comp_left, sigmaPointι_fixedPointsι]
+      j x = CohomologicalCorrespondence.graphFixedPoint (frobeniusIterate Φ m) ψ x.1 x.2 :=
+    he x
   have hrange (x : FixedPoint Φ m) : Set.range (j x).base =
       e.hom.base '' Set.range (sigmaPointι Ω (FixedPoint Φ m) x).left.base := by
     rw [← Set.range_comp]

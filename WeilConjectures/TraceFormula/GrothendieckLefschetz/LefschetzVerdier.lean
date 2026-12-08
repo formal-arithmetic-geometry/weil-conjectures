@@ -17,6 +17,8 @@ public import WeilConjectures.TraceFormula.GrothendieckLefschetz.TraceClass
 public import WeilConjectures.TraceFormula.IntegralPointThickening
 public import WeilConjectures.TraceFormula.PointComplement
 
+import WeilConjectures.TraceFormula.CurveLocal.GraphFixedPointRestrictionZero
+
 /-!
 # The Lefschetz–Verdier formula and the Frobenius local terms on a curve, finite coefficients
 
@@ -102,13 +104,11 @@ supported restriction `ρ_P : Lι^* Rc^! P ⟶ Rd^! LΔ^* P`, `P = K ⊠ 𝔻_X 
 The fixed scheme of the Frobenius graph is a disjoint union of reduced points, so the point `x` of
 the fixed scheme is an open immersion
 (`AlgebraicGeometry.Etale.CohomologicalCorrespondence.isOpenImmersion_graphFixedPoint`) through
-which `B` factors. The vanishing of the pullback of `ρ_P` to this point is not yet proved: it is
-the stalk of `ρ_P` at `x`, which is the classical supported restriction `ρ_{a,b}` on the strict
-localization of `X ×_Ω X` at `(x, x)`, after interchanging the factors
-(`AlgebraicGeometry.Etale.CurveLocalModel.exists_geometricStalk_map_exchangeRestriction`).
-For `Λ` of `ℓ`-power order, `ρ_{a,b} = 0`
-(`AlgebraicGeometry.Etale.CurveLocalModel.sectionsWithSupportRestriction_eq_zero`); a general
-finite `Λ` of exponent invertible in `Ω` is a product of such rings.
+which `B` factors. The pullback of `ρ_P` to this point vanishes on the strictly local model at `x`
+(`AlgebraicGeometry.Etale.CurveLocalModel.upperStar_map_exchangeRestriction_eq_zero`): after
+reduction to coefficients of prime power order, its stalk at `x` is the classical supported
+restriction `ρ_{a,b}` on the strict localization of `X ×_Ω X` at `(x, x)`, with the factors
+interchanged, and `ρ_{a,b} = 0`.
 
 -/
 
@@ -407,6 +407,31 @@ theorem localTerm_traceClass_graph_closedPieceCoeff_eq_trace [IsAlgClosed Ω]
   exact (trace_rightDerivedGlobalSections_map_of_isSepClosed Λ (P := M) _
     (rightDerivedGlobalSectionsUnitIsoOfIsSepClosed Λ Ω)).symm
 
+/-- For the model Frobenius `Φ` of a model over a finite field and `m ≥ 1`, the fixed scheme of
+the graph correspondence `(𝟙, Φ^m)` is the disjoint union of copies of `Spec Ω` indexed by the
+rational points fixed by `Φ^m`, the inclusion of the copy at `x` being the point of the fixed scheme
+given by `x`. -/
+lemma exists_iso_sigmaPoint_fixedScheme [IsAlgClosed Ω] {k₀ : Type u} [Field k₀] [Finite k₀]
+    [Algebra k₀ Ω] {X₀ : Scheme.{u}} {f₀ : X₀ ⟶ Spec (.of k₀)} [LocallyOfFiniteType f₀]
+    {p : X.left ⟶ X₀} {Φ : X ⟶ X} (hΦ : IsModelFrobenius Φ f₀ p) {m : ℕ} (hm : 1 ≤ m)
+    (ψ : (L(((frobeniusIterate Φ m).left)^*[ModuleCat.{u + 1} Λ])).obj K ⟶ K) :
+    ∃ e : (sigmaPoint Ω (FixedPoint Φ m)).left ≅
+        (graphOfLeftDerived (frobeniusIterate Φ m).left (Over.w _) ψ).fixedScheme,
+      ∀ x : FixedPoint Φ m, (sigmaPointι Ω (FixedPoint Φ m) x).left ≫ e.hom =
+        graphFixedPoint (frobeniusIterate Φ m) ψ x.1 x.2 := by
+  have := quasiCompact_of_isModelFrobenius hΦ
+  have := hΦ.finite_fixedPoint (m := m) (by omega)
+  let c := graphOfLeftDerived (frobeniusIterate Φ m).left (Over.w _) ψ
+  obtain ⟨l⟩ := hΦ.nonempty_isLimit_fixedPointsFork hm
+  let e : (sigmaPoint Ω (FixedPoint Φ m)).left ≅ c.fixedScheme :=
+    IsLimit.conePointUniqueUpToIso (isLimitForkMapOfIsLimit (Over.forget _) _ l)
+      (fixedSchemeIsLimit X.hom c.c₁ c.c₂ c.w)
+  have he : e.hom ≫ fixedSchemeι X.hom c.c₁ c.c₂ c.w = (fixedPointsι Φ m).left :=
+    IsLimit.conePointUniqueUpToIso_hom_comp _ _ WalkingParallelPair.zero
+  refine ⟨e, fun x ↦ ?_⟩
+  rw [← cancel_mono (fixedSchemeι X.hom c.c₁ c.c₂ c.w), graphFixedPoint, fixedSchemeLift_ι,
+    Category.assoc, he, ← Over.comp_left, sigmaPointι_fixedPointsι]
+
 /-- For the model Frobenius `Φ` of a model over a finite field and `m ≥ 1`, the point of the fixed
 scheme of the graph correspondence `(𝟙, Φ^m)` given by a rational point fixed by `Φ^m` is an open
 immersion. -/
@@ -418,19 +443,10 @@ lemma isOpenImmersion_graphFixedPoint [IsAlgClosed Ω] {k₀ : Type u} [Field k�
     IsOpenImmersion (graphFixedPoint (frobeniusIterate Φ m) ψ x hx) := by
   have := quasiCompact_of_isModelFrobenius hΦ
   have := hΦ.finite_fixedPoint (m := m) (by omega)
-  let c := graphOfLeftDerived (frobeniusIterate Φ m).left (Over.w _) ψ
-  obtain ⟨l⟩ := hΦ.nonempty_isLimit_fixedPointsFork hm
-  let e : (sigmaPoint Ω (FixedPoint Φ m)).left ≅ c.fixedScheme :=
-    IsLimit.conePointUniqueUpToIso (isLimitForkMapOfIsLimit (Over.forget _) _ l)
-      (fixedSchemeIsLimit X.hom c.c₁ c.c₂ c.w)
-  have he : e.hom ≫ fixedSchemeι X.hom c.c₁ c.c₂ c.w = (fixedPointsι Φ m).left :=
-    IsLimit.conePointUniqueUpToIso_hom_comp _ _ WalkingParallelPair.zero
-  have hj : (sigmaPointι Ω (FixedPoint Φ m) ⟨x, hx⟩).left ≫ e.hom =
-      graphFixedPoint (frobeniusIterate Φ m) ψ x hx := by
-    rw [← cancel_mono (fixedSchemeι X.hom c.c₁ c.c₂ c.w), graphFixedPoint, fixedSchemeLift_ι,
-      Category.assoc, he, ← Over.comp_left, sigmaPointι_fixedPointsι]
-  rw [← hj]
+  obtain ⟨e, he⟩ := exists_iso_sigmaPoint_fixedScheme hΦ hm ψ
+  rw [← he ⟨x, hx⟩]
   infer_instance
+
 
 /-- **Vanishing of the supported restriction at a zero stalk**: let `Ω` be algebraically closed,
 `Λ` a finite ring of exponent invertible in `Ω`, `X` smooth of relative dimension one over `Ω`
@@ -456,7 +472,30 @@ theorem upperStar_map_exchangeRestriction_graphFixedPoint_eq_zero [IsAlgClosed �
           (graphOfLeftDerived (frobeniusIterate Φ m).left (Over.w _) ψ).w)
         (externalProduct (ModuleCat.{u + 1} Λ) X.hom X.hom K
           ((verdierDual Λ X.hom).obj (Opposite.op K)))) = 0 := by
-  sorry
+  have : IsClosedImmersion (graphOfLeftDerived (frobeniusIterate Φ m).left (Over.w _) ψ).c₁ :=
+    inferInstanceAs (IsClosedImmersion (𝟙 X.left))
+  have : IsClosedImmersion (fixedSchemeProj X.hom
+      (graphOfLeftDerived (frobeniusIterate Φ m).left (Over.w _) ψ).c₁
+      (graphOfLeftDerived (frobeniusIterate Φ m).left (Over.w _) ψ).c₂
+      (graphOfLeftDerived (frobeniusIterate Φ m).left (Over.w _) ψ).w) := by
+    rw [← fixedSchemeι_comp_fst]
+    infer_instance
+  have hz : graphFixedPoint (frobeniusIterate Φ m) ψ x hx ≫ fixedSchemeProj X.hom
+      (graphOfLeftDerived (frobeniusIterate Φ m).left (Over.w _) ψ).c₁
+      (graphOfLeftDerived (frobeniusIterate Φ m).left (Over.w _) ψ).c₂
+      (graphOfLeftDerived (frobeniusIterate Φ m).left (Over.w _) ψ).w = x.left := by
+    rw [← fixedSchemeι_comp_fst, graphFixedPoint, fixedSchemeLift_ι_assoc]
+    exact Category.comp_id _
+  exact (CurveLocalModel.ofModelFrobenius hΦ hm x hx).upperStar_map_exchangeRestriction_eq_zero
+    hK (constructibleFiniteTor_verdierDual Λ X.hom hK) hKx
+    (graphOfLeftDerived (frobeniusIterate Φ m).left (Over.w _) ψ).w
+    (hc := inferInstanceAs (HasCompactification
+      (graphOfLeftDerived (frobeniusIterate Φ m).left (Over.w _) ψ).support))
+    (isPullback_fixedScheme X.hom
+      (graphOfLeftDerived (frobeniusIterate Φ m).left (Over.w _) ψ).c₁
+      (graphOfLeftDerived (frobeniusIterate Φ m).left (Over.w _) ψ).c₂
+      (graphOfLeftDerived (frobeniusIterate Φ m).left (Over.w _) ψ).w) _ hz
+
 
 /-- **Vanishing of the Frobenius local term at a zero stalk**: let `Ω` be algebraically closed,
 `Λ` a finite ring of exponent invertible in `Ω`, `X` smooth of relative dimension one over `Ω`
