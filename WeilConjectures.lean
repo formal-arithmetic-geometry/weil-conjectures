@@ -14501,6 +14501,7 @@ public import WeilConjectures.CategoryTheory.Adjunction.SquareCompatible
 public import WeilConjectures.CategoryTheory.Adjunction.SquareCompatibleIsIso
 public import WeilConjectures.CategoryTheory.Adjunction.SquareCompatibleMate
 public import WeilConjectures.CategoryTheory.Adjunction.SquareCompatiblePaste
+public import WeilConjectures.CategoryTheory.Adjunction.SupportedRestriction
 public import WeilConjectures.CategoryTheory.Adjunction.TensorInvertible
 public import WeilConjectures.CategoryTheory.Adjunction.TowerTransitionTransport
 public import WeilConjectures.CategoryTheory.Adjunction.UniqueAdjointComparison
@@ -25943,6 +25944,7 @@ public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PushforwardToPo
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.Rational
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.RelativeFrobenius
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.RelativePullbackBaseChange
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.SupportedRestriction
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.TraceClass
 public import WeilConjectures.TraceFormula.HomologyUnit
 public import WeilConjectures.TraceFormula.HomologyWeilLowerShriek
