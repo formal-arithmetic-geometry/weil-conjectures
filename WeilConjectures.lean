@@ -365,6 +365,7 @@ public import WeilConjectures.Algebra.Homology.DerivedCategory.Ext.MapExactFunct
 public import WeilConjectures.Algebra.Homology.DerivedCategory.Ext.ModuleOfRingHom
 public import WeilConjectures.Algebra.Homology.DerivedCategory.Ext.TowerLimit
 public import WeilConjectures.Algebra.Homology.DerivedCategory.Ext.TowerLimitIso
+public import WeilConjectures.Algebra.Homology.DerivedCategory.FilteredProjectiveModel
 public import WeilConjectures.Algebra.Homology.DerivedCategory.HomToInjective
 public import WeilConjectures.Algebra.Homology.DerivedCategory.HomologyDevissage
 public import WeilConjectures.Algebra.Homology.DerivedCategory.InjectiveHom
@@ -14334,6 +14335,7 @@ public import WeilConjectures.CategoryTheory.AdjointEquivalenceConjugation.Adjoi
 public import WeilConjectures.CategoryTheory.AdjointProjectionTensorTransfer.AdjointProjectionTensorTransfer
 public import WeilConjectures.CategoryTheory.Adjunction.AcyclicCohomologyDerivedCounit
 public import WeilConjectures.CategoryTheory.Adjunction.AdjunctionReductionCounit
+public import WeilConjectures.CategoryTheory.Adjunction.BaseChangeCounit
 public import WeilConjectures.CategoryTheory.Adjunction.BifunctorProjectionComparison
 public import WeilConjectures.CategoryTheory.Adjunction.ClopenIdempotent
 public import WeilConjectures.CategoryTheory.Adjunction.CompUnitCounit
@@ -15125,7 +15127,9 @@ public import WeilConjectures.CategoryTheory.DerivedCategory.TorAmplitudeResidue
 public import WeilConjectures.CategoryTheory.DerivedCategory.TorAmplitudeTest
 public import WeilConjectures.CategoryTheory.DerivedCategory.TorAmplitudeTriangulated
 public import WeilConjectures.CategoryTheory.DerivedCategory.TraceCounterexamples
+public import WeilConjectures.CategoryTheory.DerivedCategory.TraceFilteredAdditivity
 public import WeilConjectures.CategoryTheory.DerivedCategory.TraceLaws
+public import WeilConjectures.CategoryTheory.DerivedCategory.TraceProjective
 public import WeilConjectures.CategoryTheory.DerivedCategory.TraceScalarExtension
 public import WeilConjectures.CategoryTheory.DerivedCategory.UnboundedCohomologyObstruction.DerivedUnboundedCohomologyObstruction
 public import WeilConjectures.CategoryTheory.DerivedCategory.UniversalCoefficient
@@ -18024,6 +18028,7 @@ public import WeilConjectures.Mathlib.Algebra.Homology.HomologicalComplexLimits
 public import WeilConjectures.Mathlib.Algebra.Homology.HomologySequence
 public import WeilConjectures.Mathlib.Algebra.Homology.HomotopyCategory
 public import WeilConjectures.Mathlib.Algebra.Homology.HomotopyCategory.Acyclic
+public import WeilConjectures.Mathlib.Algebra.Homology.HomotopyCategory.DegreewiseSplit
 public import WeilConjectures.Mathlib.Algebra.Homology.HomotopyCategory.HomComplex
 public import WeilConjectures.Mathlib.Algebra.Homology.HomotopyCategory.HomComplexSingle
 public import WeilConjectures.Mathlib.Algebra.Homology.HomotopyCategory.KInjective
@@ -21281,9 +21286,12 @@ public import WeilConjectures.SixFunctors.Etale.Derived.DoubleDualCompat
 public import WeilConjectures.SixFunctors.Etale.Derived.DoubleDualProper
 public import WeilConjectures.SixFunctors.Etale.Derived.DoubleDualProperComposite
 public import WeilConjectures.SixFunctors.Etale.Derived.DualBaseChange
+public import WeilConjectures.SixFunctors.Etale.Derived.DualBaseChangeCounit
 public import WeilConjectures.SixFunctors.Etale.Derived.DualBaseChangeOfIsIso
+public import WeilConjectures.SixFunctors.Etale.Derived.DualBaseChangeTrace
 public import WeilConjectures.SixFunctors.Etale.Derived.DualityPullback
 public import WeilConjectures.SixFunctors.Etale.Derived.Dualizing
+public import WeilConjectures.SixFunctors.Etale.Derived.DualizingComplexSquare
 public import WeilConjectures.SixFunctors.Etale.Derived.EtaleLocalization
 public import WeilConjectures.SixFunctors.Etale.Derived.EtaleLocalizationUpperShriek
 public import WeilConjectures.SixFunctors.Etale.Derived.EtaleLowerShriekBaseChange
@@ -25871,6 +25879,7 @@ public import WeilConjectures.TraceFormula.GrothendieckLefschetz.FrobeniusPullba
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.FrobeniusPullbackTriv
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.GlobalOperator
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.Integral
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KernelSection
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.LefschetzVerdier
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.LocalTerm
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.Point
@@ -25882,6 +25891,7 @@ public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClass
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClassOperator
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClassTransport
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClassZigzag
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PushforwardComp
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PushforwardToPoint
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.Rational
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.RelativeFrobenius
