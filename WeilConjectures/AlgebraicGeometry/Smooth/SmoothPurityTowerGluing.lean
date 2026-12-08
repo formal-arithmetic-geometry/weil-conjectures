@@ -25,6 +25,7 @@ public import WeilConjectures.AlgebraicGeometry.SpTowerCalculus.CoefficientTower
 public import WeilConjectures.AlgebraicGeometry.SpTowerCalculus.CoefficientTowerEtaleCompactSupportIso
 public import WeilConjectures.AlgebraicGeometry.SpTowerCalculus.CoefficientTowerOrigin
 import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityTowerLevelExtension
+import WeilConjectures.CategoryTheory.Adjunction.LevelTriangleComposites
 
 /-!
 # Gluing representing pairs for compact support on constructible towers
@@ -802,6 +803,69 @@ theorem boundedBelowTowers_compactSupport (b : SpTowerShriek.Base l E)
   exact ⟨m', DerivedCategory.TStructure.t.isGE_of_iso
     ((realization l E b Y (q.abelian Y)).counitIso.app _).symm m'⟩
 
+/-- **Levels of the unit and counit for the projective line on towers.** Let `S` be a separated
+scheme of finite type over a field `k` in which `ℓ` is invertible, and let `q : P ⟶ S` be the
+projective line over `S`. There are a functor `G` from towers on `S` to towers on `P` preserving
+constructibility (namely `q^*(-)(1)[2]`), a unit `M ⟶ G (Rq_{*,•} M)` on constructible towers
+and a counit `Rq_{*,•} (G K) ⟶ K` on bounded below towers (the trace) such that at every level
+`n` they are the unit and the counit of an adjunction `Rq_* ⊣ G_n` with coefficients
+`O_E/ℓ^{n+1}`, under level identifications of `Rq_{*,•}` with `Rq_*` and of `G` with `G_n`. -/
+theorem exists_levelAdjunction_projectiveLine (k : Type u) [Field k] [NeZero (l : k)]
+    (b : SpTowerShriek.Base l E) (o : SpTowerShriek.Operations l E b)
+    (x : SpTowerShriek.OpenExchange l E b o) (hL : SpTowerShriek.Laws l E b o x)
+    (q : Coordinates l E b) (S : Scheme.{u})
+    [S.Over (Spec (.of k))] [IsSeparated (S ↘ Spec (.of k))]
+    [LocallyOfFiniteType (S ↘ Spec (.of k))] [QuasiCompact (S ↘ Spec (.of k))] :
+    ∃ (G : spDerivedCoefficientTowers l E S (q.abelian S) ⥤
+        spDerivedCoefficientTowers l E ℙ(Option (ULift.{u} (Fin 1)); S)
+          (q.abelian ℙ(Option (ULift.{u} (Fin 1)); S)))
+      (η : inclusion l E b q ℙ(Option (ULift.{u} (Fin 1)); S) ⟶
+        inclusion l E b q ℙ(Option (ULift.{u} (Fin 1)); S) ⋙ F l E b o q
+          (⟨ℙ(Option (ULift.{u} (Fin 1)); S), ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S,
+            𝟙 _, rfl, inferInstance, inferInstance⟩ :
+            Compactification (𝟙 _ ≫ ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)) ⋙ G)
+      (ε : (boundedBelowTowers l E b q S).ι ⋙ G ⋙ F l E b o q
+          (⟨ℙ(Option (ULift.{u} (Fin 1)); S), ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S,
+            𝟙 _, rfl, inferInstance, inferInstance⟩ :
+            Compactification (𝟙 _ ≫ ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)) ⟶
+        (boundedBelowTowers l E b q S).ι),
+      (∀ K : spDerivedCoefficientTowers l E S (q.abelian S),
+        spConstructibleTorTowers l E S (q.abelian S) K →
+          spConstructibleTorTowers l E ℙ(Option (ULift.{u} (Fin 1)); S)
+            (q.abelian ℙ(Option (ULift.{u} (Fin 1)); S)) (G.obj K)) ∧
+      ∀ n : ℕ, ∃ (G' : proEtaleDerivedCategory S (SpTowerShriek.R l E n) ⥤
+          proEtaleDerivedCategory ℙ(Option (ULift.{u} (Fin 1)); S) (SpTowerShriek.R l E n))
+        (adj : reductionCompactSupport (SpTowerShriek.R l E n)
+          (𝟙 ℙ(Option (ULift.{u} (Fin 1)); S)) (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) ⊣ G')
+        (φ : F l E b o q
+            (⟨ℙ(Option (ULift.{u} (Fin 1)); S), ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S,
+              𝟙 _, rfl, inferInstance, inferInstance⟩ :
+              Compactification (𝟙 _ ≫ ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)) ⋙
+            spDerivedCoefficientEvaluation l E S (q.abelian S) n ≅
+          spDerivedCoefficientEvaluation l E ℙ(Option (ULift.{u} (Fin 1)); S)
+            (q.abelian ℙ(Option (ULift.{u} (Fin 1)); S)) n ⋙
+            reductionCompactSupport (SpTowerShriek.R l E n)
+              (𝟙 ℙ(Option (ULift.{u} (Fin 1)); S)) (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S))
+        (ψ : G ⋙ spDerivedCoefficientEvaluation l E ℙ(Option (ULift.{u} (Fin 1)); S)
+            (q.abelian ℙ(Option (ULift.{u} (Fin 1)); S)) n ≅
+          spDerivedCoefficientEvaluation l E S (q.abelian S) n ⋙ G'),
+        (∀ (M : spDerivedCoefficientTowers l E ℙ(Option (ULift.{u} (Fin 1)); S)
+            (q.abelian ℙ(Option (ULift.{u} (Fin 1)); S)))
+          (hM : spConstructibleTorTowers l E ℙ(Option (ULift.{u} (Fin 1)); S)
+            (q.abelian ℙ(Option (ULift.{u} (Fin 1)); S)) M),
+          (spDerivedCoefficientEvaluation l E ℙ(Option (ULift.{u} (Fin 1)); S)
+            (q.abelian ℙ(Option (ULift.{u} (Fin 1)); S)) n).map (η.app ⟨M, hM⟩) ≫
+            ψ.hom.app _ ≫ G'.map (φ.hom.app M) =
+          adj.unit.app _) ∧
+        ∀ (K : spDerivedCoefficientTowers l E S (q.abelian S))
+          (hK : boundedBelowTowers l E b q S K),
+          (reductionCompactSupport (SpTowerShriek.R l E n)
+            (𝟙 ℙ(Option (ULift.{u} (Fin 1)); S)) (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)).map
+              (ψ.inv.app K) ≫ φ.inv.app (G.obj K) ≫
+            (spDerivedCoefficientEvaluation l E S (q.abelian S) n).map (ε.app ⟨K, hK⟩) =
+          adj.counit.app _ := by
+  sorry
+
 /-- **Unit and counit for the projective line on towers.** Let `S` be a separated scheme of
 finite type over a field `k` in which `ℓ` is invertible, and let `q : P ⟶ S` be the projective
 line over `S`. There are a functor `G` from towers on `S` to towers on `P` preserving
@@ -848,7 +912,16 @@ theorem exists_unit_counit_projectiveLine (k : Type u) [Field k] [NeZero (l : k)
               Compactification (𝟙 _ ≫ ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S))).map
                 (η.app ⟨M, hM⟩) ≫
             ε.app ⟨_, boundedBelowTowers_compactSupport l E b o x hL q _ hM⟩)) := by
-  sorry
+  obtain ⟨G, η, ε, hG, h⟩ := exists_levelAdjunction_projectiveLine l E k b o x hL q S
+  refine ⟨G, η, ε, hG, fun K hK n ↦ ?_, fun M hM n ↦ ?_⟩
+  · obtain ⟨G', adj, φ, ψ, hη, hε⟩ := h n
+    rw [Adjunction.map_comp_map_eq_id_of_unit_counit adj φ ψ _ _ (hη _ (hG K hK))
+      (hε K (boundedBelowTowers_of_constructible l E b q hK))]
+    exact IsIso.id _
+  · obtain ⟨G', adj, φ, ψ, hη, hε⟩ := h n
+    rw [Adjunction.map_map_comp_eq_id_of_unit_counit adj φ ψ _ _ (hη M hM)
+      (hε _ (boundedBelowTowers_compactSupport l E b o x hL q _ hM))]
+    exact IsIso.id _
 
 /-- **Representing pairs for the projective line.** Let `S` be a separated scheme of finite type
 over a field `k` in which `ℓ` is invertible, and let `P ⟶ S` be the projective line over `S`.
