@@ -226,7 +226,7 @@ private theorem nativeIso_representative
     (DerivedCategory.Q.obj P, DerivedCategory.Q.obj Q) = _ at he
   rw [he]
   simp only [Iso.trans_hom, Iso.symm_hom, NatTrans.comp_app, Iso.hom_inv_id_app_assoc]
-  all_goals rfl
+  rfl
 
 private theorem nativeReductionPair_eq_generator
     (Y : AlgebraicGeometry.Scheme.{t})

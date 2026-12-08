@@ -222,7 +222,7 @@ private theorem paste_tensor_comparisons {C : Type*} [Category C]
     _ = ev ≫ totalScalar ≫ ordinaryComp ≫ tensorFactor ≫ tensorEnd := by rw [hn]
     _ = scalarBefore ≫ evalScalar ≫ ordinaryComp ≫ tensorFactor ≫ tensorEnd := by
       rw [← Category.assoc, hs]
-      try simp only [Category.assoc]
+      simp only [Category.assoc]
     _ = (scalarBefore ≫ ordinaryAdj) ≫ evalEnd ≫ tensorEnd := by
       simpa only [Category.assoc] using
         congrArg (fun h ↦ scalarBefore ≫ h ≫ tensorEnd) ho
@@ -403,9 +403,9 @@ private theorem paste_horizontal {B C : Type*} [Category B] [Category C]
   simp only [Category.assoc, ← Bn.map_comp, prod_comp, hp, hq]
   rw [map_pair_comp]
   rw [← reassoc_of% hn, ← F.map_comp_assoc, ← F.map_comp_assoc]
-  try simp only [Category.assoc]
+  simp only [Category.assoc]
   rw [hem, F.map_comp]
-  try simp only [Category.assoc]
+  simp only [Category.assoc]
   rw [ht, ← reassoc_of% hz, reassoc_of% hi]
   exact congrArg (fun f ↦ rz ≫ f) hen.symm
 
