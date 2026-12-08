@@ -5,7 +5,7 @@ Authors: Claude
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.OrderOfVanishing
+public import Mathlib.AlgebraicGeometry.OrderOfVanishing.Basic
 public import Mathlib.Topology.JacobsonSpace
 public import WeilConjectures.Mathlib.AlgebraicGeometry.OrderOfVanishing
 
@@ -138,12 +138,6 @@ theorem finite_setOf_ord_ne_zero {f : X.functionField} (hf : f ≠ 0) :
       _ ≤ coheight (g t) + 1 := by gcongr
       _ ≤ 1 := hx1 ▸ h₁
   exact absurd this (by decide)
-
-lemma ord_one (x : X) : X.ord 1 x = 0 := by
-  have h := ord_mul (x := x) (one_ne_zero (α := X.functionField))
-    (one_ne_zero (α := X.functionField))
-  rw [mul_one] at h
-  omega
 
 variable (X) in
 /-- The *divisor* `div f = ∑_P v_P(f) [P]` of a nonzero rational function `f ∈ k(X)ˣ` on a
