@@ -13,12 +13,13 @@ import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityTowerLevelExtension
 /-!
 # Open immersions preserve constructible coefficient towers
 
-For a quasi-compact open immersion `j : U ⟶ T`, extension by zero of coefficient towers and
-restriction of coefficient towers along `j` preserve constructible finite-Tor towers, with
-the same uniform cohomological and Tor intervals. Every level of either operation is the
-corresponding finite-level operation on the level of the tower, and the finite-level
-statements are `AlgebraicGeometry.ProEtale.spFiniteConstructibleTor_sfIntrinsicDerivedOpen`
-and `AlgebraicGeometry.ProEtale.spFiniteConstructibleTor_constantRingDerivedPullback`.
+For a quasi-compact open immersion `j : U ⟶ T`, extension by zero of coefficient towers along
+`j` preserves constructible finite-Tor towers, with the same uniform cohomological and Tor
+intervals. Every level of the extension is the extension by zero of the level of the tower,
+and the finite-level statement is
+`AlgebraicGeometry.ProEtale.spFiniteConstructibleTor_sfIntrinsicDerivedOpen`. We also identify
+the levels of restriction of towers; that restriction preserves constructible finite-Tor towers
+is `AlgebraicGeometry.ProEtale.SpTowerCalculus.spConstructibleTorTowers_pullback`.
 
 ## Main statements
 
@@ -27,7 +28,6 @@ and `AlgebraicGeometry.ProEtale.spFiniteConstructibleTor_constantRingDerivedPull
 * `AlgebraicGeometry.ProEtale.SpTowerCalculus.etalePullbackEvaluationIso`: levels of the tower
   pullback are pullbacks of levels.
 * `AlgebraicGeometry.ProEtale.SpTowerCalculus.spConstructibleTorTowers_openExtension`
-* `AlgebraicGeometry.ProEtale.SpTowerCalculus.spConstructibleTorTowers_etalePullback`
 -/
 
 @[expose] public noncomputable section
@@ -93,23 +93,5 @@ theorem spConstructibleTorTowers_openExtension (b : SpTowerShriek.Base l E)
       ((DerivedCategory.homologyFunctor _ i).mapIso (openExtensionEvaluationIso l E b o q j n N))
   · exact ((hbd n).2.sfIntrinsicDerivedOpen j).of_iso
       (openExtensionEvaluationIso l E b o q j n N).symm
-
-/-- Restriction along a quasi-compact open immersion preserves constructible finite-Tor
-towers, with the same uniform cohomological and Tor intervals. -/
-theorem spConstructibleTorTowers_etalePullback (b : SpTowerShriek.Base l E)
-    (o : SpTowerShriek.Operations l E b) (q : Coordinates l E b) {U T : Scheme.{u}}
-    (j : U ⟶ T) [IsOpenImmersion j] [QuasiCompact j]
-    {M : spDerivedCoefficientTowers l E T (q.abelian T)}
-    (hM : spConstructibleTorTowers l E T (q.abelian T) M) :
-    spConstructibleTorTowers l E U (q.abelian U) ((etalePullback l E b o q j).obj M) := by
-  obtain ⟨hlev, a₁, a₂, c, d, ha, hcd, hbd⟩ := hM
-  refine ⟨fun n ↦ ?_, a₁, a₂, c, d, ha, hcd, fun n ↦ ⟨fun i hi ↦ ?_, ?_⟩⟩
-  · exact spFiniteConstructibleTor_of_iso _ (etalePullbackEvaluationIso l E b o q j n M).symm
-      (spFiniteConstructibleTor_constantRingDerivedPullback j (hlev n))
-  · exact (Functor.isZero_homologyFunctor_mapDerivedCategory_obj
-      (proEtaleConstantRingPullback (SpTowerShriek.R l E n) j) ((hbd n).1 i hi)).of_iso
-      ((DerivedCategory.homologyFunctor _ i).mapIso (etalePullbackEvaluationIso l E b o q j n M))
-  · exact ((hbd n).2.constantRingDerivedPullback j).of_iso
-      (etalePullbackEvaluationIso l E b o q j n M).symm
 
 end AlgebraicGeometry.ProEtale.SpTowerCalculus
