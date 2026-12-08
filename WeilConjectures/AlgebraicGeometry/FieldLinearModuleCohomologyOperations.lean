@@ -184,7 +184,7 @@ theorem scalarRestriction_id (F : (SheafOfModules.{u} X.ringCatSheaf)) (U : (Ope
     scalarRestriction f F (𝟙 U) = 𝟙 (scalarObj f F U) := by
   ext x
   change (F.val.map (𝟙 U)).hom x = x
-  simp
+  simp only [PresheafOfModules.map_id, ModuleCat.restrictScalarsId'_inv_app]; rfl
 /-- The `k`-linear restriction maps are compatible with composition. -/
 theorem scalarRestriction_comp (F : (SheafOfModules.{u} X.ringCatSheaf)) {U V W : (Opens X)ᵒᵖ}
     (i : U ⟶ V) (j : V ⟶ W) :
@@ -606,7 +606,7 @@ private noncomputable def fieldUnitSectionsEquiv (Y : Scheme.{u})
     change (M.unitHomEquiv (M.unitHomEquiv.symm _)).val (Opposite.op ⊤) = a
     rw [Equiv.apply_symm_apply]
     change M.val.map (𝟙 _) a = a
-    simp
+    simp only [PresheafOfModules.map_id, ModuleCat.restrictScalarsId'_inv_app]; rfl
   map_add' f g := by
     change (f.val.app (Opposite.op ⊤) + g.val.app (Opposite.op ⊤))
       (1 : (moduleRings Y.toRingedSpace).obj.obj (Opposite.op ⊤)) = _

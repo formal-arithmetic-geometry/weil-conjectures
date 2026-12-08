@@ -58,6 +58,8 @@ instance affineFreeStalkFunctor_additive (X : Scheme.{u}) (x : X) (U : X.Opens)
   have : CategoryTheory.Limits.HasBinaryBiproducts
       (SheafOfModules.{u} ((moduleRings X.toRingedSpace).over U)) :=
     CategoryTheory.Limits.HasBinaryBiproducts.of_hasBinaryProducts
+  have : (Modules.overEquiv U).inverse.PreservesZeroMorphisms :=
+    Functor.preservesZeroMorphisms_of_isLeftAdjoint _
   have : CategoryTheory.Limits.PreservesBinaryBiproducts (Modules.overEquiv U).inverse :=
     CategoryTheory.Limits.preservesBinaryBiproducts_of_preservesBinaryProducts _
   have : (Modules.overEquiv U).inverse.Additive :=

@@ -8,6 +8,7 @@ public import WeilConjectures.CategoryTheory.InternalAbelianSheafModuleEquivalen
 public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.FlatOnSite
 public import WeilConjectures.CategoryTheory.ModuleObjects.GrothendieckAbelian
 import Mathlib.Algebra.Category.ModuleCat.Presheaf.EpiMono
+import Mathlib.Algebra.Category.Grp.EpiMono
 
 /-!
 # Flatness under the internal/section module equivalence

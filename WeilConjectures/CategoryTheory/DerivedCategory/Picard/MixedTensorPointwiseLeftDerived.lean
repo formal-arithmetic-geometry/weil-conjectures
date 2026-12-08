@@ -68,7 +68,7 @@ theorem exists_mixedTensor_pointwise_leftDerived
       ((HomotopyCategory.quotient _ _).obj N)
     let Fh := Gh ⋙ (Qh : HomotopyCategory (ModuleCat A) (.up ℤ) ⥤ _)
     let P : Set (HomotopyCategory (ModuleCat R) (.up ℤ)) :=
-      (HomotopyCategory.quasiIso (ModuleCat R) (.up ℤ)).kFlat
+      {X | (HomotopyCategory.quasiIso (ModuleCat R) (.up ℤ)).kFlat X}
     have hres (X : HomotopyCategory (ModuleCat R) (.up ℤ)) :
         ∃ (X' : HomotopyCategory (ModuleCat R) (.up ℤ)) (s : X' ⟶ X),
           X' ∈ P ∧ HomotopyCategory.quasiIso (ModuleCat R) (.up ℤ) s := by

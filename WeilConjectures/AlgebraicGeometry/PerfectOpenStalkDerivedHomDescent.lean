@@ -127,7 +127,8 @@ theorem exists_affine_perfect_open_stalk_derived_hom_descent
       (S.mapDerivedCategoryFactors.app (R.obj Q)).hom = _
   rw [hn]
   simp only [Iso.inv_hom_id_assoc]
-  rw [hg, Functor.map_comp, Functor.map_comp, hf']
-  rfl
+  rw [← hf']
+  simp only [Functor.mapIso_hom, Functor.mapIso_inv, ← Functor.map_comp]
+  exact congrArg DerivedCategory.Q.map hg
 
 end AlgebraicGeometry.Scheme

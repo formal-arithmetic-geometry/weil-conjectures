@@ -48,6 +48,10 @@ theorem exists_localizedOpen_tensor_equivalence (X : Scheme.{u}) (U : X.Opens) :
         (f : F ⟶ F') (g : G ⟶ G'),
         E.map (f ⊗ₘ g) ≫ (e F' G').hom =
           (e F G).hom ≫ (E.map f ⊗ₘ E.map g) := by
+  have : HasWeakSheafify ((Opens.grothendieckTopology X).over U) AddCommGrpCat.{u} :=
+    inferInstance
+  have : ((Opens.grothendieckTopology X).over U).WEqualsLocallyBijective AddCommGrpCat.{u} :=
+    inferInstance
   let : MonoidalCategory
       (SheafOfModules.{u} ((moduleRings X.toRingedSpace).over U)) :=
     SheafOfModules.monoidalCategory (X.sheaf.over U)
@@ -74,9 +78,7 @@ theorem exists_localizedOpen_tensor_equivalence (X : Scheme.{u}) (U : X.Opens) :
     (PresheafOfModules.toPresheaf.{u} ((moduleRings X.toRingedSpace).over U).obj)
   let : L.Monoidal := SheafOfModules.sheafificationMonoidal (X.sheaf.over U)
   let : S.Monoidal := SheafOfModules.sheafificationMonoidal U.toScheme.sheaf
-  let : P.Monoidal := inferInstanceAs
-    (PresheafOfModules.pushforward₀OfCommRingCat
-      (TopologicalSpace.Opens.overEquivalence U).inverse (X.sheaf.over U).obj).Monoidal
+  let : P.Monoidal := inferInstance
   let : (P ⋙ S).Monoidal := Functor.Monoidal.instComp P S
   obtain ⟨h⟩ := exists_localizedOpen_sheafification_iso X U
   let : Localization.Lifting L W (P ⋙ S) E := ⟨h⟩

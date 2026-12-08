@@ -257,7 +257,7 @@ private theorem sectionScalar_word_zero
         (l.map (fun j => (show R.obj.obj X from (f j).val X))).prod • x := by
     intro l
     induction l with
-    | nil => intro X x; simp [scalarWord]
+    | nil => intro X x; simp [scalarWord]; rfl
     | cons j l ih =>
       intro X x
       change ((scalarWord s l).app M).val.app X

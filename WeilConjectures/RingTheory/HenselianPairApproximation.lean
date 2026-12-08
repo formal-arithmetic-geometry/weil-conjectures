@@ -103,7 +103,8 @@ theorem henselian_pair_approximation
   have : Algebra.Etale A A' := RingHom.etale_algebraMap.mp
     ((AlgebraicGeometry.HasRingHomProperty.Spec_iff (P := @AlgebraicGeometry.Etale)).mp hA')
   obtain ⟨χ, _⟩ := Algebra.exists_etale_section_lift_of_gabber_roots A I
-    (HenselianRing.jac (R := A) (I := I)) (gabber_roots_of_henselian I) A' σ1
+    ((HenselianRing.jac (R := A) (I := I)).trans_eq Ideal.jacobson_bot.symm)
+    (gabber_roots_of_henselian I) A' σ1
   let χN := (Ideal.Quotient.mkₐ A (I ^ N)).comp χ
   have hkill : ∀ x ∈ (I ^ N).map (algebraMap A A'), χN x = 0 := by
     have hle : (I ^ N).map (algebraMap A A') ≤ RingHom.ker χN.toRingHom := by

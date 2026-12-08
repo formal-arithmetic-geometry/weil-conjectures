@@ -128,16 +128,16 @@ theorem henselianRing_iff_factorization_criterion
     constructor
     · intro H
       let := H
-      refine ⟨HenselianRing.jac, ?_⟩
+      refine ⟨HenselianRing.jac.trans_eq Ideal.jacobson_bot.symm, ?_⟩
       intro f hf g₀ h₀ hg₀ hh₀ hc hfac
       let : Module.Finite A (AdjoinRoot f) := hf.finite_adjoinRoot
-      apply factorization_of_lifting I HenselianRing.jac f hf
+      apply factorization_of_lifting I (HenselianRing.jac.trans_eq Ideal.jacobson_bot.symm) f hf
         (fun e₀ he₀ ↦ ?_) g₀ h₀ hg₀ hh₀ hc hfac
       obtain ⟨e, he, -⟩ := Algebra.existsUnique_isIdempotentElem_of_henselianRing
         A I (AdjoinRoot f) e₀ he₀
       exact ⟨e, he⟩
     · rintro ⟨hI, H⟩
-      refine ⟨hI, ?_⟩
+      refine ⟨hI.trans_eq Ideal.jacobson_bot, ?_⟩
       intro f hf a₀ ha₀ hunit
       nontriviality A
       have hItop : I ≠ ⊤ := by

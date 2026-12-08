@@ -62,7 +62,7 @@ theorem module_object_open_descent_aux
   have heval (V : Opens X) (i : I) (hi : V ≤ U i) (s : H.val.obj (op V)) :
       openModuleFamilyEval X I U Fi H π V s i V hi le_rfl =
         (π i).val.app (op (Over.mk (homOfLE hi))) s := by
-    simp [openModuleFamilyEval]
+    simp [openModuleFamilyEval]; rfl
   have hbij (i : I) (V : Opens X) (hi : V ≤ U i) :
       Function.Bijective ((π i).val.app (op (Over.mk (homOfLE hi)))) := by
     constructor
@@ -89,16 +89,16 @@ theorem module_object_open_descent_aux
             ((Fi i).val.map (Over.homMk (homOfLE hWV)).op t)
           change (φij i j).hom.val.app
             (op (Over.mk (homOfLE (le_inf ((hZW.trans hWV).trans hi) (hZW.trans hj)))))
-              ((Fi i).val.map (Over.homMk (homOfLE hZW) :
+              ((Fi i).val.map (Over.homMk (homOfLE hZW) rfl :
                 Over.mk (homOfLE ((hZW.trans hWV).trans hi)) ⟶
                   Over.mk (homOfLE (hWV.trans hi))).op
-                ((Fi i).val.map (Over.homMk (homOfLE hWV) :
+                ((Fi i).val.map (Over.homMk (homOfLE hWV) rfl :
                   Over.mk (homOfLE (hWV.trans hi)) ⟶ Over.mk (homOfLE hi)).op t)) =
-            (Fi j).val.map (Over.homMk (homOfLE hZW) :
+            (Fi j).val.map (Over.homMk (homOfLE hZW) rfl :
               Over.mk (homOfLE (hZW.trans hj)) ⟶ Over.mk (homOfLE hj)).op
               ((φij i j).hom.val.app
                 (op (Over.mk (homOfLE (le_inf (hWV.trans hi) hj))))
-                  ((Fi i).val.map (Over.homMk (homOfLE hWV) :
+                  ((Fi i).val.map (Over.homMk (homOfLE hWV) rfl :
                     Over.mk (homOfLE (hWV.trans hi)) ⟶ Over.mk (homOfLE hi)).op t)) at hn
           have hh :
               (Over.homMk (homOfLE hWV) :

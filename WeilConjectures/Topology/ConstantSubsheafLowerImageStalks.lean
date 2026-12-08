@@ -28,6 +28,13 @@ universe u
 
 namespace TopCat.Sheaf
 
+/-- Shortcut instance: colimits in abelian sheaves on `X` come from sheafification. Without it,
+instance search for `HasColimitsOfShape` diverges through the essentially-small-site instances. -/
+local instance (priority := high) (X : TopCat.{u}) {K : Type*} [Category* K]
+    [HasColimitsOfShape K AddCommGrpCat.{u}] :
+    HasColimitsOfShape K (TopCat.Sheaf AddCommGrpCat.{u} X) :=
+  CategoryTheory.Sheaf.instHasColimitsOfShape
+
 private theorem labelled_closure_eq (n : ℕ) (c : Fin n → ℕ) (Q : Fin n → Prop)
     (i : Fin n) (hi : Q i) (hd : ∀ j, Q j → c i ∣ c j) :
     AddSubgroup.closure {z : ULift.{u} ℤ | ∃ j, Q j ∧ z = ULift.up (c j : ℤ)} =

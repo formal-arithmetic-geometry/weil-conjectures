@@ -48,7 +48,7 @@ lemma basicOpen_f_le_right (a b : G.ι) (r : G.κ a b) :
 
 /-- The numerators needed to express the restrictions of the basic-open elements of the charts
 `b` to the overlaps `D(f a b r)` in the localizations of `Γ(S, Uₐ)` at the `f a b r`. -/
-def coeffNumerators (a : G.ι) : Set Γ(S, G.U a) :=
+noncomputable def coeffNumerators (a : G.ι) : Set Γ(S, G.U a) :=
   ⋃ (b : G.ι) (r : G.κ a b), (fun y ↦ numerator (G.U a).2 (G.f a b r)
     (S.resLE (G.basicOpen_f_le_right a b r) y)) '' G.basicOpenElems b
 
@@ -56,7 +56,7 @@ lemma coeffNumerators_finite (a : G.ι) : (G.coeffNumerators a).Finite :=
   Set.finite_iUnion fun b ↦ Set.finite_iUnion fun _ ↦ (G.basicOpenElems_finite b).image _
 
 /-- The finite set of generators of the coefficient subring of the chart `a`. -/
-def coeffGenerators (a : G.ι) : Set Γ(S, G.U a) :=
+noncomputable def coeffGenerators (a : G.ι) : Set Γ(S, G.U a) :=
   G.witnesses a ∪ G.coeffNumerators a
 
 lemma coeffGenerators_finite (a : G.ι) : (G.coeffGenerators a).Finite :=
@@ -66,7 +66,7 @@ lemma coeffGenerators_finite (a : G.ι) : (G.coeffGenerators a).Finite :=
 elements of the chart `a`, the coefficients witnessing the unit conditions (`witnesses`), and the
 numerators needed to express the restrictions of the basic-open elements of every other chart `b`
 in the localizations `Aₐ[1/f a b r]` (`coeffNumerators`). -/
-def coeffSubring (a : G.ι) : Subring Γ(S, G.U a) :=
+noncomputable def coeffSubring (a : G.ι) : Subring Γ(S, G.U a) :=
   Subring.closure (G.coeffGenerators a)
 
 lemma exists_finset_closure_eq_coeffSubring (a : G.ι) :
