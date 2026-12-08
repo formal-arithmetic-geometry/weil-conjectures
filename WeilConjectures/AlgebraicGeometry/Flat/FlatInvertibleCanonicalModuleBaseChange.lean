@@ -35,8 +35,8 @@ namespace AlgebraicGeometry.Scheme.Modules
 theorem tensorPullback_additive {X Y : Scheme.{u}} (g : X ⟶ Y) :
     (tensorPullback g).Additive := by
   let : (tensorPullback g).IsLeftAdjoint := ⟨_, nonempty_tensorPullbackAdjunction g⟩
-  exact rightExactFunctor_le_additiveFunctor _ _ _
-    (by rw [rightExactFunctor_iff]; infer_instance)
+  exact preservesFiniteColimits_le_additiveFunctor _ _ _
+    (by rw [ObjectProperty.preservesFiniteColimits_iff]; infer_instance)
 
 attribute [local instance] tensorPullback_additive
 

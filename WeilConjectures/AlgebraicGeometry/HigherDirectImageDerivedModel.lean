@@ -68,9 +68,9 @@ theorem exists_derived_model_higherDirectImage
     let P := tensorPullback g'
     obtain ⟨adj⟩ := nonempty_tensorPullbackAdjunction g'
     let : P.IsLeftAdjoint := ⟨_, ⟨adj⟩⟩
-    have : P.Additive := CategoryTheory.rightExactFunctor_le_additiveFunctor _ _ P
+    have : P.Additive := CategoryTheory.preservesFiniteColimits_le_additiveFunctor _ _ P
       (by
-        rw [CategoryTheory.rightExactFunctor_iff]
+        rw [CategoryTheory.ObjectProperty.preservesFiniteColimits_iff]
         infer_instance)
     obtain ⟨c, _, hc⟩ := exists_isIso_canonicalModuleBaseChange_of_isFlatOver
       f g g' f' hsq F hF
