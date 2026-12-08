@@ -194,6 +194,14 @@ noncomputable def derivedRestrictScalarsTensorUnitIso :
           (𝟙_ _))) ≪≫
     derivedSingleSheafRestrictScalarsUnitIso R S X
 
+/-- `leftDerivedSheafExtendScalarsAdjunction`, with its type elaborated in this file, so that the
+left adjoint uses the same monoidal structure on sheaves as the statements below. -/
+private noncomputable def leftDerivedSheafExtendScalarsAdjunctionAux :
+    L(sheafExtendScalars (algebraMap R S) X) ⊣
+      (sheafCompose (ProEt.topology X)
+        (ModuleCat.restrictScalars.{u + 1} (algebraMap R S))).mapDerivedCategory :=
+  leftDerivedSheafExtendScalarsAdjunction R S X
+
 /-- **Derived extension of scalars of pro-étale sheaves along a dualizable algebra commutes with
 internal homs.** For an `R`-algebra `S` such that the constant complex `S_X` of `R`-modules is
 dualizable, the comparison `Ψ RHom(K, L) ⟶ RHom(Ψ K, Ψ L)` of the derived extension of scalars
@@ -216,7 +224,7 @@ theorem isIso_ihomComparison_leftDerivedSheafExtendScalars_of_isDualizable
     ((Sheaf.derivedRestrictScalars (ProEt.topology X) (algebraMap R S)).obj (𝟙_ _))
     ((Sheaf.derivedRestrictScalars (ProEt.topology X) (algebraMap R S)).obj (𝟙_ _))ᘁ
   exact Functor.LaxMonoidal.isIso_ihomComparison_of_isIso_leftProjectionMorphism _
-    (leftDerivedSheafExtendScalarsAdjunction R S X)
+    (leftDerivedSheafExtendScalarsAdjunctionAux R S X)
     ((Sheaf.derivedRestrictScalars (ProEt.topology X) (algebraMap R S)).obj (𝟙_ _))ᘁ
     (isIso_leftProjectionMorphism_leftDerivedSheafExtendScalars R S X) K L
 
