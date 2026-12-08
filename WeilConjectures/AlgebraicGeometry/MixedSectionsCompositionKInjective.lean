@@ -59,7 +59,10 @@ theorem mixedSections_composition_coherence_on_kInjective
   have : IsIso t := inferInstance
   let p := a ≫ (schemeDerivedGlobalSections Z).map t ≫
     (schemeDerivedGlobalSections Z).map (e.inv.app (DerivedCategory.Qh.obj K))
-  have : IsIso p := by dsimp [p]; infer_instance
+  have : IsIso ((schemeDerivedGlobalSections Z).map t) := Functor.map_isIso _ t
+  have : IsIso ((schemeDerivedGlobalSections Z).map (e.inv.app (DerivedCategory.Qh.obj K))) :=
+    Functor.map_isIso _ _
+  have : IsIso p := IsIso.comp_isIso
   apply (cancel_epi p).1
   exact (mixedSections_left_unit_normalization f g I).trans
     (mixedSections_right_unit_normalization f g I).symm
