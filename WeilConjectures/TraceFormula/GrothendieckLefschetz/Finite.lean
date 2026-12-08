@@ -787,23 +787,18 @@ theorem trace_frobeniusCompactOperator_eq_add_lowerShriek [LocallyOfFiniteType f
   let d₂ := hp₂.isDualizable.some
   let d₃ := hp₃.isDualizable.some
   -- the operators on `X̄` are those on `X`
-  set_option maxRecDepth 2000 in
-  have t₁ := @trace_eq_of_iso _ _ _ _ _ _ d₁ dU
-    ((compactlySupportedGlobalSectionsCompIso Λ ι).app
-      ((R(jX.left)_![ModuleCat.{u + 1} Λ]).obj
-        ((DerivedCategoryFiniteTor.ι _ (j ≫ ι₀ ≫ g₀).geometricFiber).obj
-          ((DerivedCategoryFiniteTor.leftDerivedUpperStar _ (Hom.geometricFiberMap j rfl)).obj
-            K))))
-    (frobeniusCompactOperator Λ ΦXb.left (Over.w ΦXb)
-      (lowerShriekFrobeniusCorrespondence Λ ΦX ΦXb hι ψU) m)
-    (frobeniusCompactOperator Λ ΦX.left (Over.w ΦX) ψU m)
+  have t₁ := fun (a : HasRightDual _) (b : HasRightDual _) ↦ @trace_eq_of_iso _ _ _ _ _ _ a b
+    ((compactlySupportedGlobalSectionsCompIso Λ ι).app _) _ _
     (frobeniusCompactOperator_lowerShriekFrobeniusCorrespondence Λ ΦX ΦXb hι ψU m)
-  have t₂ := @trace_eq_of_iso _ _ _ _ _ _ d₂ dK
+  replace t₁ := t₁ d₁ dU
+  have t₂ := fun (a : HasRightDual _) (b : HasRightDual _) ↦ @trace_eq_of_iso _ _ _ _ _ _ a b
     ((compactlySupportedGlobalSectionsCompIso Λ ι).app _) _ _
     (frobeniusCompactOperator_lowerShriekFrobeniusCorrespondence Λ ΦX ΦXb hι ψ m)
-  have t₃ := @trace_eq_of_iso _ _ _ _ _ _ d₃ dZ
+  replace t₂ := t₂ d₂ dK
+  have t₃ := fun (a : HasRightDual _) (b : HasRightDual _) ↦ @trace_eq_of_iso _ _ _ _ _ _ a b
     ((compactlySupportedGlobalSectionsCompIso Λ ι).app _) _ _
     (frobeniusCompactOperator_lowerShriekFrobeniusCorrespondence Λ ΦX ΦXb hι ψZ m)
+  replace t₃ := t₃ d₃ dZ
   have hA := @trace_correspondenceOperator_eq_add_of_distTriang Λ _ _ _ _
     g₀.geometricFiberToAlgebraicClosure _ _ _ h _
     (ProEtale.iterateHom_comp_of_comp_eq (Over.w ΦXb) m) (F.mapTriangle.obj T)
