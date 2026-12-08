@@ -9,9 +9,9 @@ Branch `bump/v4.36.0`, draft PR #2918. Remove this `bump/` directory before the 
   transitive dependencies (batteries, aesop, Qq, plausible, ProofWidgets, importGraph,
   LeanSearchClient, Cli) to the revisions Mathlib pins. The lakefile has no other requirement (no
   checkdecls), so nothing was dropped. `leanOptions` are unchanged.
-- Last full build (`lake build WeilConjectures`, build 7): 27466 modules in `WeilConjectures`,
-  **13077 build**, **45 fail**, and 14344 are blocked behind those 45.
-- Three fix rounds are done (165, 109 and 55 modules fixed). Each fixed layer exposes the next one,
+- Last full build (`lake build WeilConjectures`, build 8): 27466 modules in `WeilConjectures`,
+  **14073 build**, **36 fail**, and 13357 are blocked behind those 36.
+- Four fix rounds are done (165, 109, 55 and 45 modules fixed). Each fixed layer exposes the next one,
   because the blocked modules have never been compiled on v4.36.
 - No `sorry`, axiom, heartbeat raise or statement change was added. A few proofs were sped up
   (instances cached as local `have`s, sub-proofs split into private lemmas).
@@ -25,9 +25,9 @@ Branch `bump/v4.36.0`, draft PR #2918. Remove this `bump/` directory before the 
   before starting a package.
 - `errors-by-dir.tsv`: per directory, the number of failing modules, the number of
   failing-or-blocked modules, and the first errors.
-- `failing-modules.tsv`: the 45 currently failing modules with package, number of dependents and
+- `failing-modules.tsv`: the 36 currently failing modules with package, number of dependents and
   first error.
-- `package-modules.tsv`: the package (or `POOL`) of each of the 14389 failing or blocked modules.
+- `package-modules.tsv`: the package (or `POOL`) of each of the 13393 failing or blocked modules.
 
 ## Most common breakages
 
@@ -51,7 +51,7 @@ Branch `bump/v4.36.0`, draft PR #2918. Remove this `bump/` directory before the 
 
 ## Work packages
 
-The 45 failing modules are grouped into 10 packages, P01 to P10, of 4–5 failing modules each, in path
+The 36 failing modules are grouped into 9 packages, P01 to P09, of 4 failing modules each, in path
 order so related files stay together. Each package also contains every blocked module whose failing
 ancestors all lie in that package. The exact lists are in `package-modules.tsv`
 (`grep '^P03' bump/package-modules.tsv`).
@@ -60,16 +60,14 @@ ancestors all lie in that package. The exact lists are in `package-modules.tsv`
 builds or is in the same package. So a package can be fixed and rebuilt on its own, in parallel with
 the others, and no file is in two packages. The script checks this on every import edge: 0 violations.
 
-The other 11904 blocked modules (`POOL` in `package-modules.tsv`) depend on failing modules from
+The other 10828 blocked modules (`POOL` in `package-modules.tsv`) depend on failing modules from
 several packages, so no import-closed package can hold them without also holding those packages.
-This is forced by the graph: restricted to the 14389 unbuilt modules, the import graph has one
-connected component of 14365 modules (the other 24 modules form 7 tiny components). Any disjoint
-split of *all* unbuilt modules into import-closed packages must therefore put those 14365 modules in a
-single package. Covering everything with 8–12 roughly equal, disjoint, import-closed packages is
-impossible at this stage. Packages P01–P10 cover the 45 failing modules (all the work that can be done
-now) plus everything that depends only on them. After they land, the next full build turns the pool
-into the next set of failing modules, which get split the same way. Within the pool, files still
-belong to the directories listed in `errors-by-dir.tsv`.
+This is forced by the graph: restricted to the 13393 unbuilt modules, the import graph is a single
+connected component. Any disjoint split of *all* unbuilt modules into import-closed packages must
+therefore put all 13393 in one package. After four fix rounds this is still true: each round removes
+about 1000 modules, but the component does not split. The pool becomes assignable only as the
+packages land. After that, the next full build turns it into the next set of failing modules, which
+get split the same way.
 
 Workflow: fix the failing modules of your package, rebuild the package's modules
 (`lake build <Module>`) to uncover the next layer inside it, and push small commits to
@@ -77,32 +75,26 @@ Workflow: fix the failing modules of your package, rebuild the package's modules
 
 | Package | Failing modules | Modules in package | Failing modules (under `WeilConjectures/`) |
 |---|---|---|---|
-| P01 | 5 | 711 | `Algebra/Homology/DerivedCategory/PerfectTower`<br>`Algebra/Homology/DerivedChangeOfRingsCochainModel`<br>`Algebra/Homology/RingedSitePointTensor`<br>`Algebra/Homology/SheafRingDerivedHomComparison`<br>`AlgebraicGeometry/AlternatingCechSortingBoundaryTransport` |
-| P02 | 4 | 120 | `AlgebraicGeometry/ClosedFamilyGeometricFibreShrink`<br>`AlgebraicGeometry/DiagonalCoefficients/Completed/CompletedAffineFreeLocalDual`<br>`AlgebraicGeometry/EtaleComplexGradedClassDescent`<br>`AlgebraicGeometry/EtaleSupport` |
-| P03 | 5 | 38 | `AlgebraicGeometry/GabberCriterionDegree`<br>`AlgebraicGeometry/KoszulExtOffRankStalk`<br>`AlgebraicGeometry/ModuleFinitePresentationAffineReplacement`<br>`AlgebraicGeometry/ModuleFiniteTypeAffineUnion`<br>`AlgebraicGeometry/PurityRegularSection` |
-| P04 | 4 | 21 | `AlgebraicGeometry/RHomSupportedQuasiCoherentPseudoPartBound`<br>`AlgebraicGeometry/ScalarPullbackZeroGlobalSections`<br>`AlgebraicGeometry/ScalarUnitCohomologyComparisonFamily`<br>`AlgebraicGeometry/ScalarUnitCohomologyCoordinates` |
-| P05 | 5 | 11 | `AlgebraicGeometry/StrictHenselianCohomologyLocallyZero`<br>`AlgebraicGeometry/StrictPerfectTensorLocalComparison`<br>`CategoryTheory/AcyclicHeartEdge`<br>`CategoryTheory/DerivedCategory/Perfect/ResidueField`<br>`CategoryTheory/ModuleObjects/DerivedExtendScalarsIhomProjection` |
-| P06 | 4 | 1534 | `CategoryTheory/RingedDerivedRestrictionGeneral`<br>`CategoryTheory/RingedSiteKInjectiveResolutions`<br>`CategoryTheory/SetGeneratedDerivedBrown`<br>`CategoryTheory/Sites/RGammaDerivedLimit` |
-| P07 | 5 | 13 | `FieldTheory/TameLaurentSeries`<br>`RingTheory/HenselizationColimit`<br>`RingTheory/HenselizationPairGRingCore`<br>`RingTheory/IntegralOverHenselianPair`<br>`RingTheory/TateResidue/ResidueTheorem` |
-| P08 | 4 | 17 | `SecSmoothPurity/CochainTensoratorExistence`<br>`SixFunctors/ProEtale/Adic/CondensedModelEquivalence`<br>`SixFunctors/ProEtale/Adic/LisseAbelian`<br>`SixFunctors/ProEtale/Adic/LisseCover/RegularLattice` |
-| P09 | 5 | 12 | `SixFunctors/ProEtale/Adic/PadicIntModuleRationalizationRegular`<br>`SixFunctors/ProEtale/ModuleObject/Derived/Finite/FiniteEtaleSplitHomDescent`<br>`SixFunctors/ProEtale/ModuleObject/WeaklyContractibleSections`<br>`Topology/ConstantSubsheafPositivePresentation`<br>`Topology/ConstantSubsheafQuotientSection` |
-| P10 | 4 | 8 | `Topology/FiniteClosedCoverCohomologyVanishing`<br>`Topology/TopologicalFilteredCohomology`<br>`WeilSheaf/Native/NativeMapModLaxTensor`<br>`WeilSheaf/Real` |
+| P01 | 4 | 1759 | `Algebra/Homology/IndFiniteFree/IndFiniteFreeScalarModel`<br>`Algebra/Homology/KFlatTelescopeClosure`<br>`Algebra/Homology/SmoothPurity/NormalizedLeftExtension`<br>`AlgebraicGeometry/AbelianReplacementSectionHomotopies` |
+| P02 | 4 | 27 | `AlgebraicGeometry/AffineDerivedSectionsTruncatedBottom`<br>`AlgebraicGeometry/AlternatingCechSheafConstruction`<br>`AlgebraicGeometry/Boundary/BoundaryDerivationAlgebraicData`<br>`AlgebraicGeometry/ClosedImmersionFixedDegreeVanishing` |
+| P03 | 4 | 423 | `AlgebraicGeometry/CoefficientLocallyConstantCounit`<br>`AlgebraicGeometry/CondensedQbarLfpMatrixRefinement`<br>`AlgebraicGeometry/DerivedDirectImageOpenRestriction`<br>`AlgebraicGeometry/DerivedOpenRestrictionMaps` |
+| P04 | 4 | 18 | `AlgebraicGeometry/DerivedStructureEvaluationOne`<br>`AlgebraicGeometry/DivisibleExtensionDerivedReduction`<br>`AlgebraicGeometry/Finite/Quotient/FiniteQuotientPreviousLocalComplexesChartHomology`<br>`AlgebraicGeometry/GlobalHomShiftedHypercohomology` |
+| P05 | 4 | 37 | `AlgebraicGeometry/GradedCohomologyModuleStructure`<br>`AlgebraicGeometry/InjectiveAlternatingCechRowAugmentation`<br>`AlgebraicGeometry/ModuleFinitePresentationExtension`<br>`AlgebraicGeometry/ModuleFiniteTypeApproximation` |
+| P06 | 4 | 12 | `AlgebraicGeometry/OpenDerivedRestrictionComparison`<br>`AlgebraicGeometry/OrderedCechModuleProjectionHomotopy`<br>`AlgebraicGeometry/PrincipalOpenCechSubsetInsertionAugmentation`<br>`AlgebraicGeometry/ProEtale/Module/ProEtaleModuleCohomologyCoproducts` |
+| P07 | 4 | 115 | `AlgebraicGeometry/PushforwardInjectivesSectionsQuasiIso`<br>`AlgebraicGeometry/QCohAcyclicDerivedSectionsComparisonSheafification`<br>`AlgebraicGeometry/QcqsCohomologyDirectSum`<br>`CategoryTheory/PrincipalQuotientCompletion/PrincipalQuotientRoosDerived` |
+| P08 | 4 | 7 | `SixFunctors/IntegralHom/Reduction/ReductionTensorResolutionComparison`<br>`SixFunctors/ProEtale/ModuleObject/Derived/CondensedOrdinaryCompactCohomology`<br>`SixFunctors/ProEtale/ModuleObject/Derived/WeaklyEtaleProjection`<br>`SixFunctors/Supporting/StrictDvrCoefficientSequence` |
+| P09 | 4 | 167 | `Topology/CohomologyReductionConstantSubsheaves`<br>`Topology/ConstantSubsheafUnboundedNormalization`<br>`Topology/RingedSpaceRGammaDerivedLimit`<br>`WeilSheaf/CondensedModelFiniteLevel` |
 
-P06 has the most dependents (`CategoryTheory/RingedSiteKInjectiveResolutions`, about 13k, and
-`CategoryTheory/Sites/RGammaDerivedLimit`, about 8.8k), followed by P01
-(`AlternatingCechSortingBoundaryTransport`, about 10k), P03 (`ModuleFiniteTypeAffineUnion`, about 10k)
-and P09/P10 (`Topology/`, about 9k each). These unblock most of the pool.
+P01 contains the most blocked modules (1759), followed by P03 (423) and P09 (167).
 
 ### Heartbeat items
 
 These currently fail with a heartbeat timeout under the default limit. Speed them up; do not raise
 `maxHeartbeats`.
 
-- P01 `Algebra/Homology/DerivedCategory/PerfectTower.lean`
-- P03 `AlgebraicGeometry/ModuleFinitePresentationAffineReplacement.lean`
-- P03 `AlgebraicGeometry/ModuleFiniteTypeAffineUnion.lean`
-- P04 `AlgebraicGeometry/RHomSupportedQuasiCoherentPseudoPartBound.lean`
-- P05 `AlgebraicGeometry/StrictPerfectTensorLocalComparison.lean`
+- P05 `AlgebraicGeometry/ModuleFinitePresentationExtension.lean`
+- P06 `AlgebraicGeometry/OpenDerivedRestrictionComparison.lean`
+- P06 `AlgebraicGeometry/PrincipalOpenCechSubsetInsertionAugmentation.lean`
 
 ### Memory
 
@@ -129,7 +121,27 @@ On a 16 GB machine, the first three get OOM-killed when they run in parallel wit
 
 ### Warnings
 
-CI builds with `--wfail`. The deprecation and linter warnings in modules that build are fixed: new
-linters flag unused section variables, `all_goals`/`try` that only ever see one goal, and unused simp
-arguments. A few warnings remain in failing files and go away with their fixes. Each package owns the
-warnings in its own files.
+CI builds with `--wfail`. The deprecation and linter warnings in the modules that built up to build 7
+are fixed. Build 8 compiled about 1000 more modules, and these files now print warnings (mostly unused
+section variables, unused simp arguments and `all_goals`/`try` lints). They build, so they are in no
+package; whoever finishes last should clean them up:
+
+- `AlgebraicGeometry/ComponentDerivedSquare/ComponentOrdinaryAbelianSquare.lean`
+- `AlgebraicGeometry/ContinuousIntegralCoefficientData.lean`
+- `AlgebraicGeometry/Finite/Quotient/FiniteQuotientPreviousLocalComplexesChartHomology.lean`
+- `AlgebraicGeometry/IntegralMatrixEntryProperties.lean`
+- `AlgebraicGeometry/IntegralScalarContractive.lean`
+- `AlgebraicGeometry/ModuleFinitePresentationExtension.lean`
+- `AlgebraicGeometry/PrincipalOpenCechSubsetInsertionAugmentation.lean`
+- `AlgebraicGeometry/PrincipalReductionConeCalculus.lean`
+- `CategoryTheory/Constant/ConstantDerivedNormalizationUniversalSupplement.lean`
+- `CategoryTheory/DerivedCategory/LeftDerivedFunctor/LeftProjectionMorphism.lean`
+- `ProperBaseChange/NormalizedScalar/NormalizedCoefficientModel.lean`
+- `SixFunctors/ProEtale/Adic/LisseRankCriterion.lean`
+- `SixFunctors/ProEtale/ModuleObject/Derived/CondensedOrdinaryCompactCohomology.lean`
+- `SixFunctors/Supporting/StrictDvrCoefficientSequence.lean`
+- `Topology/CohomologyReductionConstantSubsheaves.lean`
+- `Topology/ConstantSubsheafUnboundedNormalization.lean`
+- `WeilSheaf/TateFrobeniusCokernel.lean`
+- `WeilSheaf/TateFrobeniusPullback.lean`
+- `WeilSheaf/TateFrobeniusPullbackNaturality.lean`
