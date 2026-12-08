@@ -803,6 +803,24 @@ theorem boundedBelowTowers_compactSupport (b : SpTowerShriek.Base l E)
   exact ⟨m', DerivedCategory.TStructure.t.isGE_of_iso
     ((realization l E b Y (q.abelian Y)).counitIso.app _).symm m'⟩
 
+/-- Level `n` of compact support on towers is compact support with coefficients
+`O_E/ℓ^{n+1}`. -/
+noncomputable def compactSupportLevelIso (b : SpTowerShriek.Base l E)
+    (o : SpTowerShriek.Operations l E b) (q : Coordinates l E b) {X Y : Scheme.{u}}
+    {f : X ⟶ Y} (c : Compactification f) (n : ℕ) :
+    F l E b o q c ⋙ spDerivedCoefficientEvaluation l E Y (q.abelian Y) n ≅
+      spDerivedCoefficientEvaluation l E X (q.abelian X) n ⋙
+        reductionCompactSupport (SpTowerShriek.R l E n) c.i c.g :=
+  Functor.isoWhiskerLeft (F l E b o q c) (levelComparison l E b q Y n).symm ≪≫
+    Functor.isoWhiskerLeft ((realization l E b X (q.abelian X)).functor ⋙
+      SpTowerShriek.F l E b o c)
+        (Functor.isoWhiskerRight (realization l E b Y (q.abelian Y)).counitIso
+          (SpTowerShriek.Ev l E Y n) ≪≫ Functor.leftUnitor _) ≪≫
+    Functor.isoWhiskerLeft (realization l E b X (q.abelian X)).functor
+      (SpTowerShriek.Fcomparison l E b o c n) ≪≫
+    Functor.isoWhiskerRight (levelComparison l E b q X n)
+      (reductionCompactSupport (SpTowerShriek.R l E n) c.i c.g)
+
 /-- **Levels of the unit and counit for the projective line on towers.** Let `S` be a separated
 scheme of finite type over a field `k` in which `ℓ` is invertible, and let `q : P ⟶ S` be the
 projective line over `S`. There are a functor `G` from towers on `S` to towers on `P` preserving
@@ -837,15 +855,6 @@ theorem exists_levelAdjunction_projectiveLine (k : Type u) [Field k] [NeZero (l 
           proEtaleDerivedCategory ℙ(Option (ULift.{u} (Fin 1)); S) (SpTowerShriek.R l E n))
         (adj : reductionCompactSupport (SpTowerShriek.R l E n)
           (𝟙 ℙ(Option (ULift.{u} (Fin 1)); S)) (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) ⊣ G')
-        (φ : F l E b o q
-            (⟨ℙ(Option (ULift.{u} (Fin 1)); S), ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S,
-              𝟙 _, rfl, inferInstance, inferInstance⟩ :
-              Compactification (𝟙 _ ≫ ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)) ⋙
-            spDerivedCoefficientEvaluation l E S (q.abelian S) n ≅
-          spDerivedCoefficientEvaluation l E ℙ(Option (ULift.{u} (Fin 1)); S)
-            (q.abelian ℙ(Option (ULift.{u} (Fin 1)); S)) n ⋙
-            reductionCompactSupport (SpTowerShriek.R l E n)
-              (𝟙 ℙ(Option (ULift.{u} (Fin 1)); S)) (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S))
         (ψ : G ⋙ spDerivedCoefficientEvaluation l E ℙ(Option (ULift.{u} (Fin 1)); S)
             (q.abelian ℙ(Option (ULift.{u} (Fin 1)); S)) n ≅
           spDerivedCoefficientEvaluation l E S (q.abelian S) n ⋙ G'),
@@ -855,13 +864,20 @@ theorem exists_levelAdjunction_projectiveLine (k : Type u) [Field k] [NeZero (l 
             (q.abelian ℙ(Option (ULift.{u} (Fin 1)); S)) M),
           (spDerivedCoefficientEvaluation l E ℙ(Option (ULift.{u} (Fin 1)); S)
             (q.abelian ℙ(Option (ULift.{u} (Fin 1)); S)) n).map (η.app ⟨M, hM⟩) ≫
-            ψ.hom.app _ ≫ G'.map (φ.hom.app M) =
+            ψ.hom.app _ ≫ G'.map ((compactSupportLevelIso l E b o q
+              (⟨ℙ(Option (ULift.{u} (Fin 1)); S), ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S,
+                𝟙 _, rfl, inferInstance, inferInstance⟩ :
+                Compactification (𝟙 _ ≫ ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)) n).hom.app M) =
           adj.unit.app _) ∧
         ∀ (K : spDerivedCoefficientTowers l E S (q.abelian S))
           (hK : boundedBelowTowers l E b q S K),
           (reductionCompactSupport (SpTowerShriek.R l E n)
             (𝟙 ℙ(Option (ULift.{u} (Fin 1)); S)) (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)).map
-              (ψ.inv.app K) ≫ φ.inv.app (G.obj K) ≫
+              (ψ.inv.app K) ≫ (compactSupportLevelIso l E b o q
+              (⟨ℙ(Option (ULift.{u} (Fin 1)); S), ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S,
+                𝟙 _, rfl, inferInstance, inferInstance⟩ :
+                Compactification (𝟙 _ ≫ ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)) n).inv.app
+                (G.obj K) ≫
             (spDerivedCoefficientEvaluation l E S (q.abelian S) n).map (ε.app ⟨K, hK⟩) =
           adj.counit.app _ := by
   sorry
@@ -914,12 +930,12 @@ theorem exists_unit_counit_projectiveLine (k : Type u) [Field k] [NeZero (l : k)
             ε.app ⟨_, boundedBelowTowers_compactSupport l E b o x hL q _ hM⟩)) := by
   obtain ⟨G, η, ε, hG, h⟩ := exists_levelAdjunction_projectiveLine l E k b o x hL q S
   refine ⟨G, η, ε, hG, fun K hK n ↦ ?_, fun M hM n ↦ ?_⟩
-  · obtain ⟨G', adj, φ, ψ, hη, hε⟩ := h n
-    rw [Adjunction.map_comp_map_eq_id_of_unit_counit adj φ ψ _ _ (hη _ (hG K hK))
+  · obtain ⟨G', adj, ψ, hη, hε⟩ := h n
+    rw [Adjunction.map_comp_map_eq_id_of_unit_counit adj _ ψ _ _ (hη _ (hG K hK))
       (hε K (boundedBelowTowers_of_constructible l E b q hK))]
     exact IsIso.id _
-  · obtain ⟨G', adj, φ, ψ, hη, hε⟩ := h n
-    rw [Adjunction.map_map_comp_eq_id_of_unit_counit adj φ ψ _ _ (hη M hM)
+  · obtain ⟨G', adj, ψ, hη, hε⟩ := h n
+    rw [Adjunction.map_map_comp_eq_id_of_unit_counit adj _ ψ _ _ (hη M hM)
       (hε _ (boundedBelowTowers_compactSupport l E b o x hL q _ hM))]
     exact IsIso.id _
 
