@@ -82,11 +82,10 @@ For a quasi-compact open immersion `j` this applies to `j_! ⊣ j^*`
 (`hasRepresentingPair_openImmersion`).
 
 * `hasRepresentingPair_of_etale`: the pair `(e^* K, ε)`, where `e^* K` is constructible
-  (`spConstructibleTorTowers_pullback`). Two inputs remain open. The first is the étale
-  extension `e_{!,•} ⊣ e^*` on towers (`isRightAdjoint_etalePullback`): restriction along
-  `e` is restriction to a slice of the pro-étale site, whose extension by zero is exact on
-  strict systems, so it derives termwise (`Adjunction.mapDerivedCategoryAdjunction`). The
-  second is `Re_{!,•} ≅ e_{!,•}` on constructible towers (`nonempty_compactSupport_iso_of_etale`):
+  (`spConstructibleTorTowers_pullback`), and the counit of the étale extension
+  `e_{!,•} ⊣ e^*` on towers (`isRightAdjoint_etalePullback`, proved in
+  `CoefficientTowerEtaleExtension`). One input remains open:
+  `Re_{!,•} ≅ e_{!,•}` on constructible towers (`nonempty_compactSupport_iso_of_etale`):
   write `e = g ∘ i`; the graph `X ⟶ X ×_Y Z` of `i` is an open and closed immersion, so
   `g^* e_! M ≅ e'_! g'^* M` (étale base change) splits off `i_! M`, and the transpose of the
   projection is a map `e_! M ⟶ Rg_* i_! M` whose levels are the finite isomorphisms
