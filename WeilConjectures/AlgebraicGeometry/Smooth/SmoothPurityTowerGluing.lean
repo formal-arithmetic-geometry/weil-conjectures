@@ -109,7 +109,7 @@ For a quasi-compact open immersion `j` this applies to `j_! ⊣ j^*`
   (`HasRepresentingPair.of_isIso_comp`): if `α = G ε ∘ η_G` and `β = ε_F ∘ F η` are invertible,
   then `β ↦ ε ∘ F β` has inverse `γ ↦ G (β⁻¹ ≫ γ) ∘ η` up to `α`. Invertibility is checked level
   by level (`spDerivedCoefficientEvaluation_isIso_iff`). The input that remains open is
-  `exists_unit_counit_projectiveLine`, over an affine base: `G = q^*(-)(1)[2]`, with `ε` the
+  `exists_unit_counit_projectiveLine_of_isAffine`: `G = q^*(-)(1)[2]`, with `ε` the
   trace and `η` built from the diagonal class of `ℙ¹_S`. The intended construction: since the
   Kummer sequence is exact in towers, the trace of `ℙ¹_S` and the diagonal class are single
   morphisms of towers, and at each level `η` and `ε` should be the unit and counit of the finite
@@ -807,13 +807,13 @@ theorem boundedBelowTowers_compactSupport (b : SpTowerShriek.Base l E)
   exact ⟨m', DerivedCategory.TStructure.t.isGE_of_iso
     ((realization l E b Y (q.abelian Y)).counitIso.app _).symm m'⟩
 
-/-- **Unit and counit for the projective line on towers.** Let `S` be an affine separated scheme
-of finite type over a field `k` in which `ℓ` is invertible, and let `q : P ⟶ S` be the projective
-line over `S`. There are a functor `G` from towers on `S` to towers on `P` preserving
-constructibility (namely `q^*(-)(1)[2]`), a unit `M ⟶ G (Rq_{*,•} M)` on constructible towers
-and a counit `Rq_{*,•} (G K) ⟶ K` on bounded below towers (the trace), whose triangle composites
-at constructible towers are isomorphisms at every level. -/
-theorem exists_unit_counit_projectiveLine (k : Type u) [Field k] [NeZero (l : k)]
+/-- **Unit and counit for the projective line on towers over an affine base.** Let `S` be an
+affine separated scheme of finite type over a field `k` in which `ℓ` is invertible, and let
+`q : P ⟶ S` be the projective line over `S`. There are a functor `G` from towers on `S` to towers
+on `P` preserving constructibility (namely `q^*(-)(1)[2]`), a unit `M ⟶ G (Rq_{*,•} M)` on
+constructible towers and a counit `Rq_{*,•} (G K) ⟶ K` on bounded below towers (the trace),
+whose triangle composites at constructible towers are isomorphisms at every level. -/
+theorem exists_unit_counit_projectiveLine_of_isAffine (k : Type u) [Field k] [NeZero (l : k)]
     (b : SpTowerShriek.Base l E) (o : SpTowerShriek.Operations l E b)
     (x : SpTowerShriek.OpenExchange l E b o) (hL : SpTowerShriek.Laws l E b o x)
     (q : Coordinates l E b) (S : Scheme.{u})
@@ -894,7 +894,7 @@ theorem hasRepresentingPair_projectiveLine_of_isAffine (k : Type u) [Field k] [N
     (hK : spConstructibleTorTowers l E S (q.abelian S) K) :
     HasRepresentingPair l E b o q (𝟙 ℙ(Option (ULift.{u} (Fin 1)); S))
       (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) K := by
-  obtain ⟨G, η, ε, hG, hα, hβ⟩ := exists_unit_counit_projectiveLine l E k b o x hL q S
+  obtain ⟨G, η, ε, hG, hα, hβ⟩ := exists_unit_counit_projectiveLine_of_isAffine l E k b o x hL q S
   exact HasRepresentingPair.of_isIso_comp l E G η ε
     (fun _ hM ↦ boundedBelowTowers_compactSupport l E b o x hL q _ hM)
     (boundedBelowTowers_of_constructible l E b q hK) (hG K hK)
