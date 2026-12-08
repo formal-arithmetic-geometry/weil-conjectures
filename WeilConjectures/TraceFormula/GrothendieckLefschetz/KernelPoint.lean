@@ -5,6 +5,7 @@ Authors: Claude
 -/
 module
 
+public import WeilConjectures.Tactic.ExactModProofs
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PushforwardComp
 
 /-!
@@ -60,6 +61,31 @@ lemma sectionPushforward_comp_map_comp {U : C₂ ⥤ C₁} {L : C₁ ⥤ C₂} (
   simp only [sectionPushforward, sectionIntegral, homEquiv_counit, Functor.map_comp,
     Category.assoc, reassoc_of% h₁, h₂, reassoc_of% hI]
 
+/-- **Composition of traces**: for identifications `I : S ≅ L` of left adjoints with right
+adjoints `L`, compatible with the composition isomorphisms, and isomorphisms `d` of the dualizing
+objects compatible with the counits, the trace of `f` followed by the trace of `g` is the trace of
+the composite. -/
+lemma map_trace_comp_trace {C₃ : Type*} [Category C₃] {fL : C₁ ⥤ C₂} {fS : C₁ ⥤ C₂}
+    {fR : C₂ ⥤ C₁} (bf : fS ⊣ fR) (If : fS ≅ fL) {gL : C₂ ⥤ C₃} {gS : C₂ ⥤ C₃}
+    {gR : C₃ ⥤ C₂} (bg : gS ⊣ gR) (Ig : gS ≅ gL) {FL : C₁ ⥤ C₃} {FS : C₁ ⥤ C₃}
+    {FR : C₃ ⥤ C₁} (bF : FS ⊣ FR) (IF : FS ≅ FL) (cS : fL ⋙ gL ≅ FL) (cL : FS ≅ fS ⋙ gS)
+    (hI : ∀ K, cL.hom.app K ≫ Ig.hom.app (fS.obj K) ≫ gL.map (If.hom.app K) =
+      IF.hom.app K ≫ cS.inv.app K)
+    {ω₁ : C₁} {ω₂ : C₂} {ω₃ : C₃} (df : fR.obj ω₂ ≅ ω₁) (dg : gR.obj ω₃ ≅ ω₂)
+    (dF : FR.obj ω₃ ≅ ω₁)
+    (hd : cL.hom.app ω₁ ≫ gS.map (fS.map df.inv ≫ bf.counit.app ω₂) ≫ gS.map dg.inv ≫
+      bg.counit.app ω₃ = FS.map dF.inv ≫ bF.counit.app ω₃) :
+    gL.map (If.inv.app ω₁ ≫ fS.map df.inv ≫ bf.counit.app ω₂) ≫ Ig.inv.app ω₂ ≫
+        gS.map dg.inv ≫ bg.counit.app ω₃ =
+      cS.hom.app ω₁ ≫ IF.inv.app ω₁ ≫ FS.map dF.inv ≫ bF.counit.app ω₃ := by
+  have hI' : gL.map (If.inv.app ω₁) ≫ Ig.inv.app (fS.obj ω₁) =
+      cS.hom.app ω₁ ≫ IF.inv.app ω₁ ≫ cL.hom.app ω₁ := by
+    rw [← cancel_epi (cS.inv.app ω₁), Iso.inv_hom_id_app_assoc, ← cancel_epi (IF.hom.app ω₁),
+      Iso.hom_inv_id_app_assoc, ← reassoc_of% (hI ω₁), ← gL.map_comp_assoc, Iso.hom_inv_id_app,
+      Functor.map_id, Category.id_comp, Iso.hom_inv_id_app, Category.comp_id]
+  have hn := Ig.inv.naturality (fS.map df.inv ≫ bf.counit.app ω₂)
+  rw [Functor.map_comp, Category.assoc, reassoc_of% hn, reassoc_of% hI', ← hd]
+
 end CategoryTheory.Adjunction
 
 namespace AlgebraicGeometry.Etale
@@ -86,6 +112,46 @@ lemma pushforward_comp_eqToHom_eq {aF : F ⟶ S} {aB : B ⟶ S} [IsProper aF] [I
     Category.assoc]
 
 end BorelMooreSection
+
+variable (Λ) in
+/-- **Composition of traces**: for proper `f : X ⟶ Y` and `g : Y ⟶ Z` over `S` with
+`f ≫ g = h`, the trace `Rg_* Rf_* ω_X ⟶ Rg_* ω_Y ⟶ ω_Z` is
+`Rg_* Rf_* ω_X ≅ Rh_* ω_X ⟶ ω_Z`. -/
+theorem map_dualizingComplexTrace_comp_dualizingComplexTrace {X Y Z S : Scheme.{u}} (f : X ⟶ Y)
+    (g : Y ⟶ Z) (h : X ⟶ Z) [IsProper f] [IsProper g] [IsProper h] (e : f ≫ g = h)
+    {aZ : Z ⟶ S} {aY : Y ⟶ S} {aX : X ⟶ S} [IsProper aZ] [IsProper aY] [IsProper aX]
+    (hg : g ≫ aZ = aY) (hf : f ≫ aY = aX) (hh : h ≫ aZ = aX) :
+    (R((g)_*[ModuleCat.{u + 1} Λ])).map (dualizingComplexTrace Λ f aY hf) ≫
+        dualizingComplexTrace Λ g aZ hg =
+      (rightDerivedLowerStarCompIsoOfComp (ModuleCat.{u + 1} Λ) f g h e).hom.app _ ≫
+        dualizingComplexTrace Λ h aZ hh := by
+  subst hg hf
+  rw [dualizingComplexTrace, dualizingComplexTrace, dualizingComplexTrace]
+  simp only [eqToHom_refl, CategoryTheory.Functor.map_id, Category.id_comp]
+  subst e
+  have key := Adjunction.map_trace_comp_trace (rightDerivedUpperShriekAdjunction Λ f)
+    (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) f)
+    (rightDerivedUpperShriekAdjunction Λ g)
+    (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) g)
+    (rightDerivedUpperShriekAdjunction Λ (f ≫ g))
+    (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) (f ≫ g))
+    (rightDerivedLowerStarCompIsoOfComp (ModuleCat.{u + 1} Λ) f g (f ≫ g) rfl)
+    (rightDerivedLowerShriekCompIso Λ f g)
+    (fun K ↦ rightDerivedLowerShriekCompIso_hom_app_comp_isoRightDerivedLowerStar Λ f g K)
+    (rightDerivedUpperShriekDualizingComplexIso Λ f (g ≫ aZ)
+      (rightDerivedLowerShriekCompIso Λ f (g ≫ aZ)))
+    (rightDerivedUpperShriekDualizingComplexIso Λ g aZ (rightDerivedLowerShriekCompIso Λ g aZ))
+    (rightDerivedUpperShriekDualizingComplexIso Λ (f ≫ g) aZ
+        (rightDerivedLowerShriekCompIso Λ (f ≫ g) aZ) ≪≫
+      eqToIso (dualizingComplex_eq_of_eq Λ (Category.assoc f g aZ)))
+    (lowerShriekComp_dualizingComplexComp_counit_aux _ _ _ _ _ _ _ (by
+      rw [rightDerivedUpperShriekDualizingComplexIso_assoc]
+      simp))
+  simp only [Iso.trans_inv, eqToIso.inv, Functor.map_comp, Category.assoc] at key
+  rw [← (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ)
+    (f ≫ g)).inv.naturality_assoc] at key
+  simp only [Functor.map_comp, Category.assoc]
+  exact_mod_proofs key
 
 namespace CohomologicalCorrespondence
 

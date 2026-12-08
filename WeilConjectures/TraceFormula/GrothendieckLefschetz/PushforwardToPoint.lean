@@ -111,7 +111,37 @@ noncomputable def kunnethPushforwardMap :
     kunnethMapOfSquares (ModuleCat.{u + 1} Λ) (prodMapStructure a) (pullback.fst a a)
       (pullback.snd a a) (pullback.fst _ _) (pullback.snd _ _) a a (by simp) (by simp) K _
 
+omit [IsProper a] in
+/-- The diagonal of `X` followed by `a × a` is `a` followed by the diagonal of `s`. -/
+lemma diagonal_comp_prodMapStructure :
+    pullback.diagonal a ≫ prodMapStructure a = a ≫ pullback.diagonal (𝟙 (Spec (.of Ω))) := by
+  ext <;> simp [-pullback.fst_comp_eq_toBase, -pullback.snd_comp_eq_toBase]
+
+variable (a) in
+/-- The comparison `R(a × a)_* RΔ_{X*} ≅ RΔ_{s*} Ra_*` of direct images through
+`Δ_X ≫ (a × a) = a ≫ Δ_s`. -/
+noncomputable def diagonalLowerStarIso :
+    R((pullback.diagonal a)_*[ModuleCat.{u + 1} Λ]) ⋙
+        R((prodMapStructure a)_*[ModuleCat.{u + 1} Λ]) ≅
+      R((a)_*[ModuleCat.{u + 1} Λ]) ⋙
+        R((pullback.diagonal (𝟙 (Spec (.of Ω))))_*[ModuleCat.{u + 1} Λ]) :=
+  rightDerivedLowerStarCompIsoOfComp (ModuleCat.{u + 1} Λ) _ _ _ diagonal_comp_prodMapStructure ≪≫
+    (rightDerivedLowerStarCompIsoOfComp (ModuleCat.{u + 1} Λ) _ _ _ rfl).symm
+
 variable [HasInvertibleExponent Λ (Spec (.of Ω))]
+
+/-- **Evaluation, pushed forward to the point**: the evaluation kernel of `Ra_! K` is the Künneth
+map to the point followed by the pushforward along `a × a` of the evaluation kernel `e_K` and the
+trace `τ_a : Ra_* ω_X ⟶ ω_s`, read through `R(a × a)_* RΔ_{X*} ≅ RΔ_{s*} Ra_*`. -/
+theorem kunnethPushforwardMap_comp_map_evaluationKernel_comp_trace
+    (hK : constructibleFiniteTor (ModuleCat.{u + 1} Λ) X K) :
+    kunnethPushforwardMap a K ≫
+        (R((prodMapStructure a)_*[ModuleCat.{u + 1} Λ])).map (evaluationKernel a K) ≫
+        (diagonalLowerStarIso a).hom.app _ ≫
+        (R((pullback.diagonal (𝟙 (Spec (.of Ω))))_*[ModuleCat.{u + 1} Λ])).map
+          (dualizingComplexTrace Λ a (𝟙 _) (Category.comp_id a)) =
+      evaluationKernel (𝟙 _) ((R(a)_![ModuleCat.{u + 1} Λ]).obj K) := by
+  sorry
 
 /-- **Maps into the external product, pushed forward to the point**: the pushforward along
 `a × a : X ×_s X ⟶ s ×_s s` of the kernel point `θ_c(u) : Λ_P ⟶ K ⊠ 𝔻_X K` is the kernel point
@@ -139,7 +169,19 @@ theorem kunnethPushforwardMap_comp_map_evaluationKernel
         dualizingComplexTrace Λ (prodMapStructure a) (structureMorphismProduct (𝟙 _))
           structureMorphismProduct_eq_prodMapStructure_comp.symm =
       evaluationKernel (𝟙 _) ((R(a)_![ModuleCat.{u + 1} Λ]).obj K) ≫ diagonalTrace (𝟙 _) := by
-  sorry
+  have h₁ := map_dualizingComplexTrace_comp_dualizingComplexTrace Λ (pullback.diagonal a)
+    (prodMapStructure a) _ diagonal_comp_prodMapStructure
+    structureMorphismProduct_eq_prodMapStructure_comp.symm
+    (diagonal_comp_structureMorphismProduct (a := a))
+    (by rw [Category.assoc, diagonal_comp_structureMorphismProduct, Category.comp_id])
+  have h₂ := map_dualizingComplexTrace_comp_dualizingComplexTrace Λ a
+    (pullback.diagonal (𝟙 (Spec (.of Ω)))) _ rfl
+    (diagonal_comp_structureMorphismProduct (a := 𝟙 (Spec (.of Ω)))) (Category.comp_id a)
+    (by rw [Category.assoc, diagonal_comp_structureMorphismProduct, Category.comp_id])
+  rw [← kunnethPushforwardMap_comp_map_evaluationKernel_comp_trace hK]
+  simp only [Functor.map_comp, Category.assoc, diagonalTrace, diagonalLowerStarIso, Iso.trans_hom,
+    Iso.symm_hom, NatTrans.comp_app]
+  rw [h₁, h₂, Iso.inv_hom_id_app_assoc]
 
 /-- The pushforward along `a × a : X ×_s X ⟶ s ×_s s` of the kernel section of `c` is the kernel
 section of the pushforward of `c` to the point. -/
