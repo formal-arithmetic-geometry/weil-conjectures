@@ -80,7 +80,7 @@ theorem mixedAffineChart_sectionsComplexUnit_isIso (S : Scheme.{u}) [IsAffine S]
           (((T ⋙ E).mapHomologicalComplex (.up ℤ)).obj P))) := by
     exact (NatTrans.isIso_app_iff_of_iso _
       ((HomotopyCategory.quotient _ (.up ℤ)).mapIso hcomp.symm)).mpr hchart
-  dsimp [mixedSectionsComplexUnit]
+  rw [mixedSectionsComplexUnit]
   infer_instance
 
 end AlgebraicGeometry
