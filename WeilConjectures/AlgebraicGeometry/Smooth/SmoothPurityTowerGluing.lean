@@ -104,19 +104,23 @@ For a quasi-compact open immersion `j` this applies to `j_! ⊣ j^*`
   `η` and a counit `ε` whose triangle composites are invertible give representing pairs
   (`HasRepresentingPair.of_isIso_comp`): if `α = G ε ∘ η_G` and `β = ε_F ∘ F η` are invertible,
   then `β ↦ ε ∘ F β` has inverse `γ ↦ G (β⁻¹ ≫ γ) ∘ η` up to `α`. Invertibility is checked level
-  by level (`spDerivedCoefficientEvaluation_isIso_iff`): if at level `n` the unit and counit are
-  those of a finite adjunction `Rq_* ⊣ G_n`, read through `compactSupportLevelIso` and an
-  identification of `G` with `G_n`, the triangle composites are identities at that level
+  by level (`spDerivedCoefficientEvaluation_isIso_iff`). Levels of constructible towers are
+  constructible of finite Tor dimension (`levelwiseConstructibleTowers`). If at level `n` the
+  unit and counit are those of a finite adjunction `Rq_* ⊣ G_n` between such objects, read
+  through `compactSupportRestrictionLevelIso` and an identification of `G` with `G_n`, the
+  triangle composites are identities at that level
   (`CategoryTheory.Adjunction.map_comp_map_eq_id_of_unit_counit`). Two inputs remain open:
-  finite duality `isLeftAdjoint_reductionCompactSupport_projectiveLine` (the finite `Rq_*` is a
-  left adjoint), and `exists_levelAdjunction_projectiveLine`: `G = q^*(-)(1)[2]`, with `ε` the
-  trace and `η` built from the diagonal class of `ℙ¹_S`, matching every finite adjunction.
-  Matching one adjunction suffices for all, as right adjoints are unique up to unique
-  isomorphism. The intended construction: since the Kummer sequence is exact in towers, the
-  trace of `ℙ¹_S` and the diagonal class are single morphisms of towers, and at each level `η`
-  and `ε` should be the unit and counit of the finite adjunction `Rq_* ⊣ q^*(-)(1)[2]`, which
-  exists on the étale site (`Etale.exists_projectiveLineAdjunction`) and has to be transported
-  to the pro-étale site.
+  finite duality `exists_isLeftAdjoint_finiteCompactSupportRestriction_projectiveLine` (the finite
+  `Rq_*` preserves constructible objects of finite Tor dimension and is a left adjoint on them),
+  and `exists_levelAdjunction_projectiveLine`: `G = q^*(-)(1)[2]`, with `ε` the trace and `η`
+  built from the diagonal class of `ℙ¹_S`, matching every such finite adjunction. Matching one
+  adjunction suffices for all, as right adjoints are unique up to unique isomorphism. The
+  adjunction is only asked for on constructible objects: on the unbounded pro-étale derived
+  category a proper direct image need not preserve coproducts. The intended construction: since
+  the Kummer sequence is exact in towers, the trace of `ℙ¹_S` and the diagonal class are single
+  morphisms of towers, and at each level `η` and `ε` should be the unit and counit of the finite
+  adjunction `Rq_* ⊣ q^*(-)(1)[2]`, which exists on the étale site
+  (`Etale.exists_projectiveLineAdjunction`) and has to be transported to the pro-étale site.
 
 The finite cover by charts is glued by induction on nonempty finite sets of points, which avoids
 the empty union; bounded below towers on the empty scheme are zero (`isZero_of_isEmpty`).
@@ -827,26 +831,105 @@ noncomputable def compactSupportLevelIso (b : SpTowerShriek.Base l E)
     Functor.isoWhiskerRight (levelComparison l E b q X n)
       (reductionCompactSupport (SpTowerShriek.R l E n) c.i c.g)
 
+/-- Towers all of whose levels are constructible of finite Tor dimension. -/
+def levelwiseConstructibleTowers (b : SpTowerShriek.Base l E) (q : Coordinates l E b)
+    (T : Scheme.{u}) : ObjectProperty (spDerivedCoefficientTowers l E T (q.abelian T)) :=
+  fun M ↦ ∀ n : ℕ, spFiniteConstructibleTor T (SpTowerShriek.R l E n)
+    ((spDerivedCoefficientEvaluation l E T (q.abelian T) n).obj M)
+
+/-- Level `n` evaluation of levelwise constructible towers. -/
+noncomputable abbrev levelwiseEvaluation (b : SpTowerShriek.Base l E) (q : Coordinates l E b)
+    (T : Scheme.{u}) (n : ℕ) :
+    (levelwiseConstructibleTowers l E b q T).FullSubcategory ⥤
+      (spFiniteConstructibleTor T (SpTowerShriek.R l E n)).FullSubcategory :=
+  ObjectProperty.lift _ ((levelwiseConstructibleTowers l E b q T).ι ⋙
+    spDerivedCoefficientEvaluation l E T (q.abelian T) n) fun M ↦ M.property n
+
+/-- Compact support with coefficients `O_E/ℓ^{n+1}`, restricted to constructible objects of
+finite Tor dimension, given that it preserves them. -/
+noncomputable abbrev finiteCompactSupportRestriction {X Y : Scheme.{u}} {f : X ⟶ Y}
+    (c : Compactification f) (n : ℕ)
+    (hF : ∀ M, spFiniteConstructibleTor X (SpTowerShriek.R l E n) M →
+      spFiniteConstructibleTor Y (SpTowerShriek.R l E n)
+        ((reductionCompactSupport (SpTowerShriek.R l E n) c.i c.g).obj M)) :
+    (spFiniteConstructibleTor X (SpTowerShriek.R l E n)).FullSubcategory ⥤
+      (spFiniteConstructibleTor Y (SpTowerShriek.R l E n)).FullSubcategory :=
+  ObjectProperty.lift _ ((spFiniteConstructibleTor X (SpTowerShriek.R l E n)).ι ⋙
+    reductionCompactSupport (SpTowerShriek.R l E n) c.i c.g) fun M ↦ hF _ M.property
+
+/-- If finite compact support preserves constructible objects of finite Tor dimension at every
+level, then compact support preserves levelwise constructible towers. -/
+theorem levelwiseConstructibleTowers_compactSupport (b : SpTowerShriek.Base l E)
+    (o : SpTowerShriek.Operations l E b) (q : Coordinates l E b) {X Y : Scheme.{u}}
+    {f : X ⟶ Y} (c : Compactification f)
+    (hF : ∀ (n : ℕ) (M), spFiniteConstructibleTor X (SpTowerShriek.R l E n) M →
+      spFiniteConstructibleTor Y (SpTowerShriek.R l E n)
+        ((reductionCompactSupport (SpTowerShriek.R l E n) c.i c.g).obj M))
+    {M : spDerivedCoefficientTowers l E X (q.abelian X)}
+    (hM : levelwiseConstructibleTowers l E b q X M) :
+    levelwiseConstructibleTowers l E b q Y ((F l E b o q c).obj M) :=
+  fun n ↦ spFiniteConstructibleTor_of_iso _ ((compactSupportLevelIso l E b o q c n).app M).symm
+    (hF n _ (hM n))
+
+/-- Compact support restricted to levelwise constructible towers. -/
+noncomputable abbrev compactSupportRestriction (b : SpTowerShriek.Base l E)
+    (o : SpTowerShriek.Operations l E b) (q : Coordinates l E b) {X Y : Scheme.{u}}
+    {f : X ⟶ Y} (c : Compactification f)
+    (hF : ∀ (n : ℕ) (M), spFiniteConstructibleTor X (SpTowerShriek.R l E n) M →
+      spFiniteConstructibleTor Y (SpTowerShriek.R l E n)
+        ((reductionCompactSupport (SpTowerShriek.R l E n) c.i c.g).obj M)) :
+    (levelwiseConstructibleTowers l E b q X).FullSubcategory ⥤
+      (levelwiseConstructibleTowers l E b q Y).FullSubcategory :=
+  ObjectProperty.lift _ ((levelwiseConstructibleTowers l E b q X).ι ⋙ F l E b o q c)
+    fun M ↦ levelwiseConstructibleTowers_compactSupport l E b o q c hF M.property
+
+/-- Level `n` of compact support restricted to levelwise constructible towers. -/
+noncomputable def compactSupportRestrictionLevelIso (b : SpTowerShriek.Base l E)
+    (o : SpTowerShriek.Operations l E b) (q : Coordinates l E b) {X Y : Scheme.{u}}
+    {f : X ⟶ Y} (c : Compactification f)
+    (hF : ∀ (n : ℕ) (M), spFiniteConstructibleTor X (SpTowerShriek.R l E n) M →
+      spFiniteConstructibleTor Y (SpTowerShriek.R l E n)
+        ((reductionCompactSupport (SpTowerShriek.R l E n) c.i c.g).obj M)) (n : ℕ) :
+    compactSupportRestriction l E b o q c hF ⋙ levelwiseEvaluation l E b q Y n ≅
+      levelwiseEvaluation l E b q X n ⋙ finiteCompactSupportRestriction l E c n (hF n) :=
+  NatIso.ofComponents (fun M ↦
+      (spFiniteConstructibleTor Y (SpTowerShriek.R l E n)).fullyFaithfulι.preimageIso
+      ((compactSupportLevelIso l E b o q c n).app M.obj)) fun {M M'} g ↦ by
+    apply (spFiniteConstructibleTor Y (SpTowerShriek.R l E n)).fullyFaithfulι.map_injective
+    simpa using (compactSupportLevelIso l E b o q c n).hom.naturality g.hom
+
+/-- The compactification `(𝟙, q)` of the projective line `q : P ⟶ S`. -/
+noncomputable abbrev projectiveLineCompactification (S : Scheme.{u}) :
+    Compactification (𝟙 ℙ(Option (ULift.{u} (Fin 1)); S) ≫ ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) :=
+  ⟨ℙ(Option (ULift.{u} (Fin 1)); S), ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S,
+    𝟙 _, rfl, inferInstance, inferInstance⟩
+
 /-- **Finite duality for the projective line.** Let `S` be a separated scheme of finite type
 over a field `k` in which `ℓ` is invertible, and let `q : P ⟶ S` be the projective line over
 `S`. With coefficients `O_E/ℓ^{n+1}`, the derived direct image `Rq_*` on pro-étale derived
-categories is a left adjoint. -/
-theorem isLeftAdjoint_reductionCompactSupport_projectiveLine (k : Type u) [Field k]
-    [NeZero (l : k)] (S : Scheme.{u})
+categories preserves constructible objects of finite Tor dimension, and is a left adjoint on
+them. -/
+theorem exists_isLeftAdjoint_finiteCompactSupportRestriction_projectiveLine (k : Type u)
+    [Field k] [NeZero (l : k)] (S : Scheme.{u})
     [S.Over (Spec (.of k))] [IsSeparated (S ↘ Spec (.of k))]
     [LocallyOfFiniteType (S ↘ Spec (.of k))] [QuasiCompact (S ↘ Spec (.of k))] (n : ℕ) :
-    (reductionCompactSupport (SpTowerShriek.R l E n) (𝟙 ℙ(Option (ULift.{u} (Fin 1)); S))
-      (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)).IsLeftAdjoint := by
+    ∃ hF : ∀ M, spFiniteConstructibleTor ℙ(Option (ULift.{u} (Fin 1)); S)
+        (SpTowerShriek.R l E n) M → spFiniteConstructibleTor S (SpTowerShriek.R l E n)
+          ((reductionCompactSupport (SpTowerShriek.R l E n)
+            (projectiveLineCompactification S).i (projectiveLineCompactification S).g).obj M),
+      (finiteCompactSupportRestriction l E (projectiveLineCompactification S) n
+        hF).IsLeftAdjoint := by
   sorry
 
 /-- **Levels of the unit and counit for the projective line on towers.** Let `S` be a separated
 scheme of finite type over a field `k` in which `ℓ` is invertible, and let `q : P ⟶ S` be the
 projective line over `S`. There are a functor `G` from towers on `S` to towers on `P` preserving
-constructibility (namely `q^*(-)(1)[2]`), a unit `M ⟶ G (Rq_{*,•} M)` on constructible towers
-and a counit `Rq_{*,•} (G K) ⟶ K` on bounded below towers (the trace) such that, for every
-level `n` and every adjunction `Rq_* ⊣ G_n` with coefficients `O_E/ℓ^{n+1}`, they are its unit
-and counit at level `n`, under `compactSupportLevelIso` and some identification of `G` with
-`G_n`. -/
+constructibility and levelwise constructibility (namely `q^*(-)(1)[2]`), a unit
+`M ⟶ G (Rq_{*,•} M)` on constructible towers and a counit `Rq_{*,•} (G K) ⟶ K` on bounded below
+towers (the trace) such that, for every level `n` and every adjunction `Rq_* ⊣ G_n` on
+constructible objects of finite Tor dimension with coefficients `O_E/ℓ^{n+1}`, they are its unit
+and counit at level `n`, under `compactSupportRestrictionLevelIso` and some identification of `G`
+with `G_n` on levelwise constructible towers. -/
 theorem exists_levelAdjunction_projectiveLine (k : Type u) [Field k] [NeZero (l : k)]
     (b : SpTowerShriek.Base l E) (o : SpTowerShriek.Operations l E b)
     (x : SpTowerShriek.OpenExchange l E b o) (hL : SpTowerShriek.Laws l E b o x)
@@ -857,47 +940,56 @@ theorem exists_levelAdjunction_projectiveLine (k : Type u) [Field k] [NeZero (l 
         spDerivedCoefficientTowers l E ℙ(Option (ULift.{u} (Fin 1)); S)
           (q.abelian ℙ(Option (ULift.{u} (Fin 1)); S)))
       (η : inclusion l E b q ℙ(Option (ULift.{u} (Fin 1)); S) ⟶
-        inclusion l E b q ℙ(Option (ULift.{u} (Fin 1)); S) ⋙ F l E b o q
-          (⟨ℙ(Option (ULift.{u} (Fin 1)); S), ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S,
-            𝟙 _, rfl, inferInstance, inferInstance⟩ :
-            Compactification (𝟙 _ ≫ ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)) ⋙ G)
-      (ε : (boundedBelowTowers l E b q S).ι ⋙ G ⋙ F l E b o q
-          (⟨ℙ(Option (ULift.{u} (Fin 1)); S), ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S,
-            𝟙 _, rfl, inferInstance, inferInstance⟩ :
-            Compactification (𝟙 _ ≫ ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)) ⟶
-        (boundedBelowTowers l E b q S).ι),
-      (∀ K : spDerivedCoefficientTowers l E S (q.abelian S),
+        inclusion l E b q ℙ(Option (ULift.{u} (Fin 1)); S) ⋙
+          F l E b o q (projectiveLineCompactification S) ⋙ G)
+      (ε : (boundedBelowTowers l E b q S).ι ⋙ G ⋙ F l E b o q (projectiveLineCompactification S) ⟶
+        (boundedBelowTowers l E b q S).ι)
+      (_ : ∀ K : spDerivedCoefficientTowers l E S (q.abelian S),
         spConstructibleTorTowers l E S (q.abelian S) K →
           spConstructibleTorTowers l E ℙ(Option (ULift.{u} (Fin 1)); S)
-            (q.abelian ℙ(Option (ULift.{u} (Fin 1)); S)) (G.obj K)) ∧
-      ∀ (n : ℕ) (G' : proEtaleDerivedCategory S (SpTowerShriek.R l E n) ⥤
-          proEtaleDerivedCategory ℙ(Option (ULift.{u} (Fin 1)); S) (SpTowerShriek.R l E n))
-        (adj : reductionCompactSupport (SpTowerShriek.R l E n)
-          (𝟙 ℙ(Option (ULift.{u} (Fin 1)); S)) (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) ⊣ G'),
-        ∃ (ψ : G ⋙ spDerivedCoefficientEvaluation l E ℙ(Option (ULift.{u} (Fin 1)); S)
-            (q.abelian ℙ(Option (ULift.{u} (Fin 1)); S)) n ≅
-          spDerivedCoefficientEvaluation l E S (q.abelian S) n ⋙ G'),
+            (q.abelian ℙ(Option (ULift.{u} (Fin 1)); S)) (G.obj K))
+      (hGL : ∀ K : spDerivedCoefficientTowers l E S (q.abelian S),
+        levelwiseConstructibleTowers l E b q S K →
+          levelwiseConstructibleTowers l E b q ℙ(Option (ULift.{u} (Fin 1)); S) (G.obj K)),
+      ∀ (hF : ∀ (n : ℕ) (M), spFiniteConstructibleTor ℙ(Option (ULift.{u} (Fin 1)); S)
+          (SpTowerShriek.R l E n) M → spFiniteConstructibleTor S (SpTowerShriek.R l E n)
+            ((reductionCompactSupport (SpTowerShriek.R l E n)
+              (projectiveLineCompactification S).i (projectiveLineCompactification S).g).obj M))
+        (n : ℕ) (G' : (spFiniteConstructibleTor S (SpTowerShriek.R l E n)).FullSubcategory ⥤
+          (spFiniteConstructibleTor ℙ(Option (ULift.{u} (Fin 1)); S)
+            (SpTowerShriek.R l E n)).FullSubcategory)
+        (adj : finiteCompactSupportRestriction l E (projectiveLineCompactification S) n (hF n) ⊣
+          G'),
+        ∃ ψ : ObjectProperty.lift _ ((levelwiseConstructibleTowers l E b q S).ι ⋙ G)
+              (fun K ↦ hGL _ K.property) ⋙
+            levelwiseEvaluation l E b q ℙ(Option (ULift.{u} (Fin 1)); S) n ≅
+          levelwiseEvaluation l E b q S n ⋙ G',
         (∀ (M : spDerivedCoefficientTowers l E ℙ(Option (ULift.{u} (Fin 1)); S)
             (q.abelian ℙ(Option (ULift.{u} (Fin 1)); S)))
           (hM : spConstructibleTorTowers l E ℙ(Option (ULift.{u} (Fin 1)); S)
             (q.abelian ℙ(Option (ULift.{u} (Fin 1)); S)) M),
-          (spDerivedCoefficientEvaluation l E ℙ(Option (ULift.{u} (Fin 1)); S)
-            (q.abelian ℙ(Option (ULift.{u} (Fin 1)); S)) n).map (η.app ⟨M, hM⟩) ≫
-            ψ.hom.app _ ≫ G'.map ((compactSupportLevelIso l E b o q
-              (⟨ℙ(Option (ULift.{u} (Fin 1)); S), ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S,
-                𝟙 _, rfl, inferInstance, inferInstance⟩ :
-                Compactification (𝟙 _ ≫ ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)) n).hom.app M) =
+          (levelwiseEvaluation l E b q ℙ(Option (ULift.{u} (Fin 1)); S) n).map
+              (ObjectProperty.homMk (η.app ⟨M, hM⟩) :
+                (⟨M, hM.1⟩ : (levelwiseConstructibleTowers l E b q
+                  ℙ(Option (ULift.{u} (Fin 1)); S)).FullSubcategory) ⟶
+                (ObjectProperty.lift _ ((levelwiseConstructibleTowers l E b q S).ι ⋙ G)
+                  (fun K ↦ hGL _ K.property)).obj
+                  ((compactSupportRestriction l E b o q (projectiveLineCompactification S)
+                    hF).obj ⟨M, hM.1⟩)) ≫
+            ψ.hom.app ((compactSupportRestriction l E b o q (projectiveLineCompactification S)
+              hF).obj ⟨M, hM.1⟩) ≫
+            G'.map ((compactSupportRestrictionLevelIso l E b o q
+              (projectiveLineCompactification S) hF n).hom.app ⟨M, hM.1⟩) =
           adj.unit.app _) ∧
         ∀ (K : spDerivedCoefficientTowers l E S (q.abelian S))
-          (hK : boundedBelowTowers l E b q S K),
-          (reductionCompactSupport (SpTowerShriek.R l E n)
-            (𝟙 ℙ(Option (ULift.{u} (Fin 1)); S)) (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)).map
-              (ψ.inv.app K) ≫ (compactSupportLevelIso l E b o q
-              (⟨ℙ(Option (ULift.{u} (Fin 1)); S), ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S,
-                𝟙 _, rfl, inferInstance, inferInstance⟩ :
-                Compactification (𝟙 _ ≫ ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)) n).inv.app
-                (G.obj K) ≫
-            (spDerivedCoefficientEvaluation l E S (q.abelian S) n).map (ε.app ⟨K, hK⟩) =
+          (hK : boundedBelowTowers l E b q S K) (hKL : levelwiseConstructibleTowers l E b q S K),
+          (finiteCompactSupportRestriction l E (projectiveLineCompactification S) n (hF n)).map
+              (ψ.inv.app ⟨K, hKL⟩) ≫
+            (compactSupportRestrictionLevelIso l E b o q (projectiveLineCompactification S)
+              hF n).inv.app ⟨G.obj K, hGL K hKL⟩ ≫
+            (levelwiseEvaluation l E b q S n).map (ObjectProperty.homMk (ε.app ⟨K, hK⟩) :
+              (compactSupportRestriction l E b o q (projectiveLineCompactification S) hF).obj
+                ⟨G.obj K, hGL K hKL⟩ ⟶ ⟨K, hKL⟩) =
           adj.counit.app _ := by
   sorry
 
@@ -947,19 +1039,33 @@ theorem exists_unit_counit_projectiveLine (k : Type u) [Field k] [NeZero (l : k)
               Compactification (𝟙 _ ≫ ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S))).map
                 (η.app ⟨M, hM⟩) ≫
             ε.app ⟨_, boundedBelowTowers_compactSupport l E b o x hL q _ hM⟩)) := by
-  obtain ⟨G, η, ε, hG, h⟩ := exists_levelAdjunction_projectiveLine l E k b o x hL q S
+  obtain ⟨G, η, ε, hG, hGL, h⟩ := exists_levelAdjunction_projectiveLine l E k b o x hL q S
+  choose hF hadj using exists_isLeftAdjoint_finiteCompactSupportRestriction_projectiveLine l E k S
   refine ⟨G, η, ε, hG, fun K hK n ↦ ?_, fun M hM n ↦ ?_⟩
-  · have := isLeftAdjoint_reductionCompactSupport_projectiveLine l E k S n
-    obtain ⟨ψ, hη, hε⟩ := h n _ (Adjunction.ofIsLeftAdjoint _)
-    rw [Adjunction.map_comp_map_eq_id_of_unit_counit _ _ ψ _ _ (hη _ (hG K hK))
-      (hε K (boundedBelowTowers_of_constructible l E b q hK))]
+  · have := hadj n
+    obtain ⟨ψ, hη, hε⟩ := h hF n _ (Adjunction.ofIsLeftAdjoint _)
+    have e := Adjunction.map_comp_map_eq_id_of_unit_counit _
+      (compactSupportRestrictionLevelIso l E b o q (projectiveLineCompactification S) hF n) ψ
+      (K := ⟨K, hK.1⟩) _ _ (hη _ (hG K hK))
+      (hε K (boundedBelowTowers_of_constructible l E b q hK) hK.1)
+    rw [show (spDerivedCoefficientEvaluation l E ℙ(Option (ULift.{u} (Fin 1)); S)
+        (q.abelian ℙ(Option (ULift.{u} (Fin 1)); S)) n).map
+          (η.app ⟨G.obj K, hG K hK⟩ ≫
+            G.map (ε.app ⟨K, boundedBelowTowers_of_constructible l E b q hK⟩)) = 𝟙 _ by
+      simpa using congrArg InducedCategory.Hom.hom e]
     exact IsIso.id _
-  · have := isLeftAdjoint_reductionCompactSupport_projectiveLine l E k S n
-    obtain ⟨ψ, hη, hε⟩ := h n _ (Adjunction.ofIsLeftAdjoint _)
-    rw [Adjunction.map_map_comp_eq_id_of_unit_counit _ _ ψ _ _ (hη M hM)
-      (hε _ (boundedBelowTowers_compactSupport l E b o x hL q _ hM))]
+  · have := hadj n
+    obtain ⟨ψ, hη, hε⟩ := h hF n _ (Adjunction.ofIsLeftAdjoint _)
+    have e := Adjunction.map_map_comp_eq_id_of_unit_counit _
+      (compactSupportRestrictionLevelIso l E b o q (projectiveLineCompactification S) hF n) ψ
+      (M := ⟨M, hM.1⟩) _ _ (hη M hM)
+      (hε _ (boundedBelowTowers_compactSupport l E b o x hL q _ hM)
+        (levelwiseConstructibleTowers_compactSupport l E b o q _ hF hM.1))
+    rw [show (spDerivedCoefficientEvaluation l E S (q.abelian S) n).map
+        ((F l E b o q (projectiveLineCompactification S)).map (η.app ⟨M, hM⟩) ≫
+          ε.app ⟨_, boundedBelowTowers_compactSupport l E b o x hL q _ hM⟩) = 𝟙 _ by
+      simpa using congrArg InducedCategory.Hom.hom e]
     exact IsIso.id _
-
 /-- **Representing pairs for the projective line.** Let `S` be a separated scheme of finite type
 over a field `k` in which `ℓ` is invertible, and let `P ⟶ S` be the projective line over `S`.
 Every constructible tower `K` on `S` admits a representing pair for `Hom(R(P ⟶ S)_{*,•}(-), K)`
