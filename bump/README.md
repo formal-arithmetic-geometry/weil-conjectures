@@ -65,7 +65,9 @@ several packages, so no import-closed package can hold them without also holding
 This is forced by the graph: restricted to the 13393 unbuilt modules, the import graph is a single
 connected component. Any disjoint split of *all* unbuilt modules into import-closed packages must
 therefore put all 13393 in one package. After four fix rounds this is still true: each round removes
-about 1000 modules, but the component does not split. The pool becomes assignable only as the
+about 1000 modules, but the component does not split. The unbuilt import graph is 610 layers deep. Even if
+the lowest 30 layers were fixed, a single component of 10161 modules would remain. So a covering split
+into balanced import-closed packages only exists near the end of the bump. The pool becomes assignable only as the
 packages land. After that, the next full build turns it into the next set of failing modules, which
 get split the same way.
 
