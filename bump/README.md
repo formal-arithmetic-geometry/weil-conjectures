@@ -51,37 +51,47 @@ Branch `bump/v4.36.0`, draft PR #2918. Remove this `bump/` directory before the 
 
 ## Work packages
 
-The packages split the 14389 failing or blocked modules into contiguous ranges of module paths:
-directory prefixes, with the flat `AlgebraicGeometry/` directory cut by file-name prefix. The exact
-lists are in `package-modules.tsv` (`grep '^P03' bump/package-modules.tsv`). Packages share no
-files, so they can be fixed in parallel without edit conflicts.
+The 14389 failing or blocked modules are split into 10 packages of about 1439 modules. The exact
+module lists are in `package-modules.tsv` (`grep '^P03' bump/package-modules.tsv`). No file is in
+two packages.
 
-They are **not import-closed**, and no split by directory can be: at directory level the remaining
-modules form a single dependency cycle of about 16.7k modules. A package can only make progress on
-the modules whose imports already build. Suggested workflow:
+**Import closure.** The packages follow a topological order of the import graph: a module only
+imports modules from its own package, from an earlier package, or modules that already build.
+So `P01`, `P01 ∪ P02`, …, `P01 ∪ … ∪ Pk` are import-closed for every k, and fixing a package never
+needs edits outside it and the earlier packages. The script checks this for every import edge.
+Within this order, modules are taken in path order, so related files stay together.
+
+Fully disjoint import-closed packages are impossible here. About 80% of the blocked modules
+depend on failing modules in several directories: even the best grouping of the 45 failing modules
+leaves about 11.5k blocked modules depending on more than one group. Directory prefixes do not
+work either, since at directory level the remaining modules form a single import cycle.
+
+**Parallel work.** All packages with failing modules can start now (P01, P02, P03, P04, P07). Packages
+with no failing module now start as earlier packages land. Suggested workflow:
 
 1. Fix the failing modules of your package (`failing-modules.tsv`).
 2. Push to `bump/v4.36.0` often, in small commits touching only your package.
 3. Pull, and rebuild your package's modules to find the next layer.
 
-| Package | Range (under `WeilConjectures/`) | Main contents | Failing or blocked | Failing now |
+| Package | Modules | Failing now | Imports from | Main directories (modules) |
 |---|---|---|---|---|
-| P01 | `Algebra/` … `AlgebraicGeometry/Composite*` | Algebra, AlgebraicGeometry A–Co | 1497 | 6 |
-| P02 | `AlgebraicGeometry/Condensed*` … `AlgebraicGeometry/Etale*` | AlgebraicGeometry Co–Etale | 1414 | 3 |
-| P03 | `AlgebraicGeometry/Etale/` … `AlgebraicGeometry/Lisse*` | AlgebraicGeometry Etale/–Lisse | 1532 | 2 |
-| P04 | `AlgebraicGeometry/Lisse/` … `AlgebraicGeometry/QuotientFrobenius/` | AlgebraicGeometry Lisse/–Quotient | 1557 | 3 |
-| P05 | `AlgebraicGeometry/QuotientSectionTensor/` … `AlgebraicGeometry/Unbounded*` | AlgebraicGeometry Quotient–Unbounded | 1543 | 6 |
-| P06 | `AlgebraicGeometry/Unbounded/` … `SixFunctors/Coefficient*` | rest of AlgebraicGeometry, CategoryTheory, RingTheory, EtaleCohomology, PoincareDuality, DeligneLaumon, FourierTransform, ConstructibleSheaf, ProperBaseChange | 1553 | 13 |
-| P07 | `SixFunctors/Coefficient/` … `SixFunctors/ProEtale/Absolute*` | SixFunctors up to ProEtale/Absolute | 1532 | 0 |
-| P08 | `SixFunctors/ProEtale/Adic/` … `SmoothPurity/CompletedCoefficientPushforward/` | rest of SixFunctors, SmoothBaseChange, SmoothPurity C… | 1555 | 6 |
-| P09 | `SmoothPurity/CompletedLineTensor/` … `WeilObject/` | rest of SmoothPurity, TraceFormula, Topology, TateTwist, WeilObject | 1472 | 4 |
-| P10 | `WeilSheaf/` … `ZetaWeil/` | WeilSheaf, ZetaFunction, ZetaWeil | 734 | 2 |
+| P01 | 1439 | 25 | none | AlgebraicGeometry (1112), Algebra/Homology (97), AlgebraicGeometry/Cohomology (30), AlgebraicGeometry/Picard (29) |
+| P02 | 1439 | 8 | P01 | AlgebraicGeometry (380), Algebra/Homology (177), AlgebraicGeometry/ProEtale (90), CategoryTheory (70) |
+| P03 | 1439 | 9 | P01, P02 | AlgebraicGeometry (444), SixFunctors/ProEtale (387), SixFunctors/Coefficient (60), Algebra/Homology (47) |
+| P04 | 1439 | 1 | P01, P02, P03 | AlgebraicGeometry (652), AlgebraicGeometry/Curve (126), AlgebraicGeometry/Morphisms (95), AlgebraicGeometry/Lisse (43) |
+| P05 | 1439 | 0 | P01, P02, P03, P04 | AlgebraicGeometry (357), SixFunctors/Etale (317), SixFunctors/ProEtale (74), AlgebraicGeometry/Etale (71) |
+| P06 | 1439 | 0 | P01, P02, P03, P04, P05 | SixFunctors/ProEtale (217), SixFunctors/Etale (211), AlgebraicGeometry (136), EtaleCohomology/Purity (106) |
+| P07 | 1439 | 2 | P01, P02, P03, P04, P05, P06 | PoincareDuality/Pod (98), SmoothPurity/Integral (81), WeilSheaf (75), SmoothPurity/Completed (37) |
+| P08 | 1439 | 0 | P01, P02, P03, P04, P05, P06, P07 | SixFunctors/ProEtale (420), TraceFormula/Specialization (260), TraceFormula (119), SixFunctors/NearbyCycles (85) |
+| P09 | 1439 | 0 | P01, P02, P03, P04, P05, P06, P07, P08 | AlgebraicGeometry/DiagonalTrace (162), AlgebraicGeometry/SpTowerClasses (133), WeilSheaf (115), TraceFormula/Specialization (105) |
+| P10 | 1438 | 0 | P01, P02, P03, P04, P05, P06, P07, P08, P09 | WeilSheaf (240), WeilSheaf/Native (176), AlgebraicGeometry/DiagonalCoefficients (173), AlgebraicGeometry/RationalP1 (142) |
 
-The most-depended-on failures are in P06 (`CategoryTheory/RingedSiteKInjectiveResolutions`, about
-13k dependents, plus `CategoryTheory/Sites` and `RingTheory`, about 8.5k each), P01
-(`AlgebraicGeometry/AlternatingCechSortingBoundaryTransport`, about 10k; `Algebra/Homology`), P04
-(`ModuleFiniteTypeAffineUnion`, about 10k) and P09 (`Topology/`, about 9k each). Fix these first. P07
-has no failing module now and P10 only two; they will mostly wait for upstream packages.
+P01 holds the failures with the most dependents and 25 of the 45 failing modules
+(`CategoryTheory/RingedSiteKInjectiveResolutions`, about 13k dependents;
+`AlgebraicGeometry/AlternatingCechSortingBoundaryTransport`, about 10k; `ModuleFiniteTypeAffineUnion`,
+about 10k), so it should go to the team with the most capacity. P02 and P03 come next
+(`CategoryTheory/Sites/RGammaDerivedLimit`, the `Topology/ConstantSubsheaf*` failures, about 9k
+each).
 
 ### Heartbeat items
 
@@ -89,10 +99,10 @@ These currently fail with a heartbeat timeout under the default limit. Speed the
 `maxHeartbeats`.
 
 - P01 `Algebra/Homology/DerivedCategory/PerfectTower.lean`
-- P04 `AlgebraicGeometry/ModuleFinitePresentationAffineReplacement.lean`
-- P04 `AlgebraicGeometry/ModuleFiniteTypeAffineUnion.lean`
-- P05 `AlgebraicGeometry/RHomSupportedQuasiCoherentPseudoPartBound.lean`
-- P05 `AlgebraicGeometry/StrictPerfectTensorLocalComparison.lean`
+- P01 `AlgebraicGeometry/ModuleFinitePresentationAffineReplacement.lean`
+- P01 `AlgebraicGeometry/ModuleFiniteTypeAffineUnion.lean`
+- P01 `AlgebraicGeometry/RHomSupportedQuasiCoherentPseudoPartBound.lean`
+- P01 `AlgebraicGeometry/StrictPerfectTensorLocalComparison.lean`
 
 ### Memory
 
