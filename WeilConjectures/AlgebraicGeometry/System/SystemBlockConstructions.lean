@@ -233,7 +233,6 @@ theorem blockRepeatRing :
   apply heq_of_eq
   change (forget₂ CommRingCat RingCat).map _ = (forget₂ CommRingCat RingCat).map _
   congr 1
-  dsimp [Functor.uncurry]
   congr 1
   exact congrArg (fun α ↦ α.hom.app (op X.unop.2)) hh
 

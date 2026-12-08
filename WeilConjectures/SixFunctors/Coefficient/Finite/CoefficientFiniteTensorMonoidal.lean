@@ -90,7 +90,7 @@ attribute [local implicit_reducible] CoefficientClosedStructure.tensor
   integralCoefficientSheaf integralCoefficientCommRingSheaf
   integralReductionTargetHasDerivedCategory coefficientFiniteHasDerived
   scalarReductionSourceDerived scalarReductionTargetDerived
-  CategoryTheory.sheafCompose CommRingCat.hasForgetToRingCat
+  CommRingCat.hasForgetToRingCat
 
 -- The cochain presentation uses exactly the recorded homotopy counit.
 @[reducible] private noncomputable def finiteCochainModel (n : ℕ) :

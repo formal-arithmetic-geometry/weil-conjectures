@@ -242,7 +242,7 @@ variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
 attribute [local implicit_reducible] integralCoefficientSheaf integralCoefficientCommRingSheaf
   integralReductionTargetHasDerivedCategory coefficientFiniteHasDerived
   scalarReductionSourceDerived scalarReductionTargetDerived
-  CategoryTheory.sheafCompose CommRingCat.hasForgetToRingCat
+  CommRingCat.hasForgetToRingCat
 attribute [local instance] scalarReductionRestrictionLimits scalarReductionRestrictionColimits
   comp_preservesFiniteLimits comp_preservesFiniteColimits
 

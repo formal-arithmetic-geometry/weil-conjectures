@@ -54,7 +54,7 @@ attribute [local implicit_reducible] CategoryTheory.uniformProd
   coefficientSequenceCommRingSheaf coefficientSequenceCommRingPresheaf
   coefficientSequenceCommRingSystem coefficientSequenceCommRingTransition
   coefficientSequenceEvaluation coefficientSequenceHasDerived
-  CategoryTheory.sheafCompose CommRingCat.hasForgetToRingCat
+  CommRingCat.hasForgetToRingCat
 attribute [local irreducible] DerivedCategory _root_.instCategoryDerivedCategory
   DerivedCategory.Q DerivedCategory.Qh HasDerivedCategory.standard
   coefficientTotalTensor CoefficientClosedStructure.tensor

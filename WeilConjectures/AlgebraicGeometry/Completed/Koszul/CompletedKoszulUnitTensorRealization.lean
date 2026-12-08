@@ -49,7 +49,7 @@ private theorem generator_pow_single (r : ℕ) (a : Fin r → A)
       Finsupp.single j (c * ULift.up (a j ^ k)) := by
   induction k generalizing c with
   | zero =>
-    simp only [pow_zero, Module.End.one_apply]
+    simp only [pow_zero, one_apply_eq_self]
     congr 1
     apply ULift.ext
     simp
