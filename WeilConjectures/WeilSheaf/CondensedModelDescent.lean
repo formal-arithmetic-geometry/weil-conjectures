@@ -233,7 +233,7 @@ theorem exists_localizationRestriction_map_eq [Surjective q] [QuasiCompact q]
   rw [Adjunction.homEquiv_unit, adj.unit_naturality]
   exact ObjectProperty.hom_ext _ hd
 
-/-- Transport of the pullback along `g = f` is the inverse of transport along `f = g`. -/
+/-- The inverse of transport of the pullback along `g = f` is transport along `f = g`. -/
 private lemma upperStarCongr_symm_inv {Z : Scheme.{u}} {f g : Z ⟶ X} (h : f = g) :
     (upperStarCongr Ab.{u + 1} h.symm).inv = (upperStarCongr Ab.{u + 1} h).hom := by
   subst h
