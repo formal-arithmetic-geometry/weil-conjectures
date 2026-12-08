@@ -171,7 +171,7 @@ theorem coefficientFixed_essImage_of_stratification (X : Scheme.{u})
       (fixedComparison X A).essImage F from H S.n S rfl F hS
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro X S hn F hS
     have hloc : ∀ x : X, ∃ V : X.Opens, x ∈ V ∧
         (fixedComparison V A).essImage

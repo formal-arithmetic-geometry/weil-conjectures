@@ -418,7 +418,7 @@ private theorem comparisonRestrictionMate_isIso {Y X : Scheme.{u}} (f : Y ⟶ X)
             toProEt_map_hom, Over.homMk_left, smallHomCompDown (C := Y.ProEt), proCompLeft,
             limit.lift_π, PullbackCone.mk_π_app, limit.lift_π_assoc, cospan_left,
             proSmallIdLeft.{u, v} (X := Y), n, t, c]
-        all_goals exact Category.id_comp _
+        exact Category.id_comp _
       simpa [mateEquiv, p, e, q, comparisonRestrictionIso,
         Adjunction.sheafPushforwardContinuous, c, n, t, H, W, M, N,
         etRestriction, proRestriction, comparisonRight,

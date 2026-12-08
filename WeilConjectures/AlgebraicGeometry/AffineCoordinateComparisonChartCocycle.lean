@@ -24,6 +24,24 @@ set_option autoImplicit false
 variable [∀ X : Scheme.{u},
   HasDerivedCategory.{w} (SheafOfModules.{u} (moduleRings X.toRingedSpace))]
 
+/-- `affineCoordinateChartObjectComparison` unfolded, for a chosen `IsIso` instance on the
+counit. Rewriting with it lets the kernel match the conjugation formula without unfolding the
+definition at concrete models. -/
+private theorem affineCoordinateChartObjectComparison_eq
+    (a b : AffineComparisonCoordinate.{u, w}) (φ : a.A →+* b.A) (p : b.X ⟶ a.X)
+    (hp : b.σ.hom ≫ p = Spec.map (CommRingCat.ofHom φ) ≫ a.σ.hom)
+    (M : CochainComplex (ModuleCat.{u} a.A) ℤ) (hM : AffineComparisonKFlat a.A M)
+    [IsIso ((perfectHomTensorCounit p).app ((affineCoordinateHomotopy a).obj M))] :
+    affineCoordinateChartObjectComparison a b φ p hp M hM =
+      (affineCoordinateHomotopyIso b).app
+          (((ModuleCat.extendScalars φ).mapHomologicalComplex (.up ℤ)).obj M) ≪≫
+        ((DerivedCategory.Qh.{w}
+          (C := SheafOfModules.{u} (moduleRings b.X.toRingedSpace))).mapIso
+          ((affineCoordinateHomotopyComparison a b φ p hp).app M).symm ≪≫
+        (asIso ((perfectHomTensorCounit p).app ((affineCoordinateHomotopy a).obj M))).symm) ≪≫
+        (derivedPullback p).mapIso ((affineCoordinateHomotopyIso a).app M).symm :=
+  rfl
+
 /-- The chart object comparisons obey the composition law on one K-flat model.
 This is the universal-property calculation after cancelling the fixed counits:
 the underived term is `affineCoordinateTensorComparison_comp`, while the derived
@@ -99,14 +117,13 @@ theorem affineCoordinateChartObjectComparison_cocycle
       (((ModuleCat.extendScalars ψ).mapHomologicalComplex (.up ℤ)).obj (E.obj M)))
     (c.H.mapIso μ)
     ((affineCoordinateHomotopy c ⋙ DerivedCategory.Qh).mapIso μ)
-    (affineCoordinateObjectDerivedComparison a b φ p hp M hM)
-    (affineCoordinateObjectDerivedComparison b c ψ q hq (E.obj M)
-      (CochainComplex.acyclic_mapBifunctor_extendScalars_of_kFlat φ M hM))
-    (affineCoordinateObjectDerivedComparison a c (ψ.comp φ) (q ≫ p) hs M hM)
+    _ _ _
     (by apply Iso.ext; exact (affineCoordinateHomotopyIso c).hom.naturality μ.hom)
     hcomp
   have hrefl : (Iso.refl (derivedPullback (q ≫ p))).app (a.H.obj M) = Iso.refl _ := rfl
-  simpa only [affineCoordinateChartObjectComparison, eqToIso_refl, Iso.refl_trans,
-    hrefl, Iso.trans_refl] using hchart
+  rw [affineCoordinateChartObjectComparison_eq a b φ p hp M hM,
+    affineCoordinateChartObjectComparison_eq b c ψ q hq (E.obj M),
+    affineCoordinateChartObjectComparison_eq a c (ψ.comp φ) (q ≫ p) hs M hM]
+  simpa only [eqToIso_refl, Iso.refl_trans, hrefl, Iso.trans_refl] using hchart
 
 end AlgebraicGeometry

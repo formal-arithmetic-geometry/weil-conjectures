@@ -140,11 +140,13 @@ private theorem equation_of_representatives {X : Scheme.{u}} [IsNoetherian X]
       (formalKernelι F n).val.app (op V)
         ((formalKernelPiece F n).val.map (homOfLE hVU).op x) := by
     dsimp [tv]
-    rw [PresheafOfModules.naturality_apply, ht, PresheafOfModules.naturality_apply]
+    erw [PresheafOfModules.naturality_apply, ht, PresheafOfModules.naturality_apply]
+    rfl
   have hav : (formalAssociatedGradedπ I m).val.app (op V) av =
       (formalAssociatedGradedPiece I m).val.map (homOfLE hVU).op a := by
     dsimp [av]
-    rw [PresheafOfModules.naturality_apply, ha]
+    erw [PresheafOfModules.naturality_apply, ha]
+    rfl
   have hind := (formalKernel_representative_product I F m n V av
     ((formalKernelPiece F n).val.map (homOfLE hVU).op x) tv htv).2 b s
       (hb.trans hav.symm) hs
