@@ -61,8 +61,15 @@ builds or is in the same package. So a package can be fixed and rebuilt on its o
 the others, and no file is in two packages. The script checks this on every import edge: 0 violations.
 
 The other 11904 blocked modules (`POOL` in `package-modules.tsv`) depend on failing modules from
-several packages. They are not assigned yet. After the packages land, the next full build turns the
-pool into the next set of failing and blocked modules, split the same way.
+several packages, so no import-closed package can hold them without also holding those packages.
+This is forced by the graph: restricted to the 14389 unbuilt modules, the import graph has one
+connected component of 14365 modules (the other 24 modules form 7 tiny components). Any disjoint
+split of *all* unbuilt modules into import-closed packages must therefore put those 14365 modules in a
+single package. Covering everything with 8–12 roughly equal, disjoint, import-closed packages is
+impossible at this stage. Packages P01–P10 cover the 45 failing modules (all the work that can be done
+now) plus everything that depends only on them. After they land, the next full build turns the pool
+into the next set of failing modules, which get split the same way. Within the pool, files still
+belong to the directories listed in `errors-by-dir.tsv`.
 
 Workflow: fix the failing modules of your package, rebuild the package's modules
 (`lake build <Module>`) to uncover the next layer inside it, and push small commits to
