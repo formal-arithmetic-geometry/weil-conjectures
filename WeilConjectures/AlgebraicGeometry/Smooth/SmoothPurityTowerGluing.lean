@@ -19,6 +19,9 @@ public import WeilConjectures.AlgebraicGeometry.SpTowerCalculus.CoefficientTower
 public import WeilConjectures.AlgebraicGeometry.SmoothPurity.CompactifiableOverField
 public import WeilConjectures.AlgebraicGeometry.Affine.Space.AffineSpaceSucc
 public import WeilConjectures.AlgebraicGeometry.SpTowerCalculus.CoefficientTowerCompactSupportComposition
+public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityConstructibleTowersPullback
+public import WeilConjectures.Compactification.ProjectiveSpace
+public import WeilConjectures.AlgebraicGeometry.SpTowerCalculus.CoefficientTowerEtaleExtension
 
 /-!
 # Gluing representing pairs for compact support on constructible towers
@@ -71,15 +74,29 @@ composites: representing pairs compose along `W ⟶ 𝔸ⁿ_Y ⟶ Y`
 constructible towers (`nonempty_compactSupport_comp_iso`), and the compactifications of the
 pieces exist by Nagata. For `p : 𝔸ⁿ_Y ⟶ Y` we induct on `n`, writing `𝔸ⁿ⁺¹_Y ≅ 𝔸¹_{𝔸ⁿ_Y}`
 (`AlgebraicGeometry.AffineSpace.succIso`); isomorphisms are étale. Composition of compact
-support is proved in `CoefficientTowerCompactSupportComposition`. Two inputs remain open.
+support is proved in `CoefficientTowerCompactSupportComposition`.
 
-* `hasRepresentingPair_of_etale`: the pair `(e^* K, ε)` with `ε` the counit of the étale
-  adjunction `e_! ⊣ e^*` on towers, after identifying `Re_{!,•}` with `e_!`.
-* `hasRepresentingPair_affineLine`: the pair `(p^* K(1)[2], ε)`. The trace of `ℙ¹_S` is a single
-  morphism of towers, since the Kummer sequence is exact in towers. The diagonal of `ℙ¹_S`
-  integrates to `1` along either factor at each level, hence in towers. This gives the
-  adjunction `Rq_* ⊣ q^*(-)(1)[2]` for `q : ℙ¹_S ⟶ S` on towers, and `j_! ⊣ j^*` for
-  `j : 𝔸¹_S ⟶ ℙ¹_S` restricts it to `𝔸¹_S`.
+Whenever compact support agrees on constructible towers with a left adjoint `L ⊣ R` and `R K`
+is constructible, `(R K, counit)` is a representing pair (`HasRepresentingPair.of_adjunction`).
+For a quasi-compact open immersion `j` this applies to `j_! ⊣ j^*`
+(`hasRepresentingPair_openImmersion`).
+
+* `hasRepresentingPair_of_etale`: the pair `(e^* K, ε)`, where `e^* K` is constructible
+  (`spConstructibleTorTowers_pullback`), and the counit of the étale extension
+  `e_{!,•} ⊣ e^*` on towers (`isRightAdjoint_etalePullback`, proved in
+  `CoefficientTowerEtaleExtension`). One input remains open:
+  `Re_{!,•} ≅ e_{!,•}` on constructible towers (`nonempty_compactSupport_iso_of_etale`):
+  write `e = g ∘ i`; the graph `X ⟶ X ×_Y Z` of `i` is an open and closed immersion, so
+  `g^* e_! M ≅ e'_! g'^* M` (étale base change) splits off `i_! M`, and the transpose of the
+  projection is a map `e_! M ⟶ Rg_* i_! M` whose levels are the finite isomorphisms
+  `e_! ≅ Re_!`, so it is invertible by detection at each level.
+* `hasRepresentingPair_affineLine`: for `j : 𝔸¹_S ⟶ ℙ¹_S` and `q : ℙ¹_S ⟶ S`, compact support of
+  `𝔸¹_S ⟶ S` is `Rq_* ∘ j_!` on constructible towers, so representing pairs compose from the
+  open immersion `j` and from `q`. The input for `q` remains open
+  (`hasRepresentingPair_projectiveLine`): the pair `(q^* K(1)[2], ε)`. The trace of `ℙ¹_S` is a
+  single morphism of towers, since the Kummer sequence is exact in towers. The diagonal of
+  `ℙ¹_S` integrates to `1` along either factor at each level, hence in towers. This gives the
+  adjunction `Rq_* ⊣ q^*(-)(1)[2]` for `q` on towers.
 
 The finite cover by charts is glued by induction on nonempty finite sets of points, which avoids
 the empty union; bounded below towers on the empty scheme are zero (`isZero_of_isEmpty`).
@@ -407,8 +424,8 @@ theorem exists_isRepresentingOn_of_hasRepresentingPair (b : SpTowerShriek.Base l
       (pullback.condition (f := eU) (g := eV)) N
     exact ⟨(openExtensionComp l E b o q a eU).app N ≪≫ κ ≪≫
       ((openExtensionComp l E b o q a' eV).app N).symm⟩
-  have hHUW := spConstructibleTorTowers_etalePullback l E b o q a hHU
-  have hHVW := spConstructibleTorTowers_etalePullback l E b o q a' hHV
+  have hHUW := spConstructibleTorTowers_pullback l E b o q a hHU
+  have hHVW := spConstructibleTorTowers_pullback l E b o q a' hHV
   obtain ⟨κ₁⟩ := hκ ((etalePullback l E b o q a).obj HU)
   obtain ⟨κ₂⟩ := hκ ((etalePullback l E b o q a').obj HV)
   -- The two restrictions to `W` are isomorphic, compatibly with the counits.
@@ -489,9 +506,9 @@ theorem exists_distTriang_openExtension (b : SpTowerShriek.Base l E)
   refine ⟨Δ, hΔ, (openExtension l E b o q (pullback.fst eU eV)).obj
     ((etalePullback l E b o q (pullback.fst eU eV ≫ eU)).obj M), _, _,
     spConstructibleTorTowers_openExtension l E b o q _
-      (spConstructibleTorTowers_etalePullback l E b o q _ hM),
-    spConstructibleTorTowers_etalePullback l E b o q _ hM,
-    spConstructibleTorTowers_etalePullback l E b o q _ hM,
+      (spConstructibleTorTowers_pullback l E b o q _ hM),
+    spConstructibleTorTowers_pullback l E b o q _ hM,
+    spConstructibleTorTowers_pullback l E b o q _ hM,
     ⟨e₁ ≪≫ ((openExtensionComp l E b o q _ eU).app _).symm⟩, ⟨e₂⟩, ⟨e₃⟩⟩
 
 /-- **Gluing representing pairs.** Let `U ⟶ T` and `V ⟶ T` be open immersions of quasi-compact
@@ -586,11 +603,75 @@ theorem HasRepresentingPair.comp {b : SpTowerShriek.Base l E}
     ((hε₂ _ (hF M hM)).comp (hε₁ M hM)))
   exact (congrArg Function.Bijective key).mpr hb
 
-/-- **Representing pairs for étale morphisms.** Let `e : X ⟶ Y` be an étale separated
-quasi-compact morphism of separated schemes of finite type over a field `k` in which `ℓ` is
-invertible, with a compactification `c`. Every constructible tower `K` on `Y` admits a
-representing pair for `Hom(Re_{!,•}(-), K)` on constructible towers on `X`. -/
-theorem hasRepresentingPair_of_etale (k : Type u) [Field k] [NeZero (l : k)]
+/-- A scheme over `Y` inherits separatedness, local finite type and quasi-compactness over `S`
+from those of `Y ⟶ S` and of its structure morphism. -/
+private theorem isSeparated_and_locallyOfFiniteType_and_quasiCompact_over {Z Y S : Scheme.{u}}
+    [Y.Over S] [Z.Over S] (g : Z ⟶ Y) [g.IsOver S] [IsSeparated g] [LocallyOfFiniteType g]
+    [QuasiCompact g] [IsSeparated (Y ↘ S)] [LocallyOfFiniteType (Y ↘ S)]
+    [QuasiCompact (Y ↘ S)] :
+    IsSeparated (Z ↘ S) ∧ LocallyOfFiniteType (Z ↘ S) ∧ QuasiCompact (Z ↘ S) := by
+  rw [← comp_over g S]
+  exact ⟨inferInstance, inferInstance, inferInstance⟩
+
+/-- **Representing pairs from an adjunction.** If compact support for the compactification
+`(i, g)` agrees on constructible towers with a left adjoint `L ⊣ R`, then every tower `K` with
+`R K` constructible admits a representing pair, namely `R K` with the counit of `L ⊣ R`. -/
+theorem HasRepresentingPair.of_adjunction {b : SpTowerShriek.Base l E}
+    {o : SpTowerShriek.Operations l E b} {q : Coordinates l E b} {T Z Y : Scheme.{u}}
+    {i : T ⟶ Z} [IsOpenImmersion i] {g : Z ⟶ Y} [IsProper g]
+    {L : spDerivedCoefficientTowers l E T (q.abelian T) ⥤
+      spDerivedCoefficientTowers l E Y (q.abelian Y)}
+    {R : spDerivedCoefficientTowers l E Y (q.abelian Y) ⥤
+      spDerivedCoefficientTowers l E T (q.abelian T)} (adj : L ⊣ R)
+    (φ : inclusion l E b q T ⋙ F l E b o q (⟨Z, g, i, rfl, inferInstance, inferInstance⟩ :
+      Compactification (i ≫ g)) ≅ inclusion l E b q T ⋙ L)
+    {K : spDerivedCoefficientTowers l E Y (q.abelian Y)}
+    (hK : spConstructibleTorTowers l E T (q.abelian T) (R.obj K)) :
+    HasRepresentingPair l E b o q i g K := by
+  refine ⟨R.obj K, hK, φ.hom.app ⟨_, hK⟩ ≫ adj.counit.app K, fun M hM ↦ ?_⟩
+  have key : (fun β : M ⟶ R.obj K ↦ (F l E b o q (⟨Z, g, i, rfl, inferInstance,
+      inferInstance⟩ : Compactification (i ≫ g))).map β ≫ φ.hom.app ⟨_, hK⟩ ≫
+        adj.counit.app K) =
+      (fun γ ↦ φ.hom.app ⟨M, hM⟩ ≫ γ) ∘ (adj.homEquiv M K).symm := by
+    funext β
+    have nat := φ.hom.naturality
+      (ObjectProperty.homMk β : (⟨M, hM⟩ : C l E b q T) ⟶ ⟨R.obj K, hK⟩)
+    rw [Function.comp_apply, Adjunction.homEquiv_counit]
+    exact (Category.assoc _ _ _).symm.trans
+      ((congrArg (· ≫ adj.counit.app K) nat).trans (Category.assoc _ _ _))
+  rw [key]
+  exact Function.Bijective.comp ⟨fun _ _ h ↦ (cancel_epi (φ.hom.app ⟨M, hM⟩)).1 h,
+    fun γ ↦ ⟨φ.inv.app ⟨M, hM⟩ ≫ γ, by simp⟩⟩ (Equiv.bijective _)
+
+/-- Compact support for the compactification `(j, 𝟙)` of an open immersion `j` is extension
+by zero along `j`. -/
+noncomputable def compactSupportOpenImmersionIso (b : SpTowerShriek.Base l E)
+    (o : SpTowerShriek.Operations l E b) (q : Coordinates l E b) {U T : Scheme.{u}}
+    (j : U ⟶ T) [IsOpenImmersion j] :
+    F l E b o q (⟨T, 𝟙 T, j, rfl, inferInstance, inferInstance⟩ :
+      Compactification (j ≫ 𝟙 T)) ≅ openExtension l E b o q j :=
+  Functor.isoWhiskerLeft (realization l E b U (q.abelian U)).functor
+    (Functor.isoWhiskerRight (Functor.isoWhiskerLeft (SpTowerShriek.openD l E b (o.openOp j))
+      (pushIdIso l E b o T) ≪≫ Functor.rightUnitor _) _)
+
+/-- **Representing pairs for open immersions.** For a quasi-compact open immersion
+`j : U ⟶ T`, every constructible tower `K` on `T` admits a representing pair for
+`Hom(j_!(-), K)` on constructible towers on `U`, namely the restriction `j^* K`. -/
+theorem hasRepresentingPair_openImmersion (b : SpTowerShriek.Base l E)
+    (o : SpTowerShriek.Operations l E b) (q : Coordinates l E b) {U T : Scheme.{u}}
+    (j : U ⟶ T) [IsOpenImmersion j] [QuasiCompact j]
+    {K : spDerivedCoefficientTowers l E T (q.abelian T)}
+    (hK : spConstructibleTorTowers l E T (q.abelian T) K) :
+    HasRepresentingPair l E b o q j (𝟙 T) K :=
+  HasRepresentingPair.of_adjunction l E (openAdjunction l E b o q j)
+    (Functor.isoWhiskerLeft _ (compactSupportOpenImmersionIso l E b o q j))
+    (spConstructibleTorTowers_pullback l E b o q j hK)
+
+/-- **Compact support along an étale morphism is étale extension.** Let `e : X ⟶ Y` be an
+étale separated quasi-compact morphism of separated schemes of finite type over a field `k` in
+which `ℓ` is invertible, with a compactification `c`. Every left adjoint `L` of restriction of
+towers along `e` agrees with `Re_{!,•}` on constructible towers on `X`. -/
+theorem nonempty_compactSupport_iso_of_etale (k : Type u) [Field k] [NeZero (l : k)]
     (b : SpTowerShriek.Base l E) (o : SpTowerShriek.Operations l E b)
     (x : SpTowerShriek.OpenExchange l E b o) (_hL : SpTowerShriek.Laws l E b o x)
     (q : Coordinates l E b) {X Y : Scheme.{u}}
@@ -599,9 +680,49 @@ theorem hasRepresentingPair_of_etale (k : Type u) [Field k] [NeZero (l : k)]
     [Y.Over (Spec (.of k))] [IsSeparated (Y ↘ Spec (.of k))]
     [LocallyOfFiniteType (Y ↘ Spec (.of k))] [QuasiCompact (Y ↘ Spec (.of k))]
     (e : X ⟶ Y) [e.IsOver (Spec (.of k))] [Etale e] [IsSeparated e] [QuasiCompact e]
+    (c : Compactification e)
+    {L : spDerivedCoefficientTowers l E X (q.abelian X) ⥤
+      spDerivedCoefficientTowers l E Y (q.abelian Y)}
+    (_adj : L ⊣ etalePullback l E b o q e) :
+    Nonempty (inclusion l E b q X ⋙ F l E b o q c ≅ inclusion l E b q X ⋙ L) := by
+  sorry
+
+/-- **Representing pairs for étale morphisms.** Let `e : X ⟶ Y` be an étale separated
+quasi-compact morphism of separated schemes of finite type over a field `k` in which `ℓ` is
+invertible, with a compactification `c`. Every constructible tower `K` on `Y` admits a
+representing pair for `Hom(Re_{!,•}(-), K)` on constructible towers on `X`. -/
+theorem hasRepresentingPair_of_etale (k : Type u) [Field k] [NeZero (l : k)]
+    (b : SpTowerShriek.Base l E) (o : SpTowerShriek.Operations l E b)
+    (x : SpTowerShriek.OpenExchange l E b o) (hL : SpTowerShriek.Laws l E b o x)
+    (q : Coordinates l E b) {X Y : Scheme.{u}}
+    [X.Over (Spec (.of k))] [IsSeparated (X ↘ Spec (.of k))]
+    [LocallyOfFiniteType (X ↘ Spec (.of k))] [QuasiCompact (X ↘ Spec (.of k))]
+    [Y.Over (Spec (.of k))] [IsSeparated (Y ↘ Spec (.of k))]
+    [LocallyOfFiniteType (Y ↘ Spec (.of k))] [QuasiCompact (Y ↘ Spec (.of k))]
+    (e : X ⟶ Y) [e.IsOver (Spec (.of k))] [Etale e] [IsSeparated e] [QuasiCompact e]
     (c : Compactification e) {K : spDerivedCoefficientTowers l E Y (q.abelian Y)}
-    (_hK : spConstructibleTorTowers l E Y (q.abelian Y) K) :
+    (hK : spConstructibleTorTowers l E Y (q.abelian Y) K) :
     HasRepresentingPair l E b o q c.i c.g K := by
+  have := isRightAdjoint_etalePullback l E b o q e
+  let adj := Adjunction.ofIsRightAdjoint (etalePullback l E b o q e)
+  obtain ⟨φ⟩ := nonempty_compactSupport_iso_of_etale l E k b o x hL q e c adj
+  exact HasRepresentingPair.of_adjunction l E adj φ
+    (spConstructibleTorTowers_pullback l E b o q e hK)
+
+/-- **Representing pairs for the projective line.** Let `S` be a separated scheme of finite type
+over a field `k` in which `ℓ` is invertible, and let `P ⟶ S` be the projective line over `S`.
+Every constructible tower `K` on `S` admits a representing pair for `Hom(R(P ⟶ S)_{*,•}(-), K)`
+on constructible towers on `P`. -/
+theorem hasRepresentingPair_projectiveLine (k : Type u) [Field k] [NeZero (l : k)]
+    (b : SpTowerShriek.Base l E) (o : SpTowerShriek.Operations l E b)
+    (x : SpTowerShriek.OpenExchange l E b o) (_hL : SpTowerShriek.Laws l E b o x)
+    (q : Coordinates l E b) {S : Scheme.{u}}
+    [S.Over (Spec (.of k))] [IsSeparated (S ↘ Spec (.of k))]
+    [LocallyOfFiniteType (S ↘ Spec (.of k))] [QuasiCompact (S ↘ Spec (.of k))]
+    {K : spDerivedCoefficientTowers l E S (q.abelian S)}
+    (_hK : spConstructibleTorTowers l E S (q.abelian S) K) :
+    HasRepresentingPair l E b o q (𝟙 ℙ(Option (ULift.{u} (Fin 1)); S))
+      (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) K := by
   sorry
 
 /-- **Representing pairs for the affine line.** Let `S` be a separated scheme of finite type
@@ -610,15 +731,40 @@ over a field `k` in which `ℓ` is invertible, and let `c` be a compactification
 `Hom(Rp_{!,•}(-), K)` on constructible towers on `𝔸¹_S`. -/
 theorem hasRepresentingPair_affineLine (k : Type u) [Field k] [NeZero (l : k)]
     (b : SpTowerShriek.Base l E) (o : SpTowerShriek.Operations l E b)
-    (x : SpTowerShriek.OpenExchange l E b o) (_hL : SpTowerShriek.Laws l E b o x)
+    (x : SpTowerShriek.OpenExchange l E b o) (hL : SpTowerShriek.Laws l E b o x)
     (q : Coordinates l E b) {S : Scheme.{u}}
     [S.Over (Spec (.of k))] [IsSeparated (S ↘ Spec (.of k))]
     [LocallyOfFiniteType (S ↘ Spec (.of k))] [QuasiCompact (S ↘ Spec (.of k))]
     (c : Compactification (𝔸(ULift.{u} (Fin 1); S) ↘ S))
     {K : spDerivedCoefficientTowers l E S (q.abelian S)}
-    (_hK : spConstructibleTorTowers l E S (q.abelian S) K) :
+    (hK : spConstructibleTorTowers l E S (q.abelian S) K) :
     HasRepresentingPair l E b o q c.i c.g K := by
-  sorry
+  let A := 𝔸(ULift.{u} (Fin 1); S)
+  let P := ℙ(Option (ULift.{u} (Fin 1)); S)
+  let j : A ⟶ P := AffineSpace.toRelativeProjectiveSpace (ULift.{u} (Fin 1)) S
+  have hj : j ≫ P ↘ S = A ↘ S := AffineSpace.toRelativeProjectiveSpace_over _ _
+  let : A.Over (Spec (.of k)) := ⟨A ↘ S ≫ S ↘ Spec (.of k)⟩
+  have : (A ↘ S).IsOver (Spec (.of k)) := ⟨rfl⟩
+  obtain ⟨_, _, _⟩ := isSeparated_and_locallyOfFiniteType_and_quasiCompact_over
+    (S := Spec (.of k)) (A ↘ S)
+  let : P.Over (Spec (.of k)) := ⟨P ↘ S ≫ S ↘ Spec (.of k)⟩
+  have : (P ↘ S).IsOver (Spec (.of k)) := ⟨rfl⟩
+  obtain ⟨_, _, _⟩ := isSeparated_and_locallyOfFiniteType_and_quasiCompact_over
+    (S := Spec (.of k)) (P ↘ S)
+  have : j.IsOver (Spec (.of k)) := ⟨by
+    change j ≫ P ↘ S ≫ S ↘ Spec (.of k) = A ↘ S ≫ S ↘ Spec (.of k)
+    rw [reassoc_of% hj]⟩
+  have : QuasiCompact j := by
+    have : QuasiCompact (j ≫ P ↘ S) := hj ▸ inferInstance
+    exact .of_comp j (P ↘ S)
+  obtain ⟨φ⟩ := nonempty_compactSupport_comp_iso l E b o k x hL q j (P ↘ S) hj
+    (Compactification.ofIsOpenImmersion j) (Compactification.ofIsProper (P ↘ S)) c
+  refine HasRepresentingPair.comp l E _ _ c φ (fun M hM ↦ ?_)
+    (hasRepresentingPair_projectiveLine l E k b o x hL q hK)
+    (fun H hH ↦ hasRepresentingPair_openImmersion l E b o q j hH)
+  exact (spConstructibleTorTowers l E P (q.abelian P)).prop_of_iso
+    ((compactSupportOpenImmersionIso l E b o q j).app M).symm
+    (spConstructibleTorTowers_openExtension l E b o q j hM)
 
 /-- **Composition of representing pairs over a field.** Let `f₁ : X ⟶ S` and `f₂ : S ⟶ Y` be
 separated morphisms of finite type between separated schemes of finite type over `k`, and let
@@ -650,16 +796,6 @@ theorem hasRepresentingPair_comp (k : Type u) [Field k] (b : SpTowerShriek.Base 
   let c₂ := HasCompactification.compactification f₂
   obtain ⟨φ⟩ := nonempty_compactSupport_comp_iso l E b o k x hL q f₁ f₂ hf c₁ c₂ c
   exact HasRepresentingPair.comp l E c₁ c₂ c φ (fun M hM ↦ h f₁ c₁ M hM) (h₂ c₂) (h₁ c₁)
-
-/-- A scheme over `Y` inherits separatedness, local finite type and quasi-compactness over `S`
-from those of `Y ⟶ S` and of its structure morphism. -/
-private theorem isSeparated_and_locallyOfFiniteType_and_quasiCompact_over {Z Y S : Scheme.{u}}
-    [Y.Over S] [Z.Over S] (g : Z ⟶ Y) [g.IsOver S] [IsSeparated g] [LocallyOfFiniteType g]
-    [QuasiCompact g] [IsSeparated (Y ↘ S)] [LocallyOfFiniteType (Y ↘ S)]
-    [QuasiCompact (Y ↘ S)] :
-    IsSeparated (Z ↘ S) ∧ LocallyOfFiniteType (Z ↘ S) ∧ QuasiCompact (Z ↘ S) := by
-  rw [← comp_over g S]
-  exact ⟨inferInstance, inferInstance, inferInstance⟩
 
 /-- **Representing pairs for affine space.** Let `Y` be a separated scheme of finite type over a
 field `k` in which `ℓ` is invertible, and let `c` be a compactification of the projection
