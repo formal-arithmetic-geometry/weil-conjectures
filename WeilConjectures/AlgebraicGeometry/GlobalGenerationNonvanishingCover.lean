@@ -38,7 +38,7 @@ theorem globalGeneration_nonvanishing_cover (X : Scheme.{u}) (L : X.Modules)
   obtain ⟨σ⟩ := hL
   rw [Set.eq_univ_iff_forall]
   intro x
-  by_contra! hx
+  by_contra hx
   simp only [Set.mem_iUnion, not_exists] at hx
   let R := X.presheaf.stalk x
   let P : Submodule R (L.presheaf.stalk x) :=

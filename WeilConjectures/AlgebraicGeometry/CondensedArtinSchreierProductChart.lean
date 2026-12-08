@@ -189,10 +189,11 @@ private theorem sheets_colimit (k : Type u) [Field k] [Fintype k] :
       simp only [AffineSpace.artinSchreierTorsorMap, Category.assoc,
         pullback.lift_fst, pullback.lift_snd, pullbackSymmetry_hom_comp_fst,
         pullbackSymmetry_hom_comp_snd]
-    all_goals
-      erw [Sigma.ι_comp_desc_assoc]
-      first | erw [pullback.lift_snd] | erw [pullback.lift_fst]
-      all_goals simp [t, σ, Etale.artinSchreierTranslation, θ, ε, Equiv.funUnique]
+    · erw [Sigma.ι_comp_desc_assoc]
+      erw [pullback.lift_snd]
+      simp [t, σ, Etale.artinSchreierTranslation, θ, ε, Equiv.funUnique]
+    · erw [Sigma.ι_comp_desc_assoc]
+      erw [pullback.lift_fst]
   have : IsIso (Sigma.desc fun j ↦ pullback.lift (t j) (𝟙 A)
       (by simpa only [Category.id_comp] using w j)) := by rw [hd]; infer_instance
   let c := Cofan.mk (pullback q q)

@@ -169,6 +169,7 @@ noncomputable def braiding : K ⊗ L ≅ L ⊗ K :=
     HomologicalComplex.mapBifunctorFlipIso L K (curriedTensor C) (.up ℤ)
 
 variable {K L} in
+omit [∀ (X₁ : C), PreservesColimit (Functor.empty C) ((curriedTensor C).obj X₁)] in
 /-- On the summand `K.X p ⊗ L.X q`, the Koszul braiding is the braiding of `C` with sign
 `(-1)^(pq)`:
 ```
@@ -199,6 +200,7 @@ lemma ι_braiding_hom (p q n : ℤ) (h : p + q = n) :
 variable (M : CochainComplex C ℤ)
 
 omit [BraidedCategory C] in
+omit [∀ (X₁ : C), PreservesColimit (Functor.empty C) ((curriedTensor C).obj X₁)] in
 /-- On the summand `(K.X p ⊗ L.X q) ⊗ M.X r`, the associator is the associator of `C`:
 ```
 (K.X p ⊗ L.X q) ⊗ M.X r ---ι₁₂---> ((K ⊗ L) ⊗ M).X n
@@ -218,6 +220,7 @@ lemma ι₁₂_associator_hom (p q r n : ℤ) (h : p + q + r = n) :
   HomologicalComplex.ι_mapBifunctorAssociatorX_hom _ _ _ _ _ _ _ _ _ _ _ _
 
 omit [BraidedCategory C] in
+omit [∀ (X₁ : C), PreservesColimit (Functor.empty C) ((curriedTensor C).obj X₁)] in
 lemma ι₁₂_eq (p q r s n : ℤ) (hs : p + q = s) (h : s + r = n) :
     HomologicalComplex.mapBifunctor₁₂.ι (curriedTensor C) (curriedTensor C) K L M (.up ℤ) (.up ℤ)
       p q r n (by rw [← h, ← hs]; rfl) =
@@ -226,6 +229,7 @@ lemma ι₁₂_eq (p q r s n : ℤ) (hs : p + q = s) (h : s + r = n) :
   HomologicalComplex.mapBifunctor₁₂.ι_eq _ _ _ _ _ _ _ _ _ _ _ _ hs h
 
 omit [BraidedCategory C] in
+omit [∀ (X₁ : C), PreservesColimit (Functor.empty C) ((curriedTensor C).obj X₁)] in
 lemma ι₂₃_eq (p q r s n : ℤ) (hs : q + r = s) (h : p + s = n) :
     HomologicalComplex.mapBifunctor₂₃.ι (curriedTensor C) (curriedTensor C) K L M (.up ℤ) (.up ℤ)
       (.up ℤ) p q r n (by rw [← h, ← hs, ← add_assoc]; rfl) =
@@ -235,6 +239,7 @@ lemma ι₂₃_eq (p q r s n : ℤ) (hs : q + r = s) (h : p + s = n) :
 
 variable {K L M} in
 omit [BraidedCategory C] in
+omit [∀ (X₁ : C), PreservesColimit (Functor.empty C) ((curriedTensor C).obj X₁)] in
 /-- On the summand `K.X p ⊗ L.X q`, right whiskering by `f : K ⟶ K'` is `f.f p ▷ L.X q`:
 ```
 K.X p ⊗ L.X q ---ιTensorObj---> (K ⊗ L).X n
@@ -251,6 +256,7 @@ lemma ι_whiskerRight {K' : CochainComplex C ℤ} (f : K ⟶ K') (p q n : ℤ) (
   erw [HomologicalComplex.ι_mapBifunctorMap]
   simp
 
+omit [∀ (X₁ : C), PreservesColimit (Functor.empty C) ((curriedTensor C).obj X₁)] in
 /-- The forward hexagon identity for the Koszul braiding (see `BraidedCategory.hexagon_forward`). -/
 lemma hexagon_forward :
     (α_ K L M).hom ≫ (braiding K (L ⊗ M)).hom ≫ (α_ L M K).hom =
@@ -289,6 +295,7 @@ lemma hexagon_forward :
     Units.val_mul]
 
 omit [BraidedCategory C] in
+omit [∀ (X₁ : C), PreservesColimit (Functor.empty C) ((curriedTensor C).obj X₁)] in
 /-- On the summand `K.X p ⊗ (L.X q ⊗ M.X r)`, the inverse associator is the one of `C`:
 ```
 K.X p ⊗ (L.X q ⊗ M.X r) ---ι₂₃---> (K ⊗ (L ⊗ M)).X n
@@ -310,6 +317,7 @@ lemma ι₂₃_associator_inv (p q r n : ℤ) (h : p + q + r = n) :
   erw [comp_id, ι₁₂_associator_hom]
   rw [Iso.inv_hom_id_assoc]
 
+omit [∀ (X₁ : C), PreservesColimit (Functor.empty C) ((curriedTensor C).obj X₁)] in
 /-- The reverse hexagon identity for the Koszul braiding (see `BraidedCategory.hexagon_reverse`). -/
 lemma hexagon_reverse :
     (α_ K L M).inv ≫ (braiding (K ⊗ L) M).hom ≫ (α_ M K L).inv =
@@ -348,6 +356,7 @@ lemma hexagon_reverse :
     Units.val_mul, mul_comm]
 
 variable {K L M} in
+omit [∀ (X₁ : C), PreservesColimit (Functor.empty C) ((curriedTensor C).obj X₁)] in
 lemma braiding_naturality_left {K' : CochainComplex C ℤ} (f : K ⟶ K') :
     f ▷ L ≫ (braiding K' L).hom = (braiding K L).hom ≫ L ◁ f := by
   ext n
@@ -359,6 +368,7 @@ lemma braiding_naturality_left {K' : CochainComplex C ℤ} (f : K ⟶ K') :
   rw [ιTensorObj_whiskerLeft_f, BraidedCategory.braiding_naturality_left_assoc]
 
 variable {K L M} in
+omit [∀ (X₁ : C), PreservesColimit (Functor.empty C) ((curriedTensor C).obj X₁)] in
 lemma braiding_naturality_right {L' : CochainComplex C ℤ} (g : L ⟶ L') :
     K ◁ g ≫ (braiding K L').hom = (braiding K L).hom ≫ g ▷ K := by
   ext n

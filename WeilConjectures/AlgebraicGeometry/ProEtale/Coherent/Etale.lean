@@ -294,7 +294,7 @@ lemma Over.surjective_of_epi_of_isOpenMap {P : MorphismProperty Scheme} [IsZaris
     rw [surjective_iff, ← Set.range_eq_univ, ← h.range_eq]
     simp only [MorphismProperty.Over.homMk_hom, Over.homMk_left, U, i]
     exact (Scheme.Opens.range_ι U).symm
-  by_contra! hc
+  by_contra hc
   obtain ⟨Z, g₁, g₂, _, _, h₁₂, heq⟩ := exists_hom_ne_of_not_surjective i hc
   apply h₁₂
   rw [← cancel_epi f]

@@ -71,7 +71,7 @@ private theorem isEisensteinAt_X_pow_add_C_mul_X_pow_sub_one {c : k} (hc : c ≠
     exact Dvd.dvd.mul_right (dvd_mul_left _ _) _
   · rw [Ideal.span_singleton_pow, Ideal.mem_span_singleton]
     have : (X ^ n + C a * (X ^ (n - 1) - 1) : (PowerSeries k)[X]).coeff 0 = -a := by
-      simp [coeff_X_pow, coeff_one, show 0 ≠ n by omega, show 0 ≠ n - 1 by omega]
+      simp [coeff_X_pow, show 0 ≠ n by omega, show 0 ≠ n - 1 by omega]
     rw [this, dvd_neg, pow_two]
     rintro h
     have := (mul_dvd_mul_iff_right PowerSeries.prime_X.ne_zero).1 h

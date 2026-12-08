@@ -200,12 +200,14 @@ noncomputable def coevD₂ (p q q₁ : ℤ) (h : p + q = 0) (hq : q + 1 = q₁) 
   p.negOnePow • (coevPQ K p q h ≫ K.X p ◁ K.rightDual.d q q₁ ≫
     HomologicalComplex.ιTensorObj K K.rightDual p q₁ 1 (by omega))
 
+omit [∀ (X₁ : C), PreservesColimit (Functor.empty C) ((curriedTensor C).obj X₁)] in
 lemma coevD₁_congr (p q p₁ p' q' p₁' : ℤ) (h : p + q = 0) (hp : p + 1 = p₁)
     (h' : p' + q' = 0) (hp' : p' + 1 = p₁') (e : p = p') (e' : q = q') :
     coevD₁ K p q p₁ h hp = coevD₁ K p' q' p₁' h' hp' := by
   subst e e' hp hp'
   rfl
 
+omit [∀ (X₁ : C), PreservesColimit (Functor.empty C) ((curriedTensor C).obj X₁)] in
 lemma coevD₂_add_coevD₁ (p q q₁ p' : ℤ) (h : p + q = 0) (hq : q + 1 = q₁)
     (hp' : p' + 1 = p) :
     coevD₂ K p q q₁ h hq + coevD₁ K p' q₁ p (by omega) hp' = 0 := by
@@ -230,6 +232,7 @@ noncomputable def coevZero : 𝟙_ C ⟶ (K ⊗ K.rightDual).X 0 :=
   ∑ p ∈ Finset.Icc a b,
     coevPQ K p (-p) (by simp) ≫ HomologicalComplex.ιTensorObj K K.rightDual p (-p) 0 (by simp)
 
+omit [∀ (X₁ : C), PreservesColimit (Functor.empty C) ((curriedTensor C).obj X₁)] in
 lemma coevZero_comp_d : coevZero K a b ≫ (K ⊗ K.rightDual).d 0 1 = 0 := by
   let f : ℤ → (𝟙_ C ⟶ (K ⊗ K.rightDual).X 1) := fun p ↦ coevD₁ K p (-p) (p + 1) (by simp) rfl
   have hf : ∀ p ∉ Finset.Icc a b, f p = 0 := fun p hp ↦ by
@@ -273,9 +276,11 @@ noncomputable def coev : 𝟙_ (CochainComplex C ℤ) ⟶ K ⊗ K.rightDual :=
     exact coevZero_comp_d K a b)
 
 
+omit [∀ (X₁ : C), PreservesColimit (Functor.empty C) ((curriedTensor C).obj X₁)] in
 lemma eval_f_eq_zero (k : ℤ) (hk : k ≠ 0) : (eval K).f k = 0 :=
   (HomologicalComplex.isZero_single_obj_X (.up ℤ) 0 (𝟙_ C) k hk).eq_of_tgt _ _
 
+omit [∀ (X₁ : C), PreservesColimit (Functor.empty C) ((curriedTensor C).obj X₁)] in
 lemma ι_eval_f (q p : ℤ) (h : q + p = 0) :
     HomologicalComplex.ιTensorObj K.rightDual K q p 0 h ≫ (eval K).f 0 =
       evalPQ K q p h ≫ (HomologicalComplex.singleObjXSelf (.up ℤ) 0 (𝟙_ C)).inv := by
@@ -289,12 +294,14 @@ section Unitors
 
 variable (L : CochainComplex C ℤ)
 
+omit [∀ (X₁ : C), PreservesColimit (Functor.empty C) ((curriedTensor C).obj X₁)] in
 lemma leftUnitor_inv_f (n : ℤ) :
     (λ_ L).inv.f n = (λ_ (L.X n)).inv ≫
       (HomologicalComplex.singleObjXSelf (.up ℤ) 0 (𝟙_ C)).inv ▷ L.X n ≫
         HomologicalComplex.ιTensorObj (𝟙_ (CochainComplex C ℤ)) L 0 n n (zero_add n) :=
   HomologicalComplex.leftUnitor'_inv L n
 
+omit [∀ (X₁ : C), PreservesColimit (Functor.empty C) ((curriedTensor C).obj X₁)] in
 lemma rightUnitor_inv_f (n : ℤ) :
     (ρ_ L).inv.f n = (ρ_ (L.X n)).inv ≫
       L.X n ◁ (HomologicalComplex.singleObjXSelf (.up ℤ) 0 (𝟙_ C)).inv ≫
@@ -307,11 +314,13 @@ namespace rightDual
 
 variable (a b : ℤ) [K.IsStrictlyGE a] [K.IsStrictlyLE b]
 
+omit [∀ (X₁ : C), PreservesColimit (Functor.empty C) ((curriedTensor C).obj X₁)] in
 lemma singleObjXSelf_inv_coev_f :
     (HomologicalComplex.singleObjXSelf (.up ℤ) 0 (𝟙_ C)).inv ≫ (coev K a b).f 0 =
       coevZero K a b := by
   rw [coev, HomologicalComplex.mkHomFromSingle_f, Iso.inv_hom_id_assoc]
 
+omit [∀ (X₁ : C), PreservesColimit (Functor.empty C) ((curriedTensor C).obj X₁)] in
 lemma evalCoev_term (p q k n : ℤ) (hpq : p + q = 0) (hk : q + n = k) (hpk : p + k = n) :
     (λ_ (K.X n)).inv ≫ coevPQ K p q hpq ▷ K.X n ≫ (α_ _ _ _).hom ≫
       K.X p ◁ (HomologicalComplex.ιTensorObj K.rightDual K q n k hk ≫ (eval K).f k) ≫
@@ -334,6 +343,7 @@ lemma evalCoev_term (p q k n : ℤ) (hpq : p + q = 0) (hk : q + n = k) (hpk : p 
   · rw [ite_eq_right (by omega), eval_f_eq_zero K k hk0]
     simp
 
+omit [∀ (X₁ : C), PreservesColimit (Functor.empty C) ((curriedTensor C).obj X₁)] in
 lemma coev_whiskerRight_comp :
     coev K a b ▷ K ≫ (α_ K K.rightDual K).hom ≫ K ◁ eval K = (λ_ K).hom ≫ (ρ_ K).inv := by
   ext n
@@ -362,6 +372,7 @@ lemma coev_whiskerRight_comp :
   · rfl
   · exact (isZero_X_of_notMem K a b n hn).eq_of_src _ _
 
+omit [∀ (X₁ : C), PreservesColimit (Functor.empty C) ((curriedTensor C).obj X₁)] in
 lemma coevEval_term (n p q k : ℤ) (hpq : p + q = 0) (hk : n + p = k) (hkq : k + q = n) :
     (ρ_ (K.rightDual.X n)).inv ≫ K.rightDual.X n ◁ coevPQ K p q hpq ≫ (α_ _ _ _).inv ≫
       (HomologicalComplex.ιTensorObj K.rightDual K n p k hk ≫ (eval K).f k) ▷ K.rightDual.X q ≫
@@ -384,6 +395,7 @@ lemma coevEval_term (n p q k : ℤ) (hpq : p + q = 0) (hk : n + p = k) (hkq : k 
   · rw [ite_eq_right (by omega), eval_f_eq_zero K k hk0]
     simp
 
+omit [∀ (X₁ : C), PreservesColimit (Functor.empty C) ((curriedTensor C).obj X₁)] in
 lemma whiskerLeft_coev_comp :
     K.rightDual ◁ coev K a b ≫ (α_ K.rightDual K K.rightDual).inv ≫ eval K ▷ K.rightDual =
       (ρ_ K.rightDual).hom ≫ (λ_ K.rightDual).inv := by

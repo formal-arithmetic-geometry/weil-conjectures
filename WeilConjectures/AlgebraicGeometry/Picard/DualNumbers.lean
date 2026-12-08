@@ -168,7 +168,7 @@ noncomputable def dualNumbersUnitsScale (c : Γ(X, ⊤)) :
           mapRingHom (X.presheaf.map i).hom (scale _ _)
         ext
         · simp only [DualNumber.fst_scale, DualNumber.fst_mapRingHom]
-          try rfl
+          rfl
         · simp only [DualNumber.snd_mapRingHom, DualNumber.snd_scale, map_mul]
           exact congrArg (· * _) (X.presheaf_map_homOfLE_top_apply c i).symm }
 
