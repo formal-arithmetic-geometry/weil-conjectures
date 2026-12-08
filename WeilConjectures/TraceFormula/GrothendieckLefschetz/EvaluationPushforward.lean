@@ -207,6 +207,21 @@ noncomputable def verdierDualExchangeMap :
         eqToHom (dualizingComplex_eq_of_eq Λ (Category.comp_id a))))
 
 variable (a K) in
+/-- The Verdier-duality exchange of `a` is the component at `K` of the Verdier-duality exchange
+isomorphism `AlgebraicGeometry.Etale.verdierDualRightDerivedLowerShriekIso` of `a` over `s`,
+followed by `ω_{a ≫ 𝟙} = ω_a`. -/
+lemma verdierDualExchangeMap_eq :
+    have := isIso_projectionMap_of_finite Λ a
+    verdierDualExchangeMap a K =
+      (verdierDualRightDerivedLowerShriekIso Λ a (𝟙 _)
+          (rightDerivedLowerShriekCompIso Λ a (𝟙 _))).hom.app (op K) ≫
+        (R((a)_*[ModuleCat.{u + 1} Λ])).map (((RHom(X)[ModuleCat.{u + 1} Λ]).obj (op K)).map
+          (eqToHom (dualizingComplex_eq_of_eq Λ (Category.comp_id a)))) := by
+  intro _
+  rw [verdierDualExchangeMap, Functor.map_comp, Functor.map_comp, ← Category.assoc]
+  rfl
+
+variable (a K) in
 /-- The *Künneth map to the point* `Ra_! K ⊠ 𝔻_s (Ra_! K) ⟶ R(a × a)_* (K ⊠ 𝔻_X K)`: the
 identification `Ra_! ≅ Ra_*` on the first factor, the Verdier-duality exchange on the second
 factor and the Künneth map `Ra_* K ⊠ Ra_* 𝔻_X K ⟶ R(a × a)_* (K ⊠ 𝔻_X K)`. -/
