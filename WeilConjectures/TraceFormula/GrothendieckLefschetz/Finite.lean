@@ -51,7 +51,13 @@ tr_Λ(F_{c,m} ∣ RΓ_c(X, K)) = ∑_{x̄} tr_Λ(F_{x̄,m} ∣ K_x̄).
   Frobenius correspondences, from its affine case
   `AlgebraicGeometry.Etale.frobeniusTraceFormulaHolds_of_isAffine` and the additivity of the
   global trace along an open subscheme and its closed complement
-  `AlgebraicGeometry.Etale.trace_frobeniusCompactOperator_eq_add` (stated with `sorry`).
+  `AlgebraicGeometry.Etale.trace_frobeniusCompactOperator_eq_add`.
+- `AlgebraicGeometry.Etale.trace_frobeniusCompactOperator_eq_add`: the additivity, from the
+  additivity along the localization triangle on `X`
+  `AlgebraicGeometry.Etale.trace_frobeniusCompactOperator_eq_add_lowerShriek` (stated with
+  `sorry`) and the comparison of the operators on `RΓ_c(X, Rj_! K_{|U})` and `RΓ_c(U, K_{|U})`
+  (`AlgebraicGeometry.Etale.frobeniusCompactOperator_lowerShriekFrobeniusCorrespondence`), and
+  likewise for `Z`.
 - `AlgebraicGeometry.Etale.frobeniusTraceFormulaHolds_of_isAffine`: the affine case, the trace
   formula in degree one for the model Frobenius `Φ_X^m` of the model `X₀ ×_k 𝔽_{q^m}`
   (`AlgebraicGeometry.Etale.traceFormulaHolds_of_isAffine`).
@@ -80,6 +86,27 @@ restrictions of `ψ` are those of `ψ` (`AlgebraicGeometry.Etale.trace_frobenius
 The duals on `U` and `Z` needed to apply the formula there exist by perfectness
 (`AlgebraicGeometry.Etale.isPerfect_compactlySupportedGlobalSections`,
 `AlgebraicGeometry.Etale.isPerfect_geometricStalk`).
+
+The additivity on `X₀` is reduced to the localization triangle
+`Rj_! K_{|U} ⟶ K ⟶ Ri_! K_{|Z} ⟶` on `X` itself: the composition isomorphisms
+`RΓ_c(X, Rj_! K_{|U}) ≅ RΓ_c(U, K_{|U})` and `RΓ_c(X, Ri_! K_{|Z}) ≅ RΓ_c(Z, K_{|Z})`
+intertwine the operators of the pushforwards `ψ'_U = Rj_! ψ_{|U} ∘ θ_{j,1}` and
+`ψ'_Z = Ri_! ψ_{|Z} ∘ θ_{i,1}` of the restrictions with those of the restrictions. The
+remaining statement `AlgebraicGeometry.Etale.trace_frobeniusCompactOperator_eq_add_lowerShriek`
+is stated with `sorry`. Its proof needs a chain-level model: on a K-injective model `I` of `K`,
+with `ψ` lifted to a chain map `LΦ_X^* I ⟶ I`, the short exact sequence
+`0 ⟶ j_! j^* I ⟶ I ⟶ i_* i^* I ⟶ 0` carries compatible correspondences realising `ψ'_U`,
+`ψ` and `ψ'_Z`. Pushing it through a chain-level model of `RΓ_c` together with the pullbacks
+`(Φ_X^m)^♯` gives a short exact sequence of complexes of `Λ`-modules with an endomorphism
+realising the three operators, and the traces add by
+`DerivedCategory.trace_eq_trace_add_trace_of_shortExact_of_isPerfect`. The pullback
+`(Φ_X^m)^♯` is built from the composition and compactification isomorphisms of `Rf_!`, which
+exist only in the derived category; a chain-level model of them is missing.
+
+The geometric fibre over `k̄` (`AlgebraicGeometry.Scheme.Hom.geometricFiberOverField`) lies over
+`Spec k̄` with the ring structure `Field.toCommRing`, as in the statements over a field `Ω` that
+are applied to it, so that the objects of `D(Λ)` they produce are syntactically the ones in the
+statements here and their duals are found by instance search.
 
 The fixed points are morphisms `x̄ : Spec k̄ ⟶ X` over `Spec k̄`; there are finitely many of
 them, and the sums are `finsum`s. The perfectness of `RΓ_c(X, K)` and of the stalks is given by
@@ -121,38 +148,40 @@ instance [LocallyOfFiniteType f] : IsFinite f.geometricFiberFrobenius :=
   geometricFiberMap_of_isStableUnderBaseChange (P := @IsFinite) _ _ inferInstance
 
 /-- The geometric fibre `X = X₀ ×_k k̄` of a scheme over `k`, as a scheme over `k̄`. -/
-noncomputable abbrev geometricFiberOver :
+noncomputable abbrev geometricFiberOverField :
     Over (Spec (@CommRingCat.of (AlgebraicClosure k) Field.toCommRing)) :=
   Over.mk f.geometricFiberToAlgebraicClosure
 
 /-- The scheme Frobenius `Φ_X` of the geometric fibre, as an endomorphism over `k̄`. -/
-noncomputable abbrev geometricFiberFrobeniusOver : f.geometricFiberOver ⟶ f.geometricFiberOver :=
+noncomputable abbrev geometricFiberFrobeniusOverField :
+    f.geometricFiberOverField ⟶ f.geometricFiberOverField :=
   Over.homMk f.geometricFiberFrobenius
     f.geometricFiberFrobenius_comp_geometricFiberToAlgebraicClosure
 
-/-- The base change `φ_k̄ : Y ⟶ X` of a morphism `φ : Y₀ ⟶ X₀` over `k`, as a morphism over
-`k̄`. -/
-noncomputable abbrev geometricFiberMapOver {Y₀ : Scheme.{u}} (φ : Y₀ ⟶ X₀) :
-    (φ ≫ f).geometricFiberOver ⟶ f.geometricFiberOver :=
+/-- The base change `φ_k̄ : Y ⟶ X` of a morphism `φ : Y₀ ⟶ X₀` over `k`, as a morphism
+over `k̄`. -/
+noncomputable abbrev geometricFiberMapOverField {Y₀ : Scheme.{u}} (φ : Y₀ ⟶ X₀) :
+    (φ ≫ f).geometricFiberOverField ⟶ f.geometricFiberOverField :=
   Over.homMk (geometricFiberMap φ rfl)
     (geometricFiberMap_comp_geometricFiberToAlgebraicClosure φ rfl)
 
-instance [LocallyOfFiniteType f] : LocallyOfFiniteType f.geometricFiberOver.hom :=
+instance [LocallyOfFiniteType f] : LocallyOfFiniteType f.geometricFiberOverField.hom :=
   inferInstanceAs (LocallyOfFiniteType (Limits.pullback.snd f (specAlgebraicClosure k).hom))
 
-instance [QuasiCompact f] : QuasiCompact f.geometricFiberOver.hom :=
+instance [QuasiCompact f] : QuasiCompact f.geometricFiberOverField.hom :=
   inferInstanceAs (QuasiCompact (Limits.pullback.snd f (specAlgebraicClosure k).hom))
 
-instance [IsSeparated f] : IsSeparated f.geometricFiberOver.hom :=
+instance [IsSeparated f] : IsSeparated f.geometricFiberOverField.hom :=
   inferInstanceAs (IsSeparated (Limits.pullback.snd f (specAlgebraicClosure k).hom))
 
-instance [LocallyOfFiniteType f] : IsFinite f.geometricFiberFrobeniusOver.left :=
+instance [LocallyOfFiniteType f] : IsFinite f.geometricFiberFrobeniusOverField.left :=
   inferInstanceAs (IsFinite f.geometricFiberFrobenius)
 
 /-- The base change `φ_k̄` of a morphism over `k` commutes with the scheme Frobenii. -/
-lemma geometricFiberFrobeniusOver_comp_geometricFiberMapOver {Y₀ : Scheme.{u}} (φ : Y₀ ⟶ X₀) :
-    (φ ≫ f).geometricFiberFrobeniusOver ≫ f.geometricFiberMapOver φ =
-      f.geometricFiberMapOver φ ≫ f.geometricFiberFrobeniusOver := by
+lemma geometricFiberFrobeniusOverField_comp_map {Y₀ : Scheme.{u}}
+    (φ : Y₀ ⟶ X₀) :
+    (φ ≫ f).geometricFiberFrobeniusOverField ≫ f.geometricFiberMapOverField φ =
+      f.geometricFiberMapOverField φ ≫ f.geometricFiberFrobeniusOverField := by
   ext1
   exact (geometricFiberMap_comp_geometricFiberFrobenius φ rfl).symm
 
@@ -526,7 +555,8 @@ instance [LocallyOfFiniteType f] : IsUniversalHomeomorphism f.geometricFiberFrob
   have := (isModelFrobenius_geometricFiberFrobenius f).isUniversalHomeomorphism 1
   rwa [ProEtale.CondensedRing.frobeniusIterate_one] at this
 
-instance [LocallyOfFiniteType f] : IsUniversalHomeomorphism f.geometricFiberFrobeniusOver.left :=
+instance [LocallyOfFiniteType f] :
+    IsUniversalHomeomorphism f.geometricFiberFrobeniusOverField.left :=
   inferInstanceAs (IsUniversalHomeomorphism f.geometricFiberFrobenius)
 
 /-- **The trace formula for Frobenius correspondences on an affine scheme**: the trace formula
@@ -568,13 +598,14 @@ theorem frobeniusTraceFormulaHolds_of_isAffine [IsAffine X₀] [LocallyOfFiniteT
 immersion `j : U₀ ⟶ X₀` and a closed immersion `i : Z₀ ⟶ X₀` with complementary images,
 `K ∈ Dᵇctf(X, Λ)`, a Frobenius correspondence `ψ` on `K` and `m ≥ 1`,
 ```
-tr_Λ(T_{c_m}(ψ_m) ∣ RΓ_c(X, K)) =
-  tr_Λ(T_{c_m}(ψ'_{U,m}) ∣ RΓ_c(X, Rj_! K_{|U})) + tr_Λ(T_{c_m}(ψ'_{Z,m}) ∣ RΓ_c(X, Ri_! K_{|Z}))
+tr_Λ(T_{c_m}(ψ_m) ∣ RΓ_c(X, K)) = tr_Λ(T_{c_m}(ψ'_{U,m}) ∣ RΓ_c(X, Rj_! K_{|U}))
+  + tr_Λ(T_{c_m}(ψ'_{Z,m}) ∣ RΓ_c(X, Ri_! K_{|Z}))
 ```
 for the pushforwards `ψ'_U`, `ψ'_Z` (`AlgebraicGeometry.Etale.lowerShriekFrobeniusCorrespondence`)
 of the restrictions of `ψ` to `U` and `Z`, for all choices of duals. -/
 theorem trace_frobeniusCompactOperator_eq_add_lowerShriek [LocallyOfFiniteType f]
-    [QuasiCompact f] [IsSeparated f] {U₀ Z₀ : Scheme.{u}} (j : U₀ ⟶ X₀) (i : Z₀ ⟶ X₀)
+    [QuasiCompact f] [IsSeparated f] {U₀ Z₀ : Scheme.{u}} (j : U₀ ⟶ X₀)
+    (i : Z₀ ⟶ X₀)
     [IsOpenImmersion j] [QuasiCompact j] [IsClosedImmersion i]
     (hji : IsCompl (Set.range j.base) (Set.range i.base))
     [HasCompactification f.geometricFiberToAlgebraicClosure]
@@ -584,13 +615,13 @@ theorem trace_frobeniusCompactOperator_eq_add_lowerShriek [LocallyOfFiniteType f
       f.geometricFiberToAlgebraicClosure).obj ((DerivedCategoryFiniteTor.ι _ _).obj K))]
     [HasRightDual ((compactlySupportedGlobalSections (ModuleCat.{u + 1} Λ)
       f.geometricFiberToAlgebraicClosure).obj
-        ((R((f.geometricFiberMapOver j).left)_![ModuleCat.{u + 1} Λ]).obj
+        ((R((f.geometricFiberMapOverField j).left)_![ModuleCat.{u + 1} Λ]).obj
           ((DerivedCategoryFiniteTor.ι _ (j ≫ f).geometricFiber).obj
             ((DerivedCategoryFiniteTor.leftDerivedUpperStar _ (Hom.geometricFiberMap j rfl)).obj
               K))))]
     [HasRightDual ((compactlySupportedGlobalSections (ModuleCat.{u + 1} Λ)
       f.geometricFiberToAlgebraicClosure).obj
-        ((R((f.geometricFiberMapOver i).left)_![ModuleCat.{u + 1} Λ]).obj
+        ((R((f.geometricFiberMapOverField i).left)_![ModuleCat.{u + 1} Λ]).obj
           ((DerivedCategoryFiniteTor.ι _ (i ≫ f).geometricFiber).obj
             ((DerivedCategoryFiniteTor.leftDerivedUpperStar _ (Hom.geometricFiberMap i rfl)).obj
               K))))] :
@@ -598,14 +629,14 @@ theorem trace_frobeniusCompactOperator_eq_add_lowerShriek [LocallyOfFiniteType f
         f.geometricFiberFrobenius_comp_geometricFiberToAlgebraicClosure ψ m) =
       trace (frobeniusCompactOperator Λ f.geometricFiberFrobenius
           f.geometricFiberFrobenius_comp_geometricFiberToAlgebraicClosure
-          (lowerShriekFrobeniusCorrespondence Λ (j ≫ f).geometricFiberFrobeniusOver
-            f.geometricFiberFrobeniusOver
-            (f.geometricFiberFrobeniusOver_comp_geometricFiberMapOver j) (ψ.restrict f j)) m) +
+          (lowerShriekFrobeniusCorrespondence Λ (j ≫ f).geometricFiberFrobeniusOverField
+            f.geometricFiberFrobeniusOverField
+            (f.geometricFiberFrobeniusOverField_comp_map j) (ψ.restrict f j)) m) +
         trace (frobeniusCompactOperator Λ f.geometricFiberFrobenius
           f.geometricFiberFrobenius_comp_geometricFiberToAlgebraicClosure
-          (lowerShriekFrobeniusCorrespondence Λ (i ≫ f).geometricFiberFrobeniusOver
-            f.geometricFiberFrobeniusOver
-            (f.geometricFiberFrobeniusOver_comp_geometricFiberMapOver i) (ψ.restrict f i)) m) := by
+          (lowerShriekFrobeniusCorrespondence Λ (i ≫ f).geometricFiberFrobeniusOverField
+            f.geometricFiberFrobeniusOverField
+            (f.geometricFiberFrobeniusOverField_comp_map i) (ψ.restrict f i)) m) := by
   sorry
 
 /-- **Additivity of the trace on compactly supported cohomology for an open subscheme and its
@@ -643,31 +674,31 @@ theorem trace_frobeniusCompactOperator_eq_add [LocallyOfFiniteType f] [QuasiComp
   have : HasInvertibleExponent Λ f.geometricFiber := .of_hom f.geometricFiberToAlgebraicClosure
   let dU : HasRightDual ((compactlySupportedGlobalSections (ModuleCat.{u + 1} Λ)
       f.geometricFiberToAlgebraicClosure).obj
-        ((R((f.geometricFiberMapOver j).left)_![ModuleCat.{u + 1} Λ]).obj
+        ((R((f.geometricFiberMapOverField j).left)_![ModuleCat.{u + 1} Λ]).obj
           ((DerivedCategoryFiniteTor.ι _ (j ≫ f).geometricFiber).obj
             ((DerivedCategoryFiniteTor.leftDerivedUpperStar _ (Hom.geometricFiberMap j rfl)).obj
               K)))) :=
     (isPerfect_compactlySupportedGlobalSections Λ f.geometricFiberToAlgebraicClosure _
       (constructibleFiniteTor_rightDerivedLowerShriek Λ f.geometricFiberToAlgebraicClosure
-        (f.geometricFiberMapOver j).left
+        (f.geometricFiberMapOverField j).left
         ((DerivedCategoryFiniteTor.leftDerivedUpperStar _ (Hom.geometricFiberMap j rfl)).obj
           K).property)).isDualizable.some
   let dZ : HasRightDual ((compactlySupportedGlobalSections (ModuleCat.{u + 1} Λ)
       f.geometricFiberToAlgebraicClosure).obj
-        ((R((f.geometricFiberMapOver i).left)_![ModuleCat.{u + 1} Λ]).obj
+        ((R((f.geometricFiberMapOverField i).left)_![ModuleCat.{u + 1} Λ]).obj
           ((DerivedCategoryFiniteTor.ι _ (i ≫ f).geometricFiber).obj
             ((DerivedCategoryFiniteTor.leftDerivedUpperStar _ (Hom.geometricFiberMap i rfl)).obj
               K)))) :=
     (isPerfect_compactlySupportedGlobalSections Λ f.geometricFiberToAlgebraicClosure _
       (constructibleFiniteTor_rightDerivedLowerShriek Λ f.geometricFiberToAlgebraicClosure
-        (f.geometricFiberMapOver i).left
+        (f.geometricFiberMapOverField i).left
         ((DerivedCategoryFiniteTor.leftDerivedUpperStar _ (Hom.geometricFiberMap i rfl)).obj
           K).property)).isDualizable.some
   have hU := frobeniusCompactOperator_lowerShriekFrobeniusCorrespondence Λ _ _
-    (f.geometricFiberFrobeniusOver_comp_geometricFiberMapOver j) (ψ.restrict f j) m
+    (f.geometricFiberFrobeniusOverField_comp_map j) (ψ.restrict f j) m
   have eU := @trace_eq_of_iso _ _ _ _ _ _ dU ‹_› (asIso _) _ _ hU
   have hZ := frobeniusCompactOperator_lowerShriekFrobeniusCorrespondence Λ _ _
-    (f.geometricFiberFrobeniusOver_comp_geometricFiberMapOver i) (ψ.restrict f i) m
+    (f.geometricFiberFrobeniusOverField_comp_map i) (ψ.restrict f i) m
   have eZ := @trace_eq_of_iso _ _ _ _ _ _ dZ ‹_› (asIso _) _ _ hZ
   exact (trace_frobeniusCompactOperator_eq_add_lowerShriek f Λ j i hji K ψ hm).trans
     (congrArg₂ (· + ·) eU eZ)
