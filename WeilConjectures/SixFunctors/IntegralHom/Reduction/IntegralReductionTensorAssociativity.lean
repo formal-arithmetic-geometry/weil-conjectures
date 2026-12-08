@@ -193,7 +193,7 @@ attribute [local implicit_reducible] completedIntegralCoefficientSheaf
   integralDerivedReduction scalarReductionSourceDerived scalarReductionTargetDerived
   integralReductionSourceHasDerivedCategory integralReductionTargetHasDerivedCategory
   coefficientFiniteHasDerived coefficientFiniteDerivedExtension derivedCategory
-  CategoryTheory.sheafCompose CommRingCat.hasForgetToRingCat
+  CommRingCat.hasForgetToRingCat
 
 -- Comparing the fixed localization models requires many definitional equalities.
 attribute [-instance] CategoryTheory.GrothendieckTopology.hasSheafify_of_essentiallySmall in

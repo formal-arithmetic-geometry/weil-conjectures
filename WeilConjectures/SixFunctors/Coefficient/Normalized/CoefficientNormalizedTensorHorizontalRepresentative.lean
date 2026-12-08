@@ -57,7 +57,7 @@ attribute [local irreducible] coefficientFiniteQuotientModel
   coefficientTotalTensor coefficientTensorGenerator
 
 attribute [local implicit_reducible] integralCoefficientSheaf
-  integralCoefficientCommRingSheaf CategoryTheory.sheafCompose
+  integralCoefficientCommRingSheaf
   CommRingCat.hasForgetToRingCat
 
 private def alpha {W : Scheme.{t}} (K : Complex l E W)
@@ -421,7 +421,7 @@ attribute [local irreducible] coefficientFiniteQuotientDerived HasDerivedCategor
   CoefficientTensorModels.iso
 
 attribute [local implicit_reducible] integralCoefficientSheaf
-  integralCoefficientCommRingSheaf CategoryTheory.sheafCompose
+  integralCoefficientCommRingSheaf
   CommRingCat.hasForgetToRingCat
 
 variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
