@@ -9,6 +9,7 @@ public import WeilConjectures.AlgebraicGeometry.SpTowerCalculus.CoefficientTower
 public import WeilConjectures.AlgebraicGeometry.SpTowerShriek.SmoothPurityStrictFiniteProperExchangeFace
 public import WeilConjectures.AlgebraicGeometry.SpTowerShriek.TowerGeometryAdjunctionEvaluation
 public import WeilConjectures.CategoryTheory.ProperBaseChange.ExchangeMateCube
+public import WeilConjectures.CategoryTheory.Adjunction.MateEqOfCounit
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.LowerShriekBaseChange
 public import WeilConjectures.Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
 import WeilConjectures.Tactic.HEqCongr
@@ -47,6 +48,9 @@ zero `j_! K` of towers with an étale origin at every level.
 The same derived categories of constant-ring modules occur with syntactically different
 instances in the tower interface and in the fixed-scalar comparisons; the two are related by
 the tactic `heq_congr`, which keeps the kernel from unfolding the derived categories.
+
+The right-adjoint comparison of `ComparisonAdjunctionCoordinates.ofIsEquivalence`, the mate of the
+inverse of the left-adjoint comparison, is invertible because `e` and `d` are equivalences.
 -/
 
 @[expose] public noncomputable section
@@ -122,21 +126,6 @@ theorem isIso_mateEquiv_app_of_isEquivalence (adj₁ : L₁ ⊣ R₁) (adj₂ : 
   · funext x
     simp
 
-/-- A right-adjoint comparison satisfying the counit equation is the mate of the inverse of
-the left-adjoint comparison. -/
-theorem mateEquiv_eq_of_counit {C₁ C₂ C₃ C₄ : Type*} [Category C₁] [Category C₂]
-    [Category C₃] [Category C₄] {e : C₁ ⥤ C₃} {d : C₂ ⥤ C₄} {L : C₁ ⥤ C₂} {G : C₂ ⥤ C₁}
-    (adj : L ⊣ G) {l : C₃ ⥤ C₄} {g : C₄ ⥤ C₃} (level : l ⊣ g)
-    (left : L ⋙ d ≅ e ⋙ l) (right : G ⋙ e ⟶ d ⋙ g)
-    (h : ∀ K : C₂, l.map (right.app K) ≫ level.counit.app (d.obj K) =
-      left.inv.app (G.obj K) ≫ d.map (adj.counit.app K)) :
-    mateEquiv adj level (TwoSquare.mk _ _ _ _ left.inv) = right := by
-  ext K
-  apply (level.homEquiv _ _).symm.injective
-  simp only [Adjunction.homEquiv_counit]
-  rw [mateEquiv_counit]
-  exact (h K).symm
-
 /-- **Mates commute with evaluation functors.** Let `θ` be a square of left adjoints
 `F ⊣ R`, `K ⊣ S` and `θ'` a square of left adjoints `F' ⊣ R'`, `K' ⊣ S'`, related by
 evaluation functors `a, b, c, d` through comparison isomorphisms of the four left adjoints
@@ -168,8 +157,8 @@ theorem mateEquiv_evaluation
         qK.app (H.obj E) ≫ S'.map (pH.hom.app E) =
       pG.hom.app (R.obj E) ≫ G'.map (qF.app E) ≫
         (mateEquiv adj' adjK' (TwoSquare.mk _ _ _ _ θ')).app (b.obj E) := by
-  obtain rfl := mateEquiv_eq_of_counit adj adj' pF qF hF
-  obtain rfl := mateEquiv_eq_of_counit adjK adjK' pK qK hK
+  obtain rfl := Adjunction.mateEquiv_eq_of_counit adj adj' pF.inv qF fun E ↦ (hF E).symm
+  obtain rfl := Adjunction.mateEquiv_eq_of_counit adjK adjK' pK.inv qK fun E ↦ (hK E).symm
   refine exchangeMate_cube adj adjK adj' adjK' a b c d pF pG pH pK θ θ' (fun X ↦ ?_) E
   rw [← cancel_epi (pK.hom.app (G.obj X) ≫ K'.map (pG.hom.app X)), Category.assoc,
     Category.assoc, ← reassoc_of% (hc X)]
@@ -190,8 +179,7 @@ end CategoryTheory
 namespace AlgebraicGeometry.ProEtale.SpTowerShriek
 
 /-- Adjunction coordinates along equivalences `e`, `d`, determined by the left-adjoint
-comparison: the right-adjoint comparison is the mate of the inverse of `left`, which is
-invertible since `e` and `d` are equivalences. -/
+comparison: the right-adjoint comparison is the mate of the inverse of `left`. -/
 @[simps left]
 def ComparisonAdjunctionCoordinates.ofIsEquivalence
     {C₁ C₂ C₃ C₄ : Type*} [Category C₁] [Category C₂] [Category C₃] [Category C₄]

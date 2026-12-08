@@ -97,9 +97,7 @@ theorem compactificationEtaleComparison_app_comparisonUpperStar
 
 /-- **The pro-étale comparison is invertible on complexes bounded below of étale origin**: for
 an étale `e` with a compactification `c` and `K` bounded below of étale origin, the comparison
-`De_! K ⟶ Rf_!(c) K` is an isomorphism. Writing `K ≅ ν^* K₀`, it is `ν^*` of the étale comparison
-up to isomorphisms (`compactificationEtaleComparison_app_comparisonUpperStar`), which is
-invertible (`AlgebraicGeometry.Etale.isIso_compactificationEtaleComparison`). -/
+`De_! K ⟶ Rf_!(c) K` is an isomorphism. -/
 theorem isIso_compactificationEtaleComparison_app
     (K : (DerivedCategory.plusEtaleOrigin (ModuleCat.{u + 1} Λ) X).FullSubcategory) :
     IsIso ((compactificationEtaleComparison Λ e c).app K) := by

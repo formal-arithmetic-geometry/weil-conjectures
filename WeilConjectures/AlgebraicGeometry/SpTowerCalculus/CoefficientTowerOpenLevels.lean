@@ -8,6 +8,7 @@ module
 public import WeilConjectures.AlgebraicGeometry.SpTowerCalculus.CoefficientTowerClopenUnit
 public import WeilConjectures.AlgebraicGeometry.SpTowerShriek.SmoothPurityStrictCompactificationComparisonData
 public import WeilConjectures.CategoryTheory.Exact.ExactLocalizationInverseMate
+public import WeilConjectures.CategoryTheory.Adjunction.MapCounitOfUnitComp
 import all WeilConjectures.CategoryTheory.Exact.ExactLocalizationInverseMate
 import all WeilConjectures.SixFunctors.ConstructibleExceptionalCoefficients.Finite.FiniteCoordinateCalculus
 import all WeilConjectures.AlgebraicGeometry.SpTowerShriek.SmoothPurityStrictFiniteOpenExchangeFace
@@ -75,34 +76,6 @@ theorem exactLocalizationDerivedAdjunction_unit {C D : Type*} [Category C] [Cate
   ext n
   simp
 
-
-/-- Given adjunctions `F ⊣ G` and `F' ⊣ G'`, functors `N`, `M` and isomorphisms
-`e : F ⋙ M ≅ N ⋙ F'`, `a : G ⋙ N ≅ M ⋙ G'` compatible with the units, `M` of the counit of
-`F ⊣ G` is `e`, followed by `F'` of `a` and the counit of `F' ⊣ G'`. -/
-private lemma map_counit_app_of_unit_comp_eq' {C D C' D' : Type*} [Category C] [Category D]
-    [Category C'] [Category D'] {F : C ⥤ D} {G : D ⥤ C} {F' : C' ⥤ D'} {G' : D' ⥤ C'}
-    (adj : F ⊣ G) (adj' : F' ⊣ G') (N : C ⥤ C') (M : D ⥤ D')
-    (e : F ⋙ M ≅ N ⋙ F') (a : G ⋙ N ≅ M ⋙ G')
-    (hu : ∀ X, N.map (adj.unit.app X) ≫ a.hom.app (F.obj X) ≫
-      G'.map (e.hom.app X) = adj'.unit.app (N.obj X)) (Y : D) :
-    M.map (adj.counit.app Y) = e.hom.app (G.obj Y) ≫
-      F'.map (a.hom.app Y) ≫ adj'.counit.app (M.obj Y) := by
-  rw [← cancel_epi (e.inv.app (G.obj Y))]
-  simp only [Iso.inv_hom_id_app_assoc]
-  apply (adj'.homEquiv _ _).injective
-  rw [Adjunction.homEquiv_unit, Adjunction.homEquiv_unit]
-  conv_lhs => rw [← hu (G.obj Y)]
-  simp only [Functor.map_comp, Category.assoc]
-  rw [← G'.map_comp_assoc, Iso.hom_inv_id_app]
-  erw [CategoryTheory.Functor.map_id, Category.id_comp]
-  have hn := a.hom.naturality (adj.counit.app Y)
-  dsimp only [Functor.comp_map, Functor.comp_obj, Functor.id_obj] at hn
-  erw [← hn]
-  rw [← N.map_comp_assoc, adj.right_triangle_components]
-  erw [CategoryTheory.Functor.map_id, Category.id_comp]
-  have hn' := adj'.unit.naturality (a.hom.app Y)
-  dsimp only [Functor.comp_map, Functor.id_map] at hn'
-  erw [← reassoc_of% hn', adj'.right_triangle_components, Category.comp_id]
 end CategoryTheory
 
 namespace AlgebraicGeometry.ProEtale.SpTowerCalculus
@@ -258,7 +231,7 @@ theorem ev_map_open_derivedAdjunction_counit_app (n : ℕ) (M : SpTowerShriek.D 
           (((o.geometry j).pullEvaluation n).hom.app M) ≫
         (SpTowerShriek.comparisonLevelOpenAdjunction l E b j n).counit.app
           ((SpTowerShriek.Ev l E T n).obj M) :=
-  map_counit_app_of_unit_comp_eq' (o.openOp j).derivedAdjunction
+  Adjunction.map_counit_app_of_unit_comp_eq (o.openOp j).derivedAdjunction
     (SpTowerShriek.comparisonLevelOpenAdjunction l E b j n) (SpTowerShriek.Ev l E U n)
     (SpTowerShriek.Ev l E T n) (SpTowerShriek.openEvaluation l E b (o.openOp j) n)
     ((o.geometry j).pullEvaluation n)
@@ -316,7 +289,7 @@ theorem comparisonFiniteRealization_map_counit_app (n : ℕ)
           ((SpTowerShriek.comparisonFinitePull l E b j n).hom.app N) ≫
         (SpTowerShriek.comparisonLevelOpenAdjunction l E b j n).counit.app
           ((SpTowerShriek.comparisonFiniteRealization l E b T n).obj N) := by
-  refine map_counit_app_of_unit_comp_eq' _ _ _ _ _ _ (fun X ↦ ?_) N
+  refine Adjunction.map_counit_app_of_unit_comp_eq _ _ _ _ _ _ (fun X ↦ ?_) N
   erw [← comparisonLevelOpenAdjunction_unit_app_realization_assoc]
   rw [← Functor.map_comp]
   erw [Iso.inv_hom_id_app, CategoryTheory.Functor.map_id, Category.comp_id]
