@@ -16,13 +16,15 @@ Let `adj : F' ⊣ G'` be an adjunction, and let `φ : F ⋙ eB ≅ eA ⋙ F'` an
 `ε : F (G K) ⟶ K` carried by `eB` to the counit of `adj`, have triangle composites carried to
 identities. No naturality of `η` or `ε` is needed.
 
-The typical instance: `eA` and `eB` evaluate towers of sheaves at a level `n`, and `adj` is the
-finite adjunction at that level.
-
 ## Main statements
 
 * `CategoryTheory.Adjunction.map_comp_map_eq_id_of_unit_counit`: `eA (η_{G K} ≫ G ε_K) = 𝟙`.
 * `CategoryTheory.Adjunction.map_map_comp_eq_id_of_unit_counit`: `eB (F η_M ≫ ε_{F M}) = 𝟙`.
+
+## Implementation details
+
+The typical instance: `eA` and `eB` evaluate towers of sheaves at a level `n`, and `adj` is the
+finite adjunction at that level.
 -/
 
 @[expose] public section
