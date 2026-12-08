@@ -8,6 +8,8 @@ module
 public import WeilConjectures.CategoryTheory.Adjunction.MateComp
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.LocalTermPushforward
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.OpenClosedPieces
+import WeilConjectures.Tactic.RflByKernel
+import WeilConjectures.Tactic.TransportExact
 
 /-!
 # Proper pushforward of trace classes, finite coefficients
@@ -75,6 +77,10 @@ namespace AlgebraicGeometry.Etale
 
 open Scheme _root_.AlgebraicGeometry.Etale.DerivedCategory
 
+/-- The diagonal `X ⟶ X ×_S X` of a morphism `a : X ⟶ S`, as a morphism to `pullback a a`. -/
+noncomputable abbrev productDiagonal {X S : Scheme.{u}} (a : X ⟶ S) : X ⟶ pullback a a :=
+  pullback.diagonal a
+
 /-! ### The exchange map of a square -/
 
 section Exchange
@@ -84,20 +90,143 @@ variable (Λ : Type (u + 1)) [CommRing Λ] [Finite Λ] {C C' P P' : Scheme.{u}} 
   [HasCompactification s'] [HasCompactification (g ≫ s)] [QuasiCompact (g ≫ s)]
   [HasCompactification (s' ≫ q)] [QuasiCompact (s' ≫ q)]
 
+/-- The composition law `Rs_! Rg_* ≅ Rs_! Rg_! ≅ R(g ≫ s)_! = R(s' ≫ q)_! ≅ Rq_! Rs'_! ≅ Rq_* Rs'_!`
+of a commutative square `g ≫ s = s' ≫ q` with `g` and `q` proper. -/
+noncomputable def rightDerivedLowerStarLowerShriekSquare (w : g ≫ s = s' ≫ q) :
+    R((g)_*[ModuleCat.{u + 1} Λ]) ⋙ R(s)_![ModuleCat.{u + 1} Λ] ⟶
+      R(s')_![ModuleCat.{u + 1} Λ] ⋙ R((q)_*[ModuleCat.{u + 1} Λ]) :=
+  Functor.whiskerRight
+      (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) g).inv
+      (R(s)_![ModuleCat.{u + 1} Λ]) ≫
+    (rightDerivedLowerShriekSquareIso Λ w).hom ≫
+    Functor.whiskerLeft (R(s')_![ModuleCat.{u + 1} Λ])
+      (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) q).hom
+
 /-- The *exchange map* `Rg_* Rs'^! ⟶ Rs^! Rq_*` of a commutative square `g ≫ s = s' ≫ q` with
 `g` and `q` proper: the mate, under `Rs'_! ⊣ Rs'^!` and `Rs_! ⊣ Rs^!`, of the composition law
-`Rs_! Rg_* ≅ Rs_! Rg_! ≅ R(g ≫ s)_! = R(s' ≫ q)_! ≅ Rq_! Rs'_! ≅ Rq_* Rs'_!`. -/
+`AlgebraicGeometry.Etale.rightDerivedLowerStarLowerShriekSquare`. -/
 noncomputable def rightDerivedLowerStarUpperShriekExchange (w : g ≫ s = s' ≫ q) :
     R(s')^![Λ] ⋙ R((g)_*[ModuleCat.{u + 1} Λ]) ⟶ R((q)_*[ModuleCat.{u + 1} Λ]) ⋙ R(s)^![Λ] :=
   mateEquiv (rightDerivedUpperShriekAdjunction Λ s') (rightDerivedUpperShriekAdjunction Λ s)
-    (Functor.whiskerRight
-        (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) g).inv
-        (R(s)_![ModuleCat.{u + 1} Λ]) ≫
-      (rightDerivedLowerShriekSquareIso Λ w).hom ≫
-      Functor.whiskerLeft (R(s')_![ModuleCat.{u + 1} Λ])
-        (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) q).hom)
+    (rightDerivedLowerStarLowerShriekSquare Λ w)
 
 end Exchange
+
+/-! ### The transpose of dual base change -/
+
+section DualBaseChange
+
+variable (Λ : Type (u + 1)) [CommRing Λ] [Finite Λ] {F C X P : Scheme.{u}} {ι : F ⟶ C}
+  {d : F ⟶ X} {c : C ⟶ P} {Δ : X ⟶ P} [IsProper ι] [IsProper Δ] [HasCompactification c]
+  [QuasiCompact c] [HasCompactification d] [QuasiCompact d] [HasCompactification (ι ≫ c)]
+  [QuasiCompact (ι ≫ c)] [HasCompactification (d ≫ Δ)] [QuasiCompact (d ≫ Δ)]
+
+/-- **The transpose of dual base change**: for a cartesian square `ι ≫ c = d ≫ Δ` with `ι` and
+`Δ` proper, the `Rc_! ⊣ Rc^!` adjoint of the dual base change `Rι_* Rd^! N ⟶ Rc^! RΔ_* N` is the
+composition law of the square followed by the counit of `Rd_! ⊣ Rd^!`:
+```
+Rc_! Rι_* Rd^! N ≅ Rc_! Rι_! Rd^! N ≅ RΔ_! Rd_! Rd^! N ⟶ RΔ_! N ≅ RΔ_* N.
+``` -/
+theorem homEquiv_symm_rightDerivedUpperShriekLowerStarBaseChangeMap_app
+    (sq : IsPullback ι d c Δ) (N : DerivedCategory (Sheaf X.smallEtaleTopology
+      (ModuleCat.{u + 1} Λ))) :
+    ((rightDerivedUpperShriekAdjunction Λ c).homEquiv _ _).symm
+        ((rightDerivedUpperShriekLowerStarBaseChangeMap Λ sq).app N) =
+      (R(c)_![ModuleCat.{u + 1} Λ]).map
+          ((rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) ι).inv.app
+            ((R(d)^![Λ]).obj N)) ≫
+        (rightDerivedLowerShriekSquareIso Λ sq.w).hom.app ((R(d)^![Λ]).obj N) ≫
+        (R(Δ)_![ModuleCat.{u + 1} Λ]).map ((rightDerivedUpperShriekAdjunction Λ d).counit.app N) ≫
+        (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) Δ).hom.app N := by
+  have := isIso_rightDerivedLowerShriekBaseChangeMap Λ sq
+  have key := mateEquiv_rightDerivedLowerShriekBaseChangeMap_of_isProper Λ sq
+  have hEx : rightDerivedLowerShriekBaseChangeMap Λ sq =
+      (mateEquiv ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) ι).ofNatIsoRight
+          (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) ι).symm)
+        ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) Δ).ofNatIsoRight
+          (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) Δ).symm)).symm
+        (rightDerivedLowerShriekSquareIso Λ sq.w).hom := by
+    rw [Equiv.eq_symm_apply, CategoryTheory.mateEquiv_ofNatIsoRight, key]
+    ext X
+    simp [rightDerivedLowerShriekSquareIso]
+  have h₁ := Adjunction.homEquiv_symm_conjugateIsoEquiv_inv_app
+    (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) ι)
+    (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) ι)
+    (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) Δ)
+    (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) Δ)
+    (rightDerivedUpperShriekAdjunction Λ c) (rightDerivedUpperShriekAdjunction Λ d)
+    (rightDerivedLowerShriekSquareIso Λ sq.w) (rightDerivedLowerShriekBaseChangeMap Λ sq) hEx N
+  rw [conjugateIsoEquiv_apply_inv, Iso.symm_inv, asIso_hom] at h₁
+  transport_exact h₁
+
+omit [Finite Λ] in
+/-- The transpose of an inverse dual base change, abstractly. -/
+private lemma lowerShriek_map_inv_comp_transpose {CC CF CX CP : Type*} [Category CC] [Category CF]
+    [Category CX] [Category CP] {Lc : CC ⥤ CP} {Rc : CP ⥤ CC} (Ac : Lc ⊣ Rc) {Ld : CF ⥤ CX}
+    {Rd : CX ⥤ CF} (Ad : Ld ⊣ Rd) {Lι Sι : CF ⥤ CC} (σι : Lι ≅ Sι) {LΔ SΔ : CX ⥤ CP}
+    (σΔ : LΔ ≅ SΔ) (Sq : Lι ⋙ Lc ≅ Ld ⋙ LΔ) {N : CX} {ωF : CF}
+    (B : (Rd ⋙ Sι).obj N ⟶ (SΔ ⋙ Rc).obj N) (B' : (SΔ ⋙ Rc).obj N ⟶ (Rd ⋙ Sι).obj N)
+    (hB : B' ≫ B = 𝟙 _) (e : Rd.obj N ≅ ωF)
+    (h₁ : (Ac.homEquiv _ _).symm B = Lc.map (σι.inv.app (Rd.obj N)) ≫ Sq.hom.app (Rd.obj N) ≫
+      LΔ.map (Ad.counit.app N) ≫ σΔ.hom.app N)
+    (t : Rc.obj (SΔ.obj N) ⟶ Sι.obj ωF)
+    (ht : t = (B' ≫ Sι.map e.hom : Rc.obj (SΔ.obj N) ⟶ Sι.obj ωF))
+    (θ : Lc.obj (Sι.obj ωF) ⟶ SΔ.obj N) (hθ : θ = (Lc.map (σι.inv.app ωF) ≫ Sq.hom.app ωF ≫
+        LΔ.map (Ld.map e.inv ≫ Ad.counit.app N) ≫ σΔ.hom.app N : Lc.obj (Sι.obj ωF) ⟶ SΔ.obj N)) :
+    Lc.map t ≫ θ = Ac.counit.app (SΔ.obj N) := by
+  subst ht hθ
+  have n1 := σι.inv.naturality e.hom
+  have n2 := Sq.hom.naturality e.hom
+  simp only [Functor.comp_map] at n2
+  rw [Adjunction.homEquiv_counit] at h₁
+  simp only [Functor.map_comp, Category.assoc]
+  rw [← Lc.map_comp_assoc (Sι.map e.hom), n1, Lc.map_comp_assoc, reassoc_of% n2,
+    ← LΔ.map_comp_assoc (Ld.map e.hom), ← Ld.map_comp, Iso.hom_inv_id,
+    CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id, Category.id_comp, ← h₁,
+    ← Lc.map_comp_assoc, hB]
+  simp
+
+
+variable {ωX : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
+  {ωF : DerivedCategory (Sheaf F.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
+
+/-- The *tail of dual base change* `Rc^! RΔ_* ω_X ≅ Rι_* Rd^! ω_X ≅ Rι_* ω_F` of a cartesian square
+`ι ≫ c = d ≫ Δ`, for an isomorphism `e : Rd^! ω_X ≅ ω_F`. -/
+noncomputable def baseChangeTail (sq : IsPullback ι d c Δ) (e : (R(d)^![Λ]).obj ωX ≅ ωF) :
+    (R(c)^![Λ]).obj ((R((Δ)_*[ModuleCat.{u + 1} Λ])).obj ωX) ⟶
+      (R((ι)_*[ModuleCat.{u + 1} Λ])).obj ωF :=
+  ((rightDerivedUpperShriekLowerStarBaseChangeIso Λ sq).app ωX).hom ≫
+    (R((ι)_*[ModuleCat.{u + 1} Λ])).map e.hom
+
+/-- The *transpose of the tail of dual base change*
+`Rc_! Rι_* ω_F ≅ Rc_! Rι_! ω_F ≅ RΔ_! Rd_! ω_F ≅ RΔ_! Rd_! Rd^! ω_X ⟶ RΔ_! ω_X ≅ RΔ_* ω_X`: the
+composition law of the square followed by the counit of `Rd_! ⊣ Rd^!`. -/
+noncomputable def baseChangeTailTranspose (sq : IsPullback ι d c Δ)
+    (e : (R(d)^![Λ]).obj ωX ≅ ωF) :
+    (R(c)_![ModuleCat.{u + 1} Λ]).obj ((R((ι)_*[ModuleCat.{u + 1} Λ])).obj ωF) ⟶
+      (R((Δ)_*[ModuleCat.{u + 1} Λ])).obj ωX :=
+  (R(c)_![ModuleCat.{u + 1} Λ]).map
+      ((rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) ι).inv.app ωF) ≫
+    (rightDerivedLowerShriekSquareIso Λ sq.w).hom.app ωF ≫
+    (R(Δ)_![ModuleCat.{u + 1} Λ]).map ((R(d)_![ModuleCat.{u + 1} Λ]).map e.inv ≫
+      (rightDerivedUpperShriekAdjunction Λ d).counit.app ωX) ≫
+    (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) Δ).hom.app ωX
+
+/-- The transpose of the tail of dual base change is the `Rc_! ⊣ Rc^!` adjoint of the inverse of
+the tail: `Rc_!` of the tail followed by the transpose is the counit. -/
+theorem lowerShriek_map_baseChangeTail_comp_baseChangeTailTranspose
+    (sq : IsPullback ι d c Δ) (e : (R(d)^![Λ]).obj ωX ≅ ωF) :
+    (R(c)_![ModuleCat.{u + 1} Λ]).map (baseChangeTail Λ sq e) ≫ baseChangeTailTranspose Λ sq e =
+      (rightDerivedUpperShriekAdjunction Λ c).counit.app _ :=
+  lowerShriek_map_inv_comp_transpose (rightDerivedUpperShriekAdjunction Λ c)
+    (rightDerivedUpperShriekAdjunction Λ d)
+    (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) ι)
+    (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) Δ)
+    (rightDerivedLowerShriekSquareIso Λ sq.w) _ _
+    ((rightDerivedUpperShriekLowerStarBaseChangeIso Λ sq).hom_inv_id_app _) e
+    (homEquiv_symm_rightDerivedUpperShriekLowerStarBaseChangeMap_app Λ sq ωX)
+    (baseChangeTail Λ sq e) rfl (baseChangeTailTranspose Λ sq e) rfl
+end DualBaseChange
 
 variable {Λ : Type (u + 1)} [CommRing Λ] [Finite Λ] {Ω : Type u} [Field Ω]
 
@@ -181,7 +310,7 @@ instance isProper_prodMap [IsProper f] (hf : f ≫ a = aT) : IsProper (prodMap a
 
 /-- The diagonals are compatible with the product map: `f ≫ Δ_X = Δ_T ≫ (f × f)`. -/
 lemma diagonal_comp_prodMap (hf : f ≫ a = aT) :
-    f ≫ pullback.diagonal a = pullback.diagonal aT ≫ prodMap a aT hf := by
+    f ≫ productDiagonal a = productDiagonal aT ≫ prodMap a aT hf := by
   ext <;> simp
 
 variable [IsSeparated a] [LocallyOfFiniteType a] [QuasiCompact a]
@@ -221,29 +350,87 @@ and `Rc^!` of the evaluation kernel. -/
 noncomputable def kernelClass [HasInvertibleExponent Λ (Spec (.of Ω))]
     (hK : constructibleFiniteTor (ModuleCat.{u + 1} Λ) X K) :
     𝟙_ _ ⟶ (R(c.support)^![Λ]).obj
-      ((R((pullback.diagonal a)_*[ModuleCat.{u + 1} Λ])).obj (dualizingComplex Λ a)) :=
+      ((R((productDiagonal a)_*[ModuleCat.{u + 1} Λ])).obj (dualizingComplex Λ a)) :=
   c.mate ≫ (c.verdierDualityIso hK).hom ≫ (R(c.support)^![Λ]).map (evaluationKernel a K)
+
+omit [IsSeparated a] [LocallyOfFiniteType a] [QuasiCompact a] in
+/-- The fixed square of a correspondence is cartesian, through its support. -/
+lemma isPullback_fixedScheme_support :
+    IsPullback (fixedSchemeι a c.c₁ c.c₂ c.w) (fixedSchemeProj a c.c₁ c.c₂ c.w) c.support
+      (productDiagonal a) :=
+  isPullback_fixedScheme a c.c₁ c.c₂ c.w
+
+/-- The composition isomorphism `Rd^! ω_X ≅ ω_Fix(c)` of the dualizing complexes, along the
+projection `d : Fix(c) ⟶ X`. -/
+noncomputable def fixedSchemeDualizingIso :
+    (R(fixedSchemeProj a c.c₁ c.c₂ c.w)^![Λ]).obj (dualizingComplex Λ a) ≅
+      dualizingComplex Λ c.fixedSchemeHom :=
+  rightDerivedUpperShriekDualizingComplexIso Λ (fixedSchemeProj a c.c₁ c.c₂ c.w) a
+    (rightDerivedLowerShriekCompIso Λ (fixedSchemeProj a c.c₁ c.c₂ c.w) a)
+
+omit [IsSeparated a] [LocallyOfFiniteType a] [QuasiCompact a] in
+/-- The fixed square `ι ≫ c = d ≫ Δ` of a correspondence. -/
+lemma fixedSchemeι_comp_support :
+    fixedSchemeι a c.c₁ c.c₂ c.w ≫ c.support =
+      fixedSchemeProj a c.c₁ c.c₂ c.w ≫ productDiagonal a :=
+  (isPullback_fixedScheme a c.c₁ c.c₂ c.w).w
+
+instance : QuasiCompact c.support :=
+  HasCompactification.quasiCompact_of_locallyOfFiniteType _ (pullback.fst a a ≫ a)
+
+instance : HasCompactification (fixedSchemeι a c.c₁ c.c₂ c.w ≫ c.support) :=
+  HasCompactification.of_comp_eq _ c.fixedSchemeHom (pullback.fst a a ≫ a)
+    (by rw [fixedSchemeHom_eq_ι_comp_support, Category.assoc])
+
+instance : QuasiCompact (fixedSchemeι a c.c₁ c.c₂ c.w ≫ c.support) :=
+  HasCompactification.quasiCompact_of_locallyOfFiniteType _ (pullback.fst a a ≫ a)
+
+instance : HasCompactification (fixedSchemeProj a c.c₁ c.c₂ c.w ≫ productDiagonal a) :=
+  HasCompactification.of_eq c.fixedSchemeι_comp_support
+
+instance : QuasiCompact (fixedSchemeProj a c.c₁ c.c₂ c.w ≫ productDiagonal a) := by
+  rw [← c.fixedSchemeι_comp_support]
+  infer_instance
 
 /-- The *tail of the trace morphism* `Rc^! RΔ_* ω_X ≅ Rι_* Rd^! ω_X ≅ Rι_* ω_Fix(c)`: dual base
 change in the cartesian fixed square and the composition isomorphism of the dualizing
 complexes. -/
 noncomputable def traceMapTail :
     (R(c.support)^![Λ]).obj
-        ((R((pullback.diagonal a)_*[ModuleCat.{u + 1} Λ])).obj (dualizingComplex Λ a)) ⟶
+        ((R((productDiagonal a)_*[ModuleCat.{u + 1} Λ])).obj (dualizingComplex Λ a)) ⟶
       (R((fixedSchemeι a c.c₁ c.c₂ c.w)_*[ModuleCat.{u + 1} Λ])).obj
         (dualizingComplex Λ c.fixedSchemeHom) :=
-  ((rightDerivedUpperShriekLowerStarBaseChangeIso Λ
-      (isPullback_fixedScheme a c.c₁ c.c₂ c.w)).app (dualizingComplex Λ a)).hom ≫
-    (R((fixedSchemeι a c.c₁ c.c₂ c.w)_*[ModuleCat.{u + 1} Λ])).map
-      (rightDerivedUpperShriekDualizingComplexIso Λ (fixedSchemeProj a c.c₁ c.c₂ c.w) a
-        (rightDerivedLowerShriekCompIso Λ (fixedSchemeProj a c.c₁ c.c₂ c.w) a)).hom
+  baseChangeTail Λ c.isPullback_fixedScheme_support c.fixedSchemeDualizingIso
+
+instance : IsIso c.traceMapTail := by
+  unfold traceMapTail baseChangeTail
+  infer_instance
+
+/-- The *transpose of the tail of the trace morphism*
+`Rc_! Rι_* ω_Fix(c) ≅ Rc_! Rι_! ω_Fix(c) ≅ RΔ_! Rd_! ω_Fix(c) ⟶ RΔ_! ω_X ≅ RΔ_* ω_X`: the
+composition law of the fixed square followed by the trace of `d : Fix(c) ⟶ X`. -/
+noncomputable def traceMapTailTranspose :
+    (R(c.support)_![ModuleCat.{u + 1} Λ]).obj
+        ((R((fixedSchemeι a c.c₁ c.c₂ c.w)_*[ModuleCat.{u + 1} Λ])).obj
+          (dualizingComplex Λ c.fixedSchemeHom)) ⟶
+      (R((productDiagonal a)_*[ModuleCat.{u + 1} Λ])).obj (dualizingComplex Λ a) :=
+  baseChangeTailTranspose Λ c.isPullback_fixedScheme_support c.fixedSchemeDualizingIso
+
+/-- **The transpose of the tail of the trace morphism**: the `Rc_! ⊣ Rc^!` adjoint of the inverse
+of the tail of the trace morphism is the composition law of the fixed square followed by the
+trace of `d`, that is, `Rc_!` of the tail followed by the transpose is the counit. -/
+lemma lowerShriek_map_traceMapTail_comp_traceMapTailTranspose :
+    (R(c.support)_![ModuleCat.{u + 1} Λ]).map c.traceMapTail ≫ c.traceMapTailTranspose =
+      (rightDerivedUpperShriekAdjunction Λ c.support).counit.app _ :=
+  lowerShriek_map_baseChangeTail_comp_baseChangeTailTranspose Λ _ _
 
 /-- The mate of the coefficient followed by the trace morphism is the kernel class followed by
 the tail of the trace morphism. -/
 lemma mate_comp_traceMap [HasInvertibleExponent Λ (Spec (.of Ω))]
     (hK : constructibleFiniteTor (ModuleCat.{u + 1} Λ) X K) :
     c.mate ≫ c.traceMap hK = c.kernelClass hK ≫ c.traceMapTail := by
-  simp only [kernelClass, traceMapTail, traceMap, Category.assoc]
+  simp only [kernelClass, traceMapTail, baseChangeTail, fixedSchemeDualizingIso, traceMap,
+    Category.assoc]
 
 /-- The mate of the coefficient followed by the trace morphism is the `Lι^* ⊣ Rι_*` adjoint of
 the trace class. -/
@@ -274,13 +461,13 @@ the product map `q = f × f`:
 `Rq_* RΔ_{T*} ω_T ≅ RΔ_{X*} Rf_* ω_T ⟶ RΔ_{X*} ω_X`. -/
 noncomputable def diagonalPushforwardTrace :
     (R((prodMap a aT hf)_*[ModuleCat.{u + 1} Λ])).obj
-        ((R((pullback.diagonal aT)_*[ModuleCat.{u + 1} Λ])).obj (dualizingComplex Λ aT)) ⟶
-      (R((pullback.diagonal a)_*[ModuleCat.{u + 1} Λ])).obj (dualizingComplex Λ a) :=
-  (rightDerivedLowerStarCompIsoOfComp (ModuleCat.{u + 1} Λ) (pullback.diagonal aT)
+        ((R((productDiagonal aT)_*[ModuleCat.{u + 1} Λ])).obj (dualizingComplex Λ aT)) ⟶
+      (R((productDiagonal a)_*[ModuleCat.{u + 1} Λ])).obj (dualizingComplex Λ a) :=
+  (rightDerivedLowerStarCompIsoOfComp (ModuleCat.{u + 1} Λ) (productDiagonal aT)
       (prodMap a aT hf) _ rfl).hom.app _ ≫
-    (rightDerivedLowerStarCompIsoOfComp (ModuleCat.{u + 1} Λ) f (pullback.diagonal a) _
+    (rightDerivedLowerStarCompIsoOfComp (ModuleCat.{u + 1} Λ) f (productDiagonal a) _
       (diagonal_comp_prodMap hf)).inv.app _ ≫
-    (R((pullback.diagonal a)_*[ModuleCat.{u + 1} Λ])).map (dualizingComplexTrace Λ f a hf)
+    (R((productDiagonal a)_*[ModuleCat.{u + 1} Λ])).map (dualizingComplexTrace Λ f a hf)
 
 include hf in
 omit [IsSeparated a] [LocallyOfFiniteType a] [QuasiCompact a] [IsSeparated aT]
@@ -302,9 +489,9 @@ correspondences `g : C' ⟶ C` over `f : T ⟶ X`, with `g ≫ c = c' ≫ (f × 
 `Rg_* Rc'^! ⟶ Rc^! Rq_*` followed by the trace of `f` on the diagonals. -/
 noncomputable def kernelExchange :
     (R((g)_*[ModuleCat.{u + 1} Λ])).obj ((R(c'.support)^![Λ]).obj
-        ((R((pullback.diagonal aT)_*[ModuleCat.{u + 1} Λ])).obj (dualizingComplex Λ aT))) ⟶
+        ((R((productDiagonal aT)_*[ModuleCat.{u + 1} Λ])).obj (dualizingComplex Λ aT))) ⟶
       (R(c.support)^![Λ]).obj
-        ((R((pullback.diagonal a)_*[ModuleCat.{u + 1} Λ])).obj (dualizingComplex Λ a)) :=
+        ((R((productDiagonal a)_*[ModuleCat.{u + 1} Λ])).obj (dualizingComplex Λ a)) :=
   (rightDerivedLowerStarUpperShriekExchange Λ wc).app _ ≫
     (R(c.support)^![Λ]).map (diagonalPushforwardTrace hf)
 
@@ -312,6 +499,53 @@ variable (φ : c'.fixedScheme ⟶ c.fixedScheme) [IsProper φ]
   (wι : φ ≫ fixedSchemeι a c.c₁ c.c₂ c.w = fixedSchemeι aT c'.c₁ c'.c₂ c'.w ≫ g)
   (wd : φ ≫ fixedSchemeProj a c.c₁ c.c₂ c.w = fixedSchemeProj aT c'.c₁ c'.c₂ c'.w ≫ f)
   [HasCompactification (φ ≫ c.fixedSchemeHom)] [QuasiCompact (φ ≫ c.fixedSchemeHom)]
+
+/-- **The trace cube**: the composition law of the square of the supports, followed by the
+transpose of the tail of the trace morphism of `c'` and the trace of `f` on the diagonals, is the
+transport of the trace of `φ` followed by the transpose of the tail of the trace morphism of `c`.
+As maps `Rc_! Rg_* Rι'_* ω_Fix(c') ⟶ RΔ_{X*} ω_X`, both are composition laws of lower shrieks
+followed by the traces of `d' ≫ f = φ ≫ d`. -/
+theorem lowerStarLowerShriekSquare_comp_traceMapTailTranspose :
+    (rightDerivedLowerStarLowerShriekSquare Λ wc).app
+        ((R((fixedSchemeι aT c'.c₁ c'.c₂ c'.w)_*[ModuleCat.{u + 1} Λ])).obj
+          (dualizingComplex Λ c'.fixedSchemeHom)) ≫
+      (R((prodMap a aT hf)_*[ModuleCat.{u + 1} Λ])).map c'.traceMapTailTranspose ≫
+      diagonalPushforwardTrace hf =
+    (R(c.support)_![ModuleCat.{u + 1} Λ]).map
+        ((rightDerivedLowerStarCompIsoOfComp (ModuleCat.{u + 1} Λ)
+          (fixedSchemeι aT c'.c₁ c'.c₂ c'.w) g _ rfl).hom.app _ ≫
+        (rightDerivedLowerStarCompIsoOfComp (ModuleCat.{u + 1} Λ) φ
+          (fixedSchemeι a c.c₁ c.c₂ c.w) _ wι).inv.app _ ≫
+        (R((fixedSchemeι a c.c₁ c.c₂ c.w)_*[ModuleCat.{u + 1} Λ])).map
+          (dualizingComplexTrace Λ φ c.fixedSchemeHom
+            (comp_fixedSchemeHom_of_proj c c' hf wd))) ≫
+      c.traceMapTailTranspose := by
+  sorry
+
+omit [Finite Λ] in
+/-- The fixed-locus step, abstractly: the mate `E` of `Ξ : G ⋙ L ⟶ L' ⋙ H`, followed by
+`R χ` and an isomorphism `t : R Y ⟶ W` whose transpose is `θ`, is `G t' ≫ k` as soon as the
+transposes agree: `Ξ_{W'} ≫ H θ' ≫ χ = L k ≫ θ`. -/
+private lemma mateEquiv_app_comp_eq_of_transpose {𝒜 ℬ 𝒞 𝒟 : Type*} [Category 𝒜] [Category ℬ]
+    [Category 𝒞] [Category 𝒟] {L' : 𝒜 ⥤ ℬ} {R' : ℬ ⥤ 𝒜} (adj' : L' ⊣ R') {L : 𝒞 ⥤ 𝒟}
+    {R : 𝒟 ⥤ 𝒞} (adj : L ⊣ R) {G : 𝒜 ⥤ 𝒞} {H : ℬ ⥤ 𝒟} (Ξ : G ⋙ L ⟶ L' ⋙ H) {z : ℬ}
+    {Y : 𝒟} {W : 𝒞} {ℰ : Type*} [Category ℰ] {I : ℰ ⥤ 𝒜} {ω : ℰ} (χ : H.obj z ⟶ Y)
+    (t : R.obj Y ⟶ W) [IsIso t]
+    (θ : L.obj W ⟶ Y) (ht : L.map t ≫ θ = adj.counit.app Y) (t' : R'.obj z ⟶ I.obj ω)
+    (θ' : L'.obj (I.obj ω) ⟶ z) (ht' : L'.map t' ≫ θ' = adj'.counit.app z)
+    (k : G.obj (I.obj ω) ⟶ W) (hb : Ξ.app (I.obj ω) ≫ H.map θ' ≫ χ = L.map k ≫ θ) :
+    ((mateEquiv adj' adj Ξ).app z ≫ R.map χ) ≫ t = G.map t' ≫ k := by
+  have hθ : L.map (inv t) ≫ adj.counit.app Y = θ := by
+    rw [← ht, ← Functor.map_comp_assoc, IsIso.inv_hom_id, CategoryTheory.Functor.map_id,
+      Category.id_comp]
+  have hm := mateEquiv_counit adj' adj Ξ z
+  have hn := Ξ.naturality t'
+  simp only [Functor.comp_map] at hn
+  rw [← cancel_mono (inv t), Category.assoc, IsIso.hom_inv_id, Category.comp_id]
+  apply (adj.homEquiv _ _).symm.injective
+  simp only [Adjunction.homEquiv_counit, Functor.map_comp, Category.assoc, hθ]
+  rw [Adjunction.counit_naturality, reassoc_of% hm, ← ht', Functor.map_comp_assoc,
+    ← reassoc_of% hn, hb]
 
 /-- **The fixed-locus step of the proper pushforward of trace classes**: let `g : C' ⟶ C` be a
 proper morphism of correspondences over a proper `f : T ⟶ X` (with `g ≫ c = c' ≫ (f × f)` on the
@@ -333,7 +567,13 @@ theorem kernelExchange_comp_traceMapTail :
         (R((fixedSchemeι a c.c₁ c.c₂ c.w)_*[ModuleCat.{u + 1} Λ])).map
           (dualizingComplexTrace Λ φ c.fixedSchemeHom
             (comp_fixedSchemeHom_of_proj c c' hf wd)) := by
-  sorry
+  unfold kernelExchange rightDerivedLowerStarUpperShriekExchange
+  have key := mateEquiv_app_comp_eq_of_transpose (rightDerivedUpperShriekAdjunction Λ c'.support)
+    (rightDerivedUpperShriekAdjunction Λ c.support) (rightDerivedLowerStarLowerShriekSquare Λ wc)
+    (ht := c.lowerShriek_map_traceMapTail_comp_traceMapTailTranspose)
+    (ht' := c'.lowerShriek_map_traceMapTail_comp_traceMapTailTranspose)
+    (hb := lowerStarLowerShriekSquare_comp_traceMapTailTranspose c c' g hf wc φ wι wd)
+  transport_exact key
 
 /-- **The trace morphism of a proper pushforward of correspondences**, from the kernel step: if
 the kernel class of `c` is the transport along `g` of the kernel class of `c'`, followed by the
