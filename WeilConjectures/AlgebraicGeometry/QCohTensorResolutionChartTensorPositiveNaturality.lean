@@ -99,47 +99,11 @@ theorem tensorResolutionChartTensorIso_naturality_positive_core {Y : Scheme.{u}}
             (.up ℤ) i 0 i (by simp) := by
   dsimp only
   intro b a k hb hk j
-  let φ := Y.presheaf.map (homOfLE h).op
-  let R := Scheme.Modules.restrictFunctor (Spec.map φ)
-  let RU := (Scheme.Modules.restrictFunctor U.2.fromSpec).mapHomologicalComplex (.up ℤ)
-  let RV := (Scheme.Modules.restrictFunctor V.2.fromSpec).mapHomologicalComplex (.up ℤ)
-  let LA := ((tensorRight NA).mapHomologicalComplex (.down ℕ)).obj PA.complex
-  let LB := ((tensorRight NB).mapHomologicalComplex (.down ℕ)).obj PB.complex
-  let EA := tensorResolutionChartComplex U MA PA
-  let EB := tensorResolutionChartComplex V MB PB
-  let N0 := (CochainComplex.singleFunctor Y.Modules 0).obj N
-  let a' := tensorResolutionSemilinearComplexMap φ (.up ℤ)
-    (PA.complex.extend ComplexShape.embeddingDownNat) (PB.complex.extend
-      ComplexShape.embeddingDownNat)
-    (tensorResolutionExtendSemilinear φ.hom ComplexShape.embeddingDownNat PA.complex PB.complex a)
-  let k' := tensorResolutionSemilinearComplexMap φ (.up ℤ)
-    (LA.extend ComplexShape.embeddingDownNat) (LB.extend ComplexShape.embeddingDownNat)
-    (tensorResolutionExtendSemilinear φ.hom ComplexShape.embeddingDownNat LA LB k)
-  let χ := tensorResolutionChartRestrictionComplexIso Y V U h N0
-  let i := -(j : ℤ)
-  · let fA := tilde.map (PA.complex.extendXIso ComplexShape.embeddingDownNat (i := j) (i' :=
-    i) rfl).inv
-    let fB := tilde.map (PB.complex.extendXIso ComplexShape.embeddingDownNat (i := j) (i' :=
-      i) rfl).inv
-    let gA := (tensorResolutionChartModel N U NA sA).hom ≫
-      (Scheme.Modules.restrictFunctor U.2.fromSpec).map
-        (HomologicalComplex.singleObjXSelf (.up ℤ) 0 N).inv
-    let gB := (tensorResolutionChartModel N V NB sB).hom ≫
-      (Scheme.Modules.restrictFunctor V.2.fromSpec).map
-        (HomologicalComplex.singleObjXSelf (.up ℤ) 0 N).inv
-    have hp : R.map (fA ⊗ₘ gA) ≫
-        (tensorResolutionRestrictionTensor (Spec.map φ) (EA.X i) ((RU.obj N0).X 0)).hom ≫
-          (a'.f i ⊗ₘ χ.hom.f 0) =
-        (tensorResolutionRestrictionTensor (Spec.map φ) (tilde (PA.complex.X j)) (tilde NA)).hom ≫
-          (tensorResolutionSemilinearMap φ (a.f j) ⊗ₘ tensorResolutionSemilinearMap φ b) ≫
-          (fB ⊗ₘ gB) := by
-      exact tensorResolutionChartTensor_transport N V U h MA NA MB NB sA sB
-        PA PB b a hb j
-    have hι := tensorResolutionChartSummand_naturality
-      N V U h MA NA MB NB sA sB PA PB a j
-    have ht := tensorResolutionSemilinearMap_tensor φ
-      (PA.complex.X j) NA (PB.complex.X j) NB (a.f j) b (k.f j) (hk j)
-    rw [hι]
-    rw [reassoc_of% hp]
-    rw [reassoc_of% ht]
+  have hp := tensorResolutionChartTensor_transport N V U h MA NA MB NB sA sB PA PB b a hb j
+  have hι := tensorResolutionChartSummand_naturality N V U h MA NA MB NB sA sB PA PB a j
+  have ht := tensorResolutionSemilinearMap_tensor (Y.presheaf.map (homOfLE h).op)
+    (PA.complex.X j) NA (PB.complex.X j) NB (a.f j) b (k.f j) (hk j)
+  rw [hι]
+  rw [reassoc_of% hp]
+  rw [reassoc_of% ht]
 end AlgebraicGeometry

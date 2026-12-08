@@ -50,6 +50,52 @@ theorem tensorResolutionMapExtendIso_inv_f
     ← Functor.map_comp, Iso.hom_inv_id, CategoryTheory.Functor.map_id]
   rfl
 
+/-- The chart tensor comparison as a composite of isomorphisms. -/
+private theorem tensorResolutionChartTensorIso_eq {Y : Scheme.{u}}
+    (N : Y.Modules) [N.IsQuasicoherent]
+    (U : Y.affineOpens) (MA NA : ModuleCat.{u} (Γ(Y, U.1) : Type u))
+    (sN : NA ≃ₗ[Γ(Y, U.1)] N.val.obj (op U.1)) (P : ProjectiveResolution MA) :
+    tensorResolutionChartTensorIso N U MA NA sN P =
+      ((tilde.functor Γ(Y, U.1)).mapHomologicalComplex (.up ℤ)).mapIso
+          (tensorResolutionMapExtendIso (tensorRight NA) ComplexShape.embeddingDownNat
+            P.complex).symm ≪≫
+        (Functor.mapHomologicalComplexCompIso
+          (tensorResolutionTildeTensorRightIso (Γ(Y, U.1) : Type u) NA) (.up ℤ)).app
+            (P.complex.extend ComplexShape.embeddingDownNat) ≪≫
+        (CochainComplex.mapBifunctorSingle₂Iso (curriedTensor (Spec Γ(Y, U.1)).Modules)
+          (tilde NA) (tensorResolutionChartComplex U MA P)).symm ≪≫
+        ((curriedTensor (Spec Γ(Y, U.1)).Modules).map₂CochainComplex.obj
+            (tensorResolutionChartComplex U MA P)).mapIso
+          ((CochainComplex.singleFunctor (Spec Γ(Y, U.1)).Modules 0).mapIso
+              (tensorResolutionChartModel N U NA sN) ≪≫
+            ((HomologicalComplex.singleMapHomologicalComplex
+              (Scheme.Modules.restrictFunctor U.2.fromSpec) (.up ℤ) 0).app N).symm) :=
+  rfl
+
+/-- The components of the chart tensor comparison. -/
+private theorem tensorResolutionChartTensorIso_hom_f {Y : Scheme.{u}}
+    (N : Y.Modules) [N.IsQuasicoherent]
+    (U : Y.affineOpens) (MA NA : ModuleCat.{u} (Γ(Y, U.1) : Type u))
+    (sN : NA ≃ₗ[Γ(Y, U.1)] N.val.obj (op U.1)) (P : ProjectiveResolution MA) (i : ℤ) :
+    (tensorResolutionChartTensorIso N U MA NA sN P).hom.f i =
+      (tilde.functor Γ(Y, U.1)).map
+          ((tensorResolutionMapExtendIso (tensorRight NA) ComplexShape.embeddingDownNat
+            P.complex).inv.f i) ≫
+        ((Functor.mapHomologicalComplexCompIso
+          (tensorResolutionTildeTensorRightIso (Γ(Y, U.1) : Type u) NA) (.up ℤ)).app
+            (P.complex.extend ComplexShape.embeddingDownNat)).hom.f i ≫
+        (CochainComplex.mapBifunctorSingle₂Iso (curriedTensor (Spec Γ(Y, U.1)).Modules)
+          (tilde NA) (tensorResolutionChartComplex U MA P)).inv.f i ≫
+        (((curriedTensor (Spec Γ(Y, U.1)).Modules).map₂CochainComplex.obj
+          (tensorResolutionChartComplex U MA P)).map
+            ((CochainComplex.singleFunctor (Spec Γ(Y, U.1)).Modules 0).map
+                (tensorResolutionChartModel N U NA sN).hom ≫
+              ((HomologicalComplex.singleMapHomologicalComplex
+                (Scheme.Modules.restrictFunctor U.2.fromSpec) (.up ℤ) 0).app N).inv)).f i := by
+  rw [tensorResolutionChartTensorIso_eq]
+  dsimp only [Iso.trans_hom, Iso.symm_hom,
+    HomologicalComplex.comp_f, Functor.mapIso_hom, Functor.mapHomologicalComplex_map_f]
+
 -- Tensor-resolution comparisons require substantial definitional reduction.
 /-- The chart tensor comparison on an original degree of the projective resolution. -/
 theorem tensorResolutionChartTensorIso_f {Y : Scheme.{u}}
@@ -72,9 +118,7 @@ theorem tensorResolutionChartTensorIso_f {Y : Scheme.{u}}
               (HomologicalComplex.singleObjXSelf (.up ℤ) 0 N).inv)) ≫
         HomologicalComplex.ιMapBifunctor E B (curriedTensor _) (.up ℤ) i 0 i (by simp) := by
   dsimp only
-  dsimp only [tensorResolutionChartTensorIso, Iso.trans_hom, Iso.symm_hom,
-    HomologicalComplex.comp_f, Functor.mapIso_hom, Functor.mapHomologicalComplex_map_f,
-    Functor.mapHomologicalComplexCompIso_hom_app_f]
+  rw [tensorResolutionChartTensorIso_hom_f]
   change tilde.map _ ≫ tilde.map
       ((tensorResolutionMapExtendIso (tensorRight NA)
         ComplexShape.embeddingDownNat P.complex).inv.f (-(j : ℤ))) ≫
