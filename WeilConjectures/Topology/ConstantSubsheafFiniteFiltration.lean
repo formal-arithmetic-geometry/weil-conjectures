@@ -22,6 +22,11 @@ universe u
 
 namespace TopCat.Sheaf
 
+local instance (priority := high) (X : TopCat.{u}) {K : Type*} [Category* K]
+    [HasColimitsOfShape K AddCommGrpCat.{u}] :
+    HasColimitsOfShape K (TopCat.Sheaf AddCommGrpCat.{u} X) :=
+  CategoryTheory.Sheaf.instHasColimitsOfShape
+
 /-! # Finite filtration of a finitely generated subsheaf of the constant sheaf
 
 ## References
