@@ -5,8 +5,7 @@ Authors: Claude
 -/
 module
 
-public import WeilConjectures.TraceFormula.GrothendieckLefschetz.LocalTermPushforward
-public import WeilConjectures.TraceFormula.GrothendieckLefschetz.OpenClosedPieces
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.TraceClassPushforward
 
 /-!
 # Proper pushforward of graph correspondences with finite coefficients
@@ -20,13 +19,14 @@ coefficient of the graph correspondence `(𝟙, h)` on `Rf_* M`.
 
 The morphism `f` restricts to a morphism of fixed schemes `Fix(h') ⟶ Fix(h)`
 (`AlgebraicGeometry.Etale.CohomologicalCorrespondence.graphFixedSchemeMap`), which is proper.
-This file states the compatibility of trace classes with this pushforward,
+This file proves the compatibility of trace classes with this pushforward,
 `Tr(f_* ψ') = (f|_Fix)_* Tr(ψ')`
 (`AlgebraicGeometry.Etale.CohomologicalCorrespondence.traceClass_graph_graphPushforwardCoeff`),
 the specialisation to graph correspondences of the compatibility of trace classes with proper
-pushforward, and deduces that the local term of `Tr(f_* ψ')` along an open and closed
-subscheme `B` of `Fix(h)` proper over `Ω` and containing the image of `Fix(h')` is the integral
-of `Tr(ψ')` (`CohomologicalCorrespondence.localTerm_traceClass_graph_graphPushforwardCoeff`).
+pushforward (`CohomologicalCorrespondence.traceClass_eq_pushforward_of_kernelClass`), and
+deduces that the local term of `Tr(f_* ψ')` along an open and closed subscheme `B` of `Fix(h)`
+proper over `Ω` and containing the image of `Fix(h')` is the integral of `Tr(ψ')`
+(`CohomologicalCorrespondence.localTerm_traceClass_graph_graphPushforwardCoeff`).
 -/
 
 @[expose] public section
@@ -47,40 +47,6 @@ namespace CohomologicalCorrespondence
 
 variable {X T : Scheme.{u}} {a : X ⟶ Spec (.of Ω)} {aT : T ⟶ Spec (.of Ω)} {f : T ⟶ X}
   {h : X ⟶ X} {h' : T ⟶ T}
-
-variable (a aT) in
-/-- The morphism of fixed schemes `Fix(h') ⟶ Fix(h)` induced by `f : T ⟶ X` with
-`h' ≫ f = f ≫ h`. -/
-noncomputable def graphFixedSchemeMap (hh : h ≫ a = a) (hh' : h' ≫ aT = aT)
-    (w : h' ≫ f = f ≫ h) :
-    Scheme.fixedScheme aT (𝟙 T) h' (by rw [hh', Category.id_comp]) ⟶
-      Scheme.fixedScheme a (𝟙 X) h (by rw [hh, Category.id_comp]) :=
-  fixedSchemeLift a (𝟙 X) h _ (fixedSchemeι aT (𝟙 T) h' _ ≫ f) (by
-    rw [Category.assoc, Category.assoc, ← w, ← fixedSchemeι_condition_assoc, Category.comp_id,
-      Category.id_comp])
-
-@[reassoc (attr := simp)]
-lemma graphFixedSchemeMap_ι (hh : h ≫ a = a) (hh' : h' ≫ aT = aT) (w : h' ≫ f = f ≫ h) :
-    graphFixedSchemeMap a aT hh hh' w ≫ fixedSchemeι a (𝟙 X) h _ =
-      fixedSchemeι aT (𝟙 T) h' _ ≫ f :=
-  fixedSchemeLift_ι _ _ _ _ _ _
-
-/-- The morphism of fixed schemes is a morphism over `Ω`. -/
-lemma graphFixedSchemeMap_comp (hf : f ≫ a = aT) (hh : h ≫ a = a) (hh' : h' ≫ aT = aT)
-    (w : h' ≫ f = f ≫ h) :
-    graphFixedSchemeMap a aT hh hh' w ≫ fixedSchemeProj a (𝟙 X) h _ ≫ a =
-      fixedSchemeProj aT (𝟙 T) h' _ ≫ aT := by
-  rw [← fixedSchemeι_comp_fst_assoc, graphFixedSchemeMap_ι_assoc, ← fixedSchemeι_comp_fst_assoc,
-    Category.id_comp, Category.id_comp, hf]
-
-/-- The morphism of fixed schemes induced by a proper morphism is proper. -/
-instance isProper_graphFixedSchemeMap [IsSeparated a] [IsSeparated aT] [IsProper f]
-    (hh : h ≫ a = a) (hh' : h' ≫ aT = aT) (w : h' ≫ f = f ≫ h) :
-    IsProper (graphFixedSchemeMap a aT hh hh' w) := by
-  have : IsProper (graphFixedSchemeMap a aT hh hh' w ≫ fixedSchemeι a (𝟙 X) h _) := by
-    rw [graphFixedSchemeMap_ι]
-    infer_instance
-  exact IsProper.of_comp _ (fixedSchemeι a (𝟙 X) h _)
 
 variable [IsSeparated a] [LocallyOfFiniteType a] [QuasiCompact a]
   {M : DerivedCategory (Sheaf T.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
@@ -109,8 +75,12 @@ theorem traceClass_graph_graphPushforwardCoeff [HasInvertibleExponent Λ (Spec (
         (graphFixedSchemeMap a aT hh hh' w)
         (BorelMooreSection.ofEq (aF := (graphOfLeftDerived h' hh' ψ').fixedSchemeHom)
           (graphFixedSchemeMap_comp hf hh hh' w).symm
-          ((graphOfLeftDerived h' hh' ψ').traceClass hM)) := by
-  sorry
+          ((graphOfLeftDerived h' hh' ψ').traceClass hM)) :=
+  traceClass_eq_pushforward_of_kernelClass (graphOfLeftDerived h hh (graphPushforwardCoeff w ψ'))
+    (graphOfLeftDerived h' hh' ψ') f hf (support_graph_comp_prodMap hf hh hh' w _ _)
+    (graphFixedSchemeMap a aT hh hh' w) (graphFixedSchemeMap_ι hh hh' w)
+    (graphFixedSchemeMap_proj hh hh' w) hfM hM
+    (kernelClass_graphPushforwardCoeff hf hh hh' w ψ' hM hfM)
 
 /-- **The local term of a pushforward graph coefficient**: in the situation of
 `traceClass_graph_graphPushforwardCoeff`, with `Ω` separably closed and `T` proper over `Ω`, let
