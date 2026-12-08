@@ -21,12 +21,20 @@ pushforward
 and reduces it to the kernel sections on `X ×_s X` and `s ×_s s`: both integrands are the
 integrands of the kernel sections
 (`AlgebraicGeometry.Etale.CohomologicalCorrespondence.integrand_traceClass_eq_kernelSection`), and
-integrands are invariant under proper pushforward. Since `c ≫ (a × a) = (c₁ ≫ a) ≫ Δ_s` and the
-pushforward is functorial
-(`AlgebraicGeometry.Etale.BorelMooreSection.pushforward_comp`), this reduces further to the
-support sections: the remaining step, that the pushforward along `c₁ ≫ a : C ⟶ s` of the support
-section of `c` is the support section of the pushforward to the point, is not yet proved.
+integrands are invariant under proper pushforward.
+
+The kernel section is the kernel point `θ_c(u) : Λ_P ⟶ K ⊠ 𝔻_X K` followed by the evaluation
+kernel and the trace of the diagonal. The pushforward along `q = a × a` of the kernel section is
+the kernel section of the pushforward to the point
+(`AlgebraicGeometry.Etale.CohomologicalCorrespondence.pushforward_kernelSection_eq`), by two steps
+through the Künneth map to the point `ρ : Ra_! K ⊠ 𝔻_s (Ra_! K) ⟶ Rq_* (K ⊠ 𝔻_X K)`:
+* *maps into `P`*: `Rq_* θ_c(u)` is `θ_{c'}` followed by `ρ`
+  (`AlgebraicGeometry.Etale.CohomologicalCorrespondence.unit_comp_map_kernelPoint_eq`, not yet
+  proved);
+* *evaluation*: `ρ` exchanges the evaluation kernels
+  (`AlgebraicGeometry.Etale.CohomologicalCorrespondence.kunnethPushforwardMap_comp_map_evaluationKernel`).
 -/
+
 
 @[expose] public section
 
