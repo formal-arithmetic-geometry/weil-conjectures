@@ -12,6 +12,7 @@ public import WeilConjectures.SixFunctors.Etale.UpperLowerStar.GlobalSections
 import WeilConjectures.AlgebraicGeometry.DerivedLerayComp
 import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekCompIsoUnit
 import WeilConjectures.SixFunctors.Etale.Derived.UpperLowerStarAdjunctionCompat
+import WeilConjectures.TraceFormula.GrothendieckLefschetz.RelativePullbackBaseChange
 
 /-!
 # Operators of correspondences on K-injective complexes over a proper base
@@ -33,7 +34,8 @@ through an isomorphism `RΓ_c(X, K) ≅ Q(Γ(X, I))`.
 
 Write `h^♯` as `Ra_!` of the unit of `Lh^* ⊣ Rh_*` followed by `Ra_! Rh_* ≅ Ra_! Rh_! ≅ Ra_!`.
 For proper `a`, forgetting supports `Ra_! ≅ Ra_*` is compatible with the composition
-isomorphisms (`AlgebraicGeometry.Etale.rightDerivedLowerShriekCompIso_hom_app_comp_isoRightDerivedLowerStar`),
+isomorphisms
+(`rightDerivedLowerShriekCompIso_hom_app_comp_isoRightDerivedLowerStar`),
 so that `T(ψ)` becomes the composite `RΓ(s, Ra_* K) → RΓ(s, Ra_* Rh_* K) ≅ RΓ(s, Ra_* K)`;
 through the Leray isomorphism `RΓ(s, Ra_* -) ≅ RΓ(X, -)` and the computation of right derived
 functors on K-injective complexes it is `Γ(φ)` followed by `Γ(X, h_* -) ≅ Γ(X, -)`.
@@ -47,6 +49,7 @@ variable {C D E : Type*} [Category C] [Category D] [Category E] [Abelian C] [Abe
   [Abelian E] [HasDerivedCategory C] [HasDerivedCategory D] [HasDerivedCategory E]
   [Abelian.HasKInjectiveResolutions C] [Abelian.HasKInjectiveResolutions D]
 
+omit [Abelian.HasKInjectiveResolutions D] in
 /-- The isomorphisms `R(F)(Q I) ≅ Q (F I)` for K-injective complexes `I` are natural in `I`. -/
 @[reassoc]
 lemma rightDerivedFunctorObjQIso_hom_naturality (F : C ⥤ D) [F.Additive]
@@ -58,8 +61,10 @@ lemma rightDerivedFunctorObjQIso_hom_naturality (F : C ⥤ D) [F.Additive]
   have h2 := F.rightDerivedFunctorUnit.naturality ((HomotopyCategory.quotient C _).map f)
   have h3 : F.rightDerivedFunctor.map (DerivedCategory.Qh.map
       ((HomotopyCategory.quotient C _).map f)) ≫
-        CategoryTheory.inv (F.rightDerivedFunctorUnit.app ((HomotopyCategory.quotient C _).obj J)) =
-      CategoryTheory.inv (F.rightDerivedFunctorUnit.app ((HomotopyCategory.quotient C _).obj I)) ≫
+        CategoryTheory.inv
+          (F.rightDerivedFunctorUnit.app ((HomotopyCategory.quotient C _).obj J)) =
+      CategoryTheory.inv
+          (F.rightDerivedFunctorUnit.app ((HomotopyCategory.quotient C _).obj I)) ≫
         DerivedCategory.Qh.map ((HomotopyCategory.quotient D _).map
           ((F.mapHomologicalComplex _).map f)) := by
     rw [IsIso.eq_inv_comp]
@@ -159,7 +164,6 @@ namespace AlgebraicGeometry.Etale
 open Scheme
 
 variable (Λ : Type (u + 1)) [CommRing Λ] [Finite Λ] {X s : Scheme.{u}} {a : X ⟶ s}
-  [IsProper a] [QuasiCompact a] [HasCompactification a]
 
 omit [Finite Λ] in
 /-- The Leray isomorphisms `RΓ(S, Rf_* -) ≅ RΓ(X, -)` are compatible with the composition
@@ -182,12 +186,64 @@ lemma rightDerivedGlobalSections_map_rightDerivedLowerStarCompIsoOfComp_hom_app
   rw [hc]
   exact derivedLeray_comp f p M
 
+/-- A version of
+`AlgebraicGeometry.Etale.rightDerivedLowerShriekCompIso_hom_app_comp_isoRightDerivedLowerStar_of_eq`
+for arbitrary instances `HasCompactification (u₁ ≫ u₂)` and `QuasiCompact (u₁ ≫ u₂)`. -/
+lemma rightDerivedLowerShriekCompIso_hom_app_comp_isoRightDerivedLowerStar_of_eq'
+    {X Y Z : Scheme.{u}} (u₁ : X ⟶ Y) (u₂ : Y ⟶ Z) (v : X ⟶ Z) (hv : u₁ ≫ u₂ = v)
+    [IsProper u₁] [IsProper u₂] [IsProper v] [i₁ : HasCompactification (u₁ ≫ u₂)]
+    [i₂ : QuasiCompact (u₁ ≫ u₂)]
+    (P : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+    (rightDerivedLowerShriekCongrIso Λ hv).inv.app P ≫
+        (rightDerivedLowerShriekCompIso Λ u₁ u₂).hom.app P ≫
+        (rightDerivedLowerShriekIsoRightDerivedLowerStar _ u₂).hom.app
+          ((R(u₁)_![ModuleCat.{u + 1} Λ]).obj P) ≫
+        (R((u₂)_*[ModuleCat.{u + 1} Λ])).map
+          ((rightDerivedLowerShriekIsoRightDerivedLowerStar _ u₁).hom.app P) =
+      (rightDerivedLowerShriekIsoRightDerivedLowerStar _ v).hom.app P ≫
+        (rightDerivedLowerStarCompIsoOfComp _ u₁ u₂ v hv).inv.app P := by
+  have : IsProper (u₁ ≫ u₂) := by rw [hv]; infer_instance
+  obtain rfl : i₁ = HasCompactification.of_isProper _ := rfl
+  obtain rfl : i₂ = quasiCompact_comp u₁ u₂ := rfl
+  exact rightDerivedLowerShriekCompIso_hom_app_comp_isoRightDerivedLowerStar_of_eq Λ u₁ u₂ v hv P
+
+/-- The abstract shape of `AlgebraicGeometry.Etale.lowerShriekPullback_app_comp_map_comp_hom_app`:
+for a natural transformation `η : A ⟶ B` (forgetting supports), an isomorphism
+`ηh : S ≅ R` (`Rh_! ≅ Rh_*`), the unit `ε : K ⟶ R (L K)`, isomorphisms `c : V ≅ S ⋙ A`
+(composition), `g : V ≅ A'` (congruence) and `cs : R ⋙ B ≅ B` (composition of the lower stars),
+compatible at `L K`, the pullback followed by `A ψ` is carried by `η` to `B` of the adjoint of `ψ`
+followed by `cs`. Stated abstractly so that the kernel does not unfold the concrete functors. -/
+private lemma pullback_comp_map_comp_hom_app_aux {D E : Type*} [Category D] [Category E]
+    {A B : D ⥤ E} (η : A ⟶ B) {S R L : D ⥤ D} (ηh : S ≅ R) {V : D ⥤ E}
+    (c : V ≅ S ⋙ A) (g : V ≅ A) (cs : R ⋙ B ≅ B) {K : D} (ε : K ⟶ R.obj (L.obj K))
+    (ψ : L.obj K ⟶ K)
+    (hL : g.inv.app (L.obj K) ≫ c.hom.app (L.obj K) ≫ η.app (S.obj (L.obj K)) ≫
+        B.map (ηh.hom.app (L.obj K)) = η.app (L.obj K) ≫ cs.inv.app (L.obj K)) :
+    (A.map ε ≫ A.map (ηh.inv.app (L.obj K)) ≫ c.inv.app (L.obj K) ≫
+        g.hom.app (L.obj K)) ≫ A.map ψ ≫ η.app K =
+      η.app K ≫ B.map (ε ≫ R.map ψ) ≫ cs.hom.app K := by
+  have hε : c.inv.app (L.obj K) ≫ g.hom.app (L.obj K) ≫ η.app (L.obj K) =
+      η.app (S.obj (L.obj K)) ≫ B.map (ηh.hom.app (L.obj K)) ≫ cs.hom.app (L.obj K) := by
+    have h' := congrArg (· ≫ cs.hom.app (L.obj K)) hL
+    simp only [Category.assoc, Iso.inv_hom_id_app, Category.comp_id] at h'
+    rw [← h']
+    simp only [Iso.hom_inv_id_app_assoc, Iso.inv_hom_id_app_assoc]
+  have hη₁ := η.naturality ψ
+  have hη₂ := η.naturality (ηh.inv.app (L.obj K))
+  have hη₃ := η.naturality ε
+  have hc := cs.hom.naturality ψ
+  simp only [Functor.comp_map] at hc
+  simp only [Category.assoc]
+  rw [hη₁, reassoc_of% hε, reassoc_of% hη₂, ← Functor.map_comp_assoc, Iso.inv_hom_id_app,
+    CategoryTheory.Functor.map_id, Category.id_comp, reassoc_of% hη₃, Functor.map_comp,
+    Category.assoc, hc]
+
 /-- For a proper `a`, the composite `Ra_! K ⟶ Ra_! Lh^* K ⟶ Ra_! K` of the pullback `h^♯` and
 `Ra_!` of a correspondence `ψ : Lh^* K ⟶ K` is, through `Ra_! ≅ Ra_*`, the composite
 `Ra_* K ⟶ Ra_* Rh_* K ≅ Ra_* K` of `Ra_*` of the adjoint of `ψ` and the composition
 isomorphism. -/
-set_option maxHeartbeats 1000000 in
-lemma lowerShriekPullback_app_comp_map_comp_hom_app (h : X ⟶ X) [IsProper h] (ha : h ≫ a = a)
+lemma lowerShriekPullback_app_comp_map_comp_hom_app [IsProper a]
+    (h : X ⟶ X) [IsProper h] (ha : h ≫ a = a)
     {K : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
     (ψ : L((h)^*[ModuleCat.{u + 1} Λ]).obj K ⟶ K) :
     (lowerShriekPullback Λ h ha).app K ≫ (R(a)_![ModuleCat.{u + 1} Λ]).map ψ ≫
@@ -197,36 +253,12 @@ lemma lowerShriekPullback_app_comp_map_comp_hom_app (h : X ⟶ X) [IsProper h] (
           ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) h).unit.app K ≫
             (R((h)_*[ModuleCat.{u + 1} Λ])).map ψ) ≫
         (rightDerivedLowerStarCompIsoOfComp _ h a a ha).hom.app K := by
-  have : HasCompactification (h ≫ a) := by rw [ha]; infer_instance
-  have : QuasiCompact (h ≫ a) := by rw [ha]; infer_instance
-  have : IsProper (h ≫ a) := by rw [ha]; infer_instance
-  have hL := rightDerivedLowerShriekCompIso_hom_app_comp_isoRightDerivedLowerStar_of_eq Λ h a a ha
-    (L((h)^*[ModuleCat.{u + 1} Λ]).obj K)
-  have hε : (rightDerivedLowerShriekCompIso Λ h a).inv.app (L((h)^*[ModuleCat.{u + 1} Λ]).obj K) ≫
-      (rightDerivedLowerShriekCongrIso Λ ha).hom.app (L((h)^*[ModuleCat.{u + 1} Λ]).obj K) ≫
-        (rightDerivedLowerShriekIsoRightDerivedLowerStar _ a).hom.app (L((h)^*[ModuleCat.{u + 1} Λ]).obj K) =
-      (rightDerivedLowerShriekIsoRightDerivedLowerStar _ a).hom.app
-          ((R(h)_![ModuleCat.{u + 1} Λ]).obj (L((h)^*[ModuleCat.{u + 1} Λ]).obj K)) ≫
-        (R((a)_*[ModuleCat.{u + 1} Λ])).map
-          ((rightDerivedLowerShriekIsoRightDerivedLowerStar _ h).hom.app (L((h)^*[ModuleCat.{u + 1} Λ]).obj K)) ≫
-        (rightDerivedLowerStarCompIsoOfComp _ h a a ha).hom.app (L((h)^*[ModuleCat.{u + 1} Λ]).obj K) := by
-    rw [← cancel_epi ((rightDerivedLowerShriekCongrIso Λ ha).inv.app (L((h)^*[ModuleCat.{u + 1} Λ]).obj K) ≫
-      (rightDerivedLowerShriekCompIso Λ h a).hom.app (L((h)^*[ModuleCat.{u + 1} Λ]).obj K))]
-    simp only [Category.assoc, Iso.hom_inv_id_app_assoc, Iso.inv_hom_id_app_assoc]
-    rw [reassoc_of% hL, Iso.inv_hom_id_app, Category.comp_id]
-  have hη := (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) a).hom.naturality
-    ψ
-  have hη' := (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) a).hom.naturality
-    ((rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) h).inv.app (L((h)^*[ModuleCat.{u + 1} Λ]).obj K))
-  have hη'' := (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) a).hom.naturality
-    ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) h).unit.app K)
-  have hc := (rightDerivedLowerStarCompIsoOfComp (ModuleCat.{u + 1} Λ) h a a ha).hom.naturality ψ
-  simp only [Functor.comp_map] at hη hη' hη'' hc
-  simp only [lowerShriekPullback, NatTrans.comp_app, Functor.leftUnitor_inv_app,
-    Functor.whiskerRight_app, Functor.associator_hom_app, Functor.whiskerLeft_app,
-    Category.id_comp, Category.assoc]
-  sorry
+  rw [← lowerShriekPullbackOfComp_eq_lowerShriekPullback, lowerShriekPullbackOfComp_app]
+  exact pullback_comp_map_comp_hom_app_aux _ _ _ _ _ _ ψ
+    (rightDerivedLowerShriekCompIso_hom_app_comp_isoRightDerivedLowerStar_of_eq' Λ h a a ha
+      (i₁ := _) (i₂ := _) _)
 
+variable [IsProper a] [QuasiCompact a] [HasCompactification a]
 
 /-- **The operator of a correspondence on a K-injective complex**, over a proper base: for a
 proper endomorphism `h` of `X` over `s`, a K-injective complex `I` and a correspondence
@@ -244,7 +276,8 @@ theorem exists_correspondenceOperator_comp_eq_of_isKInjective (h : X ⟶ X) [IsP
         (((h)_*[ModuleCat.{u + 1} Λ]).rightDerivedFunctorObjQIso I).inv) :
     ∃ e : (compactlySupportedGlobalSections (ModuleCat.{u + 1} Λ) a).obj
         (DerivedCategory.Q.obj I) ≅
-        DerivedCategory.Q.obj (((Sheaf.Γ X.smallEtaleTopology (ModuleCat.{u + 1} Λ)).mapHomologicalComplex
+        DerivedCategory.Q.obj
+          (((Sheaf.Γ X.smallEtaleTopology (ModuleCat.{u + 1} Λ)).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj I),
       correspondenceOperator Λ h ha ψ ≫ e.hom =
         e.hom ≫ DerivedCategory.Q.map
@@ -253,6 +286,58 @@ theorem exists_correspondenceOperator_comp_eq_of_isKInjective (h : X ⟶ X) [IsP
             (NatTrans.mapHomologicalComplex
               (lowerStarCompGlobalSectionsIso (ModuleCat.{u + 1} Λ) h).hom
               (ComplexShape.up ℤ)).app I) := by
-  sorry
+  obtain rfl : ‹HasCompactification a› = HasCompactification.of_isProper a := rfl
+  obtain rfl : ‹QuasiCompact a› = @instQuasiCompactOfUniversallyClosed _ _ a _ := rfl
+  have hK := lowerShriekPullback_app_comp_map_comp_hom_app Λ h ha ψ
+  rw [hψ] at hK
+  have hLer := rightDerivedGlobalSections_map_rightDerivedLowerStarCompIsoOfComp_hom_app Λ h a a ha
+    (DerivedCategory.Q.obj I)
+  have hnat := (rightDerivedLowerStarCompRightDerivedGlobalSectionsIso
+    (ModuleCat.{u + 1} Λ) a).hom.naturality (DerivedCategory.Q.map φ ≫
+      (((h)_*[ModuleCat.{u + 1} Λ]).rightDerivedFunctorObjQIso I).inv)
+  have hkey := Functor.rightDerivedFunctorCompIso'_hom_app_rightDerivedFunctorObjQIso
+    ((h)_*[ModuleCat.{u + 1} Λ]) (Sheaf.Γ X.smallEtaleTopology (ModuleCat.{u + 1} Λ))
+    (lowerStarCompGlobalSectionsIso (ModuleCat.{u + 1} Λ) h) I
+  have hqn := Functor.rightDerivedFunctorObjQIso_hom_naturality
+    (Sheaf.Γ X.smallEtaleTopology (ModuleCat.{u + 1} Λ)) φ
+  refine ⟨(rightDerivedGlobalSections _ s).mapIso
+      ((rightDerivedLowerShriekIsoRightDerivedLowerStar _ a).app _) ≪≫
+    (rightDerivedLowerStarCompRightDerivedGlobalSectionsIso _ a).app _ ≪≫
+    (Sheaf.Γ X.smallEtaleTopology (ModuleCat.{u + 1} Λ)).rightDerivedFunctorObjQIso I, ?_⟩
+  have H : (rightDerivedGlobalSections _ s).map
+        ((lowerShriekPullback Λ h ha).app _ ≫ (R(a)_![ModuleCat.{u + 1} Λ]).map ψ) ≫
+      (rightDerivedGlobalSections _ s).map
+        ((rightDerivedLowerShriekIsoRightDerivedLowerStar _ a).hom.app _) ≫
+      (rightDerivedLowerStarCompRightDerivedGlobalSectionsIso _ a).hom.app _ ≫
+      ((Sheaf.Γ X.smallEtaleTopology (ModuleCat.{u + 1} Λ)).rightDerivedFunctorObjQIso I).hom =
+      ((rightDerivedGlobalSections _ s).map
+        ((rightDerivedLowerShriekIsoRightDerivedLowerStar _ a).hom.app _) ≫
+      (rightDerivedLowerStarCompRightDerivedGlobalSectionsIso _ a).hom.app _ ≫
+      ((Sheaf.Γ X.smallEtaleTopology (ModuleCat.{u + 1} Λ)).rightDerivedFunctorObjQIso I).hom) ≫
+        DerivedCategory.Q.map
+          (((Sheaf.Γ X.smallEtaleTopology (ModuleCat.{u + 1} Λ)).mapHomologicalComplex
+              (ComplexShape.up ℤ)).map φ ≫
+            (NatTrans.mapHomologicalComplex
+              (lowerStarCompGlobalSectionsIso (ModuleCat.{u + 1} Λ) h).hom
+              (ComplexShape.up ℤ)).app I) := by
+    rw [← Functor.map_comp_assoc, Category.assoc, hK, Functor.map_comp_assoc,
+      Functor.map_comp_assoc]
+    erw [reassoc_of% hLer, reassoc_of% hnat]
+    simp only [Category.assoc]
+    rw [cancel_epi]
+    have H2 : (rightDerivedGlobalSections _ X).map (DerivedCategory.Q.map φ ≫
+          (((h)_*[ModuleCat.{u + 1} Λ]).rightDerivedFunctorObjQIso I).inv) ≫
+        (rightDerivedLowerStarCompRightDerivedGlobalSectionsIso _ h).hom.app _ ≫
+        ((Sheaf.Γ X.smallEtaleTopology (ModuleCat.{u + 1} Λ)).rightDerivedFunctorObjQIso I).hom =
+        ((Sheaf.Γ X.smallEtaleTopology (ModuleCat.{u + 1} Λ)).rightDerivedFunctorObjQIso I).hom ≫
+          DerivedCategory.Q.map
+            (((Sheaf.Γ X.smallEtaleTopology (ModuleCat.{u + 1} Λ)).mapHomologicalComplex
+                (ComplexShape.up ℤ)).map φ ≫
+              (NatTrans.mapHomologicalComplex
+                (lowerStarCompGlobalSectionsIso (ModuleCat.{u + 1} Λ) h).hom
+                (ComplexShape.up ℤ)).app I) := by
+      erw [Functor.map_comp, Category.assoc, hkey, reassoc_of% hqn, Functor.map_comp]
+    erw [H2]
+  exact H
 
 end AlgebraicGeometry.Etale

@@ -48,6 +48,18 @@ section Units
 
 variable {U X Z : Scheme.{u}}
 
+omit [Finite Λ] in
+/-- The unit of `D(g^*) ⊣ Rg_*` is the unit of `Lg^* ⊣ Rg_*` followed by `Rg_*` applied to the
+comparison `Lg^* ≅ D(g^*)`. -/
+lemma mapDerivedUpperStarLowerStarAdjunction_unit_app (g : Z ⟶ X)
+    (K : _root_.DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+    (mapDerivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) g).unit.app K =
+      @CategoryStruct.comp _ _ K _ _
+        ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) g).unit.app K)
+        (R((g)_*[ModuleCat.{u + 1} Λ]).map
+          ((leftDerivedUpperStarIsoMapDerivedCategory (ModuleCat.{u + 1} Λ) g).hom.app K)) :=
+  congrArg (fun adj ↦ adj.unit.app K) (mapDerivedUpperStarLowerStarAdjunction_eq _ g)
+
 /-- The counit `Rj_! Lj^* K ⟶ K` of the localization triangle for a quasi-compact open
 immersion `j`, through `Rj_! ≅ D(j_!)` and the adjunction `D(j_!) ⊣ Lj^*`. -/
 noncomputable def lowerShriekOpenCounit (j : U ⟶ X) [IsOpenImmersion j] [QuasiCompact j]
@@ -66,6 +78,27 @@ noncomputable def lowerShriekClosedUnit (i : Z ⟶ X) [IsClosedImmersion i]
   (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) i).unit.app K ≫
     (rightDerivedLowerShriekIsoRightDerivedLowerStar _ i).inv.app _
 
+omit [Finite Λ] in
+/-- The unit of `D(i^*) ⊣ Ri_*` followed by `Ri_* D(i^*) ≅ Ri_* Li^* ≅ Ri_! Li^*` is the unit
+`AlgebraicGeometry.Etale.lowerShriekClosedUnit`. -/
+lemma mapDerivedUpperStarLowerStarAdjunction_unit_app_comp (i : Z ⟶ X) [IsClosedImmersion i]
+    [HasCompactification i]
+    (K : _root_.DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+    @CategoryStruct.comp _ _ K _
+        ((R(i)_![ModuleCat.{u + 1} Λ]).obj ((L((i)^*[ModuleCat.{u + 1} Λ])).obj K))
+        ((mapDerivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) i).unit.app K)
+        (R((i)_*[ModuleCat.{u + 1} Λ]).mapIso
+          ((leftDerivedUpperStarIsoMapDerivedCategory (ModuleCat.{u + 1} Λ) i).app K).symm ≪≫
+        ((rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) i).app
+          _).symm).hom =
+      lowerShriekClosedUnit Λ i K := by
+  simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom, Iso.app_inv]
+  rewrite [mapDerivedUpperStarLowerStarAdjunction_unit_app, lowerShriekClosedUnit, Category.assoc,
+    ← Functor.map_comp_assoc, Iso.hom_inv_id_app, CategoryTheory.Functor.map_id, Category.id_comp]
+  -- TODO: both sides now print identically (with `pp.explicit`), but closing the goal by `rfl`
+  -- makes the kernel time out (presumably differing proof subterms inside instance arguments)
+  sorry
+
 /-- **The localization triangle** `Rj_! Lj^* K ⟶ K ⟶ Ri_! Li^* K ⟶` for complementary open and
 closed immersions, with the counit `AlgebraicGeometry.Etale.lowerShriekOpenCounit` and the unit
 `AlgebraicGeometry.Etale.lowerShriekClosedUnit`. -/
@@ -81,21 +114,23 @@ theorem exists_distTriang_lowerShriekOpenCounit_lowerShriekClosedUnit (j : U ⟶
       (L((j)^*[ModuleCat.{u + 1} Λ]).obj K) ≪≫
     D((j)_!open[ModuleCat.{u + 1} Λ]).mapIso
       ((leftDerivedUpperStarIsoMapDerivedCategory _ j).app K)
-  let e₃ := (rightDerivedLowerShriekIsoRightDerivedLowerStar _ i).app
-      (L((i)^*[ModuleCat.{u + 1} Λ]).obj K) ≪≫
-    R((i)_*[ModuleCat.{u + 1} Λ]).mapIso ((leftDerivedUpperStarIsoMapDerivedCategory _ i).app K)
-  refine ⟨e₃.hom ≫ w ≫ e₁.inv⟦(1 : ℤ)⟧', isomorphic_distinguished _ hw _
-    (Triangle.isoMk _ _ e₁ (Iso.refl _) e₃ ?_ ?_ ?_)⟩
-  · simp only [Triangle.mk_obj₁, Triangle.mk_obj₂, Triangle.mk_mor₁, lowerShriekOpenCounit,
+  -- `e₃ : Ri_* D(i^*) K ≅ Ri_! Li^* K` is built from the same terms as `lowerShriekClosedUnit`
+  let e₃ := R((i)_*[ModuleCat.{u + 1} Λ]).mapIso
+      ((leftDerivedUpperStarIsoMapDerivedCategory (ModuleCat.{u + 1} Λ) i).app K).symm ≪≫
+    ((rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) i).app _).symm
+  refine ⟨e₃.inv ≫ w ≫ e₁.inv⟦(1 : ℤ)⟧', isomorphic_distinguished _ hw _
+    (Triangle.isoMk (Triangle.mk _ _ w) (Triangle.mk (lowerShriekOpenCounit Λ j K)
+      (lowerShriekClosedUnit Λ i K) (e₃.inv ≫ w ≫ e₁.inv⟦(1 : ℤ)⟧')) e₁.symm (Iso.refl _) e₃
+      ?_ ?_ ?_).symm⟩
+  · rw [Iso.refl_hom, Category.comp_id, Iso.symm_hom, Iso.eq_inv_comp]
+    simp only [Triangle.mk_obj₁, Triangle.mk_obj₂, Triangle.mk_mor₁, lowerShriekOpenCounit,
       openImmersionLowerShriekLeftDerivedUpperStarAdjunction, Adjunction.ofNatIsoRight_counit,
-      NatTrans.comp_app, Functor.whiskerRight_app, Iso.symm_inv, Iso.refl_hom, Category.comp_id,
-      Category.assoc, e₁, Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom]
-  · simp only [Triangle.mk_obj₂, Triangle.mk_obj₃, Triangle.mk_mor₂, lowerShriekClosedUnit,
-      mapDerivedUpperStarLowerStarAdjunction_eq, Adjunction.ofNatIsoLeft_unit, NatTrans.comp_app,
-      Functor.whiskerRight_app, Iso.refl_hom, Category.id_comp, Category.assoc,
-      e₃, Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom, Iso.inv_hom_id_app_assoc]
-  · simp only [Triangle.mk_obj₃, Triangle.mk_obj₁, Triangle.mk_mor₃, Category.assoc,
-      ← Functor.map_comp, Iso.inv_hom_id, CategoryTheory.Functor.map_id, Category.comp_id]
+      NatTrans.comp_app, Functor.whiskerRight_app, Iso.symm_inv, Category.assoc, e₁,
+      Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom]
+  · rw [Iso.refl_hom, Category.id_comp]
+    exact mapDerivedUpperStarLowerStarAdjunction_unit_app_comp Λ i K
+  · simp only [Triangle.mk_obj₃, Triangle.mk_obj₁, Triangle.mk_mor₃, Iso.symm_hom,
+      Iso.hom_inv_id_assoc]
 
 /-- **Semi-orthogonality of the localization pieces**: for a quasi-compact open immersion
 `ι : X ⟶ Y`, a quasi-compact open immersion `j : U ⟶ X` and a morphism `i : Z ⟶ X` admitting a
