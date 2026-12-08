@@ -27,7 +27,7 @@ Branch `bump/v4.36.0`, draft PR #2918. Remove this `bump/` directory before the 
   failing-or-blocked modules, and the first errors.
 - `failing-modules.tsv`: the 45 currently failing modules with package, number of dependents and
   first error.
-- `package-modules.tsv`: the exact module → package map for all 14389 failing or blocked modules.
+- `package-modules.tsv`: the package (or `POOL`) of each of the 14389 failing or blocked modules.
 
 ## Most common breakages
 
@@ -51,47 +51,40 @@ Branch `bump/v4.36.0`, draft PR #2918. Remove this `bump/` directory before the 
 
 ## Work packages
 
-The 14389 failing or blocked modules are split into 10 packages of about 1439 modules. The exact
-module lists are in `package-modules.tsv` (`grep '^P03' bump/package-modules.tsv`). No file is in
-two packages.
+The 45 failing modules are grouped into 10 packages, P01 to P10, of 4–5 failing modules each, in path
+order so related files stay together. Each package also contains every blocked module whose failing
+ancestors all lie in that package. The exact lists are in `package-modules.tsv`
+(`grep '^P03' bump/package-modules.tsv`).
 
-**Import closure.** The packages follow a topological order of the import graph: a module only
-imports modules from its own package, from an earlier package, or modules that already build.
-So `P01`, `P01 ∪ P02`, …, `P01 ∪ … ∪ Pk` are import-closed for every k, and fixing a package never
-needs edits outside it and the earlier packages. The script checks this for every import edge.
-Within this order, modules are taken in path order, so related files stay together.
+**Each package is import-closed.** For every module in a package, each of its imports either already
+builds or is in the same package. So a package can be fixed and rebuilt on its own, in parallel with
+the others, and no file is in two packages. The script checks this on every import edge: 0 violations.
 
-Fully disjoint import-closed packages are impossible here. About 80% of the blocked modules
-depend on failing modules in several directories: even the best grouping of the 45 failing modules
-leaves about 11.5k blocked modules depending on more than one group. Directory prefixes do not
-work either, since at directory level the remaining modules form a single import cycle.
+The other 11904 blocked modules (`POOL` in `package-modules.tsv`) depend on failing modules from
+several packages. They are not assigned yet. After the packages land, the next full build turns the
+pool into the next set of failing and blocked modules, split the same way.
 
-**Parallel work.** All packages with failing modules can start now (P01, P02, P03, P04, P07). Packages
-with no failing module now start as earlier packages land. Suggested workflow:
+Workflow: fix the failing modules of your package, rebuild the package's modules
+(`lake build <Module>`) to uncover the next layer inside it, and push small commits to
+`bump/v4.36.0`.
 
-1. Fix the failing modules of your package (`failing-modules.tsv`).
-2. Push to `bump/v4.36.0` often, in small commits touching only your package.
-3. Pull, and rebuild your package's modules to find the next layer.
+| Package | Failing modules | Modules in package | Failing modules (under `WeilConjectures/`) |
+|---|---|---|---|
+| P01 | 5 | 711 | `Algebra/Homology/DerivedCategory/PerfectTower`<br>`Algebra/Homology/DerivedChangeOfRingsCochainModel`<br>`Algebra/Homology/RingedSitePointTensor`<br>`Algebra/Homology/SheafRingDerivedHomComparison`<br>`AlgebraicGeometry/AlternatingCechSortingBoundaryTransport` |
+| P02 | 4 | 120 | `AlgebraicGeometry/ClosedFamilyGeometricFibreShrink`<br>`AlgebraicGeometry/DiagonalCoefficients/Completed/CompletedAffineFreeLocalDual`<br>`AlgebraicGeometry/EtaleComplexGradedClassDescent`<br>`AlgebraicGeometry/EtaleSupport` |
+| P03 | 5 | 38 | `AlgebraicGeometry/GabberCriterionDegree`<br>`AlgebraicGeometry/KoszulExtOffRankStalk`<br>`AlgebraicGeometry/ModuleFinitePresentationAffineReplacement`<br>`AlgebraicGeometry/ModuleFiniteTypeAffineUnion`<br>`AlgebraicGeometry/PurityRegularSection` |
+| P04 | 4 | 21 | `AlgebraicGeometry/RHomSupportedQuasiCoherentPseudoPartBound`<br>`AlgebraicGeometry/ScalarPullbackZeroGlobalSections`<br>`AlgebraicGeometry/ScalarUnitCohomologyComparisonFamily`<br>`AlgebraicGeometry/ScalarUnitCohomologyCoordinates` |
+| P05 | 5 | 11 | `AlgebraicGeometry/StrictHenselianCohomologyLocallyZero`<br>`AlgebraicGeometry/StrictPerfectTensorLocalComparison`<br>`CategoryTheory/AcyclicHeartEdge`<br>`CategoryTheory/DerivedCategory/Perfect/ResidueField`<br>`CategoryTheory/ModuleObjects/DerivedExtendScalarsIhomProjection` |
+| P06 | 4 | 1534 | `CategoryTheory/RingedDerivedRestrictionGeneral`<br>`CategoryTheory/RingedSiteKInjectiveResolutions`<br>`CategoryTheory/SetGeneratedDerivedBrown`<br>`CategoryTheory/Sites/RGammaDerivedLimit` |
+| P07 | 5 | 13 | `FieldTheory/TameLaurentSeries`<br>`RingTheory/HenselizationColimit`<br>`RingTheory/HenselizationPairGRingCore`<br>`RingTheory/IntegralOverHenselianPair`<br>`RingTheory/TateResidue/ResidueTheorem` |
+| P08 | 4 | 17 | `SecSmoothPurity/CochainTensoratorExistence`<br>`SixFunctors/ProEtale/Adic/CondensedModelEquivalence`<br>`SixFunctors/ProEtale/Adic/LisseAbelian`<br>`SixFunctors/ProEtale/Adic/LisseCover/RegularLattice` |
+| P09 | 5 | 12 | `SixFunctors/ProEtale/Adic/PadicIntModuleRationalizationRegular`<br>`SixFunctors/ProEtale/ModuleObject/Derived/Finite/FiniteEtaleSplitHomDescent`<br>`SixFunctors/ProEtale/ModuleObject/WeaklyContractibleSections`<br>`Topology/ConstantSubsheafPositivePresentation`<br>`Topology/ConstantSubsheafQuotientSection` |
+| P10 | 4 | 8 | `Topology/FiniteClosedCoverCohomologyVanishing`<br>`Topology/TopologicalFilteredCohomology`<br>`WeilSheaf/Native/NativeMapModLaxTensor`<br>`WeilSheaf/Real` |
 
-| Package | Modules | Failing now | Imports from | Main directories (modules) |
-|---|---|---|---|---|
-| P01 | 1439 | 25 | none | AlgebraicGeometry (1112), Algebra/Homology (97), AlgebraicGeometry/Cohomology (30), AlgebraicGeometry/Picard (29) |
-| P02 | 1439 | 8 | P01 | AlgebraicGeometry (380), Algebra/Homology (177), AlgebraicGeometry/ProEtale (90), CategoryTheory (70) |
-| P03 | 1439 | 9 | P01, P02 | AlgebraicGeometry (444), SixFunctors/ProEtale (387), SixFunctors/Coefficient (60), Algebra/Homology (47) |
-| P04 | 1439 | 1 | P01, P02, P03 | AlgebraicGeometry (652), AlgebraicGeometry/Curve (126), AlgebraicGeometry/Morphisms (95), AlgebraicGeometry/Lisse (43) |
-| P05 | 1439 | 0 | P01, P02, P03, P04 | AlgebraicGeometry (357), SixFunctors/Etale (317), SixFunctors/ProEtale (74), AlgebraicGeometry/Etale (71) |
-| P06 | 1439 | 0 | P01, P02, P03, P04, P05 | SixFunctors/ProEtale (217), SixFunctors/Etale (211), AlgebraicGeometry (136), EtaleCohomology/Purity (106) |
-| P07 | 1439 | 2 | P01, P02, P03, P04, P05, P06 | PoincareDuality/Pod (98), SmoothPurity/Integral (81), WeilSheaf (75), SmoothPurity/Completed (37) |
-| P08 | 1439 | 0 | P01, P02, P03, P04, P05, P06, P07 | SixFunctors/ProEtale (420), TraceFormula/Specialization (260), TraceFormula (119), SixFunctors/NearbyCycles (85) |
-| P09 | 1439 | 0 | P01, P02, P03, P04, P05, P06, P07, P08 | AlgebraicGeometry/DiagonalTrace (162), AlgebraicGeometry/SpTowerClasses (133), WeilSheaf (115), TraceFormula/Specialization (105) |
-| P10 | 1438 | 0 | P01, P02, P03, P04, P05, P06, P07, P08, P09 | WeilSheaf (240), WeilSheaf/Native (176), AlgebraicGeometry/DiagonalCoefficients (173), AlgebraicGeometry/RationalP1 (142) |
-
-P01 holds the failures with the most dependents and 25 of the 45 failing modules
-(`CategoryTheory/RingedSiteKInjectiveResolutions`, about 13k dependents;
-`AlgebraicGeometry/AlternatingCechSortingBoundaryTransport`, about 10k; `ModuleFiniteTypeAffineUnion`,
-about 10k), so it should go to the team with the most capacity. P02 and P03 come next
-(`CategoryTheory/Sites/RGammaDerivedLimit`, the `Topology/ConstantSubsheaf*` failures, about 9k
-each).
+P06 has the most dependents (`CategoryTheory/RingedSiteKInjectiveResolutions`, about 13k, and
+`CategoryTheory/Sites/RGammaDerivedLimit`, about 8.8k), followed by P01
+(`AlternatingCechSortingBoundaryTransport`, about 10k), P03 (`ModuleFiniteTypeAffineUnion`, about 10k)
+and P09/P10 (`Topology/`, about 9k each). These unblock most of the pool.
 
 ### Heartbeat items
 
@@ -99,10 +92,10 @@ These currently fail with a heartbeat timeout under the default limit. Speed the
 `maxHeartbeats`.
 
 - P01 `Algebra/Homology/DerivedCategory/PerfectTower.lean`
-- P01 `AlgebraicGeometry/ModuleFinitePresentationAffineReplacement.lean`
-- P01 `AlgebraicGeometry/ModuleFiniteTypeAffineUnion.lean`
-- P01 `AlgebraicGeometry/RHomSupportedQuasiCoherentPseudoPartBound.lean`
-- P01 `AlgebraicGeometry/StrictPerfectTensorLocalComparison.lean`
+- P03 `AlgebraicGeometry/ModuleFinitePresentationAffineReplacement.lean`
+- P03 `AlgebraicGeometry/ModuleFiniteTypeAffineUnion.lean`
+- P04 `AlgebraicGeometry/RHomSupportedQuasiCoherentPseudoPartBound.lean`
+- P05 `AlgebraicGeometry/StrictPerfectTensorLocalComparison.lean`
 
 ### Memory
 
