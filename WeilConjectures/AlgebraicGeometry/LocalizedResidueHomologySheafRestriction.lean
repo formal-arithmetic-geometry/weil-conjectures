@@ -255,9 +255,14 @@ theorem nonempty_localizedResidueHomology_sheaf_restriction_iso (S : Scheme.{u})
   classical
   let A := SheafOfModules.{u} (moduleRings S.toRingedSpace)
   let O := SheafOfModules.{u} ((moduleRings S.toRingedSpace).over U)
+  let : Abelian O := inferInstance
   let B := SheafOfModules.{u} (moduleRings U.toScheme.toRingedSpace)
   let C := SheafOfModules.{u} (moduleRings (Spec (S.residueField (U.ι x))).toRingedSpace)
   let D := SheafOfModules.{u} (moduleRings (Spec (U.toScheme.residueField x)).toRingedSpace)
+  let : Abelian A := inferInstance
+  let : Abelian B := inferInstance
+  let : Abelian C := inferInstance
+  let : Abelian D := inferInstance
   let hA : HasDerivedCategory.{w} A := inferInstance
   let hO : HasDerivedCategory.{w} O := inferInstance
   let hC : HasDerivedCategory.{w} C := inferInstance
