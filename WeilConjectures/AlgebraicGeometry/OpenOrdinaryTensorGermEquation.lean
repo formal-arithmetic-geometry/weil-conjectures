@@ -98,6 +98,9 @@ theorem openOrdinaryTensor_germ_transport_equation
     schemeOpenRestriction_additive X' (f' ⁻¹ᵁ V')
   have : ∀ {Y Z : Scheme.{u}} (k : Y ⟶ Z),
       (Scheme.Modules.tensorPullback k).Additive := fun k ↦ tensorPullbackAdditive k
+  have : (Scheme.Modules.tensorPullback g' ⋙
+      schemeOpenRestriction X' (f' ⁻¹ᵁ V')).PreservesZeroMorphisms :=
+    Functor.preservesZeroMorphisms_of_additive _
   let N₀ : CochainComplex
       (SheafOfModules.{u} (moduleRings (f' ⁻¹ᵁ V').toScheme.toRingedSpace)) ℤ :=
     ((Scheme.Modules.tensorPullback j).mapHomologicalComplex (.up ℤ)).obj Q₀

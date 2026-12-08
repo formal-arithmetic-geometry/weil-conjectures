@@ -26,10 +26,27 @@ open CategoryTheory CategoryTheory.Limits
 noncomputable section
 namespace AlgebraicGeometry
 private lemma cancelComparison {D : Type*} [Category D]
-    {X Y Z W V U : D} (s : X ≅ Y) (b : Y ⟶ Z) (c : Z ⟶ W)
-    (d : W ⟶ V) (e : V ⟶ U) :
-    s.inv ≫ (s.hom ≫ b ≫ c) ≫ d ≫ e = b ≫ c ≫ d ≫ e := by
+    {X₀ X₁ X₂ Y₀ Y₁ Y₂ Z : D} (s : X₁ ≅ X₀) (t : Y₁ ≅ Y₀) (u : X₂ ≅ X₁) (v : Y₂ ≅ Y₁)
+    (σ : X₀ ⟶ Y₀) (m : X₁ ⟶ Y₁) (n : X₂ ⟶ Y₂) (e e' : Y₂ ⟶ Z) (he : e = e')
+    (hn : m ≫ v.inv = u.inv ≫ n) (hh : m = s.hom ≫ σ ≫ t.inv) :
+    s.inv ≫ u.inv ≫ n ≫ e = σ ≫ t.inv ≫ v.inv ≫ e' := by
+  subst he
+  rw [← reassoc_of% hn, hh]
   simp only [Category.assoc, Iso.inv_hom_id_assoc]
+
+/- Two casts of the same term agree. Proving this by `rfl` at the use site would make the kernel
+reduce both casts, re-checking the equality of their (large) types. -/
+private lemma cast_eq_cast.{v} {α β : Sort v} (h₁ h₂ : α = β) (x : α) : cast h₁ x = cast h₂ x :=
+  rfl
+
+private lemma homologyMap_mapNatTrans_app {C D : Type*} [Category C] [Category D]
+    [HasZeroMorphisms C] [HasZeroMorphisms D] [CategoryWithHomology C] [CategoryWithHomology D]
+    {F G : C ⥤ D} [F.PreservesZeroMorphisms] [G.PreservesZeroMorphisms]
+    [F.PreservesHomology] [G.PreservesHomology] (τ : F ⟶ G) (K : CochainComplex C ℤ) (i : ℤ) :
+    (HomologicalComplex.homologyFunctor D (.up ℤ) i).map
+        ((NatTrans.mapHomologicalComplex τ (.up ℤ)).app K) =
+      ((K.sc i).mapHomologyIso F).hom ≫ τ.app (K.homology i) ≫ ((K.sc i).mapHomologyIso G).inv :=
+  ShortComplex.homologyMap_mapNatTrans (K.sc i) τ
 
 variable [∀ Y : Scheme.{u},
   HasDerivedCategory.{w} (SheafOfModules.{u} (moduleRings Y.toRingedSpace))]
@@ -86,18 +103,8 @@ theorem affinePushforwardComparison_factorization
     (SheafOfModules.{u} (moduleRings (Spec (.of B)).toRingedSpace)) i).inv.naturality a
   dsimp only [Functor.comp_map] at hn
   dsimp only [affinePushforwardCohomologyMapOfComparison]
-  erw [← reassoc_of% hn]
-  have hh := ShortComplex.homologyMap_mapNatTrans (C.sc i) σ'.hom
-  change (HomologicalComplex.homologyFunctor
-      (SheafOfModules.{u} (moduleRings (Spec (.of B)).toRingedSpace)) (.up ℤ) i).map a =
-    ((C.sc i).mapHomologyIso F).hom ≫ σ'.hom.app (C.homology i) ≫
-      ((C.sc i).mapHomologyIso G).inv at hh
+  have hh := homologyMap_mapNatTrans_app σ'.hom C i
   dsimp only [F, G, σ'] at hh
-  erw [hh]
-  exact cancelComparison
-    ((C.sc i).mapHomologyIso (ModuleCat.restrictScalars φ ⋙ affinePushforwardTilde B))
-    (σ.hom.app (C.homology i))
-    ((C.sc i).mapHomologyIso (affinePushforwardTilde A ⋙ RingedSpace.moduleDirectImage
-      (Spec.map (CommRingCat.ofHom φ)).toLRSHom.toShHom)).inv _ _
+  exact cancelComparison _ _ _ _ _ _ _ _ _ (cast_eq_cast _ _ _) hn hh
 
 end AlgebraicGeometry

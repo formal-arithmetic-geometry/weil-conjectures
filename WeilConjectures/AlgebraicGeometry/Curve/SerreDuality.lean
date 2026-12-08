@@ -7,7 +7,7 @@ module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.FlatRank
 public import Mathlib.AlgebraicGeometry.Morphisms.Proper
-public import Mathlib.AlgebraicGeometry.OrderOfVanishing
+public import Mathlib.AlgebraicGeometry.OrderOfVanishing.DVR
 public import Mathlib.AlgebraicGeometry.ZariskisMainTheorem
 public import Mathlib.RingTheory.RamificationInertia.Basic
 public import WeilConjectures.AlgebraicGeometry.Curve.ClosedPoint
