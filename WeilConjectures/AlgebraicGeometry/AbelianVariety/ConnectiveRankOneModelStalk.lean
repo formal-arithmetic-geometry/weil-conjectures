@@ -94,6 +94,8 @@ private noncomputable def stalkHomologyIso (S : Scheme.{u})
       localizedModuleStalk S U s) :=
   Classical.choice ((localized_homology_stalk_comparison S U s).2.2.2 0)
 
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.defeqAttrib.useBackward true in
 private theorem surjective_stalk_of_epi_localized (S : Scheme.{u})
     [HasDerivedCategory.{w} (SheafOfModules.{u} (moduleRings S.toRingedSpace))]
     [∀ U : S.Opens,
@@ -118,6 +120,8 @@ private theorem surjective_stalk_of_epi_localized (S : Scheme.{u})
   exact (AddCommGrpCat.epi_iff_surjective (G.map a)).mp hg
 
 -- The composed homology/stalk functors require substantial definitional-equality checking.
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.defeqAttrib.useBackward true in
 /-- The local unit calculation for an already supplied strictly perfect representative. -/
 theorem surjective_stalk_homology_of_connective_rank_one_model (S : Scheme.{u})
     [HasDerivedCategory.{w} (SheafOfModules.{u} (moduleRings S.toRingedSpace))]
