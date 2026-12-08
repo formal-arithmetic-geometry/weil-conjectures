@@ -232,6 +232,276 @@ private theorem chartPull_adj_naturality {S X B T T' : Scheme.{u}}
   simpa only [Category.assoc] using
     chartRawAdj_pullback f g a g' w b a' ha g'' w' wb l hl₁ hl₂ hw F n W z z' hz'
 
+/-- `restrictedOverCohomologyMap_raw_naturality_canonical`, solved for the raw class. -/
+private theorem rawComparison_inv_restrictedOverCohomologyMap
+    {W S : Scheme.{u}} (k : W ⟶ S)
+    (F : Sheaf W.smallEtaleTopology AddCommGrpCat.{u + 1}) (p : ℕ)
+    {A B : Over W} (f : A ⟶ B) (U : S.Etale)
+    [IsIso (rawRestrictedCohomologyComparison (A.hom ≫ k) p
+      (restrictedOverCoefficient F A) U)]
+    [IsIso (rawRestrictedCohomologyComparison (B.hom ≫ k) p
+      (restrictedOverCoefficient F B) U)]
+    (w : f.left ≫ (B.hom ≫ k) = A.hom ≫ k)
+    (x : restrictedOverCohomology k F (p : ℤ) B U) :
+    (asIso (rawRestrictedCohomologyComparison (A.hom ≫ k) p
+        (restrictedOverCoefficient F A) U)).inv
+      (restrictedOverCohomologyMap k F (p : ℤ) f U x) =
+    abelianHigherDirectImageRawPullback f.left
+      (B.hom ≫ k) (A.hom ≫ k) w p
+      (restrictedOverCoefficient F B) (restrictedOverCoefficient F A)
+      ((upperStarComp AddCommGrpCat.{u + 1} f.left B.hom A.hom
+        (Over.w f).symm).inv.app F) U
+      ((asIso (rawRestrictedCohomologyComparison (B.hom ≫ k) p
+        (restrictedOverCoefficient F B) U)).inv x) := by
+  rw [restrictedOverCohomologyMap_raw_naturality_canonical k F p f U w x]
+  exact Iso.hom_inv_id_apply _ _
+
+/-- `rawComparison_inv_restrictedOverCohomologyMap` for the chart diagram, with the raw classes
+written through the explicit pullbacks, as in `cartesianChartCohomologyLift`. -/
+private theorem chartLift_raw_naturality {S X : Scheme.{u}} (f : X ⟶ S)
+    {I : Type u} [SmallCategory I] (D : I ⥤ Over S) (j : I)
+    (F₀ : Sheaf (pullback f (D.obj j).hom).smallEtaleTopology AddCommGrpCat.{u + 1}) (q : ℕ)
+    (W : (D.obj j).left.Etale) {l m : Over j} (a : m ⟶ l)
+    (l' : pullback (D.map m.hom).left (pullback.snd f (D.obj j).hom) ⟶
+      pullback (D.map l.hom).left (pullback.snd f (D.obj j).hom))
+    (hl' : l' = ((cartesianChartDiagram f D j).map a).left)
+    (hl2 : l' ≫ pullback.snd (D.map l.hom).left (pullback.snd f (D.obj j).hom) =
+      pullback.snd (D.map m.hom).left (pullback.snd f (D.obj j).hom))
+    (hw : l' ≫ (pullback.snd (D.map l.hom).left (pullback.snd f (D.obj j).hom) ≫
+        pullback.snd f (D.obj j).hom) =
+      pullback.snd (D.map m.hom).left (pullback.snd f (D.obj j).hom) ≫
+        pullback.snd f (D.obj j).hom)
+    [IsIso (rawRestrictedCohomologyComparison
+      (pullback.snd (D.map l.hom).left (pullback.snd f (D.obj j).hom) ≫
+        pullback.snd f (D.obj j).hom) q
+      (((pullback.snd (D.map l.hom).left (pullback.snd f (D.obj j).hom))^*[AddCommGrpCat.{u + 1}]).obj
+        F₀) W)]
+    [IsIso (rawRestrictedCohomologyComparison
+      (pullback.snd (D.map m.hom).left (pullback.snd f (D.obj j).hom) ≫
+        pullback.snd f (D.obj j).hom) q
+      (((pullback.snd (D.map m.hom).left (pullback.snd f (D.obj j).hom))^*[AddCommGrpCat.{u + 1}]).obj
+        F₀) W)]
+    (x : restrictedOverCohomology (pullback.snd f (D.obj j).hom) F₀ (q : ℤ)
+      ((cartesianChartDiagram f D j).obj l) W) :
+    (asIso (rawRestrictedCohomologyComparison
+      (pullback.snd (D.map m.hom).left (pullback.snd f (D.obj j).hom) ≫
+        pullback.snd f (D.obj j).hom) q
+      (((pullback.snd (D.map m.hom).left (pullback.snd f (D.obj j).hom))^*[AddCommGrpCat.{u + 1}]).obj
+        F₀) W)).inv
+      (restrictedOverCohomologyMap (pullback.snd f (D.obj j).hom) F₀ (q : ℤ)
+        ((cartesianChartDiagram f D j).map a) W x) =
+    abelianHigherDirectImageRawPullback l'
+      (pullback.snd (D.map l.hom).left (pullback.snd f (D.obj j).hom) ≫
+        pullback.snd f (D.obj j).hom)
+      (pullback.snd (D.map m.hom).left (pullback.snd f (D.obj j).hom) ≫
+        pullback.snd f (D.obj j).hom) hw q
+      (((pullback.snd (D.map l.hom).left (pullback.snd f (D.obj j).hom))^*[AddCommGrpCat.{u + 1}]).obj
+        F₀)
+      (((pullback.snd (D.map m.hom).left (pullback.snd f (D.obj j).hom))^*[AddCommGrpCat.{u + 1}]).obj
+        F₀)
+      ((upperStarComp AddCommGrpCat.{u + 1} l'
+        (pullback.snd (D.map l.hom).left (pullback.snd f (D.obj j).hom))
+        (pullback.snd (D.map m.hom).left (pullback.snd f (D.obj j).hom)) hl2.symm).inv.app F₀) W
+      ((asIso (rawRestrictedCohomologyComparison
+        (pullback.snd (D.map l.hom).left (pullback.snd f (D.obj j).hom) ≫
+          pullback.snd f (D.obj j).hom) q
+        (((pullback.snd (D.map l.hom).left (pullback.snd f (D.obj j).hom))^*[AddCommGrpCat.{u + 1}]).obj
+          F₀) W)).inv x) := by
+  subst hl'
+  have := isIso_rawRestrictedCohomologyComparison
+    (((cartesianChartDiagram f D j).obj l).hom ≫ pullback.snd f (D.obj j).hom) q
+    (restrictedOverCoefficient F₀ ((cartesianChartDiagram f D j).obj l)) W
+  have := isIso_rawRestrictedCohomologyComparison
+    (((cartesianChartDiagram f D j).obj m).hom ≫ pullback.snd f (D.obj j).hom) q
+    (restrictedOverCoefficient F₀ ((cartesianChartDiagram f D j).obj m)) W
+  exact rawComparison_inv_restrictedOverCohomologyMap _ F₀ q
+    ((cartesianChartDiagram f D j).map a) W (by rw [← Category.assoc, Over.w]) x
+
+/-- The chart lift, with the raw class written through the explicit pullbacks. -/
+private theorem cartesianChartCohomologyLift_eq
+    {S X : Scheme.{u}} (f : X ⟶ S)
+    {I : Type u} [SmallCategory I] (D : I ⥤ Over S) (c : Cone D)
+    (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}) (q : ℕ)
+    (i : I) (V : (D.obj i).left.Etale) (U : c.pt.left.Etale)
+    (r : U.left ⟶ V.left) (hr : IsPullback r U.hom V.hom (c.π.app i).left)
+    (j k : Over i)
+    [IsIso (rawRestrictedCohomologyComparison
+      (pullback.snd ((D.map j.hom).left) (pullback.snd f (D.obj i).hom) ≫
+        pullback.snd f (D.obj i).hom) q
+      (((pullback.snd ((D.map j.hom).left)
+        (pullback.snd f (D.obj i).hom))^*[AddCommGrpCat.{u + 1}]).obj
+          (((pullback.fst f (D.obj i).hom)^*[AddCommGrpCat.{u + 1}]).obj F)) V)]
+    (x : restrictedOverCohomology (pullback.snd f (D.obj i).hom)
+      (((pullback.fst f (D.obj i).hom)^*[AddCommGrpCat.{u + 1}]).obj F)
+      (q : ℤ) ((cartesianChartDiagram f D i).obj j) V) :
+    cartesianChartCohomologyLift f D c F q i V U r hr j x =
+      cartesianChartClassPullback (T' := (((Functor.const I).obj c.pt).obj k.left).left)
+        (D.map j.hom).left (c.π.app j.left).left
+        (c.π.app i).left (congrArg (fun t ↦ t.left) (c.w j.hom)).symm V U r hr _ (q : ℤ)
+        ((cartesianChartRawAdjunctionIso f (D.obj i).hom (D.map j.hom).left
+          (D.obj j.left).hom (Over.w (D.map j.hom)).symm F q V).hom
+          ((asIso (rawRestrictedCohomologyComparison
+            (pullback.snd ((D.map j.hom).left) (pullback.snd f (D.obj i).hom) ≫
+              pullback.snd f (D.obj i).hom) q
+            (((pullback.snd ((D.map j.hom).left)
+              (pullback.snd f (D.obj i).hom))^*[AddCommGrpCat.{u + 1}]).obj
+                (((pullback.fst f (D.obj i).hom)^*[AddCommGrpCat.{u + 1}]).obj F)) V)).inv x)) := by
+  delta cartesianChartCohomologyLift
+  rfl
+
+/-- `chartPull_adj_naturality` for the chart diagram, stated as the naturality of
+`cartesianChartCohomologyLift` once both lifts are unfolded by
+`cartesianChartCohomologyLift_eq`. -/
+private theorem chartLift_naturality_of_raw
+    {S X : Scheme.{u}} (f : X ⟶ S)
+    {I : Type u} [SmallCategory I] (D : I ⥤ Over S) (c : Cone D)
+    (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}) (q : ℕ)
+    (j : I) (W : (D.obj j).left.Etale) (V : c.pt.left.Etale)
+    (r : V.left ⟶ W.left)
+    (hr : IsPullback r V.hom W.hom (c.π.app j).left)
+    (l m : Over j) (a : m ⟶ l)
+    (l' : pullback (D.map m.hom).left (pullback.snd f (D.obj j).hom) ⟶
+      pullback (D.map l.hom).left (pullback.snd f (D.obj j).hom))
+    (hl1 : l' ≫ pullback.fst (D.map l.hom).left (pullback.snd f (D.obj j).hom) =
+      pullback.fst (D.map m.hom).left (pullback.snd f (D.obj j).hom) ≫ (D.map a.left).left)
+    (hl2 : l' ≫ pullback.snd (D.map l.hom).left (pullback.snd f (D.obj j).hom) =
+      pullback.snd (D.map m.hom).left (pullback.snd f (D.obj j).hom))
+    (hw : l' ≫ (pullback.snd (D.map l.hom).left (pullback.snd f (D.obj j).hom) ≫
+        pullback.snd f (D.obj j).hom) =
+      pullback.snd (D.map m.hom).left (pullback.snd f (D.obj j).hom) ≫
+        pullback.snd f (D.obj j).hom)
+    (z : (abelianHigherDirectImageRawPresheaf
+      (pullback.snd (D.map l.hom).left (pullback.snd f (D.obj j).hom) ≫
+        pullback.snd f (D.obj j).hom) q
+      (((pullback.snd (D.map l.hom).left (pullback.snd f (D.obj j).hom))^*[AddCommGrpCat.{u + 1}]).obj
+        (((pullback.fst f (D.obj j).hom)^*[AddCommGrpCat.{u + 1}]).obj F))).obj (op W))
+    (z' : (abelianHigherDirectImageRawPresheaf
+      (pullback.snd (D.map m.hom).left (pullback.snd f (D.obj j).hom) ≫
+        pullback.snd f (D.obj j).hom) q
+      (((pullback.snd (D.map m.hom).left (pullback.snd f (D.obj j).hom))^*[AddCommGrpCat.{u + 1}]).obj
+        (((pullback.fst f (D.obj j).hom)^*[AddCommGrpCat.{u + 1}]).obj F))).obj (op W))
+    (hz : z' = abelianHigherDirectImageRawPullback l'
+      (pullback.snd (D.map l.hom).left (pullback.snd f (D.obj j).hom) ≫
+        pullback.snd f (D.obj j).hom)
+      (pullback.snd (D.map m.hom).left (pullback.snd f (D.obj j).hom) ≫
+        pullback.snd f (D.obj j).hom) hw q
+      (((pullback.snd (D.map l.hom).left (pullback.snd f (D.obj j).hom))^*[AddCommGrpCat.{u + 1}]).obj
+        (((pullback.fst f (D.obj j).hom)^*[AddCommGrpCat.{u + 1}]).obj F))
+      (((pullback.snd (D.map m.hom).left (pullback.snd f (D.obj j).hom))^*[AddCommGrpCat.{u + 1}]).obj
+        (((pullback.fst f (D.obj j).hom)^*[AddCommGrpCat.{u + 1}]).obj F))
+      ((upperStarComp AddCommGrpCat.{u + 1} l'
+        (pullback.snd (D.map l.hom).left (pullback.snd f (D.obj j).hom))
+        (pullback.snd (D.map m.hom).left (pullback.snd f (D.obj j).hom)) hl2.symm).inv.app
+          (((pullback.fst f (D.obj j).hom)^*[AddCommGrpCat.{u + 1}]).obj F)) W z) :
+    cartesianChartClassPullback (T' := (((Functor.const I).obj c.pt).obj m.left).left)
+        (D.map l.hom).left (c.π.app l.left).left
+        (c.π.app j).left (congrArg (fun t ↦ t.left) (c.w l.hom)).symm W V r hr _ (q : ℤ)
+        ((cartesianChartRawAdjunctionIso f (D.obj j).hom (D.map l.hom).left
+          (D.obj l.left).hom (Over.w (D.map l.hom)).symm F q W).hom z) ≫
+      (shiftFunctor _ (q : ℤ)).map
+        ((upperStarCompDerivedPlus AddCommGrpCat.{u + 1}
+          (c.π.app m.left).left (D.map a.left).left (c.π.app l.left).left
+          (congrArg (fun t ↦ t.left) (c.w a.left)).symm).hom.app _ ≫
+          (D+(((c.π.app m.left).left)^*[AddCommGrpCat.{u + 1}])).map
+            (cartesianDerivedImageMap f (D.obj l.left).hom (D.obj m.left).hom
+              (D.map a.left).left (Over.w (D.map a.left)).symm
+              ((DerivedCategory.Plus.singleFunctor _ 0).obj F))) =
+    cartesianChartClassPullback (T' := (((Functor.const I).obj c.pt).obj m.left).left)
+        (D.map m.hom).left (c.π.app m.left).left
+        (c.π.app j).left (congrArg (fun t ↦ t.left) (c.w m.hom)).symm W V r hr _ (q : ℤ)
+        ((cartesianChartRawAdjunctionIso f (D.obj j).hom (D.map m.hom).left
+          (D.obj m.left).hom (Over.w (D.map m.hom)).symm F q W).hom z') :=
+  chartPull_adj_naturality (A := (((Functor.const I).obj c.pt).obj m.left).left)
+    f (D.obj j).hom (D.map l.hom).left (D.obj l.left).hom
+      (Over.w (D.map l.hom)).symm (D.map a.left).left
+      (D.map m.hom).left (by
+        calc
+          (D.map m.hom).left = (D.map (a.left ≫ l.hom)).left := by
+            exact congrArg (fun t ↦ (D.map t).left) (Over.w a).symm
+          _ = (D.map a.left ≫ D.map l.hom).left := by
+            rw [D.map_comp])
+      (D.obj m.left).hom (Over.w (D.map m.hom)).symm (by
+        exact (Over.w (D.map a.left)).symm) l' hl1 hl2 hw
+      (c.π.app l.left).left (c.π.app m.left).left
+        (congrArg (fun t ↦ t.left) (c.w a.left)).symm
+      (c.π.app j).left
+        (congrArg (fun t ↦ t.left) (c.w l.hom)).symm F q W V r hr z z' hz
+
+/-- The naturality of the chart lift, given the naturality of the raw classes. -/
+private theorem cartesianChartCohomologyLift_naturality_of_raw
+    {S X : Scheme.{u}} (f : X ⟶ S)
+    {I : Type u} [SmallCategory I] (D : I ⥤ Over S) (c : Cone D)
+    (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}) (q : ℕ)
+    (j : I) (W : (D.obj j).left.Etale) (V : c.pt.left.Etale)
+    (r : V.left ⟶ W.left)
+    (hr : IsPullback r V.hom W.hom (c.π.app j).left)
+    (l m : Over j) (a : m ⟶ l)
+    (x : restrictedOverCohomology (pullback.snd f (D.obj j).hom)
+      (((pullback.fst f (D.obj j).hom)^*[AddCommGrpCat.{u + 1}]).obj F)
+      (q : ℤ) ((cartesianChartDiagram f D j).obj l) W)
+    (l' : pullback (D.map m.hom).left (pullback.snd f (D.obj j).hom) ⟶
+      pullback (D.map l.hom).left (pullback.snd f (D.obj j).hom))
+    (hl1 : l' ≫ pullback.fst (D.map l.hom).left (pullback.snd f (D.obj j).hom) =
+      pullback.fst (D.map m.hom).left (pullback.snd f (D.obj j).hom) ≫ (D.map a.left).left)
+    (hl2 : l' ≫ pullback.snd (D.map l.hom).left (pullback.snd f (D.obj j).hom) =
+      pullback.snd (D.map m.hom).left (pullback.snd f (D.obj j).hom))
+    (hw : l' ≫ (pullback.snd (D.map l.hom).left (pullback.snd f (D.obj j).hom) ≫
+        pullback.snd f (D.obj j).hom) =
+      pullback.snd (D.map m.hom).left (pullback.snd f (D.obj j).hom) ≫
+        pullback.snd f (D.obj j).hom)
+    [IsIso (rawRestrictedCohomologyComparison
+      (pullback.snd (D.map l.hom).left (pullback.snd f (D.obj j).hom) ≫
+        pullback.snd f (D.obj j).hom) q
+      (((pullback.snd (D.map l.hom).left (pullback.snd f (D.obj j).hom))^*[AddCommGrpCat.{u + 1}]).obj
+        (((pullback.fst f (D.obj j).hom)^*[AddCommGrpCat.{u + 1}]).obj F)) W)]
+    [IsIso (rawRestrictedCohomologyComparison
+      (pullback.snd (D.map m.hom).left (pullback.snd f (D.obj j).hom) ≫
+        pullback.snd f (D.obj j).hom) q
+      (((pullback.snd (D.map m.hom).left (pullback.snd f (D.obj j).hom))^*[AddCommGrpCat.{u + 1}]).obj
+        (((pullback.fst f (D.obj j).hom)^*[AddCommGrpCat.{u + 1}]).obj F)) W)]
+    (hz : (asIso (rawRestrictedCohomologyComparison
+        (pullback.snd (D.map m.hom).left (pullback.snd f (D.obj j).hom) ≫
+          pullback.snd f (D.obj j).hom) q
+        (((pullback.snd (D.map m.hom).left (pullback.snd f (D.obj j).hom))^*[AddCommGrpCat.{u + 1}]).obj
+          (((pullback.fst f (D.obj j).hom)^*[AddCommGrpCat.{u + 1}]).obj F)) W)).inv
+        (restrictedOverCohomologyMap (pullback.snd f (D.obj j).hom)
+          (((pullback.fst f (D.obj j).hom)^*[AddCommGrpCat.{u + 1}]).obj F)
+          (q : ℤ) ((cartesianChartDiagram f D j).map a) W x) =
+      abelianHigherDirectImageRawPullback l'
+        (pullback.snd (D.map l.hom).left (pullback.snd f (D.obj j).hom) ≫
+          pullback.snd f (D.obj j).hom)
+        (pullback.snd (D.map m.hom).left (pullback.snd f (D.obj j).hom) ≫
+          pullback.snd f (D.obj j).hom) hw q
+        (((pullback.snd (D.map l.hom).left (pullback.snd f (D.obj j).hom))^*[AddCommGrpCat.{u + 1}]).obj
+          (((pullback.fst f (D.obj j).hom)^*[AddCommGrpCat.{u + 1}]).obj F))
+        (((pullback.snd (D.map m.hom).left (pullback.snd f (D.obj j).hom))^*[AddCommGrpCat.{u + 1}]).obj
+          (((pullback.fst f (D.obj j).hom)^*[AddCommGrpCat.{u + 1}]).obj F))
+        ((upperStarComp AddCommGrpCat.{u + 1} l'
+          (pullback.snd (D.map l.hom).left (pullback.snd f (D.obj j).hom))
+          (pullback.snd (D.map m.hom).left (pullback.snd f (D.obj j).hom)) hl2.symm).inv.app
+            (((pullback.fst f (D.obj j).hom)^*[AddCommGrpCat.{u + 1}]).obj F)) W
+        ((asIso (rawRestrictedCohomologyComparison
+          (pullback.snd (D.map l.hom).left (pullback.snd f (D.obj j).hom) ≫
+            pullback.snd f (D.obj j).hom) q
+          (((pullback.snd (D.map l.hom).left (pullback.snd f (D.obj j).hom))^*[AddCommGrpCat.{u + 1}]).obj
+            (((pullback.fst f (D.obj j).hom)^*[AddCommGrpCat.{u + 1}]).obj F)) W)).inv x)) :
+    cartesianChartCohomologyLift f D c F q j W V r hr l x ≫
+      (shiftFunctor _ (q : ℤ)).map
+        ((upperStarCompDerivedPlus AddCommGrpCat.{u + 1}
+          (c.π.app m.left).left (D.map a.left).left (c.π.app l.left).left
+          (congrArg (fun t ↦ t.left) (c.w a.left)).symm).hom.app _ ≫
+          (D+(((c.π.app m.left).left)^*[AddCommGrpCat.{u + 1}])).map
+            (cartesianDerivedImageMap f (D.obj l.left).hom (D.obj m.left).hom
+              (D.map a.left).left (Over.w (D.map a.left)).symm
+              ((DerivedCategory.Plus.singleFunctor _ 0).obj F))) =
+      cartesianChartCohomologyLift f D c F q j W V r hr m
+        (restrictedOverCohomologyMap (pullback.snd f (D.obj j).hom)
+          (((pullback.fst f (D.obj j).hom)^*[AddCommGrpCat.{u + 1}]).obj F)
+          (q : ℤ) ((cartesianChartDiagram f D j).map a) W x) := by
+  rw [cartesianChartCohomologyLift_eq f D c F q j W V r hr l m x,
+    cartesianChartCohomologyLift_eq f D c F q j W V r hr m m]
+  exact chartLift_naturality_of_raw f D c F q j W V r hr l m a l' hl1 hl2 hw _ _ hz
+
 /-- A chart lift intertwines the restricted cohomology map with cartesian exchange
 (Stacks, Tags 0EYM, 03CB and 03Q8). -/
 theorem cartesianChartCohomologyLift_naturality
@@ -259,13 +529,7 @@ theorem cartesianChartCohomologyLift_naturality
           (((pullback.fst f (D.obj j).hom)^*[AddCommGrpCat.{u + 1}]).obj F)
           (q : ℤ) ((cartesianChartDiagram f D j).map a) W x) := by
   let k := pullback.snd f (D.obj j).hom
-  let Bl := (cartesianChartDiagram f D j).obj l
-  let Bm := (cartesianChartDiagram f D j).obj m
   let F₀ := ((pullback.fst f (D.obj j).hom)^*[AddCommGrpCat.{u + 1}]).obj F
-  let h := Bl.hom ≫ k
-  let h' := Bm.hom ≫ k
-  let G := restrictedOverCoefficient F₀ Bl
-  let G' := restrictedOverCoefficient F₀ Bm
   let l' : pullback (D.map m.hom).left k ⟶ pullback (D.map l.hom).left k :=
     ((cartesianChartDiagram f D j).map a).left
   let l₀ : pullback (D.map m.hom).left k ⟶ pullback (D.map l.hom).left k :=
@@ -277,109 +541,25 @@ theorem cartesianChartCohomologyLift_naturality
         congr 1
         rw [← Over.comp_left, ← D.map_comp, Over.w])
   have hmap : l' = l₀ := by rfl
-  have hBl_hom : Bl.hom = pullback.snd (D.map l.hom).left k := by
-    exact chartDiagram_obj_hom f D j l
-  have hBm_hom : Bm.hom = pullback.snd (D.map m.hom).left k := by
-    exact chartDiagram_obj_hom f D j m
-  let := isIso_rawRestrictedCohomologyComparison h q G W
-  let := isIso_rawRestrictedCohomologyComparison h' q G' W
-  let z := (asIso (rawRestrictedCohomologyComparison h q G W)).inv x
-  let z' := (asIso (rawRestrictedCohomologyComparison h' q G' W)).inv
-    (restrictedOverCohomologyMap (pullback.snd f (D.obj j).hom)
-      (((pullback.fst f (D.obj j).hom)^*[AddCommGrpCat.{u + 1}]).obj F)
-      (q : ℤ) ((cartesianChartDiagram f D j).map a) W x)
-  have hraw := restrictedOverCohomologyMap_raw_naturality_canonical
-    (pullback.snd f (D.obj j).hom)
-    (((pullback.fst f (D.obj j).hom)^*[AddCommGrpCat.{u + 1}]).obj F)
-    q ((cartesianChartDiagram f D j).map a) W (by
-      rw [← Category.assoc, Over.w]) x
-  have hl1₀ : l₀ ≫ pullback.fst (D.map l.hom).left k =
-      pullback.fst (D.map m.hom).left k ≫ (D.map a.left).left := by
-    dsimp only [l₀]
-    exact pullback.lift_fst _ _ _
-  have hl2₀ : l₀ ≫ pullback.snd (D.map l.hom).left k =
-      pullback.snd (D.map m.hom).left k := by
-    dsimp only [l₀]
-    exact pullback.lift_snd _ _ _
   have hl1 : l' ≫ pullback.fst (D.map l.hom).left k =
       pullback.fst (D.map m.hom).left k ≫ (D.map a.left).left := by
     rw [hmap]
-    exact hl1₀
+    exact pullback.lift_fst _ _ _
   have hl2 : l' ≫ pullback.snd (D.map l.hom).left k =
       pullback.snd (D.map m.hom).left k := by
     rw [hmap]
-    exact hl2₀
-  have hwh : l' ≫ h = h' := by
-    dsimp only [h, h', Bl, Bm]
-    change l' ≫ (pullback.snd (D.map l.hom).left k ≫ k) =
-      pullback.snd (D.map m.hom).left k ≫ k
-    rw [← Category.assoc, hl2]
-  have hcomp_eq : Bm.hom = l' ≫ Bl.hom := by
-    rw [hBm_hom, hBl_hom]
-    exact hl2.symm
-  have hraw' : rawRestrictedCohomologyComparison h' q G' W
-      (abelianHigherDirectImageRawPullback l' h h' hwh q G G'
-        ((upperStarComp AddCommGrpCat.{u + 1} l'
-          Bl.hom Bm.hom hcomp_eq).inv.app F₀) W z) =
-      (restrictedOverCohomologyMap (pullback.snd f (D.obj j).hom)
-        F₀ (q : ℤ) ((cartesianChartDiagram f D j).map a) W x) := by
-    have hraw0 := hraw.symm
-    simp only [restrictedOverCoefficient] at hraw0
-    change rawRestrictedCohomologyComparison h' q G' W
-        (abelianHigherDirectImageRawPullback l' h h' hwh q G G'
-          ((upperStarComp AddCommGrpCat.{u + 1} l'
-            Bl.hom Bm.hom hcomp_eq).inv.app F₀) W z) = _ at hraw0
-    simpa only [hBl_hom, hBm_hom] using hraw0
-  have hz' : z' = abelianHigherDirectImageRawPullback
-      l' h h' hwh q G G'
-      ((upperStarComp AddCommGrpCat.{u + 1} l'
-        Bl.hom Bm.hom hcomp_eq).inv.app
-        F₀) W z := by
-    dsimp only [z']
-    exact (congrArg (fun y ↦ (asIso
-      (rawRestrictedCohomologyComparison h' q G' W)).inv y) hraw'.symm).trans
-      (Iso.hom_inv_id_apply (asIso
-        (rawRestrictedCohomologyComparison h' q G' W)) _)
+    exact pullback.lift_snd _ _ _
   have hw : l' ≫ (pullback.snd (D.map l.hom).left k ≫ k) =
       pullback.snd (D.map m.hom).left k ≫ k := by
     rw [← Category.assoc, hl2]
-  have hz'' : z' = abelianHigherDirectImageRawPullback l'
-      (pullback.snd (D.map l.hom).left k ≫ k)
-      (pullback.snd (D.map m.hom).left k ≫ k) hw q
-      (((pullback.snd (D.map l.hom).left k)^*[AddCommGrpCat.{u + 1}]).obj F₀)
-      (((pullback.snd (D.map m.hom).left k)^*[AddCommGrpCat.{u + 1}]).obj F₀)
-      ((upperStarComp AddCommGrpCat.{u + 1} l'
-        (pullback.snd (D.map l.hom).left k)
-        (pullback.snd (D.map m.hom).left k) hl2.symm).inv.app F₀) W z := by
-    have hz0 := hz'
-    simp only [h, h', G, G', Bl, Bm, F₀, k, restrictedOverCoefficient] at hz0
-    change z' = abelianHigherDirectImageRawPullback l'
-        (pullback.snd (D.map l.hom).left k ≫ k)
-        (pullback.snd (D.map m.hom).left k ≫ k) hw q
-        (((pullback.snd (D.map l.hom).left k)^*[AddCommGrpCat.{u + 1}]).obj F₀)
-        (((pullback.snd (D.map m.hom).left k)^*[AddCommGrpCat.{u + 1}]).obj F₀)
-        ((upperStarComp AddCommGrpCat.{u + 1} l'
-          (pullback.snd (D.map l.hom).left k)
-          (pullback.snd (D.map m.hom).left k) hl2.symm).inv.app F₀) W z at hz0
-    simpa only [hBl_hom, hBm_hom] using hz0
-  have hcomp := chartPull_adj_naturality
-    f (D.obj j).hom (D.map l.hom).left (D.obj l.left).hom
-      (Over.w (D.map l.hom)).symm (D.map a.left).left
-      (D.map m.hom).left (by
-        calc
-          (D.map m.hom).left = (D.map (a.left ≫ l.hom)).left := by
-            exact congrArg (fun t ↦ (D.map t).left) (Over.w a).symm
-          _ = (D.map a.left ≫ D.map l.hom).left := by
-            rw [D.map_comp])
-      (D.obj m.left).hom (Over.w (D.map m.hom)).symm (by
-        exact (Over.w (D.map a.left)).symm) l' hl1 hl2 hw
-      (c.π.app l.left).left (c.π.app m.left).left
-        (congrArg (fun t ↦ t.left) (c.w a.left)).symm
-      (c.π.app j).left
-        (congrArg (fun t ↦ t.left) (c.w l.hom)).symm F q W V r hr z z'
-      hz''
-  unfold cartesianChartCohomologyLift
-  dsimp only [z, z']
-  exact hcomp
+  -- The raw classes are written exactly as in `cartesianChartCohomologyLift`.
+  let h₁ := pullback.snd (D.map l.hom).left k ≫ k
+  let h₂ := pullback.snd (D.map m.hom).left k ≫ k
+  let G₁ := ((pullback.snd (D.map l.hom).left k)^*[AddCommGrpCat.{u + 1}]).obj F₀
+  let G₂ := ((pullback.snd (D.map m.hom).left k)^*[AddCommGrpCat.{u + 1}]).obj F₀
+  let := isIso_rawRestrictedCohomologyComparison h₁ q G₁ W
+  let := isIso_rawRestrictedCohomologyComparison h₂ q G₂ W
+  exact cartesianChartCohomologyLift_naturality_of_raw f D c F q j W V r hr l m a x l' hl1 hl2 hw
+    (chartLift_raw_naturality f D j F₀ q W a l' rfl hl2 hw x)
 
 end AlgebraicGeometry.Etale
