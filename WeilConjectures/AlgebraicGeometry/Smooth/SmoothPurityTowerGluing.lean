@@ -25,7 +25,6 @@ public import WeilConjectures.AlgebraicGeometry.SpTowerCalculus.CoefficientTower
 public import WeilConjectures.AlgebraicGeometry.SpTowerCalculus.CoefficientTowerEtaleCompactSupportIso
 public import WeilConjectures.AlgebraicGeometry.SpTowerCalculus.CoefficientTowerOrigin
 import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityTowerLevelExtension
-import WeilConjectures.CategoryTheory.Adjunction.LevelTriangleComposites
 
 /-!
 # Gluing representing pairs for compact support on constructible towers
@@ -100,27 +99,22 @@ For a quasi-compact open immersion `j` this applies to `j_! ⊣ j^*`
 * `hasRepresentingPair_affineLine`: for `j : 𝔸¹_S ⟶ ℙ¹_S` and `q : ℙ¹_S ⟶ S`, compact support of
   `𝔸¹_S ⟶ S` is `Rq_* ∘ j_!` on constructible towers, so representing pairs compose from the
   open immersion `j` and from `q`.
-* `hasRepresentingPair_projectiveLine`: the pair `(q^* K(1)[2], ε)` for `q : ℙ¹_S ⟶ S`. A unit
-  `η` and a counit `ε` whose triangle composites are invertible give representing pairs
+* `hasRepresentingPair_projectiveLine`: the pair `(q^* K(1)[2], ε)` for `q : ℙ¹_S ⟶ S`. The
+  base `S` is covered by finitely many affine opens `U`, and `ℙ¹_U ⟶ ℙ¹_S` is the base change of
+  `U ⟶ S`, an open immersion onto the preimage of `U`. Compact support of `ℙ¹_U ⟶ S` is
+  `j_! ∘ Rq_{U*}`, so a pair for `j^* K` over `U` gives a pair for `K` on `ℙ¹_U`
+  (`HasRepresentingPair.comp_openImmersion`, by the adjunction `j_! ⊣ j^*`), and these glue as
+  for smooth morphisms. Over an affine base (`hasRepresentingPair_projectiveLine_of_isAffine`) a
+  unit `η` and a counit `ε` whose triangle composites are invertible give representing pairs
   (`HasRepresentingPair.of_isIso_comp`): if `α = G ε ∘ η_G` and `β = ε_F ∘ F η` are invertible,
   then `β ↦ ε ∘ F β` has inverse `γ ↦ G (β⁻¹ ≫ γ) ∘ η` up to `α`. Invertibility is checked level
-  by level (`spDerivedCoefficientEvaluation_isIso_iff`). Levels of constructible towers are
-  constructible of finite Tor dimension (`levelwiseConstructibleTowers`). If at level `n` the
-  unit and counit are those of a finite adjunction `Rq_* ⊣ G_n` between such objects, read
-  through `compactSupportRestrictionLevelIso` and an identification of `G` with `G_n`, the
-  triangle composites are identities at that level
-  (`CategoryTheory.Adjunction.map_comp_map_eq_id_of_unit_counit`). Two inputs remain open:
-  finite duality `exists_isLeftAdjoint_finiteCompactSupportRestriction_projectiveLine` (the finite
-  `Rq_*` preserves constructible objects of finite Tor dimension and is a left adjoint on them),
-  and `exists_levelAdjunction_projectiveLine`: `G = q^*(-)(1)[2]`, with `ε` the trace and `η`
-  built from the diagonal class of `ℙ¹_S`, matching every such finite adjunction. Matching one
-  adjunction suffices for all, as right adjoints are unique up to unique isomorphism. The
-  adjunction is only asked for on constructible objects: on the unbounded pro-étale derived
-  category a proper direct image need not preserve coproducts. The intended construction: since
-  the Kummer sequence is exact in towers, the trace of `ℙ¹_S` and the diagonal class are single
+  by level (`spDerivedCoefficientEvaluation_isIso_iff`). The input that remains open is
+  `exists_unit_counit_projectiveLine`, over an affine base: `G = q^*(-)(1)[2]`, with `ε` the
+  trace and `η` built from the diagonal class of `ℙ¹_S`. The intended construction: since the
+  Kummer sequence is exact in towers, the trace of `ℙ¹_S` and the diagonal class are single
   morphisms of towers, and at each level `η` and `ε` should be the unit and counit of the finite
-  adjunction `Rq_* ⊣ q^*(-)(1)[2]`, which exists on the étale site
-  (`Etale.exists_projectiveLineAdjunction`) and has to be transported to the pro-étale site.
+  adjunction `Rq_* ⊣ q^*(-)(1)[2]` (`Etale.exists_projectiveLineAdjunction`), so that the
+  triangle composites are identities at each level. This identification is not yet proved.
 
 The finite cover by charts is glued by induction on nonempty finite sets of points, which avoids
 the empty union; bounded below towers on the empty scheme are zero (`isZero_of_isEmpty`).
@@ -813,188 +807,8 @@ theorem boundedBelowTowers_compactSupport (b : SpTowerShriek.Base l E)
   exact ⟨m', DerivedCategory.TStructure.t.isGE_of_iso
     ((realization l E b Y (q.abelian Y)).counitIso.app _).symm m'⟩
 
-/-- Level `n` of compact support on towers is compact support with coefficients
-`O_E/ℓ^{n+1}`. -/
-noncomputable def compactSupportLevelIso (b : SpTowerShriek.Base l E)
-    (o : SpTowerShriek.Operations l E b) (q : Coordinates l E b) {X Y : Scheme.{u}}
-    {f : X ⟶ Y} (c : Compactification f) (n : ℕ) :
-    F l E b o q c ⋙ spDerivedCoefficientEvaluation l E Y (q.abelian Y) n ≅
-      spDerivedCoefficientEvaluation l E X (q.abelian X) n ⋙
-        reductionCompactSupport (SpTowerShriek.R l E n) c.i c.g :=
-  Functor.isoWhiskerLeft (F l E b o q c) (levelComparison l E b q Y n).symm ≪≫
-    Functor.isoWhiskerLeft ((realization l E b X (q.abelian X)).functor ⋙
-      SpTowerShriek.F l E b o c)
-        (Functor.isoWhiskerRight (realization l E b Y (q.abelian Y)).counitIso
-          (SpTowerShriek.Ev l E Y n) ≪≫ Functor.leftUnitor _) ≪≫
-    Functor.isoWhiskerLeft (realization l E b X (q.abelian X)).functor
-      (SpTowerShriek.Fcomparison l E b o c n) ≪≫
-    Functor.isoWhiskerRight (levelComparison l E b q X n)
-      (reductionCompactSupport (SpTowerShriek.R l E n) c.i c.g)
-
-/-- Towers all of whose levels are constructible of finite Tor dimension. -/
-def levelwiseConstructibleTowers (b : SpTowerShriek.Base l E) (q : Coordinates l E b)
-    (T : Scheme.{u}) : ObjectProperty (spDerivedCoefficientTowers l E T (q.abelian T)) :=
-  fun M ↦ ∀ n : ℕ, spFiniteConstructibleTor T (SpTowerShriek.R l E n)
-    ((spDerivedCoefficientEvaluation l E T (q.abelian T) n).obj M)
-
-/-- Level `n` evaluation of levelwise constructible towers. -/
-noncomputable abbrev levelwiseEvaluation (b : SpTowerShriek.Base l E) (q : Coordinates l E b)
-    (T : Scheme.{u}) (n : ℕ) :
-    (levelwiseConstructibleTowers l E b q T).FullSubcategory ⥤
-      (spFiniteConstructibleTor T (SpTowerShriek.R l E n)).FullSubcategory :=
-  ObjectProperty.lift _ ((levelwiseConstructibleTowers l E b q T).ι ⋙
-    spDerivedCoefficientEvaluation l E T (q.abelian T) n) fun M ↦ M.property n
-
-/-- Compact support with coefficients `O_E/ℓ^{n+1}`, restricted to constructible objects of
-finite Tor dimension, given that it preserves them. -/
-noncomputable abbrev finiteCompactSupportRestriction {X Y : Scheme.{u}} {f : X ⟶ Y}
-    (c : Compactification f) (n : ℕ)
-    (hF : ∀ M, spFiniteConstructibleTor X (SpTowerShriek.R l E n) M →
-      spFiniteConstructibleTor Y (SpTowerShriek.R l E n)
-        ((reductionCompactSupport (SpTowerShriek.R l E n) c.i c.g).obj M)) :
-    (spFiniteConstructibleTor X (SpTowerShriek.R l E n)).FullSubcategory ⥤
-      (spFiniteConstructibleTor Y (SpTowerShriek.R l E n)).FullSubcategory :=
-  ObjectProperty.lift _ ((spFiniteConstructibleTor X (SpTowerShriek.R l E n)).ι ⋙
-    reductionCompactSupport (SpTowerShriek.R l E n) c.i c.g) fun M ↦ hF _ M.property
-
-/-- If finite compact support preserves constructible objects of finite Tor dimension at every
-level, then compact support preserves levelwise constructible towers. -/
-theorem levelwiseConstructibleTowers_compactSupport (b : SpTowerShriek.Base l E)
-    (o : SpTowerShriek.Operations l E b) (q : Coordinates l E b) {X Y : Scheme.{u}}
-    {f : X ⟶ Y} (c : Compactification f)
-    (hF : ∀ (n : ℕ) (M), spFiniteConstructibleTor X (SpTowerShriek.R l E n) M →
-      spFiniteConstructibleTor Y (SpTowerShriek.R l E n)
-        ((reductionCompactSupport (SpTowerShriek.R l E n) c.i c.g).obj M))
-    {M : spDerivedCoefficientTowers l E X (q.abelian X)}
-    (hM : levelwiseConstructibleTowers l E b q X M) :
-    levelwiseConstructibleTowers l E b q Y ((F l E b o q c).obj M) :=
-  fun n ↦ spFiniteConstructibleTor_of_iso _ ((compactSupportLevelIso l E b o q c n).app M).symm
-    (hF n _ (hM n))
-
-/-- Compact support restricted to levelwise constructible towers. -/
-noncomputable abbrev compactSupportRestriction (b : SpTowerShriek.Base l E)
-    (o : SpTowerShriek.Operations l E b) (q : Coordinates l E b) {X Y : Scheme.{u}}
-    {f : X ⟶ Y} (c : Compactification f)
-    (hF : ∀ (n : ℕ) (M), spFiniteConstructibleTor X (SpTowerShriek.R l E n) M →
-      spFiniteConstructibleTor Y (SpTowerShriek.R l E n)
-        ((reductionCompactSupport (SpTowerShriek.R l E n) c.i c.g).obj M)) :
-    (levelwiseConstructibleTowers l E b q X).FullSubcategory ⥤
-      (levelwiseConstructibleTowers l E b q Y).FullSubcategory :=
-  ObjectProperty.lift _ ((levelwiseConstructibleTowers l E b q X).ι ⋙ F l E b o q c)
-    fun M ↦ levelwiseConstructibleTowers_compactSupport l E b o q c hF M.property
-
-/-- Level `n` of compact support restricted to levelwise constructible towers. -/
-noncomputable def compactSupportRestrictionLevelIso (b : SpTowerShriek.Base l E)
-    (o : SpTowerShriek.Operations l E b) (q : Coordinates l E b) {X Y : Scheme.{u}}
-    {f : X ⟶ Y} (c : Compactification f)
-    (hF : ∀ (n : ℕ) (M), spFiniteConstructibleTor X (SpTowerShriek.R l E n) M →
-      spFiniteConstructibleTor Y (SpTowerShriek.R l E n)
-        ((reductionCompactSupport (SpTowerShriek.R l E n) c.i c.g).obj M)) (n : ℕ) :
-    compactSupportRestriction l E b o q c hF ⋙ levelwiseEvaluation l E b q Y n ≅
-      levelwiseEvaluation l E b q X n ⋙ finiteCompactSupportRestriction l E c n (hF n) :=
-  NatIso.ofComponents (fun M ↦
-      (spFiniteConstructibleTor Y (SpTowerShriek.R l E n)).fullyFaithfulι.preimageIso
-      ((compactSupportLevelIso l E b o q c n).app M.obj)) fun {M M'} g ↦ by
-    apply (spFiniteConstructibleTor Y (SpTowerShriek.R l E n)).fullyFaithfulι.map_injective
-    simpa using (compactSupportLevelIso l E b o q c n).hom.naturality g.hom
-
-/-- The compactification `(𝟙, q)` of the projective line `q : P ⟶ S`. -/
-noncomputable abbrev projectiveLineCompactification (S : Scheme.{u}) :
-    Compactification (𝟙 ℙ(Option (ULift.{u} (Fin 1)); S) ≫ ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) :=
-  ⟨ℙ(Option (ULift.{u} (Fin 1)); S), ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S,
-    𝟙 _, rfl, inferInstance, inferInstance⟩
-
-/-- **Finite duality for the projective line.** Let `S` be a separated scheme of finite type
-over a field `k` in which `ℓ` is invertible, and let `q : P ⟶ S` be the projective line over
-`S`. With coefficients `O_E/ℓ^{n+1}`, the derived direct image `Rq_*` on pro-étale derived
-categories preserves constructible objects of finite Tor dimension, and is a left adjoint on
-them. -/
-theorem exists_isLeftAdjoint_finiteCompactSupportRestriction_projectiveLine (k : Type u)
-    [Field k] [NeZero (l : k)] (S : Scheme.{u})
-    [S.Over (Spec (.of k))] [IsSeparated (S ↘ Spec (.of k))]
-    [LocallyOfFiniteType (S ↘ Spec (.of k))] [QuasiCompact (S ↘ Spec (.of k))] (n : ℕ) :
-    ∃ hF : ∀ M, spFiniteConstructibleTor ℙ(Option (ULift.{u} (Fin 1)); S)
-        (SpTowerShriek.R l E n) M → spFiniteConstructibleTor S (SpTowerShriek.R l E n)
-          ((reductionCompactSupport (SpTowerShriek.R l E n)
-            (projectiveLineCompactification S).i (projectiveLineCompactification S).g).obj M),
-      (finiteCompactSupportRestriction l E (projectiveLineCompactification S) n
-        hF).IsLeftAdjoint := by
-  sorry
-
-/-- **Levels of the unit and counit for the projective line on towers.** Let `S` be a separated
-scheme of finite type over a field `k` in which `ℓ` is invertible, and let `q : P ⟶ S` be the
-projective line over `S`. There are a functor `G` from towers on `S` to towers on `P` preserving
-constructibility and levelwise constructibility (namely `q^*(-)(1)[2]`), a unit
-`M ⟶ G (Rq_{*,•} M)` on constructible towers and a counit `Rq_{*,•} (G K) ⟶ K` on bounded below
-towers (the trace) such that, for every level `n` and every adjunction `Rq_* ⊣ G_n` on
-constructible objects of finite Tor dimension with coefficients `O_E/ℓ^{n+1}`, they are its unit
-and counit at level `n`, under `compactSupportRestrictionLevelIso` and some identification of `G`
-with `G_n` on levelwise constructible towers. -/
-theorem exists_levelAdjunction_projectiveLine (k : Type u) [Field k] [NeZero (l : k)]
-    (b : SpTowerShriek.Base l E) (o : SpTowerShriek.Operations l E b)
-    (x : SpTowerShriek.OpenExchange l E b o) (hL : SpTowerShriek.Laws l E b o x)
-    (q : Coordinates l E b) (S : Scheme.{u})
-    [S.Over (Spec (.of k))] [IsSeparated (S ↘ Spec (.of k))]
-    [LocallyOfFiniteType (S ↘ Spec (.of k))] [QuasiCompact (S ↘ Spec (.of k))] :
-    ∃ (G : spDerivedCoefficientTowers l E S (q.abelian S) ⥤
-        spDerivedCoefficientTowers l E ℙ(Option (ULift.{u} (Fin 1)); S)
-          (q.abelian ℙ(Option (ULift.{u} (Fin 1)); S)))
-      (η : inclusion l E b q ℙ(Option (ULift.{u} (Fin 1)); S) ⟶
-        inclusion l E b q ℙ(Option (ULift.{u} (Fin 1)); S) ⋙
-          F l E b o q (projectiveLineCompactification S) ⋙ G)
-      (ε : (boundedBelowTowers l E b q S).ι ⋙ G ⋙ F l E b o q (projectiveLineCompactification S) ⟶
-        (boundedBelowTowers l E b q S).ι)
-      (_ : ∀ K : spDerivedCoefficientTowers l E S (q.abelian S),
-        spConstructibleTorTowers l E S (q.abelian S) K →
-          spConstructibleTorTowers l E ℙ(Option (ULift.{u} (Fin 1)); S)
-            (q.abelian ℙ(Option (ULift.{u} (Fin 1)); S)) (G.obj K))
-      (hGL : ∀ K : spDerivedCoefficientTowers l E S (q.abelian S),
-        levelwiseConstructibleTowers l E b q S K →
-          levelwiseConstructibleTowers l E b q ℙ(Option (ULift.{u} (Fin 1)); S) (G.obj K)),
-      ∀ (hF : ∀ (n : ℕ) (M), spFiniteConstructibleTor ℙ(Option (ULift.{u} (Fin 1)); S)
-          (SpTowerShriek.R l E n) M → spFiniteConstructibleTor S (SpTowerShriek.R l E n)
-            ((reductionCompactSupport (SpTowerShriek.R l E n)
-              (projectiveLineCompactification S).i (projectiveLineCompactification S).g).obj M))
-        (n : ℕ) (G' : (spFiniteConstructibleTor S (SpTowerShriek.R l E n)).FullSubcategory ⥤
-          (spFiniteConstructibleTor ℙ(Option (ULift.{u} (Fin 1)); S)
-            (SpTowerShriek.R l E n)).FullSubcategory)
-        (adj : finiteCompactSupportRestriction l E (projectiveLineCompactification S) n (hF n) ⊣
-          G'),
-        ∃ ψ : ObjectProperty.lift _ ((levelwiseConstructibleTowers l E b q S).ι ⋙ G)
-              (fun K ↦ hGL _ K.property) ⋙
-            levelwiseEvaluation l E b q ℙ(Option (ULift.{u} (Fin 1)); S) n ≅
-          levelwiseEvaluation l E b q S n ⋙ G',
-        (∀ (M : spDerivedCoefficientTowers l E ℙ(Option (ULift.{u} (Fin 1)); S)
-            (q.abelian ℙ(Option (ULift.{u} (Fin 1)); S)))
-          (hM : spConstructibleTorTowers l E ℙ(Option (ULift.{u} (Fin 1)); S)
-            (q.abelian ℙ(Option (ULift.{u} (Fin 1)); S)) M),
-          (levelwiseEvaluation l E b q ℙ(Option (ULift.{u} (Fin 1)); S) n).map
-              (ObjectProperty.homMk (η.app ⟨M, hM⟩) :
-                (⟨M, hM.1⟩ : (levelwiseConstructibleTowers l E b q
-                  ℙ(Option (ULift.{u} (Fin 1)); S)).FullSubcategory) ⟶
-                (ObjectProperty.lift _ ((levelwiseConstructibleTowers l E b q S).ι ⋙ G)
-                  (fun K ↦ hGL _ K.property)).obj
-                  ((compactSupportRestriction l E b o q (projectiveLineCompactification S)
-                    hF).obj ⟨M, hM.1⟩)) ≫
-            ψ.hom.app ((compactSupportRestriction l E b o q (projectiveLineCompactification S)
-              hF).obj ⟨M, hM.1⟩) ≫
-            G'.map ((compactSupportRestrictionLevelIso l E b o q
-              (projectiveLineCompactification S) hF n).hom.app ⟨M, hM.1⟩) =
-          adj.unit.app _) ∧
-        ∀ (K : spDerivedCoefficientTowers l E S (q.abelian S))
-          (hK : boundedBelowTowers l E b q S K) (hKL : levelwiseConstructibleTowers l E b q S K),
-          (finiteCompactSupportRestriction l E (projectiveLineCompactification S) n (hF n)).map
-              (ψ.inv.app ⟨K, hKL⟩) ≫
-            (compactSupportRestrictionLevelIso l E b o q (projectiveLineCompactification S)
-              hF n).inv.app ⟨G.obj K, hGL K hKL⟩ ≫
-            (levelwiseEvaluation l E b q S n).map (ObjectProperty.homMk (ε.app ⟨K, hK⟩) :
-              (compactSupportRestriction l E b o q (projectiveLineCompactification S) hF).obj
-                ⟨G.obj K, hGL K hKL⟩ ⟶ ⟨K, hKL⟩) =
-          adj.counit.app _ := by
-  sorry
-
-/-- **Unit and counit for the projective line on towers.** Let `S` be a separated scheme of
-finite type over a field `k` in which `ℓ` is invertible, and let `q : P ⟶ S` be the projective
+/-- **Unit and counit for the projective line on towers.** Let `S` be an affine separated scheme
+of finite type over a field `k` in which `ℓ` is invertible, and let `q : P ⟶ S` be the projective
 line over `S`. There are a functor `G` from towers on `S` to towers on `P` preserving
 constructibility (namely `q^*(-)(1)[2]`), a unit `M ⟶ G (Rq_{*,•} M)` on constructible towers
 and a counit `Rq_{*,•} (G K) ⟶ K` on bounded below towers (the trace), whose triangle composites
@@ -1004,7 +818,7 @@ theorem exists_unit_counit_projectiveLine (k : Type u) [Field k] [NeZero (l : k)
     (x : SpTowerShriek.OpenExchange l E b o) (hL : SpTowerShriek.Laws l E b o x)
     (q : Coordinates l E b) (S : Scheme.{u})
     [S.Over (Spec (.of k))] [IsSeparated (S ↘ Spec (.of k))]
-    [LocallyOfFiniteType (S ↘ Spec (.of k))] [QuasiCompact (S ↘ Spec (.of k))] :
+    [LocallyOfFiniteType (S ↘ Spec (.of k))] [QuasiCompact (S ↘ Spec (.of k))] [IsAffine S] :
     ∃ (G : spDerivedCoefficientTowers l E S (q.abelian S) ⥤
         spDerivedCoefficientTowers l E ℙ(Option (ULift.{u} (Fin 1)); S)
           (q.abelian ℙ(Option (ULift.{u} (Fin 1)); S)))
@@ -1039,33 +853,133 @@ theorem exists_unit_counit_projectiveLine (k : Type u) [Field k] [NeZero (l : k)
               Compactification (𝟙 _ ≫ ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S))).map
                 (η.app ⟨M, hM⟩) ≫
             ε.app ⟨_, boundedBelowTowers_compactSupport l E b o x hL q _ hM⟩)) := by
-  obtain ⟨G, η, ε, hG, hGL, h⟩ := exists_levelAdjunction_projectiveLine l E k b o x hL q S
-  choose hF hadj using exists_isLeftAdjoint_finiteCompactSupportRestriction_projectiveLine l E k S
-  refine ⟨G, η, ε, hG, fun K hK n ↦ ?_, fun M hM n ↦ ?_⟩
-  · have := hadj n
-    obtain ⟨ψ, hη, hε⟩ := h hF n _ (Adjunction.ofIsLeftAdjoint _)
-    have e := Adjunction.map_comp_map_eq_id_of_unit_counit _
-      (compactSupportRestrictionLevelIso l E b o q (projectiveLineCompactification S) hF n) ψ
-      (K := ⟨K, hK.1⟩) _ _ (hη _ (hG K hK))
-      (hε K (boundedBelowTowers_of_constructible l E b q hK) hK.1)
-    rw [show (spDerivedCoefficientEvaluation l E ℙ(Option (ULift.{u} (Fin 1)); S)
-        (q.abelian ℙ(Option (ULift.{u} (Fin 1)); S)) n).map
-          (η.app ⟨G.obj K, hG K hK⟩ ≫
-            G.map (ε.app ⟨K, boundedBelowTowers_of_constructible l E b q hK⟩)) = 𝟙 _ by
-      simpa using congrArg InducedCategory.Hom.hom e]
-    exact IsIso.id _
-  · have := hadj n
-    obtain ⟨ψ, hη, hε⟩ := h hF n _ (Adjunction.ofIsLeftAdjoint _)
-    have e := Adjunction.map_map_comp_eq_id_of_unit_counit _
-      (compactSupportRestrictionLevelIso l E b o q (projectiveLineCompactification S) hF n) ψ
-      (M := ⟨M, hM.1⟩) _ _ (hη M hM)
-      (hε _ (boundedBelowTowers_compactSupport l E b o x hL q _ hM)
-        (levelwiseConstructibleTowers_compactSupport l E b o q _ hF hM.1))
-    rw [show (spDerivedCoefficientEvaluation l E S (q.abelian S) n).map
-        ((F l E b o q (projectiveLineCompactification S)).map (η.app ⟨M, hM⟩) ≫
-          ε.app ⟨_, boundedBelowTowers_compactSupport l E b o x hL q _ hM⟩) = 𝟙 _ by
-      simpa using congrArg InducedCategory.Hom.hom e]
-    exact IsIso.id _
+  sorry
+
+/-- Representing pairs on two quasi-compact open subschemes of a quasi-separated scheme glue to
+a representing pair on their union. -/
+theorem hasRepresentingPair_sup (b : SpTowerShriek.Base l E)
+    (o : SpTowerShriek.Operations l E b) (x : SpTowerShriek.OpenExchange l E b o)
+    (hL : SpTowerShriek.Laws l E b o x) (q : Coordinates l E b)
+    {X Z Y : Scheme.{u}} [QuasiSeparatedSpace X] (i : X ⟶ Z) [IsOpenImmersion i] (g : Z ⟶ Y)
+    [IsProper g] {A B : X.Opens} (hA : IsCompact (A : Set X)) (hB : IsCompact (B : Set X))
+    {K : spDerivedCoefficientTowers l E Y (q.abelian Y)}
+    (hKA : HasRepresentingPair l E b o q (A.ι ≫ i) g K)
+    (hKB : HasRepresentingPair l E b o q (B.ι ≫ i) g K) :
+    HasRepresentingPair l E b o q ((A ⊔ B).ι ≫ i) g K := by
+  have : CompactSpace A := isCompact_iff_compactSpace.mp hA
+  have : CompactSpace B := isCompact_iff_compactSpace.mp hB
+  have : QuasiSeparatedSpace (A ⊔ B : X.Opens) :=
+    (quasiSeparated_iff_quasiSeparatedSpace (A ⊔ B).ι).1 inferInstance
+  refine hasRepresentingPair_of_cover l E b o x hL q ((A ⊔ B).ι ≫ i) g
+    (X.homOfLE le_sup_left) (X.homOfLE le_sup_right) ?_
+    (hKA.congr l E (by rw [← Category.assoc, Scheme.homOfLE_ι]))
+    (hKB.congr l E (by rw [← Category.assoc, Scheme.homOfLE_ι]))
+  refine eq_top_iff.2 fun t _ ↦ ?_
+  obtain ⟨y, hy⟩ := t
+  rcases (TopologicalSpace.Opens.mem_sup.1 hy) with hyA | hyB
+  · exact Or.inl ⟨⟨y, hyA⟩, Scheme.homOfLE_apply' le_sup_left y hyA⟩
+  · exact Or.inr ⟨⟨y, hyB⟩, Scheme.homOfLE_apply' le_sup_right y hyB⟩
+
+/-- **Representing pairs for the projective line over an affine base.** Let `S` be an affine
+separated scheme of finite type over a field `k` in which `ℓ` is invertible, and let `P ⟶ S` be
+the projective line over `S`. Every constructible tower `K` on `S` admits a representing pair for
+`Hom(R(P ⟶ S)_{*,•}(-), K)` on constructible towers on `P`. -/
+theorem hasRepresentingPair_projectiveLine_of_isAffine (k : Type u) [Field k] [NeZero (l : k)]
+    (b : SpTowerShriek.Base l E) (o : SpTowerShriek.Operations l E b)
+    (x : SpTowerShriek.OpenExchange l E b o) (hL : SpTowerShriek.Laws l E b o x)
+    (q : Coordinates l E b) {S : Scheme.{u}}
+    [S.Over (Spec (.of k))] [IsSeparated (S ↘ Spec (.of k))]
+    [LocallyOfFiniteType (S ↘ Spec (.of k))] [QuasiCompact (S ↘ Spec (.of k))] [IsAffine S]
+    {K : spDerivedCoefficientTowers l E S (q.abelian S)}
+    (hK : spConstructibleTorTowers l E S (q.abelian S) K) :
+    HasRepresentingPair l E b o q (𝟙 ℙ(Option (ULift.{u} (Fin 1)); S))
+      (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) K := by
+  obtain ⟨G, η, ε, hG, hα, hβ⟩ := exists_unit_counit_projectiveLine l E k b o x hL q S
+  exact HasRepresentingPair.of_isIso_comp l E G η ε
+    (fun _ hM ↦ boundedBelowTowers_compactSupport l E b o x hL q _ hM)
+    (boundedBelowTowers_of_constructible l E b q hK) (hG K hK)
+    ((spDerivedCoefficientEvaluation_isIso_iff l E _ _ _).2 (hα K hK))
+    fun M hM ↦ (spDerivedCoefficientEvaluation_isIso_iff l E _ _ _).2 (hβ M hM)
+
+/-- **Composition with an open immersion.** Let `c₁` and `c` be compactifications of
+`f₁ : X ⟶ U` and `f : X ⟶ Y`, and let `j : U ⟶ Y` be an open immersion with
+`Rf_{!,•} ≅ j_! ∘ Rf_{1!,•}` on constructible towers. If the restriction `j^* K` admits a
+representing pair for `c₁`, then `K` admits a representing pair for `c`. -/
+theorem HasRepresentingPair.comp_openImmersion {b : SpTowerShriek.Base l E}
+    {o : SpTowerShriek.Operations l E b} {q : Coordinates l E b} {X U Y : Scheme.{u}}
+    {f₁ : X ⟶ U} {f : X ⟶ Y} (c₁ : Compactification f₁) (c : Compactification f)
+    (j : U ⟶ Y) [IsOpenImmersion j]
+    (φ : inclusion l E b q X ⋙ F l E b o q c ≅
+      inclusion l E b q X ⋙ F l E b o q c₁ ⋙ openExtension l E b o q j)
+    {K : spDerivedCoefficientTowers l E Y (q.abelian Y)}
+    (h₁ : HasRepresentingPair l E b o q c₁.i c₁.g ((etalePullback l E b o q j).obj K)) :
+    HasRepresentingPair l E b o q c.i c.g K := by
+  obtain ⟨H, hH, ε₁, hε₁⟩ := h₁
+  let adj := openAdjunction l E b o q j
+  refine ⟨H, hH, φ.hom.app ⟨H, hH⟩ ≫ (openExtension l E b o q j).map ε₁ ≫ adj.counit.app K,
+    fun M hM ↦ ?_⟩
+  have key : (fun β : M ⟶ H ↦ (F l E b o q c).map β ≫ φ.hom.app ⟨H, hH⟩ ≫
+      (openExtension l E b o q j).map ε₁ ≫ adj.counit.app K) =
+      (fun γ ↦ φ.hom.app ⟨M, hM⟩ ≫ γ) ∘ (adj.homEquiv _ _).symm ∘
+        (fun β : M ⟶ H ↦ (F l E b o q c₁).map β ≫ ε₁) := by
+    funext β
+    have nat : (F l E b o q c).map β ≫ φ.hom.app ⟨H, hH⟩ =
+        φ.hom.app ⟨M, hM⟩ ≫ (openExtension l E b o q j).map ((F l E b o q c₁).map β) :=
+      φ.hom.naturality (ObjectProperty.homMk β : (⟨M, hM⟩ : C l E b q X) ⟶ ⟨H, hH⟩)
+    simp only [Function.comp_apply, Adjunction.homEquiv_counit, Functor.map_comp,
+      Category.assoc]
+    rw [reassoc_of% nat]
+  exact (congrArg Function.Bijective key).mpr (Function.Bijective.comp
+    ⟨fun _ _ h ↦ (cancel_epi (φ.hom.app ⟨M, hM⟩)).1 h,
+      fun γ ↦ ⟨φ.inv.app ⟨M, hM⟩ ≫ γ, by simp⟩⟩
+    ((adj.homEquiv _ _).symm.bijective.comp (hε₁ M hM)))
+
+/-- **Representing pairs for the projective line over an affine open.** Let `S` be a separated
+scheme of finite type over a field `k` in which `ℓ` is invertible, let `U ⊆ S` be an affine open
+subscheme and let `ι : ℙ¹_U ⟶ ℙ¹_S` be the base change of its inclusion. Every constructible
+tower `K` on `S` admits a representing pair for the compactification `(ι, ℙ¹_S ⟶ S)`. -/
+theorem hasRepresentingPair_projectiveLine_affineOpen (k : Type u) [Field k] [NeZero (l : k)]
+    (b : SpTowerShriek.Base l E) (o : SpTowerShriek.Operations l E b)
+    (x : SpTowerShriek.OpenExchange l E b o) (hL : SpTowerShriek.Laws l E b o x)
+    (q : Coordinates l E b) {S : Scheme.{u}}
+    [S.Over (Spec (.of k))] [IsSeparated (S ↘ Spec (.of k))]
+    [LocallyOfFiniteType (S ↘ Spec (.of k))] [QuasiCompact (S ↘ Spec (.of k))]
+    (U : S.Opens) (hU : IsAffineOpen U) [IsOpenImmersion
+      (ProjectiveSpace.map (Option (ULift.{u} (Fin 1))) U.ι)]
+    {K : spDerivedCoefficientTowers l E S (q.abelian S)}
+    (hK : spConstructibleTorTowers l E S (q.abelian S) K) :
+    HasRepresentingPair l E b o q
+      (ProjectiveSpace.map (Option (ULift.{u} (Fin 1))) U.ι ≫ 𝟙 ℙ(Option (ULift.{u} (Fin 1)); S))
+      (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) K := by
+  have : IsAffine U := hU
+  let P := ℙ(Option (ULift.{u} (Fin 1)); S)
+  let PU := ℙ(Option (ULift.{u} (Fin 1)); U)
+  let ι : PU ⟶ P := ProjectiveSpace.map (Option (ULift.{u} (Fin 1))) U.ι
+  have hι : PU ↘ U ≫ U.ι = (ι ≫ 𝟙 P) ≫ P ↘ S := by
+    rw [Category.comp_id]
+    exact (ProjectiveSpace.map_over _ U.ι).symm
+  have : QuasiSeparatedSpace S :=
+    (quasiSeparated_iff_quasiSeparatedSpace (S ↘ Spec (.of k))).1 inferInstance
+  have : QuasiCompact U.ι := inferInstance
+  let : U.toScheme.Over (Spec (.of k)) := ⟨U.ι ≫ S ↘ Spec (.of k)⟩
+  have : U.ι.IsOver (Spec (.of k)) := ⟨rfl⟩
+  obtain ⟨_, _, _⟩ := isSeparated_and_locallyOfFiniteType_and_quasiCompact_over
+    (S := Spec (.of k)) U.ι
+  let : PU.Over (Spec (.of k)) := ⟨PU ↘ U ≫ U.toScheme ↘ Spec (.of k)⟩
+  have : (PU ↘ U).IsOver (Spec (.of k)) := ⟨rfl⟩
+  obtain ⟨_, _, _⟩ := isSeparated_and_locallyOfFiniteType_and_quasiCompact_over
+    (S := Spec (.of k)) (PU ↘ U)
+  obtain ⟨φ⟩ := nonempty_compactSupport_comp_iso l E b o k x hL q (PU ↘ U) U.ι hι
+    (Compactification.ofIsProper (PU ↘ U)) (Compactification.ofIsOpenImmersion U.ι)
+    ⟨P, P ↘ S, ι ≫ 𝟙 P, rfl, inferInstance, inferInstance⟩
+  exact HasRepresentingPair.comp_openImmersion l E (Compactification.ofIsProper (PU ↘ U))
+    ⟨P, P ↘ S, ι ≫ 𝟙 P, rfl, inferInstance, inferInstance⟩ U.ι
+    (φ ≪≫ Functor.isoWhiskerLeft (inclusion l E b q PU ⋙
+      F l E b o q (Compactification.ofIsProper (PU ↘ U)))
+        (compactSupportOpenImmersionIso l E b o q U.ι))
+    (hasRepresentingPair_projectiveLine_of_isAffine l E k b o x hL q
+      (spConstructibleTorTowers_pullback l E b o q U.ι hK))
+
 /-- **Representing pairs for the projective line.** Let `S` be a separated scheme of finite type
 over a field `k` in which `ℓ` is invertible, and let `P ⟶ S` be the projective line over `S`.
 Every constructible tower `K` on `S` admits a representing pair for `Hom(R(P ⟶ S)_{*,•}(-), K)`
@@ -1080,12 +994,83 @@ theorem hasRepresentingPair_projectiveLine (k : Type u) [Field k] [NeZero (l : k
     (hK : spConstructibleTorTowers l E S (q.abelian S) K) :
     HasRepresentingPair l E b o q (𝟙 ℙ(Option (ULift.{u} (Fin 1)); S))
       (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) K := by
-  obtain ⟨G, η, ε, hG, hα, hβ⟩ := exists_unit_counit_projectiveLine l E k b o x hL q S
-  exact HasRepresentingPair.of_isIso_comp l E G η ε
-    (fun _ hM ↦ boundedBelowTowers_compactSupport l E b o x hL q _ hM)
-    (boundedBelowTowers_of_constructible l E b q hK) (hG K hK)
-    ((spDerivedCoefficientEvaluation_isIso_iff l E _ _ _).2 (hα K hK))
-    fun M hM ↦ (spDerivedCoefficientEvaluation_isIso_iff l E _ _ _).2 (hβ M hM)
+  let P := ℙ(Option (ULift.{u} (Fin 1)); S)
+  let : P.Over (Spec (.of k)) := ⟨P ↘ S ≫ S ↘ Spec (.of k)⟩
+  have : (P ↘ S).IsOver (Spec (.of k)) := ⟨rfl⟩
+  obtain ⟨_, _, _⟩ := isSeparated_and_locallyOfFiniteType_and_quasiCompact_over
+    (S := Spec (.of k)) (P ↘ S)
+  have : QuasiSeparatedSpace P :=
+    (quasiSeparated_iff_quasiSeparatedSpace (P ↘ Spec (.of k))).1 inferInstance
+  have : CompactSpace S := QuasiCompact.compactSpace_of_compactSpace (S ↘ Spec (.of k))
+  rcases isEmpty_or_nonempty S with hS | hS
+  · exact hasRepresentingPair_projectiveLine_of_isAffine l E k b o x hL q hK
+  -- The base change `ι_U : ℙ¹_U ⟶ ℙ¹_S` of an open `U ⊆ S` is an open immersion onto the
+  -- preimage of `U`.
+  have hopen (U : S.Opens) :
+      IsOpenImmersion (ProjectiveSpace.map (Option (ULift.{u} (Fin 1))) U.ι) :=
+    MorphismProperty.of_isPullback (P := @IsOpenImmersion)
+      (ProjectiveSpace.isPullback_map _ U.ι).flip inferInstance
+  have hrange (U : S.Opens) :
+      (ProjectiveSpace.map (Option (ULift.{u} (Fin 1))) U.ι).opensRange = (P ↘ S) ⁻¹ᵁ U := by
+    calc _ = ((ProjectiveSpace.isPullback_map _ U.ι).isoPullback.hom ≫
+          pullback.fst (P ↘ S) U.ι).opensRange := by
+          congr 1
+          exact ((ProjectiveSpace.isPullback_map _ U.ι).isoPullback_hom_fst).symm
+      _ = _ := by
+          rw [Scheme.Hom.opensRange_comp_of_isIso, Scheme.Hom.opensRange_pullbackFst,
+            Scheme.Opens.opensRange_ι]
+  -- Every point of `S` lies in an affine open `U`, over which `ℙ¹_U` carries a pair.
+  have chart (s : S) : ∃ U : S.Opens, IsAffineOpen U ∧ s ∈ U := by
+    obtain ⟨U, hU, hs, -⟩ := (TopologicalSpace.Opens.isBasis_iff_nbhd.mp S.isBasis_affineOpens)
+      (show s ∈ (⊤ : S.Opens) from trivial)
+    exact ⟨U, hU, hs⟩
+  choose U hU hsU using chart
+  let O (s : S) : P.Opens := (ProjectiveSpace.map (Option (ULift.{u} (Fin 1))) (U s).ι).opensRange
+  have hO (s : S) : IsCompact (O s : Set P) := by
+    have : IsAffine (U s) := hU s
+    have : CompactSpace ℙ(Option (ULift.{u} (Fin 1)); U s) :=
+      QuasiCompact.compactSpace_of_compactSpace (ℙ(Option (ULift.{u} (Fin 1)); U s) ↘ U s)
+    exact isCompact_range
+      (ProjectiveSpace.map (Option (ULift.{u} (Fin 1))) (U s).ι).base.hom.continuous
+  have hKO (s : S) : HasRepresentingPair l E b o q ((O s).ι ≫ 𝟙 P) (P ↘ S) K := by
+    let ι := ProjectiveSpace.map (Option (ULift.{u} (Fin 1))) (U s).ι
+    have : IsAffine (U s) := hU s
+    have : CompactSpace ℙ(Option (ULift.{u} (Fin 1)); U s) :=
+      QuasiCompact.compactSpace_of_compactSpace (ℙ(Option (ULift.{u} (Fin 1)); U s) ↘ U s)
+    have : QuasiSeparatedSpace ι.opensRange :=
+      (quasiSeparated_iff_quasiSeparatedSpace ι.opensRange.ι).1 inferInstance
+    have hW := hasRepresentingPair_projectiveLine_affineOpen l E k b o x hL q (U s) (hU s) hK
+    refine hasRepresentingPair_of_cover l E b o x hL q (ι.opensRange.ι ≫ 𝟙 P) (P ↘ S)
+      ι.isoOpensRange.hom ι.isoOpensRange.hom ?_ (hW.congr l E ?_) (hW.congr l E ?_)
+    · rw [Scheme.Hom.opensRange_of_isIso ι.isoOpensRange.hom, sup_idem]
+    all_goals rw [Scheme.Hom.isoOpensRange_hom_ι_assoc]
+  -- Finite unions of these open subschemes carry representing pairs.
+  have union : ∀ t : Finset S, t.Nonempty → IsCompact ((t.sup O : P.Opens) : Set P) ∧
+      HasRepresentingPair l E b o q ((t.sup O).ι ≫ 𝟙 P) (P ↘ S) K := by
+    intro t ht
+    induction ht using Finset.Nonempty.cons_induction with
+    | singleton s => rw [Finset.sup_singleton]; exact ⟨hO s, hKO s⟩
+    | cons s t hst _ ih =>
+      rw [Finset.sup_cons]
+      exact ⟨by simpa using (hO s).union ih.1,
+        hasRepresentingPair_sup l E b o x hL q (𝟙 P) (P ↘ S) (hO s) ih.1 (hKO s) ih.2⟩
+  obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun s ↦ (U s : Set S))
+    (fun s ↦ (U s).isOpen) (fun s _ ↦ Set.mem_iUnion.2 ⟨s, hsU s⟩)
+  have htne : t.Nonempty := by
+    obtain ⟨s⟩ := hS
+    obtain ⟨s', hs', -⟩ := Set.mem_iUnion₂.1 (ht (Set.mem_univ s))
+    exact ⟨s', hs'⟩
+  have htop : t.sup O = ⊤ := by
+    refine eq_top_iff.2 fun p _ ↦ ?_
+    obtain ⟨s', hs', hp⟩ := Set.mem_iUnion₂.1 (ht (Set.mem_univ ((P ↘ S).base p)))
+    refine Finset.le_sup (f := O) hs' ?_
+    change p ∈ (ProjectiveSpace.map (Option (ULift.{u} (Fin 1))) (U s').ι).opensRange
+    rw [hrange]
+    exact hp
+  obtain ⟨hc, hKt⟩ := union t htne
+  have : CompactSpace (t.sup O : P.Opens) := isCompact_iff_compactSpace.mp hc
+  exact hasRepresentingPair_of_cover l E b o x hL q (𝟙 P) (P ↘ S) (t.sup O).ι (t.sup O).ι
+    (by rw [Scheme.Opens.opensRange_ι, htop, sup_idem]) hKt hKt
 
 /-- **Representing pairs for the affine line.** Let `S` be a separated scheme of finite type
 over a field `k` in which `ℓ` is invertible, and let `c` be a compactification of the projection
@@ -1250,31 +1235,6 @@ theorem hasRepresentingPair_of_etale_affineSpace (k : Type u) [Field k] [NeZero 
   exact hasRepresentingPair_comp l E k b o x hL q h e (A ↘ Y) he (c.precomp ι)
     (fun c₂ ↦ hasRepresentingPair_affineSpace l E k b o x hL q h n c₂ hK)
     fun c₁ _ hH ↦ hasRepresentingPair_of_etale l E k b o x hL q e c₁ hH
-
-/-- Representing pairs on two quasi-compact open subschemes of a quasi-separated scheme glue to
-a representing pair on their union. -/
-theorem hasRepresentingPair_sup (b : SpTowerShriek.Base l E)
-    (o : SpTowerShriek.Operations l E b) (x : SpTowerShriek.OpenExchange l E b o)
-    (hL : SpTowerShriek.Laws l E b o x) (q : Coordinates l E b)
-    {X Z Y : Scheme.{u}} [QuasiSeparatedSpace X] (i : X ⟶ Z) [IsOpenImmersion i] (g : Z ⟶ Y)
-    [IsProper g] {A B : X.Opens} (hA : IsCompact (A : Set X)) (hB : IsCompact (B : Set X))
-    {K : spDerivedCoefficientTowers l E Y (q.abelian Y)}
-    (hKA : HasRepresentingPair l E b o q (A.ι ≫ i) g K)
-    (hKB : HasRepresentingPair l E b o q (B.ι ≫ i) g K) :
-    HasRepresentingPair l E b o q ((A ⊔ B).ι ≫ i) g K := by
-  have : CompactSpace A := isCompact_iff_compactSpace.mp hA
-  have : CompactSpace B := isCompact_iff_compactSpace.mp hB
-  have : QuasiSeparatedSpace (A ⊔ B : X.Opens) :=
-    (quasiSeparated_iff_quasiSeparatedSpace (A ⊔ B).ι).1 inferInstance
-  refine hasRepresentingPair_of_cover l E b o x hL q ((A ⊔ B).ι ≫ i) g
-    (X.homOfLE le_sup_left) (X.homOfLE le_sup_right) ?_
-    (hKA.congr l E (by rw [← Category.assoc, Scheme.homOfLE_ι]))
-    (hKB.congr l E (by rw [← Category.assoc, Scheme.homOfLE_ι]))
-  refine eq_top_iff.2 fun t _ ↦ ?_
-  obtain ⟨y, hy⟩ := t
-  rcases (TopologicalSpace.Opens.mem_sup.1 hy) with hyA | hyB
-  · exact Or.inl ⟨⟨y, hyA⟩, Scheme.homOfLE_apply' le_sup_left y hyA⟩
-  · exact Or.inr ⟨⟨y, hyB⟩, Scheme.homOfLE_apply' le_sup_right y hyB⟩
 
 /-- **Representing pairs for smooth morphisms.** Let `f : X ⟶ Y` be a smooth morphism of
 separated schemes of finite type over a field `k` in which `ℓ` is invertible, with a

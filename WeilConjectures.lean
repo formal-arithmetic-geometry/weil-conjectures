@@ -14396,7 +14396,6 @@ public import WeilConjectures.CategoryTheory.Adjunction.KunnethNatTrans
 public import WeilConjectures.CategoryTheory.Adjunction.KunnethNatTransRestriction
 public import WeilConjectures.CategoryTheory.Adjunction.KunnethTranspose
 public import WeilConjectures.CategoryTheory.Adjunction.LeftAdjointUniqOfNatIso
-public import WeilConjectures.CategoryTheory.Adjunction.LevelTriangleComposites
 public import WeilConjectures.CategoryTheory.Adjunction.LiftedCommGrpBranch
 public import WeilConjectures.CategoryTheory.Adjunction.LiftedCommRingBranch
 public import WeilConjectures.CategoryTheory.Adjunction.LiftsGroupRingObjects
