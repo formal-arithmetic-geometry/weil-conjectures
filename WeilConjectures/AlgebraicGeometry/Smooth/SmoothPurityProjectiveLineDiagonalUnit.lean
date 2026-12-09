@@ -66,12 +66,14 @@ is the kernel unit of the class of the diagonal of `P ×_S P`, as in
 invertibility on constructible towers is the hypothesis of
 `exists_diagonalUnit_levelAutomorphism_projectiveLine_of_isIso_towerBaseChange`. Still missing are
 the tower diagonal class `Δ_* O_E ⟶ O_E(1)[2]` (`SpTowerClasses.Diagonal`, which needs
-`CoefficientPullback` data for the diagonal geometry of the given operations), the tower
-projection maps along `a` and `Δ` with level formulas, and the identification of the level `n`
-kernel unit with the unit of an adjunction: the finite kernel adjunction
-(`CategoryTheory.Adjunction.kernelAdjunction`) is only instantiated on the étale site
-(`AlgebraicGeometry.Etale.exists_projectiveLineAdjunction_of_class`), not with pro-étale
-constant coefficients.
+`CoefficientPullback` data for the diagonal geometry of the given operations), the
+invertibility of the tower projection maps along `a` and `Δ` (by
+`SpTowerProjection.isIso_projection_iff` it reduces to that of the finite projection maps
+`SpTowerProjection.finiteProperMap`, which are not yet compared with the pro-étale projection
+formula), and the identification of the level `n` kernel unit with the unit of an adjunction:
+the finite kernel adjunction (`CategoryTheory.Adjunction.kernelAdjunction`) is only instantiated
+on the étale site (`AlgebraicGeometry.Etale.exists_projectiveLineAdjunction_of_class`), not with
+pro-étale constant coefficients.
 -/
 
 @[expose] public noncomputable section
