@@ -1,0 +1,151 @@
+--- previous/type_checker.cpp
++++ quotlift/type_checker.cpp
+@@ -125,6 +125,7 @@
+     }
+ }
+ static bool sdt_sm_selected(uint64_t id);
++static thread_local std::string sdt_ql_active_target;
+ namespace anatomy {
+ using clock = std::chrono::steady_clock;
+ using ns = std::chrono::nanoseconds;
+@@ -718,6 +719,15 @@
+     void finish(bool r, branch b) { completed = true; result = r; outcome = b; }
+     ~comparison() {
+         if (!enabled) return;
++        if (!::lean::sdt_ql_active_target.empty() && depth <= 1)
++            std::fprintf(stderr,
++                "SDT_QL_STRATEGY target=%s id=%llu parent=%llu depth=%u kind=%s index=%u branch=%s calls=%llu result=%s leftHash=%llu rightHash=%llu\n",
++                ::lean::sdt_ql_active_target.c_str(), static_cast<unsigned long long>(id),
++                static_cast<unsigned long long>(parent ? parent->id : 0), depth,
++                child_kind.c_str(), child_index, branch_names[outcome],
++                static_cast<unsigned long long>(data.calls - id + 1),
++                completed && result ? "true" : "false",
++                static_cast<unsigned long long>(left_hash), static_cast<unsigned long long>(right_hash));
+         if (root_id() == 557 && ::lean::sdt_sm_selected(id))
+             std::fprintf(stderr,
+                 "SDT_SM_OUTCOME call=%llu parent=%llu leftHash=%llu rightHash=%llu branch=%s result=%s children=%u\n",
+@@ -1007,6 +1017,39 @@
+     }
+     return false;
+ }
++struct sdt_ql_pair {
++    uint64_t call;
++    expr left;
++    expr right;
++    local_ctx lctx;
++};
++static thread_local std::vector<sdt_ql_pair> sdt_ql_pairs;
++static thread_local bool sdt_ql_replayed = false;
++static bool sdt_ql_selected(uint64_t id) {
++    return id == 194 || id == 56065 || id == 224335 || id == 224336 ||
++        id == 224449 || id == 224451;
++}
++static void sdt_ql_export(type_checker & tc, sdt_ql_pair const & pair, std::FILE * f,
++                          unsigned index, expr const & left, expr const & right) {
++    std::fprintf(f, "SDT_QL_PAIR call=%llu index=%u leftHash=%u rightHash=%u pointerEqual=%u structuralEqual=%u leftKind=%u rightKind=%u leftArgs=%u rightArgs=%u\n",
++        static_cast<unsigned long long>(pair.call), index, hash(left), hash(right),
++        is_eqp(left, right), left == right, static_cast<unsigned>(left.kind()),
++        static_cast<unsigned>(right.kind()), get_app_num_args(left), get_app_num_args(right));
++    anatomy::capture_selected_expr(f, "LEFT", left);
++    anatomy::capture_selected_expr(f, "RIGHT", right);
++    try {
++        expr left_type = tc.infer(left);
++        expr right_type = tc.infer(right);
++        std::fprintf(f, "SDT_QL_TYPES call=%llu index=%u leftHash=%u rightHash=%u\n",
++            static_cast<unsigned long long>(pair.call), index, hash(left_type), hash(right_type));
++        anatomy::capture_selected_expr(f, "TYPE_LEFT", left_type);
++        anatomy::capture_selected_expr(f, "TYPE_RIGHT", right_type);
++    } catch (exception const & ex) {
++        std::fprintf(f, "SDT_QL_TYPE_ERROR call=%llu index=%u message=%s\n",
++            static_cast<unsigned long long>(pair.call), index, ex.what());
++    }
++    std::fflush(f);
++}
+ struct dcc_hb_large_child_capture {
+     anatomy::comparison const & call;
+     local_ctx const & lctx;
+@@ -2307,6 +2350,9 @@
+ 
+ bool type_checker::is_def_eq_core(expr const & t, expr const & s) {
+     anatomy::comparison anatomy_scope(t, s);
++    if (std::getenv("SDT_QL_MODE") && anatomy::root_id() == 557 &&
++        sdt_ql_selected(anatomy_scope.id))
++        sdt_ql_pairs.push_back({anatomy_scope.id, t, s, m_lctx});
+     if (anatomy::root_id() == 557 && sdt_sm_selected(anatomy_scope.id)) {
+         if (std::getenv("DCC_HB_SELECTED"))
+             dcc_hb_capture_selected(anatomy_scope, m_lctx, "sdt_sm_selected");
+@@ -2562,6 +2608,74 @@
+     bool r = is_def_eq_core(t, s);
+     if (r)
+         cache_success(t, s);
++    if (std::getenv("SDT_QL_MODE") && anatomy::root_id() == 557 &&
++        !anatomy::current && !sdt_ql_replayed && !sdt_ql_pairs.empty()) {
++        sdt_ql_replayed = true;
++        char const * target = std::getenv("SDT_QL_TARGET");
++        char const * export_path = std::getenv("SDT_QL_EXPORT");
++        std::FILE * output = nullptr;
++        if (export_path) {
++            std::string command = std::string("zstd -q -T1 -c > '") + export_path + "'";
++            output = popen(command.c_str(), "w");
++        }
++        for (auto const & pair : sdt_ql_pairs) {
++            buffer<expr> left_args, right_args;
++            if (pair.call == 224451) {
++                get_app_args(pair.left, left_args);
++                get_app_args(pair.right, right_args);
++            }
++            unsigned count = pair.call == 224451 ? std::min(left_args.size(), right_args.size()) : 1;
++            for (unsigned i = 0; i < count; ++i) {
++                expr const & left = pair.call == 224451 ? left_args[i] : pair.left;
++                expr const & right = pair.call == 224451 ? right_args[i] : pair.right;
++                unsigned export_call = 0;
++                char const * export_filter = std::getenv("SDT_QL_EXPORT_CALL");
++                if (output && (!export_filter ||
++                    (std::sscanf(export_filter, "%u", &export_call) == 1 && export_call == pair.call))) {
++                    std::fprintf(output, "SDT_QL_CONTEXT call=%llu\n",
++                        static_cast<unsigned long long>(pair.call));
++                    type_checker typetc(env(), pair.lctx);
++                    sdt_ql_export(typetc, pair, output, i, left, right);
++                }
++                unsigned target_call = 0, target_index = 0;
++                bool explicit_target = target &&
++                    std::sscanf(target, "%u:%u", &target_call, &target_index) == 2 &&
++                    target_call == pair.call && target_index == i;
++                bool strategy_target = std::getenv("SDT_QL_STRATEGY_ALL") &&
++                    (pair.call == 224451 || pair.call == 224449 ||
++                     pair.call == 224336 || pair.call == 56065);
++                if (explicit_target || strategy_target) {
++                    target_call = pair.call;
++                    target_index = i;
++                    lean_object * fvars = l_Lean_LocalContext_getFVars(pair.lctx.to_obj_arg());
++                    for (size_t j = 0; j < lean_array_size(fvars); ++j) {
++                        expr fv(lean_array_cptr(fvars)[j], true);
++                        local_decl decl = pair.lctx.get_local_decl(fv);
++                        std::fprintf(stderr, "SDT_QL_FVAR call=%u index=%zu name=%s userName=%s typeHash=%u\n",
++                            target_call, j, decl.get_name().to_string().c_str(),
++                            decl.get_user_name().to_string().c_str(), hash(decl.get_type()));
++                    }
++                    lean_dec(fvars);
++                    std::fprintf(stderr, "SDT_QL_REPLAY_BEGIN call=%u index=%u leftHash=%u rightHash=%u pointerEqual=%u structuralEqual=%u\n",
++                        target_call, target_index, hash(left), hash(right), is_eqp(left, right), left == right);
++                    sdt_ql_active_target = std::to_string(target_call) + ":" + std::to_string(target_index);
++                    type_checker::state replay_state(env());
++                    for (unsigned fresh = 0; fresh < 10000; ++fresh) replay_state.ngen().next();
++                    type_checker replay(replay_state, pair.lctx);
++                    try {
++                        bool replay_result = replay.is_def_eq(left, right);
++                        std::fprintf(stderr, "SDT_QL_REPLAY_END call=%u index=%u result=%s\n",
++                            target_call, target_index, replay_result ? "true" : "false");
++                    } catch (exception const & ex) {
++                        std::fprintf(stderr, "SDT_QL_REPLAY_ERROR call=%u index=%u message=%s\n",
++                            target_call, target_index, ex.what());
++                    }
++                    sdt_ql_active_target.clear();
++                }
++            }
++        }
++        if (output) pclose(output);
++    }
+     return r;
+ }
+ 
