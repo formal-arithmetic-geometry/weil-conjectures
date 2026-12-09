@@ -104,13 +104,14 @@ def levelAdjunctionProjectiveLine (k : Type u) [Field k] [NeZero (l : k)]
   have hInt := Etale.exists_arbitraryBaseFiniteP1Integrals N hN Λ hΛ
   let t := hInt.choose
   let d := hInt.choose_spec.choose
-  let adj := Etale.finiteP1AdjunctionOfIntegrals Λ N hN hΛ t d hInt.choose_spec.choose_spec.1 S hS _
-    (Etale.finiteP1DiagonalClass_integral Λ N hΛ t d S hS (hInt.choose_spec.choose_spec.2 S hS))
+  let adj :=
+    Etale.finiteP1AdjunctionOfIntegrals Λ N hN hΛ t d hInt.choose_spec.choose_spec.1 S hS _
+      (Etale.finiteP1DiagonalClass_integral Λ N hΛ t d S hS (hInt.choose_spec.choose_spec.2 S hS))
   let T := Scheme.finiteEtaleTateLine P N Λ hΛ
   let DP := Etale.DerivedCategory.constructibleFiniteTor (ModuleCat.{u + 1} Λ) P
   let DS := Etale.DerivedCategory.constructibleFiniteTor (ModuleCat.{u + 1} Λ) S
   have hL : DP ((DerivedCategory.singleFunctor _ 0).obj T) := by
-    have : NeZero (ringChar Λ) := neZero_ringChar_ulift A
+    have : NeZero (ringChar Λ) := ⟨CharP.ringChar_ne_zero_of_finite Λ⟩
     let : Etale.HasTateTwist Λ := (Etale.hasKummerClass Λ).toHasTateTwist
     have : Etale.HasTateTwist.IsNormalized Λ :=
       ⟨⟨Etale.hasKummerClass Λ, rfl, Etale.hasKummerClass_isNormalized Λ⟩⟩
@@ -126,8 +127,9 @@ def levelAdjunctionProjectiveLine (k : Type u) [Field k] [NeZero (l : k)]
     Etale.DerivedCategory.boundedConstructibleFiniteTor.shift
       (Etale.constructibleFiniteTor_tensor Λ P
         (Etale.constructibleFiniteTor_leftDerivedUpperStar _ (P ↘ S) hK) hL) 2
-  let Fet := DS.lift (DP.ι ⋙ (Etale.lowerStar (ModuleCat.{u + 1} Λ) (P ↘ S)).rightDerivedFunctor)
-    fun K ↦ hF _ K.property
+  let Fet :=
+    DS.lift (DP.ι ⋙ (Etale.lowerStar (ModuleCat.{u + 1} Λ) (P ↘ S)).rightDerivedFunctor)
+      fun K ↦ hF _ K.property
   let Get := DP.lift (DS.ι ⋙ L(Etale.upperStar (ModuleCat.{u + 1} Λ) (P ↘ S)) ⋙
       ((Etale.derivedTensor (ModuleCat.{u + 1} Λ) P).flip.obj
         ((DerivedCategory.singleFunctor _ 0).obj T) ⋙ shiftFunctor _ (2 : ℤ)))
@@ -156,8 +158,8 @@ def levelAdjunctionProjectiveLine (k : Type u) [Field k] [NeZero (l : k)]
   let lD := (levelTwist l E c n).mapDerivedCategory
   let sh := shiftFunctor (proEtaleDerivedCategory P A) (2 : ℤ)
   let e₁ : CS ⋙ levelTwistedPullback l E (P ↘ S) hP c n ≅ (Lq ⋙ CP) ⋙ (lD ⋙ sh) :=
-    Functor.isoWhiskerRight (finiteCoefficientIntrinsicDerivedComparisonPullbackIso A (P ↘ S)).symm
-      (lD ⋙ sh)
+    Functor.isoWhiskerRight
+      (finiteCoefficientIntrinsicDerivedComparisonPullbackIso A (P ↘ S)).symm (lD ⋙ sh)
   let e₂ : (Lq ⋙ CP) ⋙ (lD ⋙ sh) ≅ Lq ⋙ ((Tq ⋙ CP) ⋙ sh) :=
     Functor.isoWhiskerLeft Lq (Functor.isoWhiskerRight eT.symm sh)
   let e₃ : Lq ⋙ ((Tq ⋙ CP) ⋙ sh) ≅ Lq ⋙ (Tq ⋙ (shiftFunctor _ (2 : ℤ) ⋙ CP)) :=
@@ -166,11 +168,13 @@ def levelAdjunctionProjectiveLine (k : Type u) [Field k] [NeZero (l : k)]
   let βG : JS ⋙ levelTwistedPullbackCtf l E (P ↘ S) hP c n ≅ Get ⋙ JP :=
     ((spFiniteConstructibleTor P A).fullyFaithfulι.whiskeringRight _).preimageIso
       (Functor.isoWhiskerLeft DS.ι (e₁ ≪≫ e₂ ≪≫ e₃))
-  let adj₁ := (JP.asEquivalence.symm.toAdjunction.comp adjCtf).comp JS.asEquivalence.toAdjunction
-  let isoL : projectiveLineLevelSupport l E S k b n ≅ JP.asEquivalence.inverse ⋙ Fet ⋙ JS :=
-    (JP.asEquivalence.invFunIdAssoc _).symm ≪≫ Functor.isoWhiskerLeft JP.asEquivalence.inverse βL
-  let isoG : levelTwistedPullbackCtf l E (P ↘ S) hP c n ≅ JS.asEquivalence.inverse ⋙ Get ⋙ JP :=
-    (JS.asEquivalence.invFunIdAssoc _).symm ≪≫ Functor.isoWhiskerLeft JS.asEquivalence.inverse βG
+  let eP := JP.asEquivalence
+  let eS := JS.asEquivalence
+  let adj₁ := (eP.symm.toAdjunction.comp adjCtf).comp eS.toAdjunction
+  let isoL : projectiveLineLevelSupport l E S k b n ≅ eP.inverse ⋙ Fet ⋙ JS :=
+    (eP.invFunIdAssoc _).symm ≪≫ Functor.isoWhiskerLeft eP.inverse βL
+  let isoG : levelTwistedPullbackCtf l E (P ↘ S) hP c n ≅ eS.inverse ⋙ Get ⋙ JP :=
+    (eS.invFunIdAssoc _).symm ≪≫ Functor.isoWhiskerLeft eS.inverse βG
   exact (adj₁.ofNatIsoLeft isoL.symm).ofNatIsoRight isoG.symm
 
 /-- The diagonal unit `η : M ⟶ G (Rq_{*,•} M)` of the projective line on constructible towers,
@@ -238,8 +242,9 @@ theorem exists_diagonalUnit_projectiveLine (k : Type u) [Field k] [NeZero (l : k
               ((compactSupportEvaluationIso l E b o q (projectiveLineCompactification S) n).hom.app
                 M) =
           (adj.unit.app ⟨_, hM.1 n⟩).hom := by
-  obtain ⟨η, hη⟩ := exists_diagonalUnit_levelAutomorphism_projectiveLine l E S k b o q hP c hc t
-    fun n ↦ levelAdjunctionProjectiveLine l E S k b hP c n
+  obtain ⟨η, hη⟩ :=
+    exists_diagonalUnit_levelAutomorphism_projectiveLine l E S k b o q hP c hc t
+      fun n ↦ levelAdjunctionProjectiveLine l E S k b hP c n
   refine ⟨η, fun n ↦ ?_⟩
   obtain ⟨α, hα⟩ := hη n
   refine ⟨(levelAdjunctionProjectiveLine l E S k b hP c n).ofNatIsoLeft α, fun M hM ↦ ?_⟩

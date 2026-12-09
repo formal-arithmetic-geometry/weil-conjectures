@@ -49,6 +49,8 @@ undetermined.
 
 The direct image comparison `AlgebraicGeometry.ProEtale.etaleOriginDirectImagePlusIso` is the
 invertible direct-image mate `fixedComparisonDirectImageMateι`, transported by the realization.
+It is the functor-level version of the objectwise comparison
+`AlgebraicGeometry.Scheme.etaleOriginOpenDirectImageComparison`.
 -/
 
 @[expose] public noncomputable section
@@ -68,12 +70,6 @@ open Scheme
 local instance (priority := 5000) proEtSmall (T : Scheme.{u}) :
     CategoryTheory.EssentiallySmall.{u + 1} T.ProEt :=
   CategoryTheory.essentiallySmallSelf.{0} _
-
-/-- A finite ring has nonzero characteristic, also after lifting it to a higher universe. -/
-theorem neZero_ringChar_ulift (A : Type u) [CommRing A] [Finite A] :
-    NeZero (ringChar (ULift.{u + 1, u} A)) :=
-  haveI := ringChar.charP (ULift.{u + 1, u} A)
-  ⟨CharP.char_ne_zero_of_finite (ULift.{u + 1, u} A) (ringChar (ULift.{u + 1, u} A))⟩
 
 /-- The two presentations of the comparison from étale to pro-étale constant coefficients agree:
 termwise comparison followed by realization, and the composite of the two derived functors. -/
@@ -125,7 +121,8 @@ theorem spFiniteConstructibleTor_finiteCoefficientIntrinsicDerivedComparison (X 
     spFiniteConstructibleTor X A ((finiteCoefficientIntrinsicDerivedComparison X A).obj K) := by
   obtain ⟨hbc, a, b, ht⟩ := hK
   have hb := (etale_bounded_iff X (ULift.{u + 1, u} A) K).mpr hbc
-  have hc := ((finiteRing_constructibleDerived_origin X A).2.2.1 _).mp ⟨⟨K, hb⟩, ⟨Iso.refl _⟩⟩
+  have hc :=
+    ((finiteRing_constructibleDerived_origin X A).2.2.1 _).mp ⟨⟨K, hb⟩, ⟨Iso.refl _⟩⟩
   have ht' := Etale.DerivedCategory.hasTorAmplitudeIn_iff_torAmplitudeIn.mpr
     (_root_.DerivedCategory.torAmplitudeIn.mono (min_le_left a b) (le_max_right a b) ht)
   exact ⟨hc.2, hc.1, min a b, max a b,
@@ -138,12 +135,13 @@ theorem exists_constructibleFiniteTor_iso (X : Scheme.{u}) (A : Type u) [CommRin
     ∃ K, Etale.DerivedCategory.constructibleFiniteTor
         (ModuleCat.{u + 1} (ULift.{u + 1, u} A)) X K ∧
       Nonempty ((finiteCoefficientIntrinsicDerivedComparison X A).obj K ≅ M) := by
-  obtain ⟨K, ⟨e⟩⟩ := ((finiteRing_constructibleDerived_origin X A).2.2.1 M).mpr ⟨hM.2.1, hM.1⟩
+  obtain ⟨K, ⟨e⟩⟩ :=
+    ((finiteRing_constructibleDerived_origin X A).2.2.1 M).mpr ⟨hM.2.1, hM.1⟩
   obtain ⟨a, b, ht⟩ := hM.2.2
   have hKb := (etale_bounded_iff X (ULift.{u + 1, u} A) K.obj).mp K.property
   have hKt := (comparison_tor X A a b ht.1 K.obj hKb.1.1).mpr (tor_of_iso X A e.symm ht)
-  exact ⟨K.obj, ⟨hKb, a, b, Etale.DerivedCategory.hasTorAmplitudeIn_iff_torAmplitudeIn.mp hKt⟩,
-    ⟨e⟩⟩
+  exact ⟨K.obj,
+    ⟨hKb, a, b, Etale.DerivedCategory.hasTorAmplitudeIn_iff_torAmplitudeIn.mp hKt⟩, ⟨e⟩⟩
 
 /-- The comparison from étale to pro-étale constant coefficients, restricted to constructible
 objects of finite Tor amplitude. -/

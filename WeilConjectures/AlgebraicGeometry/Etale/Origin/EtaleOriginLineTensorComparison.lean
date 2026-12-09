@@ -11,7 +11,7 @@ public import WeilConjectures.ConstructibleSheaf.LisseRankOne
 public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.TensorProductOfUniverses
 public import WeilConjectures.AlgebraicGeometry.ProEtale.Intrinsic.ProEtaleIntrinsicTensorComparison
 public import WeilConjectures.SixFunctors.ProEtale.Comparison.Monoidal
-public import WeilConjectures.CategoryTheory.DerivedCategory.TensorRightSingleFlat
+public import WeilConjectures.CategoryTheory.DerivedCategory.HomologyTensorColimit
 public import WeilConjectures.Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
 public import WeilConjectures.Algebra.Homology.TensorColimitsIndependentCoefficients
 public import WeilConjectures.AlgebraicGeometry.EtaleLineFlatBraiding
@@ -34,7 +34,7 @@ is locally free of rank one.
 ## Implementation details
 
 Since `L` is flat, the derived tensor product with `L` is the termwise tensor product
-(`DerivedCategory.tensorRightSingleFunctorObjIsoMapDerivedCategory`); the comparison `ν^*`
+(`DerivedCategory.tensorRightSingleFunctorIso`); the comparison `ν^*`
 is monoidal (`CategoryTheory.Functor.Monoidal.commTensorRight`), and the intrinsic realization
 intertwines the tensor products by a fixed object
 (`AlgebraicGeometry.ProEtale.proEtale_intrinsic_tensorRight_comparison`). All three functors
@@ -104,7 +104,7 @@ def finiteCoefficientIntrinsicDerivedComparisonTensorIso (T : Scheme.{u})
   have : PreservesFiniteColimits (tensorRight L) := hflat.2.2
   let i := finiteCoefficientIntrinsicComparisonTensorRightIso T A L M e
   exact Functor.isoWhiskerRight
-      (DerivedCategory.tensorRightSingleFunctorObjIsoMapDerivedCategory L hflat) _ ≪≫
+      (DerivedCategory.tensorRightSingleFunctorIso L hflat) _ ≪≫
     Functor.mapDerivedCategoryCompIso _ _ ≪≫ Functor.mapDerivedCategoryNatIso i.symm ≪≫
     (Functor.mapDerivedCategoryCompIso _ _).symm
 
