@@ -45,6 +45,8 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] {E F : FiniteIntermediateField ℓ} (h : E
 
 /-! ### Components on the ambient derived categories -/
 
+/-- The underlying complex of the extension of scalars `𝒪_E ⟶ 𝒪_F` of a bounded constructible
+complex. -/
 lemma boundedConstructibleExtendScalarsIntegralSubfield_obj_obj (X : Scheme.{u})
     (K : Dᵇc(X)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) :
     ((boundedConstructibleExtendScalarsIntegralSubfield X ℓ h).obj K).obj =
@@ -52,6 +54,8 @@ lemma boundedConstructibleExtendScalarsIntegralSubfield_obj_obj (X : Scheme.{u})
         ).leftDerivedFunctor.obj K.obj :=
   rfl
 
+/-- The underlying morphism of the extension of scalars `𝒪_E ⟶ 𝒪_F` of a morphism of bounded
+constructible complexes. -/
 lemma boundedConstructibleExtendScalarsIntegralSubfield_map_hom (X : Scheme.{u})
     {K L : Dᵇc(X)⟦Profinite.padicIntegersRingObj ℓ E.1⟧} (φ : K ⟶ L) :
     ((boundedConstructibleExtendScalarsIntegralSubfield X ℓ h).map φ).hom =
@@ -65,6 +69,8 @@ variable {k : Type u} [Field k] [Fact (ringChar k).Prime] [Fact (ringChar k ≠ 
   [QuasiCompact Y.hom] [IsSeparated Y.hom]
 
 omit [Fact (ringChar k).Prime] in
+/-- The underlying complex of `Rf_* K` for a bounded constructible complex `K` with coefficients
+`𝒪_G`. -/
 lemma boundedConstructibleLowerStar_padicIntegers_obj_obj (G : FiniteIntermediateField ℓ)
     (f : X ⟶ Y) (K : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ G.1⟧) :
     ((PadicIntegersRingObj.boundedConstructibleLowerStar ℓ G.1 f).obj K).obj =
@@ -72,6 +78,8 @@ lemma boundedConstructibleLowerStar_padicIntegers_obj_obj (G : FiniteIntermediat
   rfl
 
 omit [Fact (ringChar k).Prime] in
+/-- The underlying morphism of `Rf_* φ` for a morphism `φ` of bounded constructible complexes with
+coefficients `𝒪_G`. -/
 lemma boundedConstructibleLowerStar_padicIntegers_map_hom (G : FiniteIntermediateField ℓ)
     (f : X ⟶ Y) {K L : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ G.1⟧} (φ : K ⟶ L) :
     ((PadicIntegersRingObj.boundedConstructibleLowerStar ℓ G.1 f).map φ).hom =
@@ -82,6 +90,8 @@ section Components
 
 variable (f : X ⟶ Y)
 
+/-- The components of (Pull) for `𝒪_E ⟶ 𝒪_F` on bounded constructible complexes are those of
+(Pull) on the ambient derived categories. -/
 lemma boundedConstructibleUpperStarExtendScalarsIntegralSubfieldIso_hom_app_hom
     (K : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) :
     ((boundedConstructibleUpperStarExtendScalarsIntegralSubfieldIso ℓ h f).hom.app K).hom =
@@ -98,6 +108,8 @@ lemma boundedConstructibleUpperStarExtendScalarsIntegralSubfieldIso_hom_app_hom
     ObjectProperty.lift_obj_obj, Functor.associator_inv_app, Functor.whiskerRight_app,
     CategoryTheory.Functor.map_id, Category.comp_id, Category.id_comp, ObjectProperty.homMk_hom]
 
+/-- The components of the inverse of (Pull) for `𝒪_E ⟶ 𝒪_F` on bounded constructible complexes
+are those of the inverse of (Pull) on the ambient derived categories. -/
 lemma boundedConstructibleUpperStarExtendScalarsIntegralSubfieldIso_inv_app_hom
     (K : Dᵇc(Y.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) :
     ((boundedConstructibleUpperStarExtendScalarsIntegralSubfieldIso ℓ h f).inv.app K).hom =
@@ -120,6 +132,8 @@ section OpenImmersion
 
 variable (j : X ⟶ Y) [IsOpenImmersion j.left]
 
+/-- The components of (Shriek) for `𝒪_E ⟶ 𝒪_F` and an open immersion on bounded constructible
+complexes are those on the ambient derived categories. -/
 lemma boundedConstructibleOpenImmersionLowerShriekExtendScalarsIntegralSubfieldIso_hom_app_hom
     (K : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) :
     ((boundedConstructibleOpenImmersionLowerShriekExtendScalarsIntegralSubfieldIso ℓ h j).hom.app
@@ -138,6 +152,8 @@ lemma boundedConstructibleOpenImmersionLowerShriekExtendScalarsIntegralSubfieldI
     ObjectProperty.lift_obj_obj, Functor.associator_inv_app, Functor.whiskerRight_app,
     CategoryTheory.Functor.map_id, Category.comp_id, Category.id_comp, ObjectProperty.homMk_hom]
 
+/-- The components of the inverse of (Shriek) for `𝒪_E ⟶ 𝒪_F` and an open immersion on bounded
+constructible complexes are those on the ambient derived categories. -/
 lemma boundedConstructibleOpenImmersionLowerShriekExtendScalarsIntegralSubfieldIso_inv_app_hom
     (K : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) :
     ((boundedConstructibleOpenImmersionLowerShriekExtendScalarsIntegralSubfieldIso ℓ h j).inv.app

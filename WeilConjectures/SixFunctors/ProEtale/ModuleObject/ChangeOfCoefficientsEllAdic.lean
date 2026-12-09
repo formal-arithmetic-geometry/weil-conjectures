@@ -14,6 +14,7 @@ public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Colimit.Compatib
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Colimit.ExtendScalarsConstructible
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Colimit.IntegralReductionConstructible
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Colimit.TwoColimitEssSurjGenerators
+public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.ProjectionFormulaExtendScalars
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.DerivedPullIsoNonFlat
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.PushIntegersModPowFinal
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.PushIntegralDerivedIso
@@ -73,7 +74,7 @@ namespace AlgebraicGeometry.ProEtale.CondensedRing
 open Scheme PadicAlgCl
 
 /-- A morphism of commutative ring objects as a morphism of `CommMon`. -/
-noncomputable abbrev commMonHom {Λ Λ' : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1}}
+noncomputable abbrev toCommMonHom {Λ Λ' : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1}}
     [MonObj Λ] [IsCommMonObj Λ] [MonObj Λ'] [IsCommMonObj Λ'] (a : Λ ⟶ Λ') [IsMonHom a] :
     CommMon.mk Λ ⟶ CommMon.mk Λ' :=
   CommMon.homMk (Mon.ofHom a)
@@ -83,25 +84,17 @@ section
 variable {A B : CommMon (Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})}
 
 /-- The underlying morphism `A.X ⟶ B.X` of commutative ring objects of a morphism of `CommMon`. -/
-abbrev underlyingHom (a : A ⟶ B) : A.X ⟶ B.X :=
+abbrev ofCommMonHom (a : A ⟶ B) : A.X ⟶ B.X :=
   a.hom.hom
 
-instance (a : A ⟶ B) : IsMonHom (underlyingHom a) :=
+instance (a : A ⟶ B) : IsMonHom (ofCommMonHom a) :=
   inferInstanceAs (IsMonHom a.hom.hom)
 
 end
 
-/-- A bounded constructible complex is bounded below. -/
-private lemma exists_isGE_of_boundedConstructible' {X : Scheme.{u}}
-    {R : Sheaf (ProEt.topology X) Ab.{u + 1}} [MonObj R] [IsCommMonObj R]
-    {K : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1}) R)}
-    (hK : boundedConstructible R K) : ∃ n : ℤ, K.IsGE n := by
-  obtain ⟨⟨n, hn⟩, -⟩ := hK.1
-  exact ⟨n, hn⟩
-
 section Transfer
 
-/-! The comparison for a morphism `b` of `CommMon` which is `commMonHom a` up to equality is
+/-! The comparison for a morphism `b` of `CommMon` which is `toCommMonHom a` up to equality is
 identified with the comparison for `a` as natural transformations, before evaluating at an
 object: comparing the components directly makes the elaborator and the kernel unfold the
 comparison. -/
@@ -109,33 +102,33 @@ comparison. -/
 variable {Λ Λ' : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1}} [MonObj Λ] [IsCommMonObj Λ]
   [MonObj Λ'] [IsCommMonObj Λ'] (a : Λ ⟶ Λ') [IsMonHom a] {X Y : Scheme.{u}} (f : X ⟶ Y)
   {A B : CommMon (Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})} (b : A ⟶ B)
-  (hA : A = CommMon.mk Λ) (hB : B = CommMon.mk Λ') (hb : HEq b (commMonHom a))
+  (hA : A = CommMon.mk Λ) (hB : B = CommMon.mk Λ') (hb : HEq b (toCommMonHom a))
   (K : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1}) (condensedRingObj A.X X)))
   (n : ℤ) [K.IsGE n]
 
 include hA hB hb in
 /-- If (Push) for `a` is invertible on complexes in degrees `≥ n`, so is (Push) for a morphism
-`b` of `CommMon` equal to `commMonHom a`. -/
+`b` of `CommMon` equal to `toCommMonHom a`. -/
 private lemma isIso_derivedUpperStarExtendScalarsPushHom_app_of_heq
     (h : ∀ (K' : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
       (condensedRingObj Λ X))) [K'.IsGE n],
       IsIso ((derivedUpperStarExtendScalarsPushHom a f).app K')) :
-    IsIso ((derivedUpperStarExtendScalarsPushHom (underlyingHom b) f).app K) := by
+    IsIso ((derivedUpperStarExtendScalarsPushHom (ofCommMonHom b) f).app K) := by
   subst hA hB
   cases hb
-  have e : derivedUpperStarExtendScalarsPushHom (underlyingHom (commMonHom a)) f =
+  have e : derivedUpperStarExtendScalarsPushHom (ofCommMonHom (toCommMonHom a)) f =
       derivedUpperStarExtendScalarsPushHom a f := rfl
   rw [e]
   exact h K
 
 include hA hB hb in
 /-- For a flat `a`: if the derived (Push) of the flat theory is invertible on complexes in
-degrees `≥ n`, so is (Push) for a morphism `b` of `CommMon` equal to `commMonHom a`. -/
+degrees `≥ n`, so is (Push) for a morphism `b` of `CommMon` equal to `toCommMonHom a`. -/
 private lemma isIso_derivedUpperStarExtendScalarsPushHom_app_of_heq_of_derivedPushHom
     [∀ X : Scheme.{u}, PreservesFiniteLimits (Mod.extendScalars (coefficientMap a X))]
     (h : ∀ (K' : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
       (condensedRingObj Λ X))) [K'.IsGE n], IsIso ((derivedPushHom a f).app K')) :
-    IsIso ((derivedUpperStarExtendScalarsPushHom (underlyingHom b) f).app K) :=
+    IsIso ((derivedUpperStarExtendScalarsPushHom (ofCommMonHom b) f).app K) :=
   isIso_derivedUpperStarExtendScalarsPushHom_app_of_heq a f b hA hB hb K n fun K' _ ↦ by
     rw [derivedUpperStarExtendScalarsPushHom_eq_derivedPushHom]
     exact h K'
@@ -150,18 +143,18 @@ variable (ℓ : ℕ) [Fact ℓ.Prime]
 inductive ellAdicCoefficientChange :
     MorphismProperty (CommMon (Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1}))
   | padicIntegersToSubfield (E : FiniteIntermediateField ℓ) :
-      ellAdicCoefficientChange (commMonHom (padicIntegersRingObjToContinuousMapRingObj ℓ E))
+      ellAdicCoefficientChange (toCommMonHom (padicIntegersRingObjToContinuousMapRingObj ℓ E))
   | subfieldMap {E F : FiniteIntermediateField ℓ} (h : E ≤ F) :
-      ellAdicCoefficientChange (commMonHom (Profinite.padicSubfieldRingObjMap ℓ h))
+      ellAdicCoefficientChange (toCommMonHom (Profinite.padicSubfieldRingObjMap ℓ h))
   | integersMap {E F : FiniteIntermediateField ℓ} (h : E ≤ F) :
-      ellAdicCoefficientChange (commMonHom (finiteCoefficientIntegersPointMap ℓ h))
+      ellAdicCoefficientChange (toCommMonHom (finiteCoefficientIntegersPointMap ℓ h))
   | subfieldToPadicAlgCl (E : FiniteIntermediateField ℓ) :
-      ellAdicCoefficientChange (commMonHom (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E))
+      ellAdicCoefficientChange (toCommMonHom (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E))
   | integersModPow (E : FiniteIntermediateField ℓ) (n : ℕ) :
       ellAdicCoefficientChange
-        (commMonHom (Profinite.padicIntegersRingObjToIntegersModPow ℓ E.1 n))
+        (toCommMonHom (Profinite.padicIntegersRingObjToIntegersModPow ℓ E.1 n))
   | residueField (E : FiniteIntermediateField ℓ) :
-      ellAdicCoefficientChange (commMonHom (Profinite.padicIntegersRingObjToResidueField ℓ E.1))
+      ellAdicCoefficientChange (toCommMonHom (Profinite.padicIntegersRingObjToResidueField ℓ E.1))
 
 /-- The finite (nonempty) composites of elementary `ℓ`-adic coefficient changes. -/
 inductive ellAdicCoefficientChangeComposite :
@@ -185,7 +178,7 @@ theorem boundedConstructible_extendScalars (ha : ellAdicCoefficientChange ℓ a)
     (K : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1}) (condensedRingObj A.X X)))
     (hK : boundedConstructible (condensedRingObj A.X X) K) :
     boundedConstructible (condensedRingObj B.X X)
-      ((L(Mod.extendScalars (coefficientMap (underlyingHom a) X))).obj K) := by
+      ((L(Mod.extendScalars (coefficientMap (ofCommMonHom a) X))).obj K) := by
   cases ha with
   | padicIntegersToSubfield E =>
     exact boundedConstructible_leftDerivedExtendScalars_obj
@@ -211,7 +204,7 @@ theorem isIso_derivedUpperStarExtendScalarsPushHom_app (ha : ellAdicCoefficientC
     {X Y : Scheme.{u}} (f : X ⟶ Y) [QuasiCompact f] [QuasiSeparated f]
     (K : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1}) (condensedRingObj A.X X)))
     (n : ℤ) [K.IsGE n] :
-    IsIso ((derivedUpperStarExtendScalarsPushHom (underlyingHom a) f).app K) := by
+    IsIso ((derivedUpperStarExtendScalarsPushHom (ofCommMonHom a) f).app K) := by
   cases ha with
   | padicIntegersToSubfield E =>
     exact isIso_derivedUpperStarExtendScalarsPushHom_app_of_heq_of_derivedPushHom
@@ -254,14 +247,14 @@ theorem boundedConstructible_extendScalars (ha : ellAdicCoefficientChangeComposi
     (K : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1}) (condensedRingObj A.X X)))
     (hK : boundedConstructible (condensedRingObj A.X X) K) :
     boundedConstructible (condensedRingObj B.X X)
-      ((L(Mod.extendScalars (coefficientMap (underlyingHom a) X))).obj K) := by
+      ((L(Mod.extendScalars (coefficientMap (ofCommMonHom a) X))).obj K) := by
   induction ha with
   | of a ha => exact ha.boundedConstructible_extendScalars K hK
   | comp_of a b _ hb ih =>
     exact (boundedConstructible _).prop_of_iso
-      ((Mod.derivedExtendScalarsCompIso (coefficientMap (underlyingHom a) X)
-        (coefficientMap (underlyingHom b) X) (coefficientMap (underlyingHom (a ≫ b)) X)
-        (coefficientMap_comp_eq (underlyingHom a) (underlyingHom b) _ rfl X)).app K).symm
+      ((Mod.derivedExtendScalarsCompIso (coefficientMap (ofCommMonHom a) X)
+        (coefficientMap (ofCommMonHom b) X) (coefficientMap (ofCommMonHom (a ≫ b)) X)
+        (coefficientMap_comp_eq (ofCommMonHom a) (ofCommMonHom b) _ rfl X)).app K).symm
       (hb.boundedConstructible_extendScalars _ (ih K hK))
 
 /-- **(Push) for a composite of elementary `ℓ`-adic coefficient changes**: for a quasi-compact
@@ -271,19 +264,19 @@ theorem isIso_derivedUpperStarExtendScalarsPushHom_app (ha : ellAdicCoefficientC
     {X Y : Scheme.{u}} [IsNoetherian X] (f : X ⟶ Y) [QuasiCompact f] [QuasiSeparated f]
     (K : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1}) (condensedRingObj A.X X)))
     (hK : boundedConstructible (condensedRingObj A.X X) K) :
-    IsIso ((derivedUpperStarExtendScalarsPushHom (underlyingHom a) f).app K) := by
+    IsIso ((derivedUpperStarExtendScalarsPushHom (ofCommMonHom a) f).app K) := by
   induction ha with
   | of a ha =>
-    obtain ⟨n, hn⟩ := exists_isGE_of_boundedConstructible' hK
+    obtain ⟨n, hn⟩ := exists_isGE_of_boundedConstructible hK
     exact ha.isIso_derivedUpperStarExtendScalarsPushHom_app f K n
   | comp_of a b ha hb ih =>
     have := ih K hK
     obtain ⟨n, hn⟩ :=
-      exists_isGE_of_boundedConstructible' (ha.boundedConstructible_extendScalars K hK)
+      exists_isGE_of_boundedConstructible (ha.boundedConstructible_extendScalars K hK)
     have := hb.isIso_derivedUpperStarExtendScalarsPushHom_app f
-      ((L(Mod.extendScalars (coefficientMap (underlyingHom a) X))).obj K) n
-    exact isIso_derivedUpperStarExtendScalarsPushHom_app_of_coefficient_comp (underlyingHom a)
-      (underlyingHom b) (underlyingHom (a ≫ b)) f rfl K
+      ((L(Mod.extendScalars (coefficientMap (ofCommMonHom a) X))).obj K) n
+    exact isIso_derivedUpperStarExtendScalarsPushHom_app_of_coefficient_comp (ofCommMonHom a)
+      (ofCommMonHom b) (ofCommMonHom (a ≫ b)) f rfl K
 
 /-- **(Shriek) for a composite of elementary `ℓ`-adic coefficient changes**: for a
 compactification `X ⟶[i] Z ⟶[g] Y` of `f` with `Z` noetherian, the comparison
@@ -293,7 +286,7 @@ theorem isIso_derivedLowerShriekHomOfCompactification_app
     (c : Compactification f) [IsNoetherian c.Z]
     (K : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1}) (condensedRingObj A.X X)))
     (hK : boundedConstructible (condensedRingObj A.X X) K) :
-    IsIso ((derivedLowerShriekHomOfCompactification (underlyingHom a) c).app K) := by
+    IsIso ((derivedLowerShriekHomOfCompactification (ofCommMonHom a) c).app K) := by
   have := c.isProper
   have := c.isOpenImmersion
   have h := ha.isIso_derivedUpperStarExtendScalarsPushHom_app c.g _
@@ -319,7 +312,7 @@ theorem isIso_derivedUpperStarExtendScalarsPushHom_app_of_over
     (K : DerivedCategory (Mod (Sheaf (ProEt.topology X.left) Ab.{u + 1})
       (condensedRingObj A.X X.left)))
     (hK : boundedConstructible (condensedRingObj A.X X.left) K) :
-    IsIso ((derivedUpperStarExtendScalarsPushHom (underlyingHom a) f.left).app K) :=
+    IsIso ((derivedUpperStarExtendScalarsPushHom (ofCommMonHom a) f.left).app K) :=
   have := isNoetherian_left X
   ha.isIso_derivedUpperStarExtendScalarsPushHom_app f.left K hK
 
@@ -333,7 +326,7 @@ theorem isIso_derivedLowerShriekHomOfCompactification_app_of_over
     (K : DerivedCategory (Mod (Sheaf (ProEt.topology X.left) Ab.{u + 1})
       (condensedRingObj A.X X.left)))
     (hK : boundedConstructible (condensedRingObj A.X X.left) K) :
-    IsIso ((derivedLowerShriekHomOfCompactification (underlyingHom a) c).app K) :=
+    IsIso ((derivedLowerShriekHomOfCompactification (ofCommMonHom a) c).app K) :=
   have : IsNoetherian c.Z := isNoetherian_left c.overObj
   ha.isIso_derivedLowerShriekHomOfCompactification_app c K hK
 

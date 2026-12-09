@@ -41,12 +41,16 @@ open Scheme PadicAlgCl
 
 variable (ℓ : ℕ) [Fact ℓ.Prime] {E F : FiniteIntermediateField ℓ} (h : E ≤ F)
 
+/-- The underlying complex of the extension of scalars `E ⟶ F` of a bounded constructible
+complex. -/
 lemma boundedConstructibleExtendScalarsSubfield_obj_obj (X : Scheme.{u})
     (K : Dᵇc(X)⟦Profinite.continuousMapRingObj E⟧) :
     ((boundedConstructibleExtendScalarsSubfield X ℓ h).obj K).obj =
       (derivedExtendScalarsSubfield X ℓ h).obj K.obj :=
   rfl
 
+/-- The underlying morphism of the extension of scalars `E ⟶ F` of a morphism of bounded
+constructible complexes. -/
 lemma boundedConstructibleExtendScalarsSubfield_map_hom (X : Scheme.{u})
     {K L : Dᵇc(X)⟦Profinite.continuousMapRingObj E⟧} (φ : K ⟶ L) :
     ((boundedConstructibleExtendScalarsSubfield X ℓ h).map φ).hom =
@@ -62,6 +66,8 @@ section Components
 
 variable (f : X ⟶ Y)
 
+/-- The components of (Pull) for `E ⟶ F` on bounded constructible complexes are those of (Pull) on
+the ambient derived categories. -/
 lemma boundedConstructibleUpperStarExtendScalarsSubfieldIso_hom_app_hom
     (K : Dᵇc(Y.left)⟦Profinite.continuousMapRingObj E⟧) :
     ((boundedConstructibleUpperStarExtendScalarsSubfieldIso ℓ h f).hom.app K).hom =
@@ -77,6 +83,8 @@ lemma boundedConstructibleUpperStarExtendScalarsSubfieldIso_hom_app_hom
     ObjectProperty.lift_obj_obj, Functor.associator_inv_app, Functor.whiskerRight_app,
     CategoryTheory.Functor.map_id, Category.comp_id, Category.id_comp, ObjectProperty.homMk_hom]
 
+/-- The components of the inverse of (Pull) for `E ⟶ F` on bounded constructible complexes are
+those of the inverse of (Pull) on the ambient derived categories. -/
 lemma boundedConstructibleUpperStarExtendScalarsSubfieldIso_inv_app_hom
     (K : Dᵇc(Y.left)⟦Profinite.continuousMapRingObj E⟧) :
     ((boundedConstructibleUpperStarExtendScalarsSubfieldIso ℓ h f).inv.app K).hom =
@@ -99,6 +107,8 @@ section OpenImmersion
 
 variable (j : X ⟶ Y) [IsOpenImmersion j.left]
 
+/-- The components of the inverse of (Shriek) for `E ⟶ F` and an open immersion on bounded
+constructible complexes are those on the ambient derived categories. -/
 lemma boundedConstructibleOpenImmersionLowerShriekExtendScalarsSubfieldIso_inv_app_hom
     (K : Dᵇc(X.left)⟦Profinite.continuousMapRingObj E⟧) :
     ((boundedConstructibleOpenImmersionLowerShriekExtendScalarsSubfieldIso ℓ h j).inv.app K).hom =

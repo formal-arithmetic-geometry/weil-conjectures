@@ -33,6 +33,13 @@ finite free `𝒪_E`-module, so is `𝒪_{F,X}` over `𝒪_{E,X}`
   (`ProEtale.CondensedRing.isIso_boundedConstructibleLowerStarExtendScalarsIntegralSubfield`), as
   it is on the unbounded derived categories
   (`AlgebraicGeometry.ProEtale.isIso_derivedPushHom_finiteCoefficientIntegersPointMap`).
+
+## Implementation details
+
+Restriction of scalars along `a_X` is exact, hence preserves boundedness and commutes with the
+cohomology sheaves, and it preserves constructible module objects, `𝒪_{F,X}` being finite free
+over `𝒪_{E,X}`; this gives
+`ProEtale.CondensedRing.boundedConstructible_restrictScalarsIntegralSubfield_obj`.
 -/
 
 @[expose] public section
@@ -111,8 +118,7 @@ section BoundedConstructible
 variable (X : Scheme.{u}) (ℓ : ℕ) [Fact ℓ.Prime] {E F : FiniteIntermediateField ℓ} (h : E ≤ F)
 
 /-- Restriction of scalars `D(Res)` along `𝒪_{E,X} ⟶ 𝒪_{F,X}` preserves bounded constructible
-complexes: it is exact, hence preserves boundedness and commutes with the cohomology sheaves, and
-it preserves constructible module objects. -/
+complexes. -/
 lemma boundedConstructible_restrictScalarsIntegralSubfield_obj
     (K : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
       (condensedRingObj (Profinite.padicIntegersRingObj ℓ F.1) X)))
@@ -293,9 +299,7 @@ lemma boundedConstructibleLowerStarExtendScalarsIntegralSubfield_app_hom
     PadicIntegersRingObj.boundedConstructibleLowerStar derivedPushHom
   with_reducible_and_instances exact H
 
-/-- **(Push)** on bounded constructible complexes is an isomorphism for `𝒪_E ⟶ 𝒪_F`, as the (Push)
-comparison of the unbounded derived categories is one, `𝒪_F` being finite free over `𝒪_E`
-(`AlgebraicGeometry.ProEtale.isIso_derivedPushHom_finiteCoefficientIntegersPointMap`). -/
+/-- **(Push)** on bounded constructible complexes is an isomorphism for `𝒪_E ⟶ 𝒪_F`. -/
 instance isIso_boundedConstructibleLowerStarExtendScalarsIntegralSubfield :
     IsIso (boundedConstructibleLowerStarExtendScalarsIntegralSubfield ℓ h g) := by
   have (K : Dᵇc(Z.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) :
