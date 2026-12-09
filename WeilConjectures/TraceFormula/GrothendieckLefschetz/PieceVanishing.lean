@@ -6,6 +6,7 @@ Authors: Claude
 module
 
 public import WeilConjectures.Mathlib.CategoryTheory.Triangulated.Basic
+public import WeilConjectures.SixFunctors.Etale.Derived.VerdierPreservation
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.OpenClosedPieces
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.TraceClass
 
@@ -46,15 +47,6 @@ variable {Λ : Type (u + 1)} [CommRing Λ]
 /-! ### Generalities -/
 
 section General
-
-/-- The derived internal hom out of a zero object vanishes: `RHom(0, M) = 0`. -/
-lemma isZero_derivedHom_obj_obj_of_isZero {Y : Scheme.{u}}
-    {K : DerivedCategory (Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ))} (hK : IsZero K)
-    (M : DerivedCategory (Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
-    IsZero ((RHom(Y)[ModuleCat.{u + 1} Λ].obj (op K)).obj M) := by
-  rw [IsZero.iff_id_eq_zero]
-  apply ((derivedTensorHomAdjunction _ K).homEquiv _ _).symm.injective
-  exact (isZero_derivedTensor_obj_obj_of_isZero_left hK _).eq_of_src _ _
 
 /-- No nonzero morphism `M ⟶ Rx_* A` if `Lx^* M = 0`. -/
 lemma eq_zero_of_isZero_leftDerivedUpperStar {P Y : Scheme.{u}} (x : P ⟶ Y)
@@ -117,7 +109,7 @@ lemma isZero_leftDerivedUpperStar_verdierDual_lowerStar [Finite Λ] {X U P S : S
   let := leftDerivedUpperStarMonoidal (ModuleCat.{u + 1} Λ) j
   have := isIso_ihomComparison_leftDerivedUpperStar_of_etale Λ j
     ((R((x)_*[ModuleCat.{u + 1} Λ])).obj A)
-  exact (isZero_derivedHom_obj_obj_of_isZero
+  exact (isZero_derivedHom_obj_of_isZero (ModuleCat.{u + 1} Λ)
     (isZero_leftDerivedUpperStar_obj_rightDerivedLowerStar_obj x j hjx.symm A) _).of_iso
     (asIso ((Functor.LaxMonoidal.ihomComparison (L((j)^*[ModuleCat.{u + 1} Λ]))
       ((R((x)_*[ModuleCat.{u + 1} Λ])).obj A)).app _))
