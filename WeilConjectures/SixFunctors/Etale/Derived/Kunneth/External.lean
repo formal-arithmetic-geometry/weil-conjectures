@@ -385,6 +385,20 @@ noncomputable def kunnethMapOfSquares [UpperStarPreservesFlat A] {W P X₁ X₂ 
       ((-⊗ᴸ-(W)[A]).map (tensorBaseChangeCounitApp A h q₁ π₁ f₁ w₁ M₁)).app _ ≫
       ((-⊗ᴸ-(W)[A]).obj _).map (tensorBaseChangeCounitApp A h q₂ π₂ f₂ w₂ M₂))
 
+/-- The transpose along `Lh^* ⊣ Rh_*` of the Künneth map of squares is the composite of the
+monoidality of `Lh^*` and the maps `AlgebraicGeometry.Etale.tensorBaseChangeCounitApp`. -/
+lemma homEquiv_symm_kunnethMapOfSquares [UpperStarPreservesFlat A]
+    {W P X₁ X₂ Y₁ Y₂ : Scheme.{u}} (h : W ⟶ P) (q₁ : W ⟶ X₁) (q₂ : W ⟶ X₂) (π₁ : P ⟶ Y₁)
+    (π₂ : P ⟶ Y₂) (f₁ : X₁ ⟶ Y₁) (f₂ : X₂ ⟶ Y₂) (w₁ : h ≫ π₁ = q₁ ≫ f₁)
+    (w₂ : h ≫ π₂ = q₂ ≫ f₂) (M₁ : _root_.DerivedCategory (Sheaf X₁.smallEtaleTopology A))
+    (M₂ : _root_.DerivedCategory (Sheaf X₂.smallEtaleTopology A)) :
+    ((derivedUpperStarLowerStarAdjunction A h).homEquiv _ _).symm
+        (kunnethMapOfSquares A h q₁ q₂ π₁ π₂ f₁ f₂ w₁ w₂ M₁ M₂) =
+      ((leftDerivedUpperStarTensorComparison A h).app _).app _ ≫
+        ((-⊗ᴸ-(W)[A]).map (tensorBaseChangeCounitApp A h q₁ π₁ f₁ w₁ M₁)).app _ ≫
+        ((-⊗ᴸ-(W)[A]).obj _).map (tensorBaseChangeCounitApp A h q₂ π₂ f₂ w₂ M₂) := by
+  rw [kunnethMapOfSquares, Equiv.symm_apply_apply]
+
 /-- The Künneth map `Rf₁_* M₁ ⊠ Rf₂_* M₂ ⟶ R(f₁ × f₂)_* (M₁ ⊠ M₂)` for `f₁ : X₁ ⟶ Y₁`,
 `f₂ : X₂ ⟶ Y₂` and `Yᵢ` over `S` through `bᵢ`.
 

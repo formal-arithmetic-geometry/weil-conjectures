@@ -12,6 +12,18 @@ import WeilConjectures.Tactic.HEqCongr
 
 /-!
 # The Künneth–Verdier pairings and proper pushforward to the point
+
+## Implementation details
+
+`AlgebraicGeometry.Etale.CohomologicalCorrespondence.kunnethMapOfSquares_comp_map_inv_comp_`
+`exceptionalPushforwardMap` is still open. The planned proof transposes along `Rπ₁_! ⊣ Rπ₁^!`
+and computes the transposes of both exceptional Künneth isomorphisms (inverse projection map,
+inverse compact-support base change, counit). The projection map of `π₁` then cancels by
+`AlgebraicGeometry.Etale.rightDerivedLowerShriekCompIso_projectionCompCompatible` for
+`q ≫ π₁ = p₁ ≫ a`. What remains is the compatibility of the base change maps of the cube
+`(a × a, a, a)` (via
+`AlgebraicGeometry.Etale.unit_app_comp_map_rightDerivedLowerShriekBaseChangeMap_app_of_isProper`),
+of the traces, and of the projection formula of `a` at the unit.
 -/
 
 @[expose] public section
@@ -48,16 +60,7 @@ variable (a K) in
 `Ra_* K ⊠ Ra_* ω_X ⟶ R(a × a)_* (K ⊠ ω_X)`, followed by `R(a × a)_*` of the inverse of the
 exceptional Künneth isomorphism `Rp₁^! K ≅ K ⊠ ω_X` and the exceptional pushforward map, is
 `Ra_* K ≅ Ra_! K` on the first factor and the trace `τ_a : Ra_* ω_X ⟶ ω_s` on the second,
-followed by
-the inverse of the exceptional Künneth isomorphism of the point.
-
-Not yet proved. Plan: transpose along `Rπ₁_! ⊣ Rπ₁^!`; compute the transposes of both exceptional
-Künneth isomorphisms (inverse projection map, inverse compact-support base change, counit;
-`map_rightDerivedUpperShriekPullbackFstIso_inv_comp_counit` in the scratch work); cancel the
-projection map of `π₁` using `rightDerivedLowerShriekCompIso_projectionCompCompatible` for
-`q ≫ π₁ = p₁ ≫ a`; the remaining identities are the compatibility of the base change maps of the
-cube `(a × a, a, a)` (via `unit_app_comp_map_rightDerivedLowerShriekBaseChangeMap_app_of_isProper`),
-of the traces and of the projection formula of `a` at the unit. -/
+followed by the inverse of the exceptional Künneth isomorphism of the point. -/
 theorem kunnethMapOfSquares_comp_map_inv_comp_exceptionalPushforwardMap :
     kunnethMapOfSquares (ModuleCat.{u + 1} Λ) (prodMapStructure a) (pullback.fst a a)
         (pullback.snd a a) (pullback.fst (𝟙 𝔰) (𝟙 𝔰)) (pullback.snd (𝟙 𝔰) (𝟙 𝔰)) a a
@@ -105,22 +108,6 @@ local notation "𝔤₁" =>
         rightDerivedLowerStarCupProduct (ModuleCat.{u + 1} Λ) a K ((verdierDual Λ a).obj (op K)) ≫
         (R((a)_*[ModuleCat.{u + 1} Λ])).map (verdierDualEvaluation Λ a K))
 
-omit [Finite Λ] in
-/-- The transpose of the Künneth map of squares. -/
-lemma homEquiv_symm_kunnethMapOfSquares_eq {W P X₁ X₂ Y₁ Y₂ : Scheme.{u}}
-    (h : W ⟶ P) (q₁ : W ⟶ X₁) (q₂ : W ⟶ X₂) (π₁ : P ⟶ Y₁) (π₂ : P ⟶ Y₂) (f₁ : X₁ ⟶ Y₁)
-    (f₂ : X₂ ⟶ Y₂) (w₁ : h ≫ π₁ = q₁ ≫ f₁) (w₂ : h ≫ π₂ = q₂ ≫ f₂)
-    (M₁ : DerivedCategory (Sheaf X₁.smallEtaleTopology (ModuleCat.{u + 1} Λ)))
-    (M₂ : DerivedCategory (Sheaf X₂.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
-    ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) h).homEquiv _ _).symm
-        (kunnethMapOfSquares (ModuleCat.{u + 1} Λ) h q₁ q₂ π₁ π₂ f₁ f₂ w₁ w₂ M₁ M₂) =
-      ((leftDerivedUpperStarTensorComparison (ModuleCat.{u + 1} Λ) h).app _).app _ ≫
-        ((derivedTensor (ModuleCat.{u + 1} Λ) W).map
-          (tensorBaseChangeCounitApp (ModuleCat.{u + 1} Λ) h q₁ π₁ f₁ w₁ M₁)).app _ ≫
-        ((derivedTensor (ModuleCat.{u + 1} Λ) W).obj _).map
-          (tensorBaseChangeCounitApp (ModuleCat.{u + 1} Λ) h q₂ π₂ f₂ w₂ M₂) := by
-  rw [kunnethMapOfSquares, Equiv.symm_apply_apply]
-
 omit [HasInvertibleExponent Λ (Spec (.of Ω))] in
 variable (a K) in
 theorem homEquiv_symm_kunnethPushforwardMap :
@@ -144,7 +131,7 @@ theorem homEquiv_symm_kunnethPushforwardMap :
           ((verdierDual Λ a).obj (op K))) := by
   rewrite [kunnethPushforwardMap]
   refine (Adjunction.homEquiv_symm_comp_eq _ _ _ _ (Adjunction.homEquiv_symm_comp_eq _ _ _ _
-    (homEquiv_symm_kunnethMapOfSquares_eq _ _ _ _ _ _ _ _ _ _ _))).trans ?_
+    (homEquiv_symm_kunnethMapOfSquares _ _ _ _ _ _ _ _ _ _ _ _))).trans ?_
   heq_congr
 
 omit [HasInvertibleExponent Λ (Spec (.of Ω))] in
@@ -347,7 +334,7 @@ theorem kunnethVerdierPairing_eq_map_comp_homEquiv_symm_kunnethMapOfSquares :
     (leftDerivedUpperStarTensorComparison_associativity _ _)
     (leftDerivedUpperStar_map_braiding_hom_comp_tensorComparison_app_app _)
     (sndBaseChangeCounit a K) _ _ _ _ _ (homEquiv_symm_kunnethPushforwardMap a K) _ _ _ _ _ _
-    (homEquiv_symm_kunnethMapOfSquares_eq _ _ _ _ _ _ _ _ _ _ _)
+    (homEquiv_symm_kunnethMapOfSquares _ _ _ _ _ _ _ _ _ _ _ _)
     (tensorComparison_comp_sndBaseChangeCounit_eq a K) _
 
 omit [Finite Λ] [HasInvertibleExponent Λ (Spec (.of Ω))] in

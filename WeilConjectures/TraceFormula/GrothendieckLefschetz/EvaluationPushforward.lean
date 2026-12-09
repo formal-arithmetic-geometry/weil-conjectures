@@ -100,22 +100,6 @@ private lemma map_compIso_hom_comp_counit {𝒞 𝒟 ℰ : Type*} [Category 𝒞
   rw [reassoc_of% h, ← F₂.map_comp_assoc, Adjunction.homEquiv_counit]
 
 omit [Finite Λ] in
-/-- The transpose of the Künneth map of squares. -/
-private lemma homEquiv_symm_kunnethMapOfSquares {W P X₁ X₂ Y₁ Y₂ : Scheme.{u}}
-    (h : W ⟶ P) (q₁ : W ⟶ X₁) (q₂ : W ⟶ X₂) (π₁ : P ⟶ Y₁) (π₂ : P ⟶ Y₂) (f₁ : X₁ ⟶ Y₁)
-    (f₂ : X₂ ⟶ Y₂) (w₁ : h ≫ π₁ = q₁ ≫ f₁) (w₂ : h ≫ π₂ = q₂ ≫ f₂)
-    (M₁ : DerivedCategory (Sheaf X₁.smallEtaleTopology (ModuleCat.{u + 1} Λ)))
-    (M₂ : DerivedCategory (Sheaf X₂.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
-    ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) h).homEquiv _ _).symm
-        (kunnethMapOfSquares (ModuleCat.{u + 1} Λ) h q₁ q₂ π₁ π₂ f₁ f₂ w₁ w₂ M₁ M₂) =
-      ((leftDerivedUpperStarTensorComparison (ModuleCat.{u + 1} Λ) h).app _).app _ ≫
-        ((derivedTensor (ModuleCat.{u + 1} Λ) W).map
-          (tensorBaseChangeCounitApp (ModuleCat.{u + 1} Λ) h q₁ π₁ f₁ w₁ M₁)).app _ ≫
-        ((derivedTensor (ModuleCat.{u + 1} Λ) W).obj _).map
-          (tensorBaseChangeCounitApp (ModuleCat.{u + 1} Λ) h q₂ π₂ f₂ w₂ M₂) := by
-  rw [kunnethMapOfSquares, Equiv.symm_apply_apply]
-
-omit [Finite Λ] in
 /-- Two composites of three morphisms in each variable of a bifunctor agree as soon as they agree
 in each variable. -/
 private lemma bifunctor_comp₃_eq_of_eq {𝒞 𝒟 ℰ : Type*} [Category 𝒞] [Category 𝒟] [Category ℰ]
