@@ -6,6 +6,7 @@ Authors: Bin Wu
 module
 public import WeilConjectures.AlgebraicGeometry.EtaleDerivedTensorSymmetry
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.TraceDiagonal.Basic
+import WeilConjectures.Tactic.HEqCongr
 
 /-! # The explicit proper-support Kunneth route
 
@@ -173,6 +174,68 @@ def properSupportedKunnethRoute {S X Y W : Scheme.{u}}
       (properSupportedKunnethInner A sq E K) ≪≫
     (properRouteProjection A g K _).symm ≪≫
     supportedTensorSwapIso (ModuleCat.{u + 1} A) S _ _
+
+/-- The proper-support route as a composite of morphisms. -/
+theorem properSupportedKunnethRoute_hom {S X Y W : Scheme.{u}}
+    {p : W ⟶ X} {q : W ⟶ Y} {f : X ⟶ S} {g : Y ⟶ S}
+    (sq : IsPullback p q f g) (h : W ⟶ S) (w : q ≫ g = h)
+    [IsProper f] [IsProper g] [IsProper q] [IsProper h]
+    (E : DerivedCategoryModule A X) (K : DerivedCategoryModule A Y) :
+    (properSupportedKunnethRoute A sq h w E K).hom =
+      (rightDerivedLowerShriekCongrIso A w).inv.app _ ≫
+        (rightDerivedLowerShriekCompIso A q g).hom.app _ ≫
+        (rightDerivedLowerShriek (ModuleCat.{u + 1} A) g).map
+          ((properRouteProjection A q _ K).inv ≫
+            ((derivedTensor (ModuleCat.{u + 1} A) Y).map (properRouteExchange A sq E).inv).app K ≫
+            (supportedTensorSwapIso (ModuleCat.{u + 1} A) Y _ K).hom) ≫
+        (properRouteProjection A g K _).inv ≫
+        (supportedTensorSwapIso (ModuleCat.{u + 1} A) S _ _).hom := by
+  simp only [properSupportedKunnethRoute, properSupportedKunnethInner, properRouteCompIso,
+    Iso.trans_hom, Iso.symm_hom, Iso.app_hom, Functor.mapIso_hom, NatTrans.comp_app,
+    Category.assoc, Functor.map_comp]
+
+attribute [local instance] isIso_projectionMap_of_finite in
+/-- The inverse of a component of the specified projection isomorphism. -/
+theorem properRouteProjection_inv {X Y : Scheme.{u}} (f : X ⟶ Y) [HasCompactification f]
+    (E : DerivedCategoryModule A X) (M : DerivedCategoryModule A Y) :
+    (properRouteProjection A f E M).inv =
+      inv (((projectionMap (ModuleCat.{u + 1} A) f).app E).app M) := by
+  exact IsIso.eq_inv_of_inv_hom_id (properRouteProjection A f E M).inv_hom_id
+
+/-- The inverse of a component of the specified compact-support base change isomorphism. -/
+theorem properRouteExchange_inv {S X Y W : Scheme.{u}}
+    {p : W ⟶ X} {q : W ⟶ Y} {f : X ⟶ S} {g : Y ⟶ S}
+    (sq : IsPullback p q f g) [IsProper f] [IsProper q]
+    (E : DerivedCategoryModule A X) :
+    haveI := isIso_rightDerivedLowerShriekBaseChangeMap A sq
+    (properRouteExchange A sq E).inv = (inv (rightDerivedLowerShriekBaseChangeMap A sq)).app E := by
+  rfl
+
+attribute [local instance] isIso_projectionMap_of_finite in
+/-- The proper-support route in component form: the congruence and composition isomorphisms of
+the lower shriek, the inverse projection formula of `q`, the inverse compact-support base change,
+the symmetry, the inverse projection formula of `g` and the symmetry again. -/
+theorem properSupportedKunnethRoute_hom_eq {S X Y W : Scheme.{u}}
+    {p : W ⟶ X} {q : W ⟶ Y} {f : X ⟶ S} {g : Y ⟶ S}
+    (sq : IsPullback p q f g) (h : W ⟶ S) (w : q ≫ g = h)
+    [IsProper f] [IsProper g] [IsProper q] [IsProper h]
+    (E : DerivedCategoryModule A X) (K : DerivedCategoryModule A Y) :
+    haveI := isIso_rightDerivedLowerShriekBaseChangeMap A sq
+    (properSupportedKunnethRoute A sq h w E K).hom =
+      (rightDerivedLowerShriekCongrIso A w).inv.app _ ≫
+        (rightDerivedLowerShriekCompIso A q g).hom.app _ ≫
+        (rightDerivedLowerShriek (ModuleCat.{u + 1} A) g).map
+          (inv (((projectionMap (ModuleCat.{u + 1} A) q).app
+              ((upperStar (ModuleCat.{u + 1} A) p).leftDerivedFunctor.obj E)).app K) ≫
+            ((derivedTensor (ModuleCat.{u + 1} A) Y).map
+              ((inv (rightDerivedLowerShriekBaseChangeMap A sq)).app E)).app K ≫
+            (supportedTensorSwapIso (ModuleCat.{u + 1} A) Y _ K).hom) ≫
+        inv (((projectionMap (ModuleCat.{u + 1} A) g).app K).app
+          ((rightDerivedLowerShriek (ModuleCat.{u + 1} A) f).obj E)) ≫
+        (supportedTensorSwapIso (ModuleCat.{u + 1} A) S _ _).hom := by
+  rw [properSupportedKunnethRoute_hom, properRouteProjection_inv, properRouteProjection_inv,
+    properRouteExchange_inv]
+  rfl
 
 attribute [local irreducible] DerivedCategory instCategoryDerivedCategory
   HasDerivedCategory.ofIsGrothendieckAbelian
