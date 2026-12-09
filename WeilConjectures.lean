@@ -12728,6 +12728,7 @@ public import WeilConjectures.AlgebraicGeometry.Sites.AffineCohomologicalDimensi
 public import WeilConjectures.AlgebraicGeometry.Sites.AffineRefinement
 public import WeilConjectures.AlgebraicGeometry.Sites.AffineTorsionCohomologicalDimension
 public import WeilConjectures.AlgebraicGeometry.Sites.ArtinSchreier
+public import WeilConjectures.AlgebraicGeometry.Sites.ArtinSchreierCohomology
 public import WeilConjectures.AlgebraicGeometry.Sites.ArtinVanishing.AffineSpace
 public import WeilConjectures.AlgebraicGeometry.Sites.ArtinVanishing.Algebra
 public import WeilConjectures.AlgebraicGeometry.Sites.ArtinVanishing.GenericPoint
@@ -14413,6 +14414,7 @@ public import WeilConjectures.CategoryTheory.Adjunction.KunnethMap
 public import WeilConjectures.CategoryTheory.Adjunction.KunnethNatTrans
 public import WeilConjectures.CategoryTheory.Adjunction.KunnethNatTransRestriction
 public import WeilConjectures.CategoryTheory.Adjunction.KunnethTranspose
+public import WeilConjectures.CategoryTheory.Adjunction.LeftAdjointCounitTransfer
 public import WeilConjectures.CategoryTheory.Adjunction.LeftAdjointUniqOfNatIso
 public import WeilConjectures.CategoryTheory.Adjunction.LevelwiseTriangleComposites
 public import WeilConjectures.CategoryTheory.Adjunction.LiftedCommGrpBranch
@@ -18244,6 +18246,7 @@ public import WeilConjectures.Mathlib.CategoryTheory.Abelian.Subcategory
 public import WeilConjectures.Mathlib.CategoryTheory.Abelian.Subobject
 public import WeilConjectures.Mathlib.CategoryTheory.Adjunction.Additive
 public import WeilConjectures.Mathlib.CategoryTheory.Adjunction.Basic
+public import WeilConjectures.Mathlib.CategoryTheory.Adjunction.Comma
 public import WeilConjectures.Mathlib.CategoryTheory.Adjunction.CompositionIso
 public import WeilConjectures.Mathlib.CategoryTheory.Adjunction.FullyFaithful
 public import WeilConjectures.Mathlib.CategoryTheory.Adjunction.Limits
