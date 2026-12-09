@@ -10,6 +10,7 @@ public import WeilConjectures.SixFunctors.Etale.Derived.SmoothDuality.TraceCouni
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekIsoOfIsoUnit
 public import WeilConjectures.SixFunctors.Etale.Derived.DerivedTensorBraidingSymmetry
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.Braided
+import WeilConjectures.CategoryTheory.Adjunction.SectionUnitComp
 import WeilConjectures.CategoryTheory.NatIso.HomApp
 import WeilConjectures.Tactic.ExactModProofs
 
@@ -105,21 +106,6 @@ private lemma exchange_aux {C E : Type*} [Category C] [MonoidalCategory C] [Cate
   simp
 
 end Abstract
-
-/-- The counit of a composite adjunction transported along an isomorphism of left adjoints. -/
-private lemma rightAdjointUniq_comp_counit_aux {C D : Type*} [Category C] [Category D]
-    {S : D ⥤ C} {R : C ⥤ D} (adjS : S ⊣ R) {TM TM' : C ⥤ C} {HM : C ⥤ C} (adjM : TM ⊣ HM)
-    {TLM TLM' HLM : D ⥤ D} (adjLM : TLM ⊣ HLM) (b1 : TM ≅ TM') (P : S ⋙ TM' ≅ TLM' ⋙ S)
-    (b2 : TLM ≅ TLM') (N : C) :
-    TM.map (S.map ((Adjunction.rightAdjointUniq ((adjLM.comp adjS).ofNatIsoLeft
-        (Functor.isoWhiskerLeft S b1 ≪≫ P ≪≫ Functor.isoWhiskerRight b2.symm S).symm)
-        (adjS.comp adjM)).hom.app N)) ≫ TM.map (adjS.counit.app _) ≫ adjM.counit.app N =
-      b1.hom.app _ ≫ P.hom.app _ ≫ S.map (b2.inv.app _) ≫ S.map (adjLM.counit.app _) ≫
-        adjS.counit.app N := by
-  have h := Adjunction.rightAdjointUniq_hom_app_counit ((adjLM.comp adjS).ofNatIsoLeft
-    (Functor.isoWhiskerLeft S b1 ≪≫ P ≪≫ Functor.isoWhiskerRight b2.symm S).symm)
-    (adjS.comp adjM) N
-  simpa [Adjunction.comp_counit_app, Adjunction.ofNatIsoLeft] using h
 
 section AdjIso
 
@@ -262,8 +248,8 @@ private lemma iso_derivedHomIso_inv_transpose
   rw [rightDerivedUpperShriekDerivedHomIso, Iso.app_inv, Adjunction.rightAdjointUniq_inv_app,
     MonoidalCategory.whiskerLeft_comp, Category.assoc, ← iso_whiskerLeft_eq,
     ← iso_whiskerLeft_eq]
-  refine (rightAdjointUniq_comp_counit_aux (𝔞) (derivedTensorHomAdjunction _ M)
-    (derivedTensorHomAdjunction _ ((𝔏).obj M)) _ _ _ N).trans ?_
+  refine (Adjunction.map_map_rightAdjointUniq_hom_app_comp_map_counit_comp_counit (𝔞)
+    (derivedTensorHomAdjunction _ M) (derivedTensorHomAdjunction _ ((𝔏).obj M)) _ _ _ N).trans ?_
   simp only [Iso.app_hom, Iso.app_inv, NatIso.ofComponents_hom_app, asIso_hom, Category.assoc]
 
 /-- The exchange of the transported unit of `Rg_! ⊣ Lg^*` with the projection map. -/

@@ -35,7 +35,9 @@ is an isomorphism (`AlgebraicGeometry.Etale.isIso_externalProductKunnethMap_of_f
 
 - `AlgebraicGeometry.Etale.externalProductKunnethMap_eq`: the Künneth map is the composite of the
   Künneth maps with one identity factor.
-- `AlgebraicGeometry.Etale.isIso_externalProductKunnethMap_of_finite`: the Künneth formula.
+- `AlgebraicGeometry.Etale.isIso_externalProductKunnethMap_of_finite`: the Künneth formula, and
+  `AlgebraicGeometry.Etale.isIso_kunnethMapOfSquares_pullbackMap` for the squares of a product map
+  over a base.
 
 ## Implementation details
 
@@ -383,6 +385,20 @@ noncomputable def kunnethMapOfSquares [UpperStarPreservesFlat A] {W P X₁ X₂ 
       ((-⊗ᴸ-(W)[A]).map (tensorBaseChangeCounitApp A h q₁ π₁ f₁ w₁ M₁)).app _ ≫
       ((-⊗ᴸ-(W)[A]).obj _).map (tensorBaseChangeCounitApp A h q₂ π₂ f₂ w₂ M₂))
 
+/-- The transpose along `Lh^* ⊣ Rh_*` of the Künneth map of squares is the composite of the
+monoidality of `Lh^*` and the maps `AlgebraicGeometry.Etale.tensorBaseChangeCounitApp`. -/
+lemma homEquiv_symm_kunnethMapOfSquares [UpperStarPreservesFlat A]
+    {W P X₁ X₂ Y₁ Y₂ : Scheme.{u}} (h : W ⟶ P) (q₁ : W ⟶ X₁) (q₂ : W ⟶ X₂) (π₁ : P ⟶ Y₁)
+    (π₂ : P ⟶ Y₂) (f₁ : X₁ ⟶ Y₁) (f₂ : X₂ ⟶ Y₂) (w₁ : h ≫ π₁ = q₁ ≫ f₁)
+    (w₂ : h ≫ π₂ = q₂ ≫ f₂) (M₁ : _root_.DerivedCategory (Sheaf X₁.smallEtaleTopology A))
+    (M₂ : _root_.DerivedCategory (Sheaf X₂.smallEtaleTopology A)) :
+    ((derivedUpperStarLowerStarAdjunction A h).homEquiv _ _).symm
+        (kunnethMapOfSquares A h q₁ q₂ π₁ π₂ f₁ f₂ w₁ w₂ M₁ M₂) =
+      ((leftDerivedUpperStarTensorComparison A h).app _).app _ ≫
+        ((-⊗ᴸ-(W)[A]).map (tensorBaseChangeCounitApp A h q₁ π₁ f₁ w₁ M₁)).app _ ≫
+        ((-⊗ᴸ-(W)[A]).obj _).map (tensorBaseChangeCounitApp A h q₂ π₂ f₂ w₂ M₂) := by
+  rw [kunnethMapOfSquares, Equiv.symm_apply_apply]
+
 /-- The Künneth map `Rf₁_* M₁ ⊠ Rf₂_* M₂ ⟶ R(f₁ × f₂)_* (M₁ ⊠ M₂)` for `f₁ : X₁ ⟶ Y₁`,
 `f₂ : X₂ ⟶ Y₂` and `Yᵢ` over `S` through `bᵢ`.
 
@@ -533,6 +549,28 @@ theorem isIso_externalProductKunnethMap_of_finite (Λ : Type (u + 1)) [CommRing 
   have := isIso_externalProductRightDerivedLowerStarSndMap_of_finite Λ (f₁ ≫ b₁) b₂ f₂ M₁ M₂
   rw [externalProductKunnethMap_eq]
   infer_instance
+
+/-- **Ordinary external Künneth** for the product map `pullback.map c₁ c₂ b₁ b₂ f₁ f₂ (𝟙 _)`:
+for `cᵢ = fᵢ ≫ bᵢ`, the Künneth map of its two squares
+`Lp₁^* Rf₁_* M₁ ⊗ᴸ Lp₂^* Rf₂_* M₂ ⟶ R(f₁ × f₂)_* (Lq₁^* M₁ ⊗ᴸ Lq₂^* M₂)` is an isomorphism. -/
+theorem isIso_kunnethMapOfSquares_pullbackMap (Λ : Type (u + 1)) [CommRing Λ] [Finite Λ]
+    {k : Type u} [Field k] [HasInvertibleExponent Λ (Spec (.of k))] {X₁ X₂ Y₁ Y₂ : Scheme.{u}}
+    (b₁ : Y₁ ⟶ Spec (.of k)) (b₂ : Y₂ ⟶ Spec (.of k)) (f₁ : X₁ ⟶ Y₁) (f₂ : X₂ ⟶ Y₂)
+    (c₁ : X₁ ⟶ Spec (.of k)) (c₂ : X₂ ⟶ Spec (.of k)) (h₁ : f₁ ≫ b₁ = c₁) (h₂ : f₂ ≫ b₂ = c₂)
+    [LocallyOfFiniteType b₁] [QuasiCompact b₁] [LocallyOfFiniteType b₂] [QuasiCompact b₂]
+    [LocallyOfFiniteType f₁] [QuasiCompact f₁] [LocallyOfFiniteType f₂] [QuasiCompact f₂]
+    (w₁ : pullback.map c₁ c₂ b₁ b₂ f₁ f₂ (𝟙 _) (by simp [h₁]) (by simp [h₂]) ≫
+      pullback.fst b₁ b₂ = pullback.fst c₁ c₂ ≫ f₁)
+    (w₂ : pullback.map c₁ c₂ b₁ b₂ f₁ f₂ (𝟙 _) (by simp [h₁]) (by simp [h₂]) ≫
+      pullback.snd b₁ b₂ = pullback.snd c₁ c₂ ≫ f₂)
+    (M₁ : _root_.DerivedCategory (Sheaf X₁.smallEtaleTopology (ModuleCat.{u + 1} Λ)))
+    (M₂ : _root_.DerivedCategory (Sheaf X₂.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+    IsIso (kunnethMapOfSquares (ModuleCat.{u + 1} Λ)
+      (pullback.map c₁ c₂ b₁ b₂ f₁ f₂ (𝟙 _) (by simp [h₁]) (by simp [h₂]))
+      (pullback.fst c₁ c₂) (pullback.snd c₁ c₂) (pullback.fst b₁ b₂) (pullback.snd b₁ b₂) f₁ f₂
+      w₁ w₂ M₁ M₂) := by
+  subst h₁ h₂
+  exact isIso_externalProductKunnethMap_of_finite Λ b₁ b₂ f₁ f₂ M₁ M₂
 
 end Etale
 
