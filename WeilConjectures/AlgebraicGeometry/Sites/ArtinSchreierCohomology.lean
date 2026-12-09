@@ -27,6 +27,9 @@ so `H¹(X_ét, ℤ/p) ≅ Γ(X, 𝒪)/℘Γ(X, 𝒪)`.
 
 ## Main statements
 
+- `AlgebraicGeometry.Scheme.nonempty_sheafHOne_constantZMod_addEquiv_of_charP`:
+  `H¹(U_ét, ℤ/p) ≅ Γ(U, 𝒪)/℘Γ(U, 𝒪)` for an affine scheme `U`
+  over an algebraically closed field of characteristic `p`.
 - `AlgebraicGeometry.Scheme.sheafH_constantZMod_of_isAffine_of_charP`: for an affine scheme `U`
   over an algebraically closed field of characteristic `p`, `H¹(U_ét, ℤ/p) ≅ Γ(U, 𝒪)/℘Γ(U, 𝒪)`
   and `Hᵠ(U_ét, ℤ/p) = 0` for `q > 1`.
@@ -95,6 +98,16 @@ noncomputable def sheafHOneConstantZModAddEquiv [IsAffine X] :
     ((QuotientAddGroup.quotientKerEquivOfSurjective _ (X.surjective_artinSchreierδ p hp)).symm.trans
       (QuotientAddGroup.quotientAddEquivOfEq (X.ker_artinSchreierδ p hp)))
 
+/-- **`H¹` of `ℤ/p` on an affine scheme over an algebraically closed field of characteristic
+`p`.** `H¹(U_ét, ℤ/p) ≅ Γ(U, 𝒪)/(φ - 1)Γ(U, 𝒪)` for the Frobenius `φ(a) = aᵖ`. -/
+theorem nonempty_sheafHOne_constantZMod_addEquiv_of_charP {k : Type u} [Field k] [IsAlgClosed k]
+    [CharP k p] (U : Scheme.{u}) [IsAffine U] (f : U ⟶ Spec (.of k)) :
+    ∃ hp : (p : Γ(U, ⊤)) = 0,
+      Nonempty (Sheaf.H (U.constantZMod p) 1 ≃+ Γ(U, ⊤) ⧸ (artinSchreierAddHom p hp).range) := by
+  have hp : (p : Γ(U, ⊤)) = 0 := by
+    rw [← map_natCast ((ΓSpecIso (.of k)).inv ≫ f.appTop).hom, CharP.cast_eq_zero, map_zero]
+  exact ⟨hp, ⟨U.sheafHOneConstantZModAddEquiv p hp⟩⟩
+
 /-- **`ℤ/p`-cohomology of an affine scheme over an algebraically closed field of
 characteristic `p`.**
 `H¹(U_ét, ℤ/p) ≅ Γ(U, 𝒪)/(φ - 1)Γ(U, 𝒪)` for the Frobenius `φ(a) = aᵖ`, and
@@ -104,9 +117,7 @@ theorem sheafH_constantZMod_of_isAffine_of_charP {k : Type u} [Field k] [IsAlgCl
     ∃ hp : (p : Γ(U, ⊤)) = 0,
       Nonempty (Sheaf.H (U.constantZMod p) 1 ≃+ Γ(U, ⊤) ⧸ (artinSchreierAddHom p hp).range) ∧
       ∀ q, 1 < q → Subsingleton (Sheaf.H (U.constantZMod p) q) := by
-  have hp : (p : Γ(U, ⊤)) = 0 := by
-    rw [← map_natCast ((ΓSpecIso (.of k)).inv ≫ f.appTop).hom, CharP.cast_eq_zero, map_zero]
-  exact ⟨hp, ⟨U.sheafHOneConstantZModAddEquiv p hp⟩,
-    fun q hq ↦ U.subsingleton_sheafH_constantZMod_of_isAffine p hp q hq⟩
+  obtain ⟨hp, he⟩ := U.nonempty_sheafHOne_constantZMod_addEquiv_of_charP p f
+  exact ⟨hp, he, fun q hq ↦ U.subsingleton_sheafH_constantZMod_of_isAffine p hp q hq⟩
 
 end AlgebraicGeometry.Scheme
