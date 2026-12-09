@@ -91,7 +91,8 @@ private theorem flat_pullback
         ((ihom.ev (Scheme.finiteEtaleTateLine X N A hA)).app
           (ordinaryFiniteConstant A X)) :=
   finiteTwistFlatEvaluation_pullback A N hN hA f hY
-      (positive_flat A N hN hA Y hY) (positive_flat A N hN hA X ((map_natCast f.appTop.hom N) ▸ hY.map f.appTop.hom))
+      (positive_flat A N hN hA Y hY)
+      (positive_flat A N hN hA X ((map_natCast f.appTop.hom N) ▸ hY.map f.appTop.hom))
 
 /-- The normalized finite-line evaluation commutes with derived inverse image in degree zero.
 (Stacks, Tags 03PK and 06YQ.) -/
