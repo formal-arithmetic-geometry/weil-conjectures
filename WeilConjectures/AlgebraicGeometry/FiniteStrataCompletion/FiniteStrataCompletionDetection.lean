@@ -459,8 +459,8 @@ private theorem module_tree_zero {T : Scheme.{u}} {t : T ⟶ W}
     have := hfqc
     apply CondensedRing.isZero_of_isZero_upperStar_of_isCompl
       (DerivedNakayama.integerRing l E) g f
-    · exact ⟨hd.symm, codisjoint_iff.mpr (by simpa only [Set.sup_eq_union,
-        Set.top_eq_univ] using (Set.union_comm _ _).trans hcov)⟩
+    · exact ⟨hd.symm, codisjoint_iff.mpr (by
+        simpa only [Set.top_eq_univ] using (Set.union_comm _ _).trans hcov)⟩
     · exact (ihr h.2).of_iso ((CondensedRing.upperStarComp _ g t).app M).symm
     · exact (ihl h.1).of_iso ((CondensedRing.upperStarComp _ f t).app M).symm
 
@@ -648,7 +648,7 @@ private theorem refinement_tree [CompactSpace W] [QuasiSeparatedSpace W]
         tree.AllLeaves (fun L branch ↦ Nonempty L →
           ∃ (a : Fin S.n) (t : L ⟶ S.domain a), t ≫ S.immersion a = branch) := by
     induction k using Nat.strong_induction_on with
-    | h k ih =>
+    | ind k ih =>
       intro v hv
       by_cases hl : leaf v
       · exact ⟨.tip _ (hcompact v) (hqs v) (himm v), fun hn ↦ hfactor v hl hn 0⟩

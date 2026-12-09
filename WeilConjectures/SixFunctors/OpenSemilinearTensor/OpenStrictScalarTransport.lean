@@ -50,7 +50,6 @@ attribute [local irreducible] WeilConjectures.scalarReductionExtension
 -- The two interfaces use the same finite rings and the same sequence-site data.
 attribute [local implicit_reducible] WeilConjectures.integralCoefficientCommRingSheaf
   WeilConjectures.integralCoefficientSheaf
-  CategoryTheory.sheafCompose
   WeilConjectures.SemilinearSections.systemRing
   WeilConjectures.SemilinearSections.ringPresheaf
   WeilConjectures.SemilinearSections.rings

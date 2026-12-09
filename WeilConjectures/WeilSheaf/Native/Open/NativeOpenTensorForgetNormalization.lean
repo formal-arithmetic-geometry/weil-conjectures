@@ -263,7 +263,7 @@ private theorem openTensor_exact_square_fac (e : E ⋙ FB ≅ FA ⋙ E')
     (DerivedCategory.Q.obj K))).1
   rw [Iso.inv_hom_id_app_assoc,
     Functor.mapDerivedCategoryCompIso_hom_app_factors_assoc]
-  all_goals rfl
+  rfl
 
 private theorem openTensor_exact_forget_unit
     (adj : E ⊣ R) (adj' : E' ⊣ R')

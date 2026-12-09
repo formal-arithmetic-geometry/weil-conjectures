@@ -46,7 +46,8 @@ theorem finite_and_finrank_dvd_of_forall_pow_card_pow_eq_self (K L : Type*) [Fie
     Finite L ∧ Module.finrank K L ∣ m := by
   have hfin : Finite L := by
     refine Set.finite_univ_iff.1 ((Polynomial.finite_setOfPred_isRoot
-      (FiniteField.X_pow_card_pow_sub_X_ne_zero L hm.ne' (Fintype.one_lt_card (α := K)))).subset
+      (Polynomial.X_pow_sub_X_ne_zero (R := L)
+        (Nat.one_lt_pow hm.ne' (Fintype.one_lt_card (α := K))))).subset
       fun a _ ↦ ?_)
     simp [Polynomial.IsRoot, h a]
   refine ⟨hfin, ?_⟩

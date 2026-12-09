@@ -423,7 +423,7 @@ private theorem roos_smul
   apply HomologicalComplex.homotopyCofiber.ext_from_X
     (towerTransitionEndomorphism (K := fun n ↦ C.obj (op n))
       (integralOperationsTowerStep C)) (i + 1) i rfl
-  all_goals try simp [HomologicalComplex.homotopyCofiber.mapArrowHom,
+  all_goals simp [HomologicalComplex.homotopyCofiber.mapArrowHom,
     HomologicalComplex.homotopyCofiber.desc_f,
     HomologicalComplex.homotopyCofiber.inrCompHomotopy_hom]
 

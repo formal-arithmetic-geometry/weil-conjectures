@@ -260,6 +260,9 @@ private def pointwise_change_iso
       j.hom.app X.right = _
   exact (Category.assoc _ _ _).trans (Category.assoc _ _ _)
 
+/-- `Set` is a structure since Mathlib v4.36; apply a set as a predicate, as before. -/
+private instance setCoeFun {α : Type*} : CoeFun (Set α) (fun _ ↦ α → Prop) := ⟨fun s a ↦ a ∈ s⟩
+
 private theorem counit_computes_of_resolving
     {C : Type u₁} [Category.{v₁} C] [Abelian C] [HasDerivedCategory.{w₁} C]
     {D : Type u₂} [Category.{v₂} D] [Abelian D] [HasDerivedCategory.{w₂} D]
@@ -272,8 +275,8 @@ private theorem counit_computes_of_resolving
       S P → S Q → QuasiIso q → QuasiIso ((E.mapHomologicalComplex (.up ℤ)).map q))
     (P : CochainComplex C ℤ) (hP : S P) : IsIso (r.epsilon.app P) := by
   let H := E.mapHomotopyCategory (.up ℤ) ⋙ DerivedCategory.Qh (C := D)
-  let Sc : Set (HomotopyCategory C (.up ℤ)) := fun X ↦
-    ∃ K : CochainComplex C ℤ, S K ∧ (HomotopyCategory.quotient C (.up ℤ)).obj K = X
+  let Sc : Set (HomotopyCategory C (.up ℤ)) :=
+    {X | ∃ K : CochainComplex C ℤ, K ∈ S ∧ (HomotopyCategory.quotient C (.up ℤ)).obj K = X}
   have hresc (X : HomotopyCategory C (.up ℤ)) :
       ∃ (X' : HomotopyCategory C (.up ℤ)) (s : X' ⟶ X),
         X' ∈ Sc ∧ HomotopyCategory.quasiIso C (.up ℤ) s := by
@@ -428,8 +431,8 @@ theorem powerSystem_acyclic_resolution (l : ℕ) [Fact l.Prime] (T : Scheme.{u})
       QuasiIso q ∧ (∀ (i : ℤ) (n : ℕ),
         Mono (l ^ (n + 1) • 𝟙 ((P.X i).obj (op n)))) ∧
       IsIso (r.model.epsilon.app P) := by
-  let S : Set (CochainComplex (Ab T) ℤ) := fun P ↦
-    ∀ (i : ℤ) (n : ℕ), Mono (l ^ (n + 1) • 𝟙 ((P.X i).obj (op n)))
+  let S : Set (CochainComplex (Ab T) ℤ) :=
+    {P | ∀ (i : ℤ) (n : ℕ), Mono (l ^ (n + 1) • 𝟙 ((P.X i).obj (op n)))}
   have hres (K : CochainComplex (Ab T) ℤ) :
       ∃ (P : CochainComplex (Ab T) ℤ) (q : P ⟶ K), S P ∧ QuasiIso q := by
     obtain ⟨P, q, hq, hP⟩ := torsionFree_resolution T K

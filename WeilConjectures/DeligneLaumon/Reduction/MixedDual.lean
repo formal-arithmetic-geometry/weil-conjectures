@@ -42,6 +42,7 @@ global finite filtration.
 universe u
 
 open CategoryTheory Limits
+open scoped Pointwise
 
 /- Through `Mathlib.AlgebraicGeometry.Group.Affine`, `Spec k₀` is also an object over itself via
 `specOverSpec`; prefer the identity structure `CategoryTheory.instOverClass`. -/

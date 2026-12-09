@@ -675,7 +675,7 @@ private theorem exactPullComparison_plus (A : Type (u + 1)) [CommRing A]
   change _ = _ ≫ _ ≫ (Functor.mapDerivedCategoryNatIso σ.symm).inv.app _ ≫ _
   rw [hs]
   dsimp only [geoP1Comparison, Functor.comp_obj, DerivedCategory.Plus.ι]
-  try simp only [← Functor.map_comp, Iso.inv_hom_id_app, CategoryTheory.Functor.map_id,
+  simp only [← Functor.map_comp, Iso.inv_hom_id_app, CategoryTheory.Functor.map_id,
     Category.comp_id]
   erw [CategoryTheory.Functor.map_id, Category.comp_id]
   rfl

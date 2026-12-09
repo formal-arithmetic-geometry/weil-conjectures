@@ -59,7 +59,7 @@ attribute [local semireducible] diagonalForget SpTowerClasses.lineModule
 section IntegralBoundaryCalculation
 
 attribute [local instance 3000] CategoryTheory.CategoryStruct.toQuiver
-attribute [local implicit_reducible] CategoryTheory.constantSheaf comparisonLowerStar
+attribute [local implicit_reducible] comparisonLowerStar
   Functor.sheafPushforwardContinuous Scheme.toProEt
 
 attribute [local irreducible] Ext.comp Ext.mk₀ Ext.mk₀CompMk₀

@@ -452,7 +452,7 @@ theorem specifiedHomScalarRational_tower (X : Scheme.{u})
     (by rw [homObj, scalarPair]; rfl) hleft h₃
   have hright := compHeq
     (by
-      try dsimp only [Functor.comp_obj]
+      dsimp only [Functor.comp_obj]
       rw [scalarObj, scalarObj, homObj]
       rfl)
     (by rw [scalarObj, homObj]; rfl)

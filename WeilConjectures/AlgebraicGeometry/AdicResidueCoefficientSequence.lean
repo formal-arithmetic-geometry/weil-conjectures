@@ -60,8 +60,8 @@ private theorem constant_exact (B : Type w) [CommRing B] :
   have : PreservesFiniteColimits (constantCoefficientModule T B) :=
     comp_preservesFiniteColimits _ _
   refine ⟨?_, inferInstance, inferInstance⟩
-  apply leftExactFunctor_le_additiveFunctor _ _
-  rw [leftExactFunctor_iff]
+  apply preservesFiniteLimits_le_additiveFunctor _ _
+  rw [ObjectProperty.preservesFiniteLimits_iff]
   infer_instance
 
 @[irreducible] private def constantRestrictionIso {B D : Type w} [CommRing B] [CommRing D]

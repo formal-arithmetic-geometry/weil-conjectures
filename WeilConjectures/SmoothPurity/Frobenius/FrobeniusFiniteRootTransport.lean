@@ -38,7 +38,7 @@ attribute [local irreducible] proEtaleRingModulePullback proEtaleRingModuleAdjun
   Padic
 attribute [local instance_reducible] PurCompactSupport.completed
 
-attribute [local implicit_reducible] constantSheaf sheafCompose Functor.sheafPushforwardContinuous
+attribute [local implicit_reducible] Functor.sheafPushforwardContinuous
   MorphismProperty.Over.pullback Scheme.instCategoryProEt
   proEtaleRingModuleDirectImage ModuleCat.restrictScalars ModuleCat.RestrictScalars.obj'
   SheafOfModules.changeOfRingsOfUniverses

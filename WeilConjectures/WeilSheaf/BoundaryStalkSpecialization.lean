@@ -77,7 +77,7 @@ lemma eq_overLift {Y T : Scheme.{u}} (V : Y.ProEt) {g : T ⟶ Y}
   apply pullback.hom_ext
   · simp [overLift]
   · simp [overLift, hw]
-    try rfl
+    rfl
 
 end AlgebraicGeometry.ProEtale
 

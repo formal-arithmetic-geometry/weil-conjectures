@@ -58,7 +58,7 @@ attribute [local implicit_reducible] isoSectionwiseModuleInverseImage
 section RestrictionProof
 
 attribute [local implicit_reducible] integralCoefficientCommRingSheaf integralCoefficientSheaf
-  sheafCompose PresheafOfModules.presheaf SheafOfModules.changeOfRingsPresheaf
+   PresheafOfModules.presheaf SheafOfModules.changeOfRingsPresheaf
   completedIntegralCommRingSheafUnrestricted ModuleCat.extendScalars ModuleCat.ExtendScalars.obj'
 
 private theorem reduction_section_restrict (W : Scheme.{u}) (n : ℕ)

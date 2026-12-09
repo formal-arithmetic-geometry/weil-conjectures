@@ -118,7 +118,7 @@ theorem Restriction.apply_restrict_frobeniusLift (R : Restriction j WU W) {V : T
   have h := hv ⟨_, hmem⟩
   simp only [MonoidHom.comp_apply, Subgroup.subtype_apply] at h
   rw [← mul_inv_cancel_left W.frobeniusLift (R.restrict WU.frobeniusLift), map_mul,
-    Module.End.mul_apply, h]
+    mul_apply_eq_comp, h]
 
 variable [SmoothOfRelativeDimension 1 (C ↘ Spec (.of K))] [j.IsOver (Spec (.of K))]
 

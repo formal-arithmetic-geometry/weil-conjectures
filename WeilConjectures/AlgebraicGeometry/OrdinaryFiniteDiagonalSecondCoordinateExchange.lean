@@ -24,7 +24,7 @@ attribute [local irreducible] Functor.leftDerivedFunctor Functor.rightDerivedFun
   AlgebraicGeometry.ProjectiveSpace
 
 attribute [local implicit_reducible] projectiveLineDiagonalProjection
-attribute [local implicit_reducible] constantComplex constantSheaf
+attribute [local implicit_reducible] constantComplex
   GrothendieckTopology.monoidalCategory_sheaf_of_essentiallySmall
 attribute [local implicit_reducible] sheafMonoidalCategory sheafBraidedCategory derivedTensorRight
 attribute [local instance 21000] sheafBraidedCategory

@@ -201,7 +201,7 @@ private theorem finite_unit_identity
         (finiteUnitComparison A X).symm
   have hi : i.hom = e.derivedUnit := by
     unfold i FiniteRealization.derivedUnit
-    try unfold Functor.compIsoApp
+    unfold Functor.compIsoApp
     rfl
   change i.inv ≫ e.F.mapDerivedCategory.map (𝟙 (unit R X)) ≫ e.derivedUnit = 𝟙 _
   rw [e.F.mapDerivedCategory.map_id, Category.id_comp, ← hi]

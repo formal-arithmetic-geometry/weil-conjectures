@@ -408,7 +408,7 @@ private theorem normalized_cube
       (R'.mapDerivedCategory.map (U.mapDerivedCategoryFactors.hom.app I)) ≫
     G'.rightDerivedFunctor.map (R'.mapDerivedCategoryFactors.hom.app
       ((U.mapHomologicalComplex (.up ℤ)).obj I)))).mp
-  try simp only [Category.assoc]
+  simp only [Category.assoc]
   have nh := dh.hom.naturality (R.mapDerivedCategoryFactors.hom.app I)
   dsimp only [Functor.comp_map] at nh
   -- Move the source restriction factor through the completed direct-image square.
@@ -421,7 +421,7 @@ private theorem normalized_cube
     fr, Functor.map_comp, Functor.map_comp, Functor.map_comp]
   erw [← reassoc_of% nh]
   have haI := congrArg Q.mapDerivedCategory.map (ha I)
-  try simp only [Functor.map_comp] at haI
+  simp only [Functor.map_comp] at haI
   erw [reassoc_of% haI]
   erw [reassoc_of% (hh ((R.mapHomologicalComplex (.up ℤ)).obj I))]
   have nb := db.hom.naturality (U.mapDerivedCategoryFactors.hom.app I)
@@ -432,7 +432,7 @@ private theorem normalized_cube
   erw [reassoc_of% heI]
   erw [← S'.mapDerivedCategory.map_comp_assoc]
   erw [hb ((U.mapHomologicalComplex (.up ℤ)).obj I)]
-  try simp only [Functor.map_comp, Category.assoc]
+  simp only [Functor.map_comp, Category.assoc]
   have fv := Functor.face_fac S Q V S' s
     ((F.mapHomologicalComplex (.up ℤ)).obj I)
   change ds.hom.app _ ≫ _ = _ at fv

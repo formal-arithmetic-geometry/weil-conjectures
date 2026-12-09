@@ -124,18 +124,18 @@ theorem exists_linearEquiv_coinvariants_of_dual {V V' : Type*} [AddCommGroup V] 
       Representation.Coinvariants (ρ.comp H.subtype) :=
     LinearEquiv.ofLinearMap (Q γ) (Q γ⁻¹)
       (LinearMap.ext fun n ↦ by
-        rw [LinearMap.comp_apply, ← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one,
-          Module.End.one_apply, LinearMap.id_apply])
+        rw [LinearMap.comp_apply, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one,
+          one_apply_eq_self, LinearMap.id_apply])
       (LinearMap.ext fun n ↦ by
-        rw [LinearMap.comp_apply, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-          Module.End.one_apply, LinearMap.id_apply])
+        rw [LinearMap.comp_apply, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+          one_apply_eq_self, LinearMap.id_apply])
   have hc (m : M.carrier) (n : Representation.Coinvariants (ρ.comp H.subtype)) :
       (a.trans d) (M.frobenius m) (T n) = (a.trans d) m n := by
     refine Representation.Coinvariants.induction_on n fun v ↦ ?_
     change toF (a _) (Q γ (Representation.Coinvariants.mk _ v)) =
       toF (a m) (Representation.Coinvariants.mk _ v)
     rw [Representation.toCoinvariants_mk, htoF, htoF, ha, hb, hdual,
-      ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+      ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   exact FrobeniusModule.exists_linearEquiv_dual_of_linearEquiv_dual M T (a.trans d) hc
 
 section Sheaf

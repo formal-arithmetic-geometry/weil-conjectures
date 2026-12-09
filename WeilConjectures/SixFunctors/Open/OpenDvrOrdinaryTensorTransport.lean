@@ -75,7 +75,7 @@ attribute [local irreducible] HasDerivedCategory.standard
 
 attribute [local implicit_reducible] SheafOfModules.unit PresheafOfModules.unit
   SheafOfModules.restrictScalars integralCoefficientSheaf integralCoefficientCommRingSheaf
-  CategoryTheory.sheafCompose completedAdicCommRing completedAdicCommPresheaf
+   completedAdicCommRing completedAdicCommPresheaf
   SheafOfModules.QuotientIsoTransport.transport completedAdicFiniteModule
   completedAdicFiniteCommRing completedAdicFiniteCommPresheaf completedAdicCommProjection
   completedAdicOrdinaryTower completedAdicModules_monoidal SheafOfModules.monoidalCategory

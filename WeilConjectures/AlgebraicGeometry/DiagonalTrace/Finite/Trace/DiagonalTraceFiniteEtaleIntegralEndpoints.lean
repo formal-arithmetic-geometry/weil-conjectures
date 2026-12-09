@@ -423,7 +423,7 @@ private theorem gluedShape_of {D : Type*} [Category D] [HasShift D ℤ]
 section IntegralBoundaryCalculation
 
 attribute [local instance 3000] CategoryTheory.CategoryStruct.toQuiver
-attribute [local implicit_reducible] CategoryTheory.constantSheaf comparisonLowerStar
+attribute [local implicit_reducible] comparisonLowerStar
   Functor.sheafPushforwardContinuous Scheme.toProEt
 
 private theorem moduleForget_apply (A : Type (u + 1)) [CommRing A]

@@ -423,7 +423,7 @@ private theorem integerModel_comparison
     rw [h]
     change spectralNorm ℚ_[l] F x ≤ 1 ↔ _
     rw [hn]
-    simpa only [NNReal.coe_one, coe_nnnorm] using
+    simpa only [NNReal.coe_one, coe_nnNorm] using
       (NNReal.coe_le_coe : (‖x.down‖₊ : ℝ) ≤ ((1 : NNReal) : ℝ) ↔ ‖x.down‖₊ ≤ 1)
   let A := ProEtale.latticeCoefficientIntegers l F
   let e : A ≃+* continuousIntegers l E :=

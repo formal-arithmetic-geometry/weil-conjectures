@@ -63,7 +63,7 @@ private lemma right_comp_inv_unit
     Functor.whiskerRight_app, Functor.whiskerLeft_app, Functor.associator_hom_app,
     Functor.associator_inv_app, comp_homotopy_inv, DerivedCategory.Qh.map_id,
     Category.id_comp, Category.comp_id]
-  all_goals erw [Category.id_comp]
+  erw [Category.id_comp]
 
 /-- The inverse proper direct-image compositor carries the unit to the two
 successive right-derived units and the inverse ordinary compositor. -/

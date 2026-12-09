@@ -205,7 +205,7 @@ theorem exteriorSections_support (F : Sheaf X.smallEtaleTopology C)
         pullback.snd f g ⁻¹ᵁ j.openComplement := by
     apply TopologicalSpace.Opens.ext
     simp [Scheme.Hom.coe_openComplement, supportedProductImmersion,
-      Scheme.Pullback.range_map, Set.compl_inter, Set.preimage_compl]
+      Scheme.Pullback.range_map, Set.preimage_compl]
   let S : Sieve V₀ :=
     { arrows := fun W _ ↦
         (∀ y : W.left, W.hom y ∈ pullback.fst f g ⁻¹ᵁ i.openComplement) ∨

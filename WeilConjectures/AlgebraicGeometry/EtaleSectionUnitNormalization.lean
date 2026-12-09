@@ -36,7 +36,7 @@ attribute [local instance 40000] Preadditive.preadditiveHasZeroMorphisms
 attribute [local instance 30000] Abelian.toPreadditive
 attribute [local instance 21000] sheafBraidedCategory
 attribute [local instance 20000] SymmetricCategory.toBraidedCategory
-attribute [local implicit_reducible] sheafMonoidalCategory sheafBraidedCategory constantSheaf
+attribute [local implicit_reducible] sheafMonoidalCategory sheafBraidedCategory
   GrothendieckTopology.monoidalCategory_sheaf_of_essentiallySmall
 attribute [local irreducible] Functor.leftDerivedFunctor Functor.rightDerivedFunctor upperStar
   derivedUpperStarLowerStarAdjunction
@@ -175,7 +175,7 @@ attribute [local instance 20000] SymmetricCategory.toBraidedCategory
 attribute [local instance 40000] Preadditive.preadditiveHasZeroMorphisms
 attribute [local instance 30000] Abelian.toPreadditive
 attribute [local instance 21000] sheafBraidedCategory
-attribute [local implicit_reducible] sheafMonoidalCategory sheafBraidedCategory constantSheaf
+attribute [local implicit_reducible] sheafMonoidalCategory sheafBraidedCategory
   GrothendieckTopology.monoidalCategory_sheaf_of_essentiallySmall
 attribute [local irreducible] Functor.leftDerivedFunctor Functor.rightDerivedFunctor upperStar
   singleFunctorCompLeftDerivedUpperStarIso singleFunctorObjUnitIso
