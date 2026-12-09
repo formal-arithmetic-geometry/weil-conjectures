@@ -49,8 +49,8 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).
 
 /-- **The integral smooth trace reduces to the finite smooth trace.** Let
 `Ψ : Dᵇc(-)⟦𝒪̲_E⟧ ⥤ D(-_ét, A)` be a change of coefficients to a finite ring `A`, with comparison
-`ψ : Rf_! ⋙ Ψ_Y ≅ Ψ_X ⋙ Rf_!`, and let the exceptional comparison `β : (f^! K)_A ⟶ f^!(K_A)` be
-its transpose under `Rf_! ⊣ f^!` (`hβ`). If `β` carries the scalar extension of the integral
+`ψ : Rf_! ⋙ Ψ_Y ≅ Ψ_X ⋙ Rf_!`, the exceptional comparison `(f^! K)_A ⟶ f^!(K_A)` being its
+transpose under `Rf_! ⊣ f^!`. If this comparison carries the scalar extension of the integral
 purity map `γ(K)` to the finite purity map `γ'`, the sources being identified by `v₀`, then
 `Ψ` carries the integral trace `ε_f ∘ Rf_!(γ(K))` to the finite smooth trace of `γ'`, read through
 `ψ` and `v₀`. -/
@@ -69,17 +69,15 @@ theorem map_trace_eq_smoothPurityTrace {A : Type (u + 1)} [CommRing A] [Finite A
       (Etale.rightDerivedUpperShriek A f.left).obj (ΨY.obj K))
     (v₀ : ΨX.obj ((twistedUpperStar ℓ E f d).obj K) ≅ (Etale.twistShift A X.left d).obj
       (L(Etale.upperStar (ModuleCat.{u + 1} A) f.left).obj (ΨY.obj K)))
-    (β : boundedConstructibleUpperShriek ℓ E.1 f ⋙ ΨX ⟶
-      ΨY ⋙ Etale.rightDerivedUpperShriek A f.left)
-    (hβ : mateEquiv (boundedConstructibleUpperShriekAdjunction ℓ E.1 f)
-      (Etale.rightDerivedUpperShriekAdjunction A f.left) (TwoSquare.mk _ _ _ _ ψ.inv) = β)
-    (hγ : ΨX.map (γ.hom.app K) ≫ β.app K = v₀.hom ≫ γ'.hom) :
+    (hγ : ΨX.map (γ.hom.app K) ≫
+        (mateEquiv (boundedConstructibleUpperShriekAdjunction ℓ E.1 f)
+          (Etale.rightDerivedUpperShriekAdjunction A f.left)
+          (TwoSquare.mk _ _ _ _ ψ.inv)).app K = v₀.hom ≫ γ'.hom) :
     ΨY.map ((boundedConstructibleLowerShriek ℓ E.1 f).map (γ.hom.app K) ≫
         (boundedConstructibleUpperShriekAdjunction ℓ E.1 f).counit.app K) =
       ψ.hom.app _ ≫ (Etale.rightDerivedLowerShriek (ModuleCat.{u + 1} A) f.left).map v₀.hom ≫
-        Etale.smoothPurityTrace A d f.left γ' := by
-  subst hβ
-  exact purityCoefficientChange_trace (boundedConstructibleUpperShriekAdjunction ℓ E.1 f)
+        Etale.smoothPurityTrace A d f.left γ' :=
+  purityCoefficientChange_trace (boundedConstructibleUpperShriekAdjunction ℓ E.1 f)
     (Etale.rightDerivedUpperShriekAdjunction A f.left) ψ γ K γ' v₀.hom hγ
 
 /-- **The integral smooth trace reduces modulo `ℓⁿ`.** For the reduction
@@ -111,9 +109,10 @@ theorem etaleReduction_map_trace (n : ℕ) [Etale.HasTateTwist (integersModPowCo
           f.left).map v₀.hom ≫
         Etale.smoothPurityTrace (integersModPowCoeff.{u} ℓ E.1 n) d f.left γ' :=
   have := HasCompactification.of_over f
-  map_trace_eq_smoothPurityTrace ℓ E f d (etaleReduction ℓ E.1 n X) (etaleReduction ℓ E.1 n Y)
-    (etaleReductionLowerShriekIsoOfCompactification ℓ E.1 n (compactificationOverField f)) γ K γ' v₀
+  purityCoefficientChange_trace_of_eq (boundedConstructibleUpperShriekAdjunction ℓ E.1 f)
+    (Etale.rightDerivedUpperShriekAdjunction _ f.left)
+    (etaleReductionLowerShriekIsoOfCompactification ℓ E.1 n (compactificationOverField f))
     (etaleReductionUpperShriekIso ℓ E.1 n f).hom (etaleReductionUpperShriekIso_hom ℓ E.1 n f).symm
-    hγ
+    γ K γ' v₀.hom hγ
 
 end AlgebraicGeometry.ProEtale.CondensedRing.PadicIntegersRingObj
