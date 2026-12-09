@@ -46,6 +46,9 @@ compactification.
 The local instance `proEtSmall` fixes the universe of the essential smallness of the small
 pro-étale site; without it, some instances of the imported files leave this universe
 undetermined.
+
+The direct image comparison `AlgebraicGeometry.ProEtale.etaleOriginDirectImagePlusIso` is the
+invertible direct-image mate `fixedComparisonDirectImageMateι`, transported by the realization.
 -/
 
 @[expose] public noncomputable section
@@ -81,8 +84,7 @@ def finiteCoefficientIntrinsicDerivedComparisonIso (A : Type u) [CommRing A] [Fi
 
 /-- On bounded below étale complexes, the étale derived direct image followed by the comparison
 to pro-étale constant coefficients is the comparison followed by the pro-étale constant derived
-direct image, for a quasi-compact quasi-separated morphism. This is the invertible direct-image
-mate `fixedComparisonDirectImageMateι`, transported by the realization. -/
+direct image, for a quasi-compact quasi-separated morphism. -/
 def etaleOriginDirectImagePlusIso (A : Type u) [CommRing A] [Finite A] {X Y : Scheme.{u}}
     (f : X ⟶ Y) [QuasiCompact f] [QuasiSeparated f] :
     DerivedCategory.Plus.ι ⋙

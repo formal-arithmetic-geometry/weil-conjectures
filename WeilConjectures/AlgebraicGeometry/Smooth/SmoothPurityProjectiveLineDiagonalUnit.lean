@@ -9,13 +9,13 @@ public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLin
 public import WeilConjectures.AlgebraicGeometry.Etale.Origin.EtaleOriginFiniteTorComparison
 public import WeilConjectures.AlgebraicGeometry.Etale.Origin.EtaleOriginPullbackComparison
 public import WeilConjectures.AlgebraicGeometry.Etale.Origin.EtaleOriginLineTensorComparison
-import WeilConjectures.AlgebraicGeometry.SpTowerP1.FiniteP1CoefficientExistence
-import WeilConjectures.AlgebraicGeometry.FiniteP1ArbitraryBaseIntegrals
-import WeilConjectures.AlgebraicGeometry.Finite.FiniteP1CoordinateKernel
-import WeilConjectures.AlgebraicGeometry.Finite.FiniteP1AdjunctionOfIntegrals
-import WeilConjectures.AlgebraicGeometry.Normalized.NormalizedTateLineComparison
-import WeilConjectures.EtaleCohomology.TateTwist.Normalized
-import WeilConjectures.EtaleCohomology.Purity.Smooth.AffineSpace
+public import WeilConjectures.AlgebraicGeometry.SpTowerP1.FiniteP1CoefficientExistence
+public import WeilConjectures.AlgebraicGeometry.FiniteP1ArbitraryBaseIntegrals
+public import WeilConjectures.AlgebraicGeometry.Finite.FiniteP1CoordinateKernel
+public import WeilConjectures.AlgebraicGeometry.Finite.FiniteP1AdjunctionOfIntegrals
+public import WeilConjectures.AlgebraicGeometry.Normalized.NormalizedTateLineComparison
+public import WeilConjectures.EtaleCohomology.TateTwist.Normalized
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.AffineSpace
 
 /-!
 # The diagonal unit of the projective line on towers
@@ -30,8 +30,8 @@ adjunctions up to automorphisms of level `n` compact support.
 
 ## Main statements
 
-* `AlgebraicGeometry.ProEtale.SpTowerCalculus.nonempty_levelAdjunction_projectiveLine`: the level
-  `n` adjunction.
+* `AlgebraicGeometry.ProEtale.SpTowerCalculus.levelAdjunctionProjectiveLine`: the level `n`
+  adjunction.
 * `AlgebraicGeometry.ProEtale.SpTowerCalculus.exists_diagonalUnit_levelAutomorphism_projectiveLine`:
   the tower diagonal unit relative to given level adjunctions.
 * `AlgebraicGeometry.ProEtale.SpTowerCalculus.exists_diagonalUnit_projectiveLine`: the diagonal
@@ -81,13 +81,13 @@ variable (S : Scheme.{u})
 
 /-- Level `n` compact support for the projective line is left adjoint to the level `n` twisted
 pullback on constructible complexes of finite Tor dimension. -/
-theorem nonempty_levelAdjunction_projectiveLine (k : Type u) [Field k] [NeZero (l : k)]
+def levelAdjunctionProjectiveLine (k : Type u) [Field k] [NeZero (l : k)]
     (b : SpTowerShriek.Base l E) [S.Over (Spec (.of k))] [IsSeparated (S ↘ Spec (.of k))]
     [LocallyOfFiniteType (S ↘ Spec (.of k))] [QuasiCompact (S ↘ Spec (.of k))]
     (hP : IsUnit (l : Γ(ℙ(Option (ULift.{u} (Fin 1)); S), ⊤)))
     (c : Chern l E ℙ(Option (ULift.{u} (Fin 1)); S)) (n : ℕ) :
-    Nonempty (projectiveLineLevelSupport l E S k b n ⊣
-      levelTwistedPullbackCtf l E (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) hP c n) := by
+    projectiveLineLevelSupport l E S k b n ⊣
+      levelTwistedPullbackCtf l E (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) hP c n := by
   let P := ℙ(Option (ULift.{u} (Fin 1)); S)
   let A := SpTowerShriek.R l E n
   let Λ := ULift.{u + 1, u} A
@@ -101,9 +101,11 @@ theorem nonempty_levelAdjunction_projectiveLine (k : Type u) [Field k] [NeZero (
   have hPN : IsUnit (N : Γ(P, ⊤)) := by simpa [N] using hP.pow (n + 1)
   have : HasInvertibleExponent Λ S := .of_hom (S ↘ Spec (.of k))
   have : HasInvertibleExponent Λ P := .of_hom (P ↘ S)
-  obtain ⟨t, d, hbc, hd⟩ := Etale.exists_arbitraryBaseFiniteP1Integrals N hN Λ hΛ
-  let adj := Etale.finiteP1AdjunctionOfIntegrals Λ N hN hΛ t d hbc S hS _
-    (Etale.finiteP1DiagonalClass_integral Λ N hΛ t d S hS (hd S hS))
+  have hInt := Etale.exists_arbitraryBaseFiniteP1Integrals N hN Λ hΛ
+  let t := hInt.choose
+  let d := hInt.choose_spec.choose
+  let adj := Etale.finiteP1AdjunctionOfIntegrals Λ N hN hΛ t d hInt.choose_spec.choose_spec.1 S hS _
+    (Etale.finiteP1DiagonalClass_integral Λ N hΛ t d S hS (hInt.choose_spec.choose_spec.2 S hS))
   let T := Scheme.finiteEtaleTateLine P N Λ hΛ
   let DP := Etale.DerivedCategory.constructibleFiniteTor (ModuleCat.{u + 1} Λ) P
   let DS := Etale.DerivedCategory.constructibleFiniteTor (ModuleCat.{u + 1} Λ) S
@@ -141,7 +143,7 @@ theorem nonempty_levelAdjunction_projectiveLine (k : Type u) [Field k] [NeZero (
   let := (levelTwist_exact l E hP c n).2.1
   let := (levelTwist_exact l E hP c n).2.2
   have := lineModule_evaluation_isFiniteLocallyFreeOfRank_one l E hP c n
-  obtain ⟨eT⟩ := nonempty_finiteCoefficientIntrinsicDerivedComparison_tensorIso P A T
+  let eT := finiteCoefficientIntrinsicDerivedComparisonTensorIso P A T
     (Etale.isLisseRankOneSheaf_finiteEtaleTateLine Λ N hN hΛ P hPN)
     ((SpTowerShriek.ev l E P n).obj (lineModule l E c))
     ((SpTowerP1.finiteP1CoefficientCoordinates l E n P hPN).line ≪≫
@@ -169,7 +171,7 @@ theorem nonempty_levelAdjunction_projectiveLine (k : Type u) [Field k] [NeZero (
     (JP.asEquivalence.invFunIdAssoc _).symm ≪≫ Functor.isoWhiskerLeft JP.asEquivalence.inverse βL
   let isoG : levelTwistedPullbackCtf l E (P ↘ S) hP c n ≅ JS.asEquivalence.inverse ⋙ Get ⋙ JP :=
     (JS.asEquivalence.invFunIdAssoc _).symm ≪≫ Functor.isoWhiskerLeft JS.asEquivalence.inverse βG
-  exact ⟨(adj₁.ofNatIsoLeft isoL.symm).ofNatIsoRight isoG.symm⟩
+  exact (adj₁.ofNatIsoLeft isoL.symm).ofNatIsoRight isoG.symm
 
 /-- The diagonal unit `η : M ⟶ G (Rq_{*,•} M)` of the projective line on constructible towers,
 relative to given level `n` adjunctions `adj n` between compact support and the twisted
@@ -237,11 +239,10 @@ theorem exists_diagonalUnit_projectiveLine (k : Type u) [Field k] [NeZero (l : k
                 M) =
           (adj.unit.app ⟨_, hM.1 n⟩).hom := by
   obtain ⟨η, hη⟩ := exists_diagonalUnit_levelAutomorphism_projectiveLine l E S k b o q hP c hc t
-    fun n ↦ (nonempty_levelAdjunction_projectiveLine l E S k b hP c n).some
+    fun n ↦ levelAdjunctionProjectiveLine l E S k b hP c n
   refine ⟨η, fun n ↦ ?_⟩
   obtain ⟨α, hα⟩ := hη n
-  refine ⟨(nonempty_levelAdjunction_projectiveLine l E S k b hP c n).some.ofNatIsoLeft α,
-    fun M hM ↦ ?_⟩
+  refine ⟨(levelAdjunctionProjectiveLine l E S k b hP c n).ofNatIsoLeft α, fun M hM ↦ ?_⟩
   rw [hα M hM]
   rfl
 
