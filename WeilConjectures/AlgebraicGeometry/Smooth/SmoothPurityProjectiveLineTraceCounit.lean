@@ -36,17 +36,21 @@ trace `Rq_{*,•} O_E(1)[2] ⟶ O_E` of `P` (`SpTowerClasses.Projective.trace`) 
 morphism of towers, and the counit is the inverse of the projection map
 `K ⊗ Rq_{*,•} O_E(1)[2] ⟶ Rq_{*,•} (q^* K ⊗ O_E(1)[2])` followed by the trace, as in the étale
 case (`AlgebraicGeometry.Etale.projectiveLineCounit`). This needs:
-* a `SpTowerClasses.Projective` structure for `o.geometry (P ↘ S)`: its coefficient, line and
-  positive pullbacks are only constructed for the geometries of
-  `SpTowerClasses.exists_tensorGeometry`, whose proof uses that the level direct image is the
-  identity on sections, which `SpTowerShriek.Geometry` does not record;
-* the invertibility of `b_q` on towers (the projective bundle formula), only proved through
-  `DiagonalTrace.Model`;
+* a `DiagonalTrace.Model` structure (the version of `SpTowerClasses.Projective` for a scheme
+  isomorphic to `ProjectiveLine S`) for `o.geometry (P ↘ S)`: its coefficient and positive
+  pullbacks are only constructed for the geometries of `SpTowerClasses.exists_tensorGeometry`,
+  whose proof uses that the level direct image is the identity on sections, which
+  `SpTowerShriek.Geometry` does not record;
+* the invertibility of `b_q` on towers (the projective bundle formula), only proved for
+  `E = ℚ_ℓ` (`DiagonalTrace.diagonalTrace_finite_splitting`); this uses that `c` is normalized;
 * the projection formula for `q` on bounded below towers and a level `n` formula for
   `SpTowerShriek.projection`;
-* the comparison of the level `n` trace with the étale trace
-  (`AlgebraicGeometry.Etale.projectiveLineLowerShriekTrace`) up to a unit, so that the level `n`
-  map is a counit.
+* the comparison of the level `n` map with the counit of `levelAdjunctionProjectiveLine`. That
+  counit is the transport along `finiteTorComparison` of the étale counit
+  `AlgebraicGeometry.Etale.SfDiagonalKernel.counit`, an inverse projection map followed by a
+  trace that is only known through its diagonal integrals. So the comparison needs the
+  compatibility of the étale and pro-étale projection maps with this transport, and the
+  computation `R^2q_* O(1) ≅ O` at level `n`, which shows that the two traces differ by a unit.
 -/
 
 @[expose] public noncomputable section
@@ -69,10 +73,10 @@ section ProjectiveLine
 variable (S : Scheme.{u})
 
 /-- The trace counit `ε : Rq_{*,•} (G K) ⟶ K` of the projective line on bounded below towers,
-relative to given level adjunctions: for every level `n` and every adjunction between level `n`
-compact support and the level `n` twisted pullback, the level `n` of `ε_K` is the counit of this
-adjunction precomposed with an automorphism of the level `n` twisted pullback, at every `K` whose
-evaluation at level `n` is constructible of finite Tor dimension. -/
+relative to given level `n` adjunctions `adj n` between compact support and the twisted pullback:
+at every level `n` there is an automorphism `θ` of the level `n` twisted pullback such that the
+level `n` of `ε_K` is the counit of `adj n` precomposed with `θ`, at every `K` whose evaluation
+at level `n` is constructible of finite Tor dimension. -/
 theorem exists_traceCounit_levelAutomorphism_projectiveLine (k : Type u) [Field k]
     [NeZero (l : k)]
     (b : SpTowerShriek.Base l E) (o : SpTowerShriek.Operations l E b)
