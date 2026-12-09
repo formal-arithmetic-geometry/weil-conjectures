@@ -680,7 +680,7 @@ theorem l2Weight_eq_of_isReal (ι : PadicAlgCl l →+* ℂ) {V : Scheme.{u}}
       (compactlySupportedCohomologyEquivOfIso ((lowerStarIdIso k₀ l V).app T).symm 2)
       (isPureOfWeightOver_compactlySupportedCohomology_directImage_two (𝟙 V) T ι hTl hTp)
   have hD : ((T.compactlySupportedCohomology 2).localPolynomial.map ι) ≠ 0 := fun h0 ↦ by
-    have := congrArg (Polynomial.coeff · 0) h0
+    have := congr(($h0).coeff 0)
     simp [FrobeniusModule.coeff_zero_localPolynomial] at this
   have hroots : ∀ z : ℂ, ((T.compactlySupportedCohomology 2).localPolynomial.map ι).eval z = 0 →
       ‖z‖₊ ≤ R.toNNReal := fun z hz ↦ by
