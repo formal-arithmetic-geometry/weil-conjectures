@@ -15154,6 +15154,7 @@ public import WeilConjectures.CategoryTheory.DerivedCategory.StandardQuotientsPe
 public import WeilConjectures.CategoryTheory.DerivedCategory.StrictSquareArrowUniversal
 public import WeilConjectures.CategoryTheory.DerivedCategory.Telescope
 public import WeilConjectures.CategoryTheory.DerivedCategory.TelescopeFlat
+public import WeilConjectures.CategoryTheory.DerivedCategory.TensorRightSingleFlat
 public import WeilConjectures.CategoryTheory.DerivedCategory.TorAmplitude
 public import WeilConjectures.CategoryTheory.DerivedCategory.TorAmplitudeGE
 public import WeilConjectures.CategoryTheory.DerivedCategory.TorAmplitudeGEInt
