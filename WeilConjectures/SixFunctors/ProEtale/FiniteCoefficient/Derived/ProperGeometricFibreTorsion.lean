@@ -1,0 +1,99 @@
+/-
+Copyright (c) 2026 Claude. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Claude
+-/
+module
+
+public import WeilConjectures.AlgebraicGeometry.ComparisonReflectsTorsion
+public import WeilConjectures.Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
+public import WeilConjectures.SixFunctors.Etale.BaseChangeTheorems.Proper
+public import WeilConjectures.SixFunctors.Etale.Derived.DirectImageVanishingTorsion
+public import WeilConjectures.SixFunctors.ProEtale.BaseChange.TorsionSmoothBaseChange
+public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ProperGeometricFibre
+
+/-!
+# Pro-étale proper base change and geometric fibres with torsion coefficients
+
+Let `Λ` be a commutative ring and `K ∈ D⁺_class(X_proét, Λ)` a bounded below classical complex
+(`K ≅ ν_X^* L` with `L ∈ D⁺(X_ét, Λ)`) whose cohomology sheaves are torsion as abelian sheaves.
+For a proper morphism `f`, the pro-étale base change map `Lg^* Rf_* K ⟶ Rf'_* Lg'^* K` is an
+isomorphism: the cohomology sheaves of `L` are torsion, since `ν^*` is exact and reflects local
+torsion (`AlgebraicGeometry.ProEtale.comparisonUpperStar_reflects_local_torsion`), so étale proper
+base change applies to `L`. Consequently the derived geometric stalk of `Rf_* K` at a geometric
+point `ȳ` is the pro-étale cohomology of the geometric fibre.
+
+## Main statements
+
+- `AlgebraicGeometry.ProEtale.isIso_derivedBaseChangeMap_app_of_isProper_of_isTorsion`: pro-étale
+  proper base change for classical complexes with torsion cohomology.
+- `AlgebraicGeometry.ProEtale.derivedGeometricStalkRightDerivedLowerStarIsoOfIsProperOfIsTorsion`:
+  `(Rf_* K)_ȳ ≅ RΓ(X_ȳ, K|_{X_ȳ})`.
+-/
+
+@[expose] public section
+
+universe u
+
+open CategoryTheory Limits
+
+open scoped CategoryTheory.Functor
+
+namespace AlgebraicGeometry.ProEtale
+
+open Scheme
+
+variable (Λ : Type (u + 1)) [CommRing Λ]
+
+/-- **Pro-étale proper base change** for a commutative ring `Λ`: for a cartesian square with `f`
+proper and a bounded below classical complex `K` of pro-étale sheaves of `Λ`-modules on `X` whose
+cohomology sheaves are torsion as abelian sheaves, the base change map
+`Lg^* Rf_* K ⟶ Rf'_* Lg'^* K` is an isomorphism. -/
+theorem isIso_derivedBaseChangeMap_app_of_isProper_of_isTorsion
+    {X' X Y' Y : Scheme.{u}} {g' : X' ⟶ X} {f' : X' ⟶ Y'} {f : X ⟶ Y} {g : Y' ⟶ Y}
+    [IsProper f] (sq : IsPullback g' f' f g)
+    (K : _root_.DerivedCategory (Sheaf (Scheme.ProEt.topology X) (ModuleCat.{u + 1} Λ)))
+    (hK : DerivedCategory.plusEtaleOrigin (ModuleCat.{u + 1} Λ) X K)
+    (hKt : ∀ n : ℤ, ((sheafCompose (Scheme.ProEt.topology X)
+      (forget₂ (ModuleCat.{u + 1} Λ) AddCommGrpCat.{u + 1})).obj
+        ((_root_.DerivedCategory.homologyFunctor _ n).obj K)).IsTorsion) :
+    IsIso ((ProEtale.derivedBaseChangeMap (ModuleCat.{u + 1} Λ) sq.toCommSq).app K) := by
+  obtain ⟨K', hK', ⟨eK⟩⟩ := hK
+  let L : _root_.DerivedCategory.Plus (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)) :=
+    ⟨K', hK'⟩
+  have hL : Etale.DerivedCategory.Plus.moduleTorsionHomology Λ X L := fun n ↦ by
+    apply comparisonUpperStar_reflects_local_torsion
+    refine Sheaf.IsTorsion.of_iso ((sheafCompose _ (forget₂ _ _)).mapIso
+      ((_root_.DerivedCategory.homologyFunctor _ n).mapIso eK.symm ≪≫
+        (((comparisonUpperStar (ModuleCat.{u + 1} Λ) X).mapDerivedCategoryHomologyFunctorIso
+          n).app K').symm)) (hKt n)
+  have := Etale.isIso_baseChange_of_isProper_of_torsionHomology Λ sq L hL
+  refine isIso_derivedBaseChangeMap_app_of_isIso_baseChange_app Λ sq L ?_ K eK
+  rwa [Etale.baseChange_eq_derivedBaseChangeMapPlus]
+
+/-- **Cohomology of geometric fibres**: let `f : X ⟶ S` be proper, `ȳ : Spec Ω ⟶ S` a geometric
+point (`Ω` separably closed) with geometric fibre `X_ȳ = X ×_S Spec Ω`, and let
+`K ∈ D⁺_class(X_proét, Λ)` have torsion cohomology sheaves. Then the derived geometric stalk of
+`Rf_* K` at `ȳ` is the pro-étale cohomology of the fibre:
+`(Rf_* K)_ȳ = RΓ(Spec Ω, Lȳ^* Rf_* K) ≅ RΓ(X_ȳ, K|_{X_ȳ})`. -/
+noncomputable def derivedGeometricStalkRightDerivedLowerStarIsoOfIsProperOfIsTorsion
+    {X S : Scheme.{u}} (f : X ⟶ S) [IsProper f] {Ω : Type u} [Field Ω] [IsSepClosed Ω]
+    (y : Spec (.of Ω) ⟶ S)
+    (K : _root_.DerivedCategory (Sheaf (Scheme.ProEt.topology X) (ModuleCat.{u + 1} Λ)))
+    (hK : DerivedCategory.plusEtaleOrigin (ModuleCat.{u + 1} Λ) X K)
+    (hKt : ∀ n : ℤ, ((sheafCompose (Scheme.ProEt.topology X)
+      (forget₂ (ModuleCat.{u + 1} Λ) AddCommGrpCat.{u + 1})).obj
+        ((_root_.DerivedCategory.homologyFunctor _ n).obj K)).IsTorsion) :
+    (derivedGeometricStalk (ModuleCat.{u + 1} Λ) y).obj
+        (R(ProEtale.lowerStar (ModuleCat.{u + 1} Λ) f).obj K) ≅
+      (rightDerivedGlobalSections (ModuleCat.{u + 1} Λ) (pullback f y)).obj
+        (L(ProEtale.upperStar (ModuleCat.{u + 1} Λ) (pullback.fst f y)).obj K) :=
+  haveI := isIso_derivedBaseChangeMap_app_of_isProper_of_isTorsion Λ
+    (IsPullback.of_hasPullback f y) K hK hKt
+  (rightDerivedGlobalSections (ModuleCat.{u + 1} Λ) (Spec (.of Ω))).mapIso
+      (asIso ((ProEtale.derivedBaseChangeMap (ModuleCat.{u + 1} Λ)
+        (IsPullback.of_hasPullback f y).toCommSq).app K)) ≪≫
+    (rightDerivedLowerStarCompRightDerivedGlobalSectionsIso (ModuleCat.{u + 1} Λ)
+      (pullback.snd f y)).app _
+
+end AlgebraicGeometry.ProEtale
