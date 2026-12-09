@@ -71,11 +71,17 @@ the class of the diagonal of `P ×_S P` are single morphisms of towers.
   (`SpTowerClasses.Diagonal`), base change for the square `P ×_S P ⟶ P`, and their level `n`
   formulas.
 
-None of these tower ingredients exists yet for an arbitrary `(b, o)`: there is no
-`SpTowerClasses.Projective` or `SpTowerClasses.Diagonal` built from `o`, no proof that `b_q` is
-invertible, no projection formula on towers over a general field (`Laws.projection_iso` is
-stated over finite fields), and no level `n` formula comparing these maps with the étale trace
-and diagonal class.
+None of these tower ingredients exists yet for an arbitrary `(b, o)`. The tower trace
+(`SpTowerClasses.Projective.trace`) needs `CoefficientPullback`, `LinePullback` and
+`PositivePullback` data for `o.geometry (P ↘ S)`, but these are only constructed for the
+specific geometries of `SpTowerClasses.exists_tensorGeometry`, whose proof uses that the level
+direct image is the identity on sections (`exists_sectionGeometry`). `SpTowerShriek.Geometry`
+does not record this, and it does not seem to follow from its fields: twisting both
+`levelPushUnderlying` and `moduleUnderlying` by `-1` appears to respect all of them. The
+invertibility of `b_q` is only proved through `DiagonalTrace.Model`. There is no projection
+formula on towers over a general field (`Laws.projection_iso` is stated over finite fields),
+no level `n` formula for `SpTowerShriek.projection`, and no comparison of the level `n` trace
+and diagonal class with the étale ones of `Etale.exists_projectiveLineAdjunction`.
 
 The functors on constructible complexes are built with `ObjectProperty.lift`: level `n` compact
 support preserves them by `spFiniteConstructibleTor_reductionCompactSupport_of_isProper`, and the
@@ -255,16 +261,12 @@ def projectiveLineLevelSupport (k : Type u) [Field k] [NeZero (l : k)]
       SpTowerShriek.finiteF l E b (projectiveLineCompactification S) n)
     fun M ↦ spFiniteConstructibleTor_finiteF_projectiveLine l E S k b n M.property
 
-/-- **The trace counit of the projective line on towers.** Let `S` be a separated scheme of
-finite type over a field `k` in which `ℓ` is invertible, `q : P ⟶ S` the projective line over
-`S` and `G = q^*(-)(1)[2]` the twisted pullback for normalized Chern data on `P`. There is a
-natural transformation `ε : Rq_{*,•} (G K) ⟶ K` on bounded below towers such that, at every
-level `n`, `ε` is the counit of an adjunction between level `n` compact support and the level `n`
-twisted pullback on constructible complexes of finite Tor dimension: for every `K` whose level
-`n` is such a complex, the level `n` of `ε_K` is the counit at the level `n` of `K`. -/
+/-- The trace counit `ε : Rq_{*,•} (G K) ⟶ K` of the projective line on bounded below towers:
+at every level `n` whose evaluation of `K` is constructible of finite Tor dimension, the level
+`n` of `ε_K` is the counit of an adjunction between level `n` compact support and the level `n`
+twisted pullback. -/
 theorem exists_traceCounit_projectiveLine (k : Type u) [Field k] [NeZero (l : k)]
     (b : SpTowerShriek.Base l E) (o : SpTowerShriek.Operations l E b)
-    (x : SpTowerShriek.OpenExchange l E b o) (hL : SpTowerShriek.Laws l E b o x)
     (q : Coordinates l E b) [S.Over (Spec (.of k))] [IsSeparated (S ↘ Spec (.of k))]
     [LocallyOfFiniteType (S ↘ Spec (.of k))] [QuasiCompact (S ↘ Spec (.of k))]
     (hP : IsUnit (l : Γ(ℙ(Option (ULift.{u} (Fin 1)); S), ⊤)))
@@ -288,15 +290,11 @@ theorem exists_traceCounit_projectiveLine (k : Type u) [Field k] [NeZero (l : k)
               (adj.counit.app ⟨_, hKn⟩).hom := by
   sorry
 
-/-- **The diagonal unit of the projective line on towers.** Let `S` be a separated scheme of
-finite type over a field `k` in which `ℓ` is invertible, `q : P ⟶ S` the projective line over
-`S` and `G = q^*(-)(1)[2]` the twisted pullback for normalized Chern data on `P`. There is a
-natural transformation `η : M ⟶ G (Rq_{*,•} M)` on constructible towers such that, at every
-level `n`, `η` is the unit of an adjunction between level `n` compact support and the level `n`
-twisted pullback on constructible complexes of finite Tor dimension. -/
+/-- The diagonal unit `η : M ⟶ G (Rq_{*,•} M)` of the projective line on constructible towers:
+at every level `n`, the level `n` of `η_M` is the unit of an adjunction between level `n`
+compact support and the level `n` twisted pullback. -/
 theorem exists_diagonalUnit_projectiveLine (k : Type u) [Field k] [NeZero (l : k)]
     (b : SpTowerShriek.Base l E) (o : SpTowerShriek.Operations l E b)
-    (x : SpTowerShriek.OpenExchange l E b o) (hL : SpTowerShriek.Laws l E b o x)
     (q : Coordinates l E b) [S.Over (Spec (.of k))] [IsSeparated (S ↘ Spec (.of k))]
     [LocallyOfFiniteType (S ↘ Spec (.of k))] [QuasiCompact (S ↘ Spec (.of k))]
     (hP : IsUnit (l : Γ(ℙ(Option (ULift.{u} (Fin 1)); S), ⊤)))

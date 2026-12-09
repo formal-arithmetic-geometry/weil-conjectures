@@ -874,8 +874,8 @@ theorem exists_unit_counit_projectiveLine (k : Type u) [Field k] [NeZero (l : k)
   have hP : IsUnit (l : Γ(P, ⊤)) := by
     simpa only [map_natCast] using hS.map (P ↘ S).appTop.hom
   obtain ⟨c, hc, -, ⟨t⟩⟩ := SpTowerClasses.exists_chern_twisting l E P hP
-  obtain ⟨ε, hε⟩ := exists_traceCounit_projectiveLine l E S k b o x hL q hP c hc t
-  obtain ⟨η, hη⟩ := exists_diagonalUnit_projectiveLine l E S k b o x hL q hP c hc t
+  obtain ⟨ε, hε⟩ := exists_traceCounit_projectiveLine l E S k b o q hP c hc t
+  obtain ⟨η, hη⟩ := exists_diagonalUnit_projectiveLine l E S k b o q hP c hc t
   have hG (K : spDerivedCoefficientTowers l E S (q.abelian S))
       (hK : spConstructibleTorTowers l E S (q.abelian S) K) :=
     spConstructibleTorTowers_twistedPullback l E b o q (P ↘ S) hP t hK
