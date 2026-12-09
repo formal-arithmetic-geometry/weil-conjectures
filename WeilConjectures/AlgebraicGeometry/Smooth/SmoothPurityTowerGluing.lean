@@ -24,7 +24,9 @@ public import WeilConjectures.Compactification.ProjectiveSpace
 public import WeilConjectures.AlgebraicGeometry.SpTowerCalculus.CoefficientTowerEtaleExtension
 public import WeilConjectures.AlgebraicGeometry.SpTowerCalculus.CoefficientTowerEtaleCompactSupportIso
 public import WeilConjectures.AlgebraicGeometry.SpTowerCalculus.CoefficientTowerOrigin
+public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityTowerTwist
 import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityTowerLevelExtension
+import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Class.TowerClassTwistingExistence
 
 /-!
 # Gluing representing pairs for compact support on constructible towers
@@ -110,12 +112,14 @@ For a quasi-compact open immersion `j` this applies to `j_! ⊣ j^*`
   unit `η` and a counit `ε` whose triangle composites are invertible give representing pairs
   (`HasRepresentingPair.of_isIso_comp`): if `α = G ε ∘ η_G` and `β = ε_F ∘ F η` are invertible,
   then `β ↦ ε ∘ F β` has inverse `γ ↦ G (β⁻¹ ≫ γ) ∘ η` up to `α`. Invertibility is checked level
-  by level (`spDerivedCoefficientEvaluation_isIso_iff`). The input that remains open is
-  `exists_unit_counit_projectiveLine`, which is only used over affine bases:
-  `G = q^*(-)(1)[2]`, with `ε` the trace and `η` built from the diagonal class of `ℙ¹_S`. The
-  intended construction: since the Kummer sequence is exact in towers, the trace of `ℙ¹_S` and
-  the diagonal class are single morphisms of towers, and at each level `η` and `ε` should be the
-  unit and counit of the finite adjunction `Rq_* ⊣ q^*(-)(1)[2]`
+  by level (`spDerivedCoefficientEvaluation_isIso_iff`). In
+  `exists_unit_counit_projectiveLine`, which is only used over affine bases, `G` is the twisted
+  pullback `q^*(-)(1)[2]` (`twistedPullback`) for a Tate twist on `ℙ¹_S`, which exists since
+  `ℙ¹_S` is noetherian and `ℓ` is invertible on it (`SpTowerClasses.exists_chern_twisting`). What
+  remains open is the unit and counit for this `G`, with `ε` the trace and `η` built from the
+  diagonal class of `ℙ¹_S`. The intended construction: since the Kummer sequence is exact in
+  towers, the trace of `ℙ¹_S` and the diagonal class are single morphisms of towers, and at each
+  level `η` and `ε` should be the unit and counit of the finite adjunction `Rq_* ⊣ q^*(-)(1)[2]`
   (`Etale.exists_projectiveLineAdjunction`), so that the triangle composites are identities at
   each level. This identification is not yet proved.
 
@@ -856,7 +860,20 @@ theorem exists_unit_counit_projectiveLine (k : Type u) [Field k] [NeZero (l : k)
               Compactification (𝟙 _ ≫ ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S))).map
                 (η.app ⟨M, hM⟩) ≫
             ε.app ⟨_, boundedBelowTowers_compactSupport l E b o x hL q _ hM⟩)) := by
-  sorry
+  let P := ℙ(Option (ULift.{u} (Fin 1)); S)
+  have : IsNoetherian S := isNoetherian_of_locallyOfFiniteType (S ↘ Spec (.of k))
+  have : IsNoetherian P := isNoetherian_of_locallyOfFiniteType (P ↘ S)
+  have hS : IsUnit (l : Γ(S, ⊤)) := by
+    simpa only [map_natCast] using (isUnit_iff_ne_zero.2 (NeZero.ne (l : k))).map
+      ((S ↘ Spec (.of k)).appTop.hom.comp (Scheme.ΓSpecIso (.of k)).inv.hom)
+  have hP : IsUnit (l : Γ(P, ⊤)) := by
+    simpa only [map_natCast] using hS.map (P ↘ S).appTop.hom
+  obtain ⟨c, -, -, ⟨t⟩⟩ := SpTowerClasses.exists_chern_twisting l E P hP
+  refine ⟨twistedPullback l E b o q (P ↘ S) t, ?_, ?_,
+    fun _ hK ↦ spConstructibleTorTowers_twistedPullback l E b o q _ hP t hK, ?_⟩
+  -- The trace counit and the diagonal unit for `q^*(-)(1)[2]` on towers, and their level-wise
+  -- identification with `Etale.exists_projectiveLineAdjunction`, are not yet constructed.
+  all_goals sorry
 
 /-- Representing pairs on two quasi-compact open subschemes of a quasi-separated scheme glue to
 a representing pair on their union. -/

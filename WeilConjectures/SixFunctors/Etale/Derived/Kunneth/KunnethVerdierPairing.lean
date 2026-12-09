@@ -51,7 +51,7 @@ variable {Λ : Type (u + 1)} [CommRing Λ] [Finite Λ] {k : Type u} [Field k]
 
 /-- `externalProductMapIso_derivedHomUnitIso_hom`, as an equality of morphisms with a fixed
 spelling of the target. -/
-private lemma externalProductMapIso_derivedHomUnitIso_heq [HasCompactification b]
+lemma externalProductMapIso_derivedHomUnitIso_heq [HasCompactification b]
     (M : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)))
     (N : DerivedCategory (Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
     HEq (externalProductMapIso (ModuleCat.{u + 1} Λ) a b
@@ -62,7 +62,7 @@ private lemma externalProductMapIso_derivedHomUnitIso_heq [HasCompactification b
     ((verdierDual Λ b).obj (op N)))
 
 /-- `derivedHom_map_externalProductUnitLeftIso_hom`, as a heterogeneous equality. -/
-private lemma derivedHom_map_externalProductUnitLeftIso_heq [HasCompactification b]
+lemma derivedHom_map_externalProductUnitLeftIso_heq [HasCompactification b]
     (M : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)))
     (N : DerivedCategory (Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
     HEq ((((RHom(pullback a b)[ModuleCat.{u + 1} Λ]).mapIso
@@ -82,7 +82,7 @@ variable [HasInvertibleExponent Λ (Spec (.of k))] [LocallyOfFiniteType a] [Quas
   [HasCompactification b] [QuasiCompact b] [HasCompactification (pullback.fst a b)]
 
 /-- `RHom(1, α⁻¹)` is `ihom` applied to `α⁻¹`. -/
-private lemma derivedHom_obj_mapIso_heq
+lemma derivedHom_obj_mapIso_rightDerivedUpperShriekPullbackFstIso_heq
     (M : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)))
     (N : DerivedCategory (Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
     HEq (((RHom(pullback a b)[ModuleCat.{u + 1} Λ]).obj
@@ -98,7 +98,7 @@ variable [IsSeparated a] [IsSeparated b] [LocallyOfFiniteType b]
 
 omit [HasCompactification (pullback.fst a b)] in
 /-- The external Hom isomorphism of `κ` is the external internal-hom map. -/
-private lemma externalHomIso_heq
+lemma externalHomIso_heq
     {M : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
     {N : DerivedCategory (Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
     (hM : constructibleFiniteTor (ModuleCat.{u + 1} Λ) X M)
@@ -111,7 +111,7 @@ private lemma externalHomIso_heq
     (constructibleFiniteTor_dualizingComplex Λ (𝟙 _) b (constructibleFiniteTor_unit Λ))).hom
 
 /-- The Künneth–Verdier isomorphism, as the composite of its four factors. -/
-private lemma kunnethVerdierIso_hom_eq
+lemma kunnethVerdierIso_hom_eq
     {M : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
     {N : DerivedCategory (Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
     (hM : constructibleFiniteTor (ModuleCat.{u + 1} Λ) X M)
@@ -183,7 +183,8 @@ theorem whiskerLeft_kunnethVerdierIso_inv_comp_pairing
       (rightDerivedUpperShriekPullbackFstIso Λ a b M).symm).hom
     (kunnethVerdierIso_hom_eq a b hM hN) (externalProductMapIso_derivedHomUnitIso_heq a b M N)
     (externalHomIso_heq a b hM hN)
-    (derivedHom_map_externalProductUnitLeftIso_heq a b M N) (derivedHom_obj_mapIso_heq a b M N)
+    (derivedHom_map_externalProductUnitLeftIso_heq a b M N)
+    (derivedHom_obj_mapIso_rightDerivedUpperShriekPullbackFstIso_heq a b M N)
 
 /-- **The Künneth–Verdier isomorphism is the transpose of the Künneth–Verdier pairing**:
 `Lp₂^* N ⊗ κ` followed by the evaluation of `RHom(Lp₂^* N, Rp₁^! M)` is the pairing
