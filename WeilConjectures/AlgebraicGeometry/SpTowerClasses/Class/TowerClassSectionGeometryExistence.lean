@@ -474,6 +474,7 @@ theorem exists_sectionGeometry {X Y : Scheme.{u}} (f : X ⟶ Y) :
     ordinaryPushEvaluation := O.ordinaryPushEvaluation
     ordinaryPushEvaluation_eq := fun _ ↦ HEq.rfl
     levelAdjunction_eq := fun n ↦ heq_of_eq (hpackage n)
+    levelPush_sections := fun _ _ _ _ ↦ HEq.rfl
     pushEvaluation := G.pushEvaluation
     pushEvaluation_eq := fun _ ↦ HEq.rfl
     tensorPullback := G.tensorPullback

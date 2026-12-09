@@ -85,6 +85,63 @@ namespace AlgebraicGeometry.ProEtale.SpTowerClasses
 variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
   [Algebra (Padic l) E] [FiniteDimensional (Padic l) E]
 
+/-- For a given geometry, finite free-rank-one pullback maps of the coefficient unit commute
+with the actual quotient transitions. -/
+theorem exists_unitLevelCoordinates_of_geometry {b : SpTowerShriek.Base l E}
+    {X Y : Scheme.{u}} {f : X ⟶ Y} (g : SpTowerShriek.Geometry l E b f) :
+    ∃ δ : ∀ n : ℕ,
+      (SpTowerShriek.ev l E X n).obj
+          (g.pull.obj (coefficient Y (Arings l E Y))) ≅
+        (SpTowerShriek.ev l E X n).obj (coefficient X (Arings l E X)),
+      (∀ {m n : ℕ} (h : n ≤ m),
+        (SemilinearSections.transition (Scheme.ProEt.topology X)
+            (SpTowerShriek.B l E X) (SpTowerShriek.tau l E X) h).app
+            (g.pull.obj (coefficient Y (Arings l E Y))) ≫
+          (SemilinearSections.res (SemilinearSections.coefficientMap
+            (Scheme.ProEt.topology X) (SpTowerShriek.B l E X)
+            (SpTowerShriek.tau l E X) h)).map (δ n).hom =
+        (δ m).hom ≫ (SemilinearSections.transition (Scheme.ProEt.topology X)
+          (SpTowerShriek.B l E X) (SpTowerShriek.tau l E X) h).app
+            (coefficient X (Arings l E X))) ∧
+      ∀ (n : ℕ) (U : Y.ProEtᵒᵖ)
+        (x : (SpTowerShriek.B l E Y n).obj.obj U)
+        (x' : ((SpTowerShriek.ev l E Y n).obj
+          (coefficient Y (Arings l E Y))).val.obj U),
+        HEq x x' → HEq
+          ((((Scheme.proEtaleConstantRingAdjunction (SpTowerShriek.R l E n) f).homEquiv
+            _ _) ((g.ordinaryPullEvaluation n).inv.app
+              (coefficient Y (Arings l E Y)) ≫ (δ n).hom)).val.app U x')
+          ((Scheme.proEtaleConstantDirectImageMap.{u, u + 2} f CommRingCat.{u + 1}
+            (CommRingCat.of.{u + 1} (ULift.{u + 1} (SpTowerShriek.R l E n)))).hom.app
+              U x) := by
+  classical
+  have hfinite := exists_finiteUnitIso l E f
+  choose d hd using hfinite
+  let δ (n : ℕ) :=
+    (g.ordinaryPullEvaluation n).app (coefficient Y (Arings l E Y)) ≪≫ d n
+  have hnorm : ∀ (n : ℕ) (U : Y.ProEtᵒᵖ)
+      (x : (SpTowerShriek.B l E Y n).obj.obj U)
+      (x' : ((SpTowerShriek.ev l E Y n).obj
+        (coefficient Y (Arings l E Y))).val.obj U),
+      HEq x x' → HEq
+        ((((Scheme.proEtaleConstantRingAdjunction (SpTowerShriek.R l E n) f).homEquiv
+          _ _) ((g.ordinaryPullEvaluation n).inv.app
+            (coefficient Y (Arings l E Y)) ≫ (δ n).hom)).val.app U x')
+        ((Scheme.proEtaleConstantDirectImageMap f CommRingCat.{u + 1}
+          (CommRingCat.of (ULift.{u + 1} (SpTowerShriek.R l E n)))).hom.app U x) := by
+    intro n U x x' hx
+    have hc : (g.ordinaryPullEvaluation n).inv.app
+        (coefficient Y (Arings l E Y)) ≫ (δ n).hom = (d n).hom :=
+      Iso.inv_hom_id_assoc ((g.ordinaryPullEvaluation n).app
+        (coefficient Y (Arings l E Y))) (d n).hom
+    exact (heq_of_eq (congrArg (fun q ↦
+      (((Scheme.proEtaleConstantRingAdjunction (SpTowerShriek.R l E n) f).homEquiv
+        _ _) q).val.app U x') hc)).trans (hd n U x x' hx)
+  refine ⟨δ, ?_, hnorm⟩
+  exact compatible_of_successor (Scheme.ProEt.topology X)
+    (SpTowerShriek.B l E X) (SpTowerShriek.tau l E X) (fun n ↦ (δ n).hom)
+    (unit_successor_compatibility l E g g.levelPush_sections (fun n ↦ (δ n).hom) hnorm)
+
 /-- Finite free-rank-one pullback maps commute with the actual quotient transitions. -/
 theorem exists_unitLevelCoordinates {X Y : Scheme.{u}} (f : X ⟶ Y) :
     ∃ b : SpTowerShriek.Base l E, ∃ g : SpTowerShriek.Geometry l E b f,
@@ -119,33 +176,8 @@ theorem exists_unitLevelCoordinates {X Y : Scheme.{u}} (f : X ⟶ Y) :
           ((Scheme.proEtaleConstantDirectImageMap.{u, u + 2} f CommRingCat.{u + 1}
             (CommRingCat.of.{u + 1} (ULift.{u + 1} (SpTowerShriek.R l E n)))).hom.app
               U x) := by
-  classical
   obtain ⟨b, g, hpush⟩ := exists_sectionGeometry l E f
-  have hfinite := exists_finiteUnitIso l E f
-  choose d hd using hfinite
-  let δ (n : ℕ) :=
-    (g.ordinaryPullEvaluation n).app (coefficient Y (Arings l E Y)) ≪≫ d n
-  have hnorm : ∀ (n : ℕ) (U : Y.ProEtᵒᵖ)
-      (x : (SpTowerShriek.B l E Y n).obj.obj U)
-      (x' : ((SpTowerShriek.ev l E Y n).obj
-        (coefficient Y (Arings l E Y))).val.obj U),
-      HEq x x' → HEq
-        ((((Scheme.proEtaleConstantRingAdjunction (SpTowerShriek.R l E n) f).homEquiv
-          _ _) ((g.ordinaryPullEvaluation n).inv.app
-            (coefficient Y (Arings l E Y)) ≫ (δ n).hom)).val.app U x')
-        ((Scheme.proEtaleConstantDirectImageMap f CommRingCat.{u + 1}
-          (CommRingCat.of (ULift.{u + 1} (SpTowerShriek.R l E n)))).hom.app U x) := by
-    intro n U x x' hx
-    have hc : (g.ordinaryPullEvaluation n).inv.app
-        (coefficient Y (Arings l E Y)) ≫ (δ n).hom = (d n).hom :=
-      Iso.inv_hom_id_assoc ((g.ordinaryPullEvaluation n).app
-        (coefficient Y (Arings l E Y))) (d n).hom
-    exact (heq_of_eq (congrArg (fun q ↦
-      (((Scheme.proEtaleConstantRingAdjunction (SpTowerShriek.R l E n) f).homEquiv
-        _ _) q).val.app U x') hc)).trans (hd n U x x' hx)
-  refine ⟨b, g, hpush, δ, ?_, hnorm⟩
-  exact compatible_of_successor (Scheme.ProEt.topology X)
-    (SpTowerShriek.B l E X) (SpTowerShriek.tau l E X) (fun n ↦ (δ n).hom)
-    (unit_successor_compatibility l E g hpush (fun n ↦ (δ n).hom) hnorm)
+  obtain ⟨δ, hδ, hnorm⟩ := exists_unitLevelCoordinates_of_geometry l E g
+  exact ⟨b, g, hpush, δ, hδ, hnorm⟩
 
 end AlgebraicGeometry.ProEtale.SpTowerClasses
