@@ -230,7 +230,8 @@ lemma map_cupProduct_comp_counit {X Y : Scheme.{u}} (a : X ⟶ Y)
 
 omit [Finite Λ] in
 /-- The base change counit is the composite of the composition isomorphisms and the counit. -/
-lemma tensorBaseChangeCounitApp_eq {Y X' S' T : Scheme.{u}} (h : Y ⟶ X') (e : Y ⟶ T)
+lemma tensorBaseChangeCounitApp_eq_comp_inv_app_comp_hom_app
+    {Y X' S' T : Scheme.{u}} (h : Y ⟶ X') (e : Y ⟶ T)
     (f' : X' ⟶ S') (g : T ⟶ S') (w : h ≫ f' = e ≫ g)
     (F : DerivedCategory (Sheaf T.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
     tensorBaseChangeCounitApp (ModuleCat.{u + 1} Λ) h e f' g w F =
@@ -300,7 +301,7 @@ theorem tensorComparison_comp_sndBaseChangeCounit_eq :
     (fun K L ↦ rightDerivedLowerStarCupProduct _ a K L) (map_cupProduct_comp_counit a)
     (fun M ↦ tensorBaseChangeCounitApp (ModuleCat.{u + 1} Λ) (prodMapStructure a)
       (pullback.snd a a) (pullback.snd (𝟙 𝔰) (𝟙 𝔰)) a (pullback.lift_snd _ _ _) M)
-    (tensorBaseChangeCounitApp_eq _ _ _ _ _)
+    (tensorBaseChangeCounitApp_eq_comp_inv_app_comp_hom_app _ _ _ _ _)
     ((Rι).hom.app K) (verdierDualExchangeMap a K) (verdierDualEvaluation Λ a K) _
     (sndBaseChangeCounit_eq a K)
 
