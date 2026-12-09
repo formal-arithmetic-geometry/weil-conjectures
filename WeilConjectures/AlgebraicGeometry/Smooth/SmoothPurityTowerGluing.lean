@@ -117,13 +117,16 @@ For a quasi-compact open immersion `j` this applies to `j_! ⊣ j^*`
   by level (`spDerivedCoefficientEvaluation_isIso_iff`). In
   `exists_unit_counit_projectiveLine`, which is only used over affine bases, `G` is the twisted
   pullback `q^*(-)(1)[2]` (`twistedPullback`) for a Tate twist on `ℙ¹_S`, which exists since
-  `ℙ¹_S` is noetherian and `ℓ` is invertible on it (`SpTowerClasses.exists_chern_twisting`). What
-  remains open is the unit and counit for this `G`, with `ε` the trace and `η` built from the
-  diagonal class of `ℙ¹_S`. The intended construction: since the Kummer sequence is exact in
-  towers, the trace of `ℙ¹_S` and the diagonal class are single morphisms of towers, and at each
-  level `η` and `ε` should be the unit and counit of the finite adjunction `Rq_* ⊣ q^*(-)(1)[2]`
-  (`Etale.exists_projectiveLineAdjunction`), so that the triangle composites are identities at
-  each level. This identification is not yet proved.
+  `ℙ¹_S` is noetherian and `ℓ` is invertible on it (`SpTowerClasses.exists_chern_twisting`). The
+  counit `ε` and the unit `η` are given by `exists_traceCounit_projectiveLine` and
+  `exists_diagonalUnit_projectiveLine`: at each level `n` they are the counit and the unit of
+  adjunctions between level `n` compact support and the level `n` twisted pullback on
+  constructible complexes. Two such adjunctions differ by the canonical isomorphisms of adjoints,
+  so the triangle composites are invertible at each level
+  (`CategoryTheory.Adjunction.isIso_map_comp_map_of_unit_of_counit`,
+  `CategoryTheory.Adjunction.isIso_map_map_comp_of_unit_of_counit`). The construction of `ε`
+  from the trace and of `η` from the diagonal class is still open; see
+  `WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineLevels`.
 
 The finite cover by charts is glued by induction on nonempty finite sets of points, which avoids
 the empty union; bounded below towers on the empty scheme are zero (`isZero_of_isEmpty`).
