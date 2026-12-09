@@ -15513,6 +15513,7 @@ public import WeilConjectures.CategoryTheory.GrothendieckAbelian.CardinalGenerat
 public import WeilConjectures.CategoryTheory.GrothendieckAbelian.CardinalGeneratedCover
 public import WeilConjectures.CategoryTheory.GrothendieckAbelian.Coefficients
 public import WeilConjectures.CategoryTheory.GrothendieckAbelian.ConcreteCoefficients
+public import WeilConjectures.CategoryTheory.GrothendieckAbelian.FunctorCategory
 public import WeilConjectures.CategoryTheory.GrothendieckAbelian.GeneratingMonoQuasiIsos
 public import WeilConjectures.CategoryTheory.GrothendieckAbelian.HasColimitsOfShape
 public import WeilConjectures.CategoryTheory.GrothendieckAbelian.HasColimitsOfSize
@@ -23159,6 +23160,7 @@ public import WeilConjectures.SixFunctors.ProEtale.Comparison.CohomologicalDimen
 public import WeilConjectures.SixFunctors.ProEtale.Comparison.CohomologyLimit
 public import WeilConjectures.SixFunctors.ProEtale.Comparison.ConstantSheaf
 public import WeilConjectures.SixFunctors.ProEtale.Comparison.Continuity
+public import WeilConjectures.SixFunctors.ProEtale.Comparison.ContinuousEtaleCohomology
 public import WeilConjectures.SixFunctors.ProEtale.Comparison.Counterexample
 public import WeilConjectures.SixFunctors.ProEtale.Comparison.Defs
 public import WeilConjectures.SixFunctors.ProEtale.Comparison.Flat
