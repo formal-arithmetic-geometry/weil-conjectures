@@ -46,10 +46,12 @@ def finiteCoefficientIntrinsicDerivedComparisonPullbackIso {Z Y : Scheme.{u}} (g
   Functor.isoWhiskerLeft _ (Functor.mapDerivedCategoryCompIso _ _).symm ≪≫
     (Functor.associator _ _ _).symm ≪≫
     Functor.isoWhiskerRight
-      (derivedComparisonUpperStarUpperStarIso (ModuleCat.{u + 1} (ULift.{u + 1, u} A)) g).symm _ ≪≫
+      (derivedComparisonUpperStarUpperStarIso (ModuleCat.{u + 1} (ULift.{u + 1, u} A)) g).symm
+        _ ≪≫
     Functor.associator _ _ _ ≪≫
     Functor.isoWhiskerLeft _ (Functor.isoWhiskerRight
-        (leftDerivedUpperStarIsoMapDerivedCategory (ModuleCat.{u + 1} (ULift.{u + 1, u} A)) g) _ ≪≫
+        (leftDerivedUpperStarIsoMapDerivedCategory (ModuleCat.{u + 1} (ULift.{u + 1, u} A)) g)
+          _ ≪≫
       sfIntrinsicDerivedPullbackSquare A g) ≪≫
     (Functor.associator _ _ _).symm ≪≫
     Functor.isoWhiskerRight (Functor.mapDerivedCategoryCompIso _ _) _ ≪≫
