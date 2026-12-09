@@ -139,7 +139,6 @@ def levelDiagonalUnit :
           (proEtaleConstantRingPushforward (SpTowerShriek.R l E n)
             (pullback.snd c.g e)).rightDerivedFunctor))
 
-
 /-- The level `n` kernel pre-unit
 `K ⟶ j^* j_! K ⟶ a_* a^* j^* j_! K ⟶ a_* Δ_* Δ^* a^* j^* j_! K ≅ a_* Δ_* Δ^* b^* j_! K ⟶
 (a_* b^* j_! K)(1)[2]` of a level `n` diagonal kernel `κ`. Followed by the inverse of base change,
@@ -301,7 +300,6 @@ def towerKernelUnit {ch : Chern l E X} (t : Twisting l E ch)
         (realization l E b _ (q.abelian _)).inverse) κ ≫
     Functor.whiskerRight (towerKernelUnitTarget l E c b o q)
       (towerTwist l E b q t ⋙ shiftFunctor _ (2 : ℤ))
-
 
 /-- Level `n` evaluation of the source of a diagonal kernel on towers. -/
 def towerKernelSourceEvaluationIso (n : ℕ) :

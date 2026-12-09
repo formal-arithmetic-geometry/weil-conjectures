@@ -202,6 +202,7 @@ theorem evMap_pullCompOfEq_hom {T₁ T₂ T₃ : Scheme.{u}} (f : T₁ ⟶ T₂)
   simp only [pullCompOfEq, Iso.trans_hom, eqToIso_refl, Iso.refl_hom, Category.comp_id]
   exact evMap_comp_hom l E b o f g n K
 
+/-- The two routes `Δ ≫ a ≫ j` and `Δ ≫ b` from the diagonal agree. -/
 theorem selfGraph_snd_comp_eq_selfGraph_fst :
     (c.selfGraph ≫ pullback.snd c.g e) ≫ c.i = c.selfGraph ≫ pullback.fst c.g e := by
   rw [c.selfGraph_snd, Category.id_comp, c.selfGraph_fst]
@@ -816,12 +817,15 @@ theorem towerKernelPointIso_inv (n : ℕ) (M : spDerivedCoefficientTowers l E X 
   simp only [towerKernelPointIso, levelRealizationIso, Iso.trans_inv, Functor.mapIso_inv,
     Iso.symm_inv, Iso.app_inv, Iso.app_hom, evMap_eq, levelComparisonIso_inv, Category.assoc]
 
+/-- The étale pullback of a tower, unfolded through the realization equivalences. -/
 theorem etalePullback_obj' {U T : Scheme.{u}} (f : U ⟶ T)
     (N : spDerivedCoefficientTowers l E T (q.abelian T)) :
     (etalePullback l E b o q f).obj N = (realization l E b U (q.abelian U)).inverse.obj
       ((SpTowerShriek.pull l E b (o.geometry f)).obj
         ((realization l E b T (q.abelian T)).functor.obj N)) := rfl
 
+/-- The compactly supported direct image of a tower, unfolded through the realization
+equivalences. -/
 theorem F_obj' (M : spDerivedCoefficientTowers l E X (q.abelian X)) :
     (F l E b o q c).obj M = (realization l E b Y (q.abelian Y)).inverse.obj
       ((SpTowerShriek.push l E b (o.geometry c.g)).obj
@@ -861,6 +865,7 @@ theorem evMap_towerBaseChangeOpenIso_inv (M : spDerivedCoefficientTowers l E X (
     ← evMap_comp_assoc, Iso.inv_hom_id_app, evMap_id]
   exact Category.id_comp _
 
+/-- The level `n` compactly supported direct image of a map is `g_*` of its extension by zero. -/
 theorem finiteF_map (n : ℕ)
     {V V' : proEtaleDerivedCategory X (SpTowerShriek.R l E n)} (f : V ⟶ V') :
     (SpTowerShriek.finiteF l E b c n).map f =
@@ -887,7 +892,6 @@ theorem levelBaseChange_naturality₂ (n : ℕ)
   simp only [Functor.comp_map, Functor.map_comp, Category.assoc] at h
   exact h
 
-set_option maxHeartbeats 400000 in -- failed unifications through realization counits are slow
 /-- Level formula for the last part of the tower kernel unit, before the twist. -/
 theorem towerKernelUnitTarget_evaluation_untwisted (n : ℕ)
     (M : spDerivedCoefficientTowers l E X (q.abelian X))
@@ -908,16 +912,14 @@ theorem towerKernelUnitTarget_evaluation_untwisted (n : ℕ)
       (proEtaleConstantRingPushforward (SpTowerShriek.R l E n)
           (pullback.snd c.g e)).rightDerivedFunctor.map
         (towerKernelPointIso l E c b o q n M).inv := by
-  rw [spDerivedCoefficientEvaluation_map_eq, realization_map_towerKernelUnitTarget_app,
+  simp only [spDerivedCoefficientEvaluation_map_eq, realization_map_towerKernelUnitTarget_app,
     etalePullbackEvaluationNatIso, compactSupportEvaluationIso,
-    realizationConjugateEvaluationIso_hom_app, realizationConjugateEvaluationIso_hom_app,
     realizationConjugateEvaluationIso_hom_app, towerKernelPointIso_inv, Fcomparison_hom_app]
   simp only [etalePullback_obj', F_obj', ObjectProperty.ι_obj, Functor.comp_obj, Category.assoc,
     Iso.hom_inv_id_assoc, Iso.hom_inv_id_map_assoc, evMap_comp, Functor.map_comp,
     ← pullEvaluationIso_hom, ← pushEvaluationIso_hom]
-  rw [evMap_inv_hom_id_app_assoc]
-  rw [pullEvaluationIso_hom_naturality_assoc]
-  rw [map_evMap_inv_hom_id_app_assoc, finiteF_map, levelBaseChange_naturality₂,
+  simp only [evMap_inv_hom_id_app_assoc, pullEvaluationIso_hom_naturality_assoc,
+    map_evMap_inv_hom_id_app_assoc, finiteF_map, levelBaseChange_naturality₂,
     evMap_towerBaseChangeOpenIso_inv_assoc]
   erw [pushEvaluationIso_hom_naturality_assoc l E b o (pullback.snd c.g e) n
     ((realization l E b _ (q.abelian _)).counitIso.hom.app
@@ -925,6 +927,7 @@ theorem towerKernelUnitTarget_evaluation_untwisted (n : ℕ)
         ((SpTowerShriek.openD l E b (o.openOp c.i)).obj
           ((realization l E b X (q.abelian X)).functor.obj M))))]
   rfl
+
 /-- Level `n` evaluation of the Tate twist followed by the shift by two. -/
 noncomputable def towerTwistShiftEvaluationIso (hX : IsUnit (l : Γ(X, ⊤))) {ch : Chern l E X}
     (t : Twisting l E ch) (n : ℕ) :
@@ -976,7 +979,6 @@ theorem levelTwistedPullback_map (hX : IsUnit (l : Γ(X, ⊤))) (ch : Chern l E 
       (levelTwistShift l E hX ch n).map
         ((proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n) e).map f) := rfl
 
-set_option maxHeartbeats 400000 in -- the last rewrite unifies through realization counits
 theorem towerKernelUnitTarget_evaluation (hX : IsUnit (l : Γ(X, ⊤))) {ch : Chern l E X}
     (t : Twisting l E ch) (n : ℕ)
     (M : spDerivedCoefficientTowers l E X (q.abelian X))
@@ -992,7 +994,7 @@ theorem towerKernelUnitTarget_evaluation (hX : IsUnit (l : Γ(X, ⊤))) {ch : Ch
           ((spDerivedCoefficientEvaluation l E X (q.abelian X) n).obj M))) =
     (towerKernelTargetEvaluationIso l E c b o q hX t n).hom.app _ ≫
       (levelKernelTarget l E c hX ch n).map (towerKernelPointIso l E c b o q n M).inv := by
-  rw [twistedPullbackEvaluationIso_hom_app, towerKernelTargetEvaluationIso_hom_app,
+  simp only [twistedPullbackEvaluationIso_hom_app, towerKernelTargetEvaluationIso_hom_app,
     levelTwistedPullback_map]
   have h : (spDerivedCoefficientEvaluation l E X (q.abelian X) n).map
         ((towerTwist l E b q t ⋙ shiftFunctor _ (2 : ℤ)).map
@@ -1006,8 +1008,10 @@ theorem towerKernelUnitTarget_evaluation (hX : IsUnit (l : Γ(X, ⊤))) {ch : Ch
     (towerTwistShiftEvaluationIso l E b q hX t n).hom.naturality
       ((towerKernelUnitTarget l E c b o q).app ⟨M, hM⟩)
   simp only [Category.assoc]
-  rw [← Category.assoc, h, Category.assoc, ← Functor.map_comp, ← Functor.map_comp,
-    ← Functor.map_comp]
+  have h' := fun {Z} (k : _ ⟶ Z) ↦ congrArg (· ≫ k) h
+  simp only [Category.assoc] at h'
+  rw [h']
+  simp only [← Functor.map_comp]
   erw [towerKernelUnitTarget_evaluation_untwisted l E c b o q n M hM]
   rw [Functor.map_comp]
   rfl
