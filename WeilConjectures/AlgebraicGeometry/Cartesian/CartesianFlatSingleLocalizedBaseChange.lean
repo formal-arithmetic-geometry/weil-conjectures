@@ -65,6 +65,7 @@ theorem cartesian_flat_single_localized_baseChange
   let := HasDerivedCategory.standard (SheafOfModules.{u}
     (moduleRings (pullback f (V.ι ≫ U.ι)).toRingedSpace))
   let E := (Scheme.Modules.overEquiv V).inverse
+  let : E.PreservesZeroMorphisms := Functor.preservesZeroMorphisms_of_isLeftAdjoint _
   let : E.Additive := Functor.additive_of_preserves_binary_products _
   obtain ⟨a⟩ := nestedOpen_single_directImage_comparison f F U V
   obtain ⟨b⟩ := localized_cartesian_flat_single_comparison U V W p M hM g q
