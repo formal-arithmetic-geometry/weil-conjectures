@@ -1,0 +1,23 @@
+[SM-AUX5] name=CategoryTheory.Sheaf.monoidalCategory._aux_5 typeHash=1833256203 typeSize=359 valueHash=3622113999 valueSize=26365
+[SM-AUX5] hint=regular:13
+[SM-AUX5-TYPE] {C : Type u_3} →
+  [inst : CategoryTheory.Category.{u_1, u_3} C] →
+    (J : CategoryTheory.GrothendieckTopology C) →
+      (A : Type u_4) →
+        [inst_1 : CategoryTheory.Category.{u_2, u_4} A] →
+          [inst_2 : CategoryTheory.MonoidalCategory A] →
+            [inst_3 : J.W.IsMonoidal] →
+              [inst_4 : CategoryTheory.HasWeakSheafify J A] →
+                {X₁ X₂ : CategoryTheory.Sheaf J A} →
+                  (X₁ ⟶ X₂) →
+                    (Y : CategoryTheory.Sheaf J A) →
+                      CategoryTheory.Sheaf.monoidalCategory._aux_1 J A X₁ Y ⟶
+                        CategoryTheory.Sheaf.monoidalCategory._aux_1 J A X₂ Y
+[SM-AUX5-VALUE] fun {C} [CategoryTheory.Category.{u_1, u_3} C] J A [CategoryTheory.Category.{u_2, u_4} A]
+    [CategoryTheory.MonoidalCategory A] [J.W.IsMonoidal] [CategoryTheory.HasWeakSheafify J A] {X₁ X₂} f Y =>
+  ((CategoryTheory.Localization.Monoidal.tensorBifunctor (CategoryTheory.presheafToSheaf J A) J.W
+            (CategoryTheory.Iso.refl
+              ((CategoryTheory.presheafToSheaf J A).obj
+                (CategoryTheory.MonoidalCategoryStruct.tensorUnit (CategoryTheory.Functor Cᵒᵖ A))))).map
+        f).app
+    Y
