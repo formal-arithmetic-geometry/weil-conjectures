@@ -33,6 +33,15 @@ tensor product `M ⊗ N` carries the convolution filtration
   split in each cochain degree, the canonical comparison
   `∐ₐ grᵃM ⊗ gr^{r-a}N ⟶ grʳ(M ⊗ N)` is an isomorphism (only finitely many summands are
   nonzero). On the summand `a` it is induced by `FᵃM ⊗ G^{r-a}N ⟶ Fʳ(M ⊗ N)`.
+
+## Implementation details
+
+The convolution filtration of finitely filtered complexes of sheaves of modules,
+`CategoryTheory.finiteFilteredConvolutionStep` in
+`WeilConjectures.CategoryTheory.FiniteFilteredFlatModel`, is the same image of
+`∐ₚ FᵖM ⊗ G^{r-p}N ⟶ M ⊗ N`, built with `HomologicalComplex.tensorObj` for the module tensor
+product. `CategoryTheory.DecreasingFiltration.tensor` is the version for a general abelian monoidal
+category; the two constructions could be unified.
 -/
 
 @[expose] public section

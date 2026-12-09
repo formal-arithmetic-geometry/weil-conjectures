@@ -5,8 +5,7 @@ Authors: Claude
 -/
 module
 
-public import WeilConjectures.Algebra.Homology.FilteredInternalHom
-public import WeilConjectures.Algebra.Homology.FilteredTensor
+public import WeilConjectures.Algebra.Homology.FilteredEvaluation
 public import WeilConjectures.Mathlib.CategoryTheory.Limits.Shapes.Biproducts
 public import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.ClosedTriangulated
 import all Mathlib.Algebra.Homology.Localization
@@ -32,9 +31,11 @@ On such models we compute the graded pieces of the derived filtered operations i
   `gr⁻ᵃ 𝔻_F K ≅ RHom(grᵃK, ω) = 𝔻(grᵃK)`.
 * `CategoryTheory.DecreasingFiltration.derivedGrTensorIso`:
   `grʳ(M ⊗ᴸ_F N) ≅ ⨁ₐ grᵃM ⊗ᴸ gr^{r-a}N`, for `C` braided.
-* `CategoryTheory.DecreasingFiltration.μ_comp_Q_map_tensorHom_arrow_comp_counit`: the restriction
-  of the filtered evaluation `K ⊗ 𝔻_F K ⟶ ω` to the summand `grᵃK ⊗ gr⁻ᵃ 𝔻_F K` of
-  `gr⁰(K ⊗ 𝔻_F K)` is, under `gr⁻ᵃ 𝔻_F K ≅ 𝔻(grᵃK)`, the evaluation of `grᵃK` in `D(C)`.
+* `CategoryTheory.DecreasingFiltration.ι_derivedGrTensorIso_inv_comp_Q_map_grZeroEvaluation`: the
+  restriction of the evaluation `gr⁰(K ⊗ᴸ_F 𝔻_F K) ⟶ ω` induced by the filtered evaluation to the
+  summand `grᵃK ⊗ᴸ gr⁻ᵃ 𝔻_F K` of `gr⁰(K ⊗ᴸ_F 𝔻_F K)` is, under `gr⁻ᵃ 𝔻_F K ≅ 𝔻(grᵃK)`, the
+  evaluation of `grᵃK` in `D(C)`. `μ_comp_Q_map_grTensorπ_comp_grZeroEvaluation` is the same
+  statement along `grᵃK ⊗ᴸ gr⁻ᵃ 𝔻_F K ⟶ gr⁰(K ⊗ 𝔻_F K)`, without K-flatness.
 -/
 
 @[expose] public section
@@ -140,22 +141,6 @@ noncomputable def derivedGrInternalHomTrivialIso (hF : ∀ a n, IsSplitEpi ((F.g
     Q.obj ((F.internalHom (trivial ω)).gr (-a)) ≅ (ihom (Q.obj (F.gr a))).obj (Q.obj ω) :=
   Q.mapIso (F.grInternalHomTrivialIso ω hF hcF hdF a) ≪≫ qInternalHomIso (F.gr a) ω
 
-/-- **The filtered evaluation on graded pieces, in `D(C)`.** On `FᵃK ⊗ᴸ F⁻ᵃ 𝔻_F K`, the filtered
-evaluation `K ⊗ 𝔻_F K ⟶ ω` factors through the summand `grᵃK ⊗ᴸ gr⁻ᵃ 𝔻_F K` of
-`gr⁰(K ⊗ 𝔻_F K)`, and under `gr⁻ᵃ 𝔻_F K ≅ 𝔻(grᵃK)` it is the evaluation
-`grᵃK ⊗ᴸ 𝔻(grᵃK) ⟶ ω` of `D(C)`. -/
-theorem μ_comp_Q_map_tensorHom_arrow_comp_counit (hF : ∀ a n, IsSplitEpi ((F.gradedπ a).f n))
-    {cF dF : ℤ} (hcF : F.F cF = ⊤) (hdF : F.F (dF + 1) = ⊥) (a : ℤ) :
-    Functor.LaxMonoidal.μ Q _ _ ≫
-      Q.map (((F.F a).arrow ⊗ₘ ((F.internalHom (trivial ω)).F (-a)).arrow) ≫
-        (tensorHomAdjunction K).counit.app ω) =
-    (Q.map (F.gradedπ a) ⊗ₘ (Q.map ((F.internalHom (trivial ω)).gradedπ (-a)) ≫
-        (F.derivedGrInternalHomTrivialIso ω hF hcF hdF a).hom)) ≫
-      (ihom.ev (Q.obj (F.gr a))).app (Q.obj ω) := by
-  rw [← F.tensorHom_gradedπ_comp_counit ω hF hcF hdF a, Q.map_comp,
-    ← Functor.LaxMonoidal.μ_natural_assoc, ← uncurry_qInternalHomIso_hom, uncurry_eq]
-  simp only [derivedGrInternalHomTrivialIso, Iso.trans_hom, Functor.mapIso_hom, Functor.map_comp,
-    tensorHom_def, assoc, MonoidalCategory.whiskerLeft_comp]
 
 end Dual
 
@@ -186,6 +171,65 @@ noncomputable def derivedGrTensorIso (hF : ∀ a n, IsSplitEpi ((F.gradedπ a).f
       haveI := isIso_μ_Q_of_kFlat_right (F.gr a) (G.gr (r - a)) (hGflat _)
       (asIso (Functor.LaxMonoidal.μ Q (F.gr a) (G.gr (r - a)))).symm
 
+/-- On the summand `a`, the inverse of `grʳ(M ⊗ᴸ_F N) ≅ ⨁ₐ grᵃM ⊗ᴸ gr^{r-a}N` is the image of
+`grTensorπ : grᵃM ⊗ gr^{r-a}N ⟶ grʳ(M ⊗ N)`. -/
+@[reassoc]
+lemma ι_derivedGrTensorIso_inv (hF : ∀ a n, IsSplitEpi ((F.gradedπ a).f n))
+    (hG : ∀ b n, IsSplitEpi ((G.gradedπ b).f n)) {cF dF cG : ℤ} (hcF : F.F cF = ⊤)
+    (hdF : F.F (dF + 1) = ⊥) (hcG : G.F cG = ⊤)
+    (hGflat : ∀ b, (HomotopyCategory.quasiIso C (.up ℤ)).kFlat
+      ((HomotopyCategory.quotient C (.up ℤ)).obj (G.gr b))) (r : ℤ) (a : Finset.Icc cF dF) :
+    biproduct.ι _ a ≫ (F.derivedGrTensorIso G hF hG hcF hdF hcG hGflat r).inv =
+      Functor.LaxMonoidal.μ Q _ _ ≫ Q.map (F.grTensorπ G r a) := by
+  simp only [derivedGrTensorIso, grTensorIso, grTensorComparison, Iso.trans_inv, Iso.symm_inv,
+    asIso_hom, Functor.mapIso_inv, biproduct.mapIso_inv, biproduct.ι_map_assoc,
+    Functor.mapBiproduct_inv, biproduct.ι_desc_assoc, assoc, sigmaIsoBiproductOfIsZero_inv,
+    ← Q.map_comp, biproduct.ι_desc_assoc, Sigma.ι_comp_desc]
+
 end Tensor
+
+section Evaluation
+
+variable [BraidedCategory C] {K : CochainComplex C ℤ} (F : DecreasingFiltration K)
+  (ω : CochainComplex C ℤ) [ω.IsKInjective]
+
+/-- **The filtered evaluation on the summands of `gr⁰`, in `D(C)`.** The restriction of the
+evaluation `gr⁰(K ⊗ 𝔻_F K) ⟶ ω` along `grᵃK ⊗ᴸ gr⁻ᵃ 𝔻_F K ⟶ gr⁰(K ⊗ 𝔻_F K)` is, under
+`gr⁻ᵃ 𝔻_F K ≅ 𝔻(grᵃK)`, the evaluation `grᵃK ⊗ᴸ 𝔻(grᵃK) ⟶ ω` of `D(C)`. -/
+theorem μ_comp_Q_map_grTensorπ_comp_grZeroEvaluation
+    (hF : ∀ a n, IsSplitEpi ((F.gradedπ a).f n)) {cF dF : ℤ} (hcF : F.F cF = ⊤)
+    (hdF : F.F (dF + 1) = ⊥) (a : ℤ) :
+    Functor.LaxMonoidal.μ Q _ _ ≫
+      Q.map (F.grTensorπ (F.internalHom (trivial ω)) 0 a ≫ F.grZeroEvaluation ω) =
+    (Q.obj (F.gr a) ◁ (Q.map (eqToHom (congrArg (F.internalHom (trivial ω)).gr (zero_sub a))) ≫
+        (F.derivedGrInternalHomTrivialIso ω hF hcF hdF a).hom)) ≫
+      (ihom.ev (Q.obj (F.gr a))).app (Q.obj ω) := by
+  rw [F.grTensorπ_comp_grZeroEvaluation ω hF hcF hdF a, Q.map_comp,
+    ← Functor.LaxMonoidal.μ_natural_right_assoc, ← uncurry_qInternalHomIso_hom, uncurry_eq]
+  simp only [derivedGrInternalHomTrivialIso, Iso.trans_hom, Functor.mapIso_hom, Functor.map_comp,
+    assoc, MonoidalCategory.whiskerLeft_comp]
+
+/-- **The filtered evaluation on the summands of `gr⁰(K ⊗ᴸ_F 𝔻_F K)`.** When the graded pieces of
+`𝔻_F K` are K-flat, the restriction of the evaluation `gr⁰(K ⊗ᴸ_F 𝔻_F K) ⟶ ω` to the summand
+`grᵃK ⊗ᴸ gr⁻ᵃ 𝔻_F K` of `gr⁰(K ⊗ᴸ_F 𝔻_F K) ≅ ⨁ₐ grᵃK ⊗ᴸ gr⁻ᵃ 𝔻_F K` is, under
+`gr⁻ᵃ 𝔻_F K ≅ 𝔻(grᵃK)`, the evaluation `grᵃK ⊗ᴸ 𝔻(grᵃK) ⟶ ω` of `D(C)`. -/
+theorem ι_derivedGrTensorIso_inv_comp_Q_map_grZeroEvaluation
+    (hF : ∀ a n, IsSplitEpi ((F.gradedπ a).f n))
+    (hG : ∀ b n, IsSplitEpi ((((F.internalHom (trivial ω)).gradedπ b).f n)))
+    {cF dF cG : ℤ} (hcF : F.F cF = ⊤) (hdF : F.F (dF + 1) = ⊥)
+    (hcG : (F.internalHom (trivial ω)).F cG = ⊤)
+    (hGflat : ∀ b, (HomotopyCategory.quasiIso C (.up ℤ)).kFlat
+      ((HomotopyCategory.quotient C (.up ℤ)).obj ((F.internalHom (trivial ω)).gr b)))
+    (a : Finset.Icc cF dF) :
+    biproduct.ι _ a ≫
+      (F.derivedGrTensorIso (F.internalHom (trivial ω)) hF hG hcF hdF hcG hGflat 0).inv ≫
+        Q.map (F.grZeroEvaluation ω) =
+    (Q.obj (F.gr a) ◁ (Q.map (eqToHom (congrArg (F.internalHom (trivial ω)).gr (zero_sub a.1))) ≫
+        (F.derivedGrInternalHomTrivialIso ω hF hcF hdF a).hom)) ≫
+      (ihom.ev (Q.obj (F.gr a))).app (Q.obj ω) := by
+  rw [ι_derivedGrTensorIso_inv_assoc, ← Q.map_comp,
+    μ_comp_Q_map_grTensorπ_comp_grZeroEvaluation]
+
+end Evaluation
 
 end CategoryTheory.DecreasingFiltration

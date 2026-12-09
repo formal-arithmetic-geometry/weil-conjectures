@@ -452,6 +452,7 @@ public import WeilConjectures.Algebra.Homology.FilteredColimitsTensorTotal
 public import WeilConjectures.Algebra.Homology.FilteredComplexFirstPageCyclesBoundaries
 public import WeilConjectures.Algebra.Homology.FilteredComplexGradedProjection
 public import WeilConjectures.Algebra.Homology.FilteredComplexSubquotients
+public import WeilConjectures.Algebra.Homology.FilteredEvaluation
 public import WeilConjectures.Algebra.Homology.FilteredFreeKProjective
 public import WeilConjectures.Algebra.Homology.FilteredFreeKProjectiveAssembly
 public import WeilConjectures.Algebra.Homology.FilteredFreeKProjectiveStep
