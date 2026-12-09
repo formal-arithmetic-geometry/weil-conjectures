@@ -18,9 +18,14 @@ of `Rf_* M` is the Künneth map `Rf_* M ⊠ ω_X ⟶ R(f × 𝟙)_*(M ⊠ ω_X)`
 `(f × 𝟙) ≫ p₁ = p₁ ≫ f` and `Rf_!` of the adjoint of the exceptional Künneth isomorphism of `M`
 on `T ×_s X`
 (`AlgebraicGeometry.Etale.CohomologicalCorrespondence.kunnethAdjoint_rightDerivedLowerStar`).
+
+## Implementation details
+
 The proof transposes along `Lf^* ⊣ Rf_*` and uses the base change of the adjoint of the exceptional
 Künneth isomorphism along `f` in the first factor
 (`AlgebraicGeometry.Etale.CohomologicalCorrespondence.leftDerivedUpperStar_map_kunnethAdjoint`).
+The projection map and compact-support base change lemma used there is elaborated with different
+instances than the statement; its hypothesis is closed by `heq_congr` rather than by `exact`.
 -/
 
 @[expose] public section
@@ -62,8 +67,8 @@ instance hasCompactification_fst_comp : HasCompactification (pullback.fst (f ≫
 instance quasiCompact_fst_comp : QuasiCompact (pullback.fst (f ≫ a) a ≫ f) :=
   HasCompactification.quasiCompact_of_locallyOfFiniteType _ a
 
-/-- The trace `Rb_! Lp₂^* ω_X ⟶ Λ` on `X ×_s X` relative to the first projection, for
-`b ∈ {a, f ≫ a}`: inverse base change, the counit of `Ra_! ⊣ Ra^!` and the unit comparison. -/
+/-- The trace `Rp₁_! Lp₂^* ω_X ⟶ Λ` on `Y ×_s X` relative to the first projection: inverse base
+change, the counit of `Ra_! ⊣ Ra^!` and the unit comparison. -/
 private noncomputable abbrev fstTrace {Y : Scheme.{u}} (b : Y ⟶ Spec (.of Ω))
     [LocallyOfFiniteType b]
     [QuasiCompact b] :
@@ -156,8 +161,10 @@ theorem leftDerivedUpperStar_map_kunnethAdjoint
       ((-⊗ᴸ-(T)[ModuleCat.{u + 1} Λ]).map
         (leftDerivedUpperStarUnitIso (ModuleCat.{u + 1} Λ) f).hom).app
           ((L((f)^*[ModuleCat.{u + 1} Λ])).obj K) ≫
-      (derivedTensorLeftUnitor (ModuleCat.{u + 1} Λ) T ((L((f)^*[ModuleCat.{u + 1} Λ])).obj K)).hom =
-      (L((f)^*[ModuleCat.{u + 1} Λ])).map (derivedTensorLeftUnitor (ModuleCat.{u + 1} Λ) X K).hom := by
+      (derivedTensorLeftUnitor (ModuleCat.{u + 1} Λ) T
+        ((L((f)^*[ModuleCat.{u + 1} Λ])).obj K)).hom =
+      (L((f)^*[ModuleCat.{u + 1} Λ])).map
+        (derivedTensorLeftUnitor (ModuleCat.{u + 1} Λ) X K).hom := by
     rw [leftDerivedUpperStarUnitIso_hom_eq_η]
     exact (leftDerivedUpperStar_map_derivedTensorLeftUnitor_hom f K).symm
   have key := Functor.map_braiding_comp_projection_baseChange
@@ -207,6 +214,8 @@ theorem leftDerivedUpperStar_map_kunnethAdjoint
   rw [kunnethAdjoint_eq a a K]
   exact key.trans (congrArg (fun t => _ ≫ _ ≫ t) e2.symm)
 
+omit [Finite Λ] [HasInvertibleExponent Λ (Spec (.of Ω))] [IsSeparated a] [LocallyOfFiniteType a]
+  [QuasiCompact a] [IsProper f] in
 /-- The counit morphism of the Künneth map of `f × 𝟙` is the square isomorphism of the derived
 pullbacks followed by the counit of `Lf^* ⊣ Rf_*`. -/
 private lemma tensorBaseChangeCounitApp_mapOverBaseRight
@@ -220,6 +229,7 @@ private lemma tensorBaseChangeCounitApp_mapOverBaseRight
   simp only [tensorBaseChangeCounitApp, derivedSquareUpperStarIsoInvApp,
     derivedSquareUpperStarIso, Iso.trans_inv, Iso.symm_inv, NatTrans.comp_app, Category.assoc]
 
+omit [HasInvertibleExponent Λ (Spec (.of Ω))] in
 /-- Compact-support base change along `f` in the first factor is the mate of the composition law
 of `(f × 𝟙) ≫ p₁ = p₁ ≫ f`. -/
 private lemma unit_comp_map_rightDerivedLowerShriekBaseChangeMap_mapOverBaseRight

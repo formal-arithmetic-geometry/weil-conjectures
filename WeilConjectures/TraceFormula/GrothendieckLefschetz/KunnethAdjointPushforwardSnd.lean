@@ -165,6 +165,7 @@ instance hasCompactification_prodMapSnd_fst :
 instance quasiCompact_prodMapSnd_fst : QuasiCompact (prodMapSnd a f ≫ pullback.fst (f ≫ a) a) :=
   HasCompactification.quasiCompact_of_locallyOfFiniteType _ (f ≫ a)
 
+omit [HasInvertibleExponent Λ (Spec (.of Ω))] in
 /-- `Ra_!` of the trace `τ_f : Rf_* ω_T ⟶ ω_X` followed by the counit of `a` is the counit of
 `f ≫ a`, through `Rf_! ≅ Rf_*` and the composition isomorphism `R(f ≫ a)_! ≅ Ra_! Rf_!`. -/
 lemma map_dualizingComplexTrace_comp_counit :
@@ -184,6 +185,7 @@ lemma map_dualizingComplexTrace_comp_counit :
     ((rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) f).inv.app
             (dualizingComplex Λ (f ≫ a)))
   transport_exact key
+omit [HasInvertibleExponent Λ (Spec (.of Ω))] in
 /-- The trace `τ_f` in the second factor on `T ×_s X`, followed by inverse compact-support base
 change and the counit of `a`, is the base change map of `𝟙 × f`, the composition law of
 `(𝟙 × f) ≫ p₁ = p₁`, inverse compact-support base change and the counit of `f ≫ a`. -/
@@ -314,7 +316,9 @@ theorem map_trace_comp_kunnethAdjoint_snd :
       ((L((pullback.snd (f ≫ a) (f ≫ a))^*[ModuleCat.{u + 1} Λ])).obj
         (dualizingComplex Λ (f ≫ a)))).app
       ((L((pullback.fst (f ≫ a) a)^*[ModuleCat.{u + 1} Λ])).obj M))
-    (by refine Eq.trans ?_ (Eq.trans (projectionMap_comp_rightDerivedLowerShriekIsoRightDerivedLowerStar
+    (by
+      refine Eq.trans ?_ (Eq.trans
+        (projectionMap_comp_rightDerivedLowerShriekIsoRightDerivedLowerStar
       (ModuleCat.{u + 1} Λ) (prodMapSnd a f)
       ((L((pullback.snd (f ≫ a) (f ≫ a))^*[ModuleCat.{u + 1} Λ])).obj
         (dualizingComplex Λ (f ≫ a)))
@@ -339,7 +343,8 @@ theorem map_trace_comp_kunnethAdjoint_snd :
       ((leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) (prodMapSnd a f)
         (pullback.fst (f ≫ a) a) (pullback.fst (f ≫ a) (f ≫ a))
         (prodMapSnd_fst (a := a) (f := f)).symm).inv.app M))
-    (by refine Eq.trans ?_ (Eq.trans (braiding_inv_comp_whiskerRight_comp_braiding
+    (by
+      refine Eq.trans ?_ (Eq.trans (braiding_inv_comp_whiskerRight_comp_braiding
       ((leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) (prodMapSnd a f)
         (pullback.fst (f ≫ a) a) (pullback.fst (f ≫ a) (f ≫ a))
         (prodMapSnd_fst (a := a) (f := f)).symm).inv.app M)

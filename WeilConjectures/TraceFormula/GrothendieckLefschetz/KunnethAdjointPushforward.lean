@@ -19,6 +19,15 @@ of `K = Rf_* M`, precomposed with the trace `τ_f : Rf_* ω_T ⟶ ω_X` in the s
 Künneth map `Π_f`, the composition law of `q ≫ p₁ = p₁ ≫ f` and `Rf_!` of the adjoint of the
 exceptional Künneth isomorphism of `M`
 (`AlgebraicGeometry.Etale.CohomologicalCorrespondence.map_trace_comp_kunnethAdjoint`).
+
+## Implementation details
+
+The product `q = f × f` factors as `(𝟙 × f) ≫ (f × 𝟙)` through `T ×_s X`, and the Künneth map
+`Π_f` factors accordingly (`prodMapKunnethMap_eq`). The statement is assembled from the first
+factor (`kunnethAdjoint_rightDerivedLowerStar`, for `f × 𝟙`), the second factor
+(`map_trace_comp_kunnethAdjoint_snd`, for `𝟙 × f` and the trace), the naturality of the Künneth
+map of `f × 𝟙`, and the pasting of the composition laws of `R_!` along the factorisation
+(`rightDerivedLowerShriekSquareIso_paste`).
 -/
 
 @[expose] public section

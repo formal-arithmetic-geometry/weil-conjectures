@@ -177,7 +177,7 @@ lemma kunnethMap_comp_projection_eq {DY DT DQ : Type*} [Category DY] [Category D
   rw [reassoc_of% h2, reassoc_of% h3]
   simp only [Functor.map_comp, Category.assoc] at h4
   rw [reassoc_of% h4]
-  simp only [Functor.map_comp, NatTrans.comp_app, Category.assoc]
+  simp only [NatTrans.comp_app, Category.assoc]
 
 /-- The counit of `Rc ⊣ Uc`, through the conjugate of `e : Rc ≅ Ff ⋙ Ra`, is the counit of the
 composite adjunction. -/
