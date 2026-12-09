@@ -27464,6 +27464,7 @@ public import WeilConjectures.WeilSheaf.TensorPower
 public import WeilConjectures.WeilSheaf.TensorPowerWeightLimit
 public import WeilConjectures.WeilSheaf.TorsorPairing
 public import WeilConjectures.WeilSheaf.TraceCupAdicConstant
+public import WeilConjectures.WeilSheaf.TraceEnergyOpenImmersion
 public import WeilConjectures.WeilSheaf.TraceFunction
 public import WeilConjectures.WeilSheaf.TraceFunctionCongr
 public import WeilConjectures.WeilSheaf.TraceFunctionLowerShriek
