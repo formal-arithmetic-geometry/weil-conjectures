@@ -27,7 +27,7 @@ public import WeilConjectures.AlgebraicGeometry.SpTowerCalculus.CoefficientTower
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityTowerTwist
 import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityTowerLevelExtension
 import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Class.TowerClassTwistingExistence
-import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineLevels
+import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineDiagonalUnit
 import WeilConjectures.CategoryTheory.Adjunction.LevelwiseTriangleComposites
 
 /-!
@@ -126,7 +126,8 @@ For a quasi-compact open immersion `j` this applies to `j_! ⊣ j^*`
   (`CategoryTheory.Adjunction.isIso_map_comp_map_of_unit_of_counit`,
   `CategoryTheory.Adjunction.isIso_map_map_comp_of_unit_of_counit`). The construction of `ε`
   from the trace and of `η` from the diagonal class is still open; see
-  `WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineLevels`.
+  `WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineLevels` and
+  `WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineDiagonalUnit`.
 
 The finite cover by charts is glued by induction on nonempty finite sets of points, which avoids
 the empty union; bounded below towers on the empty scheme are zero (`isZero_of_isEmpty`).
