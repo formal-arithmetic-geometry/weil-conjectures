@@ -24,17 +24,16 @@ public import WeilConjectures.EtaleCohomology.Purity.Smooth.AffineSpace
 Let `q : P = ℙ¹_S ⟶ S` be the projective line over a separated scheme `S` of finite type over a
 field in which `ℓ` is invertible. At every level `n`, compact support along `q` is left adjoint
 to the level `n` twisted pullback `q^*(-)(1)[2]` on pro-étale constructible complexes of finite
-Tor dimension with coefficients `O_E/ℓ^{n+1}`. We reduce the existence of the diagonal unit
+Tor dimension with coefficients `O_E/ℓ^{n+1}`. We construct the diagonal unit
 `M ⟶ q^*(Rq_{*,•} M)(1)[2]` on constructible towers, computed level by level by such
-adjunctions, to the existence of a tower map whose levels are the units of given level
-adjunctions up to automorphisms of level `n` compact support, given that base change on towers
-for the square `P ×_S P ⟶ P` is invertible on constructible towers, which is proved in
-`WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineBaseChange`.
+adjunctions, as the kernel unit of a diagonal kernel on towers, whose existence is still open.
 
 ## Main statements
 
 * `AlgebraicGeometry.ProEtale.SpTowerCalculus.levelAdjunctionProjectiveLine`: the level `n`
   adjunction.
+* `AlgebraicGeometry.ProEtale.SpTowerCalculus.exists_towerDiagonalKernel_projectiveLine`: the
+  diagonal kernel of the projective line on towers.
 * `AlgebraicGeometry.ProEtale.SpTowerCalculus.exists_diagonalUnit_levelAutomorphism_projectiveLine`:
   the tower diagonal unit relative to given level adjunctions.
 * `SpTowerCalculus.exists_diagonalUnit_levelAutomorphism_projectiveLine_of_isIso_towerBaseChange`:
@@ -57,24 +56,27 @@ with the finite root-of-unity line `Λ_N(1)` is the tensor product with the leve
 
 Any two adjunctions between the same functors differ by an automorphism of the left adjoint
 (`CategoryTheory.Adjunction.ofNatIsoLeft`), so the diagonal unit only has to be the unit of the
-given level adjunctions up to such automorphisms. Its construction is still open (`sorry`): it
-is the kernel unit of the class of the diagonal of `P ×_S P`, as in
-`CategoryTheory.Adjunction.kernelAdjunctionUnit`,
-`M ⟶ a_* Δ_* Δ^* b^* M ⟶ a_*(a^* T ⊗ b^* M) ≅ T ⊗ q^* q_* M` with `T = O_E(1)[2]`, where
-`a, b : P ×_S P ⟶ P` are the projections and `Δ` is the diagonal. The base change map
-`q^* q_* M ⟶ a_* b^* M` is `towerBaseChange` for the compactification
-`projectiveLineCompactification S`, with level formula `towerBaseChange_evaluation`; its
-invertibility on constructible towers is the hypothesis of
-`exists_diagonalUnit_levelAutomorphism_projectiveLine_of_isIso_towerBaseChange`. Still missing are
-the tower diagonal class `Δ_* O_E ⟶ O_E(1)[2]` (`SpTowerClasses.Diagonal`, which needs
-`CoefficientPullback` data for the diagonal geometry of the given operations), the
-invertibility of the tower projection maps along `a` and `Δ` (by
-`SpTowerProjection.isIso_projection_iff` it reduces to that of the finite projection maps
-`SpTowerProjection.finiteProperMap`, which are not yet compared with the pro-étale projection
-formula), and the identification of the level `n` kernel unit with the unit of an adjunction:
-the finite kernel adjunction (`CategoryTheory.Adjunction.kernelAdjunction`) is only instantiated
-on the étale site (`AlgebraicGeometry.Etale.exists_projectiveLineAdjunction_of_class`), not with
-pro-étale constant coefficients.
+given level adjunctions up to such automorphisms. It is the kernel unit
+`M ⟶ a_* Δ_* Δ^* b^* M ⟶ (a_* b^* M)(1)[2] ≅ (q^* q_* M)(1)[2]` of a diagonal kernel
+`κ_N : a_* Δ_* Δ^* N ⟶ (a_* N)(1)[2]` on towers on `P ×_S P`, where `a, b : P ×_S P ⟶ P` are the
+projections and `Δ` is the diagonal (`towerKernelUnit` in
+`WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineKernelUnit`), and its levels
+are computed by `levelFormula_towerKernelUnit`. The remaining input is
+`exists_towerDiagonalKernel_projectiveLine` (`sorry`): a diagonal kernel on towers, given at
+every level `n` by a level `n` diagonal kernel whose level `n` kernel unit is, on the levels of
+constructible towers, the unit of the given level adjunction up to an automorphism of level `n`
+compact support. The intended kernel is the action of the tower diagonal class
+`Δ_* O_E ⟶ a^* O_E(1)[2]` (`SpTowerClasses.Diagonal`, which needs `CoefficientPullback` data for
+the diagonal geometry of the given operations) followed by the projection formula along `a` (by
+`SpTowerProjection.isIso_projection_iff` invertibility reduces to that of the finite projection
+maps `SpTowerProjection.finiteProperMap`). Its level `n` kernel unit is then the kernel unit of the
+finite diagonal class, which is the unit of the finite kernel adjunction
+(`CategoryTheory.Adjunction.kernelAdjunction`); this is so far only instantiated on the étale site
+(`AlgebraicGeometry.Etale.exists_projectiveLineAdjunction_of_class`) and has to be transported to
+pro-étale constant coefficients along `AlgebraicGeometry.ProEtale.finiteTorComparison`, as for
+`levelAdjunctionProjectiveLine`. Base change for `P ×_S P ⟶ P` is invertible on extensions by
+zero of constructible towers (`isIso_towerBaseChange_app_openD`), so the hypothesis of
+`exists_diagonalUnit_levelAutomorphism_projectiveLine_of_isIso_towerBaseChange` is not used.
 -/
 
 @[expose] public noncomputable section
@@ -261,7 +263,7 @@ theorem exists_diagonalUnit_levelAutomorphism_projectiveLine_of_isIso_towerBaseC
     (t : Twisting l E c)
     (adj : ∀ n : ℕ, projectiveLineLevelSupport l E S k b n ⊣
       levelTwistedPullbackCtf l E (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) hP c n)
-    (hbc : ∀ (M : spDerivedCoefficientTowers l E ℙ(Option (ULift.{u} (Fin 1)); S)
+    (_hbc : ∀ (M : spDerivedCoefficientTowers l E ℙ(Option (ULift.{u} (Fin 1)); S)
         (q.abelian ℙ(Option (ULift.{u} (Fin 1)); S))),
       spConstructibleTorTowers l E ℙ(Option (ULift.{u} (Fin 1)); S)
         (q.abelian ℙ(Option (ULift.{u} (Fin 1)); S)) M →
@@ -289,7 +291,8 @@ theorem exists_diagonalUnit_levelAutomorphism_projectiveLine_of_isIso_towerBaseC
           ((adj n).unit.app ⟨_, hM.1 n⟩).hom ≫
             ((levelTwistedPullbackCtf l E (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) hP c n).map
               (α.hom.app ⟨_, hM.1 n⟩)).hom := by
-  obtain ⟨κ, hκ⟩ := exists_towerDiagonalKernel_projectiveLine l E S k b o q hP c hc t adj
+  obtain
+ ⟨κ, hκ⟩ := exists_towerDiagonalKernel_projectiveLine l E S k b o q hP c hc t adj
   have he : 𝟙 ℙ(Option (ULift.{u} (Fin 1)); S) ≫ ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S =
       ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S := Category.id_comp _
   refine ⟨towerKernelUnit l E (projectiveLineCompactification S) b o q t κ ≫
