@@ -324,6 +324,7 @@ lemma kunnethVerdierIso_hom_naturality_left
     (externalProductMap_id_right_heq Λ a b f ((verdierDual Λ b).obj (op N)))
 
 set_option maxHeartbeats 400000 in
+-- the kernel check of the instantiated abstract lemma exceeds the default heartbeat limit
 /-- The Künneth–Verdier isomorphism `κ : M ⊠ 𝔻_Y N ≅ RHom(Lp_Y^* N, Rp_X^! M)` is natural
 in `N`. -/
 @[reassoc]
