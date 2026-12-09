@@ -92,9 +92,9 @@ theorem exists_supported_koszul_unit_summand
         TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x
     have : H.Additive := inferInstance
     have : (TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).Additive := inferInstance
-    have : S.Additive := by
-      dsimp [S]
-      infer_instance
+    have : (SheafOfModules.forget (moduleRings X.toRingedSpace)).Additive := ⟨rfl⟩
+    have : (PresheafOfModules.toPresheaf (moduleRings X.toRingedSpace).obj).Additive := ⟨rfl⟩
+    have : S.Additive := inferInstance
     have hQx : IsZero (S.obj (H.obj Q.obj)) := by
       have : Subsingleton (S.obj (H.obj Q.obj)) := hQT n x hx
       exact AddCommGrpCat.isZero_of_subsingleton _

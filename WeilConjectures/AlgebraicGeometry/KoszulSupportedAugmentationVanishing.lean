@@ -22,11 +22,43 @@ import Mathlib.CategoryTheory.Localization.HomEquiv
 
 set_option autoImplicit false
 
-universe u w
+universe u w w₁ w₂ w₃
 
 open CategoryTheory CategoryTheory.Limits
 
 namespace AlgebraicGeometry
+
+/-- Vanishing in the derived category does not depend on the chosen localization. The two
+derived-category structures are implicit arguments, so callers can name the target one. -/
+private theorem isZero_Q_obj_of_isZero {C : Type*} [Category* C] [Abelian C]
+    {h₁ : HasDerivedCategory.{w₁} C} {h₂ : HasDerivedCategory.{w₂} C}
+    (K : CochainComplex C ℤ) (hK : IsZero ((@DerivedCategory.Q C _ _ h₁).obj K)) :
+    IsZero ((@DerivedCategory.Q C _ _ h₂).obj K) := by
+  let e := Localization.uniq (@DerivedCategory.Q C _ _ h₁) (@DerivedCategory.Q C _ _ h₂)
+    (HomologicalComplex.quasiIso C (.up ℤ))
+  let : PreservesLimit (Functor.empty _) e.functor :=
+    e.symm.toAdjunction.rightAdjoint_preservesLimits.preservesLimitsOfShape.preservesLimit
+  let : e.functor.PreservesZeroMorphisms :=
+    Functor.preservesZeroMorphisms_of_preserves_terminal_object
+  exact (e.functor.map_isZero hK).of_iso
+    ((Localization.compUniqFunctor _ _ (HomologicalComplex.quasiIso C (.up ℤ))).app K).symm
+
+/-- Composing with an exact functor preserves vanishing of the derived image of a complex. The
+derived-category structures are implicit arguments, so callers can name the one on the target. -/
+private theorem isZero_mapDerivedCategory_comp_obj {C₁ C₂ C₃ : Type*} [Category* C₁]
+    [Abelian C₁] [Category* C₂] [Abelian C₂] [Category* C₃] [Abelian C₃]
+    {_ : HasDerivedCategory.{w₁} C₁} {_ : HasDerivedCategory.{w₂} C₂}
+    {h₃ : HasDerivedCategory.{w₃} C₃} (F : C₁ ⥤ C₂) (H : C₂ ⥤ C₃) [F.Additive]
+    [PreservesFiniteLimits F] [PreservesFiniteColimits F] [H.Additive]
+    [PreservesFiniteLimits H] [PreservesFiniteColimits H] (K : CochainComplex C₁ ℤ)
+    (hK : IsZero (F.mapDerivedCategory.obj (DerivedCategory.Q.obj K))) :
+    IsZero ((F ⋙ H).mapDerivedCategory.obj (DerivedCategory.Q.obj K)) :=
+  (H.mapDerivedCategory.map_isZero hK).of_iso
+    ((F ⋙ H).mapDerivedCategoryFactors.app K ≪≫
+      DerivedCategory.Q.mapIso ((Functor.mapHomologicalComplexCompIso (Iso.refl (F ⋙ H))
+        (.up ℤ)).app K).symm ≪≫
+      (H.mapDerivedCategoryFactors.app _).symm ≪≫
+      (H.mapDerivedCategory.mapIso (F.mapDerivedCategoryFactors.app K)).symm)
 
 -- Transporting the comparison across three chosen localization categories needs extra elaboration.
 set_option backward.isDefEq.respectTransparency false in
@@ -53,6 +85,8 @@ private theorem supported_hom_colimit
     (HasDerivedCategory.{w} (SheafOfModules.{u}
       ((moduleRings (Spec (.of A)).toRingedSpace).over
         (⨆ i : Fin r, PrimeSpectrum.basicOpen (f i)))))
+  let : Abelian S := inferInstance
+  let : Abelian T := inferInstance
   let F : S ⥤ T := SheafOfModules.overFunctor.{u}
     (moduleRings (Spec (.of A)).toRingedSpace) (koszulOpen A r f)
   let Qw : CochainComplex S ℤ ⥤ DerivedCategory S := DerivedCategory.Q
@@ -77,20 +111,11 @@ private theorem supported_hom_colimit
     (SheafOfModules.{u} (moduleRings (koszulOpen A r f).toScheme.toRingedSpace))
   let Qs : CochainComplex S ℤ ⥤ DerivedCategory S := DerivedCategory.Q
   let := HasDerivedCategory.standard T
-  let QsU : CochainComplex T ℤ ⥤ DerivedCategory T := DerivedCategory.Q
   let Es : schemeDerivedQCohCategory (Spec (.of A)) := ⟨Qs.obj K, fun n ↦
     (SheafOfModules.isQuasicoherent
       (moduleRings (Spec (.of A)).toRingedSpace)).prop_of_iso
       ((DerivedCategory.homologyFunctorFactors S n).app K).symm (hK n)⟩
-  let eU := Localization.uniq QwU QsU (HomologicalComplex.quasiIso T (.up ℤ))
-  let GU := eU.functor
-  let : PreservesLimit (Functor.empty _) GU :=
-    eU.symm.toAdjunction.rightAdjoint_preservesLimits.preservesLimitsOfShape.preservesLimit
-  let : GU.PreservesZeroMorphisms :=
-    Functor.preservesZeroMorphisms_of_preserves_terminal_object
-  have hzCs : IsZero (QsU.obj C) := (GU.map_isZero hzCw).of_iso
-    ((Localization.compUniqFunctor QwU QsU
-      (HomologicalComplex.quasiIso T (.up ℤ))).app C).symm
+  have hzCs := isZero_Q_obj_of_isZero (h₂ := HasDerivedCategory.standard T) C hzCw
   have hzRs : IsZero (F.mapDerivedCategory.obj Es.obj) :=
     hzCs.of_iso (F.mapDerivedCategoryFactors.app K)
   let H := Equivalence.functor
@@ -98,21 +123,11 @@ private theorem supported_hom_colimit
     (D := SheafOfModules.{u}
       (moduleRings (koszulOpen A r f).toScheme.toRingedSpace))
     (Scheme.Modules.overEquiv (koszulOpen A r f))
+  have : H.PreservesZeroMorphisms := Functor.preservesZeroMorphisms_of_isLeftAdjoint _
+  have : PreservesLimitsOfShape (Discrete WalkingPair) H := inferInstance
   let : H.Additive := Functor.additive_of_preserves_binary_products H
-  let : PreservesFiniteLimits (F ⋙ H) := comp_preservesFiniteLimits F H
-  let : PreservesFiniteColimits (F ⋙ H) := comp_preservesFiniteColimits F H
-  have hzH := H.mapDerivedCategory.map_isZero hzRs
-  let Qv := DerivedCategory.Q
-    (C := SheafOfModules.{u}
-      (moduleRings (koszulOpen A r f).toScheme.toRingedSpace))
-  let ecomp : (F ⋙ H).mapDerivedCategory.obj Es.obj ≅
-      H.mapDerivedCategory.obj (F.mapDerivedCategory.obj Es.obj) :=
-    (F ⋙ H).mapDerivedCategoryFactors.app K ≪≫
-      Qv.mapIso ((Functor.mapHomologicalComplexCompIso (Iso.refl (F ⋙ H))
-        (.up ℤ)).app K).symm ≪≫
-      (H.mapDerivedCategoryFactors.app C).symm ≪≫
-      (H.mapDerivedCategory.mapIso (F.mapDerivedCategoryFactors.app K)).symm
-  have hzFH : IsZero ((F ⋙ H).mapDerivedCategory.obj Es.obj) := hzH.of_iso ecomp
+  have hzFH := isZero_mapDerivedCategory_comp_obj (h₃ := HasDerivedCategory.standard _) F H K
+    hzRs
   obtain ⟨_, _, _, ι, _, ⟨hc⟩⟩ :=
     (affine_perfect_open_represent_cohomology A r f Es).2.2.2
   let Ds := koszulOpenHomDiagram A r f Es.obj

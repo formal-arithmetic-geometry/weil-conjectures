@@ -41,6 +41,42 @@ private lemma schemeMV_composition_postcompose
   simpa only [Category.assoc] using congrArg (fun v ↦ v ≫ R.map t) hc
 
 set_option backward.isDefEq.respectTransparency.types false in
+-- `schemeMVOpenComposition_restricted_source_unit`, generic in the instance used for the
+-- restricted complex, so that it unifies syntactically with the other equations.
+private lemma schemeMVOpenComposition_restricted_source_unit'
+    (X Y : Scheme.{u}) (h : X ⟶ Y) (W : Y.Opens)
+    [HasDerivedCategory.{w} (SheafOfModules.{u} (moduleRings X.toRingedSpace))]
+    [HasDerivedCategory.{w} (SheafOfModules.{u} (moduleRings Y.toRingedSpace))]
+    [∀ T : X.Opens, HasDerivedCategory.{w}
+      (SheafOfModules.{u} (moduleRings T.toScheme.toRingedSpace))]
+    [∀ T : Y.Opens, HasDerivedCategory.{w}
+      (SheafOfModules.{u} (moduleRings T.toScheme.toRingedSpace))]
+    {i : (schemeOpenRestriction X (h ⁻¹ᵁ W)).PreservesZeroMorphisms}
+    (β : schemeDerivedDirectImage (h ⁻¹ᵁ W).ι ⋙ schemeDerivedDirectImage h ≅
+      schemeDerivedDirectImage (h ∣_ W) ⋙ schemeDerivedDirectImage W.ι)
+    (hβ : β = (schemeMVDirectImageComposition (h ⁻¹ᵁ W).ι h).symm ≪≫
+      eqToIso (congrArg schemeDerivedDirectImage (morphismRestrict_ι h W).symm) ≪≫
+      schemeMVDirectImageComposition (h ∣_ W) W.ι)
+    (I : CochainComplex (SheafOfModules.{u} (moduleRings X.toRingedSpace)) ℤ) :
+    let J := ((schemeOpenRestriction X (h ⁻¹ᵁ W)).mapHomologicalComplex (.up ℤ)).obj I
+    let G := RingedSpace.moduleDirectImage (h ∣_ W).toLRSHom.toShHom
+    let RY := RingedSpace.moduleDirectImage W.ι.toLRSHom.toShHom
+    let b₀ := (Functor.mapHomologicalComplexCompIso
+        (schemeMVUnderivedOpenComposition h W) (.up ℤ) ≪≫
+      (Functor.mapHomologicalComplexCompIso (Iso.refl (G ⋙ RY)) (.up ℤ)).symm).hom.app J
+    (schemeMVDirectImageLocalization h).app (schemeOpenModuleImageComplex X (h ⁻¹ᵁ W) I) ≫
+      (schemeDerivedDirectImage h).map
+        ((schemeMVDirectImageLocalization (h ⁻¹ᵁ W).ι).app J) ≫
+      β.hom.app (DerivedCategory.Q.obj J) =
+    DerivedCategory.Q.map b₀ ≫
+      (schemeMVDirectImageLocalization W.ι).app
+        ((G.mapHomologicalComplex (.up ℤ)).obj J) ≫
+      (schemeDerivedDirectImage W.ι).map
+        ((schemeMVDirectImageLocalization (h ∣_ W)).app J) := by
+  obtain rfl : schemeOpenRestriction_preservesZeroMorphisms_of_additive X (h ⁻¹ᵁ W) = i := rfl
+  exact schemeMVOpenComposition_restricted_source_unit X Y h W β hβ I
+
+set_option backward.isDefEq.respectTransparency.types false in
 /-- Left-hand composition normalization to the complex-composition composite.
 (Stacks, Tags 08FE, 0D5T, 079V) -/
 theorem schemeMV_composition_left_normalization
@@ -75,10 +111,9 @@ theorem schemeMV_composition_left_normalization
   let β := (schemeMVDirectImageComposition (h ⁻¹ᵁ W).ι h).symm ≪≫
     eqToIso (congrArg schemeDerivedDirectImage (morphismRestrict_ι h W).symm) ≪≫
     schemeMVDirectImageComposition (h ∣_ W) W.ι
-  have hc := schemeMVOpenComposition_restricted_source_unit X Y h W β rfl I
   have hf := schemeMVOpenComposition_restriction_factors X Y h W I
-  dsimp only [] at hc hf ⊢
+  dsimp only [] at hf ⊢
   exact schemeMV_composition_postcompose (schemeDerivedDirectImage W.ι)
-    _ _ _ _ _ _ _ _ hf hc
+    _ _ _ _ _ _ _ _ hf (schemeMVOpenComposition_restricted_source_unit' X Y h W β rfl I)
 
 end AlgebraicGeometry

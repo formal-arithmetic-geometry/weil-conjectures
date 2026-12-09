@@ -30,6 +30,66 @@ local instance QCohTensorResolutionCoordinateFactorization_objZero
     ((curriedTensor X.Modules).obj M).PreservesZeroMorphisms :=
   SheafOfModules.preservesZeroMorphisms_curriedTensor_obj X.sheaf M
 
+section
+
+variable (Y : Scheme.{u}) (M N : Y.Modules) [M.IsQuasicoherent] [N.IsQuasicoherent]
+  (U : Y.affineOpens) (MA NA : ModuleCat.{u} (Γ(Y, U.1) : Type u))
+  (sM : MA ≃ₗ[Γ(Y, U.1)] M.val.obj (op U.1))
+  (sN : NA ≃ₗ[Γ(Y, U.1)] N.val.obj (op U.1))
+  (P : ProjectiveResolution MA) (K F : CochainComplex Y.Modules ℤ)
+  (q : K ⟶ (CochainComplex.singleFunctor Y.Modules 0).obj M)
+  (s : F ⟶ (CochainComplex.singleFunctor Y.Modules 0).obj N)
+  (hK : CochainComplex.IsKFlatTensor (R := Y.sheaf) K)
+  (hF : CochainComplex.IsKFlatTensor (R := Y.sheaf) F)
+  (hq : QuasiIso q) (hs : QuasiIso s) (n : ℕ)
+
+/- The factorization is proved in four `rfl` steps. Each step unfolds at most one of the named
+homologies of `QCohTensorResolutionCoordinateSheafIso`, which keeps the kernel from unfolding the
+restriction functor for two of them in one declaration. -/
+
+private theorem tensorResolutionCoordinateSheafIso_eq_trans :
+    tensorResolutionCoordinateSheafIso Y M N U MA NA sM sN P K F q s hK hF hq hs n =
+      tensorResolutionCoordinateChartIso N U MA NA sN P n ≪≫
+        tensorResolutionCoordinateComparisonIso' Y M N U MA sM P K F q s hK hF hq hs (-(n : ℤ)) ≪≫
+        (tensorResolutionCoordinateRestrictIso Y U K
+          ((CochainComplex.singleFunctor Y.Modules 0).obj N) (-(n : ℤ))).symm :=
+  rfl
+
+private theorem tensorResolutionCoordinateSheafIso_trans_chart :
+    tensorResolutionCoordinateChartIso N U MA NA sN P n ≪≫
+        tensorResolutionCoordinateComparisonIso' Y M N U MA sM P K F q s hK hF hq hs (-(n : ℤ)) ≪≫
+        (tensorResolutionCoordinateRestrictIso Y U K
+          ((CochainComplex.singleFunctor Y.Modules 0).obj N) (-(n : ℤ))).symm =
+      tensorResolutionChartHomologyIso N U MA NA sN P n ≪≫
+        tensorResolutionCoordinateComparisonIso Y M N U MA sM P K F q s hK hF hq hs (-(n : ℤ)) ≪≫
+        (tensorResolutionCoordinateRestrictIso Y U K
+          ((CochainComplex.singleFunctor Y.Modules 0).obj N) (-(n : ℤ))).symm :=
+  rfl
+
+private theorem tensorResolutionCoordinateSheafIso_trans_restrict :
+    tensorResolutionChartHomologyIso N U MA NA sN P n ≪≫
+        tensorResolutionCoordinateComparisonIso Y M N U MA sM P K F q s hK hF hq hs (-(n : ℤ)) ≪≫
+        (tensorResolutionCoordinateRestrictIso Y U K
+          ((CochainComplex.singleFunctor Y.Modules 0).obj N) (-(n : ℤ))).symm =
+      tensorResolutionChartHomologyIso N U MA NA sN P n ≪≫
+        tensorResolutionAffineComparisonIso Y M N U MA sM P K F q s hK hF hq hs (-(n : ℤ)) ≪≫
+        (tensorResolutionAffineRestrictHomologyIso Y U K
+          ((CochainComplex.singleFunctor Y.Modules 0).obj N) (-(n : ℤ))).symm :=
+  rfl
+
+private theorem tensorResolutionCoordinateSheafIso_trans_affine :
+    tensorResolutionChartHomologyIso N U MA NA sN P n ≪≫
+        tensorResolutionAffineComparisonIso Y M N U MA sM P K F q s hK hF hq hs (-(n : ℤ)) ≪≫
+        (tensorResolutionAffineRestrictHomologyIso Y U K
+          ((CochainComplex.singleFunctor Y.Modules 0).obj N) (-(n : ℤ))).symm =
+      tensorResolutionChartHomologyIso N U MA NA sN P n ≪≫
+        tensorResolutionChartComparisonIso Y M N U MA sM P K F q s hK hF hq hs (-(n : ℤ)) ≪≫
+        (tensorResolutionNormalizedRestrictHomologyIso U.2.fromSpec K
+          ((CochainComplex.singleFunctor Y.Modules 0).obj N) (-(n : ℤ))).symm :=
+  rfl
+
+end
+
 /-- The canonical sheaf coordinates factor through the affine model and K-flat comparison. -/
 theorem tensorResolutionCoordinateSheafIso_factors
     (Y : Scheme.{u}) (M N : Y.Modules) [M.IsQuasicoherent] [N.IsQuasicoherent]
@@ -46,6 +106,9 @@ theorem tensorResolutionCoordinateSheafIso_factors
       (tensorResolutionChartHomologyIso N U MA NA sN P n ≪≫
         tensorResolutionChartComparisonIso Y M N U MA sM P K F q s hK hF hq hs (-(n : ℤ)) ≪≫
         (tensorResolutionNormalizedRestrictHomologyIso U.2.fromSpec K
-          ((CochainComplex.singleFunctor Y.Modules 0).obj N) (-(n : ℤ))).symm) := by
-  rfl
+          ((CochainComplex.singleFunctor Y.Modules 0).obj N) (-(n : ℤ))).symm) :=
+  (tensorResolutionCoordinateSheafIso_eq_trans ..).trans
+    ((tensorResolutionCoordinateSheafIso_trans_chart ..).trans
+      ((tensorResolutionCoordinateSheafIso_trans_restrict ..).trans
+        (tensorResolutionCoordinateSheafIso_trans_affine ..)))
 end AlgebraicGeometry
