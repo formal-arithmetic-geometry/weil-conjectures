@@ -604,7 +604,7 @@ set_option linter.auxLemma false in
 attribute [local instance 100000] DerivedCategoryModule._proof_1 DerivedCategoryModule._proof_2
 
 attribute [local implicit_reducible] ordinaryFiniteSingleFunctor ordinaryFiniteDegreeZero
-  derivedTensorUnit CategoryTheory.constantSheaf
+  derivedTensorUnit
 attribute [local irreducible] DerivedCategory HasDerivedCategory.ofIsGrothendieckAbelian
   HasDerivedCategory.ofHasKInjectiveResolutions Functor.leftDerivedFunctor
   Functor.rightDerivedFunctor Functor.mapDerivedCategory DerivedCategory.singleFunctors

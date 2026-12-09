@@ -18,7 +18,7 @@ open CategoryTheory CategoryTheory.Limits MonoidalCategory
 namespace AlgebraicGeometry.Etale
 set_option linter.auxLemma false in
 attribute [local instance] DerivedCategoryModule._proof_1 DerivedCategoryModule._proof_2
-attribute [local implicit_reducible] constantComplex constantSheaf
+attribute [local implicit_reducible] constantComplex
   GrothendieckTopology.monoidalCategory_sheaf_of_essentiallySmall
 attribute [local implicit_reducible] sheafMonoidalCategory sheafBraidedCategory derivedTensorRight
 attribute [local instance 20000] SymmetricCategory.toBraidedCategory

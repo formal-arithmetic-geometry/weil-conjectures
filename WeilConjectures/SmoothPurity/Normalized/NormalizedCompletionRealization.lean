@@ -240,7 +240,6 @@ attribute [local irreducible] completedIntegralCoefficientSheafUnrestricted
   unrestrictedTowerUnit IntegralOnSlice.augmentation
   CochainComplex.mappingCocone.lift
 attribute [local implicit_reducible] completedIntegralCommRingSheafUnrestricted
-  CategoryTheory.sheafCompose
   IntegralOnSlice.Site IntegralOnSlice.siteCategory
   IntegralOnSlice.topology IntegralOnSlice.restrict IntegralOnSlice.ring
   IntegralOnSlice.finite IntegralOnSlice.projection IntegralOnSlice.tower IntegralOnSlice.level

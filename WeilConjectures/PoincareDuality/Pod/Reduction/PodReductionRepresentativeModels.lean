@@ -138,7 +138,7 @@ attribute [local irreducible] DerivedCategory _root_.instCategoryDerivedCategory
   pullbackTensorSequenceInverse integralComparisonSequencePullback
   pullbackTensorSystemComparison PodReductionRepresentatives.systemChain
 attribute [local implicit_reducible] CategoryTheory.uniformProd
-  CategoryTheory.sheafCompose CommRingCat.hasForgetToRingCat
+   CommRingCat.hasForgetToRingCat
   integralCoefficientSheaf integralCoefficientCommRingSheaf
   integralReductionTargetHasDerivedCategory coefficientFiniteHasDerived
   coefficientIntegralInternalHom coefficientSequenceInternalHom coefficientFiniteInternalHom

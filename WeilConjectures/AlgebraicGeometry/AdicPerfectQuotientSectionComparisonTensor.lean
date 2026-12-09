@@ -38,7 +38,7 @@ attribute [local irreducible] derivedExtension extend change
   AdicQuotientSections.rightAdjoint AdicQuotientSections.adjunction
   AdicQuotientSections.step AdicPerfectModel.constantPresentationIso
 
-attribute [local implicit_reducible] sheafCompose Functor.sheafPushforwardContinuous
+attribute [local implicit_reducible] Functor.sheafPushforwardContinuous
 
 private def associatorWhisker {D E F G : Type*} [Category* D] [Category* E]
     [Category* F] [Category* G] {L : E ⥤ F} {K : F ⥤ G} {N : E ⥤ G}

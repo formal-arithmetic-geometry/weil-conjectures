@@ -264,7 +264,6 @@ section DescentProof
 attribute [local instance 3000] integralTowerHasDerivedCategory
 
 attribute [local implicit_reducible] completedIntegralCommRingSheafUnrestricted
-  CategoryTheory.sheafCompose
 
 attribute [local irreducible] completedIntegralCoefficientSheafUnrestricted
   inverseImageCompletedCoefficientMap isoSectionwiseModuleInverseImage
@@ -348,7 +347,6 @@ private theorem assembled_cone_descent
 end DescentProof
 
 attribute [local implicit_reducible] completedIntegralCommRingSheafUnrestricted
-  CategoryTheory.sheafCompose
 
 attribute [local irreducible] completedIntegralCoefficientSheafUnrestricted
   integralOperationsGoodComplex coefficientSequenceLimit TrfCompletionRoosNormalized

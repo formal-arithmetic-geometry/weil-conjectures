@@ -168,7 +168,6 @@ private def sectionScalar (a : (O.obj ⋙ forget CommRingCat).sections)
   End.of ⟨PresheafOfModules.sectionsSMul M.val ⟨a.val, a.property⟩⟩
 
 attribute [local implicit_reducible] SheafOfModules.unit PresheafOfModules.unit
-  CategoryTheory.sheafCompose
 
 private theorem unit_action_apply (M : ConstantCompletion.Mod O)
     (s : End (SheafOfModules.unit (siteModuleRings O))) (U : Cᵒᵖ) (x : M.val.obj U) :

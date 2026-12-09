@@ -141,7 +141,7 @@ attribute [local implicit_reducible] coefficientSequenceCommRingSheaf
   integralCoefficientSheaf integralCoefficientSheafTransition
   WeilConjectures.SemilinearSections.systemRing
   WeilConjectures.SemilinearSections.ringPresheaf WeilConjectures.SemilinearSections.rings
-  sheafCompose ProEtale.SemilinearProperOpen.derived RingHom.ulift
+   ProEtale.SemilinearProperOpen.derived RingHom.ulift
   SemilinearSections.moduleAbelian SemilinearSections.hasDerived coefficientSequenceHasDerived
   CommRingCat.hasForgetToRingCat
 

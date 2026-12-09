@@ -35,7 +35,6 @@ attribute [local irreducible] CategoryTheory.constantSheaf HasDerivedCategory.st
 attribute [local implicit_reducible] SheafOfModules.KFlatTotalTensorModel.monoidal
   SheafOfModules.KFlatTotalTensorModel.tensor
   WeilConjectures.completedIntegralCommRingSheafUnrestricted
-  CategoryTheory.sheafCompose
   WeilConjectures.IntegralOnSlice.Site WeilConjectures.IntegralOnSlice.siteCategory
   WeilConjectures.IntegralOnSlice.topology
   WeilConjectures.IntegralOnSlice.restrict WeilConjectures.IntegralOnSlice.ring

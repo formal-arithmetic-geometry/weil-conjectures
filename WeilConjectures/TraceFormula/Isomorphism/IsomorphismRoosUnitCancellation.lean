@@ -33,7 +33,7 @@ attribute [local irreducible] completedIntegralCoefficientSheafUnrestricted
   unrestrictedIntegralTransition inverseImageReductionProduct
 
 attribute [local implicit_reducible] completedIntegralCommRingSheafUnrestricted
-  CategoryTheory.sheafCompose integralOperationsRoosFunctor integralOperationsRoos
+   integralOperationsRoosFunctor integralOperationsRoos
   integralOperationsPullbackComplexFunctor integralOperationsPullbackTowerFunctor
   trfQuotientTowerFunctor unrestrictedIntegralComplexFunctor
   unrestrictedIntegralReductionFunctor scalarReductionExtension

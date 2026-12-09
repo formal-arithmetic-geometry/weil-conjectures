@@ -148,8 +148,8 @@ private theorem reduction_tensor_isIso (l : ℕ) [Fact l.Prime]
   have : P.IsLeftAdjoint :=
     (pointUpperStarLowerStarAdjunction.comp
       (ProEtale.upperStarLowerStarAdjunction Ab.{u + 1} (toSpecZ X))).isLeftAdjoint
-  have : P.Additive := rightExactFunctor_le_additiveFunctor _ _ _ (by
-    rw [rightExactFunctor_iff]
+  have : P.Additive := preservesFiniteColimits_le_additiveFunctor _ _ _ (by
+    rw [ObjectProperty.preservesFiniteColimits_iff]
     infer_instance)
   let c := CokernelCofork.ofπ (spEllPointReduction.{u} l E n) hz
   have hp := CokernelCofork.mapIsColimit c hc P

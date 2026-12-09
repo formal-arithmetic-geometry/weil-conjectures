@@ -54,7 +54,7 @@ namespace WeilConjectures
 attribute [local implicit_reducible] integralOperationsRoos integralOperationsRoosFunctor
   roosF roosConeFunctor podRestrictedTower
   podOrdinaryReindex
-  completedIntegralCommRingSheafUnrestricted CategoryTheory.sheafCompose
+  completedIntegralCommRingSheafUnrestricted
   isoSectionwiseModuleInverseImage integralComparisonSequencePullback
   integralComparisonSequenceDirectImage integralComparisonDerivedSequencePullback
   CochainComplex.mappingCocone integralOperationsTowerStep

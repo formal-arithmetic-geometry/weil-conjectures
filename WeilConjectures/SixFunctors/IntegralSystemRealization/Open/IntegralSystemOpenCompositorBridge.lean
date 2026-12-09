@@ -76,7 +76,7 @@ attribute [local implicit_reducible] coefficientSequenceCommRingSheaf
   integralCoefficientSheaf integralCoefficientSheafTransition
   WeilConjectures.SemilinearSections.systemRing
   WeilConjectures.SemilinearSections.ringPresheaf WeilConjectures.SemilinearSections.rings
-  sheafCompose ProEtale.SemilinearProperOpen.derived RingHom.ulift
+   ProEtale.SemilinearProperOpen.derived RingHom.ulift
 
 variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
   [Algebra ℚ_[l] E] [FiniteDimensional ℚ_[l] E]

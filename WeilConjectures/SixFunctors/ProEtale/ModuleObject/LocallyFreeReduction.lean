@@ -162,12 +162,14 @@ lemma nsmul_id_cokernelEndPowTower_padicIntegersSmul_eq_zero {X : Scheme.{u}}
     rw [padicIntegersSmul_pow_asHom, hκ, ← NatTrans.comp_app, ← End.mul_asHom, ← map_mul,
       ← mul_pow, mul_comm ϖ, hd, ← Nat.cast_pow, map_natCast, ← nsmul_one]
     rfl
+  rw [cokernelEndPowTower_obj]
   set f := (padicIntegersSmul ϖ M ^ n).asHom
   have h : (ℓ ^ n) • 𝟙 (cokernel f) = 0 := by
     refine (cancel_epi (cokernel.π f)).1 ?_
     rw [comp_zero, Preadditive.comp_nsmul, Category.comp_id,
       ← Category.id_comp (cokernel.π f), ← Preadditive.nsmul_comp, hN, Category.assoc,
       cokernel.condition, comp_zero]
+  generalize cokernel f = K at h ⊢
   have := congrArg (Mod.forget (D := Sheaf (Scheme.ProEt.topology X) Ab.{u + 1}) R).map h
   rwa [Functor.map_nsmul, CategoryTheory.Functor.map_id, Functor.map_zero] at this
 
