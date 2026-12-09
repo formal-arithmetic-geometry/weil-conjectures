@@ -106,13 +106,10 @@ abbrev levelOpen :
 abbrev levelGeometryAdjunction {X' Y' : Scheme.{u}} (f : X' ⟶ Y') :=
   (proEtaleConstantRingAdjunction (SpTowerShriek.R l E n) f).mapDerivedCategoryRightDerivedAdjunction
 
-/-- The level `n` kernel pre-unit
-`K ⟶ j^* j_! K ⟶ a_* a^* j^* j_! K ⟶ a_* Δ_* Δ^* a^* j^* j_! K ≅ a_* Δ_* Δ^* b^* j_! K ⟶
-(a_* b^* j_! K)(1)[2]` of a level `n` diagonal kernel `κ`. Followed by the inverse of base change,
-it is the kernel unit `K ⟶ (e^* p_* j_! K)(1)[2]`. -/
-def levelKernelPreUnit (κ : levelKernelSource l E c n ⟶ levelKernelTarget l E c hX ch n)
-    (K : proEtaleDerivedCategory X (SpTowerShriek.R l E n)) :
-    K ⟶ (levelKernelTarget l E c hX ch n).obj
+/-- The level `n` diagonal unit
+`K ⟶ j^* j_! K ⟶ a_* a^* j^* j_! K ⟶ a_* Δ_* Δ^* a^* j^* j_! K ≅ a_* Δ_* Δ^* b^* j_! K`. -/
+def levelDiagonalUnit (K : proEtaleDerivedCategory X (SpTowerShriek.R l E n)) :
+    K ⟶ (levelKernelSource l E c n).obj
       ((proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n)
         (pullback.fst c.g e)).obj ((levelOpen l E c b n).obj K)) :=
   (SpTowerShriek.comparisonLevelOpenAdjunction l E b c.i n).unit.app K ≫
@@ -123,8 +120,18 @@ def levelKernelPreUnit (κ : levelKernelSource l E c n ⟶ levelKernelTarget l E
     (proEtaleConstantRingPushforward (SpTowerShriek.R l E n)
       (pullback.snd c.g e)).rightDerivedFunctor.map
       ((proEtaleConstantRingPushforward (SpTowerShriek.R l E n) c.selfGraph).rightDerivedFunctor.map
-        ((levelDiagonalIso l E c n).hom.app ((levelOpen l E c b n).obj K))) ≫
-    κ.app _
+        ((levelDiagonalIso l E c n).hom.app ((levelOpen l E c b n).obj K)))
+
+/-- The level `n` kernel pre-unit
+`K ⟶ j^* j_! K ⟶ a_* a^* j^* j_! K ⟶ a_* Δ_* Δ^* a^* j^* j_! K ≅ a_* Δ_* Δ^* b^* j_! K ⟶
+(a_* b^* j_! K)(1)[2]` of a level `n` diagonal kernel `κ`. Followed by the inverse of base change,
+it is the kernel unit `K ⟶ (e^* p_* j_! K)(1)[2]`. -/
+def levelKernelPreUnit (κ : levelKernelSource l E c n ⟶ levelKernelTarget l E c hX ch n)
+    (K : proEtaleDerivedCategory X (SpTowerShriek.R l E n)) :
+    K ⟶ (levelKernelTarget l E c hX ch n).obj
+      ((proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n)
+        (pullback.fst c.g e)).obj ((levelOpen l E c b n).obj K)) :=
+  levelDiagonalUnit l E c b n K ≫ κ.app _
 
 end Level
 
@@ -200,32 +207,82 @@ abbrev towerKernelTarget {ch : Chern l E X} (t : Twisting l E ch) :
       (realization l E b X (q.abelian X)).inverse) ⋙
     towerTwist l E b q t ⋙ shiftFunctor _ (2 : ℤ)
 
+/-- The tower base change map, on extensions by zero of constructible towers, as an isomorphism.
+-/
+def towerBaseChangeOpenIso :
+    (inclusion l E b q X ⋙ (realization l E b X (q.abelian X)).functor ⋙
+        SpTowerShriek.openD l E b (o.openOp c.i)) ⋙
+      (SpTowerShriek.push l E b (o.geometry c.g) ⋙ SpTowerShriek.pull l E b (o.geometry e)) ≅
+    (inclusion l E b q X ⋙ (realization l E b X (q.abelian X)).functor ⋙
+        SpTowerShriek.openD l E b (o.openOp c.i)) ⋙
+      (SpTowerShriek.pull l E b (o.geometry (pullback.fst c.g e)) ⋙
+        SpTowerShriek.push l E b (o.geometry (pullback.snd c.g e))) :=
+  haveI : ∀ M, IsIso ((Functor.whiskerLeft (inclusion l E b q X ⋙
+      (realization l E b X (q.abelian X)).functor ⋙ SpTowerShriek.openD l E b (o.openOp c.i))
+      (towerBaseChange l E b o e c)).app M) :=
+    fun M ↦ isIso_towerBaseChange_app_openD l E c b o q M.2
+  haveI := NatIso.isIso_of_isIso_app (Functor.whiskerLeft (inclusion l E b q X ⋙
+      (realization l E b X (q.abelian X)).functor ⋙ SpTowerShriek.openD l E b (o.openOp c.i))
+      (towerBaseChange l E b o e c))
+  asIso (Functor.whiskerLeft _ (towerBaseChange l E b o e c))
+
+/-- The first part `M ⟶ a_* Δ_* Δ^* (b^* j_! M)` of the tower kernel unit, in the coordinates of
+the source of a diagonal kernel. -/
+def towerKernelUnitSource :
+    inclusion l E b q X ⟶ inclusion l E b q X ⋙ (realization l E b X (q.abelian X)).functor ⋙
+      SpTowerShriek.openD l E b (o.openOp c.i) ⋙
+      SpTowerShriek.pull l E b (o.geometry (pullback.fst c.g e)) ⋙
+      (realization l E b _ (q.abelian _)).inverse ⋙ towerKernelSource l E c b o q :=
+  Functor.whiskerLeft (inclusion l E b q X) (realization l E b X (q.abelian X)).unitIso.hom ≫
+    Functor.whiskerLeft (inclusion l E b q X ⋙ (realization l E b X (q.abelian X)).functor)
+      (Functor.whiskerRight (towerKernelPreUnit l E c b o)
+        (realization l E b X (q.abelian X)).inverse) ≫
+    Functor.whiskerLeft (inclusion l E b q X ⋙ (realization l E b X (q.abelian X)).functor ⋙
+        SpTowerShriek.openD l E b (o.openOp c.i) ⋙
+        SpTowerShriek.pull l E b (o.geometry (pullback.fst c.g e)))
+      (Functor.whiskerRight (realization l E b _ (q.abelian _)).counitIso.inv
+        (SpTowerShriek.pull l E b (o.geometry c.selfGraph) ⋙
+          SpTowerShriek.push l E b (o.geometry c.selfGraph) ⋙
+          SpTowerShriek.push l E b (o.geometry (pullback.snd c.g e)) ⋙
+          (realization l E b X (q.abelian X)).inverse))
+
+/-- The last part `a_* b^* j_! M ≅ e^* p_* j_! M` of the tower kernel unit: the inverse of base
+change. -/
+def towerKernelUnitTarget :
+    inclusion l E b q X ⋙ (realization l E b X (q.abelian X)).functor ⋙
+        SpTowerShriek.openD l E b (o.openOp c.i) ⋙
+        SpTowerShriek.pull l E b (o.geometry (pullback.fst c.g e)) ⋙
+        (realization l E b _ (q.abelian _)).inverse ⋙
+        (realization l E b _ (q.abelian _)).functor ⋙
+        SpTowerShriek.push l E b (o.geometry (pullback.snd c.g e)) ⋙
+        (realization l E b X (q.abelian X)).inverse ⟶
+      inclusion l E b q X ⋙ F l E b o q c ⋙ etalePullback l E b o q e :=
+  Functor.whiskerLeft (inclusion l E b q X ⋙ (realization l E b X (q.abelian X)).functor ⋙
+      SpTowerShriek.openD l E b (o.openOp c.i) ⋙
+      SpTowerShriek.pull l E b (o.geometry (pullback.fst c.g e)))
+    (Functor.whiskerRight (realization l E b _ (q.abelian _)).counitIso.hom
+      (SpTowerShriek.push l E b (o.geometry (pullback.snd c.g e)) ⋙
+        (realization l E b X (q.abelian X)).inverse)) ≫
+    Functor.whiskerRight (towerBaseChangeOpenIso l E c b o q).inv
+      (realization l E b X (q.abelian X)).inverse ≫
+    Functor.whiskerLeft (inclusion l E b q X ⋙ (realization l E b X (q.abelian X)).functor ⋙
+        SpTowerShriek.openD l E b (o.openOp c.i) ⋙
+        SpTowerShriek.push l E b (o.geometry c.g))
+      (Functor.whiskerRight (realization l E b Y (q.abelian Y)).counitIso.inv
+        (SpTowerShriek.pull l E b (o.geometry e) ⋙ (realization l E b X (q.abelian X)).inverse))
+
 /-- The tower kernel unit `M ⟶ (e^* p_* j_! M)(1)[2]` on constructible towers of a diagonal
 kernel `κ`: the kernel pre-unit, the kernel, and the inverse of base change. -/
 def towerKernelUnit {ch : Chern l E X} (t : Twisting l E ch)
     (κ : towerKernelSource l E c b o q ⟶ towerKernelTarget l E c b o q t) :
-    inclusion l E b q X ⟶ inclusion l E b q X ⋙ F l E b o q c ⋙ twistedPullback l E b o q e t where
-  app M :=
-    (realization l E b X (q.abelian X)).unitIso.hom.app M.1 ≫
-      (realization l E b X (q.abelian X)).inverse.map
-        ((towerKernelPreUnit l E c b o).app ((realization l E b X (q.abelian X)).functor.obj M.1)) ≫
-      (realization l E b X (q.abelian X)).inverse.map
-        ((SpTowerShriek.push l E b (o.geometry (pullback.snd c.g e))).map
-          ((SpTowerShriek.push l E b (o.geometry c.selfGraph)).map
-            ((SpTowerShriek.pull l E b (o.geometry c.selfGraph)).map
-              ((realization l E b _ (q.abelian _)).counitIso.inv.app _)))) ≫
-      κ.app _ ≫
-      (shiftFunctor _ (2 : ℤ)).map ((towerTwist l E b q t).map
-        ((realization l E b X (q.abelian X)).inverse.map
-          ((SpTowerShriek.push l E b (o.geometry (pullback.snd c.g e))).map
-              ((realization l E b _ (q.abelian _)).counitIso.hom.app _) ≫
-            @inv _ _ _ _ ((towerBaseChange l E b o e c).app
-              ((SpTowerShriek.openD l E b (o.openOp c.i)).obj
-                ((realization l E b X (q.abelian X)).functor.obj M.1))) (isIso_towerBaseChange_app_openD l E c b o q M.2) ≫
-            (SpTowerShriek.pull l E b (o.geometry e)).map
-              ((realization l E b Y (q.abelian Y)).counitIso.inv.app _))))
-  naturality M M' f := by
-    sorry
+    inclusion l E b q X ⟶ inclusion l E b q X ⋙ F l E b o q c ⋙ twistedPullback l E b o q e t :=
+  towerKernelUnitSource l E c b o q ≫
+    Functor.whiskerLeft (inclusion l E b q X ⋙ (realization l E b X (q.abelian X)).functor ⋙
+        SpTowerShriek.openD l E b (o.openOp c.i) ⋙
+        SpTowerShriek.pull l E b (o.geometry (pullback.fst c.g e)) ⋙
+        (realization l E b _ (q.abelian _)).inverse) κ ≫
+    Functor.whiskerRight (towerKernelUnitTarget l E c b o q)
+      (towerTwist l E b q t ⋙ shiftFunctor _ (2 : ℤ))
 
 
 /-- Level `n` evaluation of the source of a diagonal kernel on towers. -/
@@ -267,6 +324,94 @@ def towerKernelTargetEvaluationIso (hX : IsUnit (l : Γ(X, ⊤))) {ch : Chern l 
       ((o.geometry (pullback.snd c.g e)).pushEvaluation n)) _ ≪≫
     Functor.associator _ _ _
 
+/-- The level `n` comparison `Ev_n (R M) ≅ ev_n M` of a tower, as an isomorphism of level `n`
+complexes. -/
+def levelComparisonIso (n : ℕ) (M : spDerivedCoefficientTowers l E X (q.abelian X)) :
+    @Iso (proEtaleDerivedCategory X (SpTowerShriek.R l E n)) _
+      ((SpTowerShriek.Ev l E X n).obj ((realization l E b X (q.abelian X)).functor.obj M))
+      ((spDerivedCoefficientEvaluation l E X (q.abelian X) n).obj M) :=
+  (levelComparison l E b q X n).app M
+
+/-- Level `n` evaluation of the extension by zero of a tower, as an isomorphism of level `n`
+complexes. -/
+def openEvaluationIso (n : ℕ) (K : SpTowerShriek.D l E X) :
+    @Iso (proEtaleDerivedCategory c.Z (SpTowerShriek.R l E n)) _
+      ((SpTowerShriek.Ev l E c.Z n).obj ((SpTowerShriek.openD l E b (o.openOp c.i)).obj K))
+      ((levelOpen l E c b n).obj ((SpTowerShriek.Ev l E X n).obj K)) :=
+  (SpTowerShriek.openEvaluation l E b (o.openOp c.i) n).app K
+
+/-- The level `n` comparison `Ev_n Y ≅ ev_n (R⁻¹ Y)` for a tower `Y` in strict system
+coordinates, as an isomorphism of level `n` complexes. -/
+def levelRealizationIso {T : Scheme.{u}} (n : ℕ) (Y : SpTowerShriek.D l E T) :
+    @Iso (proEtaleDerivedCategory T (SpTowerShriek.R l E n)) _
+      ((SpTowerShriek.Ev l E T n).obj Y)
+      ((spDerivedCoefficientEvaluation l E T (q.abelian T) n).obj
+        ((realization l E b T (q.abelian T)).inverse.obj Y)) :=
+  (SpTowerShriek.Ev l E T n).mapIso ((realization l E b T (q.abelian T)).counitIso.app Y).symm ≪≫
+    (levelComparison l E b q T n).app _
+
+/-- Level `n` evaluation of the inverse image of a tower, as an isomorphism of level `n`
+complexes. -/
+def pullEvaluationIso {T T' : Scheme.{u}} (f : T' ⟶ T) (n : ℕ) (Y : SpTowerShriek.D l E T) :
+    @Iso (proEtaleDerivedCategory T' (SpTowerShriek.R l E n)) _
+      ((SpTowerShriek.Ev l E T' n).obj ((SpTowerShriek.pull l E b (o.geometry f)).obj Y))
+      ((proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n) f).obj
+        ((SpTowerShriek.Ev l E T n).obj Y)) :=
+  ((o.geometry f).pullEvaluation n).app Y
+
+/-- The level `n` comparison `b^* j_! (ev_n M) ≅ ev_n (b^* j_! M)` at which the diagonal kernel
+is evaluated in the tower kernel unit of `M`. -/
+def towerKernelPointIso (n : ℕ) (M : spDerivedCoefficientTowers l E X (q.abelian X)) :
+    @Iso (proEtaleDerivedCategory (pullback c.g e) (SpTowerShriek.R l E n)) _
+      ((proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n) (pullback.fst c.g e)).obj
+        ((levelOpen l E c b n).obj ((spDerivedCoefficientEvaluation l E X (q.abelian X) n).obj M)))
+      ((spDerivedCoefficientEvaluation l E _ (q.abelian _) n).obj
+        ((realization l E b _ (q.abelian _)).inverse.obj
+          ((SpTowerShriek.pull l E b (o.geometry (pullback.fst c.g e))).obj
+            ((SpTowerShriek.openD l E b (o.openOp c.i)).obj
+              ((realization l E b X (q.abelian X)).functor.obj M))))) :=
+  (proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n) (pullback.fst c.g e)).mapIso
+      ((levelOpen l E c b n).mapIso (levelComparisonIso l E b q n M).symm ≪≫
+        (openEvaluationIso l E c b o n _).symm) ≪≫
+    (pullEvaluationIso l E b o (pullback.fst c.g e) n _).symm ≪≫ levelRealizationIso l E b q n _
+
+/-- Level formula for the first part of the tower kernel unit: it is the level `n` diagonal
+unit. -/
+theorem towerKernelUnitSource_evaluation (n : ℕ)
+    (M : spDerivedCoefficientTowers l E X (q.abelian X))
+    (hM : spConstructibleTorTowers l E X (q.abelian X) M) :
+    (spDerivedCoefficientEvaluation l E X (q.abelian X) n).map
+        ((towerKernelUnitSource l E c b o q).app ⟨M, hM⟩) ≫
+      (towerKernelSourceEvaluationIso l E c b o q n).hom.app _ =
+    levelDiagonalUnit l E c b n ((spDerivedCoefficientEvaluation l E X (q.abelian X) n).obj M) ≫
+      (levelKernelSource l E c n).map (towerKernelPointIso l E c b o q n M).hom := by
+  sorry
+
+/-- Level formula for the last part of the tower kernel unit: followed by base change, it is the
+comparison of the evaluation points. -/
+theorem towerKernelUnitTarget_evaluation (hX : IsUnit (l : Γ(X, ⊤))) {ch : Chern l E X}
+    (t : Twisting l E ch) (n : ℕ)
+    (M : spDerivedCoefficientTowers l E X (q.abelian X))
+    (hM : spConstructibleTorTowers l E X (q.abelian X) M) :
+    (spDerivedCoefficientEvaluation l E X (q.abelian X) n).map
+        ((towerTwist l E b q t ⋙ shiftFunctor _ (2 : ℤ)).map
+          ((towerKernelUnitTarget l E c b o q).app ⟨M, hM⟩)) ≫
+      (twistedPullbackEvaluationIso l E b o q e hX t n).hom.app ((F l E b o q c).obj M) ≫
+      (levelTwistedPullback l E e hX ch n).map
+        ((compactSupportEvaluationIso l E b o q c n).hom.app M) ≫
+      (levelTwistShift l E hX ch n).map ((levelBaseChange l E e c n).app
+        ((levelOpen l E c b n).obj ((spDerivedCoefficientEvaluation l E X (q.abelian X) n).obj M))) =
+    (towerKernelTargetEvaluationIso l E c b o q hX t n).hom.app _ ≫
+      (levelKernelTarget l E c hX ch n).map (towerKernelPointIso l E c b o q n M).inv := by
+  sorry
+
+private theorem comp_eq_of_squares {C : Type*} [Category* C]
+    {A B B' Cc C' P Q : C} (S : A ⟶ B) (K : B ⟶ Cc) (T : Cc ⟶ Q) (s : B ⟶ B') (t : Cc ⟶ C')
+    (D : A ⟶ P) (ks : P ⟶ B') (kn' : B' ⟶ C') (kn : P ⟶ Q) (kt : Q ⟶ C') (kti : C' ⟶ Q)
+    (h₁ : S ≫ s = D ≫ ks) (h₂ : T = t ≫ kti) (h₃ : K ≫ t = s ≫ kn') (h₄ : ks ≫ kn' = kn ≫ kt)
+    (h₅ : kt ≫ kti = 𝟙 _) : S ≫ K ≫ T = D ≫ kn := by
+  rw [h₂, reassoc_of% h₃, reassoc_of% h₁, reassoc_of% h₄, h₅, Category.comp_id]
+
 /-- **Level formula for the tower kernel unit.** If the diagonal kernel `κ` on towers is given at
 level `n` by the level `n` diagonal kernel `κn`, then the level `n` evaluation of the tower kernel
 unit, followed by base change, is the level `n` kernel pre-unit of `κn`. -/
@@ -288,7 +433,17 @@ theorem towerKernelUnit_evaluation (hX : IsUnit (l : Γ(X, ⊤))) {ch : Chern l 
         ((levelOpen l E c b n).obj ((spDerivedCoefficientEvaluation l E X (q.abelian X) n).obj M))) =
     levelKernelPreUnit l E c b hX ch n κn
       ((spDerivedCoefficientEvaluation l E X (q.abelian X) n).obj M) := by
-  sorry
+  have h₁ := towerKernelUnitSource_evaluation l E c b o q n M hM
+  have h₂ := towerKernelUnitTarget_evaluation l E c b o q hX t n M hM
+  have h₃ := hκ (((realization l E b _ (q.abelian _)).inverse.obj
+    ((SpTowerShriek.pull l E b (o.geometry (pullback.fst c.g e))).obj
+      ((SpTowerShriek.openD l E b (o.openOp c.i)).obj
+        ((realization l E b X (q.abelian X)).functor.obj M)))))
+  have h₄ := κn.naturality (towerKernelPointIso l E c b o q n M).hom
+  simp only [towerKernelUnit, NatTrans.comp_app, Functor.whiskerLeft_app, Functor.whiskerRight_app,
+    Functor.map_comp, Category.assoc]
+  exact comp_eq_of_squares _ _ _ _ _ _ _ _ _ _ _ h₁ (by simpa only [Category.assoc] using h₂) h₃ h₄
+    (by rw [← Functor.map_comp, Iso.hom_inv_id]; exact CategoryTheory.Functor.map_id _ _)
 
 /-- Invertibility of the level `n` base change map transports along isomorphisms. -/
 theorem isIso_levelBaseChange_app_of_iso (n : ℕ)
@@ -304,22 +459,6 @@ theorem isIso_levelBaseChange_app_levelOpen_of_iso (n : ℕ)
     (h : IsIso ((levelBaseChange l E e c n).app ((levelOpen l E c b n).obj A))) :
     IsIso ((levelBaseChange l E e c n).app ((levelOpen l E c b n).obj B)) :=
   isIso_levelBaseChange_app_of_iso l E c n ((levelOpen l E c b n).mapIso f) h
-
-/-- The level `n` comparison `Ev_n (R M) ≅ ev_n M` of a tower, as an isomorphism of level `n`
-complexes. -/
-def levelComparisonIso (n : ℕ) (M : spDerivedCoefficientTowers l E X (q.abelian X)) :
-    @Iso (proEtaleDerivedCategory X (SpTowerShriek.R l E n)) _
-      ((SpTowerShriek.Ev l E X n).obj ((realization l E b X (q.abelian X)).functor.obj M))
-      ((spDerivedCoefficientEvaluation l E X (q.abelian X) n).obj M) :=
-  (levelComparison l E b q X n).app M
-
-/-- Level `n` evaluation of the extension by zero of a tower, as an isomorphism of level `n`
-complexes. -/
-def openEvaluationIso (n : ℕ) (K : SpTowerShriek.D l E X) :
-    @Iso (proEtaleDerivedCategory c.Z (SpTowerShriek.R l E n)) _
-      ((SpTowerShriek.Ev l E c.Z n).obj ((SpTowerShriek.openD l E b (o.openOp c.i)).obj K))
-      ((levelOpen l E c b n).obj ((SpTowerShriek.Ev l E X n).obj K)) :=
-  (SpTowerShriek.openEvaluation l E b (o.openOp c.i) n).app K
 
 include o in
 /-- The level `n` base change map is invertible on the level `n` extension by zero of the level
