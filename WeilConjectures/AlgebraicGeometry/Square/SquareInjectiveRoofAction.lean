@@ -34,7 +34,7 @@ open Scheme.Modules
 variable [∀ Y : Scheme.{u},
   HasDerivedCategory.{w} (SheafOfModules.{u} (moduleRings Y.toRingedSpace))]
 
-attribute [local instance_reducible] Scheme.Modules TopCat.Sheaf
+attribute [local instance_reducible] Scheme.Modules
 attribute [local implicit_reducible] Scheme.Modules.Hom Scheme.Modules.instCategory
   Scheme.Modules.instAbelian
 

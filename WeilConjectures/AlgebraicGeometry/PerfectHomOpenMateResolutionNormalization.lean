@@ -170,7 +170,7 @@ def perfectHomOpenDerivedComparison {S Y T : Scheme.{u}}
   have : H.PreservesKInjectiveComplexes :=
     (openImmersion_restriction_derived_properties (perfectHomOpenMap s B r)).2
   have : F.Additive := inferInstance
-  have : G.Additive := Functor.additive_of_preserves_binary_products _
+  have : G.Additive := schemeOpenRestriction_additive Y B
   have : H.Additive := inferInstance
   have : K.Additive := inferInstance
   have : (F ⋙ G).Additive := inferInstance
@@ -279,7 +279,7 @@ theorem perfectHomOpenComparison_counit_resolution
     (openImmersion_restriction_derived_properties b).2
   have : F.Additive := inferInstance
   have : K.Additive := inferInstance
-  have : G.Additive := Functor.additive_of_preserves_binary_products _
+  have : G.Additive := schemeOpenRestriction_additive Y B
   have : H.Additive := inferInstance
   let ah₀ : H.mapDerivedCategory ⊣ P.rightDerivedFunctor :=
     (Scheme.Modules.restrictAdjunction b).mapDerivedCategoryRightDerivedAdjunction

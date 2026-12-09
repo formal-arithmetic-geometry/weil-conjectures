@@ -48,13 +48,11 @@ local instance squareSectionUnitForwardHasDerivedCategory (Y : Scheme.{u}) :
     (SheafOfModules.{u} (moduleRings Y.toRingedSpace)))
 
 attribute [local implicit_reducible] Scheme.Modules Scheme.Modules.Hom
-  Scheme.Modules.instCategory Scheme.Modules.instAbelian TopCat.Sheaf
+  Scheme.Modules.instCategory Scheme.Modules.instAbelian
   Scheme.Modules.pushforward RingedSpace.moduleDirectImage
-  HomologicalComplex.homologyFunctor
   RingedSpace.openModuleSections HomologicalComplex.homologyMap
   Scheme.Hom.toRingCatSheafHom SheafOfModules.pushforward SheafOfModules.forget
-  SheafOfModules.toSheaf PresheafOfModules.toPresheaf HomologicalComplex.homology
-  HomologicalComplex.shortComplexFunctor
+  SheafOfModules.toSheaf PresheafOfModules.toPresheaf
   PresheafOfModules.pushforward PresheafOfModules.pushforward₀
   PresheafOfModules.pushforward₀Obj PresheafOfModules.restrictScalars
   PresheafOfModules.restrictScalarsObj ModuleCat.restrictScalars
@@ -69,6 +67,15 @@ private theorem square_mate_eq {X S Z T : Scheme.{u}}
         eqToHom (congrArg (fun a ↦ schemeDerivedDirectImage a) h) ≫
           (schemeNormalizedDirectImageCompIso k g).inv := by
   exact derivedDirectImage_square_mate f k g v h
+
+private theorem square_mate_iso {X S Z T : Scheme.{u}}
+    (f : X ⟶ S) (k : Z ⟶ T) (g : T ⟶ S) (v : Z ⟶ X) (h : v ≫ f = k ≫ g) :
+    derivedSquareRightComparison f k g v h =
+      schemeNormalizedDirectImageCompIso v f ≪≫
+        eqToIso (congrArg (fun a ↦ schemeDerivedDirectImage a) h) ≪≫
+          (schemeNormalizedDirectImageCompIso k g).symm := by
+  ext1
+  simpa only [Iso.trans_hom, Iso.symm_hom, eqToIso.hom] using square_mate_eq f k g v h
 
 omit [∀ Y : Scheme.{u},
   HasDerivedCategory.{w} (SheafOfModules.{u} (moduleRings Y.toRingedSpace))] in
@@ -143,6 +150,25 @@ private theorem squareForward_compUnit_square
     squareForward_compUnitQ_app, NatTrans.mapHomotopyCategory_app, Category.assoc] at hh
   exact hh
 
+-- Restated with this file's instances, so that `square_unitQ` matches it syntactically.
+private theorem squareForward_normalized_unit
+    {X Y X' Y' : Scheme.{u}}
+    (f : X ⟶ Y) (f' : X' ⟶ Y') (g : Y' ⟶ Y) (gX : X' ⟶ X)
+    (h : gX ≫ f = f' ≫ g) :
+    let e₀ := Scheme.Modules.pushforwardComp gX f ≪≫
+      Scheme.Modules.pushforwardCongr h ≪≫ (Scheme.Modules.pushforwardComp f' g).symm
+    let e := schemeNormalizedDirectImageCompIso gX f ≪≫
+      eqToIso (congrArg (fun t ↦ schemeDerivedDirectImage t) h) ≪≫
+      (schemeNormalizedDirectImageCompIso f' g).symm
+    Functor.rightDerivedFunctorCompUnit (Scheme.Modules.pushforward gX)
+      (Scheme.Modules.pushforward f) ≫
+      Functor.whiskerLeft DerivedCategory.Qh e.hom =
+    Functor.whiskerRight (NatTrans.mapHomotopyCategory e₀.hom (.up ℤ))
+      DerivedCategory.Qh ≫
+      Functor.rightDerivedFunctorCompUnit (Scheme.Modules.pushforward f')
+        (Scheme.Modules.pushforward g) :=
+  normalizedDirectImageSquare_unit f f' g gX h
+
 private theorem square_unitQ {X S Z T : Scheme.{u}}
     (f : X ⟶ S) (k : Z ⟶ T) (g : T ⟶ S) (v : Z ⟶ X) (h : v ≫ f = k ≫ g)
     (I : CochainComplex Z.Modules ℤ) :
@@ -156,15 +182,13 @@ private theorem square_unitQ {X S Z T : Scheme.{u}}
       (pushforward g).rightDerivedFunctorUnitQ
         (((pushforward k).mapHomologicalComplex (.up ℤ)).obj I) ≫
       (schemeDerivedDirectImage g).map ((pushforward k).rightDerivedFunctorUnitQ I) := by
-  have hh := squareForward_compUnit_square (pushforward v) (pushforward f)
+  have hβ := squareForward_normalized_unit f k g v h
+  dsimp only at hβ
+  rw [← square_mate_iso f k g v h] at hβ
+  exact squareForward_compUnit_square (pushforward v) (pushforward f)
     (pushforward k) (pushforward g)
     (pushforwardComp v f ≪≫ pushforwardCongr h ≪≫ (pushforwardComp k g).symm).hom
-    (schemeNormalizedDirectImageCompIso v f ≪≫
-      eqToIso (congrArg (fun a ↦ schemeDerivedDirectImage a) h) ≪≫
-      (schemeNormalizedDirectImageCompIso k g).symm).hom
-    (normalizedDirectImageSquare_unit f k g v h) I
-  rw [square_mate_eq]
-  exact hh
+    (derivedSquareRightComparison f k g v h).hom hβ I
 
 private theorem squareForward_inverseOpenUnitQ_eq {X S : Scheme.{u}} (f : X ⟶ S) :
     RingedSpace.inverseOpenUnitQ f.toLRSHom.toShHom =
@@ -505,8 +529,8 @@ private theorem sections_to_inverseAt {X S : Scheme.{u}} (f : X ⟶ S) (q : ℤ)
     ShortComplex.homologyFunctorIso, HomologicalComplex.homologyFunctorIso]
   simp only [ShortComplex.homologyMap_id, NatTrans.id_app, Category.id_comp,
     Category.assoc]
-  try erw [Category.id_comp]
-  try erw [Category.id_comp]
+  erw [Category.id_comp]
+  erw [Category.id_comp]
   with_unfolding_all erw [← reassoc_of% he]
   rfl
 
@@ -571,7 +595,7 @@ private theorem injective_unit_inverse {Z T : Scheme.{u}} (k : Z ⟶ T)
     IsIso.hom_inv_id, (schemeDerivedDirectImage k).map_id,
     (RingedSpace.localHypercohomologyPresheaf T.toRingedSpace (q : ℤ)).map_id,
     NatTrans.id_app]
-  all_goals exact Category.comp_id _
+  exact Category.comp_id _
 
 omit [∀ Y : Scheme.{u},
   HasDerivedCategory.{w} (SheafOfModules.{u} (moduleRings Y.toRingedSpace))] in
