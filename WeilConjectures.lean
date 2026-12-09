@@ -25500,6 +25500,7 @@ public import WeilConjectures.Tactic.MatchTactic
 public import WeilConjectures.Tactic.RflByKernel
 public import WeilConjectures.Tactic.TransportExact
 public import WeilConjectures.Tactic.TransportModProofs
+public import WeilConjectures.Tactic.ZetaProof
 public import WeilConjectures.TateTwist.ComparisonSingle
 public import WeilConjectures.TateTwist.EtaleTateSheafPow
 public import WeilConjectures.TateTwist.FiniteRootsOfUnity

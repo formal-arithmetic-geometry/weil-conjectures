@@ -10,6 +10,7 @@ public import WeilConjectures.Algebra.Homology.AffineTildeTensorSourceComparison
 public import Mathlib.Algebra.Homology.Localization
 import all Mathlib.Algebra.Homology.Localization
 public import WeilConjectures.AlgebraicGeometry.DerivedBaseChangeUnitCompatibility
+import WeilConjectures.Tactic.ZetaProof
 
 /-! # Core affine derived tensor source comparison
 
@@ -114,65 +115,67 @@ theorem exists_affineTildeTensorSourceComparisonCore
           (RingedSpace.moduleDirectImage f'.toLRSHom.toShHom).rightDerivedFunctorUnit.app
             (((Scheme.Modules.tensorPullback p).mapHomotopyCategory (.up ℤ)).obj H) := by
   classical
-  subst F₀
-  let d := (‹∀ Y : Scheme.{u},
-    HasDerivedCategory.{w} (SheafOfModules.{u} (moduleRings Y.toRingedSpace))›)
-  let : HasDerivedCategory.{w} (Spec (.of R)).Modules := d _
-  let : HasDerivedCategory.{w} (Spec (.of A)).Modules := d _
-  let : HasDerivedCategory.{w} (Spec (.of B)).Modules := d _
-  let : HasDerivedCategory.{w} (Spec (.of D)).Modules := d _
-  let f := Spec.map (CommRingCat.ofHom (algebraMap R A))
-  let g := Spec.map (CommRingCat.ofHom (algebraMap R B))
-  let C := ((affinePushforwardTilde A).mapHomologicalComplex (.up ℤ)).obj M
-  let H := (HomotopyCategory.quotient _ (.up ℤ)).obj C
-  let N := ((ModuleCat.restrictScalars (algebraMap R A)).mapHomologicalComplex (.up ℤ)).obj M
-  let E := ModuleCat.extendScalars (algebraMap R B)
-  let T := affinePushforwardTilde B
-  let P := Scheme.Modules.pushforward f
-  let PB := Scheme.Modules.tensorPullback g
-  let PC := P.mapHomologicalComplex (.up ℤ)
-  let qs := HomotopyCategory.quotient (Spec (.of R)).Modules (.up ℤ)
-  let : PB.Additive := SingleComplexBaseChange.tensorPullbackAdditive.{u, w} g
-  let : (E ⋙ T).Additive := inferInstance
-  let : P.Additive := inferInstance
-  let : (affinePushforwardTilde A ⋙ P).Additive := inferInstance
-  let : (affinePushforwardTilde A ⋙ P).PreservesZeroMorphisms :=
-    ⟨fun _ _ ↦ by
-      rw [Functor.comp_map, (affinePushforwardTilde A).map_zero]
-      exact P.map_zero _ _⟩
-  let U := RingedSpace.moduleDirectImage f.toLRSHom.toShHom
-  let unit := U.rightDerivedFunctorUnit.{_, _, _, _, w, w}.app H
-  have hu : IsIso unit := by
-    exact affineTilde_pushforward_unit_isIso R A M
-  let χpre := Classical.choose (affineTildeTensorSourcePrecomparison R A B D M m)
-  have hχpre := Classical.choose_spec (affineTildeTensorSourcePrecomparison R A B D M m)
-  have hc : χpre.hom ≫ (SingleComplexBaseChange.counit g).app (qs.obj (PC.obj C)) =
-      affineTildeTensorDerivedCounit R A B D M m (affinePushforwardTilde B).mapDerivedCategory rfl ≫
-        DerivedCategory.Q.map (affineTildeTensorOrdinarySourceIso R A B M).hom := by
-    exact hχpre
-  let χ := χpre ≪≫ (derivedPullback g).mapIso (asIso unit)
-  refine ⟨χ, ?_⟩
-  intro φ ψ hw
-  let p := Spec.map (CommRingCat.ofHom φ)
-  let f' := Spec.map (CommRingCat.ofHom ψ)
-  have hb : (derivedPullback g).map unit ≫
-      schemeDerivedBaseChangeMap f f' g p hw (DerivedCategory.Qh.obj H) ≫
-      (schemeDerivedDirectImage f').map ((SingleComplexBaseChange.counit p).app H) =
-    (SingleComplexBaseChange.counit g).app (qs.obj (PC.obj C)) ≫
-      DerivedCategory.Qh.map ((moduleHomotopyBaseChange f f' g p hw).app H) ≫
-      (RingedSpace.moduleDirectImage f'.toLRSHom.toShHom).rightDerivedFunctorUnit.app
-        (((Scheme.Modules.tensorPullback p).mapHomotopyCategory (.up ℤ)).obj H) := by
-    exact @derivedBaseChange_unit_compatibility.{u, w} d _ _ _ _ f f' g p hw _ _ H
-  exact normalized_unit_exchange (derivedPullback g) χpre unit
-    (schemeDerivedBaseChangeMap f f' g p hw (DerivedCategory.Qh.obj H))
-    ((schemeDerivedDirectImage f').map ((SingleComplexBaseChange.counit p).app H))
-    ((SingleComplexBaseChange.counit g).app (qs.obj (PC.obj C)))
-    (affineTildeTensorDerivedCounit R A B D M m
-      (affinePushforwardTilde B).mapDerivedCategory rfl)
-    (DerivedCategory.Q.map (affineTildeTensorOrdinarySourceIso R A B M).hom)
-    (DerivedCategory.Qh.map ((moduleHomotopyBaseChange f f' g p hw).app H) ≫
-      (RingedSpace.moduleDirectImage f'.toLRSHom.toShHom).rightDerivedFunctorUnit.app
-        (((Scheme.Modules.tensorPullback p).mapHomotopyCategory (.up ℤ)).obj H)) hc hb
+  zeta_proof
+    subst F₀
+    let d := (‹∀ Y : Scheme.{u},
+      HasDerivedCategory.{w} (SheafOfModules.{u} (moduleRings Y.toRingedSpace))›)
+    let : HasDerivedCategory.{w} (Spec (.of R)).Modules := d _
+    let : HasDerivedCategory.{w} (Spec (.of A)).Modules := d _
+    let : HasDerivedCategory.{w} (Spec (.of B)).Modules := d _
+    let : HasDerivedCategory.{w} (Spec (.of D)).Modules := d _
+    let f := Spec.map (CommRingCat.ofHom (algebraMap R A))
+    let g := Spec.map (CommRingCat.ofHom (algebraMap R B))
+    let C := ((affinePushforwardTilde A).mapHomologicalComplex (.up ℤ)).obj M
+    let H := (HomotopyCategory.quotient _ (.up ℤ)).obj C
+    let N := ((ModuleCat.restrictScalars (algebraMap R A)).mapHomologicalComplex (.up ℤ)).obj M
+    let E := ModuleCat.extendScalars (algebraMap R B)
+    let T := affinePushforwardTilde B
+    let P := Scheme.Modules.pushforward f
+    let PB := Scheme.Modules.tensorPullback g
+    let PC := P.mapHomologicalComplex (.up ℤ)
+    let qs := HomotopyCategory.quotient (Spec (.of R)).Modules (.up ℤ)
+    let : PB.Additive := SingleComplexBaseChange.tensorPullbackAdditive.{u, w} g
+    let : (E ⋙ T).Additive := inferInstance
+    let : P.Additive := inferInstance
+    let : (affinePushforwardTilde A ⋙ P).Additive := inferInstance
+    let : (affinePushforwardTilde A ⋙ P).PreservesZeroMorphisms :=
+      ⟨fun _ _ ↦ by
+        rw [Functor.comp_map, (affinePushforwardTilde A).map_zero]
+        exact P.map_zero _ _⟩
+    let U := RingedSpace.moduleDirectImage f.toLRSHom.toShHom
+    let unit := U.rightDerivedFunctorUnit.{_, _, _, _, w, w}.app H
+    have hu : IsIso unit := by
+      exact affineTilde_pushforward_unit_isIso R A M
+    let χpre := Classical.choose (affineTildeTensorSourcePrecomparison R A B D M m)
+    have hχpre := Classical.choose_spec (affineTildeTensorSourcePrecomparison R A B D M m)
+    have hc : χpre.hom ≫ (SingleComplexBaseChange.counit g).app (qs.obj (PC.obj C)) =
+        affineTildeTensorDerivedCounit R A B D M m
+            (affinePushforwardTilde B).mapDerivedCategory rfl ≫
+          DerivedCategory.Q.map (affineTildeTensorOrdinarySourceIso R A B M).hom := by
+      exact hχpre
+    let χ := χpre ≪≫ (derivedPullback g).mapIso (asIso unit)
+    refine ⟨χ, ?_⟩
+    intro φ ψ hw
+    let p := Spec.map (CommRingCat.ofHom φ)
+    let f' := Spec.map (CommRingCat.ofHom ψ)
+    have hb : (derivedPullback g).map unit ≫
+        schemeDerivedBaseChangeMap f f' g p hw (DerivedCategory.Qh.obj H) ≫
+        (schemeDerivedDirectImage f').map ((SingleComplexBaseChange.counit p).app H) =
+      (SingleComplexBaseChange.counit g).app (qs.obj (PC.obj C)) ≫
+        DerivedCategory.Qh.map ((moduleHomotopyBaseChange f f' g p hw).app H) ≫
+        (RingedSpace.moduleDirectImage f'.toLRSHom.toShHom).rightDerivedFunctorUnit.app
+          (((Scheme.Modules.tensorPullback p).mapHomotopyCategory (.up ℤ)).obj H) := by
+      exact @derivedBaseChange_unit_compatibility.{u, w} d _ _ _ _ f f' g p hw _ _ H
+    exact normalized_unit_exchange (derivedPullback g) χpre unit
+      (schemeDerivedBaseChangeMap f f' g p hw (DerivedCategory.Qh.obj H))
+      ((schemeDerivedDirectImage f').map ((SingleComplexBaseChange.counit p).app H))
+      ((SingleComplexBaseChange.counit g).app (qs.obj (PC.obj C)))
+      (affineTildeTensorDerivedCounit R A B D M m
+        (affinePushforwardTilde B).mapDerivedCategory rfl)
+      (DerivedCategory.Q.map (affineTildeTensorOrdinarySourceIso R A B M).hom)
+      (DerivedCategory.Qh.map ((moduleHomotopyBaseChange f f' g p hw).app H) ≫
+        (RingedSpace.moduleDirectImage f'.toLRSHom.toShHom).rightDerivedFunctorUnit.app
+          (((Scheme.Modules.tensorPullback p).mapHomotopyCategory (.up ℤ)).obj H)) hc hb
 
 
 end AlgebraicGeometry
