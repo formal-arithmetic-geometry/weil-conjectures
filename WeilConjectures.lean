@@ -12725,6 +12725,7 @@ public import WeilConjectures.AlgebraicGeometry.Sites.AffineCohomologicalDimensi
 public import WeilConjectures.AlgebraicGeometry.Sites.AffineRefinement
 public import WeilConjectures.AlgebraicGeometry.Sites.AffineTorsionCohomologicalDimension
 public import WeilConjectures.AlgebraicGeometry.Sites.ArtinSchreier
+public import WeilConjectures.AlgebraicGeometry.Sites.ArtinSchreierCohomology
 public import WeilConjectures.AlgebraicGeometry.Sites.ArtinVanishing.AffineSpace
 public import WeilConjectures.AlgebraicGeometry.Sites.ArtinVanishing.Algebra
 public import WeilConjectures.AlgebraicGeometry.Sites.ArtinVanishing.GenericPoint
