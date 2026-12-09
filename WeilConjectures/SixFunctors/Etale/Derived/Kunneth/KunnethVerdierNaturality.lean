@@ -11,6 +11,7 @@ import WeilConjectures.CategoryTheory.Monoidal.Closed.ExternalHomNaturality
 import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.KunnethVerdierUnit
 import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.PullbackFstIsoNaturality
 import WeilConjectures.Tactic.ExactByKernel
+import WeilConjectures.Tactic.HEqCongr
 
 /-!
 # Naturality of the Künneth–Verdier isomorphism
@@ -30,7 +31,9 @@ then a computation in a monoidal closed category, and naturality in `M` follows 
 (`AlgebraicGeometry.Etale.externalProductMap_comp_rightDerivedUpperShriekPullbackFstIso_inv`).
 As in `WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClassTransportPairing`, the
 computation is done in abstract lemmas over variables, fed with the factors of `κ` up to `HEq`
-and instantiated with `exact_by_kernel`.
+and instantiated with `exact_by_kernel`. The `HEq` inputs mix the instances found by instance
+search with those inside `derivedHom` (for instance the two braidings of `ModuleCat`), so they
+are passed through `heq_congr`, which leaves the kernel only these instance comparisons.
 -/
 
 @[expose] public section
@@ -314,17 +317,33 @@ lemma kunnethVerdierIso_hom_naturality_left
     (externalProductMap_comp_rightDerivedUpperShriekPullbackFstIso_inv Λ a b f)
     (kunnethVerdierIso Λ a b hM hN).hom (kunnethVerdierIso Λ a b hM' hN).hom
     _ _ _ _ _ _ _ _ (kunnethVerdierIso_hom_eq Λ a b hM hN) (kunnethVerdierIso_hom_eq Λ a b hM' hN)
-    (externalProductMapIso_derivedHomUnitIso_heq Λ a b M N) (externalHomIso_heq Λ a b hM hN)
-    (derivedHom_map_externalProductUnitLeftIso_heq Λ a b M N)
-    (derivedHom_obj_mapIso_rightDerivedUpperShriekPullbackFstIso_heq Λ a b M N)
-    (externalProductMapIso_derivedHomUnitIso_heq Λ a b M' N) (externalHomIso_heq Λ a b hM' hN)
-    (derivedHom_map_externalProductUnitLeftIso_heq Λ a b M' N)
-    (derivedHom_obj_mapIso_rightDerivedUpperShriekPullbackFstIso_heq Λ a b M' N)
+    (by
+      have := externalProductMapIso_derivedHomUnitIso_heq Λ a b M N
+      heq_congr)
+    (by
+      have := externalHomIso_heq Λ a b hM hN
+      heq_congr)
+    (by
+      have := derivedHom_map_externalProductUnitLeftIso_heq Λ a b M N
+      heq_congr)
+    (by
+      have := derivedHom_obj_mapIso_rightDerivedUpperShriekPullbackFstIso_heq Λ a b M N
+      heq_congr)
+    (by
+      have := externalProductMapIso_derivedHomUnitIso_heq Λ a b M' N
+      heq_congr)
+    (by
+      have := externalHomIso_heq Λ a b hM' hN
+      heq_congr)
+    (by
+      have := derivedHom_map_externalProductUnitLeftIso_heq Λ a b M' N
+      heq_congr)
+    (by
+      have := derivedHom_obj_mapIso_rightDerivedUpperShriekPullbackFstIso_heq Λ a b M' N
+      heq_congr)
     (externalProductMap (ModuleCat.{u + 1} Λ) a b f (𝟙 ((verdierDual Λ b).obj (op N))))
     (externalProductMap_id_right_heq Λ a b f ((verdierDual Λ b).obj (op N)))
 
-set_option maxHeartbeats 400000 in
--- the kernel check of the instantiated abstract lemma exceeds the default heartbeat limit
 /-- The Künneth–Verdier isomorphism `κ : M ⊠ 𝔻_Y N ≅ RHom(Lp_Y^* N, Rp_X^! M)` is natural
 in `N`. -/
 @[reassoc]
@@ -349,12 +368,30 @@ lemma kunnethVerdierIso_hom_naturality_right
     (rightDerivedUpperShriekPullbackFstIso Λ a b M).inv
     (kunnethVerdierIso Λ a b hM hN).hom (kunnethVerdierIso Λ a b hM hN').hom
     _ _ _ _ _ _ _ _ (kunnethVerdierIso_hom_eq Λ a b hM hN) (kunnethVerdierIso_hom_eq Λ a b hM hN')
-    (externalProductMapIso_derivedHomUnitIso_heq Λ a b M N) (externalHomIso_heq Λ a b hM hN)
-    (derivedHom_map_externalProductUnitLeftIso_heq Λ a b M N)
-    (derivedHom_obj_mapIso_rightDerivedUpperShriekPullbackFstIso_heq Λ a b M N)
-    (externalProductMapIso_derivedHomUnitIso_heq Λ a b M N') (externalHomIso_heq Λ a b hM hN')
-    (derivedHom_map_externalProductUnitLeftIso_heq Λ a b M N')
-    (derivedHom_obj_mapIso_rightDerivedUpperShriekPullbackFstIso_heq Λ a b M N')
+    (by
+      have := externalProductMapIso_derivedHomUnitIso_heq Λ a b M N
+      heq_congr)
+    (by
+      have := externalHomIso_heq Λ a b hM hN
+      heq_congr)
+    (by
+      have := derivedHom_map_externalProductUnitLeftIso_heq Λ a b M N
+      heq_congr)
+    (by
+      have := derivedHom_obj_mapIso_rightDerivedUpperShriekPullbackFstIso_heq Λ a b M N
+      heq_congr)
+    (by
+      have := externalProductMapIso_derivedHomUnitIso_heq Λ a b M N'
+      heq_congr)
+    (by
+      have := externalHomIso_heq Λ a b hM hN'
+      heq_congr)
+    (by
+      have := derivedHom_map_externalProductUnitLeftIso_heq Λ a b M N'
+      heq_congr)
+    (by
+      have := derivedHom_obj_mapIso_rightDerivedUpperShriekPullbackFstIso_heq Λ a b M N'
+      heq_congr)
     ((verdierDual Λ b).map g.op) (verdierDual_map_heq Λ b g)
     (externalProductMap (ModuleCat.{u + 1} Λ) a b (𝟙 M) ((verdierDual Λ b).map g.op))
     (externalProductMap_id_left_eq Λ a b M ((verdierDual Λ b).map g.op))
