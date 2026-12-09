@@ -256,10 +256,11 @@ theorem setOf_mem_connectedComponentIn_preimage_singleton_eq_preimage {X Y X' Y'
     obtain ⟨x', rfl⟩ := eX.surjective x'
     simp [hf, eX.injective.eq_iff]
   by_cases hmem : σ (f x) ∈ f ⁻¹' {f x}
-  · rw [Set.mem_preimage, Set.mem_ofPred_eq, Set.mem_ofPred_eq, hf, hσ, ← himage,
-      ← eX.image_connectedComponentIn hmem, eX.injective.mem_set_image]
-  · rw [Set.mem_preimage, Set.mem_ofPred_eq, Set.mem_ofPred_eq, connectedComponentIn_eq_empty hmem,
-      hf, hσ, ← himage, connectedComponentIn_eq_empty (by simpa using hmem)]
+  · simp only [Set.mem_preimage, Set.mem_ofPred_eq]
+    rw [hf, hσ, ← himage, ← eX.image_connectedComponentIn hmem, eX.injective.mem_set_image]
+  · simp only [Set.mem_preimage, Set.mem_ofPred_eq]
+    rw [connectedComponentIn_eq_empty hmem, hf, hσ, ← himage,
+      connectedComponentIn_eq_empty (by simpa using hmem)]
     simp
 
 /-- **The relative connected component of a section is stable under generalization** (Stacks
