@@ -16,7 +16,7 @@ Let `E ⊆ ℚ̄_ℓ` be a finite extension of `ℚ_ℓ` and `X` a separated `k`
 bounded constructible complexes `Dᵇc(-, 𝒪_E)` are preserved by inverse image, by the
 (uncompleted) derived tensor product, by extension by zero along open immersions and by direct
 image along closed immersions; and on `Dᵇc` the ordinary inverse image agrees with the completed
-inverse image.
+inverse image. Bounded constructibility is moreover local for an open–closed decomposition.
 
 ## Main results
 
@@ -48,7 +48,10 @@ type, the bounded constructible complexes of `𝒪_E`-sheaves satisfy:
 4. the direct image `Ri_*` along a closed immersion `i : Z ⟶ X` maps `Dᵇc(Z, 𝒪_E)` into
    `Dᵇc(X, 𝒪_E)`;
 5. for `g : W ⟶ X` with `W` noetherian and `K ∈ Dᵇc(X, 𝒪_E)`, the ordinary inverse image
-   `Lg^* K` agrees with the completed inverse image `R lim_n (Lg^* K ⊗ᴸ 𝒪_E/ℓⁿ)`. -/
+   `Lg^* K` agrees with the completed inverse image `R lim_n (Lg^* K ⊗ᴸ 𝒪_E/ℓⁿ)`;
+6. for a quasi-compact open immersion `j : U ⟶ X` and a closed immersion `i : Z ⟶ X` onto the
+   complement, `K` lies in `Dᵇc(X, 𝒪_E)` as soon as `Lj^* K ∈ Dᵇc(U, 𝒪_E)` and
+   `Li^* K ∈ Dᵇc(Z, 𝒪_E)`. -/
 theorem boundedConstructible_stable (X : Over (Spec (.of k))) [LocallyOfFiniteType X.hom]
     [QuasiCompact X.hom] [IsSeparated X.hom] :
     (∀ {W : Scheme.{u}} (g : W ⟶ X.left)
@@ -76,7 +79,16 @@ theorem boundedConstructible_stable (X : Over (Spec (.of k))) [LocallyOfFiniteTy
       boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E) X.left) K →
         IsHomotopyLimit
           (reductionTowerCone E
-            ((L((g)^*⟦Profinite.padicIntegersRingObj ℓ E⟧)).obj K))) := by
+            ((L((g)^*⟦Profinite.padicIntegersRingObj ℓ E⟧)).obj K))) ∧
+    (∀ {U Z : Scheme.{u}} (j : U ⟶ X.left) (i : Z ⟶ X.left) [IsOpenImmersion j]
+      [IsClosedImmersion i] [QuasiCompact j], Set.range i.base = (Set.range j.base)ᶜ →
+      ∀ (K : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X.left) Ab.{u + 1})
+        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E) X.left))),
+      boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E) U)
+          ((L((j)^*⟦Profinite.padicIntegersRingObj ℓ E⟧)).obj K) →
+        boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E) Z)
+          ((L((i)^*⟦Profinite.padicIntegersRingObj ℓ E⟧)).obj K) →
+        boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E) X.left) K) := by
   have : IsLocallyNoetherian X.left := LocallyOfFiniteType.isLocallyNoetherian X.hom
   have : CompactSpace X.left := QuasiCompact.compactSpace_of_compactSpace X.hom
   have : IsNoetherian X.left := {}
@@ -84,6 +96,7 @@ theorem boundedConstructible_stable (X : Over (Spec (.of k))) [LocallyOfFiniteTy
     isMonoidal_boundedConstructible ℓ E X,
     fun j _ K ↦ boundedConstructible_openImmersionLowerShriek_obj _ ℓ j K,
     fun i _ B hB ↦ boundedConstructible_rightDerivedLowerStar_of_isClosedImmersion _ i hB,
-    fun g K hK ↦ (isHomotopyLimit_reductionTowerCone_leftDerivedUpperStar g hK).2⟩
+    fun g K hK ↦ (isHomotopyLimit_reductionTowerCone_leftDerivedUpperStar g hK).2,
+    fun j i _ _ _ hij K ↦ boundedConstructible_of_openClosed _ j i hij K⟩
 
 end AlgebraicGeometry.ProEtale.CondensedRing.PadicIntegersRingObj
