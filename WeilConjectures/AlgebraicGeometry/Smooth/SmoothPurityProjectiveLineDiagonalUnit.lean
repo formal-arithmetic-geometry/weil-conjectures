@@ -5,7 +5,7 @@ Authors: Claude
 -/
 module
 
-public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineLevels
+public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineBaseChange
 public import WeilConjectures.AlgebraicGeometry.Etale.Origin.EtaleOriginFiniteTorComparison
 public import WeilConjectures.AlgebraicGeometry.Etale.Origin.EtaleOriginPullbackComparison
 public import WeilConjectures.AlgebraicGeometry.Etale.Origin.EtaleOriginLineTensorComparison
@@ -26,7 +26,9 @@ to the level `n` twisted pullback `q^*(-)(1)[2]` on pro-étale constructible com
 Tor dimension with coefficients `O_E/ℓ^{n+1}`. We reduce the existence of the diagonal unit
 `M ⟶ q^*(Rq_{*,•} M)(1)[2]` on constructible towers, computed level by level by such
 adjunctions, to the existence of a tower map whose levels are the units of given level
-adjunctions up to automorphisms of level `n` compact support.
+adjunctions up to automorphisms of level `n` compact support, given that base change on towers
+for the square `P ×_S P ⟶ P` is invertible on constructible towers, which is proved in
+`WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineBaseChange`.
 
 ## Main statements
 
@@ -34,6 +36,9 @@ adjunctions up to automorphisms of level `n` compact support.
   adjunction.
 * `AlgebraicGeometry.ProEtale.SpTowerCalculus.exists_diagonalUnit_levelAutomorphism_projectiveLine`:
   the tower diagonal unit relative to given level adjunctions.
+* `SpTowerCalculus.exists_diagonalUnit_levelAutomorphism_projectiveLine_of_isIso_towerBaseChange`:
+  the same, given that the tower base change map of `P ×_S P ⟶ P` is invertible on constructible
+  towers.
 * `AlgebraicGeometry.ProEtale.SpTowerCalculus.exists_diagonalUnit_projectiveLine`: the diagonal
   unit.
 
@@ -53,9 +58,22 @@ Any two adjunctions between the same functors differ by an automorphism of the l
 (`CategoryTheory.Adjunction.ofNatIsoLeft`), so the diagonal unit only has to be the unit of the
 given level adjunctions up to such automorphisms. Its construction is still open (`sorry`): it
 is the kernel unit of the class of the diagonal of `P ×_S P`, as in
-`CategoryTheory.Adjunction.kernelAdjunction`, and needs the tower diagonal class
-(`SpTowerClasses.Diagonal`), base change on towers for the square `P ×_S P ⟶ P` and their level
-`n` formulas.
+`CategoryTheory.Adjunction.kernelAdjunctionUnit`,
+`M ⟶ a_* Δ_* Δ^* b^* M ⟶ a_*(a^* T ⊗ b^* M) ≅ T ⊗ q^* q_* M` with `T = O_E(1)[2]`, where
+`a, b : P ×_S P ⟶ P` are the projections and `Δ` is the diagonal. The base change map
+`q^* q_* M ⟶ a_* b^* M` is `towerBaseChange` for the compactification
+`projectiveLineCompactification S`, with level formula `towerBaseChange_evaluation`; its
+invertibility on constructible towers is the hypothesis of
+`exists_diagonalUnit_levelAutomorphism_projectiveLine_of_isIso_towerBaseChange`. Still missing are
+the tower diagonal class `Δ_* O_E ⟶ O_E(1)[2]` (`SpTowerClasses.Diagonal`, which needs
+`CoefficientPullback` data for the diagonal geometry of the given operations), the
+invertibility of the tower projection maps along `a` and `Δ` (by
+`SpTowerProjection.isIso_projection_iff` it reduces to that of the finite projection maps
+`SpTowerProjection.finiteProperMap`, which are not yet compared with the pro-étale projection
+formula), and the identification of the level `n` kernel unit with the unit of an adjunction:
+the finite kernel adjunction (`CategoryTheory.Adjunction.kernelAdjunction`) is only instantiated
+on the étale site (`AlgebraicGeometry.Etale.exists_projectiveLineAdjunction_of_class`), not with
+pro-étale constant coefficients.
 -/
 
 @[expose] public noncomputable section
@@ -178,6 +196,51 @@ def levelAdjunctionProjectiveLine (k : Type u) [Field k] [NeZero (l : k)]
   exact (adj₁.ofNatIsoLeft isoL.symm).ofNatIsoRight isoG.symm
 
 /-- The diagonal unit `η : M ⟶ G (Rq_{*,•} M)` of the projective line on constructible towers,
+relative to given level `n` adjunctions `adj n`, given that the tower base change map
+`q^* q_* ⟶ a_* b^*` of the square `P ×_S P ⟶ P` is invertible on constructible towers: at every
+level `n` there is an automorphism `α` of level `n` compact support such that the level `n` of
+`η_M` is the unit of `adj n` followed by `G_n α`. -/
+theorem exists_diagonalUnit_levelAutomorphism_projectiveLine_of_isIso_towerBaseChange
+    (k : Type u) [Field k] [NeZero (l : k)] (b : SpTowerShriek.Base l E)
+    (o : SpTowerShriek.Operations l E b)
+    (q : Coordinates l E b) [S.Over (Spec (.of k))] [IsSeparated (S ↘ Spec (.of k))]
+    [LocallyOfFiniteType (S ↘ Spec (.of k))] [QuasiCompact (S ↘ Spec (.of k))]
+    (hP : IsUnit (l : Γ(ℙ(Option (ULift.{u} (Fin 1)); S), ⊤)))
+    (c : Chern l E ℙ(Option (ULift.{u} (Fin 1)); S)) (hc : c.Normalized l E)
+    (t : Twisting l E c)
+    (adj : ∀ n : ℕ, projectiveLineLevelSupport l E S k b n ⊣
+      levelTwistedPullbackCtf l E (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) hP c n)
+    (hbc : ∀ (M : spDerivedCoefficientTowers l E ℙ(Option (ULift.{u} (Fin 1)); S)
+        (q.abelian ℙ(Option (ULift.{u} (Fin 1)); S))),
+      spConstructibleTorTowers l E ℙ(Option (ULift.{u} (Fin 1)); S)
+        (q.abelian ℙ(Option (ULift.{u} (Fin 1)); S)) M →
+      IsIso ((towerBaseChange l E b o _ (projectiveLineCompactification S)).app
+        ((realization l E b ℙ(Option (ULift.{u} (Fin 1)); S)
+          (q.abelian ℙ(Option (ULift.{u} (Fin 1)); S))).functor.obj M))) :
+    ∃ η : inclusion l E b q ℙ(Option (ULift.{u} (Fin 1)); S) ⟶
+        inclusion l E b q ℙ(Option (ULift.{u} (Fin 1)); S) ⋙
+          F l E b o q (projectiveLineCompactification S) ⋙
+            twistedPullback l E b o q (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) t,
+      ∀ n : ℕ, ∃ α : projectiveLineLevelSupport l E S k b n ≅
+          projectiveLineLevelSupport l E S k b n,
+        ∀ (M : spDerivedCoefficientTowers l E ℙ(Option (ULift.{u} (Fin 1)); S)
+            (q.abelian ℙ(Option (ULift.{u} (Fin 1)); S)))
+          (hM : spConstructibleTorTowers l E ℙ(Option (ULift.{u} (Fin 1)); S)
+            (q.abelian ℙ(Option (ULift.{u} (Fin 1)); S)) M),
+          (spDerivedCoefficientEvaluation l E ℙ(Option (ULift.{u} (Fin 1)); S)
+              (q.abelian ℙ(Option (ULift.{u} (Fin 1)); S)) n).map (η.app ⟨M, hM⟩) ≫
+            (twistedPullbackEvaluationIso l E b o q
+              (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) hP t n).hom.app
+                ((F l E b o q (projectiveLineCompactification S)).obj M) ≫
+            (levelTwistedPullback l E (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) hP c n).map
+              ((compactSupportEvaluationIso l E b o q (projectiveLineCompactification S) n).hom.app
+                M) =
+          ((adj n).unit.app ⟨_, hM.1 n⟩).hom ≫
+            ((levelTwistedPullbackCtf l E (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) hP c n).map
+              (α.hom.app ⟨_, hM.1 n⟩)).hom := by
+  sorry
+
+/-- The diagonal unit `η : M ⟶ G (Rq_{*,•} M)` of the projective line on constructible towers,
 relative to given level `n` adjunctions `adj n` between compact support and the twisted
 pullback: at every level `n` there is an automorphism `α` of level `n` compact support such
 that the level `n` of `η_M` is the unit of `adj n` followed by `G_n α`. -/
@@ -210,8 +273,9 @@ theorem exists_diagonalUnit_levelAutomorphism_projectiveLine (k : Type u) [Field
                 M) =
           ((adj n).unit.app ⟨_, hM.1 n⟩).hom ≫
             ((levelTwistedPullbackCtf l E (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) hP c n).map
-              (α.hom.app ⟨_, hM.1 n⟩)).hom := by
-  sorry
+              (α.hom.app ⟨_, hM.1 n⟩)).hom :=
+  exists_diagonalUnit_levelAutomorphism_projectiveLine_of_isIso_towerBaseChange l E S k b o q hP c
+    hc t adj fun M hM ↦ isIso_towerBaseChange_projectiveLine l E b o S q M hM
 
 /-- The diagonal unit `η : M ⟶ G (Rq_{*,•} M)` of the projective line on constructible towers:
 at every level `n`, the level `n` of `η_M` is the unit of an adjunction between level `n`

@@ -43,9 +43,10 @@ map `K ⊗ Rq_{*,•} O_E(1)[2] ⟶ Rq_{*,•} (q^* K ⊗ O_E(1)[2])` followed b
   exists, `b_q` is invertible for every `E`
   (`DiagonalTrace.diagonalTrace_finite_unit_cohomology`,
   `DiagonalTrace.diagonalTrace_finite_chern_cohomology`, using that `c` is normalized);
-* the invertibility of the projection map on bounded below towers, with a level `n` formula
-  for `SpTowerShriek.projection`. Neither exists, and there is no level formula for the tensor
-  pullback and open tensor fields it is built from;
+* the invertibility of the projection map on bounded below towers.
+  `SpTowerProjection.isIso_projection_iff` reduces it to that of the finite projection maps
+  `SpTowerProjection.finiteProperMap`, which are not yet compared with the pro-étale projection
+  formula;
 * the comparison of the level `n` map with the counit of `levelAdjunctionProjectiveLine`, the
   transport along `finiteTorComparison` of `AlgebraicGeometry.Etale.SfDiagonalKernel.counit`,
   whose trace is only known through its diagonal integrals.
