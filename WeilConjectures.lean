@@ -15882,6 +15882,7 @@ public import WeilConjectures.CategoryTheory.Monoidal.Mod.Transpose
 public import WeilConjectures.CategoryTheory.Monoidal.Mod.TransposePairing
 public import WeilConjectures.CategoryTheory.Monoidal.NatTransEqOfIsMonoidal
 public import WeilConjectures.CategoryTheory.Monoidal.OplaxOfLaxSquare
+public import WeilConjectures.CategoryTheory.Monoidal.PairingTransport
 public import WeilConjectures.CategoryTheory.Monoidal.PrescribedMonoidal
 public import WeilConjectures.CategoryTheory.Monoidal.ProjectionBaseChange
 public import WeilConjectures.CategoryTheory.Monoidal.ProjectionBaseChangeComp
@@ -25957,6 +25958,7 @@ public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KernelHomUncurr
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KernelPoint
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KernelPushforward
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KernelPushforwardEvaluation
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KernelPushforwardPairing
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KernelSection
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KernelTest
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KernelTestShriek
