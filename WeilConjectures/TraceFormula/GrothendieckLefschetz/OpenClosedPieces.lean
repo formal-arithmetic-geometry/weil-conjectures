@@ -44,6 +44,8 @@ Let `Λ` be a ring, `h : X ⟶ X` an endomorphism and `ψ : Lh^* K ⟶ K` a map 
 
 ## Main results
 
+- `AlgebraicGeometry.Etale.constructibleFiniteTor_openImmersionLowerShriek`: for `j` quasi-compact
+  and `Λ` finite, the extension by zero `j_! B` of `B ∈ Dctf(U, Λ)` lies in `Dctf(X, Λ)`.
 - `AlgebraicGeometry.Etale.constructibleFiniteTor_openPiece`: for `j` quasi-compact and `Λ`
   finite, the open piece of `K ∈ Dctf(X, Λ)` lies in `Dctf(X, Λ)`.
 - `AlgebraicGeometry.Etale.isZero_leftDerivedUpperStar_openPiece`: the open piece vanishes after
@@ -105,16 +107,25 @@ noncomputable def openPieceCoeff {h : X ⟶ X} {hU : U ⟶ U} (sq : IsPullback h
 
 variable (j)
 
+/-- For a quasi-compact open immersion `j` and a finite ring `Λ`, the extension by zero `j_! B`
+of `B ∈ Dctf(U, Λ)` lies in `Dctf(X, Λ)`. -/
+theorem constructibleFiniteTor_openImmersionLowerShriek [Finite Λ] [QuasiCompact j]
+    {B : DerivedCategory (Sheaf U.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
+    (hB : constructibleFiniteTor (ModuleCat.{u + 1} Λ) U B) :
+    constructibleFiniteTor (ModuleCat.{u + 1} Λ) X
+      ((D((j)_!open[ModuleCat.{u + 1} Λ])).obj B) := by
+  obtain ⟨a, b, h⟩ := (exists_constructibleTorAmplitudeIn_iff_constructibleFiniteTor _).2 hB
+  exact (exists_constructibleTorAmplitudeIn_iff_constructibleFiniteTor _).1
+    ⟨a, b, constructibleTorAmplitudeIn_mapDerivedCategory_openImmersionLowerShriek Λ j a b h⟩
+
 /-- For a quasi-compact open immersion `j` and a finite ring `Λ`, the open piece `j_! Lj^* K` of
 `K ∈ Dctf(X, Λ)` lies in `Dctf(X, Λ)`. -/
 theorem constructibleFiniteTor_openPiece [Finite Λ] [QuasiCompact j]
     {K : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
     (hK : constructibleFiniteTor (ModuleCat.{u + 1} Λ) X K) :
-    constructibleFiniteTor (ModuleCat.{u + 1} Λ) X (openPiece Λ j K) := by
-  obtain ⟨a, b, h⟩ := (exists_constructibleTorAmplitudeIn_iff_constructibleFiniteTor _).2
+    constructibleFiniteTor (ModuleCat.{u + 1} Λ) X (openPiece Λ j K) :=
+  constructibleFiniteTor_openImmersionLowerShriek j
     (constructibleFiniteTor_leftDerivedUpperStar (ModuleCat.{u + 1} Λ) j hK)
-  exact (exists_constructibleTorAmplitudeIn_iff_constructibleFiniteTor _).1
-    ⟨a, b, constructibleTorAmplitudeIn_mapDerivedCategory_openImmersionLowerShriek Λ j a b h⟩
 
 /-- The open piece `j_! Lj^* K` vanishes after pullback along a morphism `x : T ⟶ X` whose image
 is disjoint from the image of `j`. -/

@@ -14474,6 +14474,7 @@ public import WeilConjectures.CategoryTheory.Adjunction.PullbackOfComp
 public import WeilConjectures.CategoryTheory.Adjunction.PushHomComp
 public import WeilConjectures.CategoryTheory.Adjunction.RestrictEssImage
 public import WeilConjectures.CategoryTheory.Adjunction.RightAdjointUniqCompId
+public import WeilConjectures.CategoryTheory.Adjunction.RightAdjointUniqNaturality
 public import WeilConjectures.CategoryTheory.Adjunction.RightAdjointUniqTranspose
 public import WeilConjectures.CategoryTheory.Adjunction.RingAdjunctPreservesOperations
 public import WeilConjectures.CategoryTheory.Adjunction.RingCoadjunctPreservesOperations
@@ -15799,6 +15800,7 @@ public import WeilConjectures.CategoryTheory.Monoidal.Closed.EvaluationBidualCom
 public import WeilConjectures.CategoryTheory.Monoidal.Closed.ExceptionalDual
 public import WeilConjectures.CategoryTheory.Monoidal.Closed.ExceptionalHom
 public import WeilConjectures.CategoryTheory.Monoidal.Closed.ExternalHom
+public import WeilConjectures.CategoryTheory.Monoidal.Closed.ExternalHomNaturality
 public import WeilConjectures.CategoryTheory.Monoidal.Closed.ExternalIhom
 public import WeilConjectures.CategoryTheory.Monoidal.Closed.IhomComparison
 public import WeilConjectures.CategoryTheory.Monoidal.Closed.IhomComparisonIso
@@ -18433,6 +18435,7 @@ public import WeilConjectures.Mathlib.CategoryTheory.Subobject.Lattice
 public import WeilConjectures.Mathlib.CategoryTheory.Subobject.Limits
 public import WeilConjectures.Mathlib.CategoryTheory.Subobject.NoetherianObject
 public import WeilConjectures.Mathlib.CategoryTheory.Triangulated.Adjunction
+public import WeilConjectures.Mathlib.CategoryTheory.Triangulated.Basic
 public import WeilConjectures.Mathlib.CategoryTheory.Triangulated.CoproductTriangle
 public import WeilConjectures.Mathlib.CategoryTheory.Triangulated.Functor
 public import WeilConjectures.Mathlib.CategoryTheory.Triangulated.Generators
@@ -21490,6 +21493,7 @@ public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.Exceptional.Clos
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.Exceptional.Local
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.External
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.ExternalDuality
+public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.ExternalDualityNaturality
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.ExternalHom
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.ExternalHomMap
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.ExternalKunnethMap
@@ -21520,6 +21524,7 @@ public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.FlatSingle.TopHo
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.Formal
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.KunnethMap
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.KunnethVerdier
+public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.KunnethVerdierNaturality
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.KunnethVerdierUnit
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.LimitBaseChange
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.Limits.CommShiftPlus
@@ -21561,6 +21566,7 @@ public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.PerfectDual
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.ProperFactor.ExchangeCompat
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.ProperFactor.KunnethMapAgrees
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.ProperProjectionFormula
+public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.PullbackFstIsoNaturality
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.Relative
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.RelativeMap
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.SepClosedPushforward
@@ -21817,6 +21823,7 @@ public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekCanonicalMaps
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekCanonicalMapsComposition
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekConstantTensor
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekDerivedHomIsoOfIso
+public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekDerivedHomNaturality
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekDualBaseChange
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekIdTensorMap
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekInvertible

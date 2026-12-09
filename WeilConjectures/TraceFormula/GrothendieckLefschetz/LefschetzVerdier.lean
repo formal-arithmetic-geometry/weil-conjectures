@@ -324,9 +324,9 @@ theorem traceClass_graph_eq_add [HasInvertibleExponent Λ (Spec (.of Ω))] {h : 
     (leftDerivedUpperStar_map_openPieceCounit_comp sq ψ)
     (leftDerivedUpperStar_map_closedPieceUnit_comp hx' ψ)
     (fun φ ↦ eq_zero_of_lowerShriek_graph_closedPiece hdisj _ hx' hA hB φ)
-    (fun φ ↦ eq_zero_of_openPiece_closedPiece hdisj hA hB hB hK φ)
-    (fun φ ↦ eq_zero_of_closedPiece_closedPiece hdisj hA hA hB hK φ)
-    (fun φ ↦ eq_zero_of_openPiece_shift_diagonal hdisj hA hB φ)
+    (fun φ ↦ eq_zero_of_openPiece_closedPiece hdisj hA hB φ)
+    (fun φ ↦ eq_zero_of_closedPiece_closedPiece hdisj hA hB φ)
+    (fun φ ↦ eq_zero_of_openPiece_shift_diagonal hdisj φ)
 
 /-- **Open–closed additivity of the local term at a fixed rational point**: in the situation of
 `traceClass_graph_eq_add`, with `Ω` separably closed, for an open and closed subscheme

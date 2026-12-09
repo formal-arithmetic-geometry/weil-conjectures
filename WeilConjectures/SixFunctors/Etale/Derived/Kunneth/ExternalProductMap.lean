@@ -87,6 +87,34 @@ lemma externalProductMap_zero_right (a : K ⟶ K') :
   rw [CategoryTheory.Functor.map_zero, CategoryTheory.Functor.map_zero]
   exact comp_zero
 
+/-- The external product with the zero morphism in the first variable vanishes. -/
+@[simp]
+lemma externalProductMap_zero_left (b : L ⟶ L') :
+    externalProductMap A f g (0 : K ⟶ K') b = 0 := by
+  dsimp only [externalProductMap]
+  rw [CategoryTheory.Functor.map_zero]
+  change ((derivedTensor A (pullback f g)).flip.obj _).map 0 ≫ _ = 0
+  rw [CategoryTheory.Functor.map_zero]
+  exact zero_comp
+
+/-- The external product is additive in the first variable. -/
+lemma externalProductMap_add_left (a a' : K ⟶ K') (b : L ⟶ L') :
+    externalProductMap A f g (a + a') b =
+      externalProductMap A f g a b + externalProductMap A f g a' b := by
+  dsimp only [externalProductMap]
+  rw [CategoryTheory.Functor.map_add]
+  change ((derivedTensor A (pullback f g)).flip.obj _).map (_ + _) ≫ _ =
+    ((derivedTensor A (pullback f g)).flip.obj _).map _ ≫ _ +
+      ((derivedTensor A (pullback f g)).flip.obj _).map _ ≫ _
+  rw [CategoryTheory.Functor.map_add, Preadditive.add_comp]
+
+/-- The external product is additive in the second variable. -/
+lemma externalProductMap_add_right (a : K ⟶ K') (b b' : L ⟶ L') :
+    externalProductMap A f g a (b + b') =
+      externalProductMap A f g a b + externalProductMap A f g a b' := by
+  dsimp only [externalProductMap]
+  rw [CategoryTheory.Functor.map_add, CategoryTheory.Functor.map_add, Preadditive.comp_add]
+
 /-- The external product with a fixed second factor maps a distinguished triangle to a
 distinguished triangle. -/
 lemma exists_distTriang_externalProductMap {a : K' ⟶ K} {b : K ⟶ K''}

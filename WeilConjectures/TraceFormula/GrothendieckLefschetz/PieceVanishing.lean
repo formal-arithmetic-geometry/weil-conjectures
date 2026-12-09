@@ -5,6 +5,8 @@ Authors: Claude
 -/
 module
 
+public import WeilConjectures.Mathlib.CategoryTheory.Triangulated.Basic
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.OpenClosedPieces
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.TraceClass
 
 /-!
@@ -34,21 +36,6 @@ universe u
 open CategoryTheory Limits MonoidalCategory Opposite Pretriangulated
 
 open scoped CategoryTheory.Functor
-
-namespace CategoryTheory
-
-/-- Shifting a vanishing statement: no nonzero morphism `T ⟶ Z⟦-1⟧` if there is no nonzero
-morphism `T⟦1⟧ ⟶ Z`. -/
-lemma eq_zero_of_shift_neg_one {𝒞 : Type*} [Category 𝒞] [Preadditive 𝒞] [HasShift 𝒞 ℤ]
-    [∀ n : ℤ, (shiftFunctor 𝒞 n).Additive] {T Z : 𝒞}
-    (h : ∀ ψ : T⟦(1 : ℤ)⟧ ⟶ Z, ψ = 0) (φ : T ⟶ Z⟦(-1 : ℤ)⟧) : φ = 0 := by
-  apply (shiftFunctor 𝒞 (1 : ℤ)).map_injective
-  rw [Functor.map_zero]
-  have := h ((shiftFunctor 𝒞 (1 : ℤ)).map φ ≫ (shiftFunctorCompIsoId 𝒞 (-1 : ℤ) 1
-    (neg_add_cancel 1)).hom.app Z)
-  rwa [Preadditive.IsIso.comp_right_eq_zero] at this
-
-end CategoryTheory
 
 namespace AlgebraicGeometry.Etale
 
@@ -117,18 +104,6 @@ lemma isZero_leftDerivedUpperStar_lowerShriek_tensor {P Y Z : Scheme.{u}} [Finit
     ((L((x)^*[ModuleCat.{u + 1} Λ])).mapIso
         (asIso (((projectionMap (ModuleCat.{u + 1} Λ) f).app W).app M)).symm ≪≫
       leftDerivedUpperStarTensorIso _ x _ _)
-
-/-- For a quasi-compact open immersion `j` and a finite ring `Λ`, the extension by zero `j_! B`
-of `B ∈ Dctf(U, Λ)` lies in `Dctf(X, Λ)`. -/
-theorem constructibleFiniteTor_openImmersionLowerShriek [Finite Λ] {X U : Scheme.{u}}
-    (j : U ⟶ X) [IsOpenImmersion j] [QuasiCompact j]
-    {B : DerivedCategory (Sheaf U.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
-    (hB : constructibleFiniteTor (ModuleCat.{u + 1} Λ) U B) :
-    constructibleFiniteTor (ModuleCat.{u + 1} Λ) X
-      ((D((j)_!open[ModuleCat.{u + 1} Λ])).obj B) := by
-  obtain ⟨a, b, h⟩ := (exists_constructibleTorAmplitudeIn_iff_constructibleFiniteTor _).2 hB
-  exact (exists_constructibleTorAmplitudeIn_iff_constructibleFiniteTor _).1
-    ⟨a, b, constructibleTorAmplitudeIn_mapDerivedCategory_openImmersionLowerShriek Λ j a b h⟩
 
 /-- The restriction to `U` of the Verdier dual of `Rx_* A` vanishes when the images of `j` and
 `x` are disjoint: `Lj^* RHom(Rx_* A, ω) ≅ RHom(Lj^* Rx_* A, Lj^* ω)` and `Lj^* Rx_* A = 0`. -/
@@ -254,9 +229,7 @@ theorem eq_zero_of_openPiece_closedPiece (hjx : Disjoint (Set.range j.base) (Set
     {B B' : DerivedCategory (Sheaf U.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
     {K : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
     (hA : constructibleFiniteTor (ModuleCat.{u + 1} Λ) _ A)
-    (_hB : constructibleFiniteTor (ModuleCat.{u + 1} Λ) U B)
     (hB' : constructibleFiniteTor (ModuleCat.{u + 1} Λ) U B')
-    (_hK : constructibleFiniteTor (ModuleCat.{u + 1} Λ) X K)
     (φ : externalProduct (ModuleCat.{u + 1} Λ) a a ((D((j)_!open[ModuleCat.{u + 1} Λ])).obj B)
         ((verdierDual Λ a).obj (op K)) ⟶
       (externalProduct (ModuleCat.{u + 1} Λ) a a ((R((x)_*[ModuleCat.{u + 1} Λ])).obj A)
@@ -276,10 +249,8 @@ theorem eq_zero_of_closedPiece_closedPiece (hjx : Disjoint (Set.range j.base) (S
     {A A' : DerivedCategory (Sheaf (Spec (.of Ω)).smallEtaleTopology (ModuleCat.{u + 1} Λ))}
     {B : DerivedCategory (Sheaf U.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
     {K : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
-    (_hA : constructibleFiniteTor (ModuleCat.{u + 1} Λ) _ A)
     (hA' : constructibleFiniteTor (ModuleCat.{u + 1} Λ) _ A')
     (hB : constructibleFiniteTor (ModuleCat.{u + 1} Λ) U B)
-    (_hK : constructibleFiniteTor (ModuleCat.{u + 1} Λ) X K)
     (φ : externalProduct (ModuleCat.{u + 1} Λ) a a K
         ((verdierDual Λ a).obj (op ((R((x)_*[ModuleCat.{u + 1} Λ])).obj A))) ⟶
       (externalProduct (ModuleCat.{u + 1} Λ) a a ((R((x)_*[ModuleCat.{u + 1} Λ])).obj A')
@@ -307,8 +278,6 @@ theorem eq_zero_of_openPiece_shift_diagonal [HasCompactification a]
     (hjx : Disjoint (Set.range j.base) (Set.range x.base))
     {A : DerivedCategory (Sheaf (Spec (.of Ω)).smallEtaleTopology (ModuleCat.{u + 1} Λ))}
     {B : DerivedCategory (Sheaf U.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
-    (_hA : constructibleFiniteTor (ModuleCat.{u + 1} Λ) _ A)
-    (_hB : constructibleFiniteTor (ModuleCat.{u + 1} Λ) U B)
     (φ : (externalProduct (ModuleCat.{u + 1} Λ) a a ((D((j)_!open[ModuleCat.{u + 1} Λ])).obj B)
         ((verdierDual Λ a).obj (op ((R((x)_*[ModuleCat.{u + 1} Λ])).obj A))))⟦(1 : ℤ)⟧ ⟶
       (R((pullback.diagonal a)_*[ModuleCat.{u + 1} Λ])).obj (dualizingComplex Λ a)) :
