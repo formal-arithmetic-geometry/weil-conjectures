@@ -109,9 +109,8 @@ section InternalHom
 
 variable {M N : CochainComplex C ℤ} (F : DecreasingFiltration M) (G : DecreasingFiltration N)
 
-/-- **Graded pieces of the derived filtered internal hom.** Let `(M, F)` and `(N, G)` be finitely
-filtered complexes whose filtrations split in each cochain degree, with `F^c M = M`,
-`F^{d+1} M = 0`, and whose graded pieces `grᵇN` are K-injective, so that
+/-- Let `(M, F)` and `(N, G)` be finitely filtered complexes whose filtrations split in each cochain
+degree, with `F^c M = M`, `F^{d+1} M = 0`, and whose graded pieces `grᵇN` are K-injective, so that
 `iHom_F(M, N)` computes `RHom_F(M, N)`. Then in `D(C)`
 `grʳ RHom_F(M, N) ≅ ⨁_{c ≤ a ≤ d} RHom(grᵃM, gr^{a+r}N)`. -/
 noncomputable def derivedGrInternalHomIso (hF : ∀ a n, IsSplitEpi ((F.gradedπ a).f n))
@@ -132,15 +131,13 @@ section Dual
 variable {K : CochainComplex C ℤ} (F : DecreasingFiltration K) (ω : CochainComplex C ℤ)
   [ω.IsKInjective]
 
-/-- **Graded pieces of the derived filtered dual.** Let `(K, F)` be a finitely filtered complex
-whose filtration splits in each cochain degree and `ω` a K-injective complex, filtered in weight
-zero. The graded pieces of the filtered dual `𝔻_F K = RHom_F(K, ω)` are, in `D(C)`,
-`gr⁻ᵃ 𝔻_F K ≅ 𝔻(grᵃK) = RHom(grᵃK, ω)`. -/
+/-- Let `(K, F)` be a finitely filtered complex whose filtration splits in each cochain degree and
+`ω` a K-injective complex, filtered in weight zero. The graded pieces of the filtered dual
+`𝔻_F K = RHom_F(K, ω)` are, in `D(C)`, `gr⁻ᵃ 𝔻_F K ≅ 𝔻(grᵃK) = RHom(grᵃK, ω)`. -/
 noncomputable def derivedGrInternalHomTrivialIso (hF : ∀ a n, IsSplitEpi ((F.gradedπ a).f n))
     {cF dF : ℤ} (hcF : F.F cF = ⊤) (hdF : F.F (dF + 1) = ⊥) (a : ℤ) :
     Q.obj ((F.internalHom (trivial ω)).gr (-a)) ≅ (ihom (Q.obj (F.gr a))).obj (Q.obj ω) :=
   Q.mapIso (F.grInternalHomTrivialIso ω hF hcF hdF a) ≪≫ qInternalHomIso (F.gr a) ω
-
 
 end Dual
 
@@ -149,10 +146,9 @@ section Tensor
 variable [BraidedCategory C] {M N : CochainComplex C ℤ} (F : DecreasingFiltration M)
   (G : DecreasingFiltration N)
 
-/-- **Graded pieces of the derived filtered tensor product.** Let `(M, F)` and `(N, G)` be
-finitely filtered complexes whose filtrations split in each cochain degree, with `F^c M = M`,
-`F^{d+1} M = 0`, and whose graded pieces `grᵇN` are K-flat, so that the convolution filtration
-on `M ⊗ N` computes `M ⊗ᴸ_F N`. Then in `D(C)`
+/-- Let `(M, F)` and `(N, G)` be finitely filtered complexes whose filtrations split in each cochain
+degree, with `F^c M = M`, `F^{d+1} M = 0`, and whose graded pieces `grᵇN` are K-flat, so that the
+convolution filtration on `M ⊗ N` computes `M ⊗ᴸ_F N`. Then in `D(C)`
 `grʳ(M ⊗ᴸ_F N) ≅ ⨁_{c ≤ a ≤ d} grᵃM ⊗ᴸ gr^{r-a}N`. -/
 noncomputable def derivedGrTensorIso (hF : ∀ a n, IsSplitEpi ((F.gradedπ a).f n))
     (hG : ∀ b n, IsSplitEpi ((G.gradedπ b).f n)) {cF dF cG : ℤ} (hcF : F.F cF = ⊤)
@@ -193,9 +189,9 @@ section Evaluation
 variable [BraidedCategory C] {K : CochainComplex C ℤ} (F : DecreasingFiltration K)
   (ω : CochainComplex C ℤ) [ω.IsKInjective]
 
-/-- **The filtered evaluation on the summands of `gr⁰`, in `D(C)`.** The restriction of the
-evaluation `gr⁰(K ⊗ 𝔻_F K) ⟶ ω` along `grᵃK ⊗ᴸ gr⁻ᵃ 𝔻_F K ⟶ gr⁰(K ⊗ 𝔻_F K)` is, under
-`gr⁻ᵃ 𝔻_F K ≅ 𝔻(grᵃK)`, the evaluation `grᵃK ⊗ᴸ 𝔻(grᵃK) ⟶ ω` of `D(C)`. -/
+/-- The restriction of the evaluation `gr⁰(K ⊗ 𝔻_F K) ⟶ ω` along
+`grᵃK ⊗ᴸ gr⁻ᵃ 𝔻_F K ⟶ gr⁰(K ⊗ 𝔻_F K)` is, under `gr⁻ᵃ 𝔻_F K ≅ 𝔻(grᵃK)`, the evaluation
+`grᵃK ⊗ᴸ 𝔻(grᵃK) ⟶ ω` of `D(C)`. -/
 theorem μ_comp_Q_map_grTensorπ_comp_grZeroEvaluation
     (hF : ∀ a n, IsSplitEpi ((F.gradedπ a).f n)) {cF dF : ℤ} (hcF : F.F cF = ⊤)
     (hdF : F.F (dF + 1) = ⊥) (a : ℤ) :
@@ -209,10 +205,10 @@ theorem μ_comp_Q_map_grTensorπ_comp_grZeroEvaluation
   simp only [derivedGrInternalHomTrivialIso, Iso.trans_hom, Functor.mapIso_hom, Functor.map_comp,
     assoc, MonoidalCategory.whiskerLeft_comp]
 
-/-- **The filtered evaluation on the summands of `gr⁰(K ⊗ᴸ_F 𝔻_F K)`.** When the graded pieces of
-`𝔻_F K` are K-flat, the restriction of the evaluation `gr⁰(K ⊗ᴸ_F 𝔻_F K) ⟶ ω` to the summand
-`grᵃK ⊗ᴸ gr⁻ᵃ 𝔻_F K` of `gr⁰(K ⊗ᴸ_F 𝔻_F K) ≅ ⨁ₐ grᵃK ⊗ᴸ gr⁻ᵃ 𝔻_F K` is, under
-`gr⁻ᵃ 𝔻_F K ≅ 𝔻(grᵃK)`, the evaluation `grᵃK ⊗ᴸ 𝔻(grᵃK) ⟶ ω` of `D(C)`. -/
+/-- When the graded pieces of `𝔻_F K` are K-flat, the restriction of the evaluation
+`gr⁰(K ⊗ᴸ_F 𝔻_F K) ⟶ ω` to the summand `grᵃK ⊗ᴸ gr⁻ᵃ 𝔻_F K` of
+`gr⁰(K ⊗ᴸ_F 𝔻_F K) ≅ ⨁ₐ grᵃK ⊗ᴸ gr⁻ᵃ 𝔻_F K` is, under `gr⁻ᵃ 𝔻_F K ≅ 𝔻(grᵃK)`, the evaluation
+`grᵃK ⊗ᴸ 𝔻(grᵃK) ⟶ ω` of `D(C)`. -/
 theorem ι_derivedGrTensorIso_inv_comp_Q_map_grZeroEvaluation
     (hF : ∀ a n, IsSplitEpi ((F.gradedπ a).f n))
     (hG : ∀ b n, IsSplitEpi ((((F.internalHom (trivial ω)).gradedπ b).f n)))

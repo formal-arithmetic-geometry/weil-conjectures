@@ -91,10 +91,9 @@ private lemma eqToHom_comp_arrow {N : CochainComplex C ℤ} (G : DecreasingFiltr
 
 variable [BraidedCategory C]
 
-/-- **The filtered evaluation on the summands of `gr⁰`.** For a finite filtration of `K` which
-splits in each cochain degree, the restriction of the evaluation `gr⁰(K ⊗ 𝔻_F K) ⟶ ω` to the
-summand `grᵃK ⊗ gr⁻ᵃ 𝔻_F K` is, under `gr⁻ᵃ 𝔻_F K ≅ iHom(grᵃK, ω)`, the evaluation
-`grᵃK ⊗ iHom(grᵃK, ω) ⟶ ω`. -/
+/-- For a finite filtration of `K` which splits in each cochain degree, the restriction of the
+evaluation `gr⁰(K ⊗ 𝔻_F K) ⟶ ω` to the summand `grᵃK ⊗ gr⁻ᵃ 𝔻_F K` is, under
+`gr⁻ᵃ 𝔻_F K ≅ iHom(grᵃK, ω)`, the evaluation `grᵃK ⊗ iHom(grᵃK, ω) ⟶ ω`. -/
 theorem grTensorπ_comp_grZeroEvaluation (hF : ∀ a n, IsSplitEpi ((F.gradedπ a).f n))
     {cF dF : ℤ} (hcF : F.F cF = ⊤) (hdF : F.F (dF + 1) = ⊥) (a : ℤ) :
     F.grTensorπ (F.internalHom (trivial ω)) 0 a ≫ F.grZeroEvaluation ω =

@@ -15,6 +15,7 @@ public import WeilConjectures.Algebra.Homology.FilteredComplexGradedProjection
 public import WeilConjectures.Algebra.Homology.DegreewiseMonoCriterion
 public import WeilConjectures.CategoryTheory.Abelian.Filtration
 public import WeilConjectures.FromJoel.Algebra.Homology.BifunctorColimits
+import WeilConjectures.Mathlib.CategoryTheory.Limits.Preserves.Shapes.Kernels
 
 /-!
 # The convolution filtration on a tensor product of filtered cochain complexes
@@ -144,16 +145,6 @@ lemma epi_tensorHom_cochainComplex {A A' B B' : CochainComplex C ℤ} (f : A ⟶
   have : Epi (f ▷ B) := (tensorRight B).map_epi f
   have : Epi (A' ◁ g) := (tensorLeft A').map_epi g
   infer_instance
-
-/-- If a functor preserves the cokernel of `a`, every map out of `G.obj A` killing `G.map a`
-factors through `G.map (cokernel.π a)`. -/
-private lemma exists_map_cokernelπ_comp {D E : Type*} [Category* D] [Category* E]
-    [HasZeroMorphisms D] [HasZeroMorphisms E] (G : D ⥤ E) [G.PreservesZeroMorphisms]
-    {X : E} {A' A : D} (a : A' ⟶ A) [HasCokernel a] [HasCokernel (G.map a)]
-    [PreservesColimit (parallelPair a 0) G] (φ : G.obj A ⟶ X) (h : G.map a ≫ φ = 0) :
-    ∃ ψ : G.obj (cokernel a) ⟶ X, G.map (cokernel.π a) ≫ ψ = φ :=
-  ⟨inv (cokernelComparison a G) ≫ cokernel.desc _ φ h, by
-    rw [← π_comp_cokernelComparison_assoc, IsIso.hom_inv_id_assoc, cokernel.π_desc]⟩
 
 /-- A map out of `A ⊗ B` killing `a ▷ B` and `A ◁ b` factors uniquely through the
 tensor product of the cokernel projections of `a` and `b`. -/
@@ -307,9 +298,8 @@ private lemma tensorHom_f_comp_testMap (s : ∀ t i : ℤ, M.X i ⟶ (F.gr t).X 
         HomologicalComplex.zero_f]
     rw [h0, MonoidalPreadditive.zero_tensor, zero_comp]
 
-/-- **Graded pieces of the convolution filtration.** For finite filtrations of `M` and `N` which
-split in each cochain degree, the canonical comparison
-`∐ₐ grᵃM ⊗ gr^{r-a}N ⟶ grʳ(M ⊗ N)` is an isomorphism. -/
+/-- For finite filtrations of `M` and `N` which split in each cochain degree, the canonical
+comparison `∐ₐ grᵃM ⊗ gr^{r-a}N ⟶ grʳ(M ⊗ N)` is an isomorphism. -/
 theorem isIso_grTensorComparison (hF : ∀ a n, IsSplitEpi ((F.gradedπ a).f n))
     (hG : ∀ b n, IsSplitEpi ((G.gradedπ b).f n)) {cF dF cG : ℤ} (hcF : F.F cF = ⊤)
     (hdF : F.F (dF + 1) = ⊥) (hcG : G.F cG = ⊤) (r : ℤ) :
@@ -360,8 +350,8 @@ theorem isIso_grTensorComparison (hF : ∀ a n, IsSplitEpi ((F.gradedπ a).f n))
     rw [comp_zero, ← assoc, ← HomologicalComplex.comp_f, Sigma.ι_comp_desc]
     exact tensorHom_f_comp_testMap_eq_zero F G s s' hs₂ hs₂' cF dF r n p _ (by omega)
 
-/-- **Graded pieces of the convolution filtration.** For finite filtrations of `M` and `N` which
-split in each cochain degree, `grʳ(M ⊗ N) ≅ ∐ₐ grᵃM ⊗ gr^{r-a}N`. -/
+/-- For finite filtrations of `M` and `N` which split in each cochain degree,
+`grʳ(M ⊗ N) ≅ ∐ₐ grᵃM ⊗ gr^{r-a}N`. -/
 noncomputable def grTensorIso (hF : ∀ a n, IsSplitEpi ((F.gradedπ a).f n))
     (hG : ∀ b n, IsSplitEpi ((G.gradedπ b).f n)) {cF dF cG : ℤ} (hcF : F.F cF = ⊤)
     (hdF : F.F (dF + 1) = ⊥) (hcG : G.F cG = ⊤) (r : ℤ) :
