@@ -46,6 +46,18 @@ attribute [local irreducible] Functor.rightDerivedFunctor Functor.rightDerivedFu
   affineTildePushforwardComparison
   affinePushforwardCohomologyMapOfComparison
 
+/-- Reassociation of the factorization of `T.map (v ≫ x)` used below, with the tail kept
+abstract so that it is not rechecked. -/
+private lemma map_comp_factorization {C D E : Type*} [Category C] [Category D] [Category E]
+    (T : C ⥤ D) (S : E ⥤ C) {X₀ X₄ X₅ X₆ : C} {Y₁ Y₂ Y₃ : E} {W : D}
+    (f₁ : X₀ ⟶ S.obj Y₁) (g : Y₁ ⟶ Y₂) (h : Y₂ ⟶ Y₃) (f₃ : S.obj Y₃ ⟶ X₄) (f₄ : X₄ ⟶ X₅)
+    (x : X₅ ⟶ X₆) (rest : T.obj X₆ ⟶ W) (final : T.obj X₅ ⟶ W)
+    (hfact : T.map ((f₁ ≫ S.map (g ≫ h) ≫ f₃ ≫ f₄) ≫ x) ≫ rest =
+      T.map (f₁ ≫ S.map (g ≫ h) ≫ f₃ ≫ f₄) ≫ final) :
+    T.map (f₁ ≫ S.map (g ≫ h) ≫ f₃ ≫ f₄ ≫ x) ≫ rest =
+      T.map f₁ ≫ T.map (S.map g) ≫ T.map (S.map h) ≫ T.map f₃ ≫ T.map f₄ ≫ final := by
+  simpa only [Functor.map_comp, Category.assoc] using hfact
+
 variable [∀ Y : Scheme.{u},
   HasDerivedCategory.{w} (SheafOfModules.{u} (moduleRings Y.toRingedSpace))]
 
@@ -112,36 +124,8 @@ theorem affineTildeCoefficientPushforwardHomologyCoordinates
       T.map (ρ.inv.app (C.homology i)) ≫
       T.map ((ModuleCat.restrictScalars ψ).map z₀) ≫
         affineTildePushforwardCohomologyMap D B ψ Cg i := by
-  let T := affinePushforwardTilde B
-  let : T.Additive := by
-    constructor
-    intro M N f g
-    exact tilde.map_add (R := .of B) f g
-  let : T.PreservesHomology := tilde_preservesHomology B
-  let : (affinePushforwardTilde D).Additive := by
-    constructor
-    intro M N f g
-    exact tilde.map_add (R := .of D) f g
-  let P := Scheme.Modules.pushforward (Spec.map (CommRingCat.ofHom ψ))
-  let : P.Additive := inferInstance
-  let : (affinePushforwardTilde D ⋙ P).PreservesZeroMorphisms :=
-    ⟨fun _ _ ↦ by
-      rw [Functor.comp_map, (affinePushforwardTilde D).map_zero]
-      exact P.map_zero _ _⟩
-  let α := algebraMap (A ⊗[R] B) D
-  let j : B →+* A ⊗[R] B := Algebra.TensorProduct.includeRight.toRingHom
-  let C := ((ModuleCat.extendScalars (α.comp (algebraMap A (A ⊗[R] B)))).mapHomologicalComplex
-    (.up ℤ)).obj M
-  let Cg := ((ModuleCat.extendScalars φ).mapHomologicalComplex (.up ℤ)).obj M
-  let ρ := ModuleCat.restrictScalarsComp' j α ψ hψ.symm
-  let z₀ := (HomologicalComplex.homologyFunctor (ModuleCat.{u} D) (.up ℤ) i).map
-    (eqToHom (by dsimp only [C, α]; rw [hφ] : C = Cg))
-  let v := (ModuleCat.restrictScalars j).map (m.comparison i) ≫
-    (ModuleCat.restrictScalars j).map
-      (HomologicalComplex.homologyMap m.ordinaryToLocalized i ≫
-        ((C.sc i).mapHomologyIso (ModuleCat.restrictScalars α)).hom) ≫
-    ρ.inv.app (C.homology i) ≫ (ModuleCat.restrictScalars ψ).map z₀
-  have h := affineTildePushforwardHomologyFactorization D B ψ Cg i _ v
-  simpa only [v, Functor.map_comp, Category.assoc] using h
+  intro α j T H C Cg ρ z₀ V _ _ _ P _ _ a β
+  refine map_comp_factorization T (ModuleCat.restrictScalars j) _ _ _ _ _ _ _ _ ?_
+  exact affineTildePushforwardHomologyFactorization D B ψ Cg i _ _
 
 end AlgebraicGeometry
