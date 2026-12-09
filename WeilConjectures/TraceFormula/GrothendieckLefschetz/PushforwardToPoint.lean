@@ -40,7 +40,7 @@ The step *maps into `P`* is reduced to the same statement for the kernel maps
 `Λ_P ⟶ RHom(Lp₂^* K, Rp₁^! K)`, read through the pushforward map of internal homs
 (`CohomologicalCorrespondence.unit_comp_map_kernelHom_comp_derivedHomPushforwardMap`,
 reduced to the scheme-level
-`AlgebraicGeometry.Etale.homEquiv_sectionTrace_comp_exceptionalPushforwardMap`, not yet proved),
+`AlgebraicGeometry.Etale.homEquiv_sectionTrace_comp_exceptionalPushforwardMap`),
 and to the compatibility of the Künneth–Verdier isomorphisms with `ρ`
 (`CohomologicalCorrespondence.kunnethPushforwardMap_comp_derivedHomPushforwardMap`), since `ρ` is
 an isomorphism by the Künneth formula.
@@ -52,7 +52,7 @@ The κ-free step
 by uncurrying both kernel maps
 (`CohomologicalCorrespondence.derivedTensor_map_kernelHom_comp_counit`)
 and the pushforward pairing, to
-`AlgebraicGeometry.Etale.homEquiv_sectionTrace_comp_exceptionalPushforwardMap`, which is open.
+`AlgebraicGeometry.Etale.homEquiv_sectionTrace_comp_exceptionalPushforwardMap`.
 After uncurrying along `Lπ₂^* Ra_! K ⊗ - ⊣ RHom(Lπ₂^* Ra_! K, -)` and transposing along
 `Rπ₁_! ⊣ Rπ₁^!`, both sides are morphisms `Rπ₁_! (Lπ₂^* Ra_! K ⊗ Λ) ⟶ Ra_! K`. The kernel map
 of the pushforward to the point gives the global operator `T_c(u)`, read through
