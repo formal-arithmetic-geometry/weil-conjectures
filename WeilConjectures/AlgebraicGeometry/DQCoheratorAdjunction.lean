@@ -218,7 +218,8 @@ private noncomputable def unitSectionsEquiv (Y : Scheme.{u})
     change (M.unitHomEquiv (M.unitHomEquiv.symm _)).val (Opposite.op ⊤) = a
     rw [Equiv.apply_symm_apply]
     change M.val.map (𝟙 _) a = a
-    simp
+    simp only [PresheafOfModules.map_id, ModuleCat.restrictScalarsId'_inv_app]
+    rfl
   map_add' f g := by
     change (f.val.app (Opposite.op ⊤) + g.val.app (Opposite.op ⊤))
       (1 : (moduleRings Y.toRingedSpace).obj.obj (Opposite.op ⊤)) = _
