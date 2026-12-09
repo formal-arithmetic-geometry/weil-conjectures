@@ -21568,6 +21568,7 @@ public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.PerfectDual
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.ProperFactor.ExchangeCompat
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.ProperFactor.KunnethMapAgrees
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.ProperProjectionFormula
+public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.PullbackFstIsoCounit
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.Relative
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.RelativeMap
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.SepClosedPushforward
@@ -25939,6 +25940,7 @@ public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KernelHomTransp
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KernelHomUncurry
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KernelPoint
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KernelSection
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KunnethTracePushforward
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KunnethVerdierPairingPushforward
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KunnethVerdierPushforward
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.LefschetzVerdier

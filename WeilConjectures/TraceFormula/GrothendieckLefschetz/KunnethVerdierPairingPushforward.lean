@@ -5,6 +5,7 @@ Authors: Claude
 -/
 module
 
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KunnethTracePushforward
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KunnethVerdierPushforward
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.VerdierDualEvaluation
 public import WeilConjectures.CategoryTheory.PairingPushforwardCoherence
@@ -12,18 +13,6 @@ import WeilConjectures.Tactic.HEqCongr
 
 /-!
 # The Künneth–Verdier pairings and proper pushforward to the point
-
-## Implementation details
-
-`AlgebraicGeometry.Etale.CohomologicalCorrespondence.kunnethMapOfSquares_comp_map_inv_comp_`
-`exceptionalPushforwardMap` is still open. The planned proof transposes along `Rπ₁_! ⊣ Rπ₁^!`
-and computes the transposes of both exceptional Künneth isomorphisms (inverse projection map,
-inverse compact-support base change, counit). The projection map of `π₁` then cancels by
-`AlgebraicGeometry.Etale.rightDerivedLowerShriekCompIso_projectionCompCompatible` for
-`q ≫ π₁ = p₁ ≫ a`. What remains is the compatibility of the base change maps of the cube
-`(a × a, a, a)` (via
-`AlgebraicGeometry.Etale.unit_app_comp_map_rightDerivedLowerShriekBaseChangeMap_app_of_isProper`),
-of the traces, and of the projection formula of `a` at the unit.
 -/
 
 @[expose] public section
@@ -54,26 +43,6 @@ local notation "𝔰" => Spec (CommRingCat.of Ω)
 variable (a K) in
 set_option hygiene false in
 local notation "Rι" => rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) a
-
-variable (a K) in
-/-- **The exceptional Künneth isomorphism and proper pushforward to the point**: the Künneth map
-`Ra_* K ⊠ Ra_* ω_X ⟶ R(a × a)_* (K ⊠ ω_X)`, followed by `R(a × a)_*` of the inverse of the
-exceptional Künneth isomorphism `Rp₁^! K ≅ K ⊠ ω_X` and the exceptional pushforward map, is
-`Ra_* K ≅ Ra_! K` on the first factor and the trace `τ_a : Ra_* ω_X ⟶ ω_s` on the second,
-followed by the inverse of the exceptional Künneth isomorphism of the point. -/
-theorem kunnethMapOfSquares_comp_map_inv_comp_exceptionalPushforwardMap :
-    kunnethMapOfSquares (ModuleCat.{u + 1} Λ) (prodMapStructure a) (pullback.fst a a)
-        (pullback.snd a a) (pullback.fst (𝟙 𝔰) (𝟙 𝔰)) (pullback.snd (𝟙 𝔰) (𝟙 𝔰)) a a
-        (pullback.lift_fst _ _ _) (pullback.lift_snd _ _ _) K (dualizingComplex Λ a) ≫
-      (R((prodMapStructure a)_*[ModuleCat.{u + 1} Λ])).map
-        (rightDerivedUpperShriekPullbackFstIso Λ a a K).inv ≫
-      exceptionalPushforwardMap a K =
-    (L((pullback.fst (𝟙 𝔰) (𝟙 𝔰))^*[ModuleCat.{u + 1} Λ])).map ((Rι).inv.app K) ▷ _ ≫
-      _ ◁ (L((pullback.snd (𝟙 𝔰) (𝟙 𝔰))^*[ModuleCat.{u + 1} Λ])).map
-          (dualizingComplexTrace Λ a (𝟙 _) (Category.comp_id a)) ≫
-      (rightDerivedUpperShriekPullbackFstIso Λ (𝟙 𝔰) (𝟙 𝔰)
-        ((R(a)_![ModuleCat.{u + 1} Λ]).obj K)).inv := by
-  sorry
 
 set_option hygiene false in
 /-- The point pairing before the Verdier evaluation. -/
