@@ -32,6 +32,8 @@ torsion sheaves reduce to sheaves killed by a positive integer.
 - `AlgebraicGeometry.Etale.bijective_cohomologyMap_of_forall_torsionBy`: the pullback
   `Hᵠ(X, F) ⟶ Hᵠ(Y, u^* F)` along a morphism of qcqs schemes is bijective for a torsion
   sheaf `F` as soon as it is bijective for every `F[n]`.
+- `AlgebraicGeometry.Etale.surjective_cohomologyMap_of_forall_torsionBy`: the same for
+  surjectivity, where only `Y` needs to be qcqs.
 
 ## References
 
@@ -165,6 +167,40 @@ theorem bijective_cohomologyMap_of_forall_torsionBy {X Y : Scheme.{u}} (u : Y �
   have : IsIso (Functor.whiskerLeft D α) := NatIso.isIso_of_isIso_app _
   have : IsIso (α.app c.pt) := isIso_app_coconePt_of_preservesColimit D α c hc
   exact ConcreteCategory.bijective_of_isIso (α.app c.pt)
+
+/-- **Surjectivity of pullback on the cohomology of a torsion sheaf from its `n`-torsion
+subsheaves.** Let `u : Y ⟶ X` be a morphism of quasi-compact quasi-separated schemes and `F` a
+torsion abelian sheaf on `X_ét`. If the pullback `Hᵠ(X, F[n]) ⟶ Hᵠ(Y, u^* F[n])` is surjective
+for every positive integer `n`, then so is `Hᵠ(X, F) ⟶ Hᵠ(Y, u^* F)`. -/
+theorem surjective_cohomologyMap_of_forall_torsionBy {X Y : Scheme.{u}} (u : Y ⟶ X)
+    [CompactSpace Y] [QuasiSeparatedSpace Y]
+    (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1})
+    (hF : Scheme.IsTorsionAbelianSheaf F) (q : ℕ)
+    (h : ∀ n : ℕ+, Function.Surjective (cohomologyMap u (Scheme.torsionBy F n) q)) :
+    Function.Surjective (cohomologyMap u F q) := by
+  let D := Scheme.torsionDiagram F
+  let c := Scheme.torsionCocone F
+  have hc : IsColimit c := Scheme.isColimitTorsionCocone F hF
+  let L := Sheaf.functorH X.smallEtaleTopology q
+  let L' := (u)^*[AddCommGrpCat.{u + 1}] ⋙ Sheaf.functorH Y.smallEtaleTopology q
+  have hc' : IsColimit (((u)^*[AddCommGrpCat.{u + 1}]).mapCocone c) := isColimitOfPreserves _ hc
+  have : PreservesColimit D L' :=
+    preservesColimit_of_preserves_colimit_cocone hc (Scheme.isColimitMapCoconeFunctorH Y q hc')
+  have hc'' : IsColimit (L'.mapCocone c) := isColimitOfPreserves L' hc
+  let α : L ⟶ L' :=
+    { app G := AddCommGrpCat.ofHom (cohomologyMap u G q)
+      naturality G G' φ := by
+        ext x
+        exact cohomologyMap_map u q φ x }
+  have hα (n : PNat.DvdOrder) : Epi (α.app (D.obj n)) :=
+    (AddCommGrpCat.epi_iff_surjective _).2 (h n.toPNat)
+  have : Epi (α.app c.pt) := ⟨fun {Z} g g' hgg' ↦ hc''.hom_ext fun n ↦ by
+    rw [← cancel_epi (α.app (D.obj n))]
+    have hn : L.map (c.ι.app n) ≫ α.app c.pt = α.app (D.obj n) ≫ L'.map (c.ι.app n) :=
+      α.naturality (c.ι.app n)
+    change α.app (D.obj n) ≫ L'.map (c.ι.app n) ≫ g = α.app (D.obj n) ≫ L'.map (c.ι.app n) ≫ g'
+    rw [← Category.assoc, ← hn, Category.assoc, hgg', ← Category.assoc, hn, Category.assoc]⟩
+  exact (AddCommGrpCat.epi_iff_surjective _).1 this
 
 end Etale
 
