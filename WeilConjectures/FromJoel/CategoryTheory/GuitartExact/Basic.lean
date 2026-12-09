@@ -122,8 +122,8 @@ def StructuredArrowRightwardsProdEquivalence :
 
 end
 
--- Mathlib now provides this as the instance `TwoSquare.GuitartExact.prod`.
-theorem guitartExact_prod_of_structuredArrowRightwards [w.GuitartExact] [w'.GuitartExact] :
+-- Renamed: Mathlib now provides an instance named `TwoSquare.GuitartExact.prod`.
+instance guitartExact_prod_of_structuredArrowRightwards [w.GuitartExact] [w'.GuitartExact] :
     (w.prod w').GuitartExact := by
   rw [guitartExact_iff_isConnected_rightwards]
   rintro Y₂ Y₃ g
