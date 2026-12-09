@@ -127,7 +127,7 @@ lemma Scheme.Hom.apply_eq_of_specializes_of_pow_le {B C X : Scheme.{u}} [IsLocal
   have hJn : J ^ n = ⊥ :=
     Submodule.eq_bot_of_le_smul_of_le_jacobson J (J ^ n) (IsNoetherian.noetherian _)
       (by rw [smul_eq_mul, ← pow_succ']; exact hJ)
-      (hJm.trans (jacobson_eq_maximalIdeal ⊥ bot_ne_top).ge)
+      (hJm.trans (IsLocalRing.ringJacobson_eq_maximalIdeal _).ge)
   obtain ⟨w, rfl⟩ : z ∈ Set.range (B.fromSpecStalk s) := by
     rw [Scheme.range_fromSpecStalk]; exact hz
   have hw : J ≤ w.asIdeal := w.isPrime.le_of_pow_le (hJn.le.trans bot_le)

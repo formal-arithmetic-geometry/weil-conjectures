@@ -112,7 +112,7 @@ lemma isAlgebraic_a_adjoin_coord [FaithfulSMul R Ω] [Algebra.IsAlgebraic R Ω]
     obtain ⟨i, hi⟩ : ∃ i, P.coeff i ≠ 0 := by
       by_contra h
       push Not at h
-      exact hP0 (AddMonoidAlgebra.ext h)
+      exact hP0 (AddMonoidAlgebra.ext (Finsupp.ext fun i ↦ by simp [h i]))
     have hle := Finset.le_sup (f := fun i ↦ D.valuationSubring.valuation (P.coeff i : D.Ω))
       (Polynomial.mem_support_iff.2 hi)
     have hpos : 0 < D.valuationSubring.valuation (P.coeff i : D.Ω) :=

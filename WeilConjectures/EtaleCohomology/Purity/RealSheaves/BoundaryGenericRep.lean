@@ -212,7 +212,7 @@ theorem genericStalkEquiv_fundamentalRep
   rw [frobPowStalk_frobPathPow M (B := Bξ) F hF n]
   congr 1
   simp only [pow_apply_eq_iterate]
-  erw [LinearEquiv.coe_toLinearMap, pow_apply_eq_iterate]
-  rfl
+  erw [LinearEquiv.coe_toLinearMap]
+  exact congrFun (FunLike.coe_pow_eq_iterate _ _).symm _
 
 end AlgebraicGeometry.WeilGroup
