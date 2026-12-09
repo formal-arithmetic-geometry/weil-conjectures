@@ -6,6 +6,9 @@ Authors: Claude
 module
 
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KernelPushforwardEvaluation
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.GraphKernelTest
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KernelTestShriek
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KernelTransportTest
 import WeilConjectures.Tactic.TransportExact
 
 /-!
@@ -179,7 +182,20 @@ theorem kernelShriek_graphPushforwardCoeff :
           (support_graph_comp_prodMap hf hh hh' w _ _)).app (𝟙_ _) ≫
         (R((prodMap a aT hf)_*[ModuleCat.{u + 1} Λ])).map ((𝔠').kernelShriek hM) ≫
         kernelPushforward hf M := by
-  sorry
+  have : HasCompactification (pullback.fst aT aT ≫ f) :=
+    HasCompactification.of_comp_eq _ (pullback.fst aT aT ≫ f ≫ a) a (Category.assoc _ _ _)
+  have : QuasiCompact (pullback.fst aT aT ≫ f) :=
+    HasCompactification.quasiCompact_of_locallyOfFiniteType _ a
+  refine kernelTest_injective hfM ?_
+  have h₁ := kernelTest_kernelShriek (𝔠) hfM
+  have h₂ := kernelTestIso_graphPushforwardCoeff hf hh hh' w ψ'
+  have h₃ := kernelTest_kernelShriek (𝔠') hM
+  have h₄ := kernelTest_map_comp_kernelPushforward hf M ((𝔠').kernelShriek hM)
+  refine h₁.trans (h₂.trans ?_)
+  refine (congrArg (fun t ↦ _ ≫ kernelTransport hf M t) h₃.symm).trans ?_
+  refine (congrArg (fun t ↦ _ ≫ t) h₄.symm).trans ?_
+  refine (kernelTest_comp _ _).symm.trans ?_
+  simp only [Category.assoc]
 
 /-- **The kernel step of the proper pushforward of trace classes, for graph correspondences**:
 for `f : T ⟶ X` proper over `Ω`, `h' ≫ f = f ≫ h` and `ψ' : Lh'^* M ⟶ M`, the kernel class
