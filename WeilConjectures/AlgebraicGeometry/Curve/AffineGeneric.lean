@@ -199,7 +199,7 @@ theorem subsingleton_sheafH_two_lowerStar_of_isSplitBy_of_isGalois (L : Type u) 
   -- a Sylow subgroup and its fixed field
   obtain ⟨P⟩ : Nonempty (Sylow ℓ (L ≃ₐ[C.functionField] L)) := inferInstance
   let K₀ := IntermediateField.fixedField (P : Subgroup (L ≃ₐ[C.functionField] L))
-  obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 P.isPGroup'
+  obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 P.isPGroup
   have h₁ : finrank K₀ L = ℓ ^ n := (IntermediateField.finrank_fixedField_eq_card _).trans hn
   have h₂ : finrank C.functionField K₀ * finrank K₀ L = finrank C.functionField L :=
     finrank_mul_finrank C.functionField K₀ L

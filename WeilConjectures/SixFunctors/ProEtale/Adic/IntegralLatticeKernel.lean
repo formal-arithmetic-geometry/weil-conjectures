@@ -68,7 +68,7 @@ theorem exists_continuous_retraction [FiniteDimensional ℚ_[l] F] (h : E ≤ F)
   have hmem (y : integers l F) : ‖(l : ℚ_[l]) ^ c * π' (y : F)‖ ≤ 1 := by
     have hy : ‖(y : F)‖ ≤ 1 := by
       have := y.2
-      rw [mem_integers_iff, ← NNReal.coe_le_coe, coe_nnnorm] at this
+      rw [mem_integers_iff, ← NNReal.coe_le_coe, coe_nnNorm] at this
       exact this
     have h1 := π'.le_opNorm (y : F)
     rw [norm_mul, norm_pow, Padic.norm_p, inv_pow]
