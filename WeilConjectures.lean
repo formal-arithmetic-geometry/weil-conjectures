@@ -17482,6 +17482,7 @@ public import WeilConjectures.EtaleCohomology.Purity.Smooth.AffineSpaceTrace
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.Basic
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.CanonicalPurityBaseChange
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.CanonicalPurityComposition
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.CanonicalPurityIso
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.CartierKummerClass
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.CartierKummerClassSmooth
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.CohomologicalSmoothness
@@ -25403,6 +25404,7 @@ public import WeilConjectures.SmoothPurity.Rational.RationalScalarRetractGenerat
 public import WeilConjectures.SmoothPurity.Rational.RationalTensorStageCoherence
 public import WeilConjectures.SmoothPurity.Rational.RationalTensorTowerCoherence
 public import WeilConjectures.SmoothPurity.RationalAdjunction
+public import WeilConjectures.SmoothPurity.RationalPurityIso
 public import WeilConjectures.SmoothPurity.RawBilinearScalarComparison.RawBilinearScalarComparison
 public import WeilConjectures.SmoothPurity.Ringed.RingedDerivedTensorComparisonAssociativity
 public import WeilConjectures.SmoothPurity.Ringed.RingedTensorRepresentativeTransport
