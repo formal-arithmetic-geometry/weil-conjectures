@@ -28,6 +28,12 @@ over `Ω`, `q = f × f : T ×_s T ⟶ X ×_s X` and `M ∈ D(T, Λ)`. This file 
   isomorphism (`AlgebraicGeometry.Etale.CohomologicalCorrespondence.kernelShriek`). The kernel
   class is the transpose of `θ_c` followed by the evaluation kernel
   (`CohomologicalCorrespondence.kernelClass_eq_homEquiv`).
+
+## Implementation details
+
+`CohomologicalCorrespondence.evaluationKernelProd` is `evaluationKernel` with the diagonal spelled
+`productDiagonal a`, as in the kernel class and the kernel exchange, so that the objects match
+syntactically.
 -/
 
 @[expose] public section
@@ -47,7 +53,7 @@ variable {Λ : Type (u + 1)} [CommRing Λ] [Finite Λ] {Ω : Type u} [Field Ω]
 namespace CohomologicalCorrespondence
 
 /-- The evaluation kernel `e_K : K ⊠ 𝔻_X K ⟶ RΔ_* ω_X`, with the diagonal `Δ = productDiagonal a`
-of target `pullback a a`, the spelling of the kernel class. -/
+of target `pullback a a`. -/
 noncomputable def evaluationKernelProd {X : Scheme.{u}} (a : X ⟶ Spec (.of Ω))
     [HasCompactification a]
     (K : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :

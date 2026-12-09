@@ -35,13 +35,14 @@ kernel, and the kernel exchange is the mate of the composition law of the square
 supports followed by the trace of `f`, so the deduction is an identity between transposes along
 two adjunctions related by a mate (`CategoryTheory.Adjunction.eq_comp_map_comp_of_homEquiv`).
 
-The step "maps into `P`" is not yet proved. The intended proof reads both sides through the
-Künneth–Verdier pairing `Lp₂^* K ⊗ (K ⊠ 𝔻_X K) ⟶ Rp₁^! K` and the adjunction `Rp₁_! ⊣ Rp₁^!`, which
-determines maps into `K ⊠ 𝔻_X K`. The left side becomes `Rp₁_!(Rs_! Λ ⊗ Lp₂^* K) ≅ Lh^* K ⟶ K`,
-the coefficient `f_* ψ'`. The right side becomes the transport of the coefficient `ψ'` along `f`,
-by the projection formulas for `s` and `f × f`, the base change of `Lp₂^*` along `f × f`, and the
-compatibility of the Künneth–Verdier isomorphism with `ρ_f`: the latter is the Künneth map
-followed by the Verdier-dual pushforward, which is defined by the trace of `f`.
+The step "maps into `P`" is proved by testing against the Künneth–Verdier pairing: a morphism into
+`K ⊠ 𝔻_X K` is determined by its test map `Rp₁_!(Z ⊗ Lp₂^* K) ⟶ K`
+(`CohomologicalCorrespondence.kernelTest_injective`). The test map of the kernel class in shriek
+form is the coefficient (`CohomologicalCorrespondence.kernelTest_kernelShriek`), the test map of
+`ρ_f ∘ Rq_* y` is the transport along `f` of the test map of `y`
+(`CohomologicalCorrespondence.kernelTest_map_comp_kernelPushforward`), and the test map of `f_* ψ'`
+is the transport of the test map of `ψ'`
+(`CohomologicalCorrespondence.kernelTestIso_graphPushforwardCoeff`).
 -/
 
 @[expose] public section
