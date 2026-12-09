@@ -10,6 +10,11 @@ public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KernelTest
 /-!
 # The test map of the kernel class in shriek form
 
+Morphisms into `K ⊠ 𝔻_X K`, for `K ∈ Dctf(X, Λ)`, are determined by their test maps
+(`AlgebraicGeometry.Etale.CohomologicalCorrespondence.kernelTest_injective`), since the
+Künneth–Verdier isomorphism is the transpose of the pairing
+(`AlgebraicGeometry.Etale.whiskerLeft_kunnethVerdierIso_hom_comp_counit`).
+
 Let `c = (C, c₁, c₂, u)` be a cohomological correspondence on `K ∈ Dctf(X, Λ)` with support
 `c : C ⟶ P = X ×_s X`. The test map `Rp₁_!(Rc_! Λ_C ⊗ Lp₂^* K) ⟶ K` of the kernel class in shriek
 form `Rc_! Λ_C ⟶ K ⊠ 𝔻_X K` is the coefficient `u : Lc₂^* K ⟶ Rc₁^! K`, read through
@@ -37,6 +42,25 @@ namespace CohomologicalCorrespondence
 variable {X : Scheme.{u}} {a : X ⟶ Spec (.of Ω)} [IsSeparated a] [LocallyOfFiniteType a]
   [QuasiCompact a] {K : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
   (c : CohomologicalCorrespondence Λ a K)
+
+/-- Morphisms to `K ⊠ 𝔻_X K` are determined by their test maps, for `K ∈ Dctf(X, Λ)`. -/
+lemma kernelTest_injective (hK : constructibleFiniteTor (ModuleCat.{u + 1} Λ) X K)
+    {Z : DerivedCategory (Sheaf (pullback a a).smallEtaleTopology (ModuleCat.{u + 1} Λ))}
+    {y y' : Z ⟶ externalProduct (ModuleCat.{u + 1} Λ) a a K ((verdierDual Λ a).obj (op K))}
+    (h : kernelTest a K y = kernelTest a K y') : y = y' := by
+  sorry
+
+/-- The test map of a composite `z ≫ y` is `Rp₁_!(z ⊗ Lp₂^* K)` followed by the test map of
+`y`. -/
+lemma kernelTest_comp
+    {Z Z' : DerivedCategory (Sheaf (pullback a a).smallEtaleTopology (ModuleCat.{u + 1} Λ))}
+    (z : Z' ⟶ Z)
+    (y : Z ⟶ externalProduct (ModuleCat.{u + 1} Λ) a a K ((verdierDual Λ a).obj (op K))) :
+    kernelTest a K (z ≫ y) =
+      (R(pullback.fst a a)_![ModuleCat.{u + 1} Λ]).map
+          (((-⊗ᴸ-(pullback a a)[ModuleCat.{u + 1} Λ]).map z).app _) ≫
+        kernelTest a K y := by
+  sorry
 
 /-- **The test map of the kernel class**: the test map of the kernel class in shriek form of a
 correspondence is the coefficient read through `Rp₁_!(Rc_! Λ_C ⊗ Lp₂^* K) ≅ Rc₁_! Lc₂^* K`,

@@ -17,14 +17,6 @@ finite type with structure morphism `a`, `P = X ×_s X` with projections `p₁, 
 `y : Z ⟶ K ⊠ 𝔻_X K` (`AlgebraicGeometry.Etale.CohomologicalCorrespondence.kernelTest`): the
 `Rp₁_! ⊣ Rp₁^!` transpose of the symmetry followed by `Lp₂^* K ⊗ y` and the Künneth–Verdier
 pairing `Lp₂^* K ⊗ (K ⊠ 𝔻_X K) ⟶ K ⊠ ω_X ≅ Rp₁^! K`.
-
-For `K ∈ Dctf(X, Λ)`, a morphism into `K ⊠ 𝔻_X K` is determined by its test map
-(`CohomologicalCorrespondence.kernelTest_injective`), since the Künneth–Verdier isomorphism is
-the transpose of the pairing
-(`AlgebraicGeometry.Etale.whiskerLeft_kunnethVerdierIso_hom_comp_counit`).
-The test map of the kernel class in shriek form of a correspondence `c` is the coefficient of
-`c`, read through `Rp₁_!(Rc_! Λ_C ⊗ Lp₂^* K) ≅ Rc₁_! Lc₂^* K`
-(`CohomologicalCorrespondence.kernelTest_kernelShriek`).
 -/
 
 @[expose] public section
@@ -130,25 +122,6 @@ lemma kernelTest_eq_kernelPairing
         kunnethAdjoint a a K := by
   rw [kernelTest, kunnethAdjoint, Adjunction.homEquiv_counit, Adjunction.homEquiv_counit,
     Functor.map_comp, Category.assoc]
-
-/-- Morphisms to `K ⊠ 𝔻_X K` are determined by their test maps, for `K ∈ Dctf(X, Λ)`. -/
-lemma kernelTest_injective (hK : constructibleFiniteTor (ModuleCat.{u + 1} Λ) X K)
-    {Z : DerivedCategory (Sheaf (pullback a a).smallEtaleTopology (ModuleCat.{u + 1} Λ))}
-    {y y' : Z ⟶ externalProduct (ModuleCat.{u + 1} Λ) a a K ((verdierDual Λ a).obj (op K))}
-    (h : kernelTest a K y = kernelTest a K y') : y = y' := by
-  sorry
-
-/-- The test map of a composite `z ≫ y` is `Rp₁_!(z ⊗ Lp₂^* K)` followed by the test map of
-`y`. -/
-lemma kernelTest_comp
-    {Z Z' : DerivedCategory (Sheaf (pullback a a).smallEtaleTopology (ModuleCat.{u + 1} Λ))}
-    (z : Z' ⟶ Z)
-    (y : Z ⟶ externalProduct (ModuleCat.{u + 1} Λ) a a K ((verdierDual Λ a).obj (op K))) :
-    kernelTest a K (z ≫ y) =
-      (R(pullback.fst a a)_![ModuleCat.{u + 1} Λ]).map
-          (((-⊗ᴸ-(pullback a a)[ModuleCat.{u + 1} Λ]).map z).app _) ≫
-        kernelTest a K y := by
-  sorry
 
 variable (c : CohomologicalCorrespondence Λ a K)
 
