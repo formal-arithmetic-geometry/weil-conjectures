@@ -234,7 +234,6 @@ end SliceHelpers
 
 attribute [local irreducible] scalarReductionExtension
 attribute [local implicit_reducible] integralCoefficientSheaf integralCoefficientCommRingSheaf
-  CategoryTheory.sheafCompose
 
 variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
   [Algebra ℚ_[l] E] [FiniteDimensional ℚ_[l] E]

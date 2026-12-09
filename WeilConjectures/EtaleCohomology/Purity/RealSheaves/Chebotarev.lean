@@ -300,7 +300,7 @@ lemma false_of_map_geometric [IsAffine C] [Fact (ringChar K ≠ l)] (π : W.carr
   let Vs := LinearMap.ker σ
   have hVs (q : Q) : Vs ≤ Vs.comap (ρQ q) := fun v hv ↦ by
     simp only [Submodule.mem_comap, LinearMap.mem_ker, Vs] at hv ⊢
-    rw [← Module.End.mul_apply, hσ, Module.End.mul_apply, hv, map_zero]
+    rw [← mul_apply_eq_comp, hσ, mul_apply_eq_comp, hv, map_zero]
   let ρ : Representation k W.carrier Vs :=
     Representation.subrepresentation (ρQ.comp π) Vs fun g ↦ hVs (π g)
   have hρ (g : W.carrier) (v : Vs) : (ρ g v : MonoidAlgebra k Q) = ρQ (π g) v := rfl

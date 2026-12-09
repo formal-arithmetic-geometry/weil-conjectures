@@ -163,7 +163,7 @@ theorem coefficientTwistLine_exact
       (A := R) (coefficientTwistLine X L m)) ∧
     PreservesFiniteColimits (SheafOfModules.siteSheafTensorRight
       (A := R) (coefficientTwistLine X L m)) at hflat
-  exact ⟨(CategoryTheory.rightExactFunctor_le_additiveFunctor _ _) _ hflat.2, hflat⟩
+  exact ⟨(CategoryTheory.preservesFiniteColimits_le_additiveFunctor _ _) _ hflat.2, hflat⟩
 
 variable (D : FiniteFieldDatum.{d}) (ℓ : ℕ) [Fact ℓ.Prime] (hℓ : ℓ ≠ D.p)
   (E : Type u) [Field E] [Algebra (Padic ℓ) E]

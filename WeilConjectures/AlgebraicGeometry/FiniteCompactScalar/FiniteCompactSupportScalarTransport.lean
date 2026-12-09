@@ -213,7 +213,7 @@ private theorem compactSiteIso_factors
     Iso.refl_hom, Iso.refl_inv, NatTrans.id_app,
     Category.id_comp, Category.comp_id, Category.assoc]
   simp only [sfIntrinsicCompactSupport, Functor.comp_map]
-  try simp only [
+  simp only [
     (Etale.lowerStar
       (ModuleCat.{u + 1} (ULift.{u + 1, u} A)) c.g).rightDerivedFunctor.map_id,
     (ProEtale.comparisonUpperStar
@@ -224,9 +224,9 @@ private theorem compactSiteIso_factors
     (ProEtale.openImmersionLowerShriek
       (ModuleCat.{u + 1} (ULift.{u + 1, u} A)) c.i).mapDerivedCategory.map_id,
     Category.id_comp]
-  try simp only [← (sfIntrinsicDerivedEquivalence Y A).functor.map_comp_assoc]
+  simp only [← (sfIntrinsicDerivedEquivalence Y A).functor.map_comp_assoc]
   erw [hn, he]
-  try simp only [(sfIntrinsicDerivedEquivalence Y A).functor.map_comp, Category.assoc]
+  simp only [(sfIntrinsicDerivedEquivalence Y A).functor.map_comp, Category.assoc]
   erw [reassoc_of% hd]
   erw [((proEtaleConstantDerivedDirectImage c.g A).mapIso
     ((intrinsicSiteFunctorIso A c.Z).app

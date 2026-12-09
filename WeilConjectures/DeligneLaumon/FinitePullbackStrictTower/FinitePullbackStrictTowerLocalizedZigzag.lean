@@ -25,7 +25,6 @@ attribute [local irreducible] CategoryTheory.constantSheaf HasDerivedCategory.st
   WeilConjectures.CompletedTowerIndependent.pull
 attribute [local irreducible] WeilConjectures.completedIntegralCoefficientSheafUnrestricted
 attribute [local implicit_reducible] WeilConjectures.completedIntegralCommRingSheafUnrestricted
-  CategoryTheory.sheafCompose
 universe t u
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
 open WeilConjectures.CompletedTowerIndependent

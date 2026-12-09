@@ -110,7 +110,7 @@ namespace WeilConjectures.IntegralHom
 
 attribute [local implicit_reducible] completedIntegralCoefficientSheaf
   completedIntegralCommRingSheafUnrestricted
-  completedIntegralCommRingSheaf CategoryTheory.sheafCompose
+  completedIntegralCommRingSheaf
 
 variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
   [Algebra ℚ_[l] E] [FiniteDimensional ℚ_[l] E]

@@ -231,7 +231,7 @@ private theorem regular_reduction_computes (T : Scheme.{u})
     (hK : ∀ (i : ℤ) (n : ℕ), Mono (l ^ (n + 1) • 𝟙 ((K.X i).obj (op n)))) :
     IsIso (r.model.epsilon.app K) := by
   apply counit_computes_of_resolving r.model
-    (fun P ↦ ∀ (i : ℤ) (n : ℕ), Mono (l ^ (n + 1) • 𝟙 ((P.X i).obj (op n))))
+    {P | ∀ (i : ℤ) (n : ℕ), Mono (l ^ (n + 1) • 𝟙 ((P.X i).obj (op n)))}
       ?_ ?_ K hK
   · intro L
     obtain ⟨P, q, hq, hP, _⟩ := powerSystem_acyclic_resolution l T r L

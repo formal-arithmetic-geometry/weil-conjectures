@@ -177,7 +177,7 @@ private theorem flat_of_stratum_cover
   have hc : PreservesFiniteColimits (MonoidalCategory.tensorRight F) :=
     preservesFiniteColimits_of_natIso (BraidedCategory.tensorLeftIsoTensorRight F)
   have : (MonoidalCategory.tensorRight F).Additive :=
-    (rightExactFunctor_le_additiveFunctor _ _) _ hc
+    (preservesFiniteColimits_le_additiveFunctor _ _) _ hc
   have hm {M N : proEtaleRingModules T R} (f : M ⟶ N) [Mono f] :
       Mono ((MonoidalCategory.tensorRight F).map f) := by
     let t := (MonoidalCategory.tensorRight F).map f

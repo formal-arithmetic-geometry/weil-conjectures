@@ -307,7 +307,7 @@ theorem _root_.CategoryTheory.Functor.mapDerivedCategoryCompIso_whiskerLeft_unit
     rfl
   rw [WL', U']
   simp only [Category.assoc, Iso.hom_inv_id_app_assoc]
-  all_goals rfl
+  rfl
 
 theorem _root_.CategoryTheory.Functor.mapDerivedCategoryCompIso_whiskerRight_unit
     {C₀ C₁ : Type*} [Category* C₀] [Category* C₁] [Abelian C₀] [Abelian C₁]
@@ -342,7 +342,7 @@ theorem _root_.CategoryTheory.Functor.mapDerivedCategoryCompIso_whiskerRight_uni
     rfl
   rw [WR', U']
   simp only [Category.assoc, Iso.hom_inv_id_app_assoc]
-  all_goals rfl
+  rfl
 
 
 variable {R S : Sheaf (ProEt.topology X) CommRingCat.{u + 1}}

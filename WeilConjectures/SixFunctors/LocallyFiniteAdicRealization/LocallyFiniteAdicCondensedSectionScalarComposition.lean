@@ -1056,7 +1056,7 @@ private theorem coefficientEncoding_transport
   erw [t.inv.naturality_assoc]
   simp only [Functor.comp_map, ← legD.map_comp_assoc,
     ← κ.map_comp_assoc, Iso.inv_hom_id]
-  all_goals erw [κ.map_id I, Category.id_comp]
+  erw [κ.map_id I, Category.id_comp]
 
 open AlgebraicGeometry AlgebraicGeometry.Scheme
 namespace WeilConjectures.LocallyFiniteAdicRealization

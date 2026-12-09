@@ -242,7 +242,7 @@ private theorem productComplement {S X Y B D : Scheme.{u}}
       pullback.fst f g ⁻¹ᵁ b.openComplement ⊔ pullback.snd f g ⁻¹ᵁ d.openComplement := by
   apply TopologicalSpace.Opens.ext
   simp [Scheme.Hom.coe_openComplement, supportedProductImmersion,
-    Scheme.Pullback.range_map, Set.compl_inter, Set.preimage_compl]
+    Scheme.Pullback.range_map, Set.preimage_compl]
 
 /-- Complement identity for the product support after open base change. -/
 theorem supportedFirstOpenSupport_complement {S X Y B D : Scheme.{u}}

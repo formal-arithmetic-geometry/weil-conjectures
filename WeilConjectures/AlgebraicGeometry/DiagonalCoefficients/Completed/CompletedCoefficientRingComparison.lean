@@ -294,7 +294,7 @@ private noncomputable def finiteDiagramIso (l : ℕ) [Fact l.Prime] (X : Scheme.
               (ZMod (l ^ (n + 1)))).comp ULift.ringEquiv.toRingHom))) using 1
       all_goals simp only [Functor.ofOpSequence_map_homOfLE_succ,
         Scheme.purTwistFiniteTransitionOfUniverses]
-      all_goals rfl)
+      rfl)
   intro n m f
   exact τ.naturality f
 

@@ -132,6 +132,7 @@ private theorem scalarUnit_section (l : ℕ) [Fact l.Prime] (T : Scheme.{u})
   change _ = ((eqToHom (c.scalar.model.obj_eq c.rootModule) ≫
     eqToHom (c.scalar.model.obj_eq c.rootModule).symm).val.app W) _
   simp
+  rfl
 
 private theorem transport_apply {A B A' B' : AddCommGrpCat.{u + 1}}
     (eA : A = A') (eB : B = B') (f : A ⟶ B) (g : A' ⟶ B')

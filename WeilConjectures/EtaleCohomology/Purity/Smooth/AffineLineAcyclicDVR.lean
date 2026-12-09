@@ -229,7 +229,7 @@ lemma range_specMap_residue_eq_compl (A : Type u) [CommRing A] [IsDomain A]
   rw [Set.mem_compl_iff, hr, hr, PrimeSpectrum.localization_comap_range (FractionRing A)
     (nonZeroDivisors A), IsLocalRing.ResidueField.algebraMap_eq,
     range_comap_of_surjective _ _ IsLocalRing.residue_surjective, IsLocalRing.ker_residue,
-    Set.mem_ofPred_eq, PrimeSpectrum.mem_zeroLocus, SetLike.coe_subset_coe]
+    PrimeSpectrum.mem_zeroLocus, Set.mem_ofPred_eq, SetLike.coe_subset_coe]
   refine ⟨fun h hd ↦ ?_, fun h ↦ ?_⟩
   · exact Set.disjoint_left.1 hd (mem_nonZeroDivisors_of_ne_zero hϖ.ne_zero)
       (h ((IsLocalRing.mem_maximalIdeal _).2 hϖ.not_isUnit))

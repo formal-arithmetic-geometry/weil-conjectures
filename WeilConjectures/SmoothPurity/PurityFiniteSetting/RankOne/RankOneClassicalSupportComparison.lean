@@ -27,9 +27,6 @@ universe u
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
 namespace WeilConjectures.PurityFiniteSetting.RankOne
 
-attribute [local implicit_reducible]
-  HomologicalComplex.homologyFunctor
-
 open AlgebraicGeometry.ProEtale
 
 end WeilConjectures.PurityFiniteSetting.RankOne

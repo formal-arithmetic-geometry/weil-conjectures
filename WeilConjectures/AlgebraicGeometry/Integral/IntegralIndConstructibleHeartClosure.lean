@@ -326,6 +326,8 @@ theorem integralIndConstructibleHeartClosure_of_isNoetherian
     HasBinaryBiproducts.of_hasBinaryProducts
   have : PreservesFiniteColimits H.ι := by
     have := H.preservesCokernels_ι
+    have : HasFiniteCoproducts H.FullSubcategory :=
+      hasFiniteCoproducts_of_hasFiniteBiproducts _
     exact Functor.preservesFiniteColimits_of_preservesCokernels H.ι
   have hsmall : EssentiallySmall.{u + 1} H.FullSubcategory := by
     have : ObjectProperty.EssentiallySmall.{u + 1} H := by

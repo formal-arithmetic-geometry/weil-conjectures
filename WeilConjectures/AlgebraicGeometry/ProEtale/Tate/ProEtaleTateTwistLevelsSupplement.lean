@@ -187,7 +187,7 @@ theorem spIntegers_eq (E : PadicAlgCl.FiniteIntermediateField ℓ) :
   rw [← NormedAlgebra.norm_eq_spectralNorm (Padic ℓ)]
   change ‖algebraMap E.1 (PadicAlgCl ℓ) x‖ ≤ 1 ↔
     ‖algebraMap E.1 (PadicAlgCl ℓ) x‖₊ ≤ 1
-  simpa only [NNReal.coe_one, coe_nnnorm] using
+  simpa only [NNReal.coe_one, coe_nnNorm] using
     (NNReal.coe_le_coe (r₁ := ‖algebraMap E.1 (PadicAlgCl ℓ) x‖₊) (r₂ := 1))
 
 set_option backward.isDefEq.respectTransparency false in

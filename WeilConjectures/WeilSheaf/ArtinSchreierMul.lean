@@ -165,7 +165,7 @@ theorem nonempty_iso_ihom_artinSchreierPlane (ψ₁ ψ₂ ψ₃ : AddChar k₀ (
     (ProEtaleWeilSheaf.isIso_geometricFiberMap_adjoint _ _
       (ProEtaleWeilSheaf.isIso_homEquiv_symm_isotypicPullback _ _))
   have e : (planeCharacter ψ₁ c₁ * planeCharacter ψ₂ c₂) g = planeCharacter ψ₃ c₃ g := by
-    rw [AddChar.mul_apply]
+    rw [mul_apply]
     exact h g
   rw [e]
   exact artinSchreierPlaneCover.isotypicPullback_comp_torsorTranslation f ψ₃ c₃ g
@@ -198,7 +198,7 @@ theorem nonempty_iso_ihom_adicConstant_artinSchreierPlane (ψ₁ ψ₂ : AddChar
       (ProEtaleWeilSheaf.isIso_homEquiv_symm_isotypicPullback _ _))
     (ProEtaleWeilSheaf.isIso_geometricFiberMap_adjoint _ _ inferInstance)
   have e : (planeCharacter ψ₁ c₁ * planeCharacter ψ₂ c₂) g = 1 := by
-    rw [AddChar.mul_apply]
+    rw [mul_apply]
     exact h g
   rw [e, ProEtaleWeilSheaf.smulEnd_one, Category.id_comp]
   exact ProEtaleWeilSheaf.unitToLowerStar_comp_torsorTranslation (g := g) ..

@@ -146,7 +146,7 @@ theorem finrank_cohomology_two_and_frobeniusEnd_of_curve :
   have h2 : (2 : ℤ) = 2 * ((1 : ℕ) : ℤ) := by norm_num
   rw [h2]
   refine ⟨by rw [e.finrank_eq, Module.finrank_self], LinearMap.ext fun z ↦ e.injective ?_⟩
-  rw [LinearMap.smul_apply, Module.End.one_apply, map_smul,
+  rw [LinearMap.smul_apply, one_apply_eq_self, map_smul,
     ← pow_one (Nat.card k₀ : PadicAlgCl l), smul_eq_mul, ← he z]
   rfl
 

@@ -243,7 +243,7 @@ private theorem normalizedFreeRootTower
 Transport those proofs explicitly before comparing their induced category data;
 a single conversion through all the six-functor definitions is prohibitively large.
 The routines below only prepare congruences from Subsingleton.elim. -/
-private def betaNormalize (e : Lean.Expr) (fuel : Nat) : Lean.Expr :=
+private meta def betaNormalize (e : Lean.Expr) (fuel : Nat) : Lean.Expr :=
   match fuel with
   | 0 => e
   | k + 1 =>
@@ -254,7 +254,7 @@ private def betaNormalize (e : Lean.Expr) (fuel : Nat) : Lean.Expr :=
     | .mdata _ v => betaNormalize v k
     | _ => e
 
-private def firstProofDifference (a b : Lean.Expr) (fuel : Nat) :
+private meta def firstProofDifference (a b : Lean.Expr) (fuel : Nat) :
     Lean.Meta.MetaM (Option (Lean.Expr × Lean.Expr)) := do
   match fuel with
   | 0 => return none

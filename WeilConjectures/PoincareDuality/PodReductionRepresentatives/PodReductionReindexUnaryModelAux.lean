@@ -237,6 +237,7 @@ private theorem unitSection_eqToHom (W : Scheme.{u}) (M : CompletionUnit.Ordinar
   subst h
   obtain rfl := eq_of_heq hxy
   simp
+  rfl
 
 /-- The ordinary quotient system commutes with reindexing along an isomorphism, by a
 comparison fixed on every quotient unit generator. -/

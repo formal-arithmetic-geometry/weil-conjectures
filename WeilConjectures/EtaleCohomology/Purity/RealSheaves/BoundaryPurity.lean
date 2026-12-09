@@ -243,7 +243,7 @@ theorem X_pow_dvd_coe_localPolynomial_sub_one (x : C.finitePoints) :
         Polynomial ℂ) : PowerSeries ℂ) - 1 := by
   have hP : (Polynomial.X : Polynomial ℂ) ∣ (W.localPolynomial l ρ x).map ι - 1 := by
     rw [Polynomial.X_dvd_iff, Polynomial.coeff_sub, Polynomial.coeff_zero_eq_eval_zero,
-      eval_zero_map_localPolynomial, Polynomial.coeff_one_zero, sub_self]
+      eval_zero_map_localPolynomial, AddMonoidAlgebra.coeff_one_zero, sub_self]
   obtain ⟨R, hR⟩ := hP
   have hQ : (Polynomial.X : Polynomial ℂ) ^ p.degreeOver x.1 ∣
       ((W.localPolynomial l ρ x).map ι).comp (Polynomial.X ^ p.degreeOver x.1) - 1 :=
