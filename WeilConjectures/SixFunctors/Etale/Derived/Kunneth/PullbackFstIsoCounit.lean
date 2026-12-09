@@ -55,7 +55,6 @@ private lemma map_comp_projectionTensorMap_comp_counit {C D : Type*} [Category* 
   simp only [Functor.map_comp, Category.assoc] at h ⊢
   rw [h, Adjunction.map_projectionTensorMap_comp_counit_assoc]
 
-omit [HasInvertibleExponent Λ (Spec (.of k))] in
 /-- The inverse of the one-sided exceptional Künneth isomorphism, written out. -/
 lemma rightDerivedUpperShriekDerivedTensorIso_inv {T S W P Q : Scheme.{u}}
     (b : S ⟶ Spec (.of k)) (c : W ⟶ Spec (.of k)) [LocallyOfFiniteType b] [QuasiCompact b]
@@ -63,8 +62,7 @@ lemma rightDerivedUpperShriekDerivedTensorIso_inv {T S W P Q : Scheme.{u}}
     (g : T ⟶ S) [HasCompactification g] [QuasiCompact g] {q' : Q ⟶ T} {h : Q ⟶ P}
     (sq : IsPullback q' h g q) [HasCompactification h] [QuasiCompact h]
     (N : _root_.DerivedCategory (Sheaf S.smallEtaleTopology (ModuleCat.{u + 1} Λ)))
-    (M : _root_.DerivedCategory (Sheaf W.smallEtaleTopology (ModuleCat.{u + 1} Λ)))
-    [HasInvertibleExponent Λ (Spec (.of k))] :
+    (M : _root_.DerivedCategory (Sheaf W.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
     (rightDerivedUpperShriekDerivedTensorIso Λ b c sqP g sq N M).inv =
       ((derivedTensor _ Q).obj _).map ((leftDerivedUpperStarComp _ h r).hom.app M) ≫
         ((derivedTensor _ Q).map ((rightDerivedUpperShriekBaseChangeMap Λ sq).app N)).app _ ≫
@@ -75,9 +73,8 @@ lemma rightDerivedUpperShriekDerivedTensorIso_inv {T S W P Q : Scheme.{u}}
   refine (Category.assoc _ _ _).trans ?_
   congr 1
 
-omit [HasInvertibleExponent Λ (Spec (.of k))] in
 /-- The inverse of the exceptional Künneth isomorphism `α`, written out. -/
-lemma rightDerivedUpperShriekPullbackFstIso_inv [HasInvertibleExponent Λ (Spec (.of k))]
+lemma rightDerivedUpperShriekPullbackFstIso_inv
     {X Y : Scheme.{u}} (a : X ⟶ Spec (.of k))
     (b : Y ⟶ Spec (.of k)) [LocallyOfFiniteType a] [QuasiCompact a]
     [HasCompactification b] [QuasiCompact b] [HasCompactification (pullback.fst a b)]
@@ -94,7 +91,6 @@ lemma rightDerivedUpperShriekPullbackFstIso_inv [HasInvertibleExponent Λ (Spec 
   simp only [Iso.trans_inv, Iso.symm_inv, Functor.mapIso_inv, Functor.mapIso_hom, Iso.trans_hom,
     Iso.app_hom, Category.assoc]
   congr 1
-
 
 variable {X Y : Scheme.{u}} (a : X ⟶ Spec (.of k)) (b : Y ⟶ Spec (.of k))
   [LocallyOfFiniteType a] [QuasiCompact a] [HasCompactification b] [QuasiCompact b]
@@ -122,7 +118,6 @@ theorem map_rightDerivedUpperShriekPullbackFstIso_inv_comp_counit :
   rw [rightDerivedUpperShriekPullbackFstIso_inv, rightDerivedUpperShriekDerivedTensorIso_inv]
   exact map_comp_projectionTensorMap_comp_counit _
     (fun M N ↦ ((projectionMap (ModuleCat.{u + 1} Λ) (pullback.fst a b)).app M).app N) _ _ _ _ _ _ _
-
 
 omit [Finite Λ] in
 /-- Moving a whiskered morphism across the inverse of a natural projection map, and replacing it

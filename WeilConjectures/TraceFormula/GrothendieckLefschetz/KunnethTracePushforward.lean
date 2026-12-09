@@ -12,9 +12,16 @@ public import WeilConjectures.SixFunctors.Etale.Derived.ProjectionFormula.Unit
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.IdUnit
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KunnethVerdierPushforward
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.LowerShriekTrace
+import WeilConjectures.AlgebraicGeometry.ProperRelativeKunnethSupports
+import WeilConjectures.AlgebraicGeometry.ProperShriekCompSupports
+import WeilConjectures.SixFunctors.Etale.Derived.DerivedTensorBraidingSymmetry
+import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekBaseChangeIsoMate
+import WeilConjectures.SixFunctors.Etale.Derived.ProjectionFormulaCoherence
+import WeilConjectures.TraceFormula.GrothendieckLefschetz.KunnethMapPushforwardPoint
 import WeilConjectures.Tactic.ExactModProofs
 import WeilConjectures.Tactic.HEqCongr
 import WeilConjectures.Tactic.TransportExact
+import WeilConjectures.Tactic.TransportModProofs
 
 /-!
 # The exceptional Künneth isomorphism and the trace under proper pushforward to the point
@@ -52,18 +59,23 @@ step `pointProjectionMap_comp_map_counit` (proved from the right unitality of th
 `a`, the unit law of the composition isomorphism and the definition of `R𝟙^! ≅ 𝟭`) and the
 naturality of the trace through the point Künneth isomorphism.
 
-The Künneth step is still open. A proof would identify, for the proper maps `q`, `p₁`, `a` and the
-isomorphism `π₁`, the compactly supported direct images with the ordinary ones, the projection maps
-with the projection maps of the direct images and compact-support base change with the ordinary
-base change map; the resulting statement only involves derived pullbacks, their monoidal structure
-and the counits of `Lf^* ⊣ Rf_*`, and follows by transposing along `La^* ⊣ Ra_*` and
-`Lp₁^* ⊣ Rp₁_*`.
+The Künneth step identifies, for the proper maps `q`, `p₁`, `a` and `π₁`, the compactly supported
+direct images with the ordinary ones: the composition isomorphisms, the projection maps and
+compact-support base change become those of the direct images
+(`AlgebraicGeometry.Etale.properShriekComp_comp_forgetSupports`,
+`AlgebraicGeometry.Etale.projectionMap_comp_rightDerivedLowerShriekIsoRightDerivedLowerStar`,
+`AlgebraicGeometry.Etale.rightDerivedLowerShriekBaseChangeMap_app_comp_`
+`isoRightDerivedLowerStar_hom_app`),
+and the compact-support Künneth isomorphism of `X ×_s X` becomes the Künneth map
+(`AlgebraicGeometry.Etale.properRelativeKunneth_comp_forgetSupports`). What remains is the
+statement for direct images,
+`AlgebraicGeometry.Etale.CohomologicalCorrespondence.map_kunnethMapOfSquares_comp_`
+`rightDerivedLowerStarCompIsoOfComp_eq`.
 
 The assembly is done in abstract lemmas over arbitrary categories, instantiated with
 `transport_exact`; the instances of the coefficient category are chosen as in the generic lemmas on
 the projection map, so that the kernel does not unfold the derived functors to compare them.
 -/
-
 
 @[expose] public section
 
@@ -127,6 +139,494 @@ noncomputable def pointProjectionMap :
   (R(a)_![ModuleCat.{u + 1} Λ]).map
     ((β_ _ _).hom ≫ _ ◁ (leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) X).inv.app K)
 
+omit [HasInvertibleExponent Λ (Spec (.of Ω))] in
+/-- The composition isomorphism `R(q ≫ π₁)_! ≅ Rq_! ⋙ Rπ₁_!` of `q = a × a` through the
+forget-supports isomorphisms. -/
+private lemma compIso_inv_app_comp_isoRightDerivedLowerStar_hom_app
+    (E : DerivedCategory (Sheaf (pullback a a).smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+    (rightDerivedLowerShriekCompIso Λ (prodMapStructure a) π₁).inv.app E ≫
+      (Rι (prodMapStructure a ≫ π₁)).hom.app E =
+    (R(π₁)_![ModuleCat.{u + 1} Λ]).map ((Rι (prodMapStructure a)).hom.app E) ≫
+      (Rι π₁).hom.app _ ≫
+      (rightDerivedLowerStarCompIsoOfComp (ModuleCat.{u + 1} Λ) (prodMapStructure a) π₁ _
+        rfl).hom.app E := by
+  have h := properShriekComp_comp_forgetSupports Λ (prodMapStructure a) π₁ _ rfl E
+  simp only [properRouteCompIso, Iso.trans_inv, Iso.symm_inv, NatTrans.comp_app,
+    rightDerivedLowerShriekCongrIso_hom_app_self, Category.comp_id] at h
+  transport_exact h
+
+omit [HasInvertibleExponent Λ (Spec (.of Ω))] in
+variable (a K L) in
+/-- The compact-support Künneth isomorphism of `X ×_s X`: the congruence and composition
+isomorphisms of the lower shriek, the inverse projection formula of `p₁`, compact-support base
+change, the symmetry, the inverse projection formula of `a` and the symmetry. -/
+private lemma properSupportedKunnethRoute_prodMapStructure_hom :
+    (properSupportedKunnethRoute Λ (IsPullback.of_hasPullback a a).flip (prodMapStructure a ≫ π₁)
+      (pullback.lift_fst _ _ _).symm L ((L((𝟙 X)^*[ModuleCat.{u + 1} Λ])).obj K)).hom =
+    (rightDerivedLowerShriekCongrIso Λ (pullback.lift_fst _ _ _)).hom.app _ ≫
+      (rightDerivedLowerShriekCompIso Λ (pullback.fst a a) a).hom.app _ ≫
+      (R(a)_![ModuleCat.{u + 1} Λ]).map
+        (inv (((projectionMap (ModuleCat.{u + 1} Λ) (pullback.fst a a)).app _).app _) ≫
+          ((derivedTensor (ModuleCat.{u + 1} Λ) X).map ((rightDerivedLowerShriekBaseChangeNatIso Λ
+            (IsPullback.of_hasPullback a a).flip).inv.app L)).app _ ≫
+          (supportedTensorSwapIso (ModuleCat.{u + 1} Λ) X _ _).hom) ≫
+      inv (((projectionMap (ModuleCat.{u + 1} Λ) a).app _).app _) ≫
+      (supportedTensorSwapIso (ModuleCat.{u + 1} Λ) _ _ _).hom := by
+  have h := properSupportedKunnethRoute_hom_eq Λ (IsPullback.of_hasPullback a a).flip
+    (prodMapStructure a ≫ π₁) (pullback.lift_fst _ _ _).symm L
+    ((L((𝟙 X)^*[ModuleCat.{u + 1} Λ])).obj K)
+  rw [rightDerivedLowerShriekCongrIso_inv] at h
+  transport_exact h
+
+omit [Finite Λ] [HasInvertibleExponent Λ (Spec (.of Ω))] in
+/-- `L𝟙^*` of `R𝟙_! ≅ 𝟭` followed by `L𝟙^* ≅ 𝟭` is `R𝟙_! ≅ R𝟙_*` followed by the counit of
+`L𝟙^* ⊣ R𝟙_*`. -/
+private lemma map_rightDerivedLowerShriekIdIso_hom_app_comp
+    (Z : DerivedCategory (Sheaf (Spec (.of Ω)).smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+    (L((𝟙 𝔰)^*[ModuleCat.{u + 1} Λ])).map ((rightDerivedLowerShriekIdIso _ 𝔰).hom.app Z) ≫
+      (leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) 𝔰).hom.app Z =
+    (L((𝟙 𝔰)^*[ModuleCat.{u + 1} Λ])).map ((Rι (𝟙 𝔰)).hom.app Z) ≫
+      (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (𝟙 𝔰)).counit.app Z := by
+  -- the hom-level unfolding times out in the kernel, the iso-level one does not
+  have e : rightDerivedLowerShriekIdIso (ModuleCat.{u + 1} Λ) 𝔰 =
+      Rι (𝟙 𝔰) ≪≫ rightDerivedLowerStarIdNatIso Λ 𝔰 := rfl
+  rw [e, Iso.trans_hom, NatTrans.comp_app, derivedUpperStarLowerStarAdjunction_id_counit_app,
+    Functor.map_comp, Category.assoc]
+  exact congrArg (_ ≫ ·) ((leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) 𝔰).hom.naturality _)
+
+omit [HasInvertibleExponent Λ (Spec (.of Ω))] in
+variable (a K L) in
+/-- The compact-support Künneth isomorphism of `X ×_s X` through the forget-supports
+isomorphisms is the Künneth map. -/
+private lemma properSupportedKunnethRoute_prodMapStructure_inv_comp :
+    (properSupportedKunnethRoute Λ (IsPullback.of_hasPullback a a).flip (prodMapStructure a ≫ π₁)
+      (pullback.lift_fst _ _ _).symm L ((L((𝟙 X)^*[ModuleCat.{u + 1} Λ])).obj K)).inv ≫
+      (Rι (prodMapStructure a ≫ π₁)).hom.app _ =
+    ((derivedTensor (ModuleCat.{u + 1} Λ) 𝔰).map ((Rι a).hom.app L)).app _ ≫
+      ((derivedTensor (ModuleCat.{u + 1} Λ) 𝔰).obj _).map
+        ((Rι a).hom.app ((L((𝟙 X)^*[ModuleCat.{u + 1} Λ])).obj K)) ≫
+      kunnethMap (ModuleCat.{u + 1} Λ) (pullback.snd a a) (pullback.fst a a) a a
+        (prodMapStructure a ≫ π₁) (by simp) (by simp) L
+        ((L((𝟙 X)^*[ModuleCat.{u + 1} Λ])).obj K) := by
+  have h := properRelativeKunneth_comp_forgetSupports Λ (IsPullback.of_hasPullback a a).flip
+    (prodMapStructure a ≫ π₁) (pullback.lift_fst _ _ _).symm L
+    ((L((𝟙 X)^*[ModuleCat.{u + 1} Λ])).obj K)
+  rw [properKunnethInput_hom, Category.assoc] at h
+  transport_mod_proofs h
+
+omit [HasInvertibleExponent Λ (Spec (.of Ω))] in
+variable (a K L) in
+/-- `AlgebraicGeometry.Etale.CohomologicalCorrespondence.`
+`properSupportedKunnethRoute_prodMapStructure_inv_comp`
+with whiskerings. -/
+private lemma properSupportedKunnethRoute_prodMapStructure_inv_comp' :
+    (properSupportedKunnethRoute Λ (IsPullback.of_hasPullback a a).flip (prodMapStructure a ≫ π₁)
+      (pullback.lift_fst _ _ _).symm L ((L((𝟙 X)^*[ModuleCat.{u + 1} Λ])).obj K)).inv ≫
+      (Rι (prodMapStructure a ≫ π₁)).hom.app _ =
+    (Rι a).hom.app L ▷ _ ≫ _ ◁ (Rι a).hom.app ((L((𝟙 X)^*[ModuleCat.{u + 1} Λ])).obj K) ≫
+      kunnethMap (ModuleCat.{u + 1} Λ) (pullback.snd a a) (pullback.fst a a) a a
+        (prodMapStructure a ≫ π₁) (by simp) (by simp) L
+        ((L((𝟙 X)^*[ModuleCat.{u + 1} Λ])).obj K) := by
+  have h := properSupportedKunnethRoute_prodMapStructure_inv_comp a K L
+  rw [derivedTensor_map_app, derivedTensor_obj_map] at h
+  exact h
+
+omit [Finite Λ] [HasInvertibleExponent Λ (Spec (.of Ω))] in
+private lemma projectionMap_comp_isoRightDerivedLowerStar_hom_app_aux
+    (E : DerivedCategory (Sheaf (pullback (𝟙 𝔰) (𝟙 𝔰)).smallEtaleTopology (ModuleCat.{u + 1} Λ)))
+    (N : DerivedCategory (Sheaf (Spec (.of Ω)).smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+    ((projectionMap (ModuleCat.{u + 1} Λ) π₁).app E).app N ≫
+      (Rι π₁).hom.app (((derivedTensor (ModuleCat.{u + 1} Λ) (pullback (𝟙 𝔰) (𝟙 𝔰))).obj E).obj
+        ((L((π₁)^*[ModuleCat.{u + 1} Λ])).obj N)) =
+    ((derivedTensor (ModuleCat.{u + 1} Λ) 𝔰).map ((Rι π₁).hom.app E)).app N ≫
+      ((rightDerivedLowerStarProjectionMap (ModuleCat.{u + 1} Λ) π₁).app E).app N := by
+  have h := projectionMap_comp_rightDerivedLowerShriekIsoRightDerivedLowerStar
+    (ModuleCat.{u + 1} Λ) π₁ E N
+  transport_mod_proofs h
+
+omit [Finite Λ] [HasInvertibleExponent Λ (Spec (.of Ω))] in
+/-- The projection map of `π₁` through `Rπ₁_! ≅ Rπ₁_*`, with whiskerings. -/
+private lemma projectionMap_comp_isoRightDerivedLowerStar_hom_app
+    (E : DerivedCategory (Sheaf (pullback (𝟙 𝔰) (𝟙 𝔰)).smallEtaleTopology (ModuleCat.{u + 1} Λ)))
+    (N : DerivedCategory (Sheaf (Spec (.of Ω)).smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+    ((projectionMap (ModuleCat.{u + 1} Λ) π₁).app E).app N ≫
+      (Rι π₁).hom.app (E ⊗ (L((π₁)^*[ModuleCat.{u + 1} Λ])).obj N) =
+    (Rι π₁).hom.app E ▷ N ≫
+      ((rightDerivedLowerStarProjectionMap (ModuleCat.{u + 1} Λ) π₁).app E).app N := by
+  transport_exact projectionMap_comp_isoRightDerivedLowerStar_hom_app_aux E N
+
+omit [Finite Λ] [HasInvertibleExponent Λ (Spec (.of Ω))] in
+/-- Naturality of the projection map of `Rπ₁_*` in the first variable, with whiskerings. -/
+private lemma rightDerivedLowerStarProjectionMap_naturality_left
+    {E E' : DerivedCategory (Sheaf (pullback (𝟙 𝔰) (𝟙 𝔰)).smallEtaleTopology (ModuleCat.{u + 1} Λ))}
+    (f : E ⟶ E')
+    (N : DerivedCategory (Sheaf (Spec (.of Ω)).smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+    (R((π₁)_*[ModuleCat.{u + 1} Λ])).map f ▷ N ≫
+      ((rightDerivedLowerStarProjectionMap (ModuleCat.{u + 1} Λ) π₁).app E').app N =
+    ((rightDerivedLowerStarProjectionMap (ModuleCat.{u + 1} Λ) π₁).app E).app N ≫
+      (R((π₁)_*[ModuleCat.{u + 1} Λ])).map (f ▷ (L((π₁)^*[ModuleCat.{u + 1} Λ])).obj N) := by
+  transport_exact NatTrans.congr_app
+    ((rightDerivedLowerStarProjectionMap (ModuleCat.{u + 1} Λ) π₁).naturality f) N
+
+omit [Finite Λ] [HasInvertibleExponent Λ (Spec (.of Ω))] in
+/-- Naturality of the projection map of `Rπ₁_*` in the second variable, with whiskerings. -/
+private lemma rightDerivedLowerStarProjectionMap_naturality_right
+    (E : DerivedCategory (Sheaf (pullback (𝟙 𝔰) (𝟙 𝔰)).smallEtaleTopology (ModuleCat.{u + 1} Λ)))
+    {N N' : DerivedCategory (Sheaf (Spec (.of Ω)).smallEtaleTopology (ModuleCat.{u + 1} Λ))}
+    (g : N ⟶ N') :
+    (R((π₁)_*[ModuleCat.{u + 1} Λ])).obj E ◁ g ≫
+      ((rightDerivedLowerStarProjectionMap (ModuleCat.{u + 1} Λ) π₁).app E).app N' =
+    ((rightDerivedLowerStarProjectionMap (ModuleCat.{u + 1} Λ) π₁).app E).app N ≫
+      (R((π₁)_*[ModuleCat.{u + 1} Λ])).map (E ◁ (L((π₁)^*[ModuleCat.{u + 1} Λ])).map g) := by
+  transport_exact ((rightDerivedLowerStarProjectionMap (ModuleCat.{u + 1} Λ) π₁).app E).naturality g
+
+omit [HasInvertibleExponent Λ (Spec (.of Ω))] in
+/-- Compact-support base change of the square `π₂ ≫ 𝟙 = π₁ ≫ 𝟙` through the forget-supports
+isomorphisms. -/
+private lemma rightDerivedLowerShriekBaseChangeNatIso_hom_app_comp
+    (Z : DerivedCategory (Sheaf (Spec (.of Ω)).smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+    (rightDerivedLowerShriekBaseChangeNatIso Λ
+        (IsPullback.of_hasPullback (𝟙 𝔰) (𝟙 𝔰)).flip).hom.app Z ≫
+      (Rι π₁).hom.app ((L((π₂)^*[ModuleCat.{u + 1} Λ])).obj Z) =
+    (L((𝟙 𝔰)^*[ModuleCat.{u + 1} Λ])).map ((Rι (𝟙 𝔰)).hom.app Z) ≫
+      (derivedBaseChangeMap (ModuleCat.{u + 1} Λ)
+        (IsPullback.of_hasPullback (𝟙 𝔰) (𝟙 𝔰)).flip.toCommSq).app Z := by
+  transport_exact rightDerivedLowerShriekBaseChangeMap_app_comp_isoRightDerivedLowerStar_hom_app Λ
+    (IsPullback.of_hasPullback (𝟙 𝔰) (𝟙 𝔰)).flip Z
+
+omit [HasInvertibleExponent Λ (Spec (.of Ω))] in
+variable (a K L) in
+/-- `AlgebraicGeometry.Etale.CohomologicalCorrespondence.pointProjectionMap_comp_braiding_comp_`
+`inv_comp_braiding` with the comparison of the point written out. -/
+private lemma pointProjectionMap_comp_braiding_comp_inv_comp_braiding_aux :
+    (((L((𝟙 𝔰)^*[ModuleCat.{u + 1} Λ])).map
+        ((rightDerivedLowerShriekIdIso (ModuleCat.{u + 1} Λ) 𝔰).hom.app
+          ((R(a)_![ModuleCat.{u + 1} Λ]).obj L)) ≫
+      (leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) 𝔰).hom.app
+        ((R(a)_![ModuleCat.{u + 1} Λ]).obj L)) ▷
+        (L((𝟙 𝔰)^*[ModuleCat.{u + 1} Λ])).obj ((R(a)_![ModuleCat.{u + 1} Λ]).obj K) ≫
+      (R(a)_![ModuleCat.{u + 1} Λ]).obj L ◁
+        (leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) 𝔰).hom.app
+          ((R(a)_![ModuleCat.{u + 1} Λ]).obj K) ≫
+      (β_ ((R(a)_![ModuleCat.{u + 1} Λ]).obj L) ((R(a)_![ModuleCat.{u + 1} Λ]).obj K)).hom ≫
+      ((projectionMap (ModuleCat.{u + 1} Λ) a).app K).app ((R(a)_![ModuleCat.{u + 1} Λ]).obj L) ≫
+      (R(a)_![ModuleCat.{u + 1} Λ]).map ((β_ K ((L((a)^*[ModuleCat.{u + 1} Λ])).obj
+        ((R(a)_![ModuleCat.{u + 1} Λ]).obj L))).hom ≫ _ ◁
+          (leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) X).inv.app K)) ≫
+      (R(a)_![ModuleCat.{u + 1} Λ]).map (β_
+        ((L((a)^*[ModuleCat.{u + 1} Λ])).obj ((R(a)_![ModuleCat.{u + 1} Λ]).obj L))
+        ((L((𝟙 X)^*[ModuleCat.{u + 1} Λ])).obj K)).hom ≫
+      inv (((projectionMap (ModuleCat.{u + 1} Λ) a).app
+          ((L((𝟙 X)^*[ModuleCat.{u + 1} Λ])).obj K)).app ((R(a)_![ModuleCat.{u + 1} Λ]).obj L)) ≫
+        (β_ ((R(a)_![ModuleCat.{u + 1} Λ]).obj ((L((𝟙 X)^*[ModuleCat.{u + 1} Λ])).obj K))
+          ((R(a)_![ModuleCat.{u + 1} Λ]).obj L)).hom =
+    ((L((𝟙 𝔰)^*[ModuleCat.{u + 1} Λ])).map
+        ((rightDerivedLowerShriekIdIso (ModuleCat.{u + 1} Λ) 𝔰).hom.app
+          ((R(a)_![ModuleCat.{u + 1} Λ]).obj L)) ≫
+      (leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) 𝔰).hom.app
+        ((R(a)_![ModuleCat.{u + 1} Λ]).obj L)) ▷ _ ≫
+      (R(a)_![ModuleCat.{u + 1} Λ]).obj L ◁
+        ((leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) 𝔰).hom.app
+          ((R(a)_![ModuleCat.{u + 1} Λ]).obj K) ≫
+        (R(a)_![ModuleCat.{u + 1} Λ]).map
+          ((leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) X).inv.app K)) := by
+  have hπ : (R(a)_![ModuleCat.{u + 1} Λ]).map
+        ((leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) X).inv.app K) ▷
+        (R(a)_![ModuleCat.{u + 1} Λ]).obj L ≫
+        ((projectionMap (ModuleCat.{u + 1} Λ) a).app
+          ((L((𝟙 X)^*[ModuleCat.{u + 1} Λ])).obj K)).app ((R(a)_![ModuleCat.{u + 1} Λ]).obj L) =
+      ((projectionMap (ModuleCat.{u + 1} Λ) a).app K).app ((R(a)_![ModuleCat.{u + 1} Λ]).obj L) ≫
+        (R(a)_![ModuleCat.{u + 1} Λ]).map
+          ((leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) X).inv.app K ▷
+          (L((a)^*[ModuleCat.{u + 1} Λ])).obj ((R(a)_![ModuleCat.{u + 1} Λ]).obj L)) := by
+    transport_exact projectionMap_app_app_naturality_left a
+      ((leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) X).inv.app K)
+      ((R(a)_![ModuleCat.{u + 1} Λ]).obj L)
+  have h𝒳 : (β_ K ((L((a)^*[ModuleCat.{u + 1} Λ])).obj
+        ((R(a)_![ModuleCat.{u + 1} Λ]).obj L))).hom ≫
+      (β_ ((L((a)^*[ModuleCat.{u + 1} Λ])).obj ((R(a)_![ModuleCat.{u + 1} Λ]).obj L)) K).hom =
+        𝟙 _ := by
+    transport_exact (_root_.DerivedCategory.symmetricCategory _).symmetry K
+      ((L((a)^*[ModuleCat.{u + 1} Λ])).obj ((R(a)_![ModuleCat.{u + 1} Λ]).obj L))
+  have h𝒮 : (β_ ((R(a)_![ModuleCat.{u + 1} Λ]).obj L)
+        ((R(a)_![ModuleCat.{u + 1} Λ]).obj ((L((𝟙 X)^*[ModuleCat.{u + 1} Λ])).obj K))).hom ≫
+      (β_ ((R(a)_![ModuleCat.{u + 1} Λ]).obj ((L((𝟙 X)^*[ModuleCat.{u + 1} Λ])).obj K))
+        ((R(a)_![ModuleCat.{u + 1} Λ]).obj L)).hom = 𝟙 _ := by
+    transport_exact (_root_.DerivedCategory.symmetricCategory _).symmetry
+      ((R(a)_![ModuleCat.{u + 1} Λ]).obj L)
+      ((R(a)_![ModuleCat.{u + 1} Λ]).obj ((L((𝟙 X)^*[ModuleCat.{u + 1} Λ])).obj K))
+  have h₁ : (R(a)_![ModuleCat.{u + 1} Λ]).map ((β_ K ((L((a)^*[ModuleCat.{u + 1} Λ])).obj
+        ((R(a)_![ModuleCat.{u + 1} Λ]).obj L))).hom ≫ _ ◁
+          (leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) X).inv.app K) ≫
+      (R(a)_![ModuleCat.{u + 1} Λ]).map (β_
+        ((L((a)^*[ModuleCat.{u + 1} Λ])).obj ((R(a)_![ModuleCat.{u + 1} Λ]).obj L))
+        ((L((𝟙 X)^*[ModuleCat.{u + 1} Λ])).obj K)).hom =
+      (R(a)_![ModuleCat.{u + 1} Λ]).map
+        ((leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) X).inv.app K ▷
+        (L((a)^*[ModuleCat.{u + 1} Λ])).obj ((R(a)_![ModuleCat.{u + 1} Λ]).obj L)) := by
+    rw [← Functor.map_comp, Category.assoc, BraidedCategory.braiding_naturality_right,
+      ← Category.assoc, h𝒳, Category.id_comp]
+  simp only [Category.assoc]
+  rw [reassoc_of% h₁, ← reassoc_of% hπ, IsIso.hom_inv_id_assoc,
+    ← BraidedCategory.braiding_naturality_right_assoc, h𝒮, Category.comp_id,
+    MonoidalCategory.whiskerLeft_comp]
+
+omit [HasInvertibleExponent Λ (Spec (.of Ω))] in
+variable (a K L) in
+/-- The comparison `AlgebraicGeometry.Etale.CohomologicalCorrespondence.pointProjectionMap`,
+followed by the braiding, the inverse projection formula of `a` and the braiding, is
+`L𝟙^* R𝟙_! ≅ 𝟭` on the first factor and `L𝟙^* ≅ 𝟭` on the second. -/
+private lemma pointProjectionMap_comp_braiding_comp_inv_comp_braiding :
+    pointProjectionMap a K L ≫
+      (R(a)_![ModuleCat.{u + 1} Λ]).map (β_
+        ((L((a)^*[ModuleCat.{u + 1} Λ])).obj ((R(a)_![ModuleCat.{u + 1} Λ]).obj L))
+        ((L((𝟙 X)^*[ModuleCat.{u + 1} Λ])).obj K)).hom ≫
+      inv (((projectionMap (ModuleCat.{u + 1} Λ) a).app
+          ((L((𝟙 X)^*[ModuleCat.{u + 1} Λ])).obj K)).app ((R(a)_![ModuleCat.{u + 1} Λ]).obj L)) ≫
+        (β_ ((R(a)_![ModuleCat.{u + 1} Λ]).obj ((L((𝟙 X)^*[ModuleCat.{u + 1} Λ])).obj K))
+          ((R(a)_![ModuleCat.{u + 1} Λ]).obj L)).hom =
+    ((L((𝟙 𝔰)^*[ModuleCat.{u + 1} Λ])).map
+        ((rightDerivedLowerShriekIdIso (ModuleCat.{u + 1} Λ) 𝔰).hom.app
+          ((R(a)_![ModuleCat.{u + 1} Λ]).obj L)) ≫
+      (leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) 𝔰).hom.app
+        ((R(a)_![ModuleCat.{u + 1} Λ]).obj L)) ▷ _ ≫
+      _ ◁ ((leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) 𝔰).hom.app
+          ((R(a)_![ModuleCat.{u + 1} Λ]).obj K) ≫
+        (R(a)_![ModuleCat.{u + 1} Λ]).map
+          ((leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) X).inv.app K)) := by
+  unfold pointProjectionMap
+  transport_exact pointProjectionMap_comp_braiding_comp_inv_comp_braiding_aux a K L
+
+omit [Finite Λ] [HasInvertibleExponent Λ (Spec (.of Ω))] in
+/-- The symmetry `AlgebraicGeometry.Etale.supportedTensorSwapIso` is the braiding. -/
+private lemma supportedTensorSwapIso_hom_eq {Z : Scheme.{u}}
+    (A B : DerivedCategory (Sheaf Z.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+    (supportedTensorSwapIso (ModuleCat.{u + 1} Λ) Z A B).hom = (β_ A B).hom :=
+  rfl
+
+omit [Finite Λ] [HasInvertibleExponent Λ (Spec (.of Ω))] in
+/-- The symmetry `AlgebraicGeometry.Etale.derivedTensorBraiding` is the braiding. -/
+private lemma derivedTensorBraiding_app_app_hom_eq {Z : Scheme.{u}}
+    (A B : DerivedCategory (Sheaf Z.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+    (((derivedTensorBraiding (ModuleCat.{u + 1} Λ) Z).app A).app B).hom = (β_ A B).hom :=
+  rfl
+
+omit [HasInvertibleExponent Λ (Spec (.of Ω))] in
+variable (a K L) in
+/-- `AlgebraicGeometry.Etale.CohomologicalCorrespondence.properSupportedKunnethRoute_`
+`prodMapStructure_hom` with braidings. -/
+private lemma properSupportedKunnethRoute_prodMapStructure_hom' :
+    (properSupportedKunnethRoute Λ (IsPullback.of_hasPullback a a).flip (prodMapStructure a ≫ π₁)
+      (pullback.lift_fst _ _ _).symm L ((L((𝟙 X)^*[ModuleCat.{u + 1} Λ])).obj K)).hom =
+    (rightDerivedLowerShriekCongrIso Λ (pullback.lift_fst _ _ _)).hom.app _ ≫
+      (rightDerivedLowerShriekCompIso Λ (pullback.fst a a) a).hom.app _ ≫
+      (R(a)_![ModuleCat.{u + 1} Λ]).map
+        ((inv (((projectionMap (ModuleCat.{u + 1} Λ) (pullback.fst a a)).app _).app _) ≫
+          (rightDerivedLowerShriekBaseChangeNatIso Λ
+            (IsPullback.of_hasPullback a a).flip).inv.app L ▷ _) ≫
+          (β_ ((L((a)^*[ModuleCat.{u + 1} Λ])).obj ((R(a)_![ModuleCat.{u + 1} Λ]).obj L))
+            ((L((𝟙 X)^*[ModuleCat.{u + 1} Λ])).obj K)).hom) ≫
+      (inv (((projectionMap (ModuleCat.{u + 1} Λ) a).app _).app _) ≫
+        (β_ ((R(a)_![ModuleCat.{u + 1} Λ]).obj ((L((𝟙 X)^*[ModuleCat.{u + 1} Λ])).obj K))
+          ((R(a)_![ModuleCat.{u + 1} Λ]).obj L)).hom) := by
+  rw [properSupportedKunnethRoute_prodMapStructure_hom, supportedTensorSwapIso_hom_eq,
+    supportedTensorSwapIso_hom_eq]
+  simp only [Category.assoc]
+  transport_rfl
+
+omit [Finite Λ] [HasInvertibleExponent Λ (Spec (.of Ω))] in
+/-- The reduction of the Künneth step to its version for direct images: both sides, followed by the
+compact-support Künneth isomorphism of `X ×_s X` and `R(a × a)_! ≅ R(a × a)_*`, are compared
+through the forget-supports isomorphisms. -/
+private lemma eq_of_comp_forgetSupports {𝒮 𝒯 𝒰 𝒳 : Type*} [Category* 𝒮] [Category* 𝒯]
+    [Category* 𝒰] [Category* 𝒳] [MonoidalCategory 𝒮]
+    {Fπ Gπ : 𝒯 ⥤ 𝒮} (ιπ : Fπ ⟶ Gπ) {Fq Gq : 𝒰 ⥤ 𝒯} (ιq : Fq ≅ Gq) {Fh Fh' Gh : 𝒰 ⥤ 𝒮}
+    (ιh : Fh ≅ Gh) {Fp : 𝒰 ⥤ 𝒳} {Fa : 𝒳 ⥤ 𝒮} (cq : Fh ≅ Fq ⋙ Fπ) (cg : Fh ≅ Fh')
+    (cp : Fh' ≅ Fp ⋙ Fa) (Rc : Gq ⋙ Gπ ⟶ Gh) {T : 𝒯} {Y E : 𝒰} (KMS : T ⟶ Gq.obj Y)
+    (σ : Y ⟶ E)
+    (hcomp : cq.inv.app Y ≫ ιh.hom.app Y = Fπ.map (ιq.hom.app Y) ≫ ιπ.app _ ≫ Rc.app Y)
+    {W W' : 𝒳} {Ll Kl : 𝒮} (j : Fp.obj E ⟶ W) (swX : W ⟶ W') (t : Fa.obj W' ⟶ Ll ⊗ Kl)
+    (R : Fh.obj E ≅ Ll ⊗ Kl) (hR : R.hom = cg.hom.app E ≫ cp.hom.app E ≫ Fa.map (j ≫ swX) ≫ t)
+    [IsIso (Fa.map swX)] [IsIso t]
+    {Tl Es Ul Us Ess : 𝒯} {Pl N' M Ns Bs Ks Ql : 𝒮}
+    (ρ : T ⟶ Tl) (σs : Tl ⟶ Es) (is : Fπ.obj Es ⟶ Fπ.obj Ul ⊗ N') (bs : Fπ.obj Ul ⟶ Pl)
+    (PPM : Pl ⊗ N' ⟶ Fa.obj W) (φ : Pl ⟶ Ll) (ψl : N' ⟶ Kl)
+    (hPPM : PPM ≫ Fa.map swX ≫ t = φ ▷ N' ≫ Ll ◁ ψl)
+    (y : Ll ⟶ M) (xK : Kl ⟶ Ks) (KM : M ⊗ Ks ⟶ Gh.obj E)
+    (hΘ : R.inv ≫ ιh.hom.app E = y ▷ Kl ≫ M ◁ xK ≫ KM)
+    (PFs : Gπ.obj Ul ⊗ N' ⟶ Gπ.obj Es) (hb₁ : is ≫ ιπ.app Ul ▷ N' ≫ PFs = ιπ.app Es)
+    (l : Pl ⟶ Ql) (BCs : Ql ⟶ Gπ.obj Ul) (hb₂ : ιπ.app Ul = bs ≫ l ≫ BCs)
+    (εl : Ql ⟶ Ll) (hφ : φ = l ≫ εl) (z : Ql ⟶ Bs) (BC : Bs ⟶ Gπ.obj Us) (Δ₂ : Ul ⟶ Us)
+    (hBC : BCs ≫ Gπ.map Δ₂ = z ≫ BC) (ε : Bs ⟶ M) (hε : z ≫ ε = εl ≫ y)
+    (x : N' ⟶ Ns) (PF : Gπ.obj Us ⊗ Ns ⟶ Gπ.obj Ess) (Δ : Es ⟶ Ess)
+    (hPF : Gπ.map Δ₂ ▷ N' ≫ _ ◁ x ≫ PF = PFs ≫ Gπ.map Δ)
+    (σs' : T ⟶ Ess) (hσ : σs' = ρ ≫ σs ≫ Δ) (σsinv : Ess ⟶ T) (hσinv : σs' ≫ σsinv = 𝟙 T)
+    (ψ : Ns ⟶ Ks) (hψ : x ≫ ψ = ψl ≫ xK)
+    (hstar : BC ▷ Ns ≫ PF ≫ Gπ.map (σsinv ≫ KMS) ≫ Rc.app Y ≫ Gh.map σ =
+      ε ▷ Ns ≫ M ◁ ψ ≫ KM)
+    (LHS RHS : Fπ.obj T ⟶ Fa.obj W)
+    (hLHS : LHS = Fπ.map KMS ≫ Fπ.map (ιq.inv.app Y) ≫ cq.inv.app Y ≫ cg.hom.app Y ≫
+      cp.hom.app Y ≫ Fa.map (Fp.map σ ≫ j))
+    (hRHS : RHS = Fπ.map ρ ≫ Fπ.map σs ≫ is ≫ bs ▷ N' ≫ PPM) :
+    LHS = RHS := by
+  subst hLHS hRHS
+  rw [← cancel_mono (Fa.map swX ≫ t ≫ R.inv ≫ ιh.hom.app E)]
+  have hA : cg.hom.app Y ≫ cp.hom.app Y ≫ Fa.map (Fp.map σ ≫ j) ≫ Fa.map swX ≫ t ≫ R.inv =
+      Fh.map σ := by
+    have n₁ : cg.hom.app Y ≫ cp.hom.app Y ≫ Fa.map (Fp.map σ) =
+        Fh.map σ ≫ cg.hom.app E ≫ cp.hom.app E := by
+      have h₁ := cp.hom.naturality σ
+      have h₂ := cg.hom.naturality σ
+      dsimp only [Functor.comp_map] at h₁
+      rw [← h₁, reassoc_of% h₂]
+    have hR' : cg.hom.app E ≫ cp.hom.app E ≫ Fa.map j ≫ Fa.map swX ≫ t ≫ R.inv = 𝟙 _ := by
+      rw [← R.hom_inv_id, hR]
+      simp only [Fa.map_comp, Category.assoc]
+    rw [Fa.map_comp_assoc, reassoc_of% n₁, hR', Category.comp_id]
+  have lhs : (Fπ.map KMS ≫ Fπ.map (ιq.inv.app Y) ≫ cq.inv.app Y ≫ cg.hom.app Y ≫
+      cp.hom.app Y ≫ Fa.map (Fp.map σ ≫ j)) ≫ Fa.map swX ≫ t ≫ R.inv ≫ ιh.hom.app E =
+      ιπ.app T ≫ Gπ.map KMS ≫ Rc.app Y ≫ Gh.map σ := by
+    simp only [Category.assoc]
+    rw [reassoc_of% hA, ιh.hom.naturality, reassoc_of% hcomp, ← Fπ.map_comp_assoc,
+      ← Fπ.map_comp_assoc, Category.assoc, Iso.inv_hom_id_app, Category.comp_id,
+      ιπ.naturality_assoc]
+  rw [lhs]
+  have hK : Gπ.map KMS = Gπ.map σs' ≫ Gπ.map (σsinv ≫ KMS) := by
+    rw [← Gπ.map_comp, ← Category.assoc, hσinv, Category.id_comp]
+  have hU : ιπ.app Ul ▷ N' ≫ Gπ.map Δ₂ ▷ N' = (bs ≫ l ≫ z) ▷ N' ≫ BC ▷ N' := by
+    rw [← comp_whiskerRight, ← comp_whiskerRight, hb₂, Category.assoc, Category.assoc, hBC]
+    simp only [Category.assoc]
+  rw [hK]
+  simp only [Category.assoc]
+  rw [← ιπ.naturality_assoc, hσ, Fπ.map_comp_assoc, Fπ.map_comp_assoc,
+    ιπ.naturality_assoc, ← hb₁]
+  simp only [Category.assoc]
+  rw [← reassoc_of% hPF, reassoc_of% hU, ← whisker_exchange_assoc, hstar]
+  simp only [reassoc_of% hPPM, hΘ]
+  rw [whisker_exchange_assoc, ← comp_whiskerRight_assoc, ← MonoidalCategory.whiskerLeft_comp_assoc,
+    hψ, whisker_exchange_assoc]
+  simp only [Category.assoc, hε]
+  rw [← Category.assoc l, ← hφ]
+  simp only [comp_whiskerRight, MonoidalCategory.whiskerLeft_comp, Category.assoc]
+
+omit [Finite Λ] [HasInvertibleExponent Λ (Spec (.of Ω))] in
+/-- `AlgebraicGeometry.Etale.CohomologicalCorrespondence.eq_of_comp_forgetSupports` with the
+identifications of compactly supported and ordinary direct images given for all objects. -/
+private lemma eq_of_comp_forgetSupports' {𝒮 𝒯 𝒰 𝒳 : Type*} [Category* 𝒮] [Category* 𝒯]
+    [Category* 𝒰] [Category* 𝒳] [MonoidalCategory 𝒮] [MonoidalCategory 𝒯] [BraidedCategory 𝒯]
+    {Fπ Gπ : 𝒯 ⥤ 𝒮} (ιπ : Fπ ≅ Gπ) {Fq Gq : 𝒰 ⥤ 𝒯} (ιq : Fq ≅ Gq) {Fh Fh' Gh : 𝒰 ⥤ 𝒮}
+    (ιh : Fh ≅ Gh) {Fp : 𝒰 ⥤ 𝒳} {Fa Ga : 𝒳 ⥤ 𝒮} (ιa : Fa ≅ Ga) (cq : Fh ≅ Fq ⋙ Fπ)
+    (cg : Fh ≅ Fh') (cp : Fh' ≅ Fp ⋙ Fa) (Rc : Gq ⋙ Gπ ⟶ Gh)
+    (hcomp : ∀ Y, cq.inv.app Y ≫ ιh.hom.app Y = Fπ.map (ιq.hom.app Y) ≫ ιπ.hom.app _ ≫ Rc.app Y)
+    {Lπ₁ Lπ₁' Lπ₂ : 𝒮 ⥤ 𝒯} {L1 F1 G1 : 𝒮 ⥤ 𝒮} {L1X : 𝒳 ⥤ 𝒳} (ι : L1 ≅ 𝟭 𝒮) (ιX : L1X ≅ 𝟭 𝒳)
+    (ι1 : F1 ≅ G1) (Id₁ : F1 ≅ 𝟭 𝒮) (ε : G1 ⋙ L1 ⟶ 𝟭 𝒮)
+    (hId : ∀ Z, L1.map (Id₁.hom.app Z) ≫ ι.hom.app Z = L1.map (ι1.hom.app Z) ≫ ε.app Z)
+    (BCs : F1 ⋙ L1 ≅ Lπ₂ ⋙ Fπ) (BC : G1 ⋙ L1 ⟶ Lπ₂ ⋙ Gπ)
+    (hBC : ∀ Z, BCs.hom.app Z ≫ ιπ.hom.app (Lπ₂.obj Z) = L1.map (ι1.hom.app Z) ≫ BC.app Z)
+    (PFc : ∀ (E : 𝒯) (N : 𝒮), Fπ.obj E ⊗ N ⟶ Fπ.obj (E ⊗ Lπ₁.obj N)) [∀ E N, IsIso (PFc E N)]
+    (PF : ∀ (E : 𝒯) (N : 𝒮), Gπ.obj E ⊗ N ⟶ Gπ.obj (E ⊗ Lπ₁.obj N))
+    (hPF : ∀ E N, PFc E N ≫ ιπ.hom.app _ = ιπ.hom.app E ▷ N ≫ PF E N)
+    (hPFl : ∀ {E E' : 𝒯} (f : E ⟶ E') (N : 𝒮),
+      Gπ.map f ▷ N ≫ PF E' N = PF E N ≫ Gπ.map (f ▷ Lπ₁.obj N))
+    (hPFr : ∀ (E : 𝒯) {N N' : 𝒮} (g : N ⟶ N'),
+      Gπ.obj E ◁ g ≫ PF E N' = PF E N ≫ Gπ.map (E ◁ Lπ₁.map g))
+    (c₁ : ∀ N, Lπ₁.obj N ⟶ Lπ₁'.obj N) (c₂ : ∀ N, Lπ₁'.obj N ⟶ Lπ₁.obj (L1.obj N))
+    (c₁' : ∀ N, Lπ₁'.obj N ⟶ Lπ₁.obj N) (c₂' : ∀ N, Lπ₁.obj (L1.obj N) ⟶ Lπ₁'.obj N)
+    (hc : ∀ N, c₁ N ≫ c₂ N = Lπ₁.map (ι.inv.app N)) (hc₁ : ∀ N, c₁ N ≫ c₁' N = 𝟙 _)
+    (hc₂' : ∀ N, c₂ N ≫ c₂' N = 𝟙 _)
+    {Y E : 𝒰} (L K : 𝒳) (KMS : Lπ₁.obj (Ga.obj K) ⊗ Lπ₂.obj (Ga.obj L) ⟶ Gq.obj Y)
+    (σ : Y ⟶ E) {W W' : 𝒳} (j : Fp.obj E ⟶ W) (swX : W ⟶ W')
+    (t : Fa.obj W' ⟶ Fa.obj L ⊗ Fa.obj (L1X.obj K)) (R : Fh.obj E ≅ Fa.obj L ⊗ Fa.obj (L1X.obj K))
+    (hR : R.hom = cg.hom.app E ≫ cp.hom.app E ≫ Fa.map (j ≫ swX) ≫ t)
+    [IsIso (Fa.map swX)] [IsIso t]
+    (PPM : L1.obj (F1.obj (Fa.obj L)) ⊗ L1.obj (Fa.obj K) ⟶ Fa.obj W)
+    (hPPM : PPM ≫ Fa.map swX ≫ t =
+      (L1.map (Id₁.hom.app (Fa.obj L)) ≫ ι.hom.app (Fa.obj L)) ▷ _ ≫
+        _ ◁ (ι.hom.app (Fa.obj K) ≫ Fa.map (ιX.inv.app K)))
+    (KM : Ga.obj L ⊗ Ga.obj (L1X.obj K) ⟶ Gh.obj E)
+    (hΘ : R.inv ≫ ιh.hom.app E = ιa.hom.app L ▷ _ ≫ _ ◁ ιa.hom.app (L1X.obj K) ≫ KM)
+    (hstar : BC.app (Ga.obj L) ▷ L1.obj (Ga.obj K) ≫ PF _ _ ≫
+        Gπ.map (_ ◁ c₂' (Ga.obj K) ≫ _ ◁ c₁' (Ga.obj K) ≫
+          (β_ (Lπ₂.obj (Ga.obj L)) (Lπ₁.obj (Ga.obj K))).hom ≫ KMS) ≫ Rc.app Y ≫ Gh.map σ =
+      ε.app (Ga.obj L) ▷ _ ≫ _ ◁ (ι.hom.app (Ga.obj K) ≫ Ga.map (ιX.inv.app K)) ≫ KM)
+    (LHS RHS : Fπ.obj (Lπ₁.obj (Ga.obj K) ⊗ Lπ₂.obj (Ga.obj L)) ⟶ Fa.obj W)
+    (hLHS : LHS = Fπ.map KMS ≫ Fπ.map (ιq.inv.app Y) ≫ cq.inv.app Y ≫ cg.hom.app Y ≫
+      cp.hom.app Y ≫ Fa.map (Fp.map σ ≫ j))
+    (hRHS : RHS = Fπ.map (Lπ₁.map (ιa.inv.app K) ▷ _ ≫ _ ◁ Lπ₂.map (ιa.inv.app L)) ≫
+      Fπ.map ((β_ (Lπ₂.obj (Fa.obj L)) (Lπ₁.obj (Fa.obj K))).inv ≫ _ ◁ c₁ (Fa.obj K) ≫
+        _ ◁ c₂ (Fa.obj K)) ≫
+      inv (PFc (Lπ₂.obj (Fa.obj L)) (L1.obj (Fa.obj K))) ≫ BCs.inv.app (Fa.obj L) ▷ _ ≫ PPM) :
+    LHS = RHS := by
+  have hb₁ : inv (PFc (Lπ₂.obj (Fa.obj L)) (L1.obj (Fa.obj K))) ≫
+      ιπ.hom.app (Lπ₂.obj (Fa.obj L)) ▷ L1.obj (Fa.obj K) ≫ PF _ _ = ιπ.hom.app _ := by
+    rw [← hPF, IsIso.inv_hom_id_assoc]
+  have hb₂ : ιπ.hom.app (Lπ₂.obj (Fa.obj L)) =
+      BCs.inv.app (Fa.obj L) ≫ L1.map (ι1.hom.app (Fa.obj L)) ≫ BC.app (Fa.obj L) := by
+    rw [← hBC, Iso.inv_hom_id_app_assoc]
+  have hPF' : Gπ.map (Lπ₂.map (ιa.hom.app L)) ▷ L1.obj (Fa.obj K) ≫
+      _ ◁ L1.map (ιa.hom.app K) ≫ PF _ _ =
+      PF _ _ ≫ Gπ.map (Lπ₂.map (ιa.hom.app L) ▷ _ ≫ _ ◁ Lπ₁.map (L1.map (ιa.hom.app K))) := by
+    rw [hPFr, reassoc_of% (hPFl (Lπ₂.map (ιa.hom.app L))), ← Functor.map_comp]
+  have hσ : (β_ (Lπ₂.obj (Ga.obj L)) (Lπ₁.obj (Ga.obj K))).inv ≫ _ ◁ c₁ (Ga.obj K) ≫
+      _ ◁ c₂ (Ga.obj K) =
+      (Lπ₁.map (ιa.inv.app K) ▷ _ ≫ _ ◁ Lπ₂.map (ιa.inv.app L)) ≫
+        ((β_ (Lπ₂.obj (Fa.obj L)) (Lπ₁.obj (Fa.obj K))).inv ≫ _ ◁ c₁ (Fa.obj K) ≫
+          _ ◁ c₂ (Fa.obj K)) ≫
+        (Lπ₂.map (ιa.hom.app L) ▷ _ ≫ _ ◁ Lπ₁.map (L1.map (ιa.hom.app K))) := by
+    have hK : Lπ₁.map (ιa.inv.app K) ≫ (c₁ (Fa.obj K) ≫ c₂ (Fa.obj K)) ≫
+        Lπ₁.map (L1.map (ιa.hom.app K)) = c₁ (Ga.obj K) ≫ c₂ (Ga.obj K) := by
+      rw [hc, hc, ← Lπ₁.map_comp, ← Lπ₁.map_comp, ← ι.inv.naturality]
+      simp only [Functor.id_map, ← Category.assoc, Iso.inv_hom_id_app, Category.id_comp]
+    have hL : Lπ₂.map (ιa.inv.app L) ≫ Lπ₂.map (ιa.hom.app L) = 𝟙 _ := by
+      rw [← Lπ₂.map_comp, Iso.inv_hom_id_app, CategoryTheory.Functor.map_id]
+    symm
+    simp only [Category.assoc]
+    have n₁ := BraidedCategory.braiding_inv_naturality_right (Lπ₁.obj (Fa.obj K))
+      (Lπ₂.map (ιa.inv.app L))
+    have n₂ := BraidedCategory.braiding_inv_naturality_left (Lπ₁.map (ιa.inv.app K))
+      (Lπ₂.obj (Ga.obj L))
+    rw [reassoc_of% n₁, reassoc_of% n₂]
+    refine congrArg (_ ≫ ·) ?_
+    rw [← whisker_exchange_assoc, ← whisker_exchange_assoc, ← comp_whiskerRight_assoc, hL,
+      id_whiskerRight, Category.id_comp]
+    simp only [← MonoidalCategory.whiskerLeft_comp]
+    rw [← hK]
+    simp only [Category.assoc]
+  have hσinv : ((β_ (Lπ₂.obj (Ga.obj L)) (Lπ₁.obj (Ga.obj K))).inv ≫ _ ◁ c₁ (Ga.obj K) ≫
+      _ ◁ c₂ (Ga.obj K)) ≫ (_ ◁ c₂' (Ga.obj K) ≫ _ ◁ c₁' (Ga.obj K) ≫
+        (β_ (Lπ₂.obj (Ga.obj L)) (Lπ₁.obj (Ga.obj K))).hom) = 𝟙 _ := by
+    have e₂ : Lπ₂.obj (Ga.obj L) ◁ c₂ (Ga.obj K) ≫ Lπ₂.obj (Ga.obj L) ◁ c₂' (Ga.obj K) = 𝟙 _ := by
+      rw [← MonoidalCategory.whiskerLeft_comp, hc₂', MonoidalCategory.whiskerLeft_id]
+    have e₁ : Lπ₂.obj (Ga.obj L) ◁ c₁ (Ga.obj K) ≫ Lπ₂.obj (Ga.obj L) ◁ c₁' (Ga.obj K) = 𝟙 _ := by
+      rw [← MonoidalCategory.whiskerLeft_comp, hc₁, MonoidalCategory.whiskerLeft_id]
+    simp only [Category.assoc]
+    rw [reassoc_of% e₂, reassoc_of% e₁, Iso.inv_hom_id]
+  have hψ : L1.map (ιa.hom.app K) ≫ ι.hom.app (Ga.obj K) ≫ Ga.map (ιX.inv.app K) =
+      (ι.hom.app (Fa.obj K) ≫ Fa.map (ιX.inv.app K)) ≫ ιa.hom.app (L1X.obj K) := by
+    rw [reassoc_of% (ι.hom.naturality (ιa.hom.app K)), Category.assoc,
+      ιa.hom.naturality (ιX.inv.app K)]
+    rfl
+  exact eq_of_comp_forgetSupports ιπ.hom ιq ιh cq cg cp Rc KMS σ (hcomp Y) j swX t R hR
+    (Lπ₁.map (ιa.inv.app K) ▷ _ ≫ _ ◁ Lπ₂.map (ιa.inv.app L))
+    ((β_ (Lπ₂.obj (Fa.obj L)) (Lπ₁.obj (Fa.obj K))).inv ≫ _ ◁ c₁ (Fa.obj K) ≫
+      _ ◁ c₂ (Fa.obj K))
+    (inv (PFc (Lπ₂.obj (Fa.obj L)) (L1.obj (Fa.obj K)))) (BCs.inv.app (Fa.obj L)) PPM
+    (L1.map (Id₁.hom.app (Fa.obj L)) ≫ ι.hom.app (Fa.obj L))
+    (ι.hom.app (Fa.obj K) ≫ Fa.map (ιX.inv.app K)) hPPM (ιa.hom.app L)
+    (ιa.hom.app (L1X.obj K)) KM hΘ (PF _ _) hb₁ (L1.map (ι1.hom.app (Fa.obj L)))
+    (BC.app (Fa.obj L)) hb₂ (ε.app (Fa.obj L)) (hId _) (L1.map (G1.map (ιa.hom.app L)))
+    (BC.app (Ga.obj L)) (Lπ₂.map (ιa.hom.app L)) (BC.naturality (ιa.hom.app L)).symm
+    (ε.app (Ga.obj L)) (ε.naturality (ιa.hom.app L)) (L1.map (ιa.hom.app K)) (PF _ _)
+    (Lπ₂.map (ιa.hom.app L) ▷ _ ≫ _ ◁ Lπ₁.map (L1.map (ιa.hom.app K))) hPF'
+    ((β_ (Lπ₂.obj (Ga.obj L)) (Lπ₁.obj (Ga.obj K))).inv ≫ _ ◁ c₁ (Ga.obj K) ≫
+      _ ◁ c₂ (Ga.obj K)) hσ
+    (_ ◁ c₂' (Ga.obj K) ≫ _ ◁ c₁' (Ga.obj K) ≫
+      (β_ (Lπ₂.obj (Ga.obj L)) (Lπ₁.obj (Ga.obj K))).hom) hσinv
+    (ι.hom.app (Ga.obj K) ≫ Ga.map (ιX.inv.app K)) hψ
+    (by simp only [Category.assoc] at hstar ⊢; exact hstar)
+    LHS RHS hLHS hRHS
+
+omit [HasInvertibleExponent Λ (Spec (.of Ω))] in
 variable (a K L) in
 /-- **The Künneth map and the Künneth formula for compact supports**: the Künneth map
 `Ra_* K ⊠ Ra_* L ⟶ R(a × a)_*(K ⊠ L)`, pushed forward along `π₁ : s ×_s s ⟶ s` and read through
@@ -162,7 +662,99 @@ theorem map_kunnethMapOfSquares_comp_rightDerivedLowerShriekCompIso_eq :
       (rightDerivedLowerShriekBaseChangeNatIso Λ
         (IsPullback.of_hasPullback (𝟙 𝔰) (𝟙 𝔰)).flip).inv.app _ ▷ _ ≫
       pointProjectionMap a K L := by
-  sorry
+  refine eq_of_comp_forgetSupports' (Rι π₁) (Rι (prodMapStructure a))
+    (Rι (prodMapStructure a ≫ π₁)) (Rι a)
+    (rightDerivedLowerShriekCompIso Λ (prodMapStructure a) π₁)
+    (rightDerivedLowerShriekCongrIso Λ (f := prodMapStructure a ≫ π₁)
+      (f' := pullback.fst a a ≫ a) (pullback.lift_fst _ _ _))
+    (rightDerivedLowerShriekCompIso Λ (pullback.fst a a) a)
+    (rightDerivedLowerStarCompIsoOfComp (ModuleCat.{u + 1} Λ) (prodMapStructure a) π₁ _ rfl).hom
+    compIso_inv_app_comp_isoRightDerivedLowerStar_hom_app
+    (Lπ₁ := L((π₁)^*[ModuleCat.{u + 1} Λ])) (Lπ₁' := L((π₁ ≫ 𝟙 𝔰)^*[ModuleCat.{u + 1} Λ]))
+    (Lπ₂ := L((π₂)^*[ModuleCat.{u + 1} Λ]))
+    (leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) 𝔰)
+    (leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) X)
+    (Rι (𝟙 𝔰)) (rightDerivedLowerShriekIdIso (ModuleCat.{u + 1} Λ) 𝔰)
+    (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (𝟙 𝔰)).counit
+    map_rightDerivedLowerShriekIdIso_hom_app_comp
+    (rightDerivedLowerShriekBaseChangeNatIso Λ (IsPullback.of_hasPullback (𝟙 𝔰) (𝟙 𝔰)).flip)
+    (derivedBaseChangeMap (ModuleCat.{u + 1} Λ)
+      (IsPullback.of_hasPullback (𝟙 𝔰) (𝟙 𝔰)).flip.toCommSq)
+    rightDerivedLowerShriekBaseChangeNatIso_hom_app_comp
+    (fun E N ↦ ((projectionMap (ModuleCat.{u + 1} Λ) π₁).app E).app N)
+    (fun E N ↦ ((rightDerivedLowerStarProjectionMap (ModuleCat.{u + 1} Λ) π₁).app E).app N)
+    projectionMap_comp_isoRightDerivedLowerStar_hom_app
+    rightDerivedLowerStarProjectionMap_naturality_left
+    rightDerivedLowerStarProjectionMap_naturality_right
+    (fun N ↦ eqToHom (show (L((π₁)^*[ModuleCat.{u + 1} Λ])).obj N =
+      (L((π₁ ≫ 𝟙 𝔰)^*[ModuleCat.{u + 1} Λ])).obj N by rw [Category.comp_id]))
+    (fun N ↦ (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) π₁ (𝟙 𝔰)).hom.app N)
+    (fun N ↦ eqToHom (show (L((π₁ ≫ 𝟙 𝔰)^*[ModuleCat.{u + 1} Λ])).obj N =
+      (L((π₁)^*[ModuleCat.{u + 1} Λ])).obj N by rw [Category.comp_id]))
+    (fun N ↦ (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) π₁ (𝟙 𝔰)).inv.app N)
+    (fun N ↦ eqToHom_comp_leftDerivedUpperStarComp_id_hom_app π₁ N _)
+    (fun N ↦ by simp) (fun N ↦ Iso.hom_inv_id_app _ N) L K
+    (kunnethMapOfSquares (ModuleCat.{u + 1} Λ) (prodMapStructure a) (pullback.fst a a)
+      (pullback.snd a a) π₁ π₂ a a (pullback.lift_fst _ _ _) (pullback.lift_snd _ _ _) K L)
+    ((((derivedTensorBraiding _ (pullback a a)).app
+        ((L((pullback.snd a a)^*[ModuleCat.{u + 1} Λ])).obj L)).app
+        ((L((pullback.fst a a)^*[ModuleCat.{u + 1} Λ])).obj K)).inv ≫
+      ((derivedTensor _ (pullback a a)).obj
+        ((L((pullback.snd a a)^*[ModuleCat.{u + 1} Λ])).obj L)).map
+        (eqToHom (show (L((pullback.fst a a)^*[ModuleCat.{u + 1} Λ])).obj K =
+          (L((pullback.fst a a ≫ 𝟙 X)^*[ModuleCat.{u + 1} Λ])).obj K by rw [Category.comp_id])) ≫
+      ((derivedTensor _ (pullback a a)).obj
+        ((L((pullback.snd a a)^*[ModuleCat.{u + 1} Λ])).obj L)).map
+        ((leftDerivedUpperStarComp _ (pullback.fst a a) (𝟙 X)).hom.app K))
+    (inv (((projectionMap (ModuleCat.{u + 1} Λ) (pullback.fst a a)).app
+        ((L((pullback.snd a a)^*[ModuleCat.{u + 1} Λ])).obj L)).app
+        ((L((𝟙 X)^*[ModuleCat.{u + 1} Λ])).obj K)) ≫
+      (rightDerivedLowerShriekBaseChangeNatIso Λ
+        (IsPullback.of_hasPullback a a).flip).inv.app L ▷ (L((𝟙 X)^*[ModuleCat.{u + 1} Λ])).obj K)
+    (β_ ((L((a)^*[ModuleCat.{u + 1} Λ])).obj ((R(a)_![ModuleCat.{u + 1} Λ]).obj L))
+      ((L((𝟙 X)^*[ModuleCat.{u + 1} Λ])).obj K)).hom
+    (inv (((projectionMap (ModuleCat.{u + 1} Λ) a).app
+        ((L((𝟙 X)^*[ModuleCat.{u + 1} Λ])).obj K)).app ((R(a)_![ModuleCat.{u + 1} Λ]).obj L)) ≫
+      (β_ ((R(a)_![ModuleCat.{u + 1} Λ]).obj ((L((𝟙 X)^*[ModuleCat.{u + 1} Λ])).obj K))
+        ((R(a)_![ModuleCat.{u + 1} Λ]).obj L)).hom)
+    (properSupportedKunnethRoute Λ (IsPullback.of_hasPullback a a).flip (prodMapStructure a ≫ π₁)
+      (pullback.lift_fst _ _ _).symm L ((L((𝟙 X)^*[ModuleCat.{u + 1} Λ])).obj K))
+    ?_ (pointProjectionMap a K L) ?_
+    (kunnethMap (ModuleCat.{u + 1} Λ) (pullback.snd a a) (pullback.fst a a) a a
+      (prodMapStructure a ≫ π₁) (by simp) (by simp) L ((L((𝟙 X)^*[ModuleCat.{u + 1} Λ])).obj K))
+    ?_ ?_ _ _ ?_ ?_
+  · exact properSupportedKunnethRoute_prodMapStructure_hom' a K L
+  · transport_exact pointProjectionMap_comp_braiding_comp_inv_comp_braiding a K L
+  · transport_exact properSupportedKunnethRoute_prodMapStructure_inv_comp' a K L
+  · have h := map_kunnethMapOfSquares_comp_rightDerivedLowerStarCompIsoOfComp_eq a K L
+    simp only [derivedTensor_map_app, derivedTensor_obj_map, derivedTensorBraiding_app_app_hom_eq]
+      at h
+    exact h
+  · transport_rfl
+  · have e₂ : (R(π₁)_![ModuleCat.{u + 1} Λ]).map
+        ((((derivedTensorBraiding _ (pullback (𝟙 𝔰) (𝟙 𝔰))).app
+            ((L((π₂)^*[ModuleCat.{u + 1} Λ])).obj ((R(a)_![ModuleCat.{u + 1} Λ]).obj L))).app
+            ((L((π₁)^*[ModuleCat.{u + 1} Λ])).obj ((R(a)_![ModuleCat.{u + 1} Λ]).obj K))).inv ≫
+          ((derivedTensor _ (pullback (𝟙 𝔰) (𝟙 𝔰))).obj
+            ((L((π₂)^*[ModuleCat.{u + 1} Λ])).obj ((R(a)_![ModuleCat.{u + 1} Λ]).obj L))).map
+            (eqToHom (show
+                (L((π₁)^*[ModuleCat.{u + 1} Λ])).obj ((R(a)_![ModuleCat.{u + 1} Λ]).obj K) =
+              (L((π₁ ≫ 𝟙 𝔰)^*[ModuleCat.{u + 1} Λ])).obj ((R(a)_![ModuleCat.{u + 1} Λ]).obj K) by
+                rw [Category.comp_id])) ≫
+          ((derivedTensor _ (pullback (𝟙 𝔰) (𝟙 𝔰))).obj
+            ((L((π₂)^*[ModuleCat.{u + 1} Λ])).obj ((R(a)_![ModuleCat.{u + 1} Λ]).obj L))).map
+            ((leftDerivedUpperStarComp _ π₁ (𝟙 𝔰)).hom.app ((R(a)_![ModuleCat.{u + 1} Λ]).obj K))) =
+      (R(π₁)_![ModuleCat.{u + 1} Λ]).map
+        ((β_ ((L((π₂)^*[ModuleCat.{u + 1} Λ])).obj ((R(a)_![ModuleCat.{u + 1} Λ]).obj L))
+            ((L((π₁)^*[ModuleCat.{u + 1} Λ])).obj ((R(a)_![ModuleCat.{u + 1} Λ]).obj K))).inv ≫
+          _ ◁ eqToHom (show
+                (L((π₁)^*[ModuleCat.{u + 1} Λ])).obj ((R(a)_![ModuleCat.{u + 1} Λ]).obj K) =
+              (L((π₁ ≫ 𝟙 𝔰)^*[ModuleCat.{u + 1} Λ])).obj ((R(a)_![ModuleCat.{u + 1} Λ]).obj K) by
+                rw [Category.comp_id]) ≫
+          _ ◁ (leftDerivedUpperStarComp _ π₁ (𝟙 𝔰)).hom.app
+            ((R(a)_![ModuleCat.{u + 1} Λ]).obj K)) := by
+      rfl
+    rw [e₂]
 
 omit [HasInvertibleExponent Λ (Spec (.of Ω))] in
 /-- The counit of `Rf_! ⊣ Rf^!` at the unit, transported along `f = f'`. -/
@@ -466,7 +1058,8 @@ theorem map_whiskerLeft_lowerShriekDualizingComplexTrace_comp :
     ((L((π₂)^*[ModuleCat.{u + 1} Λ])).map
       (lowerShriekDualizingComplexTrace Λ a (𝟙 𝔰) (Category.comp_id a)))
     (derivedTensorBraidingIso _ _ _ _) (derivedTensorBraidingIso _ _ _ _)
-    (eqToHom (show (L((π₁)^*[ModuleCat.{u + 1} Λ])).obj ((R(a)_![ModuleCat.{u + 1} Λ]).obj K) =
+    (eqToHom (show
+                (L((π₁)^*[ModuleCat.{u + 1} Λ])).obj ((R(a)_![ModuleCat.{u + 1} Λ]).obj K) =
       (L((π₁ ≫ 𝟙 𝔰)^*[ModuleCat.{u + 1} Λ])).obj ((R(a)_![ModuleCat.{u + 1} Λ]).obj K) by
         rw [Category.comp_id]))
     ((leftDerivedUpperStarComp _ π₁ (𝟙 𝔰)).hom.app ((R(a)_![ModuleCat.{u + 1} Λ]).obj K))
@@ -585,7 +1178,8 @@ theorem kunnethMapOfSquares_comp_map_inv_comp_exceptionalPushforwardMap :
       ((derivedTensor _ (pullback (𝟙 𝔰) (𝟙 𝔰))).obj
           ((L((π₂)^*[ModuleCat.{u + 1} Λ])).obj
             ((R(a)_![ModuleCat.{u + 1} Λ]).obj (dualizingComplex Λ a)))).map
-        (eqToHom (show (L((π₁)^*[ModuleCat.{u + 1} Λ])).obj ((R(a)_![ModuleCat.{u + 1} Λ]).obj K) =
+        (eqToHom (show
+                (L((π₁)^*[ModuleCat.{u + 1} Λ])).obj ((R(a)_![ModuleCat.{u + 1} Λ]).obj K) =
           (L((π₁ ≫ 𝟙 𝔰)^*[ModuleCat.{u + 1} Λ])).obj ((R(a)_![ModuleCat.{u + 1} Λ]).obj K) by
             rw [Category.comp_id])) ≫
       ((derivedTensor _ (pullback (𝟙 𝔰) (𝟙 𝔰))).obj
@@ -605,7 +1199,8 @@ theorem kunnethMapOfSquares_comp_map_inv_comp_exceptionalPushforwardMap :
           ((L((π₁)^*[ModuleCat.{u + 1} Λ])).obj ((R(a)_![ModuleCat.{u + 1} Λ]).obj K))).inv ≫
       ((derivedTensor _ (pullback (𝟙 𝔰) (𝟙 𝔰))).obj
           ((L((π₂)^*[ModuleCat.{u + 1} Λ])).obj (dualizingComplex Λ (𝟙 𝔰)))).map
-        (eqToHom (show (L((π₁)^*[ModuleCat.{u + 1} Λ])).obj ((R(a)_![ModuleCat.{u + 1} Λ]).obj K) =
+        (eqToHom (show
+                (L((π₁)^*[ModuleCat.{u + 1} Λ])).obj ((R(a)_![ModuleCat.{u + 1} Λ]).obj K) =
           (L((π₁ ≫ 𝟙 𝔰)^*[ModuleCat.{u + 1} Λ])).obj ((R(a)_![ModuleCat.{u + 1} Λ]).obj K) by
             rw [Category.comp_id])) ≫
       ((derivedTensor _ (pullback (𝟙 𝔰) (𝟙 𝔰))).obj
