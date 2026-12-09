@@ -7,6 +7,7 @@ module
 
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KernelTransport
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.PullbackFstIsoTranspose
+public import WeilConjectures.CategoryTheory.Adjunction.KunnethAdjointPushforward
 
 /-!
 # The adjoint of the exceptional Künneth isomorphism, explicitly
@@ -26,33 +27,6 @@ universe u
 open CategoryTheory Limits MonoidalCategory Opposite
 
 open scoped CategoryTheory.Functor
-
-namespace CategoryTheory.Functor
-
-/-- Abstract form of the naturality of the adjoint of the exceptional Künneth isomorphism: for a
-functor `P`, bifunctors `TP`, `TX`, a natural transformation `βP : TP.flip ⟶ TP`, isomorphisms
-`PF N : TX (P A) N ≅ P (TP A (L₁ N))` natural in `N` and maps `lam N : TX U N ⟶ N` natural in `N`,
-the composite `P βP ≫ PF⁻¹ ≫ TX t N ≫ lam N` is natural in `N`. -/
-lemma map_braiding_comp_projection_naturality {CP CX : Type*}
-    [Category CP] [Category CX] (P : CP ⥤ CX) (L₁ : CX ⥤ CP) (TP : CP ⥤ CP ⥤ CP)
-    (TX : CX ⥤ CX ⥤ CX) (βP : TP.flip ⟶ TP) (A : CP)
-    (PF : ∀ N, (TX.obj (P.obj A)).obj N ≅ P.obj ((TP.obj A).obj (L₁.obj N)))
-    (hPF : ∀ {N N' : CX} (φ : N ⟶ N'),
-      P.map ((TP.obj A).map (L₁.map φ)) ≫ (PF N').inv = (PF N).inv ≫ (TX.obj (P.obj A)).map φ)
-    {U : CX} (t : P.obj A ⟶ U) (lam : ∀ N, (TX.obj U).obj N ⟶ N)
-    (hlam : ∀ {N N' : CX} (φ : N ⟶ N'), (TX.obj U).map φ ≫ lam N' = lam N ≫ φ)
-    {N N' : CX} (φ : N ⟶ N') :
-    P.map ((TP.map (L₁.map φ)).app A) ≫
-        (P.map ((βP.app A).app (L₁.obj N')) ≫ (PF N').inv ≫ (TX.map t).app N' ≫ lam N') =
-      (P.map ((βP.app A).app (L₁.obj N)) ≫ (PF N).inv ≫ (TX.map t).app N ≫ lam N) ≫ φ := by
-  have hβ : (TP.map (L₁.map φ)).app A ≫ (βP.app A).app (L₁.obj N') =
-      (βP.app A).app (L₁.obj N) ≫ (TP.obj A).map (L₁.map φ) :=
-    (βP.app A).naturality (L₁.map φ)
-  simp only [Category.assoc]
-  rw [← P.map_comp_assoc, hβ, P.map_comp_assoc, reassoc_of% (hPF φ),
-    NatTrans.naturality_assoc, hlam]
-
-end CategoryTheory.Functor
 
 namespace AlgebraicGeometry.Etale
 
