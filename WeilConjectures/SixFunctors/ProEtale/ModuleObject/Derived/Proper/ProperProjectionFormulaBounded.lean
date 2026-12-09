@@ -172,7 +172,7 @@ private theorem integral_model
   have hO (x : E) : x ∈ PadicAlgCl.integers ℓ E ↔ ‖x‖ ≤ 1 := by
     rw [PadicAlgCl.mem_integers_iff]
     change ‖x‖₊ ≤ 1 ↔ ‖x‖ ≤ 1
-    rw [← NNReal.coe_le_coe, NNReal.coe_one, coe_nnnorm]
+    rw [← NNReal.coe_le_coe, NNReal.coe_one, coe_nnNorm]
   exact unitBall_model ℓ E (PadicAlgCl.integers ℓ E).toSubring hO k p
 
 variable (ℓ : ℕ) [Fact ℓ.Prime]

@@ -277,7 +277,7 @@ private theorem X_pow_dvd_eulerFactor_sub_one (x : C.finitePoints) :
     X ^ p.degreeOver x.1 ∣ W.eulerFactor l ρ ι x - 1 := by
   have hP : (Polynomial.X : Polynomial ℂ) ∣ (W.localPolynomial l ρ x).map ι - 1 := by
     rw [Polynomial.X_dvd_iff, Polynomial.coeff_sub, Polynomial.coeff_zero_eq_eval_zero,
-      eval_zero_map_localPolynomial, Polynomial.coeff_one_zero, sub_self]
+      eval_zero_map_localPolynomial, AddMonoidAlgebra.coeff_one_zero, sub_self]
   obtain ⟨R, hR⟩ := hP
   have hQ : (Polynomial.X : Polynomial ℂ) ^ p.degreeOver x.1 ∣
       localPoly (W := W) (l := l) (ρ := ρ) (ι := ι) x - 1 :=
@@ -521,7 +521,7 @@ theorem ne_zero_of_hasEigenvalue_boundaryFrobenius
     simpa [boundaryFrobenius] using congrArg Subtype.val hvec.apply_eq_smul
   have : v = 0 := by
     have hv' : v = ρ (D.residueFrobenius s)⁻¹ (ρ (D.residueFrobenius s) v) := by
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
     rw [hv', h0, map_zero]
   exact hvec.2 (Subtype.ext this)
 

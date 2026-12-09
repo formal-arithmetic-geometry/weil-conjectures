@@ -186,7 +186,7 @@ theorem genericStalkEquiv_fundamentalRep
       rfl
   have hfl : (Bξ).weilMonodromyData.frobLift =
       (Bξ).frobLift := rfl
-  rw [hwB, map_mul, map_pow, Module.End.mul_apply, ← hfl, fundamentalRep_frobLift]
+  rw [hwB, map_mul, map_pow, mul_apply_eq_comp, ← hfl, fundamentalRep_frobLift]
   have hgeo := fundamentalRep_geometric M (Bξ).weilMonodromyData F hF
     ⟨(Bξ).geomHom g', (Bξ).geomHom_mem g'⟩
   rw [show ((Bξ).weilMonodromyData.geomEquiv.symm ⟨(Bξ).geomHom g', (Bξ).geomHom_mem g'⟩) = g' from
@@ -211,8 +211,8 @@ theorem genericStalkEquiv_fundamentalRep
   refine Eq.trans ?_ e'.symm
   rw [frobPowStalk_frobPathPow M (B := Bξ) F hF n]
   congr 1
-  simp only [Module.End.pow_apply]
-  erw [LinearEquiv.coe_toLinearMap, LinearEquiv.pow_apply]
+  simp only [pow_apply_eq_iterate]
+  erw [LinearEquiv.coe_toLinearMap, pow_apply_eq_iterate]
   rfl
 
 end AlgebraicGeometry.WeilGroup

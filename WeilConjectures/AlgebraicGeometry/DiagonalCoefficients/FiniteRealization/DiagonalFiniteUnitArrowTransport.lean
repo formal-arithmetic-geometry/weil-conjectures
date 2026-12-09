@@ -69,7 +69,7 @@ theorem FiniteRealization.unitIsoDerived_hom
     {A : Type (u + 1)} [CommRing A] {X : Scheme.{u}} (e : FiniteRealization R A X) :
     e.unitIsoDerived.hom = e.derivedUnit := by
   unfold FiniteRealization.unitIsoDerived FiniteRealization.derivedUnit
-  try unfold Functor.compIsoApp
+  unfold Functor.compIsoApp
   rfl
 
 /-- Finite realization transports the coefficient-unit arrow followed by any local arrow. -/

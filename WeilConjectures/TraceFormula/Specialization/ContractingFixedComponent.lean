@@ -125,7 +125,7 @@ lemma Scheme.Hom.apply_eq_of_specializes_of_pow_le {B C X : Scheme.{u}} [IsLocal
     exact Ideal.map_le_iff_le_comap.mpr fun a ha ↦ (mem_maximalIdeal _).mpr fun hu ↦
       ha (isUnit_of_map_unit _ _ hu)
   have hJn : J ^ n = ⊥ :=
-    Submodule.eq_bot_of_le_smul_of_le_jacobson_bot J (J ^ n) (IsNoetherian.noetherian _)
+    Submodule.eq_bot_of_le_smul_of_le_jacobson J (J ^ n) (IsNoetherian.noetherian _)
       (by rw [smul_eq_mul, ← pow_succ']; exact hJ)
       (hJm.trans (jacobson_eq_maximalIdeal ⊥ bot_ne_top).ge)
   obtain ⟨w, rfl⟩ : z ∈ Set.range (B.fromSpecStalk s) := by

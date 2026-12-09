@@ -167,7 +167,7 @@ private theorem transport_tower
   rw [← u2.map_comp, ← hY, u2.map_comp, u2.map_comp]
   rw [reassoc_of% hT, reassoc_of% hnT, reassoc_of% hnk.symm]
   rw [← tx.map_comp_assoc, ← tx.map_comp_assoc]
-  try simp only [Category.assoc]
+  simp only [Category.assoc]
   rw [hS]
   simp only [Functor.map_comp, Category.assoc]
   rw [hk, reassoc_of% hnb, reassoc_of% hX]

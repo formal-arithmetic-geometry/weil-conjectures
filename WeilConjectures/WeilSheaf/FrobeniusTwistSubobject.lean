@@ -687,7 +687,7 @@ theorem exists_isIrreducibleAdicLocalSystem_frobeniusTwist_iterate_eq
   have hle : C.map ((F.stalkAt t m ht).frobenius.toLinearMap ^ j) ≤ C :=
     Submodule.map_le_iff_le_comap.2 fun v hv ↦ hCΘ v hv
   have hinj : Function.Injective ((F.stalkAt t m ht).frobenius.toLinearMap ^ j) := by
-    rw [Module.End.coe_pow]
+    rw [FunLike.coe_pow_eq_iterate]
     exact (F.stalkAt t m ht).frobenius.injective.iterate j
   have hCeq : C.map ((F.stalkAt t m ht).frobenius.toLinearMap ^ j) = C :=
     Submodule.eq_of_le_of_finrank_eq hle

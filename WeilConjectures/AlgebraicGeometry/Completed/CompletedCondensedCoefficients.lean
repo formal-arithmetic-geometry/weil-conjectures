@@ -437,7 +437,7 @@ private noncomputable def localizationCoconeIsColimit :
       apply Subtype.ext
       have h' := congrArg (fun f : ULift.{u + 1} C(S.unop, E) ↦ f.down s) h
       change (x.down s : E) / (ℓ : E) ^ n = (y.down s : E) / (ℓ : E) ^ n at h'
-      exact (div_left_inj' (pow_ne_zero n (ell_ne_zero ℓ E))).mp h'
+      exact (div_left_inj₀ (pow_ne_zero n (ell_ne_zero ℓ E))).mp h'
     subst y
     exact ⟨n, 𝟙 n, rfl⟩
 

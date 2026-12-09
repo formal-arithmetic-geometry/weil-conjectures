@@ -684,7 +684,7 @@ theorem l2Weight_eq_of_isReal (ι : PadicAlgCl l →+* ℂ) {V : Scheme.{u}}
     simp [FrobeniusModule.coeff_zero_localPolynomial] at this
   have hroots : ∀ z : ℂ, ((T.compactlySupportedCohomology 2).localPolynomial.map ι).eval z = 0 →
       ‖z‖₊ ≤ R.toNNReal := fun z hz ↦ by
-    rw [← NNReal.coe_le_coe, coe_nnnorm, h2.norm_eq_of_eval_map_localPolynomial_eq_zero hz,
+    rw [← NNReal.coe_le_coe, coe_nnNorm, h2.norm_eq_of_eval_map_localPolynomial_eq_zero hz,
       Real.coe_toNNReal _ (by positivity)]
     exact le_of_eq (by congr 1; ring)
   have hLR : (T.lSeries ι).radius ≤ ENNReal.ofReal R :=

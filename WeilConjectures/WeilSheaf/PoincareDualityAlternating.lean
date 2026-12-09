@@ -49,7 +49,7 @@ theorem exists_traceCup_isAlt_pairing_of_odd (hd : Odd d) :
       (T.pairing d d (two_mul (d : ℤ)).symm).IsAlt := by
   obtain ⟨T, htr, -, hp⟩ := exists_traceCup_poincarePairing k₀ l X d
   exact ⟨T, htr, fun i j h ↦ (hp i j h).1,
-    T.isAlt_pairing ((Int.odd_coe_nat d).2 hd) (two_mul (d : ℤ)).symm⟩
+    T.isAlt_pairing ((Int.odd_natCast d).2 hd) (two_mul (d : ℤ)).symm⟩
 
 end WeilSheaf
 

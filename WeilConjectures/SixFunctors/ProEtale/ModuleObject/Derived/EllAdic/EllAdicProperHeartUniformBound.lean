@@ -110,7 +110,7 @@ private theorem unitBall_realization (ℓ : ℕ) [Fact ℓ.Prime]
   have hmem (x : E) : x ∈ O ↔ σ x ∈ PadicAlgCl.integers ℓ F := by
     rw [hO, PadicAlgCl.mem_integers_iff]
     change ‖x‖ ≤ 1 ↔ ‖σ x‖₊ ≤ 1
-    rw [← NNReal.coe_le_coe, NNReal.coe_one, coe_nnnorm]
+    rw [← NNReal.coe_le_coe, NNReal.coe_one, coe_nnNorm]
     rw [(AddMonoidHomClass.isometry_iff_norm σ).mp hiso x]
   let ei := σ.toRingEquiv.restrict O (PadicAlgCl.integers ℓ F) hmem
   have hi : Isometry ei := fun x y ↦ hiso x.val y.val
@@ -465,7 +465,7 @@ private theorem integral_bound (ℓ : ℕ) [Fact ℓ.Prime]
   have hO (x : E) : x ∈ PadicAlgCl.integers ℓ E ↔ ‖x‖ ≤ 1 := by
     rw [PadicAlgCl.mem_integers_iff]
     change ‖x‖₊ ≤ 1 ↔ ‖x‖ ≤ 1
-    rw [← NNReal.coe_le_coe, NNReal.coe_one, coe_nnnorm]
+    rw [← NNReal.coe_le_coe, NNReal.coe_one, coe_nnNorm]
   exact unitBall_bound ℓ E (PadicAlgCl.integers ℓ E).toSubring hO p
 
 /-- Proper direct image has a uniform upper bound on the Serre coproduct closure of

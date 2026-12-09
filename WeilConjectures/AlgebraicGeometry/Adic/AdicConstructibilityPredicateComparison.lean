@@ -271,7 +271,7 @@ private theorem integralCoefficientIso (ℓ : ℕ) [Fact ℓ.Prime]
       Padic.coefficientExtensionAbsoluteValue ℓ F y ≤ 1 at hm
     rw [hm, PadicAlgCl.mem_integers_iff]
     change ‖x‖ ≤ 1 ↔ ‖e x‖₊ ≤ 1
-    rw [← he, ← NNReal.coe_le_coe, NNReal.coe_one, coe_nnnorm]
+    rw [← he, ← NNReal.coe_le_coe, NNReal.coe_one, coe_nnNorm]
   let ei : A ≃+* PadicAlgCl.integers ℓ E :=
     { toFun := fun x ↦ ⟨e x, (hmem x).mp x.property⟩
       invFun := fun x ↦ ⟨e.symm x,

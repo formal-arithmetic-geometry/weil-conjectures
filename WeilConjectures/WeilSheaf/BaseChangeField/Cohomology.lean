@@ -143,7 +143,7 @@ theorem exists_linearEquiv_globalSections_of_iso_transport (H : WeilSheaf k₀ l
     _ = ((WeilCoefficients.toModuleCat l).map (H.obj.globalSectionsFrobeniusPow r)).hom
         (WeilCoefficients.linearEquivOfIso E x) := toModuleCat_map_comp_apply _ _ x
     _ = (H.globalSections.frobeniusEnd ^ r) (WeilCoefficients.linearEquivOfIso E x) := by
-      rw [globalSectionsFrobeniusPow_apply, Module.End.pow_apply]
+      rw [globalSectionsFrobeniusPow_apply, pow_apply_eq_iterate]
       rfl
 
 end WeilSheaf

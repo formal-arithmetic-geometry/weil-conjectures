@@ -1544,7 +1544,7 @@ private theorem integralModel_residue_discrete (ℓ : ℕ) [Fact ℓ.Prime]
       simpa only [dist_zero_right] using hx
     have hdiv : (x : E.1) / q ∈ PadicAlgCl.integers ℓ E.1 := by
       change ‖(x : E.1) / q‖₊ ≤ 1
-      rw [← NNReal.coe_le_coe, NNReal.coe_one, coe_nnnorm, norm_div]
+      rw [← NNReal.coe_le_coe, NNReal.coe_one, coe_nnNorm, norm_div]
       exact (div_le_one (norm_pos_iff.mpr hq)).2 hx'.le
     change x ∈ (Ideal.span {π}) ^ (n + 1)
     rw [Ideal.span_singleton_pow, Ideal.mem_span_singleton]

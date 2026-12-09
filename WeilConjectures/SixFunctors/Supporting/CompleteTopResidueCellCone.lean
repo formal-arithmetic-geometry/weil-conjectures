@@ -462,7 +462,7 @@ private theorem topCell_restriction_single_inverse
     Functor.whiskerLeft_app, Functor.associator_inv_app,
     Functor.whiskerRight_app, Category.comp_id, Category.id_comp,
     Category.assoc]
-  all_goals erw [Category.id_comp]
+  erw [Category.id_comp]
 
 private theorem topCell_comparison_normalized (r : ℕ) (b : ℤ) :
     (derivedScalarExtensionRestrictionAdjunction.{u, u} l E X 0).choose.unit.app _ ≫

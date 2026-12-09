@@ -305,10 +305,11 @@ theorem blowupRestriction_eq_zero_of_chartData {k : Type u} [Field k] [IsAlgClos
     fun j ↦ (Function.surjective_eval j).comp e.surjective
   have hmem : ∀ j, Pi.evalRingHom A j (ρ D.xx) ∈ maximalIdeal (A j) := by
     intro j
-    rw [← IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top, Ideal.mem_jacobson_bot]
+    rw [← IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top, Ideal.jacobson_bot,
+      Ring.mem_jacobson_iff]
     intro b
     obtain ⟨b', rfl⟩ := hevsurj j b
-    have hb := (Ideal.mem_jacobson_bot.1 D.mem_jacobson) b'
+    have hb := (Ring.mem_jacobson_iff.1 (by rw [← Ideal.jacobson_bot]; exact D.mem_jacobson)) b'
     rw [hρx]
     simpa using hb.map ((Pi.evalRingHom A j).comp e.toRingHom)
   let φj : ∀ j, D.Rx ⧸ Ideal.span {D.xx} →+* ResidueField (A j) := fun j ↦

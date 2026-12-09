@@ -208,7 +208,7 @@ lemma isClosed_range_toAlgEquiv :
       ⟨fun hy ↦ ?_, fun hy ↦ hy ⟨_, IntermediateField.mem_adjoin_simple_self _ _⟩⟩
     have : Subgroup.zpowers e ≤ (IntermediateField.adjoin (FractionRing (PowerSeries K))
         {traitGenericFieldMap k' K y}).fixingSubgroup := by
-      rw [← IntermediateField.le_iff_le, IntermediateField.adjoin_le_iff,
+      rw [← IntermediateField.le_fixedField_iff_le_fixingSubgroup, IntermediateField.adjoin_le_iff,
         Set.singleton_subset_iff, SetLike.mem_coe, IntermediateField.mem_fixedField_iff]
       intro f hf
       obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hf

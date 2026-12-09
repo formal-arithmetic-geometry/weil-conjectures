@@ -276,7 +276,7 @@ theorem frobenius_cohomology_zero_adicConstant
   have h1 : Module.finrank (PadicAlgCl l) ((adicConstant k₀ l X).cohomology 0).carrier = 1 :=
     finrank_cohomology_zero_adicConstant k₀ l X
   refine LinearEquiv.ext fun x ↦ ?_
-  obtain ⟨c, rfl⟩ := (finrank_eq_one_iff_of_nonzero' _ hne).1 h1 x
+  obtain ⟨c, rfl⟩ := (finrank_eq_one_iff_of_ne_zero' _ hne).1 h1 x
   rw [map_smul]
   exact congrArg (c • ·) hfix
 

@@ -221,7 +221,7 @@ private theorem quotientRestrictionIso_chain
     simp only [quotientRestrictionIso, quotientRestrictionHomChain, Adjunction.comp_homEquiv,
       Equiv.trans_apply, Equiv.symm_trans_apply, Iso.homCongr, Iso.symm_inv,
       Iso.refl_hom, Category.comp_id, ax, ay, j, j', h, Equiv.coe_fn_mk]
-  all_goals rfl
+  rfl
 
 private theorem quotientRestrictionIso_mate
     (r : rightDerivedLowerShriekOfCompactification (ModuleCat.{u + 1} D) c ⋙
