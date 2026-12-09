@@ -89,7 +89,7 @@ lemma not_isUnit_natCast_integers : ¬ IsUnit ((l : ℕ) : integers l E.1) := by
     rw [← map_mul, ← hu, Units.mul_inv, map_one]
   have hv : ‖algebraMap (integers l E.1) (PadicAlgCl l) (u⁻¹ : (integers l E.1)ˣ)‖ ≤ 1 := by
     have := ((u⁻¹ : (integers l E.1)ˣ) : integers l E.1).2
-    rw [mem_integers_iff, ← NNReal.coe_le_coe, coe_nnnorm] at this
+    rw [mem_integers_iff, ← NNReal.coe_le_coe, coe_nnNorm] at this
     exact this
   have hl : ‖algebraMap (integers l E.1) (PadicAlgCl l) (l : integers l E.1)‖ = (l : ℝ)⁻¹ := by
     rw [map_natCast, ← map_natCast (algebraMap ℚ_[l] (PadicAlgCl l)), PadicAlgCl.norm_extends,
@@ -132,7 +132,7 @@ lemma surjective_integersPadicIntHom_bot :
   intro r
   obtain ⟨q, hq⟩ := IntermediateField.mem_bot.1 (r : (⊥ : IntermediateField ℚ_[l] (PadicAlgCl l))).2
   have hr := r.2
-  rw [mem_integers_iff, ← NNReal.coe_le_coe, coe_nnnorm] at hr
+  rw [mem_integers_iff, ← NNReal.coe_le_coe, coe_nnNorm] at hr
   have hq1 : ‖q‖ ≤ 1 := by
     rw [← PadicAlgCl.norm_extends]
     exact hq ▸ hr

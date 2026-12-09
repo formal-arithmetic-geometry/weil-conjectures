@@ -119,7 +119,8 @@ theorem Scheme.Hom.isConnected_inter_preimage_zeroLocus {A : Type u} [CommRing A
     (I : Ideal A) [HenselianRing A I] {Y : Scheme.{u}} (p : Y ⟶ Spec (.of A)) [IsProper p]
     {C : Set Y} (hC : IsClosed C) (hC' : IsIrreducible C) :
     IsConnected (C ∩ p ⁻¹' PrimeSpectrum.zeroLocus (I : Set A)) := by
-  have hne := p.nonempty_inter_preimage_zeroLocus I HenselianRing.jac hC hC'.nonempty
+  have hne := p.nonempty_inter_preimage_zeroLocus I
+    (Ideal.jacobson_bot (R := A) ▸ HenselianRing.jac) hC hC'.nonempty
   -- The reduced induced closed subscheme on `C`.
   let J := Scheme.IdealSheafData.vanishingIdeal (X := Y) ⟨C, hC⟩
   let Z := J.subscheme
@@ -166,8 +167,9 @@ theorem Scheme.Hom.isConnected_inter_preimage_zeroLocus {A : Type u} [CommRing A
   have : HenselianRing B IB := henselianRing_of_isIntegral A I B
   have hIB : IB ≠ ⊤ := by
     intro h
-    have hj : Ideal.jacobson (⊥ : Ideal B) = ⊤ :=
-      top_le_iff.mp (h ▸ HenselianRing.jac (R := B) (I := IB))
+    have hj : Ideal.jacobson (⊥ : Ideal B) = ⊤ := by
+      rw [Ideal.jacobson_bot]
+      exact top_le_iff.mp (h ▸ HenselianRing.jac (R := B) (I := IB))
     exact bot_ne_top (Ideal.jacobson_eq_top_iff.mp hj)
   have : Nontrivial (B ⧸ IB) := Ideal.Quotient.nontrivial_iff.mpr hIB
   have : ConnectedSpace (PrimeSpectrum (B ⧸ IB)) := by
