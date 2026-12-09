@@ -8,9 +8,12 @@ module
 public import WeilConjectures.SixFunctors.Etale.Derived.DualBaseChangeTrace
 public import WeilConjectures.SixFunctors.Etale.Derived.Identity
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.PullbackFstIsoCounit
+public import WeilConjectures.SixFunctors.Etale.Derived.ProjectionFormula.Unit
+public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.IdUnit
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KunnethVerdierPushforward
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.LowerShriekTrace
 import WeilConjectures.Tactic.ExactModProofs
+import WeilConjectures.Tactic.HEqCongr
 import WeilConjectures.Tactic.TransportExact
 
 /-!
@@ -41,6 +44,13 @@ variable {X : Scheme.{u}} {a : X ⟶ Spec (.of Ω)} [IsProper a]
 variable [HasInvertibleExponent Λ (Spec (.of Ω))]
 
 attribute [local instance] _root_.DerivedCategory.braidedCategory'
+
+-- The generic lemmas on the projection map build the monoidal structure of `D(X_ét, Λ)` from the
+-- symmetric structure of `ModuleCat Λ`; elaborating with the same instances keeps the kernel from
+-- unfolding the derived functors to compare defeq instances.
+attribute [local instance 10000] SymmetricCategory.toBraidedCategory
+attribute [local instance 20000] AlgebraicGeometry.Etale.sheafBraidedCategory
+attribute [local instance 20000] AlgebraicGeometry.Etale.hasFunctorialFlatResolution_sheaf
 
 set_option hygiene false in
 local notation "𝔰" => Spec (CommRingCat.of Ω)
@@ -111,6 +121,136 @@ theorem map_kunnethMapOfSquares_comp_rightDerivedLowerShriekCompIso_eq :
       pointProjectionMap a K L := by
   sorry
 
+omit [HasInvertibleExponent Λ (Spec (.of Ω))] in
+/-- The counit of `Rf_! ⊣ Rf^!` at the unit, transported along `f = f'`. -/
+private lemma map_eqToHom_comp_congrIso_inv_app_comp_counit {Y Z : Scheme.{u}} {f f' : Y ⟶ Z}
+    [HasCompactification f] [HasCompactification f'] (h : f = f') :
+    (R(f')_![ModuleCat.{u + 1} Λ]).map (eqToHom (dualizingComplex_eq_of_eq Λ h.symm)) ≫
+      (rightDerivedLowerShriekCongrIso Λ h).inv.app (dualizingComplex Λ f) ≫
+      (rightDerivedUpperShriekAdjunction Λ f).counit.app (𝟙_ _) =
+    (rightDerivedUpperShriekAdjunction Λ f').counit.app (𝟙_ _) := by
+  subst h
+  simp [rightDerivedLowerShriekCongrIso]
+
+omit [Finite Λ] [HasInvertibleExponent Λ (Spec (.of Ω))] in
+/-- The comparison of right adjoints of `F ≅ A ⋙ B`, followed by the counit of the composite
+adjunction, is the counit of `F` read through the isomorphism. -/
+private lemma map_map_rightAdjointUniq_hom_app_comp_counit {𝒞 𝒟 ℰ : Type*} [Category* 𝒞]
+    [Category* 𝒟] [Category* ℰ] {F : 𝒞 ⥤ ℰ} {H : ℰ ⥤ 𝒞} (adj : F ⊣ H) {A : 𝒞 ⥤ 𝒟}
+    {B : 𝒟 ⥤ ℰ} {HA : 𝒟 ⥤ 𝒞} {HB : ℰ ⥤ 𝒟} (adjA : A ⊣ HA) (adjB : B ⊣ HB) (c : F ≅ A ⋙ B)
+    (x : ℰ) :
+    B.map (A.map (((adj.ofNatIsoLeft c).rightAdjointUniq (adjA.comp adjB)).hom.app x)) ≫
+      B.map (adjA.counit.app (HB.obj x)) ≫ adjB.counit.app x =
+    c.inv.app (H.obj x) ≫ adj.counit.app x := by
+  have h := Adjunction.rightAdjointUniq_hom_app_counit (adj.ofNatIsoLeft c) (adjA.comp adjB) x
+  rw [Adjunction.comp_counit_app] at h
+  exact h
+
+omit [HasInvertibleExponent Λ (Spec (.of Ω))] in
+variable (a) in
+/-- The trace of `a` into `ω_s`, followed by the counit of `R𝟙_! ⊣ R𝟙^!`, is the counit of
+`Ra_! ⊣ Ra^!` read through `R𝟙_! ≅ 𝟭`. -/
+theorem map_lowerShriekDualizingComplexTrace_comp_counit :
+    (R(𝟙 𝔰)_![ModuleCat.{u + 1} Λ]).map
+        (lowerShriekDualizingComplexTrace Λ a (𝟙 𝔰) (Category.comp_id a)) ≫
+      (rightDerivedUpperShriekAdjunction Λ (𝟙 𝔰)).counit.app (𝟙_ _) =
+    (rightDerivedLowerShriekIdIso (ModuleCat.{u + 1} Λ) 𝔰).hom.app
+        ((R(a)_![ModuleCat.{u + 1} Λ]).obj (dualizingComplex Λ a)) ≫
+      (rightDerivedUpperShriekAdjunction Λ a).counit.app (𝟙_ _) := by
+  have h₁' : (R(𝟙 𝔰)_![ModuleCat.{u + 1} Λ]).map ((R(a)_![ModuleCat.{u + 1} Λ]).map
+        ((((rightDerivedUpperShriekAdjunction Λ (a ≫ 𝟙 𝔰)).ofNatIsoLeft
+          (rightDerivedLowerShriekCompIso Λ a (𝟙 𝔰))).rightAdjointUniq
+          ((rightDerivedUpperShriekAdjunction Λ a).comp
+            (rightDerivedUpperShriekAdjunction Λ (𝟙 𝔰)))).hom.app (𝟙_ _))) ≫
+      (R(𝟙 𝔰)_![ModuleCat.{u + 1} Λ]).map
+        ((rightDerivedUpperShriekAdjunction Λ a).counit.app (dualizingComplex Λ (𝟙 𝔰))) ≫
+      (rightDerivedUpperShriekAdjunction Λ (𝟙 𝔰)).counit.app (𝟙_ _) =
+      (rightDerivedLowerShriekCompIso Λ a (𝟙 𝔰)).inv.app (dualizingComplex Λ (a ≫ 𝟙 𝔰)) ≫
+        (rightDerivedUpperShriekAdjunction Λ (a ≫ 𝟙 𝔰)).counit.app (𝟙_ _) :=
+    by
+      transport_exact map_map_rightAdjointUniq_hom_app_comp_counit
+        (rightDerivedUpperShriekAdjunction Λ (a ≫ 𝟙 𝔰)) (rightDerivedUpperShriekAdjunction Λ a)
+        (rightDerivedUpperShriekAdjunction Λ (𝟙 𝔰)) (rightDerivedLowerShriekCompIso Λ a (𝟙 𝔰))
+        (𝟙_ (DerivedCategory (Sheaf (Spec (.of Ω)).smallEtaleTopology (ModuleCat.{u + 1} Λ))))
+  have h₂ : (rightDerivedLowerShriekCompIso Λ a (𝟙 𝔰)).inv.app (dualizingComplex Λ (a ≫ 𝟙 𝔰)) =
+      (rightDerivedLowerShriekIdIso (ModuleCat.{u + 1} Λ) 𝔰).hom.app
+        ((R(a)_![ModuleCat.{u + 1} Λ]).obj (dualizingComplex Λ (a ≫ 𝟙 𝔰))) ≫
+      (rightDerivedLowerShriekCongrIso Λ (Category.comp_id a)).inv.app
+        (dualizingComplex Λ (a ≫ 𝟙 𝔰)) := by
+    rw [← cancel_epi ((rightDerivedLowerShriekCompIso Λ a (𝟙 𝔰)).hom.app _),
+      Iso.hom_inv_id_app, reassoc_of% (rightDerivedLowerShriekCompIso_id_right_hom_app Λ a _),
+      Iso.hom_inv_id_app]
+  have h₃ := (rightDerivedLowerShriekIdIso (ModuleCat.{u + 1} Λ) 𝔰).hom.naturality
+    ((R(a)_![ModuleCat.{u + 1} Λ]).map
+      (eqToHom (dualizingComplex_eq_of_eq Λ (Category.comp_id a).symm)))
+  simp only [lowerShriekDualizingComplexTrace, rightDerivedUpperShriekDualizingComplexIso,
+    Functor.map_comp, Category.assoc, Iso.app_inv, Iso.symm_inv]
+  rw [h₁', h₂, Category.assoc, reassoc_of% h₃]
+  congr 1
+  exact map_eqToHom_comp_congrIso_inv_app_comp_counit (Category.comp_id a)
+
+omit [Finite Λ] [HasInvertibleExponent Λ (Spec (.of Ω))] in
+/-- Moving an equation `r ≫ ε = t ≫ e` through a functor isomorphic to the identity. -/
+private lemma map_comp_hom_app_comp_eq {𝒞 : Type*} [Category* 𝒞] (F : 𝒞 ⥤ 𝒞) (idF : F ≅ 𝟭 𝒞)
+    {B Bx T₀ U : 𝒞} (r : Bx ⟶ B) (ε : B ⟶ U) (t : Bx ⟶ T₀) (e : T₀ ⟶ U)
+    (h : r ≫ ε = t ≫ e) :
+    (F.map r ≫ idF.hom.app B) ≫ ε = (F.map t ≫ F.map e) ≫ idF.hom.app U := by
+  have n₁ := idF.hom.naturality r
+  have n₂ := idF.hom.naturality (t ≫ e)
+  simp only [Functor.id_map, Functor.map_comp, Category.assoc] at n₁ n₂ ⊢
+  rw [reassoc_of% n₁, n₂, h]
+
+omit [HasInvertibleExponent Λ (Spec (.of Ω))] in
+variable (a) in
+/-- The counit of `Ra_! ⊣ Ra^!` read through `L𝟙^* R𝟙_! ≅ 𝟭` is the trace of `a` followed by the
+counit of `R𝟙_! ⊣ R𝟙^!`, read through `L𝟙^* Λ ≅ Λ`. -/
+theorem map_rightDerivedLowerShriekIdIso_comp_counit :
+    ((L((𝟙 𝔰)^*[ModuleCat.{u + 1} Λ])).map
+        ((rightDerivedLowerShriekIdIso (ModuleCat.{u + 1} Λ) 𝔰).hom.app
+          ((R(a)_![ModuleCat.{u + 1} Λ]).obj (dualizingComplex Λ a))) ≫
+      (leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) 𝔰).hom.app
+        ((R(a)_![ModuleCat.{u + 1} Λ]).obj (dualizingComplex Λ a))) ≫
+      (rightDerivedUpperShriekAdjunction Λ a).counit.app (𝟙_ _) =
+    ((L((𝟙 𝔰)^*[ModuleCat.{u + 1} Λ])).map ((R(𝟙 𝔰)_![ModuleCat.{u + 1} Λ]).map
+        (lowerShriekDualizingComplexTrace Λ a (𝟙 𝔰) (Category.comp_id a))) ≫
+      (L((𝟙 𝔰)^*[ModuleCat.{u + 1} Λ])).map
+        ((rightDerivedUpperShriekAdjunction Λ (𝟙 𝔰)).counit.app (𝟙_ _))) ≫
+      (leftDerivedUpperStarUnitIso (ModuleCat.{u + 1} Λ) (𝟙 𝔰)).hom := by
+  rw [leftDerivedUpperStarUnitIso_id_hom]
+  exact map_comp_hom_app_comp_eq _ (leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) 𝔰) _ _ _ _
+    (map_lowerShriekDualizingComplexTrace_comp_counit a).symm
+
+omit [Finite Λ] [HasInvertibleExponent Λ (Spec (.of Ω))] in
+/-- The trace step over abstract braided categories: the projection map followed by the counit is
+the counit followed by the unitors, by the naturality and the right unitality of the projection
+map. -/
+private lemma whiskerRight_comp_projectionMap_comp_map_eq {𝒞 𝒳 : Type*} [Category* 𝒞]
+    [Category* 𝒳] [MonoidalCategory 𝒞] [MonoidalCategory 𝒳] [BraidedCategory 𝒞]
+    [BraidedCategory 𝒳] {Ra : 𝒳 ⥤ 𝒞} {Fa : 𝒞 ⥤ 𝒳}
+    (π : ∀ (K : 𝒳) (N : 𝒞), Ra.obj K ⊗ N ⟶ Ra.obj (K ⊗ Fa.obj N))
+    {K J : 𝒳} {B P Q T : 𝒞} (p : P ⟶ B) (q : Q ⟶ Ra.obj K) (j : K ⟶ J) (j' : J ⟶ K)
+    (ε : B ⟶ 𝟙_ 𝒞) (unitA : Fa.obj (𝟙_ 𝒞) ≅ 𝟙_ 𝒳) (w : P ⟶ T) (v : T ⟶ 𝟙_ 𝒞)
+    (hj : j ≫ j' = 𝟙 K) (hw : p ≫ ε = w ≫ v)
+    (hπ : Ra.obj K ◁ ε ≫ π K (𝟙_ 𝒞) = π K B ≫ Ra.map (K ◁ Fa.map ε))
+    (hunit : π K (𝟙_ 𝒞) ≫ Ra.map (K ◁ unitA.hom ≫ (ρ_ K).hom) = (ρ_ (Ra.obj K)).hom)
+    (L₀ : P ⊗ Q ⟶ Ra.obj (Fa.obj B ⊗ J)) (M₀ : Ra.obj (Fa.obj B ⊗ J) ⟶ Ra.obj K)
+    (R₀ : P ⊗ Q ⟶ Ra.obj K)
+    (hL : L₀ = p ▷ Q ≫ B ◁ q ≫ (β_ B (Ra.obj K)).hom ≫ π K B ≫
+        Ra.map ((β_ K (Fa.obj B)).hom ≫ Fa.obj B ◁ j))
+    (hM : M₀ = Ra.map (Fa.map ε ▷ J ≫ unitA.hom ▷ J ≫ (λ_ J).hom ≫ j'))
+    (hR : R₀ = w ▷ Q ≫ v ▷ Q ≫ (λ_ Q).hom ≫ q) :
+    L₀ ≫ M₀ = R₀ := by
+  subst hL hM hR
+  have inner : (β_ K (Fa.obj B)).hom ≫ Fa.obj B ◁ j ≫ Fa.map ε ▷ J ≫ unitA.hom ▷ J ≫
+      (λ_ J).hom ≫ j' = K ◁ Fa.map ε ≫ K ◁ unitA.hom ≫ (ρ_ K).hom := by
+    rw [whisker_exchange_assoc, whisker_exchange_assoc, leftUnitor_naturality_assoc, hj,
+      Category.comp_id, ← BraidedCategory.braiding_naturality_right_assoc,
+      ← BraidedCategory.braiding_naturality_right_assoc, braiding_leftUnitor]
+  simp only [Category.assoc, ← Ra.map_comp]
+  rw [inner, Ra.map_comp, ← reassoc_of% hπ, hunit, ← comp_whiskerRight_assoc, ← hw,
+    comp_whiskerRight, Category.assoc, ← BraidedCategory.braiding_naturality_left_assoc,
+    braiding_rightUnitor, whisker_exchange_assoc, leftUnitor_naturality]
+
 variable (a K) in
 /-- **The trace and the Künneth formula for compact supports of the point**: the comparison
 `AlgebraicGeometry.Etale.CohomologicalCorrespondence.pointProjectionMap` at `(K, ω_X)`, followed
@@ -131,7 +271,48 @@ theorem pointProjectionMap_comp_map_counit :
       ((derivedTensor _ 𝔰).map (leftDerivedUpperStarUnitIso _ (𝟙 𝔰)).hom).app _ ≫
       (derivedTensorLeftUnitor _ _ _).hom ≫
       (leftDerivedUpperStarId _ 𝔰).hom.app ((R(a)_![ModuleCat.{u + 1} Λ]).obj K) := by
-  sorry
+  have hπ : (R(a)_![ModuleCat.{u + 1} Λ]).obj K ◁
+        (rightDerivedUpperShriekAdjunction Λ a).counit.app (𝟙_ _) ≫
+        ((projectionMap (ModuleCat.{u + 1} Λ) a).app K).app (𝟙_ _) =
+      ((projectionMap (ModuleCat.{u + 1} Λ) a).app K).app _ ≫ (R(a)_![ModuleCat.{u + 1} Λ]).map
+        (K ◁ (L((a)^*[ModuleCat.{u + 1} Λ])).map
+          ((rightDerivedUpperShriekAdjunction Λ a).counit.app (𝟙_ _))) := by
+    transport_exact projectionMap_app_app_naturality_right a K
+      ((rightDerivedUpperShriekAdjunction Λ a).counit.app (𝟙_ _))
+  refine whiskerRight_comp_projectionMap_comp_map_eq
+    (Ra := R(a)_![ModuleCat.{u + 1} Λ]) (Fa := L((a)^*[ModuleCat.{u + 1} Λ])) (K := K)
+    (J := (L((𝟙 X)^*[ModuleCat.{u + 1} Λ])).obj K)
+    (B := (R(a)_![ModuleCat.{u + 1} Λ]).obj (dualizingComplex Λ a))
+    (P := (L((𝟙 𝔰)^*[ModuleCat.{u + 1} Λ])).obj ((R(𝟙 𝔰)_![ModuleCat.{u + 1} Λ]).obj
+      ((R(a)_![ModuleCat.{u + 1} Λ]).obj (dualizingComplex Λ a))))
+    (Q := (L((𝟙 𝔰)^*[ModuleCat.{u + 1} Λ])).obj ((R(a)_![ModuleCat.{u + 1} Λ]).obj K))
+    (T := (L((𝟙 𝔰)^*[ModuleCat.{u + 1} Λ])).obj (𝟙_ _))
+    (fun K N ↦ ((projectionMap (ModuleCat.{u + 1} Λ) a).app K).app N)
+    ((L((𝟙 𝔰)^*[ModuleCat.{u + 1} Λ])).map
+        ((rightDerivedLowerShriekIdIso (ModuleCat.{u + 1} Λ) 𝔰).hom.app
+          ((R(a)_![ModuleCat.{u + 1} Λ]).obj (dualizingComplex Λ a))) ≫
+      (leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) 𝔰).hom.app
+        ((R(a)_![ModuleCat.{u + 1} Λ]).obj (dualizingComplex Λ a)))
+    ((leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) 𝔰).hom.app
+      ((R(a)_![ModuleCat.{u + 1} Λ]).obj K))
+    ((leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) X).inv.app K)
+    ((leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) X).hom.app K)
+    ((rightDerivedUpperShriekAdjunction Λ a).counit.app (𝟙_ _))
+    (leftDerivedUpperStarUnitIso (ModuleCat.{u + 1} Λ) a)
+    ((L((𝟙 𝔰)^*[ModuleCat.{u + 1} Λ])).map ((R(𝟙 𝔰)_![ModuleCat.{u + 1} Λ]).map
+        (lowerShriekDualizingComplexTrace Λ a (𝟙 𝔰) (Category.comp_id a))) ≫
+      (L((𝟙 𝔰)^*[ModuleCat.{u + 1} Λ])).map
+        ((rightDerivedUpperShriekAdjunction Λ (𝟙 𝔰)).counit.app (𝟙_ _)))
+    (leftDerivedUpperStarUnitIso (ModuleCat.{u + 1} Λ) (𝟙 𝔰)).hom
+    ((leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) X).inv_hom_id_app K)
+    (map_rightDerivedLowerShriekIdIso_comp_counit a)
+    ?_ (projectionMap_rightUnitality (ModuleCat.{u + 1} Λ) a K)
+    _ _ _ ?_ ?_ ?_
+  · transport_exact hπ
+  · unfold pointProjectionMap
+    heq_congr
+  · heq_congr
+  · heq_congr
 
 omit [Finite Λ] [HasInvertibleExponent Λ (Spec (.of Ω))] in
 /-- The transpose of a morphism followed by the transpose of a composite along an adjunction, moved

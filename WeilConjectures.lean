@@ -21850,6 +21850,7 @@ public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.CompUn
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.Comparison
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.Derived
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.IdComonoidal
+public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.IdUnit
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.KFlat
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.Pairing
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.Shift
