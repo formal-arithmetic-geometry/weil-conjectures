@@ -290,6 +290,53 @@ theorem exists_traceCounit_projectiveLine (k : Type u) [Field k] [NeZero (l : k)
               (adj.counit.app ⟨_, hKn⟩).hom := by
   sorry
 
+/-- Level `n` compact support for the projective line is left adjoint to the level `n` twisted
+pullback on constructible complexes of finite Tor dimension. -/
+theorem nonempty_levelAdjunction_projectiveLine (k : Type u) [Field k] [NeZero (l : k)]
+    (b : SpTowerShriek.Base l E) [S.Over (Spec (.of k))] [IsSeparated (S ↘ Spec (.of k))]
+    [LocallyOfFiniteType (S ↘ Spec (.of k))] [QuasiCompact (S ↘ Spec (.of k))]
+    (hP : IsUnit (l : Γ(ℙ(Option (ULift.{u} (Fin 1)); S), ⊤)))
+    (c : Chern l E ℙ(Option (ULift.{u} (Fin 1)); S)) (hc : c.Normalized l E) (n : ℕ) :
+    Nonempty (projectiveLineLevelSupport l E S k b n ⊣
+      levelTwistedPullbackCtf l E (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) hP c n) := by
+  sorry
+
+/-- The diagonal unit `η : M ⟶ G (Rq_{*,•} M)` of the projective line on constructible towers,
+relative to given level `n` adjunctions `adj n` between compact support and the twisted
+pullback: at every level `n` there is an automorphism `α` of level `n` compact support such
+that the level `n` of `η_M` is the unit of `adj n` followed by `G_n α`. -/
+theorem exists_diagonalUnit_levelAutomorphism_projectiveLine (k : Type u) [Field k]
+    [NeZero (l : k)] (b : SpTowerShriek.Base l E) (o : SpTowerShriek.Operations l E b)
+    (q : Coordinates l E b) [S.Over (Spec (.of k))] [IsSeparated (S ↘ Spec (.of k))]
+    [LocallyOfFiniteType (S ↘ Spec (.of k))] [QuasiCompact (S ↘ Spec (.of k))]
+    (hP : IsUnit (l : Γ(ℙ(Option (ULift.{u} (Fin 1)); S), ⊤)))
+    (c : Chern l E ℙ(Option (ULift.{u} (Fin 1)); S)) (hc : c.Normalized l E)
+    (t : Twisting l E c)
+    (adj : ∀ n : ℕ, projectiveLineLevelSupport l E S k b n ⊣
+      levelTwistedPullbackCtf l E (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) hP c n) :
+    ∃ η : inclusion l E b q ℙ(Option (ULift.{u} (Fin 1)); S) ⟶
+        inclusion l E b q ℙ(Option (ULift.{u} (Fin 1)); S) ⋙
+          F l E b o q (projectiveLineCompactification S) ⋙
+            twistedPullback l E b o q (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) t,
+      ∀ n : ℕ, ∃ α : projectiveLineLevelSupport l E S k b n ≅
+          projectiveLineLevelSupport l E S k b n,
+        ∀ (M : spDerivedCoefficientTowers l E ℙ(Option (ULift.{u} (Fin 1)); S)
+            (q.abelian ℙ(Option (ULift.{u} (Fin 1)); S)))
+          (hM : spConstructibleTorTowers l E ℙ(Option (ULift.{u} (Fin 1)); S)
+            (q.abelian ℙ(Option (ULift.{u} (Fin 1)); S)) M),
+          (spDerivedCoefficientEvaluation l E ℙ(Option (ULift.{u} (Fin 1)); S)
+              (q.abelian ℙ(Option (ULift.{u} (Fin 1)); S)) n).map (η.app ⟨M, hM⟩) ≫
+            (twistedPullbackEvaluationIso l E b o q
+              (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) hP t n).hom.app
+                ((F l E b o q (projectiveLineCompactification S)).obj M) ≫
+            (levelTwistedPullback l E (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) hP c n).map
+              ((compactSupportEvaluationIso l E b o q (projectiveLineCompactification S) n).hom.app
+                M) =
+          ((adj n).unit.app ⟨_, hM.1 n⟩).hom ≫
+            ((levelTwistedPullbackCtf l E (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) hP c n).map
+              (α.hom.app ⟨_, hM.1 n⟩)).hom := by
+  sorry
+
 /-- The diagonal unit `η : M ⟶ G (Rq_{*,•} M)` of the projective line on constructible towers:
 at every level `n`, the level `n` of `η_M` is the unit of an adjunction between level `n`
 compact support and the level `n` twisted pullback. -/
@@ -319,7 +366,14 @@ theorem exists_diagonalUnit_projectiveLine (k : Type u) [Field k] [NeZero (l : k
               ((compactSupportEvaluationIso l E b o q (projectiveLineCompactification S) n).hom.app
                 M) =
           (adj.unit.app ⟨_, hM.1 n⟩).hom := by
-  sorry
+  obtain ⟨η, hη⟩ := exists_diagonalUnit_levelAutomorphism_projectiveLine l E S k b o q hP c hc t
+    fun n ↦ (nonempty_levelAdjunction_projectiveLine l E S k b hP c hc n).some
+  refine ⟨η, fun n ↦ ?_⟩
+  obtain ⟨α, hα⟩ := hη n
+  refine ⟨(nonempty_levelAdjunction_projectiveLine l E S k b hP c hc n).some.ofNatIsoLeft α,
+    fun M hM ↦ ?_⟩
+  rw [hα M hM]
+  rfl
 
 end ProjectiveLine
 
