@@ -7,6 +7,7 @@ module
 
 public import Mathlib.CategoryTheory.Adjunction.Mates
 public import Mathlib.CategoryTheory.Monoidal.Braided.Basic
+public import WeilConjectures.CategoryTheory.Adjunction.ProjectionTensorMap
 
 /-!
 # Abstract lemmas for the Künneth–Verdier pairings and proper pushforward
@@ -155,7 +156,9 @@ lemma pairing_comp_eq (F : 𝒮 ⥤ 𝒯)
       F.map ((α_ X₂ X₁ D).inv ≫ (β_ X₂ X₁).hom ▷ D ≫ (α_ X₁ X₂ D).hom ≫ X₁ ◁ mS ≫
         ι₁ ▷ M ≫ Y₁ ◁ gχ) ≫ kb ≫ post := by
   subst hr hkb
-  simp only [curriedTensor_obj_obj, curriedTensor_map_app, curriedTensor_obj_map] at tc_natl tc_natr ⊢
+  simp only [curriedTensor_obj_obj, curriedTensor_map_app] at tc_natl
+  simp only [curriedTensor_obj_obj, curriedTensor_obj_map] at tc_natr
+  simp only [curriedTensor_obj_obj, curriedTensor_map_app, curriedTensor_obj_map]
   have e₁ : F.map (ι₁ ▷ D) ≫ F.map (Y₁ ◁ ex) ≫ tc Y₁ D' =
       tc X₁ D ≫ F.map ι₁ ▷ F.obj D ≫ F.obj Y₁ ◁ F.map ex := by
     rw [tc_natr, reassoc_of% tc_natl]
@@ -182,3 +185,147 @@ lemma pairing_comp_eq (F : 𝒮 ⥤ 𝒯)
   simp only [← whiskerLeft_comp_assoc, ← hχ]
 
 end CategoryTheory.MonoidalCategory
+
+namespace CategoryTheory.MonoidalCategory
+
+variable {𝒮₀ 𝒮 𝒳 𝒯 : Type*} {_ : Category 𝒮₀} {_ : MonoidalCategory 𝒮₀} {_ : Category 𝒮}
+  {_ : MonoidalCategory 𝒮} {_ : Category 𝒳} {_ : MonoidalCategory 𝒳} {_ : Category 𝒯}
+  {_ : MonoidalCategory 𝒯}
+
+/-- **Monoidality of a base change counit.** For pullbacks `G : 𝒮₀ ⥤ 𝒮`, `F : 𝒮 ⥤ 𝒯`,
+`A : 𝒮₀ ⥤ 𝒳`, `H : 𝒳 ⥤ 𝒯` and `J ≅ G ⋙ F`, `J ≅ A ⋙ H` compatible with the tensor comparisons,
+and an adjunction `A ⊣ R` whose cup product `R K ⊗ R L ⟶ R (K ⊗ L)` is the transpose of the
+tensor comparison followed by the counits, the base change counit
+`F G R M ≅ J R M ≅ H A R M ⟶ H M` is monoidal: read through the comparisons, the cup product
+followed by an evaluation `K ⊗ L ⟶ ω` corresponds to the tensor product of the counits followed
+by `H` of the evaluation. -/
+lemma tensorComparison_comp_baseChangeCounit_eq (G : 𝒮₀ ⥤ 𝒮) (F : 𝒮 ⥤ 𝒯) (A : 𝒮₀ ⥤ 𝒳)
+    (R : 𝒳 ⥤ 𝒮₀) (adj : A ⊣ R) (H : 𝒳 ⥤ 𝒯) (J : 𝒮₀ ⥤ 𝒯)
+    (tF : ∀ X Y : 𝒮, F.obj (((curriedTensor 𝒮).obj X).obj Y) ⟶
+      ((curriedTensor 𝒯).obj (F.obj X)).obj (F.obj Y))
+    (tF_natl : ∀ {X X' : 𝒮} (f : X ⟶ X') (Y : 𝒮),
+      F.map (((curriedTensor 𝒮).map f).app Y) ≫ tF X' Y =
+        tF X Y ≫ ((curriedTensor 𝒯).map (F.map f)).app (F.obj Y))
+    (tF_natr : ∀ (X : 𝒮) {Y Y' : 𝒮} (g : Y ⟶ Y'),
+      F.map (((curriedTensor 𝒮).obj X).map g) ≫ tF X Y' =
+        tF X Y ≫ ((curriedTensor 𝒯).obj (F.obj X)).map (F.map g))
+    (tG : ∀ X Y : 𝒮₀, G.obj (((curriedTensor 𝒮₀).obj X).obj Y) ⟶
+      ((curriedTensor 𝒮).obj (G.obj X)).obj (G.obj Y))
+    (tA : ∀ X Y : 𝒮₀, A.obj (((curriedTensor 𝒮₀).obj X).obj Y) ⟶
+      ((curriedTensor 𝒳).obj (A.obj X)).obj (A.obj Y))
+    (tH : ∀ X Y : 𝒳, H.obj (((curriedTensor 𝒳).obj X).obj Y) ⟶
+      ((curriedTensor 𝒯).obj (H.obj X)).obj (H.obj Y))
+    (tH_natl : ∀ {X X' : 𝒳} (f : X ⟶ X') (Y : 𝒳),
+      H.map (((curriedTensor 𝒳).map f).app Y) ≫ tH X' Y =
+        tH X Y ≫ ((curriedTensor 𝒯).map (H.map f)).app (H.obj Y))
+    (tH_natr : ∀ (X : 𝒳) {Y Y' : 𝒳} (g : Y ⟶ Y'),
+      H.map (((curriedTensor 𝒳).obj X).map g) ≫ tH X Y' =
+        tH X Y ≫ ((curriedTensor 𝒯).obj (H.obj X)).map (H.map g))
+    (tJ : ∀ X Y : 𝒮₀, J.obj (((curriedTensor 𝒮₀).obj X).obj Y) ⟶
+      ((curriedTensor 𝒯).obj (J.obj X)).obj (J.obj Y))
+    (μG : ∀ X Y : 𝒮₀, G.obj X ⊗ G.obj Y ⟶ G.obj (X ⊗ Y))
+    (hμG : ∀ X Y : 𝒮₀, μG X Y ≫ tG X Y = 𝟙 _)
+    (μG_natl : ∀ {X X' : 𝒮₀} (f : X ⟶ X') (Y : 𝒮₀),
+      G.map f ▷ G.obj Y ≫ μG X' Y = μG X Y ≫ G.map (f ▷ Y))
+    (μG_natr : ∀ (X : 𝒮₀) {Y Y' : 𝒮₀} (g : Y ⟶ Y'),
+      G.obj X ◁ G.map g ≫ μG X Y' = μG X Y ≫ G.map (X ◁ g))
+    (μH : ∀ X Y : 𝒳, H.obj X ⊗ H.obj Y ⟶ H.obj (X ⊗ Y))
+    (hμH : ∀ X Y : 𝒳, tH X Y ≫ μH X Y = 𝟙 _)
+    (c₁ : J ≅ G ⋙ F)
+    (hc₁ : ∀ X Y : 𝒮₀, tJ X Y ≫ ((curriedTensor 𝒯).map (c₁.hom.app X)).app _ ≫
+      ((curriedTensor 𝒯).obj _).map (c₁.hom.app Y) =
+        c₁.hom.app (((curriedTensor 𝒮₀).obj X).obj Y) ≫ F.map (tG X Y) ≫ tF _ _)
+    (c₂ : J ≅ A ⋙ H)
+    (hc₂ : ∀ X Y : 𝒮₀, tJ X Y ≫ ((curriedTensor 𝒯).map (c₂.hom.app X)).app _ ≫
+      ((curriedTensor 𝒯).obj _).map (c₂.hom.app Y) =
+        c₂.hom.app (((curriedTensor 𝒮₀).obj X).obj Y) ≫ H.map (tA X Y) ≫ tH _ _)
+    (cup : ∀ K L : 𝒳, ((curriedTensor 𝒮₀).obj (R.obj K)).obj (R.obj L) ⟶
+      R.obj (((curriedTensor 𝒳).obj K).obj L))
+    (hcup : ∀ K L : 𝒳, A.map (cup K L) ≫ adj.counit.app (K ⊗ L) =
+      tA _ _ ≫ ((curriedTensor 𝒳).map (adj.counit.app K)).app _ ≫
+        ((curriedTensor 𝒳).obj K).map (adj.counit.app L))
+    (tbc : ∀ M : 𝒳, F.obj (G.obj (R.obj M)) ⟶ H.obj M)
+    (htbc : ∀ M : 𝒳, tbc M = c₁.inv.app (R.obj M) ≫ c₂.hom.app (R.obj M) ≫
+      H.map (adj.counit.app M))
+    {K L ω : 𝒳} {B D₀ : 𝒮₀} (ι : B ⟶ R.obj K) (exch : D₀ ⟶ R.obj L) (ev : K ⊗ L ⟶ ω)
+    (v₂ : F.obj (G.obj B) ⟶ H.obj K) (hv : v₂ = F.map (G.map ι) ≫ tbc K) :
+    tF (G.obj B) (G.obj D₀) ≫ v₂ ▷ F.obj (G.obj D₀) ≫
+        H.obj K ◁ (F.map (G.map exch) ≫ tbc L) ≫ μH K L ≫ H.map ev =
+      F.map (μG B D₀) ≫ F.map (G.map (((curriedTensor 𝒮₀).map ι).app D₀ ≫
+        ((curriedTensor 𝒮₀).obj (R.obj K)).map exch ≫ cup K L ≫ R.map ev)) ≫ tbc ω := by
+  subst hv
+  simp only [curriedTensor_obj_obj, curriedTensor_map_app, curriedTensor_obj_map] at tF_natl tF_natr
+  simp only [curriedTensor_obj_obj, curriedTensor_map_app, curriedTensor_obj_map] at tH_natl tH_natr
+  simp only [curriedTensor_obj_obj, curriedTensor_map_app, curriedTensor_obj_map] at hc₁ hc₂ hcup ⊢
+  have tbc_nat : ∀ {M M' : 𝒳} (f : M ⟶ M'), F.map (G.map (R.map f)) ≫ tbc M' = tbc M ≫ H.map f := by
+    intro M M' f
+    rw [htbc, htbc]
+    have n₁ := c₁.inv.naturality (R.map f)
+    have n₂ := c₂.hom.naturality (R.map f)
+    have n₃ := adj.counit.naturality f
+    simp only [Functor.comp_map, Functor.id_map] at n₁ n₂ n₃
+    rw [reassoc_of% n₁, reassoc_of% n₂, ← H.map_comp, n₃, H.map_comp]
+    simp only [Category.assoc]
+  -- the monoidality of the counit
+  have F3 : F.map (μG (R.obj K) (R.obj L)) ≫ F.map (G.map (cup K L)) ≫ tbc (K ⊗ L) =
+      tF _ _ ≫ tbc K ▷ _ ≫ _ ◁ tbc L ≫ μH K L := by
+    have hc₁' : c₁.inv.app (R.obj K ⊗ R.obj L) ≫ tJ (R.obj K) (R.obj L) =
+        F.map (tG _ _) ≫ tF _ _ ≫ c₁.inv.app (R.obj K) ▷ _ ≫ _ ◁ c₁.inv.app (R.obj L) := by
+      rw [← cancel_epi (c₁.hom.app _), Iso.hom_inv_id_app_assoc, ← reassoc_of% (hc₁ _ _)]
+      simp only [whisker_exchange_assoc, ← comp_whiskerRight_assoc, Iso.hom_inv_id_app]
+      simp
+    have key : F.map (μG (R.obj K) (R.obj L)) ≫ F.map (G.map (cup K L)) ≫ tbc (K ⊗ L) ≫
+        tH K L = tF _ _ ≫ tbc K ▷ _ ≫ _ ◁ tbc L := by
+      have n₁ := c₁.inv.naturality (cup K L)
+      have n₂ := c₂.hom.naturality (cup K L)
+      simp only [Functor.comp_map, curriedTensor_obj_obj] at n₁ n₂
+      rw [htbc, htbc, htbc]
+      simp only [Category.assoc]
+      rw [reassoc_of% n₁, reassoc_of% n₂, ← H.map_comp_assoc, hcup,
+        H.map_comp_assoc, H.map_comp_assoc]
+      erw [tH_natr, reassoc_of% tH_natl, reassoc_of% (hc₂ _ _).symm]
+      rw [
+        reassoc_of% hc₁', ← F.map_comp_assoc, hμG,
+        CategoryTheory.Functor.map_id, Category.id_comp]
+      simp only [comp_whiskerRight, whiskerLeft_comp, Category.assoc]
+      simp only [whisker_exchange_assoc, Functor.id_obj]
+    have h := key =≫ μH K L
+    simp only [Category.assoc] at h
+    erw [hμH, Category.comp_id] at h
+    exact h
+  simp only [Functor.map_comp, Category.assoc]
+  rw [tbc_nat, ← F.map_comp_assoc (μG B D₀), ← μG_natl, F.map_comp_assoc,
+    ← F.map_comp_assoc (μG _ D₀), ← μG_natr, F.map_comp_assoc, reassoc_of% F3,
+    reassoc_of% tF_natr, reassoc_of% tF_natl]
+  simp only [comp_whiskerRight, whiskerLeft_comp, Category.assoc, whisker_exchange_assoc]
+
+end CategoryTheory.MonoidalCategory
+
+namespace CategoryTheory.Adjunction
+
+open MonoidalCategory
+
+/-- The transpose of a base change map followed by a tensor map of a right adjoint with an
+invertible projection map: for `L ⊣ R` with projection map `π`, the transpose of
+`x ≫ (bc ▷ F N) ≫ τ(A, N) ≫ R ν` is `L x` followed by the inverse projection map, the transpose
+of `bc` and `ν`. -/
+lemma map_comp_map_whiskerRight_projectionTensorMap_comp_counit {C D : Type*} {_ : Category C}
+    {_ : Category D} {_ : MonoidalCategory C} {_ : MonoidalCategory D} {F : D ⥤ C}
+    {L : C ⥤ D} {R : D ⥤ C} (adj : L ⊣ R)
+    (π : ∀ (M : C) (N : D), L.obj M ⊗ N ⟶ L.obj (M ⊗ F.obj N))
+    [hπi : ∀ M N, IsIso (π M N)]
+    (hπ : ∀ {M M' : C} (φ : M ⟶ M') (N : D), L.map φ ▷ N ≫ π M' N = π M N ≫ L.map (φ ▷ F.obj N))
+    {W₀ W : C} {V : C} {A N M : D} (x₀ : W₀ ⟶ W) (x : W ⟶ V ⊗ F.obj N) (bc : V ⟶ R.obj A)
+    (ν : A ⊗ N ⟶ M) :
+    L.map x₀ ≫ L.map x ≫ L.map (((curriedTensor C).map bc).app (F.obj N)) ≫
+        L.map (adj.projectionTensorMap π A N) ≫ L.map (R.map ν) ≫ adj.counit.app M =
+      L.map x₀ ≫ L.map x ≫ inv (π V N) ≫ (L.map bc ≫ adj.counit.app A) ▷ N ≫ ν := by
+  have h := hπ bc N
+  rw [← cancel_epi (inv (π V N)), ← cancel_mono (inv (π (R.obj A) N))] at h
+  simp only [IsIso.inv_hom_id_assoc, Category.assoc, IsIso.hom_inv_id, Category.comp_id] at h
+  have hc := adj.counit.naturality ν
+  simp only [Functor.comp_map, Functor.id_map] at hc
+  rw [curriedTensor_map_app, hc, map_projectionTensorMap_comp_counit_assoc, ← reassoc_of% h,
+    comp_whiskerRight, Category.assoc]
+
+end CategoryTheory.Adjunction

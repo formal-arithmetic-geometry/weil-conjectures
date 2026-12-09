@@ -120,10 +120,13 @@ lemma derivedTensor_map_kernelHom_comp_counit [IsProper c.c₂] :
     (-⊗ᴸ-(pullback a a)[ModuleCat.{u + 1} Λ]) (-⊗ᴸ-(c.C)[ModuleCat.{u + 1} Λ])
     (fun X Y ↦ ((leftDerivedUpperStarTensorComparison _ c.support).app X).app Y)
     (rightDerivedUpperShriekAdjunction Λ c.support)
-    (fun g Y ↦ by transport_exact NatTrans.congr_app ((leftDerivedUpperStarTensorComparison _ c.support).naturality g) Y)
+    (fun g Y ↦ by
+      transport_exact NatTrans.congr_app
+        ((leftDerivedUpperStarTensorComparison _ c.support).naturality g) Y)
     (leftDerivedUpperStarUnitIso (ModuleCat.{u + 1} Λ) c.support)
     (derivedTensorHomAdjunction (ModuleCat.{u + 1} Λ) 𝔄)
-    (derivedTensorHomAdjunction (ModuleCat.{u + 1} Λ) ((L((c.support)^*[ModuleCat.{u + 1} Λ])).obj 𝔄))
+    (derivedTensorHomAdjunction (ModuleCat.{u + 1} Λ)
+      ((L((c.support)^*[ModuleCat.{u + 1} Λ])).obj 𝔄))
     (rightDerivedUpperShriekDerivedHomIso Λ c.support 𝔄 𝔅)
     (((leftDerivedUpperStarComp _ c.support (pullback.snd a a)).app K).inv ≫
           (eqToIso (by rw [pullback.lift_snd]) :
@@ -133,11 +136,15 @@ lemma derivedTensor_map_kernelHom_comp_counit [IsProper c.c₂] :
             (pullback.lift_fst c.c₁ c.c₂ c.w).symm).app K).hom ≫
           ((rightDerivedUpperShriekCompIso Λ c.support (pullback.fst a a)).app K).hom)
     ((derivedTensorBraiding (ModuleCat.{u + 1} Λ) (pullback a a)).hom.app 𝔄)
-    ((derivedTensorBraiding (ModuleCat.{u + 1} Λ) c.C).inv.app ((L((c.support)^*[ModuleCat.{u + 1} Λ])).obj 𝔄))
+    ((derivedTensorBraiding (ModuleCat.{u + 1} Λ) c.C).inv.app
+      ((L((c.support)^*[ModuleCat.{u + 1} Λ])).obj 𝔄))
     (fun Z ↦ ((projectionMap (ModuleCat.{u + 1} Λ) c.support).app Z).app 𝔄)
-    (fun g ↦ by transport_exact NatTrans.congr_app ((projectionMap (ModuleCat.{u + 1} Λ) c.support).naturality g) 𝔄)
+    (fun g ↦ by
+      transport_exact NatTrans.congr_app
+        ((projectionMap (ModuleCat.{u + 1} Λ) c.support).naturality g) 𝔄)
     (by transport_exact projectionMap_comp_lowerShriekIso_hom_app (Λ := Λ) c.support (𝟙_ _) 𝔄)
-    (derivedTensor_map_map_derivedHomIso_inv_comp_counit (Λ := Λ) c.support 𝔄 𝔅) (ρ_ 𝔄).hom (ρ_ _).hom
+    (derivedTensor_map_map_derivedHomIso_inv_comp_counit (Λ := Λ) c.support 𝔄 𝔅)
+    (ρ_ 𝔄).hom (ρ_ _).hom
     (leftDerivedUpperStar_map_derivedTensorBraiding_comp_unit (Λ := Λ) c.support 𝔄)
   rw [kernelHom, mate_comp_traceClassSourceIso_hom]
   transport_exact h

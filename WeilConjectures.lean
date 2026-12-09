@@ -14473,6 +14473,7 @@ public import WeilConjectures.CategoryTheory.Adjunction.ProperBaseChange.ThreeSt
 public import WeilConjectures.CategoryTheory.Adjunction.ProperOpenTransport
 public import WeilConjectures.CategoryTheory.Adjunction.PullbackOfComp
 public import WeilConjectures.CategoryTheory.Adjunction.PushHomComp
+public import WeilConjectures.CategoryTheory.Adjunction.PushforwardPairing
 public import WeilConjectures.CategoryTheory.Adjunction.RestrictEssImage
 public import WeilConjectures.CategoryTheory.Adjunction.RightAdjointUniqCompId
 public import WeilConjectures.CategoryTheory.Adjunction.RightAdjointUniqTranspose
@@ -25931,6 +25932,7 @@ public import WeilConjectures.TraceFormula.GrothendieckLefschetz.FrobeniusPullba
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.GlobalOperator
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.GraphPushforward
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.Integral
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KernelHomPushforward
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KernelHomTranspose
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KernelHomUncurry
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KernelPoint

@@ -5,6 +5,7 @@ Authors: Claude
 -/
 module
 
+public import WeilConjectures.CategoryTheory.Adjunction.PushforwardPairing
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.KunnethVerdierPairing
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.EvaluationPushforward
 
@@ -28,15 +29,9 @@ the evaluation and the *exceptional pushforward map* `Rq_* Rp₁^! K ⟶ Rπ₁^
 of the counit of `Rp₁_! ⊣ Rp₁^!` read through `Rπ₁_! Rq_! ≅ Ra_! Rp₁_!`
 (`AlgebraicGeometry.Etale.CohomologicalCorrespondence.exceptionalPushforwardMap`).
 
-The Künneth–Verdier isomorphisms `κ : K ⊠ 𝔻 K ≅ RHom(Lp₂^* K, Rp₁^! K)` of `X` and of the
-point are compatible with these maps: `ρ ≫ Rq_* κ_X ≫ (pushforward map) = κ_s`
-(`CohomologicalCorrespondence.kunnethPushforwardMap_comp_derivedHomPushforwardMap`). Since `κ` is
-the transpose of the Künneth–Verdier pairing
-`Lp₂^* K ⊗ (Lp₁^* K ⊗ Lp₂^* 𝔻K) ⟶ Lp₁^* K ⊗ Lp₂^* ω ≅ Rp₁^! K`
-(`AlgebraicGeometry.Etale.whiskerLeft_kunnethVerdierIso_hom_comp_counit`), this is the same
-statement for the pairings
-(`CohomologicalCorrespondence.homEquiv_kunnethVerdierPairing_comp_exceptionalPushforwardMap`, not
-yet proved).
+The Künneth–Verdier isomorphisms of `X` and of the point are compatible with these maps
+(`CohomologicalCorrespondence.kunnethPushforwardMap_comp_derivedHomPushforwardMap`, in
+`WeilConjectures.TraceFormula.GrothendieckLefschetz.KunnethVerdierPairingPushforward`).
 
 ## Implementation details
 
@@ -45,18 +40,8 @@ which the invertible factors of `ρ` are passed explicitly: instance search does
 invertibility of the images of the factors under the derived functors.
 
 The pushforward map of internal homs is built from the generic construction
-`CategoryTheory.Adjunction.pushforwardPairing`, and the reduction to the pairings is the generic
-`CategoryTheory.Adjunction.comp_map_comp_homEquiv_pushforwardPairing`, instantiated with all its
-arguments unified from the goal: the bodies of definitions in `D(X_ét)` carry abstracted proofs
-of their instance arguments, and comparing them with freshly elaborated terms makes the kernel
-unfold the derived categories.
-
-The compatibility of the pairings is the compatibility of the exceptional Künneth isomorphism
-`Rp₁^! K ≅ K ⊠ ω_X` with proper direct images and the traces, together with the compatibility of
-the evaluation with `ρ`
-(`CohomologicalCorrespondence.kunnethPushforwardMap_comp_map_evaluationKernel_comp_trace`).
+`CategoryTheory.Adjunction.pushforwardPairing`.
 -/
-
 
 @[expose] public section
 
@@ -65,56 +50,6 @@ universe u
 open CategoryTheory Limits MonoidalCategory Opposite Functor.LaxMonoidal
 
 open scoped CategoryTheory.Functor
-
-namespace CategoryTheory.Adjunction
-
-/-- The *pushforward pairing* `A ⊗ Rq (R_B N) ⟶ M` of `ξ : Rq N ⟶ M`, for an adjunction
-`Lq ⊣ Rq`, tensor products `T_S`, `T_P` with comparisons `tc : Lq (X ⊗ Y) ⟶ Lq X ⊗ Lq Y`, a
-morphism `β : Lq A ⟶ B` and an adjunction `B ⊗ - ⊣ R_B`: the transpose along `Lq ⊣ Rq` of
-`Lq (A ⊗ Rq R_B N) ⟶ Lq A ⊗ Lq Rq R_B N ⟶ B ⊗ R_B N ⟶ N`, followed by `ξ`. -/
-def pushforwardPairing {𝒮 𝒟 : Type*} [Category 𝒮] [Category 𝒟] {Lq : 𝒮 ⥤ 𝒟} {Rq : 𝒟 ⥤ 𝒮}
-    (adj : Lq ⊣ Rq) (TS : 𝒮 ⥤ 𝒮 ⥤ 𝒮) (TP : 𝒟 ⥤ 𝒟 ⥤ 𝒟)
-    (tc : ∀ X Y : 𝒮, Lq.obj ((TS.obj X).obj Y) ⟶ (TP.obj (Lq.obj X)).obj (Lq.obj Y))
-    {A : 𝒮} {B : 𝒟} (β : Lq.obj A ⟶ B) {RB : 𝒟 ⥤ 𝒟} (adjB : TP.obj B ⊣ RB) {N : 𝒟} {M : 𝒮}
-    (ξ : Rq.obj N ⟶ M) : (TS.obj A).obj (Rq.obj (RB.obj N)) ⟶ M :=
-  adj.homEquiv _ _ (tc A _ ≫ (TP.map β).app _ ≫ (TP.obj B).map (adj.counit.app _) ≫
-    adjB.counit.app N) ≫ ξ
-
-/-- If isomorphisms `κ_X`, `κ_S` are the transposes of pairings `pairX`, `pairS`, and `pairX`,
-read through the transpose of `ρ` and transposed along `Lq ⊣ Rq`, followed by `ξ` is `pairS`,
-then `ρ ≫ Rq κ_X` followed by the transpose of the pushforward pairing of `ξ` is `κ_S`. -/
-lemma comp_map_comp_homEquiv_pushforwardPairing {𝒮 𝒟 : Type*} [Category 𝒮] [Category 𝒟]
-    {Lq : 𝒮 ⥤ 𝒟} {Rq : 𝒟 ⥤ 𝒮} (adj : Lq ⊣ Rq) (TS : 𝒮 ⥤ 𝒮 ⥤ 𝒮) (TP : 𝒟 ⥤ 𝒟 ⥤ 𝒟)
-    (tc : ∀ X Y : 𝒮, Lq.obj ((TS.obj X).obj Y) ⟶ (TP.obj (Lq.obj X)).obj (Lq.obj Y))
-    (tc_nat : ∀ (X : 𝒮) {Y Y' : 𝒮} (f : Y ⟶ Y'),
-      Lq.map ((TS.obj X).map f) ≫ tc X Y' = tc X Y ≫ (TP.obj _).map (Lq.map f))
-    {A PS BS : 𝒮} {B PX BX : 𝒟} (β : Lq.obj A ⟶ B)
-    {RA : 𝒮 ⥤ 𝒮} (adjA : TS.obj A ⊣ RA) {RB : 𝒟 ⥤ 𝒟} (adjB : TP.obj B ⊣ RB)
-    (ρ : PS ⟶ Rq.obj PX) (κX : PX ≅ RB.obj BX) (κS : PS ≅ RA.obj BS) (ξ : Rq.obj BX ⟶ BS)
-    (pairX : (TP.obj B).obj PX ⟶ BX) (pairS : (TS.obj A).obj PS ⟶ BS)
-    (hX : (TP.obj B).map κX.hom ≫ adjB.counit.app BX = pairX)
-    (hS : (TS.obj A).map κS.hom ≫ adjA.counit.app BS = pairS)
-    (h : adj.homEquiv _ _ (tc A PS ≫ (TP.map β).app _ ≫ (TP.obj B).map ((adj.homEquiv _ _).symm ρ) ≫
-      pairX) ≫ ξ = pairS) :
-    ρ ≫ Rq.map κX.hom ≫ adjA.homEquiv _ _ (pushforwardPairing adj TS TP tc β adjB ξ) =
-      κS.hom := by
-  rw [pushforwardPairing, ← Category.assoc, ← Adjunction.homEquiv_naturality_left,
-    ← (adjA.homEquiv _ _).apply_symm_apply κS.hom, Adjunction.homEquiv_counit, hS, ← h]
-  congr 1
-  rw [← Category.assoc, ← Adjunction.homEquiv_naturality_left]
-  congr 2
-  rw [Functor.map_comp, Functor.map_comp, Category.assoc, reassoc_of% (tc_nat A (Rq.map κX.hom)),
-    reassoc_of% (tc_nat A ρ), ← hX]
-  have n₁ := (TP.map β).naturality (Lq.map ρ)
-  have n₂ := (TP.map β).naturality (Lq.map (Rq.map κX.hom))
-  have c := adj.counit.naturality κX.hom
-  simp only [Functor.comp_map, Functor.id_map] at c
-  have c' := congrArg (TP.obj B).map c
-  simp only [Functor.map_comp] at c'
-  rw [reassoc_of% n₂, reassoc_of% n₁, reassoc_of% c', Adjunction.homEquiv_counit]
-  simp only [Functor.map_comp, Category.assoc]
-
-end CategoryTheory.Adjunction
 
 namespace AlgebraicGeometry.Etale
 
@@ -226,95 +161,6 @@ noncomputable def derivedHomPushforwardMap :
       (derivedTensorHomAdjunction (ModuleCat.{u + 1} Λ)
         ((L((pullback.snd a a)^*[ModuleCat.{u + 1} Λ])).obj K))
       (exceptionalPushforwardMap a K))
-
-attribute [local instance] _root_.DerivedCategory.braidedCategory' leftDerivedUpperStarMonoidal
-
-variable (a K) in
-/-- **The Künneth–Verdier pairings and proper pushforward to the point**: the Künneth–Verdier
-pairing `Lp₂^* K ⊗ (K ⊠ 𝔻_X K) ⟶ Rp₁^! K` of `X`, read through the transpose
-`L(a × a)^* (Ra_! K ⊠ 𝔻_s Ra_! K) ⟶ K ⊠ 𝔻_X K` of the Künneth map to the point and the base
-change counit `L(a × a)^* Lπ₂^* Ra_! K ⟶ Lp₂^* K`, transposed along
-`L(a × a)^* ⊣ R(a × a)_*` and followed by the exceptional pushforward map
-`R(a × a)_* Rp₁^! K ⟶ Rπ₁^! Ra_! K`, is the Künneth–Verdier pairing of the point for `Ra_! K`. -/
-theorem homEquiv_kunnethVerdierPairing_comp_exceptionalPushforwardMap :
-    (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (prodMapStructure a)).homEquiv _ _
-        (((leftDerivedUpperStarTensorComparison (ModuleCat.{u + 1} Λ) (prodMapStructure a)).app
-            _).app _ ≫
-          ((derivedTensor (ModuleCat.{u + 1} Λ) (pullback a a)).map
-            (sndBaseChangeCounit a K)).app _ ≫
-          ((derivedTensor (ModuleCat.{u + 1} Λ) (pullback a a)).obj _).map
-            (((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ)
-              (prodMapStructure a)).homEquiv _ _).symm (kunnethPushforwardMap a K)) ≫
-          (α_ ((L((pullback.snd a a)^*[ModuleCat.{u + 1} Λ])).obj K)
-            ((L((pullback.fst a a)^*[ModuleCat.{u + 1} Λ])).obj K)
-            ((L((pullback.snd a a)^*[ModuleCat.{u + 1} Λ])).obj
-              ((verdierDual Λ a).obj (op K)))).inv ≫
-          (β_ ((L((pullback.snd a a)^*[ModuleCat.{u + 1} Λ])).obj K)
-            ((L((pullback.fst a a)^*[ModuleCat.{u + 1} Λ])).obj K)).hom ▷
-              (L((pullback.snd a a)^*[ModuleCat.{u + 1} Λ])).obj ((verdierDual Λ a).obj (op K)) ≫
-          (α_ ((L((pullback.fst a a)^*[ModuleCat.{u + 1} Λ])).obj K)
-            ((L((pullback.snd a a)^*[ModuleCat.{u + 1} Λ])).obj K)
-            ((L((pullback.snd a a)^*[ModuleCat.{u + 1} Λ])).obj
-              ((verdierDual Λ a).obj (op K)))).hom ≫
-          (L((pullback.fst a a)^*[ModuleCat.{u + 1} Λ])).obj K ◁
-            μ (L((pullback.snd a a)^*[ModuleCat.{u + 1} Λ])) K ((verdierDual Λ a).obj (op K)) ≫
-          (L((pullback.fst a a)^*[ModuleCat.{u + 1} Λ])).obj K ◁
-            (L((pullback.snd a a)^*[ModuleCat.{u + 1} Λ])).map (verdierDualEvaluation Λ a K) ≫
-          (rightDerivedUpperShriekPullbackFstIso Λ a a K).inv) ≫
-        exceptionalPushforwardMap a K =
-      (α_ ((L((pullback.snd (𝟙 (Spec (.of Ω))) (𝟙 (Spec (.of Ω))))^*[ModuleCat.{u + 1} Λ])).obj
-          ((R(a)_![ModuleCat.{u + 1} Λ]).obj K))
-        ((L((pullback.fst (𝟙 (Spec (.of Ω))) (𝟙 (Spec (.of Ω))))^*[ModuleCat.{u + 1} Λ])).obj
-          ((R(a)_![ModuleCat.{u + 1} Λ]).obj K))
-        ((L((pullback.snd (𝟙 (Spec (.of Ω))) (𝟙 (Spec (.of Ω))))^*[ModuleCat.{u + 1} Λ])).obj
-          ((verdierDual Λ (𝟙 (Spec (.of Ω)))).obj
-            (op ((R(a)_![ModuleCat.{u + 1} Λ]).obj K))))).inv ≫
-        (β_ ((L((pullback.snd (𝟙 (Spec (.of Ω))) (𝟙 (Spec (.of Ω))))^*[ModuleCat.{u + 1} Λ])).obj
-            ((R(a)_![ModuleCat.{u + 1} Λ]).obj K))
-          ((L((pullback.fst (𝟙 (Spec (.of Ω))) (𝟙 (Spec (.of Ω))))^*[ModuleCat.{u + 1} Λ])).obj
-            ((R(a)_![ModuleCat.{u + 1} Λ]).obj K))).hom ▷
-          (L((pullback.snd (𝟙 (Spec (.of Ω))) (𝟙 (Spec (.of Ω))))^*[ModuleCat.{u + 1} Λ])).obj
-            ((verdierDual Λ (𝟙 (Spec (.of Ω)))).obj
-              (op ((R(a)_![ModuleCat.{u + 1} Λ]).obj K))) ≫
-        (α_ ((L((pullback.fst (𝟙 (Spec (.of Ω))) (𝟙 (Spec (.of Ω))))^*[ModuleCat.{u + 1} Λ])).obj
-            ((R(a)_![ModuleCat.{u + 1} Λ]).obj K))
-          ((L((pullback.snd (𝟙 (Spec (.of Ω))) (𝟙 (Spec (.of Ω))))^*[ModuleCat.{u + 1} Λ])).obj
-            ((R(a)_![ModuleCat.{u + 1} Λ]).obj K))
-          ((L((pullback.snd (𝟙 (Spec (.of Ω))) (𝟙 (Spec (.of Ω))))^*[ModuleCat.{u + 1} Λ])).obj
-            ((verdierDual Λ (𝟙 (Spec (.of Ω)))).obj
-              (op ((R(a)_![ModuleCat.{u + 1} Λ]).obj K))))).hom ≫
-        (L((pullback.fst (𝟙 (Spec (.of Ω))) (𝟙 (Spec (.of Ω))))^*[ModuleCat.{u + 1} Λ])).obj
-            ((R(a)_![ModuleCat.{u + 1} Λ]).obj K) ◁
-          μ (L((pullback.snd (𝟙 (Spec (.of Ω))) (𝟙 (Spec (.of Ω))))^*[ModuleCat.{u + 1} Λ]))
-            ((R(a)_![ModuleCat.{u + 1} Λ]).obj K)
-            ((verdierDual Λ (𝟙 (Spec (.of Ω)))).obj (op ((R(a)_![ModuleCat.{u + 1} Λ]).obj K))) ≫
-        (L((pullback.fst (𝟙 (Spec (.of Ω))) (𝟙 (Spec (.of Ω))))^*[ModuleCat.{u + 1} Λ])).obj
-            ((R(a)_![ModuleCat.{u + 1} Λ]).obj K) ◁
-          (L((pullback.snd (𝟙 (Spec (.of Ω))) (𝟙 (Spec (.of Ω))))^*[ModuleCat.{u + 1} Λ])).map
-            (verdierDualEvaluation Λ (𝟙 (Spec (.of Ω))) ((R(a)_![ModuleCat.{u + 1} Λ]).obj K)) ≫
-        (rightDerivedUpperShriekPullbackFstIso Λ (𝟙 (Spec (.of Ω))) (𝟙 (Spec (.of Ω)))
-          ((R(a)_![ModuleCat.{u + 1} Λ]).obj K)).inv := by
-  sorry
-
-variable (a K) in
-/-- **The Künneth–Verdier isomorphism and proper pushforward to the point**: the Künneth map to
-the point, followed by `R(a × a)_*` of the Künneth–Verdier isomorphism
-`K ⊠ 𝔻_X K ≅ RHom(Lp₂^* K, Rp₁^! K)` of `X` and the pushforward map of internal homs, is the
-Künneth–Verdier isomorphism of the point for `Ra_! K`. -/
-theorem kunnethPushforwardMap_comp_derivedHomPushforwardMap
-    (hK : constructibleFiniteTor (ModuleCat.{u + 1} Λ) X K) :
-    kunnethPushforwardMap a K ≫
-        (R((prodMapStructure a)_*[ModuleCat.{u + 1} Λ])).map (kunnethVerdierIso Λ a a hK hK).hom ≫
-        derivedHomPushforwardMap a K =
-      (kunnethVerdierIso Λ (𝟙 (Spec (.of Ω))) (𝟙 (Spec (.of Ω)))
-        (constructibleFiniteTor_rightDerivedLowerShriek Λ (𝟙 _) a hK)
-        (constructibleFiniteTor_rightDerivedLowerShriek Λ (𝟙 _) a hK)).hom := by
-  rw [derivedHomPushforwardMap]
-  exact Adjunction.comp_map_comp_homEquiv_pushforwardPairing _ _ _ _
-    (fun X _ _ f ↦ leftDerivedUpperStarTensorIso_hom_naturality_right _ X f) _ _ _ _ _ _ _ _ _
-    (whiskerLeft_kunnethVerdierIso_hom_comp_counit a a hK hK)
-    (whiskerLeft_kunnethVerdierIso_hom_comp_counit _ _ _ _)
-    (homEquiv_kunnethVerdierPairing_comp_exceptionalPushforwardMap a K)
 
 end CohomologicalCorrespondence
 
