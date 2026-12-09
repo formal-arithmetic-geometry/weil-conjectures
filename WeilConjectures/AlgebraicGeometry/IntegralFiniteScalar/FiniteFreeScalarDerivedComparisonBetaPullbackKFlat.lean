@@ -47,7 +47,7 @@ attribute [local irreducible] betaTotalNatIso betaOrdinary betaTargetIso
 open Lean Meta Elab Tactic
 -- Build explicit congruences so kernel conversion does not repeatedly traverse
 -- equivalent sheaf structures carrying different proof witnesses.
-private def structuralDefeq : Nat → Expr → Expr → MetaM Expr
+private meta def structuralDefeq : Nat → Expr → Expr → MetaM Expr
   | 0, _, _ => throwError "structural conversion depth exhausted"
   | n + 1, a, b => do
     let a ← instantiateMVars a
@@ -97,11 +97,11 @@ private def structuralDefeq : Nat → Expr → Expr → MetaM Expr
     if a' == a && b' == b then throwError "no progress: {a} versus {b}"
     structuralDefeq n a' b'
 
-private def structuralCast (g : MVarId) (pf : Expr) : MetaM Unit := do
+private meta def structuralCast (g : MVarId) (pf : Expr) : MetaM Unit := do
   let h ← structuralDefeq 200 (← inferType pf) (← g.getType)
   g.assign (← mkAppM ``Eq.mp #[← mkEqOfHEq h, pf])
 
-private def structuralRefl (g : MVarId) : MetaM Unit := do
+private meta def structuralRefl (g : MVarId) : MetaM Unit := do
   let some (_, lhs, _) := (← g.getType).eq? |
     throwError "structural reflexivity expects an equality, got {← g.getType}"
   structuralCast g (← mkEqRefl lhs)
