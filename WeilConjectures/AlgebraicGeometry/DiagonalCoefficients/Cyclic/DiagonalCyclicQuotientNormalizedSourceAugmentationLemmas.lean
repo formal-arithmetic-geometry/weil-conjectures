@@ -172,7 +172,8 @@ private theorem cyclic_augmentation_forward
   exact augmentation_transport (DerivedCategory.singleFunctor (DiagonalAb (diagonalSurface Y)) 0)
     (eW.underlying.inv.app (diagonalCompletedSource l Y)) sourceIso.hom.hom
     p.supported.semilinear.hom.hom
-    (p.eW.underlying.inv.app (source (Profinite.continuousMapRingObj.{u} (ZMod (l ^ (n + 1)))) Y) ≫
+    (p.eW.underlying.inv.app
+        (source (Profinite.continuousMapRingObj.{u} (ZMod (l ^ (n + 1)))) Y) ≫
       (cartierForget (diagonalResidue.{u} l n) (diagonalSurface Y)).map
         p.sourceComparison.iso.hom)
     ((diagonalForget l (diagonalSurface Y)).mapDerivedCategory.map

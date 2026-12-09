@@ -156,50 +156,69 @@ theorem diagonalCyclicQuotient_normalizedSourceEndpoint
   intro D H roots a b L M s0 t0 hs0 ht0 n p s t hs ht
   dsimp only
   intro sa ta hsa hta e he
-  let U := diagonalForget l (diagonalSurface Y)
-  let Z := diagonalCompletedRestriction l (diagonalSurface Y)
-  let V := Mod.forget (D := DiagonalAb (diagonalSurface Y))
-    (condensedRingObj
-      (Profinite.continuousMapRingObj.{u} (ZMod (l ^ (n + 1)))) (diagonalSurface Y))
-  let R := derivedScalars (cyclicMap l n) (diagonalSurface Y)
-  let P := diagonalCompletedSource l Y
-  let N := source (Profinite.continuousMapRingObj.{u} (ZMod (l ^ (n + 1)))) Y
-  let S := DerivedCategory.singleFunctor (DiagonalAb (diagonalSurface Y)) 0
-  let q := (eW.F.mapDerivedCategorySingleFunctor 0).app P ≪≫
-    (DerivedCategory.singleFunctor _ 0).mapIso sourceIso
-  let m := p.eW.underlying.inv.app N ≫
-    (cartierForget (diagonalResidue.{u} l n) (diagonalSurface Y)).map
-      p.sourceComparison.iso.hom
+  -- The local functors and objects are spelled out instead of being `let`-bound: comparing a
+  -- `let` variable with its value under `Functor.obj` makes the kernel unfold derived functors.
   let c := (cyclicEvaluationUnderlying l Y n eW p).hom.app
       (diagonalCompletedDomain l Y) ≫
-    V.mapDerivedCategory.map (R.map q.hom ≫ p.supported.iso.hom) ≫
-    (V.mapDerivedCategorySingleFunctor 0).hom.app N ≫ S.map m
-  have hc : IsIso c := by dsimp only [c, m]; infer_instance
+    (Mod.forget (D := DiagonalAb (diagonalSurface Y))
+      (condensedRingObj (Profinite.continuousMapRingObj.{u} (ZMod (l ^ (n + 1))))
+        (diagonalSurface Y))).mapDerivedCategory.map
+      ((derivedScalars (cyclicMap l n) (diagonalSurface Y)).map
+        ((eW.F.mapDerivedCategorySingleFunctor 0).app (diagonalCompletedSource l Y) ≪≫
+          (DerivedCategory.singleFunctor _ 0).mapIso sourceIso).hom ≫ p.supported.iso.hom) ≫
+    ((Mod.forget (D := DiagonalAb (diagonalSurface Y))
+      (condensedRingObj (Profinite.continuousMapRingObj.{u} (ZMod (l ^ (n + 1))))
+        (diagonalSurface Y))).mapDerivedCategorySingleFunctor 0).hom.app
+      (source (Profinite.continuousMapRingObj.{u} (ZMod (l ^ (n + 1)))) Y) ≫
+    (DerivedCategory.singleFunctor (DiagonalAb (diagonalSurface Y)) 0).map
+      (p.eW.underlying.inv.app
+          (source (Profinite.continuousMapRingObj.{u} (ZMod (l ^ (n + 1)))) Y) ≫
+        (cartierForget (diagonalResidue.{u} l n) (diagonalSurface Y)).map
+          p.sourceComparison.iso.hom)
+  have hc : IsIso c := by dsimp only [c]; infer_instance
   have hsigma := cyclic_source_forward l Y n eW sourceIso p
-  change U.mapDerivedCategory.map (cyclicEvaluationSource l Y n eW sourceIso p) ≫ c =
-    (U.mapDerivedCategorySingleFunctor 0).hom.app (cyclic_source_object l Y n) at hsigma
+  change (diagonalForget l (diagonalSurface Y)).mapDerivedCategory.map
+      (cyclicEvaluationSource l Y n eW sourceIso p) ≫ c =
+    ((diagonalForget l (diagonalSurface Y)).mapDerivedCategorySingleFunctor 0).hom.app
+      (cyclic_source_object l Y n) at hsigma
   have haug := cyclic_augmentation_forward l Y n eW sourceIso p
-  change U.mapDerivedCategory.map ((Z.mapDerivedCategorySingleFunctor 0).inv.app P) ≫
+  change (diagonalForget l (diagonalSurface Y)).mapDerivedCategory.map
+      (((diagonalCompletedRestriction l (diagonalSurface Y)).mapDerivedCategorySingleFunctor
+        0).inv.app (diagonalCompletedSource l Y)) ≫
       (cyclicEvaluationAugmentation l Y n eW p).app (diagonalCompletedDomain l Y) ≫ c =
-    (U.mapDerivedCategorySingleFunctor 0).hom.app (Z.obj P) ≫
-      S.map (eW.underlying.inv.app P ≫ sourceIso.hom.hom ≫
-        p.supported.semilinear.hom.hom ≫ m) at haug
-  let g : diagonalIntegralSource Y ⟶ U.obj (cyclic_source_object l Y n) :=
+    ((diagonalForget l (diagonalSurface Y)).mapDerivedCategorySingleFunctor 0).hom.app
+      ((diagonalCompletedRestriction l (diagonalSurface Y)).obj (diagonalCompletedSource l Y)) ≫
+      (DerivedCategory.singleFunctor (DiagonalAb (diagonalSurface Y)) 0).map
+        (eW.underlying.inv.app (diagonalCompletedSource l Y) ≫ sourceIso.hom.hom ≫
+          p.supported.semilinear.hom.hom ≫
+          (p.eW.underlying.inv.app
+            (source (Profinite.continuousMapRingObj.{u} (ZMod (l ^ (n + 1)))) Y) ≫
+            (cartierForget (diagonalResidue.{u} l n) (diagonalSurface Y)).map
+              p.sourceComparison.iso.hom)) at haug
+  let g : diagonalIntegralSource Y ⟶
+      (diagonalForget l (diagonalSurface Y)).obj (cyclic_source_object l Y n) :=
     cartierProIntegralGenerator (diagonalResidue.{u} l n) (diagonalImmersion Y)
   have : Epi g := cyclic_generator_epi l Y n
-  have : U.Faithful := by unfold U diagonalForget; infer_instance
+  have : (diagonalForget l (diagonalSurface Y)).Faithful := by
+    unfold diagonalForget; infer_instance
   dsimp only [cyclicDiscreteRestriction, cyclicCompletedQuotient,
     diagonalCompletedDomain, Functor.comp_obj] at *
-  have hγ := generator_augmentation U
-    ((Z.mapDerivedCategorySingleFunctor 0).app P)
+  have hγ := generator_augmentation (diagonalForget l (diagonalSurface Y))
+    (((diagonalCompletedRestriction l (diagonalSurface Y)).mapDerivedCategorySingleFunctor 0).app
+      (diagonalCompletedSource l Y))
     (cyclicEvaluationSource l Y n eW sourceIso p)
     ((cyclicEvaluationAugmentation l Y n eW p).app (diagonalCompletedDomain l Y))
     (@asIso _ _ _ _ c hc) (diagonalCompletedGenerator l Y) g
-    (eW.underlying.inv.app P ≫ sourceIso.hom.hom ≫ p.supported.semilinear.hom.hom ≫ m)
+    (eW.underlying.inv.app (diagonalCompletedSource l Y) ≫ sourceIso.hom.hom ≫
+      p.supported.semilinear.hom.hom ≫
+      (p.eW.underlying.inv.app
+        (source (Profinite.continuousMapRingObj.{u} (ZMod (l ^ (n + 1)))) Y) ≫
+        (cartierForget (diagonalResidue.{u} l n) (diagonalSurface Y)).map
+          p.sourceComparison.iso.hom))
     hsigma haug
     (source_generator_normalized l Y n eP eW sourceIso source_normalization p)
-  have hlimit := single_limit_projection Z L P
-    (D.ordinary.E.obj (diagonalIntegralSource Y)) _ s0 a n
+  have hlimit := single_limit_projection (diagonalCompletedRestriction l (diagonalSurface Y)) L
+    (diagonalCompletedSource l Y) (D.ordinary.E.obj (diagonalIntegralSource Y)) _ s0 a n
   have hproject :
       (cyclicDiscreteRestriction l (diagonalSurface Y)).map
           ((M.unit n).app (diagonalCompletedDomain l Y)) ≫
@@ -208,7 +227,8 @@ theorem diagonalCyclicQuotient_normalizedSourceEndpoint
           (op n)).mapDerivedCategory.map a.hom ≫
         (((evaluation ℕᵒᵖ (DiagonalMod l (diagonalSurface Y))).obj
           (op n)).mapDerivedCategorySingleFunctor 0).hom.app _ =
-      (Z.mapDerivedCategorySingleFunctor 0).hom.app P ≫
+      ((diagonalCompletedRestriction l (diagonalSurface Y)).mapDerivedCategorySingleFunctor
+          0).hom.app (diagonalCompletedSource l Y) ≫
         (DerivedCategory.singleFunctor _ 0).map
           (s0.hom ≫ limit.π (D.ordinary.E.obj (diagonalIntegralSource Y)) (op n)) := by
     erw [reassoc_of% hsa]
@@ -218,12 +238,14 @@ theorem diagonalCyclicQuotient_normalizedSourceEndpoint
   unfold DiagonalTrace.SupportedSourceConeNormalization at hs0'
   have hs' := hs
   unfold DiagonalSourceNormalization at hs'
-  have hordinary := normalized_inverse U (diagonalCompletedGenerator l Y)
+  have hordinary := normalized_inverse (diagonalForget l (diagonalSurface Y))
+    (diagonalCompletedGenerator l Y)
     (s0.hom ≫ limit.π (D.ordinary.E.obj (diagonalIntegralSource Y)) (op n))
     ((diagonalScalarAdjunction l (diagonalSurface Y)).unit.app (diagonalIntegralSource Y))
     ((D.ordinary.π n).app (diagonalIntegralSource Y)) s g (hs0' n) (eq_of_heq hs')
-  exact CyclicAugmentation.endpoint_generator_argument U
-    ((Z.mapDerivedCategorySingleFunctor 0).app P)
+  exact CyclicAugmentation.endpoint_generator_argument (diagonalForget l (diagonalSurface Y))
+    (((diagonalCompletedRestriction l (diagonalSurface Y)).mapDerivedCategorySingleFunctor 0).app
+      (diagonalCompletedSource l Y))
     (cyclicEvaluationSource l Y n eW sourceIso p) (e.hom.app (diagonalCompletedDomain l Y))
     (sa.hom ≫
       ((evaluation ℕᵒᵖ (DiagonalMod l (diagonalSurface Y))).obj
