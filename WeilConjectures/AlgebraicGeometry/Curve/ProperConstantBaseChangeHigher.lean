@@ -45,7 +45,7 @@ private theorem forget_killed {X : Scheme.{u}}
   simp only [Functor.map_nsmul, NatTrans.app_nsmul, Functor.map_zero, NatTrans.app_zero] at h
   have hx := congrArg (fun φ ↦ φ.hom x) h
   change r • x = 0
-  simpa using hx
+  simpa [mul_apply_eq_comp, natCast_apply_eq_smul] using hx
 
 private theorem standard_prime_comparison
     {K : Type u} [Field K] [IsAlgClosed K] [Algebra k K]

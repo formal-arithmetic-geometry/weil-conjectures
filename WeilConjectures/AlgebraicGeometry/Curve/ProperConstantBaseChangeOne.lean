@@ -63,7 +63,7 @@ theorem proper_constant_base_change_one [IsCurve f] [Smooth f] [ConnectedSpace C
       NatTrans.app_zero] at h
     have hx := congrArg (fun φ ↦ φ.hom x) h
     change n • x = 0
-    simpa using hx
+    simpa [mul_apply_eq_comp, natCast_apply_eq_smul] using hx
   by_cases hr : (r : k) = 0
   · have : CharP k r := (CharP.charP_iff_prime_eq_zero (Fact.out : r.Prime)).mpr hr
     have : CharP k' r := charP_of_injective_algebraMap (algebraMap k k').injective r
