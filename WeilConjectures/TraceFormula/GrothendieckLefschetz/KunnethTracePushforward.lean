@@ -435,9 +435,8 @@ private lemma properSupportedKunnethRoute_prodMapStructure_hom' :
   transport_rfl
 
 omit [Finite Λ] [HasInvertibleExponent Λ (Spec (.of Ω))] in
-/-- The reduction of the Künneth step to its version for direct images: both sides, followed by the
-compact-support Künneth isomorphism of `X ×_s X` and `R(a × a)_! ≅ R(a × a)_*`, are compared
-through the forget-supports isomorphisms. -/
+/-- The Künneth step for abstract functors, given its version `hstar` for the ordinary direct
+images and the comparisons of compactly supported with ordinary direct images. -/
 private lemma eq_of_comp_forgetSupports {𝒮 𝒯 𝒰 𝒳 : Type*} [Category* 𝒮] [Category* 𝒯]
     [Category* 𝒰] [Category* 𝒳] [MonoidalCategory 𝒮]
     {Fπ Gπ : 𝒯 ⥤ 𝒮} (ιπ : Fπ ⟶ Gπ) {Fq Gq : 𝒰 ⥤ 𝒯} (ιq : Fq ≅ Gq) {Fh Fh' Gh : 𝒰 ⥤ 𝒮}
@@ -857,8 +856,7 @@ theorem map_rightDerivedLowerShriekIdIso_comp_counit :
 
 omit [Finite Λ] [HasInvertibleExponent Λ (Spec (.of Ω))] in
 /-- The trace step over abstract braided categories: the projection map followed by the counit is
-the counit followed by the unitors, by the naturality and the right unitality of the projection
-map. -/
+the counit followed by the unitors. -/
 private lemma whiskerRight_comp_projectionMap_comp_map_eq {𝒞 𝒳 : Type*} [Category* 𝒞]
     [Category* 𝒳] [MonoidalCategory 𝒞] [MonoidalCategory 𝒳] [BraidedCategory 𝒞]
     [BraidedCategory 𝒳] {Ra : 𝒳 ⥤ 𝒞} {Fa : 𝒞 ⥤ 𝒳}
@@ -1107,8 +1105,8 @@ theorem whiskerRight_comp_whiskerLeft_dualizingComplexTrace :
   exact whiskerRight_comp_whiskerLeft_map_eq _ _ _ _ h
 
 omit [Finite Λ] [HasInvertibleExponent Λ (Spec (.of Ω))] in
-/-- The assembly of the exceptional Künneth trace compatibility: both sides are compared after
-transposing along an adjunction `Lπ ⊣ Rπ`. -/
+/-- The exceptional Künneth trace compatibility for an abstract adjunction `Lπ ⊣ Rπ`, given the
+transposes of both sides. -/
 private lemma comp_comp_eq_of_comp_counit {𝒞 𝒟 𝒳 : Type*} [Category* 𝒞] [Category* 𝒟]
     [Category* 𝒳] [MonoidalCategory 𝒞] [MonoidalCategory 𝒳] {Lπ : 𝒟 ⥤ 𝒞} {Rπ : 𝒞 ⥤ 𝒟}
     (adj : Lπ ⊣ Rπ) (Ra : 𝒳 ⥤ 𝒞) {S Q Qx S₁ S₂ S₃ : 𝒟} {Kx : 𝒳}

@@ -217,8 +217,7 @@ private lemma map_comp_compIso_comp_tensorComparison_eq {𝒮 𝒳 𝒰 : Type*}
   refine congrArg (τh X Y ≫ Cp.hom.app X ▷ _ ≫ ·) ?_
   simp only [whisker_exchange_assoc]
 
-/-- The assembly of the Künneth step over the point: both sides are transposed along `Lh ⊣ Rh`
-and brought to the normal form `τh ≫ (- ▷ -) ≫ (- ◁ -)`. -/
+/-- The Künneth step over the point for abstract adjunctions and tensor comparisons. -/
 private lemma comp_map_comp_compIso_eq_of_counit {𝒮 𝒯 𝒰 𝒳 : Type*} [Category* 𝒮]
     [Category* 𝒯] [Category* 𝒰] [Category* 𝒳] [MonoidalCategory 𝒮] [MonoidalCategory 𝒯]
     [MonoidalCategory 𝒰] [MonoidalCategory 𝒳] [BraidedCategory 𝒯] [BraidedCategory 𝒰]
