@@ -9,6 +9,12 @@ public import WeilConjectures.AlgebraicGeometry.ProEtale.Finite.ProEtaleFiniteMo
 public import WeilConjectures.SixFunctors.Etale.Derived.Tensor
 public import WeilConjectures.ConstructibleSheaf.LisseRankOne
 public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.TensorProductOfUniverses
+public import WeilConjectures.AlgebraicGeometry.ProEtale.Intrinsic.ProEtaleIntrinsicTensorComparison
+public import WeilConjectures.SixFunctors.ProEtale.Comparison.Monoidal
+public import WeilConjectures.CategoryTheory.DerivedCategory.TensorRightSingleFlat
+public import WeilConjectures.Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
+public import WeilConjectures.Algebra.Homology.TensorColimitsIndependentCoefficients
+import WeilConjectures.AlgebraicGeometry.EtaleLineFlatBraiding
 
 /-!
 # The étale to pro-étale comparison and tensor products with lines
@@ -20,13 +26,14 @@ is locally free of rank one.
 
 ## Main statements
 
+* `AlgebraicGeometry.ProEtale.nonempty_finiteCoefficientIntrinsicComparison_tensorRightIso`:
+  the underived statement, for any object `L`.
 * `AlgebraicGeometry.ProEtale.nonempty_finiteCoefficientIntrinsicDerivedComparison_tensorIso`
 
 ## Implementation details
 
-The statement is still open (`sorry`). The intended proof: since `L` is flat, the derived tensor
-product with `L` is the termwise tensor product
-(`Functor.leftDerivedFunctorIsoMapDerivedCategory` for an exact functor); the comparison `ν^*`
+Since `L` is flat, the derived tensor product with `L` is the termwise tensor product
+(`DerivedCategory.tensorRightSingleFunctorObjIsoMapDerivedCategory`); the comparison `ν^*`
 is strong monoidal (`AlgebraicGeometry.ProEtale.monoidal_comparisonUpperStar`), and the intrinsic
 realization intertwines the tensor products by a fixed object
 (`AlgebraicGeometry.ProEtale.proEtale_intrinsic_tensorRight_comparison`). All three functors
@@ -40,11 +47,36 @@ set_option autoImplicit false
 
 universe u
 
-open CategoryTheory Limits
+open CategoryTheory Limits MonoidalCategory
 
 namespace AlgebraicGeometry.ProEtale
 
 open Scheme
+
+/-- The comparison from étale to pro-étale constant coefficients intertwines the tensor product
+with a sheaf `L` with the tensor product with any object `M` isomorphic to the comparison of
+`L`: the comparison `ν^*` is strong monoidal and the intrinsic realization respects tensor
+products. -/
+theorem nonempty_finiteCoefficientIntrinsicComparison_tensorRightIso (T : Scheme.{u})
+    (A : Type u) [CommRing A] [Finite A]
+    (L : Sheaf T.smallEtaleTopology (ModuleCat.{u + 1} (ULift.{u + 1, u} A)))
+    (M : proEtaleRingModules T (proEtaleConstantRing T A))
+    (e : (finiteCoefficientIntrinsicComparison T A).obj L ≅ M) :
+    Nonempty (finiteCoefficientIntrinsicComparison T A ⋙
+        SheafOfModules.siteSheafTensorRight.{u, u + 1, u + 1, u + 1}
+          (A := proEtaleConstantRing T A) M ≅
+      tensorRight L ⋙ finiteCoefficientIntrinsicComparison T A) := by
+  let R := proEtaleConstantRing T A
+  let ν := comparisonUpperStar (ModuleCat.{u + 1} (ULift.{u + 1, u} A)) T
+  obtain ⟨i⟩ := proEtale_intrinsic_tensorRight_comparison T A (ν.obj L)
+  let := SheafOfModules.isMonoidal_W_independentCoefficients R
+  let := SheafOfModules.monoidalCategory R
+  exact ⟨Functor.isoWhiskerLeft _
+    (SheafOfModules.siteSheafTensorRightIso R M ≪≫ (curriedTensor _).flip.mapIso e.symm ≪≫
+      (SheafOfModules.siteSheafTensorRightIso R _).symm) ≪≫
+    Functor.isoWhiskerLeft ν i ≪≫
+    Functor.isoWhiskerRight (Functor.Monoidal.commTensorRight ν L)
+      (finiteCoefficientIntrinsicRealization T A)⟩
 
 /-- The comparison from étale to pro-étale constant coefficients intertwines the derived tensor
 product with a lisse sheaf `L` of rank one with the tensor product with an exact comparison
@@ -66,6 +98,13 @@ theorem nonempty_finiteCoefficientIntrinsicDerivedComparison_tensorIso (T : Sche
       finiteCoefficientIntrinsicDerivedComparison T A ⋙
         (SheafOfModules.siteSheafTensorRight.{u, u + 1, u + 1, u + 1}
           (A := proEtaleConstantRing T A) M).mapDerivedCategory) := by
-  sorry
+  have hflat := (Etale.CoordinateTrace.etaleLineFlatAndBraiding _ L hL).1
+  have : PreservesFiniteLimits (tensorRight L) := hflat.2.1
+  have : PreservesFiniteColimits (tensorRight L) := hflat.2.2
+  obtain ⟨i⟩ := nonempty_finiteCoefficientIntrinsicComparison_tensorRightIso T A L M e
+  exact ⟨Functor.isoWhiskerRight
+      (DerivedCategory.tensorRightSingleFunctorObjIsoMapDerivedCategory L hflat) _ ≪≫
+    Functor.mapDerivedCategoryCompIso _ _ ≪≫ Functor.mapDerivedCategoryNatIso i.symm ≪≫
+    (Functor.mapDerivedCategoryCompIso _ _).symm⟩
 
 end AlgebraicGeometry.ProEtale
