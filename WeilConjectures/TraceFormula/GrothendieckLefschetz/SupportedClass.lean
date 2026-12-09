@@ -5,7 +5,7 @@ Authors: Claude
 -/
 module
 
-public import WeilConjectures.TraceFormula.GrothendieckLefschetz.TraceClass
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.TraceClassPushforward
 
 /-!
 # The supported class of a cohomological correspondence, finite coefficients
@@ -62,20 +62,6 @@ def withCoeff (K' : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 
   quasiCompact := c.quasiCompact
   u := u'
 
-/-- The tail `Rs^! RΔ_* ω_X ≅ Rι_* Rd^! ω_X ≅ Rι_* ω_Fix(c)` of the trace morphism: dual base
-change in the cartesian fixed square and the composition isomorphism of the dualizing
-complexes. -/
-noncomputable def traceMapTail :
-    (R(c.support)^![Λ]).obj
-        ((R((pullback.diagonal a)_*[ModuleCat.{u + 1} Λ])).obj (dualizingComplex Λ a)) ⟶
-      (R((fixedSchemeι a c.c₁ c.c₂ c.w)_*[ModuleCat.{u + 1} Λ])).obj
-        (dualizingComplex Λ c.fixedSchemeHom) :=
-  ((rightDerivedUpperShriekLowerStarBaseChangeIso Λ
-      (isPullback_fixedScheme a c.c₁ c.c₂ c.w)).app (dualizingComplex Λ a)).hom ≫
-    (R((fixedSchemeι a c.c₁ c.c₂ c.w)_*[ModuleCat.{u + 1} Λ])).map
-      (rightDerivedUpperShriekDualizingComplexIso Λ (fixedSchemeProj a c.c₁ c.c₂ c.w) a
-        (rightDerivedLowerShriekCompIso Λ (fixedSchemeProj a c.c₁ c.c₂ c.w) a)).hom
-
 /-- The additive map `Hom(Rs_! Λ_C, RΔ_* ω_X) →+ Hom(Λ_Fix(c), ω_Fix(c))` through which the trace
 class factors: the `Rs_! ⊣ Rs^!` adjoint, the tail of the trace morphism and the `Lι^* ⊣ Rι_*`
 adjoint, read through `Λ_Fix(c) ≅ Lι^* Λ_C`. -/
@@ -109,7 +95,8 @@ theorem traceClass_eq_traceClassOfKernel
   simp only [traceClassOfKernel, supportedClass, AddMonoidHom.coe_comp, Function.comp_apply,
     AddEquiv.coe_toAddMonoidHom, Adjunction.homAddEquiv_apply, Adjunction.homAddEquiv_symm_apply,
     Adjunction.homEquiv_naturality_right, Equiv.apply_symm_apply]
-  simp only [traceClass, traceMap, traceMapTail, Preadditive.leftComp, Preadditive.rightComp,
+  simp only [traceClass, traceMap, traceMapTail, baseChangeTail, fixedSchemeDualizingIso,
+    Preadditive.leftComp, Preadditive.rightComp,
     AddMonoidHom.mk'_apply, Category.assoc]
 
 end CohomologicalCorrespondence
