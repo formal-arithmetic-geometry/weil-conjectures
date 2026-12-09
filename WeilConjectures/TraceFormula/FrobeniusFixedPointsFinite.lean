@@ -92,7 +92,8 @@ lemma finite_geometricFrobeniusPowFixedField {N : ℕ} (hN : N ≠ 0) :
     Finite (geometricFrobeniusPowFixedField k N) := by
   let p : Polynomial (AlgebraicClosure k) := Polynomial.X ^ (Nat.card k ^ N) - Polynomial.X
   have hp : p ≠ 0 :=
-    FiniteField.X_pow_card_pow_sub_X_ne_zero (AlgebraicClosure k) hN Finite.one_lt_card
+    Polynomial.X_pow_sub_X_ne_zero (R := AlgebraicClosure k)
+      (Nat.one_lt_pow hN Finite.one_lt_card)
   have hfin : {y : AlgebraicClosure k | p.IsRoot y}.Finite :=
     Polynomial.finite_setOfPred_isRoot hp
   refine Set.Finite.to_subtype (hfin.subset fun y hy ↦ ?_)

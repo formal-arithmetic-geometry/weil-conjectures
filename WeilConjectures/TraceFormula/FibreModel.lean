@@ -122,7 +122,7 @@ instance finite_frobeniusFixedField {m : ℕ} [NeZero m] :
     Finite (frobeniusFixedField k₀ k m) := by
   classical
   have hq : 1 < Nat.card k₀ ^ m := Nat.one_lt_pow (NeZero.ne m) Finite.one_lt_card
-  have hf := FiniteField.X_pow_card_sub_X_ne_zero k hq
+  have hf := Polynomial.X_pow_sub_X_ne_zero (R := k) hq
   refine Set.Finite.to_subtype ((Polynomial.X ^ (Nat.card k₀ ^ m) - Polynomial.X :
     Polynomial k).roots.toFinset.finite_toSet.subset fun a ha ↦ ?_)
   have h := mem_frobeniusFixedField_iff.1 ha
