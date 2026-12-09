@@ -151,48 +151,73 @@ private theorem cyclic_augmentation_forward
           (eW.underlying.inv.app P ≫ sourceIso.hom.hom ≫
             p.supported.semilinear.hom.hom ≫ m) := by
   dsimp only
-  let U := diagonalForget l (diagonalSurface Y)
-  let Z := diagonalCompletedRestriction l (diagonalSurface Y)
-  let V := Mod.forget (D := DiagonalAb (diagonalSurface Y))
-    (condensedRingObj
-      (Profinite.continuousMapRingObj.{u} (ZMod (l ^ (n + 1)))) (diagonalSurface Y))
-  let V0 := Mod.forget (D := DiagonalAb (diagonalSurface Y))
-    (condensedRingObj (Profinite.continuousMapRingObj.{u} ℤ_[l]) (diagonalSurface Y))
-  let R := derivedScalars (cyclicMap l n) (diagonalSurface Y)
-  let P := diagonalCompletedSource l Y
-  let q := (eW.F.mapDerivedCategorySingleFunctor 0).app P ≪≫
-    (DerivedCategory.singleFunctor _ 0).mapIso sourceIso
-  let N := source (Profinite.continuousMapRingObj.{u} (ZMod (l ^ (n + 1)))) Y
-  let S := DerivedCategory.singleFunctor (DiagonalAb (diagonalSurface Y)) 0
-  let m := p.eW.underlying.inv.app N ≫
-    (cartierForget (diagonalResidue.{u} l n) (diagonalSurface Y)).map
-      p.sourceComparison.iso.hom
-  have hn := (scalarUnderlyingUnit (cyclicMap l n) (diagonalSurface Y)).naturality q.hom
+  -- The local functors and objects are spelled out instead of being `let`-bound: comparing a
+  -- `let` variable with its value under `Functor.obj` makes the kernel unfold derived functors.
+  have hn := (scalarUnderlyingUnit (cyclicMap l n) (diagonalSurface Y)).naturality
+    ((eW.F.mapDerivedCategorySingleFunctor 0).app (diagonalCompletedSource l Y) ≪≫
+      (DerivedCategory.singleFunctor _ 0).mapIso sourceIso).hom
   dsimp only [Functor.comp_map] at hn
   have hs := scalar_unit_endpoint (cyclicMap l n) (diagonalSurface Y) p.supported
-  have hb := single_comparison_post eW.F V0 P sourceIso
-    (U.mapDerivedCategory.map ((Z.mapDerivedCategorySingleFunctor 0).inv.app P))
+  have hb := single_comparison_post eW.F
+    (Mod.forget (D := DiagonalAb (diagonalSurface Y))
+      (condensedRingObj (Profinite.continuousMapRingObj.{u} ℤ_[l]) (diagonalSurface Y)))
+    (diagonalCompletedSource l Y) sourceIso
+    ((diagonalForget l (diagonalSurface Y)).mapDerivedCategory.map
+      (((diagonalCompletedRestriction l (diagonalSurface Y)).mapDerivedCategorySingleFunctor
+        0).inv.app (diagonalCompletedSource l Y)))
     ((cyclicCompletedUnderlying l Y eW).hom.app (diagonalCompletedDomain l Y))
-    ((U.mapDerivedCategorySingleFunctor 0).hom.app (Z.obj P))
-    (eW.underlying.inv.app P) (completed_underlying_single l Y eW)
-  exact augmentation_transport S (eW.underlying.inv.app P) sourceIso.hom.hom
-    p.supported.semilinear.hom.hom m
-    (U.mapDerivedCategory.map ((Z.mapDerivedCategorySingleFunctor 0).inv.app P))
+    (((diagonalForget l (diagonalSurface Y)).mapDerivedCategorySingleFunctor 0).hom.app
+      ((diagonalCompletedRestriction l (diagonalSurface Y)).obj (diagonalCompletedSource l Y)))
+    (eW.underlying.inv.app (diagonalCompletedSource l Y)) (completed_underlying_single l Y eW)
+  exact augmentation_transport (DerivedCategory.singleFunctor (DiagonalAb (diagonalSurface Y)) 0)
+    (eW.underlying.inv.app (diagonalCompletedSource l Y)) sourceIso.hom.hom
+    p.supported.semilinear.hom.hom
+    (p.eW.underlying.inv.app (source (Profinite.continuousMapRingObj.{u} (ZMod (l ^ (n + 1)))) Y) ≫
+      (cartierForget (diagonalResidue.{u} l n) (diagonalSurface Y)).map
+        p.sourceComparison.iso.hom)
+    ((diagonalForget l (diagonalSurface Y)).mapDerivedCategory.map
+      (((diagonalCompletedRestriction l (diagonalSurface Y)).mapDerivedCategorySingleFunctor
+        0).inv.app (diagonalCompletedSource l Y)))
     ((cyclicCompletedUnderlying l Y eW).hom.app (diagonalCompletedDomain l Y))
     ((scalarUnderlyingUnit (cyclicMap l n) (diagonalSurface Y)).app
       (eW.F.mapDerivedCategory.obj (diagonalCompletedDomain l Y)))
     ((cyclicEvaluationUnderlying l Y n eW p).app (diagonalCompletedDomain l Y))
-    (V0.mapDerivedCategory.map q.hom) (V.mapDerivedCategory.map (R.map q.hom))
+    ((Mod.forget (D := DiagonalAb (diagonalSurface Y))
+      (condensedRingObj (Profinite.continuousMapRingObj.{u} ℤ_[l])
+        (diagonalSurface Y))).mapDerivedCategory.map
+      ((eW.F.mapDerivedCategorySingleFunctor 0).app (diagonalCompletedSource l Y) ≪≫
+        (DerivedCategory.singleFunctor _ 0).mapIso sourceIso).hom)
+    ((Mod.forget (D := DiagonalAb (diagonalSurface Y))
+      (condensedRingObj (Profinite.continuousMapRingObj.{u} (ZMod (l ^ (n + 1))))
+        (diagonalSurface Y))).mapDerivedCategory.map
+      ((derivedScalars (cyclicMap l n) (diagonalSurface Y)).map
+        ((eW.F.mapDerivedCategorySingleFunctor 0).app (diagonalCompletedSource l Y) ≪≫
+          (DerivedCategory.singleFunctor _ 0).mapIso sourceIso).hom))
     ((scalarUnderlyingUnit (cyclicMap l n) (diagonalSurface Y)).app
       ((DerivedCategory.singleFunctor _ 0).obj
         (source (Profinite.continuousMapRingObj.{u} ℤ_[l]) Y)))
-    (V.mapDerivedCategory.map p.supported.iso.hom)
-    ((V.mapDerivedCategorySingleFunctor 0).hom.app N)
-    ((V0.mapDerivedCategorySingleFunctor 0).hom.app
+    ((Mod.forget (D := DiagonalAb (diagonalSurface Y))
+      (condensedRingObj (Profinite.continuousMapRingObj.{u} (ZMod (l ^ (n + 1))))
+        (diagonalSurface Y))).mapDerivedCategory.map p.supported.iso.hom)
+    (((Mod.forget (D := DiagonalAb (diagonalSurface Y))
+      (condensedRingObj (Profinite.continuousMapRingObj.{u} (ZMod (l ^ (n + 1))))
+        (diagonalSurface Y))).mapDerivedCategorySingleFunctor 0).hom.app
+      (source (Profinite.continuousMapRingObj.{u} (ZMod (l ^ (n + 1)))) Y))
+    (((Mod.forget (D := DiagonalAb (diagonalSurface Y))
+      (condensedRingObj (Profinite.continuousMapRingObj.{u} ℤ_[l])
+        (diagonalSurface Y))).mapDerivedCategorySingleFunctor 0).hom.app
       (source (Profinite.continuousMapRingObj.{u} ℤ_[l]) Y))
-    ((U.mapDerivedCategorySingleFunctor 0).hom.app (Z.obj P))
-    (V.mapDerivedCategory.map (R.map q.hom ≫ p.supported.iso.hom))
-    (V.mapDerivedCategory.map_comp _ _) hn.symm hs hb
+    (((diagonalForget l (diagonalSurface Y)).mapDerivedCategorySingleFunctor 0).hom.app
+      ((diagonalCompletedRestriction l (diagonalSurface Y)).obj (diagonalCompletedSource l Y)))
+    ((Mod.forget (D := DiagonalAb (diagonalSurface Y))
+      (condensedRingObj (Profinite.continuousMapRingObj.{u} (ZMod (l ^ (n + 1))))
+        (diagonalSurface Y))).mapDerivedCategory.map
+      ((derivedScalars (cyclicMap l n) (diagonalSurface Y)).map
+        ((eW.F.mapDerivedCategorySingleFunctor 0).app (diagonalCompletedSource l Y) ≪≫
+          (DerivedCategory.singleFunctor _ 0).mapIso sourceIso).hom ≫ p.supported.iso.hom))
+    ((Mod.forget (D := DiagonalAb (diagonalSurface Y))
+      (condensedRingObj (Profinite.continuousMapRingObj.{u} (ZMod (l ^ (n + 1))))
+        (diagonalSurface Y))).mapDerivedCategory.map_comp _ _) hn.symm hs hb
 
 private theorem generator_augmentation
     {A B : Type*} [Category A] [Category B] [Abelian A] [Abelian B]
