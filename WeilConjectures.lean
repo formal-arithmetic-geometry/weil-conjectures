@@ -366,6 +366,7 @@ public import WeilConjectures.Algebra.Homology.DerivedCategory.Ext.MapExactFunct
 public import WeilConjectures.Algebra.Homology.DerivedCategory.Ext.ModuleOfRingHom
 public import WeilConjectures.Algebra.Homology.DerivedCategory.Ext.TowerLimit
 public import WeilConjectures.Algebra.Homology.DerivedCategory.Ext.TowerLimitIso
+public import WeilConjectures.Algebra.Homology.DerivedCategory.FilteredInternalHom
 public import WeilConjectures.Algebra.Homology.DerivedCategory.FilteredProjectiveModel
 public import WeilConjectures.Algebra.Homology.DerivedCategory.HomToInjective
 public import WeilConjectures.Algebra.Homology.DerivedCategory.HomologyDevissage
