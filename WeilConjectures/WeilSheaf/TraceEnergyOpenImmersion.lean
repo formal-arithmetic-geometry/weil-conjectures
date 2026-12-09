@@ -21,13 +21,6 @@ by zero and of the direct image are both `w`:
 
 `ν(j_!G) = ν(j_*G) = w`.
 
-For `j_!G` the trace energies are those of `G`, since the trace function of `j_!G` is that of
-`G` on `U₀` and vanishes outside `U₀`. For `j_*G` the trace energies are those of `G` plus a
-boundary contribution over the finitely many closed points outside `U₀`, which is `O(q^{nw})`
-by the boundary semicontinuity of weights
-(`AlgebraicGeometry.WeilSheaf.hasWeightsAtMost_directImage`). In both cases the `L²`-rigidity
-`AlgebraicGeometry.WeilSheaf.l2Weight_eq_of_isPunctuallyPureOfWeight` gives `ν(G) = w`.
-
 ## Main statements
 
 - `AlgebraicGeometry.WeilSheaf.traceEnergy_extensionByZero`: `S_n(j_!G) = S_n(G)`.
@@ -35,6 +28,15 @@ by the boundary semicontinuity of weights
   `ν(j_!G) = ν(j_*G)`.
 - `AlgebraicGeometry.WeilSheaf.l2Weight_extensionByZero_eq_and_l2Weight_directImage_eq`:
   `ν(j_!G) = w` and `ν(j_*G) = w`.
+
+## Implementation details
+
+For `j_!G` the trace energies are those of `G`, since the trace function of `j_!G` is that of
+`G` on `U₀` and vanishes outside `U₀`. For `j_*G` the trace energies are those of `G` plus a
+boundary contribution over the finitely many closed points outside `U₀`, which is `O(q^{nw})`
+by the boundary semicontinuity of weights
+(`AlgebraicGeometry.WeilSheaf.hasWeightsAtMost_directImage`). In both cases the `L²`-rigidity
+`AlgebraicGeometry.WeilSheaf.l2Weight_eq_of_isPunctuallyPureOfWeight` gives `ν(G) = w`.
 
 The case of a dense open of the affine line, for `j_*`, is
 `AlgebraicGeometry.WeilSheaf.LisseOnDenseOpen.l2Weight_directImage`.
@@ -180,8 +182,7 @@ private lemma curve_facts :
     exact GeometricallyConnected.of_geometricallyIrreducible _
 
 /-- The trace energies of the direct image `j_*G` of a lisse sheaf with weights at most `w`
-exceed those of `G` by at most `C q^{nw}`: the boundary consists of finitely many closed points,
-at which `j_*G` has weights at most `w` by the boundary semicontinuity of weights. -/
+exceed those of `G` by at most `C q^{nw}`. -/
 theorem exists_traceEnergy_directImage_le_add {G : WeilSheaf k₀ l U} (hG : G.IsLisse) {w : ℝ}
     (h : G.HasWeightsAtMost ι w) :
     ∃ C : ℝ, ∀ m : ℕ, ((directImage j).obj G).traceEnergy ι m ≤
@@ -263,7 +264,7 @@ theorem l2Weight_extensionByZero_eq {G : WeilSheaf k₀ l U} (hG : ¬ IsZero G) 
   exact l2Weight_eq_of_isPunctuallyPureOfWeight ι G hG hlisse hpure
 
 /-- The direct image of a nonzero lisse sheaf `G` on `U₀`, punctually `ι`-pure of weight `w`,
-has `L²`-weight `ν(j_*G) = w`: its trace energies exceed those of `G` by `O(q^{nw})`. -/
+has `L²`-weight `ν(j_*G) = w`. -/
 theorem l2Weight_directImage_eq {G : WeilSheaf k₀ l U} (hG : ¬ IsZero G) (hlisse : G.IsLisse)
     {w : ℝ} (hpure : G.IsPunctuallyPureOfWeight ι w) :
     ((directImage j).obj G).l2Weight ι = w := by
@@ -284,9 +285,7 @@ theorem l2Weight_directImage_eq {G : WeilSheaf k₀ l U} (hG : ¬ IsZero G) (hli
 
 /-- *Sums of squared traces of `j_!` and `j_*`*, first clause: let `j : U₀ ↪ X₀` be a dense open
 of a smooth geometrically connected affine curve and `G` a nonzero lisse Weil sheaf on `U₀`,
-punctually `ι`-pure of weight `w`. Then `ν(j_!G) = ν(j_*G)`.
-
-Blueprint: `corollary-sums-squared-traces-j-shriek--1`. -/
+punctually `ι`-pure of weight `w`. Then `ν(j_!G) = ν(j_*G)`. -/
 theorem l2Weight_extensionByZero_eq_l2Weight_directImage {G : WeilSheaf k₀ l U}
     (hG : ¬ IsZero G) (hlisse : G.IsLisse) {w : ℝ} (hpure : G.IsPunctuallyPureOfWeight ι w) :
     ((extensionByZero j).obj G).l2Weight ι = ((directImage j).obj G).l2Weight ι := by
@@ -294,9 +293,7 @@ theorem l2Weight_extensionByZero_eq_l2Weight_directImage {G : WeilSheaf k₀ l U
 
 /-- *Sums of squared traces of `j_!` and `j_*`*: let `j : U₀ ↪ X₀` be a dense open of a smooth
 geometrically connected affine curve and `G` a nonzero lisse Weil sheaf on `U₀`, punctually
-`ι`-pure of weight `w`. Then `ν(j_!G) = ν(j_*G) = w`.
-
-Blueprint: `corollary-sums-squared-traces-j-shriek`. -/
+`ι`-pure of weight `w`. Then `ν(j_!G) = ν(j_*G) = w`. -/
 theorem l2Weight_extensionByZero_eq_and_l2Weight_directImage_eq {G : WeilSheaf k₀ l U}
     (hG : ¬ IsZero G) (hlisse : G.IsLisse) {w : ℝ} (hpure : G.IsPunctuallyPureOfWeight ι w) :
     ((extensionByZero j).obj G).l2Weight ι = w ∧ ((directImage j).obj G).l2Weight ι = w :=
