@@ -81,9 +81,11 @@ direct image is the identity on sections (`exists_sectionGeometry`). `SpTowerShr
 does not record this, and it does not seem to follow from its fields: twisting both
 `levelPushUnderlying` and `moduleUnderlying` by `-1` appears to respect all of them. The
 invertibility of `b_q` is only proved through `DiagonalTrace.Model`. There is no projection
-formula on towers over a general field (`Laws.projection_iso` is stated over finite fields),
-no level `n` formula for `SpTowerShriek.projection`, and no comparison of the level `n` trace
-and diagonal class with the étale ones of `Etale.exists_projectiveLineAdjunction`.
+formula on towers over a general field (`Laws.projection_iso` is stated over finite fields;
+`SpTowerProjection.isIso_projection_iff` reduces it to the finite projection maps
+`SpTowerProjection.finiteProperMap`, which are not yet compared with the pro-étale projection
+formula), and no comparison of the level `n` trace and diagonal class with the étale ones of
+`Etale.exists_projectiveLineAdjunction`.
 
 The functors on constructible complexes are built with `ObjectProperty.lift`: level `n` compact
 support preserves them by `spFiniteConstructibleTor_reductionCompactSupport_of_isProper`, and the
