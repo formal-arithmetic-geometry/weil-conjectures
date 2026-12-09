@@ -238,7 +238,7 @@ theorem homEquiv_sectionTrace_comp_exceptionalPushforwardMap (hq₁ : q ≫ π�
   have B3 := rightDerivedLowerShriekCompIso_congr_assoc_app Λ ((c ≫ p₂) ≫ a) δ (a'' := π₁)
     (a' := 𝟙 s) (a := (c ≫ p₂) ≫ a) (Category.comp_id _) hδ₁ hbδ
   have B4 := rightDerivedLowerShriekCompIso_id_right_hom_app Λ ((c ≫ p₂) ≫ a)
-  have B5 := map_congrIso_hom_app_comp_compIso_inv_app (Λ := Λ) π₁ hcq
+  have B5 := map_congrIso_hom_app_comp_compIso_inv_app (Λ := Λ) hcq π₁
   have B6 (Y : DerivedCategory (Sheaf C.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
       (rightDerivedLowerShriekCongrIso Λ (congrArg (fun f => f ≫ π₁) hcq)).hom.app Y ≫
         (rightDerivedLowerShriekCongrIso Λ h₁₂).hom.app Y =

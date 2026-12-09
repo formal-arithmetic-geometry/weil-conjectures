@@ -8,6 +8,7 @@ module
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KernelHomUncurry
 public import WeilConjectures.CategoryTheory.Adjunction.SectionUnitComp
 public import WeilConjectures.SixFunctors.Etale.Derived.LowerShriekCompIsoUnit
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.RelativePullbackBaseChange
 import WeilConjectures.Tactic.TransportExact
 
 /-!
@@ -111,19 +112,5 @@ lemma rightDerivedLowerShriekCongrIso_symm {f f' : X ⟶ Y} [HasCompactification
     rightDerivedLowerShriekCongrIso Λ e.symm = (rightDerivedLowerShriekCongrIso Λ e).symm := by
   subst e
   rfl
-
-/-- The composition isomorphism of the lower shriek is natural in the first morphism with
-respect to the congruence isomorphisms. -/
-lemma map_congrIso_hom_app_comp_compIso_inv_app {f f' : X ⟶ Y} (g : Y ⟶ Z) (e : f = f')
-    [HasCompactification f] [HasCompactification f'] [HasCompactification g]
-    [HasCompactification (f ≫ g)] [HasCompactification (f' ≫ g)] [QuasiCompact (f ≫ g)]
-    [QuasiCompact (f' ≫ g)]
-    (P : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
-    (R(g)_![ModuleCat.{u + 1} Λ]).map ((rightDerivedLowerShriekCongrIso Λ e).hom.app P) ≫
-        (rightDerivedLowerShriekCompIso Λ f' g).inv.app P =
-      (rightDerivedLowerShriekCompIso Λ f g).inv.app P ≫
-        (rightDerivedLowerShriekCongrIso Λ (congrArg (· ≫ g) e)).hom.app P := by
-  subst e
-  simp [rightDerivedLowerShriekCongrIso_refl]
 
 end AlgebraicGeometry.Etale
