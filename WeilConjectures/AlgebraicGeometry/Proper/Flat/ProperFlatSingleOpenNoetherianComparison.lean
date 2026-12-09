@@ -163,6 +163,8 @@ theorem properFlat_single_open_noetherian_comparison
     exact ⟨inferInstance, inferInstance⟩
   obtain ⟨adj⟩ := Scheme.Modules.nonempty_tensorPullbackAdjunction (g ≫ W.ι)
   let : (Scheme.Modules.tensorPullback (g ≫ W.ι)).Additive := adj.left_adjoint_additive
+  let : (Scheme.Modules.overEquiv V).inverse.PreservesZeroMorphisms :=
+    Functor.preservesZeroMorphisms_of_isLeftAdjoint _
   let : (Scheme.Modules.overEquiv V).inverse.Additive :=
     Functor.additive_of_preserves_binary_products _
   let L := Scheme.Modules.tensorPullback (g ≫ W.ι) ⋙ (Scheme.Modules.overEquiv V).inverse
