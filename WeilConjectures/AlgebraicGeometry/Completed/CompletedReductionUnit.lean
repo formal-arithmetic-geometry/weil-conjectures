@@ -199,6 +199,44 @@ private theorem exactAugmentation_existsUnique
     exact (hτ' P hP).trans (hτ P).symm
   apply (cancel_epi (E.mapDerivedCategory.map e.hom)).1
   rw [τ'.naturality, τ.naturality, he]
+/-- `exactAugmentation_existsUnique`, with the counit condition written through the
+quotient comparisons, as in `HasCompletedReductionTowerUnitNormalization`. -/
+private theorem exactAugmentation_existsUnique_normalized
+    {B C : Type*} [Category B] [Abelian B] [Category C] [Abelian C]
+    [HasDerivedCategory B] [HasDerivedCategory C]
+    (E F : B ⥤ C) [E.Additive] [F.Additive]
+    [PreservesFiniteLimits E] [PreservesFiniteColimits E]
+    (L : DerivedCategory B ⥤ DerivedCategory C)
+    (ε : DerivedCategory.Qh ⋙ L ⟶
+      F.mapHomotopyCategory (.up ℤ) ⋙ DerivedCategory.Qh)
+    [L.IsLeftDerivedFunctor ε (HomotopyCategory.quasiIso B (.up ℤ))]
+    (u : E ⟶ F) (S : CochainComplex B ℤ → Prop)
+    (hiso : ∀ P, S P → IsIso (ε.app ((HomotopyCategory.quotient B (.up ℤ)).obj P)))
+    (hrep : ∀ K : DerivedCategory B, ∃ P, S P ∧ Nonempty (DerivedCategory.Q.obj P ≅ K)) :
+    ∃! τ : E.mapDerivedCategory ⟶ L, ∀ P : CochainComplex B ℤ, S P →
+      τ.app (DerivedCategory.Q.obj P) ≫
+          L.map ((DerivedCategory.quotientCompQhIso _).inv.app P) ≫
+          ε.app ((HomotopyCategory.quotient _ (.up ℤ)).obj P) ≫
+          DerivedCategory.Qh.map ((F.mapHomotopyCategoryFactors (.up ℤ)).hom.app P) ≫
+          (DerivedCategory.quotientCompQhIso _).hom.app ((F.mapHomologicalComplex (.up ℤ)).obj P) =
+        E.mapDerivedCategoryFactors.hom.app P ≫
+          DerivedCategory.Q.map ((NatTrans.mapHomologicalComplex u (.up ℤ)).app P) := by
+  have h (τ : E.mapDerivedCategory ⟶ L) (P : CochainComplex B ℤ) :
+      τ.app (DerivedCategory.Q.obj P) ≫
+          L.map ((DerivedCategory.quotientCompQhIso _).inv.app P) ≫
+          ε.app ((HomotopyCategory.quotient _ (.up ℤ)).obj P) ≫
+          DerivedCategory.Qh.map ((F.mapHomotopyCategoryFactors (.up ℤ)).hom.app P) ≫
+          (DerivedCategory.quotientCompQhIso _).hom.app ((F.mapHomologicalComplex (.up ℤ)).obj P) =
+        τ.app (DerivedCategory.Q.obj P) ≫ ε.app ((HomotopyCategory.quotient B (.up ℤ)).obj P) := by
+    have hL : L.map ((DerivedCategory.quotientCompQhIso B).inv.app P) = 𝟙 _ := L.map_id _
+    have hQ : DerivedCategory.Qh.map ((F.mapHomotopyCategoryFactors (.up ℤ)).hom.app P) = 𝟙 _ :=
+      DerivedCategory.Qh.map_id _
+    have hC : (DerivedCategory.quotientCompQhIso C).hom.app
+        ((F.mapHomologicalComplex (.up ℤ)).obj P) = 𝟙 _ := rfl
+    rw [hL, hQ, hC]
+    erw [Category.id_comp, Category.id_comp, Category.comp_id]
+  simp only [h]
+  exact exactAugmentation_existsUnique E F L ε u S hiso hrep
 
 private theorem independentKFlatRepresentatives
     {C : Type u₁} [Category.{v₁} C] [EssentiallySmall.{u₂} C]
@@ -234,29 +272,11 @@ theorem completedReductionTowerUnit_exists (T : Scheme.{u}) :
   have : (completedReductionModuleTowerFunctor T d).Additive :=
     completedReductionModuleTowerFunctor_additive T d
   have hrep := independentKFlatRepresentatives (pbcAdicCompletion T d)
-  obtain ⟨τ, hτ, huniq⟩ := exactAugmentation_existsUnique (completedTowerConstant d T)
+  exact exactAugmentation_existsUnique_normalized (completedTowerConstant d T)
     (completedReductionModuleTowerFunctor T d) (completedReductionTower T d)
     (completedReductionTowerCounit d T) (completedReductionModuleUnit d T)
     (fun P ↦ CochainComplex.IsKFlatIndependentCoefficients (R := pbcAdicCompletion T d) P)
     (completedReductionTower_properties T d).2.2 hrep
-  refine ⟨τ, ?_, ?_⟩
-  · intro P hP
-    dsimp only [HasCompletedReductionTowerUnitNormalization, DerivedCategory.quotientCompQhIso,
-      HomologicalComplexUpToQuasiIso.quotientCompQhIso, Quotient.lift.isLift,
-      Functor.mapHomotopyCategoryFactors, NatIso.ofComponents, Iso.refl]
-    erw [CategoryTheory.Functor.map_id, Category.id_comp,
-      CategoryTheory.Functor.map_id, Category.comp_id]
-    exact hτ P hP
-  · intro τ' hτ'
-    apply huniq τ'
-    intro P hP
-    have h := hτ' P hP
-    dsimp only [HasCompletedReductionTowerUnitNormalization, DerivedCategory.quotientCompQhIso,
-      HomologicalComplexUpToQuasiIso.quotientCompQhIso, Quotient.lift.isLift,
-      Functor.mapHomotopyCategoryFactors, NatIso.ofComponents, Iso.refl] at h
-    erw [CategoryTheory.Functor.map_id, Category.id_comp,
-      CategoryTheory.Functor.map_id, Category.comp_id] at h
-    exact h
 
 /-- The canonical strict derived reduction unit ΔK → K_bullet. -/
 def completedReductionTowerUnit (T : Scheme.{u}) :
