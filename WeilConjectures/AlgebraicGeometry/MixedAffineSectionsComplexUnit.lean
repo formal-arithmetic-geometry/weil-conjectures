@@ -74,13 +74,13 @@ theorem mixedAffineChart_sectionsComplexUnit_isIso (S : Scheme.{u}) [IsAffine S]
   have hchart := affineSectionsUnit_transport S
     ((T.mapHomologicalComplex (.up ℤ)).obj P) hspec
   have hcomp := (Functor.mapHomologicalComplexCompIso (Iso.refl (T ⋙ E)) (.up ℤ)).app P
-  have hunit : IsIso
+  let : IsIso
       ((RingedSpace.globalSectionsFunctor S.toRingedSpace).rightDerivedFunctorUnit.app
         ((HomotopyCategory.quotient _ (.up ℤ)).obj
           (((T ⋙ E).mapHomologicalComplex (.up ℤ)).obj P))) := by
     exact (NatTrans.isIso_app_iff_of_iso _
       ((HomotopyCategory.quotient _ (.up ℤ)).mapIso hcomp.symm)).mpr hchart
-  dsimp [mixedSectionsComplexUnit]
-  infer_instance
+  simp only [mixedSectionsComplexUnit, isIso_comp_left_iff]
+  exact Functor.map_isIso _ _
 
 end AlgebraicGeometry

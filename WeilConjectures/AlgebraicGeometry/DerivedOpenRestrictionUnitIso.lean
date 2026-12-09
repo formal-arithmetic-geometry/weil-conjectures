@@ -55,6 +55,7 @@ theorem schemeDerivedOpen_unit_isIso (X : Scheme.{u}) (U : X.Opens)
   let : PreservesFiniteColimits G := comp_preservesFiniteColimits _ _
   let adjG : G ⊣ F := E.symm.toAdjunction.comp adjG₀
   let : G.Additive := adjG.left_adjoint_additive
+  let : G.PreservesZeroMorphisms := Functor.preservesZeroMorphisms_of_additive G
   let : CatCommSq (G.mapHomologicalComplex (ComplexShape.up ℤ))
       DerivedCategory.Q DerivedCategory.Q G.mapDerivedCategory :=
     ⟨G.mapDerivedCategoryFactors.symm⟩
