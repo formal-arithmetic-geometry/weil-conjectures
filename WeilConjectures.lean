@@ -14436,6 +14436,7 @@ public import WeilConjectures.CategoryTheory.Adjunction.MateEqOfCounit
 public import WeilConjectures.CategoryTheory.Adjunction.MateFixedSquare
 public import WeilConjectures.CategoryTheory.Adjunction.MateHCompUnit
 public import WeilConjectures.CategoryTheory.Adjunction.MateHomBasis
+public import WeilConjectures.CategoryTheory.Adjunction.MateInvCounit
 public import WeilConjectures.CategoryTheory.Adjunction.MateIsIsoOfCounitPasting
 public import WeilConjectures.CategoryTheory.Adjunction.MateIterated
 public import WeilConjectures.CategoryTheory.Adjunction.MateLeftAdjointCompIso
@@ -23576,6 +23577,7 @@ public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.ChangeOfCoeffici
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.ChangeOfCoefficientsPullCounit
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.ChangeOfCoefficientsPullMate
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.ChangeOfCoefficientsRegular
+public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.ChangeOfCoefficientsShriekCounit
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.ChangeOfCoefficientsUnit
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.ChangeOfCoefficientsUpperShriek
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.CoefficientLinear
