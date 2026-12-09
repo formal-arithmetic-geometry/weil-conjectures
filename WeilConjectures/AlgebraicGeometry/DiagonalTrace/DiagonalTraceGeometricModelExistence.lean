@@ -251,4 +251,28 @@ theorem exists_diagonalTraceGeometricModel (l : ℕ) [Fact l.Prime]
       (unit X (Arings l (ULift.{u} (Padic l)) X)) }
   exact ⟨b, G, rfl⟩
 
+/-- Every geometry for a morphism `f` presented as a projective line underlies a model with
+the given Chern data and twistings. -/
+theorem exists_model_of_geometry (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
+    [Algebra (Padic l) E] [FiniteDimensional (Padic l) E]
+    {b : SpTowerShriek.Base l E} {X S : Scheme.{u}} {f : X ⟶ S}
+    (g : SpTowerShriek.Geometry l E b f) (m : X ≅ ProjectiveLine S)
+    (hm : m.hom ≫ (ProjectiveLine S ↘ S) = f)
+    (hS : IsUnit (l : Γ(S, ⊤))) (cS : Chern l E S) (cX : Chern l E X)
+    (nS : cS.Normalized l E) (nX : cX.Normalized l E)
+    (tS : Twisting l E cS) (tX : Twisting l E cX) :
+    ∃ p : Model l E b S X f cS cX tS tX, p.model = m ∧ p.geometry = g := by
+  obtain ⟨q⟩ := nonempty_coefficientPullback l E g
+  obtain ⟨k⟩ := nonempty_tensorPullback l E g
+  obtain ⟨p⟩ := linePullback_nonempty l E f g q k hS cS cX nS nX
+  obtain ⟨v⟩ := positivePullback_nonempty l E g k tS tX p
+  exact ⟨{
+    model := m
+    over_eq := hm
+    geometry := g
+    coefficientPullback := q
+    linePullback := p
+    positivePullback := v
+    projection_iso := lineProjection_isIso l E g v (unit X (Arings l E X)) }, rfl, rfl⟩
+
 end AlgebraicGeometry.ProEtale.DiagonalTrace

@@ -7,6 +7,7 @@ module
 
 public import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Class.TowerClassTensorPullback
 import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Class.TowerClassUnitLevelCoordinates
+import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Class.TowerClassSectionGeometryExistence
 import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Class.TowerClassTensorLevelCoordinates
 import WeilConjectures.AlgebraicGeometry.Semilinear.SemilinearSystemIsoAssembly
 import WeilConjectures.AlgebraicGeometry.SpTowerShriek.SmoothPurityTowerOrdinaryUnitEvaluation
@@ -64,22 +65,27 @@ private theorem systemHom_ext {T : Scheme.{u}}
   ext V x
   exact congrArg (fun k ↦ k.val.app (op V.unop.2) x) (h V.unop.1)
 
-/-- The geometric tower operations can be chosen with their ordinary unit and tensor maps. -/
-theorem exists_tensorGeometry {X Y : Scheme.{u}} (f : X ⟶ Y) :
-    ∃ b : SpTowerShriek.Base l E, ∃ g : SpTowerShriek.Geometry l E b f,
-      Nonempty (CoefficientPullback l E b f g) ∧ Nonempty (TensorPullback l E f g) := by
-  classical
-  obtain ⟨b, g, hpush, δ, hδ, pδ⟩ := exists_unitLevelCoordinates l E f
+/-- Every geometry has a normalized coefficient pullback `f^* O_E ≅ O_E` of coefficient
+towers. -/
+theorem nonempty_coefficientPullback {b : SpTowerShriek.Base l E} {X Y : Scheme.{u}}
+    {f : X ⟶ Y} (g : SpTowerShriek.Geometry l E b f) :
+    Nonempty (CoefficientPullback l E b f g) := by
+  obtain ⟨δ, hδ, pδ⟩ := exists_unitLevelCoordinates_of_geometry l E g
   obtain ⟨e, he⟩ := SemilinearSections.systemIsoOfEvaluation_exists.{u + 1, u, u + 1}
     (Scheme.ProEt.topology X) (SpTowerShriek.B l E X) (SpTowerShriek.tau l E X) δ hδ
-  have pc : CoefficientPullback l E b f g :=
-    { iso := e
-      normalization := by
-        intro n U x x' hx
-        have ha := congrArg (fun k ↦ k.val.app U x') (adjoint_evaluation l E g e.hom n)
-        rw [he] at ha
-        exact (heq_of_eq ha).trans (pδ n U x x' hx) }
-  obtain ⟨μ, hμ, nμ, pμ⟩ := exists_tensorLevelCoordinates l E g hpush
+  refine ⟨{ iso := e, normalization := ?_ }⟩
+  intro n U x x' hx
+  have ha := congrArg (fun k ↦ k.val.app U x') (adjoint_evaluation l E g e.hom n)
+  rw [he] at ha
+  exact (heq_of_eq ha).trans (pδ n U x x' hx)
+
+/-- Every geometry has a normalized tensor pullback `f^*(M ⊗ N) ≅ f^* M ⊗ f^* N` of
+coefficient towers. -/
+theorem nonempty_tensorPullback {b : SpTowerShriek.Base l E} {X Y : Scheme.{u}}
+    {f : X ⟶ Y} (g : SpTowerShriek.Geometry l E b f) :
+    Nonempty (TensorPullback l E f g) := by
+  classical
+  obtain ⟨μ, hμ, nμ, pμ⟩ := exists_tensorLevelCoordinates l E g g.levelPush_sections
   have hex (M N : Systems Y (Arings l E Y)) :=
     SemilinearSections.systemIsoOfEvaluation_exists.{u + 1, u, u + 1}
       (Scheme.ProEt.topology X) (SpTowerShriek.B l E X) (SpTowerShriek.tau l E X)
@@ -93,12 +99,19 @@ theorem exists_tensorGeometry {X Y : Scheme.{u}} (f : X ⟶ Y) :
       intro n
       rw [Functor.map_comp, Functor.map_comp, hk, hk]
       exact nμ N a n)
-  refine ⟨b, g, ⟨pc⟩, ⟨{ iso := κ, normalization := ?_ }⟩⟩
+  refine ⟨{ iso := κ, normalization := ?_ }⟩
   intro M N n U x y
   have ha := congrArg (fun k ↦ k.val.app U
     (tensorPure l E Y M N (op (n, U.unop)) x y))
       (adjoint_evaluation l E g (k M N).hom n)
   rw [hk] at ha
   exact (heq_of_eq ha).trans (pμ M N n U x y)
+
+/-- The geometric tower operations can be chosen with their ordinary unit and tensor maps. -/
+theorem exists_tensorGeometry {X Y : Scheme.{u}} (f : X ⟶ Y) :
+    ∃ b : SpTowerShriek.Base l E, ∃ g : SpTowerShriek.Geometry l E b f,
+      Nonempty (CoefficientPullback l E b f g) ∧ Nonempty (TensorPullback l E f g) := by
+  obtain ⟨b, g, -⟩ := exists_sectionGeometry l E f
+  exact ⟨b, g, nonempty_coefficientPullback l E g, nonempty_tensorPullback l E g⟩
 
 end AlgebraicGeometry.ProEtale.SpTowerClasses
