@@ -19,7 +19,8 @@ the diagonals
 
 The proof restricts the Künneth map of `q` to the diagonals, where it is the cup product of the
 direct image along `f`
-(`AlgebraicGeometry.Etale.CohomologicalCorrespondence.kunnethMapOfSquares_comp_map_homEquiv_diagonal_of_comp`),
+(`CohomologicalCorrespondence.prodMapKunnethMap_comp_map_homEquiv_diagonal`, a case of
+`CohomologicalCorrespondence.kunnethMapOfSquares_comp_map_homEquiv_diagonal_of_comp`),
 and uses that the Verdier-dual pushforward `χ_f` is the tensor–Hom transpose of the cup product
 followed by the evaluation and the trace of `f`.
 -/

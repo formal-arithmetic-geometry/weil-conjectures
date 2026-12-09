@@ -49,7 +49,8 @@ namespace CohomologicalCorrespondence
 /-- The evaluation kernel `e_K : K ⊠ 𝔻_X K ⟶ RΔ_* ω_X`, with the diagonal `Δ = productDiagonal a`
 of target `pullback a a`, the spelling of the kernel class. -/
 noncomputable def evaluationKernelProd {X : Scheme.{u}} (a : X ⟶ Spec (.of Ω))
-    [HasCompactification a] (K : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+    [HasCompactification a]
+    (K : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
     externalProduct (ModuleCat.{u + 1} Λ) a a K ((verdierDual Λ a).obj (op K)) ⟶
       (R((productDiagonal a)_*[ModuleCat.{u + 1} Λ])).obj (dualizingComplex Λ a) :=
   evaluationKernel a K

@@ -585,8 +585,10 @@ private lemma homEquiv_symm_kunnethMapOfSquares_of_comp
     (A B : DerivedCategory (Sheaf T.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
     ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) q).homEquiv
         (((derivedTensor (ModuleCat.{u + 1} Λ) (pullback b b)).obj
-            ((L((pullback.fst b b)^*[ModuleCat.{u + 1} Λ])).obj ((R((f)_*[ModuleCat.{u + 1} Λ])).obj A))).obj
-          ((L((pullback.snd b b)^*[ModuleCat.{u + 1} Λ])).obj ((R((f)_*[ModuleCat.{u + 1} Λ])).obj B)))
+            ((L((pullback.fst b b)^*[ModuleCat.{u + 1} Λ])).obj
+              ((R((f)_*[ModuleCat.{u + 1} Λ])).obj A))).obj
+          ((L((pullback.snd b b)^*[ModuleCat.{u + 1} Λ])).obj
+            ((R((f)_*[ModuleCat.{u + 1} Λ])).obj B)))
         (((derivedTensor (ModuleCat.{u + 1} Λ) (pullback bT bT)).obj
             ((L((pullback.fst bT bT)^*[ModuleCat.{u + 1} Λ])).obj A)).obj
           ((L((pullback.snd bT bT)^*[ModuleCat.{u + 1} Λ])).obj B))).symm

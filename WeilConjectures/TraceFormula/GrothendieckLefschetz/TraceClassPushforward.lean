@@ -38,7 +38,8 @@ from two steps:
   for the graph correspondences `(𝟙, h)` with the pushforward coefficient
   `f_* ψ' : Lh^* Rf_* M ⟶ Rf_* M` (`AlgebraicGeometry.Etale.graphPushforwardCoeff`) and `(𝟙, h')`
   with coefficient `ψ'`
-  (`AlgebraicGeometry.Etale.CohomologicalCorrespondence.kernelClass_graphPushforwardCoeff`);
+  (`AlgebraicGeometry.Etale.CohomologicalCorrespondence.kernelClass_graphPushforwardCoeff`, in
+  `WeilConjectures.TraceFormula.GrothendieckLefschetz.GraphKernelClass`);
 * the *fixed-locus step*: the kernel exchange followed by the tail of the trace morphism of `c` is
   the tail of the trace morphism of `c'`, transported along `g`, followed by the trace of `φ`
   (`AlgebraicGeometry.Etale.CohomologicalCorrespondence.kernelExchange_comp_traceMapTail`). It
@@ -81,15 +82,6 @@ out on instantiating the generic lemmas at the fixed squares.
 The trace cube is reduced to lower shrieks by an abstract lemma over arbitrary functors and
 isomorphisms `σ : S ≅ P` (`traceCube_aux`), instantiated with `Rp_! ≅ Rp_*`: unfolding the
 composition law of a square of direct images directly makes the kernel time out.
-
-The kernel step for graph correspondences is not yet proved. The intended proof: by the Künneth
-formula for `f × f` and the exchange `𝔻 Rf_* ≅ Rf_* 𝔻`, the map `Rc_! Λ ⟶ K' ⊠ 𝔻 K'` adjoint to
-the kernel class of `f_* ψ'` is the pushforward of the one of `ψ'` (both are computed by the
-projection formulas for `c₁ = 𝟙` and `c₁' = 𝟙`), and the evaluation `e_{K'}` is the pushforward
-of `e_M` followed by the trace of `f`, as the exchange `𝔻 Rf_* ≅ Rf_* 𝔻` is defined by the trace
-of `f`. Both kernel classes pass through the Künneth–Verdier isomorphism
-`AlgebraicGeometry.Etale.kunnethVerdierIso`, so the first identity needs its compatibility with
-the direct image along `f × f`, which the library does not have yet.
 
 -/
 
