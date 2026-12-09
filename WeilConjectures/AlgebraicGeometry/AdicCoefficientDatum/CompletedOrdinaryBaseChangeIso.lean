@@ -23,7 +23,7 @@ square. Hence the ordinary base change map is an isomorphism as soon as `g^* Rf_
 
 - `AlgebraicGeometry.Scheme.AdicCoefficientDatum.isIso_ordinaryToCompleted`: the completion
   map `g^* M ⟶ ĝ^* M` is invertible when `g^* M` is complete.
-- `AlgebraicGeometry.Scheme.AdicCoefficientDatum.completedOrdinaryBaseChange`: the square
+- `AlgebraicGeometry.Scheme.AdicCoefficientDatum.completed_ordinary_baseChange`: the square
   commutes, and the ordinary base change map is invertible when `g^* Rf_* K` and `g'^* K` are
   complete.
 -/
@@ -61,7 +61,7 @@ variable {X' X Y' Y : Scheme.{t}} {g' : X' ⟶ X} {f' : X' ⟶ Y'}
 and the completion maps `g^* Rf_* K ⟶ ĝ^* Rf_* K` and `Rf'_* g'^* K ⟶ Rf'_* ĝ'^* K` commutes.
 In particular, if `g^* Rf_* K` and `g'^* K` are complete, then the ordinary base change map is
 an isomorphism. -/
-theorem AdicCoefficientDatum.completedOrdinaryBaseChange [IsProper f] (K : d.derived X)
+theorem AdicCoefficientDatum.completed_ordinary_baseChange [IsProper f] (K : d.derived X)
     (hK : d.TowerComplete X K)
     (W : ∀ n : ℕ, FiniteEtaleOriginWitness X (A ⧸ d.ideal ^ (n + 1))
       ((d.reduction X n).obj K)) :
