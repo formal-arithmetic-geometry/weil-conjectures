@@ -1,0 +1,130 @@
+name: Follow mathlib (hopscotch)
+
+# Keeps the mathlib pin close to mathlib master, using hopscotch
+# (https://github.com/leanprover-community/hopscotch) through
+# leanprover-community/hopscotch-action.
+#
+# Each run:
+#
+# 1. `bump`: bisects the mathlib commits between the current pin and mathlib master.
+#    - If master builds, it opens or updates the bump PR (branch `hopscotch/bump`) to master.
+#    - Otherwise it opens or updates the bump PR to the last commit that builds, and opens
+#      a tracking issue naming the first failing commit (the culprit).
+# 2. `fix` (only when there is a culprit): opens a fix PR (branch `hopscotch/fix-<sha>`),
+#    stacked on the bump PR, that moves the pin one step further to the culprit. Its CI fails
+#    until someone pushes the fix. After the bump PR and then the fix PR are merged, the
+#    next run continues from the culprit.
+#
+# While a fix PR is open, scheduled runs are skipped: they would only re-bisect to the same
+# culprit. A manual `workflow_dispatch` run always proceeds.
+#
+# PRs pushed with the default GITHUB_TOKEN do not trigger `pull_request` workflows, so the
+# `bump` job dispatches Lean Action CI on the bump branch itself (workflow_dispatch events
+# from GITHUB_TOKEN do run).
+#
+# Every hopscotch probe is a full build of the project against a new mathlib commit, so the
+# jobs run on the self-hosted `big-server` runners. They only run in this repository (never
+# on forks), and only when the repository variable HOPSCOTCH_ENABLED is `true`.
+
+on:
+  schedule:
+    - cron: "0 2 * * *" # daily at 02:00 UTC, when PR CI is quiet
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.repository }}-hopscotch
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    if: github.repository == 'formal-arithmetic-geometry/weil-conjectures' && vars.HOPSCOTCH_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    outputs:
+      run: ${{ steps.gate.outputs.run }}
+    steps:
+      - id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          open=$(gh pr list -R "$GITHUB_REPOSITORY" --state open --json headRefName \
+            --jq '[.[] | select(.headRefName | startswith("hopscotch/fix-"))] | length')
+          if [ "$EVENT" = schedule ] && [ "$open" -gt 0 ]; then
+            echo "A hopscotch fix PR is still open; skipping this scheduled run." >> "$GITHUB_STEP_SUMMARY"
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  bump:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
+    runs-on: [self-hosted, big-server]
+    timeout-minutes: 1440
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      actions: write # dispatch Lean Action CI on the bump branch
+    outputs:
+      outcome: ${{ steps.hs.outputs.outcome }}
+      culprit: ${{ steps.hs.outputs.culprit-commit }}
+      last-good: ${{ steps.hs.outputs.last-good-commit }}
+      previous-pin: ${{ steps.hs.outputs.previous-pin }}
+      new-pin: ${{ steps.hs.outputs.new-pin }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: master
+      - id: hs
+        uses: leanprover-community/hopscotch-action@v1
+        with:
+          dependency: mathlib
+          to: master
+          pin-to: last-good
+          pr-base: master
+          pr-branch: hopscotch/bump
+          pr-labels: hopscotch
+          issue-labels: hopscotch
+      - name: Run Lean Action CI on the bump branch
+        if: steps.hs.outputs.pr-action == 'created' || steps.hs.outputs.pr-action == 'updated'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run lean_action_ci.yml -R "$GITHUB_REPOSITORY" --ref hopscotch/bump
+
+  fix:
+    needs: bump
+    if: needs.bump.outputs.outcome == 'incompatible' && needs.bump.outputs.culprit != ''
+    runs-on: [self-hosted, big-server]
+    timeout-minutes: 720
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      # Stack the fix PR on the bump PR when the bump moved the pin, otherwise on master.
+      - id: base
+        env:
+          MOVED: ${{ needs.bump.outputs.new-pin != needs.bump.outputs.previous-pin }}
+        run: |
+          if [ "$MOVED" = true ]; then echo "ref=hopscotch/bump" >> "$GITHUB_OUTPUT"
+          else echo "ref=master" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ steps.base.outputs.ref }}
+      # The range is just (last good, culprit], so this is a single build that confirms the
+      # culprit fails and pins the fix branch to it.
+      - uses: leanprover-community/hopscotch-action@v1
+        with:
+          dependency: mathlib
+          from: ${{ needs.bump.outputs.last-good }}
+          to: ${{ needs.bump.outputs.culprit }}
+          pin-to: first-bad
+          pr-base: ${{ steps.base.outputs.ref }}
+          pr-branch: hopscotch/fix
+          pr-labels: hopscotch
