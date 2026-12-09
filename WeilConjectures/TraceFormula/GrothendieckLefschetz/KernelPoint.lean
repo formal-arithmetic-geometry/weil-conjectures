@@ -18,6 +18,10 @@ proper pullback leg. This file defines the *kernel point* `θ_c(u) : Λ_P ⟶ K 
 (`AlgebraicGeometry.Etale.CohomologicalCorrespondence.kernelPoint`), the map
 `Λ_P ⟶ Rc_* Λ_C ≅ Rc_! Λ_C ⟶ K ⊠ 𝔻_X K` adjoint to `ũ` followed by the external duality
 isomorphism `RHom(Lc₂^* K, Rc₁^! K) ≅ Rc^! (K ⊠ 𝔻_X K)`.
+Equivalently, the kernel point is the *kernel map* `Λ_P ⟶ RHom(Lp₂^* K, Rp₁^! K)`
+(`AlgebraicGeometry.Etale.CohomologicalCorrespondence.kernelHom`) followed by the inverse of the
+Künneth–Verdier isomorphism `K ⊠ 𝔻_X K ≅ RHom(Lp₂^* K, Rp₁^! K)`
+(`AlgebraicGeometry.Etale.CohomologicalCorrespondence.kernelPoint_eq`).
 
 The kernel section of `c` is the kernel point followed by the evaluation kernel and the trace of
 the diagonal (`AlgebraicGeometry.Etale.CohomologicalCorrespondence.kernelSection_eq`), and the
@@ -122,6 +126,66 @@ noncomputable def kernelPoint [IsProper c.c₂]
     (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) c.support)
     (leftDerivedUpperStarUnitIso (ModuleCat.{u + 1} Λ) c.support)
     (c.mate ≫ (c.verdierDualityIso hK).hom)
+
+/-- The identification `𝓗_c(K) = RHom(Lc₂^* K, Rc₁^! K) ≅ Rc^! RHom(Lp₂^* K, Rp₁^! K)` of the
+trace-class source of a correspondence: the identifications `c₂ = c ≫ p₂`, `c₁ = c ≫ p₁`, the
+composition isomorphisms and the exceptional inverse image of an internal hom. -/
+noncomputable def traceClassSourceIso :
+    c.traceClassSource ≅
+      (R(c.support)^![Λ]).obj
+        ((RHom(pullback a a)[ModuleCat.{u + 1} Λ].obj
+          (op ((L((pullback.snd a a)^*[ModuleCat.{u + 1} Λ])).obj K))).obj
+            ((R(pullback.fst a a)^![Λ]).obj K)) :=
+  ((RHom(c.C)[ModuleCat.{u + 1} Λ]).mapIso
+      (eqToIso (by rw [pullback.lift_snd]) :
+        (L((c.support ≫ pullback.snd a a)^*[ModuleCat.{u + 1} Λ])).obj K ≅
+          (L((c.c₂)^*[ModuleCat.{u + 1} Λ])).obj K).op).app _ ≪≫
+    ((RHom(c.C)[ModuleCat.{u + 1} Λ]).obj _).mapIso
+      ((rightDerivedUpperShriekIsoOfEq (pullback.lift_fst c.c₁ c.c₂ c.w).symm).app K) ≪≫
+    ((RHom(c.C)[ModuleCat.{u + 1} Λ]).mapIso
+        ((leftDerivedUpperStarComp _ c.support (pullback.snd a a)).app K).symm.op).app _ ≪≫
+    ((RHom(c.C)[ModuleCat.{u + 1} Λ]).obj _).mapIso
+      ((rightDerivedUpperShriekCompIso Λ c.support (pullback.fst a a)).app K) ≪≫
+    (rightDerivedUpperShriekDerivedHomIso Λ c.support
+      ((L((pullback.snd a a)^*[ModuleCat.{u + 1} Λ])).obj K)
+      ((R(pullback.fst a a)^![Λ]).obj K)).symm
+
+/-- The external duality isomorphism of the trace-class source is
+`𝓗_c(K) ≅ Rc^! RHom(Lp₂^* K, Rp₁^! K)` followed by `Rc^!` of the inverse of the Künneth–Verdier
+isomorphism. -/
+lemma verdierDualityIso_hom_eq (hK : constructibleFiniteTor (ModuleCat.{u + 1} Λ) X K) :
+    (c.verdierDualityIso hK).hom =
+      c.traceClassSourceIso.hom ≫
+        (R(c.support)^![Λ]).map (kunnethVerdierIso Λ a a hK hK).inv := by
+  have : c.verdierDualityIso hK =
+      c.traceClassSourceIso ≪≫ (R(c.support)^![Λ]).mapIso (kunnethVerdierIso Λ a a hK hK).symm := by
+    ext
+    change _ = (_ ≫ _ ≫ _ ≫ _ ≫ _) ≫ _
+    simp only [Category.assoc]
+    rfl
+  rw [this, Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom]
+
+/-- The *kernel map* `Λ_P ⟶ RHom(Lp₂^* K, Rp₁^! K)` of a cohomological correspondence: the map
+`Λ_P ⟶ Rc_* Λ_C ≅ Rc_! Λ_C ⟶ RHom(Lp₂^* K, Rp₁^! K)` adjoint to the composite
+`Λ_C --ũ--> RHom(Lc₂^* K, Rc₁^! K) ≅ Rc^! RHom(Lp₂^* K, Rp₁^! K)`. -/
+noncomputable def kernelHom [IsProper c.c₂] :
+    𝟙_ (DerivedCategory (Sheaf (pullback a a).smallEtaleTopology (ModuleCat.{u + 1} Λ))) ⟶
+      (RHom(pullback a a)[ModuleCat.{u + 1} Λ].obj
+          (op ((L((pullback.snd a a)^*[ModuleCat.{u + 1} Λ])).obj K))).obj
+        ((R(pullback.fst a a)^![Λ]).obj K) :=
+  Adjunction.sectionIntegral
+    (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) c.support)
+    (rightDerivedUpperShriekAdjunction Λ c.support)
+    (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) c.support)
+    (leftDerivedUpperStarUnitIso (ModuleCat.{u + 1} Λ) c.support)
+    (c.mate ≫ c.traceClassSourceIso.hom)
+
+/-- The kernel point is the kernel map followed by the inverse of the Künneth–Verdier
+isomorphism `K ⊠ 𝔻_X K ≅ RHom(Lp₂^* K, Rp₁^! K)`. -/
+lemma kernelPoint_eq [IsProper c.c₂] (hK : constructibleFiniteTor (ModuleCat.{u + 1} Λ) X K) :
+    c.kernelPoint hK = c.kernelHom ≫ (kunnethVerdierIso Λ a a hK hK).inv := by
+  rw [kernelPoint, kernelHom, verdierDualityIso_hom_eq, ← Category.assoc,
+    Adjunction.sectionIntegral_comp_map]
 
 /-- The kernel section `c_* σ_c(u)` is the kernel point followed by the evaluation kernel and
 the trace of the diagonal. -/
