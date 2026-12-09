@@ -52,13 +52,6 @@ namespace CohomologicalCorrespondence
 variable {X T : Scheme.{u}} {a : X ⟶ Spec (.of Ω)} {aT : T ⟶ Spec (.of Ω)} {f : T ⟶ X}
 
 omit [Finite Λ] in
-/-- The diagonals are compatible with the product map, with the diagonals of target
-`pullback.diagonalObj`. -/
-lemma diagonal_comp_prodMap' (hf : f ≫ a = aT) :
-    pullback.diagonal aT ≫ prodMap a aT hf = f ≫ pullback.diagonal a := by
-  ext <;> simp
-
-omit [Finite Λ] in
 /-- **The Künneth map of `f × f` on the diagonal**: the Künneth map
 `Rf_* A ⊠ Rf_* B ⟶ Rq_* (A ⊠ B)` followed by the direct image of the transpose of
 `LΔ_T^* (A ⊠ B) ≅ A ⊗ B` is the transpose of `LΔ_X^* (Rf_* A ⊠ Rf_* B) ≅ Rf_* A ⊗ Rf_* B`
@@ -71,14 +64,14 @@ theorem prodMapKunnethMap_comp_map_homEquiv_diagonal (hf : f ≫ a = aT)
           (pullback.diagonal aT)).homEquiv
           (externalProduct (ModuleCat.{u + 1} Λ) aT aT A B) (A ⊗ B)
           (diagonalUpperStarExternalProductIso aT A B).hom) ≫
-      (diagonalLowerStarIsoOfComp Λ (diagonal_comp_prodMap' hf)).hom.app (A ⊗ B) =
+      (diagonalLowerStarIsoOfComp Λ (diagonal_comp_prodMap hf).symm).hom.app (A ⊗ B) =
     (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (pullback.diagonal a)).homEquiv
         (externalProduct (ModuleCat.{u + 1} Λ) a a
           ((R((f)_*[ModuleCat.{u + 1} Λ])).obj A) ((R((f)_*[ModuleCat.{u + 1} Λ])).obj B))
         ((R((f)_*[ModuleCat.{u + 1} Λ])).obj (A ⊗ B))
       ((diagonalUpperStarExternalProductIso a _ _).hom ≫
         rightDerivedLowerStarCupProduct (ModuleCat.{u + 1} Λ) f A B) :=
-  kunnethMapOfSquares_comp_map_homEquiv_diagonal_of_comp _ _ (diagonal_comp_prodMap' hf) A B
+  kunnethMapOfSquares_comp_map_homEquiv_diagonal_of_comp _ _ (diagonal_comp_prodMap hf).symm A B
 
 omit [Finite Λ] in
 /-- Naturality of `LΔ^* (M ⊠ N) ≅ M ⊗ N` in the second variable. -/
@@ -135,7 +128,7 @@ lemma map_verdierDualPushforwardMap_comp_evaluationKernel :
 `RΔ_{X*} τ_f`. -/
 lemma diagonalPushforwardTrace_eq :
     diagonalPushforwardTrace hf =
-      (diagonalLowerStarIsoOfComp Λ (diagonal_comp_prodMap' hf)).hom.app _ ≫
+      (diagonalLowerStarIsoOfComp Λ (diagonal_comp_prodMap hf).symm).hom.app _ ≫
         (R((productDiagonal a)_*[ModuleCat.{u + 1} Λ])).map (dualizingComplexTrace Λ f a hf) := by
   simp only [diagonalPushforwardTrace, dualizingComplexTraceSquare, diagonalLowerStarIsoOfComp,
     Iso.trans_hom, Iso.symm_hom, NatTrans.comp_app, Category.assoc]
@@ -152,7 +145,7 @@ lemma prodMapKunnethMap_comp_map_evaluationKernel :
         rightDerivedLowerStarCupProduct (ModuleCat.{u + 1} Λ) f M ((verdierDual Λ aT).obj (op M)) ≫
         (R((f)_*[ModuleCat.{u + 1} Λ])).map (verdierDualEvaluation Λ aT M) ≫
         dualizingComplexTrace Λ f a hf) := by
-  have hD := (diagonalLowerStarIsoOfComp Λ (diagonal_comp_prodMap' hf)).hom.naturality
+  have hD := (diagonalLowerStarIsoOfComp Λ (diagonal_comp_prodMap hf).symm).hom.naturality
     (verdierDualEvaluation Λ aT M)
   simp only [Functor.comp_map] at hD
   rw [diagonalPushforwardTrace_eq, evaluationKernel, Adjunction.homEquiv_naturality_right,

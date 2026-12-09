@@ -54,7 +54,10 @@ variable {Λ : Type (u + 1)} [CommRing Λ] [Finite Λ] {Ω : Type u} [Field Ω]
 
 namespace CohomologicalCorrespondence
 
-variable {X : Scheme.{u}} {a : X ⟶ Spec (.of Ω)} [IsProper a]
+section General
+
+variable {X : Scheme.{u}} {a : X ⟶ Spec (.of Ω)} [IsSeparated a] [LocallyOfFiniteType a]
+  [QuasiCompact a]
   {K : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
   (c : CohomologicalCorrespondence Λ a K)
 
@@ -88,6 +91,12 @@ lemma mate_comp_traceClassSourceIso_hom :
     (rightDerivedUpperShriekDerivedHomIso Λ c.support
           ((L((pullback.snd a a)^*[ModuleCat.{u + 1} Λ])).obj K)
           ((R(pullback.fst a a)^![Λ]).obj K)).symm.hom _ rfl
+
+end General
+
+variable {X : Scheme.{u}} {a : X ⟶ Spec (.of Ω)} [IsProper a]
+  {K : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
+  (c : CohomologicalCorrespondence Λ a K)
 
 set_option hygiene false in
 /-- The object `Lp₂^* K` of `D(P)`. -/
