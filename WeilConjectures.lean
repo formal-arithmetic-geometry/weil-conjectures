@@ -17217,6 +17217,7 @@ public import WeilConjectures.DeligneLaumon.AffineLine.FourierPerverseHeart
 public import WeilConjectures.DeligneLaumon.AffineLine.FourierTopSupport
 public import WeilConjectures.DeligneLaumon.AffineLine.FourierWeight
 public import WeilConjectures.DeligneLaumon.AffineLine.GeometricSMul
+public import WeilConjectures.DeligneLaumon.AffineLine.L2WeightLimsup
 public import WeilConjectures.DeligneLaumon.AffineLine.LaurentPoints
 public import WeilConjectures.DeligneLaumon.AffineLine.LinearCharacters
 public import WeilConjectures.DeligneLaumon.AffineLine.LocalDuality
@@ -27464,6 +27465,7 @@ public import WeilConjectures.WeilSheaf.TensorPower
 public import WeilConjectures.WeilSheaf.TensorPowerWeightLimit
 public import WeilConjectures.WeilSheaf.TorsorPairing
 public import WeilConjectures.WeilSheaf.TraceCupAdicConstant
+public import WeilConjectures.WeilSheaf.TraceEnergyDenseOpen
 public import WeilConjectures.WeilSheaf.TraceFunction
 public import WeilConjectures.WeilSheaf.TraceFunctionCongr
 public import WeilConjectures.WeilSheaf.TraceFunctionLowerShriek

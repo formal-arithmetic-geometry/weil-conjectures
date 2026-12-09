@@ -19,6 +19,8 @@ The compactly supported cohomology `H_c^r(X ⊗ k̄, G)` of a Weil sheaf `G` on 
 
 - `AlgebraicGeometry.WeilSheaf.subsingleton_compactlySupportedCohomology_of_krullDim_le_one`:
   the curve clause of the Euler-product form of the trace formula.
+- `WeilSheaf.subsingleton_compactlySupportedCohomology_of_smoothOfRelativeDimension_one`: the
+  compactly supported cohomology of a smooth curve is concentrated in degrees `0, 1, 2`.
 - `AlgebraicGeometry.WeilSheaf.subsingleton_compactlySupportedCohomology_of_isAffine`: the
   compactly supported cohomology of a smooth affine curve is concentrated in degrees `0, 1, 2`.
 
@@ -138,6 +140,18 @@ theorem subsingleton_compactlySupportedCohomology_of_krullDim_le_one
       (by rw [Scheme.Opens.range_ι, hrange]; exact isCompl_compl) F r
       (subsingleton_compactlySupportedCohomology_of_isAffine_of_two_lt (hdim U U.ι) _ hr) h₂
   exact key ⊤ X (𝟙 X) (Set.subset_univ _) G
+
+/-- *Cohomological range on a curve.* If `X` is a smooth separated curve of finite type over `k₀`
+and `G` is a constructible Weil sheaf on `X`, then `H_c^r(X ⊗ k̄, G) = 0` for `r ∉ {0, 1, 2}`.
+
+This is `lemma-cohomological-range-curve`. -/
+theorem subsingleton_compactlySupportedCohomology_of_smoothOfRelativeDimension_one
+    [SmoothOfRelativeDimension 1 (X ↘ Spec (CommRingCat.of k₀))] (G : WeilSheaf k₀ l X) {r : ℤ}
+    (hr : r < 0 ∨ 2 < r) :
+    Subsingleton (G.compactlySupportedCohomology r).carrier :=
+  subsingleton_compactlySupportedCohomology_of_krullDim_le_one
+    (by exact_mod_cast
+      topologicalKrullDim_le_of_smoothOfRelativeDimension (X ↘ Spec (CommRingCat.of k₀)) 1) G hr
 
 /-- *Cohomological range of an affine curve.* If `X` is a smooth affine curve over `k₀` and `G`
 is a constructible Weil sheaf on `X`, then `H_c^r(X ⊗ k̄, G) = 0` for `r ∉ {0, 1, 2}`. -/
