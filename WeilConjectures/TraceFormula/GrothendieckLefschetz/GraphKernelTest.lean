@@ -5,7 +5,8 @@ Authors: Claude
 -/
 module
 
-public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KernelTransport
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.GraphKernelTestSquares
+import WeilConjectures.Tactic.TransportExact
 
 /-!
 # The test map of the pushforward of a graph coefficient
@@ -56,6 +57,7 @@ local notation "𝒳" => CohomologicalCorrespondence.C
 /-- The scheme `T` of the correspondence `(𝟙, h')`. -/
 local notation "𝒯" => CohomologicalCorrespondence.C (graphOfLeftDerived h' hh' ψ')
 
+omit [HasInvertibleExponent Λ (Spec (.of Ω))] in
 /-- **The test map of the pushforward of a graph coefficient**: the test-map form of the
 coefficient `f_* ψ'` of `(𝟙, h)` is the unit of `f` and the composition law of the square of the
 supports, followed by the transport along `f` of the test-map form of the coefficient `ψ'` of
@@ -78,7 +80,20 @@ theorem kernelTestIso_graphPushforwardCoeff :
         kernelTransport hf M ((𝔠').kernelTestIso.hom ≫
           (R((𝔠').c₁)_![ModuleCat.{u + 1} Λ]).map (𝔠').coeff ≫
           (rightDerivedUpperShriekAdjunction Λ (𝔠').c₁).counit.app M) := by
-  sorry
+  have hA := kernelTestIso_graphOfLeftDerived h hh (graphPushforwardCoeff w ψ')
+  have hA' := kernelTestIso_graphOfLeftDerived h' hh' ψ'
+  have hB := kernelTest_graphPushforwardCoeff_of_squares (Λ := Λ) f (𝔠).support (𝔠').support
+    (prodMap a aT hf) (pullback.fst a a) (pullback.snd a a) (pullback.fst aT aT)
+    (pullback.snd aT aT) h h' (pullback.lift_fst _ _ _) (pullback.lift_snd _ _ _).symm
+    (pullback.lift_fst _ _ _) (pullback.lift_snd _ _ _).symm
+    (support_graph_comp_prodMap hf hh hh' w _ _) (prodMap_fst hf) (prodMap_snd hf) w M ψ'
+    ((𝔠').kernelTestIso.hom ≫ (R((𝔠').c₁)_![ModuleCat.{u + 1} Λ]).map (𝔠').coeff ≫
+      (rightDerivedUpperShriekAdjunction Λ (𝔠').c₁).counit.app M) (by transport_exact hA')
+  have key := Eq.trans hA (Eq.trans ?m hB)
+  case m => transport_rfl
+  unfold kernelTransport
+  unfold kernelTransportOfSquares at key
+  transport_exact key
 
 end CohomologicalCorrespondence
 
