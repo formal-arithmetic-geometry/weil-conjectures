@@ -31,26 +31,24 @@ adjunctions between the same functors differ by an automorphism of the right adj
 (`CategoryTheory.Adjunction.rightAdjointUniq`, `CategoryTheory.Adjunction.ofNatIsoRight`). So the
 trace counit only has to be the counit of the given level adjunctions up to such automorphisms.
 
-Its construction is still open (`sorry`). Since the Kummer sequence is exact in towers, the
-trace `Rq_{*,•} O_E(1)[2] ⟶ O_E` of `P` (`SpTowerClasses.Projective.trace`) is a single
-morphism of towers, and the counit is the inverse of the projection map
-`K ⊗ Rq_{*,•} O_E(1)[2] ⟶ Rq_{*,•} (q^* K ⊗ O_E(1)[2])` followed by the trace, as in the étale
-case (`AlgebraicGeometry.Etale.projectiveLineCounit`). This needs:
-* a `DiagonalTrace.Model` structure (the version of `SpTowerClasses.Projective` for a scheme
-  isomorphic to `ProjectiveLine S`) for `o.geometry (P ↘ S)`: its coefficient and positive
-  pullbacks are only constructed for the geometries of `SpTowerClasses.exists_tensorGeometry`,
-  whose proof uses that the level direct image is the identity on sections, which
-  `SpTowerShriek.Geometry` does not record;
-* the invertibility of `b_q` on towers (the projective bundle formula), only proved for
-  `E = ℚ_ℓ` (`DiagonalTrace.diagonalTrace_finite_splitting`); this uses that `c` is normalized;
-* the projection formula for `q` on bounded below towers and a level `n` formula for
-  `SpTowerShriek.projection`;
-* the comparison of the level `n` map with the counit of `levelAdjunctionProjectiveLine`. That
-  counit is the transport along `finiteTorComparison` of the étale counit
-  `AlgebraicGeometry.Etale.SfDiagonalKernel.counit`, an inverse projection map followed by a
-  trace that is only known through its diagonal integrals. So the comparison needs the
-  compatibility of the étale and pro-étale projection maps with this transport, and the
-  computation `R^2q_* O(1) ≅ O` at level `n`, which shows that the two traces differ by a unit.
+Its construction is still open (`sorry`). The intended counit is the inverse of the projection
+map `K ⊗ Rq_{*,•} O_E(1)[2] ⟶ Rq_{*,•} (q^* K ⊗ O_E(1)[2])` followed by the tower trace
+`Rq_{*,•} O_E(1)[2] ⟶ O_E` (`DiagonalTrace.Model.trace`), as in the étale case
+(`AlgebraicGeometry.Etale.projectiveLineCounit`). The missing inputs are:
+* a `DiagonalTrace.Model` for `o.geometry (P ↘ S)`. Its line pullback and, given a tensor
+  pullback, its positive pullback and invertible line projection are generic in the geometry,
+  but the coefficient and tensor pullbacks (`SpTowerClasses.unit_successor_compatibility`,
+  `SpTowerClasses.exists_tensorLevelCoordinates`) need that `generic.levelPushUnderlying` is
+  the identity on sections, which `SpTowerShriek.Geometry` does not determine. Once a model
+  exists, `b_q` is invertible for every `E`
+  (`DiagonalTrace.diagonalTrace_finite_unit_cohomology`,
+  `DiagonalTrace.diagonalTrace_finite_chern_cohomology`, using that `c` is normalized);
+* the invertibility of the projection map on bounded below towers, with a level `n` formula
+  for `SpTowerShriek.projection`. Neither exists, and there is no level formula for the tensor
+  pullback and open tensor fields it is built from;
+* the comparison of the level `n` map with the counit of `levelAdjunctionProjectiveLine`, the
+  transport along `finiteTorComparison` of `AlgebraicGeometry.Etale.SfDiagonalKernel.counit`,
+  whose trace is only known through its diagonal integrals.
 -/
 
 @[expose] public noncomputable section
