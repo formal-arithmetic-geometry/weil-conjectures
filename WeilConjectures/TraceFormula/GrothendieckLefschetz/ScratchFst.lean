@@ -1,0 +1,197 @@
+/-
+Copyright (c) 2026 Claude. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Claude
+-/
+module
+
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KunnethAdjointPushforwardAux
+public import WeilConjectures.CategoryTheory.Adjunction.KunnethAdjointFirstFactor
+import WeilConjectures.Tactic.TransportExact
+
+/-! x
+# The adjoint of the exceptional Künneth isomorphism and proper pushforward in the first factor
+
+Let `f : T ⟶ X` be proper over `s = Spec Ω`. The adjoint of the exceptional Künneth isomorphism
+of `Rf_* M` is the Künneth map `Rf_* M ⊠ ω_X ⟶ R(f × 𝟙)_*(M ⊠ ω_X)`, the composition law of
+`(f × 𝟙) ≫ p₁ = p₁ ≫ f` and `Rf_!` of the adjoint of the exceptional Künneth isomorphism of `M`
+on `T ×_s X`
+(`AlgebraicGeometry.Etale.CohomologicalCorrespondence.kunnethAdjoint_rightDerivedLowerStar`).
+The proof transposes along `Lf^* ⊣ Rf_*` and uses the base change of the adjoint of the exceptional
+Künneth isomorphism along `f` in the first factor
+(`AlgebraicGeometry.Etale.CohomologicalCorrespondence.leftDerivedUpperStar_map_kunnethAdjoint`).
+-/
+
+@[expose] public section
+
+universe u
+
+open CategoryTheory Limits MonoidalCategory Opposite
+
+open scoped CategoryTheory.Functor
+
+namespace AlgebraicGeometry.Etale
+
+open Scheme _root_.AlgebraicGeometry.Etale.DerivedCategory
+
+variable {Λ : Type (u + 1)} [CommRing Λ] [Finite Λ] {Ω : Type u} [Field Ω]
+  [HasInvertibleExponent Λ (Spec (.of Ω))]
+
+namespace CohomologicalCorrespondence
+
+variable {X T : Scheme.{u}} {a : X ⟶ Spec (.of Ω)} [IsSeparated a] [LocallyOfFiniteType a]
+  [QuasiCompact a] {f : T ⟶ X} [IsProper f]
+
+omit [IsSeparated a] [LocallyOfFiniteType a] [QuasiCompact a] in
+/-- The product `f × 𝟙 : T ×_s X ⟶ X ×_s X` of a proper morphism is proper. -/
+instance isProper_mapOverBaseRight : IsProper (pullback.mapOverBaseRight f a a) :=
+  MorphismProperty.of_isPullback (isPullback_mapOverBaseRight_fst a a f).flip inferInstance
+
+instance hasCompactification_mapOverBaseRight_fst :
+    HasCompactification (pullback.mapOverBaseRight f a a ≫ pullback.fst a a) :=
+  HasCompactification.of_comp_eq _ (pullback.fst (f ≫ a) a ≫ (f ≫ a)) a (by simp)
+
+instance quasiCompact_mapOverBaseRight_fst :
+    QuasiCompact (pullback.mapOverBaseRight f a a ≫ pullback.fst a a) :=
+  HasCompactification.quasiCompact_of_locallyOfFiniteType _ a
+
+instance hasCompactification_fst_comp : HasCompactification (pullback.fst (f ≫ a) a ≫ f) :=
+  HasCompactification.of_comp_eq _ (pullback.fst (f ≫ a) a ≫ (f ≫ a)) a (by simp)
+
+instance quasiCompact_fst_comp : QuasiCompact (pullback.fst (f ≫ a) a ≫ f) :=
+  HasCompactification.quasiCompact_of_locallyOfFiniteType _ a
+
+/-- The trace `Rb_! Lp₂^* ω_X ⟶ Λ` on `X ×_s X` relative to the first projection, for
+`b ∈ {a, f ≫ a}`: inverse base change, the counit of `Ra_! ⊣ Ra^!` and the unit comparison. -/
+private noncomputable abbrev fstTrace {Y : Scheme.{u}} (b : Y ⟶ Spec (.of Ω))
+    [LocallyOfFiniteType b]
+    [QuasiCompact b] :
+    (R(pullback.fst b a)_![ModuleCat.{u + 1} Λ]).obj
+        ((L((pullback.snd b a)^*[ModuleCat.{u + 1} Λ])).obj (dualizingComplex Λ a)) ⟶ 𝟙_ _ :=
+  (rightDerivedLowerShriekBaseChangeIso Λ (IsPullback.of_hasPullback b a).flip
+      (dualizingComplex Λ a)).inv ≫
+    (L((b)^*[ModuleCat.{u + 1} Λ])).map
+      ((rightDerivedUpperShriekAdjunction Λ a).counit.app (𝟙_ _)) ≫
+    (leftDerivedUpperStarUnitIso (ModuleCat.{u + 1} Λ) b).hom
+
+set_option maxHeartbeats 800000 in
+-- The hypotheses of the abstract lemma are large terms of derived categories of étale sheaves.
+theorem leftDerivedUpperStar_map_kunnethAdjoint
+    (K : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+    (L((f)^*[ModuleCat.{u + 1} Λ])).map (kunnethAdjoint a a K) =
+      (rightDerivedLowerShriekBaseChangeIso Λ (isPullback_mapOverBaseRight_fst a a f) _).hom ≫
+        (R(pullback.fst (f ≫ a) a)_![ModuleCat.{u + 1} Λ]).map
+          (((leftDerivedUpperStarTensorComparison (ModuleCat.{u + 1} Λ)
+              (pullback.mapOverBaseRight f a a)).app _).app _ ≫
+            ((-⊗ᴸ-(pullback (f ≫ a) a)[ModuleCat.{u + 1} Λ]).map
+              (derivedSquareUpperStarIsoInvApp (ModuleCat.{u + 1} Λ)
+                (isPullback_mapOverBaseRight_fst a a f).toCommSq K)).app _ ≫
+            ((-⊗ᴸ-(pullback (f ≫ a) a)[ModuleCat.{u + 1} Λ]).obj _).map
+              ((leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) (pullback.mapOverBaseRight f a a)
+                (pullback.snd a a) (pullback.snd (f ≫ a) a) (by simp)).inv.app
+                  (dualizingComplex Λ a))) ≫
+        kunnethAdjoint (f ≫ a) a ((L((f)^*[ModuleCat.{u + 1} Λ])).obj K) := by
+  sorry
+/-- The counit morphism of the Künneth map of `f × 𝟙` is the square isomorphism of the derived
+pullbacks followed by the counit of `Lf^* ⊣ Rf_*`. -/
+private lemma tensorBaseChangeCounitApp_mapOverBaseRight
+    (M : DerivedCategory (Sheaf T.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+    tensorBaseChangeCounitApp (ModuleCat.{u + 1} Λ) (pullback.mapOverBaseRight f a a)
+      (pullback.fst (f ≫ a) a) (pullback.fst a a) f (isPullback_mapOverBaseRight_fst a a f).w M =
+      derivedSquareUpperStarIsoInvApp (ModuleCat.{u + 1} Λ)
+          (isPullback_mapOverBaseRight_fst a a f).toCommSq ((R((f)_*[ModuleCat.{u + 1} Λ])).obj M) ≫
+        (L((pullback.fst (f ≫ a) a)^*[ModuleCat.{u + 1} Λ])).map
+          ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) f).counit.app M) := by
+  simp only [tensorBaseChangeCounitApp, derivedSquareUpperStarIsoInvApp,
+    derivedSquareUpperStarIso, Iso.trans_inv, Iso.symm_inv, NatTrans.comp_app, Category.assoc]
+
+/-- Compact-support base change along `f` in the first factor is the mate of the composition law
+of `(f × 𝟙) ≫ p₁ = p₁ ≫ f`. -/
+private lemma unit_comp_map_rightDerivedLowerShriekBaseChangeMap_mapOverBaseRight
+    (Y : DerivedCategory (Sheaf (pullback a a).smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+    (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) f).unit.app
+      ((R(pullback.fst a a)_![ModuleCat.{u + 1} Λ]).obj Y) ≫
+      (R((f)_*[ModuleCat.{u + 1} Λ])).map ((rightDerivedLowerShriekBaseChangeMap Λ
+        (isPullback_mapOverBaseRight_fst a a f)).app Y) =
+      (R(pullback.fst a a)_![ModuleCat.{u + 1} Λ]).map
+        ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ)
+          (pullback.mapOverBaseRight f a a)).unit.app Y) ≫
+      (R(pullback.fst a a)_![ModuleCat.{u + 1} Λ]).map
+        ((rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ)
+          (pullback.mapOverBaseRight f a a)).inv.app _) ≫
+      (rightDerivedLowerShriekSquareIso Λ (pullback.mapOverBaseRight_fst f a a)).hom.app _ ≫
+      (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) f).hom.app _ := by
+  have h := unit_app_comp_map_rightDerivedLowerShriekBaseChangeMap_app_of_isProper Λ
+    (isPullback_mapOverBaseRight_fst a a f) Y
+  simp only [rightDerivedLowerShriekSquareIso, Iso.trans_hom, Iso.symm_hom, NatTrans.comp_app,
+    Category.assoc]
+  transport_exact h
+
+variable (M : DerivedCategory (Sheaf T.smallEtaleTopology (ModuleCat.{u + 1} Λ)))
+
+/-- The transpose along `Lf^* ⊣ Rf_*` of the adjoint of the exceptional Künneth isomorphism of
+`Rf_* M`: base change along `f`, the transpose of the Künneth map of `f × 𝟙` and the adjoint of the
+exceptional Künneth isomorphism of `M`. -/
+lemma leftDerivedUpperStar_map_kunnethAdjoint_comp_counit :
+    (L((f)^*[ModuleCat.{u + 1} Λ])).map
+        (kunnethAdjoint a a ((R((f)_*[ModuleCat.{u + 1} Λ])).obj M)) ≫
+      (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) f).counit.app M =
+    (rightDerivedLowerShriekBaseChangeMap Λ (isPullback_mapOverBaseRight_fst a a f)).app _ ≫
+      (R(pullback.fst (f ≫ a) a)_![ModuleCat.{u + 1} Λ]).map
+        ((L((pullback.mapOverBaseRight f a a)^*[ModuleCat.{u + 1} Λ])).map
+            (externalProductRightDerivedLowerStarMap (ModuleCat.{u + 1} Λ) a a f M
+              (dualizingComplex Λ a)) ≫
+          (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ)
+            (pullback.mapOverBaseRight f a a)).counit.app _) ≫
+      kunnethAdjoint (f ≫ a) a M :=
+  Functor.comp_eq_of_baseChange_of_naturality
+    (R(pullback.fst (f ≫ a) a)_![ModuleCat.{u + 1} Λ])
+    (-⊗ᴸ-(pullback (f ≫ a) a)[ModuleCat.{u + 1} Λ])
+    (L((pullback.fst (f ≫ a) a)^*[ModuleCat.{u + 1} Λ]))
+    ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) f).counit.app M)
+    (fun N ↦ kunnethAdjoint (f ≫ a) a N) (kunnethAdjoint_naturality (f ≫ a) a _)
+    ((rightDerivedLowerShriekBaseChangeIso Λ (isPullback_mapOverBaseRight_fst a a f) _).hom)
+    _ _ _ _ (tensorBaseChangeCounitApp_mapOverBaseRight M)
+    (leftDerivedUpperStar_map_kunnethAdjoint _)
+    (map_externalProductRightDerivedLowerStarMap_comp_counit (ModuleCat.{u + 1} Λ) a a f M
+      (dualizingComplex Λ a))
+
+set_option maxRecDepth 20000 in
+-- Unifying the hypotheses of the abstract lemma unfolds deep instance terms.
+/-- **The first factor**: the adjoint of the exceptional Künneth isomorphism of `Rf_* M` is the
+Künneth map `Rf_* M ⊠ ω_X ⟶ R(f × 𝟙)_*(M ⊠ ω_X)`, the composition law of
+`(f × 𝟙) ≫ p₁ = p₁ ≫ f` and `Rf_!` of the adjoint of the exceptional Künneth isomorphism of `M`
+on `T ×_s X`. -/
+theorem kunnethAdjoint_rightDerivedLowerStar :
+    kunnethAdjoint a a ((R((f)_*[ModuleCat.{u + 1} Λ])).obj M) =
+      (R(pullback.fst a a)_![ModuleCat.{u + 1} Λ]).map
+          (externalProductRightDerivedLowerStarMap (ModuleCat.{u + 1} Λ) a a f M
+              (dualizingComplex Λ a) ≫
+            (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ)
+              (pullback.mapOverBaseRight f a a)).inv.app _) ≫
+        (rightDerivedLowerShriekSquareIso Λ (pullback.mapOverBaseRight_fst f a a)).hom.app _ ≫
+        (R(f)_![ModuleCat.{u + 1} Λ]).map (kunnethAdjoint (f ≫ a) a M) ≫
+        (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) f).hom.app M :=
+  Adjunction.eq_map_comp_squareIso_of_counit
+    (R(pullback.fst a a)_![ModuleCat.{u + 1} Λ]) (R(pullback.fst (f ≫ a) a)_![ModuleCat.{u + 1} Λ])
+    (R((pullback.mapOverBaseRight f a a)_*[ModuleCat.{u + 1} Λ]))
+    (R(pullback.mapOverBaseRight f a a)_![ModuleCat.{u + 1} Λ])
+    (L((pullback.mapOverBaseRight f a a)^*[ModuleCat.{u + 1} Λ])) (L((f)^*[ModuleCat.{u + 1} Λ]))
+    (R((f)_*[ModuleCat.{u + 1} Λ])) (R(f)_![ModuleCat.{u + 1} Λ])
+    (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (pullback.mapOverBaseRight f a a))
+    (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) f)
+    (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ)
+      (pullback.mapOverBaseRight f a a))
+    (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) f)
+    (rightDerivedLowerShriekSquareIso Λ (pullback.mapOverBaseRight_fst f a a))
+    (fun Y ↦ (rightDerivedLowerShriekBaseChangeMap Λ (isPullback_mapOverBaseRight_fst a a f)).app Y)
+    (fun Y ↦ by transport_exact
+      (unit_comp_map_rightDerivedLowerShriekBaseChangeMap_mapOverBaseRight (f := f) Y))
+    (externalProductRightDerivedLowerStarMap (ModuleCat.{u + 1} Λ) a a f M
+      (dualizingComplex Λ a)) (kunnethAdjoint (f ≫ a) a M)
+    (kunnethAdjoint a a ((R((f)_*[ModuleCat.{u + 1} Λ])).obj M))
+    (leftDerivedUpperStar_map_kunnethAdjoint_comp_counit M)
+
+end CohomologicalCorrespondence
+
+end AlgebraicGeometry.Etale

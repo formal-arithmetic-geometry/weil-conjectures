@@ -14392,6 +14392,7 @@ public import WeilConjectures.CategoryTheory.Adjunction.HomEquivCompAppOfIsIso
 public import WeilConjectures.CategoryTheory.Adjunction.HomEquivCompIso
 public import WeilConjectures.CategoryTheory.Adjunction.InvertibleCoprojectionTensorMate
 public import WeilConjectures.CategoryTheory.Adjunction.IsIsoOfMap
+public import WeilConjectures.CategoryTheory.Adjunction.KunnethAdjointFirstFactor
 public import WeilConjectures.CategoryTheory.Adjunction.KunnethMap
 public import WeilConjectures.CategoryTheory.Adjunction.KunnethNatTrans
 public import WeilConjectures.CategoryTheory.Adjunction.KunnethNatTransRestriction
@@ -21568,6 +21569,7 @@ public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.PerfectDual
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.ProperFactor.ExchangeCompat
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.ProperFactor.KunnethMapAgrees
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.ProperProjectionFormula
+public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.PullbackFstIsoTranspose
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.Relative
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.RelativeMap
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.SepClosedPushforward
@@ -25948,6 +25950,9 @@ public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KernelTestShrie
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KernelTransport
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KernelTransportTest
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KunnethAdjointPushforward
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KunnethAdjointPushforwardAux
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KunnethAdjointPushforwardFst
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KunnethAdjointPushforwardSnd
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KunnethVerdierPairingPushforward
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KunnethVerdierPushforward
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.LefschetzVerdier
