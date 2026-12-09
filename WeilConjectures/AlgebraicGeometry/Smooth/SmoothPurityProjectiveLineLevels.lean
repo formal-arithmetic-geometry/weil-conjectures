@@ -11,6 +11,7 @@ public import WeilConjectures.AlgebraicGeometry.SpTowerCalculus.CoefficientTower
 public import WeilConjectures.AlgebraicGeometry.Reduction.ReductionCtfProperAdjoint
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityOpenFiniteTor
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityConstructibleTowersPullback
+public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityTowerLevelExtension
 public import WeilConjectures.Compactification.ProjectiveSpace
 import WeilConjectures.SmoothPurity.Finite.FiniteLineTensorConditions
 
@@ -26,6 +27,8 @@ finite Tor dimension.
 
 ## Main definitions
 
+* `AlgebraicGeometry.ProEtale.SpTowerCalculus.levelwiseConstructibleTowers`: the towers whose
+  levels are constructible of finite Tor dimension.
 * `AlgebraicGeometry.ProEtale.SpTowerCalculus.levelTwistedPullback`: level `n` of `G`.
 * `AlgebraicGeometry.ProEtale.SpTowerCalculus.twistedPullbackEvaluationIso`: level `n`
   evaluation of `G` is level `n` of `G` applied to the level `n` evaluation.
@@ -157,6 +160,20 @@ def compactSupportEvaluationIso (b : SpTowerShriek.Base l E)
       spDerivedCoefficientEvaluation l E X (q.abelian X) n ⋙ SpTowerShriek.finiteF l E b c n :=
   realizationConjugateEvaluationIso l E b q n (SpTowerShriek.Fcomparison l E b o c n)
 
+/-- The towers on `T` whose evaluation at every level `n` is constructible of finite Tor
+dimension. -/
+def levelwiseConstructibleTowers (b : SpTowerShriek.Base l E) (q : Coordinates l E b)
+    (T : Scheme.{u}) : ObjectProperty (spDerivedCoefficientTowers l E T (q.abelian T)) :=
+  fun K ↦ ∀ n : ℕ, spFiniteConstructibleTor T (SpTowerShriek.R l E n)
+    ((spDerivedCoefficientEvaluation l E T (q.abelian T) n).obj K)
+
+/-- Constructible towers are levelwise constructible. -/
+theorem levelwiseConstructibleTowers_of_constructible (b : SpTowerShriek.Base l E)
+    (q : Coordinates l E b) {T : Scheme.{u}} {K : spDerivedCoefficientTowers l E T (q.abelian T)}
+    (hK : spConstructibleTorTowers l E T (q.abelian T) K) :
+    levelwiseConstructibleTowers l E b q T K :=
+  hK.1
+
 /-- If `ℓ` is invertible on `X`, the level `n` twisted pullback preserves constructible complexes
 of finite Tor dimension. -/
 theorem spFiniteConstructibleTor_levelTwistedPullback {X Y : Scheme.{u}} (f : X ⟶ Y)
@@ -221,6 +238,21 @@ def projectiveLineLevelSupport (k : Type u) [Field k] [NeZero (l : k)]
   ObjectProperty.lift _ ((spFiniteConstructibleTor ℙ(Option (ULift.{u} (Fin 1)); S) _).ι ⋙
       SpTowerShriek.finiteF l E b (projectiveLineCompactification S) n)
     fun M ↦ spFiniteConstructibleTor_finiteF_projectiveLine l E S k b n M.property
+
+/-- The compact support along the projective line of a levelwise constructible tower is levelwise
+constructible. -/
+theorem levelwiseConstructibleTowers_compactSupport_projectiveLine (k : Type u) [Field k]
+    [NeZero (l : k)] (b : SpTowerShriek.Base l E) (o : SpTowerShriek.Operations l E b)
+    (q : Coordinates l E b) [S.Over (Spec (.of k))] [IsSeparated (S ↘ Spec (.of k))]
+    [LocallyOfFiniteType (S ↘ Spec (.of k))] [QuasiCompact (S ↘ Spec (.of k))]
+    {M : spDerivedCoefficientTowers l E ℙ(Option (ULift.{u} (Fin 1)); S)
+      (q.abelian ℙ(Option (ULift.{u} (Fin 1)); S))}
+    (hM : levelwiseConstructibleTowers l E b q ℙ(Option (ULift.{u} (Fin 1)); S) M) :
+    levelwiseConstructibleTowers l E b q S
+      ((F l E b o q (projectiveLineCompactification S)).obj M) := fun n ↦
+  spFiniteConstructibleTor_of_iso _
+    ((compactSupportEvaluationIso l E b o q (projectiveLineCompactification S) n).app M).symm
+    (spFiniteConstructibleTor_finiteF_projectiveLine l E S k b n (hM n))
 
 end ProjectiveLine
 
