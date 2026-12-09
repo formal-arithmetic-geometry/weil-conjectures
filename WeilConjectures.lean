@@ -21590,6 +21590,7 @@ public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.PerfectDual
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.ProperFactor.ExchangeCompat
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.ProperFactor.KunnethMapAgrees
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.ProperProjectionFormula
+public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.PullbackFstIsoCounit
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.PullbackFstIsoNaturality
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.PullbackFstIsoTranspose
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.Relative
@@ -21874,6 +21875,7 @@ public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.CompUn
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.Comparison
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.Derived
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.IdComonoidal
+public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.IdUnit
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.KFlat
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.Pairing
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.Shift
@@ -25979,6 +25981,8 @@ public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KunnethAdjointP
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KunnethAdjointPushforwardAux
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KunnethAdjointPushforwardFst
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KunnethAdjointPushforwardSnd
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KunnethMapPushforwardPoint
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KunnethTracePushforward
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KunnethVerdierPairingPushforward
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.KunnethVerdierPushforward
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.LefschetzVerdier

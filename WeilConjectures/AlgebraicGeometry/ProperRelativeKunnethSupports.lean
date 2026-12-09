@@ -313,6 +313,18 @@ def properKunnethInput {S X Y : Scheme.{u}} (f : X ⟶ S) (g : Y ⟶ S)
 
 end InputDefinition
 
+omit [Finite A] in
+/-- The tensor of the two forget-supports isomorphisms, as a composite of morphisms. -/
+theorem properKunnethInput_hom {S X Y : Scheme.{u}} (f : X ⟶ S) (g : Y ⟶ S)
+    [IsProper f] [IsProper g] (E : DerivedCategoryModule A X) (K : DerivedCategoryModule A Y) :
+    (properKunnethInput A f g E K).hom =
+      ((derivedTensor (ModuleCat.{u + 1} A) S).map
+          ((rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} A) f).hom.app E)).app
+          _ ≫
+        ((derivedTensor (ModuleCat.{u + 1} A) S).obj _).map
+          ((rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} A) g).hom.app K) :=
+  rfl
+
 attribute [local irreducible] properKunnethInput
 
 section CompactificationCalculation
@@ -335,7 +347,10 @@ private theorem proper_comparison_app {X Y : Scheme.{u}} (f : X ⟶ Y)
     rightDerivedLowerShriekToLowerStarComp_comp_eq]
   rfl
 
-private theorem exchange_supports_native {S X Y W : Scheme.{u}}
+/-- Compact-support base change of a cartesian square with `f` and `q` proper, read through the
+forget-supports isomorphisms `R_! ≅ R_*`, is the base change map of direct images. -/
+theorem rightDerivedLowerShriekBaseChangeMap_app_comp_isoRightDerivedLowerStar_hom_app
+    {S X Y W : Scheme.{u}}
     {p : W ⟶ X} {q : W ⟶ Y} {f : X ⟶ S} {g : Y ⟶ S}
     (sq : IsPullback p q f g) [IsProper f] [IsProper q]
     (E : DerivedCategoryModule A X) :
@@ -373,7 +388,8 @@ private theorem exchange_supports {S X Y W : Scheme.{u}}
             (ModuleCat.{u + 1} A) f).hom.app E) ≫
         (derivedBaseChangeMap (ModuleCat.{u + 1} A) sq.toCommSq).app E := by
   rw [properRouteExchange_hom]
-  have hNative := exchange_supports_native A sq E
+  have hNative :=
+    rightDerivedLowerShriekBaseChangeMap_app_comp_isoRightDerivedLowerStar_hom_app A sq E
   dsimp only [rightDerivedLowerShriek, Functor.comp_obj] at hNative ⊢
   run_tac withMainContext do
     let t ← instantiateMVars (← getMainTarget)
