@@ -585,7 +585,7 @@ private lemma homEquiv_symm_kunnethMapOfSquares_of_comp
         ((derivedTensor (ModuleCat.{u + 1} Λ) (pullback bT bT)).obj _).map
           (tensorBaseChangeCounitApp (ModuleCat.{u + 1} Λ) q (pullback.snd bT bT)
             (pullback.snd b b) f hq₂ B) :=
-  homEquiv_symm_kunnethMapOfSquares _ _ _ _ _ _ _ _ _ _ _
+  homEquiv_symm_kunnethMapOfSquares _ _ _ _ _ _ _ _ _ _ _ _
 
 omit [Finite Λ] in
 /-- **The Künneth map of a product map on the diagonal**: for `q : T ×_s T ⟶ Y ×_s Y` over `f`
