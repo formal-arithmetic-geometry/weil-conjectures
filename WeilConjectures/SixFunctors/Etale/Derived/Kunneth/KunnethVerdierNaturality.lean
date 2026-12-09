@@ -8,6 +8,7 @@ module
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.ExternalProductMap
 public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.KunnethVerdier
 import WeilConjectures.CategoryTheory.Monoidal.Closed.ExternalHomNaturality
+import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.KunnethVerdierPairing
 import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.KunnethVerdierUnit
 import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.PullbackFstIsoNaturality
 import WeilConjectures.Tactic.ExactByKernel
@@ -174,88 +175,6 @@ attribute [local instance 10000]
   CategoryTheory.Limits.hasExactColimitsOfShape_int AlgebraicGeometry.Etale.additive_upperStar
   AlgebraicGeometry.Etale.hasFunctorialFlatResolution_sheaf
 
-/-- The Künneth–Verdier isomorphism as the composite of its four factors. -/
-private lemma kunnethVerdierIso_hom_eq
-    {M : _root_.DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
-    {N : _root_.DerivedCategory (Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
-    (hM : constructibleFiniteTor (ModuleCat.{u + 1} Λ) X M)
-    (hN : constructibleFiniteTor (ModuleCat.{u + 1} Λ) Y N) :
-    (kunnethVerdierIso Λ a b hM hN).hom =
-      (externalProductMapIso (ModuleCat.{u + 1} Λ) a b
-        ((derivedHomUnitIso Λ X).app M).symm (Iso.refl ((verdierDual Λ b).obj (op N)))).hom ≫
-      (externalHomIso Λ a b (constructibleFiniteTor_unit Λ (X := X)) hN hM
-        (constructibleFiniteTor_dualizingComplex Λ (𝟙 _) b
-          (constructibleFiniteTor_unit Λ))).hom ≫
-      (((RHom(pullback a b)[ModuleCat.{u + 1} Λ]).mapIso
-        (externalProductUnitLeftIso Λ a b N).symm.op).app
-          ((L((pullback.fst a b)^*[ModuleCat.{u + 1} Λ])).obj M ⊗
-            (L((pullback.snd a b)^*[ModuleCat.{u + 1} Λ])).obj (dualizingComplex Λ b))).hom ≫
-      (((RHom(pullback a b)[ModuleCat.{u + 1} Λ]).obj
-          (op ((L((pullback.snd a b)^*[ModuleCat.{u + 1} Λ])).obj N))).mapIso
-        (rightDerivedUpperShriekPullbackFstIso Λ a b M).symm).hom := by
-  exact_by_kernel Eq.refl (kunnethVerdierIso Λ a b hM hN).hom
-
-omit [HasInvertibleExponent Λ (Spec (.of k))] [IsSeparated a] [LocallyOfFiniteType a]
-  [QuasiCompact a] [QuasiCompact b] [HasCompactification (pullback.fst a b)] in
-/-- `externalProductMapIso_derivedHomUnitIso_hom` for the Künneth–Verdier isomorphism. -/
-private lemma externalProductMapIso_derivedHomUnitIso_heq
-    (M : _root_.DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)))
-    (N : _root_.DerivedCategory (Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
-    HEq (externalProductMapIso (ModuleCat.{u + 1} Λ) a b
-        ((derivedHomUnitIso Λ X).app M).symm (Iso.refl ((verdierDual Λ b).obj (op N)))).hom
-      ((L((pullback.fst a b)^*[ModuleCat.{u + 1} Λ])).map (MonoidalClosed.unitNatIso.hom.app M) ▷
-        (L((pullback.snd a b)^*[ModuleCat.{u + 1} Λ])).obj ((verdierDual Λ b).obj (op N))) := by
-  exact_by_kernel heq_of_eq (externalProductMapIso_derivedHomUnitIso_hom a b M
-    ((verdierDual Λ b).obj (op N)))
-
-omit [HasInvertibleExponent Λ (Spec (.of k))] [IsSeparated a] [LocallyOfFiniteType a]
-  [QuasiCompact a] [QuasiCompact b] [HasCompactification (pullback.fst a b)] in
-/-- `derivedHom_map_externalProductUnitLeftIso_hom` for the Künneth–Verdier isomorphism. -/
-private lemma derivedHom_map_externalProductUnitLeftIso_heq
-    (M : _root_.DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)))
-    (N : _root_.DerivedCategory (Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
-    HEq ((((RHom(pullback a b)[ModuleCat.{u + 1} Λ]).mapIso
-        (externalProductUnitLeftIso Λ a b N).symm.op).app
-          ((L((pullback.fst a b)^*[ModuleCat.{u + 1} Λ])).obj M ⊗
-            (L((pullback.snd a b)^*[ModuleCat.{u + 1} Λ])).obj (dualizingComplex Λ b))).hom)
-      (((RHom(pullback a b)[ModuleCat.{u + 1} Λ]).map
-        (CategoryTheory.unitExternalMap (L((pullback.fst a b)^*[ModuleCat.{u + 1} Λ]))
-          (L((pullback.snd a b)^*[ModuleCat.{u + 1} Λ])) N).op).app
-          ((L((pullback.fst a b)^*[ModuleCat.{u + 1} Λ])).obj M ⊗
-            (L((pullback.snd a b)^*[ModuleCat.{u + 1} Λ])).obj (dualizingComplex Λ b))) := by
-  exact_by_kernel heq_of_eq (derivedHom_map_externalProductUnitLeftIso_hom a b N
-    ((L((pullback.fst a b)^*[ModuleCat.{u + 1} Λ])).obj M ⊗
-      (L((pullback.snd a b)^*[ModuleCat.{u + 1} Λ])).obj (dualizingComplex Λ b)))
-
-omit [IsSeparated a] in
-/-- `RHom(1, α⁻¹)` is `ihom` applied to `α⁻¹`. -/
-private lemma derivedHom_obj_mapIso_rightDerivedUpperShriekPullbackFstIso_heq
-    (M : _root_.DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)))
-    (N : _root_.DerivedCategory (Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
-    HEq (((RHom(pullback a b)[ModuleCat.{u + 1} Λ]).obj
-        (op ((L((pullback.snd a b)^*[ModuleCat.{u + 1} Λ])).obj N))).mapIso
-          (rightDerivedUpperShriekPullbackFstIso Λ a b M).symm).hom
-      ((ihom ((L((pullback.snd a b)^*[ModuleCat.{u + 1} Λ])).obj N)).map
-        (rightDerivedUpperShriekPullbackFstIso Λ a b M).inv) := by
-  exact_by_kernel HEq.refl (((RHom(pullback a b)[ModuleCat.{u + 1} Λ]).obj
-    (op ((L((pullback.snd a b)^*[ModuleCat.{u + 1} Λ])).obj N))).mapIso
-      (rightDerivedUpperShriekPullbackFstIso Λ a b M).symm).hom
-
-omit [HasCompactification (pullback.fst a b)] in
-/-- The external Hom isomorphism of the Künneth–Verdier isomorphism is the external
-internal-hom map. -/
-private lemma externalHomIso_heq
-    {M : _root_.DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
-    {N : _root_.DerivedCategory (Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
-    (hM : constructibleFiniteTor (ModuleCat.{u + 1} Λ) X M)
-    (hN : constructibleFiniteTor (ModuleCat.{u + 1} Λ) Y N) :
-    HEq (externalHomIso Λ a b (constructibleFiniteTor_unit Λ (X := X)) hN hM
-        (constructibleFiniteTor_dualizingComplex Λ (𝟙 _) b (constructibleFiniteTor_unit Λ))).hom
-      (MonoidalClosed.externalIhomMap (L((pullback.fst a b)^*[ModuleCat.{u + 1} Λ]))
-        (L((pullback.snd a b)^*[ModuleCat.{u + 1} Λ])) (𝟙_ _) M N (dualizingComplex Λ b)) := by
-  exact_by_kernel HEq.refl (externalHomIso Λ a b (constructibleFiniteTor_unit Λ (X := X)) hN hM
-    (constructibleFiniteTor_dualizingComplex Λ (𝟙 _) b (constructibleFiniteTor_unit Λ))).hom
-
 omit [Finite Λ] [HasInvertibleExponent Λ (Spec (.of k))] [IsSeparated a] [LocallyOfFiniteType a]
   [QuasiCompact a] [HasCompactification b] [QuasiCompact b]
   [HasCompactification (pullback.fst a b)] in
@@ -316,30 +235,30 @@ lemma kunnethVerdierIso_hom_naturality_left
     (externalProductMap_id_right_heq Λ a b f (dualizingComplex Λ b))
     (externalProductMap_comp_rightDerivedUpperShriekPullbackFstIso_inv Λ a b f)
     (kunnethVerdierIso Λ a b hM hN).hom (kunnethVerdierIso Λ a b hM' hN).hom
-    _ _ _ _ _ _ _ _ (kunnethVerdierIso_hom_eq Λ a b hM hN) (kunnethVerdierIso_hom_eq Λ a b hM' hN)
+    _ _ _ _ _ _ _ _ (kunnethVerdierIso_hom_eq a b hM hN) (kunnethVerdierIso_hom_eq a b hM' hN)
     (by
-      have := externalProductMapIso_derivedHomUnitIso_heq Λ a b M N
+      have := externalProductMapIso_derivedHomUnitIso_heq a b M N
       heq_congr)
     (by
-      have := externalHomIso_heq Λ a b hM hN
+      have := externalHomIso_heq a b hM hN
       heq_congr)
     (by
-      have := derivedHom_map_externalProductUnitLeftIso_heq Λ a b M N
+      have := derivedHom_map_externalProductUnitLeftIso_heq a b M N
       heq_congr)
     (by
-      have := derivedHom_obj_mapIso_rightDerivedUpperShriekPullbackFstIso_heq Λ a b M N
+      have := derivedHom_obj_mapIso_rightDerivedUpperShriekPullbackFstIso_heq a b M N
       heq_congr)
     (by
-      have := externalProductMapIso_derivedHomUnitIso_heq Λ a b M' N
+      have := externalProductMapIso_derivedHomUnitIso_heq a b M' N
       heq_congr)
     (by
-      have := externalHomIso_heq Λ a b hM' hN
+      have := externalHomIso_heq a b hM' hN
       heq_congr)
     (by
-      have := derivedHom_map_externalProductUnitLeftIso_heq Λ a b M' N
+      have := derivedHom_map_externalProductUnitLeftIso_heq a b M' N
       heq_congr)
     (by
-      have := derivedHom_obj_mapIso_rightDerivedUpperShriekPullbackFstIso_heq Λ a b M' N
+      have := derivedHom_obj_mapIso_rightDerivedUpperShriekPullbackFstIso_heq a b M' N
       heq_congr)
     (externalProductMap (ModuleCat.{u + 1} Λ) a b f (𝟙 ((verdierDual Λ b).obj (op N))))
     (externalProductMap_id_right_heq Λ a b f ((verdierDual Λ b).obj (op N)))
@@ -367,30 +286,30 @@ lemma kunnethVerdierIso_hom_naturality_right
     (verdierDual_obj_eq b N) (verdierDual_obj_eq b N')
     (rightDerivedUpperShriekPullbackFstIso Λ a b M).inv
     (kunnethVerdierIso Λ a b hM hN).hom (kunnethVerdierIso Λ a b hM hN').hom
-    _ _ _ _ _ _ _ _ (kunnethVerdierIso_hom_eq Λ a b hM hN) (kunnethVerdierIso_hom_eq Λ a b hM hN')
+    _ _ _ _ _ _ _ _ (kunnethVerdierIso_hom_eq a b hM hN) (kunnethVerdierIso_hom_eq a b hM hN')
     (by
-      have := externalProductMapIso_derivedHomUnitIso_heq Λ a b M N
+      have := externalProductMapIso_derivedHomUnitIso_heq a b M N
       heq_congr)
     (by
-      have := externalHomIso_heq Λ a b hM hN
+      have := externalHomIso_heq a b hM hN
       heq_congr)
     (by
-      have := derivedHom_map_externalProductUnitLeftIso_heq Λ a b M N
+      have := derivedHom_map_externalProductUnitLeftIso_heq a b M N
       heq_congr)
     (by
-      have := derivedHom_obj_mapIso_rightDerivedUpperShriekPullbackFstIso_heq Λ a b M N
+      have := derivedHom_obj_mapIso_rightDerivedUpperShriekPullbackFstIso_heq a b M N
       heq_congr)
     (by
-      have := externalProductMapIso_derivedHomUnitIso_heq Λ a b M N'
+      have := externalProductMapIso_derivedHomUnitIso_heq a b M N'
       heq_congr)
     (by
-      have := externalHomIso_heq Λ a b hM hN'
+      have := externalHomIso_heq a b hM hN'
       heq_congr)
     (by
-      have := derivedHom_map_externalProductUnitLeftIso_heq Λ a b M N'
+      have := derivedHom_map_externalProductUnitLeftIso_heq a b M N'
       heq_congr)
     (by
-      have := derivedHom_obj_mapIso_rightDerivedUpperShriekPullbackFstIso_heq Λ a b M N'
+      have := derivedHom_obj_mapIso_rightDerivedUpperShriekPullbackFstIso_heq a b M N'
       heq_congr)
     ((verdierDual Λ b).map g.op) (verdierDual_map_heq Λ b g)
     (externalProductMap (ModuleCat.{u + 1} Λ) a b (𝟙 M) ((verdierDual Λ b).map g.op))
