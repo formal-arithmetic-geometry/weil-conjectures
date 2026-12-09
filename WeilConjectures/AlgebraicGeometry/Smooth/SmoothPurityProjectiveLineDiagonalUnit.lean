@@ -6,6 +6,7 @@ Authors: Claude
 module
 
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineBaseChange
+public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineKernelUnit
 public import WeilConjectures.AlgebraicGeometry.Etale.Origin.EtaleOriginFiniteTorComparison
 public import WeilConjectures.AlgebraicGeometry.Etale.Origin.EtaleOriginPullbackComparison
 public import WeilConjectures.AlgebraicGeometry.Etale.Origin.EtaleOriginLineTensorComparison
@@ -195,6 +196,56 @@ def levelAdjunctionProjectiveLine (k : Type u) [Field k] [NeZero (l : k)]
     (eS.invFunIdAssoc _).symm ≪≫ Functor.isoWhiskerLeft eS.inverse βG
   exact (adj₁.ofNatIsoLeft isoL.symm).ofNatIsoRight isoG.symm
 
+section KernelUnit
+
+-- Use the coefficient-universe sheafification, as `towerKernelUnit` does.
+attribute [-instance] CategoryTheory.GrothendieckTopology.hasSheafify_of_essentiallySmall
+
+/-- **The diagonal kernel of the projective line on towers.** There is a diagonal kernel
+`κ_N : a_* Δ_* Δ^* N ⟶ (a_* N)(1)[2]` on towers on `P ×_S P` which at every level `n` is given by a
+level `n` diagonal kernel `κn`, whose level `n` kernel unit is, on the levels of constructible
+towers, the unit of `adj n` followed by `G_n α` for an automorphism `α` of level `n` compact
+support (after base change). -/
+theorem exists_towerDiagonalKernel_projectiveLine
+    (k : Type u) [Field k] [NeZero (l : k)] (b : SpTowerShriek.Base l E)
+    (o : SpTowerShriek.Operations l E b)
+    (q : Coordinates l E b) [S.Over (Spec (.of k))] [IsSeparated (S ↘ Spec (.of k))]
+    [LocallyOfFiniteType (S ↘ Spec (.of k))] [QuasiCompact (S ↘ Spec (.of k))]
+    (hP : IsUnit (l : Γ(ℙ(Option (ULift.{u} (Fin 1)); S), ⊤)))
+    (c : Chern l E ℙ(Option (ULift.{u} (Fin 1)); S)) (hc : c.Normalized l E)
+    (t : Twisting l E c)
+    (adj : ∀ n : ℕ, projectiveLineLevelSupport l E S k b n ⊣
+      levelTwistedPullbackCtf l E (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) hP c n) :
+    ∃ κ : towerKernelSource l E (projectiveLineCompactification S) b o q ⟶
+        towerKernelTarget l E (projectiveLineCompactification S) b o q t,
+      ∀ n : ℕ, ∃ κn : levelKernelSource l E (projectiveLineCompactification S) n ⟶
+          levelKernelTarget l E (projectiveLineCompactification S) hP c n,
+        (∀ N, (spDerivedCoefficientEvaluation l E ℙ(Option (ULift.{u} (Fin 1)); S)
+              (q.abelian ℙ(Option (ULift.{u} (Fin 1)); S)) n).map (κ.app N) ≫
+            (towerKernelTargetEvaluationIso l E (projectiveLineCompactification S) b o q hP t
+              n).hom.app N =
+          (towerKernelSourceEvaluationIso l E (projectiveLineCompactification S) b o q n).hom.app
+              N ≫ κn.app _) ∧
+        ∃ α : projectiveLineLevelSupport l E S k b n ≅ projectiveLineLevelSupport l E S k b n,
+          ∀ (M : spDerivedCoefficientTowers l E ℙ(Option (ULift.{u} (Fin 1)); S)
+              (q.abelian ℙ(Option (ULift.{u} (Fin 1)); S)))
+            (hM : spConstructibleTorTowers l E ℙ(Option (ULift.{u} (Fin 1)); S)
+              (q.abelian ℙ(Option (ULift.{u} (Fin 1)); S)) M),
+            levelKernelPreUnit l E (projectiveLineCompactification S) b hP c n κn
+                ((spDerivedCoefficientEvaluation l E ℙ(Option (ULift.{u} (Fin 1)); S)
+                  (q.abelian ℙ(Option (ULift.{u} (Fin 1)); S)) n).obj M) =
+              ((adj n).unit.app ⟨_, hM.1 n⟩).hom ≫
+                ((levelTwistedPullbackCtf l E (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) hP c n).map
+                  (α.hom.app ⟨_, hM.1 n⟩)).hom ≫
+                (eqToHom (congrArg (fun f ↦ levelTwistedPullback l E f hP c n)
+                  (Category.id_comp (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)).symm)).app _ ≫
+                (levelTwistShift l E hP c n).map
+                  ((levelBaseChange l E _ (projectiveLineCompactification S) n).app
+                    ((levelOpen l E (projectiveLineCompactification S) b n).obj
+                      ((spDerivedCoefficientEvaluation l E ℙ(Option (ULift.{u} (Fin 1)); S)
+                        (q.abelian ℙ(Option (ULift.{u} (Fin 1)); S)) n).obj M))) := by
+  sorry
+
 /-- The diagonal unit `η : M ⟶ G (Rq_{*,•} M)` of the projective line on constructible towers,
 relative to given level `n` adjunctions `adj n`, given that the tower base change map
 `q^* q_* ⟶ a_* b^*` of the square `P ×_S P ⟶ P` is invertible on constructible towers: at every
@@ -238,7 +289,17 @@ theorem exists_diagonalUnit_levelAutomorphism_projectiveLine_of_isIso_towerBaseC
           ((adj n).unit.app ⟨_, hM.1 n⟩).hom ≫
             ((levelTwistedPullbackCtf l E (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) hP c n).map
               (α.hom.app ⟨_, hM.1 n⟩)).hom := by
-  sorry
+  obtain ⟨κ, hκ⟩ := exists_towerDiagonalKernel_projectiveLine l E S k b o q hP c hc t adj
+  have he : 𝟙 ℙ(Option (ULift.{u} (Fin 1)); S) ≫ ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S =
+      ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S := Category.id_comp _
+  refine ⟨towerKernelUnit l E (projectiveLineCompactification S) b o q t κ ≫
+      Functor.whiskerLeft (inclusion l E b q _ ⋙ F l E b o q (projectiveLineCompactification S))
+        (eqToHom (congrArg (fun f ↦ twistedPullback l E b o q f t) he)), fun n ↦ ?_⟩
+  obtain ⟨κn, hκn, α, hα⟩ := hκ n
+  exact ⟨α, fun M hM ↦ levelFormula_towerKernelUnit l E (projectiveLineCompactification S) b o q
+    he hP t κ n κn hκn M hM _ ((hα M hM).trans (Category.assoc _ _ _).symm)⟩
+
+end KernelUnit
 
 /-- The diagonal unit `η : M ⟶ G (Rq_{*,•} M)` of the projective line on constructible towers,
 relative to given level `n` adjunctions `adj n` between compact support and the twisted
