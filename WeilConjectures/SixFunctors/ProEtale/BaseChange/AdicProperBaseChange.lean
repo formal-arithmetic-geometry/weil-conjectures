@@ -58,18 +58,6 @@ namespace AlgebraicGeometry
 
 open Scheme
 
-/-- A sheaf of `Λ`-modules on the small étale site killed by a positive integer is torsion. -/
-lemma Scheme.IsTorsionModuleSheaf.of_nsmul_id_eq_zero {Λ : Type (u + 1)} [CommRing Λ]
-    {T : Scheme.{u}} (F : Sheaf T.smallEtaleTopology (ModuleCat.{u + 1} Λ)) {N : ℕ}
-    (hN₀ : N ≠ 0) (hN : N • 𝟙 F = 0) : IsTorsionModuleSheaf F where
-  isTorsion_sheafFiber Ω _ _ s x := by
-    have : ((pointSmallEtale s).sheafFiber (A := ModuleCat.{u + 1} Λ)).Additive :=
-      (pointSmallEtale s).sheafFiber_additive
-    have h : N • 𝟙 ((pointSmallEtale s).sheafFiber.obj F) = 0 := by
-      rw [← CategoryTheory.Functor.map_id, ← Functor.map_nsmul, hN, Functor.map_zero]
-    refine isOfFinAddOrder_iff_nsmul_eq_zero.2 ⟨N, Nat.pos_of_ne_zero hN₀, ?_⟩
-    simpa using congrArg (fun φ ↦ φ.hom x) h
-
 namespace ProEtale
 
 variable {S T Y X : Scheme.{u}} {p : X ⟶ S} {g : T ⟶ S} {e : Y ⟶ T} {h : Y ⟶ X}

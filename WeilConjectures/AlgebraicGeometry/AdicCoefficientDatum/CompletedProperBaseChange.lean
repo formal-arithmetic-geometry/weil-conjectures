@@ -467,21 +467,4 @@ theorem AdicCoefficientDatum.properBaseChange_complete [IsProper f] (K : d.deriv
   ⟨d.push_complete f K hK, d.completedExchange_eq sq K,
     (d.isIso_completedBaseChangeMap sq K hK W).1, (d.isIso_completedBaseChangeMap sq K hK W).2⟩
 
-/-- For proper `f` and complete `K` whose reductions `K_n` have bounded below étale origin, the
-derived limit `Rlim_n g^* Rf_* K_n ⟶ Rlim_n Rf'_* g'^* K_n` of the finite base change maps is an
-isomorphism, and under the canonical isomorphisms `ĝ^* Rf_* K ≅ Rlim_n g^* Rf_* K_n`
-(`completedPullPushIso`) and `Rf'_* ĝ'^* K ≅ Rlim_n Rf'_* g'^* K_n` (`pushCompletedPullIso`) it
-is the completed base change isomorphism `ĝ^* Rf_* K ⟶ Rf'_* ĝ'^* K`. -/
-theorem AdicCoefficientDatum.isIso_rlim_towerV'_of_isProper [IsProper f] (K : d.derived X)
-    (hK : d.TowerComplete X K)
-    (W : ∀ n : ℕ, FiniteEtaleOriginWitness X (A ⧸ d.ideal ^ (n + 1))
-      ((d.reduction X n).obj K)) :
-    IsIso ((completedRlim Y' (d.completedRing Y')).map (d.towerV' sq K)) ∧
-      (d.completedPullPushIso (f' := f') (g' := g') K).inv ≫ d.completedBaseChangeMap sq K hK W ≫
-          (d.pushCompletedPullIso (g' := g') K).hom =
-        (completedRlim Y' (d.completedRing Y')).map (d.towerV' sq K) := by
-  refine ⟨(d.isIso_completedBaseChangeMap sq K hK W).1, ?_⟩
-  rw [(d.properBaseChange_complete sq K hK W).2.1]
-  simp
-
 end AlgebraicGeometry.Scheme
