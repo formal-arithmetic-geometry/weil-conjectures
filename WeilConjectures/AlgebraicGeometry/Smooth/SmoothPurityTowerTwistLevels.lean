@@ -9,6 +9,7 @@ public import WeilConjectures.AlgebraicGeometry.SemilinearDerivedCalculus
 public import WeilConjectures.AlgebraicGeometry.SpTowerClasses.TensorCoordinates.TowerClassTensorComparison
 public import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Class.TowerClassTwisting
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityConstructibleTowersOpen
+import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.SiteTensorPureTensors
 import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Class.TowerClassDiagonal
 import WeilConjectures.AlgebraicGeometry.Tate.TateTwistFiniteLocallyFree
 import WeilConjectures.AlgebraicGeometry.ProEtale.ProEtaleTorAmplitudeSupport
@@ -52,43 +53,6 @@ attribute [-instance] CategoryTheory.GrothendieckTopology.hasSheafify_of_essenti
 universe c v r m u
 
 open CategoryTheory CategoryTheory.Limits Opposite
-
-namespace SheafOfModules
-
-variable {C : Type c} [Category.{v} C] {J : GrothendieckTopology C}
-  [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
-  [J.WEqualsLocallyBijective AddCommGrpCat.{m}] [HasWeakSheafify J AddCommGrpCat.{m}]
-  {A : Sheaf J CommRingCat.{u}}
-
-/-- Two maps out of a site sheaf tensor product agree if they agree on local pure tensors. -/
-theorem siteSheafTensorRight_obj_hom_ext
-    {M N K : SheafOfModules.{m} ((sheafCompose J (forget₂ CommRingCat RingCat)).obj A)}
-    {f g : (siteSheafTensorRight N).obj M ⟶ K}
-    (h : ∀ (U : Cᵒᵖ) (x : M.val.obj U) (y : N.val.obj U),
-      f.val.app U (siteSheafTensorTmul M N U x y) =
-        g.val.app U (siteSheafTensorTmul M N U x y)) : f = g := by
-  apply ((PresheafOfModules.sheafificationAdjunction
-    (R := (sheafCompose J (forget₂ CommRingCat RingCat)).obj A) (𝟙 _)).homEquiv
-    (siteTensorPresheaf M.val N.val) K).injective
-  ext U : 1
-  apply ModuleCat.hom_ext
-  apply TensorProduct.ext'
-  intro x y
-  exact h U x y
-
-/-- The site sheaf tensor of a morphism, on local pure tensors. -/
-theorem siteSheafTensorRight_map_tmul
-    {M M' : SheafOfModules.{m} ((sheafCompose J (forget₂ CommRingCat RingCat)).obj A)}
-    (N : SheafOfModules.{m} ((sheafCompose J (forget₂ CommRingCat RingCat)).obj A))
-    (f : M ⟶ M') (U : Cᵒᵖ) (x : M.val.obj U) (y : N.val.obj U) :
-    ((siteSheafTensorRight N).map f).val.app U (siteSheafTensorTmul M N U x y) =
-      siteSheafTensorTmul M' N U (f.val.app U x) y := by
-  have h := (PresheafOfModules.sheafificationAdjunction
-    (R := (sheafCompose J (forget₂ CommRingCat RingCat)).obj A) (𝟙 _)).unit.naturality
-    (siteTensorHom f.val N.val)
-  exact (congrArg (fun k ↦ k.app U (x ⊗ₜ[A.obj.obj U] y)) h).symm
-
-end SheafOfModules
 
 namespace WeilConjectures.SemilinearSections
 

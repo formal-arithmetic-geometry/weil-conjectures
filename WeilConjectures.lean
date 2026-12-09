@@ -112,6 +112,7 @@ public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.SiteFinitePresent
 public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.SiteNestedExtensionMap
 public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.SiteSubterminalModuleCounitMono
 public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.SiteTensorFunctoriality
+public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.SiteTensorPureTensors
 public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.SliceRestrictionFlat
 public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.SliceRestrictionFlatLimits
 public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.SliceSystemExtensionPresentation.NativeOpenFiniteEvaluation
@@ -13161,6 +13162,7 @@ public import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Class.TowerClassT
 public import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Class.TowerClassTensorLevelCoordinates
 public import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Class.TowerClassTensorPullback
 public import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Class.TowerClassTwisting
+public import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Class.TowerClassTwistingExistence
 public import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Class.TowerClassUnitLevelCoordinates
 public import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Class.TowerClassUnitSuccessorCompatibility
 public import WeilConjectures.AlgebraicGeometry.SpTowerClasses.ClosedIntegralHomExt

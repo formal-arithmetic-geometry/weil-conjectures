@@ -26,7 +26,7 @@ public import WeilConjectures.AlgebraicGeometry.SpTowerCalculus.CoefficientTower
 public import WeilConjectures.AlgebraicGeometry.SpTowerCalculus.CoefficientTowerOrigin
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityTowerTwist
 import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityTowerLevelExtension
-import WeilConjectures.AlgebraicGeometry.DiagonalTrace.DiagonalTraceChernTwistExistence
+import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Class.TowerClassTwistingExistence
 
 /-!
 # Gluing representing pairs for compact support on constructible towers
@@ -115,12 +115,11 @@ For a quasi-compact open immersion `j` this applies to `j_! ⊣ j^*`
   by level (`spDerivedCoefficientEvaluation_isIso_iff`). In
   `exists_unit_counit_projectiveLine`, which is only used over affine bases, `G` is the twisted
   pullback `q^*(-)(1)[2]` (`twistedPullback`) for a Tate twist on `ℙ¹_S`, which exists since
-  `ℙ¹_S` is noetherian and `ℓ` is invertible on it (`SpTowerClasses.exists_chern_twisting`). The
-  input that remains open is `exists_unit_counit_twistedPullback_projectiveLine`: the unit and
-  counit for this fixed `G`, with `ε` the trace and `η` built from the diagonal class of `ℙ¹_S`.
-  The intended construction: since the Kummer sequence is exact in towers, the trace of `ℙ¹_S`
-  and the diagonal class are single morphisms of towers, and at each level `η` and `ε` should be
-  the unit and counit of the finite adjunction `Rq_* ⊣ q^*(-)(1)[2]`
+  `ℙ¹_S` is noetherian and `ℓ` is invertible on it (`SpTowerClasses.exists_chern_twisting`). What
+  remains open is the unit and counit for this `G`, with `ε` the trace and `η` built from the
+  diagonal class of `ℙ¹_S`. The intended construction: since the Kummer sequence is exact in
+  towers, the trace of `ℙ¹_S` and the diagonal class are single morphisms of towers, and at each
+  level `η` and `ε` should be the unit and counit of the finite adjunction `Rq_* ⊣ q^*(-)(1)[2]`
   (`Etale.exists_projectiveLineAdjunction`), so that the triangle composites are identities at
   each level. This identification is not yet proved.
 
@@ -815,55 +814,6 @@ theorem boundedBelowTowers_compactSupport (b : SpTowerShriek.Base l E)
   exact ⟨m', DerivedCategory.TStructure.t.isGE_of_iso
     ((realization l E b Y (q.abelian Y)).counitIso.app _).symm m'⟩
 
-/-- **Unit and counit for the twisted pullback to the projective line.** Let `S` be a separated
-scheme of finite type over a field `k` in which `ℓ` is invertible, let `q : P ⟶ S` be the
-projective line over `S` and let `t` be a twisting datum on `P`. For `G = q^*(-)(1)[2]` there are
-a unit `M ⟶ G (Rq_{*,•} M)` on constructible towers and a counit `Rq_{*,•} (G K) ⟶ K` on bounded
-below towers whose triangle composites at constructible towers are isomorphisms at every
-level. -/
-theorem exists_unit_counit_twistedPullback_projectiveLine (k : Type u) [Field k]
-    [NeZero (l : k)] (b : SpTowerShriek.Base l E) (o : SpTowerShriek.Operations l E b)
-    (x : SpTowerShriek.OpenExchange l E b o) (hL : SpTowerShriek.Laws l E b o x)
-    (q : Coordinates l E b) (S : Scheme.{u})
-    [S.Over (Spec (.of k))] [IsSeparated (S ↘ Spec (.of k))]
-    [LocallyOfFiniteType (S ↘ Spec (.of k))] [QuasiCompact (S ↘ Spec (.of k))]
-    (hP : IsUnit (l : Γ(ℙ(Option (ULift.{u} (Fin 1)); S), ⊤)))
-    {c : SpTowerClasses.Chern l E ℙ(Option (ULift.{u} (Fin 1)); S)}
-    (t : SpTowerClasses.Twisting l E c) :
-    ∃ (η : inclusion l E b q ℙ(Option (ULift.{u} (Fin 1)); S) ⟶
-        inclusion l E b q ℙ(Option (ULift.{u} (Fin 1)); S) ⋙ F l E b o q
-          (⟨ℙ(Option (ULift.{u} (Fin 1)); S), ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S,
-            𝟙 _, rfl, inferInstance, inferInstance⟩ :
-            Compactification (𝟙 _ ≫ ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)) ⋙
-          twistedPullback l E b o q (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) t)
-      (ε : (boundedBelowTowers l E b q S).ι ⋙
-          twistedPullback l E b o q (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) t ⋙
-          F l E b o q
-          (⟨ℙ(Option (ULift.{u} (Fin 1)); S), ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S,
-            𝟙 _, rfl, inferInstance, inferInstance⟩ :
-            Compactification (𝟙 _ ≫ ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)) ⟶
-        (boundedBelowTowers l E b q S).ι),
-      (∀ (K : spDerivedCoefficientTowers l E S (q.abelian S))
-        (hK : spConstructibleTorTowers l E S (q.abelian S) K) (n : ℕ),
-        IsIso ((spDerivedCoefficientEvaluation l E ℙ(Option (ULift.{u} (Fin 1)); S)
-          (q.abelian ℙ(Option (ULift.{u} (Fin 1)); S)) n).map
-            (η.app ⟨(twistedPullback l E b o q (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) t).obj K,
-                spConstructibleTorTowers_twistedPullback l E b o q _ hP t hK⟩ ≫
-              (twistedPullback l E b o q (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) t).map
-                (ε.app ⟨K, boundedBelowTowers_of_constructible l E b q hK⟩)))) ∧
-      ∀ (M : spDerivedCoefficientTowers l E ℙ(Option (ULift.{u} (Fin 1)); S)
-          (q.abelian ℙ(Option (ULift.{u} (Fin 1)); S)))
-        (hM : spConstructibleTorTowers l E ℙ(Option (ULift.{u} (Fin 1)); S)
-          (q.abelian ℙ(Option (ULift.{u} (Fin 1)); S)) M) (n : ℕ),
-        IsIso ((spDerivedCoefficientEvaluation l E S (q.abelian S) n).map
-          ((F l E b o q
-            (⟨ℙ(Option (ULift.{u} (Fin 1)); S), ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S,
-            𝟙 _, rfl, inferInstance, inferInstance⟩ :
-            Compactification (𝟙 _ ≫ ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S))).map
-                (η.app ⟨M, hM⟩) ≫
-            ε.app ⟨_, boundedBelowTowers_compactSupport l E b o x hL q _ hM⟩)) := by
-  sorry
-
 /-- **Unit and counit for the projective line on towers.** Let `S` be a separated scheme of
 finite type over a field `k` in which `ℓ` is invertible, and let `q : P ⟶ S` be the projective
 line over `S`. There are a functor `G` from towers on `S` to towers on `P` preserving
@@ -919,10 +869,11 @@ theorem exists_unit_counit_projectiveLine (k : Type u) [Field k] [NeZero (l : k)
   have hP : IsUnit (l : Γ(P, ⊤)) := by
     simpa only [map_natCast] using hS.map (P ↘ S).appTop.hom
   obtain ⟨c, -, -, ⟨t⟩⟩ := SpTowerClasses.exists_chern_twisting l E P hP
-  obtain ⟨η, ε, hα, hβ⟩ :=
-    exists_unit_counit_twistedPullback_projectiveLine l E k b o x hL q S hP t
-  exact ⟨_, η, ε, fun _ hK ↦ spConstructibleTorTowers_twistedPullback l E b o q _ hP t hK,
-    hα, hβ⟩
+  refine ⟨twistedPullback l E b o q (P ↘ S) t, ?_, ?_,
+    fun _ hK ↦ spConstructibleTorTowers_twistedPullback l E b o q _ hP t hK, ?_⟩
+  -- The trace counit and the diagonal unit for `q^*(-)(1)[2]` on towers, and their level-wise
+  -- identification with `Etale.exists_projectiveLineAdjunction`, are not yet constructed.
+  all_goals sorry
 
 /-- Representing pairs on two quasi-compact open subschemes of a quasi-separated scheme glue to
 a representing pair on their union. -/
