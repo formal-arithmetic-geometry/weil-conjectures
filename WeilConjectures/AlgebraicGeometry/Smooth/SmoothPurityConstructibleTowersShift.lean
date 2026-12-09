@@ -60,6 +60,16 @@ noncomputable def spDerivedCoefficientEvaluationHomologyShiftIso
       (((spDerivedCoefficientEvaluation l E T D m).commShiftIso n).app K) ≪≫
     ((DerivedCategory.homologyFunctor _ 0).shiftIso n i (n + i) rfl).app _
 
+/-- Shifts preserve constructible complexes of finite Tor dimension. -/
+theorem spFiniteConstructibleTor_shift {T : Scheme.{u}} {A : Type u} [CommRing A] [Finite A]
+    {K : Scheme.proEtaleDerivedCategory T A} (hK : spFiniteConstructibleTor T A K) (n : ℤ) :
+    spFiniteConstructibleTor T A (K⟦n⟧) := by
+  obtain ⟨⟨a, b, hab, hz⟩, hcons, c, d, ht⟩ := hK
+  have e (i : ℤ) := ((DerivedCategory.homologyFunctor _ 0).shiftIso n i (n + i) rfl).app K
+  exact ⟨⟨a - n, b - n, by omega, fun i hi ↦ (e i).isZero_iff.2 (hz (n + i) (by omega))⟩,
+    fun i ↦ WeilConjectures.isConstructibleProEtaleModuleSheaf_of_iso T (e i).symm
+      (hcons (n + i)), c - n, d - n, ht.shift n⟩
+
 namespace SpTowerCalculus
 
 /-- Constructible towers are stable under shifts. -/
