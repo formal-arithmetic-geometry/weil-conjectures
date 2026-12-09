@@ -1,0 +1,24 @@
+# DCC final cross-control: regular wrapper without AuxLemma reuse
+
+## Setup
+
+Pinned Lean `819816b2e0a3bf405af45ae5c7af2491d8f5bee6` (4.33.1), Mathlib `0df444a360eaa60ab8c11dca51a86af692955474`, and source revision `9ba4d01f55cd864882a84a5f566d52ef44c2d389`. The [pinned import cone](dccxc/build-import.log) was rebuilt for this run. [One source file](dccxc/Xctrl.lean) concatenates the prior byte-identical production prefix through `derivedCompletionCone` and Experiment D's `SourceCone` harness. The harness's duplicate `universe u` was omitted, and its `run_cmd` alias was force-exposed in the combined module. Its `localCone` declaration still uses the real regular `tensorLeftDef K` on both declared-Type and value sides. The two processes have identical imports, declaration order, pre-target environment, and elaboration options. The incoming `cacheProofs=true` and `compile=false` are identical; only the target's effective cache argument differs. The target pre-abstraction Type/value hashes are `1768076812`/`3278155096` in both runs.
+
+The [insertion observer](dccxc/sources/Basic.lean), [proof visitor](dccxc/sources/AbstractNestedProofs.lean), [AuxLemma observer](dccxc/sources/AuxLemma.lean), and [Kernel observer](dccxc/sources/type_checker.cpp) reuse the prior instrumentation, scoped to `HistoricalR2.localCone`. Both fresh processes used `LAKE_JOBS=1`, `timeout 3600`, an 80 GiB virtual-memory guard, `maxHeartbeats=800000`, `backward.isDefEq.respectTransparency=false`, and `maxSynthPendingDepth=3`. Their full sanitized [control](dccxc/control.out) and [intervention](dccxc/intervention.out) stdout, [control](dccxc/control.err) and [intervention](dccxc/intervention.err) Kernel logs, and [control](dccxc/control-checkpoints.jsonl) and [intervention](dccxc/intervention-checkpoints.jsonl) heartbeat events are retained. No earlier baseline or selective bypass cell was rerun.
+
+## Results
+
+| Target cache | Exact old-key hits | Fresh target auxiliaries | Post-abstraction value/diagram provider structural equality | Final Type conversion | Genuine check |
+| --- | ---: | ---: | --- | ---: | --- |
+| `true` (control) | 13 | 0 | all ten arguments equal | 3,178 -> 3,713 = **535 HB** | exit 0; `Kernel.check=true` |
+| `false` (intervention) | 0 | 13 | arguments 0-1 equal; 2-9 different | 3,217,878 -> 3,218,415 = **537 HB** | exit 0; `Kernel.check=true` |
+
+All 13 target proof occurrences enter abstraction in each run. The control takes 13 exact `mkAuxLemma` lookup hits. The intervention records 13 `cache=false` lookups and 13 actual `addDecl` creations, including a repeated closed key that creates a second theorem. Thus proof abstraction remains active while target AuxLemma reads are bypassed. The target and fresh auxiliaries pass genuine declaration insertion; the post-target `Kernel.check` independently returns `true` for `localCone`. The harness's `debug.skipKernelTC` applies only to its separate `realInlineCone` alignment overlay.
+
+The complete post-abstraction provider applications are printed as `DCC_AO_PROVIDER_EXPR stage=post` in each stdout capture. The [ten-pair ledger](dccxc/provider-arguments.tsv) gives every argument's two hashes, heads, and structural equality, both for the post-abstraction value/diagram pair and for the binder-aligned inferred/declared pair corresponding to the final Type comparison. In the latter pair, arguments 0-1 are structurally equal and 2-9 differ in **both** variants. This distinction matters: the control's post-abstraction value/diagram pair aligns completely, yet its final inferred/declared provider pair still has a real structural mismatch.
+
+Both final Kernel traces follow `Functor.comp` -> bilateral regular `DCCLocalBoundary.tensorLeftDef` (call 35) -> a **direct comparison of the two complete** `DerivedCategory.monoidalCategoryOfMonoidalClosedBraidedCategory` applications (call 37). That provider call returns `true` in 402 HB (control) and 404 HB (intervention). Its argument 9 takes proof irrelevance in 384/386 HB; arguments 8 through 0 each return by a one-HB quick check after that work. These parent events do not claim independent reductions for each argument. Each complete final trace has 185 comparison calls and no `Functor.mk` comparison, including the expensive nested pair. The final target declaration itself checks in both runs.
+
+**Verdict:** In this checked source-level cross-control, the bilateral regular wrapper keeps the final Type conversion cheap even when AuxLemma reuse is disabled and provider arguments 2-9 change structurally. The regular-wrapper repair does not depend on AuxLemma reuse for this declaration.
+
+All published artifacts are at most 5 MB and indexed by [SHA-256 checksums](dccxc/CAPTURE-SHA256.tsv). The temporary checkout was removed after its resolved path was checked. No commit or push was made.
