@@ -648,7 +648,7 @@ private theorem refinement_tree [CompactSpace W] [QuasiSeparatedSpace W]
         tree.AllLeaves (fun L branch ↦ Nonempty L →
           ∃ (a : Fin S.n) (t : L ⟶ S.domain a), t ≫ S.immersion a = branch) := by
     induction k using Nat.strong_induction_on with
-    | h k ih =>
+    | ind k ih =>
       intro v hv
       by_cases hl : leaf v
       · exact ⟨.tip _ (hcompact v) (hqs v) (himm v), fun hn ↦ hfactor v hl hn 0⟩

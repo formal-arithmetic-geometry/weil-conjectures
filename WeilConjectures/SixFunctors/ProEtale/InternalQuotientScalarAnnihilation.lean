@@ -214,7 +214,7 @@ private theorem koszul_scalar_power_apply
     (a : (O.obj ⋙ forget CommRingCat).sections) (k : ℕ) (U : Cᵒᵖ)
     (r : O.obj.obj U) : (ringedKoszulScalar O a ^ k).asHom.val.app U r = a.val U ^ k * r := by
   induction k generalizing r with
-  | zero => simp [End.one_asHom]
+  | zero => simp [End.one_asHom]; rfl
   | succ k ih =>
     erw [pow_succ, End.mul_asHom]
     change (ringedKoszulScalar O a ^ k).asHom.val.app U

@@ -767,7 +767,7 @@ private theorem integralModel_cone_induction {C : Type*} [Category C]
   have h : ∀ n (hn : n < N + 1), P (F ⟨n, hn⟩) := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro hn
       rcases hv ⟨n, hn⟩ with ⟨K, m, hK, ⟨e⟩⟩ | ⟨i, j, hi, hj, m, f, g, h, hT⟩
       · exact P.prop_of_iso e.symm (P.le_shift m _ (hG K hK))

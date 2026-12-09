@@ -133,7 +133,7 @@ theorem qcqsCompletionUnitTree
         have descend : ∀ n : ℕ, ∀ z : Fin d, d - z.val = n → P z := by
           intro n
           induction n using Nat.strong_induction_on with
-          | h n ih =>
+          | ind n ih =>
             intro z hz
             let := hi z
             by_cases hzleaf : leaf z
