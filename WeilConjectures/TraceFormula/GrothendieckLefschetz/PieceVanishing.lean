@@ -28,6 +28,18 @@ used by the additivity of trace classes along the open–closed triangle
   `AlgebraicGeometry.Etale.eq_zero_of_closedPiece_closedPiece`);
 * no morphism of degree `1` from `j_! B ⊠ 𝔻_X (Rx_* A)` to `RΔ_* ω_X`
   (`AlgebraicGeometry.Etale.eq_zero_of_openPiece_shift_diagonal`).
+
+## Implementation details
+
+* `AlgebraicGeometry.Etale.isZero_leftDerivedUpperStar_lowerShriek_tensor` uses the projection
+  formula for `f` and the monoidality of `Lx^*`.
+* `AlgebraicGeometry.Etale.isZero_leftDerivedUpperStar_verdierDual_lowerStar` uses
+  `Lj^* RHom(Rx_* A, ω) ≅ RHom(Lj^* Rx_* A, Lj^* ω)` and `Lj^* Rx_* A = 0`.
+* `AlgebraicGeometry.Etale.isZero_openImmersionLowerShriek_tensor_verdierDual_lowerStar` follows
+  from the projection formula for `j_!` and the previous vanishing.
+* `AlgebraicGeometry.Etale.eq_zero_of_externalProduct_verdierDual` combines the Künneth–Verdier
+  isomorphism `L ⊠ 𝔻_X N ≅ RHom(Lp₂^* N, Rp₁^! L)`, the tensor–hom adjunction and the adjunction
+  `Rp₁_! ⊣ Rp₁^!`.
 -/
 
 @[expose] public section
@@ -81,8 +93,7 @@ lemma isZero_leftDerivedUpperStar_lowerShriek_tensor_shift {P Y Z : Scheme.{u}} 
           ((R(f)_![ModuleCat.{u + 1} Λ]).commShiftIso (1 : ℤ)).app _) ≪≫
       ((L((x)^*[ModuleCat.{u + 1} Λ])).commShiftIso (1 : ℤ)).app _)
 
-/-- `Lx^* Rf_! (W ⊗ Lf^* M) = 0` if `Lx^* M = 0`: the projection formula for `f` and the
-monoidality of `Lx^*`. -/
+/-- `Lx^* Rf_! (W ⊗ Lf^* M) = 0` if `Lx^* M = 0`. -/
 lemma isZero_leftDerivedUpperStar_lowerShriek_tensor {P Y Z : Scheme.{u}} [Finite Λ]
     (f : Y ⟶ Z) [HasCompactification f] (x : P ⟶ Z)
     (W : DerivedCategory (Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ)))
@@ -98,7 +109,7 @@ lemma isZero_leftDerivedUpperStar_lowerShriek_tensor {P Y Z : Scheme.{u}} [Finit
       leftDerivedUpperStarTensorIso _ x _ _)
 
 /-- The restriction to `U` of the Verdier dual of `Rx_* A` vanishes when the images of `j` and
-`x` are disjoint: `Lj^* RHom(Rx_* A, ω) ≅ RHom(Lj^* Rx_* A, Lj^* ω)` and `Lj^* Rx_* A = 0`. -/
+`x` are disjoint. -/
 lemma isZero_leftDerivedUpperStar_verdierDual_lowerStar [Finite Λ] {X U P S : Scheme.{u}}
     (a : X ⟶ S) [HasCompactification a] (j : U ⟶ X) [IsOpenImmersion j] (x : P ⟶ X)
     [IsClosedImmersion x] [HasCompactification x]
@@ -115,8 +126,7 @@ lemma isZero_leftDerivedUpperStar_verdierDual_lowerStar [Finite Λ] {X U P S : S
       ((R((x)_*[ModuleCat.{u + 1} Λ])).obj A)).app _))
 
 /-- The tensor product of the open piece with the dual of the closed piece vanishes:
-`j_! B ⊗ 𝔻_X (Rx_* A) = 0`, by the projection formula for `j_!` and
-`AlgebraicGeometry.Etale.isZero_leftDerivedUpperStar_verdierDual_lowerStar`. -/
+`j_! B ⊗ 𝔻_X (Rx_* A) = 0`. -/
 lemma isZero_openImmersionLowerShriek_tensor_verdierDual_lowerStar [Finite Λ]
     {X U P S : Scheme.{u}} (a : X ⟶ S) [HasCompactification a] (j : U ⟶ X) [IsOpenImmersion j]
     (x : P ⟶ X) [IsClosedImmersion x] [HasCompactification x]
@@ -140,8 +150,7 @@ variable [Finite Λ] {Ω : Type u} [Field Ω] [HasInvertibleExponent Λ (Spec (.
   [IsClosedImmersion x]
 
 /-- No nonzero morphism `T ⟶ L ⊠ 𝔻_X N` if there is no nonzero morphism
-`Rp₁_! (Lp₂^* N ⊗ T) ⟶ L`: the Künneth–Verdier isomorphism `L ⊠ 𝔻_X N ≅ RHom(Lp₂^* N, Rp₁^! L)`,
-the tensor–hom adjunction and the adjunction `Rp₁_! ⊣ Rp₁^!`. -/
+`Rp₁_! (Lp₂^* N ⊗ T) ⟶ L`. -/
 lemma eq_zero_of_externalProduct_verdierDual
     {T : DerivedCategory (Sheaf (pullback a a).smallEtaleTopology (ModuleCat.{u + 1} Λ))}
     {L N : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))}

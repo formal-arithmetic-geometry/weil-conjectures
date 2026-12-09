@@ -95,7 +95,7 @@ theorem exists_distTriang_openPieceCounit_closedPieceUnit [Finite Λ] [QuasiComp
 `Lx'^* Lh^* ≅ Ly^* ≅ L(𝟙)^* Lx'^* ≅ Lx'^* ≅ Lx'^* Lh^*` of composition and identity isomorphisms
 of the derived pullbacks is the identity. -/
 @[reassoc]
-lemma leftDerivedUpperStarComp_inv_app_comp_id_left_hom_app {T' : Scheme.{u}} (x' : T' ⟶ X)
+private lemma leftDerivedUpperStarComp_inv_app_comp_id_left_hom_app {T' : Scheme.{u}} (x' : T' ⟶ X)
     (h : X ⟶ X) (y : T' ⟶ X) (hy : y = x') (w : y = x' ≫ h) (w' : y = 𝟙 T' ≫ x')
     (hx : x' = x' ≫ h)
     (K : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
