@@ -19,8 +19,51 @@ import WeilConjectures.Tactic.TransportExact
 /-!
 # The exceptional Künneth isomorphism and the trace under proper pushforward to the point
 
-TODO
+Let `Ω` be a field, `s = Spec Ω`, `Λ` a finite ring of exponent invertible in `Ω`, `a : X ⟶ s`
+proper, `p₁, p₂` the projections of `P = X ×_s X`, `π₁, π₂` those of `s ×_s s` and
+`q = a × a : P ⟶ s ×_s s`. This file proves that the Künneth map at `(K, ω_X)`, followed by
+`Rq_*` of the inverse exceptional Künneth isomorphism `α_X⁻¹ : K ⊠ ω_X ≅ Rp₁^! K` and the
+exceptional pushforward map `Rq_* Rp₁^! K ⟶ Rπ₁^! Ra_! K`, is `Ra_* K ≅ Ra_! K` tensored with the
+trace `τ_a : Ra_* ω_X ⟶ ω_s`, followed by the inverse exceptional Künneth isomorphism of the point
+(`AlgebraicGeometry.Etale.CohomologicalCorrespondence.kunnethMapOfSquares_comp_map_inv_comp_`
+`exceptionalPushforwardMap`).
+
+## Main statements
+
+- `AlgebraicGeometry.Etale.CohomologicalCorrespondence.kunnethMapOfSquares_comp_map_inv_comp_`
+  `exceptionalPushforwardMap`: the compatibility above.
+- `AlgebraicGeometry.Etale.CohomologicalCorrespondence.map_kunnethMapOfSquares_comp_`
+  `rightDerivedLowerShriekCompIso_eq`: the Künneth map, pushed forward to the point and read
+  through the projection formula of `p₁` and compact-support base change, is the Künneth formula
+  for compact supports of the point (`AlgebraicGeometry.Etale.CohomologicalCorrespondence.`
+  `pointProjectionMap`).
+- `AlgebraicGeometry.Etale.CohomologicalCorrespondence.pointProjectionMap_comp_map_counit`: the
+  trace step, `ω_X ⟶ Λ` against `τ_a` and the counit of the point.
+
+## Implementation details
+
+Both sides of the main compatibility are transposed along `Rπ₁_! ⊣ Rπ₁^!`. The transposes of the
+two exceptional Künneth isomorphisms are computed by
+`AlgebraicGeometry.Etale.map_rightDerivedUpperShriekPullbackFstIso_inv_comp_counit_eq` (projection
+formula, compact-support base change and counit), and that of the exceptional pushforward map is
+the composition isomorphism `Rπ₁_! Rq_! ≅ Ra_! Rp₁_!` followed by the counit of `p₁`. What remains
+is the Künneth step `map_kunnethMapOfSquares_comp_rightDerivedLowerShriekCompIso_eq`, the trace
+step `pointProjectionMap_comp_map_counit` (proved from the right unitality of the projection map of
+`a`, the unit law of the composition isomorphism and the definition of `R𝟙^! ≅ 𝟭`) and the
+naturality of the trace through the point Künneth isomorphism.
+
+The Künneth step is still open. A proof would identify, for the proper maps `q`, `p₁`, `a` and the
+isomorphism `π₁`, the compactly supported direct images with the ordinary ones, the projection maps
+with the projection maps of the direct images and compact-support base change with the ordinary
+base change map; the resulting statement only involves derived pullbacks, their monoidal structure
+and the counits of `Lf^* ⊣ Rf_*`, and follows by transposing along `La^* ⊣ Ra_*` and
+`Lp₁^* ⊣ Rp₁_*`.
+
+The assembly is done in abstract lemmas over arbitrary categories, instantiated with
+`transport_exact`; the instances of the coefficient category are chosen as in the generic lemmas on
+the projection map, so that the kernel does not unfold the derived functors to compare them.
 -/
+
 
 @[expose] public section
 
@@ -251,6 +294,7 @@ private lemma whiskerRight_comp_projectionMap_comp_map_eq {𝒞 𝒳 : Type*} [C
     comp_whiskerRight, Category.assoc, ← BraidedCategory.braiding_naturality_left_assoc,
     braiding_rightUnitor, whisker_exchange_assoc, leftUnitor_naturality]
 
+omit [HasInvertibleExponent Λ (Spec (.of Ω))] in
 variable (a K) in
 /-- **The trace and the Künneth formula for compact supports of the point**: the comparison
 `AlgebraicGeometry.Etale.CohomologicalCorrespondence.pointProjectionMap` at `(K, ω_X)`, followed

@@ -13,6 +13,15 @@ import WeilConjectures.Tactic.HEqCongr
 
 /-!
 # The Künneth–Verdier pairings and proper pushforward to the point
+
+The Künneth–Verdier pairing of a proper `Ω`-scheme `X`, pushed forward along `a × a`, is the
+Künneth–Verdier pairing of the point for `Ra_! K`
+(`AlgebraicGeometry.Etale.CohomologicalCorrespondence.homEquiv_kunnethVerdierPairing_comp_`
+`exceptionalPushforwardMap`); hence the Künneth–Verdier isomorphisms of `X` and of the point are
+compatible with the Künneth map to the point and the pushforward map of internal homs
+(`AlgebraicGeometry.Etale.CohomologicalCorrespondence.kunnethPushforwardMap_comp_`
+`derivedHomPushforwardMap`). The compatibility of the exceptional Künneth isomorphism with the
+trace is in `WeilConjectures.TraceFormula.GrothendieckLefschetz.KunnethTracePushforward`.
 -/
 
 @[expose] public section
