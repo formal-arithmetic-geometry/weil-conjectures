@@ -134,6 +134,16 @@ lemma isZero_internalHomObj {Z : CochainComplex C ℤ} (hZ : IsZero Z) :
     IsZero (internalHomObj P Z) :=
   (internalHom P).map_isZero hZ
 
+/-- The internal hom complex out of a zero complex is zero. -/
+lemma isZero_internalHomObj_of_isZero_left {Z : CochainComplex C ℤ} (hZ : IsZero Z)
+    (Y : CochainComplex C ℤ) : IsZero (internalHomObj Z Y) := by
+  rw [IsZero.iff_id_eq_zero]
+  refine ((tensorHomAdjunction Z).homEquiv _ _).symm.injective ?_
+  have : IsZero (Z ⊗ internalHomObj Z Y) := by
+    rw [IsZero.iff_id_eq_zero, ← id_whiskerRight, hZ.eq_of_src (𝟙 Z) 0,
+      MonoidalPreadditive.zero_whiskerRight]
+  exact this.eq_of_src _ _
+
 instance (k : Y ⟶ Y') [Mono k] : Mono (internalHomPost P k) :=
   inferInstanceAs (Mono ((internalHom P).map k))
 

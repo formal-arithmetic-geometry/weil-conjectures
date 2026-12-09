@@ -6,20 +6,21 @@ Authors: Claude
 module
 
 public import WeilConjectures.Algebra.Homology.FilteredInternalHom
+public import WeilConjectures.Algebra.Homology.FilteredTensor
+public import WeilConjectures.Mathlib.CategoryTheory.Limits.Shapes.Biproducts
 public import WeilConjectures.CategoryTheory.DerivedCategory.Monoidal.ClosedTriangulated
 import all Mathlib.Algebra.Homology.Localization
 
 /-!
-# Graded pieces of the derived filtered internal hom
+# Graded pieces of the derived filtered operations
 
 Let `C` be a monoidal closed Grothendieck abelian category whose derived category `D(C)` is
-monoidal closed (`DerivedCategory.monoidalClosed`). A finitely filtered complex `(N, G)` whose
-filtration splits in each cochain degree and whose graded pieces are K-injective is a filtered
-injective complex: the filtered internal hom `iHom_F(M, N)`
-(`CategoryTheory.DecreasingFiltration.internalHom`) computes the derived filtered internal hom
-`RHom_F(M, N)`, for every finitely filtered complex `(M, F)` whose filtration splits in each
-cochain degree. On such models we compute the graded pieces of the derived filtered operations in
-`D(C)`.
+monoidal closed (`DerivedCategory.monoidalClosed`). The derived filtered operations on finitely
+filtered complexes are computed on filtered resolutions: finite filtrations which split in each
+cochain degree, with K-injective graded pieces in the target of the filtered internal hom
+`iHom_F` (`CategoryTheory.DecreasingFiltration.internalHom`), and K-flat graded pieces in a factor
+of the convolution filtration of the tensor product (`CategoryTheory.DecreasingFiltration.tensor`).
+On such models we compute the graded pieces of the derived filtered operations in `D(C)`.
 
 ## Main results
 
@@ -29,6 +30,8 @@ cochain degree. On such models we compute the graded pieces of the derived filte
 * `CategoryTheory.DecreasingFiltration.derivedGrInternalHomTrivialIso`: for the filtered dual
   `𝔻_F K = RHom_F(K, ω)` with `ω` K-injective and filtered in weight zero,
   `gr⁻ᵃ 𝔻_F K ≅ RHom(grᵃK, ω) = 𝔻(grᵃK)`.
+* `CategoryTheory.DecreasingFiltration.derivedGrTensorIso`:
+  `grʳ(M ⊗ᴸ_F N) ≅ ⨁ₐ grᵃM ⊗ᴸ gr^{r-a}N`, for `C` braided.
 * `CategoryTheory.DecreasingFiltration.μ_comp_Q_map_tensorHom_arrow_comp_counit`: the restriction
   of the filtered evaluation `K ⊗ 𝔻_F K ⟶ ω` to the summand `grᵃK ⊗ gr⁻ᵃ 𝔻_F K` of
   `gr⁰(K ⊗ 𝔻_F K)` is, under `gr⁻ᵃ 𝔻_F K ≅ 𝔻(grᵃK)`, the evaluation of `grᵃK` in `D(C)`.
@@ -41,68 +44,6 @@ open MonoidalClosed hiding assoc id_comp comp_id
 
 universe w v u
 
-namespace CategoryTheory.Limits
-
-variable {D : Type*} [Category* D] [Preadditive D] {β : Type*} (f : β → D) (s : Finset β)
-  [DecidableEq β] [HasProduct f] [HasBiproduct fun b : s ↦ f b]
-
-/-- A product whose factors vanish outside a finite set `s` is the biproduct of the factors
-indexed by `s`. -/
-@[simps]
-noncomputable def piIsoBiproductOfIsZero (hf : ∀ b ∉ s, IsZero (f b)) :
-    ∏ᶜ f ≅ ⨁ fun b : s ↦ f b where
-  hom := biproduct.lift fun b ↦ Pi.π f b
-  inv := Pi.lift fun b ↦ if h : b ∈ s then biproduct.π (fun b : s ↦ f b) ⟨b, h⟩ else 0
-  hom_inv_id := by
-    refine Pi.hom_ext _ _ fun b ↦ ?_
-    rw [assoc, Pi.lift_comp_π, id_comp]
-    split_ifs with h
-    · exact biproduct.lift_π _ _
-    · exact (hf b h).eq_of_tgt _ _
-  inv_hom_id := by
-    refine biproduct.hom_ext _ _ fun b ↦ ?_
-    simp [b.2]
-
-end CategoryTheory.Limits
-
-namespace CochainComplex
-
-variable {C : Type u} [Category.{v} C] [Abelian C] [MonoidalCategory C] [MonoidalClosed C]
-  [MonoidalPreadditive C] [HasCountableProducts C]
-  [∀ (X₁ X₂ : GradedObject ℤ C), X₁.HasTensor X₂]
-  [∀ (X₁ X₂ X₃ : GradedObject ℤ C), GradedObject.HasGoodTensor₁₂Tensor X₁ X₂ X₃]
-  [∀ (X₁ X₂ X₃ : GradedObject ℤ C), GradedObject.HasGoodTensorTensor₂₃ X₁ X₂ X₃]
-  [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ C), GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄]
-
-/-- The internal hom complex out of a zero complex is zero. -/
-lemma isZero_internalHomObj_of_isZero_left {Z : CochainComplex C ℤ} (hZ : IsZero Z)
-    (Y : CochainComplex C ℤ) : IsZero (internalHomObj Z Y) := by
-  rw [IsZero.iff_id_eq_zero]
-  refine ((tensorHomAdjunction Z).homEquiv _ _).symm.injective ?_
-  have : IsZero (Z ⊗ internalHomObj Z Y) := by
-    rw [IsZero.iff_id_eq_zero, ← id_whiskerRight, hZ.eq_of_src (𝟙 Z) 0,
-      MonoidalPreadditive.zero_whiskerRight]
-  exact this.eq_of_src _ _
-
-end CochainComplex
-
-namespace CategoryTheory.DecreasingFiltration
-
-variable {C : Type u} [Category.{v} C] [Abelian C] {M : CochainComplex C ℤ}
-  (F : DecreasingFiltration M)
-
-/-- The graded pieces of a filtration with `F^c = ⊤` and `F^{d+1} = ⊥` vanish outside `[c, d]`. -/
-lemma isZero_gr_of_notMem_Icc {c d : ℤ} (hc : F.F c = ⊤) (hd : F.F (d + 1) = ⊥) {a : ℤ}
-    (ha : a ∉ Finset.Icc c d) : IsZero (F.gr a) := by
-  rw [Finset.mem_Icc, not_and_or, not_le, not_le] at ha
-  rcases ha with ha | ha
-  · exact F.isZero_gradedPiece_of_eq_top (top_le_iff.1 (hc ▸ F.antitone (by omega)))
-  · exact F.isZero_gradedPiece_of_eq_bot (le_bot_iff.1 (hd ▸ F.antitone (by omega)))
-
-end CategoryTheory.DecreasingFiltration
-
-namespace CategoryTheory.DecreasingFiltration
-
 variable {C : Type u} [Category.{v} C] [Abelian C] [IsGrothendieckAbelian.{w} C]
   [HasDerivedCategory.{w} C]
   [MonoidalCategory C] [MonoidalClosed C] [MonoidalPreadditive C]
@@ -113,9 +54,9 @@ variable {C : Type u} [Category.{v} C] [Abelian C] [IsGrothendieckAbelian.{w} C]
   [(HomotopyCategory.quasiIso C
     (ComplexShape.up ℤ)).localizerMorphismKFlat.IsLeftDerivabilityStructure]
 
-open DerivedCategory CochainComplex
+namespace DerivedCategory
 
-instance : HasFiniteBiproducts (CochainComplex C ℤ) := .of_hasFiniteProducts
+open CochainComplex
 
 /-- The image in `D(C)` of the internal hom complex into a K-injective complex `I` is the derived
 internal hom: `Q iHom(P, I) ≅ RHom(Q P, Q I)`. -/
@@ -144,8 +85,26 @@ lemma uncurry_qInternalHomIso_hom (P I : CochainComplex C ℤ) [I.IsKInjective] 
   rw [h, qhInternalHomToIhom, uncurry_curry, hμ]
   rfl
 
+omit [IsGrothendieckAbelian.{w} C] in
+/-- The comparison `Q P ⊗ᴸ Q T ⟶ Q (P ⊗ T)` is an isomorphism when `T` is K-flat. -/
+lemma isIso_μ_Q_of_kFlat_right (P T : CochainComplex C ℤ)
+    (hT : (HomotopyCategory.quasiIso C (.up ℤ)).kFlat
+      ((HomotopyCategory.quotient C (.up ℤ)).obj T)) :
+    IsIso (Functor.LaxMonoidal.μ Q P T) := by
+  have := isIso_tensorLeftQhObjCounit_app ((HomotopyCategory.quotient C (.up ℤ)).obj P) _ hT
+  change IsIso ((𝟙 _ ⊗ₘ 𝟙 _) ≫ ((tensorLeftQhObjCounit _).app _ ≫ Qh.map (𝟙 _)) ≫ 𝟙 _)
+  exact IsIso.comp_isIso' inferInstance
+    (IsIso.comp_isIso' (IsIso.comp_isIso' this inferInstance) inferInstance)
 
-section Filtration
+end DerivedCategory
+
+namespace CategoryTheory.DecreasingFiltration
+
+open DerivedCategory CochainComplex
+
+local instance : HasFiniteBiproducts (CochainComplex C ℤ) := .of_hasFiniteProducts
+
+section InternalHom
 
 variable {M N : CochainComplex C ℤ} (F : DecreasingFiltration M) (G : DecreasingFiltration N)
 
@@ -165,7 +124,7 @@ noncomputable def derivedGrInternalHomIso (hF : ∀ a n, IsSplitEpi ((F.gradedπ
     Q.mapBiproduct _ ≪≫
     biproduct.mapIso fun a ↦ qInternalHomIso (F.gr a) (G.gr (a + r))
 
-end Filtration
+end InternalHom
 
 section Dual
 
@@ -199,5 +158,34 @@ theorem μ_comp_Q_map_tensorHom_arrow_comp_counit (hF : ∀ a n, IsSplitEpi ((F.
     tensorHom_def, assoc, MonoidalCategory.whiskerLeft_comp]
 
 end Dual
+
+section Tensor
+
+variable [BraidedCategory C] {M N : CochainComplex C ℤ} (F : DecreasingFiltration M)
+  (G : DecreasingFiltration N)
+
+/-- **Graded pieces of the derived filtered tensor product.** Let `(M, F)` and `(N, G)` be
+finitely filtered complexes whose filtrations split in each cochain degree, with `F^c M = M`,
+`F^{d+1} M = 0`, and whose graded pieces `grᵇN` are K-flat, so that the convolution filtration
+on `M ⊗ N` computes `M ⊗ᴸ_F N`. Then in `D(C)`
+`grʳ(M ⊗ᴸ_F N) ≅ ⨁_{c ≤ a ≤ d} grᵃM ⊗ᴸ gr^{r-a}N`. -/
+noncomputable def derivedGrTensorIso (hF : ∀ a n, IsSplitEpi ((F.gradedπ a).f n))
+    (hG : ∀ b n, IsSplitEpi ((G.gradedπ b).f n)) {cF dF cG : ℤ} (hcF : F.F cF = ⊤)
+    (hdF : F.F (dF + 1) = ⊥) (hcG : G.F cG = ⊤)
+    (hGflat : ∀ b, (HomotopyCategory.quasiIso C (.up ℤ)).kFlat
+      ((HomotopyCategory.quotient C (.up ℤ)).obj (G.gr b))) (r : ℤ) :
+    Q.obj ((F.tensor G).gr r) ≅
+      ⨁ fun a : Finset.Icc cF dF ↦ Q.obj (F.gr a) ⊗ Q.obj (G.gr (r - a)) :=
+  Q.mapIso (F.grTensorIso G hF hG hcF hdF hcG r ≪≫
+      sigmaIsoBiproductOfIsZero _ (Finset.Icc cF dF) fun _ ha ↦ by
+        rw [IsZero.iff_id_eq_zero, ← id_whiskerRight,
+          (F.isZero_gr_of_notMem_Icc hcF hdF ha).eq_of_src (𝟙 _) 0,
+          MonoidalPreadditive.zero_whiskerRight]) ≪≫
+    Q.mapBiproduct _ ≪≫
+    biproduct.mapIso fun a ↦
+      haveI := isIso_μ_Q_of_kFlat_right (F.gr a) (G.gr (r - a)) (hGflat _)
+      (asIso (Functor.LaxMonoidal.μ Q (F.gr a) (G.gr (r - a)))).symm
+
+end Tensor
 
 end CategoryTheory.DecreasingFiltration
