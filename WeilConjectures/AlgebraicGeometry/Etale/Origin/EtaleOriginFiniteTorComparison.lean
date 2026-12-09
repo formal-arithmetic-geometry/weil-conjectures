@@ -24,17 +24,35 @@ import WeilConjectures.SixFunctors.Etale.Derived.Finiteness.FlatModel
 import WeilConjectures.SixFunctors.Etale.Derived.Stability.DirectImage
 
 /-!
-# Étale and pro-étale finite coefficients
+# Étale and pro-étale constructible complexes of finite Tor amplitude
+
+Let `A` be a finite ring. The comparison from étale sheaves of `A`-modules to pro-étale sheaves
+of modules over the constant ring `A` (`finiteCoefficientIntrinsicDerivedComparison`) restricts
+to an equivalence from étale constructible complexes of finite Tor amplitude onto
+`spFiniteConstructibleTor`, and on these it intertwines the étale derived direct image along a
+quasi-compact quasi-separated morphism with pro-étale compact support along the trivial
+compactification.
+
+## Main definitions
+
+* `AlgebraicGeometry.ProEtale.finiteTorComparison`: the comparison on constructible complexes of
+  finite Tor amplitude, an equivalence
+  (`AlgebraicGeometry.ProEtale.isEquivalence_finiteTorComparison`).
+* `AlgebraicGeometry.ProEtale.finiteTorComparisonDirectImageIso`: the comparison intertwines the
+  derived direct images.
+
+## Implementation details
+
+The local instance `proEtSmall` fixes the universe of the essential smallness of the small
+pro-étale site; without it, some instances of the imported files leave this universe
+undetermined.
 -/
 
 @[expose] public noncomputable section
 
 set_option autoImplicit false
-set_option linter.privateModule false
-set_option synthInstance.maxSize 4096
 
 universe u
-
 
 open CategoryTheory
 
@@ -48,36 +66,11 @@ local instance (priority := 5000) proEtSmall (T : Scheme.{u}) :
     CategoryTheory.EssentiallySmall.{u + 1} T.ProEt :=
   CategoryTheory.essentiallySmallSelf.{0} _
 
-
-variable (A : Type u) [CommRing A] [Finite A]
-
-
-open Scheme
-
 /-- A finite ring has nonzero characteristic, also after lifting it to a higher universe. -/
 theorem neZero_ringChar_ulift (A : Type u) [CommRing A] [Finite A] :
     NeZero (ringChar (ULift.{u + 1, u} A)) :=
   haveI := ringChar.charP (ULift.{u + 1, u} A)
   ⟨CharP.char_ne_zero_of_finite (ULift.{u + 1, u} A) (ringChar (ULift.{u + 1, u} A))⟩
-
-/-- If a positive integer `n` kills `Λ` and is nonzero in the field `k`, then the exponent of `Λ`
-is invertible on `Spec k`. -/
-theorem hasInvertibleExponent_spec_of_natCast {Λ : Type*} [CommRing Λ] (k : Type u) [Field k]
-    (n : ℕ) (hn : 0 < n) (hΛ : (n : Λ) = 0) (hk : (n : k) ≠ 0) :
-    HasInvertibleExponent Λ (Spec (.of k)) :=
-  ⟨n, hn, hΛ, by simpa using (Ne.isUnit hk).map (Scheme.ΓSpecIso (.of k)).inv.hom⟩
-
-/-- If `ℓ` is invertible in `k` and `A` is killed by a power of `ℓ`, then the exponent of `A`
-is invertible on `Spec k`. -/
-theorem hasInvertibleExponent_spec_of_pow_eq_zero (k : Type u) [Field k] (ℓ : ℕ) [Fact ℓ.Prime]
-    [NeZero (ℓ : k)] (A : Type u) [CommRing A] (hA : ∃ m : ℕ, (ℓ : A) ^ m = 0) :
-    HasInvertibleExponent (ULift.{u + 1, u} A) (Spec (.of k)) := by
-  obtain ⟨m, hm⟩ := hA
-  refine hasInvertibleExponent_spec_of_natCast k (ℓ ^ m) (pow_pos (Fact.out : ℓ.Prime).pos m)
-    ?_ ?_
-  · apply ULift.ext
-    simp [hm]
-  · simpa using pow_ne_zero m (NeZero.ne (ℓ : k))
 
 /-- The two presentations of the comparison from étale to pro-étale constant coefficients agree:
 termwise comparison followed by realization, and the composite of the two derived functors. -/

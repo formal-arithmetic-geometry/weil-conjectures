@@ -41,15 +41,17 @@ computed level by level by an adjunction of the finite functors.
 * `AlgebraicGeometry.ProEtale.SpTowerCalculus.exists_traceCounit_projectiveLine`: the trace
   counit `Rq_{*,•} (G K) ⟶ K` on bounded below towers, which at every level is the counit of an
   adjunction of the finite functors.
-* `AlgebraicGeometry.ProEtale.SpTowerCalculus.exists_diagonalUnit_projectiveLine`: the unit
-  `M ⟶ G (Rq_{*,•} M)` on constructible towers, which at every level is the unit of an
-  adjunction of the finite functors.
+
+The unit `M ⟶ G (Rq_{*,•} M)` on constructible towers, which at every level is the unit of an
+adjunction of the finite functors, is
+`AlgebraicGeometry.ProEtale.SpTowerCalculus.exists_diagonalUnit_projectiveLine` in
+`WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineDiagonalUnit`.
 
 ## Implementation details
 
-Both existence statements are still open (`sorry`). By
+The trace counit is still open (`sorry`). With the diagonal unit and by
 `CategoryTheory.Adjunction.isIso_map_comp_map_of_unit_of_counit` and
-`CategoryTheory.Adjunction.isIso_map_map_comp_of_unit_of_counit` they give the unit and counit
+`CategoryTheory.Adjunction.isIso_map_map_comp_of_unit_of_counit`, it gives the unit and counit
 of `exists_unit_counit_projectiveLine`, whose triangle composites are invertible at every level:
 two adjunctions between the same functors differ by the canonical isomorphisms
 `Adjunction.leftAdjointUniq` and `Adjunction.rightAdjointUniq`. So the two statements need not
