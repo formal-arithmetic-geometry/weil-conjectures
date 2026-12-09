@@ -73,7 +73,7 @@ private lemma cyl_exact (t : A ⟶ B) : (cylRow t).ShortExact := by
       mappingCone.inr_f_fst_v_assoc, mappingCone.inr_f_snd_v_assoc,
       Category.comp_id, zero_comp, sub_zero, zero_sub]
     all_goals simp only [← HomologicalComplex.comp_f, cylQ, biprod.inl_desc, biprod.inr_desc]
-    all_goals simp [mappingCone.map]
+    simp [mappingCone.map]
   · change r ≫ (cylI t).f n + (cylQ t).f n ≫ s = 𝟙 _
     have hlq : (biprod.inl : B ⟶ cyl t).f n ≫ (cylQ t).f n =
         (mappingCone.inr t).f n := by

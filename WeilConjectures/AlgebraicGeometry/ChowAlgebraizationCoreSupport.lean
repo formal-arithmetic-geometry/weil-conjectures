@@ -102,7 +102,8 @@ private theorem closed_subset_avoids_boundary
   let m : PrimeSpectrum A := ⟨M, hM.isPrime⟩
   have hmJ : m ∈ PrimeSpectrum.zeroLocus (J : Set A) := hJM
   have hmB : m ∈ p '' B := hJ.symm ▸ hmJ
-  have hIM : I ≤ M := (IsAdicComplete.le_jacobson_bot I).trans
+  have hIM : I ≤ M := ((IsAdicComplete.le_jacobson I).trans_eq
+    Ideal.jacobson_bot.symm).trans
     (sInf_le (show M ∈ {K : Ideal A | ⊥ ≤ K ∧ K.IsMaximal} from ⟨bot_le, hM⟩))
   obtain ⟨y, hy, hpy⟩ := hmB
   have hyV : y ∈ p ⁻¹' PrimeSpectrum.zeroLocus (I : Set A) := by

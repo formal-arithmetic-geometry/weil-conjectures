@@ -79,6 +79,8 @@ theorem picard_affine_target_normalization
     HasBinaryBiproducts.of_hasBinaryProducts
   have : PreservesBinaryBiproducts (Modules.overEquiv U).inverse :=
     preservesBinaryBiproducts_of_preservesBinaryProducts _
+  let : (Modules.overEquiv U).inverse.PreservesZeroMorphisms :=
+    Functor.preservesZeroMorphisms_of_isLeftAdjoint _
   have : (Modules.overEquiv U).inverse.Additive :=
     Functor.additive_of_preservesBinaryBiproducts _
   have hfree (m : ℕ) : Nonempty (F.obj

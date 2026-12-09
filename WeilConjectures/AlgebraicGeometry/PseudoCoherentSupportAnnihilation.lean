@@ -100,6 +100,8 @@ theorem exists_perfect_annihilator
       IsIso ((SheafOfModules.overFunctor.{u} (moduleRings Y.toRingedSpace)
         V).mapDerivedCategory.map i) ∧
       i ▷ P.obj ≫ (λ_ P.obj).hom ≫ α.hom = 0 := by
+  let : Abelian (SheafOfModules.{u} (moduleRings Y.toRingedSpace)) := inferInstance
+  let : Abelian (SheafOfModules.{u} ((moduleRings Y.toRingedSpace).over V)) := inferInstance
   let : Zero (schemeDerivedCategory Y) := HasZeroObject.zero' _
   let : Zero (DerivedCategory (SheafOfModules.{u}
     ((moduleRings Y.toRingedSpace).over V))) := HasZeroObject.zero' _
@@ -126,15 +128,14 @@ theorem exists_perfect_annihilator
         ((SheafOfModules.overFunctor.{u} (moduleRings Y.toRingedSpace)
           ⟨((V : Set Y)ᶜ)ᶜ, hclosed.isOpen_compl⟩).obj
           ((DerivedCategory.homologyFunctor _ n).obj Q.obj)) :=
-      by
-        rw [hopen]
-        exact module_restriction_zero Y V _ (hQ n)
+      hopen.symm ▸ module_restriction_zero Y V _ (hQ n)
     have hzero (n : ℤ) : IsZero (F.obj
         ((DerivedCategory.homologyFunctor _ n).obj K)) :=
       by
         have hh := hs (V : Set Y)ᶜ hclosed hcase' hQzero n
-        rw [hopen] at hh
-        exact hh
+        exact (congrArg (fun W : Y.Opens ↦ IsZero
+          ((SheafOfModules.overFunctor.{u} (moduleRings Y.toRingedSpace) W).obj
+            ((DerivedCategory.homologyFunctor _ n).obj K))) hopen).mp hh
     have hhom (n : ℤ) : IsZero
         ((DerivedCategory.homologyFunctor _ n).obj (F.mapDerivedCategory.obj K)) :=
       (hzero n).of_iso ((F.mapDerivedCategoryHomologyFunctorIso n).app K).symm
@@ -174,8 +175,13 @@ theorem exists_perfect_annihilator
     have hh := hn T.obj₁ T.obj₁ (0 : T.obj₁ ⟶ T.obj₁) ((e T.obj₁ P.obj Q.obj).symm 0)
     simpa only [zero_comp, Equiv.apply_symm_apply, comp_zero] using hh
   refine ⟨T.obj₁, T.mor₁, hI, hiso, ?_⟩
-  have hh := hn T.obj₁ (𝟙_ (schemeDerivedCategory Y)) T.mor₁ a
-  rw [hia, hezero] at hh
-  simpa only [a, Equiv.apply_symm_apply, Category.assoc] using hh.symm
+  have ha : e (𝟙_ (schemeDerivedCategory Y)) P.obj Q.obj a = (λ_ P.obj).hom ≫ α.hom :=
+    Equiv.apply_symm_apply _ _
+  calc T.mor₁ ▷ P.obj ≫ (λ_ P.obj).hom ≫ α.hom
+      = T.mor₁ ▷ P.obj ≫ e (𝟙_ (schemeDerivedCategory Y)) P.obj Q.obj a := by rw [ha]
+    _ = e T.obj₁ P.obj Q.obj (T.mor₁ ≫ a) :=
+      (hn T.obj₁ (𝟙_ (schemeDerivedCategory Y)) T.mor₁ a).symm
+    _ = e T.obj₁ P.obj Q.obj 0 := congrArg _ hia
+    _ = 0 := hezero
 
 end AlgebraicGeometry

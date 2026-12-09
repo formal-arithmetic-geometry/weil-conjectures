@@ -122,6 +122,8 @@ private theorem open_trivialized_image_spectrum_comparison
   have : PreservesFiniteLimits A := (openImmersion_restriction_derived_properties q).1
   have : PreservesFiniteLimits B := (openImmersion_restriction_derived_properties j).1
   let e := affineTransportEquivalence W U hU
+  have : e.functor.PreservesZeroMorphisms :=
+    Functor.preservesZeroMorphisms_of_isLeftAdjoint _
   have : e.functor.Additive := Functor.additive_of_preserves_binary_products _
   have : e.inverse.Additive := Functor.additive_of_preserves_binary_products _
   let T := e.functor
@@ -227,6 +229,7 @@ theorem picard_affine_structure_projective_representation
   obtain ⟨P, hb, hf, hp, ⟨hP⟩⟩ :=
     (perfect_iff_affine_bounded_projective R E).mp hD
   let T := (affineTransportEquivalence W U hU).functor
+  have : T.PreservesZeroMorphisms := Functor.preservesZeroMorphisms_of_isLeftAdjoint _
   have : T.Additive := Functor.additive_of_preserves_binary_products _
   obtain ⟨c⟩ := open_trivialized_image_spectrum_comparison f M W k U hU htrivial
   refine ⟨P, hb, hf, hp, ⟨c ≪≫ T.mapDerivedCategory.mapIso hP ≪≫ ?_⟩⟩
