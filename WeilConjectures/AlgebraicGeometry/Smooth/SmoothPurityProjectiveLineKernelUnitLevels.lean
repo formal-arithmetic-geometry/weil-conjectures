@@ -202,7 +202,8 @@ theorem evMap_pullCompOfEq_hom {T₁ T₂ T₃ : Scheme.{u}} (f : T₁ ⟶ T₂)
   simp only [pullCompOfEq, Iso.trans_hom, eqToIso_refl, Iso.refl_hom, Category.comp_id]
   exact evMap_comp_hom l E b o f g n K
 
-theorem selfGraph_snd_comp_eq_selfGraph_fst : (c.selfGraph ≫ pullback.snd c.g e) ≫ c.i = c.selfGraph ≫ pullback.fst c.g e := by
+theorem selfGraph_snd_comp_eq_selfGraph_fst :
+    (c.selfGraph ≫ pullback.snd c.g e) ≫ c.i = c.selfGraph ≫ pullback.fst c.g e := by
   rw [c.selfGraph_snd, Category.id_comp, c.selfGraph_fst]
 
 theorem levelDiagonalIso_eq (n : ℕ) : levelDiagonalIso l E c n =
@@ -310,7 +311,8 @@ theorem evMap_towerKernelPreUnit_inner (n : ℕ) (A : SpTowerShriek.D l E c.Z) :
       (pushEvaluationIso l E b o c.selfGraph n
         ((SpTowerShriek.pull l E b (o.geometry c.selfGraph)).obj
           ((SpTowerShriek.pull l E b (o.geometry (pullback.fst c.g e))).obj A))).hom ≫
-      (proEtaleConstantRingPushforward (SpTowerShriek.R l E n) c.selfGraph).rightDerivedFunctor.map (pullEvaluationIso l E b o c.selfGraph n
+      (proEtaleConstantRingPushforward (SpTowerShriek.R l E n) c.selfGraph).rightDerivedFunctor.map
+        (pullEvaluationIso l E b o c.selfGraph n
           ((SpTowerShriek.pull l E b (o.geometry (pullback.fst c.g e))).obj A)).hom =
     (levelGeometryAdjunction l E n c.selfGraph).unit.app
         ((SpTowerShriek.Ev l E (pullback c.g e) n).obj ((SpTowerShriek.pull l E b
@@ -409,16 +411,20 @@ theorem levelDiagonalUnitTail_eq (n : ℕ) : levelDiagonalUnitTail l E c n =
         (proEtaleConstantRingPushforward (SpTowerShriek.R l E n)
           (pullback.snd c.g e)).rightDerivedFunctor) := rfl
 
-theorem levelDiagonalUnitTail_app (n : ℕ) (V : proEtaleDerivedCategory c.Z (SpTowerShriek.R l E n)) :
+theorem levelDiagonalUnitTail_app (n : ℕ)
+    (V : proEtaleDerivedCategory c.Z (SpTowerShriek.R l E n)) :
     (levelDiagonalUnitTail l E c n).app V =
       (levelGeometryAdjunction l E n (pullback.snd c.g e)).unit.app
           ((proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n) c.i).obj V) ≫
-        (proEtaleConstantRingPushforward (SpTowerShriek.R l E n) (pullback.snd c.g e)).rightDerivedFunctor.map
+        (proEtaleConstantRingPushforward (SpTowerShriek.R l E n)
+            (pullback.snd c.g e)).rightDerivedFunctor.map
           ((levelGeometryAdjunction l E n c.selfGraph).unit.app
             ((proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n) (pullback.snd c.g e)).obj
               ((proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n) c.i).obj V))) ≫
-        (proEtaleConstantRingPushforward (SpTowerShriek.R l E n) (pullback.snd c.g e)).rightDerivedFunctor.map
-          ((proEtaleConstantRingPushforward (SpTowerShriek.R l E n) c.selfGraph).rightDerivedFunctor.map
+        (proEtaleConstantRingPushforward (SpTowerShriek.R l E n)
+            (pullback.snd c.g e)).rightDerivedFunctor.map
+          ((proEtaleConstantRingPushforward (SpTowerShriek.R l E n)
+              c.selfGraph).rightDerivedFunctor.map
             ((levelDiagonalIso l E c n).hom.app V)) := by
   rw [levelDiagonalUnitTail_eq]
   rfl
@@ -429,26 +435,35 @@ theorem levelDiagonalUnitTail_naturality (n : ℕ)
     (proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n) c.i).map f ≫
       (levelGeometryAdjunction l E n (pullback.snd c.g e)).unit.app
           ((proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n) c.i).obj V') ≫
-        (proEtaleConstantRingPushforward (SpTowerShriek.R l E n) (pullback.snd c.g e)).rightDerivedFunctor.map
+        (proEtaleConstantRingPushforward (SpTowerShriek.R l E n)
+            (pullback.snd c.g e)).rightDerivedFunctor.map
           ((levelGeometryAdjunction l E n c.selfGraph).unit.app
             ((proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n) (pullback.snd c.g e)).obj
               ((proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n) c.i).obj V'))) ≫
-        (proEtaleConstantRingPushforward (SpTowerShriek.R l E n) (pullback.snd c.g e)).rightDerivedFunctor.map
-          ((proEtaleConstantRingPushforward (SpTowerShriek.R l E n) c.selfGraph).rightDerivedFunctor.map
+        (proEtaleConstantRingPushforward (SpTowerShriek.R l E n)
+            (pullback.snd c.g e)).rightDerivedFunctor.map
+          ((proEtaleConstantRingPushforward (SpTowerShriek.R l E n)
+              c.selfGraph).rightDerivedFunctor.map
             ((levelDiagonalIso l E c n).hom.app V')) =
     (levelGeometryAdjunction l E n (pullback.snd c.g e)).unit.app
           ((proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n) c.i).obj V) ≫
-        (proEtaleConstantRingPushforward (SpTowerShriek.R l E n) (pullback.snd c.g e)).rightDerivedFunctor.map
+        (proEtaleConstantRingPushforward (SpTowerShriek.R l E n)
+            (pullback.snd c.g e)).rightDerivedFunctor.map
           ((levelGeometryAdjunction l E n c.selfGraph).unit.app
             ((proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n) (pullback.snd c.g e)).obj
               ((proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n) c.i).obj V))) ≫
-        (proEtaleConstantRingPushforward (SpTowerShriek.R l E n) (pullback.snd c.g e)).rightDerivedFunctor.map
-          ((proEtaleConstantRingPushforward (SpTowerShriek.R l E n) c.selfGraph).rightDerivedFunctor.map
+        (proEtaleConstantRingPushforward (SpTowerShriek.R l E n)
+            (pullback.snd c.g e)).rightDerivedFunctor.map
+          ((proEtaleConstantRingPushforward (SpTowerShriek.R l E n)
+              c.selfGraph).rightDerivedFunctor.map
             ((levelDiagonalIso l E c n).hom.app V)) ≫
-        (proEtaleConstantRingPushforward (SpTowerShriek.R l E n) (pullback.snd c.g e)).rightDerivedFunctor.map
-          ((proEtaleConstantRingPushforward (SpTowerShriek.R l E n) c.selfGraph).rightDerivedFunctor.map
+        (proEtaleConstantRingPushforward (SpTowerShriek.R l E n)
+            (pullback.snd c.g e)).rightDerivedFunctor.map
+          ((proEtaleConstantRingPushforward (SpTowerShriek.R l E n)
+              c.selfGraph).rightDerivedFunctor.map
             ((proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n) c.selfGraph).map
-              ((proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n) (pullback.fst c.g e)).map f))) := by
+              ((proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n)
+                  (pullback.fst c.g e)).map f))) := by
   have h := (levelDiagonalUnitTail l E c n).naturality f
   rw [levelDiagonalUnitTail_app, levelDiagonalUnitTail_app] at h
   simpa only [Functor.comp_map, Category.assoc] using h
@@ -462,12 +477,15 @@ theorem evMap_towerKernelPreUnit (n : ℕ) (K : SpTowerShriek.D l E X) :
           ((SpTowerShriek.pull l E b (o.geometry c.selfGraph)).obj
             ((SpTowerShriek.pull l E b (o.geometry (pullback.fst c.g e))).obj
               ((SpTowerShriek.openD l E b (o.openOp c.i)).obj K))))).hom ≫
-      (proEtaleConstantRingPushforward (SpTowerShriek.R l E n) (pullback.snd c.g e)).rightDerivedFunctor.map
+      (proEtaleConstantRingPushforward (SpTowerShriek.R l E n)
+          (pullback.snd c.g e)).rightDerivedFunctor.map
         ((pushEvaluationIso l E b o c.selfGraph n
           ((SpTowerShriek.pull l E b (o.geometry c.selfGraph)).obj
             ((SpTowerShriek.pull l E b (o.geometry (pullback.fst c.g e))).obj
               ((SpTowerShriek.openD l E b (o.openOp c.i)).obj K)))).hom ≫
-        (proEtaleConstantRingPushforward (SpTowerShriek.R l E n) c.selfGraph).rightDerivedFunctor.map (pullEvaluationIso l E b o c.selfGraph n
+        (proEtaleConstantRingPushforward (SpTowerShriek.R l E n)
+            c.selfGraph).rightDerivedFunctor.map
+          (pullEvaluationIso l E b o c.selfGraph n
             ((SpTowerShriek.pull l E b (o.geometry (pullback.fst c.g e))).obj
               ((SpTowerShriek.openD l E b (o.openOp c.i)).obj K))).hom) =
     (levelDiagonalUnit l E c b n).app ((SpTowerShriek.Ev l E X n).obj K) ≫
@@ -488,7 +506,8 @@ theorem evMap_towerKernelPreUnit (n : ℕ) (K : SpTowerShriek.D l E X) :
         ((SpTowerShriek.pull l E b (o.geometry c.i)).obj
           ((SpTowerShriek.openD l E b (o.openOp c.i)).obj K))))]
   rw [← Functor.map_comp, ← Functor.map_comp]
-  erw [evMap_towerKernelPreUnit_inner l E c b o n ((SpTowerShriek.openD l E b (o.openOp c.i)).obj K)]
+  erw [evMap_towerKernelPreUnit_inner l E c b o n
+    ((SpTowerShriek.openD l E b (o.openOp c.i)).obj K)]
   rw [levelDiagonalUnit_eq]
   simp only [NatTrans.comp_app, Functor.whiskerLeft_app, Functor.whiskerRight_app, Functor.comp_map,
     Functor.map_comp, Category.assoc]
@@ -506,11 +525,14 @@ theorem evMap_towerKernelPreUnit (n : ℕ) (K : SpTowerShriek.D l E X) :
     erw [Category.comp_id]
     exact evMap_openUnit l E c b o n K
   rw [map_unit_naturality_assoc (levelGeometryAdjunction l E n c.selfGraph)
-      (proEtaleConstantRingPushforward (SpTowerShriek.R l E n) (pullback.snd c.g e)).rightDerivedFunctor,
+      (proEtaleConstantRingPushforward (SpTowerShriek.R l E n)
+          (pullback.snd c.g e)).rightDerivedFunctor,
     map_unit_naturality_assoc (levelGeometryAdjunction l E n c.selfGraph)
-      (proEtaleConstantRingPushforward (SpTowerShriek.R l E n) (pullback.snd c.g e)).rightDerivedFunctor]
+      (proEtaleConstantRingPushforward (SpTowerShriek.R l E n)
+          (pullback.snd c.g e)).rightDerivedFunctor]
   erw [evMap_adjunction_unit_assoc l E b o (pullback.snd c.g e) n
-    ((SpTowerShriek.pull l E b (o.geometry c.i)).obj ((SpTowerShriek.openD l E b (o.openOp c.i)).obj K))]
+    ((SpTowerShriek.pull l E b (o.geometry c.i)).obj
+      ((SpTowerShriek.openD l E b (o.openOp c.i)).obj K))]
   rw [(levelGeometryAdjunction l E n (pullback.snd c.g e)).unit_naturality_assoc]
   simp only [reassoc_of% hO]
   congr 1
@@ -564,11 +586,13 @@ theorem towerKernelSourceEvaluationIso_hom_app (n : ℕ)
           ((SpTowerShriek.push l E b (o.geometry c.selfGraph)).obj
             ((SpTowerShriek.pull l E b (o.geometry c.selfGraph)).obj
               ((realization l E b _ (q.abelian _)).functor.obj P)))).hom ≫
-        (proEtaleConstantRingPushforward (SpTowerShriek.R l E n) (pullback.snd c.g e)).rightDerivedFunctor.map
+        (proEtaleConstantRingPushforward (SpTowerShriek.R l E n)
+            (pullback.snd c.g e)).rightDerivedFunctor.map
           ((pushEvaluationIso l E b o c.selfGraph n
             ((SpTowerShriek.pull l E b (o.geometry c.selfGraph)).obj
               ((realization l E b _ (q.abelian _)).functor.obj P))).hom ≫
-          (proEtaleConstantRingPushforward (SpTowerShriek.R l E n) c.selfGraph).rightDerivedFunctor.map
+          (proEtaleConstantRingPushforward (SpTowerShriek.R l E n)
+              c.selfGraph).rightDerivedFunctor.map
             (pullEvaluationIso l E b o c.selfGraph n
               ((realization l E b _ (q.abelian _)).functor.obj P)).hom) ≫
         (levelKernelSource l E c n).map (levelComparisonIso l E b q n P).hom := by
@@ -632,18 +656,22 @@ theorem towerKernelSourceLevel_naturality (n : ℕ) {A B : SpTowerShriek.D l E (
       (pushEvaluationIso l E b o (pullback.snd c.g e) n
         ((SpTowerShriek.push l E b (o.geometry c.selfGraph)).obj
           ((SpTowerShriek.pull l E b (o.geometry c.selfGraph)).obj B))).hom ≫
-      (proEtaleConstantRingPushforward (SpTowerShriek.R l E n) (pullback.snd c.g e)).rightDerivedFunctor.map
+      (proEtaleConstantRingPushforward (SpTowerShriek.R l E n)
+          (pullback.snd c.g e)).rightDerivedFunctor.map
         ((pushEvaluationIso l E b o c.selfGraph n
           ((SpTowerShriek.pull l E b (o.geometry c.selfGraph)).obj B)).hom ≫
-        (proEtaleConstantRingPushforward (SpTowerShriek.R l E n) c.selfGraph).rightDerivedFunctor.map
+        (proEtaleConstantRingPushforward (SpTowerShriek.R l E n)
+            c.selfGraph).rightDerivedFunctor.map
           (pullEvaluationIso l E b o c.selfGraph n B).hom) =
     (pushEvaluationIso l E b o (pullback.snd c.g e) n
         ((SpTowerShriek.push l E b (o.geometry c.selfGraph)).obj
           ((SpTowerShriek.pull l E b (o.geometry c.selfGraph)).obj A))).hom ≫
-      (proEtaleConstantRingPushforward (SpTowerShriek.R l E n) (pullback.snd c.g e)).rightDerivedFunctor.map
+      (proEtaleConstantRingPushforward (SpTowerShriek.R l E n)
+          (pullback.snd c.g e)).rightDerivedFunctor.map
         ((pushEvaluationIso l E b o c.selfGraph n
           ((SpTowerShriek.pull l E b (o.geometry c.selfGraph)).obj A)).hom ≫
-        (proEtaleConstantRingPushforward (SpTowerShriek.R l E n) c.selfGraph).rightDerivedFunctor.map
+        (proEtaleConstantRingPushforward (SpTowerShriek.R l E n)
+            c.selfGraph).rightDerivedFunctor.map
           (pullEvaluationIso l E b o c.selfGraph n A).hom) ≫
       (levelKernelSource l E c n).map (evMap l E n g) := by
   rw [pushEvaluationIso_hom_naturality_assoc, ← Functor.map_comp,
@@ -749,10 +777,11 @@ theorem realization_map_towerKernelUnitTarget_app
     (realization l E b X (q.abelian X)).functor.map ((towerKernelUnitTarget l E c b o q).app M) =
       (realization l E b X (q.abelian X)).counitIso.hom.app
           ((SpTowerShriek.push l E b (o.geometry (pullback.snd c.g e))).obj
-            ((realization l E b _ (q.abelian _)).functor.obj ((realization l E b _ (q.abelian _)).inverse.obj
-              ((SpTowerShriek.pull l E b (o.geometry (pullback.fst c.g e))).obj
-                ((SpTowerShriek.openD l E b (o.openOp c.i)).obj
-                  ((realization l E b X (q.abelian X)).functor.obj M.obj)))))) ≫
+            ((realization l E b _ (q.abelian _)).functor.obj
+              ((realization l E b _ (q.abelian _)).inverse.obj
+                ((SpTowerShriek.pull l E b (o.geometry (pullback.fst c.g e))).obj
+                  ((SpTowerShriek.openD l E b (o.openOp c.i)).obj
+                    ((realization l E b X (q.abelian X)).functor.obj M.obj)))))) ≫
         (SpTowerShriek.push l E b (o.geometry (pullback.snd c.g e))).map
           ((realization l E b _ (q.abelian _)).counitIso.hom.app
             ((SpTowerShriek.pull l E b (o.geometry (pullback.fst c.g e))).obj
@@ -766,10 +795,11 @@ theorem realization_map_towerKernelUnitTarget_app
                 ((realization l E b X (q.abelian X)).functor.obj M.obj)))) ≫
         (realization l E b X (q.abelian X)).counitIso.inv.app
           ((SpTowerShriek.pull l E b (o.geometry e)).obj
-            ((realization l E b Y (q.abelian Y)).functor.obj ((realization l E b Y (q.abelian Y)).inverse.obj
-              ((SpTowerShriek.push l E b (o.geometry c.g)).obj
-                ((SpTowerShriek.openD l E b (o.openOp c.i)).obj
-                  ((realization l E b X (q.abelian X)).functor.obj M.obj)))))) := by
+            ((realization l E b Y (q.abelian Y)).functor.obj
+              ((realization l E b Y (q.abelian Y)).inverse.obj
+                ((SpTowerShriek.push l E b (o.geometry c.g)).obj
+                  ((SpTowerShriek.openD l E b (o.openOp c.i)).obj
+                    ((realization l E b X (q.abelian X)).functor.obj M.obj)))))) := by
   simp only [towerKernelUnitTarget, NatTrans.comp_app, Functor.whiskerLeft_app,
     Functor.whiskerRight_app, Functor.comp_map, Functor.map_comp, Equivalence.fun_inv_map,
     Functor.comp_obj, Functor.id_obj, ObjectProperty.ι_obj, Category.assoc,
@@ -827,11 +857,12 @@ theorem evMap_towerBaseChangeOpenIso_inv (M : spDerivedCoefficientTowers l E X (
         (pullEvaluationIso l E b o (pullback.fst c.g e) n
           ((SpTowerShriek.openD l E b (o.openOp c.i)).obj
             ((realization l E b X (q.abelian X)).functor.obj M))).hom := by
-  rw [← evMap_towerBaseChange, ← towerBaseChangeOpenIso_hom_app l E c b o q M hM, ← evMap_comp_assoc,
-    Iso.inv_hom_id_app, evMap_id]
+  rw [← evMap_towerBaseChange, ← towerBaseChangeOpenIso_hom_app l E c b o q M hM,
+    ← evMap_comp_assoc, Iso.inv_hom_id_app, evMap_id]
   exact Category.id_comp _
 
-theorem finiteF_map (n : ℕ) {V V' : proEtaleDerivedCategory X (SpTowerShriek.R l E n)} (f : V ⟶ V') :
+theorem finiteF_map (n : ℕ)
+    {V V' : proEtaleDerivedCategory X (SpTowerShriek.R l E n)} (f : V ⟶ V') :
     (SpTowerShriek.finiteF l E b c n).map f =
       (proEtaleConstantRingPushforward (SpTowerShriek.R l E n) c.g).rightDerivedFunctor.map
         ((levelOpen l E c b n).map f) := rfl
@@ -845,16 +876,18 @@ theorem levelBaseChange_naturality₂ (n : ℕ)
         ((proEtaleConstantRingPushforward (SpTowerShriek.R l E n) c.g).rightDerivedFunctor.map g) ≫
       (levelBaseChange l E e c n).app V'' =
     (levelBaseChange l E e c n).app V ≫
-      (proEtaleConstantRingPushforward (SpTowerShriek.R l E n) (pullback.snd c.g e)).rightDerivedFunctor.map
+      (proEtaleConstantRingPushforward (SpTowerShriek.R l E n)
+          (pullback.snd c.g e)).rightDerivedFunctor.map
         ((proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n) (pullback.fst c.g e)).map f) ≫
-      (proEtaleConstantRingPushforward (SpTowerShriek.R l E n) (pullback.snd c.g e)).rightDerivedFunctor.map
-        ((proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n) (pullback.fst c.g e)).map g) := by
+      (proEtaleConstantRingPushforward (SpTowerShriek.R l E n)
+          (pullback.snd c.g e)).rightDerivedFunctor.map
+        ((proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n)
+            (pullback.fst c.g e)).map g) := by
   have h := (levelBaseChange l E e c n).naturality (f ≫ g)
   simp only [Functor.comp_map, Functor.map_comp, Category.assoc] at h
   exact h
 
--- The rewrites match through realization counits, whose failed unifications are expensive.
-set_option maxHeartbeats 400000 in
+set_option maxHeartbeats 400000 in -- failed unifications through realization counits are slow
 /-- Level formula for the last part of the tower kernel unit, before the twist. -/
 theorem towerKernelUnitTarget_evaluation_untwisted (n : ℕ)
     (M : spDerivedCoefficientTowers l E X (q.abelian X))
@@ -872,7 +905,8 @@ theorem towerKernelUnitTarget_evaluation_untwisted (n : ℕ)
           ((SpTowerShriek.pull l E b (o.geometry (pullback.fst c.g e))).obj
             ((SpTowerShriek.openD l E b (o.openOp c.i)).obj
               ((realization l E b X (q.abelian X)).functor.obj M)))) ≫
-      (proEtaleConstantRingPushforward (SpTowerShriek.R l E n) (pullback.snd c.g e)).rightDerivedFunctor.map
+      (proEtaleConstantRingPushforward (SpTowerShriek.R l E n)
+          (pullback.snd c.g e)).rightDerivedFunctor.map
         (towerKernelPointIso l E c b o q n M).inv := by
   rw [spDerivedCoefficientEvaluation_map_eq, realization_map_towerKernelUnitTarget_app,
     etalePullbackEvaluationNatIso, compactSupportEvaluationIso,
@@ -911,7 +945,8 @@ theorem twistedPullbackEvaluationIso_hom_app (hX : IsUnit (l : Γ(X, ⊤))) {ch 
     (t : Twisting l E ch) (n : ℕ) (N : spDerivedCoefficientTowers l E Y (q.abelian Y)) :
     (twistedPullbackEvaluationIso l E b o q e hX t n).hom.app N =
       (towerTwistShiftEvaluationIso l E b q hX t n).hom.app ((etalePullback l E b o q e).obj N) ≫
-        (levelTwistShift l E hX ch n).map ((etalePullbackEvaluationNatIso l E b o q e n).hom.app N) := by
+        (levelTwistShift l E hX ch n).map
+          ((etalePullbackEvaluationNatIso l E b o q e n).hom.app N) := by
   simp only [twistedPullbackEvaluationIso, towerTwistShiftEvaluationIso, Iso.trans_hom,
     NatTrans.comp_app, Functor.associator_hom_app, Functor.associator_inv_app, Iso.symm_hom,
     Functor.isoWhiskerLeft_hom, Functor.isoWhiskerRight_hom, Functor.whiskerLeft_app,
@@ -920,7 +955,8 @@ theorem twistedPullbackEvaluationIso_hom_app (hX : IsUnit (l : Γ(X, ⊤))) {ch 
   rfl
 
 theorem towerKernelTargetEvaluationIso_hom_app (hX : IsUnit (l : Γ(X, ⊤))) {ch : Chern l E X}
-    (t : Twisting l E ch) (n : ℕ) (P : spDerivedCoefficientTowers l E _ (q.abelian (pullback c.g e))) :
+    (t : Twisting l E ch) (n : ℕ)
+    (P : spDerivedCoefficientTowers l E _ (q.abelian (pullback c.g e))) :
     (towerKernelTargetEvaluationIso l E c b o q hX t n).hom.app P =
       (towerTwistShiftEvaluationIso l E b q hX t n).hom.app
           ((realization l E b X (q.abelian X)).inverse.obj
@@ -940,8 +976,7 @@ theorem levelTwistedPullback_map (hX : IsUnit (l : Γ(X, ⊤))) (ch : Chern l E 
       (levelTwistShift l E hX ch n).map
         ((proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n) e).map f) := rfl
 
--- The last rewrite matches through the realization counits, which is expensive.
-set_option maxHeartbeats 400000 in
+set_option maxHeartbeats 400000 in -- the last rewrite unifies through realization counits
 theorem towerKernelUnitTarget_evaluation (hX : IsUnit (l : Γ(X, ⊤))) {ch : Chern l E X}
     (t : Twisting l E ch) (n : ℕ)
     (M : spDerivedCoefficientTowers l E X (q.abelian X))
@@ -965,8 +1000,9 @@ theorem towerKernelUnitTarget_evaluation (hX : IsUnit (l : Γ(X, ⊤))) {ch : Ch
       (towerTwistShiftEvaluationIso l E b q hX t n).hom.app
         ((etalePullback l E b o q e).obj ((F l E b o q c).obj M)) =
       (towerTwistShiftEvaluationIso l E b q hX t n).hom.app _ ≫
-        (levelTwistShift l E hX ch n).map ((spDerivedCoefficientEvaluation l E X (q.abelian X) n).map
-          ((towerKernelUnitTarget l E c b o q).app ⟨M, hM⟩)) :=
+        (levelTwistShift l E hX ch n).map
+          ((spDerivedCoefficientEvaluation l E X (q.abelian X) n).map
+            ((towerKernelUnitTarget l E c b o q).app ⟨M, hM⟩)) :=
     (towerTwistShiftEvaluationIso l E b q hX t n).hom.naturality
       ((towerKernelUnitTarget l E c b o q).app ⟨M, hM⟩)
   simp only [Category.assoc]
