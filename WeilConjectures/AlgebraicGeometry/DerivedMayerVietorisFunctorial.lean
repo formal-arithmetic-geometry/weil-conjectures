@@ -109,9 +109,7 @@ private theorem open_comparison_naturality (X : Scheme.{u}) (U : X.Opens)
   erw [← R.rightDerivedFunctor.map_comp_assoc]
   erw [L.mapDerivedCategoryFactors.inv.naturality]
   rw [R.rightDerivedFunctor.map_comp, Category.assoc]
-  apply congrArg (fun k => (R.rightDerivedFunctorObjQIso
-    ((L.mapHomologicalComplex (.up ℤ)).obj I)).inv ≫
-      R.rightDerivedFunctor.map (L.mapDerivedCategoryFactors.inv.app I) ≫ k)
+  apply congrArg (_ ≫ _ ≫ ·)
   let a : L ⊣ R := schemeOpenModuleAdjunction X U
   exact (a.mapDerivedCategoryRightDerivedAdjunction.rightAdjointUniq adj).hom.naturality
     (L.mapDerivedCategory.map (DerivedCategory.Q.map f))
