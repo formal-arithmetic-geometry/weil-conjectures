@@ -27,6 +27,8 @@ public import WeilConjectures.AlgebraicGeometry.SpTowerCalculus.CoefficientTower
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityTowerTwist
 import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityTowerLevelExtension
 import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Class.TowerClassTwistingExistence
+import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineLevels
+import WeilConjectures.CategoryTheory.Adjunction.LevelwiseTriangleComposites
 
 /-!
 # Gluing representing pairs for compact support on constructible towers
@@ -868,12 +870,28 @@ theorem exists_unit_counit_projectiveLine (k : Type u) [Field k] [NeZero (l : k)
       ((S ↘ Spec (.of k)).appTop.hom.comp (Scheme.ΓSpecIso (.of k)).inv.hom)
   have hP : IsUnit (l : Γ(P, ⊤)) := by
     simpa only [map_natCast] using hS.map (P ↘ S).appTop.hom
-  obtain ⟨c, -, -, ⟨t⟩⟩ := SpTowerClasses.exists_chern_twisting l E P hP
-  refine ⟨twistedPullback l E b o q (P ↘ S) t, ?_, ?_,
-    fun _ hK ↦ spConstructibleTorTowers_twistedPullback l E b o q _ hP t hK, ?_⟩
-  -- The trace counit and the diagonal unit for `q^*(-)(1)[2]` on towers, and their level-wise
-  -- identification with `Etale.exists_projectiveLineAdjunction`, are not yet constructed.
-  all_goals sorry
+  obtain ⟨c, hc, -, ⟨t⟩⟩ := SpTowerClasses.exists_chern_twisting l E P hP
+  obtain ⟨ε, hε⟩ := exists_traceCounit_projectiveLine l E S k b o x hL q hP c hc t
+  obtain ⟨η, hη⟩ := exists_diagonalUnit_projectiveLine l E S k b o x hL q hP c hc t
+  have hG (K : spDerivedCoefficientTowers l E S (q.abelian S))
+      (hK : spConstructibleTorTowers l E S (q.abelian S) K) :=
+    spConstructibleTorTowers_twistedPullback l E b o q (P ↘ S) hP t hK
+  refine ⟨twistedPullback l E b o q (P ↘ S) t, η, ε, hG, fun K hK n ↦ ?_, fun M hM n ↦ ?_⟩
+  · obtain ⟨adj₁, h₁⟩ := hε n
+    obtain ⟨adj₂, h₂⟩ := hη n
+    exact Adjunction.isIso_map_comp_map_of_unit_of_counit
+      (twistedPullbackEvaluationIso l E b o q (P ↘ S) hP t n)
+      (compactSupportEvaluationIso l E b o q (projectiveLineCompactification S) n) adj₁ adj₂
+      (hK.1 n) ((hG K hK).1 n) _ _ (h₁ K _ (hK.1 n)) (h₂ _ (hG K hK))
+  · obtain ⟨adj₁, h₁⟩ := hε n
+    obtain ⟨adj₂, h₂⟩ := hη n
+    have hFM := spFiniteConstructibleTor_of_iso _
+      ((compactSupportEvaluationIso l E b o q (projectiveLineCompactification S) n).app M).symm
+      (spFiniteConstructibleTor_finiteF_projectiveLine l E S k b n (hM.1 n))
+    exact Adjunction.isIso_map_map_comp_of_unit_of_counit
+      (twistedPullbackEvaluationIso l E b o q (P ↘ S) hP t n)
+      (compactSupportEvaluationIso l E b o q (projectiveLineCompactification S) n) adj₁ adj₂
+      (hM.1 n) hFM _ _ (h₁ _ _ hFM) (h₂ M hM)
 
 /-- Representing pairs on two quasi-compact open subschemes of a quasi-separated scheme glue to
 a representing pair on their union. -/
