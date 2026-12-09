@@ -97,14 +97,14 @@ lemma eq_of_eq_on_lifts [Module.Finite ℤ_[p] A] [Module.Finite ℤ_[p] B]
   have hx := hA _ (hdecA x)
   have hy := hB _ (hdecB y)
   rw [← sub_add_cancel x (∑ i, bA.repr ((Submodule.torsion ℤ_[p] A).mkQ x) i • aI i), map_add,
-    map_add, add_apply, add_apply, hx]
+    map_add, LinearMap.add_apply, LinearMap.add_apply, hx]
   congr 1
   rw [← sub_add_cancel y (∑ j, bB.repr ((Submodule.torsion ℤ_[p] B).mkQ y) j • bJ j)]
   have hy' := congr($hy (∑ i, bA.repr ((Submodule.torsion ℤ_[p] A).mkQ x) i • aI i))
   simp only [flip_apply] at hy'
   rw [map_add, map_add, hy']
   congr 1
-  simp only [map_sum, map_smul, sum_apply, smul_apply, h]
+  simp only [map_sum, map_smul, LinearMap.sum_apply, LinearMap.smul_apply, h]
 
 end Descent
 
@@ -207,9 +207,9 @@ theorem exists_isSimilitude_torsion_of_finiteLevel
         rw [map_zero]
         ext y
         obtain ⟨b, hb⟩ := hrangeF m y
-        rw [map_smul, smul_apply, ← map_smul, ← hb, zero_apply, hzdef, map_smul, map_smul,
-          smul_apply,
-          ← map_smul, ← map_smul]
+        rw [map_smul, LinearMap.smul_apply, ← map_smul, ← hb,
+          LinearMap.zero_apply, hzdef,
+          map_smul, map_smul, LinearMap.smul_apply, ← map_smul, ← map_smul]
         exact hab b
       rw [← map_smul] at hz
       obtain ⟨a', ha'⟩ := hkerA m _ hz
@@ -225,8 +225,9 @@ theorem exists_isSimilitude_torsion_of_finiteLevel
         rw [map_zero]
         ext x
         obtain ⟨a, ha⟩ := hrangeE m x
-        rw [flip_apply, map_smul, ← smul_apply, ← map_smul, ← ha, zero_apply, hzdef,
-          map_smul, map_smul, ← smul_apply, ← map_smul, ← map_smul]
+        rw [flip_apply, map_smul, ← LinearMap.smul_apply, ← map_smul, ← ha,
+          LinearMap.zero_apply, hzdef, map_smul, map_smul,
+          ← LinearMap.smul_apply, ← map_smul, ← map_smul]
         exact hab a
       rw [← map_smul] at hz
       obtain ⟨b', hb'⟩ := hkerB m _ hz
@@ -258,11 +259,12 @@ noncomputable def baseChangePairing {K V W : Type*} [Field K] [Algebra ℤ_[p] K
   hι.lift
     { toFun a := hκ.lift ((Algebra.linearMap ℤ_[p] K) ∘ₗ P a)
       map_add' a a' := hκ.algHom_ext _ _ fun b ↦ by
-        simp only [add_apply, IsBaseChange.lift_eq, coe_comp, Function.comp_apply, map_add,
-          Algebra.linearMap_apply]
+        simp only [LinearMap.add_apply, IsBaseChange.lift_eq, coe_comp, Function.comp_apply,
+          map_add, Algebra.linearMap_apply]
       map_smul' r a := hκ.algHom_ext _ _ fun b ↦ by
-        simp only [smul_apply, IsBaseChange.lift_eq, coe_comp, Function.comp_apply, map_smul,
-          Algebra.linearMap_apply, RingHom.id_apply, smul_eq_mul, map_mul, Algebra.smul_def] }
+        simp only [LinearMap.smul_apply, IsBaseChange.lift_eq, coe_comp, Function.comp_apply,
+          map_smul, Algebra.linearMap_apply, RingHom.id_apply, smul_eq_mul,
+          map_mul, Algebra.smul_def] }
 
 omit [Module.Finite ℤ_[p] A] [Module.Finite ℤ_[p] B] in
 lemma baseChangePairing_apply {K V W : Type*} [Field K] [Algebra ℤ_[p] K] [AddCommGroup V]
@@ -305,10 +307,10 @@ theorem exists_isPerfPair_of_finiteLevel
     (baseChangePairing_apply hι hκ P) hPl hPr, fun x y ↦ ?_⟩
   induction x using hι.inductionOn with
   | smul s x hx =>
-    simp only [map_smul, smul_apply, smul_eq_mul, hx]
+    simp only [map_smul, LinearMap.smul_apply, smul_eq_mul, hx]
     ring
   | add x x' hx hx' =>
-    simp only [map_add, add_apply, hx, hx']
+    simp only [map_add, LinearMap.add_apply, hx, hx']
     ring
   | tmul a =>
     induction y using hκ.inductionOn with
