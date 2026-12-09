@@ -390,9 +390,6 @@ attribute [local irreducible] perfectHomComposition
 
 section CoherentObjects
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-
 variable {I : Type u} [Preorder I]
     {R : I ⥤ CommRingCat.{u}} {c : Cocone R}
     {i : I} {Y : Scheme.{u}} {s : Y ⟶ Spec (R.obj i)}

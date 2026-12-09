@@ -91,7 +91,7 @@ private noncomputable def affineTildeComplex (A : CommRingCat.{u}) :=
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
-private theorem exists_affineTransportedHomEquiv (A : CommRingCat.{u})
+private theorem exists_affineTransportedHomEquiv' (A : CommRingCat.{u})
     [HasDerivedCategory.{u + 1} (ModuleCat.{u} A)]
     [HasDerivedCategory.{w} (SheafOfModules.{u} (moduleRings (Spec A).toRingedSpace))]
     (M N : CochainComplex (ModuleCat.{u} A) ℤ)
@@ -110,6 +110,19 @@ private theorem exists_affineTransportedHomEquiv (A : CommRingCat.{u})
   obtain ⟨t, ht⟩ := exists_conjugatedHomEquiv h d α β
   refine ⟨t, fun f ↦ (ht (DerivedCategory.Q.map f)).trans ?_⟩
   exact conjugatedHom_congr (hh f) d α β
+
+private theorem exists_affineTransportedHomEquiv (A : CommRingCat.{u})
+    [HasDerivedCategory.{u + 1} (ModuleCat.{u} A)]
+    [HasDerivedCategory.{w} (SheafOfModules.{u} (moduleRings (Spec A).toRingedSpace))]
+    (M N : CochainComplex (ModuleCat.{u} A) ℤ)
+    {D : Type*} [Category D] (d : schemeDerivedCategory (Spec A) ≌ D) {X Y : D}
+    (α : d.functor.obj (DerivedCategory.Q.obj ((affineTildeComplex A).obj M)) ≅ X)
+    (β : d.functor.obj (DerivedCategory.Q.obj ((affineTildeComplex A).obj N)) ≅ Y) :
+    ∃ t : (DerivedCategory.Q.obj M ⟶ DerivedCategory.Q.obj N) ≃ (X ⟶ Y),
+      ∀ f : M ⟶ N, t (DerivedCategory.Q.map f) =
+        α.inv ≫ d.functor.map (DerivedCategory.Q.map ((affineTildeComplex A).map f)) ≫
+          β.hom :=
+  exists_affineTransportedHomEquiv'.{u, w} A M N rfl d α β
 
 
 set_option backward.isDefEq.respectTransparency true in
@@ -182,11 +195,11 @@ theorem exists_affineModelHomTransportAssembly
   unfold affineModelComparisonData at hcomp
   obtain ⟨d, dlim, αE, αK, βE, βK, hstage, hlimit⟩ := hcomp
   have hs := fun j : Set.Ici (⟨i, le_rfl⟩ : Set.Ici i) ↦
-    @exists_affineTransportedHomEquiv.{u, w} (F.obj j.val)
+    @exists_affineTransportedHomEquiv'.{u, w} (F.obj j.val)
       (hDmodule (F.obj j.val)) (hDsheaf (Spec (F.obj j.val)))
       _ _
       _ rfl _ _ (d j) _ _ (αE j) (αK j)
-  have hl := @exists_affineTransportedHomEquiv.{u, w} C.pt
+  have hl := @exists_affineTransportedHomEquiv'.{u, w} C.pt
     (hDmodule C.pt) (hDsheaf (Spec C.pt))
     _ _
     _ rfl _ _ dlim _ _ βE βK
