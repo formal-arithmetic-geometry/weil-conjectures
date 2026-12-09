@@ -21,9 +21,8 @@ Let `q : P = ℙ¹_S ⟶ S` be the projective line over a separated scheme `S` o
 field in which `ℓ` is invertible, and `G = q^*(-)(1)[2]` the twisted pullback of towers
 (`AlgebraicGeometry.ProEtale.SpTowerCalculus.twistedPullback`). We identify the level `n`
 evaluations of `G` and of compact support `Rq_{*,•}` with the corresponding finite functors on
-pro-étale complexes of `O_E/ℓ^{n+1}`-modules, restrict these to constructible complexes of finite
-Tor dimension, and state the existence of the tower counit and unit of `Rq_{*,•} ⊣ G`, each
-computed level by level by an adjunction of the finite functors.
+pro-étale complexes of `O_E/ℓ^{n+1}`-modules, and restrict these to constructible complexes of
+finite Tor dimension.
 
 ## Main definitions
 
@@ -36,56 +35,14 @@ computed level by level by an adjunction of the finite functors.
   `AlgebraicGeometry.ProEtale.SpTowerCalculus.levelTwistedPullbackCtf`: the level `n` functors
   on constructible complexes of finite Tor dimension.
 
-## Main statements
-
-* `AlgebraicGeometry.ProEtale.SpTowerCalculus.exists_traceCounit_projectiveLine`: the trace
-  counit `Rq_{*,•} (G K) ⟶ K` on bounded below towers, which at every level is the counit of an
-  adjunction of the finite functors.
-
-The unit `M ⟶ G (Rq_{*,•} M)` on constructible towers, which at every level is the unit of an
-adjunction of the finite functors, is
+The trace counit `Rq_{*,•} (G K) ⟶ K` and the diagonal unit `M ⟶ G (Rq_{*,•} M)`, computed level
+by level by adjunctions of these finite functors, are
+`AlgebraicGeometry.ProEtale.SpTowerCalculus.exists_traceCounit_projectiveLine` in
+`WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineTraceCounit` and
 `AlgebraicGeometry.ProEtale.SpTowerCalculus.exists_diagonalUnit_projectiveLine` in
 `WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineDiagonalUnit`.
 
 ## Implementation details
-
-The trace counit is still open (`sorry`). With the diagonal unit and by
-`CategoryTheory.Adjunction.isIso_map_comp_map_of_unit_of_counit` and
-`CategoryTheory.Adjunction.isIso_map_map_comp_of_unit_of_counit`, it gives the unit and counit
-of `exists_unit_counit_projectiveLine`, whose triangle composites are invertible at every level:
-two adjunctions between the same functors differ by the canonical isomorphisms
-`Adjunction.leftAdjointUniq` and `Adjunction.rightAdjointUniq`. So the two statements need not
-use the same adjunction at level `n`.
-
-The intended constructions follow the étale case
-(`AlgebraicGeometry.Etale.exists_projectiveLineAdjunction`). Since the Kummer sequence is exact
-in towers, the trace `Rq_{*,•} O_E(1)[2] ⟶ O_E` of `P` (`SpTowerClasses.Projective.trace`) and
-the class of the diagonal of `P ×_S P` are single morphisms of towers.
-
-* The counit is the inverse of the projection map
-  `K ⊗ Rq_{*,•} O_E(1)[2] ⟶ Rq_{*,•} (q^* K ⊗ O_E(1)[2])` followed by the trace. It needs the
-  projection formula for `q` on bounded below towers and a level `n` formula for the tower
-  projection map (`SpTowerShriek.projection`) and for the tower trace. At level `n` it is the
-  trace counit of the finite adjunction, the pro-étale form of
-  `Etale.exists_projectiveLineAdjunction` on constructible complexes.
-* The unit is the kernel unit of the diagonal class, as in
-  `CategoryTheory.Adjunction.kernelAdjunction`. It needs the tower diagonal class
-  (`SpTowerClasses.Diagonal`), base change for the square `P ×_S P ⟶ P`, and their level `n`
-  formulas.
-
-None of these tower ingredients exists yet for an arbitrary `(b, o)`. The tower trace
-(`SpTowerClasses.Projective.trace`) needs `CoefficientPullback`, `LinePullback` and
-`PositivePullback` data for `o.geometry (P ↘ S)`, but these are only constructed for the
-specific geometries of `SpTowerClasses.exists_tensorGeometry`, whose proof uses that the level
-direct image is the identity on sections (`exists_sectionGeometry`). `SpTowerShriek.Geometry`
-does not record this, and it does not seem to follow from its fields: twisting both
-`levelPushUnderlying` and `moduleUnderlying` by `-1` appears to respect all of them. The
-invertibility of `b_q` is only proved through `DiagonalTrace.Model`. There is no projection
-formula on towers over a general field (`Laws.projection_iso` is stated over finite fields;
-`SpTowerProjection.isIso_projection_iff` reduces it to the finite projection maps
-`SpTowerProjection.finiteProperMap`, which are not yet compared with the pro-étale projection
-formula), and no comparison of the level `n` trace and diagonal class with the étale ones of
-`Etale.exists_projectiveLineAdjunction`.
 
 The functors on constructible complexes are built with `ObjectProperty.lift`: level `n` compact
 support preserves them by `spFiniteConstructibleTor_reductionCompactSupport_of_isProper`, and the
@@ -264,35 +221,6 @@ def projectiveLineLevelSupport (k : Type u) [Field k] [NeZero (l : k)]
   ObjectProperty.lift _ ((spFiniteConstructibleTor ℙ(Option (ULift.{u} (Fin 1)); S) _).ι ⋙
       SpTowerShriek.finiteF l E b (projectiveLineCompactification S) n)
     fun M ↦ spFiniteConstructibleTor_finiteF_projectiveLine l E S k b n M.property
-
-/-- The trace counit `ε : Rq_{*,•} (G K) ⟶ K` of the projective line on bounded below towers:
-at every level `n` whose evaluation of `K` is constructible of finite Tor dimension, the level
-`n` of `ε_K` is the counit of an adjunction between level `n` compact support and the level `n`
-twisted pullback. -/
-theorem exists_traceCounit_projectiveLine (k : Type u) [Field k] [NeZero (l : k)]
-    (b : SpTowerShriek.Base l E) (o : SpTowerShriek.Operations l E b)
-    (q : Coordinates l E b) [S.Over (Spec (.of k))] [IsSeparated (S ↘ Spec (.of k))]
-    [LocallyOfFiniteType (S ↘ Spec (.of k))] [QuasiCompact (S ↘ Spec (.of k))]
-    (hP : IsUnit (l : Γ(ℙ(Option (ULift.{u} (Fin 1)); S), ⊤)))
-    (c : Chern l E ℙ(Option (ULift.{u} (Fin 1)); S)) (hc : c.Normalized l E)
-    (t : Twisting l E c) :
-    ∃ ε : (boundedBelowTowers l E b q S).ι ⋙
-        twistedPullback l E b o q (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) t ⋙
-          F l E b o q (projectiveLineCompactification S) ⟶ (boundedBelowTowers l E b q S).ι,
-      ∀ n : ℕ, ∃ adj : projectiveLineLevelSupport l E S k b n ⊣
-          levelTwistedPullbackCtf l E (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) hP c n,
-        ∀ (K : spDerivedCoefficientTowers l E S (q.abelian S))
-          (hK : boundedBelowTowers l E b q S K)
-          (hKn : spFiniteConstructibleTor S (SpTowerShriek.R l E n)
-            ((spDerivedCoefficientEvaluation l E S (q.abelian S) n).obj K)),
-          (spDerivedCoefficientEvaluation l E S (q.abelian S) n).map (ε.app ⟨K, hK⟩) =
-            (compactSupportEvaluationIso l E b o q (projectiveLineCompactification S) n).hom.app
-                ((twistedPullback l E b o q (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) t).obj K) ≫
-              (SpTowerShriek.finiteF l E b (projectiveLineCompactification S) n).map
-                ((twistedPullbackEvaluationIso l E b o q
-                  (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) hP t n).hom.app K) ≫
-              (adj.counit.app ⟨_, hKn⟩).hom := by
-  sorry
 
 end ProjectiveLine
 

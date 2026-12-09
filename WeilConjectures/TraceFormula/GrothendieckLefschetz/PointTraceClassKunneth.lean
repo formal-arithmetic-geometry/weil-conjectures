@@ -12,6 +12,7 @@ public import WeilConjectures.SixFunctors.Etale.Derived.DerivedTensorBraidingSym
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekIdTensorMap
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekIsoOfIsoBaseChange
 public import WeilConjectures.CategoryTheory.NatIso.HomApp
+public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.IdUnit
 import WeilConjectures.Tactic.ExactByKernel
 import WeilConjectures.Tactic.ExactModProofs
 import WeilConjectures.Tactic.RflByKernel
@@ -416,14 +417,9 @@ private lemma map_leftDerivedUpperStarComp_id_id_hom_app_comp_map_idζ
 
 omit [Finite Λ] in
 /-- `L(𝟙)^* Λ ≅ Λ` is `L(𝟙)^* ≅ 𝟭` at the unit. -/
-private lemma leftDerivedUpperStarUnitIso_id_hom :
-    (leftDerivedUpperStarUnitIso (ModuleCat.{u + 1} Λ) (𝟙 𝔰)).hom = idζ _ := by
-  let := leftDerivedUpperStarOplaxMonoidal (ModuleCat.{u + 1} Λ) (𝟙 𝔰)
-  have := isIso_leftDerivedUpperStarOplaxMonoidal_δ (ModuleCat.{u + 1} Λ) (𝟙 𝔰)
-  rw [leftDerivedUpperStarUnitIso_hom_eq_η, idζ]
-  exact Functor.OplaxMonoidal.η_eq_of_δ_comp_tensorHom _
-    (leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) 𝔰)
-    (leftDerivedUpperStar_δ_comp_leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) 𝔰 _ _)
+private lemma leftDerivedUpperStarUnitIso_id_hom_eq_idζ :
+    (leftDerivedUpperStarUnitIso (ModuleCat.{u + 1} Λ) (𝟙 𝔰)).hom = idζ _ :=
+  leftDerivedUpperStarUnitIso_id_hom Λ 𝔰
 
 omit [Finite Λ] in
 /-- Transport of `leftDerivedUpperStarComp` along an equation of the composite. -/
@@ -504,7 +500,7 @@ lemma pointDiagonal_μ_rightDerivedUpperShriekPullbackFstIso_inv :
       ((L((𝟙 𝔰)^*[ModuleCat.{u + 1} Λ])).obj (𝟙_ _)) ((L((𝟙 𝔰)^*[ModuleCat.{u + 1} Λ])).obj K))
   case hθ => exact pointDiagonalUpperShriekFstIso_hom_naturality _
   case hB =>
-    rw [leftDerivedUpperStarUnitIso_id_hom, pointDiagonalUpperShriekFstIso_hom_eq,
+    rw [leftDerivedUpperStarUnitIso_id_hom_eq_idζ, pointDiagonalUpperShriekFstIso_hom_eq,
       pointDiagonalUpperStarProjIso_hom_eq]
     simp only [Category.assoc]
     simp only [pointDiagonal_map_baseChangeMap_comp_baseChangeMap_assoc,
