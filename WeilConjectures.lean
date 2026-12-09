@@ -14370,7 +14370,6 @@ public import WeilConjectures.CategoryTheory.Adjunction.ComparisonMateTransportI
 public import WeilConjectures.CategoryTheory.Adjunction.ComparisonNotFormal
 public import WeilConjectures.CategoryTheory.Adjunction.CompositionCounitComparison
 public import WeilConjectures.CategoryTheory.Adjunction.CompositionCounitScalarTransport
-public import WeilConjectures.CategoryTheory.Adjunction.CounitCoefficientChange
 public import WeilConjectures.CategoryTheory.Adjunction.ConjugateComp
 public import WeilConjectures.CategoryTheory.Adjunction.ConjugateCompIso
 public import WeilConjectures.CategoryTheory.Adjunction.ConjugateCompRight
@@ -14380,6 +14379,7 @@ public import WeilConjectures.CategoryTheory.Adjunction.ConjugateIsoComp
 public import WeilConjectures.CategoryTheory.Adjunction.ConjugateOfNatIsoRight
 public import WeilConjectures.CategoryTheory.Adjunction.ConjugatePaste
 public import WeilConjectures.CategoryTheory.Adjunction.ConjugateRightAdjointUniq
+public import WeilConjectures.CategoryTheory.Adjunction.CounitCoefficientChange
 public import WeilConjectures.CategoryTheory.Adjunction.Derived.DerivedAdjointCochainCounit
 public import WeilConjectures.CategoryTheory.Adjunction.Derived.DerivedAdjunctionSingleZero
 public import WeilConjectures.CategoryTheory.Adjunction.Derived.DerivedForgetMate
