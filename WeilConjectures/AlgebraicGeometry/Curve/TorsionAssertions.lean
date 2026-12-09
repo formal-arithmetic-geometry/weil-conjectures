@@ -20,17 +20,18 @@ import WeilConjectures.AlgebraicGeometry.TorsionSheafCharacterizations
 import WeilConjectures.Mathlib.AlgebraicGeometry.Noetherian
 
 /-!
-# The curve assertions `C₃`–`C₆` for torsion coefficients
+# The curve assertions `C₃`–`C₆` and `C₈` for torsion coefficients
 
 Let `k` be an algebraically closed field and `C` a curve over `k` (`AlgebraicGeometry.IsCurve`).
-This file proves the assertions `C₃`, `C₄`, `C₅` and `C₆` of the cohomology of curves:
+This file proves the assertions `C₃`, `C₄`, `C₅`, `C₆` and `C₈` of the cohomology of curves:
 
 3. `Hᵠ(C, F) = 0` for `q ≥ 2` if `char k = p > 0` and `F` is `p`-primary torsion;
 4. `Hᵠ(C, F)` is finite if `F` is constructible with finite stalks and torsion prime to
    `char k`;
 5. `Hᵠ(C, F)` is finite if `C` is proper and `F` is constructible with finite stalks;
 6. the pullback `Hᵠ(C, F) ⟶ Hᵠ(C_{k'}, F|)` is bijective for every algebraically closed
-   extension `k'/k` if the torsion of `F` is prime to `char k`.
+   extension `k'/k` if the torsion of `F` is prime to `char k`;
+8. the restriction `H²(C, F) ⟶ H²(W, F|_W)` is surjective for every open `W ⊆ C`.
 
 The coefficient sheaves are sheaves of `Λ`-modules over an arbitrary ring `Λ` and the cohomology
 is that of the underlying abelian sheaf, as in `AlgebraicGeometry.IsCurve.Assertions`.
@@ -41,6 +42,7 @@ is that of the underlying abelian sheaf, as in `AlgebraicGeometry.IsCurve.Assert
 - `AlgebraicGeometry.IsCurve.finite_sheafH_of_isTorsionSheafOfInvertibleOrder`: `C₄`.
 - `AlgebraicGeometry.IsCurve.finite_sheafH_of_isProper`: `C₅`.
 - `AlgebraicGeometry.IsCurve.bijective_cohomologyMap_of_isTorsionSheafOfInvertibleOrder`: `C₆`.
+- `AlgebraicGeometry.IsCurve.surjective_cohomologyMap_of_isOpenImmersion`: `C₈`.
 
 ## Implementation details
 
@@ -327,5 +329,36 @@ theorem bijective_cohomologyMap_of_isTorsionSheafOfInvertibleOrder {k k' : Type 
   have := isTorsionSheafOfInvertibleOrder_of_mono (Spec (.of k)) (e.hom ≫ kernel.ι _) (F := F)
   exact bijective_cohomologyMap_of_iso ι' e _
     (hM.bijective_cohomologyMap_of_isTorsionSheafOfInvertibleOrder k' h q)
+
+/-- Surjectivity of a pullback map on cohomology is invariant under isomorphisms of the
+coefficient sheaf. -/
+private theorem surjective_cohomologyMap_of_iso {X Y : Scheme.{u}} (a : Y ⟶ X)
+    {F G : Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}} (e : F ≅ G) (q : ℕ)
+    (h : Function.Surjective (Etale.cohomologyMap a F q)) :
+    Function.Surjective (Etale.cohomologyMap a G q) := by
+  intro y
+  obtain ⟨x, hx⟩ := h (Sheaf.H.map ((Etale.upperStar _ a).map e.inv) q y)
+  refine ⟨Sheaf.H.map e.hom q x, ?_⟩
+  rw [Etale.cohomologyMap_map, hx, ← Sheaf.H.map_comp_apply, ← Functor.map_comp, e.inv_hom_id]
+  simp
+
+/-- **Assertion `C₈` of the cohomology of curves.** Let `k` be an algebraically closed field,
+`C` a curve over `k` and `F` a torsion sheaf of `Λ`-modules on `C_ét`. For every open
+immersion `a : W ⟶ C`, the restriction `H²(C, F) ⟶ H²(W, F|_W)` on the cohomology of the
+underlying abelian sheaves is surjective. -/
+theorem surjective_cohomologyMap_of_isOpenImmersion {k : Type u} [Field k] [IsAlgClosed k]
+    {C : Scheme.{u}} (f : C ⟶ Spec (.of k)) [IsCurve f]
+    (F : Sheaf C.smallEtaleTopology (ModuleCat.{u + 1} Λ)) [Scheme.IsTorsionModuleSheaf F]
+    {W : Scheme.{u}} (a : W ⟶ C) [IsOpenImmersion a] :
+    Function.Surjective (Etale.cohomologyMap a
+      ((sheafCompose _ (forget₂ (ModuleCat.{u + 1} Λ) AddCommGrpCat.{u + 1})).obj F) 2) := by
+  have : IsNoetherian C := isNoetherian_of_locallyOfFiniteType f
+  have : CompactSpace W := (quasiCompact_iff_compactSpace (a ≫ f)).mp inferInstance
+  have : QuasiSeparatedSpace W := quasiSeparatedSpace_of_quasiSeparated (a ≫ f)
+  have hA := (Scheme.isTorsionAbelianSheaf_characterizations _).1.mpr
+    ((Scheme.isTorsionModuleSheaf_iff_isTorsion F).mp inferInstance)
+  refine Etale.surjective_cohomologyMap_of_forall_torsionBy a _ hA 2 fun n ↦ ?_
+  obtain ⟨M, e, hM⟩ := exists_assertions_torsionBy f F n
+  exact surjective_cohomologyMap_of_iso a e _ (hM.surjective_cohomologyMap_of_isOpenImmersion a)
 
 end AlgebraicGeometry.IsCurve
