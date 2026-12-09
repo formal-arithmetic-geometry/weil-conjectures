@@ -107,25 +107,11 @@ theorem map_dualizingComplexTrace_comp_dualizingComplexTrace {X Y Z S : Scheme.{
 
 namespace CohomologicalCorrespondence
 
-variable {X : Scheme.{u}} {a : X ⟶ Spec (.of Ω)} [IsProper a]
-  {K : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
+section General
+
+variable {X : Scheme.{u}} {a : X ⟶ Spec (.of Ω)} [IsSeparated a] [LocallyOfFiniteType a]
+  [QuasiCompact a] {K : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
   (c : CohomologicalCorrespondence Λ a K)
-
-variable [HasInvertibleExponent Λ (Spec (.of Ω))]
-
-/-- The *kernel point* `θ_c(u) : Λ_P ⟶ K ⊠ 𝔻_X K` of a cohomological correspondence on
-`K ∈ Dctf(X, Λ)`: the map `Λ_P ⟶ Rc_* Λ_C ≅ Rc_! Λ_C ⟶ K ⊠ 𝔻_X K` adjoint to the composite
-`Λ_C --ũ--> RHom(Lc₂^* K, Rc₁^! K) ≅ Rc^! (K ⊠ 𝔻_X K)`. -/
-noncomputable def kernelPoint [IsProper c.c₂]
-    (hK : constructibleFiniteTor (ModuleCat.{u + 1} Λ) X K) :
-    𝟙_ (DerivedCategory (Sheaf (pullback a a).smallEtaleTopology (ModuleCat.{u + 1} Λ))) ⟶
-      externalProduct (ModuleCat.{u + 1} Λ) a a K ((verdierDual Λ a).obj (op K)) :=
-  Adjunction.sectionIntegral
-    (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) c.support)
-    (rightDerivedUpperShriekAdjunction Λ c.support)
-    (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) c.support)
-    (leftDerivedUpperStarUnitIso (ModuleCat.{u + 1} Λ) c.support)
-    (c.mate ≫ (c.verdierDualityIso hK).hom)
 
 /-- The identification `𝓗_c(K) = RHom(Lc₂^* K, Rc₁^! K) ≅ Rc^! RHom(Lp₂^* K, Rp₁^! K)` of the
 trace-class source of a correspondence: the identifications `c₂ = c ≫ p₂`, `c₁ = c ≫ p₁`, the
@@ -150,6 +136,8 @@ noncomputable def traceClassSourceIso :
       ((L((pullback.snd a a)^*[ModuleCat.{u + 1} Λ])).obj K)
       ((R(pullback.fst a a)^![Λ]).obj K)).symm
 
+variable [HasInvertibleExponent Λ (Spec (.of Ω))]
+
 /-- The external duality isomorphism of the trace-class source is
 `𝓗_c(K) ≅ Rc^! RHom(Lp₂^* K, Rp₁^! K)` followed by `Rc^!` of the inverse of the Künneth–Verdier
 isomorphism. -/
@@ -164,6 +152,29 @@ lemma verdierDualityIso_hom_eq (hK : constructibleFiniteTor (ModuleCat.{u + 1} �
     simp only [Category.assoc]
     rfl
   rw [this, Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom]
+
+end General
+
+variable {X : Scheme.{u}} {a : X ⟶ Spec (.of Ω)} [IsProper a]
+  {K : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
+  (c : CohomologicalCorrespondence Λ a K)
+
+variable [HasInvertibleExponent Λ (Spec (.of Ω))]
+
+/-- The *kernel point* `θ_c(u) : Λ_P ⟶ K ⊠ 𝔻_X K` of a cohomological correspondence on
+`K ∈ Dctf(X, Λ)`: the map `Λ_P ⟶ Rc_* Λ_C ≅ Rc_! Λ_C ⟶ K ⊠ 𝔻_X K` adjoint to the composite
+`Λ_C --ũ--> RHom(Lc₂^* K, Rc₁^! K) ≅ Rc^! (K ⊠ 𝔻_X K)`. -/
+noncomputable def kernelPoint [IsProper c.c₂]
+    (hK : constructibleFiniteTor (ModuleCat.{u + 1} Λ) X K) :
+    𝟙_ (DerivedCategory (Sheaf (pullback a a).smallEtaleTopology (ModuleCat.{u + 1} Λ))) ⟶
+      externalProduct (ModuleCat.{u + 1} Λ) a a K ((verdierDual Λ a).obj (op K)) :=
+  Adjunction.sectionIntegral
+    (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) c.support)
+    (rightDerivedUpperShriekAdjunction Λ c.support)
+    (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) c.support)
+    (leftDerivedUpperStarUnitIso (ModuleCat.{u + 1} Λ) c.support)
+    (c.mate ≫ (c.verdierDualityIso hK).hom)
+
 
 /-- The *kernel map* `Λ_P ⟶ RHom(Lp₂^* K, Rp₁^! K)` of a cohomological correspondence: the map
 `Λ_P ⟶ Rc_* Λ_C ≅ Rc_! Λ_C ⟶ RHom(Lp₂^* K, Rp₁^! K)` adjoint to the composite

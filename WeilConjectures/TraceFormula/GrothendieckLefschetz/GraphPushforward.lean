@@ -5,7 +5,7 @@ Authors: Claude
 -/
 module
 
-public import WeilConjectures.TraceFormula.GrothendieckLefschetz.TraceClassPushforward
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.GraphKernelClass
 
 /-!
 # Proper pushforward of graph correspondences with finite coefficients
