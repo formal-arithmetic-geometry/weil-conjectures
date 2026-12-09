@@ -23112,6 +23112,7 @@ public import WeilConjectures.SixFunctors.ProEtale.Adic.TwistedLatticeTowerExact
 public import WeilConjectures.SixFunctors.ProEtale.Adic.TwistedLatticeTowerSheaf
 public import WeilConjectures.SixFunctors.ProEtale.Adic.TwistedLatticeTransition
 public import WeilConjectures.SixFunctors.ProEtale.Adic.TwistedSection
+public import WeilConjectures.SixFunctors.ProEtale.Adic.UniformizerKoszulResolution
 public import WeilConjectures.SixFunctors.ProEtale.Adic.UnitMatrix
 public import WeilConjectures.SixFunctors.ProEtale.Adic.UnitSection
 public import WeilConjectures.SixFunctors.ProEtale.Adic.UniversalCoverTowerLimit
@@ -24496,6 +24497,7 @@ public import WeilConjectures.SixFunctors.ProEtale.RingSheaf.Limits
 public import WeilConjectures.SixFunctors.ProEtale.RingSheaf.OpenBaseChange
 public import WeilConjectures.SixFunctors.ProEtale.RingSheaf.OpenClosed
 public import WeilConjectures.SixFunctors.ProEtale.RingSheaf.ProjectionFormula
+public import WeilConjectures.SixFunctors.ProEtale.RingSheaf.SheafOfModulesDerivedFunctors
 public import WeilConjectures.SixFunctors.ProEtale.RingSheaf.UnboundedDerivedFunctors
 public import WeilConjectures.SixFunctors.ProEtale.RingSheaf.UpperStarSquare
 public import WeilConjectures.SixFunctors.ProEtale.ScalarExtension
