@@ -14473,6 +14473,7 @@ public import WeilConjectures.CategoryTheory.Adjunction.ProperBaseChange.ThreeSt
 public import WeilConjectures.CategoryTheory.Adjunction.ProperOpenTransport
 public import WeilConjectures.CategoryTheory.Adjunction.PullbackOfComp
 public import WeilConjectures.CategoryTheory.Adjunction.PushHomComp
+public import WeilConjectures.CategoryTheory.Adjunction.PushforwardKernelHead
 public import WeilConjectures.CategoryTheory.Adjunction.PushforwardPairing
 public import WeilConjectures.CategoryTheory.Adjunction.RestrictEssImage
 public import WeilConjectures.CategoryTheory.Adjunction.RightAdjointUniqCompId

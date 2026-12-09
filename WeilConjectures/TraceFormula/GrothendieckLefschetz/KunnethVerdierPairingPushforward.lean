@@ -107,7 +107,7 @@ local notation "𝔤₁" =>
 
 omit [Finite Λ] in
 /-- The transpose of the Künneth map of squares. -/
-lemma homEquiv_symm_kunnethMapOfSquares' {W P X₁ X₂ Y₁ Y₂ : Scheme.{u}}
+lemma homEquiv_symm_kunnethMapOfSquares_eq {W P X₁ X₂ Y₁ Y₂ : Scheme.{u}}
     (h : W ⟶ P) (q₁ : W ⟶ X₁) (q₂ : W ⟶ X₂) (π₁ : P ⟶ Y₁) (π₂ : P ⟶ Y₂) (f₁ : X₁ ⟶ Y₁)
     (f₂ : X₂ ⟶ Y₂) (w₁ : h ≫ π₁ = q₁ ≫ f₁) (w₂ : h ≫ π₂ = q₂ ≫ f₂)
     (M₁ : DerivedCategory (Sheaf X₁.smallEtaleTopology (ModuleCat.{u + 1} Λ)))
@@ -144,7 +144,7 @@ theorem homEquiv_symm_kunnethPushforwardMap :
           ((verdierDual Λ a).obj (op K))) := by
   rewrite [kunnethPushforwardMap]
   refine (Adjunction.homEquiv_symm_comp_eq _ _ _ _ (Adjunction.homEquiv_symm_comp_eq _ _ _ _
-    (homEquiv_symm_kunnethMapOfSquares' _ _ _ _ _ _ _ _ _ _ _))).trans ?_
+    (homEquiv_symm_kunnethMapOfSquares_eq _ _ _ _ _ _ _ _ _ _ _))).trans ?_
   heq_congr
 
 omit [HasInvertibleExponent Λ (Spec (.of Ω))] in
@@ -163,7 +163,8 @@ theorem sndBaseChangeCounit_eq :
 omit [Finite Λ] in
 /-- Naturality of the tensor comparison of `Lg^*` in the first variable, in the form of
 `CategoryTheory.MonoidalCategory.pairing_comp_eq`. -/
-lemma tensorComparison_natl {Z Y : Scheme.{u}} (g : Z ⟶ Y)
+lemma leftDerivedUpperStarTensorComparison_app_app_naturality_left
+    {Z Y : Scheme.{u}} (g : Z ⟶ Y)
     {K K' : DerivedCategory (Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ))} (f : K ⟶ K')
     (M : DerivedCategory (Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
     (L((g)^*[ModuleCat.{u + 1} Λ])).map (((derivedTensor (ModuleCat.{u + 1} Λ) Y).map f).app M) ≫
@@ -175,7 +176,8 @@ lemma tensorComparison_natl {Z Y : Scheme.{u}} (g : Z ⟶ Y)
 
 omit [Finite Λ] in
 /-- Naturality of the tensor comparison of `Lg^*` in the second variable. -/
-lemma tensorComparison_natr {Z Y : Scheme.{u}} (g : Z ⟶ Y)
+lemma leftDerivedUpperStarTensorComparison_app_app_naturality_right
+    {Z Y : Scheme.{u}} (g : Z ⟶ Y)
     (K : DerivedCategory (Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ)))
     {M M' : DerivedCategory (Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ))} (f : M ⟶ M') :
     (L((g)^*[ModuleCat.{u + 1} Λ])).map (((derivedTensor (ModuleCat.{u + 1} Λ) Y).obj K).map f) ≫
@@ -187,7 +189,8 @@ lemma tensorComparison_natr {Z Y : Scheme.{u}} (g : Z ⟶ Y)
 
 omit [Finite Λ] in
 /-- The comparison of `Lg^*` is braided. -/
-lemma tensorComparison_braid {Z Y : Scheme.{u}} (g : Z ⟶ Y)
+lemma leftDerivedUpperStar_map_braiding_hom_comp_tensorComparison_app_app
+    {Z Y : Scheme.{u}} (g : Z ⟶ Y)
     (K M : DerivedCategory (Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
     (L((g)^*[ModuleCat.{u + 1} Λ])).map (β_ K M).hom ≫
         ((leftDerivedUpperStarTensorComparison (ModuleCat.{u + 1} Λ) g).app M).app K =
@@ -197,7 +200,7 @@ lemma tensorComparison_braid {Z Y : Scheme.{u}} (g : Z ⟶ Y)
 
 omit [Finite Λ] in
 /-- `μ ≫ δ = 𝟙` for `Lg^*`. -/
-lemma μ_comp_tensorComparison {Z Y : Scheme.{u}} (g : Z ⟶ Y)
+lemma leftDerivedUpperStar_μ_comp_tensorComparison {Z Y : Scheme.{u}} (g : Z ⟶ Y)
     (K M : DerivedCategory (Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
     μ (L((g)^*[ModuleCat.{u + 1} Λ])) K M ≫
         ((leftDerivedUpperStarTensorComparison (ModuleCat.{u + 1} Λ) g).app K).app M = 𝟙 _ :=
@@ -205,7 +208,7 @@ lemma μ_comp_tensorComparison {Z Y : Scheme.{u}} (g : Z ⟶ Y)
 
 omit [Finite Λ] in
 /-- `δ ≫ μ = 𝟙` for `Lg^*`. -/
-lemma tensorComparison_comp_μ {Z Y : Scheme.{u}} (g : Z ⟶ Y)
+lemma leftDerivedUpperStar_tensorComparison_comp_μ {Z Y : Scheme.{u}} (g : Z ⟶ Y)
     (K M : DerivedCategory (Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
     ((leftDerivedUpperStarTensorComparison (ModuleCat.{u + 1} Λ) g).app K).app M ≫
         μ (L((g)^*[ModuleCat.{u + 1} Λ])) K M = 𝟙 _ :=
@@ -275,18 +278,21 @@ theorem tensorComparison_comp_sndBaseChangeCounit_eq :
     (L((pullback.snd a a)^*[ModuleCat.{u + 1} Λ]))
     (L((prodMapStructure a ≫ pullback.snd (𝟙 𝔰) (𝟙 𝔰))^*[ModuleCat.{u + 1} Λ]))
     (fun X Y ↦ ((leftDerivedUpperStarTensorComparison _ (prodMapStructure a)).app X).app Y)
-    (tensorComparison_natl _) (tensorComparison_natr _)
+    (leftDerivedUpperStarTensorComparison_app_app_naturality_left _)
+    (leftDerivedUpperStarTensorComparison_app_app_naturality_right _)
     (fun X Y ↦ ((leftDerivedUpperStarTensorComparison _ (pullback.snd (𝟙 𝔰) (𝟙 𝔰))).app X).app Y)
     (fun X Y ↦ ((leftDerivedUpperStarTensorComparison _ a).app X).app Y)
     (fun X Y ↦ ((leftDerivedUpperStarTensorComparison _ (pullback.snd a a)).app X).app Y)
-    (tensorComparison_natl _) (tensorComparison_natr _)
+    (leftDerivedUpperStarTensorComparison_app_app_naturality_left _)
+    (leftDerivedUpperStarTensorComparison_app_app_naturality_right _)
     (fun X Y ↦ ((leftDerivedUpperStarTensorComparison _
       (prodMapStructure a ≫ pullback.snd (𝟙 𝔰) (𝟙 𝔰))).app X).app Y)
     (fun X Y ↦ μ (L((pullback.snd (𝟙 𝔰) (𝟙 𝔰))^*[ModuleCat.{u + 1} Λ])) X Y)
-    (μ_comp_tensorComparison _) (fun f Y ↦ Functor.LaxMonoidal.μ_natural_left _ f Y)
+    (leftDerivedUpperStar_μ_comp_tensorComparison _)
+    (fun f Y ↦ Functor.LaxMonoidal.μ_natural_left _ f Y)
     (fun X _ _ g ↦ Functor.LaxMonoidal.μ_natural_right _ X g)
     (fun X Y ↦ μ (L((pullback.snd a a)^*[ModuleCat.{u + 1} Λ])) X Y)
-    (tensorComparison_comp_μ _)
+    (leftDerivedUpperStar_tensorComparison_comp_μ _)
     (leftDerivedUpperStarComp _ (prodMapStructure a) (pullback.snd (𝟙 𝔰) (𝟙 𝔰)))
     (leftDerivedUpperStarTensorComparison_comp_derivedTensor _ _ _ _ _)
     (leftDerivedUpperStarComp _ (pullback.snd a a) a _ (pullback.lift_snd _ _ _))
@@ -302,7 +308,7 @@ variable (a K) in
 /-- The Künneth–Verdier pairing of `X`, read through the transpose of the Künneth map to the point
 and the base change counit, is `L(a × a)^*` of the point pairing before the Verdier evaluation,
 followed by the transposed Künneth map at `(K, ω_X)` and the exceptional Künneth isomorphism. -/
-theorem pairing_eq_map_pointPairingAux_comp :
+theorem kunnethVerdierPairing_eq_map_comp_homEquiv_symm_kunnethMapOfSquares :
     ((leftDerivedUpperStarTensorComparison (ModuleCat.{u + 1} Λ) (prodMapStructure a)).app
             _).app _ ≫
           ((derivedTensor (ModuleCat.{u + 1} Λ) (pullback a a)).map
@@ -335,16 +341,18 @@ theorem pairing_eq_map_pointPairingAux_comp :
         (rightDerivedUpperShriekPullbackFstIso Λ a a K).inv :=
   MonoidalCategory.pairing_comp_eq (L((prodMapStructure a)^*[ModuleCat.{u + 1} Λ]))
     (fun X Y ↦ ((leftDerivedUpperStarTensorComparison _ (prodMapStructure a)).app X).app Y)
-    (tensorComparison_natl _) (tensorComparison_natr _)
-    (leftDerivedUpperStarTensorComparison_associativity _ _) (tensorComparison_braid _)
+    (leftDerivedUpperStarTensorComparison_app_app_naturality_left _)
+    (leftDerivedUpperStarTensorComparison_app_app_naturality_right _)
+    (leftDerivedUpperStarTensorComparison_associativity _ _)
+    (leftDerivedUpperStar_map_braiding_hom_comp_tensorComparison_app_app _)
     (sndBaseChangeCounit a K) _ _ _ _ _ (homEquiv_symm_kunnethPushforwardMap a K) _ _ _ _ _ _
-    (homEquiv_symm_kunnethMapOfSquares' _ _ _ _ _ _ _ _ _ _ _)
+    (homEquiv_symm_kunnethMapOfSquares_eq _ _ _ _ _ _ _ _ _ _ _)
     (tensorComparison_comp_sndBaseChangeCounit_eq a K) _
 
 omit [Finite Λ] [HasInvertibleExponent Λ (Spec (.of Ω))] in
 variable (a K) in
 /-- `Ra_! K ≅ Ra_* K` pulled back along `π₁`, followed by its inverse. -/
-private theorem hij_aux :
+private theorem map_rightDerivedLowerShriekIsoRightDerivedLowerStar_hom_inv_app :
     (L((pullback.fst (𝟙 𝔰) (𝟙 𝔰))^*[ModuleCat.{u + 1} Λ])).map ((Rι).hom.app K) ≫
     (L((pullback.fst (𝟙 𝔰) (𝟙 𝔰))^*[ModuleCat.{u + 1} Λ])).map ((Rι).inv.app K) = 𝟙 _ :=
   ((L((pullback.fst (𝟙 𝔰) (𝟙 𝔰))^*[ModuleCat.{u + 1} Λ])).mapIso ((Rι).app K)).hom_inv_id
@@ -352,7 +360,7 @@ private theorem hij_aux :
 omit [HasInvertibleExponent Λ (Spec (.of Ω))] in
 variable (a K) in
 /-- Verdier duality for `a` defined by the trace, pulled back along `π₂`. -/
-private theorem hEV_aux :
+private theorem map_verdierDualEvaluation_rightDerivedLowerShriek :
     (L((pullback.snd (𝟙 𝔰) (𝟙 𝔰))^*[ModuleCat.{u + 1} Λ])).map
       (((derivedTensor (ModuleCat.{u + 1} Λ) _).map ((Rι).hom.app K)).app _ ≫
         ((derivedTensor (ModuleCat.{u + 1} Λ) _).obj _).map (verdierDualExchangeMap a K) ≫
@@ -369,7 +377,7 @@ private theorem hEV_aux :
 variable (a K) in
 /-- The point pairing before the evaluation, followed by `Ra_* K ≅ Ra_! K`, the trace and the
 exceptional Künneth isomorphism of the point, is the Künneth–Verdier pairing of the point. -/
-theorem pointPairingAux_comp :
+theorem pointPairing_comp_trace_comp_rightDerivedUpperShriekPullbackFstIso_inv :
     𝔤₁ ≫
       ((L((pullback.fst (𝟙 𝔰) (𝟙 𝔰))^*[ModuleCat.{u + 1} Λ])).map ((Rι).inv.app K) ▷ _ ≫
       _ ◁ (L((pullback.snd (𝟙 𝔰) (𝟙 𝔰))^*[ModuleCat.{u + 1} Λ])).map
@@ -409,8 +417,8 @@ theorem pointPairingAux_comp :
           (rightDerivedUpperShriekPullbackFstIso Λ (𝟙 (Spec (.of Ω))) (𝟙 (Spec (.of Ω)))
             ((R(a)_![ModuleCat.{u + 1} Λ]).obj K)).inv := by
   apply MonoidalCategory.comp_whiskerRight_whiskerLeft_eq
-  · exact hij_aux a K
-  · exact hEV_aux a K
+  · exact map_rightDerivedLowerShriekIsoRightDerivedLowerStar_hom_inv_app a K
+  · exact map_verdierDualEvaluation_rightDerivedLowerShriek a K
 
 variable (a K) in
 /-- **The Künneth–Verdier pairings and proper pushforward to the point**: the Künneth–Verdier
@@ -478,9 +486,9 @@ theorem homEquiv_kunnethVerdierPairing_comp_exceptionalPushforwardMap :
         (rightDerivedUpperShriekPullbackFstIso Λ (𝟙 (Spec (.of Ω))) (𝟙 (Spec (.of Ω)))
           ((R(a)_![ModuleCat.{u + 1} Λ]).obj K)).inv := by
   exact Adjunction.homEquiv_comp_eq_of_eq _ _ _ _ _ _ _ _
-    (pairing_eq_map_pointPairingAux_comp a K)
+    (kunnethVerdierPairing_eq_map_comp_homEquiv_symm_kunnethMapOfSquares a K)
     (kunnethMapOfSquares_comp_map_inv_comp_exceptionalPushforwardMap a K)
-    (pointPairingAux_comp a K)
+    (pointPairing_comp_trace_comp_rightDerivedUpperShriekPullbackFstIso_inv a K)
 
 
 variable (a K) in

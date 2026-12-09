@@ -39,8 +39,9 @@ through the Künneth map to the point `ρ : Ra_! K ⊠ 𝔻_s (Ra_! K) ⟶ Rq_* 
 The step *maps into `P`* is reduced to the same statement for the kernel maps
 `Λ_P ⟶ RHom(Lp₂^* K, Rp₁^! K)`, read through the pushforward map of internal homs
 (`CohomologicalCorrespondence.unit_comp_map_kernelHom_comp_derivedHomPushforwardMap`,
-reduced to the scheme-level `AlgebraicGeometry.Etale.core_generic`, not yet proved), and to the
-compatibility of the Künneth–Verdier isomorphisms with `ρ`
+reduced to the scheme-level
+`AlgebraicGeometry.Etale.homEquiv_sectionTrace_comp_exceptionalPushforwardMap`, not yet proved),
+and to the compatibility of the Künneth–Verdier isomorphisms with `ρ`
 (`CohomologicalCorrespondence.kunnethPushforwardMap_comp_derivedHomPushforwardMap`), since `ρ` is
 an isomorphism by the Künneth formula.
 
@@ -50,7 +51,8 @@ The κ-free step
 (`CohomologicalCorrespondence.unit_comp_map_kernelHom_comp_derivedHomPushforwardMap`) is reduced,
 by uncurrying both kernel maps
 (`CohomologicalCorrespondence.derivedTensor_map_kernelHom_comp_counit`)
-and the pushforward pairing, to `AlgebraicGeometry.Etale.core_generic`, which is open.
+and the pushforward pairing, to
+`AlgebraicGeometry.Etale.homEquiv_sectionTrace_comp_exceptionalPushforwardMap`, which is open.
 After uncurrying along `Lπ₂^* Ra_! K ⊗ - ⊣ RHom(Lπ₂^* Ra_! K, -)` and transposing along
 `Rπ₁_! ⊣ Rπ₁^!`, both sides are morphisms `Rπ₁_! (Lπ₂^* Ra_! K ⊗ Λ) ⟶ Ra_! K`. The kernel map
 of the pushforward to the point gives the global operator `T_c(u)`, read through
@@ -171,7 +173,8 @@ private theorem homEquiv_comp_exceptionalPushforwardMap_eq [IsProper c.c₂] :
     exact heq_of_eq ((Iso.eq_comp_inv ((rightDerivedUpperShriekIdIso Λ 𝔰).app K')).2
       (coeff_graphOfLeftDerived_comp (𝟙 𝔰) (Category.comp_id _)
         ((leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) 𝔰).hom.app K' ≫ c.lowerShriekOperator)))
-  have key := core_generic c.support 𝔮 π₁ π₂ (pullback.fst a a) (pullback.snd a a) a
+  have key := homEquiv_sectionTrace_comp_exceptionalPushforwardMap c.support 𝔮 π₁ π₂
+    (pullback.fst a a) (pullback.snd a a) a
     c.pushforwardToPoint.support c.c₁ c.c₂ c.pushforwardToPoint.c₁ c.pushforwardToPoint.c₂
     (pullback.lift_fst _ _ _) (pullback.lift_snd _ _ _) (pullback.lift_fst _ _ _)
     (pullback.lift_snd _ _ _) c.w (pullback.lift_fst _ _ _) (pullback.lift_snd _ _ _) rfl rfl hcq
@@ -199,7 +202,8 @@ private theorem unit_comp_map_kernelHom_comp_derivedHomPushforwardMap_aux [IsPro
     (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) 𝔮)
     (-⊗ᴸ-(pullback (𝟙 𝔰) (𝟙 𝔰))[ModuleCat.{u + 1} Λ]) (-⊗ᴸ-(pullback a a)[ModuleCat.{u + 1} Λ])
     (fun X Y ↦ (leftDerivedUpperStarTensorIso (ModuleCat.{u + 1} Λ) 𝔮 X Y).hom)
-    (fun M _ _ f ↦ tc_nat_q M f) (sndBaseChangeCounit a K)
+    (fun M _ _ f ↦ map_whiskerLeft_comp_leftDerivedUpperStarTensorIso_hom M f)
+    (sndBaseChangeCounit a K)
     (derivedTensorHomAdjunction (ModuleCat.{u + 1} Λ) 𝔄) (exceptionalPushforwardMap a K)
     (derivedTensorHomAdjunction (ModuleCat.{u + 1} Λ) 𝔄')
     (leftDerivedUpperStarUnitIso (ModuleCat.{u + 1} Λ) 𝔮).hom c.kernelHom

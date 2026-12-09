@@ -21,7 +21,7 @@ pushed forward along `q` and followed by this transpose gives the transpose alon
 `CategoryTheory.Adjunction.unit_comp_map_comp_homEquiv_pushforwardPairing_eq`).
 
 The remaining comparison of traces of coefficients is stated generically over schemes
-(`AlgebraicGeometry.Etale.core_generic`).
+(`AlgebraicGeometry.Etale.homEquiv_sectionTrace_comp_exceptionalPushforwardMap`).
 -/
 
 @[expose] public section
@@ -121,7 +121,8 @@ units (`AlgebraicGeometry.Etale.unit_comp_inv_app_comp_map_unit_comp_inv_app`) a
 (`AlgebraicGeometry.Etale.map_map_comp_counit_comp_counit`), and use the coherence of the
 composition isomorphisms of `L(-)^*` and `R(-)_!`; an abstract version of the remaining head
 computation is sketched in the progress notes. -/
-theorem core_generic (hq₁ : q ≫ π₁ = p₁ ≫ a) (hq₂ : q ≫ π₂ = p₂ ≫ a) (hc₁ : c ≫ p₁ = c₁)
+theorem homEquiv_sectionTrace_comp_exceptionalPushforwardMap (hq₁ : q ≫ π₁ = p₁ ≫ a)
+    (hq₂ : q ≫ π₂ = p₂ ≫ a) (hc₁ : c ≫ p₁ = c₁)
     (hc₂ : c ≫ p₂ = c₂) (hw : c₁ ≫ a = c₂ ≫ a) (hδ₁ : δ ≫ π₁ = c₁') (hδ₂ : δ ≫ π₂ = c₂')
     (hc₁' : c₁' = 𝟙 s) (hc₂' : c₂' = 𝟙 s) (hcq : (c₂ ≫ a) ≫ δ = c ≫ q)
     [hc : IsProper c] [hq : IsProper q] [hδ : IsProper δ] [ha : IsProper a] [hc₂p : IsProper c₂]
@@ -213,7 +214,8 @@ local notation "𝔄" => (L((pullback.snd a a)^*[ModuleCat.{u + 1} Λ])).obj K
 
 omit [Finite Λ] [IsProper a] in
 /-- The tensor comparison of `L(a × a)^*` is natural in the second variable. -/
-lemma tc_nat_q (M : DerivedCategory (Sheaf (pullback (𝟙 𝔰) (𝟙 𝔰)).smallEtaleTopology
+lemma map_whiskerLeft_comp_leftDerivedUpperStarTensorIso_hom
+    (M : DerivedCategory (Sheaf (pullback (𝟙 𝔰) (𝟙 𝔰)).smallEtaleTopology
       (ModuleCat.{u + 1} Λ)))
     {Y Y' : DerivedCategory (Sheaf (pullback (𝟙 𝔰) (𝟙 𝔰)).smallEtaleTopology
       (ModuleCat.{u + 1} Λ))} (f : Y ⟶ Y') :
