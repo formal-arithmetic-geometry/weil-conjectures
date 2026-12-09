@@ -26074,6 +26074,7 @@ public import WeilConjectures.TraceFormula.IntegralReductionIterate
 public import WeilConjectures.TraceFormula.IntegralReductionLowerShriek
 public import WeilConjectures.TraceFormula.IntegralTraceFormula
 public import WeilConjectures.TraceFormula.IntegralTraceFormulaReduction
+public import WeilConjectures.TraceFormula.IntegralWeilTraceFormula
 public import WeilConjectures.TraceFormula.InvariantClosedPiece
 public import WeilConjectures.TraceFormula.InvariantOpenPiece
 public import WeilConjectures.TraceFormula.InvariantPieceAdditivity
@@ -26134,6 +26135,7 @@ public import WeilConjectures.TraceFormula.PieceAdditivity
 public import WeilConjectures.TraceFormula.PieceVanishing
 public import WeilConjectures.TraceFormula.PointComplement
 public import WeilConjectures.TraceFormula.PointConstantModule
+public import WeilConjectures.TraceFormula.PointCountCoefficients
 public import WeilConjectures.TraceFormula.PointDualizable
 public import WeilConjectures.TraceFormula.PointFiberFunctor
 public import WeilConjectures.TraceFormula.PointFiberFunctorIntegral
@@ -26180,6 +26182,7 @@ public import WeilConjectures.TraceFormula.QuotientTensor.QuotientTensorInsertio
 public import WeilConjectures.TraceFormula.RationalCompactPullback
 public import WeilConjectures.TraceFormula.RationalModel
 public import WeilConjectures.TraceFormula.RationalModelOperator
+public import WeilConjectures.TraceFormula.RationalWeilTraceFormula
 public import WeilConjectures.TraceFormula.RelativeFrobenius
 public import WeilConjectures.TraceFormula.RelativeFrobeniusComparison
 public import WeilConjectures.TraceFormula.RelativeFrobeniusIterate

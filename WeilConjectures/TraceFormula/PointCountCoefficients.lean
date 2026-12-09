@@ -111,81 +111,90 @@ variable {Y Z : Over (Spec (.of k))} [LocallyOfFiniteType Y.hom] [QuasiCompact Y
 
 variable (E : PadicAlgCl.FiniteIntermediateField ℓ)
 
+-- The coefficient ring `𝒪_E`.
+set_option quotPrecheck false in
+local notation "𝒪" => Profinite.padicIntegersRingObj ℓ E.1
+
+-- The coefficient ring `E`.
+set_option quotPrecheck false in
+local notation "𝔼" => Profinite.continuousMapRingObj E.1
+
+omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] [LocallyOfFiniteType X.hom]
+  [QuasiCompact X.hom] [IsSeparated X.hom] [LocallyOfFiniteType Y.hom] [QuasiCompact Y.hom]
+  [IsSeparated Y.hom] [LocallyOfFiniteType Z.hom] [QuasiCompact Z.hom] [IsSeparated Z.hom] in
+private lemma leftDerivedUpperStarUnitIso_hom_comp_left'
+    (Λ : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1}) [MonObj Λ] [IsCommMonObj Λ]
+    (f : X ⟶ Y) (g : Y ⟶ Z) :
+    (leftDerivedUpperStarUnitIso Λ (f ≫ g).left).hom =
+      (leftDerivedUpperStarUnitIso Λ (f.left ≫ g.left)).hom :=
+  rfl
+
 private lemma PadicIntegersRingObj.boundedConstructibleUpperStar_εIso_inv_hom (f : X ⟶ Y) :
-    (Functor.Monoidal.εIso (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ
-        f)).inv.hom =
-      (leftDerivedUpperStarUnitIso (Profinite.padicIntegersRingObj ℓ E.1) f.left).hom :=
+    (Functor.Monoidal.εIso (boundedConstructibleUpperStar 𝒪 ℓ f)).inv.hom =
+      (leftDerivedUpperStarUnitIso 𝒪 f.left).hom :=
   rfl
 
-private lemma PadicIntegersRingObj.leftDerivedUpperStarUnitIso_hom_comp_left (f : X ⟶ Y) (g : Y ⟶ Z) :
-    (leftDerivedUpperStarUnitIso (Profinite.padicIntegersRingObj ℓ E.1) (f ≫ g).left).hom =
-      (leftDerivedUpperStarUnitIso (Profinite.padicIntegersRingObj ℓ E.1) (f.left ≫ g.left)).hom :=
-  rfl
-
-private lemma PadicIntegersRingObj.leftDerivedUpperStarComp_hom_app_unit_obj (f : X ⟶ Y) (g : Y ⟶ Z) :
-    (leftDerivedUpperStarComp (Profinite.padicIntegersRingObj ℓ E.1) f.left g.left).hom.app (𝟙_
-        Dᵇc(Z.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧).obj =
-      (leftDerivedUpperStarComp (Profinite.padicIntegersRingObj ℓ E.1) f.left g.left).hom.app (𝟙_ _) :=
+omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] [LocallyOfFiniteType X.hom]
+  [QuasiCompact X.hom] [IsSeparated X.hom] [LocallyOfFiniteType Y.hom] [QuasiCompact Y.hom]
+  [IsSeparated Y.hom] [IsSeparated Z.hom] in
+private lemma PadicIntegersRingObj.leftDerivedUpperStarComp_hom_app_unit_obj (f : X ⟶ Y)
+    (g : Y ⟶ Z) :
+    (leftDerivedUpperStarComp 𝒪 f.left g.left).hom.app (𝟙_ Dᵇc(Z.left)⟦𝒪⟧).obj =
+      (leftDerivedUpperStarComp 𝒪 f.left g.left).hom.app (𝟙_ _) :=
   rfl
 
 /-- The composition isomorphism `L(f ≫ g)^* ≅ Lg^* ⋙ Lf^*` of the derived pullbacks on bounded
 constructible `𝒪_E`-complexes is compatible with the unit comparisons. -/
-lemma PadicIntegersRingObj.boundedConstructibleUpperStarComp_hom_app_unit (f : X ⟶ Y) (g : Y ⟶ Z) :
-    (boundedConstructibleUpperStarComp (Profinite.padicIntegersRingObj ℓ E.1) ℓ f g).hom.app (𝟙_ _) ≫
-        (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ f).map
-          (Functor.Monoidal.εIso
-            (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ g)).inv ≫
-        (Functor.Monoidal.εIso
-          (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ f)).inv =
-      (Functor.Monoidal.εIso
-        (boundedConstructibleUpperStar (Profinite.padicIntegersRingObj ℓ E.1) ℓ (f ≫ g))).inv := by
+lemma PadicIntegersRingObj.boundedConstructibleUpperStarComp_hom_app_unit (f : X ⟶ Y)
+    (g : Y ⟶ Z) :
+    (boundedConstructibleUpperStarComp 𝒪 ℓ f g).hom.app (𝟙_ _) ≫
+        (boundedConstructibleUpperStar 𝒪 ℓ f).map
+          (Functor.Monoidal.εIso (boundedConstructibleUpperStar 𝒪 ℓ g)).inv ≫
+        (Functor.Monoidal.εIso (boundedConstructibleUpperStar 𝒪 ℓ f)).inv =
+      (Functor.Monoidal.εIso (boundedConstructibleUpperStar 𝒪 ℓ (f ≫ g))).inv := by
   ext1
   simp only [ObjectProperty.FullSubcategory.comp_hom, boundedConstructibleUpperStarComp_hom_app_hom,
-    boundedConstructibleUpperStar_map_hom, PadicIntegersRingObj.boundedConstructibleUpperStar_εIso_inv_hom]
-  exact (congrArg (· ≫ _) (PadicIntegersRingObj.leftDerivedUpperStarComp_hom_app_unit_obj ℓ E f g)).trans
-    ((leftDerivedUpperStarComp_hom_app_unit (Profinite.padicIntegersRingObj ℓ E.1) f.left g.left).trans
-      (PadicIntegersRingObj.leftDerivedUpperStarUnitIso_hom_comp_left ℓ E f g).symm)
+    boundedConstructibleUpperStar_map_hom,
+    PadicIntegersRingObj.boundedConstructibleUpperStar_εIso_inv_hom]
+  exact (congrArg (· ≫ _)
+    (PadicIntegersRingObj.leftDerivedUpperStarComp_hom_app_unit_obj ℓ E f g)).trans
+      ((leftDerivedUpperStarComp_hom_app_unit 𝒪 f.left g.left).trans
+        (leftDerivedUpperStarUnitIso_hom_comp_left' 𝒪 f g).symm)
 
-private lemma ContinuousMapRingObj.boundedConstructibleUpperStar_η_hom (f : X ⟶ Y) :
-    (Functor.OplaxMonoidal.η (boundedConstructibleUpperStar (Profinite.continuousMapRingObj E.1) ℓ
-        f)).hom = Functor.OplaxMonoidal.η L((f.left)^*⟦Profinite.continuousMapRingObj E.1⟧) := by
+private lemma ContinuousMapRingObj.boundedConstructibleUpperStar_εIso_inv_hom (f : X ⟶ Y) :
+    (Functor.Monoidal.εIso (boundedConstructibleUpperStar 𝔼 ℓ f)).inv.hom =
+      (leftDerivedUpperStarUnitIso 𝔼 f.left).hom := by
+  change (Functor.OplaxMonoidal.η (boundedConstructibleUpperStar 𝔼 ℓ f)).hom =
+    Functor.OplaxMonoidal.η L((f.left)^*⟦𝔼⟧)
   unfold boundedConstructibleUpperStar
   exact monoidalLift_η_hom _ _
 
-private lemma ContinuousMapRingObj.boundedConstructibleUpperStar_εIso_inv_hom (f : X ⟶ Y) :
-    (Functor.Monoidal.εIso (boundedConstructibleUpperStar (Profinite.continuousMapRingObj E.1) ℓ
-        f)).inv.hom =
-      (leftDerivedUpperStarUnitIso (Profinite.continuousMapRingObj E.1) f.left).hom :=
-  ContinuousMapRingObj.boundedConstructibleUpperStar_η_hom ℓ E f
-
-private lemma ContinuousMapRingObj.leftDerivedUpperStarUnitIso_hom_comp_left (f : X ⟶ Y) (g : Y ⟶ Z) :
-    (leftDerivedUpperStarUnitIso (Profinite.continuousMapRingObj E.1) (f ≫ g).left).hom =
-      (leftDerivedUpperStarUnitIso (Profinite.continuousMapRingObj E.1) (f.left ≫ g.left)).hom :=
-  rfl
-
-private lemma ContinuousMapRingObj.leftDerivedUpperStarComp_hom_app_unit_obj (f : X ⟶ Y) (g : Y ⟶ Z) :
-    (leftDerivedUpperStarComp (Profinite.continuousMapRingObj E.1) f.left g.left).hom.app (𝟙_
-        Dᵇc(Z.left)⟦Profinite.continuousMapRingObj E.1⟧).obj =
-      (leftDerivedUpperStarComp (Profinite.continuousMapRingObj E.1) f.left g.left).hom.app (𝟙_ _) :=
+omit [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)] [LocallyOfFiniteType X.hom]
+  [QuasiCompact X.hom] [IsSeparated X.hom] [LocallyOfFiniteType Y.hom] [QuasiCompact Y.hom]
+  [IsSeparated Y.hom] [IsSeparated Z.hom] in
+private lemma ContinuousMapRingObj.leftDerivedUpperStarComp_hom_app_unit_obj (f : X ⟶ Y)
+    (g : Y ⟶ Z) :
+    (leftDerivedUpperStarComp 𝔼 f.left g.left).hom.app (𝟙_ Dᵇc(Z.left)⟦𝔼⟧).obj =
+      (leftDerivedUpperStarComp 𝔼 f.left g.left).hom.app (𝟙_ _) :=
   rfl
 
 /-- The composition isomorphism `L(f ≫ g)^* ≅ Lg^* ⋙ Lf^*` of the derived pullbacks on bounded
 constructible `E`-complexes is compatible with the unit comparisons. -/
-lemma ContinuousMapRingObj.boundedConstructibleUpperStarComp_hom_app_unit (f : X ⟶ Y) (g : Y ⟶ Z) :
-    (boundedConstructibleUpperStarComp (Profinite.continuousMapRingObj E.1) ℓ f g).hom.app (𝟙_ _) ≫
-        (boundedConstructibleUpperStar (Profinite.continuousMapRingObj E.1) ℓ f).map
-          (Functor.Monoidal.εIso
-            (boundedConstructibleUpperStar (Profinite.continuousMapRingObj E.1) ℓ g)).inv ≫
-        (Functor.Monoidal.εIso
-          (boundedConstructibleUpperStar (Profinite.continuousMapRingObj E.1) ℓ f)).inv =
-      (Functor.Monoidal.εIso
-        (boundedConstructibleUpperStar (Profinite.continuousMapRingObj E.1) ℓ (f ≫ g))).inv := by
+lemma ContinuousMapRingObj.boundedConstructibleUpperStarComp_hom_app_unit (f : X ⟶ Y)
+    (g : Y ⟶ Z) :
+    (boundedConstructibleUpperStarComp 𝔼 ℓ f g).hom.app (𝟙_ _) ≫
+        (boundedConstructibleUpperStar 𝔼 ℓ f).map
+          (Functor.Monoidal.εIso (boundedConstructibleUpperStar 𝔼 ℓ g)).inv ≫
+        (Functor.Monoidal.εIso (boundedConstructibleUpperStar 𝔼 ℓ f)).inv =
+      (Functor.Monoidal.εIso (boundedConstructibleUpperStar 𝔼 ℓ (f ≫ g))).inv := by
   ext1
   simp only [ObjectProperty.FullSubcategory.comp_hom, boundedConstructibleUpperStarComp_hom_app_hom,
-    boundedConstructibleUpperStar_map_hom, ContinuousMapRingObj.boundedConstructibleUpperStar_εIso_inv_hom]
-  exact (congrArg (· ≫ _) (ContinuousMapRingObj.leftDerivedUpperStarComp_hom_app_unit_obj ℓ E f g)).trans
-    ((leftDerivedUpperStarComp_hom_app_unit (Profinite.continuousMapRingObj E.1) f.left g.left).trans
-      (ContinuousMapRingObj.leftDerivedUpperStarUnitIso_hom_comp_left ℓ E f g).symm)
+    boundedConstructibleUpperStar_map_hom,
+    ContinuousMapRingObj.boundedConstructibleUpperStar_εIso_inv_hom]
+  exact (congrArg (· ≫ _)
+    (ContinuousMapRingObj.leftDerivedUpperStarComp_hom_app_unit_obj ℓ E f g)).trans
+      ((leftDerivedUpperStarComp_hom_app_unit 𝔼 f.left g.left).trans
+        (leftDerivedUpperStarUnitIso_hom_comp_left' 𝔼 f g).symm)
 
 end UnitComparison
 
@@ -315,7 +324,7 @@ theorem ContinuousMapRingObj.trace_pow_compactFrobenius_unit_eq_natCard [IsAlgCl
 
 /-- The stalk maps of the iterated Weil structures of the constant sheaf `ℚ̄_{ℓ,X}` are
 identities. -/
-theorem graphStalkMap_unit_eq_id {m : ℕ} (hm : 1 ≤ m) (x : RationalPoint X)
+theorem Correspondence.graphStalkMap_unit_eq_id {m : ℕ} (hm : 1 ≤ m) (x : RationalPoint X)
     (hx : x ≫ frobeniusIterate Φ m = x) :
     Correspondence.graphStalkMap (𝟙_ _) (frobeniusIterate Φ m)
       (frobeniusCoefficientIterate (ℓ := ℓ) (Functor.Monoidal.εIso
@@ -355,7 +364,7 @@ theorem trace_pow_compactFrobenius_unit_eq_natCard [IsAlgClosed k]
     _ = ∑ _x : FixedPoint Φ m, 𝟙 (𝟙_ (Dᵇc((point k).left)⟦Profinite.padicAlgClRingObj ℓ⟧)) :=
       Finset.sum_congr rfl fun x _ ↦ trace_eq_id_of_eq_id (Functor.Monoidal.εIso
         (boundedConstructibleUpperStar (Profinite.padicAlgClRingObj ℓ) ℓ x.1)).symm
-        (graphStalkMap_unit_eq_id ℓ hm x.1 x.2)
+        (Correspondence.graphStalkMap_unit_eq_id ℓ hm x.1 x.2)
     _ = Nat.card (FixedPoint Φ m) • 𝟙 _ := by
       simp only [Finset.sum_const, Finset.card_univ, Nat.card_eq_fintype_card]
 

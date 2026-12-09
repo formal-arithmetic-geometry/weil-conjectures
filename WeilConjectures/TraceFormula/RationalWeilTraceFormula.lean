@@ -199,12 +199,6 @@ lemma comp_eq_comp_of_eq_aux {X Y : D} {f : X ⟶ X} {g : X ⟶ Y} {V : Sort*} (
     {v v' : V} (h : f ≫ g = g ≫ F v) (hv : v = v') : f ≫ g = g ≫ F v' :=
   hv ▸ h
 
-/-- Rewriting both sides of an identity `n' • ψ = r'`. -/
-lemma zsmul_eq_of_eq_aux [Preadditive D] {Y Z : D} {ψ : Y ⟶ Z} {n n' : ℤ} {r r' : Y ⟶ Z}
-    (h : n' • ψ = r') (hn : n' = n) (hr : r' = r) : n • ψ = r := by
-  subst hn hr
-  exact h
-
 end Abstract
 
 variable {X : Over (Spec (.of k))} [LocallyOfFiniteType X.hom] [QuasiCompact X.hom]
@@ -233,7 +227,8 @@ section Monoidal
 attribute [local instance] boundedConstructibleBraiding
   ContinuousMapRingObj.boundedConstructibleBraiding
 
-attribute [local instance] boundedConstructibleBraiding ContinuousMapRingObj.boundedConstructibleBraiding
+attribute [local instance] boundedConstructibleBraiding
+  ContinuousMapRingObj.boundedConstructibleBraiding
 
 /-- The extension of scalars `T' = ℚ̄_ℓ ⊗ᴸ_E -` is a braided monoidal functor for the Koszul
 braidings (`constructibleToPadicAlgClLaxBraided`). -/
@@ -242,7 +237,6 @@ noncomputable def constructibleToPadicAlgClBraided (X : Over (Spec (.of k)))
     [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom] :
     (constructibleToPadicAlgCl X.left ℓ E).Braided :=
   { braided := (constructibleToPadicAlgClLaxBraided ℓ E X).braided }
-
 
 end Monoidal
 
@@ -294,8 +288,9 @@ theorem extendScalars_map_graphStalkMap {h : X ⟶ X} (K : Dᵇc(X.left)⟦𝒪�
         (PadicIntegersRingObj.graphStalkMap K h v x hx) ≫
         (boundedConstructibleUpperStarExtendScalarsIso ℓ E x).hom.app K =
       (boundedConstructibleUpperStarExtendScalarsIso ℓ E x).hom.app K ≫
-        ContinuousMapRingObj.graphStalkMap ℓ E ((boundedConstructibleExtendScalars X.left ℓ E).obj K)
-          h ((boundedConstructibleUpperStarExtendScalarsIso ℓ E h).inv.app K ≫
+        ContinuousMapRingObj.graphStalkMap ℓ E
+          ((boundedConstructibleExtendScalars X.left ℓ E).obj K) h
+          ((boundedConstructibleUpperStarExtendScalarsIso ℓ E h).inv.app K ≫
             (boundedConstructibleExtendScalars X.left ℓ E).map v) x hx :=
   map_graphStalkMap_aux (TP := boundedConstructibleExtendScalars (point k).left ℓ E)
     (TX := boundedConstructibleExtendScalars X.left ℓ E)
@@ -332,8 +327,9 @@ theorem pow_pow_smul_frobeniusCoefficientIterate_eq (Φ : X ⟶ X) {K : Dᵇc(X.
   · simp only [extendScalarsUpperStarIterateIso_eq]
 
 /-- **The stalk maps of a rational Frobenius correspondence and of its integral model**: if
-`ℓ^N φ = θ ⊗ E`, then for a point `x` fixed by `Φ_m`, `T' = ℚ̄_ℓ ⊗ᴸ_E -` carries `(ℓ^N)^m φ_{m,x}` to
-the stalk map of `ψ_m` for `ψ = T θ`, `T = ℚ̄_ℓ ⊗ᴸ_{𝒪_E} -`, up to conjugation. -/
+`ℓ^N φ = θ ⊗ E`, then for a point `x` fixed by `Φ_m`, `T' = ℚ̄_ℓ ⊗ᴸ_E -` carries
+`(ℓ^N)^m φ_{m,x}` to the stalk map of `ψ_m` for `ψ = T θ`, `T = ℚ̄_ℓ ⊗ᴸ_{𝒪_E} -`, up to
+conjugation. -/
 theorem constructibleToPadicAlgCl_map_zsmul_graphStalkMap {Φ : X ⟶ X} {K : Dᵇc(X.left)⟦𝔼⟧}
     {K₀ : Dᵇc(X.left)⟦𝒪⟧} (e : (boundedConstructibleExtendScalars X.left ℓ E).obj K₀ ≅ K) {N : ℕ}
     {φ : (boundedConstructibleUpperStar 𝔼 ℓ Φ).obj K ⟶ K}
@@ -369,7 +365,8 @@ theorem constructibleToPadicAlgCl_map_zsmul_graphStalkMap {Φ : X ⟶ X} {K : D�
       (s₀ := PadicIntegersRingObj.graphStalkMap K₀ (frobeniusIterate Φ m)
         (frobeniusCoefficientIterate (ℓ := ℓ) θ m) x hx)
       (w := (boundedConstructibleUpperStarExtendScalarsIso ℓ E (frobeniusIterate Φ m)).inv.app K₀ ≫
-        (boundedConstructibleExtendScalars X.left ℓ E).map (frobeniusCoefficientIterate (ℓ := ℓ) θ m))
+        (boundedConstructibleExtendScalars X.left ℓ E).map
+          (frobeniusCoefficientIterate (ℓ := ℓ) θ m))
       (ψ := frobeniusCoefficientIterate (ℓ := ℓ) φ m) (n := ((ℓ : ℤ) ^ N) ^ m)
       (boundedConstructibleUpperStarComp 𝔼 ℓ x (frobeniusIterate Φ m))
       (congrArg (boundedConstructibleUpperStar 𝔼 ℓ) hx) e
@@ -388,7 +385,6 @@ theorem constructibleToPadicAlgCl_map_zsmul_graphStalkMap {Φ : X ⟶ X} {K : D�
       (integersToPadicAlgCl_map_graphStalkMap ℓ E K₀ (frobeniusCoefficientIterate (ℓ := ℓ) θ m)
         x hx)
       (integersToPadicAlgCl_frobeniusCoefficientIterate ℓ E K₀ θ hm)
-
 
 /-- **The geometric Frobenius of a rational Frobenius correspondence and of its integral
 model**: if `ℓ^N φ = θ ⊗ E`, then `T' = ℚ̄_ℓ ⊗ᴸ_E -` carries `(ℓ^N)^m (RΓ_c(X, φ) ∘ Φ^♯)^m` to the
@@ -427,7 +423,6 @@ theorem constructibleToPadicAlgCl_map_zsmul_pow_compactPullback_app_comp {Φ : X
     (pow_smul_frobeniusCompactOperator_eq ℓ E e hθ 1) (by rw [mul_one])
     (ContinuousMapRingObj.frobeniusCompactOperator_one ℓ E φ)
     (PadicIntegersRingObj.frobeniusCompactOperator_one ℓ E θ)
-
 
 section Point
 
@@ -468,14 +463,6 @@ theorem injective_unitEndRingHom_constructibleToPadicAlgCl [IsSepClosed k] :
   exact eq_zero_of_map_eq_zero_aux G T' ε h hb
     (fun b hb ↦ eq_zero_of_boundedConstructibleIntegersToPadicAlgCl_map_eq_zero ℓ E b hb)
 
-end Point
-
-section TraceFormula
-
-attribute [local instance] boundedConstructibleBraiding
-  ContinuousMapRingObj.boundedConstructibleBraiding
-  PadicIntegersRingObj.boundedConstructibleBraiding
-  boundedConstructibleIntegersToPadicAlgClBraided constructibleToPadicAlgClBraided
 
 /-- **The Grothendieck–Lefschetz trace formula with coefficients in a finite extension `E` of
 `ℚ_ℓ`**: let `Φ` be the model Frobenius of a separated model `X₀` of finite type over a finite
@@ -492,7 +479,8 @@ theorem ContinuousMapRingObj.trace_pow_compactFrobenius_eq_sum [IsAlgClosed k] {
     [LocallyOfFiniteType f₀] {p : X.left ⟶ X₀} {Φ : X ⟶ X} (hΦ : IsModelFrobenius Φ f₀ p)
     [IsProper Φ.left] (K : Dᵇc(X.left)⟦𝔼⟧) (φ : (boundedConstructibleUpperStar 𝔼 ℓ Φ).obj K ≅ K)
     {m : ℕ} (hm : 1 ≤ m) [Fintype (FixedPoint Φ m)]
-    [hA : HasRightDual ((ContinuousMapRingObj.boundedConstructibleLowerShriek ℓ E (toPoint X)).obj K)]
+    [hA : HasRightDual
+      ((ContinuousMapRingObj.boundedConstructibleLowerShriek ℓ E (toPoint X)).obj K)]
     [hK : ∀ x : RationalPoint X, HasRightDual ((boundedConstructibleUpperStar 𝔼 ℓ x).obj K)] :
     trace (End.of ((ContinuousMapRingObj.compactPullback ℓ E Φ).app K ≫
         (ContinuousMapRingObj.boundedConstructibleLowerShriek ℓ E (toPoint X)).map φ.hom) ^
@@ -501,7 +489,6 @@ theorem ContinuousMapRingObj.trace_pow_compactFrobenius_eq_sum [IsAlgClosed k] {
         (frobeniusIterate Φ m) (frobeniusCoefficientIterate (ℓ := ℓ) φ.hom m) x.1 x.2) := by
   have h := exists_integralModel_frobeniusCorrespondence ℓ E Φ K φ.hom
   refine h.elim fun K₀ h ↦ h.elim fun e h ↦ h.elim fun N h ↦ h.elim fun θ hθ ↦ ?_
-  let G := boundedConstructibleExtendScalars (point k).left ℓ E
   let T' := constructibleToPadicAlgCl (point k).left ℓ E
   let ψ' := (boundedConstructibleUpperStarIntegersToPadicAlgClIso ℓ E Φ).inv.app K₀ ≫ (𝐓 X).map θ
   let A := (ContinuousMapRingObj.boundedConstructibleLowerShriek ℓ E (toPoint X)).obj K
@@ -546,10 +533,12 @@ theorem ContinuousMapRingObj.trace_pow_compactFrobenius_eq_sum [IsAlgClosed k] {
     (s := fun x ↦ ContinuousMapRingObj.graphStalkMap ℓ E K (frobeniusIterate Φ m)
       (frobeniusCoefficientIterate (ℓ := ℓ) φ.hom m) x.1 x.2)
     (cx := fun x ↦ Correspondence.graphStalkMap ((𝐓 X).obj K₀) (frobeniusIterate Φ m)
-      (frobeniusCoefficientIterate ψ' m) x.1 x.2) (hQx := fun x ↦ hK x.1) (hTQx := hTx) (hRx := fun x ↦ hRx x.1)
-    (Wx := Wx) (hWx := fun x ↦ constructibleToPadicAlgCl_map_zsmul_graphStalkMap ℓ E e hθ hm x.1 x.2) (h := hF)
+      (frobeniusCoefficientIterate ψ' m) x.1 x.2) (hQx := fun x ↦ hK x.1) (hTQx := hTx)
+    (hRx := fun x ↦ hRx x.1) (Wx := Wx)
+    (hWx := fun x ↦ constructibleToPadicAlgCl_map_zsmul_graphStalkMap ℓ E e hθ hm x.1 x.2)
+    (h := hF)
   exact key
 
-end TraceFormula
+end Point
 
 end AlgebraicGeometry.ProEtale.CondensedRing
