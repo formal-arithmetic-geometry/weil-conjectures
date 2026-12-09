@@ -33,7 +33,6 @@ set_option backward.isDefEq.respectTransparency.types true
 universe u w
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
 noncomputable section
-attribute [local instance_reducible] TopCat.Sheaf
 set_option allowUnsafeReducibility true in
 attribute [local reducible] AlgebraicGeometry.Scheme.Modules
   AlgebraicGeometry.Scheme.Modules.Hom AlgebraicGeometry.Scheme.Modules.instCategory
