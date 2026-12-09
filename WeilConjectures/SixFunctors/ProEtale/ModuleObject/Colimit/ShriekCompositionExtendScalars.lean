@@ -146,7 +146,7 @@ theorem squareCompatible_boundedConstructibleLowerShriekComp_integersToPadicAlgC
   exact H
 
 /-- The comparison for `f^!` along `𝒪_E ⟶ ℚ̄_ℓ` as the mate of the inverse of a two-square. -/
-lemma boundedConstructibleUpperShriekIntegersToPadicAlgCl_eq_mateEquiv :
+lemma boundedConstructibleUpperShriekIntegersToPadicAlgCl_eq_mateEquiv_symm_inv :
     boundedConstructibleUpperShriekIntegersToPadicAlgCl ℓ E f =
       mateEquiv (PadicIntegersRingObj.boundedConstructibleUpperShriekAdjunction ℓ E.1 f)
         (boundedConstructibleUpperShriekAdjunction ℓ f)
@@ -197,10 +197,10 @@ theorem boundedConstructibleUpperShriekComp_integersToPadicAlgCl
   convert h using 3
   · exact congrArg (fun e ↦ e.hom.app K) hU
   · exact congrArg (fun t ↦ t.app _)
-      (boundedConstructibleUpperShriekIntegersToPadicAlgCl_eq_mateEquiv ℓ E f)
+      (boundedConstructibleUpperShriekIntegersToPadicAlgCl_eq_mateEquiv_symm_inv ℓ E f)
   · exact congrArg (fun t ↦ (boundedConstructibleUpperShriek ℓ f).map (t.app K))
-      (boundedConstructibleUpperShriekIntegersToPadicAlgCl_eq_mateEquiv ℓ E g)
-  · exact boundedConstructibleUpperShriekIntegersToPadicAlgCl_eq_mateEquiv ℓ E (f ≫ g)
+      (boundedConstructibleUpperShriekIntegersToPadicAlgCl_eq_mateEquiv_symm_inv ℓ E g)
+  · exact boundedConstructibleUpperShriekIntegersToPadicAlgCl_eq_mateEquiv_symm_inv ℓ E (f ≫ g)
   · exact congrArg Iso.hom hUₜ
 
 end AlgebraicGeometry.ProEtale.CondensedRing
