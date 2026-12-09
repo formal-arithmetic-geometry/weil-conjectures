@@ -26,7 +26,7 @@ adjunctions up to automorphisms of the level `n` twisted pullback.
 
 ## Implementation details
 
-The level `n` adjunctions exist (`nonempty_levelAdjunction_projectiveLine`), and any two
+The level `n` adjunctions exist (`levelAdjunctionProjectiveLine`), and any two
 adjunctions between the same functors differ by an automorphism of the right adjoint
 (`CategoryTheory.Adjunction.rightAdjointUniq`, `CategoryTheory.Adjunction.ofNatIsoRight`). So the
 trace counit only has to be the counit of the given level adjunctions up to such automorphisms.
@@ -80,13 +80,13 @@ theorem exists_traceCounit_levelAutomorphism_projectiveLine (k : Type u) [Field 
     [LocallyOfFiniteType (S ↘ Spec (.of k))] [QuasiCompact (S ↘ Spec (.of k))]
     (hP : IsUnit (l : Γ(ℙ(Option (ULift.{u} (Fin 1)); S), ⊤)))
     (c : Chern l E ℙ(Option (ULift.{u} (Fin 1)); S)) (hc : c.Normalized l E)
-    (t : Twisting l E c) :
+    (t : Twisting l E c)
+    (adj : ∀ n : ℕ, projectiveLineLevelSupport l E S k b n ⊣
+      levelTwistedPullbackCtf l E (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) hP c n) :
     ∃ ε : (boundedBelowTowers l E b q S).ι ⋙
         twistedPullback l E b o q (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) t ⋙
           F l E b o q (projectiveLineCompactification S) ⟶ (boundedBelowTowers l E b q S).ι,
-      ∀ (n : ℕ) (adj : projectiveLineLevelSupport l E S k b n ⊣
-          levelTwistedPullbackCtf l E (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) hP c n),
-        ∃ θ : levelTwistedPullbackCtf l E (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) hP c n ≅
+      ∀ n : ℕ, ∃ θ : levelTwistedPullbackCtf l E (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) hP c n ≅
             levelTwistedPullbackCtf l E (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) hP c n,
         ∀ (K : spDerivedCoefficientTowers l E S (q.abelian S))
           (hK : boundedBelowTowers l E b q S K)
@@ -99,7 +99,7 @@ theorem exists_traceCounit_levelAutomorphism_projectiveLine (k : Type u) [Field 
                 ((twistedPullbackEvaluationIso l E b o q
                   (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) hP t n).hom.app K) ≫
               ((projectiveLineLevelSupport l E S k b n).map (θ.hom.app ⟨_, hKn⟩)).hom ≫
-              (adj.counit.app ⟨_, hKn⟩).hom := by
+              ((adj n).counit.app ⟨_, hKn⟩).hom := by
   sorry
 
 /-- The trace counit `ε : Rq_{*,•} (G K) ⟶ K` of the projective line on bounded below towers:
@@ -129,11 +129,13 @@ theorem exists_traceCounit_projectiveLine (k : Type u) [Field k] [NeZero (l : k)
                 ((twistedPullbackEvaluationIso l E b o q
                   (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) hP t n).hom.app K) ≫
               (adj.counit.app ⟨_, hKn⟩).hom := by
-  obtain ⟨ε, hε⟩ := exists_traceCounit_levelAutomorphism_projectiveLine l E S k b o q hP c hc t
+  obtain ⟨ε, hε⟩ :=
+    exists_traceCounit_levelAutomorphism_projectiveLine l E S k b o q hP c hc t
+      fun n ↦ levelAdjunctionProjectiveLine l E S k b hP c n
   refine ⟨ε, fun n ↦ ?_⟩
-  obtain ⟨adj⟩ := nonempty_levelAdjunction_projectiveLine l E S k b hP c n
-  obtain ⟨θ, hθ⟩ := hε n adj
-  refine ⟨adj.ofNatIsoRight θ.symm, fun K hK hKn ↦ ?_⟩
+  obtain ⟨θ, hθ⟩ := hε n
+  refine ⟨(levelAdjunctionProjectiveLine l E S k b hP c n).ofNatIsoRight θ.symm,
+    fun K hK hKn ↦ ?_⟩
   rw [hθ K hK hKn]
   rfl
 
