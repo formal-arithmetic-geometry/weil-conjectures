@@ -71,6 +71,12 @@ the class of the diagonal of `P ×_S P` are single morphisms of towers.
   (`SpTowerClasses.Diagonal`), base change for the square `P ×_S P ⟶ P`, and their level `n`
   formulas.
 
+None of these tower ingredients exists yet for an arbitrary `(b, o)`: there is no
+`SpTowerClasses.Projective` or `SpTowerClasses.Diagonal` built from `o`, no proof that `b_q` is
+invertible, no projection formula on towers over a general field (`Laws.projection_iso` is
+stated over finite fields), and no level `n` formula comparing these maps with the étale trace
+and diagonal class.
+
 The functors on constructible complexes are built with `ObjectProperty.lift`: level `n` compact
 support preserves them by `spFiniteConstructibleTor_reductionCompactSupport_of_isProper`, and the
 level `n` twisted pullback since the level `n` Tate line is locally free of rank one.
