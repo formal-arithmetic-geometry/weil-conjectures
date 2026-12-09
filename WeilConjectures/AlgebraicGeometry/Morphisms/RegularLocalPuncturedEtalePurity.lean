@@ -39,7 +39,7 @@ private theorem extension_by_dimension (d : ℕ) :
             ∃ e : Y ≅ (r ⁻¹ᵁ U).toScheme, e.hom ≫ r ∣_ U = q := by
   classical
   induction d using Nat.strong_induction_on with
-  | h d ih =>
+  | ind d ih =>
     intro A _ _ hd htwo U hU Y q _ _
     by_cases hd2 : d = 2
     · obtain ⟨F, r, hF, hfinite, hflat, hboundary, e, he⟩ :=
