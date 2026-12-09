@@ -21906,6 +21906,7 @@ public import WeilConjectures.SixFunctors.Etale.Derived.VerdierBidualityField
 public import WeilConjectures.SixFunctors.Etale.Derived.VerdierDualExact
 public import WeilConjectures.SixFunctors.Etale.Derived.VerdierDualWeil
 public import WeilConjectures.SixFunctors.Etale.Derived.VerdierExchange
+public import WeilConjectures.SixFunctors.Etale.Derived.VerdierExchangeOpen
 public import WeilConjectures.SixFunctors.Etale.Derived.VerdierPreservation
 public import WeilConjectures.SixFunctors.Etale.Derived.WeilComplex
 public import WeilConjectures.SixFunctors.Etale.Derived.WeilComplexDual
