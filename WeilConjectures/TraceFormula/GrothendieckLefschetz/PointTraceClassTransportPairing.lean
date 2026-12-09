@@ -6,7 +6,6 @@ Authors: Claude
 module
 
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClassZigzag
-
 import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.KunnethVerdierPairing
 import WeilConjectures.Tactic.ExactByKernel
 
