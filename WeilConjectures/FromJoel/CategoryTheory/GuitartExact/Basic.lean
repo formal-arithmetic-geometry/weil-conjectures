@@ -122,11 +122,7 @@ def StructuredArrowRightwardsProdEquivalence :
 
 end
 
-instance GuitartExact.prod [w.GuitartExact] [w'.GuitartExact] :
-    (w.prod w').GuitartExact := by
-  rw [guitartExact_iff_isConnected_rightwards]
-  rintro Y₂ Y₃ g
-  exact isConnected_of_equivalent (StructuredArrowRightwardsProdEquivalence w w' g).symm
+-- `GuitartExact.prod` is provided by `Mathlib.CategoryTheory.GuitartExact.Prod` since v4.36.0.
 
 end prod
 
