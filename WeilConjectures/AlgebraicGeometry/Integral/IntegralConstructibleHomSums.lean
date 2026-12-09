@@ -102,6 +102,7 @@ private def evaluationHomEquiv (X : Scheme.{u}) {A : Type (u + 1)} [CommRing A]
       (terminalIsTerminal (C := X.ProEt)).op.hom_ext _ _
     rw [h]
     simp
+    rfl
   map_add' f g := rfl
 
 private def evaluationHomIso (X : Scheme.{u}) {A : Type (u + 1)} [CommRing A]
