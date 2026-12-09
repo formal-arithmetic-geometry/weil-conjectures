@@ -38,7 +38,8 @@ from two steps:
   for the graph correspondences `(𝟙, h)` with the pushforward coefficient
   `f_* ψ' : Lh^* Rf_* M ⟶ Rf_* M` (`AlgebraicGeometry.Etale.graphPushforwardCoeff`) and `(𝟙, h')`
   with coefficient `ψ'`
-  (`AlgebraicGeometry.Etale.CohomologicalCorrespondence.kernelClass_graphPushforwardCoeff`);
+  (`AlgebraicGeometry.Etale.CohomologicalCorrespondence.kernelClass_graphPushforwardCoeff`, in
+  `WeilConjectures.TraceFormula.GrothendieckLefschetz.GraphKernelClass`);
 * the *fixed-locus step*: the kernel exchange followed by the tail of the trace morphism of `c` is
   the tail of the trace morphism of `c'`, transported along `g`, followed by the trace of `φ`
   (`AlgebraicGeometry.Etale.CohomologicalCorrespondence.kernelExchange_comp_traceMapTail`). It
@@ -81,15 +82,6 @@ out on instantiating the generic lemmas at the fixed squares.
 The trace cube is reduced to lower shrieks by an abstract lemma over arbitrary functors and
 isomorphisms `σ : S ≅ P` (`traceCube_aux`), instantiated with `Rp_! ≅ Rp_*`: unfolding the
 composition law of a square of direct images directly makes the kernel time out.
-
-The kernel step for graph correspondences is not yet proved. The intended proof: by the Künneth
-formula for `f × f` and the exchange `𝔻 Rf_* ≅ Rf_* 𝔻`, the map `Rc_! Λ ⟶ K' ⊠ 𝔻 K'` adjoint to
-the kernel class of `f_* ψ'` is the pushforward of the one of `ψ'` (both are computed by the
-projection formulas for `c₁ = 𝟙` and `c₁' = 𝟙`), and the evaluation `e_{K'}` is the pushforward
-of `e_M` followed by the trace of `f`, as the exchange `𝔻 Rf_* ≅ Rf_* 𝔻` is defined by the trace
-of `f`. Both kernel classes pass through the Künneth–Verdier isomorphism
-`AlgebraicGeometry.Etale.kunnethVerdierIso`, so the first identity needs its compatibility with
-the direct image along `f × f`, which the library does not have yet.
 
 -/
 
@@ -891,55 +883,6 @@ theorem traceClass_eq_pushforward_of_kernelClass [HasInvertibleExponent Λ (Spec
     (mate_comp_traceMap_of_kernelClass c c' g hf wc φ wι wd hK hM hKS)
 
 end Pushforward
-
-/-! ### The kernel step for graph correspondences -/
-
-section Graph
-
-variable {X T : Scheme.{u}} {a : X ⟶ Spec (.of Ω)} {aT : T ⟶ Spec (.of Ω)} {f : T ⟶ X}
-  {h : X ⟶ X} {h' : T ⟶ T} [IsSeparated a] [LocallyOfFiniteType a] [QuasiCompact a]
-  [IsSeparated aT] [LocallyOfFiniteType aT] [QuasiCompact aT] [IsProper f]
-  [HasInvertibleExponent Λ (Spec (.of Ω))]
-  {M : DerivedCategory (Sheaf T.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
-  (hf : f ≫ a = aT) (hh : h ≫ a = a) (hh' : h' ≫ aT = aT) (w : h' ≫ f = f ≫ h)
-  (ψ' : (L((h')^*[ModuleCat.{u + 1} Λ])).obj M ⟶ M)
-  (hM : constructibleFiniteTor (ModuleCat.{u + 1} Λ) T M)
-  (hfM : constructibleFiniteTor (ModuleCat.{u + 1} Λ) X ((R((f)_*[ModuleCat.{u + 1} Λ])).obj M))
-
-/-- The graph correspondence `(𝟙, h)` with the pushforward coefficient `f_* ψ'`. -/
-local notation "𝔠" => graphOfLeftDerived h hh (graphPushforwardCoeff w ψ')
-
-/-- The graph correspondence `(𝟙, h')` with the coefficient `ψ'`. -/
-local notation "𝔠'" => graphOfLeftDerived h' hh' ψ'
-
-/-- The scheme `X` of the correspondence `(𝟙, h)`. -/
-local notation "𝒳" => CohomologicalCorrespondence.C
-  (graphOfLeftDerived h hh (graphPushforwardCoeff w ψ'))
-
-/-- The scheme `T` of the correspondence `(𝟙, h')`. -/
-local notation "𝒯" => CohomologicalCorrespondence.C (graphOfLeftDerived h' hh' ψ')
-
-/-- **The kernel step of the proper pushforward of trace classes, for graph correspondences**:
-for `f : T ⟶ X` proper over `Ω`, `h' ≫ f = f ≫ h` and `ψ' : Lh'^* M ⟶ M`, the kernel class
-`Λ_X ⟶ Rs^! (K' ⊠ 𝔻 K') ⟶ Rs^! RΔ_* ω_X` of the pushforward coefficient `f_* ψ'` on `K' = Rf_* M`
-along the support `s = (𝟙, h)` is the transport along `f` of the kernel class of `ψ'`, followed by
-the kernel exchange of the square `f ≫ s = s' ≫ (f × f)`:
-```
-Λ_X ⟶ Rf_* Λ_T ⟶ Rf_* Rs'^! RΔ_{T*} ω_T --E--> Rs^! R(f × f)_* RΔ_{T*} ω_T
-  ≅ Rs^! RΔ_{X*} Rf_* ω_T --Rs^! RΔ_{X*} τ_f--> Rs^! RΔ_{X*} ω_X.
-```
--/
-theorem kernelClass_graphPushforwardCoeff :
-    (𝔠).kernelClass hfM =
-      (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (Z := 𝒯) (Y := 𝒳) f).unit.app
-          (𝟙_ _) ≫
-        (R(lowerStar (ModuleCat.{u + 1} Λ) (Z := 𝒯) (Y := 𝒳) f)).map
-          ((leftDerivedUpperStarUnitIso (ModuleCat.{u + 1} Λ) (Z := 𝒯) (Y := 𝒳) f).hom ≫
-            (𝔠').kernelClass hM) ≫
-        (𝔠).kernelExchange 𝔠' f hf (support_graph_comp_prodMap hf hh hh' w _ _) := by
-  sorry
-
-end Graph
 
 end CohomologicalCorrespondence
 
