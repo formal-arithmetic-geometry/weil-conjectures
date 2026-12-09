@@ -124,4 +124,46 @@ theorem exists_towerLimit_rightAdjoint_sfCompactSupport :
     exists_towerLimit_rightAdjoint_sfCompactSupport_uniq l E D hl f c
   exact ⟨s, a, H, ⟨adj⟩, h⟩
 
+/-- The tower data `(f^!_•, Rf_{!,•} ⊣ f^!_•)` on normalized constructible towers from which the
+integral right adjoint `towerLimitRightAdjoint` is built. -/
+def towerLimitSystems : Systems l E c :=
+  (exists_towerLimit_rightAdjoint_sfCompactSupport_uniq l E D hl f c).choose
+
+/-- **The integral right adjoint built from towers**: the functor
+`H_{f,𝒪_E}(K) = R lim_n f^!_• (red_Y K)` on `Dᵇc(-, 𝒪_E)`, right adjoint to `Rf_{!,𝒪_E}`
+(`towerLimitAdjunction`). -/
+def towerLimitRightAdjoint :
+    sfIntegralConstructibleCategory l E Y ⥤ sfIntegralConstructibleCategory l E X :=
+  (exists_towerLimit_rightAdjoint_sfCompactSupport_uniq l E D hl f c).choose_spec.choose_spec.choose
+
+/-- The adjunction `Rf_{!,𝒪_E} ⊣ H_{f,𝒪_E}` obtained from the adjunction on towers. -/
+def towerLimitAdjunction :
+    sfCompactSupportFiniteIntegralFunctor l D.k
+      (PurCompactSupport.coefficientPrimeUnit l D hl) c E ⊣
+        towerLimitRightAdjoint l E D hl f c :=
+  (exists_towerLimit_rightAdjoint_sfCompactSupport_uniq l E D hl f
+    c).choose_spec.choose_spec.choose_spec.choose
+
+/-- The integral right adjoint is computed from towers:
+`H_{f,𝒪_E}(K) ≅ R lim_n f^!_• (red_Y K)`. -/
+theorem nonempty_towerLimitRightAdjoint_iso :
+    Nonempty (towerLimitRightAdjoint l E D hl f c ⋙ (sfIntegralConstructible l E X).ι ≅
+      (sfIntegralConstructible l E Y).ι ⋙ (calculus l E Y).reduction ⋙
+        (towerLimitSystems l E D hl f c).exceptional l E c ⋙ coefficientSequenceLimit l E X) :=
+  (exists_towerLimit_rightAdjoint_sfCompactSupport_uniq l E D hl f
+    c).choose_spec.choose_spec.choose_spec.choose_spec.1
+
+/-- **Uniqueness of the integral right adjoint**: for every right adjoint `G` of `Rf_{!,𝒪_E}`,
+for instance the exceptional inverse image `f^!_{𝒪_E}`, there is a unique isomorphism
+`H_{f,𝒪_E} ≅ G` compatible with the counits. -/
+theorem existsUnique_towerLimitRightAdjoint_iso
+    (G : sfIntegralConstructibleCategory l E Y ⥤ sfIntegralConstructibleCategory l E X)
+    (adj : sfCompactSupportFiniteIntegralFunctor l D.k
+      (PurCompactSupport.coefficientPrimeUnit l D hl) c E ⊣ G) :
+    ∃! e : towerLimitRightAdjoint l E D hl f c ≅ G, ∀ N,
+      (sfCompactSupportFiniteIntegralFunctor l D.k
+        (PurCompactSupport.coefficientPrimeUnit l D hl) c E).map (e.hom.app N) ≫
+          adj.counit.app N = (towerLimitAdjunction l E D hl f c).counit.app N :=
+  (towerLimitAdjunction l E D hl f c).existsUnique_iso_comp_counit adj
+
 end AlgebraicGeometry.ProEtale
