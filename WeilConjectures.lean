@@ -23144,6 +23144,7 @@ public import WeilConjectures.SixFunctors.ProEtale.AlgClosedFieldSiteColimits
 public import WeilConjectures.SixFunctors.ProEtale.AmbientCounterexample
 public import WeilConjectures.SixFunctors.ProEtale.AmbientCounterexampleCoproducts
 public import WeilConjectures.SixFunctors.ProEtale.BaseChange.AdicBaseChangeTower
+public import WeilConjectures.SixFunctors.ProEtale.BaseChange.AdicProperBaseChange
 public import WeilConjectures.SixFunctors.ProEtale.BaseChange.AdicSmoothBaseChange
 public import WeilConjectures.SixFunctors.ProEtale.BaseChange.AffineLineUnit
 public import WeilConjectures.SixFunctors.ProEtale.BaseChange.ClosedLocalization
@@ -23254,6 +23255,7 @@ public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.Com
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ComparisonUpperStarSectionCoherence
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.CompletedExchange
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.CompletedExchangeComparison
+public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.CompletedExchangeSquare
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.Constructible
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ConstructibleFiniteTorStability
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ConstructibleFiniteTorTensorHom
@@ -23358,6 +23360,7 @@ public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.Pro
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ProperBaseChangeUnboundedGeneral
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ProperFiniteness
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ProperGeometricFibre
+public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ProperGeometricFibreTorsion
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ProperLowerStarFiniteTor
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.ProperLowerStarLocalizing
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.RefinementComparison
@@ -26100,6 +26103,7 @@ public import WeilConjectures.TraceFormula.IntegralReductionIterate
 public import WeilConjectures.TraceFormula.IntegralReductionLowerShriek
 public import WeilConjectures.TraceFormula.IntegralTraceFormula
 public import WeilConjectures.TraceFormula.IntegralTraceFormulaReduction
+public import WeilConjectures.TraceFormula.IntegralWeilTraceFormula
 public import WeilConjectures.TraceFormula.InvariantClosedPiece
 public import WeilConjectures.TraceFormula.InvariantOpenPiece
 public import WeilConjectures.TraceFormula.InvariantPieceAdditivity
@@ -26160,6 +26164,7 @@ public import WeilConjectures.TraceFormula.PieceAdditivity
 public import WeilConjectures.TraceFormula.PieceVanishing
 public import WeilConjectures.TraceFormula.PointComplement
 public import WeilConjectures.TraceFormula.PointConstantModule
+public import WeilConjectures.TraceFormula.PointCountCoefficients
 public import WeilConjectures.TraceFormula.PointDualizable
 public import WeilConjectures.TraceFormula.PointFiberFunctor
 public import WeilConjectures.TraceFormula.PointFiberFunctorIntegral
@@ -26206,6 +26211,7 @@ public import WeilConjectures.TraceFormula.QuotientTensor.QuotientTensorInsertio
 public import WeilConjectures.TraceFormula.RationalCompactPullback
 public import WeilConjectures.TraceFormula.RationalModel
 public import WeilConjectures.TraceFormula.RationalModelOperator
+public import WeilConjectures.TraceFormula.RationalWeilTraceFormula
 public import WeilConjectures.TraceFormula.RelativeFrobenius
 public import WeilConjectures.TraceFormula.RelativeFrobeniusComparison
 public import WeilConjectures.TraceFormula.RelativeFrobeniusIterate
