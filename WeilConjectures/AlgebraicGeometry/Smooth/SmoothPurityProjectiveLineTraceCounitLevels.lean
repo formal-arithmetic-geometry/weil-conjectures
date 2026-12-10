@@ -37,8 +37,6 @@ The level functors carry different, definitionally equal, structures; as in
 @[expose] public noncomputable section
 
 set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency.types false
-set_option synthInstance.maxSize 4096
 universe u
 open CategoryTheory
 namespace AlgebraicGeometry.ProEtale.SpTowerCalculus

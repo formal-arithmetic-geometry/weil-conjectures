@@ -38,9 +38,6 @@ nonzero maps from the first summand to `O`. Hence every map `t : (Rq_*(O(1)[2]))
 @[expose] public noncomputable section
 
 set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-set_option synthInstance.maxSize 4096
 
 universe u
 
@@ -73,7 +70,8 @@ def Model.twistedUnitInclusion (p : Model l E b S X f cS cP tS tP) :
 def Model.twistedUnitProjection (p : Model l E b S X f cS cP tS tP) [IsIso (p.bq l E)] :
     (SpTowerShriek.push l E b p.geometry).obj ((line l E cP)⟦(2 : ℤ)⟧) ⟶
       ((tS.T l E).obj (unit S (Arings l E S)))⟦(2 : ℤ)⟧ :=
-  (p.twistedPush l E).inv ≫ ((tS.T l E).map (inv (p.bq l E) ≫ biprod.fst))⟦(2 : ℤ)⟧'
+  (p.twistedPush l E).inv ≫
+    (shiftFunctor (D S (Arings l E S)) (2 : ℤ)).map ((tS.T l E).map (inv (p.bq l E) ≫ biprod.fst))
 
 /-- The section `O ⟶ Rq_*(O(1)[2])` of the trace of a model: the inclusion of the twisted
 second summand. -/
@@ -122,6 +120,15 @@ private lemma splitting_id_eq_add [Preadditive D'] [Φ.Additive] :
   simp only [Category.assoc, Iso.hom_inv_id_assoc, ← Φ.map_comp_assoc, ← Preadditive.comp_add,
     ← Preadditive.add_comp, ← Φ.map_add, h, Φ.map_id, Category.id_comp, Iso.inv_hom_id]
 
+/-- If `𝟙 Y = π ≫ ι + t ≫ s` and `H.map ι ≫ g = 0` for an additive functor `H`, then `g` factors
+as `H.map t ≫ H.map s ≫ g`. -/
+private lemma eq_map_comp_of_id_eq_add {C' : Type*} [Category C'] [Preadditive C']
+    (H : C ⥤ C') [H.Additive] {Y₁ Y₂ : C} {π : Y ⟶ Y₁} {ι : Y₁ ⟶ Y} {t : Y ⟶ Y₂} {s : Y₂ ⟶ Y}
+    (h : 𝟙 Y = π ≫ ι + t ≫ s) {W' : C'} (g : H.obj Y ⟶ W') (hg : H.map ι ≫ g = 0) :
+    g = H.map t ≫ H.map s ≫ g := by
+  conv_lhs => rw [← Category.id_comp g, ← H.map_id, h]
+  simp [hg]
+
 end Splitting
 
 /-- The section of the trace of a model is a section. -/
@@ -155,9 +162,8 @@ theorem Model.eq_map_trace_comp (p : Model l E b S X f cS cP tS tP) [IsIso (p.bq
     {C : Type*} [Category C] [Preadditive C] (H : D S (Arings l E S) ⥤ C) [H.Additive] {W : C}
     (g : H.obj ((SpTowerShriek.push l E b p.geometry).obj ((line l E cP)⟦(2 : ℤ)⟧)) ⟶ W)
     (hg : H.map (p.twistedUnitInclusion l E) ≫ g = 0) :
-    g = H.map (p.trace l E) ≫ H.map (p.traceSection l E) ≫ g := by
-  conv_lhs => rw [← Category.id_comp g, ← H.map_id, p.id_eq_add l E]
-  simp [hg]
+    g = H.map (p.trace l E) ≫ H.map (p.traceSection l E) ≫ g :=
+  eq_map_comp_of_id_eq_add H (p.id_eq_add l E) g hg
 
 /-- At every finite level there are no nonzero maps from the twisted unit summand `O(1)[2]`,
 which sits in degree `-2`, to the unit `O`, which sits in degree `0`. -/
@@ -182,7 +188,7 @@ theorem Model.ev_map_twistedUnitInclusion_comp (p : Model l E b S X f cS cP tS t
       (SpTowerShriek.ev l E S n).isZero_homologyFunctor_mapDerivedCategory_obj
         ((DerivedCategory.isLE_iff _ (-2)).1 hT2 i hi)
   have hge : ((SpTowerShriek.Ev l E S n).obj (unit S (Arings l E S))).IsGE 0 :=
-    (SpTowerShriek.ev l E S n).isGE_mapDerivedCategory_obj _ 0
+    @Functor.isGE_mapDerivedCategory_obj _ _ _ _ _ _ _ _ (SpTowerShriek.ev l E S n) _ _ _ _ _ hu'
   exact DerivedCategory.TStructure.t.zero_of_isLE_of_isGE _ (-2) 0 (by decide) hle hge
 
 /-- **Every finite trace factors through the model trace.** At every finite level `n`, every map
@@ -195,6 +201,9 @@ theorem Model.eq_ev_map_trace_comp (p : Model l E b S X f cS cP tS tP) [IsIso (p
       (SpTowerShriek.Ev l E S n).obj (unit S (Arings l E S))) :
     g = (SpTowerShriek.Ev l E S n).map (p.trace l E) ≫
       (SpTowerShriek.Ev l E S n).map (p.traceSection l E) ≫ g :=
+  letI : @Functor.Additive (D S (Arings l E S)) _ inferInstance _ inferInstance _
+      (SpTowerShriek.Ev l E S n) :=
+    ⟨(SpTowerShriek.Ev l E S n).map_add⟩
   p.eq_map_trace_comp l E _ g (p.ev_map_twistedUnitInclusion_comp l E n g)
 
 /-- `Model.eq_ev_map_trace_comp` for the trace read on an object equal to `Rq_*(O(1)[2])`, as for
@@ -207,6 +216,7 @@ theorem Model.eq_ev_map_eqToHom_trace_comp (p : Model l E b S X f cS cP tS tP)
     g = (SpTowerShriek.Ev l E S n).map (eqToHom h ≫ p.trace l E) ≫
       (SpTowerShriek.Ev l E S n).map (p.traceSection l E ≫ eqToHom h.symm) ≫ g := by
   subst h
-  simpa using p.eq_ev_map_trace_comp l E n g
+  erw [eqToHom_refl, Category.id_comp, Category.comp_id]
+  exact p.eq_ev_map_trace_comp l E n g
 
 end AlgebraicGeometry.ProEtale.DiagonalTrace

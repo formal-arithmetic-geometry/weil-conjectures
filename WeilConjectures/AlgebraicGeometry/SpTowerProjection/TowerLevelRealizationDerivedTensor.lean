@@ -26,7 +26,6 @@ realization representatives (complexes whose realization is K-flat with flat ter
 public noncomputable section
 
 set_option autoImplicit false
-set_option synthInstance.maxSize 4096
 
 universe u
 

@@ -232,7 +232,6 @@ theorem isIso_projectiveLineProjection (k : Type u) [Field k] [NeZero (l : k)]
           (K.property n))
   exact @NatIso.isIso_of_isIso_app _ _ _ _ _ _ _ this
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The trace counit of the projective line at a tower `K` is the realization of
 `Rq_*(h) ≫ π⁻¹ ≫ (Tr ⊗ 1) ≫ lu` for an isomorphism `h`, followed by the inverse unit of the
 realization. -/
@@ -279,7 +278,6 @@ theorem exists_projectiveLineTraceCounit_app_eq (b : SpTowerShriek.Base l E)
     · exact Functor.map_isIso _ _
     · exact NatIso.isIso_app_of_isIso _ _
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Level formula for the trace counit of the projective line.** At level `n`, the trace counit
 is `Rq_*(a) ≫ π⁻¹ ≫ (t_n ⊗ 1) ≫ β`, where `π` is the level projection map, `t_n` is level `n` of
 the trace `τ`, and `a` and `β` are isomorphisms. -/
@@ -337,7 +335,6 @@ theorem exists_levelFormula_projectiveLineTraceCounit (b : SpTowerShriek.Base l 
     | refine @Functor.map_isIso _ _ _ _ _ _ _ _ ?_
     | refine NatIso.isIso_app_of_isIso _ _
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Every level `n` trace of the projective line factors through level `n` of the trace of a
 projective-line model. -/
 theorem exists_levelTrace_eq_comp (b : SpTowerShriek.Base l E)
@@ -379,7 +376,6 @@ theorem exists_levelTrace_eq_comp (b : SpTowerShriek.Base l E)
   rw [← Functor.map_comp, Iso.hom_inv_id_app, CategoryTheory.Functor.map_id,
     CategoryTheory.Functor.map_id, Category.id_comp, Iso.inv_hom_id_app_assoc]
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Reduction of `bijective_projectiveLineTraceCounit` to a reference level trace. -/
 theorem bijective_projectiveLineTraceCounit_of_reference (k : Type u) [Field k] [NeZero (l : k)]
     (b : SpTowerShriek.Base l E) (o : SpTowerShriek.Operations l E b) (q : Coordinates l E b)

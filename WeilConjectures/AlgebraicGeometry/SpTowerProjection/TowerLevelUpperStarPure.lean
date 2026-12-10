@@ -93,8 +93,14 @@ lemma μ_app_comp_unit_app_tensor_comp_δ_app (P Q : Sheaf (ProEt.topology Y) A)
         rfl
 
 
-set_option maxHeartbeats 1000000 in
--- unfolding the tensor product of linear maps on pure tensors is slow
+/-- A commuting square `a ≫ b ≫ c = (f ⊗ₘ g) ≫ d` of modules, evaluated on a pure tensor. -/
+lemma _root_.ModuleCat.MonoidalCategory.comp_apply_tmul_of_comp_eq {R : Type*} [CommRing R]
+    {M N M' N' T U W : ModuleCat R} {a : M ⊗ N ⟶ T} {b : T ⟶ U} {c : U ⟶ W}
+    {f : M ⟶ M'} {g : N ⟶ N'} {d : M' ⊗ N' ⟶ W} (h : a ≫ b ≫ c = (f ⊗ₘ g) ≫ d)
+    (x : M) (y : N) : c (b (a (x ⊗ₜ y))) = d (f x ⊗ₜ g y) := by
+  rw [← ModuleCat.MonoidalCategory.tensorHom_tmul, ← ConcreteCategory.comp_apply,
+    ← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply, h]
+
 /-- **The tensor comparison of the pullback on pure tensors.** For sheaves of modules, the
 comparison `δ : g^*(P ⊗ Q) ⟶ g^*P ⊗ g^*Q` sends the image of a pure tensor `x ⊗ y` under the
 unit of `g^* ⊣ g_*` to the pure tensor of the images of `x` and `y`. -/
@@ -111,14 +117,7 @@ lemma upperStar_δ_unit_tmul (R : Type u) [CommRing R]
         (op ((proEtaleBaseChange g).obj V))
       (((upperStarLowerStarAdjunction _ g).unit.app P).hom.app (op V) x ⊗ₜ
         ((upperStarLowerStarAdjunction _ g).unit.app Q).hom.app (op V) y) := by
-  have h := ConcreteCategory.congr_hom
-    (μ_app_comp_unit_app_tensor_comp_δ_app (ModuleCat.{u + 1} (ULift.{u + 1} R)) g P Q V)
-    (x ⊗ₜ y)
-  refine h.trans ?_
-  exact congrArg ((μ (sheafToPresheaf (ProEt.topology Z) _) ((g)^*[_].obj P) ((g)^*[_].obj Q)).app
-    (op ((proEtaleBaseChange g).obj V)))
-    (ModuleCat.MonoidalCategory.tensorHom_tmul
-      (((upperStarLowerStarAdjunction _ g).unit.app P).hom.app (op V))
-      (((upperStarLowerStarAdjunction _ g).unit.app Q).hom.app (op V)) x y)
+  exact ModuleCat.MonoidalCategory.comp_apply_tmul_of_comp_eq
+    (μ_app_comp_unit_app_tensor_comp_δ_app (ModuleCat.{u + 1} (ULift.{u + 1} R)) g P Q V) x y
 
 end AlgebraicGeometry.ProEtale

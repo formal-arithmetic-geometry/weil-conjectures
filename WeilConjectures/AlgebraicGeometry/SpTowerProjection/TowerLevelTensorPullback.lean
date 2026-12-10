@@ -23,7 +23,6 @@ pullback of the generic geometric calculus underlying `g`.
 @[expose] public noncomputable section
 
 set_option autoImplicit false
-set_option synthInstance.maxSize 4096
 
 universe u
 

@@ -38,8 +38,6 @@ ordinary tensor comparisons.
 @[expose] public noncomputable section
 
 set_option autoImplicit false
-set_option synthInstance.maxSize 4096
-set_option backward.defeqAttrib.useBackward true
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
