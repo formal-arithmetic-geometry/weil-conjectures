@@ -44,6 +44,25 @@ private theorem positive_line_eq
   exact congrArg (fun s ↦ s.line f hY)
     (ordinaryFiniteTwistTransport_unique A N hA t (positive_transport A N hN hA))
 
+/-- The two single-degree pullback comparisons agree, checked for a general coefficient category
+so that the kernel does not unfold the derived categories of modules. -/
+private theorem generic_singlePullbackIso_hom_app
+    (B : Type uB) [Category.{u + 1} B] [Abelian B]
+    [IsGrothendieckAbelian.{u + 1} B] [MonoidalCategory B] [MonoidalPreadditive B]
+    [SymmetricCategory B] [MonoidalClosed B] [Abelian.HasFunctorialFlatResolution B]
+    {X Y : Scheme.{u}} (f : X ⟶ Y) (L : Sheaf Y.smallEtaleTopology B) :
+    (leftDerivedUpperStarIsoMapDerivedCategory B f).hom.app
+        ((DerivedCategory.singleFunctor _ 0).obj L) ≫
+      ((upperStar B f).mapDerivedCategorySingleFunctor 0).hom.app L =
+    (singleFunctorCompLeftDerivedUpperStarIso B f).hom.app L := rfl
+
+/-- The cached single-degree comparison for modules is the canonical one. -/
+private theorem singlePullbackIso_hom_app (A : Type (u + 1)) [CommRing A]
+    {X Y : Scheme.{u}} (f : X ⟶ Y) (L : Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} A)) :
+    (ordinaryFiniteSinglePullbackIso A f).hom.app L =
+    (singleFunctorCompLeftDerivedUpperStarIso (ModuleCat.{u + 1} A) f).hom.app L :=
+  generic_singlePullbackIso_hom_app (ModuleCat.{u + 1} A) f L
+
 private theorem shifted_positive_eq
     (A : Type (u + 1)) [CommRing A] (N : ℕ) (hN : 0 < N) (hA : (N : A) = 0)
     (t : OrdinaryFiniteTwistTransport A N hA)
@@ -54,6 +73,10 @@ private theorem shifted_positive_eq
   rw [positive_line_eq A N hN hA t f hY]
   unfold p1DecompositionTwistPullback
   rw [p1DecompositionShiftedComparison]
+  ext1
+  unfold shiftedSinglePullbackIsoWith
+  dsimp only [Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom]
+  rw [singlePullbackIso_hom_app]
   rfl
 
 private theorem iso_hom_eq

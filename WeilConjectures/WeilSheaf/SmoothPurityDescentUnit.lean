@@ -29,6 +29,8 @@ namespace AlgebraicGeometry.ProEtale
 
 variable {l : ℕ} [Fact l.Prime]
 
+-- The constant sheaf lemmas below use Mathlib's instance `IsGrothendieckAbelian (ModuleCat _)`.
+attribute [local instance 0] ModuleCat.isGrothendieckAbelian_of_commRing in
 /-- Unit pullback is compatible with the descent isomorphism of an automorphism
 over the base. -/
 lemma adicUpperStarUnitIso_descent {X Y : Scheme.{u}}
@@ -103,7 +105,9 @@ noncomputable def geometricFiberPullbackUnitIso :
       exact adicUpperStarUnitIso_descent_inv
         (X ↘ Spec (CommRingCat.of k₀)).geometricFiberProj
         (X ↘ Spec (CommRingCat.of k₀)).geometricGaloisFrobenius.asIso
-        (Scheme.Hom.geometricGaloisFrobenius_hom_comp_geometricFiberProj _))
+        -- The proof of `Fr ≫ p = p` is left to unification: it must be the one stored in
+        -- `geometricFiberPullbackFrobeniusIso`, otherwise the kernel unfolds the pullbacks.
+        _)
 
 /-- The native constant sheaf, in condensed coordinates, is descent of the unit. -/
 noncomputable def toCondensedAdicConstantDescentIso :
