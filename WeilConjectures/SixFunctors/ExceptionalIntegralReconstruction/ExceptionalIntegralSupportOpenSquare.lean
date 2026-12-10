@@ -58,6 +58,205 @@ namespace OpenSquare
 attribute [local irreducible] integralExceptionalProRealization integralExceptionalEtaleRealization
   ProEtale.openImmersionLowerShriek ProEtale.comparisonUpperStar
 
+section LevelOpenNotation
+
+/-! The components of `levelOpenComparison_realization_Q` are spelled through local notations
+rather than proof-local `let`s: the kernel compares a `let` variable with its value only after
+unfolding the derived functors around it. Each equation used by `derived_chase` is its own
+declaration, so that its comparisons are checked on their own. -/
+
+set_option hygiene false in
+local notation "MA" =>
+  ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))
+set_option hygiene false in
+local notation "ρeX" => integralExceptionalEtaleRealization l E X n
+set_option hygiene false in
+local notation "ρeZ" => integralExceptionalEtaleRealization l E c.Z n
+set_option hygiene false in
+local notation "ρpX" => integralExceptionalProRealization l E X n
+set_option hygiene false in
+local notation "ρpZ" => integralExceptionalProRealization l E c.Z n
+set_option hygiene false in
+local notation "Ie" => Etale.openImmersionLowerShriek MA c.i
+set_option hygiene false in
+local notation "Ip" => ProEtale.openImmersionLowerShriek MA c.i
+set_option hygiene false in
+local notation "νX" => ProEtale.comparisonUpperStar MA X
+set_option hygiene false in
+local notation "νZ" => ProEtale.comparisonUpperStar MA c.Z
+set_option hygiene false in
+local notation "je" => s.ordinary.val.levelOpen n
+set_option hygiene false in
+local notation "CX" => (s.siteX.ordinary.lift n).modules
+set_option hygiene false in
+local notation "CZ" => (s.siteZ.ordinary.lift n).modules
+set_option hygiene false in
+local notation "jp" => s.properOpen.val.levelOpen n
+set_option hygiene false in
+local notation "sX" => integralExceptionalSiteInverse l E X s.ordinary.PX
+    (Systems.siteRealization l E X s.ordinary.PX s.siteX) n
+set_option hygiene false in
+local notation "sXD" => integralExceptionalSiteDerivedInverse l E X s.ordinary.PX
+    (Systems.siteRealization l E X s.ordinary.PX s.siteX) n
+set_option hygiene false in
+local notation "sZD" => integralExceptionalSiteDerivedInverse l E c.Z s.ordinary.PZ
+    (Systems.siteRealization l E c.Z s.ordinary.PZ s.siteZ) n
+set_option hygiene false in
+local notation "oe" => integralExceptionalEtaleOpen l E f c s.ordinary n
+set_option hygiene false in
+local notation "oeD" => integralExceptionalEtaleDerivedOpen l E f c s.ordinary n
+set_option hygiene false in
+local notation "PLO" => integralExceptionalProLevelOpen l E c s.properOpen n
+set_option hygiene false in
+local notation "ξ" => ProEtale.openImmersionLowerShriekComparisonUpperStarIso MA c.i
+set_option hygiene false in
+local notation "τ" => (mateEquiv (s.ordinary.val.levelOpenAdjunction n)
+    (s.properOpen.val.levelOpenAdjunction n)).symm
+    (.mk _ _ _ _ (s.comparison.openSquare.level n).inv)
+set_option hygiene false in
+local notation "fje" => s.ordinary.val.levelOpenFactors n
+set_option hygiene false in
+local notation "fjp" => s.properOpen.val.levelOpenFactors n
+set_option hygiene false in
+local notation "fCX" => (s.siteX.image.level n).inverseFactors
+set_option hygiene false in
+local notation "fCZ" => (s.siteZ.image.level n).inverseFactors
+set_option hygiene false in
+local notation "QX" => DerivedCategory.Q (C := strictEtaleLevel X (integralExceptionalIntegers l E)
+    (integralExceptionalUniformizer l E) n)
+set_option hygiene false in
+local notation "K'" => ((ρeX).mapHomologicalComplex (.up ℤ)).obj P
+set_option hygiene false in
+local notation "JX" => ((CX).mapHomologicalComplex (.up ℤ)).obj P
+set_option hygiene false in
+local notation "J'" => ((je).mapHomologicalComplex (.up ℤ)).obj P
+
+private theorem levelOpenComparison_realization_Q_h3 (s : Systems l E c) (n : ℕ)
+    (P : CochainComplex (strictEtaleLevel X (integralExceptionalIntegers l E)
+      (integralExceptionalUniformizer l E) n) ℤ) :
+    (Ip).mapDerivedCategory.map ((sXD).hom.app ((QX).obj P)) ≫
+      (Ip).mapDerivedCategory.map
+        ((νX).mapDerivedCategory.map ((ρeX).mapDerivedCategoryFactors.hom.app P)) ≫
+      (Ip).mapDerivedCategory.map ((νX).mapDerivedCategoryFactors.hom.app K') =
+      (Ip).mapDerivedCategory.map ((ρpX).mapDerivedCategory.map ((fCX).hom.app P)) ≫
+      (Ip).mapDerivedCategory.map ((ρpX).mapDerivedCategoryFactors.hom.app JX) ≫
+      (Ip).mapDerivedCategory.map (DerivedCategory.Q.map
+        ((NatTrans.mapHomologicalComplex (sX).hom (.up ℤ)).app P)) := by
+  have h := (integralExceptionalSiteDerivedInverse_existsUnique l E X s.ordinary.PX
+    (Systems.siteRealization l E X s.ordinary.PX s.siteX) n).choose_spec.1 P
+  simp only [← Functor.map_comp]
+  exact congrArg (Ip).mapDerivedCategory.map h
+
+private theorem levelOpenComparison_realization_Q_hIp (s : Systems l E c) (n : ℕ)
+    (P : CochainComplex (strictEtaleLevel X (integralExceptionalIntegers l E)
+      (integralExceptionalUniformizer l E) n) ℤ) :
+    (Ip).mapDerivedCategory.map (DerivedCategory.Q.map
+        ((NatTrans.mapHomologicalComplex (sX).hom (.up ℤ)).app P)) ≫
+      (Ip).mapDerivedCategoryFactors.hom.app (((νX).mapHomologicalComplex (.up ℤ)).obj K') =
+      (Ip).mapDerivedCategoryFactors.hom.app (((ρpX).mapHomologicalComplex (.up ℤ)).obj JX) ≫
+      DerivedCategory.Q.map (((Ip).mapHomologicalComplex (.up ℤ)).map
+        ((NatTrans.mapHomologicalComplex (sX).hom (.up ℤ)).app P)) :=
+    (Ip).mapDerivedCategoryFactors.hom.naturality _
+
+private theorem levelOpenComparison_realization_Q_hPLO (s : Systems l E c) (n : ℕ)
+    (P : CochainComplex (strictEtaleLevel X (integralExceptionalIntegers l E)
+      (integralExceptionalUniformizer l E) n) ℤ) :
+    (PLO).hom.app ((s.siteX.image.level n).inverse.obj ((QX).obj P)) ≫
+      (Ip).mapDerivedCategory.map ((ρpX).mapDerivedCategory.map ((fCX).hom.app P)) =
+      (ρpZ).mapDerivedCategory.map ((s.properOpen.val.levelDerivedOpen n).map ((fCX).hom.app P)) ≫
+      (PLO).hom.app (DerivedCategory.Q.obj JX) :=
+    ((PLO).hom.naturality ((fCX).hom.app P)).symm
+
+private theorem levelOpenComparison_realization_Q_hrho (s : Systems l E c) (n : ℕ)
+    (P : CochainComplex (strictEtaleLevel X (integralExceptionalIntegers l E)
+      (integralExceptionalUniformizer l E) n) ℤ) :
+    (ρpZ).mapDerivedCategoryFactors.hom.app (((jp).mapHomologicalComplex (.up ℤ)).obj JX) ≫
+      DerivedCategory.Q.map (((ρpZ).mapHomologicalComplex (.up ℤ)).map
+        ((NatTrans.mapHomologicalComplex τ (.up ℤ)).app P)) =
+      (ρpZ).mapDerivedCategory.map (DerivedCategory.Q.map
+        ((NatTrans.mapHomologicalComplex τ (.up ℤ)).app P)) ≫
+      (ρpZ).mapDerivedCategoryFactors.hom.app (((CZ).mapHomologicalComplex (.up ℤ)).obj J') :=
+    ((ρpZ).mapDerivedCategoryFactors.hom.naturality _).symm
+
+private theorem levelOpenComparison_realization_Q_h1 (s : Systems l E c) (n : ℕ)
+    (P : CochainComplex (strictEtaleLevel X (integralExceptionalIntegers l E)
+      (integralExceptionalUniformizer l E) n) ℤ) :
+    (ρpZ).mapDerivedCategory.map ((s.comparison.levelOpenComparison n).hom.app ((QX).obj P)) ≫
+      (ρpZ).mapDerivedCategory.map ((s.properOpen.val.levelDerivedOpen n).map ((fCX).hom.app P)) ≫
+      (ρpZ).mapDerivedCategory.map ((fjp).hom.app JX) ≫
+      (ρpZ).mapDerivedCategory.map (DerivedCategory.Q.map
+        ((NatTrans.mapHomologicalComplex τ (.up ℤ)).app P)) =
+      (ρpZ).mapDerivedCategory.map ((s.siteZ.image.level n).inverse.map ((fje).hom.app P)) ≫
+      (ρpZ).mapDerivedCategory.map ((fCZ).hom.app J') := by
+  have h := levelOpenComparison_inv_app_Q l E c s n P
+  have h' : (s.comparison.levelOpenComparison n).hom.app ((QX).obj P) ≫
+      (s.properOpen.val.levelDerivedOpen n).map ((fCX).hom.app P) ≫ (fjp).hom.app JX ≫
+      DerivedCategory.Q.map ((NatTrans.mapHomologicalComplex τ (.up ℤ)).app P) =
+        (s.siteZ.image.level n).inverse.map ((fje).hom.app P) ≫ (fCZ).hom.app J' := by
+    rw [← h, Iso.hom_inv_id_app_assoc]
+  simp only [← Functor.map_comp]
+  exact congrArg (ρpZ).mapDerivedCategory.map h'
+
+private theorem levelOpenComparison_realization_Q_hsZ (s : Systems l E c) (n : ℕ)
+    (P : CochainComplex (strictEtaleLevel X (integralExceptionalIntegers l E)
+      (integralExceptionalUniformizer l E) n) ℤ) :
+    (ρpZ).mapDerivedCategory.map ((s.siteZ.image.level n).inverse.map ((fje).hom.app P)) ≫
+      (sZD).hom.app (DerivedCategory.Q.obj J') =
+      (sZD).hom.app ((s.ordinary.levelDerivedOpen n).obj ((QX).obj P)) ≫
+      (νZ).mapDerivedCategory.map ((ρeZ).mapDerivedCategory.map ((fje).hom.app P)) :=
+    (sZD).hom.naturality _
+
+private theorem levelOpenComparison_realization_Q_h5 (s : Systems l E c) (n : ℕ)
+    (P : CochainComplex (strictEtaleLevel X (integralExceptionalIntegers l E)
+      (integralExceptionalUniformizer l E) n) ℤ) :
+    (νZ).mapDerivedCategory.map ((oeD).hom.app ((QX).obj P)) ≫
+      (νZ).mapDerivedCategory.map ((Ie).mapDerivedCategory.map
+        ((ρeX).mapDerivedCategoryFactors.hom.app P)) ≫
+      (νZ).mapDerivedCategory.map ((Ie).mapDerivedCategoryFactors.hom.app K') =
+      (νZ).mapDerivedCategory.map ((ρeZ).mapDerivedCategory.map ((fje).hom.app P)) ≫
+      (νZ).mapDerivedCategory.map ((ρeZ).mapDerivedCategoryFactors.hom.app J') ≫
+      (νZ).mapDerivedCategory.map (DerivedCategory.Q.map
+        ((NatTrans.mapHomologicalComplex (oe).hom (.up ℤ)).app P)) := by
+  have h :=
+    (integralExceptionalEtaleDerivedOpen_existsUnique l E f c s.ordinary n).choose_spec.1 P
+  simp only [← Functor.map_comp]
+  exact congrArg (νZ).mapDerivedCategory.map h
+
+private theorem levelOpenComparison_realization_Q_hnuZ (s : Systems l E c) (n : ℕ)
+    (P : CochainComplex (strictEtaleLevel X (integralExceptionalIntegers l E)
+      (integralExceptionalUniformizer l E) n) ℤ) :
+    (νZ).mapDerivedCategory.map (DerivedCategory.Q.map
+        ((NatTrans.mapHomologicalComplex (oe).hom (.up ℤ)).app P)) ≫
+      (νZ).mapDerivedCategoryFactors.hom.app (((Ie).mapHomologicalComplex (.up ℤ)).obj K') =
+      (νZ).mapDerivedCategoryFactors.hom.app (((ρeZ).mapHomologicalComplex (.up ℤ)).obj J') ≫
+      DerivedCategory.Q.map (((νZ).mapHomologicalComplex (.up ℤ)).map
+        ((NatTrans.mapHomologicalComplex (oe).hom (.up ℤ)).app P)) :=
+    (νZ).mapDerivedCategoryFactors.hom.naturality _
+
+private theorem levelOpenComparison_realization_Q_h6 (n : ℕ)
+    (P : CochainComplex (strictEtaleLevel X (integralExceptionalIntegers l E)
+      (integralExceptionalUniformizer l E) n) ℤ) :
+    ((Ie).mapDerivedCategoryCompIso νZ).hom.app ((ρeX).mapDerivedCategory.obj ((QX).obj P)) ≫
+      (Functor.mapDerivedCategoryNatIso ξ).hom.app ((ρeX).mapDerivedCategory.obj ((QX).obj P)) ≫
+      ((νX).mapDerivedCategoryCompIso Ip).inv.app ((ρeX).mapDerivedCategory.obj ((QX).obj P)) ≫
+      (Ip).mapDerivedCategory.map ((νX).mapDerivedCategory.map
+        ((ρeX).mapDerivedCategoryFactors.hom.app P)) ≫
+      (Ip).mapDerivedCategory.map ((νX).mapDerivedCategoryFactors.hom.app K') ≫
+      (Ip).mapDerivedCategoryFactors.hom.app (((νX).mapHomologicalComplex (.up ℤ)).obj K') =
+      (νZ).mapDerivedCategory.map ((Ie).mapDerivedCategory.map
+        ((ρeX).mapDerivedCategoryFactors.hom.app P)) ≫
+      (νZ).mapDerivedCategory.map ((Ie).mapDerivedCategoryFactors.hom.app K') ≫
+      (νZ).mapDerivedCategoryFactors.hom.app (((Ie).mapHomologicalComplex (.up ℤ)).obj K') ≫
+      DerivedCategory.Q.map ((NatTrans.mapHomologicalComplex (ξ).hom (.up ℤ)).app K') := by
+  have n₁ := ((Ie).mapDerivedCategoryCompIso νZ).hom.naturality
+    ((ρeX).mapDerivedCategoryFactors.hom.app P)
+  have n₂ := (Functor.mapDerivedCategoryNatIso ξ).hom.naturality
+    ((ρeX).mapDerivedCategoryFactors.hom.app P)
+  have n₃ := ((νX).mapDerivedCategoryCompIso Ip).inv.naturality
+    ((ρeX).mapDerivedCategoryFactors.hom.app P)
+  simp only [Functor.comp_map] at n₁ n₃
+  rw [← reassoc_of% n₃, ← reassoc_of% n₂, ← reassoc_of% n₁, extension_fac Ie νZ νX Ip ξ K']
+
 /-- `Systems.levelOpenComparison_realization` on the image of a cochain complex, with the
 open-extension site comparison on unbounded derived categories. -/
 theorem levelOpenComparison_realization_Q (s : Systems l E c) (n : ℕ)
@@ -96,137 +295,23 @@ theorem levelOpenComparison_realization_Q (s : Systems l E c) (n : ℕ)
           (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))) c.i)).inv.app
           ((integralExceptionalEtaleRealization l E X n).mapDerivedCategory.obj
             (DerivedCategory.Q.obj P)) := by
-  let MA := ModuleCat.{u + 1} (ULift.{u + 1} (Padic.coefficientExtensionRing l E (n + 1)))
-  let ρeX := integralExceptionalEtaleRealization l E X n
-  let ρeZ := integralExceptionalEtaleRealization l E c.Z n
-  let ρpX := integralExceptionalProRealization l E X n
-  let ρpZ := integralExceptionalProRealization l E c.Z n
-  let Ie := Etale.openImmersionLowerShriek MA c.i
-  let Ip := ProEtale.openImmersionLowerShriek MA c.i
-  let νX := ProEtale.comparisonUpperStar MA X
-  let νZ := ProEtale.comparisonUpperStar MA c.Z
-  let je := s.ordinary.val.levelOpen n
-  let CX := (s.siteX.ordinary.lift n).modules
-  let CZ := (s.siteZ.ordinary.lift n).modules
-  let jp := s.properOpen.val.levelOpen n
-  let sX := integralExceptionalSiteInverse l E X s.ordinary.PX
-    (Systems.siteRealization l E X s.ordinary.PX s.siteX) n
-  let sXD := integralExceptionalSiteDerivedInverse l E X s.ordinary.PX
-    (Systems.siteRealization l E X s.ordinary.PX s.siteX) n
-  let sZD := integralExceptionalSiteDerivedInverse l E c.Z s.ordinary.PZ
-    (Systems.siteRealization l E c.Z s.ordinary.PZ s.siteZ) n
-  let oe := integralExceptionalEtaleOpen l E f c s.ordinary n
-  let oeD := integralExceptionalEtaleDerivedOpen l E f c s.ordinary n
-  let PLO := integralExceptionalProLevelOpen l E c s.properOpen n
-  let x := ProEtale.openImmersionLowerShriekComparisonUpperStarIso MA c.i
-  let τ := (mateEquiv (s.ordinary.val.levelOpenAdjunction n)
-    (s.properOpen.val.levelOpenAdjunction n)).symm
-    (.mk _ _ _ _ (s.comparison.openSquare.level n).inv)
-  let fje := s.ordinary.val.levelOpenFactors n
-  let fjp := s.properOpen.val.levelOpenFactors n
-  let fCX := (s.siteX.image.level n).inverseFactors
-  let fCZ := (s.siteZ.image.level n).inverseFactors
-  let Q := DerivedCategory.Q (C := strictEtaleLevel X (integralExceptionalIntegers l E)
-    (integralExceptionalUniformizer l E) n)
-  let K' := (ρeX.mapHomologicalComplex (.up ℤ)).obj P
-  let J := (CX.mapHomologicalComplex (.up ℤ)).obj P
-  let J' := (je.mapHomologicalComplex (.up ℤ)).obj P
-  have h3 : Ip.mapDerivedCategory.map (sXD.hom.app (Q.obj P)) ≫
-      Ip.mapDerivedCategory.map
-        (νX.mapDerivedCategory.map (ρeX.mapDerivedCategoryFactors.hom.app P)) ≫
-      Ip.mapDerivedCategory.map (νX.mapDerivedCategoryFactors.hom.app K') =
-      Ip.mapDerivedCategory.map (ρpX.mapDerivedCategory.map (fCX.hom.app P)) ≫
-      Ip.mapDerivedCategory.map (ρpX.mapDerivedCategoryFactors.hom.app J) ≫
-      Ip.mapDerivedCategory.map (DerivedCategory.Q.map
-        ((NatTrans.mapHomologicalComplex sX.hom (.up ℤ)).app P)) := by
-    have h := (integralExceptionalSiteDerivedInverse_existsUnique l E X s.ordinary.PX
-      (Systems.siteRealization l E X s.ordinary.PX s.siteX) n).choose_spec.1 P
-    simp only [← Functor.map_comp]
-    exact congrArg Ip.mapDerivedCategory.map h
-  have hIp : Ip.mapDerivedCategory.map (DerivedCategory.Q.map
-        ((NatTrans.mapHomologicalComplex sX.hom (.up ℤ)).app P)) ≫
-      Ip.mapDerivedCategoryFactors.hom.app ((νX.mapHomologicalComplex (.up ℤ)).obj K') =
-      Ip.mapDerivedCategoryFactors.hom.app ((ρpX.mapHomologicalComplex (.up ℤ)).obj J) ≫
-      DerivedCategory.Q.map ((Ip.mapHomologicalComplex (.up ℤ)).map
-        ((NatTrans.mapHomologicalComplex sX.hom (.up ℤ)).app P)) :=
-    Ip.mapDerivedCategoryFactors.hom.naturality _
-  have hPLO : PLO.hom.app ((s.siteX.image.level n).inverse.obj (Q.obj P)) ≫
-      Ip.mapDerivedCategory.map (ρpX.mapDerivedCategory.map (fCX.hom.app P)) =
-      ρpZ.mapDerivedCategory.map ((s.properOpen.val.levelDerivedOpen n).map (fCX.hom.app P)) ≫
-      PLO.hom.app (DerivedCategory.Q.obj J) :=
-    (PLO.hom.naturality (fCX.hom.app P)).symm
-  have h2 := integralExceptionalProLevelOpen_hom_app_Q l E c s.properOpen n J
+  have h3 := levelOpenComparison_realization_Q_h3 l E c s n P
+  have hIp := levelOpenComparison_realization_Q_hIp l E c s n P
+  have hPLO := levelOpenComparison_realization_Q_hPLO l E c s n P
+  have h2 := integralExceptionalProLevelOpen_hom_app_Q l E c s.properOpen n JX
   have hO := congrArg DerivedCategory.Q.map (ordinarySquare_complex l E c s n P)
   simp only [Functor.map_comp] at hO
-  have hρ : ρpZ.mapDerivedCategoryFactors.hom.app ((jp.mapHomologicalComplex (.up ℤ)).obj J) ≫
-      DerivedCategory.Q.map ((ρpZ.mapHomologicalComplex (.up ℤ)).map
-        ((NatTrans.mapHomologicalComplex τ (.up ℤ)).app P)) =
-      ρpZ.mapDerivedCategory.map (DerivedCategory.Q.map
-        ((NatTrans.mapHomologicalComplex τ (.up ℤ)).app P)) ≫
-      ρpZ.mapDerivedCategoryFactors.hom.app ((CZ.mapHomologicalComplex (.up ℤ)).obj J') :=
-    (ρpZ.mapDerivedCategoryFactors.hom.naturality _).symm
-  have h1 : ρpZ.mapDerivedCategory.map ((s.comparison.levelOpenComparison n).hom.app (Q.obj P)) ≫
-      ρpZ.mapDerivedCategory.map ((s.properOpen.val.levelDerivedOpen n).map (fCX.hom.app P)) ≫
-      ρpZ.mapDerivedCategory.map (fjp.hom.app J) ≫
-      ρpZ.mapDerivedCategory.map (DerivedCategory.Q.map
-        ((NatTrans.mapHomologicalComplex τ (.up ℤ)).app P)) =
-      ρpZ.mapDerivedCategory.map ((s.siteZ.image.level n).inverse.map (fje.hom.app P)) ≫
-      ρpZ.mapDerivedCategory.map (fCZ.hom.app J') := by
-    have h := levelOpenComparison_inv_app_Q l E c s n P
-    have h' : (s.comparison.levelOpenComparison n).hom.app (Q.obj P) ≫
-        (s.properOpen.val.levelDerivedOpen n).map (fCX.hom.app P) ≫ fjp.hom.app J ≫
-        DerivedCategory.Q.map ((NatTrans.mapHomologicalComplex τ (.up ℤ)).app P) =
-        (s.siteZ.image.level n).inverse.map (fje.hom.app P) ≫ fCZ.hom.app J' := by
-      rw [← h, Iso.hom_inv_id_app_assoc]
-    simp only [← Functor.map_comp]
-    exact congrArg ρpZ.mapDerivedCategory.map h'
+  have hρ := levelOpenComparison_realization_Q_hrho l E c s n P
+  have h1 := levelOpenComparison_realization_Q_h1 l E c s n P
   have h4 := ((integralExceptionalSiteDerivedInverse_existsUnique l E c.Z s.ordinary.PZ
     (Systems.siteRealization l E c.Z s.ordinary.PZ s.siteZ) n).choose_spec.1 J').symm
-  have hsZ : ρpZ.mapDerivedCategory.map ((s.siteZ.image.level n).inverse.map (fje.hom.app P)) ≫
-      sZD.hom.app (DerivedCategory.Q.obj J') =
-      sZD.hom.app ((s.ordinary.levelDerivedOpen n).obj (Q.obj P)) ≫
-      νZ.mapDerivedCategory.map (ρeZ.mapDerivedCategory.map (fje.hom.app P)) :=
-    sZD.hom.naturality _
-  have h5 : νZ.mapDerivedCategory.map (oeD.hom.app (Q.obj P)) ≫
-      νZ.mapDerivedCategory.map (Ie.mapDerivedCategory.map
-        (ρeX.mapDerivedCategoryFactors.hom.app P)) ≫
-      νZ.mapDerivedCategory.map (Ie.mapDerivedCategoryFactors.hom.app K') =
-      νZ.mapDerivedCategory.map (ρeZ.mapDerivedCategory.map (fje.hom.app P)) ≫
-      νZ.mapDerivedCategory.map (ρeZ.mapDerivedCategoryFactors.hom.app J') ≫
-      νZ.mapDerivedCategory.map (DerivedCategory.Q.map
-        ((NatTrans.mapHomologicalComplex oe.hom (.up ℤ)).app P)) := by
-    have h :=
-      (integralExceptionalEtaleDerivedOpen_existsUnique l E f c s.ordinary n).choose_spec.1 P
-    simp only [← Functor.map_comp]
-    exact congrArg νZ.mapDerivedCategory.map h
-  have hνZ : νZ.mapDerivedCategory.map (DerivedCategory.Q.map
-        ((NatTrans.mapHomologicalComplex oe.hom (.up ℤ)).app P)) ≫
-      νZ.mapDerivedCategoryFactors.hom.app ((Ie.mapHomologicalComplex (.up ℤ)).obj K') =
-      νZ.mapDerivedCategoryFactors.hom.app ((ρeZ.mapHomologicalComplex (.up ℤ)).obj J') ≫
-      DerivedCategory.Q.map ((νZ.mapHomologicalComplex (.up ℤ)).map
-        ((NatTrans.mapHomologicalComplex oe.hom (.up ℤ)).app P)) :=
-    νZ.mapDerivedCategoryFactors.hom.naturality _
-  have h6 : (Ie.mapDerivedCategoryCompIso νZ).hom.app (ρeX.mapDerivedCategory.obj (Q.obj P)) ≫
-      (Functor.mapDerivedCategoryNatIso x).hom.app (ρeX.mapDerivedCategory.obj (Q.obj P)) ≫
-      (νX.mapDerivedCategoryCompIso Ip).inv.app (ρeX.mapDerivedCategory.obj (Q.obj P)) ≫
-      Ip.mapDerivedCategory.map (νX.mapDerivedCategory.map
-        (ρeX.mapDerivedCategoryFactors.hom.app P)) ≫
-      Ip.mapDerivedCategory.map (νX.mapDerivedCategoryFactors.hom.app K') ≫
-      Ip.mapDerivedCategoryFactors.hom.app ((νX.mapHomologicalComplex (.up ℤ)).obj K') =
-      νZ.mapDerivedCategory.map (Ie.mapDerivedCategory.map
-        (ρeX.mapDerivedCategoryFactors.hom.app P)) ≫
-      νZ.mapDerivedCategory.map (Ie.mapDerivedCategoryFactors.hom.app K') ≫
-      νZ.mapDerivedCategoryFactors.hom.app ((Ie.mapHomologicalComplex (.up ℤ)).obj K') ≫
-      DerivedCategory.Q.map ((NatTrans.mapHomologicalComplex x.hom (.up ℤ)).app K') := by
-    have n₁ := (Ie.mapDerivedCategoryCompIso νZ).hom.naturality
-      (ρeX.mapDerivedCategoryFactors.hom.app P)
-    have n₂ := (Functor.mapDerivedCategoryNatIso x).hom.naturality
-      (ρeX.mapDerivedCategoryFactors.hom.app P)
-    have n₃ := (νX.mapDerivedCategoryCompIso Ip).inv.naturality
-      (ρeX.mapDerivedCategoryFactors.hom.app P)
-    simp only [Functor.comp_map] at n₁ n₃
-    rw [← reassoc_of% n₃, ← reassoc_of% n₂, ← reassoc_of% n₁, extension_fac]
+  have hsZ := levelOpenComparison_realization_Q_hsZ l E c s n P
+  have h5 := levelOpenComparison_realization_Q_h5 l E c s n P
+  have hνZ := levelOpenComparison_realization_Q_hnuZ l E c s n P
+  have h6 := levelOpenComparison_realization_Q_h6 l E c n P
   exact derived_chase _ _ _ h3 hIp hPLO h2 hO hρ h1 h4 hsZ h5 hνZ h6
+
+end LevelOpenNotation
 
 /-- The open-extension site comparison on bounded below complexes, through the inclusion into
 the unbounded derived category. -/
