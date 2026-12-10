@@ -19,7 +19,8 @@ consequences of the specified composition comparisons and of the open adjunction
   the identity, `(𝟙 T)^* ≅ 𝟭`.
 * `AlgebraicGeometry.ProEtale.SpTowerCalculus.pullEquivalence`: the inverse image along an
   isomorphism is an equivalence; extension by zero and direct image along an isomorphism `u` are
-  the inverse image along `u⁻¹` (`openDIsoOfIso`, `pushIsoOfIso`).
+  the inverse image along `u⁻¹` (`openDIsoOfIso`, `pushIsoOfIso`), and extension by zero along
+  an identity is the identity (`openDIdIso`).
 * `AlgebraicGeometry.ProEtale.SpTowerCalculus.pushCompIso`: `R(f ≫ g)_* ≅ Rg_* ∘ Rf_*`.
 * `AlgebraicGeometry.ProEtale.SpTowerCalculus.isZero_of_isEmpty`: bounded below towers on the
   empty scheme are zero.
@@ -105,6 +106,10 @@ def pullEquivalence {X Y : Scheme.{u}} (u : X ≅ Y) :
 def openDIsoOfIso {X Y : Scheme.{u}} (u : X ≅ Y) [IsOpenImmersion u.hom] :
     SpTowerShriek.openD l E b (o.openOp u.hom) ≅ SpTowerShriek.pull l E b (o.geometry u.inv) :=
   (o.openOp u.hom).derivedAdjunction.leftAdjointUniq (pullEquivalence l E b o u).symm.toAdjunction
+
+/-- Extension by zero along the identity is the identity: `(𝟙 T)_! ≅ 𝟭`. -/
+def openDIdIso (T : Scheme.{u}) : SpTowerShriek.openD l E b (o.openOp (𝟙 T)) ≅ 𝟭 _ :=
+  openDIsoOfIso l E b o (Iso.refl T) ≪≫ pullIdIso l E b o T
 
 /-- The direct image along an isomorphism `u` is the inverse image along `u⁻¹`. -/
 def pushIsoOfIso {X Y : Scheme.{u}} (u : X ≅ Y) :

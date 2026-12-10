@@ -6,6 +6,7 @@ Authors: Claude
 module
 
 public import WeilConjectures.AlgebraicGeometry.SpTowerCalculus.CoefficientTowerShriekInterfaces
+public import WeilConjectures.AlgebraicGeometry.SpTowerCalculus.CoefficientTowerRealizationShift
 public import WeilConjectures.Mathlib.AlgebraicGeometry.Morphisms.Smooth
 public import WeilConjectures.Mathlib.CategoryTheory.Triangulated.Yoneda
 public import WeilConjectures.Mathlib.CategoryTheory.Functor.FullyFaithful
@@ -149,36 +150,6 @@ open Scheme
 
 variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
   [Algebra (Padic l) E] [FiniteDimensional (Padic l) E]
-
-section Instances
-
-variable (b : SpTowerShriek.Base l E) (T : Scheme.{u}) (a : SpCoefficientTowersAbelian l E T)
-
-noncomputable instance : (realization l E b T a).functor.CommShift ℤ := by
-  let := a.hasDerived
-  let := b.realizationAdditive T
-  change ((b.realization T).functor.mapDerivedCategory).CommShift ℤ
-  infer_instance
-
-noncomputable instance : (realization l E b T a).inverse.CommShift ℤ := by
-  let := a.hasDerived
-  let := b.realizationAdditive T
-  change ((b.realization T).inverse.mapDerivedCategory).CommShift ℤ
-  infer_instance
-
-instance : (realization l E b T a).functor.IsTriangulated := by
-  let := a.hasDerived
-  let := b.realizationAdditive T
-  change ((b.realization T).functor.mapDerivedCategory).IsTriangulated
-  infer_instance
-
-instance : (realization l E b T a).inverse.IsTriangulated := by
-  let := a.hasDerived
-  let := b.realizationAdditive T
-  change ((b.realization T).inverse.mapDerivedCategory).IsTriangulated
-  infer_instance
-
-end Instances
 
 section CompactSupportInstances
 
