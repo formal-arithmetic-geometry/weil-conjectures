@@ -14,6 +14,9 @@ public import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerLevelTens
 public import WeilConjectures.AlgebraicGeometry.DiagonalTrace.DiagonalTraceGeometricModelExistence
 public import WeilConjectures.AlgebraicGeometry.DiagonalTrace.Finite.Trace.DiagonalTraceFiniteSplitting
 public import WeilConjectures.CategoryTheory.Adjunction.LeftAdjointCounitTransfer
+public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineTraceCounitLevels
+public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineCounitRescale
+public import WeilConjectures.AlgebraicGeometry.DiagonalTrace.Finite.Trace.DiagonalTraceTraceFactorization
 import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Class.TowerClassTwistingExistence
 import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Normalized.NormalizedChernFiniteBoundary
 import WeilConjectures.Mathlib.AlgebraicGeometry.Noetherian
@@ -85,12 +88,14 @@ that level `n` of the tower map at every `L_n M` is a representing pair
 (`bijective_projectiveLineTraceCounit`).
 
 Still open (`sorry`):
-* `bijective_projectiveLineTraceCounit`, the nondegeneracy of the trace at level `n`: level `n`
-  of the trace counit is the finite counit `proj⁻¹ ≫ (Tr ⊗ 1) ≫ λ`. It has to be compared with
-  the counit of `levelAdjunctionProjectiveLine`, transported from the étale counit
-  `AlgebraicGeometry.Etale.SfDiagonalKernel.counit`, which needs the comparison of the étale and
-  pro-étale projection maps (`SpTowerProjection.levelTensorCompatible`) and of the étale trace
-  with level `n` of the tower trace.
+* `bijective_projectiveLineTraceCounit`, the nondegeneracy of the trace at level `n`. Level `n`
+  of the trace counit is `Rq_*(a) ≫ π⁻¹ ≫ (t_n ⊗ 1) ≫ β` with `a`, `β` isomorphisms
+  (`exists_levelFormula_projectiveLineTraceCounit`), and every level trace is `t_n` followed by
+  an endomorphism of the unit (`exists_levelTrace_eq_comp`), so it suffices to have one level
+  trace whose counit is a representing pair (`bijective_projectiveLineTraceCounit_of_reference`).
+  Such a reference has to be transported from an étale adjunction with an explicit trace counit
+  (`Etale.exists_projectiveLineAdjunction`), comparing the étale projection map with the level
+  one along `ν^*` and `SpTowerProjection.levelTensorCompatible`; this transport is missing.
 -/
 
 @[expose] public noncomputable section
@@ -227,6 +232,267 @@ theorem isIso_projectiveLineProjection (k : Type u) [Field k] [NeZero (l : k)]
           (K.property n))
   exact @NatIso.isIso_of_isIso_app _ _ _ _ _ _ _ this
 
+set_option backward.isDefEq.respectTransparency.types false in
+/-- The trace counit of the projective line at a tower `K` is the realization of
+`Rq_*(h) ≫ π⁻¹ ≫ (Tr ⊗ 1) ≫ lu` for an isomorphism `h`, followed by the inverse unit of the
+realization. -/
+theorem exists_projectiveLineTraceCounit_app_eq (b : SpTowerShriek.Base l E)
+    (o : SpTowerShriek.Operations l E b) (q : Coordinates l E b)
+    {c : Chern l E ℙ(Option (ULift.{u} (Fin 1)); S)} (t : Twisting l E c)
+    (ψ : t.T l E ⋙ shiftFunctor _ (2 : ℤ) ≅
+      (Functor.curry.obj (SpTowerShriek.tensor l E b ℙ(Option (ULift.{u} (Fin 1)); S))).obj
+        ((line l E c)⟦(2 : ℤ)⟧))
+    (τ : (SpTowerShriek.push l E b (o.geometry (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S))).obj
+      ((line l E c)⟦(2 : ℤ)⟧) ⟶ unit S (Arings l E S))
+    (lu : (Functor.curry.obj (SpTowerShriek.tensor l E b S)).obj (unit S (Arings l E S)) ≅ 𝟭 _)
+    (hπ : IsIso (Functor.whiskerLeft ((levelwiseConstructibleTowers l E b q S).ι ⋙
+      (realization l E b S (q.abelian S)).functor) (SpTowerProjection.projectionNatTrans l E b
+      (o.geometry (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S))
+      ((SpTowerShriek.openD l E b (o.openOp (𝟙 ℙ(Option (ULift.{u} (Fin 1)); S)))).obj
+        ((line l E c)⟦(2 : ℤ)⟧)))))
+    (n : ℕ) (K : (levelwiseConstructibleTowers l E b q S).FullSubcategory)
+    [IsIso (SpTowerProjection.finiteProperMap l E b
+      (o.geometry (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)) n
+      ((SpTowerShriek.openD l E b (o.openOp (𝟙 ℙ(Option (ULift.{u} (Fin 1)); S)))).obj
+        ((line l E c)⟦(2 : ℤ)⟧)) ((realization l E b S (q.abelian S)).functor.obj K.obj))]
+    [IsIso (SpTowerProjection.properMap l E b o (projectiveLineCompactification S)
+      ((line l E c)⟦(2 : ℤ)⟧) ((realization l E b S (q.abelian S)).functor.obj K.obj))] :
+    ∃ h, IsIso h ∧ (projectiveLineTraceCounit l E S b o q t ψ τ lu hπ).app K =
+      (realization l E b S (q.abelian S)).inverse.map
+        ((SpTowerShriek.push l E b (o.geometry (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S))).map h ≫
+          inv (SpTowerProjection.properMap l E b o (projectiveLineCompactification S)
+            ((line l E c)⟦(2 : ℤ)⟧) ((realization l E b S (q.abelian S)).functor.obj K.obj)) ≫
+          (SpTowerShriek.tensor l E b S).map (Prod.mkHom
+            ((SpTowerShriek.push l E b (o.geometry (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S))).map
+              ((openDIdIso l E b o ℙ(Option (ULift.{u} (Fin 1)); S)).hom.app
+                ((line l E c)⟦(2 : ℤ)⟧)) ≫ τ) (𝟙 _)) ≫
+          lu.hom.app ((realization l E b S (q.abelian S)).functor.obj K.obj)) ≫
+        (realization l E b S (q.abelian S)).unitIso.inv.app K.obj := by
+  refine ⟨?_, ?_, ?_⟩
+  rotate_left 2
+  · simp only [projectiveLineTraceCounit, towerTraceCounit, NatTrans.comp_app,
+      Functor.whiskerLeft_app, Functor.whiskerRight_app, Functor.comp_map]
+    simp only [NatIso.isIso_inv_app, Functor.curry_obj_map_app]
+    erw [← Functor.map_comp_assoc, ← Functor.map_comp_assoc]
+    rfl
+  · refine IsIso.comp_isIso' ?_ ?_
+    · exact Functor.map_isIso _ _
+    · exact NatIso.isIso_app_of_isIso _ _
+
+set_option backward.isDefEq.respectTransparency.types false in
+/-- **Level formula for the trace counit of the projective line.** -/
+theorem exists_levelFormula_projectiveLineTraceCounit (b : SpTowerShriek.Base l E)
+    (o : SpTowerShriek.Operations l E b) (q : Coordinates l E b)
+    {c : Chern l E ℙ(Option (ULift.{u} (Fin 1)); S)} (t : Twisting l E c)
+    (ψ : t.T l E ⋙ shiftFunctor _ (2 : ℤ) ≅
+      (Functor.curry.obj (SpTowerShriek.tensor l E b ℙ(Option (ULift.{u} (Fin 1)); S))).obj
+        ((line l E c)⟦(2 : ℤ)⟧))
+    (τ : (SpTowerShriek.push l E b (o.geometry (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S))).obj
+      ((line l E c)⟦(2 : ℤ)⟧) ⟶ unit S (Arings l E S))
+    (lu : (Functor.curry.obj (SpTowerShriek.tensor l E b S)).obj (unit S (Arings l E S)) ≅ 𝟭 _)
+    (hπ : IsIso (Functor.whiskerLeft ((levelwiseConstructibleTowers l E b q S).ι ⋙
+      (realization l E b S (q.abelian S)).functor) (SpTowerProjection.projectionNatTrans l E b
+      (o.geometry (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S))
+      ((SpTowerShriek.openD l E b (o.openOp (𝟙 ℙ(Option (ULift.{u} (Fin 1)); S)))).obj
+        ((line l E c)⟦(2 : ℤ)⟧)))))
+    (n : ℕ) (K : (levelwiseConstructibleTowers l E b q S).FullSubcategory)
+    [IsIso (SpTowerProjection.finiteProperMap l E b
+      (o.geometry (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)) n
+      ((SpTowerShriek.openD l E b (o.openOp (𝟙 ℙ(Option (ULift.{u} (Fin 1)); S)))).obj
+        ((line l E c)⟦(2 : ℤ)⟧)) ((realization l E b S (q.abelian S)).functor.obj K.obj))]
+    [IsIso (SpTowerProjection.properMap l E b o (projectiveLineCompactification S)
+      ((line l E c)⟦(2 : ℤ)⟧) ((realization l E b S (q.abelian S)).functor.obj K.obj))] :
+    ∃ (a : _ ⟶ _) (_ : IsIso a) (β : _ ⟶ _) (_ : IsIso β),
+      (compactSupportEvaluationIso l E b o q (projectiveLineCompactification S) n).inv.app
+          ((twistedPullback l E b o q (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) t).obj K.obj) ≫
+        (spDerivedCoefficientEvaluation l E S (q.abelian S) n).map
+          ((projectiveLineTraceCounit l E S b o q t ψ τ lu hπ).app K) =
+      (proEtaleConstantRingPushforward (SpTowerShriek.R l E n)
+          (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)).rightDerivedFunctor.map a ≫
+        inv (SpTowerProjection.finiteProperMap l E b
+          (o.geometry (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)) n
+          ((SpTowerShriek.openD l E b (o.openOp (𝟙 ℙ(Option (ULift.{u} (Fin 1)); S)))).obj
+            ((line l E c)⟦(2 : ℤ)⟧)) ((realization l E b S (q.abelian S)).functor.obj K.obj)) ≫
+        (SpTowerProjection.levelTensor l E b S n).map
+          (Prod.mkHom
+            (((o.geometry (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)).pushEvaluation n).inv.app
+            ((SpTowerShriek.openD l E b (o.openOp (𝟙 ℙ(Option (ULift.{u} (Fin 1)); S)))).obj
+              ((line l E c)⟦(2 : ℤ)⟧)) ≫
+            (SpTowerShriek.Ev l E S n).map
+              ((SpTowerShriek.push l E b (o.geometry (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S))).map
+                ((openDIdIso l E b o ℙ(Option (ULift.{u} (Fin 1)); S)).hom.app
+                  ((line l E c)⟦(2 : ℤ)⟧)) ≫ τ)) (𝟙 _)) ≫ β := by
+  obtain ⟨h, hh, he⟩ := exists_projectiveLineTraceCounit_app_eq l E S b o q t ψ τ lu hπ n K
+  rw [he]
+  erw [compactSupportEvaluationIso_inv_app_comp_map_properMap]
+  refine ⟨_, ?_, _, ?_, rfl⟩ <;>
+  repeat' first
+    | exact hh
+    | exact Iso.isIso_hom _
+    | exact Iso.isIso_inv _
+    | exact (isIso_prod_iff _ _).2 ⟨inferInstance, inferInstance⟩
+    | refine IsIso.comp_isIso' ?_ ?_
+    | refine @Functor.map_isIso _ _ _ _ _ _ _ _ ?_
+    | refine NatIso.isIso_app_of_isIso _ _
+
+set_option backward.isDefEq.respectTransparency.types false in
+/-- Every level `n` trace of the projective line factors through level `n` of the trace of a
+projective-line model. -/
+theorem exists_levelTrace_eq_comp (b : SpTowerShriek.Base l E)
+    (o : SpTowerShriek.Operations l E b)
+    (c : Chern l E ℙ(Option (ULift.{u} (Fin 1)); S))
+    (t : Twisting l E c) (cS : Chern l E S) (tS : Twisting l E cS)
+    (p : DiagonalTrace.Model l E b S ℙ(Option (ULift.{u} (Fin 1)); S)
+      (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) cS c tS t)
+    (hp : p.geometry = o.geometry (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)) [IsIso (p.bq l E)]
+    (n : ℕ)
+    (t₀ : (proEtaleConstantRingPushforward (SpTowerShriek.R l E n)
+        (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)).rightDerivedFunctor.obj
+          ((SpTowerShriek.Ev l E ℙ(Option (ULift.{u} (Fin 1)); S) n).obj
+            ((SpTowerShriek.openD l E b (o.openOp (𝟙 ℙ(Option (ULift.{u} (Fin 1)); S)))).obj
+              ((line l E c)⟦(2 : ℤ)⟧))) ⟶
+      (SpTowerShriek.Ev l E S n).obj (unit S (Arings l E S))) :
+    ∃ c₀, t₀ = (((o.geometry (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)).pushEvaluation n).inv.app
+            ((SpTowerShriek.openD l E b (o.openOp (𝟙 ℙ(Option (ULift.{u} (Fin 1)); S)))).obj
+              ((line l E c)⟦(2 : ℤ)⟧)) ≫
+            (SpTowerShriek.Ev l E S n).map
+              ((SpTowerShriek.push l E b (o.geometry (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S))).map
+                ((openDIdIso l E b o ℙ(Option (ULift.{u} (Fin 1)); S)).hom.app
+                  ((line l E c)⟦(2 : ℤ)⟧)) ≫
+                (eqToHom (congrArg (fun g ↦ (SpTowerShriek.push l E b g).obj
+                  ((line l E c)⟦(2 : ℤ)⟧)) hp.symm) ≫ p.trace l E))) ≫ c₀ := by
+  let P := ℙ(Option (ULift.{u} (Fin 1)); S)
+  let ι := (openDIdIso l E b o P).app ((line l E c)⟦(2 : ℤ)⟧)
+  let pE := ((o.geometry (P ↘ S)).pushEvaluation n).app
+    ((SpTowerShriek.openD l E b (o.openOp (𝟙 P))).obj ((line l E c)⟦(2 : ℤ)⟧))
+  let g := (SpTowerShriek.Ev l E S n).map
+      ((SpTowerShriek.push l E b (o.geometry (P ↘ S))).map ι.inv) ≫ pE.hom ≫ t₀
+  have hg := p.eq_ev_map_eqToHom_trace_comp l E n
+    (congrArg (fun g ↦ (SpTowerShriek.push l E b g).obj ((line l E c)⟦(2 : ℤ)⟧)) hp.symm) g
+  refine ⟨(SpTowerShriek.Ev l E S n).map (p.traceSection l E ≫ eqToHom
+    (congrArg (fun g ↦ (SpTowerShriek.push l E b g).obj ((line l E c)⟦(2 : ℤ)⟧)) hp.symm).symm) ≫
+      g, ?_⟩
+  rw [Functor.map_comp, Category.assoc, Category.assoc, ← hg]
+  simp only [g, pE, ι, ← Functor.map_comp_assoc, Iso.app_inv, Iso.app_hom]
+  rw [← Functor.map_comp, Iso.hom_inv_id_app, CategoryTheory.Functor.map_id,
+    CategoryTheory.Functor.map_id, Category.id_comp, Iso.inv_hom_id_app_assoc]
+
+set_option backward.isDefEq.respectTransparency.types false in
+/-- Reduction of `bijective_projectiveLineTraceCounit` to a reference level trace. -/
+theorem bijective_projectiveLineTraceCounit_of_reference (k : Type u) [Field k] [NeZero (l : k)]
+    (b : SpTowerShriek.Base l E) (o : SpTowerShriek.Operations l E b) (q : Coordinates l E b)
+    [S.Over (Spec (.of k))] [IsSeparated (S ↘ Spec (.of k))]
+    [LocallyOfFiniteType (S ↘ Spec (.of k))] [QuasiCompact (S ↘ Spec (.of k))]
+    (c : Chern l E ℙ(Option (ULift.{u} (Fin 1)); S))
+    (t : Twisting l E c) (cS : Chern l E S) (tS : Twisting l E cS)
+    (p : DiagonalTrace.Model l E b S ℙ(Option (ULift.{u} (Fin 1)); S)
+      (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) cS c tS t)
+    (hp : p.geometry = o.geometry (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)) [IsIso (p.bq l E)]
+    (ψ : t.T l E ⋙ shiftFunctor _ (2 : ℤ) ≅
+      (Functor.curry.obj (SpTowerShriek.tensor l E b ℙ(Option (ULift.{u} (Fin 1)); S))).obj
+        ((line l E c)⟦(2 : ℤ)⟧))
+    (lu : (Functor.curry.obj (SpTowerShriek.tensor l E b S)).obj (unit S (Arings l E S)) ≅ 𝟭 _)
+    (n : ℕ) (M : proEtaleDerivedCategory S (SpTowerShriek.R l E n))
+    (hM : spFiniteConstructibleTor S (SpTowerShriek.R l E n) M)
+    (href : ∃ (t₀ : (proEtaleConstantRingPushforward (SpTowerShriek.R l E n)
+        (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)).rightDerivedFunctor.obj
+          ((SpTowerShriek.Ev l E ℙ(Option (ULift.{u} (Fin 1)); S) n).obj
+            ((SpTowerShriek.openD l E b (o.openOp (𝟙 ℙ(Option (ULift.{u} (Fin 1)); S)))).obj
+              ((line l E c)⟦(2 : ℤ)⟧))) ⟶
+          (SpTowerShriek.Ev l E S n).obj (unit S (Arings l E S)))
+        (W : proEtaleDerivedCategory S (SpTowerShriek.R l E n)) (w : _ ⟶ W) (_ : IsIso w)
+        (r : _ ⟶ W),
+        SpTowerProjection.finiteProperMap l E b
+            (o.geometry (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)) n
+            ((SpTowerShriek.openD l E b (o.openOp (𝟙 ℙ(Option (ULift.{u} (Fin 1)); S)))).obj
+              ((line l E c)⟦(2 : ℤ)⟧))
+            ((realization l E b S (q.abelian S)).functor.obj
+              ((spDerivedCoefficientLevelExtension l E S (q.abelian S) n).obj M)) ≫ r =
+          (SpTowerProjection.levelTensor l E b S n).map (Prod.mkHom t₀ (𝟙 _)) ≫ w ∧
+        ∀ N' : proEtaleDerivedCategory ℙ(Option (ULift.{u} (Fin 1)); S) (SpTowerShriek.R l E n),
+          spFiniteConstructibleTor ℙ(Option (ULift.{u} (Fin 1)); S) (SpTowerShriek.R l E n) N' →
+          Function.Bijective fun γ : N' ⟶ _ ↦
+            (proEtaleConstantRingPushforward (SpTowerShriek.R l E n)
+              (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)).rightDerivedFunctor.map γ ≫ r)
+    (N : proEtaleDerivedCategory ℙ(Option (ULift.{u} (Fin 1)); S) (SpTowerShriek.R l E n))
+    (hN : spFiniteConstructibleTor ℙ(Option (ULift.{u} (Fin 1)); S) (SpTowerShriek.R l E n) N) :
+    Function.Bijective fun β : N ⟶ (spDerivedCoefficientEvaluation l E
+        ℙ(Option (ULift.{u} (Fin 1)); S) (q.abelian ℙ(Option (ULift.{u} (Fin 1)); S)) n).obj
+          ((twistedPullback l E b o q (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) t).obj
+            ((spDerivedCoefficientLevelExtension l E S (q.abelian S) n).obj M)) ↦
+      (SpTowerShriek.finiteF l E b (projectiveLineCompactification S) n).map β ≫
+        (compactSupportEvaluationIso l E b o q (projectiveLineCompactification S) n).inv.app
+          ((twistedPullback l E b o q (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) t).obj
+            ((spDerivedCoefficientLevelExtension l E S (q.abelian S) n).obj M)) ≫
+        (spDerivedCoefficientEvaluation l E S (q.abelian S) n).map
+          ((projectiveLineTraceCounit l E S b o q t ψ
+            (eqToHom (congrArg (fun g ↦ (SpTowerShriek.push l E b g).obj
+              ((line l E c)⟦(2 : ℤ)⟧)) hp.symm) ≫ p.trace l E) lu
+            (isIso_projectiveLineProjection l E S k b o q c)).app
+            ⟨_, levelwiseConstructibleTowers_of_constructible l E b q
+              (spConstructibleTorTowers_levelExtension_obj l E (q.abelian S) k n M hM)⟩) := by
+  obtain ⟨t₀, W, w, hw, r, hr, hbij⟩ := href
+  obtain ⟨c₀, hc₀⟩ := exists_levelTrace_eq_comp l E S b o c t cS tS p hp n t₀
+  let P := ℙ(Option (ULift.{u} (Fin 1)); S)
+  let hK := levelwiseConstructibleTowers_of_constructible l E b q
+    (spConstructibleTorTowers_levelExtension_obj l E (q.abelian S) k n M hM)
+  let K : (levelwiseConstructibleTowers l E b q S).FullSubcategory := ⟨_, hK⟩
+  have hπ := isIso_projectiveLineProjection l E S k b o q c
+  have : IsIso (SpTowerProjection.finiteProperMap l E b (o.geometry (P ↘ S)) n
+      ((SpTowerShriek.openD l E b (o.openOp (𝟙 P))).obj ((line l E c)⟦(2 : ℤ)⟧))
+      ((realization l E b S (q.abelian S)).functor.obj K.obj)) :=
+    isIso_finiteProperMap_projectiveLine l E S k b o c n _
+      (spFiniteConstructibleTor_of_iso _ ((levelComparison l E b q S n).app K.obj).symm (hK n))
+  have : IsIso (SpTowerProjection.properMap l E b o (projectiveLineCompactification S)
+      ((line l E c)⟦(2 : ℤ)⟧) ((realization l E b S (q.abelian S)).functor.obj K.obj)) :=
+    NatIso.isIso_app_of_isIso (Functor.whiskerLeft ((levelwiseConstructibleTowers l E b q S).ι ⋙
+      (realization l E b S (q.abelian S)).functor) (SpTowerProjection.projectionNatTrans l E b
+      (o.geometry (P ↘ S)) ((SpTowerShriek.openD l E b (o.openOp (𝟙 P))).obj
+        ((line l E c)⟦(2 : ℤ)⟧)))) K
+  obtain ⟨a, ha, β', hβ', hform⟩ := exists_levelFormula_projectiveLineTraceCounit l E S b o q t ψ
+    (eqToHom (congrArg (fun g ↦ (SpTowerShriek.push l E b g).obj
+      ((line l E c)⟦(2 : ℤ)⟧)) hp.symm) ≫ p.trace l E) lu hπ n K
+  refine bijective_levelCounit_of_bijective_comp l E S k b o q t _ n M hM
+    (inv β' ≫ (SpTowerProjection.levelTensor l E b S n).map (Prod.mkHom c₀ (𝟙 _)) ≫ β')
+    (fun N hN ↦ ?_) N hN
+  have hr' : inv (SpTowerProjection.finiteProperMap l E b (o.geometry (P ↘ S)) n
+      ((SpTowerShriek.openD l E b (o.openOp (𝟙 P))).obj ((line l E c)⟦(2 : ℤ)⟧))
+      ((realization l E b S (q.abelian S)).functor.obj K.obj)) ≫
+      (SpTowerProjection.levelTensor l E b S n).map (Prod.mkHom t₀ (𝟙 _)) = r ≫ inv w := by
+    rw [IsIso.inv_comp_eq, reassoc_of% hr, IsIso.hom_inv_id, Category.comp_id]
+  have hfun : (fun β : N ⟶ (spDerivedCoefficientEvaluation l E P (q.abelian P) n).obj
+        ((twistedPullback l E b o q (P ↘ S) t).obj K.obj) ↦
+      (SpTowerShriek.finiteF l E b (projectiveLineCompactification S) n).map β ≫
+        (compactSupportEvaluationIso l E b o q (projectiveLineCompactification S) n).inv.app
+          ((twistedPullback l E b o q (P ↘ S) t).obj K.obj) ≫
+        (spDerivedCoefficientEvaluation l E S (q.abelian S) n).map
+            ((projectiveLineTraceCounit l E S b o q t ψ (eqToHom (congrArg
+              (fun g ↦ (SpTowerShriek.push l E b g).obj ((line l E c)⟦(2 : ℤ)⟧)) hp.symm) ≫
+                p.trace l E) lu hπ).app K) ≫
+          inv β' ≫ (SpTowerProjection.levelTensor l E b S n).map (Prod.mkHom c₀ (𝟙 _)) ≫ β') =
+      fun β ↦
+        (proEtaleConstantRingPushforward (SpTowerShriek.R l E n) (P ↘ S)).rightDerivedFunctor.map
+          ((levelOpen l E (projectiveLineCompactification S) b n).map β ≫ a) ≫ r ≫ inv w ≫ β' := by
+    funext β
+    rw [reassoc_of% hform, IsIso.hom_inv_id_assoc, ← Functor.map_comp_assoc]
+    have hpm : ∀ {A₁ A₂ A₃ B₁ : WeilConjectures.SemilinearSections.D (ProEt.topology S)
+        (SpTowerShriek.B l E S n)} (f₁ : A₁ ⟶ A₂) (f₂ : A₂ ⟶ A₃),
+        Prod.mkHom f₁ (𝟙 B₁) ≫ Prod.mkHom f₂ (𝟙 B₁) = Prod.mkHom (f₁ ≫ f₂) (𝟙 B₁) := by
+      intros
+      simp [Prod.mkHom]
+    rw [hpm, ← hc₀, reassoc_of% hr', finiteF_map, Functor.map_comp_assoc]
+  rw [hfun]
+  have h1 := Functor.bijective_map_comp_of_isoId
+    (proEtaleConstantRingPushforward (SpTowerShriek.R l E n) (P ↘ S)).rightDerivedFunctor
+    (levelOpen l E (projectiveLineCompactification S) b n)
+    (Scheme.sfIntrinsicDerivedOpenId (SpTowerShriek.R l E n) P) a r
+    (hbij _ (spFiniteConstructibleTor_of_iso _
+      ((Scheme.sfIntrinsicDerivedOpenId (SpTowerShriek.R l E n) P).app N).symm hN))
+  convert (asIso (inv w ≫ β')).homToEquiv.bijective.comp h1 using 1
+  funext β
+  simp [Iso.homToEquiv]
+
+
 /-- **Nondegeneracy of the trace at level `n`.** For the trace of a projective-line model on the
 geometry of `q`, the level `n` of the trace counit `projectiveLineTraceCounit` at the tower `L_n M`
 extended from a constructible complex `M` of finite Tor dimension at level `n` is a representing
@@ -264,6 +530,10 @@ theorem bijective_projectiveLineTraceCounit (k : Type u) [Field k] [NeZero (l : 
             (isIso_projectiveLineProjection l E S k b o q c)).app
             ⟨_, levelwiseConstructibleTowers_of_constructible l E b q
               (spConstructibleTorTowers_levelExtension_obj l E (q.abelian S) k n M hM)⟩) := by
+  refine bijective_projectiveLineTraceCounit_of_reference l E S k b o q c t cS tS p hp ψ lu n M hM
+    ?_ N hN
+  -- Missing: a reference level trace whose counit is a representing pair, transported from the
+  -- étale trace adjunction `Etale.exists_projectiveLineAdjunction`.
   sorry
 
 /-- The trace counit `ε : Rq_{*,•} (G K) ⟶ K` of the projective line relative to given level `n`
