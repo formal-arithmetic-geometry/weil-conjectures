@@ -894,6 +894,7 @@ public import WeilConjectures.Algebra.Homology.RingHomExtensionTransport
 public import WeilConjectures.Algebra.Homology.RingIsomorphismTensorTransport
 public import WeilConjectures.Algebra.Homology.RingPseudoCoherentSummand
 public import WeilConjectures.Algebra.Homology.RingTensorCohomology
+public import WeilConjectures.Algebra.Homology.Ringed.CoefficientTensorModelsSingle
 public import WeilConjectures.Algebra.Homology.Ringed.RingedDerivedSliceData
 public import WeilConjectures.Algebra.Homology.Ringed.RingedDerivedSliceLocalization
 public import WeilConjectures.Algebra.Homology.Ringed.RingedDerivedTensorNativeSupplement

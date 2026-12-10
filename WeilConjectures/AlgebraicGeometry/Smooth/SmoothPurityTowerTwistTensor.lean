@@ -7,6 +7,7 @@ module
 
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityTowerTwist
 public import WeilConjectures.AlgebraicGeometry.SpTowerCalculus.CoefficientTowerRealizationShift
+public import WeilConjectures.Algebra.Homology.Ringed.CoefficientTensorModelsSingle
 
 /-!
 # The twisted pullback as a tensor product with the Tate line
@@ -20,13 +21,18 @@ by the Tate line.
 
 * `AlgebraicGeometry.ProEtale.SpTowerCalculus.twistedPullbackRealizationIso`: the realization of
   `f^* K (1)[2]` is the twisted inverse image of the realization of `K`.
+* `AlgebraicGeometry.ProEtale.SpTowerCalculus.twistShiftIsoTensor`: the twist followed by the
+  shift by two is the derived tensor product with the Tate line shifted by two.
+* `AlgebraicGeometry.ProEtale.SpTowerCalculus.tensorUnitIso`: the derived tensor product with the
+  coefficient unit is the identity.
 
-## Main statements
+## Implementation details
 
-* `AlgebraicGeometry.ProEtale.SpTowerCalculus.nonempty_twistShiftIsoTensor`: the twist followed
-  by the shift by two is the derived tensor product with the Tate line shifted by two.
-* `AlgebraicGeometry.ProEtale.SpTowerCalculus.nonempty_tensorUnitIso`: the derived tensor
-  product with the coefficient unit is the identity.
+The twist is the termwise tensor product with the Tate line. Since this is exact, the Tate line
+shifted by two is K-flat, and the derived tensor product with it is computed on K-flat complexes
+by the total tensor product, which is the termwise twist followed by the shift
+(`WeilConjectures.CoefficientTensorModels.mapDerivedCategoryShiftIsoTensor`). The K-flat
+complexes present the derived category, so this extends to all objects.
 -/
 
 @[expose] public noncomputable section
@@ -64,33 +70,34 @@ def twistedPullbackRealizationIso (b : SpTowerShriek.Base l E)
       (RX.functor.commShiftIso (2 : ℤ)) :) ≪≫
     Functor.isoWhiskerRight e (shiftFunctor _ (2 : ℤ))
 
-/-- If `ℓ` is invertible on `X`, the Tate twist of strict systems followed by the shift by two
-is the derived tensor product with the Tate line shifted by two. -/
-theorem nonempty_twistShiftIsoTensor (b : SpTowerShriek.Base l E) {X : Scheme.{u}}
-    (hX : IsUnit (l : Γ(X, ⊤))) (c : Chern l E X) (t : Twisting l E c) :
-    Nonempty (t.T l E ⋙ shiftFunctor _ (2 : ℤ) ≅
-      (Functor.curry.obj (SpTowerShriek.tensor l E b X)).obj ((line l E c)⟦(2 : ℤ)⟧)) := by
-  sorry
+/-- The Tate twist of strict systems followed by the shift by two is the derived tensor product
+with the Tate line shifted by two. The twist is the termwise tensor product with the Tate line,
+which computes the derived tensor product on K-flat complexes. -/
+def twistShiftIsoTensor (b : SpTowerShriek.Base l E) {X : Scheme.{u}} (c : Chern l E X)
+    (t : Twisting l E c) :
+    t.T l E ⋙ shiftFunctor _ (2 : ℤ) ≅
+      (Functor.curry.obj (SpTowerShriek.tensor l E b X)).obj ((line l E c)⟦(2 : ℤ)⟧) :=
+  letI := WeilConjectures.SemilinearSections.abelianSheafify.{u + 1, u, u + 1}
+    (WeilConjectures.coefficientSequenceTopology (Scheme.ProEt.topology X))
+  letI := WeilConjectures.SemilinearSections.locallyBijective.{u + 1, u, u + 1}
+    (WeilConjectures.coefficientSequenceTopology (Scheme.ProEt.topology X))
+  let M := (b.tensorNormalization X).some
+  let T : WeilConjectures.CoefficientTensorModels.{u + 1, u + 1, u, u + 2} _ _
+      (b.calculus X).closed := M.2 ▸ M.1.models
+  T.mapDerivedCategoryShiftIsoTensor _ _ (lineModule l E c) t.equivalence.functor
+    (eqToIso t.forward ≪≫
+      SheafOfModules.siteSheafTensorRightIso (systemRing l E X) (lineModule l E c)) 2
+    (hF := t.additive) (hFl := t.limits) (hFc := t.colimits)
 
 /-- The derived tensor product of strict systems with the coefficient unit is the identity. -/
-theorem nonempty_tensorUnitIso (b : SpTowerShriek.Base l E) (S : Scheme.{u}) :
-    Nonempty ((Functor.curry.obj (SpTowerShriek.tensor l E b S)).obj (unit S (Arings l E S)) ≅
-      𝟭 _) := by
-  have key {C : Type (u + 2)} [Category.{u + 2} C] [MonoidalCategory C] {U : C}
-      (e : U ≅ MonoidalCategory.tensorUnit C) :
-      Nonempty ((Functor.curry.obj (MonoidalCategory.tensor C)).obj U ≅ 𝟭 C) :=
-    ⟨NatIso.ofComponents (fun K ↦ (MonoidalCategory.tensor C).mapIso (e.prod (Iso.refl K)) ≪≫
-      MonoidalCategoryStruct.leftUnitor K) fun f ↦ by
-        simp only [Functor.curry_obj_obj_map, Functor.mapIso_hom, Iso.trans_hom, Iso.prod_hom,
-          Iso.refl_hom, MonoidalCategory.tensor_map, Functor.id_map, Category.assoc]
-        rw [← MonoidalCategory.leftUnitor_naturality f]
-        simp only [MonoidalCategory.id_tensorHom, MonoidalCategory.tensorHom_id,
-          MonoidalCategory.whisker_exchange_assoc]⟩
-  obtain ⟨⟨M, hM⟩⟩ := b.tensorNormalization S
-  simp only [SpTowerShriek.tensor]
-  rw [← hM]
-  exact @key _ _ M.closed.monoidal _
-    ((DerivedCategory.singleFunctorIsoCompQ _ 0).app _ ≪≫
-      (RingedSiteDualityModel.unitIso.{u + 1, u, u + 1, u + 2} M).symm)
+def tensorUnitIso (b : SpTowerShriek.Base l E) (S : Scheme.{u}) :
+    (Functor.curry.obj (SpTowerShriek.tensor l E b S)).obj (unit S (Arings l E S)) ≅ 𝟭 _ :=
+  let M := (b.tensorNormalization S).some
+  letI := M.1.closed.monoidal
+  (M.2 ▸ ((Functor.curry.obj (MonoidalCategory.tensor _)).mapIso
+      ((DerivedCategory.singleFunctorIsoCompQ _ 0).app _ ≪≫
+        (RingedSiteDualityModel.unitIso.{u + 1, u, u + 1, u + 2} M.1).symm) ≪≫
+      NatIso.ofComponents (fun K ↦ MonoidalCategoryStruct.leftUnitor K) fun f ↦ by simp) :
+    (Functor.curry.obj (b.calculus S).closed.tensor).obj (unit S (Arings l E S)) ≅ 𝟭 _)
 
 end AlgebraicGeometry.ProEtale.SpTowerCalculus
