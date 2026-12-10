@@ -98,6 +98,15 @@ noncomputable def arrowIsoMapRightDerivedLowerStarProjectionMap
 
 end LowerStar
 
+omit [Etale.UpperStarPreservesFlat A] in
+/-- The tensor comparison of `Lg^*` is the general one of the exact monoidal functor `g^*`
+(`AlgebraicGeometry.Etale.leftDerivedUpperStarTensorComparison_eq_leftDerivedTensorComparison`),
+stated over a general coefficient category so that the kernel checks it there. -/
+private lemma leftDerivedUpperStarTensorComparison_eq_leftDerivedTensorComparison'
+    [Etale.UpperStarPreservesFlat A] {Z Y : Scheme.{u}} (g : Z ⟶ Y) :
+    leftDerivedUpperStarTensorComparison A g = (upperStar A g).leftDerivedTensorComparison :=
+  rfl
+
 end General
 
 -- Use the monoidal structure of the derived tensor product of étale sheaves, see
@@ -187,7 +196,10 @@ lemma comparisonCompatible_leftDerivedUpperStarEtaleSheafExtendScalarsIso :
       (leftDerivedUpperStarTensorComparison _ g) (leftDerivedUpperStarTensorComparison _ g)
       (asIso (sheafExtendScalars φ Z).leftDerivedTensorComparison)
       (asIso (sheafExtendScalars φ Y).leftDerivedTensorComparison) :=
-  Functor.comparisonCompatible_leftDerivedTensorComparison_of_counit _ _ _ _
+by
+  rw [leftDerivedUpperStarTensorComparison_eq_leftDerivedTensorComparison',
+    leftDerivedUpperStarTensorComparison_eq_leftDerivedTensorComparison']
+  exact Functor.comparisonCompatible_leftDerivedTensorComparison_of_counit _ _ _ _
     (sheafExtendScalarsCompUpperStarIso φ g) (leftDerivedUpperStarEtaleSheafExtendScalarsIso φ g)
     (leftDerivedEtaleSheafExtendScalarsUpperStarCompIso φ g).hom
     (leftDerivedUpperStarEtaleSheafExtendScalarsIso_inv_app_comp_leftDerivedFunctorCounit φ g)
