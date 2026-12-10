@@ -499,8 +499,8 @@ theorem bijective_projectiveLineTraceCounit (k : Type u) [Field k] [NeZero (l : 
     (b : SpTowerShriek.Base l E) (o : SpTowerShriek.Operations l E b) (q : Coordinates l E b)
     [S.Over (Spec (.of k))] [IsSeparated (S ↘ Spec (.of k))]
     [LocallyOfFiniteType (S ↘ Spec (.of k))] [QuasiCompact (S ↘ Spec (.of k))]
-    (c : Chern l E ℙ(Option (ULift.{u} (Fin 1)); S)) (_hc : c.Normalized l E)
-    (t : Twisting l E c) (cS : Chern l E S) (_hcS : cS.Normalized l E) (tS : Twisting l E cS)
+    (c : Chern l E ℙ(Option (ULift.{u} (Fin 1)); S))
+    (t : Twisting l E c) (cS : Chern l E S) (tS : Twisting l E cS)
     (p : DiagonalTrace.Model l E b S ℙ(Option (ULift.{u} (Fin 1)); S)
       (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) cS c tS t)
     (hp : p.geometry = o.geometry (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)) [IsIso (p.bq l E)]
@@ -641,7 +641,7 @@ theorem exists_traceCounit_levelAutomorphism_projectiveLine (k : Type u) [Field 
     (o.geometry (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)) m hm hS cS c hcS hc tS t
   have := DiagonalTrace.isIso_bq l E p (finiteChernNormalization_of_normalized l E c hc) hS
   exact exists_traceCounit_levelAutomorphism_projectiveLine_of_bijective l E S k b o q hP c t adj
-    ⟨_, bijective_projectiveLineTraceCounit l E S k b o q c hc t cS hcS tS p hp
+    ⟨_, bijective_projectiveLineTraceCounit l E S k b o q c t cS tS p hp
       (twistShiftIsoTensor l E b c t) (tensorUnitIso l E b S)⟩
 
 /-- The trace counit `ε : Rq_{*,•} (G K) ⟶ K` of the projective line on levelwise constructible
