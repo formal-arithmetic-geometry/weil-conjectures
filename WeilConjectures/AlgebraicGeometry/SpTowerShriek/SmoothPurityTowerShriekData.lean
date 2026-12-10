@@ -324,6 +324,15 @@ structure Geometry (b : Base l E) {X Y : Scheme.{u}} (f : X ⟶ Y) where
             (Scheme.ProEt.topology X) (B l E X n) ⥤
           SemilinearSections.Mod.{u + 1, u, u + 1}
             (Scheme.ProEt.topology Y) (B l E Y n), L ⊣ P)
+  /-- The underlying sheaf of a level direct image is the set-sheaf direct image of the
+  underlying sheaf, by the identity on sections. -/
+  levelPush_sections : ∀ (n : ℕ)
+    (N : SemilinearSections.Mod.{u + 1, u, u + 1} (Scheme.ProEt.topology X)
+      (generic.coefficients n)) (U : Y.ProEtᵒᵖ)
+    (x : ((SemilinearSections.underlying.{u + 1, u, u + 1}
+      (Scheme.ProEt.topology Y) (B l E Y n)).obj
+        ((generic.levelPush n).obj N)).obj.obj U),
+    HEq (((generic.levelPushUnderlying n).hom.app N).hom.app U x) x
   /-- Total right derived direct image evaluation, including on D+. -/
   pushEvaluation : ∀ n : ℕ,
     push.rightDerivedFunctor ⋙ Ev l E Y n ≅

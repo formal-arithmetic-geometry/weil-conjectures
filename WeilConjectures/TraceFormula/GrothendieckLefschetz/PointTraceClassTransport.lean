@@ -5,7 +5,11 @@ Authors: Claude
 -/
 module
 
-public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClassZigzag
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClassTransportExchange
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClassTransportMate
+public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClassTransportPairing
+public import WeilConjectures.CategoryTheory.Monoidal.Closed.MateTransport
+import WeilConjectures.Tactic.ExactByKernel
 
 /-!
 # The transport of the coefficient of the graph correspondence on the point
@@ -125,7 +129,48 @@ lemma pointGraph_transport (hK : constructibleFiniteTor (ModuleCat.{u + 1} Λ) �
           (rightDerivedUpperShriekPullbackFstIso Λ (𝟙 𝔰) (𝟙 𝔰) K).inv) ≫
       (pointDiagonalUpperShriekFstIso K).hom =
       (leftDerivedUpperStarId (ModuleCat.{u + 1} Λ) 𝔰).inv.app K ≫ ψ := by
-  sorry
+  refine Functor.LaxMonoidal.tensorHom_comp_μ_comp_map_eq_of_mate (𝔏δ)
+    (pointDiagonalUpperStarProjIso p₂𝔰 (pullback.diagonal_snd _) K)
+    ((derivedTensorHomAdjunction (ModuleCat.{u + 1} Λ)
+      ((𝔏δ).obj ((L((p₂𝔰)^*[ModuleCat.{u + 1} Λ])).obj K))).homEquiv _ _
+        ((ρ_ _).hom ≫ pointGraphDiagonalCoeff ψ))
+    ((derivedTensorHomAdjunction (ModuleCat.{u + 1} Λ)
+      ((𝔏δ).obj ((L((p₂𝔰)^*[ModuleCat.{u + 1} Λ])).obj K))).counit.app
+        ((R(δ𝔰)^![Λ]).obj ((R(p₁𝔰)^![Λ]).obj K)) :
+      (𝔏δ).obj ((L((p₂𝔰)^*[ModuleCat.{u + 1} Λ])).obj K) ⊗ _ ⟶ _)
+    (pointGraphDiagonalCoeff ψ) ?hm
+    (rightDerivedUpperShriekDerivedHomIso Λ δ𝔰 ((L((p₂𝔰)^*[ModuleCat.{u + 1} Λ])).obj K)
+      ((R(p₁𝔰)^![Λ]).obj K)).inv
+    ((pointDiagonalUpperShriekIso Λ Ω).hom.app
+      ((RHom(pullback (𝟙 𝔰) (𝟙 𝔰))[ModuleCat.{u + 1} Λ].obj
+        (op ((L((p₂𝔰)^*[ModuleCat.{u + 1} Λ])).obj K))).obj ((R(p₁𝔰)^![Λ]).obj K)))
+    ((pointDiagonalUpperShriekIso Λ Ω).hom.app ((R(p₁𝔰)^![Λ]).obj K))
+    ((derivedTensorHomAdjunction (ModuleCat.{u + 1} Λ)
+      ((L((p₂𝔰)^*[ModuleCat.{u + 1} Λ])).obj K)).counit.app ((R(p₁𝔰)^![Λ]).obj K) :
+        (L((p₂𝔰)^*[ModuleCat.{u + 1} Λ])).obj K ⊗ _ ⟶ _) ?hχ
+    ((R(δ𝔰)^![Λ]).map (kunnethVerdierIso Λ (𝟙 𝔰) (𝟙 𝔰) hK hK).inv)
+    ((pointDiagonalUpperShriekIso Λ Ω).hom.app (𝔈 K) :
+      _ ⟶ (𝔏δ).obj ((L((p₁𝔰)^*[ModuleCat.{u + 1} Λ])).obj K ⊗
+        (L((p₂𝔰)^*[ModuleCat.{u + 1} Λ])).obj (𝔇 K)))
+    ((kunnethVerdierIso Λ (𝟙 𝔰) (𝟙 𝔰) hK hK).inv :
+      _ ⟶ (L((p₁𝔰)^*[ModuleCat.{u + 1} Λ])).obj K ⊗
+        (L((p₂𝔰)^*[ModuleCat.{u + 1} Λ])).obj (𝔇 K)) ?hκ _ ?hp _ ?hz _
+    (((rightDerivedUpperShriekCompIso Λ δ𝔰 p₁𝔰).app K).inv ≫
+      ((rightDerivedUpperShriekIsoOfEq (Λ := Λ) (pullback.diagonal_fst (𝟙 𝔰))).app K).hom ≫
+      (rightDerivedUpperShriekIdIso Λ 𝔰).hom.app K) ?hφ _ ?hr
+  case hm =>
+    exact ((derivedTensorHomAdjunction (ModuleCat.{u + 1} Λ) _).homEquiv_counit _ _ _).symm.trans
+      (Equiv.symm_apply_apply _ _)
+  case hχ => exact_by_kernel pointDiagonal_derivedHomIso_inv_comp_counit (Λ := Λ) (Ω := Ω) (K := K)
+  case hκ =>
+    exact_by_kernel map_kunnethVerdierIso_inv_comp_pointDiagonalUpperShriekIso
+      (Ω := Ω) hK
+  case hp => exact_by_kernel pointGraph_kunnethVerdierIso_inv_pairing (Ω := Ω) hK
+  case hz => exact_by_kernel pointGraph_mate_comp_verdierDualityIso_hom hK ψ
+  case hφ =>
+    exact_by_kernel pointDiagonalUpperShriekIso_hom_app_comp_pointDiagonalUpperShriekFstIso_hom
+      (Λ := Λ) (Ω := Ω) (K := K)
+  case hr => exact_by_kernel inv_comp_pointGraphDiagonalCoeff_comp ψ
 
 end Point
 
