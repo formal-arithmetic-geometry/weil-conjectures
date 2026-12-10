@@ -7,6 +7,7 @@ module
 
 public import WeilConjectures.SixFunctors.Etale.Derived.BoundaryDuality
 public import WeilConjectures.CategoryTheory.Adjunction.RightAdjointUniqNaturality
+import WeilConjectures.Tactic.ExactModProofs
 
 /-!
 # Naturality of the exceptional inverse image of an internal hom
@@ -60,7 +61,7 @@ lemma rightDerivedUpperShriekDerivedHomIso_hom_naturality_left
           ((R(f)^![Λ]).obj N) := by
   have := isIso_projectionMap_of_finite Λ f
   dsimp only [rightDerivedUpperShriekDerivedHomIso, Iso.app_hom]
-  refine ParametrizedAdjunction.rightAdjointUniq_comp_hom_app_naturality
+  have key := ParametrizedAdjunction.rightAdjointUniq_comp_hom_app_naturality
     (rightDerivedUpperShriekAdjunction Λ f) (derivedTensorHomAdjunction₂ (ModuleCat.{u + 1} Λ) Y)
     (derivedTensorHomAdjunction₂ (ModuleCat.{u + 1} Λ) X) (L((f)^*[ModuleCat.{u + 1} Λ]))
     (fun (M : _root_.DerivedCategory (Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ))) ↦
@@ -78,18 +79,20 @@ lemma rightDerivedUpperShriekDerivedHomIso_hom_naturality_left
         Functor.isoWhiskerRight
           ((derivedTensorBraiding (ModuleCat.{u + 1} Λ) X).app _).symm
           (R(f)_![ModuleCat.{u + 1} Λ])) (fun m ↦ ?_) m N
-  ext Z
-  simp only [NatTrans.comp_app, Functor.whiskerLeft_app, Functor.whiskerRight_app, Iso.trans_hom,
-    Functor.isoWhiskerLeft_hom, Functor.isoWhiskerRight_hom, Iso.symm_hom, Iso.app_hom,
-    Iso.app_inv, Category.assoc]
-  exact comp_comp_comp_eq_of_squares
-    (NatTrans.naturality_app (derivedTensorBraiding (ModuleCat.{u + 1} Λ) Y).hom _ m)
-    (((projectionMap (ModuleCat.{u + 1} Λ) f).app Z).naturality m)
-    (((R(f)_![ModuleCat.{u + 1} Λ]).map_comp _ _).symm.trans
-      ((congrArg (R(f)_![ModuleCat.{u + 1} Λ]).map
-      (NatTrans.naturality_app (derivedTensorBraiding (ModuleCat.{u + 1} Λ) X).inv Z
-        ((L((f)^*[ModuleCat.{u + 1} Λ])).map m))).trans
-        ((R(f)_![ModuleCat.{u + 1} Λ]).map_comp _ _)))
+  -- the unfolded goal carries the auxiliary proofs of `rightDerivedUpperShriekDerivedHomIso`
+  · cast_proofs key
+  · ext Z
+    simp only [NatTrans.comp_app, Functor.whiskerLeft_app, Functor.whiskerRight_app, Iso.trans_hom,
+      Functor.isoWhiskerLeft_hom, Functor.isoWhiskerRight_hom, Iso.symm_hom, Iso.app_hom,
+      Iso.app_inv, Category.assoc]
+    exact comp_comp_comp_eq_of_squares
+      (NatTrans.naturality_app (derivedTensorBraiding (ModuleCat.{u + 1} Λ) Y).hom _ m)
+      (((projectionMap (ModuleCat.{u + 1} Λ) f).app Z).naturality m)
+      (((R(f)_![ModuleCat.{u + 1} Λ]).map_comp _ _).symm.trans
+        ((congrArg (R(f)_![ModuleCat.{u + 1} Λ]).map
+        (NatTrans.naturality_app (derivedTensorBraiding (ModuleCat.{u + 1} Λ) X).inv Z
+          ((L((f)^*[ModuleCat.{u + 1} Λ])).map m))).trans
+          ((R(f)_![ModuleCat.{u + 1} Λ]).map_comp _ _)))
 
 /-- The isomorphism `Rf^! RHom(M, N) ≅ RHom(Lf^* M, Rf^! N)` is natural in `N`. -/
 @[reassoc]
