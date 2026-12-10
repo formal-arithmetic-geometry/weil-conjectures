@@ -270,8 +270,6 @@ private theorem Morphism.deltaReduction_pull_Q_source {V U : Site.{u}} (f : Morp
   rw [Category.assoc, hrP, ← (f.towerPull A).map_comp_assoc, hRV, Functor.map_comp,
     Category.assoc]
 
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The middle step of `Morphism.deltaReduction_pull_Q`: the reduction unit commutes with the
 strict inverse-image comparison. -/
 private theorem Morphism.deltaReduction_pull_Q_middle {V U : Site.{u}} (f : Morphism V U)
@@ -318,8 +316,6 @@ private theorem Morphism.deltaReduction_pull_Q_middle {V U : Site.{u}} (f : Morp
   rw [← Functor.map_comp, ← hm, Functor.map_comp]
   erw [← reassoc_of% hc]
 
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The target side of `Morphism.deltaReduction_pull_Q`, followed by the comparison of the
 reduction of the inverse image, through the derived square isomorphism. -/
 private theorem Morphism.deltaReduction_pull_Q_target {V U : Site.{u}} (f : Morphism V U)
@@ -348,8 +344,6 @@ private theorem Morphism.deltaReduction_pull_Q_target {V U : Site.{u}} (f : Morp
   erw [← reassoc_of% hn, hRU]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- `Morphism.deltaReduction_pull` on a flat-term K-flat complex. -/
 private theorem Morphism.deltaReduction_pull_Q {V U : Site.{u}} (f : Morphism V U)
     (A : Type u) [CommRing A] (I : Ideal A) (P : CochainComplex (V.modules A) ℤ)

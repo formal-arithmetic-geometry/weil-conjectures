@@ -40,7 +40,6 @@ private lemma schemeMV_composition_postcompose
   rw [hf, R.map_comp]
   simpa only [Category.assoc] using congrArg (fun v ↦ v ≫ R.map t) hc
 
-set_option backward.isDefEq.respectTransparency.types false in
 -- `schemeMVOpenComposition_restricted_source_unit`, generic in the instance used for the
 -- restricted complex, so that it unifies syntactically with the other equations.
 private lemma schemeMVOpenComposition_restricted_source_unit'

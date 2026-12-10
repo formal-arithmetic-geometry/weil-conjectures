@@ -111,7 +111,6 @@ private noncomputable abbrev unitCohomologyGaEquiv (T : Scheme.{u}) (q : ℕ) :=
   AddEquiv.ofBijective (unitCohomologyToGaCohomology T q)
     (unitCohomologyToGaCohomology_bijective T q)
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The components of the comparison in
 `exists_higherDirectImageRawPresheaf_gaSheaf_unitCohomology_comparison`. -/
 private noncomputable def gaZariskiComparisonApp {X S : Scheme.{u}} (f : X ⟶ S) (q : ℕ)
@@ -124,7 +123,6 @@ private noncomputable def gaZariskiComparisonApp {X S : Scheme.{u}} (f : X ⟶ S
       q).symm.toAddMonoidHom.comp
       (higherDirectImageGaToGaCohomology f q ((AffineEtale.Spec S).obj V.unop))))
 
-set_option backward.isDefEq.respectTransparency.types false in
 private lemma gaZariskiComparisonApp_naturality {X S : Scheme.{u}} (f : X ⟶ S) (q : ℕ)
     {V V' : S.AffineEtaleᵒᵖ} (g : V ⟶ V') :
     ((AffineEtale.Spec S).op ⋙ (higherDirectImageRawPresheafFunctor f q).obj X.gaSheaf).map g ≫
@@ -140,14 +138,12 @@ private lemma gaZariskiComparisonApp_naturality {X S : Scheme.{u}} (f : X ⟶ S)
   refine Eq.trans ?_ (unitCohomologyToGaCohomology_naturality _ q _).symm
   exact congrArg (gaCohomologyPullback _ q) ((unitCohomologyGaEquiv _ q).apply_symm_apply _).symm
 
-set_option backward.isDefEq.respectTransparency.types false in
 private lemma gaZariskiComparisonApp_bijective {X S : Scheme.{u}} (f : X ⟶ S) (q : ℕ)
     (V : S.AffineEtale) :
     Function.Bijective (gaZariskiComparisonApp f q (op V)) :=
   AddEquiv.ulift.symm.bijective.comp ((unitCohomologyGaEquiv _ q).symm.bijective.comp
     (higherDirectImageGaToGaCohomology_bijective f q _))
 
-set_option backward.isDefEq.respectTransparency.types false in
 private lemma gaZariskiComparisonApp_smul {X S : Scheme.{u}} (f : X ⟶ S) (q : ℕ)
     (V : S.AffineEtale) (a : Γ(((AffineEtale.Spec S).obj V).left, ⊤))
     (x : ((higherDirectImageRawPresheafFunctor f q).obj X.gaSheaf).obj

@@ -29,25 +29,21 @@ open CategoryTheory
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Weak sheafification of abelian presheaves on the slices of the opens of a scheme. -/
 private theorem hasWeakSheafify_over (X : Scheme.{u}) (V : X.Opens) :
     HasWeakSheafify ((Opens.grothendieckTopology X).over V) AddCommGrpCat.{u} :=
   inferInstance
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Local bijectivity detects sheafification isomorphisms on the slices of the opens. -/
 private theorem wEqualsLocallyBijective_over (X : Scheme.{u}) (V : X.Opens) :
     ((Opens.grothendieckTopology X).over V).WEqualsLocallyBijective AddCommGrpCat.{u} :=
   inferInstance
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Local bijectivity detects sheafification isomorphisms on an iterated slice of the opens. -/
 private theorem wEqualsLocallyBijective_over_over (X : Scheme.{u}) (U : X.Opens) (V : Over U) :
     (((Opens.grothendieckTopology X).over U).over V).WEqualsLocallyBijective AddCommGrpCat.{u} :=
   inferInstance
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Sheafification of abelian presheaves on an iterated slice of the opens of a scheme. -/
 private theorem hasSheafify_over_over (X : Scheme.{u}) (U : X.Opens) (V : Over U) :
     HasSheafify (((Opens.grothendieckTopology X).over U).over V) AddCommGrpCat.{u} :=
@@ -91,8 +87,6 @@ private noncomputable def overLocalGeneratorsData (X : Scheme.{u}) (F : X.Module
         let g := (q.generators i.2.1).map (SheafOfModules.pushforward.{u} ψ) η
         exact g }
 
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.defeqAttrib.useBackward true in
 /-- Restriction preserves finite type: pull the local generating cover back along
 `Over.forget U`; its local maps preserve colimits and the unit, hence carry each finite
 family of generators to a finite family.

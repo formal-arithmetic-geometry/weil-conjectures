@@ -245,7 +245,6 @@ end
 
 namespace RestrictionTransport
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The transport functor from the localized site to the open subscheme is additive. -/
 lemma overEquiv_functor_additive {X : Scheme.{u}} (U : X.Opens) :
     (Equivalence.functor
@@ -254,7 +253,6 @@ lemma overEquiv_functor_additive {X : Scheme.{u}} (U : X.Opens) :
       (Scheme.Modules.overEquiv U)).Additive :=
   Functor.additive_of_preserves_binary_products _
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The transport functor from the open subscheme to the localized site is additive. -/
 lemma overEquiv_inverse_additive {X : Scheme.{u}} (U : X.Opens) :
     (Equivalence.inverse

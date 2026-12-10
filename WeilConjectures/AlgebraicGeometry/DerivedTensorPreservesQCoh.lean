@@ -114,8 +114,6 @@ private theorem derivedTensor_cohomology_isQuasicoherent_of_isAffine.{wS}
   exact (SheafOfModules.isQuasicoherent (moduleRings S.toRingedSpace)).prop_of_iso c.symm
     (@Scheme.Modules.isQuasicoherent_restrictFunctor _ _ S.toSpecΓ inferInstance _ this)
 
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.isDefEq.respectTransparency.types false in
 -- The independent localizations and their tensor instances require extra elaboration steps.
 set_option synthInstance.maxSize 2048 in
 /-- Affine-local cohomology calculation for a K-flat tensor representative

@@ -98,7 +98,6 @@ private theorem rawModuleScalar_source_class_formula_aux
     ← moduleAbelianDerivedUpperStarIso_hom_app_eq Λ f.left] at key
   exact key
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Commute the source and class factors before attaching any coefficient tail. -/
 theorem rawModuleScalar_source_class_formula
     (Λ : Type (u + 1)) [CommRing Λ] {W S : Scheme.{u}} (k : W ⟶ S)
