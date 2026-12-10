@@ -1006,6 +1006,211 @@ private theorem brown_inverse_cochain_face
   simpa only [Category.assoc, Iso.app_inv, Functor.mapIso_inv,
     NatIso.mapHomologicalComplex, Iso.symm_hom] using hh
 
+section CubeStages
+variable (O : Type (u + 1)) [CommRing O] (t : O)
+  {V W : Scheme.{u}} (g : V ⟶ W) (A : StrictEtaleOrdinaryImage O t g)
+  (PW : StrictEtaleEvaluation W O t) (PV : StrictEtaleEvaluation V O t)
+  (B : CoefficientSystemDerivedImage (J := W.smallEtaleTopology)
+    (K := V.smallEtaleTopology) O t _ _ _ A PW PV)
+  (RV : StrictEtaleBrownRealization O t V PV)
+  (RW : StrictEtaleBrownRealization O t W PW)
+  (rg : ∀ k, StrictEtaleBrownImageRealization O t g k A (B.level k) RV RW)
+  {m n : ℕ} (h : m ≤ n)
+  (hinverse : ∀ k (K : CochainComplex (strictEtaleLevel W O t k) ℤ),
+      letI : (strictEtaleBrownConstant O t V k).Additive := RV.val.ordinaryAdditive k
+      letI : (strictEtaleBrownConstant O t W k).Additive := RW.val.ordinaryAdditive k
+      letI : Functor.PreservesZeroMorphisms
+          ((A.lift k).modules ⋙ strictEtaleBrownConstant O t V k) :=
+        Functor.preservesZeroMorphisms_comp _ _
+      (rg k).inverse.hom.app (DerivedCategory.Q.obj K) ≫
+          (RV.derived k).map ((B.level k).inverseFactors.hom.app K) ≫
+          (RV.factors k).hom.app
+            (((A.lift k).modules.mapHomologicalComplex (.up ℤ)).obj K) =
+        (Etale.upperStar (ModuleCat.{u + 1} (strictEtaleBrownRing O t k))
+          g).mapDerivedCategory.map ((RW.factors k).hom.app K) ≫
+          (Etale.upperStar (ModuleCat.{u + 1} (strictEtaleBrownRing O t k))
+            g).mapDerivedCategoryFactors.hom.app
+            (((strictEtaleBrownConstant O t W k).mapHomologicalComplex (.up ℤ)).obj K) ≫
+          DerivedCategory.Q.map
+            ((NatTrans.mapHomologicalComplex
+              (strictEtaleBrownOrdinaryInverse O t g k A (B.level k) (rg k))
+              (.up ℤ)).app K))
+
+/-! The application of `brown_cochain_normalized_cube` in `brown_exact_restriction_cube` is
+checked one hypothesis at a time: each stage discharges one hypothesis, so the kernel compares
+the spelling of one hypothesis with the cube's binder in each declaration. -/
+
+private theorem brown_cube_open :
+    type_of% (
+      letI := RV.val.ordinaryAdditive
+      letI := RW.val.ordinaryAdditive
+      brown_cochain_normalized_cube
+        (QC := DerivedCategory.Q) (QD := DerivedCategory.Q)
+        (QE := DerivedCategory.Q) (QF := DerivedCategory.Q)
+        (QG := DerivedCategory.Q) (QH := DerivedCategory.Q)
+        (QI := DerivedCategory.Q) (QJ := DerivedCategory.Q)
+        (a := coefficientRestriction (J := W.smallEtaleTopology) O t h)
+        (aD := (PW.scalar h).restriction)
+        (b := (A.lift n).modules)
+        (bD := (B.level n).inverse)
+        (c := strictEtaleBrownConstant O t V n) (cD := RV.derived n)
+        (d := (A.lift m).modules)
+        (dD := (B.level m).inverse)
+        (e := coefficientRestriction (J := V.smallEtaleTopology) O t h)
+        (eD := (PV.scalar h).restriction)
+        (f := strictEtaleBrownConstant O t V m) (fD := RV.derived m)
+        (g := Sheaf.restrictScalars V.smallEtaleTopology (strictEtaleBrownRingMap O t h))
+        (gD := Sheaf.derivedRestrictScalars V.smallEtaleTopology (strictEtaleBrownRingMap O t h))
+        (h := strictEtaleBrownConstant O t W m) (hD := RW.derived m)
+        (i := Etale.upperStar (ModuleCat.{u + 1} (strictEtaleBrownRing O t m)) g)
+        (iD := (Etale.upperStar (ModuleCat.{u + 1} (strictEtaleBrownRing O t m))
+          g).mapDerivedCategory)
+        (j := strictEtaleBrownConstant O t W n) (jD := RW.derived n)
+        (k := Etale.upperStar (ModuleCat.{u + 1} (strictEtaleBrownRing O t n)) g)
+        (kD := (Etale.upperStar (ModuleCat.{u + 1} (strictEtaleBrownRing O t n))
+          g).mapDerivedCategory)
+        (m := Sheaf.restrictScalars W.smallEtaleTopology (strictEtaleBrownRingMap O t h))
+        (mD := Sheaf.derivedRestrictScalars W.smallEtaleTopology (strictEtaleBrownRingMap O t h))
+        (φa := (PW.scalar h).restrictionFactors)
+        (φb := (B.level n).inverseFactors) (φc := RV.factors n)
+        (φd := (B.level m).inverseFactors) (φe := (PV.scalar h).restrictionFactors)
+        (φf := RV.factors m)
+        (φg := (Sheaf.restrictScalars V.smallEtaleTopology
+          (strictEtaleBrownRingMap O t h)).mapDerivedCategoryFactors)
+        (φh := RW.factors m)
+        (φi := (Etale.upperStar (ModuleCat.{u + 1} (strictEtaleBrownRing O t m))
+          g).mapDerivedCategoryFactors)
+        (φj := RW.factors n)
+        (φk := (Etale.upperStar (ModuleCat.{u + 1} (strictEtaleBrownRing O t n))
+          g).mapDerivedCategoryFactors)
+        (φm := (Sheaf.restrictScalars W.smallEtaleTopology
+          (strictEtaleBrownRingMap O t h)).mapDerivedCategoryFactors)
+        (q1 := A.restrictInverse h)
+        (s1 := strictEtaleBrownCanonicalRestriction O t g A PW PV B h)
+        (q2 := RV.val.ordinaryRestriction h) (s2 := RV.val.restriction h)
+        (q3 := (ordinary_inverse_iso O t g A PW PV B RV RW rg m).symm)
+        (s3 := (rg m).inverse.symm)
+        (q4 := (ordinary_inverse_iso O t g A PW PV B RV RW rg n).symm)
+        (s4 := (rg n).inverse.symm)
+        (q5 := RW.val.ordinaryRestriction h) (s5 := RW.val.restriction h)
+        (q6 := Etale.upperStarRestrictScalarsIsoSheaf (strictEtaleBrownRingMap O t h) g)
+        (s6 := Functor.mapDerivedCategorySquareIso
+          (Etale.upperStarRestrictScalarsIsoSheaf (strictEtaleBrownRingMap O t h) g))) :=
+  letI := RV.val.ordinaryAdditive
+  letI := RW.val.ordinaryAdditive
+  brown_cochain_normalized_cube
+    (QC := DerivedCategory.Q) (QD := DerivedCategory.Q)
+    (QE := DerivedCategory.Q) (QF := DerivedCategory.Q)
+    (QG := DerivedCategory.Q) (QH := DerivedCategory.Q)
+    (QI := DerivedCategory.Q) (QJ := DerivedCategory.Q)
+    (a := coefficientRestriction (J := W.smallEtaleTopology) O t h)
+    (aD := (PW.scalar h).restriction)
+    (b := (A.lift n).modules)
+    (bD := (B.level n).inverse)
+    (c := strictEtaleBrownConstant O t V n) (cD := RV.derived n)
+    (d := (A.lift m).modules)
+    (dD := (B.level m).inverse)
+    (e := coefficientRestriction (J := V.smallEtaleTopology) O t h)
+    (eD := (PV.scalar h).restriction)
+    (f := strictEtaleBrownConstant O t V m) (fD := RV.derived m)
+    (g := Sheaf.restrictScalars V.smallEtaleTopology (strictEtaleBrownRingMap O t h))
+    (gD := Sheaf.derivedRestrictScalars V.smallEtaleTopology (strictEtaleBrownRingMap O t h))
+    (h := strictEtaleBrownConstant O t W m) (hD := RW.derived m)
+    (i := Etale.upperStar (ModuleCat.{u + 1} (strictEtaleBrownRing O t m)) g)
+    (iD := (Etale.upperStar (ModuleCat.{u + 1} (strictEtaleBrownRing O t m))
+      g).mapDerivedCategory)
+    (j := strictEtaleBrownConstant O t W n) (jD := RW.derived n)
+    (k := Etale.upperStar (ModuleCat.{u + 1} (strictEtaleBrownRing O t n)) g)
+    (kD := (Etale.upperStar (ModuleCat.{u + 1} (strictEtaleBrownRing O t n))
+      g).mapDerivedCategory)
+    (m := Sheaf.restrictScalars W.smallEtaleTopology (strictEtaleBrownRingMap O t h))
+    (mD := Sheaf.derivedRestrictScalars W.smallEtaleTopology (strictEtaleBrownRingMap O t h))
+    (φa := (PW.scalar h).restrictionFactors)
+    (φb := (B.level n).inverseFactors) (φc := RV.factors n)
+    (φd := (B.level m).inverseFactors) (φe := (PV.scalar h).restrictionFactors)
+    (φf := RV.factors m)
+    (φg := (Sheaf.restrictScalars V.smallEtaleTopology
+      (strictEtaleBrownRingMap O t h)).mapDerivedCategoryFactors)
+    (φh := RW.factors m)
+    (φi := (Etale.upperStar (ModuleCat.{u + 1} (strictEtaleBrownRing O t m))
+      g).mapDerivedCategoryFactors)
+    (φj := RW.factors n)
+    (φk := (Etale.upperStar (ModuleCat.{u + 1} (strictEtaleBrownRing O t n))
+      g).mapDerivedCategoryFactors)
+    (φm := (Sheaf.restrictScalars W.smallEtaleTopology
+      (strictEtaleBrownRingMap O t h)).mapDerivedCategoryFactors)
+    (q1 := A.restrictInverse h)
+    (s1 := strictEtaleBrownCanonicalRestriction O t g A PW PV B h)
+    (q2 := RV.val.ordinaryRestriction h) (s2 := RV.val.restriction h)
+    (q3 := (ordinary_inverse_iso O t g A PW PV B RV RW rg m).symm)
+    (s3 := (rg m).inverse.symm)
+    (q4 := (ordinary_inverse_iso O t g A PW PV B RV RW rg n).symm)
+    (s4 := (rg n).inverse.symm)
+    (q5 := RW.val.ordinaryRestriction h) (s5 := RW.val.restriction h)
+    (q6 := Etale.upperStarRestrictScalarsIsoSheaf (strictEtaleBrownRingMap O t h) g)
+    (s6 := Functor.mapDerivedCategorySquareIso
+      (Etale.upperStarRestrictScalarsIsoSheaf (strictEtaleBrownRingMap O t h) g))
+
+private theorem brown_cube_h1 :
+    type_of% (brown_cube_open O t g A PW PV B RV RW rg h
+      (h1 := strictEtaleBrownCanonicalRestriction_rep O t g A PW PV B h)) :=
+  brown_cube_open O t g A PW PV B RV RW rg h
+    (h1 := strictEtaleBrownCanonicalRestriction_rep O t g A PW PV B h)
+
+include hinverse in
+private theorem brown_cube_h3 :
+    type_of% (brown_cube_h1 O t g A PW PV B RV RW rg h
+      (h3 := brown_inverse_cochain_face O t g A PW PV B RV RW rg hinverse m)) :=
+  brown_cube_h1 O t g A PW PV B RV RW rg h
+    (h3 := brown_inverse_cochain_face O t g A PW PV B RV RW rg hinverse m)
+
+include hinverse in
+private theorem brown_cube_h4 :
+    type_of% (brown_cube_h3 O t g A PW PV B RV RW rg h hinverse
+      (h4 := brown_inverse_cochain_face O t g A PW PV B RV RW rg hinverse n)) :=
+  brown_cube_h3 O t g A PW PV B RV RW rg h hinverse
+    (h4 := brown_inverse_cochain_face O t g A PW PV B RV RW rg hinverse n)
+
+include hinverse in
+private theorem brown_cube_h2 :
+    type_of% (brown_cube_h4 O t g A PW PV B RV RW rg h hinverse
+      (h2 := brown_restriction_derived_normalized O t V PV RV h)) :=
+  brown_cube_h4 O t g A PW PV B RV RW rg h hinverse
+    (h2 := brown_restriction_derived_normalized O t V PV RV h)
+
+include hinverse in
+private theorem brown_cube_h5 :
+    type_of% (brown_cube_h2 O t g A PW PV B RV RW rg h hinverse
+      (h5 := brown_restriction_derived_normalized O t W PW RW h)) :=
+  brown_cube_h2 O t g A PW PV B RV RW rg h hinverse
+    (h5 := brown_restriction_derived_normalized O t W PW RW h)
+
+include hinverse in
+private theorem brown_cube_comm :
+    type_of% (brown_cube_h5 O t g A PW PV B RV RW rg h hinverse
+      (comm := ordinary_inverse_symm_cube O t g A PW PV B RV RW rg h)) :=
+  brown_cube_h5 O t g A PW PV B RV RW rg h hinverse
+    (comm := ordinary_inverse_symm_cube O t g A PW PV B RV RW rg h)
+
+include hinverse in
+private theorem brown_cube_h6 :
+    type_of% (brown_cube_comm O t g A PW PV B RV RW rg h hinverse
+      (h6 := brown_squareFactors
+          (Sheaf.restrictScalars W.smallEtaleTopology (strictEtaleBrownRingMap O t h))
+          (Sheaf.restrictScalars V.smallEtaleTopology (strictEtaleBrownRingMap O t h))
+          (Etale.upperStar (ModuleCat.{u + 1} (strictEtaleBrownRing O t n)) g)
+          (Etale.upperStar (ModuleCat.{u + 1} (strictEtaleBrownRing O t m)) g)
+          (Etale.upperStarRestrictScalarsIsoSheaf (strictEtaleBrownRingMap O t h) g))) :=
+  brown_cube_comm O t g A PW PV B RV RW rg h hinverse
+    (h6 := brown_squareFactors
+        (Sheaf.restrictScalars W.smallEtaleTopology (strictEtaleBrownRingMap O t h))
+        (Sheaf.restrictScalars V.smallEtaleTopology (strictEtaleBrownRingMap O t h))
+        (Etale.upperStar (ModuleCat.{u + 1} (strictEtaleBrownRing O t n)) g)
+        (Etale.upperStar (ModuleCat.{u + 1} (strictEtaleBrownRing O t m)) g)
+        (Etale.upperStarRestrictScalarsIsoSheaf (strictEtaleBrownRingMap O t h) g))
+
+end CubeStages
+
 -- Specialize the ordinary-functor localization cube to coefficient sheaves.
 private theorem brown_exact_restriction_cube
     (O : Type (u + 1)) [CommRing O] (t : O)
@@ -1049,79 +1254,7 @@ private theorem brown_exact_restriction_cube
         (RV.derived n).map
           ((strictEtaleBrownCanonicalRestriction O t g A PW PV B h).hom.app X) ≫
         (RV.val.restriction h).hom.app ((B.level m).inverse.obj X) := by
-  let := RV.val.ordinaryAdditive
-  let := RW.val.ordinaryAdditive
-  let φ := strictEtaleBrownRingMap O t h
-  let FW k := Etale.upperStar (ModuleCat.{u + 1} (strictEtaleBrownRing O t k)) g
-  let CW k := strictEtaleBrownConstant O t W k
-  let CV k := strictEtaleBrownConstant O t V k
-  let (k : ℕ) : Functor.PreservesZeroMorphisms
-      ((A.lift k).modules ⋙ CV k) := Functor.preservesZeroMorphisms_comp _ _
-  let ii k := ordinary_inverse_iso O t g A PW PV B RV RW rg k
-  have fac := brown_inverse_cochain_face O t g A PW PV B RV RW rg hinverse
-  have hcan (K : CochainComplex
-      (Sheaf W.smallEtaleTopology (ModuleCat.{u + 1} (strictEtaleBrownRing O t m))) ℤ) :=
-    brown_squareFactors (Sheaf.restrictScalars W.smallEtaleTopology φ)
-      (Sheaf.restrictScalars V.smallEtaleTopology φ) (FW n) (FW m)
-      (Etale.upperStarRestrictScalarsIsoSheaf φ g) K
-  have ordinary (M : strictEtaleLevel W O t m) :
-      (strictEtaleBrownConstant O t V n).map ((A.restrictInverse h).hom.app M) ≫
-        (RV.val.ordinaryRestriction h).hom.app ((A.lift m).modules.obj M) ≫
-        (Sheaf.restrictScalars V.smallEtaleTopology (strictEtaleBrownRingMap O t h)).map
-          ((ii m).inv.app M) =
-      (ii n).inv.app ((coefficientRestriction (J := W.smallEtaleTopology) O t h).obj M) ≫
-        (Etale.upperStar (ModuleCat.{u + 1} (strictEtaleBrownRing O t n)) g).map
-          ((RW.val.ordinaryRestriction h).hom.app M) ≫
-        (Etale.upperStarRestrictScalarsIsoSheaf (strictEtaleBrownRingMap O t h) g).hom.app
-          ((strictEtaleBrownConstant O t W m).obj M) := by
-    exact ordinary_inverse_symm_cube O t g A PW PV B RV RW rg h M
-  exact brown_cochain_normalized_cube
-    (QC := DerivedCategory.Q) (QD := DerivedCategory.Q)
-    (QE := DerivedCategory.Q) (QF := DerivedCategory.Q)
-    (QG := DerivedCategory.Q) (QH := DerivedCategory.Q)
-    (QI := DerivedCategory.Q) (QJ := DerivedCategory.Q)
-    (a := coefficientRestriction (J := W.smallEtaleTopology) O t h)
-    (aD := (PW.scalar h).restriction)
-    (b := (A.lift n).modules)
-    (bD := (B.level n).inverse)
-    (c := CV n) (cD := RV.derived n)
-    (d := (A.lift m).modules)
-    (dD := (B.level m).inverse)
-    (e := coefficientRestriction (J := V.smallEtaleTopology) O t h)
-    (eD := (PV.scalar h).restriction)
-    (f := CV m) (fD := RV.derived m)
-    (g := Sheaf.restrictScalars V.smallEtaleTopology φ)
-    (gD := Sheaf.derivedRestrictScalars V.smallEtaleTopology φ)
-    (h := CW m) (hD := RW.derived m)
-    (i := FW m) (iD := (FW m).mapDerivedCategory)
-    (j := CW n) (jD := RW.derived n)
-    (k := FW n) (kD := (FW n).mapDerivedCategory)
-    (m := Sheaf.restrictScalars W.smallEtaleTopology φ)
-    (mD := Sheaf.derivedRestrictScalars W.smallEtaleTopology φ)
-    (φa := (PW.scalar h).restrictionFactors)
-    (φb := (B.level n).inverseFactors) (φc := RV.factors n)
-    (φd := (B.level m).inverseFactors) (φe := (PV.scalar h).restrictionFactors)
-    (φf := RV.factors m)
-    (φg := (Sheaf.restrictScalars V.smallEtaleTopology φ).mapDerivedCategoryFactors)
-    (φh := RW.factors m) (φi := (FW m).mapDerivedCategoryFactors)
-    (φj := RW.factors n)
-    (φk := (FW n).mapDerivedCategoryFactors)
-    (φm := (Sheaf.restrictScalars W.smallEtaleTopology φ).mapDerivedCategoryFactors)
-    (q1 := (A.restrictInverse h))
-    (s1 := strictEtaleBrownCanonicalRestriction O t g A PW PV B h)
-    (h1 := strictEtaleBrownCanonicalRestriction_rep O t g A PW PV B h)
-    (q2 := (RV.val.ordinaryRestriction h))
-    (s2 := RV.val.restriction h) (h2 := brown_restriction_derived_normalized O t V PV RV h)
-    (q3 := (ii m).symm)
-    (s3 := (rg m).inverse.symm) (h3 := fac m)
-    (q4 := (ii n).symm)
-    (s4 := (rg n).inverse.symm) (h4 := fac n)
-    (q5 := (RW.val.ordinaryRestriction h))
-    (s5 := RW.val.restriction h) (h5 := brown_restriction_derived_normalized O t W PW RW h)
-    (q6 := (Etale.upperStarRestrictScalarsIsoSheaf φ g))
-    (s6 := Functor.mapDerivedCategorySquareIso
-      (Etale.upperStarRestrictScalarsIsoSheaf φ g)) (h6 := hcan)
-    (comm := ordinary)
+  exact brown_cube_h6 O t g A PW PV B RV RW rg h hinverse
 
 -- The localization cube simultaneously compares twelve factorization isomorphisms.
 /-- The exact ordinary restriction cube commutes after Brown realization. -/
