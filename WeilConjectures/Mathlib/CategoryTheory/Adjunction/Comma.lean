@@ -98,5 +98,4 @@ theorem exists_iso_unit_eq_of_bijective {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣
   have := NatIso.isIso_of_isIso_app α
   exact ⟨asIso α, fun X ↦ (hα X).symm⟩
 
-
 end CategoryTheory.Adjunction

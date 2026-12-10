@@ -78,19 +78,17 @@ given level adjunction up to an automorphism as soon as its components are unive
 (`CategoryTheory.ObjectProperty.exists_iso_unit_eq_of_bijective`). Base change is invertible on
 level `n` extensions by zero of constructible complexes of finite Tor dimension, because these are
 levels of the constructible towers `L_n K` (`isIso_levelBaseChange_app_levelOpen_projectiveLine`).
-The remaining input is `exists_towerDiagonalKernel_universal_projectiveLine` (`sorry`): a diagonal
-kernel on towers whose level `n` kernel units are universal arrows. The intended kernel is the
-action of the tower diagonal class `Δ_* O_E ⟶ a^* O_E(1)[2]` (`SpTowerClasses.Diagonal`, which needs
-`CoefficientPullback` data for the diagonal geometry of the given operations) followed by the
-projection formula along `a` (by `SpTowerProjection.isIso_projection_iff` invertibility reduces to
-that of the finite projection maps `SpTowerProjection.finiteProperMap`). Its level `n` kernel unit
-is then the kernel unit of the finite diagonal class, which is the unit of the finite kernel
-adjunction (`CategoryTheory.Adjunction.kernelAdjunction`); this is so far only instantiated on the
-étale site (`AlgebraicGeometry.Etale.exists_projectiveLineAdjunction_of_class`) and has to be
-transported to pro-étale constant coefficients along
-`AlgebraicGeometry.ProEtale.finiteTorComparison`, as for `levelAdjunctionProjectiveLine`. The
-inverse of base change for `P ×_S P ⟶ P` exists on extensions by zero of constructible towers
-(`isIso_towerBaseChange_app_openD`).
+The remaining input is `exists_towerDiagonalKernel_universal_projectiveLine`: a diagonal kernel on
+towers whose level `n` kernel units are universal arrows.
+
+## TODO
+
+Prove `exists_towerDiagonalKernel_universal_projectiveLine`. The intended kernel is the action of
+the tower diagonal class `Δ_* O_E ⟶ O_E(1)[2]` (`SpTowerClasses.Diagonal`, not yet instantiated)
+followed by the projection formula. Its level `n` kernel unit is then the kernel unit of the finite
+diagonal class, an adjunction unit by
+`AlgebraicGeometry.Etale.exists_projectiveLineAdjunction_of_class` transported along
+`AlgebraicGeometry.ProEtale.finiteTorComparison`.
 -/
 
 @[expose] public noncomputable section
@@ -408,7 +406,6 @@ theorem exists_towerDiagonalKernel_projectiveLine_of_bijective
     (adj n) κn (hκ n κn hκn)).imp fun α hα M hM ↦
       hα ((spDerivedCoefficientEvaluation l E ℙ(Option (ULift.{u} (Fin 1)); S)
         (q.abelian ℙ(Option (ULift.{u} (Fin 1)); S)) n).obj M) (hM.1 n)⟩
-
 
 /-- The level `n` kernel units of the diagonal kernel of the projective line on towers are
 universal arrows: there is a diagonal kernel `κ : a_* Δ_* Δ^* N ⟶ (a_* N)(1)[2]` on towers on
