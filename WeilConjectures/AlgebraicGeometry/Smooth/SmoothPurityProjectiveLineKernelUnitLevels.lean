@@ -42,6 +42,10 @@ first restate every evaluation isomorphism and every level formula we use in the
 `proEtaleDerivedCategory`, through `evMap`, `pullEvaluationIso`, `pushEvaluationIso` and the
 comparisons `levelComparisonIso`, `openEvaluationIso`, `levelRealizationIso`, and only then chase
 the diagrams.
+
+For the same reason `levelExtensionEvaluationIso` is a separate definition typed in
+`proEtaleDerivedCategory`: inlining it into `isIso_levelBaseChange_app_levelOpen_of_constructible`
+times out in the kernel.
 -/
 
 @[expose] public noncomputable section
@@ -1085,8 +1089,7 @@ theorem isIso_levelBaseChange_app_levelOpen (n : ℕ)
   exact (isIso_evaluation_towerBaseChange_app_iff l E b o e c n _).1 inferInstance
 
 /-- The unit `ev_n (L_n K) ≅ K` of the extension from level `n`, as an isomorphism of level `n`
-complexes. Stating it in `proEtaleDerivedCategory` avoids a kernel timeout in
-`isIso_levelBaseChange_app_levelOpen_of_constructible`, where inlining it fails. -/
+complexes. -/
 def levelExtensionEvaluationIso {T : Scheme.{u}} (n : ℕ)
     (K : proEtaleDerivedCategory T (SpTowerShriek.R l E n)) :
     @Iso (proEtaleDerivedCategory T (SpTowerShriek.R l E n)) _
