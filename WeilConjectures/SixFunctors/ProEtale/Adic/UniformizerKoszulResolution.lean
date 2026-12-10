@@ -19,7 +19,7 @@ and the reduction `Bₙ₊₁ ⟶ Bₙ`
 (`WeilConjectures.PrincipalKoszulStrictReplacement.principalKoszulTransition_comp_augmentation`).
 
 This file deduces that in the derived category `D(X_proét, 𝒪_E)` the chain map `(ϖ, id)` is the
-reduction map (`AlgebraicGeometry.ProEtale.Q_map_uniformizerKoszulTransition`).
+reduction map (`AlgebraicGeometry.ProEtale.Q_map_principalKoszulTransition`).
 -/
 
 @[expose] public section
@@ -39,7 +39,7 @@ attribute [local instance 20000] principalKoszulHasSheafCompose
 /-- **Transition maps of the two-term resolutions**: in `D(X_proét, 𝒪_E)`, the chain map
 `(ϖ, id)` from `[𝒪_{E,X} --ϖⁿ⁺²--> 𝒪_{E,X}]` to `[𝒪_{E,X} --ϖⁿ⁺¹--> 𝒪_{E,X}]` is the reduction map
 `(𝒪_E / ϖⁿ⁺²)_X ⟶ (𝒪_E / ϖⁿ⁺¹)_X`, transported along the augmentation quasi-isomorphisms. -/
-theorem Q_map_uniformizerKoszulTransition [HasDerivedCategory (Modules l E X)] (n : ℕ) :
+theorem Q_map_principalKoszulTransition [HasDerivedCategory (Modules l E X)] (n : ℕ) :
     (DerivedCategory.Q (C := Modules l E X)).map (principalKoszulTransition
         (completedIntegralCommRingSheafUnrestricted l E X) (uniformizer l E X) n :
           koszul l E X (n + 1) ⟶ koszul l E X n) =

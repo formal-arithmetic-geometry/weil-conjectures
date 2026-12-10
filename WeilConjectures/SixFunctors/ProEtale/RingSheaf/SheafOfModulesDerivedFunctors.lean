@@ -67,11 +67,12 @@ instance preservesLimitsOfShape_sections (U : X.ProEt) (J : Type (u + 1)) :
   infer_instance
 
 /-- The pushforward of presheaves of modules along a functor between essentially small categories
-of size `u + 1` is a right adjoint, as it is so after replacing them by small models. -/
+of size `u + 1` is a right adjoint. -/
 private theorem isRightAdjoint_presheafPushforward
     {C D : Type (u + 1)} [Category.{u} C] [Category.{u} D]
     (G : C ⥤ D) (RX : Dᵒᵖ ⥤ RingCat.{u + 1}) (RY : Cᵒᵖ ⥤ RingCat.{u + 1})
     (ψ : RY ⟶ G.op ⋙ RX) : (PresheafOfModules.pushforward.{u + 1} ψ).IsRightAdjoint := by
+  -- replace `C` and `D` by small models
   let eX : PresheafOfModules.{u + 1} RX ≌
       PresheafOfModules.{u + 1} ((AsSmall.down.{u, u + 1, 0} (C := D)).op ⋙ RX) :=
     { functor := PresheafOfModules.pushforward₀ (AsSmall.down.{u, u + 1, 0} (C := D)) RX

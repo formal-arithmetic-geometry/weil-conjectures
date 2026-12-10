@@ -583,9 +583,9 @@ private theorem principalAugmentationQuasiIso
     inferInstanceAs (PreservesFiniteColimits (HomologicalComplex.single _ (.up ℤ) 0))
   exact CochainComplex.mappingCone.quasiIso_descShortComplex (hS.map_of_exact F)
 
-/-- The augmentation `[𝒪_{E,W} --ϖⁿ⁺¹--> 𝒪_{E,W}] ⟶ (𝒪_E / ϖⁿ⁺¹)_W[0]` is a quasi-isomorphism:
-multiplication by `ϖⁿ⁺¹` is injective with cokernel `(𝒪_E / ϖⁿ⁺¹)_W`. -/
+/-- The augmentation `[𝒪_{E,W} --ϖⁿ⁺¹--> 𝒪_{E,W}] ⟶ (𝒪_E / ϖⁿ⁺¹)_W[0]` is a quasi-isomorphism. -/
 instance quasiIso_augmentation (n : ℕ) : QuasiIso (augmentation l E W n) := by
+  -- multiplication by `ϖⁿ⁺¹` is injective with cokernel `(𝒪_E / ϖⁿ⁺¹)_W`
   obtain ⟨hs, hq⟩ := completed_exact l E W n
   have := hs.mono_f
   have := principalAugmentationQuasiIso.{t, u}

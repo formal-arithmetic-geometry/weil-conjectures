@@ -6,6 +6,7 @@ Authors: Claude
 module
 
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FilteredColimit.FunctorCategory
+public import WeilConjectures.Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.FunctorCategory
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.Comparison
 public import WeilConjectures.SixFunctors.ProEtale.Comparison.CohomologicalDimension
 public import WeilConjectures.SixFunctors.ProEtale.Adic.DerivedLimitEpimorphicTower
@@ -49,6 +50,8 @@ injective terms has split epimorphic transitions, so the limit of the tower of c
 universe u
 
 open CategoryTheory Limits Opposite Pretriangulated
+
+attribute [local instance] isGrothendieckAbelian_tower
 
 namespace AlgebraicGeometry.ProEtale
 
