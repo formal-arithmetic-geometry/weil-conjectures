@@ -119,8 +119,6 @@ private abbrev restrictStalkIso' (X : RingedSpace.{u}) (W : Opens X) (x : X) (hx
   X.toPresheafedSpace.restrictStalkIso W.isOpenEmbedding ⟨x, hx⟩
 
 -- Comparing stalk module structures through restriction unfolds nested colimit instances.
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.isDefEq.respectTransparency.types false in
 private theorem restrictStalkHom_smul (X : RingedSpace.{u}) (W : Opens X) (x : X)
     (hx : x ∈ W) (F : SheafOfModules.{u} (moduleRings X))
     (r : (X.restrict W.isOpenEmbedding).presheaf.stalk ⟨x, hx⟩)

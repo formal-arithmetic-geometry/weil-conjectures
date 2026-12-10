@@ -25,7 +25,6 @@ open CategoryTheory CategoryTheory.Limits TopologicalSpace
 set_option autoImplicit false
 namespace AlgebraicGeometry
 
-set_option backward.isDefEq.respectTransparency.types true in
 /-- The restriction to `V` of an injective resolution of `M` is an injective resolution of the
 restriction of `M`. -/
 private noncomputable def schemeOpenRestrictionInjectiveResolution
@@ -42,7 +41,6 @@ private noncomputable def schemeOpenRestrictionInjectiveResolution
       ((schemeOpenRestriction X V).mapHomologicalComplex (.up ℕ)).map I.ι
     quasiIso := by infer_instance }
 
-set_option backward.isDefEq.respectTransparency.types true in
 /-- Sections on `U` of the restriction to `V` are sections on the image of `U` in `X`. -/
 private noncomputable def schemeOpenRestrictionSectionsIso
     (X : Scheme.{u}) (V : X.Opens) (U : Opens V.toScheme) :
@@ -56,7 +54,6 @@ private noncomputable def schemeOpenRestrictionSectionsIso
         simp only [Category.comp_id, Category.id_comp]
         rfl)
 
-set_option backward.isDefEq.respectTransparency.types true in
 /-- Cohomology on an open of `V` of the restriction of a module agrees with cohomology on the
 image open of `X`. -/
 private theorem nonempty_openModuleCohomology_schemeOpenRestriction_iso

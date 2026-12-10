@@ -144,7 +144,6 @@ theorem abelianSourceFactor_eq
           ((upperStar AddCommGrpCat.{u + 1} h).obj E) :=
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 theorem rawModuleScalarSourcePrefix_eq
     (Λ : Type (u + 1)) [CommRing Λ] {W S : Scheme.{u}} (k : W ⟶ S)
     (G : Sheaf W.smallEtaleTopology (ModuleCat.{u + 1} Λ)) (q : ℕ) (U : S.Etale)

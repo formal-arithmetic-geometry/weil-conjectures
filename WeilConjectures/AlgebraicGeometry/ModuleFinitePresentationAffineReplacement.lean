@@ -227,7 +227,6 @@ private theorem isIso_map_cokernel_desc_of_epi_kernel
   rw [hj]
   infer_instance
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The cokernel of `ι ≫ α.hom ≫ kernel.ι φ` is finitely presented and maps to the target of
 `φ` by a morphism which is an isomorphism after restriction along `f`. -/
 private theorem exists_finitePresentation_cokernel_slice {X : Scheme.{u}} {U K : X.Opens}

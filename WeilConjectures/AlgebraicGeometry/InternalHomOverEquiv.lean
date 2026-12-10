@@ -73,7 +73,6 @@ private theorem internalHomOverEquivMap_injective {Y : Scheme.{u}} (U : Y.Opens)
   ext W x
   exact congrArg (fun t ↦ t.app W x) h
 
-set_option backward.isDefEq.respectTransparency false in
 /-- A morphism of underlying abelian presheaves between presheaves of modules is linear as soon
 as it is linear on the objects in the essential image of an essentially surjective functor. -/
 private theorem map_smul_of_essSurj {C D : Type*} [Category C] [Category D]

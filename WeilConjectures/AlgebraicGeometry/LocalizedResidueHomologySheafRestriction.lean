@@ -278,8 +278,6 @@ private theorem open_restriction_transport (S : Scheme.{u})
       (Scheme.Modules.tensorPullback U.ι) (R ⋙ E) _ _ _ _ _ _ η).symm ≪≫ openCompare.symm)⟩
 
 set_option synthInstance.maxSize 2048 in
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Derived pullback to a residue field of an open subscheme, followed by zeroth homology,
 agrees with the residue homology of the ambient scheme pulled back along the residue field
 isomorphism. -/
@@ -317,8 +315,6 @@ private theorem residue_homology_restriction (S : Scheme.{u})
         (T.mapDerivedCategoryHomologyFunctorIso 0).symm)⟩
 
 set_option synthInstance.maxSize 2048 in
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The residue homology sheaf of a restriction is the tensor pullback of the original
 residue homology sheaf, before applying global sections or changing their scalars.
 (Stacks, Tags 08DW, 0D5S) -/

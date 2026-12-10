@@ -372,7 +372,6 @@ private theorem section_iso_one (A : Type u) [CommRing A]
   exact congrArg (Q.map ((affineOpenSections A U).map g)) h
 
 
-set_option backward.defeqAttrib.useBackward true in
 private theorem ordinary_structure_degree_zero (A : Type u) [CommRing A]
     (U : (Spec (.of A)).Opens) :
     let T := openComparisonRestriction A U

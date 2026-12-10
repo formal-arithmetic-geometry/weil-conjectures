@@ -179,7 +179,6 @@ section ChartHelpers
 variable (k : Type u) {K : Type u} [Field k] [CommRing K] [Algebra k K] {n : Type u}
   (a : n → K)
 
-set_option backward.isDefEq.respectTransparency true in
 private lemma iSup_basicOpen_powersLinearForm (hstd : GradedAlgebra.IsStandard
       (Submodule.span k (Set.range a)).powersGrading) :
     ⨆ j, basicOpen (Submodule.span k (Set.range a)).powersGrading
@@ -188,7 +187,6 @@ private lemma iSup_basicOpen_powersLinearForm (hstd : GradedAlgebra.IsStandard
     (GradedAlgebra.IsStandard.irrelevant_le_of_grade_one_subset fun _ hx ↦
       Submodule.span_le_restrictScalars k _ _ (Submodule.powersGrading_one_le_span k a hx))
 
-set_option backward.isDefEq.respectTransparency true in
 private lemma adjoin_away_powersLinearForm_eq_top (hstd : GradedAlgebra.IsStandard
       (Submodule.span k (Set.range a)).powersGrading) (j : n) :
     Algebra.adjoin k (Set.range fun j' : {j' // j' ≠ j} ↦
@@ -205,7 +203,6 @@ private lemma adjoin_away_powersLinearForm_eq_top (hstd : GradedAlgebra.IsStanda
     exact one_mem _
   · exact Algebra.subset_adjoin (Set.mem_range.mpr ⟨⟨j', hj⟩, rfl⟩)
 
-set_option backward.isDefEq.respectTransparency true in
 private lemma powersLinearForm_ne_zero {a : n → K} {j₀ : n} (ha : a j₀ = 1) [Nontrivial K] :
     Submodule.powersLinearForm k a j₀ ≠ 0 := by
   intro h
@@ -213,7 +210,6 @@ private lemma powersLinearForm_ne_zero {a : n → K} {j₀ : n} (ha : a j₀ = 1
     (F : Polynomial K).coeff 1) h
   simp [Submodule.powersLinearForm, ha] at this
 
-set_option backward.isDefEq.respectTransparency true in
 private lemma adjoin_range_powersLinearForm_eq_top (hstd : GradedAlgebra.IsStandard
       (Submodule.span k (Set.range a)).powersGrading) :
     Algebra.adjoin k (Set.range (Submodule.powersLinearForm k a)) = ⊤ :=

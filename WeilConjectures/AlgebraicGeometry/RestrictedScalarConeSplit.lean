@@ -29,7 +29,6 @@ namespace AlgebraicGeometry.Scheme
 
 attribute [local instance] comp_preservesFiniteLimits comp_preservesFiniteColimits
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The transport functor from the localized site to the open subscheme is additive. -/
 lemma RestrictedScalarConeSplit.overEquiv_functor_additive {X : Scheme.{u}} (U : X.Opens) :
     (Equivalence.functor

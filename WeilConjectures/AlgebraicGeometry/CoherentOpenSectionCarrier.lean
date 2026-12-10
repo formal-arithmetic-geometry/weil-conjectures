@@ -46,7 +46,6 @@ private theorem isQuasicoherent_overEquiv_functor_obj {X : Scheme.{u}} (U : X.Op
   exact SheafOfModules.isQuasicoherent_pushforward_of_isLeftAdjoint
     U.overEquivalence.inverse _ (U.sheafOfModulesEquivOverUnit X.ringCatSheaf)
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem isQuasicoherent_of_overEquiv_functor_obj {X : Scheme.{u}} (U : X.Opens)
     (F : SheafOfModules.{u} (X.ringCatSheaf.over U))
     (hF : ((overEquiv U).functor.obj F).IsQuasicoherent) : F.IsQuasicoherent := by
@@ -69,7 +68,6 @@ private theorem isQuasicoherent_of_overEquiv_functor_obj {X : Scheme.{u}} (U : X
   exact (SheafOfModules.isQuasicoherent (X.ringCatSheaf.over U)).prop_of_iso
     ((overEquiv U).unitIso.app F).symm hback
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem isQuasicoherent_overEquiv_functor_obj_cokernel {X : Scheme.{u}} (U : X.Opens)
     {F G : SheafOfModules.{u} (X.ringCatSheaf.over U)}
     [F.IsQuasicoherent] [G.IsQuasicoherent] (φ : F ⟶ G) :
@@ -80,7 +78,6 @@ private theorem isQuasicoherent_overEquiv_functor_obj_cokernel {X : Scheme.{u}} 
     (Limits.PreservesCokernel.iso (overEquiv U).functor φ).symm
     (isQuasicoherent_cokernel ((overEquiv U).functor.map φ))
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem quasiCoherent_slice_image {X : Scheme.{u}} (U : X.Opens)
     {F G : SheafOfModules.{u} (X.ringCatSheaf.over U)}
     [F.IsQuasicoherent] [G.IsQuasicoherent] (φ : F ⟶ G) :

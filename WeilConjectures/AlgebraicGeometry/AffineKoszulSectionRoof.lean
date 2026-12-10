@@ -95,7 +95,6 @@ private theorem isPerfect_of_iso_kflat
 
 set_option backward.isDefEq.respectTransparency false in
 set_option synthInstance.maxSize 512 in
-set_option backward.defeqAttrib.useBackward true in
 /-- A section of an arbitrary quasi-coherent derived object on a compact open of an affine scheme
 is represented by a map from a K-flat perfect complex with a chain augmentation.
 There is no perfect source, tensor product, or lifted morphism in this statement
