@@ -302,6 +302,10 @@ section Biduality
 -- `AlgebraicGeometry.Etale.isIso_ihomComparison_leftDerivedSheafExtendScalars_of_isDualizable`.
 attribute [local instance high] SymmetricCategory.toBraidedCategory
 attribute [local instance 20000] AlgebraicGeometry.Etale.sheafBraidedCategory
+-- As in `WeilConjectures.SixFunctors.Etale.Derived.ExtendScalarsHom`, build the derived categories
+-- on Mathlib's `instIsGrothendieckAbelianModuleCat`, so that the comparison theorem applies without
+-- identifying derived categories built on the two instances.
+attribute [local instance 0] ModuleCat.isGrothendieckAbelian_of_commRing
 
 /-- Extension of scalars of étale sheaves is compatible with the braidings. -/
 private lemma iv_sheafExtendScalars_map_braiding_hom_δ {Λ Λ' : Type (u + 1)} [CommRing Λ]
@@ -460,7 +464,7 @@ theorem exists_isHomotopyLimit_dualizing :
   intro K _hK
   have hS : (_root_.DerivedCategory.smulInvertible S.smallEtaleTopology ϖ).rightOrthogonal
       (constantComplex Λ S) := by
-    have hcorth := iv_quotPow_orthogonal hϖI (𝟭 𝐃(S, Λ)) hc
+    have hcorth := iv_quotPow_orthogonal hϖI (𝟭 𝐃(S, Λ)) (hc.map (𝟭 _))
     intro Z f hZ
     apply (cancel_mono e.inv).mp
     rw [Limits.zero_comp]
