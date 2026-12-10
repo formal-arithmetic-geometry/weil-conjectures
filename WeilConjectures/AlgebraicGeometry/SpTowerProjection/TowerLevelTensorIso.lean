@@ -6,7 +6,7 @@ Authors: Claude
 module
 
 public import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerLevelRealizationDerivedTensor
-public import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerLevelComparisonExt
+public import WeilConjectures.CategoryTheory.Adjunction.ComparisonCompatibleEssSurj
 public import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerLevelTensorCompatibleData
 
 /-!
@@ -33,26 +33,6 @@ variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
   [Algebra (Padic l) E] [FiniteDimensional (Padic l) E]
 
 attribute [local instance 2000] CommRing.toRing
-
-/-- Currying of an isomorphism of uncurried bifunctors precomposed by a functor on both sides. -/
-def curriedIsoOfUncurried {C D : Type*} [Category* C] [Category* D]
-    {T_C : C ⥤ C ⥤ C} {N : C ⥤ D} {T_D : D × D ⥤ D}
-    (a : uncurry.obj T_C ⋙ N ≅ (N.prod N) ⋙ T_D) :
-    (postcompose₂.obj N).obj T_C ≅
-      (((whiskeringLeft₂ D).obj N).obj N).obj (curry.obj T_D) :=
-  NatIso.ofComponents
-    (fun x ↦ NatIso.ofComponents (fun y ↦ a.app (x, y))
-      (fun {y y'} g ↦ by simpa using a.hom.naturality (Prod.mkHom (𝟙 x) g)))
-    (fun {x x'} f ↦ by
-      ext y
-      simpa using a.hom.naturality (Prod.mkHom f (𝟙 y)))
-
-@[simp]
-lemma curriedIsoOfUncurried_hom_app_app {C D : Type*} [Category* C] [Category* D]
-    {T_C : C ⥤ C ⥤ C} {N : C ⥤ D} {T_D : D × D ⥤ D}
-    (a : uncurry.obj T_C ⋙ N ≅ (N.prod N) ⋙ T_D) (x y : C) :
-    ((curriedIsoOfUncurried a).hom.app x).app y = a.hom.app (x, y) :=
-  rfl
 
 /-- **The level equivalence carries the pro-étale derived tensor to the level tensor.** The
 identification `mX` of `LevelTensorCompatible`, normalized on pairs of realization

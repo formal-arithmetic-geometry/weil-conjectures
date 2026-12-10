@@ -15,9 +15,9 @@ For a tower geometry `g` of `f : X ⟶ Y`, the level comparison
 pullback extends to a natural comparison of the level `n` tensor products: the level tensor
 pullback of the generic geometric calculus underlying `g`.
 
-## Main statements
+## Main definitions
 
-* `AlgebraicGeometry.ProEtale.SpTowerProjection.exists_levelTensorPullback`
+* `AlgebraicGeometry.ProEtale.SpTowerProjection.levelTensorPullbackIso`
 -/
 
 @[expose] public noncomputable section
@@ -37,7 +37,10 @@ open SpTowerShriek
 variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
   [Algebra (Padic l) E] [FiniteDimensional (Padic l) E]
 
-private theorem levelTensorPullback_transport (b : Base l E) {X Y : Scheme.{u}} {f : X ⟶ Y}
+/-- The level tensor/pullback comparison of a generic geometric calculus, transported along
+identifications of its coefficients, pullback and level adjunction with those of a tower geometry,
+together with its agreement with `levelPullTensor` on levels of towers. -/
+def levelTensorPullbackTransport (b : Base l E) {X Y : Scheme.{u}} {f : X ⟶ Y}
     (g : Geometry l E b f) (n : ℕ)
     (C : ℕ → Sheaf (Scheme.ProEt.topology X) CommRingCat.{u + 1})
     (τC : ∀ m : ℕ, C (m + 1) ⟶ C m)
@@ -102,11 +105,11 @@ private theorem levelTensorPullback_transport (b : Base l E) {X Y : Scheme.{u}} 
             (Scheme.ProEt.topology X) (B l E X n) ⥤
           WeilConjectures.SemilinearSections.Mod.{u + 1, u, u + 1}
             (Scheme.ProEt.topology Y) (B l E Y n), L ⊣ R)) :
-    ∃ φ : levelTensor l E b Y n ⋙ proEtaleConstantRingDerivedPullback (R l E n) f ≅
+    { φ : levelTensor l E b Y n ⋙ proEtaleConstantRingDerivedPullback (R l E n) f ≅
         (proEtaleConstantRingDerivedPullback (R l E n) f).prod
-          (proEtaleConstantRingDerivedPullback (R l E n) f) ⋙ levelTensor l E b X n,
+          (proEtaleConstantRingDerivedPullback (R l E n) f) ⋙ levelTensor l E b X n //
       ∀ N₀ B : D l E Y, φ.hom.app ((Ev l E Y n).obj N₀, (Ev l E Y n).obj B) =
-        (levelPullTensor l E b g n N₀ B).hom := by
+        (levelPullTensor l E b g n N₀ B).hom } := by
   subst hC
   obtain rfl : τC = tau l E X := eq_of_heq ht
   obtain rfl : tg = b.calculus X := eq_of_heq htg
@@ -124,37 +127,32 @@ private theorem levelTensorPullback_transport (b : Base l E) {X Y : Scheme.{u}} 
     CategoryTheory.Functor.map_id, Category.id_comp]
 
 
-/-- **The level tensor/pullback comparison.** For a tower geometry `g` of `f : X ⟶ Y`, there is a
-natural comparison `Lf^*(K ⊗ M) ≅ Lf^*K ⊗ Lf^*M` of the level `n` tensor products which agrees
-with `levelPullTensor` on levels of towers. -/
-theorem exists_levelTensorPullback (b : Base l E) {X Y : Scheme.{u}} {f : X ⟶ Y}
-    (g : Geometry l E b f) (n : ℕ) :
-    ∃ φ : levelTensor l E b Y n ⋙ proEtaleConstantRingDerivedPullback (R l E n) f ≅
-        (proEtaleConstantRingDerivedPullback (R l E n) f).prod
-          (proEtaleConstantRingDerivedPullback (R l E n) f) ⋙ levelTensor l E b X n,
-      ∀ N₀ B : D l E Y, φ.hom.app ((Ev l E Y n).obj N₀, (Ev l E Y n).obj B) =
-        (levelPullTensor l E b g n N₀ B).hom :=
-  levelTensorPullback_transport l E b g n g.generic.coefficients
-    g.generic.coefficientTransition g.generic.target g.generic.pull
-    (g.generic.inverseImage n).modules (g.generic.levelPush n) (g.generic.levelAdjunction n)
-    g.generic.tensorPullback (g.generic.levelTensorPullback n) (g.generic.pullEvaluation n)
-    (g.generic.tensorPullback_evaluation n) g.coefficients g.transitions g.target g.pull_eq
-    (g.pullEvaluation_eq n) g.tensorPullback_eq (g.levelAdjunction_eq n)
-
-/-- A natural comparison `Lf^*(K ⊗ M) ≅ Lf^*K ⊗ Lf^*M` of the level `n` tensor products extending
-`levelPullTensor`. -/
+/-- **The level tensor/pullback comparison.** For a tower geometry `g` of `f : X ⟶ Y`, the
+natural comparison `Lf^*(K ⊗ M) ≅ Lf^*K ⊗ Lf^*M` of the level `n` tensor products given by the
+level tensor pullback of the generic geometric calculus underlying `g`. It agrees with
+`levelPullTensor` on levels of towers (`levelTensorPullbackIso_hom_app`). -/
 def levelTensorPullbackIso (b : Base l E) {X Y : Scheme.{u}} {f : X ⟶ Y}
     (g : Geometry l E b f) (n : ℕ) :
     levelTensor l E b Y n ⋙ proEtaleConstantRingDerivedPullback (R l E n) f ≅
       (proEtaleConstantRingDerivedPullback (R l E n) f).prod
         (proEtaleConstantRingDerivedPullback (R l E n) f) ⋙ levelTensor l E b X n :=
-  (exists_levelTensorPullback l E b g n).choose
+  (levelTensorPullbackTransport l E b g n g.generic.coefficients
+    g.generic.coefficientTransition g.generic.target g.generic.pull
+    (g.generic.inverseImage n).modules (g.generic.levelPush n) (g.generic.levelAdjunction n)
+    g.generic.tensorPullback (g.generic.levelTensorPullback n) (g.generic.pullEvaluation n)
+    (g.generic.tensorPullback_evaluation n) g.coefficients g.transitions g.target g.pull_eq
+    (g.pullEvaluation_eq n) g.tensorPullback_eq (g.levelAdjunction_eq n)).1
 
 /-- The comparison `levelTensorPullbackIso` agrees with `levelPullTensor` on levels of towers. -/
 theorem levelTensorPullbackIso_hom_app (b : Base l E) {X Y : Scheme.{u}} {f : X ⟶ Y}
     (g : Geometry l E b f) (n : ℕ) (N₀ B : D l E Y) :
     (levelTensorPullbackIso l E b g n).hom.app ((Ev l E Y n).obj N₀, (Ev l E Y n).obj B) =
       (levelPullTensor l E b g n N₀ B).hom :=
-  (exists_levelTensorPullback l E b g n).choose_spec N₀ B
+  (levelTensorPullbackTransport l E b g n g.generic.coefficients
+    g.generic.coefficientTransition g.generic.target g.generic.pull
+    (g.generic.inverseImage n).modules (g.generic.levelPush n) (g.generic.levelAdjunction n)
+    g.generic.tensorPullback (g.generic.levelTensorPullback n) (g.generic.pullEvaluation n)
+    (g.generic.tensorPullback_evaluation n) g.coefficients g.transitions g.target g.pull_eq
+    (g.pullEvaluation_eq n) g.tensorPullback_eq (g.levelAdjunction_eq n)).2 N₀ B
 
 end AlgebraicGeometry.ProEtale.SpTowerProjection

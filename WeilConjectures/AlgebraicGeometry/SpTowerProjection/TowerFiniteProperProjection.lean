@@ -76,12 +76,6 @@ variable {C D C' D' : Type*} [Category* C] [Category* D] [Category* C'] [Categor
   {F : D ⥤ C} {G : C ⥤ D} (adj : F ⊣ G) {F' : D' ⥤ C'} {G' : C' ⥤ D'} (adj' : F' ⊣ G')
   (eD : D ≌ D') (eC : C ≌ C') (α : eD.functor ⋙ F' ≅ F ⋙ eC.functor)
 
-/-- The base change map of an isomorphism `α : e_D ⋙ F' ≅ F ⋙ e_C` along equivalences is an
-isomorphism. -/
-lemma isIso_mateEquiv_app_of_equivalence (M : C) :
-    IsIso ((mateEquiv adj adj' α.hom).app M) :=
-  isIso_mateEquiv_app_of_isIso adj adj' α eD.toAdjunction eC.toAdjunction M
-
 variable {T_C : C ⥤ C ⥤ C} {T_D : D ⥤ D ⥤ D} {T_C' : C' ⥤ C' ⥤ C'} {T_D' : D' ⥤ D' ⥤ D'}
   {φ : (postcompose₂.obj F).obj T_D ⟶ (((whiskeringLeft₂ C).obj F).obj F).obj T_C}
   {φ' : (postcompose₂.obj F').obj T_D' ⟶ (((whiskeringLeft₂ C').obj F').obj F').obj T_C'}
@@ -99,8 +93,9 @@ lemma isIso_rightAdjointProjectionMap_of_equivalence
     (hP : IsIso (((adj.rightAdjointProjectionMap φ).app M).app L)) {M' : C'} {L' : D'}
     (eM : eC.functor.obj M ≅ M') (eL : eD.functor.obj L ≅ L') :
     IsIso (((adj'.rightAdjointProjectionMap φ').app M').app L') := by
-  have := isIso_mateEquiv_app_of_equivalence adj adj' eD eC α M
-  have := isIso_mateEquiv_app_of_equivalence adj adj' eD eC α ((T_C.obj M).obj (F.obj L))
+  have := isIso_mateEquiv_app_of_isIso adj adj' α eD.toAdjunction eC.toAdjunction M
+  have := isIso_mateEquiv_app_of_isIso adj adj' α eD.toAdjunction eC.toAdjunction
+    ((T_C.obj M).obj (F.obj L))
   have := isIso_rightAdjointProjectionMap_of_mateEquiv adj adj' H M L
   exact NatTrans.isIso_app_app_of_iso _ eM eL
 

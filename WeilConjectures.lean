@@ -13314,7 +13314,6 @@ public import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerCompactSu
 public import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerCompactSupportProjectionFormulaIsos
 public import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerFiniteProperProjection
 public import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerLevelChainIdentity
-public import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerLevelComparisonExt
 public import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerLevelDerivedPullback
 public import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerLevelDerivedSquare
 public import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerLevelEvaluationEssSurj
@@ -14409,6 +14408,7 @@ public import WeilConjectures.CategoryTheory.Adjunction.BaseChangeCounit
 public import WeilConjectures.CategoryTheory.Adjunction.BifunctorProjectionComparison
 public import WeilConjectures.CategoryTheory.Adjunction.ClopenIdempotent
 public import WeilConjectures.CategoryTheory.Adjunction.CompUnitCounit
+public import WeilConjectures.CategoryTheory.Adjunction.ComparisonCompatibleEssSurj
 public import WeilConjectures.CategoryTheory.Adjunction.ComparisonMateTransport
 public import WeilConjectures.CategoryTheory.Adjunction.ComparisonMateTransportIsIso
 public import WeilConjectures.CategoryTheory.Adjunction.ComparisonNotFormal
@@ -18327,6 +18327,7 @@ public import WeilConjectures.Mathlib.CategoryTheory.Filtered.Basic
 public import WeilConjectures.Mathlib.CategoryTheory.Filtered.Final
 public import WeilConjectures.Mathlib.CategoryTheory.Functor.Basic
 public import WeilConjectures.Mathlib.CategoryTheory.Functor.Category
+public import WeilConjectures.Mathlib.CategoryTheory.Functor.Currying
 public import WeilConjectures.Mathlib.CategoryTheory.Functor.Derived.Adjunction
 public import WeilConjectures.Mathlib.CategoryTheory.Functor.Derived.LeftDerivedEquivalence
 public import WeilConjectures.Mathlib.CategoryTheory.Functor.EpiMono

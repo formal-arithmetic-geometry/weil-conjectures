@@ -9,6 +9,7 @@ public import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerFinitePro
 public import WeilConjectures.Algebra.Homology.System.SystemSingleDerivedEvaluation
 public import WeilConjectures.Algebra.Homology.System.SystemEvaluationTopos
 public import WeilConjectures.SixFunctors.TensorModelUniqueness.TensorComparisonModelUniqueness
+public import WeilConjectures.Mathlib.CategoryTheory.Functor.Currying
 
 /-!
 # Level evaluation of strict systems is essentially surjective
@@ -120,22 +121,6 @@ theorem e_essSurj (n : ℕ) : (e.{c, v, max c v r} J B τ n).EssSurj := by
   exact Functor.essSurj_mapDerivedCategory_of_iso _ G i
 
 end WeilConjectures.SemilinearSections
-
-namespace CategoryTheory.NatTrans
-
-variable {C D E : Type*} [Category* C] [Category* D] [Category* E]
-
-/-- A natural transformation of bifunctors `D × D ⥤ E` is determined by its components at pairs
-of objects in the image of an essentially surjective functor `G : C ⥤ D`. -/
-theorem ext_of_essSurj_prod (G : C ⥤ D) [G.EssSurj] {F₁ F₂ : D × D ⥤ E}
-    {α β : F₁ ⟶ F₂}
-    (h : ∀ a b : C, α.app (G.obj a, G.obj b) = β.app (G.obj a, G.obj b)) : α = β := by
-  ext ⟨x, y⟩
-  let e : (G.obj (G.objPreimage x), G.obj (G.objPreimage y)) ≅ (x, y) :=
-    Iso.prod (G.objObjPreimageIso x) (G.objObjPreimageIso y)
-  rw [← cancel_epi (F₁.map e.hom), α.naturality, β.naturality, h]
-
-end CategoryTheory.NatTrans
 
 namespace AlgebraicGeometry.ProEtale.SpTowerProjection
 

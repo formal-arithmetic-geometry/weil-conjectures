@@ -6,7 +6,7 @@ Authors: Claude
 module
 
 public import WeilConjectures.CategoryTheory.Adjunction.ProjectionMapMate
-public import Mathlib.CategoryTheory.Functor.Currying
+public import WeilConjectures.Mathlib.CategoryTheory.Functor.Currying
 
 /-!
 # Checking compatibility of tensor comparisons on generating objects
@@ -93,22 +93,6 @@ theorem comparisonCompatible_iff :
   · intro h a b
     exact NatTrans.congr_app (NatTrans.congr_app h a) b
 
-/-- Two morphisms of bifunctors agreeing on pairs of objects in the image of an essentially
-surjective functor are equal. -/
-theorem bifunctor_hom_ext_of_essSurj {E' : Type*} [Category* E'] (G : K ⥤ D) [G.EssSurj]
-    {P Q : D ⥤ D ⥤ E'} {f g : P ⟶ Q}
-    (h : ∀ x y : K, (f.app (G.obj x)).app (G.obj y) = (g.app (G.obj x)).app (G.obj y)) :
-    f = g := by
-  have hu : uncurry.map f = uncurry.map g := by
-    ext ⟨a, b⟩
-    let e : (G.obj (G.objPreimage a), G.obj (G.objPreimage b)) ≅ (a, b) :=
-      Iso.prod (G.objObjPreimageIso a) (G.objObjPreimageIso b)
-    rw [← cancel_epi ((uncurry.obj P).map e.hom), (uncurry.map f).naturality,
-      (uncurry.map g).naturality]
-    exact congrArg (· ≫ _) (h _ _)
-  ext a b
-  exact NatTrans.congr_app hu (a, b)
-
 /-- **Compatibility of tensor comparisons on generators.** `ComparisonCompatible` holds as soon
 as it holds on pairs of objects in the image of an essentially surjective functor. -/
 theorem comparisonCompatible_of_essSurj (G : K ⥤ D) [G.EssSurj]
@@ -119,7 +103,7 @@ theorem comparisonCompatible_of_essSurj (G : K ⥤ D) [G.EssSurj]
         (φ'.app (N_D.obj (G.obj x))).app (N_D.obj (G.obj y)) ≫
         (T_C'.map (α.hom.app (G.obj x))).app _ ≫ (T_C'.obj _).map (α.hom.app (G.obj y))) :
     ComparisonCompatible α φ φ' m_C m_D :=
-  (comparisonCompatible_iff α φ φ' m_C m_D).2 (bifunctor_hom_ext_of_essSurj G h)
+  (comparisonCompatible_iff α φ φ' m_C m_D).2 (NatTrans.ext₂_of_essSurj G h)
 
 /-- `ComparisonCompatible` holds as soon as its two sides, as morphisms of bifunctors, agree on
 pairs of objects in the image of an essentially surjective functor. -/
@@ -127,6 +111,6 @@ theorem comparisonCompatible_of_essSurj' (G : K ⥤ D) [G.EssSurj]
     (h : ∀ x y : K, ((comparisonCompatibleLeft φ m_C).app (G.obj x)).app (G.obj y) =
       ((comparisonCompatibleRight α φ' m_D).app (G.obj x)).app (G.obj y)) :
     ComparisonCompatible α φ φ' m_C m_D :=
-  (comparisonCompatible_iff α φ φ' m_C m_D).2 (bifunctor_hom_ext_of_essSurj G h)
+  (comparisonCompatible_iff α φ φ' m_C m_D).2 (NatTrans.ext₂_of_essSurj G h)
 
 end CategoryTheory.Adjunction
