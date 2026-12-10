@@ -6,6 +6,7 @@ Authors: Claude
 module
 
 public import Mathlib.CategoryTheory.Limits.Shapes.Biproducts
+public import Mathlib.Data.Finset.Basic
 
 /-!
 # Biproducts with all but one summand zero
@@ -38,5 +39,46 @@ lemma biproduct.isIso_lift_of_isZero {W : C} (g : ∀ j, W ⟶ f j) (k : J) [IsI
   · subst hj
     simp
   · exact (h j hj).eq_of_tgt _ _
+
+section FiniteSupport
+
+variable {D : Type*} [Category* D] [HasZeroMorphisms D] {β : Type*} (f : β → D) (s : Finset β)
+  [DecidableEq β] [HasBiproduct fun b : s ↦ f b]
+
+/-- A product whose factors vanish outside a finite set `s` is the biproduct of the factors
+indexed by `s`. -/
+@[simps]
+noncomputable def piIsoBiproductOfIsZero [HasProduct f] (hf : ∀ b ∉ s, IsZero (f b)) :
+    ∏ᶜ f ≅ ⨁ fun b : s ↦ f b where
+  hom := biproduct.lift fun b ↦ Pi.π f b
+  inv := Pi.lift fun b ↦ if h : b ∈ s then biproduct.π (fun b : s ↦ f b) ⟨b, h⟩ else 0
+  hom_inv_id := by
+    refine Pi.hom_ext _ _ fun b ↦ ?_
+    rw [Category.assoc, Pi.lift_comp_π, Category.id_comp]
+    split_ifs with h
+    · exact biproduct.lift_π _ _
+    · exact (hf b h).eq_of_tgt _ _
+  inv_hom_id := by
+    refine biproduct.hom_ext _ _ fun b ↦ ?_
+    simp [b.2]
+
+/-- A coproduct whose summands vanish outside a finite set `s` is the biproduct of the summands
+indexed by `s`. -/
+@[simps]
+noncomputable def sigmaIsoBiproductOfIsZero [HasCoproduct f] (hf : ∀ b ∉ s, IsZero (f b)) :
+    ∐ f ≅ ⨁ fun b : s ↦ f b where
+  hom := Sigma.desc fun b ↦ if h : b ∈ s then biproduct.ι (fun b : s ↦ f b) ⟨b, h⟩ else 0
+  inv := biproduct.desc fun b ↦ Sigma.ι f b
+  hom_inv_id := by
+    refine Sigma.hom_ext _ _ fun b ↦ ?_
+    rw [Sigma.ι_comp_desc_assoc, Category.comp_id]
+    split_ifs with h
+    · exact biproduct.ι_desc _ _
+    · exact (hf b h).eq_of_src _ _
+  inv_hom_id := by
+    refine biproduct.hom_ext' _ _ fun b ↦ ?_
+    simp [b.2]
+
+end FiniteSupport
 
 end CategoryTheory.Limits
