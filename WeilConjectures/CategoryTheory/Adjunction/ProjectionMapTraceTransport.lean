@@ -7,6 +7,7 @@ module
 
 public import Mathlib.CategoryTheory.Monoidal.Category
 public import WeilConjectures.CategoryTheory.Adjunction.ProjectionMapMate
+public import WeilConjectures.CategoryTheory.FilteredTwoColimitAdjunction
 
 /-!
 # Transport of trace counits along a square of adjunctions
@@ -14,17 +15,25 @@ public import WeilConjectures.CategoryTheory.Adjunction.ProjectionMapMate
 Let `adj : F ⊣ G` and `adj' : F' ⊣ G'` be adjunctions related by functors `N_D`, `N_C` and an
 isomorphism `α : N_D ⋙ F' ≅ F ⋙ N_C` compatible with tensor comparisons
 (`CategoryTheory.Adjunction.ComparisonCompatible`), and let `β` be the mate of `α`. For an object
-`X` and a *trace* `τ : G X ⟶ I`, the *trace counit* at `L` is the inverse of the right adjoint
-projection map `G X ⊗ L ⟶ G (X ⊗ F L)` followed by `τ ⊗ L`. We show that `N_D` carries the
-trace counit of `τ` to the trace counit of `β_X⁻¹ ≫ N_D τ`, up to the comparisons
-(`CategoryTheory.Adjunction.rightAdjointProjectionMap_comp_map_comp_inv_mateEquiv_comp_map`),
-and that the property of being a representing pair (`γ ↦ G γ ≫ ε` bijective) is carried along
-(`CategoryTheory.Adjunction.bijective_map_comp_inv_mateEquiv_comp_map`).
+`X` and a *trace* `τ : G X ⟶ I`, a *trace counit* at `L` is a map `ε : G (X ⊗ F L) ⟶ I ⊗ L`
+whose composite with the right adjoint projection map `G X ⊗ L ⟶ G (X ⊗ F L)` is `τ ⊗ L`. We
+show that `N_D` carries a trace counit of `τ` to one of `β_X⁻¹ ≫ N_D τ`, and that the property of
+being a representing pair (`γ ↦ G γ ≫ ε` bijective) is carried along, as soon as `β` is
+invertible at the relevant objects and `N_C`, `N_D` are bijective on the relevant morphisms.
 
 ## Main results
 
-- `CategoryTheory.Adjunction.rightAdjointProjectionMap_comp_map_comp_inv_mateEquiv_comp_map`
-- `CategoryTheory.Adjunction.bijective_map_comp_inv_mateEquiv_comp_map`
+- `CategoryTheory.Adjunction.rightAdjointProjectionMap_comp_map_comp_inv_mateEquiv_comp_map`:
+  transport of the trace counit equation.
+- `CategoryTheory.Adjunction.bijective_map_comp_inv_mateEquiv_comp_map`: transport of
+  representing pairs.
+- `CategoryTheory.Adjunction.exists_rightAdjointProjectionMap_comp_eq_and_bijective`: both
+  together, and `CategoryTheory.Adjunction.exists_rightAdjointProjectionMap_comp_eq_and_bijective₂`
+  along two squares.
+- `CategoryTheory.Adjunction.exists_rightAdjointProjectionMap_comp_eq_of_iso`: moving a trace
+  counit along isomorphisms of `X`, `L` and `I`.
+- `CategoryTheory.Adjunction.bijective_map_comp_inv_comp_whiskerRight_of_counit_eq`: the trace
+  counit of an adjunction whose counit is a trace counit is a representing pair.
 -/
 
 @[expose] public section
@@ -195,6 +204,45 @@ lemma exists_rightAdjointProjectionMap_comp_eq_and_bijective₂
   exact ⟨ε'', hε'', fun N hβ hβ' hC hD hC' hD' h ↦
     h₂ (N_C.obj N) hβ' hC' hD' (h₁ N hβ hC hD h)⟩
 
+
+/-- **Moving a trace counit along isomorphisms.** Let `ε` be a map whose composite with the
+projection map of `adj` at `(X, L)` is `τ ⊗ L`, for a trace `τ : G X ⟶ I`. For isomorphisms
+`X ≅ X'`, `L ≅ L'` and `I ≅ I'` there are a trace `t : G X' ⟶ I'` and a map `r` whose composite
+with the projection map at `(X', L')` is `t ⊗ L'`, such that `γ ↦ G γ ≫ r` is a bijection on
+morphisms `N' ⟶ X' ⊗ F L'` whenever `γ ↦ G γ ≫ ε` is one on morphisms `N ⟶ X ⊗ F L`, for
+`N' ≅ N`. -/
+lemma exists_rightAdjointProjectionMap_comp_eq_of_iso {X X' : C} (eX : X ≅ X') {L L' : D}
+    (eL : L ≅ L') {I I' : D} (eI : I ≅ I') (τ : G.obj X ⟶ I)
+    (ε : G.obj ((T_C.obj X).obj (F.obj L)) ⟶ (T_D.obj I).obj L)
+    (hε : ((adj.rightAdjointProjectionMap φ).app X).app L ≫ ε = (T_D.map τ).app L) :
+    ∃ (t : G.obj X' ⟶ I') (r : G.obj ((T_C.obj X').obj (F.obj L')) ⟶ (T_D.obj I').obj L'),
+      ((adj.rightAdjointProjectionMap φ).app X').app L' ≫ r = (T_D.map t).app L' ∧
+      ∀ {N N' : C}, (N' ≅ N) →
+        (Function.Bijective fun γ : N ⟶ (T_C.obj X).obj (F.obj L) ↦ G.map γ ≫ ε) →
+        Function.Bijective fun γ : N' ⟶ (T_C.obj X').obj (F.obj L') ↦ G.map γ ≫ r := by
+  let ρ : (T_C.obj X).obj (F.obj L) ≅ (T_C.obj X').obj (F.obj L') :=
+    (T_C.mapIso eX).app _ ≪≫ (T_C.obj X').mapIso (F.mapIso eL)
+  let ι : (T_D.obj I).obj L ≅ (T_D.obj I').obj L' :=
+    (T_D.mapIso eI).app L ≪≫ (T_D.obj I').mapIso eL
+  refine ⟨G.map eX.inv ≫ τ ≫ eI.hom, G.map ρ.inv ≫ ε ≫ ι.hom, ?_,
+    fun σ h ↦ G.bijective_map_comp_of_iso σ ρ.symm ι _ ε (by simp) h⟩
+  have hn : ((adj.rightAdjointProjectionMap φ).app X).app L ≫ G.map ρ.hom =
+      (T_D.map (G.map eX.hom)).app L ≫ (T_D.obj (G.obj X')).map eL.hom ≫
+        ((adj.rightAdjointProjectionMap φ).app X').app L' := by
+    have h₁ := NatTrans.congr_app ((adj.rightAdjointProjectionMap φ).naturality eX.hom) L
+    have h₂ := ((adj.rightAdjointProjectionMap φ).app X').naturality eL.hom
+    dsimp at h₁ h₂
+    simp only [ρ, Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom, Functor.map_comp,
+      reassoc_of% h₁, h₂]
+  rw [← cancel_epi ((T_D.map (G.map eX.hom)).app L ≫ (T_D.obj (G.obj X')).map eL.hom)]
+  simp only [Category.assoc]
+  rw [← reassoc_of% hn]
+  simp only [ι, Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom, ← G.map_comp_assoc,
+    Iso.hom_inv_id, G.map_id, Category.id_comp, reassoc_of% hε]
+  rw [NatTrans.naturality, ← NatTrans.comp_app_assoc (T_D.map (G.map eX.hom)), ← T_D.map_comp,
+    ← G.map_comp_assoc,
+    eX.hom_inv_id, G.map_id, Category.id_comp, T_D.map_comp, NatTrans.comp_app, Category.assoc]
+
 end TraceCounit
 
 
@@ -202,13 +250,13 @@ section Monoidal
 
 open MonoidalCategory
 
-variable {C D : Type*} [Category* C] [Category* D] [instD : MonoidalCategory D]
+variable {C D : Type*} [Category* C] [Category* D] [MonoidalCategory D]
 
 /-- Let `F ⊣ G` be an adjunction whose counit at `K` is a trace counit
 `F (G K) ≅ F Y ⟶ F T ⊗ K ⟶ 𝟙 ⊗ K ≅ K`, built from the inverse of a map `π : F T ⊗ K ⟶ F Y`, a
-trace `F T ⟶ F' T ⟶ 𝟙` through an isomorphism `ρ : F ≅ F'` and the left unitor. If `π`
-corresponds to `π' : F' T ⊗ K ⟶ F' Y` under `ρ`, then `γ ↦ F' γ ≫ π'⁻¹ ≫ (t ▷ K)` is a bijection
-on morphisms `N ⟶ Y`. -/
+trace `t₀ : F T ⟶ 𝟙` and the left unitor. If `π` corresponds to `π' : F' T ⊗ K ⟶ F' Y` under an
+isomorphism `ρ : F ≅ F'` and `t₀` is `ρ` followed by `t : F' T ⟶ 𝟙`, then
+`γ ↦ F' γ ≫ π'⁻¹ ≫ (t ▷ K)` is a bijection on morphisms `N ⟶ Y`. -/
 lemma bijective_map_comp_inv_comp_whiskerRight_of_counit_eq {F F' : C ⥤ D} {G : D ⥤ C}
     (adj : F ⊣ G) (ρ : F ≅ F') {T Y : C} {K : D} (e : G.obj K ≅ Y)
     (π : F.obj T ⊗ K ⟶ F.obj Y) [hπ₀ : IsIso π] (π' : F'.obj T ⊗ K ⟶ F'.obj Y)

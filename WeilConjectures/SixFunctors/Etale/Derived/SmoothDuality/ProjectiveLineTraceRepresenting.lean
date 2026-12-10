@@ -21,11 +21,13 @@ bijection, where `π` is the projection map of `Rq_*`
 ## Implementation details
 
 The statement is the projective-line adjunction `Rq_! ⊣ Lq^*(1)[2]`
-(`AlgebraicGeometry.Etale.exists_projectiveLineAdjunction`) read through `Rq_! ≅ Rq_*`. As in
+(`AlgebraicGeometry.Etale.exists_projectiveLineAdjunction`) read through `Rq_! ≅ Rq_*`
+(`CategoryTheory.Adjunction.bijective_map_comp_inv_comp_whiskerRight_of_counit_eq`). As in
 `WeilConjectures.SixFunctors.Etale.Derived.SmoothDuality.ProjectiveLineAdjunction`, the proof is
-elaborated with the instances of that file, so that the kernel compares syntactically equal
-terms. The trace counit is unfolded in two steps (`h₁`, `h₂`), since the kernel times out
-comparing it directly with its unfolding.
+elaborated with the instances of that file in an auxiliary lemma, so that the kernel compares
+syntactically equal terms, and the counit is unfolded in two steps (`h₁`, `h₂`), since the kernel
+times out comparing it directly with its unfolding. The statement is then restated with the
+default instances, which the comparisons with pro-étale sheaves use.
 -/
 
 @[expose] public section
@@ -59,8 +61,8 @@ attribute [-instance] CategoryTheory.sheafToPresheaf_isRightAdjoint ModuleCat.ha
 
 attribute [local instance] leftDerivedUpperStarMonoidal _root_.DerivedCategory.braidedCategory'
 
-/-- `AlgebraicGeometry.Etale.bijective_rightDerivedLowerStar_map_comp_projectiveLineTrace`, elaborated
-with the instances of `ProjectiveLineAdjunction`. -/
+/-- `AlgebraicGeometry.Etale.bijective_rightDerivedLowerStar_map_comp_projectiveLineTrace`,
+elaborated with the instances of `ProjectiveLineAdjunction`. -/
 private theorem bijective_rightDerivedLowerStar_map_comp_projectiveLineTrace_aux
     (N : _root_.DerivedCategory
       (Sheaf ℙ(Option (ULift.{u} (Fin 1)); S).smallEtaleTopology (ModuleCat.{u + 1} Λ)))
