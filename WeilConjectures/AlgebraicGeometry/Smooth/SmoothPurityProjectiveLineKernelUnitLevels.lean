@@ -8,6 +8,7 @@ module
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineKernelUnit
 public import WeilConjectures.AlgebraicGeometry.SpTowerCalculus.CoefficientTowerOpenLevels
 public import WeilConjectures.AlgebraicGeometry.SpTowerShriek.TowerGeometryAdjunctionEvaluation
+public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityTowerLevelExtension
 
 /-!
 # Level formulas for kernel units on towers
@@ -28,6 +29,9 @@ evaluation of the tower kernel unit, followed by base change, is the level `n` k
   the tower kernel unit.
 * `AlgebraicGeometry.ProEtale.SpTowerCalculus.levelFormula_towerKernelUnit`: the same, in the
   form used for the diagonal unit of the projective line.
+* `AlgebraicGeometry.ProEtale.SpTowerCalculus.isIso_levelBaseChange_app_levelOpen_of_constructible`:
+  base change is invertible on level `n` extensions by zero of constructible complexes of finite
+  Tor dimension.
 
 ## Implementation details
 
@@ -1079,6 +1083,28 @@ theorem isIso_levelBaseChange_app_levelOpen (n : ℕ)
   refine (NatTrans.isIso_app_iff_of_iso _ (openEvaluationIso l E c b o n _)).1 ?_
   have := isIso_towerBaseChange_app_openD l E c b o q hM
   exact (isIso_evaluation_towerBaseChange_app_iff l E b o e c n _).1 inferInstance
+
+/-- The unit `ev_n (L_n K) ≅ K` of the extension from level `n`, as an isomorphism of level `n`
+complexes. -/
+def levelExtensionEvaluationIso {T : Scheme.{u}} (n : ℕ)
+    (K : proEtaleDerivedCategory T (SpTowerShriek.R l E n)) :
+    @Iso (proEtaleDerivedCategory T (SpTowerShriek.R l E n)) _
+      ((spDerivedCoefficientEvaluation l E T (q.abelian T) n).obj
+        ((spDerivedCoefficientLevelExtension l E T (q.abelian T) n).obj K)) K :=
+  (spDerivedCoefficientLevelExtensionCompEvaluationIso l E T (q.abelian T) n).app K
+
+include o q in
+/-- The level `n` base change map is invertible on the level `n` extension by zero of every
+constructible complex of finite Tor dimension. -/
+theorem isIso_levelBaseChange_app_levelOpen_of_constructible (k : Type u) [Field k]
+    [X.Over (Spec (.of k))] [IsSeparated (X ↘ Spec (.of k))]
+    [LocallyOfFiniteType (X ↘ Spec (.of k))] [QuasiCompact (X ↘ Spec (.of k))] (n : ℕ)
+    {K : proEtaleDerivedCategory X (SpTowerShriek.R l E n)}
+    (hK : spFiniteConstructibleTor X (SpTowerShriek.R l E n) K) :
+    IsIso ((levelBaseChange l E e c n).app ((levelOpen l E c b n).obj K)) :=
+  isIso_levelBaseChange_app_levelOpen_of_iso l E c b n (levelExtensionEvaluationIso l E b q n K)
+    (isIso_levelBaseChange_app_levelOpen l E c b o q n
+      (spConstructibleTorTowers_levelExtension_obj l E (q.abelian X) k n K hK))
 
 /-- **Level formula for the kernel unit, unit form.** If the level `n` kernel pre-unit of a level
 `n` diagonal kernel realizing `κ` is `U` followed by base change, then the level `n` evaluation of

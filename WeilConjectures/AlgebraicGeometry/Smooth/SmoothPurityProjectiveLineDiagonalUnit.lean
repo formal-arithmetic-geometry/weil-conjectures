@@ -17,7 +17,6 @@ public import WeilConjectures.AlgebraicGeometry.Finite.FiniteP1AdjunctionOfInteg
 public import WeilConjectures.AlgebraicGeometry.Normalized.NormalizedTateLineComparison
 public import WeilConjectures.EtaleCohomology.TateTwist.Normalized
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.AffineSpace
-public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityTowerLevelExtension
 public import WeilConjectures.CategoryTheory.Adjunction.LeftAdjointUnitTransfer
 
 /-!
@@ -34,6 +33,9 @@ adjunctions, as the kernel unit of a diagonal kernel on towers, whose existence 
 
 * `AlgebraicGeometry.ProEtale.SpTowerCalculus.levelAdjunctionProjectiveLine`: the level `n`
   adjunction.
+* `SpTowerCalculus.exists_towerDiagonalKernel_projectiveLine_of_bijective`: a diagonal kernel on
+  towers whose level `n` kernel units are universal arrows is the diagonal kernel relative to
+  given level adjunctions.
 * `AlgebraicGeometry.ProEtale.SpTowerCalculus.exists_towerDiagonalKernel_projectiveLine`: the
   diagonal kernel of the projective line on towers.
 * `SpTowerCalculus.exists_diagonalUnit_levelAutomorphism_projectiveLine`: the tower diagonal unit
@@ -61,22 +63,34 @@ given level adjunctions up to such automorphisms. It is the kernel unit
 projections and `Δ` is the diagonal (`towerKernelUnit` in
 `WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineKernelUnit`), and its levels
 are computed by `levelFormula_towerKernelUnit` (in
-`WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineKernelUnitLevels`). The
-remaining input is
-`exists_towerDiagonalKernel_projectiveLine` (`sorry`): a diagonal kernel on towers, given at
-every level `n` by a level `n` diagonal kernel whose level `n` kernel unit is, on the levels of
-constructible towers, the unit of the given level adjunction up to an automorphism of level `n`
-compact support. The intended kernel is the action of the tower diagonal class
-`Δ_* O_E ⟶ a^* O_E(1)[2]` (`SpTowerClasses.Diagonal`, which needs `CoefficientPullback` data for
-the diagonal geometry of the given operations) followed by the projection formula along `a` (by
-`SpTowerProjection.isIso_projection_iff` invertibility reduces to that of the finite projection
-maps `SpTowerProjection.finiteProperMap`). Its level `n` kernel unit is then the kernel unit of the
-finite diagonal class, which is the unit of the finite kernel adjunction
-(`CategoryTheory.Adjunction.kernelAdjunction`); this is so far only instantiated on the étale site
-(`AlgebraicGeometry.Etale.exists_projectiveLineAdjunction_of_class`) and has to be transported to
-pro-étale constant coefficients along `AlgebraicGeometry.ProEtale.finiteTorComparison`, as for
-`levelAdjunctionProjectiveLine`. The inverse of base change for `P ×_S P ⟶ P` exists on
-extensions by zero of constructible towers (`isIso_towerBaseChange_app_openD`).
+`WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineKernelUnitLevels`).
+
+The diagonal kernel `κ` has to be given at every level `n` by a level `n` diagonal kernel `κn`,
+whose kernel pre-unit is the unit of the given level adjunction up to an automorphism of level `n`
+compact support, and this automorphism has to be natural on all constructible complexes of finite
+Tor dimension at level `n`. Both are formal consequences of a pointwise condition. Level `n`
+evaluation has a left adjoint `L_n` with invertible unit (`spDerivedCoefficientLevelAdjunction`),
+so `κ` read at the towers `L_n K` is a natural transformation `κn` at level `n`, which agrees with
+the level `n` evaluation of `κ` at every tower by naturality of `κ` along the counit
+`L_n (ev_n N) ⟶ N` (`CategoryTheory.Adjunction.exists_natTrans_comp_app_eq_of_isIso_unit`). Its
+kernel pre-unit, followed by the inverse of base change, is natural, and it is the unit of the
+given level adjunction up to an automorphism as soon as its components are universal arrows
+(`CategoryTheory.ObjectProperty.exists_iso_unit_eq_of_bijective`). Base change is invertible on
+level `n` extensions by zero of constructible complexes of finite Tor dimension, because these are
+levels of the constructible towers `L_n K` (`isIso_levelBaseChange_app_levelOpen_projectiveLine`).
+The remaining input is `exists_towerDiagonalKernel_universal_projectiveLine` (`sorry`): a diagonal
+kernel on towers whose level `n` kernel units are universal arrows. The intended kernel is the
+action of the tower diagonal class `Δ_* O_E ⟶ a^* O_E(1)[2]` (`SpTowerClasses.Diagonal`, which needs
+`CoefficientPullback` data for the diagonal geometry of the given operations) followed by the
+projection formula along `a` (by `SpTowerProjection.isIso_projection_iff` invertibility reduces to
+that of the finite projection maps `SpTowerProjection.finiteProperMap`). Its level `n` kernel unit
+is then the kernel unit of the finite diagonal class, which is the unit of the finite kernel
+adjunction (`CategoryTheory.Adjunction.kernelAdjunction`); this is so far only instantiated on the
+étale site (`AlgebraicGeometry.Etale.exists_projectiveLineAdjunction_of_class`) and has to be
+transported to pro-étale constant coefficients along
+`AlgebraicGeometry.ProEtale.finiteTorComparison`, as for `levelAdjunctionProjectiveLine`. The
+inverse of base change for `P ×_S P ⟶ P` exists on extensions by zero of constructible towers
+(`isIso_towerBaseChange_app_openD`).
 -/
 
 @[expose] public noncomputable section
@@ -203,34 +217,6 @@ section KernelUnit
 -- Use the coefficient-universe sheafification, as `towerKernelUnit` does.
 attribute [-instance] CategoryTheory.GrothendieckTopology.hasSheafify_of_essentiallySmall
 
-section LevelExtension
-
-/-- The unit `ev_n (L_n K) ≅ K` of the extension from level `n`, as an isomorphism of level `n`
-complexes. -/
-def levelExtensionEvaluationIso (b : SpTowerShriek.Base l E) (q : Coordinates l E b)
-    {T : Scheme.{u}} (n : ℕ)
-    (K : proEtaleDerivedCategory T (SpTowerShriek.R l E n)) :
-    @Iso (proEtaleDerivedCategory T (SpTowerShriek.R l E n)) _
-      ((spDerivedCoefficientEvaluation l E T (q.abelian T) n).obj
-        ((spDerivedCoefficientLevelExtension l E T (q.abelian T) n).obj K)) K :=
-  (spDerivedCoefficientLevelExtensionCompEvaluationIso l E T (q.abelian T) n).app K
-
-/-- The level `n` base change map is invertible on the level `n` extension by zero of every
-constructible complex of finite Tor dimension. -/
-theorem isIso_levelBaseChange_app_levelOpen_of_constructible (k : Type u) [Field k]
-    {X Y : Scheme.{u}} {e : X ⟶ Y} (c : Compactification e) (b : SpTowerShriek.Base l E)
-    (o : SpTowerShriek.Operations l E b) (q : Coordinates l E b) [X.Over (Spec (.of k))]
-    [IsSeparated (X ↘ Spec (.of k))] [LocallyOfFiniteType (X ↘ Spec (.of k))]
-    [QuasiCompact (X ↘ Spec (.of k))] (n : ℕ)
-    {K : proEtaleDerivedCategory X (SpTowerShriek.R l E n)}
-    (hK : spFiniteConstructibleTor X (SpTowerShriek.R l E n) K) :
-    IsIso ((levelBaseChange l E e c n).app ((levelOpen l E c b n).obj K)) :=
-  isIso_levelBaseChange_app_levelOpen_of_iso l E c b n (levelExtensionEvaluationIso l E b q n K)
-    (isIso_levelBaseChange_app_levelOpen l E c b o q n
-      (spConstructibleTorTowers_levelExtension_obj l E (q.abelian X) k n K hK))
-
-end LevelExtension
-
 /-- The level `n` base change map for `P ×_S P ⟶ P` is invertible on the level `n` extension by
 zero of every constructible complex of finite Tor dimension on the projective line. -/
 theorem isIso_levelBaseChange_app_levelOpen_projectiveLine
@@ -250,7 +236,7 @@ theorem isIso_levelBaseChange_app_levelOpen_projectiveLine
     inferInstanceAs (LocallyOfFiniteType (P ↘ S ≫ S ↘ Spec (.of k)))
   have : QuasiCompact (P ↘ Spec (.of k)) :=
     inferInstanceAs (QuasiCompact (P ↘ S ≫ S ↘ Spec (.of k)))
-  exact isIso_levelBaseChange_app_levelOpen_of_constructible l E k _ b o q n hK
+  exact isIso_levelBaseChange_app_levelOpen_of_constructible l E _ b o q k n hK
 
 /-- A level `n` diagonal kernel `κn` of the projective line whose kernel units are universal
 arrows has, as kernel pre-units, the units of a given adjunction `adj` between level `n` compact
