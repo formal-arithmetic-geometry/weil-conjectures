@@ -239,7 +239,7 @@ theorem normalizedDerivedUnitPasting
       Functor.mapHomotopyCategoryCompIso_refl_hom_app, Category.id_comp,
       Category.comp_id, Functor.map_comp]
     convert hh using 1 <;> rfl
-  try simp only [Functor.whiskerLeft_app, Functor.whiskerRight_app, NatTrans.comp_app]
+  simp only [Functor.whiskerLeft_app, Functor.whiskerRight_app, NatTrans.comp_app]
   rw [nunit_app F J R ah K]
   let v := DerivedCategory.Qh.map ((ah.mapHomotopyCategory (.up ℤ)).app K) ≫
     DerivedCategory.Qh.map

@@ -254,10 +254,10 @@ theorem integralConstantCoefficient_constructible
           ((HomotopyCategory.quotient _ (.up ℤ)).obj
             (unrestrictedTowerFiniteComplex l E Y n P)) = _
       erw [Functor.mapDerivedCategoryFactorsh_hom_app]
-      simp! [c,
-        DerivedCategory.quotientCompQhIso,
-        HomologicalComplexUpToQuasiIso.quotientCompQhIso, Functor.mapHomotopyCategoryFactors,
-        Category.assoc]
+      simp! only [Functor.comp_obj, Functor.mapHomotopyCategory_obj, asIso_hom,
+        DerivedCategory.quotientCompQhIso, HomologicalComplexUpToQuasiIso.quotientCompQhIso,
+        Quotient.lift.isLift_hom, Quotient.lift.isLift_inv, Functor.mapHomotopyCategoryFactors,
+        CategoryTheory.Functor.map_id, Category.comp_id, c]
       change (scalarReductionDerivedRestriction l E Y n).map c.hom ≫
         (scalarReductionRestriction l E Y n).mapDerivedCategory.map (𝟙 _) ≫
         (scalarReductionRestriction l E Y n).mapDerivedCategoryFactors.hom.app
