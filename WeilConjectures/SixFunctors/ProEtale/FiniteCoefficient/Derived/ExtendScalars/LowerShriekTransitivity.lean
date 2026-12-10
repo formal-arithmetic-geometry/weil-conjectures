@@ -42,6 +42,11 @@ open CategoryTheory Limits
 
 open scoped CategoryTheory.Functor
 
+-- Elaborate `Preadditive` on sheaf categories through `Abelian.toPreadditive`, as the derived
+-- functor lemmas used below do; otherwise the kernel unfolds the homotopy category functors to
+-- identify it with `Preadditive.fullSubcategory`.
+attribute [local instance 2000] CategoryTheory.Abelian.toPreadditive
+
 namespace AlgebraicGeometry.ProEtale
 
 open Scheme

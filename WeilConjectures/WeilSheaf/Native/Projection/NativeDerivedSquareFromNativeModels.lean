@@ -62,6 +62,77 @@ variable
   [PreservesFiniteLimits F] [PreservesFiniteColimits F]
   [PreservesFiniteLimits R] [PreservesFiniteColimits R]
 
+/-- `projection_derived_square_of_native_models` with the native total tensors `TY`, `TZ` and
+their tensor models kept abstract. The kernel then compares the two instance paths of
+`Functor.uncurry.obj TY` for a variable `TY`, instead of unfolding `nativeTensorTotal`. -/
+private lemma projection_derived_square_of_native_models_aux
+    (e : L ⋙ V ≅ F ⋙ R)
+    (TY : CochainComplex (ProEtaleWeilSheaf k₀ l Y) ℤ ⥤
+      CochainComplex (ProEtaleWeilSheaf k₀ l Y) ℤ ⥤ CochainComplex (ProEtaleWeilSheaf k₀ l Y) ℤ)
+    (TZ : CochainComplex (ProEtaleWeilSheaf k₀ l Z) ℤ ⥤
+      CochainComplex (ProEtaleWeilSheaf k₀ l Z) ℤ ⥤ CochainComplex (ProEtaleWeilSheaf k₀ l Z) ℤ)
+    (modelY : ∀ P T, NativeIsKFlat k₀ l Y P → NativeIsKFlat k₀ l Y T →
+      ((nativeDerivedTensor k₀ l Y).obj (DerivedCategory.Q.obj P, DerivedCategory.Q.obj T) ≅
+        DerivedCategory.Q.obj ((TY.obj P).obj T)))
+    (modelZ : ∀ P T, NativeIsKFlat k₀ l Z P → NativeIsKFlat k₀ l Z T →
+      ((nativeDerivedTensor k₀ l Z).obj (DerivedCategory.Q.obj P, DerivedCategory.Q.obj T) ≅
+        DerivedCategory.Q.obj ((TZ.obj P).obj T)))
+    (tz : nativeDerivedTensor k₀ l Y ⋙ F.mapDerivedCategory ≅
+      F.mapDerivedCategory.prod F.mapDerivedCategory ⋙ Functor.uncurry.obj (curriedTensor _))
+    (tu : nativeDerivedTensor k₀ l Z ⋙ V.mapDerivedCategory ≅
+      V.mapDerivedCategory.prod V.mapDerivedCategory ⋙ Functor.uncurry.obj (curriedTensor _))
+    (rho : nativeDerivedTensor k₀ l Y ⋙ L.mapDerivedCategory ≅
+      L.mapDerivedCategory.prod L.mapDerivedCategory ⋙ nativeDerivedTensor k₀ l Z)
+    (hL : ∀ P, NativeIsKFlat k₀ l Y P →
+      NativeIsKFlat k₀ l Z ((L.mapHomologicalComplex (.up ℤ)).obj P))
+    (t : Functor.uncurry.obj TY ⋙ L.mapHomologicalComplex (.up ℤ) ≅
+      (L.mapHomologicalComplex (.up ℤ)).prod (L.mapHomologicalComplex (.up ℤ)) ⋙
+        Functor.uncurry.obj TZ)
+    (nY : Functor.uncurry.obj TY ⋙ F.mapHomologicalComplex (.up ℤ) ≅
+      (F.mapHomologicalComplex (.up ℤ)).prod (F.mapHomologicalComplex (.up ℤ)) ⋙
+        Functor.uncurry.obj (curriedTensor _))
+    (nZ : Functor.uncurry.obj TZ ⋙ V.mapHomologicalComplex (.up ℤ) ≅
+      (V.mapHomologicalComplex (.up ℤ)).prod (V.mapHomologicalComplex (.up ℤ)) ⋙
+        Functor.uncurry.obj (curriedTensor _))
+    (hn : OpenTensorRestrictionNormalization L TZ TY (nativeDerivedTensor k₀ l Z)
+      (nativeDerivedTensor k₀ l Y) (NativeIsKFlat k₀ l Z) (NativeIsKFlat k₀ l Y) hL modelZ modelY
+      (NativeRestrictionDescentProof.totalFamily L TZ TY t) rho)
+    (hF : ProjectionRealizationModelNormalization F TY (nativeDerivedTensor k₀ l Y)
+      (NativeIsKFlat k₀ l Y) modelY nY tz)
+    (hV : ProjectionRealizationModelNormalization V TZ (nativeDerivedTensor k₀ l Z)
+      (NativeIsKFlat k₀ l Z) modelZ nZ tu)
+    (d : ∀ X Y : CochainComplex
+        (Mod (Sheaf (Scheme.ProEt.topology
+            (Scheme.Hom.geometricFiber (Y ↘ Spec (CommRingCat.of k₀)))) Ab)
+          (condensedRingObj (Profinite.padicAlgClRingObj l)
+            (Scheme.Hom.geometricFiber (Y ↘ Spec (CommRingCat.of k₀))))) ℤ,
+      (R.mapHomologicalComplex (.up ℤ)).obj (X ⊗ Y) ≅
+        (R.mapHomologicalComplex (.up ℤ)).obj X ⊗ (R.mapHomologicalComplex (.up ℤ)).obj Y)
+    (cmp : ∀ X Y : DerivedCategory
+        (Mod (Sheaf (Scheme.ProEt.topology
+            (Scheme.Hom.geometricFiber (Y ↘ Spec (CommRingCat.of k₀)))) Ab)
+          (condensedRingObj (Profinite.padicAlgClRingObj l)
+            (Scheme.Hom.geometricFiber (Y ↘ Spec (CommRingCat.of k₀))))),
+      R.mapDerivedCategory.obj (X ⊗ Y) ⟶
+        R.mapDerivedCategory.obj X ⊗ R.mapDerivedCategory.obj Y)
+    (ho : ProjectionOrdinaryModelNormalization R d cmp)
+    (P T : CochainComplex (ProEtaleWeilSheaf k₀ l Y) ℤ)
+    (hP : NativeIsKFlat k₀ l Y P) (hT : NativeIsKFlat k₀ l Y T)
+    (htotal : PullTensorSquareWithComparison
+      (L.mapHomologicalComplex (.up ℤ)) (V.mapHomologicalComplex (.up ℤ))
+      (F.mapHomologicalComplex (.up ℤ)) (R.mapHomologicalComplex (.up ℤ))
+      (Functor.uncurry.obj TY) (Functor.uncurry.obj TZ) t nY nZ
+      (projection_model_complex_square L V F R e).symm
+      (fun X Y ↦ (d X Y).hom) P T) :
+    PullTensorSquareWithComparison L.mapDerivedCategory V.mapDerivedCategory F.mapDerivedCategory
+      R.mapDerivedCategory (nativeDerivedTensor k₀ l Y) (nativeDerivedTensor k₀ l Z)
+      rho tz tu (Functor.mapDerivedCategorySquareIso e).symm cmp
+      (DerivedCategory.Q.obj P) (DerivedCategory.Q.obj T) :=
+  projection_derived_square_of_model_families L V F R e
+    (nativeDerivedTensor k₀ l Y) (nativeDerivedTensor k₀ l Z) tz tu rho TY TZ
+    (NativeIsKFlat k₀ l Y) (NativeIsKFlat k₀ l Z) hL modelY modelZ t nY nZ hn hF hV d cmp ho
+    P T hP hT htotal
+
 /-- Specialize the tensor models while keeping the exact functors abstract. In particular the
 restriction normalization remains in its named native form. -/
 lemma projection_derived_square_of_native_models
@@ -118,12 +189,9 @@ lemma projection_derived_square_of_native_models
     PullTensorSquareWithComparison L.mapDerivedCategory V.mapDerivedCategory F.mapDerivedCategory
       R.mapDerivedCategory (nativeDerivedTensor k₀ l Y) (nativeDerivedTensor k₀ l Z)
       rho tz tu (Functor.mapDerivedCategorySquareIso e).symm cmp
-      (DerivedCategory.Q.obj P) (DerivedCategory.Q.obj T) := by
-  exact projection_derived_square_of_model_families L V F R e
-    (nativeDerivedTensor k₀ l Y) (nativeDerivedTensor k₀ l Z) tz tu rho
-    (nativeTensorTotal k₀ l Y) (nativeTensorTotal k₀ l Z)
-    (NativeIsKFlat k₀ l Y) (NativeIsKFlat k₀ l Z) hL
-    (nativeOpenTensorModel k₀ l Y) (nativeOpenTensorModel k₀ l Z) t nY nZ
-    (by exact hn) hF hV d cmp ho P T hP hT htotal
+      (DerivedCategory.Q.obj P) (DerivedCategory.Q.obj T) :=
+  projection_derived_square_of_native_models_aux k₀ l L V F R e (nativeTensorTotal k₀ l Y)
+    (nativeTensorTotal k₀ l Z) (nativeOpenTensorModel k₀ l Y) (nativeOpenTensorModel k₀ l Z) tz tu
+    rho hL t nY nZ hn hF hV d cmp ho P T hP hT htotal
 
 end AlgebraicGeometry.ProEtaleWeilSheaf

@@ -93,20 +93,40 @@ def ProjectionTotalTensorSquare
         (Iso.refl (condensedRealization k₀ l Y ⋙ R)) (.up ℤ)).symm).symm
     (fun A B ↦ (R.mapCochainComplexμIso A B).inv) P T
 
-variable
-  (hmu : NativeRestrictionDescentProof.RestrictionTotalSummands L
-    (nativeOpenSheafTensor k₀ l Z) (nativeOpenSheafTensor k₀ l Y)
-    (nativeTensorTotal k₀ l Z) (nativeTensorTotal k₀ l Y)
-    (nativeOpenTensorInsertion k₀ l Z) (nativeOpenTensorInsertion k₀ l Y) mu t)
-  (hsheaf : ∀ M N, PullTensorSquare L (condensedRealization k₀ l Z)
-    (condensedRealization k₀ l Y) R (nativeOpenSheafTensor k₀ l Y)
-    (nativeOpenSheafTensor k₀ l Z) mu (condensedRealizationSheafTensorIso k₀ l Y)
-    (condensedRealizationSheafTensorIso k₀ l Z) a M N)
+/-- The tensor squares of `AlgebraicGeometry.ProEtaleWeilSheaf.ProjectionTotalTensorSquare` on the
+summand of bidegree `(p, q)` of the total tensor complex in degree `n`. -/
+private def ProjectionTotalTensorSquareSummand
+    (P T : CochainComplex (ProEtaleWeilSheaf k₀ l Y) ℤ) (n p q : ℤ)
+    (hpq : (ComplexShape.up ℤ).π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (p, q) = n) : Prop :=
+  (condensedRealization k₀ l Z).map
+      (L.map (HomologicalComplex.ιMapBifunctor P T (nativeTensorBifunctor k₀ l Y).flip
+        (ComplexShape.up ℤ) p q n hpq)) ≫
+    (condensedRealization k₀ l Z).map ((t.hom.app (P, T)).f n) ≫
+      ((condensedRealizationTotalTensorIso k₀ l Z).hom.app
+          ((L.mapHomologicalComplex (ComplexShape.up ℤ)).obj P,
+            (L.mapHomologicalComplex (ComplexShape.up ℤ)).obj T)).f n ≫
+        ((Functor.mapHomologicalComplexCompIso a.symm (ComplexShape.up ℤ) ≪≫
+            (Functor.mapHomologicalComplexCompIso (Iso.refl (condensedRealization k₀ l Y ⋙ R))
+              (ComplexShape.up ℤ)).symm).hom.app P ⊗ₘ
+          (Functor.mapHomologicalComplexCompIso a.symm (ComplexShape.up ℤ) ≪≫
+            (Functor.mapHomologicalComplexCompIso (Iso.refl (condensedRealization k₀ l Y ⋙ R))
+              (ComplexShape.up ℤ)).symm).hom.app T).f n =
+  (condensedRealization k₀ l Z).map
+      (L.map (HomologicalComplex.ιMapBifunctor P T (nativeTensorBifunctor k₀ l Y).flip
+        (ComplexShape.up ℤ) p q n hpq)) ≫
+    a.inv.app (((Functor.uncurry.obj (nativeTensorTotal k₀ l Y)).obj (P, T)).X n) ≫
+      R.map (((condensedRealizationTotalTensorIso k₀ l Y).hom.app (P, T)).f n) ≫
+        (R.mapCochainComplexμIso
+            (((condensedRealization k₀ l Y).mapHomologicalComplex (ComplexShape.up ℤ)).obj P)
+            (((condensedRealization k₀ l Y).mapHomologicalComplex (ComplexShape.up ℤ)).obj T)).inv.f
+          n
 
-include hmu hsheaf in
-/-- Equality of the two total-complex tensor squares, checked on each tensor summand. -/
-lemma projection_totalTensorSquare_of_sheaf
-    (P T : CochainComplex (ProEtaleWeilSheaf k₀ l Y) ℤ) :
+/-- The total tensor square holds if it holds on each summand. -/
+private lemma projectionTotalTensorSquare_of_summand
+    (P T : CochainComplex (ProEtaleWeilSheaf k₀ l Y) ℤ)
+    (h : ∀ (n p q : ℤ)
+      (hpq : (ComplexShape.up ℤ).π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (p, q) = n),
+      ProjectionTotalTensorSquareSummand k₀ l L R t a P T n p q hpq) :
     ProjectionTotalTensorSquare k₀ l L R t a P T := by
   unfold ProjectionTotalTensorSquare PullTensorSquareWithComparison
   simp only [Iso.symm_inv]
@@ -122,14 +142,37 @@ lemma projection_totalTensorSquare_of_sheaf
     (F := (nativeTensorBifunctor k₀ l Y).flip)
   intro p q hpq
   simp only [Functor.comp_map L (condensedRealization k₀ l Z)]
-  have hpull' := Functor.map_comp_map_eq_map_comp_map (condensedRealization k₀ l Z)
-    (hmu P T p q n hpq)
-  dsimp only [nativeOpenTensorInsertion, Iso.app_hom] at hpull'
+  exact h n p q hpq
+
+omit [L.IsLeftAdjoint] in
+/-- The summand square holds given the restriction and sheaf squares on the summand. -/
+private lemma projectionTotalTensorSquareSummand_of_squares
+    (P T : CochainComplex (ProEtaleWeilSheaf k₀ l Y) ℤ) (n p q : ℤ)
+    (hpq : (ComplexShape.up ℤ).π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (p, q) = n)
+    (hpull :
+      (condensedRealization k₀ l Z).map
+          (L.map (HomologicalComplex.ιMapBifunctor P T (nativeTensorBifunctor k₀ l Y).flip
+            (ComplexShape.up ℤ) p q n hpq)) ≫
+        (condensedRealization k₀ l Z).map ((t.hom.app (P, T)).f n) =
+      (condensedRealization k₀ l Z).map (mu.hom.app (P.X p, T.X q)) ≫
+        (condensedRealization k₀ l Z).map
+          (((L.mapHomologicalComplex (ComplexShape.up ℤ)).obj P).ιMapBifunctor
+            ((L.mapHomologicalComplex (ComplexShape.up ℤ)).obj T)
+            (nativeTensorBifunctor k₀ l Z).flip (ComplexShape.up ℤ) p q n hpq))
+    (hs : PullTensorSquare L (condensedRealization k₀ l Z) (condensedRealization k₀ l Y) R
+      (nativeOpenSheafTensor k₀ l Y) (nativeOpenSheafTensor k₀ l Z) mu
+      (condensedRealizationSheafTensorIso k₀ l Y) (condensedRealizationSheafTensorIso k₀ l Z) a
+      (P.X p) (T.X q)) :
+    ProjectionTotalTensorSquareSummand k₀ l L R t a P T n p q hpq := by
+  unfold ProjectionTotalTensorSquareSummand
+  have hcomp (A : CochainComplex (ProEtaleWeilSheaf k₀ l Y) ℤ) (i : ℤ) :=
+    Functor.projection_complex_square_hom_app_f L (condensedRealization k₀ l Z)
+      (condensedRealization k₀ l Y) R a A i
+  dsimp only [Functor.ProjectionComplexSquareComponent] at hcomp
   have hnZ := condensedRealizationTotalTensorIso_summand k₀ l Z
     ((L.mapHomologicalComplex (.up ℤ)).obj P)
     ((L.mapHomologicalComplex (.up ℤ)).obj T) p q n hpq
   dsimp only [nativeOpenTensorInsertion, Iso.app_hom] at hnZ
-  have hs := hsheaf (P.X p) (T.X q)
   dsimp only [PullTensorSquare] at hs
   have hn := a.inv.naturality
     (nativeOpenTensorInsertion k₀ l Y P T p q n hpq)
@@ -142,8 +185,44 @@ lemma projection_totalTensorSquare_of_sheaf
   have hd := Functor.map_ιTensorObj_mapCochainComplexμIso_inv_f R
     (((condensedRealization k₀ l Y).mapHomologicalComplex (.up ℤ)).obj P)
     (((condensedRealization k₀ l Y).mapHomologicalComplex (.up ℤ)).obj T) p q n hpq
-  refine tensorSquare_paste_summand hpull' hnZ ?_ hs hn hy hd
+  refine tensorSquare_paste_summand hpull hnZ ?_ hs hn hy hd
   erw [CochainComplex.ιTensorObj_tensorHom_f, hcomp P p, hcomp T q]
   rfl
+
+variable
+  (hmu : NativeRestrictionDescentProof.RestrictionTotalSummands L
+    (nativeOpenSheafTensor k₀ l Z) (nativeOpenSheafTensor k₀ l Y)
+    (nativeTensorTotal k₀ l Z) (nativeTensorTotal k₀ l Y)
+    (nativeOpenTensorInsertion k₀ l Z) (nativeOpenTensorInsertion k₀ l Y) mu t)
+  (hsheaf : ∀ M N, PullTensorSquare L (condensedRealization k₀ l Z)
+    (condensedRealization k₀ l Y) R (nativeOpenSheafTensor k₀ l Y)
+    (nativeOpenSheafTensor k₀ l Z) mu (condensedRealizationSheafTensorIso k₀ l Y)
+    (condensedRealizationSheafTensorIso k₀ l Z) a M N)
+
+omit [L.IsLeftAdjoint] in
+include hmu in
+/-- The restriction square of `hmu` on a summand, after the realization functor. -/
+private lemma projection_restrictionSquare_summand
+    (P T : CochainComplex (ProEtaleWeilSheaf k₀ l Y) ℤ) (n p q : ℤ)
+    (hpq : (ComplexShape.up ℤ).π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (p, q) = n) :
+    (condensedRealization k₀ l Z).map
+        (L.map (HomologicalComplex.ιMapBifunctor P T (nativeTensorBifunctor k₀ l Y).flip
+          (ComplexShape.up ℤ) p q n hpq)) ≫
+      (condensedRealization k₀ l Z).map ((t.hom.app (P, T)).f n) =
+    (condensedRealization k₀ l Z).map (mu.hom.app (P.X p, T.X q)) ≫
+      (condensedRealization k₀ l Z).map
+        (((L.mapHomologicalComplex (ComplexShape.up ℤ)).obj P).ιMapBifunctor
+          ((L.mapHomologicalComplex (ComplexShape.up ℤ)).obj T) (nativeTensorBifunctor k₀ l Z).flip
+          (ComplexShape.up ℤ) p q n hpq) :=
+  Functor.map_comp_map_eq_map_comp_map (condensedRealization k₀ l Z) (hmu P T p q n hpq)
+
+include hmu hsheaf in
+/-- Equality of the two total-complex tensor squares, checked on each tensor summand. -/
+lemma projection_totalTensorSquare_of_sheaf
+    (P T : CochainComplex (ProEtaleWeilSheaf k₀ l Y) ℤ) :
+    ProjectionTotalTensorSquare k₀ l L R t a P T :=
+  projectionTotalTensorSquare_of_summand k₀ l L R t a P T fun n p q hpq ↦
+    projectionTotalTensorSquareSummand_of_squares k₀ l L R mu t a P T n p q hpq
+      (projection_restrictionSquare_summand k₀ l L mu t hmu P T n p q hpq) (hsheaf _ _)
 
 end AlgebraicGeometry.ProEtaleWeilSheaf

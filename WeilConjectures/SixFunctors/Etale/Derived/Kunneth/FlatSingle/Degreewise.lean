@@ -440,7 +440,9 @@ lemma isIso_tensorBaseChangeHomologyMap'_app_lowerStar_constantSheaf {Z : Scheme
   obtain ⟨m, ⟨r⟩⟩ := exists_retract_lowerStar_constantSheaf_of_smul_eq_zero Λ π M hM
   have := (isIso_tensorBaseChangeHomologyMap'_app_iff (ModuleCat.{u + 1} Λ) p h e f' g w 𝓕 q
     _).2 hgood
-  exact NatTrans.isIso_app_of_retract_biproduct _ r this
+  -- Transport along `rfl` at the level of objects: the two cokernels carry different instances.
+  exact NatTrans.isIso_app_of_retract_biproduct _ r
+    (NatTrans.isIso_app_of_isIso_app_of_eq this rfl)
 
 variable {Λ} in
 /-- A finite sum of sheaves `πᵢ_* Mᵢ`, `πᵢ` finite and `Mᵢ` finite killed by `J`, is killed by `J`.
