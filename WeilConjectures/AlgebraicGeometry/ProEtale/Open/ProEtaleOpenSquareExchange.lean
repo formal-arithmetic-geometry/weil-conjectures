@@ -514,7 +514,7 @@ private theorem mateHorizontal
   apply NatTrans.ext
   funext X
   have ht := congr_app hs X
-  try dsimp only [TwoSquare.mk] at ht
+  dsimp only [TwoSquare.mk] at ht
   simpa only [TwoSquare.whiskerTop_app, TwoSquare.whiskerBottom_app, TwoSquare.hComp_app,
     NatTrans.comp_app, whiskerLeft_app, whiskerRight_app, Category.assoc] using ht
 

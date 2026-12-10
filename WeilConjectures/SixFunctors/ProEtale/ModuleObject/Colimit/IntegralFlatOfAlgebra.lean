@@ -113,7 +113,7 @@ noncomputable def isColimitPadicIntegersRingObjToSubfieldSmulSequenceCocone :
     obtain ⟨m, hm⟩ := PadicAlgCl.exists_norm_pow_mul_le_one
       ((⟨algebraMap E (PadicAlgCl ℓ), hι⟩ : C(E, PadicAlgCl ℓ)).comp x)
     have hmem (s : S.unop) : (ℓ : E) ^ m * x s ∈ PadicAlgCl.integers ℓ E := by
-      rw [PadicAlgCl.mem_integers_iff, ← NNReal.coe_le_coe, coe_nnnorm, map_mul, map_pow,
+      rw [PadicAlgCl.mem_integers_iff, ← NNReal.coe_le_coe, coe_nnNorm, map_mul, map_pow,
         map_natCast]
       exact hm s
     refine ⟨m, ULift.up ⟨fun s ↦ ⟨_, hmem s⟩, (continuous_const.mul x.continuous).subtype_mk _⟩,

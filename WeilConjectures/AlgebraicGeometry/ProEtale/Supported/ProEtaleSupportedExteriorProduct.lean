@@ -969,7 +969,7 @@ theorem exists_unique_supportedCoefficientTensor
       pullback.fst f g ⁻¹ᵁ i.openComplement ⊔ pullback.snd f g ⁻¹ᵁ j.openComplement := by
     apply TopologicalSpace.Opens.ext
     simp [Scheme.Hom.coe_openComplement, Etale.supportedProductImmersion,
-      Scheme.Pullback.range_map, Set.compl_inter, Set.preimage_compl]
+      Scheme.Pullback.range_map, Set.preimage_compl]
   exact coefficient_factorization A (Etale.supportedProductImmersion f g i j) (M ⊗ N) _
     (tensor_zero_on_union A (pullback.fst f g) (pullback.snd f g) i j _ hc M N) _
 
