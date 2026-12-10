@@ -17,7 +17,8 @@ public import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
 # Injective resolutions of diagrams of bounded below complexes
 
 Let `C` be a Grothendieck abelian category and `J` a small category. The functor category
-`J ⥤ C` is again Grothendieck abelian (`CategoryTheory.Functor.isGrothendieckAbelian`), hence
+`J ⥤ C` is again Grothendieck abelian (`CategoryTheory.Functor.isGrothendieckAbelian`), and so are
+inverse systems `ℕᵒᵖ ⥤ C` (`CategoryTheory.Functor.isGrothendieckAbelian_natOp`). Hence `J ⥤ C`
 has enough injectives, and the evaluation functors preserve injective objects, their left
 adjoints `X ↦ ∐_{j ⟶ k} X` preserving monomorphisms
 (`CategoryTheory.Injective.functor_obj`).
@@ -67,6 +68,11 @@ abelian: filtered colimits are computed pointwise, and a separator is given by
 instance isGrothendieckAbelian : IsGrothendieckAbelian.{w} (J ⥤ C) where
   ab5OfSize := ⟨fun _ _ _ ↦ inferInstance⟩
   hasSeparator := HasSeparator.of_equivalence ((opOpEquivalence J).congrLeft (E := C))
+
+/-- Inverse systems in a Grothendieck abelian category form a Grothendieck abelian category. -/
+instance isGrothendieckAbelian_natOp : IsGrothendieckAbelian.{w} (ℕᵒᵖ ⥤ C) :=
+  IsGrothendieckAbelian.of_equivalence
+    (Equivalence.congrLeft (AsSmall.equiv : ℕᵒᵖ ≌ AsSmall.{w} ℕᵒᵖ).symm)
 
 /-- The left adjoint `X ↦ ∐_{j ⟶ k} X` of the evaluation at `j` preserves monomorphisms, coproducts
 being exact in a Grothendieck abelian category. -/
