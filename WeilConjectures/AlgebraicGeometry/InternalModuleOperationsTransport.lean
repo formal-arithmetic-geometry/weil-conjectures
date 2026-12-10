@@ -24,6 +24,7 @@ import Mathlib.CategoryTheory.Adjunction.Limits
 import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Basic
 import WeilConjectures.SixFunctors.ProEtale.ModuleObject.UpperLowerStar.Defs
 import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.UpperLowerStar.Defs
+import WeilConjectures.Mathlib.Algebra.Category.ModuleCat.Presheaf.Pullback
 /-!
 # Transport of internal module operations to sectionwise modules
 
@@ -599,41 +600,14 @@ open scoped CategoryTheory.Obj TensorProduct
 variable (Λ : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})
   [MonObj Λ] [IsCommMonObj Λ]
 
-private theorem presheafPushforward_isRightAdjoint
-    {C D : Type (u + 1)} [Category.{u} C] [Category.{u} D]
-    (G : C ⥤ D) (RX : Dᵒᵖ ⥤ RingCat.{u + 1}) (RY : Cᵒᵖ ⥤ RingCat.{u + 1})
-    (ψ : RY ⟶ G.op ⋙ RX) : (PresheafOfModules.pushforward.{u + 1} ψ).IsRightAdjoint := by
-  let eX : PresheafOfModules.{u + 1} RX ≌
-      PresheafOfModules.{u + 1} ((AsSmall.down.{u, u + 1, 0} (C := D)).op ⋙ RX) :=
-    { functor := PresheafOfModules.pushforward₀ (AsSmall.down.{u, u + 1, 0} (C := D)) RX
-      inverse := PresheafOfModules.pushforward₀ (AsSmall.up.{u, u + 1, 0} (C := D)) _
-      unitIso := Iso.refl _
-      counitIso := Iso.refl _ }
-  let eY : PresheafOfModules.{u + 1} RY ≌
-      PresheafOfModules.{u + 1} ((AsSmall.down.{u, u + 1, 0} (C := C)).op ⋙ RY) :=
-    { functor := PresheafOfModules.pushforward₀ (AsSmall.down.{u, u + 1, 0} (C := C)) RY
-      inverse := PresheafOfModules.pushforward₀ (AsSmall.up.{u, u + 1, 0} (C := C)) _
-      unitIso := Iso.refl _
-      counitIso := Iso.refl _ }
-  let F := AsSmall.down.{u, u + 1, 0} (C := C) ⋙ G ⋙
-    AsSmall.up.{u, u + 1, 0} (C := D)
-  let φ : (AsSmall.down.{u, u + 1, 0} (C := C)).op ⋙ RY ⟶
-      F.op ⋙ (AsSmall.down.{u, u + 1, 0} (C := D)).op ⋙ RX :=
-    Functor.whiskerLeft (AsSmall.down.{u, u + 1, 0} (C := C)).op ψ
-  have : (PresheafOfModules.pushforward.{u + 1} φ).IsRightAdjoint := inferInstance
-  have : eX.functor.IsRightAdjoint := eX.symm.toAdjunction.isRightAdjoint
-  have : eY.inverse.IsRightAdjoint := eY.toAdjunction.isRightAdjoint
-  have : (eX.functor ⋙ PresheafOfModules.pushforward φ ⋙ eY.inverse).IsRightAdjoint :=
-    inferInstance
-  exact this
-
 /-- Presheaf pullback exists in the coefficient universe even though the small pro-etale
 site has object universe `u + 1` and morphism universe `u` (Stacks, Tag 03D7). -/
 @[instance]
 theorem presheafLowerStar_isRightAdjoint {X Y : Scheme.{u}} (f : X ⟶ Y) :
     (PresheafOfModules.pushforward.{u + 1}
       (F := siteMap f) (coefficientMap Λ f).hom).IsRightAdjoint := by
-  exact presheafPushforward_isRightAdjoint (siteMap f) (ring Λ X).obj (ring Λ Y).obj
+  exact PresheafOfModules.isRightAdjoint_pushforward_of_asSmall (siteMap f) (ring Λ X).obj
+    (ring Λ Y).obj
     (coefficientMap Λ f).hom
 
 /-- The canonical sectionwise ringed-topos pullback, constructed by presheaf pullback

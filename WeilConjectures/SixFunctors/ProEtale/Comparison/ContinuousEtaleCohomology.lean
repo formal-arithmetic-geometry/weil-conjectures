@@ -212,7 +212,7 @@ lemma exists_isHomotopyLimit_continuousEtaleCohomology
     Φ.rightDerivedFunctor.mapIso (asIso (DerivedCategory.Q.map ι)).symm ≪≫
     Φ.rightDerivedFunctor.mapIso ((DerivedCategory.singleFunctorIsoCompQ 𝒯 0).app F).symm
 
-/-- **Continuous étale cohomology is pro-étale cohomology** (Bhatt–Scholze, Proposition 5.6.2):
+/-- Continuous étale cohomology is pro-étale cohomology (Bhatt–Scholze, Proposition 5.6.2):
 for an inverse system `(Fₙ)` of étale sheaves of `Λ`-modules with epimorphic transition maps, the
 continuous étale cohomology of `(Fₙ)` is `RΓ(X_proét, lim ν^* Fₙ)`. -/
 theorem nonempty_continuousEtaleCohomology_iso

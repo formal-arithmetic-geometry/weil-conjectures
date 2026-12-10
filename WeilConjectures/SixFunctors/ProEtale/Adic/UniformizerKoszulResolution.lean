@@ -36,7 +36,7 @@ variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
 attribute [-instance] CategoryTheory.GrothendieckTopology.hasSheafify_of_essentiallySmall
 attribute [local instance 20000] principalKoszulHasSheafCompose
 
-/-- **Transition maps of the two-term resolutions**: in `D(X_proét, 𝒪_E)`, the chain map
+/-- In `D(X_proét, 𝒪_E)`, the chain map
 `(ϖ, id)` from `[𝒪_{E,X} --ϖⁿ⁺²--> 𝒪_{E,X}]` to `[𝒪_{E,X} --ϖⁿ⁺¹--> 𝒪_{E,X}]` is the reduction map
 `(𝒪_E / ϖⁿ⁺²)_X ⟶ (𝒪_E / ϖⁿ⁺¹)_X`, transported along the augmentation quasi-isomorphisms. -/
 theorem Q_map_principalKoszulTransition [HasDerivedCategory (Modules l E X)] (n : ℕ) :

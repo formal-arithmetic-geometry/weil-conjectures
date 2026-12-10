@@ -12,7 +12,7 @@ public import WeilConjectures.CategoryTheory.Triangulated.HomotopyLimit
 public import WeilConjectures.AlgebraicGeometry.ProEtaleProductsExact
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.UpperLowerStar.Defs
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PushforwardContinuous
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Pullback
+public import WeilConjectures.Mathlib.Algebra.Category.ModuleCat.Presheaf.Pullback
 public import Mathlib.Algebra.Category.Grp.AB
 
 /-!
@@ -28,8 +28,8 @@ exist:
 * `AlgebraicGeometry.ProEtale.Modules.rightDerivedLowerStar 𝓡 f :
   D(X_proét, 𝓡) ⥤ D(Y_proét, f_* 𝓡)`, the derived direct image `Rf_*`.
 
-Both preserve products and derived inverse limits of towers
-(`AlgebraicGeometry.ProEtale.Modules.rightDerived_preserve_products_and_derivedLimits`).
+Both preserve products and derived inverse limits of towers (for example
+`AlgebraicGeometry.ProEtale.Modules.isHomotopyLimit_rightDerivedSections_mapCone`).
 -/
 
 @[expose] public section
@@ -66,41 +66,13 @@ instance preservesLimitsOfShape_sections (U : X.ProEt) (J : Type (u + 1)) :
   dsimp only [sections]
   infer_instance
 
-/-- The pushforward of presheaves of modules along a functor between essentially small categories
-of size `u + 1` is a right adjoint. -/
-private theorem isRightAdjoint_presheafPushforward
-    {C D : Type (u + 1)} [Category.{u} C] [Category.{u} D]
-    (G : C ⥤ D) (RX : Dᵒᵖ ⥤ RingCat.{u + 1}) (RY : Cᵒᵖ ⥤ RingCat.{u + 1})
-    (ψ : RY ⟶ G.op ⋙ RX) : (PresheafOfModules.pushforward.{u + 1} ψ).IsRightAdjoint := by
-  -- replace `C` and `D` by small models
-  let eX : PresheafOfModules.{u + 1} RX ≌
-      PresheafOfModules.{u + 1} ((AsSmall.down.{u, u + 1, 0} (C := D)).op ⋙ RX) :=
-    { functor := PresheafOfModules.pushforward₀ (AsSmall.down.{u, u + 1, 0} (C := D)) RX
-      inverse := PresheafOfModules.pushforward₀ (AsSmall.up.{u, u + 1, 0} (C := D)) _
-      unitIso := Iso.refl _
-      counitIso := Iso.refl _ }
-  let eY : PresheafOfModules.{u + 1} RY ≌
-      PresheafOfModules.{u + 1} ((AsSmall.down.{u, u + 1, 0} (C := C)).op ⋙ RY) :=
-    { functor := PresheafOfModules.pushforward₀ (AsSmall.down.{u, u + 1, 0} (C := C)) RY
-      inverse := PresheafOfModules.pushforward₀ (AsSmall.up.{u, u + 1, 0} (C := C)) _
-      unitIso := Iso.refl _
-      counitIso := Iso.refl _ }
-  let F := AsSmall.down.{u, u + 1, 0} (C := C) ⋙ G ⋙ AsSmall.up.{u, u + 1, 0} (C := D)
-  let φ : (AsSmall.down.{u, u + 1, 0} (C := C)).op ⋙ RY ⟶
-      F.op ⋙ (AsSmall.down.{u, u + 1, 0} (C := D)).op ⋙ RX :=
-    Functor.whiskerLeft (AsSmall.down.{u, u + 1, 0} (C := C)).op ψ
-  have : (PresheafOfModules.pushforward.{u + 1} φ).IsRightAdjoint := inferInstance
-  have : eX.functor.IsRightAdjoint := eX.symm.toAdjunction.isRightAdjoint
-  have : eY.inverse.IsRightAdjoint := eY.toAdjunction.isRightAdjoint
-  exact inferInstanceAs (eX.functor ⋙ PresheafOfModules.pushforward φ ⋙ eY.inverse).IsRightAdjoint
-
 instance preservesLimitsOfShape_lowerStar (f : X ⟶ Y) (J : Type (u + 1)) :
     PreservesLimitsOfShape (Discrete J) (lowerStar 𝓡 f) := by
   have : PreservesLimitsOfShape (Discrete J)
       (lowerStar 𝓡 f ⋙ SheafOfModules.forget _) := by
     change PreservesLimitsOfShape _ (SheafOfModules.forget 𝓡 ⋙ PresheafOfModules.pushforward _)
-    have := isRightAdjoint_presheafPushforward (MorphismProperty.Over.pullback @WeaklyEtale ⊤ f)
-      𝓡.obj ((f)_*[RingCat.{u + 1}].obj 𝓡).obj
+    have := PresheafOfModules.isRightAdjoint_pushforward_of_asSmall
+      (MorphismProperty.Over.pullback @WeaklyEtale ⊤ f) 𝓡.obj ((f)_*[RingCat.{u + 1}].obj 𝓡).obj
     infer_instance
   exact preservesLimitsOfShape_of_reflects_of_preserves _ (SheafOfModules.forget _)
 
@@ -130,10 +102,38 @@ noncomputable abbrev rightDerivedLowerStar (f : X ⟶ Y)
       DerivedCategory (SheafOfModules.{u + 1} ((f)_*[RingCat.{u + 1}].obj 𝓡)) :=
   (lowerStar 𝓡 f).rightDerivedFunctor
 
-/-- **Unbounded derived functors preserve products and limits**: the derived sections
-`RΓ(U, -) : D(X_proét, 𝓡) ⥤ D(Ab)` and the derived direct image
-`Rf_* : D(X_proét, 𝓡) ⥤ D(Y_proét, f_* 𝓡)` preserve products and send a homotopy limit cone of
-a tower, whose point is the derived limit `R lim Kₙ`, to a homotopy limit cone. -/
+instance preservesLimitsOfShape_discrete_rightDerivedSections (U : X.ProEt) (J : Type (u + 1)) :
+    PreservesLimitsOfShape (Discrete J) (rightDerivedSections 𝓡 U) :=
+  (sections 𝓡 U).preservesLimitsOfShape_discrete_rightDerivedFunctor
+
+instance preservesLimitsOfShape_discrete_rightDerivedLowerStar (f : X ⟶ Y)
+    [HasDerivedCategory (SheafOfModules.{u + 1} ((f)_*[RingCat.{u + 1}].obj 𝓡))]
+    (J : Type (u + 1)) : PreservesLimitsOfShape (Discrete J) (rightDerivedLowerStar 𝓡 f) :=
+  (lowerStar 𝓡 f).preservesLimitsOfShape_discrete_rightDerivedFunctor
+
+/-- The derived sections `RΓ(U, -)` send a homotopy limit cone of a tower to a homotopy limit
+cone. -/
+theorem isHomotopyLimit_rightDerivedSections_mapCone (U : X.ProEt)
+    {K : ℕᵒᵖ ⥤ DerivedCategory (SheafOfModules.{u + 1} 𝓡)} {c : Cone K}
+    (hc : IsHomotopyLimit c) : IsHomotopyLimit ((rightDerivedSections 𝓡 U).mapCone c) := by
+  have : PreservesLimitsOfShape (Discrete ℕ) (rightDerivedSections 𝓡 U) :=
+    preservesLimitsOfShape_of_equiv (Discrete.equivalence Equiv.ulift.{u + 1}) _
+  exact hc.map _
+
+omit [HasDerivedCategory Ab.{u + 1}] in
+/-- The derived direct image `Rf_*` sends a homotopy limit cone of a tower to a homotopy limit
+cone. -/
+theorem isHomotopyLimit_rightDerivedLowerStar_mapCone (f : X ⟶ Y)
+    [HasDerivedCategory (SheafOfModules.{u + 1} ((f)_*[RingCat.{u + 1}].obj 𝓡))]
+    {K : ℕᵒᵖ ⥤ DerivedCategory (SheafOfModules.{u + 1} 𝓡)} {c : Cone K}
+    (hc : IsHomotopyLimit c) : IsHomotopyLimit ((rightDerivedLowerStar 𝓡 f).mapCone c) := by
+  have : PreservesLimitsOfShape (Discrete ℕ) (rightDerivedLowerStar 𝓡 f) :=
+    preservesLimitsOfShape_of_equiv (Discrete.equivalence Equiv.ulift.{u + 1}) _
+  exact hc.map _
+
+/-- The derived sections `RΓ(U, -)` and the derived direct image `Rf_*` preserve products and
+send a homotopy limit cone of a tower, whose point is the derived limit `R lim Kₙ`, to a homotopy
+limit cone. -/
 theorem rightDerived_preserve_products_and_derivedLimits (U : X.ProEt) (f : X ⟶ Y)
     [HasDerivedCategory (SheafOfModules.{u + 1} ((f)_*[RingCat.{u + 1}].obj 𝓡))] :
     (∀ J : Type (u + 1), PreservesLimitsOfShape (Discrete J) (rightDerivedSections 𝓡 U)) ∧
@@ -141,19 +141,9 @@ theorem rightDerived_preserve_products_and_derivedLimits (U : X.ProEt) (f : X �
       (∀ {K : ℕᵒᵖ ⥤ DerivedCategory (SheafOfModules.{u + 1} 𝓡)} {c : Cone K},
         IsHomotopyLimit c → IsHomotopyLimit ((rightDerivedSections 𝓡 U).mapCone c)) ∧
       (∀ {K : ℕᵒᵖ ⥤ DerivedCategory (SheafOfModules.{u + 1} 𝓡)} {c : Cone K},
-        IsHomotopyLimit c → IsHomotopyLimit ((rightDerivedLowerStar 𝓡 f).mapCone c)) := by
-  have hΓ (J : Type (u + 1)) : PreservesLimitsOfShape (Discrete J) (rightDerivedSections 𝓡 U) :=
-    (sections 𝓡 U).preservesLimitsOfShape_discrete_rightDerivedFunctor
-  have hf (J : Type (u + 1)) : PreservesLimitsOfShape (Discrete J) (rightDerivedLowerStar 𝓡 f) :=
-    (lowerStar 𝓡 f).preservesLimitsOfShape_discrete_rightDerivedFunctor
-  refine ⟨hΓ, hf, fun hc ↦ ?_, fun hc ↦ ?_⟩
-  · have := hΓ (ULift.{u + 1} ℕ)
-    have : PreservesLimitsOfShape (Discrete ℕ) (rightDerivedSections 𝓡 U) :=
-      preservesLimitsOfShape_of_equiv (Discrete.equivalence Equiv.ulift) _
-    exact hc.map _
-  · have := hf (ULift.{u + 1} ℕ)
-    have : PreservesLimitsOfShape (Discrete ℕ) (rightDerivedLowerStar 𝓡 f) :=
-      preservesLimitsOfShape_of_equiv (Discrete.equivalence Equiv.ulift) _
-    exact hc.map _
+        IsHomotopyLimit c → IsHomotopyLimit ((rightDerivedLowerStar 𝓡 f).mapCone c)) :=
+  ⟨fun _ ↦ inferInstance, fun _ ↦ inferInstance,
+    isHomotopyLimit_rightDerivedSections_mapCone 𝓡 U,
+    isHomotopyLimit_rightDerivedLowerStar_mapCone 𝓡 f⟩
 
 end AlgebraicGeometry.ProEtale.Modules
