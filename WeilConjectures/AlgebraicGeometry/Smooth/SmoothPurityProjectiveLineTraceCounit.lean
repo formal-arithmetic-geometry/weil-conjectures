@@ -10,6 +10,7 @@ public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityTowerLevelExt
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityTowerTwistTensor
 public import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerProjectionNatTrans
 public import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerProjectiveLineLevelLine
+public import WeilConjectures.AlgebraicGeometry.SpTowerProjection.TowerLevelTensorCompatible
 public import WeilConjectures.AlgebraicGeometry.DiagonalTrace.DiagonalTraceGeometricModelExistence
 public import WeilConjectures.AlgebraicGeometry.DiagonalTrace.Finite.Trace.DiagonalTraceFiniteSplitting
 public import WeilConjectures.CategoryTheory.Adjunction.LeftAdjointCounitTransfer
@@ -84,15 +85,12 @@ that level `n` of the tower map at every `L_n M` is a representing pair
 (`bijective_projectiveLineTraceCounit`).
 
 Still open (`sorry`):
-* in `isIso_finiteProperMap_projectiveLine`, the level `n` projection formula is proved for proper
-  maps (`isIso_finiteProperMap_projectiveLine_of_levelTensorCompatible`) once the level `n` tensor
-  product and tensor/pullback comparison of `SpTowerShriek.Base` are compared with the pro-étale
-  ones (`SpTowerProjection.LevelTensorCompatible`); this comparison is missing;
 * `bijective_projectiveLineTraceCounit`, the nondegeneracy of the trace at level `n`: level `n`
   of the trace counit is the finite counit `proj⁻¹ ≫ (Tr ⊗ 1) ≫ λ`. It has to be compared with
   the counit of `levelAdjunctionProjectiveLine`, transported from the étale counit
   `AlgebraicGeometry.Etale.SfDiagonalKernel.counit`, which needs the comparison of the étale and
-  pro-étale projection maps (as above) and of the étale trace with level `n` of the tower trace.
+  pro-étale projection maps (`SpTowerProjection.levelTensorCompatible`) and of the étale trace
+  with level `n` of the tower trace.
 -/
 
 @[expose] public noncomputable section
@@ -204,11 +202,9 @@ theorem isIso_finiteProperMap_projectiveLine (k : Type u) [Field k] [NeZero (l :
       (o.geometry (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)) n
       ((SpTowerShriek.openD l E b (o.openOp (𝟙 ℙ(Option (ULift.{u} (Fin 1)); S)))).obj
         ((line l E c)⟦(2 : ℤ)⟧)) X) :=
-  -- Missing: the level `n` tensor product and tensor/pullback comparison of `SpTowerShriek.Base`
-  -- agree with the pro-étale ones (`SpTowerProjection.LevelTensorCompatible`).
   isIso_finiteProperMap_projectiveLine_of_levelTensorCompatible l E S k b o
     (isUnit_natCast_of_hom l k (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S ≫ S ↘ Spec (.of k))) c n X hX
-    sorry
+    (SpTowerProjection.levelTensorCompatible l E b _ n)
 
 /-- The projection map `Rq_*(O(1)[2]) ⊗ K ⟶ Rq_*(O(1)[2] ⊗ q^* K)` of the projective line is
 invertible on the realizations of levelwise constructible towers. -/
