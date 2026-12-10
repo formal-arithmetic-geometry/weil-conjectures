@@ -248,7 +248,7 @@ private lemma ι_testMap (s : ∀ t i : ℤ, M.X i ⟶ (F.gr t).X i)
   simp [testMap, Preadditive.comp_sum]
 
 omit [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ C), GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄]
-  [BraidedCategory C] in
+  [BraidedCategory C] [MonoidalClosed C] in
 /-- The test map kills the generators `FᵖM ⊗ G^qN` with `p + q > r`. -/
 private lemma tensorHom_f_comp_testMap_eq_zero (s : ∀ t i : ℤ, M.X i ⟶ (F.gr t).X i)
     (s' : ∀ t j : ℤ, N.X j ⟶ (G.gr t).X j)
@@ -266,7 +266,7 @@ private lemma tensorHom_f_comp_testMap_eq_zero (s : ∀ t i : ℤ, M.X i ⟶ (F.
   · rw [hs' (r - t) j q (by omega), MonoidalPreadditive.tensor_zero, zero_comp]
 
 omit [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ C), GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄]
-  [BraidedCategory C] in
+  [BraidedCategory C] [MonoidalClosed C] in
 /-- On the generator `FᵖM ⊗ G^{r-p}N` the test map is the tensor of the graded projections,
 followed by the summand `p`. -/
 private lemma tensorHom_f_comp_testMap (s : ∀ t i : ℤ, M.X i ⟶ (F.gr t).X i)
