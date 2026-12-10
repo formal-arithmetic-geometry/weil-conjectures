@@ -67,6 +67,21 @@ variable {X : Scheme.{u}} {a : X ⟶ Spec (.of Ω)} [IsSeparated a] [LocallyOfFi
 
 variable [HasInvertibleExponent Λ (Spec (.of Ω))]
 
+/-- For a functor `V = H(-, ω)` with `H` the internal hom of a monoidal preadditive closed category,
+`V` sends zero morphisms to zero. The functors are variables, so that the lemma can be instantiated
+in the spelling of the derived categories of étale sheaves. -/
+private lemma map_op_zero_aux {𝒞 : Type*} [Category 𝒞] [Preadditive 𝒞] [MonoidalCategory 𝒞]
+    [MonoidalPreadditive 𝒞] [MonoidalClosed 𝒞] (H : 𝒞ᵒᵖ ⥤ 𝒞 ⥤ 𝒞)
+    (hH : H = MonoidalClosed.internalHom) (ω : 𝒞) (V : 𝒞ᵒᵖ ⥤ 𝒞) (hV : V = H.flip.obj ω)
+    (K₁ K₂ : 𝒞) : V.map (0 : K₁ ⟶ K₂).op = 0 := by
+  subst hV hH
+  apply MonoidalClosed.uncurry_injective
+  change MonoidalClosed.uncurry ((MonoidalClosed.pre (0 : K₁ ⟶ K₂)).app _) = _
+  rw [MonoidalClosed.uncurry_pre, MonoidalPreadditive.zero_whiskerRight, zero_comp]
+  refine Eq.symm ((MonoidalClosed.uncurry_eq _).trans ?_)
+  exact (congrArg (· ≫ _) (MonoidalPreadditive.whiskerLeft_zero (X := unop (op K₁)))).trans
+    zero_comp
+
 /-- **Additivity of trace classes along a distinguished triangle**: for a distinguished triangle
 `K' ⟶ K ⟶ K'' ⟶ K'⟦1⟧` in `Dctf(X, Λ)` and coefficient maps `u'`, `u''` on `K'`, `K''` forming
 with the coefficient map `u` of `c` a morphism of triangles, if the four corner morphism groups
@@ -103,12 +118,7 @@ theorem traceClass_eq_add_of_distTriang (hK : constructibleFiniteTor (ModuleCat.
   have hεη : ε ≫ η = 0 := comp_distTriang_mor_zero₁₂ _ hT
   have hDcomp : (verdierDual Λ a).map η.op ≫ (verdierDual Λ a).map ε.op = 0 := by
     rw [← Functor.map_comp, ← op_comp, hεη]
-    apply MonoidalClosed.uncurry_injective
-    change MonoidalClosed.uncurry ((MonoidalClosed.pre (0 : K' ⟶ K'')).app _) = _
-    rw [MonoidalClosed.uncurry_pre, MonoidalPreadditive.zero_whiskerRight, zero_comp]
-    refine Eq.symm ((MonoidalClosed.uncurry_eq _).trans ?_)
-    exact (congrArg (· ≫ _) (MonoidalPreadditive.whiskerLeft_zero (X := unop (op K')))).trans
-      zero_comp
+    exact map_op_zero_aux RHom(X)[ModuleCat.{u + 1} Λ] (by rfl) _ (verdierDual Λ a) (by rfl) K' K''
   have hσ₁ := c.supportedClass_naturality hK' hK ε u' c.u hu'
   have hσ₂ := c.supportedClass_naturality hK hK'' η c.u u'' hu''
   obtain ⟨_, h₀'⟩ := exists_distTriang_externalProductMap a a hT
