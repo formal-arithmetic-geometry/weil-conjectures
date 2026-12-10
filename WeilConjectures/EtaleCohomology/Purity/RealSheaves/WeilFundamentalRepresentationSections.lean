@@ -72,7 +72,7 @@ lemma sectionsRes_one_ne_zero (t : Spec (.of (AlgebraicClosure Ω)) ⟶ Y) :
 lemma exists_smul_sectionsRes_one (t : Spec (.of (AlgebraicClosure Ω)) ⟶ Y)
     (x : StalkSpace t (LisseSheaf.unit l)) :
     ∃ c : PadicAlgCl l, c • sectionsRes t (LisseSheaf.unit l) (oneGlobalSection Y) = x :=
-  (finrank_eq_one_iff_of_nonzero' (K := PadicAlgCl l)
+  (finrank_eq_one_iff_of_ne_zero' (K := PadicAlgCl l)
     (V := StalkSpace t (LisseSheaf.unit l)) _ (sectionsRes_one_ne_zero t)).1
     (finrank_globalSections_upperStar_adicConstantSheaf t) x
 
@@ -254,7 +254,7 @@ theorem exists_globalSections_linearEquiv_invariants (hM : M.IsEquivalenceAt B.t
   have hmem : D.frobLift⁻¹ * γ ∈ W.geometric := by
     rw [MonoidHom.mem_ker, map_mul, map_inv, D.deg_frobLift, hγ, inv_mul_cancel]
   have hγ' : γ = D.frobLift * (D.frobLift⁻¹ * γ) := by group
-  rw [hγ', map_mul, Module.End.mul_apply, fundamentalRep_geometric M D F hF ⟨_, hmem⟩,
+  rw [hγ', map_mul, mul_apply_eq_comp, fundamentalRep_geometric M D F hF ⟨_, hmem⟩,
     LisseMonodromy.rep_sectionsRes, fundamentalRep_frobLift]
   rfl
 
