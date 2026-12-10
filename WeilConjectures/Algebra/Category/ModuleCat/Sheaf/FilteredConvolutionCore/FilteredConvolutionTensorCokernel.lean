@@ -7,6 +7,7 @@ module
 
 public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.FilteredConvolutionCore.FilteredConvolutionGradedQuotientCore
 import WeilConjectures.FromJoel.Algebra.Homology.BifunctorColimits
+import WeilConjectures.Mathlib.CategoryTheory.Limits.Preserves.Shapes.Kernels
 
 /-! # Tensor products of cokernel projections of complexes of module sheaves
 
@@ -56,16 +57,6 @@ theorem epi_tensorHom {A A' B B' : Complex R} (f : A ⟶ A') (g : B ⟶ B') [Epi
   have : Epi (f ▷ B) := (tensorRight B).map_epi f
   have : Epi (A' ◁ g) := (tensorLeft A').map_epi g
   infer_instance
-
-/-- If a functor preserves the cokernel of `a`, every map out of `G.obj A` killing `G.map a`
-factors through `G.map (cokernel.π a)`. -/
-theorem exists_map_cokernelπ_comp {D E : Type*} [Category D] [Category E]
-    [HasZeroMorphisms D] [HasZeroMorphisms E] (G : D ⥤ E) [G.PreservesZeroMorphisms]
-    {X : E} {A' A : D} (a : A' ⟶ A) [HasCokernel a] [HasCokernel (G.map a)]
-    [PreservesColimit (parallelPair a 0) G] (φ : G.obj A ⟶ X) (h : G.map a ≫ φ = 0) :
-    ∃ ψ : G.obj (cokernel a) ⟶ X, G.map (cokernel.π a) ≫ ψ = φ :=
-  ⟨inv (cokernelComparison a G) ≫ cokernel.desc _ φ h, by
-    rw [← π_comp_cokernelComparison_assoc, IsIso.hom_inv_id_assoc, cokernel.π_desc]⟩
 
 /-- A map out of `A ⊗ B` killing `a ▷ B` and `A ◁ b` factors uniquely through the
 tensor product of the cokernel projections of `a` and `b`. -/

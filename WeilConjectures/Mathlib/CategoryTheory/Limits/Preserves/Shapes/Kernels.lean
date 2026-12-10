@@ -9,7 +9,10 @@ public import Mathlib.CategoryTheory.Adjunction.Basic
 public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Kernels
 
 /-!
-# The counit of an adjunction at a cokernel
+# Cokernels and functors preserving them
+
+If a functor `G` preserves the cokernel of `a`, every map out of `G.obj A` killing `G.map a`
+factors through `G.map (cokernel.π a)`.
 
 Let `F ⊣ G` be an adjunction such that `G ⋙ F` preserves cokernels. If the counit is invertible
 at the source and the target of a morphism `g`, it is invertible at the cokernel of `g`: under
@@ -17,10 +20,25 @@ at the source and the target of a morphism `g`, it is invertible at the cokernel
 
 ## Main results
 
+- `CategoryTheory.Limits.exists_map_cokernelπ_comp`.
 - `CategoryTheory.Adjunction.isIso_counit_app_cokernel`.
 -/
 
 @[expose] public section
+
+namespace CategoryTheory.Limits
+
+/-- If a functor preserves the cokernel of `a`, every map out of `G.obj A` killing `G.map a`
+factors through `G.map (cokernel.π a)`. -/
+lemma exists_map_cokernelπ_comp {D E : Type*} [Category* D] [Category* E]
+    [HasZeroMorphisms D] [HasZeroMorphisms E] (G : D ⥤ E) [G.PreservesZeroMorphisms]
+    {X : E} {A' A : D} (a : A' ⟶ A) [HasCokernel a] [HasCokernel (G.map a)]
+    [PreservesColimit (parallelPair a 0) G] (φ : G.obj A ⟶ X) (h : G.map a ≫ φ = 0) :
+    ∃ ψ : G.obj (cokernel a) ⟶ X, G.map (cokernel.π a) ≫ ψ = φ :=
+  ⟨inv (cokernelComparison a G) ≫ cokernel.desc _ φ h, by
+    rw [← π_comp_cokernelComparison_assoc, IsIso.hom_inv_id_assoc, cokernel.π_desc]⟩
+
+end CategoryTheory.Limits
 
 namespace CategoryTheory.Adjunction
 
