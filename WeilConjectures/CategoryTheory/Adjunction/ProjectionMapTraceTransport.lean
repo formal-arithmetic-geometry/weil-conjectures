@@ -45,21 +45,21 @@ variable {T_C : C ⥤ C ⥤ C} {T_D : D ⥤ D ⥤ D} {T_C' : C' ⥤ C' ⥤ C'} {
   {m_C : (postcompose₂.obj N_C).obj T_C ≅ (((whiskeringLeft₂ C').obj N_C).obj N_C).obj T_C'}
   {m_D : (postcompose₂.obj N_D).obj T_D ≅ (((whiskeringLeft₂ D').obj N_D).obj N_D).obj T_D'}
 
-/-- **Transport of a trace counit.** If the projection map of `adj` is invertible at `(X, L)`
-and the base change map `β` (the mate of `α`) is invertible at `X` and at `X ⊗ F L`, then the
-projection map of `adj'` at `(N_C X, N_D L)`, followed by `N_D` of the trace counit
-`π⁻¹ ≫ (τ ⊗ L)` of `τ : G X ⟶ I` (up to the comparisons), is `(β_X⁻¹ ≫ N_D τ) ⊗ N_D L`
-followed by the tensor comparison of `N_D`. -/
+/-- **Transport of a trace counit.** Let `ε : G (X ⊗ F L) ⟶ I ⊗ L` be a map whose composite with
+the projection map of `adj` at `(X, L)` is `τ ⊗ L`, for a trace `τ : G X ⟶ I`. If the base change
+map `β` (the mate of `α`) is invertible at `X` and at `X ⊗ F L`, then the projection map of
+`adj'` at `(N_C X, N_D L)`, followed by `N_D ε` (up to the comparisons), is
+`(β_X⁻¹ ≫ N_D τ) ⊗ N_D L`. -/
 lemma rightAdjointProjectionMap_comp_map_comp_inv_mateEquiv_comp_map
     (H : ComparisonCompatible α φ φ' m_C m_D) (X : C) {I : D} (τ : G.obj X ⟶ I) (L : D)
-    [IsIso (((adj.rightAdjointProjectionMap φ).app X).app L)]
+    (ε : G.obj ((T_C.obj X).obj (F.obj L)) ⟶ (T_D.obj I).obj L)
+    (hε : ((adj.rightAdjointProjectionMap φ).app X).app L ≫ ε = (T_D.map τ).app L)
     [IsIso ((mateEquiv adj adj' α.hom).app X)]
     [IsIso ((mateEquiv adj adj' α.hom).app ((T_C.obj X).obj (F.obj L)))] :
     ((adj'.rightAdjointProjectionMap φ').app (N_C.obj X)).app (N_D.obj L) ≫
         G'.map ((T_C'.obj (N_C.obj X)).map (α.hom.app L) ≫ (m_C.inv.app X).app (F.obj L)) ≫
         inv ((mateEquiv adj adj' α.hom).app ((T_C.obj X).obj (F.obj L))) ≫
-        N_D.map (inv (((adj.rightAdjointProjectionMap φ).app X).app L) ≫ (T_D.map τ).app L) ≫
-        (m_D.hom.app I).app L =
+        N_D.map ε ≫ (m_D.hom.app I).app L =
       (T_D'.map (inv ((mateEquiv adj adj' α.hom).app X) ≫ N_D.map τ)).app (N_D.obj L) := by
   have h := adj.map_rightAdjointProjectionMap_comp_mateEquiv adj' H X L
   rw [← cancel_epi ((m_D.hom.app (G.obj X)).app L ≫
@@ -73,9 +73,8 @@ lemma rightAdjointProjectionMap_comp_map_comp_inv_mateEquiv_comp_map
         𝟙 _ := by
     rw [← G'.map_comp]
     simp [← Functor.map_comp_assoc]
-  rw [reassoc_of% he, IsIso.hom_inv_id_assoc, ← N_D.map_comp_assoc, IsIso.hom_inv_id_assoc, hm, ← NatTrans.comp_app,
-    ← T_D'.map_comp, IsIso.hom_inv_id_assoc]
-
+  rw [reassoc_of% he, IsIso.hom_inv_id_assoc, ← N_D.map_comp_assoc, hε, hm,
+    ← NatTrans.comp_app, ← T_D'.map_comp, IsIso.hom_inv_id_assoc]
 
 /-- **Transport of representing pairs.** Let `ε : G Y ⟶ Z` be such that `γ ↦ G γ ≫ ε` is a
 bijection on morphisms `N ⟶ Y`. If `N_C` is bijective on morphisms `N ⟶ Y`, `N_D` is bijective on
@@ -102,6 +101,49 @@ lemma bijective_map_comp_inv_mateEquiv_comp_map {N Y : C} {Z : D} (ε : G.obj Y 
       IsIso.hom_inv_id_assoc, Functor.map_comp]
   exact (Function.Bijective.of_comp_iff _ (e.homToEquiv.bijective.comp hC)).mp
     (h ▸ (Equiv.bijective _).comp (hD.comp hε))
+
+/-- **Transport of nondegenerate traces.** Let `τ : G X ⟶ I` be a trace and
+`ε : G (X ⊗ F L) ⟶ I ⊗ L` a map whose composite with the projection map of `adj` is `τ ⊗ L`. If
+the base change map `β` (the mate of `α`) is invertible at `X` and at `X ⊗ F L`, there is a map
+`ε'` whose composite with the projection map of `adj'` at `(N_C X, N_D L)` is
+`(β_X⁻¹ ≫ N_D τ) ⊗ N_D L`, and which is a representing pair at `N_C N` whenever `ε` is one at
+`N`, `β` is invertible at `N`, `N_C` is bijective on morphisms `N ⟶ X ⊗ F L` and `N_D` is
+bijective on morphisms `G N ⟶ I ⊗ L`. -/
+lemma exists_rightAdjointProjectionMap_comp_eq_and_bijective
+    (H : ComparisonCompatible α φ φ' m_C m_D) (X : C) {I : D} (τ : G.obj X ⟶ I) (L : D)
+    (ε : G.obj ((T_C.obj X).obj (F.obj L)) ⟶ (T_D.obj I).obj L)
+    (hε : ((adj.rightAdjointProjectionMap φ).app X).app L ≫ ε = (T_D.map τ).app L)
+    [IsIso ((mateEquiv adj adj' α.hom).app X)]
+    [IsIso ((mateEquiv adj adj' α.hom).app ((T_C.obj X).obj (F.obj L)))] :
+    ∃ ε' : G'.obj ((T_C'.obj (N_C.obj X)).obj (F'.obj (N_D.obj L))) ⟶
+        (T_D'.obj (N_D.obj I)).obj (N_D.obj L),
+      ((adj'.rightAdjointProjectionMap φ').app (N_C.obj X)).app (N_D.obj L) ≫ ε' =
+          (T_D'.map (inv ((mateEquiv adj adj' α.hom).app X) ≫ N_D.map τ)).app (N_D.obj L) ∧
+        ∀ N : C, IsIso ((mateEquiv adj adj' α.hom).app N) →
+          Function.Bijective (N_C.map : (N ⟶ (T_C.obj X).obj (F.obj L)) → _) →
+          Function.Bijective (N_D.map : (G.obj N ⟶ (T_D.obj I).obj L) → _) →
+          (Function.Bijective fun γ : N ⟶ (T_C.obj X).obj (F.obj L) ↦ G.map γ ≫ ε) →
+          Function.Bijective
+            fun γ : N_C.obj N ⟶ (T_C'.obj (N_C.obj X)).obj (F'.obj (N_D.obj L)) ↦
+              G'.map γ ≫ ε' := by
+  let e : N_C.obj ((T_C.obj X).obj (F.obj L)) ≅ (T_C'.obj (N_C.obj X)).obj (F'.obj (N_D.obj L)) :=
+    (m_C.app X).app (F.obj L) ≪≫ (T_C'.obj (N_C.obj X)).mapIso (α.symm.app L)
+  refine ⟨G'.map e.inv ≫ inv ((mateEquiv adj adj' α.hom).app ((T_C.obj X).obj (F.obj L))) ≫
+    N_D.map ε ≫ (m_D.hom.app I).app L,
+    rightAdjointProjectionMap_comp_map_comp_inv_mateEquiv_comp_map adj adj' α H X τ L ε hε,
+    fun N _ hC hD h ↦ ?_⟩
+  have hB := bijective_map_comp_inv_mateEquiv_comp_map adj adj' α (N := N)
+    (Y := (T_C.obj X).obj (F.obj L)) ε e h hC hD
+  have hf : (fun γ : N_C.obj N ⟶ (T_C'.obj (N_C.obj X)).obj (F'.obj (N_D.obj L)) ↦
+      G'.map γ ≫ G'.map e.inv ≫
+        inv ((mateEquiv adj adj' α.hom).app ((T_C.obj X).obj (F.obj L))) ≫
+          N_D.map ε ≫ (m_D.hom.app I).app L) =
+      ((m_D.app I).app L).homToEquiv ∘ fun γ ↦ G'.map γ ≫ G'.map e.inv ≫
+        inv ((mateEquiv adj adj' α.hom).app ((T_C.obj X).obj (F.obj L))) ≫ N_D.map ε := by
+    funext γ
+    simp
+  rw [hf]
+  exact (Equiv.bijective _).comp hB
 
 end TraceCounit
 

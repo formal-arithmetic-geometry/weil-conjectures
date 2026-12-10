@@ -12,20 +12,20 @@ public import WeilConjectures.SixFunctors.Etale.Derived.SmoothDuality.Projective
 # The trace of the projective line is nondegenerate on the direct image
 
 Let `q : P = ℙ¹_S ⟶ S` be the projective line over a scheme `S` on which the exponent of the
-finite coefficient ring `Λ` is invertible and `T = Λ(1)[2]`. There is a trace `t : Rq_* T ⟶ I`
-such that for all complexes `N` on `P` and `K` on `S`, the map `γ ↦ Rq_* γ ≫ π⁻¹ ≫ (t ⊗ᴸ K)`
-from `N ⟶ T ⊗ᴸ Lq^* K` to `Rq_* N ⟶ I ⊗ᴸ K` is a bijection, where `π` is the projection map of
-`Rq_*` (`AlgebraicGeometry.Etale.exists_bijective_rightDerivedLowerStar_map_comp_trace`).
+finite coefficient ring `Λ` is invertible, `T = Λ(1)[2]` and `t_q : Rq_* T ⟶ Λ_S` the trace
+(`AlgebraicGeometry.Etale.projectiveLineTrace`). For all complexes `N` on `P` and `K` on `S`, the
+map `γ ↦ Rq_* γ ≫ π⁻¹ ≫ (t_q ⊗ᴸ K)` from `N ⟶ T ⊗ᴸ Lq^* K` to `Rq_* N ⟶ Λ_S ⊗ᴸ K` is a
+bijection, where `π` is the projection map of `Rq_*`
+(`AlgebraicGeometry.Etale.bijective_rightDerivedLowerStar_map_comp_projectiveLineTrace`).
 
 ## Implementation details
 
-The trace is `AlgebraicGeometry.Etale.projectiveLineTrace`, and the statement is the
-projective-line adjunction `Rq_! ⊣ Lq^*(1)[2]`
+The statement is the projective-line adjunction `Rq_! ⊣ Lq^*(1)[2]`
 (`AlgebraicGeometry.Etale.exists_projectiveLineAdjunction`) read through `Rq_! ≅ Rq_*`. As in
 `WeilConjectures.SixFunctors.Etale.Derived.SmoothDuality.ProjectiveLineAdjunction`, the proof is
 elaborated with the instances of that file, so that the kernel compares syntactically equal
-terms. The trace and its target are kept existential, so that the statement does not depend on
-the monoidal structure chosen there.
+terms. The trace counit is unfolded in two steps (`h₁`, `h₂`), since the kernel times out
+comparing it directly with its unfolding.
 -/
 
 @[expose] public section
@@ -42,8 +42,9 @@ open Scheme
 
 namespace Etale
 
--- The instances of `WeilConjectures.SixFunctors.Etale.Derived.SmoothDuality.ProjectiveLineAdjunction`,
--- so that the counit of the projective-line adjunction elaborates as there.
+-- The instances of `WeilConjectures.SixFunctors.Etale.Derived.SmoothDuality.
+-- ProjectiveLineAdjunction`, so that the counit of the projective-line adjunction elaborates as
+-- there.
 attribute [local instance high] SymmetricCategory.toBraidedCategory
 
 attribute [local instance 20000] Etale.sheafBraidedCategory
@@ -56,35 +57,31 @@ attribute [local instance] leftDerivedUpperStarMonoidal _root_.DerivedCategory.b
 variable (Λ : Type (u + 1)) [CommRing Λ] [Finite Λ] [HasKummerClass Λ]
   [HasKummerClass.IsNormalized Λ] (S : Scheme.{u}) [HasInvertibleExponent Λ S]
 
-/-- **Nondegeneracy of the trace of the projective line.** There is a trace
-`t : Rq_* Λ(1)[2] ⟶ I` such that for all complexes `N` on `P = ℙ¹_S` and `K` on `S`, the map
-`γ ↦ Rq_* γ ≫ π⁻¹ ≫ (t ⊗ᴸ K)` is a bijection from `N ⟶ Λ(1)[2] ⊗ᴸ Lq^* K` to
-`Rq_* N ⟶ I ⊗ᴸ K`, where `π` is the projection map of `Rq_*`. -/
-theorem exists_bijective_rightDerivedLowerStar_map_comp_trace :
+/-- **Nondegeneracy of the trace of the projective line.** For complexes `N` on
+`P = ℙ¹_S` and `K` on `S`, the map `γ ↦ Rq_* γ ≫ π⁻¹ ≫ (t_q ⊗ᴸ K)` is a bijection from
+`N ⟶ Λ(1)[2] ⊗ᴸ Lq^* K` to `Rq_* N ⟶ Λ_S ⊗ᴸ K`, where `π` is the projection map of `Rq_*` and
+`t_q` the trace `AlgebraicGeometry.Etale.projectiveLineTrace`. -/
+theorem bijective_rightDerivedLowerStar_map_comp_projectiveLineTrace
+    (N : _root_.DerivedCategory
+      (Sheaf ℙ(Option (ULift.{u} (Fin 1)); S).smallEtaleTopology (ModuleCat.{u + 1} Λ)))
+    (K : _root_.DerivedCategory (Sheaf S.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
     haveI := isIso_rightDerivedLowerStarProjectionMap_of_finite Λ
       (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)
-    ∃ (I : _root_.DerivedCategory (Sheaf S.smallEtaleTopology (ModuleCat.{u + 1} Λ)))
-      (t : (R(((ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S))_*[ModuleCat.{u + 1} Λ])).obj
-        ((tateObject Λ ℙ(Option (ULift.{u} (Fin 1)); S) 1)⟦(2 : ℤ)⟧) ⟶ I),
-      ∀ (N : _root_.DerivedCategory
-          (Sheaf ℙ(Option (ULift.{u} (Fin 1)); S).smallEtaleTopology (ModuleCat.{u + 1} Λ)))
-        (K : _root_.DerivedCategory (Sheaf S.smallEtaleTopology (ModuleCat.{u + 1} Λ))),
-        Function.Bijective fun γ : N ⟶
-            ((-⊗ᴸ-(ℙ(Option (ULift.{u} (Fin 1)); S))[ModuleCat.{u + 1} Λ]).obj
-              ((tateObject Λ ℙ(Option (ULift.{u} (Fin 1)); S) 1)⟦(2 : ℤ)⟧)).obj
-              ((L(((ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S))^*[ModuleCat.{u + 1} Λ])).obj K) ↦
-          (R(((ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S))_*[ModuleCat.{u + 1} Λ])).map γ ≫
-            (inv (((rightDerivedLowerStarProjectionMap (ModuleCat.{u + 1} Λ)
-              (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)).app
-                ((tateObject Λ ℙ(Option (ULift.{u} (Fin 1)); S) 1)⟦(2 : ℤ)⟧)).app K) :) ≫
-            ((-⊗ᴸ-(S)[ModuleCat.{u + 1} Λ]).map t).app K := by
+    Function.Bijective fun γ : N ⟶
+        ((-⊗ᴸ-(ℙ(Option (ULift.{u} (Fin 1)); S))[ModuleCat.{u + 1} Λ]).obj
+          ((tateObject Λ ℙ(Option (ULift.{u} (Fin 1)); S) 1)⟦(2 : ℤ)⟧)).obj
+          ((L(((ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S))^*[ModuleCat.{u + 1} Λ])).obj K) ↦
+      (R(((ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S))_*[ModuleCat.{u + 1} Λ])).map γ ≫
+        (inv (((rightDerivedLowerStarProjectionMap (ModuleCat.{u + 1} Λ)
+          (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)).app
+            ((tateObject Λ ℙ(Option (ULift.{u} (Fin 1)); S) 1)⟦(2 : ℤ)⟧)).app K) :) ≫
+        ((-⊗ᴸ-(S)[ModuleCat.{u + 1} Λ]).map (projectiveLineTrace Λ S)).app K := by
   obtain ⟨adj, hadj⟩ := exists_projectiveLineAdjunction Λ S
   have := isIso_rightDerivedLowerStarProjectionMap_of_finite Λ
     (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)
   have := isIso_projectionMap_of_finite Λ (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)
   have ht := rightDerivedLowerShriekIsoRightDerivedLowerStar_inv_app_projectiveLineLowerShriekTrace
     Λ S
-  refine ⟨_, (projectiveLineTrace Λ S : _ ⟶ 𝟙_ _), fun N K ↦ ?_⟩
   have ht' : projectiveLineLowerShriekTrace Λ S =
       (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ)
         (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)).hom.app
