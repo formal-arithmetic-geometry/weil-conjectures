@@ -61,22 +61,12 @@ private def homParam
 end HomParam
 
 /-- `kIso` at the type of the Hom comparison parameter, so that statements using it do not
-convert the two presentations of the ringed module category. The ring and the equivalence are
-implicit, so that they are unified with the parameters of the statement using `kIsoParam`. -/
+convert the two presentations of the ringed module category. -/
 private def kIsoParam (l : ℕ) [Fact l.Prime] (Y : Scheme.{u})
     [(WeilFrobeniusAction.topology Y).HasSheafCompose (forget₂ CommRingCat RingCat)]
-    (H : ProEtale.AdicModuleHomComparisonCore l Y)
-    (R : Sheaf (WeilFrobeniusAction.topology Y) CommRingCat.{u + 1} := by
-      first | assumption | exact ProEtale.NativeFrobenius.ring Y l)
-    {E : ProEtale.AdicSheaf l Y ≌
-      RingedTensorModules.{u + 1, u + 1, u + 1} (WeilFrobeniusAction.topology Y) R}
-    (hRE : R = ProEtale.NativeFrobenius.ring Y l ∧
-      HEq E (ProEtale.NativeFrobenius.equivalence Y l).symm := by exact ⟨rfl, HEq.rfl⟩) :
-    Functor.uncurry.obj (ordinaryIhomBifunctor l Y) ⋙ E.functor ≅
-      E.functor.op.prod E.functor ⋙ Functor.uncurry.obj (SheafOfModules.homFunctor (R := R)) := by
-  obtain ⟨rfl, hE⟩ := hRE
-  obtain rfl := eq_of_heq hE
-  exact homParam l Y _ _ _ (kIso l Y H)
+    (H : ProEtale.AdicModuleHomComparisonCore l Y) :=
+  homParam l Y (WeilFrobeniusAction.topology Y) (ProEtale.NativeFrobenius.ring Y l)
+    (ProEtale.NativeFrobenius.equivalence Y l).symm (kIso l Y H)
 
 -- Explicit native and small-site module comparisons require substantial elaboration.
 -- Coefficient and site universes differ in the two module models.
