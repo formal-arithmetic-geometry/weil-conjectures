@@ -72,24 +72,26 @@ private def kIsoParam (l : ℕ) [Fact l.Prime] (Y : Scheme.{u})
 -- Coefficient and site universes differ in the two module models.
 private theorem comparison_pure (l : ℕ) [Fact l.Prime] (Y : Scheme.{u})
     (H : ProEtale.AdicModuleHomComparisonCore l Y) :
-    let E := ProEtale.NativeFrobenius.equivalence Y l
-    let R := ProEtale.NativeFrobenius.ring Y l
-    letI : E.inverse.Additive := E.inverse_additive
+    letI : (ProEtale.NativeFrobenius.equivalence Y l).inverse.Additive :=
+      (ProEtale.NativeFrobenius.equivalence Y l).inverse_additive
     ∀ (d : OrdinaryRingedTensorUnderivedData l Y (WeilFrobeniusAction.topology Y)
-      R E.symm (kIsoParam l Y H))
+      (ProEtale.NativeFrobenius.ring Y l) (ProEtale.NativeFrobenius.equivalence Y l).symm
+      (kIsoParam l Y H))
     (b : ∀ P Q : ProEtale.AdicSheaf l Y,
       ((ordinaryTensorBifunctor l Y).obj P).obj Q ≅ Q ⊗ P)
-    (ν : MonoidalCategory.tensor (ProEtale.AdicSheaf l Y) ⋙ E.inverse ≅
-      E.inverse.prod E.inverse ⋙ MonoidalCategory.tensor _),
+    (ν : MonoidalCategory.tensor (ProEtale.AdicSheaf l Y) ⋙
+        (ProEtale.NativeFrobenius.equivalence Y l).inverse ≅
+      (ProEtale.NativeFrobenius.equivalence Y l).inverse.prod
+        (ProEtale.NativeFrobenius.equivalence Y l).inverse ⋙ MonoidalCategory.tensor _),
     (∀ P Q, Mod.tensorπ Q P ≫ (b P Q).hom.hom = Mod.tensorObjπ Q P) →
-    (∀ P Q, E.inverse.map (b P Q).hom ≫ ν.hom.app (Q, P) =
-      (d.underived P Q).hom) →
+    (∀ P Q, (ProEtale.NativeFrobenius.equivalence Y l).inverse.map (b P Q).hom ≫
+        ν.hom.app (Q, P) = (d.underived P Q).hom) →
     ∀ (P Q : ProEtale.AdicSheaf l Y) (V : Y.ProEtᵒᵖ)
     (x : P.X.obj.obj V) (y : Q.X.obj.obj V),
       (ν.inv.app (P, Q)).val.app (op (AsSmall.up.obj V.unop))
-        (pureTensor (E.inverse.obj P) (E.inverse.obj Q)
+        (pureTensor ((ProEtale.NativeFrobenius.equivalence Y l).inverse.obj P)
+          ((ProEtale.NativeFrobenius.equivalence Y l).inverse.obj Q)
           (op (AsSmall.up.obj V.unop)) x y) = nativePure P Q V x y := by
-  dsimp only
   intro d b ν hb hd P Q V x y
   let E := ProEtale.NativeFrobenius.equivalence Y l
   let f : P ⟶ ((ordinaryIhomBifunctor l Y).obj (op Q)).obj (P ⊗ Q) :=
