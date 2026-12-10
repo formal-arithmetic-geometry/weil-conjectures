@@ -113,7 +113,7 @@ theorem comparisonCompatible_realizationPullbackSquare
   have hL := realizationSquare_left A f CSX TBX aX P Q hP' hQ' (haX _ _ hP' hQ')
   have hR := realizationSquare_right A f CSY TBY CSX TBX μ M₀ hM₀ aY P Q hP hQ
     (haY P Q hP hQ) hP' hQ'
-  refine eq_of_comp_isIso _ _ _ _ _ _ _ _ _ _ ?_ ?_ ?_ ?_ _ hL hR
+  refine levelSquare_eq_of_comp_isIso _ _ _ _ _ _ _ _ _ _ ?_ ?_ ?_ ?_ _ hL hR
   · have h₁ : IsIso (Prod.mkHom (upperStarQIso A f P).hom (upperStarQIso A f Q).hom) :=
       (Iso.prod (upperStarQIso A f P) (upperStarQIso A f Q)).isIso_hom
     exact Functor.map_isIso _ _

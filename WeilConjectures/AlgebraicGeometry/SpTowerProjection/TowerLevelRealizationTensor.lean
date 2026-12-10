@@ -21,9 +21,9 @@ this is the ordinary input for the derived tensor compatibility of the level equ
 
 ## Main statements
 
-* `AlgebraicGeometry.ProEtale.nonempty_finiteCoefficientIntrinsicRealization_tensorIso`
 * `AlgebraicGeometry.ProEtale.exists_finiteCoefficientIntrinsicRealization_tensorIso_pure`: the
-  comparison can be chosen to send pure tensors to pure tensors.
+  isomorphism `F(M ⊗ N) ≅ F M ⊗ F N` of `nonempty_finiteCoefficientIntrinsicRealization_tensorIso`
+  can be chosen to send pure tensors to pure tensors.
 -/
 
 @[expose] public noncomputable section
@@ -35,70 +35,6 @@ universe u
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory AlgebraicGeometry
 
 namespace AlgebraicGeometry.ProEtale
-
-private noncomputable instance constModuleMonoidal' (T : Scheme.{u}) (A : Type u) [CommRing A] :
-    MonoidalCategory (PresheafOfModules.{u + 1}
-      ((Functor.const T.ProEtᵒᵖ).obj (RingCat.of (ULift.{u + 1, u} A)))) :=
-  inferInstanceAs (MonoidalCategory (PresheafOfModules.{u + 1}
-    (((Functor.const T.ProEtᵒᵖ).obj (CommRingCat.of (ULift.{u + 1, u} A))) ⋙
-      forget₂ CommRingCat RingCat)))
-
-private theorem moduleSheafificationUnit_isIso'
-    (T : Scheme.{u}) (A : Type u) [CommRing A] [Finite A]
-    (P : T.ProEtᵒᵖ ⥤ ModuleCat.{u + 1} (ULift.{u + 1, u} A)) :
-    let E := finiteCoefficientModulePresheaf T.ProEt (ULift.{u + 1, u} A)
-    let S := PresheafOfModules.sheafification.{u + 1} (finiteCoefficientIntrinsicScalarMap T A)
-    IsIso (S.map (E.map (toSheafify (Scheme.ProEt.topology T) P))) := by
-  dsimp only
-  rw [← MorphismProperty.isomorphisms.iff]
-  change ((MorphismProperty.isomorphisms _).inverseImage
-    (PresheafOfModules.sheafification.{u + 1} (finiteCoefficientIntrinsicScalarMap T A))) _
-  rw [← PresheafOfModules.inverseImage_W_toPresheaf_eq_inverseImage_isomorphisms]
-  change (Scheme.ProEt.topology T).W
-    (Functor.whiskerRight (toSheafify (Scheme.ProEt.topology T) P)
-      (forget₂ (ModuleCat.{u + 1} (ULift.{u + 1, u} A)) AddCommGrpCat.{u + 1}))
-  let : (Scheme.ProEt.topology T).PreservesSheafification
-      (forget₂ (ModuleCat.{u + 1} (ULift.{u + 1, u} A)) AddCommGrpCat.{u + 1}) :=
-    Sheaf.preservesSheafification_of_adjunction _
-      (ModuleCat.forget₂CoinduceAdj (ULift.{u + 1, u} A))
-  exact (Scheme.ProEt.topology T).W_of_preservesSheafification _ _
-    ((Scheme.ProEt.topology T).W_toSheafify P)
-
-/-- The canonical realization of finite coefficients commutes with ordinary tensor products:
-`F(M ⊗ N) ≅ F M ⊗ F N` naturally in `M` and `N`. -/
-theorem nonempty_finiteCoefficientIntrinsicRealization_tensorIso (T : Scheme.{u}) (A : Type u)
-    [CommRing A] [Finite A] :
-    let F := finiteCoefficientIntrinsicRealization T A
-    letI := SheafOfModules.monoidalCategory (Scheme.proEtaleConstantRing T A)
-    Nonempty (tensor _ ⋙ F ≅ F.prod F ⋙ tensor _) := by
-  let J := Scheme.ProEt.topology T
-  let B := ModuleCat.{u + 1} (ULift.{u + 1, u} A)
-  let E := finiteCoefficientModulePresheaf T.ProEt (ULift.{u + 1, u} A)
-  let S := PresheafOfModules.sheafification.{u + 1} (finiteCoefficientIntrinsicScalarMap T A)
-  let U := sheafToPresheaf J B
-  let L := presheafToSheaf J B
-  let F := finiteCoefficientIntrinsicRealization T A
-  let := SheafOfModules.monoidalCategory (Scheme.proEtaleConstantRing T A)
-  let t : E ⋙ S ⟶ L ⋙ F :=
-    Functor.whiskerRight (sheafificationAdjunction J B).unit (E ⋙ S)
-  have : IsIso t := by
-    rw [NatTrans.isIso_iff_isIso_app]
-    intro P
-    exact moduleSheafificationUnit_isIso' T A P
-  let h : E ⋙ S ≅ L ⋙ F := asIso t
-  let c := asIso (sheafificationAdjunction J B).counit
-  let e : U.prod U ⋙ tensor _ ⋙ L ≅ tensor _ :=
-    Functor.isoWhiskerLeft (U.prod U) (Functor.Monoidal.μNatIso L).symm ≪≫
-      Functor.isoWhiskerRight (NatIso.prod c c) (tensor _)
-  let eE : tensor _ ⋙ E ≅ E.prod E ⋙ tensor _ := Iso.refl _
-  obtain ⟨eS, _⟩ := PresheafOfModules.exists_sheafificationTensorIso_proEtaleUniverses
-    (O := (Functor.const T.ProEtᵒᵖ).obj (CommRingCat.of (ULift.{u + 1, u} A)))
-    (finiteCoefficientIntrinsicScalarMap T A)
-  exact ⟨(Functor.isoWhiskerRight e F).symm ≪≫
-    Functor.isoWhiskerLeft (U.prod U ⋙ tensor _) h.symm ≪≫
-    Functor.isoWhiskerLeft (U.prod U) (Functor.isoWhiskerRight eE S) ≪≫
-    Functor.isoWhiskerLeft ((U ⋙ E).prod (U ⋙ E)) eS.symm⟩
-
 
 /-- The sheafification of a tensor product, on pure tensors: for sheaves `M`, `N`, the
 section `μ (x ⊗ y)` of `M ⊗ N` is sent by the inverse of the tensorator of sheafification and
@@ -157,7 +93,7 @@ theorem exists_finiteCoefficientIntrinsicRealization_tensorIso_pure (T : Scheme.
   have : IsIso t := by
     rw [NatTrans.isIso_iff_isIso_app]
     intro P
-    exact moduleSheafificationUnit_isIso' T A P
+    exact moduleSheafificationUnit_isIso T A P
   let h : E ⋙ S ≅ L ⋙ F := asIso t
   let c := asIso (sheafificationAdjunction J B).counit
   let e : Usp.prod Usp ⋙ tensor _ ⋙ L ≅ tensor _ :=

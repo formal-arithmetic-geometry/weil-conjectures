@@ -280,7 +280,9 @@ theorem exists_projectiveLineTraceCounit_app_eq (b : SpTowerShriek.Base l E)
     · exact NatIso.isIso_app_of_isIso _ _
 
 set_option backward.isDefEq.respectTransparency.types false in
-/-- **Level formula for the trace counit of the projective line.** -/
+/-- **Level formula for the trace counit of the projective line.** At level `n`, the trace counit
+is `Rq_*(a) ≫ π⁻¹ ≫ (t_n ⊗ 1) ≫ β`, where `π` is the level projection map, `t_n` is level `n` of
+the trace `τ`, and `a` and `β` are isomorphisms. -/
 theorem exists_levelFormula_projectiveLineTraceCounit (b : SpTowerShriek.Base l E)
     (o : SpTowerShriek.Operations l E b) (q : Coordinates l E b)
     {c : Chern l E ℙ(Option (ULift.{u} (Fin 1)); S)} (t : Twisting l E c)

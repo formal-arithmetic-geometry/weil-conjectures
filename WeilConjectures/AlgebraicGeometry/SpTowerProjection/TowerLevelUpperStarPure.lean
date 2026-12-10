@@ -38,7 +38,7 @@ attribute [local instance] Sheaf.monoidalCategory Sheaf.braidedCategory
 /-- The tensor comparison of the lax monoidal pushforward `g_*`, on sections over `V`, is that
 of the sheaves on the base change of `V`. -/
 @[reassoc]
-lemma μ_sheafToPresheaf_app_comp_μ_lowerStar_app' (V : Y.ProEtᵒᵖ)
+lemma μ_sheafToPresheaf_app_comp_μ_lowerStar_app_of_monoidal (V : Y.ProEtᵒᵖ)
     (F G : Sheaf (Scheme.ProEt.topology Z) A) :
     (μ (sheafToPresheaf (Scheme.ProEt.topology Y) A) ((g)_*[A].obj F)
         ((g)_*[A].obj G)).app V ≫ (μ (g)_*[A] F G).hom.app V =
@@ -74,7 +74,7 @@ lemma μ_app_comp_unit_app_tensor_comp_δ_app (P Q : Sheaf (ProEt.topology Y) A)
     ((upperStarLowerStarAdjunction A g).unit.app Q)) (op V)
   have h₃ := congr_app (congrArg (sheafToPresheaf (ProEt.topology Y) A).map h) (op V)
   simp only [Functor.map_comp, NatTrans.comp_app] at h₂ h₃
-  have h₄ := μ_sheafToPresheaf_app_comp_μ_lowerStar_app' A g (op V) ((g)^*[A].obj P)
+  have h₄ := μ_sheafToPresheaf_app_comp_μ_lowerStar_app_of_monoidal A g (op V) ((g)^*[A].obj P)
     ((g)^*[A].obj Q)
   calc _ = (μ (sheafToPresheaf (ProEt.topology Y) A) P Q).app (op V) ≫
         ((sheafToPresheaf (ProEt.topology Y) A).map

@@ -273,7 +273,7 @@ theorem intrinsicSiteHom_transport_chain (X : Scheme.{u}) (A : Type u)
   let : HasColimitsOfSize.{0, 0} C := Scheme.ProEt.sheafModuleHasCountableColimits A X
   let : HasLimitsOfSize.{0, 0} D := hasLimitsOfSizeShrink.{0, 0, u + 1, u + 1} D
   let : HasColimitsOfSize.{0, 0} D := hasColimitsOfSizeShrink.{0, 0, u + 1, u + 1} D
-  obtain ⟨t⟩ := intrinsicTensorNatIso X A
+  obtain ⟨t⟩ := nonempty_finiteCoefficientIntrinsicRealization_tensorIso X A
   let c := transportComplexHom F t Lc Ic
   let h := WeilConjectures.ZeroClassAux.homComplexIsoInternalHomObj.{u + 1, u + 1, u}
     (R := R) ((F.mapHomologicalComplex (.up ℤ)).obj Lc)

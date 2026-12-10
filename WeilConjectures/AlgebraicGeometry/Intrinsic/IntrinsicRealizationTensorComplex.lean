@@ -28,14 +28,17 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory Algebr
 
 namespace AlgebraicGeometry.ProEtale
 
-private noncomputable instance constModuleMonoidal (T : Scheme.{u}) (A : Type u) [CommRing A] :
+/-- The monoidal structure on presheaves of modules over the constant ring `A`. -/
+noncomputable instance constModuleMonoidal (T : Scheme.{u}) (A : Type u) [CommRing A] :
     MonoidalCategory (PresheafOfModules.{u + 1}
       ((Functor.const T.ProEtᵒᵖ).obj (RingCat.of (ULift.{u + 1, u} A)))) :=
   inferInstanceAs (MonoidalCategory (PresheafOfModules.{u + 1}
     (((Functor.const T.ProEtᵒᵖ).obj (CommRingCat.of (ULift.{u + 1, u} A))) ⋙
       forget₂ CommRingCat RingCat)))
 
-private theorem moduleSheafificationUnit_isIso
+/-- Sheafifying a presheaf of `A`-modules does not change its realization as a module over the
+constant ring sheaf: the realization of the sheafification unit is an isomorphism. -/
+theorem moduleSheafificationUnit_isIso
     (T : Scheme.{u}) (A : Type u) [CommRing A] [Finite A]
     (P : T.ProEtᵒᵖ ⥤ ModuleCat.{u + 1} (ULift.{u + 1, u} A)) :
     let E := finiteCoefficientModulePresheaf T.ProEt (ULift.{u + 1, u} A)
@@ -56,7 +59,10 @@ private theorem moduleSheafificationUnit_isIso
   exact (Scheme.ProEt.topology T).W_of_preservesSheafification _ _
     ((Scheme.ProEt.topology T).W_toSheafify P)
 
-private theorem intrinsicTensorNatIso (T : Scheme.{u}) (A : Type u) [CommRing A] [Finite A] :
+/-- The canonical realization of finite coefficients commutes with ordinary tensor products:
+`F(M ⊗ N) ≅ F M ⊗ F N` naturally in `M` and `N`. -/
+theorem nonempty_finiteCoefficientIntrinsicRealization_tensorIso (T : Scheme.{u}) (A : Type u)
+    [CommRing A] [Finite A] :
     let F := finiteCoefficientIntrinsicRealization T A
     letI := SheafOfModules.monoidalCategory (Scheme.proEtaleConstantRing T A)
     Nonempty (tensor _ ⋙ F ≅ F.prod F ⋙ tensor _) := by
@@ -130,7 +136,7 @@ theorem intrinsic_realization_tensor_complex_iso
   let F := finiteCoefficientIntrinsicRealization T A
   let : F.IsEquivalence := (finiteCoefficientIntrinsicRealization_exact T A).1
   let := SheafOfModules.monoidalCategory (Scheme.proEtaleConstantRing T A)
-  obtain ⟨e⟩ := intrinsicTensorNatIso T A
+  obtain ⟨e⟩ := nonempty_finiteCoefficientIntrinsicRealization_tensorIso T A
   exact tensorComplexTransportAux F e V W
 
 end AlgebraicGeometry.ProEtale

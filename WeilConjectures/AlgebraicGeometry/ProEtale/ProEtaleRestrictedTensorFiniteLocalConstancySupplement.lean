@@ -640,7 +640,8 @@ private theorem restrictionTensor (X : Scheme.{u}) (A : Type u)
         (proEtaleModuleScalarUnit X A)).counit).app M)
     (by intro M N f; exact (PresheafOfModules.sheafificationAdjunction.{u + 1}
       (proEtaleModuleScalarUnit X A)).counit.naturality f)
-  exact ⟨tensor_inverse F G c (ProEtale.intrinsicTensorNatIso X A).some⟩
+  exact ⟨tensor_inverse F G c
+    (ProEtale.nonempty_finiteCoefficientIntrinsicRealization_tensorIso X A).some⟩
 
 private def finiteLocal (X : Scheme.{u}) (A : Type u) [CommRing A]
     (F : proEtaleRingModules X (proEtaleConstantRing X A)) : Prop :=

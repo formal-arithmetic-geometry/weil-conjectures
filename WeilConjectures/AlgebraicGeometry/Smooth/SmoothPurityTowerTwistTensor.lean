@@ -71,8 +71,7 @@ def twistedPullbackRealizationIso (b : SpTowerShriek.Base l E)
     Functor.isoWhiskerRight e (shiftFunctor _ (2 : ℤ))
 
 /-- The Tate twist of strict systems followed by the shift by two is the derived tensor product
-with the Tate line shifted by two. The twist is the termwise tensor product with the Tate line,
-which computes the derived tensor product on K-flat complexes. -/
+with the Tate line shifted by two. -/
 def twistShiftIsoTensor (b : SpTowerShriek.Base l E) {X : Scheme.{u}} (c : Chern l E X)
     (t : Twisting l E c) :
     t.T l E ⋙ shiftFunctor _ (2 : ℤ) ≅

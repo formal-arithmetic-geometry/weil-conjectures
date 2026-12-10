@@ -159,7 +159,7 @@ theorem realizationSquare_core
           ⟨((sfIntrinsicModuleEquivalence Y A).functor.mapHomologicalComplex (.up ℤ)).obj Q,
             hQ.1⟩) := rfl
   rw [hiso, hisoY] at hd
-  have h₇ := inv_chase _ _
+  have h₇ := levelSquare_inv_chase _ _
     (μ.hom_inv_id_app (DerivedCategory.Q.obj
         (((sfIntrinsicModuleEquivalence Y A).functor.mapHomologicalComplex (.up ℤ)).obj P),
       DerivedCategory.Q.obj

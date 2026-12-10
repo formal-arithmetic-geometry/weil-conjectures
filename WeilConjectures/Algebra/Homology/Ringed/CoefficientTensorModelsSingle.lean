@@ -11,6 +11,8 @@ public import WeilConjectures.FromJoel.Algebra.Homology.BifunctorShift
 public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.Monoidal
 public import WeilConjectures.Algebra.Homology.TensorColimitsIndependentCoefficients
 public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
+public import WeilConjectures.Mathlib.Algebra.Homology.HomotopyCategory.ShiftSequence
+public import WeilConjectures.Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 import all WeilConjectures.Algebra.Homology.RingedDerivedTensorHomAdjunction
 
 /-!
@@ -42,22 +44,6 @@ universe u c v w
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
 
 namespace WeilConjectures
-
-/-- An exact functor sends acyclic complexes to acyclic complexes. -/
-theorem acyclic_mapHomologicalComplex_of_exact {𝒜 ℬ : Type*} [Category* 𝒜] [Category* ℬ]
-    [Abelian 𝒜] [Abelian ℬ] (G : 𝒜 ⥤ ℬ) [G.Additive] [PreservesFiniteLimits G]
-    [PreservesFiniteColimits G] {K : CochainComplex 𝒜 ℤ} (hK : K.Acyclic) :
-    ((G.mapHomologicalComplex (.up ℤ)).obj K).Acyclic :=
-  fun i ↦ (hK i).map G
-
-/-- A shift of an acyclic cochain complex is acyclic. -/
-theorem acyclic_shift {𝒜 : Type*} [Category* 𝒜] [Abelian 𝒜] {K : CochainComplex 𝒜 ℤ}
-    (hK : K.Acyclic) (m : ℤ) : (K⟦m⟧).Acyclic := by
-  apply (HomotopyCategory.quotient_obj_mem_subcategoryAcyclic_iff_acyclic _).mp
-  apply (HomotopyCategory.subcategoryAcyclic 𝒜).prop_of_iso
-    ((HomotopyCategory.quotient 𝒜 (.up ℤ)).commShiftIso m |>.app K).symm
-  exact (HomotopyCategory.subcategoryAcyclic 𝒜).le_shift m _
-    ((HomotopyCategory.quotient_obj_mem_subcategoryAcyclic_iff_acyclic _).mpr hK)
 
 variable {C : Type c} [Category.{v} C] (J : GrothendieckTopology C)
   (A : Sheaf J CommRingCat.{max c v u})
@@ -114,7 +100,7 @@ theorem isKFlatIndependentCoefficients_shift_single (L : 𝓜)
   have (M : 𝓜) := SheafOfModules.tensorLeft_additive_independent A M
   have : (tensorRight L).Additive :=
     Functor.additive_of_iso (BraidedCategory.tensorLeftIsoTensorRight L)
-  exact (acyclic_shift (acyclic_mapHomologicalComplex_of_exact (tensorRight L) hF) n i).of_iso
+  exact ((hF.map (tensorRight L)).shift n i).of_iso
     (((shiftFunctor _ n).mapIso (CochainComplex.mapBifunctorSingle₂Iso _ L F)).symm ≪≫
       (CochainComplex.mapBifunctorShift₂Iso F _ (curriedTensor 𝓜) n).symm)
 

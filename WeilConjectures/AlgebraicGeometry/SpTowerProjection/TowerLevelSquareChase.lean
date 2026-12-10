@@ -142,7 +142,7 @@ theorem realization_chase_rest {s a₁ a₂ t₆ c₁ c₂ c₃ c₄ c₅ c₆ v
   rw [hK, reassoc_of% h₁₀, reassoc_of% h₁₁, reassoc_of% h₁₂, reassoc_of% h₁₃]
 
 /-- Two composites agreeing after composition with a composite of isomorphisms are equal. -/
-theorem eq_of_comp_isIso {x a y t₁ t₂ t₃ t₄ z₁ z₂ z₃ : D} (l₁ : x ⟶ a) (l₂ : a ⟶ y)
+theorem levelSquare_eq_of_comp_isIso {x a y t₁ t₂ t₃ t₄ z₁ z₂ z₃ : D} (l₁ : x ⟶ a) (l₂ : a ⟶ y)
     (r₁ : x ⟶ z₁) (r₂ : z₁ ⟶ z₂) (r₃ : z₂ ⟶ z₃) (r₄ : z₃ ⟶ y) (e₁ : y ⟶ t₁) (e₂ : t₁ ⟶ t₂)
     (e₃ : t₂ ⟶ t₃) (e₄ : t₃ ⟶ t₄) (i₁ : IsIso e₁) (i₂ : IsIso e₂) (i₃ : IsIso e₃)
     (i₄ : IsIso e₄) (Z : x ⟶ t₄) (hL : l₁ ≫ l₂ ≫ e₁ ≫ e₂ ≫ e₃ ≫ e₄ = Z)
@@ -152,7 +152,7 @@ theorem eq_of_comp_isIso {x a y t₁ t₂ t₃ t₄ z₁ z₂ z₃ : D} (l₁ : 
   exact hL.trans hR.symm
 
 /-- Cancellation of inverse pairs in a composite. -/
-theorem inv_chase {a b c d e f' : D} (μh : a ⟶ b) (μi : b ⟶ a) (hμ : μh ≫ μi = 𝟙 a)
+theorem levelSquare_inv_chase {a b c d e f' : D} (μh : a ⟶ b) (μi : b ⟶ a) (hμ : μh ≫ μi = 𝟙 a)
     (Tp : b ⟶ c) (Tpi : c ⟶ b) (hT : Tp ≫ Tpi = 𝟙 b) (Ti' : c ⟶ d) (TXh : d ⟶ c)
     (hX : Ti' ≫ TXh = 𝟙 c) (Qc : d ⟶ e) (r₁ : a ⟶ f') (r₂ : f' ⟶ e)
     (h : TXh ≫ Tpi ≫ μi ≫ r₁ ≫ r₂ = Qc) : μh ≫ Tp ≫ Ti' ≫ Qc = r₁ ≫ r₂ := by
