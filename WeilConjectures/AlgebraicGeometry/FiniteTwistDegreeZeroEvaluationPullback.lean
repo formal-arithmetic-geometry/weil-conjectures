@@ -17,7 +17,7 @@ import WeilConjectures.AlgebraicGeometry.OrdinaryFiniteUnitPullbackHom
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency true
 attribute [local irreducible] AlgebraicGeometry.Etale.singleFunctorPullbackMap
-universe u
+universe u uB
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
 namespace AlgebraicGeometry.Etale
 attribute [local instance high] SymmetricCategory.toBraidedCategory
@@ -34,6 +34,16 @@ private theorem evaluation_congr
     F.map q ≫ u = a ≫ b ≫ c ≫ r := by
   rw [hq, hr, hu]
   exact h
+
+private theorem constant_pullback_map
+    (B : Type uB) [Category.{u + 1} B] [Abelian B]
+    [IsGrothendieckAbelian.{u + 1} B] [MonoidalCategory B] [MonoidalPreadditive B]
+    [SymmetricCategory B] [MonoidalClosed B] [Abelian.HasFunctorialFlatResolution B]
+    (V : B) {X Y : Scheme.{u}} (f : X ⟶ Y) :
+    singleFunctorPullbackMap (B := B) f ((Scheme.upperStarConstantSheafIso B f).app V).hom =
+      (genericConstantIso B V f).hom := by
+  delta singleFunctorPullbackMap
+  rfl
 
 private theorem positive_flat
     (A : Type (u + 1)) [CommRing A] (N : ℕ) (hN : 0 < N) (hA : (N : A) = 0)
