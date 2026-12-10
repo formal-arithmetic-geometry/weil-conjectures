@@ -77,9 +77,8 @@ theorem canonical_ordinary_tensor_inverse_associativity
         (ν.inv.app (P, Q) ▷ E.inverse.obj N) ≫ ν.inv.app (P ⊗ Q, N) ≫
             E.inverse.map (α_ P Q N).hom =
           (α_ (E.inverse.obj P) (E.inverse.obj Q) (E.inverse.obj N)).hom ≫
-            (E.inverse.obj P ◁ ν.inv.app (Q, N)) ≫ ν.inv.app (P, Q ⊗ N) := by
-  dsimp only
-  intro d b ν hb hd P Q N
-  exact inverse_associativity_of_pure l Y ν (comparison_pure_canonical l Y H d b ν hb hd) P Q N
+            (E.inverse.obj P ◁ ν.inv.app (Q, N)) ≫ ν.inv.app (P, Q ⊗ N) :=
+  fun d b ν hb hd ↦
+    inverse_associativity_of_pure l Y ν (comparison_pure_canonical l Y H d b ν hb hd)
 
 end AlgebraicGeometry.ProEtaleWeilSheaf
