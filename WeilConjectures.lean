@@ -366,6 +366,7 @@ public import WeilConjectures.Algebra.Homology.DerivedCategory.Ext.MapExactFunct
 public import WeilConjectures.Algebra.Homology.DerivedCategory.Ext.ModuleOfRingHom
 public import WeilConjectures.Algebra.Homology.DerivedCategory.Ext.TowerLimit
 public import WeilConjectures.Algebra.Homology.DerivedCategory.Ext.TowerLimitIso
+public import WeilConjectures.Algebra.Homology.DerivedCategory.FilteredOperations
 public import WeilConjectures.Algebra.Homology.DerivedCategory.FilteredProjectiveModel
 public import WeilConjectures.Algebra.Homology.DerivedCategory.HomToInjective
 public import WeilConjectures.Algebra.Homology.DerivedCategory.HomologyDevissage
@@ -451,6 +452,7 @@ public import WeilConjectures.Algebra.Homology.FilteredColimitsTensorTotal
 public import WeilConjectures.Algebra.Homology.FilteredComplexFirstPageCyclesBoundaries
 public import WeilConjectures.Algebra.Homology.FilteredComplexGradedProjection
 public import WeilConjectures.Algebra.Homology.FilteredComplexSubquotients
+public import WeilConjectures.Algebra.Homology.FilteredEvaluation
 public import WeilConjectures.Algebra.Homology.FilteredFreeKProjective
 public import WeilConjectures.Algebra.Homology.FilteredFreeKProjectiveAssembly
 public import WeilConjectures.Algebra.Homology.FilteredFreeKProjectiveStep
@@ -458,6 +460,7 @@ public import WeilConjectures.Algebra.Homology.FilteredFreeResolution
 public import WeilConjectures.Algebra.Homology.FilteredFreeTelescopeSplitting
 public import WeilConjectures.Algebra.Homology.FilteredInternalHom
 public import WeilConjectures.Algebra.Homology.FilteredModuleComplexHomologyZero
+public import WeilConjectures.Algebra.Homology.FilteredTensor
 public import WeilConjectures.Algebra.Homology.Finite.FiniteFreeDualPullback
 public import WeilConjectures.Algebra.Homology.Finite.FiniteFreeMonoCokernelKFlat
 public import WeilConjectures.Algebra.Homology.Finite.FiniteFreeScalarExtension
