@@ -42,6 +42,11 @@ open Scheme
 
 namespace Etale
 
+variable (Λ : Type (u + 1)) [CommRing Λ] [Finite Λ] [HasKummerClass Λ]
+  [HasKummerClass.IsNormalized Λ] (S : Scheme.{u}) [HasInvertibleExponent Λ S]
+
+section Aux
+
 -- The instances of `WeilConjectures.SixFunctors.Etale.Derived.SmoothDuality.
 -- ProjectiveLineAdjunction`, so that the counit of the projective-line adjunction elaborates as
 -- there.
@@ -54,14 +59,9 @@ attribute [-instance] CategoryTheory.sheafToPresheaf_isRightAdjoint ModuleCat.ha
 
 attribute [local instance] leftDerivedUpperStarMonoidal _root_.DerivedCategory.braidedCategory'
 
-variable (Λ : Type (u + 1)) [CommRing Λ] [Finite Λ] [HasKummerClass Λ]
-  [HasKummerClass.IsNormalized Λ] (S : Scheme.{u}) [HasInvertibleExponent Λ S]
-
-/-- **Nondegeneracy of the trace of the projective line.** For complexes `N` on
-`P = ℙ¹_S` and `K` on `S`, the map `γ ↦ Rq_* γ ≫ π⁻¹ ≫ (t_q ⊗ᴸ K)` is a bijection from
-`N ⟶ Λ(1)[2] ⊗ᴸ Lq^* K` to `Rq_* N ⟶ Λ_S ⊗ᴸ K`, where `π` is the projection map of `Rq_*` and
-`t_q` the trace `AlgebraicGeometry.Etale.projectiveLineTrace`. -/
-theorem bijective_rightDerivedLowerStar_map_comp_projectiveLineTrace
+/-- `AlgebraicGeometry.Etale.bijective_rightDerivedLowerStar_map_comp_projectiveLineTrace`, elaborated
+with the instances of `ProjectiveLineAdjunction`. -/
+private theorem bijective_rightDerivedLowerStar_map_comp_projectiveLineTrace_aux
     (N : _root_.DerivedCategory
       (Sheaf ℙ(Option (ULift.{u} (Fin 1)); S).smallEtaleTopology (ModuleCat.{u + 1} Λ)))
     (K : _root_.DerivedCategory (Sheaf S.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
@@ -115,6 +115,30 @@ theorem bijective_rightDerivedLowerStar_map_comp_projectiveLineTrace
       ((tateObject Λ ℙ(Option (ULift.{u} (Fin 1)); S) 1)⟦(2 : ℤ)⟧) K) _ ht'
     ((hadj K).trans (h₁.trans h₂)) N (hπ₀ := NatIso.isIso_app_of_isIso _ _)
     (hπ'₀ := NatIso.isIso_app_of_isIso _ _)
+
+end Aux
+
+
+/-- **Nondegeneracy of the trace of the projective line.** For complexes `N` on
+`P = ℙ¹_S` and `K` on `S`, the map `γ ↦ Rq_* γ ≫ π⁻¹ ≫ (t_q ⊗ᴸ K)` is a bijection from
+`N ⟶ Λ(1)[2] ⊗ᴸ Lq^* K` to `Rq_* N ⟶ Λ_S ⊗ᴸ K`, where `π` is the projection map of `Rq_*` and
+`t_q` the trace `AlgebraicGeometry.Etale.projectiveLineTrace`. -/
+theorem bijective_rightDerivedLowerStar_map_comp_projectiveLineTrace
+    (N : _root_.DerivedCategory
+      (Sheaf ℙ(Option (ULift.{u} (Fin 1)); S).smallEtaleTopology (ModuleCat.{u + 1} Λ)))
+    (K : _root_.DerivedCategory (Sheaf S.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+    haveI := isIso_rightDerivedLowerStarProjectionMap_of_finite Λ
+      (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)
+    Function.Bijective fun γ : N ⟶
+        ((-⊗ᴸ-(ℙ(Option (ULift.{u} (Fin 1)); S))[ModuleCat.{u + 1} Λ]).obj
+          ((tateObject Λ ℙ(Option (ULift.{u} (Fin 1)); S) 1)⟦(2 : ℤ)⟧)).obj
+          ((L(((ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S))^*[ModuleCat.{u + 1} Λ])).obj K) ↦
+      (R(((ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S))_*[ModuleCat.{u + 1} Λ])).map γ ≫
+        (inv (((rightDerivedLowerStarProjectionMap (ModuleCat.{u + 1} Λ)
+          (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)).app
+            ((tateObject Λ ℙ(Option (ULift.{u} (Fin 1)); S) 1)⟦(2 : ℤ)⟧)).app K) :) ≫
+        ((-⊗ᴸ-(S)[ModuleCat.{u + 1} Λ]).map (projectiveLineTrace Λ S)).app K :=
+  bijective_rightDerivedLowerStar_map_comp_projectiveLineTrace_aux Λ S N K
 
 end Etale
 

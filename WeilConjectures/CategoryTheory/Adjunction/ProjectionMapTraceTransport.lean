@@ -145,6 +145,56 @@ lemma exists_rightAdjointProjectionMap_comp_eq_and_bijective
   rw [hf]
   exact (Equiv.bijective _).comp hB
 
+
+/-- **Transport of nondegenerate traces along two squares.** The composite of two applications
+of `CategoryTheory.Adjunction.exists_rightAdjointProjectionMap_comp_eq_and_bijective`, along
+`N_D, N_C` and then along `N_D', N_C'`. -/
+lemma exists_rightAdjointProjectionMap_comp_eq_and_bijective₂
+    {C'' D'' : Type*} [Category* C''] [Category* D''] {F'' : D'' ⥤ C''} {G'' : C'' ⥤ D''}
+    (adj'' : F'' ⊣ G'') {N_D' : D' ⥤ D''} {N_C' : C' ⥤ C''} (α' : N_D' ⋙ F'' ≅ F' ⋙ N_C')
+    {T_C'' : C'' ⥤ C'' ⥤ C''} {T_D'' : D'' ⥤ D'' ⥤ D''}
+    {φ'' : (postcompose₂.obj F'').obj T_D'' ⟶
+      (((whiskeringLeft₂ C'').obj F'').obj F'').obj T_C''}
+    {m_C' : (postcompose₂.obj N_C').obj T_C' ≅
+      (((whiskeringLeft₂ C'').obj N_C').obj N_C').obj T_C''}
+    {m_D' : (postcompose₂.obj N_D').obj T_D' ≅
+      (((whiskeringLeft₂ D'').obj N_D').obj N_D').obj T_D''}
+    (H : ComparisonCompatible α φ φ' m_C m_D) (H' : ComparisonCompatible α' φ' φ'' m_C' m_D')
+    (X : C) {I : D} (τ : G.obj X ⟶ I) (L : D)
+    (ε : G.obj ((T_C.obj X).obj (F.obj L)) ⟶ (T_D.obj I).obj L)
+    (hε : ((adj.rightAdjointProjectionMap φ).app X).app L ≫ ε = (T_D.map τ).app L)
+    (hβ₁ : IsIso ((mateEquiv adj adj' α.hom).app X))
+    (hβ₂ : IsIso ((mateEquiv adj adj' α.hom).app ((T_C.obj X).obj (F.obj L))))
+    (hβ₃ : IsIso ((mateEquiv adj' adj'' α'.hom).app (N_C.obj X)))
+    (hβ₄ : IsIso ((mateEquiv adj' adj'' α'.hom).app
+      ((T_C'.obj (N_C.obj X)).obj (F'.obj (N_D.obj L))))) :
+    ∃ ε'' : G''.obj ((T_C''.obj (N_C'.obj (N_C.obj X))).obj (F''.obj (N_D'.obj (N_D.obj L)))) ⟶
+        (T_D''.obj (N_D'.obj (N_D.obj I))).obj (N_D'.obj (N_D.obj L)),
+      ((adj''.rightAdjointProjectionMap φ'').app (N_C'.obj (N_C.obj X))).app
+          (N_D'.obj (N_D.obj L)) ≫ ε'' =
+        (T_D''.map (inv ((mateEquiv adj' adj'' α'.hom).app (N_C.obj X)) ≫
+          N_D'.map (inv ((mateEquiv adj adj' α.hom).app X) ≫ N_D.map τ))).app
+          (N_D'.obj (N_D.obj L)) ∧
+      ∀ N : C, IsIso ((mateEquiv adj adj' α.hom).app N) →
+        IsIso ((mateEquiv adj' adj'' α'.hom).app (N_C.obj N)) →
+        Function.Bijective (N_C.map : (N ⟶ (T_C.obj X).obj (F.obj L)) → _) →
+        Function.Bijective (N_D.map : (G.obj N ⟶ (T_D.obj I).obj L) → _) →
+        Function.Bijective (N_C'.map :
+          (N_C.obj N ⟶ (T_C'.obj (N_C.obj X)).obj (F'.obj (N_D.obj L))) → _) →
+        Function.Bijective (N_D'.map :
+          (G'.obj (N_C.obj N) ⟶ (T_D'.obj (N_D.obj I)).obj (N_D.obj L)) → _) →
+        (Function.Bijective fun γ : N ⟶ (T_C.obj X).obj (F.obj L) ↦ G.map γ ≫ ε) →
+        Function.Bijective fun γ : N_C'.obj (N_C.obj N) ⟶
+            (T_C''.obj (N_C'.obj (N_C.obj X))).obj (F''.obj (N_D'.obj (N_D.obj L))) ↦
+          G''.map γ ≫ ε'' := by
+  obtain ⟨ε', hε', h₁⟩ :=
+    exists_rightAdjointProjectionMap_comp_eq_and_bijective adj adj' α H X τ L ε hε
+  obtain ⟨ε'', hε'', h₂⟩ :=
+    exists_rightAdjointProjectionMap_comp_eq_and_bijective adj' adj'' α' H' (N_C.obj X) _
+      (N_D.obj L) ε' hε'
+  exact ⟨ε'', hε'', fun N hβ hβ' hC hD hC' hD' h ↦
+    h₂ (N_C.obj N) hβ' hC' hD' (h₁ N hβ hC hD h)⟩
+
 end TraceCounit
 
 
