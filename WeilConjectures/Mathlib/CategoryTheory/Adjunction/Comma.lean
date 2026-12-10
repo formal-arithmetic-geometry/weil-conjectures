@@ -12,11 +12,14 @@ public import Mathlib.CategoryTheory.Adjunction.Comma
 
 Let `adj : F ⊣ G`. A natural transformation `ε : G ⋙ F ⟶ 𝟭` whose components are universal
 arrows, that is `β ↦ F.map β ≫ ε_Y` is a bijection `(M ⟶ G Y) ≃ (F M ⟶ Y)` for all `M` and `Y`,
-is the counit of `adj` up to an automorphism of `G`.
+is the counit of `adj` up to an automorphism of `G`. Dually, a natural transformation
+`η : 𝟭 ⟶ F ⋙ G` whose components are universal arrows is the unit of `adj` up to an automorphism
+of `F`.
 
 ## Main results
 
 - `CategoryTheory.Adjunction.exists_iso_counit_eq_of_bijective`.
+- `CategoryTheory.Adjunction.exists_iso_unit_eq_of_bijective`.
 -/
 
 @[expose] public section
@@ -60,5 +63,39 @@ theorem exists_iso_counit_eq_of_bijective {F : C ⥤ D} {G : D ⥤ C} (adj : F �
     simp only [Category.assoc, hs, Category.comp_id, Category.id_comp]
   have := NatIso.isIso_of_isIso_app θ
   exact ⟨asIso θ, fun Y ↦ (hθ Y).symm⟩
+
+/-- A natural transformation `η : 𝟭 C ⟶ F ⋙ G` whose components are universal arrows, that is
+`β ↦ η_X ≫ G.map β` is bijective on `F X ⟶ Y`, is the unit of `adj : F ⊣ G` up to an
+automorphism `α` of `F`. -/
+theorem exists_iso_unit_eq_of_bijective {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G)
+    (η : 𝟭 C ⟶ F ⋙ G)
+    (h : ∀ (X : C) (Y : D), Function.Bijective fun β : F.obj X ⟶ Y ↦ η.app X ≫ G.map β) :
+    ∃ α : F ≅ F, ∀ X : C, η.app X = adj.unit.app X ≫ G.map (α.hom.app X) := by
+  let α : F ⟶ F :=
+    { app X := (adj.homEquiv _ _).symm (η.app X)
+      naturality {X X'} f := by
+        have := η.naturality f
+        dsimp at this
+        rw [← adj.homEquiv_naturality_left_symm, this, adj.homEquiv_naturality_right_symm] }
+  have hα (X : C) : adj.unit.app X ≫ G.map (α.app X) = η.app X :=
+    (adj.homEquiv_unit _ _ _).symm.trans ((adj.homEquiv _ _).apply_symm_apply _)
+  have hcomp (X : C) (Y : D) (β : F.obj X ⟶ Y) :
+      adj.homEquiv _ _ (α.app X ≫ β) = η.app X ≫ G.map β := by
+    rw [adj.homEquiv_naturality_right]
+    exact congrArg (· ≫ G.map β) ((adj.homEquiv _ _).apply_symm_apply _)
+  have (X : C) : IsIso (α.app X) := by
+    have hb (Y : D) : Function.Bijective fun β : F.obj X ⟶ Y ↦ α.app X ≫ β := by
+      have e : (fun β : F.obj X ⟶ Y ↦ α.app X ≫ β) =
+          (adj.homEquiv _ _).symm ∘ fun β : F.obj X ⟶ Y ↦ η.app X ≫ G.map β := by
+        funext β
+        rw [Function.comp_apply, ← hcomp]
+        exact ((adj.homEquiv _ _).symm_apply_apply _).symm
+      rw [e]
+      exact (adj.homEquiv _ _).symm.bijective.comp (h X Y)
+    obtain ⟨s, hs⟩ := (hb (F.obj X)).2 (𝟙 _)
+    refine ⟨s, hs, (hb (F.obj X)).1 ?_⟩
+    simp only [reassoc_of% hs, Category.comp_id]
+  have := NatIso.isIso_of_isIso_app α
+  exact ⟨asIso α, fun X ↦ (hα X).symm⟩
 
 end CategoryTheory.Adjunction
