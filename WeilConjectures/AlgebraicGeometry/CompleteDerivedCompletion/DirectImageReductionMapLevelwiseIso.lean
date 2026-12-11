@@ -231,7 +231,7 @@ section Cone
 variable {T : Scheme.{u}} {K L : CochainComplex (Tow l E T) ℤ} (φ₀ : K ⟶ L) (i : ℤ) (n : ℕ)
 
 private theorem cone_id_app :
-    ((CochainComplex.mappingCone.fst φ₀).1.v i (i + 1) rfl).app (op n) ≫
+    ((CochainComplex.mappingCone.fst φ₀).val.v i (i + 1) rfl).app (op n) ≫
         ((CochainComplex.mappingCone.inl φ₀).v (i + 1) i (by omega)).app (op n) +
       ((CochainComplex.mappingCone.snd φ₀).v i i (add_zero i)).app (op n) ≫
         ((CochainComplex.mappingCone.inr φ₀).f i).app (op n) = 𝟙 _ := by
@@ -241,7 +241,7 @@ private theorem cone_id_app :
 
 private theorem cone_inl_fst_app :
     ((CochainComplex.mappingCone.inl φ₀).v (i + 1) i (by omega)).app (op n) ≫
-      ((CochainComplex.mappingCone.fst φ₀).1.v i (i + 1) rfl).app (op n) = 𝟙 _ := by
+      ((CochainComplex.mappingCone.fst φ₀).val.v i (i + 1) rfl).app (op n) = 𝟙 _ := by
   rw [← NatTrans.comp_app, CochainComplex.mappingCone.inl_v_fst_v φ₀ (i + 1) i rfl]
   rfl
 
@@ -253,7 +253,7 @@ private theorem cone_inl_snd_app :
 
 private theorem cone_inr_fst_app :
     ((CochainComplex.mappingCone.inr φ₀).f i).app (op n) ≫
-      ((CochainComplex.mappingCone.fst φ₀).1.v i (i + 1) rfl).app (op n) = 0 := by
+      ((CochainComplex.mappingCone.fst φ₀).val.v i (i + 1) rfl).app (op n) = 0 := by
   rw [← NatTrans.comp_app, CochainComplex.mappingCone.inr_f_fst_v φ₀ i (i + 1) rfl]
   rfl
 
@@ -374,11 +374,11 @@ private theorem m_isIso (n : ℕ) (I : CochainComplex (AdicCompletion.Modules l 
       (A := ((CochainComplex.mappingCone φY).X i).obj (op n))
       (((CochainComplex.mappingCone.inl φY).v (i + 1) i (by omega)).app (op n))
       (((CochainComplex.mappingCone.inr φY).f i).app (op n))
-      (((CochainComplex.mappingCone.fst φY).1.v i (i + 1) rfl).app (op n))
+      (((CochainComplex.mappingCone.fst φY).val.v i (i + 1) rfl).app (op n))
       (((CochainComplex.mappingCone.snd φY).v i i (add_zero i)).app (op n))
       (((CochainComplex.mappingCone.inl φX).v (i + 1) i (by omega)).app (op n))
       (((CochainComplex.mappingCone.inr φX).f i).app (op n))
-      (((CochainComplex.mappingCone.fst φX).1.v i (i + 1) rfl).app (op n))
+      (((CochainComplex.mappingCone.fst φX).val.v i (i + 1) rfl).app (op n))
       (((CochainComplex.mappingCone.snd φX).v i i (add_zero i)).app (op n))
       ?_ ?_ ?_ ?_ ?_ ?_ (((m l E f n).app I).f i) ?_ ?_
     · exact cone_id_app l E φY i n

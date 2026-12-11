@@ -317,7 +317,7 @@ private theorem common_bounded_constructible_stratification {X : Scheme.{u}}
   classical
   let I := {q : ℤ // q ∈ Finset.Icc a b}
   obtain ⟨S, hS⟩ := common_constructible_stratification B
-    (fun q : I ↦ F q.1) (fun q ↦ hF q.1 (Finset.mem_Icc.mp q.2))
+    (fun q : I ↦ F q.val) (fun q ↦ hF q.val (Finset.mem_Icc.mp q.property))
   refine ⟨S, fun i q ↦ ?_⟩
   by_cases hq : q ∈ Finset.Icc a b
   · exact hS ⟨q, hq⟩ i
