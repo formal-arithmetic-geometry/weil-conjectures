@@ -54,12 +54,12 @@ private theorem scalarModel_cocone_degree_ext
     _ = f.f i ≫ ((CochainComplex.mappingCocone.fst φ).f i ≫
         (CochainComplex.mappingCocone.inl φ).v i i (by omega) +
         (CochainComplex.mappingCocone.snd φ).v i (i - 1) (by omega) ≫
-          (CochainComplex.mappingCocone.inr φ).1.v (i - 1) i (by omega)) :=
+          (CochainComplex.mappingCocone.inr φ).val.v (i - 1) i (by omega)) :=
       congrArg (f.f i ≫ ·) hi.symm
     _ = g.f i ≫ ((CochainComplex.mappingCocone.fst φ).f i ≫
         (CochainComplex.mappingCocone.inl φ).v i i (by omega) +
         (CochainComplex.mappingCocone.snd φ).v i (i - 1) (by omega) ≫
-          (CochainComplex.mappingCocone.inr φ).1.v (i - 1) i (by omega)) := by
+          (CochainComplex.mappingCocone.inr φ).val.v (i - 1) i (by omega)) := by
       rw [Preadditive.comp_add, Preadditive.comp_add, reassoc_of% hf,
         reassoc_of% hs]
     _ = g.f i := by rw [hi, Category.comp_id]

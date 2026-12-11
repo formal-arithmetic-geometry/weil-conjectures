@@ -324,8 +324,8 @@ theorem finite_constructible_derivedHom_proEtale
   let Q := finiteTorConstructibleProEtaleModule l E n hn X
   have hc := finite_duality_site_comparison D l _hl E n hn X
   dsimp only [FiniteDualitySiteComparison, ProEtale.FiniteDualityComparisonData] at hc
-  have hHom := hc.1
-  obtain ⟨eqv, ⟨eqvIso⟩⟩ := hc.2.choose_spec.2.choose_spec.choose_spec.2.1
+  have hHom := hc.homComparison
+  obtain ⟨eqv, ⟨eqvIso⟩⟩ := hc.transport.choose_spec.2.choose_spec.choose_spec.2.1
   have origin (M : proEtaleDerivedCategory X A)
       (hM : finiteTorConstructible l E n hn X M) :
       ∃ M' : Etale.DerivedCategoryModule Λ X, P M' ∧

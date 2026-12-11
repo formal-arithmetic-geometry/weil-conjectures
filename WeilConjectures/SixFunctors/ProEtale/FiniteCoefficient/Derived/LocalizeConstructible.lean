@@ -194,7 +194,7 @@ noncomputable def boundedConstructibleRightDerivedLowerStar :
   (DerivedCategory.boundedConstructible _ X).lift
     ((DerivedCategory.boundedConstructible _ Z).ι ⋙ R((i)_*[ModuleCat.{u + 1} Λ]))
     (fun M ↦ boundedConstructible_rightDerivedFunctor_lowerStar_of_isClosedImmersion i N hN hΛ s
-      M.2)
+      M.property)
 
 /-- The exceptional inverse image `Ri^! : Dᵇc_proét(X, Λ) ⥤ Dᵇc_proét(Z, Λ)` along a closed
 immersion: the restriction of the right derived functor of the sheaves with support
@@ -206,7 +206,8 @@ noncomputable def boundedConstructibleClosedUpperShriek
   (DerivedCategory.boundedConstructible _ Z).lift
     ((DerivedCategory.boundedConstructible _ X).ι ⋙
       (closedUpperShriek (ModuleCat.{u + 1} Λ) i j).rightDerivedFunctor)
-    (fun K ↦ boundedConstructible_closedUpperShriek_rightDerivedFunctor_obj i j N hN hΛ s hij K.2)
+    (fun K ↦ boundedConstructible_closedUpperShriek_rightDerivedFunctor_obj i j N hN hΛ s hij
+        K.property)
 
 /-- The direct image `i_* : Dᵇc_proét(Z, Λ) ⥤ Dᵇc_proét(X, Λ)` along a closed immersion has the
 right adjoint `Ri^!`, the restriction of the ambient adjunction

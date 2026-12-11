@@ -53,25 +53,25 @@ variable (E : FiniteIntermediateField l)
 /-- The universe `u + 1` copy `ULift E` of a finite subextension `E` as an algebra over the
 universe `u + 1` copy `Shrink 𝒪_E` of its ring of integers. -/
 noncomputable instance algebraIntegersShrinkULift :
-    Algebra (Shrink.{u + 1} (PadicAlgCl.integers l E.1)) (ULift.{u + 1} E.1) :=
+    Algebra (Shrink.{u + 1} (PadicAlgCl.integers l E.val)) (ULift.{u + 1} E.val) :=
   (ULift.ringEquiv.symm.toRingHom.comp
-    (algebraMap (Shrink.{u + 1} (PadicAlgCl.integers l E.1)) E.1)).toAlgebra
+    (algebraMap (Shrink.{u + 1} (PadicAlgCl.integers l E.val)) E.val)).toAlgebra
 
 instance isFractionRing_integersShrink_uLift :
-    IsFractionRing (Shrink.{u + 1} (PadicAlgCl.integers l E.1)) (ULift.{u + 1} E.1) :=
+    IsFractionRing (Shrink.{u + 1} (PadicAlgCl.integers l E.val)) (ULift.{u + 1} E.val) :=
   IsLocalization.isLocalization_of_algEquiv _
     (AlgEquiv.ofCommutes (e := ULift.ringEquiv.symm) fun _ ↦ rfl)
 
 instance fact_maximalIdealShrink_stage :
-    Fact (∃ ϖ ∈ nonZeroDivisors (Shrink.{u + 1} (PadicAlgCl.integers l E.1)),
-      PadicAlgCl.maximalIdealShrink l E.1 = Ideal.span {ϖ}) :=
-  ⟨PadicAlgCl.exists_mem_nonZeroDivisors_maximalIdealShrink_eq_span.{0, u} l E.1⟩
+    Fact (∃ ϖ ∈ nonZeroDivisors (Shrink.{u + 1} (PadicAlgCl.integers l E.val)),
+      PadicAlgCl.maximalIdealShrink l E.val = Ideal.span {ϖ}) :=
+  ⟨PadicAlgCl.exists_mem_nonZeroDivisors_maximalIdealShrink_eq_span.{0, u} l E.val⟩
 
 /-- The rational stage `Dᵇc(s, E) = Dᵇc(s, 𝒪_E)[1/ϖ_E]` over `s = Spec k`, for a finite
 subextension `E ⊆ ℚ̄_ℓ`. -/
 abbrev RationalPointStage : Type _ :=
-  Rationalization (nonZeroDivisors (Shrink.{u + 1} (PadicAlgCl.integers l E.1)))
-    (DerivedCategory.boundedConstructibleIntegral (PadicAlgCl.maximalIdealShrink l E.1)
+  Rationalization (nonZeroDivisors (Shrink.{u + 1} (PadicAlgCl.integers l E.val)))
+    (DerivedCategory.boundedConstructibleIntegral (PadicAlgCl.maximalIdealShrink l E.val)
       (Spec (.of k))).FullSubcategory
 
 /-- `Fib_s : Dᵇc(s, E) ≌ Dᵇ_fd(E)` at the stage `E`, for `E` represented by `ULift E`. -/
@@ -152,7 +152,7 @@ section Transition
 
 /-- The universe `u + 1` copy `Shrink 𝒪_E` of the ring of integers of `E`. -/
 abbrev StageInt (E : FiniteIntermediateField l) : Type (u + 1) :=
-  Shrink.{u + 1} (PadicAlgCl.integers l E.1)
+  Shrink.{u + 1} (PadicAlgCl.integers l E.val)
 
 section IntegralPointStage
 
@@ -160,7 +160,7 @@ variable (E : FiniteIntermediateField l)
 
 /-- The integral stage `Dᵇc(s, 𝒪_E)` over `s = Spec k`, for a finite subextension `E ⊆ ℚ̄_ℓ`. -/
 abbrev IntegralPointStage : Type _ :=
-  (DerivedCategory.boundedConstructibleIntegral (PadicAlgCl.maximalIdealShrink l E.1)
+  (DerivedCategory.boundedConstructibleIntegral (PadicAlgCl.maximalIdealShrink l E.val)
     (Spec (.of k))).FullSubcategory
 
 /-! The instances below are shortcuts: they keep the instance arguments in the statements about
@@ -186,12 +186,12 @@ end IntegralPointStage
 variable {l} {E F : FiniteIntermediateField l} (h : E ≤ F)
 
 /-- The inclusion `E ⊆ F` as an algebra structure. -/
-@[reducible] noncomputable def stageAlgebra : Algebra E.1 F.1 :=
-  (IntermediateField.inclusion (show E.1 ≤ F.1 from h)).toRingHom.toAlgebra
+@[reducible] noncomputable def stageAlgebra : Algebra E.val F.val :=
+  (IntermediateField.inclusion (show E.val ≤ F.val from h)).toRingHom.toAlgebra
 
 lemma stageTower :
     letI := stageAlgebra h
-    IsScalarTower E.1 F.1 (PadicAlgCl l) :=
+    IsScalarTower E.val F.val (PadicAlgCl l) :=
   letI := stageAlgebra h
   IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
 
@@ -199,29 +199,30 @@ lemma stageTower :
 @[irreducible] noncomputable def integersStageMap : StageInt.{u} l E →+* StageInt.{u} l F :=
   letI := stageAlgebra h
   haveI := stageTower h
-  PadicAlgCl.integersShrinkMap l E.1 F.1
+  PadicAlgCl.integersShrinkMap l E.val F.val
 
 lemma integersStageMap_eq :
     integersStageMap.{u} h = (letI := stageAlgebra h
       haveI := stageTower h
-      PadicAlgCl.integersShrinkMap l E.1 F.1) := by
+      PadicAlgCl.integersShrinkMap l E.val F.val) := by
   unfold integersStageMap; rfl
 
 lemma integersStageMap_nonZeroDivisors_le :
-    nonZeroDivisors (Shrink.{u + 1} (PadicAlgCl.integers l E.1)) ≤
+    nonZeroDivisors (Shrink.{u + 1} (PadicAlgCl.integers l E.val)) ≤
       (nonZeroDivisors _).comap (integersStageMap.{u} h) :=
   letI := stageAlgebra h
   haveI := stageTower h
   fun _ hx ↦ by
     rw [Submonoid.mem_comap, integersStageMap_eq]
-    exact PadicAlgCl.integersShrinkMap_mem_nonZeroDivisors l E.1 F.1 hx
+    exact PadicAlgCl.integersShrinkMap_mem_nonZeroDivisors l E.val F.val hx
 
 lemma flat_integersStageMap : (integersStageMap.{u} h).Flat := by
   rw [integersStageMap_eq]
   let := stageAlgebra h
   have := stageTower h
-  obtain ⟨n, b, -, -⟩ := PadicAlgCl.exists_basis_frobeniusForm_integersShrinkMap.{0, u} l E.1 F.1
-  let := (PadicAlgCl.integersShrinkMap.{0, u} l E.1 F.1).toAlgebra
+  obtain ⟨n, b, -, -⟩ := PadicAlgCl.exists_basis_frobeniusForm_integersShrinkMap.{0, u} l E.val
+      F.val
+  let := (PadicAlgCl.integersShrinkMap.{0, u} l E.val F.val).toAlgebra
   have : Module.Free _ _ := Module.Free.of_basis b
   change Module.Flat _ _
   exact Module.Flat.of_free
@@ -265,7 +266,8 @@ instance : (stageDerivedBaseChange k h).IsTriangulated := by
 noncomputable def integralStageTransition :
     IntegralPointStage l k E ⥤ IntegralPointStage l k F :=
   ObjectProperty.lift _ (ObjectProperty.ι _ ⋙ stageDerivedBaseChange k h)
-    fun L ↦ boundedConstructibleIntegral_derivedBaseChange_obj k _ (flat_integersStageMap h) _ L.2
+    fun L ↦ boundedConstructibleIntegral_derivedBaseChange_obj k _ (flat_integersStageMap h) _
+        L.property
 
 noncomputable instance : (integralStageTransition k h).CommShift ℤ := by
   unfold integralStageTransition; infer_instance
@@ -286,8 +288,8 @@ noncomputable def rationalStageTransition : RationalPointStage l k E ⥤ Rationa
     (integralStageTransition_map_smul k h)
 
 lemma algebraMap_comp_integersStageMap :
-    (algebraMap (StageInt.{u} l F) (ULift.{u + 1} F.1)).comp (integersStageMap h) =
-      (stageMap l h).comp (algebraMap (StageInt.{u} l E) (ULift.{u + 1} E.1)) := by
+    (algebraMap (StageInt.{u} l F) (ULift.{u + 1} F.val)).comp (integersStageMap h) =
+      (stageMap l h).comp (algebraMap (StageInt.{u} l E) (ULift.{u + 1} E.val)) := by
   rw [integersStageMap_eq]
   ext x
   simp [PadicAlgCl.integersShrinkMap, stageMap, RingHom.algebraMap_toAlgebra,
@@ -310,13 +312,13 @@ variable {l} {E F : FiniteIntermediateField l} (h : E ≤ F)
 /-- The evaluation at the geometric point commutes with the scalar extension `- ⊗_E F`, on the
 integral stage: `Γ(s, K ⊗ᴸ 𝒪_F) ⊗_{𝒪_F} F ≅ (Γ(s, K) ⊗_{𝒪_E} E) ⊗_E F`. -/
 noncomputable def pointFiberRationalAuxTransitionIso :
-    integralStageTransition k h ⋙ pointFiberRationalAux (PadicAlgCl.maximalIdealShrink l F.1)
-      (nonZeroDivisors (StageInt.{u} l F)) (ULift.{u + 1} F.1) k ≅
-    pointFiberRationalAux (PadicAlgCl.maximalIdealShrink l E.1)
-      (nonZeroDivisors (StageInt.{u} l E)) (ULift.{u + 1} E.1) k ⋙ stageDerived l h := by
+    integralStageTransition k h ⋙ pointFiberRationalAux (PadicAlgCl.maximalIdealShrink l F.val)
+      (nonZeroDivisors (StageInt.{u} l F)) (ULift.{u + 1} F.val) k ≅
+    pointFiberRationalAux (PadicAlgCl.maximalIdealShrink l E.val)
+      (nonZeroDivisors (StageInt.{u} l E)) (ULift.{u + 1} E.val) k ⋙ stageDerived l h := by
   let φ := integersStageMap.{u} h
-  let aE := algebraMap (StageInt.{u} l E) (ULift.{u + 1} E.1)
-  let aF := algebraMap (StageInt.{u} l F) (ULift.{u + 1} F.1)
+  let aE := algebraMap (StageInt.{u} l E) (ULift.{u + 1} E.val)
+  let aF := algebraMap (StageInt.{u} l F) (ULift.{u + 1} F.val)
   have hφ : φ.Flat := flat_integersStageMap h
   have haE : aE.Flat := flat_algebraMap_of_isLocalization (nonZeroDivisors _) _
   have haF : aF.Flat := flat_algebraMap_of_isLocalization (nonZeroDivisors _) _
@@ -337,10 +339,10 @@ noncomputable def pointFiberRationalAuxTransitionIso :
 /-- `- ⊗_E F` on the rational stages is induced by `- ⊗ᴸ 𝒪_F` on the integral stages. -/
 noncomputable def rationalStageTransitionFac :
     Rationalization.Q (R := StageInt.{u} l E) (nonZeroDivisors _)
-        (DerivedCategory.boundedConstructibleIntegral (PadicAlgCl.maximalIdealShrink l E.1)
+        (DerivedCategory.boundedConstructibleIntegral (PadicAlgCl.maximalIdealShrink l E.val)
           (Spec (.of k))).FullSubcategory ⋙ rationalStageTransition k h ≅
       integralStageTransition k h ⋙ Rationalization.Q (R := StageInt.{u} l F) (nonZeroDivisors _)
-        (DerivedCategory.boundedConstructibleIntegral (PadicAlgCl.maximalIdealShrink l F.1)
+        (DerivedCategory.boundedConstructibleIntegral (PadicAlgCl.maximalIdealShrink l F.val)
           (Spec (.of k))).FullSubcategory := by
   unfold rationalStageTransition
   exact Localization.Lifting.iso _
@@ -352,25 +354,25 @@ noncomputable def pointFiberStageTransitionIso :
     rationalStageTransition k h ⋙ (pointFiberStageEquivalence l k F).functor ≅
       (pointFiberStageEquivalence l k E).functor ⋙ fdTransition l h := by
   let ME := nonZeroDivisors (StageInt.{u} l E)
-  let CE := (DerivedCategory.boundedConstructibleIntegral (PadicAlgCl.maximalIdealShrink l E.1)
+  let CE := (DerivedCategory.boundedConstructibleIntegral (PadicAlgCl.maximalIdealShrink l E.val)
     (Spec (.of k))).FullSubcategory
   let MF := nonZeroDivisors (StageInt.{u} l F)
-  let ΦE := pointFiberRationalAux (PadicAlgCl.maximalIdealShrink l E.1) ME (ULift.{u + 1} E.1) k
-  let ΦF := pointFiberRationalAux (PadicAlgCl.maximalIdealShrink l F.1) MF (ULift.{u + 1} F.1) k
-  let HE := pointFiberRationalToDerived (PadicAlgCl.maximalIdealShrink l E.1) ME
-    (ULift.{u + 1} E.1) k
-  let HF := pointFiberRationalToDerived (PadicAlgCl.maximalIdealShrink l F.1) MF
-    (ULift.{u + 1} F.1) k
+  let ΦE := pointFiberRationalAux (PadicAlgCl.maximalIdealShrink l E.val) ME (ULift.{u + 1} E.val) k
+  let ΦF := pointFiberRationalAux (PadicAlgCl.maximalIdealShrink l F.val) MF (ULift.{u + 1} F.val) k
+  let HE := pointFiberRationalToDerived (PadicAlgCl.maximalIdealShrink l E.val) ME
+    (ULift.{u + 1} E.val) k
+  let HF := pointFiberRationalToDerived (PadicAlgCl.maximalIdealShrink l F.val) MF
+    (ULift.{u + 1} F.val) k
   letI : Localization.Lifting (Rationalization.Q ME CE) (Rationalization.W ME CE)
       (integralStageTransition k h ⋙ ΦF) (rationalStageTransition k h ⋙ HF) :=
     ⟨(Functor.associator _ _ _).symm ≪≫
       Functor.isoWhiskerRight (rationalStageTransitionFac k h) HF ≪≫ Functor.associator _ _ _ ≪≫
-      Functor.isoWhiskerLeft _ (Rationalization.liftFac MF (ULift.{u + 1} F.1) ΦF
+      Functor.isoWhiskerLeft _ (Rationalization.liftFac MF (ULift.{u + 1} F.val) ΦF
         (pointFiberRationalAux_map_smul_id _ MF _ k))⟩
   letI : Localization.Lifting (Rationalization.Q ME CE) (Rationalization.W ME CE)
       (ΦE ⋙ stageDerived l h) (HE ⋙ stageDerived l h) :=
     ⟨(Functor.associator _ _ _).symm ≪≫ Functor.isoWhiskerRight
-      (Rationalization.liftFac ME (ULift.{u + 1} E.1) ΦE
+      (Rationalization.liftFac ME (ULift.{u + 1} E.val) ΦE
         (pointFiberRationalAux_map_smul_id _ ME _ k)) _⟩
   let β := Localization.liftNatIso (Rationalization.Q ME CE) (Rationalization.W ME CE)
     (integralStageTransition k h ⋙ ΦF) (ΦE ⋙ stageDerived l h)

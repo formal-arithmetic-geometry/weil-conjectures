@@ -144,7 +144,7 @@ private theorem perfect_uniformProfile (T : Scheme.{u}) [IsNoetherian T]
     rw [Presieve.presieve₀_preZeroHypercover]
     exact hR i
   have hmodel (i : Fin s.n) (j : (V i).I₀) :=
-    hw i ((V i).X j) ((V i).f j ≫ (e i).hom) (hRW i _ _ j.2)
+    hw i ((V i).X j) ((V i).f j ≫ (e i).hom) (hRW i _ _ j.property)
   have hraw (i : Fin s.n) (j : (V i).I₀) :
       ∃ P : completedConstantDerived (ModuleCat.{u + 1} A),
         @DerivedCategory.IsPerfectRingComplex A _ (HasDerivedCategory.standard _) P ∧
@@ -218,7 +218,7 @@ private theorem perfect_intrinsicComplete (T : Scheme.{u}) [IsNoetherian T]
   intro i j C eC
   change Fin s.n at i
   have := s.isImmersion i
-  obtain ⟨P, hP, he⟩ := hw i ((H i).X j) ((H i).f j ≫ (e i).hom) (hRW i _ _ j.2)
+  obtain ⟨P, hP, he⟩ := hw i ((H i).X j) ((H i).f j ≫ (e i).hom) (hRW i _ _ j.property)
   have hf : (V i).f j = ((H i).X j).hom := by
     have hh := MorphismProperty.Over.w ((H i).f j)
     change ((H i).f j).left ≫ 𝟙 (s.domain i) = ((H i).X j).hom at hh

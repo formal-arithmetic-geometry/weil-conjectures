@@ -126,7 +126,7 @@ structure CoefficientPresentation [IsCommMonObj (abRing l X)]
   rationalInclusion_normalized : ∀ (U : X.ProEtᵒᵖ)
       (s : (rationalCoefficientSheaf l X
         E).obj.obj U) (x : U.unop.left),
-    (rationalInclusion.hom.app U s).down.1 x =
+    (rationalInclusion.hom.app U s).down.val x =
       i (rationalCoefficientValue l E X U s x)
 
 /-- The actual structural ring map B_integral to B_native. It is the composite of the

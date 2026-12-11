@@ -263,17 +263,17 @@ instance spProEtEssentiallySmall : EssentiallySmall.{u + 1} X.ProEt :=
 
 /-- The cofinal ell-power ideals in the ring of integers. -/
 def spTateEllIdeal (E : PadicAlgCl.FiniteIntermediateField ℓ) (n : ℕ) :
-    Ideal (PadicAlgCl.integers ℓ E.1) :=
-  Ideal.span { (ℓ : PadicAlgCl.integers ℓ E.1) ^ (n + 1) }
+    Ideal (PadicAlgCl.integers ℓ E.val) :=
+  Ideal.span { (ℓ : PadicAlgCl.integers ℓ E.val) ^ (n + 1) }
 
 /-- The finite coefficient B_E,n+1 = O_E / ell^(n+1). -/
 abbrev spEllQuotient (E : PadicAlgCl.FiniteIntermediateField ℓ) (n : ℕ) :=
-  (PadicAlgCl.integers ℓ E.1) ⧸ spTateEllIdeal ℓ E n
+  (PadicAlgCl.integers ℓ E.val) ⧸ spTateEllIdeal ℓ E n
 
 /-- The integer-ring topology inherited from its specified embedding in Qbar. -/
 @[instance_reducible] def spIntegersTopology (E : PadicAlgCl.FiniteIntermediateField ℓ) :
-    TopologicalSpace (PadicAlgCl.integers ℓ E.1) :=
-  letI := PadicAlgCl.normedFieldOfAlgebra ℓ E.1
+    TopologicalSpace (PadicAlgCl.integers ℓ E.val) :=
+  letI := PadicAlgCl.normedFieldOfAlgebra ℓ E.val
   inferInstance
 
 /-- Positive ell-power quotients are finite and their quotient maps are continuous
@@ -283,14 +283,14 @@ theorem spEllQuotient_finite_continuous (E : PadicAlgCl.FiniteIntermediateField 
     Finite (spEllQuotient ℓ E n) ∧
     @Continuous _ _ (spIntegersTopology ℓ E) ⊥
       (Ideal.Quotient.mk (spTateEllIdeal ℓ E n)) := by
-  let := PadicAlgCl.normedFieldOfAlgebra ℓ E.1
+  let := PadicAlgCl.normedFieldOfAlgebra ℓ E.val
   let : TopologicalSpace (spEllQuotient ℓ E n) := ⊥
   let : DiscreteTopology (spEllQuotient ℓ E n) := ⟨rfl⟩
   have hq : Continuous (Ideal.Quotient.mk (spTateEllIdeal ℓ E n)) :=
-    PadicAlgCl.continuous_integersModPowMk ℓ E.1 (n + 1)
+    PadicAlgCl.continuous_integersModPowMk ℓ E.val (n + 1)
   refine ⟨?_, hq⟩
-  have : CompactSpace (PadicAlgCl.integers ℓ E.1) :=
-    PadicAlgCl.compactSpace_integers ℓ E.1
+  have : CompactSpace (PadicAlgCl.integers ℓ E.val) :=
+    PadicAlgCl.compactSpace_integers ℓ E.val
   have himage : IsCompact (Set.univ : Set (spEllQuotient ℓ E n)) := by
     rw [← Set.range_eq_univ.mpr (Ideal.Quotient.mk_surjective
       (I := spTateEllIdeal ℓ E n))]
@@ -316,8 +316,8 @@ abbrev spEllPointRingObj (E : PadicAlgCl.FiniteIntermediateField ℓ) (n : ℕ) 
 set_option backward.isDefEq.respectTransparency false in
 /-- The actual continuous quotient map on condensed coefficients. -/
 def spEllPointReduction (E : PadicAlgCl.FiniteIntermediateField ℓ) (n : ℕ) :
-    Profinite.padicIntegersRingObj.{u} ℓ E.1 ⟶ spEllPointRingObj ℓ E n :=
-  letI := PadicAlgCl.normedFieldOfAlgebra ℓ E.1
+    Profinite.padicIntegersRingObj.{u} ℓ E.val ⟶ spEllPointRingObj ℓ E n :=
+  letI := PadicAlgCl.normedFieldOfAlgebra ℓ E.val
   letI : TopologicalSpace (spEllQuotient ℓ E n) := ⊥
   letI : DiscreteTopology (spEllQuotient ℓ E n) := ⟨rfl⟩
   letI : IsTopologicalRing (spEllQuotient ℓ E n) := DiscreteTopology.topologicalRing
@@ -344,7 +344,7 @@ abbrev spEllReduction (E : PadicAlgCl.FiniteIntermediateField ℓ) (n : ℕ) :=
 theorem spTateEllIdeal_succ_le (E : PadicAlgCl.FiniteIntermediateField ℓ) (n : ℕ) :
     spTateEllIdeal ℓ E (n + 1) ≤ spTateEllIdeal ℓ E n := by
   exact Ideal.span_singleton_le_span_singleton.mpr
-    (pow_dvd_pow (ℓ : PadicAlgCl.integers ℓ E.1) (Nat.le_succ (n + 1)))
+    (pow_dvd_pow (ℓ : PadicAlgCl.integers ℓ E.val) (Nat.le_succ (n + 1)))
 
 /-- The finite coefficient reduction at the point, induced by the identity on O_E. -/
 def spEllPointTransition (E : PadicAlgCl.FiniteIntermediateField ℓ) (n : ℕ) :
@@ -439,19 +439,19 @@ def spIntegralLevelTransition (E : PadicAlgCl.FiniteIntermediateField ℓ) (n : 
 /-- The positive finite-level twist system in O_E,X-modules. -/
 def spIntegralTwistSystem (E : PadicAlgCl.FiniteIntermediateField ℓ) :
     ℕᵒᵖ ⥤ Mod (Sheaf (Scheme.ProEt.topology X) AddCommGrpCat.{u + 1})
-      (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.1) X) :=
+      (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.val) X) :=
   Functor.ofOpSequence (spIntegralLevelTransition X ℓ E)
 
 /-- O_E,X(1), the inverse limit with the pulled-back continuous integer coefficients. -/
 def spIntegralTwist (E : PadicAlgCl.FiniteIntermediateField ℓ) :
     Mod (Sheaf (Scheme.ProEt.topology X) AddCommGrpCat.{u + 1})
-      (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.1) X) :=
+      (condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.val) X) :=
   limit (spIntegralTwistSystem X ℓ E)
 
 /-- E_X(1), extension of the integral twist along the continuous inclusion O_E -> E. -/
 def spRationalTwist (E : PadicAlgCl.FiniteIntermediateField ℓ) :
     Mod (Sheaf (Scheme.ProEt.topology X) AddCommGrpCat.{u + 1})
-      (condensedRingObj.{u} (Profinite.continuousMapRingObj.{u} E.1) X) :=
+      (condensedRingObj.{u} (Profinite.continuousMapRingObj.{u} E.val) X) :=
   (Mod.extendScalars.{u + 1, u + 2}
     (C := Sheaf (Scheme.ProEt.topology X) AddCommGrpCat.{u + 1})
     (padicIntegersToPadicSubfield X ℓ E)).obj

@@ -453,7 +453,7 @@ private theorem flatModel_etale_ordered_filtration
   · change IsZero ((Etale.openImmersionLowerShriek _ (U 0).ι).obj _)
     rw [hU0]
     have : IsEmpty (⊥ : X.Opens).toScheme :=
-      ⟨fun x ↦ TopologicalSpace.Opens.mem_bot.mp x.2⟩
+      ⟨fun x ↦ TopologicalSpace.Opens.mem_bot.mp x.property⟩
     exact Functor.map_isZero _ (Scheme.Etale.isZero_sheaf_of_isEmpty _)
   · change Nonempty ((Etale.openImmersionLowerShriek _ (U (Fin.last str.n)).ι).obj _ ≅ F)
     rw [hUn]

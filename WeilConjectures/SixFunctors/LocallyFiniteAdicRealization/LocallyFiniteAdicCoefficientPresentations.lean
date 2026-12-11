@@ -108,7 +108,7 @@ private def completionIso : finiteCoefficientLimit l X E ≅
 
 variable [IsCommMonObj (abRing l X)]
 private theorem native_mul (U : X.ProEtᵒᵖ) (a b : (ringSheaf l X).obj.obj U) :
-    (a * b).down.1 = a.down.1 * b.down.1 := by
+    (a * b).down.val = a.down.val * b.down.val := by
   have h := CategoryTheory.ScalarForgetting.sectionRing_mul
     (ProEt.topology X) (ULift.{u + 1} (PadicAlgCl l)) (ProEtale.adicConstantSheaf l X) U a b
   change a * b = ((Functor.LaxMonoidal.μ
@@ -116,18 +116,18 @@ private theorem native_mul (U : X.ProEtᵒᵖ) (a b : (ringSheaf l X).obj.obj U)
       (sheafToPresheaf (ProEt.topology X) (WeilCoefficients.{u} l)).map
         CategoryTheory.MonObj.mul).app U) (a ⊗ₜ[ULift.{u + 1} (PadicAlgCl l)] b) at h
   rw [Sheaf.μ_comp_map_mul] at h
-  exact congrArg (fun s ↦ s.down.1) (h.trans
+  exact congrArg (fun s ↦ s.down.val) (h.trans
     (ProEtale.adicConstantSheaf_mul_app_tmul X a b))
 
 private theorem native_one (U : X.ProEtᵒᵖ) :
-    ((1 : (ringSheaf l X).obj.obj U).down.1 : C(U.unop.left, PadicAlgCl l)) = 1 := by
+    ((1 : (ringSheaf l X).obj.obj U).down.val : C(U.unop.left, PadicAlgCl l)) = 1 := by
   let b : (ringSheaf l X).obj.obj U := ULift.up
     ⟨ContinuousMap.const U.unop.left 1, PadicAlgCl.const_mem_locallyFiniteFunctions 1⟩
   apply ContinuousMap.ext
   intro x
-  have h := congrArg (fun s : (ringSheaf l X).obj.obj U ↦ s.down.1 x) (one_mul b)
+  have h := congrArg (fun s : (ringSheaf l X).obj.obj U ↦ s.down.val x) (one_mul b)
   rw [native_mul] at h
-  change (1 : (ringSheaf l X).obj.obj U).down.1 x * 1 = 1 at h
+  change (1 : (ringSheaf l X).obj.obj U).down.val x * 1 = 1 at h
   simpa only [mul_one, one_apply] using h
 
 private def rationalNativeInclusion (i : E →ₐ[ℚ_[l]] PadicAlgCl l) :
@@ -326,8 +326,8 @@ private theorem presentation_scalar {i : E →ₐ[ℚ_[l]] PadicAlgCl l}
   intro x
   change (D.rationalInclusion.hom.app U
     (D.integralInclusion.hom.app U
-      ((continuousIntegralScalarMap l X E L ι).hom.app U s))).down.1 x =
-    (C.rationalInclusion.hom.app U (C.integralInclusion.hom.app U s)).down.1 x
+      ((continuousIntegralScalarMap l X E L ι).hom.app U s))).down.val x =
+    (C.rationalInclusion.hom.app U (C.integralInclusion.hom.app U s)).down.val x
   erw [D.rationalInclusion_normalized, C.rationalInclusion_normalized]
   erw [D.integralInclusion_normalized U.unop, C.integralInclusion_normalized U.unop]
   change j (ι (integralCoefficientValue l E X U s x)) =
