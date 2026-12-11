@@ -167,19 +167,16 @@ theorem finite_cech_stage_data_is_colimit
     [∀ i : Iᵒᵖ, CompactSpace (D.obj i)] [∀ i : Iᵒᵖ, QuasiSeparatedSpace (D.obj i)]
     [∀ (i j : Iᵒᵖ) (f : i ⟶ j), IsAffineHom (D.map f)]
     (F : ∀ i : I, Sheaf (D.obj (op i)).smallEtaleTopology AddCommGrpCat.{u + 1})
-    (φ : ∀ {i j : I} (f : i ⟶ j),
-      (upperStar AddCommGrpCat.{u + 1} (D.map f.op)).obj (F i) ⟶ F j)
+    (φ : ∀ {i j : I} (f : i ⟶ j), (upperStar AddCommGrpCat.{u + 1} (D.map f.op)).obj (F i) ⟶ F j)
     (hidentity : ∀ i : I, φ (𝟙 i) =
       (eqToIso (congrArg (upperStar AddCommGrpCat.{u + 1}) (D.map_id (op i)))).hom.app
         (F i) ≫ (upperStarId AddCommGrpCat.{u + 1} (D.obj (op i))).hom.app (F i))
-    (hcomposition : ∀ (i j k : I) (f : i ⟶ j) (g : j ⟶ k),
-      φ (f ≫ g) =
+    (hcomposition : ∀ (i j k : I) (f : i ⟶ j) (g : j ⟶ k), φ (f ≫ g) =
         (upperStarComp AddCommGrpCat.{u + 1} (D.map g.op) (D.map f.op)
           (D.map (f ≫ g).op) (D.map_comp g.op f.op)).hom.app (F i) ≫
         (upperStar AddCommGrpCat.{u + 1} (D.map g.op)).map (φ f) ≫ φ g)
     (G : I ⥤ Sheaf c.pt.smallEtaleTopology AddCommGrpCat.{u + 1})
-    (eG : ∀ i : I, G.obj i ≅
-      (upperStar AddCommGrpCat.{u + 1} (c.π.app (op i))).obj (F i))
+    (eG : ∀ i : I, G.obj i ≅ (upperStar AddCommGrpCat.{u + 1} (c.π.app (op i))).obj (F i))
     (hG : ∀ (i j : I) (f : i ⟶ j), G.map f =
       (eG i).hom ≫
         (upperStarComp AddCommGrpCat.{u + 1} (c.π.app (op j)) (D.map f.op)
@@ -193,44 +190,34 @@ theorem finite_cech_stage_data_is_colimit
     (i₀ : I) (U₀ : (D.obj (op i₀)).Etale)
     (V₀ : K → (D.obj (op i₀)).Etale) (f₀ : ∀ k, V₀ k ⟶ U₀)
     (eU : (MorphismProperty.Over.pullback @Etale ⊤ (c.π.app (op i₀))).obj U₀ ≅ U)
-    (eV : ∀ k,
-      (MorphismProperty.Over.pullback @Etale ⊤ (c.π.app (op i₀))).obj (V₀ k) ≅ V k) :
+    (eV : ∀ k, (MorphismProperty.Over.pullback @Etale ⊤ (c.π.app (op i₀))).obj (V₀ k) ≅ V k) :
     let J := {j : I // i₀ ≤ j}
-    let B := fun j : J ↦
-      MorphismProperty.Over.pullback @Etale ⊤ (D.map (homOfLE j.property).op)
+    let B := fun j : J ↦ MorphismProperty.Over.pullback @Etale ⊤ (D.map (homOfLE j.property).op)
     let Blim := MorphismProperty.Over.pullback @Etale ⊤ (c.π.app (op i₀))
     let Uj := fun j : J ↦ (B j).obj U₀
     let Vj := fun (j : J) (k : K) ↦ (B j).obj (V₀ k)
     let fj := fun (j : J) (k : K) ↦ (B j).map (f₀ k)
-    let W₀ := fun (n : ℕ) (t : Fin (n + 1) → K) ↦
-      (∏ᶜ fun a ↦ Over.mk (f₀ (t a))).left
+    let W₀ := fun (n : ℕ) (t : Fin (n + 1) → K) ↦ (∏ᶜ fun a ↦ Over.mk (f₀ (t a))).left
     let pr₀ := fun (n : ℕ) (t : Fin (n + 1) → K) (a : Fin (n + 1)) ↦
       (Pi.π (fun a ↦ Over.mk (f₀ (t a))) a).left
     let Wj := fun (j : J) (n : ℕ) (t : Fin (n + 1) → K) ↦ (B j).obj (W₀ n t)
     let Wlim := fun (n : ℕ) (t : Fin (n + 1) → K) ↦ Blim.obj (W₀ n t)
-    let Nj := fun (j : J) (n : ℕ) (t : Fin (n + 1) → K) ↦
-      (∏ᶜ fun a ↦ Over.mk (fj j (t a))).left
-    let Nlim := fun (n : ℕ) (t : Fin (n + 1) → K) ↦
-      (∏ᶜ fun a ↦ Over.mk (f (t a))).left
-    let Pj := fun (j : J) (n : ℕ) ↦
-      fun t : Fin (n + 1) → K ↦ (F j.val).obj.obj (op (Nj j n t))
-    let Plim := fun (n : ℕ) ↦
-      fun t : Fin (n + 1) → K ↦ L.pt.obj.obj (op (Nlim n t))
+    let Nj := fun (j : J) (n : ℕ) (t : Fin (n + 1) → K) ↦ (∏ᶜ fun a ↦ Over.mk (fj j (t a))).left
+    let Nlim := fun (n : ℕ) (t : Fin (n + 1) → K) ↦ (∏ᶜ fun a ↦ Over.mk (f (t a))).left
+    let Pj := fun (j : J) (n : ℕ) ↦ fun t : Fin (n + 1) → K ↦ (F j.val).obj.obj (op (Nj j n t))
+    let Plim := fun (n : ℕ) ↦ fun t : Fin (n + 1) → K ↦ L.pt.obj.obj (op (Nlim n t))
     ∀ (A : J ⥤ CochainComplex AddCommGrpCat.{u + 1} ℕ)
-      (eA : ∀ j : J, A.obj j ≅
-        (cechComplexFunctor (fun k : K ↦ Over.mk (fj j k))).obj
+      (eA : ∀ j : J, A.obj j ≅ (cechComplexFunctor (fun k : K ↦ Over.mk (fj j k))).obj
           ((Over.forget (Uj j)).op ⋙ (F j.val).obj))
       (cA : Cocone A)
       (eK : cA.pt ≅ (cechComplexFunctor (fun k : K ↦ Over.mk (f k))).obj
         ((Over.forget U).op ⋙ L.pt.obj))
-      (eNj : ∀ (j : J) (n : ℕ) (t : Fin (n + 1) → K),
-        Wj j n t ≅ Nj j n t)
+      (eNj : ∀ (j : J) (n : ℕ) (t : Fin (n + 1) → K), Wj j n t ≅ Nj j n t)
       (eNlim : ∀ (n : ℕ) (t : Fin (n + 1) → K), Wlim n t ≅ Nlim n t)
       (γ : ∀ (j k : J) (a : j ⟶ k) (n : ℕ) (t : Fin (n + 1) → K),
         (MorphismProperty.Over.pullback @Etale ⊤
           (D.map (show j.val ⟶ k.val from a).op)).obj (Wj j n t) ≅ Wj k n t)
-      (δ : ∀ (j : J) (n : ℕ) (t : Fin (n + 1) → K),
-        (MorphismProperty.Over.pullback @Etale ⊤
+      (δ : ∀ (j : J) (n : ℕ) (t : Fin (n + 1) → K), (MorphismProperty.Over.pullback @Etale ⊤
           (c.π.app (op j.val))).obj (Wj j n t) ≅ Wlim n t),
       (CompactSpace U₀.left ∧ QuasiSeparatedSpace U₀.left) ∧
       (∀ k, CompactSpace (V₀ k).left ∧ QuasiSeparatedSpace (V₀ k).left) ∧
@@ -243,8 +230,7 @@ theorem finite_cech_stage_data_is_colimit
       (∀ (n : ℕ) (t : Fin (n + 1) → K) (a : Fin (n + 1)),
         (eNlim n t).hom ≫ (Pi.π (fun a ↦ Over.mk (f (t a))) a).left =
           Blim.map (pr₀ n t a) ≫ (eV (t a)).hom) ∧
-      (∀ (j k : J) (a : j ⟶ k) (n : ℕ) (t : Fin (n + 1) → K),
-        (γ j k a n t).hom.left ≫
+      (∀ (j k : J) (a : j ⟶ k) (n : ℕ) (t : Fin (n + 1) → K), (γ j k a n t).hom.left ≫
             pullback.fst (W₀ n t).hom (D.map (homOfLE k.property).op) =
           pullback.fst (Wj j n t).hom (D.map (show j.val ⟶ k.val from a).op) ≫
             pullback.fst (W₀ n t).hom (D.map (homOfLE j.property).op)) ∧
@@ -263,8 +249,7 @@ theorem finite_cech_stage_data_is_colimit
               (op ((MorphismProperty.Over.pullback @Etale ⊤
                 (D.map (show j.val ⟶ k.val from a).op)).obj (Wj j n t))) ≫
             (F k.val).obj.map (γ j k a n t).inv.op) ∧
-      (∀ (j : J) (n : ℕ) (t : Fin (n + 1) → K),
-        (eA j).inv.f n ≫ (cA.ι.app j).f n ≫ eK.hom.f n ≫
+      (∀ (j : J) (n : ℕ) (t : Fin (n + 1) → K), (eA j).inv.f n ≫ (cA.ι.app j).f n ≫ eK.hom.f n ≫
             Pi.π (Plim n) t ≫ L.pt.obj.map (eNlim n t).hom.op =
           Pi.π (Pj j n) t ≫ (F j.val).obj.map (eNj j n t).hom.op ≫
             ((upperStarLowerStarAdjunction AddCommGrpCat.{u + 1}
@@ -287,11 +272,9 @@ theorem finite_cech_stage_data_is_colimit
     intro j k
     obtain ⟨l, hj, hk⟩ := exists_ge_ge j.val k.val
     exact ⟨⟨l, j.property.trans hj⟩, hj, hk⟩⟩
-  let B := fun j : J ↦
-    MorphismProperty.Over.pullback @Etale ⊤ (D.map (homOfLE j.property).op)
+  let B := fun j : J ↦ MorphismProperty.Over.pullback @Etale ⊤ (D.map (homOfLE j.property).op)
   let Blim := MorphismProperty.Over.pullback @Etale ⊤ (c.π.app (op i₀))
-  let W₀ := fun (n : ℕ) (t : Fin (n + 1) → K) ↦
-    (∏ᶜ fun a ↦ Over.mk (f₀ (t a))).left
+  let W₀ := fun (n : ℕ) (t : Fin (n + 1) → K) ↦ (∏ᶜ fun a ↦ Over.mk (f₀ (t a))).left
   let Wj := fun (j : J) (n : ℕ) (t : Fin (n + 1) → K) ↦ (B j).obj (W₀ n t)
   let Wlim := fun (n : ℕ) (t : Fin (n + 1) → K) ↦ Blim.obj (W₀ n t)
   let : CompactSpace U₀.left := hU₀.1
@@ -300,14 +283,11 @@ theorem finite_cech_stage_data_is_colimit
       CompactSpace (W₀ n t).left ∧ QuasiSeparatedSpace (W₀ n t).left :=
     Scheme.compactSpace_and_quasiSeparatedSpace_piObj _ (fun a ↦ hV₀ (t a))
   refine ⟨HomologicalComplex.isColimitOfEval A cA (fun n ↦ ?_)⟩
-  let Nj := fun (j : J) (t : Fin (n + 1) → K) ↦
-    (∏ᶜ fun a ↦ Over.mk ((B j).map (f₀ (t a)))).left
-  let Nlim := fun t : Fin (n + 1) → K ↦
-    (∏ᶜ fun a ↦ Over.mk (f (t a))).left
+  let Nj := fun (j : J) (t : Fin (n + 1) → K) ↦ (∏ᶜ fun a ↦ Over.mk ((B j).map (f₀ (t a)))).left
+  let Nlim := fun t : Fin (n + 1) → K ↦ (∏ᶜ fun a ↦ Over.mk (f (t a))).left
   let Pj := fun j : J ↦ fun t : Fin (n + 1) → K ↦ (F j.val).obj.obj (op (Nj j t))
   let Plim := fun t : Fin (n + 1) → K ↦ L.pt.obj.obj (op (Nlim t))
-  let P := fun (j : J) (t : Fin (n + 1) → K) ↦
-    (F j.val).obj.obj (op (Wj j n t))
+  let P := fun (j : J) (t : Fin (n + 1) → K) ↦ (F j.val).obj.obj (op (Wj j n t))
   let Q := fun t : Fin (n + 1) → K ↦ L.pt.obj.obj (op (Wlim n t))
   let eD : ∀ j : J, (A.obj j).X n ≅ AddCommGrpCat.of (∀ t, P j t) := fun j ↦
     (HomologicalComplex.eval _ (ComplexShape.up ℕ) n).mapIso (eA j) ≪≫
@@ -347,20 +327,18 @@ theorem finite_cech_stage_data_is_colimit
       (fun j k a ↦ hγ j k a n t) (fun j ↦ hδ j n t)
   have eDp (j : J) (t : Fin (n + 1) → K) :
       (eD j).hom ≫ AddCommGrpCat.ofHom (Pi.evalAddMonoidHom _ t) =
-        (eA j).hom.f n ≫ Pi.π (Pj j) t ≫ (F j.val).obj.map (eNj j n t).hom.op := by
-    exact congrArg (fun z ↦ (eA j).hom.f n ≫ z)
+        (eA j).hom.f n ≫ Pi.π (Pj j) t ≫ (F j.val).obj.map (eNj j n t).hom.op :=
+    congrArg (fun z ↦ (eA j).hom.f n ≫ z)
       (productSectionsIso_hom_π (B := Pj j) (C := P j)
         (fun t ↦ (F j.val).obj.mapIso (eNj j n t).op) t)
   have eCp (t : Fin (n + 1) → K) :
       eC.hom ≫ AddCommGrpCat.ofHom (Pi.evalAddMonoidHom _ t) =
-        eK.hom.f n ≫ Pi.π Plim t ≫ L.pt.obj.map (eNlim n t).hom.op := by
-    exact congrArg (fun z ↦ eK.hom.f n ≫ z)
+        eK.hom.f n ≫ Pi.π Plim t ≫ L.pt.obj.map (eNlim n t).hom.op :=
+    congrArg (fun z ↦ eK.hom.f n ≫ z)
       (productSectionsIso_hom_π (B := Plim) (C := Q)
         (fun t ↦ L.pt.obj.mapIso (eNlim n t).op) t)
   have hcancel (j : J) : (eA j).hom.f n ≫ (eA j).inv.f n = 𝟙 _ := by
-    change ((eA j).hom ≫ (eA j).inv).f n = _
-    rw [Iso.hom_inv_id]
-    rfl
+    rw [← HomologicalComplex.comp_f, Iso.hom_inv_id, HomologicalComplex.id_f]
   have hρ {j k : J} (a : j ⟶ k) (t : Fin (n + 1) → K) :
       (A.map a).f n ≫ (eD k).hom ≫ AddCommGrpCat.ofHom (Pi.evalAddMonoidHom _ t) =
         (eD j).hom ≫ AddCommGrpCat.ofHom (Pi.evalAddMonoidHom _ t) ≫ ρ a t := by
@@ -373,17 +351,8 @@ theorem finite_cech_stage_data_is_colimit
         (eD j).hom ≫ AddCommGrpCat.ofHom (Pi.evalAddMonoidHom _ t) ≫ μ j t := by
     have hh := congrArg (fun z ↦ (eA j).hom.f n ≫ z) (hcA j n t)
     simp only [← Category.assoc, hcancel, Category.id_comp] at hh
-    change (((cA.ι.app j).f n ≫ eK.hom.f n) ≫ Pi.π Plim t ≫
-      L.pt.obj.map (eNlim n t).hom.op) =
-      (((eA j).hom.f n ≫ Pi.π (Pj j) t) ≫
-        (F j.val).obj.map (eNj j n t).hom.op) ≫ μ j t at hh
-    calc
-      (cA.ι.app j).f n ≫ eC.hom ≫ AddCommGrpCat.ofHom (Pi.evalAddMonoidHom _ t) =
-          (cA.ι.app j).f n ≫ eK.hom.f n ≫ Pi.π Plim t ≫
-            L.pt.obj.map (eNlim n t).hom.op := by rw [eCp t]
-      _ = (eD j).hom ≫ AddCommGrpCat.ofHom (Pi.evalAddMonoidHom _ t) ≫ μ j t := by
-        have hd := congrArg (fun z ↦ z ≫ μ j t) (eDp j t)
-        exact hh.trans hd.symm
+    rw [eCp t, reassoc_of% (eDp j t)]
+    simpa only [Category.assoc, μ] using hh
   exact Classical.choice (product_colimit_of_scalar
     (A ⋙ HomologicalComplex.eval _ (ComplexShape.up ℕ) n)
     ((HomologicalComplex.eval _ (ComplexShape.up ℕ) n).mapCocone cA)
