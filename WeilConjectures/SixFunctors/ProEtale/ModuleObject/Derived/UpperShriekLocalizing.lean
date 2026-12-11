@@ -111,6 +111,7 @@ abbrev LocalizingBoundedConstructible (X : Scheme.{u}) : Type _ :=
 instance hasCoproducts_derivedCategory (X : Scheme.{u}) :
     HasCoproducts.{u + 1} (DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
       (condensedRingObj Λ X))) := by
+  constructor
   intro J
   have : HasColimitsOfSize.{u + 1, u + 1}
       (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1}) (condensedRingObj Λ X)) :=
@@ -213,8 +214,8 @@ theorem exists_skeleton_boundedConstructible (X : Scheme.{u})
     DerivedCategory.essentiallySmall_bounded_inf _
   obtain ⟨Q, _, hQ, hle⟩ := ObjectProperty.EssentiallySmall.exists_small_le
     (boundedConstructible (condensedRingObj Λ X))
-  refine ⟨Shrink.{u + 1} (Subtype Q), fun i ↦ ((equivShrink _).symm i).1,
-    fun i ↦ hQ _ ((equivShrink _).symm i).2, fun K hK ↦ ?_⟩
+  refine ⟨Shrink.{u + 1} (Subtype Q), fun i ↦ ((equivShrink _).symm i).val,
+    fun i ↦ hQ _ ((equivShrink _).symm i).property, fun K hK ↦ ?_⟩
   obtain ⟨K', hK', ⟨e⟩⟩ := hle K hK
   exact ⟨equivShrink _ ⟨K', hK'⟩, ⟨by simpa using e.symm⟩⟩
 

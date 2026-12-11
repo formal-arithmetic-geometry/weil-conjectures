@@ -132,7 +132,7 @@ theorem integralIndConstructibleStability
     have ht := isColimitOfPreserves (DerivedCategory.homologyFunctor A n) hc
     exact hsum I (fun i ↦ (DerivedCategory.homologyFunctor A n).obj (K i))
       (Cofan.mk _ (fun i ↦ (DerivedCategory.homologyFunctor A n).map (c.inj i)))
-      ((isColimitMapCoconeCofanMkEquiv _ _ _).1 ht) (fun i ↦ hK i n)
+      ((isColimitMapCoconeCofanMkEquiv _ _ _).toFun ht) (fun i ↦ hK i n)
   refine ⟨fun K hK a ↦ DerivedCategory.homologyProperty_truncLE hK a,
     fun I K hK c hc ↦ hSsum I K c hc hK, ?_⟩
   have hSlocal : IsLocalizingSubcategory S := by

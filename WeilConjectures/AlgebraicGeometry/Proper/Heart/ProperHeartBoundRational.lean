@@ -730,6 +730,7 @@ theorem isZero_higherDirectImage_rational_of_isProper_of_isNoetherian
       exact ⟨0, inferInstance⟩) q hv
   let e := (Functor.singleFunctorCompLeftDerivedFunctorIso
     (Mod.extendScalars (coefficientMap (integralScalarMap ℓ E) X))).app N ≪≫
+      eqToIso (by rfl) ≪≫
       (DerivedCategory.singleFunctor _ 0).mapIso eN
   exact hl.of_iso ((DerivedCategory.homologyFunctor _ q).mapIso
     ((CondensedRing.lowerStar (Profinite.continuousMapRingObj E) p).rightDerivedFunctor.mapIso

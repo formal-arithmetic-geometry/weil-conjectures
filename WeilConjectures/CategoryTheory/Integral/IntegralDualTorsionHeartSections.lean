@@ -324,6 +324,8 @@ private noncomputable def evaluation_comparison
   let F := SheafOfModules.toSheaf R ⋙ A
   let F' := SheafOfModules.toSheaf R' ⋙ A'
   have : em.functor.Additive := Functor.additive_of_preserves_binary_products _
+  have : ea.functor.PreservesZeroMorphisms :=
+    Functor.preservesZeroMorphisms_of_preserves_terminal_object
   have : ea.functor.Additive := Functor.additive_of_preserves_binary_products _
   let ef : em.functor ⋙ F' ≅ F := Iso.refl _
   let eg : ea.functor ⋙ A' ≅ A := Iso.refl _

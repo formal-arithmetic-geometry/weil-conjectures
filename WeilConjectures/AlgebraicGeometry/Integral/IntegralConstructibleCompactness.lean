@@ -27,6 +27,7 @@ import WeilConjectures.CategoryTheory.GrothendieckDerivedCoproducts
 import WeilConjectures.CategoryTheory.GrothendieckAbelian.HasDerivedCategory
 import Mathlib.Algebra.Homology.HomologicalComplexLimits
 import Mathlib.CategoryTheory.Limits.Shapes.Products
+import Mathlib.CategoryTheory.Limits.FullSubcategory
 import WeilConjectures.CategoryTheory.DerivedModuleDirectSums
 import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.Basic
 import WeilConjectures.CategoryTheory.CompactObjectsThick
@@ -168,6 +169,13 @@ private theorem compact_reflects
     obtain ⟨x, hx⟩ := hb.2 (post (e (∐ A) f))
     exact ⟨x, (e (∐ A)).injective (post.injective hx)⟩
 
+private instance fullSubcategory_hasCoproducts_of_closed
+    {A : Type u} [Category.{v} A] [HasCoproducts.{v} A]
+    (P : ObjectProperty A)
+    [∀ I : Type v, P.IsClosedUnderColimitsOfShape (Discrete I)] :
+    HasCoproducts.{v} P.FullSubcategory :=
+  .mk fun I ↦ hasColimitsOfShape_of_closedUnderColimits (Discrete I) P
+
 private theorem compact_devissage_and_restrict
     {A : Type u} [Category.{v} A] [Abelian A] [HasDerivedCategory.{v} A]
     [HasCoproducts.{v} (DerivedCategory A)]
@@ -186,8 +194,6 @@ private theorem compact_devissage_and_restrict
     (hK : DerivedCategory.TStructure.t.bounded K.obj ∧
       ∀ n : ℤ, H ((DerivedCategory.homologyFunctor A n).obj K.obj)) :
     IsCompactObject.{v} K := by
-  let : HasCoproducts.{v} P.FullSubcategory := .mk fun I ↦ inferInstance
-  let : HasCoproducts.{v} L.FullSubcategory := .mk fun I ↦ inferInstance
   let R : ObjectProperty P.FullSubcategory := fun K ↦ IsCompactObject.{v} K
   let : R.IsTriangulated := (compactObjects_isThick (C := P.FullSubcategory)).1
   let : R.IsStableUnderRetracts := (compactObjects_isThick (C := P.FullSubcategory)).2
