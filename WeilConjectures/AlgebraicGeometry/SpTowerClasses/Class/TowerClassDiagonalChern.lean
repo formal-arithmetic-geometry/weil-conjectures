@@ -25,6 +25,8 @@ supported source is identified with `Δ_* O_E` compatibly with the units.
   supported unit followed by the Cartier boundary of the diagonal is the class of `O(Δ)`.
 * `AlgebraicGeometry.ProEtale.SpTowerClasses.unitArrow_comp_diagonalArrow`: the unit followed by
   the diagonal arrow is the first Chern class of `O(Δ)`, given the source normalization.
+* `AlgebraicGeometry.ProEtale.SpTowerClasses.Diagonal.ofSourceIso`: a diagonal construction from
+  a unit-compatible identification of the supported source with `Δ_* O_E`.
 
 ## Implementation details
 
@@ -99,6 +101,21 @@ theorem unitArrow_comp_diagonalArrow {b : SpTowerShriek.Base l E} {S : Scheme.{u
   rw [← supportedIntegralUnit_comp_diagonalBoundary]
   simp only [Functor.map_comp, Category.assoc]
   rfl
+
+/-- A diagonal construction from an identification of the supported source with `Δ_* O_E`
+compatible with the units; its Chern normalization is `unitArrow_comp_diagonalArrow`. -/
+def Diagonal.ofSourceIso {b : SpTowerShriek.Base l E} {S : Scheme.{u}}
+    (c : Chern l E (diagonalSurface S))
+    (g : SpTowerShriek.Geometry l E b (diagonalImmersion S))
+    (p : CoefficientPullback l E b (diagonalImmersion S) g)
+    (s : diagonalExtendedSource l E c ≅
+      (SpTowerShriek.push l E b g).obj (unit (ProjectiveLine S) (Arings l E (ProjectiveLine S))))
+    (hs : diagonalExtendedUnit l E c ≫ s.hom = unitArrow l E p) : Diagonal l E b S c where
+  geometry := g
+  coefficientPullback := p
+  sourceIso := s
+  source_normalization := hs
+  chern_normalization := unitArrow_comp_diagonalArrow l E c p s hs
 
 end AlgebraicGeometry.ProEtale.SpTowerClasses
 
