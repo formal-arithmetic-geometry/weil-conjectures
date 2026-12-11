@@ -178,7 +178,7 @@ preimage of `{r}` under the fibre dimension, which is locally constant on the op
 `AlgebraicGeometry.Scheme.Modules.isLocallyConstant_hFiber_restrict`. -/
 theorem isOpen_perfectLocusOfRank (hℱ : ℱ.IsFlatOver f) (i r : ℕ) :
     IsOpen (ℱ.perfectLocusOfRank f i r) := by
-  convert (isOpen_perfectLocus f ℱ hℱ i).isOpenMap_subtype_val _
+  convert (isOpen_perfectLocus f ℱ hℱ i).isOpenMap_subtypeVal _
     ((isLocallyConstant_hFiber_restrict f ℱ hℱ i).isOpen_fiber r)
   ext t
   simp only [mem_perfectLocusOfRank, Set.mem_image, Subtype.exists, exists_and_right,

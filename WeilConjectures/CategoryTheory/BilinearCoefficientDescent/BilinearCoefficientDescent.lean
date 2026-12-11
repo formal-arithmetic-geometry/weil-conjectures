@@ -173,7 +173,8 @@ private theorem rawHom_tmul (p : R) (U : C × C ⥤ D)
     rawHom p U hU X X' Y Y' (a ⊗ₜ[R] f) (b ⊗ₜ[R] g) =
       (a * b) ⊗ₜ[R] U.map (f, g) := by
   change rawHomLinear p U hU X X' Y Y' (a ⊗ₜ[R] f) (b ⊗ₜ[R] g) = _
-  simp only [rawHomLinear, TensorProduct.curry_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+  simp only [rawHomLinear, TensorProduct.curry_apply, LinearMap.comp_apply,
+    LinearEquiv.coe_toLinearMap,
     AlgebraTensorModule.distribBaseChange_symm_tmul, LinearMap.baseChange_tmul,
     TensorProduct.lift.tmul, integralHom_apply]
 

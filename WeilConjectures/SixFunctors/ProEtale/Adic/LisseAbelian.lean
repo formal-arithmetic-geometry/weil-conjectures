@@ -78,7 +78,7 @@ theorem isLocallyConstant_of_specializes {Y : Scheme.{u}} [IsLocallyNoetherian Y
     have : f a.val = f b.val := hf (h.map continuous_subtypeVal)
     exact not_congr (show f a.val = f y ↔ f b.val = f y by rw [this])
   have hSo : IsOpen S := isClosed_compl_iff.1 (NoetherianSpace.isClosed_of_specializes_iff hS)
-  refine ⟨Subtype.val '' S, V.isOpen.isOpenMap_subtype_val _ hSo,
+  refine ⟨Subtype.val '' S, V.isOpen.isOpenMap_subtypeVal _ hSo,
     ⟨⟨y, hyV⟩, (rfl : f y = f y), rfl⟩, ?_⟩
   rintro _ ⟨v, hv, rfl⟩
   exact hv

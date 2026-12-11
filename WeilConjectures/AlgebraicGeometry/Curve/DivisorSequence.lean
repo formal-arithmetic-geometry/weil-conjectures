@@ -164,7 +164,7 @@ lemma exists_opens_isolate {V X : Scheme.{u}} (g : V ⟶ X) [LocallyQuasiFinite 
       rcases hq with hq | hq
       · exact this.1 hq
       · exact hq this.2
-  let W : V.Opens := ⟨Subtype.val '' W₀, U₀.is_open'.isOpenMap_subtype_val W₀ hW₀⟩
+  let W : V.Opens := ⟨Subtype.val '' W₀, U₀.is_open'.isOpenMap_subtypeVal W₀ hW₀⟩
   have hWU₀ : W ≤ U₀ := by
     rintro _ ⟨q, -, rfl⟩
     exact q.property

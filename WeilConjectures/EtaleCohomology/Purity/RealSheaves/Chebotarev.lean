@@ -433,7 +433,7 @@ lemma isOpen_setOf_mem_geometric_toFundamentalGroup_mem
     IsOpen {g : W.carrier | g ∈ W.geometric ∧ W.toFundamentalGroup g ∈ N'} := by
   have h₁ : IsOpen ((fun g : W.geometric ↦ (W.weilGroupEquiv g).1.1) ⁻¹' N') :=
     hN'.preimage W.isEmbedding_ker.continuous
-  convert W.isOpen_ker.isOpenMap_subtype_val _ h₁ using 1
+  convert W.isOpen_ker.isOpenMap_subtypeVal _ h₁ using 1
   ext g
   simp only [Set.mem_ofPred_eq, Set.mem_image, Set.mem_preimage, Subtype.exists]
   exact ⟨fun h ↦ ⟨g, h.1, h.2, rfl⟩, by rintro ⟨g, hg, h, rfl⟩; exact ⟨hg, h⟩⟩
