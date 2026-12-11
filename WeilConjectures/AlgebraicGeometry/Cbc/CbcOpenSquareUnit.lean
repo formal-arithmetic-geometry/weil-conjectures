@@ -127,10 +127,10 @@ theorem cbcCompletedOpenSquare_existsUnique {U' U X' X : Scheme.{u}} {a : U' ⟶
     (fun M ↦ (d.completedPull_reflection a).1 _)
     (fun M N hN ↦ d.pull_map_ordinaryToCompleted_bijective j' h M N hN)
     (fun M N hN ↦ by
-      convert (iso_precomp_bijective ((cbcSquarePull d a j' j h w).app M) N).comp
-        ((d.completedPull_reflection a).2 _ N hN) using 1
-      funext b
-      simp only [Function.comp_apply, Iso.app_hom, Category.assoc])
+      simpa only [Functor.comp_obj, Function.Bijective, Function.Injective,
+        Function.Surjective, Function.comp_apply, Iso.app_hom, Category.assoc] using
+        (iso_precomp_bijective ((cbcSquarePull d a j' j h w).app M) N).comp
+          ((d.completedPull_reflection a).2 _ N hN))
   · simp only [Functor.comp_map, ← Functor.map_comp]
     exact congrArg (d.pull j').map (ordinaryToCompleted_naturality d h f)
   · have hn := (cbcSquarePull d a j' j h w).hom.naturality f
