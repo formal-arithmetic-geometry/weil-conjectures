@@ -17,6 +17,7 @@ public import WeilConjectures.CategoryTheory.Adjunction.LeftAdjointCounitTransfe
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineTraceCounitLevels
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineCounitRescale
 public import WeilConjectures.AlgebraicGeometry.DiagonalTrace.Finite.Trace.DiagonalTraceTraceFactorization
+public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineTraceReference
 import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Class.TowerClassTwistingExistence
 import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Normalized.NormalizedChernFiniteBoundary
 import WeilConjectures.Mathlib.AlgebraicGeometry.Noetherian
@@ -87,15 +88,13 @@ counit `L_n K_n ⟶ K` compares it with level `n` of the tower map at any `K`
 that level `n` of the tower map at every `L_n M` is a representing pair
 (`bijective_projectiveLineTraceCounit`).
 
-Still open (`sorry`):
-* `bijective_projectiveLineTraceCounit`, the nondegeneracy of the trace at level `n`. Level `n`
-  of the trace counit is `Rq_*(a) ≫ π⁻¹ ≫ (t_n ⊗ 1) ≫ β` with `a`, `β` isomorphisms
-  (`exists_levelFormula_projectiveLineTraceCounit`), and every level trace is `t_n` followed by
-  an endomorphism of the unit (`exists_levelTrace_eq_comp`), so it suffices to have one level
-  trace whose counit is a representing pair (`bijective_projectiveLineTraceCounit_of_reference`).
-  Such a reference has to be transported from an étale adjunction with an explicit trace counit
-  (`Etale.exists_projectiveLineAdjunction`), comparing the étale projection map with the level
-  one along `ν^*` and `SpTowerProjection.levelTensorCompatible`; this transport is missing.
+The nondegeneracy of the trace at level `n` (`bijective_projectiveLineTraceCounit`): level `n`
+of the trace counit is `Rq_*(a) ≫ π⁻¹ ≫ (t_n ⊗ 1) ≫ β` with `a`, `β` isomorphisms
+(`exists_levelFormula_projectiveLineTraceCounit`), and every level trace is `t_n` followed by an
+endomorphism of the unit (`exists_levelTrace_eq_comp`), so it suffices to have one level trace
+whose counit is a representing pair (`bijective_projectiveLineTraceCounit_of_reference`). Such a
+reference is the étale trace of the projective line transported to level `n`
+(`exists_levelTrace_bijective_projectiveLine`).
 -/
 
 @[expose] public noncomputable section
@@ -500,8 +499,8 @@ theorem bijective_projectiveLineTraceCounit (k : Type u) [Field k] [NeZero (l : 
     (b : SpTowerShriek.Base l E) (o : SpTowerShriek.Operations l E b) (q : Coordinates l E b)
     [S.Over (Spec (.of k))] [IsSeparated (S ↘ Spec (.of k))]
     [LocallyOfFiniteType (S ↘ Spec (.of k))] [QuasiCompact (S ↘ Spec (.of k))]
-    (c : Chern l E ℙ(Option (ULift.{u} (Fin 1)); S)) (hc : c.Normalized l E)
-    (t : Twisting l E c) (cS : Chern l E S) (hcS : cS.Normalized l E) (tS : Twisting l E cS)
+    (c : Chern l E ℙ(Option (ULift.{u} (Fin 1)); S))
+    (t : Twisting l E c) (cS : Chern l E S) (tS : Twisting l E cS)
     (p : DiagonalTrace.Model l E b S ℙ(Option (ULift.{u} (Fin 1)); S)
       (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S) cS c tS t)
     (hp : p.geometry = o.geometry (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)) [IsIso (p.bq l E)]
@@ -528,11 +527,14 @@ theorem bijective_projectiveLineTraceCounit (k : Type u) [Field k] [NeZero (l : 
             (isIso_projectiveLineProjection l E S k b o q c)).app
             ⟨_, levelwiseConstructibleTowers_of_constructible l E b q
               (spConstructibleTorTowers_levelExtension_obj l E (q.abelian S) k n M hM)⟩) := by
-  refine bijective_projectiveLineTraceCounit_of_reference l E S k b o q c t cS tS p hp ψ lu n M hM
-    ?_ N hN
-  -- Missing: a reference level trace whose counit is a representing pair, transported from the
-  -- étale trace adjunction `Etale.exists_projectiveLineAdjunction`.
-  sorry
+  have hK := levelwiseConstructibleTowers_of_constructible l E b q
+    (spConstructibleTorTowers_levelExtension_obj l E (q.abelian S) k n M hM)
+  exact bijective_projectiveLineTraceCounit_of_reference l E S k b o q c t cS tS p hp ψ lu n M hM
+    (exists_levelTrace_bijective_projectiveLine l E S b o
+      (isUnit_natCast_of_hom l k (S ↘ Spec (.of k)))
+      (isUnit_natCast_of_hom l k (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S ≫ S ↘ Spec (.of k))) c n _
+      (spFiniteConstructibleTor_of_iso _ ((levelComparison l E b q S n).app _).symm (hK n)))
+    N hN
 
 /-- The trace counit `ε : Rq_{*,•} (G K) ⟶ K` of the projective line relative to given level `n`
 adjunctions `adj n`, from a tower map `ε` on levelwise constructible towers whose level `n` at
@@ -639,7 +641,7 @@ theorem exists_traceCounit_levelAutomorphism_projectiveLine (k : Type u) [Field 
     (o.geometry (ℙ(Option (ULift.{u} (Fin 1)); S) ↘ S)) m hm hS cS c hcS hc tS t
   have := DiagonalTrace.isIso_bq l E p (finiteChernNormalization_of_normalized l E c hc) hS
   exact exists_traceCounit_levelAutomorphism_projectiveLine_of_bijective l E S k b o q hP c t adj
-    ⟨_, bijective_projectiveLineTraceCounit l E S k b o q c hc t cS hcS tS p hp
+    ⟨_, bijective_projectiveLineTraceCounit l E S k b o q c t cS tS p hp
       (twistShiftIsoTensor l E b c t) (tensorUnitIso l E b S)⟩
 
 /-- The trace counit `ε : Rq_{*,•} (G K) ⟶ K` of the projective line on levelwise constructible

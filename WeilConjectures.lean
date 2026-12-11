@@ -2378,6 +2378,7 @@ public import WeilConjectures.AlgebraicGeometry.CartierDerivedRealization
 public import WeilConjectures.AlgebraicGeometry.CartierEquality
 public import WeilConjectures.AlgebraicGeometry.CartierExtSquareConjugation
 public import WeilConjectures.AlgebraicGeometry.CartierPoleBoundary
+public import WeilConjectures.AlgebraicGeometry.CartierPoleBoundaryPicard
 public import WeilConjectures.AlgebraicGeometry.CartierReductionData
 public import WeilConjectures.AlgebraicGeometry.Cbc.CbcCompactSupportCoefficientFamilyExistence
 public import WeilConjectures.AlgebraicGeometry.Cbc.CbcIntegralNormalizedCoefficientSquare
@@ -12979,6 +12980,7 @@ public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLin
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineLevels
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineTraceCounit
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineTraceCounitLevels
+public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineTraceReference
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityReductionHomologyIntervals
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityReductionLevelConstructible
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityReductionTorAmplitude
@@ -13169,6 +13171,7 @@ public import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Class.TowerClassA
 public import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Class.TowerClassChern
 public import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Class.TowerClassCoefficients
 public import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Class.TowerClassDiagonal
+public import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Class.TowerClassDiagonalChern
 public import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Class.TowerClassFinite
 public import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Class.TowerClassFiniteDiagonal
 public import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Class.TowerClassFiniteLineComparisons
@@ -13768,6 +13771,7 @@ public import WeilConjectures.AlgebraicGeometry.SupportedDerivedRestrictionZero
 public import WeilConjectures.AlgebraicGeometry.SupportedDerivedUnitForget
 public import WeilConjectures.AlgebraicGeometry.SupportedDetectorOpenLift
 public import WeilConjectures.AlgebraicGeometry.SupportedDetectorOpenLiftCore
+public import WeilConjectures.AlgebraicGeometry.SupportedDivisorTorsorClass
 public import WeilConjectures.AlgebraicGeometry.SupportedEtaleTensorOrigin.SupportedEtaleTensorOrigin
 public import WeilConjectures.AlgebraicGeometry.SupportedExteriorProductExistence
 public import WeilConjectures.AlgebraicGeometry.SupportedExteriorProductForgetSupport
@@ -14519,6 +14523,7 @@ public import WeilConjectures.CategoryTheory.Adjunction.ProjectionMapMateReflect
 public import WeilConjectures.CategoryTheory.Adjunction.ProjectionMapMonoidal
 public import WeilConjectures.CategoryTheory.Adjunction.ProjectionMapReflect
 public import WeilConjectures.CategoryTheory.Adjunction.ProjectionMapShift
+public import WeilConjectures.CategoryTheory.Adjunction.ProjectionMapTraceTransport
 public import WeilConjectures.CategoryTheory.Adjunction.ProjectionMapUnit
 public import WeilConjectures.CategoryTheory.Adjunction.ProjectionMorphismComp
 public import WeilConjectures.CategoryTheory.Adjunction.ProjectionMorphismDualizable
@@ -21828,6 +21833,7 @@ public import WeilConjectures.SixFunctors.Etale.Derived.SmoothDuality.Projective
 public import WeilConjectures.SixFunctors.Etale.Derived.SmoothDuality.ProjectiveLineKernelAdjunction
 public import WeilConjectures.SixFunctors.Etale.Derived.SmoothDuality.ProjectiveLineKernelAssembly
 public import WeilConjectures.SixFunctors.Etale.Derived.SmoothDuality.ProjectiveLineKernelBraiding
+public import WeilConjectures.SixFunctors.Etale.Derived.SmoothDuality.ProjectiveLineTraceRepresenting
 public import WeilConjectures.SixFunctors.Etale.Derived.SmoothDuality.SmoothBaseChange
 public import WeilConjectures.SixFunctors.Etale.Derived.SmoothDuality.SmoothChart
 public import WeilConjectures.SixFunctors.Etale.Derived.SmoothDuality.TensorMapBaseChange
@@ -23170,6 +23176,7 @@ public import WeilConjectures.SixFunctors.ProEtale.Adic.TwistedLatticeTowerExact
 public import WeilConjectures.SixFunctors.ProEtale.Adic.TwistedLatticeTowerSheaf
 public import WeilConjectures.SixFunctors.ProEtale.Adic.TwistedLatticeTransition
 public import WeilConjectures.SixFunctors.ProEtale.Adic.TwistedSection
+public import WeilConjectures.SixFunctors.ProEtale.Adic.UniformizerKoszulResolution
 public import WeilConjectures.SixFunctors.ProEtale.Adic.UnitMatrix
 public import WeilConjectures.SixFunctors.ProEtale.Adic.UnitSection
 public import WeilConjectures.SixFunctors.ProEtale.Adic.UniversalCoverTowerLimit
@@ -23214,6 +23221,7 @@ public import WeilConjectures.SixFunctors.ProEtale.Comparison.CohomologicalDimen
 public import WeilConjectures.SixFunctors.ProEtale.Comparison.CohomologyLimit
 public import WeilConjectures.SixFunctors.ProEtale.Comparison.ConstantSheaf
 public import WeilConjectures.SixFunctors.ProEtale.Comparison.Continuity
+public import WeilConjectures.SixFunctors.ProEtale.Comparison.ContinuousEtaleCohomology
 public import WeilConjectures.SixFunctors.ProEtale.Comparison.Counterexample
 public import WeilConjectures.SixFunctors.ProEtale.Comparison.Defs
 public import WeilConjectures.SixFunctors.ProEtale.Comparison.Flat
@@ -24578,6 +24586,7 @@ public import WeilConjectures.SixFunctors.ProEtale.RingSheaf.Limits
 public import WeilConjectures.SixFunctors.ProEtale.RingSheaf.OpenBaseChange
 public import WeilConjectures.SixFunctors.ProEtale.RingSheaf.OpenClosed
 public import WeilConjectures.SixFunctors.ProEtale.RingSheaf.ProjectionFormula
+public import WeilConjectures.SixFunctors.ProEtale.RingSheaf.SheafOfModulesDerivedFunctors
 public import WeilConjectures.SixFunctors.ProEtale.RingSheaf.UnboundedDerivedFunctors
 public import WeilConjectures.SixFunctors.ProEtale.RingSheaf.UpperStarSquare
 public import WeilConjectures.SixFunctors.ProEtale.ScalarExtension
