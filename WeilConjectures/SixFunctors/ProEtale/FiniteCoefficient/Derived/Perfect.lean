@@ -273,7 +273,7 @@ theorem boundedConstructible_single_of_retract
   obtain ⟨Q, _, ⟨eP⟩⟩ := exists_isConstructibleSheaf_iso_comparisonUpperStar_obj_of_retract hP
   exact ⟨_, Etale.DerivedCategory.boundedConstructible_singleFunctor_obj _ 0,
     ⟨((ν^*(X)[ModuleCat.{u + 1} Λ]).mapDerivedCategorySingleFunctor 0).app _ ≪≫
-      (_root_.DerivedCategory.singleFunctor _ 0).mapIso eP⟩⟩
+      (_root_.DerivedCategory.singleFunctor.{u + 1} _ 0).mapIso eP⟩⟩
 
 omit [Finite Λ] in
 /-- A finite projective `Λ_X`-module `P`, that is, a direct summand of a finite free module
@@ -333,7 +333,8 @@ theorem constructibleFiniteTor_Q_obj_of_retract
     have : IsConstructibleSheaf ((HomologicalComplex.homologyFunctor _ _ n).obj P') := hH n
     exact IsConstructibleSheaf.of_iso
       ((_root_.DerivedCategory.homologyFunctorFactors _ n).app P').symm
-  exact ⟨_, hb, ⟨N.mapDerivedCategoryFactors.app P' ≪≫ _root_.DerivedCategory.Q.mapIso eP⟩⟩
+  exact ⟨_, hb, ⟨N.mapDerivedCategoryFactors.app P' ≪≫
+    _root_.DerivedCategory.Q.{u + 1}.mapIso eP⟩⟩
 
 end DerivedCategory
 
@@ -394,7 +395,7 @@ theorem boundedConstructible_of_homology
   refine _root_.DerivedCategory.prop_of_bounded _ P (fun G ⟨F, hF, ⟨e⟩⟩ ↦ ?_) K hK hH
   exact ⟨_, Etale.DerivedCategory.boundedConstructible_singleFunctor_obj _ 0,
     ⟨((ν^*(X)[ModuleCat.{u + 1} Λ]).mapDerivedCategorySingleFunctor 0).app _ ≪≫
-      (_root_.DerivedCategory.singleFunctor _ 0).mapIso e⟩⟩
+      (_root_.DerivedCategory.singleFunctor.{u + 1} _ 0).mapIso e⟩⟩
 
 end Triangulated
 

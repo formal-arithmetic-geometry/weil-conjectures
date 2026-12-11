@@ -126,7 +126,7 @@ noncomputable def integralPointSectionsUnitIso :
     (integralPointSections I k).obj (unitIntegral I k) ≅
       (DerivedCategory.singleFunctor (ModuleCat.{u + 1} Λ) 0).obj (ModuleCat.of Λ Λ) :=
   ((pointSections Λ k).mapDerivedCategorySingleFunctor 0).app (unitSheaf Λ k) ≪≫
-    (DerivedCategory.singleFunctor _ 0).mapIso
+    (DerivedCategory.singleFunctor.{u + 1} _ 0).mapIso
       ((constantSheafEquivalenceOfIsSepClosed Λ (k := k)).unitIso.app (ModuleCat.of Λ Λ)).symm
 
 /-- Every object of the rational stage lies in every triangulated subcategory, closed under

@@ -265,3 +265,13 @@ Earlier mistakes on this branch to watch for
   private lemma over abstract functors (see WeilSheaf/SmoothPurityScalarWeilLaw.lean). Locate the
   costly declaration with `set_option debug.skipKernelTC true in` on all others (diagnosis only);
   measure with a peak-RSS sampler.
+- "failed to synthesize HasCoproducts (DerivedCategory (Sheaf …))": `have` the sheaf HasCoproducts via
+  `Sheaf.instHasColimitsOfShape`, then `have : HasCoproducts.{u + 1} (DerivedCategoryModule Λ X) :=
+  derived_hasCoproducts` (may need `public import WeilConjectures.CategoryTheory.GrothendieckDerivedCoproducts`).
+- Universe pinning also works for `DerivedCategory.Q.{u + 1}.mapIso` and `quotientCompQhIso.{u + 1}`.
+- `adj.leftAdjoint_preservesColimits.1` -> `adj.leftAdjoint_preservesColimits |>.preservesColimitsOfShape`.
+- `irreducible_def` -> `@[no_expose, irreducible] def` can make the KERNEL time out on later uses
+  (the kernel ignores `@[irreducible]`; `@[no_expose]` does nothing in a non-`module` file). Seen in
+  SixFunctors/ProEtale/Adic/LisseMonodromyCover.lean and
+  AlgebraicGeometry/CompactSupportCompositeTransposeDomains.lean (package W2): needs an opaque wrapper
+  or reworked proofs.
