@@ -39,6 +39,58 @@ namespace AlgebraicGeometry.IsConnectedCurve
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {C : Scheme.{u}}
 
+open Classical in
+/-- Divisors on `X` split into a part extended from the open `U` and a part supported off `U`. -/
+private theorem exists_divisor_extension_boundary {U X : Scheme.{u}} (i : U ⟶ X)
+    [IsOpenImmersion i] [JacobsonSpace X]
+    [Finite {P : closedPoints X // P.val ∉ Set.range i}] :
+    ∃ (divS : ({P : closedPoints X // P.val ∉ Set.range i} → ℤ) →+ X.Divisor)
+      (ext : U.Divisor →+ X.Divisor),
+      (∀ v Q, divS v Q = if h : Q.val ∈ Set.range i then 0 else v ⟨Q, h⟩) ∧
+      (∀ E, Scheme.Divisor.comap i (ext E) = E) ∧
+      (∀ E, E = ext (Scheme.Divisor.comap i E) + divS fun P ↦ E P.val) ∧
+      ∀ v, Scheme.Divisor.comap i (divS v) = 0 := by
+  set S := {P : closedPoints X // P.val ∉ Set.range i}
+  let divS : (S → ℤ) →+ X.Divisor :=
+    (Finsupp.mapDomain.addMonoidHom Subtype.val).comp
+      (Finsupp.linearEquivFunOnFinite ℤ ℤ S).symm.toAddMonoidHom
+  have hdivS (v : S → ℤ) (Q : closedPoints X) :
+      divS v Q = if h : Q.val ∈ Set.range i then 0 else v ⟨Q, h⟩ := by
+    split_ifs with h
+    · refine Finsupp.mapDomain_of_notMem_range _ _ fun ⟨P, hP⟩ ↦ ?_
+      exact P.property (hP ▸ h)
+    · change Finsupp.mapDomain Subtype.val _ (Subtype.val (⟨Q, h⟩ : S)) = _
+      rw [Finsupp.mapDomain_apply_of_injective Subtype.val_injective]
+      rfl
+  let ext : U.Divisor →+ X.Divisor := Finsupp.mapDomain.addMonoidHom i.closedPointsMap
+  have hext (E : U.Divisor) : Scheme.Divisor.comap i (ext E) = E := by
+    ext P
+    rw [Scheme.Divisor.comap_apply]
+    exact Finsupp.mapDomain_apply_of_injective i.closedPointsMap_injective E P
+  have hsplit (E : X.Divisor) :
+      E = ext (Scheme.Divisor.comap i E) + divS fun P ↦ E P.val := by
+    ext Q
+    rw [Finsupp.add_apply, hdivS]
+    split_ifs with h
+    · obtain ⟨y, hy⟩ := h
+      have hy' : y ∈ i ⁻¹' closedPoints X := by rw [Set.mem_preimage, hy]; exact Q.property
+      rw [i.isOpenEmbedding.preimage_closedPoints] at hy'
+      have hQ : i.closedPointsMap ⟨y, hy'⟩ = Q := Subtype.ext hy
+      rw [add_zero, ← hQ]
+      change _ = Finsupp.mapDomain _ _ _
+      rw [Finsupp.mapDomain_apply_of_injective i.closedPointsMap_injective,
+        Scheme.Divisor.comap_apply]
+    · suffices hz : ext (Scheme.Divisor.comap i E) Q = 0 by rw [hz, zero_add]
+      refine Finsupp.mapDomain_of_notMem_range _ _ fun ⟨P, hP⟩ ↦ h ⟨P.val, congrArg Subtype.val hP⟩
+  have hcomap_divS (v : S → ℤ) : Scheme.Divisor.comap i (divS v) = 0 := by
+    rw [Scheme.Divisor.comap_eq_zero_iff]
+    intro P hP
+    rw [hdivS] at hP
+    split_ifs at hP with h
+    · exact absurd rfl hP
+    · exact h
+  exact ⟨divS, ext, hdivS, hext, hsplit, hcomap_divS⟩
+
 /-- **Units and `Pic` of an affine curve.** Let `C` be a smooth affine connected curve over an
 algebraically closed field `k`, and `C ⊆ C̄` a smooth proper connected compactification with
 boundary `S` (as a set of closed points). Then there are homomorphisms
@@ -114,44 +166,8 @@ theorem exists_units_pic_presentation (f : C ⟶ Spec (.of k)) [IsConnectedCurve
     have := hfin.to_subtype
     exact Finite.of_injective (fun P : S ↦ (⟨P.val.val, fun h ↦ P.property ((hV _).1 h)⟩ :
       ((V : Set c.Z)ᶜ : Set c.Z))) fun P Q h ↦ Subtype.ext (Subtype.ext (by simpa using h))
-  let divS : (S → ℤ) →+ c.Z.Divisor :=
-    (Finsupp.mapDomain.addMonoidHom Subtype.val).comp
-      (Finsupp.linearEquivFunOnFinite ℤ ℤ S).symm.toAddMonoidHom
-  have hdivS (v : S → ℤ) (Q : closedPoints c.Z) :
-      divS v Q = if h : Q.val ∈ Set.range c.i then 0 else v ⟨Q, h⟩ := by
-    split_ifs with h
-    · refine Finsupp.mapDomain_of_notMem_range _ _ fun ⟨P, hP⟩ ↦ ?_
-      exact P.property (hP ▸ h)
-    · change Finsupp.mapDomain Subtype.val _ (Subtype.val (⟨Q, h⟩ : S)) = _
-      rw [Finsupp.mapDomain_apply_of_injective Subtype.val_injective]
-      rfl
-  let ext : C.Divisor →+ c.Z.Divisor := Finsupp.mapDomain.addMonoidHom c.i.closedPointsMap
-  have hext (E : C.Divisor) : Scheme.Divisor.comap c.i (ext E) = E := by
-    ext P
-    rw [Scheme.Divisor.comap_apply]
-    exact Finsupp.mapDomain_apply_of_injective c.i.closedPointsMap_injective E P
-  have hsplit (E : c.Z.Divisor) :
-      E = ext (Scheme.Divisor.comap c.i E) + divS fun P ↦ E P.val := by
-    ext Q
-    rw [Finsupp.add_apply, hdivS]
-    split_ifs with h
-    · obtain ⟨y, hy⟩ := h
-      have hy' : y ∈ c.i ⁻¹' closedPoints c.Z := by rw [Set.mem_preimage, hy]; exact Q.property
-      rw [c.i.isOpenEmbedding.preimage_closedPoints] at hy'
-      have hQ : c.i.closedPointsMap ⟨y, hy'⟩ = Q := Subtype.ext hy
-      rw [add_zero, ← hQ]
-      change _ = Finsupp.mapDomain _ _ _
-      rw [Finsupp.mapDomain_apply_of_injective c.i.closedPointsMap_injective,
-        Scheme.Divisor.comap_apply]
-    · suffices hz : ext (Scheme.Divisor.comap c.i E) Q = 0 by rw [hz, zero_add]
-      refine Finsupp.mapDomain_of_notMem_range _ _ fun ⟨P, hP⟩ ↦ h ⟨P.val, congrArg Subtype.val hP⟩
-  have hcomap_divS (v : S → ℤ) : Scheme.Divisor.comap c.i (divS v) = 0 := by
-    rw [Scheme.Divisor.comap_eq_zero_iff]
-    intro P hP
-    rw [hdivS] at hP
-    split_ifs at hP with h
-    · exact absurd rfl hP
-    · exact h
+  obtain ⟨divS, ext, hdivS, hext, hsplit, hcomap_divS⟩ :=
+    exists_divisor_extension_boundary c.i
   -- the class map `a : ℤ^S ⟶ Pic(C̄)`
   obtain ⟨eX, heX⟩ := Scheme.exists_divisorClassGroup_addEquiv_pic (k := k) (C := c.Z)
   obtain ⟨eC, heC⟩ := Scheme.exists_divisorClassGroup_addEquiv_pic (k := k) (C := C)
@@ -181,7 +197,7 @@ theorem exists_units_pic_presentation (f : C ⟶ Spec (.of k)) [IsConnectedCurve
         by_contra hne
         have hcl := Scheme.isClosed_of_ord_ne_zero k hne
         have := congrArg (fun E : c.Z.Divisor ↦ E ⟨y, hcl⟩) hh
-        simp only [Scheme.div_apply, hdivS, dite_eq_left ((hV y).1 hy)] at this
+        rw [Scheme.div_apply, hdivS, dite_eq_left ((hV y).1 hy)] at this
         exact hne this
       obtain ⟨s, hs, hsh⟩ := Scheme.exists_isUnit_germToFunctionField_eq_of_ord_eq_zero c.g
         h.toMul.ne_zero hord
@@ -194,7 +210,7 @@ theorem exists_units_pic_presentation (f : C ⟶ Spec (.of k)) [IsConnectedCurve
       refine ⟨.ofMul u, funext fun P ↦ ?_⟩
       rw [hD, toMul_ofMul, hu]
       have := congrArg (fun E : c.Z.Divisor ↦ E P.val) hh
-      simp only [Scheme.div_apply, hdivS, dite_eq_right P.property] at this
+      rw [Scheme.div_apply, hdivS, dite_eq_right P.property] at this
       exact this
   · -- the kernel of `D` consists of constants, which are `n`-th powers
     intro u hu
