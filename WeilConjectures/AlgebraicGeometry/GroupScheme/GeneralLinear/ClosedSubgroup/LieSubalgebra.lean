@@ -385,7 +385,7 @@ theorem forall_zeroLocus_iff_forall_lieSubalgebra [IsAlgClosed k] [CharZero k] [
         evalAlgHom_eq_zero_sup_span_iff.2 ⟨hX, (hP _ _ hX).2 (h X hX)⟩
     have hJ := eq_of_le_of_lieSubalgebra_eq hle heq
     intro g
-    refine (hP k g g.2).1 fun e he ↦ g.2 e ?_
+    refine (hP k g g.property).1 fun e he ↦ g.property e ?_
     have : e ∈ I ⊔ Ideal.span E := Ideal.mem_sup_right (Ideal.subset_span he)
     rwa [hJ] at this
 
@@ -411,7 +411,7 @@ theorem forall_mem_zeroLocus_iff_forall_mem_lieSubalgebra [IsAlgClosed k] [CharZ
     (fun R _ _ g hg ↦ by
       rw [Subgroup.coe_inv, Matrix.coe_units_inv]
       exact Matrix.inv_mem_of_mem_subalgebra _ (g : GL n R).isUnit hg)
-  exact ⟨fun h X hX ↦ key.1 (fun g ↦ h g g.2) X hX, fun h g hg ↦ key.2 h ⟨g, hg⟩⟩
+  exact ⟨fun h X hX ↦ key.1 (fun g ↦ h g g.property) X hX, fun h g hg ↦ key.2 h ⟨g, hg⟩⟩
 
 /-! #### Stable subspaces -/
 
@@ -440,9 +440,9 @@ theorem forall_mulVec_mem_iff_one_sub_mul_mul_eq_zero {U : Submodule k (n → k)
     (∀ u ∈ U, M *ᵥ u ∈ U) ↔ (1 - P) * M * P = 0 := by
   constructor
   · intro h
-    refine Matrix.toLin'.injective (LinearMap.ext fun v ↦ ?_)
-    rw [Matrix.mulVecLin_apply, map_zero, LinearMap.zero_apply, ← Matrix.mulVec_mulVec,
-      ← Matrix.mulVec_mulVec, Matrix.sub_mulVec, Matrix.one_mulVec,
+    refine Matrix.mulVecLin_injective (LinearMap.ext fun v ↦ ?_)
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.zero_mulVec,
+      ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.sub_mulVec, Matrix.one_mulVec,
       hP.2 _ (h _ (hP.1 v)), sub_self]
   · intro h u hu
     have := congrArg (· *ᵥ u) h

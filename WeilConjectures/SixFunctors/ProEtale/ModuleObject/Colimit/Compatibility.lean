@@ -396,7 +396,7 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField �
 private lemma coord_continuous_on_field {I : Type*} (b : Module.Basis I E (PadicAlgCl ℓ))
     (i : I) (F : PadicAlgCl.FiniteIntermediateField ℓ) :
     Continuous (fun x : F ↦ b.coord i (x : PadicAlgCl ℓ)) := by
-  let l := ((b.coord i).restrictScalars ℚ_[ℓ]).comp F.1.val.toLinearMap
+  let l := ((b.coord i).restrictScalars ℚ_[ℓ]).comp F.val.val.toLinearMap
   exact l.continuous_of_finiteDimensional
 
 private lemma field_uniform_support {I : Type*} (b : Module.Basis I E (PadicAlgCl ℓ))
@@ -413,7 +413,7 @@ private lemma field_uniform_support {I : Type*} (b : Module.Basis I E (PadicAlgC
     exact hit (Finset.mem_biUnion.mpr ⟨j, Finset.mem_univ _, hij⟩)
   have hzero : b.coord i (x : PadicAlgCl ℓ) = 0 := by
     rw [← c.sum_repr x]
-    change (((b.coord i).restrictScalars ℚ_[ℓ]).comp F.1.val.toLinearMap)
+    change (((b.coord i).restrictScalars ℚ_[ℓ]).comp F.val.val.toLinearMap)
       (∑ j, c.repr x j • c j) = 0
     simp only [map_sum, map_smul, LinearMap.comp_apply, LinearMap.restrictScalars_apply,
       AlgHom.toLinearMap_apply]
@@ -460,7 +460,7 @@ private noncomputable def scalarSection (U : Profinite.{u}) (x : PadicAlgCl ℓ)
     (continuous_subtypeVal.comp f.continuous).mul_const x⟩, by
       have hx : FiniteDimensional ℚ_[ℓ] ℚ_[ℓ]⟮x⟯ :=
         IntermediateField.adjoin.finiteDimensional (Algebra.IsIntegral.isIntegral x)
-      refine ⟨E.1 ⊔ ℚ_[ℓ]⟮x⟯, inferInstance, fun t ↦ ?_⟩
+      refine ⟨E.val ⊔ ℚ_[ℓ]⟮x⟯, inferInstance, fun t ↦ ?_⟩
       exact mul_mem (IsMemLE.le_iff_mem_imp_mem.mp le_sup_left (f t).property)
         (IsMemLE.le_iff_mem_imp_mem.mp le_sup_right (IntermediateField.mem_adjoin_simple_self _ _))⟩
 
@@ -489,14 +489,14 @@ private noncomputable def sectionCoordinatesHom {I : Type*}
     intro i
     apply ContinuousMap.ext
     intro t
-    simp only [sectionCoordinates_apply, Finsupp.zero_apply, ContinuousMap.zero_apply]
+    simp only [sectionCoordinates_apply, Finsupp.zero_apply, zero_apply]
     exact map_zero (b.coord i)
   map_add' f g := by
     apply Finsupp.ext
     intro i
     apply ContinuousMap.ext
     intro t
-    simp only [sectionCoordinates_apply, Finsupp.add_apply, ContinuousMap.add_apply]
+    simp only [sectionCoordinates_apply, Finsupp.add_apply, add_apply]
     exact map_add (b.coord i) _ _
 
 private lemma sectionCoordinates_injective {I : Type*}
@@ -737,7 +737,7 @@ private theorem preservesFiniteLimits_extendScalars_of_pointCopower
     IsGrothendieckAbelian.hasColimits _
   have : HasCoproducts.{u + 1}
       (Mod (Sheaf (Scheme.ProEt.topology Z) Ab.{u + 1}) (F.obj R)) :=
-    fun J ↦ HasColimitsOfShape.of_small.{u + 1, u + 1} _ (Discrete J)
+    .mk fun J ↦ HasColimitsOfShape.of_small.{u + 1, u + 1} _ (Discrete J)
   have : HasColimitsOfSize.{u + 1, u + 1} (Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1}) :=
     IsGrothendieckAbelian.hasColimits _
   have : HasColimitsOfShape (Discrete I) (Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1}) :=
@@ -781,7 +781,7 @@ instance preservesFiniteLimits_extendScalars_padicSubfieldRingObjMap
   have : HasCoproducts.{u + 1}
       (Mod (Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})
         (Profinite.continuousMapRingObj.{u} E)) :=
-    fun J ↦ HasColimitsOfShape.of_small.{u + 1, u + 1} _ (Discrete J)
+    .mk fun J ↦ HasColimitsOfShape.of_small.{u + 1, u + 1} _ (Discrete J)
   obtain ⟨I, ⟨e⟩⟩ := Profinite.exists_padicSubfield_point_basis.{u} ℓ h
   exact preservesFiniteLimits_extendScalars_of_pointCopower _ e X
 
@@ -798,7 +798,7 @@ instance preservesFiniteLimits_extendScalars_padicSubfieldRingObjToPadicAlgCl
   have : HasCoproducts.{u + 1}
       (Mod (Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})
         (Profinite.continuousMapRingObj.{u} E)) :=
-    fun J ↦ HasColimitsOfShape.of_small.{u + 1, u + 1} _ (Discrete J)
+    .mk fun J ↦ HasColimitsOfShape.of_small.{u + 1, u + 1} _ (Discrete J)
   obtain ⟨I, ⟨e⟩⟩ := Profinite.exists_padicAlgCl_point_basis.{u} ℓ E
   exact preservesFiniteLimits_extendScalars_of_pointCopower _ e X
 

@@ -46,14 +46,14 @@ private theorem preservesCoproduct_of_finitePartialSums
   have hc := isColimitOfPreserves F (isColimitFiniteSubproductsCocone f)
   -- the finite subcoproducts are preserved by the additive functor `F`
   have hS (S : Finset (Discrete I)) : IsColimit (Cofan.mk
-      (F.obj (∐ fun x : S ↦ f x.1.as)) fun a ↦ F.map (Sigma.ι (fun x : S ↦ f x.1.as) a)) :=
-    (isColimitMapCoconeCofanMkEquiv F _ _).1 (isColimitOfPreserves F (coproductIsCoproduct _))
+      (F.obj (∐ fun x : S ↦ f x.val.as)) fun a ↦ F.map (Sigma.ι (fun x : S ↦ f x.val.as) a)) :=
+    (isColimitMapCoconeCofanMkEquiv F _ _).toFun (isColimitOfPreserves F (coproductIsCoproduct _))
   let ι (s : Cofan fun a ↦ F.obj (f a)) (S : Finset (Discrete I)) :
-      F.obj (∐ fun x : S ↦ f x.1.as) ⟶ s.pt :=
-    (hS S).desc (Cofan.mk s.pt fun a ↦ s.inj a.1.as)
+      F.obj (∐ fun x : S ↦ f x.val.as) ⟶ s.pt :=
+    (hS S).desc (Cofan.mk s.pt fun a ↦ s.inj a.val.as)
   have hι (s : Cofan fun a ↦ F.obj (f a)) (S : Finset (Discrete I)) (a : S) :
-      F.map (Sigma.ι (fun x : S ↦ f x.1.as) a) ≫ ι s S = s.inj a.1.as :=
-    (hS S).fac (Cofan.mk s.pt fun a ↦ s.inj a.1.as) ⟨a⟩
+      F.map (Sigma.ι (fun x : S ↦ f x.val.as) a) ≫ ι s S = s.inj a.val.as :=
+    (hS S).fac (Cofan.mk s.pt fun a ↦ s.inj a.val.as) ⟨a⟩
   let t (s : Cofan fun a ↦ F.obj (f a)) :
       Cocone (liftToFinsetObj (Discrete.functor f) ⋙ F) :=
     { pt := s.pt
@@ -64,14 +64,14 @@ private theorem preservesCoproduct_of_finitePartialSums
             dsimp
             rw [Category.comp_id, hι, ← F.map_comp_assoc, liftToFinsetObj_map]
             erw [colimit.ι_desc]
-            exact hι s T ⟨a.1, h.down.down a.2⟩ } }
+            exact hι s T ⟨a.val, h.down.down a.property⟩ } }
   have hfac (s : Cofan fun a ↦ F.obj (f a)) (a : I) :
-      F.map (Sigma.ι f a) = F.map (Sigma.ι (fun x : ({⟨a⟩} : Finset (Discrete I)) ↦ f x.1.as)
+      F.map (Sigma.ι f a) = F.map (Sigma.ι (fun x : ({⟨a⟩} : Finset (Discrete I)) ↦ f x.val.as)
         ⟨⟨a⟩, by simp⟩) ≫ F.map ((finiteSubcoproductsCocone f).ι.app {⟨a⟩}) := by
     rw [← F.map_comp, finiteSubcoproductsCocone_ι_app]
     erw [colimit.ι_desc]
     rfl
-  refine (isColimitMapCoconeCofanMkEquiv F f (Sigma.ι f)).2
+  refine (isColimitMapCoconeCofanMkEquiv F f (Sigma.ι f)).invFun
     (Cofan.IsColimit.mk _ (fun s ↦ hc.desc (t s)) (fun s a ↦ ?_) (fun s m hm ↦ ?_))
   · dsimp
     rw [hfac s a, Category.assoc]
@@ -83,7 +83,7 @@ private theorem preservesCoproduct_of_finitePartialSums
     dsimp
     rw [hι, ← F.map_comp_assoc, finiteSubcoproductsCocone_ι_app]
     erw [colimit.ι_desc]
-    exact hm a.1.as
+    exact hm a.val.as
 
 private theorem isStrictlyGE_finitePartialSums
     {C : Type*} [Category* C] [Abelian C]
@@ -94,8 +94,8 @@ private theorem isStrictlyGE_finitePartialSums
   rw [CochainComplex.isStrictlyGE_iff]
   intro n hn
   exact (isColimitOfPreserves (HomologicalComplex.eval C (.up ℤ) n)
-    (coproductIsCoproduct (fun x : s ↦ E x.1.as))).isZero_pt
-      (Functor.isZero _ fun x ↦ (E x.as.1.as).isZero_of_isStrictlyGE N n hn)
+    (coproductIsCoproduct (fun x : s ↦ E x.val.as))).isZero_pt
+      (Functor.isZero _ fun x ↦ (E x.as.val.as).isZero_of_isStrictlyGE N n hn)
 
 private theorem hasColimitsOfShape_cochainComplex
     {C J : Type*} [Category* C] [Category* J] [HasZeroMorphisms C]
@@ -153,8 +153,8 @@ private theorem preservesCoproduct_of_boundedBelow_continuity
   have : PreservesColimit (Discrete.functor (fun i ↦ DerivedCategory.Q.obj (E i))) F := by
     refine preservesColimit_of_preserves_colimit_cocone
       (DerivedCategory.isColimitCofanMkQObj (coproductIsCoproduct E)) ?_
-    exact (isColimitMapCoconeCofanMkEquiv F _ _).2
-      ((isColimitMapCoconeCofanMkEquiv T _ _).1
+    exact (isColimitMapCoconeCofanMkEquiv F _ _).invFun
+      ((isColimitMapCoconeCofanMkEquiv T _ _).toFun
         (isColimitOfPreserves T (coproductIsCoproduct E)))
   exact preservesColimit_of_iso_diagram F
     (Discrete.natIso (fun i ↦ (he i.as).some) :
@@ -213,7 +213,7 @@ theorem condensed_boundedBelow_preservesCoproduct
   let D := Mod (Sheaf (Scheme.ProEt.topology Y) Ab.{u + 1}) (condensedRingObj Λ Y)
   have : HasColimitsOfSize.{u + 1, u + 1} C := IsGrothendieckAbelian.hasColimits C
   have : HasColimitsOfSize.{u + 1, u + 1} D := IsGrothendieckAbelian.hasColimits D
-  have : HasCoproducts.{u + 1} D := fun J ↦
+  have : HasCoproducts.{u + 1} D := .mk fun J ↦
     HasColimitsOfSize.has_colimits_of_shape (Discrete J)
   have : HasColimitsOfShape (Discrete I) C :=
     HasColimitsOfSize.has_colimits_of_shape _
