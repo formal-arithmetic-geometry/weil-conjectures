@@ -126,11 +126,11 @@ theorem plusEtaleOrigin_finiteSectionTwist [Finite Λ]
     change R.obj.map f (R.obj.map (toT U) (e τ)) = R.obj.map (toT V) (e τ)
     rw [← ConcreteCategory.comp_apply, ← Functor.map_comp, htoT]
   have h (τ : s) (U : T.ProEtᵒᵖ) (l : Λ) : r τ U * (finiteSectionScalars Λ σ).app U l =
-      r τ U * (finiteSectionScalars Λ (etaleOriginRingConstIso T Λ τ.1)).app U l := by
+      r τ U * (finiteSectionScalars Λ (etaleOriginRingConstIso T Λ τ.val)).app U l := by
     rw [finiteSectionScalars_etaleOriginRingConstIso_app]
     change R.obj.map (toT U) (e τ) * σ.hom.hom.app U (c U l) =
-      R.obj.map (toT U) (e τ) * c U (τ.1 l)
-    rw [← hc U l, ← hc U (τ.1 l), ← ConcreteCategory.comp_apply, σ.hom.hom.naturality,
+      R.obj.map (toT U) (e τ) * c U (τ.val l)
+    rw [← hc U l, ← hc U (τ.val l), ← ConcreteCategory.comp_apply, σ.hom.hom.naturality,
       ConcreteCategory.comp_apply, ← map_mul, ← map_mul, hσ]
   have hs (U : T.ProEtᵒᵖ) : ∑ τ ∈ Finset.univ, r τ U * r τ U = 1 := by
     change ∑ τ : s, R.obj.map (toT U) (e τ) * R.obj.map (toT U) (e τ) = 1
@@ -139,11 +139,11 @@ theorem plusEtaleOrigin_finiteSectionTwist [Finite Λ]
   refine Functor.prop_mapDerivedCategory_obj_of_sum_eq_id
     (ProEtale.DerivedCategory.plusEtaleOrigin (ModuleCat.{u + 1} Λ) T)
     (finiteSectionTwist Λ σ)
-    (fun τ : s ↦ finiteSectionTwist Λ (etaleOriginRingConstIso T Λ τ.1))
+    (fun τ : s ↦ finiteSectionTwist Λ (etaleOriginRingConstIso T Λ τ.val))
     (fun τ ↦ Functor.whiskerLeft _ (finiteSectionMul Λ _ _ (r τ) (hr τ) (h τ)))
     (fun τ ↦ Functor.whiskerLeft _
       (finiteSectionMul Λ _ _ (r τ) (hr τ) (fun U l ↦ (h τ U l).symm))) ?_ N
-    (fun τ ↦ plusEtaleOrigin_finiteSectionTwist_etaleOriginRingConstIso Λ τ.1 N hN)
+    (fun τ ↦ plusEtaleOrigin_finiteSectionTwist_etaleOriginRingConstIso Λ τ.val N hN)
   have hS := finiteSectionMul_sum Λ Finset.univ σ _ r hr h hs
   refine NatTrans.ext (funext fun M ↦ ?_)
   have := congr_app hS ((etaleOriginRealization T Λ).obj M)
@@ -198,7 +198,7 @@ theorem plusEtaleOrigin_finiteSectionFunctor [Finite Λ]
   have : PreservesFiniteColimits (proEtaleRingRestrictScalars a.hom) :=
     (proEtaleRingRestrictScalars_properties a.hom).2.1
   have hN := plusEtaleOrigin_finiteSectionTwist Λ (e ≪≫ a.symm) _
-    (ProEtale.DerivedCategory.plusEtaleOrigin_mapDerivedCategory_obj W.complex.2)
+    (ProEtale.DerivedCategory.plusEtaleOrigin_mapDerivedCategory_obj W.complex.property)
   refine ObjectProperty.prop_of_iso _ ?_ hN
   exact (Functor.mapDerivedCategoryCompIso _ _).symm.app _ ≪≫
     (finiteSectionFunctor Λ (e ≪≫ a.symm)).mapDerivedCategory.mapIso

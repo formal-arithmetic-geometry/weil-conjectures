@@ -125,21 +125,21 @@ variable (X : Scheme.{u}) (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteInt
 subextension `E`: the abelian sheaf morphism underlying
 `Profinite.padicIntegersCondensedRingToPadicSubfieldCondensedRing`. -/
 noncomputable def padicIntegersRingObjToContinuousMapRingObj :
-    Profinite.padicIntegersRingObj.{u} ℓ E.1 ⟶ Profinite.continuousMapRingObj E.1 :=
+    Profinite.padicIntegersRingObj.{u} ℓ E.val ⟶ Profinite.continuousMapRingObj E.val :=
   (sheafCompose (coherentTopology Profinite.{u}) (forget₂ RingCat.{u + 1} Ab.{u + 1})).map
-    (Profinite.padicIntegersCondensedRingToPadicSubfieldCondensedRing ℓ E.1)
+    (Profinite.padicIntegersCondensedRingToPadicSubfieldCondensedRing ℓ E.val)
 
 instance : IsMonHom (padicIntegersRingObjToContinuousMapRingObj.{u} ℓ E) :=
   inferInstanceAs (IsMonHom
     ((sheafCompose (coherentTopology Profinite.{u}) (forget₂ RingCat.{u + 1} Ab.{u + 1})).map
-      (Profinite.padicIntegersCondensedRingToPadicSubfieldCondensedRing.{u} ℓ E.1)))
+      (Profinite.padicIntegersCondensedRingToPadicSubfieldCondensedRing.{u} ℓ E.val)))
 
 /-- The inclusion `𝒪_{E,X} ⟶ E_X` of coefficient ring objects on `X_proét`: the pullback along
 `p_X` of the inclusion `𝒪̲_E ⟶ E̲` of condensed rings. It is a morphism of ring objects, `p_X^*`
 being monoidal. -/
 noncomputable abbrev padicIntegersToPadicSubfield :
-    condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X ⟶
-      condensedRingObj (Profinite.continuousMapRingObj E.1) X :=
+    condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X ⟶
+      condensedRingObj (Profinite.continuousMapRingObj E.val) X :=
   (upperStarFromPoint X).map (padicIntegersRingObjToContinuousMapRingObj ℓ E)
 
 end AlgebraicGeometry.ProEtale
@@ -154,9 +154,9 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField �
 
 /-- The map `c_k = ℓ⁻ᵏ φ : 𝒪̲_E ⟶ E̲`, where `φ` is the inclusion. -/
 noncomputable def padicIntegersRingObjToContinuousMapRingObjInvPow (k : ℕ) :
-    padicIntegersRingObj.{u} ℓ E.1 ⟶ continuousMapRingObj E.1 :=
+    padicIntegersRingObj.{u} ℓ E.val ⟶ continuousMapRingObj E.val :=
   padicIntegersRingObjToContinuousMapRingObj ℓ E ≫
-    continuousMapRingObjMulLeft E.1 ((ℓ : E.1)⁻¹ ^ k)
+    continuousMapRingObjMulLeft E.val ((ℓ : E.val)⁻¹ ^ k)
 
 lemma padicIntegersRingObjToContinuousMapRingObjInvPow_zero :
     padicIntegersRingObjToContinuousMapRingObjInvPow.{u} ℓ E 0 =
@@ -167,7 +167,7 @@ lemma padicIntegersRingObjToContinuousMapRingObjInvPow_zero :
 lemma nsmul_padicIntegersRingObjToContinuousMapRingObjInvPow_succ (k : ℕ) :
     ℓ • padicIntegersRingObjToContinuousMapRingObjInvPow.{u} ℓ E (k + 1) =
       padicIntegersRingObjToContinuousMapRingObjInvPow ℓ E k := by
-  have hℓ : (ℓ : E.1) ≠ 0 := Nat.cast_ne_zero.2 (Fact.out : ℓ.Prime).ne_zero
+  have hℓ : (ℓ : E.val) ≠ 0 := Nat.cast_ne_zero.2 (Fact.out : ℓ.Prime).ne_zero
   rw [padicIntegersRingObjToContinuousMapRingObjInvPow,
     padicIntegersRingObjToContinuousMapRingObjInvPow, ← Preadditive.comp_nsmul,
     nsmul_continuousMapRingObjMulLeft, pow_succ', ← _root_.mul_assoc, mul_inv_cancel₀ hℓ,
@@ -181,7 +181,7 @@ noncomputable def isColimitPadicIntegersRingObjSmulSequenceCocone :
     IsColimit (Mod.smulSequenceCocone ℓ
       (padicIntegersRingObjToContinuousMapRingObjInvPow.{u} ℓ E)
       (nsmul_padicIntegersRingObjToContinuousMapRingObjInvPow_succ ℓ E)) := by
-  have hℓ : (ℓ : E.1) ≠ 0 := Nat.cast_ne_zero.2 (Fact.out : ℓ.Prime).ne_zero
+  have hℓ : (ℓ : E.val) ≠ 0 := Nat.cast_ne_zero.2 (Fact.out : ℓ.Prime).ne_zero
   have := preservesSmallestFilteredColimits_of_preservesFilteredColimits (forget Ab.{u + 1})
   have : ReflectsColimitsOfShape ℕ (forget Ab.{u + 1}) :=
     reflectsColimitsOfShape_of_reflectsIsomorphisms
@@ -192,14 +192,14 @@ noncomputable def isColimitPadicIntegersRingObjSmulSequenceCocone :
   · intro x
     obtain ⟨x⟩ := x
     obtain ⟨m, hm⟩ := PadicAlgCl.exists_norm_pow_mul_le_one
-      ((⟨Subtype.val, continuous_subtypeVal⟩ : C(E.1, PadicAlgCl ℓ)).comp x)
-    have hmem (s : S.unop) : (ℓ : E.1) ^ m * x s ∈ PadicAlgCl.integers ℓ E.1 := by
+      ((⟨Subtype.val, continuous_subtypeVal⟩ : C(E.val, PadicAlgCl ℓ)).comp x)
+    have hmem (s : S.unop) : (ℓ : E.val) ^ m * x s ∈ PadicAlgCl.integers ℓ E.val := by
       rw [PadicAlgCl.mem_integers_iff, ← NNReal.coe_le_coe, coe_nnNorm, map_mul, map_pow,
         map_natCast]
       exact hm s
     refine ⟨m, ULift.up ⟨fun s ↦ ⟨_, hmem s⟩, (continuous_const.mul x.continuous).subtype_mk _⟩,
       ULift.ext (ContinuousMap.ext fun s ↦ ?_)⟩
-    have key : (ℓ : E.1)⁻¹ ^ m * ((ℓ : E.1) ^ m * x s) = x s := by
+    have key : (ℓ : E.val)⁻¹ ^ m * ((ℓ : E.val) ^ m * x s) = x s := by
       rw [← _root_.mul_assoc, ← mul_pow, inv_mul_cancel₀ hℓ, one_pow, _root_.one_mul]
     exact key.symm
   · intro k x y h
@@ -207,10 +207,10 @@ noncomputable def isColimitPadicIntegersRingObjSmulSequenceCocone :
     rw [CategoryTheory.Functor.map_id]
     obtain ⟨x⟩ := x
     obtain ⟨y⟩ := y
-    have hk : (ℓ : E.1)⁻¹ ^ k ≠ 0 := pow_ne_zero _ (inv_ne_zero hℓ)
+    have hk : (ℓ : E.val)⁻¹ ^ k ≠ 0 := pow_ne_zero _ (inv_ne_zero hℓ)
     have h' (s : S.unop) :
-        (ℓ : E.1)⁻¹ ^ k * (x s : E.1) = (ℓ : E.1)⁻¹ ^ k * (y s : E.1) :=
-      congrArg (fun z : ULift.{u + 1} C(S.unop, E.1) ↦ z.down s) h
+        (ℓ : E.val)⁻¹ ^ k * (x s : E.val) = (ℓ : E.val)⁻¹ ^ k * (y s : E.val) :=
+      congrArg (fun z : ULift.{u + 1} C(S.unop, E.val) ↦ z.down s) h
     obtain rfl : x = y := ContinuousMap.ext fun s ↦ Subtype.ext (mul_left_cancel₀ hk (h' s))
     rfl
 
@@ -256,8 +256,8 @@ variable (X : Scheme.{u}) (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteInt
 /-- The derived extension of scalars `E ⊗ᴸ_{𝒪_E} - : D(Mod_{𝒪_{E,X}}) ⥤ D(Mod_{E_X})` preserves
 bounded constructible complexes. -/
 lemma boundedConstructible_derivedExtendScalars_obj
-    (K : Dᵇc(X)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) :
-    boundedConstructible (condensedRingObj (Profinite.continuousMapRingObj E.1) X)
+    (K : Dᵇc(X)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) :
+    boundedConstructible (condensedRingObj (Profinite.continuousMapRingObj E.val) X)
       ((Mod.extendScalars (padicIntegersToPadicSubfield X ℓ E)).leftDerivedFunctor.obj K.obj) :=
   boundedConstructible_leftDerivedExtendScalars_obj _ _ _ K.obj K.property
 
@@ -265,8 +265,8 @@ lemma boundedConstructible_derivedExtendScalars_obj
 on bounded constructible complexes: the restriction of
 `L(extendScalars (padicIntegersToPadicSubfield X ℓ E))`. -/
 noncomputable def boundedConstructibleExtendScalars :
-    Dᵇc(X)⟦Profinite.padicIntegersRingObj ℓ E.1⟧ ⥤
-      Dᵇc(X)⟦Profinite.continuousMapRingObj E.1⟧ :=
+    Dᵇc(X)⟦Profinite.padicIntegersRingObj ℓ E.val⟧ ⥤
+      Dᵇc(X)⟦Profinite.continuousMapRingObj E.val⟧ :=
   (boundedConstructible _).lift
     ((boundedConstructible _).ι ⋙
       (Mod.extendScalars (padicIntegersToPadicSubfield X ℓ E)).leftDerivedFunctor)
@@ -291,12 +291,12 @@ constructible `𝒪_E`-coefficient one with `ℓ` inverted. -/
 instance isLocalization_boundedConstructibleExtendScalars :
     (boundedConstructibleExtendScalars X ℓ E).IsLocalization
       (Rationalization.W (Submonoid.powers (ℓ : ℤ))
-        (Dᵇc(X)⟦Profinite.padicIntegersRingObj ℓ E.1⟧)) := by
-  let := PadicAlgCl.normedFieldOfAlgebra ℓ E.1
-  let : NormedAlgebra ℚ_[ℓ] E.1 :=
+        (Dᵇc(X)⟦Profinite.padicIntegersRingObj ℓ E.val⟧)) := by
+  let := PadicAlgCl.normedFieldOfAlgebra ℓ E.val
+  let : NormedAlgebra ℚ_[ℓ] E.val :=
     { norm_smul_le c x := by
-        change ‖algebraMap E.1 (PadicAlgCl ℓ) (c • x)‖ ≤
-          ‖c‖ * ‖algebraMap E.1 (PadicAlgCl ℓ) x‖
+        change ‖algebraMap E.val (PadicAlgCl ℓ) (c • x)‖ ≤
+          ‖c‖ * ‖algebraMap E.val (PadicAlgCl ℓ) x‖
         rw [Algebra.smul_def, map_mul, ← IsScalarTower.algebraMap_apply, norm_mul,
           PadicAlgCl.norm_extends] }
   let F := Mod.extendScalars (padicIntegersToPadicSubfield X ℓ E)
@@ -307,22 +307,22 @@ instance isLocalization_boundedConstructibleExtendScalars :
   let := Functor.CommShift.ofIso_compatibility e.symm ℤ
   have : L.IsTriangulated := Functor.isTriangulated_of_iso e.symm
   exact Rationalization.isLocalization_of_models ℓ
-    (boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))
-    (boundedConstructible (condensedRingObj (Profinite.continuousMapRingObj E.1) X))
+    (boundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))
+    (boundedConstructible (condensedRingObj (Profinite.continuousMapRingObj E.val) X))
     L (boundedConstructibleExtendScalars X ℓ E)
     (boundedConstructibleExtendScalarsCompatibility X ℓ E)
-    (CondensedRing.continuousConstructible_integral_model ℓ E.1 X)
-    (CondensedRing.derived_nsmul_isIso ℓ E.1 X)
-    (CondensedRing.continuousConstructible_clear_denominators ℓ E.1 X)
-    (CondensedRing.integral_scalar_map_eq ℓ E.1 X)
+    (CondensedRing.continuousConstructible_integral_model ℓ E.val X)
+    (CondensedRing.derived_nsmul_isIso ℓ E.val X)
+    (CondensedRing.continuousConstructible_clear_denominators ℓ E.val X)
+    (CondensedRing.integral_scalar_map_eq ℓ E.val X)
 
 /-- The bounded constructible `E`-coefficient derived category `D_cons(X_proét, E)` is
 equivalent to the rationalization of the bounded constructible `𝒪_E`-coefficient derived
 category `D_cons(X_proét, 𝒪_E)` at the powers of `ℓ`. -/
 noncomputable def rationalizationEquivalence :
     Rationalization (Submonoid.powers (ℓ : ℤ))
-        (Dᵇc(X)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) ≌
-      Dᵇc(X)⟦Profinite.continuousMapRingObj E.1⟧ :=
+        (Dᵇc(X)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) ≌
+      Dᵇc(X)⟦Profinite.continuousMapRingObj E.val⟧ :=
   Localization.uniq (Rationalization.Q _ _) (boundedConstructibleExtendScalars X ℓ E)
     (Rationalization.W (Submonoid.powers (ℓ : ℤ)) _)
 

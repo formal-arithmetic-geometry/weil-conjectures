@@ -78,7 +78,7 @@ theorem Etale.isIso_baseChangeHomologyMap_of_isSeparableExtension {K L : Type u}
   let D₀ : 𝒜ᵒᵖ ⥤ Scheme.{u} :=
     (FieldTheory.smoothSubalgebraDiagram K L).op ⋙ Scheme.Spec
   let π : D₀ ⟶ (Functor.const 𝒜ᵒᵖ).obj (Spec (.of K)) :=
-    { app A := Spec.map (CommRingCat.ofHom (algebraMap K A.unop.1))
+    { app A := Spec.map (CommRingCat.ofHom (algebraMap K A.unop.val))
       naturality A B f := by
         simp only [D₀, Functor.comp_obj, Functor.op_obj, Functor.comp_map, Functor.op_map,
           Functor.const_obj_obj, Functor.const_obj_map, Category.comp_id]
@@ -101,14 +101,14 @@ theorem Etale.isIso_baseChangeHomologyMap_of_isSeparableExtension {K L : Type u}
     { app A := pullback.fst σ (π.app A)
       naturality A B f := by simp [X] }
   have : ∀ A, Smooth (π.app A) := fun A ↦ by
-    have : Algebra.Smooth K A.unop.1 := A.unop.2.1
+    have : Algebra.Smooth K A.unop.val := A.unop.property.1
     exact (HasRingHomProperty.Spec_iff (P := @Smooth)
-      (φ := CommRingCat.ofHom (algebraMap K A.unop.1))).2
-      ((RingHom.smooth_algebraMap (R := K) (S := A.unop.1)).2 this)
+      (φ := CommRingCat.ofHom (algebraMap K A.unop.val))).2
+      ((RingHom.smooth_algebraMap (R := K) (S := A.unop.val)).2 this)
   have : ∀ A, QuasiCompact (π.app A) := fun A ↦
-    (inferInstance : QuasiCompact (Spec.map (CommRingCat.ofHom (algebraMap K A.unop.1))))
+    (inferInstance : QuasiCompact (Spec.map (CommRingCat.ofHom (algebraMap K A.unop.val))))
   have : ∀ A, QuasiSeparated (π.app A) := fun A ↦
-    (inferInstance : QuasiSeparated (Spec.map (CommRingCat.ofHom (algebraMap K A.unop.1))))
+    (inferInstance : QuasiSeparated (Spec.map (CommRingCat.ofHom (algebraMap K A.unop.val))))
   have : ∀ A, Smooth (pX.app A) := fun A ↦
     MorphismProperty.of_isPullback (IsPullback.of_hasPullback σ (π.app A)).flip inferInstance
   have : ∀ A, QuasiCompact (pX.app A) := fun A ↦

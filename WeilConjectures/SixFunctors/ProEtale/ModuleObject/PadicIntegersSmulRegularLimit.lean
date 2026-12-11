@@ -95,28 +95,28 @@ variable {ℓ : ℕ} [Fact ℓ.Prime] {E : FiniteIntermediateField ℓ}
 uniformiser**: for a generator `ϖ` of the maximal ideal of `𝒪_E`, the cone of the projections
 `𝒪_{E,X} ⟶ 𝒪_{E,X}/ϖⁿ` is a limit cone of abelian sheaves on `X_proét`. -/
 noncomputable def isLimitCokernelEndPowTowerConeGlobalSmulRegular (X : Scheme.{u})
-    (ϖ : integers ℓ E.1) (hϖ : IsLocalRing.maximalIdeal (integers ℓ E.1) = Ideal.span {ϖ}) :
+    (ϖ : integers ℓ E.val) (hϖ : IsLocalRing.maximalIdeal (integers ℓ E.val) = Ideal.span {ϖ}) :
     IsLimit (cokernelEndPowTowerCone (End.of (Mod.globalSmul
       (padicIntegersConstSectionRingHom ℓ E X ϖ).hom
-      (Mod.regular (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))))) := by
-  letI := normedFieldOfAlgebra ℓ E.1
-  have hne : ϖ ≠ 0 := fun h ↦ maximalIdeal_integers_ne_bot ℓ E.1 (by
+      (Mod.regular (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))))) := by
+  letI := normedFieldOfAlgebra ℓ E.val
+  have hne : ϖ ≠ 0 := fun h ↦ maximalIdeal_integers_ne_bot ℓ E.val (by
     rw [hϖ, h, Ideal.span_singleton_eq_bot])
-  have hlt := norm_lt_one_of_mem_maximalIdeal ℓ E.1 (hϖ ▸ Ideal.mem_span_singleton_self ϖ)
+  have hlt := norm_lt_one_of_mem_maximalIdeal ℓ E.val (hϖ ▸ Ideal.mem_span_singleton_self ϖ)
   refine isLimitCokernelEndPowTowerConeOfIso
-    (asIso (continuousMapComparison X (integers ℓ E.1))).symm
+    (asIso (continuousMapComparison X (integers ℓ E.val))).symm
     (End.of (continuousMapAbSheafMul X _ ϖ)) _ ?_ ?_
   · rw [Iso.symm_hom, asIso_inv, IsIso.eq_inv_comp, ← Category.assoc, IsIso.comp_inv_eq]
     exact (globalSmul_continuousMapCoefficientSectionRingHom_const_comp X ϖ).symm
   · have w (n : ℕ) : (End.of (continuousMapAbSheafMul X _ ϖ) ^ n).asHom ≫
-        continuousMapAbSheafMap X (integersModElemPowMk ℓ E.1 ϖ n)
-          (continuous_integersModElemPowMk ℓ E.1 hne n) = 0 := by
+        continuousMapAbSheafMap X (integersModElemPowMk ℓ E.val ϖ n)
+          (continuous_integersModElemPowMk ℓ E.val hne n) = 0 := by
       rw [pow_asHom_continuousMapAbSheafMul]
       exact (continuousMapReductionShortComplex X (ϖ ^ n) _ _
-        (integersModElemPowMk_pow ℓ E.1 ϖ n)).zero
+        (integersModElemPowMk_pow ℓ E.val ϖ n)).zero
     exact isLimitCokernelEndPowTowerConeOfIsColimit _ _ w
       (fun n ↦ isColimitCokernelCoforkOfEq (pow_asHom_continuousMapAbSheafMul X ϖ n).symm _ _
-        (shortExact_padicIntegersElemPowReductionShortComplex X ℓ E.1 hne n).gIsCokernel)
-      (isLimitPadicIntegersElemPowSheafCone X ℓ E.1 hne hlt)
+        (shortExact_padicIntegersElemPowReductionShortComplex X ℓ E.val hne n).gIsCokernel)
+      (isLimitPadicIntegersElemPowSheafCone X ℓ E.val hne hlt)
 
 end AlgebraicGeometry.ProEtale

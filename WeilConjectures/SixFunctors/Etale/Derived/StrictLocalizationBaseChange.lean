@@ -78,7 +78,7 @@ theorem Etale.isIso_derivedBaseChangeMapPlus_of_forall_isIso_baseChangeHomologyM
   have hK : ∀ K, IsIso
       ((Etale.derivedBaseChangeMapPlus (ModuleCat.{u + 1} Λ) sq.toCommSq).app K) := by
     intro K
-    obtain ⟨n, hn⟩ := K.2
+    obtain ⟨n, hn⟩ := K.property
     have : K.IsGE n := (K.isGE_ι_obj_iff n).1 hn
     obtain ⟨L, _, ⟨i⟩⟩ := DerivedCategory.Plus.exists_injective_nonempty_iso K n
     let M := (InjectiveObject.ι _).mapCochainComplexPlus.obj L
@@ -90,7 +90,7 @@ theorem Etale.isIso_derivedBaseChangeMapPlus_of_forall_isIso_baseChangeHomologyM
       exact this
     have hM : ∀ m, (h)_*[ModuleCat.{u + 1} Λ].rightAcyclic
         ((((e)^*[ModuleCat.{u + 1} Λ]).mapCochainComplexPlus.obj M).obj.X m) := fun m ↦
-      have : Injective (M.obj.X m) := (L.obj.X m).2
+      have : Injective (M.obj.X m) := (L.obj.X m).property
       hI (M.obj.X m)
     have h₁ : IsIso ((h)_*[ModuleCat.{u + 1} Λ].rightDerivedFunctorPlusUnith.app
         (((e)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj P)) :=
@@ -249,8 +249,8 @@ theorem Etale.isIso_baseChangeHomologyMap_of_isPullback_strictLocalization_of_qc
           naturality k k' a := CategoryTheory.Over.OverMorphism.ext (cP.π.naturality a) } }
   have hc' : IsLimit ((CategoryTheory.Over.forget W).mapCone c') := hP
   have hiso (k : I₀) := isPullback_pullback_evaluation ((Functor.const I₀).map f) w k
-  have haffk (k : I₀) : IsAffine ((D₀ ⋙ CategoryTheory.Over.forget S).obj k) := (ι₀.obj k).2
-  have hét (k : I₀) : Etale (w.app k) := (ι₀.obj k).obj.1.prop
+  have haffk (k : I₀) : IsAffine ((D₀ ⋙ CategoryTheory.Over.forget S).obj k) := (ι₀.obj k).property
+  have hét (k : I₀) : Etale (w.app k) := (ι₀.obj k).obj.obj.prop
   have hqsS (k : I₀) : QuasiSeparatedSpace (((Functor.const I₀).obj S).obj k) :=
     inferInstanceAs (QuasiSeparatedSpace S)
   have het (k : I₀) : Etale (D'.obj k).hom :=

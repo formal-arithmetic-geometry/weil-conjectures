@@ -118,11 +118,11 @@ theorem isZero_rightDerived_lowerStar_of_isZero_upperStar_compl_closure (hΛ : I
     rw [Scheme.Hom.coe_preimage, TopologicalSpace.Opens.coe_mk, dense_iff_closure_eq,
       k.isClosedEmbedding.isInducing.closure_eq_preimage_closure_image,
       Set.image_preimage_eq_of_subset (hrange ▸ subset_closure), ← hrange, Set.preimage_range]
-  let φ : V → S₀ := fun v ↦ ⟨k v.1, v.2⟩
+  let φ : V → S₀ := fun v ↦ ⟨k v.val, v.property⟩
   have hφ : Topology.IsInducing φ :=
     Topology.IsInducing.of_comp (by fun_prop) continuous_subtypeVal (g := Subtype.val)
       (k.isClosedEmbedding.isInducing.comp Topology.IsInducing.subtypeVal :
-        Topology.IsInducing fun v : V ↦ k v.1)
+        Topology.IsInducing fun v : V ↦ k v.val)
   exact isZero_rightDerived_lowerStar_of_two_mul_lt Λ hΛ (k ≫ h) (𝟙 _) (k ≫ h)
     (Category.comp_id _) d
     ((topologicalKrullDim_le_of_dense (k ≫ h) V hV).trans (hφ.topologicalKrullDim_le.trans hdim))
@@ -199,7 +199,7 @@ theorem isZero_homology_rightDerivedLowerShriek_singleFunctor_of_two_mul_lt {k :
       ((Etale.upperStarComp (ModuleCat.{u + 1} Λ) _ (pullback.fst c.g x)).app G).symm
     refine Set.disjoint_left.2 ?_
     rintro _ hi ⟨p, rfl⟩
-    refine p.2 (subset_closure ?_)
+    refine p.property (subset_closure ?_)
     simp only [S₀, Scheme.Pullback.range_snd]
     simpa using hi
 

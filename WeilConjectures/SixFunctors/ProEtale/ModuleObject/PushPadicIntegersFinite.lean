@@ -42,22 +42,22 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] {E F : PadicAlgCl.FiniteIntermediateField 
 /-- The coordinates of an `𝒪_E`-basis of `𝒪_F` are continuous. -/
 lemma continuous_finiteCoefficientIntegralBasis_coord (b : finiteCoefficientIntegralBasis ℓ h)
     (i : Fin (finiteCoefficientDegree ℓ h)) :
-    letI := Module.compHom (PadicAlgCl.integers ℓ F.1) (finiteCoefficientIntegersMap ℓ h)
+    letI := Module.compHom (PadicAlgCl.integers ℓ F.val) (finiteCoefficientIntegersMap ℓ h)
     Continuous (b.coord i) := by
-  let := Module.compHom (PadicAlgCl.integers ℓ F.1) (finiteCoefficientIntegersMap ℓ h)
-  have : CompactSpace (PadicAlgCl.integers ℓ E.1) := PadicAlgCl.compactSpace_integers ℓ E.1
+  let := Module.compHom (PadicAlgCl.integers ℓ F.val) (finiteCoefficientIntegersMap ℓ h)
+  have : CompactSpace (PadicAlgCl.integers ℓ E.val) := PadicAlgCl.compactSpace_integers ℓ E.val
   have hc : Continuous (b.equivFun.symm :
-      (Fin (finiteCoefficientDegree ℓ h) → PadicAlgCl.integers ℓ E.1) →
-        PadicAlgCl.integers ℓ F.1) := by
+      (Fin (finiteCoefficientDegree ℓ h) → PadicAlgCl.integers ℓ E.val) →
+        PadicAlgCl.integers ℓ F.val) := by
     have heq : (b.equivFun.symm :
-        (Fin (finiteCoefficientDegree ℓ h) → PadicAlgCl.integers ℓ E.1) →
-          PadicAlgCl.integers ℓ F.1) = fun a ↦ ∑ i, a i • b i := by
+        (Fin (finiteCoefficientDegree ℓ h) → PadicAlgCl.integers ℓ E.val) →
+          PadicAlgCl.integers ℓ F.val) = fun a ↦ ∑ i, a i • b i := by
       funext a
       exact b.equivFun_symm_apply a
     rw [heq]
     refine continuous_finsetSum _ fun i _ ↦ ?_
     change Continuous (fun a : Fin (finiteCoefficientDegree ℓ h) →
-      PadicAlgCl.integers ℓ E.1 ↦ finiteCoefficientIntegersMap ℓ h (a i) * b i)
+      PadicAlgCl.integers ℓ E.val ↦ finiteCoefficientIntegersMap ℓ h (a i) * b i)
     have hmap : Continuous (finiteCoefficientIntegersMap ℓ h) :=
       (continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _ |>.subtype_mk _
     exact (hmap.comp (continuous_apply i)).mul_const (b i)
@@ -67,15 +67,15 @@ lemma continuous_finiteCoefficientIntegralBasis_coord (b : finiteCoefficientInte
 /-- **`𝒪̲_F` is a finite free `𝒪̲_E`-module**: for an `𝒪_E`-basis `b` of `𝒪_F`, the map
 `𝒪̲_Eⁿ ⟶ 𝒪̲_F`, `(xᵢ) ↦ ∑ xᵢ bᵢ`, is an isomorphism. -/
 lemma exists_isIso_biproductDesc_finiteCoefficientIntegersPointMap_mulLeft :
-    ∃ (n : ℕ) (b : Fin n → PadicAlgCl.integers ℓ F.1), IsIso (biproduct.desc fun i ↦
+    ∃ (n : ℕ) (b : Fin n → PadicAlgCl.integers ℓ F.val), IsIso (biproduct.desc fun i ↦
       finiteCoefficientIntegersPointMap.{u} ℓ h ≫
-        Profinite.continuousMapRingObjMulLeft (PadicAlgCl.integers ℓ F.1) (b i) :
-        ⨁ (fun _ : Fin n ↦ Profinite.padicIntegersRingObj.{u} ℓ E.1) ⟶
-          Profinite.padicIntegersRingObj ℓ F.1) := by
+        Profinite.continuousMapRingObjMulLeft (PadicAlgCl.integers ℓ F.val) (b i) :
+        ⨁ (fun _ : Fin n ↦ Profinite.padicIntegersRingObj.{u} ℓ E.val) ⟶
+          Profinite.padicIntegersRingObj ℓ F.val) := by
   obtain ⟨b⟩ := (cartesianCoefficients_finiteFree.{u} ℓ h).1
-  let := Module.compHom (PadicAlgCl.integers ℓ F.1) (finiteCoefficientIntegersMap ℓ h)
+  let := Module.compHom (PadicAlgCl.integers ℓ F.val) (finiteCoefficientIntegersMap ℓ h)
   let c (i : Fin (finiteCoefficientDegree ℓ h)) :
-      Profinite.padicIntegersRingObj.{u} ℓ F.1 ⟶ Profinite.padicIntegersRingObj ℓ E.1 :=
+      Profinite.padicIntegersRingObj.{u} ℓ F.val ⟶ Profinite.padicIntegersRingObj ℓ E.val :=
     Profinite.continuousMapRingObjAddMap (b.coord i).toAddMonoidHom
       (continuous_finiteCoefficientIntegralBasis_coord ℓ h b i)
   refine ⟨_, fun i ↦ b i, ⟨biproduct.lift c, ?_, ?_⟩⟩
@@ -103,11 +103,11 @@ lemma exists_isIso_biproductDesc_finiteCoefficientIntegersPointMap_mulLeft :
     ext S a
     have h₁ := (sheafToPresheaf (coherentTopology Profinite.{u}) Ab.{u + 1} ⋙
       (evaluation _ _).obj S).map_sum (fun j ↦ c j ≫ finiteCoefficientIntegersPointMap ℓ h ≫
-        Profinite.continuousMapRingObjMulLeft (PadicAlgCl.integers ℓ F.1) (b j)) Finset.univ
+        Profinite.continuousMapRingObjMulLeft (PadicAlgCl.integers ℓ F.val) (b j)) Finset.univ
     refine ULift.ext (ContinuousMap.ext fun s ↦ ?_)
-    let ev : (Profinite.padicIntegersRingObj.{u} ℓ F.1).obj.obj S →+
-        PadicAlgCl.integers ℓ F.1 :=
-      { toFun y := (show ULift.{u + 1} C(S.unop, PadicAlgCl.integers ℓ F.1) from y).down s
+    let ev : (Profinite.padicIntegersRingObj.{u} ℓ F.val).obj.obj S →+
+        PadicAlgCl.integers ℓ F.val :=
+      { toFun y := (show ULift.{u + 1} C(S.unop, PadicAlgCl.integers ℓ F.val) from y).down s
         map_zero' := rfl
         map_add' _ _ := rfl }
     have h₂ := congrArg (fun φ ↦ ev (AddCommGrpCat.homAddEquiv φ a)) h₁
@@ -120,12 +120,12 @@ lemma exists_isIso_biproductDesc_finiteCoefficientIntegersPointMap_mulLeft :
 /-- **`𝒪̲_F` is a finite free `𝒪̲_E`-module**, in terms of the action of the constant global
 sections `bᵢ` of `𝒪̲_F` on the regular module. -/
 lemma exists_isIso_biproductDesc_finiteCoefficientIntegersPointMap_globalSmul :
-    ∃ (n : ℕ) (b : Fin n → PadicAlgCl.integers ℓ F.1), IsIso (biproduct.desc fun i ↦
+    ∃ (n : ℕ) (b : Fin n → PadicAlgCl.integers ℓ F.val), IsIso (biproduct.desc fun i ↦
       finiteCoefficientIntegersPointMap.{u} ℓ h ≫
-        Mod.globalSmul (Profinite.continuousMapConstRingHom (PadicAlgCl.integers ℓ F.1) (b i)).hom
-          (Mod.regular (Profinite.padicIntegersRingObj ℓ F.1)) :
-        ⨁ (fun _ : Fin n ↦ Profinite.padicIntegersRingObj.{u} ℓ E.1) ⟶
-          Profinite.padicIntegersRingObj ℓ F.1) := by
+        Mod.globalSmul (Profinite.continuousMapConstRingHom (PadicAlgCl.integers ℓ F.val) (b i)).hom
+          (Mod.regular (Profinite.padicIntegersRingObj ℓ F.val)) :
+        ⨁ (fun _ : Fin n ↦ Profinite.padicIntegersRingObj.{u} ℓ E.val) ⟶
+          Profinite.padicIntegersRingObj ℓ F.val) := by
   obtain ⟨n, b, hb⟩ := exists_isIso_biproductDesc_finiteCoefficientIntegersPointMap_mulLeft ℓ h
   refine ⟨n, b, ?_⟩
   simpa only [Profinite.globalSmul_continuousMapConstRingHom] using hb
@@ -146,6 +146,6 @@ instance isIso_derivedPushHom_finiteCoefficientIntegersPointMap {X Y : Scheme.{u
     fun _ hn ↦ hn.elim fun b hb ↦
       CondensedRing.isIso_derivedPushHom_of_isIso_biproductDesc_globalSmul
         (finiteCoefficientIntegersPointMap ℓ h)
-        (Profinite.continuousMapConstRingHom (PadicAlgCl.integers ℓ F.1)) b hb f
+        (Profinite.continuousMapConstRingHom (PadicAlgCl.integers ℓ F.val)) b hb f
 
 end AlgebraicGeometry.ProEtale

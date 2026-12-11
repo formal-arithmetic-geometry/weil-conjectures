@@ -154,7 +154,7 @@ theorem exists_etaleConstructibleStratumFiltration
       have hy : (⟨x, hx⟩ : (V i.succ).toScheme) ∈ Set.range (c i) := by
         rw [hr]
         rintro ⟨y, hy⟩
-        have he : y.1 = x := by
+        have he : y.val = x := by
           simpa [j, Scheme.homOfLE_apply] using congrArg Subtype.val hy
         exact hn (he ▸ y.property)
       obtain ⟨y, hy⟩ := hy
@@ -245,7 +245,7 @@ theorem exists_etaleConstructibleStratumFiltration
     apply Functor.map_isZero
     rw [hV0]
     have : IsEmpty (⊥ : X.Opens).toScheme :=
-      ⟨fun x ↦ TopologicalSpace.Opens.mem_bot.mp x.2⟩
+      ⟨fun x ↦ TopologicalSpace.Opens.mem_bot.mp x.property⟩
     exact Functor.isZero_mapDerivedCategory_obj _ K fun _ ↦
       Scheme.Etale.isZero_sheaf_of_isEmpty _
   · change Nonempty ((openImmersionLowerShriek (ModuleCat.{u + 1} A)

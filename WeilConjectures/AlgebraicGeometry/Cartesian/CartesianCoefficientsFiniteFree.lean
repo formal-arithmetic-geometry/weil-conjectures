@@ -46,31 +46,31 @@ variable (ℓ : ℕ) [Fact ℓ.Prime]
 /-- The integral inclusion for finite subfields, using the existing integers map. -/
 noncomputable abbrev finiteCoefficientIntegersMap
     {E F : PadicAlgCl.FiniteIntermediateField ℓ} (h : E ≤ F) :
-    PadicAlgCl.integers ℓ E.1 →+* PadicAlgCl.integers ℓ F.1 :=
+    PadicAlgCl.integers ℓ E.val →+* PadicAlgCl.integers ℓ F.val :=
   letI := (IntermediateField.inclusion h).toAlgebra
-  letI : IsScalarTower E.1 F.1 (PadicAlgCl ℓ) :=
+  letI : IsScalarTower E.val F.val (PadicAlgCl ℓ) :=
     Subalgebra.inclusion.isScalarTower_right
-      (show E.1.toSubalgebra ≤ F.1.toSubalgebra from h) (PadicAlgCl ℓ)
-  PadicAlgCl.integersMap ℓ E.1 F.1
+      (show E.val.toSubalgebra ≤ F.val.toSubalgebra from h) (PadicAlgCl ℓ)
+  PadicAlgCl.integersMap ℓ E.val F.val
 
 /-- The degree of the indicated inclusion, with its actual scalar action. -/
 noncomputable abbrev finiteCoefficientDegree
     {E F : PadicAlgCl.FiniteIntermediateField ℓ} (h : E ≤ F) : ℕ :=
-  @Module.finrank E.1 F.1 inferInstance inferInstance
-    (Module.compHom F.1 (IntermediateField.inclusion h).toRingHom)
+  @Module.finrank E.val F.val inferInstance inferInstance
+    (Module.compHom F.val (IntermediateField.inclusion h).toRingHom)
 
 /-- The type of integral bases for the actual inclusion of integer rings. -/
 noncomputable abbrev finiteCoefficientIntegralBasis
     {E F : PadicAlgCl.FiniteIntermediateField ℓ} (h : E ≤ F) :=
   @Module.Basis (Fin (finiteCoefficientDegree ℓ h))
-    (PadicAlgCl.integers ℓ E.1) (PadicAlgCl.integers ℓ F.1)
+    (PadicAlgCl.integers ℓ E.val) (PadicAlgCl.integers ℓ F.val)
     inferInstance inferInstance
-    (Module.compHom (PadicAlgCl.integers ℓ F.1) (finiteCoefficientIntegersMap ℓ h))
+    (Module.compHom (PadicAlgCl.integers ℓ F.val) (finiteCoefficientIntegersMap ℓ h))
 
 /-- The condensed integral inclusion, by postcomposition on continuous functions. -/
 noncomputable def finiteCoefficientIntegersPointMap
     {E F : PadicAlgCl.FiniteIntermediateField ℓ} (h : E ≤ F) :
-    Profinite.padicIntegersRingObj.{u} ℓ E.1 ⟶ Profinite.padicIntegersRingObj ℓ F.1 :=
+    Profinite.padicIntegersRingObj.{u} ℓ E.val ⟶ Profinite.padicIntegersRingObj ℓ F.val :=
   (sheafCompose (coherentTopology Profinite.{u})
     (forget₂ RingCat.{u + 1} AddCommGrpCat.{u + 1})).map
       (Profinite.continuousMapRingSheafMap (finiteCoefficientIntegersMap ℓ h)
@@ -100,7 +100,7 @@ noncomputable def finiteCoefficientPointSummand
 /-- The integral summand on X, with exactly the multiplication-by-b formula. -/
 noncomputable abbrev finiteCoefficientIntegralSummand (X : Scheme.{u})
     {E F : PadicAlgCl.FiniteIntermediateField ℓ} (h : E ≤ F)
-    (b : PadicAlgCl.integers ℓ F.1) :=
+    (b : PadicAlgCl.integers ℓ F.val) :=
   (upperStarFromPoint X).map (finiteCoefficientPointSummand
     (finiteCoefficientIntegersMap ℓ h)
     ((continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _ |>.subtype_mk _) b)
@@ -108,17 +108,17 @@ noncomputable abbrev finiteCoefficientIntegralSummand (X : Scheme.{u})
 /-- The rational summand on X, using the same integral basis vector in F. -/
 noncomputable abbrev finiteCoefficientRationalSummand (X : Scheme.{u})
     {E F : PadicAlgCl.FiniteIntermediateField ℓ} (h : E ≤ F)
-    (b : PadicAlgCl.integers ℓ F.1) :=
+    (b : PadicAlgCl.integers ℓ F.val) :=
   (upperStarFromPoint X).map (finiteCoefficientPointSummand
     (IntermediateField.inclusion h).toRingHom
-    (continuous_subtypeVal.subtype_mk _) (b : F.1))
+    (continuous_subtypeVal.subtype_mk _) (b : F.val))
 
 /-- The i-th integral free-module summand, on underlying abelian sheaves. -/
 noncomputable abbrev finiteCoefficientIntegralLeg (X : Scheme.{u})
     {E F : PadicAlgCl.FiniteIntermediateField ℓ} (h : E ≤ F)
     (i : Fin (finiteCoefficientDegree ℓ h)) :=
   (biproduct.ι (fun _ : Fin (finiteCoefficientDegree ℓ h) =>
-    Mod.regular (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)) i).hom
+    Mod.regular (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)) i).hom
 
 /-- The i-th rational free-module summand, on underlying abelian sheaves. -/
 noncomputable abbrev finiteCoefficientRationalLeg (X : Scheme.{u})
@@ -263,23 +263,23 @@ private theorem integral_coordinates_continuous
     (b : finiteCoefficientIntegralBasis ℓ h) :
     letI := (finiteCoefficientIntegersMap ℓ h).toAlgebra
     ∀ i, Continuous (b.coord i) := by
-  let : Algebra (PadicAlgCl.integers ℓ E.1) (PadicAlgCl.integers ℓ F.1) :=
+  let : Algebra (PadicAlgCl.integers ℓ E.val) (PadicAlgCl.integers ℓ F.val) :=
     (finiteCoefficientIntegersMap ℓ h).toAlgebra
-  have : CompactSpace (PadicAlgCl.integers ℓ E.1) :=
-    PadicAlgCl.compactSpace_integers ℓ E.1
+  have : CompactSpace (PadicAlgCl.integers ℓ E.val) :=
+    PadicAlgCl.compactSpace_integers ℓ E.val
   have hc : Continuous (b.equivFun.symm :
-      (Fin (finiteCoefficientDegree ℓ h) → PadicAlgCl.integers ℓ E.1) →
-        PadicAlgCl.integers ℓ F.1) := by
+      (Fin (finiteCoefficientDegree ℓ h) → PadicAlgCl.integers ℓ E.val) →
+        PadicAlgCl.integers ℓ F.val) := by
     have heq : (b.equivFun.symm :
-        (Fin (finiteCoefficientDegree ℓ h) → PadicAlgCl.integers ℓ E.1) →
-          PadicAlgCl.integers ℓ F.1) = fun a ↦ ∑ i, a i • b i := by
+        (Fin (finiteCoefficientDegree ℓ h) → PadicAlgCl.integers ℓ E.val) →
+          PadicAlgCl.integers ℓ F.val) = fun a ↦ ∑ i, a i • b i := by
       funext a
       exact b.equivFun_symm_apply a
     rw [heq]
     apply continuous_finsetSum
     intro i _
     change Continuous (fun a : Fin (finiteCoefficientDegree ℓ h) →
-      PadicAlgCl.integers ℓ E.1 ↦ finiteCoefficientIntegersMap ℓ h (a i) * b i)
+      PadicAlgCl.integers ℓ E.val ↦ finiteCoefficientIntegersMap ℓ h (a i) * b i)
     have hmap : Continuous (finiteCoefficientIntegersMap ℓ h) :=
       (continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _ |>.subtype_mk _
     exact (hmap.comp (continuous_apply i)).mul_const (b i)
@@ -291,66 +291,66 @@ private theorem integral_basis_exists
     {E F : PadicAlgCl.FiniteIntermediateField ℓ} (h : E ≤ F) :
     Nonempty (finiteCoefficientIntegralBasis ℓ h) := by
   classical
-  let : Algebra E.1 F.1 := (IntermediateField.inclusion h).toAlgebra
-  let : Module E.1 F.1 := Algebra.toModule
-  let : IsScalarTower E.1 F.1 (PadicAlgCl ℓ) :=
+  let : Algebra E.val F.val := (IntermediateField.inclusion h).toAlgebra
+  let : Module E.val F.val := Algebra.toModule
+  let : IsScalarTower E.val F.val (PadicAlgCl ℓ) :=
     Subalgebra.inclusion.isScalarTower_right
-      (show E.1.toSubalgebra ≤ F.1.toSubalgebra from h) (PadicAlgCl ℓ)
-  let A := PadicAlgCl.integers ℓ E.1
-  let B := PadicAlgCl.integers ℓ F.1
-  let : Algebra A B := (PadicAlgCl.integersMap ℓ E.1 F.1).toAlgebra
+      (show E.val.toSubalgebra ≤ F.val.toSubalgebra from h) (PadicAlgCl ℓ)
+  let A := PadicAlgCl.integers ℓ E.val
+  let B := PadicAlgCl.integers ℓ F.val
+  let : Algebra A B := (PadicAlgCl.integersMap ℓ E.val F.val).toAlgebra
   let : Module A B := Algebra.toModule
-  let : Algebra A F.1 := ((algebraMap E.1 F.1).comp A.subtype).toAlgebra
-  let : Module A F.1 := Algebra.toModule
-  have : IsScalarTower A E.1 F.1 := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
-  have : IsScalarTower A B F.1 := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
-  have : Module.Finite A B := PadicAlgCl.finite_integersMap ℓ E.1 F.1
+  let : Algebra A F.val := ((algebraMap E.val F.val).comp A.subtype).toAlgebra
+  let : Module A F.val := Algebra.toModule
+  have : IsScalarTower A E.val F.val := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
+  have : IsScalarTower A B F.val := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
+  have : Module.Finite A B := PadicAlgCl.finite_integersMap ℓ E.val F.val
   have : Algebra.IsIntegral A B := Algebra.IsIntegral.of_finite A B
-  have : IsIntegralClosure B A F.1 :=
-    IsIntegralClosure.of_isIntegrallyClosed B A F.1
-  have : IsScalarTower ℚ_[ℓ] E.1 F.1 :=
-    PadicAlgCl.isScalarTower_of_algebra ℓ E.1 F.1
-  have : FiniteDimensional E.1 F.1 := Module.Finite.right ℚ_[ℓ] E.1 F.1
-  have : Module.IsTorsionFree A F.1 := by
+  have : IsIntegralClosure B A F.val :=
+    IsIntegralClosure.of_isIntegrallyClosed B A F.val
+  have : IsScalarTower ℚ_[ℓ] E.val F.val :=
+    PadicAlgCl.isScalarTower_of_algebra ℓ E.val F.val
+  have : FiniteDimensional E.val F.val := Module.Finite.right ℚ_[ℓ] E.val F.val
+  have : Module.IsTorsionFree A F.val := by
     rw [Module.isTorsionFree_iff_algebraMap_injective]
-    exact (algebraMap E.1 F.1).injective.comp Subtype.val_injective
-  have : Module.Free A B := IsIntegralClosure.module_free A E.1 F.1 B
+    exact (algebraMap E.val F.val).injective.comp Subtype.val_injective
+  have : Module.Free A B := IsIntegralClosure.module_free A E.val F.val B
   have hr : Module.finrank A B = finiteCoefficientDegree ℓ h :=
-    IsIntegralClosure.rank A E.1 F.1 B
+    IsIntegralClosure.rank A E.val F.val B
   exact ⟨Module.finBasisOfFinrankEq A B hr⟩
 
 private theorem rational_basis
     {E F : PadicAlgCl.FiniteIntermediateField ℓ} (h : E ≤ F)
     (b : finiteCoefficientIntegralBasis ℓ h) :
-    ∃ c : @Module.Basis (Fin (finiteCoefficientDegree ℓ h)) E.1 F.1
+    ∃ c : @Module.Basis (Fin (finiteCoefficientDegree ℓ h)) E.val F.val
       inferInstance inferInstance
-      (Module.compHom F.1 (IntermediateField.inclusion h).toRingHom),
-      ∀ i, c i = (b i : F.1) := by
+      (Module.compHom F.val (IntermediateField.inclusion h).toRingHom),
+      ∀ i, c i = (b i : F.val) := by
   classical
-  let : Algebra E.1 F.1 := (IntermediateField.inclusion h).toAlgebra
-  let : Module E.1 F.1 := Algebra.toModule
-  let : IsScalarTower E.1 F.1 (PadicAlgCl ℓ) :=
+  let : Algebra E.val F.val := (IntermediateField.inclusion h).toAlgebra
+  let : Module E.val F.val := Algebra.toModule
+  let : IsScalarTower E.val F.val (PadicAlgCl ℓ) :=
     Subalgebra.inclusion.isScalarTower_right
-      (show E.1.toSubalgebra ≤ F.1.toSubalgebra from h) (PadicAlgCl ℓ)
-  let A := PadicAlgCl.integers ℓ E.1
-  let B := PadicAlgCl.integers ℓ F.1
+      (show E.val.toSubalgebra ≤ F.val.toSubalgebra from h) (PadicAlgCl ℓ)
+  let A := PadicAlgCl.integers ℓ E.val
+  let B := PadicAlgCl.integers ℓ F.val
   let : Algebra A B := (finiteCoefficientIntegersMap ℓ h).toAlgebra
   let : Module A B := Algebra.toModule
-  let : Algebra A F.1 := ((algebraMap E.1 F.1).comp A.subtype).toAlgebra
-  let : Module A F.1 := Algebra.toModule
-  have : IsScalarTower A E.1 F.1 := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
-  have : IsScalarTower A B F.1 := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
-  have : Module.Finite A B := PadicAlgCl.finite_integersMap ℓ E.1 F.1
+  let : Algebra A F.val := ((algebraMap E.val F.val).comp A.subtype).toAlgebra
+  let : Module A F.val := Algebra.toModule
+  have : IsScalarTower A E.val F.val := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
+  have : IsScalarTower A B F.val := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
+  have : Module.Finite A B := PadicAlgCl.finite_integersMap ℓ E.val F.val
   have : Algebra.IsIntegral A B := Algebra.IsIntegral.of_finite A B
-  have : IsIntegralClosure B A F.1 :=
-    IsIntegralClosure.of_isIntegrallyClosed B A F.1
-  have : IsScalarTower ℚ_[ℓ] E.1 F.1 :=
-    PadicAlgCl.isScalarTower_of_algebra ℓ E.1 F.1
-  have : FiniteDimensional E.1 F.1 := Module.Finite.right ℚ_[ℓ] E.1 F.1
-  have : IsLocalization (Algebra.algebraMapSubmonoid B (nonZeroDivisors A)) F.1 :=
-    IsIntegralClosure.isLocalization A E.1 F.1 B
-  exact ⟨b.localizationLocalization E.1 (nonZeroDivisors A) F.1,
-    fun i ↦ b.localizationLocalization_apply E.1 (nonZeroDivisors A) F.1 i⟩
+  have : IsIntegralClosure B A F.val :=
+    IsIntegralClosure.of_isIntegrallyClosed B A F.val
+  have : IsScalarTower ℚ_[ℓ] E.val F.val :=
+    PadicAlgCl.isScalarTower_of_algebra ℓ E.val F.val
+  have : FiniteDimensional E.val F.val := Module.Finite.right ℚ_[ℓ] E.val F.val
+  have : IsLocalization (Algebra.algebraMapSubmonoid B (nonZeroDivisors A)) F.val :=
+    IsIntegralClosure.isLocalization A E.val F.val B
+  exact ⟨b.localizationLocalization E.val (nonZeroDivisors A) F.val,
+    fun i ↦ b.localizationLocalization_apply E.val (nonZeroDivisors A) F.val i⟩
 
 private theorem finite_free_flat
     (X : Scheme.{u}) (R S : Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
@@ -381,20 +381,20 @@ private theorem integral_sheaf_basis
     {E F : PadicAlgCl.FiniteIntermediateField ℓ} (h : E ≤ F)
     (b : finiteCoefficientIntegralBasis ℓ h) :
     ∃ e : ∀ X : Scheme.{u},
-      Mod.finiteFree (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)
+      Mod.finiteFree (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)
           (finiteCoefficientDegree ℓ h) ≅
         (Mod.comap (coefficientMap (finiteCoefficientIntegersPointMap ℓ h) X)).obj
-          (Mod.regular (condensedRingObj (Profinite.padicIntegersRingObj ℓ F.1) X)),
+          (Mod.regular (condensedRingObj (Profinite.padicIntegersRingObj ℓ F.val) X)),
       ∀ X i, finiteCoefficientIntegralLeg ℓ X h i ≫ (e X).hom.hom =
         finiteCoefficientIntegralSummand ℓ X h (b i) := by
   classical
-  let : Algebra (PadicAlgCl.integers ℓ E.1) (PadicAlgCl.integers ℓ F.1) :=
+  let : Algebra (PadicAlgCl.integers ℓ E.val) (PadicAlgCl.integers ℓ F.val) :=
     (finiteCoefficientIntegersMap ℓ h).toAlgebra
   obtain ⟨θ, hθ⟩ := continuous_basis_iso
     ((continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _ |>.subtype_mk _)
     (finiteCoefficientDegree ℓ h) b (integral_coordinates_continuous ℓ h b)
   have he (X : Scheme.{u}) := pullback_basis_iso
-    (Profinite.padicIntegersRingObj ℓ E.1) (Profinite.padicIntegersRingObj ℓ F.1)
+    (Profinite.padicIntegersRingObj ℓ E.val) (Profinite.padicIntegersRingObj ℓ F.val)
     (finiteCoefficientIntegersPointMap ℓ h) (finiteCoefficientDegree ℓ h) θ X
   refine ⟨fun X ↦ (he X).choose, ?_⟩
   intro X i
@@ -411,27 +411,27 @@ private theorem rational_sheaf_basis
       ∀ X i, finiteCoefficientRationalLeg ℓ X h i ≫ (e X).hom.hom =
         finiteCoefficientRationalSummand ℓ X h (b i) := by
   classical
-  let : Algebra E.1 F.1 := (IntermediateField.inclusion h).toAlgebra
-  let : Module E.1 F.1 := Algebra.toModule
-  have : IsScalarTower ℚ_[ℓ] E.1 F.1 := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
+  let : Algebra E.val F.val := (IntermediateField.inclusion h).toAlgebra
+  let : Module E.val F.val := Algebra.toModule
+  have : IsScalarTower ℚ_[ℓ] E.val F.val := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
   obtain ⟨c, hc⟩ := rational_basis ℓ h b
   have hcoord (i : Fin (finiteCoefficientDegree ℓ h)) : Continuous (c.coord i) :=
     ((c.coord i).restrictScalars ℚ_[ℓ]).continuous_of_finiteDimensional
   obtain ⟨θ, hθ⟩ := continuous_basis_iso
     (continuous_subtypeVal.subtype_mk _) _ c hcoord
   have he (X : Scheme.{u}) := pullback_basis_iso
-    (Profinite.continuousMapRingObj E.1) (Profinite.continuousMapRingObj F.1)
+    (Profinite.continuousMapRingObj E.val) (Profinite.continuousMapRingObj F.val)
     (Profinite.padicSubfieldRingObjMap ℓ h) (finiteCoefficientDegree ℓ h) θ X
   refine ⟨fun X ↦ (he X).choose, ?_⟩
   intro X i
   exact ((he X).choose_spec i).trans
     (congrArg (upperStarFromPoint X).map ((hθ i).trans (congrArg
-      (finiteCoefficientPointSummand (algebraMap E.1 F.1)
+      (finiteCoefficientPointSummand (algebraMap E.val F.val)
         (continuous_subtypeVal.subtype_mk _)) (hc i))))
 
 private theorem integral_rational_summand_square
     {E F : PadicAlgCl.FiniteIntermediateField ℓ} (h : E ≤ F)
-    (b : PadicAlgCl.integers ℓ F.1) (X : Scheme.{u}) :
+    (b : PadicAlgCl.integers ℓ F.val) (X : Scheme.{u}) :
     finiteCoefficientIntegralSummand ℓ X h b ≫ padicIntegersToPadicSubfield X ℓ F =
       padicIntegersToPadicSubfield X ℓ E ≫ finiteCoefficientRationalSummand ℓ X h b := by
   change (upperStarFromPoint X).map _ ≫ (upperStarFromPoint X).map _ =
@@ -479,10 +479,10 @@ theorem cartesianCoefficients_finiteFree
     Nonempty (finiteCoefficientIntegralBasis ℓ h) ∧
     (∀ b : finiteCoefficientIntegralBasis ℓ h,
       ∃ e₀ : ∀ X : Scheme.{u},
-        Mod.finiteFree (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)
+        Mod.finiteFree (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)
             (finiteCoefficientDegree ℓ h) ≅
           (Mod.comap (coefficientMap (finiteCoefficientIntegersPointMap ℓ h) X)).obj
-            (Mod.regular (condensedRingObj (Profinite.padicIntegersRingObj ℓ F.1) X)),
+            (Mod.regular (condensedRingObj (Profinite.padicIntegersRingObj ℓ F.val) X)),
       ∃ e₁ : ∀ X : Scheme.{u},
         Mod.finiteFree (padicSubfieldRingObj X ℓ E) (finiteCoefficientDegree ℓ h) ≅
           (Mod.comap (padicSubfieldRingObjMap X ℓ h)).obj
@@ -501,14 +501,14 @@ theorem cartesianCoefficients_finiteFree
       (∀ (X Y : Scheme.{u}) (f : X ⟶ Y) (i : Fin (finiteCoefficientDegree ℓ h)),
         (f)^*[AddCommGrpCat.{u + 1}].map
             (finiteCoefficientIntegralLeg ℓ Y h i ≫ (e₀ Y).hom.hom) ≫
-              condensedPullbackHom (Profinite.padicIntegersRingObj ℓ F.1) f =
-          condensedPullbackHom (Profinite.padicIntegersRingObj ℓ E.1) f ≫
+              condensedPullbackHom (Profinite.padicIntegersRingObj ℓ F.val) f =
+          condensedPullbackHom (Profinite.padicIntegersRingObj ℓ E.val) f ≫
             finiteCoefficientIntegralLeg ℓ X h i ≫ (e₀ X).hom.hom) ∧
       (∀ (X Y : Scheme.{u}) (f : X ⟶ Y) (i : Fin (finiteCoefficientDegree ℓ h)),
         (f)^*[AddCommGrpCat.{u + 1}].map
             (finiteCoefficientRationalLeg ℓ Y h i ≫ (e₁ Y).hom.hom) ≫
-              condensedPullbackHom (Profinite.continuousMapRingObj F.1) f =
-          condensedPullbackHom (Profinite.continuousMapRingObj E.1) f ≫
+              condensedPullbackHom (Profinite.continuousMapRingObj F.val) f =
+          condensedPullbackHom (Profinite.continuousMapRingObj E.val) f ≫
             finiteCoefficientRationalLeg ℓ X h i ≫ (e₁ X).hom.hom)) ∧
     (∀ X : Scheme.{u},
       PreservesFiniteLimits
@@ -530,23 +530,23 @@ theorem cartesianCoefficients_finiteFree
         (integral_rational_summand_square ℓ h (b i) X)
     · intro X Y f i
       exact point_basis_naturality
-        (R := Profinite.padicIntegersRingObj ℓ E.1)
-        (S := Profinite.padicIntegersRingObj ℓ F.1)
+        (R := Profinite.padicIntegersRingObj ℓ E.val)
+        (S := Profinite.padicIntegersRingObj ℓ F.val)
         (finiteCoefficientPointSummand (finiteCoefficientIntegersMap ℓ h)
           ((continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _
             |>.subtype_mk _) (b i)) f _ _ (h₀ X i) (h₀ Y i)
     · intro X Y f i
       exact point_basis_naturality
-        (R := Profinite.continuousMapRingObj E.1)
-        (S := Profinite.continuousMapRingObj F.1)
+        (R := Profinite.continuousMapRingObj E.val)
+        (S := Profinite.continuousMapRingObj F.val)
         (finiteCoefficientPointSummand (IntermediateField.inclusion h).toRingHom
-          (continuous_subtypeVal.subtype_mk _) (b i : F.1)) f _ _ (h₁ X i) (h₁ Y i)
+          (continuous_subtypeVal.subtype_mk _) (b i : F.val)) f _ _ (h₁ X i) (h₁ Y i)
   · intro X
     obtain ⟨b⟩ := integral_basis_exists ℓ h
     obtain ⟨e₀, _⟩ := integral_sheaf_basis.{u} ℓ h b
     exact ⟨finite_free_flat X
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ F.1) X)
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ F.val) X)
       (coefficientMap (finiteCoefficientIntegersPointMap ℓ h) X)
       (finiteCoefficientDegree ℓ h) (e₀ X), inferInstance⟩
 
