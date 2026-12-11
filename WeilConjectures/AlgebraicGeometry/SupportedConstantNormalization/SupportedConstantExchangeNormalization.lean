@@ -475,7 +475,7 @@ private lemma normalized_cokernel_iso
       simpa only [Iso.hom_inv_id_assoc] using hb.symm))
   have he : e.hom = d := by
     apply (cancel_epi (L.map p)).mp
-    exact (CokernelCofork.π_mapOfIsColimit c _ _).trans hd.symm
+    exact (CokernelCofork.π_mapOfIsColimit _ c _).trans hd.symm
   refine ⟨?_, ?_⟩
   · rw [← he]
     infer_instance
