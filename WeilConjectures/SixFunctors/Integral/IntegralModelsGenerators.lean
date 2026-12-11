@@ -575,15 +575,15 @@ attribute [local irreducible] upperStarFromPoint upperStarFromPointComp
 noncomputable def finiteCoefficientExtension (X : Scheme.{u}) (ℓ : ℕ)
     [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ) :
     CategoryTheory.Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X) ⥤
+        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X) ⥤
     CategoryTheory.Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-        (condensedRingObj (Profinite.continuousMapRingObj E.1) X) :=
+        (condensedRingObj (Profinite.continuousMapRingObj E.val) X) :=
   Mod.extendScalars (AlgebraicGeometry.ProEtale.padicIntegersToPadicSubfield X ℓ E)
 /-- Canonical extension of scalars from a finite subextension to the algebraic closure. -/
 noncomputable def qlbarCoefficientExtension (X : Scheme.{u}) (ℓ : ℕ)
     [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ) :
     CategoryTheory.Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-        (condensedRingObj (Profinite.continuousMapRingObj E.1) X) ⥤
+        (condensedRingObj (Profinite.continuousMapRingObj E.val) X) ⥤
     CategoryTheory.Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
         (condensedRingObj (Profinite.padicAlgClRingObj ℓ) X) :=
   Mod.extendScalars (AlgebraicGeometry.ProEtale.coefficientMap
@@ -592,11 +592,11 @@ noncomputable def qlbarCoefficientExtension (X : Scheme.{u}) (ℓ : ℕ)
 /-- Canonical coefficient specialization used in the integral generator statement. -/
 noncomputable abbrev integralCoefficientObject (X : Scheme.{u}) (ℓ : ℕ)
     [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ) :=
-  (coefficientRing X (Mon.mk (Profinite.padicIntegersRingObj ℓ E.1))).X
+  (coefficientRing X (Mon.mk (Profinite.padicIntegersRingObj ℓ E.val))).X
 /-- Canonical coefficient specialization used in the integral generator statement. -/
 noncomputable abbrev finiteCoefficientObject (X : Scheme.{u}) (ℓ : ℕ)
     [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ) :=
-  (coefficientRing X (Mon.mk (Profinite.continuousMapRingObj E.1))).X
+  (coefficientRing X (Mon.mk (Profinite.continuousMapRingObj E.val))).X
 /-- Canonical coefficient specialization used in the integral generator statement. -/
 noncomputable abbrev qlbarCoefficientObject (X : Scheme.{u}) (ℓ : ℕ)
     [Fact ℓ.Prime] :=
@@ -630,7 +630,7 @@ noncomputable def integralModelGenerator (X : Scheme.{u}) (ℓ : ℕ)
     CondensedRing.LocallyFree (integralCoefficientObject S ℓ E) L₀ ∧
     K = (DerivedCategory.singleFunctor _ 0).obj
       ((finiteCoefficientExtension X ℓ E).obj
-        (integralLowerShriek X (Profinite.padicIntegersRingObj ℓ E.1) u i L₀))
+        (integralLowerShriek X (Profinite.padicIntegersRingObj ℓ E.val) u i L₀))
 
 /-- The class obtained from integral generators after the further extension to `Q̄_ℓ`. -/
 noncomputable def qlbarModelGenerator (X : Scheme.{u}) (ℓ : ℕ)
@@ -646,7 +646,7 @@ noncomputable def qlbarModelGenerator (X : Scheme.{u}) (ℓ : ℕ)
     K = (DerivedCategory.singleFunctor _ 0).obj
       ((qlbarCoefficientExtension X ℓ E).obj
         ((finiteCoefficientExtension X ℓ E).obj
-          (integralLowerShriek X (Profinite.padicIntegersRingObj ℓ E.1) u i L₀)))
+          (integralLowerShriek X (Profinite.padicIntegersRingObj ℓ E.val) u i L₀)))
 
 /-- Constant scalars act on continuous functions by constant functions. -/
 noncomputable def integralModelConstantScalars (X : Scheme.{u}) (A : Type)
@@ -699,7 +699,7 @@ instance integralModelIntrinsicRealization_additive (X : Scheme.{u}) (A : Type)
 /-- The pulled-back reduction modulo the actual exponent `n` (not `n+1`). -/
 noncomputable abbrev integralModelReductionMap (X : Scheme.{u}) (ℓ : ℕ)
     [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ)
-    (π : PadicAlgCl.integers ℓ E.1) (n : ℕ) :=
+    (π : PadicAlgCl.integers ℓ E.val) (n : ℕ) :=
   completedCoefficientMap X (completedReduction ℓ E π (n - 1))
 
 set_option backward.isDefEq.respectTransparency.types false in
@@ -708,7 +708,7 @@ bounded constructible etale origin. `completedResidue` indexes powers by `m+1`, 
 positive level `n` we use `m=n-1`. Finiteness and discreteness are conclusions, not assumptions. -/
 noncomputable def integralReductionHasEtaleOrigin (X : Scheme.{u}) (ℓ : ℕ)
     [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ)
-    (π : PadicAlgCl.integers ℓ E.1)
+    (π : PadicAlgCl.integers ℓ E.val)
     {S V : Scheme.{u}} (u : S ⟶ V) (i : V ⟶ X)
     [IsOpenImmersion u] [IsClosedImmersion i]
     (L₀ : Mod (Sheaf (Scheme.ProEt.topology S) Ab.{u + 1})
@@ -720,8 +720,8 @@ noncomputable def integralReductionHasEtaleOrigin (X : Scheme.{u}) (ℓ : ℕ)
         DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1}) A) :=
     (Mod.extendScalars φ).leftDerivedFunctor
   let K := (DerivedCategory.singleFunctor _ 0).obj
-    (integralLowerShriek X (Profinite.padicIntegersRingObj ℓ E.1) u i L₀)
-  constantModelBoundedConstructible (Profinite.padicIntegersRingObj ℓ E.1) X K ∧
+    (integralLowerShriek X (Profinite.padicIntegersRingObj ℓ E.val) u i L₀)
+  constantModelBoundedConstructible (Profinite.padicIntegersRingObj ℓ E.val) X K ∧
   ∀ n : ℕ, 1 ≤ n →
     let A := completedResidue ℓ E π (n - 1)
     let Kbar := (derivedScalar (integralModelReductionMap X ℓ E π n).hom).obj K
@@ -886,7 +886,7 @@ private theorem integralModel_qlbar_of_finite
     (hfinite : ∀ (E : PadicAlgCl.FiniteIntermediateField ℓ)
       (K : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
         (finiteCoefficientObject X ℓ E))),
-      constantModelBoundedConstructible (Profinite.continuousMapRingObj E.1) X K →
+      constantModelBoundedConstructible (Profinite.continuousMapRingObj E.val) X K →
       (sInf {P | integralModelGenerator X ℓ E ≤ P ∧ P.IsTriangulated ∧
         P.IsClosedUnderIsomorphisms}) K)
     (K : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
@@ -909,7 +909,7 @@ private theorem integralModel_qlbar_of_finite
   refine ⟨_, ⟨S, V, j, i, hj, hi, L₀, hL₀, rfl⟩, ⟨?_⟩⟩
   exact (T.mapDerivedCategorySingleFunctor 0).app
     ((finiteCoefficientExtension X ℓ E).obj
-      (integralLowerShriek X (Profinite.padicIntegersRingObj ℓ E.1) j i L₀))
+      (integralLowerShriek X (Profinite.padicIntegersRingObj ℓ E.val) j i L₀))
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem integralModel_locallyFree_flat
@@ -956,10 +956,13 @@ private theorem integralModel_flat_derived_single
   have := F.isIso_leftDerivedFunctorCounit_app_of_kFlat K hK
   exact ⟨(integralModel_derivedScalar φ).mapIso
       ((DerivedCategory.singleFunctorIsoCompQ _ 0).app M ≪≫
+        eqToIso (by rfl) ≪≫
         ((DerivedCategory.quotientCompQhIso _).app K).symm) ≪≫
     asIso (F.leftDerivedFunctorCounit.app
       ((HomotopyCategory.quotient _ (.up ℤ)).obj K)) ≪≫
+    eqToIso (by rfl) ≪≫
     DerivedCategory.Qh.mapIso ((F.mapHomotopyCategoryFactors (.up ℤ)).app K) ≪≫
+    eqToIso (by rfl) ≪≫
     (DerivedCategory.quotientCompQhIso _).app
       ((F.mapHomologicalComplex (.up ℤ)).obj K) ≪≫
     DerivedCategory.Q.mapIso ((HomologicalComplex.singleMapHomologicalComplex F
@@ -1083,6 +1086,7 @@ private theorem integralModel_lisse_transport
     have h := hP T f hf N hN
     exact P.prop_of_iso
       ((F.mapDerivedCategorySingleFunctor 0).app _ ≪≫
+        eqToIso (by rfl) ≪≫
         (DerivedCategory.singleFunctor _ 0).mapIso
           (e.symm ≪≫ (Mod.extendScalars (coefficientMap c X)).mapIso
             ((integralModel_comap_extension a f).app M))).symm h
@@ -1094,6 +1098,7 @@ private theorem integralModel_lisse_transport
         exact (upperStarFromPoint S).map_id B) ≪≫ Mod.comapId _).app L
   exact P.prop_of_iso
     ((F.mapDerivedCategorySingleFunctor 0).app _ ≪≫
+      eqToIso (by rfl) ≪≫
       (DerivedCategory.singleFunctor _ 0).mapIso
         ((integralModel_comap_extension b d).app L' ≪≫
           (coefficientHeartLocallyClosedExtension B d inferInstance).mapIso e)) h
@@ -1144,50 +1149,50 @@ private theorem integralModel_generator_contains
     (E : PadicAlgCl.FiniteIntermediateField ℓ)
     (P : ObjectProperty (DerivedCategory (Mod
       (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-        (condensedRingObj (Profinite.continuousMapRingObj E.1) X))))
+        (condensedRingObj (Profinite.continuousMapRingObj E.val) X))))
     (hP : integralModelGenerator X ℓ E ≤ P)
     (T : Scheme.{u}) (f : T ⟶ X) (hf : IsImmersion f)
     (M : Mod (Sheaf (Scheme.ProEt.topology T) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) T))
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) T))
     (hM : CondensedRing.LocallyFree _ M) :
     P ((DerivedCategory.singleFunctor _ 0).obj
       ((Mod.extendScalars (coefficientMap
         (ProEtale.padicIntegersRingObjToContinuousMapRingObj ℓ E) X)).obj
           ((coefficientHeartLocallyClosedExtension
-            (Profinite.padicIntegersRingObj ℓ E.1) f hf).obj M))) := by
+            (Profinite.padicIntegersRingObj ℓ E.val) f hf).obj M))) := by
   let := hf
   have : TopologicalSpace.NoetherianSpace T := f.isEmbedding.isInducing.noetherianSpace
   exact hP _ ⟨T, f.image, f.toImage, f.imageι, inferInstance, inferInstance, M, hM, rfl⟩
 
 set_option backward.isDefEq.respectTransparency.types false in
 private theorem integralModel_liftIntegers (ℓ : ℕ) [Fact ℓ.Prime]
-    (E : PadicAlgCl.FiniteIntermediateField ℓ) (x : ULift.{u} E.1) :
-    x ∈ Padic.coefficientExtensionIntegers ℓ (ULift.{u} E.1) ↔ ‖x.down‖ ≤ 1 := by
-  let : NormedField (ULift.{u} E.1) :=
-    { (inferInstance : NormedCommRing (ULift.{u} E.1)),
-      (inferInstance : Field (ULift.{u} E.1)) with
+    (E : PadicAlgCl.FiniteIntermediateField ℓ) (x : ULift.{u} E.val) :
+    x ∈ Padic.coefficientExtensionIntegers ℓ (ULift.{u} E.val) ↔ ‖x.down‖ ≤ 1 := by
+  let : NormedField (ULift.{u} E.val) :=
+    { (inferInstance : NormedCommRing (ULift.{u} E.val)),
+      (inferInstance : Field (ULift.{u} E.val)) with
       norm_mul a b := norm_mul a.down b.down }
-  have h := (Padic.coefficientExtensionIntegers_dvr ℓ (ULift.{u} E.1)).choose_spec.1 x
-  change x ∈ Padic.coefficientExtensionIntegers ℓ (ULift.{u} E.1) ↔ _ at h
+  have h := (Padic.coefficientExtensionIntegers_dvr ℓ (ULift.{u} E.val)).choose_spec.1 x
+  change x ∈ Padic.coefficientExtensionIntegers ℓ (ULift.{u} E.val) ↔ _ at h
   rw [h]
-  change spectralNorm ℚ_[ℓ] (ULift.{u} E.1) x ≤ 1 ↔ _
+  change spectralNorm ℚ_[ℓ] (ULift.{u} E.val) x ≤ 1 ↔ _
   rw [← NormedAlgebra.norm_eq_spectralNorm ℚ_[ℓ]]
   rfl
 
 private theorem integralModel_liftTopology (ℓ : ℕ) [Fact ℓ.Prime]
     (E : PadicAlgCl.FiniteIntermediateField ℓ) :
-    (fun m : MetricSpace (ULift.{u} E.1) ↦
+    (fun m : MetricSpace (ULift.{u} E.val) ↦
       m.toPseudoMetricSpace.toUniformSpace.toTopologicalSpace)
-        (spectralNorm.normedField ℚ_[ℓ] (ULift.{u} E.1)).toMetricSpace =
-        (inferInstance : TopologicalSpace (ULift.{u} E.1)) := by
-  let : NormedField (ULift.{u} E.1) :=
-    { (inferInstance : NormedCommRing (ULift.{u} E.1)),
-      (inferInstance : Field (ULift.{u} E.1)) with
+        (spectralNorm.normedField ℚ_[ℓ] (ULift.{u} E.val)).toMetricSpace =
+        (inferInstance : TopologicalSpace (ULift.{u} E.val)) := by
+  let : NormedField (ULift.{u} E.val) :=
+    { (inferInstance : NormedCommRing (ULift.{u} E.val)),
+      (inferInstance : Field (ULift.{u} E.val)) with
       norm_mul a b := norm_mul a.down b.down }
   exact congrArg
-    (fun m : MetricSpace (ULift.{u} E.1) ↦
+    (fun m : MetricSpace (ULift.{u} E.val) ↦
       m.toPseudoMetricSpace.toUniformSpace.toTopologicalSpace)
-    (integralModel_spectralMetric (T := ULift.{u} E.1) ℓ)
+    (integralModel_spectralMetric (T := ULift.{u} E.val) ℓ)
 
 -- Convert the lattice predicate while its coefficient field is still abstract.
 -- Specializing both large ring-sheaf constructions before this conversion is expensive.
@@ -1231,7 +1236,7 @@ private theorem integralModel_lattice_small
     [QuasiCompact (X ↘ Spec (.of k))] [IsSeparated (X ↘ Spec (.of k))]
     [IsNoetherian X] (E : PadicAlgCl.FiniteIntermediateField ℓ)
     {S : Scheme.{u}} (d : S ⟶ X) [IsImmersion d] :
-    integralModel_latticeTopology ℓ (ULift.{u} E.1) d ULift.topologicalSpace inferInstance := by
+    integralModel_latticeTopology ℓ (ULift.{u} E.val) d ULift.topologicalSpace inferInstance := by
   have : TopologicalSpace.NoetherianSpace S :=
     d.isEmbedding.isInducing.noetherianSpace
   have : IsLocallyNoetherian S := LocallyOfFiniteType.isLocallyNoetherian d
@@ -1247,17 +1252,17 @@ private theorem integralModel_lattice_small
   have : IsSeparated (S ↘ Spec (.of k)) := by
     change IsSeparated (d ≫ (X ↘ Spec (.of k)))
     infer_instance
-  let t : TopologicalSpace (ULift.{u} E.1) :=
-    (fun m : MetricSpace (ULift.{u} E.1) ↦
+  let t : TopologicalSpace (ULift.{u} E.val) :=
+    (fun m : MetricSpace (ULift.{u} E.val) ↦
       m.toPseudoMetricSpace.toUniformSpace.toTopologicalSpace)
-        (spectralNorm.normedField ℚ_[ℓ] (ULift.{u} E.1)).toMetricSpace
+        (spectralNorm.normedField ℚ_[ℓ] (ULift.{u} E.val)).toMetricSpace
   have ht : t = ULift.topologicalSpace := integralModel_liftTopology ℓ E
-  have htop : @IsTopologicalRing (ULift.{u} E.1) t inferInstance := by
+  have htop : @IsTopologicalRing (ULift.{u} E.val) t inferInstance := by
     rw [ht]
     infer_instance
-  have h : integralModel_latticeTopology ℓ (ULift.{u} E.1) d t htop :=
-    integralModel_lattice_data ℓ (ULift.{u} E.1) k d
-      (exists_latticeSubquotientFiltration ℓ (ULift.{u} E.1) p k (Ne.symm hℓp) S X d)
+  have h : integralModel_latticeTopology ℓ (ULift.{u} E.val) d t htop :=
+    integralModel_lattice_data ℓ (ULift.{u} E.val) k d
+      (exists_latticeSubquotientFiltration ℓ (ULift.{u} E.val) p k (Ne.symm hℓp) S X d)
   simpa only [ht] using h
 
 set_option backward.isDefEq.respectTransparency.types false in
@@ -1272,18 +1277,18 @@ private theorem integralModel_lisse_small
     [IsNoetherian X] (E : PadicAlgCl.FiniteIntermediateField ℓ)
     (P : ObjectProperty (DerivedCategory (Mod
       (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
-        (condensedRingObj (Profinite.continuousMapRingObj E.1) X))))
+        (condensedRingObj (Profinite.continuousMapRingObj E.val) X))))
     [htri : P.IsTriangulated] [hiso : P.IsClosedUnderIsomorphisms]
     (hP : integralModelGenerator X ℓ E ≤ P) :
-    integralModel_lisseExtensions (Profinite.continuousMapRingObj E.1) X P := by
+    integralModel_lisseExtensions (Profinite.continuousMapRingObj E.val) X P := by
   unfold integralModel_lisseExtensions
   intro S d hd L hL
   let := hd
   have hgen := integralModel_generator_contains X ℓ E P hP
-  let E' := ULift.{u} E.1
+  let E' := ULift.{u} E.val
   have hm := integralModel_liftIntegers.{u} ℓ E
   let O' := Padic.coefficientExtensionIntegers ℓ E'
-  let eO : PadicAlgCl.integers ℓ E.1 ≃+* O' :=
+  let eO : PadicAlgCl.integers ℓ E.val ≃+* O' :=
     { toFun := fun x ↦ ⟨ULift.up x.val, (hm _).mpr (by
         exact_mod_cast x.property)⟩
       invFun := fun x ↦ ⟨x.val.down, by
@@ -1293,7 +1298,7 @@ private theorem integralModel_lisse_small
       right_inv := fun x ↦ by cases x; rfl
       map_mul' := fun x y ↦ rfl
       map_add' := fun x y ↦ rfl }
-  let eF : E.1 ≃+* E' := ULift.ringEquiv.symm
+  let eF : E.val ≃+* E' := ULift.ringEquiv.symm
   let aO := integralModel_coefficientIso eO
     ((continuous_uliftUp.comp continuous_subtypeVal).subtype_mk _)
     ((continuous_uliftDown.comp continuous_subtypeVal).subtype_mk _)
@@ -1316,8 +1321,8 @@ private theorem integralModel_lisse_small
   have : IsMonHom (forget.map aF.hom) := Sheaf.isMonHom_sheafCompose_map _ aF.hom
   have hf := integralModel_lattice_small k p ℓ hℓp X E d
   apply integralModel_lisse_transport
-    (A := Profinite.padicIntegersRingObj ℓ E.1)
-    (B := Profinite.continuousMapRingObj E.1) (A' := A') (B' := B')
+    (A := Profinite.padicIntegersRingObj ℓ E.val)
+    (B := Profinite.continuousMapRingObj E.val) (A' := A') (B' := B')
     (AlgebraicGeometry.ProEtale.padicIntegersRingObjToContinuousMapRingObj ℓ E)
     c' (forget.map aO.hom) (forget.map aF.hom) ?_ X P hgen d hf L hL
   · dsimp only [aO, aF]
@@ -1519,38 +1524,38 @@ private theorem integralModel_locallyFree_scalar
     ((CondensedRing.pullIso c (C.f a)).app M)
 
 private theorem integralModel_residue_discrete (ℓ : ℕ) [Fact ℓ.Prime]
-    (E : PadicAlgCl.FiniteIntermediateField ℓ) (π : PadicAlgCl.integers ℓ E.1)
-    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.1))
+    (E : PadicAlgCl.FiniteIntermediateField ℓ) (π : PadicAlgCl.integers ℓ E.val)
+    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.val))
     (n : ℕ) : DiscreteTopology (completedResidue ℓ E π n) := by
   have hp : π ≠ 0 := by
     intro h
-    apply PadicAlgCl.maximalIdeal_integers_ne_bot ℓ E.1
+    apply PadicAlgCl.maximalIdeal_integers_ne_bot ℓ E.val
     rw [← hπ, h, Ideal.span_singleton_zero]
   let q := π ^ (n + 1)
-  have hq : (q.val : E.1) ≠ 0 := by
+  have hq : (q.val : E.val) ≠ 0 := by
     exact_mod_cast pow_ne_zero (n + 1) hp
-  let I : Ideal (PadicAlgCl.integers ℓ E.1) := (Ideal.span {π}) ^ (n + 1)
-  have hopen : IsOpen (I : Set (PadicAlgCl.integers ℓ E.1)) := by
+  let I : Ideal (PadicAlgCl.integers ℓ E.val) := (Ideal.span {π}) ^ (n + 1)
+  have hopen : IsOpen (I : Set (PadicAlgCl.integers ℓ E.val)) := by
     apply I.toAddSubgroup.isOpen_of_mem_nhds (g := 0)
-    have ho : IsOpen ((fun x : PadicAlgCl.integers ℓ E.1 ↦ (x : E.1)) ⁻¹'
-        Metric.ball 0 ‖(q : E.1)‖) :=
+    have ho : IsOpen ((fun x : PadicAlgCl.integers ℓ E.val ↦ (x : E.val)) ⁻¹'
+        Metric.ball 0 ‖(q : E.val)‖) :=
       Metric.isOpen_ball.preimage continuous_subtypeVal
     apply Filter.mem_of_superset (ho.mem_nhds (by
-      change dist (0 : E.1) 0 < ‖(q : E.1)‖
+      change dist (0 : E.val) 0 < ‖(q : E.val)‖
       simpa only [dist_self] using norm_pos_iff.mpr hq))
     intro x hx
-    have hx' : ‖(x : E.1)‖ < ‖(q : E.1)‖ := by
-      change dist (x : E.1) 0 < ‖(q : E.1)‖ at hx
+    have hx' : ‖(x : E.val)‖ < ‖(q : E.val)‖ := by
+      change dist (x : E.val) 0 < ‖(q : E.val)‖ at hx
       simpa only [dist_zero_right] using hx
-    have hdiv : (x : E.1) / q ∈ PadicAlgCl.integers ℓ E.1 := by
-      change ‖(x : E.1) / q‖₊ ≤ 1
+    have hdiv : (x : E.val) / q ∈ PadicAlgCl.integers ℓ E.val := by
+      change ‖(x : E.val) / q‖₊ ≤ 1
       rw [← NNReal.coe_le_coe, NNReal.coe_one, coe_nnNorm, norm_div]
       exact (div_le_one (norm_pos_iff.mpr hq)).2 hx'.le
     change x ∈ (Ideal.span {π}) ^ (n + 1)
     rw [Ideal.span_singleton_pow, Ideal.mem_span_singleton]
-    refine ⟨⟨(x : E.1) / q, hdiv⟩, ?_⟩
+    refine ⟨⟨(x : E.val) / q, hdiv⟩, ?_⟩
     apply Subtype.ext
-    change (x : E.1) = (q : E.1) * ((x : E.1) / q)
+    change (x : E.val) = (q : E.val) * ((x : E.val) / q)
     exact (mul_div_cancel₀ _ hq).symm
   exact QuotientAddGroup.discreteTopology hopen
 
@@ -1684,8 +1689,8 @@ private theorem integralModel_fixed_exact
 
 private theorem integralModel_subfieldRing_eq (ℓ : ℕ) [Fact ℓ.Prime]
     (E : PadicAlgCl.FiniteIntermediateField ℓ) :
-    Profinite.padicSubfieldCondensedRing.{u} ℓ E.1 =
-      Profinite.continuousMapRingSheaf.{u} E.1 := by
+    Profinite.padicSubfieldCondensedRing.{u} ℓ E.val =
+      Profinite.continuousMapRingSheaf.{u} E.val := by
   rfl
 
 set_option backward.isDefEq.respectTransparency false in
@@ -1698,15 +1703,15 @@ private theorem integralModel_finite_generation
     [IsNoetherian X] (E : PadicAlgCl.FiniteIntermediateField ℓ)
     (K : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
       (finiteCoefficientObject X ℓ E)))
-    (hK : constantModelBoundedConstructible (Profinite.continuousMapRingObj E.1) X K) :
+    (hK : constantModelBoundedConstructible (Profinite.continuousMapRingObj E.val) X K) :
     (sInf {P | integralModelGenerator X ℓ E ≤ P ∧ P.IsTriangulated ∧
       P.IsClosedUnderIsomorphisms}) K := by
   rw [unary_relation_sInf_iff]
   rintro P ⟨hP, htri, hiso⟩
   let := htri
   let := hiso
-  exact integralModel_generation_of_lisse X ℓ (Profinite.continuousMapRingSheaf E.1)
-    (Or.inl ⟨E.1, inferInstance, (integralModel_subfieldRing_eq ℓ E).symm⟩) P
+  exact integralModel_generation_of_lisse X ℓ (Profinite.continuousMapRingSheaf E.val)
+    (Or.inl ⟨E.val, inferInstance, (integralModel_subfieldRing_eq ℓ E).symm⟩) P
     (htri := htri) (hiso := hiso)
     (integralModel_lisse_small k p ℓ hℓp X E P
       (htri := htri) (hiso := hiso) hP) K hK
@@ -1779,8 +1784,8 @@ open scoped CategoryTheory.Obj in
 attribute [-instance] integralModel_coefficientMonObj in
 private theorem integralModel_reductions
     (X : Scheme.{u}) [IsNoetherian X] (ℓ : ℕ) [Fact ℓ.Prime]
-    (E : PadicAlgCl.FiniteIntermediateField ℓ) (π : PadicAlgCl.integers ℓ E.1)
-    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.1))
+    (E : PadicAlgCl.FiniteIntermediateField ℓ) (π : PadicAlgCl.integers ℓ E.val)
+    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.val))
     {S V : Scheme.{u}} (j : S ⟶ V) (i : V ⟶ X)
     [IsOpenImmersion j] [IsClosedImmersion i]
     (M : Mod (Sheaf (Scheme.ProEt.topology S) Ab.{u + 1})
@@ -1814,11 +1819,11 @@ theorem integral_models_generators
     [LocallyOfFiniteType (X ↘ Spec (.of k))]
     [QuasiCompact (X ↘ Spec (.of k))] [IsSeparated (X ↘ Spec (.of k))]
     (E : PadicAlgCl.FiniteIntermediateField ℓ)
-    (π : PadicAlgCl.integers ℓ E.1)
-    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.1)) :
+    (π : PadicAlgCl.integers ℓ E.val)
+    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.val)) :
     (∀ K : DerivedCategory (CategoryTheory.Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
         (finiteCoefficientObject X ℓ E)),
-      constantModelBoundedConstructible (Profinite.continuousMapRingObj E.1) X K →
+      constantModelBoundedConstructible (Profinite.continuousMapRingObj E.val) X K →
       (sInf {P | integralModelGenerator X ℓ E ≤ P ∧ P.IsTriangulated ∧
         P.IsClosedUnderIsomorphisms}) K) ∧
     (∀ K : DerivedCategory (CategoryTheory.Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})

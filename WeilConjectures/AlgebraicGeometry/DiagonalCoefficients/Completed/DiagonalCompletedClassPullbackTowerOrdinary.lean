@@ -62,12 +62,12 @@ def levelHom (n : ℕ) (M : A) :
     (e.hom.app M ≫ (O'.π n).app (F.obj M)) (by
       rw [Functor.map_nsmul, CategoryTheory.Functor.map_id, nsmul_conj]
       erw [O'.zero]
-      rw [Limits.comp_zero])).1
+      rw [Limits.comp_zero])).val
 
 @[reassoc]
 theorem levelHom_spec (n : ℕ) (M : A) :
     G.map ((O.π n).app M) ≫ levelHom F G O O' e n M = e.hom.app M ≫ (O'.π n).app (F.obj M) :=
-  (CokernelCofork.IsColimit.desc' (mapQuotient G O n M) _ _).2
+  (CokernelCofork.IsColimit.desc' (mapQuotient G O n M) _ _).property
 
 /-- The inverse levelwise comparison. -/
 def levelInv (n : ℕ) (M : A) :
@@ -79,12 +79,12 @@ def levelInv (n : ℕ) (M : A) :
           Functor.map_zero]
       rw [nsmul_conj]
       erw [h]
-      rw [Limits.comp_zero])).1
+      rw [Limits.comp_zero])).val
 
 omit [PreservesFiniteColimits G] in
 theorem levelInv_spec (n : ℕ) (M : A) :
     (O'.π n).app (F.obj M) ≫ levelInv F G O O' e n M = e.inv.app M ≫ G.map ((O.π n).app M) :=
-  (CokernelCofork.IsColimit.desc' (O'.quotient n (F.obj M)) _ _).2
+  (CokernelCofork.IsColimit.desc' (O'.quotient n (F.obj M)) _ _).property
 
 instance (n : ℕ) (M : A) : Epi (G.map ((O.π n).app M)) :=
   Cofork.IsColimit.epi (mapQuotient G O n M)
