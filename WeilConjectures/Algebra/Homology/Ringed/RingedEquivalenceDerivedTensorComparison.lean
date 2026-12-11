@@ -167,13 +167,13 @@ private theorem ringedEquivalence_kFlat_image
   let := cochainModulesPreadditive S
   let A := KFlatFixedTensor.Modules R
   let B := KFlatFixedTensor.Modules S
-  let : HasCoproducts.{0} A := fun I ↦ by
+  let : HasCoproducts.{0} A := .mk fun I ↦ by
     let : HasColimitsOfShape (Discrete I) (PresheafOfModules.{r}
         ((sheafCompose J (forget₂ CommRingCat.{r} RingCat.{r})).obj R).obj) :=
       PresheafOfModules.hasColimitsOfShape _ _
     exact
       SheafOfModules.instHasColimitsOfShapeOfPresheafOfModulesObjFunctorOppositeRingCatIsSheaf _ _
-  let : HasCoproducts.{0} B := fun I ↦ by
+  let : HasCoproducts.{0} B := .mk fun I ↦ by
     let : HasColimitsOfShape (Discrete I) (PresheafOfModules.{r}
         ((sheafCompose K (forget₂ CommRingCat.{r} RingCat.{r})).obj S).obj) :=
       PresheafOfModules.hasColimitsOfShape _ _

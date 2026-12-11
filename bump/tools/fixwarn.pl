@@ -1,14 +1,17 @@
 #!/usr/bin/env perl
 # Apply the `[apply] Instead, use `.name`` suggestions of the numericProjections linter.
-# Usage: perl bump/tools/fixwarn.pl build.log   (run from the repository root)
+# Usage: perl bump/tools/fixwarn.pl build.log [FILE...]   (run from the repository root)
 # The warning column points at the digit after the dot; edits are applied right-to-left per line.
-use strict; use warnings; use utf8;
+use strict; use warnings; use utf8; use Cwd qw(getcwd);
 binmode STDOUT, ':encoding(UTF-8)';
 my (%edits, $cur);
+# Optional: `fixwarn.pl LOG FILE...` only edits the listed files (lake lean replays the warnings
+# of rebuilt imports too).
+my $log = shift; my %only = map { (my $x = $_) =~ s{^\./}{}; $x => 1 } @ARGV; @ARGV = ($log);
 while (<>) {
   if (/^(?:warning: )?(\S+?\.lean):(\d+):(\d+):(?: warning:)? Numeric projections are disallowed/) { $cur = [$1, $2, $3]; next }
   if ($cur && /^\s*\[apply\] Instead, use `\.([^`]+)`/) {
-    my ($f, $l, $c) = @$cur; $edits{$f}{"$l:$c"} = [$l, $c, $1]; undef $cur; next }
+    my ($f, $l, $c) = @$cur; (my $rel = $f) =~ s{^\Q@{[getcwd()]}\E/}{}; if (%only && !$only{$rel}) { undef $cur; next } $edits{$f}{"$l:$c"} = [$l, $c, $1]; undef $cur; next }
   undef $cur if /^(\S+\.lean:\d+:\d+: |warning|error|✔|⚠|✖)/;
 }
 my ($ok, $bad) = (0, 0);

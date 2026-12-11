@@ -451,8 +451,9 @@ theorem isNormalizedCoefficientSequence_of_unitProjection
   let c := Functor.mapDerivedCategoryCompNatIso (compO l E W h)
   let Φn := fun f : (coefficientSequenceDerivedEvaluation l E W n).obj (L.obj P) ⟶ X ↦
     (coefficientFiniteAdjunction l E W n).homEquiv _ _ ((ρ n).inv.app P ≫ f)
-  let Φm := fun g : (coefficientSequenceDerivedEvaluation l E W m).obj (L.obj P) ⟶
-      (normalizedDVRRes l E W h).obj X ↦
+  let Φm : ((coefficientSequenceDerivedEvaluation l E W m).obj (L.obj P) ⟶
+      (normalizedDVRRes l E W h).obj X) →
+      (P ⟶ (coefficientFiniteDerivedRestriction l E W n).obj X) := fun g ↦
     (coefficientFiniteAdjunction l E W m).homEquiv _ _ ((ρ m).inv.app P ≫ g) ≫ c.hom.app X
   have hn₀ := bijective_comp_iso ((ρ n).app P).symm (Iso.refl X)
   simp only [Iso.symm_hom, Iso.app_inv, Iso.refl_hom, Category.comp_id] at hn₀
