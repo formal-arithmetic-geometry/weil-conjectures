@@ -80,6 +80,18 @@ private theorem tensorCompMate_tensor {X Y Z : Scheme.{u}}
     eqToIso_refl, Iso.refl_inv, Category.id_comp] using
     Scheme.Modules.finiteStructure_tensorComparison_composition f g (f ≫ g) rfl M N
 
+/-- Total tensor complexes of sheaves of modules exist, by cocompleteness. -/
+private theorem hasMapBifunctor_sheafOfModules (X : Scheme.{u}) :
+    letI := pullbackDescentModuleTensor X
+    letI := SheafOfModules.preservesZeroMorphisms_curriedTensor X.sheaf
+    letI := SheafOfModules.preservesZeroMorphisms_curriedTensor_obj X.sheaf
+    ∀ P N : CochainComplex (SheafOfModules.{u} (moduleRings X.toRingedSpace)) ℤ,
+      HomologicalComplex.HasMapBifunctor P N
+        (curriedTensor (SheafOfModules.{u} (moduleRings X.toRingedSpace))) (.up ℤ) := by
+  intro P N n
+  exact ((CategoryTheory.Limits.hasColimitsOfSizeShrink.{0, 0, u, u}
+    (SheafOfModules.{u} (moduleRings X.toRingedSpace))).has_colimits_of_shape _).has_colimit _
+
 
 variable [∀ Z : Scheme.{u},
   HasDerivedCategory.{w} (SheafOfModules.{u} (moduleRings Z.toRingedSpace))]
@@ -222,14 +234,11 @@ private theorem pullback_tensor_total_composition_chain
     SheafOfModules.preservesZeroMorphisms_curriedTensor Y.sheaf
   let : (curriedTensor X.Modules).PreservesZeroMorphisms :=
     SheafOfModules.preservesZeroMorphisms_curriedTensor X.sheaf
-  let : ∀ M : Z.Modules,
-      ((curriedTensor _).obj M).PreservesZeroMorphisms :=
+  let : ∀ M : Z.Modules, ((curriedTensor _).obj M).PreservesZeroMorphisms :=
     fun M ↦ SheafOfModules.preservesZeroMorphisms_curriedTensor_obj Z.sheaf M
-  let : ∀ M : Y.Modules,
-      ((curriedTensor _).obj M).PreservesZeroMorphisms :=
+  let : ∀ M : Y.Modules, ((curriedTensor _).obj M).PreservesZeroMorphisms :=
     fun M ↦ SheafOfModules.preservesZeroMorphisms_curriedTensor_obj Y.sheaf M
-  let : ∀ M : X.Modules,
-      ((curriedTensor _).obj M).PreservesZeroMorphisms :=
+  let : ∀ M : X.Modules, ((curriedTensor _).obj M).PreservesZeroMorphisms :=
     fun M ↦ SheafOfModules.preservesZeroMorphisms_curriedTensor_obj X.sheaf M
   let : MonoidalCategory (SheafOfModules.{u} (moduleRings X.toRingedSpace)) :=
     pullbackDescentModuleTensor X
@@ -255,34 +264,25 @@ private theorem pullback_tensor_total_composition_chain
   -- Keep coproduct synthesis local to this proof and reuse it at each total tensor.
   have : ∀ P N : CochainComplex X.Modules ℤ,
       HomologicalComplex.HasMapBifunctor P N (curriedTensor X.Modules) (.up ℤ) :=
-    fun P N n ↦ ((CategoryTheory.Limits.hasColimitsOfSizeShrink.{0, 0, u, u}
-      X.Modules).has_colimits_of_shape _).has_colimit _
-  have : ∀ P N : CochainComplex
-      (SheafOfModules.{u} (moduleRings X.toRingedSpace)) ℤ,
-      HomologicalComplex.HasMapBifunctor P N (curriedTensor
-        (SheafOfModules.{u} (moduleRings X.toRingedSpace))) (.up ℤ) :=
-    fun P N n ↦ ((CategoryTheory.Limits.hasColimitsOfSizeShrink.{0, 0, u, u}
-      (SheafOfModules.{u} (moduleRings X.toRingedSpace))).has_colimits_of_shape _).has_colimit _
+    hasMapBifunctor_sheafOfModules X
+  have : ∀ P N : CochainComplex (SheafOfModules.{u} (moduleRings X.toRingedSpace)) ℤ,
+      HomologicalComplex.HasMapBifunctor P N
+        (curriedTensor (SheafOfModules.{u} (moduleRings X.toRingedSpace))) (.up ℤ) :=
+    hasMapBifunctor_sheafOfModules X
   have : ∀ P N : CochainComplex Y.Modules ℤ,
       HomologicalComplex.HasMapBifunctor P N (curriedTensor Y.Modules) (.up ℤ) :=
-    fun P N n ↦ ((CategoryTheory.Limits.hasColimitsOfSizeShrink.{0, 0, u, u}
-      Y.Modules).has_colimits_of_shape _).has_colimit _
-  have : ∀ P N : CochainComplex
-      (SheafOfModules.{u} (moduleRings Y.toRingedSpace)) ℤ,
-      HomologicalComplex.HasMapBifunctor P N (curriedTensor
-        (SheafOfModules.{u} (moduleRings Y.toRingedSpace))) (.up ℤ) :=
-    fun P N n ↦ ((CategoryTheory.Limits.hasColimitsOfSizeShrink.{0, 0, u, u}
-      (SheafOfModules.{u} (moduleRings Y.toRingedSpace))).has_colimits_of_shape _).has_colimit _
+    hasMapBifunctor_sheafOfModules Y
+  have : ∀ P N : CochainComplex (SheafOfModules.{u} (moduleRings Y.toRingedSpace)) ℤ,
+      HomologicalComplex.HasMapBifunctor P N
+        (curriedTensor (SheafOfModules.{u} (moduleRings Y.toRingedSpace))) (.up ℤ) :=
+    hasMapBifunctor_sheafOfModules Y
   have : ∀ P N : CochainComplex Z.Modules ℤ,
       HomologicalComplex.HasMapBifunctor P N (curriedTensor Z.Modules) (.up ℤ) :=
-    fun P N n ↦ ((CategoryTheory.Limits.hasColimitsOfSizeShrink.{0, 0, u, u}
-      Z.Modules).has_colimits_of_shape _).has_colimit _
-  have : ∀ P N : CochainComplex
-      (SheafOfModules.{u} (moduleRings Z.toRingedSpace)) ℤ,
-      HomologicalComplex.HasMapBifunctor P N (curriedTensor
-        (SheafOfModules.{u} (moduleRings Z.toRingedSpace))) (.up ℤ) :=
-    fun P N n ↦ ((CategoryTheory.Limits.hasColimitsOfSizeShrink.{0, 0, u, u}
-      (SheafOfModules.{u} (moduleRings Z.toRingedSpace))).has_colimits_of_shape _).has_colimit _
+    hasMapBifunctor_sheafOfModules Z
+  have : ∀ P N : CochainComplex (SheafOfModules.{u} (moduleRings Z.toRingedSpace)) ℤ,
+      HomologicalComplex.HasMapBifunctor P N
+        (curriedTensor (SheafOfModules.{u} (moduleRings Z.toRingedSpace))) (.up ℤ) :=
+    hasMapBifunctor_sheafOfModules Z
   let F := Scheme.Modules.tensorPullback f
   let G := Scheme.Modules.tensorPullback g
   let Fc := F.mapHomologicalComplex (.up ℤ)
@@ -296,10 +296,6 @@ private theorem pullback_tensor_total_composition_chain
   let H := Scheme.Modules.tensorPullback (f ≫ g)
   let iZ : P.X p ⊗ N.X q ⟶ (pullbackTensorTotal Z P N).X n :=
     HomologicalComplex.ιMapBifunctor P N (curriedTensor Z.Modules) (.up ℤ) p q n h
-  let iY : G.obj (P.X p) ⊗ G.obj (N.X q) ⟶
-      (pullbackTensorTotal Y (Gc.obj P) (Gc.obj N)).X n :=
-    HomologicalComplex.ιMapBifunctor (Gc.obj P) (Gc.obj N)
-      (curriedTensor Y.Modules) (.up ℤ) p q n h
   let iX : F.obj (G.obj (P.X p)) ⊗ F.obj (G.obj (N.X q)) ⟶
       (pullbackTensorTotal X (Fc.obj (Gc.obj P)) (Fc.obj (Gc.obj N))).X n :=
     HomologicalComplex.ιMapBifunctor (Fc.obj (Gc.obj P)) (Fc.obj (Gc.obj N))
@@ -311,27 +307,9 @@ private theorem pullback_tensor_total_composition_chain
       ((H.mapHomologicalComplex (.up ℤ)).obj P)
       ((H.mapHomologicalComplex (.up ℤ)).obj N)
       (curriedTensor X.Modules) (.up ℤ) p q n h
-  let eg := ((Classical.choose (Scheme.Modules.module_pullback_tensor g))
-    (P.X p) (N.X q)).hom
-  let ef := ((Classical.choose (Scheme.Modules.module_pullback_tensor f))
-    (G.obj (P.X p)) (G.obj (N.X q))).hom
-  let ed := ((Classical.choose (Scheme.Modules.module_pullback_tensor (f ≫ g)))
-    (P.X p) (N.X q)).hom
-  let bP := e.hom.app (P.X p)
-  let bN := e.hom.app (N.X q)
-  let bT := e.hom.app ((pullbackTensorTotal Z P N).X n)
-  let bS := e.hom.app (P.X p ⊗ N.X q)
-  have hψ' : G.map iZ ≫ ψ.hom.f n = eg ≫ iY := hψ p q n h
-  have hθ' : F.map iY ≫ θ.hom.f n = ef ≫ iX := hθ p q n h
-  have hφ' : H.map iZ ≫ φ.hom.f n = ed ≫ iD := hφ p q n h
-  clear hψ hθ hφ
-  have hb : F.map (G.map iZ) ≫ bT = bS ≫ H.map iZ :=
-    e.hom.naturality iZ
-  have hm : F.map eg ≫ ef ≫ (bP ⊗ₘ bN) = bS ≫ ed :=
-    he (P.X p) (N.X q)
   have hi : iX ≫ (HomologicalComplex.mapBifunctorMap (b.hom.app P)
       (b.hom.app N) (curriedTensor X.Modules) (.up ℤ)).f n =
-      (bP ⊗ₘ bN) ≫ iD := by
+      (e.hom.app (P.X p) ⊗ₘ e.hom.app (N.X q)) ≫ iD := by
     change HomologicalComplex.ιMapBifunctor (Fc.obj (Gc.obj P)) (Fc.obj (Gc.obj N))
       (curriedTensor X.Modules) (.up ℤ) p q n h ≫ _ = _
     rw [HomologicalComplex.ι_mapBifunctorMap]
@@ -341,8 +319,9 @@ private theorem pullback_tensor_total_composition_chain
   change F.map (G.map iZ) ≫ F.map (ψ.hom.f n) ≫ θ.hom.f n ≫
       (HomologicalComplex.mapBifunctorMap (b.hom.app P) (b.hom.app N)
         (curriedTensor X.Modules) (.up ℤ)).f n =
-    F.map (G.map iZ) ≫ bT ≫ φ.hom.f n
-  exact tensorTotal_summand_square F hψ' hθ' hi hm hb hφ'
+    F.map (G.map iZ) ≫ e.hom.app ((pullbackTensorTotal Z P N).X n) ≫ φ.hom.f n
+  exact tensorTotal_summand_square F (hψ p q n h) (hθ p q n h) hi (he (P.X p) (N.X q))
+    (e.hom.naturality iZ) (hφ p q n h)
 
 private theorem pullback_tensor_total_composition_localized_of_chain
     {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z)

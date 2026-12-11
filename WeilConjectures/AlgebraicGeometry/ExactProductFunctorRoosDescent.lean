@@ -35,6 +35,98 @@ private theorem descendIso {A B E : Type*} [Category* A] [Category* B] [Category
   intro X
   exact congr_app (ff.map_preimage e.hom) X
 
+/-- The normalized Roos comparison descends along the localization to derived categories. -/
+private theorem exactProductFunctorRoosDescent_lambda
+    {C : Type uC} [Category.{vC} C] (J : GrothendieckTopology C)
+    [HasSheafify J AddCommGrpCat.{max uC vC r}]
+    [J.WEqualsLocallyBijective AddCommGrpCat.{max uC vC r}]
+    (R : Sheaf J RingCat.{max uC vC r})
+    {D : Type uD} [Category.{vD} D] (K : GrothendieckTopology D)
+    [HasSheafify K AddCommGrpCat.{max uD vD s}]
+    [K.WEqualsLocallyBijective AddCommGrpCat.{max uD vD s}]
+    (S : Sheaf K RingCat.{max uD vD s})
+    [HasDerivedCategory.{wA} (ringedSiteModules.{max uC vC r} R)]
+    [HasDerivedCategory.{wA} (ℕᵒᵖ ⥤ ringedSiteModules.{max uC vC r} R)]
+    [HasDerivedCategory.{wB} (ringedSiteModules.{max uD vD s} S)]
+    [HasDerivedCategory.{wB} (ℕᵒᵖ ⥤ ringedSiteModules.{max uD vD s} S)]
+    (F : ringedSiteModules.{max uC vC r} R ⥤ ringedSiteModules.{max uD vD s} S)
+    [F.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
+    (LA : DerivedCategory.{wA} (ℕᵒᵖ ⥤ ringedSiteModules.{max uC vC r} R) ⥤ DerivedCategory.{wA}
+      (ringedSiteModules.{max uC vC r} R))
+    (LB : DerivedCategory.{wB} (ℕᵒᵖ ⥤ ringedSiteModules.{max uD vD s} S) ⥤ DerivedCategory.{wB}
+      (ringedSiteModules.{max uD vD s} S))
+    (HA : CochainComplex (ℕᵒᵖ ⥤ ringedSiteModules.{max uC vC r} R) ℤ ⥤ CochainComplex
+      (ringedSiteModules.{max uC vC r} R) ℤ) (HB : CochainComplex (ℕᵒᵖ ⥤ ringedSiteModules.{max uD
+      vD s} S) ℤ ⥤ CochainComplex (ringedSiteModules.{max uD vD s} S) ℤ)
+      (thetaA : DerivedCategory.Q.{wA} ⋙ LA ≅ HA ⋙ DerivedCategory.Q.{wA})
+      (thetaB : DerivedCategory.Q.{wB} ⋙ LB ≅ HB ⋙ DerivedCategory.Q.{wB})
+      (kappa : ∀ X : CochainComplex (ℕᵒᵖ ⥤ ringedSiteModules.{max uC vC r} R) ℤ,
+        (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj (HA.obj X) ≅ HB.obj
+        ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex (ComplexShape.up ℤ)).obj
+        X))
+    (hknat :
+      (∀ {X Y : CochainComplex (ℕᵒᵖ ⥤ ringedSiteModules.{max uC vC r} R) ℤ}
+        (f : X ⟶ Y),
+        (F.mapHomologicalComplex (ComplexShape.up ℤ)).map (HA.map f) ≫ (kappa Y).hom =
+          (kappa X).hom ≫ HB.map
+            ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex
+              (ComplexShape.up ℤ)).map f))) :
+    ∃ (lambda : LA ⋙ F.mapDerivedCategory ≅ (@Functor.mapDerivedCategory _ _ _ _ _ _ _ _
+        ((Functor.whiskeringRight ℕᵒᵖ _ _).obj F) inferInstance (⟨fun _ _ _ ↦ inferInstance⟩) (⟨fun
+        _ _ _ ↦ inferInstance⟩)) ⋙ LB),
+      (∀ X : CochainComplex (ℕᵒᵖ ⥤ ringedSiteModules.{max uC vC r} R) ℤ,
+        (F.mapDerivedCategory).map (thetaA.hom.app X) ≫ F.mapDerivedCategoryFactors.hom.app (HA.obj
+          X) ≫
+            DerivedCategory.Q.{wB}.map (kappa X).hom =
+          lambda.hom.app (DerivedCategory.Q.{wA}.obj X) ≫
+            LB.map ((@Functor.mapDerivedCategoryFactors _ _ _ _ _ _ _ _ ((Functor.whiskeringRight
+              ℕᵒᵖ _ _).obj F) inferInstance (⟨fun _ _ _ ↦ inferInstance⟩) (⟨fun _ _ _ ↦
+              inferInstance⟩)).hom.app X) ≫
+            thetaB.hom.app ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex
+              (ComplexShape.up ℤ)).obj X)) := by
+  let Ftw := (Functor.whiskeringRight ℕᵒᵖ _ _).obj F
+  have : PreservesFiniteLimits Ftw := ⟨fun _ _ _ ↦ inferInstance⟩
+  have : PreservesFiniteColimits Ftw := ⟨fun _ _ _ ↦ inferInstance⟩
+  let Fc := F.mapHomologicalComplex (ComplexShape.up ℤ)
+  let Ft := ((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex
+    (ComplexShape.up ℤ)
+  let FD := F.mapDerivedCategory
+  let TD := (@Functor.mapDerivedCategory _ _ _ _ _ _ _ _
+    ((Functor.whiskeringRight ℕᵒᵖ _ _).obj F) inferInstance
+      (⟨fun _ _ _ ↦ inferInstance⟩) (⟨fun _ _ _ ↦ inferInstance⟩))
+  let tk : HA ⋙ Fc ≅ Ft ⋙ HB := NatIso.ofComponents kappa (fun f ↦ hknat f)
+  let e₁ : DerivedCategory.Q.{wA} ⋙ (LA ⋙ FD) ≅ HA ⋙ (Fc ⋙ DerivedCategory.Q.{wB}) :=
+    (Functor.associator _ _ _).symm ≪≫
+      Functor.isoWhiskerRight thetaA FD ≪≫ Functor.associator _ _ _ ≪≫
+      Functor.isoWhiskerLeft HA F.mapDerivedCategoryFactors
+  let e₂ : DerivedCategory.Q.{wA} ⋙ (TD ⋙ LB) ≅ Ft ⋙ (HB ⋙ DerivedCategory.Q.{wB}) :=
+    (Functor.associator _ _ _).symm ≪≫
+      Functor.isoWhiskerRight Ftw.mapDerivedCategoryFactors LB ≪≫
+      Functor.associator _ _ _ ≪≫ Functor.isoWhiskerLeft Ft thetaB
+  let e : DerivedCategory.Q.{wA} ⋙ (LA ⋙ FD) ≅
+      DerivedCategory.Q.{wA} ⋙ (TD ⋙ LB) :=
+    e₁ ≪≫ (Functor.associator _ _ _).symm ≪≫
+      Functor.isoWhiskerRight tk DerivedCategory.Q ≪≫
+      Functor.associator _ _ _ ≪≫ e₂.symm
+  obtain ⟨lambda, hlambda⟩ := descendIso DerivedCategory.Q
+    (HomologicalComplex.quasiIso _ (ComplexShape.up ℤ)) (LA ⋙ FD) (TD ⋙ LB) e
+  have hsquare : ∀ X, FD.map (thetaA.hom.app X) ≫
+      F.mapDerivedCategoryFactors.hom.app (HA.obj X) ≫
+      DerivedCategory.Q.map (kappa X).hom =
+      lambda.hom.app (DerivedCategory.Q.obj X) ≫
+        LB.map (Ftw.mapDerivedCategoryFactors.hom.app X) ≫
+        thetaB.hom.app (Ft.obj X) := by
+    intro X
+    rw [hlambda X]
+    have hh : e₁.hom.app X ≫ DerivedCategory.Q.map (tk.hom.app X) =
+        e.hom.app X ≫ e₂.hom.app X := by simp [e, Category.assoc]
+    simpa only [e₁, e₂, tk, Iso.trans_hom, Iso.symm_hom, Functor.associator_hom_app,
+      Functor.associator_inv_app, Functor.isoWhiskerRight_hom,
+      Functor.isoWhiskerLeft_hom, Functor.whiskerRight_app, Functor.whiskerLeft_app,
+      NatTrans.comp_app, NatIso.ofComponents_hom_app,
+      Category.id_comp, Category.comp_id, Category.assoc, Functor.map_id] using hh
+  exact ⟨lambda, hsquare⟩
+
 -- The statement contains simultaneous universe-polymorphic cone comparisons.
 /-- Descent of the normalized Roos comparison and its resolution formula
 (Stacks, Tags 0940, 0941). -/
@@ -215,47 +307,10 @@ theorem exactProductFunctorRoosDescent
               DerivedCategory.Q.{wB}.map (beta I).hom ≫
               DerivedCategory.Q.{wB}.map (lim.map
                 (HomologicalComplex.complexOfFunctorsToFunctorToComplex.map r)) ≫ dJ.hom) := by
-  let Ftw := (Functor.whiskeringRight ℕᵒᵖ _ _).obj F
-  have : PreservesFiniteLimits Ftw := ⟨fun _ _ _ ↦ inferInstance⟩
-  have : PreservesFiniteColimits Ftw := ⟨fun _ _ _ ↦ inferInstance⟩
-  let Fc := F.mapHomologicalComplex (ComplexShape.up ℤ)
-  let Ft := ((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex
-    (ComplexShape.up ℤ)
-  let FD := F.mapDerivedCategory
-  let TD := (@Functor.mapDerivedCategory _ _ _ _ _ _ _ _
-    ((Functor.whiskeringRight ℕᵒᵖ _ _).obj F) inferInstance
-      (⟨fun _ _ _ ↦ inferInstance⟩) (⟨fun _ _ _ ↦ inferInstance⟩))
-  let tk : HA ⋙ Fc ≅ Ft ⋙ HB := NatIso.ofComponents kappa (fun f ↦ hknat f)
-  let e₁ : DerivedCategory.Q.{wA} ⋙ (LA ⋙ FD) ≅ HA ⋙ (Fc ⋙ DerivedCategory.Q.{wB}) :=
-    (Functor.associator _ _ _).symm ≪≫
-      Functor.isoWhiskerRight thetaA FD ≪≫ Functor.associator _ _ _ ≪≫
-      Functor.isoWhiskerLeft HA F.mapDerivedCategoryFactors
-  let e₂ : DerivedCategory.Q.{wA} ⋙ (TD ⋙ LB) ≅ Ft ⋙ (HB ⋙ DerivedCategory.Q.{wB}) :=
-    (Functor.associator _ _ _).symm ≪≫
-      Functor.isoWhiskerRight Ftw.mapDerivedCategoryFactors LB ≪≫
-      Functor.associator _ _ _ ≪≫ Functor.isoWhiskerLeft Ft thetaB
-  let e : DerivedCategory.Q.{wA} ⋙ (LA ⋙ FD) ≅
-      DerivedCategory.Q.{wA} ⋙ (TD ⋙ LB) :=
-    e₁ ≪≫ (Functor.associator _ _ _).symm ≪≫
-      Functor.isoWhiskerRight tk DerivedCategory.Q ≪≫
-      Functor.associator _ _ _ ≪≫ e₂.symm
-  obtain ⟨lambda, hlambda⟩ := descendIso DerivedCategory.Q
-    (HomologicalComplex.quasiIso _ (ComplexShape.up ℤ)) (LA ⋙ FD) (TD ⋙ LB) e
-  have hsquare : ∀ X, FD.map (thetaA.hom.app X) ≫
-      F.mapDerivedCategoryFactors.hom.app (HA.obj X) ≫
-      DerivedCategory.Q.map (kappa X).hom =
-      lambda.hom.app (DerivedCategory.Q.obj X) ≫
-        LB.map (Ftw.mapDerivedCategoryFactors.hom.app X) ≫
-        thetaB.hom.app (Ft.obj X) := by
-    intro X
-    rw [hlambda X]
-    have hh : e₁.hom.app X ≫ DerivedCategory.Q.map (tk.hom.app X) =
-        e.hom.app X ≫ e₂.hom.app X := by simp [e, Category.assoc]
-    simpa only [e₁, e₂, tk, Iso.trans_hom, Iso.symm_hom, Functor.associator_hom_app,
-      Functor.associator_inv_app, Functor.isoWhiskerRight_hom,
-      Functor.isoWhiskerLeft_hom, Functor.whiskerRight_app, Functor.whiskerLeft_app,
-      NatTrans.comp_app, NatIso.ofComponents_hom_app,
-      Category.id_comp, Category.comp_id, Category.assoc, Functor.map_id] using hh
+  obtain ⟨lambda, hsquare⟩ :=
+    exactProductFunctorRoosDescent_lambda.{uC, vC, r, uD, vD, s, wA, wB}
+      J R K S F LA LB
+      HA HB thetaA thetaB kappa hknat
   refine ⟨lambda, hsquare, ?_⟩
   exact exactProductFunctorRoosResolution.{uC, vC, r, uD, vD, s, wA, wB}
     J R K S _hR _hS F _hphi LA LB etaA _hLA etaB _hLB

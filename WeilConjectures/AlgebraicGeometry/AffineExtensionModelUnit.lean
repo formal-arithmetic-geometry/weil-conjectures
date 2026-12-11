@@ -32,6 +32,59 @@ open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
 open CategoryTheory.MonoidalCategory
 noncomputable section
 namespace AlgebraicGeometry
+
+/-- Extension of scalars along a commutative ring map preserves K-flat quasi-isomorphisms. -/
+private theorem extendScalars_preservesKFlatQuasiIso {R B : CommRingCat.{u}} (ρ : R →+* B) :
+    (ModuleCat.extendScalars.{u, u, u} ρ).PreservesKFlatQuasiIso := by
+  constructor
+  intro P Q hP hQ α hα
+  let N := (HomologicalComplex.single (ModuleCat.{u} B) (.up ℤ) 0).obj (𝟙_ _)
+  have h := (CochainComplex.mixedTensor_kFlat_quasiIso ρ).1 N P Q α hα hP hQ
+  let e := CochainComplex.map₂HomologicalComplexFlipObjSingleIso
+    (ModuleCat.mixedTensor ρ).flip (𝟙_ (ModuleCat.{u} B))
+  have h' : QuasiIso
+      ((((ModuleCat.mixedTensor ρ).obj (𝟙_ (ModuleCat.{u} B))).mapHomologicalComplex
+        (.up ℤ)).map α) :=
+    (quasiIso_iff_of_arrow_mk_iso _ _
+      (Arrow.isoMk (e.app P) (e.app Q) (e.hom.naturality α).symm)).1 h
+  let e₀ : (ModuleCat.mixedTensor ρ).obj (𝟙_ (ModuleCat.{u} B)) ≅
+      ModuleCat.extendScalars.{u, u, u} ρ :=
+    Functor.isoWhiskerLeft (ModuleCat.extendScalars ρ)
+      (leftUnitorNatIso (ModuleCat.{u} B)) ≪≫ Functor.rightUnitor _
+  let e₁ := NatIso.mapHomologicalComplex e₀ (.up ℤ)
+  exact (quasiIso_iff_of_arrow_mk_iso _ _
+    (Arrow.isoMk (e₁.app P) (e₁.app Q) (e₁.hom.naturality α).symm)).1 h'
+
+/-- Compatibility of the restriction-of-scalars factorization isos with `quotientCompQhIso`. -/
+private theorem restrictScalars_mapDerivedCategoryFactors_comm {R B : CommRingCat.{u}}
+    [∀ (A : Type u) [Ring A], HasDerivedCategory.{w} (ModuleCat.{u} A)]
+    (ρ : R →+* B) (Y : CochainComplex (ModuleCat.{u} B) ℤ) :
+    (ModuleCat.restrictScalars.{u} ρ).mapDerivedCategory.map
+        ((DerivedCategory.quotientCompQhIso (ModuleCat.{u} B)).app Y).hom ≫
+      (ModuleCat.restrictScalars.{u} ρ).mapDerivedCategoryFactors.hom.app Y =
+      (ModuleCat.restrictScalars.{u} ρ).mapDerivedCategoryFactorsh.hom.app
+        ((HomotopyCategory.quotient _ (.up ℤ)).obj Y) ≫
+        ((DerivedCategory.quotientCompQhIso (ModuleCat.{u} R)).app
+          (((ModuleCat.restrictScalars.{u} ρ).mapHomologicalComplex (.up ℤ)).obj Y)).hom := by
+  let U := ModuleCat.restrictScalars.{u} ρ
+  let q₁ := (DerivedCategory.quotientCompQhIso (ModuleCat.{u} B)).app Y
+  let q₂ := (DerivedCategory.quotientCompQhIso (ModuleCat.{u} R)).app
+    ((U.mapHomologicalComplex (.up ℤ)).obj Y)
+  have hu := U.mapDerivedCategoryFactorsh_hom_app Y
+  have hquot : DerivedCategory.Qh.map
+      ((U.mapHomotopyCategoryFactors (.up ℤ)).inv.app Y) = 𝟙 _ := by
+    change DerivedCategory.Qh.map (𝟙 _) = 𝟙 _
+    exact DerivedCategory.Qh.map_id _
+  rw [hquot] at hu
+  erw [Category.comp_id] at hu
+  have h := congrArg (fun z ↦ z ≫ q₂.hom) hu
+  change U.mapDerivedCategoryFactorsh.hom.app
+    ((HomotopyCategory.quotient _ (.up ℤ)).obj Y) ≫ q₂.hom =
+    (U.mapDerivedCategory.map q₁.hom ≫ U.mapDerivedCategoryFactors.hom.app Y ≫
+      q₂.inv) ≫ q₂.hom at h
+  simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id] at h
+  exact h.symm
+
 variable [∀ Z : Scheme.{u},
   HasDerivedCategory.{w} (SheafOfModules.{u} (moduleRings Z.toRingedSpace))]
 variable [∀ (A : Type u) [Ring A], HasDerivedCategory.{w} (ModuleCat.{u} A)]
@@ -98,25 +151,7 @@ theorem exists_affineExtension_model_unit
         ((HomotopyCategory.quotient _ (.up ℤ)).obj K)) ≪≫
       S.rightDerivedFunctor.mapIso ((DerivedCategory.quotientCompQhIso _).app K) ≪≫
       (affineGlobalSectionsDerivedIso (𝟙 (Spec R))).app (DerivedCategory.Q.obj K) |>.symm
-  have : (ModuleCat.extendScalars.{u, u, u} ρ).PreservesKFlatQuasiIso := by
-    constructor
-    intro P Q hP hQ α hα
-    let N := (HomologicalComplex.single (ModuleCat.{u} B) (.up ℤ) 0).obj (𝟙_ _)
-    have h := (CochainComplex.mixedTensor_kFlat_quasiIso ρ).1 N P Q α hα hP hQ
-    let e := CochainComplex.map₂HomologicalComplexFlipObjSingleIso
-      (ModuleCat.mixedTensor ρ).flip (𝟙_ (ModuleCat.{u} B))
-    have h' : QuasiIso
-        ((((ModuleCat.mixedTensor ρ).obj (𝟙_ (ModuleCat.{u} B))).mapHomologicalComplex
-          (.up ℤ)).map α) :=
-      (quasiIso_iff_of_arrow_mk_iso _ _
-        (Arrow.isoMk (e.app P) (e.app Q) (e.hom.naturality α).symm)).1 h
-    let e₀ : (ModuleCat.mixedTensor ρ).obj (𝟙_ (ModuleCat.{u} B)) ≅
-        ModuleCat.extendScalars.{u, u, u} ρ :=
-      Functor.isoWhiskerLeft (ModuleCat.extendScalars ρ)
-        (leftUnitorNatIso (ModuleCat.{u} B)) ≪≫ Functor.rightUnitor _
-    let e₁ := NatIso.mapHomologicalComplex e₀ (.up ℤ)
-    exact (quasiIso_iff_of_arrow_mk_iso _ _
-      (Arrow.isoMk (e₁.app P) (e₁.app Q) (e₁.hom.naturality α).symm)).1 h'
+  have := extendScalars_preservesKFlatQuasiIso ρ
   let adj := ModuleCat.extendRestrictScalarsAdj ρ
   let b : E.leftDerivedFunctor ⊣ U.mapDerivedCategory :=
     adj.derivedAdjunction.ofNatIsoRight U.rightDerivedFunctorIsoMapDerivedCategory
@@ -160,29 +195,12 @@ theorem exists_affineExtension_model_unit
     erw [reassoc_of% hβ]
     simp only [Iso.inv_hom_id_app]
     erw [Category.comp_id]
-  have hu := U.mapDerivedCategoryFactorsh_hom_app
-    ((E.mapHomologicalComplex (.up ℤ)).obj X)
-  have hquot : DerivedCategory.Qh.map
-      ((U.mapHomotopyCategoryFactors (.up ℤ)).inv.app
-        ((E.mapHomologicalComplex (.up ℤ)).obj X)) = 𝟙 _ := by
-    change DerivedCategory.Qh.map (𝟙 _) = 𝟙 _
-    exact DerivedCategory.Qh.map_id _
-  rw [hquot] at hu
-  erw [Category.comp_id] at hu
   have hu' : U.mapDerivedCategory.map q₁.hom ≫
       U.mapDerivedCategoryFactors.hom.app ((E.mapHomologicalComplex (.up ℤ)).obj X) =
       U.mapDerivedCategoryFactorsh.hom.app
         ((E.mapHomotopyCategory (.up ℤ)).obj
-          ((HomotopyCategory.quotient _ (.up ℤ)).obj X)) ≫ q₂.hom := by
-    have h := congrArg (fun z ↦ z ≫ q₂.hom) hu
-    change U.mapDerivedCategoryFactorsh.hom.app
-      ((E.mapHomotopyCategory (.up ℤ)).obj
-        ((HomotopyCategory.quotient _ (.up ℤ)).obj X)) ≫ q₂.hom =
-      (U.mapDerivedCategory.map q₁.hom ≫
-        U.mapDerivedCategoryFactors.hom.app ((E.mapHomologicalComplex (.up ℤ)).obj X) ≫
-          q₂.inv) ≫ q₂.hom at h
-    simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id] at h
-    exact h.symm
+          ((HomotopyCategory.quotient _ (.up ℤ)).obj X)) ≫ q₂.hom :=
+    restrictScalars_mapDerivedCategoryFactors_comm ρ _
   have hstd : b.unit.app (DerivedCategory.Q.obj X) ≫ U.mapDerivedCategory.map d.hom =
       DerivedCategory.Q.map ((adj.mapHomologicalComplex (.up ℤ)).unit.app X) ≫
         U.mapDerivedCategoryFactors.inv.app ((E.mapHomologicalComplex (.up ℤ)).obj X) := by

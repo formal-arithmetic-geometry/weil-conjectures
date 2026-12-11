@@ -163,6 +163,27 @@ private theorem residueConstantsIso_unit (X : Scheme.{u})
     Scheme.coefficientProEtaleModelTopology, constantSheaf, NatIso.ofComponents,
     Iso.app, Iso.symm, Functor.comp_obj, Functor.whiskerLeft_app] at hh ⊢
   exact hh
+attribute [-instance] CategoryTheory.GrothendieckTopology.hasSheafify_of_essentiallySmall
+  WeilConjectures.integralCoefficientAbSheafify WeilConjectures.integralCoefficientRingSheafify
+  WeilConjectures.integralCoefficientAbLocallyBijective
+  WeilConjectures.integralReductionSiteEssentiallySmall WeilConjectures.integralOperationsSiteSmall
+in
+/-- The constants comparison sends pro-étale sheafification units to model units. -/
+private theorem residueConstantsIso_hom_unit (X : Scheme.{u})
+    (A : Type (u + 1)) [CommRing A]
+    (U : Scheme.coefficientProEtaleSiteModel.{u, u} X) (r : A) :
+    ((Scheme.CompletedConstantAlgebra.constantsIso X).app (CommRingCat.of A)).hom.hom.app
+        (Opposite.op U)
+        ((toSheafify (Scheme.ProEt.topology X)
+          ((Functor.const X.ProEtᵒᵖ).obj (CommRingCat.of A))).app
+            (Opposite.op (AsSmall.down.obj U)) r) =
+      (toSheafify (Scheme.coefficientProEtaleModelTopology.{u, u} X)
+        ((Functor.const _).obj (CommRingCat.of A))).app (Opposite.op U) r := by
+  rw [← residueConstantsIso_unit X A U r]
+  exact ConcreteCategory.congr_hom
+    (congrArg (fun f ↦ f.hom.app (Opposite.op U))
+      ((Scheme.CompletedConstantAlgebra.constantsIso X).app (CommRingCat.of A)).inv_hom_id) _
+
 
 attribute [-instance] CategoryTheory.GrothendieckTopology.hasSheafify_of_essentiallySmall
   WeilConjectures.integralCoefficientAbSheafify WeilConjectures.integralCoefficientRingSheafify
@@ -429,6 +450,101 @@ attribute [-instance] CategoryTheory.GrothendieckTopology.hasSheafify_of_essenti
   WeilConjectures.integralCoefficientAbSheafify WeilConjectures.integralCoefficientRingSheafify
   WeilConjectures.integralReductionSiteEssentiallySmall
   WeilConjectures.integralOperationsSiteSmall in
+/-- The integral scalar map is compatible with the normalized discrete comparisons. -/
+private theorem integral_residue_model_comparison_hφ (l : ℕ) [Fact l.Prime]
+    (E : Type u) [Field E] [Algebra (Padic l) E] [FiniteDimensional (Padic l) E]
+    (X : Scheme.{u}) :
+    let I := IntegralConstantCompletion.ideal l E
+    let F := Scheme.CompletedConstantAlgebra.pushRing X
+    let comparisons := (integral_constant_section_projection l E X).exists.choose
+    let i := comparisons.integers
+    let a := residueDiscreteIso X (Padic.coefficientExtensionIntegers l E) i
+    let b₀ := Scheme.CompletedConstantAlgebra.completionIso X I
+    let b := F.mapIso (completedSectionIso l E X).symm ≪≫ b₀
+    let φ := IntegralConstantCompletion.scalarMap l E X
+    a.hom ≫ smallMap X (scalarMap l E X) = φ ≫ b.inv := by
+  classical
+  intro I F comparisons i a b₀ b φ
+  let A := IntegralConstantCompletion.integers l E
+  have h := Scheme.CompletedConstantAlgebra.coefficientMap_eq X I
+    (i.hom ≫ sectionMap X (scalarMap l E X) ≫ (completedSectionIso l E X).inv)
+    comparisons.projection
+  apply (cancel_mono b.hom).mp
+  simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  calc
+    a.hom ≫ smallMap X (scalarMap l E X) ≫ b.hom =
+        ((Scheme.CompletedConstantAlgebra.constantsIso X).app
+          (CommRingCat.of A)).inv ≫
+        (F.map (i.hom ≫ sectionMap X (scalarMap l E X) ≫
+          (completedSectionIso l E X).inv) ≫ b₀.hom) := by
+      simp only [a, residueDiscreteIso, b, Iso.trans_hom, Functor.mapIso_hom,
+        Iso.symm_hom, F.map_comp, Category.assoc]
+      rfl
+    _ = φ := by
+      rw [h]
+      exact Iso.inv_hom_id_assoc
+        ((Scheme.CompletedConstantAlgebra.constantsIso X).app (CommRingCat.of A)) φ
+
+-- The exact restriction squares instantiate several derived scalar adjunctions.
+attribute [-instance] CategoryTheory.GrothendieckTopology.hasSheafify_of_essentiallySmall
+  WeilConjectures.integralCoefficientAbLocallyBijective
+  WeilConjectures.integralCoefficientAbSheafify WeilConjectures.integralCoefficientRingSheafify
+  WeilConjectures.integralReductionSiteEssentiallySmall
+  WeilConjectures.integralOperationsSiteSmall in
+/-- The residue map is compatible with the normalized discrete comparisons. -/
+private theorem integral_residue_model_comparison_hq (l : ℕ) [Fact l.Prime]
+    (E : Type u) [Field E] [Algebra (Padic l) E] [FiniteDimensional (Padic l) E]
+    (X : Scheme.{u})
+    (c : ConstantCompletion.constant (Scheme.coefficientProEtaleModelTopology.{u, u} X)
+        (IntegralConstantCompletion.integers l E ⧸
+          IntegralConstantCompletion.ideal l E ^ (0 + 1)) ≅
+      smallRing X (condensedRingObj
+        (discreteObj (Padic.coefficientExtensionRing l E 1)) X))
+    (hc : DiscreteCoefficientNormalized X (Padic.coefficientExtensionRing l E 1) _
+      (integralResidueScalarEquiv l E) c) :
+    let comparisons := (integral_constant_section_projection l E X).exists.choose
+    let i := comparisons.integers
+    let a := residueDiscreteIso X (Padic.coefficientExtensionIntegers l E) i
+    let q := IntegralConstantCompletion.quotientMap l E X false 0
+    a.hom ≫ smallMap X (residueMap l E X) = q ≫ c.hom := by
+  classical
+  intro comparisons i a q
+  let A := IntegralConstantCompletion.integers l E
+  let I := IntegralConstantCompletion.ideal l E
+  let J := Scheme.coefficientProEtaleModelTopology.{u, u} X
+  let k := A ⧸ I ^ (0 + 1)
+  let j := comparisons.residue
+  let e := integralResidueScalarEquiv l E
+  let g := CommRingCat.ofHom (ULift.ringEquiv.symm.toRingHom.comp
+    ((Ideal.Quotient.mk (Padic.coefficientExtensionIdeal l E 1)).comp
+      ULift.ringEquiv.toRingHom))
+  have hg : CommRingCat.ofHom (Ideal.Quotient.mk (I ^ (0 + 1))) ≫
+      e.symm.toCommRingCatIso.hom = g := by
+    apply CommRingCat.hom_ext
+    apply RingHom.ext
+    intro r
+    exact (Scheme.integralCoefficientULift_exists l E 0).exists.choose_spec r
+  have hc' := discreteCoefficientNormalized_unique X
+    (Padic.coefficientExtensionRing l E 1) k e hc
+    (residueDiscreteIso_relabel X (Padic.coefficientExtensionRing l E 1) j
+      comparisons.residue_normalized k e)
+  rw [hc']
+  unfold residueMap
+  change a.hom ≫ smallMap X ((upperStarFromPoint X).map (discreteMap
+    (Ideal.Quotient.mk (Padic.coefficientExtensionIdeal l E 1)))) = _
+  rw [residueDiscreteIso_natural X _ i j comparisons.reduction_naturality]
+  change (constantSheaf J CommRingCat.{u + 1}).map g ≫ _ =
+    (constantSheaf J CommRingCat.{u + 1}).map
+      (CommRingCat.ofHom (Ideal.Quotient.mk (I ^ (0 + 1)))) ≫
+        (constantSheaf J CommRingCat.{u + 1}).map e.symm.toCommRingCatIso.hom ≫ _
+  rw [← Category.assoc, ← Functor.map_comp, hg]
+
+-- The exact restriction squares instantiate several derived scalar adjunctions.
+attribute [-instance] CategoryTheory.GrothendieckTopology.hasSheafify_of_essentiallySmall
+  WeilConjectures.integralCoefficientAbLocallyBijective
+  WeilConjectures.integralCoefficientAbSheafify WeilConjectures.integralCoefficientRingSheafify
+  WeilConjectures.integralReductionSiteEssentiallySmall
+  WeilConjectures.integralOperationsSiteSmall in
 /-- The two derived first residues are isomorphic after the normalized discrete scalar
 model. No constructibility, Tor condition, completeness, or etale-origin hypothesis occurs. -/
 theorem integral_residue_model_comparison (l : ℕ) [Fact l.Prime]
@@ -500,50 +616,10 @@ theorem integral_residue_model_comparison (l : ℕ) [Fact l.Prime]
   let φ := IntegralConstantCompletion.scalarMap l E X
   let π : Scheme.adicLisseCompletedRing X I ⟶ Scheme.adicLisseConstantRing X k :=
     limit.π (Scheme.adicLisseRingSystem X I) (Opposite.op 0)
-  have hφ : a.hom ≫ smallMap X (scalarMap l E X) = φ ≫ b.inv := by
-    have h := Scheme.CompletedConstantAlgebra.coefficientMap_eq X I
-      (i.hom ≫ sectionMap X (scalarMap l E X) ≫ (completedSectionIso l E X).inv)
-      comparisons.projection
-    apply (cancel_mono b.hom).mp
-    simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
-    calc
-      a.hom ≫ smallMap X (scalarMap l E X) ≫ b.hom =
-          ((Scheme.CompletedConstantAlgebra.constantsIso X).app
-            (CommRingCat.of A)).inv ≫
-          (F.map (i.hom ≫ sectionMap X (scalarMap l E X) ≫
-            (completedSectionIso l E X).inv) ≫ b₀.hom) := by
-        simp only [a, residueDiscreteIso, b, Iso.trans_hom, Functor.mapIso_hom,
-          Iso.symm_hom, F.map_comp, Category.assoc]
-        rfl
-      _ = φ := by
-        rw [h]
-        exact Iso.inv_hom_id_assoc
-          ((Scheme.CompletedConstantAlgebra.constantsIso X).app (CommRingCat.of A)) φ
-  have hq : a.hom ≫ smallMap X (residueMap l E X) = q ≫ c.hom := by
-    let e := integralResidueScalarEquiv l E
-    let g := CommRingCat.ofHom (ULift.ringEquiv.symm.toRingHom.comp
-      ((Ideal.Quotient.mk (Padic.coefficientExtensionIdeal l E 1)).comp
-        ULift.ringEquiv.toRingHom))
-    have hg : CommRingCat.ofHom (Ideal.Quotient.mk (I ^ (0 + 1))) ≫
-        e.symm.toCommRingCatIso.hom = g := by
-      apply CommRingCat.hom_ext
-      apply RingHom.ext
-      intro r
-      exact (Scheme.integralCoefficientULift_exists l E 0).exists.choose_spec r
-    have hc' := discreteCoefficientNormalized_unique X
-      (Padic.coefficientExtensionRing l E 1) k e hc
-      (residueDiscreteIso_relabel X (Padic.coefficientExtensionRing l E 1) j
-        comparisons.residue_normalized k e)
-    rw [hc']
-    unfold residueMap
-    change a.hom ≫ smallMap X ((upperStarFromPoint X).map (discreteMap
-      (Ideal.Quotient.mk (Padic.coefficientExtensionIdeal l E 1)))) = _
-    rw [residueDiscreteIso_natural X _ i j comparisons.reduction_naturality]
-    change (constantSheaf J CommRingCat.{u + 1}).map g ≫ _ =
-      (constantSheaf J CommRingCat.{u + 1}).map
-        (CommRingCat.ofHom (Ideal.Quotient.mk (I ^ (0 + 1)))) ≫
-          (constantSheaf J CommRingCat.{u + 1}).map e.symm.toCommRingCatIso.hom ≫ _
-    rw [← Category.assoc, ← Functor.map_comp, hg]
+  have hφ : a.hom ≫ smallMap X (scalarMap l E X) = φ ≫ b.inv :=
+    integral_residue_model_comparison_hφ l E X
+  have hq : a.hom ≫ smallMap X (residueMap l E X) = q ≫ c.hom :=
+    integral_residue_model_comparison_hq l E X c hc
   have hp : b₀.inv ≫ F.map π = p ≫ t.inv := by
     apply (Iso.eq_comp_inv t).mpr
     rw [Category.assoc]
@@ -590,17 +666,7 @@ theorem integral_residue_model_comparison (l : ℕ) [Fact l.Prime]
   let : HB.Additive := Functor.additive_of_preserves_binary_products HB
   let : (TS ⋙ ConstantCompletion.res t.inv).IsEquivalence :=
     Functor.isEquivalence_trans TS (ConstantCompletion.res t.inv)
-  have ht : ∀ (U : Scheme.coefficientProEtaleSiteModel.{u, u} X) (r : k),
-      t.hom.hom.app (Opposite.op U)
-          ((toSheafify (Scheme.ProEt.topology X)
-            ((Functor.const X.ProEtᵒᵖ).obj (CommRingCat.of k))).app
-              (Opposite.op (AsSmall.down.obj U)) r) =
-        (toSheafify J ((Functor.const _).obj (CommRingCat.of k))).app (Opposite.op U) r := by
-    intro U r
-    rw [← residueConstantsIso_unit X k U r]
-    exact ConcreteCategory.congr_hom
-      (congrArg (fun f ↦ f.hom.app (Opposite.op U)) t.inv_hom_id) _
-  obtain ⟨hS₀⟩ := Scheme.fixed_scalar_small_coordinates X k t ht
+  obtain ⟨hS₀⟩ := Scheme.fixed_scalar_small_coordinates X k t (residueConstantsIso_hom_unit X k)
   have hS : HS ≅ TS ⋙ ConstantCompletion.res t.inv := hS₀
   let : HS.IsEquivalence := Functor.isEquivalence_of_iso hS.symm
   let : HS.Additive := inferInstanceAs
