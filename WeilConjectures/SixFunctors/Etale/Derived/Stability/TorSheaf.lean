@@ -140,7 +140,8 @@ noncomputable def homologyDerivedTensorConstantSheafIso {Y : Scheme.{u}}
       ((HomologicalComplex.singleMapHomologicalComplex c (.up ℤ) 0).app M).symm
   let e₁ : (_root_.DerivedCategory.singleFunctor _ 0).obj (c.obj M) ≅
       _root_.DerivedCategory.Q.obj cP :=
-    e₀₁ ≪≫ e₀₂ ≪≫ (asIso (_root_.DerivedCategory.Q.map ((c.mapHomologicalComplex (.up ℤ)).map π))).symm
+    e₀₁ ≪≫ e₀₂ ≪≫
+      (asIso (_root_.DerivedCategory.Q.map ((c.mapHomologicalComplex (.up ℤ)).map π))).symm
   let e₂ : c ⋙ tensorRight (c.obj N) ≅ tensorRight N ⋙ c :=
     NatIso.ofComponents (fun X ↦ Functor.Monoidal.μIso c X N)
       (fun f ↦ by simp [Functor.LaxMonoidal.μ_natural_left])
