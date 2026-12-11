@@ -127,7 +127,7 @@ theorem exists_etaleHypercohomology_supported_resolution_maps :
                     (((D X K).H n).antitone_step (Int.le_add_one (le_refl q))))
                   (Subobject.ofLE (((D Y L).H n).step (q + 1)) (((D Y L).H n).step q)
                     (((D Y L).H n).antitone_step (Int.le_add_one (le_refl q))))
-                  (t (q + 1)) (t q) (hc q)) := by
+                  (t (q + 1)) (t q) (hc q).symm) := by
   classical
   obtain ⟨D, M, eInf, hE, hA⟩ :=
     exists_etaleHypercohomology_supported_ce_filtered_totals

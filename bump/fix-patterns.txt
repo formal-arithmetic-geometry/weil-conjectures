@@ -99,6 +99,15 @@ Changed API
 - `simp` no longer reduces `.1` of a composite of pairs in a product category: close with
   `Category.comp_id` / `Category.id_comp`.
 
+- Coproduct instances into sheaf categories (`Sheaf J AddCommGrpCat`, `Sheaf J (ModuleCat Λ)`)
+  time out: add `have : HasColimitsOfShape (Discrete I) (Sheaf J _) := Sheaf.instHasColimitsOfShape`.
+- `unfold f` does not see `f` under leading `let` binders of the goal: `dsimp only` first.
+- `DerivedCategory.Plus` isos (`singleFunctorιIso`, `QCompιIso`): pass the category explicitly.
+- `congr 1` no longer closes `F.map (Prod.mkHom a b ≫ Prod.mkHom c d) = F.map (Prod.mkHom (a ≫ c) (b ≫ d))`:
+  `congr 2; ext <;> simp`.
+- `HasCoproducts` on a full subcategory closed under coproducts must be stated:
+  `.mk fun _ ↦ inferInstance`.
+
 Lost transitive imports (add them; the error usually names the module:
 "... is imported privately; consider adding `public import M`")
 - Mathlib.Algebra.Category.Grp.AB (Ext/HasSmallLocalizedHom on sheaves of abelian groups),
@@ -110,6 +119,7 @@ Lost transitive imports (add them; the error usually names the module:
   CategoryTheory.Abelian.Injective.Ext, Algebra.Group.Ext (AddCommGroup.ext).
   LinearAlgebra.Charpoly.BaseChange (LinearMap.det_baseChange),
   Topology.Algebra.Module.FiniteDimension (LinearMap.toContinuousLinearMap).
+  Algebra.FiveLemma, CategoryTheory.Functor.KanExtension.Preserves (lanCompIsoOfPreserves).
 
 Earlier mistakes on this branch to watch for
 - The first rounds' line wrapper split `{a\n b}` set literals and `rw [...] at\n h`; both are
