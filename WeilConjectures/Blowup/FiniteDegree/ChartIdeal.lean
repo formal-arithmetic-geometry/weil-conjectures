@@ -32,7 +32,7 @@ variable {X : Scheme.{u}}
 the `a`-chart: the ideal of sections of the pullback of `J` along the chart probe,
 transported to the chart ring along the global-sections isomorphism. -/
 def Scheme.IdealSheafData.chartIdeal (I : X.IdealSheafData) (J : I.blowup.IdealSheafData)
-    (V : X.affineOpens) {a : Γ(X, V.1)} (ha : a ∈ I.ideal V) :
+    (V : X.affineOpens) {a : Γ(X, V.val)} (ha : a ∈ I.ideal V) :
     Ideal (HomogeneousLocalization.Away (reesGrading (I.ideal V))
       (reesX (I.ideal V) a ha)) :=
   ((J.comap (I.blowupChart V ha)).ideal ⟨⊤, isAffineOpen_top _⟩).map
@@ -41,7 +41,7 @@ def Scheme.IdealSheafData.chartIdeal (I : X.IdealSheafData) (J : I.blowup.IdealS
 /-- Membership in the chart model of `J` is membership of the transported section in
 the ideal of sections of the pullback of `J`. -/
 lemma Scheme.IdealSheafData.mem_chartIdeal_iff (I : X.IdealSheafData)
-    (J : I.blowup.IdealSheafData) (V : X.affineOpens) {a : Γ(X, V.1)}
+    (J : I.blowup.IdealSheafData) (V : X.affineOpens) {a : Γ(X, V.val)}
     (ha : a ∈ I.ideal V)
     {z : HomogeneousLocalization.Away (reesGrading (I.ideal V)) (reesX (I.ideal V) a ha)} :
     z ∈ I.chartIdeal J V ha ↔ (Scheme.ΓSpecIso _).inv.hom z ∈
@@ -57,7 +57,7 @@ lemma Scheme.IdealSheafData.mem_chartIdeal_iff (I : X.IdealSheafData)
 /-- The chart model of a finite-type ideal sheaf is finitely generated. -/
 lemma Scheme.IdealSheafData.chartIdeal_fg (I : X.IdealSheafData)
     {J : I.blowup.IdealSheafData} (hJ : J.ofFiniteType) (V : X.affineOpens)
-    {a : Γ(X, V.1)} (ha : a ∈ I.ideal V) : (I.chartIdeal J V ha).FG :=
+    {a : Γ(X, V.val)} (ha : a ∈ I.ideal V) : (I.chartIdeal J V ha).FG :=
   ((hJ.comap_of_isOpenImmersion (I.blowupChart V ha)) ⟨⊤, isAffineOpen_top _⟩ le_top).map _
 
 /-- The chart models of `J` on two charts of the same Rees algebra agree in the common
@@ -65,7 +65,7 @@ localization `B_{b·a}`: transport of the pullback of `J` along the overlap prob
 orientation matches the hypothesis of
 `AffineBlowup.exists_isLocalizationElem_pow_mul_chartFrac_mem`. -/
 lemma Scheme.IdealSheafData.chartIdeal_map_awayMap (I : X.IdealSheafData)
-    (J : I.blowup.IdealSheafData) (V : X.affineOpens) {a b : Γ(X, V.1)}
+    (J : I.blowup.IdealSheafData) (V : X.affineOpens) {a b : Γ(X, V.val)}
     (ha : a ∈ I.ideal V) (hb : b ∈ I.ideal V) :
     (I.chartIdeal J V ha).map (HomogeneousLocalization.awayMap (reesGrading (I.ideal V))
         (reesX_mem (I.ideal V) b hb)
@@ -102,12 +102,12 @@ if open-immersion probes `cᵢ : Spec Sᵢ ⟶ Y` cover `g⁻¹(V)` and the pull
 probe lies in the ideal of sections of the pullback of `K`, then `x` lies in the ideal of
 the pushforward `K.map g` over `V`. -/
 lemma Scheme.IdealSheafData.mem_ideal_map_of_probes (K : Y.IdealSheafData)
-    (g : Y ⟶ X) [QuasiCompact g] (V : X.affineOpens) (x : Γ(X, V.1))
+    (g : Y ⟶ X) [QuasiCompact g] (V : X.affineOpens) (x : Γ(X, V.val))
     {ι : Type u} {S : ι → CommRingCat.{u}} (c : ∀ i, Spec (S i) ⟶ Y)
     [∀ i, IsOpenImmersion (c i)]
-    (hcov : (g ⁻¹ᵁ V.1 : Set Y) ⊆ ⋃ i, Set.range (c i))
-    (hle : ∀ i, (⊤ : (Spec (S i)).Opens) ≤ (c i ≫ g) ⁻¹ᵁ V.1)
-    (hx : ∀ i, ((c i ≫ g).appLE V.1 ⊤ (hle i)).hom x ∈
+    (hcov : (g ⁻¹ᵁ V.val : Set Y) ⊆ ⋃ i, Set.range (c i))
+    (hle : ∀ i, (⊤ : (Spec (S i)).Opens) ≤ (c i ≫ g) ⁻¹ᵁ V.val)
+    (hx : ∀ i, ((c i ≫ g).appLE V.val ⊤ (hle i)).hom x ∈
       (K.comap (c i)).ideal ⟨⊤, isAffineOpen_top _⟩) :
     x ∈ (K.map g).ideal V := by
   have : QuasiCompact (K.subschemeι ≫ g) := inferInstance
@@ -116,8 +116,8 @@ lemma Scheme.IdealSheafData.mem_ideal_map_of_probes (K : Y.IdealSheafData)
   apply K.subscheme.IsSheaf.section_ext
   intro p hp
   -- the image of `p` in `Y` lies over `V`, hence in the range of some probe
-  have hpV : K.subschemeι p ∈ (g ⁻¹ᵁ V.1 : Set Y) := by
-    change g (K.subschemeι p) ∈ V.1
+  have hpV : K.subschemeι p ∈ (g ⁻¹ᵁ V.val : Set Y) := by
+    change g (K.subschemeι p) ∈ V.val
     rw [← Scheme.Hom.comp_apply]
     exact hp
   obtain ⟨_, ⟨i, rfl⟩, y, hy⟩ := hcov hpV
@@ -134,18 +134,18 @@ lemma Scheme.IdealSheafData.mem_ideal_map_of_probes (K : Y.IdealSheafData)
     rw [← Category.assoc, ← Limits.pullback.condition, Category.assoc]
   -- the witnessing open: the image of the preimage of `(subschemeι ≫ g)⁻¹(V)`
   refine ⟨pullback.snd (c i) K.subschemeι ''ᵁ
-    (pullback.snd (c i) K.subschemeι ⁻¹ᵁ ((K.subschemeι ≫ g) ⁻¹ᵁ V.1)), ?_,
+    (pullback.snd (c i) K.subschemeι ⁻¹ᵁ ((K.subschemeι ≫ g) ⁻¹ᵁ V.val)), ?_,
     ⟨q, ?_, hq⟩, ?_⟩
   · intro z hz
     obtain ⟨w, hw, rfl⟩ := hz
     exact hw
-  · change pullback.snd (c i) K.subschemeι q ∈ (K.subschemeι ≫ g) ⁻¹ᵁ V.1
+  · change pullback.snd (c i) K.subschemeι q ∈ (K.subschemeι ≫ g) ⁻¹ᵁ V.val
     rw [hq]
     exact hp
   -- both restrictions are computed by pulling back to the probe
   rw [map_zero]
   apply ((pullback.snd (c i) K.subschemeι).appIso
-    (pullback.snd (c i) K.subschemeι ⁻¹ᵁ ((K.subschemeι ≫ g) ⁻¹ᵁ V.1))
+    (pullback.snd (c i) K.subschemeι ⁻¹ᵁ ((K.subschemeι ≫ g) ⁻¹ᵁ V.val))
       ).commRingCatIsoToRingEquiv.injective
   rw [map_zero, ← RingEquiv.coe_toRingHom, Iso.commRingCatIsoToRingEquiv_toRingHom,
     Scheme.Hom.appIso_hom']
@@ -154,18 +154,18 @@ lemma Scheme.IdealSheafData.mem_ideal_map_of_probes (K : Y.IdealSheafData)
   -- exchange the composite for the probe composite and split off the probe map
   rw [Scheme.Hom.appLE_eq_of_eq hcomp]
   rw [← Scheme.Hom.appLE_comp_appLE (pullback.fst (c i) K.subschemeι) (c i ≫ g)
-    V.1 ⊤ (pullback.snd (c i) K.subschemeι ⁻¹ᵁ ((K.subschemeι ≫ g) ⁻¹ᵁ V.1))
+    V.val ⊤ (pullback.snd (c i) K.subschemeι ⁻¹ᵁ ((K.subschemeι ≫ g) ⁻¹ᵁ V.val))
     (hle i) le_top]
   rw [CommRingCat.comp_apply]
   -- the probe image of `x` is killed by the closed immersion from the subscheme part
   have h0 : ((pullback.fst (c i) K.subschemeι).app ⊤).hom
-      (((c i ≫ g).appLE V.1 ⊤ (hle i)).hom x) = 0 := by
+      (((c i ≫ g).appLE V.val ⊤ (hle i)).hom x) = 0 := by
     apply Scheme.Hom.ideal_ker_le _ ⟨⊤, isAffineOpen_top _⟩
     rw [Scheme.IdealSheafData.ker_fst_of_isClosedImmersion,
       Scheme.IdealSheafData.ker_subschemeι]
     exact hx i
   have hexp : (pullback.fst (c i) K.subschemeι).appLE ⊤
-      (pullback.snd (c i) K.subschemeι ⁻¹ᵁ ((K.subschemeι ≫ g) ⁻¹ᵁ V.1)) le_top =
+      (pullback.snd (c i) K.subschemeι ⁻¹ᵁ ((K.subschemeι ≫ g) ⁻¹ᵁ V.val)) le_top =
       (pullback.fst (c i) K.subschemeι).app ⊤ ≫
         (Limits.pullback (c i) K.subschemeι).presheaf.map (homOfLE le_top).op := rfl
   rw [hexp, CommRingCat.comp_apply, h0, map_zero]

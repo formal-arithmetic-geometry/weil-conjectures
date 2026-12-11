@@ -46,11 +46,11 @@ theorem closed_embedding_restriction_transport_square
     let B := Sheaf.pullbackPushforwardAdjunction (Type (u + 1)) j
     ∀ G : X.Sheaf (Type (u + 1)),
       ∃ (F : Y.Sheaf (Type (u + 1)))
-        (a : G.1.obj (op ⊤) ≃ F.1.obj (op ⊤))
+        (a : G.obj.obj (op ⊤) ≃ F.obj.obj (op ⊤))
         (b : ((Functor.sheafPullbackConstruction.sheafPullback (Opens.map i)
           (Type (u + 1)) (Opens.grothendieckTopology X)
-          (Opens.grothendieckTopology Z)).obj G).1.obj (op ((Opens.map i).obj ⊤)) ≃
-          ((Sheaf.pullback (Type (u + 1)) j).obj F).1.obj (op ((Opens.map j).obj ⊤))),
+          (Opens.grothendieckTopology Z)).obj G).obj.obj (op ((Opens.map i).obj ⊤)) ≃
+          ((Sheaf.pullback (Type (u + 1)) j).obj F).obj.obj (op ((Opens.map j).obj ⊤))),
         ∀ s, b ((A.unit.app G).hom.app (op ⊤) s) =
           (B.unit.app F).hom.app (op ⊤) (a s) := by
   let : ∀ P : (Opens X)ᵒᵖ ⥤ Type (u + 1),

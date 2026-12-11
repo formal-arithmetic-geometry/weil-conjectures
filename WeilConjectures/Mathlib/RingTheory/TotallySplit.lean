@@ -154,18 +154,18 @@ theorem finite_and_etale_of_forall_exists_localizationAway
   constructor
   · rw [← RingHom.finite_algebraMap]
     refine RingHom.finite_ofLocalizationSpan.ofIsLocalization RingHom.finite_respectsIso _ s hs
-      fun f ↦ ⟨Localization.Away f.1, Localization.Away f.1 ⊗[R] B, _, _, _, _, inferInstance,
+      fun f ↦ ⟨Localization.Away f.val, Localization.Away f.val ⊗[R] B, _, _, _, _, inferInstance,
         inferInstance,
-        algebraMap _ _, hcomp f.1, ?_⟩
+        algebraMap _ _, hcomp f.val, ?_⟩
     rw [RingHom.finite_algebraMap]
-    exact f.2.1
+    exact f.property.1
   · rw [← RingHom.etale_algebraMap]
     refine RingHom.Etale.ofLocalizationSpan.ofIsLocalization RingHom.Etale.respectsIso _ s hs
-      fun f ↦ ⟨Localization.Away f.1, Localization.Away f.1 ⊗[R] B, _, _, _, _, inferInstance,
+      fun f ↦ ⟨Localization.Away f.val, Localization.Away f.val ⊗[R] B, _, _, _, _, inferInstance,
         inferInstance,
-        algebraMap _ _, hcomp f.1, ?_⟩
+        algebraMap _ _, hcomp f.val, ?_⟩
     rw [RingHom.etale_algebraMap]
-    exact f.2.2
+    exact f.property.2
 
 end Algebra
 
@@ -218,8 +218,8 @@ lemma coordFamily_apply (π : ι → X → X) (i : ι) (f : X → S) :
 noncomputable def fixedPointsCoordFamilyEquiv (π : ι → X → X) :
     fixedPoints (coordFamily (S := S) π) ≃ₐ[S] (Quot (fun x y : X ↦ ∃ i, π i x = y) → S) :=
   .ofCommutes
-    { toFun f := Quot.lift f.1 fun x y ⟨i, hi⟩ ↦ by
-        have := congr_fun (mem_fixedPoints.mp f.2 i) x
+    { toFun f := Quot.lift f.val fun x y ⟨i, hi⟩ ↦ by
+        have := congr_fun (mem_fixedPoints.mp f.property i) x
         simp only [coordFamily_apply, Function.comp_apply] at this
         rw [← hi, this]
       invFun g := ⟨g ∘ Quot.mk _, mem_fixedPoints.mpr fun i ↦ funext fun x ↦ by
@@ -336,7 +336,7 @@ lemma _root_.Algebra.exists_rankAtStalk_localizationAway_eq {R A : Type u} [Comm
   refine hf ?_
   change f ∉ (q.comap (algebraMap R (Localization.Away f))).asIdeal
   rw [PrimeSpectrum.comap_asIdeal, Ideal.mem_comap]
-  exact fun h ↦ q.2.ne_top (Ideal.eq_top_of_isUnit_mem _ h
+  exact fun h ↦ q.isPrime.ne_top (Ideal.eq_top_of_isUnit_mem _ h
     (IsLocalization.Away.algebraMap_isUnit f))
 
 /-- **Fixed points of a finite étale algebra.** The common fixed points of a finite family of
@@ -419,7 +419,7 @@ variable {R : Type*} [CommRing R] {Ω : Type*} [Field Ω] {φ : R →+* Ω}
 
 /-- The restriction of points along an algebra map. -/
 def comap (g : B →ₐ[R] C) (t : PointsOver φ C) : PointsOver φ B :=
-  ⟨t.1.comp g.toRingHom, by ext r; simp [t.apply_algebraMap]⟩
+  ⟨t.val.comp g.toRingHom, by ext r; simp [t.apply_algebraMap]⟩
 
 @[simp]
 lemma comap_apply (g : B →ₐ[R] C) (t : PointsOver φ C) (b : B) : comap g t b = t (g b) :=
@@ -460,7 +460,7 @@ noncomputable def evalEquiv (X : Type*) [Fintype X] [DecidableEq X] :
         (IsIdempotentElem.iff_eq_zero_or_one.mp (hidem x)).resolve_left hx
       refine ⟨x, ?_⟩
       ext f
-      have := Pi.ringHom_apply_eq_of_apply_single t.1 x hx1 f
+      have := Pi.ringHom_apply_eq_of_apply_single t.val x hx1 f
       change φ (f x) = t f
       rw [this, show (fun _ ↦ f x) = algebraMap R (X → R) (f x) from rfl, t.apply_algebraMap]
 
@@ -567,17 +567,17 @@ theorem surjective_comap_fixedPoints_val_and_iff {R A : Type u} [CommRing R] [Co
   have hφf : φf.comp (algebraMap R (Localization.Away f)) = φ := IsLocalization.lift_comp _
   obtain ⟨φT⟩ := PointsOver.nonempty_of_faithfullyFlat (T := T) φf
   let τ := conjFamily e (baseChangeFamily T (baseChangeFamily (Localization.Away f) σ))
-  obtain ⟨h, hq, π, hπ⟩ := exists_localizationAway_coordinate τ (RingHom.ker φT.1)
+  obtain ⟨h, hq, π, hπ⟩ := exists_localizationAway_coordinate τ (RingHom.ker φT.val)
   let φh : Localization.Away h →+* Ω :=
-    IsLocalization.Away.lift h (g := φT.1) (isUnit_iff_ne_zero.mpr hq)
-  have hφh : φh.comp (algebraMap T (Localization.Away h)) = φT.1 := IsLocalization.lift_comp _
+    IsLocalization.Away.lift h (g := φT.val) (isUnit_iff_ne_zero.mpr hq)
+  have hφh : φh.comp (algebraMap T (Localization.Away h)) = φT.val := IsLocalization.lift_comp _
   have H4 : PointsGood φh (conjFamily (Algebra.TensorProduct.piScalarRight T
       (Localization.Away h) (Localization.Away h) (Fin m))
       (baseChangeFamily (Localization.Away h) τ)) := by
     rw [conjFamily_piScalarRight_eq_coordFamily τ h π hπ]
     exact pointsGood_coordFamily φh π
-  have H2 : PointsGood φT.1 τ := pointsGood_of_tensor hφh τ (pointsGood_of_conj _ _ H4)
-  exact pointsGood_of_tensor hφf σ (pointsGood_of_tensor φT.2 _ (pointsGood_of_conj e _ H2))
+  have H2 : PointsGood φT.val τ := pointsGood_of_tensor hφh τ (pointsGood_of_conj _ _ H4)
+  exact pointsGood_of_tensor hφf σ (pointsGood_of_tensor φT.property _ (pointsGood_of_conj e _ H2))
 
 end Points
 

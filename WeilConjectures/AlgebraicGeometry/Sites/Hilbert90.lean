@@ -108,7 +108,7 @@ lemma gmSheafEtaleSpecEquiv_map (φ : A →ₐ[K] B)
       Additive.ofMul (Units.map φ.toMonoidHom (gmSheafEtaleSpecEquiv A x).toMul) := by
   apply Additive.toMul.injective
   ext
-  have := congr($(Scheme.ΓSpecIso_naturality (CommRingCat.ofHom φ.toRingHom)) x.down.toMul.1)
+  have := congr($(Scheme.ΓSpecIso_naturality (CommRingCat.ofHom φ.toRingHom)) x.down.toMul.val)
   refine Eq.trans ?_ (this.trans ?_)
   · rfl
   · rfl

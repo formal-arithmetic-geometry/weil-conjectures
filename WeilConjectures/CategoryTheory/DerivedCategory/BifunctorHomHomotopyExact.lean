@@ -317,7 +317,7 @@ private theorem oppositeCoconeBoundary_f {X Y : CochainComplex C ℤ}
 private theorem coneTriangle_boundary_f {K L : CochainComplex A ℤ}
     (f : K ⟶ L) (p : ℤ) :
     (mappingCone.triangle f).mor₃.f p =
-      -(mappingCone.fst f).1.v p (p + 1) rfl := by
+      -(mappingCone.fst f).val.v p (p + 1) rfl := by
   dsimp only [mappingCone.triangle, Triangle.mk, HomComplex.Cocycle.homOf_f,
     HomComplex.Cocycle.rightShift_coe]
   rw [HomComplex.Cochain.rightShift_v _ 1 0 (zero_add 1)
@@ -327,8 +327,8 @@ private theorem coneTriangle_boundary_f {K L : CochainComplex A ℤ}
 omit [HasCountableProducts C] [HasDerivedCategory C] in
 private theorem coneTarget_ext {X Y : CochainComplex C ℤ} (t : X ⟶ Y)
     {Z : C} (n : ℤ) {a b : Z ⟶ (mappingCone t).X (n - 1)}
-    (hx : a ≫ (mappingCone.fst t).1.v (n - 1) n (by omega) =
-      b ≫ (mappingCone.fst t).1.v (n - 1) n (by omega))
+    (hx : a ≫ (mappingCone.fst t).val.v (n - 1) n (by omega) =
+      b ≫ (mappingCone.fst t).val.v (n - 1) n (by omega))
     (hy : a ≫ (mappingCone.snd t).v (n - 1) (n - 1) (by omega) =
       b ≫ (mappingCone.snd t).v (n - 1) (n - 1) (by omega)) : a = b := by
   exact (mappingCone.ext_to_iff t (n - 1) n (by omega) a b).2 ⟨hx, hy⟩

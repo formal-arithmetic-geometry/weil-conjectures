@@ -118,8 +118,8 @@ private noncomputable def integralClosurePiEquiv
     (B : ι → Type u) [∀ i, CommRing (B i)] [∀ i, Algebra R (B i)] :
     integralClosure R (Π i, B i) ≃ₐ[R] Π i, integralClosure R (B i) :=
   .ofCommutes
-    { toFun x i := ⟨x.1 i, (isIntegral_pi_iff R B x.1).mp x.2 i⟩
-      invFun x := ⟨fun i ↦ (x i).1, (isIntegral_pi_iff R B _).mpr (fun i ↦ (x i).2)⟩
+    { toFun x i := ⟨x.val i, (isIntegral_pi_iff R B x.val).mp x.property i⟩
+      invFun x := ⟨fun i ↦ (x i).val, (isIntegral_pi_iff R B _).mpr (fun i ↦ (x i).property)⟩
       left_inv x := by rfl
       right_inv x := by rfl
       map_mul' x y := by rfl
@@ -138,13 +138,13 @@ private noncomputable def integralClosureRingEquiv
     have hx := congrArg (fun k : R →+* B ↦ k (er.symm x)) h
     simpa using hx.symm
   exact
-    { toFun := fun x ↦ ⟨ea x.1, x.2.map_of_comp_eq er.toRingHom ea.toRingHom h⟩
-      invFun := fun x ↦ ⟨ea.symm x.1,
-        x.2.map_of_comp_eq er.symm.toRingHom ea.symm.toRingHom hi⟩
-      left_inv := fun x ↦ Subtype.ext (ea.symm_apply_apply x.1)
-      right_inv := fun x ↦ Subtype.ext (ea.apply_symm_apply x.1)
-      map_mul' := fun x y ↦ Subtype.ext (ea.map_mul x.1 y.1)
-      map_add' := fun x y ↦ Subtype.ext (ea.map_add x.1 y.1) }
+    { toFun := fun x ↦ ⟨ea x.val, x.property.map_of_comp_eq er.toRingHom ea.toRingHom h⟩
+      invFun := fun x ↦ ⟨ea.symm x.val,
+        x.property.map_of_comp_eq er.symm.toRingHom ea.symm.toRingHom hi⟩
+      left_inv := fun x ↦ Subtype.ext (ea.symm_apply_apply x.val)
+      right_inv := fun x ↦ Subtype.ext (ea.apply_symm_apply x.val)
+      map_mul' := fun x y ↦ Subtype.ext (ea.map_mul x.val y.val)
+      map_add' := fun x y ↦ Subtype.ext (ea.map_add x.val y.val) }
 
 set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
@@ -156,8 +156,8 @@ private theorem exists_spec_normalization_iso
         (Spec.map (CommRingCat.ofHom (algebraMap R A))).fromNormalization := by
   let f := Spec.map (CommRingCat.ofHom (algebraMap R A))
   let U : (Spec (CommRingCat.of R)).affineOpens := ⟨⊤, isAffineOpen_top _⟩
-  let C := Γ(Spec (CommRingCat.of A), f ⁻¹ᵁ U.1)
-  let : Algebra Γ(Spec (CommRingCat.of R), U.1) C := (f.app U.1).hom.toAlgebra
+  let C := Γ(Spec (CommRingCat.of A), f ⁻¹ᵁ U.val)
+  let : Algebra Γ(Spec (CommRingCat.of R), U.val) C := (f.app U.val).hom.toAlgebra
   let er := (ΓSpecIso (CommRingCat.of R)).commRingCatIsoToRingEquiv
   let ec : C ≅ CommRingCat.of A :=
     (Spec (CommRingCat.of A)).presheaf.mapIso (eqToIso (by simp [U])).op ≪≫ ΓSpecIso _
@@ -167,11 +167,11 @@ private theorem exists_spec_normalization_iso
     rw [CategoryTheory.Functor.map_id, Category.id_comp]
   have h : (algebraMap R A).comp er.toRingHom =
       ec.commRingCatIsoToRingEquiv.toRingHom.comp
-        (algebraMap Γ(Spec (CommRingCat.of R), U.1) C) := by
-    change _ = ec.hom.hom.comp (f.app U.1).hom
+        (algebraMap Γ(Spec (CommRingCat.of R), U.val) C) := by
+    change _ = ec.hom.hom.comp (f.app U.val).hom
     apply CommRingCat.hom_ext_iff.mp
     change (ΓSpecIso (CommRingCat.of R)).hom ≫ CommRingCat.ofHom (algebraMap R A) =
-      f.app U.1 ≫ ec.hom
+      f.app U.val ≫ ec.hom
     rw [hec]
     exact (ΓSpecIso_naturality (CommRingCat.ofHom (algebraMap R A))).symm
   let eic := integralClosureRingEquiv er ec.commRingCatIsoToRingEquiv h
@@ -204,7 +204,7 @@ private theorem exists_spec_normalization_iso
   rw [eic.apply_symm_apply]
   apply Subtype.ext
   change algebraMap R A r = ec.hom (algebraMap _ C (er.symm r))
-  have hr := congrArg (fun k : Γ(Spec (CommRingCat.of R), U.1) →+* A ↦ k (er.symm r)) h
+  have hr := congrArg (fun k : Γ(Spec (CommRingCat.of R), U.val) →+* A ↦ k (er.symm r)) h
   change algebraMap R A (er (er.symm r)) =
     ec.hom (algebraMap _ C (er.symm r)) at hr
   rwa [er.apply_symm_apply] at hr

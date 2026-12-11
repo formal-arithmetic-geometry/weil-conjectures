@@ -288,23 +288,23 @@ theorem Scheme.exists_partition_isImmersion_isAffine_isReduced (X : Scheme.{u})
   classical
   -- A finite affine open cover `U₁, …, Uₙ` of `X`.
   obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover (fun U : X.affineOpens ↦ (U : Set X))
-    (fun U ↦ U.1.isOpen) (by
+    (fun U ↦ U.val.isOpen) (by
       intro x _
       have : x ∈ (⨆ i : X.affineOpens, (i : X.Opens)) := by
         rw [iSup_affineOpens_eq_top]; trivial
       simpa [TopologicalSpace.Opens.mem_iSup] using this)
   let n := s.card
-  let U : Fin n → X.affineOpens := fun i ↦ (s.equivFin.symm i).1
+  let U : Fin n → X.affineOpens := fun i ↦ (s.equivFin.symm i).val
   have hcov (x : X) : ∃ i, x ∈ (U i : X.Opens) := by
     obtain ⟨V, hV, hx⟩ := Set.mem_iUnion₂.mp (hs (Set.mem_univ x))
     exact ⟨s.equivFin ⟨V, hV⟩, by simpa [U] using hx⟩
   -- The `i`-th piece is `Uᵢ ∖ ⋃_{j < i} Uⱼ`, with its reduced structure inside `Uᵢ`.
   let C : Fin n → Set X := fun i ↦ ⋂ j : Fin n, ⋂ (_ : j < i), ((U j : X.Opens) : Set X)ᶜ
-  let F (i : Fin n) : Spec Γ(X, (U i : X.Opens)) ⟶ X := (U i).2.fromSpec
+  let F (i : Fin n) : Spec Γ(X, (U i : X.Opens)) ⟶ X := (U i).property.fromSpec
   let T (i : Fin n) : Set (Spec Γ(X, (U i : X.Opens))) := F i ⁻¹' C i
   have hT (i : Fin n) : IsClosed (T i) :=
     (isClosed_iInter fun j ↦ isClosed_iInter fun _ ↦
-      (U j).1.isOpen.isClosed_compl).preimage (F i).continuous
+      (U j).val.isOpen.isClosed_compl).preimage (F i).continuous
   let I (i : Fin n) : Ideal Γ(X, (U i : X.Opens)) := PrimeSpectrum.vanishingIdeal (T i)
   refine ⟨n, fun i ↦ Spec (.of (Γ(X, (U i : X.Opens)) ⧸ I i)),
     fun i ↦ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (I i))) ≫ F i, fun i ↦ ⟨?_, ?_, ?_⟩, ?_⟩

@@ -247,7 +247,7 @@ theorem partial_chart_fibre_dimension [Algebra R Cbar]
   let qF : PrimeSpectrum T := PrimeSpectrum.preimageEquivFiber R S p ⟨q', rfl⟩
   let t : T := Algebra.TensorProduct.includeRight (R := R) (A := B) s
   have ht : t ∉ qF.asIdeal := by
-    have he := congrArg (fun x ↦ x.1.asIdeal)
+    have he := congrArg (fun x ↦ x.val.asIdeal)
       ((PrimeSpectrum.preimageEquivFiber R S p).symm_apply_apply ⟨q', rfl⟩)
     change Ideal.comap Algebra.TensorProduct.includeRight.toRingHom qF.asIdeal =
       q'.asIdeal at he

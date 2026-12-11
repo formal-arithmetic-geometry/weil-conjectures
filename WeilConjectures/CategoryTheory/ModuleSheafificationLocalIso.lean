@@ -50,7 +50,7 @@ private def locusMap
       e Y (hE f h) (M.map f x) = N.map f (e X h x)) :
     (onLocus M E hE).toPresheafOfModules ⟶ N where
   app X := ModuleCat.ofHom
-    { toFun := fun x ↦ if h : E X then e X h x.1 else 0
+    { toFun := fun x ↦ if h : E X then e X h x.val else 0
       map_add' := by
         intro x y
         split_ifs with h <;> simp
@@ -59,13 +59,13 @@ private def locusMap
         split_ifs with h <;> simp }
   naturality {X Y} f := by
     ext x
-    change (if h : E Y then e Y h (M.map f x.1) else 0) =
-      N.map f (if h : E X then e X h x.1 else 0)
+    change (if h : E Y then e Y h (M.map f x.val) else 0) =
+      N.map f (if h : E X then e X h x.val else 0)
     by_cases h : E X
     · simp only [dite_eq_left h, dite_eq_left (hE f h)]
-      exact he f h x.1
-    · have hx : x.1 = 0 := by
-        simpa only [onLocus, ite_eq_right h, _root_.Submodule.mem_bot] using x.2
+      exact he f h x.val
+    · have hx : x.val = 0 := by
+        simpa only [onLocus, ite_eq_right h, _root_.Submodule.mem_bot] using x.property
       simp only [dite_eq_right h, hx, map_zero]
       split_ifs <;> simp
 
@@ -78,13 +78,13 @@ private theorem locusMap_injective
   apply Subtype.ext
   by_cases h : E X
   · apply (e X h).injective
-    change (if h' : E X then e X h' x.1 else 0) =
-      (if h' : E X then e X h' y.1 else 0) at hxy
+    change (if h' : E X then e X h' x.val else 0) =
+      (if h' : E X then e X h' y.val else 0) at hxy
     simpa only [dite_eq_left h] using hxy
-  · have hx : x.1 = 0 := by
-      simpa only [onLocus, ite_eq_right h, _root_.Submodule.mem_bot] using x.2
-    have hy : y.1 = 0 := by
-      simpa only [onLocus, ite_eq_right h, _root_.Submodule.mem_bot] using y.2
+  · have hx : x.val = 0 := by
+      simpa only [onLocus, ite_eq_right h, _root_.Submodule.mem_bot] using x.property
+    have hy : y.val = 0 := by
+      simpa only [onLocus, ite_eq_right h, _root_.Submodule.mem_bot] using y.property
     exact hx.trans hy.symm
 
 /-- Linear identifications on a restriction-stable locus which locally contains every

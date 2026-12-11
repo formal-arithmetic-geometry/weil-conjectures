@@ -112,7 +112,7 @@ private theorem affine_section_depth
   let R := L.presheaf.obj (op V)
   let p := (hV.primeIdealOf y).asIdeal
   let T := TopCat.Presheaf.stalk (C := Ab.{u}) (X := L) N.val.presheaf y
-  let : Module R T := Module.compHom _ (L.presheaf.germ V y y.2).hom
+  let : Module R T := Module.compHom _ (L.presheaf.germ V y y.property).hom
   obtain ⟨f, hf, hloc⟩ := isLocalizedModule_affine_germ N hqc V hV y
   have := hloc
   have := hV.isLocalization_stalk y
@@ -123,7 +123,7 @@ private theorem affine_section_depth
     IsScalarTower.of_algebraMap_smul (by
       intro r m
       change e (algebraMap R (Localization.AtPrime p) r) • m =
-        L.presheaf.germ V y y.2 r • m
+        L.presheaf.germ V y y.property r • m
       rw [e.commutes]
       rfl)
   let a := (IsLocalizedModule.iso p.primeCompl f).extendScalarsOfIsLocalization
@@ -159,8 +159,8 @@ private theorem localization_surjective_of_stalk_surjective
   let R := L.presheaf.obj (op V)
   let T := TopCat.Presheaf.stalk (C := Ab.{u}) (X := L) N.val.presheaf y
   let T' := TopCat.Presheaf.stalk (C := Ab.{u}) (X := L) G.val.presheaf y
-  let : Module R T := Module.compHom _ (L.presheaf.germ V y y.2).hom
-  let : Module R T' := Module.compHom _ (L.presheaf.germ V y y.2).hom
+  let : Module R T := Module.compHom _ (L.presheaf.germ V y y.property).hom
+  let : Module R T' := Module.compHom _ (L.presheaf.germ V y y.property).hom
   obtain ⟨f, hf, hloc⟩ := isLocalizedModule_affine_germ N hqc V hV y
   obtain ⟨g, hg, hloc'⟩ := isLocalizedModule_affine_germ G hG V hV y
   have := hloc
@@ -177,7 +177,7 @@ private theorem localization_surjective_of_stalk_surjective
     ext m
     dsimp only [LinearMap.comp_apply]
     erw [IsLocalizedModule.map_apply, hf, hg]
-    exact (stalkFunctor_map_germ_apply V (y : L) y.2 ((Modules.toPresheaf L).map η) m).symm
+    exact (stalkFunctor_map_germ_apply V (y : L) y.property ((Modules.toPresheaf L).map η) m).symm
   have hhs : Function.Surjective h := hs
   exact (IsLocalizedModule.map_surjective_iff_localizedModuleMap_surjective
     f g (l := (η.val.app (op V)).hom)).mp (by rw [hh]; exact hhs)

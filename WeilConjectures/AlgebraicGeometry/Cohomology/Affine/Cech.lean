@@ -244,16 +244,16 @@ theorem subsingleton_H_succ_of_isAffine [IsAffine X] (ℱ : X.Modules)
     rw [Scheme.iInf_basicOpen_eq_basicOpen_prod]
     exact hV.basicOpen _
   · intro V hV W hW
-    choose g hgW hxg using fun x : V ↦ hV.exists_basicOpen_le (V := W x) ⟨x.1, hW x⟩ x.2
+    choose g hgW hxg using fun x : V ↦ hV.exists_basicOpen_le (V := W x) ⟨x.val, hW x⟩ x.property
     obtain ⟨t, ht⟩ := hV.isCompact.elim_finite_subcover (fun x : V ↦ (X.basicOpen (g x) : Set X))
       (fun x ↦ (X.basicOpen (g x)).isOpen) (fun x hx ↦ Set.mem_iUnion.2 ⟨⟨x, hx⟩, hxg _⟩)
-    have hsup : ⨆ i, X.basicOpen (g (t.equivFin.symm i).1) = V := by
+    have hsup : ⨆ i, X.basicOpen (g (t.equivFin.symm i).val) = V := by
       refine le_antisymm (iSup_le fun i ↦ X.basicOpen_le _) fun x hx ↦ ?_
       obtain ⟨y, hy, hxy⟩ := Set.mem_iUnion₂.1 (ht hx)
       exact Opens.mem_iSup.2 ⟨t.equivFin ⟨y, hy⟩, by simpa using hxy⟩
-    exact ⟨t.card, fun i ↦ X.basicOpen (g (t.equivFin.symm i).1),
-      ⟨V, hV, fun i ↦ g (t.equivFin.symm i).1, rfl, hsup⟩, hsup,
-      fun i ↦ ⟨(t.equivFin.symm i).1, hgW _⟩⟩
+    exact ⟨t.card, fun i ↦ X.basicOpen (g (t.equivFin.symm i).val),
+      ⟨V, hV, fun i ↦ g (t.equivFin.symm i).val, rfl, hsup⟩, hsup,
+      fun i ↦ ⟨(t.equivFin.symm i).val, hgW _⟩⟩
   · rintro n _ ⟨V, hV, f, rfl, hf⟩ q
     exact exactAt_cechComplex_basicOpen ℱ hV f hf q
 

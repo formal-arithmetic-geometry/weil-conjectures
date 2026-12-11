@@ -38,7 +38,7 @@ theorem nonempty_retract_lowerStar_of_disjoint_open_partition
         ((Etale.upperStar (ModuleCat.{u + 1} Λ) (W i).ι).obj F))
       ((Etale.lowerStar (ModuleCat.{u + 1} Λ) f).obj F)) := by
   classical
-  have hcompl : (W i : Set X)ᶜ = ⋃ j : {j : Fin n // j ≠ i}, (W j.1 : Set X) := by
+  have hcompl : (W i : Set X)ᶜ = ⋃ j : {j : Fin n // j ≠ i}, (W j.val : Set X) := by
     ext x
     constructor
     · intro hx
@@ -54,7 +54,7 @@ theorem nonempty_retract_lowerStar_of_disjoint_open_partition
       exact hx
   have hclosed : IsClosed (W i : Set X) := by
     rw [← isOpen_compl_iff, hcompl]
-    exact isOpen_iUnion fun j ↦ (W j.1).isOpen
+    exact isOpen_iUnion fun j ↦ (W j.val).isOpen
   let j := (W i).ι
   let A := ModuleCat.{u + 1} Λ
   let H := (Etale.upperStar A j).obj F

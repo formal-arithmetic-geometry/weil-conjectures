@@ -153,13 +153,13 @@ noncomputable def isColimitCokernelCoforkOfIsoHomComp {X Y Q : C} (e : X ≅ Y) 
       rw [Iso.comp_inv_eq, Category.assoc, hfg, Iso.inv_hom_id_assoc]
     rw [← Category.assoc, hgf, Category.assoc, hx, Limits.comp_zero]
   CokernelCofork.IsColimit.ofπ _ _
-    (fun x hx ↦ (CokernelCofork.IsColimit.desc' h (e.inv ≫ x) (hd x hx)).1)
+    (fun x hx ↦ (CokernelCofork.IsColimit.desc' h (e.inv ≫ x) (hd x hx)).val)
     (fun x hx ↦ (Category.assoc _ _ _).trans ((congrArg (e.hom ≫ ·)
-      (CokernelCofork.IsColimit.desc' h (e.inv ≫ x) (hd x hx)).2).trans
+      (CokernelCofork.IsColimit.desc' h (e.inv ≫ x) (hd x hx)).property).trans
         (Iso.hom_inv_id_assoc e x)))
     (fun x hx m hm ↦ Cofork.IsColimit.hom_ext h ((Iso.inv_hom_id_assoc e _).symm.trans
       ((congrArg (e.inv ≫ ·) ((Category.assoc _ _ _).symm.trans hm)).trans
-        (CokernelCofork.IsColimit.desc' h (e.inv ≫ x) (hd x hx)).2.symm)))
+        (CokernelCofork.IsColimit.desc' h (e.inv ≫ x) (hd x hx)).property.symm)))
 
 variable {A ℓ} in
 /-- **`ℓ`-adic completeness is invariant under isomorphisms**: if `A ≅ B` and `A` is

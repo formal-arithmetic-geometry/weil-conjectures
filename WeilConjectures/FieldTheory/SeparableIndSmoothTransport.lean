@@ -102,24 +102,24 @@ theorem ind_smooth_of_separable_ringEquivs
   let : Algebra R k := eR.toRingHom.toAlgebra
   let : Algebra R K := ((algebraMap k K).comp eR.toRingHom).toAlgebra
   have : IsScalarTower R k K := IsScalarTower.of_algebraMap_eq' rfl
-  let aR (a : A) : Algebra R a.1 :=
-    ((algebraMap k a.1).comp eR.toRingHom).toAlgebra
+  let aR (a : A) : Algebra R a.val :=
+    ((algebraMap k a.val).comp eR.toRingHom).toAlgebra
   let D : J ⥤ CommAlgCat.{max u v w} R :=
     { obj := fun a ↦ by
         let := aR a.down
-        exact CommAlgCat.of R (ULift.{max u v} a.down.1)
+        exact CommAlgCat.of R (ULift.{max u v} a.down.val)
       map := fun {a b} f ↦ by
         let := aR a.down
         let := aR b.down
         exact CommAlgCat.ofHom
           { __ := (ULift.ringEquiv.symm.toRingHom.comp
               ((Subalgebra.inclusion
-                (show a.down.1 ≤ b.down.1 from @leOfHom J _ a b f)).toRingHom.comp
+                (show a.down.val ≤ b.down.val from @leOfHom J _ a b f)).toRingHom.comp
                 ULift.ringEquiv.toRingHom))
             commutes' := fun r ↦ by
               apply ULift.down_injective
               exact (Subalgebra.inclusion
-                (show a.down.1 ≤ b.down.1 from @leOfHom J _ a b f)).commutes (eR r) }
+                (show a.down.val ≤ b.down.val from @leOfHom J _ a b f)).commutes (eR r) }
       map_id := by intros; ext; rfl
       map_comp := by intros; ext; rfl }
   let c : Cocone D :=
@@ -129,10 +129,10 @@ theorem ind_smooth_of_separable_ringEquivs
             let := aR a.down
             exact CommAlgCat.ofHom
               { __ := ULift.ringEquiv.symm.toRingHom.comp
-                  (a.down.1.val.toRingHom.comp ULift.ringEquiv.toRingHom)
+                  (a.down.val.val.toRingHom.comp ULift.ringEquiv.toRingHom)
                 commutes' := fun r ↦ by
                   apply ULift.down_injective
-                  exact a.down.1.val.commutes (eR r) }
+                  exact a.down.val.val.commutes (eR r) }
           naturality := by intros; ext; rfl } }
   have hc : IsColimit c := by
     apply algebraIsColimitOfForget
@@ -148,10 +148,10 @@ theorem ind_smooth_of_separable_ringEquivs
   have hD : ∀ j, Smooth R (D.obj j) := by
     intro j
     let := aR j.down
-    have : Smooth k j.down.1 := j.down.2.1
-    have : Smooth k (ULift.{max u v} j.down.1) := Smooth.of_equiv ULift.algEquiv.symm
+    have : Smooth k j.down.val := j.down.property.1
+    have : Smooth k (ULift.{max u v} j.down.val) := Smooth.of_equiv ULift.algEquiv.symm
     apply RingHom.smooth_algebraMap.mp
-    change ((algebraMap k (ULift.{max u v} j.down.1)).comp eR.toRingHom).Smooth
+    change ((algebraMap k (ULift.{max u v} j.down.val)).comp eR.toRingHom).Smooth
     exact (RingHom.Smooth.of_bijective (f := eR.toRingHom) eR.bijective).comp
       (RingHom.smooth_algebraMap.mpr inferInstance)
   have hK : ObjectProperty.ind.{max u v w}

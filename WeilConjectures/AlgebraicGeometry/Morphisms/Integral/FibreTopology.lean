@@ -57,7 +57,7 @@ theorem RingHom.PointsOver.exists_finset_cover (S : PointsOver φ B → Finset B
     (fun ω hω ↦ Multiset.mem_toFinset.2 hω)
   have hER (ψ : PointsOver φ B) (b : B) : E ψ b ∈ R b := by
     change ψ b ∈ ((p b).map φ).roots
-    have h1 : eval₂ (ψ.1.comp (algebraMap A B)) (ψ.1 b) (p b) = 0 := by
+    have h1 : eval₂ (ψ.val.comp (algebraMap A B)) (ψ.val b) (p b) = 0 := by
       rw [← hom_eval₂, hp b, map_zero]
     rw [ψ.comp_algebraMap] at h1
     rw [mem_roots ((hpm b).map φ).ne_zero, IsRoot, eval_map]
@@ -81,7 +81,7 @@ theorem RingHom.PointsOver.exists_finset_cover (S : PointsOver φ B → Finset B
     constructor
     · rintro ⟨ψ, rfl⟩
       simp only [K, Set.mem_inter_iff, Set.mem_iInter, Set.mem_ofPred_eq]
-      refine ⟨⟨map_one ψ.1, fun x y ↦ map_add ψ.1 x y, fun x y ↦ map_mul ψ.1 x y,
+      refine ⟨⟨map_one ψ.val, fun x y ↦ map_add ψ.val x y, fun x y ↦ map_mul ψ.val x y,
         fun a ↦ ψ.apply_algebraMap a⟩, fun b _ ↦ hER ψ b⟩
     · simp only [K, Set.mem_inter_iff, Set.mem_iInter, Set.mem_ofPred_eq]
       rintro ⟨⟨h1, hadd, hmul, halg⟩, -⟩
@@ -185,48 +185,48 @@ variable {X Y : Scheme.{u}} (f : X ⟶ Y) [IsIntegralHom f] {Ω : Type u} [Field
 
 /-- Every point of `Γ(U₀ ×_Y X)` over the point `u₀` of `Γ(U₀)` is the point `(u₀, t)` of a
 geometric point `t` of `X` over `y`. -/
-lemma exists_geometricFiber_appTopPoint_eq (c₀ : Nbhd y) [IsAffine c₀.1.left]
-    (ψ : Γ(pullback c₀.1.hom f, ⊤) →+* Ω)
-    (hψ : ψ.comp (pullback.fst c₀.1.hom f).appTop.hom = c₀.2.left.appTopPoint) :
+lemma exists_geometricFiber_appTopPoint_eq (c₀ : Nbhd y) [IsAffine c₀.obj.left]
+    (ψ : Γ(pullback c₀.obj.hom f, ⊤) →+* Ω)
+    (hψ : ψ.comp (pullback.fst c₀.obj.hom f).appTop.hom = c₀.val.left.appTopPoint) :
     ∃ t : f.GeometricFiber y, (basePt f c₀ t).appTopPoint = ψ := by
-  have : IsAffine ((𝟭 Scheme).obj c₀.1.left) := ‹IsAffine c₀.1.left›
-  have : IsAffine (pullback c₀.1.hom f) := isAffine_of_isAffineHom (pullback.fst c₀.1.hom f)
-  let p : Spec (.of Ω) ⟶ pullback c₀.1.hom f :=
-    Spec.map (CommRingCat.ofHom ψ) ≫ (pullback c₀.1.hom f).isoSpec.inv
+  have : IsAffine ((𝟭 Scheme).obj c₀.obj.left) := ‹IsAffine c₀.obj.left›
+  have : IsAffine (pullback c₀.obj.hom f) := isAffine_of_isAffineHom (pullback.fst c₀.obj.hom f)
+  let p : Spec (.of Ω) ⟶ pullback c₀.obj.hom f :=
+    Spec.map (CommRingCat.ofHom ψ) ≫ (pullback c₀.obj.hom f).isoSpec.inv
   have hp : p.appTopPoint = ψ := by
     have h₁ := Scheme.Hom.comp_toSpecΓ p
-    have h₂ : p ≫ (pullback c₀.1.hom f).toSpecΓ = Spec.map (CommRingCat.ofHom ψ) := by
+    have h₂ : p ≫ (pullback c₀.obj.hom f).toSpecΓ = Spec.map (CommRingCat.ofHom ψ) := by
       rw [← Scheme.isoSpec_hom, Category.assoc, Iso.inv_hom_id, Category.comp_id]
     exact congrArg CommRingCat.Hom.hom (Spec.map_injective (h₁.symm.trans h₂))
-  have hfst : p ≫ pullback.fst c₀.1.hom f = c₀.2.left := by
-    rw [← cancel_mono c₀.1.left.toSpecΓ, Scheme.Hom.comp_toSpecΓ, Scheme.Hom.comp_toSpecΓ,
+  have hfst : p ≫ pullback.fst c₀.obj.hom f = c₀.val.left := by
+    rw [← cancel_mono c₀.obj.left.toSpecΓ, Scheme.Hom.comp_toSpecΓ, Scheme.Hom.comp_toSpecΓ,
       Scheme.Hom.appTopPoint_comp, hp, hψ]
-  refine ⟨⟨p ≫ pullback.snd c₀.1.hom f, ?_⟩, ?_⟩
+  refine ⟨⟨p ≫ pullback.snd c₀.obj.hom f, ?_⟩, ?_⟩
   · rw [Category.assoc, ← pullback.condition, ← Category.assoc, hfst]
-    exact CategoryTheory.Over.w c₀.2
+    exact CategoryTheory.Over.w c₀.val
   · rw [basePt_eq_of_comp_fst_eq f c₀ p hfst, hp]
 
 /-- **Quasi-compactness of the geometric fibre of an integral morphism.** Let `(U₀, u₀)` be an
 affine pointed étale neighbourhood of `y`, and attach to every geometric point `t` of `X` over
 `y` a finite set `S t` of functions on `U₀ ×_Y X`. Then there are finitely many `t₀` such that
 every `t` agrees at `(u₀, t)` with one of the `(u₀, t₀)` on the functions of `S t₀`. -/
-theorem exists_finset_geometricFiber_cover (c₀ : Nbhd y) [IsAffine c₀.1.left]
-    (S : f.GeometricFiber y → Finset Γ(pullback c₀.1.hom f, ⊤)) :
+theorem exists_finset_geometricFiber_cover (c₀ : Nbhd y) [IsAffine c₀.obj.left]
+    (S : f.GeometricFiber y → Finset Γ(pullback c₀.obj.hom f, ⊤)) :
     ∃ T : Finset (f.GeometricFiber y), ∀ t, ∃ t₀ ∈ T, ∀ b ∈ S t₀,
       (basePt f c₀ t).appTopPoint b = (basePt f c₀ t₀).appTopPoint b := by
   classical
-  have : IsAffine ((𝟭 Scheme).obj c₀.1.left) := ‹IsAffine c₀.1.left›
-  let _ : Algebra Γ(((Etale.forget Y).obj c₀.1).left, ⊤) Γ(pullback c₀.1.hom f, ⊤) :=
-    (pullback.fst c₀.1.hom f).appTop.hom.toAlgebra
-  have : Algebra.IsIntegral Γ(((Etale.forget Y).obj c₀.1).left, ⊤) Γ(pullback c₀.1.hom f, ⊤) :=
-    ⟨fun b ↦ (pullback.fst c₀.1.hom f).isIntegral_app ⊤ (isAffineOpen_top _) b⟩
-  let φ₀ := c₀.2.left.appTopPoint
-  let ev : f.GeometricFiber y → PointsOver φ₀ Γ(pullback c₀.1.hom f, ⊤) := fun t ↦
+  have : IsAffine ((𝟭 Scheme).obj c₀.obj.left) := ‹IsAffine c₀.obj.left›
+  let _ : Algebra Γ(((Etale.forget Y).obj c₀.obj).left, ⊤) Γ(pullback c₀.obj.hom f, ⊤) :=
+    (pullback.fst c₀.obj.hom f).appTop.hom.toAlgebra
+  have : Algebra.IsIntegral Γ(((Etale.forget Y).obj c₀.obj).left, ⊤) Γ(pullback c₀.obj.hom f, ⊤) :=
+    ⟨fun b ↦ (pullback.fst c₀.obj.hom f).isIntegral_app ⊤ (isAffineOpen_top _) b⟩
+  let φ₀ := c₀.val.left.appTopPoint
+  let ev : f.GeometricFiber y → PointsOver φ₀ Γ(pullback c₀.obj.hom f, ⊤) := fun t ↦
     ⟨(basePt f c₀ t).appTopPoint, by
-      change (basePt f c₀ t).appTopPoint.comp (pullback.fst c₀.1.hom f).appTop.hom = φ₀
+      change (basePt f c₀ t).appTopPoint.comp (pullback.fst c₀.obj.hom f).appTop.hom = φ₀
       rw [← Scheme.Hom.appTopPoint_comp, basePt_fst]⟩
-  have hev (ψ : PointsOver φ₀ Γ(pullback c₀.1.hom f, ⊤)) : ∃ t, ev t = ψ := by
-    obtain ⟨t, ht⟩ := exists_geometricFiber_appTopPoint_eq f c₀ ψ.1 ψ.2
+  have hev (ψ : PointsOver φ₀ Γ(pullback c₀.obj.hom f, ⊤)) : ∃ t, ev t = ψ := by
+    obtain ⟨t, ht⟩ := exists_geometricFiber_appTopPoint_eq f c₀ ψ.val ψ.property
     exact ⟨t, Subtype.ext ht⟩
   choose sec hsec using hev
   obtain ⟨T, hT⟩ := RingHom.PointsOver.exists_finset_cover φ₀ fun ψ ↦ S (sec ψ)

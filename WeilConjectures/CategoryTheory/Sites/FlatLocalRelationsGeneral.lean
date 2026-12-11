@@ -112,7 +112,7 @@ theorem Sheaf.hasLocallyTrivialRelations_of_flat' {F : Sheaf J (ModuleCat.{u + 1
   let b : Matrix (Fin s) (Fin t) R := Matrix.of fun j m ↦ ((k m : LinearMap.ker φ) : Fin s → R) j
   have heb : e * b = 0 := by
     ext l m
-    have := congrFun (LinearMap.mem_ker.1 (k m).2) l
+    have := congrFun (LinearMap.mem_ker.1 (k m).property) l
     simp only [φ, Matrix.mulVecLin_apply, Matrix.mulVec, dotProduct, Pi.zero_apply] at this
     simpa [b, Matrix.mul_apply] using this
   refine ⟨t, b, z, heb, fun j ↦ ?_⟩

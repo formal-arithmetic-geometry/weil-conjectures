@@ -57,7 +57,7 @@ theorem exists_finite_gabber_section_model
         (algebraMap (A ⧸ I) (A ⧸ I) (Ideal.Quotient.mk I a),
           algebraMap (A ⧸ I) C (Ideal.Quotient.mk I a))) ∧
       Φ (Ideal.Quotient.mk _ b) = (1, 0) ∧
-      (∀ x : D, (Φ (Ideal.Quotient.mk _ x)).1 = σ x.1) ∧
+      (∀ x : D, (Φ (Ideal.Quotient.mk _ x)).1 = σ x.val) ∧
       Function.Bijective (Localization.awayMap D.val.toRingHom b) := by
   classical
   let J := I.map (algebraMap A B)

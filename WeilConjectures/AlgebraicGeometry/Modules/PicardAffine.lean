@@ -71,12 +71,12 @@ private theorem invertible_sections_of_isAffineOpen (L : X.Modules)
   have _ (g : Γ(X, U)) : IsScalarTower Γ(X, U) Γ(X, X.basicOpen g) Γ(L, X.basicOpen g) :=
     ⟨fun a b m ↦ mul_smul _ _ _⟩
   have := (finitePresentation_projective_sections L hU).1
-  refine Module.Invertible.of_isLocalized_span s hs (fun r ↦ Γ(X, X.basicOpen r.1))
-    (fun r ↦ Γ(L, X.basicOpen r.1)) (fun r ↦
-      { toFun := L.presheaf.map (homOfLE (X.basicOpen_le r.1)).op
+  refine Module.Invertible.of_isLocalized_span s hs (fun r ↦ Γ(X, X.basicOpen r.val))
+    (fun r ↦ Γ(L, X.basicOpen r.val)) (fun r ↦
+      { toFun := L.presheaf.map (homOfLE (X.basicOpen_le r.val)).op
         map_add' := map_add _
         map_smul' := map_smul L _ }) fun r ↦ ?_
-  obtain ⟨f, hf⟩ := r.2
+  obtain ⟨f, hf⟩ := r.property
   exact ⟨(LinearEquiv.ofBijective (LinearMap.toSpanSingleton _ _ f) hf.bijective).symm⟩
 
 /-- **Generators of sections over affine opens are free generators.** If a section `e` of an

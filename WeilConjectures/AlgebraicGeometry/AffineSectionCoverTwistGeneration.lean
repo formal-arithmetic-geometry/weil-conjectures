@@ -87,12 +87,12 @@ theorem exists_finite_generatingSections_tensorPow_of_affine_section_cover
         rfl)
   let P : X.Modules := SheafOfModules.free (R := X.ringCatSheaf) J
   let bsec (j : J) (V : X.Opens) : Γ(P, V) :=
-    (SheafOfModules.freeSection (R := X.ringCatSheaf) j).1 (.op V)
+    (SheafOfModules.freeSection (R := X.ringCatSheaf) j).val (.op V)
   let φ : P ⟶ N := N.freeHomEquiv.symm z
   have hφ (j : J) (V : X.Opens) :
       Hom.app φ V (bsec j V) =
         N.presheaf.map (homOfLE le_top).op (w j) :=
-    congrArg (fun q : N.sections ↦ q.1 (.op V))
+    congrArg (fun q : N.sections ↦ q.val (.op V))
       (SheafOfModules.sectionsMap_freeHomEquiv_symm_freeSection z j)
   have : N.IsQuasicoherent := isQuasicoherent_tensorObj G (M.tensorPow k)
   -- On each affine open, tensoring with s_i^k carries the spanning family to

@@ -220,7 +220,7 @@ theorem ι_derivedGrTensorIso_inv_comp_Q_map_grZeroEvaluation
     biproduct.ι _ a ≫
       (F.derivedGrTensorIso (F.internalHom (trivial ω)) hF hG hcF hdF hcG hGflat 0).inv ≫
         Q.map (F.grZeroEvaluation ω) =
-    (Q.obj (F.gr a) ◁ (Q.map (eqToHom (congrArg (F.internalHom (trivial ω)).gr (zero_sub a.1))) ≫
+    (Q.obj (F.gr a) ◁ (Q.map (eqToHom (congrArg (F.internalHom (trivial ω)).gr (zero_sub a.val))) ≫
         (F.derivedGrInternalHomTrivialIso ω hF hcF hdF a).hom)) ≫
       (ihom.ev (Q.obj (F.gr a))).app (Q.obj ω) := by
   rw [ι_derivedGrTensorIso_inv_assoc, ← Q.map_comp,

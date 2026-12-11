@@ -79,11 +79,11 @@ theorem IsInvertible.isSchemeTheoreticallyDominant_compl_support
     rw [le_bot_iff, ← RingHom.injective_iff_ker_eq_bot]
     -- identify the target open of the restriction with the basic open of `a`
     have himg : Scheme.Opens.ι C.support.compl ''ᵁ
-          (Scheme.Opens.ι C.support.compl ⁻¹ᵁ (V x).1) = Y.basicOpen (a x) := by
+          (Scheme.Opens.ι C.support.compl ⁻¹ᵁ (V x).val) = Y.basicOpen (a x) := by
       rw [Scheme.Hom.image_preimage_eq_opensRange_inf, Scheme.Opens.opensRange_ι]
       ext y
       have h1 := Set.ext_iff.mp (C.coe_support_inter (V x)) y
-      have h2 : Y.zeroLocus (U := (V x).1) (C.ideal (V x) : Set _) =
+      have h2 : Y.zeroLocus (U := (V x).val) (C.ideal (V x) : Set _) =
           (Y.basicOpen (a x) : Set Y)ᶜ := by
         rw [hgen x, Y.zeroLocus_span, Y.zeroLocus_singleton]
       rw [h2] at h1
@@ -92,21 +92,21 @@ theorem IsInvertible.isSchemeTheoreticallyDominant_compl_support
         by_contra hyb
         exact (hy1 : y ∈ (↑C.support : Set Y)ᶜ) ((h1.mpr ⟨hyb, hy2⟩).1)
       · intro hyb
-        have hyV : y ∈ (V x).1 := Y.basicOpen_le (a x) hyb
+        have hyV : y ∈ (V x).val := Y.basicOpen_le (a x) hyb
         refine ⟨fun hy ↦ ?_, hyV⟩
         exact (h1.mp ⟨hy, hyV⟩).1 hyb
     -- the restriction map is the localization away from the nonzerodivisor `a`
     have hfac : (homOfLE (Set.image_preimage_subset _ _) :
           Scheme.Opens.ι C.support.compl ''ᵁ
-            (Scheme.Opens.ι C.support.compl ⁻¹ᵁ (V x).1) ⟶ (V x).1) =
+            (Scheme.Opens.ι C.support.compl ⁻¹ᵁ (V x).val) ⟶ (V x).val) =
         eqToHom himg ≫ homOfLE (Y.basicOpen_le (a x)) := Subsingleton.elim _ _
     rw [Scheme.Opens.ι_app, hfac, op_comp, Functor.map_comp, CommRingCat.hom_comp,
       RingHom.coe_comp]
     refine Function.Injective.comp ?_ ?_
     · have hiso : IsIso (Y.presheaf.map (eqToHom himg).op) := inferInstance
       exact ((ConcreteCategory.isIso_iff_bijective _).mp hiso).1
-    · have := (V x).2.isLocalization_basicOpen (a x)
-      have halg : algebraMap Γ(Y, (V x).1) Γ(Y, Y.basicOpen (a x)) =
+    · have := (V x).property.isLocalization_basicOpen (a x)
+      have halg : algebraMap Γ(Y, (V x).val) Γ(Y, Y.basicOpen (a x)) =
           (Y.presheaf.map (homOfLE (Y.basicOpen_le (a x))).op).hom :=
         RingHom.algebraMap_toAlgebra _
       rw [← halg]

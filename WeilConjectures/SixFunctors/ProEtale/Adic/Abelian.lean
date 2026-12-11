@@ -60,13 +60,13 @@ lemma isOpen_setOf_le_rank (M : Matrix κ ι (locallyFiniteFunctions l T)) (j : 
     IsOpen {t | j ≤ (M.map (locallyFiniteFunctionsEval t)).rank} := by
   have := Fintype.ofFinite κ
   have : {t | j ≤ (M.map (locallyFiniteFunctionsEval t)).rank} =
-      ⋃ (e₁ : Fin j → κ) (e₂ : Fin j → ι), {t | (M.submatrix e₁ e₂).det.1 t ≠ 0} := by
+      ⋃ (e₁ : Fin j → κ) (e₂ : Fin j → ι), {t | (M.submatrix e₁ e₂).det.val t ≠ 0} := by
     ext t
     simp only [Set.mem_ofPred_eq, Set.mem_iUnion]
     exact M.le_rank_map_iff _ j
   rw [this]
   exact isOpen_iUnion fun e₁ ↦ isOpen_iUnion fun e₂ ↦
-    isOpen_compl_singleton.preimage (M.submatrix e₁ e₂).det.1.continuous
+    isOpen_compl_singleton.preimage (M.submatrix e₁ e₂).det.val.continuous
 
 end PadicAlgCl
 
@@ -321,7 +321,7 @@ theorem exists_nonempty_isAdicLisseSheaf_kernel_cokernel {Y : Scheme.{u}} [Compa
     rw [unitMatrix_adicUpperStar, e1]
     change rk k _ = jmax
     rw [← hRk, ← Scheme.Hom.comp_apply, ← pullback.condition, Scheme.Hom.comp_apply]
-    exact le_antisymm (hmax _) (pullback.fst U.ι (g k) w).2
+    exact le_antisymm (hmax _) (pullback.fst U.ι (g k) w).property
   exact ⟨IsAdicLisseSheaf.of_presieve _ hP fun _ _ ⟨k⟩ ↦
       (hmem k).1.of_iso (PreservesKernel.iso _ _).symm,
     IsAdicLisseSheaf.of_presieve _ hP fun _ _ ⟨k⟩ ↦

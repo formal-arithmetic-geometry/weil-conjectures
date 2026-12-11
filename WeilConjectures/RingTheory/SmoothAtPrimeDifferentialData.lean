@@ -66,8 +66,8 @@ theorem exists_smoothAtPrime_differential_data
               (Ideal.Quotient.mk (Ideal.span (Set.range f)) a))
             (Ideal.span (Set.range f)).Cotangent
             ((Ideal.span (Set.range f)).toCotangent
-              ⟨f (e j).1,
-                Ideal.subset_span ⟨(e j).1, rfl⟩⟩)) →
+              ⟨f (e j).val,
+                Ideal.subset_span ⟨(e j).val, rfl⟩⟩)) →
     ∃ a' : MvPolynomial (Fin n) R,
       Ideal.Quotient.mk (Ideal.span (Set.range f)) a' ∉ q.asIdeal ∧
       Algebra.Smooth R (Localization.Away
@@ -85,8 +85,8 @@ theorem exists_smoothAtPrime_differential_data
               (Ideal.Quotient.mk (Ideal.span (Set.range f)) a'))
             (Ideal.span (Set.range f)).Cotangent
             ((Ideal.span (Set.range f)).toCotangent
-              ⟨f (e j).1,
-                Ideal.subset_span ⟨(e j).1, rfl⟩⟩)) ∧
+              ⟨f (e j).val,
+                Ideal.subset_span ⟨(e j).val, rfl⟩⟩)) ∧
       Nonempty (Module.Basis (Fin (n - c))
       (Localization.Away
         (Ideal.Quotient.mk (Ideal.span (Set.range f)) a'))
@@ -111,7 +111,7 @@ theorem exists_smoothAtPrime_differential_data
     rw [map_mul, ht']
   obtain ⟨b', hb'⟩ := Module.Basis.exists_prescribed_basis_away_mul ā t
     (fun j : Fin c ↦ I.toCotangent
-      ⟨f (e j).1, Ideal.subset_span ⟨(e j).1, rfl⟩⟩) b hb
+      ⟨f (e j).val, Ideal.subset_span ⟨(e j).val, rfl⟩⟩) b hb
   dsimp only [I] at hmul
   refine ⟨a * t', ?_, ?_, ?_, ?_⟩
   · rw [hmul]
@@ -122,7 +122,7 @@ theorem exists_smoothAtPrime_differential_data
     rw [hmul]
     exact (show ∃ b', ∀ j : Fin c,
       b' j = LocalizedModule.mkLinearMap (Submonoid.powers (ā * t)) I.Cotangent
-        (I.toCotangent ⟨f (e j).1, Ideal.subset_span ⟨(e j).1, rfl⟩⟩) from ⟨b', hb'⟩)
+        (I.toCotangent ⟨f (e j).val, Ideal.subset_span ⟨(e j).val, rfl⟩⟩) from ⟨b', hb'⟩)
   · rw [hmul]
     exact hdiff
 

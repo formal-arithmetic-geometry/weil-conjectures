@@ -49,7 +49,8 @@ attribute [local instance] Algebra.TensorProduct.rightAlgebra
 algebra. -/
 def _root_.RingHom.PointsOver.restrictScalars (φ : A →+* Ω) (ψ : PointsOver φ C) :
     PointsOver φ B :=
-  ⟨ψ.1.comp (algebraMap B C), by rw [RingHom.comp_assoc, ← IsScalarTower.algebraMap_eq, ψ.2]⟩
+  ⟨ψ.val.comp (algebraMap B C), by rw [RingHom.comp_assoc, ← IsScalarTower.algebraMap_eq,
+      ψ.property]⟩
 
 @[simp]
 lemma _root_.RingHom.PointsOver.restrictScalars_apply (φ : A →+* Ω) (ψ : PointsOver φ C)
@@ -68,14 +69,14 @@ theorem exists_etale_algHom_tensor_comp_eq [Module.Finite A B] [Algebra.Etale B 
     ∃ (A' : Type u) (_ : CommRing A') (_ : Algebra A A') (_ : Algebra.Etale A A')
       (φ' : A' →+* Ω) (hφ' : φ'.comp (algebraMap A A') = φ) (h : C →ₐ[A] A' ⊗[A] B),
       h.comp (IsScalarTower.toAlgHom A B C) = Algebra.TensorProduct.includeRight ∧
-        ((ψ.restrictScalars φ).tensor hφ').1.comp h.toRingHom = ψ.1 := by
+        ((ψ.restrictScalars φ).tensor hφ').val.comp h.toRingHom = ψ.val := by
   classical
   set t : PointsOver φ B := ψ.restrictScalars φ with ht
-  set q : Ideal C := RingHom.ker ψ.1 with hq
+  set q : Ideal C := RingHom.ker ψ.val with hq
   -- Step 1: the residue field extension of `B/A` at `ker t = q ∩ B` is purely inseparable.
   have hker : RingHom.ker φ = (q.under B).under A := by
     rw [Ideal.under, Ideal.under, Ideal.comap_comap, hq, RingHom.comap_ker,
-      ← IsScalarTower.algebraMap_eq, ψ.2]
+      ← IsScalarTower.algebraMap_eq, ψ.property]
   have hpi : (Ideal.ResidueField.map ((q.under B).under A) (q.under B) (algebraMap A B)
       rfl).IsPurelyInseparable :=
     PointsOver.isPurelyInseparable_of_forall_eq' t (fun t' _ ↦ Subsingleton.elim _ _) _ hker
@@ -107,7 +108,7 @@ theorem exists_etale_algHom_tensor_comp_eq [Module.Finite A B] [Algebra.Etale B 
     exact t.apply_algebraMap a
   have hB₁C₁ : ∀ x : B₁, algebraMap B₁ C₁ x = x ⊗ₜ 1 := fun x ↦ rfl
   -- the point `ψ₁` restricted to `B₁ = A₁ ⊗[A] B` is `(φ₁, t)`
-  have hψ₁B₁ : ψ₁.comp (algebraMap B₁ C₁) = (t.tensor hφ₁).1 := by
+  have hψ₁B₁ : ψ₁.comp (algebraMap B₁ C₁) = (t.tensor hφ₁).val := by
     let := φ.toAlgebra
     apply RingHom.ext
     intro x
@@ -131,7 +132,7 @@ theorem exists_etale_algHom_tensor_comp_eq [Module.Finite A B] [Algebra.Etale B 
       ← RingHom.ker_eq_comap_bot]
   have hq₁A₁ : q₁.under A₁ = RingHom.ker φ₁ := by
     rw [hq₁, Ideal.under, RingHom.comap_ker]
-  have hq₁B₁ : q₁.under B₁ = RingHom.ker (t.tensor hφ₁).1 := by
+  have hq₁B₁ : q₁.under B₁ = RingHom.ker (t.tensor hφ₁).val := by
     rw [hq₁, Ideal.under, RingHom.comap_ker, hψ₁B₁]
   have huniqB : ∀ (Q : Ideal B₁) [Q.IsPrime], Q.under A₁ = q₁.under A₁ → Q = q₁.under B₁ := by
     intro Q _ hQ
@@ -207,21 +208,21 @@ theorem exists_etale_algHom_tensor_comp_eq [Module.Finite A B] [Algebra.Etale B 
         rfl
       | add x y hx hy => simp only [map_add, hx, hy]
     set T : PointsOver φ₁' (A₁' ⊗[A] B) := t.tensor hφ'A with hT
-    let ψ₃ : C₁ →+* Ω := T.1.comp (κ.toRingHom.comp h₁.toRingHom)
+    let ψ₃ : C₁ →+* Ω := T.val.comp (κ.toRingHom.comp h₁.toRingHom)
     have hψ₃ : ∀ c, ψ₃ c = T (κ (h₁ c)) := fun _ ↦ rfl
-    have hψ₃B₁ : ψ₃.comp (algebraMap B₁ C₁) = (t.tensor hφ₁).1 := by
+    have hψ₃B₁ : ψ₃.comp (algebraMap B₁ C₁) = (t.tensor hφ₁).val := by
       apply RingHom.ext
       intro x
       rw [RingHom.comp_apply, hψ₃, hh₁', hκf]
       exact PointsOver.tensor_map hφ₁ hφ₁' t x
     -- the kernel of `(φ₁', t)` on `A₁' ⊗[A₁] B₁` is `q'`
-    have hq'κ : (RingHom.ker T.1).comap κ.toRingHom = q' := by
-      have h₁' : ((RingHom.ker T.1).comap κ.toRingHom).under A₁' = P' := by
+    have hq'κ : (RingHom.ker T.val).comap κ.toRingHom = q' := by
+      have h₁' : ((RingHom.ker T.val).comap κ.toRingHom).under A₁' = P' := by
         rw [Ideal.under, Ideal.comap_comap]
         have : κ.toRingHom.comp (algebraMap A₁' (A₁' ⊗[A₁] B₁)) = algebraMap A₁' (A₁' ⊗[A] B) :=
           RingHom.ext fun a ↦ κ.commutes a
-        rw [this, RingHom.comap_ker, T.2, hker₁']
-      have h₂' : ((RingHom.ker T.1).comap κ.toRingHom).under B₁ = q₁.under B₁ := by
+        rw [this, RingHom.comap_ker, T.property, hker₁']
+      have h₂' : ((RingHom.ker T.val).comap κ.toRingHom).under B₁ = q₁.under B₁ := by
         rw [Ideal.under, Ideal.comap_comap, hq₁B₁, RingHom.comap_ker]
         congr 1
         apply RingHom.ext
@@ -233,23 +234,23 @@ theorem exists_etale_algHom_tensor_comp_eq [Module.Finite A B] [Algebra.Etale B 
         rw [Ideal.under, hq₁', Ideal.under, Ideal.comap_comap]
         congr 1
         exact RingHom.ext fun x ↦ (hh₁' x).symm
-      have : ((RingHom.ker T.1).comap κ.toRingHom).LiesOver P' := ⟨h₁'.symm⟩
-      have : ((RingHom.ker T.1).comap κ.toRingHom).LiesOver (q₁.under B₁) := ⟨h₂'.symm⟩
+      have : ((RingHom.ker T.val).comap κ.toRingHom).LiesOver P' := ⟨h₁'.symm⟩
+      have : ((RingHom.ker T.val).comap κ.toRingHom).LiesOver (q₁.under B₁) := ⟨h₂'.symm⟩
       have : q'.LiesOver (q₁.under B₁) := ⟨h₃'.symm⟩
       exact Ideal.eq_of_comap_eq_comap_of_bijective_residueFieldMap hresP' _ _ (h₂'.trans h₃'.symm)
     have hψ₃ker : RingHom.ker ψ₃ = q₁ := by
       rw [hq₁']
-      change (RingHom.ker T.1).comap (κ.toRingHom.comp h₁.toRingHom) = _
+      change (RingHom.ker T.val).comap (κ.toRingHom.comp h₁.toRingHom) = _
       rw [← Ideal.comap_comap, hq'κ]
     -- hence the two points agree, since the residue field extension at `q₁` is trivial
-    let Ψ₃ : PointsOver (t.tensor hφ₁).1 C₁ := ⟨ψ₃, hψ₃B₁⟩
-    let Ψ₁ : PointsOver (t.tensor hφ₁).1 C₁ := ⟨ψ₁, hψ₁B₁⟩
+    let Ψ₃ : PointsOver (t.tensor hφ₁).val C₁ := ⟨ψ₃, hψ₃B₁⟩
+    let Ψ₁ : PointsOver (t.tensor hφ₁).val C₁ := ⟨ψ₁, hψ₁B₁⟩
     have hΨ : Ψ₃ = Ψ₁ :=
       PointsOver.ext_of_ker_eq_of_isPurelyInseparable' (q₁.under B₁) hq₁B₁.symm q₁ hψ₃ker hq₁.symm
         (RingHom.IsPurelyInseparable.of_bijective _ hres₁)
     apply RingHom.ext
     intro c
-    have := congrArg (fun Ψ : PointsOver (t.tensor hφ₁).1 C₁ ↦
+    have := congrArg (fun Ψ : PointsOver (t.tensor hφ₁).val C₁ ↦
       Ψ (Algebra.TensorProduct.includeRight c)) hΨ
     change ψ₃ (Algebra.TensorProduct.includeRight c) =
       ψ₁ (Algebra.TensorProduct.includeRight c) at this

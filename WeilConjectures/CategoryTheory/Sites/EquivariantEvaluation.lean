@@ -119,7 +119,7 @@ noncomputable def coevaluationRepObj (M : Rep.{max v w} Λ H) : Cᵒᵖ ⥤ Modu
 @[simp]
 lemma coevaluationRepObj_map_apply (M : Rep.{max v w} Λ H) {W W' : Cᵒᵖ} (f : W ⟶ W')
     (s : equivariantFunctions a Λ M W.unop) (t : T ⟶ W'.unop) :
-    ((coevaluationRepObj a Λ M).map f s).1 t = s.1 (t ≫ f.unop) :=
+    ((coevaluationRepObj a Λ M).map f s).val t = s.val (t ≫ f.unop) :=
   rfl
 
 /-- The right adjoint of the equivariant evaluation: a representation `M` is sent to the
@@ -137,7 +137,7 @@ noncomputable def coevaluationRep : Rep.{max v w} Λ H ⥤ (Cᵒᵖ ⥤ ModuleCa
 @[simp]
 lemma coevaluationRep_map_app_apply {M N : Rep.{max v w} Λ H} (f : M ⟶ N) (W : Cᵒᵖ)
     (s : equivariantFunctions a Λ M W.unop) (t : T ⟶ W.unop) :
-    (((coevaluationRep a Λ).map f).app W s).1 t = f.hom (s.1 t) :=
+    (((coevaluationRep a Λ).map f).app W s).val t = f.hom (s.val t) :=
   rfl
 
 variable {a Λ} in
@@ -156,7 +156,7 @@ noncomputable def evaluationRepHomEquivToFunApp {F : Cᵒᵖ ⥤ ModuleCat.{max 
 lemma evaluationRepHomEquivToFunApp_apply {F : Cᵒᵖ ⥤ ModuleCat.{max v w} Λ}
     {M : Rep.{max v w} Λ H} (α : (evaluationRep a Λ).obj F ⟶ M) (W : Cᵒᵖ) (x : F.obj W)
     (t : T ⟶ W.unop) :
-    (evaluationRepHomEquivToFunApp α W x).1 t = α.hom (F.map t.op x) :=
+    (evaluationRepHomEquivToFunApp α W x).val t = α.hom (F.map t.op x) :=
   rfl
 
 variable {a Λ} in
@@ -180,16 +180,16 @@ noncomputable def evaluationRepHomEquivInvFun {F : Cᵒᵖ ⥤ ModuleCat.{max v 
   Rep.ofHom ⟨(LinearMap.proj (𝟙 T)).comp ((equivariantFunctions a Λ M T).subtype.comp
     (β.app (op T)).hom), fun h ↦ by
       ext x
-      have hβ := congrArg (fun s : equivariantFunctions a Λ M T ↦ s.1 (𝟙 T))
+      have hβ := congrArg (fun s : equivariantFunctions a Λ M T ↦ s.val (𝟙 T))
         (ConcreteCategory.congr_hom (β.naturality (Quiver.Hom.op (a h).unop.asHom)) x)
-      have hx := (β.app (op T) x).2 h (𝟙 T)
+      have hx := (β.app (op T) x).property h (𝟙 T)
       rw [Category.comp_id] at hx
-      exact hβ.trans ((congrArg (β.app (op T) x).1 (Category.id_comp _)).trans hx)⟩
+      exact hβ.trans ((congrArg (β.app (op T) x).val (Category.id_comp _)).trans hx)⟩
 
 @[simp]
 lemma evaluationRepHomEquivInvFun_hom_apply {F : Cᵒᵖ ⥤ ModuleCat.{max v w} Λ}
     {M : Rep.{max v w} Λ H} (β : F ⟶ (coevaluationRep a Λ).obj M) (x : F.obj (op T)) :
-    (evaluationRepHomEquivInvFun β).hom x = (β.app (op T) x).1 (𝟙 T) :=
+    (evaluationRepHomEquivInvFun β).hom x = (β.app (op T) x).val (𝟙 T) :=
   rfl
 
 /-- The adjunction between the equivariant evaluation at `T` and the presheaf of equivariant
@@ -207,9 +207,9 @@ noncomputable def evaluationRepAdjunction :
           right_inv β := by
             ext W x
             refine Subtype.ext (funext fun t ↦ ?_)
-            have hβ := congrArg (fun s : equivariantFunctions a Λ M T ↦ s.1 (𝟙 T))
+            have hβ := congrArg (fun s : equivariantFunctions a Λ M T ↦ s.val (𝟙 T))
               (ConcreteCategory.congr_hom (β.naturality t.op) x)
-            exact hβ.trans (congrArg (β.app W x).1 (Category.id_comp t)) }
+            exact hβ.trans (congrArg (β.app W x).val (Category.id_comp t)) }
       homEquiv_naturality_left_symm f g := by
         ext x
         rfl
@@ -259,16 +259,17 @@ lemma isSheaf_coevaluationRepObj (hT : ∀ ⦃S : Sieve T⦄, S ∈ J T → S (�
   intro W S hS x hx
   have hmem (t : T ⟶ W) : S t := by simpa using hT (J.pullback_stable t hS)
   rw [Presieve.compatible_iff_sieveCompatible] at hx
-  refine ⟨⟨fun t ↦ (x t (hmem t)).1 (𝟙 T), fun h t ↦ ?_⟩, fun Y f hf ↦ ?_, fun y hy ↦ ?_⟩
-  · have h₁ := congrArg (fun s : Presheaf.equivariantFunctions a Λ M T ↦ s.1 (𝟙 T))
+  refine ⟨⟨fun t ↦ (x t (hmem t)).val (𝟙 T), fun h t ↦ ?_⟩, fun Y f hf ↦ ?_, fun y hy ↦ ?_⟩
+  · have h₁ := congrArg (fun s : Presheaf.equivariantFunctions a Λ M T ↦ s.val (𝟙 T))
       (hx t (a h).unop.asHom (hmem t))
-    exact h₁.trans ((congrArg (x t (hmem t)).1
-      ((Category.id_comp _).trans (Category.comp_id _).symm)).trans ((x t (hmem t)).2 h (𝟙 T)))
+    exact h₁.trans ((congrArg (x t (hmem t)).val
+      ((Category.id_comp _).trans (Category.comp_id _).symm)).trans ((x t (hmem t)).property h (𝟙
+          T)))
   · exact Subtype.ext (funext fun t ↦
-      (congrArg (fun s : Presheaf.equivariantFunctions a Λ M T ↦ s.1 (𝟙 T)) (hx f t hf)).trans
-        (congrArg (x f hf).1 (Category.id_comp t)))
-  · exact Subtype.ext (funext fun t ↦ (congrArg y.1 (Category.id_comp t)).symm.trans
-      (congrArg (fun s : Presheaf.equivariantFunctions a Λ M T ↦ s.1 (𝟙 T)) (hy t (hmem t))))
+      (congrArg (fun s : Presheaf.equivariantFunctions a Λ M T ↦ s.val (𝟙 T)) (hx f t hf)).trans
+        (congrArg (x f hf).val (Category.id_comp t)))
+  · exact Subtype.ext (funext fun t ↦ (congrArg y.val (Category.id_comp t)).symm.trans
+      (congrArg (fun s : Presheaf.equivariantFunctions a Λ M T ↦ s.val (𝟙 T)) (hy t (hmem t))))
 
 variable {J} in
 /-- The right adjoint of the equivariant evaluation at `T` on sheaves, if every covering sieve
@@ -324,9 +325,9 @@ lemma isLocallySurjective_coevaluationRep_map (hT : ∀ ⦃S : Sieve T⦄, S ∈
   obtain ⟨s', hs', hπs'⟩ := MulAction.exists_equivariant_lift_of_free (hSfree f hf)
     (fun h m ↦ M.ρ h m) (fun g h m ↦ by rw [map_mul, mul_apply_eq_comp])
     (fun h n ↦ N.ρ h n) π.hom ((Rep.epi_iff_surjective π).1 inferInstance)
-    (fun h m ↦ Rep.hom_comm_apply π h m) (fun t ↦ s.1 (t ≫ f))
+    (fun h m ↦ Rep.hom_comm_apply π h m) (fun t ↦ s.val (t ≫ f))
     (fun h t ↦ by
-      rw [← s.2 h (t ≫ f), ← Category.assoc]
+      rw [← s.property h (t ≫ f), ← Category.assoc]
       rfl)
   exact ⟨⟨s', fun h t ↦ hs' h t⟩, Subtype.ext (funext hπs')⟩
 

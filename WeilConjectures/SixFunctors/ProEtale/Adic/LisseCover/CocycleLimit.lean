@@ -103,13 +103,13 @@ theorem exists_cocycle_trivialization (K : ℕ → Subgroup H) (hK : ∀ k, K (k
   have hTfin (k : ℕ) : Finite (T k) := by
     have := (hfin k).to_subtype
     exact Finite.of_injective (fun q : T k ↦
-      (⟨q.1, q.2.1⟩ : (QuotientGroup.mk '' (K 0 : Set H) : Set (H ⧸ K k))))
+      (⟨q.val, q.property.1⟩ : (QuotientGroup.mk '' (K 0 : Set H) : Set (H ⧸ K k))))
       fun q q' h ↦ Subtype.ext (by simpa using h)
   have hTne (k : ℕ) : Nonempty (T k) := by
     obtain ⟨σ, hσ, h1⟩ := hsec k x₀
     exact ⟨⟨_, ⟨1, (K 0).one_mem, rfl⟩, σ, hσ, h1⟩⟩
-  let r (k : ℕ) : T (k + 1) → T k := fun q ↦ ⟨Subgroup.quotientMapOfLE (hK k) q.1, by
-    obtain ⟨⟨a, ha, hq⟩, σ, hσ, hσx⟩ := q.2
+  let r (k : ℕ) : T (k + 1) → T k := fun q ↦ ⟨Subgroup.quotientMapOfLE (hK k) q.val, by
+    obtain ⟨⟨a, ha, hq⟩, σ, hσ, hσx⟩ := q.property
     refine ⟨⟨a, ha, by rw [← hq]; rfl⟩, _, hσ.map (hK k), ?_⟩
     simp [hσx]⟩
   let F : ℕᵒᵖ ⥤ Type _ := Functor.ofOpSequence (X := T) fun k ↦ TypeCat.ofHom (r k)
@@ -121,7 +121,7 @@ theorem exists_cocycle_trivialization (K : ℕ → Subgroup H) (hK : ∀ k, K (k
     have := hs (homOfLE (Nat.le_add_right k 1)).op
     rw [Functor.ofOpSequence_map_homOfLE_succ] at this
     exact this
-  choose σ hσ hσx using fun k ↦ (t k).2.2
+  choose σ hσ hσx using fun k ↦ (t k).property.2
   -- the sections are compatible
   have hcomp (k : ℕ) : Subgroup.quotientMapOfLE (hK k) ∘ σ (k + 1) = σ k := by
     refine ((hσ (k + 1)).map (hK k)).eq_of_apply_eq hconn (hσ k) (x := x₀) ?_

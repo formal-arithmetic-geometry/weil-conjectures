@@ -40,7 +40,7 @@ private lemma quotient_local_kernel {R : Type*} [CommRing R] (I : Ideal R)
     refine ⟨b, ?_, ?_⟩
     · change (Ideal.Quotient.mk I) b ∉ p.asIdeal
       rw [hb]
-      exact t.2
+      exact t.property
     · apply Ideal.Quotient.eq_zero_iff_mem.mp
       simpa only [map_mul, hb] using ht
   · rintro ⟨b, hb, hbr⟩
@@ -61,7 +61,7 @@ private lemma quotient_germ_mem_image (R : Type*) [CommRing R] (I : Ideal R)
   intro hs y
   let a := (V.toScheme.presheaf.Γgerm ((q ∣_ V) y)).hom s
   let e := morphismRestrictStalkMap q V y ≪≫
-    Scheme.arrowStalkMapSpecIso (CommRingCat.ofHom (Ideal.Quotient.mk I)) y.1
+    Scheme.arrowStalkMapSpecIso (CommRingCat.ofHom (Ideal.Quotient.mk I)) y.val
   have hz : ((q ∣_ V).stalkMap y).hom a = 0 := by
     dsimp [a]
     rw [TopCat.Presheaf.Γgerm, Scheme.Hom.germ_stalkMap_apply]
@@ -69,8 +69,8 @@ private lemma quotient_germ_mem_image (R : Type*) [CommRing R] (I : Ideal R)
       (((q ∣_ V).appTop).hom s) = 0
     rw [hs, map_zero]
   have hloc : e.hom.left a ∈ RingHom.ker
-      (Localization.localRingHom (y.1.comap (Ideal.Quotient.mk I)).asIdeal
-        y.1.asIdeal (Ideal.Quotient.mk I) rfl) := by
+      (Localization.localRingHom (y.val.comap (Ideal.Quotient.mk I)).asIdeal
+        y.val.asIdeal (Ideal.Quotient.mk I) rfl) := by
     change (Localization.localRingHom _ _ _ rfl) (e.hom.left a) = 0
     have hh := RingHom.congr_fun (congrArg CommRingCat.Hom.hom e.hom.w) a
     change (Localization.localRingHom _ _ _ rfl) (e.hom.left a) =
@@ -79,7 +79,7 @@ private lemma quotient_germ_mem_image (R : Type*) [CommRing R] (I : Ideal R)
     exact hh
   rw [quotient_local_kernel] at hloc
   have hmap : CommRingCat.ofHom (algebraMap R
-      (Localization.AtPrime (y.1.comap (Ideal.Quotient.mk I)).asIdeal)) ≫ e.inv.left =
+      (Localization.AtPrime (y.val.comap (Ideal.Quotient.mk I)).asIdeal)) ≫ e.inv.left =
       (ΓSpecIso (.of R)).inv ≫ V.ι.appTop ≫
         V.toScheme.presheaf.Γgerm ((q ∣_ V) y) := by
     simp only [e, Iso.trans_inv, Arrow.comp_left, Scheme.arrowStalkMapSpecIso,
@@ -129,25 +129,25 @@ theorem powerSeries_punctured_germs_mem_pow_of_thickening_zero
   · subst n
     simp only [pow_zero, Ideal.one_eq_top, Submodule.mem_top]
   have hI : I ≤ (PrimeSpectrum.comap
-      (MvPowerSeries.constantCoeff (σ := Fin d) (R := A)) x.1).asIdeal := by
+      (MvPowerSeries.constantCoeff (σ := Fin d) (R := A)) x.val).asIdeal := by
     apply Ideal.span_le.mpr
     rintro _ ⟨i, rfl⟩
-    change MvPowerSeries.constantCoeff (MvPowerSeries.X i) ∈ x.1.asIdeal
+    change MvPowerSeries.constantCoeff (MvPowerSeries.X i) ∈ x.val.asIdeal
     simp only [MvPowerSeries.constantCoeff_X, Ideal.zero_mem]
   have hIn : I ^ n ≤ (PrimeSpectrum.comap
-      (MvPowerSeries.constantCoeff (σ := Fin d) (R := A)) x.1).asIdeal :=
+      (MvPowerSeries.constantCoeff (σ := Fin d) (R := A)) x.val).asIdeal :=
     (Ideal.pow_le_self hn).trans hI
   obtain ⟨y, hy⟩ : PrimeSpectrum.comap
-      (MvPowerSeries.constantCoeff (σ := Fin d) (R := A)) x.1 ∈
+      (MvPowerSeries.constantCoeff (σ := Fin d) (R := A)) x.val ∈
         Set.range (PrimeSpectrum.comap (Ideal.Quotient.mk (I ^ n))) := by
     rw [_root_.range_comap_of_surjective _ _ Ideal.Quotient.mk_surjective,
       Ideal.mk_ker, PrimeSpectrum.mem_zeroLocus]
     exact hIn
-  have hyp : q y = z x.1 := hy
+  have hyp : q y = z x.val := hy
   let yV : (q ⁻¹ᵁ V).toScheme := ⟨y, by
     change q y ∈ V
     rw [hyp]
-    exact x.2⟩
+    exact x.property⟩
   have hv : (q ∣_ V) yV = (z ∣_ V) x := by
     apply Subtype.ext
     simpa only [morphismRestrict_base_coe] using hyp

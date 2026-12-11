@@ -354,11 +354,11 @@ private theorem sectionProduct_isIso
   have hl : IsLimit c := by
     apply isLimitOfReflects (sheafToPresheaf (Scheme.ProEt.topology Y) Ab.{u + 1})
     apply (Fan.isLimitMapConeEquiv
-      (sheafToPresheaf (Scheme.ProEt.topology Y) Ab.{u + 1}) _ c).2
+      (sheafToPresheaf (Scheme.ProEt.topology Y) Ab.{u + 1}) _ c).invFun
     apply evaluationJointlyReflectsLimits
     intro W
     apply (Fan.isLimitMapConeEquiv
-      ((evaluation Y.ProEtᵒᵖ Ab.{u + 1}).obj W) _ _).2
+      ((evaluation Y.ProEtᵒᵖ Ab.{u + 1}).obj W) _ _).invFun
     exact (splitSections_limit p g n t w hc N W.unop).some
   exact (Fan.nonempty_isLimit_iff_isIso_piLift c).mp ⟨hl⟩
 

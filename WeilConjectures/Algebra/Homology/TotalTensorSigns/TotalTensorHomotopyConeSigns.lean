@@ -414,11 +414,11 @@ private theorem mapCone_ext (T : D ⥤ D) [T.Additive]
   rw [CategoryTheory.Functor.map_add, CategoryTheory.Functor.map_comp,
     CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_id] at e
   calc
-    a = (T.map ((mappingCone.fst f).1.v q (q + 1) rfl) ≫
+    a = (T.map ((mappingCone.fst f).val.v q (q + 1) rfl) ≫
         T.map ((mappingCone.inl f).v (q + 1) q (by omega)) +
       T.map ((mappingCone.snd f).v q q (add_zero q)) ≫
         T.map ((mappingCone.inr f).f q)) ≫ a := by rw [e, Category.id_comp]
-    _ = (T.map ((mappingCone.fst f).1.v q (q + 1) rfl) ≫
+    _ = (T.map ((mappingCone.fst f).val.v q (q + 1) rfl) ≫
         T.map ((mappingCone.inl f).v (q + 1) q (by omega)) +
       T.map ((mappingCone.snd f).v q q (add_zero q)) ≫
         T.map ((mappingCone.inr f).f q)) ≫ b := by

@@ -121,10 +121,10 @@ lemma epi_one_sub_of_mittagLeffler {F : ℕᵒᵖ ⥤ ModuleCat.{u} R}
     exact hI n k hk' _
   -- solve `x - t x = b` inside the stable images
   let x : ∀ n : ℕ, I n := fun n ↦ Nat.rec (motive := fun n ↦ I n) 0
-    (fun n xn ↦ ⟨(hIsurj n _ (Submodule.sub_mem _ xn.2 (hb n))).choose,
-      (hIsurj n _ (Submodule.sub_mem _ xn.2 (hb n))).choose_spec.1⟩) n
+    (fun n xn ↦ ⟨(hIsurj n _ (Submodule.sub_mem _ xn.property (hb n))).choose,
+      (hIsurj n _ (Submodule.sub_mem _ xn.property (hb n))).choose_spec.1⟩) n
   have hx (n : ℕ) : φ n.le_succ (x (n + 1) : F.obj (op (n + 1))) = x n - b n :=
-    (hIsurj n _ (Submodule.sub_mem _ (x n).2 (hb n))).choose_spec.2
+    (hIsurj n _ (Submodule.sub_mem _ (x n).property (hb n))).choose_spec.2
   obtain ⟨z, hz⟩ := exists_proj_eq_of_isLimit_fan hP fun n ↦ y n + x n
   refine ⟨z, ext_of_isLimit_fan hP fun n ↦ ?_⟩
   have h₁ := congrArg (fun f ↦ f.hom z) (ht n)

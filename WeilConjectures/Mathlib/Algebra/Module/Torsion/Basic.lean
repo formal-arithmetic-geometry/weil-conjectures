@@ -73,11 +73,11 @@ theorem zsmul_mem_torsionBy_pow {l : ℤ} {n : ℕ} {x : M} (hx : x ∈ torsionB
 /-- An additive isomorphism restricts to an isomorphism of the `n`-torsion subgroups. -/
 @[simps]
 def torsionByCongr (e : M ≃+ N) (n : ℤ) : torsionBy M n ≃+ torsionBy N n where
-  toFun x := ⟨e x.1, apply_mem_torsionBy e x.2⟩
-  invFun y := ⟨e.symm y.1, apply_mem_torsionBy e.symm y.2⟩
-  left_inv x := Subtype.ext (e.symm_apply_apply x.1)
-  right_inv y := Subtype.ext (e.apply_symm_apply y.1)
-  map_add' x y := Subtype.ext (map_add e x.1 y.1)
+  toFun x := ⟨e x.val, apply_mem_torsionBy e x.property⟩
+  invFun y := ⟨e.symm y.val, apply_mem_torsionBy e.symm y.property⟩
+  left_inv x := Subtype.ext (e.symm_apply_apply x.val)
+  right_inv y := Subtype.ext (e.apply_symm_apply y.val)
+  map_add' x y := Subtype.ext (map_add e x.val y.val)
 
 /-- An additive isomorphism induces an isomorphism of the cokernels of multiplication by `n`. -/
 noncomputable def quotientRangeZsmulCongr (e : M ≃+ N) (n : ℤ) :
@@ -110,9 +110,9 @@ theorem nonempty_addEquiv_torsionBy_int_prod {n : ℤ} (hn : n ≠ 0) :
     change n • ((0 : ℤ), y) = 0
     rw [Prod.smul_mk, smul_zero, show n • y = 0 from hy]
     rfl
-  exact ⟨{ toFun x := ⟨x.1.2, h2 x.2⟩
-           invFun y := ⟨(0, y.1), h3 y.2⟩
-           left_inv x := Subtype.ext (Prod.ext (h1 x.2).symm rfl)
+  exact ⟨{ toFun x := ⟨x.val.2, h2 x.property⟩
+           invFun y := ⟨(0, y.val), h3 y.property⟩
+           left_inv x := Subtype.ext (Prod.ext (h1 x.property).symm rfl)
            right_inv y := rfl
            map_add' x y := rfl }⟩
 
@@ -216,7 +216,7 @@ theorem exists_basis_torsionBy (D : Type*) [AddCommGroup D] (ℓ : ℕ) [Fact �
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     conv_lhs => rw [← ZMod.intCast_zmod_cast (b.repr ⟨x, hx⟩ i), Int.cast_smul_eq_zsmul]
     rfl
-  exact ⟨e, fun i ↦ (Submodule.mem_torsionBy_iff _ _).1 (b i).2, he, he'⟩
+  exact ⟨e, fun i ↦ (Submodule.mem_torsionBy_iff _ _).1 (b i).property, he, he'⟩
 
 /-- **The torsion of a divisible group.** Let `D` be a divisible abelian group, let `ℓ` be a
 prime and suppose that the `ℓ`-torsion of `D` is finite of order `ℓ ^ r`. Then for every `n` the
@@ -230,8 +230,8 @@ theorem nonempty_addEquiv_torsionBy_of_natCard_eq (D : Type*) [AddCommGroup D]
   | zero =>
     rw [pow_zero, pow_zero]
     have : Subsingleton D[(1 : ℤ)] := ⟨fun x y ↦ Subtype.ext <| by
-      have hx := (Submodule.mem_torsionBy_iff _ _).1 x.2
-      have hy := (Submodule.mem_torsionBy_iff _ _).1 y.2
+      have hx := (Submodule.mem_torsionBy_iff _ _).1 x.property
+      have hy := (Submodule.mem_torsionBy_iff _ _).1 y.property
       rw [one_smul] at hx hy
       rw [hx, hy]⟩
     exact ⟨(AddEquiv.ofBijective (0 : D[(1 : ℤ)] →+ (Fin r → ZMod 1))
@@ -277,14 +277,14 @@ theorem nonempty_addEquiv_torsionBy_mul_prod (D : Type*) [AddCommGroup D] {a b :
     Nonempty (D[((a * b : ℕ) : ℤ)] ≃+ D[(a : ℤ)] × D[(b : ℤ)]) := by
   obtain ⟨u, v, huv⟩ := Nat.isCoprime_iff_coprime.2 hab
   let f : D[((a * b : ℕ) : ℤ)] →+ D[(a : ℤ)] × D[(b : ℤ)] :=
-    { toFun x := (⟨(b : ℤ) • x.1, by
-          have := (Submodule.mem_torsionBy_iff _ _).1 x.2
+    { toFun x := (⟨(b : ℤ) • x.val, by
+          have := (Submodule.mem_torsionBy_iff _ _).1 x.property
           refine (Submodule.mem_torsionBy_iff _ _).2 ?_
           rw [smul_smul, ← this]
           push_cast
           ring_nf⟩,
-        ⟨(a : ℤ) • x.1, by
-          have := (Submodule.mem_torsionBy_iff _ _).1 x.2
+        ⟨(a : ℤ) • x.val, by
+          have := (Submodule.mem_torsionBy_iff _ _).1 x.property
           refine (Submodule.mem_torsionBy_iff _ _).2 ?_
           rw [smul_smul, ← this]
           push_cast
@@ -298,8 +298,8 @@ theorem nonempty_addEquiv_torsionBy_mul_prod (D : Type*) [AddCommGroup D] {a b :
     rw [ZeroMemClass.coe_zero, ← one_smul ℤ (x : D), ← huv, add_smul, mul_smul, mul_smul, h₁, h₂,
       smul_zero, smul_zero, add_zero]
   · rintro ⟨y, z⟩
-    have hy := (Submodule.mem_torsionBy_iff _ _).1 y.2
-    have hz := (Submodule.mem_torsionBy_iff _ _).1 z.2
+    have hy := (Submodule.mem_torsionBy_iff _ _).1 y.property
+    have hz := (Submodule.mem_torsionBy_iff _ _).1 z.property
     refine ⟨⟨v • (y : D) + u • (z : D), (Submodule.mem_torsionBy_iff _ _).2 ?_⟩, ?_⟩
     · push_cast
       rw [smul_add, smul_smul, smul_smul, show (a : ℤ) * b * v = b * v * a by ring,
@@ -334,8 +334,8 @@ theorem nonempty_addEquiv_torsionBy_of_forall_prime (D : Type*) [AddCommGroup D]
   | zero => exact absurd rfl hn
   | one =>
     have : Subsingleton D[((1 : ℕ) : ℤ)] := ⟨fun x y ↦ Subtype.ext <| by
-      have hx := (Submodule.mem_torsionBy_iff _ _).1 x.2
-      have hy := (Submodule.mem_torsionBy_iff _ _).1 y.2
+      have hx := (Submodule.mem_torsionBy_iff _ _).1 x.property
+      have hy := (Submodule.mem_torsionBy_iff _ _).1 y.property
       simp only [Nat.cast_one, one_smul] at hx hy
       rw [hx, hy]⟩
     exact ⟨AddEquiv.ofBijective (0 : D[((1 : ℕ) : ℤ)] →+ (Fin r → ZMod 1))
@@ -367,8 +367,8 @@ theorem exists_exact_torsionBy_quotient (Λ : AddSubgroup G) (n : ℤ)
   classical
   -- the map `G[n] → (G/Λ)[n]`
   let ι : G[n] →+ (G ⧸ Λ)[n] :=
-    { toFun x := ⟨(x.1 : G ⧸ Λ), (Submodule.mem_torsionBy_iff _ _).2 <| by
-        rw [← QuotientAddGroup.mk_zsmul, (Submodule.mem_torsionBy_iff _ _).1 x.2]; rfl⟩
+    { toFun x := ⟨(x.val : G ⧸ Λ), (Submodule.mem_torsionBy_iff _ _).2 <| by
+        rw [← QuotientAddGroup.mk_zsmul, (Submodule.mem_torsionBy_iff _ _).1 x.property]; rfl⟩
       map_zero' := rfl
       map_add' _ _ := rfl }
   have hker : ι.ker = Λ.addSubgroupOf G[n] := by
@@ -378,12 +378,12 @@ theorem exists_exact_torsionBy_quotient (Λ : AddSubgroup G) (n : ℤ)
   let α := QuotientAddGroup.lift (Λ.addSubgroupOf G[n]) ι (hker ▸ le_rfl)
   -- the connecting map
   have hmem (x : (G ⧸ Λ)[n]) (g : G) (hg : (g : G ⧸ Λ) = x) : n • g ∈ Λ := by
-    have := (Submodule.mem_torsionBy_iff _ _).1 x.2
+    have := (Submodule.mem_torsionBy_iff _ _).1 x.property
     rw [← hg, ← QuotientAddGroup.mk_zsmul, QuotientAddGroup.eq_zero_iff] at this
     exact this
-  let lift (x : (G ⧸ Λ)[n]) : G := (QuotientAddGroup.mk_surjective x.1).choose
+  let lift (x : (G ⧸ Λ)[n]) : G := (QuotientAddGroup.mk_surjective x.val).choose
   have hlift (x : (G ⧸ Λ)[n]) : (lift x : G ⧸ Λ) = x :=
-    (QuotientAddGroup.mk_surjective x.1).choose_spec
+    (QuotientAddGroup.mk_surjective x.val).choose_spec
   let N := (zsmulAddGroupHom (α := Λ) n).range
   have key (x : (G ⧸ Λ)[n]) (g g' : G) (hg : (g : G ⧸ Λ) = x) (hg' : (g' : G ⧸ Λ) = x) :
       (QuotientAddGroup.mk (⟨n • g, hmem x g hg⟩ : Λ) : Λ ⧸ N) =
@@ -423,14 +423,15 @@ theorem exists_exact_torsionBy_quotient (Λ : AddSubgroup G) (n : ℤ)
         rw [smul_sub, this, sub_self]
       · ext
         change ((lift x - l : G) : G ⧸ Λ) = x
-        rw [QuotientAddGroup.mk_sub, hlift x, (QuotientAddGroup.eq_zero_iff _).2 l.2, sub_zero]
+        rw [QuotientAddGroup.mk_sub, hlift x, (QuotientAddGroup.eq_zero_iff _).2 l.property,
+            sub_zero]
     · rintro ⟨y, rfl⟩
       induction y using QuotientAddGroup.induction_on with
       | H y =>
-      rw [hδ _ y.1 rfl, QuotientAddGroup.eq_zero_iff]
+      rw [hδ _ y.val rfl, QuotientAddGroup.eq_zero_iff]
       refine ⟨0, ?_⟩
       ext
-      simp [(Submodule.mem_torsionBy_iff _ _).1 y.2]
+      simp [(Submodule.mem_torsionBy_iff _ _).1 y.property]
   · intro z
     induction z using QuotientAddGroup.induction_on with
     | H l =>
@@ -438,7 +439,7 @@ theorem exists_exact_torsionBy_quotient (Λ : AddSubgroup G) (n : ℤ)
     refine ⟨⟨(g : G ⧸ Λ), (Submodule.mem_torsionBy_iff _ _).2 ?_⟩, ?_⟩
     · rw [← QuotientAddGroup.mk_zsmul, QuotientAddGroup.eq_zero_iff]
       simp only [zsmulAddGroupHom_apply] at hg
-      rw [hg]; exact l.2
+      rw [hg]; exact l.property
     · rw [hδ _ g rfl]
       congr 1
       ext
@@ -538,7 +539,7 @@ theorem natCard_quotient_range_zsmul_eq_relIndex (X : AddSubgroup Y) (n : ℤ) :
   simp only [mem_addSubgroupOf, mem_map, zsmulAddGroupHom_apply, AddMonoidHom.mem_range]
   constructor
   · rintro ⟨y, hy⟩
-    exact ⟨y.1, y.2, congrArg Subtype.val hy⟩
+    exact ⟨y.val, y.property, congrArg Subtype.val hy⟩
   · rintro ⟨y, hy, rfl⟩
     exact ⟨⟨y, hy⟩, rfl⟩
 
@@ -579,10 +580,10 @@ theorem natCard_quotient_range_zsmul_mul_eq (X : AddSubgroup Y) (n : ℤ) :
   -- `|Z[n]| = [n⁻¹X : X]`
   have hZ : Nat.card (torsionBy (Y ⧸ X) n) = X.relIndex Xn := by
     let ψ : Xn →+ torsionBy (Y ⧸ X) n :=
-      { toFun y := ⟨y.1, by
-          change n • (y.1 : Y ⧸ X) = 0
+      { toFun y := ⟨y.val, by
+          change n • (y.val : Y ⧸ X) = 0
           rw [← QuotientAddGroup.mk_zsmul, QuotientAddGroup.eq_zero_iff]
-          exact y.2⟩
+          exact y.property⟩
         map_zero' := rfl
         map_add' _ _ := rfl }
     have hψ : Function.Surjective ψ := by
@@ -600,8 +601,10 @@ theorem natCard_quotient_range_zsmul_mul_eq (X : AddSubgroup Y) (n : ℤ) :
   -- `|Y[n]| = [Y[n] : X[n]] · |X[n]|`
   have hX : Nat.card (torsionBy X n) = Nat.card (X.addSubgroupOf T) := by
     refine Nat.card_congr
-      { toFun y := ⟨⟨y.1.1, congrArg Subtype.val (show n • y.1 = 0 from y.2)⟩, y.1.2⟩
-        invFun y := ⟨⟨y.1.1, y.2⟩, Subtype.ext (show n • y.1.1 = 0 from y.1.2)⟩
+      { toFun y := ⟨⟨y.val.val, congrArg Subtype.val (show n • y.val = 0 from y.property)⟩,
+          y.val.property⟩
+        invFun y := ⟨⟨y.val.val, y.property⟩, Subtype.ext (show n • y.val.val = 0 from
+            y.val.property)⟩
         left_inv _ := rfl
         right_inv _ := rfl }
   have hY : Nat.card (torsionBy Y n) = X.relIndex T * Nat.card (torsionBy X n) := by
@@ -694,7 +697,7 @@ theorem natCard_torsionBy_eq_one_of_le_pi {S : Type*} (X : AddSubgroup (S → �
   rw [Nat.card_eq_one_iff_unique]
   refine ⟨⟨fun x y ↦ ?_⟩, ⟨0⟩⟩
   have h (z : torsionBy X n) : z = 0 := by
-    have hz : n • z.1.1 = 0 := congrArg Subtype.val z.2
+    have hz : n • z.val.val = 0 := congrArg Subtype.val z.property
     refine Subtype.ext (Subtype.ext (funext fun s ↦ ?_))
     have := congr_fun hz s
     simp only [Pi.smul_apply, smul_eq_mul, Pi.zero_apply, mul_eq_zero, hn, false_or] at this

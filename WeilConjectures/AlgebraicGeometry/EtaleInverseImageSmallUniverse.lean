@@ -60,7 +60,7 @@ theorem etale_setPullback_small {S T : Scheme.{u}} (f : T ⟶ S)
         (Opposite.op B))) := by
   classical
   let Ψ : T → GrothendieckTopology.Point.{u} T.smallEtaleTopology := fun t ↦
-    pointSmallEtale ((SpecToEquivOfField (SeparableClosure (T.residueField t)) _).2
+    pointSmallEtale ((SpecToEquivOfField (SeparableClosure (T.residueField t)) _).invFun
       ⟨t, CommRingCat.ofHom (algebraMap (T.residueField t) _)⟩)
   let P : ObjectProperty (GrothendieckTopology.Point.{u + 1} T.smallEtaleTopology) :=
     ObjectProperty.ofObj (fun t ↦ (Ψ t).ulift.{u + 1})

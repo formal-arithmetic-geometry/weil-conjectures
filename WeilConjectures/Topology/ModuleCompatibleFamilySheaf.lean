@@ -67,21 +67,21 @@ theorem module_compatible_family_sheaf
   let π : ∀ i : I, H.over (U i) ⟶ Fi i := fun i =>
     ⟨{ app := fun W => ModuleCat.ofHom
           { toFun := fun s =>
-              (coherentOpenModuleShrinkEquiv X I U Fi φij W.unop.left s).1
+              (coherentOpenModuleShrinkEquiv X I U Fi φij W.unop.left s).val
                 i W.unop.left (leOfHom W.unop.hom) le_rfl
             map_add' := by
               intro a b
               change ((coherentOpenModuleShrinkEquiv X I U Fi φij W.unop.left)
-                (a + b)).1 i W.unop.left _ _ = _
+                (a + b)).val i W.unop.left _ _ = _
               rw [map_add]
               rfl
             map_smul' := by
               intro r a
               change ((coherentOpenModuleShrinkEquiv X I U Fi φij W.unop.left)
-                (r • a)).1 i W.unop.left _ _ = _
+                (r • a)).val i W.unop.left _ _ = _
               rw [map_smul]
               change (moduleRings X).obj.map (𝟙 (op W.unop.left)) r •
-                (coherentOpenModuleShrinkEquiv X I U Fi φij W.unop.left a).1
+                (coherentOpenModuleShrinkEquiv X I U Fi φij W.unop.left a).val
                   i W.unop.left (leOfHom W.unop.hom) le_rfl = _
               erw [(moduleRings X).obj.map_id]
               rfl }
@@ -89,32 +89,32 @@ theorem module_compatible_family_sheaf
          intro W Z f
          ext a
          change ((coherentOpenModuleShrinkEquiv X I U Fi φij Z.unop.left)
-           ((smallCoherentOpenModulePresheaf X I U Fi φij).map f.unop.left.op a)).1
+           ((smallCoherentOpenModulePresheaf X I U Fi φij).map f.unop.left.op a)).val
              i Z.unop.left (leOfHom Z.unop.hom) le_rfl =
            (Fi i).val.map f
-             ((coherentOpenModuleShrinkEquiv X I U Fi φij W.unop.left a).1
+             ((coherentOpenModuleShrinkEquiv X I U Fi φij W.unop.left a).val
                i W.unop.left (leOfHom W.unop.hom) le_rfl)
          have hh := smallCoherentOpenModulePresheaf_map_equiv X I U Fi φij
            f.unop.left.op a
          refine (congrArg
            (fun b : coherentOpenModuleSubmodule X I U Fi φij Z.unop.left =>
-             b.1 i Z.unop.left (leOfHom Z.unop.hom) le_rfl) hh).trans ?_
-         exact ((coherentOpenModuleShrinkEquiv X I U Fi φij W.unop.left a).2.1
+             b.val i Z.unop.left (leOfHom Z.unop.hom) le_rfl) hh).trans ?_
+         exact ((coherentOpenModuleShrinkEquiv X I U Fi φij W.unop.left a).property.1
            i W.unop.left Z.unop.left (leOfHom W.unop.hom) le_rfl
            (leOfHom f.unop.left)).symm }⟩
   have heval (V : Opens X) (s : H.val.obj (op V)) :
       openModuleFamilyEval X I U Fi H π V s =
-        (coherentOpenModuleShrinkEquiv X I U Fi φij V s).1 := by
+        (coherentOpenModuleShrinkEquiv X I U Fi φij V s).val := by
     funext i W hi hWV
     change ((coherentOpenModuleShrinkEquiv X I U Fi φij W)
-      ((smallCoherentOpenModulePresheaf X I U Fi φij).map (homOfLE hWV).op s)).1
+      ((smallCoherentOpenModulePresheaf X I U Fi φij).map (homOfLE hWV).op s)).val
         i W hi le_rfl = _
     erw [smallCoherentOpenModulePresheaf_map_equiv]
     rfl
   refine ⟨H, π, fun V => ⟨?_, ?_, ?_⟩⟩
   · intro s
     rw [heval]
-    exact (coherentOpenModuleShrinkEquiv X I U Fi φij V s).2
+    exact (coherentOpenModuleShrinkEquiv X I U Fi φij V s).property
   · intro s t h
     apply (coherentOpenModuleShrinkEquiv X I U Fi φij V).injective
     apply Subtype.ext

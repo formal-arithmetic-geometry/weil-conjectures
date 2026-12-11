@@ -47,14 +47,14 @@ def subι : sub X S hS ⟶ X :=
       comm _ := rfl }
 
 @[simp]
-lemma subι_apply (x : (sub X S hS).obj.V) : (subι X S hS).hom.hom.hom x = x.1 :=
+lemma subι_apply (x : (sub X S hS).obj.V) : (subι X S hS).hom.hom.hom x = x.val :=
   rfl
 
 /-- The short complex `S ⟶ X ⟶ X / S` of a stable subgroup. -/
 def subShortComplex : ShortComplex (DiscreteModule.{w} G) :=
   ShortComplex.mk (subι X S hS) (quotientπ X S hS) (by
     ext x
-    exact (QuotientAddGroup.eq_zero_iff _).2 x.2)
+    exact (QuotientAddGroup.eq_zero_iff _).2 x.property)
 
 lemma subShortExact : (subShortComplex X S hS).ShortExact :=
   shortExact_of_forget Subtype.val_injective (QuotientAddGroup.mk_surjective (s := S))
@@ -116,7 +116,7 @@ theorem subsingleton_H_two_of_finite_of_forall_prime
     rw [← map_nsmul, hy, map_zero]
   refine subsingleton_ext_of_shortExact (subShortExact X S hS)
     (subsingleton_H_two ℓ (h2 ℓ) _ fun y ↦ ⟨1, Subtype.ext ?_⟩) ?_
-  · have := y.2
+  · have := y.property
     rw [AddMonoidHom.mem_ker, nsmulAddMonoidHom_apply] at this
     rw [pow_one]
     exact this
@@ -161,7 +161,7 @@ theorem subsingleton_H_two_of_isTorsion
   refine ⟨_, hstab, fun t ht ↦ AddSubgroup.subset_closure (Set.mem_biUnion ht ⟨1, by simp⟩), ?_⟩
   have : Finite U := hU.to_subtype
   have : Finite (AddSubgroup.closure U) := AddCommGroup.finite_of_fg_isAddTorsion _ fun x ↦ by
-    obtain ⟨N, hN, hNx⟩ := isOfFinAddOrder_iff_nsmul_eq_zero.1 (hM x.1)
+    obtain ⟨N, hN, hNx⟩ := isOfFinAddOrder_iff_nsmul_eq_zero.1 (hM x.val)
     exact isOfFinAddOrder_iff_nsmul_eq_zero.2 ⟨N, hN, Subtype.ext hNx⟩
   have : Finite (sub M _ hstab).obj.V := this
   exact subsingleton_H_two_of_finite_of_forall_prime h2 _ _ rfl

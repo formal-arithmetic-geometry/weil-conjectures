@@ -42,7 +42,7 @@ private theorem dimAt_openEmbedding {X Y : Type*} [TopologicalSpace X]
     let V : TopologicalSpace.Opens X :=
       ⟨f ⁻¹' U, U.isOpen.preimage hf.continuous⟩
     refine (iInf₂_le V hU).trans ?_
-    let g : V → U := fun z ↦ ⟨f z, z.2⟩
+    let g : V → U := fun z ↦ ⟨f z, z.property⟩
     have hg : Topology.IsInducing g :=
       .of_comp (g := Subtype.val) (by fun_prop) continuous_subtypeVal
         (hf.toIsEmbedding.toIsInducing.comp Topology.IsInducing.subtypeVal)

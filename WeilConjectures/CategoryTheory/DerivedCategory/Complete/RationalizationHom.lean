@@ -62,8 +62,8 @@ instance isLocalizedModule_mapLinearMap (X Y : C) :
     IsLocalizedModule M ((Q M C).mapLinearMap R (X := X) (Y := Y)) where
   map_units m := by
     rw [Module.End.isUnit_iff]
-    refine ⟨smul_left_injective m.2, fun φ ↦ ?_⟩
-    have := isIso_smul_id m.2 ((Q M C).obj X)
+    refine ⟨smul_left_injective m.property, fun φ ↦ ?_⟩
+    have := isIso_smul_id m.property ((Q M C).obj X)
     refine ⟨inv ((m : R) • 𝟙 ((Q M C).obj X)) ≫ φ, ?_⟩
     simp only [Module.algebraMap_end_apply]
     rw [← Linear.smul_comp, ← id_comp (inv _), ← Linear.smul_comp, assoc,
@@ -112,7 +112,7 @@ lemma functor_linear (G : Rationalization M C ⥤ Rationalization M D)
     [G.Linear R] : G.Linear A where
   map_smul {X Y} f a := by
     obtain ⟨⟨r, m⟩, rfl⟩ := IsLocalization.mk'_surjective M a
-    refine smul_left_injective m.2 ?_
+    refine smul_left_injective m.property ?_
     dsimp only
     rw [← Functor.map_smul, smul_mk'_smul, smul_mk'_smul, Functor.map_smul]
 

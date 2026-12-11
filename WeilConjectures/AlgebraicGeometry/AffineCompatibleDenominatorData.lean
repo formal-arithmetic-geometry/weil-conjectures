@@ -37,13 +37,13 @@ theorem affine_compatible_denominator_data
     (hU : ∀ x : X, x ∈ U ↔ Function.Surjective
       ((RingedSpace.moduleStalkFunctor X.toRingedSpace x).map ι).hom)
     (V : X.affineOpens) (s : Γ(F, U)) :
-    ∃ (t k : ℕ) (g : Fin t → Γ(X, V.1)) (x : Fin t → Γ(F, V.1)),
+    ∃ (t k : ℕ) (g : Fin t → Γ(X, V.val)) (x : Fin t → Γ(F, V.val)),
       0 < k ∧
-      (LinearMap.range (ι.val.app (op V.1)).hom : Ideal Γ(X, V.1)) =
+      (LinearMap.range (ι.val.app (op V.val)).hom : Ideal Γ(X, V.val)) =
         Ideal.span (Set.range g) ∧
-      U ⊓ V.1 = ⨆ i, X.basicOpen (g i) ∧
+      U ⊓ V.val = ⨆ i, X.basicOpen (g i) ∧
       (∀ i j, g j ^ k • x i = g i ^ k • x j) ∧
-      ∀ (i : Fin t) (W : X.Opens) (hWU : W ≤ U) (hWV : W ≤ V.1),
+      ∀ (i : Fin t) (W : X.Opens) (hWU : W ≤ U) (hWV : W ≤ V.val),
         W ≤ X.basicOpen (g i) →
         X.presheaf.map (homOfLE hWV).op (g i ^ k) •
           F.presheaf.map (homOfLE hWU).op s =
@@ -53,13 +53,13 @@ theorem affine_compatible_denominator_data
   have hDU (i : Fin t) : X.basicOpen (g i) ≤ U :=
     (le_iSup (fun j ↦ X.basicOpen (g j)) i).trans (hcover.ge.trans inf_le_left)
   choose e m hm using fun i : Fin t ↦
-    Modules.exists_map_eq_pow_smul_of_isAffineOpen F V.2 (g i)
+    Modules.exists_map_eq_pow_smul_of_isAffineOpen F V.property (g i)
       (F.presheaf.map (homOfLE (hDU i)).op s)
   let l := Finset.univ.sup e + 1
   have hel (i : Fin t) : e i ≤ l :=
     (Finset.le_sup (f := e) (Finset.mem_univ i)).trans (Nat.le_add_right _ _)
   let y (i : Fin t) := g i ^ (l - e i) • m i
-  have hfrac (i : Fin t) (W : X.Opens) (hWU : W ≤ U) (hWV : W ≤ V.1)
+  have hfrac (i : Fin t) (W : X.Opens) (hWU : W ≤ U) (hWV : W ≤ V.val)
       (hWD : W ≤ X.basicOpen (g i)) :
       X.presheaf.map (homOfLE hWV).op (g i ^ l) •
         F.presheaf.map (homOfLE hWU).op s = F.presheaf.map (homOfLE hWV).op (y i) := by
@@ -91,7 +91,7 @@ theorem affine_compatible_denominator_data
       F.map_smul (homOfLE (X.basicOpen_le (g i * g j))) (g i ^ l) (y j),
       ← hi, ← hj, smul_comm, sub_self]
   choose a ha using fun ij : Fin t × Fin t ↦
-    Modules.exists_pow_smul_eq_zero_of_isAffineOpen F V.2 (g ij.1 * g ij.2)
+    Modules.exists_pow_smul_eq_zero_of_isAffineOpen F V.property (g ij.1 * g ij.2)
       (g ij.2 ^ l • y ij.1 - g ij.1 ^ l • y ij.2) (hzero ij.1 ij.2)
   let d := Finset.univ.sup a
   have had (ij : Fin t × Fin t) : a ij ≤ d := Finset.le_sup (Finset.mem_univ ij)

@@ -84,7 +84,7 @@ theorem isRegularLocalRing_and_injective_h1Cotangent_of_isGeometricallyRegular
     rw [KaehlerDifferential.span_range_derivation] at hspan
     let b := Module.Basis.mk hli (by rw [hspan])
     apply LinearMap.injective_of_linearIndependent (b.baseChange K).span_eq
-    rw [linearIndependent_iff_finset_linearIndependent]
+    rw [linearIndependent_iff_linearIndepOn_finset]
     intro s
     have hi := linearIndependent_residueField_differentials_of_isGeometricallyRegular
       k A p hA s (fun i ↦ a i.val) (hli.comp _ Subtype.val_injective)

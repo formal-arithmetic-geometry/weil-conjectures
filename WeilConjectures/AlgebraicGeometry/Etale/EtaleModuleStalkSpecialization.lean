@@ -38,19 +38,19 @@ def IsEtaleModuleStalkSpecialization
   ∀ (j : SmallModel.{u} (strictHenselizationNeighbourhoods s))
     (v : (pointSmallEtale (t ≫ strictHenselizationStructuralMap s)).fiber.obj
       ((AffineEtale.Spec S).obj
-        ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj j).1)),
+        ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj j).obj)),
     v.left = t ≫ (strictHenselizationCone s).π.app (op (op j)) ≫
       Spec.map (ΓSpecIso
         ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj
-          j).1.left.unop).inv →
+          j).obj.left.unop).inv →
     (pointSmallEtale s).toPresheafFiber
         ((AffineEtale.Spec S).obj
-          ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj j).1)
-        ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj j).2
+          ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj j).obj)
+        ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj j).val
         G.obj ≫ r =
       (pointSmallEtale (t ≫ strictHenselizationStructuralMap s)).toPresheafFiber
         ((AffineEtale.Spec S).obj
-          ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj j).1)
+          ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse.obj j).obj)
         v G.obj
 
 /-- There is a unique map with the specified germ formula. -/
@@ -65,18 +65,18 @@ theorem existsUnique_etaleModuleStalkSpecialization
   classical
   let N := (equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse
   let F := N ⋙ strictHenselizationAffineInclusion s ⋙ ObjectProperty.ι
-    (fun n : (pointSmallEtale s).fiber.Elements ↦ IsAffine n.1.left)
+    (fun n : (pointSmallEtale s).fiber.Elements ↦ IsAffine n.obj.left)
   let : F.Initial := (strictHenselization_properties s).1
   let v (j : SmallModel.{u} (strictHenselizationNeighbourhoods s)) :
       (pointSmallEtale (t ≫ strictHenselizationStructuralMap s)).fiber.obj
-        ((AffineEtale.Spec S).obj (N.obj j).1) :=
+        ((AffineEtale.Spec S).obj (N.obj j).obj) :=
     Over.homMk
       (t ≫ (strictHenselizationCone s).π.app (op (op j)) ≫
-        Spec.map (ΓSpecIso (N.obj j).1.left.unop).inv)
+        Spec.map (ΓSpecIso (N.obj j).obj.left.unop).inv)
       (by
         change (t ≫ (strictHenselizationCone s).π.app (op (op j)) ≫
-          Spec.map (ΓSpecIso (N.obj j).1.left.unop).inv) ≫
-            ((AffineEtale.Spec S).obj (N.obj j).1).hom =
+          Spec.map (ΓSpecIso (N.obj j).obj.left.unop).inv) ≫
+            ((AffineEtale.Spec S).obj (N.obj j).obj).hom =
           t ≫ strictHenselizationStructuralMap s
         dsimp only [N]
         rw [Category.assoc, Category.assoc]
@@ -84,13 +84,13 @@ theorem existsUnique_etaleModuleStalkSpecialization
           (((exists_strictHenselizationStructuralMap s).choose_spec j)))
   have hv {i j : SmallModel.{u} (strictHenselizationNeighbourhoods s)} (f : i ⟶ j) :
       (pointSmallEtale (t ≫ strictHenselizationStructuralMap s)).fiber.map
-        ((AffineEtale.Spec S).map (N.map f).1) (v i) = v j := by
+        ((AffineEtale.Spec S).map (N.map f).hom) (v i) = v j := by
     apply Over.OverMorphism.ext
     change (t ≫ (strictHenselizationCone s).π.app (op (op i)) ≫
-      Spec.map (ΓSpecIso (N.obj i).1.left.unop).inv) ≫
-        Spec.map (N.map f).1.left.unop = _
+      Spec.map (ΓSpecIso (N.obj i).obj.left.unop).inv) ≫
+        Spec.map (N.map f).hom.left.unop = _
     have h := (strictHenselizationCone s).w (f.op.op)
-    let g := (N.map f).1.left.unop
+    let g := (N.map f).hom.left.unop
     change (strictHenselizationCone s).π.app (op (op i)) ≫
       Spec.map (Spec.map g).appTop = _ at h
     have hg := congrArg Spec.map (ΓSpecIso_inv_naturality g)
@@ -98,11 +98,11 @@ theorem existsUnique_etaleModuleStalkSpecialization
     calc
       _ = t ≫ (strictHenselizationCone s).π.app (op (op i)) ≫
           Spec.map (Spec.map g).appTop ≫
-            Spec.map (ΓSpecIso (N.obj j).1.left.unop).inv := by
+            Spec.map (ΓSpecIso (N.obj j).obj.left.unop).inv := by
         simp only [Category.assoc]
         rw [hg]
       _ = _ := by
-        rw [← Category.assoc _ _ (Spec.map (ΓSpecIso (N.obj j).1.left.unop).inv), h]
+        rw [← Category.assoc _ _ (Spec.map (ΓSpecIso (N.obj j).obj.left.unop).inv), h]
         rfl
   let c := ((pointSmallEtale s).presheafFiberCocone G.obj).whisker F.op
   let hc : IsColimit c :=
@@ -114,12 +114,12 @@ theorem existsUnique_etaleModuleStalkSpecialization
       ι :=
         { app := fun j ↦
             (pointSmallEtale (t ≫ strictHenselizationStructuralMap s)).toPresheafFiber
-              ((AffineEtale.Spec S).obj (N.obj j.unop).1) (v j.unop) G.obj
+              ((AffineEtale.Spec S).obj (N.obj j.unop).obj) (v j.unop) G.obj
           naturality := by
             intro i j f
             dsimp
             rw [Category.comp_id]
-            change G.obj.map ((AffineEtale.Spec S).map (N.map f.unop).1).op ≫ _ = _
+            change G.obj.map ((AffineEtale.Spec S).map (N.map f.unop).hom).op ≫ _ = _
             rw [GrothendieckTopology.Point.toPresheafFiber_w, hv] } }
   refine ⟨hc.desc d, ?_, ?_⟩
   · intro j w hw
@@ -132,7 +132,7 @@ theorem existsUnique_etaleModuleStalkSpecialization
     apply hc.hom_ext
     intro j
     change (pointSmallEtale s).toPresheafFiber
-      ((AffineEtale.Spec S).obj (N.obj j.unop).1) (N.obj j.unop).2 G.obj ≫ r = _
+      ((AffineEtale.Spec S).obj (N.obj j.unop).obj) (N.obj j.unop).val G.obj ≫ r = _
     rw [hr j.unop (v j.unop) rfl]
     exact (hc.fac d j).symm
 

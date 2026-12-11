@@ -101,14 +101,14 @@ theorem LocallyOfFinitePresentation.of_comp_of_flat_of_surjective_of_isAffine_of
     exact ⟨⟨W, hW⟩, w, hwW, rfl⟩
   choose W hW using hcov
   obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover (fun x : X ↦ u '' (W x : Set X'))
-    (fun x ↦ u.isOpenMap _ (W x).1.isOpen) (fun x _ ↦ Set.mem_iUnion.mpr ⟨x, hW x⟩)
-  let Y (i : s) : Scheme.{u} := (W i.1 : X'.Opens)
-  have (i : s) : IsAffine (Y i) := (W i.1).2
-  let g : ∐ Y ⟶ X := Sigma.desc fun i : s ↦ (W i.1 : X'.Opens).ι ≫ u
+    (fun x ↦ u.isOpenMap _ (W x).val.isOpen) (fun x _ ↦ Set.mem_iUnion.mpr ⟨x, hW x⟩)
+  let Y (i : s) : Scheme.{u} := (W i.val : X'.Opens)
+  have (i : s) : IsAffine (Y i) := (W i.val).property
+  let g : ∐ Y ⟶ X := Sigma.desc fun i : s ↦ (W i.val : X'.Opens).ι ≫ u
   have : Flat g := IsZariskiLocalAtSource.sigmaDesc fun _ ↦ inferInstance
   have : LocallyOfFinitePresentation g := IsZariskiLocalAtSource.sigmaDesc fun _ ↦ inferInstance
   have : LocallyOfFinitePresentation (g ≫ f) := by
-    have : g ≫ f = Sigma.desc fun i : s ↦ (W i.1 : X'.Opens).ι ≫ u ≫ f := by
+    have : g ≫ f = Sigma.desc fun i : s ↦ (W i.val : X'.Opens).ι ≫ u ≫ f := by
       ext i
       simp [g, Sigma.ι_comp_desc]
     rw [this]
@@ -200,15 +200,15 @@ finite type. -/
 lemma Scheme.Hom.fg_ideal_ker (f : X ⟶ Y) [IsClosedImmersion f]
     [LocallyOfFinitePresentation f] (U : Y.affineOpens) : (f.ker.ideal U).FG := by
   rw [Scheme.Hom.ker_apply]
-  have hU : IsAffineOpen (f ⁻¹ᵁ U.1) := U.2.preimage f
-  have hfp : (f.app U.1).hom.FinitePresentation := by
+  have hU : IsAffineOpen (f ⁻¹ᵁ U.val) := U.property.preimage f
+  have hfp : (f.app U.val).hom.FinitePresentation := by
     rw [f.app_eq_appLE]
-    exact f.finitePresentation_appLE U.2 hU le_rfl
-  let := (f.app U.1).hom.toAlgebra
-  have : Algebra.FinitePresentation Γ(Y, U.1) Γ(X, f ⁻¹ᵁ U.1) := hfp
-  have : Algebra.FinitePresentation Γ(Y, U.1) Γ(Y, U.1) := Algebra.FinitePresentation.self _
+    exact f.finitePresentation_appLE U.property hU le_rfl
+  let := (f.app U.val).hom.toAlgebra
+  have : Algebra.FinitePresentation Γ(Y, U.val) Γ(X, f ⁻¹ᵁ U.val) := hfp
+  have : Algebra.FinitePresentation Γ(Y, U.val) Γ(Y, U.val) := Algebra.FinitePresentation.self _
   exact Algebra.FinitePresentation.ker_fG_of_surjective
-    (Algebra.ofId Γ(Y, U.1) Γ(X, f ⁻¹ᵁ U.1)) (f.app_surjective U.1 U.2)
+    (Algebra.ofId Γ(Y, U.val) Γ(X, f ⁻¹ᵁ U.val)) (f.app_surjective U.val U.property)
 
 end IdealSheaf
 

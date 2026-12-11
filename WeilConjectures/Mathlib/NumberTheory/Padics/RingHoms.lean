@@ -131,15 +131,15 @@ noncomputable def continuousMonoidHomEquiv (G : Type*) [Group G] [TopologicalSpa
   toFun b := ⟨fun n ↦ (toZModPowContinuousMonoidHom n).comp b,
     fun n g ↦ castHom_toZModPow_succ n (b g).toAdd⟩
   invFun f :=
-    { toMonoidHom := monoidHomOfCompatible (fun n ↦ (f.1 n).toMonoidHom) f.2
+    { toMonoidHom := monoidHomOfCompatible (fun n ↦ (f.val n).toMonoidHom) f.property
       continuous_toFun := by
-        let φ := monoidHomOfCompatible (fun n ↦ (f.1 n).toMonoidHom) f.2
+        let φ := monoidHomOfCompatible (fun n ↦ (f.val n).toMonoidHom) f.property
         refine continuous_of_continuousAt_one φ ?_
         rw [ContinuousAt, map_one, Metric.tendsto_nhds]
         intro ε hε
         obtain ⟨n, hn⟩ := exists_pow_neg_lt p hε
-        have hU : IsOpen ((f.1 n : G → Multiplicative (ZMod (p ^ n))) ⁻¹' {1}) :=
-          (isOpen_discrete _).preimage (f.1 n).continuous
+        have hU : IsOpen ((f.val n : G → Multiplicative (ZMod (p ^ n))) ⁻¹' {1}) :=
+          (isOpen_discrete _).preimage (f.val n).continuous
         filter_upwards [hU.mem_nhds (by simp)] with g hg
         rw [Set.mem_preimage, Set.mem_singleton_iff] at hg
         have h0 : toZModPow n (φ g).toAdd = 0 := by
@@ -153,12 +153,12 @@ noncomputable def continuousMonoidHomEquiv (G : Type*) [Group G] [TopologicalSpa
     toZModPow_monoidHomOfCompatible (fun n ↦ ((toZModPowContinuousMonoidHom n).comp b).toMonoidHom)
       (fun n g ↦ castHom_toZModPow_succ n (b g).toAdd) n g
   right_inv f := Subtype.ext <| funext fun n ↦ ContinuousMonoidHom.ext fun g ↦
-    toZModPow_monoidHomOfCompatible (fun n ↦ (f.1 n).toMonoidHom) f.2 n g
+    toZModPow_monoidHomOfCompatible (fun n ↦ (f.val n).toMonoidHom) f.property n g
 
 @[simp]
 theorem continuousMonoidHomEquiv_apply_coe {G : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] (b : G →ₜ* Multiplicative ℤ_[p]) (n : ℕ) (g : G) :
-    ((continuousMonoidHomEquiv p G b).1 n g).toAdd = toZModPow n (b g).toAdd := by
+    ((continuousMonoidHomEquiv p G b).val n g).toAdd = toZModPow n (b g).toAdd := by
   simp only [continuousMonoidHomEquiv, Equiv.coe_fn_mk]
   rfl
 
@@ -168,8 +168,8 @@ precomposition by an automorphism, which is how the Frobenius acts on both sides
 theorem continuousMonoidHomEquiv_comp {G H : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [Group H] [TopologicalSpace H] [IsTopologicalGroup H]
     (b : G →ₜ* Multiplicative ℤ_[p]) (φ : H →ₜ* G) (n : ℕ) :
-    (continuousMonoidHomEquiv p H (b.comp φ)).1 n =
-      ((continuousMonoidHomEquiv p G b).1 n).comp φ := by
+    (continuousMonoidHomEquiv p H (b.comp φ)).val n =
+      ((continuousMonoidHomEquiv p G b).val n).comp φ := by
   simp only [continuousMonoidHomEquiv, Equiv.coe_fn_mk]
   rfl
 

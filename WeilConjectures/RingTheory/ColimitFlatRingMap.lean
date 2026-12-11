@@ -50,7 +50,7 @@ private theorem finitePresentation_lTensor
   algebraize [f.toRingHom, (Algebra.TensorProduct.lTensor (S := A) A f).toRingHom]
   let : Algebra B (TensorProduct R A B) := Algebra.TensorProduct.rightAlgebra
   let e : TensorProduct R A D ≃ₐ[TensorProduct R A B] TensorProduct B (TensorProduct R A B) D :=
-    .ofCommutes (Algebra.IsPushout.cancelBaseChangeAlg _ _ _ _ _).symm fun x ↦
+    .ofCommutes (Algebra.IsPushout.cancelBaseChangeAlg R A B _ D).symm.toRingEquiv fun x ↦
       congr($(Algebra.IsPushout.cancelBaseChange_symm_comp_lTensor R B D A) x)
   exact Algebra.FinitePresentation.equiv e.symm
 

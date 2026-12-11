@@ -51,7 +51,7 @@ namespace PadicAlgCl
 
 variable (ℓ : ℕ) [Fact ℓ.Prime]
 
-instance : CoeSort (FiniteIntermediateField ℓ) Type := ⟨fun E ↦ E.1⟩
+instance : CoeSort (FiniteIntermediateField ℓ) Type := ⟨fun E ↦ E.val⟩
 
 /-- The poset of finite subextensions, as a category, is filtered: it is directed and
 nonempty. -/
@@ -105,7 +105,7 @@ noncomputable def padicSubfieldToPadicAlgClRingPresheaf (E : FiniteIntermediateF
     ((((algebraMap E (PadicAlgCl ℓ)).compLeftContinuous S.unop continuous_subtypeVal).codRestrict
       (PadicAlgCl.finiteIntermediateFieldValued ℓ S.unop)
       (fun a ↦ (PadicAlgCl.mem_finiteIntermediateFieldValued_iff ℓ _ _).mpr
-        ⟨E.1, E.2, fun x ↦ (a x).2⟩)).comp ULift.ringEquiv.toRingHom))
+        ⟨E.val, E.property, fun x ↦ (a x).property⟩)).comp ULift.ringEquiv.toRingHom))
   naturality _ _ _ := rfl
 
 /-- The inclusion `E̲ ⟶ ℚ̲̄_ℓ` of condensed rings, for a finite subextension `E`. -/

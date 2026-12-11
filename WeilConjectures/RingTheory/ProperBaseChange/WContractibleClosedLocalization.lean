@@ -179,7 +179,7 @@ theorem wcontractible_closed_localization (R B : Type u) [CommRing R] [CommRing 
       constructor
       intro U hU
       exact IsCompactOpenCovered.of_finite_of_isSpectralMap
-        (fun j ↦ (E.f j).isSpectralMap) (fun x _ ↦ hc x) U.2 hU.isCompact
+        (fun j ↦ (E.f j).isSpectralMap) (fun x _ ↦ hc x) U.is_open' hU.isCompact
     exact ⟨Scheme.presieve₀_mem_qcPrecoverage_iff.mpr inferInstance,
       (Scheme.presieve₀_mem_precoverage_iff E).mpr ⟨hc, hw⟩⟩
   · intro hsplit D _ g hg hgw

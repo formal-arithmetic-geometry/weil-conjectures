@@ -146,9 +146,11 @@ private theorem exists_filteredSystem_finiteCoverLifting
       (congrArg Functor.toCatHom (h (sys n)).symm)
   let S : ℕ ⥤ Over (Cat.of Cᵒᵖ) := Functor.ofSequence transition
   let A := S ⋙ Over.forget (Cat.of Cᵒᵖ)
-  have (n : ℕ) : IsFiltered (A.obj n) :=
-    @isFiltered_of_directed_le_nonempty (sys n).I (sys n).order.toPreorder
-      (sys n).directed (sys n).nonempty
+  have (n : ℕ) : IsFiltered (A.obj n) := by
+    letI := (sys n).order.toPreorder
+    have := (sys n).directed
+    have := (sys n).nonempty
+    exact inferInstanceAs (IsFiltered (sys n).I)
   let U := overUnion S
   let P := U ⋙ F.obj
   let Q := fiberwiseColimit P

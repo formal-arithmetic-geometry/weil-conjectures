@@ -77,14 +77,14 @@ theorem tensor_homology_product_span {k : Type u} [Field k]
     (hA : ∃ m : ℤ, ∀ p : ℤ, p < m → IsZero (A.X p))
     (hB : ∃ m : ℤ, ∀ q : ℤ, q < m → IsZero (B.X q)) (n : ℤ) :
     Submodule.span k {x | ∃ (s : {pq : ℤ × ℤ // pq.1 + pq.2 = n})
-        (a : A.cycles s.1.1) (b : B.cycles s.1.2)
+        (a : A.cycles s.val.1) (b : B.cycles s.val.2)
         (z : (mapBifunctor A B (curriedTensor (ModuleCat.{u} k))
           (ComplexShape.up ℤ)).cycles n),
         (mapBifunctor A B (curriedTensor (ModuleCat.{u} k))
           (ComplexShape.up ℤ)).iCycles n z =
           ιMapBifunctor A B (curriedTensor (ModuleCat.{u} k)) (ComplexShape.up ℤ)
-            s.1.1 s.1.2 n s.2
-            ((A.iCycles s.1.1 a) ⊗ₜ[k] (B.iCycles s.1.2 b)) ∧
+            s.val.1 s.val.2 n s.property
+            ((A.iCycles s.val.1 a) ⊗ₜ[k] (B.iCycles s.val.2 b)) ∧
         x = (mapBifunctor A B (curriedTensor (ModuleCat.{u} k))
           (ComplexShape.up ℤ)).homologyπ n z} = ⊤ :=
 by
@@ -131,10 +131,10 @@ by
   have ht' : T.iCycles n ≫ t = cyclesMap e n := by
     rw [← cancel_mono (T.iCycles n), Category.assoc, ht, cyclesMap_i]
   let V := Submodule.span k {x | ∃ (s : {pq : ℤ × ℤ // pq.1 + pq.2 = n})
-      (a : A.cycles s.1.1) (b : B.cycles s.1.2) (z : T.cycles n),
+      (a : A.cycles s.val.1) (b : B.cycles s.val.2) (z : T.cycles n),
       T.iCycles n z = ιMapBifunctor A B (curriedTensor (ModuleCat.{u} k))
-        (.up ℤ) s.1.1 s.1.2 n s.2
-        ((A.iCycles s.1.1 a) ⊗ₜ[k] (B.iCycles s.1.2 b)) ∧ x = T.homologyπ n z}
+        (.up ℤ) s.val.1 s.val.2 n s.property
+        ((A.iCycles s.val.1 a) ⊗ₜ[k] (B.iCycles s.val.2 b)) ∧ x = T.homologyπ n z}
   let qV := ModuleCat.ofHom V.mkQ
   have hq : t ≫ T.homologyπ n ≫ qV = 0 := by
     apply mapBifunctor.hom_ext

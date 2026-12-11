@@ -299,17 +299,18 @@ theorem irreducibleSpace_of_connectedSpace_of_isAlgClosed (G : Over (Spec (.of K
     have : Nonempty V := ⟨⟨x₀, hxV⟩⟩
     obtain ⟨U, hU, hUne, hUuniq⟩ :=
       TopologicalSpace.NoetherianSpace.exists_isOpen_nonempty_forall_eq (α := V)
-    have hU' : IsOpen (((↑) : V → G.left) '' U) := V.2.isOpenMap_subtype_val U hU
+    have hU' : IsOpen (((↑) : V → G.left) '' U) := V.is_open'.isOpenMap_subtypeVal U hU
     obtain ⟨p, ⟨⟨p, hpV⟩, hpU, rfl⟩, hp⟩ :=
       nonempty_inter_closedPoints (hUne.image _) hU'.isLocallyClosed
     refine ⟨_, hp, fun Z₁ hZ₁ Z₂ hZ₂ h₁ h₂ ↦ ?_⟩
-    have hV' := V.2.isOpenEmbedding_subtypeVal
+    have hV' := V.is_open'.isOpenEmbedding_subtypeVal
     have key := hUuniq ⟨p, hpV⟩ hpU _ (preimage_mem_irreducibleComponents hZ₁ hV'
       ⟨p, h₁, ⟨p, hpV⟩, rfl⟩) _ (preimage_mem_irreducibleComponents hZ₂ hV'
       ⟨p, h₂, ⟨p, hpV⟩, rfl⟩) h₁ h₂
     have hcl (Z : Set G.left) (hZ : Z ∈ irreducibleComponents G.left) (hp : p ∈ Z) :
         Z = closure (Z ∩ V) := by
-      refine (subset_closure_inter_of_isPreirreducible_of_isOpen hZ.1.2 V.2 ⟨p, hp, hpV⟩).antisymm
+      refine (subset_closure_inter_of_isPreirreducible_of_isOpen hZ.1.2 V.is_open' ⟨p, hp,
+          hpV⟩).antisymm
         (closure_minimal Set.inter_subset_left (isClosed_of_mem_irreducibleComponents Z hZ))
     have hZV : Z₁ ∩ V = Z₂ ∩ V := Set.ext fun y ↦
       ⟨fun ⟨hy, hyV⟩ ↦ ⟨(Set.ext_iff.1 key ⟨y, hyV⟩).1 hy, hyV⟩,
@@ -339,7 +340,7 @@ theorem irreducibleSpace_of_connectedSpace_of_isAlgClosed (G : Over (Spec (.of K
     G.left.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
   have := IsLocallyNoetherian.component_noetherian ⟨V, hV⟩
   have hVN : TopologicalSpace.NoetherianSpace V := noetherianSpace_of_isAffineOpen V hV
-  have hV' := V.2.isOpenEmbedding_subtypeVal
+  have hV' := V.is_open'.isOpenEmbedding_subtypeVal
   obtain ⟨U, hU, hxU, hUirr⟩ :=
     @TopologicalSpace.NoetherianSpace.exists_isOpen_isPreirreducible V _ hVN (⟨x, hxV⟩ : V)
       fun W₁ hW₁ W₂ hW₂ hx₁ hx₂ ↦ by
@@ -354,7 +355,7 @@ theorem irreducibleSpace_of_connectedSpace_of_isAlgClosed (G : Over (Spec (.of K
         obtain ⟨Z₁, hZ₁, hxZ₁, rfl⟩ := hW W₁ hW₁ hx₁
         obtain ⟨Z₂, hZ₂, hxZ₂, rfl⟩ := hW W₂ hW₂ hx₂
         rw [hC x Z₁ hZ₁ Z₂ hZ₂ hxZ₁ hxZ₂]
-  exact ⟨((↑) : V → G.left) '' U, V.2.isOpenMap_subtype_val U hU, ⟨_, hxU, rfl⟩,
+  exact ⟨((↑) : V → G.left) '' U, V.is_open'.isOpenMap_subtypeVal U hU, ⟨_, hxU, rfl⟩,
     hUirr.image _ continuous_subtypeVal.continuousOn⟩
 
 end AlgClosed
@@ -633,13 +634,13 @@ theorem exists_isOpen_inter_closure_subset_of_subtype {X : Type*} [TopologicalSp
     (hne : (u ∩ closure (Subtype.val ⁻¹' s)).Nonempty)
     (hsub : u ∩ closure (Subtype.val ⁻¹' s) ⊆ Subtype.val ⁻¹' s) :
     ∃ u : Set X, IsOpen u ∧ (u ∩ closure s).Nonempty ∧ u ∩ closure s ⊆ s := by
-  refine ⟨Subtype.val '' u, hV.isOpenMap_subtype_val u hu, ?_, ?_⟩
+  refine ⟨Subtype.val '' u, hV.isOpenMap_subtypeVal u hu, ?_, ?_⟩
   · obtain ⟨p, hpu, hp⟩ := hne
     exact ⟨p, ⟨p, hpu, rfl⟩, continuous_subtypeVal.closure_preimage_subset s hp⟩
   · rintro _ ⟨⟨p, hpu, rfl⟩, hp⟩
     refine hsub ⟨hpu, closure_subtype.mpr ?_⟩
     rw [Subtype.image_preimage_coe]
-    exact hV.inter_closure ⟨p.2, hp⟩
+    exact hV.inter_closure ⟨p.property, hp⟩
 
 /-- A consequence of **Chevalley's theorem**: the image of a quasi-compact morphism locally of
 finite type from a nonempty scheme to a locally noetherian scheme contains a nonempty open subset
@@ -658,9 +659,9 @@ theorem Scheme.Hom.exists_isOpen_inter_closure_range_subset {X Y : Scheme.{u}} (
     ext y
     refine ⟨?_, ?_⟩
     · rintro ⟨z, rfl⟩
-      exact ⟨z.1, (morphismRestrict_base_coe f V z).symm⟩
+      exact ⟨z.val, (morphismRestrict_base_coe f V z).symm⟩
     · rintro ⟨z, hz⟩
-      refine ⟨⟨z, show f z ∈ V from hz ▸ y.2⟩, Subtype.ext ?_⟩
+      refine ⟨⟨z, show f z ∈ V from hz ▸ y.property⟩, Subtype.ext ?_⟩
       rw [morphismRestrict_base_coe, hz]
   have hc : Topology.IsConstructible (Set.range (f ∣_ V)) := by
     rw [← Set.image_univ]
@@ -668,7 +669,7 @@ theorem Scheme.Hom.exists_isOpen_inter_closure_range_subset {X Y : Scheme.{u}} (
   obtain ⟨u, hu, hne, hsub⟩ := exists_isOpen_inter_closure_subset_of_isConstructible hc
     (Set.range_nonempty_iff_nonempty.mpr ⟨⟨x, hxV⟩⟩)
   rw [hr] at hne hsub
-  exact exists_isOpen_inter_closure_subset_of_subtype V.2 hu hne hsub
+  exact exists_isOpen_inter_closure_subset_of_subtype V.is_open' hu hne hsub
 
 /-- The image of a homomorphism from a group scheme of finite type to a group scheme locally of
 finite type over an algebraically closed field `K` is closed. -/
@@ -689,7 +690,7 @@ theorem isClosed_range_of_isMonHom_of_isAlgClosed {K : Type u} [Field K] [IsAlgC
   let pt : Spec (.of K) := IsLocalRing.closedPoint K
   -- rational points of `H` are its closed points
   have hcl (s : 𝟙_ (Over (Spec (.of K))) ⟶ H) : IsClosed {s.left pt} :=
-    (pointEquivClosedPoint H.hom ⟨s.left, Over.w s⟩).2
+    (pointEquivClosedPoint H.hom ⟨s.left, Over.w s⟩).property
   have hext {s t : 𝟙_ (Over (Spec (.of K))) ⟶ H} (h : s.left pt = t.left pt) : s = t :=
     Over.OverMorphism.ext (ext_of_apply_closedPoint_eq H.hom (Over.w s) (Over.w t) h)
   have hsec (y : H.left) (hy : IsClosed {y}) : (GrpObj.sectionOfIsClosed H y hy).left pt = y :=

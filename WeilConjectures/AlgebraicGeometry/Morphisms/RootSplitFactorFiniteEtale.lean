@@ -51,8 +51,8 @@ theorem root_split_factor_finite_etale
   have hrange : Set.range (V.ι ≫ q) ⊆ Set.range U.ι := by
     rintro _ ⟨v, rfl⟩
     rw [U.range_ι]
-    change g ∉ (PrimeSpectrum.comap (algebraMap R A) v.1).asIdeal
-    exact v.2
+    change g ∉ (PrimeSpectrum.comap (algebraMap R A) v.val).asIdeal
+    exact v.property
   let w : V.toScheme ⟶ U.toScheme := IsOpenImmersion.lift U.ι (V.ι ≫ q) hrange
   have hw : w ≫ U.ι = V.ι ≫ q := IsOpenImmersion.lift_fac _ _ _
   have : Etale (V.ι ≫ q) := root_split_away_cover_etale R g n hn
@@ -61,10 +61,10 @@ theorem root_split_factor_finite_etale
   have : Surjective w := by
     constructor
     intro y
-    obtain ⟨v, hv⟩ := root_split_away_cover_point R g n hn.1 y.1 y.2
+    obtain ⟨v, hv⟩ := root_split_away_cover_point R g n hn.1 y.val y.property
     refine ⟨v, ?_⟩
     apply (show Function.Injective U.ι from Subtype.val_injective)
-    change (w ≫ U.ι) v = y.1
+    change (w ≫ U.ι) v = y.val
     rw [hw]
     exact hv
   have : IsAffine U.toScheme := IsAffineOpen.Spec_basicOpen g

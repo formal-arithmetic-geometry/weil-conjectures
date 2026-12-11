@@ -37,7 +37,7 @@ variable {C : Type u₁} [Category.{v₁} C] {J : GrothendieckTopology C}
 private theorem finiteType_of_data {M : SheafOfModules.{u} R}
     (q : M.LocalGeneratorsData) [hq : q.IsFiniteType] : M.IsFiniteType := by
   have : q.shrink.IsFiniteType :=
-    ⟨fun i ↦ hq.isFiniteType i.2.choose⟩
+    ⟨fun i ↦ hq.isFiniteType i.property.choose⟩
   exact ⟨q.shrink, this⟩
 
 private theorem finiteType_of_iso {M N : SheafOfModules.{u} R} (e : M ≅ N)
@@ -134,7 +134,7 @@ private theorem finiteType_of_cover (M : SheafOfModules.{u} R) {I : Type v}
       generators i := by
         let e := pushforwardPushforwardEquivalence (Over.iteratedSliceEquiv ((D i.1).X i.2))
           (S := (R.over _).over _) (R := R.over _) (𝟙 _) (𝟙 _)
-          (by ext : 2; exact R.1.map_id _) (by ext : 2; exact R.1.map_id _)
+          (by ext : 2; exact R.obj.map_id _) (by ext : 2; exact R.obj.map_id _)
         exact (((D i.1).generators i.2).map e.inverse (.refl _)).ofEpi
           (e.fullyFaithfulFunctor.preimageIso
             (by exact e.counitIso.app ((M.over (X i.1)).over ((D i.1).X i.2)))).hom }

@@ -51,7 +51,7 @@ theorem popescu_special_chart_substitution (R : Type a) (Cbar : Type c)
       (Ideal.span ({algebraMap R Cbar π} : Set Cbar)) (d.ε (d.reduced (d.a k))))
     ∃ g : D₀ →ₐ[C₀] MvPolynomial (d.E k) A,
       ∀ j : d.E k, g (Ideal.Quotient.mk _
-        (ULift.up (Ideal.Quotient.mk d.definingIdeal (MvPolynomial.X (.inr j.1))))) =
+        (ULift.up (Ideal.Quotient.mk d.definingIdeal (MvPolynomial.X (.inr j.val))))) =
           MvPolynomial.X j := by
   classical
   let C₀ := Cbar ⧸ Ideal.span ({algebraMap R Cbar π} : Set Cbar)
@@ -106,7 +106,7 @@ theorem popescu_special_chart_substitution (R : Type a) (Cbar : Type c)
       rw [Fintype.sum_eq_single ⟨l, hl⟩]
       · simp
       · intro j hj
-        have hne : l ≠ j.1 := by
+        have hne : l ≠ j.val := by
           intro heq
           apply hj
           exact Subtype.ext heq.symm
@@ -244,7 +244,7 @@ theorem popescu_special_chart_substitution (R : Type a) (Cbar : Type c)
   refine ⟨{ g with commutes' := hcompat }, ?_⟩
   intro j
   change g (Ideal.Quotient.mk J
-    (ULift.up (Ideal.Quotient.mk d.definingIdeal (MvPolynomial.X (.inr j.1))))) = _
+    (ULift.up (Ideal.Quotient.mk d.definingIdeal (MvPolynomial.X (.inr j.val))))) = _
   rw [hgen, hevX, hz]
 
 end Algebra

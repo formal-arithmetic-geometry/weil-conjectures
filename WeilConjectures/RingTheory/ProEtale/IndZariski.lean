@@ -473,7 +473,7 @@ instance : Preorder (AwayIndex M) where
   le_trans _ _ _ h₁ h₂ := h₁.trans h₂
 
 instance : IsDirected (AwayIndex M) (· ≤ ·) :=
-  ⟨fun m m' ↦ ⟨⟨m.val * m'.val, M.mul_mem m.2 m'.2⟩,
+  ⟨fun m m' ↦ ⟨⟨m.val * m'.val, M.mul_mem m.property m'.property⟩,
     ⟨m'.val, rfl⟩, ⟨m.val, mul_comm _ _⟩⟩⟩
 
 instance : Nonempty (AwayIndex M) := ⟨⟨1, M.one_mem⟩⟩
@@ -544,12 +544,12 @@ noncomputable def awayColimitPresentation (R : Type u) [CommRing R] (M : Submono
   isColimit :=
     { desc c := CommAlgCat.ofHom <| IsLocalization.liftAlgHom (M := M)
         (f := Algebra.ofId R c.pt) fun y ↦ by
-          have key : (c.ι.app ⟨y.val, y.2⟩).hom
+          have key : (c.ι.app ⟨y.val, y.property⟩).hom
               (algebraMap R (Localization.Away y.val) y.val) = algebraMap R c.pt y.val :=
-            (c.ι.app ⟨y.val, y.2⟩).hom.commutes y.val
+            (c.ι.app ⟨y.val, y.property⟩).hom.commutes y.val
           rw [Algebra.ofId_apply, ← key]
           exact (IsLocalization.Away.algebraMap_isUnit (S := Localization.Away y.val) y.val).map
-            (c.ι.app ⟨y.val, y.2⟩).hom
+            (c.ι.app ⟨y.val, y.property⟩).hom
       fac c m := by
         refine CommAlgCat.hom_ext ?_
         have : Subsingleton (((awayDiag R M).obj m : Type u) →ₐ[R] (c.pt : Type u)) :=
@@ -713,7 +713,7 @@ lemma away_hom_ext {B X : CommRingCat.{u}} {b : B}
 
 lemma mem_powers_map {B C : CommRingCat.{u}} (φ : B ⟶ C) (b : B) (c : C)
     (h : φ.hom b = c) (y : Submonoid.powers b) : φ.hom y ∈ Submonoid.powers c := by
-  obtain ⟨n, hn⟩ := y.2
+  obtain ⟨n, hn⟩ := y.property
   have hn' : b ^ n = (y : B) := hn
   exact ⟨n, show c ^ n = φ.hom y by rw [← h, ← map_pow, hn']⟩
 
@@ -1107,7 +1107,7 @@ theorem isLocalizationAway_of_witnesses
       z * algebraMap B L x.2 = algebraMap B L x.1 := by
     intro z
     obtain ⟨w, dy, hz⟩ := IsLocalization.exists_mk'_eq (Submonoid.powers ĝ) z
-    obtain ⟨N, hN⟩ := dy.2
+    obtain ⟨N, hN⟩ := dy.property
     have hN' : ĝ ^ N = (dy : W) := hN
     have hzg : z * algebraMap W L ĝ ^ N = algebraMap W L w := by
       rw [← hz, ← map_pow, hN']
@@ -1467,7 +1467,7 @@ lemma exists_e2c (hs : IsColimit (Cocone.mk S s)) {j₀ : J}
   -- the image of `a` in the localization is a fraction over `S`
   obtain ⟨⟨dS, dsel⟩, hsurj⟩ := IsLocalization.surj (M := Submonoid.powers sS)
     (S := Localization.Away gA) (algebraMap A (Localization.Away gA) (v₀.hom a))
-  obtain ⟨n, hn⟩ := dsel.2
+  obtain ⟨n, hn⟩ := dsel.property
   have hn' : sS ^ n = (dsel : S) := hn
   -- translate into an equation in `A`
   have hA : algebraMap A (Localization.Away gA) (v₀.hom a * g.hom (sS ^ n)) =
@@ -1484,7 +1484,7 @@ lemma exists_e2c (hs : IsColimit (Cocone.mk S s)) {j₀ : J}
     rw [h1, h2, ← hsurj]
   obtain ⟨c, hc⟩ := (IsLocalization.eq_iff_exists (Submonoid.powers gA)
     (Localization.Away gA)).mp hA
-  obtain ⟨M, hM⟩ := c.2
+  obtain ⟨M, hM⟩ := c.property
   have hM' : gA ^ M = (c : A) := hM
   rw [← hM'] at hc
   -- find a stage representative for `dS`
@@ -1584,7 +1584,7 @@ lemma exists_u1c (hs : IsColimit (Cocone.mk S s)) {j₀ : J}
     rwa [IsScalarTower.algebraMap_apply S A (Localization.Away gA)] at h
   obtain ⟨z, hz⟩ := hsunit.exists_right_inv
   obtain ⟨yA, dy, hyz⟩ := IsLocalization.exists_mk'_eq (Submonoid.powers gA) z
-  obtain ⟨N, hN⟩ := dy.2
+  obtain ⟨N, hN⟩ := dy.property
   have hN' : gA ^ N = (dy : A) := hN
   have hkey : algebraMap A (Localization.Away gA) (g.hom sS * yA) =
       algebraMap A (Localization.Away gA) (gA ^ N) := by
@@ -1604,7 +1604,7 @@ lemma exists_u1c (hs : IsColimit (Cocone.mk S s)) {j₀ : J}
       _ = algebraMap A (Localization.Away gA) (gA ^ N) := by rw [hz, one_mul]
   obtain ⟨c, hc⟩ := (IsLocalization.eq_iff_exists (Submonoid.powers gA)
     (Localization.Away gA)).mp hkey
-  obtain ⟨M, hM⟩ := c.2
+  obtain ⟨M, hM⟩ := c.property
   have hM' : gA ^ M = (c : A) := hM
   rw [← hM'] at hc
   -- find a stage representative for `yA`
@@ -1664,7 +1664,7 @@ lemma exists_e3c (hs : IsColimit (Cocone.mk S s)) {j₀ : J}
   obtain ⟨⟨dS, dsel⟩, hsurj⟩ := IsLocalization.surj (M := Submonoid.powers sS)
     (S := Localization.Away gA)
     (IsLocalization.mk' (Localization.Away gA) (1 : A) ⟨gA, Submonoid.mem_powers gA⟩)
-  obtain ⟨n, hn⟩ := dsel.2
+  obtain ⟨n, hn⟩ := dsel.property
   have hn' : sS ^ n = (dsel : S) := hn
   have hA : algebraMap A (Localization.Away gA) (g.hom (sS ^ n)) =
       algebraMap A (Localization.Away gA) (g.hom dS * gA) := by
@@ -1697,7 +1697,7 @@ lemma exists_e3c (hs : IsColimit (Cocone.mk S s)) {j₀ : J}
       _ = algebraMap A (Localization.Away gA) (g.hom dS * gA) := by rw [h2, map_mul]
   obtain ⟨c, hc⟩ := (IsLocalization.eq_iff_exists (Submonoid.powers gA)
     (Localization.Away gA)).mp hA
-  obtain ⟨M, hM⟩ := c.2
+  obtain ⟨M, hM⟩ := c.property
   have hM' : gA ^ M = (c : A) := hM
   rw [← hM'] at hc
   -- find a stage representative for `dS`
@@ -2206,7 +2206,7 @@ lemma exists_isPushout_isLocalIso (hs : IsColimit (Cocone.mk S s)) {g : S ⟶ A}
       IsPushout (s.app j₁) f₁ g v₁ ∧ f₁.hom.IsLocalIso := by
   classical
   -- generators of `A₀`
-  have hfpres : f₀.hom.FinitePresentation := hf₀.2
+  have hfpres : f₀.hom.FinitePresentation := hf₀.finitePresentation
   have hftype : (letI := f₀.hom.toAlgebra; Algebra.FiniteType (D.obj j₀) A₀) := by
     let := f₀.hom.toAlgebra
     have : Algebra.FinitePresentation (D.obj j₀) A₀ := hfpres
@@ -2255,7 +2255,7 @@ lemma exists_isPushout_isLocalIso (hs : IsColimit (Cocone.mk S s)) {g : S ⟶ A}
     fun i ↦ (pushCocone_w_apply hs hpo tc (ĝr i)).trans (hĝrimg i)
   obtain ⟨kf, tf, hPf⟩ := exists_pieceAt_family hs hpo hfp gens n
     (fun i ↦ ((pushSystem j₀ f₀).map tc).hom (ĝr i)) (fun i ↦ (gf i : A)) himgc
-    (fun i ↦ (gf i).2)
+    (fun i ↦ (gf i).property)
   -- the final stage and its elements
   set ĝf : Fin n → (pushSystem j₀ f₀).obj kf := fun i ↦
     ((pushSystem j₀ f₀).map tf).hom (((pushSystem j₀ f₀).map tc).hom (ĝr i)) with hĝf
@@ -2404,7 +2404,8 @@ lemma isStableUnderBaseChange : RingHom.IsStableUnderBaseChange RingHom.IndZaris
   rw [iff_ind_isLocalIso] at hRS ⊢
   rw [← CommRingCat.isPushout_iff_isPushout] at hpush
   exact (inferInstance : (MorphismProperty.ind
-    (RingHom.toMorphismProperty RingHom.IsLocalIso)).IsStableUnderCobaseChange).1 hpush.flip hRS
+    (RingHom.toMorphismProperty RingHom.IsLocalIso)).IsStableUnderCobaseChange).of_isPushout
+        hpush.flip hRS
 
 end RingHom.IndZariski
 

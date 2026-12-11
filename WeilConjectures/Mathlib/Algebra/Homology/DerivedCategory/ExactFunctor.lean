@@ -704,19 +704,19 @@ instance : NatTrans.CommShift F.mapDerivedCategoryPlusFactorsh.hom ℤ := by
       Category.comp_id]
   have h₁ : NatTrans.CommShift (Functor.whiskerLeft DerivedCategory.Plus.Qh
       (DerivedCategory.TStructure.t.plus.liftCompιIso (DerivedCategory.TStructure.t.plus.ι ⋙
-        F.mapDerivedCategory) (fun X ↦ (F.mapDerivedCategoryPlus.obj X).2)).hom) ℤ :=
+        F.mapDerivedCategory) (fun X ↦ (F.mapDerivedCategoryPlus.obj X).property)).hom) ℤ :=
     inferInstance
   have h₂ : NatTrans.CommShift (Functor.whiskerRight
       (DerivedCategory.TStructure.t.plus.liftCompιIso
         (HomotopyCategory.Plus.ι C ⋙ DerivedCategory.Qh)
-        (fun X ↦ (DerivedCategory.Plus.Qh.obj X).2)).hom F.mapDerivedCategory) ℤ :=
+        (fun X ↦ (DerivedCategory.Plus.Qh.obj X).property)).hom F.mapDerivedCategory) ℤ :=
     inferInstance
   have h₃ : NatTrans.CommShift (Functor.whiskerLeft (HomotopyCategory.Plus.ι C)
       F.mapDerivedCategoryFactorsh.hom) ℤ := inferInstance
   have h₄ : NatTrans.CommShift (Functor.whiskerLeft F.mapHomotopyCategoryPlus
       (DerivedCategory.TStructure.t.plus.liftCompιIso
         ((HomotopyCategory.plus D).ι ⋙ DerivedCategory.Qh)
-        (fun X ↦ (DerivedCategory.Plus.Qh.obj X).2)).inv) ℤ :=
+        (fun X ↦ (DerivedCategory.Plus.Qh.obj X).property)).inv) ℤ :=
     inferInstance
   have : NatTrans.CommShift (Functor.whiskerRight F.mapDerivedCategoryPlusFactorsh.hom
       DerivedCategory.Plus.ι) ℤ := by
@@ -915,7 +915,7 @@ lemma ι_map_mapDerivedCategoryPlus_commShiftIso_hom_app (n : ℤ) (X : DerivedC
   have hc := NatTrans.shift_app_comm
     (DerivedCategory.TStructure.t.plus.liftCompιIso
       (DerivedCategory.Plus.ι ⋙ F.mapDerivedCategory) (fun Y ↦
-        (F.mapDerivedCategoryPlus.obj Y).2)).hom n X
+        (F.mapDerivedCategoryPlus.obj Y).property)).hom n X
   simp only [Functor.comp_obj, Functor.commShiftIso_comp_hom_app] at hc
   simp only [ObjectProperty.liftCompιIso, Iso.refl_hom, NatTrans.id_app] at hc
   erw [Functor.map_id, Category.comp_id, Category.id_comp] at hc
@@ -982,7 +982,7 @@ lemma mapDerivedCategoryPlusHomologyFunctorIso_hom_app_shiftIso (n a a' : ℤ) (
   have hc := NatTrans.shift_app_comm
     (DerivedCategory.TStructure.t.plus.liftCompιIso
       (DerivedCategory.Plus.ι ⋙ F.mapDerivedCategory) (fun Y ↦
-        (F.mapDerivedCategoryPlus.obj Y).2)).hom n X
+        (F.mapDerivedCategoryPlus.obj Y).property)).hom n X
   simp only [Functor.comp_obj, Functor.commShiftIso_comp_hom_app] at hc
   have hc' : DerivedCategory.Plus.ι.map ((F.mapDerivedCategoryPlus.commShiftIso n).hom.app X) ≫
       (DerivedCategory.Plus.ι.commShiftIso n).hom.app (F.mapDerivedCategoryPlus.obj X) =

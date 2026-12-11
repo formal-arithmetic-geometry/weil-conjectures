@@ -337,11 +337,11 @@ private theorem roosShift_inl (N : CochainComplex (ℕᵒᵖ ⥤ A) ℤ) (r q : 
 @[reassoc]
 private theorem roosShift_inr (N : CochainComplex (ℕᵒᵖ ⥤ A) ℤ)
     (r p q : ℤ) (h : p + 1 = q) :
-    (mappingCocone.inr (roosU (N⟦r⟧))).1.v p q h ≫
+    (mappingCocone.inr (roosU (N⟦r⟧))).val.v p q h ≫
         (roosShiftMap N r).f q =
       r.negOnePow •
         (productShiftComponent N r p ≫
-          (mappingCocone.inr (roosU N)).1.v (p + r) (q + r) (by omega) ≫
+          (mappingCocone.inr (roosU N)).val.v (p + r) (q + r) (by omega) ≫
           (shiftFunctorObjXIso (roosF.obj N) r q (q + r) rfl).inv) := by
   rw [roosShift_hom, productShiftComponent_eq]
   exact SignedCoconeShift.coconeFunctorShiftIso_inr
@@ -408,15 +408,15 @@ private theorem roos_ext_at {N : CochainComplex (ℕᵒᵖ ⥤ A) ℤ}
   have hid := mappingCocone.id_X (roosU N) q p (by omega)
   change v N q ≫ (mappingCocone.inl (roosU N)).v q q (add_zero q) +
     ucoord N q p hp ≫
-      (mappingCocone.inr (roosU N)).1.v p q (by omega) = 𝟙 _ at hid
+      (mappingCocone.inr (roosU N)).val.v p q (by omega) = 𝟙 _ at hid
   calc
     f = f ≫ 𝟙 _ := (Category.comp_id _).symm
     _ = f ≫ ((v N q) ≫ (mappingCocone.inl (roosU N)).v q q (add_zero q) +
         ucoord N q p hp ≫
-          (mappingCocone.inr (roosU N)).1.v p q (by omega)) := by rw [hid]
+          (mappingCocone.inr (roosU N)).val.v p q (by omega)) := by rw [hid]
     _ = g ≫ ((v N q) ≫ (mappingCocone.inl (roosU N)).v q q (add_zero q) +
         ucoord N q p hp ≫
-          (mappingCocone.inr (roosU N)).1.v p q (by omega)) := by
+          (mappingCocone.inr (roosU N)).val.v p q (by omega)) := by
       simp only [Preadditive.comp_add, ← Category.assoc, hv, hu]
     _ = g := by rw [hid, Category.comp_id]
 

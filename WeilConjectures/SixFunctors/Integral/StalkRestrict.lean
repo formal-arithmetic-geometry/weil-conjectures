@@ -150,7 +150,7 @@ lemma exists_finset_liftOfRingHom_eq (α : Ω) (ζ : P.Ring) :
     have := congrArg (fun φ ↦ φ ζ) hid
     simp only [AlgHom.comp_apply, AlgHom.id_apply] at this
     rw [← this]
-    exact (P.lift _ hT ζ).2
+    exact (P.lift _ hT ζ).property
   exact hζ
 
 /-- The standard étale pair `(X, 1)`, whose algebra is `B` itself. -/
@@ -175,11 +175,11 @@ variable {X Y : Scheme.{u}} (f : X ⟶ Y) [IsIntegralHom f]
 /-- Every geometric point `y` of `Y` has a pointed étale neighbourhood `(U, u)` with `U` affine
 (an affine open of `Y` containing the image of `y`). -/
 lemma Scheme.Hom.Nbhd.exists_isAffine {Ω : Type u} [Field Ω] [IsSepClosed Ω]
-    (y : Spec (.of Ω) ⟶ Y) : ∃ c : Nbhd y, IsAffine c.1.left := by
+    (y : Spec (.of Ω) ⟶ Y) : ∃ c : Nbhd y, IsAffine c.obj.left := by
   let c₁ : Nbhd y :=
     Functor.elementsMk _ (Scheme.Etale.mk (𝟙 Y)) (CategoryTheory.Over.homMk y (by simp))
-  obtain ⟨U₁, hU₁, hu, -⟩ := exists_isAffineOpen_mem_and_subset (X := c₁.1.left)
-    (x := c₁.2.left (default : Spec (.of Ω))) (U := ⊤) trivial
+  obtain ⟨U₁, hU₁, hu, -⟩ := exists_isAffineOpen_mem_and_subset (X := c₁.obj.left)
+    (x := c₁.val.left (default : Spec (.of Ω))) (U := ⊤) trivial
   exact ⟨c₁.restrict U₁ hu, hU₁⟩
 
 variable {f} in
@@ -191,20 +191,20 @@ over `U ×_Y X` whose germ at `(u, t)` is the germ of `z` at `v`. -/
 lemma Scheme.Hom.Nbhd.exists_section_toPresheafFiber_eq {Ω : Type u} [Field Ω] [IsAlgClosed Ω]
     {y : Spec (.of Ω) ⟶ Y} (t : f.GeometricFiber y) (Λ : Type (u + 1)) [CommRing Λ]
     (G : Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)) {V : X.Etale}
-    (v : (pointSmallEtale t.1).fiber.obj V) (z : ToType (G.obj.obj (op V))) :
-    ∃ (c : Nbhd y) (σ : ToType (G.obj.obj (op (f.Etale.obj c.1)))),
-      (pointSmallEtale t.1).toPresheafFiber _ ((Etale.baseChangeNbhd f y t).obj c).2 G.obj σ =
-        (pointSmallEtale t.1).toPresheafFiber V v G.obj z := by
+    (v : (pointSmallEtale t.val).fiber.obj V) (z : ToType (G.obj.obj (op V))) :
+    ∃ (c : Nbhd y) (σ : ToType (G.obj.obj (op (f.Etale.obj c.obj)))),
+      (pointSmallEtale t.val).toPresheafFiber _ ((Etale.baseChangeNbhd f y t).obj c).val G.obj σ =
+        (pointSmallEtale t.val).toPresheafFiber V v G.obj z := by
   classical
   obtain ⟨c₀, hc₀⟩ := Nbhd.exists_isAffine y
-  have : IsAffine ((𝟭 Scheme).obj c₀.1.left) := hc₀
-  have : IsAffine (pullback c₀.1.hom f) := isAffine_of_isAffineHom (pullback.fst c₀.1.hom f)
-  set Z := pullback c₀.1.hom f
+  have : IsAffine ((𝟭 Scheme).obj c₀.obj.left) := hc₀
+  have : IsAffine (pullback c₀.obj.hom f) := isAffine_of_isAffineHom (pullback.fst c₀.obj.hom f)
+  set Z := pullback c₀.obj.hom f
   let B := Γ(Z, ⊤)
   -- the étale `Z`-scheme `V ×_X Z` and its point `(v, (u₀, t))`
-  let V' := pullback V.hom (pullback.snd c₀.1.hom f)
-  let q : V' ⟶ Spec B := pullback.snd V.hom (pullback.snd c₀.1.hom f) ≫ Z.isoSpec.hom
-  have hv : v.left ≫ V.hom = t.1 := CategoryTheory.Over.w v
+  let V' := pullback V.hom (pullback.snd c₀.obj.hom f)
+  let q : V' ⟶ Spec B := pullback.snd V.hom (pullback.snd c₀.obj.hom f) ≫ Z.isoSpec.hom
+  have hv : v.left ≫ V.hom = t.val := CategoryTheory.Over.w v
   let w' : Spec (.of Ω) ⟶ V' := pullback.lift v.left (basePt f c₀ t) (by
     rw [hv, basePt_snd])
   -- a standard étale neighbourhood of it, and the lift of `w'` to it
@@ -237,8 +237,8 @@ lemma Scheme.Hom.Nbhd.exists_section_toPresheafFiber_eq {Ω : Type u} [Field Ω]
   let m (s : f.GeometricFiber y) : Bool := decide (∀ b ∈ S₀, tB s b = tB t b)
   have hmt : m t = true := by simp [m]
   have hmα (s : {s // m s = true}) :
-      P.f.eval₂ (tB s.1) α₀ = 0 ∧ IsUnit (P.g.eval₂ (tB s.1) α₀) := by
-    have h := of_decide_eq_true s.2
+      P.f.eval₂ (tB s.val) α₀ = 0 ∧ IsUnit (P.g.eval₂ (tB s.val) α₀) := by
+    have h := of_decide_eq_true s.property
     rw [StandardEtalePair.eval₂_eq_eval₂_of_coeffs (φ₂ := tB t)
         (fun b hb ↦ h b (Finset.mem_union_left _ hb)),
       StandardEtalePair.eval₂_eq_eval₂_of_coeffs (p := P.g) (φ₂ := tB t)
@@ -246,10 +246,10 @@ lemma Scheme.Hom.Nbhd.exists_section_toPresheafFiber_eq {Ω : Type u} [Field Ω]
     exact hα₀
   let χ : ∀ j, {s // m s = j} → ((Pj j).Ring →+* Ω) := fun j ↦
     Bool.rec (motive := fun j ↦ {s // m s = j} → ((Pj j).Ring →+* Ω))
-      (fun s ↦ (StandardEtalePair.trivialPair B).liftOfRingHom (tB s.1) 0
+      (fun s ↦ (StandardEtalePair.trivialPair B).liftOfRingHom (tB s.val) 0
         (StandardEtalePair.trivialPair_eval₂ _))
-      (fun s ↦ P.liftOfRingHom (tB s.1) α₀ (hmα s)) j
-  have hχ : ∀ j s, (χ j s).comp (algebraMap _ _) = (basePt f c₀ s.1).appTopPoint := by
+      (fun s ↦ P.liftOfRingHom (tB s.val) α₀ (hmα s)) j
+  have hχ : ∀ j s, (χ j s).comp (algebraMap _ _) = (basePt f c₀ s.val).appTopPoint := by
     intro j s
     cases j
     · exact StandardEtalePair.liftOfRingHom_comp_algebraMap _ _ _ _
@@ -260,7 +260,7 @@ lemma Scheme.Hom.Nbhd.exists_section_toPresheafFiber_eq {Ω : Type u} [Field Ω]
     simp only [m]
     exact decide_eq_decide.mpr (forall₂_congr fun b hb ↦ by rw [show tB s₁ b = tB s₂ b from h b hb])
   have hχS : ∀ j (ζ : (Pj j).Ring), ∃ S : Finset B, ∀ s₁ s₂ : {s // m s = j}, (∀ b ∈ S,
-      (basePt f c₀ s₁.1).appTopPoint b = (basePt f c₀ s₂.1).appTopPoint b) →
+      (basePt f c₀ s₁.val).appTopPoint b = (basePt f c₀ s₂.val).appTopPoint b) →
       χ j s₁ ζ = χ j s₂ ζ := by
     intro j
     cases j
@@ -275,17 +275,17 @@ lemma Scheme.Hom.Nbhd.exists_section_toPresheafFiber_eq {Ω : Type u} [Field Ω]
     Nbhd.exists_pointed_disjoint_cover f c₀ Pj m (Set.toFinite _) χ hχ hm hχS
   -- the geometric point `(u, t)` as a point of the fibre functor at a piece
   let ptQ (l : ι) (p : Spec (.of Ω) ⟶ Q l) (hp : p ≫ (Q l).ι = basePt f c t) :
-      (pointSmallEtale t.1).fiber.obj (Nbhd.openObj f c (Q l)) :=
+      (pointSmallEtale t.val).fiber.obj (Nbhd.openObj f c (Q l)) :=
     CategoryTheory.Over.homMk p (by
-      change p ≫ (Q l).ι ≫ pullback.snd c.1.hom f = t.1
+      change p ≫ (Q l).ι ≫ pullback.snd c.obj.hom f = t.val
       rw [← Category.assoc, hp, basePt_snd])
   -- sections over the pieces with the right germ at `(u, t)`
   have ha (l : ι) : ∃ a : ToType (G.obj.obj (op (Nbhd.openObj f c (Q l)))),
-      ∀ p hp, (pointSmallEtale t.1).toPresheafFiber _ (ptQ l p hp) G.obj a =
-        (pointSmallEtale t.1).toPresheafFiber V v G.obj z := by
+      ∀ p hp, (pointSmallEtale t.val).toPresheafFiber _ (ptQ l p hp) G.obj a =
+        (pointSmallEtale t.val).toPresheafFiber V v G.obj z := by
     obtain ⟨j, νl, hνl, hptl⟩ : ∃ j, ∃ νl : (Q l).toScheme ⟶ Spec (.of (Pj j).Ring),
         νl ≫ Spec.map (CommRingCat.ofHom (algebraMap _ (Pj j).Ring)) =
-          (Q l).ι ≫ (f.Etale.map h.val).left ≫ (pullback c₀.1.hom f).toSpecΓ ∧
+          (Q l).ι ≫ (f.Etale.map h.val).left ≫ (pullback c₀.obj.hom f).toSpecΓ ∧
         ∀ p : Spec (.of Ω) ⟶ Q l, p ≫ (Q l).ι = basePt f c t →
           ∃ e : m t = j, p ≫ νl = Spec.map (CommRingCat.ofHom (χ j ⟨t, e⟩)) :=
       ⟨k l, ν l, hν l, hpt t l⟩
@@ -294,7 +294,7 @@ lemma Scheme.Hom.Nbhd.exists_section_toPresheafFiber_eq {Ω : Type u} [Field Ω]
       obtain ⟨e, -⟩ := hptl p hp
       exact absurd (hmt.symm.trans e) (by simp)
     · -- the piece maps to `V` through the standard étale neighbourhood
-      have hνe : νl ≫ e ≫ pullback.snd V.hom (pullback.snd c₀.1.hom f) =
+      have hνe : νl ≫ e ≫ pullback.snd V.hom (pullback.snd c₀.obj.hom f) =
           (Q l).ι ≫ (f.Etale.map h.val).left := by
         rw [← cancel_mono Z.isoSpec.hom]
         simp only [Category.assoc]
@@ -302,9 +302,9 @@ lemma Scheme.Hom.Nbhd.exists_section_toPresheafFiber_eq {Ω : Type u} [Field Ω]
         rw [he]
         exact hνl
       let mor : Nbhd.openObj f c (Q l) ⟶ V :=
-        MorphismProperty.Over.homMk (νl ≫ e ≫ pullback.fst V.hom (pullback.snd c₀.1.hom f)) (by
-          change (νl ≫ e ≫ pullback.fst V.hom (pullback.snd c₀.1.hom f)) ≫ V.hom =
-            (Q l).ι ≫ pullback.snd c.1.hom f
+        MorphismProperty.Over.homMk (νl ≫ e ≫ pullback.fst V.hom (pullback.snd c₀.obj.hom f)) (by
+          change (νl ≫ e ≫ pullback.fst V.hom (pullback.snd c₀.obj.hom f)) ≫ V.hom =
+            (Q l).ι ≫ pullback.snd c.obj.hom f
           rw [Category.assoc, Category.assoc, pullback.condition, ← Category.assoc e,
             ← Category.assoc νl, hνe, Category.assoc, Hom.etale_map_left_comp_snd])
       refine ⟨G.obj.map mor.op z, fun p hp ↦ ?_⟩
@@ -314,9 +314,9 @@ lemma Scheme.Hom.Nbhd.exists_section_toPresheafFiber_eq {Ω : Type u} [Field Ω]
         refine ((P.eq_liftOfRingHom χ₀).trans ?_).symm
         change _ = P.liftOfRingHom (tB t) α₀ (hmα ⟨t, e'⟩)
         congr 1
-      have hpt' : (pointSmallEtale t.1).fiber.map mor (ptQ l p hp) = v := by
+      have hpt' : (pointSmallEtale t.val).fiber.map mor (ptQ l p hp) = v := by
         refine CategoryTheory.Over.OverMorphism.ext ?_
-        change p ≫ νl ≫ e ≫ pullback.fst V.hom (pullback.snd c₀.1.hom f) = v.left
+        change p ≫ νl ≫ e ≫ pullback.fst V.hom (pullback.snd c₀.obj.hom f) = v.left
         rw [← Category.assoc, he', hχt, hl', ← Category.assoc, hl, pullback.lift_fst]
       rw [hpt']
   choose a ha using ha
@@ -354,8 +354,8 @@ lemma Scheme.Hom.Nbhd.exists_section_toPresheafFiber_eq {Ω : Type u} [Field Ω]
   have hp : p ≫ (Q l).ι = basePt f c t := IsOpenImmersion.lift_fac _ _ _
   have hbl := congrArg (fun φ ↦ φ PUnit.unit) (hb l)
   change G.obj.map (π l).op (b PUnit.unit) = a l at hbl
-  have hpt' : (pointSmallEtale t.1).fiber.map (π l) (ptQ l p hp) =
-      ((Etale.baseChangeNbhd f y t).obj c).2 := by
+  have hpt' : (pointSmallEtale t.val).fiber.map (π l) (ptQ l p hp) =
+      ((Etale.baseChangeNbhd f y t).obj c).val := by
     refine CategoryTheory.Over.OverMorphism.ext ?_
     change p ≫ (Q l).ι = basePt f c t
     exact hp
@@ -380,10 +380,10 @@ lemma Etale.surjective_stalkRestrict_of_isIntegralHom {Ω : Type u} [Field Ω] [
   have : PreservesFilteredColimitsOfSize.{u, u} (CategoryTheory.forget (ModuleCat.{u + 1} Λ)) :=
     preservesFilteredColimitsOfSize_shrink.{u, u + 1, u, u + 1} _
   intro p
-  obtain ⟨V, v, z, rfl⟩ := (pointSmallEtale t.1).toPresheafFiber_jointly_surjective
+  obtain ⟨V, v, z, rfl⟩ := (pointSmallEtale t.val).toPresheafFiber_jointly_surjective
     (P := G.obj) p
   obtain ⟨c, σ, hσ⟩ := Nbhd.exists_section_toPresheafFiber_eq t Λ G v z
-  refine ⟨(pointSmallEtale y).toPresheafFiber c.1 c.2 ((f)_*[ModuleCat.{u + 1} Λ].obj G).obj σ,
+  refine ⟨(pointSmallEtale y).toPresheafFiber c.obj c.val ((f)_*[ModuleCat.{u + 1} Λ].obj G).obj σ,
     ?_⟩
   rw [← hσ]
   exact ConcreteCategory.congr_hom

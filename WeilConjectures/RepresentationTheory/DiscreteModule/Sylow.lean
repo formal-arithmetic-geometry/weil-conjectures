@@ -82,7 +82,7 @@ theorem exists_ne_zero_nsmul_eq_zero_smul_eq_of_isPGroup (ℓ : ℕ) [hℓ : Fac
     rw [hF, ← Nat.modEq_zero_iff_dvd]
     exact hcong.symm.trans ((Nat.modEq_zero_iff_dvd).2 (natCard_dvd_of_forall_pow_nsmul ℓ hA))
   obtain ⟨x, hx⟩ := exists_prime_addOrderOf_dvd_card' ℓ hdvd
-  refine ⟨x.1, fun h ↦ ?_, ?_, x.2⟩
+  refine ⟨x.val, fun h ↦ ?_, ?_, x.property⟩
   · have : x = 0 := Subtype.ext h
     rw [this, addOrderOf_zero] at hx
     exact hℓ.out.one_lt.ne hx
@@ -281,7 +281,7 @@ theorem exists_isOpen_not_dvd_index_filtration [CompactSpace G] (ℓ : ℕ) [Fac
   let : DistribMulAction K M.obj.V := DistribMulAction.compHom _ K.subtype
   obtain ⟨n, F, h0, hn, hmono, hK, hℓ, htriv⟩ := exists_filtration_of_isPGroup (K := K) ℓ
     ((actionKernel M).comap K.subtype) (fun k hk x ↦ (mem_actionKernel M).1 hk x)
-    (fun k ↦ by simpa [Subgroup.mem_subgroupOf] using hpow k k.2) hM
+    (fun k ↦ by simpa [Subgroup.mem_subgroupOf] using hpow k k.property) hM
   exact ⟨K, hKo, hKℓ, n, F, h0, hn, hmono, fun i k hk ↦ hK i ⟨k, hk⟩, hℓ,
     fun i k hk ↦ htriv i ⟨k, hk⟩⟩
 

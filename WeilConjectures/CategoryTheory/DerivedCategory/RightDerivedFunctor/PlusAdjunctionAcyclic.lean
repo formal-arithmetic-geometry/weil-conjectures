@@ -53,10 +53,10 @@ theorem isIso_derivedPlus_unit_app_of_rightAcyclic
       Nonempty (DerivedCategory.Plus.Qh.obj K ≅ X) :=
     ⟨_, ⟨DerivedCategory.Plus.Qh.objObjPreimageIso X⟩⟩
   obtain ⟨M, rfl⟩ := HomotopyCategory.Plus.quotient_obj_surjective K
-  obtain ⟨a, _⟩ := M.2
+  obtain ⟨a, _⟩ := M.property
   obtain ⟨T, _, i, hi⟩ := CochainComplex.Plus.exists_quasiIso_injective M a
   let T' := (InjectiveObject.ι C).mapCochainComplexPlus.obj T
-  have : ∀ n, Injective (T'.obj.X n) := fun n ↦ (T.obj.X n).2
+  have : ∀ n, Injective (T'.obj.X n) := fun n ↦ (T.obj.X n).property
   have : IsIso (DerivedCategory.Plus.Qh.map ((HomotopyCategory.Plus.quotient C).map i)) :=
     Localization.inverts DerivedCategory.Plus.Qh (HomotopyCategory.Plus.quasiIso C) _
       ((HomotopyCategory.quotient_map_mem_quasiIso_iff _).2 hi)

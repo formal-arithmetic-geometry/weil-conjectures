@@ -147,9 +147,9 @@ theorem subsingleton_H_two_trivialZMod_of_finiteField
       ∃ y : (coker₁.{u + 1} X).obj.V, ((coker₁.{u + 1} X).obj.ρ τ).asHom.hom y - y = z := by
     obtain ⟨f, rfl⟩ := QuotientAddGroup.mk_surjective z
     obtain ⟨h, hho, hh⟩ := exists_smooth_primitive_of_cyclic_residues τ hd residue hresidue
-      ℓ (Fact.out : ℓ.Prime).one_lt f.1 f.2 (fun x ↦ by
+      ℓ (Fact.out : ℓ.Prime).one_lt f.val f.property (fun x ↦ by
         apply ULift.ext
-        change ℓ • (f.1 x).down = 0
+        change ℓ • (f.val x).down = 0
         simp [nsmul_eq_mul])
     let h' : ((coind₁.{u + 1} Gal(Ks/K)).obj X.obj.V).obj.V := ⟨h, hho⟩
     refine ⟨QuotientAddGroup.mk h', ?_⟩

@@ -52,20 +52,20 @@ private theorem abelian_colimit_sections_locally_eventually_equal
   let S := TopCat.Sheaf.forget AddCommGrpCat.{u} X ⋙ Presheaf.stalkFunctor AddCommGrpCat.{u} x
   have he : (S.map (colimit.ι D i)) ((Presheaf.germ (D.obj i).obj) U x hx s) =
       (S.map (colimit.ι D i')) ((Presheaf.germ (D.obj i').obj) U x hx s') := by
-    change (Presheaf.stalkFunctor AddCommGrpCat.{u} x).map (colimit.ι D i).1
+    change (Presheaf.stalkFunctor AddCommGrpCat.{u} x).map (colimit.ι D i).hom
         ((Presheaf.germ (D.obj i).obj) U x hx s) =
-      (Presheaf.stalkFunctor AddCommGrpCat.{u} x).map (colimit.ι D i').1
+      (Presheaf.stalkFunctor AddCommGrpCat.{u} x).map (colimit.ι D i').hom
         ((Presheaf.germ (D.obj i').obj) U x hx s')
     rw [Presheaf.stalkFunctor_map_germ_apply, Presheaf.stalkFunctor_map_germ_apply]
     exact congrArg ((Presheaf.germ (colimit D).obj) U x hx) h
   obtain ⟨k, f, g, hk⟩ :=
     (Concrete.isColimit_rep_eq_iff_exists (D ⋙ S)
       (isColimitOfPreserves S (colimit.isColimit D)) _ _).mp he
-  have hk' : (Presheaf.germ (D.obj k).obj) U x hx ((D.map f).1.app (op U) s) =
-      (Presheaf.germ (D.obj k).obj) U x hx ((D.map g).1.app (op U) s') := by
-    change (Presheaf.stalkFunctor AddCommGrpCat.{u} x).map (D.map f).1
+  have hk' : (Presheaf.germ (D.obj k).obj) U x hx ((D.map f).hom.app (op U) s) =
+      (Presheaf.germ (D.obj k).obj) U x hx ((D.map g).hom.app (op U) s') := by
+    change (Presheaf.stalkFunctor AddCommGrpCat.{u} x).map (D.map f).hom
         ((Presheaf.germ (D.obj i).obj) U x hx s) =
-      (Presheaf.stalkFunctor AddCommGrpCat.{u} x).map (D.map g).1
+      (Presheaf.stalkFunctor AddCommGrpCat.{u} x).map (D.map g).hom
         ((Presheaf.germ (D.obj i').obj) U x hx s') at hk
     rw [Presheaf.stalkFunctor_map_germ_apply, Presheaf.stalkFunctor_map_germ_apply] at hk
     exact hk
@@ -106,7 +106,7 @@ private theorem abelian_colimit_sections_eventually_equal
     obtain ⟨y, hyt, hy⟩ := Set.mem_iUnion₂.mp (ht hx)
     exact Opens.mem_iSup.mpr ⟨⟨y, hyt⟩, hy⟩
   · intro x
-    have e := congrArg ((D.map (homOfLE (hkl x))).1.app (op (V x))) (he x)
+    have e := congrArg ((D.map (homOfLE (hkl x))).hom.app (op (V x))) (he x)
     simpa only [← ConcreteCategory.comp_apply, Category.assoc,
       ← NatTrans.naturality_assoc, ← NatTrans.naturality,
       ← NatTrans.comp_app, ← ObjectProperty.FullSubcategory.comp_hom,
@@ -143,8 +143,8 @@ private theorem abelian_colimit_sections_injective
     (evaluation (Opens X)ᵒᵖ AddCommGrpCat.{u}).obj (op U)
   obtain ⟨i, s, rfl⟩ := Concrete.colimit_exists_rep E a
   obtain ⟨i', s', rfl⟩ := Concrete.colimit_exists_rep E b
-  have hab' : (colimit.ι D i).1.app (op U) s =
-      (colimit.ι D i').1.app (op U) s' :=
+  have hab' : (colimit.ι D i).hom.app (op U) s =
+      (colimit.ι D i').hom.app (op U) s' :=
     (hΨ U i s).symm.trans (hab.trans (hΨ U i' s'))
   obtain ⟨k, hi, hi', hk⟩ := he i i' s s' hab'
   exact (Concrete.colimit_rep_eq_iff_exists E s s').mpr
@@ -166,7 +166,7 @@ private theorem abelian_colimit_sections_locally_lift
     ((Presheaf.germ (colimit D).obj) U x hx t)
   obtain ⟨V, hxV, s, hs⟩ := Presheaf.exists_germ_eq (D.obj i).obj a
   have he : (Presheaf.germ (colimit D).obj) V x hxV
-      ((colimit.ι D i).1.app (op V) s) =
+      ((colimit.ι D i).hom.app (op V) s) =
       (Presheaf.germ (colimit D).obj) U x hx t := by
     rw [← Presheaf.stalkFunctor_map_germ_apply, hs]
     exact ha
@@ -273,7 +273,7 @@ private theorem abelian_colimit_sections_surjective
     intro j
     rw [← NatTrans.naturality_apply, ha]
     dsimp [sl]
-    have hw := congrArg (fun f ↦ f.1.app (op (W j)) (sj j))
+    have hw := congrArg (fun f ↦ f.hom.app (op (W j)) (sj j))
       (colimit.w D (homOfLE (hil j)))
     exact hw.trans (hc j)
   refine ⟨⟨hinj, ?_⟩, ?_⟩
@@ -307,7 +307,7 @@ theorem abelianSections_preservesDirectedColimits
     preservesColimit_of_isIso_post (E U) D
   let Ψ (V : Opens X) := colimit.post D (E V)
   have hΨ (V : Opens X) (i : I) (s : (D.obj i).obj.obj (op V)) :
-      Ψ V (colimit.ι (D ⋙ E V) i s) = (colimit.ι D i).1.app (op V) s := by
+      Ψ V (colimit.ι (D ⋙ E V) i s) = (colimit.ι D i).hom.app (op V) s := by
     exact ConcreteCategory.congr_hom (colimit.ι_post D (E V) i) s
   have hfinite (K : Type u) (V : K → Opens X)
       (hcover : ∀ x : X, x ∈ U → ∃ k, x ∈ V k) :

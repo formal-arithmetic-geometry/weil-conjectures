@@ -241,7 +241,7 @@ theorem exists_isAdmissible_extend_of_isQuasiAffineHom
   · have hcov' : TopologicalSpace.IsOpenCover
         (fun i ↦ (B.I.blowupMap ⁻¹ᵁ U).ι ⁻¹ᵁ Ws i) := by
       refine TopologicalSpace.IsOpenCover.mk (eq_top_iff.mpr fun x _ ↦ ?_)
-      obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp (hUW x.2)
+      obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp (hUW x.property)
       exact TopologicalSpace.Opens.mem_iSup.mpr ⟨i, hi⟩
     refine ((B.I.blowupMap ⁻¹ᵁ U).toScheme.openCoverOfIsOpenCover _ hcov').hom_ext _ _
       (fun i ↦ ?_)
@@ -262,8 +262,8 @@ theorem exists_isAdmissible_extend_of_isQuasiAffineHom
         ⋃ i, Set.range ⇑(pullback.lift (Gs i) (Ws i).ι (hGs i)) := by
       refine Set.Subset.antisymm ?_ (Set.iUnion_subset (fun i ↦ ?_))
       · rintro _ ⟨x, rfl⟩
-        obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp x.2
-        refine Set.mem_iUnion.mpr ⟨i, ⟨⟨x.1, hi⟩, ?_⟩⟩
+        obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp x.property
+        refine Set.mem_iUnion.mpr ⟨i, ⟨⟨x.val, hi⟩, ?_⟩⟩
         rw [← hΓi i, Scheme.Hom.comp_apply]
         congr 1
         exact Subtype.ext (Scheme.homOfLE_apply _ _)
@@ -310,14 +310,14 @@ theorem exists_isAdmissible_extend_of_isQuasiAffineHom
             (⇑(Ws j).ι ⁻¹' ((B.I.blowupMap ⁻¹ᵁ U : B.I.blowup.Opens) : Set B.I.blowup)) := by
         ext y
         refine Iff.trans (mem_opensRange_homOfLE hNj y) ?_
-        exact ⟨fun h ↦ ⟨h.1.2, h.1.1⟩, fun h ↦ ⟨⟨h.2, h.1⟩, y.2⟩⟩
+        exact ⟨fun h ↦ ⟨h.1.2, h.1.1⟩, fun h ↦ ⟨⟨h.2, h.1⟩, y.property⟩⟩
       intro z hz
       obtain ⟨y, hy⟩ := hz
       -- `y` lies over `Vs i`
       have hyV : y ∈ ((Ws j).ι ⁻¹ᵁ (B.I.blowupMap ⁻¹ᵁ Vs i) : (Ws j).toScheme.Opens) := by
         have h1 : (pullback.snd p B.I.blowupMap)
             (((pullback.snd p B.I.blowupMap) ⁻¹ᵁ (B.I.blowupMap ⁻¹ᵁ Vs i)).ι z) ∈
-            B.I.blowupMap ⁻¹ᵁ Vs i := z.2
+            B.I.blowupMap ⁻¹ᵁ Vs i := z.property
         rw [← hy, ← Scheme.Hom.comp_apply, pullback.lift_snd] at h1
         exact h1
       -- `y` is in the closure of the overlap

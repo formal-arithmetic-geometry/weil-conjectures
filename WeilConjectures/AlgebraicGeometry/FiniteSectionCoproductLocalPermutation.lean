@@ -99,7 +99,8 @@ theorem finiteSectionCoproduct_local_permutation (S P : Scheme.{u}) (p : P ⟶ S
   · intro j
     have hU : Set.range (U.ι ≫ s₁ j) ⊆ Set.range (s₂ (e j)) := by
       rintro _ ⟨x, rfl⟩
-      have hx : x.1 ∈ (s₁ j) ⁻¹ᵁ (s₂ (e j)).opensRange := IsMemLE.le_iff_mem_imp_mem.mp (iInf_le _ j) x.2
+      have hx : x.val ∈ (s₁ j) ⁻¹ᵁ (s₂ (e j)).opensRange := IsMemLE.le_iff_mem_imp_mem.mp (iInf_le _
+          j) x.property
       exact hx
     let l := IsOpenImmersion.lift (s₂ (e j)) (U.ι ≫ s₁ j) hU
     have hl : l ≫ s₂ (e j) = U.ι ≫ s₁ j := IsOpenImmersion.lift_fac _ _ hU

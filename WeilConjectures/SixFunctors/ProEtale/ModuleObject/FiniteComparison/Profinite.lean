@@ -94,7 +94,7 @@ instance isLocallySurjective_constToContinuousMap :
     (coherentTopology.mem_sieves_iff_hasEffectiveEpiFamily _).mpr
       ⟨T, inferInstance, fibre T g.down, fibreι T g.down,
         effectiveEpiFamily_of_jointly_surjective _ _ fun b ↦ ⟨g.down b, ⟨b, rfl⟩, rfl⟩,
-        fun t ↦ ⟨ULift.up t, ULift.ext (ContinuousMap.ext fun x ↦ x.2.symm)⟩⟩
+        fun t ↦ ⟨ULift.up t, ULift.ext (ContinuousMap.ext fun x ↦ x.property.symm)⟩⟩
 
 /-- The constant maps induce a morphism of ring objects from the constant ring sheaf `T` to the
 condensed ring `T̲ = C(-, T)`. -/

@@ -10,6 +10,7 @@ public import Mathlib.FieldTheory.SeparablyGenerated
 public import Mathlib.RingTheory.Flat.Equalizer
 public import WeilConjectures.RingTheory.BertiniNoether
 public import WeilConjectures.Mathlib.RingTheory.Spectrum.Prime.FreeLocus
+public import Mathlib.RingTheory.MvPolynomial.Tower
 
 /-!
 # Generic irreducibility of fibres

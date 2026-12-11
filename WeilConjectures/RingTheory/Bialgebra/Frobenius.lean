@@ -470,7 +470,7 @@ theorem finrank_eq_pow_mul_finrank_frobenius :
     have h := congrFun (congrFun (Matrix.nonsing_inv_mul M hM) k) i
     rw [Matrix.mul_apply, Matrix.one_apply] at h
     rw [← h]
-    change FunLike.coeAddMonoidHom (Derivation K A A) A A (∑ j, M⁻¹ k j • D j) (x i) = _
+    change FunLike.coeAddMonoidHom (Derivation K A A) A (fun _ ↦ A) (∑ j, M⁻¹ k j • D j) (x i) = _
     rw [map_sum, Finset.sum_apply]
     rfl
   -- adjoin the `xᵢ` to `B` one at a time

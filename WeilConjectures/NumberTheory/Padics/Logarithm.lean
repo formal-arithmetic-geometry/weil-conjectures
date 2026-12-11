@@ -340,9 +340,9 @@ theorem smallLog_mul (u v : smallUnits l E) :
   set a : E := ((u : Eˣ) : E)
   set b : E := ((v : Eˣ) : E)
   change smallLog l E (a * b - 1) = smallLog l E (a - 1) + smallLog l E (b - 1)
-  have hu := tendsto_pow_sub_one_div_smallLog l E (x := a - 1) u.2
-  have hv := tendsto_pow_sub_one_div_smallLog l E (x := b - 1) v.2
-  have huv := tendsto_pow_sub_one_div_smallLog l E (x := a * b - 1) (u * v).2
+  have hu := tendsto_pow_sub_one_div_smallLog l E (x := a - 1) u.property
+  have hv := tendsto_pow_sub_one_div_smallLog l E (x := b - 1) v.property
+  have huv := tendsto_pow_sub_one_div_smallLog l E (x := a * b - 1) (u * v).property
   simp only [add_sub_cancel] at hu hv huv
   have hq : Tendsto (fun n : ℕ ↦ ((l ^ n : ℕ) : E)) atTop (𝓝 0) := by
     rw [tendsto_zero_iff_norm_tendsto_zero]

@@ -139,7 +139,7 @@ noncomputable def subcomplex : CochainComplex (ModuleCat.{u} R) ℤ :=
       fun x hx ↦ N.map_d_le n ⟨x, hx, rfl⟩))
     (fun n ↦ by
       ext x
-      change (L.d (n + 1) (n + 1 + 1)).hom ((L.d n (n + 1)).hom x.1) = 0
+      change (L.d (n + 1) (n + 1 + 1)).hom ((L.d n (n + 1)).hom x.val) = 0
       rw [← ModuleCat.comp_apply, L.d_comp_d]
       rfl)
 
@@ -264,8 +264,8 @@ lemma mono_subcomplexι_whiskerRight_f (hF : ∀ q, ObjectProperty.flat (F.X q))
   exact MorphismProperty.IsStableUnderColimitsOfShape.condition
     (W := MorphismProperty.monomorphisms (ModuleCat.{u} R)) _ _ (colimit.cocone _)
     (colimit.cocone _) (colimit.isColimit _) (colimit.isColimit _)
-    (Discrete.natTrans fun i ↦ (subcomplexι N).f i.as.1.1 ▷ F.X i.as.1.2)
-    (fun i ↦ this i.as.1) _ (fun ⟨⟨⟨p, q⟩, h⟩⟩ ↦ by
+    (Discrete.natTrans fun i ↦ (subcomplexι N).f i.as.val.1 ▷ F.X i.as.val.2)
+    (fun i ↦ this i.as.val) _ (fun ⟨⟨⟨p, q⟩, h⟩⟩ ↦ by
       refine (HomologicalComplex.ι_mapBifunctorMap (subcomplexι N) (𝟙 F) _ _ p q j h).trans ?_
       simp only [curriedTensor_obj_obj, curriedTensor_map_app, HomologicalComplex.id_f,
         curriedTensor_obj_map, whiskerLeft_id, Category.id_comp,

@@ -126,7 +126,7 @@ lemma isLeftDerivedFunctor_tensorLeft_comp_internalHomQhObj :
       (HomotopyCategory.quasiIso C (ComplexShape.up ℤ)) :=
   (HomotopyCategory.quasiIso C (ComplexShape.up ℤ)).localizerMorphismKFlat
     |>.isLeftDerivedFunctor_comp_of_isLeftDerivabilityStructure _
-      (fun Z ↦ isIso_tensorLeftQhObjCounit_app P Z.1 Z.2) _
+      (fun Z ↦ isIso_tensorLeftQhObjCounit_app P Z.obj Z.property) _
 
 /-- The second absoluteness hypothesis of `Adjunction.derived` for `P ⊗ - ⊣ iHom P -`:
 `Qh.obj P ⊗^L -` applied after `R H_P` is the right derived functor of

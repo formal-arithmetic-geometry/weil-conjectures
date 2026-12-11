@@ -215,7 +215,8 @@ private theorem finite_constant_refinement
     { app V := ModuleCat.ofHom ((F.obj.map V.unop.hom.op).hom ∘ₗ N.subtype)
       naturality V W g := by
         ext n
-        change F.obj.map W.unop.hom.op n.1 = F.obj.map g.unop.left.op (F.obj.map V.unop.hom.op n.1)
+        change F.obj.map W.unop.hom.op n.val = F.obj.map g.unop.left.op (F.obj.map V.unop.hom.op
+            n.val)
         rw [← ConcreteCategory.comp_apply, ← Functor.map_comp, ← op_comp, Over.w] }
   let φ : (constantSheaf (K.over U) (ModuleCat.{max uC vC} Λ)).obj (ModuleCat.of Λ N) ⟶ F.over U :=
     ⟨sheafifyLift (K.over U) α (F.over U).property⟩
@@ -240,8 +241,8 @@ private theorem finite_constant_refinement
     exact hom_app_map_σ e _ x
   have hαi : Presheaf.IsLocallyInjective (K.over U) α := by
     refine ⟨fun {V} n₁ n₂ h ↦ ?_⟩
-    obtain ⟨x₁, hx₁⟩ := n₁.2
-    obtain ⟨x₂, hx₂⟩ := n₂.2
+    obtain ⟨x₁, hx₁⟩ := n₁.property
+    obtain ⟨x₂, hx₂⟩ := n₂.property
     have e₁ : n₁ = ⟨ρ (σ e T x₁), x₁, rfl⟩ := Subtype.ext hx₁.symm
     have e₂ : n₂ = ⟨ρ (σ e T x₂), x₂, rfl⟩ := Subtype.ext hx₂.symm
     have h' : τ.app V x₁ = τ.app V x₂ := by
@@ -312,13 +313,13 @@ private theorem covering_refinement {C : Type uC} [Category.{vC} C]
     obtain ⟨R, hR, hle⟩ := ih
     let I := Σ Z : C, {a : Z ⟶ X // R a}
     let V : I → C := fun i ↦ i.1
-    let a : ∀ i : I, V i ⟶ X := fun i ↦ i.2.1
+    let a : ∀ i : I, V i ⟶ X := fun i ↦ i.2.val
     have heq : Presieve.ofArrows V a = R := by
       funext Z b
       apply propext
       constructor
       · rintro ⟨i⟩
-        exact i.2.2
+        exact i.2.property
       · intro hb
         exact Presieve.ofArrows.mk (Y := V) (f := a) ⟨Z, b, hb⟩
     obtain ⟨P, p, q, hpq, hp⟩ := hJ.2.2 I X V a (heq ▸ hR) Y f
@@ -326,7 +327,7 @@ private theorem covering_refinement {C : Type uC} [Category.{vC} C]
     rintro Z b ⟨i⟩
     change S (p i ≫ f)
     rw [(hpq i).w]
-    exact S.downward_closed (hle _ _ i.2.2) (q i)
+    exact S.downward_closed (hle _ _ i.2.property) (q i)
   | transitive X S T hS hT ihS ihT =>
     obtain ⟨R, hR, hle⟩ := ihS
     have hh : ∀ (Y : C) (f : Y ⟶ X) (_ : R f),

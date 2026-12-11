@@ -37,17 +37,17 @@ set_option backward.isDefEq.respectTransparency false in
 /-- The local scheme maps canonically into every open neighbourhood of its point.
 -/
 noncomputable def lift (U : OpenNhds x) :
-    Spec (X.presheaf.stalk x) ⟶ (i.obj U.1).left :=
-  Scheme.Opens.fromSpecStalkOfMem U.1 x U.property ≫ (openIso i hi U.1).inv.left
+    Spec (X.presheaf.stalk x) ⟶ (i.obj U.val).left :=
+  Scheme.Opens.fromSpecStalkOfMem U.val x U.property ≫ (openIso i hi U.val).inv.left
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The neighbourhood lift lies over the canonical map to X. -/
 lemma lift_fac (U : OpenNhds x) :
-    lift i hi x U ≫ (i.obj U.1).hom = X.fromSpecStalk x := by
-  have hw : (openIso i hi U.1).inv.left ≫ (i.obj U.1).hom = Scheme.Opens.ι U.1 :=
-    (openIso i hi U.1).inv.w
+    lift i hi x U ≫ (i.obj U.val).hom = X.fromSpecStalk x := by
+  have hw : (openIso i hi U.val).inv.left ≫ (i.obj U.val).hom = Scheme.Opens.ι U.val :=
+    (openIso i hi U.val).inv.w
   rw [lift, Category.assoc, hw]
-  exact Scheme.Opens.fromSpecStalkOfMem_ι U.1 x U.property
+  exact Scheme.Opens.fromSpecStalkOfMem_ι U.val x U.property
 
 include hi in
 set_option backward.isDefEq.respectTransparency false in
@@ -65,10 +65,10 @@ set_option backward.isDefEq.respectTransparency false in
 /-- Neighbourhood lifts commute with inclusions. -/
 lemma lift_naturality {U V : OpenNhds x} (f : U ⟶ V) :
     lift i hi x U ≫ (i.map ((OpenNhds.inclusion x).map f)).left = lift i hi x V := by
-  have := open_mono i hi V.1
-  apply (cancel_mono (i.obj V.1).hom).1
-  have hw : (i.map ((OpenNhds.inclusion x).map f)).left ≫ (i.obj V.1).hom =
-      (i.obj U.1).hom := MorphismProperty.Over.w _
+  have := open_mono i hi V.val
+  apply (cancel_mono (i.obj V.val).hom).1
+  have hw : (i.map ((OpenNhds.inclusion x).map f)).left ≫ (i.obj V.val).hom =
+      (i.obj U.val).hom := MorphismProperty.Over.w _
   rw [Category.assoc, hw]
   exact (lift_fac i hi x U).trans (lift_fac i hi x V).symm
 
@@ -77,7 +77,7 @@ set_option backward.isDefEq.respectTransparency false in
 -/
 noncomputable def baseChangeSection (U : OpenNhds x) :
     Scheme.Etale.mk (𝟙 (Spec (X.presheaf.stalk x))) ⟶
-      (X.fromSpecStalk x).Etale.obj (i.obj U.1) :=
+      (X.fromSpecStalk x).Etale.obj (i.obj U.val) :=
   MorphismProperty.Over.homMk
     (pullback.lift (lift i hi x U) (𝟙 _) (by simpa using lift_fac i hi x U))
     (by exact pullback.lift_snd _ _ _)
@@ -120,15 +120,15 @@ noncomputable def cocone (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}) 
     Cocone (neighbourhoodDiagram i x F) where
   pt := (H.obj F).obj.obj (op (Scheme.Etale.mk (𝟙 _)))
   ι :=
-    { app := fun U ↦ (hH.unit.app F).hom.app (op (i.obj U.unop.1)) ≫
+    { app := fun U ↦ (hH.unit.app F).hom.app (op (i.obj U.unop.val)) ≫
         (H.obj F).obj.map (baseChangeSection i hi x U.unop).op
       naturality := by
         intro U V f
         dsimp only [neighbourhoodDiagram, Functor.comp_map, Functor.op_map,
           Functor.const_obj_obj, Functor.const_obj_map]
         have hu : F.obj.map (i.map ((OpenNhds.inclusion x).map f.unop)).op ≫
-            (hH.unit.app F).hom.app (op (i.obj V.unop.1)) =
-            (hH.unit.app F).hom.app (op (i.obj U.unop.1)) ≫
+            (hH.unit.app F).hom.app (op (i.obj V.unop.val)) =
+            (hH.unit.app F).hom.app (op (i.obj U.unop.val)) ≫
               (H.obj F).obj.map
                 ((X.fromSpecStalk x).Etale.map (i.map ((OpenNhds.inclusion x).map f.unop))).op :=
           (hH.unit.app F).hom.naturality _
@@ -151,7 +151,7 @@ noncomputable def comparison :
     intro U
     dsimp only [etaleObjectStalkSections, Functor.comp_map]
     rw [colimit.ι_map_assoc]
-    change f.hom.app (op (i.obj U.unop.1)) ≫
+    change f.hom.app (op (i.obj U.unop.val)) ≫
       colimit.ι (neighbourhoodDiagram i x G) U ≫
         colimit.desc (neighbourhoodDiagram i x G) (cocone i hi x H hH G) =
       (colimit.ι (neighbourhoodDiagram i x F) U ≫
@@ -159,11 +159,11 @@ noncomputable def comparison :
           (H.map f).hom.app (op (Scheme.Etale.mk (𝟙 _)))
     rw [colimit.ι_desc, colimit.ι_desc]
     dsimp only [cocone]
-    have hu : f.hom.app (op (i.obj U.unop.1)) ≫
-        (hH.unit.app G).hom.app (op (i.obj U.unop.1)) =
-        (hH.unit.app F).hom.app (op (i.obj U.unop.1)) ≫
-          (H.map f).hom.app (op ((X.fromSpecStalk x).Etale.obj (i.obj U.unop.1))) :=
-      congrArg (fun g ↦ g.hom.app (op (i.obj U.unop.1))) (hH.unit.naturality f)
+    have hu : f.hom.app (op (i.obj U.unop.val)) ≫
+        (hH.unit.app G).hom.app (op (i.obj U.unop.val)) =
+        (hH.unit.app F).hom.app (op (i.obj U.unop.val)) ≫
+          (H.map f).hom.app (op ((X.fromSpecStalk x).Etale.obj (i.obj U.unop.val))) :=
+      congrArg (fun g ↦ g.hom.app (op (i.obj U.unop.val))) (hH.unit.naturality f)
     have hn := (H.map f).hom.naturality (baseChangeSection i hi x U.unop).op
     rw [← Category.assoc, hu, Category.assoc, ← hn, ← Category.assoc]
 

@@ -31,9 +31,9 @@ theorem general_ideal_power_affine_sections {X : Scheme.{u}} {I : X.Modules}
     (ι : I ⟶ SheafOfModules.unit X.ringCatSheaf) [I.IsQuasicoherent] :
     ∀ n : ℕ, (idealSheafPower ι n).1.IsQuasicoherent ∧
       ∀ V : X.affineOpens,
-        (LinearMap.range ((idealSheafPower ι n).2.val.app (op V.1)).hom :
-          Ideal Γ(X, V.1)) =
-          (LinearMap.range (ι.val.app (op V.1)).hom : Ideal Γ(X, V.1)) ^ n := by
+        (LinearMap.range ((idealSheafPower ι n).2.val.app (op V.val)).hom :
+          Ideal Γ(X, V.val)) =
+          (LinearMap.range (ι.val.app (op V.val)).hom : Ideal Γ(X, V.val)) ^ n := by
   exact Modules.powers_affine_sections ι
 
 end AlgebraicGeometry.Scheme

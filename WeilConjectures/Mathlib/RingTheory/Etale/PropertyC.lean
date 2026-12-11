@@ -54,7 +54,7 @@ lemma Ideal.ResidueField.mem_of_forall_algebraMap_mem {R L : Type*} [CommRing R]
     (h : ∀ r : R, ρ (algebraMap R I.ResidueField r) ∈ F) (x : I.ResidueField) : ρ x ∈ F := by
   obtain ⟨⟨a, s⟩, rfl⟩ := IsLocalization.mk'_surjective (nonZeroDivisors (R ⧸ I)) x
   obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective a
-  obtain ⟨s', hs'⟩ := Ideal.Quotient.mk_surjective s.1
+  obtain ⟨s', hs'⟩ := Ideal.Quotient.mk_surjective s.val
   have key : ∀ b : R,
       ρ (algebraMap (R ⧸ I) I.ResidueField (Ideal.Quotient.mk I b)) ∈ F := by
     intro b
@@ -195,7 +195,7 @@ theorem exists_etale_bijective_residueFieldMap' [Algebra.Etale B C] (q : Ideal C
     exact IsPurelyInseparable.tower_top Ks N L
   have hbij := IsPurelyInseparable.bijective_algebraMap_of_isSeparable N L
   obtain ⟨z, hz⟩ := hbij.2 (ι₁ y)
-  obtain ⟨w, hw⟩ := z.2
+  obtain ⟨w, hw⟩ := z.property
   refine ⟨w, ι₁.injective ?_⟩
   rw [← hz]
   exact hw

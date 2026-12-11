@@ -58,9 +58,9 @@ lemma signedCoconeShiftIso_inl (m j : ℤ) :
 
 @[reassoc]
 lemma signedCoconeShiftIso_inr (m i j : ℤ) (h : i + 1 = j) :
-    (mappingCocone.inr (φ⟦m⟧')).1.v i j h ≫
+    (mappingCocone.inr (φ⟦m⟧')).val.v i j h ≫
         ((signedCoconeShiftIso φ m).hom).f j =
-      m.negOnePow • ((mappingCocone.inr φ).1.v (i + m) (j + m) (by omega) ≫
+      m.negOnePow • ((mappingCocone.inr φ).val.v (i + m) (j + m) (by omega) ≫
         (shiftFunctorObjXIso (mappingCocone φ) m j (j + m) rfl).inv) := by
   subst j
   simp only [signedCoconeShiftIso, Preadditive.smul_iso_hom,
@@ -116,8 +116,8 @@ lemma coconeMap_inl (j : ℤ) :
   exact coneMap_inl φ ψ a j (j + -1) rfl
 @[reassoc]
 lemma coconeMap_inr (i j : ℤ) (h : i + 1 = j) :
-    (mappingCocone.inr φ).1.v i j h ≫ (coconeMap φ ψ a).f j =
-      a.right.f i ≫ (mappingCocone.inr ψ).1.v i j h := by
+    (mappingCocone.inr φ).val.v i j h ≫ (coconeMap φ ψ a).f j =
+      a.right.f i ≫ (mappingCocone.inr ψ).val.v i j h := by
   subst j
   simp only [coconeMap, shiftFunctor_map_f', mappingCocone.inr,
     Cocycle.rightShift_coe, Cocycle.ofHom_coe,
@@ -131,16 +131,16 @@ lemma coconeMap_inr (i j : ℤ) (h : i + 1 = j) :
 lemma cocone_ext_from (j : ℤ) {T : A} {f g : (mappingCocone φ).X j ⟶ T}
     (h₁ : (mappingCocone.inl φ).v j j (add_zero j) ≫ f =
       (mappingCocone.inl φ).v j j (add_zero j) ≫ g)
-    (h₂ : (mappingCocone.inr φ).1.v (j - 1) j (by omega) ≫ f =
-      (mappingCocone.inr φ).1.v (j - 1) j (by omega) ≫ g) : f = g := by
+    (h₂ : (mappingCocone.inr φ).val.v (j - 1) j (by omega) ≫ f =
+      (mappingCocone.inr φ).val.v (j - 1) j (by omega) ≫ g) : f = g := by
   calc
     f = ((mappingCocone.fst φ).f j ≫ (mappingCocone.inl φ).v j j (add_zero j) +
         (mappingCocone.snd φ).v j (j - 1) (by omega) ≫
-          (mappingCocone.inr φ).1.v (j - 1) j (by omega)) ≫ f := by
+          (mappingCocone.inr φ).val.v (j - 1) j (by omega)) ≫ f := by
       rw [mappingCocone.id_X, Category.id_comp]
     _ = ((mappingCocone.fst φ).f j ≫ (mappingCocone.inl φ).v j j (add_zero j) +
         (mappingCocone.snd φ).v j (j - 1) (by omega) ≫
-          (mappingCocone.inr φ).1.v (j - 1) j (by omega)) ≫ g := by
+          (mappingCocone.inr φ).val.v (j - 1) j (by omega)) ≫ g := by
       simp only [Preadditive.add_comp, Category.assoc, h₁, h₂]
     _ = g := by rw [mappingCocone.id_X, Category.id_comp]
 
@@ -189,14 +189,14 @@ lemma coconeFunctorShiftIso_inl (X : S) (m j : ℤ) :
   simp only [Arrow.isoMk_hom_left, Iso.app_hom]
 @[reassoc]
 lemma coconeFunctorShiftIso_inr (X : S) (m i j : ℤ) (h : i + 1 = j) :
-    (mappingCocone.inr (τ.app (X⟦m⟧))).1.v i j h ≫
+    (mappingCocone.inr (τ.app (X⟦m⟧))).val.v i j h ≫
         (coconeFunctorShiftIso F G τ X m).hom.f j =
       m.negOnePow • (((G.commShiftIso m).hom.app X).f i ≫
-        (mappingCocone.inr (τ.app X)).1.v (i + m) (j + m) (by omega) ≫
+        (mappingCocone.inr (τ.app X)).val.v (i + m) (j + m) (by omega) ≫
           (shiftFunctorObjXIso (mappingCocone (τ.app X)) m j (j + m) rfl).inv) := by
   simp only [coconeFunctorShiftIso, Iso.trans_hom, HomologicalComplex.comp_f,
     Functor.mapIso_hom, HomologicalComplex.homotopyCofiber.mapArrowIso_hom]
-  change (mappingCocone.inr (τ.app (X⟦m⟧))).1.v i j h ≫
+  change (mappingCocone.inr (τ.app (X⟦m⟧))).val.v i j h ≫
     (coconeMap _ _ _).f j ≫ (signedCoconeShiftIso _ m).hom.f j = _
   rw [coconeMap_inr_assoc, signedCoconeShiftIso_inr]
   simp only [Arrow.isoMk_hom_right, Iso.app_hom, Linear.comp_units_smul]
@@ -259,7 +259,7 @@ lemma coconeFunctorShiftNatIso_zero :
     erw [cast_cochain_assoc _ (show j = j + 0 by omega)
       (show j = j + 0 by omega) (by omega) (by omega)]
     simp only [HomologicalComplex.XIsoOfEq_rfl, Iso.refl_inv, Category.comp_id]
-  · change (mappingCocone.inr _).1.v (j - 1) j _ ≫
+  · change (mappingCocone.inr _).val.v (j - 1) j _ ≫
       (coconeFunctorShiftIso F G τ X 0).hom.f j = _
     rw [coconeFunctorShiftIso_inr, Functor.CommShift.isoZero_hom_app]
     simp only [HomologicalComplex.comp_f, coconeFunctor]
@@ -297,7 +297,7 @@ lemma coconeFunctorShiftNatIso_add (m n : ℤ) :
       Iso.refl_inv, Category.assoc]
     erw [Category.id_comp, cast_cochain _ (show j + n + m = j + (m + n) by omega)
       (show j + n + m = j + (m + n) by omega) (by omega) (by omega)]
-  · change (mappingCocone.inr _).1.v (j - 1) j _ ≫
+  · change (mappingCocone.inr _).val.v (j - 1) j _ ≫
       (coconeFunctorShiftIso F G τ X (m + n)).hom.f j = _
     rw [coconeFunctorShiftIso_inr F G τ X (m + n) (j - 1) j (by omega),
       Functor.CommShift.isoAdd_hom_app]

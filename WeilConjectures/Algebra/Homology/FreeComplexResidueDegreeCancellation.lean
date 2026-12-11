@@ -101,7 +101,7 @@ private theorem cancel_supported_idempotent
   let e₀ (j : ℤ) (hj : j ∉ ({i - 1, i, i + 1} : Set ℤ)) : M.X j ≅ K.X j :=
     (LinearEquiv.toModuleIso {
       toFun := fun x ↦ ⟨x, by change (p.f j).hom x = 0; rw [hout j hj]; rfl⟩
-      invFun := fun x ↦ x.1
+      invFun := fun x ↦ x.val
       left_inv := fun _ ↦ rfl
       right_inv := fun _ ↦ rfl
       map_add' := fun _ _ ↦ rfl

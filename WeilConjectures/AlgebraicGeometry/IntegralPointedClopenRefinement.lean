@@ -29,21 +29,21 @@ theorem exists_pointed_clopen_refinement
     {X Y : Scheme.{u}} (f : X ⟶ Y) [IsIntegralHom f]
     {Ω : Type u} [Field Ω] [IsAlgClosed Ω] (y : Spec (.of Ω) ⟶ Y)
     (t : Scheme.Hom.GeometricFiber f y) (V : X.Etale)
-    (v : (Scheme.pointSmallEtale t.1).fiber.obj V) :
-    ∃ (c : Scheme.Hom.Nbhd y) (P Q : (pullback c.1.hom f).Opens),
+    (v : (Scheme.pointSmallEtale t.val).fiber.obj V) :
+    ∃ (c : Scheme.Hom.Nbhd y) (P Q : (pullback c.obj.hom f).Opens),
       Disjoint P Q ∧ P ⊔ Q = ⊤ ∧
-      ∃ (p : (Scheme.pointSmallEtale t.1).fiber.obj (openObj f c P))
+      ∃ (p : (Scheme.pointSmallEtale t.val).fiber.obj (openObj f c P))
         (a : openObj f c P ⟶ V),
-        (Scheme.pointSmallEtale t.1).fiber.map a p = v ∧
-        (Scheme.pointSmallEtale t.1).fiber.map (openIncl f c P) p =
-          ((AlgebraicGeometry.Etale.baseChangeNbhd f y t).obj c).2 := by
+        (Scheme.pointSmallEtale t.val).fiber.map a p = v ∧
+        (Scheme.pointSmallEtale t.val).fiber.map (openIncl f c P) p =
+          ((AlgebraicGeometry.Etale.baseChangeNbhd f y t).obj c).val := by
   classical
   obtain ⟨c, Z, g, hg, ρ, hρ, W, r, a₀, ha₀, hra₀, hrs⟩ :=
     exists_pointed_etale_finite_model f y t V v
   have := hg
-  let t₀ : Scheme.Hom.GeometricFiber g c.2.left :=
+  let t₀ : Scheme.Hom.GeometricFiber g c.val.left :=
     ⟨basePt f c t ≫ ρ, by rw [Category.assoc, hρ, basePt_fst]⟩
-  let w : (Scheme.pointSmallEtale t₀.1).fiber.obj W :=
+  let w : (Scheme.pointSmallEtale t₀.val).fiber.obj W :=
     CategoryTheory.Over.homMk (r ≫ pullback.fst W.hom ρ) (by
       change (r ≫ pullback.fst W.hom ρ) ≫ W.hom = basePt f c t ≫ ρ
       rw [Category.assoc, pullback.condition, ← Category.assoc, hrs])
@@ -51,7 +51,7 @@ theorem exists_pointed_clopen_refinement
     Scheme.Hom.SplitNbhd.exists_pieceFunctor_obj_hom g t₀ (Functor.elementsMk _ W w)
   let c' := c.comp s.obj
   let gm := c.compHom s.obj
-  let θ : pullback c'.1.hom f ⟶ pullback s.obj.1.hom g :=
+  let θ : pullback c'.obj.hom f ⟶ pullback s.obj.obj.hom g :=
     pullback.lift (pullback.fst _ f) ((f.Etale.map gm.val).left ≫ ρ) (by
       rw [Category.assoc, hρ, Scheme.Hom.etale_map_left_comp_fst]
       rfl)
@@ -61,9 +61,9 @@ theorem exists_pointed_clopen_refinement
       rfl
     · simp [θ, gm, t₀]
   let P := θ ⁻¹ᵁ s.piece t₀
-  have hPc : IsClopen (P : Set (pullback c'.1.hom f : Scheme.{u})) :=
+  have hPc : IsClopen (P : Set (pullback c'.obj.hom f : Scheme.{u})) :=
     (s.isClopen t₀).preimage θ.continuous
-  let Q : (pullback c'.1.hom f).Opens := ⟨(P : Set _)ᶜ, hPc.isClosed.isOpen_compl⟩
+  let Q : (pullback c'.obj.hom f).Opens := ⟨(P : Set _)ᶜ, hPc.isClosed.isOpen_compl⟩
   have hpRange : Set.range (basePt f c' t).base ⊆ Set.range P.ι.base := by
     rw [Scheme.Opens.range_ι]
     rintro _ ⟨x, rfl⟩
@@ -73,21 +73,21 @@ theorem exists_pointed_clopen_refinement
     exact s.mem t₀
   let pt : Spec (.of Ω) ⟶ P := IsOpenImmersion.lift P.ι (basePt f c' t) hpRange
   have hpt : pt ≫ P.ι = basePt f c' t := IsOpenImmersion.lift_fac _ _ _
-  let p : (Scheme.pointSmallEtale t.1).fiber.obj (openObj f c' P) :=
+  let p : (Scheme.pointSmallEtale t.val).fiber.obj (openObj f c' P) :=
     CategoryTheory.Over.homMk pt (by
-      change pt ≫ P.ι ≫ pullback.snd c'.1.hom f = t.1
+      change pt ≫ P.ι ≫ pullback.snd c'.obj.hom f = t.val
       rw [← Category.assoc, hpt, basePt_snd])
-  let μ₁ : P.toScheme ⟶ pullback c.1.hom f := P.ι ≫ (f.Etale.map gm.val).left
+  let μ₁ : P.toScheme ⟶ pullback c.obj.hom f := P.ι ≫ (f.Etale.map gm.val).left
   let μ₂ : P.toScheme ⟶ W.left := θ.resLE (s.piece t₀) P le_rfl ≫ b.val.left
   have hμ : μ₂ ≫ W.hom = μ₁ ≫ ρ := by
     have hb : b.val.left ≫ W.hom =
-        (s.piece t₀).ι ≫ pullback.snd s.obj.1.hom g := MorphismProperty.Over.w b.val
+        (s.piece t₀).ι ≫ pullback.snd s.obj.obj.hom g := MorphismProperty.Over.w b.val
     simp only [μ₁, μ₂, Category.assoc, hb]
     rw [Scheme.Hom.resLE_comp_ι_assoc]
     simp [θ]
   let μ : P.toScheme ⟶ pullback W.hom ρ := pullback.lift μ₂ μ₁ hμ
   let a : openObj f c' P ⟶ V := MorphismProperty.Over.homMk (μ ≫ a₀) (by
-    change (μ ≫ a₀) ≫ V.hom = P.ι ≫ pullback.snd c'.1.hom f
+    change (μ ≫ a₀) ≫ V.hom = P.ι ≫ pullback.snd c'.obj.hom f
     rw [Category.assoc, ha₀, ← Category.assoc, pullback.lift_snd]
     simpa only [μ₁, Category.assoc] using
       congrArg (fun h ↦ P.ι ≫ h) (Scheme.Hom.etale_map_left_comp_snd f gm.val))

@@ -296,7 +296,7 @@ theorem exists_spanning_and_derivation [IsNoetherianRing A]
   let B := Module.finBasis k I.Cotangent
   choose y hy using fun i ↦ I.toCotangent_surjective (B i)
   choose D hD' using fun j ↦ hD (B.coord j)
-  refine ⟨fun i ↦ (y i : A), D, fun i ↦ (y i).2,
+  refine ⟨fun i ↦ (y i : A), D, fun i ↦ (y i).property,
     fun a ha ↦ ⟨fun i ↦ B.repr (I.toCotangent ⟨a, ha⟩) i, ?_⟩, fun i j ↦ ?_⟩
   · have h : I.toCotangent (⟨a, ha⟩ - ∑ i, B.repr (I.toCotangent ⟨a, ha⟩) i • y i) = 0 := by
       rw [map_sub, map_sum]
@@ -304,7 +304,7 @@ theorem exists_spanning_and_derivation [IsNoetherianRing A]
       rw [B.sum_repr, sub_self]
     rw [I.toCotangent_eq_zero] at h
     simpa [Algebra.smul_def] using h
-  · rw [hD' j (y i) (y i).2, hy, Module.Basis.coord_apply, Module.Basis.repr_self,
+  · rw [hD' j (y i) (y i).property, hy, Module.Basis.coord_apply, Module.Basis.repr_self,
       Finsupp.single_apply]
 
 variable {ε} [CharZero k]
@@ -323,7 +323,7 @@ theorem isPrime_iInf_pow_ker_of_forall_exists_derivation [IsNoetherianRing A]
   let B := Module.finBasis k I.Cotangent
   choose y hy using fun i ↦ I.toCotangent_surjective (B i)
   choose D hD' using fun j ↦ hD (B.coord j)
-  refine isPrime_iInf_pow_ker (x := fun i ↦ (y i : A)) (fun i ↦ (y i).2)
+  refine isPrime_iInf_pow_ker (x := fun i ↦ (y i : A)) (fun i ↦ (y i).property)
     (fun a ha ↦ ⟨fun i ↦ B.repr (I.toCotangent ⟨a, ha⟩) i, ?_⟩) (D := D) (fun i j ↦ ?_)
   · have h : I.toCotangent (⟨a, ha⟩ - ∑ i, B.repr (I.toCotangent ⟨a, ha⟩) i • y i) = 0 := by
       rw [map_sub, map_sum]
@@ -331,7 +331,7 @@ theorem isPrime_iInf_pow_ker_of_forall_exists_derivation [IsNoetherianRing A]
       rw [B.sum_repr, sub_self]
     rw [I.toCotangent_eq_zero] at h
     simpa [Algebra.smul_def] using h
-  · rw [hD' j (y i) (y i).2, hy, Module.Basis.coord_apply, Module.Basis.repr_self,
+  · rw [hD' j (y i) (y i).property, hy, Module.Basis.coord_apply, Module.Basis.repr_self,
       Finsupp.single_apply]
 
 omit [CharZero k] in
@@ -385,7 +385,7 @@ theorem mem_iInf_pow_ker_of_forall_exists_derivation [IsNoetherianRing A] {W : S
   choose y hy using fun i ↦ I.toCotangent_surjective (B i)
   choose D hDW hD' using fun j ↦ hD (B.coord j)
   set x : Fin (Module.finrank k I.Cotangent) → A := fun i ↦ (y i : A)
-  have hx (i) : x i ∈ I := (y i).2
+  have hx (i) : x i ∈ I := (y i).property
   have hspan : ∀ a ∈ I, ∃ c : Fin (Module.finrank k I.Cotangent) → k,
       a - ∑ i, algebraMap k A (c i) * x i ∈ I ^ 2 := fun a ha ↦ by
     refine ⟨fun i ↦ B.repr (I.toCotangent ⟨a, ha⟩) i, ?_⟩
@@ -396,7 +396,7 @@ theorem mem_iInf_pow_ker_of_forall_exists_derivation [IsNoetherianRing A] {W : S
     rw [I.toCotangent_eq_zero] at h
     simpa [Algebra.smul_def] using h
   have hDx (i j) : ε (D j (x i)) = if i = j then 1 else 0 := by
-    rw [hD' j (y i) (y i).2, hy, Module.Basis.coord_apply, Module.Basis.repr_self,
+    rw [hD' j (y i) (y i).property, hy, Module.Basis.coord_apply, Module.Basis.repr_self,
       Finsupp.single_apply]
   have key (r : ℕ) : ∀ a ∈ W, a ∈ I ^ (r + 1) := by
     induction r with
@@ -643,7 +643,7 @@ theorem height_ker_liftEquiv_le [Algebra.FiniteType k A] :
   set I := RingHom.ker ε
   let B := Module.finBasis k I.Cotangent
   choose y hy using fun i ↦ I.toCotangent_surjective (B i)
-  have h := height_ker_liftEquiv_le_card K (x := fun i ↦ (y i : A)) (fun i ↦ (y i).2)
+  have h := height_ker_liftEquiv_le_card K (x := fun i ↦ (y i : A)) (fun i ↦ (y i).property)
     fun a ha ↦ ⟨fun i ↦ B.repr (I.toCotangent ⟨a, ha⟩) i, by
       have h : I.toCotangent (⟨a, ha⟩ - ∑ i, B.repr (I.toCotangent ⟨a, ha⟩) i • y i) = 0 := by
         rw [map_sub, map_sum]

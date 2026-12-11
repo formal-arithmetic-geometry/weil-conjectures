@@ -86,6 +86,6 @@ noncomputable def popescu_special_chart_map (R : Type a) (Cbar : Type c)
     IsLocalization.Away.liftAlgHom a₀ (f := f) hu
   exact MvPolynomial.aevalTower coeff (fun j : d.E k ↦
     algebraMap D₀ T (Ideal.Quotient.mk _
-      (ULift.up (Ideal.Quotient.mk d.definingIdeal (MvPolynomial.X (.inr j.1))))))
+      (ULift.up (Ideal.Quotient.mk d.definingIdeal (MvPolynomial.X (.inr j.val))))))
 
 end Algebra

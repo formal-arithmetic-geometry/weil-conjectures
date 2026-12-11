@@ -140,7 +140,7 @@ theorem dvr_standard_root_unramified_model
   let V := Localization.AtPrime Q
   let k : V →+* T := IsLocalization.lift (fun s : Q.primeCompl ↦
     show IsUnit (phi s) from by
-      have hs := s.2
+      have hs := s.property
       change ¬ ¬ IsUnit (phi (s : D)) at hs
       exact not_not.mp hs)
   have hkD (c : D) : k (algebraMap D V c) = phi c := IsLocalization.lift_eq _ _

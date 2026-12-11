@@ -128,19 +128,19 @@ set_option backward.isDefEq.respectTransparency.types false in
 neighbourhood `(V, v)`. -/
 noncomputable def ofAffine (y : AffinePointedEtaleNeighborhood s) :
     SpecPointedEtaleNeighborhood s where
-  R := Γ(y.obj.1.left, ⊤)
-  hom := inv y.obj.1.left.toSpecΓ ≫ y.obj.1.hom
+  R := Γ(y.obj.obj.left, ⊤)
+  hom := inv y.obj.obj.left.toSpecΓ ≫ y.obj.obj.hom
   etale := by
-    have : Etale y.obj.1.hom := y.obj.1.prop
+    have : Etale y.obj.obj.hom := y.obj.obj.prop
     infer_instance
-  pt := Scheme.Γ.map y.obj.2.left.op ≫ (Scheme.ΓSpecIso (.of Ω)).hom
+  pt := Scheme.Γ.map y.obj.val.left.op ≫ (Scheme.ΓSpecIso (.of Ω)).hom
   w := by
-    have hy : Spec.map (Scheme.Γ.map y.obj.2.left.op ≫ (Scheme.ΓSpecIso (.of Ω)).hom) =
-        y.obj.2.left ≫ y.obj.1.left.toSpecΓ := by
+    have hy : Spec.map (Scheme.Γ.map y.obj.val.left.op ≫ (Scheme.ΓSpecIso (.of Ω)).hom) =
+        y.obj.val.left ≫ y.obj.obj.left.toSpecΓ := by
       rw [Spec.map_comp, SpecMap_ΓSpecIso_hom, Scheme.Γ_map_op]
       exact (Scheme.toSpecΓ_naturality _).symm
     rw [hy, Category.assoc, IsIso.hom_inv_id_assoc]
-    exact CategoryTheory.Over.w y.obj.2
+    exact CategoryTheory.Over.w y.obj.val
 
 /-- For `φ : X ⟶ Spec R`, the composite `X ⟶ Spec Γ(X) ⟶ Spec Γ(Spec R) ≅ Spec R`
 is `φ`. -/
@@ -162,14 +162,14 @@ lemma exists_eq_zero_of_ι_eq_zero (N : SpecPointedEtaleNeighborhood s) {c : N.R
   obtain ⟨k, f, g, hf⟩ := Concrete.colimit_exists_of_rep_eq.{u} _ _ _ h'
   rw [map_zero] at hf
   let y := k.unop
-  let φ : y.obj.1.left ⟶ Spec N.R := f.unop.hom.1.left
-  have hφ : φ ≫ N.hom = y.obj.1.hom := f.unop.hom.1.w.trans (Category.comp_id _)
-  have hφ' : y.obj.2.left ≫ φ = Spec.map N.pt := congrArg CommaMorphism.left f.unop.hom.2
+  let φ : y.obj.obj.left ⟶ Spec N.R := f.unop.hom.hom.left
+  have hφ : φ ≫ N.hom = y.obj.obj.hom := f.unop.hom.hom.w.trans (Category.comp_id _)
+  have hφ' : y.obj.val.left ≫ φ = Spec.map N.pt := congrArg CommaMorphism.left f.unop.hom.map_val
   refine ⟨ofAffine y, (Scheme.ΓSpecIso N.R).inv ≫ Scheme.Γ.map φ.op, ?_, ?_, hf⟩
-  · change _ = inv y.obj.1.left.toSpecΓ ≫ y.obj.1.hom
+  · change _ = inv y.obj.obj.left.toSpecΓ ≫ y.obj.obj.hom
     rw [IsIso.eq_inv_comp, ← hφ, ← Category.assoc, Spec.map_comp,
       toSpecΓ_comp_map_ΓSpecIso_inv]
-  · change _ ≫ Scheme.Γ.map y.obj.2.left.op ≫ (Scheme.ΓSpecIso (.of Ω)).hom = _
+  · change _ ≫ Scheme.Γ.map y.obj.val.left.op ≫ (Scheme.ΓSpecIso (.of Ω)).hom = _
     rw [Category.assoc, ← Category.assoc (Scheme.Γ.map φ.op), ← Scheme.Γ.map_comp,
       ← op_comp, hφ', Scheme.Γ_map_op, Scheme.ΓSpecIso_naturality, Iso.inv_hom_id_assoc]
 

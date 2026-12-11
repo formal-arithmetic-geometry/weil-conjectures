@@ -37,7 +37,7 @@ theorem existsUnique_locallyConstant_germ_evaluation (X : TopCat.{u}) (x : X) (R
     let L : X.Presheaf (Type u) :=
       { obj := fun V ↦ LocallyConstant {y : X // y ∈ unop V} R
         map := fun {U V} i ↦ TypeCat.ofHom (LocallyConstant.comap
-          ⟨fun y : {y : X // y ∈ unop V} ↦ ⟨y.1, i.unop.le y.2⟩,
+          ⟨fun y : {y : X // y ∈ unop V} ↦ ⟨y.val, i.unop.le y.property⟩,
             continuous_subtypeVal.subtype_mk _⟩)
         map_id := by intros; rfl
         map_comp := by intros; rfl }
@@ -52,7 +52,7 @@ theorem existsUnique_locallyConstant_germ_evaluation (X : TopCat.{u}) (x : X) (R
   let L : X.Presheaf (Type u) :=
     { obj := fun V ↦ LocallyConstant {y : X // y ∈ unop V} R
       map := fun {U V} i ↦ TypeCat.ofHom (LocallyConstant.comap
-        ⟨fun y : {y : X // y ∈ unop V} ↦ ⟨y.1, i.unop.le y.2⟩,
+        ⟨fun y : {y : X // y ∈ unop V} ↦ ⟨y.val, i.unop.le y.property⟩,
           continuous_subtypeVal.subtype_mk _⟩)
       map_id := by intros; rfl
       map_comp := by intros; rfl }
@@ -85,9 +85,9 @@ theorem existsUnique_locallyConstant_germ_evaluation (X : TopCat.{u}) (x : X) (R
       have hpoint : ga ⟨x, hxa⟩ = gb ⟨x, hxb⟩ := by
         rw [← hval Va hxa ga, ← hval Vb hxb gb, hab]
       let A : Opens X := ⟨Subtype.val '' {y : Va | ga y = ga ⟨x, hxa⟩},
-        Va.isOpen.isOpenMap_subtype_val _ (ga.isLocallyConstant.isOpen_fiber _)⟩
+        Va.isOpen.isOpenMap_subtypeVal _ (ga.isLocallyConstant.isOpen_fiber _)⟩
       let B : Opens X := ⟨Subtype.val '' {y : Vb | gb y = gb ⟨x, hxb⟩},
-        Vb.isOpen.isOpenMap_subtype_val _ (gb.isLocallyConstant.isOpen_fiber _)⟩
+        Vb.isOpen.isOpenMap_subtypeVal _ (gb.isLocallyConstant.isOpen_fiber _)⟩
       have hA : A ≤ Va := by
         rintro y ⟨z, hz, rfl⟩
         exact z.property

@@ -39,21 +39,21 @@ namespace TopCat
 /-- Global sections whose restrictions to `Z` agree have the same germ at every point of `Z`. -/
 private theorem restriction_eq_implies_germ_eq
     (X : TopCat.{u}) (Z : Set X) (F : X.Sheaf (Type u))
-    (s t : F.1.obj (op ⊤))
+    (s t : F.obj.obj (op ⊤))
     (h : (((Sheaf.pullbackPushforwardAdjunction (Type u)
-      (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩ : TopCat.of Z ⟶ X)).unit.app F).1.app
+      (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩ : TopCat.of Z ⟶ X)).unit.app F).hom.app
         (op ⊤)) s =
       (((Sheaf.pullbackPushforwardAdjunction (Type u)
-      (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩ : TopCat.of Z ⟶ X)).unit.app F).1.app
+      (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩ : TopCat.of Z ⟶ X)).unit.app F).hom.app
         (op ⊤)) t) (z : Z) :
-    Presheaf.germ F.1 ⊤ z.1 (by trivial) s = Presheaf.germ F.1 ⊤ z.1 (by trivial) t := by
+    Presheaf.germ F.obj ⊤ z.val (by trivial) s = Presheaf.germ F.obj ⊤ z.val (by trivial) t := by
   let i : TopCat.of Z ⟶ X := TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
-  let P := (Presheaf.pullback (Type u) i).obj F.1
-  let η := (Presheaf.pullbackPushforwardAdjunction (Type u) i).unit.app F.1
+  let P := (Presheaf.pullback (Type u) i).obj F.obj
+  let η := (Presheaf.pullbackPushforwardAdjunction (Type u) i).unit.app F.obj
   let θ := toSheafify (Opens.grothendieckTopology (TopCat.of Z)) P
   let R := (Sheaf.pullbackPushforwardAdjunction (Type u) i).unit.app F
   let a := (Sheaf.pullbackIso (Type u) i).hom.app F
-  have hc : R.1 ≫ ((Sheaf.pushforward (Type u) i).map a).1 =
+  have hc : R.hom ≫ ((Sheaf.pushforward (Type u) i).map a).hom =
       η ≫ (Presheaf.pushforward (Type u) i).map θ := by
     have : (Opens.map i).IsContinuous (Opens.grothendieckTopology X)
         (Opens.grothendieckTopology (TopCat.of Z)) := by
@@ -65,14 +65,14 @@ private theorem restriction_eq_implies_germ_eq
       (Functor.sheafPullbackConstruction.sheafAdjunctionContinuous
         (Opens.map i) (Type u) (Opens.grothendieckTopology X)
           (Opens.grothendieckTopology (TopCat.of Z))) F
-    change R.1 ≫ ((Sheaf.pushforward (Type u) i).map a).1 = _
-    exact congrArg (fun f => f.1) e
+    change R.hom ≫ ((Sheaf.pushforward (Type u) i).map a).hom = _
+    exact congrArg (fun f => f.hom) e
   have he : (η.app (op ⊤) ≫ θ.app (op ((Opens.map i).obj ⊤))) s =
       (η.app (op ⊤) ≫ θ.app (op ((Opens.map i).obj ⊤))) t := by
     have e := congrArg (fun f => f.app (op ⊤)) hc
-    have hs := congrArg (((Sheaf.pushforward (Type u) i).map a).1.app (op ⊤)) h
-    change (R.1 ≫ ((Sheaf.pushforward (Type u) i).map a).1).app (op ⊤) s =
-      (R.1 ≫ ((Sheaf.pushforward (Type u) i).map a).1).app (op ⊤) t at hs
+    have hs := congrArg (((Sheaf.pushforward (Type u) i).map a).hom.app (op ⊤)) h
+    change (R.hom ≫ ((Sheaf.pushforward (Type u) i).map a).hom).app (op ⊤) s =
+      (R.hom ≫ ((Sheaf.pushforward (Type u) i).map a).hom).app (op ⊤) t at hs
     rw [e] at hs
     exact hs
   have hθ := Presheaf.stalkFunctor_map_unit_toSheafify_isIso z (Type u) P
@@ -88,12 +88,12 @@ private theorem restriction_eq_implies_germ_eq
     simp only [ConcreteCategory.comp_apply] at he'
     convert he' using 1
   apply (CategoryTheory.isIso_iff_bijective
-    (Presheaf.stalkPullbackIso (Type u) i F.1 z).hom).mp (inferInstance :
-      IsIso (Presheaf.stalkPullbackIso (Type u) i F.1 z).hom) |>.1
-  change (Presheaf.germ F.1 ⊤ (i z) (by trivial) ≫
-      Presheaf.stalkPullbackHom (Type u) i F.1 z) s =
-    (Presheaf.germ F.1 ⊤ (i z) (by trivial) ≫
-      Presheaf.stalkPullbackHom (Type u) i F.1 z) t
+    (Presheaf.stalkPullbackIso (Type u) i F.obj z).hom).mp (inferInstance :
+      IsIso (Presheaf.stalkPullbackIso (Type u) i F.obj z).hom) |>.1
+  change (Presheaf.germ F.obj ⊤ (i z) (by trivial) ≫
+      Presheaf.stalkPullbackHom (Type u) i F.obj z) s =
+    (Presheaf.germ F.obj ⊤ (i z) (by trivial) ≫
+      Presheaf.stalkPullbackHom (Type u) i F.obj z) t
   rw [Presheaf.germ_stalkPullbackHom]
   simp only [P, η] at hg
   simp only [ConcreteCategory.comp_apply]
@@ -110,21 +110,21 @@ theorem spectral_closed_restriction
     let i : TopCat.of Z ⟶ X := TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
     let R := (Sheaf.pullbackPushforwardAdjunction (Type u) i).unit.app F
     Function.Bijective
-      (fun s : F.1.obj (op ⊤) =>
-        (R.1.app (op ⊤)) s) := by
+      (fun s : F.obj.obj (op ⊤) =>
+        (R.hom.app (op ⊤)) s) := by
   constructor
   · intro s t h
     apply Presheaf.section_ext F ⊤ s t
     intro x hx
     have : ConnectedSpace (↥(Z ∩ closure ({x} : Set X))) := hconn x
     obtain ⟨z⟩ := (inferInstance : Nonempty (↥(Z ∩ closure ({x} : Set X))))
-    have hg := restriction_eq_implies_germ_eq X Z F s t h ⟨z.1, z.2.1⟩
-    obtain ⟨W, hzW, i₁, i₂, heq⟩ := Presheaf.germ_eq F.1 z.1 (by trivial) (by trivial) s t hg
+    have hg := restriction_eq_implies_germ_eq X Z F s t h ⟨z.val, z.property.1⟩
+    obtain ⟨W, hzW, i₁, i₂, heq⟩ := Presheaf.germ_eq F.obj z.val (by trivial) (by trivial) s t hg
     have hxW : x ∈ W :=
-      (specializes_iff_mem_closure.mpr z.2.2).mem_open W.isOpen hzW
+      (specializes_iff_mem_closure.mpr z.property.2).mem_open W.isOpen hzW
     have hi : i₁ = i₂ := Subsingleton.elim _ _
     rw [← hi] at heq
-    simpa only [Presheaf.germ_res_apply] using congrArg (Presheaf.germ F.1 W x hxW) heq
+    simpa only [Presheaf.germ_res_apply] using congrArg (Presheaf.germ F.obj W x hxW) heq
   · exact spectral_closed_restriction_surjective X Z hZ hconn F
 
 end TopCat

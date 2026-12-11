@@ -43,7 +43,7 @@ maps dual to multiplication by `ℓ : M[ℓⁿ⁺¹] → M[ℓⁿ]` followed by 
 def torsionDualLimit :
     AddSubgroup (∀ n : ℕ, AddSubgroup.torsionBy M ((ℓ : ℤ) ^ n) →+ ZMod (ℓ ^ n)) where
   carrier := {ψ | ∀ n (y : AddSubgroup.torsionBy M ((ℓ : ℤ) ^ (n + 1))),
-    ψ n ⟨(ℓ : ℤ) • (y : M), AddSubgroup.zsmul_mem_torsionBy_pow y.2⟩ =
+    ψ n ⟨(ℓ : ℤ) • (y : M), AddSubgroup.zsmul_mem_torsionBy_pow y.property⟩ =
       ZMod.castHom (pow_dvd_pow ℓ (Nat.le_add_right n 1)) (ZMod (ℓ ^ n)) (ψ (n + 1) y)}
   add_mem' {ψ χ} hψ hχ n y := by
     simp only [Pi.add_apply, AddMonoidHom.add_apply, hψ n y, hχ n y, map_add]
@@ -57,10 +57,10 @@ omit [Fact ℓ.Prime] in
 lemma torsionDualLimit.apply_zsmul (ψ : torsionDualLimit ℓ M) (n : ℕ)
     (y : AddSubgroup.torsionBy M ((ℓ : ℤ) ^ (n + 1))) :
     (ψ : ∀ n : ℕ, AddSubgroup.torsionBy M ((ℓ : ℤ) ^ n) →+ ZMod (ℓ ^ n)) n
-        ⟨(ℓ : ℤ) • (y : M), AddSubgroup.zsmul_mem_torsionBy_pow y.2⟩ =
+        ⟨(ℓ : ℤ) • (y : M), AddSubgroup.zsmul_mem_torsionBy_pow y.property⟩ =
       ZMod.castHom (pow_dvd_pow ℓ (Nat.le_add_right n 1)) (ZMod (ℓ ^ n))
         ((ψ : ∀ n : ℕ, AddSubgroup.torsionBy M ((ℓ : ℤ) ^ n) →+ ZMod (ℓ ^ n)) (n + 1) y) :=
-  ψ.2 n y
+  ψ.property n y
 
 namespace tateModule
 
@@ -129,18 +129,18 @@ lemma exists_coordTorsion_eq
     (y : AddSubgroup.torsionBy M ((ℓ : ℤ) ^ n)) :
     ∃ t : tateModule ℓ M, coordTorsion t n = y := by
   let u : ∀ k : ℕ, {x : M // (ℓ : ℤ) ^ (n + k) • x = 0} := fun k ↦ Nat.rec
-    ⟨y, y.2⟩ (fun k uk ↦ ⟨(hdiv (n + k) uk.1 uk.2).choose, by
+    ⟨y, y.property⟩ (fun k uk ↦ ⟨(hdiv (n + k) uk.val uk.property).choose, by
       rw [Nat.succ_eq_add_one, ← add_assoc, pow_succ, mul_smul,
-        (hdiv (n + k) uk.1 uk.2).choose_spec, uk.2]⟩) k
-  have hu (k : ℕ) : (ℓ : ℤ) • (u (k + 1)).1 = (u k).1 :=
-    (hdiv (n + k) (u k).1 (u k).2).choose_spec
-  have hpow (k : ℕ) : (ℓ : ℤ) ^ k • (u k).1 = y := by
+        (hdiv (n + k) uk.val uk.property).choose_spec, uk.property]⟩) k
+  have hu (k : ℕ) : (ℓ : ℤ) • (u (k + 1)).val = (u k).val :=
+    (hdiv (n + k) (u k).val (u k).property).choose_spec
+  have hpow (k : ℕ) : (ℓ : ℤ) ^ k • (u k).val = y := by
     induction k with
     | zero => exact one_smul ℤ _
     | succ k ih => rw [pow_succ, mul_smul, hu, ih]
-  refine ⟨⟨fun k ↦ (ℓ : ℤ) ^ n • (u k).1, fun k ↦ ?_, fun k ↦ ?_⟩, Subtype.ext (hpow n)⟩
+  refine ⟨⟨fun k ↦ (ℓ : ℤ) ^ n • (u k).val, fun k ↦ ?_, fun k ↦ ?_⟩, Subtype.ext (hpow n)⟩
   · rw [smul_smul, ← pow_add, add_comm]
-    exact (u k).2
+    exact (u k).property
   · rw [smul_comm, hu]
 
 omit [Fact ℓ.Prime] in
@@ -194,7 +194,7 @@ noncomputable def ofDual (f : tateModule ℓ M →ₗ[ℤ_[ℓ]] ℤ_[ℓ]) : to
   ⟨ofDualAux hdiv f, fun n y ↦ by
     obtain ⟨t, rfl⟩ := exists_coordTorsion_eq hdiv (n + 1) y
     have h : (⟨(ℓ : ℤ) • (coordTorsion t (n + 1) : M),
-        AddSubgroup.zsmul_mem_torsionBy_pow (coordTorsion t (n + 1)).2⟩ :
+        AddSubgroup.zsmul_mem_torsionBy_pow (coordTorsion t (n + 1)).property⟩ :
           AddSubgroup.torsionBy M ((ℓ : ℤ) ^ n)) = coordTorsion t n :=
       Subtype.ext (zsmul_coe_succ t n)
     rw [h, ofDualAux_coordTorsion, ofDualAux_coordTorsion, PadicInt.castHom_toZModPow_succ]⟩
@@ -237,14 +237,14 @@ omit [Fact ℓ.Prime] in
 /-- The inverses of compatible isomorphisms of torsion subgroups are compatible. -/
 lemma symm_zsmul_of_torsion
     (he : ∀ (n : ℕ) (x : AddSubgroup.torsionBy M ((ℓ : ℤ) ^ (n + 1))),
-      (e n ⟨(ℓ : ℤ) • (x : M), AddSubgroup.zsmul_mem_torsionBy_pow x.2⟩ : N) =
+      (e n ⟨(ℓ : ℤ) • (x : M), AddSubgroup.zsmul_mem_torsionBy_pow x.property⟩ : N) =
         (ℓ : ℤ) • (e (n + 1) x : N)) (n : ℕ) (y : AddSubgroup.torsionBy N ((ℓ : ℤ) ^ (n + 1))) :
-    ((e n).symm ⟨(ℓ : ℤ) • (y : N), AddSubgroup.zsmul_mem_torsionBy_pow y.2⟩ : M) =
+    ((e n).symm ⟨(ℓ : ℤ) • (y : N), AddSubgroup.zsmul_mem_torsionBy_pow y.property⟩ : M) =
       (ℓ : ℤ) • ((e (n + 1)).symm y : M) := by
-  have h : (⟨(ℓ : ℤ) • (y : N), AddSubgroup.zsmul_mem_torsionBy_pow y.2⟩ :
+  have h : (⟨(ℓ : ℤ) • (y : N), AddSubgroup.zsmul_mem_torsionBy_pow y.property⟩ :
       AddSubgroup.torsionBy N ((ℓ : ℤ) ^ n)) =
       e n ⟨(ℓ : ℤ) • ((e (n + 1)).symm y : M),
-        AddSubgroup.zsmul_mem_torsionBy_pow ((e (n + 1)).symm y).2⟩ :=
+        AddSubgroup.zsmul_mem_torsionBy_pow ((e (n + 1)).symm y).property⟩ :=
     Subtype.ext (by rw [he, AddEquiv.apply_symm_apply])
   rw [h, AddEquiv.symm_apply_apply]
 
@@ -253,12 +253,12 @@ lemma symm_zsmul_of_torsion
 `T_ℓ M ≃ T_ℓ N`, acting coordinatewise. -/
 noncomputable def congrOfTorsion
     (he : ∀ (n : ℕ) (x : AddSubgroup.torsionBy M ((ℓ : ℤ) ^ (n + 1))),
-      (e n ⟨(ℓ : ℤ) • (x : M), AddSubgroup.zsmul_mem_torsionBy_pow x.2⟩ : N) =
+      (e n ⟨(ℓ : ℤ) • (x : M), AddSubgroup.zsmul_mem_torsionBy_pow x.property⟩ : N) =
         (ℓ : ℤ) • (e (n + 1) x : N)) : tateModule ℓ M ≃ₗ[ℤ_[ℓ]] tateModule ℓ N where
-  toFun t := ⟨fun n ↦ (e n (coordTorsion t n) : N), fun n ↦ (e n _).2, fun n ↦
+  toFun t := ⟨fun n ↦ (e n (coordTorsion t n) : N), fun n ↦ (e n _).property, fun n ↦
     (he n (coordTorsion t (n + 1))).symm.trans
       (congrArg (fun z ↦ (e n z : N)) (Subtype.ext (zsmul_coe_succ t n)))⟩
-  invFun t := ⟨fun n ↦ ((e n).symm (coordTorsion t n) : M), fun n ↦ ((e n).symm _).2,
+  invFun t := ⟨fun n ↦ ((e n).symm (coordTorsion t n) : M), fun n ↦ ((e n).symm _).property,
     fun n ↦ (symm_zsmul_of_torsion e he n (coordTorsion t (n + 1))).symm.trans
       (congrArg (fun z ↦ ((e n).symm z : M)) (Subtype.ext (zsmul_coe_succ t n)))⟩
   left_inv t := Subtype.ext <| funext fun n ↦
@@ -272,7 +272,7 @@ noncomputable def congrOfTorsion
 
 lemma coe_congrOfTorsion_apply
     (he : ∀ (n : ℕ) (x : AddSubgroup.torsionBy M ((ℓ : ℤ) ^ (n + 1))),
-      (e n ⟨(ℓ : ℤ) • (x : M), AddSubgroup.zsmul_mem_torsionBy_pow x.2⟩ : N) =
+      (e n ⟨(ℓ : ℤ) • (x : M), AddSubgroup.zsmul_mem_torsionBy_pow x.property⟩ : N) =
         (ℓ : ℤ) • (e (n + 1) x : N)) (t : tateModule ℓ M) (n : ℕ) :
     ((congrOfTorsion e he t : tateModule ℓ N) : ∀ _ : ℕ, N) n = e n (coordTorsion t n) :=
   rfl
@@ -290,17 +290,17 @@ theorem exists_zsmul_eq_of_natCard_torsionBy {r : ℕ} (hℓ : ℓ ≠ 0)
     (hcard : ∀ n, Nat.card (AddSubgroup.torsionBy M ((ℓ : ℤ) ^ n)) = ℓ ^ (r * n)) (n : ℕ)
     (y : M) (hy : (ℓ : ℤ) ^ n • y = 0) : ∃ z : M, (ℓ : ℤ) • z = y := by
   let φ : AddSubgroup.torsionBy M ((ℓ : ℤ) ^ (n + 1)) →+ AddSubgroup.torsionBy M ((ℓ : ℤ) ^ n) :=
-    { toFun z := ⟨(ℓ : ℤ) • (z : M), AddSubgroup.zsmul_mem_torsionBy_pow z.2⟩
+    { toFun z := ⟨(ℓ : ℤ) • (z : M), AddSubgroup.zsmul_mem_torsionBy_pow z.property⟩
       map_zero' := Subtype.ext (smul_zero _)
       map_add' z z' := Subtype.ext (smul_add _ _ _) }
   let eK : φ.ker ≃ AddSubgroup.torsionBy M ((ℓ : ℤ) ^ 1) :=
-    { toFun z := ⟨z.1.1, (Submodule.mem_torsionBy_iff _ _).2 (by
+    { toFun z := ⟨z.val.val, (Submodule.mem_torsionBy_iff _ _).2 (by
         rw [pow_one]
-        exact congrArg Subtype.val (AddMonoidHom.mem_ker.mp z.2))⟩
+        exact congrArg Subtype.val (AddMonoidHom.mem_ker.mp z.property))⟩
       invFun w := by
         have hw : (ℓ : ℤ) • (w : M) = 0 := by
-          simpa using (Submodule.mem_torsionBy_iff _ _).1 w.2
-        exact ⟨⟨w.1, (Submodule.mem_torsionBy_iff _ _).2 (by rw [pow_succ, mul_smul, hw,
+          simpa using (Submodule.mem_torsionBy_iff _ _).1 w.property
+        exact ⟨⟨w.val, (Submodule.mem_torsionBy_iff _ _).2 (by rw [pow_succ, mul_smul, hw,
           smul_zero])⟩, AddMonoidHom.mem_ker.2 (Subtype.ext hw)⟩
       left_inv z := rfl
       right_inv w := rfl }

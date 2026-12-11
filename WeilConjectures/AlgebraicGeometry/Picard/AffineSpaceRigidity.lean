@@ -158,9 +158,9 @@ theorem exists_appLE_lift_eq_mul [IsAlgClosed k] {X : Scheme.{u}} [IsIntegral X]
         (algebraMap k (Localization.Away f)))) ⁻¹ᵁ W)ˣ) :
     ∃ c : Γ(Spec (.of k), ⊤),
       (pullback.lift (𝟙 X) (sX ≫ p) (by simp [hp])).appLE _ W
-          (le_preimage_lift_preimage_fst _ _ W) u.1 =
+          (le_preimage_lift_preimage_fst _ _ W) u.val =
         sX.appLE ⊤ W le_top c * (pullback.lift (𝟙 X) (sX ≫ q) (by simp [hq])).appLE _ W
-          (le_preimage_lift_preimage_fst _ _ W) u.1 := by
+          (le_preimage_lift_preimage_fst _ _ W) u.val := by
   by_cases hne : Nonempty W
   swap
   · have : Subsingleton Γ(X, W) := CommRingCat.subsingleton_of_isTerminal
@@ -170,10 +170,10 @@ theorem exists_appLE_lift_eq_mul [IsAlgClosed k] {X : Scheme.{u}} [IsIntegral X]
   let := ((sX.appLE ⊤ W le_top).hom.comp (Scheme.ΓSpecIso (.of k)).inv.hom).toAlgebra
   obtain ⟨e, he1, he2⟩ := exists_ringEquiv_tensor_app_preimage_fst (R := Localization.Away f) sX hW
   obtain ⟨a, r, har⟩ := TensorProduct.exists_units_eq_tmul Γ(X, W) hf (Units.map e.symm u)
-  have hu : u.1 = _ := (e.symm_apply_eq.mp har).trans (by
+  have hu : u.val = _ := (e.symm_apply_eq.mp har).trans (by
     rw [← mul_one (a : Γ(X, W)), ← one_mul (r : Localization.Away f),
       ← Algebra.TensorProduct.tmul_mul_tmul, map_mul, he1, he2])
-  let t (s : (Localization.Away f)ˣ) := (Scheme.ΓSpecIso (.of (Localization.Away f))).inv s.1
+  let t (s : (Localization.Away f)ˣ) := (Scheme.ΓSpecIso (.of (Localization.Away f))).inv s.val
   refine ⟨p.appTop (t r) * q.appTop (t r⁻¹), ?_⟩
   have hQ : sX.appLE ⊤ W le_top (q.appTop (t r⁻¹)) * sX.appLE ⊤ W le_top (q.appTop (t r)) = 1 := by
     rw [← map_mul, ← map_mul, ← map_mul, ← Units.val_mul, inv_mul_cancel, Units.val_one, map_one,
@@ -260,8 +260,8 @@ theorem nonempty_iso_pullback_of_appLE_eq_mul {X Y S : Scheme.{u}} [IsIntegral X
     (hS : IsField Γ(S, ⊤)) (M : Y.Modules)
     (hM : ∀ x : X, ∃ V : X.Opens, x ∈ V ∧ ∃ e : Γ(M, π ⁻¹ᵁ V), IsFreeGenerator e)
     (hu : ∀ W : X.Opens, IsAffineOpen W → ∀ u : Γ(Y, π ⁻¹ᵁ W)ˣ, ∃ c : Γ(S, ⊤),
-      σp.appLE _ W (le_preimage_preimage_of_comp_eq_id hp W) u.1 =
-        sX.appLE ⊤ W le_top c * σq.appLE _ W (le_preimage_preimage_of_comp_eq_id hq W) u.1) :
+      σp.appLE _ W (le_preimage_preimage_of_comp_eq_id hp W) u.val =
+        sX.appLE ⊤ W le_top c * σq.appLE _ W (le_preimage_preimage_of_comp_eq_id hq W) u.val) :
     Nonempty ((Scheme.Modules.pullback σp).obj M ≅ (Scheme.Modules.pullback σq).obj M) := by
   have hle := le_preimage_preimage_of_comp_eq_id hp
   have hle' := le_preimage_preimage_of_comp_eq_id hq
@@ -290,8 +290,8 @@ theorem nonempty_iso_pullback_of_appLE_eq_mul {X Y S : Scheme.{u}} [IsIntegral X
   choose w hw using fun i j ↦ ((hE j).map (π.preimage_mono (inf_le_right : V i ⊓ V j ≤ _)))
     |>.exists_unit_smul_eq ((hE i).map (π.preimage_mono (inf_le_left : V i ⊓ V j ≤ _)))
   have key (i j : X) (O : X.Opens) (hO : O ≤ V i ⊓ V j) :
-      sX.appLE ⊤ O le_top (c i) * σq.appLE _ O (hO.trans (hle' _)) (w i j).1 =
-        σp.appLE _ O (hO.trans (hle _)) (w i j).1 * sX.appLE ⊤ O le_top (c j) := by
+      sX.appLE ⊤ O le_top (c i) * σq.appLE _ O (hO.trans (hle' _)) (w i j).val =
+        σp.appLE _ O (hO.trans (hle _)) (w i j).val * sX.appLE ⊤ O le_top (c j) := by
     by_cases hne : (O : Set X).Nonempty
     swap
     · have : Subsingleton Γ(X, O) := CommRingCat.subsingleton_of_isTerminal
@@ -315,7 +315,7 @@ theorem nonempty_iso_pullback_of_appLE_eq_mul {X Y S : Scheme.{u}} [IsIntegral X
     simp only [map_mul, Scheme.Hom.map_appLE_apply, Scheme.Hom.appLE_map_apply] at hP hQ hci hcj
     refine ((u j).isUnit.map (σq.appLE _ _ (hTj.trans (hle' _))).hom).mul_right_cancel ?_
     linear_combination (-sX.appLE ⊤ _ le_top (c i)) * hQ - hci + hP +
-      σp.appLE _ _ (hTO.trans (hO.trans (hle _))) (w i j).1 * hcj
+      σp.appLE _ _ (hTO.trans (hO.trans (hle _))) (w i j).val * hcj
   let e (i : X) : Γ((Scheme.Modules.pullback σp).obj M, V i) :=
     ((Scheme.Modules.pullback σp).obj M).presheaf.map (homOfLE (hle (V i))).op
       (pullbackSection σp (E i))
@@ -334,7 +334,7 @@ theorem nonempty_iso_pullback_of_appLE_eq_mul {X Y S : Scheme.{u}} [IsIntegral X
     (π.preimage_mono inf_le_right) (hw i j) (hO.trans (hle _))] at hab
   rw [pullbackSection_map_eq_appLE_smul σq (π.preimage_mono inf_le_left)
     (π.preimage_mono inf_le_right) (hw i j) (hO.trans (hle' _))]
-  have hab' : a * σp.appLE _ O (hO.trans (hle _)) (w i j).1 = b := by
+  have hab' : a * σp.appLE _ O (hO.trans (hle _)) (w i j).val = b := by
     refine (((hE j).pullback_unit_app σp).map (hj.trans (hle _))).smul_left_injective ?_
     dsimp only
     rw [mul_smul]

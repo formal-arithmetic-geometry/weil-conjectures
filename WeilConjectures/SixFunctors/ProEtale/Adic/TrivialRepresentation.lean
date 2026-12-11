@@ -28,12 +28,12 @@ variable {l : ℕ} [Fact l.Prime] {T : Type*} [TopologicalSpace T]
 
 /-- A locally finite function on a preconnected space is constant. -/
 lemma locallyFiniteFunctions_apply_eq [PreconnectedSpace T] (f : locallyFiniteFunctions l T)
-    (x y : T) : f.1 x = f.1 y :=
-  (isPreconnected_univ.image f.1 f.1.continuous.continuousOn).subsingleton
+    (x y : T) : f.val x = f.val y :=
+  (isPreconnected_univ.image f.val f.val.continuous.continuousOn).subsingleton
     ⟨x, trivial, rfl⟩ ⟨y, trivial, rfl⟩
 
 lemma locallyFiniteFunctions_eq_algebraMap [PreconnectedSpace T] (f : locallyFiniteFunctions l T)
-    (x : T) : f = algebraMap (PadicAlgCl l) (locallyFiniteFunctions l T) (f.1 x) :=
+    (x : T) : f = algebraMap (PadicAlgCl l) (locallyFiniteFunctions l T) (f.val x) :=
   Subtype.ext (ContinuousMap.ext fun y ↦ locallyFiniteFunctions_apply_eq f y x)
 
 variable (l T) in
@@ -43,8 +43,8 @@ noncomputable def locallyFiniteFunctionsEquiv [ConnectedSpace T] :
   (AlgEquiv.ofBijective (Algebra.ofId (PadicAlgCl l) (locallyFiniteFunctions l T))
     ⟨fun a b h ↦ by
       have x : T := Classical.arbitrary T
-      simpa using congrArg (fun f : locallyFiniteFunctions l T ↦ f.1 x) h,
-    fun f ↦ ⟨f.1 (Classical.arbitrary T),
+      simpa using congrArg (fun f : locallyFiniteFunctions l T ↦ f.val x) h,
+    fun f ↦ ⟨f.val (Classical.arbitrary T),
       (locallyFiniteFunctions_eq_algebraMap f _).symm⟩⟩).symm
 
 end PadicAlgCl

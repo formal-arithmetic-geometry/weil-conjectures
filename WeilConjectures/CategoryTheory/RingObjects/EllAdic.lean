@@ -92,13 +92,13 @@ def finiteIntermediateFieldValued : Subring C(U, PadicAlgCl ℓ) where
   mul_mem' := by
     rintro f g ⟨E, hE, hf⟩ ⟨F, hF, hg⟩
     refine ⟨E ⊔ F, by have := hE; have := hF; infer_instance, fun x ↦ ?_⟩
-    rw [ContinuousMap.mul_apply]
+    rw [mul_apply]
     exact mul_mem (IsMemLE.le_iff_mem_imp_mem.mp le_sup_left (hf x))
       (IsMemLE.le_iff_mem_imp_mem.mp le_sup_right (hg x))
   add_mem' := by
     rintro f g ⟨E, hE, hf⟩ ⟨F, hF, hg⟩
     refine ⟨E ⊔ F, by have := hE; have := hF; infer_instance, fun x ↦ ?_⟩
-    rw [ContinuousMap.add_apply]
+    rw [add_apply]
     exact add_mem (IsMemLE.le_iff_mem_imp_mem.mp le_sup_left (hf x))
       (IsMemLE.le_iff_mem_imp_mem.mp le_sup_right (hg x))
   one_mem' := ⟨⊥, inferInstance, fun _ ↦ one_mem ⊥⟩
@@ -117,12 +117,13 @@ order, the compositum of two finite subextensions being finite. -/
 abbrev FiniteIntermediateField : Type :=
   {E : IntermediateField ℚ_[ℓ] (PadicAlgCl ℓ) // FiniteDimensional ℚ_[ℓ] E}
 
-instance (E : FiniteIntermediateField ℓ) : FiniteDimensional ℚ_[ℓ] E.1 := E.2
+instance (E : FiniteIntermediateField ℓ) : FiniteDimensional ℚ_[ℓ] E.val := E.property
 
 instance : Nonempty (FiniteIntermediateField ℓ) := ⟨⟨⊥, inferInstance⟩⟩
 
 instance : IsDirectedOrder (FiniteIntermediateField ℓ) where
-  directed E F := ⟨⟨E.1 ⊔ F.1, inferInstance⟩, le_sup_left (a := E.1), le_sup_right (a := E.1)⟩
+  directed E F := ⟨⟨E.val ⊔ F.val, inferInstance⟩, le_sup_left (a := E.val), le_sup_right (a :=
+      E.val)⟩
 
 end PadicAlgCl
 
@@ -227,7 +228,7 @@ variable [Algebra ℚ_[ℓ] E] [IsScalarTower ℚ_[ℓ] E (PadicAlgCl ℓ)]
 lemma algebraMap_padicInt_mem_integers (x : ℤ_[ℓ]) :
     algebraMap ℚ_[ℓ] E x ∈ PadicAlgCl.integers ℓ E := by
   rw [PadicAlgCl.mem_integers_iff, ← IsScalarTower.algebraMap_apply]
-  exact_mod_cast (PadicAlgCl.norm_extends ℓ (x : ℚ_[ℓ])).le.trans x.2
+  exact_mod_cast (PadicAlgCl.norm_extends ℓ (x : ℚ_[ℓ])).le.trans x.property
 
 /-- The structure map `ℤ_ℓ → 𝒪_E`, the restriction of `ℚ_ℓ → E` to the rings of integers. -/
 noncomputable def padicIntToIntegers : ℤ_[ℓ] →+* PadicAlgCl.integers ℓ E :=
@@ -263,14 +264,14 @@ noncomputable def padicAlgClRingPresheaf : X.ProEtᵒᵖ ⥤ RingCat.{u + 1} whe
       (((((ContinuousMap.compRightAlgHom ℤ (PadicAlgCl ℓ) f.unop.left.base.hom).toRingHom).comp
           (PadicAlgCl.finiteIntermediateFieldValued ℓ _).subtype).codRestrict
           (PadicAlgCl.finiteIntermediateFieldValued ℓ _) (fun g ↦ by
-            obtain ⟨E, hE, hg⟩ := g.2
+            obtain ⟨E, hE, hg⟩ := g.property
             exact ⟨E, hE, fun x ↦ hg _⟩)).comp ULift.ringEquiv.toRingHom))
   map_id _ := rfl
   map_comp _ _ := rfl
 
 lemma padicAlgClRingPresheaf_map_apply {U V : X.ProEtᵒᵖ} (f : U ⟶ V)
     (g : ULift.{u + 1} (PadicAlgCl.finiteIntermediateFieldValued ℓ U.unop.left)) :
-    ((padicAlgClRingPresheaf X ℓ).map f g).down.1 = g.down.1.comp f.unop.left.base.hom :=
+    ((padicAlgClRingPresheaf X ℓ).map f g).down.val = g.down.val.comp f.unop.left.base.hom :=
   rfl
 
 
@@ -380,7 +381,7 @@ noncomputable def padicSubfieldSheafMapOfLE {E F : IntermediateField ℚ_[ℓ] (
 `ℚ_ℓ` ordered by inclusion. -/
 noncomputable def padicSubfieldSheafFunctor :
     PadicAlgCl.FiniteIntermediateField ℓ ⥤ Sheaf (ProEt.topology X) RingCat.{u + 1} where
-  obj E := padicSubfieldSheaf X ℓ E.1
+  obj E := padicSubfieldSheaf X ℓ E.val
   map f := padicSubfieldSheafMapOfLE X ℓ (leOfHom f)
   map_id _ := rfl
   map_comp _ _ := rfl
@@ -391,7 +392,7 @@ noncomputable def padicAlgClSheafCocone :
     Cocone (padicSubfieldSheafFunctor X ℓ ⋙
       sheafCompose (ProEt.topology X) (forget₂ RingCat.{u + 1} Ab.{u + 1})) :=
   Cocone.mk (padicAlgClSheaf X ℓ)
-    { app E := padicSubfieldSheafToPadicAlgClSheaf X ℓ E.1
+    { app E := padicSubfieldSheafToPadicAlgClSheaf X ℓ E.val
       naturality _ _ f := by
         refine Eq.trans ?_ (Category.comp_id _).symm
         exact Sheaf.sheafCompose_map_comp_sheafComposeToSheafify _ _
@@ -404,10 +405,10 @@ noncomputable def padicAlgClPresheafCocone :
     Cocone (padicSubfieldSheafFunctor X ℓ ⋙ sheafToPresheaf _ _ ⋙
       (Functor.whiskeringRight _ _ _).obj (forget₂ RingCat.{u + 1} Ab.{u + 1})) :=
   Cocone.mk (padicAlgClRingPresheaf X ℓ ⋙ forget₂ RingCat.{u + 1} Ab.{u + 1})
-    { app E := Functor.whiskerRight (letI := PadicAlgCl.normedFieldOfAlgebra ℓ E.1
-        continuousMapRingPresheafToPadicAlgCl X ℓ (algebraMap E.1 (PadicAlgCl ℓ))
-          (continuous_algebraMap_padicAlgCl_of_algebra ℓ E.1)
-          ⟨_, finiteDimensional_fieldRange_toAlgHom ℓ E.1, fun t ↦ ⟨t, rfl⟩⟩) _
+    { app E := Functor.whiskerRight (letI := PadicAlgCl.normedFieldOfAlgebra ℓ E.val
+        continuousMapRingPresheafToPadicAlgCl X ℓ (algebraMap E.val (PadicAlgCl ℓ))
+          (continuous_algebraMap_padicAlgCl_of_algebra ℓ E.val)
+          ⟨_, finiteDimensional_fieldRange_toAlgHom ℓ E.val, fun t ↦ ⟨t, rfl⟩⟩) _
       naturality _ _ _ := rfl }
 
 /-- The presheaf `U ↦ {f ∈ C(U, ℚ̄_ℓ) | f takes values in a finite subextension}` is the
@@ -423,7 +424,8 @@ noncomputable def isColimitPadicAlgClPresheafCocone :
   · intro x
     obtain ⟨⟨f, E, hE, hf⟩⟩ := x
     let := PadicAlgCl.normedFieldOfAlgebra ℓ E
-    refine ⟨⟨E, hE⟩, ULift.up (⟨fun x ↦ ⟨f x, hf x⟩, continuous_induced_rng.mpr f.2⟩ :
+    refine ⟨⟨E, hE⟩, ULift.up (⟨fun x ↦ ⟨f x, hf x⟩, continuous_induced_rng.mpr f.continuous_toFun⟩
+        :
       C(U.unop.left, E)), ?_⟩
     rfl
   · intro E x y h
@@ -448,7 +450,7 @@ noncomputable def isColimitPadicAlgClSheafCocone : IsColimit (padicAlgClSheafCoc
         sheafCompose (ProEt.topology X) (forget₂ RingCat.{u + 1} Ab.{u + 1}) :=
     NatIso.ofComponents (fun E ↦ Sheaf.sheafifyRingPresheafIso.{u + 1, u, u + 1} _ _) fun f ↦ by
       simp [Sheaf.sheafCompose_map_eq]
-  refine (IsColimit.precomposeHomEquiv α _).1 ?_
+  refine (IsColimit.precomposeHomEquiv α _).toFun ?_
   refine IsColimit.ofIsoColimit (isColimitOfPreserves (presheafToSheaf _ Ab.{u + 1})
     (isColimitPadicAlgClPresheafCocone X ℓ)) (Cocone.ext (Iso.refl _) fun E ↦ ?_)
   simp only [Functor.mapCocone_ι_app, Iso.refl_hom, Category.comp_id, Cocone.precompose_obj_ι,

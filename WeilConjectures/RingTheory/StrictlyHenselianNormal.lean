@@ -47,8 +47,8 @@ variable {R Ω : Type*} [CommRing R] [Field Ω] [Algebra R Ω]
 /-- The localization at a prime `Q` of the integral closure of `R` in a field `Ω` maps to `Ω`. -/
 noncomputable def atPrimeToField : Localization.AtPrime Q →+* Ω :=
   IsLocalization.lift (M := Q.primeCompl) (g := (integralClosure R Ω).val.toRingHom) fun s ↦
-    IsUnit.mk0 _ fun h ↦ s.2 (by
-      have : s.1 = 0 := Subtype.ext h
+    IsUnit.mk0 _ fun h ↦ s.property (by
+      have : s.val = 0 := Subtype.ext h
       rw [this]
       exact Q.zero_mem)
 

@@ -90,7 +90,7 @@ theorem exists_flat_power_series_chart_generic_image
   have hzx : z ⤳ x := hz.specializes (hxK (subset_closure (Set.mem_singleton x)))
   have hzx' : z = x := by
     apply Subtype.ext
-    exact hminimal z.1 (hzx.map continuous_subtypeVal)
+    exact hminimal z.val (hzx.map continuous_subtypeVal)
   rw [← hzx', hz.def]
   exact hK
 

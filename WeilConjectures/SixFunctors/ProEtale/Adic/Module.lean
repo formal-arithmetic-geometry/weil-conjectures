@@ -202,7 +202,7 @@ lemma adicConstantSheafToLowerStar_comp {R S T : Scheme.{u}} (h₁ : T ⟶ S) (h
     simp only [Iso.trans_hom, Iso.symm_hom, Category.assoc, pullback.congrHom_hom]
     erw [pullback.map_id, Category.id_comp]
     exact pullbackLeftPullbackSndIso_inv_fst _ _ _
-  exact congrArg (fun φ ↦ x.down.1 (φ.base y)) key
+  exact congrArg (fun φ ↦ x.down.val (φ.base y)) key
 
 /-- Pulling back functions along the identity is the identity, up to the identification
 `(𝟙 X)_* ≅ 𝟭`. -/
@@ -215,7 +215,7 @@ lemma adicConstantSheafToLowerStar_id (X : Scheme.{u}) :
   have key : ((MorphismProperty.Over.pullbackId @WeaklyEtale ⊤ X).inv.app V.unop).left ≫
       pullback.fst V.unop.hom (𝟙 X) = 𝟙 _ := by
     simp [MorphismProperty.Over.pullbackId]
-  exact congrArg (fun φ ↦ x.down.1 (φ.base y)) key
+  exact congrArg (fun φ ↦ x.down.val (φ.base y)) key
 
 end Compat
 

@@ -117,7 +117,7 @@ theorem exists_bounded_constant_module_chain_map_local
   obtain ⟨lo, hi, hzero⟩ := hF
   let I := {q : ℤ // q ∈ Finset.Icc lo hi}
   have hc (q : I) := exists_mem_forall_exists_constantSheafOverHom_comp_map_eq
-    J (T := T) (F.X q.1) (G.X q.1) (a.f q.1)
+    J (T := T) (F.X q.val) (G.X q.val) (a.f q.val)
   choose S hS h using hc
   refine ⟨⨅ q, S q, J.iInf_mem S hS, fun V f hf ↦ ?_⟩
   let c := constantSheaf (J.over V) (ModuleCat.{w} R)
@@ -128,9 +128,9 @@ theorem exists_bounded_constant_module_chain_map_local
     apply HomologicalComplex.hom_ext
     intro q
     exact (over_isZero J R V hV _).eq_of_src _ _
-  · have hx (q : I) : ∃ b : F.X q.1 ⟶ G.X q.1,
-        (e (F.X q.1)).hom ≫ p.map (a.f q.1) =
-          c.map b ≫ (e (G.X q.1)).hom :=
+  · have hx (q : I) : ∃ b : F.X q.val ⟶ G.X q.val,
+        (e (F.X q.val)).hom ≫ p.map (a.f q.val) =
+          c.map b ≫ (e (G.X q.val)).hom :=
       h q f ((iInf_le S q) _ hf) hV
     choose b hb using hx
     let d (q : ℤ) : F.X q ⟶ G.X q :=

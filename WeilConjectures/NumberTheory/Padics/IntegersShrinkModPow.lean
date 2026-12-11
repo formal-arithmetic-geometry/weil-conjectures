@@ -44,7 +44,7 @@ lemma natCast_mem_maximalIdeal_integers (E : Type*) [Field E] [Algebra E (PadicA
     (l : integers l E) ∈ IsLocalRing.maximalIdeal (integers l E) := by
   refine (IsLocalRing.mem_maximalIdeal _).2 (mem_nonunits_iff.2 fun hu ↦ ?_)
   obtain ⟨v, hv⟩ := hu.exists_right_inv
-  have h₁ : ‖algebraMap E (PadicAlgCl l) (v : E)‖₊ ≤ 1 := v.2
+  have h₁ : ‖algebraMap E (PadicAlgCl l) (v : E)‖₊ ≤ 1 := v.property
   have h₂ : algebraMap E (PadicAlgCl l) (l : E) * algebraMap E (PadicAlgCl l) (v : E) = 1 := by
     rw [← map_mul, ← map_one (algebraMap E (PadicAlgCl l))]
     congr 1

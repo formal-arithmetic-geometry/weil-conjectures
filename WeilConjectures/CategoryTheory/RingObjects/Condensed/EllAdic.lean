@@ -191,7 +191,7 @@ noncomputable def padicAlgClRingPresheaf : Profinite.{u}ᵒᵖ ⥤ RingCat.{u + 
       (((((ContinuousMap.compRightAlgHom ℤ (PadicAlgCl ℓ) u.unop.hom.hom).toRingHom).comp
           (PadicAlgCl.finiteIntermediateFieldValued ℓ _).subtype).codRestrict
           (PadicAlgCl.finiteIntermediateFieldValued ℓ _) (fun a ↦ by
-            obtain ⟨E, hE, h⟩ := a.2
+            obtain ⟨E, hE, h⟩ := a.property
             exact ⟨E, hE, fun x ↦ h _⟩)).comp ULift.ringEquiv.toRingHom))
   map_id _ := rfl
   map_comp _ _ := rfl

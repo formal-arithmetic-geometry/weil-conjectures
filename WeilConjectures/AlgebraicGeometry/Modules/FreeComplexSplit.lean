@@ -77,12 +77,12 @@ theorem exists_split_factorization [IsReduced Y] {m n : Type*} [Fintype m] [Fint
     refine Scheme.isUnit_of_le_basicOpen (le_of_eq ?_)
     rw [← Scheme.preimage_basicOpen_top, eq_comm, ← top_le_iff]
     intro z _
-    exact (inf_le_right : V ≤ _) z.2
+    exact (inf_le_right : V ≤ _) z.property
   · rw [Matrix.submatrix_map, ← RingHom.mapMatrix_apply, ← RingHom.map_det]
     refine eq_zero_of_basicOpen_eq_bot _ ?_
     rw [← Scheme.preimage_basicOpen_top, eq_bot_iff]
     intro z hz
-    have hzN : V.ι.base z ∈ N := (inf_le_left : V ≤ N) z.2
+    have hzN : V.ι.base z ∈ N := (inf_le_left : V ≤ N) z.property
     obtain ⟨x'⟩ : Nonempty (Spec (Y.residueField (V.ι.base z))) := inferInstance
     have := (le_rank_map_appTop_iff (isField_Γ_Spec_residueField (V.ι.base z))
       (Y.fromSpecResidueField (V.ι.base z)) x' A (ρ + 1)).2 ⟨f₁, f₂, by

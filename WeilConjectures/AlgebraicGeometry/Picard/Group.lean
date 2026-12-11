@@ -270,18 +270,18 @@ noncomputable def picardFunctorNormalizedGrp (f : X ⟶ S) (σ : S ⟶ X) (hσ :
     (Over S)ᵒᵖ ⥤ GrpCat.{u + 1} where
   obj T := GrpCat.of (Pic.mapHom (sectionBaseChange f σ hσ T.unop)).ker
   map φ := GrpCat.ofHom
-    { toFun L := ⟨Pic.map (baseChangeMap f φ.unop) L.1,
-        (picardFunctorNormalized f σ hσ).map φ L.2⟩
+    { toFun L := ⟨Pic.map (baseChangeMap f φ.unop) L.val,
+        (picardFunctorNormalized f σ hσ).map φ L.property⟩
       map_one' := Subtype.ext (Pic.map_one _)
-      map_mul' L L' := Subtype.ext (Pic.map_mul _ L.1 L'.1) }
+      map_mul' L L' := Subtype.ext (Pic.map_mul _ L.val L'.val) }
   map_id T := by
     refine GrpCat.hom_ext (MonoidHom.ext fun L ↦ Subtype.ext ?_)
-    change Pic.map (baseChangeMap f (𝟙 T).unop) L.1 = L.1
+    change Pic.map (baseChangeMap f (𝟙 T).unop) L.val = L.val
     rw [unop_id, baseChangeMap_id, Pic.map_id]
   map_comp φ ψ := by
     refine GrpCat.hom_ext (MonoidHom.ext fun L ↦ Subtype.ext ?_)
-    change Pic.map (baseChangeMap f (φ ≫ ψ).unop) L.1 =
-      Pic.map (baseChangeMap f ψ.unop) (Pic.map (baseChangeMap f φ.unop) L.1)
+    change Pic.map (baseChangeMap f (φ ≫ ψ).unop) L.val =
+      Pic.map (baseChangeMap f ψ.unop) (Pic.map (baseChangeMap f φ.unop) L.val)
     rw [unop_comp, baseChangeMap_comp, Pic.map_comp]
 
 /-- The underlying presheaf of sets of `picardFunctorNormalizedGrp` is
@@ -375,7 +375,7 @@ theorem surjective_toPicardFunctorHom (f : X ⟶ S) (σ : S ⟶ X) (hσ : σ ≫
     (hf : ∀ T : Over S, IsIso (pushforwardUnitMap (pullback.snd f T.hom))) (T : Over S) :
     Function.Surjective (toPicardFunctorHom f T) := fun s ↦
   have ⟨L, hL⟩ := (bijective_toPicardFunctor_picardFunctorNormalized f σ hσ hf T).2 s
-  ⟨L.1, hL⟩
+  ⟨L.val, hL⟩
 
 /-- **`Pic_{X/S,σ}(T) ≅ Pic_{X/S}(T)` as groups.** Under the hypotheses of
 `AlgebraicGeometry.bijective_toPicardFunctor_picardFunctorNormalized`, the restriction of the
@@ -390,7 +390,7 @@ noncomputable def picardFunctorNormalizedMulEquiv (f : X ⟶ S) (σ : S ⟶ X) (
 lemma picardFunctorNormalizedMulEquiv_apply (f : X ⟶ S) (σ : S ⟶ X) (hσ : σ ≫ f = 𝟙 S)
     (hf : ∀ T : Over S, IsIso (pushforwardUnitMap (pullback.snd f T.hom))) (T : Over S)
     (L : (Pic.mapHom (sectionBaseChange f σ hσ T)).ker) :
-    picardFunctorNormalizedMulEquiv f σ hσ hf T L = (toPicardFunctor f).app (.op T) L.1 :=
+    picardFunctorNormalizedMulEquiv f σ hσ hf T L = (toPicardFunctor f).app (.op T) L.val :=
   rfl
 
 local instance (Y : Scheme.{u}) :

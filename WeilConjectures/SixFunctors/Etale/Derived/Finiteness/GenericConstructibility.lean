@@ -119,7 +119,7 @@ lemma isConstructibleSheaf_of_upperStar_of_surjective {X Z : Scheme.{u}} (i : Z 
   have hij : Set.range i = (Set.range (⊥ : X.Opens).ι)ᶜ := by
     rw [Opens.range_ι, TopologicalSpace.Opens.coe_bot, Set.compl_empty, Set.range_eq_univ]
     exact i.surjective
-  have : IsEmpty (⊥ : X.Opens).toScheme := ⟨fun x ↦ x.2⟩
+  have : IsEmpty (⊥ : X.Opens).toScheme := ⟨fun x ↦ x.property⟩
   have : QuasiCompact (⊥ : X.Opens).ι := ⟨fun _ _ _ ↦ (Set.toFinite _).isCompact⟩
   refine (isConstructibleSheaf_iff_upperStar (⊥ : X.Opens).ι i hij F).2 ⟨?_, h⟩
   exact IsConstructibleSheaf.of_isZero (Etale.isZero_sheaf_of_isEmpty _)

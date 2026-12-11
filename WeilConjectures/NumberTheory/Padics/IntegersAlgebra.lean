@@ -46,7 +46,7 @@ instance faithfulSMul_integers : FaithfulSMul (integers l E) (PadicAlgCl l) :=
 
 lemma algebraMap_integers_mem (E : IntermediateField ℚ_[l] (PadicAlgCl l)) (x : integers l E) :
     algebraMap (integers l E) (PadicAlgCl l) x ∈ E :=
-  (x : E).2
+  (x : E).property
 
 /-- The structure map `𝒪_E → ℚ̄_ℓ` is continuous. -/
 lemma continuous_algebraMap_integers :
@@ -77,7 +77,7 @@ noncomputable def integersPadicIntHom : ℤ_[l] →+* integers l E :=
     change ‖algebraMap E (PadicAlgCl l) (algebraMap ℚ_[l] E z)‖₊ ≤ 1
     rw [← IsScalarTower.algebraMap_apply, ← NNReal.coe_le_coe, coe_nnNorm,
       PadicAlgCl.norm_extends]
-    exact z.2
+    exact z.property
 
 lemma algebraMap_integersPadicIntHom (z : ℤ_[l]) :
     algebraMap (integers l E) (PadicAlgCl l) (integersPadicIntHom l E z) =

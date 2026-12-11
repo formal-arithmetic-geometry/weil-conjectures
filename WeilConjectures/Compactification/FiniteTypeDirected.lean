@@ -99,21 +99,21 @@ theorem exists_le_of_ofFiniteType_le_iSup [CompactSpace X] {A : X.IdealSheafData
     exact ⟨z, hs.trans (iSup₂_le hz)⟩
   choose i hi using hloc
   -- a finite affine cover of `X`, and a common index above the finitely many local ones
-  have hcov : (Set.univ : Set X) ⊆ ⋃ U : X.affineOpens, (U.1 : Set X) := by
+  have hcov : (Set.univ : Set X) ⊆ ⋃ U : X.affineOpens, (U.val : Set X) := by
     intro x _
     have hx : x ∈ (⊤ : X.Opens) := trivial
     rw [← iSup_affineOpens_eq_top X] at hx
     obtain ⟨U, hU⟩ := TopologicalSpace.Opens.mem_iSup.mp hx
     exact Set.mem_iUnion.mpr ⟨U, hU⟩
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover
-    (fun U : X.affineOpens ↦ (U.1 : Set X)) (fun U ↦ U.1.isOpen) hcov
+    (fun U : X.affineOpens ↦ (U.val : Set X)) (fun U ↦ U.val.isOpen) hcov
   obtain ⟨z, hz⟩ := hdir.finset_le (t.image i)
   refine ⟨z, le_of_iSup_eq_top (fun U : t ↦ (U : X.affineOpens)) ?_ fun U ↦ ?_⟩
   · rw [eq_top_iff]
     intro x _
     obtain ⟨U, hUt, hxU⟩ := Set.mem_iUnion₂.mp (ht (Set.mem_univ x))
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨U, hUt⟩, hxU⟩
-  · exact (hi _).trans (hz _ (Finset.mem_image_of_mem i U.2) _)
+  · exact (hi _).trans (hz _ (Finset.mem_image_of_mem i U.property) _)
 
 /-- **A finite-type ideal sheaf on a quasi-compact scheme is a compact element**, in the
 form of a supremum over a directed set of ideal sheaves. -/
@@ -124,7 +124,7 @@ theorem exists_mem_le_of_ofFiniteType_le_sSup [CompactSpace X] {A : X.IdealSheaf
   have : Nonempty S := hS.to_subtype
   rw [sSup_eq_iSup'] at hle
   obtain ⟨B, hB⟩ := exists_le_of_ofFiniteType_le_iSup hA hdir.directed_val hle
-  exact ⟨B, B.2, hB⟩
+  exact ⟨B, B.property, hB⟩
 
 end Compact
 
@@ -138,33 +138,33 @@ section of a finite-type quasi-coherent subsheaf.
 The finite-type ideal sheaf cut out by the section on the affine open extends to a
 finite-type ideal sheaf inside the ambient one by Tag 01PF. -/
 theorem exists_ofFiniteType_le_mem_ideal (H : X.IdealSheafData) (V : X.affineOpens)
-    {a : Γ(X, V.1)} (ha : a ∈ H.ideal V) :
+    {a : Γ(X, V.val)} (ha : a ∈ H.ideal V) :
     ∃ K : X.IdealSheafData, K ≤ H ∧ K.ofFiniteType ∧ a ∈ K.ideal V := by
-  have : IsAffine V.1.toScheme := V.2
-  set N : Ideal Γ(X, V.1) := Ideal.span {a} with hN
+  have : IsAffine V.val.toScheme := V.property
+  set N : Ideal Γ(X, V.val) := Ideal.span {a} with hN
   have hNfg : N.FG := ⟨{a}, by simp [hN]⟩
   have hNle : N ≤ H.ideal V := by rw [hN, Ideal.span_le, Set.singleton_subset_iff]; exact ha
   -- the ideal sheaf on `V` cut out by `a`
-  set J : V.1.toScheme.IdealSheafData := ofIdealTop (N.map V.1.topIso.inv.hom) with hJ
-  have hJideal : J.ideal ⟨⊤, isAffineOpen_top _⟩ = N.map V.1.topIso.inv.hom :=
+  set J : V.val.toScheme.IdealSheafData := ofIdealTop (N.map V.val.topIso.inv.hom) with hJ
+  have hJideal : J.ideal ⟨⊤, isAffineOpen_top _⟩ = N.map V.val.topIso.inv.hom :=
     ideal_top_ofIdealTop _
-  have hHideal : (H.comap V.1.ι).ideal ⟨⊤, isAffineOpen_top V.1.toScheme⟩ =
-      (H.ideal V).map V.1.topIso.inv.hom := by
+  have hHideal : (H.comap V.val.ι).ideal ⟨⊤, isAffineOpen_top V.val.toScheme⟩ =
+      (H.ideal V).map V.val.topIso.inv.hom := by
     rw [← map_topIso_ideal_top_comap_ι H V, Ideal.map_map, ← CommRingCat.hom_comp,
       Iso.hom_inv_id, CommRingCat.hom_id, Ideal.map_id]
-  have hJle : J ≤ H.comap V.1.ι :=
+  have hJle : J ≤ H.comap V.val.ι :=
     le_of_isAffine (by rw [hJideal, hHideal]; exact Ideal.map_mono hNle)
   -- its maximal quasi-coherent extension, cut down to `H`
-  have hcomap : (J.map V.1.ι ⊓ H).comap V.1.ι = J := by
+  have hcomap : (J.map V.val.ι ⊓ H).comap V.val.ι = J := by
     rw [comap_inf_of_isOpenImmersion, comap_map, inf_eq_left.mpr hJle]
-  have hft : (J.map V.1.ι ⊓ H).ofFiniteTypeOn V.1 := by
+  have hft : (J.map V.val.ι ⊓ H).ofFiniteTypeOn V.val := by
     rw [ofFiniteTypeOn_iff_comap, hcomap]
     intro U'' _
     rw [hJ, ofIdealTop_ideal]
     exact ((hNfg.map _).map _)
   obtain ⟨K, hKle, hKft, hKcomap⟩ :=
-    exists_finiteType_le_comap_eq_of_le (inf_le_right : J.map V.1.ι ⊓ H ≤ H) V.1
-      V.2.isCompact hft
+    exists_finiteType_le_comap_eq_of_le (inf_le_right : J.map V.val.ι ⊓ H ≤ H) V.val
+      V.property.isCompact hft
   refine ⟨K, hKle, hKft, ?_⟩
   have hKV : K.ideal V = N := by
     rw [← map_topIso_ideal_top_comap_ι K V, hKcomap, hcomap, hJideal, Ideal.map_map,

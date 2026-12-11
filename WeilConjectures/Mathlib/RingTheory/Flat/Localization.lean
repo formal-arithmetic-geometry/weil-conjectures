@@ -60,7 +60,7 @@ theorem of_bijective_smul {R M : Type*} [CommRing R] [IsDomain R] [AddCommGroup 
     (h : ∀ r : R, r ≠ 0 → Function.Bijective (fun m : M ↦ r • m)) : Flat R M := by
   let S := nonZeroDivisors R
   have : IsLocalizedModule S (LinearMap.id : M →ₗ[R] M) :=
-    { map_units := fun s ↦ (Module.End.isUnit_iff _).mpr (h s (nonZeroDivisors.ne_zero s.2))
+    { map_units := fun s ↦ (Module.End.isUnit_iff _).mpr (h s (nonZeroDivisors.ne_zero s.property))
       surj := fun y ↦ ⟨(y, 1), by simp⟩
       exists_of_eq := fun {x y} hxy ↦ ⟨1, by simpa using hxy⟩ }
   have : Flat R (LocalizedModule S M) :=
@@ -137,7 +137,7 @@ lemma lTensor_injective_iff_of_isLocalizedModule (T : Submonoid S) {L : Type*} [
       change g (f.lTensor M y) = 0
       rw [hy, map_zero]
     obtain ⟨t, ht⟩ := (IsLocalizedModule.eq_zero_iff T (f := g')).mp h1
-    exact ⟨t, t.2, ht⟩
+    exact ⟨t, t.property, ht⟩
   · intro h
     rw [injective_iff_map_eq_zero]
     intro w hw
@@ -152,7 +152,7 @@ lemma lTensor_injective_iff_of_isLocalizedModule (T : Submonoid S) {L : Type*} [
     obtain ⟨t', ht', ht'y⟩ := h _ ht
     have h2 : g' y = 0 := by
       rw [IsLocalizedModule.eq_zero_iff T]
-      exact ⟨⟨t' * t, mul_mem ht' t.2⟩, by rw [Submonoid.smul_def, mul_smul]; exact ht'y⟩
+      exact ⟨⟨t' * t, mul_mem ht' t.property⟩, by rw [Submonoid.smul_def, mul_smul]; exact ht'y⟩
     rw [h2, Submonoid.smul_def] at hs
     have hu := IsLocalizedModule.map_units g' s
     have : (algebraMap S (Module.End S _) s) w = (algebraMap S (Module.End S _) s) 0 := by
@@ -186,7 +186,7 @@ theorem exists_notMem_pow_smul_eq_zero [IsNoetherianRing R] (p : Ideal R) [p.IsP
       (∀ r ∈ p, ∀ n : N, r • n = 0) → (∀ r ∈ p, ∀ n : N', r • n = 0) →
       ∀ f : N' →ₗ[R] N, Function.Injective f →
       ∀ y : M ⊗[R] N', f.lTensor M y = 0 → ∃ k : ℕ, a ^ k • y = 0 := by
-  have hMt : IsTorsionBySet R M p := fun m r ↦ hM r r.2 m
+  have hMt : IsTorsionBySet R M p := fun m r ↦ hM r r.property m
   have hMS : IsTorsionBySet S M (p.map (algebraMap R S)) := by
     intro m ⟨s, hs⟩
     change s • m = 0
@@ -235,8 +235,8 @@ theorem exists_notMem_pow_smul_eq_zero [IsNoetherianRing R] (p : Ideal R) [p.IsP
   obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective ā
   refine ⟨a, fun ha ↦ hā (Ideal.Quotient.eq_zero_iff_mem.mpr ha), ?_⟩
   intro N N' _ _ _ _ hN hN' f hf y hy
-  let := (show IsTorsionBySet R N p from fun n r ↦ hN r r.2 n).module
-  let := (show IsTorsionBySet R N' p from fun n r ↦ hN' r r.2 n).module
+  let := (show IsTorsionBySet R N p from fun n r ↦ hN r r.property n).module
+  let := (show IsTorsionBySet R N' p from fun n r ↦ hN' r r.property n).module
   let f' : N' →ₗ[R ⧸ p] N :=
     { toFun := f
       map_add' := f.map_add

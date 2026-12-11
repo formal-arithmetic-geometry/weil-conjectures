@@ -48,14 +48,14 @@ variable {X : Scheme.{u}} (I : X.IdealSheafData)
 /-- **Local properness of the global blow-up**: the blow-up map is proper over an affine
 open on which the ideal is finitely generated. -/
 lemma isProper_blowupMap_restrict {U : X.affineOpens} (h : (I.ideal U).FG) :
-    IsProper (I.blowupMap ∣_ U.1) := by
+    IsProper (I.blowupMap ∣_ U.val) := by
   have happ : IsProper (I.blowupNatTrans.app U) := by
     rw [I.blowupNatTrans_app U, MorphismProperty.cancel_right_of_respectsIso @IsProper]
     exact AffineBlowup.isProper_toSpec _ h
-  have e : Arrow.mk (I.blowupMap ∣_ U.1.ι.opensRange) ≅ Arrow.mk (I.blowupNatTrans.app U) :=
+  have e : Arrow.mk (I.blowupMap ∣_ U.val.ι.opensRange) ≅ Arrow.mk (I.blowupNatTrans.app U) :=
     morphismRestrictArrowIso I.blowupMap (I.blowupNatTrans.app U) (I.blowupι_blowupMap U)
       (by rw [Scheme.Opens.opensRange_ι]; exact I.blowupMap_preimage U)
-  have H : IsProper (I.blowupMap ∣_ U.1.ι.opensRange) :=
+  have H : IsProper (I.blowupMap ∣_ U.val.ι.opensRange) :=
     ((MorphismProperty.arrow_mk_iso_iff @IsProper e).mpr happ)
   rwa [Scheme.Opens.opensRange_ι] at H
 
@@ -63,7 +63,7 @@ lemma isProper_blowupMap_restrict {U : X.affineOpens} (h : (I.ideal U).FG) :
 open, the blow-up map `Bl_I(X) ⟶ X` is proper. -/
 theorem isProper_blowupMap (hI : ∀ U : X.affineOpens, (I.ideal U).FG) :
     IsProper I.blowupMap :=
-  IsZariskiLocalAtTarget.of_iSup_eq_top (P := @IsProper) (fun U : X.affineOpens ↦ U.1)
+  IsZariskiLocalAtTarget.of_iSup_eq_top (P := @IsProper) (fun U : X.affineOpens ↦ U.val)
     (iSup_affineOpens_eq_top X) fun U ↦ I.isProper_blowupMap_restrict (hI U)
 
 /-- The blow-up of a locally Noetherian scheme along any quasi-coherent ideal is proper. -/

@@ -44,7 +44,7 @@ theorem Etale.exists_finite_clopen_opens_of_closedImmersion
   let : Fintype ι := Fintype.ofFinite ι
   let e : Fin (Fintype.card ι) ≃ ι := (Fintype.equivFin ι).symm
   have hclosed (j : ι) : IsClosed (O j : Set U) := by
-    have heq : (O j : Set U)ᶜ = ⋃ k : {k : ι // k ≠ j}, (O k.1 : Set U) := by
+    have heq : (O j : Set U)ᶜ = ⋃ k : {k : ι // k ≠ j}, (O k.val : Set U) := by
       ext x
       simp only [Set.mem_compl_iff, Set.mem_iUnion]
       constructor
@@ -53,10 +53,10 @@ theorem Etale.exists_finite_clopen_opens_of_closedImmersion
         obtain ⟨k, hk⟩ := TopologicalSpace.Opens.mem_iSup.mp hx'
         exact ⟨⟨k, fun h ↦ hx (h ▸ hk)⟩, hk⟩
       · rintro ⟨k, hk⟩ hj
-        exact (Set.disjoint_left.mp (show Disjoint (O k.1 : Set U) (O j : Set U) from
-          TopologicalSpace.Opens.coe_disjoint.mpr (hdisj k.1 j k.2))) hk hj
+        exact (Set.disjoint_left.mp (show Disjoint (O k.val : Set U) (O j : Set U) from
+          TopologicalSpace.Opens.coe_disjoint.mpr (hdisj k.val j k.property))) hk hj
     rw [← isOpen_compl_iff, heq]
-    exact isOpen_iUnion fun k ↦ (O k.1).isOpen
+    exact isOpen_iUnion fun k ↦ (O k.val).isOpen
   refine ⟨Fintype.card ι, fun j ↦ a ⁻¹ᵁ O (e j), ?_, ?_, ?_, ?_⟩
   · intro j
     exact (hclosed (e j)).preimage a.continuous

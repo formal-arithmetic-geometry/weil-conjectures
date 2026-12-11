@@ -406,7 +406,7 @@ private theorem diagonal_rank_locus_generic
       exact dite_eq_right h
   choose R hR hRi hred using hq
   let U : TopologicalSpace.Opens T :=
-    ⟨Subtype.val '' (U₀ : Set V), V.isOpen.isOpenMap_subtype_val _ U₀.isOpen⟩
+    ⟨Subtype.val '' (U₀ : Set V), V.isOpen.isOpenMap_subtypeVal _ U₀.isOpen⟩
   have hmem (t : U) : t.val ∈ V ∧ (⟨t.val, by
       obtain ⟨w, _, hw⟩ := t.property
       exact hw ▸ w.property⟩ : V) ∈ U₀ := by

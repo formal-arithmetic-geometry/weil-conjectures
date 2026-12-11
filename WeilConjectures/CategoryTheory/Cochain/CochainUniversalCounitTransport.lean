@@ -38,7 +38,7 @@ private theorem counitTransport_precomp
     (Adjunction.isEquivalencePreservesLimits G).preservesLimitsOfShape.preservesLimit
   let : Limits.ReflectsLimit (Functor.empty.{0} _) G :=
     (Functor.reflectsLimits_of_isEquivalence G).reflectsLimitsOfShape.reflectsLimit
-  have h := (Limits.IsTerminal.isTerminalIffObj G (Functor.RightExtension.mk K ε)).1
+  have h := (Limits.IsTerminal.isTerminalIffObj G (Functor.RightExtension.mk K ε)).toFun
     (K.isUniversalOfIsRightKanExtension ε)
   refine ⟨⟨Limits.IsTerminal.ofIso h (CostructuredArrow.isoMk (Iso.refl _) ?_)⟩⟩
   ext X
@@ -57,7 +57,7 @@ private theorem counitTransport_iso
     (Adjunction.isEquivalencePreservesLimits G).preservesLimitsOfShape.preservesLimit
   let : Limits.ReflectsLimit (Functor.empty.{0} _) G :=
     (Functor.reflectsLimits_of_isEquivalence G).reflectsLimitsOfShape.reflectsLimit
-  have h := (Limits.IsTerminal.isTerminalIffObj G (Functor.RightExtension.mk K ε)).1
+  have h := (Limits.IsTerminal.isTerminalIffObj G (Functor.RightExtension.mk K ε)).toFun
     (K.isUniversalOfIsRightKanExtension ε)
   refine ⟨⟨Limits.IsTerminal.ofIso h (CostructuredArrow.isoMk (Iso.refl _) ?_)⟩⟩
   ext X

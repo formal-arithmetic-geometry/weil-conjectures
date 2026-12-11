@@ -49,9 +49,9 @@ noncomputable def isColimitCokernelCoforkOfSurjective {P' P Q : Sheaf J AddCommG
   have hkU (U : Cᵒᵖ) : f.hom.app U ≫ k.hom.app U = 0 := by
     simpa using congrArg (fun φ ↦ φ.hom.app U) hk
   let l (U : Cᵒᵖ) := CokernelCofork.IsColimit.desc' (hU U) (k.hom.app U) (hkU U)
-  have hl (U : Cᵒᵖ) : π.hom.app U ≫ (l U).1 = k.hom.app U := (l U).2
+  have hl (U : Cᵒᵖ) : π.hom.app U ≫ (l U).val = k.hom.app U := (l U).property
   refine ⟨ObjectProperty.homMk
-    { app U := (l U).1
+    { app U := (l U).val
       naturality U V g := by
         rw [← cancel_epi (π.hom.app U), ← Category.assoc, ← NatTrans.naturality,
           Category.assoc, hl, ← Category.assoc, hl, NatTrans.naturality] }, ?_⟩

@@ -67,11 +67,11 @@ private theorem nonvanishing_eq_compl_support (Y : Scheme.{u}) (L : Y.Modules)
     IsInvertible.sheafOfModules_isInvertible L
   ext x
   obtain ⟨V, hxV, -, e, he⟩ := exists_isFreeGenerator L (x := x) (W := ⊤) trivial
-  let c := he.coeff ((homOfGlobalSection L s).app V.1 (unitSectionsEquiv _ 1))
-  have hs : L.presheaf.map (homOfLE (le_top : V.1 ≤ ⊤)).op s = c • e := by
+  let c := he.coeff ((homOfGlobalSection L s).app V.val (unitSectionsEquiv _ 1))
+  have hs : L.presheaf.map (homOfLE (le_top : V.val ≤ ⊤)).op s = c • e := by
     rw [← homOfGlobalSection_app_one]
     exact (he.coeff_smul _).symm
-  let ex := L.presheaf.germ V.1 x hxV e
+  let ex := L.presheaf.germ V.val x hxV e
   have hb : Function.Bijective (fun a : Y.presheaf.stalk x ↦ a • ex) :=
     stalk_generator_bijective he x hxV
   have hspan : Submodule.span (Y.presheaf.stalk x) {ex} = ⊤ :=
@@ -82,14 +82,14 @@ private theorem nonvanishing_eq_compl_support (Y : Scheme.{u}) (L : Y.Modules)
       a ∈ IsLocalRing.maximalIdeal (Y.presheaf.stalk x) := by
     rw [← hspan, Submodule.mem_smul_span_singleton]
     exact ⟨fun ⟨b, hbI, hba⟩ ↦ hb.1 hba ▸ hbI, fun ha ↦ ⟨a, ha, rfl⟩⟩
-  have hgs : L.presheaf.germ ⊤ x trivial s = Y.presheaf.germ V.1 x hxV c • ex := by
+  have hgs : L.presheaf.germ ⊤ x trivial s = Y.presheaf.germ V.val x hxV c • ex := by
     rw [← L.presheaf.germ_res_apply (homOfLE le_top) x hxV s, hs, germ_smul L]
   have hD := basicOpen_coeff_eq (homOfGlobalSection L s) V he
   have hxD : x ∈ Y.basicOpen c ↔
       x ∈ (Hom.zeroLocus (homOfGlobalSection L s)).support.compl := by
     change x ∈ Y.basicOpen
-      (he.coeff ((homOfGlobalSection L s).app V.1 (unitSectionsEquiv _ 1))) ↔ _
-    rw [show Y.basicOpen c = V.1 ⊓
+      (he.coeff ((homOfGlobalSection L s).app V.val (unitSectionsEquiv _ 1))) ↔ _
+    rw [show Y.basicOpen c = V.val ⊓
       (Hom.zeroLocus (homOfGlobalSection L s)).support.compl from hD]
     exact ⟨fun h ↦ h.2, fun h ↦ ⟨hxV, h⟩⟩
   change L.presheaf.germ ⊤ x trivial s ∉

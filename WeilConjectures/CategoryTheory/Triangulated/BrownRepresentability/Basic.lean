@@ -125,13 +125,13 @@ lemma exists_step (X : C) (u : H.obj (op X)) :
     ∃ (Y : C) (v : H.obj (op Y)) (a : X ⟶ Y), H.map a.op v = u ∧
       ∀ i (g : S i ⟶ X), H.map g.op u = 0 → g ≫ a = 0 := by
   let K := Σ i, {g : S i ⟶ X // H.map g.op u = 0}
-  let κ : ∐ (fun p : K ↦ S p.1) ⟶ X := Sigma.desc fun p ↦ p.2.1
+  let κ : ∐ (fun p : K ↦ S p.1) ⟶ X := Sigma.desc fun p ↦ p.2.val
   obtain ⟨Y, a, δ, hT⟩ := distinguished_cocone_triangle κ
   have hκ : H.map κ.op u = 0 := by
     obtain ⟨y, -, hy⟩ := existsUnique_sigma H hH' (fun p : K ↦ S p.1) (fun _ ↦ 0)
     refine (hy _ fun p ↦ ?_).trans (hy 0 fun _ ↦ map_zero _).symm
     rw [← map_comp_apply]
-    simpa [κ] using p.2.2
+    simpa [κ] using p.2.property
   obtain ⟨v, hv⟩ := hH _ hT u hκ
   refine ⟨Y, v, a, hv, fun i g hg ↦ ?_⟩
   have : g = Sigma.ι (fun p : K ↦ S p.1) ⟨i, g, hg⟩ ≫ κ := by simp [κ]

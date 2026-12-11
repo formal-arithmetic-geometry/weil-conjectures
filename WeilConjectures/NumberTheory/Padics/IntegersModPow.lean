@@ -79,7 +79,7 @@ lemma integersModPowMk_eq_zero_iff (n : ℕ) (x : integers l E) :
   refine Ideal.Quotient.eq_zero_iff_mem.trans (Ideal.mem_span_singleton'.trans ?_)
   constructor
   · rintro ⟨a, rfl⟩
-    have ha : ‖algebraMap E (PadicAlgCl l) (a : E)‖ ≤ 1 := a.2
+    have ha : ‖algebraMap E (PadicAlgCl l) (a : E)‖ ≤ 1 := a.property
     have he : ((a * (l : integers l E) ^ n : integers l E) : E) = (a : E) * (l : E) ^ n := by
       simp
     rw [he]
@@ -221,7 +221,7 @@ lemma exists_integersModPowMk_eq (q : ∀ n, integersModPow l E n)
       exact hdist n (n + 1) n.le_succ
   obtain ⟨z, hz⟩ := cauchySeq_tendsto_of_complete hcauchy
   have hzO : z ∈ integers l E :=
-    hcl.mem_of_tendsto hz (Filter.Eventually.of_forall fun n ↦ (x n).2)
+    hcl.mem_of_tendsto hz (Filter.Eventually.of_forall fun n ↦ (x n).property)
   refine ⟨⟨z, hzO⟩, fun n ↦ ?_⟩
   have hzn : dist z (x n : E) ≤ (l : ℝ)⁻¹ ^ n :=
     Metric.isClosed_closedBall.mem_of_tendsto hz (Filter.eventually_atTop.2 ⟨n, fun m hm ↦ by

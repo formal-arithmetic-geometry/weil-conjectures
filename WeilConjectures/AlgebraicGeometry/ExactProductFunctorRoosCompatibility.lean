@@ -46,10 +46,10 @@ private def compatProjection : (CochainComplex.mappingCone a)⟦(-1 : ℤ)⟧ �
 
 private theorem compatProjection_f (i : ℤ) :
     (compatProjection a).f (i + 1) = (compatCoords a i).hom ≫ biprod.fst := by
-  change -(((CochainComplex.mappingCone.fst a).1.leftShift (-1) 0 (by omega)).v
+  change -(((CochainComplex.mappingCone.fst a).val.leftShift (-1) 0 (by omega)).v
     (i + 1) (i + 1) (by omega)) = _
   rw [CochainComplex.HomComplex.Cochain.leftShift_v
-    (CochainComplex.mappingCone.fst a).1 (-1) 0 (by omega)
+    (CochainComplex.mappingCone.fst a).val (-1) 0 (by omega)
       (i + 1) (i + 1) (by omega) i (by omega)]
   simp [compatCoords, CochainComplex.mappingCone.fst, Category.assoc,
     CochainComplex.HomComplex.Cochain.mk_v, homotopyCofiber.fstX]

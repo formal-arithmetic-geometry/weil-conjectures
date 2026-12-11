@@ -97,11 +97,11 @@ theorem directImage_splitCover_product
   have hc : IsLimit c := by
     apply isLimitOfReflects (sheafToPresheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))
     apply (Fan.isLimitMapConeEquiv
-      (sheafToPresheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)) _ c).2
+      (sheafToPresheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)) _ c).invFun
     apply evaluationJointlyReflectsLimits
     intro W
     apply (Fan.isLimitMapConeEquiv
-      ((evaluation X.Etaleᵒᵖ (ModuleCat.{u + 1} Λ)).obj W) _ _).2
+      ((evaluation X.Etaleᵒᵖ (ModuleCat.{u + 1} Λ)).obj W) _ _).invFun
     exact (splitCoverSectionsLimit f V i t hcolim hinv₁ hinv₂ hopens hclosed H W.unop).some
   have : IsIso (Pi.lift q) :=
     (Fan.nonempty_isLimit_iff_isIso_piLift c).mp ⟨hc⟩

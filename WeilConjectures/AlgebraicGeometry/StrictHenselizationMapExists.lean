@@ -70,9 +70,10 @@ theorem strictHenselizationMapExists
             (IsLocalRing.residue (Scheme.strictHenselization barS)))) ≫
           (Scheme.strictHenselizationAffineCone barS).π.app (Opposite.op (Opposite.op j)) ≫
             (Spec (Opposite.unop ((equivSmallModel.{v}
-              (Scheme.strictHenselizationNeighbourhoods barS)).inverse.obj j).1.left)).isoSpec.inv =
+              (Scheme.strictHenselizationNeighbourhoods barS)).inverse.obj j).obj.left)).isoSpec.inv
+                  =
         ((equivSmallModel.{v}
-          (Scheme.strictHenselizationNeighbourhoods barS)).inverse.obj j).2.left)
+          (Scheme.strictHenselizationNeighbourhoods barS)).inverse.obj j).val.left)
     (hσT : ∀ j : SmallModel.{v} (Scheme.strictHenselizationNeighbourhoods barT),
       Spec.map (CommRingCat.ofHom
           (((IntermediateField.val
@@ -81,9 +82,10 @@ theorem strictHenselizationMapExists
             (IsLocalRing.residue (Scheme.strictHenselization barT)))) ≫
           (Scheme.strictHenselizationAffineCone barT).π.app (Opposite.op (Opposite.op j)) ≫
             (Spec (Opposite.unop ((equivSmallModel.{v}
-              (Scheme.strictHenselizationNeighbourhoods barT)).inverse.obj j).1.left)).isoSpec.inv =
+              (Scheme.strictHenselizationNeighbourhoods barT)).inverse.obj j).obj.left)).isoSpec.inv
+                  =
         ((equivSmallModel.{v}
-          (Scheme.strictHenselizationNeighbourhoods barT)).inverse.obj j).2.left) :
+          (Scheme.strictHenselizationNeighbourhoods barT)).inverse.obj j).val.left) :
     ∃ h : Scheme.strictHenselization barS ⟶ Scheme.strictHenselization barT,
       IsLocalHom h.hom ∧
       Spec.map h ≫ Scheme.strictLocalizationToBase barS =
@@ -108,10 +110,10 @@ theorem strictHenselizationMapExists
   let N := (equivSmallModel.{v} (Scheme.strictHenselizationNeighbourhoods barS)).inverse
   let D := (Scheme.strictHenselizationAffineDiagram barS).op ⋙ Scheme.Spec
   let p := fun j : SmallModel.{v} (Scheme.strictHenselizationNeighbourhoods barS) ↦
-    ((Scheme.AffineEtale.Spec S).obj (N.obj j).1).hom
+    ((Scheme.AffineEtale.Spec S).obj (N.obj j).obj).hom
   let c := fun j : SmallModel.{v} (Scheme.strictHenselizationNeighbourhoods barS) ↦
     (Scheme.strictHenselizationAffineCone barS).π.app (Opposite.op (Opposite.op j)) ≫
-      (Spec (Opposite.unop (N.obj j).1.left)).isoSpec.inv
+      (Spec (Opposite.unop (N.obj j).obj.left)).isoSpec.inv
   have hc : ∀ j, c j ≫ p j = Scheme.strictLocalizationToBase barS := by
     intro j
     simpa only [c, p, N, Scheme.isoSpec_Spec_inv] using!
@@ -123,13 +125,13 @@ theorem strictHenselizationMapExists
     have hj := Scheme.strictHenselizationStructuralMap_eq barT j
     have hp := hσT j
     have hw := ((equivSmallModel.{v}
-      (Scheme.strictHenselizationNeighbourhoods barT)).inverse.obj j).2.w
+      (Scheme.strictHenselizationNeighbourhoods barT)).inverse.obj j).val.w
     change t ≫ Scheme.strictLocalizationToBase barT = barT
     rw [← hj]
     simpa only [t, ψT, C, Scheme.isoSpec_Spec_inv, Category.assoc] using!
       (congrArg (fun f ↦ f ≫ ((Scheme.AffineEtale.Spec T).obj
         ((equivSmallModel.{v}
-          (Scheme.strictHenselizationNeighbourhoods barT)).inverse.obj j).1).hom) hp).trans hw
+          (Scheme.strictHenselizationNeighbourhoods barT)).inverse.obj j).obj).hom) hp).trans hw
   have htclosed : t default = IsLocalRing.closedPoint C := by
     change Spec.map (CommRingCat.ofHom ψT) default = _
     rw [Spec.map_apply]
@@ -225,12 +227,12 @@ theorem strictHenselizationMapExists
   have htb : t ≫ b = barS := by
     simp only [b, ← Category.assoc, htbase, ← hbar]
   have lifts (j : SmallModel.{v} (Scheme.strictHenselizationNeighbourhoods barS)) :
-      ∃ l : Spec C ⟶ Spec (Opposite.unop (N.obj j).1.left),
-        l ≫ p j = b ∧ t ≫ l = (N.obj j).2.left := by
-    let a := pullback.lift (N.obj j).2.left t (by
-      change (N.obj j).2.left ≫ p j = t ≫ b
+      ∃ l : Spec C ⟶ Spec (Opposite.unop (N.obj j).obj.left),
+        l ≫ p j = b ∧ t ≫ l = (N.obj j).val.left := by
+    let a := pullback.lift (N.obj j).val.left t (by
+      change (N.obj j).val.left ≫ p j = t ≫ b
       rw [htb]
-      exact (N.obj j).2.w)
+      exact (N.obj j).val.w)
     obtain ⟨σ, hσ, ha⟩ := pointedSection (pullback.snd (p j) b) a (by simp [a])
     refine ⟨σ ≫ pullback.fst (p j) b, ?_, ?_⟩
     · rw [Category.assoc, pullback.condition, ← Category.assoc, hσ, Category.id_comp]
@@ -241,17 +243,17 @@ theorem strictHenselizationMapExists
     { pt := Spec C
       π :=
         { app := fun j ↦ l j.unop.unop ≫
-            (Spec (Opposite.unop (N.obj j.unop.unop).1.left)).isoSpec.hom
+            (Spec (Opposite.unop (N.obj j.unop.unop).obj.left)).isoSpec.hom
           naturality := by
             intro i j f
             simp only [Functor.const_obj_obj, Functor.const_obj_map, Category.id_comp]
             symm
             apply (cancel_mono
-              (Spec (Opposite.unop (N.obj j.unop.unop).1.left)).isoSpec.inv).1
-            let w := Spec.map (N.map f.unop.unop).1.left.unop
-            have hw : w ≫ p j.unop.unop = p i.unop.unop := (N.map f.unop.unop).1.w
-            have hp : (N.obj i.unop.unop).2.left ≫ w = (N.obj j.unop.unop).2.left :=
-              congrArg Over.Hom.left (N.map f.unop.unop).2
+              (Spec (Opposite.unop (N.obj j.unop.unop).obj.left)).isoSpec.inv).1
+            let w := Spec.map (N.map f.unop.unop).hom.left.unop
+            have hw : w ≫ p j.unop.unop = p i.unop.unop := (N.map f.unop.unop).hom.w
+            have hp : (N.obj i.unop.unop).val.left ≫ w = (N.obj j.unop.unop).val.left :=
+              congrArg Over.Hom.left (N.map f.unop.unop).map_val
             have heq : l i.unop.unop ≫ w = l j.unop.unop := by
               let u := l i.unop.unop ≫ w
               let v := l j.unop.unop
@@ -289,11 +291,11 @@ theorem strictHenselizationMapExists
               have hv' : l = v := by simpa [d] using hv
               exact hu'.symm.trans hv'
             change (l i.unop.unop ≫
-              (Spec (Opposite.unop (N.obj i.unop.unop).1.left)).isoSpec.hom) ≫
-              Spec.map (Spec.map (N.map f.unop.unop).1.left.unop).appTop ≫
-                (Spec (Opposite.unop (N.obj j.unop.unop).1.left)).isoSpec.inv = _
+              (Spec (Opposite.unop (N.obj i.unop.unop).obj.left)).isoSpec.hom) ≫
+              Spec.map (Spec.map (N.map f.unop.unop).hom.left.unop).appTop ≫
+                (Spec (Opposite.unop (N.obj j.unop.unop).obj.left)).isoSpec.inv = _
             have hn := congrArg Spec.map
-              (Scheme.ΓSpecIso_inv_naturality (N.map f.unop.unop).1.left.unop)
+              (Scheme.ΓSpecIso_inv_naturality (N.map f.unop.unop).hom.left.unop)
             simp only [Spec.map_comp] at hn
             simp only [Scheme.isoSpec_Spec_hom, Scheme.isoSpec_Spec_inv]
             rw [← hn]
@@ -308,7 +310,7 @@ theorem strictHenselizationMapExists
       u ≫ c j = l j := by
     have hf := lim.fac cone (Opposite.op (Opposite.op j))
     have he := congrArg (fun q ↦ q ≫
-      (Spec (Opposite.unop (N.obj j).1.left)).isoSpec.inv) hf
+      (Spec (Opposite.unop (N.obj j).obj.left)).isoSpec.inv) hf
     simpa only [u, c, cone, Category.assoc, Iso.hom_inv_id, Category.comp_id] using he
   have hbase : Spec.map h ≫ Scheme.strictLocalizationToBase barS = b := by
     let := (Scheme.strictHenselizationAffineProperties barS).2.1
@@ -319,7 +321,7 @@ theorem strictHenselizationMapExists
     apply lim.hom_ext
     intro j
     apply (cancel_mono
-      (Spec (Opposite.unop (N.obj j.unop.unop).1.left)).isoSpec.inv).1
+      (Spec (Opposite.unop (N.obj j.unop.unop).obj.left)).isoSpec.inv).1
     change (t ≫ u) ≫ c j.unop.unop = Spec.map (CommRingCat.ofHom ψS) ≫ c j.unop.unop
     rw [Category.assoc, hul, hlpoint]
     exact (hσS j.unop.unop).symm

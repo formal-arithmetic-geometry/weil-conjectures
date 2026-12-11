@@ -78,7 +78,7 @@ private theorem local_dimension_lt_of_closed_embedding {A B : Type*}
   obtain ⟨U, hU⟩ := iInf_lt_iff.mp hsucc
   obtain ⟨haU, hdimU⟩ := iInf_lt_iff.mp hU
   let V : TopologicalSpace.Opens A := ⟨j ⁻¹' U, U.isOpen.preimage hj.continuous⟩
-  let jU : V → U := fun x ↦ ⟨j x, x.2⟩
+  let jU : V → U := fun x ↦ ⟨j x, x.property⟩
   have hjU : IsEmbedding jU := by
     apply IsEmbedding.of_comp (g := Subtype.val) (by fun_prop) continuous_subtypeVal
     exact hj.isEmbedding.comp IsEmbedding.subtypeVal
@@ -91,7 +91,7 @@ private theorem local_dimension_lt_of_closed_embedding {A B : Type*}
       refine ⟨⟨x, ?_⟩, ?_⟩
       · change j x ∈ U
         rw [hx]
-        exact b.2
+        exact b.property
       · exact Subtype.ext hx
   have hclosed : IsClosed (Set.range jU) := by
     rw [hrange]

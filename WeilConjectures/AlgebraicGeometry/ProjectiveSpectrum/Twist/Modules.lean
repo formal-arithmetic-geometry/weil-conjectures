@@ -54,7 +54,7 @@ def unitToTwistZero :
 @[simp]
 theorem val_unitToTwistZero_app_apply (U : (Proj 𝒜).Opens)
     (s : Γ((SheafOfModules.unit (Proj 𝒜).ringCatSheaf : (Proj 𝒜).Modules), U)) (x : U) :
-    ((Scheme.Modules.Hom.app unitToTwistZero U) s).1 x = degreePart.zeroEquiv (s.1 x) :=
+    ((Scheme.Modules.Hom.app unitToTwistZero U) s).val x = degreePart.zeroEquiv (s.val x) :=
   rfl
 
 /-- The morphism `𝒪 ⟶ 𝒪(0)` is an isomorphism. -/
@@ -63,7 +63,7 @@ instance : IsIso (unitToTwistZero (𝒜 := 𝒜)) :=
     rw [ConcreteCategory.isIso_iff_bijective]
     refine ⟨fun s t h ↦ ?_, fun t ↦ ⟨sectionsZeroInv t, ?_⟩⟩
     · refine Subtype.ext (funext fun x ↦ degreePart.zeroEquiv.injective ?_)
-      simpa using congr($(h).1 x)
+      simpa using congr($(h).val x)
     · exact Subtype.ext (funext fun x ↦ (val_unitToTwistZero_app_apply _ _ _).trans
         (zeroEquiv_sectionsZeroInv t x))
 

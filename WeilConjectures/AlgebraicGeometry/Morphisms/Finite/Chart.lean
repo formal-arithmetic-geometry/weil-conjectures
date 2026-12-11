@@ -47,18 +47,18 @@ variable (Y₀) in
 containing the marked point and mapping into the affine open `Y₀` of `Y`. -/
 structure Chart (c : Nbhd y) where
   /-- The affine open of `U`. -/
-  U₁ : c.1.left.Opens
+  U₁ : c.obj.left.Opens
   isAffineOpen : IsAffineOpen U₁
-  mem : c.2.left (default : Spec (.of Ω)) ∈ U₁
-  le : U₁ ≤ c.1.hom ⁻¹ᵁ Y₀
+  mem : c.val.left (default : Spec (.of Ω)) ∈ U₁
+  le : U₁ ≤ c.obj.hom ⁻¹ᵁ Y₀
 
 include hy in
 /-- Every pointed étale neighbourhood has an affine chart. -/
 lemma Chart.nonempty (c : Nbhd y) : Nonempty (Chart y Y₀ c) := by
-  obtain ⟨U₁, hU₁, hu, hle⟩ := exists_isAffineOpen_mem_and_subset (X := c.1.left)
-    (x := c.2.left (default : Spec (.of Ω))) (U := c.1.hom ⁻¹ᵁ Y₀) (by
-      have : c.2.left ≫ c.1.hom = y := CategoryTheory.Over.w c.2
-      change (c.2.left ≫ c.1.hom) (default : Spec (.of Ω)) ∈ Y₀
+  obtain ⟨U₁, hU₁, hu, hle⟩ := exists_isAffineOpen_mem_and_subset (X := c.obj.left)
+    (x := c.val.left (default : Spec (.of Ω))) (U := c.obj.hom ⁻¹ᵁ Y₀) (by
+      have : c.val.left ≫ c.obj.hom = y := CategoryTheory.Over.w c.val
+      change (c.val.left ≫ c.obj.hom) (default : Spec (.of Ω)) ∈ Y₀
       rw [this]
       exact hy)
   exact ⟨⟨U₁, hU₁, hu, hle⟩⟩
@@ -70,10 +70,10 @@ variable {y} {c : Nbhd y} (ch : Chart y Y₀ c)
 attribute [local instance] affineAlgebra
 
 /-- The ring of the chart, `Γ(U, U₁)`. -/
-abbrev Ring : CommRingCat.{u} := Γ(c.1.left, ch.U₁)
+abbrev Ring : CommRingCat.{u} := Γ(c.obj.left, ch.U₁)
 
 /-- The structure map `Γ(Y, Y₀) ⟶ Γ(U, U₁)` of the chart. -/
-def map : Γ(Y, Y₀) ⟶ ch.Ring := c.1.hom.appLE Y₀ ch.U₁ ch.le
+def map : Γ(Y, Y₀) ⟶ ch.Ring := c.obj.hom.appLE Y₀ ch.U₁ ch.le
 
 /-- The `Γ(Y, Y₀)`-algebra structure on the ring of the chart. -/
 @[instance_reducible]
@@ -87,16 +87,17 @@ include hY₀ in
 /-- The ring of the chart is étale over `Γ(Y, Y₀)`. -/
 theorem etale : Algebra.Etale Γ(Y, Y₀) ch.Ring :=
   RingHom.etale_algebraMap.mp
-    (HasRingHomProperty.appLE (P := @AlgebraicGeometry.Etale) (Q := RingHom.Etale) c.1.hom
+    (HasRingHomProperty.appLE (P := @AlgebraicGeometry.Etale) (Q := RingHom.Etale) c.obj.hom
       inferInstance
       ⟨Y₀, hY₀⟩ ⟨ch.U₁, ch.isAffineOpen⟩ ch.le)
 
 /-- The point of the ring of the chart given by the marked point `u`. -/
-def point : ch.Ring →+* Ω := affinePoint c.2.left ch.isAffineOpen ch.mem
+def point : ch.Ring →+* Ω := affinePoint c.val.left ch.isAffineOpen ch.mem
 
 /-- The square expressing `U₁` as an open of `U` over `Y₀`. -/
-lemma SpecMap_map_fromSpec : Spec.map ch.map ≫ hY₀.fromSpec = ch.isAffineOpen.fromSpec ≫ c.1.hom :=
-  IsAffineOpen.SpecMap_appLE_fromSpec c.1.hom hY₀ ch.isAffineOpen ch.le
+lemma SpecMap_map_fromSpec : Spec.map ch.map ≫ hY₀.fromSpec = ch.isAffineOpen.fromSpec ≫
+    c.obj.hom :=
+  IsAffineOpen.SpecMap_appLE_fromSpec c.obj.hom hY₀ ch.isAffineOpen ch.le
 
 include hy in
 /-- The point of the chart lies over the point of `Γ(Y, Y₀)` given by `y`. -/
@@ -106,9 +107,9 @@ lemma point_comp_map : ch.point.comp ch.map.hom = affinePoint y hY₀ hy := by
     rw [CommRingCat.ofHom_comp, Spec.map_comp, CommRingCat.ofHom_hom]
     apply (cancel_mono hY₀.fromSpec).mp
     rw [Category.assoc, SpecMap_map_fromSpec, ← Category.assoc]
-    change (Spec.map (CommRingCat.ofHom (affinePoint c.2.left ch.isAffineOpen ch.mem)) ≫
-      ch.isAffineOpen.fromSpec) ≫ c.1.hom = _
-    have : c.2.left ≫ c.1.hom = y := CategoryTheory.Over.w c.2
+    change (Spec.map (CommRingCat.ofHom (affinePoint c.val.left ch.isAffineOpen ch.mem)) ≫
+      ch.isAffineOpen.fromSpec) ≫ c.obj.hom = _
+    have : c.val.left ≫ c.obj.hom = y := CategoryTheory.Over.w c.val
     rw [SpecMap_affinePoint_fromSpec, this, SpecMap_affinePoint_fromSpec]
   have := congrArg CommRingCat.Hom.hom (Spec.map_injective key)
   simpa using this
@@ -138,8 +139,8 @@ lemma isPullback_fiber :
     (isPullback_SpecMap_app_fromSpec f hY₀)
 /-- The marked point of the chart, as a morphism `Spec Ω ⟶ U₁`. -/
 lemma SpecMap_point_fromSpec :
-    Spec.map (CommRingCat.ofHom ch.point) ≫ ch.isAffineOpen.fromSpec = c.2.left :=
-  SpecMap_affinePoint_fromSpec c.2.left ch.isAffineOpen ch.mem
+    Spec.map (CommRingCat.ofHom ch.point) ≫ ch.isAffineOpen.fromSpec = c.val.left :=
+  SpecMap_affinePoint_fromSpec c.val.left ch.isAffineOpen ch.mem
 
 section Refine
 
@@ -179,14 +180,14 @@ def refine : Nbhd y :=
       change Spec.map (CommRingCat.ofHom φ'') ≫ ch.refineHom hY₀ A' = y
       rw [refineHom, ← Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp, hφ'',
         SpecMap_map_fromSpec, ← Category.assoc, SpecMap_point_fromSpec]
-      exact CategoryTheory.Over.w c.2))
+      exact CategoryTheory.Over.w c.val))
 
 @[simp]
-lemma refine_fst_hom : (ch.refine hY₀ A' φ'' hφ'').1.hom = ch.refineHom hY₀ A' := rfl
+lemma refine_fst_hom : (ch.refine hY₀ A' φ'' hφ'').obj.hom = ch.refineHom hY₀ A' := rfl
 
 @[simp]
 lemma refine_snd_left :
-    (ch.refine hY₀ A' φ'' hφ'').2.left = Spec.map (CommRingCat.ofHom φ'') := rfl
+    (ch.refine hY₀ A' φ'' hφ'').val.left = Spec.map (CommRingCat.ofHom φ'') := rfl
 
 /-- The refinement `Spec A' ⟶ U` of pointed étale neighbourhoods. -/
 def refineMap : ch.refine hY₀ A' φ'' hφ'' ⟶ c :=
@@ -194,11 +195,11 @@ def refineMap : ch.refine hY₀ A' φ'' hφ'' ⟶ c :=
     (MorphismProperty.Over.homMk
       (Spec.map (CommRingCat.ofHom (algebraMap ch.Ring A')) ≫ ch.isAffineOpen.fromSpec) (by
         change (Spec.map (CommRingCat.ofHom (algebraMap ch.Ring A')) ≫ ch.isAffineOpen.fromSpec) ≫
-          c.1.hom = ch.refineHom hY₀ A'
+          c.obj.hom = ch.refineHom hY₀ A'
         rw [refineHom, Category.assoc, SpecMap_map_fromSpec]))
     (CategoryTheory.Over.OverMorphism.ext (by
       change Spec.map (CommRingCat.ofHom φ'') ≫
-        Spec.map (CommRingCat.ofHom (algebraMap ch.Ring A')) ≫ ch.isAffineOpen.fromSpec = c.2.left
+        Spec.map (CommRingCat.ofHom (algebraMap ch.Ring A')) ≫ ch.isAffineOpen.fromSpec = c.val.left
       rw [← Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp, hφ'',
         SpecMap_point_fromSpec]))
 
@@ -217,13 +218,13 @@ lemma isPullback_refine :
         (A := A') (B := ch.Fiber f)).toRingHom) ≫
         Spec.map (CommRingCat.ofHom (Algebra.TensorProduct.includeRight (R := Γ(Y, Y₀))
           (A := ch.Ring) (B := Γ(X, f ⁻¹ᵁ Y₀))).toRingHom) ≫ (hY₀.preimage f).fromSpec)
-      (ch.refine hY₀ A' φ'' hφ'').1.hom f :=
+      (ch.refine hY₀ A' φ'' hφ'').obj.hom f :=
   (isPullback_SpecMap_of_isPushout _ _ _ _
     (CommRingCat.isPushout_tensorProduct ch.Ring A' (ch.Fiber f))).paste_vert
     (ch.isPullback_fiber f hY₀)
 
 /-- The isomorphism `Spec (A' ⊗ Γ(U, U₁) ⊗ Γ(X, f ⁻¹ᵁ Y₀)) ≅ Spec A' ×_Y X`. -/
-def refineIso : Spec (.of (ch.RefineFiber f A')) ≅ pullback (ch.refine hY₀ A' φ'' hφ'').1.hom f :=
+def refineIso : Spec (.of (ch.RefineFiber f A')) ≅ pullback (ch.refine hY₀ A' φ'' hφ'').obj.hom f :=
   (ch.isPullback_refine f hY₀ A' φ'' hφ'').isoPullback
 
 include hy in
@@ -241,7 +242,7 @@ lemma bijective_basePoint : Function.Bijective (ch.basePoint f hY₀ hy) :=
 /-- The point `(u, t)` of `Spec A' ×_Y X` is `Spec` of `fiberPoint`. -/
 lemma basePt_refine (t : GeometricFiber f y) :
     basePt f (ch.refine hY₀ A' φ'' hφ'') t =
-      Spec.map (CommRingCat.ofHom (ch.fiberPoint f hY₀ hy A' φ'' hφ'' t).1) ≫
+      Spec.map (CommRingCat.ofHom (ch.fiberPoint f hY₀ hy A' φ'' hφ'' t).val) ≫
         (ch.refineIso f hY₀ A' φ'' hφ'').hom := by
   apply pullback.hom_ext
   · rw [basePt_fst, Category.assoc, refineIso, IsPullback.isoPullback_hom_fst, ← Spec.map_comp,

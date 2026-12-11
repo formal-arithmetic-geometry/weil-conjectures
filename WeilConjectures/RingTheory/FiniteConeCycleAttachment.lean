@@ -78,12 +78,12 @@ theorem exists_finiteFree_cone_cycle_attachment (R : Type u) [CommRing R] [Small
   classical
   let D := CochainComplex.mappingCone f
   let a : P ⟶ F.X n := q ≫ D.iCycles (n - 1) ≫
-    (CochainComplex.mappingCone.fst f).1.v (n - 1) n (by omega)
+    (CochainComplex.mappingCone.fst f).val.v (n - 1) n (by omega)
   let c : P ⟶ C.X (n - 1) := q ≫ D.iCycles (n - 1) ≫
     (CochainComplex.mappingCone.snd f).v (n - 1) (n - 1) (by omega)
   have ha : a ≫ F.d n (n + 1) = 0 := by
     have h := congrArg (fun t ↦ q ≫ t ≫
-      (CochainComplex.mappingCone.fst f).1.v n (n + 1) rfl)
+      (CochainComplex.mappingCone.fst f).val.v n (n + 1) rfl)
       (D.iCycles_d (n - 1) n)
     dsimp [D] at h
     rw [Category.assoc, CochainComplex.mappingCone.d_fst_v f _ _ _ (by omega) rfl]
@@ -174,7 +174,7 @@ theorem exists_finiteFree_cone_cycle_attachment (R : Type u) [CommRing R] [Small
       · simp only [s, j, CochainComplex.mappingCone.inr_f_snd_v_assoc]
         exact (Category.comp_id _).symm
   have heqt : CochainComplex.HomComplex.δ 0 1 (CochainComplex.mappingCone.snd f) +
-      ((CochainComplex.mappingCone.fst f).postcomp j).1.comp
+      ((CochainComplex.mappingCone.fst f).postcomp j).val.comp
         (CochainComplex.HomComplex.Cochain.ofHom g) (by omega) = 0 := by
     simp only [CochainComplex.mappingCone.δ_snd, CochainComplex.HomComplex.Cocycle.postcomp_coe,
       CochainComplex.HomComplex.Cochain.comp_assoc_of_third_is_zero_cochain,
@@ -183,8 +183,8 @@ theorem exists_finiteFree_cone_cycle_attachment (R : Type u) [CommRing R] [Small
   let t : D ⟶ CochainComplex.mappingCone g := CochainComplex.mappingCone.lift g
     ((CochainComplex.mappingCone.fst f).postcomp j)
     (CochainComplex.mappingCone.snd f) heqt
-  have ht1 (i : ℤ) : t.f i ≫ (CochainComplex.mappingCone.fst g).1.v i (i + 1) rfl =
-      (CochainComplex.mappingCone.fst f).1.v i (i + 1) rfl ≫ j.f (i + 1) := by
+  have ht1 (i : ℤ) : t.f i ≫ (CochainComplex.mappingCone.fst g).val.v i (i + 1) rfl =
+      (CochainComplex.mappingCone.fst f).val.v i (i + 1) rfl ≫ j.f (i + 1) := by
     simp [t, CochainComplex.HomComplex.Cocycle.postcomp]
   have ht2 (i : ℤ) : t.f i ≫ (CochainComplex.mappingCone.snd g).v i i (by omega) =
       (CochainComplex.mappingCone.snd f).v i i (by omega) := by
@@ -193,7 +193,7 @@ theorem exists_finiteFree_cone_cycle_attachment (R : Type u) [CommRing R] [Small
     intro i hi
     have : IsIso (j.f (i + 1)) := hjiso (i + 1) (by omega)
     let s : (CochainComplex.mappingCone g).X i ⟶ D.X i :=
-      (CochainComplex.mappingCone.fst g).1.v i (i + 1) rfl ≫
+      (CochainComplex.mappingCone.fst g).val.v i (i + 1) rfl ≫
         inv (j.f (i + 1)) ≫ (CochainComplex.mappingCone.inl f).v (i + 1) i (by omega) +
       (CochainComplex.mappingCone.snd g).v i i (by omega) ≫
         (CochainComplex.mappingCone.inr f).f i

@@ -92,7 +92,7 @@ omit hp in
 lemma compatibleFamiliesEval_compat (m n : ℕ) (h : m ≤ n) :
     (ZMod.castHom (pow_dvd_pow p h) (ZMod (p ^ m))).comp (compatibleFamiliesEval n) =
       compatibleFamiliesEval m :=
-  RingHom.ext fun a ↦ a.2 m n h
+  RingHom.ext fun a ↦ a.property m n h
 
 /-- **`ℤ_p = lim_n ℤ/pⁿ`** as rings: a `p`-adic integer is determined by its reductions, and
 every compatible family of residues is the family of reductions of a `p`-adic integer
@@ -138,7 +138,7 @@ of residues. -/
 def compatibleLocallyConstantEval (t : T) :
     compatibleLocallyConstant p T →+* compatibleFamilies p where
   toFun a := ⟨fun n ↦ (a : ∀ n : ℕ, LocallyConstant T (ZMod (p ^ n))) n t,
-    fun m n h ↦ a.2 m n h t⟩
+    fun m n h ↦ a.property m n h t⟩
   map_zero' := rfl
   map_one' := rfl
   map_add' _ _ := rfl

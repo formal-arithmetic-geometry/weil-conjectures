@@ -365,7 +365,7 @@ matrix. -/
 lemma trace_hom_f (g : M.complex ⟶ M.complex) (i : ℤ) :
     LinearMap.trace S (M.complex.X i) (g.f i).hom = (toMatrix g i).trace := by
   rw [← toLin'_toMatrix g i]
-  exact Matrix.trace_toLin'_eq _
+  exact Matrix.trace_mulVecLin_eq _
 
 /-- The alternating sum of the traces of a chain endomorphism of a matrix complex reduces to
 that of its base change. -/

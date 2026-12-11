@@ -96,16 +96,16 @@ theorem exists_etale_lift_monic_coprime_factorization_core
     let H := UniversalCoprimeFactorizationRing.factor₂ m k hn p
     let E := UniversalCoprimeFactorizationRing.homEquiv (A ⧸ I) m k hn p
     let factors : { q : MonicDegreeEq (A ⧸ I) m × MonicDegreeEq (A ⧸ I) k //
-        q.1.1 * q.2.1 = p.1.map (algebraMap A (A ⧸ I)) ∧ IsCoprime q.1.1 q.2.1 } :=
+        q.1.val * q.2.val = p.val.map (algebraMap A (A ⧸ I)) ∧ IsCoprime q.1.val q.2.val } :=
       ⟨⟨MonicDegreeEq.mk g₀ hg₀ rfl, MonicDegreeEq.mk h₀ hh₀ rfl⟩,
         hfactor.symm, hcoprime⟩
     let s : B →ₐ[A] A ⧸ I := E.symm factors
-    have hsG : G.1.map s.toRingHom = g₀ := by
-      have he := congrArg (fun q ↦ q.1.1.1) (E.apply_symm_apply factors)
-      change (UniversalFactorizationRing.factor₁ m k hn p).1.map
+    have hsG : G.val.map s.toRingHom = g₀ := by
+      have he := congrArg (fun q ↦ q.val.1.val) (E.apply_symm_apply factors)
+      change (UniversalFactorizationRing.factor₁ m k hn p).val.map
         (s.comp (IsScalarTower.toAlgHom A (UniversalFactorizationRing m k hn p) B))
           = g₀ at he
-      change (UniversalFactorizationRing.factor₁ m k hn p).1.map
+      change (UniversalFactorizationRing.factor₁ m k hn p).val.map
         (s.toRingHom.comp (algebraMap (UniversalFactorizationRing m k hn p) B)) = g₀ at he
       simpa only [G, UniversalCoprimeFactorizationRing.factor₁, MonicDegreeEq.map_coe,
         Polynomial.map_map] using he
@@ -146,7 +146,7 @@ theorem exists_etale_lift_monic_coprime_factorization_core
       have hy : β (α y) = y := DFunLike.congr_fun hβα y
       exact congrArg α (by simpa only [hx, hy] using hxy)
     refine ⟨A', inferInstance, φ, N.property.1, N.property.2,
-      G.1.map t, H.1.map t, G.monic.map t, H.monic.map t, ?_, ?_⟩
+      G.val.map t, H.val.map t, G.monic.map t, H.monic.map t, ?_, ?_⟩
     · rw [← Polynomial.map_mul, UniversalCoprimeFactorizationRing.factor₁_mul_factor₂,
         MonicDegreeEq.map_coe, Polynomial.map_map]
       change f.map φ = f.map (t.comp (algebraMap A B))
@@ -160,7 +160,7 @@ theorem exists_etale_lift_monic_coprime_factorization_core
     · apply Polynomial.map_injective β hβinj
       rw [Polynomial.map_map, Polynomial.map_map, Polynomial.map_map, hβα,
         Polynomial.map_id]
-      change G.1.map (r.comp t) = g₀
+      change G.val.map (r.comp t) = g₀
       rw [hrt]
       exact hsG
 

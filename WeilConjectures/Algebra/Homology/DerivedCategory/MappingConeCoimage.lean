@@ -193,7 +193,7 @@ lemma cokerSequence_shortExact (f : Arrow 𝒞) : (cokerSequence f).ShortExact w
 @[simps]
 noncomputable abbrev coker : Arrow 𝒞 ⥤ 𝒞 where
   obj f := cokernel f.hom
-  map {f g} u := cokernel.map f.hom g.hom u.left u.right (Arrow.w u).symm
+  map {f g} u := cokernel.map f.hom g.hom u.left u.right (Arrow.w u)
   map_id f := by
     apply coequalizer.hom_ext
     simp

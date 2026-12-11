@@ -387,7 +387,7 @@ theorem connectedComponentIn_subset_image_pullback_fst {X S Z : Scheme.{u}} (f :
   have hc (q : ↑(pullback f r)) : f (pullback.fst f r q) = r (pullback.snd f r q) := by
     rw [← Scheme.Hom.comp_apply, pullback.condition, Scheme.Hom.comp_apply]
   have hpF : p ∈ F := hp
-  let φ : F → E := fun q ↦ ⟨pullback.fst f r q, by simp [E, hc, show _ = z from q.2]⟩
+  let φ : F → E := fun q ↦ ⟨pullback.fst f r q, by simp [E, hc, show _ = z from q.property]⟩
   -- `φ` is an open map, since `z` is isolated in its fibre under `r`
   obtain ⟨N, hN, hNz⟩ := isDiscrete_iff_forall_mem_exists_isOpen.mp
     (r.isDiscrete_preimage_singleton (r z)) z rfl
@@ -431,7 +431,7 @@ theorem connectedComponentIn_subset_image_pullback_fst {X S Z : Scheme.{u}} (f :
   -- the image of the connected component of `p` is clopen, hence contains that of `φ p`
   have hK : IsClopen (φ '' connectedComponent ⟨p, hpF⟩) :=
     ⟨hφc _ isClopen_connectedComponent.1, hφo _ isClopen_connectedComponent.2⟩
-  have hpE : pullback.fst f r p ∈ E := (φ ⟨p, hpF⟩).2
+  have hpE : pullback.fst f r p ∈ E := (φ ⟨p, hpF⟩).property
   rw [connectedComponentIn_eq_image hpE, connectedComponentIn_eq_image hpF, Set.image_image]
   intro y ⟨y', hy', hy⟩
   obtain ⟨q, hq, hqy⟩ := hK.connectedComponent_subset (x := φ ⟨p, hpF⟩)
@@ -482,10 +482,10 @@ lemma isIso_morphismRestrict_of_le_opensRange {X Y : Scheme.{u}} (f : X ⟶ Y)
     [IsOpenImmersion f] {V : Y.Opens} (hV : V ≤ f.opensRange) : IsIso (f ∣_ V) := by
   rw [isIso_iff_isOpenImmersion_and_surjective]
   refine ⟨inferInstance, ⟨fun y ↦ ?_⟩⟩
-  obtain ⟨x, hx⟩ := hV y.2
+  obtain ⟨x, hx⟩ := hV y.property
   refine ⟨⟨x, ?_⟩, Subtype.ext ?_⟩
   · rw [Scheme.Hom.mem_preimage, hx]
-    exact y.2
+    exact y.property
   · rw [morphismRestrict_base_coe]
     exact hx
 

@@ -57,10 +57,10 @@ theorem closed_pushforward_constant_stalks
   let e : F ≅ (Presheaf.pushforward (Type w) i).obj L :=
     NatIso.ofComponents (fun V ↦
       { hom := TypeCat.ofHom (LocallyConstant.comap
-          ⟨fun y ↦ ⟨y.1.1, y.2, y.1.2⟩,
+          ⟨fun y ↦ ⟨y.val.val, y.property, y.val.property⟩,
             (continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _⟩)
         inv := TypeCat.ofHom (LocallyConstant.comap
-          ⟨fun y ↦ ⟨⟨y.1, y.2.2⟩, y.2.1⟩,
+          ⟨fun y ↦ ⟨⟨y.val, y.property.2⟩, y.property.1⟩,
             (continuous_subtypeVal.subtype_mk _).subtype_mk _⟩)
         hom_inv_id := by ext g; rfl
         inv_hom_id := by ext g; rfl }) (by intros; rfl)
@@ -98,7 +98,7 @@ theorem closed_pushforward_constant_stalks
     let V : Opens X := ⟨Cᶜ, hC.isOpen_compl⟩
     have hxV : x ∈ V := hxC
     have empty (U : Opens X) (hU : U ≤ V) : IsEmpty {y : X // y ∈ U ∧ y ∈ C} :=
-      ⟨fun y ↦ hU y.2.1 y.2.2⟩
+      ⟨fun y ↦ hU y.property.1 y.property.2⟩
     let g : LocallyConstant {y : X // y ∈ V ∧ y ∈ C} R :=
       letI := empty V le_rfl
       ⟨isEmptyElim, by

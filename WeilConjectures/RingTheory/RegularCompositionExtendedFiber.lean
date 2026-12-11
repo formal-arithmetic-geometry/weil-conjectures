@@ -84,11 +84,11 @@ theorem IsRegular.extendedFiber_regular
   let f₂ := Algebra.TensorProduct.lTensor (S := p.ResidueField) K f₁
   algebraize [f₁.toRingHom, f₂.toRingHom]
   let e₁ : Y ≃ₐ[X] X ⊗[B] C :=
-    .ofCommutes (Algebra.IsPushout.cancelBaseChangeAlg A p.ResidueField B X C).symm
+    .ofCommutes (Algebra.IsPushout.cancelBaseChangeAlg A p.ResidueField B X C).symm.toRingEquiv
       fun x ↦ congr($(Algebra.IsPushout.cancelBaseChange_symm_comp_lTensor
         A B C p.ResidueField) x)
   let e₂ : E ≃ₐ[D] D ⊗[X] Y :=
-    .ofCommutes (Algebra.IsPushout.cancelBaseChangeAlg p.ResidueField K X D Y).symm
+    .ofCommutes (Algebra.IsPushout.cancelBaseChangeAlg p.ResidueField K X D Y).symm.toRingEquiv
       fun x ↦ congr($(Algebra.IsPushout.cancelBaseChange_symm_comp_lTensor
         p.ResidueField X Y K) x)
   let : Algebra B D := ((algebraMap X D).comp (algebraMap B X)).toAlgebra

@@ -55,10 +55,10 @@ theorem exists_mem_sections_of_finite (A : ℕᵒᵖ ⥤ Type w) [∀ n, Finite 
     ∃ x : ∀ n, A.obj n, x ∈ A.sections ∧ ∀ n : ℕ, x (op n) ∈ P n := by
   let B : ℕᵒᵖ ⥤ Type w :=
     { obj n := P n.unop
-      map {n k} f := TypeCat.ofHom fun x ↦ ⟨A.map f x.1, by
+      map {n k} f := TypeCat.ofHom fun x ↦ ⟨A.map f x.val, by
         have hf : f = (homOfLE (leOfHom f.unop)).op := Subsingleton.elim _ _
         rw [hf]
-        exact hmap _ x.1 x.2⟩
+        exact hmap _ x.val x.property⟩
       map_id n := by
         ext x
         simp
@@ -67,7 +67,7 @@ theorem exists_mem_sections_of_finite (A : ℕᵒᵖ ⥤ Type w) [∀ n, Finite 
         simp }
   have (n : ℕᵒᵖ) : Nonempty (B.obj n) := (hP n.unop).to_subtype
   obtain ⟨x, hx⟩ := nonempty_sections_of_finite_inverse_system B
-  refine ⟨fun n ↦ (x n).1, fun {n k} f ↦ congrArg Subtype.val (hx f), fun n ↦ (x (op n)).2⟩
+  refine ⟨fun n ↦ (x n).val, fun {n k} f ↦ congrArg Subtype.val (hx f), fun n ↦ (x (op n)).property⟩
 
 end CategoryTheory.Functor
 
@@ -103,10 +103,10 @@ lemma mem_sectionsSubmodule_iff (M : ℕᵒᵖ ⥤ ModuleCat.{v} R) (x : ∀ n, 
 
 /-- A compatible family of a tower is determined by its terms of large index. -/
 lemma sectionsSubmodule_ext {M : ℕᵒᵖ ⥤ ModuleCat.{v} R} {x y : sectionsSubmodule M} (c : ℕ)
-    (h : ∀ n, x.1 (op (n + c)) = y.1 (op (n + c))) : x = y := by
+    (h : ∀ n, x.val (op (n + c)) = y.val (op (n + c))) : x = y := by
   refine Subtype.ext (funext fun n ↦ ?_)
-  rw [← (mem_sectionsSubmodule_iff M _).1 x.2 (Nat.le_add_right n.unop c),
-    ← (mem_sectionsSubmodule_iff M _).1 y.2 (Nat.le_add_right n.unop c), h]
+  rw [← (mem_sectionsSubmodule_iff M _).1 x.property (Nat.le_add_right n.unop c),
+    ← (mem_sectionsSubmodule_iff M _).1 y.property (Nat.le_add_right n.unop c), h]
 
 end ModuleCat
 
@@ -121,7 +121,7 @@ def sectionsEval (M : ℕᵒᵖ ⥤ ModuleCat.{v} R) (m : ℕ) :
 
 @[simp]
 lemma sectionsEval_apply (M : ℕᵒᵖ ⥤ ModuleCat.{v} R) (m : ℕ) (x : sectionsSubmodule M) :
-    sectionsEval M m x = x.1 (op m) :=
+    sectionsEval M m x = x.val (op m) :=
   rfl
 
 /-- **`ℓ`-adic long exact sequences for a pair of towers.** For towers `M` and `M'` of
@@ -171,7 +171,7 @@ def limδ (S : AdicTowerSequence ℓ M M') (m : ℕ) : M.obj (op m) →ₗ[R] se
 
 @[simp]
 lemma limδ_apply_coe (S : AdicTowerSequence ℓ M M') (m : ℕ) (z : M.obj (op m)) (n : ℕ) :
-    (S.limδ m z).1 (op n) = S.δ n m z :=
+    (S.limδ m z).val (op n) = S.δ n m z :=
   rfl
 
 end AdicTowerSequence
@@ -202,18 +202,18 @@ theorem sectionsEval_eq_zero_iff [∀ n, Finite (M.obj n)]
     (exact_a : ∀ n m (y : M.obj (op (n + m))),
       towerMap M (Nat.le_add_left m n) y = 0 ↔ ∃ x, a n m x = y)
     (m : ℕ) (x : sectionsSubmodule M) :
-    x.1 (op m) = 0 ↔ ∃ y : sectionsSubmodule M, ℓ ^ m • y = x := by
+    x.val (op m) = 0 ↔ ∃ y : sectionsSubmodule M, ℓ ^ m • y = x := by
   refine ⟨fun hx ↦ ?_, ?_⟩
   · have (n : ℕᵒᵖ) : Finite ((M ⋙ forget (ModuleCat R)).obj n) :=
       inferInstanceAs (Finite (M.obj n))
     obtain ⟨y, hy, hyP⟩ := Functor.exists_mem_sections_of_finite (M ⋙ forget (ModuleCat R))
-      (fun n ↦ {y | a n m y = x.1 (op (n + m))}) (fun n ↦ (exact_a n m _).1 (by
-        rw [(mem_sectionsSubmodule_iff M _).1 x.2, hx])) (fun {n k} h y hy ↦ by
+      (fun n ↦ {y | a n m y = x.val (op (n + m))}) (fun n ↦ (exact_a n m _).1 (by
+        rw [(mem_sectionsSubmodule_iff M _).1 x.property, hx])) (fun {n k} h y hy ↦ by
         dsimp at hy ⊢
-        rw [a_towerMap m h, hy, (mem_sectionsSubmodule_iff M _).1 x.2])
+        rw [a_towerMap m h, hy, (mem_sectionsSubmodule_iff M _).1 x.property])
     refine ⟨⟨y, hy⟩, Subtype.ext (funext fun n ↦ ?_)⟩
     dsimp
-    rw [← towerMap_a n.unop m, hyP n.unop, (mem_sectionsSubmodule_iff M _).1 x.2]
+    rw [← towerMap_a n.unop m, hyP n.unop, (mem_sectionsSubmodule_iff M _).1 x.property]
   · rintro ⟨y, rfl⟩
     exact pow_smul_eq_zero_of_exact a towerMap_a exact_a m _
 
@@ -229,7 +229,7 @@ lemma mem_pow_smul_top_iff_of_exact [∀ n, Finite (M.obj n)]
       towerMap M (Nat.le_add_left m n) y = 0 ↔ ∃ x, a n m x = y)
     (m : ℕ) (x : sectionsSubmodule M) :
     x ∈ (Ideal.span {(ℓ : R)}) ^ m • (⊤ : Submodule R (sectionsSubmodule M)) ↔
-      x.1 (op m) = 0 := by
+      x.val (op m) = 0 := by
   simp_rw [Submodule.mem_span_singleton_pow_smul_top_iff,
     sectionsEval_eq_zero_iff a towerMap_a a_towerMap exact_a, ← Nat.cast_pow,
     Nat.cast_smul_eq_nsmul]
@@ -272,31 +272,31 @@ lemma pow_smul_eq_zero (S : AdicTowerSequence ℓ M M') (m : ℕ) (x : M.obj (op
 /-- **The kernel of `lim Mₙ ⟶ Mₘ` is `ℓᵐ lim Mₙ`** for a tower of finite modules. -/
 theorem eval_eq_zero_iff (S : AdicTowerSequence ℓ M M') [∀ n, Finite (M.obj n)] (m : ℕ)
     (x : sectionsSubmodule M) :
-    x.1 (op m) = 0 ↔ ∃ y : sectionsSubmodule M, ℓ ^ m • y = x :=
+    x.val (op m) = 0 ↔ ∃ y : sectionsSubmodule M, ℓ ^ m • y = x :=
   sectionsEval_eq_zero_iff S.a S.towerMap_a S.a_towerMap S.exact_a m x
 
 /-- **The kernel of `lim M'ₙ ⟶ M'ₘ` is `ℓᵐ lim M'ₙ`** for a tower of finite modules. -/
 theorem eval'_eq_zero_iff (S : AdicTowerSequence ℓ M M') [∀ n, Finite (M'.obj n)] (m : ℕ)
     (x : sectionsSubmodule M') :
-    x.1 (op m) = 0 ↔ ∃ y : sectionsSubmodule M', ℓ ^ m • y = x :=
+    x.val (op m) = 0 ↔ ∃ y : sectionsSubmodule M', ℓ ^ m • y = x :=
   sectionsEval_eq_zero_iff S.a' S.towerMap_a' S.a'_towerMap S.exact_a'_towerMap m x
 
 /-- **The image of `lim Mₙ ⟶ Mₘ` is the kernel of the connecting map `Mₘ ⟶ lim M'ₙ`** for a
 tower of finite modules. -/
 theorem exists_eval_eq_iff (S : AdicTowerSequence ℓ M M') [∀ n, Finite (M.obj n)] (m : ℕ)
     (z : M.obj (op m)) :
-    (∃ x : sectionsSubmodule M, x.1 (op m) = z) ↔ S.limδ m z = 0 := by
+    (∃ x : sectionsSubmodule M, x.val (op m) = z) ↔ S.limδ m z = 0 := by
   refine ⟨?_, fun hz ↦ ?_⟩
   · rintro ⟨x, rfl⟩
-    refine Subtype.ext (funext fun n ↦ (S.exact_δ n.unop m _).2 ⟨x.1 (op (n.unop + m)), ?_⟩)
-    exact (mem_sectionsSubmodule_iff M _).1 x.2 _
+    refine Subtype.ext (funext fun n ↦ (S.exact_δ n.unop m _).2 ⟨x.val (op (n.unop + m)), ?_⟩)
+    exact (mem_sectionsSubmodule_iff M _).1 x.property _
   · have (n : ℕᵒᵖ) : Finite ((M ⋙ forget (ModuleCat R)).obj n) :=
       inferInstanceAs (Finite (M.obj n))
     obtain ⟨x, hx, hxP⟩ := Functor.exists_mem_sections_of_finite (M ⋙ forget (ModuleCat R))
       (fun n ↦ {w | ∃ v : M.obj (op (n + m)), towerMap M (Nat.le_add_left m n) v = z ∧
         towerMap M (Nat.le_add_right n m) v = w})
       (fun n ↦ by
-        obtain ⟨v, hv⟩ := (S.exact_δ n m z).1 (congrArg (fun y ↦ y.1 (op n)) hz)
+        obtain ⟨v, hv⟩ := (S.exact_δ n m z).1 (congrArg (fun y ↦ y.val (op n)) hz)
         exact ⟨_, v, hv, rfl⟩)
       (fun {n k} h w ⟨v, hv, hvw⟩ ↦ ⟨towerMap M (Nat.add_le_add_right h m) v, by
         rw [towerMap_towerMap]
@@ -320,14 +320,15 @@ theorem exists_limδ_eq_iff (S : AdicTowerSequence ℓ M M') [∀ n, Finite (M.o
   · let A := (Functor.const ℕᵒᵖ).obj (M.obj (op m) : Type v)
     have (n : ℕᵒᵖ) : Finite (A.obj n) := inferInstanceAs (Finite (M.obj (op m)))
     obtain ⟨x, hx, hxP⟩ := Functor.exists_mem_sections_of_finite A
-      (fun n ↦ {z | S.δ n m z = y.1 (op n)})
+      (fun n ↦ {z | S.δ n m z = y.val (op n)})
       (fun n ↦ (S.exact_a' n m _).1 (by
-        rw [← (mem_sectionsSubmodule_iff M' _).1 y.2 (Nat.le_add_right n m), S.a'_towerMap_self]
-        exact congrArg (fun w : sectionsSubmodule M' ↦ w.1 (op (n + m))) hy))
+        rw [← (mem_sectionsSubmodule_iff M' _).1 y.property (Nat.le_add_right n m),
+            S.a'_towerMap_self]
+        exact congrArg (fun w : sectionsSubmodule M' ↦ w.val (op (n + m))) hy))
       (fun {n k} h z hz ↦ by
         refine (S.towerMap_δ m h z).symm.trans ?_
         rw [hz]
-        exact (mem_sectionsSubmodule_iff M' _).1 y.2 h)
+        exact (mem_sectionsSubmodule_iff M' _).1 y.property h)
     refine ⟨x (op 0), Subtype.ext (funext fun n ↦ ?_)⟩
     have hxn : x n = x (op 0) := hx (homOfLE (Nat.zero_le n.unop)).op
     rw [← hxn]
@@ -348,7 +349,7 @@ to `(lim Mₙ / ℓᵐ)ₘ`. -/
 theorem exists_eval_eq_towerMap (S : AdicTowerSequence ℓ M M') [∀ n, Finite (M.obj n)] (c : ℕ)
     (hc : ∀ (y : sectionsSubmodule M') (k : ℕ), ℓ ^ k • y = 0 → ℓ ^ c • y = 0) (m : ℕ)
     (z : M.obj (op (m + c))) :
-    ∃ x : sectionsSubmodule M, x.1 (op m) = towerMap M (Nat.le_add_right m c) z := by
+    ∃ x : sectionsSubmodule M, x.val (op m) = towerMap M (Nat.le_add_right m c) z := by
   rw [S.exists_eval_eq_iff, S.limδ_towerMap]
   exact hc _ (m + c) ((S.exists_limδ_eq_iff (m + c) _).1 ⟨z, rfl⟩)
 
@@ -391,9 +392,9 @@ factors through it. -/
 theorem exists_artinRees (S : AdicTowerSequence ℓ M M') [∀ n, Finite (M.obj n)]
     [∀ n, Finite (M'.obj n)] [IsNoetherianRing R] [IsPrecomplete (Ideal.span {(ℓ : R)}) R] :
     Module.Finite R (sectionsSubmodule M) ∧ ∃ c : ℕ, ∀ m : ℕ,
-      (∀ x : sectionsSubmodule M, x.1 (op m) = 0 ↔ ∃ y : sectionsSubmodule M, ℓ ^ m • y = x) ∧
+      (∀ x : sectionsSubmodule M, x.val (op m) = 0 ↔ ∃ y : sectionsSubmodule M, ℓ ^ m • y = x) ∧
       ∀ z : M.obj (op (m + c)),
-        ∃ x : sectionsSubmodule M, x.1 (op m) = towerMap M (Nat.le_add_right m c) z := by
+        ∃ x : sectionsSubmodule M, x.val (op m) = towerMap M (Nat.le_add_right m c) z := by
   obtain ⟨c, hc⟩ := S.exists_pow_smul_eq_zero_of_pow_smul_eq_zero
   exact ⟨S.module_finite, c, fun m ↦ ⟨S.eval_eq_zero_iff m, S.exists_eval_eq_towerMap c hc m⟩⟩
 

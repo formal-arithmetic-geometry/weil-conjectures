@@ -47,7 +47,7 @@ theorem arrow_exact_colimits (M : Type u) [Category.{v} M] [Abelian M]
       ext j
       exact kernel.condition (F.obj j).hom)
     have hs : IsLimit s := evaluationJointlyReflectsLimits _ (fun j ↦
-      (KernelFork.isLimitMapConeEquiv ..).2
+      (KernelFork.isLimitMapConeEquiv ..).invFun
         ((kernelIsKernel (F.obj j).hom).ofIsoLimit (Fork.ext (Iso.refl _))))
     let eL := (colimit.isColimit (F ⋙ Arrow.leftFunc)).coconePointUniqueUpToIso
       (isColimitOfPreserves Arrow.leftFunc (colimit.isColimit F))
@@ -90,7 +90,7 @@ theorem arrow_exact_colimits (M : Type u) [Category.{v} M] [Abelian M]
       ext j
       exact cokernel.condition (F.obj j).hom)
     have hs : IsColimit s := evaluationJointlyReflectsColimits _ (fun j ↦
-      (CokernelCofork.isColimitMapCoconeEquiv ..).2
+      (CokernelCofork.isColimitMapCoconeEquiv ..).invFun
         ((cokernelIsCokernel (F.obj j).hom).ofIsoColimit (Cofork.ext (Iso.refl _))))
     let eL := (colimit.isColimit (F ⋙ Arrow.leftFunc)).coconePointUniqueUpToIso
       (isColimitOfPreserves Arrow.leftFunc (colimit.isColimit F))

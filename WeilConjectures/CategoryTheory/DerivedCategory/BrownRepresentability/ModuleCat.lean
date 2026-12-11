@@ -129,7 +129,8 @@ theorem isLeftAdjoint_of_preservesCoproducts_moduleCat {T : Type u'} [Category.{
     [Preadditive T] [HasZeroObject T] [HasShift T ℤ] [∀ n : ℤ, (shiftFunctor T n).Additive]
     [Pretriangulated T] (F : DerivedCategory (ModuleCat.{v} R) ⥤ T) [F.CommShift ℤ]
     [F.IsTriangulated] [∀ J : Type v, PreservesColimitsOfShape (Discrete J) F] :
-    F.IsLeftAdjoint :=
-  Functor.isLeftAdjoint_of_compactGenerators compactGenerators_moduleCat F
+    F.IsLeftAdjoint := by
+  have : HasCoproducts.{v} (DerivedCategory (ModuleCat.{v} R)) := ⟨fun _ ↦ inferInstance⟩
+  exact Functor.isLeftAdjoint_of_compactGenerators compactGenerators_moduleCat F
 
 end DerivedCategory

@@ -203,15 +203,15 @@ theorem pointSystemRefine
     {K : Type r} [Finite K]
     {W : C} (Wk : K → C) (wk : ∀ k, Wk k ⟶ W)
     (hcover : Presieve.ofArrows Wk wk ∈ P W)
-    (s s' : colimit (V.rightOp ⋙ F.1)) (hs : s ≠ s')
+    (s s' : colimit (V.rightOp ⋙ F.obj)) (hs : s ≠ s')
     (f : colimit (V.rightOp ⋙ uliftYoneda.{w}.obj W)) :
     ∃ (I : Type w) (_ : Preorder I) (_ : Nonempty I)
       (_ : IsDirected I (· ≤ ·)) (U : Iᵒᵖ ⥤ C) (e : J ↪o I)
       (h : e.toOrderHom.toFunctor ⋙ U.rightOp = V.rightOp),
-      (((eqToHom (congrArg (fun X : J ⥤ Cᵒᵖ => colimit (X ⋙ F.1)) h).symm) ≫
-          colimit.pre (U.rightOp ⋙ F.1) e.toOrderHom.toFunctor) s ≠
-        ((eqToHom (congrArg (fun X : J ⥤ Cᵒᵖ => colimit (X ⋙ F.1)) h).symm) ≫
-          colimit.pre (U.rightOp ⋙ F.1) e.toOrderHom.toFunctor) s') ∧
+      (((eqToHom (congrArg (fun X : J ⥤ Cᵒᵖ => colimit (X ⋙ F.obj)) h).symm) ≫
+          colimit.pre (U.rightOp ⋙ F.obj) e.toOrderHom.toFunctor) s ≠
+        ((eqToHom (congrArg (fun X : J ⥤ Cᵒᵖ => colimit (X ⋙ F.obj)) h).symm) ≫
+          colimit.pre (U.rightOp ⋙ F.obj) e.toOrderHom.toFunctor) s') ∧
       (∃ k : K,
         ∃ g : colimit (U.rightOp ⋙ uliftYoneda.{w}.obj (Wk k)),
           colimMap (U.rightOp.whiskerLeft (uliftYoneda.map (wk k))) g =
@@ -229,16 +229,16 @@ theorem pointSystemRefine
     Types.FilteredColimit.jointly_surjective_of_isColimit₂ (colimit.isColimit _) s s'
   obtain ⟨jf, zf, hzf⟩ := Types.jointly_surjective' f
   obtain ⟨j₀, hsj, hfj⟩ := directed_of (· ≤ ·) js jf
-  let x := (V.rightOp ⋙ F.1).map (homOfLE hsj) xs
-  let y := (V.rightOp ⋙ F.1).map (homOfLE hsj) ys
+  let x := (V.rightOp ⋙ F.obj).map (homOfLE hsj) xs
+  let y := (V.rightOp ⋙ F.obj).map (homOfLE hsj) ys
   let f₀ : V.obj (Opposite.op j₀) ⟶ W :=
     V.map (homOfLE hfj).op ≫ zf.down
-  have hx : colimit.ι (V.rightOp ⋙ F.1) j₀ x = s := by
+  have hx : colimit.ι (V.rightOp ⋙ F.obj) j₀ x = s := by
     rw [← hxs]
-    exact ConcreteCategory.congr_hom (colimit.w (V.rightOp ⋙ F.1) (homOfLE hsj)) xs
-  have hy : colimit.ι (V.rightOp ⋙ F.1) j₀ y = s' := by
+    exact ConcreteCategory.congr_hom (colimit.w (V.rightOp ⋙ F.obj) (homOfLE hsj)) xs
+  have hy : colimit.ι (V.rightOp ⋙ F.obj) j₀ y = s' := by
     rw [← hys]
-    exact ConcreteCategory.congr_hom (colimit.w (V.rightOp ⋙ F.1) (homOfLE hsj)) ys
+    exact ConcreteCategory.congr_hom (colimit.w (V.rightOp ⋙ F.obj) (homOfLE hsj)) ys
   have hf₀ : colimit.ι (V.rightOp ⋙ uliftYoneda.{w}.obj W) j₀ (ULift.up f₀) = f := by
     rw [← hzf]
     exact ConcreteCategory.congr_hom
@@ -264,11 +264,11 @@ theorem pointSystemRefine
   let α (k : A) : tailInclusion j₀ ⋙ V.rightOp ⟶ B k :=
     pullbackTransformation D (wk (eK k)) b hb
       (fun j ↦ Q j k) (fun j ↦ p j k) (fun j ↦ q j k) (fun j ↦ hp j k)
-  let G := tailInclusion j₀ ⋙ (V.rightOp ⋙ F.1)
+  let G := tailInclusion j₀ ⋙ (V.rightOp ⋙ F.obj)
   have hinj : ∀ j (x y : G.obj j),
-      (∀ k, F.1.map ((α k).app j) x = F.1.map ((α k).app j) y) → x = y := by
+      (∀ k, F.obj.map ((α k).app j) x = F.obj.map ((α k).app j) y) → x = y := by
     intro j x y he
-    apply (((isSheaf_iff_isSheaf_of_type _ _).mp F.2).isSheafFor_of_mem_precoverage
+    apply (((isSheaf_iff_isSheaf_of_type _ _).mp F.property).isSheafFor_of_mem_precoverage
       (hcQ j)).isSeparatedFor.ext
     rintro _ _ ⟨k⟩
     exact he k
@@ -276,13 +276,13 @@ theorem pointSystemRefine
     intro j a he
     apply hs
     rw [← hx, ← hy]
-    have hh := colimit.w (V.rightOp ⋙ F.1) ((tailInclusion j₀).map a)
+    have hh := colimit.w (V.rightOp ⋙ F.obj) ((tailInclusion j₀).map a)
     exact (ConcreteCategory.congr_hom hh x).symm.trans
-      ((congrArg (colimit.ι (V.rightOp ⋙ F.1) j.val) he).trans
+      ((congrArg (colimit.ι (V.rightOp ⋙ F.obj) j.val) he).trans
         (ConcreteCategory.congr_hom hh y))
   -- Finite common upper bounds give the needed finite-product argument elementwise.
-  obtain ⟨k, hk⟩ := finite_persistent_ne G (fun k ↦ B k ⋙ F.1)
-    (fun k ↦ Functor.whiskerRight (α k) F.1) hinj ⟨j₀, le_rfl⟩ x y hne
+  obtain ⟨k, hk⟩ := finite_persistent_ne G (fun k ↦ B k ⋙ F.obj)
+    (fun k ↦ Functor.whiskerRight (α k) F.obj) hinj ⟨j₀, le_rfl⟩ x y hne
   let R := refineDiagram j₀ V.rightOp (B k) (α k)
   let U := R.leftOp
   let e := refineInclusion j₀
@@ -291,12 +291,12 @@ theorem pointSystemRefine
   refine ⟨RefineIndex J j₀, inferInstance, inferInstance, inferInstance, U, e, h, ?_, ?_⟩
   · rw [← hx, ← hy]
     simp only [← types_comp_apply]
-    rw [refinementMap_ι V.rightOp U.rightOp e h F.1]
+    rw [refinementMap_ι V.rightOp U.rightOp e h F.obj]
     simp only [eqToHom_refl, Functor.map_id, Category.id_comp]
     -- Equality would already occur at a stage, hence at a later tail stage.
     intro he
     obtain ⟨i, a, a', he⟩ :=
-      (Types.FilteredColimit.colimit_eq_iff (U.rightOp ⋙ F.1)).mp he
+      (Types.FilteredColimit.colimit_eq_iff (U.rightOp ⋙ F.obj)).mp he
     have haa : a' = a := Subsingleton.elim _ _
     subst a'
     obtain ⟨l, hil, h₀l⟩ := directed_of (α := RefineIndex J j₀) (· ≤ ·) i
@@ -304,10 +304,10 @@ theorem pointSystemRefine
     cases l with
     | inl l => exact h₀l.elim
     | inr l =>
-      have he' := congrArg ((U.rightOp ⋙ F.1).map (homOfLE hil)) he
+      have he' := congrArg ((U.rightOp ⋙ F.obj).map (homOfLE hil)) he
       simp only [← Functor.map_comp_apply] at he'
-      change F.1.map (V.rightOp.map (homOfLE l.property) ≫ (α k).app l) x =
-        F.1.map (V.rightOp.map (homOfLE l.property) ≫ (α k).app l) y at he'
+      change F.obj.map (V.rightOp.map (homOfLE l.property) ≫ (α k).app l) x =
+        F.obj.map (V.rightOp.map (homOfLE l.property) ≫ (α k).app l) y at he'
       simp only [Functor.map_comp_apply] at he'
       exact hk l (homOfLE l.property) he'
   · refine ⟨eK k, colimit.ι (U.rightOp ⋙ uliftYoneda.{w}.obj (Wk (eK k)))

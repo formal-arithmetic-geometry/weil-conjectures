@@ -78,8 +78,8 @@ private def restrictStalkCocone (X : RingedSpace.{u}) (W : Opens X) (x : X) (hx 
     { app := fun (V : (OpenNhds (⟨x, hx⟩ : W))ᵒᵖ) ↦ AddCommGrpCat.ofHom <|
         AddMonoidHom.mk'
           (fun s ↦ TopCat.Presheaf.germ (C := Ab.{u}) (X := X.carrier)
-            F.val.presheaf (W.isOpenEmbedding.isOpenMap.functor.obj V.unop.1)
-            x ⟨⟨x, hx⟩, V.unop.2, rfl⟩ s)
+            F.val.presheaf (W.isOpenEmbedding.isOpenMap.functor.obj V.unop.val)
+            x ⟨⟨x, hx⟩, V.unop.property, rfl⟩ s)
           (fun s t ↦ map_add _ s t)
       naturality := by
         intro U V f
@@ -87,11 +87,11 @@ private def restrictStalkCocone (X : RingedSpace.{u}) (W : Opens X) (x : X) (hx 
         change TopCat.Presheaf.germ (C := Ab.{u}) (X := X.carrier)
           F.val.presheaf _ x _
             (F.val.presheaf.map (W.isOpenEmbedding.isOpenMap.functor.map
-              (homOfLE f.unop.le : V.unop.1 ⟶ U.unop.1)).op s) = _
+              (homOfLE f.unop.le : V.unop.val ⟶ U.unop.val)).op s) = _
         exact TopCat.Presheaf.germ_res_apply (C := Ab.{u}) (X := X.carrier)
           F.val.presheaf
           (W.isOpenEmbedding.isOpenMap.functor.map
-            (homOfLE f.unop.le : V.unop.1 ⟶ U.unop.1)) x ⟨⟨x, hx⟩, V.unop.2, rfl⟩ s }
+            (homOfLE f.unop.le : V.unop.val ⟶ U.unop.val)) x ⟨⟨x, hx⟩, V.unop.property, rfl⟩ s }
 
 -- The additive stalk comparison map for restriction.
 private def restrictStalkHom (X : RingedSpace.{u}) (W : Opens X) (x : X) (hx : x ∈ W)

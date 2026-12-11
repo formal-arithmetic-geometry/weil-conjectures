@@ -96,11 +96,11 @@ private theorem fiber_product_bijective
     (p : PrimeSpectrum A) [IsReduced (p.asIdeal.Fiber B)]
     [IsArtinianRing (p.asIdeal.Fiber B)] :
     let F := PrimeSpectrum.comap (algebraMap A B) ⁻¹' {p}
-    let ψ : (q : F) → p.asIdeal.Fiber B →+* q.1.asIdeal.ResidueField := fun q ↦
+    let ψ : (q : F) → p.asIdeal.Fiber B →+* q.val.asIdeal.ResidueField := fun q ↦
       (Algebra.TensorProduct.lift
-        (Ideal.ResidueField.mapₐ p.asIdeal q.1.asIdeal (Algebra.ofId A B)
-          congr($(q.2.symm).asIdeal))
-        (IsScalarTower.toAlgHom A B q.1.asIdeal.ResidueField)
+        (Ideal.ResidueField.mapₐ p.asIdeal q.val.asIdeal (Algebra.ofId A B)
+          congr($(q.property.symm).asIdeal))
+        (IsScalarTower.toAlgHom A B q.val.asIdeal.ResidueField)
         (fun _ _ ↦ Commute.all _ _)).toRingHom
     Finite F ∧ Function.Bijective (RingHom.pi ψ) := by
   open scoped TensorProduct in
@@ -108,11 +108,11 @@ private theorem fiber_product_bijective
   dsimp only
   let K := p.asIdeal.Fiber B
   let F := PrimeSpectrum.comap (algebraMap A B) ⁻¹' {p}
-  let ψ : (q : F) → K →+* q.1.asIdeal.ResidueField := fun q ↦
+  let ψ : (q : F) → K →+* q.val.asIdeal.ResidueField := fun q ↦
     (Algebra.TensorProduct.lift
-      (Ideal.ResidueField.mapₐ p.asIdeal q.1.asIdeal (Algebra.ofId A B)
-        congr($(q.2.symm).asIdeal))
-      (IsScalarTower.toAlgHom A B q.1.asIdeal.ResidueField)
+      (Ideal.ResidueField.mapₐ p.asIdeal q.val.asIdeal (Algebra.ofId A B)
+        congr($(q.property.symm).asIdeal))
+      (IsScalarTower.toAlgHom A B q.val.asIdeal.ResidueField)
       (fun _ _ ↦ Commute.all _ _)).toRingHom
   obtain ⟨e, _, _, hθ⟩ := PrimeSpectrum.fibre_primes_residue_fields A B p
   let : Finite F := Finite.of_equiv (PrimeSpectrum K) e.toEquiv
@@ -121,8 +121,8 @@ private theorem fiber_product_bijective
     IsArtinianRing.primeSpectrumEquivMaximalSpectrum.symm.trans e.toEquiv
   let θ (q : F) := (hθ q).choose
   have hθ' (q : F) := (hθ q).choose_spec
-  let g (q : F) : (K ⧸ (eM.symm q).asIdeal) ≃+* q.1.asIdeal.ResidueField := by
-    change (K ⧸ (e.symm q).asIdeal) ≃+* q.1.asIdeal.ResidueField
+  let g (q : F) : (K ⧸ (eM.symm q).asIdeal) ≃+* q.val.asIdeal.ResidueField := by
+    change (K ⧸ (e.symm q).asIdeal) ≃+* q.val.asIdeal.ResidueField
     exact (RingEquiv.ofBijective
       (algebraMap (K ⧸ (e.symm q).asIdeal) (e.symm q).asIdeal.ResidueField)
       ((e.symm q).asIdeal.bijective_algebraMap_quotient_residueField)).trans (θ q)
@@ -136,7 +136,7 @@ private theorem fiber_product_bijective
     change θ q (algebraMap (K ⧸ (e.symm q).asIdeal)
       (e.symm q).asIdeal.ResidueField (Ideal.Quotient.mk _ x)) = ψ q x
     rw [Ideal.algebraMap_quotient_residueField_mk]
-    exact congrArg (fun f : K →+* q.1.asIdeal.ResidueField ↦ f x) (hθ' q)
+    exact congrArg (fun f : K →+* q.val.asIdeal.ResidueField ↦ f x) (hθ' q)
   rw [← hE]
   exact E.bijective
 
@@ -219,11 +219,11 @@ theorem pair_henselization_fiber_projection
   let : IsArtinianRing (p.asIdeal.Fiber B) :=
     IsNoetherianRing.isArtinianRing_of_krullDimLE_zero
   let F := PrimeSpectrum.comap (algebraMap A B) ⁻¹' {p}
-  let ψ : (r : F) → p.asIdeal.Fiber B →+* r.1.asIdeal.ResidueField := fun r ↦
+  let ψ : (r : F) → p.asIdeal.Fiber B →+* r.val.asIdeal.ResidueField := fun r ↦
     (Algebra.TensorProduct.lift
-      (Ideal.ResidueField.mapₐ p.asIdeal r.1.asIdeal (Algebra.ofId A B)
-        congr($(r.2.symm).asIdeal))
-      (IsScalarTower.toAlgHom A B r.1.asIdeal.ResidueField)
+      (Ideal.ResidueField.mapₐ p.asIdeal r.val.asIdeal (Algebra.ofId A B)
+        congr($(r.property.symm).asIdeal))
+      (IsScalarTower.toAlgHom A B r.val.asIdeal.ResidueField)
       (fun _ _ ↦ Commute.all _ _)).toRingHom
   have hb : Finite F ∧ Function.Bijective (RingHom.pi ψ) :=
     @fiber_product_bijective A B _ _ c.pt.hom.hom.toAlgebra p hr
@@ -235,21 +235,21 @@ theorem pair_henselization_fiber_projection
   let q₀ : F := ⟨⟨q, inferInstance⟩, rfl⟩
   let e₀ := RingEquiv.ofBijective (RingHom.pi ψ) hbij
   let E : (B ⊗[A] p.asIdeal.ResidueField) ≃ₐ[B]
-      ((r : F) → r.1.asIdeal.ResidueField) :=
+      ((r : F) → r.val.asIdeal.ResidueField) :=
     .ofCommutes ((Algebra.TensorProduct.comm A B p.asIdeal.ResidueField).toRingEquiv
         |>.trans e₀) <| by
       intro b
       funext r
-      change (Ideal.ResidueField.mapₐ p.asIdeal r.1.asIdeal (Algebra.ofId A B)
-        congr($(r.2.symm).asIdeal)) 1 * algebraMap B r.1.asIdeal.ResidueField b = _
+      change (Ideal.ResidueField.mapₐ p.asIdeal r.val.asIdeal (Algebra.ofId A B)
+        congr($(r.property.symm).asIdeal)) 1 * algebraMap B r.val.asIdeal.ResidueField b = _
       simp
-  let T : p.asIdeal.Fiber C ≃+* ((r : F) → C ⊗[B] r.1.asIdeal.ResidueField) :=
+  let T : p.asIdeal.Fiber C ≃+* ((r : F) → C ⊗[B] r.val.asIdeal.ResidueField) :=
     (Algebra.TensorProduct.comm A p.asIdeal.ResidueField C).toRingEquiv.trans
       (((Algebra.TensorProduct.cancelBaseChange A B C C
         p.asIdeal.ResidueField).symm).toRingEquiv.trans
         ((Algebra.TensorProduct.congr (AlgEquiv.refl : C ≃ₐ[C] C) E).toRingEquiv.trans
           (Algebra.TensorProduct.piRight B C C
-            (fun r : F ↦ r.1.asIdeal.ResidueField)).toRingEquiv))
+            (fun r : F ↦ r.val.asIdeal.ResidueField)).toRingEquiv))
   have hT (x : p.asIdeal.ResidueField) (y : C) :
       T (x ⊗ₜ[A] y) q₀ = y ⊗ₜ[B]
         (Ideal.ResidueField.mapₐ p.asIdeal q (Algebra.ofId A B) rfl x) := by

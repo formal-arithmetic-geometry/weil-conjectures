@@ -77,7 +77,7 @@ theorem mem_nonvanishingLocus_iff_generatesAt {X : Scheme.{u}} (M : X.Modules)
   have hs : M.presheaf.map (homOfLE le_top).op s = a • e := (he.coeff_smul _).symm
   rw [generatesAt_iff_mem_basicOpen he hs hxV, X.mem_basicOpen _ _ hxV]
   let f : X.presheaf.stalk x →ₗ[X.presheaf.stalk x] ↑(TopCat.Presheaf.stalk M.val.presheaf x) :=
-    LinearMap.toSpanSingleton _ _ (TopCat.Presheaf.germ M.val.presheaf V.1 x hxV e)
+    LinearMap.toSpanSingleton _ _ (TopCat.Presheaf.germ M.val.presheaf V.val x hxV e)
   have hf : Function.Bijective f := stalk_generator_bijective M he hxV
   have hmem (r : X.presheaf.stalk x) :
       f r ∈ (IsLocalRing.maximalIdeal (X.presheaf.stalk x)) •
@@ -90,7 +90,7 @@ theorem mem_nonvanishingLocus_iff_generatesAt {X : Scheme.{u}} (M : X.Modules)
       Ideal.smul_eq_mul, Ideal.mul_top] using Iff.of_eq h
   change TopCat.Presheaf.germ M.val.presheaf ⊤ x trivial s ∉ _ ↔ _
   have hg : TopCat.Presheaf.germ M.val.presheaf ⊤ x trivial s =
-      f (X.presheaf.germ V.1 x hxV a) := by
+      f (X.presheaf.germ V.val x hxV a) := by
     erw [← TopCat.Presheaf.germ_res_apply M.val.presheaf (homOfLE le_top) x hxV s,
       hs, PresheafOfModules.germ_smul (R := X.presheaf) M.val]
     rfl
