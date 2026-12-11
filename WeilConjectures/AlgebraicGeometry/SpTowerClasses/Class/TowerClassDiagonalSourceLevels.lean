@@ -11,6 +11,8 @@ public import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Class.TowerClassS
 public import WeilConjectures.SixFunctors.Regular.RegularQuotientDirectImageScalar
 public import WeilConjectures.AlgebraicGeometry.SpTowerClasses.TowerRestrictedScalarAdjunction
 public import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Class.TowerClassCoefficientBasis
+public import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Class.TowerClassDiagonalSource
+public import WeilConjectures.AlgebraicGeometry.SpTowerClasses.DiagonalIntegralUnitEpi
 
 /-!
 # The supported quotient map of the diagonal on towers
@@ -242,5 +244,44 @@ theorem directImageMap_comp_diagonalSourceLevel (c : Chern l E (diagonalSurface 
     refine h₆.trans ?_
     refine HEq.trans ?_ (toSheafify_comp_diagonalPushLevelIso_hom_heq c g n _ _ U k).symm
     exact heq_of_eq rfl
+
+/-- The map of towers `Δ_* ℤ ⟶ Δ_* O_E` given levelwise by the supported quotient maps. -/
+def diagonalSourceTower (c : Chern l E (diagonalSurface S))
+    {g : SpTowerShriek.Geometry l E b (diagonalImmersion S)}
+    (p : CoefficientPullback l E b (diagonalImmersion S) g) :
+    (constant (diagonalSurface S)).obj (diagonalIntegralSource S) ⟶ diagonalPushForget c g :=
+  NatTrans.ofOpSequence (fun n ↦ diagonalSourceLevel c g n) (fun n ↦ by
+    have := closedIntegralUnit_epi (diagonalImmersion S)
+    rw [← cancel_epi (Scheme.proEtaleConstantDirectImageMap (diagonalImmersion S)
+      AddCommGrpCat.{u + 1} (AddCommGrpCat.of (ULift.{u + 1} ℤ))),
+      reassoc_of% directImageMap_comp_diagonalSourceLevel c p (n + 1),
+      ← (diagonalUnitTower c p).naturality, ← directImageMap_comp_diagonalSourceLevel c p n]
+    rfl)
+
+/-- The restriction of `θ : Δ_* ℤ ⟶ Δ_* O_E` along the supported integral unit `ℤ ⟶ Δ_* ℤ` is
+the unit of the diagonal geometry. -/
+theorem supportedIntegralUnit_comp_diagonalSourceTower (c : Chern l E (diagonalSurface S))
+    {g : SpTowerShriek.Geometry l E b (diagonalImmersion S)}
+    (p : CoefficientPullback l E b (diagonalImmersion S) g) :
+    (constant (diagonalSurface S)).map (supportedIntegralUnit S) ≫ diagonalSourceTower c p =
+      diagonalUnitTower c p := by
+  apply NatTrans.ext
+  funext n
+  rw [NatTrans.comp_app, supportedIntegralUnit_eq]
+  exact directImageMap_comp_diagonalSourceLevel c p n.unop
+
+/-- The ordinary source map attached to `θ` is normalized on the units. -/
+theorem diagonalSourceMap_diagonalSourceTower (c : Chern l E (diagonalSurface S))
+    {g : SpTowerShriek.Geometry l E b (diagonalImmersion S)}
+    (p : CoefficientPullback l E b (diagonalImmersion S) g) :
+    c.scalar.model.E.map (c.reduction.ordinary.map
+        ((constant (diagonalSurface S)).map (supportedIntegralUnit S))) ≫
+        diagonalSourceMap c g (diagonalSourceTower c p) =
+      c.scalar.model.E.map (integerCounit l E c) ≫ scalarCounit l E c ≫
+        g.ordinaryAdjunction.homEquiv _ _ p.iso.hom := by
+  rw [diagonalSourceMap, ← Adjunction.homEquiv_naturality_left_symm,
+    ← Adjunction.homEquiv_naturality_left_symm, supportedIntegralUnit_comp_diagonalSourceTower,
+    diagonalUnitTower, Adjunction.homEquiv_naturality_right_symm, integerCounit, scalarCounit,
+    Adjunction.homEquiv_naturality_left_symm, Adjunction.homEquiv_naturality_right_symm]
 
 end AlgebraicGeometry.ProEtale.SpTowerClasses
