@@ -431,13 +431,14 @@ instance prod [Algebra.IndZariski R S] [Algebra.IndZariski R T] :
   have : ∀ i, IndZariski R (F i) := fun | ⟨0⟩ => ‹_› | ⟨1⟩ => ‹_›
   have := pi R F
   let e : (∀ i, F i) ≃ₐ[R] S × T :=
-    { toFun := fun f ↦ (f ⟨0⟩, f ⟨1⟩)
-      invFun := fun p ↦ fun | ⟨0⟩ => p.1 | ⟨1⟩ => p.2
-      left_inv := fun f ↦ by ext ⟨i⟩; fin_cases i <;> rfl
-      right_inv := fun ⟨_, _⟩ ↦ rfl
-      map_mul' := fun _ _ ↦ rfl
-      map_add' := fun _ _ ↦ rfl
-      commutes' := fun _ ↦ rfl }
+    .ofCommutes
+      { toFun := fun f ↦ (f ⟨0⟩, f ⟨1⟩)
+        invFun := fun p ↦ fun | ⟨0⟩ => p.1 | ⟨1⟩ => p.2
+        left_inv := fun f ↦ by ext ⟨i⟩; fin_cases i <;> rfl
+        right_inv := fun ⟨_, _⟩ ↦ rfl
+        map_mul' := fun _ _ ↦ rfl
+        map_add' := fun _ _ ↦ rfl }
+      fun _ ↦ rfl
   exact Algebra.IndZariski.of_equiv (R := R) (S := ∀ i, F i) (T := S × T) e
 
 instance function {ι : Type u} [_root_.Finite ι] (S : Type u) [CommRing S]

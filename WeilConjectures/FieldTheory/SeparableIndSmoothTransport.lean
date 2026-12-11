@@ -159,10 +159,9 @@ theorem ind_smooth_of_separable_ringEquivs
       (CommAlgCat.of R (ULift.{max u v} K)) :=
     ⟨J, inferInstance, inferInstance, ⟨D, c.ι, hc⟩, hD⟩
   let e : S ≃ₐ[R] ULift.{max u v} K :=
-    { __ := eS.trans ULift.ringEquiv.symm
-      commutes' := fun r ↦ by
-        apply ULift.down_injective
-        exact hcompat r }
+    .ofCommutes (eS.trans ULift.ringEquiv.symm) fun r ↦ by
+      apply ULift.down_injective
+      exact hcompat r
   exact (ObjectProperty.ind _).prop_of_iso (CommAlgCat.isoMk e).symm hK
 
 end Algebra

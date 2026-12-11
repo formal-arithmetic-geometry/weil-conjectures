@@ -173,7 +173,7 @@ theorem isFinite_fromNormalization {K : Type u} [Field K] [IsOpenImmersion f] [Q
       map_add' x y := Subtype.ext (map_add e x.val y.val)
       map_smul' a x := Subtype.ext (map_smul e a x.val) }
   refine Module.Finite.of_injective ψ fun x y h ↦ ?_
-  exact Subtype.ext (X.germToFunctionField_injective (f ⁻¹ᵁ U) congr($h.val))
+  exact Subtype.ext (X.germToFunctionField_injective (f ⁻¹ᵁ U) (congrArg Subtype.val h))
 
 end AlgebraicGeometry.Scheme.Hom
 
@@ -352,7 +352,7 @@ theorem isFinite_fromNormalizationIn {k : Type u} [Field k] (q : X ⟶ Spec (.of
       map_smul' a x := Subtype.ext (map_smul e a x.val) }
   have := Algebra.FiniteType.isNoetherianRing k Γ(X, U)
   refine Module.Finite.of_injective ψ fun x y h ↦ ?_
-  exact Subtype.ext ((ConcreteCategory.bijective_of_isIso θ.hom).1 congr($h.val))
+  exact Subtype.ext ((ConcreteCategory.bijective_of_isIso θ.hom).1 (congrArg Subtype.val h))
 
 /-- **The function field of the normalization in `L` is `L`.** For an integral scheme `X` and
 an algebraic extension `L` of its function field, the morphism `Spec L ⟶ X^L` is the generic

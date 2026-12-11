@@ -95,16 +95,17 @@ private theorem fixed_matrix_descent (K : Type u) [Field K]
 /-- Conjugation by the inverse of a unit matrix, with its explicit inverse. -/
 private def matrixConjugation (K : Type u) [Field K] (n : ℕ)
     (t : Matrix.GeneralLinearGroup (Fin n) K) :
-    Matrix (Fin n) (Fin n) K ≃ₐ[K] Matrix (Fin n) (Fin n) K where
-  toFun x := t⁻¹.val * x * t.val
-  invFun x := t.val * x * t⁻¹.val
-  left_inv x := by simp [mul_assoc]
-  right_inv x := by simp [mul_assoc]
-  map_add' x y := by simp [mul_add, add_mul]
-  map_mul' x y := by simp [mul_assoc]
-  commutes' r := by
-    rw [mul_assoc, Algebra.commutes r t.val, ← mul_assoc, ← Units.val_mul,
-      inv_mul_cancel, Units.val_one, one_mul]
+    Matrix (Fin n) (Fin n) K ≃ₐ[K] Matrix (Fin n) (Fin n) K :=
+  .ofCommutes
+    { toFun x := t⁻¹.val * x * t.val
+      invFun x := t.val * x * t⁻¹.val
+      left_inv x := by simp [mul_assoc]
+      right_inv x := by simp [mul_assoc]
+      map_add' x y := by simp [mul_add, add_mul]
+      map_mul' x y := by simp [mul_assoc] }
+    fun r ↦ by
+      rw [mul_assoc, Algebra.commutes r t.val, ← mul_assoc, ← Units.val_mul,
+        inv_mul_cancel, Units.val_one, one_mul]
 
 /-- Galois descent for matrix algebras: if a splitting `e : K^sep ⊗[K] D ≃ Mₙ(K^sep)` has a
 locally constant family of matrix lifts `b` of the Galois action satisfying the cocycle identity

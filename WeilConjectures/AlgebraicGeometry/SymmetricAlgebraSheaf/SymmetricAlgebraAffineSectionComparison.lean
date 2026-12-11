@@ -164,8 +164,7 @@ private theorem exists_sectionEquiv {X : Scheme.{u}} (F : X.Modules)
     change (hW.fromSpec.appIso V.1).inv (algebraMap R S' r) = _ at h
     rw [← h, Iso.inv_hom_id_apply]
   let f : S ≃ₐ[R] S' :=
-    { (hW.fromSpec.appIso V.1).commRingCatIsoToRingEquiv with
-      commutes' := hscalar }
+    .ofCommutes (hW.fromSpec.appIso V.1).commRingCatIsoToRingEquiv hscalar
   let t := TensorProduct.congr f.toLinearEquiv (LinearEquiv.refl R A)
   refine ⟨ell.toAddEquiv.symm.trans (t.toAddEquiv.trans β.toAddEquiv), ?_⟩
   intro r a

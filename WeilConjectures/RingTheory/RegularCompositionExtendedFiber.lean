@@ -84,13 +84,13 @@ theorem IsRegular.extendedFiber_regular
   let f₂ := Algebra.TensorProduct.lTensor (S := p.ResidueField) K f₁
   algebraize [f₁.toRingHom, f₂.toRingHom]
   let e₁ : Y ≃ₐ[X] X ⊗[B] C :=
-    { __ := (Algebra.IsPushout.cancelBaseChangeAlg A p.ResidueField B X C).symm,
-      commutes' x := congr($(Algebra.IsPushout.cancelBaseChange_symm_comp_lTensor
-        A B C p.ResidueField) x) }
+    .ofCommutes (Algebra.IsPushout.cancelBaseChangeAlg A p.ResidueField B X C).symm
+      fun x ↦ congr($(Algebra.IsPushout.cancelBaseChange_symm_comp_lTensor
+        A B C p.ResidueField) x)
   let e₂ : E ≃ₐ[D] D ⊗[X] Y :=
-    { __ := (Algebra.IsPushout.cancelBaseChangeAlg p.ResidueField K X D Y).symm,
-      commutes' x := congr($(Algebra.IsPushout.cancelBaseChange_symm_comp_lTensor
-        p.ResidueField X Y K) x) }
+    .ofCommutes (Algebra.IsPushout.cancelBaseChangeAlg p.ResidueField K X D Y).symm
+      fun x ↦ congr($(Algebra.IsPushout.cancelBaseChange_symm_comp_lTensor
+        p.ResidueField X Y K) x)
   let : Algebra B D := ((algebraMap X D).comp (algebraMap B X)).toAlgebra
   have : IsScalarTower B X D := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
   let e : E ≃ₐ[D] D ⊗[B] C := e₂.trans <|

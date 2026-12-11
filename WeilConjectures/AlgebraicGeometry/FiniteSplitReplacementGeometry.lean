@@ -170,8 +170,8 @@ theorem exists_replacement_boundary {X : Scheme.{u}} [CompactSpace X]
   · intro Δ Δ' α θ
     apply MorphismProperty.Over.Hom.ext
     have h := limit.w F (CostructuredArrow.homMk
-      (f' := CostructuredArrow.mk (Y := Δ) θ)
-      (f := CostructuredArrow.mk (Y := Δ') (α.hom ≫ θ)) α rfl).op
+      (f := CostructuredArrow.mk (Y := Δ) θ)
+      (f' := CostructuredArrow.mk (Y := Δ') (α.hom ≫ θ)) α rfl).op
     exact congrArg (fun f ↦ f.left) h
   · intro Y p hp
     let s : Cone (F ⋙ Forget) := {

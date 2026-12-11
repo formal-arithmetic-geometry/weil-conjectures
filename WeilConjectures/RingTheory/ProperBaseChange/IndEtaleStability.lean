@@ -75,17 +75,16 @@ private noncomputable def bcEquiv (A S : Type u) [CommRing A] [CommRing S] [Alge
     (B : CommAlgCat.{u} A) :
     (bc A S).obj B ≃ₐ[S] S ⊗[A] B := by
   let e := (CommRingCat.isPushout_tensorProduct A B S).isoPushout.symm
-  exact
-    { __ := e.commRingCatIsoToRingEquiv.trans (Algebra.TensorProduct.comm A B S).toRingEquiv
-      commutes' := by
-        intro s
-        change (Algebra.TensorProduct.comm A B S)
-          (e.hom.hom ((pushout.inr (CommRingCat.ofHom (algebraMap A B))
-            (CommRingCat.ofHom (algebraMap A S))).hom s)) = _
-        have he := (CommRingCat.isPushout_tensorProduct A B S).inr_isoPushout_inv
-        have hes := congrArg (fun g ↦ g.hom s) he
-        change e.hom.hom _ = 1 ⊗ₜ[A] s at hes
-        exact (congrArg (Algebra.TensorProduct.comm A B S) hes).trans (by rfl) }
+  exact .ofCommutes
+    (e.commRingCatIsoToRingEquiv.trans (Algebra.TensorProduct.comm A B S).toRingEquiv) <| by
+      intro s
+      change (Algebra.TensorProduct.comm A B S)
+        (e.hom.hom ((pushout.inr (CommRingCat.ofHom (algebraMap A B))
+          (CommRingCat.ofHom (algebraMap A S))).hom s)) = _
+      have he := (CommRingCat.isPushout_tensorProduct A B S).inr_isoPushout_inv
+      have hes := congrArg (fun g ↦ g.hom s) he
+      change e.hom.hom _ = 1 ⊗ₜ[A] s at hes
+      exact (congrArg (Algebra.TensorProduct.comm A B S) hes).trans (by rfl)
 
 private theorem bc_preserves (A S : Type u) [CommRing A] [CommRing S] [Algebra A S]
     {I : Type u} [SmallCategory I] : PreservesColimitsOfShape I (bc A S) := by
@@ -210,15 +209,16 @@ private theorem block_pi (A : Type u) [CommRing A] {m : ℕ}
   let fs : J → A := fun p ↦ f p.1 p.2
   let e₁ : ((j : Fin m) → B j) ≃ₐ[A]
       ((p : J) → Localization.Away (fs p)) :=
-    { toFun x p := (e p.1).some (x p.1) p.2
-      invFun x j := (e j).some.symm (fun k ↦ x ⟨j, k⟩)
-      left_inv x := by ext j; exact (e j).some.symm_apply_apply (x j)
-      right_inv x := by ext p; exact congrFun ((e p.1).some.apply_symm_apply _) p.2
-      map_mul' x y := by ext p; simp
-      map_add' x y := by ext p; simp
-      commutes' a := by
+    .ofCommutes
+      { toFun x p := (e p.1).some (x p.1) p.2
+        invFun x j := (e j).some.symm (fun k ↦ x ⟨j, k⟩)
+        left_inv x := by ext j; exact (e j).some.symm_apply_apply (x j)
+        right_inv x := by ext p; exact congrFun ((e p.1).some.apply_symm_apply _) p.2
+        map_mul' x y := by ext p; simp
+        map_add' x y := by ext p; simp }
+      fun a ↦ by
         ext p
-        simpa only [fs, Pi.algebraMap_apply] using congrFun ((e p.1).some.commutes a) p.2 }
+        simpa only [fs, Pi.algebraMap_apply] using congrFun ((e p.1).some.commutes a) p.2
   let k := Fintype.card J
   let eqv : Fin k ≃ J := (Fintype.equivFin J).symm
   refine ⟨k, fs ∘ eqv, ⟨e₁.trans ?_⟩⟩

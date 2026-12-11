@@ -8,6 +8,7 @@ module
 public import Mathlib.CategoryTheory.Monoidal.Cartesian.CommGrp_
 public import Mathlib.CategoryTheory.Monoidal.Cartesian.Over
 public import WeilConjectures.AlgebraicGeometry.EffectiveDescent.Basic
+import Mathlib.Algebra.Group.Ext
 
 /-!
 # Group structures descend

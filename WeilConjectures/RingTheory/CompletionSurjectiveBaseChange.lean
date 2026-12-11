@@ -83,7 +83,8 @@ theorem nonempty_surjective_baseChange
       exact (IsScalarTower.algebraMap_apply R B C x).symm
   let eT := (Algebra.TensorProduct.quotIdealMapEquivQuotTensor Cp J).restrictScalars R
   let fE : (R ⧸ J) ≃ₐ[R] B :=
-    .ofCommutes (f.quotientKerEquivOfSurjective hf) fun x ↦ RingHom.quotientKerEquivOfSurjective_apply_mk hf x
+    .ofCommutes (f.quotientKerEquivOfSurjective hf)
+      fun x ↦ RingHom.quotientKerEquivOfSurjective_apply_mk hf x
   let eB : P ≃ₐ[R] TensorProduct R B Cp :=
     eT.trans (Algebra.TensorProduct.congr fE (AlgEquiv.refl : Cp ≃ₐ[R] Cp))
   exact ⟨AlgEquiv.extendScalarsOfSurjective hf (eR.symm.trans eB)⟩

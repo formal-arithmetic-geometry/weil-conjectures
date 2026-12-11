@@ -11,6 +11,8 @@ public import Mathlib.Algebra.Homology.LocalCohomology
 import Mathlib.RingTheory.Depth.Rees
 import Mathlib.CategoryTheory.Abelian.Projective.Ext
 public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+public import Mathlib.CategoryTheory.Abelian.Projective.Resolution
+public import Mathlib.CategoryTheory.Abelian.Ext
 
 /-! # DepthThreeLocalCohomologyVanishing
 

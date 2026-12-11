@@ -478,11 +478,10 @@ theorem exists_affine_descent :
         (pullback.fst (pr₂ ι p V'' ≫ pS ι p) (pS ι p)).appTop y :=
     hP₂.tensorEquiv_tmul rfl rfl
   let ξₐ : A' ⊗[R] E ≃ₐ[R] Γ(P ι p V'', ⊤) :=
-    { ξ with
-      commutes' := fun r ↦ by
-        change ξ (algebraMap R (A' ⊗[R] E) r) = algebraMap R Γ(P ι p V'', ⊤) r
-        rw [Algebra.TensorProduct.algebraMap_apply, ξ_tmul, map_one, mul_one]
-        rfl }
+    .ofCommutes ξ fun r ↦ by
+      change ξ (algebraMap R (A' ⊗[R] E) r) = algebraMap R Γ(P ι p V'', ⊤) r
+      rw [Algebra.TensorProduct.algebraMap_apply, ξ_tmul, map_one, mul_one]
+      rfl
   have ξₐ_apply : ∀ t, ξₐ t = ξ t := fun _ ↦ rfl
   let Θ : A' ⊗[R] (A' ⊗[R] E) →+* Γ(P₂ ι p V'', ⊤) :=
     ξ₂.toRingHom.comp (Algebra.TensorProduct.map (AlgHom.id R A') ξₐ.toAlgHom).toRingHom

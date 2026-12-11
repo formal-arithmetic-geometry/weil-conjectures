@@ -236,14 +236,13 @@ theorem pair_henselization_fiber_projection
   let e₀ := RingEquiv.ofBijective (RingHom.pi ψ) hbij
   let E : (B ⊗[A] p.asIdeal.ResidueField) ≃ₐ[B]
       ((r : F) → r.1.asIdeal.ResidueField) :=
-    { toRingEquiv := (Algebra.TensorProduct.comm A B p.asIdeal.ResidueField).toRingEquiv
-        |>.trans e₀
-      commutes' := by
-        intro b
-        funext r
-        change (Ideal.ResidueField.mapₐ p.asIdeal r.1.asIdeal (Algebra.ofId A B)
-          congr($(r.2.symm).asIdeal)) 1 * algebraMap B r.1.asIdeal.ResidueField b = _
-        simp }
+    .ofCommutes ((Algebra.TensorProduct.comm A B p.asIdeal.ResidueField).toRingEquiv
+        |>.trans e₀) <| by
+      intro b
+      funext r
+      change (Ideal.ResidueField.mapₐ p.asIdeal r.1.asIdeal (Algebra.ofId A B)
+        congr($(r.2.symm).asIdeal)) 1 * algebraMap B r.1.asIdeal.ResidueField b = _
+      simp
   let T : p.asIdeal.Fiber C ≃+* ((r : F) → C ⊗[B] r.1.asIdeal.ResidueField) :=
     (Algebra.TensorProduct.comm A p.asIdeal.ResidueField C).toRingEquiv.trans
       (((Algebra.TensorProduct.cancelBaseChange A B C C

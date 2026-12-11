@@ -102,7 +102,7 @@ theorem exists_popescu_separable_residue_realization
   let : IsLocalRing A := IsLocalRing.of_surjective' e.toRingHom e.surjective
   let : Algebra A₀ A := ((e.toRingHom).comp (algebraMap A₀ D)).toAlgebra
   let : IsScalarTower k A₀ A := IsScalarTower.of_algebraMap_eq fun r ↦ (e.commutes r).symm
-  let e₀ : D ≃ₐ[A₀] A := { e.toRingEquiv with commutes' := fun _ ↦ rfl }
+  let e₀ : D ≃ₐ[A₀] A := .ofCommutes e.toRingEquiv fun _ ↦ rfl
   let : Module.Finite A₀ A := Module.Finite.equiv e₀.toLinearEquiv
   let : IsArtinianRing A := IsArtinianRing.of_finite A₀ A
   let : Etale A₀ A := Etale.of_equiv e₀

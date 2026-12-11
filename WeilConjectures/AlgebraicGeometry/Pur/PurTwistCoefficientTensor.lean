@@ -1102,8 +1102,7 @@ theorem purTwistCoefficientTensor (S : Scheme.{t}) (l : ℕ) [Fact l.Prime]
   let : Module.Finite A B := Module.Finite.of_basis (basis U)
   obtain ⟨eA0, heA0, hA⟩ := zl_section_completion S l U
   let eA : AdicCompletion I A ≃ₐ[A] R :=
-    { __ := eA0
-      commutes' := heA0 }
+    .ofCommutes eA0 heA0
   choose rA hrA hpA using hA
   obtain ⟨e, he, hpow, _⟩ := coefficient_filtrations l E
   have hpow' (n : ℕ) : Padic.coefficientExtensionIdeal l E (e * n) =

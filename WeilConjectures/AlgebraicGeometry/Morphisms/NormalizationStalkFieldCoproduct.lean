@@ -116,14 +116,15 @@ private theorem isIntegral_pi_iff
 private noncomputable def integralClosurePiEquiv
     (R : Type u) [CommRing R] {ι : Type*} [Finite ι]
     (B : ι → Type u) [∀ i, CommRing (B i)] [∀ i, Algebra R (B i)] :
-    integralClosure R (Π i, B i) ≃ₐ[R] Π i, integralClosure R (B i) where
-  toFun x i := ⟨x.1 i, (isIntegral_pi_iff R B x.1).mp x.2 i⟩
-  invFun x := ⟨fun i ↦ (x i).1, (isIntegral_pi_iff R B _).mpr (fun i ↦ (x i).2)⟩
-  left_inv x := by rfl
-  right_inv x := by rfl
-  map_mul' x y := by rfl
-  map_add' x y := by rfl
-  commutes' r := by rfl
+    integralClosure R (Π i, B i) ≃ₐ[R] Π i, integralClosure R (B i) :=
+  .ofCommutes
+    { toFun x i := ⟨x.1 i, (isIntegral_pi_iff R B x.1).mp x.2 i⟩
+      invFun x := ⟨fun i ↦ (x i).1, (isIntegral_pi_iff R B _).mpr (fun i ↦ (x i).2)⟩
+      left_inv x := by rfl
+      right_inv x := by rfl
+      map_mul' x y := by rfl
+      map_add' x y := by rfl }
+    fun r ↦ by rfl
 
 private noncomputable def integralClosureRingEquiv
     {R S A B : Type u} [CommRing R] [CommRing S] [CommRing A] [CommRing B]

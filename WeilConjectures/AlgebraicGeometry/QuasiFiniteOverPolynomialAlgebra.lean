@@ -338,7 +338,7 @@ theorem exists_quasiFinite_over_polynomial_algebra
   refine ⟨g₀ * b, q.isPrime.mul_notMem hg₀ hb, f, hft, ?_⟩
   intro q'
   let eA : T ≃ₐ[A] Localization.Away (g₀ * b) :=
-    { e.toRingEquiv with commutes' := fun a ↦ rfl }
+    .ofCommutes e.toRingEquiv fun a ↦ rfl
   let qT := q'.comap eA.toRingHom
   let : QuasiFiniteAt A qT.asIdeal :=
     (isQuasiFiniteAtPrime_iff_quasiFiniteAt A T qT).mp (hquasi qT)

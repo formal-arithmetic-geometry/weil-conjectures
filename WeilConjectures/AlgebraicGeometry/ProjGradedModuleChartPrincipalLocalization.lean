@@ -152,7 +152,7 @@ theorem gradedModuleChart_principalLocalization
   let c := (IsLocalizedModule.iso (Submonoid.powers r) l).symm
   refine ⟨c.toAddEquiv, ?_, ?_⟩
   · let : Algebra R[f] K := k.toAlgebra
-    let σ : K ≃ₐ[R[f]] Localization.Away r := { t with commutes' := ht }
+    let σ : K ≃ₐ[R[f]] Localization.Away r := .ofCommutes t ht
     have : IsLocalization (Submonoid.powers r) K :=
       IsLocalization.isLocalization_of_algEquiv (Submonoid.powers r) σ.symm
     let : Module K (LocalizedModule.Away r (Z f)) :=

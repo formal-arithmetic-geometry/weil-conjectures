@@ -65,7 +65,7 @@ private theorem normalization_finite_int (Z : Scheme.{u}) [IsIntegral Z]
       (RingHom.FiniteType.of_surjective _ ULift.ringEquiv.symm.surjective)
   have := RingTheory.finiteTypeZDomain_integralClosure_finite Γ(Z, U) Z.functionField
   let e : Γ(Spec Z.functionField, φ ⁻¹ᵁ U) ≃ₐ[Γ(Z, U)] Z.functionField :=
-    { θ.commRingCatIsoToRingEquiv with commutes' _ := rfl }
+    .ofCommutes θ.commRingCatIsoToRingEquiv fun _ ↦ rfl
   exact Module.Finite.equiv e.mapIntegralClosure.toLinearEquiv.symm
 
 private theorem integral_image {S T : Scheme.{u}} [IsIntegral S]

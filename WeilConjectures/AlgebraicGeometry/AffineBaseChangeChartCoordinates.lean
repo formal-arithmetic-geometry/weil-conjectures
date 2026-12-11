@@ -135,8 +135,7 @@ private theorem exists_affineBaseChange_target_chart_unit_comparison {X S X' S' 
     simp only [map_one, one_mul] at h
     with_unfolding_all exact h
   let eb : (R' ⊗[R] B) ≃ₐ[B] C :=
-    { e.toRingEquiv with
-      commutes' := fun z ↦ he z }
+    .ofCommutes e.toRingEquiv fun z ↦ he z
   obtain ⟨aC, haC⟩ := source_chart_unit_comparison g' F V hV V' hV' hsub
   let a₁ : Γ((tensorPullback g').obj F, V') ≃ₗ[C] C ⊗[B] M := aC
   let t := TensorProduct.congr eb.toLinearEquiv (LinearEquiv.refl B M)

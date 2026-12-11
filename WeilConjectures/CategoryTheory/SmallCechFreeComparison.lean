@@ -37,8 +37,12 @@ noncomputable def freeDesc (Y : FormalCoproduct.{v} (Over X))
     apply AddCommGrpCat.homAddEquiv.injective
     apply FreeAddCommGroup.lift_ext
     intro a
-    change FreeAddCommGroup.lift _ (FreeAddCommGroup.map _ (FreeAddCommGroup.of a)) =
-      P.map g (FreeAddCommGroup.lift _ (FreeAddCommGroup.of a))
+    change FreeAddCommGroup.lift
+        (fun a : (tupleRepresentables X Y).obj W ↦ P.map a.snd.op (b a.fst))
+        (FreeAddCommGroup.map ((tupleRepresentables X Y).map g) (FreeAddCommGroup.of a)) =
+      P.map g (FreeAddCommGroup.lift
+        (fun a : (tupleRepresentables X Y).obj Z ↦ P.map a.snd.op (b a.fst))
+        (FreeAddCommGroup.of a))
     rw [FreeAddCommGroup.map_of_apply, FreeAddCommGroup.lift_apply_of,
       FreeAddCommGroup.lift_apply_of]
     change P.map (g.unop ≫ a.2).op (b a.1) = P.map g (P.map a.2.op (b a.1))
@@ -61,7 +65,8 @@ noncomputable def freeHomEquiv (Y : FormalCoproduct.{v} (Over X))
     apply FreeAddCommGroup.lift_ext
     intro x
     obtain ⟨i, g⟩ := x
-    change FreeAddCommGroup.lift _
+    change FreeAddCommGroup.lift (fun x : (tupleRepresentables X Y).obj Z ↦
+        P.map x.snd.op (a.app (op (Y.obj x.fst).left) (FreeAddCommGroup.of ⟨x.fst, 𝟙 _⟩)))
       (FreeAddCommGroup.of (⟨i, g⟩ : (tupleRepresentables X Y).obj Z)) =
       a.app Z (FreeAddCommGroup.of ⟨i, g⟩)
     rw [FreeAddCommGroup.lift_apply_of]
@@ -74,8 +79,9 @@ noncomputable def freeHomEquiv (Y : FormalCoproduct.{v} (Over X))
     exact h.symm
   right_inv b := by
     funext i
-    change FreeAddCommGroup.lift _ (FreeAddCommGroup.of
-      (⟨i, 𝟙 _⟩ : (tupleRepresentables X Y).obj (op (Y.obj i).left))) = b i
+    change FreeAddCommGroup.lift
+      (fun x : (tupleRepresentables X Y).obj (op (Y.obj i).left) ↦ P.map x.snd.op (b x.fst))
+      (FreeAddCommGroup.of (⟨i, 𝟙 _⟩ : (tupleRepresentables X Y).obj (op (Y.obj i).left))) = b i
     rw [FreeAddCommGroup.lift_apply_of]
     simp
   map_add' a b := by

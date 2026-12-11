@@ -156,11 +156,10 @@ theorem isEffective_of_isAffineHom_flat_affine {X S : Scheme.{u}}
         (Limits.pullback.fst (pr₂ ≫ f) f).appTop y :=
     hP₂.tensorEquiv_tmul rfl rfl
   let ξₐ : TensorProduct R A' E ≃ₐ[R] Γ(P, ⊤) :=
-    { ξ with
-      commutes' := fun r ↦ by
-        change ξ (algebraMap R (TensorProduct R A' E) r) = algebraMap R Γ(P, ⊤) r
-        rw [Algebra.TensorProduct.algebraMap_apply, ξ_tmul, map_one, mul_one]
-        rfl }
+    .ofCommutes ξ fun r ↦ by
+      change ξ (algebraMap R (TensorProduct R A' E) r) = algebraMap R Γ(P, ⊤) r
+      rw [Algebra.TensorProduct.algebraMap_apply, ξ_tmul, map_one, mul_one]
+      rfl
   have ξₐ_apply : ∀ t, ξₐ t = ξ t := fun _ ↦ rfl
   let Θ : TensorProduct R A' (TensorProduct R A' E) →+* Γ(P₂, ⊤) :=
     ξ₂.toRingHom.comp (Algebra.TensorProduct.map (AlgHom.id R A') ξₐ.toAlgHom).toRingHom

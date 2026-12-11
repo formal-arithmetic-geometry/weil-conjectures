@@ -102,7 +102,7 @@ private def polynomialAlgEquiv (S : Scheme.{u}) (r : ℕ) (V : S.affineOpens) :
     MvPolynomial (ULift.{u} (Fin (r + 1))) Γ(S, V.1) ≃ₐ[Γ(S, V.1)]
       (algebra S r).sections V :=
   (MvPolynomial.renameEquiv Γ(S, V.1) Equiv.ulift).trans
-    { (affinePolynomialEquiv S r V) with commutes' := polynomial_C S r V }
+    (.ofCommutes (affinePolynomialEquiv S r V) (polynomial_C S r V))
 
 private theorem polynomialAlgEquiv_mem (S : Scheme.{u}) (r : ℕ) (V : S.affineOpens)
     (n : ℕ) (p : MvPolynomial (ULift.{u} (Fin (r + 1))) Γ(S, V.1)) :

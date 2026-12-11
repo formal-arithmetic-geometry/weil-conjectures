@@ -180,8 +180,7 @@ private theorem exists_tensor_reduction_equiv_pi_of_reduction_equiv_pi
   let := hEfin
   obtain ⟨ered⟩ := hred
   let swap : (C ⊗[K] K') ≃ₐ[K'] (K' ⊗[K] C) :=
-    { __ := (Algebra.TensorProduct.comm K C K').toRingEquiv
-      commutes' _ := rfl }
+    .ofCommutes (Algebra.TensorProduct.comm K C K').toRingEquiv fun _ ↦ rfl
   obtain ⟨e₁⟩ := reductionEquivOfEquiv K' _ _ swap
   obtain ⟨e₂⟩ := tensorReductionEquiv K K' C
   let eprod := (Algebra.TensorProduct.congr (AlgEquiv.refl : K' ≃ₐ[K'] K') ered).trans
@@ -198,13 +197,14 @@ private theorem exists_tensor_reduction_equiv_pi_of_reduction_equiv_pi
       (∀ x : I, Q x) :=
     (AlgEquiv.piCongrRight (fun j ↦
       (IsArtinianRing.quotNilradicalEquivPi (K' ⊗[K] E j)).restrictScalars K')).trans
-      { toFun := fun f x ↦ f x.1 x.2
-        invFun := fun f j p ↦ f ⟨j, p⟩
-        left_inv := fun _ ↦ rfl
-        right_inv := fun _ ↦ rfl
-        map_mul' := fun _ _ ↦ rfl
-        map_add' := fun _ _ ↦ rfl
-        commutes' := fun _ ↦ rfl }
+      (.ofCommutes
+        { toFun := fun f x ↦ f x.1 x.2
+          invFun := fun f j p ↦ f ⟨j, p⟩
+          left_inv := fun _ ↦ rfl
+          right_inv := fun _ ↦ rfl
+          map_mul' := fun _ _ ↦ rfl
+          map_add' := fun _ _ ↦ rfl }
+        fun _ ↦ rfl)
   let := Fintype.ofFinite I
   let ef := Fintype.equivFin I
   let L := fun j : Fin (Fintype.card I) ↦ Q (ef.symm j)

@@ -114,9 +114,9 @@ lemma algEquiv_traitGenericFieldMap
 
 /-- A generic automorphism as an automorphism of `Ω_K` over `L' = F_K·F^sep`. -/
 noncomputable def toAlgEquivTraitGenericSepCompositum (σ : GenericAut k' K) :
-    traitGenericField K ≃ₐ[traitGenericSepCompositum k' K] traitGenericField K where
-  toRingEquiv := (toAlgEquiv σ).toRingEquiv
-  commutes' x := toAlgEquiv_apply_of_mem_traitGenericSepCompositum σ x.2
+    traitGenericField K ≃ₐ[traitGenericSepCompositum k' K] traitGenericField K :=
+  .ofCommutes (toAlgEquiv σ).toRingEquiv fun x ↦
+    toAlgEquiv_apply_of_mem_traitGenericSepCompositum σ x.2
 
 @[simp]
 lemma toAlgEquivTraitGenericSepCompositum_apply (σ : GenericAut k' K)

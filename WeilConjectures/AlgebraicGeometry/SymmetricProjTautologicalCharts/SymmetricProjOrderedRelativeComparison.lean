@@ -186,9 +186,9 @@ private def projectivePolynomial (S : Scheme.{u}) (r : ℕ) (V : S.affineOpens) 
     MvPolynomial (ULift.{u} (Fin (r + 1))) Γ(S, V.1) ≃ₐ[Γ(S, V.1)]
       (RelativeProjectiveSpace.algebra S r).sections V :=
   (MvPolynomial.renameEquiv Γ(S, V.1) Equiv.ulift).trans
-    { (RelativeProjectiveSpace.affinePolynomialEquiv S r V) with
-      commutes' := (RelativeProjectiveSpace.existsUnique_affinePolynomialEquiv S r V).exists
-        |>.choose_spec.1 }
+    (.ofCommutes (RelativeProjectiveSpace.affinePolynomialEquiv S r V)
+      ((RelativeProjectiveSpace.existsUnique_affinePolynomialEquiv S r V).exists
+        |>.choose_spec.1))
 
 private theorem projectivePolynomial_degree (S : Scheme.{u}) (r : ℕ) (V : S.affineOpens)
     (n : ℕ) (p : MvPolynomial (ULift.{u} (Fin (r + 1))) Γ(S, V.1)) :

@@ -30,9 +30,9 @@ set_option hygiene false in
 local notation "𝒪⁎" f:max => Under.mk (⟨(f).c⟩ : Scheme.sheaf _ ⟶
   (TopCat.Sheaf.pushforward CommRingCat.{u} (f).base).obj (Scheme.sheaf _))
 
-private theorem sheaf_eqToHom_app {T : TopCat.{u}}
-    {A B : TopCat.Sheaf CommRingCat.{u} T} (e : A = B) (V : Opens T) :
-    (eqToHom e).hom.app (op V) = eqToHom (by cases e; rfl) := by
+private theorem under_eqToHom_right_app {T : TopCat.{u}} {R : TopCat.Sheaf CommRingCat.{u} T}
+    {A B : Under R} (e : A = B) (V : Opens T) :
+    (eqToHom e).right.hom.app (op V) = eqToHom (by cases e; rfl) := by
   cases e
   rfl
 
@@ -131,8 +131,7 @@ theorem affine_structure_algebra_full_faithful (S : Scheme.{u})
     change eqToHom _ ≫ h.appLE _ _ _ ≫ eqToHom _ = _
     rw [ha U]
     dsimp [α]
-    simp only [Under.eqToHom_right, sheaf_eqToHom_app,
-      Category.assoc]
+    simp only [under_eqToHom_right_app, Category.assoc]
     simp
   · refine ⟨?_⟩
     intro X Y a b hab

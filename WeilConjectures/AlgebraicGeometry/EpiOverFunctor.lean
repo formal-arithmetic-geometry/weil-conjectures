@@ -8,6 +8,7 @@ module
 
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Generators
+public import Mathlib.CategoryTheory.Sites.PreservesLocallyBijective
 
 import Mathlib.Algebra.Category.Grp.Ulift
 import Mathlib.Algebra.Category.Grp.FilteredColimits

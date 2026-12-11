@@ -256,14 +256,13 @@ theorem nonempty_primaryFixedFieldComparison
   intro F g τ hτ X x x' hx z
   have hg (a : L) : (g : Gal(Ks/K)) (a : Ks) = a := a.property g
   let τL : Ω ≃ₐ[L] Ω :=
-    { τ.toRingEquiv with
-      commutes' := fun a ↦ by
-        have h := DFunLike.congr_fun hτ (a : Ks)
-        change τ ((algebraMap Ks Ω) (a : Ks)) = (algebraMap Ks Ω) (a : Ks)
-        change (algebraMap Ks Ω) ((g : Gal(Ks/K)) (a : Ks)) =
-          τ ((algebraMap Ks Ω) (a : Ks)) at h
-        rw [hg] at h
-        exact h.symm }
+    .ofCommutes τ.toRingEquiv fun a ↦ by
+      have h := DFunLike.congr_fun hτ (a : Ks)
+      change τ ((algebraMap Ks Ω) (a : Ks)) = (algebraMap Ks Ω) (a : Ks)
+      change (algebraMap Ks Ω) ((g : Gal(Ks/K)) (a : Ks)) =
+        τ ((algebraMap Ks Ω) (a : Ks)) at h
+      rw [hg] at h
+      exact h.symm
   have hτL : (algebraMap Ks Ω).comp (e g).toRingHom =
       τL.toRingHom.comp (algebraMap Ks Ω) := by
     ext a

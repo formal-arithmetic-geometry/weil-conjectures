@@ -584,7 +584,7 @@ private theorem purelyInseparable_residue_square
   let := c.toAlgebra
   let := d.toAlgebra
   let := (e.toRingHom.comp b).toAlgebra
-  let E : K ≃ₐ[k] K' := { __ := e, commutes' := fun _ ↦ rfl }
+  let E : K ≃ₐ[k] K' := .ofCommutes e fun _ ↦ rfl
   have : IsPurelyInseparable k K := h
   have : IsPurelyInseparable k K' := E.isPurelyInseparable
   have : IsScalarTower k k' K' := IsScalarTower.of_algebraMap_eq' he

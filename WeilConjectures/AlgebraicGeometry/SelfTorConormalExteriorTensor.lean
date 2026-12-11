@@ -200,12 +200,11 @@ theorem exists_selfTor_conormal_exterior_tensor
   let qring := (Ideal.quotEquivOfEq (i.ker_apply U)).trans
     ((i.app U.1).hom.quotientKerEquivOfSurjective (i.app_surjective U.1 U.2))
   let q : (A ⧸ I) ≃ₐ[A] B :=
-    { qring with
-      commutes' := by
-        intro a
-        change qring (Ideal.Quotient.mk I a) = (i.app U.1).hom a
-        dsimp only [qring, RingEquiv.trans_apply]
-        rw [Ideal.quotEquivOfEq_mk, RingHom.quotientKerEquivOfSurjective_apply_mk] }
+    .ofCommutes qring <| by
+      intro a
+      change qring (Ideal.Quotient.mk I a) = (i.app U.1).hom a
+      dsimp only [qring, RingEquiv.trans_apply]
+      rw [Ideal.quotEquivOfEq_mk, RingHom.quotientKerEquivOfSurjective_apply_mk]
   obtain ⟨F, hF⟩ := exterior_quotient_tensor A (A ⧸ I) B I.Cotangent
     Γ(N, i ⁻¹ᵁ U.1) q Ideal.Quotient.mk_surjective e n
   refine ⟨F, ?_⟩

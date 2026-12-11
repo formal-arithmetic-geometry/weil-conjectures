@@ -54,7 +54,7 @@ private theorem weaklyEtale_of_bijective {A : Type*} {C : Type*}
     g.WeaklyEtale := by
   let := g.toAlgebra
   let e : A ≃ₐ[A] C :=
-    { __ := RingEquiv.ofBijective g hg, commutes' := fun _ ↦ rfl }
+    .ofCommutes (RingEquiv.ofBijective g hg) fun _ ↦ rfl
   have : Algebra.Etale A C := Algebra.Etale.of_equiv e
   exact (RingHom.weaklyEtale_algebraMap_iff).mpr inferInstance
 

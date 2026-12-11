@@ -248,7 +248,7 @@ theorem exists_upperTruncationStepSES {C : Type u} [Category.{v} C] [Abelian C] 
     refine ⟨stepInclusion_naturality f q, ?_⟩
     let g : cokernel (stepInclusion K q) ⟶ cokernel (stepInclusion L q) :=
       cokernel.map (stepInclusion K q) (stepInclusion L q)
-        (truncLEMap f (q - 1)) (truncLEMap f q) (stepInclusion_naturality f q).symm
+        (truncLEMap f (q - 1)) (truncLEMap f q) (stepInclusion_naturality f q)
     have hg : cokernel.π (stepInclusion K q) ≫ g =
         truncLEMap f q ≫ cokernel.π (stepInclusion L q) := by simp [g]
     refine ⟨g, hg.symm, ?_⟩
