@@ -592,7 +592,7 @@ theorem pbcScalarOrdinaryRestrictionPull_eq :
       Functor.leftUnitor_inv_app, Functor.rightUnitor_hom_app,
       Category.id_comp]
     dsimp only [Functor.comp_map]
-    try simp only [CategoryTheory.Functor.map_id, Category.id_comp]
+    simp only [CategoryTheory.Functor.map_id, Category.id_comp]
     unfold proEtaleRingRestrictionPullbackApp
     rfl
   rw [hinv, hdd]

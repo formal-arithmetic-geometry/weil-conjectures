@@ -67,7 +67,7 @@ private lemma curry'_comp_derivedHom_map_app {Y : Scheme.{u}}
     (v₁ : A₁ ⟶ B₁) (v₂ : A₂ ⟶ B₂) (Lf : A₁ ⟶ A₂) (Rf : B₁ ⟶ B₂) (hf : Lf ≫ v₂ = v₁ ≫ Rf) :
     MonoidalClosed.curry' v₂ ≫ (RHom(Y)[ModuleCat.{u + 1} Λ].map Lf.op).app B₂ =
       MonoidalClosed.curry' v₁ ≫ (RHom(Y)[ModuleCat.{u + 1} Λ].obj (op A₁)).map Rf :=
-  curry'_comp_map_aux _ rfl v₁ v₂ _ _ HEq.rfl HEq.rfl Lf Rf hf
+  curry'_comp_map_aux RHom(Y)[ModuleCat.{u + 1} Λ] rfl v₁ v₂ _ _ HEq.rfl HEq.rfl Lf Rf hf
 
 /-- Morphisms `m_i` into an internal hom `H`, dinatural for `(Lf, Rf)`, stay dinatural after
 reading through `α_i` and `ρ_i`. -/

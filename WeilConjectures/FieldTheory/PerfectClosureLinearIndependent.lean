@@ -184,7 +184,7 @@ theorem Algebra.isSeparablyGenerated_of_transcendental {x : F} (hx : Transcenden
     let q : S := ⟨aeval x Q, aeval_mem_adjoin_singleton k x⟩
     have hq : q ≠ 0 := fun h ↦ hQ (congrArg Subtype.val h)
     refine ⟨C q * X - C p, fun h ↦ hq ?_, ?_⟩
-    · simpa using congrArg (coeff · 1) h
+    · simpa using congrArg (·.coeff 1) h
     · apply (algebraMap k⟮x⟯ F).injective
       simp only [map_sub, map_mul, aeval_C, aeval_X, map_zero, ← IsScalarTower.algebraMap_apply,
         IntermediateField.algebraMap_apply, Subalgebra.algebraMap_eq, hy, p, q]

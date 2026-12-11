@@ -127,7 +127,7 @@ private theorem open_unit {X Y : TopCat.{u}} (f : X ⟶ Y)
     ((Opens.map f).op.lanUnit.app G.obj).app (op B) ≫
       (toSheafify (Opens.grothendieckTopology X)
         ((Opens.map f).op.leftKanExtension G.obj)).app (op ((Opens.map f).obj B)) at hB
-  dsimp only [TopCat.Sheaf, TopCat.instCategorySheaf, TopCat.Presheaf, Functor.op_obj] at *
+  dsimp only [TopCat.Sheaf, TopCat.Presheaf, Functor.op_obj] at *
   rw [← Category.assoc, hB, Category.assoc]
   rw [isoSheafify_inv, ← NatTrans.comp_app, sheafifyMap_sheafifyLift]
   rw [← NatTrans.comp_app, toSheafify_sheafifyLift]
@@ -199,7 +199,7 @@ private theorem restriction_coherence
     rw [Adjunction.comp_unit_app] at hc0
     have hcB := congrArg (fun k ↦ k.hom.app
       (op (V.isOpenEmbedding.functor.obj B))) hc0
-    dsimp only [TopCat.Sheaf, TopCat.instCategorySheaf, TopCat.Presheaf] at *
+    dsimp only [TopCat.Sheaf, TopCat.Presheaf] at *
     change ((a.unit.app G).hom.app (op (V.isOpenEmbedding.functor.obj B)) ≫
       ((pullbackPushforwardAdjunction A (subspaceToOpen E V h)).unit.app
         ((V.isOpenEmbedding.sheafPullback A).obj G)).hom.app
@@ -220,7 +220,7 @@ private theorem restriction_coherence
     have hcB' := congrArg (fun k ↦ k ≫
       ((pullback A (subspaceInclusion E)).obj G).obj.map
         ((Opens.map (subspaceToOpen E V h)).op.map q)) hcB
-    dsimp only [TopCat.Sheaf, TopCat.instCategorySheaf, TopCat.Presheaf,
+    dsimp only [TopCat.Sheaf, TopCat.Presheaf,
       Functor.id_obj, Functor.comp_obj, pushforward_obj_val] at hn hn' hcB' ⊢
     dsimp [subspaceOpenUnit]
     have htri : G.obj.map
@@ -232,7 +232,7 @@ private theorem restriction_coherence
       exact (congrArg G.obj.map (Subsingleton.elim _ _)).trans (G.obj.map_id _)
     dsimp only [Presheaf.pushforward, Functor.comp_map] at hn
     dsimp only [Functor.whiskeringLeft, Functor.comp_map] at hn
-    dsimp only [TopCat.Sheaf, TopCat.instCategorySheaf, TopCat.Presheaf,
+    dsimp only [TopCat.Sheaf, TopCat.Presheaf,
       Opens.toTopCat, TopCat.of, Functor.op_obj] at hn hn' hcB' htri ⊢
     simp only [Category.assoc] at hcB'
     erw [← hn'] at hcB'
@@ -255,10 +255,10 @@ private theorem restriction_coherence
     funext B
     exact (hc' B.unop).trans (hcU B.unop).symm
   · have htop := hcU ⊤
-    dsimp only [TopCat.Sheaf, TopCat.instCategorySheaf, TopCat.Presheaf,
+    dsimp only [TopCat.Sheaf, TopCat.Presheaf,
       Opens.map_top] at htop ⊢
     change _ ≫ c.hom.hom.app (op ⊤) = _ at htop
-    dsimp only [TopCat.Sheaf, TopCat.instCategorySheaf, TopCat.Presheaf,
+    dsimp only [TopCat.Sheaf, TopCat.Presheaf,
       Opens.toTopCat, TopCat.of] at *
     rw [htop]
     dsimp [openRestrictionGlobal, subspaceOpenUnit, subspaceSectionMap]

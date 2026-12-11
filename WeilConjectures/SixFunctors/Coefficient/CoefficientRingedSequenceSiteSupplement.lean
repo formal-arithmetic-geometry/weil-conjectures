@@ -876,7 +876,8 @@ theorem coefficientSequenceRestriction_exact :
     have := (scalarReductionRestriction_exact l E W n.unop).2
     infer_instance
   refine ⟨?_, hlim, hcolim⟩
-  exact leftExactFunctor_le_additiveFunctor _ _ _ (by rw [leftExactFunctor_iff]; infer_instance)
+  exact preservesFiniteLimits_le_additiveFunctor _ _ _
+    (by rw [ObjectProperty.preservesFiniteLimits_iff]; infer_instance)
 
 /-- Additivity of exact coefficient restriction. -/
 noncomputable instance coefficientSequenceRestriction_additive :

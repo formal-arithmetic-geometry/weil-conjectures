@@ -58,18 +58,9 @@ private theorem ring_ordFrac_equiv {R S K L : Type u}
     (e : R ≃+* S) (eK : K ≃+* L)
     (hcomm : ∀ r : R, eK (algebraMap R K r) = algebraMap S L (e r)) (a : K) :
     Ring.ordFrac S (eK a) = Ring.ordFrac R a := by
-  by_cases ha : a = 0
-  · simp [ha]
-  obtain ⟨r, s, hs, hrs⟩ := IsFractionRing.div_surjective R a
-  have hr : r ≠ 0 := by
-    intro hr
-    apply ha
-    rw [← hrs, hr, map_zero, zero_div]
-  have hs0 : s ≠ 0 := mem_nonZeroDivisors_iff_ne_zero.mp hs
+  obtain ⟨r, s, -, hrs⟩ := IsFractionRing.div_surjective R a
   rw [← hrs, map_div₀, hcomm, hcomm, map_div₀, map_div₀,
-    Ring.ordFrac_eq_ord S (e.map_ne_zero_iff.mpr hr),
-    Ring.ordFrac_eq_ord S (e.map_ne_zero_iff.mpr hs0),
-    Ring.ordFrac_eq_ord R hr, Ring.ordFrac_eq_ord R hs0,
+    Ring.ordFrac_eq_ord S, Ring.ordFrac_eq_ord S, Ring.ordFrac_eq_ord R, Ring.ordFrac_eq_ord R,
     ring_ordMonoid_equiv, ring_ordMonoid_equiv]
 
 namespace AlgebraicGeometry

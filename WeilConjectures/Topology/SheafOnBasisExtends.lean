@@ -68,7 +68,7 @@ theorem exists_sheaf_extension_of_basis_gluing
               ((Fext.presheaf.map (homOfLE (show V.val ≤ U.val from hVU)).op).hom t) =
             (F.map (homOfLE hVU).op).hom ((iota U).hom.hom t) := by
   classical
-  let G : B ⥤ Opens X := (Subtype.mono_coe B).functor
+  let G : B ⥤ Opens X := (Subtype.mono_coe (· ∈ B)).functor
   have hGB : IsBasis (Set.range G.obj) := by
     convert hB using 1
     ext U

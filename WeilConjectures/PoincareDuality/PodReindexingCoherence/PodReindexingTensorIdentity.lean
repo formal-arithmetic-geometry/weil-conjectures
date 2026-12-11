@@ -297,6 +297,29 @@ private theorem identity_tensor_iso_hom_ext (X : Scheme.{u})
   rw [hf, ← hz]
   exact congrArg (fun z ↦ (g.f n).val.app U z) hi.symm
 
+-- Evaluate the identity route directly on a pure generator.
+private theorem identity_tensor_generator (X : Scheme.{u})
+    [EssentiallySmall.{u + 1} X.ProEt] (s : Option ℕ) (k : Identity l E X s)
+    (P Q : K l E X s) (n p q : ℤ) (hpq : p + q = n) (U : X.ProEt)
+    (x : (((podReindexingComplexFunctor l E (𝟙 X) s).obj P).X p).val.obj (op U))
+    (y : (((podReindexingComplexFunctor l E (𝟙 X) s).obj Q).X q).val.obj (op U)) :
+    (((total l E X s).map ((k.complex P).hom, (k.complex Q).hom)).f n).val.app (op U)
+        (coefficientTensorGenerator.{u, u + 1, u} (ProEt.topology X)
+          (podReindexingRing l E X s) ((podReindexingComplexFunctor l E (𝟙 X) s).obj P)
+            ((podReindexingComplexFunctor l E (𝟙 X) s).obj Q) p q n hpq (op U) x y) =
+      (((total l E X s).obj (P, Q)).X n).val.map ((siteId X).inv.app U).op
+        (coefficientTensorGenerator.{u, u + 1, u} (ProEt.topology X)
+          (podReindexingRing l E X s) P Q p q n hpq
+            (op ((proEtaleIsoPostcompose (𝟙 X)).obj U)) x y) := by
+  refine (ScalarHomTensor.tensor_generator_map (k.complex P).hom
+    (k.complex Q).hom p q n hpq (op U) x y).trans ?_
+  refine (congrArg₂ (fun a b ↦ coefficientTensorGenerator.{u, u + 1, u}
+    (ProEt.topology X) (podReindexingRing l E X s) P Q p q n hpq (op U) a b)
+      (identity_complex_sections l E X s k P p U x)
+      (identity_complex_sections l E X s k Q q U y)).trans ?_
+  exact (identity_generator_restrict l E X s P Q p q n hpq
+    ((siteId X).inv.app U).op x y).symm
+
 -- Evaluate the two routes directly on the preimages of pure generators.
 private theorem identity_tensor_chain (X : Scheme.{u})
     [EssentiallySmall.{u + 1} X.ProEt] (s : Option ℕ)
@@ -308,19 +331,9 @@ private theorem identity_tensor_chain (X : Scheme.{u})
       (k.complex ((total l E X s).obj (P, Q))).hom := by
   apply identity_tensor_iso_hom_ext l E X s _ _ _ _ (c.tensorChain P Q)
   intro n p q hpq U x y
-  refine ⟨coefficientTensorGenerator.{u, u + 1, u} (ProEt.topology X)
-    (podReindexingRing l E X s) P Q p q n hpq
-      (op ((proEtaleIsoPostcompose (𝟙 X)).obj U.unop)) x y,
-    c.tensorChain_pure P Q p q n hpq U.unop x y, ?_⟩
-  refine (ScalarHomTensor.tensor_generator_map (k.complex P).hom
-    (k.complex Q).hom p q n hpq U x y).trans ?_
-  refine (congrArg₂ (fun a b ↦ coefficientTensorGenerator.{u, u + 1, u}
-    (ProEt.topology X) (podReindexingRing l E X s) P Q p q n hpq U a b)
-      (identity_complex_sections l E X s k P p U.unop x)
-      (identity_complex_sections l E X s k Q q U.unop y)).trans ?_
-  exact (identity_generator_restrict l E X s P Q p q n hpq
-    ((siteId X).inv.app U.unop).op x y).symm.trans
-      (identity_complex_sections l E X s k ((total l E X s).obj (P, Q)) n U.unop _).symm
+  exact ⟨_, c.tensorChain_pure P Q p q n hpq U.unop x y,
+    (identity_tensor_generator l E X s k P Q n p q hpq U.unop x y).trans
+      (identity_complex_sections l E X s k ((total l E X s).obj (P, Q)) n U.unop _).symm⟩
 
 private theorem identity_representative_square
     {C : Type*} [Category C] (F : C ⥤ C) (B : C × C ⥤ C)

@@ -43,7 +43,7 @@ namespace WeilConjectures.IntegralHom
 
 attribute [local implicit_reducible] completedIntegralCoefficientSheaf
   completedIntegralCommRingSheafUnrestricted
-  completedIntegralCommRingSheaf CategoryTheory.sheafCompose
+  completedIntegralCommRingSheaf
 
 variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
   [Algebra ℚ_[l] E] [FiniteDimensional ℚ_[l] E]
@@ -122,12 +122,10 @@ theorem reductionTower_components
               ((integralReductionTowerCone l E Y D hl q hq).π.app (op n)) ≫
             s.hom.app (op n) := by
       set_option backward.isDefEq.respectTransparency false in
-      calc
-        _ = (e.inv ≫ t0.hom) ≫ _ ≫ β.app (Q.obj (op n)) := by
-          simpa only [Category.assoc] using
-            congrArg (fun f ↦ e.inv ≫ f ≫ β.app (Q.obj (op n))) (ht n)
-        _ = _ := hnat
-        _ = _ := (hs n).symm
+      refine Eq.trans ?_ (hnat.trans (hs n).symm)
+      simp only [Category.assoc]
+      rw [reassoc_of% (ht n)]
+      rfl
     apply (cancel_mono (t.hom.app (op n))).1
     apply (cancel_mono (β.app (Q.obj (op n)))).1
     set_option backward.isDefEq.respectTransparency false in

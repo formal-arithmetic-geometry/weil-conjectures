@@ -72,7 +72,8 @@ theorem exists_isTwistedSection_compactOpenLattice_of_isIntegrallyClosed_stalk
   have hne (w : V) : (A w).Nonempty := by
     have key := IsTwistedSection.apply_eq_of_preconnectedSpace (f := f) (𝟙 T)
       (fun x ↦ (A (q x)).Nonempty)
-      ((hAlc.comp _).comp_continuous (pullback.fst f (𝟙 T)).base.hom.continuous)
+      ((hAlc.comp fun B : Set (CompactOpenLattice E n) ↦ B.Nonempty).comp_continuous
+        (pullback.fst f (𝟙 T)).base.hom.continuous)
       (fun w ↦ by
         have h := hAinv ((twistedPairMap f (𝟙 T)).base w)
         simp only [p₁, p₂, ← Scheme.Hom.comp_apply, pullback.lift_fst, pullback.lift_snd] at h

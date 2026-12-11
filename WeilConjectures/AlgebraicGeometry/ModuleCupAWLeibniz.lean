@@ -48,7 +48,7 @@ private theorem front_left (p q n : ℕ) (h : p + q = n) (i : Fin (p + 1)) :
     (Fin.succAbove i.castSucc k).val + 0
   simp only [Fin.succAbove]
   split_ifs <;> simp_all
-  all_goals omega
+  omega
 
 private theorem back_left (p q n : ℕ) (h : p + q = n) (i : Fin (p + 1)) :
     SimplexCategory.subinterval (n := n) p q (by omega) ≫

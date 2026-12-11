@@ -30,7 +30,7 @@ set_option backward.isDefEq.respectTransparency.types false
 namespace AlgebraicGeometry
 open SingleComplexBaseChange
 set_option synthInstance.maxSize 2048
-attribute [local instance_reducible] Scheme.Modules TopCat.Sheaf
+attribute [local instance_reducible] Scheme.Modules
 attribute [local implicit_reducible] DerivedCategory HomotopyCategory
   DerivedCategory.Q DerivedCategory.Qh
 

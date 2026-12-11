@@ -50,7 +50,7 @@ private instance moduleEvaluation_additive (V : X.ProEt) :
     (SheafOfModules.evaluation.{u + 1}
       ((sheafCompose (topology X)
         (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).obj R) (op V)).Additive := by
-  dsimp [SheafOfModules.evaluation]
+  dsimp only [SheafOfModules.evaluation]
   infer_instance
 
 private theorem sectionsEvaluation_preservesHomology (p : ℕ)

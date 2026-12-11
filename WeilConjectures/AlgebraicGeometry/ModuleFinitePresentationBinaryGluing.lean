@@ -111,6 +111,16 @@ private theorem finitePresentation_binary_local
       rw [Sieve.overEquiv_iff]
       change Sieve.ofObjects U T (Over.homMk (homOfLE inf_le_left) : A ⟶ T)
       exact ⟨⟨false⟩, ⟨Over.homMk (homOfLE inf_le_right)⟩⟩
+  -- Synthesize the sheafification instances on the iterated slices once.
+  have _ : ∀ (A : Over (W ⊔ V)) (B : Over A),
+      HasWeakSheafify (((J.over (W ⊔ V)).over A).over B) AddCommGrpCat.{u} :=
+    fun _ _ ↦ inferInstance
+  have _ : ∀ (A : Over (W ⊔ V)) (B : Over A),
+      (((J.over (W ⊔ V)).over A).over B).WEqualsLocallyBijective AddCommGrpCat.{u} :=
+    fun _ _ ↦ inferInstance
+  have _ : ∀ (A : Over (W ⊔ V)) (B : Over A),
+      HasSheafify (((J.over (W ⊔ V)).over A).over B) AddCommGrpCat.{u} :=
+    fun _ _ ↦ inferInstance
   have (b : ULift.{u} Bool) : (G.over (U b)).IsFinitePresentation := by
     rcases b with ⟨b⟩
     cases b

@@ -20,6 +20,7 @@ public import WeilConjectures.Mathlib.Algebra.Homology.ShortComplex.Exact
 public import WeilConjectures.Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
 public import WeilConjectures.RingTheory.ProEtale.Ind
 public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Zero
+public import Mathlib.CategoryTheory.Abelian.FunctorCategory
 
 /-!
 # Ind-(faithfully flat) is faithfully flat

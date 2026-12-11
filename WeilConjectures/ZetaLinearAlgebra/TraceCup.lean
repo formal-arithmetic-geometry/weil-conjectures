@@ -104,8 +104,8 @@ theorem pairing_frobeniusEnd_pow (i j : ℤ) (h : i + j = n) (r : ℕ) (x : (H i
   induction r with
   | zero => simp
   | succ r ih =>
-    rw [pow_succ' (H i).frobeniusEnd, pow_succ' (H j).frobeniusEnd, Module.End.mul_apply,
-      Module.End.mul_apply]
+    rw [pow_succ' (H i).frobeniusEnd, pow_succ' (H j).frobeniusEnd, mul_apply_eq_comp,
+      mul_apply_eq_comp]
     exact (T.pairing_frobenius i j h _ _).trans (by rw [ih, pow_succ', mul_assoc])
 
 /-- **Graded commutativity of the pairing.** `⟨y, x⟩ = (-1)^{ij} ⟨x, y⟩`. -/

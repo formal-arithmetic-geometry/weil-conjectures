@@ -51,7 +51,8 @@ private theorem quasiIso_of_replacement_section_homotopy {X Y : Scheme.{u}} (f :
     PresheafOfModules.evaluation Y.ringCatSheaf.obj (op (⊤ : Y.Opens))
   let V := forget₂ (ModuleCat.{u} (Y.ringCatSheaf.obj.obj (op (⊤ : Y.Opens))))
     AddCommGrpCat.{u}
-  let : G.Additive := by dsimp [G]; infer_instance
+  let : G.Additive := inferInstanceAs (SheafOfModules.forget Y.ringCatSheaf ⋙
+    PresheafOfModules.evaluation Y.ringCatSheaf.obj (op (⊤ : Y.Opens))).Additive
   let : QuasiIso l := hl
   let (n : ℕ) : Injective (K.X n) := hK n
   have hG : QuasiIso ((G.mapHomologicalComplex (.up ℕ)).map l) :=

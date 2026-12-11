@@ -60,7 +60,7 @@ theorem finite_unit_push
         (finiteUnitComparison A (ProjectiveLine Y)).symm
   have hi : i.hom = eP.derivedUnit := by
     unfold i FiniteRealization.derivedUnit
-    try unfold Functor.compIsoApp
+    unfold Functor.compIsoApp
     rfl
   have hicomp : i.inv ≫
       eP.F.mapDerivedCategory.map (𝟙 (unit R (ProjectiveLine Y))) ≫

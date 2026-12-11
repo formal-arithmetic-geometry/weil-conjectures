@@ -56,7 +56,7 @@ private theorem restrictedDirectImageMap_eq {X Z : Scheme.{u}} (v : Z ⟶ X)
   rw [Adjunction.homEquiv_naturality_left_symm]
   rfl
 
-attribute [local instance_reducible] Scheme.Modules TopCat.Sheaf
+attribute [local instance_reducible] Scheme.Modules
 attribute [local implicit_reducible] Scheme.Modules.Hom
 -- Normalize the fixed restriction comparison and its sheaf-module category instances.
 private theorem restriction_pushforward_sections {X Z : Scheme.{u}} (v : Z ⟶ X)

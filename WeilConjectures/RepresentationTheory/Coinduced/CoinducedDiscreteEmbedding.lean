@@ -63,11 +63,11 @@ private theorem coinducedTranslation_open (G : Type u) [Group G] [TopologicalSpa
       mul_mem' := by
         intro h k hh hk
         change coinducedTranslation G A V (h * k) f = f
-        rw [map_mul, Module.End.mul_apply, hk, hh]
+        rw [map_mul, mul_apply_eq_comp, hk, hh]
       inv_mem' := by
         intro h hh
         have he := congrArg (fun z ↦ coinducedTranslation G A V h⁻¹ z) hh
-        simpa [← Module.End.mul_apply, ← map_mul] using he.symm }
+        simpa [← mul_apply_eq_comp, ← map_mul] using he.symm }
   have hle : (U : Set G) ⊆ H := by
     intro h hh
     change coinducedTranslation G A V h f = f
@@ -131,7 +131,7 @@ private def discreteOrbitFunction {G : Type u} [Group G] [TopologicalSpace G]
     · intro y hy
       change M.obj.ρ (x⁻¹ * y) m = m at hy
       have he := congrArg (fun z ↦ M.obj.ρ x z) hy
-      simpa [← Module.End.mul_apply, ← map_mul] using he
+      simpa [← mul_apply_eq_comp, ← map_mul] using he
 
 private def discreteOrbitMap {G : Type u} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [CompactSpace G] [T2Space G] [TotallyDisconnectedSpace G]
@@ -155,7 +155,7 @@ private def discreteOrbitMap {G : Type u} [Group G] [TopologicalSpace G]
         apply LocallyConstant.ext
         intro x
         change M.obj.ρ x (M.obj.ρ h m) = M.obj.ρ (x * h) m
-        simp [map_mul, Module.End.mul_apply] })
+        simp [map_mul, mul_apply_eq_comp] })
 
 /-- Discrete continuous modules admit a natural injective orbit-map embedding into
 continuous functions with right translation: there is an endofunctor `D` with linear
@@ -205,6 +205,6 @@ theorem exists_coinduced_discrete_embedding
   · intro M m n h
     have he := congrArg (fun f : LocallyConstant G M.obj.V ↦ f 1) h
     change M.obj.ρ 1 m = M.obj.ρ 1 n at he
-    simpa only [map_one, Module.End.one_apply] using he
+    simpa only [map_one, one_apply_eq_self] using he
 
 end Rep

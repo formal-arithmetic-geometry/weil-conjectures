@@ -40,6 +40,34 @@ namespace AlgebraicGeometry
 
 attribute [local instance] SheafOfModules.isGrothendieckAbelian
 
+private theorem hasColimitsOfShape_discrete (Y : Scheme.{u}) (J : Type) :
+    HasColimitsOfShape (Discrete J) (SheafOfModules.{u} (moduleRings Y.toRingedSpace)) :=
+  inferInstance
+
+/-- The total complex of the tensor bicomplex of two complexes of sheaves of modules exists. -/
+theorem hasColimit_mapBifunctor_curriedTensor (Y : Scheme.{u})
+    (P G : CochainComplex (SheafOfModules.{u} (moduleRings Y.toRingedSpace)) ℤ) (j : ℤ) :
+    HasColimit (Discrete.functor
+      (((((@curriedTensor (SheafOfModules.{u} (moduleRings Y.toRingedSpace)) _
+        (SheafOfModules.monoidalCategory Y.sheaf)).mapBifunctorHomologicalComplex
+          (ComplexShape.up ℤ) (ComplexShape.up ℤ)).obj P).obj G).toGradedObject.mapObjFun
+        ((ComplexShape.up ℤ).π (ComplexShape.up ℤ) (ComplexShape.up ℤ)) j)) :=
+  (hasColimitsOfShape_discrete Y _).has_colimit _
+
+attribute [local instance 2000] hasColimit_mapBifunctor_curriedTensor
+
+/-- `hasColimit_mapBifunctor_curriedTensor`, stated in the category `Y.Modules`. -/
+theorem hasColimit_mapBifunctor_curriedTensor_modules (Y : Scheme.{u})
+    (P G : CochainComplex (SheafOfModules.{u} (moduleRings Y.toRingedSpace)) ℤ) (j : ℤ) :
+    HasColimit (C := Y.Modules) (Discrete.functor
+      (((((@curriedTensor (SheafOfModules.{u} (moduleRings Y.toRingedSpace)) _
+        (SheafOfModules.monoidalCategory Y.sheaf)).mapBifunctorHomologicalComplex
+          (ComplexShape.up ℤ) (ComplexShape.up ℤ)).obj P).obj G).toGradedObject.mapObjFun
+        ((ComplexShape.up ℤ).π (ComplexShape.up ℤ) (ComplexShape.up ℤ)) j)) :=
+  hasColimit_mapBifunctor_curriedTensor Y P G j
+
+attribute [local instance 2000] hasColimit_mapBifunctor_curriedTensor_modules
+
 
 private theorem cancel_coordinate_tensor
     {D : Type*} [Category* D] [MonoidalCategory D] {V A B P C H : D}

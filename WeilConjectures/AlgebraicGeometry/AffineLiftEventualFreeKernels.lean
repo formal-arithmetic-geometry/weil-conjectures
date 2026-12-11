@@ -180,6 +180,7 @@ private theorem tensor_exactAt_of_vanishes (Y : Scheme.{u})
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
+set_option maxSynthPendingDepth 1 in
 /-- The restricted finite-free lift is exact in all sufficiently low degrees, and
 its outgoing kernels in those degrees are finite locally free (Stacks, Tag 08EG). -/
 theorem affine_lift_eventual_free_kernels

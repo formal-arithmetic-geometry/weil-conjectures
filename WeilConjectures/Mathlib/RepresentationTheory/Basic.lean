@@ -232,13 +232,13 @@ theorem hasEigenvalue_inv {g : G} {α : k} (h : Module.End.HasEigenvalue (ρ g) 
     rintro rfl
     rw [zero_smul] at hgv
     have : v = ρ g⁻¹ (ρ g v) := by
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
     exact hv.2 (by rw [this, hgv, map_zero])
   refine Module.End.hasEigenvalue_of_hasEigenvector (x := v) ⟨?_, hv.2⟩
   rw [Module.End.mem_eigenspace_iff]
   calc ρ g⁻¹ v = α⁻¹ • ρ g⁻¹ (α • v) := by rw [map_smul, smul_smul, inv_mul_cancel₀ hα, one_smul]
     _ = α⁻¹ • v := by
-      rw [← hgv, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+      rw [← hgv, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
 
 /-- The eigenvalues of `g` on the dual representation are those of `g⁻¹` on `V`. -/
 theorem hasEigenvalue_dual_iff [FiniteDimensional k V] {g : G} {α : k} :

@@ -14,6 +14,7 @@ import WeilConjectures.AlgebraicGeometry.StrictHenselianStalkSectionsEpi
 import Mathlib.CategoryTheory.Limits.ConcreteCategory.Basic
 import Mathlib.Algebra.Category.Grp.FilteredColimits
 import Mathlib.Algebra.Homology.ShortComplex.PreservesHomology
+import Mathlib.CategoryTheory.Abelian.Exact
 import Mathlib.CategoryTheory.Limits.ExactFunctor
 public import Mathlib.Algebra.Category.Grp.Zero
 

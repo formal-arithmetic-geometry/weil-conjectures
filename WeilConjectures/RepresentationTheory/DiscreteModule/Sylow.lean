@@ -259,7 +259,7 @@ theorem exists_isOpen_not_dvd_index_pow_mem [CompactSpace G] (ℓ : ℕ) [Fact �
     rw [QuotientGroup.mk'_apply, (QuotientGroup.eq_one_iff g).2 hg]
     exact one_mem _
   · intro k hk
-    obtain ⟨j, hj⟩ := P.isPGroup' ⟨_, hk⟩
+    obtain ⟨j, hj⟩ := P.isPGroup ⟨_, hk⟩
     refine ⟨j, (QuotientGroup.eq_one_iff _).1 ?_⟩
     simpa using congrArg Subtype.val hj
 

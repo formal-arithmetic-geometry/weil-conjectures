@@ -70,7 +70,7 @@ lemma mem_powersAlgebra {F : K[X]} : F ∈ V.powersAlgebra ↔ ∀ d, F.coeff d 
 
 lemma monomial_mem_powersAlgebra {d : ℕ} {c : K} (hc : c ∈ V ^ d) :
     monomial d c ∈ V.powersAlgebra := fun e => by
-  rw [coeff_monomial]
+  rw [coeff_monomial_apply]
   split_ifs with h
   · exact h ▸ hc
   · exact zero_mem _
@@ -81,11 +81,11 @@ variable (V)
 def powersGrading (d : ℕ) : Submodule k V.powersAlgebra where
   carrier := {F | ∀ e, e ≠ d → (F : K[X]).coeff e = 0}
   add_mem' {F G} hF hG e he := by
-    simp [coeff_add, hF e he, hG e he]
+    simp [hF e he, hG e he]
   zero_mem' e _ := by simp
   smul_mem' c F hF e he := by
     change ((c • F : V.powersAlgebra) : K[X]).coeff e = 0
-    rw [SetLike.val_smul, coeff_smul, hF e he, smul_zero]
+    rw [SetLike.val_smul, AddMonoidAlgebra.coeff_smul_apply, hF e he, smul_zero]
 
 variable {V}
 
@@ -104,7 +104,7 @@ lemma coe_powersMonomial {d : ℕ} (c : K) (hc : c ∈ V ^ d) :
 
 lemma powersMonomial_mem {d : ℕ} (c : K) (hc : c ∈ V ^ d) :
     powersMonomial c hc ∈ V.powersGrading d := fun e he => by
-  rw [coe_powersMonomial, coeff_monomial, ite_eq_right he.symm]
+  rw [coe_powersMonomial, coeff_monomial_apply, ite_eq_right he.symm]
 
 lemma powersMonomial_mul {d e : ℕ} (a b : K) (ha : a ∈ V ^ d) (hb : b ∈ V ^ e) :
     powersMonomial a ha * powersMonomial b hb =
@@ -119,8 +119,9 @@ lemma mem_powersGrading_iff_exists {d : ℕ} {F : V.powersAlgebra} :
     F ∈ V.powersGrading d ↔ ∃ (c : K) (hc : c ∈ V ^ d), F = powersMonomial c hc := by
   constructor
   · intro hF
-    refine ⟨(F : K[X]).coeff d, coeff_mem_pow F d, Subtype.ext (Polynomial.ext fun e => ?_)⟩
-    rw [coe_powersMonomial, coeff_monomial]
+    refine ⟨(F : K[X]).coeff d, coeff_mem_pow F d,
+      Subtype.ext (AddMonoidAlgebra.ext <| Finsupp.ext fun e => ?_)⟩
+    rw [coe_powersMonomial, coeff_monomial_apply]
     by_cases h : d = e
     · rw [ite_eq_left h, h]
     · rw [ite_eq_right h, hF e fun he => h he.symm]
@@ -157,7 +158,7 @@ lemma powersGrading_isInternal : DirectSum.IsInternal V.powersGrading := by
             simp [DirectSum.coeAddMonoidHom_of]
         _ = 0 := hv
     ext e : 1
-    refine Subtype.ext (Subtype.ext (Polynomial.ext fun j => ?_))
+    refine Subtype.ext (Subtype.ext (AddMonoidAlgebra.ext <| Finsupp.ext fun j => ?_))
     rcases ne_or_eq j e with hje | rfl
     · simpa using hne e j hje.symm
     · have h1 := congrArg (fun p : K[X] => p.coeff j) hsum

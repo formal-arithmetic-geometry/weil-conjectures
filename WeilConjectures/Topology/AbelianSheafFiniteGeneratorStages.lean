@@ -6,6 +6,7 @@ Authors: Bin Wu
 
 module
 
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
 public import Mathlib.Topology.Sheaves.Abelian
 public import Mathlib.Topology.Compactness.Compact
 public import WeilConjectures.Topology.AbelianOpenExtensionByZero
@@ -24,6 +25,13 @@ import Mathlib.Data.Fintype.EquivFin
 universe u
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
 namespace TopCat
+
+/-- Shortcut instance: colimits in abelian sheaves on `X` come from sheafification. Without it,
+instance search for `HasColimitsOfShape` diverges through the essentially-small-site instances. -/
+local instance (priority := high) (X : TopCat.{u}) {K : Type*} [Category* K]
+    [HasColimitsOfShape K AddCommGrpCat.{u}] :
+    HasColimitsOfShape K (TopCat.Sheaf AddCommGrpCat.{u} X) :=
+  CategoryTheory.Sheaf.instHasColimitsOfShape
 
 /-- The images of finite sums of local integer generators form a directed subsheaf
 system covering every stalk, with finite generating maps from integer extensions by zero. -/

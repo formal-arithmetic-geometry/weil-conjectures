@@ -141,10 +141,11 @@ private theorem total_shortExact_of_shortExact
   let π := ComplexShape.π (.up ℕ) (.up ℕ) (.up ℕ)
   let J := {i : ℕ × ℕ // π i = n}
   have : Finite J := by
-    refine Set.Finite.to_subtype ((Set.finite_Iic (n, n)).subset ?_)
-    rintro ⟨p, q⟩ (h : p + q = n)
-    simp only [Set.mem_Iic, Prod.mk_le_mk]
-    omega
+    have hs : {i : ℕ × ℕ | π i = n}.Finite := (Set.finite_Iic (n, n)).subset (by
+      rintro ⟨p, q⟩ (h : p + q = n)
+      simp only [Set.mem_Iic, Prod.mk_le_mk]
+      omega)
+    exact hs.to_subtype
   let E : HomologicalComplex₂ AddCommGrpCat.{u} (.up ℕ) (.up ℕ) ⥤
       (Discrete J ⥤ AddCommGrpCat.{u}) :=
     { obj := fun A ↦ Discrete.functor (fun i : J ↦ (A.X i.val.1).X i.val.2)

@@ -44,7 +44,7 @@ private lemma closed_of_specializes_iff {Y : Type*} [TopologicalSpace Y]
         (isClosed_of_mem_irreducibleComponents C hC)
       exact (hS (hη.specializes hyC)).1 ((hS (hη.specializes hxC)).2 hxS)
   rw [this]
-  exact (hfin.subset fun C hC ↦ hC.1).isClosed_biUnion fun C hC ↦
+  exact (hfin.subset (Set.sep_subset _ _)).isClosed_biUnion fun C hC ↦
     isClosed_of_mem_irreducibleComponents C hC.1
 
 /-- Fibre-compatible specialization-invariant functions on a flat cover have locally

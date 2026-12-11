@@ -9,7 +9,6 @@ public import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.ExternalProductM
 public import WeilConjectures.TraceFormula.GrothendieckLefschetz.TraceClass
 import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.KunnethVerdierUnit
 import WeilConjectures.TraceFormula.GrothendieckLefschetz.EvaluationPushforward
-import WeilConjectures.Tactic.ExactByKernel
 
 /-!
 # Dinaturality of the evaluation kernel, finite coefficients
@@ -60,11 +59,21 @@ private lemma tensorHom_id_comp_ev_heq_aux {𝒞 : Type*} [Category 𝒞] [Monoi
   rw [MonoidalCategory.tensorHom_id, MonoidalCategory.id_tensorHom]
   exact (MonoidalClosed.id_tensor_pre_app_comp_ev f ω).symm
 
+/-- The abstract form of `verdierDual_map_heq_pre`: for a functor `V = H(-, ω)` with `H` the
+internal hom, `V f` is `MonoidalClosed.pre f` at `ω`. The functors are variables, so that the
+lemma can be instantiated in the spelling of the derived categories of étale sheaves. -/
+private lemma map_op_heq_pre_app_aux {𝒞 : Type*} [Category 𝒞] [MonoidalCategory 𝒞]
+    [MonoidalClosed 𝒞] (H : 𝒞ᵒᵖ ⥤ 𝒞 ⥤ 𝒞) (hH : H = MonoidalClosed.internalHom) (ω : 𝒞)
+    (V : 𝒞ᵒᵖ ⥤ 𝒞) (hV : V = H.flip.obj ω) {K₁ K₂ : 𝒞} (f : K₁ ⟶ K₂) :
+    HEq (V.map f.op) ((MonoidalClosed.pre f).app ω) := by
+  subst hV hH
+  rfl
+
 /-- The Verdier dual of a morphism `f` is `MonoidalClosed.pre f` at the dualizing complex. -/
 lemma verdierDual_map_heq_pre
     {K₁ K₂ : DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))} (f : K₁ ⟶ K₂) :
-    HEq ((verdierDual Λ a).map f.op) ((MonoidalClosed.pre f).app (dualizingComplex Λ a)) := by
-  exact_by_kernel HEq.refl ((verdierDual Λ a).map f.op)
+    HEq ((verdierDual Λ a).map f.op) ((MonoidalClosed.pre f).app (dualizingComplex Λ a)) :=
+  map_op_heq_pre_app_aux RHom(X)[ModuleCat.{u + 1} Λ] (by rfl) _ (verdierDual Λ a) (by rfl) f
 
 /-- The dinaturality of the evaluation `K ⊗ 𝔻 K ⟶ ω_X`: for `f : K₁ ⟶ K₂`,
 `ev_{K₂} ∘ (f ⊗ 𝟙) = ev_{K₁} ∘ (𝟙 ⊗ 𝔻 f)`. -/

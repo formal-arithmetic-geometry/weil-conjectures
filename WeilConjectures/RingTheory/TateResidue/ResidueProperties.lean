@@ -34,13 +34,13 @@ variable {k W₁ W : Type*} [Field k] [AddCommGroup W₁] [Module k W₁] [AddCo
 lemma mul_intertwine (j : W₁ →ₗ[k] W) {a b : Module.End k W} {a₁ b₁ : Module.End k W₁}
     (ha : ∀ x, a (j x) = j (a₁ x)) (hb : ∀ x, b (j x) = j (b₁ x)) (x : W₁) :
     (a * b) (j x) = j ((a₁ * b₁) x) := by
-  simp [mul_apply, ha, hb]
+  simp [ha, hb]
 
 lemma commutator_intertwine (j : W₁ →ₗ[k] W) {a b : Module.End k W} {a₁ b₁ : Module.End k W₁}
     (ha : ∀ x, a (j x) = j (a₁ x)) (hb : ∀ x, b (j x) = j (b₁ x)) :
     (a * b - b * a) ∘ₗ j = j ∘ₗ (a₁ * b₁ - b₁ * a₁) := by
   ext x
-  simp [mul_apply, ha, hb]
+  simp [ha, hb]
 
 end Intertwine
 
@@ -203,7 +203,7 @@ theorem res_mul_inv_smul_D (hA : Admissible K A) {u g : K} (hg : IsUnit g)
   set X := π * act k h * (act k g * π) - act k g * π * (π * act k h)
   have hXapply : ∀ v, X v = π (u • π v) - g • π (π (h • v)) := by
     intro v
-    simp only [X, LinearMap.sub_apply, mul_apply, act_apply, smul_smul, hhg]
+    simp only [X, LinearMap.sub_apply, mul_apply_eq_comp, act_apply, smul_smul, hhg]
   have hXA : ∀ v, X v ∈ A := fun v ↦ by
     rw [hXapply]
     exact sub_mem (hπ _) (hgA _ (hπ _))

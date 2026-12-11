@@ -49,7 +49,7 @@ lemma isOpen_setOf_apply_eq_of_subset {V : Type*} [AddCommGroup V] [Module Λ V]
   refine isOpen_iff_forall_mem_open.2 fun g₀ hg₀ ↦ ⟨(g₀ * ·) '' S, ?_,
     (Homeomorph.mulLeft g₀).isOpenMap S hS, ⟨1, h1, mul_one g₀⟩⟩
   rintro _ ⟨h, hh, rfl⟩
-  simp only [Set.mem_ofPred_eq, map_mul, Module.End.mul_apply, hSv h hh]
+  simp only [Set.mem_ofPred_eq, map_mul, mul_apply_eq_comp, hSv h hh]
   exact hg₀
 
 instance isFiniteContinuous_isClosedUnderSubobjects :
@@ -84,7 +84,7 @@ instance isFiniteContinuous_containsZero :
       ModuleCat.subsingleton_of_isZero
         ((forget₂ (Rep.{v} Λ G) (ModuleCat.{v} Λ)).map_isZero (isZero_zero _))
     refine ⟨Finite.of_subsingleton, fun x ↦ ?_⟩
-    convert isOpen_univ
+    convert isOpen_univ using 1
     ext g
     simp only [Set.mem_ofPred_eq, Set.mem_univ, iff_true]
     exact Subsingleton.elim _ _

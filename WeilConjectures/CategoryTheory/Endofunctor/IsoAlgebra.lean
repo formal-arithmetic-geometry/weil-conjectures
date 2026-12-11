@@ -9,6 +9,7 @@ public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.Basic
 public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
 public import Mathlib.CategoryTheory.MorphismProperty.Limits
 public import WeilConjectures.Mathlib.CategoryTheory.Preadditive.EndoFunctor
+public import Mathlib.Algebra.Group.Units.Equiv
 
 /-!
 # Exactness and Grothendieck categories of algebras with invertible structure morphism

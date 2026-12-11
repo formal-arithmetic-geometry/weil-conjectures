@@ -63,8 +63,8 @@ theorem surjective_structureSheafMap_stalk_of_proper_flat_fiber
     intro Y Z k
     let adj := Classical.choose (Scheme.Modules.exists_tensorPullbackAdjunction k)
     let : (Scheme.Modules.tensorPullback k).IsLeftAdjoint := ⟨_, ⟨adj⟩⟩
-    exact CategoryTheory.rightExactFunctor_le_additiveFunctor _ _ _ (by
-      rw [CategoryTheory.rightExactFunctor_iff]
+    exact CategoryTheory.preservesFiniteColimits_le_additiveFunctor _ _ _ (by
+      rw [CategoryTheory.ObjectProperty.preservesFiniteColimits_iff]
       infer_instance)
   let OX := SheafOfModules.unit X.ringCatSheaf
   let E := (schemeDerivedDirectImage f).obj ((DerivedCategory.singleFunctor

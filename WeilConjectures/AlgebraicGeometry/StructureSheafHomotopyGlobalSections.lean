@@ -108,6 +108,7 @@ private theorem unit_evaluation_bijective (X : RingedSpace.{u})
     change M.val.map (𝟙 (op ⊤)) (f (1 : (moduleRings X).obj.obj (op ⊤))) =
       f (1 : (moduleRings X).obj.obj (op ⊤))
     simp
+    rfl
 
 -- Transport the degree-zero bijection along the single-complex component isomorphism.
 private theorem map_bijective_of_source_iso
@@ -170,7 +171,8 @@ theorem structureSheaf_homotopy_globalSections (X : RingedSpace.{u}) :
         ((CochainComplex.singleFunctor (ModuleCat.{u} A) 0).obj (ModuleCat.of A A)) ⟶
         G.obj J) :=
     AddEquiv.ofBijective
-      (AddMonoidHom.mk' (fun g => a.inv ≫ G.map g) (fun g h => by simp))
+      (AddMonoidHom.mk' (fun g => a.inv ≫ G.map g) (fun g h => by
+        rw [G.map_add, Preadditive.comp_add]))
       (by
         have hG := map_homotopy_bijective F K hK J.as
         constructor

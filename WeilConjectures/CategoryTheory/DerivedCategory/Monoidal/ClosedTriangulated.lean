@@ -47,6 +47,7 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C] [Monoid
 
 omit [HasCountableProducts C]
   [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ C), GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄] in
+omit [MonoidalClosed C] in
 /-- The morphism `f ▷ K` on the summand `P.X p ⊗ K.X q` of `(P ⊗ K).X r`. -/
 @[reassoc]
 lemma ιTensorObj_whiskerRight_f {P P' : CochainComplex C ℤ} (f : P ⟶ P')

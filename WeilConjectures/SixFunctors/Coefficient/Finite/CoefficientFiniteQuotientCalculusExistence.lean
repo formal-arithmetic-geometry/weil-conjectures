@@ -285,7 +285,7 @@ private theorem homotopyFactors_inv
 
 attribute [local implicit_reducible] CategoryTheory.uniformProd
   integralCoefficientSheaf integralCoefficientCommRingSheaf
-  CategoryTheory.sheafCompose CommRingCat.hasForgetToRingCat
+  CommRingCat.hasForgetToRingCat
 attribute [local irreducible] DerivedCategory _root_.instCategoryDerivedCategory
 attribute [local irreducible] HasDerivedCategory.standard
   coefficientTotalTensor coefficientFiniteTensorModelIso

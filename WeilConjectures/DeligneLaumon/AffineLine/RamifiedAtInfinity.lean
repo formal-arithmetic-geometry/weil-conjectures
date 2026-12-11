@@ -81,7 +81,7 @@ theorem not_epi_upperStar_laurentPoint_artinSchreierImage (hψ : ψ ≠ 1)
     (p : B ⟶ (laurentPoint k₀ a)^*ᵃ[l].obj (artinSchreierImage l ψ)) [Epi p] : False := by
   obtain ⟨c₀, hc₀⟩ : ∃ c₀, ψ c₀ ≠ 1 := by
     by_contra! h
-    exact hψ (DFunLike.ext _ _ fun x ↦ by rw [h x, AddChar.one_apply])
+    exact hψ (DFunLike.ext _ _ fun x ↦ by rw [h x, one_apply])
   obtain ⟨z', hz', hσ⟩ := exists_comp_geometricArtinSchreierMap_eq_laurentPoint k₀ ha
   obtain ⟨σ, hσπ, hσz⟩ := hσ (-c₀)
   exact ProEtale.not_epi_of_mono_biproduct_unit_of_twist hσπ

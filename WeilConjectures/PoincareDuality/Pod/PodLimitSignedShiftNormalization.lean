@@ -56,7 +56,7 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.Functor Opposite Algebr
 -- it uses uniqueness of preadditive structures instead of unfolding their operations.
 -- Every generated term is checked by the kernel; no expression is accepted by evaluation.
 open Lean Meta Elab Tactic in
-private def podTransportInstances : TacticM Unit := withMainContext do
+private meta def podTransportInstances : TacticM Unit := withMainContext do
   let rec prove (x y : Expr) : Nat → MetaM Expr
     | 0 => throwError "transport recursion limit: {x} / {y}"
     | fuel + 1 => do

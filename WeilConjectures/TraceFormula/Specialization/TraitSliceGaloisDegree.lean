@@ -104,7 +104,7 @@ theorem isPGroup_of_forall_mem_range {F L M Ω : Type*} [Field F] [Field L] [Fie
     obtain ⟨y, hy⟩ := hEL ⟨x, hx⟩
     rw [AlgEquiv.smul_def, hτN]
     refine (congrArg τ hy.symm).trans ((τ.commutes y).trans hy)
-  obtain ⟨k, hk⟩ := P.isPGroup' ⟨τN, hτP⟩
+  obtain ⟨k, hk⟩ := P.isPGroup ⟨τN, hτP⟩
   have hk' : τN ^ p ^ k = 1 := congrArg Subtype.val hk
   refine ⟨k, ?_⟩
   -- `σ ^ p ^ k` fixes `β`
@@ -234,6 +234,7 @@ theorem exists_finrank_traitTensorCompositum_eq_pow {p : ℕ} (hp : p.Prime)
     (mem_range_traitTensorCompositum_of_isSeparable hpk) L₁
 
 -- the instances `Module L L₁` for the concrete composita are found slowly
+attribute [local instance 2000] IntermediateField.module' in
 /-- The degrees of the finite Galois subextensions of `L^sep / L` are invertible in every ring in
 which `p` is invertible. -/
 theorem isUnit_finrank_traitTensorCompositum {p : ℕ} (hp : p.Prime)

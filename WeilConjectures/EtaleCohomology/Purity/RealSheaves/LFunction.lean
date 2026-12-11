@@ -90,7 +90,7 @@ theorem multipliable_eulerFactors : Multipliable (W.eulerFactor l ρ ι) := by
     (fun x ↦ ?_) p.finite_setOf_degreeOver_le
   set P := (W.localPolynomial l ρ x).map ι
   obtain ⟨Q, hQ⟩ := Polynomial.X_dvd_iff.2 (show (P - 1).coeff 0 = 0 by
-    rw [Polynomial.coeff_sub, Polynomial.coeff_one_zero, Polynomial.coeff_zero_eq_eval_zero,
+    rw [Polynomial.coeff_sub, AddMonoidAlgebra.coeff_one_zero, Polynomial.coeff_zero_eq_eval_zero,
       eval_zero_map_localPolynomial, sub_self])
   have h : P.comp (Polynomial.X ^ p.degreeOver x.1) - 1 =
       Polynomial.X ^ p.degreeOver x.1 * Q.comp (Polynomial.X ^ p.degreeOver x.1) := by

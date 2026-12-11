@@ -10,6 +10,7 @@ public import WeilConjectures.ConstructibleSheaf.Defs
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
 public import WeilConjectures.CategoryTheory.GrothendieckAbelian.Monoidal.TensorColimits
 
+import Mathlib.CategoryTheory.Abelian.Opposite
 import Mathlib.CategoryTheory.Monoidal.Closed.Braided
 import Mathlib.LinearAlgebra.Dual.Lemmas
 import WeilConjectures.ConstructibleSheaf.ConstantFiniteMatrixDualKernel

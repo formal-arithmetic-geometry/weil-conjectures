@@ -227,6 +227,17 @@ private theorem complexColimits
 
 attribute [local instance 2000] complexColimits
 
+private theorem compComplexColimit
+    (Λ : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})
+    [MonObj Λ] [IsCommMonObj Λ] (X : Scheme.{u})
+    {I : Type (u + 1)} [SmallCategory I] {C : Type*} [Category C] (D : I ⥤ C)
+    (G : C ⥤ CochainComplex
+      (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1}) (condensedRingObj Λ X)) ℤ) :
+    HasColimit (D ⋙ G) :=
+  (complexColimits Λ X I).has_colimit _
+
+attribute [local instance 2000] compComplexColimit
+
 -- Keep the categorical comparison independent of the concrete module instances.
 private theorem qcqsCostalkContinuityOfRecollement
     {A B C : Type*} [Category.{u + 1} A] [Category.{u + 1} B] [Category.{u + 1} C]

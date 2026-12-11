@@ -10,6 +10,9 @@ public import Mathlib.Algebra.Category.Grp.Limits
 public import Mathlib.Algebra.Category.Grp.Preadditive
 public import Mathlib.Algebra.Homology.ShortComplex.PreservesHomology
 import Mathlib.Algebra.Category.Grp.AB
+import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
+import Mathlib.Algebra.Category.Grp.FilteredColimits
+import Mathlib.CategoryTheory.Abelian.FunctorCategory
 /-!
 # Homology preservation by formal coproduct evaluation
 -/

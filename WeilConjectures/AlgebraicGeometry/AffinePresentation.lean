@@ -373,9 +373,9 @@ lemma _root_.FiniteField.mem_range_algebraMap_of_pow_card_eq {k₀ k : Type*} [F
     x ∈ (algebraMap k₀ k).range := by
   classical
   let P : Polynomial k := Polynomial.X ^ Fintype.card k₀ - Polynomial.X
-  have hP : P ≠ 0 := FiniteField.X_pow_card_sub_X_ne_zero k Fintype.one_lt_card
+  have hP : P ≠ 0 := Polynomial.X_pow_sub_X_ne_zero Fintype.one_lt_card
   have hdeg : P.natDegree = Fintype.card k₀ :=
-    FiniteField.X_pow_card_sub_X_natDegree_eq k Fintype.one_lt_card
+    Polynomial.natDegree_X_pow_sub_X Fintype.one_lt_card
   have hsub : Finset.univ.image (algebraMap k₀ k) ⊆ P.roots.toFinset := by
     intro y hy
     obtain ⟨c, -, rfl⟩ := Finset.mem_image.mp hy

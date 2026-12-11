@@ -280,7 +280,7 @@ theorem jacobiZariski_homology_sequence
       change (Extension.Cotangent.map f).liftBaseChange C x = y.val
       rw [liftBaseChange_eq_on_cotangent_kernel f ((Generators.defaultHom F E).toExtensionHom.comp
         (Q.toComp P).toExtensionHom) ⟨x, hk⟩]
-      rw [Extension.Cotangent.map_comp, ← LinearMap.liftBaseChange_comp,
+      rw [Extension.Cotangent.map_comp, ← LinearMap.comp_liftBaseChange,
         LinearMap.comp_apply, hx]
       exact congrArg Subtype.val (e.symm_apply_apply y)
     · rintro ⟨x, rfl⟩
@@ -292,7 +292,7 @@ theorem jacobiZariski_homology_sequence
           ((Extension.Cotangent.map f).liftBaseChange C x.val) = i x.val := by
         change (Extension.Cotangent.map (Generators.defaultHom E F).toExtensionHom ∘ₗ
           (Extension.Cotangent.map f).liftBaseChange C) x.val = _
-        rw [LinearMap.liftBaseChange_comp, ← Extension.Cotangent.map_comp]
+        rw [LinearMap.comp_liftBaseChange, ← Extension.Cotangent.map_comp]
         exact liftBaseChange_eq_on_cotangent_kernel _ (Q.toComp P).toExtensionHom x
       rw [H]
       exact (Generators.Cotangent.exact Q P).apply_apply_eq_zero x.val

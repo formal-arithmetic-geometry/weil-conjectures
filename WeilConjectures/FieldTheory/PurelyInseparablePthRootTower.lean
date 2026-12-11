@@ -23,7 +23,7 @@ successive `p`-th roots, each step having degree `p`.
 The tower is built by strong induction on the degree: choose an element outside the base,
 take the last power of it not in the base (a `p`-th root of a base element), adjoin it, and
 recurse. Each step has minimal polynomial `X^p - t`, irreducible by
-`X_pow_sub_C_irreducible_of_prime`. For a nontrivial extension, the last step also yields a
+`irreducible_X_pow_sub_C_of_prime`. For a nontrivial extension, the last step also yields a
 presentation `E ≃ M[X]/(X^p - b)` over the penultimate field `M`.
 
 ## References
@@ -73,7 +73,7 @@ private theorem first_root
   obtain ⟨b, hb⟩ := hap
   change algebraMap F E b = a ^ p at hb
   have hirr : Irreducible (Polynomial.X ^ p - Polynomial.C b) := by
-    apply X_pow_sub_C_irreducible_of_prime (Fact.out : Nat.Prime p)
+    apply irreducible_X_pow_sub_C_of_prime (Fact.out : Nat.Prime p)
     intro c hc
     have he : (algebraMap F E c) ^ p = a ^ p := by
       rw [← map_pow, hc, hb]
@@ -118,7 +118,7 @@ private theorem tower_aux
   have : CharP E p := (Algebra.charP_iff F E p).mp inferInstance
   generalize hd : Module.finrank K E = d
   induction d using Nat.strong_induction_on generalizing K with
-  | h d ih =>
+  | ind d ih =>
     have : CharP K p := (Algebra.charP_iff K E p).mpr inferInstance
     by_cases htriv : (⊥ : IntermediateField K E) = ⊤
     · refine ⟨0, fun _ => 0, ?_, ?_⟩
@@ -211,7 +211,7 @@ private theorem exists_pth_root_generators
     have hmin : minpoly M (α i) = Polynomial.X ^ p - Polynomial.C b := by
       symm
       apply minpoly.eq_of_irreducible_of_monic
-      · apply X_pow_sub_C_irreducible_of_prime (Fact.out : Nat.Prime p)
+      · apply irreducible_X_pow_sub_C_of_prime (Fact.out : Nat.Prime p)
         intro c hc
         apply hnots i hi
         refine ⟨c, c.property, ?_⟩
@@ -319,7 +319,7 @@ theorem exists_pth_root_tower
   have hmin : minpoly M β = Polynomial.X ^ p - Polynomial.C b := by
     symm
     apply minpoly.eq_of_irreducible_of_monic
-    · apply X_pow_sub_C_irreducible_of_prime (Fact.out : Nat.Prime p)
+    · apply irreducible_X_pow_sub_C_of_prime (Fact.out : Nat.Prime p)
       intro c hc
       apply hbnot
       refine ⟨c, c.property, ?_⟩

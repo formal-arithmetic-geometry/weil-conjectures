@@ -65,7 +65,7 @@ theorem isZero_H'_of_siteCech_vanishing
   have hshift := siteCech_vanishing_dimension_shift J B Cov S F hcover hB hcofinal hcech
   have hUshift := hshift U hU
   induction p using Nat.strong_induction_on with
-  | h p ih =>
+  | ind p ih =>
       by_cases h₁ : p = 1
       · simpa [h₁] using hUshift.1
       · have hlt : 1 < p := by omega

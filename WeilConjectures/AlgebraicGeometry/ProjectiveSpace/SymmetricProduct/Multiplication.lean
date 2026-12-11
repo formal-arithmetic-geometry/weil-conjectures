@@ -152,7 +152,7 @@ lemma exists_mulCoeff_eq {K : Type*} [Field K] [IsAlgClosed K] (V : K[X]) (hV : 
     exact hV (by simpa using hVQ)
   obtain ⟨j, hj⟩ : ∃ j : ULift.{u} (Fin (k + 1)), Q.coeff j.down ≠ 0 := by
     by_contra! h
-    refine hQ0 (Polynomial.ext fun d ↦ ?_)
+    refine hQ0 (AddMonoidAlgebra.ext <| Finsupp.ext fun d ↦ ?_)
     by_cases hd : d < k + 1
     · simpa using h ⟨⟨d, hd⟩⟩
     · rw [coeff_eq_zero_of_natDegree_lt (by omega), coeff_zero]

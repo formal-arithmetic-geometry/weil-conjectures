@@ -88,7 +88,7 @@ theorem not_forall_isUnit_aeval [Nontrivial R] (y : R) :
     have : d = e (C X - X) := by simp [e, d, polyEquivTensor_apply]
     rw [this, ne_eq, map_eq_zero_iff _ e.injective]
     intro h
-    have := congrArg (coeff · 1) h
+    have := congrArg (·.coeff 1) h
     simp at this
   let := χ.toRingHom.toAlgebra
   have : Module.Flat (K[X] ⊗[K] K[X]) R := hχ

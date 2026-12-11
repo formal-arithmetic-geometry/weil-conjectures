@@ -75,13 +75,14 @@ theorem exact_sum_of_extraCodegeneracy {n : ℕ} (δ₁ : Fin (n + 2) → V →�
   rw [exact_iff]
   refine le_antisymm (fun y hy ↦ ⟨s₁ y, ?_⟩) (range_le_ker_iff.mpr hcomp)
   have key := congrArg s₂ (mem_ker.mp hy)
-  rw [sum_apply, map_sum, Fin.sum_univ_succ, map_zero] at key
+  rw [LinearMap.sum_apply, map_sum, Fin.sum_univ_succ, map_zero] at key
   have h (i : Fin (n + 2)) : s₂ (((-1 : ℤ) ^ ((i.succ : Fin (n + 3)) : ℕ) • δ₂ i.succ) y) =
       -((-1 : ℤ) ^ (i : ℕ) • δ₁ i) (s₁ y) := by
-    rw [smul_apply, map_zsmul, hs, Fin.val_succ, pow_succ, mul_neg_one, neg_smul, smul_apply]
-  rw [Finset.sum_congr rfl fun i _ ↦ h i, Finset.sum_neg_distrib, smul_apply, map_zsmul,
+    rw [LinearMap.smul_apply, map_zsmul, hs, Fin.val_succ, pow_succ, mul_neg_one, neg_smul,
+      LinearMap.smul_apply]
+  rw [Finset.sum_congr rfl fun i _ ↦ h i, Finset.sum_neg_distrib, LinearMap.smul_apply, map_zsmul,
     Fin.val_zero, pow_zero, one_smul, h₀, add_neg_eq_zero] at key
-  rw [sum_apply, ← key]
+  rw [LinearMap.sum_apply, ← key]
 
 /-- Let `ε : V → W` be a map and `δ₀ - δ₁ : W → U` a difference of maps with
 `(δ₀ - δ₁) ∘ ε = 0`. If there are maps `s₀ : U → W`, `s' : W → V` with `s₀ ∘ δ₀ = id` and
@@ -95,7 +96,8 @@ theorem exact_sum_of_extraCodegeneracy_zero (ε : V →ₗ[R] W) (δ : Fin 2 →
   refine le_antisymm (fun y hy ↦ ⟨s' y, ?_⟩) (range_le_ker_iff.mpr hcomp)
   have key := congrArg s₀ (mem_ker.mp hy)
   rw [Fin.sum_univ_two, Fin.val_zero, Fin.val_one, pow_zero, pow_one, one_smul, neg_one_zsmul,
-    add_apply, neg_apply, map_add, map_neg, h₀, h₁, map_zero, add_neg_eq_zero] at key
+    LinearMap.add_apply, LinearMap.neg_apply, map_add, map_neg, h₀, h₁, map_zero,
+    add_neg_eq_zero] at key
   exact key.symm
 
 section BaseChange

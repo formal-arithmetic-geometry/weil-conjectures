@@ -87,7 +87,7 @@ theorem square_zero_glued_scalar_exists_unique (X : Scheme.{u})
       (i.val.app (op (V a)) (I.val.map (homOfLE (hV a)).op x))
   have ht : TopCat.Presheaf.IsCompatible B.right.obj V t := by
     intro a c
-    dsimp [t]
+    dsimp only [t, id]
     rw [map_mul, map_mul, inat, inat]
     simp only [← ConcreteCategory.comp_apply, ← Functor.map_comp]
     apply independent
@@ -105,7 +105,7 @@ theorem square_zero_glued_scalar_exists_unique (X : Scheme.{u})
       (fun a ↦ homOfLE (hV a)) (by rw [hcover])
     intro a
     rw [← pn, hz]
-    dsimp [t]
+    dsimp only [t, id]
     rw [map_mul, iz, mul_zero, map_zero]
   let E := SheafOfModules.evaluation (moduleRings X.toRingedSpace) (op U)
   have : E.Additive := by
@@ -141,7 +141,7 @@ theorem square_zero_glued_scalar_exists_unique (X : Scheme.{u})
         (homOfLE (inf_le_right : T a ≤ V a)).op =
         j.op ≫ (homOfLE (inf_le_left : T a ≤ W)).op from Subsingleton.elim _ _] at hz'
     rw [hz']
-    dsimp [t]
+    dsimp only [t, id]
     rw [map_mul, inat]
     simp only [← ConcreteCategory.comp_apply, ← Functor.map_comp]
     apply independent

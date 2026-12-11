@@ -47,7 +47,7 @@ theorem exists_stalk_minimal_complex {Y : Scheme.{u}} (y : Y)
   choose n hn using hfree
   generalize hN : (∑ k ∈ Finset.range (d + 1), n (k : ℤ)) = N
   induction N using Nat.strong_induction_on generalizing P n with
-  | h N ih =>
+  | ind N ih =>
     by_cases hz : ∀ a b : ℤ,
         (((Modules.pullback (Spec.map (Y.residue y))).mapHomologicalComplex _).obj
           P).d a b = 0

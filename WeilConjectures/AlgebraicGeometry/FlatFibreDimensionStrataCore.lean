@@ -71,7 +71,7 @@ theorem exists_fibre_dimension_opens_of_flat_restrict
         x ht hdim
     refine ⟨n, ?_⟩
     rw [hx]
-    exact W.isOpen.subset_interior_iff.mpr hW hzW
+    exact W.isOpen.subset_interior_iff.mpr (fun y hy ↦ hW y hy) hzW
   · intro n x hx
     exact (interior_subset hx).2
 

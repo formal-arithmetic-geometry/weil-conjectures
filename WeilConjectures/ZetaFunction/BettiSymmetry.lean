@@ -48,7 +48,7 @@ theorem abs_eq_of_isRoot (hrh : WeilRiemannHypothesis q d P) (h0 : ∀ i, (P i).
     {i : Fin (2 * d + 1)} {x : ℚ} (h : ((P i).map (Int.castRingHom ℚ)).IsRoot x) :
     |(x : ℝ)| = (q : ℝ) ^ (-(i.1 : ℝ) / 2) := by
   have hne : (P i).map (Int.castRingHom ℂ) ≠ 0 := fun h' ↦ by
-    simpa [h0 i] using congr(Polynomial.coeff $h' 0)
+    simpa [h0 i] using congr(($h').coeff 0)
   have hz : (x : ℂ) ∈ ((P i).map (Int.castRingHom ℂ)).roots := by
     rw [Polynomial.mem_roots hne]
     have := h.map (f := Rat.castHom ℂ)
@@ -63,7 +63,7 @@ theorem norm_eq_of_mem_roots_reverse (hrh : WeilRiemannHypothesis q d P)
     (hy : y ∈ ((P i).reverse.map (Int.castRingHom ℂ)).roots) :
     ‖y‖ = (q : ℝ) ^ ((i.1 : ℝ) / 2) := by
   have hne : (P i).map (Int.castRingHom ℂ) ≠ 0 := fun h' ↦ by
-    simpa [h0 i] using congr(Polynomial.coeff $h' 0)
+    simpa [h0 i] using congr(($h').coeff 0)
   rw [← Polynomial.reverse_map (RingHom.injective_int _), Polynomial.mem_roots_reverse_iff hne]
     at hy
   have := hrh i _ ((Polynomial.mem_roots hne).2 hy.2)
@@ -95,7 +95,7 @@ theorem pole_of_rootMultiplicity_eq_one (hrh : WeilRiemannHypothesis q d P)
       ¬ (∏ i ∈ Finset.univ.filter (fun i : Fin (2 * d + 1) ↦ Odd i.1),
         (P i).map (Int.castRingHom ℚ)).IsRoot x := by
   have hne (i : Fin (2 * d + 1)) : (P i).map (Int.castRingHom ℚ) ≠ 0 := fun h' ↦ by
-    simpa [h0 i] using congr(Polynomial.coeff $h' 0)
+    simpa [h0 i] using congr(($h').coeff 0)
   refine ⟨?_, ?_⟩
   · rw [Polynomial.rootMultiplicity_prod _ _ _ (Finset.prod_ne_zero_iff.2 fun i _ ↦ hne i),
       Finset.sum_eq_single j (fun i _ hij ↦ Polynomial.rootMultiplicity_eq_zero

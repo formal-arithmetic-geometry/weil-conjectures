@@ -55,7 +55,9 @@ theorem qcoh_acyclic_derived_sections_comparison_sections {X Y : Scheme.{u}}
   let := HasDerivedCategory.standard D
   have : EnoughInjectives C :=
     (RingedSpace.moduleSheaves_abelian_enoughInjectives X.toRingedSpace).2
-  have : S.Additive := by dsimp [S]; infer_instance
+  have : (RingedSpace.moduleDirectImage f.toLRSHom.toShHom).Additive :=
+    RingedSpace.moduleDirectImage_additive _
+  have : S.Additive := inferInstanceAs (_ ⋙ _).Additive
   have : PreservesFiniteLimits S := by
     let T := PresheafOfModules.toPresheaf (moduleRings Y.toRingedSpace).obj
     have : PreservesFiniteLimits (S ⋙ T) := by

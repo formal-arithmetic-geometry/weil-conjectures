@@ -52,8 +52,8 @@ private theorem henselian_map_equiv {R S : Type u} [CommRing R] [CommRing S]
       exact ⟨e.symm x, ha, e.apply_symm_apply x⟩
   refine ⟨?_, ?_⟩
   · have h := Ideal.map_mono (f := e.toRingHom) (HenselianRing.jac (R := R) (I := I))
-    rw [Ideal.map_jacobson_of_bijective (f := e.toRingHom) e.bijective,
-      Ideal.map_bot] at h
+    rw [← Ideal.jacobson_bot, Ideal.map_jacobson_of_bijective (f := e.toRingHom) e.bijective,
+      Ideal.map_bot, Ideal.jacobson_bot] at h
     exact h
   · intro f hf a₀ hroot hunit
     let f' := f.map e.symm.toRingHom

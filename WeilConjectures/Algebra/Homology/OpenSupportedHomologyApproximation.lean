@@ -81,8 +81,8 @@ theorem open_supported_homology_approximation (X : RingedSpace.{u})
   have : PreservesFiniteColimits R := hRcolim
   have : PreservesFiniteLimits J := hJlim
   have : PreservesFiniteColimits J := hJcolim
-  have : F.Additive := CategoryTheory.leftExactFunctor_le_additiveFunctor C C F
-    (by rw [leftExactFunctor_iff]; infer_instance)
+  have : F.Additive := CategoryTheory.preservesFiniteLimits_le_additiveFunctor C C F
+    (by rw [ObjectProperty.preservesFiniteLimits_iff]; infer_instance)
   have stalk (M : C) (x : X) :=
     SheafOfModules.open_extension_counit_stalk X (moduleRings X) rfl U J adj M x
   have zero (M : C)

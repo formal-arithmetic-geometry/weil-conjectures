@@ -309,7 +309,7 @@ theorem inertia_apply_eq_of_dvd_ord (hz : z ∉ Set.range j.base)
     rw [div_pow, ← hf, ← zpow_natCast (y ^ b), ← zpow_mul, mul_comm b, mul_div_assoc,
       div_self (zpow_ne_zero _ hy), mul_one]
   have h := c.inertia_apply_eq_of_pow_eq Q hσ hN u hw
-  rw [map_div₀, map_zpow₀, hσy, div_left_inj' (zpow_ne_zero _ hy)] at h
+  rw [map_div₀, map_zpow₀, hσy, div_left_inj₀ (zpow_ne_zero _ hy)] at h
   exact h
 
 end AlgebraicGeometry.WeilGroup.BoundaryChart

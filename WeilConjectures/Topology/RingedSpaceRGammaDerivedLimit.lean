@@ -54,8 +54,14 @@ private theorem openModuleDerivedSections_preservesCountableProducts
     PreservesLimitsOfShape (Discrete ℕ) (openModuleDerivedSections X U) := by
   let F := openModuleSections X U
   have : PreservesLimitsOfShape (Discrete ℕ) F := by
-    dsimp [F, openModuleSections]
-    infer_instance
+    have h1 : PreservesLimitsOfShape (Discrete ℕ) (SheafOfModules.forget (moduleRings X)) :=
+      inferInstance
+    have h2 : PreservesLimitsOfShape (Discrete ℕ)
+        (PresheafOfModules.toPresheaf (moduleRings X).obj) := inferInstance
+    have h3 : PreservesLimitsOfShape (Discrete ℕ)
+        ((evaluation (TopologicalSpace.Opens X)ᵒᵖ AddCommGrpCat.{u}).obj (Opposite.op U)) :=
+      inferInstance
+    exact inferInstanceAs (PreservesLimitsOfShape _ (_ ⋙ _ ⋙ _))
   classical
   let G := F.mapHomologicalComplex (ComplexShape.up ℤ)
   let q := HomotopyCategory.quotient (SheafOfModules.{u} (moduleRings X)) (ComplexShape.up ℤ)

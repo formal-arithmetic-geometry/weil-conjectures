@@ -59,8 +59,8 @@ theorem root_power_map_invariants
     have hre : Nat.card K * K.index = n := K.card_mul_index.trans hcard
     let bn := AdjoinRoot.powerBasis' (Polynomial.monic_X_pow_sub_C h hn.ne')
     let be := AdjoinRoot.powerBasis' (Polynomial.monic_X_pow_sub_C h he.ne')
-    have dn : bn.dim = n := Polynomial.natDegree_X_pow_sub_C
-    have de : be.dim = K.index := Polynomial.natDegree_X_pow_sub_C
+    have dn : bn.dim = n := Polynomial.natDegree_X_pow_sub_C h
+    have de : be.dim = K.index := Polynomial.natDegree_X_pow_sub_C h
     let f : Fin be.dim → Fin bn.dim := fun i ↦
       ⟨Nat.card K * i.val, by
         exact (Nat.mul_lt_mul_of_pos_left (i.isLt.trans_eq de) hr).trans_eq

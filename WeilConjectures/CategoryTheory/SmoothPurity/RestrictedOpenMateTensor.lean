@@ -53,7 +53,7 @@ theorem restricted_left_mate_tensor
   simp only [Category.assoc, Iso.inv_hom_id_app]
   rw [← h]
   simp only [Iso.inv_hom_id_app_assoc, ← U.map_comp_assoc, Iso.inv_hom_id_app]
-  all_goals simp only [Functor.comp_obj, CategoryTheory.Functor.map_id,
+  simp only [Functor.comp_obj, CategoryTheory.Functor.map_id,
     Category.id_comp, Iso.inv_hom_id_app]
 
 end CategoryTheory

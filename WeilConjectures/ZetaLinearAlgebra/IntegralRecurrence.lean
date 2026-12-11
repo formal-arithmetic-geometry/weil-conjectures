@@ -166,7 +166,7 @@ theorem exists_monic_sum_coeff_mul_eq_zero (a : ℕ → ℤ)
     | zero => simp
     | succ i ih =>
       intro x
-      rw [pow_succ, Module.End.mul_apply, ih, Function.iterate_succ_apply, hS,
+      rw [pow_succ, mul_apply_eq_comp, ih, Function.iterate_succ_apply, hS,
         LinearMap.coe_restrict_apply]
   have h0 : (Polynomial.aeval S) C = 0 := LinearMap.aeval_self_charpoly S
   have h1 : ∑ j ∈ range (C.natDegree + 1),

@@ -244,7 +244,7 @@ theorem finiteTypeDirectImage_single_boundedAbove
     ext x
     rw [hO.out]
     change ‖x‖ ≤ 1 ↔ ‖x‖₊ ≤ 1
-    simpa only [NNReal.coe_one, coe_nnnorm] using
+    simpa only [NNReal.coe_one, coe_nnNorm] using
       (NNReal.coe_le_coe : (‖x‖₊ : ℝ) ≤ ((1 : NNReal) : ℝ) ↔ ‖x‖₊ ≤ 1)
   exact integral_subring_single_bound ℓ f E O h F hF
 

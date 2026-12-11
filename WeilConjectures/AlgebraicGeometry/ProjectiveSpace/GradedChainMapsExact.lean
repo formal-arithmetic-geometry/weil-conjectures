@@ -74,8 +74,8 @@ private theorem basis_chain_exact
       change q.val.app (op W) (i.val.app (op W) s) = 0
       apply hsep N W
       intro U hUB hUW
-      rw [← hnat, ← hnat]
-      simpa using (hex U hUB).apply_apply_eq_zero (K.val.map (homOfLE hUW).op s)
+      rw [← hnat, ← hnat, map_zero]
+      exact (hex U hUB).apply_apply_eq_zero (K.val.map (homOfLE hUW).op s)
     refine ⟨h, ?_⟩
     apply ((RingedSpace.module_exactness_local_lifting X.toRingedSpace).2.2 K L N i q h).mpr
     intro W s hs

@@ -789,6 +789,7 @@ private theorem completedModuleDirectImage_comp_eqToHom_apply {S T : Scheme.{u}}
   subst e
   rw [eqToHom_refl, Category.comp_id, pullbackCongr_refl_hom_app]
   simp
+  rfl
 
 /-- Sections of the direct-image composition comparison are restriction along the
 fiber-product pasting isomorphism. -/

@@ -82,6 +82,75 @@ def affineTildeTensorOrdinaryTargetMap
         ((HomotopyCategory.quotient _ (.up ℤ)).obj
           (((affinePushforwardTilde D).mapHomologicalComplex (.up ℤ)).obj Cg)))
 
+/-- The source side of `affineTildeTensorOrdinaryExchange`, without the `cast`. -/
+private theorem affineTildeTensorOrdinaryExchange_source
+    (R A B D : Type u) [CommRing R] [CommRing A] [CommRing B] [CommRing D]
+    [Algebra R A] [Algebra R B]
+    (M : CochainComplex (ModuleCat.{u} A) ℤ)
+    (φ : A →+* D) (ψ : B →+* D)
+    (hw : Spec.map (CommRingCat.ofHom φ) ≫
+        Spec.map (CommRingCat.ofHom (algebraMap R A)) =
+      Spec.map (CommRingCat.ofHom ψ) ≫
+        Spec.map (CommRingCat.ofHom (algebraMap R B))) :
+    let f := Spec.map (CommRingCat.ofHom (algebraMap R A))
+    let g := Spec.map (CommRingCat.ofHom (algebraMap R B))
+    let p := Spec.map (CommRingCat.ofHom φ)
+    let f' := Spec.map (CommRingCat.ofHom ψ)
+    let H := (HomotopyCategory.quotient _ (.up ℤ)).obj
+      (((affinePushforwardTilde A).mapHomologicalComplex (.up ℤ)).obj M)
+    DerivedCategory.Q.map (affineTildeTensorOrdinarySourceIso R A B M).hom ≫
+        cast (by rfl) ((DerivedCategory.Qh.{w}
+          (C := SheafOfModules.{u} (moduleRings (Spec (.of B)).toRingedSpace))).map
+          ((moduleHomotopyBaseChange f f' g p hw).app H)) ≫
+        (RingedSpace.moduleDirectImage f'.toLRSHom.toShHom).rightDerivedFunctorUnit.app
+          (((Scheme.Modules.tensorPullback p).mapHomotopyCategory (.up ℤ)).obj H) =
+      DerivedCategory.Q.map (affineTildeTensorOrdinarySourceIso R A B M).hom ≫
+        DerivedCategory.Qh.map ((moduleHomotopyBaseChange f f' g p hw).app H) ≫
+        (RingedSpace.moduleDirectImage f'.toLRSHom.toShHom).rightDerivedFunctorUnit.app
+          (((Scheme.Modules.tensorPullback p).mapHomotopyCategory (.up ℤ)).obj H) :=
+  rfl
+
+/-- The target side of `affineTildeTensorOrdinaryExchange`, with the counit of the
+representative isomorphism computed. -/
+private theorem affineTildeTensorOrdinaryExchange_target
+    (R A B D : Type u) [CommRing R] [CommRing A] [CommRing B] [CommRing D]
+    [Algebra R A] [Algebra R B]
+    (M : CochainComplex (ModuleCat.{u} A) ℤ)
+    (φ : A →+* D) (ψ : B →+* D)
+    (k : (((ModuleCat.extendScalars (algebraMap R B)).mapHomologicalComplex (.up ℤ)).obj
+        (((ModuleCat.restrictScalars (algebraMap R A)).mapHomologicalComplex
+          (.up ℤ)).obj M)) ⟶
+      ((ModuleCat.restrictScalars ψ).mapHomologicalComplex (.up ℤ)).obj
+        (((ModuleCat.extendScalars φ).mapHomologicalComplex (.up ℤ)).obj M))
+    (hc : IsIso ((SingleComplexBaseChange.counit (Spec.map (CommRingCat.ofHom φ))).app
+      ((HomotopyCategory.quotient _ (.up ℤ)).obj
+        (((affinePushforwardTilde A).mapHomologicalComplex (.up ℤ)).obj M)))) :
+    let p := Spec.map (CommRingCat.ofHom φ)
+    let f' := Spec.map (CommRingCat.ofHom ψ)
+    let H := (HomotopyCategory.quotient _ (.up ℤ)).obj
+      (((affinePushforwardTilde A).mapHomologicalComplex (.up ℤ)).obj M)
+    let C := ((ModuleCat.extendScalars φ).mapHomologicalComplex (.up ℤ)).obj M
+    let a := affineTildePushforwardComplexMap D B ψ C
+    let t := affineBaseChangeTildeRepresentativeIso A D φ
+      (DerivedCategory.Q.obj
+        (((affinePushforwardTilde A).mapHomologicalComplex (.up ℤ)).obj M)) M (Iso.refl _) hc
+    (DerivedCategory.Q.map
+          (((affinePushforwardTilde B).mapHomologicalComplex (.up ℤ)).map k) ≫
+        DerivedCategory.Q.map a ≫
+        (RingedSpace.moduleDirectImage f'.toLRSHom.toShHom).rightDerivedFunctorUnit.app
+          ((HomotopyCategory.quotient _ (.up ℤ)).obj
+            (((affinePushforwardTilde D).mapHomologicalComplex (.up ℤ)).obj C))) ≫
+        (schemeDerivedDirectImage f').map
+          (DerivedCategory.Q.map (affineBaseChangeTildeComplexIso A D φ M).inv) =
+      affineTildeTensorOrdinaryTargetMap R A B D M φ ψ k ≫
+        (schemeDerivedDirectImage f').map t.hom ≫
+        (schemeDerivedDirectImage f').map
+          (cast (by rfl) ((SingleComplexBaseChange.counit p).app H)) := by
+  dsimp only
+  rw [← (schemeDerivedDirectImage (Spec.map (CommRingCat.ofHom ψ))).map_comp,
+    affineBaseChangeTildeRepresentativeIso_counit A D φ M hc]
+  rfl
+
 /-- Ordinary exchange, in unit-normalized affine tensor coordinates, followed by
 its right-derived unit. This is independent of any derived tensor model or counit. -/
 theorem affineTildeTensorOrdinaryExchange
@@ -122,12 +191,9 @@ theorem affineTildeTensorOrdinaryExchange
         (schemeDerivedDirectImage f').map t.hom ≫
         (schemeDerivedDirectImage f').map
           (cast (by rfl) ((SingleComplexBaseChange.counit p).app H)) := by
-  dsimp only
-  have h := affineTildeTensorOrdinaryExchange_preNormalization R A B D M φ ψ hw k hk
-  dsimp only at h
-  rw [← (schemeDerivedDirectImage (Spec.map (CommRingCat.ofHom ψ))).map_comp,
-    affineBaseChangeTildeRepresentativeIso_counit A D φ M hc]
-  simpa only [affineTildeTensorOrdinaryTargetMap, cast_eq, Category.assoc] using h
+  exact (affineTildeTensorOrdinaryExchange_source R A B D M φ ψ hw).trans
+    ((affineTildeTensorOrdinaryExchange_preNormalization R A B D M φ ψ hw k hk).trans
+      (affineTildeTensorOrdinaryExchange_target R A B D M φ ψ k hc))
 
 
 end AlgebraicGeometry

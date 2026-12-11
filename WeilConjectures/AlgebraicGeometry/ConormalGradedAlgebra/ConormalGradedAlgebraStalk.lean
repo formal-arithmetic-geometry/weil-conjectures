@@ -237,7 +237,7 @@ theorem affineData_stalk_chart (A : AffineData i) : ∀ z : Z,
         let dd : ↥(K ^ (m + n)) :=
           ⟨g ((powerInclusion i (m + n)).val.app (op U.1) c), hd⟩
         let ab : ↥(K ^ (m + n)) :=
-          ⟨aa.val * bb.val, by simpa [pow_add] using Ideal.mul_mem_mul ha hb⟩
+          ⟨aa.val * bb.val, by rw [pow_add]; exact Ideal.mul_mem_mul ha hb⟩
         have hdc : dd = ab := by
           apply Subtype.ext
           change g ((powerInclusion i (m + n)).val.app (op U.1) c) =

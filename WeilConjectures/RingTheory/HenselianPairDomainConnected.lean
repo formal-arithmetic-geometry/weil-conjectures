@@ -39,8 +39,9 @@ theorem connectedSpace_zeroLocus_of_henselian_domain {B : Type u} [CommRing B]
     ConnectedSpace (zeroLocus (J : Set B)) := by
   have hJ : J ≠ ⊤ := by
     intro h
-    have hj : Ideal.jacobson (⊥ : Ideal B) = ⊤ :=
-      top_le_iff.mp (h ▸ HenselianRing.jac (R := B) (I := J))
+    have hj : Ideal.jacobson (⊥ : Ideal B) = ⊤ := by
+      rw [Ideal.jacobson_bot]
+      exact top_le_iff.mp (h ▸ HenselianRing.jac (R := B) (I := J))
     exact bot_ne_top (Ideal.jacobson_eq_top_iff.mp hj)
   have : Nontrivial (B ⧸ J) := Ideal.Quotient.nontrivial_iff.mpr hJ
   have : ConnectedSpace (PrimeSpectrum (B ⧸ J)) := by

@@ -171,12 +171,12 @@ theorem HasEigenvector.of_units_inv {F : (End k V)ˣ} {μ : k} {v : V}
   have hμ : μ ≠ 0 := by
     rintro rfl
     apply h.2
-    rw [← Module.End.one_apply (R := k) v, ← F.mul_inv, Module.End.mul_apply, h.apply_eq_smul,
+    rw [← one_apply_eq_self (F := End k V) v, ← F.mul_inv, mul_apply_eq_comp, h.apply_eq_smul,
       zero_smul,
       map_zero]
   refine ⟨mem_eigenspace_iff.2 ?_, h.2⟩
-  conv_lhs => rw [← inv_smul_smul₀ hμ v, ← h.apply_eq_smul, map_smul, ← Module.End.mul_apply,
-    F.mul_inv, Module.End.one_apply]
+  conv_lhs => rw [← inv_smul_smul₀ hμ v, ← h.apply_eq_smul, map_smul, ← mul_apply_eq_comp,
+    F.mul_inv, one_apply_eq_self]
 
 /-- The eigenvalues of `F⁻¹` are the inverses of those of `F`. -/
 theorem hasEigenvalue_units_inv {F : (End k V)ˣ} {μ : k}
@@ -214,7 +214,7 @@ theorem norm_eq_one_of_hasEigenvalue {F : (End k V)ˣ}
   rwa [norm_inv, inv_le_one₀ (norm_pos_iff.2 ?_)] at this
   rintro rfl
   apply hv.2
-  rw [← Module.End.one_apply (R := k) v, ← F.inv_mul, Module.End.mul_apply, hv.apply_eq_smul,
+  rw [← one_apply_eq_self (F := End k V) v, ← F.inv_mul, mul_apply_eq_comp, hv.apply_eq_smul,
     zero_smul,
     map_zero]
 
@@ -294,11 +294,11 @@ theorem mkQ_zpow_apply (F : L ≃ₗ[R] L) {N : Submodule R L} (hN : N.map (F : 
   induction n using Int.induction_on generalizing x with
   | zero => simp
   | succ n ih =>
-    rw [zpow_add_one, zpow_add_one, LinearEquiv.mul_apply, ih, LinearEquiv.mul_apply]
+    rw [zpow_add_one, zpow_add_one, mul_apply_eq_comp, ih, mul_apply_eq_comp]
     rfl
   | pred n ih =>
-    rw [sub_eq_add_neg, zpow_add, zpow_add, zpow_neg_one, zpow_neg_one, LinearEquiv.mul_apply,
-      ih, LinearEquiv.mul_apply]
+    rw [sub_eq_add_neg, zpow_add, zpow_add, zpow_neg_one, zpow_neg_one, mul_apply_eq_comp,
+      ih, mul_apply_eq_comp]
     congr 1
 
 /-- **Pigeonhole for automorphisms modulo a finite-index submodule.** If an automorphism `F` of
@@ -315,7 +315,7 @@ theorem exists_pow_sub_mem_of_finite_quotient (F : L ≃ₗ[R] L) {N : Submodule
   refine ⟨orderOf e, (isOfFinOrder_of_finite e).orderOf_pos, ?_⟩
   rintro _ ⟨j, rfl⟩ x
   rw [← Submodule.Quotient.eq, ← Submodule.mkQ_apply, ← Submodule.mkQ_apply, mkQ_zpow_apply F hN,
-    zpow_mul, zpow_natCast, pow_orderOf_eq_one, one_zpow, LinearEquiv.coe_one, id]
+    zpow_mul, zpow_natCast, pow_orderOf_eq_one, one_zpow, FunLike.coe_one_eq_id, id]
 
 /-- **Continuity of `n ↦ Fⁿ` for the profinite topology.** Under the hypotheses of
 `exists_pow_sub_mem_of_finite_quotient`, there is `m > 0` such that `Fⁿ ≡ Fⁿ'` modulo `N`
@@ -326,7 +326,7 @@ theorem exists_zpow_sub_zpow_mem_of_finite_quotient (F : L ≃ₗ[R] L) {N : Sub
   obtain ⟨m, hm, h⟩ := F.exists_pow_sub_mem_of_finite_quotient hN
   refine ⟨m, hm, fun n n' hnn' x ↦ ?_⟩
   have := h (n - n') (Int.ModEq.dvd hnn'.symm) ((F ^ n') x)
-  rwa [← LinearEquiv.mul_apply, ← zpow_add, sub_add_cancel] at this
+  rwa [← mul_apply_eq_comp, ← zpow_add, sub_add_cancel] at this
 
 end LinearEquiv
 
@@ -598,7 +598,7 @@ theorem zhatSMul_one (F : L ≃ₗ[R] L) (x : L) : F.zhatSMul I 1 x = x :=
 theorem zhatSMul_mul (F : L ≃ₗ[R] L) (a b : Zhat) (x : L) :
     F.zhatSMul I (a * b) x = F.zhatSMul I a (F.zhatSMul I b x) := by
   refine (F.zhatSMul_eq_iff.2 fun k ↦ ?_).symm
-  rw [mkQ_zhatSMul, mkQ_zhatSMul, map_mul, LinearEquiv.mul_apply]
+  rw [mkQ_zhatSMul, mkQ_zhatSMul, map_mul, mul_apply_eq_comp]
 
 /-- The action of each `a ∈ ℤ̂` is additive. -/
 theorem zhatSMul_add (F : L ≃ₗ[R] L) (a : Zhat) (x y : L) :

@@ -270,7 +270,7 @@ lemma PreZeroHypercover.IsRelativelyPresentable.toPreOneHypercover {X : D} (E : 
 end
 
 def Precoverage.relativelyPresentable : Precoverage D where
-  coverings _ R := PreZeroHypercover.IsRelativelyPresentable.{w} F J R.preZeroHypercover
+  coverings _ := {R | PreZeroHypercover.IsRelativelyPresentable.{w} F J R.preZeroHypercover}
 
 lemma Presieve.finite_uncurry_iff {X : C} (R : Presieve X) :
     R.uncurry.Finite ↔ R.preZeroHypercover.Finite :=

@@ -85,8 +85,8 @@ theorem exists_bounded_local_kernel_generators
       simpa only [add_sub_cancel_left] using I.sub_mem hx (hJI hy)
     exact Submodule.mem_sup.mpr ⟨y, hy, z, ⟨hzI, hz⟩, rfl⟩
   apply le_antisymm hJI
-  apply Submodule.le_of_le_smul_of_le_jacobson_bot (hfg.map (algebraMap _ A))
-  · exact hm.trans (IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top).ge
+  apply Submodule.le_of_le_smul_of_le_jacobson (hfg.map (algebraMap _ A))
+  · exact hm.trans (IsLocalRing.ringJacobson_eq_maximalIdeal A).ge
   · exact hsmall
 
 end Algebra

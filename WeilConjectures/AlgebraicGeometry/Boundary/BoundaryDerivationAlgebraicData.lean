@@ -108,7 +108,7 @@ theorem boundary_derivation_algebraic_data (X : Scheme.{u})
         apply ModuleCat.hom_ext
         ext x
         change σ U.unop (C.right.obj.map (homOfLE le_top).op 1) x = x
-        simp
+        rw [map_one, map_one]; rfl
       map_mul' := by
         intro f g
         apply End.ext
@@ -120,7 +120,7 @@ theorem boundary_derivation_algebraic_data (X : Scheme.{u})
         change σ U.unop (C.right.obj.map (homOfLE le_top).op (f * g)) x =
           σ U.unop (C.right.obj.map (homOfLE le_top).op f)
             (σ U.unop (C.right.obj.map (homOfLE le_top).op g) x)
-        simp
+        rw [map_mul, map_mul]; rfl
       map_zero' := by
         apply End.ext
         apply SheafOfModules.hom_ext
@@ -129,7 +129,7 @@ theorem boundary_derivation_algebraic_data (X : Scheme.{u})
         apply ModuleCat.hom_ext
         ext x
         change σ U.unop (C.right.obj.map (homOfLE le_top).op 0) x = 0
-        simp
+        rw [map_zero, map_zero]; rfl
       map_add' := by
         intro f g
         apply End.ext
@@ -141,7 +141,7 @@ theorem boundary_derivation_algebraic_data (X : Scheme.{u})
         change σ U.unop (C.right.obj.map (homOfLE le_top).op (f + g)) x =
           σ U.unop (C.right.obj.map (homOfLE le_top).op f) x +
             σ U.unop (C.right.obj.map (homOfLE le_top).op g) x
-        simp }
+        rw [map_add, map_add]; rfl }
   let : (RingedSpace.moduleCohomology X.toRingedSpace 1).Additive := by
     unfold RingedSpace.moduleCohomology
     infer_instance

@@ -8,6 +8,7 @@ module
 public import WeilConjectures.AlgebraicGeometry.Cohomology.LongExact
 public import WeilConjectures.AlgebraicGeometry.Cohomology.PushforwardZero
 public import WeilConjectures.Mathlib.Algebra.Homology.HomologySequence
+public import Mathlib.CategoryTheory.Abelian.Exact
 
 /-!
 # Cohomology computed by acyclic resolutions

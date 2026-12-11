@@ -181,6 +181,12 @@ noncomputable instance monoidal_upperStar_mapHomologicalComplex :
     ((g)^*⟦Λ⟧.mapHomologicalComplex (.up ℤ)).Monoidal :=
   Functor.mapCochainComplexMonoidal _
 
+/-- The lax monoidal structure of the pullback of module objects on cochain complexes, cached to
+avoid repeated instance search. -/
+noncomputable instance laxMonoidal_upperStar_mapHomologicalComplex :
+    ((g)^*⟦Λ⟧.mapHomologicalComplex (.up ℤ)).LaxMonoidal :=
+  (monoidal_upperStar_mapHomologicalComplex Λ g).toLaxMonoidal
+
 open HomotopyCategory DerivedCategory in
 private lemma weaklyEtaleProjection_unit
     (T : HomotopyCategory (Mod (Sheaf (Scheme.ProEt.topology W) Ab.{u + 1})

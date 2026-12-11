@@ -221,7 +221,7 @@ noncomputable def constActRingHom : ULift.{u + 1} (PadicAlgCl l) →+* End N.X w
     (congrArg (abSectionAct N · x) (congrArg ULift.up (map_zero _))).trans
       (zero_abSectionAct N x))))
   map_add' _ _ := End.ext (Sheaf.hom_ext (NatTrans.ext (funext fun _ ↦ AddCommGrpCat.ext fun x ↦
-    (congrArg (abSectionAct N · x) (congrArg ULift.up (map_add _ _ _))).trans
+    (congrArg (abSectionAct N · x) (congrArg ULift.up ((algebraMap _ _).map_add _ _))).trans
       (add_abSectionAct N _ _ x))))
 
 /-- Morphisms of module objects over `forgetAb ℚ̄_ℓ,X` commute with the action of the constant

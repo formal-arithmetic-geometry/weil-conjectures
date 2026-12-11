@@ -7,6 +7,8 @@ Authors: Bin Wu
 module
 
 public import Mathlib.Topology.Sheaves.Abelian
+import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Zero
+import Mathlib.Topology.Sheaves.Functors
 import WeilConjectures.Topology.AbelianSheafShortExactStalkwise
 import WeilConjectures.Topology.ClosedPushforwardAbelianStalks
 
@@ -28,6 +30,14 @@ open CategoryTheory TopologicalSpace
 
 namespace TopCat.Sheaf
 
+/-- Shortcut instance: instance search no longer finds `IsRightAdjoint (pushforward A f)` when
+the source is `TopCat.of Z` for a set `Z`, since the discrimination-tree key unfolds the carrier
+to `↥Z`. -/
+local instance (X : TopCat.{u}) (Z : Set X) (f : TopCat.of Z ⟶ X) :
+    (pushforward AddCommGrpCat.{u} f).PreservesZeroMorphisms :=
+  have := instIsRightAdjointPushforward (A := AddCommGrpCat.{u}) f
+  inferInstance
+
 /-- Pushforward along the inclusion of a closed subset preserves short exact sequences
 of abelian sheaves. The existing `pushforward` evaluates on an open `U` by evaluating
 on its inverse image in `Z`, namely `U ∩ Z` with the subspace topology. -/
@@ -47,6 +57,10 @@ theorem shortExact_map_pushforward_closedSubset
       Presheaf.stalkFunctor (X := X) AddCommGrpCat.{u} x
     let Ψ := Sheaf.forget AddCommGrpCat (TopCat.of Z) ⋙
       Presheaf.stalkFunctor (X := TopCat.of Z) AddCommGrpCat.{u} z
+    have hzero (Y : TopCat.{u}) (y : Y) : (Sheaf.forget AddCommGrpCat Y ⋙
+        Presheaf.stalkFunctor (X := Y) AddCommGrpCat.{u} y).PreservesZeroMorphisms :=
+      inferInstance
+    have : Ψ.PreservesZeroMorphisms := hzero (TopCat.of Z) z
     let c (F : (TopCat.of Z).Sheaf AddCommGrpCat.{u}) :
         Φ.obj ((pushforward AddCommGrpCat i).obj F) ≅ Ψ.obj F := by
       have := (closedPushforwardAbelianStalks Z hZ F).2.1 z

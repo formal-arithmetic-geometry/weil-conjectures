@@ -193,7 +193,7 @@ noncomputable def comparisonVectorPresheaf {l : ℕ} [Fact l.Prime] {X : Scheme.
           map_smul' := fun k m ↦ by
             exact P.val.map_smul f (algebraMap _
               (ULift.{u + 1} (PadicAlgCl.locallyFiniteFunctions l V.unop.left)) k) m }
-      map_id := fun V ↦ by ext m; simp
+      map_id := fun V ↦ by ext m; simp; rfl
       map_comp := fun f g ↦ by ext m; exact P.val.map_comp_apply f g m }
 
 /-- The vector-space sheaf recovered from a sectionwise module sheaf. -/

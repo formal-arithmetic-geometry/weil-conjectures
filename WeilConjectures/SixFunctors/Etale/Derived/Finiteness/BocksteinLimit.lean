@@ -76,6 +76,61 @@ noncomputable abbrev constantUnitSingle :
   (DerivedCategory.singleFunctor _ 0).obj
     ((constantSheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)).obj (𝟙_ (ModuleCat.{u + 1} Λ)))
 
+variable (X) in
+/-- The first morphism `ϖⁿ : Λ_X ⟶ Λ_X` of `DerivedCategory.quotPowTriangle`, with its vertices
+given as `constantUnitSingle X`. -/
+private noncomputable def quotPowMor₁ (n : ℕ) :
+    constantUnitSingle (Λ := Λ) X ⟶ constantUnitSingle X :=
+  (DerivedCategory.quotPowTriangle X.smallEtaleTopology hϖ hI n).mor₁
+
+variable (X) in
+/-- The second morphism `Λ_X ⟶ (Λ ⧸ Iⁿ)_X` of `DerivedCategory.quotPowTriangle`. -/
+private noncomputable def quotPowMor₂ (n : ℕ) :
+    constantUnitSingle (Λ := Λ) X ⟶
+      (DerivedCategory.quotPowTriangle X.smallEtaleTopology hϖ hI n).obj₃ :=
+  (DerivedCategory.quotPowTriangle X.smallEtaleTopology hϖ hI n).mor₂
+
+variable (X) in
+/-- The third morphism `(Λ ⧸ Iⁿ)_X ⟶ Λ_X⟦1⟧` of `DerivedCategory.quotPowTriangle`. -/
+private noncomputable def quotPowMor₃ (n : ℕ) :
+    (DerivedCategory.quotPowTriangle X.smallEtaleTopology hϖ hI n).obj₃ ⟶
+      (constantUnitSingle (Λ := Λ) X)⟦(1 : ℤ)⟧ :=
+  (DerivedCategory.quotPowTriangle X.smallEtaleTopology hϖ hI n).mor₃
+
+variable (X) in
+/-- The first component `ϖ : Λ_X ⟶ Λ_X` of `DerivedCategory.quotPowTriangleMap`. -/
+private noncomputable def quotPowMapHom₁ (n : ℕ) :
+    constantUnitSingle (Λ := Λ) X ⟶ constantUnitSingle X :=
+  (DerivedCategory.quotPowTriangleMap X.smallEtaleTopology hϖ hI n).hom₁
+
+private lemma quotPowMor₁_eq (n : ℕ) : quotPowMor₁ X hϖ hI n = ϖ ^ n • 𝟙 _ :=
+  DerivedCategory.quotPowTriangle_mor₁ X.smallEtaleTopology hϖ hI n
+
+private lemma quotPowMapHom₁_eq (n : ℕ) : quotPowMapHom₁ X hϖ hI n = ϖ • 𝟙 _ :=
+  DerivedCategory.quotPowTriangleMap_hom₁ X.smallEtaleTopology hϖ hI n
+
+private lemma quotPowMor_distinguished (n : ℕ) :
+    Triangle.mk (quotPowMor₁ X hϖ hI n) (quotPowMor₂ X hϖ hI n) (quotPowMor₃ X hϖ hI n) ∈
+      distTriang _ :=
+  DerivedCategory.quotPowTriangle_distinguished X.smallEtaleTopology hϖ hI n
+
+private lemma quotPowMor₂_comp (n : ℕ) :
+    quotPowMor₂ X hϖ hI (n + 1) ≫
+        (DerivedCategory.quotPowTriangleMap X.smallEtaleTopology hϖ hI n).hom₃ =
+      quotPowMor₂ X hϖ hI n := by
+  -- not via `quotPowTriangleMap_hom₂`, which makes the kernel compare two triangles
+  have key := congrArg (fun f ↦ (DerivedCategory.singleFunctor _ 0).map
+    ((constantSheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)).map f))
+    ((Ideal.quotPowCone I).w (homOfLE (Nat.le_succ n)).op)
+  simp only [Functor.map_comp] at key
+  exact key
+
+private lemma quotPowMor₃_comp (n : ℕ) :
+    quotPowMor₃ X hϖ hI (n + 1) ≫ (quotPowMapHom₁ X hϖ hI n)⟦(1 : ℤ)⟧' =
+      (DerivedCategory.quotPowTriangleMap X.smallEtaleTopology hϖ hI n).hom₃ ≫
+        quotPowMor₃ X hϖ hI n :=
+  (DerivedCategory.quotPowTriangleMap X.smallEtaleTopology hϖ hI n).comm₃
+
 /-- **Finiteness of the limit along the torsion coefficients.** Let `Λ` be noetherian and
 complete for `I = (ϖ)`, `ϖ` a nonzerodivisor, and `H : D(X_ét, Λ) ⥤ Mod_Λ` a `Λ`-linear
 homological functor. If `H(Λ_X) ⧸ ϖ` is finite and the `ϖ`-torsion of `H(Λ_X⟦1⟧)` is finitely
@@ -92,32 +147,24 @@ theorem finite_limit_quotPowTriangle [IsNoetherianRing Λ] [IsAdicComplete (Idea
       (X := fun n ↦ H.obj (DerivedCategory.quotPowTriangle X.smallEtaleTopology hϖ hI (n + 1)).obj₃)
       fun n ↦ H.map
         (DerivedCategory.quotPowTriangleMap X.smallEtaleTopology hϖ hI (n + 1)).hom₃)) := by
-  -- The vertex `Λ_X` is given explicitly: unifying the vertices of `quotPowTriangle n` for two
-  -- different `n` compares the whole triangles, which is very slow.
+  -- The vertex `Λ_X` is given explicitly, through the morphisms `quotPowMor₁` etc.: unifying
+  -- the vertices of `quotPowTriangle n` for two different `n` compares the whole triangles,
+  -- which is very slow.
   refine Pretriangulated.finite_limit_of_bockstein_of_map H (ϖ := ϖ) (L := constantUnitSingle X)
-    (fun n ↦ (DerivedCategory.quotPowTriangle X.smallEtaleTopology hϖ hI (n + 1)).mor₂)
-    (fun n ↦ (DerivedCategory.quotPowTriangle X.smallEtaleTopology hϖ hI (n + 1)).mor₃)
+    (fun n ↦ quotPowMor₂ X hϖ hI (n + 1)) (fun n ↦ quotPowMor₃ X hϖ hI (n + 1))
     (fun n ↦ (DerivedCategory.quotPowTriangleMap X.smallEtaleTopology hϖ hI (n + 1)).hom₃)
-    (fun n ↦ (DerivedCategory.quotPowTriangle X.smallEtaleTopology hϖ hI (n + 1)).mor₁)
-    (fun n ↦ (DerivedCategory.quotPowTriangleMap X.smallEtaleTopology hϖ hI (n + 1)).hom₁)
-    (fun n y ↦ ?_) (fun n y ↦ ?_) (fun n ↦ ?_) (fun n ↦ ?_)
-    (fun n ↦ (DerivedCategory.quotPowTriangleMap X.smallEtaleTopology hϖ hI (n + 1)).comm₃)
+    (fun n ↦ quotPowMor₁ X hϖ hI (n + 1)) (fun n ↦ quotPowMapHom₁ X hϖ hI (n + 1))
+    (fun n y ↦ ?_) (fun n y ↦ ?_) (fun n ↦ quotPowMor_distinguished hϖ hI (n + 1))
+    (fun n ↦ quotPowMor₂_comp hϖ hI (n + 1)) (fun n ↦ quotPowMor₃_comp hϖ hI (n + 1))
     (fun n y ↦ ?_) hB
-  · rw [DerivedCategory.quotPowTriangle_mor₁, Functor.map_smul]
+  · rw [quotPowMor₁_eq, Functor.map_smul]
     erw [CategoryTheory.Functor.map_id]
     rfl
-  · rw [DerivedCategory.quotPowTriangleMap_hom₁, Functor.map_smul]
+  · rw [quotPowMapHom₁_eq, Functor.map_smul]
     erw [CategoryTheory.Functor.map_id]
     rw [Functor.map_smul]
     erw [CategoryTheory.Functor.map_id]
     rfl
-  · exact DerivedCategory.quotPowTriangle_distinguished X.smallEtaleTopology hϖ hI (n + 1)
-  · -- not via `quotPowTriangleMap_hom₂`, which makes the kernel compare two triangles
-    have key := congrArg (fun f ↦ (DerivedCategory.singleFunctor _ 0).map
-      ((constantSheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)).map f))
-      ((Ideal.quotPowCone I).w (homOfLE (Nat.le_succ (n + 1))).op)
-    simp only [Functor.map_comp] at key
-    exact key
   · have h := congrArg (fun f ↦ H.map f y) (smul_id_quotPowTriangle_obj₃ hϖ hI
       (Ideal.pow_mem_pow (hI ▸ Ideal.mem_span_singleton_self ϖ) (n + 1)))
     simp only [Functor.map_smul, CategoryTheory.Functor.map_id, Functor.map_zero] at h

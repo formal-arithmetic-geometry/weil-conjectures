@@ -64,7 +64,7 @@ variable {ρ N}
 lemma apply_out_mk_of_forall_mem {v : E} (hv : ∀ h ∈ N, ρ h v = v) (g : G) :
     ρ (QuotientGroup.mk g : G ⧸ N).out v = ρ g v := by
   obtain ⟨h, hh⟩ := QuotientGroup.mk_out_eq_mul N g
-  rw [hh, map_mul, Module.End.mul_apply, hv h h.2]
+  rw [hh, map_mul, mul_apply_eq_comp, hv h h.2]
 
 /-- The coset sum of a vector fixed by a normal subgroup is invariant. -/
 lemma cosetSum_mem_invariants [N.Normal] [Finite (G ⧸ N)] {v : E} (hv : ∀ h ∈ N, ρ h v = v) :
@@ -75,7 +75,7 @@ lemma cosetSum_mem_invariants [N.Normal] [Finite (G ⧸ N)] {v : E} (hv : ∀ h 
   refine Fintype.sum_equiv (Equiv.mulLeft (g : G ⧸ N)) _ _ fun q ↦ ?_
   obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective q
   simp only [Equiv.coe_mulLeft, ← QuotientGroup.mk_mul, apply_out_mk_of_forall_mem hv, map_mul,
-    Module.End.mul_apply]
+    mul_apply_eq_comp]
 
 /-- The coset sum is right invariant on vectors fixed by a normal subgroup. -/
 lemma cosetSum_apply_apply [N.Normal] [Finite (G ⧸ N)] {v : E} (hv : ∀ h ∈ N, ρ h v = v)
@@ -83,13 +83,13 @@ lemma cosetSum_apply_apply [N.Normal] [Finite (G ⧸ N)] {v : E} (hv : ∀ h ∈
   have := Fintype.ofFinite (G ⧸ N)
   have hgv (h : G) (hh : h ∈ N) : ρ h (ρ g v) = ρ g v := by
     have hconj : h * g = g * (g⁻¹ * h * g) := by group
-    rw [← Module.End.mul_apply, ← map_mul, hconj, map_mul, Module.End.mul_apply,
+    rw [← mul_apply_eq_comp, ← map_mul, hconj, map_mul, mul_apply_eq_comp,
       hv _ (‹N.Normal›.conj_mem' h hh g)]
   rw [cosetSum_apply, cosetSum_apply]
   refine Fintype.sum_equiv (Equiv.mulRight (g : G ⧸ N)) _ _ fun q ↦ ?_
   obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective q
   simp only [Equiv.coe_mulRight, ← QuotientGroup.mk_mul, apply_out_mk_of_forall_mem hv,
-    apply_out_mk_of_forall_mem hgv, map_mul, Module.End.mul_apply]
+    apply_out_mk_of_forall_mem hgv, map_mul, mul_apply_eq_comp]
 
 /-- On invariant vectors the coset sum is multiplication by the index. -/
 lemma cosetSum_of_mem_invariants [Finite (G ⧸ N)] {v : E} (hv : v ∈ ρ.invariants) :
@@ -167,13 +167,13 @@ variable [IsTopologicalGroup G] [CompactSpace G] {ρ : Representation A G E}
 private def stabilizerSubgroup (ρ : Representation A G E) (v : E) : Subgroup G where
   carrier := {g | ρ g v = v}
   mul_mem' {a b} ha hb := by
-    simp only [Set.mem_ofPred_eq, map_mul, Module.End.mul_apply] at ha hb ⊢
+    simp only [Set.mem_ofPred_eq, map_mul, mul_apply_eq_comp] at ha hb ⊢
     rw [hb, ha]
   one_mem' := by simp
   inv_mem' {a} ha := by
     simp only [Set.mem_ofPred_eq] at ha ⊢
     conv_lhs => rw [← ha]
-    rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
 
 /-- For a compact group, a representation is discrete iff every vector is fixed by an open normal
 subgroup. -/

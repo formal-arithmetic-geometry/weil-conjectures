@@ -142,9 +142,10 @@ theorem exists_surjective_fin_of_fiberDegree_le
       simpa [T] using hp
   apply LinearMap.range_eq_top.mp
   apply top_unique
-  apply Submodule.le_of_le_smul_of_le_jacobson_bot Module.Finite.fg_top
+  apply Submodule.le_of_le_smul_of_le_jacobson Module.Finite.fg_top
     (I := ⨅ p : MaximalSpectrum R, p.asIdeal)
   · intro r hr
+    rw [← Ideal.jacobson_bot]
     apply Ideal.mem_sInf.mpr
     rintro J ⟨_, hJ⟩
     exact (iInf_le (fun p : MaximalSpectrum R ↦ p.asIdeal) ⟨J, hJ⟩) hr

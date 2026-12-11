@@ -283,7 +283,7 @@ theorem mk_g_pow_natDegree_mul_eq_zero [IsReduced R] (P : StandardEtalePair R)
     have hT (l : ℕ) (x : AdjoinRoot Q.f) : (T ^ l) x = AdjoinRoot.mk Q.f Q.g ^ l * x := by
       induction l generalizing x with
       | zero => simp
-      | succ l ih => rw [pow_succ, Module.End.mul_apply, ih]; simp [T, pow_succ, mul_assoc]
+      | succ l ih => rw [pow_succ, mul_apply_eq_comp, ih]; simp [T, pow_succ, mul_assoc]
     have hmem : ψ a ∈ LinearMap.ker (T ^ k) := by simpa [hT] using hk
     simpa [hT, hfr] using Module.End.ker_pow_le_ker_pow_finrank T k hmem
   have hmap : Q.f ∣ (q %ₘ P.f).map φ := by

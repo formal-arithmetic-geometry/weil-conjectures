@@ -49,7 +49,7 @@ lemma sum_Iic_moebiusComponent (π : α → R) (j : α) :
 /-- The Möbius component `e k` is `π k` minus the components strictly below `k`. -/
 lemma moebiusComponent_eq_sub (π : α → R) (k : α) :
     moebiusComponent π k = π k - ∑ x ∈ Iio k, moebiusComponent π x := by
-  rw [eq_sub_iff_add_eq, ← sum_Iic_moebiusComponent π k, ← Iio_insert,
+  rw [eq_sub_iff_add_eq, ← sum_Iic_moebiusComponent π k, ← Finset.insert_Iio,
     sum_insert (fun h ↦ (lt_irrefl k (mem_Iio.1 h)))]
 
 /-- The Möbius component at the bottom element is `π ⊥`. -/

@@ -118,7 +118,7 @@ attribute [local implicit_reducible] coefficientSequenceCommRingSheaf
   integralCoefficientSheaf integralCoefficientSheafTransition
   WeilConjectures.SemilinearSections.systemRing
   WeilConjectures.SemilinearSections.ringPresheaf WeilConjectures.SemilinearSections.rings
-  sheafCompose ProEtale.SemilinearProperOpen.derived RingHom.ulift
+   ProEtale.SemilinearProperOpen.derived RingHom.ulift
 
 private theorem clopen_bridge (o : Operations l E) (c : Compositors l E o)
     (a : OpenComparisons l E o c) (b : CanonicalBridge l E o)

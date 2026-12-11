@@ -54,6 +54,13 @@ private theorem finiteType_of_top (X : Scheme.{u}) (M : X.Modules)
       AddCommGrpCat.{u} := inferInstance
   have (V : X.Opens) : ((Opens.grothendieckTopology X).over V).WEqualsLocallyBijective
       AddCommGrpCat.{u} := inferInstance
+  have (V : X.Opens) (W : Over V) :
+      HasWeakSheafify (((Opens.grothendieckTopology X).over V).over W) AddCommGrpCat.{u} :=
+    inferInstance
+  have (V : X.Opens) (W : Over V) :
+      (((Opens.grothendieckTopology X).over V).over W).WEqualsLocallyBijective
+        AddCommGrpCat.{u} :=
+    inferInstance
   obtain ⟨D, hD⟩ := IsFiniteType.exists_localGeneratorsData (M.over (⊤ : X.Opens))
   let q : M.LocalGeneratorsData :=
     { I := (_ : Unit) × D.I

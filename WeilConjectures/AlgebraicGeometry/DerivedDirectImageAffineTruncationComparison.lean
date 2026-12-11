@@ -127,8 +127,15 @@ theorem exists_isIso_schemeHigherDirectImage_truncGE_over_affine
     change _ ≫ DerivedCategory.TStructure.t.descTruncGE _ (-n) = _
     exact DerivedCategory.TStructure.t.π_descTruncGE _ _
   have hlocal : IsIso (H.map (RX.mapDerivedCategory.map π)) := by
-    rw [← hπ, H.map_comp]
-    infer_instance
+    have h2 : IsIso (H.map ((DerivedCategory.TStructure.t.truncGEπ (-n)).app
+        (RX.mapDerivedCategory.obj E)) ≫ H.map c) := IsIso.comp_isIso
+    have h3 := Functor.map_comp H ((DerivedCategory.TStructure.t.truncGEπ (-n)).app
+        (RX.mapDerivedCategory.obj E)) c
+    have h4 : H.map (RX.mapDerivedCategory.map π) =
+        H.map ((DerivedCategory.TStructure.t.truncGEπ (-n)).app
+          (RX.mapDerivedCategory.obj E)) ≫ H.map c :=
+      (congrArg H.map hπ).symm.trans h3
+    exact (congrArg (fun g ↦ IsIso g) h4).mpr h2
   let e := Classical.choice (schemeDerivedDirectImage_openRestriction f U.1)
   have hderived : IsIso
       ((DerivedCategory.homologyFunctor

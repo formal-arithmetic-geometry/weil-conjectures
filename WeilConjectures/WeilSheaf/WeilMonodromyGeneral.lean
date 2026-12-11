@@ -538,16 +538,16 @@ theorem intertwines_of_geometric_frobLift {V V' : Type*} [AddCommGroup V]
   let H : Subgroup W :=
     { carrier := {w | ∀ v, S (ρ w v) = ρ' w (S v)}
       mul_mem' := fun {a b} ha hb v ↦ by
-        simp only [Set.mem_ofPred_eq, map_mul, Module.End.mul_apply] at ha hb ⊢
+        simp only [Set.mem_ofPred_eq, map_mul, mul_apply_eq_comp] at ha hb ⊢
         rw [ha, hb]
       one_mem' := fun v ↦ by simp
       inv_mem' := fun {a} ha v ↦ by
         simp only [Set.mem_ofPred_eq] at ha ⊢
         have h := ha (ρ a⁻¹ v)
-        rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one,
-          Module.End.one_apply] at h
-        rw [h, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-          Module.End.one_apply] }
+        rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one,
+          one_apply_eq_self] at h
+        rw [h, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+          one_apply_eq_self] }
   have hw : w = (w * (D.degreeDatum.degreeOneElement ^ (D.degreeDatum.deg w).toAdd)⁻¹) *
       D.degreeDatum.degreeOneElement ^ (D.degreeDatum.deg w).toAdd := by group
   have : w ∈ H := by
@@ -641,7 +641,7 @@ theorem exists_fundamentalRep_linearEquiv (hM : M.IsEquivalenceAt B.t) (V : Type
     congr 1
     change ρ D.frobLift (ρ (D.geomEquiv (B.frobConj g) : W) (e w)) =
       ρ (D.geomEquiv g : W) (ρ D.frobLift (e w))
-    rw [hc, ← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul]
+    rw [hc, ← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
     congr 2
     group
   obtain ⟨ψ, hψ⟩ := hM.full φ.toLinearMap hφ

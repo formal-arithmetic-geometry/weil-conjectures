@@ -51,7 +51,6 @@ attribute [local implicit_reducible] WeilConjectures.coefficientSequenceEvaluati
   WeilConjectures.coefficientSequenceCommRingSystem
   WeilConjectures.integralCoefficientCommRingSheaf
   WeilConjectures.integralCoefficientSheaf
-  CategoryTheory.sheafCompose
 universe t u
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry AlgebraicGeometry.Scheme
 open WeilConjectures.IntegralOpenReduction

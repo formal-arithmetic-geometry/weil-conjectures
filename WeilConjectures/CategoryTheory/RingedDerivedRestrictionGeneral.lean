@@ -6,6 +6,7 @@ Authors: Bin Wu
 module
 public import WeilConjectures.CategoryTheory.RingedDerivedRestriction
 import Mathlib.CategoryTheory.Sites.EpiMono
+import Mathlib.Algebra.Category.Grp.EpiMono
 import WeilConjectures.Mathlib.CategoryTheory.Sites.Continuous
 
 /-!

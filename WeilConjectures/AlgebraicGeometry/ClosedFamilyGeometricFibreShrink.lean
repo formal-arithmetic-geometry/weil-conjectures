@@ -68,9 +68,9 @@ private theorem closed_geometric_fibre_irreducible_iff {Z P T : Scheme.{u}}
     have hpre : (pullback.fst (pullback.snd p (T.fromSpecResidueField t)) z ≫
         pullback.fst p (T.fromSpecResidueField t)) ⁻¹' Set.range j = eP.hom ⁻¹'
           ((pullback.fst p (z ≫ T.fromSpecResidueField t)) ⁻¹' Set.range j) := by
-      change _ = (eP.hom ≫ pullback.fst p (z ≫ T.fromSpecResidueField t)) ⁻¹' _
-      rw [pullbackLeftPullbackSndIso_hom_fst]
-      rfl
+      ext x
+      rw [Set.mem_preimage, Set.mem_preimage, Set.mem_preimage, ← Scheme.Hom.comp_apply,
+        pullbackLeftPullbackSndIso_hom_fst]
     change IsIrreducible (eP.hom '' ((pullback.fst
       (pullback.snd p (T.fromSpecResidueField t)) z ≫
         pullback.fst p (T.fromSpecResidueField t)) ⁻¹' Set.range j)) at hP

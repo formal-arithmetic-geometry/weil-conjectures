@@ -759,10 +759,10 @@ private theorem resolving_derived_adjunction
         res.mapDerivedCategoryFactors.hom.app ((E.mapHomologicalComplex (.up ℤ)).obj K) =
       DerivedCategory.Q.map ((a.mapHomologicalComplex (.up ℤ)).unit.app K) := by
   let F := E.mapHomotopyCategory (.up ℤ) ⋙ DerivedCategory.Qh (C := B)
-  let P : Set (HomotopyCategory A (.up ℤ)) := fun X ↦
+  let P : Set (HomotopyCategory A (.up ℤ)) := {X |
     ∃ K : CochainComplex A ℤ,
       H K ∧
-        (HomotopyCategory.quotient A (.up ℤ)).obj K = X
+        (HomotopyCategory.quotient A (.up ℤ)).obj K = X}
   have hres : ∀ X : HomotopyCategory A (.up ℤ),
       ∃ (X' : HomotopyCategory A (.up ℤ)) (s : X' ⟶ X),
         X' ∈ P ∧ HomotopyCategory.quasiIso A (.up ℤ) s := by

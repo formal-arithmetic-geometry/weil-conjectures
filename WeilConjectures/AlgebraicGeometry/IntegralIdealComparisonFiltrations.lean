@@ -23,6 +23,7 @@ import WeilConjectures.AlgebraicGeometry.IntegralIdealGenericStalk
 import WeilConjectures.AlgebraicGeometry.ClosedPushforwardStalks
 import Mathlib.Topology.Sheaves.Abelian
 import Mathlib.Algebra.Category.Grp.Zero
+import Mathlib.Algebra.Category.Grp.EpiMono
 import WeilConjectures.AlgebraicGeometry.ModuleSheavesColimitsForgetful
 public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
 

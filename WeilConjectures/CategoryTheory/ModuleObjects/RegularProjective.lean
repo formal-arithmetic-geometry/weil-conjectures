@@ -7,6 +7,7 @@ module
 
 public import WeilConjectures.CategoryTheory.Monoidal.Mod.Abelian
 public import WeilConjectures.Mathlib.CategoryTheory.Monoidal.Mod
+public import Mathlib.CategoryTheory.Preadditive.Projective.Basic
 
 /-!
 # Projectivity of the regular module

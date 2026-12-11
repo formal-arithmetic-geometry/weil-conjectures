@@ -262,8 +262,8 @@ private lemma modelFunctor_exact (T : Scheme.{u})
   have hcolim : PreservesFiniteColimits (modelFunctor A T) := by
     dsimp [modelFunctor]
     infer_instance
-  exact ⟨hlim, hcolim, rightExactFunctor_le_additiveFunctor _ _ _ (by
-    rw [rightExactFunctor_iff]
+  exact ⟨hlim, hcolim, preservesFiniteColimits_le_additiveFunctor _ _ _ (by
+    rw [ObjectProperty.preservesFiniteColimits_iff]
     infer_instance)⟩
 
 private lemma modelFiniteFree (T : Scheme.{u}) (n : ℕ) :

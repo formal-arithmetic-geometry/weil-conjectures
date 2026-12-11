@@ -180,10 +180,8 @@ private theorem perfect_of_pc_tor (S : Scheme.{u})
         (R := (moduleRings S.toRingedSpace).over U) (ULift.{u} (Fin r))) ≅
         SheafOfModules.free
           (R := (moduleRings S.toRingedSpace).over V) (ULift.{u} (Fin r)) :=
-      (asIso (Limits.sigmaComparison F (fun _ : ULift.{u} (Fin r) ↦
-        SheafOfModules.unit ((moduleRings S.toRingedSpace).over U)))).symm ≪≫
-          Limits.Sigma.mapIso (fun _ ↦ SheafOfModules.overMapUnitIso
-            (R := moduleRings S.toRingedSpace) (homOfLE hVU))
+      (SheafOfModules.mapFreeIso F (ULift.{u} (Fin r))
+        (SheafOfModules.overMapUnitIso (R := moduleRings S.toRingedSpace) (homOfLE hVU)).symm).symm
     exact ⟨r, ⟨F.mapIso e ≪≫ ef⟩⟩
   have : Limits.PreservesFiniteLimits (G ⋙ F) := Limits.comp_preservesFiniteLimits _ _
   have : Limits.PreservesFiniteColimits (G ⋙ F) := Limits.comp_preservesFiniteColimits _ _

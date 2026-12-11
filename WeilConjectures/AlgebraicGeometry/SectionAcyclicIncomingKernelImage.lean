@@ -10,6 +10,7 @@ public import Mathlib.AlgebraicGeometry.Modules.Sheaf
 public import WeilConjectures.Topology.RingedSpaceModuleCohomology
 import WeilConjectures.CategoryTheory.Abelian.RightDerived.FullLongExactSequence
 import WeilConjectures.AlgebraicGeometry.Modules.QuasicoherentKernel
+import WeilConjectures.Mathlib.CategoryTheory.Abelian.RightDerived
 
 /-! # Dimension shifting for the incoming differentials
 
@@ -152,7 +153,7 @@ theorem section_acyclic_incoming_kernel_image
   have habzero : A (image (K.sc 0).f) := by
     intro r _
     have : (RingedSpace.moduleCohomology V.toScheme.toRingedSpace r).Additive := by
-      dsimp [RingedSpace.moduleCohomology]
+      unfold RingedSpace.moduleCohomology
       infer_instance
     exact (RingedSpace.moduleCohomology V.toScheme.toRingedSpace r).map_isZero
       ((restrictFunctor V.ι).map_isZero hbzero)

@@ -90,7 +90,7 @@ private lemma seqDelta_correction (T : Module.End R M) (q : ℕ →₀ M) :
       obtain ⟨p, hp⟩ := ih (T m)
       refine ⟨Finsupp.single k m + p, ?_⟩
       rw [map_add, seqDelta_single, hp, seqEval_single, seqEval_single]
-      simp only [pow_succ, Module.End.mul_apply]
+      simp only [pow_succ, mul_apply_eq_comp]
       abel
 
 end Sequences
@@ -157,7 +157,7 @@ theorem exists_polynomial_induced_presentation
     induction k with
     | zero => simp
     | succ k ih =>
-      rw [pow_succ', Module.End.mul_apply, ih]
+      rw [pow_succ', mul_apply_eq_comp, ih]
       change x • (x ^ k • (show M from m)) = x ^ (k + 1) • (show M from m)
       rw [← mul_smul, pow_succ']
   have hδ (k : ℕ) (m : L) :
@@ -190,7 +190,7 @@ theorem exists_polynomial_induced_presentation
     | add q q' hq hq' => simp [hq, hq']
     | single k m =>
       rw [seqDelta_single, map_sub, seqEval_single, seqEval_single]
-      simp [pow_succ, Module.End.mul_apply]
+      simp [pow_succ, mul_apply_eq_comp]
   refine ⟨δ, π, hw, ?_⟩
   refine { mono_f := ?_, epi_g := ?_, exact := ?_ }
   · apply (ShortComplex.moduleCat_exact_iff _).mpr

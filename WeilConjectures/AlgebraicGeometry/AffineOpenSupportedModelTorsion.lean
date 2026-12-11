@@ -73,6 +73,8 @@ theorem affine_open_supported_model_torsion
   have : HasBinaryBiproducts D := HasBinaryBiproducts.of_hasBinaryProducts
   have : PreservesBinaryBiproducts E.functor :=
     preservesBinaryBiproducts_of_preservesBinaryProducts _
+  have : E.functor.PreservesZeroMorphisms :=
+    Functor.preservesZeroMorphisms_of_isLeftAdjoint _
   have : E.functor.Additive := Functor.additive_of_preservesBinaryBiproducts _
   let T := tilde.functor A
   have : T.IsLeftAdjoint := (tilde.adjunction (R := A)).isLeftAdjoint

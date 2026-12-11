@@ -1044,7 +1044,7 @@ theorem nonempty_iso_artinSchreierSheaf_one :
       artinSchreierIdempotent (1 : AddChar k Λ) =
         Functor.LaxMonoidal.ε (AS[k])_*[ModuleCat.{u + 1} Λ] := by
     simp only [artinSchreierIdempotent, Preadditive.comp_sum, Linear.comp_smul,
-      ε_lowerStar_comp_artinSchreierTranslationAction, AddChar.one_apply, mul_one,
+      ε_lowerStar_comp_artinSchreierTranslationAction, one_apply, mul_one,
       Finset.sum_const, Finset.card_univ, ← Nat.cast_smul_eq_nsmul Λ, smul_smul,
       mul_invOf_self, one_smul]
   set v := Functor.LaxMonoidal.ε (AS[k])_*[ModuleCat.{u + 1} Λ] ≫
@@ -1092,7 +1092,7 @@ theorem nonempty_iso_artinSchreierSheaf_mul (Ψ Ψ' : AddChar k Λ) :
         rw [← AddChar.map_add_eq_mul, neg_add_cancel, AddChar.map_zero_eq_one]
       have h1' : Ψ' (-a) * Ψ' a = 1 := by
         rw [← AddChar.map_add_eq_mul, neg_add_cancel, AddChar.map_zero_eq_one]
-      rw [AddChar.mul_apply]
+      rw [mul_apply]
       linear_combination (⅟(Fintype.card k : Λ) * Ψ' (-a) * Ψ' a) * h1 +
         ⅟(Fintype.card k : Λ) * h1'
     simp only [h, Finset.sum_const, Finset.card_univ, ← Nat.cast_smul_eq_nsmul Λ, smul_smul,

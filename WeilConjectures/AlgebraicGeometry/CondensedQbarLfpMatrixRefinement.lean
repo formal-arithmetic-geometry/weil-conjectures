@@ -343,7 +343,7 @@ private lemma locallyConstant_of_specializes {α : Type v} {f : X → α}
           (isClosed_of_mem_irreducibleComponents C hC)
         exact (hS (hη.specializes hyC)).1 ((hS (hη.specializes hxC)).2 hxS)
     rw [heq]
-    exact (hfin.subset fun C hC ↦ hC.1).isClosed_biUnion fun C hC ↦
+    exact (hfin.subset (sep_subset _ _)).isClosed_biUnion fun C hC ↦
       isClosed_of_mem_irreducibleComponents C hC.1
   apply IsLocallyConstant.iff_isOpen_fiber.mpr
   intro a

@@ -74,7 +74,7 @@ theorem exists_surjective_neighbourhood_of_surjective_stalk (X : RingedSpace.{u}
   let l (j : Fin n) : G.val.obj (op U) := G.val.map (homOfLE (hUV j)).op (g j)
   have hl (j : Fin n) : φ.val.app (op U) (l j) =
       F.val.map (homOfLE hUU₀).op (s j) := by
-    dsimp [l]
+    dsimp only [l]
     rw [PresheafOfModules.naturality_apply, hg j]
     rw [← PresheafOfModules.map_comp_apply]
     rfl

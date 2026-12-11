@@ -86,6 +86,7 @@ instance subsingleton_primeSpectrum :
   rwa [algebra_traitGenericField_eq] at h
 
 -- the module structure of the finite subextensions goes through the local algebra instances
+attribute [local instance 2000] IntermediateField.module' in
 /-- **The Galois extension `L^sep / L` of a generic slice trait is pro-`p`**, `p` the
 characteristic of `k'`: every finite Galois subextension has degree a power of `p`. -/
 theorem exists_finrank_eq_pow [Fact (ringChar k').Prime]

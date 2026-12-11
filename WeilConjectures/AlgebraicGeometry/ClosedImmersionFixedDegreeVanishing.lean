@@ -46,7 +46,7 @@ theorem exists_isZero_closedImmersion_twist_degree
   by_cases hlarge : N < q
   · exact hbase q hlarge i F
   · have hqN : q ≤ N + 1 := by omega
-    have hd : P q := Nat.decreasingInduction' (P := P) (n := N + 1) (m := q)
+    have hd : P q := Nat.decreasingInduction' (motive := P) (n := N + 1) (m := q)
       (fun r _ hqr hn Y j _ G _ _ ↦
         exists_isZero_closedImmersion_twist_of_next_degree
           A j r (by omega) hn G) hqN (hbase (N + 1) (by omega))

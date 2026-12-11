@@ -165,25 +165,20 @@ theorem exists_affine_perfect_stalk_hom_lift
   obtain ⟨V, hxV, hV, hVU, g, hg⟩ :=
     exists_affine_perfect_open_stalk_derived_hom_descent
       X x U hxU P Q hP (a.hom ≫ t ≫ b.inv)
-  let R := moduleRings X.toRingedSpace
-  let T := (SheafOfModules.overMap.{u} R (homOfLE hVU : V ⟶ U)).mapHomologicalComplex
-    (.up ℤ)
-  let S : SheafOfModules.{u} (R.over V) ⥤ ModuleCat.{u} (X.presheaf.stalk x) :=
-    openModuleStalkFunctor X V ⟨x, hxV⟩
-  have : S.PreservesZeroMorphisms :=
-    AlgebraicGeometry.openModuleStalkFunctor_preservesZeroMorphisms X V ⟨x, hxV⟩
+  refine ⟨V, hxV, hV, hVU, ?_⟩
+  intro T S c cG cH
   have : S.Additive := AlgebraicGeometry.openModuleStalkFunctor_additive X V ⟨x, hxV⟩
   have : PreservesFiniteLimits S :=
     AlgebraicGeometry.openModuleStalkFunctor_preservesFiniteLimits X V ⟨x, hxV⟩
   have : PreservesFiniteColimits S :=
     AlgebraicGeometry.openModuleStalkFunctor_preservesFiniteColimits X V ⟨x, hxV⟩
-  let F := SheafOfModules.overMap.{u} R (homOfLE hVU : V ⟶ U)
+  let F := SheafOfModules.overMap.{u} (moduleRings X.toRingedSpace) (homOfLE hVU : V ⟶ U)
   let e := fun m : ℕ ↦ (SheafOfModules.mapFreeIso F (ULift.{u} (Fin m))
-    (SheafOfModules.overMapUnitIso (R := R) (homOfLE hVU)).symm).symm
+    (SheafOfModules.overMapUnitIso (R := moduleRings X.toRingedSpace) (homOfLE hVU)).symm).symm
   obtain ⟨f, hf⟩ := perfect_affine_map_representative X V hV (T.obj P) (T.obj Q)
     (map_strictlyPerfect_of_mapFree X U V F e P hP)
     (map_strictlyPerfect_of_mapFree X U V F e Q hQ) g
-  refine ⟨V, hxV, hV, hVU, f, ?_⟩
+  refine ⟨f, ?_⟩
   have hn := S.mapDerivedCategoryFactors.hom.naturality f
   change S.mapDerivedCategory.map (DerivedCategory.Q.map f) ≫
       (S.mapDerivedCategoryFactors.app (T.obj Q)).hom =
@@ -196,8 +191,7 @@ theorem exists_affine_perfect_stalk_hom_lift
     rw [hn]
     simp
   rw [he, hg]
-  simp only [Iso.trans_hom, Iso.trans_inv, Category.assoc]
+  simp only [cG, cH, Iso.trans_hom, Iso.trans_inv, Category.assoc]
   rfl
-
 end
 end AlgebraicGeometry.Scheme

@@ -120,12 +120,12 @@ theorem mem_ker_quotientIdealSmulTopHom {ρ : W →* (L ≃ₗ[R] L)} {I : Ideal
   rw [MonoidHom.mem_ker, LinearEquiv.ext_iff]
   refine ⟨fun h x ↦ ?_, fun h x ↦ ?_⟩
   · have := h (Submodule.Quotient.mk x)
-    rwa [LinearEquiv.coe_one, id_eq, quotientIdealSmulTopHom, MonoidHom.coe_mk, OneHom.coe_mk,
+    rwa [FunLike.coe_one_eq_id, id_eq, quotientIdealSmulTopHom, MonoidHom.coe_mk, OneHom.coe_mk,
       Submodule.Quotient.equiv_apply, Submodule.mapQ_apply, LinearEquiv.coe_coe,
       Submodule.Quotient.eq] at this
   · induction x using Submodule.Quotient.induction_on with
     | H x =>
-      rw [LinearEquiv.coe_one, id_eq, quotientIdealSmulTopHom, MonoidHom.coe_mk, OneHom.coe_mk,
+      rw [FunLike.coe_one_eq_id, id_eq, quotientIdealSmulTopHom, MonoidHom.coe_mk, OneHom.coe_mk,
         Submodule.Quotient.equiv_apply, Submodule.mapQ_apply, LinearEquiv.coe_coe,
       Submodule.Quotient.eq]
       exact h x
@@ -261,7 +261,7 @@ theorem exists_continuous_extension_of_isBoundedOn_of_finiteIndex {W N P : Type*
     refine (dist_pi_le_iff (by positivity)).2 fun a ↦
       (dist_pi_le_iff (by positivity)).2 fun b ↦ ?_
     have h₁ := (bL.mem_ideal_smul_top_iff _ _).1 (hw (ρL w₁ (bL a))) b
-    rw [← LinearEquiv.mul_apply, ← map_mul, inv_mul_cancel_right] at h₁
+    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel_right] at h₁
     have h₂ := (PadicInt.norm_le_pow_iff_mem_span_pow _ n).2 h₁
     rw [map_sub, Finsupp.coe_sub, Pi.sub_apply, zpow_neg, zpow_natCast, ← inv_pow] at h₂
     rw [dist_eq_norm, norm_sub_rev]
@@ -302,10 +302,10 @@ theorem exists_continuous_extension_of_isBoundedOn_of_finiteIndex {W N P : Type*
       (by
         rintro _ ⟨⟨w₁, w₂⟩, rfl⟩
         simp only [Prod.map_fst, Prod.map_snd, ← map_mul, hFα, hT]
-        rw [← bV.coord_apply_apply, map_mul, Module.End.mul_apply])
+        rw [← bV.coord_apply_apply, map_mul, mul_apply_eq_comp])
     have := congrFun key (p, q)
     simp only at this
-    rw [← Basis.coord_apply, ← Basis.coord_apply, this, Module.End.mul_apply,
+    rw [← Basis.coord_apply, ← Basis.coord_apply, this, mul_apply_eq_comp,
       bV.coord_apply_apply]
   let τ : Representation (PadicAlgCl ℓ) P V :=
     { toFun p := T (F p)

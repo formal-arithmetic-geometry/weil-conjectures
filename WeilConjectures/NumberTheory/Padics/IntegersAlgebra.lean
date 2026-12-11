@@ -75,7 +75,7 @@ variable [Algebra ℚ_[l] E] [IsScalarTower ℚ_[l] E (PadicAlgCl l)]
 noncomputable def integersPadicIntHom : ℤ_[l] →+* integers l E :=
   ((algebraMap ℚ_[l] E).comp PadicInt.Coe.ringHom).codRestrict (integers l E) fun z ↦ by
     change ‖algebraMap E (PadicAlgCl l) (algebraMap ℚ_[l] E z)‖₊ ≤ 1
-    rw [← IsScalarTower.algebraMap_apply, ← NNReal.coe_le_coe, coe_nnnorm,
+    rw [← IsScalarTower.algebraMap_apply, ← NNReal.coe_le_coe, coe_nnNorm,
       PadicAlgCl.norm_extends]
     exact z.2
 
@@ -117,7 +117,7 @@ lemma compactSpace_integers [FiniteDimensional ℚ_[l] E] :
   have h : (integers l E : Set E) = Metric.closedBall 0 1 := by
     ext x
     rw [SetLike.mem_coe, mem_integers_iff, mem_closedBall_zero_iff, ← NNReal.coe_le_coe,
-      coe_nnnorm]
+      coe_nnNorm]
     rfl
   exact isCompact_iff_compactSpace.1 (h ▸ isCompact_closedBall (0 : E) 1)
 

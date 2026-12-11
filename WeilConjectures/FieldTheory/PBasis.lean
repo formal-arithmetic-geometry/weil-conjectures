@@ -184,13 +184,13 @@ lemma linearIndepOn_red_insert (hF : ∀ x : K, x ^ p ∈ (algebraMap F K).range
   have hmin : minpoly L x = Polynomial.X ^ p - Polynomial.C ⟨x ^ p, hxp⟩ := by
     refine (minpoly.eq_of_irreducible_of_monic ?_ ?_
       (Polynomial.monic_X_pow_sub_C _ hp.ne_zero)).symm
-    · refine X_pow_sub_C_irreducible_of_prime hp fun b hb => hx ?_
+    · refine irreducible_X_pow_sub_C_of_prime hp fun b hb => hx ?_
       have : (b : K) ^ p = x ^ p := congrArg Subtype.val hb
       have : (b : K) = x := frobenius_inj K p this
       exact this ▸ b.2
     · simp
   have hdeg : (minpoly L x).natDegree = p := by
-    rw [hmin]; exact Polynomial.natDegree_X_pow_sub_C
+    rw [hmin]; exact Polynomial.natDegree_X_pow_sub_C _
   have hc := linearIndependent_pow (K := L) x
   rw [hdeg] at hc
   have hmemL : ∀ E : red p T, mono E.1 ∈ L := fun E =>

@@ -137,9 +137,9 @@ theorem colimit_site_covering_pullback_stage_presentation
       (G.map c).toFunctor.map b.hom ≫ eqToHom h.symm, ?_⟩
     rw [Functor.map_comp, eqToHom_map, Arrow.arrow_mk_comp_eqToHom]
     exact (cocone_arrow_eq G W c b.hom).trans hb
-  let Q : Precoverage V.pt := ⟨fun S R ↦
+  let Q : Precoverage V.pt := ⟨fun S ↦ {R |
     ∃ (j : J) (T : F.obj j) (R₀ : Presieve T) (e : (V.ι.app j).toFunctor.obj T = S),
-      R₀ ∈ P j T ∧ e ▸ R₀.map (V.ι.app j).toFunctor = R⟩
+      R₀ ∈ P j T ∧ e ▸ R₀.map (V.ι.app j).toFunctor = R}⟩
   have hQ : ∀ S R, R ∈ Q S ↔
       ∃ (j : J) (T : F.obj j) (R₀ : Presieve T) (e : (V.ι.app j).toFunctor.obj T = S),
         R₀ ∈ P j T ∧ e ▸ R₀.map (V.ι.app j).toFunctor = R := fun _ _ ↦ Iff.rfl

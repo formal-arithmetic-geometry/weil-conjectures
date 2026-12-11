@@ -90,7 +90,7 @@ private lemma comp_id (S P : Scheme.{u}) (s : P ⟶ S)
     subst k
     simp only [MorphismProperty.Over.pullbackComp_id_left]
     convert h using 1 <;> simp [pushId]
-    all_goals rfl
+    rfl
   exact aux (𝟙 P ≫ s) (Category.id_comp s)
 
 set_option backward.isDefEq.respectTransparency.types false in

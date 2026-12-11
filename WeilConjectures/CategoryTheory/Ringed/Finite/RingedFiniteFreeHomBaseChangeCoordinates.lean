@@ -659,8 +659,7 @@ private theorem normalizedOrdinaryAdjunction (φ : R ⟶ S)
               ((1 : S.obj.obj V) ⊗ₜ[R.obj.obj V, (φ.hom.app V).hom] x)) := by
   set_option backward.isDefEq.respectTransparency true in
   set_option backward.isDefEq.respectTransparency.types true in
-  all_goals
-    have ha := (sheafRingCoefficientOrdinaryAdjunction φ).choose_spec.choose_spec E h hm
+  · have ha := (sheafRingCoefficientOrdinaryAdjunction φ).choose_spec.choose_spec E h hm
     let adj := ha.choose
     have hu := ha.choose_spec
     refine ⟨adj, ?_⟩
@@ -1365,8 +1364,7 @@ theorem ringedFiniteFreeHomBaseChange_coordinates
             (Prod.mkHom (𝟙 (op P)) (biproduct.ι _ i ≫ aQ.hom)) := by
   set_option backward.isDefEq.respectTransparency true in
   set_option backward.isDefEq.respectTransparency.types true in
-  all_goals
-    classical
+  · classical
     have hκ_used := hκ
     have hcomp_used := hcomp
     clear hκ_used hcomp_used hκ hcomp κ MR
@@ -1472,8 +1470,7 @@ theorem ringedFiniteFreeHomBaseChange_coordinates
         · intro F
           set_option backward.isDefEq.respectTransparency false in
           set_option backward.isDefEq.respectTransparency.types false in
-          all_goals
-            apply HomologicalComplex.hom_ext
+          · apply HomologicalComplex.hom_ext
             intro n
             apply SheafOfModules.hom_ext
             ext V x

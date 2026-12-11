@@ -289,7 +289,7 @@ private def inverseImageUniverses
     have h' := a.moduleZero M T (x ≫ eJ.hom.app (mR.obj M)) h W q
     simp only [Functor.map_comp] at h'
     convert h' using 1
-    all_goals rfl
+    rfl
   · intro M T r x z h W q
     have h' := a.moduleSMul M T (r ≫ eJ.hom.app rR) (x ≫ eJ.hom.app (mR.obj M))
       (z ≫ eJ.hom.app (mR.obj M)) h W q

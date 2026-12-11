@@ -126,7 +126,7 @@ lemma apply_eq_linHom_of_equivariant {G V V' W' : Type*} [Group G] [AddCommGroup
     S (ρ g d) = Representation.linHom ρ' σ g (S d) := by
   ext v
   rw [Representation.linHom_apply, LinearMap.comp_apply, LinearMap.comp_apply, ← h]
-  rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+  rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
 
 variable {M} (D : WeilMonodromyData B)
 

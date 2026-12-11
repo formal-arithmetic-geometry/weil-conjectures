@@ -164,6 +164,7 @@ private theorem quotientTensorComponent_transition (P D D' : CochainComplex E �
       quotientTensorComponent_ι_zero_assoc P D e F η p q t hsum hq]
     simp
 
+omit [MonoidalClosed E] in
 private theorem quotientTensorComponent_unit (P D : CochainComplex E ℤ)
     (e : D.X 0 ≅ 𝟙_ E) (u : HomologicalComplex.tensorUnit E (.up ℤ) ⟶ D)
     (hu : u.f 0 ≫ e.hom = (HomologicalComplex.singleObjXSelf (.up ℤ) 0 (𝟙_ E)).hom)

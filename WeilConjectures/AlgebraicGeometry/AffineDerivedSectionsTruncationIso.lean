@@ -55,9 +55,15 @@ theorem affineDerivedSections_truncGE_isIso (A : Type u) [CommRing A]
   have : Limits.PreservesLimitsOfShape (Discrete ℕ)
       (ModuleCat.restrictScalars.{u} (Scheme.ΓSpecIso (.of A)).inv.hom) :=
     ⟨fun {_} ↦ inferInstance⟩
-  have : Limits.PreservesLimitsOfShape (Discrete ℕ) F := by
-    dsimp [F, S, RingedSpace.globalSectionsFunctor]
+  have : Limits.PreservesLimitsOfShape (Discrete ℕ)
+      (RingedSpace.globalSectionsFunctor X.toRingedSpace) := by
+    dsimp only [RingedSpace.globalSectionsFunctor]
     infer_instance
+  have : Limits.PreservesLimitsOfShape (Discrete ℕ) S :=
+    Limits.comp_preservesLimitsOfShape (RingedSpace.globalSectionsFunctor X.toRingedSpace)
+      (ModuleCat.restrictScalars.{u} (Scheme.ΓSpecIso (.of A)).inv.hom)
+  have : Limits.PreservesLimitsOfShape (Discrete ℕ) V := inferInstance
+  have : Limits.PreservesLimitsOfShape (Discrete ℕ) F := Limits.comp_preservesLimitsOfShape S V
   have hN (M : C) (hM : M.IsQuasicoherent) (p : ℕ) (hp : 1 ≤ p) :
       Limits.IsZero ((F.rightDerived p).obj M) := by
     have := hM

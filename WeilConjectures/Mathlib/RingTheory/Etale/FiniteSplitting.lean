@@ -460,8 +460,6 @@ theorem exists_etale_completeOrthogonalIdempotents_forall_tensor_eq [Module.Fini
       have : algebraMap A' (A'' ⊗[A] B) a = f (algebraMap A' (A' ⊗[A] B) a) := by
         simp only [Algebra.TensorProduct.algebraMap_apply, Algebra.TensorProduct.map_tmul, f,
           IsScalarTower.coe_toAlgHom', map_one, Algebra.algebraMap_self_apply]
-        rw [IsScalarTower.algebraMap_apply A' A'' (A'' ⊗[A] B),
-          Algebra.TensorProduct.algebraMap_apply, Algebra.algebraMap_self_apply]
       rw [this, ← map_mul, hae, map_zero]
     have := hu.mul_right_eq_zero.mp h0
     exact (sub_eq_zero.mp this).symm

@@ -50,7 +50,7 @@ attribute [local irreducible] SemilinearSections.systemRing
   Scheme.proEtaleConstantRingComparison Scheme.proEtaleRingDirectImageMap
   CategoryTheory.constantSheaf Padic Padic.coefficientExtensionIntegers
 attribute [local implicit_reducible] SheafOfModules.toSheaf SheafOfModules.forget
-  PresheafOfModules.toPresheaf CategoryTheory.sheafCompose
+  PresheafOfModules.toPresheaf
   SheafOfModules.restrictScalars PresheafOfModules.restrictScalars
   PresheafOfModules.restrictScalarsObj PresheafOfModules.presheaf ModuleCat.restrictScalars
 

@@ -62,7 +62,7 @@ theorem prop_of_nsmul_id_eq_zero_of_isUnit {R : Type*} [CommRing R]
     (n : ℕ) (hn : 0 < n) (hu : IsUnit (n : R))
     (G : C) (hG : L G) (hk : n • 𝟙 G = 0) : P G := by
   induction n using Nat.strong_induction_on generalizing G with
-  | h n ih =>
+  | ind n ih =>
     by_cases hone : n = 1
     · exact hzero G ((IsZero.iff_id_eq_zero _).2 (by simpa [hone] using hk))
     obtain ⟨p, hp, m, hpm⟩ := Nat.exists_prime_and_dvd hone

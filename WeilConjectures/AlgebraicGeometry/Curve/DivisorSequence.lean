@@ -149,9 +149,8 @@ lemma exists_opens_isolate {V X : Scheme.{u}} (g : V ⟶ X) [LocallyQuasiFinite 
   let y₀ : U₀ := ⟨y, hyU₀⟩
   let Z : Set U₀ := {q | g q.1 = g y ∨ q.1 ∉ V.basicOpen s}
   have hZ : IsClosed Z := by
-    refine IsClosed.union ?_ ?_
-    · exact hyc.preimage (g.continuous.comp continuous_subtype_val)
-    · exact ((V.basicOpen s).2.preimage continuous_subtype_val).isClosed_compl
+    exact (hyc.preimage (g.continuous.comp continuous_subtype_val)).union
+      ((V.basicOpen s).2.preimage continuous_subtype_val).isClosed_compl
   have hy₀ : IsClosed ({y₀} : Set U₀) := by
     have e : ({y₀} : Set U₀) = Subtype.val ⁻¹' {y} := by
       ext q

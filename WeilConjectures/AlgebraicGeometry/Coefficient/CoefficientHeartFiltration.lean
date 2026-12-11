@@ -750,7 +750,8 @@ private theorem openPrefix_filtration
     have : IsImmersion t := IsImmersion.of_comp t T.ι
     have ht : Set.range t = {x | T.ι x ∉ W} := by
       ext x
-      rw [Set.mem_ofPred_eq, hdiff]
+      change x ∈ Set.range t ↔ T.ι x ∉ W
+      rw [hdiff]
       constructor
       · rintro ⟨y, rfl⟩
         rw [← R.range_immersion a]

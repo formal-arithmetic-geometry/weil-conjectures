@@ -1346,7 +1346,7 @@ theorem sectionInvariantTwistShiftIsoOfSection_comp (hxt : x ≫ f = t)
         (ModuleCat.{u + 1} Λ))).symmetry _ _) _ _ _
       (leftDerivedUpperStar_map_derivedTensorBraiding_comp_tensorComparison x
         (dualizingComplex Λ f) ((L((f)^*[ModuleCat.{u + 1} Λ])).obj (dualizingComplex Λ g)))
-  · try simp only [IsIso.inv_inv]
+  · simp only [IsIso.inv_inv]
     rw [Iso.inv_comp_eq]
     exact (leftDerivedUpperStarTensorComparison_comp (ModuleCat.{u + 1} Λ) x' j x
       hx'j.symm _ _).symm

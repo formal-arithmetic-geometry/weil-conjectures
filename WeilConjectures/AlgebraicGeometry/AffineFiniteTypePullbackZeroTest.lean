@@ -77,7 +77,7 @@ theorem exists_affine_finiteType_pullback_zero_test
         ((adj.unit.app G).val.app (op V) (δ.app V x)) = 0
       rw [hx]
       simp
-    | add t t' ht ht' => simp [ht, ht']
+    | add t t' ht ht' => rw [map_add, map_add, ht, ht', add_zero]
   let S : Sieve W :=
     { arrows := fun Z _ ↦ ∃ A : X.affineOpens, Z ≤ A.1 ∧ A.1 ≤ W
       downward_closed := by

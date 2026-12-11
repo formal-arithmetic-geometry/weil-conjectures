@@ -76,7 +76,7 @@ theorem exists_hom_of_valuationRing_stalk [IsIntegral X] [IsProper (Y ↘ S)] [Y
   let P := f.toPartialMap
   have hP : P.domain = ⊤ := hdom
   have : IsIso P.domain.ι := Opens.isIso_ι_of_eq_top hP
-  have : f.IsOver S := by
+  have : f.IsOver (X ↘ S) (Y ↘ S) := by
     rw [RationalMap.isOver_iff]
     exact ((RationalMap.equivFunctionField (X ↘ S) (Y ↘ S)) ⟨g, hg⟩).2
   have h₁ : P.hom ≫ Y ↘ S = P.domain.ι ≫ X ↘ S := PartialMap.isOver_iff.mp inferInstance

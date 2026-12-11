@@ -114,6 +114,7 @@ private theorem unit_evaluation_bijective (X : RingedSpace.{u})
     change M.val.map (𝟙 (op ⊤)) (f (1 : (moduleRings X).obj.obj (op ⊤))) =
       f (1 : (moduleRings X).obj.obj (op ⊤))
     simp
+    rfl
 
 -- Transport the degree-zero bijection along the single-complex component isomorphism.
 private theorem map_bijective_of_source_iso

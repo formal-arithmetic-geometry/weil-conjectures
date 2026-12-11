@@ -145,7 +145,7 @@ theorem exists_essentiallySmooth_artinian_factorization_mod_prime_pow
   have : Etale Q D := Etale.of_equiv e.symm
   let g : D →+* B := A.val.toRingHom.comp e.toRingHom
   have hvalLocal : IsLocalHom A.val.toRingHom := by
-    apply (IsLocalRing.local_hom_TFAE A.val.toRingHom).out 5 1 |>.mp
+    apply (IsLocalRing.local_hom_tfae A.val.toRingHom).out 5 1 |>.mp
     change (IsLocalRing.maximalIdeal B).comap A.val.toRingHom = _
     rw [← IsLocalRing.map_maximalIdeal_of_surjective
       (Ideal.Quotient.mk ((q.map (algebraMap Λ (Localization.AtPrime q))) ^ n))
@@ -156,6 +156,9 @@ theorem exists_essentiallySmooth_artinian_factorization_mod_prime_pow
   have hgLocal : IsLocalHom g := RingHom.isLocalHom_comp _ _
   have hgFlat : g.Flat :=
     (RingHom.Flat.of_bijective e.bijective).comp hA.2.2.choose_spec.1
+  have : @IsScalarTower Q D (Localization (⊥ : Submonoid D)) Algebra.toSMul Algebra.toSMul
+      Algebra.toSMul :=
+    .of_algebraMap_eq fun _ ↦ rfl
   have hsmooth : EssentiallySmooth Q D := by
     refine ⟨D, inferInstance, inferInstance, inferInstance, ⊥, ?_⟩
     exact ⟨(IsLocalization.atUnits D (⊥ : Submonoid D)

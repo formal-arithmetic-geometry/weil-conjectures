@@ -10,6 +10,8 @@ public import WeilConjectures.Algebra.Homology.HomComplex
 public import WeilConjectures.Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
 public import Mathlib.Algebra.Homology.DerivedCategory.Basic
 public import Mathlib.Algebra.Homology.HomotopyCategory.KInjective
+public import Mathlib.Algebra.Category.Ring.Limits
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
 import WeilConjectures.Algebra.Homology.QuasiIsoHomComplexMap
 
 /-!

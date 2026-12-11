@@ -78,7 +78,7 @@ followed by the right unitor, and `w` the comparison map of `L`) along `L ⊣ H`
 tensor-hom adjunctions gives `A ◁ g ≫ α⁻¹ ≫ ev ▷ H 𝟙 ≫ σ`. -/
 lemma homEquiv_δ_uncurry_leftProjectionMorphism (L : C ⥤ D) [L.Monoidal] {H : D ⥤ C}
     (adj : L ⊣ H) {A B X : C} (g : X ⟶ (ihom A).obj B ⊗ H.obj (𝟙_ D)) :
-    adj.homEquiv _ _ (OplaxMonoidal.δ L A X ≫ uncurry ((adj.homEquiv _ _).symm
+    adj.homEquiv _ _ (OplaxMonoidal.δ L A X ≫ MonoidalClosed.uncurry ((adj.homEquiv _ _).symm
       ((g ≫ adj.leftProjectionMorphism _ (𝟙_ D) ≫ H.map (ρ_ _).hom) ≫
         H.map ((ihomComparison L A).app B)))) =
     A ◁ g ≫ (α_ _ _ _).inv ≫ (ihom.ev A).app B ▷ _ ≫ adj.leftProjectionMorphism B (𝟙_ D) ≫
@@ -103,7 +103,8 @@ lemma bijective_whiskerLeft_comp_ev_whiskerRight (P' P : C) [ExactPairing P' P] 
       (A ◁ g ≫ (α_ _ _ _).inv ≫ (ihom.ev A).app B ▷ P : A ⊗ X ⟶ B ⊗ P)) := by
   have h (f : X ⊗ P' ⟶ (ihom A).obj B) :
       (A ◁ tensorRightHomEquiv X P' P _ f ≫ (α_ _ _ _).inv ≫ (ihom.ev A).app B ▷ P :
-        A ⊗ X ⟶ B ⊗ P) = tensorRightHomEquiv (A ⊗ X) P' P B ((α_ _ _ _).hom ≫ uncurry f) := by
+        A ⊗ X ⟶ B ⊗ P) =
+        tensorRightHomEquiv (A ⊗ X) P' P B ((α_ _ _ _).hom ≫ MonoidalClosed.uncurry f) := by
     simp only [tensorRightHomEquiv, Equiv.coe_fn_mk, uncurry_eq]
     monoidal
   refine ⟨fun g₁ g₂ hg ↦ ?_, fun y ↦ ?_⟩
@@ -113,7 +114,7 @@ lemma bijective_whiskerLeft_comp_ev_whiskerRight (P' P : C) [ExactPairing P' P] 
     rw [h, h] at hg
     rw [uncurry_injective ((cancel_epi _).1 ((tensorRightHomEquiv _ _ _ _).injective hg))]
   · refine ⟨tensorRightHomEquiv X P' P _
-      (curry ((α_ A X P').inv ≫ (tensorRightHomEquiv (A ⊗ X) P' P B).symm y)), ?_⟩
+      (MonoidalClosed.curry ((α_ A X P').inv ≫ (tensorRightHomEquiv (A ⊗ X) P' P B).symm y)), ?_⟩
     dsimp only
     rw [h, uncurry_curry, Iso.hom_inv_id_assoc, Equiv.apply_symm_apply]
 
@@ -129,7 +130,8 @@ theorem isIso_ihomComparison_of_isIso_leftProjectionMorphism (L : C ⥤ D) [L.Mo
   rw [← isIso_iff_of_reflects_iso _ H, isIso_iff_yoneda_map_bijective]
   intro X
   let e : (X ⟶ H.obj ((ihom (L.obj A)).obj (L.obj B))) → (A ⊗ X ⟶ H.obj (L.obj B)) :=
-    fun y ↦ adj.homEquiv _ _ (OplaxMonoidal.δ L A X ≫ uncurry ((adj.homEquiv _ _).symm y))
+    fun y ↦ adj.homEquiv _ _
+      (OplaxMonoidal.δ L A X ≫ MonoidalClosed.uncurry ((adj.homEquiv _ _).symm y))
   have he : Function.Injective e := fun a b hab ↦ (adj.homEquiv _ _).symm.injective
     (uncurry_injective ((cancel_epi (OplaxMonoidal.δ L A X)).1
       ((adj.homEquiv _ _).injective hab)))

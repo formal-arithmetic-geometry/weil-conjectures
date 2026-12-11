@@ -69,7 +69,7 @@ variable {C : Type c} [Category.{v} C] [EssentiallySmall.{r} C]
   {R S : Sheaf J CommRingCat.{r}}
 open RestrictedTensorProof
 attribute [local implicit_reducible] SheafOfModules.restrictScalars SheafOfModules.unit
-  CategoryTheory.sheafCompose siteSheafTensorRight
+  siteSheafTensorRight
 omit [J.HasSheafCompose (forget₂ CommRingCat.{r} RingCat.{r})] in
 private theorem presentation_hom (M N : KFlatTotalTensorModel.Modules R) :
     (tensorRightPresentation R N).hom.app M = (tensorObjIsoSheafification M N).hom := by
@@ -156,7 +156,6 @@ end SheafOfModules
 namespace SheafOfModules
 attribute [local instance] isMonoidal_W_independentCoefficients monoidalCategory
 attribute [local implicit_reducible] SheafOfModules.unit PresheafOfModules.unit
-  CategoryTheory.sheafCompose
 private theorem unitor_inv_pure
     {C : Type c} [Category.{v} C] [EssentiallySmall.{max c v r} C]
     {J : GrothendieckTopology C}
@@ -190,7 +189,7 @@ set_option backward.isDefEq.respectTransparency.types true
 attribute [-instance] CategoryTheory.GrothendieckTopology.hasSheafify_of_essentiallySmall
 open PrincipalKoszulStrictReplacement PrincipalIntrinsicCompletion
 attribute [local implicit_reducible] completedIntegralCommRingSheafUnrestricted
-  CategoryTheory.sheafCompose IntegralOnSlice.Site IntegralOnSlice.siteCategory
+  IntegralOnSlice.Site IntegralOnSlice.siteCategory
   IntegralOnSlice.topology IntegralOnSlice.restrict IntegralOnSlice.ring
   IntegralOnSlice.finite IntegralOnSlice.projection
   PrincipalKoszulStrictReplacement.residue SheafOfModules.restrictScalars SheafOfModules.unit

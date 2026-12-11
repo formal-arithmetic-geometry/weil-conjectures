@@ -68,7 +68,7 @@ theorem specGeometricFrobenius_hom_ne_qPowerFrobenius {p : ℕ} (hp : p.Prime) (
   have hP : (Polynomial.X ^ (p ^ a * p ^ a) - Polynomial.X : Polynomial (AlgebraicClosure k)) =
       0 := by
     refine Polynomial.eq_zero_of_infinite_isRoot _ ?_
-    convert Set.infinite_univ (α := AlgebraicClosure k)
+    convert Set.infinite_univ (α := AlgebraicClosure k) using 1
     ext z
     simp [hroot z]
   have := congrArg (fun P : Polynomial (AlgebraicClosure k) ↦ P.coeff 1) hP

@@ -39,6 +39,7 @@ private theorem direct_transport {X Y : Scheme.{u}} {f g : X ⟶ Y} (e : f = g)
         (eqToHom (by cases e; rfl)) x := by
   cases e
   simp
+  rfl
 
 private theorem direct_map_apply {X Y : Scheme.{u}} (f : X ⟶ Y)
     {M N : coefficientSequenceModules l E X} (a : M ⟶ N) (n : ℕ) (U : Y.ProEt)

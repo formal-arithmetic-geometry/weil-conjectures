@@ -54,7 +54,7 @@ def cechCapModuleMap (G : X.Modules) {W Z : X.Opens} (h : W ≤ Z) :
   app V := ModuleCat.ofHom
     (X := (cechCapModule G Z).obj V) (Y := (cechCapModule G W).obj V)
     { toFun := fun s ↦ G.val.map (homOfLE (inf_le_inf_left V.unop h)).op s
-      map_add' := by intros; simp
+      map_add' := by intros; exact map_add _ _ _
       map_smul' := by
         intro a s
         change G.val.map (homOfLE (inf_le_inf_left V.unop h)).op
@@ -189,7 +189,7 @@ def alternatingCechSheafPresheafComplex {r : ℕ} (U : Fin r → X.Opens) (G : X
 def cechCapModuleUnit (G : X.Modules) (W : X.Opens) : G.val ⟶ cechCapModule G W where
   app V := ModuleCat.ofHom (X := G.val.obj V) (Y := (cechCapModule G W).obj V)
     { toFun := fun s ↦ G.val.map (homOfLE (inf_le_left : V.unop ⊓ W ≤ V.unop)).op s
-      map_add' := by intros; simp
+      map_add' := by intros; exact map_add _ _ _
       map_smul' := by intro a s; exact G.val.map_smul _ a s }
   naturality := by
     intro V Z h

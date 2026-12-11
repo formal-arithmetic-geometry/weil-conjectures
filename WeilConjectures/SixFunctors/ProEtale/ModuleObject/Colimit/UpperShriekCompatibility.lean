@@ -70,6 +70,15 @@ open Scheme
 variable (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ)
   {k : Type u} [Field k] [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)]
 
+/-- A horizontal composite of invertible 2-squares is invertible. -/
+private lemma isIso_twoSquare_hComp {C₁ C₂ C₃ C₄ C₅ C₆ : Type*} [Category* C₁] [Category* C₂]
+    [Category* C₃] [Category* C₄] [Category* C₅] [Category* C₆] {T : C₁ ⥤ C₂} {L : C₁ ⥤ C₃}
+    {R : C₂ ⥤ C₄} {B : C₃ ⥤ C₄} {T' : C₂ ⥤ C₅} {R' : C₅ ⥤ C₆} {B' : C₄ ⥤ C₆}
+    (w : TwoSquare T L R B) (w' : TwoSquare T' R R' B') [IsIso w] [IsIso w'] :
+    IsIso (w.hComp w') := by
+  unfold TwoSquare.hComp
+  infer_instance
+
 /-! ### (Shriek) and the exchange for `f^!` -/
 
 section Shriek
@@ -191,8 +200,7 @@ lemma isIso_boundedConstructibleUpperShriekOfCompactificationToPadicAlgCl
     [IsIso (boundedConstructibleProperUpperShriekToPadicAlgCl ℓ E c)] :
     IsIso (boundedConstructibleUpperShriekOfCompactificationToPadicAlgCl ℓ E c) := by
   rw [boundedConstructibleUpperShriekOfCompactificationToPadicAlgCl_eq]
-  unfold TwoSquare.hComp
-  infer_instance
+  exact isIso_twoSquare_hComp _ _
 
 end OfCompactification
 

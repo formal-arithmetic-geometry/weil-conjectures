@@ -8,6 +8,7 @@ public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
 public import Mathlib.CategoryTheory.Adjunction.Additive
 public import Mathlib.CategoryTheory.Functor.Derived.LeftDerived
 public import WeilConjectures.RingTheory.RingPseudoCoherent
+import Mathlib.LinearAlgebra.TensorProduct.Basis
 import Mathlib.LinearAlgebra.TensorProduct.Quotient
 import Mathlib.RingTheory.Ideal.Quotient.Nilpotent
 import WeilConjectures.Algebra.Homology.BoundedFlatKFlat

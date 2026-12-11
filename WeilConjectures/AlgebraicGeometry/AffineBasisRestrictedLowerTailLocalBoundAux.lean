@@ -25,6 +25,58 @@ open CategoryTheory CategoryTheory.Limits TopologicalSpace
 set_option autoImplicit false
 namespace AlgebraicGeometry
 
+/-- The restriction to `V` of an injective resolution of `M` is an injective resolution of the
+restriction of `M`. -/
+private noncomputable def schemeOpenRestrictionInjectiveResolution
+    (X : Scheme.{u}) (V : X.Opens) (M : X.Modules) (I : InjectiveResolution M) :
+    InjectiveResolution ((schemeOpenRestriction X V).obj M) :=
+  letI : (schemeOpenRestriction X V).PreservesZeroMorphisms :=
+    Functor.preservesZeroMorphisms_of_additive _
+  { cocomplex := ((schemeOpenRestriction X V).mapHomologicalComplex (.up ℕ)).obj I.cocomplex
+    injective n := by
+      have h := (RingedSpace.restrict_injectiveResolution X.toRingedSpace V M I).2 n
+      exact (Scheme.Modules.overEquiv V).functor.injective_obj_of_injective h
+    ι := ((HomologicalComplex.singleMapHomologicalComplex (schemeOpenRestriction X V)
+        (.up ℕ) 0).app M).inv ≫
+      ((schemeOpenRestriction X V).mapHomologicalComplex (.up ℕ)).map I.ι
+    quasiIso := by infer_instance }
+
+/-- Sections on `U` of the restriction to `V` are sections on the image of `U` in `X`. -/
+private noncomputable def schemeOpenRestrictionSectionsIso
+    (X : Scheme.{u}) (V : X.Opens) (U : Opens V.toScheme) :
+    schemeOpenRestriction X V ⋙ RingedSpace.openModuleSections V.toScheme.toRingedSpace U ≅
+      RingedSpace.openModuleSections X.toRingedSpace (V.ι ''ᵁ U) :=
+  Functor.isoWhiskerRight (Scheme.Modules.overFunctorEquiv V) _ ≪≫
+    NatIso.ofComponents (fun (N : X.Modules) ↦ Scheme.Modules.restrictAppIso V.ι N U)
+      (by
+        intro N N' f
+        change _ ≫ 𝟙 _ = 𝟙 _ ≫ _
+        simp only [Category.comp_id, Category.id_comp]
+        rfl)
+
+/-- Cohomology on an open of `V` of the restriction of a module agrees with cohomology on the
+image open of `X`. -/
+private theorem nonempty_openModuleCohomology_schemeOpenRestriction_iso
+    (X : Scheme.{u}) (V : X.Opens) (M : X.Modules) (U : Opens V.toScheme) (p : ℕ) :
+    Nonempty ((RingedSpace.openModuleCohomology V.toScheme.toRingedSpace p U).obj
+        ((schemeOpenRestriction X V).obj M) ≅
+      (RingedSpace.openModuleCohomology X.toRingedSpace p (V.ι ''ᵁ U)).obj M) := by
+  let : EnoughInjectives X.Modules :=
+    (RingedSpace.moduleSheaves_abelian_enoughInjectives X.toRingedSpace).2
+  let : EnoughInjectives V.toScheme.Modules :=
+    (RingedSpace.moduleSheaves_abelian_enoughInjectives V.toScheme.toRingedSpace).2
+  let I := injectiveResolution M
+  let J := schemeOpenRestrictionInjectiveResolution X V M I
+  let T := RingedSpace.openModuleSections V.toScheme.toRingedSpace U
+  let T' := RingedSpace.openModuleSections X.toRingedSpace (V.ι ''ᵁ U)
+  let : T.Additive := RingedSpace.openModuleSections_additive _ _
+  let : T'.Additive := RingedSpace.openModuleSections_additive _ _
+  let eComplex := (NatIso.mapHomologicalComplex (schemeOpenRestrictionSectionsIso X V U)
+    (.up ℕ)).app I.cocomplex
+  exact ⟨J.isoRightDerivedObj T p ≪≫
+    (HomologicalComplex.homologyFunctor AddCommGrpCat (.up ℕ) p).mapIso eComplex ≪≫
+    (I.isoRightDerivedObj T' p).symm⟩
+
 set_option backward.isDefEq.respectTransparency.types true in
 -- Comparing the transported injective resolution and its section complexes needs extra elaboration.
 /-- Local vanishing on each affine open; this is the cohomological core of the
@@ -70,42 +122,7 @@ theorem affineBasisRestrictedLowerTail_local_vanishing
     have hWV : W ≤ V := by
       simpa [W] using (Scheme.Hom.image_le_opensRange V.ι U)
     let M := F.homology q
-    have eCoh : Nonempty ((S.obj (R.obj M)) ≅
-        (RingedSpace.openModuleCohomology X.toRingedSpace p W).obj M) := by
-      let : EnoughInjectives X.Modules :=
-        (RingedSpace.moduleSheaves_abelian_enoughInjectives X.toRingedSpace).2
-      let : EnoughInjectives V.toScheme.Modules :=
-        (RingedSpace.moduleSheaves_abelian_enoughInjectives V.toScheme.toRingedSpace).2
-      let I := injectiveResolution M
-      have hinj (n : ℕ) : Injective (R.obj (I.cocomplex.X n)) := by
-        have h := (RingedSpace.restrict_injectiveResolution
-          X.toRingedSpace V M I).2 n
-        exact (Scheme.Modules.overEquiv V).functor.injective_obj_of_injective h
-      let e₀ := (HomologicalComplex.singleMapHomologicalComplex R (.up ℕ) 0).app M
-      let J : InjectiveResolution (R.obj M) :=
-        { cocomplex := (R.mapHomologicalComplex (.up ℕ)).obj I.cocomplex
-          injective := hinj
-          ι := e₀.inv ≫ (R.mapHomologicalComplex (.up ℕ)).map I.ι
-          quasiIso := by infer_instance }
-      let T := RingedSpace.openModuleSections V.toScheme.toRingedSpace U
-      let T' := RingedSpace.openModuleSections X.toRingedSpace W
-      let : T.Additive := RingedSpace.openModuleSections_additive _ _
-      let : T'.Additive := RingedSpace.openModuleSections_additive _ _
-      let eS : Scheme.Modules.restrictFunctor V.ι ⋙ T ≅ T' :=
-        NatIso.ofComponents (fun (N : X.Modules) ↦
-          Scheme.Modules.restrictAppIso V.ι N U)
-          (by
-            intro N N' f
-            change _ ≫ 𝟙 _ = 𝟙 _ ≫ _
-            simp only [Category.comp_id, Category.id_comp]
-            rfl)
-      let eSections : R ⋙ T ≅ T' :=
-        Functor.isoWhiskerRight (Scheme.Modules.overFunctorEquiv V) T ≪≫ eS
-      let eComplex := (NatIso.mapHomologicalComplex eSections (.up ℕ)).app I.cocomplex
-      exact ⟨J.isoRightDerivedObj T p ≪≫
-        (HomologicalComplex.homologyFunctor AddCommGrpCat (.up ℕ) p).mapIso eComplex ≪≫
-        (I.isoRightDerivedObj T' p).symm⟩
-    obtain ⟨eCoh⟩ := eCoh
+    obtain ⟨eCoh⟩ := nonempty_openModuleCohomology_schemeOpenRestriction_iso X V M U p
     obtain ⟨eAb⟩ := nonempty_openModuleCohomology_addEquiv_restrict_H X M W p
     have hM : Subsingleton ((M.restrict W.ι).H p) := by
       obtain ⟨r, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hp)

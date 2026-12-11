@@ -26,7 +26,7 @@ open CategoryTheory CategoryTheory.Limits TopologicalSpace
 
 namespace AlgebraicGeometry
 
-attribute [local instance] Functor.additive_of_preserves_binary_products
+attribute [local instance]
   comp_preservesFiniteLimits comp_preservesFiniteColimits
 
 set_option backward.isDefEq.respectTransparency false in
@@ -238,9 +238,34 @@ private lemma transport
   simp only [CategoryTheory.Functor.comp_map] at hn
   rw [← S.mapDerivedCategory.map_comp_assoc, hqa,
     S.mapDerivedCategory.map_comp_assoc, reassoc_of% hn]
+
 end RestrictionTransport
 
 end
+
+namespace RestrictionTransport
+
+/-- The transport functor from the localized site to the open subscheme is additive. -/
+lemma overEquiv_functor_additive {X : Scheme.{u}} (U : X.Opens) :
+    (Equivalence.functor
+      (C := SheafOfModules.{u} ((moduleRings X.toRingedSpace).over U))
+      (D := SheafOfModules.{u} (moduleRings U.toScheme.toRingedSpace))
+      (Scheme.Modules.overEquiv U)).Additive :=
+  Functor.additive_of_preserves_binary_products _
+
+/-- The transport functor from the open subscheme to the localized site is additive. -/
+lemma overEquiv_inverse_additive {X : Scheme.{u}} (U : X.Opens) :
+    (Equivalence.inverse
+      (C := SheafOfModules.{u} ((moduleRings X.toRingedSpace).over U))
+      (D := SheafOfModules.{u} (moduleRings U.toScheme.toRingedSpace))
+      (Scheme.Modules.overEquiv U)).Additive := by
+  have := overEquiv_functor_additive U
+  exact Equivalence.inverse_additive _
+
+end RestrictionTransport
+
+attribute [local instance] RestrictionTransport.overEquiv_functor_additive
+  RestrictionTransport.overEquiv_inverse_additive
 
 set_option backward.isDefEq.respectTransparency false in
 set_option synthInstance.maxSize 2048 in

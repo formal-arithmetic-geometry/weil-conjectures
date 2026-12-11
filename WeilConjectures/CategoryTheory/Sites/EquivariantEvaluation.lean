@@ -322,7 +322,7 @@ lemma isLocallySurjective_coevaluationRep_map (hT : ∀ ⦃S : Sieve T⦄, S ∈
   refine J.superset_covering (fun W' f hf ↦ ?_) hS
   let := MulAction.compHom (T ⟶ W') a
   obtain ⟨s', hs', hπs'⟩ := MulAction.exists_equivariant_lift_of_free (hSfree f hf)
-    (fun h m ↦ M.ρ h m) (fun g h m ↦ by rw [map_mul, Module.End.mul_apply])
+    (fun h m ↦ M.ρ h m) (fun g h m ↦ by rw [map_mul, mul_apply_eq_comp])
     (fun h n ↦ N.ρ h n) π.hom ((Rep.epi_iff_surjective π).1 inferInstance)
     (fun h m ↦ Rep.hom_comm_apply π h m) (fun t ↦ s.1 (t ≫ f))
     (fun h t ↦ by

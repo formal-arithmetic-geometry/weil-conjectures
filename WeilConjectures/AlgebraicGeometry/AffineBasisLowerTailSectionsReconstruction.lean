@@ -153,9 +153,9 @@ theorem affineBasisLowerTail_sections_reconstruction
   let R := (schemeOpenRestriction X V).mapDerivedCategory
   let H := RingedSpace.openModuleSections.{u} V.toScheme.toRingedSpace ⊤
   have : H.Additive := RingedSpace.openModuleSections_additive _ _
-  have : PreservesLimitsOfShape (Discrete ℕ) H := by
-    dsimp [H, RingedSpace.openModuleSections]
-    infer_instance
+  have : PreservesLimitsOfShape (Discrete ℕ) H :=
+    comp_preservesLimitsOfShape (SheafOfModules.forget _)
+      (PresheafOfModules.toPresheaf _ ⋙ (evaluation _ _).obj _)
   let s := DerivedCategory.TStructure.t
     (C := SheafOfModules.{u} (moduleRings V.toScheme.toRingedSpace))
   let T : ℕ → DerivedCategory

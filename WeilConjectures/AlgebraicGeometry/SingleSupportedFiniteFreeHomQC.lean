@@ -67,10 +67,20 @@ theorem single_supported_finiteFree_hom_qc
       (R := (moduleRings X.toRingedSpace).over U) (ULift.{u} (Fin r))))
     (hI : ∀ i : ℤ, (I.homology i).IsQuasicoherent) (n : ℤ) :
     ((homComplex (R := X.toRingedSpace.sheaf.over U) E I).homology n).IsQuasicoherent := by
+  have (V : Over U) :
+      HasWeakSheafify (((Opens.grothendieckTopology X).over U).over V) AddCommGrpCat.{u} :=
+    inferInstance
+  have (V : Over U) :
+      (((Opens.grothendieckTopology X).over U).over V).WEqualsLocallyBijective
+        AddCommGrpCat.{u} := inferInstance
+  let : Abelian (SheafOfModules.{u} ((moduleRings X.toRingedSpace).over U)) := inferInstance
   obtain ⟨r, ⟨hf⟩⟩ := hfree
   obtain ⟨eH⟩ := single_supported_finiteFree_homology_iso X U E I k hE r hf n
   let F := (Scheme.Modules.overEquiv U).functor
   let M := I.homology (k + n)
+  have : HasCoproduct (fun _ : ULift.{u} (Fin r) ↦ M) := inferInstance
+  have : (SheafOfModules.isQuasicoherent
+      ((moduleRings X.toRingedSpace).over U)).IsClosedUnderIsomorphisms := inferInstance
   have hM : (F.obj M).IsQuasicoherent := qc_overEquiv X U M (hI (k + n))
   have hsum : (∐ (fun _ : ULift.{u} (Fin r) ↦ F.obj M)).IsQuasicoherent :=
     @Scheme.Modules.isQuasicoherent_sigma U.toScheme _

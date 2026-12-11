@@ -135,7 +135,8 @@ lemma homologyClass_eq_homologyπ (z : LinearMap.ker (K.d j k).hom)
     (ModuleCat.mono_iff_injective (K.iCycles j)).1 inferInstance
       ((K.iCycles_cyclesIsoSc'_inv_moduleCatCyclesIso_inv hi hk z).trans hy.symm)
   rw [← hw, ← CategoryTheory.comp_apply, ← K.π_homologyIsoSc'_inv i j k hi hk,
-    CategoryTheory.comp_apply, ShortComplex.moduleCatCyclesIso_inv_π_apply]
+    CategoryTheory.comp_apply, ← CategoryTheory.comp_apply (K.sc' i j k).moduleCatCyclesIso.inv,
+    ShortComplex.moduleCatCyclesIso_inv_π, CategoryTheory.comp_apply]
   rfl
 
 /-- **Naturality of the classes of cycles**: a morphism of complexes maps the class of a cycle

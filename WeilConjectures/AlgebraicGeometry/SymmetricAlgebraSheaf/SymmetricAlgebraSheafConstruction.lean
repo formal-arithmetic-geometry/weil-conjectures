@@ -37,7 +37,7 @@ noncomputable def restriction {U V : X.Opensᵒᵖ} (i : U ⟶ V) :
     ((algebraMap (X.presheaf.obj V) (sections F V)).comp (X.presheaf.map i).hom).toAlgebra
   let f : F.val.obj U →ₗ[X.presheaf.obj U] sections F V :=
     { toFun := fun x ↦ SymmetricAlgebra.ι (X.presheaf.obj V) (F.val.obj V) (F.val.map i x)
-      map_add' := by intro x y; simp
+      map_add' := by intro x y; rw [← map_add]; exact congrArg _ (map_add (F.val.map i).hom x y)
       map_smul' := by
         intro r x
         rw [F.val.map_smul]
@@ -74,7 +74,7 @@ noncomputable def presheaf : X.Opensᵒᵖ ⥤ CommRingCat.{u} where
     intro a
     induction a using SymmetricAlgebra.induction with
     | algebraMap r => simp
-    | ι x => simp
+    | ι x => simp; rfl
     | mul a b ha hb => simp_all
     | add a b ha hb => simp_all
   map_comp i k := by

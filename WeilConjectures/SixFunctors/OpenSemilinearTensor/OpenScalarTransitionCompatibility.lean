@@ -49,7 +49,6 @@ attribute [local implicit_reducible] WeilConjectures.coefficientSequenceEvaluati
   WeilConjectures.completedIntegralCommRingSheafUnrestricted
   WeilConjectures.integralCoefficientCommRingSheaf
   WeilConjectures.integralCoefficientSheaf
-  CategoryTheory.sheafCompose
   WeilConjectures.SemilinearSections.systemRing
   WeilConjectures.SemilinearSections.ringPresheaf
   WeilConjectures.SemilinearSections.rings

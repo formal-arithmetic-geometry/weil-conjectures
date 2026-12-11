@@ -10,6 +10,7 @@ public import WeilConjectures.AlgebraicGeometry.Coherent
 import WeilConjectures.Mathlib.Algebra.Category.ModuleCat.Presheaf.Sheafification
 import Mathlib.CategoryTheory.Sites.Abelian
 import Mathlib.Algebra.Category.Grp.EpiMono
+import Mathlib.Algebra.Category.Grp.FilteredColimits
 import WeilConjectures.AlgebraicGeometry.ModuleGeneratingSectionsLocalSelection
 import Mathlib.CategoryTheory.Sites.EpiMono
 
@@ -43,6 +44,11 @@ private theorem epi_overMap_iff_local_lifts
               (Over.homMk (homOfLE hZW)).op t := by
   let T := SheafOfModules.toSheaf.{u} ((moduleRings X.toRingedSpace).over K)
   let ψ := (overMap (moduleRings X.toRingedSpace) (homOfLE hKV)).map φ
+  have : HasSheafify ((Opens.grothendieckTopology X).over K) AddCommGrpCat.{u} := inferInstance
+  have : ((Opens.grothendieckTopology X).over K).WEqualsLocallyBijective AddCommGrpCat.{u} :=
+    inferInstance
+  have : Limits.PreservesFiniteColimits T := inferInstance
+  have : T.PreservesEpimorphisms := inferInstance
   rw [← T.epi_map_iff_epi ψ, ← CategoryTheory.Sheaf.isLocallySurjective_iff_epi']
   constructor
   · intro h W hWK t x hx

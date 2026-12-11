@@ -128,8 +128,8 @@ theorem integralQuotientCompletion_exact
   let : H.CommShift ℤ := sH
   let : H.IsTriangulated := hH
   let : NatTrans.CommShift β ℤ := hβ
-  let P : Set (HomotopyCategory A (.up ℤ)) := fun X ↦
-    ∃ K : Cx l E T none, Good l E T none K ∧ q.obj K = X
+  let P : Set (HomotopyCategory A (.up ℤ)) :=
+    {X | ∃ K : Cx l E T none, Good l E T none K ∧ q.obj K = X}
   have hres : ∀ X : HomotopyCategory A (.up ℤ),
       ∃ (Y : HomotopyCategory A (.up ℤ)) (a : Y ⟶ X), Y ∈ P ∧ W a := by
     intro X

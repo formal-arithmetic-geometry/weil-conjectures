@@ -146,6 +146,7 @@ omit [Abelian.HasFunctorialFlatResolution C] in
 lemma ιTensorObj_mapHomologicalComplex_projectionMorphism_f (Z : CochainComplex (Mod C S) ℤ)
     (P : CochainComplex (Mod C R) ℤ) (p q n : ℤ) (h : p + q = n) :
     letI := extendScalarsMonoidal φ
+    letI := (extendScalars φ).mapCochainComplexMonoidal
     HomologicalComplex.ιTensorObj (((comap φ).mapHomologicalComplex (ComplexShape.up ℤ)).obj Z)
         P p q n h ≫
       (((extendRestrictAdjunction φ).mapHomologicalComplex
@@ -153,6 +154,7 @@ lemma ιTensorObj_mapHomologicalComplex_projectionMorphism_f (Z : CochainComplex
     projectionHom φ (Z.X p) (P.X q) ≫ (comap φ).map (HomologicalComplex.ιTensorObj Z
       (((extendScalars φ).mapHomologicalComplex (ComplexShape.up ℤ)).obj P) p q n h) := by
   let := extendScalarsMonoidal φ
+  let := (extendScalars φ).mapCochainComplexMonoidal
   have hu := (extendRestrictAdjunction φ).unit.naturality
     (HomologicalComplex.ιTensorObj (((comap φ).mapHomologicalComplex (ComplexShape.up ℤ)).obj Z)
       P p q n h)
@@ -178,9 +180,11 @@ of scalars is an isomorphism. -/
 lemma isIso_mapHomologicalComplex_projectionMorphism (Z : CochainComplex (Mod C S) ℤ)
     (P : CochainComplex (Mod C R) ℤ) :
     letI := extendScalarsMonoidal φ
+    letI := (extendScalars φ).mapCochainComplexMonoidal
     IsIso (((extendRestrictAdjunction φ).mapHomologicalComplex
         (ComplexShape.up ℤ)).projectionMorphism Z P) := by
   let := extendScalarsMonoidal φ
+  let := (extendScalars φ).mapCochainComplexMonoidal
   have (n : ℤ) : IsIso ((((extendRestrictAdjunction φ).mapHomologicalComplex
       (ComplexShape.up ℤ)).projectionMorphism Z P).f n) :=
     isIso_of_isColimit_cofan
@@ -196,11 +200,13 @@ complexes, is the image of the projection morphism of the adjunction induced on 
 lemma mapHomotopyCategory_projectionMorphism_quotient (Z : CochainComplex (Mod C S) ℤ)
     (P : CochainComplex (Mod C R) ℤ) :
     letI := extendScalarsMonoidal φ
+    letI := (extendScalars φ).mapCochainComplexMonoidal
     ((extendRestrictAdjunction φ).mapHomotopyCategory (ComplexShape.up ℤ)).projectionMorphism
         ((HomotopyCategory.quotient _ _).obj Z) ((HomotopyCategory.quotient _ _).obj P) =
       (HomotopyCategory.quotient _ _).map (((extendRestrictAdjunction φ).mapHomologicalComplex
         (ComplexShape.up ℤ)).projectionMorphism Z P) := by
   let := extendScalarsMonoidal φ
+  let := (extendScalars φ).mapCochainComplexMonoidal
   rw [Adjunction.projectionMorphism, Adjunction.projectionMorphism, Adjunction.homEquiv_unit,
     Adjunction.homEquiv_unit, Functor.map_comp]
   erw [Adjunction.mapHomotopyCategory_unit_app_quotient]
@@ -280,6 +286,7 @@ theorem isIso_derivedExtendMapDerivedCategoryAdjunction_projectionMorphism
     letI := (extendScalars φ).leftDerivedFunctorMonoidal
     IsIso ((derivedExtendMapDerivedCategoryAdjunction φ).projectionMorphism N K) := by
   let := extendScalarsMonoidal φ
+  let := (extendScalars φ).mapCochainComplexMonoidal
   let := (extendScalars φ).leftDerivedFunctorMonoidal
   have := Localization.essSurj (DerivedCategory.Qh (C := Mod C S))
     (HomotopyCategory.quasiIso (Mod C S) (ComplexShape.up ℤ))

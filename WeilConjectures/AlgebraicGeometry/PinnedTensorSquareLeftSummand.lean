@@ -314,10 +314,11 @@ theorem pinned_tensor_square_left_summand
     arg 2
     arg 1
     rw [D.map_id]
-  exact summand_chase _ _ _ _ _
+  have hsc := summand_chase _ _ _ _ _
     ((HomologicalComplex.eval _ _ n).mapIso
       (e' (HC.obj P) N))
     _ _ _ _ _ _ _ _ _ (tx (H.obj (P.X p)) (H.obj (Q.X q))).hom
     _ _ _ _ hgs hn hc hja ht ha hm
-
+  dsimp only [HC, DC, D, H₀, S₀, Functor.mapIso_inv, HomologicalComplex.eval_map] at hsc ⊢
+  convert hsc using 2
 end AlgebraicGeometry

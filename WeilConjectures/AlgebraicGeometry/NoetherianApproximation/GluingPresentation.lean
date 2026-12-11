@@ -392,7 +392,7 @@ lemma mem_localizationSubring_of_numerator_mem {U : S.Opens} (hU : IsAffineOpen 
 /-- The finitely many *witnesses* of chart `a`: the basic-open elements of the chart, and the
 coefficients (resp. numerators of the coefficients) witnessing the unit conditions of a stage.
 Every family of subrings containing the witnesses satisfies the unit conditions of a stage. -/
-def witnesses (a : G.ι) : Set Γ(S, G.U a) :=
+noncomputable def witnesses (a : G.ι) : Set Γ(S, G.U a) :=
   Set.range (fun p : Σ b, G.κ a b ↦ G.f a p.1 p.2) ∪
   Set.range (fun p : Σ b, G.κ b a ↦ G.g p.1 a p.2) ∪
   Set.range (G.unitSelfCoeff a) ∪

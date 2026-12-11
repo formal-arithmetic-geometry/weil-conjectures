@@ -318,7 +318,7 @@ theorem hasEigenvalue_stalkAt_adicConstant_iff {α : PadicAlgCl l} :
     obtain ⟨x, hx⟩ := h.exists_hasEigenvector
     rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff] at hx
     have h0 : (1 - α) • x = 0 := by
-      rw [sub_smul, one_smul, ← hx.1, Module.End.one_apply, sub_self]
+      rw [sub_smul, one_smul, ← hx.1, one_apply_eq_self, sub_self]
     exact (sub_eq_zero.1 ((smul_eq_zero.1 h0).resolve_right hx.2)).symm
   · rintro rfl
     have := nontrivial_stalkAt_adicConstant (k₀ := k₀) (l := l) s m hs

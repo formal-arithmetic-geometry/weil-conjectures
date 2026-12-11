@@ -45,6 +45,7 @@ variable {C : Type*} [Category* C] [Preadditive C] [HasZeroObject C] [MonoidalCa
   [∀ (X₁ X₂ X₃ : GradedObject ℤ C), GradedObject.HasGoodTensorTensor₂₃ X₁ X₂ X₃]
   (K L M : CochainComplex C ℤ)
 
+omit [∀ (X₁ : C), PreservesColimit (Functor.empty C) ((curriedTensor C).obj X₁)] in
 /-- The associator commutes with the shift of the first factor:
 `(K⟦a⟧ ⊗ L) ⊗ M ≅ K⟦a⟧ ⊗ (L ⊗ M) ≅ (K ⊗ (L ⊗ M))⟦a⟧` is
 `(K⟦a⟧ ⊗ L) ⊗ M ≅ (K ⊗ L)⟦a⟧ ⊗ M ≅ ((K ⊗ L) ⊗ M)⟦a⟧ ≅ (K ⊗ (L ⊗ M))⟦a⟧`. -/
@@ -78,6 +79,7 @@ lemma associator_hom_comp_mapBifunctorShift₁Iso_hom (a : ℤ) :
   exact e.symm
 
 
+omit [∀ (X₁ : C), PreservesColimit (Functor.empty C) ((curriedTensor C).obj X₁)] in
 /-- The associator commutes with the shift of the second factor:
 `(K ⊗ L⟦b⟧) ⊗ M ≅ K ⊗ (L⟦b⟧ ⊗ M) ≅ K ⊗ (L ⊗ M)⟦b⟧ ≅ (K ⊗ (L ⊗ M))⟦b⟧` is
 `(K ⊗ L⟦b⟧) ⊗ M ≅ (K ⊗ L)⟦b⟧ ⊗ M ≅ ((K ⊗ L) ⊗ M)⟦b⟧ ≅ (K ⊗ (L ⊗ M))⟦b⟧`. -/
@@ -118,6 +120,7 @@ lemma associator_hom_comp_whiskerLeft_mapBifunctorShift₁Iso_hom (b : ℤ) :
   rw [ι₁₂_eq K L M p (q + b) r (p + q + b) (n + b) (by omega) (by omega), assoc] at e
   exact e.symm
 
+omit [∀ (X₁ : C), PreservesColimit (Functor.empty C) ((curriedTensor C).obj X₁)] in
 /-- The associator commutes with the shift of the third factor:
 `(K ⊗ L) ⊗ M⟦c⟧ ≅ K ⊗ (L ⊗ M⟦c⟧) ≅ K ⊗ (L ⊗ M)⟦c⟧ ≅ (K ⊗ (L ⊗ M))⟦c⟧` is
 `(K ⊗ L) ⊗ M⟦c⟧ ≅ ((K ⊗ L) ⊗ M)⟦c⟧ ≅ (K ⊗ (L ⊗ M))⟦c⟧`. -/

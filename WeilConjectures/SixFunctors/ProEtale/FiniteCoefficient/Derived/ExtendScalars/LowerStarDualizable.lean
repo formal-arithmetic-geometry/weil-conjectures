@@ -71,7 +71,10 @@ theorem isIso_rightDerivedLowerStarProjectionMap_app_app_of_isDualizable {Y Z : 
   let := (ProEtale.upperStar A g).leftDerivedFunctorMonoidal
   obtain ⟨_⟩ := DerivedCategory.nonempty_braidedCategory (Sheaf (ProEt.topology Y) A)
   exact (derivedUpperStarLowerStarAdjunction A g)
-    |>.isIso_rightAdjointProjectionMap_app_app_of_isDualizable _ (fun _ _ ↦ rfl) M hL
+    |>.isIso_rightAdjointProjectionMap_app_app_of_isDualizable _ (fun a b ↦
+      (congrArg (fun t ↦ (t.app a).app b)
+        (ProEtale.leftDerivedUpperStarTensorComparison_eq_leftDerivedTensorComparison A g)).trans
+        (Functor.leftDerivedFunctorMonoidal_δ _ a b).symm) M hL
 
 end ProjectionFormula
 

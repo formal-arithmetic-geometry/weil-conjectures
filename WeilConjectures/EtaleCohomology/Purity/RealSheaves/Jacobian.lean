@@ -368,7 +368,8 @@ theorem _root_.AlgebraicGeometry.Scheme.Hom.eq_zero_of_mem_tateModule_pic_of_for
   funext n
   have hsn : s n = 0 := congrFun h0 n
   have := (d.equivTorsion n).apply_symm_apply ⟨t n, hN n⟩
-  rw [show (d.equivTorsion n).symm ⟨t n, hN n⟩ = 0 from Subtype.ext hsn, map_zero] at this
+  rw [show (d.equivTorsion n).symm ⟨t n, hN n⟩ = 0 from Subtype.ext hsn,
+    (d.equivTorsion n).map_zero] at this
   exact (congrArg Subtype.val this).symm
 end JacobianTorsionDatum
 

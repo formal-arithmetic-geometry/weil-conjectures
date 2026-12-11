@@ -57,9 +57,11 @@ theorem affine_open_derived_truncation_comparison
   let : HasDerivedCategory AddCommGrpCat.{v} := HasDerivedCategory.standard _
   have : EnoughInjectives C :=
     (RingedSpace.moduleSheaves_abelian_enoughInjectives X.toRingedSpace).2
-  have : PreservesLimitsOfShape (Discrete ℕ) F := by
-    dsimp [F, S, V]
-    infer_instance
+  have : PreservesLimitsOfShape (Discrete ℕ) S :=
+    comp_preservesLimitsOfShape (SheafOfModules.forget (moduleRings X.toRingedSpace))
+      (PresheafOfModules.evaluation (moduleRings X.toRingedSpace).obj (op U))
+  have : PreservesLimitsOfShape (Discrete ℕ) V := inferInstance
+  have : PreservesLimitsOfShape (Discrete ℕ) F := comp_preservesLimitsOfShape S V
   have hN (M : C) (hM : M.IsQuasicoherent) (p : ℕ) (hp : 1 ≤ p) :
       IsZero ((F.rightDerived p).obj M) := by
     have := hM

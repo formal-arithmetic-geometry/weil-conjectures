@@ -59,7 +59,8 @@ theorem idempotentCharpoly_monic_of_map_monic
     have hzero : ∀ e : A, e * e = e → Ideal.Quotient.mk I e = 0 → e = 0 := by
       intro e he hq
       have hj := hI (Ideal.Quotient.eq_zero_iff_mem.mp hq)
-      have hu : IsUnit (e * (-1) + 1) := Ideal.mem_jacobson_bot.mp hj (-1)
+      have hu : IsUnit (e * (-1) + 1) :=
+        Ring.mem_jacobson_iff.mp (Ideal.jacobson_bot (R := A) ▸ hj) (-1)
       apply hu.mul_right_eq_zero.mp
       calc
         (e * (-1) + 1) * e = -(e * e) + e := by ring

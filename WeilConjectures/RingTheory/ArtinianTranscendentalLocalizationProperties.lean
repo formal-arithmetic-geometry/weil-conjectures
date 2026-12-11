@@ -73,7 +73,7 @@ theorem localization_artinian_transcendental_properties
       have hz : f.map (IsLocalRing.residue D) = 0 :=
         (transcendental_iff.mp hx) _ (he.trans ((IsLocalRing.residue_eq_zero_iff _).mpr hf))
       intro n
-      have hn := congrArg (fun p => Polynomial.coeff p n) hz
+      have hn := congrArg (fun p : Polynomial _ => p.coeff n) hz
       simpa only [Polynomial.coeff_map, Polynomial.coeff_zero,
         IsLocalRing.residue_eq_zero_iff] using hn
     · intro hf
@@ -96,7 +96,7 @@ theorem localization_artinian_transcendental_properties
       ← Ideal.map_pow, hn]
     exact Ideal.map_bot
   have : IsLocalHom (algebraMap D L) := by
-    apply ((IsLocalRing.local_hom_TFAE (algebraMap D L)).out 4 1).mp
+    apply ((IsLocalRing.local_hom_tfae (algebraMap D L)).out 4 1).mp
     intro d hd
     rw [Ideal.mem_comap, IsScalarTower.algebraMap_apply D (Polynomial D) L,
       IsLocalization.AtPrime.to_map_mem_maximal_iff (S := L) P]

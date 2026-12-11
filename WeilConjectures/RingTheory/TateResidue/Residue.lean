@@ -416,7 +416,7 @@ theorem res_smul_D_eq_zero (hf : ∀ a ∈ A, f • a ∈ A) (hg : ∀ a ∈ A, 
     rw [res_smul_D hA (isLift_mul_proj hπ hπA hf) (isLift_mul_proj hπ hπA hg)]
     have : act k f * proj A * (act k g * proj A) - act k g * proj A * (act k f * proj A) = 0 := by
       ext v
-      simp only [LinearMap.sub_apply, mul_apply, act_apply, LinearMap.zero_apply,
+      simp only [LinearMap.sub_apply, mul_apply_eq_comp, act_apply, LinearMap.zero_apply,
         hπA _ (hg _ (hπ v)),
         hπA _ (hf _ (hπ v)), smul_smul, mul_comm f g, sub_self]
     rw [this, tateTrace_zero]

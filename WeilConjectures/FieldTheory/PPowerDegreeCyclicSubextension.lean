@@ -53,7 +53,7 @@ theorem exists_isGalois_finrank_eq_prime_le_of_finrank_eq_prime_pow
     have htop : M.fixingSubgroup = ⊤ := Subgroup.eq_top_of_card_eq _ (by rw [hn, hG])
     rw [← fixedField_fixingSubgroup M, htop, ← fixingSubgroup_bot, fixedField_fixingSubgroup]
   obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
-  obtain ⟨H, hHcard, hMH⟩ := Sylow.exists_subgroup_card_pow_prime_le p
+  obtain ⟨H, hHcard, hMH⟩ := Sylow.exists_subgroup_card_pow_prime_ge p
     (hG ▸ pow_dvd_pow p j.le_succ) M.fixingSubgroup hn (by omega)
   have hindex : H.index = p := by
     have h := H.card_mul_index

@@ -68,7 +68,7 @@ private theorem tensorRight_additive_reconstruction (N : 𝒜) :
     let : CommRing ((𝓞).obj.obj U) := inferInstanceAs (CommRing (R.obj.obj U))
     change (f.app U + g.app U) ▷ N.val.obj U =
       f.app U ▷ N.val.obj U + g.app U ▷ N.val.obj U
-    simp
+    exact MonoidalPreadditive.add_whiskerRight _ _
   have hn {M M' : 𝒜} (f : M ⟶ M') :
       f ▷ N ≫ (SheafOfModules.tensorObjIsoSheafification (R := R) M' N).hom =
         (SheafOfModules.tensorObjIsoSheafification (R := R) M N).hom ≫

@@ -58,7 +58,7 @@ theorem etale_section_lifting_radical_and_henselian (A : Type u) [CommRing A] (I
     I ≤ Ideal.jacobson ⊥ ∧ HenselianRing A I := by
   have hJ : I ≤ Ideal.jacobson ⊥ := by
     intro x hx
-    rw [Ideal.mem_jacobson_bot]
+    rw [Ideal.jacobson_bot, Ring.mem_jacobson_iff]
     intro y
     let f := x * y + 1
     have hf : IsUnit ((Ideal.Quotient.mkₐ A I) f) := by
@@ -68,7 +68,7 @@ theorem etale_section_lifting_radical_and_henselian (A : Type u) [CommRing A] (I
     obtain ⟨τ, -⟩ := lift_small_etale_section A I h (Localization.Away f) σ
     simpa only [AlgHom.commutes, Algebra.algebraMap_self, RingHom.id_apply] using
       (IsLocalization.Away.algebraMap_isUnit (S := Localization.Away f) f).map τ
-  refine ⟨hJ, ⟨hJ, ?_⟩⟩
+  refine ⟨hJ, ⟨hJ.trans_eq Ideal.jacobson_bot, ?_⟩⟩
   -- Simple roots give maps out of the standard étale algebra A[X, 1/f']/f.
   intro f hf a₀ ha₀ hder
   let P : StandardEtalePair A :=

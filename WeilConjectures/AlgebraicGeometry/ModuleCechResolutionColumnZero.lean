@@ -77,10 +77,10 @@ theorem moduleCech_resolution_column_zero {X : Scheme.{u}} {ι : Type u}
         (X.ringCatSheaf.obj.map
           (isTerminalTop.op.to (op (∏ᶜ fun l ↦ U (y l))))).hom
   have (y : Fin (n + 1) → ι) : (G y).Additive := by
-    dsimp [G, SheafOfModules.evaluation]
+    dsimp only [G, SheafOfModules.evaluation]
     infer_instance
   have (y : Fin (n + 1) → ι) : PreservesFiniteLimits (G y) := by
-    dsimp [G]
+    dsimp only [G]
     infer_instance
   have h (y : Fin (n + 1) → ι) :
       Nonempty (IsLimit (KernelFork.ofι ((G y).map (I.ι.f 0))

@@ -137,7 +137,7 @@ theorem X_pow_dvd_eulerPoly_sub_one (M : Multiset ℂ) (e : ℕ) :
   have hP : (Polynomial.X : Polynomial ℂ) ∣ (M.map fun a ↦ 1 - Polynomial.C a * Polynomial.X).prod
       - 1 := by
     rw [Polynomial.X_dvd_iff, Polynomial.coeff_sub, Polynomial.coeff_zero_eq_eval_zero,
-      Polynomial.eval_multiset_prod, Multiset.map_map, Polynomial.coeff_one_zero,
+      Polynomial.eval_multiset_prod, Multiset.map_map, AddMonoidAlgebra.coeff_one_zero,
       Multiset.prod_eq_one fun a ha ↦ by
         obtain ⟨b, -, rfl⟩ := Multiset.mem_map.1 ha
         simp, sub_self]

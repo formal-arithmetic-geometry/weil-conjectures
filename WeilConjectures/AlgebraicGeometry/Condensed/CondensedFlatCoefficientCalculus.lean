@@ -1037,8 +1037,8 @@ private theorem scheme_finiteFree (T : Scheme.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
   let := Sheaf.symmetricCategory (coherentTopology Profinite.{u}) Ab.{u + 1}
   obtain ⟨e⟩ := point_finiteFree.{u} ℓ h
   have : (upperStarFromPoint T).Additive :=
-    rightExactFunctor_le_additiveFunctor _ _ _ (by
-      rw [rightExactFunctor_iff]
+    preservesFiniteColimits_le_additiveFunctor _ _ _ (by
+      rw [ObjectProperty.preservesFiniteColimits_iff]
       infer_instance)
   exact ⟨Mod.mapFreeRestrictedRegularIso (upperStarFromPoint T)
     (Profinite.padicSubfieldRingObjMap ℓ h) _ e⟩

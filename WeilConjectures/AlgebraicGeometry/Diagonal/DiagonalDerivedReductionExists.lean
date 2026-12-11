@@ -212,8 +212,8 @@ private theorem cochainDerivedFullExists
   classical
   let q := HomotopyCategory.quotient A (.up ℤ)
   let F := E.mapHomotopyCategory (.up ℤ) ⋙ DerivedCategory.Qh (C := B)
-  let P : Set (HomotopyCategory A (.up ℤ)) := fun X ↦
-    ∃ K : CochainComplex A ℤ, good K ∧ q.obj K = X
+  let P : Set (HomotopyCategory A (.up ℤ)) :=
+    {X | ∃ K : CochainComplex A ℤ, good K ∧ q.obj K = X}
   have hres : ∀ X : HomotopyCategory A (.up ℤ),
       ∃ (Y : HomotopyCategory A (.up ℤ)) (s : Y ⟶ X),
         Y ∈ P ∧ HomotopyCategory.quasiIso A (.up ℤ) s := by

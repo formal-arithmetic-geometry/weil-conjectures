@@ -157,14 +157,14 @@ theorem isWeaklyBounded_range_pow_apply [FiniteDimensional k V] {K : Set (Module
     obtain ⟨g', hg', h⟩ := hpow n g hg
     exact ⟨g', hg', _, ⟨n, rfl⟩, by
       beta_reduce
-      rw [← Module.End.mul_apply, ← h, Module.End.mul_apply]⟩
+      rw [← mul_apply_eq_comp, ← h, mul_apply_eq_comp]⟩
   have hΨU : boundedOrbitSubmodule Ψ ≤ (boundedOrbitSubmodule Ψ).comap Ψ := by
     intro x hx
     refine (hx : IsWeaklyBounded k _).mono ?_
     rintro _ ⟨n, rfl⟩
     exact ⟨n + 1, by
       beta_reduce
-      rw [pow_succ, Module.End.mul_apply]⟩
+      rw [pow_succ, mul_apply_eq_comp]⟩
   have hΨ'U : boundedOrbitSubmodule Ψ ≤ (boundedOrbitSubmodule Ψ).comap Ψ' := by
     intro x hx
     refine ((isWeaklyBounded_singleton (Ψ' x)).union hx).mono ?_
@@ -175,12 +175,12 @@ theorem isWeaklyBounded_range_pow_apply [FiniteDimensional k V] {K : Set (Module
     · right
       refine ⟨n, ?_⟩
       beta_reduce
-      rw [pow_succ, Module.End.mul_apply, ← Module.End.mul_apply Ψ, hΨΨ', Module.End.one_apply]
+      rw [pow_succ, mul_apply_eq_comp, ← mul_apply_eq_comp Ψ, hΨΨ', one_apply_eq_self]
   obtain h | h := hirr (boundedOrbitSubmodule Ψ) hK' hΨU hΨ'U
   · refine absurd ?_ hv₀
     rw [← Submodule.mem_bot k, ← h, mem_boundedOrbitSubmodule]
     have hfix (n : ℕ) : (Ψ ^ n) v₀ = v₀ := by
-      rw [Module.End.pow_apply]
+      rw [pow_apply_eq_iterate]
       exact Function.iterate_fixed hΨv₀ n
     simp_rw [hfix]
     exact (isWeaklyBounded_singleton v₀).mono (by simp)
@@ -279,7 +279,7 @@ theorem exists_isBoundedOn_twist [IsAlgClosed k] [FiniteDimensional k V]
     let M : Submonoid W :=
       { carrier := {w | U ≤ U.comap (σ w)}
         mul_mem' {w w'} hw hw' x hx := by
-          rw [Submodule.mem_comap, ← hσ, Module.End.mul_apply]
+          rw [Submodule.mem_comap, ← hσ, mul_apply_eq_comp]
           exact hw (hw' hx)
         one_mem' x hx := by simpa using hx }
     have hM (w : W) : w ∈ M := by
@@ -301,7 +301,7 @@ theorem exists_isBoundedOn_twist [IsAlgClosed k] [FiniteDimensional k V]
     hΨv₀ v
   have hΨ'v₀ : σ F⁻¹ v₀ = v₀ := by
     conv_lhs => rw [← hΨv₀]
-    rw [← Module.End.mul_apply, hσ, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, hσ, inv_mul_cancel, map_one, one_apply_eq_self]
   have hbwd (v : V) := Module.End.isWeaklyBounded_range_pow_apply hK (Ψ := σ F⁻¹)
     (Ψ' := σ F) (by rw [hσ, inv_mul_cancel, map_one]) (fun g hg ↦ hconj g hg F⁻¹)
     (fun U h₀ h₁ h₂ ↦ hirr U h₀ h₂ h₁) hv₀.2 hΨ'v₀ v
@@ -316,7 +316,7 @@ theorem exists_isBoundedOn_twist [IsAlgClosed k] [FiniteDimensional k V]
     · right
       exact ⟨n, by rw [hn, zpow_neg, zpow_natCast, ← inv_pow, map_pow]⟩
   · beta_reduce
-    rw [← Module.End.mul_apply, hσ, zpow_neg, inv_mul_cancel_right]
+    rw [← mul_apply_eq_comp, hσ, zpow_neg, inv_mul_cancel_right]
 
 end Bounded
 section Finite
@@ -330,7 +330,7 @@ theorem exists_pow_commute_of_finite (ρ : Representation k W V) (H : Subgroup W
   have := hH.to_subtype
   let f : ℕ → ρ '' H → ρ '' H := fun n x ↦ ⟨ρ (F ^ n) * x * ρ ((F ^ n)⁻¹), by
     obtain ⟨i, hi, hx⟩ := x.2
-    exact ⟨F ^ n * i * (F ^ n)⁻¹, Subgroup.Normal.conj_mem ‹_› i hi _, by
+    exact ⟨F ^ n * i * (F ^ n)⁻¹, Subgroup.Normal.conj_mem i hi _, by
       rw [map_mul, map_mul, hx]⟩⟩
   obtain ⟨a, c, hne, hac⟩ := Finite.exists_ne_map_eq_of_infinite f
   wlog hlt : a < c generalizing a c
@@ -442,7 +442,7 @@ theorem finrank_eq_one_and_exists_twist_eq_one [IsAlgClosed k] [FiniteDimensiona
   obtain h | h := (isIrreducible_iff.1 ‹ρ.IsIrreducible›).2 (k ∙ v) fun w x hx ↦ by
     have : ρ w x = ((degreeCharacter deg b⁻¹ w : kˣ) : k)⁻¹ • σ w x := by
       rw [twist_apply, LinearMap.smul_apply, inv_smul_smul₀ (Units.ne_zero _)]
-    rw [this, hσ, Module.End.one_apply]
+    rw [this, hσ, one_apply_eq_self]
     exact Submodule.smul_mem _ _ hx
   · exact absurd (h ▸ Submodule.mem_span_singleton_self v) (by simpa using hv)
   · rw [← finrank_top k V, ← h, finrank_span_singleton hv]

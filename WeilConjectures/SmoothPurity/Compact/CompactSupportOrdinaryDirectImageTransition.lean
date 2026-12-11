@@ -56,7 +56,7 @@ attribute [local implicit_reducible] integralCoefficientSheaf integralCoefficien
   compactSupportSystemLevel compactSupportSystemQuotient
   ProEtale.VaryingRing.coefficientTransition RingHom.ulift
   SemilinearSections.systemRing SemilinearSections.ringPresheaf SemilinearSections.rings
-  CategoryTheory.sheafCompose CommRingCat.hasForgetToRingCat
+   CommRingCat.hasForgetToRingCat
   SemilinearSections.evaluation SheafOfModules.pushforward SheafOfModules.restrictScalars
   PresheafOfModules.pushforward PresheafOfModules.pushforward₀
   PresheafOfModules.pushforward₀Obj PresheafOfModules.restrictScalars

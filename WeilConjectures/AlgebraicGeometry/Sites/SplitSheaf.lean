@@ -818,7 +818,7 @@ lemma exists_isGalois_algHom_algHom (F : Type u) [Field F] (E₁ E₂ : Type u) 
 lemma AddSubgroup.finite_closure_of_isOfFinAddOrder {G : Type*} [AddCommGroup G] {s : Set G}
     (hs : s.Finite) (ht : ∀ x ∈ s, IsOfFinAddOrder x) : Finite (AddSubgroup.closure s) := by
   have := hs.to_subtype
-  have : AddGroup.FG (AddSubgroup.closure s) := AddGroup.closure_finite_fg s
+  have : AddGroup.FG (AddSubgroup.closure s) := inferInstance
   have : Module.Finite ℤ (AddSubgroup.closure s) := Module.Finite.iff_addGroup_fg.2 this
   refine Module.finite_of_fg_torsion _ fun x ↦ ?_
   have hx : (x : G) ∈ AddCommGroup.torsion G :=

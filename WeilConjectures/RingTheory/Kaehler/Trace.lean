@@ -55,15 +55,15 @@ variable {m n p : Type*} [Fintype m] [Fintype n] [Fintype p]
 
 lemma traceDerivForm_add_left (X X' : Matrix m n R) (Y : Matrix n m R) :
     traceDerivForm D (X + X') Y = traceDerivForm D X Y + traceDerivForm D X' Y := by
-  simp only [traceDerivForm, add_apply, add_smul, Finset.sum_add_distrib]
+  simp only [traceDerivForm, Matrix.add_apply, add_smul, Finset.sum_add_distrib]
 
 lemma traceDerivForm_add_right (X : Matrix m n R) (Y Y' : Matrix n m R) :
     traceDerivForm D X (Y + Y') = traceDerivForm D X Y + traceDerivForm D X Y' := by
-  simp only [traceDerivForm, add_apply, map_add, smul_add, Finset.sum_add_distrib]
+  simp only [traceDerivForm, Matrix.add_apply, map_add, smul_add, Finset.sum_add_distrib]
 
 lemma traceDerivForm_smul_left (r : R) (X : Matrix m n R) (Y : Matrix n m R) :
     traceDerivForm D (r • X) Y = r • traceDerivForm D X Y := by
-  simp only [traceDerivForm, smul_apply, smul_eq_mul, mul_smul, Finset.smul_sum]
+  simp only [traceDerivForm, Matrix.smul_apply, smul_eq_mul, mul_smul, Finset.smul_sum]
 
 lemma traceDerivForm_zero_left (Y : Matrix n m R) :
     traceDerivForm D (0 : Matrix m n R) Y = 0 := by
@@ -78,8 +78,8 @@ lemma traceDerivForm_zero_right (X : Matrix m n R) :
 `Tr(X D(YZ)) = Tr(XY D(Z)) + Tr(ZX D(Y))`. -/
 lemma traceDerivForm_mul_right (X : Matrix m n R) (Y : Matrix n p R) (Z : Matrix p m R) :
     traceDerivForm D X (Y * Z) = traceDerivForm D (X * Y) Z + traceDerivForm D (Z * X) Y := by
-  simp only [traceDerivForm, mul_apply, map_sum, Derivation.leibniz, smul_add, Finset.smul_sum,
-    Finset.sum_add_distrib, Finset.sum_smul, smul_smul]
+  simp only [traceDerivForm, Matrix.mul_apply, map_sum, Derivation.leibniz, smul_add,
+    Finset.smul_sum, Finset.sum_add_distrib, Finset.sum_smul, smul_smul]
   congr 1
   · exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_comm
   · calc _ = ∑ i, ∑ l, ∑ j, (X i j * Z l i) • D (Y j l) :=
@@ -91,7 +91,7 @@ lemma traceDerivForm_mul_right (X : Matrix m n R) (Y : Matrix n p R) (Z : Matrix
 
 lemma traceDerivForm_one_right [DecidableEq m] (X : Matrix m m R) :
     traceDerivForm D X (1 : Matrix m m R) = 0 := by
-  simp only [traceDerivForm, one_apply]
+  simp only [traceDerivForm, Matrix.one_apply]
   refine Finset.sum_eq_zero fun i _ ↦ Finset.sum_eq_zero fun j _ ↦ ?_
   split_ifs <;> simp
 

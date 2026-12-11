@@ -95,11 +95,11 @@ lemma Representation.exists_linearEquiv_invariants_of_conj {k G V S M : Type*} [
   have hfs (g : G) (s : S) : f.symm (ρ' g s) = ρ g (f.symm s) :=
     f.symm_apply_eq.2 (by rw [hf, f.apply_symm_apply])
   have hmul (a b : G) (v : V) : ρ (a * b) v = ρ a (ρ b v) := by
-    rw [map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
   have hcancel (a : G) (v : V) : ρ a (ρ a⁻¹ v) = v := by
-    rw [← hmul, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [← hmul, mul_inv_cancel, map_one, one_apply_eq_self]
   have hcancel' (a : G) (v : V) : ρ a⁻¹ (ρ a v) = v := by
-    rw [← hmul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rw [← hmul, inv_mul_cancel, map_one, one_apply_eq_self]
   set L' : M →ₗ[k] V := ρ T⁻¹ ∘ₗ f.symm.toLinearMap ∘ₗ L with hL'def
   have hL'apply (m : M) : L' m = ρ T⁻¹ (f.symm (L m)) := rfl
   have hinj : Function.Injective L' := by

@@ -9,6 +9,7 @@ public import WeilConjectures.TraceFormula.GrothendieckLefschetz.PointTraceClass
 import WeilConjectures.Mathlib.CategoryTheory.Category.Basic
 import WeilConjectures.CategoryTheory.Monoidal.Closed.CurryInternalHom
 import WeilConjectures.Tactic.ExactByKernel
+import WeilConjectures.SixFunctors.Etale.Derived.Kunneth.KunnethVerdierUnit
 
 /-!
 # The mate of the coefficient on the point through the external duality isomorphism
@@ -131,6 +132,27 @@ private lemma pointGraph_coeff_transport_eq_pointGraphDiagonalCoeff
     (pointGraph ψ).c₂ _ (pullback.lift_snd _ _ _).symm]
   exact_by_kernel (Eq.refl (pointGraphDiagonalCoeff ψ))
 
+/-- `CategoryTheory.MonoidalClosed.curry'_comp_internalHom_mapIso` for functors `T`, `H` equal to
+the tensor product and the internal hom, a morphism `m` equal to the transpose `curry' f` and an
+adjunction `adj` equal to `ihom.adjunction A₂`, so that it can be instantiated in the spelling of
+the derived categories of étale sheaves. -/
+private lemma curry'_comp_mapIso_aux {𝒞 : Type*} [Category 𝒞] [MonoidalCategory 𝒞]
+    [MonoidalClosed 𝒞] (T : 𝒞 ⥤ 𝒞 ⥤ 𝒞) (hT : T = curriedTensor 𝒞) (H : 𝒞ᵒᵖ ⥤ 𝒞 ⥤ 𝒞)
+    (hH : H = MonoidalClosed.internalHom) {A₀ A₁ A₂ B₀ B₁ B₂ Z : 𝒞} (f : A₀ ⟶ B₀)
+    (m : 𝟙_ 𝒞 ⟶ (H.obj (op A₀)).obj B₀) (hm : HEq m (MonoidalClosed.curry' f)) (e₁ : A₁ ≅ A₀)
+    (e₂ : B₀ ≅ B₁) (e₃ : A₁ ≅ A₂) (e₄ : B₁ ≅ B₂) (t : (H.obj (op A₂)).obj B₂ ⟶ Z) (k : A₂ ⟶ B₂)
+    (hk : e₃.inv ≫ e₁.hom ≫ f ≫ e₂.hom ≫ e₄.hom = k) (adj : T.obj A₂ ⊣ H.obj (op A₂))
+    (hadj : HEq adj (ihom.adjunction A₂)) (w : (T.obj A₂).obj (𝟙_ 𝒞) ⟶ B₂)
+    (hw : HEq w ((ρ_ A₂).hom ≫ k)) :
+    m ≫ ((H.mapIso e₁.op).app B₀).hom ≫ ((H.obj (op A₁)).mapIso e₂).hom ≫
+      ((H.mapIso e₃.symm.op).app B₁).hom ≫ ((H.obj (op A₂)).mapIso e₄).hom ≫ t =
+    adj.homEquiv _ _ w ≫ t := by
+  subst hT hH
+  obtain rfl := eq_of_heq hm
+  obtain rfl := eq_of_heq hadj
+  obtain rfl := eq_of_heq hw
+  exact MonoidalClosed.curry'_comp_internalHom_mapIso f e₁ e₂ e₃ e₄ t k hk
+
 variable [HasInvertibleExponent Λ 𝔰]
 
 /-- The mate of the coefficient of the graph correspondence `(𝟙, 𝟙)` on the point followed by the
@@ -150,9 +172,8 @@ lemma pointGraph_mate_comp_verdierDualityIso_hom
         ((pointDiagonalUpperShriekIso Λ Ω).hom.app (𝔈 K) : _ ⟶ (𝔏δ).obj 𝔓) := by
   rw [verdierDualityIso, derivedHomRightDerivedUpperShriekExternalProductIso]
   simp only [Iso.trans_hom, Category.assoc]
-  refine Eq.trans (MonoidalClosed.curry'_comp_internalHom_mapIso
-    (C := _root_.DerivedCategory (Sheaf (𝔰).smallEtaleTopology (ModuleCat.{u + 1} Λ)))
-    (pointGraph ψ).coeff
+  refine Eq.trans (curry'_comp_mapIso_aux -⊗ᴸ-(𝔰)[ModuleCat.{u + 1} Λ] (by rfl)
+    RHom(𝔰)[ModuleCat.{u + 1} Λ] (by rfl) (pointGraph ψ).coeff _ HEq.rfl
     (eqToIso (by rw [pullback.lift_snd]) :
         (L(((pointGraph ψ).support ≫ p₂𝔰)^*[ModuleCat.{u + 1} Λ])).obj K ≅
           (L(((pointGraph ψ).c₂)^*[ModuleCat.{u + 1} Λ])).obj K)
@@ -164,7 +185,9 @@ lemma pointGraph_mate_comp_verdierDualityIso_hom
       ((R((pointGraph ψ).support)^![Λ]).mapIso
         (kunnethVerdierIso Λ (𝟙 𝔰) (𝟙 𝔰) hK hK).symm).hom ≫
       (pointDiagonalUpperShriekIso Λ Ω).hom.app (𝔈 K))
-    (pointGraphDiagonalCoeff ψ) (pointGraph_coeff_transport_eq_pointGraphDiagonalCoeff ψ)) ?_
+    (pointGraphDiagonalCoeff ψ) (pointGraph_coeff_transport_eq_pointGraphDiagonalCoeff ψ)
+    (derivedTensorHomAdjunction (ModuleCat.{u + 1} Λ) ((𝔏δ).obj 𝔄))
+    (derivedTensorHomAdjunction_heq _) _ HEq.rfl) ?_
   refine comp_congr rfl (comp_congr ?_ (comp_congr ?_ rfl))
   · exact_by_kernel Iso.symm_hom (rightDerivedUpperShriekDerivedHomIso Λ δ𝔰 𝔄 𝔅)
   · exact_by_kernel Functor.mapIso_hom (R(δ𝔰)^![Λ]) (kunnethVerdierIso Λ (𝟙 𝔰) (𝟙 𝔰) hK hK).symm

@@ -472,6 +472,26 @@ lemma toPresheafFiber_higherDirectImageStalkComparison (V : S.Etale)
     ((Scheme.pointSmallEtale s).toPresheafFiber_presheafFiberDesc _ _ V v) p
 end Stalk
 
+/-- The zero of an additive commutative group, along the two instance paths of `0` in `Ext`
+groups. With `h := rfl`, the kernel compares the two `AddCommGroup` instances instead of
+evaluating the two zero elements. -/
+private lemma zero_eq_zero_of_eq {T : Type*} {i₁ i₂ : AddCommGroup T} (h : i₁ = i₂) :
+    @OfNat.ofNat T 0 (@Zero.toOfNat0 T (@NegZeroClass.toZero T
+      (@SubNegZeroMonoid.toNegZeroClass T (@SubtractionMonoid.toSubNegZeroMonoid T
+        (@SubtractionCommMonoid.toSubtractionMonoid T
+          (@AddCommGroup.toDivisionAddCommMonoid T i₁)))))) =
+    @OfNat.ofNat T 0 (@Zero.toOfNat0 T (@AddZero.toZero T (@AddZeroClass.toAddZero T
+      (@AddMonoid.toAddZeroClass T (@SubNegMonoid.toAddMonoid T (@AddGroup.toSubNegMonoid T
+        (@AddCommGroup.toAddGroup T i₂))))))) := by
+  subst h
+  rfl
+
+/-- Rewrite the additive map in `φ x`. With `hφ := rfl`, the kernel compares the two maps
+without applying them to `x`. -/
+private lemma addMonoidHom_apply_eq_of_eq {A B : Type*} [AddZeroClass A] [AddZeroClass B]
+    {φ φ' : A →+ B} {x : A} {y : B} (h : φ' x = y) (hφ : φ = φ') : φ x = y :=
+  hφ ▸ h
+
 /-- **Strict-henselization stalk formula**: for a quasi-compact quasi-separated
 `f : X ⟶ S`, a sheaf `F` of `Λ`-modules on `X_ét` and a geometric point `s : Spec Ω ⟶ S`, the
 geometric stalk of `R^q f_* F` at `s` is the étale cohomology `H^q(S_(s) ×_S X, F|)` of the base
@@ -557,16 +577,17 @@ theorem nonempty_geometricStalk_higherDirectImage_addEquiv {X S : Scheme.{u}} (f
     rw [hp] at hξ ⊢
     rw [hΘj] at hξ
     obtain ⟨j', φ, hφ⟩ := Etale.exists_cohomologyRestrictOver_eq_zero_of_isLimit Λ D c hc F q j _
-      hξ
+      (hξ.trans (zero_eq_zero_of_eq rfl).symm)
     let a : V j' ⟶ V j := (G₀.map φ).hom.1
     have hφ' := (cohomologyPresheafRestrict_comp' Λ f F q (pullback.snd (V j).hom f)
       (D.map φ).left (V j) (pullback.fst (V j).hom f) pullback.condition
       (pullback.snd (V j').hom f) (Over.w (D.map φ)) (pullback.fst (V j').hom f ≫ a.left)
-      (pullback.lift_fst _ _ _) _).trans hφ
+      (pullback.lift_fst _ _ _) _).trans (addMonoidHom_apply_eq_of_eq hφ rfl)
     have h3 := cohomologyPresheafRestrict_map Λ f F q (pullback.snd (V j').hom f) a
       (pullback.fst (V j').hom f) pullback.condition (P.map g.1.op p)
     have h0 := (bijective_cohomologyPresheafRestrict Λ f F q (V j')).1
-      ((h3.trans hφ').trans (map_zero _).symm)
+      (((h3.trans (addMonoidHom_apply_eq_of_eq hφ' rfl)).trans (zero_eq_zero_of_eq rfl)).trans
+        (map_zero _).symm)
     have hv : (Scheme.pointSmallEtale s).fiber.map a (v j') = v j := (G₀.map φ).hom.2
     rw [← hv, ← (Scheme.pointSmallEtale s).toPresheafFiber_w_apply, h0, map_zero]
   · obtain ⟨j, y, hy⟩ := Etale.exists_cohomologyRestrictOver_eq_of_isLimit Λ D c hc F q x

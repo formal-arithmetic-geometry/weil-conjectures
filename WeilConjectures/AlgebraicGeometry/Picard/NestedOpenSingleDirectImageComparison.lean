@@ -87,6 +87,7 @@ theorem nestedOpen_single_directImage_comparison
   let : A.PreservesKInjectiveComplexes := (openImmersion_restriction_derived_properties a).2
   let : PreservesFiniteLimits B := (openImmersion_restriction_derived_properties (V.ι ≫ U.ι)).1
   let : b.Additive := Functor.additive_of_preserves_binary_products _
+  have : E.PreservesZeroMorphisms := Functor.preservesZeroMorphisms_of_isLeftAdjoint _
   let : E.Additive := Functor.additive_of_preserves_binary_products _
   let : R.Additive := inferInstance
   let : PreservesFiniteLimits R := comp_preservesFiniteLimits _ _

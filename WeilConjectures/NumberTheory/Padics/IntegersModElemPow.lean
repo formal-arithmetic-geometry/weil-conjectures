@@ -105,7 +105,7 @@ lemma integersModElemPowMk_eq_zero_iff (hc : c ≠ 0) (n : ℕ) (x : integers l 
     have hc0 : (c : E) ≠ 0 := fun h ↦ hc (Subtype.ext h)
     refine ⟨⟨(x : E) / (c : E) ^ n, ?_⟩, Subtype.ext ?_⟩
     · change ‖algebraMap E (PadicAlgCl l) ((x : E) / (c : E) ^ n)‖₊ ≤ 1
-      rw [← NNReal.coe_le_coe, coe_nnnorm, map_div₀, norm_div, map_pow, norm_pow,
+      rw [← NNReal.coe_le_coe, coe_nnNorm, map_div₀, norm_div, map_pow, norm_pow,
         NNReal.coe_one]
       exact div_le_one_of_le₀ hx (pow_nonneg hr.le n)
     · push_cast

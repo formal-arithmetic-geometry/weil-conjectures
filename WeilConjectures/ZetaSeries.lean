@@ -75,7 +75,7 @@ theorem nat_card_galoisExtension [Finite k] (hn : n ≠ 0) :
   have hqs : Nat.card k = p ^ (s : ℕ) := by rw [Nat.card_eq_fintype_card]; exact hcard
   have hpq : p ∣ Nat.card k ^ n :=
     dvd_trans (hqs ▸ dvd_pow_self p s.2.ne') (dvd_pow_self _ hn)
-  have hg0 : g ≠ 0 := FiniteField.X_pow_card_pow_sub_X_ne_zero (K' := k) hn hq1
+  have hg0 : g ≠ 0 := Polynomial.X_pow_sub_X_ne_zero (Nat.one_lt_pow hn hq1)
   have hsep : g.Separable := galois_poly_separable p (Nat.card k ^ n) hpq
   -- every element of `L` is fixed by the `q ^ n`-power Frobenius
   have : CharP L p := charP_of_injective_algebraMap (algebraMap k L).injective p
@@ -109,7 +109,7 @@ theorem nat_card_galoisExtension [Finite k] (hn : n ≠ 0) :
   have hcardroots : Fintype.card (g.rootSet L) = Nat.card k ^ n := by
     rw [Polynomial.card_rootSet_eq_natDegree hsep
         (Polynomial.IsSplittingField.splits L g),
-      FiniteField.X_pow_card_pow_sub_X_natDegree_eq (K' := k) hn hq1]
+      Polynomial.natDegree_X_pow_sub_X (Nat.one_lt_pow hn hq1)]
   calc Nat.card L = Nat.card (g.rootSet L) := by
         rw [huniv]; exact (Nat.card_congr (Equiv.Set.univ L)).symm
     _ = Nat.card k ^ n := by rw [Nat.card_eq_fintype_card, hcardroots]
@@ -221,6 +221,7 @@ induced by the structure morphism via functoriality of residue fields. See
 characterization. -/
 noncomputable def Hom.residueFieldAlgebraMap (f : X.Hom (Spec (.of k))) (x : X) :
     k →+* X.residueField x :=
+  haveI := (f.base x).isPrime
   (CommRingCat.ofHom (algebraMap (CommRingCat.of k) (f.base x).asIdeal.ResidueField) ≫
     (Spec.residueFieldIso (.of k) (f.base x)).inv ≫ f.residueFieldMap x).hom
 

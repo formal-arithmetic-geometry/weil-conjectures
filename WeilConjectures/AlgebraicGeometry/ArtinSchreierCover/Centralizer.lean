@@ -269,8 +269,9 @@ theorem bijective_artinSchreierAction [ConnectedSpace (adjoinRootCover S P).left
   · obtain ⟨c, hc⟩ := ((artinSchreierEtaleTorsor hP hchar).bijective_smulHom (𝟙 _)).2
       (autEtale g)
     have hconst : c = ContinuousMap.const _ (c y₀) :=
-      ContinuousMap.ext fun y ↦ PreconnectedSpace.constant
-        (inferInstanceAs (PreconnectedSpace (adjoinRootCover S P).left)) c.continuous
+      ContinuousMap.ext fun y ↦
+        @Continuous.isConst_of_preconnectedSpace _ _ _ _ _
+          (inferInstanceAs (PreconnectedSpace (adjoinRootCover S P).left)) _ c.continuous y y₀
     refine ⟨Multiplicative.ofAdd (c y₀).down, ?_⟩
     apply Aut.ext
     ext : 1

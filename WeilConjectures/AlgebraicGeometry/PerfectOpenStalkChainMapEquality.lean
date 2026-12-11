@@ -50,6 +50,10 @@ private theorem restrict_eq_of_le (X : Scheme.{u}) {Z W T : X.Opens}
   exact congrArg (fun k ↦ e.inv.app M ≫
     (SheafOfModules.overMap (moduleRings X.toRingedSpace) (homOfLE hTW)).map k) heq
 
+private lemma overMap_preservesZeroMorphisms (X : Scheme.{u}) {V W : X.Opens} (f : V ⟶ W) :
+    (SheafOfModules.overMap (moduleRings X.toRingedSpace) f).PreservesZeroMorphisms :=
+  inferInstance
+
 set_option backward.isDefEq.respectTransparency false in
 -- Compare component maps of iterated restrictions before assembling chain-map equality.
 /-- Stalk equality of two endomorphisms of a restricted strictly perfect complex
@@ -111,6 +115,8 @@ theorem exists_perfect_open_stalk_chain_map_eq
       · exact Or.inr (by
           by_contra hr
           exact hn (Finset.mem_Icc.mpr ⟨le_of_not_gt hl, le_of_not_gt hr⟩)))
+    have : R₀.PreservesZeroMorphisms := overMap_preservesZeroMorphisms X _
+    have : S₀.PreservesZeroMorphisms := overMap_preservesZeroMorphisms X _
     have hz' := S₀.map_isZero (R₀.map_isZero hz)
     exact congrArg (fun f ↦ (SheafOfModules.overMap (moduleRings X.toRingedSpace)
       (homOfLE hWZ)).map f) (hz'.eq_of_src (a.f n) (b.f n))

@@ -51,7 +51,7 @@ attribute [local irreducible] scalarReductionExtension HasDerivedCategory.standa
   coefficientScalarTensorIso coefficientSequenceTransition coefficientOrdinaryQuotient
 
 attribute [local implicit_reducible] integralCoefficientSheaf
-  integralCoefficientCommRingSheaf CategoryTheory.sheafCompose
+  integralCoefficientCommRingSheaf
   CommRingCat.hasForgetToRingCat
 
 /-- Chain maps on the ringed sequence site are determined by their finite evaluations. -/

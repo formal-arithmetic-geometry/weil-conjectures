@@ -121,7 +121,7 @@ private noncomputable def middleFrame {X : Scheme.{v}} (S : ShortComplex X.Modul
   have : PreservesBinaryBiproducts F :=
     preservesBinaryBiproducts_of_preservesBinaryCoproducts F
   let i := SheafOfModules.overFunctorMap X.ringCatSheaf (homOfLE h)
-  exact (i.app S.X₂).symm ≪≫ F.mapIso e ≪≫ F.mapBiprod _ _ ≪≫
+  exact (i.app S.X₂).symm ≪≫ F.mapIso e ≪≫ F.mapBiprod (S.X₁.over U) (S.X₃.over U) ≪≫
     biprod.mapIso (i.app S.X₁ ≪≫ a) (i.app S.X₃ ≪≫ c) ≪≫
     biprod.isoCoprod _ _ ≪≫ SheafOfModules.freeSumIso _ _ ≪≫
     SheafOfModules.freeFunctor.mapIso

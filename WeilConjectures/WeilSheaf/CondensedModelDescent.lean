@@ -233,6 +233,18 @@ theorem exists_localizationRestriction_map_eq [Surjective q] [QuasiCompact q]
   rw [Adjunction.homEquiv_unit, adj.unit_naturality]
   exact ObjectProperty.hom_ext _ hd
 
+/-- The inverse of transport of the pullback along `g = f` is transport along `f = g`. -/
+private lemma upperStarCongr_symm_inv {Z : Scheme.{u}} {f g : Z ⟶ X} (h : f = g) :
+    (upperStarCongr Ab.{u + 1} h.symm).inv = (upperStarCongr Ab.{u + 1} h).hom := by
+  subst h
+  rfl
+
+/-- Transport of the pullback along `g = f` is the inverse of transport along `f = g`. -/
+private lemma upperStarCongr_symm_hom {Z : Scheme.{u}} {f g : Z ⟶ X} (h : f = g) :
+    (upperStarCongr Ab.{u + 1} h.symm).hom = (upperStarCongr Ab.{u + 1} h).inv := by
+  subst h
+  rfl
+
 /-- **Descent of morphisms of abelian sheaves along a Galois covering.** Let `q : Y ⟶ X` be a
 quasi-compact surjective weakly étale morphism with a Galois action `ρ` over `X`. A morphism
 `ψ : q^* H ⟶ q^* H'` of abelian sheaves which commutes with the canonical isomorphisms
@@ -250,14 +262,8 @@ theorem exists_upperStar_map_eq_of_isGaloisAction [Surjective q] [QuasiCompact q
   have key (i : Γ) : (upperStarComp' Ab.{u + 1} (ρ i) q q (hρ i).symm).hom.app H ≫
       (ρ i)^*[Ab.{u + 1}].map ψ ≫
         (upperStarComp' Ab.{u + 1} (ρ i) q q (hρ i).symm).inv.app H' = ψ := by
-    have hc (K : Sheaf (ProEt.topology X) Ab.{u + 1}) :
-        (upperStarCongr Ab.{u + 1} (hρ i).symm).inv.app K =
-          (upperStarCongr Ab.{u + 1} (hρ i)).hom.app K := rfl
-    have hc' (K : Sheaf (ProEt.topology X) Ab.{u + 1}) :
-        (upperStarCongr Ab.{u + 1} (hρ i).symm).hom.app K =
-          (upperStarCongr Ab.{u + 1} (hρ i)).inv.app K := rfl
     simp only [upperStarComp', Iso.trans_hom, Iso.trans_inv, NatTrans.comp_app,
-      Category.assoc, hc, hc']
+      Category.assoc, upperStarCongr_symm_inv (hρ i), upperStarCongr_symm_hom (hρ i)]
     rw [hψ i]
     simp
   obtain ⟨φ, hφ⟩ := exists_localizationRestriction_map_eq q hρ hgal

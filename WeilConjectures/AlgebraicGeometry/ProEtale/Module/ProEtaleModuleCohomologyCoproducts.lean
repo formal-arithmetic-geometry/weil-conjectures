@@ -236,7 +236,6 @@ private def derivedToHomologyComparison {C : Type u} {D : Type u'}
   dsimp only [H] at h
   simp only [Category.assoc]
   erw [reassoc_of% ha, reassoc_of% h, hb]
-  rfl
 
 open Opposite AlgebraicGeometry AlgebraicGeometry.Scheme.ProEt
 open scoped Simplicial

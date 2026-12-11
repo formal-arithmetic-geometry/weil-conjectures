@@ -139,8 +139,8 @@ theorem nonempty_normalizedLeftExtension
   let WA := HomotopyCategory.quasiIso A (.up ℤ)
   let WD := HomotopyCategory.quasiIso D (.up ℤ)
   let F := E.mapHomotopyCategory (.up ℤ) ⋙ DerivedCategory.Qh (C := D)
-  let P : Set (HomotopyCategory A (.up ℤ)) := fun X ↦
-    ∃ K : CochainComplex A ℤ, p K ∧ q.obj K = X
+  let P : Set (HomotopyCategory A (.up ℤ)) :=
+    {X | ∃ K : CochainComplex A ℤ, p K ∧ q.obj K = X}
   have hres : ∀ X : HomotopyCategory A (.up ℤ),
       ∃ (X' : HomotopyCategory A (.up ℤ)) (s : X' ⟶ X), X' ∈ P ∧ WA s := by
     intro X

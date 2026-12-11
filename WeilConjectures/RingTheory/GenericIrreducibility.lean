@@ -887,6 +887,8 @@ theorem exists_ne_zero_forall_irreducibleSpace_of_hypersurface {A C : Type*} [Co
   -- apply the core theorem to `C'' = Φ(A' ⊗ C) ⊆ F`
   have : Algebra.FiniteType A' Φ.range :=
     Algebra.FiniteType.of_surjective Φ.rangeRestrict Φ.rangeRestrict_surjective
+  -- explicit instance: synthesizing `SMul A' Φ.range` times out otherwise
+  let : SMul A' Φ.range := Algebra.toSMul
   have : IsScalarTower A' Φ.range F := .of_algebraMap_eq fun _ ↦ rfl
   have hAC : Function.Injective (algebraMap A' Φ.range) := by
     intro a b hab

@@ -30,7 +30,7 @@ attribute [local instance] Functor.additive_of_preserves_binary_products
 
 attribute [local irreducible] picardTermwiseCounit Modules.tensorPullbackCompositionIso
   Modules.tensorPullback Modules.tensorPullbackObj
-attribute [local instance_reducible] Scheme.Modules TopCat.Sheaf
+attribute [local instance_reducible] Scheme.Modules
 attribute [local implicit_reducible] Modules.Hom DerivedCategory
   HomotopyCategory DerivedCategory.Q DerivedCategory.Qh
 
@@ -67,6 +67,23 @@ private theorem invert_factorization_map_transport
   have hn := c.inv.naturality eX.inv
   dsimp only [Functor.comp_map] at hn
   rw [← reassoc_of% hn, reassoc_of% hf, hk]
+
+/-- Variant of `invert_factorization_map_transport` keeping the identity maps left by `simp`. -/
+private theorem invert_factorization_map_transport_id
+    {C D E A B : Type*} [Category C] [Category D] [Category E] [Category A] [Category B]
+    (L : C ⥤ D) (M : D ⥤ E) (N : C ⥤ E) (c : L ⋙ M ≅ N)
+    (G₁ : A ⥤ D) (G₂ G₃ : B ⥤ E) {y₁ : A} {y₂ y₃ : B}
+    {X X' : C} {Y' : D} {Z' R' : E}
+    (eX : X ≅ X') (eY : G₁.obj y₁ ≅ Y') (eZ : G₂.obj y₂ ≅ Z') (eR : G₃.obj y₃ ≅ R')
+    (f : L.obj X ⟶ G₁.obj y₁) (g : M.obj (G₁.obj y₁) ⟶ G₂.obj y₂) (h : N.obj X ⟶ G₃.obj y₃)
+    (k : G₃.obj y₃ ⟶ G₂.obj y₂) (k' : R' ⟶ Z')
+    (hf : c.inv.app X ≫ M.map f ≫ g = h ≫ k)
+    (hk : k ≫ eZ.hom = eR.hom ≫ k') :
+    c.inv.app X' ≫ M.map (L.map eX.inv ≫ f ≫ G₁.map (𝟙 y₁) ≫ eY.hom) ≫
+        (M.map eY.inv ≫ g ≫ G₂.map (𝟙 y₂) ≫ eZ.hom) =
+      (N.map eX.inv ≫ h ≫ G₃.map (𝟙 y₃) ≫ eR.hom) ≫ k' := by
+  simp only [CategoryTheory.Functor.map_id, Category.id_comp]
+  exact invert_factorization_map_transport L M N c eX eY eZ eR f g h k k' hf hk
 
 private theorem pushforwardCongr_refl {X Y : Scheme.{v}} (f : X ⟶ Y) :
     Modules.pushforwardCongr (rfl : f = f) = Iso.refl _ := by
@@ -187,25 +204,15 @@ theorem picard_termwise_counit_composition
     Functor.isoWhiskerLeft_hom, Iso.symm_hom, Functor.whiskerRight_app,
     Functor.whiskerLeft_app, Functor.associator_hom_app, Functor.associator_inv_app,
     Category.id_comp, Functor.mapHomotopyCategoryFactors_hom_app]
-  change (c i s).inv.app (DerivedCategory.Q.obj P) ≫
-      (derivedPullback i).map
-        ((derivedPullback s).map (e.inv.app P) ≫ (ε s).app q ≫
-          DerivedCategory.Qh.map (𝟙 _) ≫ eT.hom.app PS) ≫
-      ((derivedPullback i).map (eT.inv.app PS) ≫
-        (ε i).app (((Modules.tensorPullback s).mapHomotopyCategory (.up ℤ)).obj q) ≫
-          DerivedCategory.Qh.map (𝟙 _) ≫ eT'.hom.app _) =
-    ((derivedPullback (i ≫ s)).map (e.inv.app P) ≫
-      (ε (i ≫ s)).app q ≫ DerivedCategory.Qh.map (𝟙 _) ≫ eT'.hom.app _) ≫
-        DerivedCategory.Q.map b.inv
-  erw [(DerivedCategory.Qh (C := T.Modules)).map_id, Category.id_comp,
-    (DerivedCategory.Qh (C := T'.Modules)).map_id, Category.id_comp,
-    (DerivedCategory.Qh (C := T'.Modules)).map_id, Category.id_comp]
-  exact invert_factorization_map_transport
+  exact invert_factorization_map_transport_id
     (derivedPullback s) (derivedPullback i) (derivedPullback (i ≫ s)) (c i s)
+    DerivedCategory.Qh DerivedCategory.Qh DerivedCategory.Qh
     (e.app P) (eT.app PS) (eT'.app _) (eT'.app _)
     ((ε s).app q)
     ((ε i).app (((Modules.tensorPullback s).mapHomotopyCategory (.up ℤ)).obj q))
-    ((ε (i ≫ s)).app q) _ (DerivedCategory.Q.map b.inv) hfac
+    ((ε (i ≫ s)).app q)
+    (DerivedCategory.Qh.map ((HomotopyCategory.quotient _ (.up ℤ)).map b.inv))
+    (DerivedCategory.Q.map b.inv) hfac
     (DerivedCategory.quotientCompQhIso_hom_naturality b.inv)
 
 end

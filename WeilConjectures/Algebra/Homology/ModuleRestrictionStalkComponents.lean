@@ -62,6 +62,85 @@ private def restrictScalarsHomOfSemilinear {R S : CommRingCat.{u}} (e : R ≅ S)
         exact (h (e.inv r) m).trans
           (congrArg (fun t : S ↦ t • a m) (e.inv_hom_id_apply r)) }
 
+/-- The restricted module sheaf of `F` on `W`, viewed as a module over `X.restrict`. -/
+private abbrev restrictModule (X : RingedSpace.{u}) (W : Opens X)
+    (F : SheafOfModules.{u} (moduleRings X)) : RingedSpace.Modules (X.restrict W.isOpenEmbedding) :=
+  (W.sheafOfModulesEquivOver (moduleRings X)).functor.obj
+    ((SheafOfModules.overFunctor (moduleRings X) W).obj F)
+
+-- The cocone of germs of `F` at `x` over the neighborhoods of `x` in `W`.
+private def restrictStalkCocone (X : RingedSpace.{u}) (W : Opens X) (x : X) (hx : x ∈ W)
+    (F : SheafOfModules.{u} (moduleRings X)) :
+    Limits.Cocone ((OpenNhds.inclusion (⟨x, hx⟩ : W)).op ⋙
+      (restrictModule X W F).val.presheaf) where
+  pt := TopCat.Presheaf.stalk (C := Ab.{u}) (X := X.carrier) F.val.presheaf x
+  ι :=
+    { app := fun (V : (OpenNhds (⟨x, hx⟩ : W))ᵒᵖ) ↦ AddCommGrpCat.ofHom <|
+        AddMonoidHom.mk'
+          (fun s ↦ TopCat.Presheaf.germ (C := Ab.{u}) (X := X.carrier)
+            F.val.presheaf (W.isOpenEmbedding.isOpenMap.functor.obj V.unop.1)
+            x ⟨⟨x, hx⟩, V.unop.2, rfl⟩ s)
+          (fun s t ↦ map_add _ s t)
+      naturality := by
+        intro U V f
+        ext s
+        change TopCat.Presheaf.germ (C := Ab.{u}) (X := X.carrier)
+          F.val.presheaf _ x _
+            (F.val.presheaf.map (W.isOpenEmbedding.isOpenMap.functor.map
+              (homOfLE f.unop.le : V.unop.1 ⟶ U.unop.1)).op s) = _
+        exact TopCat.Presheaf.germ_res_apply (C := Ab.{u}) (X := X.carrier)
+          F.val.presheaf
+          (W.isOpenEmbedding.isOpenMap.functor.map
+            (homOfLE f.unop.le : V.unop.1 ⟶ U.unop.1)) x ⟨⟨x, hx⟩, V.unop.2, rfl⟩ s }
+
+-- The additive stalk comparison map for restriction.
+private def restrictStalkHom (X : RingedSpace.{u}) (W : Opens X) (x : X) (hx : x ∈ W)
+    (F : SheafOfModules.{u} (moduleRings X)) :
+    TopCat.Presheaf.stalk (C := Ab.{u}) (X := (X.restrict W.isOpenEmbedding).carrier)
+        (restrictModule X W F).val.presheaf ⟨x, hx⟩ ⟶
+      TopCat.Presheaf.stalk (C := Ab.{u}) (X := X.carrier) F.val.presheaf x :=
+  Limits.colimit.desc _ (restrictStalkCocone X W x hx F)
+
+private theorem restrictStalkHom_germ (X : RingedSpace.{u}) (W : Opens X) (x : X)
+    (hx : x ∈ W) (F : SheafOfModules.{u} (moduleRings X)) (V : Opens W)
+    (hV : (⟨x, hx⟩ : W) ∈ V)
+    (s : F.val.obj (op (W.isOpenEmbedding.isOpenMap.functor.obj V))) :
+    restrictStalkHom X W x hx F (TopCat.Presheaf.germ (C := Ab.{u})
+        (X := (X.restrict W.isOpenEmbedding).carrier)
+        (restrictModule X W F).val.presheaf V ⟨x, hx⟩ hV s) =
+      TopCat.Presheaf.germ (C := Ab.{u}) (X := X.carrier) F.val.presheaf
+        (W.isOpenEmbedding.isOpenMap.functor.obj V) x ⟨⟨x, hx⟩, hV, rfl⟩ s :=
+  ConcreteCategory.congr_hom
+    (Limits.colimit.ι_desc (restrictStalkCocone X W x hx F) (op ⟨V, hV⟩)) s
+
+/-- The stalk isomorphism for restriction, with the stalk of `X` at `x` as codomain. -/
+private abbrev restrictStalkIso' (X : RingedSpace.{u}) (W : Opens X) (x : X) (hx : x ∈ W) :
+    (X.restrict W.isOpenEmbedding).presheaf.stalk ⟨x, hx⟩ ≅ X.presheaf.stalk x :=
+  X.toPresheafedSpace.restrictStalkIso W.isOpenEmbedding ⟨x, hx⟩
+
+-- Comparing stalk module structures through restriction unfolds nested colimit instances.
+private theorem restrictStalkHom_smul (X : RingedSpace.{u}) (W : Opens X) (x : X)
+    (hx : x ∈ W) (F : SheafOfModules.{u} (moduleRings X))
+    (r : (X.restrict W.isOpenEmbedding).presheaf.stalk ⟨x, hx⟩)
+    (m : TopCat.Presheaf.stalk (C := Ab.{u}) (X := (X.restrict W.isOpenEmbedding).carrier)
+      (restrictModule X W F).val.presheaf ⟨x, hx⟩) :
+    restrictStalkHom X W x hx F (r • m) =
+      (restrictStalkIso' X W x hx).hom r •
+        restrictStalkHom X W x hx F m := by
+  apply stalkMap_smul_of_germ_smul (R := (X.restrict W.isOpenEmbedding).presheaf)
+    (restrictModule X W F).val ⟨x, hx⟩
+    (restrictStalkIso' X W x hx).hom.hom
+    (restrictStalkHom X W x hx F).hom
+  intro V hy r m
+  rw [restrictStalkHom_germ, restrictStalkHom_germ]
+  have hr := X.toPresheafedSpace.restrictStalkIso_hom_eq_germ_apply
+    W.isOpenEmbedding V ⟨x, hx⟩ hy r
+  exact (PresheafOfModules.germ_smul (R := X.presheaf) F.val x
+    (W.isOpenEmbedding.isOpenMap.functor.obj V) ⟨⟨x, hx⟩, hy, rfl⟩ r m).trans
+      (congrArg (fun t : X.presheaf.stalk x ↦ t •
+        TopCat.Presheaf.germ (C := Ab.{u}) (X := X.carrier) F.val.presheaf
+          (W.isOpenEmbedding.isOpenMap.functor.obj V) x ⟨⟨x, hx⟩, hy, rfl⟩ m) hr.symm)
+
 -- Comparing stalk module structures through restriction unfolds nested colimit instances.
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
@@ -85,71 +164,13 @@ theorem exists_moduleRestrictionStalk_components (X : RingedSpace.{u}) (W : Open
             ((SheafOfModules.overFunctor (moduleRings X) W).obj F)).val.presheaf
           V ⟨x, hx⟩ hV s) =
         TopCat.Presheaf.germ (C := Ab.{u}) (X := X.carrier) F.val.presheaf
-          (W.isOpenEmbedding.isOpenMap.functor.obj V) x ⟨⟨x, hx⟩, hV, rfl⟩ s := by
-  classical
-  let y : W := ⟨x, hx⟩
-  let Y : RingedSpace.{u} := X.restrict W.isOpenEmbedding
-  let eR : Y.presheaf.stalk y ≅ X.presheaf.stalk x :=
-    X.toPresheafedSpace.restrictStalkIso W.isOpenEmbedding y
-  let N (F : SheafOfModules.{u} (moduleRings X)) : RingedSpace.Modules Y :=
-    (W.sheafOfModulesEquivOver (moduleRings X)).functor.obj
-      ((SheafOfModules.overFunctor (moduleRings X) W).obj F)
-  let C (F : SheafOfModules.{u} (moduleRings X)) :
-      Limits.Cocone ((OpenNhds.inclusion y).op ⋙ (N F).val.presheaf) :=
-    { pt := TopCat.Presheaf.stalk (C := Ab.{u}) (X := X.carrier) F.val.presheaf x
-      ι :=
-        { app := fun (V : (OpenNhds y)ᵒᵖ) ↦ AddCommGrpCat.ofHom <|
-            AddMonoidHom.mk'
-              (fun s ↦ TopCat.Presheaf.germ (C := Ab.{u}) (X := X.carrier)
-                F.val.presheaf (W.isOpenEmbedding.isOpenMap.functor.obj V.unop.1)
-                x ⟨y, V.unop.2, rfl⟩ s)
-              (fun s t ↦ map_add _ s t)
-          naturality := by
-            intro U V f
-            ext s
-            change TopCat.Presheaf.germ (C := Ab.{u}) (X := X.carrier)
-              F.val.presheaf _ x _
-                (F.val.presheaf.map (W.isOpenEmbedding.isOpenMap.functor.map
-                  (homOfLE f.unop.le : V.unop.1 ⟶ U.unop.1)).op s) = _
-            exact TopCat.Presheaf.germ_res_apply (C := Ab.{u}) (X := X.carrier)
-              F.val.presheaf
-              (W.isOpenEmbedding.isOpenMap.functor.map
-                (homOfLE f.unop.le : V.unop.1 ⟶ U.unop.1)) x ⟨y, V.unop.2, rfl⟩ s } }
-  let a (F : SheafOfModules.{u} (moduleRings X)) :
-      TopCat.Presheaf.stalk (C := Ab.{u}) (X := Y.carrier) (N F).val.presheaf y ⟶
-        TopCat.Presheaf.stalk (C := Ab.{u}) (X := X.carrier) F.val.presheaf x :=
-    Limits.colimit.desc _ (C F)
-  have hg (F : SheafOfModules.{u} (moduleRings X)) (V : Opens W) (hV : y ∈ V)
-      (s : F.val.obj (op (W.isOpenEmbedding.isOpenMap.functor.obj V))) :
-      a F (TopCat.Presheaf.germ (C := Ab.{u}) (X := Y.carrier)
-        (N F).val.presheaf V y hV s) =
-        TopCat.Presheaf.germ (C := Ab.{u}) (X := X.carrier) F.val.presheaf
-          (W.isOpenEmbedding.isOpenMap.functor.obj V) x ⟨y, hV, rfl⟩ s := by
-    exact ConcreteCategory.congr_hom (Limits.colimit.ι_desc (C F) (op ⟨V, hV⟩)) s
-  have hs (F : SheafOfModules.{u} (moduleRings X))
-      (r : Y.presheaf.stalk y)
-      (m : TopCat.Presheaf.stalk (C := Ab.{u}) (X := Y.carrier) (N F).val.presheaf y) :
-      a F (r • m) = eR.hom r • a F m := by
-    apply stalkMap_smul_of_germ_smul (R := Y.presheaf) (N F).val y eR.hom.hom (a F).hom
-    intro V hy r m
-    rw [hg F V hy, hg F V hy]
-    have hr := X.toPresheafedSpace.restrictStalkIso_hom_eq_germ_apply
-      W.isOpenEmbedding V y hy r
-    exact (PresheafOfModules.germ_smul (R := X.presheaf) F.val x
-      (W.isOpenEmbedding.isOpenMap.functor.obj V) ⟨y, hy, rfl⟩ r m).trans
-        (congrArg (fun t : X.presheaf.stalk x ↦ t •
-          TopCat.Presheaf.germ (C := Ab.{u}) (X := X.carrier) F.val.presheaf
-            (W.isOpenEmbedding.isOpenMap.functor.obj V) x ⟨y, hy, rfl⟩ m) hr.symm)
-  let c (F : SheafOfModules.{u} (moduleRings X)) :
-      (ModuleCat.restrictScalars eR.inv.hom).obj
-          ((RingedSpace.moduleStalkFunctor Y y).obj (N F)) ⟶
-        (RingedSpace.moduleStalkFunctor X x).obj F :=
-    restrictScalarsHomOfSemilinear eR
-      ((RingedSpace.moduleStalkFunctor Y y).obj (N F))
-      ((RingedSpace.moduleStalkFunctor X x).obj F) (a F).hom (hs F)
-  refine ⟨c, ?_⟩
-  intro F V hV s
-  exact hg F V hV s
+          (W.isOpenEmbedding.isOpenMap.functor.obj V) x ⟨⟨x, hx⟩, hV, rfl⟩ s :=
+  ⟨fun F ↦ restrictScalarsHomOfSemilinear (restrictStalkIso' X W x hx)
+      ((RingedSpace.moduleStalkFunctor (X.restrict W.isOpenEmbedding) ⟨x, hx⟩).obj
+        (restrictModule X W F))
+      ((RingedSpace.moduleStalkFunctor X x).obj F) (restrictStalkHom X W x hx F).hom
+      (restrictStalkHom_smul X W x hx F),
+    fun F V hV s ↦ restrictStalkHom_germ X W x hx F V hV s⟩
 
 end AlgebraicGeometry
 end

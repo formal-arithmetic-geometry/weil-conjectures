@@ -88,8 +88,8 @@ theorem map_maximalIdeal_stalkMap_le_sq_of_isFrobenius (hp : IsPullback p a f₀
   have : IsLocalRing T :=
     IsLocalRing.of_surjective' (Ideal.Quotient.mk I) Ideal.Quotient.mk_surjective
   let π : R ⟶ T := CommRingCat.ofHom (Ideal.Quotient.mk I)
-  have : IsLocalHom π.hom := isLocalHom_of_le_jacobson_bot I (by
-    rw [jacobson_eq_maximalIdeal ⊥ bot_ne_top]
+  have : IsLocalHom π.hom := isLocalHom_of_le_jacobson (by
+    rw [ringJacobson_eq_maximalIdeal]
     exact Ideal.pow_le_self two_ne_zero)
   -- the structure map `α: k ⟶ R` and the evaluation `ev: R ⟶ k` at `x`
   let α : CommRingCat.of k ⟶ R := Spec.preimage (t ≫ a)

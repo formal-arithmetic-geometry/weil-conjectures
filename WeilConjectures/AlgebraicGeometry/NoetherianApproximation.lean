@@ -139,7 +139,7 @@ theorem exists_finset_comap_eq_empty {F : Finset A}
       ((C.f : A)) ^ n = ∑ i, c i * (C.g i : A) := by
     intro C hC
     have hC' : (C.map (Algebra.adjoin ℤ (F : Set A)).val.toRingHom).toSet = ∅ := by
-      refine Set.subset_eq_empty (fun p hp ↦ ?_) h
+      refine Set.eq_empty_of_subset (fun p hp ↦ ?_) h
       simp only [ConstructibleSetData.toSet, ConstructibleSetData.map, Finset.mem_image,
         Set.mem_iUnion, exists_prop]
       exact ⟨_, ⟨C, hC, rfl⟩, hp⟩

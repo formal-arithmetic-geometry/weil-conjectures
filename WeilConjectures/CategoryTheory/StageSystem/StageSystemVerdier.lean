@@ -265,7 +265,7 @@ theorem commonStage_verdier_existsUnique :
         IsTriangulated S.PairCategory ∧ ∀ i : I, (S.ι i).IsTriangulated)
         (_triInst := t) := by
   let t : Pretriangulated S.PairCategory :=
-    { distinguishedTriangles := S.CommonStageDistinguished
+    { distinguishedTriangles := {T | S.CommonStageDistinguished T}
       isomorphic_distinguished := fun T₁ h₁ T₂ e ↦ commonStage_iso_closed S T₁ T₂ h₁ e
       contractible_distinguished := commonStage_contractible S
       distinguished_cocone_triangle := commonStage_cocone S

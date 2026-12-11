@@ -107,10 +107,17 @@ def schemeMVOpenImageLocalization (X : Scheme.{u}) (W : X.Opens)
     DerivedCategory.Q.obj (schemeOpenModuleImageComplex X W K) ⟶
       ((schemeMVDerivedRestriction X W) ⋙ schemeDerivedDirectImage W.ι).obj
         (DerivedCategory.Q.obj K) :=
-  (schemeMVDirectImageLocalization W.ι).app
-      (((schemeOpenRestriction X W).mapHomologicalComplex (.up ℤ)).obj K) ≫
-    (schemeDerivedDirectImage W.ι).map
-      ((schemeOpenRestriction X W).mapDerivedCategoryFactors.inv.app K)
+  ((schemeMVDirectImageLocalization W.ι).app
+      (((schemeOpenRestriction X W).mapHomologicalComplex (.up ℤ)).obj K) :
+    DerivedCategory.Q.obj (schemeOpenModuleImageComplex X W K) ⟶
+      (schemeDerivedDirectImage W.ι).obj (DerivedCategory.Q.obj
+        (((schemeOpenRestriction X W).mapHomologicalComplex (.up ℤ)).obj K))) ≫
+    ((schemeDerivedDirectImage W.ι).map
+      ((schemeOpenRestriction X W).mapDerivedCategoryFactors.inv.app K) :
+    (schemeDerivedDirectImage W.ι).obj (DerivedCategory.Q.obj
+        (((schemeOpenRestriction X W).mapHomologicalComplex (.up ℤ)).obj K)) ⟶
+      (schemeDerivedDirectImage W.ι).obj
+        ((schemeOpenRestriction X W).mapDerivedCategory.obj (DerivedCategory.Q.obj K)))
 
 /-- On a K-injective complex the transported unit is the inverse computation iso.
 (Stacks, Tag 079V) -/

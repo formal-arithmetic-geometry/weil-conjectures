@@ -50,6 +50,8 @@ instance schemeOpenRestriction_preservesFiniteColimits (X : Scheme.{u}) (U : X.O
 /-- Additivity structure of canonical open restriction (Stacks, Tag 08BV). -/
 instance schemeOpenRestriction_additive (X : Scheme.{u}) (U : X.Opens) :
     (schemeOpenRestriction X U).Additive :=
+  haveI : (schemeOpenRestriction X U).PreservesZeroMorphisms :=
+    Functor.preservesZeroMorphisms_of_preserves_terminal_object
   Functor.additive_of_preserves_binary_products _
 
 /-- Exact restriction between two open subschemes (Stacks, Tag 08BV). -/

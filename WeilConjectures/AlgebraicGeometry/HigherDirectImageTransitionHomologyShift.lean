@@ -116,7 +116,7 @@ theorem higherDirectImageTransition_homologyShift
   rw [← Functor.map_comp_assoc, module_transition_shift, Functor.map_comp_assoc]
   erw [homology_shift_naturality]
   repeat erw [Category.assoc]
-  all_goals rfl
+  rfl
 
 
 end AlgebraicGeometry.Etale

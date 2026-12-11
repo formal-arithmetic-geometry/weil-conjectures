@@ -96,6 +96,7 @@ private theorem map_iso_cancel_apply
     (H.map (a ≫ e.hom) ≫ (H.map e.inv ≫ H.map t)) x = H.map (a ≫ t) x := by
   rw [← H.map_comp, ← H.map_comp, Category.assoc, Iso.hom_inv_id_assoc]
 
+set_option maxSynthPendingDepth 1 in
 /-- Explicit subset insertion agrees with the singleton augmentation
 (Stacks, Tags 08C1 and 01FM). -/
 theorem principalSubsetInsertion_augmentation

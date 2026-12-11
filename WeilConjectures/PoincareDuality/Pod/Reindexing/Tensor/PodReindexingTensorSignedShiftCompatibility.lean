@@ -51,6 +51,16 @@ private instance (priority := 20000) fixedAbBijective (Z : Scheme.{u}) :
     (ProEt.topology Z).WEqualsLocallyBijective AddCommGrpCat.{u + 1} :=
   integralCoefficientAbLocallyBijective.{u, u} Z
 
+/-- `Adjunction.LeftAdjointCommShift.compatibilityUnit_iso`, stated with the instance
+`AddMonoid ℤ` used by `HasShift _ ℤ`, so that the conversion is checked over abstract
+categories. -/
+private lemma compatibilityUnit_leftAdjointCommShift {C D : Type*} [Category* C] [Category* D]
+    [HasShift C ℤ] [HasShift D ℤ] {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G) [G.CommShift ℤ]
+    (n : ℤ) :
+    letI := adj.leftAdjointCommShift ℤ
+    Adjunction.CommShift.CompatibilityUnit adj (F.commShiftIso n) (G.commShiftIso n) :=
+  Adjunction.LeftAdjointCommShift.compatibilityUnit_iso adj n
+
 variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
   [Algebra ℚ_[l] E] [FiniteDimensional ℚ_[l] E]
 
@@ -82,8 +92,8 @@ theorem podReindexingTensorSignedShiftCompatibility
   let G := podOrdinaryReindex l E g
   let P := integralComparisonDerivedSequencePullback l E g
   have hred := Adjunction.iso_commShift_of_unit_square adjY adjX G P
-    (fun n ↦ Adjunction.LeftAdjointCommShift.compatibilityUnit_iso adjY n)
-    (fun n ↦ Adjunction.LeftAdjointCommShift.compatibilityUnit_iso adjX n)
+    (compatibilityUnit_leftAdjointCommShift adjY)
+    (compatibilityUnit_leftAdjointCommShift adjX)
     D.reduction D.limit.hom hunit
   exact ⟨hred, hlim, podLimitSignedShiftNormalization l E Y D.sourceRoos D.shiftSource hSY,
     podLimitSignedShiftNormalization l E X D.targetRoos D.shiftTarget hSX⟩

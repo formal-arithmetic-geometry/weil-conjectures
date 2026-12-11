@@ -80,7 +80,7 @@ private theorem koszul_inclusion_quotient
   exact CochainComplex.mappingCone.inr_descShortComplex S
 
 attribute [local implicit_reducible] completedIntegralCommRingSheafUnrestricted
-  completedIntegralCommRingSheaf CategoryTheory.sheafCompose
+  completedIntegralCommRingSheaf
   PrincipalKoszulStrictReplacement.tensorWith PrincipalKoszulStrictReplacement.sourceTower
   PrincipalKoszulStrictReplacement.residue
   IntegralOnSlice.Site IntegralOnSlice.siteCategory IntegralOnSlice.topology

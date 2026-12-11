@@ -78,7 +78,6 @@ theorem isClosedSubsetProperOver_union_preimage
         · rintro ⟨w, rfl⟩
           have hw : w ∈ Set.range l ∪
               Set.range r := by
-            change w ∈ Set.range l ⊔ Set.range r
             dsimp only [l, r]
             rw [(isCompl_range_inl_inr _ _).sup_eq_top]
             trivial

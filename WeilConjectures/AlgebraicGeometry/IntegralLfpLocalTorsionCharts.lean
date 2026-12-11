@@ -191,7 +191,7 @@ private lemma integralPrincipalQuotientDiscrete (ℓ : ℕ) [Fact ℓ.Prime]
       simpa only [dist_zero_right] using hx
     have hdiv : (x : E) / a ∈ continuousIntegers ℓ E := by
       change ‖(x : E) / a‖₊ ≤ 1
-      rw [← NNReal.coe_le_coe, NNReal.coe_one, coe_nnnorm, norm_div]
+      rw [← NNReal.coe_le_coe, NNReal.coe_one, coe_nnNorm, norm_div]
       exact (div_le_one (norm_pos_iff.mpr ha')).2 hx'.le
     change x ∈ Ideal.span {a}
     rw [Ideal.mem_span_singleton]
@@ -403,11 +403,11 @@ private lemma integralConstantNormCokernelIso (ℓ : ℕ) [Fact ℓ.Prime]
     exact ha' (norm_eq_zero.mp he.symm)
   have hu (x : X) : (b x : E) / a ∈ continuousIntegers ℓ E := by
     change ‖(b x : E) / a‖₊ ≤ 1
-    rw [← NNReal.coe_le_coe, NNReal.coe_one, coe_nnnorm, norm_div, hb x]
+    rw [← NNReal.coe_le_coe, NNReal.coe_one, coe_nnNorm, norm_div, hb x]
     exact (div_le_one (norm_pos_iff.mpr ha')).2 le_rfl
   have hv (x : X) : (a : E) / b x ∈ continuousIntegers ℓ E := by
     change ‖(a : E) / b x‖₊ ≤ 1
-    rw [← NNReal.coe_le_coe, NNReal.coe_one, coe_nnnorm, norm_div, hb x]
+    rw [← NNReal.coe_le_coe, NNReal.coe_one, coe_nnNorm, norm_div, hb x]
     exact (div_le_one (norm_pos_iff.mpr ha')).2 le_rfl
   let u : C(X, continuousIntegers ℓ E) :=
     ⟨fun x ↦ ⟨(b x : E) / a, hu x⟩,
@@ -495,7 +495,7 @@ private lemma integralConstantNormCokernelBound (ℓ : ℕ) [Fact ℓ.Prime]
   refine ⟨N, fun n hn ↦ ?_⟩
   have hg (x : X) : (ℓ : E) ^ n / b x ∈ continuousIntegers ℓ E := by
     change ‖(ℓ : E) ^ n / b x‖₊ ≤ 1
-    rw [← NNReal.coe_le_coe, NNReal.coe_one, coe_nnnorm, norm_div, norm_pow, hb x]
+    rw [← NNReal.coe_le_coe, NNReal.coe_one, coe_nnNorm, norm_div, norm_pow, hb x]
     exact (div_le_one (norm_pos_iff.mpr ha')).2 (hN n hn).le
   let g : C(X, continuousIntegers ℓ E) :=
     ⟨fun x ↦ ⟨(ℓ : E) ^ n / b x, hg x⟩,
@@ -1328,7 +1328,7 @@ private lemma integralMatrixScalarCharts (ℓ : ℕ) [Fact ℓ.Prime]
   let : IsUltrametricDist E := IsUltrametricDist.of_normedAlgebra ℚ_[ℓ]
   intro n
   induction n using Nat.strong_induction_on with
-  | h n IH =>
+  | ind n IH =>
     intro t X a hLF
     obtain ⟨V, hV⟩ := integralMatrix_analytic_cover ℓ E n t X a hLF
     apply localScalarCharts_of_cover ℓ V

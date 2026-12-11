@@ -78,6 +78,7 @@ variable {A : Type*} [Category* A] [MonoidalCategory A] [Preadditive A] [HasZero
   [∀ (X₁ X₂ X₃ : GradedObject ℤ A), GradedObject.HasGoodTensor₁₂Tensor X₁ X₂ X₃]
   [∀ (X₁ X₂ X₃ : GradedObject ℤ A), GradedObject.HasGoodTensorTensor₂₃ X₁ X₂ X₃]
 
+omit [∀ (X₁ : A), PreservesColimit (Functor.empty A) ((curriedTensor A).obj X₁)] in
 /-- If a natural endomorphism `σ` of the identity of `A` satisfies `σ_{M ⊗ N} = M ◁ σ_N`, then
 so does the induced levelwise endomorphism of the identity of the category of cochain
 complexes. -/

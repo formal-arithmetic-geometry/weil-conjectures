@@ -172,9 +172,9 @@ theorem IsRegularLocalRing.isDomain_of_spanFinrank_eq :
             Option.some.injEq, exists_eq_right, false_or] at hp
           exact hp.1.1)]
       rintro ⟨_ | p, hp, hle⟩
-      · have : m = ⊥ := Submodule.eq_bot_of_le_smul_of_le_jacobson_bot m m
+      · have : m = ⊥ := Submodule.eq_bot_of_le_smul_of_le_jacobson m m
           m.fg_of_isNoetherianRing (by rw [smul_eq_mul, ← pow_two]; exact hle)
-          (by rw [jacobson_eq_maximalIdeal ⊥ bot_ne_top])
+          (by rw [ringJacobson_eq_maximalIdeal])
         rw [this, Submodule.spanFinrank_bot] at h
         omega
       · simp only [s, Finset.mem_insert, reduceCtorEq, Finset.mem_image, Set.Finite.mem_toFinset,
@@ -199,8 +199,8 @@ theorem IsRegularLocalRing.isDomain_of_spanFinrank_eq :
     obtain ⟨p, hp, hpx⟩ := Ideal.exists_minimalPrimes_le (bot_le (a := Ideal.span {x}))
     have hp' : p ∈ minimalPrimes R := hp
     have : p = ⊥ := by
-      refine Submodule.eq_bot_of_le_smul_of_le_jacobson_bot m p p.fg_of_isNoetherianRing
-        (fun y hy ↦ ?_) (by rw [jacobson_eq_maximalIdeal ⊥ bot_ne_top])
+      refine Submodule.eq_bot_of_le_smul_of_le_jacobson m p p.fg_of_isNoetherianRing
+        (fun y hy ↦ ?_) (by rw [ringJacobson_eq_maximalIdeal])
       obtain ⟨z, rfl⟩ := Ideal.mem_span_singleton'.1 (hpx hy)
       have hz : z ∈ p := (hp'.1.1.mem_or_mem hy).resolve_right (hxp p hp')
       rw [mul_comm]
@@ -250,7 +250,7 @@ theorem IsRegularLocalRing.of_flat_of_map_maximalIdeal_eq {R S : Type*} [CommRin
     (h : (maximalIdeal R).map (algebraMap R S) = maximalIdeal S) : IsRegularLocalRing S := by
   apply IsRegularLocalRing.of_spanFinrank_maximalIdeal_le
   have : (maximalIdeal S).LiesOver (maximalIdeal R) :=
-    ⟨(((local_hom_TFAE (algebraMap R S)).out 1 5 rfl rfl).mp inferInstance).symm⟩
+    ⟨(((IsLocalRing.local_hom_tfae (algebraMap R S)).out 1 5 rfl rfl).mp inferInstance).symm⟩
   rw [← h, ← maximalIdeal_height_eq_ringKrullDim,
     Ideal.height_eq_height_add_of_liesOver_of_hasGoingDown (maximalIdeal R) (maximalIdeal S)]
   calc (((maximalIdeal R).map (algebraMap R S)).spanFinrank : WithBot ℕ∞)

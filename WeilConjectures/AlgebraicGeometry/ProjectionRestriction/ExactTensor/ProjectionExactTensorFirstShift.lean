@@ -195,9 +195,9 @@ theorem exactTensorComparison_shiftFirst (L : Mod R ⥤ Mod S) [L.Additive]
   have := fixedFirst_global o a b m t N
   convert (NatTrans.shift_app_comm
     (fixedFirst a.functor b.functor o.left t.comparison.hom N) n M).symm using 1
-  all_goals simp only [Functor.commShiftIso_comp_hom_app, fixedFirst, Functor.comp_obj,
+  simp only [Functor.commShiftIso_comp_hom_app, fixedFirst, Functor.comp_obj,
     Functor.flip_obj_map, Functor.curry_obj_map_app, Category.assoc]
-  all_goals rfl
+  rfl
 
 end ExactTensor
 end AlgebraicGeometry.Scheme.ProjectionRestriction

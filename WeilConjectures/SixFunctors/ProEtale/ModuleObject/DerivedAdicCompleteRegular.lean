@@ -80,7 +80,7 @@ lemma norm_integers_le_one :
   let := normedFieldOfAlgebra ℓ E.1
   intro x
   have := (mem_integers_iff ℓ E.1 x).1 x.2
-  rwa [← NNReal.coe_le_coe, coe_nnnorm] at this
+  rwa [← NNReal.coe_le_coe, coe_nnNorm] at this
 
 /-- The prime `ℓ` has norm `< 1` in the ring of integers `𝒪_E`. -/
 lemma norm_prime_integers_lt_one :

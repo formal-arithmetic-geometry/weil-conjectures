@@ -62,6 +62,26 @@ namespace AlgebraicGeometry.ProEtale.CondensedRing
 
 open Scheme PadicAlgCl
 
+section CachedInstances
+
+variable (Λ : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1}) [MonObj Λ] [IsCommMonObj Λ]
+  (T : Scheme.{u})
+
+private theorem moduleFour : ∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ
+    (Mod (Sheaf (ProEt.topology T) Ab.{u + 1}) (condensedRingObj Λ T))),
+    GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄ := inferInstance
+private theorem moduleGood12 : ∀ (X₁ X₂ X₃ : GradedObject ℤ
+    (Mod (Sheaf (ProEt.topology T) Ab.{u + 1}) (condensedRingObj Λ T))),
+    GradedObject.HasGoodTensor₁₂Tensor X₁ X₂ X₃ := inferInstance
+private theorem moduleGood23 : ∀ (X₁ X₂ X₃ : GradedObject ℤ
+    (Mod (Sheaf (ProEt.topology T) Ab.{u + 1}) (condensedRingObj Λ T))),
+    GradedObject.HasGoodTensorTensor₂₃ X₁ X₂ X₃ := inferInstance
+
+end CachedInstances
+
+-- searching the graded tensor instances on the module objects dominates the statements below
+attribute [local instance] moduleFour moduleGood12 moduleGood23
+
 section Instances
 
 variable {k : Type u} [Field k] (X : Over (Spec (.of k)))
@@ -262,7 +282,7 @@ theorem isZero_upperStar_upperStar_nearbyCycles_lowerShriek_padicAlgCl_of_padicI
                 K₀)))))) := by
   have key := isZero_upperStar_upperStar_nearbyCycles_lowerShriek_padic_transfer
     E M o e ι K₀ n hn h
-  transport_mod_proofs key
+  exact key
 
 end NearbyCyclesModel
 

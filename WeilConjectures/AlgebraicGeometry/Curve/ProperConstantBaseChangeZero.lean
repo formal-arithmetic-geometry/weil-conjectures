@@ -39,7 +39,8 @@ private theorem standard_baseChange_zero {K : Type u} [Field K] [Algebra k K]
     simp only [Functor.map_nsmul, NatTrans.app_nsmul, Functor.map_zero, NatTrans.app_zero] at h
     have hx := congrArg (fun φ ↦ φ.hom x) h
     change r • x = 0
-    simpa using hx
+    change r • x = 0 at hx
+    exact hx
   obtain ⟨M, ⟨a⟩⟩ := exists_module_sheaf_of_nsmul_id_eq_zero C r (U.obj F) hkill
   have hM := Etale.bijective_cohomologyMap_of_module_acyclic_zero π r
     (Etale.isIso_globalSectionsUpperStarMap_algClosed_extension f r) M

@@ -51,7 +51,7 @@ theorem gabberCriterion_degree
           (PrimeSpectrum.basicOpen h))^*[AddCommGrpCat.{u + 1}]).obj F) n) := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
         intro hn h
         refine ⟨fun ξ η ↦ ?_⟩
         have hz : ∀ ξ : Sheaf.H

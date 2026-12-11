@@ -117,13 +117,13 @@ theorem apply_eq_self_of_mem_weilLocalKernel
     ext g
     refine ⟨fun hg ↦ ⟨⟨g, ((hNmem g).1 hg).2⟩, fun i i' ↦ ?_, rfl⟩, ?_⟩
     · have h1 : ρ g = 1 := LinearMap.ext fun v ↦
-        (((hNmem g).1 hg).1 v).trans (Module.End.one_apply v).symm
+        (((hNmem g).1 hg).1 v).trans (one_apply_eq_self v).symm
       change LinearMap.toMatrix b b (ρ g) i i' = _
       rw [h1]
     · rintro ⟨g, hg, rfl⟩
       refine (hNmem g).2 ⟨fun v ↦ ?_, g.2⟩
       have h : ρ g = 1 := (LinearMap.toMatrix b b).injective (Matrix.ext hg)
-      rw [h, Module.End.one_apply]
+      rw [h, one_apply_eq_self]
   -- its image `H` in `π₁(U₀)` is closed
   let H : Subgroup GU := N.map φ
   have hHc : IsClosed (H : Set GU) := by

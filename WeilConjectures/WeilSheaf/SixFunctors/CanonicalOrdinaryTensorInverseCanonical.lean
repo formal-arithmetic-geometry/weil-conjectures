@@ -83,9 +83,7 @@ private theorem comparison_pure_canonical
         (x : P.X.obj.obj V) (y : Q.X.obj.obj V),
         (ν.inv.app (P, Q)).val.app (op (AsSmall.up.obj V.unop))
           (pureTensor (E.inverse.obj P) (E.inverse.obj Q)
-            (op (AsSmall.up.obj V.unop)) x y) = nativePure P Q V x y := by
-  dsimp only
-  intro d b ν hb hd
-  exact comparison_pure l Y H d b ν hb hd
+            (op (AsSmall.up.obj V.unop)) x y) = nativePure P Q V x y :=
+  comparison_pure l Y H
 
 end AlgebraicGeometry.ProEtaleWeilSheaf

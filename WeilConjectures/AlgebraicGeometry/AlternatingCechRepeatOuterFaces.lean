@@ -74,7 +74,7 @@ private theorem firstRepeat_face {I : Type v} [LinearOrder I] {p : ℕ}
         (⟨a.val + 1, ha'⟩ : Fin (p + 2)) := by
       apply Fin.ext
       rw [face_val]
-      try dsimp only [Fin.val_mk]
+      dsimp only [Fin.val_mk]
       split_ifs at * <;> omega
     simpa only [Function.comp_apply, h₁, h₂] using he
   · intro k hk
@@ -85,7 +85,7 @@ private theorem firstRepeat_face {I : Type v} [LinearOrder I] {p : ℕ}
         j.succAbove (⟨k.val + 1, by omega⟩ : Fin (p + 1)) := by
       change (j.succAbove k).val + 1 ≤ _
       rw [face_val, face_val]
-      try dsimp only [Fin.val_mk]
+      dsimp only [Fin.val_mk]
       split_ifs <;> omega
     exact lt_of_lt_of_le (hprefix (j.succAbove k) hka) (ht hle)
 

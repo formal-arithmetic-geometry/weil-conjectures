@@ -28,7 +28,7 @@ private theorem presentation_surjective (n m : ℕ) (f : ⦋n⦌ ⟶ ⦋m⦌) :
         SimplexCategoryGenRel.toSimplexCategory.map g = f := by
     intro k
     induction k using Nat.strong_induction_on with
-    | h k ih =>
+    | ind k ih =>
       intro n m hk f
       by_cases hinj : Function.Injective f.toOrderHom
       · by_cases hsurj : Function.Surjective f.toOrderHom

@@ -238,6 +238,7 @@ theorem scalarCohomologyPullback_zero_globalSections
   unfold tensorPullbackTopSection
   change _ = ((tensorPullback a).obj F).val.map (𝟙 (op ⊤)) _
   simp
+  rfl
 
 end
 

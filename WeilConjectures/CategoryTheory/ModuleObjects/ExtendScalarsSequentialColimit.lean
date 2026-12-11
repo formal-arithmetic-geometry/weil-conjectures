@@ -9,6 +9,7 @@ public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Basic
 public import Mathlib.CategoryTheory.Functor.OfSequence
 public import WeilConjectures.CategoryTheory.ModuleObjects.ExtendScalars
 public import WeilConjectures.CategoryTheory.Monoidal.Mod.Abelian
+public import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 
 /-!
 

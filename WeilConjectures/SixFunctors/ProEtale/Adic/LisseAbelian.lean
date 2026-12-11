@@ -55,7 +55,8 @@ theorem TopologicalSpace.NoetherianSpace.isClosed_of_specializes_iff [Noetherian
         (isClosed_of_mem_irreducibleComponents C hC)
       exact (hS (hη.specializes hyC)).1 ((hS (hη.specializes hxC)).2 hxS)
   rw [this]
-  exact (hfin.subset fun C hC ↦ hC.1).isClosed_biUnion fun C hC ↦
+  exact (hfin.subset (t := {C ∈ irreducibleComponents X | (C ∩ S).Nonempty})
+    fun C hC ↦ hC.1).isClosed_biUnion fun C hC ↦
     isClosed_of_mem_irreducibleComponents C hC.1
 
 end Topology

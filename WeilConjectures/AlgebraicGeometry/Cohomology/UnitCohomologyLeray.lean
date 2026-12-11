@@ -83,6 +83,31 @@ def unitLerayMap (h : Y ⟶ T) (q : ℕ) (U : T.Opens) :
         (SheafOfModules.unit Y.ringCatSheaf)) q).symm.toAddMonoidHom.comp
       (H.map (restrictUnitIso (h ⁻¹ᵁ U).ι).inv q))
 
+/-- Evaluation of a composite through `forget₂ (ModuleCat R) AddCommGrpCat`, for an arbitrary
+module `M`: at concrete cohomology modules the kernel would otherwise unfold the coercions. -/
+private lemma forget₂_comp_symm_apply {R : Type u} [Ring R] (M : ModuleCat.{u} R)
+    (Z : AddCommGrpCat.{u}) (f : (forget₂ (ModuleCat.{u} R) AddCommGrpCat.{u}).obj M ⟶ Z)
+    {A B : Type u} [AddCommGroup A] [AddCommGroup B] (e : M ≃+ B) (g : A →+ B) (y : A) :
+    (f.hom.comp (e.symm.toAddMonoidHom.comp g)) y = f (e.symm (g y)) :=
+  rfl
+
+/-- The Leray map applied to a class, unfolded. -/
+theorem unitLerayMap_apply (h : Y ⟶ T) (q : ℕ) (U : T.Opens)
+    (y : H (SheafOfModules.unit (h ⁻¹ᵁ U).toScheme.ringCatSheaf) q) :
+    unitLerayMap h q U y = unitLerayClass h q U
+      ((moduleCohomologyExtResolutionEquiv (h ⁻¹ᵁ U).toScheme
+        ((restrictFunctor (h ⁻¹ᵁ U).ι).obj (SheafOfModules.unit Y.ringCatSheaf)) q).symm
+          (H.map (restrictUnitIso (h ⁻¹ᵁ U).ι).inv q y)) := by
+  delta unitLerayMap
+  -- `congr 1` makes the kernel compare the coercions argument by argument; comparing them as a
+  -- whole unfolds the higher direct image.
+  refine Eq.trans ?_ ((forget₂_comp_symm_apply _ _ (unitLerayClass h q U)
+    (moduleCohomologyExtResolutionEquiv (h ⁻¹ᵁ U).toScheme
+      ((restrictFunctor (h ⁻¹ᵁ U).ι).obj (SheafOfModules.unit Y.ringCatSheaf)) q)
+    (H.map (restrictUnitIso (h ⁻¹ᵁ U).ι).inv q) y).trans ?_)
+  · congr 1
+  · congr 1
+
 /-- The Leray map is bijective over affine opens (Stacks, Tags 01XJ and 01E4). -/
 theorem unitLerayMap_bijective (h : Y ⟶ T) [QuasiCompact h] [QuasiSeparated h] (q : ℕ)
     (U : T.Opens) (hU : IsAffineOpen U) : Function.Bijective (unitLerayMap h q U) := by
@@ -117,6 +142,7 @@ theorem unitLerayMap_smul (h : Y ⟶ T) (q : ℕ) (U : T.Opens) (a : Γ(T, U))
   have h₃ := resolutionSectionClass_map_smulHom h (SheafOfModules.unit Y.ringCatSheaf)
     (unitInjectiveResolution Y) q U (unitRestrictedResolution Y (h ⁻¹ᵁ U)) a
     (E.symm (H.map (restrictUnitIso (h ⁻¹ᵁ U).ι).inv q y))
+  rw [unitLerayMap_apply, unitLerayMap_apply]
   exact (congrArg (unitLerayClass h q U) ((congrArg E.symm h₁).trans (h₂ _))).trans h₃
 
 /-- The unit-module identifications of restrictions to two nested opens intertwine the
@@ -222,8 +248,9 @@ theorem unitLerayMap_restrict (h : Y ⟶ T) (q : ℕ) {U U' : T.Opens} (e : U' �
     (y : H (SheafOfModules.unit (h ⁻¹ᵁ U).toScheme.ringCatSheaf) q) :
     unitLerayMap h q U' (unitCohomologyPullback (Y.homOfLE (h.preimage_mono e)) q y) =
       ((higherDirectImage h q).obj (SheafOfModules.unit Y.ringCatSheaf)).presheaf.map
-        (homOfLE e).op (unitLerayMap h q U y) :=
-  (congrArg (unitLerayClass h q U')
+        (homOfLE e).op (unitLerayMap h q U y) := by
+  rw [unitLerayMap_apply, unitLerayMap_apply]
+  exact (congrArg (unitLerayClass h q U')
     (moduleCohomologyExtResolutionEquiv_symm_unitCohomologyPullback h q e y)).trans
       (unitLerayClass_open_restriction h q e _)
 

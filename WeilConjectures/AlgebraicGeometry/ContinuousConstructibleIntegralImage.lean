@@ -108,8 +108,8 @@ theorem module_nsmul_isIso (X : Scheme.{u})
     (pointUpperStarLowerStarAdjunction.comp
       (ProEtale.upperStarLowerStarAdjunction Ab.{u + 1} (toSpecZ X))).isLeftAdjoint
   have : (upperStarFromPoint X).Additive :=
-    rightExactFunctor_le_additiveFunctor _ _ _ (by
-      rw [rightExactFunctor_iff]
+    preservesFiniteColimits_le_additiveFunctor _ _ _ (by
+      rw [ObjectProperty.preservesFiniteColimits_iff]
       infer_instance)
   have : IsIso (ℓ • 𝟙 R) := by
     have hp := point_nsmul_isIso.{u} ℓ E

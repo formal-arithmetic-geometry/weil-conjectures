@@ -148,22 +148,6 @@ lemma exists_algebraMap_eq_of_forall_apply_eq {y : Ω}
   rw [InfiniteGalois.fixedField_fixingSubgroup] at hmem
   exact IntermediateField.mem_bot.1 hmem
 
-omit [IsIntegral C] [IsLocallyNoetherian C] in
-/-- The order of vanishing of a power. -/
-lemma _root_.AlgebraicGeometry.Scheme.ord_pow {X : Scheme.{u}} [IsIntegral X]
-    [IsLocallyNoetherian X] {g : X.functionField} (hg : g ≠ 0) (n : ℕ) (x : X) :
-    X.ord (g ^ n) x = n * X.ord g x := by
-  induction n with
-  | zero =>
-    have h := Scheme.ord_mul (x := x) (one_ne_zero (α := X.functionField)) one_ne_zero
-    rw [mul_one] at h
-    simp only [pow_zero, Nat.cast_zero, zero_mul]
-    omega
-  | succ n ih =>
-    rw [pow_succ, Scheme.ord_mul (pow_ne_zero n hg) hg, ih]
-    push_cast
-    ring
-
 /-- `ξ ^ (a + b).val = ξ ^ a.val * ξ ^ b.val` for an `N`-th root of unity `ξ`. -/
 lemma _root_.pow_zmod_val_add {M : Type*} [Monoid M] {ξ : M} (hξ : ξ ^ N = 1) (a b : ZMod N) :
     ξ ^ (a + b).val = ξ ^ a.val * ξ ^ b.val := by
@@ -214,7 +198,7 @@ theorem kummerResidue_eq {χ : Gal(Ω/C.functionField) → ZMod N} (z : C) {ξ x
   have hf0 := ne_zero_of_algebraMap_eq_pow hx hf
   have hff : f' = f * g ^ N := (algebraMap C.functionField Ω).injective (by
     rw [hf', map_mul, map_pow, hf, hg, ← mul_pow, mul_div_cancel₀ _ hx])
-  rw [hff, Scheme.ord_mul hf0 (pow_ne_zero N hg0), Scheme.ord_pow hg0]
+  rw [hff, Scheme.ord_mul hf0 (pow_ne_zero N hg0), Scheme.ord_pow z g N]
   push_cast
   rw [ZMod.natCast_self, zero_mul, add_zero]
 
