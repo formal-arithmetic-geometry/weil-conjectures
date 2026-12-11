@@ -124,7 +124,8 @@ theorem structureAlgebraFunctor_isEquivalence (S : Scheme.{u}) :
         (eqToHom (hobj Y.unop)).right.hom.app U ≫
           f.unop.hom.left.appLE _ _ _
       erw [hmap Y'.unop Y.unop f.unop U.unop]
-      simp only [Under.eqToHom_right, htransport, Category.assoc, eqToHom_trans,
+      rw [Under.eqToHom_right (hobj _).symm, Under.eqToHom_right (hobj _).symm]
+      simp only [htransport, Category.assoc, eqToHom_trans,
         eqToHom_refl, Category.comp_id])
   exact Functor.isEquivalence_of_iso η
 

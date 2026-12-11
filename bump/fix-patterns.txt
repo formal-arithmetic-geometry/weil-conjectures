@@ -53,6 +53,23 @@ Changed API
 - Definitions that use MorphismProperty.Q now need `noncomputable` (also `let`s in proofs that
   the compiler sees): `@[expose] public noncomputable section`.
 
+- Iso chains after `mapDerivedCategoryFactors.app _`: the HasDerivedCategory instance of the next
+  piece is still a metavariable when the chain is checked. Give that piece an explicit type:
+  `let e₀ : DerivedCategory.Q.obj X ≅ DerivedCategory.Q.obj Y := DerivedCategory.Q.mapIso …`.
+- `Functor.additive_of_preserves_binary_products` on an equivalence times out on
+  PreservesZeroMorphisms: add `have := F.preservesZeroMorphisms_of_full` (or
+  `Functor.preservesZeroMorphisms_of_isLeftAdjoint G`) first.
+- Coproduct instances in `Over` time out (`Over.hasColimit_of_hasColimit_comp_forget` is tried
+  first): name the HasCoproducts instance `hO` and add
+  `have (I : Type _) (f : I → Over _) : HasCoproduct f := (hO.hasColimitsOfShape_discrete I).has_colimit _`.
+- Local `let :=` instances with free universe parameters (`isGrothendieckAbelianOfUniverses`) can
+  unify the free universe wrongly: pin it, e.g. `.{_, _, _, 0}`.
+- `ext U` on presheaf morphisms gives `U : (Opens _)ᵒᵖ`: use `U.unop`.
+- `cechComplexFunctor (A := …) U` needs an explicit universe `.{u}`.
+- `localCohomology.diagram` uses `Abelian.linearExtFunctor` (the new Ext), not `CategoryTheory.Ext`:
+  see the `ExtHomology` section of Algebra/Homology/LocalCohomologyDerivedTorsion.lean.
+- `AddCommGroup.ext` needs `import Mathlib.Algebra.Group.Ext`.
+
 Lost transitive imports (add them; the error usually names the module:
 "... is imported privately; consider adding `public import M`")
 - Mathlib.Algebra.Category.Grp.AB (Ext/HasSmallLocalizedHom on sheaves of abelian groups),
