@@ -74,16 +74,23 @@ attribute [local implicit_reducible] Scheme.ProEt spCoefficientCommRings SpTower
   CategoryTheory.Functor.ofSequence
   SheafOfModules.pushforward PresheafOfModules.pushforward PresheafOfModules.pushforward₀
 
-/-- The level `n` of the tower `Δ_* O_E` is the direct image of `O_E/ℓ^{n+1}`. -/
-def diagonalPushLevelIso (c : Chern l E (diagonalSurface S))
+/-- The level `n` of the tower `Δ_* O_E` is the level `n` evaluation of `Δ_* O_E`. -/
+def diagonalPushLevelForgetIso (c : Chern l E (diagonalSurface S))
     (g : SpTowerShriek.Geometry l E b (diagonalImmersion S)) (n : ℕ) :
     (diagonalPushForget c g).obj (op n) ≅
+      (levelAb l E (diagonalSurface S) n).obj ((SpTowerShriek.ev l E (diagonalSurface S) n).obj
+        (g.push.obj (coefficient (ProjectiveLine S) (Arings l E (ProjectiveLine S))))) :=
+  forgetEvaluationIso (diagonalSurface S) (Rrings l (diagonalSurface S)) c.reduction.forget _ n ≪≫
+    restrictionEvaluationAb l E (diagonalSurface S) _ n
+
+/-- The level `n` evaluation of `Δ_* O_E` is the direct image of `O_E/ℓ^{n+1}`. -/
+def diagonalPushLevelEvalIso (g : SpTowerShriek.Geometry l E b (diagonalImmersion S)) (n : ℕ) :
+    (levelAb l E (diagonalSurface S) n).obj ((SpTowerShriek.ev l E (diagonalSurface S) n).obj
+        (g.push.obj (coefficient (ProjectiveLine S) (Arings l E (ProjectiveLine S))))) ≅
       (lowerStar AddCommGrpCat.{u + 1} (diagonalImmersion S)).obj
         ((levelAb l E (ProjectiveLine S) n).obj ((SpTowerShriek.ev l E (ProjectiveLine S) n).obj
           (coefficient (ProjectiveLine S) (Arings l E (ProjectiveLine S))))) :=
-  forgetEvaluationIso (diagonalSurface S) (Rrings l (diagonalSurface S)) c.reduction.forget _ n ≪≫
-    restrictionEvaluationAb l E (diagonalSurface S) _ n ≪≫
-    (levelAb l E (diagonalSurface S) n).mapIso ((g.ordinaryPushEvaluation n).app
+  (levelAb l E (diagonalSurface S) n).mapIso ((g.ordinaryPushEvaluation n).app
       (coefficient (ProjectiveLine S) (Arings l E (ProjectiveLine S)))) ≪≫
     (show (levelAb l E (diagonalSurface S) n).obj
         ((proEtaleConstantRingPushforward (SpTowerShriek.R l E n) (diagonalImmersion S)).obj
@@ -92,6 +99,15 @@ def diagonalPushLevelIso (c : Chern l E (diagonalSurface S))
       (lowerStar AddCommGrpCat.{u + 1} (diagonalImmersion S)).obj
         ((levelAb l E (ProjectiveLine S) n).obj ((SpTowerShriek.ev l E (ProjectiveLine S) n).obj
           (coefficient (ProjectiveLine S) (Arings l E (ProjectiveLine S))))) from Iso.refl _)
+
+/-- The level `n` of the tower `Δ_* O_E` is the direct image of `O_E/ℓ^{n+1}`. -/
+def diagonalPushLevelIso (c : Chern l E (diagonalSurface S))
+    (g : SpTowerShriek.Geometry l E b (diagonalImmersion S)) (n : ℕ) :
+    (diagonalPushForget c g).obj (op n) ≅
+      (lowerStar AddCommGrpCat.{u + 1} (diagonalImmersion S)).obj
+        ((levelAb l E (ProjectiveLine S) n).obj ((SpTowerShriek.ev l E (ProjectiveLine S) n).obj
+          (coefficient (ProjectiveLine S) (Arings l E (ProjectiveLine S))))) :=
+  diagonalPushLevelForgetIso c g n ≪≫ diagonalPushLevelEvalIso g n
 
 private theorem eqToHom_apply_heq {A B : AddCommGrpCat.{u + 1}} (e : A = B) (x : A) :
     HEq ((eqToHom e) x) x := by
@@ -116,6 +132,58 @@ theorem toSheafify_comp_diagonalPushLevelIso_hom_heq (c : Chern l E (diagonalSur
     (U : (diagonalSurface S).ProEtᵒᵖ) (k : X.obj U) :
     HEq ((t ≫ (φ ≫ (diagonalPushLevelIso c g n).hom).hom).app U k) ((t ≫ φ.hom).app U k) :=
   diagonalPushLevelIso_hom_heq c g n U _
+
+theorem diagonalPushLevelForgetIso_hom_heq (c : Chern l E (diagonalSurface S))
+    (g : SpTowerShriek.Geometry l E b (diagonalImmersion S)) (n : ℕ)
+    (U : (diagonalSurface S).ProEtᵒᵖ) (x : ((diagonalPushForget c g).obj (op n)).obj.obj U) :
+    HEq ((diagonalPushLevelForgetIso c g n).hom.hom.app U x) x := by
+  change HEq ((eqToHom (c.reduction.forget.sections _ n U)) x) x
+  exact eqToHom_apply_heq _ x
+
+theorem toSheafify_comp_coefficientSmul_heq (c : Chern l E (diagonalSurface S))
+    (g : SpTowerShriek.Geometry l E b (diagonalImmersion S)) (n : ℕ)
+    (β : ULift.{u + 1} (SpTowerShriek.R l E n))
+    {X : (diagonalSurface S).ProEtᵒᵖ ⥤ AddCommGrpCat.{u + 1}}
+    (t : X ⟶ (presheafToSheaf (Scheme.ProEt.topology (diagonalSurface S)) _).obj X |>.obj)
+    (φ : (presheafToSheaf (Scheme.ProEt.topology (diagonalSurface S)) _).obj X ⟶
+      (diagonalPushForget c g).obj (op n))
+    (U : (diagonalSurface S).ProEtᵒᵖ) (k : X.obj U) :
+    HEq ((t ≫ (φ ≫ (diagonalPushLevelForgetIso c g n).hom ≫
+        coefficientSmul l E (diagonalSurface S) n ((SpTowerShriek.ev l E (diagonalSurface S) n).obj
+          (g.push.obj (coefficient (ProjectiveLine S) (Arings l E (ProjectiveLine S))))) β ≫
+        (diagonalPushLevelEvalIso g n).hom).hom).app U k)
+      (levelConstant l E (diagonalSurface S) n U β •
+        (show ((SpTowerShriek.ev l E (diagonalSurface S) n).obj (g.push.obj
+          (coefficient (ProjectiveLine S) (Arings l E (ProjectiveLine S))))).val.obj U from
+          (diagonalPushLevelForgetIso c g n).hom.hom.app U ((t ≫ φ.hom).app U k))) :=
+  pushEvaluationSections l E g n _ U _
+
+theorem toSheafify_comp_coefficientSmul_heq_map (c : Chern l E (diagonalSurface S))
+    (g : SpTowerShriek.Geometry l E b (diagonalImmersion S)) (n : ℕ)
+    (β : ULift.{u + 1} (SpTowerShriek.R l E n))
+    {X : (diagonalSurface S).ProEtᵒᵖ ⥤ AddCommGrpCat.{u + 1}}
+    (t : X ⟶ (presheafToSheaf (Scheme.ProEt.topology (diagonalSurface S)) _).obj X |>.obj)
+    (φ : (presheafToSheaf (Scheme.ProEt.topology (diagonalSurface S)) _).obj X ⟶
+      (diagonalPushForget c g).obj (op n))
+    (U : (diagonalSurface S).ProEtᵒᵖ) (k : X.obj U)
+    {N : Systems (diagonalSurface S) (Arings l E (diagonalSurface S))}
+    (v : N ⟶ g.push.obj (coefficient (ProjectiveLine S) (Arings l E (ProjectiveLine S))))
+    (x : ((SpTowerShriek.ev l E (diagonalSurface S) n).obj N).val.obj U)
+    (hx : HEq ((diagonalPushLevelForgetIso c g n).hom.hom.app U ((t ≫ φ.hom).app U k))
+      (((SpTowerShriek.ev l E (diagonalSurface S) n).map v).val.app U x)) :
+    HEq ((t ≫ (φ ≫ (diagonalPushLevelForgetIso c g n).hom ≫
+        coefficientSmul l E (diagonalSurface S) n ((SpTowerShriek.ev l E (diagonalSurface S) n).obj
+          (g.push.obj (coefficient (ProjectiveLine S) (Arings l E (ProjectiveLine S))))) β ≫
+        (diagonalPushLevelEvalIso g n).hom).hom).app U k)
+      (((g.ordinaryPushEvaluation n).hom.app
+        (coefficient (ProjectiveLine S) (Arings l E (ProjectiveLine S)))).val.app U
+        (((SpTowerShriek.ev l E (diagonalSurface S) n).map v).val.app U
+          (levelConstant l E (diagonalSurface S) n U β • x))) := by
+  refine (toSheafify_comp_coefficientSmul_heq c g n β t φ U k).trans ?_
+  refine HEq.trans ?_ (pushEvaluationSections l E g n _ U _).symm
+  rw [eq_of_heq hx]
+  exact heq_of_eq ((((SpTowerShriek.ev l E (diagonalSurface S) n).map v).val.app U).hom.map_smul
+    _ _).symm
 
 theorem ev_map_val_app {T : Scheme.{u}} {M N : Systems T (Arings l E T)} (φ : M ⟶ N) (n : ℕ)
     (U : T.ProEtᵒᵖ) (x : M.val.obj (op (n, U.unop))) :
@@ -244,6 +312,45 @@ theorem directImageMap_comp_diagonalSourceLevel (c : Chern l E (diagonalSurface 
     refine h₆.trans ?_
     refine HEq.trans ?_ (toSheafify_comp_diagonalPushLevelIso_hom_heq c g n _ _ U k).symm
     exact heq_of_eq rfl
+
+theorem forgetIso_diagonalUnitTower_heq (c : Chern l E (diagonalSurface S))
+    {g : SpTowerShriek.Geometry l E b (diagonalImmersion S)}
+    (p : CoefficientPullback l E b (diagonalImmersion S) g) (n : ℕ)
+    (U : (diagonalSurface S).ProEtᵒᵖ) (k : ULift.{u + 1} ℤ) :
+    HEq ((diagonalPushLevelForgetIso c g n).hom.hom.app U
+      ((toSheafify (Scheme.ProEt.topology (diagonalSurface S))
+        ((Functor.const (diagonalSurface S).ProEtᵒᵖ).obj (AddCommGrpCat.of (ULift.{u + 1} ℤ))) ≫
+          ((diagonalUnitTower c p).app (op n)).hom).app U k))
+      (((SpTowerShriek.ev l E (diagonalSurface S) n).map
+        (g.ordinaryAdjunction.homEquiv _ _ p.iso.hom)).val.app U
+          ((scalarGenerator l E (diagonalSurface S)).val.app (op (n, U.unop))
+            (k.down : ((Rrings l (diagonalSurface S)).obj (op n)).obj.obj U))) := by
+  let W := diagonalSurface S
+  let J := Scheme.ProEt.topology W
+  let F := c.reduction.forget
+  let u := g.ordinaryAdjunction.homEquiv _ _ p.iso.hom
+  let f := scalarGenerator l E (diagonalSurface S) ≫ (SemilinearSections.res.{u + 1, u, u + 1}
+    (coefficientSystemMap l E (diagonalSurface S))).map u
+  let y' := ((integerGenerator W (Rrings l W) F).app (op n)).hom.app U
+    ((toSheafify J ((Functor.const W.ProEtᵒᵖ).obj (AddCommGrpCat.of (ULift.{u + 1} ℤ)))).app U k)
+  have hy : HEq y' (k.down : ((Rrings l W).obj (op n)).obj.obj U) :=
+    (integerGenerator_existsUnique W (Rrings l W) F).exists.choose_spec n U k
+  have ht := ConcreteCategory.congr_hom (transport_addHom (F.sections _ n U) (F.sections _ n U)
+    (((F.F.map f).app (op n)).hom.app U)
+    (AddCommGrpCat.ofHom (f.val.app (op (n, U.unop))).hom.toAddMonoidHom)
+    (F.morphisms f n U)) y'
+  let kR : (coefficient W (Rrings l W)).val.obj (op (n, U.unop)) :=
+    (k.down : ((Rrings l W).obj (op n)).obj.obj U)
+  have hy' : (eqToHom (F.sections _ n U)) y' = kR :=
+    eq_of_heq ((eqToHom_apply_heq _ y').trans hy)
+  have h₁ : f.val.app (op (n, U.unop)) kR =
+      (eqToHom (F.sections _ n U)) (((F.F.map f).app (op n)).hom.app U y') := by
+    rw [← hy']
+    exact ht.symm
+  have h₅ := (ev_map_val_app_comp_res (scalarGenerator l E W) u n U kR).trans (heq_of_eq h₁)
+  refine (diagonalPushLevelForgetIso_hom_heq c g n U _).trans ?_
+  refine HEq.trans ?_ (h₅.trans (eqToHom_apply_heq _ _)).symm
+  exact heq_of_eq rfl
 
 /-- The map of towers `Δ_* ℤ ⟶ Δ_* O_E` given levelwise by the supported quotient maps. -/
 def diagonalSourceTower (c : Chern l E (diagonalSurface S))

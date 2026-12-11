@@ -11,7 +11,22 @@ public import WeilConjectures.Mathlib.LinearAlgebra.TensorProduct.Pi
 /-!
 # Scalar extension transposes along sectionwise bases
 
-test
+Let `A : ScalarData φ` be normalized scalar-extension data along `φ : R ⟶ R'`, and let
+`a : Y ⟶ res φ M` be a morphism from an `R`-module sheaf to the restriction of an `R'`-module
+sheaf. Suppose that on every object `U` there is a finite family `b` in `R'(U)` which is a basis
+of `R'(U)` over `R(U)` and such that `y ↦ ∑ᵢ bᵢ • a(yᵢ)` is a bijection `Y(U)^ι ≃ M(U)`. Then the
+adjoint transpose `E Y ⟶ M` of `a` is an isomorphism.
+
+## Main statements
+
+* `ScalarData.isIso_homEquiv_symm_of_basis`: the transpose is an isomorphism.
+
+## Implementation details
+
+The transpose, composed with the sheafification unit, is the sectionwise map
+`β ⊗ y ↦ β • a(y)` on the presheaf `R' ⊗_R Y`. The basis hypotheses make it bijective on every
+section, hence an isomorphism of presheaves of modules, and the transpose is its sheafification
+followed by the (invertible) counit.
 -/
 
 @[expose] public noncomputable section
@@ -26,6 +41,9 @@ namespace WeilConjectures.SemilinearSections
 variable {C : Type c} [Category.{v} C] [EssentiallySmall.{r} C] {J : GrothendieckTopology C}
   {R R' : Sheaf J CommRingCat.{r}} {φ : R ⟶ R'}
 
+/-- If on every section `R'` has a finite `R`-basis `b` along `φ` and `y ↦ ∑ᵢ bᵢ • a(yᵢ)` is
+bijective, then the transpose of `a : Y ⟶ res φ M` under the ordinary scalar-extension
+adjunction is an isomorphism. -/
 theorem ScalarData.isIso_homEquiv_symm_of_basis (A : ScalarData.{c, v, r} φ)
     {Y : Mod.{c, v, r} J R} {M : Mod.{c, v, r} J R'} (a : Y ⟶ (res.{c, v, r} φ).obj M)
     (h : ∀ U : Cᵒᵖ, ∃ (ι : Type r) (_ : Fintype ι) (b : ι → R'.obj.obj U),
@@ -39,7 +57,13 @@ theorem ScalarData.isIso_homEquiv_symm_of_basis (A : ScalarData.{c, v, r} φ)
   let ψ := adj.homEquiv _ _ (eqToHom (A.model.obj_eq Y).symm ≫ f)
   have hψ (U : Cᵒᵖ) (y : Y.val.obj U) :
       ψ.app U ((1 : R'.obj.obj U) ⊗ₜ[R.obj.obj U, (φ.hom.app U).hom] y) = a.val.app U y := by
-    sorry
+    have h1 : ψ.app U ((1 : R'.obj.obj U) ⊗ₜ[R.obj.obj U, (φ.hom.app U).hom] y) =
+        (eqToHom (A.model.obj_eq Y).symm ≫ f).val.app U (extensionUnit φ Y U y) := rfl
+    have h2 : A.ordinaryAdjunction.homEquiv Y M f = a := Equiv.apply_symm_apply _ _
+    rw [Adjunction.homEquiv_unit] at h2
+    rw [h1, ← A.unit_section, ← ConcreteCategory.comp_apply, ← PresheafOfModules.comp_app,
+      ← SheafOfModules.comp_val, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp, ← h2]
+    rfl
   have hbij (U : Cᵒᵖ) : Function.Bijective (ψ.app U) := by
     obtain ⟨ι, _, b, hb, hy⟩ := h U
     let _ : Module (R.obj.obj U) (R'.obj.obj U) := Module.compHom _ (φ.hom.app U).hom
