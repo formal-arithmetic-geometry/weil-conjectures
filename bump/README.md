@@ -21,14 +21,14 @@ Branch `bump/v4.37.0-rc2`, draft PR. Remove this `bump/` directory before the fi
   package**; most failures of a new layer are one of these recipes.
 - `failing-modules.tsv`: the failing modules of the last build, with package, number of blocked
   dependents and first error.
-- `package-modules.tsv`: the package (or `POOL`) of every failing or blocked module.
+- `package-modules.tsv`: the package (P01–P09) of every failing or blocked module.
 - `errors-by-dir.tsv`: per directory, failing modules, failing-or-blocked modules, first errors.
 - `warnings-by-kind.tsv`, `warnings-by-file.tsv`: the warning census (see below).
 - `long-declarations.tsv`: every command over the `longDeclaration` limit (static scan, see below),
-  with its package (`LD1`–`LD4` for modules that build, else the module's P package or POOL).
+  with its package (`LD1`–`LD3` for modules that build, else the module's P package).
 - `tools/`: `failing.pl`, `packages.pl`, `errs.pl` (build-log analysis), `fixwarn.pl` + `wrap.pl`
   (mechanical numeric-projection fix), `warnkinds.pl` (warning census by linter), `longdecl.pl`
-  (static long-declaration scan), `ldcheck.pl` (import closure of the LD packages), `deprsince.pl` (new-deprecation scan), `pkgtable.pl`.
+  (static long-declaration scan), `pkgcheck.pl` (import closure of all packages), `deprsince.pl` (new-deprecation scan), `pkgtable.pl`.
 
 ## How to check a file
 
@@ -72,15 +72,15 @@ and one `set_option linter.longDeclaration false` (`Geometry/Manifold/Notation.l
   blank and comment lines excluded). Not mechanical: extract private helper lemmas, keep the
   public statement. `bump/tools/longdecl.pl` reproduces the linter's count exactly (checked on 12
   reported warnings), so all of them are known in advance: **259 commands** in
-  `long-declarations.tsv` (205 in modules that build now, packages `LD1`–`LD4` below).
+  `long-declarations.tsv` (205 in modules that build now, packages `LD1`–`LD3` below).
 
 ### Other warning classes
 
 | Kind | Census: cached modules | Builds 12–29: compiled modules (other kinds: builds 12–23) | Status |
 |---|---|---|---|
 | `linter.style.numericProjections` | 1 | 2024 | fixed with tools/fixwarn.pl; every new layer brings more (recipe in README) |
-| `linter.longDeclaration` | 149 | 175 (repeats across builds) | OPEN: 259 commands by static scan (long-declarations.tsv), 205 in modules that build; packages LD1-LD4 |
-| `linter.deprecated` | 33 | 15 | fixed, except CategoryTheory.Ext / ProjectiveResolution.isoExt in Algebra/Homology/ExtInjectiveResolutionComparison.lean (W3) and irreducible_def (W2) |
+| `linter.longDeclaration` | 149 | 175 (repeats across builds) | OPEN: 259 commands by static scan (long-declarations.tsv), 205 in modules that build; packages LD1-LD3 |
+| `linter.deprecated` | 33 | 15 | fixed, except CategoryTheory.Ext / ProjectiveResolution.isoExt in Algebra/Homology/ExtInjectiveResolutionComparison.lean (LD3) and irreducible_def (LD1, LD2, P08, P09) |
 | `linter.style.longLine` | 43 | 2 | fixed |
 | `linter.unusedSimpArgs` | 10 | 8 | fixed |
 | `linter.unusedFintypeInType` | 10 | 3 | fixed (2 in batch r32) |
@@ -93,23 +93,41 @@ and one `set_option linter.longDeclaration false` (`Geometry/Manifold/Notation.l
 
 - **Deprecations.** A static scan (Mathlib names deprecated since v4.36.0, from the two source trees)
   found 56 uses that the cache hid; the census found 33 more (dot-notation and `open` uses). All
-  are fixed except W2 and W3 below. Per-file census results: `warnings-by-file.tsv`.
+  are fixed except the `irreducible_def` and `Ext` items below. Per-file census results: `warnings-by-file.tsv`.
 - **`irreducible_def` is deprecated** ("use `@[no_expose] def`"). 6 built uses are migrated to
   `@[no_expose, irreducible] noncomputable def` plus an explicit `foo_def` theorem where other files
-  use it. 17 remain: 6 in two modules that build (package `W2`) and 11 in blocked modules.
+  use it. 17 remain: 6 in two modules that build (packages LD1, LD2) and 11 in blocked modules.
 - **`CategoryTheory.Ext` is deprecated** in favour of `Abelian.Ext`.
   `Algebra/Homology/ExtInjectiveResolutionComparison.lean` states its comparison with the old
   projective `Ext` and `ProjectiveResolution.isoExt` (also deprecated). Migrating it changes
-  statements, so it needs a decision (package `W3`); two files import it.
+  statements, so it needs a decision (package LD3); two files import it.
 
 ## Work packages
 
-### Frontier packages P01–P08 (errors)
+Every module that fails `lake build --wfail` (errors, or warnings in modules that build) and every
+module blocked behind a failure is in exactly one of **12 packages**: P01–P09 (errors and the
+modules blocked behind them) and LD1–LD3 (modules that build but fail `--wfail`).
 
-The 16 failing modules of build 29 are cut into 8 packages in path order. Each package
-also holds every blocked module whose failing ancestors all lie in it, and **is import-closed**: every
-import of a module in a package either builds or is in the same package (`packages.pl` checks every
-edge: 0 violations). The lists are in `package-modules.tsv` (`grep '^P03' bump/package-modules.tsv`).
+**Import closure.** The packages are import-closed in dependency order: every import of a module
+in a package builds, or is in the same package, or (for P09 only) is in one of P01–P08. P01–P08
+and LD1–LD3 depend on nothing, so they can be worked on in parallel right away; P09 starts when
+P01–P08 have landed. Checked edge by edge:
+
+```
+perl bump/tools/pkgcheck.pl bump/package-modules.tsv bump/long-declarations.tsv \
+  LD2=WeilConjectures.SixFunctors.ProEtale.Adic.LisseMonodromyCover \
+  LD1=WeilConjectures.AlgebraicGeometry.CompactSupportCompositeTransposeDomains \
+  LD3=WeilConjectures.Algebra.Homology.ExtInjectiveResolutionComparison
+# modules 5315, import edges 53406, violations 0, duplicate assignments 0
+```
+
+Module lists: `package-modules.tsv` (P01–P09) and `long-declarations.tsv` (LD1–LD3, plus the long
+declarations inside P02, P08 and P09 modules).
+
+### P01–P08: the failing modules (errors)
+
+The 16 failing modules of build 29 are cut into 8 packages in path order. Each also holds every
+blocked module whose failing ancestors all lie in it (`packages.pl`).
 
 | Package | Failing modules | Modules in package | Failing modules (dependents) |
 |---|---|---|---|
@@ -121,73 +139,53 @@ edge: 0 violations). The lists are in `package-modules.tsv` (`grep '^P03' bump/p
 | P06 | 2 | 8 | `SixFunctors/ProEtale/FiniteCoefficient/Derived/ExtendScalars/LowerStarFiniteType` (0)<br>`SixFunctors/ProEtale/FiniteCoefficient/Derived/UpperShriekLocalizing` (6) |
 | P07 | 2 | 21 | `SixFunctors/ProEtale/ModuleObject/Derived/Scalar/ScalarSixFiniteEtaleLisseModel` (0)<br>`SmoothPurity/FinitePullbackTensorRep/FinitePullbackTensorRepresentativeSquare` (4588) |
 | P08 | 2 | 193 | `SmoothPurity/Integral/Reduction/IntegralReductionQuotientModel` (1668)<br>`TraceFormula/Supporting/StrictQuotientConeAugmentation` (4762) |
-| POOL | 0 | 4684 | blocked behind several packages |
 
 
+### P09: the modules blocked behind several packages
 
-The other 4684 blocked modules (`POOL`) import failing modules of several packages. Restricted to
-the 5109 blocked modules the import graph has 4 components, the largest with
-5100 modules, so no split of the pool into disjoint import-closed packages exists (as in the
-v4.36 bump). Single failing modules block up to 4762 modules each (`StrictQuotientConeAugmentation`,
-`FiniteStagePairCategory`, `FinitePullbackTensorRepresentativeSquare`). The pool becomes assignable as the
-packages land; the next full build turns it into the next frontier. Each round unblocks
-5–900 modules (build 12: 9401 blocked, build 23: 6147, build 29: 5109).
+| Package | Modules | Depends on |
+|---|---|---|
+| P09 | 4684 | P01–P08 |
+
+These 4684 modules import failing modules of two or more of P01–P08. Restricted to the 5109
+blocked modules the import graph has 4 components, the largest with 5100 modules, so they cannot
+be split into packages that are independent of P01–P08 (as in the v4.36 bump). Inside P09 the work
+is the same as in P01–P08: after P01–P08 land, the next full build shows P09's own failing modules,
+and `packages.pl` splits them again. Each fix round so far unblocked 5–900 modules (build 12: 9401
+blocked, build 23: 6147, build 29: 5109). Its 49 long declarations and 9 `irreducible_def` files
+are part of P09.
+
+### LD1–LD3: modules that build but fail `--wfail`
+
+All their modules build, so all their imports build: these packages are independent.
+
+| Package | Content | Size | Mechanical? |
+|---|---|---|---|
+| LD1 | `longDeclaration` in `AlgebraicGeometry/`; deprecated `irreducible_def` in `AlgebraicGeometry/CompactSupportCompositeTransposeDomains.lean` (5 uses) | 111 commands + 1 file | no: extract private lemmas, keep the statement; the `irreducible_def` migration makes the kernel time out (the kernel ignores `@[irreducible]`), so it needs an opaque wrapper or reworked proofs |
+| LD2 | `longDeclaration` in `SixFunctors/`, `CategoryTheory/`; `irreducible_def` in `SixFunctors/ProEtale/Adic/LisseMonodromyCover.lean` (same kernel problem) | 36 commands + 1 file | no |
+| LD3 | `longDeclaration` everywhere else; deprecated `CategoryTheory.Ext`, `ProjectiveResolution.isoExt` in `Algebra/Homology/ExtInjectiveResolutionComparison.lean` (its statements mention them; 2 importers) | 58 commands + 1 file | no; the `Ext` file needs a decision (migrate to `Abelian.Ext` or drop) |
+
+- Long declarations and `irreducible_def` uses inside blocked modules belong to that module's
+  package (P02: 1, P08: 4 long declarations and 1 `irreducible_def` file; P09: see above).
+- Numeric projections are not a package: they appear only in newly compiled modules and are fixed
+  mechanically after every build (`fixwarn.pl` + `wrap.pl` on the build log, ≈100–500 per build,
+  ≈2000 in builds 12–29). None is left in modules that build.
+- There is no `sed` recipe for `longDeclaration`; `longdecl.pl` gives the exact list in advance.
 
 Out-of-memory kills (exit 137) can be real: three `WeilSheaf` modules peaked at 4.8–5.7 GB (limit
 4 GB) from kernel unfolding of `upperStarCongr`; fixed (1.7 GB, recipe in `fix-patterns.txt`). Check
 memory with a peak-RSS sampler, not only `lake lean`.
 
-### Latest `.orchestra/validation.sh` run (`3f66b192f3d`, `lake build --wfail`)
+### Latest `.orchestra/validation.sh` run (`911117a8e87`, `lake build --wfail`)
 
-It reports 22 failing targets, all of them already covered by a package:
-
-| Failing target | Why | Package |
-|---|---|---|
-| the 16 modules of P01–P08 | errors (plus 27 numeric projections and 1 unused tactic in them) | P01–P08 |
-| `AlgebraicGeometry/CohomologyFractionMayerVietorisExact` | `longDeclaration` (219 lines) | LD1 |
-| `AlgebraicGeometry/Curve/InvertibleSymmetricAlgebraCoproduct` | `longDeclaration` (341) | LD1 |
-| `AlgebraicGeometry/ProjectiveSpaceReindexIsIso` | `longDeclaration` (213) | LD2 |
-| `AlgebraicGeometry/SectionResolutionConjugationIdentities` | `longDeclaration` (383) | LD2 |
-| `AlgebraicGeometry/StrictCompletionRestriction/StrictSectionQuotientTensorModels` | `longDeclaration` (206) | LD2 |
-| `SixFunctors/ProEtale/Comparison/ContinuousEtaleCohomology` | 1 numeric projection | fixed after the run (NP) |
-
-The 28 numeric projections of that run are fixed (`fixwarn.pl`). Only 5 of the 205 long
-declarations in modules that build show up, because the validation build restores most modules from
-the cache without replaying their warnings; the other 200 fail `--wfail` as soon as their module is
-recompiled, which is why the LD packages list all of them.
-
-`POOL` is deliberately not a work package: its 4684 modules each import failing modules of two or
-more packages and form one connected component, so they cannot be handed out without overlapping
-P01–P08. They become the next frontier packages after the build that follows P01–P08.
-
-### Warning packages
-
-These cover the modules that **build** but fail `--wfail`. Every module in them builds already, so
-every import of such a module builds too and each package is import-closed;
-`perl bump/tools/ldcheck.pl bump/long-declarations.tsv bump/package-modules.tsv` checks it edge by
-edge: 204 modules, 10884 import edges, 0 violations. Warnings in blocked modules belong to the
-package their module is in (P01–P08 or POOL) and are fixed together with its errors.
-
-| Package | Content | Size | Mechanical? |
-|---|---|---|---|
-| LD1 | `longDeclaration`, `AlgebraicGeometry/[A-L]*` | 69 commands | no: extract private lemmas, keep the statement |
-| LD2 | `longDeclaration`, `AlgebraicGeometry/[M-Z]*` | 42 | no |
-| LD3 | `longDeclaration`, `SixFunctors/`, `CategoryTheory/` | 36 | no |
-| LD4 | `longDeclaration`, everything else | 58 | no |
-| W2 | deprecated `irreducible_def` in `SixFunctors/ProEtale/Adic/LisseMonodromyCover.lean` (1) and `AlgebraicGeometry/CompactSupportCompositeTransposeDomains.lean` (5): the plain migration to `@[no_expose, irreducible] def` makes the kernel time out on later uses (the kernel ignores `@[irreducible]`) | 2 files | no: opaque wrapper or reworked proofs |
-| W3 | deprecated `CategoryTheory.Ext`, `ProjectiveResolution.isoExt` in `Algebra/Homology/ExtInjectiveResolutionComparison.lean` (its statements mention them; 2 importers) | 1 file | no: needs a decision (migrate to `Abelian.Ext` or drop) |
-
-With P01–P08 that makes 14 import-closed packages: 12 work packages and two small decision items
-(W2, W3).
-
-- The 54 long declarations in blocked modules are listed in `long-declarations.tsv` under their
-  module's package (P02: 1, P08: 4, POOL: 49); the other 11 `irreducible_def` uses are in blocked
-  modules (P08: 1 file, POOL: 9 files), recipe in `fix-patterns.txt`.
-- Numeric projections (NP) are not a package: they appear only in newly compiled modules and are
-  fixed mechanically after every build (`fixwarn.pl` + `wrap.pl` on the build log, ≈100–500 per
-  build, ≈2000 in builds 12–29). None is left in modules that build.
-- There is no `sed` recipe for `longDeclaration`; `longdecl.pl` gives the exact list in advance.
-
+21 failing targets, all in a package: the 16 modules of P01–P08 (errors; `EtaleScalarConstantCoefficientIso`
+also has one unused-tactic warning) and 5 modules that fail only on `longDeclaration`:
+`CohomologyFractionMayerVietorisExact` (219 lines), `Curve/InvertibleSymmetricAlgebraCoproduct` (341),
+`ProjectiveSpaceReindexIsIso` (213), `SectionResolutionConjugationIdentities` (383) and
+`StrictCompletionRestriction/StrictSectionQuotientTensorModels` (206), all in LD1. No numeric
+projection is left. Only 5 of the long declarations in modules that build show up, because the
+validation build restores most modules from the cache without replaying their warnings; the others
+fail `--wfail` as soon as their module is recompiled, which is why LD1–LD3 list all of them.
 
 ## Workflow
 
