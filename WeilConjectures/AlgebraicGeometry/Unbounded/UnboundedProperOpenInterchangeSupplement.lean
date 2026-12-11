@@ -676,6 +676,110 @@ private noncomputable def constructedDerivedComparison
   refine ⟨Γ, hn, fun J _ I _ ρ _ => ?_⟩
   exact comparison_representative R P K E θ Γ J I ρ (hn _)
 
+/-- The sheaf-level proper/open interchange chosen by `exists_sheafComparison`. -/
+private noncomputable def sheafComparison (A : Type (u + 1)) [CommRing A] [Finite A]
+    {U V W Z : Scheme.{u}}
+    [IsNoetherian U] [IsNoetherian V] [IsNoetherian W] [IsNoetherian Z]
+    (k : U ⟶ V) (r : U ⟶ W) (p : V ⟶ Z) (i : W ⟶ Z)
+    [IsOpenImmersion k] [IsOpenImmersion i] [IsProper r] [IsProper p]
+    (sq : CommSq k r p i) :
+    (r)_*[ModuleCat.{u + 1} A] ⋙ (i)_!open[ModuleCat.{u + 1} A] ≅
+      (k)_!open[ModuleCat.{u + 1} A] ⋙ (p)_*[ModuleCat.{u + 1} A] :=
+  (exists_sheafComparison A k r p i sq).choose
+
+/-- `sheafComparison` is compatible with the maps from extension by zero to pushforward. -/
+private theorem sheafComparison_spec (A : Type (u + 1)) [CommRing A] [Finite A]
+    {U V W Z : Scheme.{u}}
+    [IsNoetherian U] [IsNoetherian V] [IsNoetherian W] [IsNoetherian Z]
+    (k : U ⟶ V) (r : U ⟶ W) (p : V ⟶ Z) (i : W ⟶ Z)
+    [IsOpenImmersion k] [IsOpenImmersion i] [IsProper r] [IsProper p]
+    (sq : CommSq k r p i)
+    (F : Sheaf U.smallEtaleTopology (ModuleCat.{u + 1} A)) :
+    (sheafComparison A k r p i sq).hom.app F ≫
+        (p)_*[ModuleCat.{u + 1} A].map
+          ((openImmersionLowerShriekToLowerStar (ModuleCat.{u + 1} A) k).app F) ≫
+        (lowerStarComp (ModuleCat.{u + 1} A) k p).hom.app F =
+      (openImmersionLowerShriekToLowerStar (ModuleCat.{u + 1} A) i).app
+          ((r)_*[ModuleCat.{u + 1} A].obj F) ≫
+        (lowerStarComp (ModuleCat.{u + 1} A) r i (k ≫ p) sq.w).hom.app F :=
+  (exists_sheafComparison A k r p i sq).choose_spec F
+
+/-- The derived proper/open interchange constructed from `sheafComparison`. -/
+private noncomputable def derivedComparisonData (A : Type (u + 1)) [CommRing A] [Finite A]
+    {U V W Z : Scheme.{u}}
+    [IsNoetherian U] [IsNoetherian V] [IsNoetherian W] [IsNoetherian Z]
+    (k : U ⟶ V) (r : U ⟶ W) (p : V ⟶ Z) (i : W ⟶ Z)
+    [IsOpenImmersion k] [IsOpenImmersion i] [IsProper r] [IsProper p]
+    (sq : CommSq k r p i) :=
+  constructedDerivedComparison
+    (C₀ := Sheaf U.smallEtaleTopology (ModuleCat.{u + 1} A))
+    (C₁ := Sheaf V.smallEtaleTopology (ModuleCat.{u + 1} A))
+    (C₂ := Sheaf W.smallEtaleTopology (ModuleCat.{u + 1} A))
+    (C₃ := Sheaf Z.smallEtaleTopology (ModuleCat.{u + 1} A))
+    (r)_*[ModuleCat.{u + 1} A] (p)_*[ModuleCat.{u + 1} A]
+    (k)_!open[ModuleCat.{u + 1} A] (i)_!open[ModuleCat.{u + 1} A]
+    (fun J _ => openExtension_derivedUnit_isIso A k r p i sq J) (sheafComparison A k r p i sq)
+
+/-- The derived proper/open interchange comparison isomorphism. -/
+private noncomputable def derivedComparison (A : Type (u + 1)) [CommRing A] [Finite A]
+    {U V W Z : Scheme.{u}}
+    [IsNoetherian U] [IsNoetherian V] [IsNoetherian W] [IsNoetherian Z]
+    (k : U ⟶ V) (r : U ⟶ W) (p : V ⟶ Z) (i : W ⟶ Z)
+    [IsOpenImmersion k] [IsOpenImmersion i] [IsProper r] [IsProper p]
+    (sq : CommSq k r p i) :
+    R((r)_*[ModuleCat.{u + 1} A]) ⋙ D((i)_!open[ModuleCat.{u + 1} A]) ≅
+      D((k)_!open[ModuleCat.{u + 1} A]) ⋙ R((p)_*[ModuleCat.{u + 1} A]) :=
+  (derivedComparisonData A k r p i sq).comparison
+
+/-- `derivedComparison` is computed by `sheafComparison` on K-injective representatives. -/
+private theorem derivedComparison_representative (A : Type (u + 1)) [CommRing A] [Finite A]
+    {U V W Z : Scheme.{u}}
+    [IsNoetherian U] [IsNoetherian V] [IsNoetherian W] [IsNoetherian Z]
+    (k : U ⟶ V) (r : U ⟶ W) (p : V ⟶ Z) (i : W ⟶ Z)
+    [IsOpenImmersion k] [IsOpenImmersion i] [IsProper r] [IsProper p]
+    (sq : CommSq k r p i)
+    (J : CochainComplex (Sheaf U.smallEtaleTopology (ModuleCat.{u + 1} A)) ℤ)
+    [J.IsKInjective]
+    (I : CochainComplex (Sheaf V.smallEtaleTopology (ModuleCat.{u + 1} A)) ℤ)
+    [I.IsKInjective]
+    (ρ : ((k)_!open[ModuleCat.{u + 1} A].mapHomologicalComplex (.up ℤ)).obj J ⟶ I)
+    [QuasiIso ρ] :
+    D((i)_!open[ModuleCat.{u + 1} A]).map
+        (((r)_*[ModuleCat.{u + 1} A]).rightDerivedFunctorObjQIso J).hom ≫
+      ((i)_!open[ModuleCat.{u + 1} A]).mapDerivedCategoryFactors.hom.app
+        (((r)_*[ModuleCat.{u + 1} A].mapHomologicalComplex (.up ℤ)).obj J) ≫
+      DerivedCategory.Q.map
+        ((NatTrans.mapHomologicalComplex (sheafComparison A k r p i sq).hom (.up ℤ)).app J) ≫
+      DerivedCategory.Q.map
+        (((p)_*[ModuleCat.{u + 1} A].mapHomologicalComplex (.up ℤ)).map ρ) =
+    (derivedComparison A k r p i sq).hom.app (DerivedCategory.Q.obj J) ≫
+      R((p)_*[ModuleCat.{u + 1} A]).map
+        (((k)_!open[ModuleCat.{u + 1} A]).mapDerivedCategoryFactors.hom.app J ≫
+          DerivedCategory.Q.map ρ) ≫
+      (((p)_*[ModuleCat.{u + 1} A]).rightDerivedFunctorObjQIso I).hom :=
+  (derivedComparisonData A k r p i sq).representative_normalization J I ρ
+
+/-- `derivedComparison` is normalized against the derived functor units. -/
+private theorem derivedComparison_unit (A : Type (u + 1)) [CommRing A] [Finite A]
+    {U V W Z : Scheme.{u}}
+    [IsNoetherian U] [IsNoetherian V] [IsNoetherian W] [IsNoetherian Z]
+    (k : U ⟶ V) (r : U ⟶ W) (p : V ⟶ Z) (i : W ⟶ Z)
+    [IsOpenImmersion k] [IsOpenImmersion i] [IsProper r] [IsProper p]
+    (sq : CommSq k r p i)
+    (X : HomotopyCategory (Sheaf U.smallEtaleTopology (ModuleCat.{u + 1} A)) (.up ℤ)) :
+    ((i)_!open[ModuleCat.{u + 1} A]).mapDerivedCategory.map
+        (((r)_*[ModuleCat.{u + 1} A]).rightDerivedFunctorUnit.app X) ≫
+        (derivedComparison A k r p i sq).hom.app (DerivedCategory.Qh.obj X) =
+      ((i)_!open[ModuleCat.{u + 1} A]).mapDerivedCategoryFactorsh.hom.app
+        ((((r)_*[ModuleCat.{u + 1} A]).mapHomotopyCategory (.up ℤ)).obj X) ≫
+        DerivedCategory.Qh.map
+          ((NatTrans.mapHomotopyCategory (sheafComparison A k r p i sq).hom (.up ℤ)).app X) ≫
+        ((p)_*[ModuleCat.{u + 1} A]).rightDerivedFunctorUnit.app
+          ((((k)_!open[ModuleCat.{u + 1} A]).mapHomotopyCategory (.up ℤ)).obj X) ≫
+        ((p)_*[ModuleCat.{u + 1} A]).rightDerivedFunctor.map
+          (((k)_!open[ModuleCat.{u + 1} A]).mapDerivedCategoryFactorsh.inv.app X) :=
+  (derivedComparisonData A k r p i sq).unit_normalization X
+
 /-- Unbounded proper/open interchange, including its representative, adjunction, pasting,
 identity and arbitrary base-change normalizations. -/
 theorem unboundedProperOpenInterchange (A : Type (u + 1)) [CommRing A] [Finite A] :
@@ -839,112 +943,17 @@ theorem unboundedProperOpenInterchange (A : Type (u + 1)) [CommRing A] [Finite A
               ((exactDerivedBaseChangeMap (ModuleCat.{u + 1} A) sr.toCommSq).app K) ≫
             (Γ k₁ r₁ p₁ i₁ sq₁).hom.app (D((d)^*[ModuleCat.{u + 1} A]).obj K)) := by
   classical
-  let θ : ∀ {U V W Z : Scheme.{u}}
-        [IsNoetherian U] [IsNoetherian V] [IsNoetherian W] [IsNoetherian Z]
-        (k : U ⟶ V) (r : U ⟶ W) (p : V ⟶ Z) (i : W ⟶ Z)
-        [IsOpenImmersion k] [IsOpenImmersion i] [IsProper r] [IsProper p]
-        (sq : CommSq k r p i),
-        (r)_*[ModuleCat.{u + 1} A] ⋙ (i)_!open[ModuleCat.{u + 1} A] ≅
-          (k)_!open[ModuleCat.{u + 1} A] ⋙ (p)_*[ModuleCat.{u + 1} A] :=
-    fun {U V W Z} _ _ _ _ k r p i _ _ _ _ sq => (exists_sheafComparison A k r p i sq).choose
-  have hθ : (∀ {U V W Z : Scheme.{u}}
-        [IsNoetherian U] [IsNoetherian V] [IsNoetherian W] [IsNoetherian Z]
-        (k : U ⟶ V) (r : U ⟶ W) (p : V ⟶ Z) (i : W ⟶ Z)
-        [IsOpenImmersion k] [IsOpenImmersion i] [IsProper r] [IsProper p]
-        (sq : CommSq k r p i)
-        (F : Sheaf U.smallEtaleTopology (ModuleCat.{u + 1} A)),
-        (θ k r p i sq).hom.app F ≫
-            (p)_*[ModuleCat.{u + 1} A].map
-              ((openImmersionLowerShriekToLowerStar (ModuleCat.{u + 1} A) k).app F) ≫
-            (lowerStarComp (ModuleCat.{u + 1} A) k p).hom.app F =
-          (openImmersionLowerShriekToLowerStar (ModuleCat.{u + 1} A) i).app
-              ((r)_*[ModuleCat.{u + 1} A].obj F) ≫
-            (lowerStarComp (ModuleCat.{u + 1} A) r i (k ≫ p) sq.w).hom.app F) := by
-    intro U V W Z _ _ _ _ k r p i _ _ _ _ sq F
-    exact (exists_sheafComparison A k r p i sq).choose_spec F
-  let Γ : ∀ {U V W Z : Scheme.{u}}
-        [IsNoetherian U] [IsNoetherian V] [IsNoetherian W] [IsNoetherian Z]
-        (k : U ⟶ V) (r : U ⟶ W) (p : V ⟶ Z) (i : W ⟶ Z)
-        [IsOpenImmersion k] [IsOpenImmersion i] [IsProper r] [IsProper p]
-        (sq : CommSq k r p i),
-        R((r)_*[ModuleCat.{u + 1} A]) ⋙ D((i)_!open[ModuleCat.{u + 1} A]) ≅
-          D((k)_!open[ModuleCat.{u + 1} A]) ⋙ R((p)_*[ModuleCat.{u + 1} A]) :=
-    fun {U V W Z} _ _ _ _ k r p i _ _ _ _ sq =>
-      (constructedDerivedComparison
-        (C₀ := Sheaf U.smallEtaleTopology (ModuleCat.{u + 1} A))
-        (C₁ := Sheaf V.smallEtaleTopology (ModuleCat.{u + 1} A))
-        (C₂ := Sheaf W.smallEtaleTopology (ModuleCat.{u + 1} A))
-        (C₃ := Sheaf Z.smallEtaleTopology (ModuleCat.{u + 1} A))
-        (r)_*[ModuleCat.{u + 1} A] (p)_*[ModuleCat.{u + 1} A]
-        (k)_!open[ModuleCat.{u + 1} A] (i)_!open[ModuleCat.{u + 1} A]
-        (fun J _ => openExtension_derivedUnit_isIso A k r p i sq J) (θ k r p i sq)).comparison
-  have hΓ : (∀ {U V W Z : Scheme.{u}}
-        [IsNoetherian U] [IsNoetherian V] [IsNoetherian W] [IsNoetherian Z]
-        (k : U ⟶ V) (r : U ⟶ W) (p : V ⟶ Z) (i : W ⟶ Z)
-        [IsOpenImmersion k] [IsOpenImmersion i] [IsProper r] [IsProper p]
-        (sq : CommSq k r p i)
-        (J : CochainComplex (Sheaf U.smallEtaleTopology (ModuleCat.{u + 1} A)) ℤ)
-        [J.IsKInjective]
-        (I : CochainComplex (Sheaf V.smallEtaleTopology (ModuleCat.{u + 1} A)) ℤ)
-        [I.IsKInjective]
-        (ρ : ((k)_!open[ModuleCat.{u + 1} A].mapHomologicalComplex (.up ℤ)).obj J ⟶ I)
-        [QuasiIso ρ],
-        D((i)_!open[ModuleCat.{u + 1} A]).map
-            (((r)_*[ModuleCat.{u + 1} A]).rightDerivedFunctorObjQIso J).hom ≫
-          ((i)_!open[ModuleCat.{u + 1} A]).mapDerivedCategoryFactors.hom.app
-            (((r)_*[ModuleCat.{u + 1} A].mapHomologicalComplex (.up ℤ)).obj J) ≫
-          DerivedCategory.Q.map
-            ((NatTrans.mapHomologicalComplex (θ k r p i sq).hom (.up ℤ)).app J) ≫
-          DerivedCategory.Q.map
-            (((p)_*[ModuleCat.{u + 1} A].mapHomologicalComplex (.up ℤ)).map ρ) =
-        (Γ k r p i sq).hom.app (DerivedCategory.Q.obj J) ≫
-          R((p)_*[ModuleCat.{u + 1} A]).map
-            (((k)_!open[ModuleCat.{u + 1} A]).mapDerivedCategoryFactors.hom.app J ≫
-              DerivedCategory.Q.map ρ) ≫
-          (((p)_*[ModuleCat.{u + 1} A]).rightDerivedFunctorObjQIso I).hom) := by
-    intro U V W Z _ _ _ _ k r p i _ _ _ _ sq J _ I _ ρ _
-    exact (constructedDerivedComparison
-      (C₀ := Sheaf U.smallEtaleTopology (ModuleCat.{u + 1} A))
-      (C₁ := Sheaf V.smallEtaleTopology (ModuleCat.{u + 1} A))
-      (C₂ := Sheaf W.smallEtaleTopology (ModuleCat.{u + 1} A))
-      (C₃ := Sheaf Z.smallEtaleTopology (ModuleCat.{u + 1} A))
-      (r)_*[ModuleCat.{u + 1} A] (p)_*[ModuleCat.{u + 1} A]
-      (k)_!open[ModuleCat.{u + 1} A] (i)_!open[ModuleCat.{u + 1} A]
-      (fun J _ => openExtension_derivedUnit_isIso A k r p i sq J)
-      (θ k r p i sq)).representative_normalization J I ρ
-  have hΓh : (∀ {U V W Z : Scheme.{u}}
-        [IsNoetherian U] [IsNoetherian V] [IsNoetherian W] [IsNoetherian Z]
-        (k : U ⟶ V) (r : U ⟶ W) (p : V ⟶ Z) (i : W ⟶ Z)
-        [IsOpenImmersion k] [IsOpenImmersion i] [IsProper r] [IsProper p]
-        (sq : CommSq k r p i)
-        (X : HomotopyCategory
-          (Sheaf U.smallEtaleTopology (ModuleCat.{u + 1} A)) (.up ℤ)),
-      ((i)_!open[ModuleCat.{u + 1} A]).mapDerivedCategory.map
-          (((r)_*[ModuleCat.{u + 1} A]).rightDerivedFunctorUnit.app X) ≫
-          (Γ k r p i sq).hom.app (DerivedCategory.Qh.obj X) =
-        ((i)_!open[ModuleCat.{u + 1} A]).mapDerivedCategoryFactorsh.hom.app
-          ((((r)_*[ModuleCat.{u + 1} A]).mapHomotopyCategory (.up ℤ)).obj X) ≫
-          DerivedCategory.Qh.map ((NatTrans.mapHomotopyCategory (θ k r p i sq).hom (.up ℤ)).app X) ≫
-          ((p)_*[ModuleCat.{u + 1} A]).rightDerivedFunctorUnit.app
-            ((((k)_!open[ModuleCat.{u + 1} A]).mapHomotopyCategory (.up ℤ)).obj X) ≫
-          ((p)_*[ModuleCat.{u + 1} A]).rightDerivedFunctor.map
-            (((k)_!open[ModuleCat.{u + 1} A]).mapDerivedCategoryFactorsh.inv.app X)) := by
-    intro U V W Z _ _ _ _ k r p i _ _ _ _ sq X
-    exact (constructedDerivedComparison
-      (C₀ := Sheaf U.smallEtaleTopology (ModuleCat.{u + 1} A))
-      (C₁ := Sheaf V.smallEtaleTopology (ModuleCat.{u + 1} A))
-      (C₂ := Sheaf W.smallEtaleTopology (ModuleCat.{u + 1} A))
-      (C₃ := Sheaf Z.smallEtaleTopology (ModuleCat.{u + 1} A))
-      (r)_*[ModuleCat.{u + 1} A] (p)_*[ModuleCat.{u + 1} A]
-      (k)_!open[ModuleCat.{u + 1} A] (i)_!open[ModuleCat.{u + 1} A]
-      (fun J _ => openExtension_derivedUnit_isIso A k r p i sq J)
-      (θ k r p i sq)).unit_normalization X
-  clear_value Γ θ
   obtain ⟨hv, hh, hip, hio⟩ :=
-    unboundedProperOpenPasting_of_normalization A @θ @Γ hθ hΓh
-  exact ⟨@θ, @Γ, hθ, hΓ,
-    unboundedProperOpenAdjunctionNormalization_of_normalization A @θ @Γ hθ hΓ,
+    unboundedProperOpenPasting_of_normalization A (@sheafComparison A _ _)
+      (@derivedComparison A _ _) (@sheafComparison_spec A _ _) (@derivedComparison_unit A _ _)
+  exact ⟨@sheafComparison A _ _, @derivedComparison A _ _, @sheafComparison_spec A _ _,
+    @derivedComparison_representative A _ _,
+    unboundedProperOpenAdjunctionNormalization_of_normalization A (@sheafComparison A _ _)
+      (@derivedComparison A _ _) (@sheafComparison_spec A _ _)
+      (@derivedComparison_representative A _ _),
     hv, hh, hip, hio,
-    unboundedProperOpenBaseChange_of_normalization A @θ @Γ hθ hΓ⟩
+    unboundedProperOpenBaseChange_of_normalization A (@sheafComparison A _ _)
+      (@derivedComparison A _ _) (@sheafComparison_spec A _ _)
+      (@derivedComparison_representative A _ _)⟩
 
 end AlgebraicGeometry.Etale
