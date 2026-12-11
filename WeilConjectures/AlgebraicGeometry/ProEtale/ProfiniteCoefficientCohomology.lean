@@ -204,7 +204,7 @@ lemma epi_continuousSheafMap_of_surjective {B : Type} [TopologicalSpace B] [AddC
     (fun x : V.left ↦ (V.left.fiberOpens s (s x)).ι)
     (fun x ↦ ⟨x, ⟨x, rfl⟩, Scheme.Opens.ι_apply _ _⟩) fun x ↦
       ⟨ULift.up (ContinuousMap.const _ (hφ (s x)).choose), ?_⟩
-  exact congrArg ULift.up (ContinuousMap.ext fun y ↦ (hφ (s x)).choose_spec.trans y.2.symm)
+  exact congrArg ULift.up (ContinuousMap.ext fun y ↦ (hφ (s x)).choose_spec.trans y.property.symm)
 
 end AlgebraicGeometry.ProEtale
 
@@ -256,7 +256,7 @@ noncomputable def continuousSheafShortComplex (U : ℕ → OpenAddSubgroup A)
       rw [← continuousSheafMap_comp, ← continuousSheafMap_zero S]
       congr 1
       ext x
-      exact x.2)
+      exact x.property)
 
 omit [CompactSpace A] in
 lemma shortExact_continuousSheafShortComplex (U : ℕ → OpenAddSubgroup A)

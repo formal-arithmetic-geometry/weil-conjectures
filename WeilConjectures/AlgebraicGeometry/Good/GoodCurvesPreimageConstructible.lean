@@ -253,7 +253,7 @@ theorem goodCurvesPreimage_constantShriek_constructible
     ext x
     constructor
     · rintro ⟨y, rfl⟩
-      exact (e.hom y).2
+      exact (e.hom y).property
     · intro hx
       obtain ⟨y, hy⟩ := e.hom.surjective ⟨x, hx⟩
       refine ⟨y, ?_⟩

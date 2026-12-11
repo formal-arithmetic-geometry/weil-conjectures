@@ -75,7 +75,7 @@ theorem proper_constant_base_change_one [IsCurve f] [Smooth f] [ConnectedSpace C
         LinearMap.Frobenius.fixedPoints φ' :=
       { toFun v := ⟨TensorProduct.tmul k (1 : k') (v : V), by
           rw [LinearMap.Frobenius.mem_fixedPoints, hφ',
-            LinearMap.Frobenius.mem_fixedPoints.mp v.2]⟩
+            LinearMap.Frobenius.mem_fixedPoints.mp v.property]⟩
         map_zero' := by apply Subtype.ext; simp
         map_add' x y := by apply Subtype.ext; simp [TensorProduct.tmul_add] }
     have ht : Function.Bijective t := LinearMap.Frobenius.bijective_tmul_fixedPoints φ φ' hφ'

@@ -59,13 +59,13 @@ abbrev CompactLattice : Type :=
 
 instance CompactLattice.isDirected : IsDirected (CompactLattice l) (· ≤ ·) where
   directed Λ Λ' := by
-    refine ⟨⟨Λ.1 ⊔ Λ'.1, ?_, ?_⟩, le_sup_left (a := Λ.1), le_sup_right (a := Λ.1)⟩
+    refine ⟨⟨Λ.val ⊔ Λ'.val, ?_, ?_⟩, le_sup_left (a := Λ.val), le_sup_right (a := Λ.val)⟩
     · rw [AddSubgroup.add_normal]
-      exact Λ.2.1.add Λ'.2.1
-    · have := Λ.2.2
-      have := Λ'.2.2
-      refine Submodule.finiteDimensional_of_le (S₂ := Submodule.span ℚ_[l] (Λ.1 : Set _) ⊔
-        Submodule.span ℚ_[l] (Λ'.1 : Set _)) (Submodule.span_le.2 ?_)
+      exact Λ.property.1.add Λ'.property.1
+    · have := Λ.property.2
+      have := Λ'.property.2
+      refine Submodule.finiteDimensional_of_le (S₂ := Submodule.span ℚ_[l] (Λ.val : Set _) ⊔
+        Submodule.span ℚ_[l] (Λ'.val : Set _)) (Submodule.span_le.2 ?_)
       rw [AddSubgroup.add_normal]
       rintro _ ⟨x, hx, y, hy, rfl⟩
       exact Submodule.add_mem_sup (Submodule.subset_span hx) (Submodule.subset_span hy)
@@ -82,7 +82,7 @@ subgroup with finite-dimensional span: a closed ball of `E`, a subgroup since th
 ultrametric and compact since `E` is a finite-dimensional normed space over `ℚ_ℓ`. -/
 lemma exists_compactLattice_of_isCompact {K : Set (PadicAlgCl l)} (hK : IsCompact K)
     (hKf : FiniteDimensional ℚ_[l] (Submodule.span ℚ_[l] K)) :
-    ∃ Λ : CompactLattice l, K ⊆ Λ.1 := by
+    ∃ Λ : CompactLattice l, K ⊆ Λ.val := by
   obtain ⟨R, hR⟩ := hK.isBounded.exists_norm_le
   set E := Submodule.span ℚ_[l] K
   let Λ : AddSubgroup (PadicAlgCl l) :=
@@ -104,8 +104,8 @@ lemma exists_compactLattice_of_isCompact {K : Set (PadicAlgCl l)} (hK : IsCompac
 /-- The decreasing sequence of open subgroups `{x ∈ Λ | ‖x‖ < 1 / (m + 1)}` of a compact
 lattice. -/
 noncomputable def CompactLattice.ballSubgroup (Λ : CompactLattice l) (m : ℕ) :
-    OpenAddSubgroup Λ.1 :=
-  IsUltrametricDist.ball_openAddSubgroup (S := Λ.1) (r := 1 / ((m : ℝ) + 1)) (by positivity)
+    OpenAddSubgroup Λ.val :=
+  IsUltrametricDist.ball_openAddSubgroup (S := Λ.val) (r := 1 / ((m : ℝ) + 1)) (by positivity)
 
 lemma CompactLattice.ballSubgroup_succ_le (Λ : CompactLattice l) (m : ℕ) :
     Λ.ballSubgroup (m + 1) ≤ Λ.ballSubgroup m := by
@@ -114,26 +114,26 @@ lemma CompactLattice.ballSubgroup_succ_le (Λ : CompactLattice l) (m : ℕ) :
   gcongr
   linarith
 
-lemma CompactLattice.eq_zero_of_forall_mem_ballSubgroup (Λ : CompactLattice l) (x : Λ.1)
+lemma CompactLattice.eq_zero_of_forall_mem_ballSubgroup (Λ : CompactLattice l) (x : Λ.val)
     (hx : ∀ m, x ∈ Λ.ballSubgroup m) : x = 0 := by
   rw [← dist_eq_zero]
   refine le_antisymm (le_of_forall_pos_lt_add fun ε hε ↦ ?_) dist_nonneg
   obtain ⟨m, hm⟩ := exists_nat_one_div_lt hε
   exact (Metric.mem_ball.1 (hx m)).trans (by simpa using hm)
 
-instance (Λ : CompactLattice l) : CompactSpace Λ.1 :=
-  isCompact_iff_compactSpace.1 Λ.2.1
+instance (Λ : CompactLattice l) : CompactSpace Λ.val :=
+  isCompact_iff_compactSpace.1 Λ.property.1
 
 /-- A continuous function with values in a compact lattice is locally finite. -/
 noncomputable def CompactLattice.functionsHom (Λ : CompactLattice l) (T : Type*)
-    [TopologicalSpace T] : C(T, Λ.1) →+ locallyFiniteFunctions l T where
+    [TopologicalSpace T] : C(T, Λ.val) →+ locallyFiniteFunctions l T where
   toFun f := ⟨⟨fun t ↦ (f t : PadicAlgCl l), continuous_subtypeVal.comp f.continuous⟩, by
-    have := Λ.2.2
+    have := Λ.property.2
     refine mem_locallyFiniteFunctions_of_finiteDimensional
-      (Submodule.finiteDimensional_of_le (S₂ := Submodule.span ℚ_[l] (Λ.1 : Set _))
+      (Submodule.finiteDimensional_of_le (S₂ := Submodule.span ℚ_[l] (Λ.val : Set _))
         (Submodule.span_mono ?_))
     rintro _ ⟨t, rfl⟩
-    exact (f t).2⟩
+    exact (f t).property⟩
   map_zero' := rfl
   map_add' _ _ := rfl
 
@@ -154,9 +154,9 @@ instance : IsDirected (ULift.{u + 1} (CompactLattice l)) (· ≤ ·) where
 of `ℚ̄_ℓ`. -/
 noncomputable def compactLatticeDiagram :
     ULift.{u + 1} (CompactLattice l) ⥤ Sheaf (Scheme.ProEt.topology S) AddCommGrpCat.{u + 1} where
-  obj Λ := continuousSheaf S Λ.down.1
+  obj Λ := continuousSheaf S Λ.down.val
   map {Λ Λ'} f := continuousSheafMap S
-    ⟨AddSubgroup.inclusion (show Λ.down.1 ≤ Λ'.down.1 from (leOfHom f : Λ ≤ Λ')),
+    ⟨AddSubgroup.inclusion (show Λ.down.val ≤ Λ'.down.val from (leOfHom f : Λ ≤ Λ')),
       continuous_subtypeVal.subtype_mk _⟩
   map_id _ := rfl
   map_comp _ _ := rfl
@@ -167,7 +167,7 @@ noncomputable abbrev adicConstantSheafAb : Sheaf (Scheme.ProEt.topology S) AddCo
 
 /-- The inclusion `C(-, Λ) ⟶ ℚ̄_ℓ,S` of abelian sheaves. -/
 noncomputable def compactLatticeToAdicConstantSheaf (Λ : CompactLattice l) :
-    continuousSheaf S Λ.1 ⟶ adicConstantSheafAb l S :=
+    continuousSheaf S Λ.val ⟶ adicConstantSheafAb l S :=
   ⟨{ app V := AddCommGrpCat.ofHom
         { toFun f := ULift.up (Λ.functionsHom V.unop.left (ULift.down f))
           map_zero' := rfl
@@ -206,13 +206,14 @@ lemma epi_colimitDesc_adicConstantSheafCocone :
   let g : C(V.left.affineCover.X x, PadicAlgCl l) :=
     (s'.down : C(V.left, PadicAlgCl l)).comp (V.left.affineCover.f x).base.hom
   have hg : g ∈ locallyFiniteFunctions l (V.left.affineCover.X x) :=
-    comp_mem_locallyFiniteFunctions s'.down.2 _
+    comp_mem_locallyFiniteFunctions s'.down.property _
   obtain ⟨Λ, hΛ⟩ := exists_compactLattice_of_isCompact (isCompact_range g.continuous)
     (finiteDimensional_span_range_of_mem_locallyFiniteFunctions hg)
-  let t₀ : C(V.left.affineCover.X x, Λ.1) := ⟨fun w ↦ ⟨g w, hΛ ⟨w, rfl⟩⟩, g.continuous.subtype_mk _⟩
+  let t₀ : C(V.left.affineCover.X x, Λ.val) := ⟨fun w ↦ ⟨g w, hΛ ⟨w, rfl⟩⟩, g.continuous.subtype_mk
+      _⟩
   refine ⟨(colimit.ι (compactLatticeDiagram l S) ⟨Λ⟩).hom.app
     (op (V.ofOpenImmersion (V.left.affineCover.f x))) (ULift.up t₀), ?_⟩
-  have h := congrArg (fun φ : continuousSheaf S Λ.1 ⟶ adicConstantSheafAb l S ↦
+  have h := congrArg (fun φ : continuousSheaf S Λ.val ⟶ adicConstantSheafAb l S ↦
     φ.hom.app (op (V.ofOpenImmersion (V.left.affineCover.f x))) (ULift.up t₀))
     (colimit.ι_desc (adicConstantSheafCocone l S) ⟨Λ⟩)
   refine h.trans ?_
