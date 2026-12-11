@@ -378,6 +378,88 @@ private theorem pastingE_app (K : RawPastingData.{u, v, w}) {X Y X' Y' : Scheme.
       (K.R c'.g).map ((K.beta x c'.i c.i s wi si).hom.app M) := by
   rfl
 
+/-- The first vertical calculus step of `refinement_pasting`. -/
+private theorem refinement_pasting_hv₁ (K : RawPastingData.{u, v, w}) {X Y Z : Scheme.{u}}
+    {f : X ⟶ Y} {h : Y ⟶ Z} (T S : Compactification.Triangle f h)
+    [QuasiCompact T.cf.i] [QuasiCompact T.cg.i] [QuasiCompact T.cfg.i] [QuasiCompact T.q]
+    [QuasiCompact S.cf.i] [QuasiCompact S.cg.i] [QuasiCompact S.cfg.i] [QuasiCompact S.q]
+    (r : CompositionRefinement S T) (N : K.obj S.cf.Z) :
+    (K.J T.cg.i).map ((K.pComp r.rf.hom T.cf.g S.cf.g r.rf.hom_g).hom.app N) ≫
+        (K.gamma S.q S.cf.g (r.rfh.hom ≫ T.p) T.cg.i
+          (by rw [r.p_comm, ← Category.assoc, S.isPullback.w.symm,
+            Category.assoc, r.rh.i_hom])).app N ≫
+        (K.pComp r.rfh.hom T.p (r.rfh.hom ≫ T.p) rfl).inv.app ((K.J S.q).obj N) =
+      (K.gamma T.q T.cf.g T.p T.cg.i T.isPullback.w.symm).app ((K.R r.rf.hom).obj N) ≫
+        (K.R T.p).map ((K.gamma S.q r.rf.hom r.rfh.hom T.q r.b_comm).app N) := by
+  let U' := S.cf.Z
+  let gf := K.gamma S.q r.rf.hom r.rfh.hom T.q r.b_comm
+  let gb := K.gamma T.q T.cf.g T.p T.cg.i T.isPullback.w.symm
+  let kh := K.pComp r.rfh.hom T.p (r.rfh.hom ≫ T.p) rfl
+  have hv₀ := K.calculus.1 S.q T.q T.cg.i r.rf.hom T.cf.g
+    r.rfh.hom T.p r.b_comm T.isPullback.w.symm
+    (by rw [← Category.assoc, r.b_comm, Category.assoc,
+      T.isPullback.w.symm, Category.assoc]) N
+  have transport (p : U' ⟶ Y) [IsProper p] (hp : r.rf.hom ≫ T.cf.g = p) :
+      (K.J T.cg.i).map ((K.pComp r.rf.hom T.cf.g p hp).hom.app N) ≫
+        (K.gamma S.q p (r.rfh.hom ≫ T.p) T.cg.i
+          (by rw [← hp, ← Category.assoc, r.b_comm, Category.assoc,
+            T.isPullback.w.symm, Category.assoc])).app N ≫
+        kh.inv.app ((K.J S.q).obj N) =
+      gb.app ((K.R r.rf.hom).obj N) ≫
+        (K.R T.p).map (gf.app N) := by
+    subst p
+    simpa only [kh, gb, gf] using hv₀
+  exact transport S.cf.g r.rf.hom_g
+
+/-- The second vertical calculus step of `refinement_pasting`. -/
+private theorem refinement_pasting_hv₂ (K : RawPastingData.{u, v, w}) {X Y Z : Scheme.{u}}
+    {f : X ⟶ Y} {h : Y ⟶ Z} (T S : Compactification.Triangle f h)
+    [QuasiCompact T.cf.i] [QuasiCompact T.cg.i] [QuasiCompact T.cfg.i] [QuasiCompact T.q]
+    [QuasiCompact S.cf.i] [QuasiCompact S.cg.i] [QuasiCompact S.cfg.i] [QuasiCompact S.q]
+    (r : CompositionRefinement S T) (N : K.obj S.cf.Z) :
+    (K.J T.cg.i).map ((K.rId Y).hom.app ((K.R S.cf.g).obj N)) ≫
+        (K.gamma S.q S.cf.g (r.rfh.hom ≫ T.p) T.cg.i
+          (by rw [r.p_comm, ← Category.assoc, S.isPullback.w.symm,
+            Category.assoc, r.rh.i_hom])).app N ≫
+        (K.pComp S.p r.rh.hom (r.rfh.hom ≫ T.p) r.p_comm.symm).inv.app ((K.J S.q).obj N) =
+      (K.gamma S.cg.i (𝟙 Y) r.rh.hom T.cg.i
+          (r.rh.i_hom.trans (Category.id_comp _).symm)).app ((K.R S.cf.g).obj N) ≫
+        (K.R r.rh.hom).map ((K.gamma S.q S.cf.g S.p S.cg.i S.isPullback.w.symm).app N) := by
+  let C0 := T.cg.Z
+  let U' := S.cf.Z
+  let V' := S.cfg.Z
+  let gd := K.gamma S.cg.i (𝟙 Y) r.rh.hom T.cg.i
+    (r.rh.i_hom.trans (Category.id_comp _).symm)
+  let gc := K.gamma S.q S.cf.g S.p S.cg.i S.isPullback.w.symm
+  let kd := K.pComp S.p r.rh.hom (r.rfh.hom ≫ T.p) r.p_comm.symm
+  let gg := K.gamma S.q S.cf.g (r.rfh.hom ≫ T.p) T.cg.i
+    (by rw [r.p_comm, ← Category.assoc, S.isPullback.w.symm,
+      Category.assoc, r.rh.i_hom])
+  change (K.J T.cg.i).map ((K.rId Y).hom.app ((K.R S.cf.g).obj N)) ≫
+      gg.app N ≫ kd.inv.app ((K.J S.q).obj N) =
+    gd.app ((K.R S.cf.g).obj N) ≫ (K.R r.rh.hom).map (gc.app N)
+  have hv₀ := K.calculus.1 S.q S.cg.i T.cg.i S.cf.g (𝟙 Y)
+    S.p r.rh.hom S.isPullback.w.symm
+    (r.rh.i_hom.trans (Category.id_comp _).symm)
+    (by rw [← Category.assoc, S.isPullback.w.symm, Category.assoc,
+      r.rh.i_hom, Category.comp_id]) N
+  have transport (p : U' ⟶ Y) (q : V' ⟶ C0)
+      [IsProper p] [IsProper q] (hp : S.cf.g ≫ 𝟙 Y = p)
+      (hq : S.p ≫ r.rh.hom = q) :
+      (K.J T.cg.i).map
+          ((K.pComp S.cf.g (𝟙 Y) p hp).hom.app N) ≫
+        (K.gamma S.q p q T.cg.i
+          (by rw [← hp, ← hq, ← Category.assoc, S.isPullback.w.symm,
+            Category.assoc, r.rh.i_hom, Category.comp_id])).app N ≫
+        (K.pComp S.p r.rh.hom q hq).inv.app ((K.J S.q).obj N) =
+      gd.app ((K.R S.cf.g).obj N) ≫
+        (K.R r.rh.hom).map (gc.app N) := by
+    subst p
+    subst q
+    exact hv₀
+  simpa only [gg, kd, gd, gc, K.pRight] using
+    transport S.cf.g (r.rfh.hom ≫ T.p) (Category.comp_id _) r.p_comm.symm
+
 private theorem refinement_pasting (K : RawPastingData.{u, v, w}) {X Y Z : Scheme.{u}} {f : X ⟶ Y}
   {h : Y ⟶ Z}
     (T S : Compactification.Triangle f h)
@@ -438,48 +520,14 @@ private theorem refinement_pasting (K : RawPastingData.{u, v, w}) {X Y Z : Schem
       (K.J T.cg.i).map (pt.hom.app N) ≫ gg.app N ≫
         kh.inv.app ((K.J S.q).obj N) =
       gb.app ((K.R r.rf.hom).obj N) ≫
-        (K.R T.p).map (gf.app N) := by
-    have hv₀ := K.calculus.1 S.q T.q T.cg.i r.rf.hom T.cf.g
-      r.rfh.hom T.p r.b_comm T.isPullback.w.symm
-      (by rw [← Category.assoc, r.b_comm, Category.assoc,
-        T.isPullback.w.symm, Category.assoc]) N
-    have transport (p : U' ⟶ Y) [IsProper p] (hp : r.rf.hom ≫ T.cf.g = p) :
-        (K.J T.cg.i).map ((K.pComp r.rf.hom T.cf.g p hp).hom.app N) ≫
-          (K.gamma S.q p (r.rfh.hom ≫ T.p) T.cg.i
-            (by rw [← hp, ← Category.assoc, r.b_comm, Category.assoc,
-              T.isPullback.w.symm, Category.assoc])).app N ≫
-          kh.inv.app ((K.J S.q).obj N) =
-        gb.app ((K.R r.rf.hom).obj N) ≫
-          (K.R T.p).map (gf.app N) := by
-      subst p
-      simpa only [kh, gb, gf] using hv₀
-    exact transport S.cf.g r.rf.hom_g
+        (K.R T.p).map (gf.app N) :=
+    refinement_pasting_hv₁ K T S r N
   have hv₂ (N : K.obj U') :
       (K.J T.cg.i).map ((K.rId Y).hom.app ((K.R S.cf.g).obj N)) ≫
           gg.app N ≫ kd.inv.app ((K.J S.q).obj N) =
         gd.app ((K.R S.cf.g).obj N) ≫
-          (K.R r.rh.hom).map (gc.app N) := by
-    have hv₀ := K.calculus.1 S.q S.cg.i T.cg.i S.cf.g (𝟙 Y)
-      S.p r.rh.hom S.isPullback.w.symm
-      (r.rh.i_hom.trans (Category.id_comp _).symm)
-      (by rw [← Category.assoc, S.isPullback.w.symm, Category.assoc,
-        r.rh.i_hom, Category.comp_id]) N
-    have transport (p : U' ⟶ Y) (q : V' ⟶ C0)
-        [IsProper p] [IsProper q] (hp : S.cf.g ≫ 𝟙 Y = p)
-        (hq : S.p ≫ r.rh.hom = q) :
-        (K.J T.cg.i).map
-            ((K.pComp S.cf.g (𝟙 Y) p hp).hom.app N) ≫
-          (K.gamma S.q p q T.cg.i
-            (by rw [← hp, ← hq, ← Category.assoc, S.isPullback.w.symm,
-              Category.assoc, r.rh.i_hom, Category.comp_id])).app N ≫
-          (K.pComp S.p r.rh.hom q hq).inv.app ((K.J S.q).obj N) =
-        gd.app ((K.R S.cf.g).obj N) ≫
-          (K.R r.rh.hom).map (gc.app N) := by
-      subst p
-      subst q
-      exact hv₀
-    simpa only [gg, kd, gd, gc, K.pRight] using
-      transport S.cf.g (r.rfh.hom ≫ T.p) (Category.comp_id _) r.p_comm.symm
+          (K.R r.rh.hom).map (gc.app N) :=
+    refinement_pasting_hv₂ K T S r N
   let ta (M : K.obj X) := (K.J T.cf.i).map ((K.rId X).inv.app M) ≫ ga.app M
   let td (N : K.obj Y) := (K.J T.cg.i).map ((K.rId Y).inv.app N) ≫ gd.app N
   let te (M : K.obj X) := (K.J T.cfg.i).map ((K.rId X).inv.app M) ≫ ge.app M
