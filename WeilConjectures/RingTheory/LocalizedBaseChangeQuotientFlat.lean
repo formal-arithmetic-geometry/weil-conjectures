@@ -143,12 +143,11 @@ theorem flat_quotient_localized_baseChange
   let U := W.map (Algebra.TensorProduct.includeRight (R := R') (A := Q'))
   let f := TensorProduct.AlgebraTensorModule.rTensor S M g₀
   have heq := (IsLocalizedModule.iso U f).restrictScalars Q'
-  let eBS : B ≃ₐ[S] C := { eB with
-    commutes' := fun s => by
-      change eB (1 ⊗ₜ[R'] (s ⊗ₜ[R] 1)) = 1 ⊗ₜ[R] s
-      change (Algebra.TensorProduct.cancelBaseChange R R' Q' Q' S)
-        (1 ⊗ₜ[R'] (1 ⊗ₜ[R] s)) = 1 ⊗ₜ[R] s
-      simp only [Algebra.TensorProduct.cancelBaseChange_tmul, one_smul] }
+  let eBS : B ≃ₐ[S] C := .ofCommutes eB.toRingEquiv fun s => by
+    change eB (1 ⊗ₜ[R'] (s ⊗ₜ[R] 1)) = 1 ⊗ₜ[R] s
+    change (Algebra.TensorProduct.cancelBaseChange R R' Q' Q' S)
+      (1 ⊗ₜ[R'] (1 ⊗ₜ[R] s)) = 1 ⊗ₜ[R] s
+    simp only [Algebra.TensorProduct.cancelBaseChange_tmul, one_smul]
   let eN₀ : B ⊗[S] M ≃ₗ[S] C ⊗[S] M :=
     TensorProduct.congr eBS.toLinearEquiv (LinearEquiv.refl S M)
   let eN : B ⊗[S] M ≃ₗ[Q'] C ⊗[S] M := { eN₀ with

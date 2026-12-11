@@ -244,14 +244,13 @@ theorem exists_closedFiber_equation_removal
       (Ideal.quotEquivOfEq hcL.symm (Ideal.Quotient.mk L a)) = c a
     rw [Ideal.quotEquivOfEq_mk, RingHom.quotientKerEquivOfSurjective_apply_mk]
   let ealg : (T ⧸ L) ≃ₐ[K] E :=
-    { eF with
-      commutes' := by
-        intro r
-        obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective r
-        change eF (Ideal.Quotient.mk L (j r)) = Ideal.Quotient.mk I (f (q r))
-        rw [heF]
-        change Ideal.Quotient.mk I (v (j r)) = Ideal.Quotient.mk I (f (q r))
-        rw [show v (j r) = f (q r) from RingHom.congr_fun hcomm' r] }
+    .ofCommutes eF <| by
+      intro r
+      obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective r
+      change eF (Ideal.Quotient.mk L (j r)) = Ideal.Quotient.mk I (f (q r))
+      rw [heF]
+      change Ideal.Quotient.mk I (v (j r)) = Ideal.Quotient.mk I (f (q r))
+      rw [show v (j r) = f (q r) from RingHom.congr_fun hcomm' r]
   have : IsLocalRing (T ⧸ L) := eF.symm.isLocalRing
   have hmax : (maximalIdeal E).map eF.symm.toRingHom =
       (maximalIdeal T).map (Ideal.Quotient.mk L) :=

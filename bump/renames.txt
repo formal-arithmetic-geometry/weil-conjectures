@@ -8,7 +8,7 @@ FreeAbelianGroup.lift -> FreeAddCommGroup.lift
 FreeAbelianGroup.lift_apply_of -> FreeAddCommGroup.lift_apply_of
 FreeAbelianGroup.lift_ext -> FreeAddCommGroup.lift_ext
 FreeAbelianGroup.map -> FreeAddCommGroup.map
-FreeAbelianGroup.map_of -> FreeAddCommGroup.map_of
+FreeAbelianGroup.map_of -> FreeAddCommGroup.map_of (manual: FreeAddCommGroup.map_of is itself deprecated without replacement; use map_of_apply or rewrite to `of (f x)`)
 FreeAbelianGroup.map_of_apply -> FreeAddCommGroup.map_of_apply
 FreeAbelianGroup.of -> FreeAddCommGroup.of
 FreeAbelianGroup.uniqueEquiv -> FreeAddCommGroup.uniqueEquiv
@@ -38,3 +38,10 @@ AlgEquiv.ofRingEquiv -> AlgEquiv.ofCommutes (manual: implicit f became explicit 
 Set.nonempty_iff_ne_empty -> Set.ne_empty_iff_nonempty (manual: sides swapped; mp <-> mpr, rw [x] -> rw [← x])
 Finset.nonempty_iff_ne_empty -> Finset.ne_empty_iff_nonempty (manual: sides swapped)
 PreservesCoproduct.inv_hom -> PreservesCoproduct.iso_inv
+CostructuredArrow.map₂ named args S/T/U/V -> R/L/R'/L' (manual)
+CostructuredArrow.homMk: roles of f and f' swapped, now f' ⟶ f (manual)
+CochainComplex.ofHom / CochainComplex.mkHom / cokernel.map: commutativity hypothesis reversed, add or drop .symm (manual)
+AlgEquiv field commutes' removed (now map_smul'): { e with commutes' := h } -> AlgEquiv.ofCommutes e h (manual)
+AlgHom.mk has 3 explicit fields (map_smul' has a default): ⟨f, h⟩ -> { toRingHom := f, commutes' := h } (manual; /task/tools/fixalghom.pl)
+TensorSigns.ε' now takes Multiplicative I: use i.toAdd (manual)
+Subtype/Fin/... numeric projections .1/.2 -> .val/.property etc. (manual, linter-suggested; position-based fixer)

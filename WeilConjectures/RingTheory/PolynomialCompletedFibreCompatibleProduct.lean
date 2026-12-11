@@ -75,11 +75,10 @@ theorem completed_fibre_compatible_product
   classical
   let : Algebra (Polynomial A) (Polynomial B) := Polynomial.algebra A B
   let ep : (TensorProduct A (Polynomial A) B) ≃ₐ[Polynomial A] Polynomial B :=
-    { (Algebra.TensorProduct.comm A (Polynomial A) B).toRingEquiv.trans
-        (polyEquivTensor A B).symm.toRingEquiv with
-      commutes' := by
-        intro f
-        simp [polyEquivTensor_symm_apply_tmul_eq_smul, Polynomial.algebraMap_def] }
+    .ofCommutes ((Algebra.TensorProduct.comm A (Polynomial A) B).toRingEquiv.trans
+        (polyEquivTensor A B).symm.toRingEquiv) <| by
+      intro f
+      simp [polyEquivTensor_symm_apply_tmul_eq_smul, Polynomial.algebraMap_def]
   have : Module.Finite (Polynomial A) (Polynomial B) :=
     Module.Finite.equiv ep.toLinearEquiv
   let C := AdicCompletion (IsLocalRing.maximalIdeal (Localization.AtPrime q))
@@ -120,11 +119,10 @@ theorem completed_fibre_compatible_product
   have : IsScalarTower (Polynomial A) (Polynomial B) L :=
     IsScalarTower.of_algebraMap_eq' (RingHom.ext fun f ↦ (he f).symm)
   let er : s.ResidueField ≃ₐ[Polynomial A] L :=
-    { e.toRingEquiv with
-      commutes' := by
-        intro f
-        rw [IsScalarTower.algebraMap_apply (Polynomial A) (Polynomial B) s.ResidueField]
-        exact he f }
+    .ofCommutes e.toRingEquiv <| by
+      intro f
+      rw [IsScalarTower.algebraMap_apply (Polynomial A) (Polynomial B) s.ResidueField]
+      exact he f
   let E₁ := Algebra.TensorProduct.cancelBaseChange (Polynomial A) r.ResidueField L L C
   let E₂ := Algebra.TensorProduct.congr er (.refl : C ≃ₐ[Polynomial A] C)
   let E₃ := Algebra.TensorProduct.cancelBaseChange (Polynomial A) (Polynomial B)

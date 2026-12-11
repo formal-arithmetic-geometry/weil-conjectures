@@ -74,18 +74,16 @@ theorem nonempty_surjective_baseChange
   let J := RingHom.ker f
   let P := Cp ⧸ J.map (algebraMap R Cp)
   let eR : P ≃ₐ[R] C :=
-    { e with
-      commutes' := fun x ↦ by
-        change e (Ideal.Quotient.mk _ (algebraMap R Cp x)) = algebraMap R C x
-        rw [he, IsScalarTower.algebraMap_apply R A Cp]
-        rw [show θ (algebraMap A Cp (algebraMap R A x)) =
-          algebraMap D C (φ (algebraMap R A x)) from RingHom.congr_fun hθ _]
-        rw [Localization.localRingHom_to_map]
-        exact (IsScalarTower.algebraMap_apply R B C x).symm }
+    .ofCommutes e fun x ↦ by
+      change e (Ideal.Quotient.mk _ (algebraMap R Cp x)) = algebraMap R C x
+      rw [he, IsScalarTower.algebraMap_apply R A Cp]
+      rw [show θ (algebraMap A Cp (algebraMap R A x)) =
+        algebraMap D C (φ (algebraMap R A x)) from RingHom.congr_fun hθ _]
+      rw [Localization.localRingHom_to_map]
+      exact (IsScalarTower.algebraMap_apply R B C x).symm
   let eT := (Algebra.TensorProduct.quotIdealMapEquivQuotTensor Cp J).restrictScalars R
   let fE : (R ⧸ J) ≃ₐ[R] B :=
-    { f.quotientKerEquivOfSurjective hf with
-      commutes' := fun x ↦ RingHom.quotientKerEquivOfSurjective_apply_mk hf x }
+    .ofCommutes (f.quotientKerEquivOfSurjective hf) fun x ↦ RingHom.quotientKerEquivOfSurjective_apply_mk hf x
   let eB : P ≃ₐ[R] TensorProduct R B Cp :=
     eT.trans (Algebra.TensorProduct.congr fE (AlgEquiv.refl : Cp ≃ₐ[R] Cp))
   exact ⟨AlgEquiv.extendScalarsOfSurjective hf (eR.symm.trans eB)⟩

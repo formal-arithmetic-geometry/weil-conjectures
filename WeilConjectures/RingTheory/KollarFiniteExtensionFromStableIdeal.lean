@@ -132,8 +132,7 @@ theorem kollar_finite_extension_of_stable_ideal (R : Type u)
   let := φ.toAlgebra
   let : Module R S := φ.toAlgebra.toModule
   let e : S ≃ₐ[R] S₀ :=
-    { __ := eRing
-      commutes' := by intro r; exact eRing.apply_symm_apply _ }
+    .ofCommutes eRing fun _ ↦ eRing.apply_symm_apply _
   have : Nontrivial S₀ := Function.Injective.nontrivial hinj₀
   have : Nontrivial S := e.toEquiv.nontrivial
   have : Module.Finite R S := Module.Finite.equiv e.symm.toLinearEquiv

@@ -80,7 +80,7 @@ theorem ind_smooth_of_ringEquiv
   let iso : F.functor.obj (CommAlgCat.of S A) ≅ CommAlgCat.of R B :=
     by
       letI : Algebra R A := Algebra.compHom A e.toRingHom
-      exact CommAlgCat.isoMk { toRingEquiv := f, commutes' := hf }
+      exact CommAlgCat.isoMk (.ofCommutes f hf)
   exact ObjectProperty.prop_of_iso (ObjectProperty.ind _) iso hX
 
 end Algebra

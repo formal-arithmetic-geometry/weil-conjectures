@@ -46,12 +46,6 @@ theorem relative_spec_morphism_chart (S : Scheme.{u})
           eqToHom (hobj (E.inverse.obj B).unop)).right.hom.app (op U)) ≫
         Spec.map (φ.hom.right.hom.app (op U)) := by
   intro A B φ U hU
-  have htransport {C D : TopCat.Sheaf CommRingCat.{u} S}
-      (e : C = D) : (eqToHom e).hom.app (op U) =
-        eqToHom (congrArg (fun F ↦ F.obj.obj (op U)) e) :=
-    (congrArg (fun f ↦ f.app (op U))
-      (eqToHom_map (TopCat.Sheaf.forget CommRingCat.{u} S) e)).trans
-        (eqToHom_app _ (op U))
   simp only [← Scheme.Opens.toSpecΓ_SpecMap_appLE_assoc]
   simp only [← Spec.map_comp]
   congr 1
@@ -64,8 +58,12 @@ theorem relative_spec_morphism_chart (S : Scheme.{u})
   simp only [Functor.id_map, Functor.comp_map, ObjectProperty.FullSubcategory.comp_hom,
     Under.comp_right, NatTrans.comp_app] at hn
   simp only [hm] at hn
-  simp only [Under.comp_right, StructuredArrow.eqToHom_right, ObjectProperty.FullSubcategory.comp_hom,
-    NatTrans.comp_app, htransport, Category.assoc] at hn ⊢
+  simp only [Under.comp_right, ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
+    Category.assoc] at hn ⊢
+  have key {C D : S.CommAlgebraSheaf} (e : C = D) : (eqToHom e).right.hom.app (op U) =
+      eqToHom (congrArg (fun C : S.CommAlgebraSheaf ↦ C.right.obj.obj (op U)) e) := by
+    subst e; rfl
+  rw [key, key]
   have ht := congrArg (· ≫ eqToHom
     (congrArg (fun C : S.CommAlgebraSheaf ↦ C.right.obj.obj (op U))
       (hobj (E.inverse.obj B).unop))) hn

@@ -269,11 +269,12 @@ private theorem coefficientLocalization_equiv
     change t (s (algebraMap B L (Ideal.Quotient.mk I p))) = _
     rw [hs]
     exact DFunLike.congr_fun htEv p
-  exact ⟨{ t with
-    invFun := s
-    left_inv := fun p ↦ DFunLike.congr_fun hst p
-    right_inv := fun p ↦ DFunLike.congr_fun hts p
-    commutes' := htR }⟩
+  exact ⟨.ofCommutes
+    { t with
+      invFun := s
+      left_inv := fun p ↦ DFunLike.congr_fun hst p
+      right_inv := fun p ↦ DFunLike.congr_fun hts p }
+    htR⟩
 
 /-- Inverting one coefficient in the displayed relations yields a smooth algebra over
 `k[X_i]`, provided the corresponding coefficient localization of `A` is smooth over `k`. -/

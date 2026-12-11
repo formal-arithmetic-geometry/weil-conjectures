@@ -166,7 +166,7 @@ private theorem tensor_factor_baseChange_embedding
     intro a b h
     apply hgamma
     simpa only [he] using congrArg e h
-  let e₁ : F₁ ≃ₐ[A₁] G := { e with commutes' := he }
+  let e₁ : F₁ ≃ₐ[A₁] G := .ofCommutes e he
   let f : F →ₐ[A] F₁ := (e₁.restrictScalars A).symm.toAlgHom.comp
     (IsScalarTower.toAlgHom A F G)
   exact ⟨halpha₁, ⟨f⟩⟩

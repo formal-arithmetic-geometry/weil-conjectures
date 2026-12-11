@@ -46,7 +46,7 @@ private theorem fraction_at_generic {S : Scheme.{u}} [IsAffine S] [IsIntegral S]
     RingEquiv.ofBijective (S.residue (genericPoint S)).hom
       ⟨RingHom.injective _, S.residue_surjective (genericPoint S)⟩
   let ea : S.functionField ≃ₐ[Γ(S, ⊤)] S.residueField (genericPoint S) :=
-    { er with commutes' a := rfl }
+    .ofCommutes er fun _ ↦ rfl
   exact IsFractionRing.of_algEquiv ea
 
 

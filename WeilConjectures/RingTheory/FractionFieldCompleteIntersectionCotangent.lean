@@ -84,7 +84,7 @@ theorem exists_fractionField_completeIntersection_cotangent_model
     rw [← IsScalarTower.algebraMap_apply k A (FractionRing A)]
     exact (e.commutes x).symm)
   have : IsFractionRing A K := IsFractionRing.of_algEquiv
-    (show FractionRing A ≃ₐ[A] K from { e.toRingEquiv with commutes' := fun _ ↦ rfl })
+    (show FractionRing A ≃ₐ[A] K from .ofCommutes e.toRingEquiv fun _ ↦ rfl)
   have : Module.Flat A K := IsLocalization.flat K (nonZeroDivisors A)
   have : FormallyEtale A K := FormallyEtale.of_isLocalization (nonZeroDivisors A)
   let d := G.toExtension.cotangentComplex.baseChange K

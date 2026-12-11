@@ -192,16 +192,15 @@ theorem exists_mem_inertia_eqOn (M : IntermediateField K Ω) [Normal K M]
   let g : MulAction.stabilizer Gal(Ω/K) Q := ⟨σ₁, hσ₁⟩
   let f₀ := Ideal.Quotient.stabilizerHom Q (Q.under R) Gal(Ω/K) g
   let f : (B ⧸ Q) ≃ₐ[A ⧸ Q.under A] (B ⧸ Q) :=
-    { f₀.toRingEquiv with
-      commutes' := by
-        intro x
-        obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective x
-        change f₀ (Ideal.Quotient.mk Q (a : B)) = Ideal.Quotient.mk Q (a : B)
-        rw [Ideal.Quotient.stabilizerHom_apply, Ideal.Quotient.eq]
-        change σ₁ • (a : B) - (a : B) ∈ Q
-        have h1 : σ₁ • (a : B) = τ • (a : B) := Subtype.ext (hσ₁M _ (hA a))
-        rw [h1]
-        exact hτ _ (hA a) }
+    .ofCommutes f₀.toRingEquiv <| by
+      intro x
+      obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective x
+      change f₀ (Ideal.Quotient.mk Q (a : B)) = Ideal.Quotient.mk Q (a : B)
+      rw [Ideal.Quotient.stabilizerHom_apply, Ideal.Quotient.eq]
+      change σ₁ • (a : B) - (a : B) ∈ Q
+      have h1 : σ₁ • (a : B) = τ • (a : B) := Subtype.ext (hσ₁M _ (hA a))
+      rw [h1]
+      exact hτ _ (hA a)
   obtain ⟨ρ', hρ'⟩ := Ideal.Quotient.stabilizerHom_surjective_of_profinite (G := N)
     (Q.under A) Q f
   refine ⟨(ρ'.val : Gal(Ω/K))⁻¹ * σ₁, ?_, fun x hx ↦ ?_⟩

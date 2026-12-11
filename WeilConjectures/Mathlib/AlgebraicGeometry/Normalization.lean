@@ -229,7 +229,7 @@ theorem isIso_fromNormalization_app {V : X.Opens} (hV : IsAffineOpen V) [Nonempt
   have := functionField_isFractionRing_of_isAffineOpen X V hV
   have : IsFractionRing Γ(X, V) Γ(Spec X.functionField, f ⁻¹ᵁ V) :=
     IsLocalization.isLocalization_of_algEquiv _
-      { e with commutes' := he }
+      (.ofCommutes e he)
   rw [Hom.fromNormalization_app f hV]
   have hbij : Function.Bijective
       (algebraMap Γ(X, V) (integralClosure Γ(X, V) Γ(Spec X.functionField, f ⁻¹ᵁ V))) := by
@@ -552,12 +552,11 @@ lemma isIso_normalizationPullback_of_isAffineHom [IsAffineHom f]
   let e₀ := (CommRingCat.isPushout_tensorProduct ..).flip.isoPushout ≪≫
     (pushout.congrHom f.app_eq_appLE rfl ≪≫ @asIso _ _ _ _ _ this :)
   let e : Γ(Y, V) ⊗[Γ(S, U)] Γ(X, f ⁻¹ᵁ U) ≃ₐ[Γ(Y, V)] Γ(pullback f g, pullback.snd f g ⁻¹ᵁ V) :=
-    { toRingEquiv := e₀.commRingCatIsoToRingEquiv,
-      commutes' r := by
-        change (CommRingCat.ofHom Algebra.TensorProduct.includeLeftRingHom ≫ e₀.hom) r =
-          (pullback.snd f g).app V r
-        congr 2
-        simp [e₀, pushout.inr_desc_assoc, Scheme.Hom.app_eq_appLE] }
+    .ofCommutes e₀.commRingCatIsoToRingEquiv fun r ↦ by
+      change (CommRingCat.ofHom Algebra.TensorProduct.includeLeftRingHom ≫ e₀.hom) r =
+        (pullback.snd f g).app V r
+      congr 2
+      simp [e₀, pushout.inr_desc_assoc, Scheme.Hom.app_eq_appLE]
   let ψ : Γ(Y, V) ⊗[Γ(S, U)] integralClosure Γ(S, U) Γ(X, f ⁻¹ᵁ U) →ₐ[Γ(Y, V)]
       integralClosure Γ(Y, V) Γ(pullback f g, pullback.snd f g ⁻¹ᵁ V) :=
     e.mapIntegralClosure.toAlgHom.comp (TensorProduct.toIntegralClosure _ _ _)

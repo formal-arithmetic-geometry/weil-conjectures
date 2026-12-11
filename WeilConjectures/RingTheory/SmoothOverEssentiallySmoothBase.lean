@@ -67,7 +67,7 @@ private theorem smooth_principal_localization_descent_sameUniverse
     let : Algebra L Q := f.hom.toAlgebra
     have : IsScalarTower L A Q := IsScalarTower.of_algebraMap_eq' rfl
     have : Smooth L L := by constructor <;> infer_instance
-    let ee : L ≃ₐ[L] A := { e with commutes' := fun _ ↦ rfl }
+    let ee : L ≃ₐ[L] A := .ofCommutes e fun _ ↦ rfl
     have : Smooth L A := Smooth.of_equiv ee
     let := hQ
     exact Smooth.comp L A Q
@@ -99,7 +99,7 @@ private theorem smooth_principal_localization_descent_sameUniverse
     change algebraMap E P x = algebraMap E P (d.symm (d x))
     rw [d.symm_apply_apply])
   have : Smooth D D := by constructor <;> infer_instance
-  let de : D ≃ₐ[D] E := { d.symm with commutes' := fun _ ↦ rfl }
+  let de : D ≃ₐ[D] E := .ofCommutes d.symm fun _ ↦ rfl
   have : Smooth D E := Smooth.of_equiv de
   let := hPsmooth
   have : Smooth D P := Smooth.comp D E P
@@ -120,18 +120,17 @@ private theorem smooth_principal_localization_descent_sameUniverse
     _root_.TensorProduct.CompatibleSMul.of_algebraMap_surjective A P d.surjective
   have : _root_.TensorProduct.CompatibleSMul D E A P :=
     _root_.TensorProduct.CompatibleSMul.of_algebraMap_surjective A P d.symm.surjective
-  let ee : L ≃ₐ[L] A := { e with commutes' := fun _ ↦ rfl }
+  let ee : L ≃ₐ[L] A := .ofCommutes e fun _ ↦ rfl
   let ec : (TensorProduct E L P) ≃ₐ[L] (TensorProduct E A P) :=
     TensorProduct.congr ee (AlgEquiv.refl)
   let eqA : Q ≃ₐ[A] (TensorProduct E A P) :=
-    { (eQ.toRingEquiv.trans ec.toRingEquiv) with
-      commutes' := by
-        intro a
-        obtain ⟨l, rfl⟩ := e.surjective a
-        change ec (eQ (algebraMap A Q (e l))) = algebraMap A (TensorProduct E A P) (e l)
-        change ec (eQ (algebraMap L Q l)) = algebraMap A (TensorProduct E A P) (e l)
-        rw [eQ.commutes, ec.commutes]
-        rfl }
+    .ofCommutes (eQ.toRingEquiv.trans ec.toRingEquiv) <| by
+      intro a
+      obtain ⟨l, rfl⟩ := e.surjective a
+      change ec (eQ (algebraMap A Q (e l))) = algebraMap A (TensorProduct E A P) (e l)
+      change ec (eQ (algebraMap L Q l)) = algebraMap A (TensorProduct E A P) (e l)
+      rw [eQ.commutes, ec.commutes]
+      rfl
   let et : (TensorProduct E A P) ≃ₐ[A] (TensorProduct D A P) :=
     TensorProduct.equivOfCompatibleSMul D E A A P
   exact ⟨i, inferInstance, hCDA, P, inferInstance, inferInstance, inferInstance,
@@ -170,7 +169,7 @@ private theorem smooth_principal_localization_descent
       ext x
       rfl)
   have : Smooth A₀ A₀ := by constructor <;> infer_instance
-  let ea' : A₀ ≃ₐ[A₀] A := { ea.toRingEquiv with commutes' := fun _ ↦ rfl }
+  let ea' : A₀ ≃ₐ[A₀] A := .ofCommutes ea.toRingEquiv fun _ ↦ rfl
   have : Smooth A₀ A := Smooth.of_equiv ea'
   have : Smooth A₀ Q := Smooth.comp A₀ A Q
   have : Smooth A₀ Q₀ := Smooth.of_equiv (eq.restrictScalars A₀).symm
@@ -192,18 +191,17 @@ private theorem smooth_principal_localization_descent
     ext x
     change algebraMap C A x = ea (algebraMap D A₀ (algebraMap C D x))
     rw [← IsScalarTower.algebraMap_apply C D A₀, ea.commutes])
-  let ea₀ : A₀ ≃ₐ[A₀] A := { ea.toRingEquiv with commutes' := fun _ ↦ rfl }
+  let ea₀ : A₀ ≃ₐ[A₀] A := .ofCommutes ea.toRingEquiv fun _ ↦ rfl
   let ec : (TensorProduct D A₀ P₀) ≃ₐ[A₀] (TensorProduct D A P₀) :=
     TensorProduct.congr ea₀ AlgEquiv.refl
   let e₁ : Q ≃ₐ[A₀] (TensorProduct D A P₀) := ((eq.restrictScalars A₀).symm.trans e₀).trans ec
   let e₂ : Q ≃ₐ[A] (TensorProduct D A P₀) :=
-    { e₁.toRingEquiv with
-      commutes' := by
-        intro a
-        obtain ⟨a₀, rfl⟩ := ea.surjective a
-        change e₁ (algebraMap A₀ Q a₀) = algebraMap A (TensorProduct D A P₀) (ea a₀)
-        rw [e₁.commutes]
-        rfl }
+    .ofCommutes e₁.toRingEquiv <| by
+      intro a
+      obtain ⟨a₀, rfl⟩ := ea.surjective a
+      change e₁ (algebraMap A₀ Q a₀) = algebraMap A (TensorProduct D A P₀) (ea a₀)
+      rw [e₁.commutes]
+      rfl
   let P := ULift.{max v w} P₀
   let ep : P ≃ₐ[D] P₀ := ULift.algEquiv
   have : Smooth D P := Smooth.of_equiv ep.symm
@@ -236,7 +234,7 @@ theorem exists_smooth_localization_model
   let : Algebra C A :=
     (eA.symm.toRingHom.comp (algebraMap C (Localization S))).toAlgebra
   let eCA : Localization S ≃ₐ[C] A :=
-    { eA.symm.toRingEquiv with commutes' := fun _ ↦ rfl }
+    .ofCommutes eA.symm.toRingEquiv fun _ ↦ rfl
   let : IsLocalization S A := IsLocalization.isLocalization_of_algEquiv S eCA
   have : IsScalarTower R C A := IsScalarTower.of_algebraMap_eq' (by
     ext r
@@ -267,7 +265,7 @@ theorem exists_smooth_localization_model
   let : Algebra P Q :=
     (eQ.symm.toRingHom.comp (algebraMap P T)).toAlgebra
   let ePQ : T ≃ₐ[P] Q :=
-    { eQ.symm.toRingEquiv with commutes' := fun _ ↦ rfl }
+    .ofCommutes eQ.symm.toRingEquiv fun _ ↦ rfl
   have : IsLocalization ((S.map (algebraMap C D)).map (algebraMap D P)) T :=
     IsLocalization.tensorRight A (S.map (algebraMap C D))
   have : IsLocalization ((S.map (algebraMap C D)).map (algebraMap D P)) Q :=

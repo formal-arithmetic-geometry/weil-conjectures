@@ -328,9 +328,8 @@ theorem exists_tensor_model_comparison_diagram
   let := aP
   let iso := colimit.isoColimitCocone (⟨c, hc⟩ : ColimitCocone F)
   let base : ↥(colimit F) ≃ₐ[F.obj i] c.pt :=
-    { iso.commRingCatIsoToRingEquiv with
-      commutes' := fun s ↦ ConcreteCategory.congr_hom
-        (colimit.isoColimitCocone_ι_hom (⟨c, hc⟩ : ColimitCocone F) i) s }
+    .ofCommutes iso.commRingCatIsoToRingEquiv fun s ↦ ConcreteCategory.congr_hom
+      (colimit.isoColimitCocone_ι_hom (⟨c, hc⟩ : ColimitCocone F) i) s
   let XA := Algebra.TensorProduct.congr base (AlgEquiv.refl : A ≃ₐ[F.obj i] A)
   let XB := Algebra.TensorProduct.congr base (AlgEquiv.refl : B ≃ₐ[F.obj i] B)
   let aPc : Algebra P (↥(colimit F) ⊗[F.obj i] A) :=

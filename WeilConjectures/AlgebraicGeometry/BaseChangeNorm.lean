@@ -200,7 +200,7 @@ lemma normAt_map_of_eq_basicOpen {U V : X.Opens} (hU : IsAffineOpen U) (r : Γ(X
     have := hU'.isLocalization_basicOpen (π.app U r)
     let ψ := (Y.presheaf.mapIso (eqToIso e).op).commRingCatIsoToRingEquiv
     refine IsLocalization.isLocalization_of_algEquiv (Submonoid.powers (π.app U r))
-      { ψ with commutes' := fun x ↦ ?_ }
+      (.ofCommutes ψ fun x ↦ ?_)
     change (Y.presheaf.map _ ≫ Y.presheaf.map _) x = Y.presheaf.map _ x
     rw [← Functor.map_comp]
     rfl

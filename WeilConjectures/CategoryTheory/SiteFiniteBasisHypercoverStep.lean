@@ -189,8 +189,8 @@ private def coneToBoundary {D : Type u} [Category.{v} D] {n : ℕ}
   projection q α := c.π.app (op (CostructuredArrow.mk (Y := degree q) α))
   naturality q r α β := by
     exact c.w (CostructuredArrow.homMk
-      (f' := CostructuredArrow.mk (Y := degree r) β)
-      (f := CostructuredArrow.mk (Y := degree q) (α ≫ β))
+      (f := CostructuredArrow.mk (Y := degree r) β)
+      (f' := CostructuredArrow.mk (Y := degree q) (α ≫ β))
       (SimplexCategory.Truncated.Hom.tr α
         (Nat.le_of_lt_succ q.isLt) (Nat.le_of_lt_succ r.isLt)) rfl).op
 

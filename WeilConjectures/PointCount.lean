@@ -113,11 +113,10 @@ theorem Hom.degreeOver_comp_of_isIso {Y : Scheme.{u}} (g : X ⟶ Y) (f : Y.Hom (
   let := (f.residueFieldAlgebraMap (g.base x)).toAlgebra
   let := ((g ≫ f).residueFieldAlgebraMap x).toAlgebra
   let e : Y.residueField (g.base x) ≃ₐ[k] X.residueField x :=
-    { (asIso (g.residueFieldMap x)).commRingCatIsoToRingEquiv with
-      commutes' c := by
-        change _ = (g ≫ f).residueFieldAlgebraMap x c
-        rw [residueFieldAlgebraMap_comp]
-        rfl }
+    .ofCommutes (asIso (g.residueFieldMap x)).commRingCatIsoToRingEquiv fun c ↦ by
+      change _ = (g ≫ f).residueFieldAlgebraMap x c
+      rw [residueFieldAlgebraMap_comp]
+      rfl
   exact e.toLinearEquiv.finrank_eq.symm
 
 /-- A morphism inducing an isomorphism of residue fields at `x`, such as an open immersion,

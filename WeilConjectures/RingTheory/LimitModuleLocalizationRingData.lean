@@ -133,8 +133,7 @@ private theorem localizedSystem
     let := (ιB.app i).hom.toAlgebra
     have : (qi i).IsPrime := Ideal.IsPrime.comap _
     let e' : Localization.AtPrime (qi i) ≃ₐ[D.obj i] B.obj i :=
-      { (ei i).symm.commRingCatIsoToRingEquiv with
-        commutes' := fun x ↦ rfl }
+      .ofCommutes (ei i).symm.commRingCatIsoToRingEquiv fun x ↦ rfl
     change IsLocalization (qi i).primeCompl (B.obj i)
     exact IsLocalization.isLocalization_of_algEquiv (qi i).primeCompl e'
 

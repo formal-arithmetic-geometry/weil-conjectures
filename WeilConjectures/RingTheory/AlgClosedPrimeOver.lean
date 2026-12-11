@@ -52,7 +52,7 @@ theorem exists_algClosed_prime_over
   let ψ : κ →+* K := (algebraMap (ULift.{u} κ) K).comp ULift.ringEquiv.symm.toRingHom
   let f : S →+* K := ψ.comp (algebraMap S κ)
   let : Algebra k K := (f.comp (algebraMap k S)).toAlgebra
-  let β : S →ₐ[k] K := ⟨f, fun _ ↦ rfl⟩
+  let β : S →ₐ[k] K := { toRingHom := f, commutes' := fun _ ↦ rfl }
   let φ : K ⊗[k] S →ₐ[k] K :=
     TensorProduct.lift (AlgHom.id k K) β (fun _ _ ↦ Commute.all _ _)
   have hsurj : Function.Surjective φ := by

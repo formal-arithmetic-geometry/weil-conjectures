@@ -219,11 +219,12 @@ theorem localized_approximation_transition_base_change
       exact RingHom.congr_fun hψlt x
     let := t.toAlgebra
     let E : L ≃ₐ[Bₗ.obj i ⊗[Aₗ.obj i] Aₗ.obj j] Bₗ.obj j :=
-      { v with
-        invFun := ψl
-        left_inv := fun x ↦ RingHom.congr_fun hψv x
-        right_inv := fun x ↦ RingHom.congr_fun hvψ x
-        commutes' := hvl }
+      .ofCommutes
+        { v with
+          invFun := ψl
+          left_inv := fun x ↦ RingHom.congr_fun hψv x
+          right_inv := fun x ↦ RingHom.congr_fun hvψ x }
+        hvl
     exact ⟨t, W, ht, IsLocalization.isLocalization_of_algEquiv W E⟩
   · intro i j f
     let := (B.map f).hom.toAlgebra

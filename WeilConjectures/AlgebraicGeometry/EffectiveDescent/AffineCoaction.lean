@@ -119,11 +119,10 @@ theorem exists_isPullback_of_coaction (γ : pullback (v ≫ p) p ⟶ V)
         (pullback.fst (pullback.snd (v ≫ p) p ≫ p) p).appTop y :=
     hP₂.tensorEquiv_tmul rfl rfl
   let ξₐ : A' ⊗[R] E ≃ₐ[R] Γ(pullback (v ≫ p) p, ⊤) :=
-    { ξ with
-      commutes' := fun r ↦ by
-        change ξ (algebraMap R (A' ⊗[R] E) r) = algebraMap R Γ(pullback (v ≫ p) p, ⊤) r
-        rw [Algebra.TensorProduct.algebraMap_apply, ξ_tmul, map_one, mul_one]
-        rfl }
+    .ofCommutes ξ fun r ↦ by
+      change ξ (algebraMap R (A' ⊗[R] E) r) = algebraMap R Γ(pullback (v ≫ p) p, ⊤) r
+      rw [Algebra.TensorProduct.algebraMap_apply, ξ_tmul, map_one, mul_one]
+      rfl
   have ξₐ_apply : ∀ t, ξₐ t = ξ t := fun _ ↦ rfl
   let Θ : A' ⊗[R] (A' ⊗[R] E) →+* Γ(pullback (pullback.snd (v ≫ p) p ≫ p) p, ⊤) :=
     ξ₂.toRingHom.comp (Algebra.TensorProduct.map (AlgHom.id R A') ξₐ.toAlgHom).toRingHom

@@ -224,7 +224,7 @@ theorem depth_two_of_finite_structure_algebra
       (TopCat.Presheaf.stalkFunctor CommRingCat (p z)).map f) hw
     rw [Functor.map_comp] at hw'
     exact congrArg (fun f ↦ f r) hw'
-  let eA : C ≃ₐ[R] B := { e with commutes' := he }
+  let eA : C ≃ₐ[R] B := .ofCommutes e he
   have : Module.Finite R B := Module.Finite.equiv eA.toLinearEquiv
   have hdB : (2 : ℕ∞) ≤ IsLocalRing.depth (R := R) B :=
     hd.trans_eq (depth_equiv (IsLocalRing.maximalIdeal R) eA.toLinearEquiv)
