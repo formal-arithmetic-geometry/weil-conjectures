@@ -40,7 +40,7 @@ theorem exists_stage_finite_relation_matrix
   have hb (p : Fin n × Fin m) :
       (colimit.ι F j).hom (b p) = q (Pi.single p.2 1) p.1 := by
     exact (ConcreteCategory.congr_hom (colimit.w F (f p)) (a p)).trans (ha p)
-  refine ⟨j, Matrix.toLin' (fun r c ↦ b (r, c)), ?_⟩
+  refine ⟨j, Matrix.mulVecLin (fun r c ↦ b (r, c)), ?_⟩
   intro r c
   simpa only [Matrix.mulVecLin_apply, Matrix.mulVec_single_one, Matrix.col_apply] using
     hb (r, c)

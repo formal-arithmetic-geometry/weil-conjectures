@@ -120,9 +120,12 @@ private lemma bottom_resolution_composite_unit_transport
     · obtain ⟨j, rfl⟩ := hi
       simp only [HomologicalComplex.comp_f, Functor.mapHomologicalComplex_map_f]
       dsimp [HomologicalComplex.mapExtendIso, HomologicalComplex.Hom.isoOfComponents]
-      rw [HomologicalComplex.mapExtendX_hom_eq _ _ (ComplexShape.embeddingUpNat.r_f j),
-        HomologicalComplex.mapExtendX_hom_eq _ _ (ComplexShape.embeddingUpNat.r_f j),
-        HomologicalComplex.mapExtendX_hom_eq _ _ (ComplexShape.embeddingUpNat.r_f j)]
+      rw [HomologicalComplex.mapExtendX_hom_eq _ _ (i := ComplexShape.embeddingUpNat.r j)
+          (ComplexShape.embeddingUpNat.r_f j),
+        HomologicalComplex.mapExtendX_hom_eq _ _ (i := ComplexShape.embeddingUpNat.r j)
+          (ComplexShape.embeddingUpNat.r_f j),
+        HomologicalComplex.mapExtendX_hom_eq _ _ (i := ComplexShape.embeddingUpNat.r j)
+          (ComplexShape.embeddingUpNat.r_f j)]
       simp [eqToHom_map]
     · apply IsZero.eq_of_tgt
       exact HomologicalComplex.isZero_extend_X _ _ _ (by simpa using hi)

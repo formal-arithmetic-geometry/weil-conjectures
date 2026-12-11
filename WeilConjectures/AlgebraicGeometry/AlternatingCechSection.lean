@@ -77,7 +77,7 @@ theorem alternatingCechRestrictionHomotopy_map (X : Scheme.{u}) {I : Type v} [Li
       signedCechExtension X U F S (p + 1) ((e (p + 1)).hom (A.d p (p + 1) a))
     rw [signedCechExtension_differential]
     exact congrArg (signedCechExtension X U F S (p + 1)) he
-  refine ⟨CochainComplex.ofHom f hcomm, ?_⟩
+  refine ⟨CochainComplex.ofHom f fun p ↦ (hcomm p).symm, ?_⟩
   apply HomologicalComplex.hom_ext
   intro p
   exact hf p

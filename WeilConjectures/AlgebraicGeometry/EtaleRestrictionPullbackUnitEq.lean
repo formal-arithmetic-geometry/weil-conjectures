@@ -107,9 +107,9 @@ theorem etale_restriction_pullback_unit_eq
       let wx : X.Etale := Scheme.Etale.mk p
       let wy' : Y.Etale := @Scheme.Etale.mk _ _ p' hp'
       let eW : (MorphismProperty.Over.map ⊤ hp).obj w ≅ wx :=
-        MorphismProperty.Over.isoMk (Iso.refl W) (by simp [wx, w])
+        MorphismProperty.Over.isoMk (Iso.refl W) (Category.id_comp p)
       let eW' : (MorphismProperty.Over.map ⊤ hp').obj w' ≅ wy' :=
-        MorphismProperty.Over.isoMk (Iso.refl W') (by simp [wy', w'])
+        MorphismProperty.Over.isoMk (Iso.refl W') (Category.id_comp p')
       let theta : w' ⟶ (MorphismProperty.Over.pullback @Etale ⊤ g').obj w :=
         MorphismProperty.Over.homMk (pullback.lift g' (𝟙 W')
           (by exact (Category.comp_id g').trans (Category.id_comp g').symm))
@@ -136,9 +136,9 @@ theorem etale_restriction_pullback_unit_eq
   let wx : X.Etale := Scheme.Etale.mk p
   let wy' : Y.Etale := @Scheme.Etale.mk _ _ p' hp'
   let eW : (MorphismProperty.Over.map ⊤ hp).obj w ≅ wx :=
-    MorphismProperty.Over.isoMk (Iso.refl W) (by simp [wx, w])
+    MorphismProperty.Over.isoMk (Iso.refl W) (Category.id_comp p)
   let eW' : (MorphismProperty.Over.map ⊤ hp').obj w' ≅ wy' :=
-    MorphismProperty.Over.isoMk (Iso.refl W') (by simp [wy', w'])
+    MorphismProperty.Over.isoMk (Iso.refl W') (Category.id_comp p')
   let theta : w' ⟶ (MorphismProperty.Over.pullback @Etale ⊤ g').obj w :=
     MorphismProperty.Over.homMk (pullback.lift g' (𝟙 W')
       (by exact (Category.comp_id g').trans (Category.id_comp g').symm))

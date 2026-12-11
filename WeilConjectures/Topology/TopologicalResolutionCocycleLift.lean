@@ -43,13 +43,13 @@ private theorem exists_comparison
   have hg₀ : J.ι.f 0 ≫ g₀ = b := Injective.comp_factorThru _ _
   have h₀ : J.ι.f 0 ≫ (g₀ ≫ K.d 0 1) = 0 := by rw [← Category.assoc, hg₀, hb]
   let g₁ := J.exact₀.descToInjective (g₀ ≫ K.d 0 1) h₀
-  have hg₁ : g₀ ≫ K.d 0 1 = J.cocomplex.d 0 1 ≫ g₁ :=
-    (J.exact₀.comp_descToInjective _ _).symm
+  have hg₁ : J.cocomplex.d 0 1 ≫ g₁ = g₀ ≫ K.d 0 1 :=
+    J.exact₀.comp_descToInjective _ _
   let φ := CochainComplex.mkHom J.cocomplex K g₀ g₁ hg₁
     (fun n ⟨g, g', w⟩ ↦
       ⟨(J.exact_succ n).descToInjective (g' ≫ K.d (n + 1) (n + 2))
-          (by rw [← Category.assoc, ← w, Category.assoc]; simp),
-        ((J.exact_succ n).comp_descToInjective _ _).symm⟩)
+          (by rw [← Category.assoc, w, Category.assoc]; simp),
+        (J.exact_succ n).comp_descToInjective _ _⟩)
   exact ⟨φ, hg₀⟩
 
 private noncomputable def sectionEquiv

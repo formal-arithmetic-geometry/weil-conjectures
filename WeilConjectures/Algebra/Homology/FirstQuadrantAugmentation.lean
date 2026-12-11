@@ -38,9 +38,6 @@ theorem quasiIso_of_column_augmentation {C : Type u} [Category.{v} C] [Abelian C
         ⟨a.f n, by simpa using congrArg (fun f ↦ f.f n) ha⟩)) : QuasiIso b := by
   let S := flip (((CochainComplex.single₀ C).mapHomologicalComplex
     (ComplexShape.up ℕ)).obj A)
-  have h0 (k : ℕ) (hk) : ((CochainComplex.fromSingle₀Equiv (K.flip.X k) (A.X k)).symm
-      ⟨a.f k, hk⟩).f 0 = a.f k :=
-    CochainComplex.fromSingle₀Equiv_symm_apply_f_zero _ _
   let f' : S.flip ⟶ K.flip :=
     { f := fun n ↦ (CochainComplex.fromSingle₀Equiv (K.flip.X n) (A.X n)).symm
         ⟨a.f n, by simpa using congrArg (fun f ↦ f.f n) ha⟩
@@ -48,7 +45,7 @@ theorem quasiIso_of_column_augmentation {C : Type u} [Category.{v} C] [Abelian C
         intro n m h
         ext p
         cases p with
-        | zero => simp [S, h0, a.comm n m]
+        | zero => simp [S, CochainComplex.fromSingle₀Equiv, a.comm n m]
         | succ p =>
           apply (HomologicalComplex.isZero_single_obj_X
             (ComplexShape.up ℕ) 0 (A.X n) (p + 1) (by omega)).eq_of_src }
@@ -100,7 +97,7 @@ theorem quasiIso_of_column_augmentation {C : Type u} [Category.{v} C] [Abelian C
     exact HomologicalComplex.Hom.isIso_of_components e
   have hb' : e ≫ total.map f (ComplexShape.up ℕ) = b := by
     ext n
-    simp [e, ιTotal_map, f, f', hb, h0]
+    simp [e, ιTotal_map, f, f', hb, CochainComplex.fromSingle₀Equiv]
   have ht : QuasiIso (total.map f (ComplexShape.up ℕ)) :=
     quasiIso_totalMap_of_columns f hf
   rw [← hb']

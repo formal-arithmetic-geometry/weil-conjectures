@@ -61,7 +61,7 @@ private theorem coordinates_matrix {R T : Type*} [CommRing R] [CommRing T]
     (φ : R →+* T) {n m : ℕ} (A : Matrix (Fin n) (Fin m) R)
     (C : Matrix (Fin n) (Fin m) T) (h : ∀ a b, φ (A a b) = C a b)
     (x : Fin m → R) :
-    coordinates φ n (A.toLin' x) = C.toLin' (coordinates φ m x) := by
+    coordinates φ n (A.mulVecLin x) = C.mulVecLin (coordinates φ m x) := by
   ext a
   simp only [coordinates, LinearMap.coe_mk, AddHom.coe_mk, Matrix.mulVecLin_apply,
     Matrix.mulVec, dotProduct]
@@ -72,16 +72,16 @@ private def presentationLift {R T P : Type*} [CommRing R] [CommRing T]
     (A : Matrix (Fin n) (Fin m) R)
     (f : (Fin n → T) →ₗ[T] P) (g : (Fin m → T) →ₗ[T] (Fin n → T))
     (hex : Function.Exact g f) (hA : ∀ a b, φ (A a b) = LinearMap.toMatrix' g a b) :
-    ((Fin n → R) ⧸ A.toLin'.range) →ₛₗ[φ] P :=
-  A.toLin'.range.liftQ (f.comp (coordinates φ n)) (by
+    ((Fin n → R) ⧸ A.mulVecLin.range) →ₛₗ[φ] P :=
+  A.mulVecLin.range.liftQ (f.comp (coordinates φ n)) (by
     rintro _ ⟨x, rfl⟩
-    change f (coordinates φ n (A.toLin' x)) = 0
+    change f (coordinates φ n (A.mulVecLin x)) = 0
     rw [coordinates_matrix φ A (LinearMap.toMatrix' g) hA, LinearMap.mulVecLin_toMatrix']
     exact (hex _).2 ⟨_, rfl⟩)
 
 private theorem quotient_exact {R : Type*} [CommRing R] {n m : ℕ}
     (A : Matrix (Fin n) (Fin m) R) :
-    Function.Exact A.toLin' A.toLin'.range.mkQ := by
+    Function.Exact A.mulVecLin A.mulVecLin.range.mkQ := by
   intro x
   simp only [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero,
     LinearMap.mem_range, Set.mem_range]
@@ -92,13 +92,13 @@ private theorem presentation_baseChange {R T P : Type*} [CommRing R] [CommRing T
     (f : (Fin n → T) →ₗ[T] P) (g : (Fin m → T) →ₗ[T] (Fin n → T))
     (hf : Function.Surjective f) (hex : Function.Exact g f)
     (hA : ∀ a b, algebraMap R T (A a b) = LinearMap.toMatrix' g a b)
-    (q : ((Fin n → R) ⧸ A.toLin'.range) →ₗ[R] P)
-    (hq : ∀ x, q (A.toLin'.range.mkQ x) = f (coordinates (algebraMap R T) n x)) :
+    (q : ((Fin n → R) ⧸ A.mulVecLin.range) →ₗ[R] P)
+    (hq : ∀ x, q (A.mulVecLin.range.mkQ x) = f (coordinates (algebraMap R T) n x)) :
     IsBaseChange T q := by
   let c (k : ℕ) : (Fin k → R) →ₗ[R] (Fin k → T) :=
     (Algebra.linearMap R T).compLeft (Fin k)
   apply IsBaseChange.of_right_exact T (c m) (c n) q
-    (f := A.toLin') (g := A.toLin'.range.mkQ) (f' := g) (g' := f)
+    (f := A.mulVecLin) (g := A.mulVecLin.range.mkQ) (f' := g) (g' := f)
   · apply LinearMap.ext
     intro x
     simpa [c, coordinates, LinearMap.compLeft, LinearMap.mulVecLin_toMatrix',
@@ -172,13 +172,13 @@ theorem exists_finitePresentation_baseChange_diagram
       exact ⟨j, 𝟙 j, Subsingleton.elim _ _⟩
   let A (j : J) : Matrix (Fin n) (Fin m) (B.obj j.val) :=
     fun a b ↦ (B.map (homOfLE j.property)).hom (A₀ a b)
-  let Q (j : J) := (Fin n → B.obj j.val) ⧸ (A j).toLin'.range
+  let Q (j : J) := (Fin n → B.obj j.val) ⧸ (A j).mulVecLin.range
   let (j : J) : Algebra.FiniteType ℤ (B.obj j.val) := hfinite j.val
   let (j : J) : Small.{v} (B.obj j.val) := Algebra.FiniteType.small.{v} (R := ℤ)
   let (j : J) : Small.{v} (Q j) := Module.Finite.small (B.obj j.val) (Q j)
   let E (j : J) : Shrink.{v} (Q j) ≃ₗ[B.obj j.val] Q j := Shrink.linearEquiv _ _
   let p (j : J) : (Fin n → B.obj j.val) →ₗ[B.obj j.val] Shrink.{v} (Q j) :=
-    (E j).symm.toLinearMap.comp (A j).toLin'.range.mkQ
+    (E j).symm.toLinearMap.comp (A j).mulVecLin.range.mkQ
   have hp (j : J) : Function.Surjective (p j) :=
     (E j).symm.surjective.comp (Submodule.mkQ_surjective _)
   have htrans {i j : J} (h : i ⟶ j) (a : Fin n) (b : Fin m) :
@@ -186,8 +186,8 @@ theorem exists_finitePresentation_baseChange_diagram
     exact (ConcreteCategory.congr_hom
       (B.map_comp (homOfLE i.property) (F.map h)) (A₀ a b)).symm
   let t {i j : J} (h : i ⟶ j) : Q i →ₛₗ[(B.map (F.map h)).hom] Q j :=
-    presentationLift (B.map (F.map h)).hom (A i) (A j).toLin'.range.mkQ
-      (A j).toLin' (quotient_exact (A j)) (by
+    presentationLift (B.map (F.map h)).hom (A i) (A j).mulVecLin.range.mkQ
+      (A j).mulVecLin (quotient_exact (A j)) (by
         intro a b
         exact (htrans h a b).trans
           (congrArg (fun C ↦ C a b) (Matrix.toMatrix'_mulVecLin (A j))).symm)
@@ -195,7 +195,7 @@ theorem exists_finitePresentation_baseChange_diagram
     (E j).symm.toAddMonoidHom.comp ((t h).toAddMonoidHom.comp (E i).toAddMonoidHom)
   have hd {i j : J} (h : i ⟶ j) (x : Fin n → B.obj i.val) :
       d h (p i x) = p j (coordinates (B.map (F.map h)).hom n x) := by
-    change (E j).symm (t h (E i ((E i).symm ((A i).toLin'.range.mkQ x)))) = _
+    change (E j).symm (t h (E i ((E i).symm ((A i).mulVecLin.range.mkQ x)))) = _
     rw [LinearEquiv.apply_symm_apply]
     rfl
   have hds {i j : J} (h : i ⟶ j) (r : B.obj i.val) (x : Shrink.{v} (Q i)) :
@@ -237,7 +237,7 @@ theorem exists_finitePresentation_baseChange_diagram
     (q j).toAddMonoidHom.comp (E j).toAddMonoidHom
   have hleg (j : J) (x : Fin n → B.obj j.val) :
       leg j (p j x) = f (coordinates (κh j) n x) := by
-    change q j (E j ((E j).symm ((A j).toLin'.range.mkQ x))) = _
+    change q j (E j ((E j).symm ((A j).mulVecLin.range.mkQ x))) = _
     rw [LinearEquiv.apply_symm_apply]
     rfl
   let ν : D ⟶ (Functor.const J).obj (AddCommGrpCat.of M) :=
@@ -276,11 +276,11 @@ theorem exists_finitePresentation_baseChange_diagram
           change (E j).symm (t (homOfLE h) (r • x)) = _
           rw [(t (homOfLE h)).map_smulₛₗ, (E j).symm.map_smul]
           rfl }
-    have hb := presentation_baseChange (A i) (p j) (A j).toLin' (hp j)
+    have hb := presentation_baseChange (A i) (p j) (A j).mulVecLin (hp j)
       (by
         intro x
         change p j x = 0 ↔ _
-        rw [show p j x = (E j).symm ((A j).toLin'.range.mkQ x) from rfl,
+        rw [show p j x = (E j).symm ((A j).mulVecLin.range.mkQ x) from rfl,
           LinearEquiv.map_eq_zero_iff]
         exact quotient_exact (A j) x)
       (by

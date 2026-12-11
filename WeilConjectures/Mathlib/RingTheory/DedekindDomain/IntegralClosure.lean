@@ -199,7 +199,7 @@ theorem integralClosure.finite_of_isSeparable {P P' K K' L Ω : Type*} [CommRing
       map_add' x y := by ext; simp
       map_smul' a x := by ext; exact map_smul (τ.restrictScalars P) a x.val }
   refine Module.Finite.of_injective φ fun x y h ↦ ?_
-  exact Subtype.ext (τ.injective congr($h.val.val))
+  exact Subtype.ext (τ.injective congr(($h).val.val))
 
 /-- Variant of `integralClosure.finite_of_isSeparable`: it suffices that the `p ^ e`-th powers of
 a spanning family of `L` are separable over `K` and that the coefficients of their minimal
@@ -342,7 +342,7 @@ theorem Algebra.FiniteType.finite_integralClosure (k : Type*) {A : Type*} [Field
       { toFun x := ⟨x.val, isIntegral_trans _ x.property⟩
         map_add' _ _ := rfl
         map_smul' _ _ := rfl }
-    exact Module.Finite.of_injective φ fun x y h ↦ Subtype.ext congr($h.val)
+    exact Module.Finite.of_injective φ fun x y h ↦ Subtype.ext congr(($h).val)
   exact Module.Finite.of_restrictScalars_finite (MvPolynomial (Fin s) k) A _
 
 open scoped nonZeroDivisors in
@@ -369,7 +369,7 @@ theorem Algebra.FiniteType.finite_integralClosure_of_forall_eq_div (k : Type*) {
     { toFun x := ⟨x.val, x.property.tower_top⟩
       map_add' _ _ := rfl
       map_smul' _ _ := rfl }
-  exact Module.Finite.of_injective φ fun x y h ↦ Subtype.ext congr($h.val)
+  exact Module.Finite.of_injective φ fun x y h ↦ Subtype.ext congr(($h).val)
 
 open scoped nonZeroDivisors
 

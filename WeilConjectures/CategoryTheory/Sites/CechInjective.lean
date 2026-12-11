@@ -123,8 +123,12 @@ noncomputable def cechFreeHomEquiv (n : ℕ) : (cechFree U n ⟶ P) ≃+ (cechOv
       naturality T T' g := by
         apply AddCommGrpCat.hom_ext
         refine FreeAddCommGroup.lift_ext _ _ fun s ↦ ?_
-        change FreeAddCommGroup.lift _ (FreeAddCommGroup.map _ (FreeAddCommGroup.of s)) =
-          P.map g (FreeAddCommGroup.lift _ (FreeAddCommGroup.of s))
+        change FreeAddCommGroup.lift
+            (fun s : (cechNerveSigma U n).obj T' ↦ P.map s.2.op (cechCochainπ U P n s.1 c))
+            (FreeAddCommGroup.map _ (FreeAddCommGroup.of s)) =
+          P.map g (FreeAddCommGroup.lift
+            (fun s : (cechNerveSigma U n).obj T ↦ P.map s.2.op (cechCochainπ U P n s.1 c))
+            (FreeAddCommGroup.of s))
         rw [FreeAddCommGroup.map_of_apply, FreeAddCommGroup.lift_apply_of,
           FreeAddCommGroup.lift_apply_of]
         change P.map (g.unop ≫ s.2).op _ = _

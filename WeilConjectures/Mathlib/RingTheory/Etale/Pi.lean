@@ -6,6 +6,9 @@ Authors: Christian Merten
 module
 
 public import Mathlib.RingTheory.Etale.Pi
+public import Mathlib.RingTheory.Finiteness.FinitePresentationLocal
+public import Mathlib.RingTheory.Smooth.Pi
+public import Mathlib.RingTheory.Unramified.Pi
 public import Mathlib.Algebra.Ring.Fin
 public import Mathlib.RingTheory.RingHom.FinitePresentation
 public import WeilConjectures.Mathlib.Algebra.Algebra.Pi
