@@ -215,6 +215,56 @@ private theorem diagonal_corner_eq {A : Type u} [CommRing A] [IsDomain A]
   rw [Matrix.rank_of_det_ne_zero hdet, Fintype.card_fin] at hh
   omega
 
+private theorem isOpen_setOf_isUnit (A : Type u) [CommRing A] [TopologicalSpace A]
+    [IsOpenUnits A] : IsOpen {a : A | IsUnit a} := by
+  convert (IsOpenUnits.isOpenEmbedding_unitsVal (M := A)).isOpen_range using 1
+  ext a
+  constructor
+  · rintro ⟨a, rfl⟩
+    exact ⟨a, rfl⟩
+  · rintro ⟨a, rfl⟩
+    exact a.isUnit
+
+/-- Adding the quotients `Q` of the first `r` columns of `F - D` by the diagonal entries to the
+identity gives a matrix carrying `D` to `F` on those columns. -/
+private theorem one_add_mul_diagonal_apply {A : Type u} [CommRing A] {m n r : ℕ}
+    (hrn : r ≤ n) (hrm : r ≤ m) (π : A) (e : Fin r → ℕ) (D : Matrix (Fin n) (Fin m) A)
+    (hD : ∀ (i : Fin n) (j : Fin m),
+      D i j = if h : i.val = j.val ∧ i.val < r then π ^ e ⟨i.val, h.2⟩ else 0)
+    (F : Matrix (Fin n) (Fin m) A) (Q : Fin n → Fin r → A)
+    (hQ : ∀ i k, F i (Fin.castLE hrm k) - D i (Fin.castLE hrm k) = π ^ e k * Q i k)
+    (i : Fin n) (j : Fin m) (hj : j.val < r) :
+    let B : Matrix (Fin n) (Fin n) A := fun i j ↦
+      if hj : j.val < r then Q i ⟨j.val, hj⟩ else 0
+    ((1 + B : Matrix (Fin n) (Fin n) A) * D : Matrix (Fin n) (Fin m) A) i j = F i j := by
+  intro B
+  rw [Matrix.mul_apply, Finset.sum_eq_single (Fin.castLE hrn ⟨j.val, hj⟩)]
+  · rw [hD, dite_eq_left ⟨rfl, hj⟩]
+    change (1 + B) i (Fin.castLE hrn ⟨j.val, hj⟩) * π ^ e ⟨j.val, hj⟩ = _
+    rw [Matrix.add_apply, add_mul, Matrix.one_apply]
+    dsimp only [B, Fin.val_castLE]
+    rw [dite_eq_left hj]
+    have hh : F i j - D i j =
+        π ^ e ⟨j.val, hj⟩ * Q i ⟨j.val, hj⟩ := hQ i ⟨j.val, hj⟩
+    rw [hD] at hh
+    by_cases hij : i.val = j.val
+    · have hi : i = Fin.castLE hrn ⟨j.val, hj⟩ := Fin.ext hij
+      subst i
+      dsimp only [Fin.val_castLE] at hh ⊢
+      rw [dite_eq_left ⟨rfl, hj⟩] at hh
+      rw [ite_eq_left rfl, one_mul]
+      linear_combination -hh
+    · have hi : i ≠ Fin.castLE hrn ⟨j.val, hj⟩ := fun h ↦ hij (congrArg Fin.val h)
+      rw [ite_eq_right hi, zero_mul, zero_add]
+      rw [dite_eq_right (by intro h; exact hij h.1), sub_zero] at hh
+      rw [mul_comm]
+      exact hh.symm
+  · intro b _ hb
+    rw [hD, dite_eq_right, mul_zero]
+    intro h
+    exact hb (Fin.ext h.1)
+  · simp
+
 private theorem diagonal_rank_locus_generic
     {A : Type u} [CommRing A] [IsDomain A] [TopologicalSpace A]
     [IsTopologicalRing A] [IsOpenUnits A]
@@ -299,16 +349,7 @@ private theorem diagonal_rank_locus_generic
       exact (mul_eq_zero.mp hh.symm).resolve_left (pow_ne_zero _ hπ0)
     · rfl
   let S : Set V := {t | IsUnit (M t).det}
-  have hS : IsOpen S := by
-    have hu : IsOpen {a : A | IsUnit a} := by
-      convert (IsOpenUnits.isOpenEmbedding_unitsVal (M := A)).isOpen_range using 1
-      ext a
-      constructor
-      · rintro ⟨a, rfl⟩
-        exact ⟨a, rfl⟩
-      · rintro ⟨a, rfl⟩
-        exact a.isUnit
-    exact hu.preimage hMc.matrix_det
+  have hS : IsOpen S := (isOpen_setOf_isUnit A).preimage hMc.matrix_det
   let U₀ : TopologicalSpace.Opens V := ⟨S, hS⟩
   have htU₀ : (⟨t₀, htV⟩ : V) ∈ U₀ := by
     change IsUnit (M ⟨t₀, htV⟩).det
@@ -326,33 +367,8 @@ private theorem diagonal_rank_locus_generic
     simpa only [hPi] using continuous_matrix_unit_inverse
       (fun t : U₀ ↦ M t.val) (hMc.comp continuous_subtypeVal) (fun t ↦ t.property)
   have hMD (t : V) (i : Fin n) (j : Fin m) (hj : j.val < r) :
-      (M t * D) i j = F t.val i j := by
-    rw [Matrix.mul_apply, Finset.sum_eq_single (Fin.castLE hrn ⟨j.val, hj⟩)]
-    · rw [hD, dite_eq_left ⟨rfl, hj⟩]
-      change (1 + B t) i (Fin.castLE hrn ⟨j.val, hj⟩) * π ^ e ⟨j.val, hj⟩ = _
-      rw [Matrix.add_apply, add_mul, Matrix.one_apply]
-      dsimp only [B, Fin.val_castLE]
-      rw [dite_eq_left hj]
-      have hh : F t.val i j - D i j =
-          π ^ e ⟨j.val, hj⟩ * Q t i ⟨j.val, hj⟩ := hQ t i ⟨j.val, hj⟩
-      rw [hD] at hh
-      by_cases hij : i.val = j.val
-      · have hi : i = Fin.castLE hrn ⟨j.val, hj⟩ := Fin.ext hij
-        subst i
-        dsimp only [Fin.val_castLE] at hh ⊢
-        rw [dite_eq_left ⟨rfl, hj⟩] at hh
-        rw [ite_eq_left rfl, one_mul]
-        linear_combination -hh
-      · have hi : i ≠ Fin.castLE hrn ⟨j.val, hj⟩ := fun h ↦ hij (congrArg Fin.val h)
-        rw [ite_eq_right hi, zero_mul, zero_add]
-        rw [dite_eq_right (by intro h; exact hij h.1), sub_zero] at hh
-        rw [mul_comm]
-        exact hh.symm
-    · intro b _ hb
-      rw [hD, dite_eq_right, mul_zero]
-      intro h
-      exact hb (Fin.ext h.1)
-    · simp
+      (M t * D) i j = F t.val i j :=
+    one_add_mul_diagonal_apply hrn hrm π e D hD (F t.val) (Q t) (hQ t) i j hj
   let G : U₀ → Matrix (Fin n) (Fin m) A := fun t ↦
     ((P t)⁻¹).val * F t.val.val
   have hGc : Continuous G := hPic.matrix_mul
