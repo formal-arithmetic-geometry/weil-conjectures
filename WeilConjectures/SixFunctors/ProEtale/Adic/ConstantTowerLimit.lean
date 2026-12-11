@@ -50,7 +50,7 @@ lemma continuous_towerLimitRingπ (n : ℕ) : Continuous (towerLimitRingπ τ n)
 omit [∀ n, TopologicalSpace (Qs n)] in
 lemma towerLimitRingπ_comp (n : ℕ) :
     (τ n).comp (towerLimitRingπ τ (n + 1)) = towerLimitRingπ τ n :=
-  RingHom.ext fun x ↦ x.2 n
+  RingHom.ext fun x ↦ x.property n
 
 variable [∀ n, IsTopologicalRing (Qs n)] [∀ n, DiscreteTopology (Qs n)]
 
