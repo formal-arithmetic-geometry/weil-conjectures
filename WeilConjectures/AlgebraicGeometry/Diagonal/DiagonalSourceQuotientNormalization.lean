@@ -232,7 +232,8 @@ theorem diagonal_source_quotient_normalization (ℓ : ℕ) [Fact ℓ.Prime]
         exact e.inv_hom_id_assoc q)
   let s := CokernelCofork.mapIsoOfIsColimit (D.quotient n S) hc (Iso.refl _)
   have hs : (D.π n).app S ≫ s.hom = e.hom ≫ q := by
-    exact (CokernelCofork.π_mapOfIsColimit (D.quotient n S) _ (𝟙 _)).trans
+    exact (CokernelCofork.π_mapOfIsColimit (CokernelCofork.ofπ (e.hom ≫ q) w)
+      (D.quotient n S) (𝟙 _)).trans
       (Category.id_comp _)
   refine ⟨s, ?_⟩
   let U := diagonalForget ℓ (diagonalSurface Y)
