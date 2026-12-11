@@ -49,6 +49,112 @@ open scoped TensorProduct
 
 namespace Module
 
+private theorem directedSystem_commRingCat {Λ : Type*} [Preorder Λ] (A : Λ ⥤ CommRingCat.{u}) :
+    DirectedSystem (fun i ↦ A.obj i) (fun _ _ h ↦ (A.map (homOfLE h)).hom) := by
+  constructor
+  · intro i x
+    change (A.map (𝟙 i)).hom x = x
+    simp
+  · intro k j i hij hjk x
+    change (A.map (homOfLE hij) ≫ A.map (homOfLE hjk)).hom x = _
+    rw [← A.map_comp]
+    rfl
+
+private theorem directedSystem_addCommGrpCat {Λ : Type*} [Preorder Λ]
+    (D : Λ ⥤ AddCommGrpCat.{u}) :
+    DirectedSystem (fun i ↦ D.obj i) (fun _ _ h ↦ (D.map (homOfLE h)).hom) := by
+  constructor
+  · intro i x
+    change (D.map (𝟙 i)).hom x = x
+    simp
+  · intro k j i hij hjk x
+    change (D.map (homOfLE hij) ≫ D.map (homOfLE hjk)).hom x = _
+    rw [← D.map_comp]
+    rfl
+
+private theorem isLocalHom_ulift_down_comp {A₀ : Type*} {R : Type u} [CommRing A₀] [CommRing R]
+    (f : A₀ →+* ULift.{w} R) (hf : IsLocalHom f) :
+    IsLocalHom ((ULift.ringEquiv : ULift.{w} R ≃+* R).toRingHom.comp f) := by
+  have : IsLocalHom (ULift.ringEquiv : ULift.{w} R ≃+* R).toRingHom :=
+    ⟨fun a ha ↦ ha.map (ULift.ringEquiv : ULift.{w} R ≃+* R).symm.toRingHom⟩
+  exact RingHom.isLocalHom_comp _ _
+
+private theorem ulift_colimit_exists_rep {Λ : Type (max u w)} [Preorder Λ]
+    [IsDirected Λ (· ≤ ·)] [Nonempty Λ] {R : Type u} [CommRing R]
+    (A : Λ ⥤ CommRingCat.{max u w})
+    (π : A ⟶ (Functor.const Λ).obj (CommRingCat.of (ULift.{w} R)))
+    (hc : IsColimit (Cocone.mk (CommRingCat.of (ULift.{w} R)) π)) (r : R) :
+    ∃ i, ∃ x : A.obj i, ((π.app i).hom x).down = r := by
+  obtain ⟨i, x, hx⟩ := Concrete.isColimit_exists_rep A hc (ULift.up r)
+  exact ⟨i, x, congrArg ULift.down hx⟩
+
+private theorem ulift_colimit_exists_eq {Λ : Type (max u w)} [Preorder Λ]
+    [IsDirected Λ (· ≤ ·)] [Nonempty Λ] {R : Type u} [CommRing R]
+    (A : Λ ⥤ CommRingCat.{max u w})
+    (π : A ⟶ (Functor.const Λ).obj (CommRingCat.of (ULift.{w} R)))
+    (hc : IsColimit (Cocone.mk (CommRingCat.of (ULift.{w} R)) π)) (i : Λ) (x y : A.obj i)
+    (hxy : ((π.app i).hom x).down = ((π.app i).hom y).down) :
+    ∃ j, ∃ h : i ≤ j, (A.map (homOfLE h)).hom x = (A.map (homOfLE h)).hom y := by
+  have hxy' : (π.app i) x = (π.app i) y := ULift.ext hxy
+  obtain ⟨j, f, g, hfg⟩ := Concrete.isColimit_exists_of_rep_eq A hc x y hxy'
+  exact ⟨j, leOfHom f, hfg⟩
+
+private theorem ulift_addColimit_exists_rep_and_eq {Λ : Type u} [Preorder Λ]
+    [IsDirected Λ (· ≤ ·)] [Nonempty Λ] {M : Type t} [AddCommGroup M]
+    (D : Λ ⥤ AddCommGrpCat.{t}) (ν : D ⟶ (Functor.const Λ).obj (AddCommGrpCat.of M))
+    (hc : IsColimit (Cocone.mk (AddCommGrpCat.of M) ν)) :
+    (∀ m : M, ∃ i, ∃ x : D.obj i, (ν.app i).hom x = m) ∧
+      ∀ i (x y : D.obj i), (ν.app i).hom x = (ν.app i).hom y →
+        ∃ j, ∃ h : i ≤ j, (D.map (homOfLE h)).hom x = (D.map (homOfLE h)).hom y := by
+  let liftD := AddCommGrpCat.uliftFunctor.{u, t}
+  have colLiftD := isColimitOfPreserves liftD hc
+  have : PreservesFilteredColimitsOfSize.{u, u} (forget AddCommGrpCat.{max u t}) :=
+    preservesFilteredColimitsOfSize_of_univLE.{max u t, max u t} _
+  refine ⟨fun m ↦ ?_, fun i x y hxy ↦ ?_⟩
+  · obtain ⟨i, x, hx⟩ := Concrete.isColimit_exists_rep (D ⋙ liftD) colLiftD (ULift.up m)
+    exact ⟨i, x.down, congrArg ULift.down hx⟩
+  · have hxy' : (liftD.map (ν.app i)) (ULift.up x) =
+        (liftD.map (ν.app i)) (ULift.up y) := ULift.ext hxy
+    obtain ⟨j, f, g, hfg⟩ := Concrete.isColimit_exists_of_rep_eq
+      (D ⋙ liftD) colLiftD (ULift.up x) (ULift.up y) hxy'
+    exact ⟨j, leOfHom f, congrArg ULift.down hfg⟩
+
+private theorem baseLocalization_of_ulift {A₀ B₀ : Type*} {R : Type u} {S : Type v}
+    [CommRing A₀] [CommRing B₀] [Algebra A₀ B₀] [CommRing R] [CommRing S] [Algebra R S]
+    (π₀ : A₀ →+* ULift.{w} R) (κ₀ : B₀ →+* ULift.{w} S)
+    (hlim : letI := π₀.toAlgebra
+      ∃ φ : B₀ ⊗[A₀] ULift.{w} R →+* ULift.{w} S,
+        (∀ (x : B₀) (y : ULift.{w} R), φ (x ⊗ₜ[A₀] y) = κ₀ x * (algebraMap R S).ulift y) ∧
+        (letI := φ.toAlgebra
+         ∃ U : Submonoid (B₀ ⊗[A₀] ULift.{w} R), IsLocalization U (ULift.{w} S))) :
+    letI : Algebra A₀ R := (ULift.ringEquiv.toRingHom.comp π₀).toAlgebra
+    ∃ U : Submonoid (R ⊗[A₀] B₀), Nonempty (LocalizedModule U (R ⊗[A₀] B₀) ≃ₗ[R] S) := by
+  let : Algebra A₀ R := (ULift.ringEquiv.toRingHom.comp π₀).toAlgebra
+  obtain ⟨φ, hφ, U, hU⟩ := hlim
+  let e : B₀ ⊗[A₀] ULift.{w} R ≃+* R ⊗[A₀] B₀ :=
+    ((Algebra.TensorProduct.congr (AlgEquiv.refl : B₀ ≃ₐ[A₀] B₀)
+      (ULift.algEquiv : ULift.{w} R ≃ₐ[A₀] R)).trans
+      (Algebra.TensorProduct.comm A₀ B₀ R)).toRingEquiv
+  let ψ : R ⊗[A₀] B₀ →+* S := ULift.ringEquiv.toRingHom.comp (φ.comp e.symm.toRingHom)
+  let : Algebra (R ⊗[A₀] B₀) S := ψ.toAlgebra
+  have hloc : IsLocalization (U.map e) S := by
+    let : Algebra (B₀ ⊗[A₀] ULift.{w} R) (ULift.{w} S) := φ.toAlgebra
+    have : IsLocalization U (ULift.{w} S) := hU
+    let : Algebra (R ⊗[A₀] B₀) (ULift.{w} S) := (φ.comp e.symm.toRingHom).toAlgebra
+    have hloc' := IsLocalization.isLocalization_of_base_ringEquiv U (ULift.{w} S) e
+    exact (IsLocalization.isLocalization_iff_of_ringEquiv
+      (U.map e) (ULift.ringEquiv : ULift.{w} S ≃+* S)).mp hloc'
+  have : IsScalarTower R (R ⊗[A₀] B₀) S := by
+    apply IsScalarTower.of_algebraMap_eq
+    intro r
+    change algebraMap R S r = ψ (r ⊗ₜ[A₀] 1)
+    dsimp [ψ, e]
+    rw [hφ, map_one, one_mul]
+    simp only [RingHom.ulift_apply]
+    rfl
+  exact ⟨U.map e, ⟨(IsLocalizedModule.iso (U.map e)
+    (Algebra.linearMap (R ⊗[A₀] B₀) S)).restrictScalars R⟩⟩
+
 /-- Convert an already specified categorical limit system into a Noetherian local model tower.
 There is no finite-presentation hypothesis and no assertion constructing a categorical system. -/
 theorem noetherian_localModelTower_of_categoricalLimit
@@ -157,16 +263,6 @@ theorem noetherian_localModelTower_of_categoricalLimit
     locA, locB, locC, locρ, locσ, locAm, locBm, locCm, locπ, locκ, locκ',
     sqρ, sqσ, smulD, smulν, colA, colB, colC, colD, eftA, eftρ, eftσ,
     finD, presD, transB, transC, transD, limB, limC, limD⟩ := h
-  let := po
-  have := ne
-  have := di
-  let := modN
-  have := locA
-  have := locB
-  have := locC
-  have := locρ
-  have := locσ
-  have := finD
   let : ∀ i, Algebra (A.obj i) (B.obj i) := fun i ↦ (ρ.app i).hom.toAlgebra
   let : ∀ i, Algebra (B.obj i) (C.obj i) := fun i ↦ (σ.app i).hom.toAlgebra
   let : ∀ i, Algebra (A.obj i) (C.obj i) := fun i ↦
@@ -197,11 +293,6 @@ theorem noetherian_localModelTower_of_categoricalLimit
   have : ∀ i, IsNoetherianRing (C.obj i) := fun i ↦ by
     have : Algebra.EssFiniteType (B.obj i) (C.obj i) := eftσ i
     exact Algebra.EssFiniteType.isNoetherianRing (B.obj i) (C.obj i)
-  let liftD := AddCommGrpCat.uliftFunctor.{max u v w, t}
-  have colLiftD := isColimitOfPreserves liftD colD.some
-  have : PreservesFilteredColimitsOfSize.{max u v w, max u v w}
-      (forget AddCommGrpCat.{max u v w t}) :=
-    preservesFilteredColimitsOfSize_of_univLE.{max u v w t, max u v w t} _
   refine ⟨{
     ι := Λ
     R₀ := fun i ↦ A.obj i
@@ -218,134 +309,35 @@ theorem noetherian_localModelTower_of_categoricalLimit
     nmap_smul := smulD
     nlimit := fun i ↦ (ν.app i).hom
     finite := finD
-    rSystem := by
-      constructor
-      · intro i x
-        change (A.map (𝟙 i)).hom x = x
-        simp
-      · intro k j i hij hjk x
-        change (A.map (homOfLE hij) ≫ A.map (homOfLE hjk)).hom x = _
-        rw [← A.map_comp]
-        rfl
-    sSystem := by
-      constructor
-      · intro i x
-        change (B.map (𝟙 i)).hom x = x
-        simp
-      · intro k j i hij hjk x
-        change (B.map (homOfLE hij) ≫ B.map (homOfLE hjk)).hom x = _
-        rw [← B.map_comp]
-        rfl
-    tSystem := by
-      constructor
-      · intro i x
-        change (C.map (𝟙 i)).hom x = x
-        simp
-      · intro k j i hij hjk x
-        change (C.map (homOfLE hij) ≫ C.map (homOfLE hjk)).hom x = _
-        rw [← C.map_comp]
-        rfl
-    nSystem := by
-      constructor
-      · intro i x
-        change (D.map (𝟙 i)).hom x = x
-        simp
-      · intro k j i hij hjk x
-        change (D.map (homOfLE hij) ≫ D.map (homOfLE hjk)).hom x = _
-        rw [← D.map_comp]
-        rfl
-    rs_comm := by
-      intro i j hij
-      exact congrArg CommRingCat.Hom.hom (ρ.naturality (homOfLE hij)).symm
-    st_comm := by
-      intro i j hij
-      exact congrArg CommRingCat.Hom.hom (σ.naturality (homOfLE hij)).symm
-    rlimit_local := by
-      intro i
-      have := locπ i
-      have : IsLocalHom (ULift.ringEquiv : ULift.{max u v w} R ≃+* R).toRingHom :=
-        ⟨fun a ha ↦ ha.map (ULift.ringEquiv : ULift.{max u v w} R ≃+* R).symm.toRingHom⟩
-      exact RingHom.isLocalHom_comp _ _
-    slimit_local := by
-      intro i
-      have := locκ i
-      have : IsLocalHom (ULift.ringEquiv : ULift.{max u v w} S ≃+* S).toRingHom :=
-        ⟨fun a ha ↦ ha.map (ULift.ringEquiv : ULift.{max u v w} S ≃+* S).symm.toRingHom⟩
-      exact RingHom.isLocalHom_comp _ _
-    tlimit_local := by
-      intro i
-      have := locκ' i
-      have : IsLocalHom (ULift.ringEquiv : ULift.{max u v w} S' ≃+* S').toRingHom :=
-        ⟨fun a ha ↦ ha.map (ULift.ringEquiv : ULift.{max u v w} S' ≃+* S').symm.toRingHom⟩
-      exact RingHom.isLocalHom_comp _ _
-    rlimit_comm := by
-      intro i j hij
-      ext x
-      exact congrArg ULift.down
-        (ConcreteCategory.congr_hom (π.naturality (homOfLE hij)) x)
-    slimit_comm := by
-      intro i j hij
-      ext x
-      exact congrArg ULift.down
-        (ConcreteCategory.congr_hom (κ.naturality (homOfLE hij)) x)
-    tlimit_comm := by
-      intro i j hij
-      ext x
-      exact congrArg ULift.down
-        (ConcreteCategory.congr_hom (κ'.naturality (homOfLE hij)) x)
-    rs_limit_comm := by
-      intro i
-      ext x
-      exact congrArg ULift.down (ConcreteCategory.congr_hom (sqρ i) x)
-    st_limit_comm := by
-      intro i
-      ext x
-      exact congrArg ULift.down (ConcreteCategory.congr_hom (sqσ i) x)
-    nlimit_comm := by
-      intro i j hij
-      exact congrArg AddCommGrpCat.Hom.hom (ν.naturality (homOfLE hij))
+    rSystem := directedSystem_commRingCat A
+    sSystem := directedSystem_commRingCat B
+    tSystem := directedSystem_commRingCat C
+    nSystem := directedSystem_addCommGrpCat D
+    rs_comm := fun i j hij ↦ congrArg CommRingCat.Hom.hom (ρ.naturality (homOfLE hij)).symm
+    st_comm := fun i j hij ↦ congrArg CommRingCat.Hom.hom (σ.naturality (homOfLE hij)).symm
+    rlimit_local := fun i ↦ isLocalHom_ulift_down_comp _ (locπ i)
+    slimit_local := fun i ↦ isLocalHom_ulift_down_comp _ (locκ i)
+    tlimit_local := fun i ↦ isLocalHom_ulift_down_comp _ (locκ' i)
+    rlimit_comm := fun i j hij ↦ RingHom.ext fun x ↦
+      congrArg ULift.down (ConcreteCategory.congr_hom (π.naturality (homOfLE hij)) x)
+    slimit_comm := fun i j hij ↦ RingHom.ext fun x ↦
+      congrArg ULift.down (ConcreteCategory.congr_hom (κ.naturality (homOfLE hij)) x)
+    tlimit_comm := fun i j hij ↦ RingHom.ext fun x ↦
+      congrArg ULift.down (ConcreteCategory.congr_hom (κ'.naturality (homOfLE hij)) x)
+    rs_limit_comm := fun i ↦ RingHom.ext fun x ↦
+      congrArg ULift.down (ConcreteCategory.congr_hom (sqρ i) x)
+    st_limit_comm := fun i ↦ RingHom.ext fun x ↦
+      congrArg ULift.down (ConcreteCategory.congr_hom (sqσ i) x)
+    nlimit_comm := fun i j hij ↦ congrArg AddCommGrpCat.Hom.hom (ν.naturality (homOfLE hij))
     nlimit_smul := smulν
-    rlimit_surj := by
-      intro r
-      obtain ⟨i, x, hx⟩ := Concrete.isColimit_exists_rep A colA.some (ULift.up r)
-      exact ⟨i, x, congrArg ULift.down hx⟩
-    slimit_surj := by
-      intro r
-      obtain ⟨i, x, hx⟩ := Concrete.isColimit_exists_rep B colB.some (ULift.up r)
-      exact ⟨i, x, congrArg ULift.down hx⟩
-    tlimit_surj := by
-      intro r
-      obtain ⟨i, x, hx⟩ := Concrete.isColimit_exists_rep C colC.some (ULift.up r)
-      exact ⟨i, x, congrArg ULift.down hx⟩
-    nlimit_surj := by
-      intro m
-      obtain ⟨i, x, hx⟩ := Concrete.isColimit_exists_rep (D ⋙ liftD) colLiftD (ULift.up m)
-      exact ⟨i, x.down, congrArg ULift.down hx⟩
-    rlimit_eq := by
-      intro i x y hxy
-      have hxy' : (π.app i) x = (π.app i) y := ULift.ext hxy
-      obtain ⟨j, f, g, hfg⟩ :=
-        Concrete.isColimit_exists_of_rep_eq A colA.some x y hxy'
-      exact ⟨j, leOfHom f, hfg⟩
-    slimit_eq := by
-      intro i x y hxy
-      have hxy' : (κ.app i) x = (κ.app i) y := ULift.ext hxy
-      obtain ⟨j, f, g, hfg⟩ :=
-        Concrete.isColimit_exists_of_rep_eq B colB.some x y hxy'
-      exact ⟨j, leOfHom f, hfg⟩
-    tlimit_eq := by
-      intro i x y hxy
-      have hxy' : (κ'.app i) x = (κ'.app i) y := ULift.ext hxy
-      obtain ⟨j, f, g, hfg⟩ :=
-        Concrete.isColimit_exists_of_rep_eq C colC.some x y hxy'
-      exact ⟨j, leOfHom f, hfg⟩
-    nlimit_eq := by
-      intro i x y hxy
-      have hxy' : (liftD.map (ν.app i)) (ULift.up x) =
-          (liftD.map (ν.app i)) (ULift.up y) := ULift.ext hxy
-      obtain ⟨j, f, g, hfg⟩ := Concrete.isColimit_exists_of_rep_eq
-        (D ⋙ liftD) colLiftD (ULift.up x) (ULift.up y) hxy'
-      exact ⟨j, leOfHom f, congrArg ULift.down hfg⟩
+    rlimit_surj := ulift_colimit_exists_rep A π colA.some
+    slimit_surj := ulift_colimit_exists_rep B κ colB.some
+    tlimit_surj := ulift_colimit_exists_rep C κ' colC.some
+    nlimit_surj := (ulift_addColimit_exists_rep_and_eq D ν colD.some).1
+    rlimit_eq := ulift_colimit_exists_eq A π colA.some
+    slimit_eq := ulift_colimit_exists_eq B κ colB.some
+    tlimit_eq := ulift_colimit_exists_eq C κ' colC.some
+    nlimit_eq := (ulift_addColimit_exists_rep_and_eq D ν colD.some).2
     baseTransition := by
       intro i j hij
       exact tensorLocalization_tower_transition (A.obj i) (B.obj i) (C.obj i)
@@ -357,36 +349,7 @@ theorem noetherian_localModelTower_of_categoricalLimit
       obtain ⟨f, hf, U, hU⟩ := transC i j hij
       exact ⟨f, U, hf, hU⟩
     moduleTransition := transD
-    baseLocalization := by
-      intro i
-      obtain ⟨φ, hφ, U, hU⟩ := limB i
-      let e : B.obj i ⊗[A.obj i] ULift.{max u v w} R ≃+* R ⊗[A.obj i] B.obj i :=
-        ((Algebra.TensorProduct.congr (AlgEquiv.refl : B.obj i ≃ₐ[A.obj i] B.obj i)
-          (ULift.algEquiv : ULift.{max u v w} R ≃ₐ[A.obj i] R)).trans
-          (Algebra.TensorProduct.comm (A.obj i) (B.obj i) R)).toRingEquiv
-      let ψ : R ⊗[A.obj i] B.obj i →+* S :=
-        ULift.ringEquiv.toRingHom.comp (φ.comp e.symm.toRingHom)
-      let : Algebra (R ⊗[A.obj i] B.obj i) S := ψ.toAlgebra
-      have hloc : IsLocalization (U.map e) S := by
-        let : Algebra (B.obj i ⊗[A.obj i] ULift.{max u v w} R)
-            (ULift.{max u v w} S) := φ.toAlgebra
-        have : IsLocalization U (ULift.{max u v w} S) := hU
-        let : Algebra (R ⊗[A.obj i] B.obj i) (ULift.{max u v w} S) :=
-          (φ.comp e.symm.toRingHom).toAlgebra
-        have hloc' := IsLocalization.isLocalization_of_base_ringEquiv
-          U (ULift.{max u v w} S) e
-        exact (IsLocalization.isLocalization_iff_of_ringEquiv
-          (U.map e) (ULift.ringEquiv : ULift.{max u v w} S ≃+* S)).mp hloc'
-      have : IsScalarTower R (R ⊗[A.obj i] B.obj i) S := by
-        apply IsScalarTower.of_algebraMap_eq
-        intro r
-        change algebraMap R S r = ψ (r ⊗ₜ[A.obj i] 1)
-        dsimp [ψ, e]
-        rw [hφ, map_one, one_mul]
-        simp only [RingHom.ulift_apply]
-        rfl
-      exact ⟨U.map e, ⟨(IsLocalizedModule.iso (U.map e)
-        (Algebra.linearMap (R ⊗[A.obj i] B.obj i) S)).restrictScalars R⟩⟩
+    baseLocalization := fun i ↦ baseLocalization_of_ulift (π.app i).hom (κ.app i).hom (limB i)
     moduleLocalization := by
       intro i
       obtain ⟨φ, hφ, hloc⟩ := limC i
