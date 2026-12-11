@@ -107,6 +107,106 @@ namespace Scheme.Hom.Nbhd
 variable {X Y : Scheme.{u}} (f : X ⟶ Y) [IsIntegralHom f] {Ω : Type u} [Field Ω] [IsAlgClosed Ω]
   {y : Spec (.of Ω) ⟶ Y}
 
+omit [IsIntegralHom f] in
+/-- Every geometric point of `Spec R` lifts along an integral subring `R` of `Γ(U₀ ×_Y X)`. -/
+private theorem exists_geometricFiber_lift (c₀ : Nbhd y) [IsAffine (pullback c₀.obj.hom f)]
+    {R : Type u} [CommRing R] [Algebra R Γ(pullback c₀.obj.hom f, ⊤)]
+    [Algebra.IsIntegral R Γ(pullback c₀.obj.hom f, ⊤)]
+    (hinj : Function.Injective (algebraMap R Γ(pullback c₀.obj.hom f, ⊤)))
+    (gU : Spec (.of R) ⟶ c₀.obj.left)
+    (hρ : ((pullback c₀.obj.hom f).toSpecΓ ≫
+      Spec.map (CommRingCat.ofHom (algebraMap R Γ(pullback c₀.obj.hom f, ⊤)))) ≫ gU =
+        pullback.fst c₀.obj.hom f)
+    (t'' : GeometricFiber gU c₀.val.left) :
+    ∃ t : GeometricFiber f y, basePt f c₀ t ≫ (pullback c₀.obj.hom f).toSpecΓ ≫
+      Spec.map (CommRingCat.ofHom (algebraMap R Γ(pullback c₀.obj.hom f, ⊤))) = t''.val := by
+  let τ'' : R →+* Ω := (Spec.preimage t''.val).hom
+  obtain ⟨Q, -, hQ, hQc⟩ := Ideal.exists_ideal_over_prime_of_isIntegral (RingHom.ker τ'')
+    (⊥ : Ideal Γ(pullback c₀.obj.hom f, ⊤)) (by
+      rw [Ideal.under_def, Ideal.comap_bot_of_injective _ hinj]
+      exact bot_le)
+  have : Q.LiesOver (RingHom.ker τ'') := ⟨hQc.symm⟩
+  obtain ⟨τ, -⟩ := PointsOver.exists_ker_eq (φ := τ'') Q
+  let x : Spec (.of Ω) ⟶ pullback c₀.obj.hom f :=
+    Spec.map (CommRingCat.ofHom τ.val) ≫ (pullback c₀.obj.hom f).isoSpec.inv
+  have hx : x ≫ (pullback c₀.obj.hom f).toSpecΓ ≫
+      Spec.map (CommRingCat.ofHom (algebraMap R Γ(pullback c₀.obj.hom f, ⊤))) = t''.val := by
+    simp only [x, Category.assoc]
+    rw [← Scheme.isoSpec_hom, Iso.inv_hom_id_assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp,
+      τ.property]
+    simp [τ'']
+  have hx' : x ≫ pullback.fst c₀.obj.hom f = c₀.val.left := by
+    rw [← hρ, ← Category.assoc, hx, t''.property]
+  refine ⟨⟨x ≫ pullback.snd c₀.obj.hom f, by
+    rw [Category.assoc, ← pullback.condition, ← Category.assoc, hx']
+    exact CategoryTheory.Over.w c₀.val⟩, ?_⟩
+  rw [basePt_eq_of_comp_fst_eq f c₀ x hx', hx]
+
+/-- Inverting an algebra isomorphism is compatible with the structure maps. -/
+private lemma ofHom_algebraMap_comp_symm {R S T : Type u} [CommRing R] [CommRing S] [CommRing T]
+    [Algebra R S] [Algebra R T] (e : S ≃ₐ[R] T) :
+    CommRingCat.ofHom (algebraMap R T) ≫ CommRingCat.ofHom e.symm.toRingEquiv.toRingHom =
+      CommRingCat.ofHom (algebraMap R S) := by
+  ext b
+  exact e.symm.commutes b
+
+/-- Two points of a base-changed standard étale algebra agree on the descended algebra once they
+agree on the descended base and on the generator. -/
+private lemma tensorPoint_eq_of_X {R B D Ω : Type*} [CommRing R] [CommRing B] [CommRing D]
+    [CommRing Ω] [Algebra R B] [Algebra B D] (Q : StandardEtalePair R)
+    (e : B ⊗[R] Q.Ring ≃ₐ[B] D) (χ₁ χ₂ : D →+* Ω) (ψ₁ ψ₂ : B →+* Ω)
+    (h₁ : χ₁.comp (algebraMap B D) = ψ₁) (h₂ : χ₂.comp (algebraMap B D) = ψ₂)
+    (hψ : ψ₁.comp (algebraMap R B) = ψ₂.comp (algebraMap R B))
+    (hX : χ₁ (e (1 ⊗ₜ Q.X)) = χ₂ (e (1 ⊗ₜ Q.X))) :
+    χ₁.comp (e.toAlgHom.toRingHom.comp
+      (Algebra.TensorProduct.includeRight (R := R) (A := B)).toRingHom) =
+    χ₂.comp (e.toAlgHom.toRingHom.comp
+      (Algebra.TensorProduct.includeRight (R := R) (A := B)).toRingHom) := by
+  let : Algebra R Ω := (ψ₂.comp (algebraMap R B)).toAlgebra
+  let φ₁ : Q.Ring →ₐ[R] Ω :=
+    { χ₁.comp (e.toAlgHom.toRingHom.comp
+        (Algebra.TensorProduct.includeRight (R := R) (A := B)).toRingHom) with
+      commutes' := fun b ↦ congrArg (fun φ : R →+* Ω ↦ φ b)
+        ((tensorPoint_restrict_comp e χ₁ ψ₁ h₁).trans hψ) }
+  let φ₂ : Q.Ring →ₐ[R] Ω :=
+    { χ₂.comp (e.toAlgHom.toRingHom.comp
+        (Algebra.TensorProduct.includeRight (R := R) (A := B)).toRingHom) with
+      commutes' := fun b ↦ congrArg (fun φ : R →+* Ω ↦ φ b)
+        (tensorPoint_restrict_comp e χ₂ ψ₂ h₂) }
+  have : φ₁ = φ₂ := StandardEtalePair.hom_ext hX
+  exact congrArg AlgHom.toRingHom this
+
+/-- A point of a piece of a split neighbourhood which lies over `(u, t')` forces the piece to be
+the one of `t'`. -/
+private lemma SplitNbhd.eq_of_comp_eq_basePt {Z W : Scheme.{u}} {g : Z ⟶ W}
+    {w : Spec (.of Ω) ⟶ W} (s₀ : SplitNbhd g w) (t' l : GeometricFiber g w) {T : Scheme.{u}}
+    (θ : T ⟶ pullback s₀.obj.obj.hom g) (q : Spec (.of Ω) ⟶ θ ⁻¹ᵁ s₀.piece l)
+    (h : q ≫ (θ ⁻¹ᵁ s₀.piece l).ι ≫ θ = basePt g s₀.obj t') : t' = l := by
+  by_contra hne
+  have h₁ : basePt g s₀.obj t' default ∈ s₀.piece l := by
+    rw [← h]
+    have hmem : (θ ⁻¹ᵁ s₀.piece l).ι (q default) ∈ θ ⁻¹ᵁ s₀.piece l :=
+      (Scheme.Opens.range_ι _).subset ⟨_, rfl⟩
+    simp only [Scheme.Hom.comp_apply]
+    exact hmem
+  exact (s₀.disjoint _ _ hne).le_bot ⟨s₀.mem t', h₁⟩
+
+omit [IsIntegralHom f] in
+/-- The comparison map to a base change over `U₀` carries `(u, t)` to the point over its image. -/
+private lemma basePt_comp_lift_etale_map (c₀ : Nbhd y) {Z : Scheme.{u}} (g : Z ⟶ c₀.obj.left)
+    (ρ : pullback c₀.obj.hom f ⟶ Z) (hρ : ρ ≫ g = pullback.fst c₀.obj.hom f)
+    (d : Nbhd c₀.val.left) (t : GeometricFiber f y) :
+    basePt f (c₀.comp d) t ≫ pullback.lift (pullback.fst (c₀.comp d).obj.hom f)
+      ((f.Etale.map (c₀.compHom d).val).left ≫ ρ) (by
+        rw [Category.assoc, hρ, Hom.etale_map_left_comp_fst]
+        rfl) =
+      basePt g d ⟨basePt f c₀ t ≫ ρ, by rw [Category.assoc, hρ, basePt_fst]⟩ := by
+  apply pullback.hom_ext
+  · rw [Category.assoc, pullback.lift_fst, basePt_fst, basePt_fst]
+    rfl
+  · rw [Category.assoc, pullback.lift_snd, basePt_snd, ← Category.assoc,
+      basePt_comp_etale_map_left]
+
 /-- **Pointed lifting along an integral morphism.** -/
 theorem exists_pointed_disjoint_cover (c₀ : Nbhd y) [IsAffine c₀.obj.left]
     {J : Type*} (P : J → StandardEtalePair Γ(pullback c₀.obj.hom f, ⊤))
@@ -188,28 +288,8 @@ theorem exists_pointed_disjoint_cover (c₀ : Nbhd y) [IsAffine c₀.obj.left]
     ⟨basePt f c₀ t ≫ ρ, by rw [Category.assoc, hρ, basePt_fst]⟩
   -- every geometric point of `Spec B₂` over `u₀` lifts
   have hlift (t'' : GeometricFiber gU c₀.val.left) : ∃ t : GeometricFiber f y, img t = t'' := by
-    let τ'' : B₂ →+* Ω := (Spec.preimage t''.val).hom
-    obtain ⟨Q, -, hQ, hQc⟩ := Ideal.exists_ideal_over_prime_of_isIntegral (RingHom.ker τ'')
-      (⊥ : Ideal B) (by
-        rw [Ideal.under_def, Ideal.comap_bot_of_injective _ Subtype.val_injective]
-        exact bot_le)
-    have : Q.LiesOver (RingHom.ker τ'') := ⟨hQc.symm⟩
-    obtain ⟨τ, -⟩ := PointsOver.exists_ker_eq (φ := τ'') Q
-    let x : Spec (.of Ω) ⟶ pullback c₀.obj.hom f :=
-      Spec.map (CommRingCat.ofHom τ.val) ≫ (pullback c₀.obj.hom f).isoSpec.inv
-    have hx : x ≫ ρ = t''.val := by
-      simp only [x, ρ, Category.assoc]
-      rw [← Scheme.isoSpec_hom, Iso.inv_hom_id_assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp,
-        τ.property]
-      simp [τ'']
-    have hx' : x ≫ pullback.fst c₀.obj.hom f = c₀.val.left := by
-      rw [← hρ, ← Category.assoc, hx, t''.property]
-    refine ⟨⟨x ≫ pullback.snd c₀.obj.hom f, by
-      rw [Category.assoc, ← pullback.condition, ← Category.assoc, hx']
-      exact CategoryTheory.Over.w c₀.val⟩, ?_⟩
-    apply Subtype.ext
-    change basePt f c₀ _ ≫ ρ = _
-    rw [basePt_eq_of_comp_fst_eq f c₀ x hx', hx]
+    obtain ⟨t, ht⟩ := exists_geometricFiber_lift f c₀ (R := B₂) Subtype.val_injective gU hρ t''
+    exact ⟨t, Subtype.ext ht⟩
   choose L hL using hlift
   -- the image in `Spec B₂` is `Spec` of the restriction of the point to `B₂`
   have himg (t : GeometricFiber f y) : (img t).val = Spec.map (CommRingCat.ofHom
@@ -218,13 +298,15 @@ theorem exists_pointed_disjoint_cover (c₀ : Nbhd y) [IsAffine c₀.obj.left]
     simp only [ρ]
     rw [← Category.assoc, Scheme.Hom.comp_toSpecΓ, ← Spec.map_comp, ← CommRingCat.ofHom_comp]
   -- points with the same image agree on `B₂`
-  have hagree (t₁ t₂ : GeometricFiber f y) (h : img t₁ = img t₂) (b : B) (hb : b ∈ s₂) :
-      (basePt f c₀ t₁).appTopPoint b = (basePt f c₀ t₂).appTopPoint b := by
+  have hres (t₁ t₂ : GeometricFiber f y) (h : img t₁ = img t₂) :
+      (basePt f c₀ t₁).appTopPoint.comp (algebraMap B₂ B) =
+        (basePt f c₀ t₂).appTopPoint.comp (algebraMap B₂ B) := by
     have h' := congrArg Subtype.val h
     rw [himg, himg] at h'
-    have := congrArg CommRingCat.Hom.hom (Spec.map_injective h')
-    simp only [CommRingCat.hom_ofHom] at this
-    exact congrArg (fun φ ↦ φ ⟨b, Algebra.subset_adjoin hb⟩) this
+    simpa only [CommRingCat.hom_ofHom] using congrArg CommRingCat.Hom.hom (Spec.map_injective h')
+  have hagree (t₁ t₂ : GeometricFiber f y) (h : img t₁ = img t₂) (b : B) (hb : b ∈ s₂) :
+      (basePt f c₀ t₁).appTopPoint b = (basePt f c₀ t₂).appTopPoint b :=
+    congrArg (fun φ ↦ φ ⟨b, Algebra.subset_adjoin hb⟩) (hres t₁ t₂ h)
   -- `m` only depends on the image in `Spec B₂`
   have hmL (t : GeometricFiber f y) : m t = m (L (img t)) :=
     hS₀ _ _ fun b hb ↦ hagree _ _ (hL _).symm b
@@ -235,8 +317,8 @@ theorem exists_pointed_disjoint_cover (c₀ : Nbhd y) [IsAffine c₀.obj.left]
     (χ (m (L t'')) ⟨L t'', rfl⟩).comp ((e₁ (j t'')).toAlgHom.toRingHom.comp
       (Algebra.TensorProduct.includeRight (R := B₁) (A := B)).toRingHom)
   have hσ (t'' : GeometricFiber gU c₀.val.left) : (σ t'').comp (algebraMap B₁ _) =
-      (basePt f c₀ (L t'')).appTopPoint.comp (algebraMap B₁ B) := by
-    exact tensorPoint_restrict_comp (e₁ (j t'')) _ _ (hχ _ _)
+      (basePt f c₀ (L t'')).appTopPoint.comp (algebraMap B₁ B) :=
+    tensorPoint_restrict_comp (e₁ (j t'')) _ _ (hχ _ _)
   -- the inclusion `B₁ ⊆ B₂`
   let ι₁₂ : B₁ →+* B₂ := (Subalgebra.inclusion hB₁₂).toRingHom
   have hι₁₂ : (algebraMap B₂ B).comp ι₁₂ = algebraMap B₁ B := rfl
@@ -303,64 +385,30 @@ theorem exists_pointed_disjoint_cover (c₀ : Nbhd y) [IsAffine c₀.obj.left]
       Scheme.Hom.preimage_bot]
   · rw [← Scheme.Hom.preimage_iSup, s₀.iSup_eq, Scheme.Hom.preimage_top]
   · intro t''
-    have h : CommRingCat.ofHom (algebraMap B (P (j t'').val).Ring) ≫
-        CommRingCat.ofHom (e₁ (j t'')).symm.toRingEquiv.toRingHom =
-          CommRingCat.ofHom (algebraMap B (B ⊗[B₁] (Q₁ (j t'')).Ring)) := by
-      ext b
-      exact (e₁ (j t'')).symm.commutes b
     simp only [ν, Category.assoc]
-    rw [← Spec.map_comp, h, pullbackSpecIso_hom_fst', pullback.lift_fst]
+    rw [← Spec.map_comp, ofHom_algebraMap_comp_symm, pullbackSpecIso_hom_fst', pullback.lift_fst]
   · intro t l q hq
     -- `θ` carries `(u, t)` to the point `(u₀', img t)`
-    have hθ : basePt f c t ≫ θ = basePt gU s₀.obj (img t) := by
-      apply pullback.hom_ext
-      · rw [Category.assoc, pullback.lift_fst, basePt_fst, basePt_fst]
-        rfl
-      · rw [Category.assoc, pullback.lift_snd, basePt_snd, ← Category.assoc,
-          basePt_comp_etale_map_left]
+    have hθ : basePt f c t ≫ θ = basePt gU s₀.obj (img t) :=
+      basePt_comp_lift_etale_map f c₀ gU ρ hρ s₀.obj t
     -- so the piece containing `(u, t)` is the one of `img t`
-    have hl : img t = l := by
-      by_contra hne
-      have h₁ : basePt gU s₀.obj (img t) default ∈ s₀.piece l := by
-        rw [← hθ, ← hq]
-        have hmem : (θ ⁻¹ᵁ s₀.piece l).ι (q default) ∈ θ ⁻¹ᵁ s₀.piece l :=
-          (Scheme.Opens.range_ι _).subset ⟨_, rfl⟩
-        simp only [Scheme.Hom.comp_apply]
-        exact hmem
-      exact (s₀.disjoint _ _ hne).le_bot ⟨s₀.mem (img t), h₁⟩
+    have hl : img t = l :=
+      SplitNbhd.eq_of_comp_eq_basePt s₀ (img t) l θ q (by rw [← hθ, ← hq, Category.assoc])
     subst hl
     refine ⟨hmL t, ?_⟩
     let j₀ := j (img t)
     -- the points `L (img t)` and `t` agree on `B₂`
-    have hB₂ : (basePt f c₀ (L (img t))).appTopPoint.comp (algebraMap B₂ B) =
-        (basePt f c₀ t).appTopPoint.comp (algebraMap B₂ B) := by
-      have h' := congrArg Subtype.val (hL (img t))
-      rw [himg, himg] at h'
-      have := congrArg CommRingCat.Hom.hom (Spec.map_injective h')
-      simpa only [CommRingCat.hom_ofHom] using this
+    have hB₁ : (basePt f c₀ (L (img t))).appTopPoint.comp (algebraMap B₁ B) =
+        (basePt f c₀ t).appTopPoint.comp (algebraMap B₁ B) := by
+      rw [← hι₁₂, ← RingHom.comp_assoc, ← RingHom.comp_assoc, hres _ _ (hL (img t))]
     -- the restriction of `χ t` to `Q₁`
     let σt : (Q₁ j₀).Ring →+* Ω :=
       (χ j₀.val ⟨t, hmL t⟩).comp ((e₁ j₀).toAlgHom.toRingHom.comp
         (Algebra.TensorProduct.includeRight (R := B₁) (A := B)).toRingHom)
-    have hσt' : σt.comp (algebraMap B₁ _) =
-        (basePt f c₀ t).appTopPoint.comp (algebraMap B₁ B) := by
-      exact tensorPoint_restrict_comp (e₁ j₀) _ _ (hχ _ _)
-    have hσt : σ (img t) = σt := by
-      let : Algebra B₁ Ω := ((basePt f c₀ t).appTopPoint.comp (algebraMap B₁ B)).toAlgebra
-      let φ₁ : (Q₁ j₀).Ring →ₐ[B₁] Ω :=
-        { σ (img t) with
-          commutes' := fun b ↦ by
-            have h₁ := congrArg (fun φ : B₁ →+* Ω ↦ φ b) (hσ (img t))
-            have h₂ := congrArg (fun φ : B₂ →+* Ω ↦ φ (ι₁₂ b)) hB₂
-            exact h₁.trans h₂ }
-      let φ₂ : (Q₁ j₀).Ring →ₐ[B₁] Ω :=
-        { σt with
-          commutes' := fun b ↦ congrArg (fun φ : B₁ →+* Ω ↦ φ b) hσt' }
-      have : φ₁ = φ₂ := StandardEtalePair.hom_ext (by
-        change χ j₀.val ⟨L (img t), rfl⟩ (ζ j₀) = χ j₀.val ⟨t, hmL t⟩ (ζ j₀)
-        refine hSζ j₀ _ _ fun b hb ↦ hagree _ _ (hL (img t)) b ?_
-        exact Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨j₀, Finset.mem_univ _, hb⟩))
-      exact congrArg AlgHom.toRingHom this
+    have hσt : σ (img t) = σt :=
+      tensorPoint_eq_of_X (Q₁ j₀) (e₁ j₀) _ _ _ _ (hχ _ _) (hχ _ _) hB₁
+      (hSζ j₀ _ _ fun b hb ↦ hagree _ _ (hL (img t)) b
+        (Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨j₀, Finset.mem_univ _, hb⟩)))
     -- the point of the piece over `(u, t)`
     have hq₂ : q ≫ θ.resLE (s₀.piece (img t)) _ le_rfl = (s₀.piecePt (img t)).left := by
       rw [← cancel_mono (s₀.piece (img t)).ι, Category.assoc, Scheme.Hom.resLE_comp_ι,
