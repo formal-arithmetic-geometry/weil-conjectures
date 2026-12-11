@@ -335,6 +335,47 @@ private theorem exists_normalized_families
       (θ k r p i sq) (N k r p i sq)
   exact ⟨@θ, @Γ, hθ, hΓh⟩
 
+/-- The pointwise sheaf exchange identity, assembled into an identity of natural
+transformations. -/
+private theorem sheaf_exchange_natTrans
+    (A : Type (u + 1)) [CommRing A] (θ : ProperOpenSheafComparisonFamily A)
+    (hθ : ∀ {U V W Z : Scheme.{u}}
+        (k : U ⟶ V) (r : U ⟶ W) (p : V ⟶ Z) (i : W ⟶ Z)
+        [IsOpenImmersion k] [IsOpenImmersion i] [IsProper r] [IsProper p]
+        (sq : CommSq k r p i)
+        (F : Sheaf U.smallEtaleTopology (ModuleCat.{u + 1} A)),
+        (θ k r p i sq).hom.app F ≫
+            (p)_*[ModuleCat.{u + 1} A].map
+              ((openImmersionLowerShriekToLowerStar (ModuleCat.{u + 1} A) k).app F) ≫
+            (lowerStarComp (ModuleCat.{u + 1} A) k p).hom.app F =
+          (openImmersionLowerShriekToLowerStar (ModuleCat.{u + 1} A) i).app
+              ((r)_*[ModuleCat.{u + 1} A].obj F) ≫
+            (lowerStarComp (ModuleCat.{u + 1} A) r i (k ≫ p) sq.w).hom.app F)
+    {U V W Z : Scheme.{u}} (k : U ⟶ V) (r : U ⟶ W) (p : V ⟶ Z) (i : W ⟶ Z)
+    [IsProper p] [IsProper r] [IsOpenImmersion i] [IsOpenImmersion k]
+    (sq : CommSq k r p i) :
+    (θ k r p i sq).hom ≫
+        Functor.whiskerRight
+          (openImmersionLowerShriekToLowerStar (ModuleCat.{u + 1} A) k)
+          (p)_*[ModuleCat.{u + 1} A] ≫
+        (lowerStarComp (ModuleCat.{u + 1} A) k p (r ≫ i) sq.w.symm).hom =
+      Functor.whiskerLeft (r)_*[ModuleCat.{u + 1} A]
+          (openImmersionLowerShriekToLowerStar (ModuleCat.{u + 1} A) i) ≫
+        (lowerStarComp (ModuleCat.{u + 1} A) r i).hom := by
+  apply NatTrans.ext
+  funext F
+  have hgen (h : U ⟶ Z) (hh : h = k ≫ p) :
+      (θ k r p i sq).hom.app F ≫
+          ((p)_*[ModuleCat.{u + 1} A]).map
+            ((openImmersionLowerShriekToLowerStar (ModuleCat.{u + 1} A) k).app F) ≫
+          (lowerStarComp (ModuleCat.{u + 1} A) k p h hh).hom.app F =
+        (openImmersionLowerShriekToLowerStar (ModuleCat.{u + 1} A) i).app
+            (((r)_*[ModuleCat.{u + 1} A]).obj F) ≫
+          (lowerStarComp (ModuleCat.{u + 1} A) r i h (hh.trans sq.w)).hom.app F := by
+    subst h
+    exact hθ k r p i sq F
+  exact hgen (r ≫ i) sq.w.symm
+
 /-- Canonical proper/open interchange, with its support, representative, Cartesian,
 pasting, identity and arbitrary-base-change normalizations
 (Stacks, Tags 0F7B, 0F7C, 0F7D, 0F7E and 0F7F). -/
@@ -453,19 +494,7 @@ theorem etaleProperOpenExchangeCube
   obtain ⟨θ, Γ, hθ, hΓh⟩ := exists_normalized_families A
   refine ⟨@θ, @Γ, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro U V W Z k r p i _ _ _ _ sq
-    apply NatTrans.ext
-    funext F
-    have hgen (h : U ⟶ Z) (hh : h = k ≫ p) :
-        (θ k r p i sq).hom.app F ≫
-            ((p)_*[ModuleCat.{u + 1} A]).map
-              ((openImmersionLowerShriekToLowerStar (ModuleCat.{u + 1} A) k).app F) ≫
-            (lowerStarComp (ModuleCat.{u + 1} A) k p h hh).hom.app F =
-          (openImmersionLowerShriekToLowerStar (ModuleCat.{u + 1} A) i).app
-              (((r)_*[ModuleCat.{u + 1} A]).obj F) ≫
-            (lowerStarComp (ModuleCat.{u + 1} A) r i h (hh.trans sq.w)).hom.app F := by
-      subst h
-      exact hθ k r p i sq F
-    exact hgen (r ≫ i) sq.w.symm
+    exact sheaf_exchange_natTrans A @θ hθ k r p i sq
   · intro U V W Z k r p i _ _ _ _ sq I _ H _ ρ _
     exact representative_inverse_formula
       (r)_*[ModuleCat.{u + 1} A] (p)_*[ModuleCat.{u + 1} A]
