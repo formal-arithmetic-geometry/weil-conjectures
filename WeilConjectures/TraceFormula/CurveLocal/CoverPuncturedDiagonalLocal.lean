@@ -217,10 +217,10 @@ instance etale_ρ : Etale ((D.ρ ⁻¹ᵁ M.Xyo).ι ≫ D.ρ) := by
   have hrange : Set.range ((D.ρ ⁻¹ᵁ M.Xyo).ι ≫ strictLocalizationToPullback D.pU D.c).base ⊆
       O := by
     rintro _ ⟨z, rfl⟩
-    have h : (strictLocalizationToPullback D.pU D.c ≫ pullback.snd _ _) z.1 ∈
+    have h : (strictLocalizationToPullback D.pU D.c ≫ pullback.snd _ _) z.val ∈
         D.pU ⁻¹ᵁ (D.U.ι ⁻¹ᵁ Wp) := by
       rw [strictLocalizationToPullback_snd, hpU]
-      exact D.toBase_mem_of_mem_Xyo z.1 z.2
+      exact D.toBase_mem_of_mem_Xyo z.val z.property
     exact h
   let l := IsOpenImmersion.lift O.ι ((D.ρ ⁻¹ᵁ M.Xyo).ι ≫ strictLocalizationToPullback D.pU D.c)
     (by rwa [Opens.range_ι])
@@ -242,8 +242,8 @@ instance etale_ρ : Etale ((D.ρ ⁻¹ᵁ M.Xyo).ι ≫ D.ρ) := by
 `C_c` over the closed point of `X_y` is the canonical one, as the residue field of `C_c` is
 that of `X_y`. -/
 lemma geometricFiber_ρ_eq (x : D.ρ.GeometricFiber (Spec.map (strictHenselizationEval M.y))) :
-    x.1 = Spec.map (strictHenselizationEval D.c) := by
-  obtain ⟨χ, hχ⟩ : ∃ χ, Spec.map χ = x.1 := ⟨Spec.preimage _, Spec.map_preimage _⟩
+    x.val = Spec.map (strictHenselizationEval D.c) := by
+  obtain ⟨χ, hχ⟩ : ∃ χ, Spec.map χ = x.val := ⟨Spec.preimage _, Spec.map_preimage _⟩
   obtain ⟨φ, hφ⟩ : ∃ φ, Spec.map φ = D.ρ := ⟨Spec.preimage _, Spec.map_preimage _⟩
   obtain ⟨σ, hσ⟩ : ∃ σ, Spec.map σ = strictLocalizationToBase M.y ≫ M.f :=
     ⟨Spec.preimage _, Spec.map_preimage _⟩
@@ -259,7 +259,7 @@ lemma geometricFiber_ρ_eq (x : D.ρ.GeometricFiber (Spec.map (strictHenselizati
   · rw [Spec.map_comp, hσ, ← Category.assoc,
       spec_map_strictHenselizationEval_comp_strictLocalizationToBase,
       M.y_comp, Spec.map_id]
-  · rw [Spec.map_comp, hφ, hχ, x.2]
+  · rw [Spec.map_comp, hφ, hχ, x.property]
 
 /-- The ring map of `ρ` on strict henselizations is local: `ρ` maps the closed point to the
 closed point. -/

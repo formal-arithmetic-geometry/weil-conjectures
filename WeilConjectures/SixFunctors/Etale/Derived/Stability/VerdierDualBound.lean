@@ -160,7 +160,7 @@ theorem boundedConstructible_and_torAmplitudeIn_verdierDual_of_isAlgClosed {k : 
   let r := Z.nilradical.subschemeι
   let V := openComplementOfIsClosedImmersion r
   have hV : IsEmpty V := by
-    refine ⟨fun x ↦ x.2 ?_⟩
+    refine ⟨fun x ↦ x.property ?_⟩
     rw [show r = Z.nilradical.subschemeι from rfl, IdealSheafData.range_subschemeι,
       ← IdealSheafData.vanishingIdeal_top, IdealSheafData.coe_support_vanishingIdeal]
     trivial

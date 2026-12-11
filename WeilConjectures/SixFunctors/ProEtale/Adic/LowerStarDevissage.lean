@@ -143,8 +143,8 @@ lemma finiteLowerStar_singleFunctor_adicUpperStar_of_range_subset {X Z' W Y : Sc
     rw [range_pullback_snd_eq_univ_of_range_subset a j hja, Scheme.Opens.range_ι, Opens.coe_bot]
     exact isCompl_top_bot
   have : QuasiCompact (⊥ : W.Opens).ι :=
-    ⟨fun _ _ _ ↦ Set.Subsingleton.isCompact fun x _ ↦ x.2.elim⟩
-  have : IsEmpty (⊥ : W.Opens).toScheme := ⟨fun x ↦ x.2.elim⟩
+    ⟨fun _ _ _ ↦ Set.Subsingleton.isCompact fun x _ ↦ x.property.elim⟩
+  have : IsEmpty (⊥ : W.Opens).toScheme := ⟨fun x ↦ x.property.elim⟩
   have := isIso_adicUpperStarLowerStarAdjunction_unit_app_of_isCompl (l := l)
     (pullback.snd a j) (⊥ : W.Opens).ι hc ((j)^*ᵃ[l].obj F) (AdicSheaf.isZero_of_isEmpty l _)
   refine (finiteLowerStar l h).prop_of_iso ((DerivedCategory.singleFunctor _ 0).mapIso
@@ -164,8 +164,8 @@ lemma finiteLowerStar_singleFunctor_of_surjective {R P Y : Scheme.{u}} (r : R �
     rw [hr.range_eq, Scheme.Opens.range_ι, Opens.coe_bot]
     exact isCompl_top_bot
   have : QuasiCompact (⊥ : P.Opens).ι :=
-    ⟨fun _ _ _ ↦ Set.Subsingleton.isCompact fun x _ ↦ x.2.elim⟩
-  have : IsEmpty (⊥ : P.Opens).toScheme := ⟨fun x ↦ x.2.elim⟩
+    ⟨fun _ _ _ ↦ Set.Subsingleton.isCompact fun x _ ↦ x.property.elim⟩
+  have : IsEmpty (⊥ : P.Opens).toScheme := ⟨fun x ↦ x.property.elim⟩
   have := isIso_adicUpperStarLowerStarAdjunction_unit_app_of_isCompl (l := l)
     r (⊥ : P.Opens).ι hc L (AdicSheaf.isZero_of_isEmpty l _)
   refine (finiteLowerStar l h).prop_of_iso ((DerivedCategory.singleFunctor _ 0).mapIso
