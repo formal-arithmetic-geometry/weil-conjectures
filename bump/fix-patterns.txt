@@ -226,3 +226,9 @@ Earlier mistakes on this branch to watch for
   `(DerivedCategory.Plus.singleFunctorιIso.{u + 1, u + 2, u + 1} _ 0).app G ≪≫` inside a typed `let`.
 - `IsLocalizing` field `isClosedUnderColimitsOfShape_discrete J` timing out on `HasColimit h.diag`:
   prove it in tactic mode after `have`-ing `Sheaf.instHasColimitsOfShape` for every sheaf category.
+- First piece of an iso chain (`mapDerivedCategoryFactors.app`, `mapDerivedCategorySingleFunctor.app`)
+  mismatching: typed `let` whose source matches what pins the chain — the lemma's `(F ⋙ G).obj x`
+  form when free, `G.obj (F.obj x)` when an outer `preimageIso`/stated type fixes it; repeat the
+  `let` in `rfl` restatements of a def.
+- A local instance mentioning a privately imported constant (e.g. `Scheme.etaleConstantModuleRing`)
+  must be a `private instance`, not `local instance`.
