@@ -88,6 +88,15 @@ theorem coefficientMap_flat (T : Scheme.{u}) (n : ℕ) [Finite (SpTowerShriek.R 
         simp only [map_mul, Finset.mul_sum, mul_assoc] }
   exact Module.Flat.of_linearEquiv (LinearEquiv.ofBijective L hL).symm
 
+/-- On the sections at level `n`, the coefficient system map is the coefficient map at level `n`. -/
+theorem coefficientSystemMap_app (T : Scheme.{u}) (n : ℕ) (U : T.ProEtᵒᵖ) :
+    (coefficientSystemMap l E T).hom.app (op (n, U.unop)) =
+      (coefficientMap l E T n).hom.app U :=
+  (SemilinearSections.systemMap_existsUnique.{u + 1, u, u + 1} (Scheme.ProEt.topology T)
+    (fun n ↦ (Rrings l T).obj (op n)) (fun n ↦ (Rrings l T).map (homOfLE (Nat.le_succ n)).op)
+    (SpTowerShriek.B l E T) (SpTowerShriek.tau l E T)
+    (coefficientMap l E T) (coefficientMap_transition l E T)).exists.choose_spec n U
+
 /-- The sections of the coefficient tower `O_E/ℓ^{•+1}` on the sequence site are flat over those
 of `ℤ/ℓ^{•+1}`. -/
 theorem coefficientSystemMap_flat (T : Scheme.{u}) [∀ n, Finite (SpTowerShriek.R l E n)]
@@ -99,13 +108,7 @@ theorem coefficientSystemMap_flat (T : Scheme.{u}) [∀ n, Finite (SpTowerShriek
         (ModuleCat.of _ ((SemilinearSections.systemRing.{u + 1, u, u + 1}
           (Scheme.ProEt.topology T) (SpTowerShriek.B l E T)
           (SpTowerShriek.tau l E T)).obj.obj X))) := by
-  have hφ : ∀ (n : ℕ) (U : T.ProEtᵒᵖ),
-      (coefficientSystemMap l E T).hom.app (op (n, U.unop)) =
-        (coefficientMap l E T n).hom.app U :=
-    (SemilinearSections.systemMap_existsUnique.{u + 1, u, u + 1} (Scheme.ProEt.topology T)
-      (fun n ↦ (Rrings l T).obj (op n)) (fun n ↦ (Rrings l T).map (homOfLE (Nat.le_succ n)).op)
-      (SpTowerShriek.B l E T) (SpTowerShriek.tau l E T)
-      (coefficientMap l E T) (coefficientMap_transition l E T)).exists.choose_spec
+  have hφ := coefficientSystemMap_app l E T
   obtain ⟨⟨n, U⟩⟩ := X
   have h : (coefficientSystemMap l E T).hom.app (op (n, U)) =
       (coefficientMap l E T n).hom.app (op U) := hφ n (op U)

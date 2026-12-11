@@ -9,6 +9,7 @@ public import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Class.TowerClassD
 public import WeilConjectures.AlgebraicGeometry.SpTowerClasses.PowerSystemOrdinaryCokernel
 public import WeilConjectures.AlgebraicGeometry.SpTowerClasses.TowerReductionMateInvertible
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.UpperLowerStar.Finite
+public import WeilConjectures.AlgebraicGeometry.SemilinearScalarExtensionBasisIso
 
 /-!
 # The levels of the diagonal source map in a basis
@@ -200,19 +201,36 @@ theorem unit_comp_diagonalSourceAdjunct (c : Chern l E (diagonalSurface S))
       ((c.reduction.model.adjunction.homEquiv _ _).apply_symm_apply (diagonalSourceTower c p))
   exact (NatTrans.comp_app _ _ _).symm.trans (congrArg (fun φ ↦ φ.app (op n)) h)
 
-/-- The map `ord(Δ_* ℤ)_n^ι ⟶ Δ_* (O_E/ℓ^{n+1})`, `y ↦ ∑ i, b i • a(y i)`. -/
+/-- The supported quotient map followed by the action of a constant `β` of `O_E/ℓ^{n+1}` is the
+direct image of the multiplication by `β`. -/
+theorem diagonalSourceLevel_comp_coefficientSmul (c : Chern l E (diagonalSurface S))
+    {g : SpTowerShriek.Geometry l E b (diagonalImmersion S)}
+    (p : CoefficientPullback l E b (diagonalImmersion S) g) (n : ℕ)
+    (β : ULift.{u + 1} (SpTowerShriek.R l E n)) :
+    diagonalSourceLevel c g n ≫ (diagonalPushLevelForgetIso c g n).hom ≫
+        coefficientSmul l E (diagonalSurface S) n ((SpTowerShriek.ev l E (diagonalSurface S) n).obj
+          (g.push.obj (coefficient (ProjectiveLine S) (Arings l E (ProjectiveLine S))))) β ≫
+        (diagonalPushLevelEvalIso g n).hom =
+      (lowerStar AddCommGrpCat.{u + 1} (diagonalImmersion S)).map
+        (finiteQuotient l E (ProjectiveLine S) n ≫ coefficientMul l E (ProjectiveLine S) n β) := by
+  have := closedIntegralUnit_epi (diagonalImmersion S)
+  rw [← cancel_epi (Scheme.proEtaleConstantDirectImageMap (diagonalImmersion S)
+    AddCommGrpCat.{u + 1} (AddCommGrpCat.of (ULift.{u + 1} ℤ))),
+    reassoc_of% directImageMap_comp_diagonalSourceLevel c p n]
+  exact diagonalUnitTower_comp_coefficientSmul c p n β
+
+/-- The map `ord(Δ_* ℤ)_n^ι ⟶ (Δ_* O_E)_n`, `y ↦ ∑ i, b i • a(y i)`. -/
 def diagonalSourceBasisMap (c : Chern l E (diagonalSurface S))
     {g : SpTowerShriek.Geometry l E b (diagonalImmersion S)}
     (p : CoefficientPullback l E b (diagonalImmersion S) g) (n : ℕ) {ι : Type (u + 1)}
     [Fintype ι] (β : ι → ULift.{u + 1} (SpTowerShriek.R l E n)) :
     Sheaf.addPi ((c.reduction.forget.F.obj (diagonalReducedSource c)).obj (op n)) ι ⟶
-      (lowerStar AddCommGrpCat.{u + 1} (diagonalImmersion S)).obj
-        ((levelAb l E (ProjectiveLine S) n).obj ((SpTowerShriek.ev l E (ProjectiveLine S) n).obj
-          (coefficient (ProjectiveLine S) (Arings l E (ProjectiveLine S))))) :=
+      (levelAb l E (diagonalSurface S) n).obj ((SpTowerShriek.ev l E (diagonalSurface S) n).obj
+        (g.push.obj (coefficient (ProjectiveLine S) (Arings l E (ProjectiveLine S))))) :=
   ∑ i, Sheaf.addPiProj _ i ≫ (c.reduction.forget.F.map (diagonalSourceAdjunct c p)).app (op n) ≫
-    (diagonalPushLevelIso c g n).hom ≫
-      (lowerStar AddCommGrpCat.{u + 1} (diagonalImmersion S)).map
-        (coefficientMul l E (ProjectiveLine S) n (β i))
+    (diagonalPushLevelForgetIso c g n).hom ≫
+      coefficientSmul l E (diagonalSurface S) n ((SpTowerShriek.ev l E (diagonalSurface S) n).obj
+        (g.push.obj (coefficient (ProjectiveLine S) (Arings l E (ProjectiveLine S))))) (β i)
 
 theorem addPiMap_unit_comp_diagonalSourceBasisMap (c : Chern l E (diagonalSurface S))
     {g : SpTowerShriek.Geometry l E b (diagonalImmersion S)}
@@ -220,14 +238,16 @@ theorem addPiMap_unit_comp_diagonalSourceBasisMap (c : Chern l E (diagonalSurfac
     [Fintype ι] (β : ι → ULift.{u + 1} (SpTowerShriek.R l E n)) :
     Sheaf.addPiMap ((c.reduction.model.adjunction.unit.app
         ((constant (diagonalSurface S)).obj (diagonalIntegralSource S))).app (op n)) ι ≫
-      diagonalSourceBasisMap c p n β =
+      diagonalSourceBasisMap c p n β ≫ (diagonalPushLevelEvalIso g n).hom =
         (lowerStar AddCommGrpCat.{u + 1} (diagonalImmersion S)).map
           (basisQuotient (ProjectiveLine S) n β) := by
-  rw [diagonalSourceBasisMap, Preadditive.comp_sum, basisQuotient, Functor.map_sum]
+  rw [diagonalSourceBasisMap, Preadditive.sum_comp, Preadditive.comp_sum, basisQuotient,
+    Functor.map_sum]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
-  rw [← Category.assoc, Sheaf.addPiMap_comp_addPiProj, Category.assoc,
-    reassoc_of% unit_comp_diagonalSourceAdjunct c p n, diagonalSourceLevel, Category.assoc,
-    Iso.inv_hom_id_assoc, Functor.map_comp, Functor.map_comp]
+  rw [Category.assoc, Category.assoc, Category.assoc, ← Category.assoc,
+    Sheaf.addPiMap_comp_addPiProj, Category.assoc,
+    reassoc_of% unit_comp_diagonalSourceAdjunct c p n,
+    diagonalSourceLevel_comp_coefficientSmul c p n (β i), Functor.map_comp, Functor.map_comp]
   rfl
 
 /-- The map `y ↦ ∑ i, b i • a(y i)` is an isomorphism for a basis `b` of `O_E/ℓ^{n+1}` over
@@ -235,10 +255,11 @@ theorem addPiMap_unit_comp_diagonalSourceBasisMap (c : Chern l E (diagonalSurfac
 theorem isIso_diagonalSourceBasisMap (c : Chern l E (diagonalSurface S))
     {g : SpTowerShriek.Geometry l E b (diagonalImmersion S)}
     (p : CoefficientPullback l E b (diagonalImmersion S) g) (n : ℕ) {ι : Type (u + 1)}
-    [Fintype ι] [DecidableEq ι] (β : ι → ULift.{u + 1} (SpTowerShriek.R l E n))
+    [Fintype ι] (β : ι → ULift.{u + 1} (SpTowerShriek.R l E n))
     (hβ : Function.Bijective fun t : ι → ULift.{u + 1} (ZMod (l ^ (n + 1))) ↦
       ∑ i, coefficientRingHom l E n (t i) * β i) :
     IsIso (diagonalSourceBasisMap c p n β) := by
+  classical
   let Δ := lowerStar AddCommGrpCat.{u + 1} (diagonalImmersion S)
   let X := (constant (diagonalSurface S)).obj (diagonalIntegralSource S)
   have := SmoothOfRelativeDimension.smooth 1 (ProjectiveLine S ↘ S)
@@ -251,10 +272,103 @@ theorem isIso_diagonalSourceBasisMap (c : Chern l E (diagonalSurface S))
   have hX := Sheaf.isColimitAddPiCokernelCofork (isColimitCoforkMapOfIsColimit' ev hz hc) ι
   have hP := isColimitCoforkMapOfIsColimit' Δ _
     (isColimitBasisQuotient (ProjectiveLine S) n β hβ)
-  refine cokernel_comparison_isIso hX hP ?_ _
-    (addPiMap_unit_comp_diagonalSourceBasisMap c p n β)
-  change Sheaf.addPiMap ((l ^ (n + 1)) • 𝟙 _) ι =
-    Sheaf.addPiMap (Δ.map ((l ^ (n + 1)) • 𝟙 _)) ι
-  rw [Functor.map_nsmul, CategoryTheory.Functor.map_id]
+  have : IsIso (diagonalSourceBasisMap c p n β ≫ (diagonalPushLevelEvalIso g n).hom) := by
+    refine cokernel_comparison_isIso hX hP ?_ _
+      (addPiMap_unit_comp_diagonalSourceBasisMap c p n β)
+    change Sheaf.addPiMap ((l ^ (n + 1)) • 𝟙 _) ι =
+      Sheaf.addPiMap (Δ.map ((l ^ (n + 1)) • 𝟙 _)) ι
+    rw [Functor.map_nsmul, CategoryTheory.Functor.map_id]
+  exact IsIso.of_isIso_comp_right _ (diagonalPushLevelEvalIso g n).hom
+
+theorem coefficientSystemMap_basis_bijective (T : Scheme.{u}) (n : ℕ) (U : T.ProEtᵒᵖ)
+    {ι : Type (u + 1)} [Fintype ι] (β : ι → ULift.{u + 1} (SpTowerShriek.R l E n))
+    (hβ : Function.Bijective fun t : ι → ULift.{u + 1} (ZMod (l ^ (n + 1))) ↦
+      ∑ i, coefficientRingHom l E n (t i) * β i) :
+    Function.Bijective fun t : ι → (SemilinearSections.systemRing.{u + 1, u, u + 1}
+        (Scheme.ProEt.topology T) (fun n ↦ (Rrings l T).obj (op n))
+        (fun n ↦ (Rrings l T).map (homOfLE (Nat.le_succ n)).op)).obj.obj (op (n, U.unop)) ↦
+      ∑ i, (coefficientSystemMap l E T).hom.app (op (n, U.unop)) (t i) *
+        systemConstant l E T n U (β i) := by
+  rw [coefficientSystemMap_app]
+  exact constantSheaf_bijective_sum_basis (Scheme.ProEt.topology T)
+    (ULift.{u + 1} (ZMod (l ^ (n + 1)))) (ULift.{u + 1} (SpTowerShriek.R l E n))
+    (coefficientRingHom l E n) β hβ U
+
+theorem levelConstant_smul_eq_of_heq (T : Scheme.{u}) (n : ℕ) (U : T.ProEtᵒᵖ)
+    (β : ULift.{u + 1} (SpTowerShriek.R l E n)) {M : Systems T (Arings l E T)}
+    (z : ((SpTowerShriek.ev l E T n).obj M).val.obj U)
+    (w : M.val.obj (op (n, U.unop))) (h : HEq z w) :
+    levelConstant l E T n U β • z = systemConstant l E T n U β • w := by
+  obtain rfl : z = w := eq_of_heq h
+  exact SemilinearSections.evaluation_smul_apply.{u + 1, u, u + 1} (Scheme.ProEt.topology T)
+    (SpTowerShriek.B l E T) (SpTowerShriek.tau l E T) n M U _ _
+
+theorem diagonalSourceBasisMap_bijective (c : Chern l E (diagonalSurface S))
+    {g : SpTowerShriek.Geometry l E b (diagonalImmersion S)}
+    (p : CoefficientPullback l E b (diagonalImmersion S) g) (n : ℕ) {ι : Type (u + 1)}
+    [Fintype ι] (β : ι → ULift.{u + 1} (SpTowerShriek.R l E n))
+    (hβ : Function.Bijective fun t : ι → ULift.{u + 1} (ZMod (l ^ (n + 1))) ↦
+      ∑ i, coefficientRingHom l E n (t i) * β i) (U : (diagonalSurface S).ProEtᵒᵖ) :
+    Function.Bijective ((diagonalSourceBasisMap c p n β).hom.app U) := by
+  have := isIso_diagonalSourceBasisMap c p n β hβ
+  have : IsIso (diagonalSourceBasisMap c p n β).hom :=
+    (sheafToPresheaf _ _).map_isIso (diagonalSourceBasisMap c p n β)
+  exact ConcreteCategory.bijective_of_isIso _
+
+theorem diagonalSourceBasisMap_apply (c : Chern l E (diagonalSurface S))
+    {g : SpTowerShriek.Geometry l E b (diagonalImmersion S)}
+    (p : CoefficientPullback l E b (diagonalImmersion S) g) (n : ℕ) {ι : Type (u + 1)}
+    [Fintype ι] (β : ι → ULift.{u + 1} (SpTowerShriek.R l E n))
+    (U : (diagonalSurface S).ProEtᵒᵖ)
+    (y : ι → (diagonalReducedSource c).val.obj (op (n, U.unop))) :
+    (diagonalSourceBasisMap c p n β).hom.app U
+        (fun i ↦ eqToHom (c.reduction.forget.sections _ n U).symm (y i)) =
+      ∑ i, systemConstant l E (diagonalSurface S) n U (β i) •
+        (show (g.push.obj (coefficient (ProjectiveLine S) (Arings l E (ProjectiveLine S)))).val.obj
+          (op (n, U.unop)) from (diagonalSourceAdjunct c p).val.app (op (n, U.unop)) (y i)) := by
+  rw [diagonalSourceBasisMap, Sheaf.sum_hom_app_apply]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  let F := c.reduction.forget
+  let a := diagonalSourceAdjunct c p
+  let X := op (n, U.unop)
+  have hm := ConcreteCategory.congr_hom (transport_addHom (F.sections _ n U) (F.sections _ n U)
+    (((F.F.map a).app (op n)).hom.app U)
+    (AddCommGrpCat.ofHom (a.val.app X).hom.toAddMonoidHom) (F.morphisms a n U))
+      (eqToHom (F.sections _ n U).symm (y i))
+  rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
+    ← ConcreteCategory.comp_apply (eqToHom _) (eqToHom _), eqToHom_trans, eqToHom_refl] at hm
+  have hz : HEq ((diagonalPushLevelForgetIso c g n).hom.hom.app U
+      (((F.F.map a).app (op n)).hom.app U (eqToHom (F.sections _ n U).symm (y i))))
+      (show (g.push.obj (coefficient (ProjectiveLine S) (Arings l E (ProjectiveLine S)))).val.obj
+        X from a.val.app X (y i)) :=
+    (diagonalPushLevelForgetIso_hom_heq c g n U _).trans
+      ((eqToHom_apply_heq _ _).symm.trans (heq_of_eq hm))
+  exact levelConstant_smul_eq_of_heq _ n U (β i) _ _ hz
+
+/-- The ordinary source map `E(ord(Δ_* ℤ)) ⟶ Δ_* O_E` attached to the diagonal source tower is an
+isomorphism. -/
+theorem isIso_diagonalSourceMap (c : Chern l E (diagonalSurface S))
+    {g : SpTowerShriek.Geometry l E b (diagonalImmersion S)}
+    (p : CoefficientPullback l E b (diagonalImmersion S) g) :
+    IsIso (diagonalSourceMap c g (diagonalSourceTower c p)) := by
+  have := b.finite
+  apply c.scalar.isIso_homEquiv_symm_of_basis
+  rintro ⟨⟨n, U⟩⟩
+  obtain ⟨ι, _, β, hβ⟩ := exists_bijective_sum_coefficientRingHom l E n
+  refine ⟨ι, inferInstance, fun i ↦ systemConstant l E (diagonalSurface S) n (op U) (β i),
+    coefficientSystemMap_basis_bijective (diagonalSurface S) n (op U) β hβ, ?_⟩
+  let e := (eqToIso (c.reduction.forget.sections (diagonalReducedSource c) n (op U))).symm
+  have hcast : Function.Bijective
+      (fun (y : ι → (diagonalReducedSource c).val.obj (op (n, U))) i ↦ e.hom (y i)) :=
+    (Equiv.piCongrRight fun _ ↦ e.addCommGroupIsoToAddEquiv.toEquiv).bijective
+  let M := g.push.obj (coefficient (ProjectiveLine S) (Arings l E (ProjectiveLine S)))
+  let cM : ((levelAb l E (diagonalSurface S) n).obj
+      ((SpTowerShriek.ev l E (diagonalSurface S) n).obj M)).obj.obj (op U) →
+        M.val.obj (op (n, U)) := fun x ↦ x
+  have hcM : Function.Bijective cM := ⟨fun _ _ h ↦ h, fun x ↦ ⟨x, rfl⟩⟩
+  have key := hcM.comp ((diagonalSourceBasisMap_bijective c p n β hβ (op U)).comp hcast)
+  convert key using 1
+  funext y
+  exact (diagonalSourceBasisMap_apply c p n β (op U) y).symm
 
 end AlgebraicGeometry.ProEtale.SpTowerClasses

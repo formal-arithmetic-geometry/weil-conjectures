@@ -109,7 +109,8 @@ def diagonalPushLevelIso (c : Chern l E (diagonalSurface S))
           (coefficient (ProjectiveLine S) (Arings l E (ProjectiveLine S))))) :=
   diagonalPushLevelForgetIso c g n ≪≫ diagonalPushLevelEvalIso g n
 
-private theorem eqToHom_apply_heq {A B : AddCommGrpCat.{u + 1}} (e : A = B) (x : A) :
+/-- Transport along an equality of abelian groups does not change elements up to `HEq`. -/
+theorem eqToHom_apply_heq {A B : AddCommGrpCat.{u + 1}} (e : A = B) (x : A) :
     HEq ((eqToHom e) x) x := by
   subst e
   rfl
