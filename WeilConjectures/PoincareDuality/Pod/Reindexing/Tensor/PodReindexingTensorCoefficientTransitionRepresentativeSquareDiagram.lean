@@ -179,7 +179,7 @@ theorem podTensorCoefficientRepresentativeSquareDiagram
     Functor.prod_obj, Functor.prod_map, NatIso.prod_hom, NatTrans.prod, isoWhiskerLeft_hom,
     isoWhiskerRight_hom, whiskerLeft_app, whiskerRight_app, NatIso.ofComponents_hom_app,
     Iso.trans_hom, NatTrans.comp_app, ObjectProperty.ι_obj, ObjectProperty.ι_map,
-    ObjectProperty.isoMk_hom, CategoryTheory.prod_comp_fst, CategoryTheory.prod_comp_snd]
+    ObjectProperty.isoMk_hom, CategoryTheory.prod_comp]
   apply CategoryTheory.Prod.hom_ext
   · dsimp only [podTensorDiagramInputInclusion, podTensorDiagramReindexFunctor,
     podTensorDiagramScalarFunctor, podTensorDiagramMixedFunctor,
@@ -200,8 +200,7 @@ theorem podTensorCoefficientRepresentativeSquareDiagram
                                   podTensorDiagramScalarChain, podTensorDiagramMixedChain,
                                     podTensorDiagramReindexComparisonIso,
                                       podTensorDiagramScalarComparisonIso,
-                                        podTensorDiagramMixedComparisonIso, prod_comp_fst,
-                                          prod_comp_snd, Prod.mkHom,
+                                        podTensorDiagramMixedComparisonIso, prod_comp, Prod.mkHom,
       integralOperationsGoodLocalization, Functor.comp_map, ObjectProperty.ι_map,
       ObjectProperty.isoMk_hom, ObjectProperty.homMk_hom,
       PodReindexCoefficientTransition.derived, PodReindexCoefficientTransition.complex,
@@ -230,8 +229,7 @@ theorem podTensorCoefficientRepresentativeSquareDiagram
                                   podTensorDiagramScalarChain, podTensorDiagramMixedChain,
                                     podTensorDiagramReindexComparisonIso,
                                       podTensorDiagramScalarComparisonIso,
-                                        podTensorDiagramMixedComparisonIso, prod_comp_fst,
-                                          prod_comp_snd, Prod.mkHom,
+                                        podTensorDiagramMixedComparisonIso, prod_comp, Prod.mkHom,
       integralOperationsGoodLocalization, Functor.comp_map, ObjectProperty.ι_map,
       ObjectProperty.isoMk_hom, ObjectProperty.homMk_hom,
       PodReindexCoefficientTransition.derived, PodReindexCoefficientTransition.complex,

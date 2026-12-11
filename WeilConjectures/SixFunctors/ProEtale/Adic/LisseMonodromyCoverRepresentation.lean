@@ -372,7 +372,7 @@ lemma loopMatrix_cocycle :
     ContinuousMap.comp_apply, loopMatrix_apply]
   rw [loop_tripleProj₁₃, map_mul, Matrix.mul_apply]
   simp only [AddSubmonoidClass.coe_finsetSum, ContinuousMap.sum_apply, MulMemClass.coe_mul,
-    ContinuousMap.mul_apply, PadicAlgCl.locallyFiniteFunctionsComp_apply_coe,
+    mul_apply, PadicAlgCl.locallyFiniteFunctionsComp_apply_coe,
     ContinuousMap.comp_apply, loopMatrix_apply]
 
 end Cocycle

@@ -103,7 +103,7 @@ theorem Modules.subsingleton_H_of_topologicalKrullDim_lt {X : Scheme.{u}} [IsNoe
             change ULift.up ((FreeAddCommGroup.lift fun _ ↦ (1 : ℤ))
                 (FreeAddCommGroup.map (fun g ↦ f.unop ≫ g) g)) =
               ULift.up ((FreeAddCommGroup.lift fun _ ↦ (1 : ℤ)) g)
-            rw [← FreeAbelianGroup.lift_comp]
+            rw [← FreeAddCommGroup.lift_comp]
             rfl)
       let e' := (presheafToSheaf (Opens.grothendieckTopology X) AddCommGrpCat).mapIso e
       have : Subsingleton (F.H' (n + 1) ⊤) := AddCommGrpCat.subsingleton_of_isZero hz

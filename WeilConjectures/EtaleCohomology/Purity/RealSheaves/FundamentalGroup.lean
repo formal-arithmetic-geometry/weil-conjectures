@@ -170,7 +170,7 @@ theorem eq_one_of_conj_invariant [SmoothOfRelativeDimension 1 p] [GeometricallyC
   obtain ⟨D⟩ := ‹W.IsEtaleQuotient›.nonempty_etaleQuotientData
   have := D.connectedSpace
   let b' : D.G →ₜ* Multiplicative ℤ_[l] :=
-    b.comp (ContinuousMonoidHom.toContinuousMonoidHom D.toGeometric)
+    b.comp (ContinuousMonoidHom.ofClass D.toGeometric)
   have hb' (g : D.G) : b' (D.frobeniusConj g) = b' g := by
     obtain ⟨w, -, hw⟩ := D.exists_conj
     exact conj_invariant_of_conj_invariant_frobeniusLift W b.toMonoidHom hb w _ _ (hw g)

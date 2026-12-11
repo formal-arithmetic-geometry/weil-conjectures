@@ -191,9 +191,9 @@ noncomputable def restrictH1 :
     rw [sheafHEquivContinuousMonoidHom_add, sheafHEquivContinuousMonoidHom_classH1,
       sheafHEquivContinuousMonoidHom_classH1, sheafHEquivContinuousMonoidHom_classH1]
     refine ContinuousMonoidHom.ext fun g ↦ ?_
-    rw [ContinuousMonoidHom.mul_apply, monodromy_pullback j s _ G G', monodromy_pullback j s _ G G',
+    rw [mul_apply, monodromy_pullback j s _ G G', monodromy_pullback j s _ G G',
       monodromy_pullback j s _ G G', monodromy_out, monodromy_out, monodromy_out,
-      sheafHEquivContinuousMonoidHom_add, ContinuousMonoidHom.mul_apply]
+      sheafHEquivContinuousMonoidHom_add, mul_apply]
 
 lemma restrictH1_apply
     (x : Sheaf.H ((constantSheaf C.smallEtaleTopology AddCommGrpCat.{u + 1}).obj
@@ -250,7 +250,7 @@ noncomputable def residueH1 :
     refine residue_eq_add_of_galoisCharacter_eq_add j p (fun σ ↦ ?_) z.val
     rw [galoisCharacter_eq_monodromy j _ τ G, galoisCharacter_eq_monodromy j _ τ G,
       galoisCharacter_eq_monodromy j _ τ G, monodromy_out, monodromy_out, monodromy_out,
-      sheafHEquivContinuousMonoidHom_add, ContinuousMonoidHom.mul_apply, toAdd_mul,
+      sheafHEquivContinuousMonoidHom_add, mul_apply, toAdd_mul,
       ULift.add_down]
 
 omit [ConnectedSpace C] in

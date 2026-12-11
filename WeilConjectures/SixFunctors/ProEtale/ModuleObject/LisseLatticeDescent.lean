@@ -104,7 +104,7 @@ private lemma exists_finFreeIso_of_continuous {X K : Type*} [TopologicalSpace X]
           (((g x)⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) := by
   classical
   let ρ (x : X) : End (regular R) →+* K :=
-    ((Pi.evalRingHom (fun _ : X ↦ K) x).comp ContinuousMap.coeFnRingHom).comp ev.toRingHom
+    ((Pi.evalRingHom (fun _ : X ↦ K) x).comp (FunLike.coeRingHom _)).comp ev.toRingHom
   have hext (M N : Matrix (Fin n) (Fin n) (End (regular R)))
       (h : ∀ x, M.map (ρ x) = N.map (ρ x)) : M = N :=
     Matrix.ext fun i i' ↦ ev.injective (ContinuousMap.ext fun x ↦
@@ -152,7 +152,7 @@ theorem rank_eq_of_comp_eq {S V V' W : Scheme.{u}}
     (a : W ⟶ V) (b : W ⟶ V') (h : a ≫ f = b ≫ f') (x : W) : n = n' := by
   obtain ⟨ev, -, -⟩ := exists_subfieldEndRingEquiv.{u} ℓ E
   let ρ :=
-    ((Pi.evalRingHom (fun _ : W ↦ (E : Type)) x).comp ContinuousMap.coeFnRingHom).comp
+    ((Pi.evalRingHom (fun _ : W ↦ (E : Type)) x).comp (FunLike.coeRingHom _)).comp
       (ev W).toRingHom
   apply Mod.rank_eq_of_finiteFree_iso ρ
   exact (upperStarFiniteFreeIso (Profinite.continuousMapRingObj E) a n).symm ≪≫
@@ -212,7 +212,7 @@ theorem exists_transitionValues {S : Scheme.{u}}
     (Profinite.continuousMapRingObj E) (padicIntegersRingObjToContinuousMapRingObj ℓ E) L 𝒰.f e
   -- values at points
   let ρ (W : Scheme.{u}) (x : W) :=
-    ((Pi.evalRingHom (fun _ : W ↦ (E : Type)) x).comp ContinuousMap.coeFnRingHom).comp
+    ((Pi.evalRingHom (fun _ : W ↦ (E : Type)) x).comp (FunLike.coeRingHom _)).comp
       (ev W).toRingHom
   let Mv (j k : 𝒰.I₀) (W : Scheme.{u}) (a : W ⟶ 𝒰.X j) (b : W ⟶ 𝒰.X k)
       (h : a ≫ 𝒰.f j = b ≫ 𝒰.f k) (x : W) : Matrix (Fin n) (Fin n) E.1 :=

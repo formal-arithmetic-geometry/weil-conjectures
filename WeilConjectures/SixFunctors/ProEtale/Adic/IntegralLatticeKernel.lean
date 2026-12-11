@@ -200,7 +200,7 @@ theorem exists_pow_smul_eq_zero_of_integralLatticeSections_eq_zero
       V _ hV
   refine ⟨n, ?_⟩
   have := congrArg (fun h : C(V.left, M) ↦ h y) hn
-  simp only [ContinuousMap.smul_apply, ContinuousMap.comp_apply, ContinuousMap.zero_apply] at this
+  simp only [smul_apply, ContinuousMap.comp_apply, ContinuousMap.zero_apply] at this
   rw [← hy]
   exact this
 

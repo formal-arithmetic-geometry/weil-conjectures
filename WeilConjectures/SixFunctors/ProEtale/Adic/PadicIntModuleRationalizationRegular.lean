@@ -199,7 +199,7 @@ noncomputable def scaledPadicIntFunctions (T : Type*) [TopologicalSpace T] :
     refine ⟨n + m, (l : ℤ_[l]) ^ m • g + (l : ℤ_[l]) ^ n • h, ?_⟩
     have hl : (l : ℚ_[l]) ≠ 0 := Nat.cast_ne_zero.2 (Fact.out : l.Prime).ne_zero
     ext t
-    simp only [padicIntScaled_apply, ContinuousMap.add_apply, ContinuousMap.smul_apply,
+    simp only [padicIntScaled_apply, ContinuousMap.add_apply, smul_apply,
       smul_eq_mul, PadicInt.coe_add, PadicInt.coe_mul, PadicInt.coe_pow, PadicInt.coe_natCast]
     field_simp
     ring

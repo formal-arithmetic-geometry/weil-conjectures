@@ -131,7 +131,7 @@ lemma prop_rightDerivedLowerStar_singleFunctor_step
   · let Z' : TopologicalSpace.Closeds T := ⟨c.base '' Set.range i'.base,
       c.isClosedEmbedding.isClosedMap _ i'.isClosedEmbedding.isClosed_range⟩
     have hZ' : Z' < Z := by
-      refine IsConcreteLE.lt_iff_le_and_exists.2 ⟨fun x ⟨w, _, hw⟩ ↦ hcZ ⟨w, hw⟩,
+      refine lt_iff_le_and_exists_mem_notMem.2 ⟨fun x ⟨w, _, hw⟩ ↦ hcZ ⟨w, hw⟩,
         c.base v, hcZ ⟨v, rfl⟩, fun ⟨w, hw, hwv⟩ ↦ ?_⟩
       rw [c.isClosedEmbedding.injective hwv, hi'] at hw
       exact hw hv

@@ -246,8 +246,13 @@ theorem exists_eq_unit_mul_pow_mul_finrank_residueField {π : R} (hπ : Irreduci
     rw [(IsDiscreteValuationRing.irreducible_iff_uniformizer π).1 hπ,
       (IsDiscreteValuationRing.irreducible_iff_uniformizer ϖ).1 hϖ, Ideal.map_span,
       Set.image_singleton, Ideal.span_singleton_pow, Ideal.span_singleton_le_span_singleton]
-  have he : (maximalIdeal R).ramificationIdx' (maximalIdeal B) = k := by
-    refine Ideal.ramificationIdx'_spec ((hmap k).2 ⟨u, by rw [hk, mul_comm]⟩) ?_
+  have hpS : Ideal.map (algebraMap R B) (maximalIdeal R) ≠ ⊥ := by
+    rw [(IsDiscreteValuationRing.irreducible_iff_uniformizer π).1 hπ, Ideal.map_span,
+      Set.image_singleton, ne_eq, Ideal.span_singleton_eq_bot]
+    exact hπB
+  have he : (maximalIdeal B).ramificationIdx R = k := by
+    rw [Ideal.IsDedekindDomain.ramificationIdx_eq_normalizedFactors_count (maximalIdeal R) _ hpS]
+    refine Ideal.count_normalizedFactors_eq ((hmap k).2 ⟨u, by rw [hk, mul_comm]⟩) ?_
     rw [hmap]
     rintro ⟨c, hc⟩
     have h2 : (u : B) * ϖ ^ k = (ϖ * c) * ϖ ^ k := by rw [← hk, hc]; ring
@@ -256,10 +261,6 @@ theorem exists_eq_unit_mul_pow_mul_finrank_residueField {π : R} (hπ : Irreduci
   have : FaithfulSMul R B := (faithfulSMul_iff_algebraMap_injective R B).2
     (injective_algebraMap_integralClosure R F L)
   have : Module.Free R B := Module.free_of_finite_type_torsion_free'
-  have hpS : Ideal.map (algebraMap R B) (maximalIdeal R) ≠ ⊥ := by
-    rw [(IsDiscreteValuationRing.irreducible_iff_uniformizer π).1 hπ, Ideal.map_span,
-      Set.image_singleton, ne_eq, Ideal.span_singleton_eq_bot]
-    exact hπB
   let : Unique ((maximalIdeal R).primesOver B) :=
     { default := ⟨maximalIdeal B, inferInstance, inferInstance⟩
       uniq := fun q ↦ by
@@ -271,7 +272,7 @@ theorem exists_eq_unit_mul_pow_mul_finrank_residueField {π : R} (hπ : Irreduci
   have hsum := Ideal.sum_ramification_inertia_eq_finrank (maximalIdeal R) B
   rw [Fintype.sum_unique] at hsum
   change (maximalIdeal B).ramificationIdx R * (maximalIdeal B).inertiaDeg R = _ at hsum
-  rw [← Ideal.ramificationIdx'_eq_ramificationIdx' _ _ hpS, he,
+  rw [he,
     Ideal.inertiaDeg_eq_of_isMaximal (maximalIdeal R) (maximalIdeal B),
     ← IsFractionRing.finrank_eq R F B L] at hsum
   exact hsum

@@ -180,7 +180,7 @@ variable {ℓ} {W : Scheme.{u}} [CompactSpace W] [QuasiSeparatedSpace W]
 noncomputable def endValueRingHom (x : W) :
     End (Mod.regular (condensedRingObj (Profinite.padicAlgClRingObj.{u} ℓ) W)) →+*
       PadicAlgCl ℓ :=
-  (((Pi.evalRingHom _ x).comp ContinuousMap.coeFnRingHom).comp
+  (((Pi.evalRingHom _ x).comp (FunLike.coeRingHom _)).comp
     (PadicAlgCl.finiteIntermediateFieldValued ℓ W).subtype).comp
     (endRegularRingEquiv ℓ W).toRingHom
 

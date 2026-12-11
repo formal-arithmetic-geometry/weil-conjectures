@@ -71,7 +71,7 @@ theorem idealAnnihilatorPresheaf_isSheaf {X : Scheme.{u}} {P : X.Modules}
     intro i k
     exact congrArg Subtype.val (hsf i k)
   obtain ⟨s, hs, huniq⟩ := A.existsUnique_gluing W (fun i ↦ (sf i).val) hcompat
-  change ∀ i, F.presheaf.map (Opens.leSupr W i).op s = (sf i).val at hs
+  change ∀ i, F.presheaf.map (Opens.leISup W i).op s = (sf i).val at hs
   have hmem : s ∈ idealAnnihilatorSections j F (iSup W) := by
     intro V hV b
     apply A.eq_of_locally_eq' (fun i ↦ V ⊓ W i) V

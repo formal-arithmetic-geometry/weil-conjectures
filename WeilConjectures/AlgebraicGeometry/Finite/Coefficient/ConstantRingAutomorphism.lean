@@ -296,7 +296,7 @@ theorem exists_idempotents_etaleOriginRing_iso [Finite Λ]
     have h₂ := map_mul θ (θ.symm (g τ)) (constSection (ProEt.mk (𝟙 T)) (τ l))
     refine (congrArg (fun f : C((ProEt.mk (𝟙 T)).left, Λ) ↦ f x) h₁).trans
       (Eq.trans ?_ (congrArg (fun f : C((ProEt.mk (𝟙 T)).left, Λ) ↦ f x) h₂).symm)
-    rw [ContinuousMap.mul_apply, ContinuousMap.mul_apply, RingEquiv.apply_symm_apply,
+    rw [mul_apply, mul_apply, RingEquiv.apply_symm_apply,
       sectionEquiv_constSection, ContinuousMap.const_apply]
     by_cases h : S x = ⇑τ
     · rw [← congrFun h l]

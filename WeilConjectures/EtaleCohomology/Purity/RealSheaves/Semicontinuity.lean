@@ -409,7 +409,7 @@ private theorem wnorm_localPoly_le {r : ℝ} (hr : 0 ≤ r) {β : ℝ} (x : C.fi
         gcongr
         linarith [Real.add_one_le_exp c]
     _ = Real.exp (Module.finrank (PadicAlgCl l) V * c) := by
-        rw [← Real.exp_nat_mul]
+        rw [← Real.exp_natCast_mul]
 
 variable (W l ρ ι)
 

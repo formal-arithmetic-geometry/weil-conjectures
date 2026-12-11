@@ -162,9 +162,9 @@ lemma continuousMonoidHomPadicEquiv_mul (b b' : G →ₜ* Multiplicative ℤ_[l]
   have hadd := congrArg (fun χ ↦ (χ g).toAdd.down) (sheafHEquivContinuousMonoidHom_add _ s G
     ((continuousMonoidHomPadicEquiv l s G b).val n) ((continuousMonoidHomPadicEquiv l s G b').val
         n))
-  simp only [ContinuousMonoidHom.mul_apply, toAdd_mul, ULift.add_down, h₁, h₂] at hadd
+  simp only [mul_apply, toAdd_mul, ULift.add_down, h₁, h₂] at hadd
   refine (sheafHEquivContinuousMonoidHom_continuousMonoidHomPadicEquiv l s G (b * b') n g).trans ?_
-  rw [ContinuousMonoidHom.mul_apply, toAdd_mul, map_add]
+  rw [mul_apply, toAdd_mul, map_add]
   exact hadd.symm
 
 /-- The group isomorphism `Hom_cont(π₁(Y, s), ℤ_ℓ) ≃+ lim_n H¹(Y_ét, ℤ/ℓⁿ)` underlying the

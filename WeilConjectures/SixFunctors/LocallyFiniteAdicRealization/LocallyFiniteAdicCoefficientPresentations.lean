@@ -128,7 +128,7 @@ private theorem native_one (U : X.ProEtᵒᵖ) :
   have h := congrArg (fun s : (ringSheaf l X).obj.obj U ↦ s.down.1 x) (one_mul b)
   rw [native_mul] at h
   change (1 : (ringSheaf l X).obj.obj U).down.1 x * 1 = 1 at h
-  simpa only [mul_one, ContinuousMap.one_apply] using h
+  simpa only [mul_one, one_apply] using h
 
 private def rationalNativeInclusion (i : E →ₐ[ℚ_[l]] PadicAlgCl l) :
     rationalCoefficientSheaf l X E ⟶ ringSheaf l X := by

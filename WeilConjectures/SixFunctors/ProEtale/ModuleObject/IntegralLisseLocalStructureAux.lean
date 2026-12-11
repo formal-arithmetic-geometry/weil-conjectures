@@ -582,7 +582,7 @@ theorem integralMatrix_pivot_data (X : Scheme.{u}) {n t : ℕ}
         hp'0).subtype_mk _⟩
     have huu' : u * u' = 1 := by
       refine ContinuousMap.ext fun x ↦ Subtype.ext ?_
-      simp only [ContinuousMap.mul_apply, ContinuousMap.one_apply, MulMemClass.coe_mul,
+      simp only [mul_apply, one_apply, MulMemClass.coe_mul,
         OneMemClass.coe_one, u, u', ContinuousMap.coe_mk]
       rw [div_mul_div_comm, mul_comm, div_self (mul_ne_zero hϖe (hp'0 x))]
     let V' : Mod.regular (continuousAbRing X O) ≅ Mod.regular (continuousAbRing X O) :=
@@ -602,7 +602,7 @@ theorem integralMatrix_pivot_data (X : Scheme.{u}) {n t : ℕ}
       apply regularCoefficient_injective X O
       rw [regularCoefficient_comp, regularCoefficient_multiplier, regularCoefficient_multiplier]
       refine ContinuousMap.ext fun x ↦ Subtype.ext ?_
-      simp only [ContinuousMap.mul_apply, ContinuousMap.const_apply, MulMemClass.coe_mul, u,
+      simp only [mul_apply, ContinuousMap.const_apply, MulMemClass.coe_mul, u,
         ContinuousMap.coe_mk]
       rw [div_mul_cancel₀ _ hϖe]
     rw [← hc] at key

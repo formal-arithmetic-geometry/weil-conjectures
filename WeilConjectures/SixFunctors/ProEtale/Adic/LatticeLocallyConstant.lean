@@ -68,7 +68,7 @@ lemma map_smul_of_locally_natCast {U : X.ProEt} (g : C(U.left, R))
   rw [← hψ f, map_sectionAct, ← hψ f]
   have h1 : (g • m).comp f.left.base.hom = n x • m.comp f.left.base.hom := by
     ext y
-    simp only [ContinuousMap.comp_apply, ContinuousMap.smul_apply', ContinuousMap.smul_apply]
+    simp only [ContinuousMap.comp_apply, ContinuousMap.smul_apply', smul_apply]
     rw [show g (f.left.base y) = n x from hn x _ y.property, Nat.cast_smul_eq_nsmul]
   rw [h1, map_nsmul]
   have h2 : (adicConstantSheaf l X).obj.map f.op
