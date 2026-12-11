@@ -1212,22 +1212,22 @@ theorem completedCondensedIntegral (X : Scheme.{u}) (l : ℕ) [Fact l.Prime]
         (k (n + 1)).hom ≫ completedConstantMap X
           (Ideal.Quotient.factorPow (Ideal.span {π}) (Nat.le_succ (n + 1)))) := by
   classical
-  let := PadicAlgCl.normedFieldOfAlgebra l E.1
-  let : NormedAlgebra ℚ_[l] E.1 :=
+  let := PadicAlgCl.normedFieldOfAlgebra l E.val
+  let : NormedAlgebra ℚ_[l] E.val :=
     { norm_smul_le c x := by
-        change ‖algebraMap E.1 (PadicAlgCl l) (c • x)‖ ≤
-          ‖c‖ * ‖algebraMap E.1 (PadicAlgCl l) x‖
+        change ‖algebraMap E.val (PadicAlgCl l) (c • x)‖ ≤
+          ‖c‖ * ‖algebraMap E.val (PadicAlgCl l) x‖
         erw [Algebra.smul_def, map_mul, ← IsScalarTower.algebraMap_apply, norm_mul,
           PadicAlgCl.norm_extends] }
-  let : ProperSpace E.1 := FiniteDimensional.proper ℚ_[l] E.1
+  let : ProperSpace E.val := FiniteDimensional.proper ℚ_[l] E.val
   let R := PadicAlgCl.integers l E
-  have hball : (R : Set E.1) = Metric.closedBall 0 1 := by
+  have hball : (R : Set E.val) = Metric.closedBall 0 1 := by
     ext x
     change ‖x‖₊ ≤ 1 ↔ dist x 0 ≤ 1
     simp only [dist_zero_right, ← NNReal.coe_le_coe, NNReal.coe_one]
     rfl
   let : CompactSpace R := isCompact_iff_compactSpace.mp
-    (hball ▸ isCompact_closedBall (0 : E.1) 1)
+    (hball ▸ isCompact_closedBall (0 : E.val) 1)
   let Q := completedResidue l E π
   let : ∀ n, Finite (Q n) := fun n ↦ by
     change Finite (R ⧸ (Ideal.span {π}) ^ (n + 1))
@@ -1374,19 +1374,19 @@ theorem completedCondensedRational (l : ℕ) [Fact l.Prime]
           ((coefficientPullbackIso f
               (Mon.mk (Profinite.padicIntegersRingObj l E))).hom).hom ≫ (j X n).hom) := by
   classical
-  let := PadicAlgCl.normedFieldOfAlgebra l E.1
-  let : NormedAlgebra ℚ_[l] E.1 :=
+  let := PadicAlgCl.normedFieldOfAlgebra l E.val
+  let : NormedAlgebra ℚ_[l] E.val :=
     { norm_smul_le c x := by
-        change ‖algebraMap E.1 (PadicAlgCl l) (c • x)‖ ≤
-          ‖c‖ * ‖algebraMap E.1 (PadicAlgCl l) x‖
+        change ‖algebraMap E.val (PadicAlgCl l) (c • x)‖ ≤
+          ‖c‖ * ‖algebraMap E.val (PadicAlgCl l) x‖
         rw [Algebra.smul_def, map_mul, ← IsScalarTower.algebraMap_apply, norm_mul,
           PadicAlgCl.norm_extends] }
   exact completedRationalOfTelescope l
     (Profinite.padicIntegersCondensedRing l E)
     (Profinite.padicSubfieldCondensedRing l E)
     (Profinite.padicIntegersCondensedRingToPadicSubfieldCondensedRing l E)
-    (fun X ↦ CondensedRing.completedIntegralRegularTelescope l E.1 X)
-    (fun X ↦ CondensedRing.completedScalarIso l E.1 X)
+    (fun X ↦ CondensedRing.completedIntegralRegularTelescope l E.val X)
+    (fun X ↦ CondensedRing.completedScalarIso l E.val X)
 
 /-- The canonical finite-subextension cocone is a colimit in ring objects.
 -/

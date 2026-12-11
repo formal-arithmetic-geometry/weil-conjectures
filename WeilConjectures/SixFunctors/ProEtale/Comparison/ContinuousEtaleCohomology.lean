@@ -238,7 +238,7 @@ theorem nonempty_continuousEtaleCohomology_iso
     intro n
     have := isIso_derivedComparisonAdjunction_unit_app A X
       ((DerivedCategory.singleFunctor S 0).obj (F.obj n))
-      ((DerivedCategory.Plus.singleFunctor S 0).obj (F.obj n)).2
+      ((DerivedCategory.Plus.singleFunctor S 0).obj (F.obj n)).property
     dsimp [η', η]
     infer_instance
   let E : F ⋙ DerivedCategory.singleFunctor S 0 ⋙ Etale.rightDerivedGlobalSections A X ≅

@@ -137,6 +137,29 @@ Out-of-memory kills (exit 137) can be real: three `WeilSheaf` modules peaked at 
 4 GB) from kernel unfolding of `upperStarCongr`; fixed (1.7 GB, recipe in `fix-patterns.txt`). Check
 memory with a peak-RSS sampler, not only `lake lean`.
 
+### Latest `.orchestra/validation.sh` run (`3f66b192f3d`, `lake build --wfail`)
+
+It reports 22 failing targets, all of them already covered by a package:
+
+| Failing target | Why | Package |
+|---|---|---|
+| the 16 modules of P01–P08 | errors (plus 27 numeric projections and 1 unused tactic in them) | P01–P08 |
+| `AlgebraicGeometry/CohomologyFractionMayerVietorisExact` | `longDeclaration` (219 lines) | LD1 |
+| `AlgebraicGeometry/Curve/InvertibleSymmetricAlgebraCoproduct` | `longDeclaration` (341) | LD1 |
+| `AlgebraicGeometry/ProjectiveSpaceReindexIsIso` | `longDeclaration` (213) | LD2 |
+| `AlgebraicGeometry/SectionResolutionConjugationIdentities` | `longDeclaration` (383) | LD2 |
+| `AlgebraicGeometry/StrictCompletionRestriction/StrictSectionQuotientTensorModels` | `longDeclaration` (206) | LD2 |
+| `SixFunctors/ProEtale/Comparison/ContinuousEtaleCohomology` | 1 numeric projection | fixed after the run (NP) |
+
+The 28 numeric projections of that run are fixed (`fixwarn.pl`). Only 5 of the 205 long
+declarations in modules that build show up, because the validation build restores most modules from
+the cache without replaying their warnings; the other 200 fail `--wfail` as soon as their module is
+recompiled, which is why LD1–LD4 list all of them.
+
+`POOL` is deliberately not a work package: its 4684 modules each import failing modules of two or
+more packages and form one connected component, so they cannot be handed out without overlapping
+P01–P08. They become the next frontier packages after the build that follows P01–P08.
+
 ### Warning packages
 
 | Package | Content | Size | Mechanical? |
