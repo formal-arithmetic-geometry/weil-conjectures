@@ -232,3 +232,13 @@ Earlier mistakes on this branch to watch for
   `let` in `rfl` restatements of a def.
 - A local instance mentioning a privately imported constant (e.g. `Scheme.etaleConstantModuleRing`)
   must be a `private instance`, not `local instance`.
+- `X.app _ ≪≫ (DerivedCategory.singleFunctor _ 0).mapIso e` mismatches are usually an unsolved
+  universe: `singleFunctor.{u + 1} _ 0` is often enough. In def bodies,
+  `refine a ≪≫ b ≪≫ ?_; exact c` fixes it without changing the term (downstream `rfl` keeps working).
+- `reflectsFiniteColimitsOfReflectsIsomorphisms` -> `reflectsFiniteColimits_of_reflectsIsomorphisms`.
+- `Matrix.toLin'_toMatrix'` deprecated: write `(LinearMap.toMatrix' g).mulVecLin`, use
+  `LinearMap.mulVecLin_toMatrix'`.
+- `Iso.inv_hom_id_app` across `quotient.obj (F.mapHomologicalComplex.obj X.as)` vs
+  `(F.mapHomotopyCategory _).obj X`: `erw`.
+- Iso chains in private lemma statements: typed `let e' : … := …` inside the statement, proof starts
+  with `dsimp only`.

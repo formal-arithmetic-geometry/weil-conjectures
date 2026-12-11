@@ -41,6 +41,6 @@ theorem orderedProjection_eq_symmetry {X Y : Scheme.{u}} (f : X ⟶ Y)
             ((upperStar B f).leftDerivedFunctor.obj K)) := by
   simp only [derivedTensorSymmetry, DerivedCategory.canonicalTensorSymmetry,
     BraidedCategory.curriedBraidingNatIso_hom_app_app]
-  convert orderedProjection_eq B f E K using 3 <;> rfl
+  convert orderedProjection_eq B f E K using 3
 
 end AlgebraicGeometry.Etale

@@ -84,8 +84,8 @@ theorem boundedConstructible_tensor_unit :
         let e1 : Mod.regular (H.obj F) ≅ Mod.finiteFree (H.obj F) 1 :=
           (biproductUniqueIso (fun _ : Fin 1 ↦ Mod.regular (H.obj F))).symm
         refine ⟨1, 0, 0, ⟨e'.symm ≪≫ e1 ≪≫ ?_⟩⟩
-        exact (cokernelZeroIsoTarget (X := Mod.finiteFree (H.obj F) 0)
-          (Y := Mod.finiteFree (H.obj F) 1)).symm⟩
+        exact (cokernelZeroIsoTarget (X := Mod.finiteFree (H.obj F) 1)
+          (Y := Mod.finiteFree (H.obj F) 0)).symm⟩
     exact constructible_of_iso (e.symm ≪≫ (DerivedCategory.homologyFunctor C 0).mapIso eUnit) hr
   · by_cases hneg : n < 0
     · have hz := DerivedCategory.isZero_of_isGE U 0 n hneg

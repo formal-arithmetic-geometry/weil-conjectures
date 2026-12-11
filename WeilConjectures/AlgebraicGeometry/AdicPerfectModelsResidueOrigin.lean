@@ -52,10 +52,13 @@ private theorem bounded_residueOrigin (X : Scheme.{u})
   apply DerivedCategory.prop_of_bounded Q P
   · rintro F ⟨G, hG, ⟨e⟩⟩
     have := hG
+    let e' : (DerivedCategory.singleFunctor
+          (Sheaf (ProEt.topology X) (ModuleCat.{u + 1} k)) 0).obj (N.obj G) ≅
+        (DerivedCategory.singleFunctor (Sheaf (ProEt.topology X) (ModuleCat.{u + 1} k)) 0).obj F :=
+      (DerivedCategory.singleFunctor _ 0).mapIso e
     exact ⟨(DerivedCategory.singleFunctor _ 0).obj G,
       Etale.DerivedCategory.boundedConstructible_singleFunctor_obj G 0,
-      ⟨(N.mapDerivedCategorySingleFunctor 0).app G ≪≫
-        (DerivedCategory.singleFunctor _ 0).mapIso e⟩⟩
+      ⟨(N.mapDerivedCategorySingleFunctor 0).app G ≪≫ e'⟩⟩
   · obtain ⟨a, b, _, h⟩ := hb
     exact ⟨⟨a, (DerivedCategory.isGE_iff K a).mpr (fun q hq ↦ h q (.inl hq))⟩,
       ⟨b, (DerivedCategory.isLE_iff K b).mpr (fun q hq ↦ h q (.inr hq))⟩⟩

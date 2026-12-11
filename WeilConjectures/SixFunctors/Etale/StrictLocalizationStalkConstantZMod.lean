@@ -62,7 +62,7 @@ theorem nonempty_iso_forget₂_sheafFiber_higherDirectImage {Λ : Type (u + 1)} 
   exact ⟨(E.app _).symm ≪≫ (Scheme.pointSmallEtale s).sheafFiber.mapIso e₁ ≪≫
     asIso (r ≫ strictHenselizationCohomologyComparison s f ((sheafForget₂ Λ _).obj F) q) ≪≫
     (Etale.cohomology AddCommGrpCat.{u + 1} _ (q : ℤ)).mapIso
-      ((DerivedCategory.singleFunctor _ 0).mapIso
+      ((DerivedCategory.singleFunctor.{u + 1} _ 0).mapIso
         (asIso (upperStarForget₂Comparison Λ p F))) ≪≫ (e₂.app _).symm⟩
 
 /-- **The stalk formula for the constant sheaf `ℤ/ℓ`**: for `f : U ⟶ Z` quasi-compact
