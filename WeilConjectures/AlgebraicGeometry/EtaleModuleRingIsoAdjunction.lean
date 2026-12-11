@@ -26,6 +26,111 @@ open scoped TensorProduct ChangeOfRings
 
 namespace AlgebraicGeometry
 
+/-- The linearity criterion yields an adjunction for module sheaves over `Lr.obj RV`. -/
+private theorem exists_module_adjunction (U V : Scheme.{u}) (f : U ⟶ V)
+    (RV : Sheaf V.smallEtaleTopology CommRingCat.{u + 1})
+    (Lr : Sheaf V.smallEtaleTopology CommRingCat.{u + 1} ⥤ Sheaf U.smallEtaleTopology
+      CommRingCat.{u + 1})
+      (ar : Lr ⊣ (MorphismProperty.Over.pullback @Etale ⊤ f).sheafPushforwardContinuous
+        CommRingCat.{u + 1} (V.smallGrothendieckTopology @Etale) (U.smallGrothendieckTopology
+        @Etale))
+    (L0 : SheafOfModules.{u + 1} ((sheafCompose V.smallEtaleTopology (forget₂ CommRingCat.{u +
+      1} RingCat.{u + 1})).obj RV) ⥤ SheafOfModules.{u + 1} ((sheafCompose U.smallEtaleTopology
+      (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).obj (Lr.obj RV)))
+    (e0 : L0 ⋙ SheafOfModules.toSheaf ((sheafCompose U.smallEtaleTopology (forget₂
+        CommRingCat.{u + 1} RingCat.{u + 1})).obj (Lr.obj RV)) ≅ SheafOfModules.toSheaf
+        ((sheafCompose V.smallEtaleTopology (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).obj RV)
+        ⋙ Etale.upperStar AddCommGrpCat.{u + 1} f)
+    (hlin : ∀ (G : SheafOfModules.{u + 1} ((sheafCompose V.smallEtaleTopology
+        (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).obj RV)) (F : SheafOfModules.{u + 1}
+        ((sheafCompose U.smallEtaleTopology
+        (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).obj (Lr.obj RV)))
+          (alpha : (Etale.upperStar AddCommGrpCat.{u + 1} f).obj ((SheafOfModules.toSheaf
+        ((sheafCompose V.smallEtaleTopology
+        (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).obj RV)).obj G) ⟶
+        (SheafOfModules.toSheaf ((sheafCompose U.smallEtaleTopology
+        (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).obj (Lr.obj RV))).obj F),
+        (∃ h : L0.obj G ⟶ F, (SheafOfModules.toSheaf ((sheafCompose U.smallEtaleTopology
+        (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).obj (Lr.obj RV))).map h = e0.hom.app G
+        ≫ alpha) ↔
+          ∃ k : G ⟶ (SheafOfModules.pushforward
+        (J := V.smallGrothendieckTopology @Etale)
+        (K := U.smallGrothendieckTopology @Etale)
+        (F := MorphismProperty.Over.pullback @Etale ⊤ f)
+        ((sheafCompose V.smallEtaleTopology
+          (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).map (ar.unit.app RV))).obj F,
+        (SheafOfModules.toSheaf ((sheafCompose V.smallEtaleTopology
+        (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).obj RV)).map k =
+        (Etale.upperStarLowerStarAdjunction AddCommGrpCat.{u + 1} f).homEquiv
+        ((SheafOfModules.toSheaf ((sheafCompose V.smallEtaleTopology
+        (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).obj RV)).obj G)
+        ((SheafOfModules.toSheaf ((sheafCompose U.smallEtaleTopology
+        (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).obj (Lr.obj RV))).obj F) alpha) :
+    let CV := sheafCompose V.smallEtaleTopology (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})
+    let CU := sheafCompose U.smallEtaleTopology (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})
+    let FV := SheafOfModules.toSheaf.{u + 1} (CV.obj RV)
+    let F0 := SheafOfModules.toSheaf.{u + 1} (CU.obj (Lr.obj RV))
+    let R0 := SheafOfModules.pushforward.{u + 1}
+      (J := V.smallGrothendieckTopology @Etale) (K := U.smallGrothendieckTopology @Etale)
+      (R := CU.obj (Lr.obj RV)) (S := CV.obj RV)
+      (F := MorphismProperty.Over.pullback @Etale ⊤ f) (CV.map (ar.unit.app RV))
+    let a := Etale.upperStarLowerStarAdjunction AddCommGrpCat.{u + 1} f
+    ∃ a0 : L0 ⊣ R0, ∀ G F (h : L0.obj G ⟶ F),
+      FV.map (a0.homEquiv G F h) =
+        a.homEquiv (FV.obj G) (F0.obj F) (e0.inv.app G ≫ F0.map h) := by
+  classical
+  intro CV CU FV F0 R0 a
+  have forward (G) (F) (h : L0.obj G ⟶ F) :
+      ∃ k : G ⟶ R0.obj F,
+        FV.map k = a.homEquiv (FV.obj G) (F0.obj F) (e0.inv.app G ≫ F0.map h) := by
+    apply (hlin G F _).mp
+    exact ⟨h, by simp [F0, CU]⟩
+  have backward (G) (F) (k : G ⟶ R0.obj F) :
+      ∃ h : L0.obj G ⟶ F,
+        F0.map h = e0.hom.app G ≫ (a.homEquiv (FV.obj G) (F0.obj F)).symm (FV.map k) := by
+    apply (hlin G F _).mpr
+    exact ⟨k, by simp [a, FV, F0, CV, CU]⟩
+  let he (G) (F) : (L0.obj G ⟶ F) ≃ (G ⟶ R0.obj F) :=
+    { toFun := fun h ↦ (forward G F h).choose
+      invFun := fun k ↦ (backward G F k).choose
+      left_inv := fun h ↦ by
+        apply F0.map_injective
+        rw [(backward G F _).choose_spec, (forward G F h).choose_spec]
+        simp
+      right_inv := fun k ↦ by
+        apply FV.map_injective
+        rw [(forward G F _).choose_spec, (backward G F k).choose_spec]
+        simp }
+  have he_spec (G) (F) (h : L0.obj G ⟶ F) :
+      FV.map (he G F h) =
+        a.homEquiv (FV.obj G) (F0.obj F) (e0.inv.app G ≫ F0.map h) :=
+    (forward G F h).choose_spec
+  have he_inv_spec (G) (F) (k : G ⟶ R0.obj F) :
+      F0.map ((he G F).symm k) =
+        e0.hom.app G ≫ (a.homEquiv (FV.obj G) (F0.obj F)).symm (FV.map k) :=
+    (backward G F k).choose_spec
+  let core : Adjunction.CoreHomEquiv L0 R0 :=
+    { homEquiv := he
+      homEquiv_naturality_left_symm := by
+        intro G' G F g k
+        apply F0.map_injective
+        rw [he_inv_spec, F0.map_comp, he_inv_spec, FV.map_comp]
+        rw [a.homEquiv_naturality_left_symm]
+        have hn := e0.hom.naturality g
+        dsimp at hn
+        simpa only [Category.assoc] using congrArg
+          (fun z ↦ z ≫ (a.homEquiv (FV.obj G) (F0.obj F)).symm (FV.map k)) hn.symm
+      homEquiv_naturality_right := by
+        intro G F F' h g
+        apply FV.map_injective
+        rw [he_spec, FV.map_comp, he_spec, F0.map_comp]
+        rw [← Category.assoc, a.homEquiv_naturality_right]
+        rfl }
+  let a0 := Adjunction.mkOfHomEquiv core
+  refine ⟨a0, fun G F h ↦ ?_⟩
+  rw [Adjunction.mkOfHomEquiv_homEquiv]
+  exact he_spec G F h
+
 set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
@@ -117,58 +222,11 @@ theorem etaleModuleRingIsoAdjunction (U V : Scheme.{u}) (f : U ⟶ V)
     (R := CU.obj (Lr.obj RV)) (S := CV.obj RV)
     (F := MorphismProperty.Over.pullback @Etale ⊤ f) (CV.map (ar.unit.app RV))
   let a := Etale.upperStarLowerStarAdjunction AddCommGrpCat.{u + 1} f
-  have forward (G) (F) (h : L0.obj G ⟶ F) :
-      ∃ k : G ⟶ R0.obj F,
-        FV.map k = a.homEquiv (FV.obj G) (F0.obj F) (e0.inv.app G ≫ F0.map h) := by
-    apply (hlin G F _).mp
-    exact ⟨h, by simp [F0, CU]⟩
-  have backward (G) (F) (k : G ⟶ R0.obj F) :
-      ∃ h : L0.obj G ⟶ F,
-        F0.map h = e0.hom.app G ≫ (a.homEquiv (FV.obj G) (F0.obj F)).symm (FV.map k) := by
-    apply (hlin G F _).mpr
-    exact ⟨k, by simp [a, FV, F0, CV, CU]⟩
-  let he (G) (F) : (L0.obj G ⟶ F) ≃ (G ⟶ R0.obj F) :=
-    { toFun := fun h ↦ (forward G F h).choose
-      invFun := fun k ↦ (backward G F k).choose
-      left_inv := fun h ↦ by
-        apply F0.map_injective
-        rw [(backward G F _).choose_spec, (forward G F h).choose_spec]
-        simp
-      right_inv := fun k ↦ by
-        apply FV.map_injective
-        rw [(forward G F _).choose_spec, (backward G F k).choose_spec]
-        simp }
-  have he_spec (G) (F) (h : L0.obj G ⟶ F) :
-      FV.map (he G F h) =
-        a.homEquiv (FV.obj G) (F0.obj F) (e0.inv.app G ≫ F0.map h) :=
-    (forward G F h).choose_spec
-  have he_inv_spec (G) (F) (k : G ⟶ R0.obj F) :
-      F0.map ((he G F).symm k) =
-        e0.hom.app G ≫ (a.homEquiv (FV.obj G) (F0.obj F)).symm (FV.map k) :=
-    (backward G F k).choose_spec
-  let core : Adjunction.CoreHomEquiv L0 R0 :=
-    { homEquiv := he
-      homEquiv_naturality_left_symm := by
-        intro G' G F g k
-        apply F0.map_injective
-        rw [he_inv_spec, F0.map_comp, he_inv_spec, FV.map_comp]
-        rw [a.homEquiv_naturality_left_symm]
-        have hn := e0.hom.naturality g
-        dsimp at hn
-        simpa only [Category.assoc] using congrArg
-          (fun z ↦ z ≫ (a.homEquiv (FV.obj G) (F0.obj F)).symm (FV.map k)) hn.symm
-      homEquiv_naturality_right := by
-        intro G F F' h g
-        apply FV.map_injective
-        rw [he_spec, FV.map_comp, he_spec, F0.map_comp]
-        rw [← Category.assoc, a.homEquiv_naturality_right]
-        rfl }
-  let a0 := Adjunction.mkOfHomEquiv core
+  obtain ⟨a0, ha0⟩ := exists_module_adjunction U V f RV Lr ar L0 e0 hlin
   have a0_spec (G) (F) (h : L0.obj G ⟶ F) :
       FV.map (a0.homEquiv G F h) =
-        a.homEquiv (FV.obj G) (F0.obj F) (e0.inv.app G ≫ F0.map h) := by
-    rw [Adjunction.mkOfHomEquiv_homEquiv]
-    exact he_spec G F h
+        a.homEquiv (FV.obj G) (F0.obj F) (e0.inv.app G ≫ F0.map h) :=
+    ha0 G F h
   let : (𝟭 U.Etale).IsContinuous
       (U.smallGrothendieckTopology @Etale) (U.smallGrothendieckTopology @Etale) :=
     Functor.isContinuous_id _
