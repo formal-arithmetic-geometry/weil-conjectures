@@ -249,3 +249,7 @@ Earlier mistakes on this branch to watch for
   pass `(C := DerivedCategory X)`.
 - `lim.PreservesZeroMorphisms` timeouts on `Mod O` towers: private instance via
   `Functor.additive_of_preserves_binary_products _`.
+- `unfold projection` "failed to unfold" on an `@[irreducible]` match-def made `local semireducible`:
+  delete the `unfold`; the following `rfl`/`dsimp` closes the goal.
+- `simpa only [d, …] using h` with `d` an `@[irreducible]` def defined by tactics now leaves
+  `⋯.mpr (…)`: simplify `h` and the goal separately, then `exact h`.

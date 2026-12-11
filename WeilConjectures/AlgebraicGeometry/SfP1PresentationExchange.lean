@@ -53,7 +53,6 @@ theorem secondProjectionShriek_hom_app
     (eqToIso (secondProjectionShriek_eq A f)).hom.app B =
       𝟙 ((rightDerivedLowerShriek (ModuleCat.{u + 1} A) (pullback.snd f f)).obj B) := by
   rw [eqToIso.hom, eqToHom_refl, NatTrans.id_app]
-  unfold projection
   rfl
 
 /-- The second projection comparison with a fixed, reduced source functor. -/
