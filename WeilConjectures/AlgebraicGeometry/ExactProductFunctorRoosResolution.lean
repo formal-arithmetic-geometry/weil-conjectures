@@ -61,7 +61,7 @@ private theorem inclusion_natural
     (χ : ∀ X p, (H.obj X).X (p + 1) ≅ (roosP X).X (p + 1) ⊞ (roosP X).X p)
     (hm : ∀ {X Y} (f : X ⟶ Y) p, (H.map f).f (p + 1) ≫ (χ Y p).hom =
       (χ X p).hom ≫ biprod.map ((roosPmap f).f (p + 1)) ((roosPmap f).f p))
-    (ι : ∀ X, limit X.asFunctor ⟶ H.obj X)
+    (ι : ∀ X : CochainComplex (ℕᵒᵖ ⥤ A) ℤ, limit X.asFunctor ⟶ H.obj X)
     (hi : ∀ X p, (ι X).f (p + 1) ≫ (χ X p).hom =
       biprod.lift ((Pi.lift (fun n : ℕ ↦ limit.π X.asFunctor (op n))).f (p + 1)) 0)
     {X Y} (f : X ⟶ Y) : roosLimitFunctor.map f ≫ ι Y = ι X ≫ H.map f := by
@@ -216,6 +216,258 @@ private theorem towerGrothendieck [IsGrothendieckAbelian.{v} A] :
     (Equivalence.congrLeft (AsSmall.equiv : ℕᵒᵖ ≌ AsSmall.{v} ℕᵒᵖ).symm)
 
 end Inclusions
+
+section RoosHelpers
+universe uA vA uB vB
+
+/-- The Roos inclusions are compatible with the comparisons `kappa` and `beta`. -/
+private theorem roosInclusion_comp_kappa {A : Type uA} [Category.{vA} A] [Abelian A]
+    [HasCountableProducts A] [HasLimitsOfShape ℕᵒᵖ A] {B : Type uB} [Category.{vB} B]
+    [Abelian B] [HasCountableProducts B] [HasLimitsOfShape ℕᵒᵖ B] (F : A ⥤ B) [F.Additive]
+    (HA : CochainComplex (ℕᵒᵖ ⥤ A) ℤ ⥤ CochainComplex A ℤ)
+    (HB : CochainComplex (ℕᵒᵖ ⥤ B) ℤ ⥤ CochainComplex B ℤ)
+    (chiA : ∀ (X : CochainComplex (ℕᵒᵖ ⥤ A) ℤ) (p : ℤ), (HA.obj X).X (p + 1) ≅
+      (∏ᶜ (fun n : ℕ ↦ X.asFunctor.obj (op n))).X (p + 1) ⊞
+        (∏ᶜ (fun n : ℕ ↦ X.asFunctor.obj (op n))).X p)
+    (chiB : ∀ (X : CochainComplex (ℕᵒᵖ ⥤ B) ℤ) (p : ℤ), (HB.obj X).X (p + 1) ≅
+      (∏ᶜ (fun n : ℕ ↦ X.asFunctor.obj (op n))).X (p + 1) ⊞
+        (∏ᶜ (fun n : ℕ ↦ X.asFunctor.obj (op n))).X p)
+    (kappa : ∀ X : CochainComplex (ℕᵒᵖ ⥤ A) ℤ,
+      (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj (HA.obj X) ≅ HB.obj
+        ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex
+          (ComplexShape.up ℤ)).obj X))
+    (beta : ∀ I : CochainComplex (ℕᵒᵖ ⥤ A) ℤ,
+      (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj (limit I.asFunctor) ≅ limit
+        ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex
+          (ComplexShape.up ℤ)).obj I).asFunctor)
+    (ιA : ∀ X : CochainComplex (ℕᵒᵖ ⥤ A) ℤ, limit X.asFunctor ⟶ HA.obj X)
+    (hiA : ∀ X p, (ιA X).f (p + 1) ≫ (chiA X p).hom =
+      biprod.lift ((Pi.lift (fun n : ℕ ↦ limit.π X.asFunctor (op n))).f (p + 1)) 0)
+    (ιB : ∀ X : CochainComplex (ℕᵒᵖ ⥤ B) ℤ, limit X.asFunctor ⟶ HB.obj X)
+    (hiB : ∀ X p, (ιB X).f (p + 1) ≫ (chiB X p).hom =
+      biprod.lift ((Pi.lift (fun n : ℕ ↦ limit.π X.asFunctor (op n))).f (p + 1)) 0)
+    (hkappa : ∀ (X : CochainComplex (ℕᵒᵖ ⥤ A) ℤ) (p : ℤ) (n : ℕ),
+        (kappa X).hom.f (p + 1) ≫ (chiB ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj
+          F).mapHomologicalComplex (ComplexShape.up ℤ)).obj X) p).hom ≫ biprod.fst ≫
+            (Pi.π (fun k : ℕ ↦ ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex
+              (ComplexShape.up ℤ)).obj X).asFunctor.obj (op k)) n).f (p + 1) =
+          F.map ((chiA X p).hom ≫ biprod.fst ≫
+            (Pi.π (fun k : ℕ ↦ X.asFunctor.obj (op k)) n).f (p + 1)) ∧
+        (kappa X).hom.f (p + 1) ≫ (chiB ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj
+          F).mapHomologicalComplex (ComplexShape.up ℤ)).obj X) p).hom ≫ biprod.snd ≫
+            (Pi.π (fun k : ℕ ↦ ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex
+              (ComplexShape.up ℤ)).obj X).asFunctor.obj (op k)) n).f p =
+          F.map ((chiA X p).hom ≫ biprod.snd ≫
+            (Pi.π (fun k : ℕ ↦ X.asFunctor.obj (op k)) n).f p))
+    (hbeta : ∀ (I : CochainComplex (ℕᵒᵖ ⥤ A) ℤ) (n : ℕ), (beta I).hom ≫
+        limit.π ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex
+          (ComplexShape.up ℤ)).obj I).asFunctor (op n) =
+        (F.mapHomologicalComplex (ComplexShape.up ℤ)).map (limit.π I.asFunctor (op n)))
+    (I : CochainComplex (ℕᵒᵖ ⥤ A) ℤ) :
+    (F.mapHomologicalComplex (ComplexShape.up ℤ)).map (ιA I) ≫ (kappa I).hom =
+      (beta I).hom ≫ ιB ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex
+        (ComplexShape.up ℤ)).obj I) := by
+  let Fc := F.mapHomologicalComplex (ComplexShape.up ℤ)
+  let Ft := ((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex (ComplexShape.up ℤ)
+  change Fc.map (ιA I) ≫ (kappa I).hom = (beta I).hom ≫ ιB (Ft.obj I)
+  apply HomologicalComplex.Hom.ext
+  funext i
+  obtain ⟨p, rfl⟩ : ∃ p : ℤ, i = p + 1 := ⟨i - 1, by omega⟩
+  apply (cancel_mono (chiB (Ft.obj I) p).hom).mp
+  apply biprod.hom_ext
+  · apply product_component_ext _ (p + 1)
+    intro n
+    dsimp only [HomologicalComplex.comp_f, Fc, Functor.mapHomologicalComplex_map_f]
+    simp only [Category.assoc]
+    erw [(hkappa I p n).1]
+    rw [← F.map_comp]
+    simp only [← Category.assoc, hiA, hiB]
+    simp only [Category.assoc, biprod.lift_fst_assoc]
+    have hπA := congrArg (fun z ↦ z.f (p + 1))
+      (Pi.lift_comp_π (fun n : ℕ ↦ limit.π I.asFunctor (op n)) n)
+    have hπB := congrArg (fun z ↦ z.f (p + 1))
+      (Pi.lift_comp_π (fun n : ℕ ↦ limit.π (Ft.obj I).asFunctor (op n)) n)
+    simp only [HomologicalComplex.comp_f] at hπA hπB
+    erw [hπA, hπB]
+    exact (congrArg (fun z ↦ z.f (p + 1)) (hbeta I n)).symm
+  · apply product_component_ext _ p
+    intro n
+    dsimp only [HomologicalComplex.comp_f, Fc, Functor.mapHomologicalComplex_map_f]
+    simp only [Category.assoc]
+    erw [(hkappa I p n).2]
+    rw [← F.map_comp]
+    simp only [← Category.assoc, hiA, hiB]
+    simp [Category.assoc]
+
+/-- The derived unit is compatible with `lambda`, given the localization square. -/
+private theorem roosUnit_compat {A : Type uA} [Category.{vA} A] [Abelian A]
+    [HasCountableProducts A] [HasLimitsOfShape ℕᵒᵖ A] {B : Type uB} [Category.{vB} B]
+    [Abelian B] [HasCountableProducts B] [HasLimitsOfShape ℕᵒᵖ B]
+    [HasDerivedCategory.{wA} A] [HasDerivedCategory.{wA} (ℕᵒᵖ ⥤ A)]
+    [HasDerivedCategory.{wB} B] [HasDerivedCategory.{wB} (ℕᵒᵖ ⥤ B)]
+    (F : A ⥤ B) [F.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
+    (LA : DerivedCategory.{wA} (ℕᵒᵖ ⥤ A) ⥤ DerivedCategory.{wA} A)
+    (LB : DerivedCategory.{wB} (ℕᵒᵖ ⥤ B) ⥤ DerivedCategory.{wB} B)
+    (etaA : HomologicalComplex.complexOfFunctorsToFunctorToComplex ⋙
+      (lim : (ℕᵒᵖ ⥤ CochainComplex A ℤ) ⥤ CochainComplex A ℤ) ⋙ DerivedCategory.Q.{wA} ⟶
+        DerivedCategory.Q.{wA} ⋙ LA)
+    (etaB : HomologicalComplex.complexOfFunctorsToFunctorToComplex ⋙
+      (lim : (ℕᵒᵖ ⥤ CochainComplex B ℤ) ⥤ CochainComplex B ℤ) ⋙ DerivedCategory.Q.{wB} ⟶
+        DerivedCategory.Q.{wB} ⋙ LB)
+    (HA : CochainComplex (ℕᵒᵖ ⥤ A) ℤ ⥤ CochainComplex A ℤ)
+    (HB : CochainComplex (ℕᵒᵖ ⥤ B) ℤ ⥤ CochainComplex B ℤ)
+    (thetaA : DerivedCategory.Q.{wA} ⋙ LA ≅ HA ⋙ DerivedCategory.Q.{wA})
+    (thetaB : DerivedCategory.Q.{wB} ⋙ LB ≅ HB ⋙ DerivedCategory.Q.{wB})
+    (kappa : ∀ X : CochainComplex (ℕᵒᵖ ⥤ A) ℤ,
+      (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj (HA.obj X) ≅ HB.obj
+        ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex
+          (ComplexShape.up ℤ)).obj X))
+    (beta : ∀ I : CochainComplex (ℕᵒᵖ ⥤ A) ℤ,
+      (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj (limit I.asFunctor) ≅ limit
+        ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex
+          (ComplexShape.up ℤ)).obj I).asFunctor)
+    (ιA : ∀ X : CochainComplex (ℕᵒᵖ ⥤ A) ℤ, limit X.asFunctor ⟶ HA.obj X)
+    (ιB : ∀ X : CochainComplex (ℕᵒᵖ ⥤ B) ℤ, limit X.asFunctor ⟶ HB.obj X)
+    (lambda : LA ⋙ F.mapDerivedCategory ≅ (@Functor.mapDerivedCategory _ _ _ _ _ _ _ _
+        ((Functor.whiskeringRight ℕᵒᵖ _ _).obj F) inferInstance (⟨fun _ _ _ ↦ inferInstance⟩)
+        (⟨fun _ _ _ ↦ inferInstance⟩)) ⋙ LB)
+    (hsquare : ∀ X : CochainComplex (ℕᵒᵖ ⥤ A) ℤ,
+        (F.mapDerivedCategory).map (thetaA.hom.app X) ≫
+          F.mapDerivedCategoryFactors.hom.app (HA.obj X) ≫
+            DerivedCategory.Q.{wB}.map (kappa X).hom =
+          lambda.hom.app (DerivedCategory.Q.{wA}.obj X) ≫
+            LB.map ((@Functor.mapDerivedCategoryFactors _ _ _ _ _ _ _ _ ((Functor.whiskeringRight
+              ℕᵒᵖ _ _).obj F) inferInstance (⟨fun _ _ _ ↦ inferInstance⟩) (⟨fun _ _ _ ↦
+              inferInstance⟩)).hom.app X) ≫
+            thetaB.hom.app ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex
+              (ComplexShape.up ℤ)).obj X))
+    (huA : ∀ X : CochainComplex (ℕᵒᵖ ⥤ A) ℤ, etaA.app X ≫ thetaA.hom.app X =
+      DerivedCategory.Q.{wA}.map (ιA X))
+    (huB : ∀ X : CochainComplex (ℕᵒᵖ ⥤ B) ℤ, etaB.app X ≫ thetaB.hom.app X =
+      DerivedCategory.Q.{wB}.map (ιB X))
+    (hι : ∀ I : CochainComplex (ℕᵒᵖ ⥤ A) ℤ,
+      (F.mapHomologicalComplex (ComplexShape.up ℤ)).map (ιA I) ≫ (kappa I).hom =
+        (beta I).hom ≫ ιB ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex
+          (ComplexShape.up ℤ)).obj I))
+    (I : CochainComplex (ℕᵒᵖ ⥤ A) ℤ) :
+    (F.mapDerivedCategory).map (etaA.app I) ≫ lambda.hom.app (DerivedCategory.Q.{wA}.obj I) ≫
+        LB.map ((@Functor.mapDerivedCategoryFactors _ _ _ _ _ _ _ _ ((Functor.whiskeringRight
+          ℕᵒᵖ _ _).obj F) inferInstance (⟨fun _ _ _ ↦ inferInstance⟩) (⟨fun _ _ _ ↦
+          inferInstance⟩)).hom.app I) =
+      F.mapDerivedCategoryFactors.hom.app (limit I.asFunctor) ≫
+        DerivedCategory.Q.{wB}.map (beta I).hom ≫
+          etaB.app ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex
+            (ComplexShape.up ℤ)).obj I) := by
+  let Fc := F.mapHomologicalComplex (ComplexShape.up ℤ)
+  let Ft := ((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex (ComplexShape.up ℤ)
+  let FD := F.mapDerivedCategory
+  apply (cancel_mono (thetaB.hom.app (Ft.obj I))).mp
+  calc
+    _ = FD.map (etaA.app I ≫ thetaA.hom.app I) ≫
+        F.mapDerivedCategoryFactors.hom.app (HA.obj I) ≫
+        DerivedCategory.Q.map (kappa I).hom := by
+      rw [Functor.map_comp]
+      simpa only [Category.assoc] using congrArg (fun z ↦ FD.map (etaA.app I) ≫ z)
+        (hsquare I).symm
+    _ = F.mapDerivedCategoryFactors.hom.app (limit I.asFunctor) ≫
+        DerivedCategory.Q.map (Fc.map (ιA I) ≫ (kappa I).hom) := by
+      rw [huA, F.mapDerivedCategoryFactors_hom_naturality_assoc]
+      rw [Functor.map_comp]
+    _ = _ := by rw [hι, Functor.map_comp]; simp only [Category.assoc]; erw [huB]
+
+/-- The resolution formula follows from the compatibility of the derived units. -/
+private theorem roosResolution_of_unit {A : Type uA} [Category.{vA} A] [Abelian A]
+    [HasCountableProducts A] [HasLimitsOfShape ℕᵒᵖ A] [IsGrothendieckAbelian.{vA} A]
+    {B : Type uB} [Category.{vB} B] [Abelian B] [HasCountableProducts B]
+    [HasLimitsOfShape ℕᵒᵖ B] [IsGrothendieckAbelian.{vB} B]
+    [HasDerivedCategory.{wA} A] [HasDerivedCategory.{wA} (ℕᵒᵖ ⥤ A)]
+    [HasDerivedCategory.{wB} B] [HasDerivedCategory.{wB} (ℕᵒᵖ ⥤ B)]
+    (F : A ⥤ B) [F.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
+    (LA : DerivedCategory.{wA} (ℕᵒᵖ ⥤ A) ⥤ DerivedCategory.{wA} A)
+    (LB : DerivedCategory.{wB} (ℕᵒᵖ ⥤ B) ⥤ DerivedCategory.{wB} B)
+    (etaA : HomologicalComplex.complexOfFunctorsToFunctorToComplex ⋙
+      (lim : (ℕᵒᵖ ⥤ CochainComplex A ℤ) ⥤ CochainComplex A ℤ) ⋙ DerivedCategory.Q.{wA} ⟶
+        DerivedCategory.Q.{wA} ⋙ LA)
+    [LA.IsRightDerivedFunctor etaA
+      (HomologicalComplex.quasiIso (ℕᵒᵖ ⥤ A) (ComplexShape.up ℤ))]
+    (etaB : HomologicalComplex.complexOfFunctorsToFunctorToComplex ⋙
+      (lim : (ℕᵒᵖ ⥤ CochainComplex B ℤ) ⥤ CochainComplex B ℤ) ⋙ DerivedCategory.Q.{wB} ⟶
+        DerivedCategory.Q.{wB} ⋙ LB)
+    [LB.IsRightDerivedFunctor etaB
+      (HomologicalComplex.quasiIso (ℕᵒᵖ ⥤ B) (ComplexShape.up ℤ))]
+    (beta : ∀ I : CochainComplex (ℕᵒᵖ ⥤ A) ℤ,
+      (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj (limit I.asFunctor) ≅ limit
+        ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex
+          (ComplexShape.up ℤ)).obj I).asFunctor)
+    (lambda : LA ⋙ F.mapDerivedCategory ≅ (@Functor.mapDerivedCategory _ _ _ _ _ _ _ _
+        ((Functor.whiskeringRight ℕᵒᵖ _ _).obj F) inferInstance (⟨fun _ _ _ ↦ inferInstance⟩)
+        (⟨fun _ _ _ ↦ inferInstance⟩)) ⋙ LB)
+    (hunit : ∀ I : CochainComplex (ℕᵒᵖ ⥤ A) ℤ,
+      (F.mapDerivedCategory).map (etaA.app I) ≫ lambda.hom.app (DerivedCategory.Q.{wA}.obj I) ≫
+          LB.map ((@Functor.mapDerivedCategoryFactors _ _ _ _ _ _ _ _ ((Functor.whiskeringRight
+            ℕᵒᵖ _ _).obj F) inferInstance (⟨fun _ _ _ ↦ inferInstance⟩) (⟨fun _ _ _ ↦
+            inferInstance⟩)).hom.app I) =
+        F.mapDerivedCategoryFactors.hom.app (limit I.asFunctor) ≫
+          DerivedCategory.Q.{wB}.map (beta I).hom ≫
+            etaB.app ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex
+              (ComplexShape.up ℤ)).obj I)) :
+    ∀ (X I : CochainComplex (ℕᵒᵖ ⥤ A) ℤ) (q : X ⟶ I) [QuasiIso q]
+        [I.IsKInjective]
+        (Jt : CochainComplex (ℕᵒᵖ ⥤ B) ℤ) (r :
+          (((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex (ComplexShape.up ℤ)).obj
+          I ⟶ Jt) [QuasiIso r] [Jt.IsKInjective],
+        ∃ (dI : DerivedCategory.Q.{wA}.obj (limit I.asFunctor) ≅ LA.obj (DerivedCategory.Q.{wA}.obj
+          X))
+          (dJ : DerivedCategory.Q.{wB}.obj (limit Jt.asFunctor) ≅ LB.obj (DerivedCategory.Q.{wB}.obj
+            ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex (ComplexShape.up
+            ℤ)).obj I))),
+          dI.hom ≫ LA.map (DerivedCategory.Q.{wA}.map q) = etaA.app I ∧
+          dJ.hom ≫ LB.map (DerivedCategory.Q.{wB}.map r) = etaB.app Jt ∧
+          (F.mapDerivedCategory).map dI.hom ≫ lambda.hom.app (DerivedCategory.Q.{wA}.obj X) ≫
+              LB.map ((@Functor.mapDerivedCategoryFactors _ _ _ _ _ _ _ _ ((Functor.whiskeringRight
+                ℕᵒᵖ _ _).obj F) inferInstance (⟨fun _ _ _ ↦ inferInstance⟩) (⟨fun _ _ _ ↦
+                inferInstance⟩)).hom.app X) ≫
+              LB.map (DerivedCategory.Q.{wB}.map ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj
+                F).mapHomologicalComplex (ComplexShape.up ℤ)).map q)) =
+            F.mapDerivedCategoryFactors.hom.app (limit I.asFunctor) ≫
+              DerivedCategory.Q.{wB}.map (beta I).hom ≫
+              DerivedCategory.Q.{wB}.map (lim.map
+                (HomologicalComplex.complexOfFunctorsToFunctorToComplex.map r)) ≫ dJ.hom := by
+  have : IsGrothendieckAbelian.{vA} (ℕᵒᵖ ⥤ A) := towerGrothendieck (A := A)
+  have : IsGrothendieckAbelian.{vB} (ℕᵒᵖ ⥤ B) := towerGrothendieck (A := B)
+  let Ftw := (Functor.whiskeringRight ℕᵒᵖ _ _).obj F
+  have : PreservesFiniteLimits Ftw := ⟨fun _ _ _ ↦ inferInstance⟩
+  have : PreservesFiniteColimits Ftw := ⟨fun _ _ _ ↦ inferInstance⟩
+  let Ft := Ftw.mapHomologicalComplex (ComplexShape.up ℤ)
+  let FD := F.mapDerivedCategory
+  intro X I q hq hI Jt r hr hJt
+  have : IsIso (etaA.app I) := limit_unit_iso LA etaA I
+  have : IsIso (etaB.app Jt) := limit_unit_iso LB etaB Jt
+  let dI : DerivedCategory.Q.obj (limit I.asFunctor) ≅ LA.obj (DerivedCategory.Q.obj X) :=
+    asIso (etaA.app I) ≪≫ (asIso (LA.map (DerivedCategory.Q.map q))).symm
+  let dJ : DerivedCategory.Q.obj (limit Jt.asFunctor) ≅
+      LB.obj (DerivedCategory.Q.obj (Ft.obj I)) :=
+    asIso (etaB.app Jt) ≪≫ (asIso (LB.map (DerivedCategory.Q.map r))).symm
+  have hdI : dI.hom ≫ LA.map (DerivedCategory.Q.map q) = etaA.app I := by simp [dI]
+  have hdJ : dJ.hom ≫ LB.map (DerivedCategory.Q.map r) = etaB.app Jt := by simp [dJ]
+  refine ⟨dI, dJ, hdI, hdJ, ?_⟩
+  have hnat := lambda.hom.naturality (DerivedCategory.Q.map q)
+  have hfac := Ftw.mapDerivedCategoryFactors.hom.naturality q
+  dsimp only [Functor.comp_map] at hnat hfac
+  calc
+    _ = FD.map (etaA.app I) ≫ lambda.hom.app (DerivedCategory.Q.obj I) ≫
+        LB.map (Ftw.mapDerivedCategoryFactors.hom.app I) := by
+      erw [← LB.map_comp, ← hfac, LB.map_comp, ← reassoc_of% hnat,
+        ← FD.map_comp_assoc, hdI]
+    _ = F.mapDerivedCategoryFactors.hom.app (limit I.asFunctor) ≫
+        DerivedCategory.Q.map (beta I).hom ≫ etaB.app (Ft.obj I) := hunit I
+    _ = _ := by
+      apply (cancel_mono (LB.map (DerivedCategory.Q.map r))).mp
+      simp only [Category.assoc, hdJ]
+      exact congrArg (fun z ↦ F.mapDerivedCategoryFactors.hom.app (limit I.asFunctor) ≫
+        DerivedCategory.Q.map (beta I).hom ≫ z) (etaB.naturality r).symm
+
+end RoosHelpers
 
 -- The simultaneous cone and localization comparisons require extra elaboration steps.
 /-- The resolution formula for a fixed comparison satisfying the localization square
@@ -398,132 +650,24 @@ theorem exactProductFunctorRoosResolution
               DerivedCategory.Q.{wB}.map (lim.map
                 (HomologicalComplex.complexOfFunctorsToFunctorToComplex.map r)) ≫ dJ.hom := by
   classical
-  have : PreservesFiniteLimits ((Functor.whiskeringRight ℕᵒᵖ _ _).obj F) :=
-    ⟨fun _ _ _ ↦ inferInstance⟩
-  have : PreservesFiniteColimits ((Functor.whiskeringRight ℕᵒᵖ _ _).obj F) :=
-    ⟨fun _ _ _ ↦ inferInstance⟩
-  let A := ringedSiteModules.{max uC vC r} R
-  let B := ringedSiteModules.{max uD vD s} S
-  have : IsGrothendieckAbelian.{max uC vC r} A :=
+  have : IsGrothendieckAbelian.{max uC vC r} (ringedSiteModules.{max uC vC r} R) :=
     SheafOfModules.isGrothendieckAbelianOfUniverses.{uC, vC, max uC vC r, 0} J R
-  have : IsGrothendieckAbelian.{max uD vD s} B :=
+  have : IsGrothendieckAbelian.{max uD vD s} (ringedSiteModules.{max uD vD s} S) :=
     SheafOfModules.isGrothendieckAbelianOfUniverses.{uD, vD, max uD vD s, 0} K S
-  have : IsGrothendieckAbelian.{max uC vC r} (ℕᵒᵖ ⥤ A) := towerGrothendieck (A := A)
-  have : IsGrothendieckAbelian.{max uD vD s} (ℕᵒᵖ ⥤ B) := towerGrothendieck (A := B)
-  let Fc := F.mapHomologicalComplex (ComplexShape.up ℤ)
-  let Ftw := (Functor.whiskeringRight ℕᵒᵖ _ _).obj F
-  let Ft := Ftw.mapHomologicalComplex (ComplexShape.up ℤ)
-  let FD := F.mapDerivedCategory
-  let TD := Ftw.mapDerivedCategory
-  have hcA X p : (chiA X p).hom =
-      (eqToIso (congrArg (fun V ↦ V.X (p + 1)) (hAobj X))).hom ≫
-        (signedχ X p).hom := by
-    simpa [signedχ, roosχ, Category.assoc] using hcoord.1 X p
-  have hcB X p : (chiB X p).hom =
-      (eqToIso (congrArg (fun V ↦ V.X (p + 1)) (hBobj X))).hom ≫
-        (signedχ X p).hom := by
-    simpa [signedχ, roosχ, Category.assoc] using hcoord.2 X p
-  choose ιA hiA using fun X ↦ inclusion_exists X (HA.obj X) (hAobj X) (chiA X) (hcA X)
-  choose ιB hiB using fun X ↦ inclusion_exists X (HB.obj X) (hBobj X) (chiB X) (hcB X)
-  have hnA {X Y : CochainComplex (ℕᵒᵖ ⥤ A) ℤ} (f : X ⟶ Y) :
-      roosLimitFunctor.map f ≫ ιA Y = ιA X ≫ HA.map f :=
-    inclusion_natural HA chiA hmaps.1 ιA hiA f
-  have hnB {X Y : CochainComplex (ℕᵒᵖ ⥤ B) ℤ} (f : X ⟶ Y) :
-      roosLimitFunctor.map f ≫ ιB Y = ιB X ≫ HB.map f :=
-    inclusion_natural HB chiB hmaps.2 ιB hiB f
-  have huA : ∀ X, etaA.app X ≫ thetaA.hom.app X = DerivedCategory.Q.map (ιA X) := by
-    apply normalized_unit HA LA etaA thetaA ιA hnA
-    intro I hI hinj
-    obtain ⟨ι, _, hc, hu⟩ := hnorm.1 I hinj
-    have he : ι = ιA I := inclusion_unique (chiA I) ι (ιA I) hc (hiA I)
-    simpa only [he] using hu
-  have huB : ∀ X, etaB.app X ≫ thetaB.hom.app X = DerivedCategory.Q.map (ιB X) := by
-    apply normalized_unit HB LB etaB thetaB ιB hnB
-    intro I hI hinj
-    obtain ⟨ι, _, hc, hu⟩ := hnorm.2 I hinj
-    have he : ι = ιB I := inclusion_unique (chiB I) ι (ιB I) hc (hiB I)
-    simpa only [he] using hu
-  have hι (I : CochainComplex (ℕᵒᵖ ⥤ A) ℤ) :
-      Fc.map (ιA I) ≫ (kappa I).hom = (beta I).hom ≫ ιB (Ft.obj I) := by
-    apply HomologicalComplex.Hom.ext
-    funext i
-    obtain ⟨p, rfl⟩ : ∃ p : ℤ, i = p + 1 := ⟨i - 1, by omega⟩
-    apply (cancel_mono (chiB (Ft.obj I) p).hom).mp
-    apply biprod.hom_ext
-    · apply product_component_ext _ (p + 1)
-      intro n
-      dsimp only [HomologicalComplex.comp_f, Fc, Functor.mapHomologicalComplex_map_f]
-      change (F.map ((ιA I).f (p + 1)) ≫ (kappa I).hom.f (p + 1)) ≫
-          (chiB (Ft.obj I) p).hom ≫ biprod.fst ≫ _ =
-        ((beta I).hom.f (p + 1) ≫ (ιB (Ft.obj I)).f (p + 1)) ≫
-          (chiB (Ft.obj I) p).hom ≫ biprod.fst ≫ _
-      simp only [Category.assoc]
-      erw [(hkappa I p n).1]
-      rw [← F.map_comp]
-      simp only [← Category.assoc, hiA, hiB]
-      simp only [Category.assoc, biprod.lift_fst_assoc]
-      have hπA := congrArg (fun z ↦ z.f (p + 1))
-        (Pi.lift_comp_π (fun n : ℕ ↦ limit.π I.asFunctor (op n)) n)
-      have hπB := congrArg (fun z ↦ z.f (p + 1))
-        (Pi.lift_comp_π (fun n : ℕ ↦ limit.π (Ft.obj I).asFunctor (op n)) n)
-      simp only [HomologicalComplex.comp_f] at hπA hπB
-      erw [hπA, hπB]
-      exact (congrArg (fun z ↦ z.f (p + 1)) (hbeta I n)).symm
-    · apply product_component_ext _ p
-      intro n
-      dsimp only [HomologicalComplex.comp_f, Fc, Functor.mapHomologicalComplex_map_f]
-      change (F.map ((ιA I).f (p + 1)) ≫ (kappa I).hom.f (p + 1)) ≫
-          (chiB (Ft.obj I) p).hom ≫ biprod.snd ≫ _ =
-        ((beta I).hom.f (p + 1) ≫ (ιB (Ft.obj I)).f (p + 1)) ≫
-          (chiB (Ft.obj I) p).hom ≫ biprod.snd ≫ _
-      simp only [Category.assoc]
-      erw [(hkappa I p n).2]
-      rw [← F.map_comp]
-      simp only [← Category.assoc, hiA, hiB]
-      simp [Category.assoc]
-  have hunit (I : CochainComplex (ℕᵒᵖ ⥤ A) ℤ) :
-      FD.map (etaA.app I) ≫ lambda.hom.app (DerivedCategory.Q.obj I) ≫
-        LB.map (Ftw.mapDerivedCategoryFactors.hom.app I) =
-      F.mapDerivedCategoryFactors.hom.app (limit I.asFunctor) ≫
-        DerivedCategory.Q.map (beta I).hom ≫ etaB.app (Ft.obj I) := by
-    apply (cancel_mono (thetaB.hom.app (Ft.obj I))).mp
-    calc
-      _ = FD.map (etaA.app I ≫ thetaA.hom.app I) ≫
-          F.mapDerivedCategoryFactors.hom.app (HA.obj I) ≫
-          DerivedCategory.Q.map (kappa I).hom := by
-        rw [Functor.map_comp]
-        simpa only [Category.assoc] using congrArg (fun z ↦ FD.map (etaA.app I) ≫ z)
-          (hsquare I).symm
-      _ = F.mapDerivedCategoryFactors.hom.app (limit I.asFunctor) ≫
-          DerivedCategory.Q.map (Fc.map (ιA I) ≫ (kappa I).hom) := by
-        rw [huA, F.mapDerivedCategoryFactors_hom_naturality_assoc]
-        rw [Functor.map_comp]
-      _ = _ := by rw [hι, Functor.map_comp]; simp only [Category.assoc, huB]
-  intro X I q hq hI Jt r hr hJt
-  have : IsIso (etaA.app I) := limit_unit_iso LA etaA I
-  have : IsIso (etaB.app Jt) := limit_unit_iso LB etaB Jt
-  let dI : DerivedCategory.Q.obj (limit I.asFunctor) ≅ LA.obj (DerivedCategory.Q.obj X) :=
-    asIso (etaA.app I) ≪≫ (asIso (LA.map (DerivedCategory.Q.map q))).symm
-  let dJ : DerivedCategory.Q.obj (limit Jt.asFunctor) ≅
-      LB.obj (DerivedCategory.Q.obj (Ft.obj I)) :=
-    asIso (etaB.app Jt) ≪≫ (asIso (LB.map (DerivedCategory.Q.map r))).symm
-  have hdI : dI.hom ≫ LA.map (DerivedCategory.Q.map q) = etaA.app I := by simp [dI]
-  have hdJ : dJ.hom ≫ LB.map (DerivedCategory.Q.map r) = etaB.app Jt := by simp [dJ]
-  refine ⟨dI, dJ, hdI, hdJ, ?_⟩
-  have hnat := lambda.hom.naturality (DerivedCategory.Q.map q)
-  have hfac := Ftw.mapDerivedCategoryFactors.hom.naturality q
-  dsimp only [Functor.comp_map] at hnat hfac
-  calc
-    _ = FD.map (etaA.app I) ≫ lambda.hom.app (DerivedCategory.Q.obj I) ≫
-        LB.map (Ftw.mapDerivedCategoryFactors.hom.app I) := by
-      erw [← LB.map_comp, ← hfac, LB.map_comp, ← reassoc_of% hnat,
-        ← FD.map_comp_assoc, hdI]
-    _ = F.mapDerivedCategoryFactors.hom.app (limit I.asFunctor) ≫
-        DerivedCategory.Q.map (beta I).hom ≫ etaB.app (Ft.obj I) := hunit I
-    _ = _ := by
-      apply (cancel_mono (LB.map (DerivedCategory.Q.map r))).mp
-      simp only [Category.assoc, hdJ]
-      exact congrArg (fun z ↦ F.mapDerivedCategoryFactors.hom.app (limit I.asFunctor) ≫
-        DerivedCategory.Q.map (beta I).hom ≫ z) (etaB.naturality r).symm
+  have := towerGrothendieck (A := ringedSiteModules.{max uC vC r} R)
+  have := towerGrothendieck (A := ringedSiteModules.{max uD vD s} S)
+  choose ιA hiA using fun X ↦ inclusion_exists X (HA.obj X) (hAobj X) (chiA X)
+    (fun p ↦ by simpa [signedχ, roosχ, Category.assoc] using hcoord.1 X p)
+  choose ιB hiB using fun X ↦ inclusion_exists X (HB.obj X) (hBobj X) (chiB X)
+    (fun p ↦ by simpa [signedχ, roosχ, Category.assoc] using hcoord.2 X p)
+  have huA := normalized_unit HA LA etaA thetaA ιA (inclusion_natural HA chiA hmaps.1 ιA hiA)
+    fun I _ hinj ↦ (hnorm.1 I hinj).elim fun ι ⟨_, hc, hu⟩ ↦
+      inclusion_unique (chiA I) ι (ιA I) hc (hiA I) ▸ hu
+  have huB := normalized_unit HB LB etaB thetaB ιB (inclusion_natural HB chiB hmaps.2 ιB hiB)
+    fun I _ hinj ↦ (hnorm.2 I hinj).elim fun ι ⟨_, hc, hu⟩ ↦
+      inclusion_unique (chiB I) ι (ιB I) hc (hiB I) ▸ hu
+  exact roosResolution_of_unit F LA LB etaA etaB beta lambda
+    (roosUnit_compat F LA LB etaA etaB HA HB thetaA thetaB kappa beta ιA ιB lambda hsquare
+      huA huB (roosInclusion_comp_kappa F HA HB chiA chiB kappa beta ιA hiA ιB hiB hkappa hbeta))
 
 end CategoryTheory
