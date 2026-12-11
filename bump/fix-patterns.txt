@@ -242,3 +242,10 @@ Earlier mistakes on this branch to watch for
   `(F.mapHomotopyCategory _).obj X`: `erw`.
 - Iso chains in private lemma statements: typed `let e' : … := …` inside the statement, proof starts
   with `dsimp only`.
+- When a proof unfolds a def that builds a coproduct under a local
+  `have : HasColimitsOfShape … := Sheaf.instHasColimitsOfShape`, repeat exactly that `have` in the
+  proof so `Sigma.ι_comp_desc`/`Sigma.hom_ext` still match.
+- "failed to synthesize Category.{…} (DerivedCategory X)" in a `change` against a generic predicate:
+  pass `(C := DerivedCategory X)`.
+- `lim.PreservesZeroMorphisms` timeouts on `Mod O` towers: private instance via
+  `Functor.additive_of_preserves_binary_products _`.

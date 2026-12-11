@@ -31,6 +31,13 @@ private theorem limit_map_projection {C : Type*} [Category C]
     limit.lift F c ≫ limMap α ≫ limit.π G n = c.π.app n ≫ α.app n := by
   rw [limMap_π, ← Category.assoc, limit.lift_π]
 
+private instance lim_preservesZeroMorphisms {C : Type u} [SmallCategory C]
+    {K : GrothendieckTopology C} (O : Sheaf K CommRingCat.{u}) :
+    (lim : (ℕᵒᵖ ⥤ Mod O) ⥤ Mod O).PreservesZeroMorphisms := by
+  have : (lim : (ℕᵒᵖ ⥤ Mod O) ⥤ Mod O).Additive :=
+    Functor.additive_of_preserves_binary_products _
+  infer_instance
+
 private theorem tensor_augmentation_projection
     (X : Scheme.{u}) {A : Type (max v (u + 1))} [CommRing A]
     (J : Ideal A) (U : coefficientProEtaleSiteModel.{u, v} X)
