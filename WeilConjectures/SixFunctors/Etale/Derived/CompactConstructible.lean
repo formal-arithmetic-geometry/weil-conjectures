@@ -157,10 +157,10 @@ lemma compactBoundedHom_singleFunctor_of_isFiniteLocallyConstantSheaf [Finite Λ
   let _ := BraidedCategory.exactPairing_swap (Q.obj P) Y
   let adj : tensorLeft (Q.obj P) ⊣ tensorLeft Y := tensorLeftAdjunction Y (Q.obj P)
   have : ∀ J : Type (u + 1), PreservesColimitsOfShape (Discrete J) (tensorLeft Y) := fun J ↦
-    (tensorLeftAdjunction (Q.obj P) Y).leftAdjoint_preservesColimits.1
+    (tensorLeftAdjunction (Q.obj P) Y).leftAdjoint_preservesColimits.preservesColimitsOfShape
   have : Y.IsLE 0 := by simpa using hY
   refine (compactBoundedHom _).prop_of_iso (ρ_ (Q.obj P) ≪≫
-    ((singleFunctorIsoCompQ _ 0).app L).symm) (compactBoundedHom_of_adjunction adj 0
+    ((singleFunctorIsoCompQ.{u + 1} _ 0).app L).symm) (compactBoundedHom_of_adjunction adj 0
       (fun N n _ ↦ ?_) hS)
   simpa using isLE_tensor Y N 0 n
 
@@ -172,7 +172,8 @@ lemma compactBoundedHom_mapDerivedCategory_openImmersionLowerShriek {U Y : Schem
     (hK : compactBoundedHom _ K) :
     compactBoundedHom _ ((j)_!open[ModuleCat.{u + 1} Λ].mapDerivedCategory.obj K) := by
   have : ∀ J : Type (u + 1), PreservesColimitsOfShape (Discrete J) (j)^*[ModuleCat.{u + 1} Λ] :=
-    fun J ↦ (upperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) j).leftAdjoint_preservesColimits.1
+    fun J ↦ (upperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ)
+        j).leftAdjoint_preservesColimits.preservesColimitsOfShape
   exact compactBoundedHom_of_adjunction
     (derivedOpenImmersionLowerShriekUpperStarAdjunction (ModuleCat.{u + 1} Λ) j) 0
     (fun N n _ ↦ by simpa using ((j)^*[ModuleCat.{u + 1} Λ]).isLE_mapDerivedCategory_obj N n) hK
