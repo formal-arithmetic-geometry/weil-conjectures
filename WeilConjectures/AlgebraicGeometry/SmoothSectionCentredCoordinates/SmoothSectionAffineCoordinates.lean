@@ -67,7 +67,6 @@ structure AffineChart {V S : Scheme.{u}} (d : ℕ) (g : V ⟶ S)
     quotient (Ideal.Quotient.mk (s.ker.ideal U) b) = s.appLE U.val T.val sectionInto b
   regular : RingTheory.Sequence.IsRegular Γ(V, U.val) (List.ofFn x)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The zero section of affine space cuts out the image of the coordinate ideal. -/
 private theorem ker_homOfVector_zero_appTop {n : Type u} (T : Scheme.{u})
     (hθ : Function.Surjective (MvPolynomial.eval₂Hom (AffineSpace n T ↘ T).appTop.hom

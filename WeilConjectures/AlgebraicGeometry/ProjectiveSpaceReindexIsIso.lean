@@ -23,7 +23,6 @@ open CategoryTheory
 
 namespace AlgebraicGeometry.ProjectiveSpace
 
-set_option backward.isDefEq.respectTransparency false in
 /-- A section family whose `i`-th member is `1` factors through the `i`-th standard chart. -/
 private theorem normalized_homOfSections {X S : Scheme.{u}} {n : Type u}
     (g : X ⟶ S) (s : n → Γ(X, ⊤)) (hs : Ideal.span (Set.range s) = ⊤)

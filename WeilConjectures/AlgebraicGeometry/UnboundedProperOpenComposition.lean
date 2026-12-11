@@ -140,7 +140,6 @@ private theorem geometric_comp_fac
   rw [derived_comp_eq Λ g f]
   exact comp_fac _ _ _ _
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The composition unit of two right derived functors is an isomorphism on K-injectives. -/
 private theorem compUnit_isIso_kInjectives
     {A₀ A₁ A₂ : Type v} [Category.{w} A₀] [Category.{w} A₁] [Category.{w} A₂]

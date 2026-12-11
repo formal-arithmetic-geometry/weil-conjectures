@@ -20,7 +20,6 @@ namespace AlgebraicGeometry
 
 open Etale
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Naturality of the plus derived unit of an étale pushforward along a representative. -/
 private lemma pushforward_plusUnit_naturality {X Y : Scheme.{u}} (f : X ⟶ Y)
     {H P : HomotopyCategory.Plus (Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1})}
