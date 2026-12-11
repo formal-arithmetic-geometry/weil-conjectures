@@ -126,34 +126,6 @@ private theorem comparison_existsUnique
   obtain ⟨c, hc, huniq, _⟩ := exists_equivalenceAdjunctionComparison E H a b r
   exact ⟨c, hc, fun d hd ↦ huniq d hd⟩
 
-private theorem presheafPushforward_isRightAdjoint
-    {C D : Type (u + 1)} [Category.{u} C] [Category.{u} D]
-    (G : C ⥤ D) (RX : Dᵒᵖ ⥤ RingCat.{u + 1}) (RY : Cᵒᵖ ⥤ RingCat.{u + 1})
-    (ψ : RY ⟶ G.op ⋙ RX) : (PresheafOfModules.pushforward.{u + 1} ψ).IsRightAdjoint := by
-  let eX : PresheafOfModules.{u + 1} RX ≌
-      PresheafOfModules.{u + 1} ((AsSmall.down.{u, u + 1, 0} (C := D)).op ⋙ RX) :=
-    { functor := PresheafOfModules.pushforward₀ (AsSmall.down.{u, u + 1, 0} (C := D)) RX
-      inverse := PresheafOfModules.pushforward₀ (AsSmall.up.{u, u + 1, 0} (C := D)) _
-      unitIso := Iso.refl _
-      counitIso := Iso.refl _ }
-  let eY : PresheafOfModules.{u + 1} RY ≌
-      PresheafOfModules.{u + 1} ((AsSmall.down.{u, u + 1, 0} (C := C)).op ⋙ RY) :=
-    { functor := PresheafOfModules.pushforward₀ (AsSmall.down.{u, u + 1, 0} (C := C)) RY
-      inverse := PresheafOfModules.pushforward₀ (AsSmall.up.{u, u + 1, 0} (C := C)) _
-      unitIso := Iso.refl _
-      counitIso := Iso.refl _ }
-  let F := AsSmall.down.{u, u + 1, 0} (C := C) ⋙ G ⋙
-    AsSmall.up.{u, u + 1, 0} (C := D)
-  let φ : (AsSmall.down.{u, u + 1, 0} (C := C)).op ⋙ RY ⟶
-      F.op ⋙ (AsSmall.down.{u, u + 1, 0} (C := D)).op ⋙ RX :=
-    Functor.whiskerLeft (AsSmall.down.{u, u + 1, 0} (C := C)).op ψ
-  have : (PresheafOfModules.pushforward.{u + 1} φ).IsRightAdjoint := inferInstance
-  have : eX.functor.IsRightAdjoint := eX.symm.toAdjunction.isRightAdjoint
-  have : eY.inverse.IsRightAdjoint := eY.toAdjunction.isRightAdjoint
-  have : (eX.functor ⋙ PresheafOfModules.pushforward φ ⋙ eY.inverse).IsRightAdjoint :=
-    inferInstance
-  exact this
-
 private theorem sectionRingMap_existsUnique
     {C D : Type (u + 1)} [Category.{u} C] [Category.{u} D]
     (J : GrothendieckTopology C) (K : GrothendieckTopology D)
