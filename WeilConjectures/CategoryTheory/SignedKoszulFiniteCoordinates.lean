@@ -176,6 +176,121 @@ private theorem negativeKoszul_preserves_quasiIso
       exact ObjectProperty.prop_tensor (hfactor (b 0)) (ih (fun i ↦ b i.succ))
   exact (hnegative r (fun i ↦ ⟨(ρ (a i)).val, (ρ (a i)).property⟩)).whiskerRight hf
 
+private theorem ringedNegativeKoszul_coordinates_naturality
+    {C : Type u} [SmallCategory C] {J : GrothendieckTopology C}
+    (O : Sheaf J CommRingCat.{u}) {A : Type z} [CommRing A]
+    (ρ : A →+* RingCat.sectionsSubring (O.obj ⋙ forget₂ CommRingCat RingCat))
+    (r : ℕ) (a : Fin r → A) :
+  letI := Abelian.hasFiniteBiproducts (C := ringedSiteModules.{u}
+    ((sheafCompose J (forget₂ CommRingCat RingCat)).obj O))
+  ∀ (c : ∀ (m : ℕ) (K : ringedSiteComplex O) (q : ℤ),
+    ((ringedNegativeKoszulTensor O ρ a m).obj K).X q ≅
+      ⨁ fun I : Finset (Fin r) ↦ K.X (q + I.card)),
+    (∀ (m : ℕ) (K : ringedSiteComplex O) (q : ℤ) (I : Finset (Fin r)),
+      biproduct.ι _ I ≫ (c m K q).inv = ringedNegativeKoszulSummand O ρ a m K q I) →
+    ∀ (m : ℕ) {K L : ringedSiteComplex O} (f : K ⟶ L)
+      (q : ℤ) (I P : Finset (Fin r)),
+    biproduct.ι _ I ≫ (c m K q).inv ≫ (((ringedNegativeKoszulTensor O ρ a) m).map f).f q ≫
+        (c m L q).hom ≫ biproduct.π _ P =
+      if h : I = P then f.f (q + I.card) ≫
+        (L.XIsoOfEq (congrArg (fun V : Finset (Fin r) ↦ q + (V.card : ℤ)) h)).hom
+      else 0 := by
+  intro c hn m K L f q I P
+  simp only [← Category.assoc, hn, negativeKoszulSummand_naturality]
+  rw [← hn m L q I]
+  simp only [Category.assoc, Iso.inv_hom_id_assoc, biproduct.ι_π]
+  by_cases h : I = P
+  · subst P
+    simp
+  · simp [h]
+
+private theorem ringedNegativeKoszul_coordinates_scale
+    {C : Type u} [SmallCategory C] {J : GrothendieckTopology C}
+    (O : Sheaf J CommRingCat.{u}) {A : Type z} [CommRing A]
+    (ρ : A →+* RingCat.sectionsSubring (O.obj ⋙ forget₂ CommRingCat RingCat))
+    (r : ℕ) (a : Fin r → A) :
+  letI := Abelian.hasFiniteBiproducts (C := ringedSiteModules.{u}
+    ((sheafCompose J (forget₂ CommRingCat RingCat)).obj O))
+  ∀ (c : ∀ (m : ℕ) (K : ringedSiteComplex O) (q : ℤ),
+    ((ringedNegativeKoszulTensor O ρ a m).obj K).X q ≅
+      ⨁ fun I : Finset (Fin r) ↦ K.X (q + I.card)),
+    (∀ (m : ℕ) (K : ringedSiteComplex O) (q : ℤ)
+      (I L : Finset (Fin r)),
+    biproduct.ι _ I ≫ (c m K q).inv ≫
+        (((ringedNegativeKoszulTensor O ρ a) m).obj K).d q (q + 1) ≫ (c m K (q + 1)).hom ≫
+          biproduct.π _ L =
+      (if I = L then K.d (q + I.card) ((q + 1) + L.card) else 0) +
+      (if h : q + (I.card : ℤ) = (q + 1) + (L.card : ℤ) then
+        ringedKoszulCoefficientSMul O ρ (∑ i ∈ I, if I.erase i = L then
+          (if Even (q + (I.card : ℤ)) then (1 : A) else -1) *
+            (-1 : A) ^ (I.filter (fun j ↦ j < i)).card * a i ^ (m + 1) else 0)
+              (K.XIsoOfEq h).hom else 0)) →
+    ∀ (m : ℕ) (K : ringedSiteComplex O) (q : ℤ) (I L : Finset (Fin r)),
+      ringedKoszulCoefficientSMul O ρ (∏ i ∈ I, a i)
+        (biproduct.ι _ I ≫ (c m K q).inv ≫ ((ringedNegativeKoszulTensor O ρ a m).obj K).d q
+          (q + 1) ≫ (c m K (q + 1)).hom ≫ biproduct.π _ L) =
+      ringedKoszulCoefficientSMul O ρ (∏ i ∈ L, a i)
+        (biproduct.ι _ I ≫ (c (m + 1) K q).inv ≫
+          ((ringedNegativeKoszulTensor O ρ a (m + 1)).obj K).d q (q + 1) ≫
+          (c (m + 1) K (q + 1)).hom ≫ biproduct.π _ L) := by
+  intro c hd m K q I L
+  simp only [hd, ringedKoszulCoefficientSMul, smul_add]
+  apply congrArg₂ (· + ·)
+  · by_cases h : I = L
+    · subst L
+      rfl
+    · simp only [ite_eq_right h, smul_zero]
+  · by_cases h : q + (I.card : ℤ) = (q + 1) + (L.card : ℤ)
+    · simp only [dite_eq_left h, smul_smul, ← map_mul]
+      apply congrArg (fun b : A ↦ ringedKoszulCoefficientSMul O ρ b (K.XIsoOfEq h).hom)
+      exact (koszul_product_coefficient a m q I L).trans (mul_comm _ _)
+    · simp only [dite_eq_right h, smul_zero]
+
+private theorem ringedNegativeKoszul_coordinates_emptyInclusion_comm
+    {C : Type u} [SmallCategory C] {J : GrothendieckTopology C}
+    (O : Sheaf J CommRingCat.{u}) {A : Type z} [CommRing A]
+    (ρ : A →+* RingCat.sectionsSubring (O.obj ⋙ forget₂ CommRingCat RingCat))
+    (r : ℕ) (a : Fin r → A) :
+  letI := Abelian.hasFiniteBiproducts (C := ringedSiteModules.{u}
+    ((sheafCompose J (forget₂ CommRingCat RingCat)).obj O))
+  ∀ (c : ∀ (m : ℕ) (K : ringedSiteComplex O) (q : ℤ),
+    ((ringedNegativeKoszulTensor O ρ a m).obj K).X q ≅
+      ⨁ fun I : Finset (Fin r) ↦ K.X (q + I.card)),
+    (∀ (m : ℕ) (K : ringedSiteComplex O) (q : ℤ)
+      (I L : Finset (Fin r)),
+    biproduct.ι _ I ≫ (c m K q).inv ≫
+        (((ringedNegativeKoszulTensor O ρ a) m).obj K).d q (q + 1) ≫ (c m K (q + 1)).hom ≫
+          biproduct.π _ L =
+      (if I = L then K.d (q + I.card) ((q + 1) + L.card) else 0) +
+      (if h : q + (I.card : ℤ) = (q + 1) + (L.card : ℤ) then
+        ringedKoszulCoefficientSMul O ρ (∑ i ∈ I, if I.erase i = L then
+          (if Even (q + (I.card : ℤ)) then (1 : A) else -1) *
+            (-1 : A) ^ (I.filter (fun j ↦ j < i)).card * a i ^ (m + 1) else 0)
+              (K.XIsoOfEq h).hom else 0)) →
+    ∀ (m : ℕ) (K : ringedSiteComplex O) (q : ℤ),
+      ((K.XIsoOfEq (by simp : q = q + ((∅ : Finset (Fin r)).card : ℤ))).hom ≫
+          biproduct.ι (fun I : Finset (Fin r) ↦ K.X (q + I.card)) ∅ ≫ (c m K q).inv) ≫
+        ((ringedNegativeKoszulTensor O ρ a m).obj K).d q (q + 1) =
+      K.d q (q + 1) ≫
+        (K.XIsoOfEq (by simp : q + 1 = q + 1 + ((∅ : Finset (Fin r)).card : ℤ))).hom ≫
+          biproduct.ι (fun I : Finset (Fin r) ↦ K.X (q + 1 + I.card)) ∅ ≫
+            (c m K (q + 1)).inv := by
+  intro c hd m K q
+  apply (cancel_mono (c m K (q + 1)).hom).1
+  apply biproduct.hom_ext
+  intro I
+  have hdeg : q ≠ q + 1 + (I.card : ℤ) := by omega
+  by_cases hI : I = ∅
+  · subst I
+    simpa [Category.assoc, ringedKoszulCoefficientSMul, map_zero, zero_smul] using
+      congrArg (fun g ↦
+        (K.XIsoOfEq (by simp : q = q + ((∅ : Finset (Fin r)).card : ℤ))).hom ≫ g)
+        (hd m K q ∅ ∅)
+  · simpa [Category.assoc, hI, Ne.symm hI, hdeg] using
+      congrArg (fun g ↦
+        (K.XIsoOfEq (by simp : q = q + ((∅ : Finset (Fin r)).card : ℤ))).hom ≫ g)
+        (hd m K q ∅ I)
+
 /-- The ordered negative Koszul tensors have normalized finite subset coordinates,
 scalar-diagonal transitions, compatible empty-coordinate inclusions, and preserve
 quasi-isomorphisms. No countable product, fibre, localization, or coefficient functor
@@ -239,21 +354,7 @@ theorem exists_ringedSignedKoszulFiniteCoordinates
     SheafOfModules.homLinear O.obj
       ((sheafCompose J (forget₂ CommRingCat RingCat)).obj O).property
   obtain ⟨c, hd, hn⟩ := exists_ringedSignedKoszulTensorCoordinates O ρ r a
-  have hm : ∀ (m : ℕ) {K L : ringedSiteComplex O} (f : K ⟶ L)
-      (q : ℤ) (I P : Finset (Fin r)),
-    biproduct.ι _ I ≫ (c m K q).inv ≫ (((ringedNegativeKoszulTensor O ρ a) m).map f).f q ≫
-        (c m L q).hom ≫ biproduct.π _ P =
-      if h : I = P then f.f (q + I.card) ≫
-        (L.XIsoOfEq (congrArg (fun V : Finset (Fin r) ↦ q + (V.card : ℤ)) h)).hom
-      else 0 := by
-    intro m K L f q I P
-    simp only [← Category.assoc, hn, negativeKoszulSummand_naturality]
-    rw [← hn m L q I]
-    simp only [Category.assoc, Iso.inv_hom_id_assoc, biproduct.ι_π]
-    by_cases h : I = P
-    · subst P
-      simp
-    · simp [h]
+  have hm := ringedNegativeKoszul_coordinates_naturality O ρ r a c hn
   let T := ringedNegativeKoszulTensor O ρ a
   let p (I : Finset (Fin r)) : A := ∏ i ∈ I, a i
   let t (m : ℕ) (K : ringedSiteComplex O) (q : ℤ) :
@@ -272,24 +373,7 @@ theorem exists_ringedSignedKoszulFiniteCoordinates
           ((c (m + 1) K q).hom ≫ biproduct.π _ I) := by
     simp only [t, Category.assoc, Iso.inv_hom_id_assoc, biproduct.map_π]
     rw [coefficient_comp_smul, coefficient_comp_smul, Category.comp_id]
-  have hscale (m : ℕ) (K : ringedSiteComplex O) (q : ℤ) (I L : Finset (Fin r)) :
-      ringedKoszulCoefficientSMul O ρ (p I)
-        (biproduct.ι _ I ≫ (c m K q).inv ≫ ((T m).obj K).d q (q + 1) ≫
-          (c m K (q + 1)).hom ≫ biproduct.π _ L) =
-      ringedKoszulCoefficientSMul O ρ (p L)
-        (biproduct.ι _ I ≫ (c (m + 1) K q).inv ≫ ((T (m + 1)).obj K).d q (q + 1) ≫
-          (c (m + 1) K (q + 1)).hom ≫ biproduct.π _ L) := by
-    simp only [T, hd, ringedKoszulCoefficientSMul, smul_add]
-    apply congrArg₂ (· + ·)
-    · by_cases h : I = L
-      · subst L
-        rfl
-      · simp only [ite_eq_right h, smul_zero]
-    · by_cases h : q + (I.card : ℤ) = (q + 1) + (L.card : ℤ)
-      · simp only [dite_eq_left h, smul_smul, ← map_mul]
-        apply congrArg (fun b : A ↦ ringedKoszulCoefficientSMul O ρ b (K.XIsoOfEq h).hom)
-        exact (koszul_product_coefficient a m q I L).trans (mul_comm _ _)
-      · simp only [dite_eq_right h, smul_zero]
+  have hscale := ringedNegativeKoszul_coordinates_scale O ρ r a c hd
   have htcomm (m : ℕ) (K : ringedSiteComplex O) (q : ℤ) :
       t m K q ≫ ((T m).obj K).d q (q + 1) =
         ((T (m + 1)).obj K).d q (q + 1) ≫ t m K (q + 1) := by
@@ -347,21 +431,8 @@ theorem exists_ringedSignedKoszulFiniteCoordinates
     (K.XIsoOfEq (by simp : q = q + ((∅ : Finset (Fin r)).card : ℤ))).hom ≫
       biproduct.ι (fun I : Finset (Fin r) ↦ K.X (q + I.card)) ∅ ≫ (c m K q).inv
   have hecomm (m : ℕ) (K : ringedSiteComplex O) (q : ℤ) :
-      e m K q ≫ ((T m).obj K).d q (q + 1) = K.d q (q + 1) ≫ e m K (q + 1) := by
-    apply (cancel_mono (c m K (q + 1)).hom).1
-    apply biproduct.hom_ext
-    intro I
-    have hdeg : q ≠ q + 1 + (I.card : ℤ) := by omega
-    by_cases hI : I = ∅
-    · subst I
-      simpa [e, Category.assoc, ringedKoszulCoefficientSMul, map_zero, zero_smul] using
-        congrArg (fun g ↦
-          (K.XIsoOfEq (by simp : q = q + ((∅ : Finset (Fin r)).card : ℤ))).hom ≫ g)
-          (hd m K q ∅ ∅)
-    · simpa [e, Category.assoc, hI, Ne.symm hI, hdeg] using
-        congrArg (fun g ↦
-          (K.XIsoOfEq (by simp : q = q + ((∅ : Finset (Fin r)).card : ℤ))).hom ≫ g)
-          (hd m K q ∅ I)
+      e m K q ≫ ((T m).obj K).d q (q + 1) = K.d q (q + 1) ≫ e m K (q + 1) :=
+    ringedNegativeKoszul_coordinates_emptyInclusion_comm O ρ r a c hd m K q
   let inclusion (m : ℕ) : 𝟭 (ringedSiteComplex O) ⟶ T m :=
     { app K :=
         { f := e m K

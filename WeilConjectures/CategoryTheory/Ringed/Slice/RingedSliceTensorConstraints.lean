@@ -1012,6 +1012,176 @@ attribute [local irreducible] DerivedCategory.Q ringedSliceComplexRestriction
 
 set_option backward.isDefEq.respectTransparency true in
 set_option backward.isDefEq.respectTransparency.types true in
+include K KU in
+/-- The associator square of `sliceTensorModel_associator` on K-flat termwise flat
+representatives. -/
+private theorem sliceTensorModel_associator_representatives
+    (F₀ : CochainComplex (RingedTensorModules.{c, v, r} J R) ℤ ⥤
+      CochainComplex (RingedTensorModules.{max c v, v, r} (J.over U) (R.over U)) ℤ)
+    (e : ∀ (P : CochainComplex (RingedTensorModules.{c, v, r} J R) ℤ)
+      (k : ℤ) (V : (Over U)ᵒᵖ), (P.X k).val.obj (op V.unop.left) ≃
+        ((F₀.obj P).X k).val.obj V)
+    (he : ∀ {P Q : CochainComplex (RingedTensorModules.{c, v, r} J R) ℤ}
+      (f : P ⟶ Q) (k : ℤ) (V : (Over U)ᵒᵖ) (x : (P.X k).val.obj (op V.unop.left)),
+      (((F₀.map f).f k).val.app V) (e P k V x) =
+        e Q k V ((f.f k).val.app (op V.unop.left) x))
+    (Fflat : ∀ (P : CochainComplex (RingedTensorModules.{c, v, r} J R) ℤ)
+      (_hP : CochainComplex.IsKFlatIndependentCoefficients (J := J) (R := R) P)
+      (_fP : ∀ n, SheafOfModules.IsFlatOnSite.{c, v, max c v r, max c v r}
+        (J := J) (R := R) (P.X n)),
+      CochainComplex.IsKFlatIndependentCoefficients
+        (J := J.over U) (R := R.over U) (F₀.obj P))
+    (r : DerivedCategory (RingedTensorModules.{c, v, r} J R) ⥤
+      DerivedCategory (RingedTensorModules.{max c v, v, r} (J.over U) (R.over U)))
+    (α : DerivedCategory.Q ⋙ r ≅
+      F₀ ⋙ DerivedCategory.Q)
+    (d : RingedSliceEvaluationComparisons
+      (derivedInternalHomOfUniverses.{c, v, r, w} J R)
+      (derivedInternalHomOfUniverses.{max c v, v, r, w'} (J.over U) (R.over U))
+      r S SU (RingedSliceFlatRestriction.{c, v, r} J R U))
+    (hmodel : SliceTensorModelComplex J R U S T SU TU F₀ e Fflat r α d)
+    (P Q N : CochainComplex (RingedTensorModules.{c, v, r} J R) ℤ)
+    (hP : CochainComplex.IsKFlatIndependentCoefficients (J := J) (R := R) P)
+    (hQ : CochainComplex.IsKFlatIndependentCoefficients (J := J) (R := R) Q)
+    (hN : CochainComplex.IsKFlatIndependentCoefficients (J := J) (R := R) N)
+    (fP : ∀ n, SheafOfModules.IsFlatOnSite.{c, v, max c v r, max c v r}
+      (J := J) (R := R) (P.X n))
+    (fQ : ∀ n, SheafOfModules.IsFlatOnSite.{c, v, max c v r, max c v r}
+      (J := J) (R := R) (Q.X n))
+    (fN : ∀ n, SheafOfModules.IsFlatOnSite.{c, v, max c v r, max c v r}
+      (J := J) (R := R) (N.X n)) :
+    r.map (S.monoidal.associator (DerivedCategory.Q.obj P) (DerivedCategory.Q.obj Q)
+        (DerivedCategory.Q.obj N)).hom ≫
+      (d.rho (DerivedCategory.Q.obj P)
+        (S.tensor.obj (DerivedCategory.Q.obj Q, DerivedCategory.Q.obj N))).hom ≫
+      SU.tensor.map
+        (X := (r.obj (DerivedCategory.Q.obj P),
+          r.obj (S.tensor.obj (DerivedCategory.Q.obj Q, DerivedCategory.Q.obj N))))
+        (Y := (r.obj (DerivedCategory.Q.obj P),
+          SU.tensor.obj (r.obj (DerivedCategory.Q.obj Q), r.obj (DerivedCategory.Q.obj N))))
+        (𝟙 _, (d.rho (DerivedCategory.Q.obj Q) (DerivedCategory.Q.obj N)).hom) =
+    (d.rho (S.tensor.obj (DerivedCategory.Q.obj P, DerivedCategory.Q.obj Q))
+        (DerivedCategory.Q.obj N)).hom ≫
+      SU.tensor.map
+        (X := (r.obj (S.tensor.obj (DerivedCategory.Q.obj P, DerivedCategory.Q.obj Q)),
+          r.obj (DerivedCategory.Q.obj N)))
+        (Y := (SU.tensor.obj (r.obj (DerivedCategory.Q.obj P), r.obj (DerivedCategory.Q.obj Q)),
+          r.obj (DerivedCategory.Q.obj N)))
+        ((d.rho (DerivedCategory.Q.obj P) (DerivedCategory.Q.obj Q)).hom, 𝟙 _) ≫
+      (SU.monoidal.associator (r.obj (DerivedCategory.Q.obj P))
+        (r.obj (DerivedCategory.Q.obj Q)) (r.obj (DerivedCategory.Q.obj N))).hom := by
+  classical
+  let := S.monoidal
+  let := SU.monoidal
+  unfold SliceTensorModelComplex at hmodel
+  choose γModel hγModel heModel using hmodel
+  have hsModel := K.associator_model
+  have huModel := KU.associator_model
+  unfold RingedDerivedTensorAssociatorModel at hsModel huModel
+  choose aModel haModel heaModel using hsModel
+  choose aUModel haUModel heaUModel using huModel
+  let F := F₀
+  let A := coefficientTotalTensor.{r, c, v} J R
+  let AU := coefficientTotalTensor.{r, max c v, v} (J.over U) (R.over U)
+  have hPQ := coefficientTotalTensor_isKFlat.{r, c, v} J R P Q hP hQ
+  have hQN := coefficientTotalTensor_isKFlat.{r, c, v} J R Q N hQ hN
+  have fPQ := tensor_flat.{c, v, r} J R P Q fP fQ
+  have fQN := tensor_flat.{c, v, r} J R Q N fQ fN
+  let γPQ := γModel P Q hP hQ fP fQ
+  have hγPQ := hγModel P Q hP hQ fP fQ
+  have hePQ := heModel P Q hP hQ fP fQ
+  let γQN := γModel Q N hQ hN fQ fN
+  have hγQN := hγModel Q N hQ hN fQ fN
+  have heQN := heModel Q N hQ hN fQ fN
+  let γL := γModel (A.obj (P, Q)) N hPQ hN fPQ fN
+  have hγL := hγModel (A.obj (P, Q)) N hPQ hN fPQ fN
+  have heL := heModel (A.obj (P, Q)) N hPQ hN fPQ fN
+  let γR := γModel P (A.obj (Q, N)) hP hQN fP fQN
+  have hγR := hγModel P (A.obj (Q, N)) hP hQN fP fQN
+  have heR := heModel P (A.obj (Q, N)) hP hQN fP fQN
+  let a := aModel P Q N hP hQ hN
+  have ha := haModel P Q N hP hQ hN
+  have hea := heaModel P Q N hP hQ hN
+  let aU := aUModel (F.obj P) (F.obj Q) (F.obj N)
+    (Fflat P hP fP) (Fflat Q hQ fQ) (Fflat N hN fN)
+  have haU := haUModel (F.obj P) (F.obj Q) (F.obj N)
+    (Fflat P hP fP) (Fflat Q hQ fQ) (Fflat N hN fN)
+  have heaU := heaUModel (F.obj P) (F.obj Q) (F.obj N)
+    (Fflat P hP fP) (Fflat Q hQ fQ) (Fflat N hN fN)
+  conv at hea =>
+    lhs
+    arg 1
+    rw [K.tensorIso_both (A.obj (P, Q)) N hPQ hN]
+  conv at hea =>
+    rhs
+    arg 2
+    arg 1
+    rw [K.tensorIso_both P (A.obj (Q, N)) hP hQN]
+  have hc := slice_tensor_associator_square.{c, v, r} J R U
+    (tensorPresentation.{c, v, r} J R)
+    (tensorPresentation.{max c v, v, r} (J.over U) (R.over U)) F e he
+    P Q N a aU γPQ γQN γL γR hγPQ hγQN hγL hγR ha haU
+  let PU := F.obj P
+  let QU := F.obj Q
+  let NU := F.obj N
+  have hPU := (Fflat P hP fP)
+  have hQU := (Fflat Q hQ fQ)
+  have hNU := (Fflat N hN fN)
+  have hPQU := coefficientTotalTensor_isKFlat.{r, max c v, v}
+    (J.over U) (R.over U) PU QU hPU hQU
+  have hQNU := coefficientTotalTensor_isKFlat.{r, max c v, v}
+    (J.over U) (R.over U) QU NU hQU hNU
+  conv at heaU =>
+    lhs
+    arg 1
+    rw [KU.tensorIso_both (AU.obj (PU, QU)) NU hPQU hNU]
+  conv at heaU =>
+    rhs
+    arg 2
+    arg 1
+    rw [KU.tensorIso_both PU (AU.obj (QU, NU)) hPU hQNU]
+  have hnL := KU.tensorIso_naturality (F.obj (A.obj (P, Q))) NU
+    (AU.obj (PU, QU)) NU (Or.inr hNU) (Or.inr hNU) γPQ.hom (𝟙 NU)
+  conv at hnL =>
+    lhs
+    arg 2
+    rw [KU.tensorIso_both (AU.obj (PU, QU)) NU hPQU hNU]
+  conv at hnL =>
+    rhs
+    arg 1
+    rw [KU.tensorIso_both (F.obj (A.obj (P, Q))) NU
+      (Fflat (A.obj (P, Q)) hPQ fPQ) hNU]
+  simp only [Functor.map_id] at hnL
+  have hnR := KU.tensorIso_naturality PU (F.obj (A.obj (Q, N)))
+    PU (AU.obj (QU, NU)) (Or.inl hPU) (Or.inl hPU) (𝟙 PU) γQN.hom
+  conv at hnR =>
+    lhs
+    arg 2
+    rw [KU.tensorIso_both PU (AU.obj (QU, NU)) hPU hQNU]
+  conv at hnR =>
+    rhs
+    arg 1
+    rw [KU.tensorIso_both PU (F.obj (A.obj (Q, N))) hPU
+      (Fflat (A.obj (Q, N)) hQN fQN)]
+  simp only [Functor.map_id] at hnR
+  dsimp only [tensorPresentation] at hc
+  exact associator_of_representative_comparisons S SU d
+    DerivedCategory.Q DerivedCategory.Q F A AU α P Q N γPQ γQN γL γR a aU
+    (T.iso J R S P Q hP hQ) (T.iso J R S Q N hQ hN)
+    (T.iso J R S (A.obj (P, Q)) N hPQ hN)
+    (T.iso J R S P (A.obj (Q, N)) hP hQN)
+    (TU.iso (J.over U) (R.over U) SU PU QU hPU hQU)
+    (TU.iso (J.over U) (R.over U) SU QU NU hQU hNU)
+    (TU.iso (J.over U) (R.over U) SU (AU.obj (PU, QU)) NU hPQU hNU)
+    (TU.iso (J.over U) (R.over U) SU PU (AU.obj (QU, NU)) hPU hQNU)
+    (TU.iso (J.over U) (R.over U) SU (F.obj (A.obj (P, Q))) NU
+      (Fflat (A.obj (P, Q)) hPQ fPQ) hNU)
+    (TU.iso (J.over U) (R.over U) SU PU (F.obj (A.obj (Q, N)))
+      hPU (Fflat (A.obj (Q, N)) hQN fQN))
+    hePQ heQN heL heR hea heaU hnL hnR hc
+
+set_option backward.isDefEq.respectTransparency true in
+set_option backward.isDefEq.respectTransparency.types true in
 -- Use the normalization API without unfolding the constructed derived functor.
 include K KU in
 /-- Associativity follows from the representative tensor-square predicate for any
@@ -1057,13 +1227,6 @@ private theorem sliceTensorModel_associator
   classical
   let := S.monoidal
   let := SU.monoidal
-  unfold SliceTensorModelComplex at hmodel
-  choose γModel hγModel heModel using hmodel
-  have hsModel := K.associator_model
-  have huModel := KU.associator_model
-  unfold RingedDerivedTensorAssociatorModel at hsModel huModel
-  choose aModel haModel heaModel using hsModel
-  choose aUModel haUModel heaUModel using huModel
   have hres (G : CochainComplex (RingedTensorModules.{c, v, r} J R) ℤ) :
       ∃ (P : CochainComplex (RingedTensorModules.{c, v, r} J R) ℤ) (f : P ⟶ G),
         CochainComplex.IsKFlatIndependentCoefficients (J := J) (R := R) P ∧
@@ -1076,135 +1239,8 @@ private theorem sliceTensorModel_associator
     exact (exactFunctor _ _).prop_of_iso
       (siteSheafTensorRightIso R (P.X n)).symm (fP n)
   choose res resMap resKFlat resFlat resQI using hres
-  let F := F₀
-  let A := coefficientTotalTensor.{r, c, v} J R
-  let AU := coefficientTotalTensor.{r, max c v, v} (J.over U) (R.over U)
-  have base (P Q N : CochainComplex (RingedTensorModules.{c, v, r} J R) ℤ)
-      (hP : CochainComplex.IsKFlatIndependentCoefficients (J := J) (R := R) P)
-      (hQ : CochainComplex.IsKFlatIndependentCoefficients (J := J) (R := R) Q)
-      (hN : CochainComplex.IsKFlatIndependentCoefficients (J := J) (R := R) N)
-      (fP : ∀ n, SheafOfModules.IsFlatOnSite.{c, v, max c v r, max c v r}
-        (J := J) (R := R) (P.X n))
-      (fQ : ∀ n, SheafOfModules.IsFlatOnSite.{c, v, max c v r, max c v r}
-        (J := J) (R := R) (Q.X n))
-      (fN : ∀ n, SheafOfModules.IsFlatOnSite.{c, v, max c v r, max c v r}
-        (J := J) (R := R) (N.X n)) :
-      r.map (S.monoidal.associator (DerivedCategory.Q.obj P) (DerivedCategory.Q.obj Q)
-          (DerivedCategory.Q.obj N)).hom ≫
-        (d.rho (DerivedCategory.Q.obj P)
-          (S.tensor.obj (DerivedCategory.Q.obj Q, DerivedCategory.Q.obj N))).hom ≫
-        SU.tensor.map
-          (X := (r.obj (DerivedCategory.Q.obj P),
-            r.obj (S.tensor.obj (DerivedCategory.Q.obj Q, DerivedCategory.Q.obj N))))
-          (Y := (r.obj (DerivedCategory.Q.obj P),
-            SU.tensor.obj (r.obj (DerivedCategory.Q.obj Q), r.obj (DerivedCategory.Q.obj N))))
-          (𝟙 _, (d.rho (DerivedCategory.Q.obj Q) (DerivedCategory.Q.obj N)).hom) =
-      (d.rho (S.tensor.obj (DerivedCategory.Q.obj P, DerivedCategory.Q.obj Q))
-          (DerivedCategory.Q.obj N)).hom ≫
-        SU.tensor.map
-          (X := (r.obj (S.tensor.obj (DerivedCategory.Q.obj P, DerivedCategory.Q.obj Q)),
-            r.obj (DerivedCategory.Q.obj N)))
-          (Y := (SU.tensor.obj (r.obj (DerivedCategory.Q.obj P), r.obj (DerivedCategory.Q.obj Q)),
-            r.obj (DerivedCategory.Q.obj N)))
-          ((d.rho (DerivedCategory.Q.obj P) (DerivedCategory.Q.obj Q)).hom, 𝟙 _) ≫
-        (SU.monoidal.associator (r.obj (DerivedCategory.Q.obj P))
-          (r.obj (DerivedCategory.Q.obj Q)) (r.obj (DerivedCategory.Q.obj N))).hom := by
-    have hPQ := coefficientTotalTensor_isKFlat.{r, c, v} J R P Q hP hQ
-    have hQN := coefficientTotalTensor_isKFlat.{r, c, v} J R Q N hQ hN
-    have fPQ := tensor_flat.{c, v, r} J R P Q fP fQ
-    have fQN := tensor_flat.{c, v, r} J R Q N fQ fN
-    let γPQ := γModel P Q hP hQ fP fQ
-    have hγPQ := hγModel P Q hP hQ fP fQ
-    have hePQ := heModel P Q hP hQ fP fQ
-    let γQN := γModel Q N hQ hN fQ fN
-    have hγQN := hγModel Q N hQ hN fQ fN
-    have heQN := heModel Q N hQ hN fQ fN
-    let γL := γModel (A.obj (P, Q)) N hPQ hN fPQ fN
-    have hγL := hγModel (A.obj (P, Q)) N hPQ hN fPQ fN
-    have heL := heModel (A.obj (P, Q)) N hPQ hN fPQ fN
-    let γR := γModel P (A.obj (Q, N)) hP hQN fP fQN
-    have hγR := hγModel P (A.obj (Q, N)) hP hQN fP fQN
-    have heR := heModel P (A.obj (Q, N)) hP hQN fP fQN
-    let a := aModel P Q N hP hQ hN
-    have ha := haModel P Q N hP hQ hN
-    have hea := heaModel P Q N hP hQ hN
-    let aU := aUModel (F.obj P) (F.obj Q) (F.obj N)
-      (Fflat P hP fP) (Fflat Q hQ fQ) (Fflat N hN fN)
-    have haU := haUModel (F.obj P) (F.obj Q) (F.obj N)
-      (Fflat P hP fP) (Fflat Q hQ fQ) (Fflat N hN fN)
-    have heaU := heaUModel (F.obj P) (F.obj Q) (F.obj N)
-      (Fflat P hP fP) (Fflat Q hQ fQ) (Fflat N hN fN)
-    conv at hea =>
-      lhs
-      arg 1
-      rw [K.tensorIso_both (A.obj (P, Q)) N hPQ hN]
-    conv at hea =>
-      rhs
-      arg 2
-      arg 1
-      rw [K.tensorIso_both P (A.obj (Q, N)) hP hQN]
-    have hc := slice_tensor_associator_square.{c, v, r} J R U
-      (tensorPresentation.{c, v, r} J R)
-      (tensorPresentation.{max c v, v, r} (J.over U) (R.over U)) F e he
-      P Q N a aU γPQ γQN γL γR hγPQ hγQN hγL hγR ha haU
-    let PU := F.obj P
-    let QU := F.obj Q
-    let NU := F.obj N
-    have hPU := (Fflat P hP fP)
-    have hQU := (Fflat Q hQ fQ)
-    have hNU := (Fflat N hN fN)
-    have hPQU := coefficientTotalTensor_isKFlat.{r, max c v, v}
-      (J.over U) (R.over U) PU QU hPU hQU
-    have hQNU := coefficientTotalTensor_isKFlat.{r, max c v, v}
-      (J.over U) (R.over U) QU NU hQU hNU
-    conv at heaU =>
-      lhs
-      arg 1
-      rw [KU.tensorIso_both (AU.obj (PU, QU)) NU hPQU hNU]
-    conv at heaU =>
-      rhs
-      arg 2
-      arg 1
-      rw [KU.tensorIso_both PU (AU.obj (QU, NU)) hPU hQNU]
-    have hnL := KU.tensorIso_naturality (F.obj (A.obj (P, Q))) NU
-      (AU.obj (PU, QU)) NU (Or.inr hNU) (Or.inr hNU) γPQ.hom (𝟙 NU)
-    conv at hnL =>
-      lhs
-      arg 2
-      rw [KU.tensorIso_both (AU.obj (PU, QU)) NU hPQU hNU]
-    conv at hnL =>
-      rhs
-      arg 1
-      rw [KU.tensorIso_both (F.obj (A.obj (P, Q))) NU
-        (Fflat (A.obj (P, Q)) hPQ fPQ) hNU]
-    simp only [Functor.map_id] at hnL
-    have hnR := KU.tensorIso_naturality PU (F.obj (A.obj (Q, N)))
-      PU (AU.obj (QU, NU)) (Or.inl hPU) (Or.inl hPU) (𝟙 PU) γQN.hom
-    conv at hnR =>
-      lhs
-      arg 2
-      rw [KU.tensorIso_both PU (AU.obj (QU, NU)) hPU hQNU]
-    conv at hnR =>
-      rhs
-      arg 1
-      rw [KU.tensorIso_both PU (F.obj (A.obj (Q, N))) hPU
-        (Fflat (A.obj (Q, N)) hQN fQN)]
-    simp only [Functor.map_id] at hnR
-    dsimp only [tensorPresentation] at hc
-    exact associator_of_representative_comparisons S SU d
-      DerivedCategory.Q DerivedCategory.Q F A AU α P Q N γPQ γQN γL γR a aU
-      (T.iso J R S P Q hP hQ) (T.iso J R S Q N hQ hN)
-      (T.iso J R S (A.obj (P, Q)) N hPQ hN)
-      (T.iso J R S P (A.obj (Q, N)) hP hQN)
-      (TU.iso (J.over U) (R.over U) SU PU QU hPU hQU)
-      (TU.iso (J.over U) (R.over U) SU QU NU hQU hNU)
-      (TU.iso (J.over U) (R.over U) SU (AU.obj (PU, QU)) NU hPQU hNU)
-      (TU.iso (J.over U) (R.over U) SU PU (AU.obj (QU, NU)) hPU hQNU)
-      (TU.iso (J.over U) (R.over U) SU (F.obj (A.obj (P, Q))) NU
-        (Fflat (A.obj (P, Q)) hPQ fPQ) hNU)
-      (TU.iso (J.over U) (R.over U) SU PU (F.obj (A.obj (Q, N)))
-        hPU (Fflat (A.obj (Q, N)) hQN fQN))
-      hePQ heQN heL heR hea heaU hnL hnR hc
+  have base := sliceTensorModel_associator_representatives J R U S T s K SU TU sU KU
+    F₀ e he Fflat r α d hmodel
   -- Transport the representative square along the chosen resolving isomorphisms.
   intro X Y Z
   classical

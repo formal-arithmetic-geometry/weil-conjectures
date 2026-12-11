@@ -1237,6 +1237,196 @@ attribute [local irreducible] FiniteFreeLocalizationProof.adjunction
   ringedFiniteFreeScalarSection WeilConjectures.coefficientTensorGenerator
   RingedFiniteFreeBasisCoordinates
 
+/-- The coordinate part of `ringedFiniteFreeHomBaseChange_coordinates`, for a fixed normalized
+ordinary adjunction and its localized derived adjunction. -/
+private theorem ringedFiniteFreeHomBaseChange_coordinates_basis
+    [HasDerivedCategory.{w} (SheafOfModules.{max c v r}
+      (SheafOfModules.derivedChangeRingIndependentCoefficients J R))]
+    [HasDerivedCategory.{w} (SheafOfModules.{max c v r}
+      (SheafOfModules.derivedChangeRingIndependentCoefficients J S))]
+    (d : ℕ) (e :
+      (SheafOfModules.restrictScalars
+        ((sheafCompose J (forget₂ CommRingCat.{max c v r} RingCat.{max c v r})).map φ)).obj
+          (SheafOfModules.unit
+            (SheafOfModules.derivedChangeRingIndependentCoefficients J S)) ≅
+        SheafOfModules.free (R :=
+          SheafOfModules.derivedChangeRingIndependentCoefficients J R)
+            (ULift.{max c v r} (Fin d)))
+    (E : SheafOfModules.{max c v r}
+      (SheafOfModules.derivedChangeRingIndependentCoefficients J R) ⥤ SheafOfModules.{max c v r}
+      (SheafOfModules.derivedChangeRingIndependentCoefficients J S))
+      (h : ∀ M, E.obj M = SheafOfModules.changeOfRings φ M)
+      (_hm : ∀ {M N : SheafOfModules.{max c v r}
+      (SheafOfModules.derivedChangeRingIndependentCoefficients J R)} (f : M ⟶ N),
+        E.map f = eqToHom (h M) ≫ SheafOfModules.changeOfRingsHom φ M f ≫
+          eqToHom (h N).symm)
+      [_hE : E.Additive]
+      (T : DerivedCategory (SheafOfModules.{max c v r}
+      (SheafOfModules.derivedChangeRingIndependentCoefficients J R)) ⥤
+        DerivedCategory (SheafOfModules.{max c v r}
+          (SheafOfModules.derivedChangeRingIndependentCoefficients J S)))
+      (ε : DerivedCategory.Q ⋙ T ⟶
+        E.mapHomologicalComplex (ComplexShape.up ℤ) ⋙ DerivedCategory.Q)
+      (_hT : T.IsLeftDerivedFunctor ε
+        (HomologicalComplex.quasiIso (SheafOfModules.{max c v r}
+      (SheafOfModules.derivedChangeRingIndependentCoefficients J R)) (ComplexShape.up ℤ)))
+      (AR : WeilConjectures.CoefficientClosedStructure
+        (derivedInternalHomOfUniverses.{c, v, r, w} J R))
+      (AS : WeilConjectures.CoefficientClosedStructure
+        (derivedInternalHomOfUniverses.{c, v, r, w} J S))
+      (MS : WeilConjectures.CoefficientTensorModels.{r, c, v, w} J S AS)
+      (μ : AR.tensor ⋙ T ≅ T.prod T ⋙ AS.tensor)
+    (adj : E ⊣ SheafOfModules.scalarRestriction φ)
+    (hu : ∀ (M : SheafOfModules.scalarModules J R) (V : Cᵒᵖ) (x : M.val.obj V),
+      (adj.unit.app M).val.app V x = ringedFiniteFreeScalarSection.{c, v, r} J φ E h M V 1 x)
+    [IsIso ε] (δ : T ⊣ SheafOfModules.scalarDerivedRestriction φ)
+    (hδ : δ = @RingedFiniteFreeCoordinatesProof.derivedAdjunction.{c, v, max c v r, w}
+      C inferInstance inferInstance J inferInstance inferInstance inferInstance R S
+      inferInstance inferInstance φ E _hE T (asIso ε) adj) :
+    ∀ P Q : DerivedCategory (SheafOfModules.{max c v r}
+      (SheafOfModules.derivedChangeRingIndependentCoefficients J R)),
+    ∃ (a : (⨁ fun _ : Fin d ↦
+        (derivedInternalHomOfUniverses.{c, v, r, w} J R).obj (op P, Q)) ≅
+      (SheafOfModules.scalarDerivedRestriction φ).obj
+        (T.obj ((derivedInternalHomOfUniverses.{c, v, r, w} J R).obj (op P, Q))))
+      (aQ : (⨁ fun _ : Fin d ↦ Q) ≅
+        (SheafOfModules.scalarDerivedRestriction φ).obj (T.obj Q))
+      (β : (SheafOfModules.scalarDerivedRestriction φ).obj
+        ((derivedInternalHomOfUniverses.{c, v, r, w} J S).obj (op (T.obj P), T.obj Q)) ≅
+        (derivedInternalHomOfUniverses.{c, v, r, w} J R).obj
+          (op P, (SheafOfModules.scalarDerivedRestriction φ).obj (T.obj Q))),
+      RingedFiniteFreeBasisCoordinates.{c, v, r, w} J φ d e E h T ε
+        ((derivedInternalHomOfUniverses.{c, v, r, w} J R).obj (op P, Q)) a ∧
+      RingedFiniteFreeBasisCoordinates.{c, v, r, w} J φ d e E h T ε Q aQ ∧
+      (AR.transpose _ P ((SheafOfModules.scalarDerivedRestriction φ).obj (T.obj Q))).symm
+          β.hom =
+        AR.tensor.map (Prod.mkHom (𝟙 _) (δ.unit.app P)) ≫
+          δ.unit.app _ ≫
+          (SheafOfModules.scalarDerivedRestriction φ).map
+            (μ.hom.app _ ≫ AS.tensor.map
+              (Prod.mkHom (δ.counit.app _) (δ.counit.app _))) ≫
+          (SheafOfModules.scalarDerivedRestriction φ).map
+            (AS.evaluation (T.obj P) (T.obj Q)) ∧
+      ∀ i : Fin d,
+        biproduct.ι _ i ≫ a.hom ≫
+          (SheafOfModules.scalarDerivedRestriction φ).map
+            (AS.transpose _ (T.obj P) (T.obj Q)
+              (μ.inv.app
+                ((derivedInternalHomOfUniverses.{c, v, r, w} J R).obj (op P, Q), P) ≫
+                T.map (AR.evaluation P Q))) ≫ β.hom =
+          (derivedInternalHomOfUniverses.{c, v, r, w} J R).map
+            (Prod.mkHom (𝟙 (op P)) (biproduct.ι _ i ≫ aQ.hom)) := by
+  set_option backward.isDefEq.respectTransparency true in
+  set_option backward.isDefEq.respectTransparency.types true in
+  · classical
+    let m := @RingedFiniteFreeCoordinatesProof.scalarModel.{c, v, max c v r, w}
+      C inferInstance inferInstance J inferInstance inferInstance inferInstance R S
+      inferInstance inferInstance φ
+    let eE : E ≅ m.E :=
+      @RingedFiniteFreeCoordinatesProof.modelIso.{c, v, max c v r, w}
+        C inferInstance inferInstance J inferInstance inferInstance inferInstance R S
+        inferInstance inferInstance φ m E h _hm
+    let b : RingedFiniteFreeCoordinatesProof.copies d ≅
+        E.mapHomologicalComplex (.up ℤ) ⋙
+          (SheafOfModules.scalarRestriction φ).mapHomologicalComplex (.up ℤ) :=
+      RingedFiniteFreeCoordinatesProof.chainBasisE φ d e m E eE
+    let χ : DerivedCategory.Q ⋙ (T ⋙ SheafOfModules.scalarDerivedRestriction φ) ≅
+        (E.mapHomologicalComplex (.up ℤ) ⋙
+          (SheafOfModules.scalarRestriction φ).mapHomologicalComplex (.up ℤ)) ⋙
+            DerivedCategory.Q :=
+      RingedFiniteFreeCoordinatesProof.restrictionFactors φ E T (asIso ε)
+    let a : RingedFiniteFreeCoordinatesProof.copies d ≅
+        T ⋙ SheafOfModules.scalarDerivedRestriction φ :=
+      RingedFiniteFreeCoordinatesProof.localizedBasis DerivedCategory.Q
+      (HomologicalComplex.quasiIso _ (.up ℤ)) d _ _ b χ
+    -- Record the component formulas before hiding the basis constructions.
+    set_option backward.isDefEq.respectTransparency false in
+    set_option backward.isDefEq.respectTransparency.types false in
+    have hb (F : CochainComplex (SheafOfModules.scalarModules J R) ℤ)
+        (i : Fin d) (n : ℤ) (V : Cᵒᵖ) (x : (F.X n).val.obj V) :
+        ((biproduct.ι _ i ≫ b.hom.app F).f n).val.app V x =
+          ringedFiniteFreeScalarSection.{c, v, r} J φ E h (F.X n) V
+            ((SheafOfModules.ιFree (ULift.up i) ≫ e.inv).val.app V
+              (1 : R.obj.obj V)) x := by
+      simpa only [b, eE, ringedFiniteFreeScalarSection] using
+        @RingedFiniteFreeCoordinatesProof.chainBasisModel_ι_apply.{c, v, max c v r, w}
+          C inferInstance inferInstance J inferInstance inferInstance inferInstance R S
+          inferInstance inferInstance φ d e m E _hE h _hm F i n V x
+    -- The localized basis commutes with the universal counit.
+    have hlocal (F : CochainComplex (SheafOfModules.scalarModules J R) ℤ)
+        (i : Fin d) :
+        biproduct.ι _ i ≫ a.hom.app (DerivedCategory.Q.obj F) ≫
+          (SheafOfModules.scalarDerivedRestriction φ).map (ε.app F) =
+        DerivedCategory.Q.map (biproduct.ι _ i ≫ b.hom.app F) ≫
+          (SheafOfModules.scalarRestrictionComparison φ).inv.app
+            ((E.mapHomologicalComplex (.up ℤ)).obj F) := by
+      simpa only [a, χ, asIso_hom] using
+        @RingedFiniteFreeCoordinatesProof.localizedBasis_restriction.{c, v, max c v r, w}
+          C inferInstance inferInstance J inferInstance inferInstance inferInstance R S
+          inferInstance inferInstance φ E _hE T (asIso ε) d b F i
+    clear_value a b
+    -- Naturality transports the formula along every representative isomorphism.
+    have hcoord (X : DerivedCategory (SheafOfModules.scalarModules J R)) :
+        RingedFiniteFreeBasisCoordinates.{c, v, r, w} J φ d e E h T ε X (a.app X) :=
+      by
+        simpa only [asIso_hom] using
+          basisCoordinates_of_components.{c, v, r, w} J φ d e E h T
+            (asIso ε) a b hb hlocal X
+    -- Global sections act centrally on the target derived category.
+    let := sectionLinearIndependent S
+    let := derivedSectionLinear S
+    let := sectionQLinear S
+    have hunit (i : Fin d) (X : DerivedCategory (SheafOfModules.scalarModules J R)) :
+        biproduct.ι _ i ≫ a.hom.app X = δ.unit.app X ≫
+          (SheafOfModules.scalarDerivedRestriction φ).map
+            ((FiniteFreeScalarProof.basisSection.{c, v, r} J φ d e i) • 𝟙 (T.obj X)) := by
+      refine RingedFiniteFreeCoordinatesProof.localizedBasis_unit
+        (FiniteFreeScalarProof.sections.{c, v, r} J S) DerivedCategory.Q
+        (HomologicalComplex.quasiIso _ (.up ℤ)) DerivedCategory.Q
+        (E.mapHomologicalComplex (.up ℤ))
+        ((SheafOfModules.scalarRestriction φ).mapHomologicalComplex (.up ℤ))
+        T (SheafOfModules.scalarDerivedRestriction φ)
+        (adj.mapHomologicalComplex (.up ℤ)) δ (asIso ε)
+        (SheafOfModules.scalarRestrictionComparison φ) d a b hlocal ?_
+        i (FiniteFreeScalarProof.basisSection.{c, v, r} J φ d e i) ?_ X
+      · intro F
+        subst hδ
+        exact RingedFiniteFreeCoordinatesProof.derivedAdjunction_unit φ E T (asIso ε) adj F
+      · intro F
+        set_option backward.isDefEq.respectTransparency false in
+        set_option backward.isDefEq.respectTransparency.types false in
+        · apply HomologicalComplex.hom_ext
+          intro n
+          apply SheafOfModules.hom_ext
+          ext V x
+          rw [hb]
+          change _ = (FiniteFreeScalarProof.basisSection.{c, v, r} J φ d e i).val V •
+            (show (E.obj (F.X n)).val.obj V from (adj.unit.app (F.X n)).val.app V x)
+          rw [FiniteFreeScalarProof.scalarSection_smul]
+          congr 1
+          simpa only [ringedFiniteFreeScalarSection] using (hu (F.X n) V x).symm
+    -- Evaluate the closed comparison on the normalized basis inclusions.
+    intro P Q
+    refine ⟨a.app _, a.app Q, (ClosedScalarHom.iso AR AS δ μ).app (op P, T.obj Q),
+      hcoord _, hcoord Q, ?_, ?_⟩
+    · simpa only [Functor.comp_obj, Functor.prod_obj, Functor.op_obj, Functor.id_obj,
+        WeilConjectures.CoefficientClosedStructure.tensor, MonoidalCategory.tensor_obj] using
+        FiniteFreeClosedProof.evaluation_formula AR AS δ μ P (T.obj Q)
+    · intro i
+      change biproduct.ι _ i ≫ a.hom.app _ ≫ _ ≫
+        (ClosedScalarHom.iso AR AS δ μ).hom.app (op P, T.obj Q) =
+          (derivedInternalHomOfUniverses.{c, v, r, w} J R).map
+            (Prod.mkHom (𝟙 (op P)) (biproduct.ι _ i ≫ a.hom.app Q))
+      simpa only [Category.assoc] using
+        FiniteFreeClosedProof.coordinate_of_units AR AS δ μ
+          (FiniteFreeScalarProof.sections.{c, v, r} J S) P Q
+          (FiniteFreeScalarProof.basisSection.{c, v, r} J φ d e i)
+          (biproduct.ι (fun _ : Fin d ↦
+            (derivedInternalHomOfUniverses.{c, v, r, w} J R).obj (op P, Q)) i ≫
+              a.hom.app _) (biproduct.ι (fun _ : Fin d ↦ Q) i ≫ a.hom.app Q)
+          (hunit i _) (hunit i Q)
+          (fun X Y ↦ FiniteFreeScalarProof.derivedTensor_smul.{c, v, r, w} J S AS MS X Y _)
+
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 /-- Basis coordinates of the restricted evaluation comparison: the basis identifications are
@@ -1401,106 +1591,8 @@ theorem ringedFiniteFreeHomBaseChange_coordinates
       exact @RingedFiniteFreeCoordinatesProof.derivedAdjunction_transpose.{c, v, max c v r, w}
         C inferInstance inferInstance J inferInstance inferInstance inferInstance R S
         inferInstance inferInstance φ E _hE T (asIso ε) adj F N g
-    · let b : RingedFiniteFreeCoordinatesProof.copies d ≅
-          E.mapHomologicalComplex (.up ℤ) ⋙
-            (SheafOfModules.scalarRestriction φ).mapHomologicalComplex (.up ℤ) :=
-        RingedFiniteFreeCoordinatesProof.chainBasisE φ d e m E eE
-      let χ : DerivedCategory.Q ⋙ (T ⋙ SheafOfModules.scalarDerivedRestriction φ) ≅
-          (E.mapHomologicalComplex (.up ℤ) ⋙
-            (SheafOfModules.scalarRestriction φ).mapHomologicalComplex (.up ℤ)) ⋙
-              DerivedCategory.Q :=
-        RingedFiniteFreeCoordinatesProof.restrictionFactors φ E T (asIso ε)
-      let a : RingedFiniteFreeCoordinatesProof.copies d ≅
-          T ⋙ SheafOfModules.scalarDerivedRestriction φ :=
-        RingedFiniteFreeCoordinatesProof.localizedBasis DerivedCategory.Q
-        (HomologicalComplex.quasiIso _ (.up ℤ)) d _ _ b χ
-      -- Record the component formulas before hiding the basis constructions.
-      set_option backward.isDefEq.respectTransparency false in
-      set_option backward.isDefEq.respectTransparency.types false in
-      have hb (F : CochainComplex (SheafOfModules.scalarModules J R) ℤ)
-          (i : Fin d) (n : ℤ) (V : Cᵒᵖ) (x : (F.X n).val.obj V) :
-          ((biproduct.ι _ i ≫ b.hom.app F).f n).val.app V x =
-            ringedFiniteFreeScalarSection.{c, v, r} J φ E h (F.X n) V
-              ((SheafOfModules.ιFree (ULift.up i) ≫ e.inv).val.app V
-                (1 : R.obj.obj V)) x := by
-        simpa only [b, eE, ringedFiniteFreeScalarSection] using
-          @RingedFiniteFreeCoordinatesProof.chainBasisModel_ι_apply.{c, v, max c v r, w}
-            C inferInstance inferInstance J inferInstance inferInstance inferInstance R S
-            inferInstance inferInstance φ d e m E _hE h _hm F i n V x
-      -- The localized basis commutes with the universal counit.
-      have hlocal (F : CochainComplex (SheafOfModules.scalarModules J R) ℤ)
-          (i : Fin d) :
-          biproduct.ι _ i ≫ a.hom.app (DerivedCategory.Q.obj F) ≫
-            (SheafOfModules.scalarDerivedRestriction φ).map (ε.app F) =
-          DerivedCategory.Q.map (biproduct.ι _ i ≫ b.hom.app F) ≫
-            (SheafOfModules.scalarRestrictionComparison φ).inv.app
-              ((E.mapHomologicalComplex (.up ℤ)).obj F) := by
-        simpa only [a, χ, asIso_hom] using
-          @RingedFiniteFreeCoordinatesProof.localizedBasis_restriction.{c, v, max c v r, w}
-            C inferInstance inferInstance J inferInstance inferInstance inferInstance R S
-            inferInstance inferInstance φ E _hE T (asIso ε) d b F i
-      clear_value a b
-      -- Naturality transports the formula along every representative isomorphism.
-      have hcoord (X : DerivedCategory (SheafOfModules.scalarModules J R)) :
-          RingedFiniteFreeBasisCoordinates.{c, v, r, w} J φ d e E h T ε X (a.app X) :=
-        by
-          simpa only [asIso_hom] using
-            basisCoordinates_of_components.{c, v, r, w} J φ d e E h T
-              (asIso ε) a b hb hlocal X
-      -- Global sections act centrally on the target derived category.
-      let := sectionLinearIndependent S
-      let := derivedSectionLinear S
-      let := sectionQLinear S
-      have hunit (i : Fin d) (X : DerivedCategory (SheafOfModules.scalarModules J R)) :
-          biproduct.ι _ i ≫ a.hom.app X = δ.unit.app X ≫
-            (SheafOfModules.scalarDerivedRestriction φ).map
-              ((FiniteFreeScalarProof.basisSection.{c, v, r} J φ d e i) • 𝟙 (T.obj X)) := by
-        refine RingedFiniteFreeCoordinatesProof.localizedBasis_unit
-          (FiniteFreeScalarProof.sections.{c, v, r} J S) DerivedCategory.Q
-          (HomologicalComplex.quasiIso _ (.up ℤ)) DerivedCategory.Q
-          (E.mapHomologicalComplex (.up ℤ))
-          ((SheafOfModules.scalarRestriction φ).mapHomologicalComplex (.up ℤ))
-          T (SheafOfModules.scalarDerivedRestriction φ)
-          (adj.mapHomologicalComplex (.up ℤ)) δ (asIso ε)
-          (SheafOfModules.scalarRestrictionComparison φ) d a b hlocal ?_
-          i (FiniteFreeScalarProof.basisSection.{c, v, r} J φ d e i) ?_ X
-        · intro F
-          dsimp only [δ]
-          exact RingedFiniteFreeCoordinatesProof.derivedAdjunction_unit φ E T (asIso ε) adj F
-        · intro F
-          set_option backward.isDefEq.respectTransparency false in
-          set_option backward.isDefEq.respectTransparency.types false in
-          · apply HomologicalComplex.hom_ext
-            intro n
-            apply SheafOfModules.hom_ext
-            ext V x
-            rw [hb]
-            change _ = (FiniteFreeScalarProof.basisSection.{c, v, r} J φ d e i).val V •
-              (show (E.obj (F.X n)).val.obj V from (adj.unit.app (F.X n)).val.app V x)
-            rw [FiniteFreeScalarProof.scalarSection_smul]
-            congr 1
-            simpa only [ringedFiniteFreeScalarSection, adj] using (hu (F.X n) V x).symm
-      -- Evaluate the closed comparison on the normalized basis inclusions.
-      intro P Q
-      refine ⟨a.app _, a.app Q, (ClosedScalarHom.iso AR AS δ μ).app (op P, T.obj Q),
-        hcoord _, hcoord Q, ?_, ?_⟩
-      · simpa only [Functor.comp_obj, Functor.prod_obj, Functor.op_obj, Functor.id_obj,
-          WeilConjectures.CoefficientClosedStructure.tensor, MonoidalCategory.tensor_obj] using
-          FiniteFreeClosedProof.evaluation_formula AR AS δ μ P (T.obj Q)
-      · intro i
-        change biproduct.ι _ i ≫ a.hom.app _ ≫ _ ≫
-          (ClosedScalarHom.iso AR AS δ μ).hom.app (op P, T.obj Q) =
-            (derivedInternalHomOfUniverses.{c, v, r, w} J R).map
-              (Prod.mkHom (𝟙 (op P)) (biproduct.ι _ i ≫ a.hom.app Q))
-        simpa only [Category.assoc] using
-          FiniteFreeClosedProof.coordinate_of_units AR AS δ μ
-            (FiniteFreeScalarProof.sections.{c, v, r} J S) P Q
-            (FiniteFreeScalarProof.basisSection.{c, v, r} J φ d e i)
-            (biproduct.ι (fun _ : Fin d ↦
-              (derivedInternalHomOfUniverses.{c, v, r, w} J R).obj (op P, Q)) i ≫
-                a.hom.app _) (biproduct.ι (fun _ : Fin d ↦ Q) i ≫ a.hom.app Q)
-            (hunit i _) (hunit i Q)
-            (fun X Y ↦ FiniteFreeScalarProof.derivedTensor_smul.{c, v, r, w} J S AS MS X Y _)
+    · exact ringedFiniteFreeHomBaseChange_coordinates_basis J φ d e E h _hm T ε _hT AR AS MS μ
+        adj (fun M V x ↦ by simpa only [ringedFiniteFreeScalarSection, adj] using hu M V x) δ rfl
 
 end Site
 end CategoryTheory

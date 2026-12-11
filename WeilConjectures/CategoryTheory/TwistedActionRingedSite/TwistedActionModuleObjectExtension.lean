@@ -165,6 +165,209 @@ private theorem generator_induction (S : Site J s R a) :
   rw [← hf]
   exact hall n X Y g
 
+omit [s.functor.IsContinuous J J] in
+/-- The section maps along arrows between included objects, for an extension of a
+fixed module pair: functoriality on base arrows and linearity. -/
+private theorem moduleObjectExtension_maps [HasPullbacks C] (S : Site J s R a)
+    (P : Pairs (sigma J s R a)) :
+    letI := S.category
+    letI := S.inclusion_continuous
+    ∀ (G : (Object C)ᵒᵖ ⥤ Type u)
+      (c : S.inclusion.op ⋙ G ≅ P.obj.a.val.presheaf ⋙ forget Ab)
+      (_hc' : ∀ (X : C) (x : G.obj (op (S.inclusion.obj X))),
+        c.hom.app (op (s.inverse.obj X)) (G.map (generator J s R a S X).op x) =
+          (pairIso P).inv.val.app (op X) (c.hom.app (op X) x))
+      (moduleMap : ∀ {X Y : C}, (S.inclusion.obj X ⟶ S.inclusion.obj Y) →
+        P.obj.a.val.obj (op Y) → P.obj.a.val.obj (op X))
+      (_hmm : ∀ {X Y : C} (f : S.inclusion.obj X ⟶ S.inclusion.obj Y)
+        (x : P.obj.a.val.obj (op Y)),
+        moduleMap f x = c.hom.app (op X) (G.map f.op (c.inv.app (op Y) x)))
+      (scalarMap : ∀ {X Y : C}, (S.inclusion.obj X ⟶ S.inclusion.obj Y) →
+        R.obj.obj (op Y) → R.obj.obj (op X))
+      (_hsm : ∀ {X Y : C} (f : S.inclusion.obj X ⟶ S.inclusion.obj Y)
+        (r : R.obj.obj (op Y)),
+        scalarMap f r = S.coefficientRestriction.hom.hom.app (op X)
+          (S.coefficient.obj.map f.op (S.coefficientRestriction.inv.hom.app (op Y) r))),
+      (∀ (X : Cᵒᵖ) (r : S.coefficient.obj.obj (S.inclusion.op.obj X)),
+        S.coefficientRestriction.inv.hom.app X
+          (S.coefficientRestriction.hom.hom.app X r) = r) ∧
+      (∀ {X Y Z : C} (f : S.inclusion.obj X ⟶ S.inclusion.obj Y)
+        (g : S.inclusion.obj Y ⟶ S.inclusion.obj Z) (x : P.obj.a.val.obj (op Z)),
+        moduleMap (f ≫ g) x = moduleMap f (moduleMap g x)) ∧
+      (∀ (X : C) (x : P.obj.a.val.obj (op X)),
+        moduleMap (𝟙 (S.inclusion.obj X)) x = x) ∧
+      (∀ {X Y : C} (f : X ⟶ Y) (x : P.obj.a.val.obj (op Y)),
+        moduleMap (S.inclusion.map f) x = P.obj.a.val.map f.op x) ∧
+      (∀ {X Y : C} (f : X ⟶ Y) (r : R.obj.obj (op Y)),
+        scalarMap (S.inclusion.map f) r = R.obj.map f.op r) ∧
+      ∀ {X Y : C} (f : S.inclusion.obj X ⟶ S.inclusion.obj Y),
+        (∀ x y, moduleMap f (x + y) = moduleMap f x + moduleMap f y) ∧
+        (∀ r x, moduleMap f (r • x) = scalarMap f r • moduleMap f x) := by
+  let := S.category
+  let := S.inclusion_continuous
+  intro G c hc' moduleMap hmm scalarMap hsm
+  have qhi (X : Cᵒᵖ)
+      (r : S.coefficient.obj.obj (S.inclusion.op.obj X)) :
+      S.coefficientRestriction.inv.hom.app X
+          (S.coefficientRestriction.hom.hom.app X r) = r :=
+    ConcreteCategory.congr_hom
+      (congrArg (fun t ↦ t.hom.app X) S.coefficientRestriction.hom_inv_id) r
+  have qih (X : Cᵒᵖ) (r : R.obj.obj X) :
+      S.coefficientRestriction.hom.hom.app X
+          (S.coefficientRestriction.inv.hom.app X r) = r :=
+    ConcreteCategory.congr_hom
+      (congrArg (fun t ↦ t.hom.app X) S.coefficientRestriction.inv_hom_id) r
+  have moduleMap_comp {X Y Z : C}
+      (f : S.inclusion.obj X ⟶ S.inclusion.obj Y)
+      (g : S.inclusion.obj Y ⟶ S.inclusion.obj Z) (x : P.obj.a.val.obj (op Z)) :
+      moduleMap (f ≫ g) x =
+        moduleMap f (moduleMap g x) := by
+    simp only [hmm, op_comp, Functor.map_comp, types_comp_apply,
+      Iso.hom_inv_id_app_apply]
+  have scalarMap_comp {X Y Z : C}
+      (f : S.inclusion.obj X ⟶ S.inclusion.obj Y)
+      (g : S.inclusion.obj Y ⟶ S.inclusion.obj Z) (r : R.obj.obj (op Z)) :
+      scalarMap (f ≫ g) r =
+        scalarMap f (scalarMap g r) := by
+    simp only [hsm, op_comp, Functor.map_comp,
+      CommRingCat.comp_apply, qhi]
+  have moduleMap_id (X : C) (x : P.obj.a.val.obj (op X)) :
+      moduleMap (𝟙 (S.inclusion.obj X)) x = x := by
+    simp only [hmm, op_id, Functor.map_id, types_id_apply,
+      Iso.inv_hom_id_app_apply]
+  have scalarMap_id (X : C) (r : R.obj.obj (op X)) :
+      scalarMap (𝟙 (S.inclusion.obj X)) r = r := by
+    simpa only [hsm, op_id, Functor.map_id,
+      CommRingCat.id_apply] using qih (op X) r
+  have moduleMap_base {X Y : C} (f : X ⟶ Y)
+      (x : P.obj.a.val.obj (op Y)) :
+      moduleMap (S.inclusion.map f) x = P.obj.a.val.map f.op x := by
+    have h := ConcreteCategory.congr_hom (c.hom.naturality f.op) (c.inv.app (op Y) x)
+    change c.hom.app (op X)
+        (G.map (S.inclusion.map f).op (c.inv.app (op Y) x)) =
+      P.obj.a.val.map f.op (c.hom.app (op Y) (c.inv.app (op Y) x)) at h
+    simpa only [hmm, Iso.inv_hom_id_app_apply] using h
+  have scalarMap_base {X Y : C} (f : X ⟶ Y) (r : R.obj.obj (op Y)) :
+      scalarMap (S.inclusion.map f) r = R.obj.map f.op r := by
+    have h := ConcreteCategory.congr_hom
+      (S.coefficientRestriction.hom.hom.naturality f.op)
+      (S.coefficientRestriction.inv.hom.app (op Y) r)
+    change S.coefficientRestriction.hom.hom.app (op X)
+        (S.coefficient.obj.map (S.inclusion.map f).op
+          (S.coefficientRestriction.inv.hom.app (op Y) r)) =
+      R.obj.map f.op (S.coefficientRestriction.hom.hom.app (op Y)
+        (S.coefficientRestriction.inv.hom.app (op Y) r)) at h
+    simpa only [hsm, qih] using h
+  refine ⟨qhi, moduleMap_comp, moduleMap_id, moduleMap_base, scalarMap_base, ?_⟩
+  intro X Y f
+  apply generator_induction J s R a S
+    (fun {X Y} f ↦
+      (∀ x y, moduleMap f (x + y) =
+        moduleMap f x + moduleMap f y) ∧
+      (∀ r x, moduleMap f (r • x) =
+        scalarMap f r • moduleMap f x)) ?_ ?_ ?_ ?_ f
+  · intro X Y f
+    constructor
+    · intro x y
+      simp only [moduleMap_base]
+      exact map_add (P.obj.a.val.map f.op).hom x y
+    · intro r x
+      simp only [moduleMap_base, scalarMap_base]
+      exact P.obj.a.val.map_smul f.op r x
+  · intro X Y Z f g hf hg
+    constructor
+    · intro x y
+      simp only [moduleMap_comp, hg.1, hf.1]
+    · intro r x
+      simp only [moduleMap_comp, scalarMap_comp, hg.2, hf.2]
+  · intro X Y f _ hf
+    have hM (x : P.obj.a.val.obj (op X)) :
+        moduleMap f (moduleMap (inv f) x) = x := by
+      rw [← moduleMap_comp, IsIso.hom_inv_id, moduleMap_id]
+    have hM' (x : P.obj.a.val.obj (op Y)) :
+        moduleMap (inv f) (moduleMap f x) = x := by
+      rw [← moduleMap_comp, IsIso.inv_hom_id, moduleMap_id]
+    have hR (r : R.obj.obj (op X)) :
+        scalarMap f (scalarMap (inv f) r) = r := by
+      rw [← scalarMap_comp, IsIso.hom_inv_id, scalarMap_id]
+    have hinj : Function.Injective (moduleMap f) :=
+      Function.LeftInverse.injective hM'
+    constructor
+    · intro x y
+      apply hinj
+      rw [hM, hf.1, hM, hM]
+    · intro r x
+      apply hinj
+      rw [hM, hf.2, hR, hM]
+  · intro X
+    have h (x : P.obj.a.val.obj (op X)) :
+        moduleMap (generator J s R a S X) x =
+          (pairIso P).inv.val.app (op X) x := by
+      have hh := hc' X (c.inv.app (op X) x)
+      simpa only [hmm, Iso.inv_hom_id_app_apply] using hh
+    have hr (r : R.obj.obj (op X)) :
+        scalarMap (generator J s R a S X) r = a.inv.hom.app (op X) r := by
+      have hh := S.coefficient_generator X (S.coefficientRestriction.inv.hom.app (op X) r)
+      simpa only [hsm, generator, qih] using hh
+    constructor
+    · intro x y
+      simp only [h]
+      exact map_add ((pairIso P).inv.val.app (op X)).hom x y
+    · intro r x
+      simp only [h, hr]
+      exact ((pairIso P).inv.val.app (op X)).hom.map_smul r x
+
+omit [s.functor.IsContinuous J J] in
+/-- The displayed normalization of `moduleObjectExtension` on the minus-one generator. -/
+private theorem moduleObjectExtension_normalization [HasPullbacks C] (S : Site J s R a)
+    (P : Pairs (sigma J s R a)) :
+    letI := S.category
+    letI := S.inclusion_continuous
+    ∀ (G : (Object C)ᵒᵖ ⥤ Type u)
+      (c : S.inclusion.op ⋙ G ≅ P.obj.a.val.presheaf ⋙ forget Ab)
+      (_hc' : ∀ (X : C) (x : G.obj (op (S.inclusion.obj X))),
+        c.hom.app (op (s.inverse.obj X)) (G.map (generator J s R a S X).op x) =
+          (pairIso P).inv.val.app (op X) (c.hom.app (op X) x))
+      (N : Modules S.coefficient) (d : N.val.presheaf ⋙ forget Ab ≅ G)
+      (b : (SheafOfModules.pushforward ((sheafCompose J (forget₂ CommRingCat RingCat)).map
+        S.coefficientRestriction.inv)).obj N ≅ P.obj.a)
+      (_hb : ∀ (Y : C) (y : P.obj.a.val.obj (op Y)),
+        b.inv.val.app (op Y) y = (isoWhiskerLeft S.inclusion.op d ≪≫ c).inv.app (op Y) y)
+      (X : C) (x : ((sigma J s R a).obj P.obj.a).val.obj (op X)),
+      b.inv.val.app (op (s.inverse.obj X)) x =
+        N.val.map ((S.arrows (s.inverse.obj X) X).symm ⟨-1, 𝟙 _⟩).op
+          (b.inv.val.app (op X) (P.obj.str.val.app (op X) x)) := by
+  let := S.category
+  let := S.inclusion_continuous
+  intro G c hc' N d b hb X x
+  let z := isoWhiskerLeft S.inclusion.op d ≪≫ c
+  rw [hb, hb]
+  have hγ : G.map (generator J s R a S X).op
+      (c.inv.app (op X) (P.obj.str.val.app (op X) x)) =
+        c.inv.app (op (s.inverse.obj X)) x := by
+    apply (ConcreteCategory.bijective_of_isIso
+      (c.hom.app (op (s.inverse.obj X)))).injective
+    rw [hc']
+    have h := congrArg (fun t ↦ t.val.app (op X) x) (pairIso P).hom_inv_id
+    change (pairIso P).inv.val.app (op X) ((pairIso P).hom.val.app (op X) x) = x at h
+    have hhom : (pairIso P).hom = P.obj.str := rfl
+    rw [hhom] at h
+    simpa only [Iso.inv_hom_id_app_apply] using h
+  apply (ConcreteCategory.bijective_of_isIso
+    (d.hom.app (op (S.inclusion.obj (s.inverse.obj X))))).injective
+  have hd := ConcreteCategory.congr_hom (d.hom.naturality (generator J s R a S X).op)
+    (z.inv.app (op X) (P.obj.str.val.app (op X) x))
+  have hd_cancel (Y : (Object C)ᵒᵖ) (y : G.obj Y) :
+      d.hom.app Y (d.inv.app Y y) = y :=
+    ConcreteCategory.congr_hom (Iso.inv_hom_id_app d Y) y
+  simp only [z, Iso.trans_inv, isoWhiskerLeft_inv, NatTrans.comp_app,
+    whiskerLeft_app, Functor.op_obj, types_comp_apply] at hd ⊢
+  have hd' := hd.trans (congrArg (fun y ↦ G.map (generator J s R a S X).op y)
+    (hd_cancel (op (S.inclusion.obj X))
+      (c.inv.app (op X) (P.obj.str.val.app (op X) x))))
+  exact (hd_cancel (op (S.inclusion.obj (s.inverse.obj X)))
+    (c.inv.app (op (s.inverse.obj X)) x)).trans (hγ.symm.trans hd'.symm)
+
 /-- An individual fixed module pair extends to a module sheaf on the action site.
 Source: Stacks 03CV. -/
 theorem moduleObjectExtension [HasPullbacks C] (S : Site J s R a) :
@@ -200,122 +403,9 @@ theorem moduleObjectExtension [HasPullbacks C] (S : Site J s R a) :
       (r : R.obj.obj (op Y)) : R.obj.obj (op X) :=
     S.coefficientRestriction.hom.hom.app (op X)
       (S.coefficient.obj.map f.op (S.coefficientRestriction.inv.hom.app (op Y) r))
-  have qhi (X : Cᵒᵖ)
-      (r : S.coefficient.obj.obj (S.inclusion.op.obj X)) :
-      S.coefficientRestriction.inv.hom.app X
-          (S.coefficientRestriction.hom.hom.app X r) = r :=
-    ConcreteCategory.congr_hom
-      (congrArg (fun t ↦ t.hom.app X) S.coefficientRestriction.hom_inv_id) r
-  have qih (X : Cᵒᵖ) (r : R.obj.obj X) :
-      S.coefficientRestriction.hom.hom.app X
-          (S.coefficientRestriction.inv.hom.app X r) = r :=
-    ConcreteCategory.congr_hom
-      (congrArg (fun t ↦ t.hom.app X) S.coefficientRestriction.inv_hom_id) r
-  have moduleMap_comp {X Y Z : C}
-      (f : S.inclusion.obj X ⟶ S.inclusion.obj Y)
-      (g : S.inclusion.obj Y ⟶ S.inclusion.obj Z) (x : P.obj.a.val.obj (op Z)) :
-      moduleMap (f ≫ g) x =
-        moduleMap f (moduleMap g x) := by
-    simp only [moduleMap, op_comp, Functor.map_comp, types_comp_apply,
-      Iso.hom_inv_id_app_apply]
-  have scalarMap_comp {X Y Z : C}
-      (f : S.inclusion.obj X ⟶ S.inclusion.obj Y)
-      (g : S.inclusion.obj Y ⟶ S.inclusion.obj Z) (r : R.obj.obj (op Z)) :
-      scalarMap (f ≫ g) r =
-        scalarMap f (scalarMap g r) := by
-    simp only [scalarMap, op_comp, Functor.map_comp,
-      CommRingCat.comp_apply, qhi]
-  have moduleMap_id (X : C) (x : P.obj.a.val.obj (op X)) :
-      moduleMap (𝟙 (S.inclusion.obj X)) x = x := by
-    simp only [moduleMap, op_id, Functor.map_id, types_id_apply,
-      Iso.inv_hom_id_app_apply]
-  have scalarMap_id (X : C) (r : R.obj.obj (op X)) :
-      scalarMap (𝟙 (S.inclusion.obj X)) r = r := by
-    simpa only [scalarMap, op_id, Functor.map_id,
-      CommRingCat.id_apply] using qih (op X) r
-  have moduleMap_base {X Y : C} (f : X ⟶ Y)
-      (x : P.obj.a.val.obj (op Y)) :
-      moduleMap (S.inclusion.map f) x = P.obj.a.val.map f.op x := by
-    have h := ConcreteCategory.congr_hom (c.hom.naturality f.op) (c.inv.app (op Y) x)
-    change c.hom.app (op X)
-        (G.map (S.inclusion.map f).op (c.inv.app (op Y) x)) =
-      P.obj.a.val.map f.op (c.hom.app (op Y) (c.inv.app (op Y) x)) at h
-    simpa only [moduleMap, Iso.inv_hom_id_app_apply] using h
-  have scalarMap_base {X Y : C} (f : X ⟶ Y) (r : R.obj.obj (op Y)) :
-      scalarMap (S.inclusion.map f) r = R.obj.map f.op r := by
-    have h := ConcreteCategory.congr_hom
-      (S.coefficientRestriction.hom.hom.naturality f.op)
-      (S.coefficientRestriction.inv.hom.app (op Y) r)
-    change S.coefficientRestriction.hom.hom.app (op X)
-        (S.coefficient.obj.map (S.inclusion.map f).op
-          (S.coefficientRestriction.inv.hom.app (op Y) r)) =
-      R.obj.map f.op (S.coefficientRestriction.hom.hom.app (op Y)
-        (S.coefficientRestriction.inv.hom.app (op Y) r)) at h
-    simpa only [scalarMap, qih] using h
-  -- The algebraic laws are stable under composition and inversion.
-  have moduleMap_linear :
-      ∀ {X Y : C} (f : S.inclusion.obj X ⟶ S.inclusion.obj Y),
-        (∀ x y, moduleMap f (x + y) =
-          moduleMap f x + moduleMap f y) ∧
-        (∀ r x, moduleMap f (r • x) =
-          scalarMap f r • moduleMap f x) := by
-    intro X Y f
-    apply generator_induction J s R a S
-      (fun {X Y} f ↦
-        (∀ x y, moduleMap f (x + y) =
-          moduleMap f x + moduleMap f y) ∧
-        (∀ r x, moduleMap f (r • x) =
-          scalarMap f r • moduleMap f x)) ?_ ?_ ?_ ?_ f
-    · intro X Y f
-      constructor
-      · intro x y
-        simp only [moduleMap_base]
-        exact map_add (P.obj.a.val.map f.op).hom x y
-      · intro r x
-        simp only [moduleMap_base, scalarMap_base]
-        exact P.obj.a.val.map_smul f.op r x
-    · intro X Y Z f g hf hg
-      constructor
-      · intro x y
-        simp only [moduleMap_comp, hg.1, hf.1]
-      · intro r x
-        simp only [moduleMap_comp, scalarMap_comp, hg.2, hf.2]
-    · intro X Y f _ hf
-      have hM (x : P.obj.a.val.obj (op X)) :
-          moduleMap f (moduleMap (inv f) x) = x := by
-        rw [← moduleMap_comp, IsIso.hom_inv_id, moduleMap_id]
-      have hM' (x : P.obj.a.val.obj (op Y)) :
-          moduleMap (inv f) (moduleMap f x) = x := by
-        rw [← moduleMap_comp, IsIso.inv_hom_id, moduleMap_id]
-      have hR (r : R.obj.obj (op X)) :
-          scalarMap f (scalarMap (inv f) r) = r := by
-        rw [← scalarMap_comp, IsIso.hom_inv_id, scalarMap_id]
-      have hinj : Function.Injective (moduleMap f) :=
-        Function.LeftInverse.injective hM'
-      constructor
-      · intro x y
-        apply hinj
-        rw [hM, hf.1, hM, hM]
-      · intro r x
-        apply hinj
-        rw [hM, hf.2, hR, hM]
-    · intro X
-      have h (x : P.obj.a.val.obj (op X)) :
-          moduleMap (generator J s R a S X) x =
-            (pairIso P).inv.val.app (op X) x := by
-        have hh := hc' X (c.inv.app (op X) x)
-        simpa only [moduleMap, Iso.inv_hom_id_app_apply] using hh
-      have hr (r : R.obj.obj (op X)) :
-          scalarMap (generator J s R a S X) r = a.inv.hom.app (op X) r := by
-        have hh := S.coefficient_generator X (S.coefficientRestriction.inv.hom.app (op X) r)
-        simpa only [scalarMap, generator, qih] using hh
-      constructor
-      · intro x y
-        simp only [h]
-        exact map_add ((pairIso P).inv.val.app (op X)).hom x y
-      · intro r x
-        simp only [h, hr]
-        exact ((pairIso P).inv.val.app (op X)).hom.map_smul r x
+  obtain ⟨qhi, moduleMap_comp, moduleMap_id, moduleMap_base, scalarMap_base,
+    moduleMap_linear⟩ := moduleObjectExtension_maps J s R a S P G c hc'
+      moduleMap (fun _ _ ↦ rfl) scalarMap (fun _ _ ↦ rfl)
   -- Account for the inclusion being an object copy, rather than a definitional identity.
   let copyIso (X : Object C) : S.inclusion.obj X.base ≅ X :=
     eqToIso (S.inclusion_obj X.base)
@@ -461,35 +551,6 @@ theorem moduleObjectExtension [HasPullbacks C] (S : Site J s R a) :
     ((SheafOfModules.fullyFaithfulForget (ring R)).preimageIso
       (X := P.obj.a) (Y := U.obj N) e).symm
   refine ⟨N, b, ?_⟩
-  -- Check the displayed normalization on the minus-one generator.
-  intro X x
-  have hb (Y : C) (y : P.obj.a.val.obj (op Y)) :
-      b.inv.val.app (op Y) y = z.inv.app (op Y) y := rfl
-  rw [hb, hb]
-  have hγ : G.map (generator J s R a S X).op
-      (c.inv.app (op X) (P.obj.str.val.app (op X) x)) =
-        c.inv.app (op (s.inverse.obj X)) x := by
-    apply (ConcreteCategory.bijective_of_isIso
-      (c.hom.app (op (s.inverse.obj X)))).injective
-    rw [hc']
-    have h := congrArg (fun t ↦ t.val.app (op X) x) (pairIso P).hom_inv_id
-    change (pairIso P).inv.val.app (op X) ((pairIso P).hom.val.app (op X) x) = x at h
-    have hhom : (pairIso P).hom = P.obj.str := rfl
-    rw [hhom] at h
-    simpa only [Iso.inv_hom_id_app_apply] using h
-  apply (ConcreteCategory.bijective_of_isIso
-    (d.hom.app (op (S.inclusion.obj (s.inverse.obj X))))).injective
-  have hd := ConcreteCategory.congr_hom (d.hom.naturality (generator J s R a S X).op)
-    (z.inv.app (op X) (P.obj.str.val.app (op X) x))
-  have hd_cancel (Y : (Object C)ᵒᵖ) (y : G.obj Y) :
-      d.hom.app Y (d.inv.app Y y) = y :=
-    ConcreteCategory.congr_hom (Iso.inv_hom_id_app d Y) y
-  simp only [z, Iso.trans_inv, isoWhiskerLeft_inv, NatTrans.comp_app,
-    whiskerLeft_app, Functor.op_obj, types_comp_apply] at hd ⊢
-  have hd' := hd.trans (congrArg (fun y ↦ G.map (generator J s R a S X).op y)
-    (hd_cancel (op (S.inclusion.obj X))
-      (c.inv.app (op X) (P.obj.str.val.app (op X) x))))
-  exact (hd_cancel (op (S.inclusion.obj (s.inverse.obj X)))
-    (c.inv.app (op (s.inverse.obj X)) x)).trans (hγ.symm.trans hd'.symm)
+  exact moduleObjectExtension_normalization J s R a S P G c hc' N d b (fun _ _ ↦ rfl)
 
 end CategoryTheory.TwistedActionRingedSite
