@@ -479,6 +479,412 @@ private theorem qh_map_quotient
       𝟙 _ = 𝟙 _ ≫ DerivedCategory.Q.map a at h
   simpa only [Category.id_comp, Category.comp_id] using h
 
+/-- Auxiliary step `epsilon_naturality` of the resolution conjugation identities. -/
+private theorem conj_epsilon_naturality {X Y : Scheme.{u}} (f : X ⟶ Y)
+    {P Q : CochainComplex (modules Λ Y) ℤ} (a : P ⟶ Q) :
+    (derivedPullback Λ f).map (DerivedCategory.Q.map a) ≫ epsilon Λ f Q =
+      epsilon Λ f P ≫ DerivedCategory.Q.map ((totalSectionPull Λ f).map a) := by
+  have hn := (pullback Λ f).mapDerivedCategoryFactors.hom.naturality a
+  simpa only [epsilon, derivedPullback, totalSectionPull, Functor.comp_map] using hn
+
+/-- Auxiliary step `kappa_naturality` of the resolution conjugation identities. -/
+private theorem conj_kappa_naturality (T : Scheme.{u})
+    {A B : CochainComplex (internalModules Λ T) ℤ} (a : A ⟶ B) :
+    (derivedSectionFunctor Λ T).map ((internalLocalizationFunctor Λ T).map a) ≫
+        (cochainLocalizationIso Λ T B).hom =
+      (cochainLocalizationIso Λ T A).hom ≫
+        DerivedCategory.Q.map ((totalSectionEquivalence Λ T).map a) := by
+  exact cochainLocalizationIso_naturality Λ T a
+
+/-- Auxiliary step `unary_equation` of the resolution conjugation identities. -/
+private theorem conj_unary_equation {X Y : Scheme.{u}} (f : X ⟶ Y)
+    (A : CochainComplex (internalModules Λ Y) ℤ) :
+    (derivedSectionFunctor Λ X).map (eta Λ f A) ≫ d Λ f A =
+      j Λ f A ≫ epsilon Λ f ((totalSectionEquivalence Λ Y).obj A) := by
+  have h := (sectionDerivedPushpullNormalization Λ f).2.2.2.2.1 A
+  conv at h =>
+    rhs
+    lhs
+    rw [_root_.counit_quotient_transport]
+  with_unfolding_all
+    unfold eta d j epsilon cochainLocalizationIso termwisePullComparison
+    simp only [internalDerivedPullFunctor, internalLocalizationFunctor,
+      totalInternalPull, retainedCochainFunctor, retainedCochainObject]
+    exact reverse_assoc_square _ _ _ h
+
+/-- Auxiliary step `qTensor_naturality` of the resolution conjugation identities. -/
+private theorem conj_qTensor_naturality (T : Scheme.{u})
+    {A A' B B' : CochainComplex (modules Λ T) ℤ} (a : A ⟶ A') (b : B ⟶ B') :
+    (tensor Λ T).map (Prod.mkHom (DerivedCategory.Q.map a) (DerivedCategory.Q.map b)) ≫
+      qTensorArrow Λ T A' B' =
+    qTensorArrow Λ T A B ≫ DerivedCategory.Q.map (a ⊗ₘ b) := by
+  exact qTensorArrow_naturality Λ T a b
+
+/-- Auxiliary step `representative_equation` of the resolution conjugation identities. -/
+private theorem conj_representative_equation (T : Scheme.{u})
+    (A B : CochainComplex (internalModules Λ T) ℤ) :
+    (derivedSectionFunctor Λ T).map
+        (internalQTensorArrow Λ T A B) ≫
+        (cochainLocalizationIso Λ T (A ⊗ B)).hom ≫
+        DerivedCategory.Q.map (cochainTensorComparison Λ T A B).hom =
+      (derivedSectionTensorIso Λ T ((internalLocalizationFunctor Λ T).obj A)
+          ((internalLocalizationFunctor Λ T).obj B)).hom ≫
+        (tensor Λ T).map (Prod.mkHom (cochainLocalizationIso Λ T A).hom
+          (cochainLocalizationIso Λ T B).hom) ≫
+        qTensorArrow Λ T ((totalSectionEquivalence Λ T).obj A)
+          ((totalSectionEquivalence Λ T).obj B) := by
+  exact qTensorArrow_normalization Λ T A B
+
+/-- Auxiliary step `input_equation` of the resolution conjugation identities. -/
+private theorem conj_input_equation {X Y : Scheme.{u}} (f : X ⟶ Y)
+    (A B : CochainComplex (internalModules Λ Y) ℤ) :
+    (derivedSectionFunctor Λ X).map (aInternal Λ f A B) ≫ dZ Λ f A B =
+      jTensor Λ f A B ≫ aSection Λ f ((totalSectionEquivalence Λ Y).obj A)
+        ((totalSectionEquivalence Λ Y).obj B) := by
+  unfold aInternal dZ jTensor aSection
+  apply input_calculation
+    (derivedSectionFunctor Λ X) (internalDerivedPullFunctor Λ f)
+    (derivedSectionFunctor Λ Y) (derivedPullback Λ f) (derivedPullSquare Λ f).hom
+    (internalQTensorArrow Λ Y A B)
+    (eta Λ f (A ⊗ B)) (d Λ f (A ⊗ B))
+    (DerivedCategory.Q.map ((totalSectionPull Λ f).map (cochainTensorComparison Λ Y A B).hom))
+    (cochainLocalizationIso Λ Y (A ⊗ B)).hom
+    ((derivedSectionTensorIso Λ Y ((internalLocalizationFunctor Λ Y).obj A)
+        ((internalLocalizationFunctor Λ Y).obj B)).hom ≫
+      (tensor Λ Y).map (Prod.mkHom (cochainLocalizationIso Λ Y A).hom
+        (cochainLocalizationIso Λ Y B).hom))
+    (DerivedCategory.Q.map (cochainTensorComparison Λ Y A B).hom)
+    (qTensorArrow Λ Y ((totalSectionEquivalence Λ Y).obj A) ((totalSectionEquivalence Λ Y).obj B))
+    (epsilon Λ f ((totalSectionEquivalence Λ Y).obj (A ⊗ B)))
+    (epsilon Λ f ((totalSectionEquivalence Λ Y).obj A ⊗
+      (totalSectionEquivalence Λ Y).obj B))
+  · have h := conj_unary_equation Λ f (A ⊗ B)
+    unfold j at h
+    exact h.trans (Category.assoc _ _ _)
+  · exact conj_epsilon_naturality Λ f (cochainTensorComparison Λ Y A B).hom
+  · exact (conj_representative_equation Λ Y A B).trans (Category.assoc _ _ _).symm
+
+/-- Auxiliary step `output_equation` of the resolution conjugation identities. -/
+private theorem conj_output_equation {X Y : Scheme.{u}} (f : X ⟶ Y)
+    (A B : CochainComplex (internalModules Λ Y) ℤ) :
+    (derivedSectionFunctor Λ X).map (cInternal Λ f A B) ≫ dOut Λ f A B =
+      kTensor Λ f A B ≫ cSection Λ f ((totalSectionEquivalence Λ Y).obj A)
+        ((totalSectionEquivalence Λ Y).obj B) := by
+  unfold cInternal dOut kTensor cSection
+  apply output_calculation (derivedSectionFunctor Λ X) (tensor Λ X)
+    (fun M N ↦ (derivedSectionTensorIso Λ X M N).hom)
+    (derivedSectionTensorIso_naturality Λ X) (eta Λ f A) (eta Λ f B)
+    (internalQTensorArrow Λ X
+      ((totalInternalPull Λ f).obj A) ((totalInternalPull Λ f).obj B))
+    (cochainLocalizationIso Λ X
+      ((totalInternalPull Λ f).obj A ⊗ (totalInternalPull Λ f).obj B)).hom
+    (DerivedCategory.Q.map
+      (cochainTensorComparison Λ X ((totalInternalPull Λ f).obj A)
+        ((totalInternalPull Λ f).obj B)).hom)
+    (DerivedCategory.Q.map
+      ((termwisePullComparison Λ f A).hom ⊗ₘ (termwisePullComparison Λ f B).hom))
+    (cochainLocalizationIso Λ X ((totalInternalPull Λ f).obj A)).hom
+    (cochainLocalizationIso Λ X ((totalInternalPull Λ f).obj B)).hom
+    (DerivedCategory.Q.map (termwisePullComparison Λ f A).hom)
+    (DerivedCategory.Q.map (termwisePullComparison Λ f B).hom)
+    (qTensorArrow Λ X
+      ((totalSectionEquivalence Λ X).obj ((totalInternalPull Λ f).obj A))
+      ((totalSectionEquivalence Λ X).obj ((totalInternalPull Λ f).obj B)))
+    (qTensorArrow Λ X
+      ((totalSectionPull Λ f).obj ((totalSectionEquivalence Λ Y).obj A))
+      ((totalSectionPull Λ f).obj ((totalSectionEquivalence Λ Y).obj B)))
+    ((derivedPullSquare Λ f).hom.app ((internalLocalizationFunctor Λ Y).obj A))
+    ((derivedPullSquare Λ f).hom.app ((internalLocalizationFunctor Λ Y).obj B))
+    ((derivedPullback Λ f).map (cochainLocalizationIso Λ Y A).hom)
+    ((derivedPullback Λ f).map (cochainLocalizationIso Λ Y B).hom)
+    (epsilon Λ f ((totalSectionEquivalence Λ Y).obj A))
+    (epsilon Λ f ((totalSectionEquivalence Λ Y).obj B))
+  · exact conj_representative_equation Λ X
+      ((totalInternalPull Λ f).obj A) ((totalInternalPull Λ f).obj B)
+  · exact conj_qTensor_naturality Λ X
+      (termwisePullComparison Λ f A).hom (termwisePullComparison Λ f B).hom
+  · have h := conj_unary_equation Λ f A
+    unfold d j at h
+    exact h.trans (Category.assoc _ _ _)
+  · have h := conj_unary_equation Λ f B
+    unfold d j at h
+    exact h.trans (Category.assoc _ _ _)
+
+/-- Auxiliary step `total_equation` of the resolution conjugation identities. -/
+private theorem conj_total_equation {X Y : Scheme.{u}} (f : X ⟶ Y)
+    (A B : CochainComplex (internalModules Λ Y) ℤ) :
+    (derivedSectionFunctor Λ X).map
+        ((internalLocalizationFunctor Λ X).map (actualInternalTotalIso Λ f A B).hom) ≫ dOut Λ
+            f A B =
+      dZ Λ f A B ≫ DerivedCategory.Q.map
+        (sectionTotalIso Λ f ((totalSectionEquivalence Λ Y).obj A)
+          ((totalSectionEquivalence Λ Y).obj B)).hom := by
+  have hc := undo_explicit_conjugation
+    (totalSectionPull Λ f) (totalSectionEquivalence Λ X)
+    (cochainTensorComparison Λ Y A B)
+    (termwisePullComparison Λ f (A ⊗ B))
+    (actualInternalTotalIso Λ f A B)
+    (cochainTensorComparison Λ X ((totalInternalPull Λ f).obj A)
+      ((totalInternalPull Λ f).obj B))
+    (tensorIso (termwisePullComparison Λ f A) (termwisePullComparison Λ f B))
+    (sectionTotalIso Λ f ((totalSectionEquivalence Λ Y).obj A)
+      ((totalSectionEquivalence Λ Y).obj B)).hom
+    (by
+      simpa only [conjugatedInternalTotalIso, totalTensorComparison,
+        sectionConjugationIso, tensorIso_hom] using
+        ((section_oplax_total_comparison Λ f).1 A B).1)
+  dsimp only [tensorIso_hom] at hc
+  unfold dOut dZ d
+  exact paste_mapped_triple DerivedCategory.Q
+    (conj_kappa_naturality Λ X (actualInternalTotalIso Λ f A B).hom) hc
+
+/-- Auxiliary step `unit_equation` of the resolution conjugation identities. -/
+private theorem conj_unit_equation {X Y : Scheme.{u}} (f : X ⟶ Y) :
+    UnitEquation Λ f := by
+  have hc := cochainPullUnitCompatibility Λ f
+  have hp := paste (conj_kappa_naturality Λ X (internalPullUnitArrow Λ f))
+    (map_square DerivedCategory.Q hc)
+  have hu := conj_unary_equation Λ f (internalCochainUnit Λ Y)
+  have he := conj_epsilon_naturality Λ f (cochainUnitComparison Λ Y).hom
+  have h := unit_calculation
+    (derivedSectionFunctor Λ X) (derivedPullback Λ f) DerivedCategory.Q
+    (eta Λ f (internalCochainUnit Λ Y))
+    ((internalLocalizationFunctor Λ X).map (internalPullUnitArrow Λ f))
+    (cochainLocalizationIso Λ X (internalCochainUnit Λ X)).hom
+    (cochainUnitComparison Λ X).hom
+    (d Λ f (internalCochainUnit Λ Y))
+    ((derivedPullSquare Λ f).hom.app
+      ((internalLocalizationFunctor Λ Y).obj (internalCochainUnit Λ Y)))
+    (cochainLocalizationIso Λ Y (internalCochainUnit Λ Y)).hom
+    (epsilon Λ f ((totalSectionEquivalence Λ Y).obj
+      (internalCochainUnit Λ Y)))
+    ((totalSectionPull Λ f).map (cochainUnitComparison Λ Y).hom)
+    (DerivedCategory.Q.map (cochainUnitComparison Λ Y).hom)
+    (epsilon Λ f (sectionCochainUnit Λ Y))
+    (sectionPullUnitArrow Λ f)
+    (by unfold d; exact hp)
+    (by with_unfolding_all exact hu) he
+  unfold UnitEquation e
+  exact h
+
+omit [∀ T : Scheme.{u}, HasDerivedCategory.{u + 1} (modules Λ T)] in
+/-- Auxiliary step `total_naturality` of the resolution conjugation identities. -/
+private theorem conj_total_naturality (T : Scheme.{u})
+    {A A' B B' : CochainComplex (internalModules Λ T) ℤ} (a : A ⟶ A') (b : B ⟶ B') :
+    (totalSectionEquivalence Λ T).map (a ⊗ₘ b) ≫ (cochainTensorComparison Λ T A' B').hom =
+      (cochainTensorComparison Λ T A B).hom ≫
+        ((totalSectionEquivalence Λ T).map a ⊗ₘ (totalSectionEquivalence Λ T).map b) := by
+  exact cochainTensorComparison_naturality Λ T a b
+
+omit [∀ T : Scheme.{u}, HasDerivedCategory.{u + 1} (modules Λ T)] in
+/-- Auxiliary step `termwisePull_naturality` of the resolution conjugation identities. -/
+private theorem conj_termwisePull_naturality {X Y : Scheme.{u}} (f : X ⟶ Y)
+    {A B : CochainComplex (internalModules Λ Y) ℤ} (a : A ⟶ B) :
+    (totalSectionEquivalence Λ X).map ((totalInternalPull Λ f).map a) ≫
+        (termwisePullComparison Λ f B).hom =
+      (termwisePullComparison Λ f A).hom ≫
+        (totalSectionPull Λ f).map ((totalSectionEquivalence Λ Y).map a) := by
+  exact termwisePullComparison_naturality Λ f a
+
+/-- Auxiliary step `d_naturality` of the resolution conjugation identities. -/
+private theorem conj_d_naturality {X Y : Scheme.{u}} (f : X ⟶ Y)
+    {A B : CochainComplex (internalModules Λ Y) ℤ} (a : A ⟶ B) :
+    (derivedSectionFunctor Λ X).map
+        ((internalLocalizationFunctor Λ X).map ((totalInternalPull Λ f).map a)) ≫ d Λ f B =
+      d Λ f A ≫ DerivedCategory.Q.map
+        ((totalSectionPull Λ f).map ((totalSectionEquivalence Λ Y).map a)) := by
+  unfold d
+  exact paste (conj_kappa_naturality Λ X ((totalInternalPull Λ f).map a))
+    (map_square DerivedCategory.Q (conj_termwisePull_naturality Λ f a))
+
+/-- Auxiliary step `dZ_naturality` of the resolution conjugation identities. -/
+private theorem conj_dZ_naturality {X Y : Scheme.{u}} (f : X ⟶ Y)
+    {A A' B B' : CochainComplex (internalModules Λ Y) ℤ} (a : A ⟶ A') (b : B ⟶ B') :
+    (derivedSectionFunctor Λ X).map
+        ((internalLocalizationFunctor Λ X).map ((totalInternalPull Λ f).map (a ⊗ₘ b))) ≫ dZ Λ
+            f A' B' =
+      dZ Λ f A B ≫ DerivedCategory.Q.map ((totalSectionPull Λ f).map
+        ((totalSectionEquivalence Λ Y).map a ⊗ₘ (totalSectionEquivalence Λ Y).map b)) := by
+  unfold dZ
+  exact paste (conj_d_naturality Λ f (a ⊗ₘ b))
+    (map_square (totalSectionPull Λ f ⋙ DerivedCategory.Q) (conj_total_naturality Λ Y a b))
+
+/-- Auxiliary step `dOut_naturality` of the resolution conjugation identities. -/
+private theorem conj_dOut_naturality {X Y : Scheme.{u}} (f : X ⟶ Y)
+    {A A' B B' : CochainComplex (internalModules Λ Y) ℤ} (a : A ⟶ A') (b : B ⟶ B') :
+    (derivedSectionFunctor Λ X).map ((internalLocalizationFunctor Λ X).map
+        ((totalInternalPull Λ f).map a ⊗ₘ (totalInternalPull Λ f).map b)) ≫ dOut Λ f A' B' =
+      dOut Λ f A B ≫ DerivedCategory.Q.map
+        ((totalSectionPull Λ f).map ((totalSectionEquivalence Λ Y).map a) ⊗ₘ
+          (totalSectionPull Λ f).map ((totalSectionEquivalence Λ Y).map b)) := by
+  have hh := tensor_square (conj_termwisePull_naturality Λ f a) (conj_termwisePull_naturality Λ f b)
+  unfold dOut
+  exact paste (conj_kappa_naturality Λ X
+    ((totalInternalPull Λ f).map a ⊗ₘ (totalInternalPull Λ f).map b))
+      (paste (map_square DerivedCategory.Q
+        (conj_total_naturality Λ X ((totalInternalPull Λ f).map a)
+          ((totalInternalPull Λ f).map b))) (map_square DerivedCategory.Q hh))
+
+/-- Auxiliary step `eta_naturality` of the resolution conjugation identities. -/
+private theorem conj_eta_naturality {X Y : Scheme.{u}} (f : X ⟶ Y)
+    {A B : CochainComplex (internalModules Λ Y) ℤ} (a : A ⟶ B) :
+    (internalDerivedPullFunctor Λ f).map ((internalLocalizationFunctor Λ Y).map a) ≫ eta Λ f B =
+      eta Λ f A ≫ (internalLocalizationFunctor Λ X).map ((totalInternalPull Λ f).map a) := by
+  have h := (CondensedRing.upperStar Λ f).leftDerivedFunctorCounit.naturality
+    ((HomotopyCategory.quotient _ (.up ℤ)).map a)
+  with_unfolding_all
+    simp only [eta, internalDerivedPullFunctor, internalLocalizationFunctor,
+      totalInternalPull, retainedCochainFunctor, retainedCochainObject,
+      retainedCochainMap, Functor.comp_map,
+      Functor.mapHomotopyCategory_map, qh_map_quotient] at h ⊢
+    exact h
+
+/-- Auxiliary step `aInternal_naturality` of the resolution conjugation identities. -/
+private theorem conj_aInternal_naturality {X Y : Scheme.{u}} (f : X ⟶ Y)
+    {A A' B B' : CochainComplex (internalModules Λ Y) ℤ} (a : A ⟶ A') (b : B ⟶ B') :
+    (internalDerivedPullFunctor Λ f).map ((internalLocalizationFunctor Λ Y).map a ⊗ₘ
+        (internalLocalizationFunctor Λ Y).map b) ≫
+        aInternal Λ f A' B' =
+      aInternal Λ f A B ≫ (internalLocalizationFunctor Λ X).map ((totalInternalPull Λ f).map
+          (a ⊗ₘ b)) := by
+  unfold aInternal
+  exact paste
+    (map_square (internalDerivedPullFunctor Λ f) (internalQTensorArrow_naturality Λ Y a b))
+    (conj_eta_naturality Λ f (a ⊗ₘ b))
+
+/-- Auxiliary step `cInternal_naturality` of the resolution conjugation identities. -/
+private theorem conj_cInternal_naturality {X Y : Scheme.{u}} (f : X ⟶ Y)
+    {A A' B B' : CochainComplex (internalModules Λ Y) ℤ} (a : A ⟶ A') (b : B ⟶ B') :
+    ((internalDerivedPullFunctor Λ f).map ((internalLocalizationFunctor Λ Y).map a) ⊗ₘ
+        (internalDerivedPullFunctor Λ f).map ((internalLocalizationFunctor Λ Y).map b)) ≫
+            cInternal Λ f A' B' =
+      cInternal Λ f A B ≫ (internalLocalizationFunctor Λ X).map
+        ((totalInternalPull Λ f).map a ⊗ₘ (totalInternalPull Λ f).map b) := by
+  unfold cInternal
+  have hh := map_square (Functor.uncurry.obj (CondensedRing.derivedTensor Λ X))
+    (pair_square (conj_eta_naturality Λ f a) (conj_eta_naturality Λ f b))
+  exact paste hh
+    (internalQTensorArrow_naturality Λ X
+      ((totalInternalPull Λ f).map a) ((totalInternalPull Λ f).map b))
+
+omit [∀ T : Scheme.{u}, HasDerivedCategory.{u + 1} (modules Λ T)] in
+/-- Auxiliary step `actualTotal_naturality` of the resolution conjugation identities. -/
+private theorem conj_actualTotal_naturality {X Y : Scheme.{u}} (f : X ⟶ Y)
+    {A A' B B' : CochainComplex (internalModules Λ Y) ℤ} (a : A ⟶ A') (b : B ⟶ B') :
+    (totalInternalPull Λ f).map (a ⊗ₘ b) ≫ (actualInternalTotalIso Λ f A' B').hom =
+      (actualInternalTotalIso Λ f A B).hom ≫
+        ((totalInternalPull Λ f).map a ⊗ₘ (totalInternalPull Λ f).map b) := by
+  exact actualInternalTotalIso_naturality Λ f a b
+
+/-- Auxiliary step `naturality` of the resolution conjugation identities. -/
+private theorem conj_naturality {X Y : Scheme.{u}} (f : X ⟶ Y) : Naturality Λ f := by
+  unfold Naturality
+  intro A B A' B' hA hB hA' hB' a b
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · exact paste_right (map_square (derivedSectionFunctor Λ X) (conj_eta_naturality Λ f a))
+      (conj_d_naturality Λ f a)
+  · exact paste_right
+      (map_square (derivedSectionFunctor Λ X) (conj_aInternal_naturality Λ f a b))
+      (conj_dZ_naturality Λ f a b)
+  · exact paste_right
+      (map_square (derivedSectionFunctor Λ X) (conj_cInternal_naturality Λ f a b))
+      (conj_dOut_naturality Λ f a b)
+  · exact paste_right
+      (map_square ((internalLocalizationFunctor Λ X) ⋙ (derivedSectionFunctor Λ X))
+        (conj_actualTotal_naturality Λ f a b)) (conj_dOut_naturality Λ f a b)
+
+/-- Auxiliary step `aSection_naturality` of the resolution conjugation identities. -/
+private theorem conj_aSection_naturality {X Y : Scheme.{u}} (f : X ⟶ Y)
+    {P P' Q Q' : CochainComplex (modules Λ Y) ℤ} (a : P ⟶ P') (b : Q ⟶ Q') :
+    (derivedPullback Λ f).map
+        ((tensor Λ Y).map (Prod.mkHom (DerivedCategory.Q.map a) (DerivedCategory.Q.map b))) ≫
+        aSection Λ f P' Q' =
+      aSection Λ f P Q ≫ DerivedCategory.Q.map ((totalSectionPull Λ f).map (a ⊗ₘ b)) := by
+  unfold aSection
+  exact paste (map_square (derivedPullback Λ f) (conj_qTensor_naturality Λ Y a b))
+    (conj_epsilon_naturality Λ f (a ⊗ₘ b))
+
+/-- Auxiliary step `cSection_naturality` of the resolution conjugation identities. -/
+private theorem conj_cSection_naturality {X Y : Scheme.{u}} (f : X ⟶ Y)
+    {P P' Q Q' : CochainComplex (modules Λ Y) ℤ} (a : P ⟶ P') (b : Q ⟶ Q') :
+    (tensor Λ X).map (Prod.mkHom
+        ((derivedPullback Λ f).map (DerivedCategory.Q.map a))
+        ((derivedPullback Λ f).map (DerivedCategory.Q.map b))) ≫ cSection Λ f P' Q' =
+      cSection Λ f P Q ≫ DerivedCategory.Q.map
+        ((totalSectionPull Λ f).map a ⊗ₘ (totalSectionPull Λ f).map b) := by
+  unfold cSection
+  exact paste
+    (map_square (tensor Λ X)
+      (pair_square (conj_epsilon_naturality Λ f a) (conj_epsilon_naturality Λ f b)))
+    (conj_qTensor_naturality Λ X ((totalSectionPull Λ f).map a) ((totalSectionPull Λ f).map b))
+
+/-- Auxiliary step `sectionTotal_naturality` of the resolution conjugation identities. -/
+private theorem conj_sectionTotal_naturality {X Y : Scheme.{u}} (f : X ⟶ Y)
+    {P P' Q Q' : CochainComplex (modules Λ Y) ℤ} (a : P ⟶ P') (b : Q ⟶ Q') :
+    DerivedCategory.Q.map ((totalSectionPull Λ f).map (a ⊗ₘ b)) ≫
+        DerivedCategory.Q.map (sectionTotalIso Λ f P' Q').hom =
+      DerivedCategory.Q.map (sectionTotalIso Λ f P Q).hom ≫ DerivedCategory.Q.map
+        ((totalSectionPull Λ f).map a ⊗ₘ (totalSectionPull Λ f).map b) := by
+  exact map_square DerivedCategory.Q
+    (((section_oplax_total_comparison Λ f).2.2.2.2.2.2.2.2.1 P Q P' Q' a b).1)
+
+/-- Auxiliary step `substitution` of the resolution conjugation identities. -/
+private theorem conj_substitution {X Y : Scheme.{u}} (f : X ⟶ Y)
+    (A B : CochainComplex (internalModules Λ Y) ℤ)
+    (P Q : CochainComplex (modules Λ Y) ℤ)
+    (σ : (totalSectionEquivalence Λ Y).obj A ≅ P)
+    (τ : (totalSectionEquivalence Λ Y).obj B ≅ Q) (h : Equations Λ f A B) :
+    SubstitutionEquations Λ f A B P Q σ τ := by
+  unfold Equations at h
+  unfold SubstitutionEquations
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · exact substitute_square h.1 (conj_epsilon_naturality Λ f σ.hom)
+  · exact substitute_square h.2.1 (conj_aSection_naturality Λ f σ.hom τ.hom)
+  · exact substitute_square h.2.2.1 (conj_cSection_naturality Λ f σ.hom τ.hom)
+  · exact substitute_square h.2.2.2 (conj_sectionTotal_naturality Λ f σ.hom τ.hom)
+
+/-- Auxiliary step `unit_substitution` of the resolution conjugation identities. -/
+private theorem conj_unit_substitution {X Y : Scheme.{u}} (f : X ⟶ Y)
+    (P : CochainComplex (modules Λ Y) ℤ)
+    (σ : sectionCochainUnit Λ Y ≅ P) : UnitSubstitution Λ f P σ := by
+  have h := conj_unit_equation Λ f
+  unfold UnitEquation at h
+  unfold UnitSubstitution
+  exact h.trans (unit_iso_transport (derivedPullback Λ f) DerivedCategory.Q
+    (totalSectionPull Λ f) DerivedCategory.Q
+    ((derivedPullSquare Λ f).hom.app
+      ((internalLocalizationFunctor Λ Y).obj (internalCochainUnit Λ Y)))
+    (e Λ Y) σ (epsilon Λ f _) (epsilon Λ f P) (sectionPullUnitArrow Λ f)
+    (conj_epsilon_naturality Λ f σ.hom))
+
+omit [∀ T : Scheme.{u}, HasDerivedCategory.{u + 1} (modules Λ T)] in
+/-- Auxiliary step `sectionResolving_of_iso` of the resolution conjugation identities. -/
+private theorem conj_sectionResolving_of_iso (T : Scheme.{u})
+    {P Q : CochainComplex (modules Λ T) ℤ} (σ : P ≅ Q)
+    (h : KFlatSectionComparison.sectionResolving Λ T P) :
+    KFlatSectionComparison.sectionResolving Λ T Q := by
+  refine ⟨?_, ?_⟩
+  · intro Z hZ n
+    exact (h.1 Z hZ n).of_iso
+      (((curriedTensor (modules Λ T)).map₂CochainComplex.obj Z).mapIso σ)
+  · intro n
+    exact (exactFunctor _ _).prop_of_iso
+      (SheafOfModules.siteSheafTensorRightIso (ring Λ T) (P.X n) ≪≫
+        (curriedTensor (modules Λ T)).flip.mapIso
+          ((HomologicalComplex.eval _ _ n).mapIso σ) ≪≫
+        (SheafOfModules.siteSheafTensorRightIso (ring Λ T) (Q.X n)).symm) (h.2 n)
+
+/-- Auxiliary step `inverse_resolving` of the resolution conjugation identities. -/
+private theorem conj_inverse_resolving (T : Scheme.{u})
+    (P : CochainComplex (modules Λ T) ℤ)
+    (hP : KFlatSectionComparison.sectionResolving Λ T P) :
+    KFlatSectionComparison.internalResolving Λ T
+      (((equivalence Λ T).mapHomologicalComplex (.up ℤ)).inverse.obj P) := by
+  apply ((KFlatSectionComparison.section_kflat_tensor_comparison.{u, u + 1, u + 1}
+    Λ T).2.1 _).mpr
+  exact conj_sectionResolving_of_iso Λ T
+    (((equivalence Λ T).mapHomologicalComplex (.up ℤ)).counitIso.app P).symm hP
+
 -- The concrete localization and total-comparison interfaces require extra elaboration steps.
 /-- Explicit resolution conjugation identities, their naturality, and counit substitution.
 -/
@@ -505,366 +911,17 @@ theorem section_resolution_conjugation_identities {X Y : Scheme.{u}} (f : X ⟶ 
           (𝟙_ (CochainComplex (modules Λ Y) ℤ))))
       (((equivalence Λ Y).mapHomologicalComplex (.up ℤ)).counitIso.app
         (𝟙_ (CochainComplex (modules Λ Y) ℤ))).symm := by
-  have epsilon_naturality
-      {P Q : CochainComplex (modules Λ Y) ℤ} (a : P ⟶ Q) :
-      (derivedPullback Λ f).map (DerivedCategory.Q.map a) ≫ epsilon Λ f Q =
-        epsilon Λ f P ≫ DerivedCategory.Q.map ((totalSectionPull Λ f).map a) := by
-    have hn := (pullback Λ f).mapDerivedCategoryFactors.hom.naturality a
-    simpa only [epsilon, derivedPullback, totalSectionPull, Functor.comp_map] using hn
-  have kappa_naturality (T : Scheme.{u})
-      {A B : CochainComplex (internalModules Λ T) ℤ} (a : A ⟶ B) :
-      (derivedSectionFunctor Λ T).map ((internalLocalizationFunctor Λ T).map a) ≫
-          (cochainLocalizationIso Λ T B).hom =
-        (cochainLocalizationIso Λ T A).hom ≫
-          DerivedCategory.Q.map ((totalSectionEquivalence Λ T).map a) := by
-    exact cochainLocalizationIso_naturality Λ T a
-  have unary_equation
-      (A : CochainComplex (internalModules Λ Y) ℤ) :
-      (derivedSectionFunctor Λ X).map (eta Λ f A) ≫ d Λ f A =
-        j Λ f A ≫ epsilon Λ f ((totalSectionEquivalence Λ Y).obj A) := by
-    have h := (sectionDerivedPushpullNormalization Λ f).2.2.2.2.1 A
-    conv at h =>
-      rhs
-      lhs
-      rw [_root_.counit_quotient_transport]
-    with_unfolding_all
-      unfold eta d j epsilon cochainLocalizationIso termwisePullComparison
-      simp only [internalDerivedPullFunctor, internalLocalizationFunctor,
-        totalInternalPull, retainedCochainFunctor, retainedCochainObject]
-      exact reverse_assoc_square _ _ _ h
-  have qTensor_naturality (T : Scheme.{u})
-      {A A' B B' : CochainComplex (modules Λ T) ℤ} (a : A ⟶ A') (b : B ⟶ B') :
-      (tensor Λ T).map (Prod.mkHom (DerivedCategory.Q.map a) (DerivedCategory.Q.map b)) ≫
-        qTensorArrow Λ T A' B' =
-      qTensorArrow Λ T A B ≫ DerivedCategory.Q.map (a ⊗ₘ b) := by
-    exact qTensorArrow_naturality Λ T a b
-  have representative_equation (T : Scheme.{u})
-      (A B : CochainComplex (internalModules Λ T) ℤ) :
-      (derivedSectionFunctor Λ T).map
-          (internalQTensorArrow Λ T A B) ≫
-          (cochainLocalizationIso Λ T (A ⊗ B)).hom ≫
-          DerivedCategory.Q.map (cochainTensorComparison Λ T A B).hom =
-        (derivedSectionTensorIso Λ T ((internalLocalizationFunctor Λ T).obj A)
-            ((internalLocalizationFunctor Λ T).obj B)).hom ≫
-          (tensor Λ T).map (Prod.mkHom (cochainLocalizationIso Λ T A).hom
-            (cochainLocalizationIso Λ T B).hom) ≫
-          qTensorArrow Λ T ((totalSectionEquivalence Λ T).obj A)
-            ((totalSectionEquivalence Λ T).obj B) := by
-    exact qTensorArrow_normalization Λ T A B
-  have input_equation
-      (A B : CochainComplex (internalModules Λ Y) ℤ) :
-      (derivedSectionFunctor Λ X).map (aInternal Λ f A B) ≫ dZ Λ f A B =
-        jTensor Λ f A B ≫ aSection Λ f ((totalSectionEquivalence Λ Y).obj A)
-          ((totalSectionEquivalence Λ Y).obj B) := by
-    unfold aInternal dZ jTensor aSection
-    apply input_calculation
-      (derivedSectionFunctor Λ X) (internalDerivedPullFunctor Λ f)
-      (derivedSectionFunctor Λ Y) (derivedPullback Λ f) (derivedPullSquare Λ f).hom
-      (internalQTensorArrow Λ Y A B)
-      (eta Λ f (A ⊗ B)) (d Λ f (A ⊗ B))
-      (DerivedCategory.Q.map ((totalSectionPull Λ f).map (cochainTensorComparison Λ Y A B).hom))
-      (cochainLocalizationIso Λ Y (A ⊗ B)).hom
-      ((derivedSectionTensorIso Λ Y ((internalLocalizationFunctor Λ Y).obj A)
-          ((internalLocalizationFunctor Λ Y).obj B)).hom ≫
-        (tensor Λ Y).map (Prod.mkHom (cochainLocalizationIso Λ Y A).hom
-          (cochainLocalizationIso Λ Y B).hom))
-      (DerivedCategory.Q.map (cochainTensorComparison Λ Y A B).hom)
-      (qTensorArrow Λ Y ((totalSectionEquivalence Λ Y).obj A) ((totalSectionEquivalence Λ Y).obj B))
-      (epsilon Λ f ((totalSectionEquivalence Λ Y).obj (A ⊗ B)))
-      (epsilon Λ f ((totalSectionEquivalence Λ Y).obj A ⊗
-        (totalSectionEquivalence Λ Y).obj B))
-    · have h := unary_equation (A ⊗ B)
-      unfold j at h
-      exact h.trans (Category.assoc _ _ _)
-    · exact epsilon_naturality (cochainTensorComparison Λ Y A B).hom
-    · exact (representative_equation Y A B).trans (Category.assoc _ _ _).symm
-  have output_equation
-      (A B : CochainComplex (internalModules Λ Y) ℤ) :
-      (derivedSectionFunctor Λ X).map (cInternal Λ f A B) ≫ dOut Λ f A B =
-        kTensor Λ f A B ≫ cSection Λ f ((totalSectionEquivalence Λ Y).obj A)
-          ((totalSectionEquivalence Λ Y).obj B) := by
-    unfold cInternal dOut kTensor cSection
-    apply output_calculation (derivedSectionFunctor Λ X) (tensor Λ X)
-      (fun M N ↦ (derivedSectionTensorIso Λ X M N).hom)
-      (derivedSectionTensorIso_naturality Λ X) (eta Λ f A) (eta Λ f B)
-      (internalQTensorArrow Λ X
-        ((totalInternalPull Λ f).obj A) ((totalInternalPull Λ f).obj B))
-      (cochainLocalizationIso Λ X
-        ((totalInternalPull Λ f).obj A ⊗ (totalInternalPull Λ f).obj B)).hom
-      (DerivedCategory.Q.map
-        (cochainTensorComparison Λ X ((totalInternalPull Λ f).obj A)
-          ((totalInternalPull Λ f).obj B)).hom)
-      (DerivedCategory.Q.map
-        ((termwisePullComparison Λ f A).hom ⊗ₘ (termwisePullComparison Λ f B).hom))
-      (cochainLocalizationIso Λ X ((totalInternalPull Λ f).obj A)).hom
-      (cochainLocalizationIso Λ X ((totalInternalPull Λ f).obj B)).hom
-      (DerivedCategory.Q.map (termwisePullComparison Λ f A).hom)
-      (DerivedCategory.Q.map (termwisePullComparison Λ f B).hom)
-      (qTensorArrow Λ X
-        ((totalSectionEquivalence Λ X).obj ((totalInternalPull Λ f).obj A))
-        ((totalSectionEquivalence Λ X).obj ((totalInternalPull Λ f).obj B)))
-      (qTensorArrow Λ X
-        ((totalSectionPull Λ f).obj ((totalSectionEquivalence Λ Y).obj A))
-        ((totalSectionPull Λ f).obj ((totalSectionEquivalence Λ Y).obj B)))
-      ((derivedPullSquare Λ f).hom.app ((internalLocalizationFunctor Λ Y).obj A))
-      ((derivedPullSquare Λ f).hom.app ((internalLocalizationFunctor Λ Y).obj B))
-      ((derivedPullback Λ f).map (cochainLocalizationIso Λ Y A).hom)
-      ((derivedPullback Λ f).map (cochainLocalizationIso Λ Y B).hom)
-      (epsilon Λ f ((totalSectionEquivalence Λ Y).obj A))
-      (epsilon Λ f ((totalSectionEquivalence Λ Y).obj B))
-    · exact representative_equation X
-        ((totalInternalPull Λ f).obj A) ((totalInternalPull Λ f).obj B)
-    · exact qTensor_naturality X
-        (termwisePullComparison Λ f A).hom (termwisePullComparison Λ f B).hom
-    · have h := unary_equation A
-      unfold d j at h
-      exact h.trans (Category.assoc _ _ _)
-    · have h := unary_equation B
-      unfold d j at h
-      exact h.trans (Category.assoc _ _ _)
-  have total_equation
-      (A B : CochainComplex (internalModules Λ Y) ℤ) :
-      (derivedSectionFunctor Λ X).map
-          ((internalLocalizationFunctor Λ X).map (actualInternalTotalIso Λ f A B).hom) ≫ dOut Λ
-              f A B =
-        dZ Λ f A B ≫ DerivedCategory.Q.map
-          (sectionTotalIso Λ f ((totalSectionEquivalence Λ Y).obj A)
-            ((totalSectionEquivalence Λ Y).obj B)).hom := by
-    have hc := undo_explicit_conjugation
-      (totalSectionPull Λ f) (totalSectionEquivalence Λ X)
-      (cochainTensorComparison Λ Y A B)
-      (termwisePullComparison Λ f (A ⊗ B))
-      (actualInternalTotalIso Λ f A B)
-      (cochainTensorComparison Λ X ((totalInternalPull Λ f).obj A)
-        ((totalInternalPull Λ f).obj B))
-      (tensorIso (termwisePullComparison Λ f A) (termwisePullComparison Λ f B))
-      (sectionTotalIso Λ f ((totalSectionEquivalence Λ Y).obj A)
-        ((totalSectionEquivalence Λ Y).obj B)).hom
-      (by
-        simpa only [conjugatedInternalTotalIso, totalTensorComparison,
-          sectionConjugationIso, tensorIso_hom] using
-          ((section_oplax_total_comparison Λ f).1 A B).1)
-    dsimp only [tensorIso_hom] at hc
-    unfold dOut dZ d
-    exact paste_mapped_triple DerivedCategory.Q
-      (kappa_naturality X (actualInternalTotalIso Λ f A B).hom) hc
-  have unit_equation :
-      UnitEquation Λ f := by
-    have hc := cochainPullUnitCompatibility Λ f
-    have hp := paste (kappa_naturality X (internalPullUnitArrow Λ f))
-      (map_square DerivedCategory.Q hc)
-    have hu := unary_equation (internalCochainUnit Λ Y)
-    have he := epsilon_naturality (cochainUnitComparison Λ Y).hom
-    have h := unit_calculation
-      (derivedSectionFunctor Λ X) (derivedPullback Λ f) DerivedCategory.Q
-      (eta Λ f (internalCochainUnit Λ Y))
-      ((internalLocalizationFunctor Λ X).map (internalPullUnitArrow Λ f))
-      (cochainLocalizationIso Λ X (internalCochainUnit Λ X)).hom
-      (cochainUnitComparison Λ X).hom
-      (d Λ f (internalCochainUnit Λ Y))
-      ((derivedPullSquare Λ f).hom.app
-        ((internalLocalizationFunctor Λ Y).obj (internalCochainUnit Λ Y)))
-      (cochainLocalizationIso Λ Y (internalCochainUnit Λ Y)).hom
-      (epsilon Λ f ((totalSectionEquivalence Λ Y).obj
-        (internalCochainUnit Λ Y)))
-      ((totalSectionPull Λ f).map (cochainUnitComparison Λ Y).hom)
-      (DerivedCategory.Q.map (cochainUnitComparison Λ Y).hom)
-      (epsilon Λ f (sectionCochainUnit Λ Y))
-      (sectionPullUnitArrow Λ f)
-      (by unfold d; exact hp)
-      (by with_unfolding_all exact hu) he
-    unfold UnitEquation e
-    exact h
-  have total_naturality (T : Scheme.{u})
-      {A A' B B' : CochainComplex (internalModules Λ T) ℤ} (a : A ⟶ A') (b : B ⟶ B') :
-      (totalSectionEquivalence Λ T).map (a ⊗ₘ b) ≫ (cochainTensorComparison Λ T A' B').hom =
-        (cochainTensorComparison Λ T A B).hom ≫
-          ((totalSectionEquivalence Λ T).map a ⊗ₘ (totalSectionEquivalence Λ T).map b) := by
-    exact cochainTensorComparison_naturality Λ T a b
-  have termwisePull_naturality
-      {A B : CochainComplex (internalModules Λ Y) ℤ} (a : A ⟶ B) :
-      (totalSectionEquivalence Λ X).map ((totalInternalPull Λ f).map a) ≫
-          (termwisePullComparison Λ f B).hom =
-        (termwisePullComparison Λ f A).hom ≫
-          (totalSectionPull Λ f).map ((totalSectionEquivalence Λ Y).map a) := by
-    exact termwisePullComparison_naturality Λ f a
-  have d_naturality
-      {A B : CochainComplex (internalModules Λ Y) ℤ} (a : A ⟶ B) :
-      (derivedSectionFunctor Λ X).map
-          ((internalLocalizationFunctor Λ X).map ((totalInternalPull Λ f).map a)) ≫ d Λ f B =
-        d Λ f A ≫ DerivedCategory.Q.map
-          ((totalSectionPull Λ f).map ((totalSectionEquivalence Λ Y).map a)) := by
-    unfold d
-    exact paste (kappa_naturality X ((totalInternalPull Λ f).map a))
-      (map_square DerivedCategory.Q (termwisePull_naturality a))
-  have dZ_naturality
-      {A A' B B' : CochainComplex (internalModules Λ Y) ℤ} (a : A ⟶ A') (b : B ⟶ B') :
-      (derivedSectionFunctor Λ X).map
-          ((internalLocalizationFunctor Λ X).map ((totalInternalPull Λ f).map (a ⊗ₘ b))) ≫ dZ Λ
-              f A' B' =
-        dZ Λ f A B ≫ DerivedCategory.Q.map ((totalSectionPull Λ f).map
-          ((totalSectionEquivalence Λ Y).map a ⊗ₘ (totalSectionEquivalence Λ Y).map b)) := by
-    unfold dZ
-    exact paste (d_naturality (a ⊗ₘ b))
-      (map_square (totalSectionPull Λ f ⋙ DerivedCategory.Q) (total_naturality Y a b))
-  have dOut_naturality
-      {A A' B B' : CochainComplex (internalModules Λ Y) ℤ} (a : A ⟶ A') (b : B ⟶ B') :
-      (derivedSectionFunctor Λ X).map ((internalLocalizationFunctor Λ X).map
-          ((totalInternalPull Λ f).map a ⊗ₘ (totalInternalPull Λ f).map b)) ≫ dOut Λ f A' B' =
-        dOut Λ f A B ≫ DerivedCategory.Q.map
-          ((totalSectionPull Λ f).map ((totalSectionEquivalence Λ Y).map a) ⊗ₘ
-            (totalSectionPull Λ f).map ((totalSectionEquivalence Λ Y).map b)) := by
-    have hh := tensor_square (termwisePull_naturality a) (termwisePull_naturality b)
-    unfold dOut
-    exact paste (kappa_naturality X
-      ((totalInternalPull Λ f).map a ⊗ₘ (totalInternalPull Λ f).map b))
-        (paste (map_square DerivedCategory.Q
-          (total_naturality X ((totalInternalPull Λ f).map a)
-            ((totalInternalPull Λ f).map b))) (map_square DerivedCategory.Q hh))
-  have eta_naturality
-      {A B : CochainComplex (internalModules Λ Y) ℤ} (a : A ⟶ B) :
-      (internalDerivedPullFunctor Λ f).map ((internalLocalizationFunctor Λ Y).map a) ≫ eta Λ f B =
-        eta Λ f A ≫ (internalLocalizationFunctor Λ X).map ((totalInternalPull Λ f).map a) := by
-    have h := (CondensedRing.upperStar Λ f).leftDerivedFunctorCounit.naturality
-      ((HomotopyCategory.quotient _ (.up ℤ)).map a)
-    with_unfolding_all
-      simp only [eta, internalDerivedPullFunctor, internalLocalizationFunctor,
-        totalInternalPull, retainedCochainFunctor, retainedCochainObject,
-        retainedCochainMap, Functor.comp_map,
-        Functor.mapHomotopyCategory_map, qh_map_quotient] at h ⊢
-      exact h
-  have aInternal_naturality
-      {A A' B B' : CochainComplex (internalModules Λ Y) ℤ} (a : A ⟶ A') (b : B ⟶ B') :
-      (internalDerivedPullFunctor Λ f).map ((internalLocalizationFunctor Λ Y).map a ⊗ₘ
-          (internalLocalizationFunctor Λ Y).map b) ≫
-          aInternal Λ f A' B' =
-        aInternal Λ f A B ≫ (internalLocalizationFunctor Λ X).map ((totalInternalPull Λ f).map
-            (a ⊗ₘ b)) := by
-    unfold aInternal
-    exact paste
-      (map_square (internalDerivedPullFunctor Λ f) (internalQTensorArrow_naturality Λ Y a b))
-      (eta_naturality (a ⊗ₘ b))
-  have cInternal_naturality
-      {A A' B B' : CochainComplex (internalModules Λ Y) ℤ} (a : A ⟶ A') (b : B ⟶ B') :
-      ((internalDerivedPullFunctor Λ f).map ((internalLocalizationFunctor Λ Y).map a) ⊗ₘ
-          (internalDerivedPullFunctor Λ f).map ((internalLocalizationFunctor Λ Y).map b)) ≫
-              cInternal Λ f A' B' =
-        cInternal Λ f A B ≫ (internalLocalizationFunctor Λ X).map
-          ((totalInternalPull Λ f).map a ⊗ₘ (totalInternalPull Λ f).map b) := by
-    unfold cInternal
-    have hh := map_square (Functor.uncurry.obj (CondensedRing.derivedTensor Λ X))
-      (pair_square (eta_naturality a) (eta_naturality b))
-    exact paste hh
-      (internalQTensorArrow_naturality Λ X
-        ((totalInternalPull Λ f).map a) ((totalInternalPull Λ f).map b))
-  have actualTotal_naturality
-      {A A' B B' : CochainComplex (internalModules Λ Y) ℤ} (a : A ⟶ A') (b : B ⟶ B') :
-      (totalInternalPull Λ f).map (a ⊗ₘ b) ≫ (actualInternalTotalIso Λ f A' B').hom =
-        (actualInternalTotalIso Λ f A B).hom ≫
-          ((totalInternalPull Λ f).map a ⊗ₘ (totalInternalPull Λ f).map b) := by
-    exact actualInternalTotalIso_naturality Λ f a b
-  have naturality : Naturality Λ f := by
-    unfold Naturality
-    intro A B A' B' hA hB hA' hB' a b
-    refine ⟨?_, ?_, ?_, ?_⟩
-    · exact paste_right (map_square (derivedSectionFunctor Λ X) (eta_naturality a))
-        (d_naturality a)
-    · exact paste_right
-        (map_square (derivedSectionFunctor Λ X) (aInternal_naturality a b))
-        (dZ_naturality a b)
-    · exact paste_right
-        (map_square (derivedSectionFunctor Λ X) (cInternal_naturality a b))
-        (dOut_naturality a b)
-    · exact paste_right
-        (map_square ((internalLocalizationFunctor Λ X) ⋙ (derivedSectionFunctor Λ X))
-          (actualTotal_naturality a b)) (dOut_naturality a b)
-  have aSection_naturality
-      {P P' Q Q' : CochainComplex (modules Λ Y) ℤ} (a : P ⟶ P') (b : Q ⟶ Q') :
-      (derivedPullback Λ f).map
-          ((tensor Λ Y).map (Prod.mkHom (DerivedCategory.Q.map a) (DerivedCategory.Q.map b))) ≫
-          aSection Λ f P' Q' =
-        aSection Λ f P Q ≫ DerivedCategory.Q.map ((totalSectionPull Λ f).map (a ⊗ₘ b)) := by
-    unfold aSection
-    exact paste (map_square (derivedPullback Λ f) (qTensor_naturality Y a b))
-      (epsilon_naturality (a ⊗ₘ b))
-  have cSection_naturality
-      {P P' Q Q' : CochainComplex (modules Λ Y) ℤ} (a : P ⟶ P') (b : Q ⟶ Q') :
-      (tensor Λ X).map (Prod.mkHom
-          ((derivedPullback Λ f).map (DerivedCategory.Q.map a))
-          ((derivedPullback Λ f).map (DerivedCategory.Q.map b))) ≫ cSection Λ f P' Q' =
-        cSection Λ f P Q ≫ DerivedCategory.Q.map
-          ((totalSectionPull Λ f).map a ⊗ₘ (totalSectionPull Λ f).map b) := by
-    unfold cSection
-    exact paste
-      (map_square (tensor Λ X) (pair_square (epsilon_naturality a) (epsilon_naturality b)))
-      (qTensor_naturality X ((totalSectionPull Λ f).map a) ((totalSectionPull Λ f).map b))
-  have sectionTotal_naturality
-      {P P' Q Q' : CochainComplex (modules Λ Y) ℤ} (a : P ⟶ P') (b : Q ⟶ Q') :
-      DerivedCategory.Q.map ((totalSectionPull Λ f).map (a ⊗ₘ b)) ≫
-          DerivedCategory.Q.map (sectionTotalIso Λ f P' Q').hom =
-        DerivedCategory.Q.map (sectionTotalIso Λ f P Q).hom ≫ DerivedCategory.Q.map
-          ((totalSectionPull Λ f).map a ⊗ₘ (totalSectionPull Λ f).map b) := by
-    exact map_square DerivedCategory.Q
-      (((section_oplax_total_comparison Λ f).2.2.2.2.2.2.2.2.1 P Q P' Q' a b).1)
-  have substitution
-      (A B : CochainComplex (internalModules Λ Y) ℤ)
-      (P Q : CochainComplex (modules Λ Y) ℤ)
-      (σ : (totalSectionEquivalence Λ Y).obj A ≅ P)
-      (τ : (totalSectionEquivalence Λ Y).obj B ≅ Q) (h : Equations Λ f A B) :
-      SubstitutionEquations Λ f A B P Q σ τ := by
-    unfold Equations at h
-    unfold SubstitutionEquations
-    refine ⟨?_, ?_, ?_, ?_⟩
-    · exact substitute_square h.1 (epsilon_naturality σ.hom)
-    · exact substitute_square h.2.1 (aSection_naturality σ.hom τ.hom)
-    · exact substitute_square h.2.2.1 (cSection_naturality σ.hom τ.hom)
-    · exact substitute_square h.2.2.2 (sectionTotal_naturality σ.hom τ.hom)
-  have unit_substitution
-      (P : CochainComplex (modules Λ Y) ℤ)
-      (σ : sectionCochainUnit Λ Y ≅ P) : UnitSubstitution Λ f P σ := by
-    have h := unit_equation
-    unfold UnitEquation at h
-    unfold UnitSubstitution
-    exact h.trans (unit_iso_transport (derivedPullback Λ f) DerivedCategory.Q
-      (totalSectionPull Λ f) DerivedCategory.Q
-      ((derivedPullSquare Λ f).hom.app
-        ((internalLocalizationFunctor Λ Y).obj (internalCochainUnit Λ Y)))
-      (e Λ Y) σ (epsilon Λ f _) (epsilon Λ f P) (sectionPullUnitArrow Λ f)
-      (epsilon_naturality σ.hom))
-  have sectionResolving_of_iso (T : Scheme.{u})
-      {P Q : CochainComplex (modules Λ T) ℤ} (σ : P ≅ Q)
-      (h : KFlatSectionComparison.sectionResolving Λ T P) :
-      KFlatSectionComparison.sectionResolving Λ T Q := by
-    refine ⟨?_, ?_⟩
-    · intro Z hZ n
-      exact (h.1 Z hZ n).of_iso
-        (((curriedTensor (modules Λ T)).map₂CochainComplex.obj Z).mapIso σ)
-    · intro n
-      exact (exactFunctor _ _).prop_of_iso
-        (SheafOfModules.siteSheafTensorRightIso (ring Λ T) (P.X n) ≪≫
-          (curriedTensor (modules Λ T)).flip.mapIso
-            ((HomologicalComplex.eval _ _ n).mapIso σ) ≪≫
-          (SheafOfModules.siteSheafTensorRightIso (ring Λ T) (Q.X n)).symm) (h.2 n)
-  have inverse_resolving (T : Scheme.{u})
-      (P : CochainComplex (modules Λ T) ℤ)
-      (hP : KFlatSectionComparison.sectionResolving Λ T P) :
-      KFlatSectionComparison.internalResolving Λ T
-        (((equivalence Λ T).mapHomologicalComplex (.up ℤ)).inverse.obj P) := by
-    apply ((KFlatSectionComparison.section_kflat_tensor_comparison.{u, u + 1, u + 1}
-      Λ T).2.1 _).mpr
-    exact sectionResolving_of_iso T
-      (((equivalence Λ T).mapHomologicalComplex (.up ℤ)).counitIso.app P).symm hP
   have hEq (A B : CochainComplex (internalModules Λ Y) ℤ) : Equations Λ f A B := by
     unfold Equations
-    exact ⟨unary_equation A, input_equation A B,
-      output_equation A B, total_equation A B⟩
-  refine ⟨fun A B _ _ ↦ hEq A B, unit_equation, naturality, ?_, ?_⟩
+    exact ⟨conj_unary_equation Λ f A, conj_input_equation Λ f A B,
+      conj_output_equation Λ f A B, conj_total_equation Λ f A B⟩
+  refine ⟨fun A B _ _ ↦ hEq A B, conj_unit_equation Λ f, conj_naturality Λ f, ?_, ?_⟩
   · intro P Q hP hQ
-    exact ⟨inverse_resolving Y P hP, inverse_resolving Y Q hQ,
-      substitution _ _ P Q
+    exact ⟨conj_inverse_resolving Λ Y P hP, conj_inverse_resolving Λ Y Q hQ,
+      conj_substitution Λ f _ _ P Q
         (((equivalence Λ Y).mapHomologicalComplex (.up ℤ)).counitIso.app P)
         (((equivalence Λ Y).mapHomologicalComplex (.up ℤ)).counitIso.app Q) (hEq _ _)⟩
-  · with_unfolding_all exact unit_substitution _ _
+  · with_unfolding_all exact conj_unit_substitution Λ f _ _
 
 end ResolutionConjugation
 end AlgebraicGeometry.ProEtale.ModuleRingedComparison
