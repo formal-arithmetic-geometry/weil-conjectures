@@ -108,17 +108,18 @@ theorem completedTensorModel_counit (P : CochainComplex (scalarReductionSource l
   simp only [NatTrans.id_app, Category.comp_id] at h
   change (completedTensorModel l E F i W).hom.app
     (DerivedCategory.Qh.obj ((HomotopyCategory.quotient _ _).obj P)) ≫ _ = _ at h
-  simp only [Functor.mapDerivedCategoryFactorsh_hom_app] at h
-  dsimp only [pbcComplexCounit, DerivedCategory.quotientCompQhIso,
+  dsimp only [pbcComplexCounit]
+  rw [← h]
+  rw [Functor.mapDerivedCategoryFactorsh_hom_app]
+  dsimp only [DerivedCategory.quotientCompQhIso,
     HomologicalComplexUpToQuasiIso.quotientCompQhIso,
     Quotient.lift.isLift_hom, Quotient.lift.isLift_inv,
-    Functor.mapHomotopyCategoryFactors, CategoryTheory.Functor.map_id,
-    Category.id_comp, Category.comp_id] at h ⊢
-  erw [(pbcDerivedExtend (completedCoefficientMap l E F i W)).map_id,
-    DerivedCategory.Qh.map_id, Category.comp_id, Category.id_comp]
+    Functor.mapHomotopyCategoryFactors]
+  simp only [comp_obj, mapHomotopyCategory_obj, map_id, Category.comp_id, Category.assoc,
+    NatTrans.naturality_assoc, NatIso.cancel_natIso_hom_left]
   erw [(pbcExtend (completedCoefficientMap l E F i W)).mapDerivedCategory.map_id,
-    DerivedCategory.Qh.map_id, Category.comp_id] at h
-  erw [Category.id_comp] at h
-  exact h
+    DerivedCategory.Qh.map_id]
+  erw [Category.id_comp, Category.comp_id, Category.comp_id]
+  erw [Category.id_comp, Category.comp_id]
 
 end WeilConjectures.PurStrictScalar

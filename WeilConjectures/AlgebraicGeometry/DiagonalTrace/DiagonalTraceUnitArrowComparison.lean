@@ -193,6 +193,7 @@ private def geoCoefficientIso (A : Type u) [CommRing A] [Finite A] (T : Scheme.{
   exact F.mapDerivedCategory.mapIso
       (((comparisonUpperStar C T).mapDerivedCategorySingleFunctor 0).app
           (Etale.ordinaryFiniteConstant (ULift.{u + 1} A) T) ≪≫
+        eqToIso (by rfl) ≪≫
         (DerivedCategory.singleFunctor _ 0).mapIso
           ((constantSheafCompComparisonUpperStarIso C T).app M)) ≪≫
     (F.mapDerivedCategorySingleFunctor 0).app (Scheme.proEtaleFixedConstantModule T A) ≪≫
