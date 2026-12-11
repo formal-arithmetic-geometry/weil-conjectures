@@ -71,7 +71,7 @@ lemma FiniteSubfield.exists_ge {K : Type u} [Field K] (L M : FiniteSubfield K) :
   @directed_of _ (· ≤ ·) (FiniteSubfield.instIsDirected K) L M
 
 instance FiniteSubfield.instIsFiltered : IsFiltered (FiniteSubfield K) :=
-  @isFiltered_of_directed_le_nonempty _ _ (FiniteSubfield.instIsDirected K) _
+  inferInstance
 
 variable {K}
 

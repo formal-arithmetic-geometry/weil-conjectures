@@ -126,7 +126,7 @@ def chartCocone (G : S.FiniteAffineGluingPresentation) (a : G.ι) : Cocone (G.ch
   pt := Γ(S, G.U a)
   ι := { app l := CommRingCat.ofHom (l.A a).subtype }
 
-instance : IsFiltered G.Stage := isFiltered_of_directed_le_nonempty _
+instance : IsFiltered G.Stage := inferInstance
 
 /-- `Γ(S, Uₐ)` is the filtered colimit (the directed union) of the coefficient subrings of the
 chart `a` of the stages: every section lies in the coefficient subring of some stage. -/

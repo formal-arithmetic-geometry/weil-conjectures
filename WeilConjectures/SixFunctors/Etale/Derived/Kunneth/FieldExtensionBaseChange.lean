@@ -74,7 +74,7 @@ theorem Etale.isIso_baseChangeHomologyMap_of_isSeparableExtension {K L : Type u}
   obtain ⟨hne, hdir, -, -, ⟨hD₀⟩, -, -⟩ :=
     FieldTheory.separable_extension_is_filtered_colimit_smooth hKL
   have : IsDirected 𝒜 (· ≤ ·) := ⟨hdir⟩
-  have : IsFiltered 𝒜 := isFiltered_of_directed_le_nonempty 𝒜
+  have : IsFiltered 𝒜 := inferInstance
   let D₀ : 𝒜ᵒᵖ ⥤ Scheme.{u} :=
     (FieldTheory.smoothSubalgebraDiagram K L).op ⋙ Scheme.Spec
   let π : D₀ ⟶ (Functor.const 𝒜ᵒᵖ).obj (Spec (.of K)) :=
