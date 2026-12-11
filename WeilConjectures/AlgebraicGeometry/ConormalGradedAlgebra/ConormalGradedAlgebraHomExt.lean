@@ -121,7 +121,8 @@ theorem hom_ext_degree_one {X Z : Scheme.{u}} (i : Z ⟶ X) [IsClosedImmersion i
     obtain ⟨hb', he'⟩ := he n b
     refine ⟨b, ?_⟩
     apply (ConcreteCategory.bijective_of_isIso e.hom).1
-    simp [he', hb]
+    rw [show a = ⟨_, hb'⟩ from Subtype.ext hb.symm]
+    simp [he']
   have hfg : f' = g' := by
     apply graded_hom_ext (i.ker.ideal U)
     · apply RingHom.ext

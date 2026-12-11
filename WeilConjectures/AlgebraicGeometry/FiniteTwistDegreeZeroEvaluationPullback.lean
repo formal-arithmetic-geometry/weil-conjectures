@@ -8,6 +8,7 @@ public import WeilConjectures.AlgebraicGeometry.EtaleSingleFunctorMonoidalCompat
 public import WeilConjectures.AlgebraicGeometry.OrdinaryFiniteP1DecompositionMaps
 import WeilConjectures.AlgebraicGeometry.FiniteTwistDegreeZeroEvaluationPairing
 import WeilConjectures.AlgebraicGeometry.FiniteTwistFlatEvaluationPullback
+import WeilConjectures.AlgebraicGeometry.OrdinaryFiniteUnitPullbackHom
 
 /-! # Pullback of the finite-twist evaluation before shifting
 -/
@@ -50,6 +51,59 @@ private theorem positive_flat
     ObjectProperty.flat (Scheme.finiteEtaleTateLine T N A hA) :=
   ObjectProperty.flat_of_tensorIso (p1DecompositionSheafProduct A N hN hA T hT)
 
+private theorem unit_pullback_hom
+    (A : Type (u + 1)) [CommRing A] {X Y : Scheme.{u}} (f : X ⟶ Y) :
+    (ordinaryFiniteUnitPullback A f).hom =
+      singleFunctorPullbackMap (B := ModuleCat.{u + 1} A) f
+        ((Scheme.upperStarConstantSheafIso (ModuleCat.{u + 1} A) f).app (ModuleCat.of A A)).hom :=
+  (ordinaryFiniteUnitPullback_hom A f).trans (by delta singleFunctorPullbackMap; rfl)
+
+private theorem flat_pullback
+    (A : Type (u + 1)) [CommRing A] (N : ℕ) (hN : 0 < N) (hA : (N : A) = 0)
+    {X Y : Scheme.{u}} (f : X ⟶ Y) (hY : IsUnit (N : Γ(Y, ⊤))) :
+    (ordinaryFinitePullback A f).map
+      (((derivedTensorSymmetry (ModuleCat.{u + 1} A) Y).hom.app
+        ((DerivedCategory.singleFunctor _ 0).obj
+          (Scheme.finiteEtaleTateSheaf A N Y hA (-1)))).app
+        (ordinaryFiniteLine A N hA Y) ≫
+      singleFunctorFlatPairing
+        (Scheme.finiteEtaleTateLine Y N A hA)
+        (Scheme.finiteEtaleTateSheaf A N Y hA (-1))
+        (ordinaryFiniteConstant A Y)
+        (positive_flat A N hN hA Y hY)
+        ((ihom.ev (Scheme.finiteEtaleTateLine Y N A hA)).app
+          (ordinaryFiniteConstant A Y))) ≫
+      singleFunctorPullbackMap (B := ModuleCat.{u + 1} A) f
+        ((Scheme.upperStarConstantSheafIso (ModuleCat.{u + 1} A) f).app (ModuleCat.of A A)).hom =
+      ((leftDerivedUpperStarTensorComparison (ModuleCat.{u + 1} A) f).app
+        ((DerivedCategory.singleFunctor _ 0).obj
+          (Scheme.finiteEtaleTateSheaf A N Y hA (-1)))).app (ordinaryFiniteLine A N hA Y) ≫
+      ((ordinaryFiniteTensor A X).obj ((ordinaryFinitePullback A f).obj
+        ((DerivedCategory.singleFunctor _ 0).obj
+          (Scheme.finiteEtaleTateSheaf A N Y hA (-1))))).map
+        (singleFunctorPullbackMap (B := ModuleCat.{u + 1} A) f
+          (L := Scheme.finiteEtaleTateLine Y N A hA)
+          (L' := Scheme.finiteEtaleTateLine X N A hA)
+          (p1DecompositionSheafPullback A N hN hA f hY 1).hom) ≫
+      ((ordinaryFiniteTensor A X).map
+        (singleFunctorPullbackMap (B := ModuleCat.{u + 1} A) f
+          (p1DecompositionSheafPullback A N hN hA f hY (-1)).hom)).app
+          (ordinaryFiniteLine A N hA X) ≫
+      ((derivedTensorSymmetry (ModuleCat.{u + 1} A) X).hom.app
+        ((DerivedCategory.singleFunctor _ 0).obj
+          (Scheme.finiteEtaleTateSheaf A N X hA (-1)))).app
+        (ordinaryFiniteLine A N hA X) ≫
+      singleFunctorFlatPairing
+        (Scheme.finiteEtaleTateLine X N A hA)
+        (Scheme.finiteEtaleTateSheaf A N X hA (-1))
+        (ordinaryFiniteConstant A X)
+        (positive_flat A N hN hA X ((map_natCast f.appTop.hom N) ▸ hY.map f.appTop.hom))
+        ((ihom.ev (Scheme.finiteEtaleTateLine X N A hA)).app
+          (ordinaryFiniteConstant A X)) :=
+  finiteTwistFlatEvaluation_pullback A N hN hA f hY
+      (positive_flat A N hN hA Y hY)
+      (positive_flat A N hN hA X ((map_natCast f.appTop.hom N) ▸ hY.map f.appTop.hom))
+
 /-- The normalized finite-line evaluation commutes with derived inverse image in degree zero.
 (Stacks, Tags 03PK and 06YQ.) -/
 theorem finiteTwistDegreeZeroEvaluation_pullback
@@ -80,8 +134,7 @@ theorem finiteTwistDegreeZeroEvaluation_pullback
       (positive_flat A N hN hA Y hY))
     (finiteTwistDegreeZeroEvaluation_pairing A N hN hA X hX
       (positive_flat A N hN hA X hX))
-    (constant_pullback_map (ModuleCat.{u + 1} A) (ModuleCat.of A A) f).symm
-    (finiteTwistFlatEvaluation_pullback A N hN hA f hY
-      (positive_flat A N hN hA Y hY) (positive_flat A N hN hA X hX))
+    (unit_pullback_hom A f)
+    (flat_pullback A N hN hA f hY)
 
 end AlgebraicGeometry.Etale

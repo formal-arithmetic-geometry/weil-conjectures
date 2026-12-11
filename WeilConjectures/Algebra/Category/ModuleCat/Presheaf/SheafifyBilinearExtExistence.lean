@@ -108,8 +108,10 @@ theorem exists_bilinear_sheafification_extension
         ((Presheaf.app_localPreimage ηG y f.unop hf.2).trans hb.symm))
   have δ_unit (X : Cᵒᵖ) (a : F.obj X) (b : G.obj X) :
       δ X (ηF.app X a) (ηG.app X b) = β X a b := by
-    simpa using lift_value (𝟙 X) (ηF.app X a) (ηG.app X b) a b
-      (by simp) (by simp)
+    have h := lift_value (𝟙 X) (ηF.app X a) (ηG.app X b) a b
+      (by simp; rfl) (by simp; rfl)
+    rw [H.val.map_id] at h
+    exact h
   have δ_natural {X Y : Cᵒᵖ} (f : X ⟶ Y) (x : A.obj X) (y : B.obj X) :
       δ Y (A.map f x) (B.map f y) = H.val.map f (δ X x y) := by
     apply H.isSheaf.isSeparated _ _ (hS Y (A.map f x) (B.map f y))

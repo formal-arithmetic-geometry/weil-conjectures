@@ -539,9 +539,9 @@ private theorem derivedPart
   let F := directImage A B α
   let q := HomotopyCategory.quotient (Modules A) (.up ℤ)
   let H := G.mapHomotopyCategory (.up ℤ) ⋙ DerivedCategory.Qh.{d}
-  let P : Set (HomotopyCategory (Modules A) (.up ℤ)) := fun X ↦
+  let P : Set (HomotopyCategory (Modules A) (.up ℤ)) := {X |
     ∃ K : CochainComplex (Modules A) ℤ,
-      (K.IsKFlatIndependentCoefficients ∧ ∀ i : ℤ, (K.X i).IsFlatOnSite) ∧ q.obj K = X
+      (K.IsKFlatIndependentCoefficients ∧ ∀ i : ℤ, (K.X i).IsFlatOnSite) ∧ q.obj K = X}
   have hres : ∀ X : HomotopyCategory (Modules A) (.up ℤ),
       ∃ (X' : HomotopyCategory (Modules A) (.up ℤ)) (s : X' ⟶ X),
         X' ∈ P ∧ HomotopyCategory.quasiIso (Modules A) (.up ℤ) s := by

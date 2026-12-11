@@ -55,7 +55,7 @@ lemma eq_of_isIdempotentElem (p : Ideal R) [p.IsPrime] (L : Type u) [Field L]
   have hRloc : IsLocalRing R' :=
     IsLocalRing.of_henselianLocalRing_of_isIntegral_of_isDomain (R := R)
   have hlochom : IsLocalHom (algebraMap R R') :=
-    ((IsLocalRing.local_hom_TFAE (algebraMap R R')).out 1 5).mpr
+    ((IsLocalRing.local_hom_tfae (algebraMap R R')).out 1 5).mpr
       (IsLocalRing.eq_maximalIdeal (Ideal.isMaximal_under_of_isIntegral_of_isMaximal _))
   have : Algebra.IsAlgebraic (IsLocalRing.ResidueField R) (IsLocalRing.ResidueField R') :=
     Algebra.IsAlgebraic.residueField_of_isIntegral

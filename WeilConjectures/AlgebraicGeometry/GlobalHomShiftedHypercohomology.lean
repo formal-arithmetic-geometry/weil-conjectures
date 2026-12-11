@@ -51,6 +51,7 @@ private noncomputable def unitToGlobalEquiv (X : Scheme.{u})
     simp only [Equiv.apply_symm_apply]
     change M.val.map (𝟙 (op ⊤)) x = x
     simp
+    rfl
   map_add' f g := by rfl
 
 private noncomputable def globalSectionsUnitIso (X : Scheme.{u}) :

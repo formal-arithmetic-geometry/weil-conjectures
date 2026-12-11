@@ -148,6 +148,8 @@ omit [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ C),
       GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄]
   [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ D),
       GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄] in
+omit [∀ (X₁ : C), PreservesColimit (empty C) ((curriedTensor C).obj X₁)]
+  [∀ (X₁ : D), PreservesColimit (empty D) ((curriedTensor D).obj X₁)] in
 @[reassoc]
 lemma ιTensorObj_chainTensor_f (K L : CochainComplex C ℤ) (p q n : ℤ)
     (h : p + q = n) :
@@ -171,6 +173,8 @@ omit [HasCoproducts.{0} C] [HasCoproducts.{0} D]
       GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄]
   [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ D),
       GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄] in
+omit [∀ (X₁ : C), PreservesColimit (empty C) ((curriedTensor C).obj X₁)]
+  [∀ (X₁ : D), PreservesColimit (empty D) ((curriedTensor D).obj X₁)] in
 lemma chainUnit_f_zero :
     (chainUnit G).f 0 =
       (singleObjXSelf (.up ℤ) 0 (𝟙_ D)).hom ≫ LaxMonoidal.ε G ≫
@@ -181,6 +185,8 @@ omit [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ C),
       GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄]
   [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ D),
       GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄] in
+omit [∀ (X₁ : C), PreservesColimit (empty C) ((curriedTensor C).obj X₁)]
+  [∀ (X₁ : D), PreservesColimit (empty D) ((curriedTensor D).obj X₁)] in
 @[reassoc]
 lemma chainTensor_naturality_left {K K' : CochainComplex C ℤ} (f : K ⟶ K')
     (L : CochainComplex C ℤ) :
@@ -201,6 +207,8 @@ omit [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ C),
       GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄]
   [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ D),
       GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄] in
+omit [∀ (X₁ : C), PreservesColimit (empty C) ((curriedTensor C).obj X₁)]
+  [∀ (X₁ : D), PreservesColimit (empty D) ((curriedTensor D).obj X₁)] in
 @[reassoc]
 lemma chainTensor_naturality_right (K : CochainComplex C ℤ)
     {L L' : CochainComplex C ℤ} (f : L ⟶ L') :
@@ -221,6 +229,8 @@ omit [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ C),
       GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄]
   [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ D),
       GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄] in
+omit [∀ (X₁ : C), PreservesColimit (empty C) ((curriedTensor C).obj X₁)]
+  [∀ (X₁ : D), PreservesColimit (empty D) ((curriedTensor D).obj X₁)] in
 @[reassoc]
 lemma whiskerLeft_ιTensorObj_chainTensor_f (X : D) (K L : CochainComplex C ℤ)
     (p q n : ℤ) (h : p + q = n) :
@@ -235,6 +245,8 @@ omit [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ C),
       GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄]
   [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ D),
       GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄] in
+omit [∀ (X₁ : C), PreservesColimit (empty C) ((curriedTensor C).obj X₁)]
+  [∀ (X₁ : D), PreservesColimit (empty D) ((curriedTensor D).obj X₁)] in
 @[reassoc]
 lemma ιTensorObj_chainTensor_f_whiskerRight (X : D) (K L : CochainComplex C ℤ)
     (p q n : ℤ) (h : p + q = n) :
@@ -250,6 +262,8 @@ omit [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ C),
       GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄]
   [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ D),
       GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄] in
+omit [∀ (X₁ : C), PreservesColimit (empty C) ((curriedTensor C).obj X₁)]
+  [∀ (X₁ : D), PreservesColimit (empty D) ((curriedTensor D).obj X₁)] in
 lemma chainTensor_associativity (K L M : CochainComplex C ℤ) :
     (chainTensor G K L) ▷ (G.mapHomologicalComplex (.up ℤ)).obj M ≫
       (chainTensor G (K ⊗ L) M) ≫
@@ -291,6 +305,8 @@ omit [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ C),
       GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄]
   [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ D),
       GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄] in
+omit [∀ (X₁ : C), PreservesColimit (empty C) ((curriedTensor C).obj X₁)]
+  [∀ (X₁ : D), PreservesColimit (empty D) ((curriedTensor D).obj X₁)] in
 lemma mapCochainComplex_leftUnitor_inv (K : CochainComplex C ℤ) :
     (λ_ ((G.mapHomologicalComplex (.up ℤ)).obj K)).inv ≫
       (chainUnit G) ▷ (G.mapHomologicalComplex (.up ℤ)).obj K ≫
@@ -312,6 +328,8 @@ omit [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ C),
       GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄]
   [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ D),
       GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄] in
+omit [∀ (X₁ : C), PreservesColimit (empty C) ((curriedTensor C).obj X₁)]
+  [∀ (X₁ : D), PreservesColimit (empty D) ((curriedTensor D).obj X₁)] in
 lemma mapCochainComplex_rightUnitor_inv (K : CochainComplex C ℤ) :
     (ρ_ ((G.mapHomologicalComplex (.up ℤ)).obj K)).inv ≫
       (G.mapHomologicalComplex (.up ℤ)).obj K ◁ (chainUnit G) ≫

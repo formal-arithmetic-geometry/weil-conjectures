@@ -14,6 +14,9 @@ public import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
 import WeilConjectures.CategoryTheory.Triangulated.DerivedLimitProducts
 import WeilConjectures.CategoryTheory.Triangulated.DerivedCountableProductsExistence
 import Mathlib.Algebra.Category.ModuleCat.AB
+import Mathlib.Algebra.Category.Grp.EpiMono
+import Mathlib.CategoryTheory.Abelian.Exact
+import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 import Mathlib.Algebra.Homology.ShortComplex.Linear
 
 /-! # Derived completeness passes to cohomology

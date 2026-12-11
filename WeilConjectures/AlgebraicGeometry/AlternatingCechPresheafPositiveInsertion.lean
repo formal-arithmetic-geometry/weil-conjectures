@@ -33,7 +33,7 @@ private noncomputable def capIntoCap {X : Scheme.{u}} (G : X.Modules)
     (Y := ((cechCapPresheafFunctor W).obj (cechCapModule G Z)).obj V)
     { toFun := fun s ↦ G.val.map (homOfLE (show (V.unop ⊓ W) ⊓ Z ≤ V.unop ⊓ Y by
         rw [inf_assoc]; exact inf_le_inf_left _ h)).op s
-      map_add' := by intros; simp
+      map_add' := by intros; exact map_add _ _ _
       map_smul' := by
         intro a s
         change G.val.map

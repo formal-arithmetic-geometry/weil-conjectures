@@ -284,15 +284,15 @@ private theorem zero_pullback (S : Scheme.{u}) [IsNoetherian S] (d : ℕ) (F : S
       (augmentation S F).right.hom.app (op U) := by
   have hn := congrArg (fun t ↦ t.hom.right.hom.app (op U)) (zeroOver_map S d F)
   simp only [ObjectProperty.FullSubcategory.comp_hom, Under.comp_right,
-    TopCat.Sheaf.comp_app] at hn
+    NatTrans.comp_app] at hn
   change (zero S d F).appLE ((π S d F) ⁻¹ᵁ U) U _ =
     ((antiEquivalence S).counitIso.app (algebraObject S d F)).hom.hom.right.hom.app (op U) ≫
       (augmentation S F).right.hom.app (op U) at hn
   have hc := congrArg (fun t ↦ t.hom.right.hom.app (op U))
     ((antiEquivalence S).counitIso.app (algebraObject S d F)).inv_hom_id
   simp only [ObjectProperty.FullSubcategory.comp_hom, Under.comp_right,
-    TopCat.Sheaf.comp_app, ObjectProperty.FullSubcategory.id_hom, Under.id_right,
-    TopCat.Sheaf.id_app] at hc
+    NatTrans.comp_app, ObjectProperty.FullSubcategory.id_hom, Under.id_right,
+    NatTrans.id_app] at hc
   change ((antiEquivalence S).counitIso.app (algebraObject S d F)).inv.hom.right.hom.app
     (op U) ≫ _ = _
   rw [hn, ← Category.assoc, hc, Category.id_comp]

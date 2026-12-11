@@ -82,7 +82,7 @@ attribute [local implicit_reducible] coefficientSequenceInternalHom
   pullbackTensorSequenceDirect integralComparisonSequenceDirectImage
   pullbackTensorSequenceInverse pullbackTensorSequenceAdjunction
   integralComparisonSequencePullback IntegralCoherence.generator
-  integralComparisonSequenceGenerator sheafCompose Functor.sheafPushforwardContinuous
+  integralComparisonSequenceGenerator Functor.sheafPushforwardContinuous
 
 private theorem strictCoherence {Z X Y : Scheme.{u}} (h : Z ⟶ X) (f : X ⟶ Y) :
     StrictCoherence l E h f := by

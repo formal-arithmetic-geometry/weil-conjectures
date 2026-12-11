@@ -56,7 +56,7 @@ attribute [local implicit_reducible] integralCoefficientSheaf integralCoefficien
   SemilinearSections.moduleAbelian SemilinearSections.hasDerived coefficientSequenceHasDerived
   SemilinearSections.systemRing SemilinearSections.ringPresheaf SemilinearSections.rings
   coefficientConstantTowerEvaluation scalarReductionDerivedRestriction
-  CategoryTheory.sheafCompose CommRingCat.hasForgetToRingCat
+   CommRingCat.hasForgetToRingCat
   compactSupportLevelSheafQuotient
   NatTrans.mapHomologicalComplex HomologicalComplex.asFunctor
   SemilinearSections.evaluation SheafOfModules.pushforward SheafOfModules.restrictScalars

@@ -83,9 +83,7 @@ theorem local_perfect_of_openRestriction_iso
           (R := (moduleRings U.toScheme.toRingedSpace).over V) (ULift.{u} (Fin m))) ≅
           SheafOfModules.free
             (R := (moduleRings X.toRingedSpace).over O) (ULift.{u} (Fin m)) :=
-        (asIso (sigmaComparison A.functor (fun _ : ULift.{u} (Fin m) ↦
-          SheafOfModules.unit ((moduleRings U.toScheme.toRingedSpace).over V)))).symm ≪≫
-          Sigma.mapIso (fun _ ↦ unitIso)
+        (SheafOfModules.mapFreeIso A.functor _ unitIso.symm).symm
       refine ⟨m, A.functor.map i ≫ c.hom, c.inv ≫ A.functor.map p, ?_⟩
       change (A.functor.map i ≫ c.hom) ≫ c.inv ≫ A.functor.map p =
         𝟙 (A.functor.obj (K.X n))

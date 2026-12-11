@@ -565,7 +565,8 @@ lemma ProdStrata.locClosedSubset_subset_restrict {E F : Finset A} (h : E ⊆ F)
     Generalization.locClosedSubset i.function i.ideal ⊆
       Generalization.locClosedSubset (i.restrict h).function (i.restrict h).ideal := by
   rw [locClosedSubset_function_ideal, locClosedSubset_function_ideal]
-  exact stratum_anti (by simp) (by simp)
+  exact stratum_anti (by classical exact Finset.inter_subset_right)
+    (by classical exact Finset.inter_subset_right)
 
 /-- If `E ⊆ F`, this is the canonical map `A_E → A_F`. -/
 noncomputable def ProdStrata.map {E F : Finset A} (h : E ⊆ F) :

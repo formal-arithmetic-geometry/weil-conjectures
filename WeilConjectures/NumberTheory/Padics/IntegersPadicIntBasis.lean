@@ -50,7 +50,7 @@ lemma exists_pow_mul_mem_integers (x : E) : ∃ n : ℕ, (l : E) ^ n * x ∈ int
   obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one (show (0 : ℝ) < 1 / (‖x‖ + 1) by positivity)
     (inv_lt_one_of_one_lt₀ hl0)
   refine ⟨n, ?_⟩
-  rw [mem_integers_iff, ← NNReal.coe_le_coe, coe_nnnorm]
+  rw [mem_integers_iff, ← NNReal.coe_le_coe, coe_nnNorm]
   change ‖(l : E) ^ n * x‖ ≤ 1
   rw [norm_mul, norm_pow, show ‖(l : E)‖ = (l : ℝ)⁻¹ from norm_algebraMap_natCast_self l E]
   rw [lt_div_iff₀ (by positivity)] at hn

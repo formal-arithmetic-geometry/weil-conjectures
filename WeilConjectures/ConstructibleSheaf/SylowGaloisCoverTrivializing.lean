@@ -57,7 +57,7 @@ theorem Scheme.exists_sylow_galoisCover_trivializing {U : Scheme.{u}} [Connected
     c.exists_connected_subgroup_quotient Q H.toSubgroup
   let C := ModuleCat.{u + 1} Λ
   refine ⟨V, v, hvfin, hvet, hV, H.index, H.not_dvd_index, hcard, ULift.{u + 1} H.toSubgroup,
-    inferInstance, inferInstance, H.isPGroup'.of_equiv MulEquiv.ulift.symm, cH, fun i ↦ ?_⟩
+    inferInstance, inferInstance, H.isPGroup.of_equiv MulEquiv.ulift.symm, cH, fun i ↦ ?_⟩
   obtain ⟨M, hM, ⟨α⟩⟩ := htriv i
   exact ⟨M, hM, ⟨((upperStarComp C cH.π v).app (F i)).symm ≪≫
     (upperStarComp C e.hom c.π (cH.π ≫ v) he.symm).app (F i) ≪≫

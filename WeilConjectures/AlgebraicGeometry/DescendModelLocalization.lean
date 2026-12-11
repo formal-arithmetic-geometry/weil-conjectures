@@ -243,7 +243,7 @@ theorem exists_descend_model_localization
           Surjective (Spec.map (CommRingCat.ofHom (algebraMap (Localization.Away c) A')))
           := by
   obtain ⟨a, ha, hta⟩ :=
-    (IsIntegral.of_finite (R := S0) t).isAlgebraic.exists_nonzero_dvd
+    (IsIntegral.of_finite (R := S0) t).isAlgebraic.exists_ne_zero_dvd
       (mem_nonZeroDivisors_iff_ne_zero.mpr ht)
   have hinj : Function.Injective (algebraMap S0 A0) := by
     intro x y h

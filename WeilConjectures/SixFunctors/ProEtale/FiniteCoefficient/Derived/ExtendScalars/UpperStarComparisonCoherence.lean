@@ -472,7 +472,24 @@ theorem leftDerivedUpperStarExtendScalarsIso_comparisonUpperStar
         ((Etale.leftDerivedUpperStarEtaleSheafExtendScalarsIso (algebraMap R S) g).hom.app K) ≫
       (leftDerivedEtaleSheafExtendScalarsComparisonUpperStarIso R S Z).hom.app
         ((L(Etale.upperStar (ModuleCat.{u + 1} R) g)).obj K) :=
+  -- The functors on homotopy categories are given explicitly, so that their `Preadditive`
+  -- instances are those of the compatibility hypotheses rather than those of the counits.
   leftDerived_cube_aux
+    (E₁ := (Etale.sheafExtendScalars (algebraMap R S) Y).mapHomotopyCategory (.up ℤ))
+    (E₃ := (sheafExtendScalars (algebraMap R S) Y).mapHomotopyCategory (.up ℤ))
+    (E₅ := (Etale.sheafExtendScalars (algebraMap R S) Z).mapHomotopyCategory (.up ℤ))
+    (E₇ := (sheafExtendScalars (algebraMap R S) Z).mapHomotopyCategory (.up ℤ))
+    (n₁ := (ν^*(Y)[ModuleCat.{u + 1} R]).mapHomotopyCategory (.up ℤ))
+    (n₂ := (ν^*(Y)[ModuleCat.{u + 1} S]).mapHomotopyCategory (.up ℤ))
+    (n₅ := (ν^*(Z)[ModuleCat.{u + 1} R]).mapHomotopyCategory (.up ℤ))
+    (n₆ := (ν^*(Z)[ModuleCat.{u + 1} S]).mapHomotopyCategory (.up ℤ))
+    (g₁ := (Etale.upperStar (ModuleCat.{u + 1} R) g).mapHomotopyCategory (.up ℤ))
+    (g₂ := (Etale.upperStar (ModuleCat.{u + 1} S) g).mapHomotopyCategory (.up ℤ))
+    (g₃ := (ProEtale.upperStar (ModuleCat.{u + 1} R) g).mapHomotopyCategory (.up ℤ))
+    (g₄ := (ProEtale.upperStar (ModuleCat.{u + 1} S) g).mapHomotopyCategory (.up ℤ))
+    (Q₁ := DerivedCategory.Qh) (Q₂ := DerivedCategory.Qh) (Q₃ := DerivedCategory.Qh)
+    (Q₄ := DerivedCategory.Qh) (Q₅ := DerivedCategory.Qh) (Q₆ := DerivedCategory.Qh)
+    (Q₇ := DerivedCategory.Qh) (Q₈ := DerivedCategory.Qh)
     (Etale.sheafExtendScalars (algebraMap R S) Y).leftDerivedFunctorCounit
     (sheafExtendScalars (algebraMap R S) Y).leftDerivedFunctorCounit
     (Etale.sheafExtendScalars (algebraMap R S) Z).leftDerivedFunctorCounit

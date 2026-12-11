@@ -61,6 +61,7 @@ private theorem pure_cast (T : Scheme.{u})
         ((eqToHom hM).val.app W m) ((eqToHom hN).val.app W n) := by
   subst M' N'
   simp
+  rfl
 
 /-- The underlying section comparison has the prescribed pure-tensor formula. -/
 theorem section_tensor_transport_normalized_pure (T : Scheme.{u})
@@ -152,6 +153,7 @@ theorem section_tensor_transport_normalized_pure (T : Scheme.{u})
     change ((eqToHom (c.model.obj_eq H).symm ≫
       eqToHom (c.model.obj_eq H)).val.app W) z = z
     simp
+    rfl
   rw [hcanc, hd, pure_cast, scalar_element_eq, scalar_element_eq]
 
 end AlgebraicGeometry.ProEtale.QuotientSectionTensor

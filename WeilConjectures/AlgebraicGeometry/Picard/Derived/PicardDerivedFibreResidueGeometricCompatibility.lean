@@ -172,7 +172,11 @@ theorem picard_derived_fibre_residue_geometric_compatibility
   let F := derivedPullback (W.fromSpecResidueField w)
   let u : ∀ i, F.obj E ⟶ F.obj (Ei i) := fun i ↦
     F.map (picardDerivedCoefficientMap f (fi i) (ui i) (hui i) L W k)
+  let : ∀ i, Add (Sheaf.H (structureSheafAb (pullback (fi i) (S.fromSpecResidueField s))) 1) :=
+    fun i ↦ inferInstance
   exact transport_square_family_of_exists H u _
+    (P := Sheaf.H (structureSheafAb (pullback f (S.fromSpecResidueField s))) 1)
+    (Q := fun i ↦ Sheaf.H (structureSheafAb (pullback (fi i) (S.fromSpecResidueField s))) 1)
     (picard_derived_residue_normalization f Xi fi ui hui L W k
       (W.fromSpecResidueField w) (S.fromSpecResidueField s) r hr
       eF heFfst heFsnd eFi heFifst heFisnd τ)

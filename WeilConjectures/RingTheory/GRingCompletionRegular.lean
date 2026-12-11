@@ -51,7 +51,7 @@ theorem isRegular_of_isGRing (A : Type u) [CommRing A] (I : Ideal A) (hA : IsGRi
   have hfg : I.FG := I.fg_of_isNoetherianRing
   have hcomplete := isAdicComplete_self I hfg
   have hIq : Ideal.map (algebraMap A (AdicCompletion I A)) I ≤ q :=
-    (IsAdicComplete.le_jacobson_bot _).trans (sInf_le ⟨bot_le, hq⟩)
+    ((IsAdicComplete.le_jacobson _).trans Ideal.jacobson_bot.ge).trans (sInf_le ⟨bot_le, hq⟩)
   have hker : RingHom.ker (evalOneₐ I).toRingHom ≤ q := by
     rw [ker_evalOneₐ_eq_map I hfg]
     exact hIq

@@ -43,7 +43,7 @@ private noncomputable def sectionEquiv (X : Scheme.{u}) (M : X.Modules) :
     exact PresheafOfModules.sections_property s _
   right_inv x := by
     change M.val.map (𝟙 _) x = x
-    simp
+    simp; rfl
 
 private noncomputable def freeHomTopEquiv (X : Scheme.{u}) (I : Type u) (M : X.Modules) :
     (free (R := X.ringCatSheaf) I ⟶ M) ≃ (I → Γ(M, ⊤)) :=

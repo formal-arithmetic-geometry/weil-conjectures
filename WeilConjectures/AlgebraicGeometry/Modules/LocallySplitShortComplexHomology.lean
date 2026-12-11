@@ -40,9 +40,7 @@ private theorem isFiniteLocallyFreeOfRank_cokernel_of_splitMono
   intro U hU
   obtain ⟨hfp, hproj⟩ := finitePresentation_projective_sections N hU
   let F := SheafOfModules.evaluation Z.ringCatSheaf (Opposite.op U)
-  have : F.Additive := by
-    dsimp [F, SheafOfModules.evaluation]
-    infer_instance
+  have : F.Additive := ⟨rfl⟩
   let s := t.map F
   let e : Γ(N, U) ≃ₗ[Γ(Z, U)] Γ(M, U) × Γ(cokernel f, U) :=
     (s.isoBinaryBiproduct ≪≫ ModuleCat.biprodIsoProd _ _).toLinearEquiv

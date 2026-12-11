@@ -344,7 +344,7 @@ private theorem forward_realization_mate
   dsimp only [Equivalence.symm, Equivalence.toAdjunction, Equivalence.unit,
     Equivalence.counit, TwoSquare.mk, Functor.comp_obj, Functor.comp_map]
   simp only [Category.id_comp]
-  all_goals rfl
+  rfl
 
 private theorem realization_functor (T : Scheme.{u})
     (A : Type u) [CommRing A] [Finite A] :

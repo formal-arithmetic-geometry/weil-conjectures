@@ -53,6 +53,26 @@ namespace AlgebraicGeometry.ProEtale.CondensedRing.NearbyCyclesModel
 
 open Scheme PadicAlgCl
 
+section CachedInstances
+
+variable (Λ : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1}) [MonObj Λ] [IsCommMonObj Λ]
+  (T : Scheme.{u})
+
+private theorem moduleFour : ∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ
+    (Mod (Sheaf (ProEt.topology T) Ab.{u + 1}) (condensedRingObj Λ T))),
+    GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄ := inferInstance
+private theorem moduleGood12 : ∀ (X₁ X₂ X₃ : GradedObject ℤ
+    (Mod (Sheaf (ProEt.topology T) Ab.{u + 1}) (condensedRingObj Λ T))),
+    GradedObject.HasGoodTensor₁₂Tensor X₁ X₂ X₃ := inferInstance
+private theorem moduleGood23 : ∀ (X₁ X₂ X₃ : GradedObject ℤ
+    (Mod (Sheaf (ProEt.topology T) Ab.{u + 1}) (condensedRingObj Λ T))),
+    GradedObject.HasGoodTensorTensor₂₃ X₁ X₂ X₃ := inferInstance
+
+end CachedInstances
+
+-- searching the graded tensor instances on the module objects dominates the statements below
+attribute [local instance] moduleFour moduleGood12 moduleGood23
+
 variable {X X' : Scheme.{u}} (N : NearbyCyclesModel X X') {L : Type u} [Field L]
   (h : N.generic ⟶ Spec (.of L)) (Ω : Type u) [Field Ω] [Algebra L Ω] [IsGalois L Ω]
   (ℓ : ℕ) [Fact ℓ.Prime]

@@ -47,29 +47,29 @@ variable (f : M →ₗ[R] N) [IsLocalizedModule S f]
 variable {L : Type t} [AddCommGroup L] [Module A L] [Module R L] [IsScalarTower R A L]
 
 private noncomputable def extendMulti (n : ℕ) :
-    MultilinearMap R (fun _ : Fin n => M) L →ₗ[R]
-      MultilinearMap R (fun _ : Fin n => N) L := by
+    MultilinearMap (.id R) (fun _ : Fin n => M) L →ₗ[R]
+      MultilinearMap (.id R) (fun _ : Fin n => N) L := by
   classical
   induction n with
   | zero =>
     exact (MultilinearMap.constLinearEquivOfIsEmpty
-      (R := R) (S := R) (M₁ := fun _ : Fin 0 => N) (M₂ := L)).toLinearMap.comp
+      (σ₁₂ := RingHom.id R) (S := R) (M₁ := fun _ : Fin 0 => N) (N₂ := L)).toLinearMap.comp
       (MultilinearMap.constLinearEquivOfIsEmpty
-        (R := R) (S := R) (M₁ := fun _ : Fin 0 => M) (M₂ := L)).symm.toLinearMap
+        (σ₁₂ := RingHom.id R) (S := R) (M₁ := fun _ : Fin 0 => M) (N₂ := L)).symm.toLinearMap
   | succ n ih =>
-    let T := MultilinearMap R (fun _ : Fin n => N) L
+    let T := MultilinearMap (.id R) (fun _ : Fin n => N) L
     letI : IsScalarTower R A T := ⟨fun r a b => by ext v; exact smul_assoc r a (b v)⟩
     letI : IsLocalizedModule S (LinearMap.id : T →ₗ[R] T) := isLocalizedModule_id S T A
-    let post : (M →ₗ[R] MultilinearMap R (fun _ : Fin n => M) L) →ₗ[R] (M →ₗ[R] T) :=
+    let post : (M →ₗ[R] MultilinearMap (.id R) (fun _ : Fin n => M) L) →ₗ[R] (M →ₗ[R] T) :=
       { toFun := fun b => ih.comp b
         map_add' := by intros; ext; simp
         map_smul' := by intros; ext; simp }
-    exact (multilinearCurryLeftEquiv R (fun _ : Fin (n+1) => N) L).symm.toLinearMap.comp
+    exact (multilinearCurryLeftEquiv (.id R) (fun _ : Fin (n+1) => N) L).symm.toLinearMap.comp
       ((IsLocalizedModule.map S f (LinearMap.id : T →ₗ[R] T)).comp
-        (post.comp (multilinearCurryLeftEquiv R (fun _ : Fin (n+1) => M) L).toLinearMap))
+        (post.comp (multilinearCurryLeftEquiv (.id R) (fun _ : Fin (n+1) => M) L).toLinearMap))
 
 private theorem extendMulti_apply (n : ℕ)
-    (b : MultilinearMap R (fun _ : Fin n => M) L) (a : Fin n → M) :
+    (b : MultilinearMap (.id R) (fun _ : Fin n => M) L) (a : Fin n → M) :
     extendMulti (A := A) S f n b (fun i => f (a i)) = b a := by
   induction n with
   | zero =>
@@ -105,7 +105,7 @@ private theorem extendMulti_alt (n : ℕ) (b : M [⋀^Fin n]→ₗ[R] L) :
   have hm : m i = m j := by simp only [m, heq]
   change b m = _ at hh
   rw [b.map_eq_zero_of_eq m hm hne] at hh
-  simpa only [d, Submonoid.coe_finsetProd] using hh.symm
+  simpa only [d, Submonoid.coe_finsetProd, RingHom.id_apply] using hh.symm
 
 variable [Module A N] [IsScalarTower R A N]
 
@@ -119,7 +119,7 @@ private noncomputable def extendAlt (n : ℕ) (b : M [⋀^Fin n]→ₗ[R] L) :
     map_update_smul' := fun a i c x => by
       have h := ((e.toLinearMap a i).extendScalarsOfIsLocalization S A).map_smul c x
       simpa only [LinearMap.extendScalarsOfIsLocalization_apply',
-        MultilinearMap.toLinearMap_apply] using h
+        MultilinearMap.toLinearMap_apply, RingHom.id_apply] using h
     map_eq_zero_of_eq' := extendMulti_alt S f n b }
 
 end

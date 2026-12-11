@@ -171,17 +171,8 @@ theorem exists_isIso_schemeHigherDirectImage_uniform_truncGE_over_affine
       DerivedCategory.TStructure.t.π_descTruncGE _ _
     rw [← hfac, Functor.map_comp]
     infer_instance
-  have hd : IsIso (G.map ((schemeHigherDirectImage f q).map p)) := by
-    have heq := d.hom.naturality p
-    have : IsIso (G.map ((schemeHigherDirectImage f q).map p) ≫
-        d.hom.app ((DerivedCategory.TStructure.t.truncGE (-n)).obj E.obj)) := by
-      change IsIso ((schemeHigherDirectImage f q ⋙ G).map p ≫ _)
-      rw [heq]
-      change IsIso (d.hom.app E.obj ≫
-        (schemeHigherDirectImage (f ∣_ U) q).map (F.mapDerivedCategory.map p))
-      infer_instance
-    exact IsIso.of_isIso_comp_right _
-      (d.hom.app ((DerivedCategory.TStructure.t.truncGE (-n)).obj E.obj))
+  have hd : IsIso (G.map ((schemeHigherDirectImage f q).map p)) :=
+    (NatIso.isIso_map_iff d p).2 ht
   change IsIso (rY.map ((schemeHigherDirectImage f q).map p))
   exact (isIso_iff_of_reflects_iso _ eY).mp hd
 

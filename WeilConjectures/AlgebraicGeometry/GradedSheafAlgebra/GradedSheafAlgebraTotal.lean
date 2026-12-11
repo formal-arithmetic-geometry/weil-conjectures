@@ -148,7 +148,8 @@ private noncomputable def ringPresheaf [Input P] : X.Opensᵒᵖ ⥤ CommRingCat
     change restriction (𝟙 U) (DirectSum.of _ n a) = DirectSum.of _ n a
     rw [restriction_of]
     congr 1
-    simp
+    rw [PresheafOfModules.map_id]
+    rfl
   map_comp f g := by
     apply CommRingCat.hom_ext
     apply DirectSum.ringHom_ext
@@ -187,7 +188,7 @@ private noncomputable def sumRestriction [Input P] {U V : X.Opensᵒᵖ} (f : U 
     (ModuleCat.of (X.presheaf.obj V) (Sum (P := P) V))
   ModuleCat.ofHom (Y := N) (DirectSum.toModule _ ℕ N fun n ↦
     { toFun := fun a ↦ DirectSum.of (Piece (P := P) V) n ((P n).val.map f a)
-      map_add' := by intro a b; simp
+      map_add' := by intro a b; rw [map_add, map_add]
       map_smul' := by
         intro r a
         change DirectSum.of (Piece (P := P) V) n ((P n).val.map f (r • a)) =
@@ -212,7 +213,8 @@ private noncomputable def modulePresheaf [Input P] : PresheafOfModules X.ringCat
     change sumRestriction (𝟙 U) (DirectSum.of _ n a) = DirectSum.of _ n a
     rw [sumRestriction_of]
     congr 1
-    simp
+    rw [PresheafOfModules.map_id]
+    rfl
   map_comp f g := by
     apply ModuleCat.hom_ext
     apply DirectSum.linearMap_ext
@@ -261,7 +263,7 @@ private noncomputable def presheafCofanIsColimit [Input P] :
 private theorem restriction_eq_sumRestriction [Input P] {U V : X.Opensᵒᵖ} (f : U ⟶ V)
     (s : Sum (P := P) U) : restriction f s = sumRestriction f s := by
   induction s using DirectSum.induction_on with
-  | zero => simp
+  | zero => rw [map_zero, map_zero]
   | of n a => rw [restriction_of, sumRestriction_of]
   | add a b ha hb => simp only [map_add, ha, hb]
 

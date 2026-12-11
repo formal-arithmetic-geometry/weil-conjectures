@@ -52,11 +52,10 @@ theorem tensorResolutionChartExtendedHomology_naturality
         (HomologicalComplex.homologyMap k n ≫
           ((LB.sc n).mapHomologyIso (ModuleCat.restrictScalars φ.hom)).hom) ≫
         (dB.map TB).homologyIso.inv := by
-  dsimp only
   exact tensorResolutionExtendedHomology_naturality
     (Y.presheaf.map (homOfLE h).op) ComplexShape.embeddingDownNat
     (((tensorRight NA).mapHomologicalComplex (.down ℕ)).obj PA.complex)
     (((tensorRight NB).mapHomologicalComplex (.down ℕ)).obj PB.complex)
-    k (i := n) (i' := -(n : ℤ)) rfl
+    k (i := n) (i' := ComplexShape.embeddingDownNat.f n) rfl
 
 end AlgebraicGeometry

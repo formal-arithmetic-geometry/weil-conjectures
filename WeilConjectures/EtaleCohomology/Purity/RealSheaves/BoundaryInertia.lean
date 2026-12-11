@@ -238,7 +238,7 @@ lemma exists_isMaximal_liesOver :
       IsScalarTower.algebraMap_apply Γ(C, c.W) C.functionField Ω b] at h'
     exact IsFractionRing.injective Γ(C, c.W) C.functionField ((algebraMap _ Ω).injective h')
   have : Algebra.IsIntegral Γ(C, c.W) (integralClosure Γ(C, c.W) Ω) :=
-    integralClosure.AlgebraIsIntegral
+    integralClosure.algebraIsIntegral
   exact Ideal.exists_maximal_ideal_liesOver_of_isIntegral (S := integralClosure Γ(C, c.W) Ω)
     c.ideal
 
@@ -272,7 +272,7 @@ variable {j} {z : C} (c : BoundaryChart p j z)
 /-- The decomposition group in `π₁(U₀)` of a point `Q` over the boundary point `z`: the image of
 the stabiliser of `Q`. -/
 noncomputable def decompositionGroup (Q : Ideal (integralClosure Γ(C, c.W) Ω)) : Subgroup GU :=
-  (MulAction.stabilizer Gal(Ω/C.functionField) Q).map (genericGaloisMap j sU GU)
+  (affineIdealStabilizer c.isAffineOpen Q).map (genericGaloisMap j sU GU)
 
 /-- The inertia group in `π₁(U₀)` of a point `Q` over the boundary point `z`: the image of the
 subgroup of `Gal(Ω / k(C))` acting trivially on the residue field of `Q`. -/
@@ -524,7 +524,7 @@ lemma conj_mem_boundaryInertia (z : ↥((Set.range j.base)ᶜ)) (r : weilGroup p
     r * x * r⁻¹ ∈ boundaryInertia (p := p) (pU := pU) j sU GU z := by
   obtain ⟨⟨ι, hι, hιx⟩, hx2⟩ := hx
   refine ⟨⟨σ * ι * σ⁻¹, Ideal.conj_mem_inertia hσ hι, ?_⟩,
-    Subgroup.Normal.conj_mem inferInstance x hx2 r⟩
+    Subgroup.Normal.conj_mem x hx2 r⟩
   change _ = (r : GU × Multiplicative ℤ).1 * (x : GU × Multiplicative ℤ).1 *
     (r : GU × Multiplicative ℤ).1⁻¹
   rw [map_mul, map_mul, map_inv, hr]

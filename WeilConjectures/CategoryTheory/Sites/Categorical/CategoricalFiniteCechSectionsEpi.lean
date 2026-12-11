@@ -10,6 +10,7 @@ public import WeilConjectures.CategoryTheory.Sites.CechComplex
 public import WeilConjectures.CategoryTheory.GrothendieckAbelian.Sheaf
 public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
 import Mathlib.CategoryTheory.Abelian.Refinements
+import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 import WeilConjectures.CategoryTheory.Sites.Categorical.CategoricalFiniteCoverLocalEpi
 
 /-! # Lifting categorical sections from finite Čech exactness

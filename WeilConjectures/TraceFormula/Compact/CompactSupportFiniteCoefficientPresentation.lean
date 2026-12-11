@@ -107,8 +107,8 @@ private abbrev finiteRho {Z Y : Scheme.{t}} (p : Z ⟶ Y) (n : ℕ) :
   ringRho p (CommRingCat.of (ULift.{t + 1} (Padic.coefficientExtensionRing l E (n + 1))))
 
 attribute [local irreducible] constantSheaf presheafToSheaf
-attribute [local implicit_reducible] CategoryTheory.sheafCompose
-  CommRingCat.hasForgetToRingCat integralCoefficientSheaf integralCoefficientSheafSystem
+attribute [local implicit_reducible] CommRingCat.hasForgetToRingCat integralCoefficientSheaf
+  integralCoefficientSheafSystem
   integralCoefficientSheafTransition
 
 private theorem finiteRingMap_naturality_forget

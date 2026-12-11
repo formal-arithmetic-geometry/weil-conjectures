@@ -125,7 +125,8 @@ theorem exists_isAffineOpen_mem_and_genericPoints_subset
         (hVsub η hv)
   -- the finitely many chosen opens are pairwise disjoint
   have hGfin : Finite {η : X // η ∈ genericPoints X ∧ x ∉ closure {η}} :=
-    Set.Finite.to_subtype ((genericPoints.finite hX).subset fun η hη => hη.1)
+    ((genericPoints.finite hX).subset (t := {η | η ∈ genericPoints X ∧ x ∉ closure {η}})
+      fun η hη => hη.1).to_subtype
   have hdisjWV : ∀ η, Disjoint (W : Set X) (V η : Set X) := by
     intro η
     rw [Set.disjoint_left]

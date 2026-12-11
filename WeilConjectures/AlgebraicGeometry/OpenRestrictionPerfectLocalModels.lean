@@ -63,7 +63,8 @@ theorem open_restriction_perfect_local_models (X : Scheme.{u}) (U : X.Opens)
   let eA := Modules.overEquiv A
   let eS := restrictIsoEquivalence s
   let e := (eW.trans eS).trans eA.symm
-  let H := e.functor
+  let H : SheafOfModules.{u} ((moduleRings U.toScheme.toRingedSpace).over W) ⥤
+      SheafOfModules.{u} ((moduleRings X.toRingedSpace).over A) := e.functor
   have : H.PreservesZeroMorphisms :=
     Functor.preservesZeroMorphisms_of_preserves_terminal_object
   have : H.Additive := Functor.additive_of_preserves_binary_products _
@@ -79,9 +80,7 @@ theorem open_restriction_perfect_local_models (X : Scheme.{u}) (U : X.Opens)
         (ULift.{u} (Fin m))) ≅
       SheafOfModules.free (R := (moduleRings X.toRingedSpace).over A)
         (ULift.{u} (Fin m)) :=
-    (asIso (sigmaComparison H (fun _ : ULift.{u} (Fin m) ↦
-      SheafOfModules.unit ((moduleRings U.toScheme.toRingedSpace).over W)))).symm ≪≫
-        Sigma.mapIso (fun _ ↦ hunit)
+    (SheafOfModules.mapFreeIso H _ hunit.symm).symm
   have hK' : IsStrictlyPerfect X A K' := by
     obtain ⟨⟨a, b, hb⟩, hp⟩ := hK
     constructor

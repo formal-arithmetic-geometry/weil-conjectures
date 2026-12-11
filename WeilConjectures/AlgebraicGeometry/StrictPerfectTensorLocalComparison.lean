@@ -115,6 +115,16 @@ private theorem strictPerfect_isKFlat_local (X : Scheme.{u}) (U : X.Opens)
     (hk ((HomotopyCategory.quotient C (.up ℤ)).obj F)
       ((HomotopyCategory.quotient_obj_mem_subcategoryAcyclic_iff_acyclic _).2 hF)).2
 
+/-- Tensoring the mapping cone of a quasi-isomorphism with a K-flat complex is acyclic. -/
+private theorem isKFlatTensor_mapBifunctor_mappingCone_acyclic (X : Scheme.{u}) (U : X.Opens)
+    (A : CochainComplex (SheafOfModules.{u} ((moduleRings X.toRingedSpace).over U)) ℤ)
+    (hA : CochainComplex.IsKFlatTensor (R := X.sheaf.over U) A)
+    {K L : CochainComplex (SheafOfModules.{u} ((moduleRings X.toRingedSpace).over U)) ℤ}
+    (f : K ⟶ L) (hf : QuasiIso f) :
+    (CochainComplex.mapBifunctor (CochainComplex.mappingCone f) A
+      (@curriedTensor _ _ (SheafOfModules.monoidalCategory (X.sheaf.over U)))).Acyclic :=
+  hA (CochainComplex.mappingCone f) ((CochainComplex.mappingCone.quasiIso_iff_acyclic f).1 hf)
+
 private theorem local_kFlat_tensor_invariance (X : Scheme.{u}) (U : X.Opens)
     [HasDerivedCategory.{w} (SheafOfModules.{u} ((moduleRings X.toRingedSpace).over U))]
     (P N A B : CochainComplex
@@ -136,7 +146,7 @@ private theorem local_kFlat_tensor_invariance (X : Scheme.{u}) (U : X.Opens)
   have : MonoidalPreadditive C :=
     Classical.choice (SheafOfModules.tensorClosed (X.sheaf.over U)).1
   let T := curriedTensor C
-  let symmetry (K L : CochainComplex C ℤ) :
+  have symmetry (K L : CochainComplex C ℤ) :
       CochainComplex.mapBifunctor K L T ≅ CochainComplex.mapBifunctor L K T := by
     let e : (((T.mapBifunctorHomologicalComplex (.up ℤ) (.up ℤ)).obj K).obj L) ≅
         (((T.flip.mapBifunctorHomologicalComplex (.up ℤ) (.up ℤ)).obj K).obj L) :=
@@ -157,8 +167,7 @@ private theorem local_kFlat_tensor_invariance (X : Scheme.{u}) (U : X.Opens)
   have hF : W.IsInvertedBy F := by
     intro K L f hf
     have : QuasiIso f := hf
-    have ht := hN (CochainComplex.mappingCone f)
-      ((CochainComplex.mappingCone.quasiIso_iff_acyclic f).1 hf)
+    have ht := isKFlatTensor_mapBifunctor_mappingCone_acyclic X U N hN f hf
     have : QuasiIso ((T.map₂CochainComplex.flip.obj N).map f) := by
       apply (CochainComplex.mappingCone.quasiIso_iff_acyclic _).2
       intro i
@@ -168,8 +177,7 @@ private theorem local_kFlat_tensor_invariance (X : Scheme.{u}) (U : X.Opens)
   have hG : W.IsInvertedBy G := by
     intro K L f hf
     have : QuasiIso f := hf
-    have ht := hA (CochainComplex.mappingCone f)
-      ((CochainComplex.mappingCone.quasiIso_iff_acyclic f).1 hf)
+    have ht := isKFlatTensor_mapBifunctor_mappingCone_acyclic X U A hA f hf
     have ht' : (CochainComplex.mapBifunctor A (CochainComplex.mappingCone f) T).Acyclic :=
       HomologicalComplex.Acyclic.of_iso ht (symmetry (CochainComplex.mappingCone f) A)
     have : QuasiIso ((T.map₂CochainComplex.obj A).map f) := by

@@ -72,8 +72,8 @@ theorem IsRegularLocalRing.exists_isWeaklyRegular_ofList_eq_maximalIdeal :
       omega
     obtain ⟨x, hxm, hx2⟩ : ∃ x ∈ m, x ∉ m ^ 2 := by
       by_contra! hle
-      exact hne (Submodule.eq_bot_of_le_smul_of_le_jacobson_bot m m m.fg_of_isNoetherianRing
-        (by rwa [smul_eq_mul, ← pow_two]) (by rw [jacobson_eq_maximalIdeal ⊥ bot_ne_top]))
+      exact hne (Submodule.eq_bot_of_le_smul_of_le_jacobson m m m.fg_of_isNoetherianRing
+        (by rwa [smul_eq_mul, ← pow_two]) (by rw [ringJacobson_eq_maximalIdeal]))
     obtain ⟨_, _, hrank⟩ := IsRegularLocalRing.quotient_span_singleton hxm hx2
     obtain ⟨rs', hreg, hspan, hlen⟩ := exists_isWeaklyRegular_ofList_eq_maximalIdeal n
       (R ⧸ Ideal.span {x}) (Nat.succ_injective (hrank.trans h))
@@ -491,9 +491,9 @@ theorem of_hasProjectiveDimensionLE_residueField_aux :
       ((associatedPrimes.finite R R).insert _) (m ^ 2) (m ^ 2)
       (fun i hi h1 _ ↦ (Set.mem_of_mem_insert_of_ne hi h1).isPrime)).1 hsub
     rcases hi with rfl | hi
-    · refine hm (Submodule.eq_bot_of_le_smul_of_le_jacobson_bot m m m.fg_of_isNoetherianRing
+    · refine hm (Submodule.eq_bot_of_le_smul_of_le_jacobson m m m.fg_of_isNoetherianRing
         (by rwa [pow_two] at hmi) ?_)
-      rw [IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top]
+      rw [IsLocalRing.ringJacobson_eq_maximalIdeal]
     · refine hZ (Set.disjoint_left.2 fun y hy hy' ↦ ?_)
       have : y ∈ ⋃ p ∈ associatedPrimes R R, (p : Set R) := Set.mem_biUnion hi (hmi hy)
       rw [biUnion_associatedPrimes_eq_compl_nonZeroDivisors] at this

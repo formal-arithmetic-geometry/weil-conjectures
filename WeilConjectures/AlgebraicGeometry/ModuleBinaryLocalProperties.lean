@@ -7,6 +7,7 @@ Authors: Bin Wu
 module
 
 public import WeilConjectures.AlgebraicGeometry.Coherent
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
 
 /-! # Locality of quasi-coherence and finite type on a binary union
 
@@ -225,6 +226,12 @@ theorem module_binary_local_properties
   let U : ULift.{u} Bool → Over (W ⊔ V) := fun b ↦
     if b.down then Over.mk (homOfLE (le_sup_left : W ≤ W ⊔ V))
     else Over.mk (homOfLE (le_sup_right : V ≤ W ⊔ V))
+  have (b : ULift.{u} Bool) (Y : Over (U b)) :
+      HasWeakSheafify (((J.over (W ⊔ V)).over (U b)).over Y) AddCommGrpCat.{u} :=
+    inferInstance
+  have (b : ULift.{u} Bool) (Y : Over (U b)) :
+      (((J.over (W ⊔ V)).over (U b)).over Y).WEqualsLocallyBijective AddCommGrpCat.{u} :=
+    inferInstance
   have hc : (J.over (W ⊔ V)).CoversTop U := by
     intro T
     rw [GrothendieckTopology.mem_over_iff]

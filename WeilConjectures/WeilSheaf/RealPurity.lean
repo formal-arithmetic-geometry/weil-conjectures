@@ -180,7 +180,7 @@ theorem isLisseRep.isIrreducible_of_simple (X : (W.isLisseRep l).FullSubcategory
     by_cases h0 : ι = 0
     · refine Or.inl ((Submodule.eq_bot_iff _).2 fun v hv ↦ ?_)
       exact congrArg (fun φ : Z ⟶ X ↦ φ.hom.hom ⟨v, hv⟩) h0
-    · have : IsIso ι := isIso_of_mono_of_nonzero h0
+    · have : IsIso ι := isIso_of_mono_of_ne_zero h0
       have : IsIso (Rep.subtype X.obj U hS) := (ObjectProperty.ι _).map_isIso ι
       refine Or.inr (Submodule.eq_top_iff'.2 fun v ↦ ?_)
       obtain ⟨u, hu⟩ := (Rep.epi_iff_surjective (Rep.subtype X.obj U hS)).1 inferInstance v

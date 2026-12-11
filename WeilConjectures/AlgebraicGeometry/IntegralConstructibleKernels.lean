@@ -540,7 +540,7 @@ private lemma integralMatrixKernels_of_pivots
               (cokernel a)))) →
       IsLocallyFinitelyPresented (condensedRingObj (integralCoeff ℓ E) X) (kernel a) := by
     induction n using Nat.strong_induction_on with
-    | h n IH =>
+    | ind n IH =>
       intro X A B a hA hB hLF
       obtain ⟨V, hV⟩ := hchart n X A B a hA hB hLF
       apply lfp_of_cover V

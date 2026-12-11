@@ -79,6 +79,7 @@ private def finiteTerminalSectionsEquiv (T : Scheme.{u}) (n : ℕ)
       (Scheme.ProEt.isTerminalMkId T).hom_ext _ _
     rw [h]
     simp
+    rfl
 
 private def finiteModuleHomEquiv (T : Scheme.{u}) (n : ℕ)
     (M : SheafOfModules.{u + 1}

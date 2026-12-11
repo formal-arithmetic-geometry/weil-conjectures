@@ -45,7 +45,7 @@ theorem affineBasisSections_isIso_derivedUnit
       ((SheafOfModules.forget.{u} (moduleRings X.toRingedSpace) ⋙
         PresheafOfModules.evaluation.{u} (moduleRings X.toRingedSpace).obj (op V)).Additive)
     IsIso (S.rightDerivedFunctorUnit.app ((HomotopyCategory.quotient _ _).obj F)) := by
-  dsimp
+  dsimp only
   let S := SheafOfModules.evaluation.{u} (moduleRings X.toRingedSpace) (op V)
   let : S.Additive := inferInstanceAs
     ((SheafOfModules.forget.{u} (moduleRings X.toRingedSpace) ⋙

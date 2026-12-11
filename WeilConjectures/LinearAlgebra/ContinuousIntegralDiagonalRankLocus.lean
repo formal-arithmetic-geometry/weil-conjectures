@@ -496,7 +496,7 @@ theorem continuous_integral_diagonal_rank_locus
     rw [← hπ, h]
     exact Ideal.span_singleton_eq_bot.mpr rfl
   let : IsOpenUnits A := IsOpenUnits.of_isAdic rfl
-    (hmax ▸ IsLocalRing.maximalIdeal_le_jacobson (⊥ : Ideal A))
+    (hmax ▸ Ideal.jacobson_bot (R := A) ▸ IsLocalRing.maximalIdeal_le_jacobson (⊥ : Ideal A))
   exact diagonal_rank_locus_generic I rfl π hπ0 hπ
     T m n r hr e he D hD F hF t₀ hcenter hrank
 

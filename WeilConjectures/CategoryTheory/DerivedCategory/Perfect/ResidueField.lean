@@ -74,7 +74,7 @@ lemma exact_rTensor_of_forall_finite [Module.Flat R P₂] (hgf : g ∘ₗ f = 0)
     rw [← LinearMap.comp_apply, ← LinearMap.comp_apply, rTensor_comp_lTensor,
       lTensor_comp_rTensor]
   · rintro ⟨x, rfl⟩
-    rw [← LinearMap.comp_apply, ← rTensor_comp, hgf, rTensor_zero, zero_apply]
+    rw [← LinearMap.comp_apply, ← rTensor_comp, hgf, rTensor_zero, LinearMap.zero_apply]
 
 /-- Let `P₀ ⟶ P₁ ⟶ P₂` be a complex with `P₂` flat and `0 ⟶ M₁ ⟶ M₂ ⟶ M₃ ⟶ 0` a short exact
 sequence. If tensoring the complex with `M₁` and with `M₃` gives exact pairs, so does tensoring
@@ -106,13 +106,13 @@ lemma exact_rTensor_of_exact [Module.Flat R P₂] (hgf : g ∘ₗ f = 0) {M₁ M
       apply hinj
       rw [map_zero, ← LinearMap.comp_apply, lTensor_comp_rTensor, ← rTensor_comp_lTensor,
         LinearMap.comp_apply, hy₁, map_sub, hy, ← LinearMap.comp_apply (g.rTensor M₂),
-        ← rTensor_comp, hgf, rTensor_zero, zero_apply, sub_zero]
+        ← rTensor_comp, hgf, rTensor_zero, LinearMap.zero_apply, sub_zero]
     obtain ⟨x₁, rfl⟩ := (h₁ _).1 hgy₁
     refine ⟨x₂ + i.lTensor P₀ x₁, ?_⟩
     rw [map_add, ← LinearMap.comp_apply (f.rTensor M₂), rTensor_comp_lTensor,
       ← lTensor_comp_rTensor, LinearMap.comp_apply, hy₁, add_sub_cancel]
   · rintro ⟨x, rfl⟩
-    rw [← LinearMap.comp_apply, ← rTensor_comp, hgf, rTensor_zero, zero_apply]
+    rw [← LinearMap.comp_apply, ← rTensor_comp, hgf, rTensor_zero, LinearMap.zero_apply]
 
 /-- Exactness after tensoring is invariant under linear equivalence of the module. -/
 lemma exact_rTensor_of_linearEquiv [Module.Flat R P₂] (hgf : g ∘ₗ f = 0) {M M' : Type*}

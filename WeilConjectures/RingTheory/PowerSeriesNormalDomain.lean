@@ -83,7 +83,7 @@ private theorem coeff_mem_range (R K : Type u) [CommRing R] [IsNoetherianRing R]
     ∃ r : R, algebraMap R K r = coeff n f := by
   classical
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     have hprev : ∀ i : Fin n, ∃ r : R, algebraMap R K r = coeff i f :=
       fun i ↦ ih i i.isLt
     choose r hr using hprev

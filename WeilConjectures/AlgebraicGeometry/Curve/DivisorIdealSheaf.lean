@@ -234,13 +234,6 @@ lemma IdealSheafData.ordAt_pow {I : X.IdealSheafData} (hI : I.IsInvertible) (n :
     push_cast
     ring
 
-/-- The order of a quotient: `ord (a / b) = ord a - ord b` for nonzero `a` and `b`. -/
-lemma ord_div {a b : X.functionField} (ha : a ≠ 0) (hb : b ≠ 0) (y : X) :
-    X.ord (a / b) y = X.ord a y - X.ord b y := by
-  have h := ord_mul (x := y) (div_ne_zero ha hb) hb
-  rw [div_mul_cancel₀ a hb] at h
-  omega
-
 end Integral
 
 section Curve
@@ -726,7 +719,7 @@ theorem nonempty_toModules_idealSheaf_iso_of_ord_eq {E₁ E₂ : closedPoints C 
       (div_ne_zero (mul_ne_zero hg hb₂0) hb₁0) fun z hz ↦ by
         by_cases hz1 : coheight z = 1
         · have hzc := isClosed_of_coheight_eq_one f hz1
-          rw [ord_div (mul_ne_zero hg hb₂0) hb₁0, ord_mul hg hb₂0, h ⟨z, hzc⟩,
+          rw [ord_div z (mul_ne_zero hg hb₂0) hb₁0, ord_mul hg hb₂0, h ⟨z, hzc⟩,
             ← (idealSheaf E₂).ordAt_eq hz hb₂, ← (idealSheaf E₁).ordAt_eq hz hb₁,
             ordAt_idealSheaf f E₂ ⟨z, hzc⟩, ordAt_idealSheaf f E₁ ⟨z, hzc⟩]
           ring
@@ -898,7 +891,7 @@ theorem IdealSheafData.IsInvertible.exists_eq_idealSheaf {I : C.IdealSheafData}
     have hb0 := hJ.germToFunctionField_ne_zero hb
     obtain ⟨u, hu, hgu⟩ := exists_isUnit_germToFunctionField_eq_of_ord_eq_zero f (V := W.1)
       (div_ne_zero ha0 hb0) fun z hz ↦ by
-        rw [ord_div ha0 hb0, ← I.ordAt_eq hz ha, ← (Divisor.idealSheaf E).ordAt_eq hz hb, hord,
+        rw [ord_div z ha0 hb0, ← I.ordAt_eq hz ha, ← (Divisor.idealSheaf E).ordAt_eq hz hb, hord,
           sub_self]
     have hab : a = u * b :=
       C.germToFunctionField_injective W.1 (by rw [map_mul, hgu, div_mul_cancel₀ _ hb0])

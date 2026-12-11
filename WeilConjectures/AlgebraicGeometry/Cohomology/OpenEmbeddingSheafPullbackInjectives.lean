@@ -7,6 +7,7 @@ Authors: Bin Wu
 module
 public import Mathlib.Topology.Sheaves.Abelian
 public import Mathlib.CategoryTheory.Preadditive.Injective.Preserves
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
 import WeilConjectures.AlgebraicGeometry.Cohomology.OpenEmbeddingSheafPullbackAdjunction
 /-! # Open embeddings and injective sheaf pullback
 

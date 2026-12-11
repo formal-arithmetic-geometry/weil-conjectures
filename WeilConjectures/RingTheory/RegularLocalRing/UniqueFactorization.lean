@@ -76,9 +76,9 @@ theorem uniqueFactorizationMonoid_of_spanFinrank_eq (n : ℕ) :
   have hm : maximalIdeal R ≠ ⊥ := fun h ↦ hfield (isField_iff_maximalIdeal_eq.2 h)
   obtain ⟨x, hxm, hx2⟩ : ∃ x ∈ maximalIdeal R, x ∉ maximalIdeal R ^ 2 := by
     by_contra! h
-    exact hm (Submodule.eq_bot_of_le_smul_of_le_jacobson_bot _ _
+    exact hm (Submodule.eq_bot_of_le_smul_of_le_jacobson _ _
       (maximalIdeal R).fg_of_isNoetherianRing (by rw [smul_eq_mul, ← pow_two]; exact h)
-      (by rw [jacobson_eq_maximalIdeal ⊥ bot_ne_top]))
+      (ringJacobson_eq_maximalIdeal R).ge)
   have hx0 : x ≠ 0 := fun h ↦ hx2 (h ▸ zero_mem _)
   obtain ⟨_, _, -⟩ := IsRegularLocalRing.quotient_span_singleton hxm hx2
   have hx : Prime x := (Ideal.span_singleton_prime hx0).1

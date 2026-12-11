@@ -101,8 +101,12 @@ theorem exists_openSemilinearInputComplexIso (X : Scheme.{u}) (U : X.Opens) (x :
   let γ : schemeOpenRestriction X U ⋙ L₀ ⋙ F₀ ≅ L₁ ⋙ F₁ :=
     Functor.isoWhiskerRight (Scheme.Modules.overFunctorEquiv U) (L₀ ⋙ F₀) ≪≫
     Scheme.Modules.restrictStalkNatIso U.ι x
-  have : (schemeOpenRestriction X U ⋙ L₀ ⋙ F₀).PreservesZeroMorphisms := by
-    infer_instance
+  have : (schemeOpenRestriction X U).PreservesZeroMorphisms :=
+    Functor.preservesZeroMorphisms_of_additive _
+  have : L₀.PreservesZeroMorphisms := inferInstance
+  have : F₀.PreservesZeroMorphisms := inferInstance
+  have : (schemeOpenRestriction X U ⋙ L₀ ⋙ F₀).PreservesZeroMorphisms :=
+    Functor.preservesZeroMorphisms_comp _ _
   have : (L₁ ⋙ F₁).PreservesZeroMorphisms := by infer_instance
   refine ⟨(NatIso.mapHomologicalComplex γ (.up ℤ)).app P, ?_, ?_⟩
   · intro n a q

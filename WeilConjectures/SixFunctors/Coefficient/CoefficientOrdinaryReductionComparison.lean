@@ -427,9 +427,9 @@ private theorem tensor_derived_exists (M : OrdinaryModel l E W)
   let B := coefficientSequenceModules l E W
   let q := HomotopyCategory.quotient A (.up ℤ)
   let H := M.tensor.mapHomotopyCategory (.up ℤ) ⋙ DerivedCategory.Qh (C := B)
-  let P : Set (HomotopyCategory A (.up ℤ)) := fun X ↦
+  let P : Set (HomotopyCategory A (.up ℤ)) := {X |
     ∃ Q : CochainComplex A ℤ,
-      (Q.IsKFlatIndependentCoefficients ∧ ∀ p : ℤ, (Q.X p).IsFlatOnSite) ∧ q.obj Q = X
+      (Q.IsKFlatIndependentCoefficients ∧ ∀ p : ℤ, (Q.X p).IsFlatOnSite) ∧ q.obj Q = X}
   have hr : ∀ X : HomotopyCategory A (.up ℤ),
       ∃ (Y : HomotopyCategory A (.up ℤ)) (s : Y ⟶ X),
         Y ∈ P ∧ HomotopyCategory.quasiIso A (.up ℤ) s := by

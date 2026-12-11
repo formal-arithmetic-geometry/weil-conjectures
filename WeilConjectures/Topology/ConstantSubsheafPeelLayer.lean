@@ -28,6 +28,11 @@ universe u
 
 namespace TopCat.Sheaf
 
+local instance (priority := high) (X : TopCat.{u}) {K : Type*} [Category* K]
+    [HasColimitsOfShape K AddCommGrpCat.{u}] :
+    HasColimitsOfShape K (TopCat.Sheaf AddCommGrpCat.{u} X) :=
+  CategoryTheory.Sheaf.instHasColimitsOfShape
+
 private theorem hom_eq_zero_of_stalk_map_eq_zero {X : TopCat.{u}}
     {F G : Sheaf AddCommGrpCat X} (f : F ⟶ G)
     (h : ∀ x : X, (TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).map f.hom = 0) :

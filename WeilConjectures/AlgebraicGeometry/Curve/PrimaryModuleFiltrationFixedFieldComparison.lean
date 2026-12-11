@@ -52,7 +52,7 @@ noncomputable def primaryRestrictedModule
       map_one' := by ext x; simp
       map_mul' := fun g h ↦ by
         ext x
-        simp [Module.End.mul_apply] }
+        simp [mul_apply_eq_comp] }
   exact ⟨Rep.of ρ, fun x ↦ (R.property x).preimage continuous_subtype_val⟩
 
 /-- The actual representation on an invariant additive subgroup, viewed as a Z-submodule. -/

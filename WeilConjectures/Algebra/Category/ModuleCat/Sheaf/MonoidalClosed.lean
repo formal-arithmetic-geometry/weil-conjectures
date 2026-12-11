@@ -84,7 +84,7 @@ lemma whiskerLeft_tensorObjIsoSheafification_hom (A : SheafOfModules.{u} 𝓡)
     A ◁ f ≫ (tensorObjIsoSheafification A T').hom =
       (tensorObjIsoSheafification A T).hom ≫ (𝓢).map (A.val ◁ f.val) := by
   have h := (PresheafOfModules.sheafificationAdjunction.{u} (𝟙 (𝓡).obj)).counit.naturality f
-  dsimp at h
+  dsimp [-sheafCompose_obj_obj] at h
   simp only [tensorObjIsoSheafification, Iso.trans_hom, Iso.symm_hom, tensorIso_inv,
     Iso.app_inv, asIso_inv, Functor.Monoidal.μIso_hom, Category.assoc,
     ← Functor.LaxMonoidal.μ_natural_right]
@@ -103,7 +103,7 @@ lemma whiskerRight_tensorObjIsoSheafification_hom {A A' : SheafOfModules.{u} �
     f ▷ T ≫ (tensorObjIsoSheafification A T).hom =
       (tensorObjIsoSheafification A' T).hom ≫ (𝓢).map (f.val ▷ T.val) := by
   have h := (PresheafOfModules.sheafificationAdjunction.{u} (𝟙 (𝓡).obj)).counit.naturality f
-  dsimp at h
+  dsimp [-sheafCompose_obj_obj] at h
   simp only [tensorObjIsoSheafification, Iso.trans_hom, Iso.symm_hom, tensorIso_inv,
     Iso.app_inv, asIso_inv, Functor.Monoidal.μIso_hom, Category.assoc,
     ← Functor.LaxMonoidal.μ_natural_left]

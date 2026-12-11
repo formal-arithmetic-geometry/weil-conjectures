@@ -253,7 +253,7 @@ private theorem bijective_constantModSheaf_standard_baseChange
     simp only [Functor.map_nsmul, NatTrans.app_nsmul, Functor.map_zero, NatTrans.app_zero] at h
     have hx := congr_arg (fun φ ↦ φ.hom x) h
     change r • x = 0
-    simpa using hx
+    simpa [-nsmul_eq_mul] using hx
   exact Etale.bijective_cohomologyMap_of_prime_injective_acyclic _ r
     (Etale.isIso_globalSectionsUpperStarMap_algClosed_extension f r)
     (fun J _ q hq ↦

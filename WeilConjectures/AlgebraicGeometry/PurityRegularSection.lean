@@ -135,15 +135,15 @@ theorem sectionOfForm_appLE (φ : M ⟶ SheafOfModules.unit S.ringCatSheaf) (U :
       (liftToBase M φ).right.hom.app (op U) := by
   have hn := congrArg (fun t ↦ t.hom.right.hom.app (op U)) (sectionOver_map M d φ)
   simp only [ObjectProperty.FullSubcategory.comp_hom, Under.comp_right,
-    TopCat.Sheaf.comp_app] at hn
+    NatTrans.comp_app] at hn
   change (sectionOfForm M d φ).appLE ((π S d M) ⁻¹ᵁ U) U _ =
     ((antiEquivalence S).counitIso.app (algebraObject S d M)).hom.hom.right.hom.app (op U) ≫
       (liftToBase M φ).right.hom.app (op U) at hn
   have hc := congrArg (fun t ↦ t.hom.right.hom.app (op U))
     ((antiEquivalence S).counitIso.app (algebraObject S d M)).inv_hom_id
   simp only [ObjectProperty.FullSubcategory.comp_hom, Under.comp_right,
-    TopCat.Sheaf.comp_app, ObjectProperty.FullSubcategory.id_hom, Under.id_right,
-    TopCat.Sheaf.id_app] at hc
+    NatTrans.comp_app, ObjectProperty.FullSubcategory.id_hom, Under.id_right,
+    NatTrans.id_app] at hc
   change ((antiEquivalence S).counitIso.app (algebraObject S d M)).inv.hom.right.hom.app
     (op U) ≫ _ = _
   rw [hn, ← Category.assoc, hc, Category.id_comp]
@@ -351,7 +351,7 @@ theorem regularSectionEvaluation_app {T : Scheme.{u}} (F : T.Modules) (s : F.sec
       (forget₂ CommRingCat RingCat)).obj T.sheaf)).homEquiv.symm ψ).val = ψ :=
     (SheafOfModules.fullyFaithfulForget _).map_preimage ψ
   erw [key]
-  have h : F.val.map (𝟙 (op U)) (s.val (op U)) = s.val (op U) := by simp
+  have h : F.val.map (𝟙 (op U)) (s.val (op U)) = s.val (op U) := by simp; rfl
   exact congrArg (fun m ↦ φ.app (op (Over.mk (𝟙 U))) m) h
 
 set_option backward.isDefEq.respectTransparency false in

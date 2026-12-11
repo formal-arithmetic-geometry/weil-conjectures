@@ -688,7 +688,7 @@ private theorem chainUnit
     convert! (adj.unit.naturality
       ((chiA M p).hom ≫ biprod.fst ≫
         (Pi.π (fun n ↦ M.asFunctor.obj (op n)) n).f (p + 1))).symm using 1
-    all_goals simp [v, Adjunction.mapHomologicalComplex, Adjunction.whiskerRight_unit_app_app,
+    simp [v, Adjunction.mapHomologicalComplex, Adjunction.whiskerRight_unit_app_app,
         Category.assoc]
   · apply product_degree_ext
     intro n
@@ -708,7 +708,7 @@ private theorem chainUnit
     convert! (adj.unit.naturality
       ((chiA M p).hom ≫ biprod.snd ≫
         (Pi.π (fun n ↦ M.asFunctor.obj (op n)) n).f p)).symm using 1
-    all_goals simp [v, Adjunction.mapHomologicalComplex, Adjunction.whiskerRight_unit_app_app,
+    simp [v, Adjunction.mapHomologicalComplex, Adjunction.whiskerRight_unit_app_app,
         Category.assoc]
 
 omit [HasCountableProducts A] [HasCountableProducts B] in

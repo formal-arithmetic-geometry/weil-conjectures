@@ -35,7 +35,7 @@ theorem IsAdicComplete.of_le_maximalIdeal
     [IsAdicComplete (IsLocalRing.maximalIdeal R) R]
     (I : Ideal R) (hI : I ≤ IsLocalRing.maximalIdeal R) : IsAdicComplete I R := by
   have : IsHausdorff I R :=
-    IsHausdorff.of_le_jacobson I R (hI.trans (IsLocalRing.maximalIdeal_le_jacobson _))
+    IsHausdorff.of_le_jacobson I R (hI.trans (IsLocalRing.ringJacobson_eq_maximalIdeal R).ge)
   refine { prec' := ?_ }
   intro f hf
   obtain ⟨L, hL⟩ := IsPrecomplete.prec'

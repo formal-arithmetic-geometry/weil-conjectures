@@ -66,7 +66,7 @@ private theorem scalarFirstTriangle
     (diagonalFirstTensorIntegral A f (CoordinateTrace.shiftedLine A J d) δ t₁ hi₁) M
 
 attribute [local instance 20000] SymmetricCategory.toBraidedCategory
-attribute [local implicit_reducible] constantComplex constantSheaf
+attribute [local implicit_reducible] constantComplex
   GrothendieckTopology.monoidalCategory_sheaf_of_essentiallySmall
 attribute [local implicit_reducible] sheafMonoidalCategory sheafBraidedCategory derivedTensorRight
   ordinaryFiniteTwistedPullback CoordinateTrace.H

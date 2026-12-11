@@ -8,6 +8,7 @@ module
 
 public import Mathlib.AlgebraicGeometry.Sites.AffineEtale
 public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
+public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
 public import Mathlib.CategoryTheory.Sites.SheafCohomology.Cech
 
 import WeilConjectures.CategoryTheory.Sites.CechCriterion

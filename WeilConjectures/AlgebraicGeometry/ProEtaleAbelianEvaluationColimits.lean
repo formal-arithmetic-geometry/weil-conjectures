@@ -14,6 +14,7 @@ import Mathlib.CategoryTheory.Sites.LocallySurjective
 import Mathlib.Algebra.Category.Grp.EpiMono
 import WeilConjectures.CategoryTheory.GrothendieckAbelian.Sheaf
 import Mathlib.Algebra.Category.Grp.AB
+import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
 public import Mathlib.Algebra.Homology.DerivedCategory.Basic
 public import Mathlib.AlgebraicGeometry.Sites.Proetale

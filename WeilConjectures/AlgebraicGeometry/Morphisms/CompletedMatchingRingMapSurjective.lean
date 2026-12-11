@@ -57,7 +57,7 @@ theorem completedRingMap_surjective
         (by infer_instance)).2)
   let : Module.Finite C Γ(E, ⊤) := hg
   apply F.surjective_of_surjective_comp_mkQ (IsLocalRing.maximalIdeal C)
-    (IsLocalRing.maximalIdeal_le_jacobson ⊥)
+    (IsLocalRing.ringJacobson_eq_maximalIdeal (R := C)).ge
   intro z
   obtain ⟨b, rfl⟩ := Submodule.mkQ_surjective
     ((IsLocalRing.maximalIdeal C) • (⊤ : Submodule C Γ(E, ⊤))) z

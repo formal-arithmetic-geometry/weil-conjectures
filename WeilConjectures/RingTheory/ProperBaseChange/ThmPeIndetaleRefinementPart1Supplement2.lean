@@ -283,9 +283,9 @@ theorem isIndPrincipalZariski_of_bijective_localRingHom
         (Localization.localRingHom (q.comap (algebraMap A B)) q (algebraMap A B) rfl)) :
     IsIndPrincipalZariski A B := by
   classical
-  let E : Set (CommAlgCat.{u} A) := fun C ↦
+  let E : Set (CommAlgCat.{u} A) := {C |
     ∃ (n : ℕ) (f : Fin n → A),
-      Nonempty (C ≃ₐ[A] ((i : Fin n) → Localization.Away (f i)))
+      Nonempty (C ≃ₐ[A] ((i : Fin n) → Localization.Away (f i)))}
   have hfp : ∀ C ∈ E, FinitePresentation A C := by
     rintro C ⟨n, f, ⟨e⟩⟩
     exact FinitePresentation.equiv e.symm
@@ -309,6 +309,6 @@ theorem isIndPrincipalZariski_of_bijective_localRingHom
     exact CommAlgCat.hom_ext hδ
   obtain ⟨I, hI, hfiltered, D, ι, hD, ⟨hc⟩⟩ :=
     CommAlgCat.exists_filtered_colimit_of_factorization A (CommAlgCat.of A B) E hfp hfact
-  exact ⟨I, hI, hfiltered, ⟨D, ι, hc⟩, hD⟩
+  exact ⟨I, hI, hfiltered, ⟨D, ι, hc⟩, fun j ↦ hD j⟩
 
 end Algebra

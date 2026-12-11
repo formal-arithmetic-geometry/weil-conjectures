@@ -264,7 +264,7 @@ private theorem torInterval_of_stratified
       _root_.DerivedCategory.torAmplitudeIn _ c d
         ((DerivedCategory.singleFunctor _ 0).obj (R v)) := by
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro v hv
       by_cases hvleaf : leaf v
       · exact hlocal (V v) (R v) (hleaf_model v hvleaf)

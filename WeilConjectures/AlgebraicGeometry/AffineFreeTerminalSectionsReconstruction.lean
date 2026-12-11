@@ -91,6 +91,8 @@ theorem affineFree_terminalSections_reconstruction
   let E : S ≌ D := e.trans (Modules.overEquiv U).symm
   have : HasBinaryBiproducts S := HasBinaryBiproducts.of_hasBinaryProducts
   have : HasBinaryBiproducts D := HasBinaryBiproducts.of_hasBinaryProducts
+  have : E.functor.PreservesZeroMorphisms := Functor.preservesZeroMorphisms_of_isLeftAdjoint _
+  have : E.inverse.PreservesZeroMorphisms := Functor.preservesZeroMorphisms_of_isLeftAdjoint _
   have : PreservesBinaryBiproducts E.functor :=
     preservesBinaryBiproducts_of_preservesBinaryProducts _
   have : PreservesBinaryBiproducts E.inverse :=

@@ -44,6 +44,8 @@ instance affinePerfectSheafification_preservesZeroMorphisms (X : Scheme.{u}) (U 
     HasBinaryBiproducts.of_hasBinaryProducts
   have : PreservesBinaryBiproducts (Modules.overEquiv U).inverse :=
     preservesBinaryBiproducts_of_preservesBinaryProducts _
+  have : (Modules.overEquiv U).inverse.PreservesZeroMorphisms :=
+    Functor.preservesZeroMorphisms_of_isLeftAdjoint _
   have : (Modules.overEquiv U).inverse.Additive :=
     Functor.additive_of_preservesBinaryBiproducts _
   have : (tilde.functor (X.presheaf.obj (.op U))).PreservesZeroMorphisms :=
@@ -88,6 +90,8 @@ theorem affine_perfect_module_model (X : Scheme.{u}) (U : X.Opens) (hU : IsAffin
     preservesBinaryBiproducts_of_preservesBinaryProducts _
   have : PreservesBinaryBiproducts E.inverse :=
     preservesBinaryBiproducts_of_preservesBinaryProducts _
+  have : E.functor.PreservesZeroMorphisms := Functor.preservesZeroMorphisms_of_isLeftAdjoint _
+  have : E.inverse.PreservesZeroMorphisms := Functor.preservesZeroMorphisms_of_isLeftAdjoint _
   have : E.functor.Additive := Functor.additive_of_preservesBinaryBiproducts _
   have : E.inverse.Additive := Functor.additive_of_preservesBinaryBiproducts _
   let T := tilde.functor R

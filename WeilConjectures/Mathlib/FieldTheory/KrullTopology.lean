@@ -38,7 +38,7 @@ variable {K L : Type*} [Field K] [Field L] [Algebra K L]
 theorem mem_fixingSubgroup_adjoin_iff (S : Set L) (σ : Gal(L/K)) :
     σ ∈ (adjoin K S).fixingSubgroup ↔ ∀ x ∈ S, σ x = x := by
   refine ⟨fun h x hx ↦ (mem_fixingSubgroup_iff _ σ).1 h x (subset_adjoin K S hx), fun h ↦ ?_⟩
-  rw [← Subgroup.zpowers_le, ← le_iff_le, adjoin_le_iff]
+  rw [← Subgroup.zpowers_le, ← le_fixedField_iff_le_fixingSubgroup, adjoin_le_iff]
   rintro x hx ⟨τ, hτ⟩
   obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hτ
   exact (MulAction.stabilizer Gal(L/K) x).zpow_mem (MulAction.mem_stabilizer_iff.2 (h x hx)) m

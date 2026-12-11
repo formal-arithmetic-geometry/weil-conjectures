@@ -150,7 +150,7 @@ theorem free_of_depth_eq_ringKrullDim
           ih (R ⧸ Ideal.span {x}) (QuotSMulTop x M) hq.2 hdepQ
         have : Module.FinitePresentation R M := Module.finitePresentation_of_finite R M
         exact (Module.free_quotSMulTop_iff_free R M
-          (by rwa [IsLocalRing.jacobson_eq_maximalIdeal _ bot_ne_top]) hreg).mp
+          (by rwa [IsLocalRing.ringJacobson_eq_maximalIdeal]) hreg).mp
             inferInstance
   have : Module.Free R M := hfree
   exact ⟨hfree, Module.finrank R M, ⟨(Module.finBasis R M).repr⟩⟩

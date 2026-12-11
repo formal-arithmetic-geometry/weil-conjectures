@@ -863,8 +863,8 @@ private theorem strictConeShift_coordinates (μ : 𝟭 C ⟶ 𝟭 C)
     convert congrArg (fun z ↦ r.negOnePow •
       (z ≫ (M.XIsoOfEq (show q + 1 + r = q + r + 1 by omega)).hom))
       (coordinates_snd ((chainAction μ).app (M⟦r⟧)) q).symm using 1
-    all_goals simp only [Category.assoc]
-    all_goals rfl
+    simp only [Category.assoc]
+    rfl
 
 end StrictCones
 

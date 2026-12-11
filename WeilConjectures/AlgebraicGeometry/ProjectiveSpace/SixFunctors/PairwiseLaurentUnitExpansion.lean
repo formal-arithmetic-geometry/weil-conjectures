@@ -91,7 +91,7 @@ private theorem exists_overlap_unit_expansion
   let : Algebra R S := ρ.toAlgebra
   let : IsDomain R := E.symm.toMulEquiv.isDomain _
   have hp : Prime p := by
-    have h := (MulEquiv.prime_iff E).mpr (MvPolynomial.X_prime (i := ⟨i, hij⟩) (R := k))
+    have h := (MulEquiv.prime_iff E).mpr (MvPolynomial.prime_X (i := ⟨i, hij⟩) (R := k))
     simpa only [E, chartRingEquiv_X] using h
   let : IsLocalization.Away p S :=
     (isAffineOpen_standardOpen n (Spec (.of k)) j).isLocalization_of_eq_basicOpen p

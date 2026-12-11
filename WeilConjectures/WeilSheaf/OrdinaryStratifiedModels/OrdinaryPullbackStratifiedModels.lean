@@ -550,7 +550,7 @@ private theorem modelPushComp_sections {X Y Z : Scheme.{u}} (h : X ⟶ Y) (k : Y
   simp only [Iso.trans_hom, NatTrans.comp_app, SheafOfModules.comp_val,
     PresheafOfModules.comp_app, ConcreteCategory.comp_apply,
     SheafOfModules.pushforwardCongr₂, SheafOfModules.pushforwardNatIso_hom,
-    SheafOfModules.pushforwardNatTrans_app_val_app_apply]
+    SheafOfModules.pushforwardNatTrans_app_val_app]
   rfl
 
 private theorem modelPushComp_inv_sections {X Y Z : Scheme.{u}} (h : X ⟶ Y) (k : Y ⟶ Z)
@@ -566,7 +566,7 @@ private theorem modelPushComp_inv_sections {X Y Z : Scheme.{u}} (h : X ⟶ Y) (k
     PresheafOfModules.comp_app, ConcreteCategory.comp_apply,
     SheafOfModules.pushforwardCongr₂, SheafOfModules.pushforwardNatIso_inv,
     SheafOfModules.pushforwardCongr_hom_app_val_app,
-    SheafOfModules.pushforwardNatTrans_app_val_app_apply]
+    SheafOfModules.pushforwardNatTrans_app_val_app]
   rfl
 
 private def modelDirectSquare {X Y S : Scheme.{u}} (f : X ⟶ Y) (i : S ⟶ Y) :

@@ -41,9 +41,9 @@ theorem isIso_derivedBaseChange_of_flat_invertible
   let F := Scheme.Modules.tensorPullback g'
   obtain ⟨adj⟩ := Scheme.Modules.nonempty_tensorPullbackAdjunction g'
   let : F.IsLeftAdjoint := ⟨_, ⟨adj⟩⟩
-  have : F.Additive := CategoryTheory.rightExactFunctor_le_additiveFunctor _ _ F
+  have : F.Additive := CategoryTheory.preservesFiniteColimits_le_additiveFunctor _ _ F
     (by
-      rw [CategoryTheory.rightExactFunctor_iff]
+      rw [CategoryTheory.ObjectProperty.preservesFiniteColimits_iff]
       infer_instance)
   obtain ⟨c, hc, hbc⟩ := exists_isIso_canonicalModuleBaseChange_of_isFlatOver
     f g g' f' sq M (isFlatOver_of_isInvertible f M)

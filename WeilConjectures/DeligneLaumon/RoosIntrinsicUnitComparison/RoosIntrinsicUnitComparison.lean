@@ -148,7 +148,6 @@ attribute [local instance 3000] integralCompletedRingHasDerivedCategory
 attribute [local implicit_reducible] integralTowerHasDerivedCategory
   integralCompletedRingHasDerivedCategory IntegralOnSlice.hasDerived
 attribute [local implicit_reducible] completedIntegralCommRingSheafUnrestricted
-  CategoryTheory.sheafCompose
   IntegralOnSlice.Site IntegralOnSlice.siteCategory IntegralOnSlice.topology
   IntegralOnSlice.restrict IntegralOnSlice.ring IntegralOnSlice.Good
   IntegralOnSlice.qGood IntegralOnSlice.roosGood

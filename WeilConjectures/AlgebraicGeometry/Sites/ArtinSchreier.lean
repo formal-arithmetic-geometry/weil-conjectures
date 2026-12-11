@@ -95,7 +95,7 @@ lemma prod_sub_zmodRingHom (h : (p : R) = 0) (x : R) :
     monic_X_pow_sub (by rw [degree_X]; exact_mod_cast hp.out.one_lt)
   have hcard : Multiset.card (X ^ p - X : (ZMod p)[X]).roots =
       (X ^ p - X : (ZMod p)[X]).natDegree := by
-    rw [hroots, FiniteField.X_pow_card_sub_X_natDegree_eq _ hp.out.one_lt]
+    rw [hroots, Polynomial.natDegree_X_pow_sub_X hp.out.one_lt]
     simp
   have e := congrArg (eval₂ (zmodRingHomOfNatCastEqZero p h) x)
     (prod_multiset_X_sub_C_of_monic_of_roots_card_eq hmonic hcard)

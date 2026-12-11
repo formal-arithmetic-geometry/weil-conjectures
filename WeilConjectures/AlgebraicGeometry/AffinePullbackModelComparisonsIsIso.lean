@@ -134,8 +134,8 @@ theorem affinePullbackModelComparisons_isIso
     have : (tilde.functor B).Additive := ⟨by intros; exact tilde.map_add _ _⟩
     let E := ModuleCat.extendScalars φ.hom
     have : E.IsLeftAdjoint := ⟨_, ⟨ModuleCat.extendRestrictScalarsAdj φ.hom⟩⟩
-    have : E.Additive := CategoryTheory.rightExactFunctor_le_additiveFunctor _ _ E
-      (by rw [CategoryTheory.rightExactFunctor_iff]; infer_instance)
+    have : E.Additive := CategoryTheory.preservesFiniteColimits_le_additiveFunctor _ _ E
+      (by rw [CategoryTheory.ObjectProperty.preservesFiniteColimits_iff]; infer_instance)
     obtain ⟨θ, _⟩ := Scheme.Modules.exists_tensorPullback_tilde_iso φ
     let q := HomotopyCategory.quotient
       (SheafOfModules.{u} (moduleRings (Spec B).toRingedSpace)) (.up ℤ)

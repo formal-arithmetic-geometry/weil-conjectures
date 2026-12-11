@@ -388,6 +388,353 @@ private noncomputable abbrev affineModel_coordinate
 
 attribute [local irreducible] perfectHomComposition
 
+section CoherentObjects
+
+variable {I : Type u} [Preorder I]
+    {R : I ⥤ CommRingCat.{u}} {c : Cocone R}
+    {i : I} {Y : Scheme.{u}} {s : Y ⟶ Spec (R.obj i)}
+    [∀ Z : Scheme.{u},
+      HasDerivedCategory.{w} (SheafOfModules.{u} (moduleRings Z.toRingedSpace))]
+    {P Q : schemeDerivedCategory Y}
+    {F : Set.Ici i ⥤ CommRingCat.{u}} {C : Cocone F}
+    {E K : CochainComplex (ModuleCat.{u} (F.obj ⟨i, le_rfl⟩)) ℤ}
+    (hE : ∀ L : CochainComplex (ModuleCat.{u} (F.obj ⟨i, le_rfl⟩)) ℤ,
+      L.Acyclic →
+        (CochainComplex.mapBifunctor L E
+          (MonoidalCategory.curriedTensor (ModuleCat.{u} (F.obj ⟨i, le_rfl⟩)))).Acyclic)
+    (hK : ∀ L : CochainComplex (ModuleCat.{u} (F.obj ⟨i, le_rfl⟩)) ℤ,
+      L.Acyclic →
+        (CochainComplex.mapBifunctor L K
+          (MonoidalCategory.curriedTensor (ModuleCat.{u} (F.obj ⟨i, le_rfl⟩)))).Acyclic)
+    (σ : ∀ j : Set.Ici (⟨i, le_rfl⟩ : Set.Ici i),
+      Spec (F.obj j.val) ≅ pullback s (Spec.map (R.map (homOfLE j.val.property))))
+    (τ : Spec C.pt ≅ pullback s (Spec.map (c.ι.app i)))
+    (htrans :
+      (∀ (j k : Set.Ici (⟨i, le_rfl⟩ : Set.Ici i)) (hjk : j ≤ k),
+        (σ k).hom ≫ baseChangeMap s
+          (T := Over.mk (Spec.map (R.map (homOfLE j.val.property))))
+          (T' := Over.mk (Spec.map (R.map (homOfLE k.val.property))))
+          (Over.homMk (Spec.map (R.map (homOfLE hjk)))
+            (by dsimp; rw [← Spec.map_comp, ← R.map_comp]; rfl)) =
+          Spec.map (F.map (homOfLE hjk)) ≫ (σ j).hom) ∧
+      (∀ j : Set.Ici (⟨i, le_rfl⟩ : Set.Ici i),
+        τ.hom ≫ baseChangeMap s
+          (T := Over.mk (Spec.map (R.map (homOfLE j.val.property))))
+          (T' := Over.mk (Spec.map (c.ι.app i)))
+          (Over.homMk (Spec.map (c.ι.app j.val))
+            (by dsimp; rw [← Spec.map_comp, c.w (homOfLE j.val.property)])) =
+          Spec.map (C.ι.app j.val) ≫ (σ j).hom))
+    (d : ∀ j : Set.Ici (⟨i, le_rfl⟩ : Set.Ici i),
+          schemeDerivedCategory (Spec (F.obj j.val)) ≌
+            schemeDerivedCategory (pullback s (Spec.map (R.map (homOfLE j.val.property)))))
+      (dlim : schemeDerivedCategory (Spec (C.pt)) ≌
+        schemeDerivedCategory (pullback s (Spec.map (c.ι.app i))))
+    (hd : ∀ j : Set.Ici (⟨i, le_rfl⟩ : Set.Ici i),
+      DerivedCategory.Q ⋙ (d j).functor ≅
+      (@Functor.mapHomologicalComplex ℤ
+        (SheafOfModules.{u} (moduleRings (Spec (F.obj j.val)).toRingedSpace))
+        (SheafOfModules.{u}
+          (moduleRings (pullback s (Spec.map (R.map (homOfLE j.val.property)))).toRingedSpace))
+        _ _ _ _
+        (SheafOfModules.pushforward (σ j).hom.toRingCatSheafHom)
+        ⟨fun _ _ ↦ rfl⟩ (ComplexShape.up ℤ)) ⋙ DerivedCategory.Q)
+    (hdlim : DerivedCategory.Q ⋙ dlim.functor ≅
+      (@Functor.mapHomologicalComplex ℤ
+        (SheafOfModules.{u} (moduleRings (Spec C.pt).toRingedSpace))
+        (SheafOfModules.{u} (moduleRings (pullback s (Spec.map (c.ι.app i))).toRingedSpace)) _ _ _ _
+        (SheafOfModules.pushforward τ.hom.toRingCatSheafHom)
+        ⟨fun _ _ ↦ rfl⟩ (ComplexShape.up ℤ)) ⋙ DerivedCategory.Q)
+    (aE : (d ⟨⟨i, le_rfl⟩, le_rfl⟩).functor.obj
+      (DerivedCategory.Q.obj
+      ((@Functor.mapHomologicalComplex ℤ (ModuleCat.{u} (F.obj ⟨i, le_rfl⟩))
+        (SheafOfModules.{u} (moduleRings (Spec (F.obj ⟨i, le_rfl⟩)).toRingedSpace))
+        _ _ _ _ (@id (ModuleCat.{u} (F.obj ⟨i, le_rfl⟩) ⥤
+          SheafOfModules.{u} (moduleRings (Spec (F.obj ⟨i, le_rfl⟩)).toRingedSpace))
+          (tilde.functor (F.obj ⟨i, le_rfl⟩)))
+        ⟨fun _ _ ↦ tilde.map_zero⟩ (.up ℤ)).obj E)) ≅
+      (derivedPullback (pullback.fst s (Spec.map (R.map (homOfLE (le_refl i)))))).obj P)
+    (aK : (d ⟨⟨i, le_rfl⟩, le_rfl⟩).functor.obj
+      (DerivedCategory.Q.obj
+      ((@Functor.mapHomologicalComplex ℤ (ModuleCat.{u} (F.obj ⟨i, le_rfl⟩))
+        (SheafOfModules.{u} (moduleRings (Spec (F.obj ⟨i, le_rfl⟩)).toRingedSpace))
+        _ _ _ _ (@id (ModuleCat.{u} (F.obj ⟨i, le_rfl⟩) ⥤
+          SheafOfModules.{u} (moduleRings (Spec (F.obj ⟨i, le_rfl⟩)).toRingedSpace))
+          (tilde.functor (F.obj ⟨i, le_rfl⟩)))
+        ⟨fun _ _ ↦ tilde.map_zero⟩ (.up ℤ)).obj K)) ≅
+      (derivedPullback (pullback.fst s (Spec.map (R.map (homOfLE (le_refl i)))))).obj Q)
+
+/-! The data of `exists_affineModelCoherentObjectComparisons`, as separate declarations so that
+the kernel checks the two coherence properties in separate declarations. -/
+
+/-- The chosen transport family of affine coordinate comparisons. -/
+private noncomputable abbrev coherentFamily : AffineCoordinateComparisonFamily.{u, w} :=
+  Classical.choose exists_affineCoordinateComparisonTransportFamily.{u, w}
+
+/-- The comparisons along finite-stage arrows. -/
+private noncomputable abbrev coherentStageArrows :
+    AffineModelStageArrowComparisons R i Y s F E K d := fun j k hjk ↦
+  coherentFamily.{u, w} (affineModel_coordinate (F.obj j.val) _ (σ j) (d j) (hd j))
+    (affineModel_coordinate (F.obj k.val) _ (σ k) (d k) (hd k)) (F.map (homOfLE hjk)).hom
+    (baseChangeMap s (affineModelStageArrow R j k hjk)) (htrans.1 j k hjk)
+    (((ModuleCat.extendScalars (F.map (homOfLE j.property)).hom).mapHomologicalComplex
+      (.up ℤ)).obj E)
+    (((ModuleCat.extendScalars (F.map (homOfLE j.property)).hom).mapHomologicalComplex
+      (.up ℤ)).obj K)
+    (CochainComplex.acyclic_mapBifunctor_extendScalars_of_kFlat
+      (F.map (homOfLE j.property)).hom E hE)
+    (CochainComplex.acyclic_mapBifunctor_extendScalars_of_kFlat
+      (F.map (homOfLE j.property)).hom K hK)
+
+/-- The comparisons along the arrows to the cocone point. -/
+private noncomputable abbrev coherentLimitArrows :
+    AffineModelLimitArrowComparisons R c i Y s F C E K d dlim := fun j ↦
+  coherentFamily.{u, w} (affineModel_coordinate (F.obj j.val) _ (σ j) (d j) (hd j))
+    (affineModel_coordinate C.pt _ τ dlim hdlim) (C.ι.app j.val).hom
+    (baseChangeMap s (affineModelLimitArrow R c j)) (htrans.2 j)
+    (((ModuleCat.extendScalars (F.map (homOfLE j.property)).hom).mapHomologicalComplex
+      (.up ℤ)).obj E)
+    (((ModuleCat.extendScalars (F.map (homOfLE j.property)).hom).mapHomologicalComplex
+      (.up ℤ)).obj K)
+    (CochainComplex.acyclic_mapBifunctor_extendScalars_of_kFlat
+      (F.map (homOfLE j.property)).hom E hE)
+    (CochainComplex.acyclic_mapBifunctor_extendScalars_of_kFlat
+      (F.map (homOfLE j.property)).hom K hK)
+
+/-- The comparison from the base stage to a finite stage. -/
+private noncomputable abbrev coherentBaseArrow (j : Set.Ici (⟨i, le_rfl⟩ : Set.Ici i)) :=
+  coherentFamily.{u, w}
+    (affineModel_coordinate (F.obj (⟨⟨i, le_rfl⟩, le_rfl⟩ : Set.Ici (⟨i, le_rfl⟩ : Set.Ici i)).val)
+      _ (σ ⟨⟨i, le_rfl⟩, le_rfl⟩) (d ⟨⟨i, le_rfl⟩, le_rfl⟩) (hd ⟨⟨i, le_rfl⟩, le_rfl⟩))
+    (affineModel_coordinate (F.obj j.val) _ (σ j) (d j) (hd j)) (F.map (homOfLE j.property)).hom
+    (baseChangeMap s (affineModelStageArrow R ⟨⟨i, le_rfl⟩, le_rfl⟩ j j.property))
+    (htrans.1 ⟨⟨i, le_rfl⟩, le_rfl⟩ j j.property) E K hE hK
+
+/-- The comparison from the base stage to the cocone point. -/
+private noncomputable abbrev coherentBaseLimitArrow :=
+  coherentFamily.{u, w}
+    (affineModel_coordinate (F.obj (⟨⟨i, le_rfl⟩, le_rfl⟩ : Set.Ici (⟨i, le_rfl⟩ : Set.Ici i)).val)
+      _ (σ ⟨⟨i, le_rfl⟩, le_rfl⟩) (d ⟨⟨i, le_rfl⟩, le_rfl⟩) (hd ⟨⟨i, le_rfl⟩, le_rfl⟩))
+    (affineModel_coordinate C.pt _ τ dlim hdlim)
+    (C.ι.app (⟨⟨i, le_rfl⟩, le_rfl⟩ : Set.Ici (⟨i, le_rfl⟩ : Set.Ici i)).val).hom
+    (baseChangeMap s (affineModelLimitArrow R c ⟨⟨i, le_rfl⟩, le_rfl⟩))
+    (htrans.2 ⟨⟨i, le_rfl⟩, le_rfl⟩) E K hE hK
+
+/-- The finite-stage object comparisons for the first model. -/
+private noncomputable abbrev coherentStageObjectsE : AffineModelStageObjects R i Y s P F E d :=
+  fun j ↦ (coherentBaseArrow hE hK σ τ htrans d hd j).app true ≪≫
+    (derivedPullback (baseChangeMap s (affineModelStageArrow R ⟨⟨i, le_rfl⟩, le_rfl⟩ j
+      j.property))).mapIso aE ≪≫
+    ((perfectHomComparison s (affineModelStageArrow R ⟨⟨i, le_rfl⟩, le_rfl⟩ j
+      j.property)).app P).symm
+
+/-- The finite-stage object comparisons for the second model. -/
+private noncomputable abbrev coherentStageObjectsK : AffineModelStageObjects R i Y s Q F K d :=
+  fun j ↦ (coherentBaseArrow hE hK σ τ htrans d hd j).app false ≪≫
+    (derivedPullback (baseChangeMap s (affineModelStageArrow R ⟨⟨i, le_rfl⟩, le_rfl⟩ j
+      j.property))).mapIso aK ≪≫
+    ((perfectHomComparison s (affineModelStageArrow R ⟨⟨i, le_rfl⟩, le_rfl⟩ j
+      j.property)).app Q).symm
+
+/-- The cocone-point object comparison for the first model. -/
+private noncomputable abbrev coherentLimitObjectE : AffineModelLimitObject R c i Y s P F C E dlim :=
+  (coherentBaseLimitArrow hE hK σ τ htrans d dlim hd hdlim).app true ≪≫
+    (derivedPullback (baseChangeMap s (affineModelLimitArrow R c ⟨⟨i, le_rfl⟩, le_rfl⟩))).mapIso
+      aE ≪≫ ((perfectHomComparison s (affineModelLimitArrow R c ⟨⟨i, le_rfl⟩, le_rfl⟩)).app P).symm
+
+/-- The cocone-point object comparison for the second model. -/
+private noncomputable abbrev coherentLimitObjectK : AffineModelLimitObject R c i Y s Q F C K dlim :=
+  (coherentBaseLimitArrow hE hK σ τ htrans d dlim hd hdlim).app false ≪≫
+    (derivedPullback (baseChangeMap s (affineModelLimitArrow R c ⟨⟨i, le_rfl⟩, le_rfl⟩))).mapIso
+      aK ≪≫ ((perfectHomComparison s (affineModelLimitArrow R c ⟨⟨i, le_rfl⟩, le_rfl⟩)).app Q).symm
+
+/-- The finite-stage object triangle of the chosen comparisons for the model `E`. -/
+private theorem coherentStageObjectsE_coherence (j k : Set.Ici (⟨i, le_rfl⟩ : Set.Ici i))
+    (hjk : j ≤ k) :
+    (affineModelLocalizedTilde (F.obj k.val) _ (d k)).mapIso
+        (affineModelScalarAssocIso (F.map (homOfLE j.property)).hom
+          (F.map (homOfLE hjk)).hom (F.map (homOfLE k.property)).hom
+          (congrArg CommRingCat.Hom.hom (F.map_comp (homOfLE j.property) (homOfLE hjk))) E) ≪≫
+      (coherentStageArrows hE hK σ τ htrans d hd j k hjk).app true ≪≫
+        (derivedPullback (baseChangeMap s (affineModelStageArrow R j k hjk))).mapIso
+          (coherentStageObjectsE hE hK σ τ htrans d hd aE j) ≪≫
+        ((perfectHomComparison s (affineModelStageArrow R j k hjk)).app P).symm =
+      coherentStageObjectsE hE hK σ τ htrans d hd aE k := by
+  have hδ := Classical.choose_spec exists_affineCoordinateComparisonTransportFamily.{u, w}
+  let b : Set.Ici (⟨i, le_rfl⟩ : Set.Ici i) := ⟨⟨i, le_rfl⟩, le_rfl⟩
+  let a (j : Set.Ici (⟨i, le_rfl⟩ : Set.Ici i)) : AffineComparisonCoordinate.{u, w} :=
+    affineModel_coordinate (F.obj j.val) _ (σ j) (d j) (hd j)
+  have ht : affineModelStageArrow R j k hjk ≫
+      affineModelStageArrow R b j j.property =
+      affineModelStageArrow R b k k.property := by
+    ext
+    change Spec.map (R.map (homOfLE hjk)) ≫
+      Spec.map (R.map (homOfLE j.val.property)) =
+      Spec.map (R.map (homOfLE k.val.property))
+    rw [← Spec.map_comp, ← R.map_comp]
+    rfl
+  let hr := (baseChangeMap_comp s (affineModelStageArrow R j k hjk)
+    (affineModelStageArrow R b j j.property)).symm.trans
+      (congrArg (baseChangeMap s) ht)
+  have hc := congrArg CommRingCat.Hom.hom
+    (F.map_comp (homOfLE j.property) (homOfLE hjk))
+  have hh := hδ (a b) (a j) (a k) (F.map (homOfLE j.property)).hom
+    (F.map (homOfLE hjk)).hom (F.map (homOfLE k.property)).hom hc
+    (baseChangeMap s (affineModelStageArrow R b j j.property))
+    (baseChangeMap s (affineModelStageArrow R j k hjk))
+    (baseChangeMap s (affineModelStageArrow R b k k.property)) hr
+    (htrans.1 b j j.property) (htrans.1 j k hjk) (htrans.1 b k k.property)
+    E K hE hK
+  have tr := hh.1 _ aE _ _
+    ((perfectHomComparison s (affineModelStageArrow R b j j.property)).app P)
+    ((perfectHomComparison s (affineModelStageArrow R b k k.property)).app P)
+    ((perfectHomComparison s (affineModelStageArrow R j k hjk)).app P)
+    (perfectHomComparison_triangle s _ _ _ ht P)
+  simpa only [affineModelScalarAssocIso, Iso.trans_assoc] using tr
+
+/-- The finite-stage object triangle of the chosen comparisons for the model `K`. -/
+private theorem coherentStageObjectsK_coherence (j k : Set.Ici (⟨i, le_rfl⟩ : Set.Ici i))
+    (hjk : j ≤ k) :
+    (affineModelLocalizedTilde (F.obj k.val) _ (d k)).mapIso
+        (affineModelScalarAssocIso (F.map (homOfLE j.property)).hom
+          (F.map (homOfLE hjk)).hom (F.map (homOfLE k.property)).hom
+          (congrArg CommRingCat.Hom.hom (F.map_comp (homOfLE j.property) (homOfLE hjk))) K) ≪≫
+      (coherentStageArrows hE hK σ τ htrans d hd j k hjk).app false ≪≫
+        (derivedPullback (baseChangeMap s (affineModelStageArrow R j k hjk))).mapIso
+          (coherentStageObjectsK hE hK σ τ htrans d hd aK j) ≪≫
+        ((perfectHomComparison s (affineModelStageArrow R j k hjk)).app Q).symm =
+      coherentStageObjectsK hE hK σ τ htrans d hd aK k := by
+  have hδ := Classical.choose_spec exists_affineCoordinateComparisonTransportFamily.{u, w}
+  let b : Set.Ici (⟨i, le_rfl⟩ : Set.Ici i) := ⟨⟨i, le_rfl⟩, le_rfl⟩
+  let a (j : Set.Ici (⟨i, le_rfl⟩ : Set.Ici i)) : AffineComparisonCoordinate.{u, w} :=
+    affineModel_coordinate (F.obj j.val) _ (σ j) (d j) (hd j)
+  have ht : affineModelStageArrow R j k hjk ≫
+      affineModelStageArrow R b j j.property =
+      affineModelStageArrow R b k k.property := by
+    ext
+    change Spec.map (R.map (homOfLE hjk)) ≫
+      Spec.map (R.map (homOfLE j.val.property)) =
+      Spec.map (R.map (homOfLE k.val.property))
+    rw [← Spec.map_comp, ← R.map_comp]
+    rfl
+  let hr := (baseChangeMap_comp s (affineModelStageArrow R j k hjk)
+    (affineModelStageArrow R b j j.property)).symm.trans
+      (congrArg (baseChangeMap s) ht)
+  have hc := congrArg CommRingCat.Hom.hom
+    (F.map_comp (homOfLE j.property) (homOfLE hjk))
+  have hh := hδ (a b) (a j) (a k) (F.map (homOfLE j.property)).hom
+    (F.map (homOfLE hjk)).hom (F.map (homOfLE k.property)).hom hc
+    (baseChangeMap s (affineModelStageArrow R b j j.property))
+    (baseChangeMap s (affineModelStageArrow R j k hjk))
+    (baseChangeMap s (affineModelStageArrow R b k k.property)) hr
+    (htrans.1 b j j.property) (htrans.1 j k hjk) (htrans.1 b k k.property)
+    E K hE hK
+  have tr := hh.2 _ aK _ _
+    ((perfectHomComparison s (affineModelStageArrow R b j j.property)).app Q)
+    ((perfectHomComparison s (affineModelStageArrow R b k k.property)).app Q)
+    ((perfectHomComparison s (affineModelStageArrow R j k hjk)).app Q)
+    (perfectHomComparison_triangle s _ _ _ ht Q)
+  simpa only [affineModelScalarAssocIso, Iso.trans_assoc] using tr
+
+/-- The finite-stage object triangles of the chosen comparisons. -/
+private theorem coherentStageObjects_coherence :
+    affineModelStageObjectCoherence R i Y s P Q F E K d
+      (coherentStageObjectsE hE hK σ τ htrans d hd aE)
+      (coherentStageObjectsK hE hK σ τ htrans d hd aK)
+      (coherentStageArrows hE hK σ τ htrans d hd) := fun j k hjk ↦
+  ⟨coherentStageObjectsE_coherence hE hK σ τ htrans d hd aE j k hjk,
+    coherentStageObjectsK_coherence hE hK σ τ htrans d hd aK j k hjk⟩
+
+/-- The cocone-point object triangle of the chosen comparisons for the model `E`. -/
+private theorem coherentLimitObjectE_coherence (j : Set.Ici (⟨i, le_rfl⟩ : Set.Ici i)) :
+    (affineModelLocalizedTilde C.pt _ dlim).mapIso
+        (affineModelScalarAssocIso (F.map (homOfLE j.property)).hom
+          (C.ι.app j.val).hom (C.ι.app ⟨i, le_rfl⟩).hom
+          (congrArg CommRingCat.Hom.hom (C.w (homOfLE j.property)).symm) E) ≪≫
+      (coherentLimitArrows hE hK σ τ htrans d dlim hd hdlim j).app true ≪≫
+        (derivedPullback (baseChangeMap s (affineModelLimitArrow R c j))).mapIso
+          (coherentStageObjectsE hE hK σ τ htrans d hd aE j) ≪≫
+        ((perfectHomComparison s (affineModelLimitArrow R c j)).app P).symm =
+      coherentLimitObjectE hE hK σ τ htrans d dlim hd hdlim aE := by
+  have hδ := Classical.choose_spec exists_affineCoordinateComparisonTransportFamily.{u, w}
+  let b : Set.Ici (⟨i, le_rfl⟩ : Set.Ici i) := ⟨⟨i, le_rfl⟩, le_rfl⟩
+  let a (j : Set.Ici (⟨i, le_rfl⟩ : Set.Ici i)) : AffineComparisonCoordinate.{u, w} :=
+    affineModel_coordinate (F.obj j.val) _ (σ j) (d j) (hd j)
+  let z : AffineComparisonCoordinate.{u, w} := affineModel_coordinate C.pt _ τ dlim hdlim
+  have ht : affineModelLimitArrow R c j ≫
+      affineModelStageArrow R b j j.property = affineModelLimitArrow R c b := by
+    ext
+    change Spec.map (c.ι.app j.val) ≫ Spec.map (R.map (homOfLE j.val.property)) =
+      Spec.map (c.ι.app i)
+    rw [← Spec.map_comp, c.w (homOfLE j.val.property)]
+  let hr := (baseChangeMap_comp s (affineModelLimitArrow R c j)
+    (affineModelStageArrow R b j j.property)).symm.trans
+      (congrArg (baseChangeMap s) ht)
+  have hc := congrArg CommRingCat.Hom.hom (C.w (homOfLE j.property)).symm
+  have hh := hδ (a b) (a j) z (F.map (homOfLE j.property)).hom
+    (C.ι.app j.val).hom (C.ι.app b.val).hom hc
+    (baseChangeMap s (affineModelStageArrow R b j j.property))
+    (baseChangeMap s (affineModelLimitArrow R c j))
+    (baseChangeMap s (affineModelLimitArrow R c b)) hr
+    (htrans.1 b j j.property) (htrans.2 j) (htrans.2 b) E K hE hK
+  have tr := hh.1 _ aE _ _
+    ((perfectHomComparison s (affineModelStageArrow R b j j.property)).app P)
+    ((perfectHomComparison s (affineModelLimitArrow R c b)).app P)
+    ((perfectHomComparison s (affineModelLimitArrow R c j)).app P)
+    (perfectHomComparison_triangle s _ _ _ ht P)
+  simpa only [affineModelScalarAssocIso, Iso.trans_assoc] using tr
+
+/-- The cocone-point object triangle of the chosen comparisons for the model `K`. -/
+private theorem coherentLimitObjectK_coherence (j : Set.Ici (⟨i, le_rfl⟩ : Set.Ici i)) :
+    (affineModelLocalizedTilde C.pt _ dlim).mapIso
+        (affineModelScalarAssocIso (F.map (homOfLE j.property)).hom
+          (C.ι.app j.val).hom (C.ι.app ⟨i, le_rfl⟩).hom
+          (congrArg CommRingCat.Hom.hom (C.w (homOfLE j.property)).symm) K) ≪≫
+      (coherentLimitArrows hE hK σ τ htrans d dlim hd hdlim j).app false ≪≫
+        (derivedPullback (baseChangeMap s (affineModelLimitArrow R c j))).mapIso
+          (coherentStageObjectsK hE hK σ τ htrans d hd aK j) ≪≫
+        ((perfectHomComparison s (affineModelLimitArrow R c j)).app Q).symm =
+      coherentLimitObjectK hE hK σ τ htrans d dlim hd hdlim aK := by
+  have hδ := Classical.choose_spec exists_affineCoordinateComparisonTransportFamily.{u, w}
+  let b : Set.Ici (⟨i, le_rfl⟩ : Set.Ici i) := ⟨⟨i, le_rfl⟩, le_rfl⟩
+  let a (j : Set.Ici (⟨i, le_rfl⟩ : Set.Ici i)) : AffineComparisonCoordinate.{u, w} :=
+    affineModel_coordinate (F.obj j.val) _ (σ j) (d j) (hd j)
+  let z : AffineComparisonCoordinate.{u, w} := affineModel_coordinate C.pt _ τ dlim hdlim
+  have ht : affineModelLimitArrow R c j ≫
+      affineModelStageArrow R b j j.property = affineModelLimitArrow R c b := by
+    ext
+    change Spec.map (c.ι.app j.val) ≫ Spec.map (R.map (homOfLE j.val.property)) =
+      Spec.map (c.ι.app i)
+    rw [← Spec.map_comp, c.w (homOfLE j.val.property)]
+  let hr := (baseChangeMap_comp s (affineModelLimitArrow R c j)
+    (affineModelStageArrow R b j j.property)).symm.trans
+      (congrArg (baseChangeMap s) ht)
+  have hc := congrArg CommRingCat.Hom.hom (C.w (homOfLE j.property)).symm
+  have hh := hδ (a b) (a j) z (F.map (homOfLE j.property)).hom
+    (C.ι.app j.val).hom (C.ι.app b.val).hom hc
+    (baseChangeMap s (affineModelStageArrow R b j j.property))
+    (baseChangeMap s (affineModelLimitArrow R c j))
+    (baseChangeMap s (affineModelLimitArrow R c b)) hr
+    (htrans.1 b j j.property) (htrans.2 j) (htrans.2 b) E K hE hK
+  have tr := hh.2 _ aK _ _
+    ((perfectHomComparison s (affineModelStageArrow R b j j.property)).app Q)
+    ((perfectHomComparison s (affineModelLimitArrow R c b)).app Q)
+    ((perfectHomComparison s (affineModelLimitArrow R c j)).app Q)
+    (perfectHomComparison_triangle s _ _ _ ht Q)
+  simpa only [affineModelScalarAssocIso, Iso.trans_assoc] using tr
+
+/-- The cocone-point object triangles of the chosen comparisons. -/
+private theorem coherentLimitObjects_coherence :
+    affineModelLimitObjectCoherence R c i Y s P Q F C E K d dlim
+      (coherentStageObjectsE hE hK σ τ htrans d hd aE)
+      (coherentStageObjectsK hE hK σ τ htrans d hd aK)
+      (coherentLimitObjectE hE hK σ τ htrans d dlim hd hdlim aE)
+      (coherentLimitObjectK hE hK σ τ htrans d dlim hd hdlim aK)
+      (coherentLimitArrows hE hK σ τ htrans d dlim hd hdlim) := fun j ↦
+  ⟨coherentLimitObjectE_coherence hE hK σ τ htrans d dlim hd hdlim aE j,
+    coherentLimitObjectK_coherence hE hK σ τ htrans d dlim hd hdlim aK j⟩
+
+end CoherentObjects
+
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- Construct coherent object comparisons for the supplied stages and cocone point
@@ -466,127 +813,12 @@ theorem exists_affineModelCoherentObjectComparisons
         ⟨fun _ _ ↦ tilde.map_zero⟩ (.up ℤ)).obj K)) ≅
       (derivedPullback (pullback.fst s (Spec.map (R.map (homOfLE (le_refl i)))))).obj Q) :
     Nonempty (AffineModelCoherentObjects R c i Y s P Q F C E K d dlim) := by
-  classical
-  obtain ⟨δ, hδ⟩ := exists_affineCoordinateComparisonTransportFamily.{u, w}
-  let b : Set.Ici (⟨i, le_rfl⟩ : Set.Ici i) := ⟨⟨i, le_rfl⟩, le_rfl⟩
-  let a (j : Set.Ici (⟨i, le_rfl⟩ : Set.Ici i)) :
-      AffineComparisonCoordinate.{u, w} :=
-    affineModel_coordinate (F.obj j.val) _ (σ j) (d j) (hd j)
-  let z : AffineComparisonCoordinate.{u, w} :=
-    affineModel_coordinate C.pt _ τ dlim hdlim
-  let Ej (j : Set.Ici (⟨i, le_rfl⟩ : Set.Ici i)) :=
-    ((ModuleCat.extendScalars (F.map (homOfLE j.property)).hom).mapHomologicalComplex
-      (.up ℤ)).obj E
-  let Kj (j : Set.Ici (⟨i, le_rfl⟩ : Set.Ici i)) :=
-    ((ModuleCat.extendScalars (F.map (homOfLE j.property)).hom).mapHomologicalComplex
-      (.up ℤ)).obj K
-  have hEj (j : Set.Ici (⟨i, le_rfl⟩ : Set.Ici i)) :
-      AffineComparisonKFlat (F.obj j.val) (Ej j) :=
-    CochainComplex.acyclic_mapBifunctor_extendScalars_of_kFlat
-      (F.map (homOfLE j.property)).hom E hE
-  have hKj (j : Set.Ici (⟨i, le_rfl⟩ : Set.Ici i)) :
-      AffineComparisonKFlat (F.obj j.val) (Kj j) :=
-    CochainComplex.acyclic_mapBifunctor_extendScalars_of_kFlat
-      (F.map (homOfLE j.property)).hom K hK
-  let θ : AffineModelStageArrowComparisons R i Y s F E K d := fun j k hjk ↦
-    δ (a j) (a k) (F.map (homOfLE hjk)).hom
-      (baseChangeMap s (affineModelStageArrow R j k hjk))
-      (htrans.1 j k hjk) (Ej j) (Kj j) (hEj j) (hKj j)
-  let θlim : AffineModelLimitArrowComparisons R c i Y s F C E K d dlim := fun j ↦
-    δ (a j) z (C.ι.app j.val).hom
-      (baseChangeMap s (affineModelLimitArrow R c j))
-      (htrans.2 j) (Ej j) (Kj j) (hEj j) (hKj j)
-  let γ (j : Set.Ici (⟨i, le_rfl⟩ : Set.Ici i)) :=
-    δ (a b) (a j) (F.map (homOfLE j.property)).hom
-      (baseChangeMap s (affineModelStageArrow R b j j.property))
-      (htrans.1 b j j.property) E K hE hK
-  let γlim := δ (a b) z (C.ι.app b.val).hom
-    (baseChangeMap s (affineModelLimitArrow R c b)) (htrans.2 b) E K hE hK
-  let αE : AffineModelStageObjects R i Y s P F E d := fun j ↦
-    (γ j).app true ≪≫
-      (derivedPullback (baseChangeMap s (affineModelStageArrow R b j j.property))).mapIso
-        aE ≪≫ ((perfectHomComparison s (affineModelStageArrow R b j j.property)).app P).symm
-  let αK : AffineModelStageObjects R i Y s Q F K d := fun j ↦
-    (γ j).app false ≪≫
-      (derivedPullback (baseChangeMap s (affineModelStageArrow R b j j.property))).mapIso
-        aK ≪≫ ((perfectHomComparison s (affineModelStageArrow R b j j.property)).app Q).symm
-  let βE : AffineModelLimitObject R c i Y s P F C E dlim :=
-    γlim.app true ≪≫
-      (derivedPullback (baseChangeMap s (affineModelLimitArrow R c b))).mapIso aE ≪≫
-        ((perfectHomComparison s (affineModelLimitArrow R c b)).app P).symm
-  let βK : AffineModelLimitObject R c i Y s Q F C K dlim :=
-    γlim.app false ≪≫
-      (derivedPullback (baseChangeMap s (affineModelLimitArrow R c b))).mapIso aK ≪≫
-        ((perfectHomComparison s (affineModelLimitArrow R c b)).app Q).symm
-  have hstage : affineModelStageObjectCoherence R i Y s P Q F E K d αE αK θ := by
-    intro j k hjk
-    have ht : affineModelStageArrow R j k hjk ≫
-        affineModelStageArrow R b j j.property =
-        affineModelStageArrow R b k k.property := by
-      ext
-      change Spec.map (R.map (homOfLE hjk)) ≫
-        Spec.map (R.map (homOfLE j.val.property)) =
-        Spec.map (R.map (homOfLE k.val.property))
-      rw [← Spec.map_comp, ← R.map_comp]
-      rfl
-    let hr := (baseChangeMap_comp s (affineModelStageArrow R j k hjk)
-      (affineModelStageArrow R b j j.property)).symm.trans
-        (congrArg (baseChangeMap s) ht)
-    have hc := congrArg CommRingCat.Hom.hom
-      (F.map_comp (homOfLE j.property) (homOfLE hjk))
-    have hh := hδ (a b) (a j) (a k) (F.map (homOfLE j.property)).hom
-      (F.map (homOfLE hjk)).hom (F.map (homOfLE k.property)).hom hc
-      (baseChangeMap s (affineModelStageArrow R b j j.property))
-      (baseChangeMap s (affineModelStageArrow R j k hjk))
-      (baseChangeMap s (affineModelStageArrow R b k k.property)) hr
-      (htrans.1 b j j.property) (htrans.1 j k hjk) (htrans.1 b k k.property)
-      E K hE hK
-    constructor
-    · have tr := hh.1 _ aE _ _
-        ((perfectHomComparison s (affineModelStageArrow R b j j.property)).app P)
-        ((perfectHomComparison s (affineModelStageArrow R b k k.property)).app P)
-        ((perfectHomComparison s (affineModelStageArrow R j k hjk)).app P)
-        (perfectHomComparison_triangle s _ _ _ ht P)
-      simpa only [affineModelScalarAssocIso, Iso.trans_assoc] using tr
-    · have tr := hh.2 _ aK _ _
-        ((perfectHomComparison s (affineModelStageArrow R b j j.property)).app Q)
-        ((perfectHomComparison s (affineModelStageArrow R b k k.property)).app Q)
-        ((perfectHomComparison s (affineModelStageArrow R j k hjk)).app Q)
-        (perfectHomComparison_triangle s _ _ _ ht Q)
-      simpa only [affineModelScalarAssocIso, Iso.trans_assoc] using tr
-  have hlim : affineModelLimitObjectCoherence R c i Y s P Q F C E K d dlim
-      αE αK βE βK θlim := by
-    intro j
-    have ht : affineModelLimitArrow R c j ≫
-        affineModelStageArrow R b j j.property = affineModelLimitArrow R c b := by
-      ext
-      change Spec.map (c.ι.app j.val) ≫ Spec.map (R.map (homOfLE j.val.property)) =
-        Spec.map (c.ι.app i)
-      rw [← Spec.map_comp, c.w (homOfLE j.val.property)]
-    let hr := (baseChangeMap_comp s (affineModelLimitArrow R c j)
-      (affineModelStageArrow R b j j.property)).symm.trans
-        (congrArg (baseChangeMap s) ht)
-    have hc := congrArg CommRingCat.Hom.hom (C.w (homOfLE j.property)).symm
-    have hh := hδ (a b) (a j) z (F.map (homOfLE j.property)).hom
-      (C.ι.app j.val).hom (C.ι.app b.val).hom hc
-      (baseChangeMap s (affineModelStageArrow R b j j.property))
-      (baseChangeMap s (affineModelLimitArrow R c j))
-      (baseChangeMap s (affineModelLimitArrow R c b)) hr
-      (htrans.1 b j j.property) (htrans.2 j) (htrans.2 b) E K hE hK
-    constructor
-    · have tr := hh.1 _ aE _ _
-        ((perfectHomComparison s (affineModelStageArrow R b j j.property)).app P)
-        ((perfectHomComparison s (affineModelLimitArrow R c b)).app P)
-        ((perfectHomComparison s (affineModelLimitArrow R c j)).app P)
-        (perfectHomComparison_triangle s _ _ _ ht P)
-      simpa only [affineModelScalarAssocIso, Iso.trans_assoc] using tr
-    · have tr := hh.2 _ aK _ _
-        ((perfectHomComparison s (affineModelStageArrow R b j j.property)).app Q)
-        ((perfectHomComparison s (affineModelLimitArrow R c b)).app Q)
-        ((perfectHomComparison s (affineModelLimitArrow R c j)).app Q)
-        (perfectHomComparison_triangle s _ _ _ ht Q)
-      simpa only [affineModelScalarAssocIso, Iso.trans_assoc] using tr
-  exact ⟨⟨αE, αK, βE, βK, θ, θlim, hstage, hlim⟩⟩
-
+  exact ⟨⟨coherentStageObjectsE hE hK σ τ htrans d hd aE,
+    coherentStageObjectsK hE hK σ τ htrans d hd aK,
+    coherentLimitObjectE hE hK σ τ htrans d dlim hd hdlim aE,
+    coherentLimitObjectK hE hK σ τ htrans d dlim hd hdlim aK,
+    coherentStageArrows hE hK σ τ htrans d hd, coherentLimitArrows hE hK σ τ htrans d dlim hd hdlim,
+    coherentStageObjects_coherence hE hK σ τ htrans d hd aE aK,
+    coherentLimitObjects_coherence hE hK σ τ htrans d dlim hd hdlim aE aK⟩⟩
 
 end AlgebraicGeometry

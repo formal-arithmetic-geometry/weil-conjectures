@@ -156,17 +156,17 @@ lemma isIso_nsmul_id_padicSubfield (ℓ : ℕ) [Fact ℓ.Prime] (E : FiniteInter
 lemma isUnit_natCast_integers (ℓ : ℕ) [Fact ℓ.Prime] (E : FiniteIntermediateField ℓ) {n : ℕ}
     (hn : ℓ.Coprime n) : IsUnit (n : integers ℓ E.1) := by
   have h1 : ‖algebraMap E.1 (PadicAlgCl ℓ) (n : E.1)‖₊ = 1 := by
-    rw [map_natCast, ← NNReal.coe_inj, coe_nnnorm, NNReal.coe_one,
+    rw [map_natCast, ← NNReal.coe_inj, coe_nnNorm, NNReal.coe_one,
       show ((n : PadicAlgCl ℓ)) = ((n : ℚ_[ℓ]) : PadicAlgCl ℓ) by simp, PadicAlgCl.norm_extends,
       Padic.norm_natCast_eq_one_iff]
     exact hn
   have hne : (n : E.1) ≠ 0 := by
     intro h
-    rw [h, map_zero, nnnorm_zero] at h1
+    rw [h, map_zero, nnNorm_zero] at h1
     exact zero_ne_one h1
   refine ⟨⟨n, ⟨(n : E.1)⁻¹, ?_⟩, ?_, ?_⟩, rfl⟩
   · change ‖algebraMap E.1 (PadicAlgCl ℓ) (n : E.1)⁻¹‖₊ ≤ 1
-    rw [map_inv₀, nnnorm_inv, h1, inv_one]
+    rw [map_inv₀, nnNorm_inv, h1, inv_one]
   · exact Subtype.ext (mul_inv_cancel₀ hne)
   · exact Subtype.ext (inv_mul_cancel₀ hne)
 

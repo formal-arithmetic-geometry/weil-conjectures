@@ -37,7 +37,7 @@ open IntegralOnSlice
 
 attribute [local implicit_reducible] IntegralOnSlice.Site IntegralOnSlice.siteCategory
   IntegralOnSlice.ring IntegralOnSlice.topology
-  IntegralOnSlice.restrict PurCompactSupport.completed CategoryTheory.sheafCompose
+  IntegralOnSlice.restrict PurCompactSupport.completed
   completedIntegralCommRingSheafUnrestricted Functor.sheafPushforwardContinuous
   IntegralOnSlice.tower IntegralOnSlice.level Functor.ofOpSequence Functor.ofSequence
 

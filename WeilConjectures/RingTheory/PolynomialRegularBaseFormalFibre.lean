@@ -109,7 +109,8 @@ theorem regularBase_formalFibre_isRegular
     let e := Ideal.Fiber.algEquivAux₁ (S := C) (⊥ : Ideal (Polynomial A))
     have hbot :
         ((⊥ : Ideal (Polynomial A)).map (algebraMap (Polynomial A) C)).map
-          (algebraMap C (Localization M)) = ⊥ := by simp
+          (algebraMap C (Localization M)) = ⊥ := by
+      rw [Ideal.map_bot, Ideal.map_bot]
     let e' := e.toRingEquiv.trans
       ((Ideal.quotientEquivAlgOfEq C hbot).toRingEquiv.trans
         (RingEquiv.quotientBot _))

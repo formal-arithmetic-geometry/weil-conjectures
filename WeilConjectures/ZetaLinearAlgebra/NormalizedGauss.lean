@@ -90,7 +90,7 @@ theorem eq_of_coeff_zero_eq_one_of_isCoprime {K : Type*} [Field K] {A B O E : K[
   obtain ⟨r, -, hr⟩ := isUnit_iff.1 u.isUnit
   have hOA' : O = A * C r := by rw [hr, hu]
   have hr1 : r = 1 := by
-    have := congrArg (fun p ↦ Polynomial.coeff p 0) hOA'
+    have := congrArg (·.coeff 0) hOA'
     simpa [hA, hO, coeff_C] using this.symm
   have hOA'' : O = A := by rw [hOA', hr1, C_1, mul_one]
   refine ⟨hOA'', ?_⟩

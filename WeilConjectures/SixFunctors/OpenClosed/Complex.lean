@@ -5,6 +5,7 @@ Authors: Christian Merten
 -/
 module
 
+public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
 public import WeilConjectures.SixFunctors.OpenClosed.Vanishing
 
 /-!

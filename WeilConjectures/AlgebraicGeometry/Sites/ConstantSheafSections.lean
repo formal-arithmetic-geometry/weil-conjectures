@@ -8,6 +8,7 @@ module
 public import Mathlib.AlgebraicGeometry.Morphisms.UniversallyOpen
 public import Mathlib.Topology.LocallyConstant.Basic
 public import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
+import Mathlib.Algebra.Category.Grp.EpiMono
 public import WeilConjectures.AlgebraicGeometry.Sites.PointFunctions
 public import WeilConjectures.AlgebraicGeometry.Sites.StalkwiseCokernel
 

@@ -76,7 +76,7 @@ private theorem lift_specializes (A C : Type u) [CommRing A] [CommRing C]
   have hker : RingHom.ker ε ≤ m := by
     intro b hb
     have hj : b ∈ Ideal.jacobson (⊥ : Ideal (Algebra.ClosedLift A C)) := by
-      rw [Ideal.mem_jacobson_bot]
+      rw [Ideal.jacobson_bot, Ring.mem_jacobson_iff]
       intro y
       apply Algebra.ClosedLift.isUnit_of_isUnit_toAlgHom I
       have hb0 : Algebra.ClosedLift.toAlgHom A C b = 0 := hb

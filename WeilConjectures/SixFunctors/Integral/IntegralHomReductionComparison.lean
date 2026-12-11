@@ -468,7 +468,7 @@ private theorem homReductionComplexComparison_eq_scalar
   erw [CategoryTheory.Functor.map_id
     (DerivedCategory.Qh (C := SheafOfModules.{u + 1} (integralCoefficientSheaf l E X n))),
     Category.id_comp]
-  all_goals with_unfolding_all rfl
+  with_unfolding_all rfl
 
 /-- Existence of the normalized universal models defining the comparison.
 This does not assert invertibility of the Hom comparison. The tensor, its representative

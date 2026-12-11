@@ -35,7 +35,7 @@ open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
 namespace WeilConjectures
 
 attribute [local implicit_reducible] integralCoefficientSheaf integralCoefficientCommRingSheaf
-  CategoryTheory.sheafCompose CommRingCat.hasForgetToRingCat
+  CommRingCat.hasForgetToRingCat
 
 section Formal
 

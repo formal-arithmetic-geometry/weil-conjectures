@@ -72,7 +72,8 @@ theorem exists_gabber_integral_section_factor
     exists_monic_aeval_eq_zero_gabber_polynomial I hI (A ⧸ I) C Φ hΦ
       (fun x ↦ ⟨x, rfl⟩) b hb
   obtain ⟨α, hαI, hroot⟩ := hroots n hn a ha f hf hform
-  have hα : IsUnit α := Ideal.isUnit_of_sub_one_mem_jacobson_bot α (hI hαI)
+  have hα : IsUnit α :=
+    Ideal.isUnit_of_sub_one_mem_jacobson α (Ideal.jacobson_bot (R := A) ▸ hI hαI)
   let q := Ideal.Quotient.mk I
   let J := I.map (algebraMap A D)
   let π := Ideal.Quotient.mk J
@@ -97,7 +98,8 @@ theorem exists_gabber_integral_section_factor
     rw [← eval_map_apply, hgbar, eval_pow, eval_X, hαbar, one_pow]
   have hgevalI : g.eval α - 1 ∈ I :=
     (Ideal.Quotient.mk_eq_one_iff_sub_mem _).mp hgeval
-  obtain ⟨v, hv⟩ := Ideal.isUnit_of_sub_one_mem_jacobson_bot (g.eval α) (hI hgevalI)
+  obtain ⟨v, hv⟩ := Ideal.isUnit_of_sub_one_mem_jacobson (g.eval α)
+    (Ideal.jacobson_bot (R := A) ▸ hI hgevalI)
   let u : A := ↑v⁻¹
   have hu : u * g.eval α = 1 := by
     rw [← hv]

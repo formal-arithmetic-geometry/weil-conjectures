@@ -160,7 +160,7 @@ lemma extendScalarsUpperStarIterateIso_eq (Φ : X ⟶ X) (m : ℕ) :
           (by rw [frobeniusIterate_zero])).comp
         ((extendScalarsCoefficientChange ℓ E k).squareCompatible_upperStarId X)
     refine Iso.ext (NatTrans.ext (funext fun K₀ ↦ ?_))
-    rw [← cancel_mono ((upperStarIterateZeroIso ℓ 𝔼 Φ).hom.app _)]
+    refine (Iso.cancel_iso_hom_right _ _ ((upperStarIterateZeroIso ℓ 𝔼 Φ).app _)).1 ?_
     simpa [extendScalarsUpperStarIterateIso, extendScalarsUpperStarIterateZeroIso] using hc K₀
   | succ m ih =>
     have hc : NatTrans.SquareCompatible
@@ -176,7 +176,7 @@ lemma extendScalarsUpperStarIterateIso_eq (Φ : X ⟶ X) (m : ℕ) :
           (by rw [frobeniusIterate_succ])).comp
         ((extendScalarsCoefficientChange ℓ E k).pull_comp Φ (frobeniusIterate Φ m))
     refine Iso.ext (NatTrans.ext (funext fun K₀ ↦ ?_))
-    rw [← cancel_mono ((upperStarIterateSuccIso ℓ 𝔼 Φ m).hom.app _)]
+    refine (Iso.cancel_iso_hom_right _ _ ((upperStarIterateSuccIso ℓ 𝔼 Φ m).app _)).1 ?_
     simpa [extendScalarsUpperStarIterateIso, extendScalarsUpperStarIterateSuccIso, ih] using
       hc K₀
 

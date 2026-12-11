@@ -325,7 +325,7 @@ lemma simple_iff [IsNoetherianRing Λ] (F : Sheaf X.smallEtaleTopology (ModuleCa
       have : Mono (0 : G ⟶ F) := this ▸ hι
       exact IsZero.of_mono_zero G F
     · right
-      have := isIso_of_mono_of_nonzero h0
+      have := CategoryTheory.isIso_of_mono_of_ne_zero h0
       exact (ObjectProperty.isIso_hom_iff ι').2 this
   · rintro ⟨hF₀, hsub⟩
     refine ⟨fun {G'} f hf ↦ ⟨fun hiso h0 ↦ ?_, fun h0 ↦ ?_⟩⟩

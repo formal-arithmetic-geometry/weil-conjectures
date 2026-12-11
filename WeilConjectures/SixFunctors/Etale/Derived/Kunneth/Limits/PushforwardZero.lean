@@ -163,14 +163,136 @@ noncomputable def homotopyTransition {α β : LimitStage B W} (φ : Hom α β)
           ((NatTrans.mapHomotopyCategoryPlus
             (Etale.upperStarComp (ModuleCat.{u + 1} Λ) φ.t β.w α.w φ.ww.symm).inv).app K))
 
-/-- The derived transition map, precomposed with the comparison maps
-`AlgebraicGeometry.Etale.LimitStage.homotopyUnit`, is the image of the levelwise underived
-transition map. -/
-lemma homotopyUnit_comp_transition {α β : LimitStage B W} (φ : Hom α β)
+section
+
+attribute [local instance 2000] Abelian.toPreadditive
+
+/-- `homotopyTransition`, with the middle object written as `π_α^* s^* g_{β*} w_β^* K`. -/
+private lemma homotopyTransition_eq {α β : LimitStage B W} (φ : Hom α β)
     (K : HomotopyCategory.Plus (Sheaf W.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
-    homotopyUnit Λ β K ≫ (transition Λ φ).app (DerivedCategory.Plus.Qh.obj K) =
-      DerivedCategory.Plus.Qh.map (homotopyTransition Λ φ K) ≫ homotopyUnit Λ α K := by
-  -- the coefficient side: the composition isomorphism on complexes
+    homotopyTransition Λ φ K =
+      CategoryStruct.comp
+        (Y := ((α.π)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+          (((φ.s)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+            (((β.g)_*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+              (((β.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K))))
+        ((NatTrans.mapHomotopyCategoryPlus
+          (Etale.upperStarComp (ModuleCat.{u + 1} Λ) α.π φ.s β.π φ.wπ.symm).hom).app
+          (((β.g)_*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+            (((β.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K)))
+        (((α.π)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.map
+          ((NatTrans.mapHomotopyCategoryPlus
+              (Etale.baseChangeMap (ModuleCat.{u + 1} Λ) ⟨φ.wg⟩)).app
+              (((β.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K) ≫
+            ((α.g)_*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.map
+              ((NatTrans.mapHomotopyCategoryPlus
+                (Etale.upperStarComp (ModuleCat.{u + 1} Λ) φ.t β.w α.w φ.ww.symm).inv).app K))) :=
+  rfl
+
+/-- `homotopyUnit`, with the middle objects written as images under `D+(π^*)`. -/
+private lemma homotopyUnit_eq (α : LimitStage B W)
+    (K : HomotopyCategory.Plus (Sheaf W.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+    homotopyUnit Λ α K =
+      CategoryStruct.comp
+        (Y := D+((α.π)^*[ModuleCat.{u + 1} Λ]).obj (DerivedCategory.Plus.Qh.obj
+          (((α.g)_*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+            (((α.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K))))
+        (((α.π)^*[ModuleCat.{u + 1} Λ]).mapDerivedCategoryPlusFactorsh.inv.app
+          (((α.g)_*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+            (((α.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K)))
+        (CategoryStruct.comp
+          (Y := D+((α.π)^*[ModuleCat.{u + 1} Λ]).obj (R+((α.g)_*[ModuleCat.{u + 1} Λ]).obj
+            (DerivedCategory.Plus.Qh.obj
+              (((α.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K))))
+          (D+((α.π)^*[ModuleCat.{u + 1} Λ]).map
+            (((α.g)_*[ModuleCat.{u + 1} Λ]).rightDerivedFunctorPlusUnith.app
+              (((α.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K)))
+          (D+((α.π)^*[ModuleCat.{u + 1} Λ]).map
+            (R+((α.g)_*[ModuleCat.{u + 1} Λ]).map
+              (((α.w)^*[ModuleCat.{u + 1} Λ]).mapDerivedCategoryPlusFactorsh.inv.app K)))) := by
+  rw [homotopyUnit, Functor.map_comp]
+
+/-- The last step of `homotopyUnit_comp_transition`: naturality of the factorization of
+`D+(π_α^*)` through the homotopy category. -/
+private lemma homotopyUnit_comp_transition_right {α β : LimitStage B W} (φ : Hom α β)
+    (K : HomotopyCategory.Plus (Sheaf W.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+      CategoryStruct.comp (Z := (functor Λ α).obj (DerivedCategory.Plus.Qh.obj K))
+        (Y := DerivedCategory.Plus.Qh.obj
+          (((α.π)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+          (((φ.s)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+            (((β.g)_*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+              (((β.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K)))))
+        (DerivedCategory.Plus.Qh.map ((NatTrans.mapHomotopyCategoryPlus
+          (Etale.upperStarComp (ModuleCat.{u + 1} Λ) α.π φ.s β.π φ.wπ.symm).hom).app
+            (((β.g)_*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+              (((β.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K))))
+      (CategoryStruct.comp (Z := (functor Λ α).obj (DerivedCategory.Plus.Qh.obj K))
+        (Y := D+((α.π)^*[ModuleCat.{u + 1} Λ]).obj (DerivedCategory.Plus.Qh.obj
+          (((φ.s)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+            (((β.g)_*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+              (((β.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K)))))
+        (((α.π)^*[ModuleCat.{u + 1} Λ]).mapDerivedCategoryPlusFactorsh.inv.app
+          (((φ.s)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+            (((β.g)_*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+              (((β.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K))))
+      (CategoryStruct.comp (Z := (functor Λ α).obj (DerivedCategory.Plus.Qh.obj K))
+        (Y := D+((α.π)^*[ModuleCat.{u + 1} Λ]).obj (DerivedCategory.Plus.Qh.obj
+          (((φ.t)^*[ModuleCat.{u + 1} Λ] ⋙ (α.g)_*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+            (((β.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K))))
+        (D+((α.π)^*[ModuleCat.{u + 1} Λ]).map (DerivedCategory.Plus.Qh.map
+          ((NatTrans.mapHomotopyCategoryPlus
+            (Etale.baseChangeMap (ModuleCat.{u + 1} Λ) ⟨φ.wg⟩)).app
+              (((β.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K))))
+      (CategoryStruct.comp (Z := (functor Λ α).obj (DerivedCategory.Plus.Qh.obj K))
+        (Y := D+((α.π)^*[ModuleCat.{u + 1} Λ]).obj (DerivedCategory.Plus.Qh.obj
+          (((α.g)_*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+            (((α.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K))))
+        (D+((α.π)^*[ModuleCat.{u + 1} Λ]).map (DerivedCategory.Plus.Qh.map
+          (((α.g)_*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.map
+            ((NatTrans.mapHomotopyCategoryPlus
+              (Etale.upperStarComp (ModuleCat.{u + 1} Λ) φ.t β.w α.w φ.ww.symm).inv).app K))))
+      (CategoryStruct.comp (Z := (functor Λ α).obj (DerivedCategory.Plus.Qh.obj K))
+        (Y := D+((α.π)^*[ModuleCat.{u + 1} Λ]).obj (R+((α.g)_*[ModuleCat.{u + 1} Λ]).obj
+          (DerivedCategory.Plus.Qh.obj
+            (((α.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K))))
+        (D+((α.π)^*[ModuleCat.{u + 1} Λ]).map
+          (((α.g)_*[ModuleCat.{u + 1} Λ]).rightDerivedFunctorPlusUnith.app
+            (((α.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K)))
+        (D+((α.π)^*[ModuleCat.{u + 1} Λ]).map
+          (R+((α.g)_*[ModuleCat.{u + 1} Λ]).map
+            (((α.w)^*[ModuleCat.{u + 1} Λ]).mapDerivedCategoryPlusFactorsh.inv.app K)))))))
+      = DerivedCategory.Plus.Qh.map (homotopyTransition Λ φ K) ≫ homotopyUnit Λ α K := by
+  have n4 := (((α.π)^*[ModuleCat.{u + 1} Λ]).mapDerivedCategoryPlusFactorsh.inv.naturality
+    (X := ((φ.s)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+      (((β.g)_*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+        (((β.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K)))
+    ((NatTrans.mapHomotopyCategoryPlus
+      (Etale.baseChangeMap (ModuleCat.{u + 1} Λ) ⟨φ.wg⟩)).app
+      (((β.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K)))
+  have n5 := (((α.π)^*[ModuleCat.{u + 1} Λ]).mapDerivedCategoryPlusFactorsh.inv.naturality
+    (X := (((φ.t)^*[ModuleCat.{u + 1} Λ] ⋙ (α.g)_*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+      (((β.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K)))
+    (((α.g)_*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.map
+      ((NatTrans.mapHomotopyCategoryPlus
+        (Etale.upperStarComp (ModuleCat.{u + 1} Λ) φ.t β.w α.w φ.ww.symm).inv).app K)))
+  simp only [Functor.comp_map] at n4 n5
+  rw [homotopyTransition_eq, homotopyUnit_eq Λ α K]
+  simp only [Functor.map_comp, Category.assoc]
+  rw [← reassoc_of% n4, ← reassoc_of% n5]
+
+/-- The coefficient side of `homotopyUnit_comp_transition`: the composition isomorphism of the
+pullbacks of coefficients, on complexes. -/
+private lemma transition_coefficient_eq {α β : LimitStage B W} (φ : Hom α β)
+    (K : HomotopyCategory.Plus (Sheaf W.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+    (((φ.t)^*[ModuleCat.{u + 1} Λ]).mapDerivedCategoryPlusFactorsh.inv.app
+        (((β.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K) ≫
+      D+((φ.t)^*[ModuleCat.{u + 1} Λ]).map
+        (((β.w)^*[ModuleCat.{u + 1} Λ]).mapDerivedCategoryPlusFactorsh.inv.app K)) ≫
+      (upperStarCompDerivedPlus (ModuleCat.{u + 1} Λ) φ.t β.w α.w φ.ww.symm).inv.app
+        (DerivedCategory.Plus.Qh.obj K) =
+      DerivedCategory.Plus.Qh.map ((NatTrans.mapHomotopyCategoryPlus
+        (Etale.upperStarComp (ModuleCat.{u + 1} Λ) φ.t β.w α.w φ.ww.symm).inv).app K) ≫
+      ((α.w)^*[ModuleCat.{u + 1} Λ]).mapDerivedCategoryPlusFactorsh.inv.app K := by
   have hw0 := Etale.upperStarCompDerivedPlus_hom_app_factorsh (ModuleCat.{u + 1} Λ) φ.t β.w α.w
     φ.ww.symm K
   have hQ : DerivedCategory.Plus.Qh.map ((NatTrans.mapHomotopyCategoryPlus
@@ -180,38 +302,73 @@ lemma homotopyUnit_comp_transition {α β : LimitStage B W} (φ : Hom α β)
     rw [← Functor.map_comp, ← NatTrans.comp_app, ← NatTrans.mapHomotopyCategoryPlus_comp,
       Iso.hom_inv_id, NatTrans.mapHomotopyCategoryPlus_id, NatTrans.id_app,
       CategoryTheory.Functor.map_id]
-  have hw : (((φ.t)^*[ModuleCat.{u + 1} Λ]).mapDerivedCategoryPlusFactorsh.inv.app
-        (((β.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K) ≫
-      D+((φ.t)^*[ModuleCat.{u + 1} Λ]).map
-        (((β.w)^*[ModuleCat.{u + 1} Λ]).mapDerivedCategoryPlusFactorsh.inv.app K)) ≫
-      (upperStarCompDerivedPlus (ModuleCat.{u + 1} Λ) φ.t β.w α.w φ.ww.symm).inv.app
-        (DerivedCategory.Plus.Qh.obj K) =
-      DerivedCategory.Plus.Qh.map ((NatTrans.mapHomotopyCategoryPlus
-        (Etale.upperStarComp (ModuleCat.{u + 1} Λ) φ.t β.w α.w φ.ww.symm).inv).app K) ≫
-      ((α.w)^*[ModuleCat.{u + 1} Λ]).mapDerivedCategoryPlusFactorsh.inv.app K := by
-    rw [← cancel_epi ((upperStarCompDerivedPlus (ModuleCat.{u + 1} Λ) φ.t β.w α.w
-      φ.ww.symm).hom.app (DerivedCategory.Plus.Qh.obj K) ≫
-      D+((φ.t)^*[ModuleCat.{u + 1} Λ]).map
-        (((β.w)^*[ModuleCat.{u + 1} Λ]).mapDerivedCategoryPlusFactorsh.hom.app K) ≫
-      ((φ.t)^*[ModuleCat.{u + 1} Λ]).mapDerivedCategoryPlusFactorsh.hom.app
-        (((β.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K))]
-    conv_rhs => rw [hw0]
-    simp only [Category.assoc, Iso.hom_inv_id_app_assoc, reassoc_of% hQ, Iso.hom_inv_id_app]
-    rw [← Functor.map_comp_assoc, Iso.hom_inv_id_app]
-    simp
-  -- the base side: the composition isomorphism on complexes
-  have hπ0 := Etale.upperStarCompDerivedPlus_hom_app_factorsh (ModuleCat.{u + 1} Λ) α.π φ.s β.π
-    φ.wπ.symm (((β.g)_*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
-      (((β.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K))
-  have hπ := inv_comp_comp_eq_of_comp_eq _ _
-    (((α.π)^*[ModuleCat.{u + 1} Λ]).mapDerivedCategoryPlusFactorsh.app
-      (((φ.s)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
-        (((β.g)_*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
-          (((β.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K))))
-    (((β.π)^*[ModuleCat.{u + 1} Λ]).mapDerivedCategoryPlusFactorsh.app
-      (((β.g)_*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
-        (((β.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K))) _ hπ0
-  simp only [Iso.app_inv] at hπ
+  rw [← cancel_epi ((upperStarCompDerivedPlus (ModuleCat.{u + 1} Λ) φ.t β.w α.w
+    φ.ww.symm).hom.app (DerivedCategory.Plus.Qh.obj K) ≫
+    D+((φ.t)^*[ModuleCat.{u + 1} Λ]).map
+      (((β.w)^*[ModuleCat.{u + 1} Λ]).mapDerivedCategoryPlusFactorsh.hom.app K) ≫
+    ((φ.t)^*[ModuleCat.{u + 1} Λ]).mapDerivedCategoryPlusFactorsh.hom.app
+      (((β.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K))]
+  conv_rhs => rw [hw0]
+  simp only [Category.assoc, Iso.hom_inv_id_app_assoc, reassoc_of% hQ, Iso.hom_inv_id_app]
+  rw [← Functor.map_comp_assoc, Iso.hom_inv_id_app]
+  simp
+
+/-- The first steps of `homotopyUnit_comp_transition`: base change and the coefficient side. -/
+private lemma homotopyUnit_comp_transition_left₁ {α β : LimitStage B W} (φ : Hom α β)
+    (K : HomotopyCategory.Plus (Sheaf W.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+    homotopyUnit Λ β K ≫ (transition Λ φ).app (DerivedCategory.Plus.Qh.obj K) =
+      CategoryStruct.comp (Z := (functor Λ α).obj (DerivedCategory.Plus.Qh.obj K))
+        (X := DerivedCategory.Plus.Qh.obj (homotopyObj Λ β K))
+        (Y := (DerivedCategory.Plus.Qh ⋙ D+((β.π)^*[ModuleCat.{u + 1} Λ])).obj
+          (((β.g)_*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+            (((β.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K)))
+        (((β.π)^*[ModuleCat.{u + 1} Λ]).mapDerivedCategoryPlusFactorsh.inv.app
+          (((β.g)_*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+            (((β.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K)))
+      (CategoryStruct.comp (Z := (functor Λ α).obj (DerivedCategory.Plus.Qh.obj K))
+        (Y := D+((α.π)^*[ModuleCat.{u + 1} Λ]).obj (D+((φ.s)^*[ModuleCat.{u + 1} Λ]).obj
+          (DerivedCategory.Plus.Qh.obj (((β.g)_*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+            (((β.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K)))))
+        ((upperStarCompDerivedPlus (ModuleCat.{u + 1} Λ) α.π φ.s β.π φ.wπ.symm).hom.app
+          (DerivedCategory.Plus.Qh.obj (((β.g)_*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+            (((β.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K))))
+      (CategoryStruct.comp (Z := (functor Λ α).obj (DerivedCategory.Plus.Qh.obj K))
+        (Y := D+((α.π)^*[ModuleCat.{u + 1} Λ]).obj (DerivedCategory.Plus.Qh.obj
+          (((φ.s)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+            (((β.g)_*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+              (((β.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K)))))
+        (D+((α.π)^*[ModuleCat.{u + 1} Λ]).map
+          (((φ.s)^*[ModuleCat.{u + 1} Λ]).mapDerivedCategoryPlusFactorsh.hom.app
+            (((β.g)_*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+              (((β.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K))))
+      (CategoryStruct.comp (Z := (functor Λ α).obj (DerivedCategory.Plus.Qh.obj K))
+        (Y := D+((α.π)^*[ModuleCat.{u + 1} Λ]).obj (DerivedCategory.Plus.Qh.obj
+          (((φ.t)^*[ModuleCat.{u + 1} Λ] ⋙ (α.g)_*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+            (((β.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K))))
+        (D+((α.π)^*[ModuleCat.{u + 1} Λ]).map (DerivedCategory.Plus.Qh.map
+          ((NatTrans.mapHomotopyCategoryPlus
+            (Etale.baseChangeMap (ModuleCat.{u + 1} Λ) ⟨φ.wg⟩)).app
+              (((β.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K))))
+      (CategoryStruct.comp (Z := (functor Λ α).obj (DerivedCategory.Plus.Qh.obj K))
+        (Y := D+((α.π)^*[ModuleCat.{u + 1} Λ]).obj (DerivedCategory.Plus.Qh.obj
+          (((α.g)_*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+            (((α.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K))))
+        (D+((α.π)^*[ModuleCat.{u + 1} Λ]).map (DerivedCategory.Plus.Qh.map
+          (((α.g)_*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.map
+            ((NatTrans.mapHomotopyCategoryPlus
+              (Etale.upperStarComp (ModuleCat.{u + 1} Λ) φ.t β.w α.w φ.ww.symm).inv).app K))))
+      (CategoryStruct.comp (Z := (functor Λ α).obj (DerivedCategory.Plus.Qh.obj K))
+        (Y := D+((α.π)^*[ModuleCat.{u + 1} Λ]).obj (R+((α.g)_*[ModuleCat.{u + 1} Λ]).obj
+          (DerivedCategory.Plus.Qh.obj
+            (((α.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K))))
+        (D+((α.π)^*[ModuleCat.{u + 1} Λ]).map
+          (((α.g)_*[ModuleCat.{u + 1} Λ]).rightDerivedFunctorPlusUnith.app
+            (((α.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K)))
+        (D+((α.π)^*[ModuleCat.{u + 1} Λ]).map
+          (R+((α.g)_*[ModuleCat.{u + 1} Λ]).map
+            (((α.w)^*[ModuleCat.{u + 1} Λ]).mapDerivedCategoryPlusFactorsh.inv.app K))))))))
+      := by
+  have hw := transition_coefficient_eq Λ φ K
   -- naturality of the composition isomorphism of the bases
   have n1 := (upperStarCompDerivedPlus (ModuleCat.{u + 1} Λ) α.π φ.s β.π φ.wπ.symm).hom.naturality
     (((β.g)_*[ModuleCat.{u + 1} Λ]).rightDerivedFunctorPlusUnith.app
@@ -229,27 +386,146 @@ lemma homotopyUnit_comp_transition {α β : LimitStage B W} (φ : Hom α β)
   -- naturality of the unit of `R+(α.g)_*`
   have n3 := congrArg D+((α.π)^*[ModuleCat.{u + 1} Λ]).map
     (((α.g)_*[ModuleCat.{u + 1} Λ]).rightDerivedFunctorPlusUnith.naturality
+      (X := ((φ.t)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+        (((β.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K))
       ((NatTrans.mapHomotopyCategoryPlus
         (Etale.upperStarComp (ModuleCat.{u + 1} Λ) φ.t β.w α.w φ.ww.symm).inv).app K))
   have hw' := congrArg (fun x ↦ D+((α.π)^*[ModuleCat.{u + 1} Λ]).map
     (R+((α.g)_*[ModuleCat.{u + 1} Λ]).map x)) hw
-  -- naturality of the factorization of `D+(α.π)^*`
-  have n4 := (((α.π)^*[ModuleCat.{u + 1} Λ]).mapDerivedCategoryPlusFactorsh.inv.naturality
-    ((NatTrans.mapHomotopyCategoryPlus
-      (Etale.baseChangeMap (ModuleCat.{u + 1} Λ) ⟨φ.wg⟩)).app
-      (((β.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K)))
-  have n5 := (((α.π)^*[ModuleCat.{u + 1} Λ]).mapDerivedCategoryPlusFactorsh.inv.naturality
-    (((α.g)_*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.map
-      ((NatTrans.mapHomotopyCategoryPlus
-        (Etale.upperStarComp (ModuleCat.{u + 1} Λ) φ.t β.w α.w φ.ww.symm).inv).app K)))
-  simp only [Functor.comp_map, Functor.map_comp, Category.assoc] at n1 n2 hf n3 hw' n4 n5
+  simp only [Functor.comp_map, Functor.map_comp, Category.assoc] at n1 n2 hf n3 hw'
   rw [Etale.baseChange_eq_derivedBaseChangeMapPlus] at n2
   rw [transition_app, Etale.baseChange_eq_derivedBaseChangeMapPlus]
-  simp only [homotopyUnit, homotopyTransition, Functor.map_comp, Category.assoc]
+  rw [homotopyUnit_eq Λ β K]
+  simp only [Functor.map_comp, Category.assoc]
   rw [reassoc_of% n1, reassoc_of% n2, reassoc_of% hf, hw']
-  erw [← reassoc_of% n3]
+  rw [← reassoc_of% n3]
+
+/-- The base step of `homotopyUnit_comp_transition`: the composition isomorphism of the bases. -/
+private lemma homotopyUnit_comp_transition_left₂ {α β : LimitStage B W} (φ : Hom α β)
+    (K : HomotopyCategory.Plus (Sheaf W.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+    CategoryStruct.comp (Z := (functor Λ α).obj (DerivedCategory.Plus.Qh.obj K))
+        (X := DerivedCategory.Plus.Qh.obj (homotopyObj Λ β K))
+        (Y := (DerivedCategory.Plus.Qh ⋙ D+((β.π)^*[ModuleCat.{u + 1} Λ])).obj
+          (((β.g)_*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+            (((β.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K)))
+        (((β.π)^*[ModuleCat.{u + 1} Λ]).mapDerivedCategoryPlusFactorsh.inv.app
+          (((β.g)_*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+            (((β.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K)))
+      (CategoryStruct.comp (Z := (functor Λ α).obj (DerivedCategory.Plus.Qh.obj K))
+        (Y := D+((α.π)^*[ModuleCat.{u + 1} Λ]).obj (D+((φ.s)^*[ModuleCat.{u + 1} Λ]).obj
+          (DerivedCategory.Plus.Qh.obj (((β.g)_*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+            (((β.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K)))))
+        ((upperStarCompDerivedPlus (ModuleCat.{u + 1} Λ) α.π φ.s β.π φ.wπ.symm).hom.app
+          (DerivedCategory.Plus.Qh.obj (((β.g)_*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+            (((β.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K))))
+      (CategoryStruct.comp (Z := (functor Λ α).obj (DerivedCategory.Plus.Qh.obj K))
+        (Y := D+((α.π)^*[ModuleCat.{u + 1} Λ]).obj (DerivedCategory.Plus.Qh.obj
+          (((φ.s)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+            (((β.g)_*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+              (((β.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K)))))
+        (D+((α.π)^*[ModuleCat.{u + 1} Λ]).map
+          (((φ.s)^*[ModuleCat.{u + 1} Λ]).mapDerivedCategoryPlusFactorsh.hom.app
+            (((β.g)_*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+              (((β.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K))))
+      (CategoryStruct.comp (Z := (functor Λ α).obj (DerivedCategory.Plus.Qh.obj K))
+        (Y := D+((α.π)^*[ModuleCat.{u + 1} Λ]).obj (DerivedCategory.Plus.Qh.obj
+          (((φ.t)^*[ModuleCat.{u + 1} Λ] ⋙ (α.g)_*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+            (((β.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K))))
+        (D+((α.π)^*[ModuleCat.{u + 1} Λ]).map (DerivedCategory.Plus.Qh.map
+          ((NatTrans.mapHomotopyCategoryPlus
+            (Etale.baseChangeMap (ModuleCat.{u + 1} Λ) ⟨φ.wg⟩)).app
+              (((β.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K))))
+      (CategoryStruct.comp (Z := (functor Λ α).obj (DerivedCategory.Plus.Qh.obj K))
+        (Y := D+((α.π)^*[ModuleCat.{u + 1} Λ]).obj (DerivedCategory.Plus.Qh.obj
+          (((α.g)_*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+            (((α.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K))))
+        (D+((α.π)^*[ModuleCat.{u + 1} Λ]).map (DerivedCategory.Plus.Qh.map
+          (((α.g)_*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.map
+            ((NatTrans.mapHomotopyCategoryPlus
+              (Etale.upperStarComp (ModuleCat.{u + 1} Λ) φ.t β.w α.w φ.ww.symm).inv).app K))))
+      (CategoryStruct.comp (Z := (functor Λ α).obj (DerivedCategory.Plus.Qh.obj K))
+        (Y := D+((α.π)^*[ModuleCat.{u + 1} Λ]).obj (R+((α.g)_*[ModuleCat.{u + 1} Λ]).obj
+          (DerivedCategory.Plus.Qh.obj
+            (((α.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K))))
+        (D+((α.π)^*[ModuleCat.{u + 1} Λ]).map
+          (((α.g)_*[ModuleCat.{u + 1} Λ]).rightDerivedFunctorPlusUnith.app
+            (((α.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K)))
+        (D+((α.π)^*[ModuleCat.{u + 1} Λ]).map
+          (R+((α.g)_*[ModuleCat.{u + 1} Λ]).map
+            (((α.w)^*[ModuleCat.{u + 1} Λ]).mapDerivedCategoryPlusFactorsh.inv.app K))))))))
+      =
+      CategoryStruct.comp (Z := (functor Λ α).obj (DerivedCategory.Plus.Qh.obj K))
+        (Y := DerivedCategory.Plus.Qh.obj
+          (((α.π)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+          (((φ.s)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+            (((β.g)_*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+              (((β.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K)))))
+        (DerivedCategory.Plus.Qh.map ((NatTrans.mapHomotopyCategoryPlus
+          (Etale.upperStarComp (ModuleCat.{u + 1} Λ) α.π φ.s β.π φ.wπ.symm).hom).app
+            (((β.g)_*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+              (((β.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K))))
+      (CategoryStruct.comp (Z := (functor Λ α).obj (DerivedCategory.Plus.Qh.obj K))
+        (Y := D+((α.π)^*[ModuleCat.{u + 1} Λ]).obj (DerivedCategory.Plus.Qh.obj
+          (((φ.s)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+            (((β.g)_*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+              (((β.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K)))))
+        (((α.π)^*[ModuleCat.{u + 1} Λ]).mapDerivedCategoryPlusFactorsh.inv.app
+          (((φ.s)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+            (((β.g)_*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+              (((β.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K))))
+      (CategoryStruct.comp (Z := (functor Λ α).obj (DerivedCategory.Plus.Qh.obj K))
+        (Y := D+((α.π)^*[ModuleCat.{u + 1} Λ]).obj (DerivedCategory.Plus.Qh.obj
+          (((φ.t)^*[ModuleCat.{u + 1} Λ] ⋙ (α.g)_*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+            (((β.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K))))
+        (D+((α.π)^*[ModuleCat.{u + 1} Λ]).map (DerivedCategory.Plus.Qh.map
+          ((NatTrans.mapHomotopyCategoryPlus
+            (Etale.baseChangeMap (ModuleCat.{u + 1} Λ) ⟨φ.wg⟩)).app
+              (((β.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K))))
+      (CategoryStruct.comp (Z := (functor Λ α).obj (DerivedCategory.Plus.Qh.obj K))
+        (Y := D+((α.π)^*[ModuleCat.{u + 1} Λ]).obj (DerivedCategory.Plus.Qh.obj
+          (((α.g)_*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+            (((α.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K))))
+        (D+((α.π)^*[ModuleCat.{u + 1} Λ]).map (DerivedCategory.Plus.Qh.map
+          (((α.g)_*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.map
+            ((NatTrans.mapHomotopyCategoryPlus
+              (Etale.upperStarComp (ModuleCat.{u + 1} Λ) φ.t β.w α.w φ.ww.symm).inv).app K))))
+      (CategoryStruct.comp (Z := (functor Λ α).obj (DerivedCategory.Plus.Qh.obj K))
+        (Y := D+((α.π)^*[ModuleCat.{u + 1} Λ]).obj (R+((α.g)_*[ModuleCat.{u + 1} Λ]).obj
+          (DerivedCategory.Plus.Qh.obj
+            (((α.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K))))
+        (D+((α.π)^*[ModuleCat.{u + 1} Λ]).map
+          (((α.g)_*[ModuleCat.{u + 1} Λ]).rightDerivedFunctorPlusUnith.app
+            (((α.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K)))
+        (D+((α.π)^*[ModuleCat.{u + 1} Λ]).map
+          (R+((α.g)_*[ModuleCat.{u + 1} Λ]).map
+            (((α.w)^*[ModuleCat.{u + 1} Λ]).mapDerivedCategoryPlusFactorsh.inv.app K)))))))
+      := by
+  -- the base side: the composition isomorphism on complexes
+  have hπ0 := Etale.upperStarCompDerivedPlus_hom_app_factorsh (ModuleCat.{u + 1} Λ) α.π φ.s β.π
+    φ.wπ.symm (((β.g)_*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+      (((β.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K))
+  have hπ := inv_comp_comp_eq_of_comp_eq _ _
+    (((α.π)^*[ModuleCat.{u + 1} Λ]).mapDerivedCategoryPlusFactorsh.app
+      (((φ.s)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+        (((β.g)_*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+          (((β.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K))))
+    (((β.π)^*[ModuleCat.{u + 1} Λ]).mapDerivedCategoryPlusFactorsh.app
+      (((β.g)_*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj
+        (((β.w)^*[ModuleCat.{u + 1} Λ]).mapHomotopyCategoryPlus.obj K))) _ hπ0
+  simp only [Iso.app_inv] at hπ
   rw [reassoc_of% hπ]
-  erw [← reassoc_of% n4, ← reassoc_of% n5]
+
+end
+
+/-- The derived transition map, precomposed with the comparison maps
+`AlgebraicGeometry.Etale.LimitStage.homotopyUnit`, is the image of the levelwise underived
+transition map. -/
+lemma homotopyUnit_comp_transition {α β : LimitStage B W} (φ : Hom α β)
+    (K : HomotopyCategory.Plus (Sheaf W.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
+    homotopyUnit Λ β K ≫ (transition Λ φ).app (DerivedCategory.Plus.Qh.obj K) =
+      DerivedCategory.Plus.Qh.map (homotopyTransition Λ φ K) ≫ homotopyUnit Λ α K := by
+  exact ((homotopyUnit_comp_transition_left₁ Λ φ K).trans
+    (homotopyUnit_comp_transition_left₂ Λ φ K)).trans (homotopyUnit_comp_transition_right Λ φ K)
 
 end LimitStage
 

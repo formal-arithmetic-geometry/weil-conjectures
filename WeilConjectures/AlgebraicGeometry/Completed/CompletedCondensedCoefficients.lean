@@ -437,7 +437,7 @@ private noncomputable def localizationCoconeIsColimit :
       apply Subtype.ext
       have h' := congrArg (fun f : ULift.{u + 1} C(S.unop, E) ↦ f.down s) h
       change (x.down s : E) / (ℓ : E) ^ n = (y.down s : E) / (ℓ : E) ^ n at h'
-      exact (div_left_inj' (pow_ne_zero n (ell_ne_zero ℓ E))).mp h'
+      exact (div_left_inj₀ (pow_ne_zero n (ell_ne_zero ℓ E))).mp h'
     subst y
     exact ⟨n, 𝟙 n, rfl⟩
 
@@ -594,8 +594,8 @@ private theorem completedIntegralRegularTelescope
   have : IsMonHom b.hom := completedSchemeCoefficientIsoIsMonHom X E
   let F := L.mapMod R ⋙ Mod.comap a.inv
   have : L.Additive := by
-    exact rightExactFunctor_le_additiveFunctor _ _ _ (by
-      rw [rightExactFunctor_iff]
+    exact preservesFiniteColimits_le_additiveFunctor _ _ _ (by
+      rw [ObjectProperty.preservesFiniteColimits_iff]
       infer_instance)
   have : (L.mapMod R).Additive := ⟨fun {M N f g} ↦
     Mod.hom_ext _ _ (L.map_add (f := f.hom) (g := g.hom))⟩
@@ -662,8 +662,8 @@ private theorem completedScalarIso
   have : IsIso (ℓ • 𝟙 (Profinite.continuousMapRingObj.{u} E)) :=
     isIso_of_reflects_iso _ (sheafToPresheaf (coherentTopology Profinite.{u}) Ab.{u + 1})
   have : (upperStarFromPoint X).Additive :=
-    rightExactFunctor_le_additiveFunctor _ _ _ (by
-      rw [rightExactFunctor_iff]
+    preservesFiniteColimits_le_additiveFunctor _ _ _ (by
+      rw [ObjectProperty.preservesFiniteColimits_iff]
       infer_instance)
   have hi := (upperStarFromPoint X).map_isIso
     (ℓ • 𝟙 (Profinite.continuousMapRingObj.{u} E))

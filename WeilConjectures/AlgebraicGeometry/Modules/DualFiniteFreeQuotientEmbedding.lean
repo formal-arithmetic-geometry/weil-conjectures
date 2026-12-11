@@ -51,7 +51,7 @@ private theorem finiteLocallyFree_cokernel_splitMono
   obtain ⟨hfp, hproj⟩ := finitePresentation_projective_sections B hU
   let F := SheafOfModules.evaluation Z.ringCatSheaf (Opposite.op U)
   have : F.Additive := by
-    dsimp [F, SheafOfModules.evaluation]
+    dsimp only [F, SheafOfModules.evaluation]
     infer_instance
   let s := t.map F
   let q : Γ(B, U) →ₗ[Γ(Z, U)] Γ(cokernel f, U) := ((T.map F).g).hom

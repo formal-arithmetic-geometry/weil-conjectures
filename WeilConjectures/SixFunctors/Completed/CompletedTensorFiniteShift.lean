@@ -362,8 +362,7 @@ attribute [local implicit_reducible] integralOperationsTensorLevel integralOpera
   SheafOfModules.restrictScalars PresheafOfModules.restrictScalars
   PresheafOfModules.restrictScalarsObj CategoryTheory.Functor.map₂HomologicalComplex
   integralCoefficientCommRingSheaf completedIntegralCommRingSheafUnrestricted
-  integralCoefficientSheaf
-  CategoryTheory.sheafCompose ModuleCat.restrictScalars
+  integralCoefficientSheaf ModuleCat.restrictScalars
 
 private theorem unshiftedTransition_generator (W : AlgebraicGeometry.Scheme.{t})
     (r : ℤ) (n : ℕ)

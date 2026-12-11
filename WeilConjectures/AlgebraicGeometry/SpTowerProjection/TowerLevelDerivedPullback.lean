@@ -87,10 +87,27 @@ private lemma mapDerivedCategoryFactorsh_hom_app_quotient {C D : Type*} [Categor
     CategoryTheory.Functor.map_id, Category.comp_id]
 
 omit [Finite A] in
-open MonoidalCategory in
+/-- The counit of the derived pullback on the localization of a complex is `upperStarQIso`. -/
+private lemma leftDerivedFunctorCounit_app_quotient
+    (K : CochainComplex (Sheaf (ProEt.topology Y) (ModuleCat.{u + 1} (ULift.{u + 1} A))) ℤ) :
+    (ProEtale.upperStar (ModuleCat.{u + 1} (ULift.{u + 1} A)) f).leftDerivedFunctorCounit.app
+      ((HomotopyCategory.quotient _ (.up ℤ)).obj K) = (upperStarQIso A f K).hom := by
+  rw [← Functor.leftDerivedFunctorIsoMapDerivedCategory_hom_fac]
+  simp only [NatTrans.comp_app, Functor.whiskerLeft_app,
+    mapDerivedCategoryFactorsh_hom_app_quotient]
+  rfl
+
+section Generic
+
+open MonoidalCategory
+
+variable {𝒜 : Type*} [Category.{u + 1} 𝒜] [Abelian 𝒜] [IsGrothendieckAbelian.{u + 1} 𝒜]
+  [MonoidalCategory 𝒜] [MonoidalPreadditive 𝒜] [SymmetricCategory 𝒜] [MonoidalClosed 𝒜]
+  [Abelian.HasFunctorialFlatResolution 𝒜] [ProEtale.UpperStarPreservesFlat 𝒜]
+
+omit [ProEtale.UpperStarPreservesFlat 𝒜] in
 /-- The tensorator of the localization functor `Q` is the one of `Qh`. -/
-private lemma μ_Q_eq_μ_Qh {T : Scheme.{u}}
-    (K L : CochainComplex (Sheaf (ProEt.topology T) (ModuleCat.{u + 1} (ULift.{u + 1} A))) ℤ) :
+private lemma μ_Q_eq_μ_Qh {T : Scheme.{u}} (K L : CochainComplex (Sheaf (ProEt.topology T) 𝒜) ℤ) :
     Functor.LaxMonoidal.μ DerivedCategory.Q K L = Functor.LaxMonoidal.μ DerivedCategory.Qh
       ((HomotopyCategory.quotient _ (.up ℤ)).obj K)
       ((HomotopyCategory.quotient _ (.up ℤ)).obj L) := by
@@ -102,6 +119,36 @@ private lemma μ_Q_eq_μ_Qh {T : Scheme.{u}}
   rw [this, Functor.LaxMonoidal.comp_μ]
   erw [CategoryTheory.Functor.map_id, Category.comp_id, Category.comp_id, id_tensorHom_id,
     Category.id_comp]
+
+/-- `leftDerivedUpperStarTensorComparison_app_app_Q` for a general coefficient category, where
+the kernel does not unfold the tensor products of complexes. -/
+private lemma leftDerivedUpperStarTensorComparison_app_app_Q_of_counit
+    (e : ∀ K : CochainComplex (Sheaf (ProEt.topology Y) 𝒜) ℤ,
+      (ProEtale.upperStar 𝒜 f).leftDerivedFunctor.obj (DerivedCategory.Q.obj K) ≅
+        DerivedCategory.Q.obj (((ProEtale.upperStar 𝒜 f).mapHomologicalComplex (.up ℤ)).obj K))
+    (he : ∀ K, (ProEtale.upperStar 𝒜 f).leftDerivedFunctorCounit.app
+      ((HomotopyCategory.quotient _ (.up ℤ)).obj K) = (e K).hom)
+    (P Q : CochainComplex (Sheaf (ProEt.topology Y) 𝒜) ℤ) :
+    ((ProEtale.leftDerivedUpperStarTensorComparison 𝒜 f).app (DerivedCategory.Q.obj P)).app
+        (DerivedCategory.Q.obj Q) ≫ ((e P).hom ⊗ₘ (e Q).hom) ≫
+      Functor.LaxMonoidal.μ DerivedCategory.Q
+        (((ProEtale.upperStar 𝒜 f).mapHomologicalComplex (.up ℤ)).obj P)
+        (((ProEtale.upperStar 𝒜 f).mapHomologicalComplex (.up ℤ)).obj Q) =
+    (ProEtale.upperStar 𝒜 f).leftDerivedFunctor.map
+        (Functor.LaxMonoidal.μ DerivedCategory.Q P Q) ≫ (e (P ⊗ Q)).hom ≫
+      DerivedCategory.Q.map (((Functor.OplaxMonoidal.mapHomologicalComplexδNatTrans (.up ℤ)
+        (ProEtale.upperStar 𝒜 f)).app P).app Q) := by
+  have h := ProEtale.leftDerivedUpperStarTensorComparison_app_app_fac f
+    ((HomotopyCategory.quotient _ (.up ℤ)).obj P) ((HomotopyCategory.quotient _ (.up ℤ)).obj Q)
+  rw [ProEtale.leftDerivedUpperStarDerivedTensorCounit_app_app,
+    ProEtale.derivedTensorLeftDerivedUpperStarCounit_app_app, he, he] at h
+  erw [he (P ⊗ Q)] at h
+  rw [MonoidalCategory.tensorHom_def, Category.assoc, μ_Q_eq_μ_Qh, μ_Q_eq_μ_Qh]
+  refine h.trans ?_
+  rw [Category.assoc]
+  rfl
+
+end Generic
 
 omit [Finite A] in
 open MonoidalCategory in
@@ -121,23 +168,8 @@ theorem leftDerivedUpperStarTensorComparison_app_app_Q
         (Functor.LaxMonoidal.μ DerivedCategory.Q P Q) ≫
       (upperStarQIso A f (P ⊗ Q)).hom ≫
       DerivedCategory.Q.map (((Functor.OplaxMonoidal.mapHomologicalComplexδNatTrans (.up ℤ)
-        (ProEtale.upperStar (ModuleCat.{u + 1} (ULift.{u + 1} A)) f)).app P).app Q) := by
-  have h := ProEtale.leftDerivedUpperStarTensorComparison_app_app_fac f
-    ((HomotopyCategory.quotient _ (.up ℤ)).obj P) ((HomotopyCategory.quotient _ (.up ℤ)).obj Q)
-  rw [ProEtale.leftDerivedUpperStarDerivedTensorCounit_app_app,
-    ProEtale.derivedTensorLeftDerivedUpperStarCounit_app_app] at h
-  have hc (K : CochainComplex (Sheaf (ProEt.topology Y) (ModuleCat.{u + 1} (ULift.{u + 1} A))) ℤ) :
-      (ProEtale.upperStar (ModuleCat.{u + 1} (ULift.{u + 1} A)) f).leftDerivedFunctorCounit.app
-        ((HomotopyCategory.quotient _ (.up ℤ)).obj K) = (upperStarQIso A f K).hom := by
-    rw [← Functor.leftDerivedFunctorIsoMapDerivedCategory_hom_fac]
-    simp only [NatTrans.comp_app, Functor.whiskerLeft_app,
-      mapDerivedCategoryFactorsh_hom_app_quotient]
-    rfl
-  rw [hc P, hc Q] at h
-  erw [hc (P ⊗ Q)] at h
-  rw [MonoidalCategory.tensorHom_def, Category.assoc, μ_Q_eq_μ_Qh, μ_Q_eq_μ_Qh]
-  refine h.trans ?_
-  rw [Category.assoc]
-  rfl
+        (ProEtale.upperStar (ModuleCat.{u + 1} (ULift.{u + 1} A)) f)).app P).app Q) :=
+  leftDerivedUpperStarTensorComparison_app_app_Q_of_counit f (upperStarQIso A f)
+    (leftDerivedFunctorCounit_app_quotient A f) P Q
 
 end AlgebraicGeometry.ProEtale.SpTowerProjection

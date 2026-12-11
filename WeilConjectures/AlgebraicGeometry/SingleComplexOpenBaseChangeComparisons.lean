@@ -51,6 +51,8 @@ noncomputable def singleComplexOpenDirectImageIso
     (Scheme.Modules.overEquiv V)
   have : rX.Additive := Functor.additive_of_preserves_binary_products _
   have : eX.Additive := Functor.additive_of_preserves_binary_products _
+  have : rY.Additive := Functor.additive_of_preserves_binary_products _
+  have : eY.Additive := Functor.additive_of_preserves_binary_products _
   have : (rX ⋙ eX).Additive := Functor.additive_of_preserves_binary_products _
   have : (rY ⋙ eY).Additive := Functor.additive_of_preserves_binary_products _
   have : PreservesFiniteLimits (rX ⋙ eX) := comp_preservesFiniteLimits _ _

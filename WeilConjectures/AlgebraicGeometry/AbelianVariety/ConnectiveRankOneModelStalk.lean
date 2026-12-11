@@ -80,6 +80,43 @@ private theorem epi_map_of_natIso {C : Type*} [Category C]
   rw [hfac]
   infer_instance
 
+private noncomputable def stalkHomologyIso (S : Scheme.{u})
+    [HasDerivedCategory.{w} (SheafOfModules.{u} (moduleRings S.toRingedSpace))]
+    [∀ U : S.Opens,
+      HasDerivedCategory.{w} (SheafOfModules.{u} ((moduleRings S.toRingedSpace).over U))]
+    (U : S.Opens) (s : U.toScheme) :
+    (DerivedCategory.homologyFunctor
+        (SheafOfModules.{u} (moduleRings S.toRingedSpace)) 0 ⋙
+      Scheme.Modules.toPresheaf S ⋙ TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} s.val) ≅
+    ((SheafOfModules.overFunctor.{u} (moduleRings S.toRingedSpace) U).mapDerivedCategory ⋙
+      DerivedCategory.homologyFunctor
+        (SheafOfModules.{u} ((moduleRings S.toRingedSpace).over U)) 0 ⋙
+      localizedModuleStalk S U s) :=
+  Classical.choice ((localized_homology_stalk_comparison S U s).2.2.2 0)
+
+private theorem surjective_stalk_of_epi_localized (S : Scheme.{u})
+    [HasDerivedCategory.{w} (SheafOfModules.{u} (moduleRings S.toRingedSpace))]
+    [∀ U : S.Opens,
+      HasDerivedCategory.{w} (SheafOfModules.{u} ((moduleRings S.toRingedSpace).over U))]
+    (E : schemeDerivedCategory S)
+    (a : (DerivedCategory.singleFunctor
+      (SheafOfModules.{u} (moduleRings S.toRingedSpace)) 0).obj
+        (SheafOfModules.unit S.ringCatSheaf) ⟶ E)
+    (s : S) (U : S.Opens) (hs : s ∈ U)
+    (h : Epi (((SheafOfModules.overFunctor.{u}
+      (moduleRings S.toRingedSpace) U).mapDerivedCategory ⋙
+        (DerivedCategory.homologyFunctor
+          (SheafOfModules.{u} ((moduleRings S.toRingedSpace).over U)) 0 ⋙
+          localizedModuleStalk S U ⟨s, hs⟩)).map a)) :
+    Function.Surjective (Scheme.Modules.Hom.stalkLinearMap
+      ((DerivedCategory.homologyFunctor
+        (SheafOfModules.{u} (moduleRings S.toRingedSpace)) 0).map a) s) := by
+  let G := DerivedCategory.homologyFunctor
+    (SheafOfModules.{u} (moduleRings S.toRingedSpace)) 0 ⋙
+      Scheme.Modules.toPresheaf S ⋙ TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} s
+  have hg : Epi (G.map a) := epi_map_of_natIso (stalkHomologyIso S U ⟨s, hs⟩) a
+  exact (AddCommGrpCat.epi_iff_surjective (G.map a)).mp hg
+
 -- The composed homology/stalk functors require substantial definitional-equality checking.
 /-- The local unit calculation for an already supplied strictly perfect representative. -/
 theorem surjective_stalk_homology_of_connective_rank_one_model (S : Scheme.{u})
@@ -149,12 +186,6 @@ theorem surjective_stalk_homology_of_connective_rank_one_model (S : Scheme.{u})
     rw [hα, Functor.map_comp, Functor.map_comp] at hQ
     exact (epi_comp_iff_of_isIso _ _).mp
       ((epi_comp_iff_of_epi _ _).mp hQ)
-  obtain ⟨t⟩ := hst 0
-  let G := DerivedCategory.homologyFunctor
-    (SheafOfModules.{u} (moduleRings S.toRingedSpace)) 0 ⋙
-      Scheme.Modules.toPresheaf S ⋙ TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} s
-  have : Epi ((r.mapDerivedCategory ⋙ H).map a) := hr
-  have hg : Epi (G.map a) := epi_map_of_natIso t a
-  exact (AddCommGrpCat.epi_iff_surjective (G.map a)).mp hg
+  exact surjective_stalk_of_epi_localized S E a s U hs hr
 
 end AlgebraicGeometry

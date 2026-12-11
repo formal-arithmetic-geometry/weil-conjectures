@@ -165,8 +165,8 @@ lemma mappedHomotopySingleIso_hom_app {A B : Type*} [Category A] [Category B]
     NatTrans.comp_app,
     Functor.associator_hom_app, Functor.whiskerLeft_app, Quotient.lift.isLift_hom,
     Functor.associator_inv_app, Functor.whiskerRight_app, Category.id_comp]
-  all_goals erw [Category.id_comp, Category.comp_id]
-  all_goals exact Category.id_comp _
+  erw [Category.id_comp, Category.comp_id]
+  exact Category.id_comp _
 
 /-- A shift-compatible homotopy counit induces a comparison on derived single families. -/
 private theorem exists_single_tensor_shifts_of_counit

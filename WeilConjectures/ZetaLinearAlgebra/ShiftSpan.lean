@@ -203,7 +203,7 @@ theorem exists_monic_sum_coeff_mul_eq_zero_of_finiteDimensional_shiftSpan (a : �
     | zero => simp
     | succ i ih =>
       intro x
-      rw [pow_succ, Module.End.mul_apply, ih, Function.iterate_succ_apply, hS,
+      rw [pow_succ, mul_apply_eq_comp, ih, Function.iterate_succ_apply, hS,
         LinearMap.coe_restrict_apply]
   have hpow' : ∀ i : ℕ,
       (((S ^ i) ⟨a, self_mem_shiftSpan a⟩ : shiftSpan K a) : ℕ → K)

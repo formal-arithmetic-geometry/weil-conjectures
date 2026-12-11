@@ -234,7 +234,7 @@ theorem condensedTrivialCharacter_constantMap_evaluation
   change ∑ c : G, F.map u ≫ condensedEvaluation Λ x (s ≫ σ c) (𝟙 _) ≫
     (r (Ring.inverse (Fintype.card G : MonObj.Γ Λ) *
       (1 : AddChar G (MonObj.Γ Λ)) (-c))).asHom = eps
-  simp only [← Category.assoc, hu, AddChar.one_apply, mul_one,
+  simp only [← Category.assoc, hu, one_apply, mul_one,
     Finset.sum_const, Finset.card_univ]
   rw [← Preadditive.comp_nsmul, ← End.nsmul_asHom, ← map_nsmul r, nsmul_eq_mul,
     Ring.mul_inverse_cancel _ hn, map_one, End.one_asHom]

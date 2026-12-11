@@ -46,6 +46,32 @@ section AffineMorphism
 
 variable (k : Type u) [Field k] {Y : Scheme.{u}} [X.Over (Spec (.of k))] [Y.Over (Spec (.of k))]
 
+/-- `H^q` of the underlying abelian sheaf is `H^q` of the sheaf of modules. This is `Iso.refl`,
+but identifying the two group structures is expensive for the kernel, so it is done once here. -/
+private noncomputable def functorHObjIso {Z : Scheme.{u}} (M : Z.Modules) (q : ℕ) :
+    (Sheaf.functorH.{u} (Opens.grothendieckTopology Z) q).obj
+        ((SheafOfModules.toSheaf Z.ringCatSheaf).obj M) ≅ AddCommGrpCat.of (M.H q) :=
+  Iso.refl _
+
+/-- `H^q` of the pushforward of the underlying abelian sheaf is `H^q` of the pushforward
+sheaf of modules, by `Iso.refl` (see `functorHObjIso`). -/
+private noncomputable def functorHPushforwardIso {Y : Scheme.{u}} (g : X ⟶ Y) (M : X.Modules)
+    (q : ℕ) :
+    (Sheaf.functorH.{u} (Opens.grothendieckTopology Y) q).obj
+        ((TopCat.Sheaf.pushforwardAb g.base).obj ((SheafOfModules.toSheaf X.ringCatSheaf).obj M)) ≅
+      AddCommGrpCat.of (((pushforward g).obj M).H q) :=
+  Iso.refl _
+
+/-- The `k`-linear equivalence `H^q(X, M) ≃ H^q(Y, N)` induced by an isomorphism of
+cohomology groups which commutes with multiplication by scalars. -/
+private noncomputable def cohomologyLinearEquivOfAddIso {M : X.Modules} {N : Y.Modules} {q : ℕ}
+    (φ : AddCommGrpCat.of (M.H q) ≅ AddCommGrpCat.of (N.H q))
+    (hφ : ∀ (c : k) (x : M.H q), φ.hom (H.map (M.smulHom (globalSectionsRingHom k c)) q x) =
+      H.map (N.smulHom (globalSectionsRingHom k c)) q (φ.hom x)) :
+    (cohomologyFunctor k q).obj M ≃ₗ[k] (cohomologyFunctor k q).obj N :=
+  { toAddEquiv := φ.addCommGroupIsoToAddEquiv
+    map_smul' := hφ }
+
 /-- **Cohomology along an affine morphism.** Let `g : X ⟶ Y` be an affine morphism of
 `k`-schemes. Then `H^q(X, ℱ) ≅ H^q(Y, g_* ℱ)`, `k`-linearly and naturally in the quasi-coherent
 `𝒪_X`-module `ℱ`. -/
@@ -81,10 +107,8 @@ theorem nonempty_cohomologyFunctor_iso_pushforward_of_isAffineHom (g : X ⟶ Y)
   -- The components are `k`-linear: multiplication by `c` on `H^q(Y, g_* ℱ)` is induced by
   -- multiplication by `g^♯ c` on `ℱ`.
   refine ⟨NatIso.ofComponents (fun ℱ ↦ LinearEquiv.toModuleIso
-    ({ toAddEquiv := (e.app (F ℱ)).addCommGroupIsoToAddEquiv
-       map_smul' := fun c x ↦ ?_ } : (Q.ι ⋙ cohomologyFunctor k q).obj ℱ ≃ₗ[k]
-        (Q.ι ⋙ pushforward g ⋙ cohomologyFunctor k q).obj ℱ)) fun {ℱ ℱ'} φ ↦ ?_⟩
-  · exact hsmul ℱ c x
+    (cohomologyLinearEquivOfAddIso k ((functorHObjIso ℱ.obj q).symm ≪≫ e.app (F ℱ) ≪≫
+      functorHPushforwardIso g ℱ.obj q) (hsmul ℱ))) fun {ℱ ℱ'} φ ↦ ?_⟩
   · ext x
     exact hE φ x
 

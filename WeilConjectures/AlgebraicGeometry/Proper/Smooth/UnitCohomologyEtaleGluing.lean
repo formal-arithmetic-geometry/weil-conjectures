@@ -241,40 +241,20 @@ lemma localComparison_naturality {V V' : S.Etale} [IsAffine V.left] [IsAffine V'
     rw [unitCohomologyPullback_etalePullbackMap_smul, unitCohomologyPullback_etalePullbackMap_comp,
       localComparison_smul_pullback_sealed f q c b x, sealedRestriction_smul_apply,
       sealedRestriction_comp_apply]
+    rw [show opensLerayMap f q c.W = opensLerayMap f q (c.comp g).W from rfl]
     exact localComparison_smul_pullback_sealed f q (c.comp g) (g.left.appTop b) x
 
 /-- The local comparison does not change when the chart is shrunk to a smaller affine open. -/
 lemma localComparison_shrink {V : S.Etale} [IsAffine V.left] (c c' : AffineChart V)
     (e : c'.W ≤ c.W) : localComparison f q c' = localComparison f q c := by
-  have hc : c = ⟨c.W, c.isAffineOpen, c'.hom ≫ (opensEtale S).map (homOfLE e)⟩ :=
-    AffineChart.ext_W rfl
-  rw [hc]
+  have hd : c.hom = c'.hom ≫ (opensEtale S).map (homOfLE e) := opensEtale_hom_ext _ _
   ext z
-  induction z using chart_induction f q ⟨c.W, c.isAffineOpen,
-    c'.hom ≫ (opensEtale S).map (homOfLE e)⟩ with
+  induction z using chart_induction f q c with
   | hadd x y hx hy => rw [map_add, map_add, hx, hy]
   | hgen b x =>
-    calc localComparison f q c' ((Limits.pullback.fst V.hom f).appTop b •
-          Modules.unitCohomologyPullback
-            (etalePullbackMap f (c'.hom ≫ (opensEtale S).map (homOfLE e))) q x)
-        = localComparison f q c' ((Limits.pullback.fst V.hom f).appTop b •
-          Modules.unitCohomologyPullback (etalePullbackMap f c'.hom) q
-            (Modules.unitCohomologyPullback
-              (etalePullbackMap f ((opensEtale S).map (homOfLE e))) q x)) := by
-          rw [unitCohomologyPullback_etalePullbackMap_comp]
-      _ = b • sealedRestriction (unitHigherDirectImage f q) c'.hom
-            (opensLerayMap f q c'.W (Modules.unitCohomologyPullback
-              (etalePullbackMap f ((opensEtale S).map (homOfLE e))) q x)) :=
-          localComparison_smul_pullback_sealed f q c' b _
-      _ = b • sealedRestriction (unitHigherDirectImage f q) c'.hom
-            (sealedRestriction (unitHigherDirectImage f q) ((opensEtale S).map (homOfLE e))
-              (opensLerayMap f q c.W x)) := by
-          rw [opensLerayMap_restrict_sealed]
-      _ = b • sealedRestriction (unitHigherDirectImage f q)
-            (c'.hom ≫ (opensEtale S).map (homOfLE e)) (opensLerayMap f q c.W x) := by
-          rw [sealedRestriction_comp_apply]
-      _ = _ := (localComparison_smul_pullback_sealed f q
-          ⟨c.W, c.isAffineOpen, c'.hom ≫ (opensEtale S).map (homOfLE e)⟩ b x).symm
+    rw [localComparison_smul_pullback_sealed f q c b x, hd,
+      ← unitCohomologyPullback_etalePullbackMap_comp, localComparison_smul_pullback_sealed f q c' b,
+      opensLerayMap_restrict_sealed, sealedRestriction_comp_apply]
 
 /-- The structure morphism of an étale `S`-scheme with an affine chart lands in the chart. -/
 lemma AffineChart.hom_mem {V : S.Etale} (c : AffineChart V) (v : V.left) : V.hom v ∈ c.W := by

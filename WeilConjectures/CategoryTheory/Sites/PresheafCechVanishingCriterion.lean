@@ -44,7 +44,7 @@ theorem isZero_H'_of_presheafCech_vanishing
       Subsingleton
         (Abelian.Ext ((presheafToSheaf J AddCommGrpCat).obj (P ⋙ AddCommGrpCat.free)) F n) := by
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro P hn
       apply subsingleton_of_forall_eq 0
       intro x

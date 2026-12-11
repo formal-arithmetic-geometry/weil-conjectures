@@ -188,7 +188,7 @@ theorem exists_spread_purely_inseparable_factors
   have : IsNoetherianRing A' := IsNoetherianRing.of_finite A A'
   obtain ⟨t, ht, hzero, hpos⟩ := RingTheory.power_in_base_after_localization A' K' E L
   obtain ⟨s, hs, hdvd⟩ :=
-    (Algebra.IsIntegral.isIntegral (R := A) t).isAlgebraic.exists_nonzero_dvd
+    (Algebra.IsIntegral.isIntegral (R := A) t).isAlgebraic.exists_ne_zero_dvd
       (mem_nonZeroDivisors_iff_ne_zero.mpr ht)
   have hinj : Function.Injective (algebraMap A' E) := by
     intro x y hxy

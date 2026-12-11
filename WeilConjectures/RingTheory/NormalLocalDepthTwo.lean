@@ -85,7 +85,7 @@ private theorem finite_extension_surjective
         rfl }
   have hf : Function.Injective f := by
     intro b d hbd
-    have hnum : g b = g d := hj ((div_left_inj' hcn).mp hbd)
+    have hnum : g b = g d := hj ((div_left_inj₀ hcn).mp hbd)
     apply hr
     simp only [Algebra.smul_def]
     rw [← hg, ← hg, hnum]

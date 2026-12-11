@@ -847,7 +847,7 @@ private theorem pullbackConstraintsGeneric
     intro a b
     rw [hδF, hδX, hδY, hδ]
     convert! hsquare a b using 1
-    all_goals rw [transportedTensor_map]
+    rw [transportedTensor_map]
   obtain ⟨oL, hδL, hηL⟩ := squareOplaxData eY.functor eX.functor
     F L γ δ hsq
   let : L.OplaxMonoidal := oL

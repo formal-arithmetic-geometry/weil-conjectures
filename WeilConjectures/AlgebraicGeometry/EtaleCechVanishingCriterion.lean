@@ -13,6 +13,8 @@ public import Mathlib.CategoryTheory.Limits.Constructions.Over.Products
 public import Mathlib.CategoryTheory.Sites.SheafCohomology.Cech
 
 import Mathlib.Algebra.Homology.HomologySequence
+import Mathlib.CategoryTheory.Abelian.Exact
+import Mathlib.Algebra.Category.Grp.EpiMono
 import WeilConjectures.AlgebraicGeometry.EtaleSectionsSurjectiveOfCechH1
 import WeilConjectures.CategoryTheory.InjectiveSheafCechAcyclic
 import WeilConjectures.CategoryTheory.Abelian.RightDerived.LongExactSequence

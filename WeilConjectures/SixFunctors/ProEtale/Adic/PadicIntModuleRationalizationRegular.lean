@@ -523,7 +523,7 @@ lemma injective_padicDirectSumPresheafToAdicAbSheaf_app (U : X.ProEtᵒᵖ) :
   refine DirectSum.ext fun b ↦ ?_
   by_cases hb : b ∈ x.support
   · exact ULift.ext (ContinuousMap.ext fun t ↦ key t b hb)
-  · simpa using hb
+  · exact DFinsupp.notMem_support_iff.1 hb
 
 /-- `(q_b) ↦ ∑ b q_b` is locally injective. -/
 instance isLocallyInjective_padicDirectSumPresheafToAdicAbSheaf :

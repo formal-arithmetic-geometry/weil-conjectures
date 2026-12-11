@@ -450,7 +450,7 @@ theorem Monic.eval₂_mapRingHom_C_X_pow_sub_C_X {R : Type*} [CommRing R] {P : R
   nontriviality R
   have hm : (X ^ q - C X : R[X][X]).Monic :=
     monic_X_pow_sub_C _ ((hq 0).trans_le' (Nat.zero_le _)).ne'
-  have hd : (X ^ q - C X : R[X][X]).natDegree = q := natDegree_X_pow_sub_C
+  have hd : (X ^ q - C X : R[X][X]).natDegree = q := natDegree_X_pow_sub_C _
   rw [eval₂_eq_sum_range, Finset.sum_range_succ, hP.coeff_natDegree, map_one, one_mul]
   refine Monic.add_of_right (hm.pow _) ?_
   rw [degree_eq_natDegree (hm.pow _).ne_zero, hm.natDegree_pow, hd]

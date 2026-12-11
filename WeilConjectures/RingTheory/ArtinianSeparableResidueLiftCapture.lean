@@ -81,7 +81,7 @@ theorem exists_finiteEtale_artinian_residue_lift_capture
   -- The residue point lifts across the nilpotent maximal ideal of S.
   have hnil : IsNilpotent (IsLocalRing.maximalIdeal S) := by
     rw [← Ring.KrullDimLE.nilradical_eq_maximalIdeal]
-    exact IsArtinianRing.isNilpotent_nilradical
+    exact IsArtinianRing.isNilpotent_nilradical S
   let g : E →ₐ[D] S := FormallySmooth.lift (IsLocalRing.maximalIdeal S) hnil ψ
   have hg (x : E) : IsLocalRing.residue S (g x) = ψ x :=
     FormallySmooth.mk_lift (IsLocalRing.maximalIdeal S) hnil ψ x

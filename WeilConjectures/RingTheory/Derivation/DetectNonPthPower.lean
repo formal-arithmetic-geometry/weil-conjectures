@@ -89,7 +89,7 @@ private theorem clear_denominators
   induction hx using Algebra.adjoin_induction with
   | mem x hx =>
     obtain ⟨y, hy⟩ := hc x hx
-    exact ⟨y, by simpa only [Δ, Derivation.smul_apply, smul_eq_mul, Algebra.smul_def] using hy⟩
+    exact ⟨y, by simpa only [Δ, smul_apply, smul_eq_mul, Algebra.smul_def] using hy⟩
   | algebraMap a =>
     refine ⟨0, ?_⟩
     rw [map_zero]

@@ -45,7 +45,7 @@ theorem eq_prod_one_sub_inv_roots {K : Type*} [Field K] {Q : K[X]} (hQ : Q.Split
     rw [coeff_zero_eq_eval_zero, eval_multiset_prod, Multiset.map_map]
     simp
   have hc : Q.leadingCoeff * (Q.roots.map fun z ↦ -z).prod = 1 := by
-    have h := congrArg (coeff · 0) hQR
+    have h := congrArg (·.coeff 0) hQR
     rw [coeff_C_mul, hR, h0, mul_one] at h
     exact h.symm
   rw [hQR, hc, C_1, one_mul]

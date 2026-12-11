@@ -138,7 +138,7 @@ lemma powFrobenius_frobeniusEnd (M : FrobeniusModule.{u, v} K) (m : ℕ) :
   change (M.frobenius ^ m) x = (M.frobeniusEnd ^ m) x
   induction m with
   | zero => rfl
-  | succ m ih => rw [pow_succ, pow_succ, LinearEquiv.mul_apply, Module.End.mul_apply, ih]; rfl
+  | succ m ih => rw [pow_succ, pow_succ, mul_apply_eq_comp, mul_apply_eq_comp, ih]; rfl
 
 /-- If `α` is an eigenvalue of the Frobenius `F`, then `αᵐ` is an eigenvalue of `Fᵐ`. -/
 theorem hasEigenvalue_powFrobenius {M : FrobeniusModule.{u, v} K} {α : K}
@@ -152,7 +152,7 @@ theorem hasEigenvalue_powFrobenius {M : FrobeniusModule.{u, v} K} {α : K}
     induction n with
     | zero => simp
     | succ n ih =>
-      rw [pow_succ', Module.End.mul_apply, ih, map_smul, hx.1, smul_smul, pow_succ]
+      rw [pow_succ', mul_apply_eq_comp, ih, map_smul, hx.1, smul_smul, pow_succ]
   rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff, powFrobenius_frobeniusEnd]
   exact ⟨key m, hx.2⟩
 

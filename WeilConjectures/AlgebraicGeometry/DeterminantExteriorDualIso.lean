@@ -45,7 +45,7 @@ theorem exteriorSheaf_dual_iso (X : Scheme.{u}) (M : X.Modules) (d : ℕ)
       ⟨Presheaf.isLocallyInjective_of_coversTop hU _ fun V i g ↦ (hb V i g).1,
         Presheaf.isLocallySurjective_of_coversTop hU _ fun V i g ↦ (hb V i g).2⟩
   let : (SheafOfModules.toSheaf.{u} X.ringCatSheaf).ReflectsIsomorphisms :=
-    PresheafOfModules.instReflectsIsomorphismsSheafOfModulesSheafAddCommGrpCatToSheaf_1
+    PresheafOfModules.instReflectsIsomorphismsSheafOfModulesSheafAddCommGrpCatToSheaf
   have : IsIso f :=
     isIso_of_reflects_iso f (SheafOfModules.toSheaf.{u} X.ringCatSheaf)
   exact ⟨asIso f⟩

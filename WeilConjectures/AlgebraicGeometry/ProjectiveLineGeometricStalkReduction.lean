@@ -29,6 +29,33 @@ namespace AlgebraicGeometry
 
 open Scheme Etale
 
+/-- Eliminate the strictly henselian local rings of
+`Etale.projectiveLine_strictLocal_modelComparison` for an arbitrary remaining property `P`.
+Stated generically so that the kernel does not recheck the remaining property at each
+existential. -/
+private theorem strictLocalModel_elim
+    {P : ∀ (A B : Type u) (_ : CommRing A) (_ : CommRing B) (_ : HenselianLocalRing A)
+      (_ : HenselianLocalRing B) (_ : IsSepClosed (IsLocalRing.ResidueField A))
+      (_ : IsSepClosed (IsLocalRing.ResidueField B)) (φ : A →+* B) (_ : IsLocalHom φ), Prop}
+    {C : Prop}
+    (h : ∃ (A B : Type u) (cA : CommRing A) (cB : CommRing B),
+      letI := cA
+      letI := cB
+      ∃ (hA : HenselianLocalRing A) (hB : HenselianLocalRing B),
+        letI := hA
+        letI := hB
+        ∃ (sA : IsSepClosed (IsLocalRing.ResidueField A))
+          (sB : IsSepClosed (IsLocalRing.ResidueField B)),
+          letI := sA
+          letI := sB
+          ∃ (φ : A →+* B) (hφ : IsLocalHom φ), P A B cA cB hA hB sA sB φ hφ)
+    (k : ∀ (A B : Type u) (cA : CommRing A) (cB : CommRing B) (hA : HenselianLocalRing A)
+      (hB : HenselianLocalRing B) (sA : IsSepClosed (IsLocalRing.ResidueField A))
+      (sB : IsSepClosed (IsLocalRing.ResidueField B)) (φ : A →+* B) (hφ : IsLocalHom φ),
+      P A B cA cB hA hB sA sB φ hφ → C) : C := by
+  obtain ⟨A, B, cA, cB, hA, hB, sA, sB, φ, hφ, h⟩ := h
+  exact k A B cA cB hA hB sA sB φ hφ h
+
 /-- It suffices to identify the exchange for local maps of strictly henselian local rings.
 The premise is precisely the existing strict-local exchange statement, for every pair
 of strictly henselian bases and every degree. The conclusion applies it to the strict
@@ -89,20 +116,10 @@ theorem Etale.geometricStalk_projectiveLine_of_strictLocal
         Etale.cohomologyMap (ProjectiveSpace.map _ ι)
           ((sheafCompose _ (forget₂ (ModuleCat.{u + 1} Λ) AddCommGrpCat.{u + 1})).obj
             ((ProjectiveSpace.map _ σ)^*[ModuleCat.{u + 1} Λ].obj F)) q (e₁ x) := by
-  obtain ⟨A, B, cA, cB, hmodel⟩ :=
-    Etale.projectiveLine_strictLocal_modelComparison Λ sq σ τ ι hι hσ hτ F q
-  let := cA
-  let := cB
-  obtain ⟨hA, hB, hmodel⟩ := hmodel
-  let := hA
-  let := hB
-  obtain ⟨sA, sB, hmodel⟩ := hmodel
-  let := sA
-  let := sB
-  obtain ⟨φ, hφ, hmodel⟩ := hmodel
-  let := hφ
+  refine strictLocalModel_elim
+    (Etale.projectiveLine_strictLocal_modelComparison Λ sq σ τ ι hι hσ hτ F q)
+    fun A B cA cB hA hB sA sB φ hφ hmodel ↦ ?_
   obtain ⟨F₀, hF₀, a₁, a₂, b₁, b₂, ha, hb⟩ := hmodel
-  let := hF₀
   obtain ⟨e₁, e₂, he⟩ := hLocal A B φ F₀ q
   refine ⟨(a₁.trans e₁).trans b₁, (a₂.trans e₂).trans b₂, ?_⟩
   intro x

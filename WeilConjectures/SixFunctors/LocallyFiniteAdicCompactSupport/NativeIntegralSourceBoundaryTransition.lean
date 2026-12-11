@@ -134,7 +134,7 @@ theorem integralSourceBoundary_transition [G : NativeGeometry.{u} l]
     (completedTensor_realized_arrowHEq l D hl P c target i E h K) _
     ⟨rfl, rfl, heq_of_eq (integralComparison_inclusion_realized l D hl P c target i E h K)⟩
     _ _ (extended_integralComparison_core l D hl P c target i E h K) _ (ArrowHEq.refl _) _ _
-    (normalization_naturality_change l D hl P c target i E h K)
+    (by exact normalization_naturality_change l D hl P c target i E h K)
     (integralSourceBoundary_formula l D hl P c target i K bi hbi)
     (supportScalarTransition_arrowHEq l D hl P c target i E h K)
 

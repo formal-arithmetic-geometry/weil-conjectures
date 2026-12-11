@@ -36,7 +36,7 @@ lemma stoneCechIndicator_stoneCechUnit_eq_true_iff (a b : α) :
   simp
 
 /-- The clopen subset of `StoneCech α` cut out by the extended characteristic function of `a`. -/
-def stoneCechClopen (a : α) : Set (StoneCech α) := stoneCechIndicator a ⁻¹' {true}
+noncomputable def stoneCechClopen (a : α) : Set (StoneCech α) := stoneCechIndicator a ⁻¹' {true}
 
 lemma isClopen_stoneCechClopen (a : α) : IsClopen (stoneCechClopen a) :=
   (isClopen_discrete _).preimage (continuous_stoneCechIndicator a)

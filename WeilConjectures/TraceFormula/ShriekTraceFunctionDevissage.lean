@@ -378,7 +378,8 @@ theorem shriekTraceFunctionAt_of_isCompl
   have hPZ : ∀ x, x ∈ Pᶜ ↔ ∃ z : Spec (.of (AlgebraicClosure k)) ⟶ Z.left, z ≫ i.left = x.1 := by
     intro x
     have hrange : x.1.base default ∈ Set.range i.left.base ↔ x ∈ Pᶜ := by
-      rw [Set.mem_compl_iff, Set.mem_ofPred_eq, ← Set.mem_compl_iff, hcompl.compl_eq.symm]
+      rw [← hcompl.compl_eq, Set.mem_compl_iff, Set.mem_compl_iff]
+      rfl
     rw [← hrange]
     refine ⟨fun hx ↦ ⟨IsClosedImmersion.lift i.left x.1 ?_, IsClosedImmersion.lift_fac _ _ _⟩, ?_⟩
     · rw [Scheme.IdealSheafData.le_ker_iff_range_subset_support, Scheme.Hom.support_ker,

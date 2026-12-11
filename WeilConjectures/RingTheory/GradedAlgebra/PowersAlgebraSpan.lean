@@ -173,7 +173,7 @@ lemma powersAwayEval_injective : Function.Injective (powersAwayEval k h) := by
   obtain ⟨n, F, hF, rfl⟩ := Away.mk_surjective _ (powersLinearForm_mem k a i₀) z
   rw [powersAwayEval_mk] at hz
   have hF0 : F = 0 := by
-    refine Subtype.ext (Polynomial.ext fun e ↦ ?_)
+    refine Subtype.ext (AddMonoidAlgebra.ext <| Finsupp.ext fun e ↦ ?_)
     rcases eq_or_ne e n with rfl | he
     · simpa using hz
     · simpa using (mem_powersGrading_iff.mp (by simpa using hF)) e he

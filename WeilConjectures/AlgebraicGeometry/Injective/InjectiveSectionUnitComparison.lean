@@ -37,7 +37,7 @@ private theorem augmentation_unit_algebra {C D E : Type*}
     congrArg (fun t ↦ a ≫ Ev.map z.inv ≫ Ev.map t) hn
 
 attribute [local implicit_reducible] Scheme.Modules Scheme.Modules.Hom
-  Scheme.Modules.instCategory Scheme.Modules.instAbelian TopCat.Sheaf
+  Scheme.Modules.instCategory Scheme.Modules.instAbelian
 
 variable [∀ Y : Scheme.{u},
   HasDerivedCategory.{w} (SheafOfModules.{u} (moduleRings Y.toRingedSpace))]

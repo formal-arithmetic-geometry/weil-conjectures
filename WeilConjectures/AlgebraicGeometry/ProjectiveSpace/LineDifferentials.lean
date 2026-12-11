@@ -248,19 +248,17 @@ include hij in
 lemma bijective_polyToChart : Function.Bijective (polyToChart k (i := i) (j := j)) := by
   have hB := bijective_sum_awayMonomial (n := ULift.{u} (Fin 2)) k (Set.singleton_nonempty i)
   let g : Polynomial k ≃ (laurentExponents ({i} : Set (ULift.{u} (Fin 2))) 0 →₀ k) :=
-    (Polynomial.toFinsuppIso k).toEquiv.trans
-      ((AddMonoidAlgebra.coeffEquiv (R := k) (M := ℕ)).trans
-        (Finsupp.equivCongrLeft (coordExpEquiv hij)))
+    (AddMonoidAlgebra.coeffEquiv (R := k) (M := ℕ)).trans
+      (Finsupp.equivCongrLeft (coordExpEquiv hij))
   convert hB.comp g.bijective using 1
   funext p
   rw [Function.comp_apply]
-  simp only [g, Equiv.trans_apply, RingEquiv.toEquiv_eq_coe, RingEquiv.coe_toEquiv,
-    Polynomial.toFinsuppIso_apply, AddMonoidAlgebra.coeffEquiv_apply,
+  simp only [g, Equiv.trans_apply, AddMonoidAlgebra.coeffEquiv_apply,
     Finsupp.equivCongrLeft_apply, Finsupp.sum_equivMapDomain]
   rw [polyToChart, Polynomial.coe_eval₂RingHom, Polynomial.eval₂_eq_sum, Polynomial.sum_def,
-    Finsupp.sum, Polynomial.support_toFinsupp]
+    Finsupp.sum]
   refine Finset.sum_congr rfl fun m _ ↦ ?_
-  rw [Polynomial.toFinsupp_apply, ← chartFun_coordExpEquiv k hij]
+  rw [← chartFun_coordExpEquiv k hij]
   rfl
 
 /-- The ring isomorphism `k[X] ≅ Γ(D₊(xᵢ))`, `X ↦ xⱼ / xᵢ`. -/

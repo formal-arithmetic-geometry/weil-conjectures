@@ -80,6 +80,7 @@ private theorem unitEvaluation_bijective (X : Scheme.{u})
         rfl
       · change F.val.map (𝟙 (op ⊤)) x = x
         simp
+        rfl
   exact heval.comp F.unitHomEquiv.bijective
 
 private theorem unitExtComparison_zero_bijective (X : Scheme.{u})

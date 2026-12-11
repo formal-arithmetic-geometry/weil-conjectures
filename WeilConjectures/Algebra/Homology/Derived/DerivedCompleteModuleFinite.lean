@@ -18,6 +18,8 @@ import WeilConjectures.CategoryTheory.Triangulated.DerivedLimitExistence
 import WeilConjectures.RingTheory.FiniteModuleComplete
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Choose
+import Mathlib.Algebra.Category.Grp.EpiMono
+import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 import Mathlib.Algebra.Category.ModuleCat.AB
 import Mathlib.Algebra.Category.ModuleCat.Products
 import Mathlib.Algebra.Homology.DerivedCategory.FullyFaithful

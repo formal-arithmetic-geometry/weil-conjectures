@@ -71,8 +71,8 @@ theorem picard_directImage_fibre_cohomology_negative
     intro Y Z a
     let adj := Classical.choose (Modules.exists_tensorPullbackAdjunction a)
     let : (Modules.tensorPullback a).IsLeftAdjoint := ⟨_, ⟨adj⟩⟩
-    exact CategoryTheory.rightExactFunctor_le_additiveFunctor _ _ _ (by
-      rw [CategoryTheory.rightExactFunctor_iff]
+    exact CategoryTheory.preservesFiniteColimits_le_additiveFunctor _ _ _ (by
+      rw [CategoryTheory.ObjectProperty.preservesFiniteColimits_iff]
       infer_instance)
   let fW := pullback.snd f k
   let G := (Modules.tensorPullback (pullback.fst f k)).obj L

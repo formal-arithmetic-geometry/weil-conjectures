@@ -170,6 +170,7 @@ lemma mapModComapTensorIso_hom_natural {M M' N N' : Mod D R} (f : M ⟶ M') (g :
     ((G.mapMod R ⋙ Mod.comap ψ).map f ⊗ₘ (G.mapMod R ⋙ Mod.comap ψ).map g) ≫
         (G.mapModComapTensorIso ψ M' N').hom =
       (G.mapModComapTensorIso ψ M N).hom ≫ (G.mapMod R ⋙ Mod.comap ψ).map (f ⊗ₘ g) := by
+  let : (Mod.comap ψ).LaxMonoidal := (Mod.monoidal_comap ψ).toLaxMonoidal
   have h := LaxMonoidal.μ_natural (Mod.comap ψ) ((G.mapMod R).map f) ((G.mapMod R).map g)
   dsimp only [mapModComapTensorIso, Iso.trans_hom, Functor.mapIso_hom, asIso_hom, Functor.comp_map]
   simp only [Category.assoc]

@@ -29,8 +29,7 @@ noncomputable section
 namespace AlgebraicGeometry
 open Scheme.Modules
 
-attribute [local implicit_reducible] HomologicalComplex.homologyFunctor
-  ComplexShape.embeddingUpNat
+attribute [local implicit_reducible] ComplexShape.embeddingUpNat
 
 private theorem inverse_naturality {C : Type*} [Category C] {A B D E : C}
     (eK : A ≅ B) (eL : D ≅ E) (f : B ⟶ E) (g : A ⟶ D)
@@ -197,7 +196,7 @@ private theorem transport_roof_comparisons {C : Type*} [Category C]
   rw [hI, hJ]
   exact transport_equation m rI rJ nI nJ sI sJ sL betaN ellN betaZ ellZ hn hden hnum
 
-attribute [local instance_reducible] Scheme.Modules TopCat.Sheaf
+attribute [local instance_reducible] Scheme.Modules
 attribute [local implicit_reducible] Scheme.Modules.Hom
 attribute [local irreducible] moduleCohomologyFMap sectionExtendIso
 

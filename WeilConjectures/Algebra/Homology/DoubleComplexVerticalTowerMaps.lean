@@ -158,8 +158,10 @@ private lemma total_map_mono {K L : HomologicalComplex₂ C (ComplexShape.up ℕ
   intro n
   let π := ComplexShape.π (ComplexShape.up ℕ) (ComplexShape.up ℕ) (ComplexShape.up ℕ)
   have : Finite {i : ℕ × ℕ // π i = n} := by
-    refine Set.Finite.to_subtype ((Set.finite_Iic (n, n)).subset ?_)
-    rintro ⟨p, q⟩ (h : p + q = n)
+    refine Finite.of_injective (β := Set.Iic (n, n)) (fun i ↦ ⟨i.1, ?_⟩)
+      (fun _ _ h ↦ Subtype.ext (Subtype.mk.inj h))
+    obtain ⟨⟨p, q⟩, h⟩ := i
+    change p + q = n at h
     simp only [Set.mem_Iic, Prod.mk_le_mk]
     omega
   change Mono (GradedObject.mapMap (toGradedObjectMap f) π n)

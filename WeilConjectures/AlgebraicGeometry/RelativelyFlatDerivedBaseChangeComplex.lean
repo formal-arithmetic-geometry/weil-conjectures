@@ -130,6 +130,14 @@ private theorem relativelyFlat_tensorHasMapBifunctor (X : Scheme.{u})
   exact ((hasColimitsOfSizeShrink.{0, 0, u, u}
     (SheafOfModules.{u} (moduleRings X.toRingedSpace))).has_colimits_of_shape _).has_colimit _
 
+private instance hasColimitsOfShape_discrete (X : Scheme.{u}) (J : Type) :
+    HasColimitsOfShape (Discrete J)
+      (SheafOfModules.{u} (moduleRings X.toRingedSpace)) :=
+  (hasColimitsOfSizeShrink.{0, 0, u, u}
+    (SheafOfModules.{u} (moduleRings X.toRingedSpace))).has_colimits_of_shape _
+
+attribute [local instance 2000] Limits.instHasColimitOfHasColimitsOfShape
+
 private theorem relativelyFlat_isIso_transport
     {C D : Type*} [Category C] [Category D] (F : D ⥤ C)
     {A B U V : D} (a : A ≅ B) (b : U ≅ V) (c : B ⟶ U) (t : A ⟶ V)

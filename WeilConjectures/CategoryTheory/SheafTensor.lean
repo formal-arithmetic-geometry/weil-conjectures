@@ -38,8 +38,8 @@ namespace CategoryTheory
     [MonoidalCategory A] [SymmetricCategory A] [MonoidalClosed A] :
     MonoidalPreadditive A := by
   have left (X : A) : (tensorLeft X).Additive :=
-    rightExactFunctor_le_additiveFunctor A A _
-      ((rightExactFunctor_iff _).mpr inferInstance)
+    preservesFiniteColimits_le_additiveFunctor A A _
+      ((ObjectProperty.preservesFiniteColimits_iff _).mpr inferInstance)
   have right (X : A) : (tensorRight X).Additive :=
     Functor.additive_of_iso (BraidedCategory.tensorLeftIsoTensorRight X)
   exact

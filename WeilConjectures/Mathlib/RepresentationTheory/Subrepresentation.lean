@@ -421,7 +421,7 @@ def translateFun (g : G) (U : Subrepresentation (ρ.comp N.subtype)) :
     refine ⟨ρ (g⁻¹ * n * g) u, U.apply_mem_toSubmodule ⟨g⁻¹ * n * g, ?_⟩ hu, ?_⟩
     · simpa using ‹N.Normal›.conj_mem _ n.2 g⁻¹
     · simp only [MonoidHom.coe_comp, Subgroup.coe_subtype, Function.comp_apply]
-      rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul]
+      rw [← mul_apply_eq_comp, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
       simp [mul_assoc]
 
 variable {ρ N} in
@@ -430,10 +430,10 @@ theorem mem_translateFun {g : G} {U : Subrepresentation (ρ.comp N.subtype)} {v 
   change v ∈ U.toSubmodule.map (ρ g) ↔ _
   constructor
   · rintro ⟨u, hu, rfl⟩
-    rwa [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+    rwa [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
   · intro hv
     refine ⟨_, hv, ?_⟩
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
 
 /-- Translation `U ↦ ρ g U` by an element `g ∈ G` is an order automorphism of the lattice of
 subrepresentations of the restriction of `ρ` to a normal subgroup `N`. -/
@@ -442,19 +442,19 @@ def translate (g : G) :
   toFun := translateFun ρ N g
   invFun := translateFun ρ N g⁻¹
   left_inv U := SetLike.ext fun v ↦ by
-    simp only [mem_translateFun, inv_inv, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel,
-      map_one, Module.End.one_apply]
+    simp only [mem_translateFun, inv_inv, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel,
+      map_one, one_apply_eq_self]
   right_inv U := SetLike.ext fun v ↦ by
-    simp only [mem_translateFun, inv_inv, ← Module.End.mul_apply, ← map_mul, mul_inv_cancel,
-      map_one, Module.End.one_apply]
+    simp only [mem_translateFun, inv_inv, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel,
+      map_one, one_apply_eq_self]
   map_rel_iff' {U U'} := by
     change translateFun ρ N g U ≤ translateFun ρ N g U' ↔ U ≤ U'
     refine ⟨fun h v hv ↦ ?_, fun h v hv ↦ mem_translateFun.2 (h (mem_translateFun.1 hv))⟩
     have := @h (ρ g v) (by
-      rwa [mem_translateFun, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-        Module.End.one_apply])
-    rwa [mem_translateFun, ← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-      Module.End.one_apply] at this
+      rwa [mem_translateFun, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+        one_apply_eq_self])
+    rwa [mem_translateFun, ← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
+      one_apply_eq_self] at this
 
 variable {ρ N} in
 theorem mem_translate {g : G} {U : Subrepresentation (ρ.comp N.subtype)} {v : V} :

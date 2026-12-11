@@ -29,7 +29,7 @@ public import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.HasSheafComposeFo
 
 @[expose] public section
 
-universe u w
+universe u w wO
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory TopologicalSpace
 
@@ -94,7 +94,8 @@ private local instance roofComparison_localTotal (X : Scheme.{u}) (U : X.Opens)
       (SheafOfModules.{u} ((moduleRings X.toRingedSpace).over U)) ℤ) :
     HomologicalComplex.HasMapBifunctor A B
       (@curriedTensor _ _ (SheafOfModules.monoidalCategory (X.sheaf.over U))) (.up ℤ) :=
-  fun _ ↦ inferInstance
+  fun _ ↦ HasColimitsOfShape.has_colimit
+    (self := (roofComparison_localColimits X U).has_colimits_of_shape _) _
 
 private theorem equivalence_totalTensor_iso (X : Scheme.{u}) (U : X.Opens)
     (F : SheafOfModules.{u} ((moduleRings X.toRingedSpace).over U) ≌
@@ -157,6 +158,102 @@ private theorem flat_retract (Y : Scheme.{u})
   exact (ObjectProperty.flat_of_retract ⟨i, r, h⟩ hf).2
 
 
+/-- A strictly perfect complex on `U`, transported along `Modules.overEquiv U`, is K-flat. -/
+private theorem strictPerfect_overEquiv_isKFlat
+    {X : Scheme.{u}} (U : X.Opens)
+    (L : CochainComplex (SheafOfModules.{u} ((moduleRings X.toRingedSpace).over U)) ℤ)
+    (hL : IsStrictlyPerfect X U L) :
+    CochainComplex.IsKFlatTensor (R := U.toScheme.sheaf)
+      ((Equivalence.functor
+        (C := SheafOfModules.{u} ((moduleRings X.toRingedSpace).over U))
+        (D := SheafOfModules.{u} (moduleRings U.toScheme.toRingedSpace))
+        (Modules.overEquiv U)).mapHomologicalComplex (.up ℤ) |>.obj L) := by
+  let A := Equivalence.functor
+    (C := SheafOfModules.{u} ((moduleRings X.toRingedSpace).over U))
+    (D := SheafOfModules.{u} (moduleRings U.toScheme.toRingedSpace))
+    (Modules.overEquiv U)
+  let P := (A.mapHomologicalComplex (.up ℤ)).obj L
+  have hPbounded : ∃ b : ℤ, ∀ n : ℤ, b < n → IsZero (P.X n) := by
+    obtain ⟨a, b, hb⟩ := hL.1
+    exact ⟨b, fun n hn ↦ A.map_isZero (hb n (Or.inr hn))⟩
+  have hPflat : ∀ n : ℤ, SheafOfModules.IsFlat (P.X n) := by
+    intro n
+    obtain ⟨m, i, r, hir⟩ := hL.2 n
+    let ei : A.obj (SheafOfModules.free
+        (R := (moduleRings X.toRingedSpace).over U) (ULift.{u} (Fin m))) ≅
+        SheafOfModules.free (R := moduleRings U.toScheme.toRingedSpace)
+          (ULift.{u} (Fin m)) :=
+      (SheafOfModules.mapFreeIso A _
+        (U.sheafOfModulesEquivOverUnit (moduleRings X.toRingedSpace)).symm).symm
+    apply flat_retract U.toScheme (P.X n) (ULift.{u} (Fin m))
+      (A.map i ≫ ei.hom) (ei.inv ≫ A.map r)
+    change (A.map i ≫ ei.hom) ≫ ei.inv ≫ A.map r = 𝟙 (A.obj (L.X n))
+    simp only [Category.assoc, Iso.hom_inv_id_assoc, ← Functor.map_comp, hir]
+    exact A.map_id _
+  exact CochainComplex.isKFlat_of_boundedAbove_flat_ringedSpace
+    U.toScheme.toRingedSpace P hPbounded hPflat
+
+/-- The comparison of `strictPerfect_openTensor_comparison`, transported along the
+equivalence `Modules.overEquiv U`. -/
+private theorem strictPerfect_openTensor_comparison_aux
+    {X : Scheme.{u}}
+    [HasDerivedCategory.{w} (SheafOfModules.{u} (moduleRings X.toRingedSpace))]
+    [∀ U : X.Opens,
+      HasDerivedCategory.{w} (SheafOfModules.{u} ((moduleRings X.toRingedSpace).over U))]
+    (E : schemeDerivedCategory X)
+    (G K : CochainComplex (SheafOfModules.{u} (moduleRings X.toRingedSpace)) ℤ)
+    (eK : DerivedCategory.Q.obj K ≅ E ⊗ DerivedCategory.Q.obj G)
+    (U : X.Opens)
+    [HasDerivedCategory.{wO} (SheafOfModules.{u} (moduleRings U.toScheme.toRingedSpace))]
+    (L : CochainComplex (SheafOfModules.{u} ((moduleRings X.toRingedSpace).over U)) ℤ)
+    (hL : IsStrictlyPerfect X U L)
+    (eL : (SheafOfModules.overFunctor.{u}
+      (moduleRings X.toRingedSpace) U).mapDerivedCategory.obj E ≅ DerivedCategory.Q.obj L) :
+    Nonempty
+      (DerivedCategory.Q.obj
+        ((Equivalence.functor
+            (C := SheafOfModules.{u} ((moduleRings X.toRingedSpace).over U))
+            (D := SheafOfModules.{u} (moduleRings U.toScheme.toRingedSpace))
+            (Modules.overEquiv U)).mapHomologicalComplex (.up ℤ) |>.obj
+          (((SheafOfModules.overFunctor.{u} (moduleRings X.toRingedSpace) U).mapHomologicalComplex
+            (ComplexShape.up ℤ)).obj K)) ≅
+        DerivedCategory.Q.obj
+          ((Equivalence.functor
+            (C := SheafOfModules.{u} ((moduleRings X.toRingedSpace).over U))
+            (D := SheafOfModules.{u} (moduleRings U.toScheme.toRingedSpace))
+            (Modules.overEquiv U)).mapHomologicalComplex (.up ℤ) |>.obj
+            (CochainComplex.mapBifunctor L
+              (((SheafOfModules.overFunctor.{u} (moduleRings X.toRingedSpace)
+                U).mapHomologicalComplex (ComplexShape.up ℤ)).obj G)
+              (@curriedTensor _ _
+                (SheafOfModules.monoidalCategory (X.sheaf.over U)))))) := by
+  classical
+  let R := SheafOfModules.overFunctor.{u} (moduleRings X.toRingedSpace) U
+  let A := Equivalence.functor
+    (C := SheafOfModules.{u} ((moduleRings X.toRingedSpace).over U))
+    (D := SheafOfModules.{u} (moduleRings U.toScheme.toRingedSpace))
+    (Modules.overEquiv U)
+  let AC := A.mapHomologicalComplex (.up ℤ)
+  let RC := R.mapHomologicalComplex (.up ℤ)
+  let P := AC.obj L
+  let N := AC.obj (RC.obj G)
+  have hP : CochainComplex.IsKFlatTensor (R := U.toScheme.sheaf) P :=
+    strictPerfect_overEquiv_isKFlat U L hL
+  obtain ⟨t⟩ := derivedTensor_openRestriction_iso_universes X U E (DerivedCategory.Q.obj G)
+  let dL : (R ⋙ A).mapDerivedCategory.obj E ≅ DerivedCategory.Q.obj P :=
+    (Functor.mapDerivedCategoryCompIso R A).symm.app E ≪≫
+      A.mapDerivedCategory.mapIso eL ≪≫ A.mapDerivedCategoryFactors.app L
+  let dG : (R ⋙ A).mapDerivedCategory.obj (DerivedCategory.Q.obj G) ≅
+      DerivedCategory.Q.obj N := (R ⋙ A).mapDerivedCategoryFactors.app G
+  obtain ⟨c⟩ := kFlat_derivedTensor_comparison_natIso U.toScheme
+    ((Functor.const (Discrete PUnit.{1})).obj P)
+    ((Functor.const (Discrete PUnit.{1})).obj N) (fun _ ↦ hP)
+  obtain ⟨e, he⟩ := exists_localizedOpen_tensor_equivalence X U
+  obtain ⟨z⟩ := equivalence_totalTensor_iso X U (Modules.overEquiv U) e he L (RC.obj G)
+  exact ⟨((R ⋙ A).mapDerivedCategoryFactors.app K).symm ≪≫
+    (R ⋙ A).mapDerivedCategory.mapIso eK ≪≫ t ≪≫ tensorIso dL dG ≪≫
+    (c.app ⟨PUnit.unit⟩).app ⟨PUnit.unit⟩ ≪≫ DerivedCategory.Q.mapIso z.symm⟩
+
 -- Tensor comparison transports through complex and derived module equivalences.
 /-- The open restriction of the derived tensor is computed by the ordinary total tensor.
 -/
@@ -197,47 +294,9 @@ private theorem strictPerfect_openTensor_comparison
     (Modules.overEquiv U)
   let AC := A.mapHomologicalComplex (.up ℤ)
   let RC := R.mapHomologicalComplex (.up ℤ)
-  let P := AC.obj L
-  let N := AC.obj (RC.obj G)
-  have hPbounded : ∃ b : ℤ, ∀ n : ℤ, b < n → IsZero (P.X n) := by
-    obtain ⟨a, b, hb⟩ := hL.1
-    exact ⟨b, fun n hn ↦ A.map_isZero (hb n (Or.inr hn))⟩
-  have hPflat : ∀ n : ℤ, SheafOfModules.IsFlat (P.X n) := by
-    intro n
-    obtain ⟨m, i, r, hir⟩ := hL.2 n
-    let ei : A.obj (SheafOfModules.free
-        (R := (moduleRings X.toRingedSpace).over U) (ULift.{u} (Fin m))) ≅
-        SheafOfModules.free (R := moduleRings U.toScheme.toRingedSpace)
-          (ULift.{u} (Fin m)) :=
-      (asIso (sigmaComparison A (fun _ : ULift.{u} (Fin m) ↦
-        SheafOfModules.unit ((moduleRings X.toRingedSpace).over U)))).symm ≪≫
-      Sigma.mapIso (fun _ ↦ U.sheafOfModulesEquivOverUnit (moduleRings X.toRingedSpace))
-    apply flat_retract U.toScheme (P.X n) (ULift.{u} (Fin m))
-      (A.map i ≫ ei.hom) (ei.inv ≫ A.map r)
-    change (A.map i ≫ ei.hom) ≫ ei.inv ≫ A.map r = 𝟙 (A.obj (L.X n))
-    simp only [Category.assoc, Iso.hom_inv_id_assoc, ← Functor.map_comp, hir]
-    exact A.map_id _
-  have hP : CochainComplex.IsKFlatTensor (R := U.toScheme.sheaf) P :=
-    CochainComplex.isKFlat_of_boundedAbove_flat_ringedSpace
-      U.toScheme.toRingedSpace P hPbounded hPflat
-  obtain ⟨t⟩ := derivedTensor_openRestriction_iso_universes X U E (DerivedCategory.Q.obj G)
-  let dL : (R ⋙ A).mapDerivedCategory.obj E ≅ DerivedCategory.Q.obj P :=
-    (Functor.mapDerivedCategoryCompIso R A).symm.app E ≪≫
-      A.mapDerivedCategory.mapIso eL ≪≫ A.mapDerivedCategoryFactors.app L
-  let dG : (R ⋙ A).mapDerivedCategory.obj (DerivedCategory.Q.obj G) ≅
-      DerivedCategory.Q.obj N := (R ⋙ A).mapDerivedCategoryFactors.app G
-  obtain ⟨c⟩ := kFlat_derivedTensor_comparison_natIso U.toScheme
-    ((Functor.const (Discrete PUnit.{1})).obj P)
-    ((Functor.const (Discrete PUnit.{1})).obj N) (fun _ ↦ hP)
   let T := CochainComplex.mapBifunctor L (RC.obj G)
     (@curriedTensor _ _ (SheafOfModules.monoidalCategory (X.sheaf.over U)))
-  obtain ⟨e, he⟩ := exists_localizedOpen_tensor_equivalence X U
-  obtain ⟨z⟩ := equivalence_totalTensor_iso X U (Modules.overEquiv U) e he L (RC.obj G)
-  let d : DerivedCategory.Q.obj (AC.obj (RC.obj K)) ≅
-      DerivedCategory.Q.obj (AC.obj T) :=
-    ((R ⋙ A).mapDerivedCategoryFactors.app K).symm ≪≫
-      (R ⋙ A).mapDerivedCategory.mapIso eK ≪≫ t ≪≫ tensorIso dL dG ≪≫
-      (c.app ⟨PUnit.unit⟩).app ⟨PUnit.unit⟩ ≪≫ DerivedCategory.Q.mapIso z.symm
+  obtain ⟨d⟩ := strictPerfect_openTensor_comparison_aux E G K eK U L hL eL
   let eqv : SheafOfModules.{u} ((moduleRings X.toRingedSpace).over U) ≌
       SheafOfModules.{u} (moduleRings U.toScheme.toRingedSpace) := Modules.overEquiv U
   let eC := eqv.mapHomologicalComplex (.up ℤ)

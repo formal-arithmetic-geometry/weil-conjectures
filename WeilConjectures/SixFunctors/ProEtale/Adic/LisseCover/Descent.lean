@@ -53,6 +53,37 @@ lemma adicUpperStarCongr_inv_app_hom {Q P : Scheme.{u}} {x y : Q ⟶ P} (p : x =
   subst p
   rfl
 
+/-- A relation between pullbacks of a morphism of `ℓ`-adic sheaves, read on underlying sheaves
+through `ProEtale.upperStarComp'`. Stated for arbitrary `P`, `Q` and `φ`, so that the identification
+of the underlying sheaves of the pullbacks is made once. -/
+private lemma upperStarComp'_eq_of_adicUpperStar {W' : Scheme.{u}} (f : W ⟶ T)
+    (a b : W' ⟶ W) (w : W' ⟶ T) (ha : w = a ≫ f) (hb : w = b ≫ f)
+    {P Q : AdicSheaf l T} (u : (f)^*ᵃ[l].obj P ⟶ (f)^*ᵃ[l].obj Q)
+    (F : Sheaf (Scheme.ProEt.topology T) (WeilCoefficients.{u} l)) (hF : P.X = F)
+    (φ : (f)^*[WeilCoefficients.{u} l].obj F ⟶ (f)^*[WeilCoefficients.{u} l].obj Q.X)
+    (hφ : HEq u.hom φ)
+    (h : (adicUpperStarCongr l ha).hom.app P ≫ (adicUpperStarComp l a f).hom.app P ≫
+          (a)^*ᵃ[l].map u ≫ (adicUpperStarComp l a f).inv.app Q ≫
+            (adicUpperStarCongr l ha).inv.app Q =
+        (adicUpperStarCongr l hb).hom.app P ≫ (adicUpperStarComp l b f).hom.app P ≫
+          (b)^*ᵃ[l].map u ≫ (adicUpperStarComp l b f).inv.app Q ≫
+            (adicUpperStarCongr l hb).inv.app Q) :
+    (ProEtale.upperStarComp' (WeilCoefficients.{u} l) a f w ha).hom.app F ≫
+        (a)^*[WeilCoefficients.{u} l].map φ ≫
+          (ProEtale.upperStarComp' (WeilCoefficients.{u} l) a f w ha).inv.app Q.X =
+      (ProEtale.upperStarComp' (WeilCoefficients.{u} l) b f w hb).hom.app F ≫
+        (b)^*[WeilCoefficients.{u} l].map φ ≫
+          (ProEtale.upperStarComp' (WeilCoefficients.{u} l) b f w hb).inv.app Q.X := by
+  subst hF
+  obtain rfl := eq_of_heq hφ
+  have h' := congrArg (fun φ ↦ φ.hom) h
+  simp only [Mod.comp_hom', adicUpperStarComp_hom_app_hom, adicUpperStarComp_inv_app_hom,
+    adicUpperStarCongr_hom_app_hom, adicUpperStarCongr_inv_app_hom,
+    adicUpperStar_map_hom] at h'
+  simp only [ProEtale.upperStarComp', Iso.trans_hom, Iso.trans_inv, NatTrans.comp_app,
+    Category.assoc]
+  exact h'
+
 /-- **Descent of morphisms out of the unit along a pro-étale cover.** Let `f : W ⟶ T` be weakly
 étale, surjective and quasi-compact, and `M` an `ℓ`-adic sheaf on `T`. A morphism
 `v : ℚ̄_ℓ,W ⟶ f^* M` whose pullbacks along any two `a b : W' ⟶ W` with `a ≫ f = b ≫ f` agree
@@ -92,16 +123,13 @@ theorem exists_upperStar_map_eq_of_cover (f : W ⟶ T) [WeaklyEtale f] [Surjecti
     rw [reassoc_of% E₁ a w ha, reassoc_of% E₁ b w hb, ← reassoc_of% e, Iso.hom_inv_id_app_assoc,
       adicUpperStarCongr_inv_app ha qa, adicUpperStarCongr_inv_app hb qb,
       adicUpperStarCongr_hom_app_trans hab qb qa]
+  have hφ : ((adicUpperStarUnitIso l f).hom ≫ v).hom = upperStarAdicConstantSheafHom l f ≫ v.hom :=
+    rfl
   obtain ⟨φ', hφ'⟩ := ProEtale.exists_hom_of_upperStar f inferInstance
     (adicConstantSheaf l T) M.X (upperStarAdicConstantSheafHom l f ≫ v.hom)
-    (fun a b w ha hb _ _ _ ↦ by
-      have h := congrArg (fun φ ↦ φ.hom) (key a b w ha hb)
-      simp only [Mod.comp_hom', adicUpperStarComp_hom_app_hom, adicUpperStarComp_inv_app_hom,
-        adicUpperStarCongr_hom_app_hom, adicUpperStarCongr_inv_app_hom,
-        adicUpperStar_map_hom] at h
-      simp only [ProEtale.upperStarComp', Iso.trans_hom, Iso.trans_inv, NatTrans.comp_app,
-        Category.assoc]
-      exact h)
+    (fun a b w ha hb _ _ _ ↦ upperStarComp'_eq_of_adicUpperStar f a b w ha hb
+      ((adicUpperStarUnitIso l f).hom ≫ v) (adicConstantSheaf l T) rfl
+      (upperStarAdicConstantSheafHom l f ≫ v.hom) (heq_of_eq hφ) (key a b w ha hb))
   -- the descended morphism, through the image of `1`
   obtain ⟨w, hw⟩ := (bijective_globalSectionOfModHom M).2
     (((Sheaf.Γ _ _).map φ').hom (oneGlobalSection (l := l) T))

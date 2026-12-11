@@ -92,6 +92,8 @@ omit [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ C), GradedObject.HasTensor₄O
   [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ D), GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄]
   [∀ j, PreservesColimitsOfShape
     (Discrete (ComplexShape.π (.up ℤ) (.up ℤ) (.up ℤ) ⁻¹' {j})) G] in
+omit [∀ (X₁ : C), PreservesColimit (empty C) ((curriedTensor C).obj X₁)]
+  [∀ (X₁ : D), PreservesColimit (empty D) ((curriedTensor D).obj X₁)] in
 lemma mapCochainComplexεIso_hom_f_zero :
     (G.mapCochainComplexεIso).hom.f 0 =
       (singleObjXSelf (.up ℤ) 0 (𝟙_ D)).hom ≫ LaxMonoidal.ε G ≫

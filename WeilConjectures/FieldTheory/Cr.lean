@@ -111,7 +111,8 @@ instance IsAlgClosed.isCField_zero [IsAlgClosed K] : IsCField K 0 where
       ⟨_, Polynomial.eq_C_of_degree_eq_zero hdeg⟩
     have hqeq : q = Polynomial.C c * Polynomial.X ^ d := by
       refine Polynomial.eq_of_infinite_eval_eq _ _
-        ((Set.finite_singleton (0 : K)).infinite_compl.mono fun s (hs : s ≠ 0) => ?_)
+        ((Set.finite_singleton (0 : K)).infinite_compl.mono ?_)
+      intro s (hs : s ≠ 0)
       have hvs : v s 1 = fun i => s * v 1 s⁻¹ i := by
         ext i; simp only [v]; split_ifs <;> simp [hs]
       have hFs : eval (fun i => s * v 1 s⁻¹ i) F = s ^ d * eval (v 1 s⁻¹) F :=

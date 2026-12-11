@@ -93,7 +93,7 @@ theorem hasEigenvalue_of_mem_roots_reverse_of_isIntegralFrobeniusFactor {X : Sch
     (Int.castRingHom (PadicAlgCl l)), ← reverse_map (RingHom.injective_int _), hP l,
     frobeniusCharpolyRev_def] at hroot
   have hne : M.localPolynomial ≠ 0 := fun h ↦ by
-    simpa [FrobeniusModule.coeff_zero_localPolynomial] using congr(Polynomial.coeff $h 0)
+    simpa [FrobeniusModule.coeff_zero_localPolynomial] using congr(($h).coeff 0)
   have h := ((mem_roots_reverse_iff hne).1 ((mem_roots (reverse_eq_zero.not.2 hne)).2 hroot)).2
   have := LinearMap.hasEigenvalue_inv_of_eval_charpolyRev_eq_zero M.frobeniusEnd h
   rwa [inv_inv] at this

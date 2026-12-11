@@ -63,8 +63,8 @@ variable (S) in
 /-- The distinguished triangles of the pair category: the triangles which are isomorphic to the
 image under a stage inclusion `ι i` of a distinguished triangle of the stage `i`. -/
 def distinguishedTriangles : Set (Triangle S.PairCategory) :=
-  fun T ↦ ∃ (i : I) (τ : Triangle (C i)), τ ∈ distTriang (C i) ∧
-    Nonempty (T ≅ (S.ι i).mapTriangle.obj τ)
+  {T | ∃ (i : I) (τ : Triangle (C i)), τ ∈ distTriang (C i) ∧
+    Nonempty (T ≅ (S.ι i).mapTriangle.obj τ)}
 
 omit [∀ (i j : I) (h : i ≤ j), (S.T h).IsTriangulated] in
 lemma isomorphic_distinguished (T₁ : Triangle S.PairCategory)

@@ -10,6 +10,7 @@ public import Mathlib.CategoryTheory.Sites.Point.Skyscraper
 public import WeilConjectures.CategoryTheory.GrothendieckAbelian.HasSheafify
 public import WeilConjectures.CategoryTheory.GrothendieckAbelian.Sheaf
 public import WeilConjectures.Mathlib.AlgebraicGeometry.Sites.EtalePoint
+import Mathlib.Algebra.Category.Grp.EpiMono
 
 /-!
 # Identifying a cokernel of étale sheaves on geometric stalks

@@ -53,6 +53,8 @@ noncomputable def mapHomologicalComplexη :
 omit [∀ (X₁ X₂ X₃ X₄ : GradedObject I C), GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄]
   [∀ (X₁ X₂ X₃ X₄ : GradedObject I D), GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄]
   [∀ j, PreservesColimitsOfShape (Discrete (ComplexShape.π c c c ⁻¹' {j})) G] in
+omit [∀ (X₁ : C), PreservesColimit (empty C) ((curriedTensor C).obj X₁)]
+  [∀ (X₁ : D), PreservesColimit (empty D) ((curriedTensor D).obj X₁)] in
 lemma mapHomologicalComplexη_f_zero :
     (mapHomologicalComplexη c G).f 0 =
       G.map (singleObjXSelf c 0 (𝟙_ C)).hom ≫ η G ≫ (singleObjXSelf c 0 (𝟙_ D)).inv := by

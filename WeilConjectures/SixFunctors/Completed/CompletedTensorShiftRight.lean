@@ -633,7 +633,6 @@ attribute [local implicit_reducible] integralOperationsTensorOnGood
   integralOperationsGoodLocalization
   CategoryTheory.prod' CategoryTheory.uniformProd
   completedIntegralCommRingSheafUnrestricted
-  CategoryTheory.sheafCompose
 attribute [local irreducible] integralOperationsTensorComplexFunctor
   integralOperationsTensorTowerFunctor roosShiftOnSite DerivedCategory.Q
 

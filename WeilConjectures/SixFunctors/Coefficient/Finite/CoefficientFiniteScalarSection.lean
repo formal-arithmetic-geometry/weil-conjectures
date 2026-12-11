@@ -43,7 +43,7 @@ attribute [local implicit_reducible] CoefficientClosedStructure.tensor
   integralCoefficientSheaf integralCoefficientCommRingSheaf
   integralReductionTargetHasDerivedCategory coefficientFiniteHasDerived
   scalarReductionSourceDerived scalarReductionTargetDerived
-  CategoryTheory.sheafCompose CommRingCat.hasForgetToRingCat
+  CommRingCat.hasForgetToRingCat
 
 attribute [local semireducible] scalarReductionExtension
 attribute [local implicit_reducible] scalarReductionExtension

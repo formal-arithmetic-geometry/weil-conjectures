@@ -39,6 +39,7 @@ variable {C : Type*} [Category* C] [Preadditive C] [MonoidalCategory C] [HasZero
   [∀ (X₁ X₂ X₃ : GradedObject ℤ C), GradedObject.HasGoodTensor₁₂Tensor X₁ X₂ X₃]
   [∀ (X₁ X₂ X₃ : GradedObject ℤ C), GradedObject.HasGoodTensorTensor₂₃ X₁ X₂ X₃]
 
+omit [∀ (X₁ : C), PreservesColimit (Functor.empty C) ((curriedTensor C).obj X₁)] in
 /-- The Koszul braiding of cochain complexes over a symmetric category is symmetric. -/
 lemma braiding_hom_braiding_hom (hC : ∀ X Y : C, (β_ X Y).hom ≫ (β_ Y X).hom = 𝟙 _)
     (K L : CochainComplex C ℤ) :

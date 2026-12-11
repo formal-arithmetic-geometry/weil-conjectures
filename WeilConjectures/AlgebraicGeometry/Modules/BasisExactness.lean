@@ -63,8 +63,8 @@ theorem exactness_of_basis_sections
     change q.val.app (op W) (i.val.app (op W) s) = 0
     apply hsep H W
     intro U hUB hUW
-    rw [← hnat, ← hnat]
-    simpa using (hsections U hUB).2.1.apply_apply_eq_zero
+    rw [← hnat, ← hnat, map_zero]
+    exact (hsections U hUB).2.1.apply_apply_eq_zero
       (F.val.map (homOfLE hUW).op s)
   have hinj (W : X.Opens) : Function.Injective (i.val.app (op W)) := by
     intro s t hst

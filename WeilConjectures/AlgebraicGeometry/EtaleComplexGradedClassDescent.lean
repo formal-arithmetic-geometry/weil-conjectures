@@ -11,6 +11,7 @@ public import WeilConjectures.SixFunctors.Etale.UpperLowerStar.Coherence
 import WeilConjectures.AlgebraicGeometry.EtaleComplexFirstPageAbutment
 import WeilConjectures.CategoryTheory.SpectralSequenceFinitePageComparison
 import Mathlib.Algebra.Category.Grp.FilteredColimits
+import Mathlib.Algebra.Category.Grp.EpiMono
 
 /-! # Etale complex graded class descent
 

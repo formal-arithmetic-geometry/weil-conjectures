@@ -49,8 +49,11 @@ theorem uniform_bound_core
   intro U hU
   let F := RingedSpace.openModuleSections X.toRingedSpace (f ⁻¹ᵁ U)
   let : PreservesLimitsOfShape (Discrete ℕ) F := by
-    dsimp [F, RingedSpace.openModuleSections]
-    infer_instance
+    have : PreservesLimitsOfShape (Discrete ℕ)
+      (SheafOfModules.forget (moduleRings X.toRingedSpace)) := inferInstance
+    have : PreservesLimitsOfShape (Discrete ℕ)
+      (PresheafOfModules.toPresheaf (moduleRings X.toRingedSpace).obj) := inferInstance
+    exact comp_preservesLimitsOfShape _ (_ ⋙ _)
   exact isZero_homology_rightDerivedFunctor_of_cohomological_bound
     X F N (hN U hU) 0 E.obj E.property hE m (by omega)
 

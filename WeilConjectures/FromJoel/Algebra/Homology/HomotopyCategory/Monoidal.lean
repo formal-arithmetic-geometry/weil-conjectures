@@ -192,12 +192,14 @@ lemma triangle :
     exact (quotient C c).congr_map (CategoryTheory.MonoidalCategory.triangle K L)
 
 omit [∀ (X₁ X₂ X₃ X₄ : GradedObject I C), X₁.HasTensor₄ObjExt X₂ X₃ X₄] in
+omit [∀ (X₁ : C), PreservesColimit (empty C) ((curriedTensor C).obj X₁)] in
 lemma quotient_map_whiskerRight {K₁ L₁ : HomologicalComplex C c} (f₁ : K₁ ⟶ L₁)
     (K₂ : HomologicalComplex C c) :
     (quotient C c).map (f₁ ▷ K₂) =
       ((bifunctor C c).map ((quotient C c).map f₁)).app ((quotient C c).obj K₂) := rfl
 
 omit [∀ (X₁ X₂ X₃ X₄ : GradedObject I C), X₁.HasTensor₄ObjExt X₂ X₃ X₄] in
+omit [∀ (X₁ : C), PreservesColimit (empty C) ((curriedTensor C).obj X₁)] in
 lemma quotient_map_whiskerLeft (K₁ : HomologicalComplex C c) {K₂ L₂ : HomologicalComplex C c}
     (f₂ : K₂ ⟶ L₂) :
     (quotient C c).map (K₁ ◁ f₂) =

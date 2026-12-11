@@ -116,7 +116,7 @@ upstairs. This involves no restricted resolution or classical cohomology. -/
         (SheafOfModules.{u} (moduleRings X.toRingedSpace)) 0).obj F)).symm
 
 attribute [local implicit_reducible] Scheme.Modules Scheme.Modules.Hom
-  Scheme.Modules.instCategory Scheme.Modules.instAbelian TopCat.Sheaf
+  Scheme.Modules.instCategory Scheme.Modules.instAbelian
 
 set_option backward.isDefEq.respectTransparency true in
 set_option backward.isDefEq.respectTransparency.types true in

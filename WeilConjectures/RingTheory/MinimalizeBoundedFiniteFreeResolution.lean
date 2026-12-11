@@ -51,7 +51,7 @@ theorem minimalize_bounded_finite_free_resolution {R : Type u} [CommRing R]
     ∑ i : Fin (d + 1), Module.finrank R (P.complex.X i.val)
   generalize hn : rankSum P = n
   induction n using Nat.strong_induction_on generalizing P with
-  | h n ih =>
+  | ind n ih =>
     by_cases hminimal : ∀ i : ℕ, i < d →
         LinearMap.range (P.complex.d (i + 1) i).hom ≤
           IsLocalRing.maximalIdeal R • (⊤ : Submodule R (P.complex.X i))

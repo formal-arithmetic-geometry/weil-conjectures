@@ -156,7 +156,7 @@ theorem exists_supported_map_initial_ambient_lift
             (D := SheafOfModules.{u} (moduleRings U.toScheme.toRingedSpace))
             (Modules.overEquiv U)).mapDerivedCategory.map β = e.hom ≫ α := by
   set_option backward.isDefEq.respectTransparency true in
-  all_goals
+  focus
     classical
     let g := SheafOfModules.overFunctor.{u} (moduleRings X.toRingedSpace) U
     let L := SheafOfModules.extensionByZeroPresheaf.{u} (moduleRings X.toRingedSpace) U ⋙

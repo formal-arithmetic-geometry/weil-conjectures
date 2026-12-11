@@ -147,28 +147,12 @@ private theorem native_unit_pure (P Q : AdicSheaf l Y) (V : Y.ProEtᵒᵖ)
     ((Mod.ihomAdjunction P).homEquiv Q _ (𝟙 _)) V y x
   simpa using h
 
-
-private def canonicalInverseHom (l : ℕ) [Fact l.Prime] (Y : Scheme.{u})
-    (H : AdicModuleHomComparisonCore l Y) :
-    Functor.uncurry.obj (ProEtaleWeilSheaf.ordinaryIhomBifunctor l Y) ⋙
-        (NativeFrobenius.equivalence Y l).inverse ≅
-      (NativeFrobenius.equivalence Y l).inverse.op.prod
-        (NativeFrobenius.equivalence Y l).inverse ⋙
-          Functor.uncurry.obj
-            (SheafOfModules.homFunctor (R := NativeFrobenius.ring Y l)) :=
-  HomComparison.inverseHomComparison (NativeFrobenius.equivalence Y l)
-    (Functor.uncurry.obj (ProEtaleWeilSheaf.ordinaryIhomBifunctor l Y))
-    (Functor.uncurry.obj (SheafOfModules.homFunctor (R := NativeFrobenius.ring Y l)))
-    (NatIso.ofComponents
-      (fun MN ↦ NativeFrobenius.homComparison Y l H MN.1.unop MN.2)
-      (fun fg ↦ NativeFrobenius.homComparison_naturality Y l H fg.1.unop fg.2))
-
 -- Compare the explicit sheaf and module category presentations.
 private theorem canonical_inverseHom_evaluation
     (H : AdicModuleHomComparisonCore l Y) (P I : AdicSheaf l Y)
     (V : Y.ProEtᵒᵖ) (z : ((AdicSheaf.ihom P).obj I).X.obj.obj V)
     (x : P.X.obj.obj V) :
-    ((((canonicalInverseHom l Y H).hom.app (op P, I)).val.app
+    ((((ProEtaleWeilSheaf.kIso l Y H).hom.app (op P, I)).val.app
         (op (AsSmall.up.obj V.unop)) z).app
           (op (Over.mk (𝟙 (AsSmall.up.obj V.unop))))) x =
       adicComparisonEval P I V z x := by
@@ -179,7 +163,7 @@ private theorem canonical_inverse_tensor_pure
     (H : AdicModuleHomComparisonCore l Y)
     (d : ProEtaleWeilSheaf.OrdinaryRingedTensorUnderivedData l Y
       (WeilFrobeniusAction.topology Y) (NativeFrobenius.ring Y l)
-      (NativeFrobenius.equivalence Y l).symm (canonicalInverseHom l Y H))
+      (NativeFrobenius.equivalence Y l).symm (ProEtaleWeilSheaf.kIso l Y H))
     (P Q : AdicSheaf l Y) (V : Y.ProEtᵒᵖ)
     (y : Q.X.obj.obj V) (x : P.X.obj.obj V) :
     (d.underived P Q).inv.val.app (op (AsSmall.up.obj V.unop))
@@ -207,7 +191,7 @@ private theorem canonical_inverse_tensor_pure
     ((NativeFrobenius.equivalence Y l).inverse.obj ((Mod.tensorLeft P).obj Q))
     ((NativeFrobenius.equivalence Y l).inverse.map
         ((Mod.ihomAdjunction P).homEquiv Q _ (𝟙 _)) ≫
-      (canonicalInverseHom l Y H).hom.app (op P, (Mod.tensorLeft P).obj Q))
+      (ProEtaleWeilSheaf.kIso l Y H).hom.app (op P, (Mod.tensorLeft P).obj Q))
     (op (AsSmall.up.obj V.unop)) x y)
   simp only [SheafOfModules.comp_val, PresheafOfModules.comp_app,
     ModuleCat.comp_apply] at hv
@@ -216,7 +200,7 @@ private theorem canonical_inverse_tensor_pure
         ((NativeFrobenius.equivalence Y l).inverse.obj Q)
         ((NativeFrobenius.equivalence Y l).inverse.obj P)
         (op (AsSmall.up.obj V.unop)) y x) =
-    ((((canonicalInverseHom l Y H).hom.app (op P, (Mod.tensorLeft P).obj Q)).val.app
+    ((((ProEtaleWeilSheaf.kIso l Y H).hom.app (op P, (Mod.tensorLeft P).obj Q)).val.app
       (op (AsSmall.up.obj V.unop))
       (((Mod.ihomAdjunction P).homEquiv Q _ (𝟙 _)).hom.hom.app V y)).app
         (op (Over.mk (𝟙 (AsSmall.up.obj V.unop))))) x at hv
@@ -264,49 +248,26 @@ private theorem pure_tensor_ext
   exact h V x y
 
 -- Compare the explicit canonical functors and tensor instances.
-/-- The normalized canonical inverse comparison preserves the actual balanced swap. -/
-theorem canonical_ordinary_tensor_symmetry
-    (l : ℕ) [Fact l.Prime] (Y : Scheme.{u})
-    (H : AdicModuleHomComparisonCore l Y) :
-    let E := NativeFrobenius.equivalence Y l
-    let R := NativeFrobenius.ring Y l
-    let h : Functor.uncurry.obj (SheafOfModules.homFunctor (R := R)) ⋙ E.functor ≅
-        E.functor.op.prod E.functor ⋙ Functor.uncurry.obj (ordinaryIhomBifunctor l Y) :=
-      NatIso.ofComponents
-        (fun MN ↦ NativeFrobenius.homComparison Y l H MN.1.unop MN.2)
-        (fun fg ↦ NativeFrobenius.homComparison_naturality Y l H fg.1.unop fg.2)
-    let K := HomComparison.inverseHomComparison E
-      (Functor.uncurry.obj (ordinaryIhomBifunctor l Y))
-      (Functor.uncurry.obj (SheafOfModules.homFunctor (R := R))) h
-    ∀ (d : OrdinaryRingedTensorUnderivedData l Y (WeilFrobeniusAction.topology Y)
-        R E.symm K) (P Q : AdicSheaf l Y),
-      ∃ s : ((ordinaryTensorBifunctor l Y).obj Q).obj P ⟶
-          ((ordinaryTensorBifunctor l Y).obj P).obj Q,
-        (letI := SheafOfModules.isMonoidal_W_independentCoefficients R
-         letI := SheafOfModules.monoidalCategory R
-         letI := SheafOfModules.symmetricCategory R
-         E.inverse.map s ≫ (d.underived P Q).hom =
-           (d.underived Q P).hom ≫ (β_ (E.inverse.obj P) (E.inverse.obj Q)).hom) ∧
-        Mod.tensorπ P Q ≫ s.hom = (β_ P.X Q.X).hom ≫ Mod.tensorπ Q P := by
-  dsimp only
-  intro d P Q
+private theorem swap_square {l : ℕ} [Fact l.Prime] {Y : Scheme.{u}}
+    (H : AdicModuleHomComparisonCore l Y)
+    (d : OrdinaryRingedTensorUnderivedData l Y (WeilFrobeniusAction.topology Y)
+      (NativeFrobenius.ring Y l) (NativeFrobenius.equivalence Y l).symm
+      (kIso l Y H))
+    (P Q : AdicSheaf l Y)
+    (s : ((ordinaryTensorBifunctor l Y).obj Q).obj P ⟶
+      ((ordinaryTensorBifunctor l Y).obj P).obj Q)
+    (hs : Mod.tensorπ P Q ≫ s.hom = (β_ P.X Q.X).hom ≫ Mod.tensorπ Q P) :
+    letI := SheafOfModules.isMonoidal_W_independentCoefficients (NativeFrobenius.ring Y l)
+    letI := SheafOfModules.monoidalCategory (NativeFrobenius.ring Y l)
+    letI := SheafOfModules.symmetricCategory (NativeFrobenius.ring Y l)
+    (NativeFrobenius.equivalence Y l).inverse.map s ≫ (d.underived P Q).hom =
+      (d.underived Q P).hom ≫ (β_ ((NativeFrobenius.equivalence Y l).inverse.obj P)
+        ((NativeFrobenius.equivalence Y l).inverse.obj Q)).hom := by
   let E := NativeFrobenius.equivalence Y l
   let R := NativeFrobenius.ring Y l
   let _ := SheafOfModules.isMonoidal_W_independentCoefficients R
   let _ := SheafOfModules.monoidalCategory R
   let _ := SheafOfModules.symmetricCategory R
-  obtain ⟨b, hb⟩ := ordinary_relative_tensor_identification l Y
-  let s := (b Q P).hom ≫ (β_ P Q).hom ≫ (b P Q).inv
-  have hbinv : Mod.tensorObjπ Q P ≫ (b P Q).inv.hom = Mod.tensorπ Q P := by
-    rw [← hb P Q, Category.assoc, ← Mod.comp_hom', Iso.hom_inv_id]
-    rfl
-  have hs : Mod.tensorπ P Q ≫ s.hom = (β_ P.X Q.X).hom ≫ Mod.tensorπ Q P := by
-    change Mod.tensorπ P Q ≫
-      ((b Q P).hom.hom ≫ (β_ P Q).hom.hom ≫ (b P Q).inv.hom) = _
-    simp only [← Category.assoc, hb Q P, Mod.braiding_hom_hom,
-      Mod.tensorObjπ_braidingHomX]
-    rw [Category.assoc, hbinv]
-  refine ⟨s, ?_, hs⟩
   have hsq : (d.underived Q P).inv ≫ E.inverse.map s =
       (β_ (E.inverse.obj P) (E.inverse.obj Q)).hom ≫ (d.underived P Q).inv := by
     apply pure_tensor_ext R (E.inverse.obj P) (E.inverse.obj Q) _
@@ -333,5 +294,61 @@ theorem canonical_ordinary_tensor_symmetry
   rw [hsq]
   simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
   rfl
+
+-- The statement of `canonical_ordinary_tensor_symmetry` with its `let`s inlined. Stating `d`
+-- over `kIso` keeps the kernel from unfolding the module categories to compare spellings.
+private theorem symmetry_aux {l : ℕ} [Fact l.Prime] {Y : Scheme.{u}}
+    (H : AdicModuleHomComparisonCore l Y)
+    (d : OrdinaryRingedTensorUnderivedData l Y (WeilFrobeniusAction.topology Y)
+      (NativeFrobenius.ring Y l) (NativeFrobenius.equivalence Y l).symm
+      (kIso l Y H))
+    (P Q : AdicSheaf l Y) :
+    ∃ s : ((ordinaryTensorBifunctor l Y).obj Q).obj P ⟶
+        ((ordinaryTensorBifunctor l Y).obj P).obj Q,
+      (letI := SheafOfModules.isMonoidal_W_independentCoefficients (NativeFrobenius.ring Y l)
+       letI := SheafOfModules.monoidalCategory (NativeFrobenius.ring Y l)
+       letI := SheafOfModules.symmetricCategory (NativeFrobenius.ring Y l)
+       (NativeFrobenius.equivalence Y l).inverse.map s ≫ (d.underived P Q).hom =
+         (d.underived Q P).hom ≫ (β_ ((NativeFrobenius.equivalence Y l).inverse.obj P)
+           ((NativeFrobenius.equivalence Y l).inverse.obj Q)).hom) ∧
+      Mod.tensorπ P Q ≫ s.hom = (β_ P.X Q.X).hom ≫ Mod.tensorπ Q P := by
+  obtain ⟨b, hb⟩ := ordinary_relative_tensor_identification l Y
+  let s := (b Q P).hom ≫ (β_ P Q).hom ≫ (b P Q).inv
+  have hbinv : Mod.tensorObjπ Q P ≫ (b P Q).inv.hom = Mod.tensorπ Q P := by
+    rw [← hb P Q, Category.assoc, ← Mod.comp_hom', Iso.hom_inv_id]
+    rfl
+  have hs : Mod.tensorπ P Q ≫ s.hom = (β_ P.X Q.X).hom ≫ Mod.tensorπ Q P := by
+    change Mod.tensorπ P Q ≫
+      ((b Q P).hom.hom ≫ (β_ P Q).hom.hom ≫ (b P Q).inv.hom) = _
+    simp only [← Category.assoc, hb Q P, Mod.braiding_hom_hom,
+      Mod.tensorObjπ_braidingHomX]
+    rw [Category.assoc, hbinv]
+  exact ⟨s, swap_square H d P Q s hs, hs⟩
+
+/-- The normalized canonical inverse comparison preserves the actual balanced swap. -/
+theorem canonical_ordinary_tensor_symmetry
+    (l : ℕ) [Fact l.Prime] (Y : Scheme.{u})
+    (H : AdicModuleHomComparisonCore l Y) :
+    let E := NativeFrobenius.equivalence Y l
+    let R := NativeFrobenius.ring Y l
+    let h : Functor.uncurry.obj (SheafOfModules.homFunctor (R := R)) ⋙ E.functor ≅
+        E.functor.op.prod E.functor ⋙ Functor.uncurry.obj (ordinaryIhomBifunctor l Y) :=
+      NatIso.ofComponents
+        (fun MN ↦ NativeFrobenius.homComparison Y l H MN.1.unop MN.2)
+        (fun fg ↦ NativeFrobenius.homComparison_naturality Y l H fg.1.unop fg.2)
+    let K := HomComparison.inverseHomComparison E
+      (Functor.uncurry.obj (ordinaryIhomBifunctor l Y))
+      (Functor.uncurry.obj (SheafOfModules.homFunctor (R := R))) h
+    ∀ (d : OrdinaryRingedTensorUnderivedData l Y (WeilFrobeniusAction.topology Y)
+        R E.symm K) (P Q : AdicSheaf l Y),
+      ∃ s : ((ordinaryTensorBifunctor l Y).obj Q).obj P ⟶
+          ((ordinaryTensorBifunctor l Y).obj P).obj Q,
+        (letI := SheafOfModules.isMonoidal_W_independentCoefficients R
+         letI := SheafOfModules.monoidalCategory R
+         letI := SheafOfModules.symmetricCategory R
+         E.inverse.map s ≫ (d.underived P Q).hom =
+           (d.underived Q P).hom ≫ (β_ (E.inverse.obj P) (E.inverse.obj Q)).hom) ∧
+        Mod.tensorπ P Q ≫ s.hom = (β_ P.X Q.X).hom ≫ Mod.tensorπ Q P :=
+  fun d P Q ↦ symmetry_aux H d P Q
 
 end AlgebraicGeometry.ProEtaleWeilSheaf

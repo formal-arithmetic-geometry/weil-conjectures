@@ -55,6 +55,7 @@ variable {C : Type*} [Category* C] [Preadditive C] [MonoidalCategory C] [HasZero
   [∀ (X₁ X₂ X₃ : GradedObject ℤ C), GradedObject.HasGoodTensor₁₂Tensor X₁ X₂ X₃]
   [∀ (X₁ X₂ X₃ : GradedObject ℤ C), GradedObject.HasGoodTensorTensor₂₃ X₁ X₂ X₃]
 
+omit [∀ X₁, PreservesColimit (Functor.empty.{0} C) ((curriedTensor C).obj X₁)] in
 /-- On the summand `K.X p ⊗ L.X q`, left whiskering by `g : L ⟶ L'` is `K.X p ◁ g.f q`. -/
 @[reassoc]
 lemma ι_whiskerLeft (K : CochainComplex C ℤ) {L L' : CochainComplex C ℤ} (g : L ⟶ L')

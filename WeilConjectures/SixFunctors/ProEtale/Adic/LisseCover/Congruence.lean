@@ -275,7 +275,7 @@ subgroup has a limit `c` with `bₖ⁻¹ c` in the `k`-th congruence subgroup fo
 lemma exists_limit_congruenceSubgroup (b : ℕ → GL (Fin n) E)
     (hb : ∀ k, (b k)⁻¹ * b (k + 1) ∈ congruenceSubgroup E n k) :
     ∃ c, ∀ k, (b k)⁻¹ * c ∈ congruenceSubgroup E n k := by
-  have : CompleteSpace E := FiniteDimensional.complete ℚ_[l] E
+  have : CompleteSpace E := FiniteDimensional.completeSpace ℚ_[l] E
   -- the partial products
   have hmem {k m : ℕ} (h : k ≤ m) : (b k)⁻¹ * b m ∈ congruenceSubgroup E n k := by
     induction m, h using Nat.le_induction with

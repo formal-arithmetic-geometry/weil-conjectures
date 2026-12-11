@@ -148,10 +148,9 @@ theorem exists_unique_minimalFreeModel
   have hE : Nonempty (Q.obj C ≅ Q.obj E) := ⟨(asIso (Q.map φ)).symm⟩
   have hunits : ∀ x : IsLocalRing.maximalIdeal R, IsUnit (1 + (x : R)) := by
     intro x
-    apply Ideal.isUnit_of_sub_one_mem_jacobson_bot
-    rw [IsLocalRing.jacobson_eq_maximalIdeal, add_sub_cancel_left]
-    · exact x.property
-    · exact bot_ne_top
+    apply Ideal.isUnit_of_sub_one_mem_jacobson
+    rw [IsLocalRing.ringJacobson_eq_maximalIdeal, add_sub_cancel_left]
+    exact x.property
   obtain ⟨P, hPbound, hPterms, hPK, ⟨e⟩, hPfree⟩ :=
     exists_stablyFree_lift_mod_ideal (IsLocalRing.maximalIdeal R) hunits K hK E
       hEbound (fun i ↦ by

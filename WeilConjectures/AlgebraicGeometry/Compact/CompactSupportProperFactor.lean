@@ -196,7 +196,7 @@ private theorem plus_square (A : Type (u + 1)) [CommRing A]
         ((upperStar (ModuleCat.{u + 1} A) p).leftDerivedFunctor.obj
           ((comparisonUpperStar (ModuleCat.{u + 1} A) S).mapDerivedCategory.obj M.obj)))).1
   convert hc using 1 <;> simp only [Category.assoc]
-  all_goals rfl
+  rfl
 
 private theorem etale_mate_eq (A : Type (u + 1)) [CommRing A]
     {Z' Z S' S : Scheme.{u}} {h : Z' ⟶ Z} {p' : Z' ⟶ S'}

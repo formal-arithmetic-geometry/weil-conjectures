@@ -463,7 +463,7 @@ private theorem integral_continuous_unit {S : Type*} [TopologicalSpace S]
   have hb (x : S) : (d x).val⁻¹ ∈ continuousIntegers ℓ E := by
     change ‖(d x).val⁻¹‖₊ ≤ 1
     rw [← NNReal.coe_le_coe]
-    simp only [coe_nnnorm, NNReal.coe_one, norm_inv, hn, inv_one, le_refl]
+    simp only [coe_nnNorm, NNReal.coe_one, norm_inv, hn, inv_one, le_refl]
   let b : C(S, continuousIntegers ℓ E) := {
     toFun x := ⟨(d x).val⁻¹, hb x⟩
     continuous_toFun := Continuous.subtype_mk

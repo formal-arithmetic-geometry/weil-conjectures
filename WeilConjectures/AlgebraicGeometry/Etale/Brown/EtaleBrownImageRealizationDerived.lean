@@ -193,6 +193,105 @@ private theorem constant_equivalence
     ConstantScalarRestriction.isEquivalence J R
   exact Functor.isEquivalence_of_iso e
 
+section RightExists
+
+variable (O : Type (u + 1)) [CommRing O] (t : O) {V W : Scheme.{u}} (g : V ⟶ W) (n : ℕ)
+
+/-- The unit of the derived direct image, as a natural transformation. -/
+private def lowerStarDerivedUnit :
+    (Etale.lowerStar (ModuleCat.{u + 1} (strictEtaleBrownRing O t n)) g).mapHomologicalComplex
+        (.up ℤ) ⋙ DerivedCategory.Q ⟶
+      DerivedCategory.Q ⋙
+        (Etale.lowerStar (ModuleCat.{u + 1} (strictEtaleBrownRing O t n)) g).rightDerivedFunctor
+    where
+  app := strictEtaleBrownRightUnit O t g n
+  naturality := by
+    intro K L f
+    let G := Etale.lowerStar (ModuleCat.{u + 1} (strictEtaleBrownRing O t n)) g
+    change DerivedCategory.Q.map ((G.mapHomologicalComplex _).map f) ≫
+        G.rightDerivedFunctorUnitQ L =
+      G.rightDerivedFunctorUnitQ K ≫ G.rightDerivedFunctor.map (DerivedCategory.Q.map f)
+    exact G.rightDerivedFunctorUnitQ_naturality f
+
+variable {O t g n} (A : StrictEtaleOrdinaryImage O t g)
+  (B : CoefficientDerivedImage (A.lift n).modules (A.right n) (A.levelAdj n))
+  {PV : StrictEtaleEvaluation V O t} {PW : StrictEtaleEvaluation W O t}
+  (RV : StrictEtaleBrownRealization O t V PV)
+  (RW : StrictEtaleBrownRealization O t W PW)
+  [(strictEtaleBrownConstant O t V n).Additive] [(strictEtaleBrownConstant O t W n).Additive]
+
+/-- The derived unit of the image realization through `W`. -/
+private def imageDerivedUnit :
+    (A.right n ⋙ strictEtaleBrownConstant O t W n).mapHomologicalComplex (.up ℤ) ⋙
+        DerivedCategory.Q ⟶
+      DerivedCategory.Q ⋙ (B.direct ⋙ RW.derived n) :=
+  whiskerLeft ((A.right n).mapHomologicalComplex (.up ℤ)) (RW.factors n).inv ≫
+    whiskerRight B.directUnit (RW.derived n)
+
+/-- The derived unit of the realization through `V` followed by derived direct image. -/
+private def realizationDerivedUnit
+    (ordinaryRight : A.right n ⋙ strictEtaleBrownConstant O t W n ≅
+      strictEtaleBrownConstant O t V n ⋙
+        Etale.lowerStar (ModuleCat.{u + 1} (strictEtaleBrownRing O t n)) g) :
+    (A.right n ⋙ strictEtaleBrownConstant O t W n).mapHomologicalComplex (.up ℤ) ⋙
+        DerivedCategory.Q ⟶
+      DerivedCategory.Q ⋙ (RV.derived n ⋙
+        (Etale.lowerStar (ModuleCat.{u + 1} (strictEtaleBrownRing O t n)) g).rightDerivedFunctor) :=
+  whiskerRight (NatIso.mapHomologicalComplex ordinaryRight (.up ℤ)).hom DerivedCategory.Q ≫
+    whiskerLeft ((strictEtaleBrownConstant O t V n).mapHomologicalComplex (.up ℤ))
+      (lowerStarDerivedUnit O t g n) ≫
+    whiskerRight (RV.factors n).inv
+      (Etale.lowerStar (ModuleCat.{u + 1} (strictEtaleBrownRing O t n)) g).rightDerivedFunctor
+
+omit [(strictEtaleBrownConstant O t V n).Additive] in
+private theorem imageDerivedUnit_isRightDerivedFunctor :
+    (B.direct ⋙ RW.derived n).IsRightDerivedFunctor (imageDerivedUnit A B RW)
+      (HomologicalComplex.quasiIso (strictEtaleLevel V O t n) (.up ℤ)) := by
+  have : IsGrothendieckAbelian.{u + 1} (strictEtaleLevel V O t n) :=
+    isGrothendieckAbelian_coefficientUniverse _
+  have : Abelian.HasKInjectiveResolutions (strictEtaleLevel V O t n) := inferInstance
+  apply (derives (A.right n ⋙ strictEtaleBrownConstant O t W n)).isRightDerivedFunctor_of_isIso
+    (imageDerivedUnit A B RW)
+  intro I
+  have := B.computes I.obj I.property
+  change IsIso ((RW.factors n).inv.app _ ≫ (RW.derived n).map (B.directUnit.app I.obj))
+  infer_instance
+
+private theorem realizationDerivedUnit_isRightDerivedFunctor
+    (ordinaryRight : A.right n ⋙ strictEtaleBrownConstant O t W n ≅
+      strictEtaleBrownConstant O t V n ⋙
+        Etale.lowerStar (ModuleCat.{u + 1} (strictEtaleBrownRing O t n)) g) :
+    (RV.derived n ⋙
+        (Etale.lowerStar (ModuleCat.{u + 1} (strictEtaleBrownRing O t n)) g).rightDerivedFunctor
+      ).IsRightDerivedFunctor (realizationDerivedUnit A RV ordinaryRight)
+      (HomologicalComplex.quasiIso (strictEtaleLevel V O t n) (.up ℤ)) := by
+  have : (strictEtaleBrownConstant O t V n).IsEquivalence :=
+    constant_equivalence O t V n
+  have : (strictEtaleBrownConstant O t V n).PreservesKInjectiveComplexes := inferInstance
+  have : IsGrothendieckAbelian.{u + 1} (strictEtaleLevel V O t n) :=
+    isGrothendieckAbelian_coefficientUniverse _
+  have : Abelian.HasKInjectiveResolutions (strictEtaleLevel V O t n) := inferInstance
+  let G := Etale.lowerStar (ModuleCat.{u + 1} (strictEtaleBrownRing O t n)) g
+  let x := strictEtaleBrownConstant O t V n
+  apply (derives (A.right n ⋙ strictEtaleBrownConstant O t W n)).isRightDerivedFunctor_of_isIso
+    (realizationDerivedUnit A RV ordinaryRight)
+  intro I
+  have := I.property
+  have : CochainComplex.IsKInjective
+      ((x.mapHomologicalComplex (.up ℤ)).obj I.obj) := inferInstance
+  have hG : IsIso
+      ((lowerStarDerivedUnit O t g n).app ((x.mapHomologicalComplex (.up ℤ)).obj I.obj)) := by
+    change IsIso (G.rightDerivedFunctorUnitQ _)
+    rw [G.rightDerivedFunctorUnitQ_eq]
+    infer_instance
+  change IsIso (DerivedCategory.Q.map
+      ((NatIso.mapHomologicalComplex ordinaryRight (.up ℤ)).hom.app I.obj) ≫
+    (lowerStarDerivedUnit O t g n).app ((x.mapHomologicalComplex (.up ℤ)).obj I.obj) ≫
+    G.rightDerivedFunctor.map ((RV.factors n).inv.app I.obj))
+  infer_instance
+
+end RightExists
+
 /-- Construction of the normalized derived direct-image comparison.
 -/
 theorem etaleBrownImageRealization_right_exists
@@ -229,74 +328,30 @@ theorem etaleBrownImageRealization_right_exists
   have _hordinary := hordinary
   have := RV.val.ordinaryAdditive
   have := RW.val.ordinaryAdditive
-  have : (strictEtaleBrownConstant O t V n).IsEquivalence :=
-    constant_equivalence O t V n
-  have : (strictEtaleBrownConstant O t V n).PreservesKInjectiveComplexes := inferInstance
-  have : IsGrothendieckAbelian.{u + 1} (strictEtaleLevel V O t n) :=
-    isGrothendieckAbelian_coefficientUniverse _
-  have : Abelian.HasKInjectiveResolutions (strictEtaleLevel V O t n) := inferInstance
-  let F := A.right n
-  let G := Etale.lowerStar (ModuleCat.{u + 1} (strictEtaleBrownRing O t n)) g
-  let x := strictEtaleBrownConstant O t V n
-  let y := strictEtaleBrownConstant O t W n
-  let etaG : G.mapHomologicalComplex (.up ℤ) ⋙ DerivedCategory.Q ⟶
-      DerivedCategory.Q ⋙ G.rightDerivedFunctor :=
-    { app := strictEtaleBrownRightUnit O t g n
-      naturality := by
-        intro K L f
-        change DerivedCategory.Q.map ((G.mapHomologicalComplex _).map f) ≫
-            G.rightDerivedFunctorUnitQ L =
-          G.rightDerivedFunctorUnitQ K ≫ G.rightDerivedFunctor.map (DerivedCategory.Q.map f)
-        exact G.rightDerivedFunctorUnitQ_naturality f }
-  let cc := NatIso.mapHomologicalComplex ordinaryRight (.up ℤ)
-  let etaL : (F ⋙ y).mapHomologicalComplex (.up ℤ) ⋙ DerivedCategory.Q ⟶
-      DerivedCategory.Q ⋙ (B.direct ⋙ RW.derived n) :=
-    whiskerLeft (F.mapHomologicalComplex (.up ℤ)) (RW.factors n).inv ≫
-      whiskerRight B.directUnit (RW.derived n)
-  let etaR : (F ⋙ y).mapHomologicalComplex (.up ℤ) ⋙ DerivedCategory.Q ⟶
-      DerivedCategory.Q ⋙ (RV.derived n ⋙ G.rightDerivedFunctor) :=
-    whiskerRight cc.hom DerivedCategory.Q ≫
-      whiskerLeft (x.mapHomologicalComplex (.up ℤ)) etaG ≫
-      whiskerRight (RV.factors n).inv G.rightDerivedFunctor
-  have hL : (B.direct ⋙ RW.derived n).IsRightDerivedFunctor etaL
-      (HomologicalComplex.quasiIso (strictEtaleLevel V O t n) (.up ℤ)) := by
-    apply (derives (F ⋙ y)).isRightDerivedFunctor_of_isIso etaL
-    intro I
-    have := B.computes I.obj I.property
-    change IsIso ((RW.factors n).inv.app _ ≫ (RW.derived n).map (B.directUnit.app I.obj))
-    infer_instance
-  have hR : (RV.derived n ⋙ G.rightDerivedFunctor).IsRightDerivedFunctor etaR
-      (HomologicalComplex.quasiIso (strictEtaleLevel V O t n) (.up ℤ)) := by
-    apply (derives (F ⋙ y)).isRightDerivedFunctor_of_isIso etaR
-    intro I
-    have := I.property
-    have : CochainComplex.IsKInjective
-        ((x.mapHomologicalComplex (.up ℤ)).obj I.obj) := inferInstance
-    have hG : IsIso (etaG.app ((x.mapHomologicalComplex (.up ℤ)).obj I.obj)) := by
-      change IsIso (G.rightDerivedFunctorUnitQ _)
-      rw [G.rightDerivedFunctorUnitQ_eq]
-      infer_instance
-    change IsIso (DerivedCategory.Q.map (cc.hom.app I.obj) ≫
-      etaG.app ((x.mapHomologicalComplex (.up ℤ)).obj I.obj) ≫
-      G.rightDerivedFunctor.map ((RV.factors n).inv.app I.obj))
-    infer_instance
+  have := imageDerivedUnit_isRightDerivedFunctor A B RW
+  have := realizationDerivedUnit_isRightDerivedFunctor A RV ordinaryRight
   let e := Functor.rightDerivedUnique (B.direct ⋙ RW.derived n)
-    (RV.derived n ⋙ G.rightDerivedFunctor) etaL etaR
+    (RV.derived n ⋙
+      (Etale.lowerStar (ModuleCat.{u + 1} (strictEtaleBrownRing O t n)) g).rightDerivedFunctor)
+    (imageDerivedUnit A B RW) (realizationDerivedUnit A RV ordinaryRight)
     (HomologicalComplex.quasiIso (strictEtaleLevel V O t n) (.up ℤ))
   refine ⟨e, ?_⟩
   intro K
-  have h : etaL.app K ≫ e.hom.app (DerivedCategory.Q.obj K) = etaR.app K := by
+  have h : (imageDerivedUnit A B RW).app K ≫ e.hom.app (DerivedCategory.Q.obj K) =
+      (realizationDerivedUnit A RV ordinaryRight).app K := by
     simpa only [e, Functor.rightDerivedUnique, Functor.rightDerivedNatIso_hom,
       Iso.refl_hom, NatTrans.id_app, Category.id_comp] using
-      Functor.rightDerivedNatTrans_app _ _ etaL etaR
+      Functor.rightDerivedNatTrans_app _ _ (imageDerivedUnit A B RW)
+        (realizationDerivedUnit A RV ordinaryRight)
         (HomologicalComplex.quasiIso (strictEtaleLevel V O t n) (.up ℤ)) (𝟙 _) K
   have hh := congrArg (fun z ↦ (RW.factors n).hom.app
-      ((F.mapHomologicalComplex (.up ℤ)).obj K) ≫ z ≫
-        G.rightDerivedFunctor.map ((RV.factors n).hom.app K)) h
-  simp only [etaL, etaR, cc, NatIso.mapHomologicalComplex, NatTrans.comp_app,
-    whiskerLeft_app, whiskerRight_app, Category.assoc, Iso.hom_inv_id_app_assoc,
-    ← G.rightDerivedFunctor.map_comp, Iso.inv_hom_id_app, etaG] at hh
-  erw [G.rightDerivedFunctor.map_id, Category.comp_id] at hh
+      (((A.right n).mapHomologicalComplex (.up ℤ)).obj K) ≫ z ≫
+        (Etale.lowerStar (ModuleCat.{u + 1} (strictEtaleBrownRing O t n))
+          g).rightDerivedFunctor.map ((RV.factors n).hom.app K)) h
+  simp only [imageDerivedUnit, realizationDerivedUnit, NatIso.mapHomologicalComplex,
+    NatTrans.comp_app, whiskerLeft_app, whiskerRight_app, Category.assoc, Iso.hom_inv_id_app_assoc,
+    ← CategoryTheory.Functor.map_comp, Iso.inv_hom_id_app, lowerStarDerivedUnit] at hh
+  erw [CategoryTheory.Functor.map_id, Category.comp_id] at hh
   exact hh
 
 end AlgebraicGeometry

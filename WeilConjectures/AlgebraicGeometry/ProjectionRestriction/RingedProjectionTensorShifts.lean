@@ -651,13 +651,13 @@ theorem tensorComparison_shifts
       (fixedFirst a.functor b.functor o.left t.comparison.hom N) n M).symm using 1 <;>
       simp only [Functor.commShiftIso_comp_hom_app, fixedFirst, Functor.comp_obj,
         Functor.flip_obj_map, Functor.curry_obj_map_app, Category.assoc]
-    all_goals rfl
+    rfl
   · intro M N n
     have := fixedSecond_global o a b mu t M
     convert (NatTrans.shift_app_comm
       (fixedSecond a.functor b.functor o.left t.comparison.hom M) n N).symm using 1 <;>
       simp only [Functor.commShiftIso_comp_hom_app, fixedSecond, Functor.comp_obj,
         Functor.curry_obj_obj_map, Category.assoc]
-    all_goals rfl
+    rfl
 
 end AlgebraicGeometry.Scheme.ProjectionRestriction

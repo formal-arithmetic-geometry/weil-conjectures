@@ -116,6 +116,9 @@ theorem exists_localizedOpen_sheafification_iso (X : Scheme.{u}) (U : X.Opens) :
       TopologicalSpace.Opens.sheafRestrictSheafEquivOver,
       TopologicalSpace.Opens.overEquivalence, eqToHom_map, IsOpenMap.functor]
     rfl
-  exact ⟨sheafificationTransportIso e.toAdjunction φ ψ h₁ h₂⟩
+  let i := sheafificationTransportIso e.toAdjunction φ ψ h₁ h₂
+  refine ⟨eqToIso ?_ ≪≫ i ≪≫ eqToIso ?_⟩
+  · rfl
+  · rfl
 
 end AlgebraicGeometry

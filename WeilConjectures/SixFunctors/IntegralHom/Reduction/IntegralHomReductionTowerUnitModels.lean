@@ -53,7 +53,7 @@ attribute [local irreducible] koszulTensorPresentation tensorUnitIso homComplexF
   HasDerivedCategory.standard derivedInternalHomOfUniverses
 attribute [local implicit_reducible] completedIntegralCoefficientSheaf
   completedIntegralCommRingSheafUnrestricted
-  completedIntegralCommRingSheaf CategoryTheory.sheafCompose
+  completedIntegralCommRingSheaf
 
 open CategoryTheory.MonoidalCategory
 attribute [local instance 20000] abSheafify abLocallyBijective

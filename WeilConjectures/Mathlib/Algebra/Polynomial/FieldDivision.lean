@@ -30,7 +30,7 @@ theorem roots_multiset_prod_one_sub_C_mul_X {s : Multiset K} (hs : (0 : K) ∉ s
     ((s.map fun a ↦ 1 - C a * X).prod).roots = s.map (·⁻¹) := by
   have hne : ∀ a : K, (1 - C a * X : K[X]) ≠ 0 := by
     intro a h
-    simpa using congrArg (coeff · 0) h
+    simpa using congrArg (·.coeff 0) h
   rw [roots_multiset_prod, Multiset.bind_map]
   · rw [Multiset.bind_congr (g := fun a ↦ ({a⁻¹} : Multiset K))
       (fun a ha ↦ roots_one_sub_C_mul_X (fun h ↦ hs (h ▸ ha))), Multiset.bind_singleton]

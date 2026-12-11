@@ -43,7 +43,7 @@ private lemma sectionTensor_natural (X : Scheme.{u}) {H K H' K' : X.Modules}
   unfold moduleCup_sectionTensor
   have hu := (PresheafOfModules.sheafificationAdjunction
     (𝟙 X.ringCatSheaf.obj)).unit.naturality (f.val ⊗ₘ g.val)
-  dsimp at hu
+  dsimp [-sheafCompose_obj_obj] at hu
   rw [← Category.assoc, hu, Category.assoc]
   have hiv := congrArg SheafOfModules.Hom.val hi.symm
   exact congrArg (fun z ↦ (PresheafOfModules.sheafificationAdjunction

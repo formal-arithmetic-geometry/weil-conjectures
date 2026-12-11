@@ -168,7 +168,8 @@ private theorem rTensor_injective_of_residue_injective
     exact Module.Flat.range_lTensor_smul_top_subtype_le (I ^ n) ⟨y, rfl⟩
   have hfin : Module.Finite S (N ⊗[R] X) :=
     Module.Finite.equiv (TensorProduct.AlgebraTensorModule.cancelBaseChange R S S N X)
-  have hkrull := Ideal.iInf_pow_smul_eq_bot_of_le_jacobson (M := N ⊗[R] X) _ hIS
+  have hkrull := Ideal.iInf_pow_smul_eq_bot_of_le_jacobson (M := N ⊗[R] X) _
+    (Ideal.jacobson_bot (R := S) ▸ hIS)
   have : x ∈ (⨅ i : ℕ, I.map (algebraMap R S) ^ i • ⊤ : Submodule S (N ⊗[R] X)) := by
     rw [Submodule.mem_iInf]
     intro n

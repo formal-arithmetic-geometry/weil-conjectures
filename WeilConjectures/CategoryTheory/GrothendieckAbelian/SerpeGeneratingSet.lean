@@ -148,13 +148,13 @@ lemma pushouts_ofLE_le_largerSubobject [Fact κ.IsRegular] (hκ : Cardinal.aleph
 large to embed in the lattice of subobjects of `B`. -/
 lemma top_mem_range (D₀ : Subobject B) {J : Type w} [LinearOrder J] [OrderBot J] [SuccOrder J]
     [WellFoundedLT J] (hJ : HasCardinalLT (Subobject B) (Cardinal.mk J)) :
-    ∃ (j : J), transfiniteIterate (largerSubobject G κ) j D₀ = ⊤ :=
-  top_mem_range_transfiniteIterate (largerSubobject G κ) D₀ (lt_largerSubobject G κ) (by simp)
+    ∃ (j : J), supTransfiniteIterate (largerSubobject G κ) j D₀ = ⊤ :=
+  top_mem_range_supTransfiniteIterate (lt_largerSubobject G κ) (by simp)
     (fun h ↦ by simpa [hasCardinalLT_iff_cardinal_mk_lt] using hJ.of_injective _ h)
 
 /-- The transfinite iteration of the enlargement reaches `⊤` for a suitable ordinal. -/
 lemma exists_ordinal (D₀ : Subobject B) :
-    ∃ (o : Ordinal.{w}) (j : o.ToType), transfiniteIterate (largerSubobject G κ) j D₀ = ⊤ := by
+    ∃ (o : Ordinal.{w}) (j : o.ToType), supTransfiniteIterate (largerSubobject G κ) j D₀ = ⊤ := by
   have : Nonempty (Subobject B) := ⟨D₀⟩
   have : Nonempty (Shrink.{w} (Subobject B)) := ⟨equivShrink _ D₀⟩
   let c := Order.succ (Cardinal.mk (Shrink.{w} (Subobject B)))
@@ -171,9 +171,9 @@ variable (D₀ : Subobject B) (J : Type w) [LinearOrder J] [OrderBot J] [SuccOrd
 `CochainComplex.generatingMonoQuasiIsos.largerSubobject`, evaluated at `D₀`. -/
 @[simps]
 noncomputable def functorToMonoOver : J ⥤ MonoOver B where
-  obj j := MonoOver.mk (transfiniteIterate (largerSubobject G κ) j D₀).arrow
+  obj j := MonoOver.mk (supTransfiniteIterate (largerSubobject G κ) j D₀).arrow
   map {j j'} f := MonoOver.homMk (Subobject.ofLE _ _
-      (monotone_transfiniteIterate _ _ (le_largerSubobject G κ) (leOfHom f)))
+      (supTransfiniteIterate_mono _ (le_largerSubobject G κ) (leOfHom f)))
 
 /-- The functor `J ⥤ CochainComplex C ℤ` induced by
 `CochainComplex.generatingMonoQuasiIsos.functorToMonoOver`. -/
@@ -190,7 +190,7 @@ instance : (functor G κ D₀ J).IsWellOrderContinuous where
       ((Set.principalSegIio m).monotone.functor ⋙ functorToMonoOver G κ D₀ J) c
     dsimp [c]
     simp only [Subobject.mk_arrow]
-    exact transfiniteIterate_limit (largerSubobject G κ) D₀ m hm⟩
+    exact supTransfiniteIterate_limit (largerSubobject G κ) D₀ hm⟩
 
 set_option backward.isDefEq.respectTransparency.types false in
 set_option backward.defeqAttrib.useBackward true in
@@ -201,7 +201,7 @@ composition of pushouts of morphisms in `CochainComplex.generatingMonoQuasiIsos 
 noncomputable def transfiniteCompositionOfShapeMapFromBot [Fact κ.IsRegular]
     (hκ : Cardinal.aleph0 < κ) (hG : IsSeparator G)
     (hsub : ∀ n : ℕ, HasCardinalLT (Subobject (∐ (fun (_ : Fin n) ↦ G))) κ) (j : J)
-    (hj : ∀ k : J, k < j → QuasiIso (transfiniteIterate (largerSubobject G κ) k D₀).arrow) :
+    (hj : ∀ k : J, k < j → QuasiIso (supTransfiniteIterate (largerSubobject G κ) k D₀).arrow) :
     (generatingMonoQuasiIsos G κ).pushouts.TransfiniteCompositionOfShape (Set.Iic j)
     ((functor G κ D₀ J).map (homOfLE bot_le : ⊥ ⟶ j)) where
   F := (Set.initialSegIic j).monotone.functor ⋙ functor G κ D₀ J
@@ -220,10 +220,10 @@ noncomputable def transfiniteCompositionOfShapeMapFromBot [Fact κ.IsRegular]
     dsimp [MonoOver.forget]
     convert!
       pushouts_ofLE_le_largerSubobject G κ hκ hG hsub
-        (transfiniteIterate (largerSubobject G κ) k.1 D₀) using 2
+        (supTransfiniteIterate (largerSubobject G κ) k.1 D₀) using 2
     all_goals
       rw [Set.Iic.succ_eq_of_not_isMax hk,
-        transfiniteIterate_succ _ _ _ (Set.not_isMax_coe _ hk)]
+        supTransfiniteIterate_succ_of_not_isMax _ _ (Set.not_isMax_coe _ hk)]
 
 end
 
@@ -246,23 +246,23 @@ lemma quasiIso_arrow_transfiniteIterate [Fact κ.IsRegular] (hκ : Cardinal.alep
     (hG : IsSeparator G)
     (hsub : ∀ n : ℕ, HasCardinalLT (Subobject (∐ (fun (_ : Fin n) ↦ G))) κ)
     {J : Type w} [LinearOrder J] [OrderBot J] [SuccOrder J] [WellFoundedLT J] (j : J) :
-    QuasiIso (transfiniteIterate (largerSubobject G κ) j (Subobject.mk i)).arrow := by
+    QuasiIso (supTransfiniteIterate (largerSubobject G κ) j (Subobject.mk i)).arrow := by
   induction j using WellFoundedLT.induction with
   | ind j IH =>
     have hbot : QuasiIso
-        (transfiniteIterate (largerSubobject G κ) (⊥ : J) (Subobject.mk i)).arrow := by
-      rw [transfiniteIterate_bot]
+        (supTransfiniteIterate (largerSubobject G κ) (⊥ : J) (Subobject.mk i)).arrow := by
+      rw [supTransfiniteIterate_bot]
       exact quasiIso_arrow_mk i
     have hc := (transfiniteCompositionOfShapeMapFromBot G κ (Subobject.mk i) hκ hG hsub j
       IH).ofLE (pushouts_generatingMonoQuasiIsos_le G κ)
     have hmem := MorphismProperty.transfiniteCompositionsOfShape_le _ _ _ hc.mem
     have heq : (functor G κ (Subobject.mk i) J).map (homOfLE bot_le : ⊥ ⟶ j) ≫
-        (transfiniteIterate (largerSubobject G κ) j (Subobject.mk i)).arrow =
-          (transfiniteIterate (largerSubobject G κ) (⊥ : J) (Subobject.mk i)).arrow :=
+        (supTransfiniteIterate (largerSubobject G κ) j (Subobject.mk i)).arrow =
+          (supTransfiniteIterate (largerSubobject G κ) (⊥ : J) (Subobject.mk i)).arrow :=
       Subobject.ofLE_arrow _
     have h₁ : QuasiIso ((functor G κ (Subobject.mk i) J).map (homOfLE bot_le : ⊥ ⟶ j)) := hmem.2
     have h₂ : QuasiIso ((functor G κ (Subobject.mk i) J).map (homOfLE bot_le : ⊥ ⟶ j) ≫
-        (transfiniteIterate (largerSubobject G κ) j (Subobject.mk i)).arrow) := by
+        (supTransfiniteIterate (largerSubobject G κ) j (Subobject.mk i)).arrow) := by
       rw [heq]; exact hbot
     exact quasiIso_of_comp_left
       ((functor G κ (Subobject.mk i) J).map (homOfLE bot_le : ⊥ ⟶ j)) _
@@ -275,13 +275,13 @@ noncomputable def transfiniteCompositionOfShapeOfEqTop [Fact κ.IsRegular]
     (hκ : Cardinal.aleph0 < κ) (hG : IsSeparator G)
     (hsub : ∀ n : ℕ, HasCardinalLT (Subobject (∐ (fun (_ : Fin n) ↦ G))) κ)
     {J : Type w} [LinearOrder J] [OrderBot J] [SuccOrder J] [WellFoundedLT J] {j : J}
-    (hj : transfiniteIterate (largerSubobject G κ) j (Subobject.mk i) = ⊤) :
+    (hj : supTransfiniteIterate (largerSubobject G κ) j (Subobject.mk i) = ⊤) :
     (generatingMonoQuasiIsos G κ).pushouts.TransfiniteCompositionOfShape (Set.Iic j) i := by
-  let t := transfiniteIterate (largerSubobject G κ) j (Subobject.mk i)
+  let t := supTransfiniteIterate (largerSubobject G κ) j (Subobject.mk i)
   have := (Subobject.isIso_arrow_iff_eq_top t).2 hj
   apply (transfiniteCompositionOfShapeMapFromBot G κ (Subobject.mk i) hκ hG hsub j
     (fun k _ ↦ quasiIso_arrow_transfiniteIterate G κ i hκ hG hsub k)).ofArrowIso
-  refine Arrow.isoMk ((Subobject.isoOfEq _ _ (transfiniteIterate_bot _ _) ≪≫
+  refine Arrow.isoMk ((Subobject.isoOfEq _ _ (supTransfiniteIterate_bot _ _) ≪≫
     Subobject.underlyingIso i)) (asIso t.arrow) ?_
   dsimp [MonoOver.forget]
   rw [assoc, Subobject.underlyingIso_hom_comp_eq_mk, Subobject.ofLE_arrow,

@@ -84,7 +84,7 @@ private theorem exists_reciprocal_frames
             (q b d) := by
     intro a b d W ha hb hd
     cases a <;> cases b <;> cases d
-    all_goals try simp only [q, map_one, one_mul, mul_one]
+    all_goals simp only [q, map_one, one_mul, mul_one]
     · rw [hi false true W ha hb]
       simp [q]
     · rw [hi false true W hb ha]

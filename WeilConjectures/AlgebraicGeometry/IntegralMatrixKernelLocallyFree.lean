@@ -74,7 +74,7 @@ theorem integralMatrixKernel_locallyFree (ℓ : ℕ) [Fact ℓ.Prime]
         ((Mod.extendScalars (coefficientMap (integralScalarMap ℓ E) X)).obj (cokernel a)) →
       IsLocallyFree (condensedRingObj (integralCoeff ℓ E) X) (kernel a) := by
     induction n using Nat.strong_induction_on with
-    | h n IH =>
+    | ind n IH =>
       intro X A B a hA hB hLF
       obtain ⟨V, hV⟩ := integralMatrix_pivot_cover ℓ E n X A B a hA hB hLF
       apply localFree_of_cover V

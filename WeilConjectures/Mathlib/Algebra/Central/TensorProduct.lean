@@ -12,6 +12,7 @@ public import Mathlib.LinearAlgebra.FreeModule.Basic
 public import Mathlib.Algebra.Algebra.Basic
 public import Mathlib.RingTheory.Flat.Basic
 public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import Mathlib.LinearAlgebra.TensorProduct.Basis
 
 /-!
 # Base change of central simple algebras

@@ -65,7 +65,8 @@ private theorem finite_idempotent_lifting
       [Etale A A'] (σ : A' →ₐ[A] A ⧸ I),
       ∃ τ : A' →ₐ[A] A, (Ideal.Quotient.mkₐ A I).comp τ = σ := by
     intro A' _ _ _ σ
-    exact exists_etale_section_lift_of_gabber_roots A I HenselianRing.jac hroots A' σ
+    exact exists_etale_section_lift_of_gabber_roots A I
+      (Ideal.jacobson_bot (R := A) ▸ HenselianRing.jac) hroots A' σ
   exact (henselianRing_of_etale_section_lifting A I hsections).2.2 B e₀ he₀
 
 private theorem finite_subalgebra_mem_map

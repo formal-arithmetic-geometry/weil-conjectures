@@ -89,7 +89,8 @@ lemma mem_twistSectionPairs_iff_coeff (d : ℤ) (pq : k[X] × k[X]) :
 lemma twistSectionPairs_eq_bot {d : ℤ} (hd : d < 0) : twistSectionPairs k d = ⊥ := by
   refine (Submodule.eq_bot_iff _).2 fun ⟨p, q⟩ h ↦ ?_
   rw [mem_twistSectionPairs_iff_coeff] at h
-  refine Prod.ext (Polynomial.ext fun j ↦ ?_) (Polynomial.ext fun j ↦ ?_)
+  refine Prod.ext (AddMonoidAlgebra.ext <| Finsupp.ext fun j ↦ ?_)
+    (AddMonoidAlgebra.ext <| Finsupp.ext fun j ↦ ?_)
   · rw [← coeff_toLaurent_natCast, h, coeff_toLaurent_of_neg _ (by omega)]
     rfl
   · have := h (d - j)
@@ -122,7 +123,8 @@ lemma bijective_twistSectionPairsCoeff (D : ℕ) :
       · have : ((D : ℤ) - j) = ((D - j : ℕ) : ℤ) := by omega
         rw [this, coeff_toLaurent_natCast, coeff_toLaurent_natCast, hp]
       · rw [coeff_toLaurent_of_neg _ (by omega), coeff_toLaurent_of_neg _ (by omega)]
-    exact Subtype.ext (Prod.ext (Polynomial.ext hp) (Polynomial.ext hq))
+    exact Subtype.ext (Prod.ext (AddMonoidAlgebra.ext (Finsupp.ext hp))
+      (AddMonoidAlgebra.ext (Finsupp.ext hq)))
   · refine ⟨⟨⟨∑ j : Fin (D + 1), Polynomial.C (a j) * X ^ (j : ℕ),
       ∑ j : Fin (D + 1), Polynomial.C (a j) * X ^ (D - j : ℕ)⟩, ?_⟩, ?_⟩
     · rw [mem_twistSectionPairs]

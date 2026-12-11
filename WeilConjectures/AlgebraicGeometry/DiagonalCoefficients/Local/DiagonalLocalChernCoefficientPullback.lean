@@ -407,6 +407,55 @@ private theorem exactConeComparison_transport
   simp only [Iso.inv_hom_id_app_assoc]
   rw [reassoc_of% hm]
 
+/-- `exactConeComparison_transport` with the cone equation supplied as a `LocalChernConeMate`. -/
+private theorem exactConeComparison_transport_of_coneMate
+    {A B C D E E' : Type*}
+    [Category A] [Category B] [Category C] [Category D] [Category E] [Category E']
+    [Abelian A] [Abelian B] [Abelian C] [Abelian D] [Abelian E] [Abelian E']
+    [HasLimitsOfShape ℕᵒᵖ B] [HasLimitsOfShape ℕᵒᵖ D]
+    [HasDerivedCategory A] [HasDerivedCategory B] [HasDerivedCategory C]
+    [HasDerivedCategory D] [HasDerivedCategory E] [HasDerivedCategory E']
+    [HasDerivedCategory (ℕᵒᵖ ⥤ B)] [HasDerivedCategory (ℕᵒᵖ ⥤ D)]
+    (U : A ⥤ B) (H : A ⥤ C) (U' : C ⥤ D) (P : B ⥤ D)
+    (V : E ⥤ ℕᵒᵖ ⥤ B) (G : E ⥤ E') (V' : E' ⥤ ℕᵒᵖ ⥤ D)
+    [U.Additive] [H.Additive] [U'.Additive] [P.Additive]
+    [V.Additive] [G.Additive] [V'.Additive]
+    [PreservesFiniteLimits U] [PreservesFiniteColimits U]
+    [PreservesFiniteLimits H] [PreservesFiniteColimits H]
+    [PreservesFiniteLimits U'] [PreservesFiniteColimits U']
+    [PreservesFiniteLimits P] [PreservesFiniteColimits P]
+    [PreservesFiniteLimits V] [PreservesFiniteColimits V]
+    [PreservesFiniteLimits G] [PreservesFiniteColimits G]
+    [PreservesFiniteLimits V'] [PreservesFiniteColimits V']
+    [PreservesFiniteLimits ((Functor.whiskeringRight ℕᵒᵖ B D).obj P)]
+    [PreservesFiniteColimits ((Functor.whiskeringRight ℕᵒᵖ B D).obj P)]
+    (s : U ⋙ P ≅ H ⋙ U')
+    (t : V ⋙ (Functor.whiskeringRight ℕᵒᵖ B D).obj P ≅ G ⋙ V')
+    (L : DiagonalRlim B) (L' : DiagonalRlim D)
+    (β : L.R ⋙ P.mapDerivedCategory ⟶
+      ((Functor.whiskeringRight ℕᵒᵖ B D).obj P).mapDerivedCategory ⋙ L'.R)
+    {M : A} {M' : C} {N : E} {N' : E'}
+    (m : H.obj M ⟶ M') (n : G.obj N ⟶ N')
+    (π : (Functor.const ℕᵒᵖ).obj (U.obj M) ⟶ V.obj N)
+    (π' : (Functor.const ℕᵒᵖ).obj (U'.obj M') ⟶ V'.obj N')
+    (hπ : (P.mapCone (Cone.mk _ π)).π ≫ t.hom.app N ≫ V'.map n =
+      (Functor.const ℕᵒᵖ).map (s.hom.app M ≫ U'.map m) ≫ π')
+    (hβ : LocalChernConeMate P L L' β) :
+    (Functor.mapDerivedCategorySquareIso s).inv.app
+        ((DerivedCategory.singleFunctor A 0).obj M) ≫
+      P.mapDerivedCategory.map (exactConeComparison U V L M N π) ≫
+      β.app (V.mapDerivedCategory.obj ((DerivedCategory.singleFunctor E 0).obj N)) ≫
+      L'.R.map ((Functor.mapDerivedCategorySquareIso t).hom.app
+        ((DerivedCategory.singleFunctor E 0).obj N)) ≫
+      L'.R.map (V'.mapDerivedCategory.map
+        ((G.mapDerivedCategorySingleFunctor 0).hom.app N ≫
+          (DerivedCategory.singleFunctor E' 0).map n)) =
+    U'.mapDerivedCategory.map ((H.mapDerivedCategorySingleFunctor 0).hom.app M ≫
+      (DerivedCategory.singleFunctor C 0).map m) ≫
+      exactConeComparison U' V' L' M' N' π' :=
+  exactConeComparison_transport U H U' P V G V' s t L L' β m n π π' hπ
+    (hβ (V.obj N) (Cone.mk _ π))
+
 private theorem coefficient_derivedIso_eq
     (l : ℕ) [Fact l.Prime] {X Y : Scheme.{u}}
     {b : SpTowerShriek.Base l (ULift.{u} (Padic l))}
@@ -455,7 +504,7 @@ theorem diagonalLocalChern_coefficient_pullback (l : ℕ) [Fact l.Prime]
   let : PreservesFiniteLimits W := d.towerLimits
   let : PreservesFiniteColimits W := d.towerColimits
   have hπ := horizontal_coefficient_cone l hX p p' eX eX' r d
-  have ht := exactConeComparison_transport
+  have ht := exactConeComparison_transport_of_coneMate
     (E' := Systems X' (Arings l (ULift.{u} (Padic l)) X'))
     (diagonalCompletedRestriction l X) (diagonalRealizationPull l hX)
     (diagonalCompletedRestriction l X') ((upperStar (ModuleCat.{u + 1} (ULift.{u + 1} ℤ_[l])) hX))
@@ -468,7 +517,7 @@ theorem diagonalLocalChern_coefficient_pullback (l : ℕ) [Fact l.Prime]
         NatTrans.comp_app, Functor.compConstIso, NatIso.ofComponents_hom_app,
         Iso.refl_hom, Functor.whiskerRight_app, Functor.const_map_app,
         Category.id_comp] using hπ.symm)
-    (d.cone _ (Cone.mk _ p.coefficientsX.coefficientProjection))
+    d.cone
   simpa only [LocalChernPullbackData.completedSquare,
     LocalChernPullbackData.comparison,  NatTrans.comp_app,
     Functor.whiskerLeft_app, Functor.whiskerRight_app,

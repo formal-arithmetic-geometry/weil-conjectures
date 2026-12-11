@@ -149,7 +149,7 @@ private theorem pIndependent_powers_of_not_mem_span
     IntermediateField.subset_adjoin k _ (Set.mem_range_self x)
   let c : L := ⟨x ^ p, L.algebraMap_mem ⟨x ^ p, hxp⟩⟩
   have hirr : Irreducible (Polynomial.X ^ p - Polynomial.C c) := by
-    apply X_pow_sub_C_irreducible_of_prime (Fact.out : p.Prime)
+    apply irreducible_X_pow_sub_C_of_prime (Fact.out : p.Prime)
     intro b hb
     have heq : (b : K) ^ p = x ^ p := congrArg (fun a : L ↦ (a : K)) hb
     have hbx : (b : K) = x := frobenius_inj K p heq

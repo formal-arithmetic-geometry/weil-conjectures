@@ -184,8 +184,8 @@ theorem hasOrder_one_of_ker_eq_span_singleton (hR : 2 ≤ (maximalIdeal R).spanF
     rw [smul_eq_mul, ← pow_two]
     exact (Ideal.span_singleton_le_iff_mem _).2 hh2 hker'
   have hmx : maximalIdeal R = Ideal.span {x} :=
-    le_antisymm (Submodule.le_of_le_smul_of_le_jacobson_bot (maximalIdeal R).fg_of_isNoetherianRing
-      (by rw [jacobson_eq_maximalIdeal ⊥ bot_ne_top]) hle)
+    le_antisymm (Submodule.le_of_le_smul_of_le_jacobson (maximalIdeal R).fg_of_isNoetherianRing
+      (IsLocalRing.ringJacobson_eq_maximalIdeal R).ge hle)
       ((Ideal.span_singleton_le_iff_mem _).2 hxm)
   have h1 : (maximalIdeal R).spanFinrank ≤ 1 := by
     rw [hmx]

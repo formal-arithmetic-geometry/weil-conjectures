@@ -34,8 +34,7 @@ universe c d v w r
 variable {C : Type c} [Category.{v} C] {D : Type d} [Category.{w} D]
   {J : GrothendieckTopology C} {K : GrothendieckTopology D}
   (F : C ⥤ D) [F.IsContinuous J K]
-attribute [local implicit_reducible] CategoryTheory.sheafCompose
-  CategoryTheory.Functor.sheafPushforwardContinuous
+attribute [local implicit_reducible] CategoryTheory.Functor.sheafPushforwardContinuous
 
 private def scalarRestrictionSquare
     {R S : Sheaf J CommRingCat.{max c d v w r}} {R' S' : Sheaf K CommRingCat.{max c d v w r}}
@@ -113,8 +112,8 @@ variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
   [Algebra ℚ_[l] E] [FiniteDimensional ℚ_[l] E]
   {U X : Scheme.{t}} (j : U ⟶ X) [IsOpenImmersion j]
 
-attribute [local implicit_reducible] CategoryTheory.sheafCompose
-  completedIntegralCommRingSheafUnrestricted integralCoefficientSheaf
+attribute [local implicit_reducible] completedIntegralCommRingSheafUnrestricted
+  integralCoefficientSheaf
   integralCoefficientCommRingSheaf scalarReductionExtension
   CategoryTheory.MorphismProperty CategoryTheory.Functor.sheafPushforwardContinuous
   SheafOfModules.restrictScalars PresheafOfModules.restrictScalars

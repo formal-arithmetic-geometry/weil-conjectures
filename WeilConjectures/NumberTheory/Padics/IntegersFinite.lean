@@ -46,8 +46,8 @@ lemma norm_algebraMap_algebraMap (x : E) :
 `ℚ̄_ℓ`, the restriction of the inclusion `E ⟶ E'`. -/
 noncomputable def integersMap : integers l E →+* integers l E' where
   toFun x := ⟨algebraMap E E' x, by
-    rw [mem_integers_iff, ← NNReal.coe_le_coe, coe_nnnorm, norm_algebraMap_algebraMap,
-      ← coe_nnnorm, NNReal.coe_le_coe]
+    rw [mem_integers_iff, ← NNReal.coe_le_coe, coe_nnNorm, norm_algebraMap_algebraMap,
+      ← coe_nnNorm, NNReal.coe_le_coe]
     exact x.2⟩
   map_one' := Subtype.ext (map_one _)
   map_mul' x y := Subtype.ext (map_mul _ _ _)
@@ -116,9 +116,9 @@ theorem finite_integersMap :
   have hc : ‖c‖ = ((l : ℝ)⁻¹) ^ N := by rw [norm_pow, hl]
   have hmem (i : Fin (Module.finrank E E')) (x : integers l E') :
       c * b.coord i x ∈ integers l E := by
-    rw [mem_integers_iff, ← NNReal.coe_le_coe, coe_nnnorm, ← hnorm, norm_mul, hc]
+    rw [mem_integers_iff, ← NNReal.coe_le_coe, coe_nnNorm, ← hnorm, norm_mul, hc]
     have hx : ‖(x : E')‖ ≤ 1 := by
-      rw [hnorm', ← coe_nnnorm, ← NNReal.coe_one, NNReal.coe_le_coe]
+      rw [hnorm', ← coe_nnNorm, ← NNReal.coe_one, NNReal.coe_le_coe]
       exact x.2
     calc ((l : ℝ)⁻¹) ^ N * ‖b.coord i x‖ ≤ C⁻¹ * (C * ‖(x : E')‖) :=
           mul_le_mul hN.le (hC i x) (norm_nonneg _) (inv_pos.2 hCpos).le

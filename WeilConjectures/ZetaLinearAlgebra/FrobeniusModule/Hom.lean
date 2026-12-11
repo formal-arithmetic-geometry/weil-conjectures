@@ -66,7 +66,7 @@ theorem trace_frobeniusEnd_pow_eq_mul_of_linearEquiv (P : FrobeniusModule.{u, v}
     | succ k ih =>
       rw [pow_succ, ih, pow_succ B.frobeniusEnd, pow_succ' A.frobenius.symm.toLinearMap]
       ext φ x
-      simp [C, Module.End.mul_apply]
+      simp [C, mul_apply_eq_comp]
   rw [← LinearMap.trace_conj' _ E, ← conj_pow, hC, hCk, LinearMap.trace_llcomp_comp_lcomp]
 
 /-- The inverse Frobenius of an isomorphic Frobenius module has the same traces of powers. -/

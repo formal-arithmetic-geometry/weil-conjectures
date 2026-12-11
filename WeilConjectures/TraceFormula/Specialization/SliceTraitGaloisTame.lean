@@ -118,7 +118,7 @@ theorem IntermediateField.isPGroup_of_forall_mem_range {F L Ω : Type*} [Field F
     obtain ⟨l, hl⟩ := hEL ⟨x, hx⟩
     rw [AlgEquiv.smul_def, hτN]
     exact hl ▸ τ.commutes l
-  obtain ⟨k, hk⟩ := P.isPGroup' ⟨τN, hτP⟩
+  obtain ⟨k, hk⟩ := P.isPGroup ⟨τN, hτP⟩
   have hk' : τN ^ p ^ k = 1 := congrArg Subtype.val hk
   refine ⟨k, ?_⟩
   -- `σ ^ p ^ k` fixes `β`

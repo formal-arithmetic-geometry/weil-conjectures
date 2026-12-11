@@ -5,7 +5,7 @@ Authors: Claude
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.OrderOfVanishing
+public import Mathlib.AlgebraicGeometry.OrderOfVanishing.DVR
 public import Mathlib.RingTheory.OrderOfVanishing.Noetherian
 public import WeilConjectures.Mathlib.RingTheory.OrderOfVanishing.Basic
 
@@ -37,7 +37,7 @@ theorem Scheme.ord_algebraMap_stalk {X : Scheme} [IsIntegral X] [IsLocallyNoethe
   rw [Scheme.ord_eq_iff hx hs']
   have : Ring.KrullDimLE 1 (X.presheaf.stalk x) := krullDimLE_of_coheight_le hx.le
   change Ring.ordFrac (X.presheaf.stalk x) _ = _
-  rw [Ring.ordFrac_eq_ord _ hs]
+  rw [Ring.ordFrac_eq_ord]
   have hmem : s ∈ nonZeroDivisors (X.presheaf.stalk x) := mem_nonZeroDivisors_of_ne_zero hs
   have hfin : Ring.ord (X.presheaf.stalk x) s ≠ ⊤ := Ring.ord_ne_top hmem
   obtain ⟨n, hn⟩ := ENat.ne_top_iff_exists.mp hfin

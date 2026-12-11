@@ -31,7 +31,7 @@ private lemma continuousIntegral_divides (ℓ : ℕ) [Fact ℓ.Prime]
   have hb (x : X) : (regularCoefficient X _ g x).val /
       (regularCoefficient X _ p x).val ∈ continuousIntegers ℓ E := by
     change ‖(regularCoefficient X _ g x).val / (regularCoefficient X _ p x).val‖₊ ≤ 1
-    rw [← NNReal.coe_le_coe, coe_nnnorm, NNReal.coe_one, norm_div]
+    rw [← NNReal.coe_le_coe, coe_nnNorm, NNReal.coe_one, norm_div]
     exact (div_le_one (norm_pos_iff.mpr (hp x))).2 (hg x)
   let b : C(X, continuousIntegers ℓ E) :=
     ⟨fun x ↦ ⟨_, hb x⟩,

@@ -198,6 +198,7 @@ private theorem roots_power_representation (Y : Scheme.{u}) (N : ℕ) (hN : 0 < 
     ⟨hFc.conePointUniqueUpToIso (productIsProduct _) ≪≫ Pi.mapIso (fun _ ↦ e)⟩⟩
 
 -- The `Module A B` search in the statement explores the slow `ULift.module` branch first.
+attribute [-instance] ULift.module ULift.module' in
 private theorem quotient_basis (ℓ : ℕ) [Fact ℓ.Prime]
     (E : PadicAlgCl.FiniteIntermediateField ℓ) (n : ℕ)
     (a : ZMod (ℓ ^ (n + 1)) →+* ULift.{u + 1} (spEllQuotient ℓ E n)) :

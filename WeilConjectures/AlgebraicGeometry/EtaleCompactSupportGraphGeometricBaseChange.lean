@@ -1150,7 +1150,7 @@ private theorem transported_transfer_fac
     Iso.symm_hom, Iso.symm_inv, Functor.map_comp, Category.assoc]
   erw [← a.mapDerivedCategoryAdjunction.counit.naturality]
   rw [a.mapDerivedCategoryAdjunction_counit_app_Qh_obj]
-  try simp only [Functor.comp_map]
+  simp only [Functor.comp_map]
   rw [← Functor.map_comp_assoc R.mapDerivedCategory (e.hom.app Y)
     (F.mapDerivedCategory.map y)]
   rw [← e.hom.naturality]
@@ -1167,7 +1167,7 @@ private theorem transported_transfer_fac
   erw [← b.mapDerivedCategoryAdjunction.unit.naturality_assoc]
   erw [R.mapDerivedCategoryFactorsh.hom.naturality_assoc]
   rw [reassoc_of% (b.mapDerivedCategoryAdjunction_unit_app_fac M)]
-  all_goals simp only [Functor.id_map, Functor.comp_map]
+  simp only [Functor.id_map, Functor.comp_map]
 
 private theorem homotopy_comp_inv
     {C D E : Type*} [Category C] [Category D] [Category E]
@@ -1219,7 +1219,7 @@ private theorem homotopy_unit_diagram
         βH.app ((J.mapHomotopyCategory (.up ℤ)).obj K) =
     (b.mapHomotopyCategory (.up ℤ)).unit.app K ≫
       (Q.mapHomotopyCategory (.up ℤ)).map τH := by
-  try dsimp only
+  dsimp only
   obtain ⟨M, rfl⟩ := HomotopyCategory.quotient_obj_surjective K
   simp only [homotopy_comp_inv,
     Adjunction.mapHomotopyCategory_unit_app_quotient, Category.comp_id]
@@ -1259,7 +1259,7 @@ private theorem homotopy_transfer_diagram
       (T.mapHomotopyCategory (.up ℤ)).map (inv compH ≫ idH ≫ jH ≫ postH) ≫
       (a.mapHomotopyCategory (.up ℤ)).counit.app
         ((V.mapHomotopyCategory (.up ℤ)).obj ((J.mapHomotopyCategory (.up ℤ)).obj K)) := by
-  try dsimp only
+  dsimp only
   rw [homotopy_compHom_inv]
   obtain ⟨M, rfl⟩ := HomotopyCategory.quotient_obj_surjective K
   simp only [Functor.mapHomotopyCategoryCompHom, homotopy_comp_inv,

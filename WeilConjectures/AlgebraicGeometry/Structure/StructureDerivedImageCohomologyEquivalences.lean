@@ -31,7 +31,6 @@ universe v w
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
 namespace AlgebraicGeometry.Scheme
 
-attribute [local instance_reducible] TopCat.Sheaf
 set_option allowUnsafeReducibility true in
 attribute [local reducible] AlgebraicGeometry.Scheme.Modules
   AlgebraicGeometry.Scheme.Modules.Hom AlgebraicGeometry.Scheme.Modules.instCategory

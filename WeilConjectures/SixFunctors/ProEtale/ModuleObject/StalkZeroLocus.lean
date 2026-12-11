@@ -287,7 +287,7 @@ section Complex
 variable (ℓ) in
 /-- The *vanishing locus* of a complex `K` of `ℚ̲̄_ℓ,X`-modules: the points in the vanishing locus
 of every cohomology sheaf `Hⁿ(K)`. -/
-def complexStalkZeroLocus {X : Scheme.{u}}
+noncomputable def complexStalkZeroLocus {X : Scheme.{u}}
     (K : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
       (condensedRingObj (Profinite.padicAlgClRingObj.{u} ℓ) X))) : Set X :=
   ⋂ n : ℤ, stalkZeroLocus ℓ ((DerivedCategory.homologyFunctor _ n).obj K)

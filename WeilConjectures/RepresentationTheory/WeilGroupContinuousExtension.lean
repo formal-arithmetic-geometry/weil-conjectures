@@ -128,7 +128,7 @@ theorem exists_continuous_extension_of_isBoundedOn {P G₀ : Type*} [Group P] [T
       Continuous fun g ↦ LinearMap.toMatrix b b ((ρ'.comp θ) g).toLinearMap i j := hcont i j
   have hclosed (m : ℕ) : IsClosed (A m : Set (PadicAlgCl ℓ)) := by
     have := hEfd m
-    exact Submodule.closed_of_finiteDimensional (Subalgebra.toSubmodule (E m).toSubalgebra)
+    exact Submodule.isClosed_of_finiteDimensional (Subalgebra.toSubmodule (E m).toSubalgebra)
   obtain ⟨m₀, hm₀⟩ := LinearEquiv.exists_isDefinedOver_of_compactSpace (ρ'.comp θ) b hσ hA
     hclosed hEcover
   obtain ⟨m₁, hm₁⟩ := LinearEquiv.exists_isDefinedOver_of_monotone hA hEcover (ρ' γ) b

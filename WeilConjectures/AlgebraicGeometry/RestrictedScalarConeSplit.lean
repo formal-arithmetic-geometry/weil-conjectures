@@ -27,8 +27,17 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 
 namespace AlgebraicGeometry.Scheme
 
-attribute [local instance] Functor.additive_of_preserves_binary_products
-  comp_preservesFiniteLimits comp_preservesFiniteColimits
+attribute [local instance] comp_preservesFiniteLimits comp_preservesFiniteColimits
+
+/-- The transport functor from the localized site to the open subscheme is additive. -/
+lemma RestrictedScalarConeSplit.overEquiv_functor_additive {X : Scheme.{u}} (U : X.Opens) :
+    (Equivalence.functor
+      (C := SheafOfModules.{u} ((moduleRings X.toRingedSpace).over U))
+      (D := SheafOfModules.{u} (moduleRings U.toScheme.toRingedSpace))
+      (Modules.overEquiv U)).Additive :=
+  Functor.additive_of_preserves_binary_products _
+
+attribute [local instance] RestrictedScalarConeSplit.overEquiv_functor_additive
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem derived_map_scalar_identity

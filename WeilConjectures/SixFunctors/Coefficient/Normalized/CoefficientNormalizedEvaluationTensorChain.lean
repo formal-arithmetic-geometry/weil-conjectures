@@ -65,7 +65,7 @@ attribute [local implicit_reducible] CategoryTheory.uniformProd
   coefficientSequenceCommRingPresheaf coefficientSequenceCommRingSystem
   coefficientSequenceCommRingTransition coefficientSequenceEvaluation
   SemilinearSections.evaluation SemilinearSections.ringPresheaf SemilinearSections.rings
-  CategoryTheory.sheafCompose CommRingCat.hasForgetToRingCat
+  CommRingCat.hasForgetToRingCat
   integralReductionTargetHasDerivedCategory coefficientFiniteHasDerived
   coefficientSequenceHasDerived
 attribute [local irreducible] DerivedCategory _root_.instCategoryDerivedCategory

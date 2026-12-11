@@ -66,7 +66,7 @@ theorem exists_unique_subfield_of_closure
   have hcount (m : ℕ) (hm : 1 ≤ m) : Nat.card (F m) = q ^ m := by
     have hdegree : 1 < q ^ m := Nat.one_lt_pow (by omega) hq2
     have hne : (Polynomial.X ^ (q ^ m) - Polynomial.X : Polynomial k) ≠ 0 :=
-      X_pow_card_sub_X_ne_zero k hdegree
+      Polynomial.X_pow_sub_X_ne_zero hdegree
     have hset : (F m : Set k) =
         (Polynomial.X ^ (q ^ m) - Polynomial.X : Polynomial k).rootSet k := by
       ext x
@@ -77,7 +77,7 @@ theorem exists_unique_subfield_of_closure
       Nat.card_eq_fintype_card]
     rw [Polynomial.card_rootSet_eq_natDegree
       (galois_poly_separable p (q ^ m) ?_) (IsAlgClosed.splits _)]
-    · exact X_pow_card_sub_X_natDegree_eq k hdegree
+    · exact Polynomial.natDegree_X_pow_sub_X hdegree
     · rw [hq, ← pow_mul]
       exact dvd_pow_self p (Nat.mul_ne_zero (by omega) (by omega))
   have hfinite (m : ℕ) (hm : 1 ≤ m) : Finite (F m) :=

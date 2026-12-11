@@ -38,11 +38,11 @@ private noncomputable def capIsoOver {X : Scheme.{u}} (G : X.Modules) (W : X.Ope
   · refine
       { hom := ModuleCat.ofHom (X := (cechCapModule G W).obj V) (Y := H.val.obj V)
           { toFun := fun s ↦ G.val.map (capProductIso W V.unop).hom.op s
-            map_add' := by intros; simp
+            map_add' := by intros; exact map_add _ _ _
             map_smul' := ?_ }
         inv := ModuleCat.ofHom (X := H.val.obj V) (Y := (cechCapModule G W).obj V)
           { toFun := fun s ↦ G.val.map (capProductIso W V.unop).inv.op s
-            map_add' := by intros; simp
+            map_add' := by intros; exact map_add _ _ _
             map_smul' := ?_ }
         hom_inv_id := ?_
         inv_hom_id := ?_ }

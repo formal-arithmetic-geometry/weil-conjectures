@@ -8,6 +8,8 @@ module
 public import Mathlib.Algebra.Category.Grp.Abelian
 public import WeilConjectures.Mathlib.AlgebraicGeometry.Sites.EtalePoint
 
+import Mathlib.Algebra.Category.Grp.EpiMono
+
 /-!
 # Geometric stalks detect monomorphisms of abelian étale sheaves
 

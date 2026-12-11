@@ -79,6 +79,20 @@ private theorem map_section_of_realization
   · rw [hu, Functor.map_comp, Functor.map_comp, ← hs]
     rw [Category.assoc, ← Category.assoc (R.map a), hav, Category.id_comp]
 
+private theorem isPerfect_of_iso_kflat
+    (X : Scheme.{uX})
+    [HasDerivedCategory.{wD} (SheafOfModules.{uX} (moduleRings X.toRingedSpace))]
+    [∀ V : X.Opens,
+      HasDerivedCategory.{wD} (SheafOfModules.{uX} ((moduleRings X.toRingedSpace).over V))]
+    (P : schemeDerivedCategory X) (hP : IsPerfect X P)
+    (J : CochainComplex (SheafOfModules.{uX} (moduleRings X.toRingedSpace)) ℤ)
+    (c : DerivedCategory.Q.obj J ≅ P) : IsPerfect X (DerivedCategory.Q.obj J) := by
+  intro x
+  obtain ⟨V, hx, K, hK, ⟨eK⟩⟩ := hP x
+  exact ⟨V, hx, K, hK,
+    ⟨(SheafOfModules.overFunctor.{uX} (moduleRings X.toRingedSpace) V).mapDerivedCategory.mapIso
+      c ≪≫ eK⟩⟩
+
 set_option backward.isDefEq.respectTransparency false in
 set_option synthInstance.maxSize 512 in
 /-- A section of an arbitrary quasi-coherent derived object on a compact open of an affine scheme
@@ -135,15 +149,12 @@ theorem affine_koszul_section_roof
   have hξ : ι.app n (cast (hD n).symm ξ) = s := by
     simpa only [ξ, cast_cast, cast_eq] using hz
   obtain ⟨J, hJ, c, u, hu⟩ := kflat_augmentation_realization X (P n) T (a n)
-  have hp : IsPerfect X (DerivedCategory.Q.obj J) := by
-    intro x
-    obtain ⟨V, hx, K, hK, ⟨eK⟩⟩ := hP n x
-    exact ⟨V, hx, K, hK,
-      ⟨(SheafOfModules.overFunctor.{uX} (moduleRings X.toRingedSpace) V).mapDerivedCategory.mapIso
-        c ≪≫ eK⟩⟩
+  have hp := isPerfect_of_iso_kflat X (P n) (hP n) J c
   have hs : v n ≫ R.map ξ = s := (hι n ξ).symm.trans hξ
   obtain ⟨hiu, hsection⟩ := map_section_of_realization R (a n) (v n) (hav n) (hva n)
     s ξ hs c (DerivedCategory.Q.map u) hu
-  exact ⟨J, hJ, hp, u, c.hom ≫ ξ, hiu, hsection⟩
+  refine ⟨J, hJ, hp, u, c.hom ≫ ξ, ?_, ?_⟩
+  · exact hiu
+  · exact hsection
 
 end AlgebraicGeometry.Scheme

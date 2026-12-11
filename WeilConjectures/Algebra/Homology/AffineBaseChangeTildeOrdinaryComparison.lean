@@ -35,6 +35,41 @@ namespace AlgebraicGeometry
 variable [∀ Y : Scheme.{u},
   HasDerivedCategory.{w} (SheafOfModules.{u} (moduleRings Y.toRingedSpace))]
 
+/-- The representative cohomology isomorphism of the base-changed representative is the
+base-change cohomology isomorphism. -/
+private theorem affineTildeRepresentativeCohomologyIso_baseChange
+    (A A' : Type u) [CommRing A] [CommRing A'] (φg' : A →+* A')
+    (K : schemeDerivedCategory (Spec (.of A)))
+    (M : CochainComplex (ModuleCat.{u} A) ℤ)
+    (e : DerivedCategory.Q.obj
+      ((@Functor.mapHomologicalComplex _ _ _ _ _ _ _
+        (@id (ModuleCat.{u} A ⥤
+          SheafOfModules.{u} (moduleRings (Spec (.of A)).toRingedSpace))
+          (tilde.functor (.of A))) ⟨fun _ _ ↦ tilde.map_zero⟩ (.up ℤ)).obj M) ≅ K)
+    (hc : IsIso ((SingleComplexBaseChange.counit (Spec.map (CommRingCat.ofHom φg'))).app
+      ((HomotopyCategory.quotient _ (.up ℤ)).obj ((@Functor.mapHomologicalComplex _ _ _ _ _ _ _
+        (@id (ModuleCat.{u} A ⥤
+          SheafOfModules.{u} (moduleRings (Spec (.of A)).toRingedSpace))
+          (tilde.functor (.of A))) ⟨fun _ _ ↦ tilde.map_zero⟩ (.up ℤ)).obj M)))) (i : ℤ) :
+    affineTildeRepresentativeCohomologyIso A'
+        (((ModuleCat.extendScalars φg').mapHomologicalComplex (.up ℤ)).obj M)
+        ((derivedPullback (Spec.map (CommRingCat.ofHom φg'))).obj K)
+        (affineBaseChangeTildeRepresentativeIso A A' φg' K M e hc) i =
+      affineBaseChangeTildeCohomologyIso A A' φg' K M e hc i := by
+  dsimp only [affineTildeRepresentativeCohomologyIso,
+    affinePushforwardRepresentativeCohomologyIso, affineBaseChangeTildeCohomologyIso]
+  congr 5
+  dsimp only [affineBaseChangeTildeRepresentativeIso, affineBaseChangeTildeComplexIso]
+  congr 1
+  apply Iso.ext
+  simp only [Iso.trans_hom, Iso.symm_hom, Iso.app_hom, Iso.app_inv,
+    Functor.mapIso_hom,
+    DerivedCategory.quotientCompQhIso, HomologicalComplexUpToQuasiIso.quotientCompQhIso,
+    Functor.mapHomotopyCategoryFactors, Quotient.lift.isLift_hom, Quotient.lift.isLift_inv,
+    cast_eq]
+  erw [CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id]
+  repeat erw [Category.id_comp]
+
 /-- Ordinary affine mate calculation before extension of the source cohomology. -/
 theorem exists_affineBaseChangeTildeOrdinaryComparison
     (R A R' A' : Type u) [CommRing R] [CommRing A] [CommRing R'] [CommRing A']
@@ -108,22 +143,7 @@ theorem exists_affineBaseChangeTildeOrdinaryComparison
   let Cg := ((ModuleCat.extendScalars φg').mapHomologicalComplex (.up ℤ)).obj M
   let t := affineBaseChangeTildeRepresentativeIso A A' φg' K M e hc
   have ht := hd ⟨_, hL⟩ Cg t
-  have hb : affineTildeRepresentativeCohomologyIso A' Cg
-      ((derivedPullback (Spec.map (CommRingCat.ofHom φg'))).obj K) t i =
-      affineBaseChangeTildeCohomologyIso A A' φg' K M e hc i := by
-    dsimp only [affineTildeRepresentativeCohomologyIso,
-      affinePushforwardRepresentativeCohomologyIso, affineBaseChangeTildeCohomologyIso]
-    congr 5
-    dsimp only [t, affineBaseChangeTildeRepresentativeIso, affineBaseChangeTildeComplexIso]
-    congr 1
-    apply Iso.ext
-    simp only [Iso.trans_hom, Iso.symm_hom, Iso.app_hom, Iso.app_inv,
-      Functor.mapIso_hom,
-      DerivedCategory.quotientCompQhIso, HomologicalComplexUpToQuasiIso.quotientCompQhIso,
-      Functor.mapHomotopyCategoryFactors, Quotient.lift.isLift_hom, Quotient.lift.isLift_inv,
-      cast_eq]
-    erw [CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id]
-    repeat erw [Category.id_comp]
+  have hb := affineTildeRepresentativeCohomologyIso_baseChange A A' φg' K M e hc i
   rw [hb] at ht
   dsimp only at heC ⊢
   rw [heC]
