@@ -15,6 +15,7 @@ import WeilConjectures.AlgebraicGeometry.Pbc.PbcRationalAutomorphismScalarCohere
 import Mathlib.CategoryTheory.Preadditive.EndoFunctor
 import WeilConjectures.AlgebraicGeometry.FibreDimension
 import Mathlib.Algebra.CharP.CharAndCard
+import Mathlib.Algebra.Group.Ext
 
 /-!
 # Completed coefficient transport and Weil categories
