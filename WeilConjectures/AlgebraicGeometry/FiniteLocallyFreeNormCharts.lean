@@ -11,6 +11,7 @@ public import Mathlib.AlgebraicGeometry.Morphisms.Flat
 public import Mathlib.RingTheory.Norm.Defs
 public import Mathlib.AlgebraicGeometry.Morphisms.FinitePresentation
 import WeilConjectures.AlgebraicGeometry.Modules.FinitePushforward
+import Mathlib.LinearAlgebra.Charpoly.BaseChange
 import Mathlib.RingTheory.Norm.Basic
 
 /-!
@@ -124,9 +125,9 @@ private theorem norm_charts_compatible
        Algebra.norm Γ(X, C) (Y.presheaf.map (homOfLE (s.preimage_mono hCW)).op a)) := by
   classical
   have hlocal (z : ↥(B ⊓ C)) :
-      ∃ D : X.Opens, z.1 ∈ D ∧ IsAffineOpen D ∧ D ≤ B ⊓ C := by
+      ∃ D : X.Opens, z.val ∈ D ∧ IsAffineOpen D ∧ D ≤ B ⊓ C := by
     obtain ⟨_, ⟨D, hD, rfl⟩, hzD, hDle⟩ :=
-      X.isBasis_affineOpens.exists_subset_of_mem_open z.2 (B ⊓ C).isOpen
+      X.isBasis_affineOpens.exists_subset_of_mem_open z.property (B ⊓ C).isOpen
     exact ⟨D, hzD, hD, hDle⟩
   choose D hzD hD hDle using hlocal
   have hcover : B ⊓ C ≤ ⨆ z, D z := by
@@ -185,7 +186,7 @@ theorem exists_finiteLocallyFree_norm_charts
            Algebra.norm Γ(X, B)
              (Y.presheaf.map (homOfLE (s.preimage_mono hBW)).op a)) := by
   classical
-  have hcharts (x : W) := exists_free_affine_chart s W x.1 x.2
+  have hcharts (x : W) := exists_free_affine_chart s W x.val x.property
   choose B hBW hxB hB hfree using hcharts
   let n (x : W) : Γ(X, B x) :=
     letI := (s.app (B x)).hom.toAlgebra

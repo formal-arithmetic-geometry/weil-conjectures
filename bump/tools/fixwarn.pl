@@ -10,8 +10,8 @@ my (%edits, $cur);
 my $log = shift; my %only = map { (my $x = $_) =~ s{^\./}{}; $x => 1 } @ARGV; @ARGV = ($log);
 while (<>) {
   if (/^(?:warning: )?(\S+?\.lean):(\d+):(\d+):(?: warning:)? Numeric projections are disallowed/) { $cur = [$1, $2, $3]; next }
-  if ($cur && /^\s*\[apply\] Instead, use `\.([^`]+)`/) {
-    my ($f, $l, $c) = @$cur; (my $rel = $f) =~ s{^\Q@{[getcwd()]}\E/}{}; if (%only && !$only{$rel}) { undef $cur; next } $edits{$f}{"$l:$c"} = [$l, $c, $1]; undef $cur; next }
+  if ($cur && /^\s*\[apply\] Instead, use `\.([^`]+)`/) { my $name = $1;
+    my ($f, $l, $c) = @$cur; (my $rel = $f) =~ s{^\Q@{[getcwd()]}\E/}{}; if (%only && !$only{$rel}) { undef $cur; next } $edits{$f}{"$l:$c"} = [$l, $c, $name]; undef $cur; next }
   undef $cur if /^(\S+\.lean:\d+:\d+: |warning|error|✔|⚠|✖)/;
 }
 my ($ok, $bad) = (0, 0);
