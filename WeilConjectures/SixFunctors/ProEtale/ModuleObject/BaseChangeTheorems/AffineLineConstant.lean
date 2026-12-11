@@ -209,19 +209,19 @@ theorem isIso_affineLineUnit_app_tensorUnit_padicAlgCl (hℓ : IsUnit (ℓ : k))
   have : CompactSpace 𝔸(ULift.{u} (Fin 1); Y) := QuasiCompact.compactSpace_of_compactSpace p
   have : QuasiSeparatedSpace 𝔸(ULift.{u} (Fin 1); Y) :=
     quasiSeparatedSpace_of_quasiSeparated (p ≫ aY)
-  let Λ := ResidueFieldCoeff.{u} ℓ E.1
+  let Λ := ResidueFieldCoeff.{u} ℓ E.val
   have : Finite Λ :=
-    inferInstanceAs (Finite (ULift.{u + 1} (PadicAlgCl.integersResidueField ℓ E.1)))
+    inferInstanceAs (Finite (ULift.{u + 1} (PadicAlgCl.integersResidueField ℓ E.val)))
   have : HasInvertibleExponent Λ (Spec (.of k)) :=
-    ⟨ℓ, (Fact.out : ℓ.Prime).pos, natCast_eq_zero_residueFieldCoeff ℓ E.1,
+    ⟨ℓ, (Fact.out : ℓ.Prime).pos, natCast_eq_zero_residueFieldCoeff ℓ E.val,
       by simpa using hℓ.map (ΓSpecIso (.of k)).inv.hom⟩
   have hfin := ProEtale.isIso_unit_affineLine_singleFunctor_tensorUnit Λ aY
   have : IsIso ((ProEtale.derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) p).unit.app
-      ((derivedReduction Y ℓ E.1).obj (𝟙_ _))) :=
-    (NatTrans.isIso_app_iff_of_iso _ (derivedReductionTensorUnitIso ℓ E.1 Y)).2 hfin
+      ((derivedReduction Y ℓ E.val).obj (𝟙_ _))) :=
+    (NatTrans.isIso_app_iff_of_iso _ (derivedReductionTensorUnitIso ℓ E.val Y)).2 hfin
   have hred := ProEtale.isIso_derivedBaseChangeMap_app_of_isIso_unit_app Λ p
-    ((derivedReduction Y ℓ E.1).obj (𝟙_ _))
-  have hK := boundedConstructible_tensorUnit (Profinite.padicIntegersRingObj ℓ E.1) Y
+    ((derivedReduction Y ℓ E.val).obj (𝟙_ _))
+  have hK := boundedConstructible_tensorUnit (Profinite.padicIntegersRingObj ℓ E.val) Y
   have hint := isIso_baseChangeMap_app_padicIntegers_of_isIso_derivedReduction sq (𝟙_ _) hK hred
   have hrat := isIso_baseChangeMap_app_padicAlgCl_of_padicIntegers ℓ E sq (𝟙_ _)
     hK.1.1.choose hK.1.1.choose_spec hint
