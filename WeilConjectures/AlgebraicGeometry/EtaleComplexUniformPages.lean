@@ -31,6 +31,25 @@ open CategoryTheory CategoryTheory.Limits Opposite
 
 namespace AlgebraicGeometry.Etale
 
+/-- The comparison map on `n`-th hypercohomology induced by pulling back along `f` followed by
+a chain map `v`. -/
+private noncomputable def uniformPagesComparison {X Y : Scheme.{u}} (f : Y ⟶ X)
+    (K : CochainComplex (Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}) ℤ)
+    (J : CochainComplex (Sheaf Y.smallEtaleTopology AddCommGrpCat.{u + 1}) ℤ)
+    (v : ((upperStar AddCommGrpCat.{u + 1} f).mapHomologicalComplex
+      (ComplexShape.up ℤ)).obj K ⟶ J) (n : ℤ) :=
+  (DerivedCategory.homologyFunctor AddCommGrpCat.{u + 1} n).map
+    ((rightDerivedGlobalSections AddCommGrpCat.{u + 1} X).map
+      ((mapDerivedUpperStarLowerStarAdjunction AddCommGrpCat.{u + 1} f).unit.app
+        (DerivedCategory.Q.obj K)) ≫
+    (rightDerivedLowerStarCompRightDerivedGlobalSectionsIso
+      AddCommGrpCat.{u + 1} f).hom.app
+        ((upperStar AddCommGrpCat.{u + 1} f).mapDerivedCategory.obj
+          (DerivedCategory.Q.obj K)) ≫
+    (rightDerivedGlobalSections AddCommGrpCat.{u + 1} Y).map
+      ((upperStar AddCommGrpCat.{u + 1} f).mapDerivedCategoryFactors.hom.app K ≫
+        DerivedCategory.Q.map v))
+
 set_option backward.isDefEq.respectTransparency false in
 -- Elaborate the dependent presentation family and its naturality equations.
 /-- Uniform pages and natural graded comparisons, before choosing any class representatives.
@@ -170,35 +189,19 @@ theorem exists_etaleComplex_uniform_pages
   have hLK : CochainComplex.plus
       (Sheaf c.pt.smallEtaleTopology AddCommGrpCat.{u + 1}) L.pt := by
     exact ⟨a, (CochainComplex.isStrictlyGE_iff _ _).mpr hlimit⟩
-  let P₀ := fun {X Y : Scheme.{u}} (f : Y ⟶ X)
-    (K : CochainComplex (Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}) ℤ)
-    (J : CochainComplex (Sheaf Y.smallEtaleTopology AddCommGrpCat.{u + 1}) ℤ)
-    (v : ((upperStar AddCommGrpCat.{u + 1} f).mapHomologicalComplex
-      (ComplexShape.up ℤ)).obj K ⟶ J) (n : ℤ) ↦
-    (DerivedCategory.homologyFunctor AddCommGrpCat.{u + 1} n).map
-      ((rightDerivedGlobalSections AddCommGrpCat.{u + 1} X).map
-        ((mapDerivedUpperStarLowerStarAdjunction AddCommGrpCat.{u + 1} f).unit.app
-          (DerivedCategory.Q.obj K)) ≫
-      (rightDerivedLowerStarCompRightDerivedGlobalSectionsIso
-        AddCommGrpCat.{u + 1} f).hom.app
-          ((upperStar AddCommGrpCat.{u + 1} f).mapDerivedCategory.obj
-            (DerivedCategory.Q.obj K)) ≫
-      (rightDerivedGlobalSections AddCommGrpCat.{u + 1} Y).map
-        ((upperStar AddCommGrpCat.{u + 1} f).mapDerivedCategoryFactors.hom.app K ≫
-          DerivedCategory.Q.map v))
   have hP₀ : ∀ {X Y : Scheme.{u}} (f : Y ⟶ X)
       (K : CochainComplex (Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}) ℤ)
       (J : CochainComplex (Sheaf Y.smallEtaleTopology AddCommGrpCat.{u + 1}) ℤ)
       (v : ((upperStar AddCommGrpCat.{u + 1} f).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj K ⟶ J),
-      P₀ f K J v p = P f K ≫
+      uniformPagesComparison f K J v p = P f K ≫
         (cohomology AddCommGrpCat.{u + 1} Y p).map (DerivedCategory.Q.map v) := by
     intro X Y f K J v
     rw [hP]
-    simp only [P₀, Functor.map_comp, Category.assoc]
+    simp only [uniformPagesComparison, Functor.map_comp, Category.assoc]
     rfl
-  have hub := exists_etaleHypercohomology_uniform_bound P₀ (by intros; rfl)
-  obtain ⟨T₀, M, R, eInf, ⟨hfirst, hfiltered, hid, hcomp⟩, hbound⟩ := hub
+  obtain ⟨T₀, M, R, eInf, ⟨hfirst, hfiltered, hid, hcomp⟩, hbound⟩ :=
+    exists_etaleHypercohomology_uniform_bound uniformPagesComparison (by intros; rfl)
   obtain ⟨E, E', v, compatible, firstIso, firstIsoLimit, first_transition,
     first_comparison, negative, negativeLimit, pageIso, pageIsoLimit, hpage, hpageLimit⟩ :=
     exists_etaleComplex_page_diagram D c F φ hidentity hcomposition G eG hG L

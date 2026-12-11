@@ -23,6 +23,14 @@ attribute [local instance 2000] openComparisonModuleAbelian openComparisonOverMo
   schemeOpenRestriction_additive schemeOpenRestriction_preservesFiniteLimits
   schemeOpenRestriction_preservesFiniteColimits
 
+/-- The functor of an equivalence of preadditive categories is additive. -/
+@[local instance]
+theorem _root_.CategoryTheory.Equivalence.functor_additive_of_hasBinaryProducts {C D : Type*}
+    [Category* C] [Category* D] [Preadditive C] [Preadditive D] [HasBinaryProducts C] (e : C ≌ D) :
+    e.functor.Additive := by
+  have := e.functor.preservesZeroMorphisms_of_full
+  exact Functor.additive_of_preserves_binary_products _
+
 variable [∀ Z : Scheme.{u},
   HasDerivedCategory.{w} (SheafOfModules.{u} (moduleRings Z.toRingedSpace))]
 variable [∀ (Z : Scheme.{u}) (U : Z.Opens),

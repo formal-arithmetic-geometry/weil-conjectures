@@ -123,7 +123,7 @@ variable
       (L : CochainComplex.Plus (Sheaf Y.smallEtaleTopology AddCommGrpCat.{u + 1}))
       (v : ((upperStar AddCommGrpCat.{u + 1} f).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj K.obj ⟶ L.obj) (p : ℕ) (q : ℤ),
-      ((M f K L v).hom 1).f (q, (p : ℤ)) ≫ ((D Y L).firstPageIso p q).hom =
+      ((M f K L v).hom 1 le_rfl).f (q, (p : ℤ)) ≫ ((D Y L).firstPageIso p q).hom =
         ((D X K).firstPageIso p q).hom ≫
           AddCommGrpCat.ofHom ((Sheaf.H.map (v.f q) p).comp
             (cohomologyMap f (K.obj.X q) p)))
@@ -255,7 +255,7 @@ theorem exists_etaleHypercohomology_uniform_bound
         (L : CochainComplex.Plus (Sheaf Y.smallEtaleTopology AddCommGrpCat.{u + 1}))
         (v : ((upperStar AddCommGrpCat.{u + 1} f).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj K.obj ⟶ L.obj) (p : ℕ) (q : ℤ),
-        ((M f K L v).hom 1).f (q, (p : ℤ)) ≫ ((D Y L).firstPageIso p q).hom =
+        ((M f K L v).hom 1 le_rfl).f (q, (p : ℤ)) ≫ ((D Y L).firstPageIso p q).hom =
           ((D X K).firstPageIso p q).hom ≫
             AddCommGrpCat.ofHom ((Sheaf.H.map (v.f q) p).comp
               (cohomologyMap f (K.obj.X q) p))) ∧
