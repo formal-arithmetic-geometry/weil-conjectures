@@ -92,6 +92,27 @@ private theorem hom_congr {A B : AddCommGrpCat.{u + 1}} {f g : A ⟶ B}
     (h : f = g) (x : A) : f.hom x = g.hom x :=
   congrArg (fun k : A ⟶ B ↦ k.hom x) h
 
+/-- Exactness of `dL, δL` transports along the inverse of an isomorphism `Z ≅ TE`. -/
+private theorem exact_ofHom_comp_inv {TA TB TC TE Z : AddCommGrpCat.{u + 1}}
+    (eZ : Z ≅ TE) (δL : TC →+ TE) (dL : TA × TB →+ TC)
+    (hdLδL : Function.Exact dL δL) :
+    Function.Exact (AddCommGrpCat.ofHom dL : AddCommGrpCat.of (TA × TB) ⟶ TC)
+      (AddCommGrpCat.ofHom δL ≫ eZ.inv) := by
+  intro x
+  constructor
+  · intro hx
+    have hz : δL x = 0 := by
+      apply eZ.addCommGroupIsoToAddEquiv.symm.injective
+      change eZ.inv.hom (δL x) = eZ.inv.hom 0
+      simpa only [AddCommGrpCat.hom_comp, AddMonoidHom.comp_apply,
+        AddCommGrpCat.hom_ofHom, map_zero] using hx
+    obtain ⟨y, hy⟩ := (hdLδL x).mp hz
+    exact ⟨y, hy⟩
+  · rintro ⟨y, hy⟩
+    have hz : δL x = 0 := (hdLδL x).mpr ⟨y, hy⟩
+    change eZ.inv.hom (δL x) = 0
+    rw [hz, map_zero]
+
 
 set_option backward.isDefEq.respectTransparency true in
 private theorem algebraic_boundary_transport
@@ -240,21 +261,7 @@ private theorem algebraic_boundary_transport
     apply Prod.ext
     · exact hom_congr (hrA j) x
     · exact hom_congr (hrB j) x
-  · intro x
-    constructor
-    · intro hx
-      have hz : δL x = 0 := by
-        apply eZ.addCommGroupIsoToAddEquiv.symm.injective
-        change eZ.inv.hom (δL x) = eZ.inv.hom 0
-        change b'.hom x = 0 at hx
-        simpa only [b', AddCommGrpCat.hom_comp, AddMonoidHom.comp_apply,
-          AddCommGrpCat.hom_ofHom, map_zero] using hx
-      obtain ⟨y, hy⟩ := (hdLδL x).mp hz
-      exact ⟨y, (ha' y).trans hy⟩
-    · rintro ⟨y, hy⟩
-      have hz : δL x = 0 := (hdLδL x).mpr ⟨y, (ha' y).symm.trans hy⟩
-      change eZ.inv.hom (δL x) = 0
-      rw [hz, map_zero]
+  · exact exact_ofHom_comp_inv eZ δL dL hdLδL
   · intro j
     ext x
     have hU := hom_congr (h₁U j) x
