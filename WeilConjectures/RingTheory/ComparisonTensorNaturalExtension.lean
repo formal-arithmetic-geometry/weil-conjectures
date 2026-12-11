@@ -33,6 +33,37 @@ open scoped TensorProduct
 open CategoryTheory
 universe v w x y
 namespace RingHom
+/-- Base change of `φ₀` commutes with changing the left factor along `τ`. -/
+private theorem tensorProduct_map_map_ofId_comm {R A A' B C : Type*} [CommRing R] [CommRing A]
+    [CommRing A'] [CommRing B] [CommRing C] [Algebra R A] [Algebra R A'] [Algebra R B]
+    [Algebra R C] (τ : A →ₐ[R] A') (φ₀ : B →ₐ[R] C) (z : A ⊗[R] B) :
+    Algebra.TensorProduct.map τ (AlgHom.id R C)
+        (Algebra.TensorProduct.map (Algebra.ofId A A) φ₀ z) =
+      Algebra.TensorProduct.map (Algebra.ofId A' A') φ₀
+        (Algebra.TensorProduct.map τ (AlgHom.id R B) z) := by
+  induction z using TensorProduct.inductionOn with
+  | add z z' hz hz' => simp only [map_add, hz, hz']
+  | tmul s b => rfl
+
+/-- Conjugating compatible maps `χ` by ring isomorphisms gives a commutative square. -/
+private theorem ringEquiv_symm_comp_comp_naturality {Dj Dk Ej Ek Xj Xk Yj Yk : Type*}
+    [CommRing Dj] [CommRing Dk] [CommRing Ej] [CommRing Ek] [CommRing Xj] [CommRing Xk]
+    [CommRing Yj] [CommRing Yk] (dj : Dj ≃+* Xj) (dk : Dk ≃+* Xk) (cj : Ej ≃+* Yj)
+    (ck : Ek ≃+* Yk) (χj : Xj →+* Yj) (χk : Xk →+* Yk) (Dm : Dj →+* Dk) (Em : Ej →+* Ek)
+    (b : Xj →+* Xk) (er : Yj →+* Yk) (hd : dk.toRingHom.comp Dm = b.comp dj.toRingHom)
+    (he : ck.toRingHom.comp Em = er.comp cj.toRingHom) (hχ : ∀ z, er (χj z) = χk (b z)) :
+    (ck.symm.toRingHom.comp (χk.comp dk.toRingHom)).comp Dm =
+      Em.comp (cj.symm.toRingHom.comp (χj.comp dj.toRingHom)) := by
+  apply RingHom.ext
+  intro z
+  apply ck.injective
+  have hd' := DFunLike.congr_fun hd z
+  have he' := DFunLike.congr_fun he (cj.symm (χj (dj z)))
+  simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom,
+    RingEquiv.apply_symm_apply] at hd' he' ⊢
+  rw [he', hd']
+  exact (hχ (dj z)).symm
+
 /-- Given a comparison map `ψ : (F(i) ⊗ B₀) ⊗[P] Q → F(i) ⊗ C₀` restricting to the base change of
 `φ₀`, and stage diagrams `D`, `E` identified with `(F(j) ⊗ B₀) ⊗[P] Q` and `F(j) ⊗ C₀` for
 `j ≥ i`, there is a natural transformation `D ⟶ E` whose components are the tensor product maps
@@ -168,10 +199,7 @@ theorem exists_comparison_tensor_natural_extension
     have hb := DFunLike.congr_fun (hβs j) z
     simp only [AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom] at hb
     rw [hb]
-    clear hb
-    induction z using TensorProduct.inductionOn with
-    | add z z' hz hz' => simpa only [map_add] using congrArg₂ (· + ·) hz hz'
-    | tmul s b => rfl
+    exact tensorProduct_map_map_ofId_comm (t₀ j) φ₀ z
   let q₀ : Q →+* (↥(F.obj i) ⊗[F.obj i₀] C₀) :=
     ψ.comp Algebra.TensorProduct.includeRight.toRingHom
   let q (j : J) : Q →+* C j := (e₀ j).toRingHom.comp q₀
@@ -208,10 +236,7 @@ theorem exists_comparison_tensor_natural_extension
     have hb := DFunLike.congr_fun hβ b
     simp only [AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom] at hb
     rw [hb]
-    clear hb
-    induction b using TensorProduct.inductionOn with
-    | add b b' hb hb' => simpa only [map_add] using congrArg₂ (· + ·) hb hb'
-    | tmul s b => rfl
+    exact tensorProduct_map_map_ofId_comm (t r) φ₀ b
   have hχtrans {j k : J} (r : j ⟶ k) (β : B j →ₐ[P] B k)
       (hβ : β.toRingHom =
         (Algebra.TensorProduct.map (t r) (AlgHom.id (F.obj i₀) B₀)).toRingHom)
@@ -228,21 +253,9 @@ theorem exists_comparison_tensor_natural_extension
       naturality := by
         intro j k r
         obtain ⟨β, hβ, hd⟩ := hDt r
-        have he := hEt r
-        apply CommRingCat.hom_ext
-        apply RingHom.ext
-        intro z
-        apply (c k).injective
-        have hd' := DFunLike.congr_fun hd z
-        have he' := DFunLike.congr_fun he
-          ((c j).symm (χ j (d j z)))
-        simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe,
-          RingEquiv.coe_toRingHom, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom,
-          RingEquiv.apply_symm_apply] at hd' he'
-        change c k ((c k).symm (χ k (d k (D.map r z)))) =
-          c k (E.map r ((c j).symm (χ j (d j z))))
-        rw [RingEquiv.apply_symm_apply, he', hd']
-        exact (hχtrans r β hβ (d j z)).symm }
+        exact CommRingCat.hom_ext (ringEquiv_symm_comp_comp_naturality (d j) (d k) (c j) (c k)
+          (χ j) (χ k) (D.map r).hom (E.map r).hom _ (e r).toRingHom hd (hEt r)
+          (hχtrans r β hβ)) }
   refine ⟨α, ?_, ?_⟩
   · intro j
     apply RingHom.ext
