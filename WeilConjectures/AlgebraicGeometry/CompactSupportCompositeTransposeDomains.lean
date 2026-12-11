@@ -162,10 +162,8 @@ noncomputable def restrictedAdjF
   exact rightDerivedUpperShriekAdjunction f _ _
     (fun _ hK ↦ hK.plusEtaleOrigin) (fun _ hL ↦ hL.plus) hf₁ hf₂
 
-/-- The concrete pro-etale compact-support compositor transported from the etale compositor.
-This is the explicit transport through `comparisonUpperStarPlusEtaleOrigin` and
-`rightDerivedLowerShriekComparisonIso`. -/
-noncomputable irreducible_def canonicalEtaleOriginLowerShriekCompIso
+/-- Implementation of `canonicalEtaleOriginLowerShriekCompIso`. -/
+noncomputable def canonicalEtaleOriginLowerShriekCompIsoImpl
     (A : Type (u + 1)) [CommRing A] [Finite A]
     {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z)
     [HasCompactification f] [HasCompactification g] [HasCompactification (f ≫ g)]
@@ -179,8 +177,23 @@ noncomputable irreducible_def canonicalEtaleOriginLowerShriekCompIso
   letI := hgq
   exact (originCompositionAmbient A f g).symm
 
-/-- The finite-Tor compositor restricted to the constructible finite-Tor subcategories. -/
-noncomputable irreducible_def canonicalAlpha
+noncomputable opaque canonicalEtaleOriginLowerShriekCompIsoWrapped :
+    Subtype (Eq @canonicalEtaleOriginLowerShriekCompIsoImpl.{u}) :=
+  ⟨_, rfl⟩
+
+/-- The concrete pro-etale compact-support compositor transported from the etale compositor.
+This is the explicit transport through `comparisonUpperStarPlusEtaleOrigin` and
+`rightDerivedLowerShriekComparisonIso`. -/
+noncomputable def canonicalEtaleOriginLowerShriekCompIso :=
+  canonicalEtaleOriginLowerShriekCompIsoWrapped.val
+
+theorem canonicalEtaleOriginLowerShriekCompIso_def :
+    @canonicalEtaleOriginLowerShriekCompIso.{u} =
+      @canonicalEtaleOriginLowerShriekCompIsoImpl.{u} :=
+  canonicalEtaleOriginLowerShriekCompIsoWrapped.property.symm
+
+/-- Implementation of `canonicalAlpha`. -/
+noncomputable def canonicalAlphaImpl
     (A : Type (u + 1)) [CommRing A] [Finite A]
     {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z)
     [HasCompactification f] [HasCompactification g] [HasCompactification (f ≫ g)]
@@ -211,9 +224,20 @@ noncomputable irreducible_def canonicalAlpha
       (Y := lowerLift A f hf₁ ⋙ lowerLift A g hg₁)
       (Functor.isoWhiskerLeft (ObjectProperty.ιOfLE hPX) e)
 
-/-- The adjunction conjugate `c : G_h ≅ G_f G_g` of `canonicalAlpha` across the restricted
-Brown adjunctions. -/
-noncomputable irreducible_def canonicalC
+noncomputable opaque canonicalAlphaWrapped :
+    Subtype (Eq @canonicalAlphaImpl.{u}) :=
+  ⟨_, rfl⟩
+
+/-- The finite-Tor compositor restricted to the constructible finite-Tor subcategories. -/
+noncomputable def canonicalAlpha :=
+  canonicalAlphaWrapped.val
+
+theorem canonicalAlpha_def :
+    @canonicalAlpha.{u} = @canonicalAlphaImpl.{u} :=
+  canonicalAlphaWrapped.property.symm
+
+/-- Implementation of `canonicalC`. -/
+noncomputable def canonicalCImpl
     (A : Type (u + 1)) [CommRing A] [Finite A]
     {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z)
     [HasCompactification f] [HasCompactification g] [HasCompactification (f ≫ g)]
@@ -239,8 +263,21 @@ noncomputable irreducible_def canonicalC
     (restrictedAdjF A (f ≫ g) hZ hfg₁ hfg₂)
     (canonicalAlpha A f g hY hZ hfq hgq hf₁ hf₂ hg₁ hg₂ hfg₁ hfg₂)).symm
 
-/-- The component `c_{A_Z} : W_h ≅ G_f G_g A_Z` of the conjugate `c` at the coefficient unit. -/
-noncomputable irreducible_def canonicalCUnit
+noncomputable opaque canonicalCWrapped :
+    Subtype (Eq @canonicalCImpl.{u}) :=
+  ⟨_, rfl⟩
+
+/-- The adjunction conjugate `c : G_h ≅ G_f G_g` of `canonicalAlpha` across the restricted
+Brown adjunctions. -/
+noncomputable def canonicalC :=
+  canonicalCWrapped.val
+
+theorem canonicalC_def :
+    @canonicalC.{u} = @canonicalCImpl.{u} :=
+  canonicalCWrapped.property.symm
+
+/-- Implementation of `canonicalCUnit`. -/
+noncomputable def canonicalCUnitImpl
     (A : Type (u + 1)) [CommRing A] [Finite A]
     {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z)
     [HasCompactification f] [HasCompactification g] [HasCompactification (f ≫ g)]
@@ -267,9 +304,20 @@ noncomputable irreducible_def canonicalCUnit
   let i := e.app ⟨𝟙_ _, hunit⟩
   exact (DerivedCategory.constructibleFiniteTor (ModuleCat.{u + 1} A) X).ι.mapIso i
 
-/-- The component at a constructible finite-Tor object of the compositor `canonicalAlpha`, as an
-ambient derived morphism `P_h B ⟶ P_g P_f B`. -/
-noncomputable irreducible_def canonicalAlphaComponent
+noncomputable opaque canonicalCUnitWrapped :
+    Subtype (Eq @canonicalCUnitImpl.{u}) :=
+  ⟨_, rfl⟩
+
+/-- The component `c_{A_Z} : W_h ≅ G_f G_g A_Z` of the conjugate `c` at the coefficient unit. -/
+noncomputable def canonicalCUnit :=
+  canonicalCUnitWrapped.val
+
+theorem canonicalCUnit_def :
+    @canonicalCUnit.{u} = @canonicalCUnitImpl.{u} :=
+  canonicalCUnitWrapped.property.symm
+
+/-- Implementation of `canonicalAlphaComponent`. -/
+noncomputable def canonicalAlphaComponentImpl
     (A : Type (u + 1)) [CommRing A] [Finite A]
     {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z)
     [HasCompactification f] [HasCompactification g] [HasCompactification (f ≫ g)]
@@ -292,6 +340,19 @@ noncomputable irreducible_def canonicalAlphaComponent
       (compactSupportLowerShriek A g).obj ((compactSupportLowerShriek A f).obj B) :=
   (DerivedCategory.constructibleFiniteTor (ModuleCat.{u + 1} A) Z).ι.map
     ((canonicalAlpha A f g hY hZ hfq hgq hf₁ hf₂ hg₁ hg₂ hfg₁ hfg₂).hom.app ⟨B, hB⟩)
+
+noncomputable opaque canonicalAlphaComponentWrapped :
+    Subtype (Eq @canonicalAlphaComponentImpl.{u}) :=
+  ⟨_, rfl⟩
+
+/-- The component at a constructible finite-Tor object of the compositor `canonicalAlpha`, as an
+ambient derived morphism `P_h B ⟶ P_g P_f B`. -/
+noncomputable def canonicalAlphaComponent :=
+  canonicalAlphaComponentWrapped.val
+
+theorem canonicalAlphaComponent_def :
+    @canonicalAlphaComponent.{u} = @canonicalAlphaComponentImpl.{u} :=
+  canonicalAlphaComponentWrapped.property.symm
 
 /-- The identification of `N` with `S_h K ⊗ W_h` by monoidal pullback, reassociation, `q`, and the
 inverse pullback compositor, used in `R_K`. -/
@@ -328,14 +389,10 @@ structure CompactSupportCompositeTransposeDomains
     ((compactSupportUpperShriek A g).obj K)
   GfGgK_ctf : ∀ K, CompactSupportDctf A K → CompactSupportDctf A
     ((compactSupportUpperShriek A f).obj ((compactSupportUpperShriek A g).obj K))
-  hf₁ : ∀ K, CompactSupportDctf A K → CompactSupportDctf A
-    ((compactSupportLowerShriek A f).obj K)
-  hf₂ : ∀ L, CompactSupportDctf A L → CompactSupportDctf A
-    ((compactSupportUpperShriek A f).obj L)
-  hg₁ : ∀ K, CompactSupportDctf A K → CompactSupportDctf A
-    ((compactSupportLowerShriek A g).obj K)
-  hg₂ : ∀ L, CompactSupportDctf A L → CompactSupportDctf A
-    ((compactSupportUpperShriek A g).obj L)
+  hf₁ : ∀ K, CompactSupportDctf A K → CompactSupportDctf A ((compactSupportLowerShriek A f).obj K)
+  hf₂ : ∀ L, CompactSupportDctf A L → CompactSupportDctf A ((compactSupportUpperShriek A f).obj L)
+  hg₁ : ∀ K, CompactSupportDctf A K → CompactSupportDctf A ((compactSupportLowerShriek A g).obj K)
+  hg₂ : ∀ L, CompactSupportDctf A L → CompactSupportDctf A ((compactSupportUpperShriek A g).obj L)
   hfg₁ : ∀ K, CompactSupportDctf A K → CompactSupportDctf A
     ((compactSupportLowerShriek A (f ≫ g)).obj K)
   hfg₂ : ∀ L, CompactSupportDctf A L → CompactSupportDctf A
@@ -501,8 +558,7 @@ structure CompactSupportCompositeTransposeDomains
     (hY : CompactSpace Y) (hZ : CompactSpace Z)
     (hSgK : CompactSupportDctf A ((compactSupportPullback A g).obj K))
     (hPfM : CompactSupportDctf A ((compactSupportLowerShriek A f).obj M))
-    (hShM : CompactSupportDctf A
-      ((compactSupportPullback A (f ≫ g)).obj K ⊗ M))
+    (hShM : CompactSupportDctf A ((compactSupportPullback A (f ≫ g)).obj K ⊗ M))
     (_hSfSgM : CompactSupportDctf A
       ((compactSupportPullback A f).obj ((compactSupportPullback A g).obj K) ⊗ M)),
     canonicalAlphaComponent A f g hY hZ f_qc g_qc hf₁ hf₂ hg₁ hg₂ hfg₁ hfg₂
