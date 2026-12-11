@@ -179,6 +179,59 @@ private theorem injectiveHomMap_bijective [T.CommShift ℤ]
   rw [← hb]
   exact b'.bijective
 
+omit [HasDerivedCategory (ModuleCat R)] in
+/-- The bounded-below functor `Tplus` has no right adjoint once every shifted object maps
+nontrivially to the image of an injective cogenerator. -/
+private theorem not_isLeftAdjoint_plus
+    (v : ModuleCat.{max r m} R ⥤ B)
+    (Tplus : DerivedCategory.Plus A ⥤ DerivedCategory.Plus B)
+    (compatibility : Tplus ⋙ DerivedCategory.Plus.ι ≅ DerivedCategory.Plus.ι ⋙ T) (F : A)
+    (hnt : ∀ J : ModuleCat.{max r m} R, Injective J → IsCoseparator J → ∀ n : ℕ,
+      Nontrivial (T.obj (shifts F n) ⟶ (DerivedCategory.singleFunctor B 0).obj (v.obj J))) :
+    ¬ Tplus.IsLeftAdjoint := by
+  intro h
+  let := h
+  let ad := Adjunction.ofIsLeftAdjoint Tplus
+  obtain ⟨J, hj, hcJ⟩ := Abelian.has_injective_coseparator
+    (ModuleCat.of R (Shrink.{max r m} R)) (ModuleCat.isSeparator R)
+  let I := (DerivedCategory.Plus.singleFunctor B 0).obj (v.obj J)
+  let L := Tplus.rightAdjoint.obj I
+  obtain ⟨k, hk⟩ := L.property
+  let := hk
+  let n : ℕ := (-k).toNat
+  let P := ((DerivedCategory.Plus.singleFunctor A 0).obj F)⟦((n + 1 : ℕ) : ℤ)⟧
+  let ki : DerivedCategory.Plus.ι.obj P ≅ shifts F n :=
+    (DerivedCategory.Plus.ι.commShiftIso ((n + 1 : ℕ) : ℤ)).app
+      ((DerivedCategory.Plus.singleFunctor A 0).obj F)
+  have hs : (DerivedCategory.TStructure.t (C := A)).IsLE (shifts F n)
+      (-((n + 1 : ℕ) : ℤ)) :=
+    DerivedCategory.TStructure.t.isLE_shift ((singleFunctor A 0).obj F) 0
+      ((n + 1 : ℕ) : ℤ) (-((n + 1 : ℕ) : ℤ)) (by omega)
+  let := hs
+  have hp := DerivedCategory.TStructure.t.isLE_of_iso ki.symm (-((n + 1 : ℕ) : ℤ))
+  let := hp
+  have hzero (g : P ⟶ L) : g = 0 := by
+    apply DerivedCategory.Plus.ι.map_injective
+    rw [Functor.map_zero]
+    exact DerivedCategory.TStructure.t.zero_of_isLE_of_isGE
+      (DerivedCategory.Plus.ι.map g) (-((n + 1 : ℕ) : ℤ)) k
+      (by dsimp [n]; omega) inferInstance hk
+  let ti : DerivedCategory.Plus.ι.obj (Tplus.obj P) ≅ T.obj (shifts F n) :=
+    compatibility.app P ≪≫ T.mapIso ki
+  let := hnt J hj hcJ n
+  obtain ⟨f, hf⟩ := exists_ne
+    (0 : T.obj (shifts F n) ⟶ (singleFunctor B 0).obj (v.obj J))
+  let g : Tplus.obj P ⟶ I := DerivedCategory.Plus.ι.preimage (ti.hom ≫ f)
+  have hg : g = 0 := (ad.homEquiv P I).injective
+    ((hzero _).trans (hzero _).symm)
+  have hg' : ti.hom ≫ f = 0 := by
+    calc
+      ti.hom ≫ f = DerivedCategory.Plus.ι.map g :=
+        (Functor.map_preimage (X := Tplus.obj P) (Y := I)
+          DerivedCategory.Plus.ι (ti.hom ≫ f)).symm
+      _ = 0 := by rw [hg, Functor.map_zero]
+  exact hf ((cancel_epi ti.hom).mp (by simpa only [comp_zero] using hg'))
+
 /-- Unbounded positive cohomology prevents coproduct preservation and either right adjoint. -/
 theorem obstruction
     [IsGrothendieckAbelian.{vA} A] [IsGrothendieckAbelian.{vB} B]
@@ -342,50 +395,8 @@ theorem obstruction
       exact (IsZero.iff_id_eq_zero _).mpr (hcJ.def _ _ (fun f ↦ h.elim _ _))
     refine ⟨hm, ?_⟩
     exact (Equiv.ofBijective _ (injectiveHomMap_bijective e T v a F n J)).nontrivial
-  have hplus : ¬ Tplus.IsLeftAdjoint := by
-    intro h
-    let := h
-    let ad := Adjunction.ofIsLeftAdjoint Tplus
-    obtain ⟨J, hj, hcJ⟩ := Abelian.has_injective_coseparator
-      (ModuleCat.of R (Shrink.{max r m} R)) (ModuleCat.isSeparator R)
-    let I := (DerivedCategory.Plus.singleFunctor B 0).obj (v.obj J)
-    let L := Tplus.rightAdjoint.obj I
-    obtain ⟨k, hk⟩ := L.property
-    let := hk
-    let n : ℕ := (-k).toNat
-    let P := ((DerivedCategory.Plus.singleFunctor A 0).obj F)⟦((n + 1 : ℕ) : ℤ)⟧
-    let ki : DerivedCategory.Plus.ι.obj P ≅ shifts F n :=
-      (DerivedCategory.Plus.ι.commShiftIso ((n + 1 : ℕ) : ℤ)).app
-        ((DerivedCategory.Plus.singleFunctor A 0).obj F)
-    have hs : (DerivedCategory.TStructure.t (C := A)).IsLE (shifts F n)
-        (-((n + 1 : ℕ) : ℤ)) :=
-      DerivedCategory.TStructure.t.isLE_shift ((singleFunctor A 0).obj F) 0
-        ((n + 1 : ℕ) : ℤ) (-((n + 1 : ℕ) : ℤ)) (by omega)
-    let := hs
-    have hp := DerivedCategory.TStructure.t.isLE_of_iso ki.symm (-((n + 1 : ℕ) : ℤ))
-    let := hp
-    have hzero (g : P ⟶ L) : g = 0 := by
-      apply DerivedCategory.Plus.ι.map_injective
-      rw [Functor.map_zero]
-      exact DerivedCategory.TStructure.t.zero_of_isLE_of_isGE
-        (DerivedCategory.Plus.ι.map g) (-((n + 1 : ℕ) : ℤ)) k
-        (by dsimp [n]; omega) inferInstance hk
-    let ti : DerivedCategory.Plus.ι.obj (Tplus.obj P) ≅ T.obj (shifts F n) :=
-      compatibility.app P ≪≫ T.mapIso ki
-    have hnt := (hJ J hj hcJ).2 n |>.2.2
-    let := hnt
-    obtain ⟨f, hf⟩ := exists_ne
-      (0 : T.obj (shifts F n) ⟶ (singleFunctor B 0).obj (v.obj J))
-    let g : Tplus.obj P ⟶ I := DerivedCategory.Plus.ι.preimage (ti.hom ≫ f)
-    have hg : g = 0 := (ad.homEquiv P I).injective
-      ((hzero _).trans (hzero _).symm)
-    have hg' : ti.hom ≫ f = 0 := by
-      calc
-        ti.hom ≫ f = DerivedCategory.Plus.ι.map g :=
-          (Functor.map_preimage (X := Tplus.obj P) (Y := I)
-            DerivedCategory.Plus.ι (ti.hom ≫ f)).symm
-        _ = 0 := by rw [hg, Functor.map_zero]
-    exact hf ((cancel_epi ti.hom).mp (by simpa only [comp_zero] using hg'))
+  have hplus : ¬ Tplus.IsLeftAdjoint := not_isLeftAdjoint_plus T v Tplus compatibility F
+    (fun J hj hcJ n ↦ ((hJ J hj hcJ).2 n).2.2)
   exact ⟨⟨hK⟩, ⟨α, β, hα, hβ, hc⟩, hn, hnp, hnl, hplus, hJ⟩
 
 end DerivedCategory.UnboundedCohomologyObstruction
