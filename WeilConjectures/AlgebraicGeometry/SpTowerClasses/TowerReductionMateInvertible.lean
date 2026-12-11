@@ -42,7 +42,9 @@ namespace AlgebraicGeometry.ProEtale.SpTowerClasses
 variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
   [Algebra (Padic l) E] [FiniteDimensional (Padic l) E]
 
-private theorem cokernel_comparison_isIso
+/-- A map between the cokernel points of two cokernel coforks of the same morphism, compatible
+with the projections, is an isomorphism. -/
+theorem cokernel_comparison_isIso
     {C : Type*} [Category C] [HasZeroMorphisms C]
     {A B Q Q' : C} {f f' : A ⟶ B} {p : B ⟶ Q} {p' : B ⟶ Q'}
     {hp : f ≫ p = 0} {hp' : f' ≫ p' = 0}
