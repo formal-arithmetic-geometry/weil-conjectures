@@ -369,6 +369,192 @@ private theorem overlap_model_restrictions_compose
     hka hkb ka kb hla hlb hda hdb z hza hzb hz τa τb sa sb hτa hτb hsa hsb
     α θ hα φ hφ
 
+/-- The comparison map from the iterated overlap to the limit of the fixed overlap model, with
+its chart and stage projections. -/
+private theorem exists_overlapModel_lift (k : I) (hjk : j ≤ k) :
+    let q := overlapStageMap R f hij hjk
+    let p := overlapLimitMap R c f (hij.trans hjk)
+    let t := overlapLimitMap R c f hij
+    ∀ h : p ≫ q = t,
+    let V : (pullback f (Spec.map (R.map (homOfLE (hij.trans hjk))))).OpenCover.{u} :=
+      U.pullback₁ q
+    let W : (pullback f (c.π.app (op i))).OpenCover.{u} := V.pullback₁ p
+    let g := overlapModelHom R f hij U a b
+    let ha := overlapModelLimitChart R c f hij U a b a
+      (pullback.fst (U.f a) (U.f b)) rfl
+    let hb := overlapModelLimitChart R c f hij U a b b
+      (pullback.snd (U.f a) (U.f b)) pullback.condition.symm
+    ∃ z : pullback (W.f a) (W.f b) ⟶ pullback g (c.π.app (op j)),
+      z ≫ ha = pullback.fst (W.f a) (W.f b) ≫ overlapIteratedChartHom U q p t h a ∧
+      z ≫ hb = pullback.snd (W.f a) (W.f b) ≫ overlapIteratedChartHom U q p t h b ∧
+      z ≫ overlapLimitMap R c g ((le_refl j).trans hjk) =
+        pullback.lift
+          (pullback.fst (W.f a) (W.f b) ≫ Scheme.Cover.pullbackHom (U.pullback₁ q) p a)
+          (pullback.snd (W.f a) (W.f b) ≫ Scheme.Cover.pullbackHom (U.pullback₁ q) p b) (by
+            rw [Category.assoc, Category.assoc, Scheme.Cover.pullbackHom_map,
+              Scheme.Cover.pullbackHom_map, ← Category.assoc, ← Category.assoc,
+              pullback.condition]) ≫
+          overlapPairToModel R f hij U a b hjk := by
+  intro q p t h V W g ha hb
+  let p₀ := overlapLimitMap R c g ((le_refl j).trans hjk)
+  let va := pullback.fst (W.f a) (W.f b) ≫ overlapIteratedChartHom U q p t h a
+  let vb := pullback.snd (W.f a) (W.f b) ≫ overlapIteratedChartHom U q p t h b
+  have hva : overlapIteratedChartHom U q p t h a ≫ (U.pullback₁ t).f a = W.f a :=
+    pullback.lift_fst _ _ _
+  have hvb : overlapIteratedChartHom U q p t h b ≫ (U.pullback₁ t).f b = W.f b :=
+    pullback.lift_fst _ _ _
+  have hv : va ≫ (U.pullback₁ t).f a = vb ≫ (U.pullback₁ t).f b := by
+    dsimp only [va, vb]
+    rw [Category.assoc, hva, Category.assoc, hvb]
+    exact pullback.condition (f := W.f a) (g := W.f b)
+  let r : pullback (W.f a) (W.f b) ⟶ pullback (U.f a) (U.f b) :=
+    pullback.lift (va ≫ U.pullbackHom t a) (vb ≫ U.pullbackHom t b) (by
+      simpa only [Category.assoc, Scheme.Cover.pullbackHom_map] using
+        congrArg (fun v ↦ v ≫ t) hv)
+  let ν := va ≫ (U.pullback₁ t).f a
+  have ht₁ : t ≫ pullback.fst f (Spec.map (R.map (homOfLE hij))) =
+      pullback.fst f (c.π.app (op i)) := by
+    dsimp only [t, overlapLimitMap, baseChangeMap, pullback.map]
+    simp only [Over.mk_hom, Over.homMk_left, pullback.lift_fst, Category.comp_id]
+  have ht₂ : t ≫ pullback.snd f (Spec.map (R.map (homOfLE hij))) =
+      pullback.snd f (c.π.app (op i)) ≫ c.π.app (op j) := by
+    dsimp only [t, overlapLimitMap, baseChangeMap, pullback.map]
+    simp only [Over.mk_hom, Over.homMk_left, pullback.lift_snd]
+  let z : pullback (W.f a) (W.f b) ⟶ pullback g (c.π.app (op j)) :=
+    pullback.lift r (ν ≫ pullback.snd f (c.π.app (op i))) (by
+      dsimp only [r, g, overlapModelHom, ν]
+      simp only [pullback.lift_fst_assoc, Category.assoc,
+        Scheme.Cover.pullbackHom_map_assoc]
+      rw [ht₂]
+      )
+  have hzfst : z ≫ pullback.fst g (c.π.app (op j)) = r :=
+    pullback.lift_fst _ _ _
+  have hzsnd : z ≫ pullback.snd g (c.π.app (op j)) =
+      ν ≫ pullback.snd f (c.π.app (op i)) := pullback.lift_snd _ _ _
+  have hr₁ : r ≫ pullback.fst (U.f a) (U.f b) = va ≫ U.pullbackHom t a :=
+    pullback.lift_fst _ _ _
+  have hr₂ : r ≫ pullback.snd (U.f a) (U.f b) = vb ≫ U.pullbackHom t b :=
+    pullback.lift_snd _ _ _
+  have hzν : z ≫ overlapModelLimitToBase R c f hij U a b = ν := by
+    apply pullback.hom_ext
+    · have hbase : overlapModelLimitToBase R c f hij U a b ≫
+          pullback.fst f (c.π.app (op i)) =
+          pullback.fst g (c.π.app (op j)) ≫ pullback.fst (U.f a) (U.f b) ≫
+            U.f a ≫ pullback.fst f (Spec.map (R.map (homOfLE hij))) :=
+        pullback.lift_fst _ _ _
+      rw [Category.assoc, hbase, ← Category.assoc z, hzfst,
+        ← Category.assoc r, hr₁]
+      dsimp only [ν]
+      simp only [Category.assoc, Scheme.Cover.pullbackHom_map_assoc, ht₁]
+    · change (z ≫ overlapModelLimitToBase R c f hij U a b) ≫
+        pullback.snd f (c.π.app (op i)) = ν ≫ pullback.snd f (c.π.app (op i))
+      have hbase : overlapModelLimitToBase R c f hij U a b ≫
+          pullback.snd f (c.π.app (op i)) = pullback.snd g (c.π.app (op j)) :=
+        pullback.lift_snd _ _ _
+      rw [Category.assoc, hbase, hzsnd]
+  have haf : ha ≫ (U.pullback₁ t).f a = overlapModelLimitToBase R c f hij U a b :=
+    pullback.lift_fst _ _ _
+  have hbf : hb ≫ (U.pullback₁ t).f b = overlapModelLimitToBase R c f hij U a b :=
+    pullback.lift_fst _ _ _
+  have had : ha ≫ U.pullbackHom t a =
+      pullback.fst g (c.π.app (op j)) ≫ pullback.fst (U.f a) (U.f b) :=
+    pullback.lift_snd _ _ _
+  have hbd : hb ≫ U.pullbackHom t b =
+      pullback.fst g (c.π.app (op j)) ≫ pullback.snd (U.f a) (U.f b) :=
+    pullback.lift_snd _ _ _
+  have hza : z ≫ ha = va := by
+    apply pullback.hom_ext
+    · change (z ≫ ha) ≫ (U.pullback₁ t).f a = va ≫ (U.pullback₁ t).f a
+      rw [Category.assoc, haf, hzν]
+    · change (z ≫ ha) ≫ U.pullbackHom t a = va ≫ U.pullbackHom t a
+      rw [Category.assoc, had, ← Category.assoc, hzfst, hr₁]
+  have hzb : z ≫ hb = vb := by
+    apply pullback.hom_ext
+    · change (z ≫ hb) ≫ (U.pullback₁ t).f b = vb ≫ (U.pullback₁ t).f b
+      rw [Category.assoc, hbf, hzν]
+      exact hv
+    · change (z ≫ hb) ≫ U.pullbackHom t b = vb ≫ U.pullbackHom t b
+      rw [Category.assoc, hbd, ← Category.assoc, hzfst, hr₂]
+  let d := overlapPairToModel R f hij U a b hjk
+  have hdfst : d ≫ pullback.fst g (Spec.map (R.map (homOfLE hjk))) =
+      overlapPairToOriginal R f hij U a b hjk := pullback.lift_fst _ _ _
+  have horg₁ : overlapPairToOriginal R f hij U a b hjk ≫
+      pullback.fst (U.f a) (U.f b) =
+      pullback.fst (V.f a) (V.f b) ≫ U.pullbackHom q a := pullback.lift_fst _ _ _
+  have horg₂ : overlapPairToOriginal R f hij U a b hjk ≫
+      pullback.snd (U.f a) (U.f b) =
+      pullback.snd (V.f a) (V.f b) ≫ U.pullbackHom q b := pullback.lift_snd _ _ _
+  have hp₂ : p ≫ pullback.snd f (Spec.map (R.map (homOfLE (hij.trans hjk)))) =
+      pullback.snd f (c.π.app (op i)) ≫ c.π.app (op k) := by
+    dsimp only [p, overlapLimitMap, baseChangeMap, pullback.map]
+    simp only [Over.mk_hom, Over.homMk_left, pullback.lift_snd]
+  have hν : ν = pullback.fst (W.f a) (W.f b) ≫ W.f a := by
+    dsimp only [ν, va]
+    rw [Category.assoc, hva]
+  let l : pullback (W.f a) (W.f b) ⟶ pullback (V.f a) (V.f b) :=
+    pullback.lift
+      (pullback.fst (W.f a) (W.f b) ≫ V.pullbackHom p a)
+      (pullback.snd (W.f a) (W.f b) ≫ V.pullbackHom p b) (by
+        simpa only [Category.assoc, Scheme.Cover.pullbackHom_map] using
+          congrArg (fun v ↦ v ≫ p) (pullback.condition (f := W.f a) (g := W.f b)))
+  have hl₁ : l ≫ pullback.fst (V.f a) (V.f b) =
+      pullback.fst (W.f a) (W.f b) ≫ V.pullbackHom p a := pullback.lift_fst _ _ _
+  have hl₂ : l ≫ pullback.snd (V.f a) (V.f b) =
+      pullback.snd (W.f a) (W.f b) ≫ V.pullbackHom p b := pullback.lift_snd _ _ _
+  have hva_d : overlapIteratedChartHom U q p t h a ≫ U.pullbackHom t a =
+      V.pullbackHom p a ≫ U.pullbackHom q a := pullback.lift_snd _ _ _
+  have hvb_d : overlapIteratedChartHom U q p t h b ≫ U.pullbackHom t b =
+      V.pullbackHom p b ≫ U.pullbackHom q b := pullback.lift_snd _ _ _
+  have hro : r = l ≫ overlapPairToOriginal R f hij U a b hjk := by
+    apply pullback.hom_ext
+    · calc
+        r ≫ pullback.fst (U.f a) (U.f b) = va ≫ U.pullbackHom t a := hr₁
+        _ = pullback.fst (W.f a) (W.f b) ≫
+            (V.pullbackHom p a ≫ U.pullbackHom q a) := by
+          dsimp only [va]
+          rw [Category.assoc, hva_d]
+        _ = (l ≫ pullback.fst (V.f a) (V.f b)) ≫ U.pullbackHom q a := by
+          simp only [hl₁, Category.assoc]
+        _ = (l ≫ overlapPairToOriginal R f hij U a b hjk) ≫
+            pullback.fst (U.f a) (U.f b) := by
+          simp only [Category.assoc, horg₁]
+    · calc
+        r ≫ pullback.snd (U.f a) (U.f b) = vb ≫ U.pullbackHom t b := hr₂
+        _ = pullback.snd (W.f a) (W.f b) ≫
+            (V.pullbackHom p b ≫ U.pullbackHom q b) := by
+          dsimp only [vb]
+          rw [Category.assoc, hvb_d]
+        _ = (l ≫ pullback.snd (V.f a) (V.f b)) ≫ U.pullbackHom q b := by
+          simp only [hl₂, Category.assoc]
+        _ = (l ≫ overlapPairToOriginal R f hij U a b hjk) ≫
+            pullback.snd (U.f a) (U.f b) := by
+          simp only [Category.assoc, horg₂]
+  have hp₀fst : p₀ ≫ pullback.fst g (Spec.map (R.map (homOfLE hjk))) =
+      pullback.fst g (c.π.app (op j)) := by
+    dsimp only [p₀, overlapLimitMap, baseChangeMap, pullback.map]
+    simp only [Over.mk_hom, Over.homMk_left, pullback.lift_fst, Category.comp_id]
+  have hp₀snd : p₀ ≫ pullback.snd g (Spec.map (R.map (homOfLE hjk))) =
+      pullback.snd g (c.π.app (op j)) ≫ c.π.app (op k) := by
+    dsimp only [p₀, overlapLimitMap, baseChangeMap, pullback.map]
+    simp only [Over.mk_hom, Over.homMk_left, pullback.lift_snd]
+  have hdsnd : d ≫ pullback.snd g (Spec.map (R.map (homOfLE hjk))) =
+      pullback.fst (V.f a) (V.f b) ≫ V.f a ≫
+        pullback.snd f (Spec.map (R.map (homOfLE (hij.trans hjk)))) :=
+    pullback.lift_snd _ _ _
+  have hz : z ≫ p₀ = l ≫ d := by
+    apply pullback.hom_ext
+    · change (z ≫ p₀) ≫ pullback.fst g (Spec.map (R.map (homOfLE hjk))) =
+        (l ≫ d) ≫ pullback.fst g (Spec.map (R.map (homOfLE hjk)))
+      simp only [Category.assoc, hp₀fst, hdfst]
+      rw [hzfst, hro]
+    · change (z ≫ p₀) ≫ pullback.snd g (Spec.map (R.map (homOfLE hjk))) =
+        (l ≫ d) ≫ pullback.snd g (Spec.map (R.map (homOfLE hjk)))
+      simp only [Category.assoc, hp₀snd, hdsnd]
+      rw [← Category.assoc z, hzsnd, ← Category.assoc l, hl₁, hν]
+      simp only [Category.assoc, Scheme.Cover.pullbackHom_map_assoc, hp₂]
+      rfl
+  exact ⟨z, hza, hzb, hz⟩
+
 set_option backward.isDefEq.respectTransparency true in
 set_option backward.isDefEq.respectTransparency.types true in
 /-- A lifted map on the fixed overlap model gives the required pair square.
@@ -456,61 +642,6 @@ theorem overlap_pair_square_of_model_recovery
     (pullback.fst (U.f a) (U.f b)) rfl
   let hb := overlapModelLimitChart R c f hij U a b b
     (pullback.snd (U.f a) (U.f b)) pullback.condition.symm
-  let va := pullback.fst (W.f a) (W.f b) ≫ overlapIteratedChartHom U q p t h a
-  let vb := pullback.snd (W.f a) (W.f b) ≫ overlapIteratedChartHom U q p t h b
-  have hva : overlapIteratedChartHom U q p t h a ≫ (U.pullback₁ t).f a = W.f a :=
-    pullback.lift_fst _ _ _
-  have hvb : overlapIteratedChartHom U q p t h b ≫ (U.pullback₁ t).f b = W.f b :=
-    pullback.lift_fst _ _ _
-  have hv : va ≫ (U.pullback₁ t).f a = vb ≫ (U.pullback₁ t).f b := by
-    dsimp only [va, vb]
-    rw [Category.assoc, hva, Category.assoc, hvb]
-    exact pullback.condition (f := W.f a) (g := W.f b)
-  let r : pullback (W.f a) (W.f b) ⟶ pullback (U.f a) (U.f b) :=
-    pullback.lift (va ≫ U.pullbackHom t a) (vb ≫ U.pullbackHom t b) (by
-      simpa only [Category.assoc, Scheme.Cover.pullbackHom_map] using
-        congrArg (fun v ↦ v ≫ t) hv)
-  let ν := va ≫ (U.pullback₁ t).f a
-  have ht₁ : t ≫ pullback.fst f (Spec.map (R.map (homOfLE hij))) =
-      pullback.fst f (c.π.app (op i)) := by
-    dsimp only [t, overlapLimitMap, baseChangeMap, pullback.map]
-    simp only [Over.mk_hom, Over.homMk_left, pullback.lift_fst, Category.comp_id]
-  have ht₂ : t ≫ pullback.snd f (Spec.map (R.map (homOfLE hij))) =
-      pullback.snd f (c.π.app (op i)) ≫ c.π.app (op j) := by
-    dsimp only [t, overlapLimitMap, baseChangeMap, pullback.map]
-    simp only [Over.mk_hom, Over.homMk_left, pullback.lift_snd]
-  let z : pullback (W.f a) (W.f b) ⟶ pullback g (c.π.app (op j)) :=
-    pullback.lift r (ν ≫ pullback.snd f (c.π.app (op i))) (by
-      dsimp only [r, g, overlapModelHom, ν]
-      simp only [pullback.lift_fst_assoc, Category.assoc,
-        Scheme.Cover.pullbackHom_map_assoc]
-      rw [ht₂]
-      )
-  have hzfst : z ≫ pullback.fst g (c.π.app (op j)) = r :=
-    pullback.lift_fst _ _ _
-  have hzsnd : z ≫ pullback.snd g (c.π.app (op j)) =
-      ν ≫ pullback.snd f (c.π.app (op i)) := pullback.lift_snd _ _ _
-  have hr₁ : r ≫ pullback.fst (U.f a) (U.f b) = va ≫ U.pullbackHom t a :=
-    pullback.lift_fst _ _ _
-  have hr₂ : r ≫ pullback.snd (U.f a) (U.f b) = vb ≫ U.pullbackHom t b :=
-    pullback.lift_snd _ _ _
-  have hzν : z ≫ overlapModelLimitToBase R c f hij U a b = ν := by
-    apply pullback.hom_ext
-    · have hbase : overlapModelLimitToBase R c f hij U a b ≫
-          pullback.fst f (c.π.app (op i)) =
-          pullback.fst g (c.π.app (op j)) ≫ pullback.fst (U.f a) (U.f b) ≫
-            U.f a ≫ pullback.fst f (Spec.map (R.map (homOfLE hij))) :=
-        pullback.lift_fst _ _ _
-      rw [Category.assoc, hbase, ← Category.assoc z, hzfst,
-        ← Category.assoc r, hr₁]
-      dsimp only [ν]
-      simp only [Category.assoc, Scheme.Cover.pullbackHom_map_assoc, ht₁]
-    · change (z ≫ overlapModelLimitToBase R c f hij U a b) ≫
-        pullback.snd f (c.π.app (op i)) = ν ≫ pullback.snd f (c.π.app (op i))
-      have hbase : overlapModelLimitToBase R c f hij U a b ≫
-          pullback.snd f (c.π.app (op i)) = pullback.snd g (c.π.app (op j)) :=
-        pullback.lift_snd _ _ _
-      rw [Category.assoc, hbase, hzsnd]
   have haf : ha ≫ (U.pullback₁ t).f a = overlapModelLimitToBase R c f hij U a b :=
     pullback.lift_fst _ _ _
   have hbf : hb ≫ (U.pullback₁ t).f b = overlapModelLimitToBase R c f hij U a b :=
@@ -521,19 +652,7 @@ theorem overlap_pair_square_of_model_recovery
   have hbd : hb ≫ U.pullbackHom t b =
       pullback.fst g (c.π.app (op j)) ≫ pullback.snd (U.f a) (U.f b) :=
     pullback.lift_snd _ _ _
-  have hza : z ≫ ha = va := by
-    apply pullback.hom_ext
-    · change (z ≫ ha) ≫ (U.pullback₁ t).f a = va ≫ (U.pullback₁ t).f a
-      rw [Category.assoc, haf, hzν]
-    · change (z ≫ ha) ≫ U.pullbackHom t a = va ≫ U.pullbackHom t a
-      rw [Category.assoc, had, ← Category.assoc, hzfst, hr₁]
-  have hzb : z ≫ hb = vb := by
-    apply pullback.hom_ext
-    · change (z ≫ hb) ≫ (U.pullback₁ t).f b = vb ≫ (U.pullback₁ t).f b
-      rw [Category.assoc, hbf, hzν]
-      exact hv
-    · change (z ≫ hb) ≫ U.pullbackHom t b = vb ≫ U.pullbackHom t b
-      rw [Category.assoc, hbd, ← Category.assoc, hzfst, hr₂]
+  obtain ⟨z, hza, hzb, hz⟩ := exists_overlapModel_lift R c f hij U a b k hjk h
   let d := overlapPairToModel R f hij U a b hjk
   let r₀a := overlapModelChart R f hij U a b a (pullback.fst (U.f a) (U.f b))
   let r₀b := overlapModelChart R f hij U a b b (pullback.snd (U.f a) (U.f b))
@@ -557,75 +676,6 @@ theorem overlap_pair_square_of_model_recovery
     change (d ≫ q₀) ≫ (pullback.fst g (Spec.map (R.map (homOfLE (le_refl j)))) ≫
       pullback.snd (U.f a) (U.f b)) = _
     rw [← Category.assoc, Category.assoc d, hqfst, hdfst, horg₂]
-  have hp₂ : p ≫ pullback.snd f (Spec.map (R.map (homOfLE (hij.trans hjk)))) =
-      pullback.snd f (c.π.app (op i)) ≫ c.π.app (op k) := by
-    dsimp only [p, overlapLimitMap, baseChangeMap, pullback.map]
-    simp only [Over.mk_hom, Over.homMk_left, pullback.lift_snd]
-  have hν : ν = pullback.fst (W.f a) (W.f b) ≫ W.f a := by
-    dsimp only [ν, va]
-    rw [Category.assoc, hva]
-  let l : pullback (W.f a) (W.f b) ⟶ pullback (V.f a) (V.f b) :=
-    pullback.lift
-      (pullback.fst (W.f a) (W.f b) ≫ V.pullbackHom p a)
-      (pullback.snd (W.f a) (W.f b) ≫ V.pullbackHom p b) (by
-        simpa only [Category.assoc, Scheme.Cover.pullbackHom_map] using
-          congrArg (fun v ↦ v ≫ p) (pullback.condition (f := W.f a) (g := W.f b)))
-  have hl₁ : l ≫ pullback.fst (V.f a) (V.f b) =
-      pullback.fst (W.f a) (W.f b) ≫ V.pullbackHom p a := pullback.lift_fst _ _ _
-  have hl₂ : l ≫ pullback.snd (V.f a) (V.f b) =
-      pullback.snd (W.f a) (W.f b) ≫ V.pullbackHom p b := pullback.lift_snd _ _ _
-  have hva_d : overlapIteratedChartHom U q p t h a ≫ U.pullbackHom t a =
-      V.pullbackHom p a ≫ U.pullbackHom q a := pullback.lift_snd _ _ _
-  have hvb_d : overlapIteratedChartHom U q p t h b ≫ U.pullbackHom t b =
-      V.pullbackHom p b ≫ U.pullbackHom q b := pullback.lift_snd _ _ _
-  have hro : r = l ≫ overlapPairToOriginal R f hij U a b hjk := by
-    apply pullback.hom_ext
-    · calc
-        r ≫ pullback.fst (U.f a) (U.f b) = va ≫ U.pullbackHom t a := hr₁
-        _ = pullback.fst (W.f a) (W.f b) ≫
-            (V.pullbackHom p a ≫ U.pullbackHom q a) := by
-          dsimp only [va]
-          rw [Category.assoc, hva_d]
-        _ = (l ≫ pullback.fst (V.f a) (V.f b)) ≫ U.pullbackHom q a := by
-          simp only [hl₁, Category.assoc]
-        _ = (l ≫ overlapPairToOriginal R f hij U a b hjk) ≫
-            pullback.fst (U.f a) (U.f b) := by
-          simp only [Category.assoc, horg₁]
-    · calc
-        r ≫ pullback.snd (U.f a) (U.f b) = vb ≫ U.pullbackHom t b := hr₂
-        _ = pullback.snd (W.f a) (W.f b) ≫
-            (V.pullbackHom p b ≫ U.pullbackHom q b) := by
-          dsimp only [vb]
-          rw [Category.assoc, hvb_d]
-        _ = (l ≫ pullback.snd (V.f a) (V.f b)) ≫ U.pullbackHom q b := by
-          simp only [hl₂, Category.assoc]
-        _ = (l ≫ overlapPairToOriginal R f hij U a b hjk) ≫
-            pullback.snd (U.f a) (U.f b) := by
-          simp only [Category.assoc, horg₂]
-  have hp₀fst : p₀ ≫ pullback.fst g (Spec.map (R.map (homOfLE hjk))) =
-      pullback.fst g (c.π.app (op j)) := by
-    dsimp only [p₀, overlapLimitMap, baseChangeMap, pullback.map]
-    simp only [Over.mk_hom, Over.homMk_left, pullback.lift_fst, Category.comp_id]
-  have hp₀snd : p₀ ≫ pullback.snd g (Spec.map (R.map (homOfLE hjk))) =
-      pullback.snd g (c.π.app (op j)) ≫ c.π.app (op k) := by
-    dsimp only [p₀, overlapLimitMap, baseChangeMap, pullback.map]
-    simp only [Over.mk_hom, Over.homMk_left, pullback.lift_snd]
-  have hdsnd : d ≫ pullback.snd g (Spec.map (R.map (homOfLE hjk))) =
-      pullback.fst (V.f a) (V.f b) ≫ V.f a ≫
-        pullback.snd f (Spec.map (R.map (homOfLE (hij.trans hjk)))) :=
-    pullback.lift_snd _ _ _
-  have hz : z ≫ p₀ = l ≫ d := by
-    apply pullback.hom_ext
-    · change (z ≫ p₀) ≫ pullback.fst g (Spec.map (R.map (homOfLE hjk))) =
-        (l ≫ d) ≫ pullback.fst g (Spec.map (R.map (homOfLE hjk)))
-      simp only [Category.assoc, hp₀fst, hdfst]
-      rw [hzfst, hro]
-    · change (z ≫ p₀) ≫ pullback.snd g (Spec.map (R.map (homOfLE hjk))) =
-        (l ≫ d) ≫ pullback.snd g (Spec.map (R.map (homOfLE hjk)))
-      simp only [Category.assoc, hp₀snd, hdsnd]
-      rw [← Category.assoc z, hzsnd, ← Category.assoc l, hl₁, hν]
-      simp only [Category.assoc, Scheme.Cover.pullbackHom_map_assoc, hp₂]
-      rfl
   have ht₀fst : t₀ ≫ pullback.fst g (Spec.map (R.map (homOfLE (le_refl j)))) =
       pullback.fst g (c.π.app (op j)) := by
     dsimp only [t₀, overlapLimitMap, baseChangeMap, pullback.map]
