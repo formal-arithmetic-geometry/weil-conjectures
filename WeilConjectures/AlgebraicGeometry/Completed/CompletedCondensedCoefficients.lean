@@ -524,7 +524,7 @@ private theorem completedTransportRegularTelescope
   have hi : (asIso α).inv.app 0 = er.inv := by
     apply (cancel_mono er.hom).1
     change (asIso α).inv.app 0 ≫ (asIso α).hom.app 0 = er.inv ≫ er.hom
-    simp; rfl
+    simp
   change V.map (((asIso α).inv.app 0 ≫ F.map (c.ι.app 0)) ≫ es.hom) = φ
   rw [hi, Category.assoc, V.map_comp, hz, ← Category.assoc,
     ← V.map_comp, er.inv_hom_id]
