@@ -42,6 +42,60 @@ variable {k : Type u} [Field k] [IsAlgClosed k] {C U : Scheme.{u}} {p : C ⟶ Sp
 
 local notation "Ω" => SeparableClosure (Scheme.functionField C)
 
+omit [IsAlgClosed k] [SmoothOfRelativeDimension 1 p] [ConnectedSpace U] in
+/-- An open `V` containing `U` with `V ∖ U = {z}` is the boundary open at `z`. -/
+private lemma eq_boundaryOpen_of_sdiff_eq [Smooth p] (V : C.Opens) (hV : Set.range j.base ⊆ V)
+    (z : C) (hz : (V : Set C) \ Set.range j.base = {z}) : V = boundaryOpen (p := p) j z := by
+  have hzV : z ∈ (V : Set C) \ Set.range j.base := hz ▸ rfl
+  ext x
+  rw [SetLike.mem_coe, SetLike.mem_coe, mem_boundaryOpen_iff (p := p)]
+  constructor
+  · intro hx
+    by_cases hxj : x ∈ Set.range j.base
+    · exact Or.inl hxj
+    · exact Or.inr (by simpa [hz] using (show x ∈ (V : Set C) \ Set.range j.base from ⟨hx, hxj⟩))
+  · rintro (hx | rfl)
+    · exact hV hx
+    · exact hzV.1
+
+omit [IsAlgClosed k] [IsCurve p] [SmoothOfRelativeDimension 1 p] [ConnectedSpace C] in
+/-- The automorphism of the function field induced by `EC` is `σ₀`-semilinear on constants. -/
+private lemma functionFieldAut_germ_appTop [IsIntegral C] (EC : C ≅ C) (σ₀ : k ≃+* k)
+    (hσ₀ : EC.hom ≫ p = p ≫ Spec.map (CommRingCat.ofHom (σ₀ : k →+* k))) (b : k) :
+    (functionFieldAut EC).hom (C.presheaf.germ ⊤ (genericPoint C) trivial
+      (p.appTop ((Scheme.ΓSpecIso (.of k)).inv b))) =
+    C.presheaf.germ ⊤ (genericPoint C) trivial
+      (p.appTop ((Scheme.ΓSpecIso (.of k)).inv (σ₀ b))) := by
+  rw [functionFieldAut_germ]
+  congr 1
+  have h1 := congrArg (fun h ↦ (Scheme.Hom.appTop h).hom ((Scheme.ΓSpecIso (.of k)).inv b)) hσ₀
+  simp only [Scheme.Hom.comp_appTop, CommRingCat.hom_comp, RingHom.comp_apply] at h1
+  rw [h1]
+  congr 1
+  exact (ConcreteCategory.congr_hom
+    (Scheme.ΓSpecIso_inv_naturality (CommRingCat.ofHom (σ₀ : k →+* k))) b).symm
+
+/-- The inverse of an automorphism with `σ₀(x) ^ Q = x` raises a primitive `N`-th root of
+unity to a power congruent to `Q` modulo `N`. -/
+private lemma exists_symm_eq_pow {K : Type*} [Field K] {N : ℕ} [NeZero N] {ζk : K}
+    (hζk : IsPrimitiveRoot ζk N) (σ₀ : K ≃+* K) (Q : ℕ) (hQ : ∀ x : K, σ₀ x ^ Q = x) :
+    ∃ cQ : ℕ, σ₀.symm ζk = ζk ^ cQ ∧ (cQ : ZMod N) = Q := by
+  have hbN : σ₀.symm ζk ^ N = 1 := by rw [← map_pow, hζk.pow_eq_one, map_one]
+  obtain ⟨cQ, -, hc⟩ := hζk.eq_pow_of_pow_eq_one hbN
+  refine ⟨cQ, hc.symm, ?_⟩
+  have h := hQ (σ₀.symm ζk)
+  rw [RingEquiv.apply_symm_apply, ← hc] at h
+  have := hζk.intCast_eq_of_zpow_eq (i := (cQ : ℤ)) (j := (Q : ℤ))
+    (by rw [zpow_natCast, zpow_natCast, h])
+  exact_mod_cast this
+
+/-- Images of `ζ ^ n - 1`, for a root of unity `ζ` of a field, are units unless they vanish. -/
+private lemma isUnit_map_pow_sub_one {K R : Type*} [Field K] [Ring R] (l : K →+* R) (ζ : K)
+    (n : ℕ) (h : l ζ ^ n ≠ 1) : IsUnit (l ζ ^ n - 1) := by
+  have : ζ ^ n - 1 ≠ 0 := fun h' ↦ h (by rw [← map_pow, sub_eq_zero.1 h', map_one])
+  rw [← map_pow, ← map_one l, ← map_sub]
+  exact (Ne.isUnit this).map l
+
 -- instance search through `SeparableClosure` and its integral closures is slow
 /-- **`Q - 1` kills the local monodromy of a Frobenius-invariant torsor.** Let `E` be an
 automorphism of `C`, restricting to `U`, fixing `z ∈ C ∖ U` and semilinear over an automorphism
@@ -76,17 +130,7 @@ theorem natCast_sub_one_mul_monodromy_eq_zero
   have hzc : IsClosed ({z} : Set C) :=
     j.isOpenEmbedding.isOpen_range.isClosed_singleton_of_mem_compl
       (IsCurve.krullDim_le_one (f := p)) ⟨_, u₀, rfl⟩ hzj
-  have hVb : V = boundaryOpen (p := p) j z := by
-    ext x
-    rw [SetLike.mem_coe, SetLike.mem_coe, mem_boundaryOpen_iff]
-    constructor
-    · intro hx
-      by_cases hxj : x ∈ Set.range j.base
-      · exact Or.inl hxj
-      · exact Or.inr (by simpa [hz] using (show x ∈ (V : Set C) \ Set.range j.base from ⟨hx, hxj⟩))
-    · rintro (hx | rfl)
-      · exact hV hx
-      · exact hzV.1
+  have hVb : V = boundaryOpen (p := p) j z := eq_boundaryOpen_of_sdiff_eq V hV z hz
   subst hVb
   -- a chart at `z` and a point `Q` over it in the integral closure in `Ω`
   obtain ⟨c⟩ := nonempty_boundaryChart (p := p) j hzj
@@ -115,13 +159,9 @@ theorem natCast_sub_one_mul_monodromy_eq_zero
       map_one' := by simp
       map_mul' g h := by
         simp only [map_mul, toAdd_mul, ULift.add_down, mul_add, ofAdd_add] }
-  have hHc : IsClosed (φH.ker : Set G) := by
-    have : (φH.ker : Set G) = (T.monodromy s G) ⁻¹'
-        {a | ((Q : ZMod N) - 1) * a.toAdd.down = 0} := by
-      ext g
-      simp [φH, MonoidHom.mem_ker]
-    rw [this]
-    exact (isClosed_discrete _).preimage (T.monodromy s G).continuous
+  have hHc : IsClosed (φH.ker : Set G) :=
+    (isClosed_discrete {a : Multiplicative (ULift.{u + 1} (ZMod N)) |
+      ((Q : ZMod N) - 1) * a.toAdd.down = 0}).preimage (T.monodromy s G).continuous
   suffices hsub : ((c.point.inertia Gal(Ω/C.functionField)).map ρ : Set G) ⊆ φH.ker by
     have := Subgroup.topologicalClosure_minimal _ (Subgroup.normalClosure_le_normal hsub) hHc hker
     simpa [φH, MonoidHom.mem_ker] using this
@@ -159,9 +199,7 @@ theorem natCast_sub_one_mul_monodromy_eq_zero
         one_mul]
     rw [InfiniteGalois.fixedField_fixingSubgroup] at hmem
     exact IntermediateField.mem_bot.1 hmem
-  have hf0 : f ≠ 0 := by
-    rintro rfl
-    exact pow_ne_zero N hx0 (by rw [← hf, map_zero])
+  have hf0 : f ≠ 0 := fun h ↦ pow_ne_zero N hx0 (by rw [← hf, h, map_zero])
   -- the stalk at `z` is a discrete valuation ring; `f = u π ^ a`
   have hne : c.ideal ≠ ⊥ := fun h ↦ c.ϖ_ne_zero hzj (by simpa [h] using c.ϖ_mem)
   have : IsDiscreteValuationRing (C.presheaf.stalk z) :=
@@ -174,9 +212,7 @@ theorem natCast_sub_one_mul_monodromy_eq_zero
   obtain ⟨y, hy⟩ := IsSepClosed.exists_pow_nat_eq (ι (algebraMap _ F π)) N
   have hπ0 : ι (algebraMap _ F π) ≠ 0 := (map_ne_zero_iff _ ι.injective).2
     ((map_ne_zero_iff _ (IsFractionRing.injective _ F)).2 hπ.ne_zero)
-  have hy0 : y ≠ 0 := by
-    rintro rfl
-    exact hπ0 (by rw [← hy, zero_pow (NeZero.ne N)])
+  have hy0 : y ≠ 0 := fun h ↦ hπ0 (by rw [← hy, h, zero_pow (NeZero.ne N)])
   -- units at `z`
   let Us : Set Ω := {w | ∃ o : C.presheaf.stalk z, IsUnit o ∧ w = ι (algebraMap _ F o)}
   have hxy : x ^ N / (y ^ N) ^ a ∈ Us := by
@@ -196,36 +232,16 @@ theorem natCast_sub_one_mul_monodromy_eq_zero
   have hFinv (f : F) : φ.symm (ι f) = ι ((functionFieldAut EC).inv f) := by
     rw [RingEquiv.symm_apply_eq, hφF, ← ConcreteCategory.comp_apply,
       (functionFieldAut EC).inv_hom_id, CommRingCat.id_apply]
-  have hκ (b : k) : (functionFieldAut EC).hom (κ b) = κ (σ₀ b) := by
-    change (functionFieldAut EC).hom (C.presheaf.germ ⊤ (genericPoint C) trivial
-      (p.appTop ((Scheme.ΓSpecIso (.of k)).inv b))) = _
-    rw [functionFieldAut_germ]
-    change _ = C.presheaf.germ ⊤ (genericPoint C) trivial
-      (p.appTop ((Scheme.ΓSpecIso (.of k)).inv (σ₀ b)))
-    congr 1
-    have h1 := congrArg (fun h ↦ (Scheme.Hom.appTop h).hom ((Scheme.ΓSpecIso (.of k)).inv b)) hσ₀
-    simp only [Scheme.Hom.comp_appTop, CommRingCat.hom_comp, RingHom.comp_apply] at h1
-    rw [h1]
-    congr 1
-    exact (ConcreteCategory.congr_hom
-      (Scheme.ΓSpecIso_inv_naturality (CommRingCat.ofHom (σ₀ : k →+* k))) b).symm
+  have hκ (b : k) : (functionFieldAut EC).hom (κ b) = κ (σ₀ b) :=
+    functionFieldAut_germ_appTop EC σ₀ hσ₀ b
   -- `φ⁻¹` raises roots of unity to the power `Q`
   obtain ⟨cQ, hcζ, hcQ⟩ : ∃ cQ : ℕ, φ.symm ζ = ζ ^ cQ ∧ (cQ : ZMod N) = Q := by
-    set b := σ₀.symm ζk
-    have hb : φ.symm ζ = ι (κ b) := by
+    obtain ⟨cQ, hc, hcQ⟩ := exists_symm_eq_pow hζk σ₀ Q hQ
+    have hb : φ.symm ζ = ι (κ (σ₀.symm ζk)) := by
       rw [RingEquiv.symm_apply_eq, hφF, hκ, RingEquiv.apply_symm_apply]
-    have hbN : b ^ N = 1 := by rw [← map_pow, hζk.pow_eq_one, map_one]
-    obtain ⟨cQ, -, hc⟩ := hζk.eq_pow_of_pow_eq_one hbN
-    refine ⟨cQ, by rw [hb, ← hc, map_pow, map_pow], ?_⟩
-    have h := hQ b
-    rw [RingEquiv.apply_symm_apply, ← hc] at h
-    have := hζk.intCast_eq_of_zpow_eq (i := (cQ : ℤ)) (j := (Q : ℤ))
-      (by rw [zpow_natCast, zpow_natCast, h])
-    exact_mod_cast this
+    exact ⟨cQ, by rw [hb, hc, map_pow, map_pow], hcQ⟩
   -- `φ` preserves units at `z` and uniformizers
-  have hφU : ∀ w ∈ Us, φ.symm w ∈ Us := by
-    rintro _ ⟨o, ho, rfl⟩
-    exact ⟨θ.inv o, ho.map _, hθ' o⟩
+  have hφU : ∀ w ∈ Us, φ.symm w ∈ Us := fun _ ⟨o, ho, h⟩ ↦ ⟨θ.inv o, ho.map _, h ▸ hθ' o⟩
   have hφy : φ.symm y ^ N / y ^ N ∈ Us := by
     have hirr : Irreducible (θ.inv π) :=
       (MulEquiv.irreducible_iff θ.symm.commRingCatIsoToRingEquiv.toMulEquiv).2 hπ
@@ -262,14 +278,11 @@ theorem natCast_sub_one_mul_monodromy_eq_zero
   have hRO (r : Γ(C, c.W)) : algebraMap Γ(C, c.W) F r =
       algebraMap (C.presheaf.stalk z) F (algebraMap Γ(C, c.W) (C.presheaf.stalk z) r) :=
     IsScalarTower.algebraMap_apply _ (C.presheaf.stalk z) F r
-  have hlR (b : k) : algebraMap Γ(C, c.W) Ω (lR b) = ι (κ b) := by
-    rw [hRF]
-    congr 1
-    exact C.presheaf.germ_res_apply (homOfLE (le_top : c.W ≤ ⊤)) (genericPoint C) _ _
-  have hinj : Function.Injective (algebraMap Γ(C, c.W) Ω) := by
-    intro r r' h
-    rw [hRF, hRF] at h
-    exact (C.germToFunctionField_injective c.W) (ι.injective h)
+  have hlR (b : k) : algebraMap Γ(C, c.W) Ω (lR b) = ι (κ b) :=
+    (hRF _).trans (congrArg ι
+      (C.presheaf.germ_res_apply (homOfLE (le_top : c.W ≤ ⊤)) (genericPoint C) _ _))
+  have hinj : Function.Injective (algebraMap Γ(C, c.W) Ω) := fun r r' h ↦
+    C.germToFunctionField_injective c.W (ι.injective (by rwa [hRF, hRF] at h))
   have hinertia : ∀ w : Ω, w ^ N ∈ Us → σ w = w := by
     rintro w ⟨o, ho, hwo⟩
     obtain ⟨⟨r, s'⟩, rfl⟩ := IsLocalization.mk'_surjective c.ideal.primeCompl o
@@ -279,11 +292,7 @@ theorem natCast_sub_one_mul_monodromy_eq_zero
       ((Ideal.IsPrime.mem_or_mem inferInstance h).elim hr fun h' ↦ hs (Ideal.IsPrime.mem_of_pow_mem
         inferInstance _ h'))
     have hζR : IsPrimitiveRoot (algebraMap Γ(C, c.W) Ω (lR ζk)) N := by rw [hlR]; exact hζ
-    have hζRu (k' : ℕ) (hk' : lR ζk ^ k' ≠ 1) : IsUnit (lR ζk ^ k' - 1) := by
-      have : ζk ^ k' - 1 ≠ 0 := fun h ↦ hk' (by rw [← map_pow, sub_eq_zero.1 h, map_one])
-      rw [← map_pow, ← map_one lR, ← map_sub]
-      exact (Ne.isUnit this).map lR
-    have := Ideal.inertia_smul_eq_of_pow_eq c.point hσ hζR hζRu (w := w)
+    have := Ideal.inertia_smul_eq_of_pow_eq c.point hσ hζR (isUnit_map_pow_sub_one lR ζk) (w := w)
       (r := r * (s' : Γ(C, c.W)) ^ (N - 1)) (s := s')
       (fun h ↦ hrs ((Ideal.mem_of_liesOver c.point c.ideal _).2 h))
       (fun h ↦ hs (by
