@@ -63,28 +63,28 @@ private theorem reduced_generic_finite_splitting
           ∀ j, IsUniversalHomeomorphism
             ((W j).ι ≫ pullback.fst (𝒯.f i) (f ∣_ U)) := by
   classical
-  let I := {A : Y.affineOpens // A.1 ≤ V ∧ IsIntegral A.1.toScheme}
+  let I := {A : Y.affineOpens // A.val ≤ V ∧ IsIntegral A.val.toScheme}
   have hlocal (a : I) :
-      ∃ D : a.1.1.toScheme.Opens, Dense (D : Set a.1.1.toScheme) ∧
+      ∃ D : a.val.val.toScheme.Opens, Dense (D : Set a.val.val.toScheme) ∧
         ∃ (T : Scheme.{u}) (p : T ⟶ D.toScheme),
           IsFinite p ∧ Etale p ∧ Surjective p ∧
-          ∃ (n : ℕ) (W : Fin n → (pullback (f ∣_ a.1.1) (p ≫ D.ι)).Opens),
+          ∃ (n : ℕ) (W : Fin n → (pullback (f ∣_ a.val.val) (p ≫ D.ι)).Opens),
             (⨆ j, W j) = ⊤ ∧ Pairwise (fun j k ↦ Disjoint (W j) (W k)) ∧
             ∀ j, IsUniversalHomeomorphism
-              ((W j).ι ≫ pullback.snd (f ∣_ a.1.1) (p ≫ D.ι)) := by
-    have : IsIntegral a.1.1.toScheme := a.2.2
-    have : IsAffine a.1.1.toScheme := a.1.2
-    have : IsNoetherian a.1.1.toScheme := isNoetherian_of_locallyOfFiniteType a.1.1.ι
-    obtain ⟨D, hD, hs⟩ := exists_dense_open_finite_scheme_splitting _ (f ∣_ a.1.1)
+              ((W j).ι ≫ pullback.snd (f ∣_ a.val.val) (p ≫ D.ι)) := by
+    have : IsIntegral a.val.val.toScheme := a.property.2
+    have : IsAffine a.val.val.toScheme := a.val.property
+    have : IsNoetherian a.val.val.toScheme := isNoetherian_of_locallyOfFiniteType a.val.val.ι
+    obtain ⟨D, hD, hs⟩ := exists_dense_open_finite_scheme_splitting _ (f ∣_ a.val.val)
     exact ⟨D, hD, hs D le_rfl⟩
   choose D hD T p hpfin hpeta hpsurj n W hcover hdisjoint hW using hlocal
-  let B (a : I) : Y.Opens := a.1.1.ι ''ᵁ D a
+  let B (a : I) : Y.Opens := a.val.val.ι ''ᵁ D a
   let U : Y.Opens := ⨆ a, B a
   have hBU (a : I) : B a ≤ U := le_iSup B a
   have hUV : U ≤ V := by
     apply iSup_le
     intro a
-    exact (a.1.1.ι_image_le (D a)).trans a.2.1
+    exact (a.val.val.ι_image_le (D a)).trans a.property.1
   have hUdense : Dense (U : Set Y) := by
     intro x
     let C := irreducibleComponent x
@@ -123,16 +123,16 @@ private theorem reduced_generic_finite_splitting
     exact closure_mono (hBU a)
       ((closure_minimal hAB isClosed_closure) (hCcl mem_irreducibleComponent))
   let t (a : I) : T a ⟶ U.toScheme :=
-    p a ≫ (a.1.1.ι.isoImage (D a)).hom ≫ Y.homOfLE (hBU a)
-  have ht (a : I) : t a ≫ U.ι = (p a ≫ (D a).ι) ≫ a.1.1.ι := by
+    p a ≫ (a.val.val.ι.isoImage (D a)).hom ≫ Y.homOfLE (hBU a)
+  have ht (a : I) : t a ≫ U.ι = (p a ≫ (D a).ι) ≫ a.val.val.ι := by
     simp [t, B]
   have htcov (x : U.toScheme) : ∃ a y, t a y = x := by
-    obtain ⟨a, ha⟩ := TopologicalSpace.Opens.mem_iSup.mp x.2
+    obtain ⟨a, ha⟩ := TopologicalSpace.Opens.mem_iSup.mp x.property
     obtain ⟨z, hz, hzx⟩ := ha
-    obtain ⟨y, hy⟩ := (hpsurj a).1 ⟨z, hz⟩
+    obtain ⟨y, hy⟩ := (hpsurj a).surj ⟨z, hz⟩
     refine ⟨a, y, ?_⟩
     apply Subtype.ext
-    change U.ι (t a y) = x.1
+    change U.ι (t a y) = x.val
     rw [← Scheme.Hom.comp_apply, ht, Scheme.Hom.comp_apply, Scheme.Hom.comp_apply, hy]
     exact hzx
   have htet (a : I) : Etale (t a) := by
@@ -145,8 +145,8 @@ private theorem reduced_generic_finite_splitting
   have hP := (IsPullback.of_hasPullback (t a) (f ∣_ U)).paste_vert
     (isPullback_morphismRestrict f U)
   rw [ht] at hP
-  have hQ := (IsPullback.of_hasPullback (f ∣_ a.1.1) (p a ≫ (D a).ι)).flip.paste_vert
-    (isPullback_morphismRestrict f a.1.1)
+  have hQ := (IsPullback.of_hasPullback (f ∣_ a.val.val) (p a ≫ (D a).ι)).flip.paste_vert
+    (isPullback_morphismRestrict f a.val.val)
   let e := hP.isoIsPullback _ _ hQ
   refine ⟨n a, ?_⟩
   exact splitting_partition_iso e _ _ (hP.isoIsPullback_hom_fst _ _ hQ)

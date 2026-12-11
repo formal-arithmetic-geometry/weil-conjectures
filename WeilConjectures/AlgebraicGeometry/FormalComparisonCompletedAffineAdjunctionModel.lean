@@ -77,7 +77,7 @@ theorem formalComparison_completed_affine_adjunction_model
       adj.unit.app (G.obj.obj (op n)) ≫
         (Scheme.Modules.pushforward f).map (β.hom.app (op n))) :
     ∀ U : Y.affineOpens,
-      let B := Γ(Y, U.1)
+      let B := Γ(Y, U.val)
       let R := AdicCompletion (J.ideal U) B
       let L := (K.ideal U).map (algebraMap B R)
       let Q := Scheme.IdealSheafData.ofIdealTop
@@ -89,29 +89,29 @@ theorem formalComparison_completed_affine_adjunction_model
         (_hD : RingedSpace.IsCoherent (Spec (CommRingCat.of R)).toRingedSpace
           ((Scheme.Modules.pushforward p).obj F₀.obj)),
         IsProper p ∧ IsIso (pullback.snd p (Scheme.Opens.ι Q.support.compl)) ∧
-        ∃ eA₀ : limit (G.obj ⋙ SheafOfModules.evaluation Y.ringCatSheaf (op U.1)) ≅
+        ∃ eA₀ : limit (G.obj ⋙ SheafOfModules.evaluation Y.ringCatSheaf (op U.val)) ≅
             (ModuleCat.restrictScalars (algebraMap B R)).obj
               ((moduleSpecΓFunctor (R := CommRingCat.of R)).obj A₀.obj),
         ∃ eD₀ : limit (((completion Y J).obj
             ⟨(Scheme.Modules.pushforward f).obj F.obj, h⟩).obj ⋙
-              SheafOfModules.evaluation Y.ringCatSheaf (op U.1)) ≅
+              SheafOfModules.evaluation Y.ringCatSheaf (op U.val)) ≅
             (ModuleCat.restrictScalars (algebraMap B R)).obj
               ((moduleSpecΓFunctor (R := CommRingCat.of R)).obj
                 ((Scheme.Modules.pushforward p).obj F₀.obj)),
           lim.map (Functor.whiskerRight α.hom
-            (SheafOfModules.evaluation Y.ringCatSheaf (op U.1))) ≫ eD₀.hom =
+            (SheafOfModules.evaluation Y.ringCatSheaf (op U.val))) ≫ eD₀.hom =
           eA₀.hom ≫ (ModuleCat.restrictScalars (algebraMap B R)).map
             ((moduleSpecΓFunctor (R := CommRingCat.of R)).map
               (adjR.unit.app A₀.obj ≫ (Scheme.Modules.pushforward p).map b.hom)) := by
   intro U
-  let B := Γ(Y, U.1)
+  let B := Γ(Y, U.val)
   let R := AdicCompletion (J.ideal U) B
   let S := Spec (CommRingCat.of R)
   let I := (J.ideal U).map (algebraMap B R)
   let J₀ := Scheme.IdealSheafData.ofIdealTop
     (I.map (Scheme.ΓSpecIso (CommRingCat.of R)).inv.hom)
   let g : S ⟶ Y := Spec.map (CommRingCat.ofHom (algebraMap B R)) ≫
-    U.2.isoSpec.inv ≫ U.1.ι
+    U.property.isoSpec.inv ≫ U.val.ι
   let Z := pullback f g
   let p : Z ⟶ S := pullback.snd f g
   let T := ModuleCat.restrictScalars (algebraMap B R)

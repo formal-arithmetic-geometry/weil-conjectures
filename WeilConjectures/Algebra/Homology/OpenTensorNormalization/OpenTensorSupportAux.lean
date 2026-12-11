@@ -380,7 +380,7 @@ private theorem derivedTensor_supported_of_underived {m : Mode} {U X : Scheme.{u
   have htotal : ∀ n, o.ordinary.essImage ((HomologicalComplex.tensorObj EP T).X n) := by
     intro n
     exact ObjectProperty.prop_of_isColimit _ (GradedObject.isColimitCofanMapObj _ _ n)
-      (fun k ↦ h (P.X k.as.1.1) (T.X k.as.1.2))
+      (fun k ↦ h (P.X k.as.val.1) (T.X k.as.val.2))
   obtain ⟨e⟩ := nativeTensorIso_exists a
   let eM : DerivedCategory.Q.obj EP ≅ o.ordinary.mapDerivedCategory.obj M :=
     (o.ordinary.mapDerivedCategoryFactors.app P).symm ≪≫

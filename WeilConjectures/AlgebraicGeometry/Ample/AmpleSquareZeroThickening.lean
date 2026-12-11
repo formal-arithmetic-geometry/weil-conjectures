@@ -55,10 +55,10 @@ private theorem affine_of_affine_preimage {X Z : Scheme.{u}} (j : Z ⟶ X)
   have : IsAffine (j ⁻¹ᵁ V).toScheme := hV
   have : Surjective (j ∣_ V) := ⟨by
     intro x
-    obtain ⟨z, hz⟩ := hj x.1
+    obtain ⟨z, hz⟩ := hj x.val
     refine ⟨⟨z, ?_⟩, ?_⟩
     · change j z ∈ V
-      exact hz.symm ▸ x.2
+      exact hz.symm ▸ x.property
     · apply Subtype.ext
       simpa using hz⟩
   exact isAffine_of_isFinite_surjective_of_isNoetherian (j ∣_ V)

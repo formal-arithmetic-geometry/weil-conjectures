@@ -53,10 +53,10 @@ namespace Scheme.Modules
 Noetherian ring. -/
 lemma isNoetherianRing_ofIsAffine_obj (V : Scheme.{u}) [IsAffine V] (k : (ofIsAffine V).I) :
     IsNoetherianRing Γ((ofIsAffine V).D.obj k, ⊤) := by
-  have : Algebra.FiniteType ℤ k.unop.1 := (Subalgebra.fg_iff_finiteType _).mp k.unop.2
-  have : IsNoetherianRing k.unop.1 := Algebra.FiniteType.isNoetherianRing ℤ _
+  have : Algebra.FiniteType ℤ k.unop.val := (Subalgebra.fg_iff_finiteType _).mp k.unop.property
+  have : IsNoetherianRing k.unop.val := Algebra.FiniteType.isNoetherianRing ℤ _
   exact isNoetherianRing_of_ringEquiv _
-    (Scheme.ΓSpecIso (CommRingCat.of k.unop.1)).commRingCatIsoToRingEquiv.symm
+    (Scheme.ΓSpecIso (CommRingCat.of k.unop.val)).commRingCatIsoToRingEquiv.symm
 
 /-- The stage-level step of `exists_isNoetherianRing_model`: if `(f, ℱ)` is the base change of a
 pair `(p₂, 𝒢₂)` over a stage `Spec Aᵢ` of the Noetherian approximation of `V`, with `p₂`
@@ -72,7 +72,7 @@ theorem exists_isNoetherianRing_model_of_isPullback {X V : Scheme.{u}} [IsAffine
       (_ : 𝒢.IsFinitePresentation) (h : X ⟶ Y),
       𝒢.IsFlatOver p ∧ IsPullback h f p π ∧ Nonempty ((Modules.pullback h).obj 𝒢 ≅ ℱ) := by
   let N := ofIsAffine V
-  have hA (k : N.I) : IsAffine (N.D.obj k) := inferInstanceAs (IsAffine (Spec (.of k.unop.1)))
+  have hA (k : N.I) : IsAffine (N.D.obj k) := inferInstanceAs (IsAffine (Spec (.of k.unop.val)))
   have (k : N.I) : CompactSpace (N.D.obj k) := inferInstance
   have (k : N.I) : QuasiSeparatedSpace (N.D.obj k) := inferInstance
   have {k l : N.I} (g : k ⟶ l) : IsAffineHom (N.D.map g) := N.isAffineHom_map g
@@ -128,7 +128,7 @@ theorem exists_isNoetherianRing_model {X V : Scheme.{u}} [IsAffine V] (f : X ⟶
   have (j : Over i₁) : ((baseChangeDiagram N.D p₁).obj j).IsSeparated :=
     have : IsSeparated (pullback.snd p₁ (N.D.map j.hom)) := inferInstance
     have : IsAffine (N.D.obj j.left) :=
-      inferInstanceAs (IsAffine (Spec (.of j.left.unop.1)))
+      inferInstanceAs (IsAffine (Spec (.of j.left.unop.val)))
     isSeparated_of_isSeparated_hom (pullback.snd p₁ (N.D.map j.hom))
   have : CompactSpace Y₁ := QuasiCompact.compactSpace_of_compactSpace p₁
   let e₁ := H₁.isoPullback

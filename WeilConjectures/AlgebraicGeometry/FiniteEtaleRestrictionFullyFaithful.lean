@@ -101,32 +101,32 @@ theorem Scheme.fullyFaithful_pullback_finiteEtale_of_henselianRing
     obtain ⟨e₀, he₀⟩ := Scheme.finiteEtale_graph_clopen p₀ q₀
     let changeBase : {a : U.left ⟶ V.left // a ≫ q = p} →
         {a : (pullback p i) ⟶ (pullback q i) // a ≫ q₀ = p₀} := fun a ↦
-      ⟨pullback.lift (pullback.fst p i ≫ a.1) p₀
-        (by dsimp [p₀]; simp [Category.assoc, a.2, pullback.condition]),
+      ⟨pullback.lift (pullback.fst p i ≫ a.val) p₀
+        (by dsimp [p₀]; simp [Category.assoc, a.property, pullback.condition]),
         by dsimp [q₀]; simp⟩
-    have hcompat (a) : (e₀ (changeBase a)).1.carrier = j.base ⁻¹' (e a).1.carrier := by
+    have hcompat (a) : (e₀ (changeBase a)).val.carrier = j.base ⁻¹' (e a).val.carrier := by
       rw [he₀, he]
-      exact hgraph a.1 a.2
+      exact hgraph a.val a.property
     have hcbinj : Function.Injective changeBase := by
       intro a b hab
       apply e.injective
       apply Subtype.ext
       apply TopologicalSpace.Opens.ext
-      apply hclP.1 _ _ ⟨(e a).1.isOpen, (e a).2.1⟩
-        ⟨(e b).1.isOpen, (e b).2.1⟩
-      exact (hcompat a).symm.trans ((congrArg (fun x ↦ (e₀ x).1.carrier) hab).trans
+      apply hclP.1 _ _ ⟨(e a).val.isOpen, (e a).property.1⟩
+        ⟨(e b).val.isOpen, (e b).property.1⟩
+      exact (hcompat a).symm.trans ((congrArg (fun x ↦ (e₀ x).val.carrier) hab).trans
         (hcompat b))
     have hcbsurj : Function.Surjective changeBase := by
       intro a₀
-      obtain ⟨W, hW, hpre⟩ := hclP.2 (e₀ a₀).1.carrier
-        ⟨(e₀ a₀).1.isOpen, (e₀ a₀).2.1⟩
+      obtain ⟨W, hW, hpre⟩ := hclP.2 (e₀ a₀).val.carrier
+        ⟨(e₀ a₀).val.isOpen, (e₀ a₀).property.1⟩
       let O : (pullback q p).Opens := ⟨W, hW.1⟩
-      have hOpre : j ⁻¹ᵁ O = (e₀ a₀).1 := by
+      have hOpre : j ⁻¹ᵁ O = (e₀ a₀).val := by
         apply TopologicalSpace.Opens.ext
         exact hpre
       have hiso₀ : IsIso ((j ⁻¹ᵁ O).ι ≫ pullback.snd q₀ p₀) := by
         rw [hOpre]
-        exact (e₀ a₀).2.2
+        exact (e₀ a₀).property.2
       have hiso : IsIso (O.ι ≫ pullback.snd q p) :=
         (rank_one_of_clopen_injective (pullback.snd q p) j (pullback.snd q₀ p₀)
           (pullback.fst p i) hprod hclU.1 O hW.2).mpr hiso₀
@@ -135,7 +135,7 @@ theorem Scheme.fullyFaithful_pullback_finiteEtale_of_henselianRing
       refine ⟨e.symm C, e₀.injective ?_⟩
       apply Subtype.ext
       apply TopologicalSpace.Opens.ext
-      change (e₀ (changeBase (e.symm C))).1.carrier = (e₀ a₀).1.carrier
+      change (e₀ (changeBase (e.symm C))).val.carrier = (e₀ a₀).val.carrier
       rw [hcompat, e.apply_symm_apply]
       exact hpre
     constructor
@@ -149,9 +149,9 @@ theorem Scheme.fullyFaithful_pullback_finiteEtale_of_henselianRing
       exact congrArg Subtype.val (hcbinj hab')
     · intro a₀
       obtain ⟨a, ha⟩ := hcbsurj ⟨a₀.left, MorphismProperty.Over.w a₀⟩
-      refine ⟨MorphismProperty.Over.homMk a.1 a.2, ?_⟩
+      refine ⟨MorphismProperty.Over.homMk a.val a.property, ?_⟩
       apply MorphismProperty.Over.Hom.ext
-      change (changeBase a).1 = a₀.left
+      change (changeBase a).val = a₀.left
       exact congrArg Subtype.val ha
   have : F.Faithful := ⟨fun {U V} ↦ (hbij U V).1⟩
   have : F.Full := ⟨fun {U V} ↦ (hbij U V).2⟩

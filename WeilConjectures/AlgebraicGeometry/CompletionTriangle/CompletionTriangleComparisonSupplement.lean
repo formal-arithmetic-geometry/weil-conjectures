@@ -460,7 +460,7 @@ private def signedX (N : CochainComplex (ℕᵒᵖ ⥤ A) ℤ) (q : ℤ) :
     (roosF.obj N).X q ≅ (roosP N).X q ⊞ (roosP N).X (q - 1) where
   hom := biprod.lift (v N q) (-ucoord N q (q - 1) rfl)
   inv := biprod.fst ≫ (mappingCocone.inl (roosU N)).v q q (by omega) -
-    biprod.snd ≫ (mappingCocone.inr (roosU N)).1.v (q - 1) q (by omega)
+    biprod.snd ≫ (mappingCocone.inr (roosU N)).val.v (q - 1) q (by omega)
   hom_inv_id := by
     change (biprod.lift ((mappingCocone.fst (roosU N)).f q)
       (-ucoord N q (q - 1) rfl)) ≫ _ = 𝟙 _
@@ -469,7 +469,7 @@ private def signedX (N : CochainComplex (ℕᵒᵖ ⥤ A) ℤ) (q : ℤ) :
     exact mappingCocone.id_X (roosU N) q (q - 1) (by omega)
   inv_hom_id := by
     change (biprod.fst ≫ (mappingCocone.inl (roosU N)).v q q (by omega) -
-      biprod.snd ≫ (mappingCocone.inr (roosU N)).1.v (q - 1) q (by omega)) ≫
+      biprod.snd ≫ (mappingCocone.inr (roosU N)).val.v (q - 1) q (by omega)) ≫
       biprod.lift ((mappingCocone.fst (roosU N)).f q)
         (-ucoord N q (q - 1) rfl) = 𝟙 _
     apply biprod.hom_ext <;> apply biprod.hom_ext' <;>

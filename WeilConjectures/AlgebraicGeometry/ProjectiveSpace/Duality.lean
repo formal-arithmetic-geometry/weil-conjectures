@@ -334,7 +334,7 @@ lemma finrank_homogeneousSubmodule_zero :
     Module.finrank k (MvPolynomial.homogeneousSubmodule (ULift.{u} (Fin 2)) k 0) = 1 := by
   rw [Module.finrank_eq_nat_card_basis (ProjectiveSpace.homogeneousSubmoduleBasis _ k 0)]
   have : Unique {s : ULift.{u} (Fin 2) →₀ ℕ | s.degree = 0} :=
-    ⟨⟨⟨0, by simp⟩⟩, fun s ↦ Subtype.ext ((Finsupp.degree_eq_zero_iff _).1 s.2)⟩
+    ⟨⟨⟨0, by simp⟩⟩, fun s ↦ Subtype.ext ((Finsupp.degree_eq_zero_iff _).1 s.property)⟩
   exact Nat.card_unique
 
 lemma finiteDimensional_H_zero_twist (b : ℤ) : FiniteDimensional k ((𝒪(b)).H 0) := by

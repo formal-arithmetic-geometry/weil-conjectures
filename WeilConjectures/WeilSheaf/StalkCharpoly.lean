@@ -546,9 +546,9 @@ characteristic polynomial of the Frobenius does not depend on the geometric poin
 (`AlgebraicGeometry.WeilSheaf.charpoly_frobeniusEnd_stalkAt_of_dvd`). -/
 theorem traceFunction_eq_trace_frobeniusEnd_stalk_pow (n : ℕ)
     (y : (X ↘ Spec (CommRingCat.of k₀)).fieldPoints (FiniteField.galoisExtension k₀ n))
-    (x : X.finitePoints) (hx : y.1.base (IsLocalRing.closedPoint _) = x.1) :
+    (x : X.finitePoints) (hx : y.val.base (IsLocalRing.closedPoint _) = x.val) :
     F.traceFunction n y = LinearMap.trace (PadicAlgCl l) _
-      ((F.stalk x).frobeniusEnd ^ (n / (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1)) := by
+      ((F.stalk x).frobeniusEnd ^ (n / (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val)) := by
   have : Finite (FiniteField.galoisExtension k₀ n) := Module.finite_of_finite k₀
   have hx₁ :=
     (X ↘ Spec (CommRingCat.of k₀)).geometricFiberPointOfFinitePoint_comp_geometricFiberProj_base x
@@ -556,7 +556,7 @@ theorem traceFunction_eq_trace_frobeniusEnd_stalk_pow (n : ℕ)
   rw [hx] at hdvd
   have h := F.charpoly_frobeniusEnd_stalkAt_of_dvd _ _
     (hx₁.trans ((((X ↘ Spec (CommRingCat.of k₀)).geometricFiberPoint_comp_geometricFiberProj_base
-      IsAlgClosed.lift y.1 y.2).trans hx).symm)) (hx₁ ▸ x.2) hdvd
+      IsAlgClosed.lift y.val y.property).trans hx).symm)) (hx₁ ▸ x.property) hdvd
     (Scheme.Hom.geometricFiberPointOfFinitePoint_comp_geometricGaloisFrobenius_pow
       (X ↘ Spec (CommRingCat.of k₀)) x)
     (Scheme.Hom.geometricFiberPoint_fieldPoints_comp_geometricGaloisFrobenius_pow

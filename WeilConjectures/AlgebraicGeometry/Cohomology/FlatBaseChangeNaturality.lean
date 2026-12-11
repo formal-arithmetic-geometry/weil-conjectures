@@ -98,11 +98,11 @@ theorem H.bijective_baseChange [QuasiCompact (X ↘ Spec (.of k))]
       exact Modules.H.baseChange_bijective_of_isSeparated _ N n
     · intro U hU V ih Y j hj hjrange N hN n
       let A : Y.Opens := j ⁻¹ᵁ U
-      let B : Y.Opens := j ⁻¹ᵁ V.1
+      let B : Y.Opens := j ⁻¹ᵁ V.val
       have hAimage : j ''ᵁ A = U := by
         rw [Hom.image_preimage_eq_opensRange_inf, hjrange, inf_eq_right.mpr le_sup_left]
       have hB : IsAffineOpen B :=
-        V.2.preimage_of_isOpenImmersion j (hjrange.symm ▸ le_sup_right)
+        V.property.preimage_of_isOpenImmersion j (hjrange.symm ▸ le_sup_right)
       have hAc : IsCompact (A : Set Y) :=
         j.isOpenEmbedding.isEmbedding.isCompact_iff.mpr (by
           change IsCompact (j ''ᵁ A : Set X)
@@ -118,7 +118,7 @@ theorem H.bijective_baseChange [QuasiCompact (X ↘ Spec (.of k))]
         rw [← Limits.terminal.comp_from (Y.homOfLE (inf_le_right : A ⊓ B ≤ B))]
         infer_instance⟩
       apply Modules.H.baseChange_bijective_of_openCover _ N A B ?_ ?_ ?_ ?_ n
-      · change j ⁻¹ᵁ U ⊔ j ⁻¹ᵁ V.1 = ⊤
+      · change j ⁻¹ᵁ U ⊔ j ⁻¹ᵁ V.val = ⊤
         rw [← j.preimage_sup, ← hjrange, j.preimage_opensRange]
       · intro r
         apply ih A.toScheme (A.ι ≫ j) inferInstance ?_ _ inferInstance r

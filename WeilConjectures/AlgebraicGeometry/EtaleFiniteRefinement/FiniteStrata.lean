@@ -95,7 +95,7 @@ lemma Hom.exists_hasFinitePartitionOver_nonempty {Z : Set X} (hZ : IsClosed Z)
   have hCcl : IsClosed C :=
     hZ.isClosedMap_subtype_val _ (isClosed_of_mem_irreducibleComponents C' hC')
   have hCirr : IsIrreducible C := hC'.1.image _ continuous_subtypeVal.continuousOn
-  have hCZ : C ⊆ Z := by rintro _ ⟨y, -, rfl⟩; exact y.2
+  have hCZ : C ⊆ Z := by rintro _ ⟨y, -, rfl⟩; exact y.property
   have hZC : Z ∩ OX ⊆ C := fun y ⟨hyZ, hyO⟩ ↦
     ⟨⟨y, hyZ⟩, hoC (by rw [← hOXo]; exact hyO), rfl⟩
   let I := IdealSheafData.vanishingIdeal ⟨C, hCcl⟩
@@ -140,7 +140,7 @@ lemma Hom.exists_hasFinitePartitionOver_nonempty {Z : Set X} (hZ : IsClosed Z)
   refine ⟨Unit, inferInstance, fun _ ↦ O'.toScheme, fun _ ↦ O'.ι ≫ ι, fun _ ↦ ⟨inferInstance,
     by rw [hsnd]; infer_instance, ?_⟩, fun y hy ↦ ⟨(), ?_, fun _ _ ↦ rfl⟩⟩
   · rintro _ ⟨y, rfl⟩
-    refine ⟨hCZ ?_, y.2⟩
+    refine ⟨hCZ ?_, y.property⟩
     rw [← hrange]
     exact ⟨_, rfl⟩
   · obtain ⟨x, hx⟩ : y ∈ Set.range ι := by rw [hrange]; exact hZC ⟨hy.1, hy.2.1⟩

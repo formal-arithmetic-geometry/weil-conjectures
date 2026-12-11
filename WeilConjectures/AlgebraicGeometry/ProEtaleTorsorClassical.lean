@@ -132,7 +132,7 @@ noncomputable def proEtaleSetRestrictionGrpTorsorIso (U : X.ProEt)
 /-- The objects of the small pro-étale site over which a `G`-torsor has a section cover `X`. -/
 theorem coversTop_nonempty_grpTorsor :
     (ProEt.topology X).CoversTop
-      (fun V : {V : X.ProEt // Nonempty (T.sheaf.obj.obj (op V))} ↦ V.1) := by
+      (fun V : {V : X.ProEt // Nonempty (T.sheaf.obj.obj (op V))} ↦ V.val) := by
   rw [GrothendieckTopology.coversTop_iff_of_isTerminal _ (ProEt.mk (𝟙 X))
     (MorphismProperty.Over.mkIdTerminal _ _)]
   exact (ProEt.topology X).superset_covering (fun V _ hV ↦ ⟨⟨V, hV⟩, ⟨𝟙 _⟩⟩)
@@ -143,9 +143,9 @@ include hG in
 classical: over each object where it has a section it is isomorphic to `G`. -/
 theorem isProEtaleLocallyClassical_grpTorsor : IsProEtaleLocallyClassical X T.sheaf := by
   refine ⟨_, _, coversTop_nonempty_grpTorsor T, fun V ↦ ?_⟩
-  obtain ⟨t⟩ := V.2
-  obtain ⟨H, ⟨e⟩⟩ := isProEtaleClassical_proEtaleSetRestriction V.1 hG
-  exact ⟨H, ⟨(proEtaleSetRestrictionGrpTorsorIso T V.1 t).symm ≪≫ e⟩⟩
+  obtain ⟨t⟩ := V.property
+  obtain ⟨H, ⟨e⟩⟩ := isProEtaleClassical_proEtaleSetRestriction V.val hG
+  exact ⟨H, ⟨(proEtaleSetRestrictionGrpTorsorIso T V.val t).symm ≪≫ e⟩⟩
 
 include hG in
 /-- **Torsors under classical groups are classical.** Let `G` be a sheaf of groups on
@@ -167,7 +167,7 @@ theorem exists_etale_trivialization_grpTorsor :
         ∀ (V : X.ProEt) (f : V ⟶ (toProEt X).obj (Y i)),
           Function.Bijective (T.smul (op V) · (T.sheaf.obj.map f.op t)) := by
   obtain ⟨I, Y, hY, hs⟩ := (proEtale_locallyClassical_etaleCover X T.sheaf).2.2
-    (isProEtaleLocallyClassical_grpTorsor hG T) ⟨_, _, coversTop_nonempty_grpTorsor T, (·.2)⟩
+    (isProEtaleLocallyClassical_grpTorsor hG T) ⟨_, _, coversTop_nonempty_grpTorsor T, (·.property)⟩
   exact ⟨I, Y, hY, fun i ↦ ⟨(hs i).some, fun V f ↦ T.bijective_smul _ _⟩⟩
 
 end Torsor

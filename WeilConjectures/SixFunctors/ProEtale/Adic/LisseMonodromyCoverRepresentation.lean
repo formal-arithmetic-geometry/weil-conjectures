@@ -290,11 +290,11 @@ lemma bijective_constSection [ConnectedSpace W] :
   · have := congrArg ((Sheaf.Γ _ _).map (biproduct.π (fun _ : Fin n ↦ unit l W) j).hom).hom h
     rw [constSection, constSection, Γ_map_π_freeSection, Γ_map_π_freeSection] at this
     have := congrArg (fun f : PadicAlgCl.locallyFiniteFunctions l W ↦
-      f.1 (Classical.arbitrary W)) (adicConstantGlobalSection_injective this)
+      f.val (Classical.arbitrary W)) (adicConstantGlobalSection_injective this)
     simpa using this
   · choose a ha using fun i ↦ exists_adicConstantGlobalSection_eq (l := l) (W := W)
       (((Sheaf.Γ _ _).map (biproduct.π (fun _ : Fin n ↦ unit l W) i).hom).hom x)
-    refine ⟨fun i ↦ (a i).1 (Classical.arbitrary W), ?_⟩
+    refine ⟨fun i ↦ (a i).val (Classical.arbitrary W), ?_⟩
     have hx : x = ∑ i, ((Sheaf.Γ _ _).map (biproduct.ι (fun _ : Fin n ↦ unit l W) i).hom).hom
         (((Sheaf.Γ _ _).map (biproduct.π (fun _ : Fin n ↦ unit l W) i).hom).hom x) := by
       let F := AdicSheaf.forget W ⋙ Sheaf.Γ (Scheme.ProEt.topology W) (WeilCoefficients.{u} l)
@@ -342,7 +342,7 @@ noncomputable def loopMatrix : Matrix (Fin n) (Fin n)
 
 /-- The entries of the loop cocycle. -/
 lemma loopMatrix_apply (i j : Fin n) (q : ↥(Limits.pullback (U.proj t) (U.proj t))) :
-    (loopMatrix (U := U) t R hR i j).1 q = R (U.loop t q) i j :=
+    (loopMatrix (U := U) t R hR i j).val q = R (U.loop t q) i j :=
   rfl
 
 /-- The loop cocycle is trivial on the diagonal. -/

@@ -91,15 +91,15 @@ theorem coherent_algebra_affine_finite_proper
   have hker : i.ker ≤ g.ker := by
     apply Scheme.IdealSheafData.le_ofIdeals_iff.mpr
     intro U a ha
-    have ha' : a ∈ i.ker.idealOfOpens U.1 := by simpa using ha
-    have hz := hkill U.1 a ha' (1 : B.right.obj.obj (op U.1))
-    change B.hom.hom.app (op U.1) a * 1 = 0 at hz
+    have ha' : a ∈ i.ker.idealOfOpens U.val := by simpa using ha
+    have hz := hkill U.val a ha' (1 : B.right.obj.obj (op U.val))
+    change B.hom.hom.app (op U.val) a * 1 = 0 at hz
     rw [mul_one] at hz
-    change g.app U.1 a = 0
+    change g.app U.val a = 0
     have hw := ConcreteCategory.congr_hom
-      (congrArg (fun k ↦ k.hom.app (op U.1)) α.hom.w) a
-    change α.hom.right.hom.app (op U.1) (B.hom.hom.app (op U.1) a) =
-      g.app U.1 a at hw
+      (congrArg (fun k ↦ k.hom.app (op U.val)) α.hom.w) a
+    change α.hom.right.hom.app (op U.val) (B.hom.hom.app (op U.val) a) =
+      g.app U.val a at hw
     rw [← hw, hz]
     exact map_zero _
   let l := IsClosedImmersion.lift i g hker

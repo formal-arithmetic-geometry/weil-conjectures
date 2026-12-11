@@ -187,7 +187,7 @@ lemma range_subringChart_subset (A : Subring Γ(S, U)) {W : S.Opens} (h : W ≤ 
   rintro _ ⟨p, rfl⟩
   have hp : p ∈ subringChart A h ⁻¹ᵁ (⨆ i, chartBasicOpen A (k i)) := by
     rw [subringChart_preimage_iSup_basicOpen]
-    exact hW p.2
+    exact hW p.property
   exact hp
 
 lemma range_subringChart_subset_basicOpen (A : Subring Γ(S, U)) {W : S.Opens} (h : W ≤ U)
@@ -197,7 +197,7 @@ lemma range_subringChart_subset_basicOpen (A : Subring Γ(S, U)) {W : S.Opens} (
   rintro _ ⟨p, rfl⟩
   have hp : p ∈ subringChart A h ⁻¹ᵁ chartBasicOpen A x := by
     rw [subringChart_preimage_basicOpen]
-    exact hW p.2
+    exact hW p.property
   exact hp
 
 /-- The chart map `W ⟶ Spec A`, lifted to an open `V ⊆ Spec A` containing its image. -/
@@ -442,7 +442,7 @@ lemma range_subset_iSup_basicOpen (hU : IsAffineOpen U) {V : (Spec (CommRingCat.
       (Spec (CommRingCat.of A')).Opens) : Set (Spec (CommRingCat.of A'))) := by
   subst hV hW
   rintro _ ⟨p, rfl⟩
-  obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp p.2
+  obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp p.property
   have hle : S.basicOpen (k i : Γ(S, U)) ≤ ⨆ i, S.basicOpen (k i : Γ(S, U)) :=
     le_iSup (fun i ↦ S.basicOpen (k i : Γ(S, U))) i
   have hVle := le_iSup (fun i ↦ chartBasicOpen A (k i)) i
@@ -467,7 +467,7 @@ lemma range_subset_iSup_basicOpen (hU : IsAffineOpen U) {V : (Spec (CommRingCat.
     exact Ideal.sum_mem _ fun q _ ↦ Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨q, rfl⟩)
   have htop := iSup_specBasicOpen_eq_top_iff.mpr hspan
   set p' : (chartBasicOpen A (k i) : (Spec (CommRingCat.of A)).Opens).toScheme :=
-    ⟨p.1, hi⟩
+    ⟨p.val, hi⟩
   have hpp' : (Spec (CommRingCat.of A)).homOfLE hVle p' = p :=
     Scheme.homOfLE_apply' _ _ _
   have hmem : (chartBasicOpenIso A (k i)).hom p' ∈ ⨆ q, specBasicOpen (γ (k' q)) := by

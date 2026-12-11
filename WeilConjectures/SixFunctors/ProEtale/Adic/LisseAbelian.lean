@@ -73,10 +73,10 @@ theorem isLocallyConstant_of_specializes {Y : Scheme.{u}} [IsLocallyNoetherian Y
   have : IsNoetherianRing Γ(Y, V) := IsLocallyNoetherian.component_noetherian ⟨V, hV⟩
   have : NoetherianSpace V := noetherianSpace_of_isAffineOpen V hV
   have : QuasiSober V := V.isOpen.isOpenEmbedding_subtypeVal.quasiSober
-  let S : Set V := {v | f v.1 = f y}
+  let S : Set V := {v | f v.val = f y}
   have hS : ∀ ⦃a b : V⦄, a ⤳ b → (a ∈ Sᶜ ↔ b ∈ Sᶜ) := fun a b h ↦ by
-    have : f a.1 = f b.1 := hf (h.map continuous_subtypeVal)
-    exact not_congr (show f a.1 = f y ↔ f b.1 = f y by rw [this])
+    have : f a.val = f b.val := hf (h.map continuous_subtypeVal)
+    exact not_congr (show f a.val = f y ↔ f b.val = f y by rw [this])
   have hSo : IsOpen S := isClosed_compl_iff.1 (NoetherianSpace.isClosed_of_specializes_iff hS)
   refine ⟨Subtype.val '' S, V.isOpen.isOpenMap_subtype_val _ hSo,
     ⟨⟨y, hyV⟩, (rfl : f y = f y), rfl⟩, ?_⟩
@@ -113,7 +113,7 @@ theorem isAdicLisseSheaf_kernel_cokernel_of_isLocallyConstant {T : Scheme.{u}} {
       (freeUpperStarIso l κ (O t).ι) rfl
       (isAdicLisseSheaf_kernel_cokernel_of_rank_eq _ (rk t) fun w ↦ ?_)
     rw [Iso.symm_hom, unitMatrix_adicUpperStar]
-    exact w.2
+    exact w.property
   exact ⟨IsAdicLisseSheaf.of_presieve _ hR fun _ _ ⟨t⟩ ↦
       (key t).1.of_iso (PreservesKernel.iso _ _).symm,
     IsAdicLisseSheaf.of_presieve _ hR fun _ _ ⟨t⟩ ↦
@@ -158,7 +158,7 @@ theorem IsAdicLisseSheaf.kernel_cokernel {Y : Scheme.{u}} [IsLocallyNoetherian Y
     have : (M k).map (PadicAlgCl.locallyFiniteFunctionsEval v₀) =
         (M k).map (PadicAlgCl.locallyFiniteFunctionsEval v) := by
       ext a b
-      exact (hv.map ((M k) a b).1.continuous).eq
+      exact (hv.map ((M k) a b).val.continuous).eq
     simp only [rk, this]
   have hsurj : ∀ y, ∃ k, y ∈ Set.range (g k) :=
     ((Scheme.ofArrows_mem_precoverage_iff (P := @WeaklyEtale)).1

@@ -149,13 +149,13 @@ theorem square_zero_ideal_tensor_unit_isIso {X Z : Scheme.{u}} (j : Z ⟶ X)
   have : T.IsQuasicoherent := isQuasicoherent_tensorObj _ _
   let μ : T ⟶ M := j.ker.toModulesι ▷ M ≫ (λ_ M).hom
   have : Mono μ := inferInstance
-  have haff (U : X.affineOpens) (a : Γ(X, U.1)) (ha : a ∈ j.ker.ideal U)
-      (t : Γ(T, U.1)) : a • t = 0 := by
-    have ht : μ.app U.1 t ∈ j.ker.ideal U • (⊤ : Submodule Γ(X, U.1) Γ(M, U.1)) := by
+  have haff (U : X.affineOpens) (a : Γ(X, U.val)) (ha : a ∈ j.ker.ideal U)
+      (t : Γ(T, U.val)) : a • t = 0 := by
+    have ht : μ.app U.val t ∈ j.ker.ideal U • (⊤ : Submodule Γ(X, U.val) Γ(M, U.val)) := by
       have hr := ((ideal_times_quasiCoherent_affine_sections j.ker M).2.2.2.1 U).1
       apply hr.subset
-      refine ⟨(factorThruImage μ).app U.1 t, ?_⟩
-      exact congrArg (fun k : T ⟶ M ↦ k.app U.1 t) (image.fac μ)
+      refine ⟨(factorThruImage μ).app U.val t, ?_⟩
+      exact congrArg (fun k : T ⟶ M ↦ k.app U.val t) (image.fac μ)
     have hz := Submodule.smul_mem_smul ha ht
     have hsq : j.ker.ideal U * j.ker.ideal U = ⊥ := by
       have h := congrArg (fun J : X.IdealSheafData ↦ J.ideal U) hI
@@ -164,34 +164,34 @@ theorem square_zero_ideal_tensor_unit_isIso {X Z : Scheme.{u}} (j : Z ⟶ X)
     rw [← Submodule.mul_smul, hsq, Submodule.bot_smul,
       Submodule.mem_bot] at hz
     have hinj := (ModuleCat.mono_iff_injective
-      ((SheafOfModules.evaluation X.ringCatSheaf (Opposite.op U.1)).map μ)).mp
+      ((SheafOfModules.evaluation X.ringCatSheaf (Opposite.op U.val)).map μ)).mp
       (inferInstance : Mono
-        ((SheafOfModules.evaluation X.ringCatSheaf (Opposite.op U.1)).map μ))
+        ((SheafOfModules.evaluation X.ringCatSheaf (Opposite.op U.val)).map μ))
     apply hinj
-    change μ.app U.1 (a • t) = μ.app U.1 0
+    change μ.app U.val (a • t) = μ.app U.val 0
     rw [Hom.app_smul, map_zero]
     exact hz
   apply ((closedImmersion_pushforward_annihilated j).2 T ?_).2.1
   intro V a ha t
   apply TopCat.Sheaf.eq_of_locally_eq' ⟨T.presheaf, T.isSheaf⟩
-    (fun i : {U : X.affineOpens // U.1 ≤ V} ↦ i.1.1) V
-    (fun i ↦ homOfLE i.2) ?_ _ _ ?_
+    (fun i : {U : X.affineOpens // U.val ≤ V} ↦ i.val.val) V
+    (fun i ↦ homOfLE i.property) ?_ _ _ ?_
   · intro x hx
     obtain ⟨_, ⟨U, hU, rfl⟩, hxU, hUV⟩ :=
-      X.isBasis_affineOpens.exists_subset_of_mem_open hx V.2
+      X.isBasis_affineOpens.exists_subset_of_mem_open hx V.is_open'
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨⟨U, hU⟩, hUV⟩, hxU⟩
   · intro i
     rw [map_zero]
-    change T.val.map (homOfLE i.2).op (a • t) = 0
+    change T.val.map (homOfLE i.property).op (a • t) = 0
     rw [PresheafOfModules.map_smul]
-    apply haff i.1
+    apply haff i.val
     obtain ⟨b, hb⟩ := (j.ker.range_toModulesι_app_eq_idealOfOpens V).superset ha
     rw [← hb]
-    change (𝟙_ X.Modules).presheaf.map (homOfLE i.2).op
-      (j.ker.toModulesι.app V b) ∈ j.ker.ideal i.1
-    have hm := (j.ker.range_toModulesι_app i.1).subset
-      ⟨j.ker.toModules.presheaf.map (homOfLE i.2).op b, rfl⟩
-    have hn := Hom.app_presheaf_map j.ker.toModulesι (homOfLE i.2) b
+    change (𝟙_ X.Modules).presheaf.map (homOfLE i.property).op
+      (j.ker.toModulesι.app V b) ∈ j.ker.ideal i.val
+    have hm := (j.ker.range_toModulesι_app i.val).subset
+      ⟨j.ker.toModules.presheaf.map (homOfLE i.property).op b, rfl⟩
+    have hn := Hom.app_presheaf_map j.ker.toModulesι (homOfLE i.property) b
     exact hn ▸ hm
 
 /-- The cohomology comparison is constructed from the coefficient isomorphism, the inverse

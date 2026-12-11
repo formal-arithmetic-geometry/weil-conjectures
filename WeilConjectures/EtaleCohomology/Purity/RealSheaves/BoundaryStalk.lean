@@ -336,7 +336,7 @@ noncomputable def boundaryStalkLinearEquiv [Finite Λ] [ConnectedSpace U]
       fun y σ hσ ↦ galoisStalkMap_boundarySpecialization j Q hσ F y)
     ⟨fun y₁ y₂ h ↦ injective_boundarySpecialization j Q hC F (congrArg Subtype.val h),
       fun x ↦ by
-        obtain ⟨y, hy⟩ := exists_boundarySpecialization_eq j Q ϖ hϖ hWU m hint F x.1 x.2
+        obtain ⟨y, hy⟩ := exists_boundarySpecialization_eq j Q ϖ hϖ hWU m hint F x.val x.property
         exact ⟨y, Subtype.ext hy⟩⟩
 
 lemma coe_boundaryStalkLinearEquiv_apply [Finite Λ] [ConnectedSpace U]
@@ -457,7 +457,7 @@ noncomputable def boundaryStalkEquiv (hz : z ∉ Set.range j.base) :
 lemma boundaryStalkEquiv_apply (hz : z ∉ Set.range j.base)
     (y : ((pointSmallEtale (boundaryGeometricPoint c.point)).sheafFiber.obj
         ((j)_*[ModuleCat.{u + 1} Λ].obj F) : ModuleCat.{u + 1} Λ)) :
-    (c.boundaryStalkEquiv F hz y).1 = boundarySpecialization j c.point F y :=
+    (c.boundaryStalkEquiv F hz y).val = boundarySpecialization j c.point F y :=
   rfl
 
 /-- For `σ` in the decomposition group of `Q`, the identification `(j_* F)_x̄ ≃ F_η^I` intertwines
@@ -468,8 +468,8 @@ theorem boundaryStalkEquiv_boundaryStalkMap (hz : z ∉ Set.range j.base) {σ : 
     (hσ : σ ∈ affineIdealStabilizer c.isAffineOpen c.point)
     (y : ((pointSmallEtale (boundaryGeometricPoint c.point)).sheafFiber.obj
         ((j)_*[ModuleCat.{u + 1} Λ].obj F) : ModuleCat.{u + 1} Λ)) :
-    (c.boundaryStalkEquiv F hz (boundaryStalkMap c.point hσ F y)).1 =
-      galoisStalkMap F σ (c.boundaryStalkEquiv F hz y).1 :=
+    (c.boundaryStalkEquiv F hz (boundaryStalkMap c.point hσ F y)).val =
+      galoisStalkMap F σ (c.boundaryStalkEquiv F hz y).val :=
   ConcreteCategory.congr_hom (boundaryStalkMap_comp_boundarySpecialization j c.point
     ((mem_affineIdealStabilizer c.isAffineOpen c.point σ).1 hσ) F) y
 
@@ -521,12 +521,12 @@ theorem boundaryStalkEquivInvariants_boundaryStalkMap (hz : z ∉ Set.range j.ba
     (hσ : σ ∈ affineIdealStabilizer c.isAffineOpen c.point)
     (y : ((pointSmallEtale (boundaryGeometricPoint c.point)).sheafFiber.obj
         ((j)_*[ModuleCat.{u + 1} Λ].obj F) : ModuleCat.{u + 1} Λ)) :
-    (c.boundaryStalkEquivInvariants F sU GU hz (boundaryStalkMap c.point hσ F y)).1 =
+    (c.boundaryStalkEquivInvariants F sU GU hz (boundaryStalkMap c.point hσ F y)).val =
       IsFiniteLocallyConstantSheaf.galoisAct sU GU (genericGaloisMap j sU GU σ)
-        ‹IsFiniteLocallyConstantSheaf F› (c.boundaryStalkEquivInvariants F sU GU hz y).1 := by
+        ‹IsFiniteLocallyConstantSheaf F› (c.boundaryStalkEquivInvariants F sU GU hz y).val := by
   change IsFiniteLocallyConstantSheaf.transport _ sU (genericPath j sU)
       ‹IsFiniteLocallyConstantSheaf F›
-      (c.boundaryStalkEquiv F hz (boundaryStalkMap c.point hσ F y)).1 = _
+      (c.boundaryStalkEquiv F hz (boundaryStalkMap c.point hσ F y)).val = _
   rw [c.boundaryStalkEquiv_boundaryStalkMap F hz hσ y]
   exact transport_galoisStalkMap j (genericPath j sU) GU F ‹IsFiniteLocallyConstantSheaf F› σ _
 

@@ -305,8 +305,9 @@ lemma hom_ext {T : Scheme.{u}} {h₁ h₂ : T ⟶ cover y}
 `Hom_Y(Ỹ_y, P)` and `F_y(P)`. -/
 theorem bijective_fiber (P : Y.FiniteEtale) :
     Function.Bijective fun f : {f : cover y ⟶ P.obj.left // f ≫ P.obj.hom = proj y} ↦
-      fiberMk y P (pt y ≫ f.1) (by rw [Category.assoc, f.2]; exact pt_proj y) :=
-  ⟨fun f₁ f₂ h ↦ Subtype.ext (eq_of_pt_comp_eq y P f₁.2 f₂.2 (congrArg CommaMorphism.left h)),
+      fiberMk y P (pt y ≫ f.val) (by rw [Category.assoc, f.property]; exact pt_proj y) :=
+  ⟨fun f₁ f₂ h ↦ Subtype.ext (eq_of_pt_comp_eq y P f₁.property f₂.property (congrArg
+      CommaMorphism.left h)),
     fun x ↦ ⟨⟨toObj y P x, toObj_hom y P x⟩, fiber_ext y (pt_toObj y P x)⟩⟩
 
 

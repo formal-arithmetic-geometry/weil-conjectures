@@ -132,18 +132,18 @@ private theorem polynomial_monomial {R : Type u} [CommRing R] {c : ℕ} (f : Fin
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem lift_power {V S : Scheme.{u}} (s : S ⟶ V) [IsClosedImmersion s]
-    (U : V.affineOpens) (n : ℕ) (r : Γ(V, U.1)) (hr : r ∈ s.ker.ideal U ^ n) :
-    ∃ a : (power s n).val.obj (op U.1),
-      (powerInclusion s n).val.app (op U.1) a = r := by
+    (U : V.affineOpens) (n : ℕ) (r : Γ(V, U.val)) (hr : r ∈ s.ker.ideal U ^ n) :
+    ∃ a : (power s n).val.obj (op U.val),
+      (powerInclusion s n).val.app (op U.val) a = r := by
   obtain ⟨e, he⟩ := (presentation s).powerIdentification n
-  have hm : r ∈ Set.range ((s.ker ^ n).toModulesι.app U.1) := by
+  have hm : r ∈ Set.range ((s.ker ^ n).toModulesι.app U.val) := by
     rw [(s.ker ^ n).range_toModulesι_app U]
     simpa using hr
   obtain ⟨a, ha⟩ := hm
-  refine ⟨e.inv.val.app (op U.1) a, ?_⟩
+  refine ⟨e.inv.val.app (op U.val) a, ?_⟩
   have hh : e.inv ≫ powerInclusion s n = (s.ker ^ n).toModulesι := by
     rw [← he, e.inv_hom_id_assoc]
-  exact (congrArg (fun f ↦ f.val.app (op U.1) a) hh).trans ha
+  exact (congrArg (fun f ↦ f.val.app (op U.val) a) hh).trans ha
 
 attribute [local instance] RingHomInvPair.of_ringEquiv RingHomInvPair.of_ringEquiv_symm
 
@@ -152,97 +152,97 @@ set_option backward.isDefEq.respectTransparency false in
 comparison. Its monomials are represented by the actual coordinate products. -/
 theorem regular_ideal_conormal_coordinates {V S : Scheme.{u}}
     (s : S ⟶ V) [IsClosedImmersion s] (U : V.affineOpens) (d : ℕ)
-    (x : Fin d → Γ(V, U.1))
+    (x : Fin d → Γ(V, U.val))
     (hI : Ideal.span (Set.range x) = s.ker.ideal U)
-    (hreg : RingTheory.Sequence.IsRegular Γ(V, U.1) (List.ofFn x)) :
-    ∃ (coordinateLift : Fin d → (ConormalGradedAlgebra.power s 1).val.obj (op U.1))
-      (conormalBasis : Module.Basis (Fin d) Γ(S, s ⁻¹ᵁ U.1)
-    ((ConormalGradedAlgebra.piece s 1).val.obj (op (s ⁻¹ᵁ U.1)))),
+    (hreg : RingTheory.Sequence.IsRegular Γ(V, U.val) (List.ofFn x)) :
+    ∃ (coordinateLift : Fin d → (ConormalGradedAlgebra.power s 1).val.obj (op U.val))
+      (conormalBasis : Module.Basis (Fin d) Γ(S, s ⁻¹ᵁ U.val)
+    ((ConormalGradedAlgebra.piece s 1).val.obj (op (s ⁻¹ᵁ U.val)))),
       (∀ j : Fin d,
-    (ConormalGradedAlgebra.powerInclusion s 1).val.app (op U.1) (coordinateLift j) = x j) ∧
+    (ConormalGradedAlgebra.powerInclusion s 1).val.app (op U.val) (coordinateLift j) = x j) ∧
       (∀ j : Fin d,
-    conormalBasis j = ConormalGradedAlgebra.representative s 1 U.1 (coordinateLift j)) ∧
+    conormalBasis j = ConormalGradedAlgebra.representative s 1 U.val (coordinateLift j)) ∧
       (∀ α : Fin d →₀ ℕ,
-    ∃ a : (ConormalGradedAlgebra.power s α.degree).val.obj (op U.1),
-      (ConormalGradedAlgebra.powerInclusion s α.degree).val.app (op U.1) a =
+    ∃ a : (ConormalGradedAlgebra.power s α.degree).val.obj (op U.val),
+      (ConormalGradedAlgebra.powerInclusion s α.degree).val.app (op U.val) a =
           α.prod (fun j k ↦ x j ^ k) ∧
-      (ConormalGradedAlgebra.symmetricComparison s).right.hom.app (op (s ⁻¹ᵁ U.1))
+      (ConormalGradedAlgebra.symmetricComparison s).right.hom.app (op (s ⁻¹ᵁ U.val))
           (α.prod (fun j k ↦
             (@id ((SymmetricAlgebraSheaf.algebra (ConormalGradedAlgebra.piece s 1)).right.obj.obj
-              (op (s ⁻¹ᵁ U.1)))
+              (op (s ⁻¹ᵁ U.val)))
               ((SymmetricAlgebraSheaf.inclusion (ConormalGradedAlgebra.piece s 1)).val.app
-                (op (s ⁻¹ᵁ U.1)) (conormalBasis j))) ^ k)) =
+                (op (s ⁻¹ᵁ U.val)) (conormalBasis j))) ^ k)) =
         ConormalGradedAlgebra.homogeneousClass s
           (ConormalGradedAlgebra.presentation s).algebra
-          (ConormalGradedAlgebra.presentation s).inclusion α.degree U.1 a) ∧
-      Nonempty ((piece s 1).over (s ⁻¹ᵁ U.1) ≅
+          (ConormalGradedAlgebra.presentation s).inclusion α.degree U.val a) ∧
+      Nonempty ((piece s 1).over (s ⁻¹ᵁ U.val) ≅
         SheafOfModules.free (ULift.{u} (Fin d))) ∧
-      Function.Bijective ((symmetricComparison s).right.hom.app (op (s ⁻¹ᵁ U.1)))  := by
+      Function.Bijective ((symmetricComparison s).right.hom.app (op (s ⁻¹ᵁ U.val)))  := by
   classical
   let I := s.ker.ideal U
   have hc : Ideal.span (Set.range x) = I := hI
   obtain ⟨bI, hbI⟩ := exists_cotangent_basis x hreg I hc
   let N := piece s 1
-  obtain ⟨e, he⟩ := (Scheme.Modules.affine_conormal_sections.{u, u} s).2 U Γ(V, U.1)
+  obtain ⟨e, he⟩ := (Scheme.Modules.affine_conormal_sections.{u, u} s).2 U Γ(V, U.val)
     (RingEquiv.refl _) I (by simp [I])
-  let q : (Γ(V, U.1) ⧸ I) ≃+* Γ(S, s ⁻¹ᵁ U.1) :=
+  let q : (Γ(V, U.val) ⧸ I) ≃+* Γ(S, s ⁻¹ᵁ U.val) :=
     (Ideal.quotEquivOfEq (s.ker_apply U)).trans
-      ((s.app U.1).hom.quotientKerEquivOfSurjective (s.app_surjective U.1 U.2))
-  have hqmk (a : Γ(V, U.1)) : q (Ideal.Quotient.mk I a) = s.app U.1 a := by
+      ((s.app U.val).hom.quotientKerEquivOfSurjective (s.app_surjective U.val U.property))
+  have hqmk (a : Γ(V, U.val)) : q (Ideal.Quotient.mk I a) = s.app U.val a := by
     simp [q, I]
-  let Eadd : (Fin d →₀ Γ(S, s ⁻¹ᵁ U.1)) ≃+ Γ(N, s ⁻¹ᵁ U.1) :=
+  let Eadd : (Fin d →₀ Γ(S, s ⁻¹ᵁ U.val)) ≃+ Γ(N, s ⁻¹ᵁ U.val) :=
     (Finsupp.mapRange.addEquiv q.symm.toAddEquiv).trans
       (bI.repr.symm.toAddEquiv.trans e.toAddEquiv)
-  let E : (Fin d →₀ Γ(S, s ⁻¹ᵁ U.1)) ≃ₗ[Γ(S, s ⁻¹ᵁ U.1)] Γ(N, s ⁻¹ᵁ U.1) :=
+  let E : (Fin d →₀ Γ(S, s ⁻¹ᵁ U.val)) ≃ₗ[Γ(S, s ⁻¹ᵁ U.val)] Γ(N, s ⁻¹ᵁ U.val) :=
     { Eadd with
       map_smul' := by
         intro a v
-        obtain ⟨a, rfl⟩ := s.app_surjective U.1 U.2 a
-        have hqa : q.symm (s.app U.1 a) = Ideal.Quotient.mk I a :=
+        obtain ⟨a, rfl⟩ := s.app_surjective U.val U.property a
+        have hqa : q.symm (s.app U.val a) = Ideal.Quotient.mk I a :=
           q.symm_apply_eq.mpr (hqmk a).symm
-        have hmap : Finsupp.mapRange q.symm q.symm.map_zero ((s.app U.1 a) • v) =
+        have hmap : Finsupp.mapRange q.symm q.symm.map_zero ((s.app U.val a) • v) =
             (Ideal.Quotient.mk I a) • Finsupp.mapRange q.symm q.symm.map_zero v := by
           ext j
           simp [hqa]
         change e (bI.repr.symm (Finsupp.mapRange q.symm q.symm.map_zero
-          ((s.app U.1 a) • v))) = (s.app U.1 a) •
-            (show Γ(N, s ⁻¹ᵁ U.1) from
+          ((s.app U.val a) • v))) = (s.app U.val a) •
+            (show Γ(N, s ⁻¹ᵁ U.val) from
               e (bI.repr.symm (Finsupp.mapRange q.symm q.symm.map_zero v)))
         rw [hmap, bI.repr.symm.map_smul]
         change e (a • bI.repr.symm (Finsupp.mapRange q.symm q.symm.map_zero v)) =
           a • e (bI.repr.symm (Finsupp.mapRange q.symm q.symm.map_zero v))
         exact e.map_smul a _ }
-  let b : Module.Basis (Fin d) Γ(S, s ⁻¹ᵁ U.1) Γ(N, s ⁻¹ᵁ U.1) := .ofRepr E.symm
+  let b : Module.Basis (Fin d) Γ(S, s ⁻¹ᵁ U.val) Γ(N, s ⁻¹ᵁ U.val) := .ofRepr E.symm
   have hmem (j : Fin d) : x j ∈ I := hc ▸ Ideal.subset_span ⟨j, rfl⟩
-  have hl (j : Fin d) : ∃ a : (power s 1).val.obj (op U.1),
-      (powerInclusion s 1).val.app (op U.1) a = x j := by
-    have hr : x j ∈ Set.range (s.ker.toModulesι.app U.1) := by
+  have hl (j : Fin d) : ∃ a : (power s 1).val.obj (op U.val),
+      (powerInclusion s 1).val.app (op U.val) a = x j := by
+    have hr : x j ∈ Set.range (s.ker.toModulesι.app U.val) := by
       rw [s.ker.range_toModulesι_app U]
       exact hmem j
     exact hr
   choose l hl using hl
-  have hb (j : Fin d) : b j = representative s 1 U.1 (l j) := by
+  have hb (j : Fin d) : b j = representative s 1 U.val (l j) := by
     change e (bI.repr.symm
       (Finsupp.mapRange q.symm q.symm.map_zero (Finsupp.single j 1))) = _
     rw [Finsupp.mapRange_single, map_one, Module.Basis.repr_symm_single, one_smul, hbI]
     exact he ⟨x j, hmem j⟩ (l j) (hl j)
   let A := presentation s
-  let W := s ⁻¹ᵁ U.1
+  let W := s ⁻¹ᵁ U.val
   let P := SymmetricAlgebraSheaf.algebra N
   let ψ := (symmetricComparison s).right.hom.app (op W)
-  let qJ : (Γ(V, U.1) ⧸ Ideal.span (Set.range x)) ≃+* Γ(S, W) :=
+  let qJ : (Γ(V, U.val) ⧸ Ideal.span (Set.range x)) ≃+* Γ(S, W) :=
     (Ideal.quotEquivOfEq hI).trans q
-  have hqJ (a : Γ(V, U.1)) :
-      qJ (Ideal.Quotient.mk (Ideal.span (Set.range x)) a) = s.app U.1 a := by
+  have hqJ (a : Γ(V, U.val)) :
+      qJ (Ideal.Quotient.mk (Ideal.span (Set.range x)) a) = s.app U.val a := by
     simpa only [qJ, RingEquiv.trans_apply, Ideal.quotEquivOfEq_mk] using hqmk a
   have hchart := A.affineChart U
   rw [← hI] at hchart
   obtain ⟨eG, heG⟩ := hchart
-  let φ : MvPolynomial (Fin d) (Γ(V, U.1) ⧸ Ideal.span (Set.range x)) →+*
+  let φ : MvPolynomial (Fin d) (Γ(V, U.val) ⧸ Ideal.span (Set.range x)) →+*
       P.right.obj.obj (op W) :=
     MvPolynomial.eval₂Hom ((P.hom.hom.app (op W)).hom.comp qJ.toRingHom)
       (fun j ↦ (SymmetricAlgebraSheaf.inclusion N).val.app (op W) (b j))
-  have hφC (r : Γ(V, U.1) ⧸ Ideal.span (Set.range x)) :
+  have hφC (r : Γ(V, U.val) ⧸ Ideal.span (Set.range x)) :
       φ (MvPolynomial.C r) = (P.hom.hom.app (op W)) (qJ r) := by
     exact MvPolynomial.eval₂Hom_C _ _ _
   have hφX (j : Fin d) : φ (MvPolynomial.X j) =
@@ -250,7 +250,7 @@ theorem regular_ideal_conormal_coordinates {V S : Scheme.{u}}
     exact MvPolynomial.eval₂Hom_X' _ _ _
   have hqc : N.IsQuasicoherent := A.pieceQuasicoherent 1
   have hsection := (quasiCoherentSymmetricAlgebra_affine_comparison S N).2
-    ⟨W, U.2.preimage s⟩
+    ⟨W, U.property.preimage s⟩
   have hφ : Function.Bijective φ := by
     let ep := (MvPolynomial.mapEquiv (Fin d) qJ).trans
       (SymmetricAlgebra.equivMvPolynomial b).symm.toRingEquiv
@@ -288,11 +288,11 @@ theorem regular_ideal_conormal_coordinates {V S : Scheme.{u}}
         (Ideal.Quotient.mk (Ideal.span (Set.range x)) r)))) = _
       erw [hφC]
       rw [hqJ]
-      have hcψ : ψ ((P.hom.hom.app (op W)) (s.app U.1 r)) =
-          A.algebra.hom.hom.app (op W) (s.app U.1 r) := by
-        exact congrArg (fun f ↦ f.hom.app (op W) (s.app U.1 r))
+      have hcψ : ψ ((P.hom.hom.app (op W)) (s.app U.val r)) =
+          A.algebra.hom.hom.app (op W) (s.app U.val r) := by
+        exact congrArg (fun f ↦ f.hom.app (op W) (s.app U.val r))
           (symmetricComparison s).w
-      rw [hcψ, ← A.constants U.1 r]
+      rw [hcψ, ← A.constants U.val r]
       obtain ⟨hr, h⟩ := heG 0 r
       apply h.trans
       symm
@@ -304,13 +304,13 @@ theorem regular_ideal_conormal_coordinates {V S : Scheme.{u}}
       erw [hφX]
       rw [hψ, hb]
       obtain ⟨hj, h⟩ := heG 1 (l j)
-      change eG.hom (homogeneousClass s A.algebra A.inclusion 1 U.1 (l j)) = _
+      change eG.hom (homogeneousClass s A.algebra A.inclusion 1 U.val (l j)) = _
       rw [h]
       change DirectSum.of (Ideal.associatedGradedPiece (Ideal.span (Set.range x))) 1
-        (Submodule.Quotient.mk ⟨(powerInclusion s 1).val.app (op U.1) (l j), hj⟩) = _
+        (Submodule.Quotient.mk ⟨(powerInclusion s 1).val.app (op U.val) (l j), hj⟩) = _
       simp only [hl]
       symm
-      exact MvPolynomial.aeval_X (R := Γ(V, U.1) ⧸ Ideal.span (Set.range x))
+      exact MvPolynomial.aeval_X (R := Γ(V, U.val) ⧸ Ideal.span (Set.range x))
         (S₁ := Ideal.associatedGraded (Ideal.span (Set.range x))) _ j
   have hθ := (Ideal.regularSequence_gradedPolynomial x hreg).1
   have hbij : Function.Bijective ψ := by

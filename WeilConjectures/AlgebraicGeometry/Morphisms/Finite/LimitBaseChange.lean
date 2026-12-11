@@ -279,7 +279,7 @@ theorem Scheme.exists_isFinite_pullback_snd_of_isLimit
     ∃ (j : I) (f : j ⟶ i), IsFinite (pullback.snd p (D.map f)) := by
   classical
   obtain ⟨t, ht⟩ := (isCompact_univ (X := D.obj i)).elim_finite_subcover
-    (fun U : (D.obj i).affineOpens ↦ (U : Set (D.obj i))) (fun U ↦ U.1.isOpen) fun x _ ↦ by
+    (fun U : (D.obj i).affineOpens ↦ (U : Set (D.obj i))) (fun U ↦ U.val.isOpen) fun x _ ↦ by
       obtain ⟨_, ⟨U, hU, rfl⟩, hxU, -⟩ :=
         (D.obj i).isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
       exact Set.mem_iUnion.mpr ⟨⟨U, hU⟩, hxU⟩
@@ -305,7 +305,7 @@ theorem Scheme.exists_isFinite_pullback_snd_of_isLimit
   have hPex (W : (D.obj i).affineOpens) : ∃ j, P W j := by
     let ιW := (D.map (Over.mk (𝟙 i)).hom ⁻¹ᵁ (W : (D.obj i).Opens)).ι
     let pW : pullback p ιW ⟶ (opensDiagram D i W).obj (Over.mk (𝟙 i)) := pullback.snd p ιW
-    have (j : Over i) : IsAffine ((opensDiagram D i W).obj j) := W.2.preimage _
+    have (j : Over i) : IsAffine ((opensDiagram D i W).obj j) := W.property.preimage _
     have : IsFinite (pullback.snd pW ((opensCone D c i W).π.app (Over.mk (𝟙 i)))) := by
       change IsFinite (pullback.snd (pullback.snd p ιW) _)
       rw [← isFinite_pullback_snd_comp_iff, opensCone_π_ι, isFinite_pullback_snd_comp_iff]
@@ -328,7 +328,7 @@ theorem Scheme.exists_isFinite_pullback_snd_of_isLimit
     (fun W : t ↦ D.map k.hom ⁻¹ᵁ ((W : (D.obj i).affineOpens) : (D.obj i).Opens)) ?_
     fun W ↦ ?_
   · rw [← Scheme.Hom.preimage_iSup, htop, Scheme.Hom.preimage_top]
-  · have h := hPmono W.1 (hk (Finset.mem_image_of_mem j W.2)).some (hj W.1)
+  · have h := hPmono W.val (hk (Finset.mem_image_of_mem j W.property)).some (hj W.val)
     have : IsFinite (pullback.snd p
         ((D.map k.hom ⁻¹ᵁ ((W : (D.obj i).affineOpens) : (D.obj i).Opens)).ι ≫
           D.map k.hom)) := h

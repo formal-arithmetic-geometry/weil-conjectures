@@ -140,12 +140,12 @@ theorem qcqs_geometricExchange_factorization
   have he₀ (j : SmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)) :
       (Scheme.pointSmallEtale s).toPresheafFiber
         ((Scheme.AffineEtale.Spec Y).obj
-          ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).1)
-        ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).2
+          ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).obj)
+        ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).val
         ((lowerStar (ModuleCat.{u + 1} Λ) f).obj F).obj ≫ e₀.hom =
       unitSectionRestriction Λ ps F
         (f.Etale.obj ((Scheme.AffineEtale.Spec Y).obj
-          ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).1))
+          ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).obj))
         ((pullbackSymmetry f (Scheme.strictHenselizationStructuralMap s)).hom ≫
           Scheme.smallStrictHenselizationBaseChangeMap f s j)
         (by
@@ -158,7 +158,7 @@ theorem qcqs_geometricExchange_factorization
         unitSectionRestriction Λ pb F
           (f.Etale.obj ((Scheme.AffineEtale.Spec Y).obj
             ((equivSmallModel.{u}
-              (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).1))
+              (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).obj))
           ((pullbackSymmetry f (Scheme.strictLocalizationToBase s)).hom ≫
             Scheme.strictHenselizationBaseChangeMap f s j)
           (by
@@ -210,7 +210,7 @@ theorem qcqs_geometricExchange_factorization
   apply (Iso.inv_comp_eq e).1
   let N := (equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse ⋙
     Scheme.strictHenselizationAffineInclusion s ⋙ ObjectProperty.ι
-      (fun n : (Scheme.pointSmallEtale s).fiber.Elements ↦ IsAffine n.1.left)
+      (fun n : (Scheme.pointSmallEtale s).fiber.Elements ↦ IsAffine n.obj.left)
   have : N.Initial := (Scheme.strictHenselization_properties s).1
   let c := ((Scheme.pointSmallEtale s).presheafFiberCocone P.obj).whisker N.op
   let hc : IsColimit c :=
@@ -222,12 +222,12 @@ theorem qcqs_geometricExchange_factorization
     (e.inv ≫ _) = (Scheme.pointSmallEtale s).toPresheafFiber _ _ P.obj ≫ (e₀.hom ≫ r ≫ b)
   have he := exchange_pointed_representative Λ sq.toCommSq F
     ((Scheme.AffineEtale.Spec Y).obj
-        ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j.unop).1)
-    ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j.unop).2
+        ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j.unop).obj)
+    ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j.unop).val
   let V := (Scheme.AffineEtale.Spec Y).obj
-    ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j.unop).1
+    ((equivSmallModel.{u} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j.unop).obj
   let v := ((equivSmallModel.{u}
-    (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j.unop).2
+    (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j.unop).val
   let p := pullback.fst f (Scheme.strictHenselizationStructuralMap s)
   let l := (pullbackSymmetry f (Scheme.strictHenselizationStructuralMap s)).hom ≫
     Scheme.smallStrictHenselizationBaseChangeMap f s j.unop

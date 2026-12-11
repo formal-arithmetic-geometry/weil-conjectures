@@ -153,7 +153,8 @@ theorem semidirectProductHom_bijective : Function.Bijective D.semidirectProductH
   refine ⟨(injective_iff_map_eq_one _).2 fun x hx ↦ ?_, fun w ↦ ?_⟩
   · rw [semidirectProductHom_apply] at hx
     have hdeg := congrArg D.deg hx
-    rw [map_mul, MonoidHom.mem_ker.1 x.left.2, one_mul, deg_zpow_degreeOneElement, ofAdd_toAdd,
+    rw [map_mul, MonoidHom.mem_ker.1 x.left.property, one_mul, deg_zpow_degreeOneElement,
+        ofAdd_toAdd,
       map_one] at hdeg
     rw [hdeg, toAdd_one, zpow_zero, mul_one] at hx
     exact SemidirectProduct.ext (Subtype.ext hx) hdeg
@@ -173,7 +174,7 @@ theorem semidirectProductMulEquiv_apply (x : D.deg.ker ⋊[D.conjAction] Multipl
 /-- Under `semidirectProductMulEquiv`, the degree map is the projection to `ℤ`. -/
 theorem deg_semidirectProductMulEquiv (x : D.deg.ker ⋊[D.conjAction] Multiplicative ℤ) :
     D.deg (D.semidirectProductMulEquiv x) = x.right := by
-  rw [semidirectProductMulEquiv_apply, map_mul, MonoidHom.mem_ker.1 x.left.2, one_mul,
+  rw [semidirectProductMulEquiv_apply, map_mul, MonoidHom.mem_ker.1 x.left.property, one_mul,
     deg_zpow_degreeOneElement, ofAdd_toAdd]
 
 /-- Every element of a degree datum has a unique form `u γⁿ` with `u` of degree zero. -/

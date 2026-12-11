@@ -161,14 +161,14 @@ theorem formalCompletion_exact (X : Scheme.{u}) [IsNoetherian X]
     have := hS.epi_g
     exact completion_epi X I S.g
   obtain ⟨hN, ρ, hz, hρ, hlocal⟩ := coherentFormalModules_local_exactness X I
-  apply ((hlocal X.affineOpens (fun U ↦ U.1) (iSup_affineOpens_eq_top X) T).2).mpr
+  apply ((hlocal X.affineOpens (fun U ↦ U.val) (iSup_affineOpens_eq_top X) T).2).mpr
   intro U
-  let V := @ShortComplex.map _ _ _ _ _ _ T (ρ U.1) (hz U.1)
+  let V := @ShortComplex.map _ _ _ _ _ _ T (ρ U.val) (hz U.val)
   have : V.HasHomology := hasHomology_of_abelian_witness
-    (@coherentFormalModule_abelian U.1.toScheme (hN U.1) (I.comap U.1.ι)).1 V
+    (@coherentFormalModule_abelian U.val.toScheme (hN U.val) (I.comap U.val.ι)).1 V
   have hk : IsLimit (KernelFork.ofι V.f V.zero) :=
-    (@formalCompletion_affine_kernel X _ I h U.1 (hN U.1) U.2
-      (ρ U.1) (hz U.1) (hρ U.1).2.1 S hS).some
+    (@formalCompletion_affine_kernel X _ I h U.val (hN U.val) U.property
+      (ρ U.val) (hz U.val) (hρ U.val).2.1 S hS).some
   have hm : Mono V.f := Fork.IsLimit.mono hk
   have he : Epi V.g := by
     have : HasKernels (CoherentFormalModule X I) :=
@@ -177,7 +177,7 @@ theorem formalCompletion_exact (X : Scheme.{u}) [IsNoetherian X]
     have : K.HasHomology :=
       hasHomology_of_abelian_witness (coherentFormalModule_abelian X I).1 K
     have hK : K.ShortExact := ⟨K.exact_of_f_is_kernel (kernelIsKernel T.g)⟩
-    exact ((hρ U.1).2.2 K hK).epi_g
+    exact ((hρ U.val).2.2 K hK).epi_g
   exact ShortComplex.ShortExact.mk' (V.exact_of_f_is_kernel hk) hm he
 
 end AlgebraicGeometry

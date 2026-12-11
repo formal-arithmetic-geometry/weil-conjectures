@@ -194,7 +194,7 @@ theorem kummer_base_change_compatibility
             ULift.up (Additive.ofMul (Units.map π.appTop.hom.toMonoidHom a))) ∧
         (IsAffine C →
           ∃ F : {x : C.Pic // x ^ n = 1} → {x : P.Pic // x ^ n = 1},
-            Function.Bijective F ∧ ∀ x, (F x).1 = Pic.map π x.1)
+            Function.Bijective F ∧ ∀ x, (F x).val = Pic.map π x.val)
       := by
   have hnC : IsUnit (n : Γ(C, ⊤)) := by
     simpa using hn.isUnit.map ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop).hom
@@ -247,9 +247,9 @@ theorem kummer_base_change_compatibility
   · exact hUnits
   · intro hAff
     let : IsAffine C := hAff
-    refine ⟨fun x => ⟨Pic.map π x.1, ?_⟩, ?_, fun _ => rfl⟩
-    · change (Pic.mapHom π x.1) ^ n = 1
-      rw [← map_pow, x.2, map_one]
+    refine ⟨fun x => ⟨Pic.map π x.val, ?_⟩, ?_, fun _ => rfl⟩
+    · change (Pic.mapHom π x.val) ^ n = 1
+      rw [← map_pow, x.property, map_one]
     · exact affine_picard_torsion_base_change k k' C f P π g hπ n hn
 
 end AlgebraicGeometry

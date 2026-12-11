@@ -73,7 +73,7 @@ instance : IsIso (toComplOpens j S hS hSU ∅) := by
     by_contra h
     have h' : (complOpens S hS ∅).ι x ∈ (Set.range j.base)ᶜ := h
     rw [hSU] at h'
-    have := x.2
+    have := x.property
     rw [mem_complOpens] at this
     rcases this with h₁ | h₁
     · exact h₁ h'
@@ -121,10 +121,10 @@ theorem fixingSubgroup_le_topologicalClosure_iSup
     (hconn : ∀ z ∈ S, ∀ P : (complOpens S hS {z}).toScheme.FiniteEtale, IsConnected P →
       IsConnected ((pullback (toComplOpens j S hS hSU {z})).obj P)) :
     fixingSubgroup s j G ≤
-      (⨆ z : S, fixingSubgroup s (toComplOpens j S hS hSU {z.1}) G).topologicalClosure := by
+      (⨆ z : S, fixingSubgroup s (toComplOpens j S hS hSU {z.val}) G).topologicalClosure := by
   classical
   intro g hg
-  set N := (⨆ z : S, fixingSubgroup s (toComplOpens j S hS hSU {z.1}) G).topologicalClosure
+  set N := (⨆ z : S, fixingSubgroup s (toComplOpens j S hS hSU {z.val}) G).topologicalClosure
   have hNc : IsClosed (N : Set G) := Subgroup.isClosed_topologicalClosure _
   have hNn : N.Normal := Subgroup.is_normal_topologicalClosure _
   refine mem_of_forall_smul_eq_self s G N hNc g fun U' u hu ↦ ?_
@@ -176,8 +176,9 @@ theorem fixingSubgroup_le_topologicalClosure_iSup
     have hsurj := fundamentalGroupMap_surjective (pullbackFiberIso jz s) Gz G (hconn z hz)
     refine exists_pullback_iso_of_ker_smul (pullbackFiberIso jz s) G Gz hsurj Z fun k hk x ↦ ?_
     rw [ker_fundamentalGroupMap] at hk
-    have hk' : k ∈ ⨆ z : S, fixingSubgroup s (toComplOpens j S hS hSU {z.1}) G :=
-      Subgroup.mem_iSup_of_mem (S := fun z : S ↦ fixingSubgroup s (toComplOpens j S hS hSU {z.1}) G)
+    have hk' : k ∈ ⨆ z : S, fixingSubgroup s (toComplOpens j S hS hSU {z.val}) G :=
+      Subgroup.mem_iSup_of_mem (S := fun z : S ↦ fixingSubgroup s (toComplOpens j S hS hSU {z.val})
+          G)
         ⟨z, hz⟩ hk
     exact hNZ k (Subgroup.le_topologicalClosure _ hk') x
   obtain ⟨P, ⟨eP⟩⟩ := exists_pullback_iso_of_forall_mem' j S hS hSU Z hZ

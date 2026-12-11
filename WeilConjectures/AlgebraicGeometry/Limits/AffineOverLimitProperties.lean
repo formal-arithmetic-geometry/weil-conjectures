@@ -233,21 +233,21 @@ theorem weaklyEtale_of_isLimit [IsCofiltered I] [∀ i, IsAffineHom (p i)] [∀ 
     exact IsAffineHom.of_comp _ (p j)
   rw [IsZariskiLocalAtTarget.iff_of_iSup_eq_top (P := @WeaklyEtale) _ (iSup_affineOpens_eq_top S)]
   intro U
-  have : IsAffine U.1.toScheme := U.2
+  have : IsAffine U.val.toScheme := U.property
   refine proAffineEtale.weaklyEtale ?_
   obtain rfl := hq i₀
-  let V := p i₀ ⁻¹ᵁ U.1
-  have hle (j : Over i₀) : D.map j.hom ⁻¹ᵁ V ≤ p j.left ⁻¹ᵁ U.1 := by
+  let V := p i₀ ⁻¹ᵁ U.val
+  have hle (j : Over i₀) : D.map j.hom ⁻¹ᵁ V ≤ p j.left ⁻¹ᵁ U.val := by
     rw [← Scheme.Hom.comp_preimage, hp]
   refine ⟨Over i₀, inferInstance, inferInstance, opensDiagram D i₀ V,
-    { app j := (p j.left).resLE U.1 _ (hle j)
+    { app j := (p j.left).resLE U.val _ (hle j)
       naturality j j' k := by
         simp only [opensDiagram_map, Functor.const_obj_map,
           Scheme.Hom.resLE_comp_resLE]
         exact resLE_congr (hp _) _ _ _ _ },
     (opensCone D c i₀ V).π, isLimitOpensCone D c hc i₀ V, fun j ↦ ⟨⟨?_, ?_, trivial⟩, ?_⟩⟩
   · dsimp; infer_instance
-  · exact (U.2.preimage (p i₀)).preimage (D.map j.hom)
+  · exact (U.property.preimage (p i₀)).preimage (D.map j.hom)
   · change (c.π.app j.left).resLE _ _ _ ≫ _ = _
     rw [Scheme.Hom.resLE_comp_resLE, ← Scheme.Hom.resLE_eq_morphismRestrict]
     exact resLE_congr (hq j.left) _ _ _ _
@@ -274,10 +274,10 @@ theorem connectedSpace_of_isLimit [IsCofiltered I] [∀ {i j : I} (f : i ⟶ j),
   let B := D.map fkj ⁻¹ᵁ V'
   have hA : c.π.app k ⁻¹ᵁ A = U := by rw [← Scheme.Hom.comp_preimage, c.w, hVU]
   have hB : c.π.app k ⁻¹ᵁ B = U' := by rw [← Scheme.Hom.comp_preimage, c.w, hVU']
-  have hAc : IsCompact (A : Set (D.obj k)) := QuasiCompact.isCompact_preimage _ V.2 hV
-  have hBc : IsCompact (B : Set (D.obj k)) := QuasiCompact.isCompact_preimage _ V'.2 hV'
+  have hAc : IsCompact (A : Set (D.obj k)) := QuasiCompact.isCompact_preimage _ V.is_open' hV
+  have hBc : IsCompact (B : Set (D.obj k)) := QuasiCompact.isCompact_preimage _ V'.is_open' hV'
   obtain ⟨l, flk, hl⟩ := exists_map_preimage_eq_map_preimage D c hc (U := A ⊓ B) (V := ⊥)
-    (QuasiSeparatedSpace.inter_isCompact _ _ A.2 hAc B.2 hBc) isCompact_empty (by
+    (QuasiSeparatedSpace.inter_isCompact _ _ A.is_open' hAc B.is_open' hBc) isCompact_empty (by
       rw [Scheme.Hom.preimage_inf, hA, hB, Scheme.Hom.preimage_bot]
       ext x
       simp [U, U'])
@@ -296,8 +296,8 @@ theorem connectedSpace_of_isLimit [IsCofiltered I] [∀ {i j : I} (f : i ⟶ j),
     simp only [W, W', hab, Functor.map_comp, Scheme.Hom.comp_preimage, ← Scheme.Hom.preimage_sup,
       hl', Scheme.Hom.preimage_top]
   have hW : IsClopen (W : Set (D.obj m)) := by
-    refine ⟨⟨?_⟩, W.2⟩
-    convert W'.2 using 1
+    refine ⟨⟨?_⟩, W.is_open'⟩
+    convert W'.is_open' using 1
     ext x
     have h1 := congrArg (x ∈ ·) hinf
     have h2 := congrArg (x ∈ ·) hsup

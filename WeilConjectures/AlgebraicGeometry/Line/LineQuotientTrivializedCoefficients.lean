@@ -79,7 +79,7 @@ private theorem powerCoefficient_mul {X : Scheme.{u}} {M : X.Modules}
 private noncomputable def chartCoefficient {Z S : Scheme.{u}} {h : Z ⟶ S}
     {A : S.GradedAlgebraData} {L : Z.Modules}
     (ψ : RelativeGradedLineMap h A L) {X : Scheme.{u}} (j : X ⟶ Z)
-    (V : S.affineOpens) (hj : (⊤ : X.Opens) ≤ j ⁻¹ᵁ (h ⁻¹ᵁ V.1))
+    (V : S.affineOpens) (hj : (⊤ : X.Opens) ≤ j ⁻¹ᵁ (h ⁻¹ᵁ V.val))
     (e : (tensorPullback j).obj L ≅ SheafOfModules.unit X.ringCatSheaf) (n : ℕ) :
     A.grading V n →+ Γ(X, ⊤) where
   toFun a := powerCoefficient e n (ψ.evaluate j V hj n a)
@@ -89,7 +89,7 @@ private noncomputable def chartCoefficient {Z S : Scheme.{u}} {h : Z ⟶ S}
 private theorem chartCoefficient_one {Z S : Scheme.{u}} {h : Z ⟶ S}
     {A : S.GradedAlgebraData} {L : Z.Modules}
     (ψ : RelativeGradedLineMap h A L) {X : Scheme.{u}} (j : X ⟶ Z)
-    (V : S.affineOpens) (hj : (⊤ : X.Opens) ≤ j ⁻¹ᵁ (h ⁻¹ᵁ V.1))
+    (V : S.affineOpens) (hj : (⊤ : X.Opens) ≤ j ⁻¹ᵁ (h ⁻¹ᵁ V.val))
     (e : (tensorPullback j).obj L ≅ SheafOfModules.unit X.ringCatSheaf) :
     chartCoefficient ψ j V hj e 0 ⟨1, SetLike.one_mem_graded (A.grading V)⟩ = 1 := by
   change powerCoefficient e 0 (ψ.evaluate j V hj 0 _) = 1
@@ -99,7 +99,7 @@ private theorem chartCoefficient_one {Z S : Scheme.{u}} {h : Z ⟶ S}
 private theorem chartCoefficient_mul {Z S : Scheme.{u}} {h : Z ⟶ S}
     {A : S.GradedAlgebraData} {L : Z.Modules}
     (ψ : RelativeGradedLineMap h A L) {X : Scheme.{u}} (j : X ⟶ Z)
-    (V : S.affineOpens) (hj : (⊤ : X.Opens) ≤ j ⁻¹ᵁ (h ⁻¹ᵁ V.1))
+    (V : S.affineOpens) (hj : (⊤ : X.Opens) ≤ j ⁻¹ᵁ (h ⁻¹ᵁ V.val))
     (e : (tensorPullback j).obj L ≅ SheafOfModules.unit X.ringCatSheaf)
     (m n : ℕ) (a : A.grading V m) (b : A.grading V n) :
     chartCoefficient ψ j V hj e (m + n)
@@ -112,7 +112,7 @@ private theorem chartCoefficient_mul {Z S : Scheme.{u}} {h : Z ⟶ S}
 private noncomputable def chartCoefficientRingHom {Z S : Scheme.{u}} {h : Z ⟶ S}
     {A : S.GradedAlgebraData} {L : Z.Modules}
     (ψ : RelativeGradedLineMap h A L) {X : Scheme.{u}} (j : X ⟶ Z)
-    (V : S.affineOpens) (hj : (⊤ : X.Opens) ≤ j ⁻¹ᵁ (h ⁻¹ᵁ V.1))
+    (V : S.affineOpens) (hj : (⊤ : X.Opens) ≤ j ⁻¹ᵁ (h ⁻¹ᵁ V.val))
     (e : (tensorPullback j).obj L ≅ SheafOfModules.unit X.ringCatSheaf) :
     A.obj V →+* Γ(X, ⊤) := by
   letI := A.gradedAlgebra V
@@ -124,7 +124,7 @@ private noncomputable def chartCoefficientRingHom {Z S : Scheme.{u}} {h : Z ⟶ 
 private theorem chartCoefficientRingHom_apply {Z S : Scheme.{u}} {h : Z ⟶ S}
     {A : S.GradedAlgebraData} {L : Z.Modules}
     (ψ : RelativeGradedLineMap h A L) {X : Scheme.{u}} (j : X ⟶ Z)
-    (V : S.affineOpens) (hj : (⊤ : X.Opens) ≤ j ⁻¹ᵁ (h ⁻¹ᵁ V.1))
+    (V : S.affineOpens) (hj : (⊤ : X.Opens) ≤ j ⁻¹ᵁ (h ⁻¹ᵁ V.val))
     (e : (tensorPullback j).obj L ≅ SheafOfModules.unit X.ringCatSheaf)
     (n : ℕ) (a : A.grading V n) :
     chartCoefficientRingHom ψ j V hj e a.val =
@@ -147,18 +147,18 @@ private theorem normalized_section {X Y : Scheme.{u}} (j : X ⟶ Y)
 private theorem chartCoefficient_smul {Z S : Scheme.{u}} {h : Z ⟶ S}
     {A : S.GradedAlgebraData} {L : Z.Modules}
     (ψ : RelativeGradedLineMap h A L) {X : Scheme.{u}} (j : X ⟶ Z)
-    (V : S.affineOpens) (hj : (⊤ : X.Opens) ≤ j ⁻¹ᵁ (h ⁻¹ᵁ V.1))
+    (V : S.affineOpens) (hj : (⊤ : X.Opens) ≤ j ⁻¹ᵁ (h ⁻¹ᵁ V.val))
     (e : (tensorPullback j).obj L ≅ SheafOfModules.unit X.ringCatSheaf)
-    (n : ℕ) (r : Γ(S, V.1)) (a : A.grading V n) :
+    (n : ℕ) (r : Γ(S, V.val)) (a : A.grading V n) :
     chartCoefficient ψ j V hj e n (r • a) =
-      j.appLE (h ⁻¹ᵁ V.1) ⊤ hj (h.app V.1 r) * chartCoefficient ψ j V hj e n a := by
+      j.appLE (h ⁻¹ᵁ V.val) ⊤ hj (h.app V.val r) * chartCoefficient ψ j V hj e n a := by
   change powerCoefficient e n (ψ.evaluate j V hj n (r • a)) = _
   unfold RelativeGradedLineMap.evaluate
   rw [ψ.smul, Hom.app_smul]
   change powerCoefficient e n
     ((boundaryPullbackPowIso j L n).hom.app ⊤
       (((tensorPullback j).obj (L.tensorPow n)).presheaf.map (homOfLE hj).op
-        (j.app (h ⁻¹ᵁ V.1) (h.app V.1 r) • _))) = _
+        (j.app (h ⁻¹ᵁ V.val) (h.app V.val r) • _))) = _
   erw [map_smul]
   rw [Hom.app_smul, LinearMap.map_smul]
   rfl
@@ -166,14 +166,14 @@ private theorem chartCoefficient_smul {Z S : Scheme.{u}} {h : Z ⟶ S}
 private theorem chartCoefficientRingHom_scalar {Z S : Scheme.{u}} {h : Z ⟶ S}
     {A : S.GradedAlgebraData} {L : Z.Modules}
     (ψ : RelativeGradedLineMap h A L) {X : Scheme.{u}} (j : X ⟶ Z)
-    (V : S.affineOpens) (hj : (⊤ : X.Opens) ≤ j ⁻¹ᵁ (h ⁻¹ᵁ V.1))
+    (V : S.affineOpens) (hj : (⊤ : X.Opens) ≤ j ⁻¹ᵁ (h ⁻¹ᵁ V.val))
     (e : (tensorPullback j).obj L ≅ SheafOfModules.unit X.ringCatSheaf)
-    (r : Γ(S, V.1)) :
-    chartCoefficientRingHom ψ j V hj e (algebraMap Γ(S, V.1) (A.obj V) r) =
-      j.appLE (h ⁻¹ᵁ V.1) ⊤ hj (h.app V.1 r) := by
+    (r : Γ(S, V.val)) :
+    chartCoefficientRingHom ψ j V hj e (algebraMap Γ(S, V.val) (A.obj V) r) =
+      j.appLE (h ⁻¹ᵁ V.val) ⊤ hj (h.app V.val r) := by
   let a : A.grading V 0 := ⟨1, SetLike.one_mem_graded (A.grading V)⟩
-  have ha : algebraMap Γ(S, V.1) (A.obj V) r = ((r • a : A.grading V 0) : A.obj V) := by
-    change algebraMap Γ(S, V.1) (A.obj V) r = r • (1 : A.obj V)
+  have ha : algebraMap Γ(S, V.val) (A.obj V) r = ((r • a : A.grading V 0) : A.obj V) := by
+    change algebraMap Γ(S, V.val) (A.obj V) r = r • (1 : A.obj V)
     rw [Algebra.smul_def, mul_one]
   rw [ha, chartCoefficientRingHom_apply]
   change chartCoefficient ψ j V hj e 0 (r • a) = _
@@ -220,15 +220,15 @@ private theorem chartCoefficientRingHom_generator {S T : Scheme.{u}} (h : T ⟶ 
     (ψ : RelativeGradedLineMap h (SymmetricAlgebraSheaf.gradedAlgebraData E) L)
     (hψ : ψ.ExtendsLineQuotient h E L q)
     {X : Scheme.{u}} (j : X ⟶ T) (V : S.affineOpens)
-    (hj : (⊤ : X.Opens) ≤ j ⁻¹ᵁ (h ⁻¹ᵁ V.1))
+    (hj : (⊤ : X.Opens) ≤ j ⁻¹ᵁ (h ⁻¹ᵁ V.val))
     (e : (tensorPullback j).obj L ≅ SheafOfModules.unit X.ringCatSheaf)
-    (m : Γ(E, V.1)) :
-    chartCoefficientRingHom ψ j V hj e (SymmetricAlgebra.ι Γ(S, V.1) Γ(E, V.1) m) =
+    (m : Γ(E, V.val)) :
+    chartCoefficientRingHom ψ j V hj e (SymmetricAlgebra.ι Γ(S, V.val) Γ(E, V.val) m) =
       (unitSectionsEquiv ⊤).symm (e.hom.app ⊤
         (((tensorPullback j).obj L).presheaf.map (homOfLE hj).op
-          (tensorPullbackSection j L (h ⁻¹ᵁ V.1)
-            (q.app (h ⁻¹ᵁ V.1) (tensorPullbackSection h E V.1 m))))) := by
-  rw [show SymmetricAlgebra.ι Γ(S, V.1) Γ(E, V.1) m =
+          (tensorPullbackSection j L (h ⁻¹ᵁ V.val)
+            (q.app (h ⁻¹ᵁ V.val) (tensorPullbackSection h E V.val m))))) := by
+  rw [show SymmetricAlgebra.ι Γ(S, V.val) Γ(E, V.val) m =
     (quotientSymmetricGenerator E V m).val from rfl,
     chartCoefficientRingHom_apply, powerCoefficient_one]
   unfold RelativeGradedLineMap.evaluate
@@ -236,20 +236,20 @@ private theorem chartCoefficientRingHom_generator {S T : Scheme.{u}} (h : T ⟶ 
     (unitSectionsEquiv ⊤).symm (e.hom.app ⊤ s))
   erw [← ConcreteCategory.comp_apply, ← Hom.comp_app, boundary_power_one,
     Hom.app_presheaf_map]
-  have hn := congrArg (fun f ↦ f.app (h ⁻¹ᵁ V.1)
+  have hn := congrArg (fun f ↦ f.app (h ⁻¹ᵁ V.val)
     (ψ.component V 1 (quotientSymmetricGenerator E V m)))
     ((tensorPullbackSectionAdjunction j).unit_naturality (ρ_ L).hom)
-  change ((tensorPullback j).map (ρ_ L).hom).app (j ⁻¹ᵁ (h ⁻¹ᵁ V.1))
+  change ((tensorPullback j).map (ρ_ L).hom).app (j ⁻¹ᵁ (h ⁻¹ᵁ V.val))
       (((tensorPullbackSectionAdjunction j).unit.app (L.tensorPow 1)).app
-        (h ⁻¹ᵁ V.1) (ψ.component V 1 (quotientSymmetricGenerator E V m))) =
-    ((tensorPullbackSectionAdjunction j).unit.app L).app (h ⁻¹ᵁ V.1)
-      ((ρ_ L).hom.app (h ⁻¹ᵁ V.1) (ψ.component V 1 (quotientSymmetricGenerator E V m))) at hn
-  apply congrArg (fun s : Γ((tensorPullback j).obj L, j ⁻¹ᵁ (h ⁻¹ᵁ V.1)) ↦
+        (h ⁻¹ᵁ V.val) (ψ.component V 1 (quotientSymmetricGenerator E V m))) =
+    ((tensorPullbackSectionAdjunction j).unit.app L).app (h ⁻¹ᵁ V.val)
+      ((ρ_ L).hom.app (h ⁻¹ᵁ V.val) (ψ.component V 1 (quotientSymmetricGenerator E V m))) at hn
+  apply congrArg (fun s : Γ((tensorPullback j).obj L, j ⁻¹ᵁ (h ⁻¹ᵁ V.val)) ↦
     ((tensorPullback j).obj L).presheaf.map (homOfLE hj).op s)
   exact hn.trans ((congrArg
-    (fun s : Γ(L, h ⁻¹ᵁ V.1) ↦
-      ((tensorPullbackSectionAdjunction j).unit.app L).app (h ⁻¹ᵁ V.1) s)
-    (hψ V m)).trans (normalized_section j L (h ⁻¹ᵁ V.1) _))
+    (fun s : Γ(L, h ⁻¹ᵁ V.val) ↦
+      ((tensorPullbackSectionAdjunction j).unit.app L).app (h ⁻¹ᵁ V.val) s)
+    (hψ V m)).trans (normalized_section j L (h ⁻¹ᵁ V.val) _))
 
 private noncomputable def openSectionCoefficient {T : Scheme.{u}} (L : T.Modules)
     (W : T.Opens)
@@ -332,45 +332,45 @@ private theorem openSectionCoefficient_surjective {T : Scheme.{u}} (L : T.Module
 private theorem coefficient_irrelevant_top {S T : Scheme.{u}} (h : T ⟶ S)
     (E : S.Modules) [E.IsQuasicoherent] (L : T.Modules) [L.IsInvertible]
     (q : (tensorPullback h).obj E ⟶ L) [Epi q]
-    (V : S.affineOpens) (W : T.affineOpens) (hWV : W.1 ≤ h ⁻¹ᵁ V.1)
-    (e : (tensorPullback W.1.ι).obj L ≅ SheafOfModules.unit W.1.toScheme.ringCatSheaf)
-    (α : (SymmetricAlgebraSheaf.gradedAlgebraData E).obj V →+* Γ(W.1.toScheme, ⊤))
-    (hα : ∀ m : Γ(E, V.1),
-      α (SymmetricAlgebra.ι Γ(S, V.1) Γ(E, V.1) m) =
-        openSectionCoefficient L W.1 e
-          (q.app W.1 (((tensorPullback h).obj E).presheaf.map (homOfLE hWV).op
-            (tensorPullbackSection h E V.1 m)))) :
+    (V : S.affineOpens) (W : T.affineOpens) (hWV : W.val ≤ h ⁻¹ᵁ V.val)
+    (e : (tensorPullback W.val.ι).obj L ≅ SheafOfModules.unit W.val.toScheme.ringCatSheaf)
+    (α : (SymmetricAlgebraSheaf.gradedAlgebraData E).obj V →+* Γ(W.val.toScheme, ⊤))
+    (hα : ∀ m : Γ(E, V.val),
+      α (SymmetricAlgebra.ι Γ(S, V.val) Γ(E, V.val) m) =
+        openSectionCoefficient L W.val e
+          (q.app W.val (((tensorPullback h).obj E).presheaf.map (homOfLE hWV).op
+            (tensorPullbackSection h E V.val m)))) :
     Ideal.map α (HomogeneousIdeal.irrelevant
       ((SymmetricAlgebraSheaf.gradedAlgebraData E).grading V)).toIdeal = ⊤ := by
   classical
   let I := Ideal.map α (HomogeneousIdeal.irrelevant
     ((SymmetricAlgebraSheaf.gradedAlgebraData E).grading V)).toIdeal
-  let : Algebra Γ(S, V.1) Γ(T, W.1) := (h.appLE V.1 W.1 hWV).hom.toAlgebra
-  let : ∀ G : S.Modules, Module Γ(S, V.1) Γ((tensorPullback h).obj G, W.1) :=
-    fun G ↦ Module.compHom _ (h.appLE V.1 W.1 hWV).hom
+  let : Algebra Γ(S, V.val) Γ(T, W.val) := (h.appLE V.val W.val hWV).hom.toAlgebra
+  let : ∀ G : S.Modules, Module Γ(S, V.val) Γ((tensorPullback h).obj G, W.val) :=
+    fun G ↦ Module.compHom _ (h.appLE V.val W.val hWV).hom
   obtain ⟨c, hc, _, hp, _⟩ := exists_tensorPullback_affine_sections h V W hWV
-  have ht (t : Γ(E, V.1) ⊗[Γ(S, V.1)] Γ(T, W.1)) :
-      openSectionCoefficient L W.1 e (q.app W.1 (c E inferInstance t)) ∈ I := by
+  have ht (t : Γ(E, V.val) ⊗[Γ(S, V.val)] Γ(T, W.val)) :
+      openSectionCoefficient L W.val e (q.app W.val (c E inferInstance t)) ∈ I := by
     induction t using TensorProduct.inductionOn with
     | tmul m r =>
       rw [hp, Hom.app_smul, openSectionCoefficient_smul]
       apply I.mul_mem_left
       have hu : (((Classical.choose (exists_tensorPullbackAdjunction h)).unit.app E).app
-          V.1 m) = tensorPullbackSection h E V.1 m := by
+          V.val m) = tensorPullbackSection h E V.val m := by
         unfold tensorPullbackSection
-        exact Classical.choose_spec (exists_tensorPullbackAdjunction h) E (op V.1) m
-      have he := congrArg (fun z : Γ((tensorPullback h).obj E, h ⁻¹ᵁ V.1) ↦
-        openSectionCoefficient L W.1 e
-          (q.app W.1 (((tensorPullback h).obj E).presheaf.map (homOfLE hWV).op z))) hu
-      have hm : α (SymmetricAlgebra.ι Γ(S, V.1) Γ(E, V.1) m) ∈ I :=
+        exact Classical.choose_spec (exists_tensorPullbackAdjunction h) E (op V.val) m
+      have he := congrArg (fun z : Γ((tensorPullback h).obj E, h ⁻¹ᵁ V.val) ↦
+        openSectionCoefficient L W.val e
+          (q.app W.val (((tensorPullback h).obj E).presheaf.map (homOfLE hWV).op z))) hu
+      have hm : α (SymmetricAlgebra.ι Γ(S, V.val) Γ(E, V.val) m) ∈ I :=
         Ideal.mem_map_of_mem α (HomogeneousIdeal.mem_irrelevant_of_mem _
           (by decide : 0 < (1 : ℕ)) (quotientSymmetricGenerator E V m).property)
       exact he.symm ▸ ((hα m) ▸ hm)
     | add t t' ht ht' =>
       rw [map_add, map_add, map_add]
       exact I.add_mem ht ht'
-  obtain ⟨l, hl⟩ := openSectionCoefficient_surjective L W.1 e 1
-  obtain ⟨s, hs⟩ := surjective_affine_of_epi q W.2 l
+  obtain ⟨l, hl⟩ := openSectionCoefficient_surjective L W.val e 1
+  obtain ⟨s, hs⟩ := surjective_affine_of_epi q W.property l
   obtain ⟨t, ht'⟩ := (hc E inferInstance).surjective s
   apply I.eq_top_of_isUnit_mem (ht t)
   rw [ht', hs, hl]
@@ -383,61 +383,61 @@ theorem line_quotient_trivialized_coefficients {S T : Scheme.{u}} (h : T ⟶ S)
     (q : (tensorPullback h).obj E ⟶ L) [Epi q]
     (ψ : RelativeGradedLineMap h (SymmetricAlgebraSheaf.gradedAlgebraData E) L)
     (hψ : ψ.ExtendsLineQuotient h E L q)
-    (V : S.affineOpens) (W : T.affineOpens) (hWV : W.1 ≤ h ⁻¹ᵁ V.1)
-    (e : (tensorPullback W.1.ι).obj L ≅ SheafOfModules.unit W.1.toScheme.ringCatSheaf) :
+    (V : S.affineOpens) (W : T.affineOpens) (hWV : W.val ≤ h ⁻¹ᵁ V.val)
+    (e : (tensorPullback W.val.ι).obj L ≅ SheafOfModules.unit W.val.toScheme.ringCatSheaf) :
     ∃ α : (SymmetricAlgebraSheaf.gradedAlgebraData E).obj V →+*
-        Γ(W.1.toScheme, ⊤),
-      (∀ r : Γ(S, V.1), α (algebraMap Γ(S, V.1)
+        Γ(W.val.toScheme, ⊤),
+      (∀ r : Γ(S, V.val), α (algebraMap Γ(S, V.val)
         ((SymmetricAlgebraSheaf.gradedAlgebraData E).obj V) r) =
-          W.1.ι.appLE W.1 ⊤ (by simp) (h.appLE V.1 W.1 hWV r)) ∧
-      (∀ m : E.val.obj (op V.1),
-        α (SymmetricAlgebra.ι Γ(S, V.1) (E.val.obj (op V.1)) m) =
+          W.val.ι.appLE W.val ⊤ (by simp) (h.appLE V.val W.val hWV r)) ∧
+      (∀ m : E.val.obj (op V.val),
+        α (SymmetricAlgebra.ι Γ(S, V.val) (E.val.obj (op V.val)) m) =
           (Scheme.Modules.unitSectionsEquiv ⊤).symm
             (e.hom.app ⊤
-              (((Scheme.Modules.tensorPullback W.1.ι).obj L).presheaf.map
-                (homOfLE (show (⊤ : W.1.toScheme.Opens) ≤ W.1.ι ⁻¹ᵁ W.1 by simp)).op
-                (Scheme.Modules.tensorPullbackSection W.1.ι L W.1
+              (((Scheme.Modules.tensorPullback W.val.ι).obj L).presheaf.map
+                (homOfLE (show (⊤ : W.val.toScheme.Opens) ≤ W.val.ι ⁻¹ᵁ W.val by simp)).op
+                (Scheme.Modules.tensorPullbackSection W.val.ι L W.val
                   (L.presheaf.map (homOfLE hWV).op
-                    (q.app (h ⁻¹ᵁ V.1)
-                      (Scheme.Modules.tensorPullbackSection h E V.1 m))))))) ∧
+                    (q.app (h ⁻¹ᵁ V.val)
+                      (Scheme.Modules.tensorPullbackSection h E V.val m))))))) ∧
       (∀ (n : ℕ) (a : (SymmetricAlgebraSheaf.gradedAlgebraData E).grading V n),
         α a = (Scheme.Modules.unitSectionsEquiv ⊤).symm
           ((AlgebraicSpace.trivializedPower e n).hom.app ⊤
-            (ψ.evaluate W.1.ι V
-              (by simpa only [W.1.ι_preimage_self] using W.1.ι.preimage_mono hWV) n a))) ∧
+            (ψ.evaluate W.val.ι V
+              (by simpa only [W.val.ι_preimage_self] using W.val.ι.preimage_mono hWV) n a))) ∧
       Ideal.map α (HomogeneousIdeal.irrelevant
         ((SymmetricAlgebraSheaf.gradedAlgebraData E).grading V)).toIdeal = ⊤  := by
   classical
-  let hj : (⊤ : W.1.toScheme.Opens) ≤ W.1.ι ⁻¹ᵁ (h ⁻¹ᵁ V.1) :=
-    by simpa only [W.1.ι_preimage_self] using W.1.ι.preimage_mono hWV
-  let α := chartCoefficientRingHom ψ W.1.ι V hj e
-  have hgen (m : Γ(E, V.1)) :
-      α (SymmetricAlgebra.ι Γ(S, V.1) Γ(E, V.1) m) =
-        openSectionCoefficient L W.1 e
-          (q.app W.1 (((tensorPullback h).obj E).presheaf.map (homOfLE hWV).op
-            (tensorPullbackSection h E V.1 m))) := by
+  let hj : (⊤ : W.val.toScheme.Opens) ≤ W.val.ι ⁻¹ᵁ (h ⁻¹ᵁ V.val) :=
+    by simpa only [W.val.ι_preimage_self] using W.val.ι.preimage_mono hWV
+  let α := chartCoefficientRingHom ψ W.val.ι V hj e
+  have hgen (m : Γ(E, V.val)) :
+      α (SymmetricAlgebra.ι Γ(S, V.val) Γ(E, V.val) m) =
+        openSectionCoefficient L W.val e
+          (q.app W.val (((tensorPullback h).obj E).presheaf.map (homOfLE hWV).op
+            (tensorPullbackSection h E V.val m))) := by
     rw [Hom.app_presheaf_map, openSectionCoefficient_restrict]
-    exact chartCoefficientRingHom_generator h E L q ψ hψ W.1.ι V hj e m
+    exact chartCoefficientRingHom_generator h E L q ψ hψ W.val.ι V hj e m
   refine ⟨α, ?_, ?_, ?_, coefficient_irrelevant_top h E L q V W hWV e α hgen⟩
   · intro r
     rw [chartCoefficientRingHom_scalar]
     have hn := ConcreteCategory.congr_hom
-      (W.1.ι.naturality (homOfLE hWV).op) (h.app V.1 r)
-    change W.1.toScheme.presheaf.map (homOfLE hj).op
-      (W.1.ι.app (h ⁻¹ᵁ V.1) (h.app V.1 r)) =
-      W.1.toScheme.presheaf.map
-        (homOfLE (show (⊤ : W.1.toScheme.Opens) ≤ W.1.ι ⁻¹ᵁ W.1 by simp)).op
-        (W.1.ι.app W.1 (T.presheaf.map (homOfLE hWV).op (h.app V.1 r)))
-    change W.1.ι.app W.1 (T.presheaf.map (homOfLE hWV).op (h.app V.1 r)) =
-      W.1.toScheme.presheaf.map (homOfLE (W.1.ι.preimage_mono hWV)).op
-        (W.1.ι.app (h ⁻¹ᵁ V.1) (h.app V.1 r)) at hn
+      (W.val.ι.naturality (homOfLE hWV).op) (h.app V.val r)
+    change W.val.toScheme.presheaf.map (homOfLE hj).op
+      (W.val.ι.app (h ⁻¹ᵁ V.val) (h.app V.val r)) =
+      W.val.toScheme.presheaf.map
+        (homOfLE (show (⊤ : W.val.toScheme.Opens) ≤ W.val.ι ⁻¹ᵁ W.val by simp)).op
+        (W.val.ι.app W.val (T.presheaf.map (homOfLE hWV).op (h.app V.val r)))
+    change W.val.ι.app W.val (T.presheaf.map (homOfLE hWV).op (h.app V.val r)) =
+      W.val.toScheme.presheaf.map (homOfLE (W.val.ι.preimage_mono hWV)).op
+        (W.val.ι.app (h ⁻¹ᵁ V.val) (h.app V.val r)) at hn
     rw [hn, Scheme.presheaf_map_map_apply]
     rfl
   · intro m
-    change α (SymmetricAlgebra.ι Γ(S, V.1) Γ(E, V.1) m) = _
+    change α (SymmetricAlgebra.ι Γ(S, V.val) Γ(E, V.val) m) = _
     erw [hgen m, Hom.app_presheaf_map q (homOfLE hWV)]
     rfl
   · intro n a
-    exact chartCoefficientRingHom_apply ψ W.1.ι V hj e n a
+    exact chartCoefficientRingHom_apply ψ W.val.ι V hj e n a
 
 end AlgebraicGeometry.Scheme.Modules

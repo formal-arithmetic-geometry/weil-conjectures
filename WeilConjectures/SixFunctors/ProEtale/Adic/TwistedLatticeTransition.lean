@@ -86,10 +86,10 @@ lemma inv_map (hγ : IsTransitionValues ε γ) (z : ↥(pullback f f)) :
 /-- An `E`-valued function whose values are those of a locally finite function is
 continuous. -/
 lemma _root_.PadicAlgCl.continuous_of_coe_eq {X : Type*} [TopologicalSpace X] {c : X → E}
-    (a : locallyFiniteFunctions l X) (h : ∀ x, (c x : PadicAlgCl l) = a.1 x) : Continuous c := by
-  have : c = fun x ↦ ⟨a.1 x, h x ▸ (c x).2⟩ := funext fun x ↦ Subtype.ext (h x)
+    (a : locallyFiniteFunctions l X) (h : ∀ x, (c x : PadicAlgCl l) = a.val x) : Continuous c := by
+  have : c = fun x ↦ ⟨a.val x, h x ▸ (c x).property⟩ := funext fun x ↦ Subtype.ext (h x)
   rw [this]
-  exact a.1.continuous.subtype_mk _
+  exact a.val.continuous.subtype_mk _
 
 omit [WeaklyEtale f] in
 /-- The entries of a cocycle with transition values are continuous. -/

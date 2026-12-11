@@ -211,7 +211,7 @@ functions: its pointwise inverse is continuous, with values in the same finite s
 lemma isUnit_of_forall_ne_zero {X : Type*} [TopologicalSpace X]
     (f : PadicAlgCl.finiteIntermediateFieldValued ℓ X) (hf : ∀ x, (f : C(X, PadicAlgCl ℓ)) x ≠ 0) :
     IsUnit f := by
-  obtain ⟨E, hE, hfE⟩ := f.2
+  obtain ⟨E, hE, hfE⟩ := f.property
   let g : C(X, PadicAlgCl ℓ) := ⟨fun x ↦ ((f : C(X, PadicAlgCl ℓ)) x)⁻¹,
     (f : C(X, PadicAlgCl ℓ)).continuous.inv₀ hf⟩
   have hg : g ∈ PadicAlgCl.finiteIntermediateFieldValued ℓ X :=

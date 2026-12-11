@@ -149,7 +149,7 @@ theorem exists_isTwistedSection_compactOpenLattice [IsLocallyNoetherian T] [Comp
     exact ⟨a, ⟨t, ha⟩, rfl⟩
   have hsheaf := isSheafFor_ofArrows_twistedSectionsPresheaf f c Ui πi hcov
   rw [Presieve.isSheafFor_arrows_iff] at hsheaf
-  refine (hsheaf (fun a ↦ ⟨σ a, hσ a⟩) ?_).exists.elim fun s _ ↦ ⟨s.1, s.2⟩
+  refine (hsheaf (fun a ↦ ⟨σ a, hσ a⟩) ?_).exists.elim fun s _ ↦ ⟨s.val, s.property⟩
   intro a b W ga gb h
   by_cases hab : a = b
   · subst hab

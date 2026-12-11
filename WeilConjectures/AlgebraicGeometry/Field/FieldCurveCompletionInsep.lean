@@ -159,7 +159,7 @@ private theorem separable_of_finite_separableExtension
     simp only [RingHom.comp_apply, RingEquiv.coe_toRingHom,
       RingEquiv.refl_apply, IntermediateField.botEquiv_symm,
       ← IsScalarTower.algebraMap_apply]
-    exact congrArg (fun z : k ↦ ((algebraMap k (⊤ : IntermediateField k L)) z).1)
+    exact congrArg (fun z : k ↦ ((algebraMap k (⊤ : IntermediateField k L)) z).val)
       (IntermediateField.botEquiv_def (F := k) (E := (⊤ : IntermediateField k L)) y)
   exact AlgEquiv.Algebra.isSeparable (IntermediateField.topEquiv :
     (⊤ : IntermediateField k L) ≃ₐ[k] L)

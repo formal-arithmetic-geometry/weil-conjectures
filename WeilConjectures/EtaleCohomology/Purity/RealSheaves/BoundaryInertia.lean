@@ -154,7 +154,7 @@ lemma eq_ideal (P : Ideal Γ(C, c.W)) (hP : P.IsPrime) (hϖ : c.ϖ ∈ P) : P = 
     hU.fromSpec.isOpenEmbedding.injective (hU.fromSpec_primeIdealOf x)
   have hxz : x = ⟨z, c.mem⟩ := by
     refine Subtype.ext (not_not.1 fun hne ↦ ?_)
-    have := (c.mem_basicOpen_iff x x.2).2 hne
+    have := (c.mem_basicOpen_iff x x.property).2 hne
     rw [IsAffineOpen.mem_basicOpen_iff hU x, hx] at this
     exact this hϖ
   calc P = (hU.primeIdealOf x).asIdeal := by rw [hx]
@@ -444,8 +444,8 @@ variable [SmoothOfRelativeDimension 1 p] (hj : j ≫ p = pU)
   [∀ P, MulAction GC ((fiber sC).obj P)] [IsFundamentalGroup (fiber sC) GC]
 
 /-- The chosen affine chart at a boundary point. -/
-noncomputable def boundaryChart (z : ↥((Set.range j.base)ᶜ)) : BoundaryChart p j z.1 :=
-  (nonempty_boundaryChart (p := p) j z.2).some
+noncomputable def boundaryChart (z : ↥((Set.range j.base)ᶜ)) : BoundaryChart p j z.val :=
+  (nonempty_boundaryChart (p := p) j z.property).some
 
 /-- The inertia group at a boundary point `z`, as a subgroup of the geometric part of `W(U₀)`:
 the elements whose image in `π₁(U₀)` lies in the inertia group of the chosen point over `z`. -/
@@ -456,11 +456,11 @@ noncomputable def boundaryInertia (z : ↥((Set.range j.base)ᶜ)) :
 
 omit [GeometricallyConnected p] in
 lemma exists_boundaryFrobeniusLift (z : ↥((Set.range j.base)ᶜ)) :
-    have : Finite (C.residueField z.1) := boundary_subset_finitePoints (p := p) j z.2
+    have : Finite (C.residueField z.val) := boundary_subset_finitePoints (p := p) j z.property
     ∃ σ ∈ affineIdealStabilizer (boundaryChart (p := p) j z).isAffineOpen
       (boundaryChart (p := p) j z).point,
-      IsFrobeniusElement sC GC z.1 (restrictionMap j τ GU GC (genericGaloisMap j sU GU σ)) :=
-  have : Finite (C.residueField z.1) := boundary_subset_finitePoints (p := p) j z.2
+      IsFrobeniusElement sC GC z.val (restrictionMap j τ GU GC (genericGaloisMap j sU GU σ)) :=
+  have : Finite (C.residueField z.val) := boundary_subset_finitePoints (p := p) j z.property
   (boundaryChart (p := p) j z).exists_mem_stabilizer_isFrobeniusElement_restrictionMap sU GU τ GC _
 
 /-- The residue Frobenius lift at a boundary point `z`, in `Gal(Ω / k(C))`: an element of the
@@ -478,8 +478,8 @@ lemma boundaryFrobeniusLift_mem_stabilizer (z : ↥((Set.range j.base)ᶜ)) :
 
 omit [GeometricallyConnected p] in
 lemma isFrobeniusElement_boundaryFrobeniusLift (z : ↥((Set.range j.base)ᶜ)) :
-    have : Finite (C.residueField z.1) := boundary_subset_finitePoints (p := p) j z.2
-    IsFrobeniusElement sC GC z.1
+    have : Finite (C.residueField z.val) := boundary_subset_finitePoints (p := p) j z.property
+    IsFrobeniusElement sC GC z.val
       (restrictionMap j τ GU GC
         (genericGaloisMap j sU GU (boundaryFrobeniusLift (p := p) j sU GU τ GC z))) :=
   (exists_boundaryFrobeniusLift (p := p) j sU GU τ GC z).choose_spec.2
@@ -488,8 +488,8 @@ include hj in
 omit [IsCurve pU] in
 lemma mem_weilGroup_boundaryFrobeniusLift (z : ↥((Set.range j.base)ᶜ)) :
     (genericGaloisMap j sU GU (boundaryFrobeniusLift (p := p) j sU GU τ GC z),
-      Multiplicative.ofAdd (p.degreeOver z.1 : ℤ)) ∈ weilGroup pU sU GU := by
-  have : Finite (C.residueField z.1) := boundary_subset_finitePoints (p := p) j z.2
+      Multiplicative.ofAdd (p.degreeOver z.val : ℤ)) ∈ weilGroup pU sU GU := by
+  have : Finite (C.residueField z.val) := boundary_subset_finitePoints (p := p) j z.property
   rw [mem_weilGroup_fundamentalGroupMap_iff j hj sU τ GU GC]
   exact (isFrobeniusElement_boundaryFrobeniusLift (p := p) j sU GU τ GC z).mem_weilGroup p
 
@@ -500,16 +500,16 @@ noncomputable def boundaryResidueFrobenius (z : ↥((Set.range j.base)ᶜ)) :
 
 omit [IsCurve pU] in
 lemma isConj_restrictionHom_boundaryResidueFrobenius (z : ↥((Set.range j.base)ᶜ)) :
-    IsConj (weilFrobenius p sC GC ⟨z.1, boundary_subset_finitePoints (p := p) j z.2⟩)
+    IsConj (weilFrobenius p sC GC ⟨z.val, boundary_subset_finitePoints (p := p) j z.property⟩)
       (restrictionHom j hj τ GU GC (boundaryResidueFrobenius j sU GU hj τ GC z)) := by
-  have : Finite (C.residueField z.1) := boundary_subset_finitePoints (p := p) j z.2
+  have : Finite (C.residueField z.val) := boundary_subset_finitePoints (p := p) j z.property
   have h₁ := isFrobeniusElement_frobeniusElement sC GC
-    ⟨z.1, boundary_subset_finitePoints (p := p) j z.2⟩
+    ⟨z.val, boundary_subset_finitePoints (p := p) j z.property⟩
   obtain ⟨c, n, hcW, hc⟩ := h₁.exists_mem_weilGroup_conj p sC GC
     (isFrobeniusElement_boundaryFrobeniusLift (p := p) j sU GU τ GC z)
   refine isConj_iff.2 ⟨⟨(c, n), hcW⟩, Subtype.ext (Prod.ext hc ?_)⟩
-  change n * Multiplicative.ofAdd (p.degreeOver z.1 : ℤ) * n⁻¹ =
-    Multiplicative.ofAdd (p.degreeOver z.1 : ℤ)
+  change n * Multiplicative.ofAdd (p.degreeOver z.val : ℤ) * n⁻¹ =
+    Multiplicative.ofAdd (p.degreeOver z.val : ℤ)
   rw [mul_comm n, mul_assoc, mul_inv_cancel, mul_one]
 
 omit [GeometricallyConnected p] [IsCurve pU] in
@@ -560,7 +560,7 @@ theorem ker_restrictionHom_eq_boundaryInertia :
   let φ : weilGroup pU sU GU →* GU := (MonoidHom.fst _ _).comp (weilGroup pU sU GU).subtype
   have hI (z : ↥((Set.range j.base)ᶜ)) :
       boundaryInertia (p := p) (pU := pU) j sU GU z ≤
-        weilLocalKernel (p := p) (pU := pU) j sU GU z.1 := fun w hw ↦
+        weilLocalKernel (p := p) (pU := pU) j sU GU z.val := fun w hw ↦
     ⟨inertiaGroup_le_localKernel (p := p) sU GU _ _ hw.1, hw.2⟩
   set M := (Subgroup.normalClosure (⋃ z : ↥((Set.range j.base)ᶜ),
       SetLike.coe (boundaryInertia (p := p) (pU := pU) j sU GU z))).topologicalClosure
@@ -609,20 +609,20 @@ theorem ker_restrictionHom_eq_boundaryInertia :
     have hS := eq_top_of_forall_mem_weilGroup pU GU S hSc hSW
     exact ⟨fun h hh g ↦ ((hS ▸ Subgroup.mem_top g : g ∈ S) h hh).1⟩
   -- the local kernel at `z` lies in `H`
-  have : Finite (C.residueField z.1) := boundary_subset_finitePoints (p := p) j z.2
+  have : Finite (C.residueField z.val) := boundary_subset_finitePoints (p := p) j z.property
   have hIH : (inertiaGroup sU GU (boundaryChart (p := p) j z)
       (boundaryChart (p := p) j z).point : Set GU) ⊆ H := by
     intro k hk
     have hkL := inertiaGroup_le_localKernel (p := p) sU GU _ _ hk
     have hkW : (k, (1 : Multiplicative ℤ)) ∈ weilGroup pU sU GU := by
       rw [mem_weilGroup_fundamentalGroupMap_iff j hj sU τ GU GC,
-        MonoidHom.mem_ker.1 (localKernel_le_ker_restrictionMap j τ GU GC z.1 hkL)]
+        MonoidHom.mem_ker.1 (localKernel_le_ker_restrictionMap j τ GU GC z.val hkL)]
       exact (weilGroup p sC GC).one_mem
     exact ⟨⟨_, hkW⟩, ⟨Subgroup.le_topologicalClosure _ (Subgroup.subset_normalClosure
       (Set.mem_iUnion.2 ⟨z, hk, rfl⟩)), rfl⟩, rfl⟩
-  have hle : localKernel (p := p) j sU GU z.1 ≤ H :=
+  have hle : localKernel (p := p) j sU GU z.val ≤ H :=
     (localKernel_le_topologicalClosure_normalClosure (p := p) sU GU
-      (boundaryChart (p := p) j z) z.2 _).trans
+      (boundaryChart (p := p) j z) z.property _).trans
       (Subgroup.topologicalClosure_minimal _ (Subgroup.normalClosure_le_normal hIH) hHc)
   rintro w ⟨hg, hdeg⟩
   obtain ⟨w', ⟨hw'M, hw'deg⟩, hw'⟩ := hle hg

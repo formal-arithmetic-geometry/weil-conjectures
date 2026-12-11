@@ -178,20 +178,20 @@ lemma mem_compl_support_zeroLocus_add {N : X.Modules} [SheafOfModules.IsInvertib
   have h₁ := basicOpen_coeff_eq s V he
   have h₂ := basicOpen_coeff_eq t V he
   have h₃ := basicOpen_coeff_eq (s + t) V he
-  have hs' : x ∈ X.basicOpen (he.coeff (s.app V.1 (unitSectionsEquiv _ 1))) := by
+  have hs' : x ∈ X.basicOpen (he.coeff (s.app V.val (unitSectionsEquiv _ 1))) := by
     rw [h₁]
     exact ⟨hxV, hs⟩
-  have ht' : x ∉ X.basicOpen (he.coeff (t.app V.1 (unitSectionsEquiv _ 1))) := by
+  have ht' : x ∉ X.basicOpen (he.coeff (t.app V.val (unitSectionsEquiv _ 1))) := by
     rw [h₂]
     exact fun h ↦ ht h.2
-  suffices x ∈ X.basicOpen (he.coeff ((s + t).app V.1 (unitSectionsEquiv _ 1))) by
+  suffices x ∈ X.basicOpen (he.coeff ((s + t).app V.val (unitSectionsEquiv _ 1))) by
     rw [h₃] at this
     exact this.2
   rw [Hom.add_app, AddCommGrpCat.hom_add_apply, he.coeff_add]
   rw [Scheme.mem_basicOpen _ _ _ hxV] at hs' ht' ⊢
   rw [map_add]
-  set a := X.presheaf.germ V.1 x hxV (he.coeff (s.app V.1 (unitSectionsEquiv _ 1)))
-  set b := X.presheaf.germ V.1 x hxV (he.coeff (t.app V.1 (unitSectionsEquiv _ 1)))
+  set a := X.presheaf.germ V.val x hxV (he.coeff (s.app V.val (unitSectionsEquiv _ 1)))
+  set b := X.presheaf.germ V.val x hxV (he.coeff (t.app V.val (unitSectionsEquiv _ 1)))
   have := IsLocalRing.isUnit_or_isUnit_of_isUnit_add (a := a + b) (b := -b) (by simpa using hs')
   exact this.resolve_right fun h ↦ ht' (by simpa using h)
 
@@ -745,7 +745,7 @@ theorem exists_polynomial_eulerChar_tensorObj_tensorPow_of_le
       exact IsHomeomorph.topologicalKrullDim_eq _ (Homeomorph.Set.univ X).isHomeomorph
     rw [this]
     exact hg.trans_lt (by exact_mod_cast Nat.lt_succ_self g)
-  have : IsEmpty (⊥ : X.Opens).toScheme := ⟨fun x ↦ x.2⟩
+  have : IsEmpty (⊥ : X.Opens).toScheme := ⟨fun x ↦ x.property⟩
   obtain ⟨P, hP, hP'⟩ := exists_polynomial_eulerChar_tensorObj_tensorPow K hℒ (g + 1) ⊥ hU ℱ
     (isZero_of_isEmpty _)
   refine ⟨P, Polynomial.natDegree_le_iff_coeff_eq_zero.mpr fun n hn ↦

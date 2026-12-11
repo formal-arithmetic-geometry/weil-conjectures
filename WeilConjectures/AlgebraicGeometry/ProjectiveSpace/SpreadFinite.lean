@@ -137,7 +137,7 @@ theorem exists_isFinite_spread {A : Type u} [CommRing A] [IsDomain A] [IsNoether
   let U : (Spec (.of A)).Opens := PrimeSpectrum.basicOpen r
   have hU : U ≠ ⊥ := by
     intro hU
-    have hr : r ≠ 0 := Finset.prod_ne_zero_iff.mpr fun x _ hx ↦ x.2 (by simp [hx])
+    have hr : r ≠ 0 := Finset.prod_ne_zero_iff.mpr fun x _ hx ↦ x.property (by simp [hx])
     exact hr ((PrimeSpectrum.basicOpen_eq_bot_iff r).mp hU).eq_zero
   have : IsOpenImmersion (q s) := IsOpenImmersion.of_isLocalization r
   have hrange : Set.range (pullback.fst f (q s)) = Set.range (f ⁻¹ᵁ U).ι := by

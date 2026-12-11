@@ -102,27 +102,27 @@ lemma exists_mem_forall_exists_app_eq_of_isColimit (hP : P.IsConservativeFamilyO
   let f₁ := IsCofiltered.minToLeft (Φ.obj.fiber.elementsMk X x) (Φ.obj.fiber.elementsMk Y₁ y₁)
   let f₂ := IsCofiltered.minToRight (Φ.obj.fiber.elementsMk X x) (Φ.obj.fiber.elementsMk Y₁ y₁)
   have e₁ : Φ.obj.toPresheafFiber X x c.pt.obj s =
-      Φ.obj.toPresheafFiber Z.1 Z.2 c.pt.obj (c.pt.obj.map f₁.1.op s) := by
-    rw [← ConcreteCategory.comp_apply, Φ.obj.toPresheafFiber_w, f₁.2]
+      Φ.obj.toPresheafFiber Z.obj Z.val c.pt.obj (c.pt.obj.map f₁.hom.op s) := by
+    rw [← ConcreteCategory.comp_apply, Φ.obj.toPresheafFiber_w, f₁.map_val]
   have e₂ : (Φ.obj.sheafFiber.map (c.ι.app j)) (Φ.obj.toPresheafFiber Y₁ y₁ (D.obj j).obj t) =
-      Φ.obj.toPresheafFiber Z.1 Z.2 c.pt.obj
-        (c.pt.obj.map f₂.1.op ((c.ι.app j).hom.app (op Y₁) t)) := by
-    rw [← ConcreteCategory.comp_apply, Φ.obj.toPresheafFiber_w, f₂.2]
+      Φ.obj.toPresheafFiber Z.obj Z.val c.pt.obj
+        (c.pt.obj.map f₂.hom.op ((c.ι.app j).hom.app (op Y₁) t)) := by
+    rw [← ConcreteCategory.comp_apply, Φ.obj.toPresheafFiber_w, f₂.map_val]
     exact ConcreteCategory.congr_hom
       (Φ.obj.toPresheafFiber_naturality (c.ι.app j).hom Y₁ y₁) t
   change (Φ.obj.sheafFiber.map (c.ι.app j)) _ = _ at hp
   rw [e₂, e₁, GrothendieckTopology.Point.toPresheafFiber_eq_iff'] at hp
   obtain ⟨W, g, w, hw, hg⟩ := hp
-  have hgR : R (g ≫ f₁.1) := by
-    refine ⟨j, (D.obj j).obj.map (g ≫ f₂.1).op t, ?_⟩
+  have hgR : R (g ≫ f₁.hom) := by
+    refine ⟨j, (D.obj j).obj.map (g ≫ f₂.hom).op t, ?_⟩
     rw [NatTrans.naturality_apply]
-    change c.pt.obj.map (g ≫ f₂.1).op ((c.ι.app j).hom.app _ t) = _
+    change c.pt.obj.map (g ≫ f₂.hom).op ((c.ι.app j).hom.app _ t) = _
     rw [op_comp, Functor.map_comp, ConcreteCategory.comp_apply, hg, ← ConcreteCategory.comp_apply,
       ← Functor.map_comp, ← op_comp]
   rw [hf] at hgR
   obtain ⟨V, a, b, ⟨i⟩, hab⟩ := hgR
   refine ⟨i, Φ.obj.fiber.map a w, ?_⟩
-  rw [← Functor.map_comp_apply, hab, Functor.map_comp_apply, hw, f₁.2]
+  rw [← Functor.map_comp_apply, hab, Functor.map_comp_apply, hw, f₁.map_val]
 
 /-- **Sections of a filtered colimit of arbitrary size are locally separated.** On a site with
 a conservative family of points, a section of `D j` which vanishes in the colimit `c.pt`
@@ -349,8 +349,8 @@ theorem H_map_of_directed_of_locally (X : Scheme.{u}) [CompactSpace X] [QuasiSep
   let rng (i : ι) : (V : X.Etale) → Set (F.obj.obj (op V)) :=
     fun V ↦ Set.range ((m i).hom.app (op V))
   let K := {T : (V : X.Etale) → Set (F.obj.obj (op V)) // ∃ i, rng i = T}
-  let idx (T : K) : ι := T.2.choose
-  have hidx (T : K) : rng (idx T) = T.1 := T.2.choose_spec
+  let idx (T : K) : ι := T.property.choose
+  have hidx (T : K) : rng (idx T) = T.val := T.property.choose_spec
   have hle {i i' : ι} (h : rng i ≤ rng i') : m i ≫ cokernel.π (m i') = 0 :=
     comp_cokernel_π_eq_zero _ _ fun V t ↦ h V ⟨t, rfl⟩
   have hrng {i i' : ι} (φ : A i ⟶ A i') (hφ : φ ≫ m i' = m i) : rng i ≤ rng i' := by

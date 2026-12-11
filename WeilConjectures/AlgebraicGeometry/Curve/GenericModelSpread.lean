@@ -148,7 +148,7 @@ theorem exists_isGenericCurveModel_of_isFractionRing {B L : Type u} [CommRing B]
     exact IsOpenImmersion.of_comp _ (q s')
   have hdom (s : I) : IsDomain (CommRingCat.AwayProd (⊥ : Ideal B) s.unop) :=
     IsLocalization.isDomain_localization (powers_le_nonZeroDivisors_of_noZeroDivisors
-      (Finset.prod_ne_zero_iff.mpr fun x _ hx ↦ x.2 (by simp [hx])))
+      (Finset.prod_ne_zero_iff.mpr fun x _ hx ↦ x.property (by simp [hx])))
   have hint (s : I) : IsIntegral (D₀.obj s) := by
     have := hdom s
     exact inferInstanceAs (IsIntegral (Spec (.of (CommRingCat.AwayProd (⊥ : Ideal B) s.unop))))

@@ -99,20 +99,20 @@ lemma exists_proj (A N : Submodule k V) :
     rfl
   have H : ∀ (x : f₁.domain) (y : f₂.domain), (x : V) = y → f₁ x = f₂ y := by
     intro x y hxy
-    have hy : (y : V) ∈ A ⊓ N := ⟨hxy ▸ x.2, y.2⟩
+    have hy : (y : V) ∈ A ⊓ N := ⟨hxy ▸ x.property, y.property⟩
     change x = inclusion inf_le_left (ρ y)
     rw [hρ' y hy]
     exact Subtype.ext hxy
   obtain ⟨g, hg⟩ := LinearMap.exists_extend (f₁.sup f₂ H).toFun
   have hg' : ∀ (z : V) (hz : z ∈ A ⊔ N), g z = (f₁.sup f₂ H) ⟨z, hz⟩ := fun z hz ↦
     congr($hg ⟨z, hz⟩)
-  refine ⟨A.subtype ∘ₗ g, fun v ↦ (g v).2, fun a ha ↦ ?_, fun n hn ↦ ?_⟩
+  refine ⟨A.subtype ∘ₗ g, fun v ↦ (g v).property, fun a ha ↦ ?_, fun n hn ↦ ?_⟩
   · rw [comp_apply, hg' a (mem_sup_left ha),
       LinearPMap.sup_apply H (⟨a, ha⟩ : f₁.domain) (0 : f₂.domain) _ (by simp)]
     simp [f₁]
   · rw [comp_apply, hg' n (mem_sup_right hn),
       LinearPMap.sup_apply H (0 : f₁.domain) (⟨n, hn⟩ : f₂.domain) _ (by simp)]
-    simpa [f₁, f₂] using (Submodule.mem_inf.1 (ρ ⟨n, hn⟩).2).2
+    simpa [f₁, f₂] using (Submodule.mem_inf.1 (ρ ⟨n, hn⟩).property).2
 
 /-- A chosen projection of `V` onto `A`. -/
 noncomputable def proj (A : Submodule k V) : Module.End k V := (exists_proj A ⊥).choose

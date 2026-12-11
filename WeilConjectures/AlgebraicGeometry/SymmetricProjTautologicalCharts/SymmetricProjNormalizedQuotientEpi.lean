@@ -135,23 +135,23 @@ theorem epi_of_symmetric_twist_sections
     (σ : E ⟶ (Scheme.Modules.pushforward
       (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom).obj L)
     (hσ :
-    ∀ (U : S.affineOpens) (m : E.val.obj (op U.1))
-      (hm : SymmetricAlgebra.ι Γ(S, U.1) (E.val.obj (op U.1)) m ∈
+    ∀ (U : S.affineOpens) (m : E.val.obj (op U.val))
+      (hm : SymmetricAlgebra.ι Γ(S, U.val) (E.val.obj (op U.val)) m ∈
         (SymmetricAlgebraSheaf.gradedAlgebraData E).grading U 1),
     (chart U).hom.app
         ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjι U ⁻¹ᵁ
-          ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.1))
+          ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.val))
         (Scheme.Modules.tensorPullbackSection
           ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjι U) L
-          ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.1)
-          (σ.app U.1 m)) =
+          ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.val)
+          (σ.app U.val m)) =
       Scheme.Modules.Hom.app (Proj.unitToTwist
         (𝒜 := (SymmetricAlgebraSheaf.gradedAlgebraData E).grading U) hm)
         ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjι U ⁻¹ᵁ
-          ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.1))
+          ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.val))
         (1 : Γ(Proj ((SymmetricAlgebraSheaf.gradedAlgebraData E).grading U),
           (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjι U ⁻¹ᵁ
-            ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.1)))) :
+            ((SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom ⁻¹ᵁ U.val)))) :
     Epi (((Scheme.Modules.tensorPullbackSectionAdjunction
       (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjHom).homEquiv E L).symm σ) := by
   classical
@@ -171,44 +171,44 @@ theorem epi_of_symmetric_twist_sections
   let : GradedAlgebra (A.grading U) := A.gradedAlgebra U
   let j := A.relProjι U
   let g := (chart U).inv ≫ (tensorPullback j).map f
-  have htop : j ⁻¹ᵁ (p ⁻¹ᵁ U.1) = ⊤ := by
+  have htop : j ⁻¹ᵁ (p ⁻¹ᵁ U.val) = ⊤ := by
     rw [A.relProjHom_preimage U]
     exact j.preimage_opensRange
-  have hgen (m : E.val.obj (op U.1))
-      (hm : SymmetricAlgebra.ι Γ(S, U.1) _ m ∈ A.grading U 1) :
+  have hgen (m : E.val.obj (op U.val))
+      (hm : SymmetricAlgebra.ι Γ(S, U.val) _ m ∈ A.grading U 1) :
       Proj.unitToTwist hm ≫ g = 0 := by
     apply unit_hom_ext
     change g.app ⊤ ((Proj.unitToTwist hm).app ⊤ (1 : Γ(Proj (A.grading U), ⊤))) = 0
     have hn := hσ U m hm
-    have hz : f.app (p ⁻¹ᵁ U.1) (σ.app U.1 m) = 0 := by
-      exact congrArg (fun k ↦ k.app U.1 m) hσf
-    have hnat := congrArg (fun k ↦ k.app (p ⁻¹ᵁ U.1) (σ.app U.1 m))
+    have hz : f.app (p ⁻¹ᵁ U.val) (σ.app U.val m) = 0 := by
+      exact congrArg (fun k ↦ k.app U.val m) hσf
+    have hnat := congrArg (fun k ↦ k.app (p ⁻¹ᵁ U.val) (σ.app U.val m))
       ((tensorPullbackSectionAdjunction j).unit.naturality f)
     simp only [Functor.id_map, Functor.comp_map, Hom.comp_app,
       ConcreteCategory.comp_apply, pushforward_map_app, tensor_unit_section] at hnat
-    change tensorPullbackSection j N (p ⁻¹ᵁ U.1)
-        (f.app (p ⁻¹ᵁ U.1) (σ.app U.1 m)) =
-      ((tensorPullback j).map f).app (j ⁻¹ᵁ (p ⁻¹ᵁ U.1))
-        (tensorPullbackSection j L (p ⁻¹ᵁ U.1) (σ.app U.1 m)) at hnat
+    change tensorPullbackSection j N (p ⁻¹ᵁ U.val)
+        (f.app (p ⁻¹ᵁ U.val) (σ.app U.val m)) =
+      ((tensorPullback j).map f).app (j ⁻¹ᵁ (p ⁻¹ᵁ U.val))
+        (tensorPullbackSection j L (p ⁻¹ᵁ U.val) (σ.app U.val m)) at hnat
     rw [hz, ← tensor_unit_section, map_zero] at hnat
-    have he : g.app (j ⁻¹ᵁ (p ⁻¹ᵁ U.1))
-        ((chart U).hom.app (j ⁻¹ᵁ (p ⁻¹ᵁ U.1))
-          (tensorPullbackSection j L (p ⁻¹ᵁ U.1) (σ.app U.1 m))) = 0 := by
-      change (((chart U).hom ≫ g).app (j ⁻¹ᵁ (p ⁻¹ᵁ U.1))) _ = 0
+    have he : g.app (j ⁻¹ᵁ (p ⁻¹ᵁ U.val))
+        ((chart U).hom.app (j ⁻¹ᵁ (p ⁻¹ᵁ U.val))
+          (tensorPullbackSection j L (p ⁻¹ᵁ U.val) (σ.app U.val m))) = 0 := by
+      change (((chart U).hom ≫ g).app (j ⁻¹ᵁ (p ⁻¹ᵁ U.val))) _ = 0
       simp only [g, Iso.hom_inv_id_assoc]
       exact hnat.symm
     rw [hn] at he
-    change g.app (j ⁻¹ᵁ (p ⁻¹ᵁ U.1))
-      ((Proj.unitToTwist hm).app (j ⁻¹ᵁ (p ⁻¹ᵁ U.1))
-        (1 : Γ(Proj (A.grading U), j ⁻¹ᵁ (p ⁻¹ᵁ U.1)))) = 0 at he
+    change g.app (j ⁻¹ᵁ (p ⁻¹ᵁ U.val))
+      ((Proj.unitToTwist hm).app (j ⁻¹ᵁ (p ⁻¹ᵁ U.val))
+        (1 : Γ(Proj (A.grading U), j ⁻¹ᵁ (p ⁻¹ᵁ U.val)))) = 0 at he
     rw [htop] at he
     exact he
-  have hm (m : E.val.obj (op U.1)) :
-      SymmetricAlgebra.ι Γ(S, U.1) _ m ∈ A.grading U 1 := by
-    change _ ∈ (SymmetricAlgebra.ι Γ(S, U.1) _).range ^ 1
+  have hm (m : E.val.obj (op U.val)) :
+      SymmetricAlgebra.ι Γ(S, U.val) _ m ∈ A.grading U 1 := by
+    change _ ∈ (SymmetricAlgebra.ι Γ(S, U.val) _).range ^ 1
     simpa only [pow_one] using LinearMap.mem_range_self _ m
   have hg : g = 0 := zero_of_twist_generators (A.grading U)
-    (SymmetricAlgebra.ι Γ(S, U.1) _) hm (symmetric_chart_cover (A.grading U) hm) g
+    (SymmetricAlgebra.ι Γ(S, U.val) _) hm (symmetric_chart_cover (A.grading U) hm) g
     (fun m ↦ hgen m (hm m))
   have h := congrArg ((chart U).hom ≫ ·) hg
   simpa only [g, Iso.hom_inv_id_assoc, comp_zero] using h

@@ -59,8 +59,8 @@ variable (𝔅 : Set Y.Opens) [h𝔅 : Fact (TopologicalSpace.Opens.IsBasis 𝔅
 @[simps I₀ X f]
 noncomputable def basisCover : Y.OpenCover where
   I₀ := 𝔅
-  X U := U.1
-  f U := U.1.ι
+  X U := U.val
+  f U := U.val.ι
   mem₀ := by
     rw [presieve₀_mem_precoverage_iff]
     refine ⟨fun y ↦ ?_, inferInstance⟩
@@ -75,12 +75,12 @@ noncomputable instance : (basisCover 𝔅).LocallyDirected :=
     have : (Set.range fun i : (basisCover 𝔅).I₀ ↦ ((basisCover 𝔅).f i).opensRange) = 𝔅 := by
       ext U
       simp only [basisCover_f, Scheme.Opens.opensRange_ι, Set.mem_range]
-      exact ⟨fun ⟨y, hy⟩ ↦ hy ▸ y.2, fun h ↦ ⟨⟨U, h⟩, rfl⟩⟩
+      exact ⟨fun ⟨y, hy⟩ ↦ hy ▸ y.property, fun h ↦ ⟨⟨U, h⟩, rfl⟩⟩
     rw [this]
     exact h𝔅.out
 
 lemma basisCover_trans {U V : 𝔅} (h : U ≤ V) :
-    (basisCover 𝔅).trans (homOfLE h) = Y.homOfLE (show U.1 ≤ V.1 from h) :=
+    (basisCover 𝔅).trans (homOfLE h) = Y.homOfLE (show U.val ≤ V.val from h) :=
   rfl
 
 end BasisCover
@@ -88,27 +88,27 @@ end BasisCover
 section Gluing
 
 variable {𝔅 : Set Y.Opens} [h𝔅 : Fact (TopologicalSpace.Opens.IsBasis 𝔅)]
-  (F : Sheaf Y.smallEtaleTopology (Type w)) (X : ∀ U : 𝔅, Over (openObj U.1))
-  (r : ∀ U : 𝔅, ((Over.forget (openObj U.1)).op ⋙ F.obj).RepresentableBy (X U))
+  (F : Sheaf Y.smallEtaleTopology (Type w)) (X : ∀ U : 𝔅, Over (openObj U.val))
+  (r : ∀ U : 𝔅, ((Over.forget (openObj U.val)).op ⋙ F.obj).RepresentableBy (X U))
 
 /-- The transition map `X_U ⟶ X_{U'}` for affine opens `U ≤ U'`: the morphism representing the
 universal section over `X_U`. -/
 noncomputable def τ {U U' : 𝔅} (h : U ≤ U') : (X U).left ⟶ (X U').left :=
-  ((r U').exists_overElt_eq ((X U).hom ≫ openHom (show U.1 ≤ U'.1 from h))
+  ((r U').exists_overElt_eq ((X U).hom ≫ openHom (show U.val ≤ U'.val from h))
     ((r U).overElt (𝟙 _))).choose
 
 variable {F X r}
 
 omit h𝔅 in
 lemma τ_hom {U U' : 𝔅} (h : U ≤ U') :
-    τ F X r h ≫ (X U').hom = (X U).hom ≫ openHom (show U.1 ≤ U'.1 from h) :=
-  ((r U').exists_overElt_eq ((X U).hom ≫ openHom (show U.1 ≤ U'.1 from h))
+    τ F X r h ≫ (X U').hom = (X U).hom ≫ openHom (show U.val ≤ U'.val from h) :=
+  ((r U').exists_overElt_eq ((X U).hom ≫ openHom (show U.val ≤ U'.val from h))
     ((r U).overElt (𝟙 _))).choose_spec.1
 
 omit h𝔅 in
 lemma overElt_τ {U U' : 𝔅} (h : U ≤ U') :
     (r U').overElt (τ F X r h) = (r U).overElt (𝟙 _) :=
-  ((r U').exists_overElt_eq ((X U).hom ≫ openHom (show U.1 ≤ U'.1 from h))
+  ((r U').exists_overElt_eq ((X U).hom ≫ openHom (show U.val ≤ U'.val from h))
     ((r U).overElt (𝟙 _))).choose_spec.2
 
 omit h𝔅 in
@@ -155,7 +155,7 @@ noncomputable def gluingNatTrans :
 
 lemma gluingNatTrans_equifibered : (gluingNatTrans F X r).Equifibered := by
   intro U U' h
-  let hUU' : U.1 ≤ U'.1 := leOfHom h
+  let hUU' : U.val ≤ U'.val := leOfHom h
   change IsPullback (τ F X r (leOfHom h)).left (X U).hom.left (X U').hom.left
     ((basisCover 𝔅).trans h)
   have e : h = homOfLE (leOfHom h) := rfl
@@ -163,14 +163,14 @@ lemma gluingNatTrans_equifibered : (gluingNatTrans F X r).Equifibered := by
   have hτ : (τ F X r (leOfHom h)).left ≫ (X U').hom.left = (X U).hom.left ≫ Y.homOfLE hUU' :=
     congr_arg (fun f ↦ f.left) (τ_hom (F := F) (X := X) (r := r) (leOfHom h))
   -- the pullback `Q = X_{U'} ×_{U'} U`, as an étale `Y`-scheme over `U`
-  let QC : Y.Etale := Etale.mk (pullback.snd (X U').hom.left (Y.homOfLE hUU') ≫ U.1.ι)
-  let QO : Over (openObj U.1) := Over.mk (homMk (pullback.snd _ _) rfl : QC ⟶ openObj U.1)
+  let QC : Y.Etale := Etale.mk (pullback.snd (X U').hom.left (Y.homOfLE hUU') ≫ U.val.ι)
+  let QO : Over (openObj U.val) := Over.mk (homMk (pullback.snd _ _) rfl : QC ⟶ openObj U.val)
   let fstC : QC ⟶ (X U').left := homMk (pullback.fst _ _) (by
-    change _ = pullback.snd _ _ ≫ U.1.ι
+    change _ = pullback.snd _ _ ≫ U.val.ι
     rw [← w_left (X U').hom, pullback.condition_assoc]
     exact congr_arg _ (Y.homOfLE_ι hUU'))
   let c : (X U).left ⟶ QC := homMk (pullback.lift _ _ hτ) (by
-    change _ ≫ pullback.snd _ _ ≫ U.1.ι = _
+    change _ ≫ pullback.snd _ _ ≫ U.val.ι = _
     rw [pullback.lift_snd_assoc]
     exact w_left (X U).hom)
   obtain ⟨d, hd₁, hd₂⟩ := (r U).exists_overElt_eq QO.hom ((r U').overElt fstC)
@@ -219,25 +219,25 @@ abbrev structMap (T : Y.Etale) : T.left ⟶ Y := T.hom
 
 /-- For an étale `Y`-scheme `T` and an affine open `U ⊆ Y`, the étale `Y`-scheme `T ×_Y U`. -/
 noncomputable abbrev TU (T : Y.Etale) (U : 𝔅) : Y.Etale :=
-  Etale.mk (pullback.fst (structMap T) U.1.ι ≫ T.hom)
+  Etale.mk (pullback.fst (structMap T) U.val.ι ≫ T.hom)
 
 /-- The open immersion `T ×_Y U ⟶ T`. -/
 noncomputable def TUfst (T : Y.Etale) (U : 𝔅) : TU T U ⟶ T :=
   homMk (pullback.fst _ _) rfl
 
 /-- The projection `T ×_Y U ⟶ U`. -/
-noncomputable def TUsnd (T : Y.Etale) (U : 𝔅) : TU T U ⟶ openObj U.1 :=
-  homMk (pullback.snd (structMap T) U.1.ι) pullback.condition.symm
+noncomputable def TUsnd (T : Y.Etale) (U : 𝔅) : TU T U ⟶ openObj U.val :=
+  homMk (pullback.snd (structMap T) U.val.ι) pullback.condition.symm
 
 omit h𝔅 in
 @[simp] lemma TUfst_left (T : Y.Etale) (U : 𝔅) :
-    (TUfst T U).left = pullback.fst (structMap T) U.1.ι := rfl
+    (TUfst T U).left = pullback.fst (structMap T) U.val.ι := rfl
 omit h𝔅 in
 @[simp] lemma TUsnd_left (T : Y.Etale) (U : 𝔅) :
-    (TUsnd T U).left = pullback.snd (structMap T) U.1.ι := rfl
+    (TUsnd T U).left = pullback.snd (structMap T) U.val.ι := rfl
 
 lemma exists_mem_basis_le {y : Y} {V : Y.Opens} (hy : y ∈ V) :
-    ∃ U : 𝔅, y ∈ U.1 ∧ U.1 ≤ V := by
+    ∃ U : 𝔅, y ∈ U.val ∧ U.val ≤ V := by
   obtain ⟨U, hU, hyU, hUV⟩ := TopologicalSpace.Opens.isBasis_iff_nbhd.mp h𝔅.out hy
   exact ⟨⟨U, hU⟩, hyU, hUV⟩
 
@@ -249,12 +249,12 @@ lemma mem_range_pullback_fst {T : Scheme.{u}} (f : T ⟶ Y) (U : Y.Opens) {t : T
 lemma iUnion_range_TUfst (T : Y.Etale) : ⋃ U : 𝔅, Set.range (TUfst T U).left = Set.univ := by
   refine Set.eq_univ_of_forall fun t ↦ ?_
   obtain ⟨U, hU, -⟩ := exists_mem_basis_le (𝔅 := 𝔅) (V := ⊤) (y := T.hom t) trivial
-  exact Set.mem_iUnion.2 ⟨U, mem_range_pullback_fst (structMap T) U.1 hU⟩
+  exact Set.mem_iUnion.2 ⟨U, mem_range_pullback_fst (structMap T) U.val hU⟩
 
 /-- The transition maps of the pullback of the directed affine cover. -/
 lemma pullback₁_trans (T : Y.Etale) {i j : 𝔅} (hij : i ⟶ j) :
     Cover.trans ((basisCover 𝔅).pullback₁ (structMap T)) hij =
-      pullback.map (structMap T) i.1.ι (structMap T) j.1.ι (𝟙 _) (Y.homOfLE (leOfHom hij))
+      pullback.map (structMap T) i.val.ι (structMap T) j.val.ι (𝟙 _) (Y.homOfLE (leOfHom hij))
         (𝟙 _) (by simp) (by simp) :=
   rfl
 
@@ -262,12 +262,13 @@ variable (F X r) in
 lemma exists_glue (T : Y.Etale) (s : F.obj.obj (op T)) :
     ∃ m : T.left ⟶ (gluingData F X r).glued, ∀ (U : 𝔅) (a : TU T U ⟶ (X U).left),
       a ≫ (X U).hom = TUsnd T U → (r U).overElt a = F.obj.map (TUfst T U).op s →
-        pullback.fst (structMap T) U.1.ι ≫ m = a.left ≫ colimit.ι (gluingData F X r).functor U := by
+        pullback.fst (structMap T) U.val.ι ≫ m = a.left ≫ colimit.ι (gluingData F X r).functor U :=
+            by
   have H (U : 𝔅) : ∃ a : TU T U ⟶ (X U).left, a ≫ (X U).hom = TUsnd T U ∧
       (r U).overElt a = F.obj.map (TUfst T U).op s :=
     (r U).exists_overElt_eq (TUsnd T U) (F.obj.map (TUfst T U).op s)
   choose a ha₁ ha₂ using H
-  let g (U : 𝔅) : pullback (structMap T) U.1.ι ⟶ (gluingData F X r).glued :=
+  let g (U : 𝔅) : pullback (structMap T) U.val.ι ⟶ (gluingData F X r).glued :=
     (a U).left ≫ colimit.ι (gluingData F X r).functor U
   have hg {i j : 𝔅} (hij : i ⟶ j) :
       Cover.trans ((basisCover 𝔅).pullback₁ (structMap T)) hij ≫ g j = g i := by
@@ -275,7 +276,7 @@ lemma exists_glue (T : Y.Etale) (s : F.obj.obj (op T)) :
       homMk (pullback.map _ _ _ _ (𝟙 _) (Y.homOfLE (leOfHom hij)) (𝟙 _) (by simp) (by simp))
         (by simp)
     have hfst : transC ≫ TUfst T j = TUfst T i := EtaleTorsor.etaleHom_ext (by simp [transC])
-    have hsnd : transC ≫ TUsnd T j = TUsnd T i ≫ openHom (show i.1 ≤ j.1 from leOfHom hij) :=
+    have hsnd : transC ≫ TUsnd T j = TUsnd T i ≫ openHom (show i.val ≤ j.val from leOfHom hij) :=
       EtaleTorsor.etaleHom_ext (by simp [transC])
     have e : transC ≫ a j = a i ≫ τ F X r (leOfHom hij) := by
       refine (r j).overElt_injective ?_ ?_
@@ -304,12 +305,13 @@ noncomputable def glueLeft (T : Y.Etale) (s : F.obj.obj (op T)) :
 lemma fst_glueLeft (T : Y.Etale) (s : F.obj.obj (op T)) (U : 𝔅)
     (a : TU T U ⟶ (X U).left) (ha₁ : a ≫ (X U).hom = TUsnd T U)
     (ha₂ : (r U).overElt a = F.obj.map (TUfst T U).op s) :
-    pullback.fst (structMap T) U.1.ι ≫ glueLeft F X r T s =
+    pullback.fst (structMap T) U.val.ι ≫ glueLeft F X r T s =
       a.left ≫ colimit.ι (gluingData F X r).functor U :=
   (exists_glue F X r T s).choose_spec U a ha₁ ha₂
 
 lemma hom_ext_pullback₁ {T : Y.Etale} {Z : Scheme.{u}} {f₁ f₂ : T.left ⟶ Z}
-    (h : ∀ U : 𝔅, pullback.fst (structMap T) U.1.ι ≫ f₁ = pullback.fst (structMap T) U.1.ι ≫ f₂) :
+    (h : ∀ U : 𝔅, pullback.fst (structMap T) U.val.ι ≫ f₁ = pullback.fst (structMap T) U.val.ι ≫ f₂)
+        :
     f₁ = f₂ :=
   Cover.hom_ext ((basisCover 𝔅).pullback₁ (structMap T)) _ _ h
 
@@ -320,7 +322,7 @@ lemma glueLeft_toBase (T : Y.Etale) (s : F.obj.obj (op T)) :
   rw [reassoc_of% fst_glueLeft T s U a ha₁ ha₂, Cover.RelativeGluingData.ι_toBase]
   have := congr_arg (fun f ↦ f.left) ha₁
   simp only [comp_left_eq, TUsnd_left] at this
-  change a.left ≫ (X U).hom.left ≫ U.1.ι = _
+  change a.left ≫ (X U).hom.left ≫ U.val.ι = _
   rw [reassoc_of% this, ← pullback.condition]
 
 variable (F X r) in
@@ -349,8 +351,8 @@ lemma glue_naturality {T T' : Y.Etale} (h : T' ⟶ T) (s : F.obj.obj (op T)) :
       rw [pullback.lift_fst_assoc, Category.assoc, w_left])
   have h₁ : hU ≫ TUsnd T U = TUsnd T' U := EtaleTorsor.etaleHom_ext (by simp [hU])
   have h₂ : hU ≫ TUfst T U = TUfst T' U ≫ h := EtaleTorsor.etaleHom_ext (by simp [hU])
-  have h₂' : hU.left ≫ pullback.fst (structMap T) U.1.ι =
-      pullback.fst (structMap T') U.1.ι ≫ h.left := by
+  have h₂' : hU.left ≫ pullback.fst (structMap T) U.val.ι =
+      pullback.fst (structMap T') U.val.ι ≫ h.left := by
     simpa using congr_arg (fun f ↦ f.left) h₂
   rw [glue_left, comp_left_eq, glue_left, fst_glueLeft T' _ U (hU ≫ a)
     (by rw [Category.assoc, ha₁, h₁])
@@ -376,16 +378,16 @@ lemma glue_injective (T : Y.Etale) : Function.Injective (glue F X r T) := by
 lemma exists_lift (T : Y.Etale) (U : 𝔅) (φ : T.left ⟶ (gluingData F X r).glued)
     (hφ : φ ≫ (gluingData F X r).toBase = T.hom) :
     ∃ b : TU T U ⟶ (X U).left, b ≫ (X U).hom = TUsnd T U ∧
-      b.left ≫ colimit.ι (gluingData F X r).functor U = pullback.fst (structMap T) U.1.ι ≫ φ := by
+      b.left ≫ colimit.ι (gluingData F X r).functor U = pullback.fst (structMap T) U.val.ι ≫ φ := by
   have hpb := (gluingData F X r).isPullback_natTrans_ι_toBase U
-  have hw : pullback.snd (structMap T) U.1.ι ≫ (basisCover 𝔅).f U =
-      (pullback.fst (structMap T) U.1.ι ≫ φ) ≫ (gluingData F X r).toBase := by
+  have hw : pullback.snd (structMap T) U.val.ι ≫ (basisCover 𝔅).f U =
+      (pullback.fst (structMap T) U.val.ι ≫ φ) ≫ (gluingData F X r).toBase := by
     rw [Category.assoc, hφ]
     exact pullback.condition.symm
   refine ⟨homMk (hpb.lift _ _ hw) ?_, EtaleTorsor.etaleHom_ext (hpb.lift_fst _ _ _),
     hpb.lift_snd _ _ _⟩
   rw [← w_left (X U).hom]
-  change hpb.lift _ _ hw ≫ (gluingData F X r).natTrans.app U ≫ U.1.ι = _
+  change hpb.lift _ _ hw ≫ (gluingData F X r).natTrans.app U ≫ U.val.ι = _
   rw [hpb.lift_fst_assoc]
   exact pullback.condition.symm
 
@@ -401,20 +403,20 @@ lemma glue_surjective (T : Y.Etale) : Function.Surjective (glue F X r T) := by
       -- the composite `ψ : Z ⟶ T` lands in `i ∩ j`
       let ψ : Z ⟶ T := gi ≫ TUfst T i
       have hψ (k : 𝔅) (g : Z ⟶ TU T k) (hg : g ≫ TUfst T k = ψ) (z : Z.left) :
-          Z.hom z ∈ k.1 := by
-        have e : g.left ≫ pullback.snd (structMap T) k.1.ι ≫ k.1.ι = Z.hom := by
+          Z.hom z ∈ k.val := by
+        have e : g.left ≫ pullback.snd (structMap T) k.val.ι ≫ k.val.ι = Z.hom := by
           rw [← pullback.condition, ← w_left ψ, ← hg]
           rfl
         rw [← e, Scheme.Hom.comp_apply, Scheme.Hom.comp_apply, Scheme.Opens.ι_apply]
         exact Subtype.prop _
       -- separatedness for the cover of `Z` by its parts over affine opens in `i ∩ j`
       let I := {U : 𝔅 // U ≤ i ∧ U ≤ j}
-      refine ext_of_isSheaf F (fun U : I ↦ TUfst Z U.1) ?_ fun U ↦ ?_
+      refine ext_of_isSheaf F (fun U : I ↦ TUfst Z U.val) ?_ fun U ↦ ?_
       · refine Set.eq_univ_of_forall fun z ↦ ?_
-        obtain ⟨U, hU, hUij⟩ := exists_mem_basis_le (𝔅 := 𝔅) (V := i.1 ⊓ j.1)
+        obtain ⟨U, hU, hUij⟩ := exists_mem_basis_le (𝔅 := 𝔅) (V := i.val ⊓ j.val)
           ⟨hψ i gi rfl z, hψ j gj hij.symm z⟩
         exact Set.mem_iUnion.2 ⟨⟨U, fun x hx ↦ (hUij hx).1, fun x hx ↦ (hUij hx).2⟩,
-          mem_range_pullback_fst (structMap Z) U.1 hU⟩
+          mem_range_pullback_fst (structMap Z) U.val hU⟩
       · -- both sides are the section represented by the lift `c : Z ×_Y U ⟶ X_U`
         obtain ⟨U, hUi, hUj⟩ := U
         obtain ⟨c, hc₁, hc₂⟩ := exists_lift Z U (ψ.left ≫ t.left) (by
@@ -429,22 +431,22 @@ lemma glue_surjective (T : Y.Etale) : Function.Surjective (glue F X r T) := by
             have e₃ := congr_arg (fun f ↦ f.left) hc₁
             have e₄ := congr_arg (fun f ↦ f.left) hg
             simp only [comp_left_eq, openHom_left, TUsnd_left, TUfst_left] at e₁ e₂ e₃ e₄
-            change (TUfst Z U ≫ g ≫ b V).left ≫ (X V).hom.left ≫ V.1.ι =
-              (c ≫ τ F X r hUV).left ≫ (X V).hom.left ≫ V.1.ι
+            change (TUfst Z U ≫ g ≫ b V).left ≫ (X V).hom.left ≫ V.val.ι =
+              (c ≫ τ F X r hUV).left ≫ (X V).hom.left ≫ V.val.ι
             simp only [comp_left_eq, Category.assoc, TUfst_left]
-            have e₅ : g.left ≫ pullback.fst (structMap T) V.1.ι ≫ T.hom = Z.hom := by
+            have e₅ : g.left ≫ pullback.fst (structMap T) V.val.ι ≫ T.hom = Z.hom := by
               rw [reassoc_of% e₄]
               exact w_left ψ
-            calc pullback.fst (structMap Z) U.1.ι ≫ g.left ≫ (b V).left ≫ (X V).hom.left ≫
-                  V.1.ι = pullback.fst (structMap Z) U.1.ι ≫ g.left ≫
-                    pullback.snd (structMap T) V.1.ι ≫ V.1.ι := by rw [reassoc_of% e₂]
-              _ = pullback.fst (structMap Z) U.1.ι ≫ g.left ≫
-                    pullback.fst (structMap T) V.1.ι ≫ T.hom := by
+            calc pullback.fst (structMap Z) U.val.ι ≫ g.left ≫ (b V).left ≫ (X V).hom.left ≫
+                  V.val.ι = pullback.fst (structMap Z) U.val.ι ≫ g.left ≫
+                    pullback.snd (structMap T) V.val.ι ≫ V.val.ι := by rw [reassoc_of% e₂]
+              _ = pullback.fst (structMap Z) U.val.ι ≫ g.left ≫
+                    pullback.fst (structMap T) V.val.ι ≫ T.hom := by
                 rw [← pullback.condition]
-              _ = pullback.snd (structMap Z) U.1.ι ≫ U.1.ι := by
+              _ = pullback.snd (structMap Z) U.val.ι ≫ U.val.ι := by
                 rw [e₅]
                 exact pullback.condition
-              _ = c.left ≫ (τ F X r hUV).left ≫ (X V).hom.left ≫ V.1.ι := by
+              _ = c.left ≫ (τ F X r hUV).left ≫ (X V).hom.left ≫ V.val.ι := by
                 rw [reassoc_of% e₁, Scheme.homOfLE_ι, reassoc_of% e₃]
           · have e₅ := congr_arg (fun f ↦ f.left) hg
             simp only [comp_left_eq, TUfst_left] at e₅
@@ -471,8 +473,8 @@ the restriction of `F` to étale `Y`-schemes over `U` is represented by a finite
 `U`-scheme. Then `F` is represented by a finite étale `Y`-scheme. -/
 theorem exists_representableBy_of_isBasis (F : Sheaf Y.smallEtaleTopology (Type w))
     (𝔅 : Set Y.Opens) (h𝔅 : TopologicalSpace.Opens.IsBasis 𝔅)
-    (H : ∀ U : 𝔅, ∃ X : Over (openObj U.1), IsFinite X.hom.left ∧
-      Nonempty (((Over.forget (openObj U.1)).op ⋙ F.obj).RepresentableBy X)) :
+    (H : ∀ U : 𝔅, ∃ X : Over (openObj U.val), IsFinite X.hom.left ∧
+      Nonempty (((Over.forget (openObj U.val)).op ⋙ F.obj).RepresentableBy X)) :
     ∃ X : Y.Etale, IsFinite X.hom ∧ Nonempty (F.obj.RepresentableBy X) := by
   have : Fact (TopologicalSpace.Opens.IsBasis 𝔅) := ⟨h𝔅⟩
   choose X hX r using H

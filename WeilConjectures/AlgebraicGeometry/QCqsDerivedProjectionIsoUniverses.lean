@@ -56,24 +56,24 @@ theorem nonempty_qcqs_derivedProjection_iso_universes
         (𝟙 ((derivedPullback f).obj K) ⊗ₘ p.counit.app E))
   let ψ := (sY ((schemeDerivedDirectImage f).obj E) K).hom ≫ φ ≫
     (schemeDerivedDirectImage f).map (sX ((derivedPullback f).obj K) E).hom
-  have hcover : ∀ y : Y, ∃ U : Y.affineOpens, y ∈ U.1 := by
+  have hcover : ∀ y : Y, ∃ U : Y.affineOpens, y ∈ U.val := by
     intro y
     obtain ⟨U, hU, hy, _⟩ :=
       exists_isAffineOpen_mem_and_subset (X := Y) (U := ⊤) (x := y) (by trivial)
     exact ⟨⟨U, hU⟩, hy⟩
   have hψ : IsIso ψ := by
     apply (projectionFormula_isIso_iff_openCover f E K Y.affineOpens
-      (fun U ↦ U.1) hcover ψ).mpr
+      (fun U ↦ U.val) hcover ψ).mpr
     intro U
-    let Z := (f ⁻¹ᵁ U.1).toScheme
-    let g := f ∣_ U.1
+    let Z := (f ⁻¹ᵁ U.val).toScheme
+    let g := f ∣_ U.val
     have : CompactSpace Z := QuasiCompact.compactSpace_of_compactSpace g
     have : QuasiSeparatedSpace Z := quasiSeparatedSpace_of_quasiSeparated g
     obtain ⟨q, s, N, L, ⟨a⟩⟩ :=
       exists_derivedProjectionMate_openRestriction_comparison f p t ⟨K, hK⟩ ⟨E, hE⟩
-        U.1 Z g rfl HEq.rfl
-    have hlocal := qcqsDerivedProjectionMate_isIso.{u, u} Z U.1.toScheme g q s N L
-    have hφ : IsIso ((schemeOpenRestriction Y U.1).mapDerivedCategory.map φ) :=
+        U.val Z g rfl HEq.rfl
+    have hlocal := qcqsDerivedProjectionMate_isIso.{u, u} Z U.val.toScheme g q s N L
+    have hφ : IsIso ((schemeOpenRestriction Y U.val).mapDerivedCategory.map φ) :=
       (Arrow.isIso_iff_isIso_of_isIso a.hom).mpr hlocal
     dsimp only [ψ]
     rw [Functor.map_comp, Functor.map_comp]

@@ -30,7 +30,7 @@ namespace AlgebraicGeometry.ProperOpenCalculus
 theorem properOpen_tower_refinement {A : Scheme.{u} → Prop}
     (F : ProperOpenCalculus.{u, v, w} A)
     (X Y Z : {X : Scheme.{u} // A X})
-    {f : X.1 ⟶ Y.1} {g : Y.1 ⟶ Z.1} [QuasiCompact f] [QuasiCompact g]
+    {f : X.val ⟶ Y.val} {g : Y.val ⟶ Z.val} [QuasiCompact f] [QuasiCompact g]
     (T R : Compactification.Triangle f g)
     (hT : TriangleObjects (A := A) T) (hR : TriangleObjects (A := A) R)
     (r : TowerRefinement R T) :
@@ -53,11 +53,11 @@ theorem properOpen_tower_refinement {A : Scheme.{u} → Prop}
   let U' : {X : Scheme.{u} // A X} := ⟨R.cf.Z, hR.1⟩
   let V' : {X : Scheme.{u} // A X} := ⟨R.cfg.Z, hR.2.2⟩
   let B' : {X : Scheme.{u} // A X} := ⟨R.cg.Z, hR.2.1⟩
-  let ga := F.gamma X U' X U R.cf.i (𝟙 X.1) r.rf.hom T.cf.i
+  let ga := F.gamma X U' X U R.cf.i (𝟙 X.val) r.rf.hom T.cf.i
     (r.rf.i_hom.trans (Category.id_comp _).symm)
-  let gd := F.gamma Y B' Y B R.cg.i (𝟙 Y.1) r.rg.hom T.cg.i
+  let gd := F.gamma Y B' Y B R.cg.i (𝟙 Y.val) r.rg.hom T.cg.i
     (r.rg.i_hom.trans (Category.id_comp _).symm)
-  let ge := F.gamma X V' X V R.cfg.i (𝟙 X.1) r.rfg.hom T.cfg.i
+  let ge := F.gamma X V' X V R.cfg.i (𝟙 X.val) r.rfg.hom T.cfg.i
     (r.rfg.i_hom.trans (Category.id_comp _).symm)
   let gf := F.gamma U' V' U V R.q r.rf.hom r.rfg.hom T.q r.q_comm
   let gb := F.gamma U V Y B T.q T.cf.g T.p T.cg.i T.isPullback.w.symm
@@ -71,19 +71,19 @@ theorem properOpen_tower_refinement {A : Scheme.{u} → Prop}
     (by rw [r.p_comm, ← Category.assoc, R.isPullback.w.symm,
       Category.assoc, r.rg.i_hom])
   have hh (M : F.obj X) :
-      aT.hom.app ((F.P X X (𝟙 X.1)).obj M) ≫ ge.hom.app M ≫
+      aT.hom.app ((F.P X X (𝟙 X.val)).obj M) ≫ ge.hom.app M ≫
         (F.P V' V r.rfg.hom).map (ar.inv.app M) =
       (F.J U V T.q).map (ga.hom.app M) ≫ gf.hom.app ((F.J X U' R.cf.i).obj M) := by
     have hh₀ := F.horizontal X U' V' X U V R.cf.i R.q T.cf.i T.q
-      (𝟙 X.1) r.rf.hom r.rfg.hom
+      (𝟙 X.val) r.rf.hom r.rfg.hom
       (r.rf.i_hom.trans (Category.id_comp _).symm) r.q_comm
       (by rw [Category.assoc, r.q_comm, ← Category.assoc, r.rf.i_hom,
         Category.id_comp]) M
-    have transport (i : X.1 ⟶ V.1) (j : X.1 ⟶ V'.1)
+    have transport (i : X.val ⟶ V.val) (j : X.val ⟶ V'.val)
         [IsOpenImmersion i] [QuasiCompact i] [IsOpenImmersion j] [QuasiCompact j]
         (hi : T.cf.i ≫ T.q = i) (hj : R.cf.i ≫ R.q = j) :
-        (F.jComp X U V T.cf.i T.q i hi).hom.app ((F.P X X (𝟙 X.1)).obj M) ≫
-          (F.gamma X V' X V j (𝟙 X.1) r.rfg.hom i
+        (F.jComp X U V T.cf.i T.q i hi).hom.app ((F.P X X (𝟙 X.val)).obj M) ≫
+          (F.gamma X V' X V j (𝟙 X.val) r.rfg.hom i
             (by rw [← hi, ← hj, Category.assoc, r.q_comm,
               ← Category.assoc, r.rf.i_hom, Category.id_comp])).hom.app M ≫
           (F.P V' V r.rfg.hom).map
@@ -103,7 +103,7 @@ theorem properOpen_tower_refinement {A : Scheme.{u} → Prop}
       r.rfg.hom T.p r.q_comm T.isPullback.w.symm
       (by rw [← Category.assoc, r.q_comm, Category.assoc,
         T.isPullback.w.symm, Category.assoc]) N
-    have transport (p : U'.1 ⟶ Y.1) [IsProper p] (hp : r.rf.hom ≫ T.cf.g = p) :
+    have transport (p : U'.val ⟶ Y.val) [IsProper p] (hp : r.rf.hom ≫ T.cf.g = p) :
         (F.J Y B T.cg.i).map ((F.pComp U' U Y r.rf.hom T.cf.g p hp).hom.app N) ≫
           (F.gamma U' V' Y B R.q p (r.rfg.hom ≫ T.p) T.cg.i
             (by rw [← hp, ← Category.assoc, r.q_comm, Category.assoc,
@@ -119,16 +119,16 @@ theorem properOpen_tower_refinement {A : Scheme.{u} → Prop}
           gg.hom.app N ≫ kd.inv.app ((F.J U' V' R.q).obj N) =
         gd.hom.app ((F.P U' Y R.cf.g).obj N) ≫
           (F.P B' B r.rg.hom).map (gc.hom.app N) := by
-    have hv₀ := F.vertical U' V' Y B' Y B R.q R.cg.i T.cg.i R.cf.g (𝟙 Y.1)
+    have hv₀ := F.vertical U' V' Y B' Y B R.q R.cg.i T.cg.i R.cf.g (𝟙 Y.val)
       R.p r.rg.hom R.isPullback.w.symm
       (r.rg.i_hom.trans (Category.id_comp _).symm)
       (by rw [← Category.assoc, R.isPullback.w.symm, Category.assoc,
         r.rg.i_hom, Category.comp_id]) N
-    have transport (p : U'.1 ⟶ Y.1) (q : V'.1 ⟶ B.1)
-        [IsProper p] [IsProper q] (hp : R.cf.g ≫ 𝟙 Y.1 = p)
+    have transport (p : U'.val ⟶ Y.val) (q : V'.val ⟶ B.val)
+        [IsProper p] [IsProper q] (hp : R.cf.g ≫ 𝟙 Y.val = p)
         (hq : R.p ≫ r.rg.hom = q) :
         (F.J Y B T.cg.i).map
-            ((F.pComp U' Y Y R.cf.g (𝟙 Y.1) p hp).hom.app N) ≫
+            ((F.pComp U' Y Y R.cf.g (𝟙 Y.val) p hp).hom.app N) ≫
           (F.gamma U' V' Y B R.q p q T.cg.i
             (by rw [← hp, ← hq, ← Category.assoc, R.isPullback.w.symm,
               Category.assoc, r.rg.i_hom, Category.comp_id])).hom.app N ≫

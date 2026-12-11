@@ -148,9 +148,9 @@ private theorem reducedNormalization_finite
   have (Z : irreducibleComponents T) :
       IsFinite ((T.reducedNormalizationComponent Z).fromNormalization ≫
         (Scheme.IdealSheafData.vanishingIdeal
-          ⟨Z.1, isClosed_of_mem_irreducibleComponents _ Z.2⟩).subschemeι) := by
+          ⟨Z.val, isClosed_of_mem_irreducibleComponents _ Z.property⟩).subschemeι) := by
     let a := (Scheme.IdealSheafData.vanishingIdeal
-      ⟨Z.1, isClosed_of_mem_irreducibleComponents _ Z.2⟩).subschemeι
+      ⟨Z.val, isClosed_of_mem_irreducibleComponents _ Z.property⟩).subschemeι
     have : LocallyOfFiniteType (a ≫ q) := inferInstance
     have := (T.reducedNormalizationComponent Z).isFinite_fromNormalization_of_locallyOfFiniteType
       (a ≫ q)
@@ -164,27 +164,27 @@ private theorem reducedNormalization_dense_preimage (T : Scheme.{u}) [IsNoetheri
   let C (Z : irreducibleComponents T) := T.reducedNormalizationComponent Z
   let a (Z : irreducibleComponents T) : C Z ⟶ T :=
     (Scheme.IdealSheafData.vanishingIdeal
-      ⟨Z.1, isClosed_of_mem_irreducibleComponents _ Z.2⟩).subschemeι
-  have ha (Z : irreducibleComponents T) : Set.range (a Z) = Z.1 := by
+      ⟨Z.val, isClosed_of_mem_irreducibleComponents _ Z.property⟩).subschemeι
+  have ha (Z : irreducibleComponents T) : Set.range (a Z) = Z.val := by
     change Set.range (Scheme.IdealSheafData.vanishingIdeal
-      ⟨Z.1, isClosed_of_mem_irreducibleComponents _ Z.2⟩).subschemeι = _
+      ⟨Z.val, isClosed_of_mem_irreducibleComponents _ Z.property⟩).subschemeι = _
     rw [Scheme.IdealSheafData.range_subschemeι]
     rfl
   have hfinite : (irreducibleComponents T).Finite :=
     finite_irreducibleComponents_of_isNoetherian (X := T)
   have hnonempty (Z : irreducibleComponents T) :
       (((C Z).fromNormalization ≫ a Z) ⁻¹ᵁ U : Set (C Z).normalization).Nonempty := by
-    let W : T.Opens := ⟨(⋃₀ (irreducibleComponents T \ {Z.1}))ᶜ, by
+    let W : T.Opens := ⟨(⋃₀ (irreducibleComponents T \ {Z.val}))ᶜ, by
       rw [Set.sUnion_eq_biUnion, isOpen_compl_iff]
       exact hfinite.sdiff.isClosed_biUnion
         (fun V hV => isClosed_of_mem_irreducibleComponents V hV.1)⟩
-    have hW : closure (W : Set T) = Z.1 :=
-      closure_sUnion_irreducibleComponents_sdiff_singleton hfinite Z.1 Z.2
+    have hW : closure (W : Set T) = Z.val :=
+      closure_sUnion_irreducibleComponents_sdiff_singleton hfinite Z.val Z.property
     have hWne : (W : Set T).Nonempty := by
       by_contra! he
-      exact Z.2.1.nonempty.ne_empty (by rw [← hW, he, closure_empty])
+      exact Z.property.1.nonempty.ne_empty (by rw [← hW, he, closure_empty])
     obtain ⟨x, hxW, hxU⟩ := hU.inter_open_nonempty W W.isOpen hWne
-    have hxZ : x ∈ Z.1 := by rw [← hW]; exact subset_closure hxW
+    have hxZ : x ∈ Z.val := by rw [← hW]; exact subset_closure hxW
     obtain ⟨c, hc⟩ := (ha Z).symm ▸ hxZ
     obtain ⟨z, hz⟩ := (C Z).fromNormalization.surjective c
     refine ⟨z, ?_⟩
@@ -220,10 +220,10 @@ private theorem finite_component_normalization_presentation (T : Scheme.{u})
   let C (i : Fin n) := T.reducedNormalizationComponent (e i)
   let a (i : Fin n) : C i ⟶ T :=
     (Scheme.IdealSheafData.vanishingIdeal
-      ⟨(e i).1, isClosed_of_mem_irreducibleComponents _ (e i).2⟩).subschemeι
-  have ha (i : Fin n) : Set.range (a i) = (e i).1 := by
+      ⟨(e i).val, isClosed_of_mem_irreducibleComponents _ (e i).property⟩).subschemeι
+  have ha (i : Fin n) : Set.range (a i) = (e i).val := by
     change Set.range (Scheme.IdealSheafData.vanishingIdeal
-      ⟨(e i).1, isClosed_of_mem_irreducibleComponents _ (e i).2⟩).subschemeι = _
+      ⟨(e i).val, isClosed_of_mem_irreducibleComponents _ (e i).property⟩).subschemeι = _
     rw [Scheme.IdealSheafData.range_subschemeι]
     rfl
   refine ⟨n, C, fun i => inferInstance, a, fun i => inferInstance, ?_, ?_, ?_⟩
@@ -238,7 +238,7 @@ private theorem finite_component_normalization_presentation (T : Scheme.{u})
       exact ⟨i, (ha i).trans (congrArg Subtype.val hi)⟩
     · rintro ⟨i, rfl⟩
       rw [ha]
-      exact (e i).2
+      exact (e i).property
   · let r : (∐ fun i : Fin n => (C i).normalization) ≅ T.reducedNormalization :=
       Sigma.whiskerEquiv
         (f := fun i : Fin n => (C i).normalization)

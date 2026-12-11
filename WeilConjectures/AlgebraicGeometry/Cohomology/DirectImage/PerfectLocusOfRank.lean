@@ -126,7 +126,7 @@ theorem range_subset_perfectLocusOfRank_of_isPullback (hℱ : ℱ.IsFlatOver f) 
   let V := g ⁻¹ᵁ U
   have hgV : Set.range (V.ι ≫ g).base ⊆ Set.range U.ι.base := by
     rintro _ ⟨w, rfl⟩
-    exact ⟨⟨_, w.2⟩, rfl⟩
+    exact ⟨⟨_, w.property⟩, rfl⟩
   let gV := IsOpenImmersion.lift U.ι (V.ι ≫ g) hgV
   have hgV' : gV ≫ U.ι = V.ι ≫ g := IsOpenImmersion.lift_fac _ _ _
   have e q := (nonempty_restrict_higherDirectImage_iso_homology f ℱ hbc g g' f' sq V gV hgV' q).some
@@ -187,7 +187,7 @@ theorem exists_opens_range_subset_iff_isFiniteLocallyFreeInDegree (hℱ : ℱ.Is
           (fun q ↦ (higherDirectImage f' q).obj ((Modules.pullback g').obj ℱ)) i r) :=
   ⟨⟨_, isOpen_perfectLocusOfRank f ℱ hℱ i r⟩, rfl, fun g g' f' _ sq ↦
     (range_subset_perfectLocusOfRank_iff f ℱ hℱ i r g g' f' sq).trans
-      ⟨fun h ↦ ⟨h.1, h.2⟩, fun h ↦ ⟨h.1, h.2⟩⟩⟩
+      ⟨fun h ↦ ⟨h.1, h.2⟩, fun h ↦ ⟨h.isZero, h.isFiniteLocallyFreeOfRank⟩⟩⟩
 
 end Coherence
 

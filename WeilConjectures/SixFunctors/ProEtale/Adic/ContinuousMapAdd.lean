@@ -123,7 +123,7 @@ lemma w_constToContinuousMapAddPresheaf :
       (fun p ↦ inferInstanceAs (IsOpenImmersion (Opens.ι _)))
       (fun p ↦ ⟨p, ⟨p, rfl⟩, rfl⟩) fun p ↦ ⟨ULift.up (s.down p), ?_⟩
     refine congrArg ULift.up (ContinuousMap.ext fun q ↦ ?_)
-    exact q.2.symm
+    exact q.property.symm
 
 /-- **Continuous maps to a discrete abelian group form the constant sheaf.** -/
 noncomputable def constantSheafIsoContinuousMapAddSheaf :
@@ -207,7 +207,7 @@ noncomputable def continuousMapAddSheafCone :
     refine (Category.id_comp _).trans ?_
     erw [continuousMapAddSheafTower_map_succ]
     ext U f
-    exact congrArg ULift.up (ContinuousMap.ext fun x ↦ ((f.down x).2 n).symm)
+    exact congrArg ULift.up (ContinuousMap.ext fun x ↦ ((f.down x).property n).symm)
 
 /-- **`C(-, lim Qₙ)` is the limit of the sheaves `C(-, Qₙ)`** for a tower of topological abelian
 groups, `lim Qₙ` carrying the subspace topology of the product. -/

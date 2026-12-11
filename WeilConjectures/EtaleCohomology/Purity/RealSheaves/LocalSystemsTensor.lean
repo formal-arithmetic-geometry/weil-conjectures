@@ -306,7 +306,7 @@ def Scheme.galoisRepFunctorTensorIso
     (Scheme.galoisRepFunctor (s := s) (G := G) (Λ := Λ)).obj (F₁ ⊗ F₂) ≅
       (Scheme.galoisRepFunctor (s := s) (G := G) (Λ := Λ)).obj F₁ ⊗
         (Scheme.galoisRepFunctor (s := s) (G := G) (Λ := Λ)).obj F₂ :=
-  Rep.mkIso (F₁.2.galoisRepTensorEquiv s G F₂.2 (F₁ ⊗ F₂).2)
+  Rep.mkIso (F₁.property.galoisRepTensorEquiv s G F₂.property (F₁ ⊗ F₂).property)
 
 lemma Scheme.galoisRepFunctorTensorIso_hom_hom_apply
     (F₁ F₂ : ObjectProperty.FullSubcategory

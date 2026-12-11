@@ -39,8 +39,8 @@ theorem gradedLineFraction_overlap
     (hPs : ∀ (W : T.Opens) (l : Γ(L, W)) (n : ℕ),
       P l (n + 1) = tmulSection l (P l n))
     (c : GradedLineFractionCoefficients h A L)
-    (hc : ∀ (U : S.affineOpens) (W : T.affineOpens) (hWU : W.1 ≤ h ⁻¹ᵁ U.1)
-      (l : Γ(L, W.1)), IsFreeGenerator l → ∀ (n : ℕ) (a : A.grading U n),
+    (hc : ∀ (U : S.affineOpens) (W : T.affineOpens) (hWU : W.val ≤ h ⁻¹ᵁ U.val)
+      (l : Γ(L, W.val)), IsFreeGenerator l → ∀ (n : ℕ) (a : A.grading U n),
       c U W hWU l n a • P l n =
         (L.tensorPow n).val.map (homOfLE hWU).op (ψ.component U n a))
     (ρ : ∀ i : GradedLineFractionChart h A L,
@@ -54,24 +54,24 @@ theorem gradedLineFraction_overlap
   let p := pullback.fst (i.source c) (j.source c)
   let q := pullback.snd (i.source c) (j.source c)
   have hbase (k : GradedLineFractionChart h A L) (z : k.domain c) :
-      (k.source c ≫ h) z ∈ k.U.1 := by
+      (k.source c ≫ h) z ∈ k.U.val := by
     apply k.hWU
-    change k.source c z ∈ k.W.1
+    change k.source c z ∈ k.W.val
     dsimp only [GradedLineFractionChart.source, Scheme.Hom.comp_apply]
     exact Subtype.mem _
   apply Scheme.hom_ext_of_forall
   intro x
-  have hxi : (p ≫ i.source c ≫ h) x ∈ i.U.1 := hbase i (p x)
-  have hxj : (p ≫ i.source c ≫ h) x ∈ j.U.1 := by
+  have hxi : (p ≫ i.source c ≫ h) x ∈ i.U.val := hbase i (p x)
+  have hxj : (p ≫ i.source c ≫ h) x ∈ j.U.val := by
     rw [← Category.assoc, pullback.condition, Category.assoc]
     exact hbase j (q x)
   obtain ⟨V₀, hV₀, hxV, hVij⟩ := exists_isAffineOpen_mem_and_subset
-    (show (p ≫ i.source c ≫ h) x ∈ i.U.1 ⊓ j.U.1 from ⟨hxi, hxj⟩)
+    (show (p ≫ i.source c ≫ h) x ∈ i.U.val ⊓ j.U.val from ⟨hxi, hxj⟩)
   let V : S.affineOpens := ⟨V₀, hV₀⟩
   have hVi : V ≤ i.U := hVij.trans inf_le_left
   have hVj : V ≤ j.U := hVij.trans inf_le_right
-  have hxVj : (j.source c ≫ h) (q x) ∈ V.1 := by
-    change (q ≫ j.source c ≫ h) x ∈ V.1
+  have hxVj : (j.source c ≫ h) (q x) ∈ V.val := by
+    change (q ≫ j.source c ≫ h) x ∈ V.val
     rw [← Category.assoc, ← pullback.condition, Category.assoc]
     exact hxV
   obtain ⟨Wi, hWi, hWVi, Oi, hxiO, fi, hfi, hti⟩ :=

@@ -42,7 +42,7 @@ variable (X : Scheme.{u}) (l : ℕ) [Fact l.Prime]
 /-- The inclusion `𝒪_E ⟶ 𝒪_F` for subextensions `E ⊆ F` of `ℚ̄_ℓ`. -/
 noncomputable def integersInclusion : integers l E →+* integers l F :=
   ((IntermediateField.inclusion h).toRingHom.comp (integers l E).subtype).codRestrict _
-    fun x ↦ x.2
+    fun x ↦ x.property
 
 lemma continuous_integersInclusion :
     letI := normedFieldOfAlgebra l E
@@ -112,10 +112,10 @@ noncomputable abbrev upperStarRightDerivedSections :
 variable (T) in
 /-- The map `ℓ⁻ⁿ : 𝒪_{E,T} ⟶ E_T ⟶ ℚ̄_ℓ,T` of abelian sheaves. -/
 noncomputable def adicConstantSheafLeg (E : FiniteIntermediateField l) (n : ℕ) :
-    (sheafCompose _ (forget₂ RingCat.{u + 1} Ab.{u + 1})).obj (padicIntegersSheaf T l E.1) ⟶
+    (sheafCompose _ (forget₂ RingCat.{u + 1} Ab.{u + 1})).obj (padicIntegersSheaf T l E.val) ⟶
       (sheafCompose (ProEt.topology T) (forget₂ (WeilCoefficients.{u} l) Ab.{u + 1})).obj
         (adicConstantSheaf l T) :=
-  (padicSubfieldSheafCocone T l E.1).ι.app n ≫
+  (padicSubfieldSheafCocone T l E.val).ι.app n ≫
     ((padicAlgClSheafCocone T l).extend (padicAlgClSheafIsoAdicConstantSheaf T l).hom).ι.app E
 
 /-- `Γ(W, p^* Rⁱg_* ℚ̄_ℓ,T) = colim_E Γ(W, p^* Rⁱg_* E_T)`. -/
@@ -143,14 +143,14 @@ theorem exists_sections_adicConstantSheafLeg_eq
         (adicConstantSheaf l T))) :
     ∃ (E : FiniteIntermediateField l) (n : ℕ)
       (y : (upperStarRightDerivedSections g p i W).obj
-        ((sheafCompose _ (forget₂ RingCat.{u + 1} Ab.{u + 1})).obj (padicIntegersSheaf T l E.1))),
+        ((sheafCompose _ (forget₂ RingCat.{u + 1} Ab.{u + 1})).obj (padicIntegersSheaf T l E.val))),
       (upperStarRightDerivedSections g p i W).map (adicConstantSheafLeg T l E n) y = s := by
   have := preservesSmallestFilteredColimits_of_preservesFilteredColimits
     (CategoryTheory.forget Ab.{u + 1})
   obtain ⟨E, s', rfl⟩ := Concrete.isColimit_exists_rep _
     (isColimitUpperStarRightDerivedSectionsAdicConstantSheaf g p i W l) s
   obtain ⟨n, y, rfl⟩ := Concrete.isColimit_exists_rep _
-    (isColimitUpperStarRightDerivedSectionsPadicSubfieldSheaf g p i W l E.1) s'
+    (isColimitUpperStarRightDerivedSectionsPadicSubfieldSheaf g p i W l E.val) s'
   refine ⟨E, n, y, ?_⟩
   rw [adicConstantSheafLeg, Functor.map_comp, ConcreteCategory.comp_apply]
   rfl
@@ -160,9 +160,9 @@ theorem exists_sections_adicConstantSheafLeg_eq
 `F ⊇ E` and some `m`. -/
 theorem exists_pow_smul_map_eq_zero_of_adicConstantSheafLeg {E : FiniteIntermediateField l}
     {n : ℕ} (y : (upperStarRightDerivedSections g p i W).obj
-      ((sheafCompose _ (forget₂ RingCat.{u + 1} Ab.{u + 1})).obj (padicIntegersSheaf T l E.1)))
+      ((sheafCompose _ (forget₂ RingCat.{u + 1} Ab.{u + 1})).obj (padicIntegersSheaf T l E.val)))
     (hy : (upperStarRightDerivedSections g p i W).map (adicConstantSheafLeg T l E n) y = 0) :
-    ∃ (F : FiniteIntermediateField l) (h : E.1 ≤ F.1) (m : ℕ),
+    ∃ (F : FiniteIntermediateField l) (h : E.val ≤ F.val) (m : ℕ),
       l ^ m • (upperStarRightDerivedSections g p i W).map
         ((sheafCompose _ (forget₂ RingCat.{u + 1} Ab.{u + 1})).map
           (padicIntegersSheafMapOfLE T l h)) y = 0 := by
@@ -180,20 +180,20 @@ theorem exists_pow_smul_map_eq_zero_of_adicConstantSheafLeg {E : FiniteIntermedi
   rw [Functor.map_comp, Functor.map_comp] at hc
   have hf' := hc.symm.trans hf
   obtain ⟨k, a, _, ha⟩ := Concrete.isColimit_exists_of_rep_eq (i := n) (j := n) _
-    (isColimitUpperStarRightDerivedSectionsPadicSubfieldSheaf g p i W l F.1) _
+    (isColimitUpperStarRightDerivedSectionsPadicSubfieldSheaf g p i W l F.val) _
     (0 : ToType (Φ.obj _)) (hf'.trans (map_zero _).symm)
   rw [map_zero] at ha
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le (leOfHom a)
   refine ⟨F, h, m, ?_⟩
   have e : a = homOfLE (n.le_add_right m) := rfl
   rw [← ha, e]
-  change _ = Φ.map ((padicIntegersSheafMulSequence T l F.1).map _) _
+  change _ = Φ.map ((padicIntegersSheafMulSequence T l F.val).map _) _
   rw [padicIntegersSheafMulSequence_map_homOfLE, Functor.map_nsmul, CategoryTheory.Functor.map_id]
   rfl
 
 variable (T) in
 /-- The maps `ℓ⁻ⁿ : 𝒪_{E,T} ⟶ ℚ̄_ℓ,T` are compatible with the inclusions `𝒪_{E,T} ⟶ 𝒪_{F,T}`. -/
-lemma mapOfLE_comp_adicConstantSheafLeg {E F : FiniteIntermediateField l} (h : E.1 ≤ F.1)
+lemma mapOfLE_comp_adicConstantSheafLeg {E F : FiniteIntermediateField l} (h : E.val ≤ F.val)
     (n : ℕ) :
     (sheafCompose _ (forget₂ RingCat.{u + 1} Ab.{u + 1})).map (padicIntegersSheafMapOfLE T l h) ≫
       adicConstantSheafLeg T l F n = adicConstantSheafLeg T l E n := by
@@ -209,13 +209,13 @@ theorem exists_sections_adicConstantSheafLeg_eq_of_le (E₀ : FiniteIntermediate
     (s : (upperStarRightDerivedSections g p i W).obj
       ((sheafCompose (ProEt.topology T) (forget₂ (WeilCoefficients.{u} l) Ab.{u + 1})).obj
         (adicConstantSheaf l T))) :
-    ∃ (E : FiniteIntermediateField l) (_ : E₀.1 ≤ E.1) (n : ℕ)
+    ∃ (E : FiniteIntermediateField l) (_ : E₀.val ≤ E.val) (n : ℕ)
       (y : (upperStarRightDerivedSections g p i W).obj
-        ((sheafCompose _ (forget₂ RingCat.{u + 1} Ab.{u + 1})).obj (padicIntegersSheaf T l E.1))),
+        ((sheafCompose _ (forget₂ RingCat.{u + 1} Ab.{u + 1})).obj (padicIntegersSheaf T l E.val))),
       (upperStarRightDerivedSections g p i W).map (adicConstantSheafLeg T l E n) y = s := by
   obtain ⟨E, n, y, rfl⟩ := exists_sections_adicConstantSheafLeg_eq g p i W l s
-  let F : FiniteIntermediateField l := ⟨E.1 ⊔ E₀.1, inferInstance⟩
-  have h : E.1 ≤ F.1 := le_sup_left
+  let F : FiniteIntermediateField l := ⟨E.val ⊔ E₀.val, inferInstance⟩
+  have h : E.val ≤ F.val := le_sup_left
   refine ⟨F, le_sup_right, n, (upperStarRightDerivedSections g p i W).map
     ((sheafCompose _ (forget₂ RingCat.{u + 1} Ab.{u + 1})).map
       (padicIntegersSheafMapOfLE T l h)) y, ?_⟩

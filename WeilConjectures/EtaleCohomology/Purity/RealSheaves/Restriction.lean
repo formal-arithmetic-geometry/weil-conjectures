@@ -151,18 +151,18 @@ end Existence
 with the same residue field. -/
 def _root_.AlgebraicGeometry.Scheme.Hom.mapFinitePoints {U C : Scheme.{u}} (j : U ⟶ C)
     [IsOpenImmersion j] (x : U.finitePoints) : C.finitePoints :=
-  ⟨j.base x.1, (Scheme.Hom.mem_finitePoints_iff_of_isIso j x.1).2 x.2⟩
+  ⟨j.base x.val, (Scheme.Hom.mem_finitePoints_iff_of_isIso j x.val).2 x.property⟩
 
 @[simp]
 lemma _root_.AlgebraicGeometry.Scheme.Hom.coe_mapFinitePoints {U C : Scheme.{u}} (j : U ⟶ C)
-    [IsOpenImmersion j] (x : U.finitePoints) : (j.mapFinitePoints x).1 = j.base x.1 :=
+    [IsOpenImmersion j] (x : U.finitePoints) : (j.mapFinitePoints x).val = j.base x.val :=
   rfl
 
 /-- The residue cardinality of a closed point is that of its image under an open immersion. -/
 lemma _root_.AlgebraicGeometry.Scheme.Hom.pointNorm_mapFinitePoints {U C : Scheme.{u}}
     (j : U ⟶ C) [IsOpenImmersion j] (x : U.finitePoints) :
-    C.pointNorm (j.mapFinitePoints x).1 = U.pointNorm x.1 :=
-  Scheme.Hom.pointNorm_of_isIso j x.1
+    C.pointNorm (j.mapFinitePoints x).val = U.pointNorm x.val :=
+  Scheme.Hom.pointNorm_of_isIso j x.val
 
 namespace Restriction
 
@@ -176,10 +176,10 @@ variable {K : Type u} [Field K] [Finite K] {C U : Scheme.{u}} {p : C ⟶ Spec (.
 theorem isLisse_comp {ρ : Representation (PadicAlgCl l) WC.carrier V} (hρ : WC.IsLisse l ρ) :
     WU.IsLisse l (ρ.comp R.restrict) := by
   refine IsLisse.of_continuous_apply fun φ v ↦ ?_
-  have hmaps (g : WU.geometric) : R.restrict g.1 ∈ WC.geometric := by
+  have hmaps (g : WU.geometric) : R.restrict g.val ∈ WC.geometric := by
     rw [MonoidHom.mem_ker, ← MonoidHom.comp_apply, R.deg_restrict]
-    exact g.2
-  have hc : Continuous fun g : WU.geometric ↦ (⟨R.restrict g.1, hmaps g⟩ : WC.geometric) :=
+    exact g.property
+  have hc : Continuous fun g : WU.geometric ↦ (⟨R.restrict g.val, hmaps g⟩ : WC.geometric) :=
     (R.continuous_restrict.comp continuous_subtypeVal).subtype_mk _
   exact (hρ.continuous_apply φ v).comp hc
 
@@ -228,7 +228,7 @@ theorem hasDetWeight_comp {γ : ℝ} (h : WC.HasDetWeight l ρ ι γ) :
 theorem frobeniusWeight_eq_of_isPunctuallyPure_comp {w : ℝ}
     (h : WU.IsPunctuallyPure l (ρ.comp R.restrict) ι w) (x : U.finitePoints) :
     ∀ α ∈ WC.localEigenvalues l ρ (j.mapFinitePoints x),
-      frobeniusWeight ι (C.pointNorm (j.mapFinitePoints x).1) α = w := by
+      frobeniusWeight ι (C.pointNorm (j.mapFinitePoints x).val) α = w := by
   intro α hα
   rw [← R.localEigenvalues_comp] at hα
   rw [j.pointNorm_mapFinitePoints]

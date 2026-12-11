@@ -200,7 +200,7 @@ lemma exists_etale_coordinates_deformationSpace_of_mem (d : ℕ) (g : V ⟶ B)
   -- the chart of the deformation space
   let ιU := colimit.ι (relativeGluingData s.ker.coequifibered_toReesPresheaf).functor U
   let p := Spec.map (CommRingCat.ofHom ((s.ker.siteIdeal U).toExtendedReesAlgebra.comp
-    (mapRingHom (g.appLE W U.1 hUW).hom)))
+    (mapRingHom (g.appLE W U.val hUW).hom)))
   have hp : ιU ≫ deformationSpaceProj g s = (p ≫ e₁) ≫ AffineSpace.map _ hW.fromSpec := by
     rw [Category.assoc, AffineSpace.homOfVector_map]
     exact ι_deformationSpaceProj g s U hW hUW
@@ -225,7 +225,7 @@ lemma exists_etale_coordinates_deformationSpace_of_mem (d : ℕ) (g : V ⟶ B)
         affineSpaceToQuotientPolynomialSpec_toQuotientSpec_assoc, toQuotientSpec_toBase,
         AffineSpace.map_over_assoc]
     have hmem : (AffineSpace.map _ hW.fromSpec ≫ s.affineSpaceToQuotientPolynomialSpec) x ∈
-        (relativeGluingData s.ker.coequifibered_toQuotientPolynomialAlgebra).toBase ⁻¹ᵁ U.1 := by
+        (relativeGluingData s.ker.coequifibered_toQuotientPolynomialAlgebra).toBase ⁻¹ᵁ U.val := by
       rw [Scheme.Hom.mem_preimage, ← Scheme.Hom.comp_apply, h, Scheme.Hom.comp_apply,
         Scheme.Hom.comp_apply, ← Scheme.Hom.mem_preimage, hsU]
       exact hW.range_fromSpec.le ⟨_, rfl⟩
@@ -238,7 +238,7 @@ lemma exists_etale_coordinates_deformationSpace_of_mem (d : ℕ) (g : V ⟶ B)
     rw [Category.assoc, ← ι_relativeGluingMap, IsOpenImmersion.lift_fac_assoc,
       deformationSpaceSection, Category.assoc]
   have hθC : θ.comp MvPolynomial.C =
-      (s.ker.siteIdeal U).toExtendedReesAlgebra.comp (mapRingHom (g.appLE W U.1 hUW).hom) := by
+      (s.ker.siteIdeal U).toExtendedReesAlgebra.comp (mapRingHom (g.appLE W U.val hUW).hom) := by
     refine RingHom.ext fun q ↦ Subtype.ext ?_
     simp [θ, e, Ideal.mvPolynomialToLaurent_C, LaurentPolynomial.mapRingHom_toLaurent,
       Polynomial.map_map, hψf]

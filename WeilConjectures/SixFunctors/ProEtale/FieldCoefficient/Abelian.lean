@@ -67,13 +67,13 @@ lemma isOpen_setOf_le_rank_field (M : Matrix κ ι (fieldFunctions Λ T)) (j : �
     IsOpen {t | j ≤ (M.map (fieldFunctionsEval t)).rank} := by
   have := Fintype.ofFinite κ
   have : {t | j ≤ (M.map (fieldFunctionsEval t)).rank} =
-      ⋃ (e₁ : Fin j → κ) (e₂ : Fin j → ι), {t | (M.submatrix e₁ e₂).det.1 t ≠ 0} := by
+      ⋃ (e₁ : Fin j → κ) (e₂ : Fin j → ι), {t | (M.submatrix e₁ e₂).det.val t ≠ 0} := by
     ext t
     simp only [Set.mem_ofPred_eq, Set.mem_iUnion]
     exact M.le_rank_map_iff _ j
   rw [this]
   exact isOpen_iUnion fun e₁ ↦ isOpen_iUnion fun e₂ ↦
-    isOpen_compl_singleton.preimage (M.submatrix e₁ e₂).det.1.continuous
+    isOpen_compl_singleton.preimage (M.submatrix e₁ e₂).det.val.continuous
 
 end AlgebraicGeometry
 
@@ -329,7 +329,7 @@ theorem exists_nonempty_isFieldLisseSheaf_kernel_cokernel {Y : Scheme.{u}} [Comp
     rw [unitMatrix_fieldUpperStar, e1]
     change rk k _ = jmax
     rw [← hRk, ← Scheme.Hom.comp_apply, ← pullback.condition, Scheme.Hom.comp_apply]
-    exact le_antisymm (hmax _) (pullback.fst U.ι (g k) w).2
+    exact le_antisymm (hmax _) (pullback.fst U.ι (g k) w).property
   exact ⟨IsFieldLisseSheaf.of_presieve _ hP fun _ _ ⟨k⟩ ↦
       (hmem k).1.of_iso (PreservesKernel.iso _ _).symm,
     IsFieldLisseSheaf.of_presieve _ hP fun _ _ ⟨k⟩ ↦

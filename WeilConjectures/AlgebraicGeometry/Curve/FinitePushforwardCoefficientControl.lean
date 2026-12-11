@@ -45,7 +45,7 @@ private theorem finite_counit_epi {X Y : Scheme.{u}} (f : X ⟶ Y) [IsFinite f]
   have hstalk (Ω : Type u) [Field Ω] [IsAlgClosed Ω] (s : Spec (.of Ω) ⟶ X) :
       Epi ((Scheme.pointSmallEtale s).sheafFiber.map beta) := by
     let D := fun t : Scheme.Hom.GeometricFiber f (s ≫ f) ↦
-      (Scheme.pointSmallEtale t.1).sheafFiber.obj F
+      (Scheme.pointSmallEtale t.val).sheafFiber.obj F
     have : CategoryTheory.Limits.HasLimit (Discrete.functor D) :=
       CategoryTheory.Limits.HasLimitsOfShape.has_limit _
     have hrestrict : Epi (Etale.stalkRestrict (ModuleCat.{u + 1} Λ) f
@@ -130,7 +130,7 @@ theorem IsCurve.finite_pushforward_coefficient_control {k : Type u} [Field k] [I
       intro Ω inst inst' y
       let T := Scheme.Hom.GeometricFiber f y
       let M := fun t : T ↦
-        ((Scheme.pointSmallEtale t.1).sheafFiber (A := AddCommGrpCat.{u + 1})).obj P.F
+        ((Scheme.pointSmallEtale t.val).sheafFiber (A := AddCommGrpCat.{u + 1})).obj P.F
       have : CategoryTheory.Limits.HasLimit (Discrete.functor M) :=
         CategoryTheory.Limits.HasLimitsOfShape.has_limit _
       have : Small.{u + 1} (Discrete T) := small_max.{u + 1} _
@@ -161,7 +161,7 @@ theorem IsCurve.finite_pushforward_coefficient_control {k : Type u} [Field k] [I
       exact (Scheme.isTorsionAbelianSheaf_characterizations P.F).2.mp
         
           ((Scheme.isTorsionAbelianSheaf_characterizations
-            P.F).1.mpr P.isTorsion) Ω t.1 (φ x t)
+            P.F).1.mpr P.isTorsion) Ω t.val (φ x t)
     have hC := (Scheme.isConstructibleSheaf_integral_iff G hT).mp h
     have hP := CurveCoefficientPair.isConstructible_of_finite_pushforward P g f hf hT hC
     exact (Scheme.isConstructibleSheaf_integral_iff P.F 

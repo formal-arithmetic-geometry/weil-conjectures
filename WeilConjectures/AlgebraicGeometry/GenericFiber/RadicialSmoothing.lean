@@ -54,7 +54,7 @@ lemma range_morphismRestrict {X Y : Scheme.{u}} (f : X ⟶ Y) (V : Y.Opens) :
     have hxV : x ∈ f ⁻¹ᵁ V := by
       change f x ∈ V
       rw [hx]
-      exact y.2
+      exact y.property
     refine ⟨⟨x, hxV⟩, V.ι.isOpenEmbedding.injective ?_⟩
     rw [← Scheme.Hom.comp_apply, morphismRestrict_ι, Scheme.Hom.comp_apply]
     exact hx
@@ -69,7 +69,7 @@ lemma isPullback_morphismRestrict_lift {X S X' S' : Scheme.{u}} {f : X ⟶ S} {U
     rw [Scheme.Opens.range_ι]
     change f (q₀ x) ∈ U
     rw [← Scheme.Hom.comp_apply, H.w, Scheme.Hom.comp_apply]
-    exact (π (f' x)).2
+    exact (π (f' x)).property
   refine ⟨IsOpenImmersion.lift (f ⁻¹ᵁ U).ι q₀ hr, IsPullback.of_right ?_ ?_
     (isPullback_morphismRestrict f U).flip⟩
   · rw [IsOpenImmersion.lift_fac]
@@ -207,9 +207,9 @@ theorem exists_isFinite_universallyInjective_smooth_dense {k : Type u} [Field k]
   have hv₁g (x : X') : ∃ y ∈ Set.range v₁, y ⤳ x := by
     have hx : sndr (W₁.ι x) ∈ O := by
       rw [← hρU]
-      exact x.2
+      exact x.property
     obtain ⟨y, hy, hyx⟩ := hv₄ _ hx
-    have hyW : y ∈ W₁ := hyx.mem_open W₁.isOpen x.2
+    have hyW : y ∈ W₁ := hyx.mem_open W₁.isOpen x.property
     refine ⟨⟨y, hyW⟩, ?_, ?_⟩
     · rw [range_morphismRestrict]
       exact hy

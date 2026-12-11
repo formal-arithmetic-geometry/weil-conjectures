@@ -137,61 +137,61 @@ private theorem orderedBasis_apply {S : Scheme.{u}} {E : S.Modules} {r : ℕ}
 
 private def orderedPolynomial {S : Scheme.{u}} {E : S.Modules} {r : ℕ}
     (b : RelativeProjectiveSpace.freeModule S r ≅ E) (V : S.affineOpens) :
-    MvPolynomial (ULift.{u} (Fin (r + 1))) Γ(S, V.1) ≃ₐ[Γ(S, V.1)]
-      SymmetricAlgebra Γ(S, V.1) (E.val.obj (op V.1)) :=
-  (SymmetricAlgebra.equivMvPolynomial (orderedBasis b V.1)).symm
+    MvPolynomial (ULift.{u} (Fin (r + 1))) Γ(S, V.val) ≃ₐ[Γ(S, V.val)]
+      SymmetricAlgebra Γ(S, V.val) (E.val.obj (op V.val)) :=
+  (SymmetricAlgebra.equivMvPolynomial (orderedBasis b V.val)).symm
 
 private theorem orderedPolynomial_X {S : Scheme.{u}} {E : S.Modules} {r : ℕ}
     (b : RelativeProjectiveSpace.freeModule S r ≅ E) (V : S.affineOpens)
     (i : ULift.{u} (Fin (r + 1))) :
-    orderedPolynomial b V (MvPolynomial.X i) = SymmetricAlgebra.ι Γ(S, V.1)
-      (E.val.obj (op V.1)) (b.hom.app V.1
-        ((SheafOfModules.ιFree (R := S.ringCatSheaf) i).val.app (op V.1) (1 : Γ(S, V.1)))) := by
+    orderedPolynomial b V (MvPolynomial.X i) = SymmetricAlgebra.ι Γ(S, V.val)
+      (E.val.obj (op V.val)) (b.hom.app V.val
+        ((SheafOfModules.ιFree (R := S.ringCatSheaf) i).val.app (op V.val) (1 : Γ(S, V.val)))) := by
   rw [orderedPolynomial, SymmetricAlgebra.equivMvPolynomial_symm_X, orderedBasis_apply]
 
 private theorem orderedPolynomial_degree {S : Scheme.{u}} {E : S.Modules} {r : ℕ}
     (b : RelativeProjectiveSpace.freeModule S r ≅ E) (V : S.affineOpens) (n : ℕ) :
-    (MvPolynomial.homogeneousSubmodule (ULift.{u} (Fin (r + 1))) Γ(S, V.1) n).map
+    (MvPolynomial.homogeneousSubmodule (ULift.{u} (Fin (r + 1))) Γ(S, V.val) n).map
         (orderedPolynomial b V).toAlgHom.toLinearMap =
-      (SymmetricAlgebra.ι Γ(S, V.1) (E.val.obj (op V.1))).range ^ n := by
+      (SymmetricAlgebra.ι Γ(S, V.val) (E.val.obj (op V.val))).range ^ n := by
   rw [← MvPolynomial.homogeneousSubmodule_one_pow, Submodule.map_pow]
   congr 1
   rw [MvPolynomial.homogeneousSubmodule_one_eq_span_X, Submodule.map_span, ← Set.range_comp]
-  have h := congrArg (Submodule.map (SymmetricAlgebra.ι Γ(S, V.1)
-    (E.val.obj (op V.1)))) (orderedBasis b V.1).span_eq
+  have h := congrArg (Submodule.map (SymmetricAlgebra.ι Γ(S, V.val)
+    (E.val.obj (op V.val)))) (orderedBasis b V.val).span_eq
   rw [Submodule.map_span, ← Set.range_comp, Submodule.map_top] at h
   have heq : (fun i : ULift.{u} (Fin (r + 1)) ↦
       orderedPolynomial b V (MvPolynomial.X i)) =
-        (fun i ↦ SymmetricAlgebra.ι Γ(S, V.1) (E.val.obj (op V.1))
-          (orderedBasis b V.1 i)) :=
-    funext (SymmetricAlgebra.equivMvPolynomial_symm_X (orderedBasis b V.1))
-  change Submodule.span Γ(S, V.1) (Set.range
+        (fun i ↦ SymmetricAlgebra.ι Γ(S, V.val) (E.val.obj (op V.val))
+          (orderedBasis b V.val i)) :=
+    funext (SymmetricAlgebra.equivMvPolynomial_symm_X (orderedBasis b V.val))
+  change Submodule.span Γ(S, V.val) (Set.range
     (fun i ↦ orderedPolynomial b V (MvPolynomial.X i))) = _
   rw [heq]
   exact h
 
 private def orderedGradedPolynomial {S : Scheme.{u}} {E : S.Modules} [E.IsQuasicoherent]
     {r : ℕ} (b : RelativeProjectiveSpace.freeModule S r ≅ E) (V : S.affineOpens) :
-    MvPolynomial.homogeneousSubmodule (ULift.{u} (Fin (r + 1))) Γ(S, V.1) →+*ᵍ
+    MvPolynomial.homogeneousSubmodule (ULift.{u} (Fin (r + 1))) Γ(S, V.val) →+*ᵍ
       (SymmetricAlgebraSheaf.gradedAlgebraData E).grading V where
   toRingHom := (orderedPolynomial b V).toRingHom
   map_mem := by
     intro n p hp
     change orderedPolynomial b V p ∈
-      (SymmetricAlgebra.ι Γ(S, V.1) (E.val.obj (op V.1))).range ^ n
+      (SymmetricAlgebra.ι Γ(S, V.val) (E.val.obj (op V.val))).range ^ n
     rw [← orderedPolynomial_degree b V n]
     exact ⟨p, hp, rfl⟩
 
 private def projectivePolynomial (S : Scheme.{u}) (r : ℕ) (V : S.affineOpens) :
-    MvPolynomial (ULift.{u} (Fin (r + 1))) Γ(S, V.1) ≃ₐ[Γ(S, V.1)]
+    MvPolynomial (ULift.{u} (Fin (r + 1))) Γ(S, V.val) ≃ₐ[Γ(S, V.val)]
       (RelativeProjectiveSpace.algebra S r).sections V :=
-  (MvPolynomial.renameEquiv Γ(S, V.1) Equiv.ulift).trans
+  (MvPolynomial.renameEquiv Γ(S, V.val) Equiv.ulift).trans
     (.ofCommutes (RelativeProjectiveSpace.affinePolynomialEquiv S r V)
       ((RelativeProjectiveSpace.existsUnique_affinePolynomialEquiv S r V).exists
         |>.choose_spec.1))
 
 private theorem projectivePolynomial_degree (S : Scheme.{u}) (r : ℕ) (V : S.affineOpens)
-    (n : ℕ) (p : MvPolynomial (ULift.{u} (Fin (r + 1))) Γ(S, V.1)) :
+    (n : ℕ) (p : MvPolynomial (ULift.{u} (Fin (r + 1))) Γ(S, V.val)) :
     projectivePolynomial S r V p ∈ (RelativeProjectiveSpace.algebra S r).sectionGrade V n ↔
       p ∈ MvPolynomial.homogeneousSubmodule _ _ n := by
   change RelativeProjectiveSpace.affinePolynomialEquiv S r V (MvPolynomial.rename ULift.down p)
@@ -200,14 +200,14 @@ private theorem projectivePolynomial_degree (S : Scheme.{u}) (r : ℕ) (V : S.af
   exact MvPolynomial.IsHomogeneous.rename_isHomogeneous_iff Equiv.ulift.injective
 
 private def projectiveGradedPolynomial (S : Scheme.{u}) (r : ℕ) (V : S.affineOpens) :
-    MvPolynomial.homogeneousSubmodule (ULift.{u} (Fin (r + 1))) Γ(S, V.1) →+*ᵍ
+    MvPolynomial.homogeneousSubmodule (ULift.{u} (Fin (r + 1))) Γ(S, V.val) →+*ᵍ
       (RelativeProjectiveSpace.algebra S r).sectionGrade V where
   toRingHom := (projectivePolynomial S r V).toRingHom
   map_mem := fun {n} {p} hp ↦ (projectivePolynomial_degree S r V n p).mpr hp
 
 private theorem orderedPolynomial_restrict {S : Scheme.{u}} {E : S.Modules} {r : ℕ}
     (b : RelativeProjectiveSpace.freeModule S r ≅ E) {U V : S.affineOpens} (h : U ≤ V)
-    (p : MvPolynomial (ULift.{u} (Fin (r + 1))) Γ(S, V.1)) :
+    (p : MvPolynomial (ULift.{u} (Fin (r + 1))) Γ(S, V.val)) :
     SymmetricAlgebraSheaf.restriction E (homOfLE (X := S.Opens) h).op
         (orderedPolynomial b V p) = orderedPolynomial b U
       (MvPolynomial.map (S.presheaf.map (homOfLE (X := S.Opens) h).op).hom p) := by
@@ -233,7 +233,7 @@ private theorem orderedPolynomial_restrict {S : Scheme.{u}} {E : S.Modules} {r :
 
 private theorem projectivePolynomial_restrict (S : Scheme.{u}) (r : ℕ)
     {U V : S.affineOpens} (h : U ≤ V)
-    (p : MvPolynomial (ULift.{u} (Fin (r + 1))) Γ(S, V.1)) :
+    (p : MvPolynomial (ULift.{u} (Fin (r + 1))) Γ(S, V.val)) :
     (RelativeProjectiveSpace.algebra S r).restriction h (projectivePolynomial S r V p) =
       projectivePolynomial S r U
         (MvPolynomial.map (S.presheaf.map (homOfLE (X := S.Opens) h).op).hom p) := by
@@ -248,9 +248,9 @@ private theorem projectivePolynomial_restrict (S : Scheme.{u}) (r : ℕ)
 
 private theorem orderedPolynomial_mem_iff {S : Scheme.{u}} {E : S.Modules} {r : ℕ}
     (b : RelativeProjectiveSpace.freeModule S r ≅ E) (V : S.affineOpens) (n : ℕ)
-    (p : MvPolynomial (ULift.{u} (Fin (r + 1))) Γ(S, V.1)) :
+    (p : MvPolynomial (ULift.{u} (Fin (r + 1))) Γ(S, V.val)) :
     orderedPolynomial b V p ∈
-        (SymmetricAlgebra.ι Γ(S, V.1) (E.val.obj (op V.1))).range ^ n ↔
+        (SymmetricAlgebra.ι Γ(S, V.val) (E.val.obj (op V.val))).range ^ n ↔
       p ∈ MvPolynomial.homogeneousSubmodule _ _ n := by
   rw [← orderedPolynomial_degree b V n]
   constructor
@@ -261,8 +261,8 @@ private theorem orderedPolynomial_mem_iff {S : Scheme.{u}} {E : S.Modules} {r : 
 
 private def orderedAlgebraEquiv {S : Scheme.{u}} {E : S.Modules} {r : ℕ}
     (b : RelativeProjectiveSpace.freeModule S r ≅ E) (V : S.affineOpens) :
-    (RelativeProjectiveSpace.algebra S r).sections V ≃ₐ[Γ(S, V.1)]
-      SymmetricAlgebra Γ(S, V.1) (E.val.obj (op V.1)) :=
+    (RelativeProjectiveSpace.algebra S r).sections V ≃ₐ[Γ(S, V.val)]
+      SymmetricAlgebra Γ(S, V.val) (E.val.obj (op V.val)) :=
   (projectivePolynomial S r V).symm.trans (orderedPolynomial b V)
 
 private theorem grade_mem_iff_section_mem {S : Scheme.{u}} (A : RelativeProjAlgebra S)
@@ -273,7 +273,7 @@ private theorem orderedAlgebraEquiv_mem_iff {S : Scheme.{u}} {E : S.Modules} {r 
     (b : RelativeProjectiveSpace.freeModule S r ≅ E) (V : S.affineOpens) (n : ℕ)
     (x : (RelativeProjectiveSpace.algebra S r).sections V) :
     orderedAlgebraEquiv b V x ∈
-        (SymmetricAlgebra.ι Γ(S, V.1) (E.val.obj (op V.1))).range ^ n ↔
+        (SymmetricAlgebra.ι Γ(S, V.val) (E.val.obj (op V.val))).range ^ n ↔
       x ∈ (RelativeProjectiveSpace.algebra S r).grade V n := by
   rw [orderedAlgebraEquiv, AlgEquiv.trans_apply, orderedPolynomial_mem_iff]
   refine (projectivePolynomial_degree S r V n _).symm.trans ?_
@@ -308,7 +308,7 @@ private def orderedGradedAlgebraIso {S : Scheme.{u}} {E : S.Modules} [E.IsQuasic
             intro n x hx
             apply (orderedAlgebraEquiv_mem_iff b V n _).mp
             change orderedAlgebraEquiv b V ((orderedAlgebraEquiv b V).symm x) ∈
-              (SymmetricAlgebra.ι Γ(S, V.1) (E.val.obj (op V.1))).range ^ n
+              (SymmetricAlgebra.ι Γ(S, V.val) (E.val.obj (op V.val))).range ^ n
             rw [AlgEquiv.apply_symm_apply]
             exact hx }
       app_algebraMap V a := (orderedAlgebraEquiv b V).symm.commutes a
@@ -360,7 +360,7 @@ private theorem gradedProjIso_hom {R A B σ τ : Type u}
       (GradedRingHom.irrelevant_le_map_of_surjective e.surjective) := rfl
 
 private theorem projectiveGradedPolynomial_apply (S : Scheme.{u}) (r : ℕ)
-    (V : S.affineOpens) (p : MvPolynomial (ULift.{u} (Fin (r + 1))) Γ(S, V.1)) :
+    (V : S.affineOpens) (p : MvPolynomial (ULift.{u} (Fin (r + 1))) Γ(S, V.val)) :
     projectiveGradedPolynomial S r V p = RelativeProjectiveSpace.affinePolynomialEquiv S r V
       (MvPolynomial.rename (fun i : ULift.{u} (Fin (r + 1)) ↦ i.down) p) := rfl
 
@@ -418,30 +418,30 @@ private theorem orderedPolynomial_twist {S : Scheme.{u}} {E : S.Modules} [E.IsQu
     {r : ℕ} (b : RelativeProjectiveSpace.freeModule S r ≅ E) (V : S.affineOpens)
     (hβ : HomogeneousIdeal.irrelevant ((SymmetricAlgebraSheaf.gradedAlgebraData E).grading V) ≤
       (HomogeneousIdeal.irrelevant (MvPolynomial.homogeneousSubmodule
-        (ULift.{u} (Fin (r + 1))) Γ(S, V.1))).map (orderedGradedPolynomial b V)) :
+        (ULift.{u} (Fin (r + 1))) Γ(S, V.val))).map (orderedGradedPolynomial b V)) :
     ∃ t : (Scheme.Modules.tensorPullback (Proj.map (orderedGradedPolynomial b V) hβ)).obj
         (Proj.twist (MvPolynomial.homogeneousSubmodule
-          (ULift.{u} (Fin (r + 1))) Γ(S, V.1)) 1) ≅
+          (ULift.{u} (Fin (r + 1))) Γ(S, V.val)) 1) ≅
           Proj.twist ((SymmetricAlgebraSheaf.gradedAlgebraData E).grading V) 1,
-      ∀ (s : MvPolynomial (ULift.{u} (Fin (r + 1))) Γ(S, V.1))
+      ∀ (s : MvPolynomial (ULift.{u} (Fin (r + 1))) Γ(S, V.val))
         (hs : s ∈ MvPolynomial.homogeneousSubmodule
-          (ULift.{u} (Fin (r + 1))) Γ(S, V.1) 1),
+          (ULift.{u} (Fin (r + 1))) Γ(S, V.val) 1),
         (Scheme.Modules.tensorPullback (Proj.map (orderedGradedPolynomial b V) hβ)).map
           (Proj.unitToTwist hs) ≫ t.hom =
         ((Scheme.Modules.boundaryPullbackComparison
             (Proj.map (orderedGradedPolynomial b V) hβ)).app (Scheme.Modules.unit _) ≪≫
           Scheme.Modules.pullbackObjUnitIso (Proj.map (orderedGradedPolynomial b V) hβ)).hom ≫
             Proj.unitToTwist ((orderedGradedPolynomial b V).map_mem hs) := by
-  let P := MvPolynomial (ULift.{u} (Fin (r + 1))) Γ(S, V.1)
-  let 𝒜 := MvPolynomial.homogeneousSubmodule (ULift.{u} (Fin (r + 1))) Γ(S, V.1)
+  let P := MvPolynomial (ULift.{u} (Fin (r + 1))) Γ(S, V.val)
+  let 𝒜 := MvPolynomial.homogeneousSubmodule (ULift.{u} (Fin (r + 1))) Γ(S, V.val)
   let ℬ := (SymmetricAlgebraSheaf.gradedAlgebraData E).grading V
   let β := orderedGradedPolynomial b V
-  let e : TensorProduct Γ(S, V.1) Γ(S, V.1) P ≃ₐ[Γ(S, V.1)]
+  let e : TensorProduct Γ(S, V.val) Γ(S, V.val) P ≃ₐ[Γ(S, V.val)]
       (SymmetricAlgebraSheaf.gradedAlgebraData E).obj V :=
-    (Algebra.TensorProduct.lid Γ(S, V.1) P).trans (orderedPolynomial b V)
-  have hgraded (n : ℕ) : ℬ n = Submodule.span Γ(S, V.1) (β '' (𝒜 n : Set P)) := by
-    change (SymmetricAlgebra.ι Γ(S, V.1) (E.val.obj (op V.1))).range ^ n =
-      Submodule.span Γ(S, V.1) ((orderedPolynomial b V).toAlgHom.toLinearMap '' (𝒜 n : Set P))
+    (Algebra.TensorProduct.lid Γ(S, V.val) P).trans (orderedPolynomial b V)
+  have hgraded (n : ℕ) : ℬ n = Submodule.span Γ(S, V.val) (β '' (𝒜 n : Set P)) := by
+    change (SymmetricAlgebra.ι Γ(S, V.val) (E.val.obj (op V.val))).range ^ n =
+      Submodule.span Γ(S, V.val) ((orderedPolynomial b V).toAlgHom.toLinearMap '' (𝒜 n : Set P))
     rw [← Submodule.map_span, Submodule.span_eq]
     exact (orderedPolynomial_degree b V n).symm
   obtain ⟨θ, _, _, _, _, hθ, _, _⟩ := Proj.scalarExtension_twist_comparison 𝒜 ℬ
@@ -449,10 +449,10 @@ private theorem orderedPolynomial_twist {S : Scheme.{u}} {E : S.Modules} [E.IsQu
     e β (by
       intro a
       change orderedPolynomial b V
-        ((Algebra.TensorProduct.lid Γ(S, V.1) P) (TensorProduct.tmul _ (1 : Γ(S, V.1)) a)) =
+        ((Algebra.TensorProduct.lid Γ(S, V.val) P) (TensorProduct.tmul _ (1 : Γ(S, V.val)) a)) =
           orderedPolynomial b V a
       exact congrArg (orderedPolynomial b V)
-        ((Algebra.TensorProduct.lid_tmul (1 : Γ(S, V.1)) a).trans (one_smul _ _)))
+        ((Algebra.TensorProduct.lid_tmul (1 : Γ(S, V.val)) a).trans (one_smul _ _)))
     hgraded (Proj.map β hβ)
     (fun _ f _ _ ↦ Proj.map_preimage_basicOpen β hβ f)
     (fun _ f hf hn ↦ Proj.awayι_comp_map β hβ hn f hf)
@@ -484,25 +484,25 @@ attribute [local irreducible] realizationComparison
 
 private theorem realization_restriction_inv_ι {S : Scheme.{u}}
     (A : RelativeProjAlgebra S) (V : S.affineOpens) :
-    (A.realization.restrictionIso V).inv ≫ (A.realization.π ⁻¹ᵁ V.1).ι =
+    (A.realization.restrictionIso V).inv ≫ (A.realization.π ⁻¹ᵁ V.val).ι =
       (A.gradeIso V).hom ≫ A.affineData.relProjι V := by
   change ((A.gradeIso V).hom ≫ (A.affineRestrictionIso V).hom) ≫ _ = _
   erw [Category.assoc, A.affineRestrictionIso_hom_ι]
 
 private theorem realizationComparison_chart {S : Scheme.{u}} (A : RelativeProjAlgebra S)
     {B : S.GradedAlgebraData} (e : A.affineData ≅ B) (V : S.affineOpens)
-    {P σ : Type u} [CommRing P] [Algebra Γ(S, V.1) P]
+    {P σ : Type u} [CommRing P] [Algebra Γ(S, V.val) P]
     [SetLike σ P] [AddSubgroupClass σ P]
     (D : ℕ → σ) [GradedRing D]
-    (eP : P ≃ₐ[Γ(S, V.1)] B.obj V)
+    (eP : P ≃ₐ[Γ(S, V.val)] B.obj V)
     (heP : ∀ (n : ℕ) (p : P), eP p ∈ B.grading V n ↔ p ∈ D n)
-    (eQ : P ≃ₐ[Γ(S, V.1)] A.sections V)
+    (eQ : P ≃ₐ[Γ(S, V.val)] A.sections V)
     (heQ : ∀ (n : ℕ) (p : P), eQ p ∈ A.sectionGrade V n ↔ p ∈ D n)
     (he : ∀ x : A.sections V, e.hom.app V x = eP (eQ.symm x)) :
     B.relProjι V ≫ (realizationComparison e).hom =
       (gradedProjIso D (B.grading V) eP heP).hom ≫
         (gradedProjIso D (A.sectionGrade V) eQ heQ).inv ≫
-          (A.realization.restrictionIso V).inv ≫ (A.realization.π ⁻¹ᵁ V.1).ι := by
+          (A.realization.restrictionIso V).inv ≫ (A.realization.π ⁻¹ᵁ V.val).ι := by
   have hsurj : Function.Surjective (e.hom.app V) := by
     intro y
     obtain ⟨p, rfl⟩ := eP.surjective y

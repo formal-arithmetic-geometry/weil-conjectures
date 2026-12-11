@@ -33,32 +33,32 @@ set_option backward.isDefEq.respectTransparency false in
 private theorem lift_of_affine {X : Scheme.{u}} {M N : X.Modules}
     (f : M ⟶ N) (hinj : ∀ V : X.Opens, Function.Injective (f.app V))
     (U : X.Opens) (s : Γ(N, U))
-    (hlocal : ∀ (V : X.affineOpens) (hVU : V.1 ≤ U),
-      ∃ t : Γ(M, V.1), f.app V.1 t = N.presheaf.map (homOfLE hVU).op s) :
+    (hlocal : ∀ (V : X.affineOpens) (hVU : V.val ≤ U),
+      ∃ t : Γ(M, V.val), f.app V.val t = N.presheaf.map (homOfLE hVU).op s) :
     ∃ t : Γ(M, U), f.app U t = s := by
   classical
-  let A := {V : X.affineOpens // V.1 ≤ U}
-  have hl (i : A) := hlocal i.1 i.2
+  let A := {V : X.affineOpens // V.val ≤ U}
+  have hl (i : A) := hlocal i.val i.property
   choose t ht using hl
-  have hcover : U ≤ ⨆ i : A, i.1.1 := by
+  have hcover : U ≤ ⨆ i : A, i.val.val := by
     intro x hx
     obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
-      X.isBasis_affineOpens.exists_subset_of_mem_open hx U.2
+      X.isBasis_affineOpens.exists_subset_of_mem_open hx U.is_open'
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨⟨V, hV⟩, hVU⟩, hxV⟩
-  have hcompat : TopCat.Presheaf.IsCompatible M.presheaf (fun i : A ↦ i.1.1) t := by
+  have hcompat : TopCat.Presheaf.IsCompatible M.presheaf (fun i : A ↦ i.val.val) t := by
     intro i j
-    apply hinj (i.1.1 ⊓ j.1.1)
+    apply hinj (i.val.val ⊓ j.val.val)
     erw [PresheafOfModules.naturality_apply,
     PresheafOfModules.naturality_apply,
       ht i, ht j]
     change N.presheaf.map (TopologicalSpace.Opens.infLELeft _ _).op
-        (N.presheaf.map (homOfLE i.2).op s) =
+        (N.presheaf.map (homOfLE i.property).op s) =
       N.presheaf.map (TopologicalSpace.Opens.infLERight _ _).op
-        (N.presheaf.map (homOfLE j.2).op s)
+        (N.presheaf.map (homOfLE j.property).op s)
     simp only [← ConcreteCategory.comp_apply, ← Functor.map_comp]
     rfl
   obtain ⟨c, hc, _⟩ := TopCat.Sheaf.existsUnique_gluing' ⟨M.presheaf, M.isSheaf⟩
-    (fun i : A ↦ i.1.1) U (fun i ↦ homOfLE i.2) hcover t hcompat
+    (fun i : A ↦ i.val.val) U (fun i ↦ homOfLE i.property) hcover t hcompat
   refine ⟨c, ?_⟩
   apply sections_eq_of_affine N U
   intro V hVU
@@ -112,9 +112,9 @@ theorem formalAssociatedGraded_multiplication_exists {X : Scheme.{u}}
     obtain ⟨c, hc⟩ := power_affine_product I m n V
       (M.presheaf.map (homOfLE hVU).op a) (N.presheaf.map (homOfLE hVU).op b)
     refine ⟨c, ?_⟩
-    change k.app V.1 c = (X.presheaf.map (homOfLE hVU).op).hom s
+    change k.app V.val c = (X.presheaf.map (homOfLE hVU).op).hom s
     rw [hc]
-    change (@id Γ(X, V.1) (im.app V.1 _)) * (@id Γ(X, V.1) (jn.app V.1 _)) = _
+    change (@id Γ(X, V.val) (im.app V.val _)) * (@id Γ(X, V.val) (jn.app V.val _)) = _
     erw [PresheafOfModules.naturality_apply,
     PresheafOfModules.naturality_apply]
     exact (map_mul (X.presheaf.map (homOfLE hVU).op).hom _ _).symm)
@@ -124,7 +124,7 @@ theorem formalAssociatedGraded_multiplication_exists {X : Scheme.{u}}
   change (formalAssociatedGradedPiece I (m + n)).val.map (homOfLE hVU).op
     (mu m n U _ _) = _
   rw [hnat]
-  change mu m n V.1
+  change mu m n V.val
       ((formalAssociatedGradedPiece I m).presheaf.map (homOfLE hVU).op
         ((formalAssociatedGradedπ I m).app U a))
       ((formalAssociatedGradedPiece I n).presheaf.map (homOfLE hVU).op
@@ -136,9 +136,9 @@ theorem formalAssociatedGraded_multiplication_exists {X : Scheme.{u}}
     ← PresheafOfModules.naturality_apply]
   rw [haff]
   apply hrep m n V
-  change k.app V.1 (P.presheaf.map (homOfLE hVU).op c) =
-    (@id Γ(X, V.1) (im.app V.1 (M.presheaf.map (homOfLE hVU).op a))) *
-      (@id Γ(X, V.1) (jn.app V.1 (N.presheaf.map (homOfLE hVU).op b)))
+  change k.app V.val (P.presheaf.map (homOfLE hVU).op c) =
+    (@id Γ(X, V.val) (im.app V.val (M.presheaf.map (homOfLE hVU).op a))) *
+      (@id Γ(X, V.val) (jn.app V.val (N.presheaf.map (homOfLE hVU).op b)))
   erw [PresheafOfModules.naturality_apply,
     PresheafOfModules.naturality_apply,
     PresheafOfModules.naturality_apply, hc]

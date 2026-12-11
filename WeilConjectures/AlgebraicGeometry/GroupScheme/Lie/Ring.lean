@@ -116,10 +116,12 @@ theorem GrpObj.dualNumbersToSpecOver_comp_mem_infPoints {x : points G (DualNumbe
 to the identity, through `(Spec R)[ε] ≅ Spec R[ε]`. -/
 noncomputable def GrpObj.infPointsEquivTangentGroup : GrpObj.infPoints G ≃* tangentGroup G where
   toFun v :=
-    ⟨inv dualNumbersToSpecOver ≫ v.1, GrpObj.inv_dualNumbersToSpecOver_comp_mem_tangentGroup G v.2⟩
-  invFun x := ⟨dualNumbersToSpecOver ≫ x.1, GrpObj.dualNumbersToSpecOver_comp_mem_infPoints G x.2⟩
-  left_inv v := Subtype.ext (IsIso.hom_inv_id_assoc dualNumbersToSpecOver v.1)
-  right_inv x := Subtype.ext (IsIso.inv_hom_id_assoc dualNumbersToSpecOver x.1)
+    ⟨inv dualNumbersToSpecOver ≫ v.val, GrpObj.inv_dualNumbersToSpecOver_comp_mem_tangentGroup G
+        v.property⟩
+  invFun x := ⟨dualNumbersToSpecOver ≫ x.val, GrpObj.dualNumbersToSpecOver_comp_mem_infPoints G
+      x.property⟩
+  left_inv v := Subtype.ext (IsIso.hom_inv_id_assoc dualNumbersToSpecOver v.val)
+  right_inv x := Subtype.ext (IsIso.inv_hom_id_assoc dualNumbersToSpecOver x.val)
   map_mul' _ _ := Subtype.ext (MonObj.comp_mul _ _ _)
 
 @[simp]
@@ -151,7 +153,7 @@ noncomputable def tangentPoint (x : Lie G) : points G (DualNumber R) :=
   infPointsEquivTangentGroup G ((lieEquiv G).symm x)
 
 theorem tangentPoint_mem_tangentGroup (x : Lie G) : tangentPoint x ∈ tangentGroup G :=
-  (infPointsEquivTangentGroup G ((lieEquiv G).symm x)).2
+  (infPointsEquivTangentGroup G ((lieEquiv G).symm x)).property
 
 theorem tangentPoint_injective : Function.Injective (tangentPoint (G := G)) := fun _ _ h ↦
   (lieEquiv G).symm.injective ((infPointsEquivTangentGroup G).injective (Subtype.ext h))

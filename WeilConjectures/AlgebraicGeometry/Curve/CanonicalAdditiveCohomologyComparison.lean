@@ -76,7 +76,7 @@ private theorem exists_refined_affine_covers {X Y : Scheme.{u}} (g : Y ⟶ X)
       ∀ (k : ℕ) (y : Fin (k + 1) → ι),
         (⨅ l, V (y l)) ≤ g ⁻¹ᵁ (⨅ l, U (y l)) := by
   classical
-  let J := { p : X.affineOpens × Y.affineOpens // p.2.1 ≤ g ⁻¹ᵁ p.1.1 }
+  let J := { p : X.affineOpens × Y.affineOpens // p.2.val ≤ g ⁻¹ᵁ p.1.val }
   let ι := X.affineOpens ⊕ J
   let U : ι → X.Opens := Sum.elim Subtype.val (fun p ↦ p.val.1.val)
   let V : ι → Y.Opens := Sum.elim (fun _ ↦ ⊥) (fun p ↦ p.val.2.val)

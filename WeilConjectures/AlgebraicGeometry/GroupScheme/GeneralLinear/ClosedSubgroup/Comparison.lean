@@ -230,8 +230,8 @@ map of `r`: `r(g)(a) = g(r^♯ a)`. -/
 theorem RationalHom.evalAlgHom_points_zeroLocusMulEquiv (r : RationalHom (subgroupScheme I) m)
     {R : Type u} [CommRing R] [Algebra k R] (g : zeroLocus I R) [IsMonHom r] :
     evalAlgHom (r.points R (zeroLocusMulEquiv I R g)) =
-      (Ideal.Quotient.liftₐ I (evalAlgHom (g : GL n R)) g.2).comp r.coordMap := by
-  set χ := Ideal.Quotient.liftₐ I (evalAlgHom (g : GL n R)) g.2
+      (Ideal.Quotient.liftₐ I (evalAlgHom (g : GL n R)) g.property).comp r.coordMap := by
+  set χ := Ideal.Quotient.liftₐ I (evalAlgHom (g : GL n R)) g.property
   have hg : zeroLocusMulEquiv I R g = Spec.mapMulEquiv (WithConv.toConv χ) := by
     refine injective_homMulEquiv_comp I R ?_
     dsimp only

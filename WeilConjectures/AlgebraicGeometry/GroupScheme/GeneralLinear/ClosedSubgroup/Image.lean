@@ -69,8 +69,8 @@ theorem range_zeroLocusPoints : r.zeroLocusPoints.range = (r.points k).range := 
 /-- The point `r(g)` of `GL_m` is evaluation at `g` composed with the coordinate map of `r`. -/
 theorem evalAlgHom_zeroLocusPoints (g : zeroLocus I k) :
     evalAlgHom (r.zeroLocusPoints g) =
-      (Ideal.Quotient.liftₐ I (evalAlgHom (g : GL n k)) g.2).comp r.coordMap := by
-  set χ := Ideal.Quotient.liftₐ I (evalAlgHom (g : GL n k)) g.2
+      (Ideal.Quotient.liftₐ I (evalAlgHom (g : GL n k)) g.property).comp r.coordMap := by
+  set χ := Ideal.Quotient.liftₐ I (evalAlgHom (g : GL n k)) g.property
   have hg : zeroLocusMulEquiv I k g = Spec.mapMulEquiv (WithConv.toConv χ) := by
     refine injective_homMulEquiv_comp I k ?_
     dsimp only
@@ -131,7 +131,7 @@ nonempty finite type `k`-scheme, so it has a `k`-point. -/
 theorem mem_identityComponentImage_of_mem_range {y : GL m k}
     (hy : toPrimeSpectrum y ∈ r.identityComponentRange) : y ∈ r.identityComponentImage := by
   obtain ⟨q, hq⟩ := hy
-  obtain ⟨M, hM, hqM⟩ := q.asIdeal.exists_le_maximal q.2.ne_top
+  obtain ⟨M, hM, hqM⟩ := q.asIdeal.exists_le_maximal q.isPrime.ne_top
   obtain ⟨χ, hχM⟩ := exists_algHom_ker_eq_of_isMaximal k _ M
   obtain ⟨g, hg, rfl⟩ := exists_eq_liftₐ_evalAlgHom χ
   have hle : (toPrimeSpectrum y).asIdeal ≤ (toPrimeSpectrum

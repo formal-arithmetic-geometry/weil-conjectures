@@ -57,10 +57,10 @@ variable {F E}
 subextension** (Stacks 01ZM). -/
 theorem exists_finiteSubext_isPullback {X : Scheme.{u}} (g : X ⟶ Spec (.of E))
     [LocallyOfFinitePresentation g] [QuasiCompact g] [QuasiSeparated g] :
-    ∃ (L : FiniteSubext F E) (Y : Scheme.{u}) (p : Y ⟶ Spec (.of L.1))
+    ∃ (L : FiniteSubext F E) (Y : Scheme.{u}) (p : Y ⟶ Spec (.of L.val))
       (_ : LocallyOfFinitePresentation p) (_ : QuasiCompact p) (_ : QuasiSeparated p)
       (h : X ⟶ Y),
-      IsPullback h g p (Spec.map (CommRingCat.ofHom (algebraMap L.1 E))) := by
+      IsPullback h g p (Spec.map (CommRingCat.ofHom (algebraMap L.val E))) := by
   have : ∀ {i j : (FiniteSubext F E)ᵒᵖ} (f : i ⟶ j),
       IsAffineHom (((subextDiagram F E).op ⋙ Scheme.Spec).map f) := fun f ↦
     isAffineHom_of_isAffine (X := Spec _) (Y := Spec _) _
@@ -83,20 +83,20 @@ section Projections
 variable (L : FiniteSubext F E)
 
 /-- The first projection `Spec (E ⊗_L E) ⟶ Spec E`. -/
-noncomputable abbrev tensorSpecPr₁ : Spec (.of (E ⊗[L.1] E)) ⟶ Spec (.of E) :=
+noncomputable abbrev tensorSpecPr₁ : Spec (.of (E ⊗[L.val] E)) ⟶ Spec (.of E) :=
   Spec.map (CommRingCat.ofHom Algebra.TensorProduct.includeLeftRingHom)
 
 /-- The second projection `Spec (E ⊗_L E) ⟶ Spec E`. -/
-noncomputable abbrev tensorSpecPr₂ : Spec (.of (E ⊗[L.1] E)) ⟶ Spec (.of E) :=
+noncomputable abbrev tensorSpecPr₂ : Spec (.of (E ⊗[L.val] E)) ⟶ Spec (.of E) :=
   Spec.map (CommRingCat.ofHom Algebra.TensorProduct.includeRight.toRingHom)
 
 omit [Algebra.IsAlgebraic F E] in
 /-- `Spec (E ⊗_L E)` is the fibre product `Spec E ×_{Spec L} Spec E`. -/
 lemma isPullback_tensorSpecPr :
     IsPullback (tensorSpecPr₁ L) (tensorSpecPr₂ L)
-      (Spec.map (CommRingCat.ofHom (algebraMap L.1 E)))
-      (Spec.map (CommRingCat.ofHom (algebraMap L.1 E))) :=
-  isPullback_SpecMap_of_isPushout _ _ _ _ (CommRingCat.isPushout_tensorProduct L.1 E E)
+      (Spec.map (CommRingCat.ofHom (algebraMap L.val E)))
+      (Spec.map (CommRingCat.ofHom (algebraMap L.val E))) :=
+  isPullback_SpecMap_of_isPushout _ _ _ _ (CommRingCat.isPushout_tensorProduct L.val E E)
 
 omit [Algebra.IsAlgebraic F E] in
 lemma diagonalSpecCone_π_comp_tensorSpecPr₁ :
@@ -105,7 +105,7 @@ lemma diagonalSpecCone_π_comp_tensorSpecPr₁ :
   rw [← Spec.map_comp, ← Spec.map_id]
   congr 1
   ext x
-  change (Algebra.TensorProduct.lmul' L.1 (S := E)) (x ⊗ₜ 1) = x
+  change (Algebra.TensorProduct.lmul' L.val (S := E)) (x ⊗ₜ 1) = x
   simp
 
 omit [Algebra.IsAlgebraic F E] in
@@ -115,7 +115,7 @@ lemma diagonalSpecCone_π_comp_tensorSpecPr₂ :
   rw [← Spec.map_comp, ← Spec.map_id]
   congr 1
   ext x
-  change (Algebra.TensorProduct.lmul' L.1 (S := E)) (1 ⊗ₜ x) = x
+  change (Algebra.TensorProduct.lmul' L.val (S := E)) (1 ⊗ₜ x) = x
   simp
 
 variable {L} {L' : FiniteSubext F E}

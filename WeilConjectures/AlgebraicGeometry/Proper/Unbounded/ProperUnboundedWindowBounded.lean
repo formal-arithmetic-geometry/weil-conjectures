@@ -87,7 +87,7 @@ theorem properUnboundedWindowBounded
   let d : Cofan (fun i ↦ F.obj (M i)) :=
     Cofan.mk (F.obj c.pt) (fun i ↦ F.map (c.inj i))
   have hd : IsColimit d :=
-    (isColimitMapCoconeCofanMkEquiv F M c.inj).1
+    (isColimitMapCoconeCofanMkEquiv F M c.inj).toFun
       (isColimitOfPreserves F (coproductIsCoproduct M))
   refine ⟨c, coproductIsCoproduct M, d, hd, ?_⟩
   change IsIso (hd.desc d)
@@ -135,7 +135,7 @@ theorem properUnboundedWindowBounded_padicAlgCl
   let d : Cofan (fun i ↦ F.obj (M i)) :=
     Cofan.mk (F.obj c.pt) (fun i ↦ F.map (c.inj i))
   have hd : IsColimit d :=
-    (isColimitMapCoconeCofanMkEquiv F M c.inj).1
+    (isColimitMapCoconeCofanMkEquiv F M c.inj).toFun
       (isColimitOfPreserves F (coproductIsCoproduct M))
   refine ⟨c, coproductIsCoproduct M, d, hd, ?_⟩
   change IsIso (hd.desc d)

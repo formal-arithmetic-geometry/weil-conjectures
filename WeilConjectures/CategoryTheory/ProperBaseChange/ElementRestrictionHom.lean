@@ -620,10 +620,10 @@ private def flattenElements
     {C : Type u} [SmallCategory C] {J : GrothendieckTopology C}
     {A B : Sheaf J (Type u)} (b : B ⟶ A) :
     (fibreSheaf b).obj.Elementsᵒᵖ ⥤ B.obj.Elementsᵒᵖ where
-  obj X := op (B.obj.elementsMk X.unop.1.unop.unop.1 X.unop.2.val)
+  obj X := op (B.obj.elementsMk X.unop.obj.unop.unop.obj X.unop.val.val)
   map {X Y} f := (Functor.Elements.homMk
-    (x := B.obj.elementsMk Y.unop.1.unop.unop.1 Y.unop.2.val)
-    (y := B.obj.elementsMk X.unop.1.unop.unop.1 X.unop.2.val)
+    (x := B.obj.elementsMk Y.unop.obj.unop.unop.obj Y.unop.val.val)
+    (y := B.obj.elementsMk X.unop.obj.unop.unop.obj X.unop.val.val)
     f.unop.hom.unop.unop.hom (congrArg Subtype.val f.unop.map_val)).op
 
 private instance flattenElementsFaithful
@@ -642,16 +642,16 @@ private instance flattenElementsFull
     {C : Type u} [SmallCategory C] {J : GrothendieckTopology C}
     {A B : Sheaf J (Type u)} (b : B ⟶ A) : (flattenElements b).Full where
   map_surjective {X Y} f := by
-    have hA : A.obj.map f.unop.hom Y.unop.1.unop.unop.2 =
-        X.unop.1.unop.unop.2 := by
-      rw [← Y.unop.2.property]
-      change A.obj.map f.unop.hom (b.hom.app _ Y.unop.2.val) = _
+    have hA : A.obj.map f.unop.hom Y.unop.obj.unop.unop.val =
+        X.unop.obj.unop.unop.val := by
+      rw [← Y.unop.val.property]
+      change A.obj.map f.unop.hom (b.hom.app _ Y.unop.val.val) = _
       rw [← NatTrans.naturality_apply]
-      change b.hom.app _ (B.obj.map f.unop.hom Y.unop.2.val) = _
-      have hf : B.obj.map f.unop.hom Y.unop.2.val = X.unop.2.val := f.unop.map_val
+      change b.hom.app _ (B.obj.map f.unop.hom Y.unop.val.val) = _
+      have hf : B.obj.map f.unop.hom Y.unop.val.val = X.unop.val.val := f.unop.map_val
       rw [hf]
-      exact X.unop.2.property
-    let g : X.unop.1.unop ⟶ Y.unop.1.unop :=
+      exact X.unop.val.property
+    let g : X.unop.obj.unop ⟶ Y.unop.obj.unop :=
       (Functor.Elements.homMk (F := A.obj) f.unop.hom hA).op
     refine ⟨(Functor.Elements.homMk (x := Y.unop) (y := X.unop) g.op ?_).op, ?_⟩
     · apply Subtype.ext
@@ -662,8 +662,8 @@ private instance flattenElementsEssSurj
     {C : Type u} [SmallCategory C] {J : GrothendieckTopology C}
     {A B : Sheaf J (Type u)} (b : B ⟶ A) : (flattenElements b).EssSurj where
   mem_essImage Y := by
-    let X := op (op (A.obj.elementsMk Y.unop.1 (b.hom.app _ Y.unop.2)))
-    exact ⟨op ((fibreSheaf b).obj.elementsMk X ⟨Y.unop.2, rfl⟩), ⟨Iso.refl _⟩⟩
+    let X := op (op (A.obj.elementsMk Y.unop.obj (b.hom.app _ Y.unop.val)))
+    exact ⟨op ((fibreSheaf b).obj.elementsMk X ⟨Y.unop.val, rfl⟩), ⟨Iso.refl _⟩⟩
 
 private instance flattenElementsEquivalence
     {C : Type u} [SmallCategory C] {J : GrothendieckTopology C}
@@ -761,9 +761,9 @@ private theorem flattenRestrictionEquivalence
     let α : G ≅ P := NatIso.ofComponents (fun X ↦
       (Functor.Elements.isoMk (x := (P.obj X).unop) (y := (G.obj X).unop) (Iso.refl _)
         (by
-          change A.obj.map (𝟙 _) X.unop.1.unop.unop.2 = b.hom.app _ X.unop.2.val
+          change A.obj.map (𝟙 _) X.unop.obj.unop.unop.val = b.hom.app _ X.unop.val.val
           rw [A.obj.map_id_apply]
-          exact X.unop.2.property.symm)).op) (by
+          exact X.unop.val.property.symm)).op) (by
         intro X Y f
         apply Quiver.Hom.unop_inj
         apply Functor.Elements.hom_ext
@@ -823,7 +823,7 @@ private instance representableElementsCoverDense
   is_cover X := by
     rw [element_cover_iff]
     let η := toSheafify J (yoneda.obj U)
-    apply J.superset_covering _ (Presheaf.imageSieve_mem J η X.unop.2)
+    apply J.superset_covering _ (Presheaf.imageSieve_mem J η X.unop.val)
     intro V f hf
     obtain ⟨a, ha⟩ := hf
     let Y := Over.mk a

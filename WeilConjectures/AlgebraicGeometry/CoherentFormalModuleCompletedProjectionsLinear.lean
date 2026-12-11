@@ -34,28 +34,28 @@ over the completion (Stacks, Tags 087W and 087X). -/
 theorem coherentFormalModule_completed_projections_linear
     {X : Scheme.{u}} [IsNoetherian X] (I : X.IdealSheafData)
     (F H : CoherentFormalModule X I) (α : F ⟶ H) (U : X.affineOpens) :
-    let A := Γ(X, U.1)
+    let A := Γ(X, U.val)
     let R := AdicCompletion (I.ideal U) A
     let J := (I.ideal U).map (algebraMap A R)
     ∃ (M N : ModuleCat.{u} R) (f : M ⟶ N),
       Module.Finite R M ∧ Module.Finite R N ∧
       ∃ (p : ∀ n : ℕ, ((ModuleCat.restrictScalars (algebraMap A R)).obj M)
-          →ₗ[A] Γ(F.obj.obj (op n), U.1))
-        (q : ∀ n : ℕ, N →+ Γ(H.obj.obj (op n), U.1)),
+          →ₗ[A] Γ(F.obj.obj (op n), U.val))
+        (q : ∀ n : ℕ, N →+ Γ(H.obj.obj (op n), U.val)),
         (∀ n : ℕ, Function.Surjective (p n)) ∧
         (∀ (n : ℕ) (x : M), p n x = 0 ↔
           x ∈ J ^ (n + 1) • (⊤ : Submodule R M)) ∧
         (∀ (n : ℕ) (y : N), q n y = 0 ↔
           y ∈ J ^ (n + 1) • (⊤ : Submodule R N)) ∧
-        (∀ (n : ℕ) (x : M), q n (f x) = (α.hom.app (op n)).app U.1 (p n x)) ∧
+        (∀ (n : ℕ) (x : M), q n (f x) = (α.hom.app (op n)).app U.val (p n x)) ∧
         (∀ (l m : ℕ) (h : m ≤ l) (x : M),
-          p m x = (F.obj.map (homOfLE h).op).app U.1 (p l x)) := by
+          p m x = (F.obj.map (homOfLE h).op).app U.val (p l x)) := by
   classical
-  let A := Γ(X, U.1)
+  let A := Γ(X, U.val)
   let K := I.ideal U
   let R := AdicCompletion K A
   let S := ModuleCat.restrictScalars (algebraMap A R)
-  let G := SheafOfModules.evaluation X.ringCatSheaf (op U.1)
+  let G := SheafOfModules.evaluation X.ringCatSheaf (op U.val)
   let TF := F.obj ⋙ G
   let TH := H.obj ⋙ G
   have : IsNoetherianRing A := IsLocallyNoetherian.component_noetherian U

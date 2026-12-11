@@ -80,11 +80,11 @@ theorem affine_locus_of_compatible_component_sections
     exact isAffine_of_finite_closed_cover U.toScheme r
       (fun a ↦ (i a ⁻¹ᵁ U).toScheme) (fun a ↦ (i a) ∣_ U) (by
         intro x
-        obtain ⟨a, y, hy⟩ := Set.mem_iUnion.mp (hcover.symm ▸ Set.mem_univ x.1)
+        obtain ⟨a, y, hy⟩ := Set.mem_iUnion.mp (hcover.symm ▸ Set.mem_univ x.val)
         refine ⟨a, ⟨y, ?_⟩, ?_⟩
         · change i a y ∈ U
           rw [hy]
-          exact x.2
+          exact x.property
         · apply Subtype.ext
           simpa using hy)
   let e : L.tensorPow 1 ≅ L := rightUnitor L

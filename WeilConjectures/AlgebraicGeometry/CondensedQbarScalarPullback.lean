@@ -43,7 +43,7 @@ private noncomputable def boundedPrecompose (ℓ : ℕ) [Fact ℓ.Prime]
     have h : ((MorphismProperty.Over.pullback @WeaklyEtale ⊤ g).map f.unop).left ≫
         pullback.fst U.unop.hom g = pullback.fst V.unop.hom g ≫ f.unop.left :=
       pullback.lift_fst _ _ _
-    exact congrArg (fun k : pullback V.unop.hom g ⟶ U.unop.left ↦ s.down.1 (k x)) h.symm
+    exact congrArg (fun k : pullback V.unop.hom g ⟶ U.unop.left ↦ s.down.val (k x)) h.symm
 
 private noncomputable def boundedPushforwardPresheaf (ℓ : ℕ) [Fact ℓ.Prime]
     {Y Z : Scheme.{u}} (g : Z ⟶ Y) :
@@ -75,12 +75,12 @@ private lemma boundedPrecompose_mul (ℓ : ℕ) [Fact ℓ.Prime]
   apply ULift.ext
   apply Subtype.ext
   ext x
-  change s.down.1 (pullback.fst U.unop.hom g x) *
-      a.1 (U.unop.hom (pullback.fst U.unop.hom g x)) =
-    s.down.1 (pullback.fst U.unop.hom g x) *
-      a.1 (g (pullback.snd U.unop.hom g x))
+  change s.down.val (pullback.fst U.unop.hom g x) *
+      a.val (U.unop.hom (pullback.fst U.unop.hom g x)) =
+    s.down.val (pullback.fst U.unop.hom g x) *
+      a.val (g (pullback.snd U.unop.hom g x))
   congr 1
-  exact congrArg (fun k : pullback U.unop.hom g ⟶ Y ↦ a.1 (k x))
+  exact congrArg (fun k : pullback U.unop.hom g ⟶ Y ↦ a.val (k x))
     (pullback.condition (f := U.unop.hom) (g := g))
 
 set_option backward.isDefEq.respectTransparency false in
@@ -184,8 +184,8 @@ private lemma boundedCoefficient_scheme_naturality (ℓ : ℕ) [Fact ℓ.Prime]
       rfl
     have hp' := congrArg (fun k ↦ k.base.hom) hp
     simp only [Scheme.Hom.comp_base, TopCat.hom_comp] at hp'
-    change ((a.1.comp (profiniteTestProjection Z S.unop)).comp e.left.base.hom) x =
-      ((a.1.comp (profiniteTestProjection Y S.unop)).comp
+    change ((a.val.comp (profiniteTestProjection Z S.unop)).comp e.left.base.hom) x =
+      ((a.val.comp (profiniteTestProjection Y S.unop)).comp
         (pullback.fst (((profiniteToProEtOf Y).obj S.unop).hom) g).base.hom) x
     simp only [profiniteTestProjection, ContinuousMap.comp_assoc]
     rw [hp']

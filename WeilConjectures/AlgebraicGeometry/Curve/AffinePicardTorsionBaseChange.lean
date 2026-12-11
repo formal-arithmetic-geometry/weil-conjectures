@@ -79,9 +79,9 @@ theorem affine_picard_torsion_base_change
     (hπ : IsPullback π g f (Spec.map (CommRingCat.ofHom (algebraMap k k'))))
     (n : ℕ) [NeZero n] (hn : (n : k) ≠ 0) :
     Function.Bijective (fun x : {x : C.Pic // x ^ n = 1} =>
-      (⟨Scheme.Pic.map π x.1, by
-        change (Scheme.Pic.mapHom π x.1) ^ n = 1
-        rw [← map_pow, x.2, map_one]⟩ : {x : P.Pic // x ^ n = 1})) := by
+      (⟨Scheme.Pic.map π x.val, by
+        change (Scheme.Pic.mapHom π x.val) ^ n = 1
+        rw [← map_pow, x.property, map_one]⟩ : {x : P.Pic // x ^ n = 1})) := by
   classical
   let b := Spec.map (CommRingCat.ofHom (algebraMap k k'))
   obtain ⟨c, hc, hs, hfin, hcl⟩ := IsConnectedCurve.exists_smooth_properCompactification f

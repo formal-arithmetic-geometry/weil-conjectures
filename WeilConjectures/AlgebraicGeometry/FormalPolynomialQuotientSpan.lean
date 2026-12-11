@@ -100,7 +100,7 @@ theorem formalPolynomial_quotient_span
     (l k U b) = ev U b.val at hl
   intro k U s a y hy
   obtain ⟨_, ⟨W, hW, rfl⟩, hyW, hWU⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hy U.2
+    X.isBasis_affineOpens.exists_subset_of_mem_open hy U.is_open'
   let V : X.affineOpens := ⟨W, hW⟩
   let M := (Scheme.idealSheafPower J.toModulesι k).1
   let inc : M.val.obj (op W) →ₗ[Γ(X, W)] Γ(X, W) :=

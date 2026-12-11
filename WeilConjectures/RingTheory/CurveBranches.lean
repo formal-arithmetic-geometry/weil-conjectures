@@ -69,12 +69,12 @@ variable (R : Type u) [CommRing R]
 /-- The total ring of fractions of the branches of `R`: `Q(R) = ∏ₐ Frac(R/pₐ)`, the product
 over the minimal primes `pₐ` of `R`. -/
 abbrev branchFractionRing : Type u :=
-  ∀ p : minimalPrimes R, FractionRing (R ⧸ p.1)
+  ∀ p : minimalPrimes R, FractionRing (R ⧸ p.val)
 
 /-- The branch of `R` at a minimal prime `p`: the integral closure of `R/p` in its fraction
 field. -/
 abbrev branch (p : minimalPrimes R) : Type u :=
-  integralClosure (R ⧸ p.1) (FractionRing (R ⧸ p.1))
+  integralClosure (R ⧸ p.val) (FractionRing (R ⧸ p.val))
 
 /-- The branch algebra `B(R) = ∏ₐ \overline{(R/pₐ)}^{Frac(R/pₐ)}` of a ring `R` with minimal
 primes `pₐ`: the product of the integral closures of the `R/pₐ` in their fraction fields
@@ -82,7 +82,7 @@ primes `pₐ`: the product of the integral closures of the `R/pₐ` in their fra
 abbrev branchAlgebra : Type u :=
   ∀ p : minimalPrimes R, branch R p
 
-instance isPrime_minimalPrimes (p : minimalPrimes R) : (p : Ideal R).IsPrime := p.2.1.1
+instance isPrime_minimalPrimes (p : minimalPrimes R) : (p : Ideal R).IsPrime := p.property.1.1
 
 example (p : minimalPrimes R) : IsDomain (branch R p) := inferInstance
 example : Algebra R (branchAlgebra R) := inferInstance
@@ -126,32 +126,33 @@ section branch
 variable {R} [HenselianLocalRing R] (p : minimalPrimes R)
 
 omit [HenselianLocalRing R] in
-lemma isPrime_of_mem_minimalPrimes' : p.1.IsPrime := p.2.1.1
+lemma isPrime_of_mem_minimalPrimes' : p.val.IsPrime := p.property.1.1
 
-lemma isLocalRing_quotient_minimalPrimes : IsLocalRing (R ⧸ p.1) :=
+lemma isLocalRing_quotient_minimalPrimes : IsLocalRing (R ⧸ p.val) :=
   have := isPrime_of_mem_minimalPrimes' p
-  IsLocalRing.of_surjective' (Ideal.Quotient.mk p.1) Ideal.Quotient.mk_surjective
+  IsLocalRing.of_surjective' (Ideal.Quotient.mk p.val) Ideal.Quotient.mk_surjective
 
 /-- In a one-dimensional local ring, the nonzero primes of `R / p` (`p` minimal) are maximal. -/
 lemma eq_maximalIdeal_quotient_of_ne_bot (hdim : ringKrullDim R = 1)
-    (q : Ideal (R ⧸ p.1)) [q.IsPrime] (hq : q ≠ ⊥) :
+    (q : Ideal (R ⧸ p.val)) [q.IsPrime] (hq : q ≠ ⊥) :
     letI := isLocalRing_quotient_minimalPrimes p
-    q = maximalIdeal (R ⧸ p.1) := by
+    q = maximalIdeal (R ⧸ p.val) := by
   let := isLocalRing_quotient_minimalPrimes p
   have := isPrime_of_mem_minimalPrimes' p
-  set Q := q.comap (Ideal.Quotient.mk p.1)
-  have hpQ : p.1 ≤ Q := fun x hx ↦ by
+  set Q := q.comap (Ideal.Quotient.mk p.val)
+  have hpQ : p.val ≤ Q := fun x hx ↦ by
     simp [Q, Ideal.Quotient.eq_zero_iff_mem.2 hx]
   have hQm : Q = maximalIdeal R := by
     by_contra hne
     have hQmin := mem_minimalPrimes_of_ne_maximalIdeal hdim Q hne
-    have hQp : p.1 = Q := (show Minimal (fun q : Ideal R ↦ q.IsPrime ∧ ⊥ ≤ q) Q from hQmin).eq_of_le
+    have hQp : p.val = Q := (show Minimal (fun q : Ideal R ↦ q.IsPrime ∧ ⊥ ≤ q) Q from
+        hQmin).eq_of_le
       ⟨inferInstance, bot_le⟩ hpQ
     apply hq
     rw [← Ideal.map_comap_of_surjective _ Ideal.Quotient.mk_surjective q]
     change Ideal.map _ Q = ⊥
     rw [← hQp]
-    exact Ideal.map_quotient_self p.1
+    exact Ideal.map_quotient_self p.val
   refine le_antisymm (le_maximalIdeal (Ideal.IsPrime.ne_top ‹_›)) fun x hx ↦ ?_
   obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective x
   have hr : r ∈ maximalIdeal R := by
@@ -160,32 +161,32 @@ lemma eq_maximalIdeal_quotient_of_ne_bot (hdim : ringKrullDim R = 1)
   rw [← hQm] at hr
   exact hr
 
-lemma henselianLocalRing_quotient_minimalPrimes : HenselianLocalRing (R ⧸ p.1) :=
+lemma henselianLocalRing_quotient_minimalPrimes : HenselianLocalRing (R ⧸ p.val) :=
   have := isLocalRing_quotient_minimalPrimes p
-  HenselianLocalRing.finite_local_henselian R (R ⧸ p.1)
+  HenselianLocalRing.finite_local_henselian R (R ⧸ p.val)
 
 omit [HenselianLocalRing R] in
-lemma isDomain_quotient_minimalPrimes : IsDomain (R ⧸ p.1) :=
+lemma isDomain_quotient_minimalPrimes : IsDomain (R ⧸ p.val) :=
   have := isPrime_of_mem_minimalPrimes' p
   inferInstance
 
 lemma isLocalRing_branch : IsLocalRing (branch R p) :=
   have := henselianLocalRing_quotient_minimalPrimes p
   have := isDomain_quotient_minimalPrimes p
-  IsLocalRing.of_henselianLocalRing_of_isIntegral_of_isDomain (R := R ⧸ p.1)
+  IsLocalRing.of_henselianLocalRing_of_isIntegral_of_isDomain (R := R ⧸ p.val)
 
 lemma isLocalHom_algebraMap_branch :
     letI := isLocalRing_quotient_minimalPrimes p
     letI := isLocalRing_branch p
-    IsLocalHom (algebraMap (R ⧸ p.1) (branch R p)) := by
+    IsLocalHom (algebraMap (R ⧸ p.val) (branch R p)) := by
   let := isLocalRing_quotient_minimalPrimes p
   let := isLocalRing_branch p
   have := isDomain_quotient_minimalPrimes p
-  have : FaithfulSMul (R ⧸ p.1) (branch R p) := by
+  have : FaithfulSMul (R ⧸ p.val) (branch R p) := by
     rw [faithfulSMul_iff_algebraMap_injective]
     intro a b h
-    apply IsFractionRing.injective (R ⧸ p.1) (FractionRing (R ⧸ p.1))
-    have := congrArg (algebraMap (branch R p) (FractionRing (R ⧸ p.1))) h
+    apply IsFractionRing.injective (R ⧸ p.val) (FractionRing (R ⧸ p.val))
+    have := congrArg (algebraMap (branch R p) (FractionRing (R ⧸ p.val))) h
     simpa only [← IsScalarTower.algebraMap_apply] using this
   infer_instance
 
@@ -194,11 +195,12 @@ include hdim
 
 lemma maximalIdeal_quotient_ne_bot :
     letI := isLocalRing_quotient_minimalPrimes p
-    maximalIdeal (R ⧸ p.1) ≠ ⊥ := by
+    maximalIdeal (R ⧸ p.val) ≠ ⊥ := by
   let := isLocalRing_quotient_minimalPrimes p
   have := isPrime_of_mem_minimalPrimes' p
   obtain ⟨r, hrm, hrp⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne
-    (le_maximalIdeal (Ideal.IsPrime.ne_top ‹_›)) (ne_maximalIdeal_of_mem_minimalPrimes hdim p.2))
+    (le_maximalIdeal (Ideal.IsPrime.ne_top ‹_›)) (ne_maximalIdeal_of_mem_minimalPrimes hdim
+        p.property))
   intro h
   apply hrp
   rw [← Ideal.Quotient.eq_zero_iff_mem, ← Ideal.mem_bot, ← h, mem_maximalIdeal,
@@ -208,7 +210,7 @@ lemma maximalIdeal_quotient_ne_bot :
     obtain ⟨s, rfl⟩ := Ideal.Quotient.mk_surjective v
     by_contra hr
     have hrs : r * s ∈ maximalIdeal R := Ideal.mul_mem_right _ _ ((mem_maximalIdeal _).2 hr)
-    have : r * s - 1 ∈ p.1 := by
+    have : r * s - 1 ∈ p.val := by
       rw [← Ideal.Quotient.eq_zero_iff_mem, map_sub, map_mul, hv, map_one, sub_self]
     have hp := le_maximalIdeal (Ideal.IsPrime.ne_top (isPrime_of_mem_minimalPrimes' p)) this
     exact (mem_maximalIdeal (1 : R)).1 (by simpa using (maximalIdeal R).sub_mem hrs hp) isUnit_one)
@@ -237,27 +239,27 @@ lemma eq_maximalIdeal_branch_of_ne_bot (Q : Ideal (branch R p)) [Q.IsPrime] (hQ 
   let := isLocalRing_branch p
   have := isDomain_quotient_minimalPrimes p
   obtain ⟨x, hxQ, hx0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hQ
-  have hc : Q.comap (algebraMap (R ⧸ p.1) (branch R p)) ≠ ⊥ :=
+  have hc : Q.comap (algebraMap (R ⧸ p.val) (branch R p)) ≠ ⊥ :=
     Ideal.under_ne_bot_of_integral_mem hx0 hxQ (Algebra.IsIntegral.isIntegral x)
   have hcm := eq_maximalIdeal_quotient_of_ne_bot p hdim _ hc
-  have : (Q.comap (algebraMap (R ⧸ p.1) (branch R p))).IsMaximal := by
+  have : (Q.comap (algebraMap (R ⧸ p.val) (branch R p))).IsMaximal := by
     rw [hcm]
     exact maximalIdeal.isMaximal _
   have := Ideal.isMaximal_of_isIntegral_of_isMaximal_under Q this
   exact IsLocalRing.eq_maximalIdeal this
 
-variable (hfin : Module.Finite (R ⧸ p.1) (branch R p))
+variable (hfin : Module.Finite (R ⧸ p.val) (branch R p))
 include hfin
 
 omit hdim in
 lemma henselianLocalRing_branch : HenselianLocalRing (branch R p) :=
   have := henselianLocalRing_quotient_minimalPrimes p
   have := isLocalRing_branch p
-  HenselianLocalRing.finite_local_henselian (R ⧸ p.1) (branch R p)
+  HenselianLocalRing.finite_local_henselian (R ⧸ p.val) (branch R p)
 
 omit hdim [HenselianLocalRing R] in
 lemma isNoetherianRing_branch [IsNoetherianRing R] : IsNoetherianRing (branch R p) :=
-  IsNoetherianRing.of_finite (R ⧸ p.1) (branch R p)
+  IsNoetherianRing.of_finite (R ⧸ p.val) (branch R p)
 
 /-- Every branch of a reduced one-dimensional Noetherian henselian local ring with finite
 normalization is a discrete valuation ring. -/
@@ -267,7 +269,7 @@ theorem isDiscreteValuationRing_branch [IsNoetherianRing R] :
   have := isDomain_quotient_minimalPrimes p
   have := isNoetherianRing_branch p hfin
   have hint : IsIntegrallyClosed (branch R p) :=
-    integralClosure.isIntegrallyClosedOfFiniteExtension (FractionRing (R ⧸ p.1))
+    integralClosure.isIntegrallyClosedOfFiniteExtension (FractionRing (R ⧸ p.val))
   have h := (IsDiscreteValuationRing.TFAE (branch R p) (not_isField_branch p hdim)).out 1 4
   refine h.2 ⟨hint, ⟨maximalIdeal _, ⟨?_, inferInstance⟩, fun Q ⟨hQ, hQp⟩ ↦
     eq_maximalIdeal_branch_of_ne_bot p hdim Q hQ⟩⟩
@@ -277,7 +279,7 @@ theorem isDiscreteValuationRing_branch [IsNoetherianRing R] :
 omit hdim hfin in
 lemma mk_mem_maximalIdeal_quotient_iff (r : R) :
     letI := isLocalRing_quotient_minimalPrimes p
-    Ideal.Quotient.mk p.1 r ∈ maximalIdeal (R ⧸ p.1) ↔ r ∈ maximalIdeal R := by
+    Ideal.Quotient.mk p.val r ∈ maximalIdeal (R ⧸ p.val) ↔ r ∈ maximalIdeal R := by
   let := isLocalRing_quotient_minimalPrimes p
   constructor
   · intro hx
@@ -289,7 +291,7 @@ lemma mk_mem_maximalIdeal_quotient_iff (r : R) :
     obtain ⟨v, hv⟩ := hu.exists_right_inv
     obtain ⟨s, rfl⟩ := Ideal.Quotient.mk_surjective v
     have hrs : r * s ∈ maximalIdeal R := Ideal.mul_mem_right _ _ hr
-    have : r * s - 1 ∈ p.1 := by
+    have : r * s - 1 ∈ p.val := by
       rw [← Ideal.Quotient.eq_zero_iff_mem, map_sub, map_mul, hv, map_one, sub_self]
     have hp := le_maximalIdeal (Ideal.IsPrime.ne_top inferInstance) this
     exact (mem_maximalIdeal (1 : R)).1 (by simpa using (maximalIdeal R).sub_mem hrs hp)
@@ -298,16 +300,16 @@ lemma mk_mem_maximalIdeal_quotient_iff (r : R) :
 omit hdim hfin in
 lemma isAlgClosed_residueField_quotient [IsAlgClosed (ResidueField R)] :
     letI := isLocalRing_quotient_minimalPrimes p
-    IsAlgClosed (ResidueField (R ⧸ p.1)) := by
+    IsAlgClosed (ResidueField (R ⧸ p.val)) := by
   let := isLocalRing_quotient_minimalPrimes p
-  let φ : R →+* ResidueField (R ⧸ p.1) := (residue _).comp (Ideal.Quotient.mk p.1)
+  let φ : R →+* ResidueField (R ⧸ p.val) := (residue _).comp (Ideal.Quotient.mk p.val)
   have hφ : Function.Surjective φ :=
     residue_surjective.comp Ideal.Quotient.mk_surjective
   have hker : RingHom.ker φ = maximalIdeal R := by
     ext r
     simp only [RingHom.mem_ker, φ, RingHom.comp_apply, residue_eq_zero_iff]
     exact mk_mem_maximalIdeal_quotient_iff p r
-  let e : ResidueField R ≃+* ResidueField (R ⧸ p.1) :=
+  let e : ResidueField R ≃+* ResidueField (R ⧸ p.val) :=
     (Ideal.quotEquivOfEq hker.symm).trans (RingHom.quotientKerEquivOfSurjective hφ)
   exact IsAlgClosed.of_ringEquiv _ _ e
 
@@ -322,9 +324,9 @@ theorem isAlgClosed_residueField_branch [IsAlgClosed (ResidueField R)] :
   let := isLocalRing_branch p
   have := isLocalHom_algebraMap_branch p
   have := isAlgClosed_residueField_quotient p
-  have := Algebra.IsAlgebraic.residueField_of_isIntegral (R := R ⧸ p.1) (S := branch R p)
+  have := Algebra.IsAlgebraic.residueField_of_isIntegral (R := R ⧸ p.val) (S := branch R p)
   have hbij : Function.Bijective
-      (algebraMap (ResidueField (R ⧸ p.1)) (ResidueField (branch R p))) :=
+      (algebraMap (ResidueField (R ⧸ p.val)) (ResidueField (branch R p))) :=
     IsAlgClosed.algebraMap_bijective_of_isIntegral
   refine ⟨IsAlgClosed.of_ringEquiv _ _ (RingEquiv.ofBijective _ hbij), fun b ↦ ?_⟩
   obtain ⟨a, ha⟩ := hbij.2 (residue _ b)
@@ -332,7 +334,7 @@ theorem isAlgClosed_residueField_branch [IsAlgClosed (ResidueField R)] :
   obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective a
   refine ⟨r, ?_⟩
   rw [← residue_eq_zero_iff, RingHom.map_sub, ← ha, ResidueField.algebraMap_residue,
-    IsScalarTower.algebraMap_apply R (R ⧸ p.1) (branch R p)]
+    IsScalarTower.algebraMap_apply R (R ⧸ p.val) (branch R p)]
   exact sub_eq_zero.2 rfl
 
 end branch
@@ -375,9 +377,9 @@ lemma notMem_iff_ne_maximalIdeal {f : R} (hfm : f ∈ maximalIdeal R)
 omit [IsNoetherianRing R] in
 /-- For `s ∉ p` (`p` minimal), some power of `f` is a multiple of `s` modulo `p`. -/
 lemma exists_mul_sub_pow_mem {f : R} (hfm : f ∈ maximalIdeal R) (p : minimalPrimes R) {s : R}
-    (hs : s ∉ p.1) : ∃ (t : R) (n : ℕ), s * t - f ^ n ∈ p.1 := by
+    (hs : s ∉ p.val) : ∃ (t : R) (n : ℕ), s * t - f ^ n ∈ p.val := by
   let := isLocalRing_quotient_minimalPrimes p
-  have hrad : Ideal.Quotient.mk p.1 f ∈ (Ideal.span {Ideal.Quotient.mk p.1 s}).radical := by
+  have hrad : Ideal.Quotient.mk p.val f ∈ (Ideal.span {Ideal.Quotient.mk p.val s}).radical := by
     rw [Ideal.radical_eq_sInf, Submodule.mem_sInf]
     rintro J ⟨hsJ, hJ⟩
     have hJ0 : J ≠ ⊥ := by
@@ -396,15 +398,16 @@ lemma exists_mul_sub_pow_mem {f : R} (hfm : f ∈ maximalIdeal R) (p : minimalPr
 omit hdim in
 /-- An element outside a minimal prime `p` lying in all the other minimal primes. -/
 lemma exists_notMem_forall_mem (p : minimalPrimes R) :
-    ∃ e : R, e ∉ p.1 ∧ ∀ p' : minimalPrimes R, p' ≠ p → e ∈ p'.1 := by
+    ∃ e : R, e ∉ p.val ∧ ∀ p' : minimalPrimes R, p' ≠ p → e ∈ p'.val := by
   classical
   have : Finite (minimalPrimes R) := (minimalPrimes.finite_of_isNoetherianRing R).to_subtype
   have := Fintype.ofFinite (minimalPrimes R)
-  have hsep (p' : minimalPrimes R) (h : p' ≠ p) : ∃ x, x ∈ p'.1 ∧ x ∉ p.1 := by
+  have hsep (p' : minimalPrimes R) (h : p' ≠ p) : ∃ x, x ∈ p'.val ∧ x ∉ p.val := by
     by_contra! H
     apply h
-    have hle : p'.1 ≤ p.1 := H
-    exact Subtype.ext ((show Minimal (fun q : Ideal R ↦ q.IsPrime ∧ ⊥ ≤ q) p.1 from p.2).eq_of_le
+    have hle : p'.val ≤ p.val := H
+    exact Subtype.ext ((show Minimal (fun q : Ideal R ↦ q.IsPrime ∧ ⊥ ≤ q) p.val from
+        p.property).eq_of_le
       ⟨inferInstance, bot_le⟩ hle)
   choose! x hx using hsep
   refine ⟨∏ p' ∈ Finset.univ.erase p, x p', ?_, fun p' hp' ↦ ?_⟩
@@ -418,8 +421,8 @@ lemma exists_notMem_forall_mem (p : minimalPrimes R) :
 omit hdim [IsNoetherianRing R] [HenselianLocalRing R] in
 lemma algebraMap_branchFractionRing_apply (r : R) (p : minimalPrimes R) :
     algebraMap R (branchFractionRing R) r p =
-      algebraMap (R ⧸ p.1) (FractionRing (R ⧸ p.1)) (Ideal.Quotient.mk p.1 r) :=
-  IsScalarTower.algebraMap_apply R (R ⧸ p.1) (FractionRing (R ⧸ p.1)) r
+      algebraMap (R ⧸ p.val) (FractionRing (R ⧸ p.val)) (Ideal.Quotient.mk p.val r) :=
+  IsScalarTower.algebraMap_apply R (R ⧸ p.val) (FractionRing (R ⧸ p.val)) r
 
 /-- The punctured spectrum: `R_f = Q(R)`, for `f` in the maximal ideal outside the minimal
 primes of the reduced one-dimensional local ring `R`. -/
@@ -432,7 +435,7 @@ theorem isLocalization_away_branchFractionRing [IsReduced R] {f : R}
     simp only [map_pow, algebraMap_branchFractionRing_apply]
     refine IsUnit.pow _ (isUnit_iff_ne_zero.2 ?_)
     rw [ne_eq, IsFractionRing.to_map_eq_zero_iff, Ideal.Quotient.eq_zero_iff_mem]
-    exact hf p.1 p.2
+    exact hf p.val p.property
   exists_of_eq := by
     intro x y hxy
     refine ⟨1, ?_⟩
@@ -453,27 +456,28 @@ theorem isLocalization_away_branchFractionRing [IsReduced R] {f : R}
     have := Fintype.ofFinite (minimalPrimes R)
     -- each component is `a / f ^ k`
     have hcomp (p : minimalPrimes R) : ∃ (a : R) (k : ℕ),
-        z p * algebraMap R (FractionRing (R ⧸ p.1)) (f ^ k) =
-          algebraMap R (FractionRing (R ⧸ p.1)) a := by
-      obtain ⟨a, b, hb, hab⟩ := IsFractionRing.div_surjective (A := R ⧸ p.1) (z p)
+        z p * algebraMap R (FractionRing (R ⧸ p.val)) (f ^ k) =
+          algebraMap R (FractionRing (R ⧸ p.val)) a := by
+      obtain ⟨a, b, hb, hab⟩ := IsFractionRing.div_surjective (A := R ⧸ p.val) (z p)
       obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective a
       obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective b
-      have hbp : b ∉ p.1 := fun h ↦ nonZeroDivisors.ne_zero hb
+      have hbp : b ∉ p.val := fun h ↦ nonZeroDivisors.ne_zero hb
         (Ideal.Quotient.eq_zero_iff_mem.2 h)
       obtain ⟨t, k, htk⟩ := exists_mul_sub_pow_mem hdim hfm p hbp
       refine ⟨a * t, k, ?_⟩
-      have hb0 : algebraMap (R ⧸ p.1) (FractionRing (R ⧸ p.1)) (Ideal.Quotient.mk p.1 b) ≠ 0 :=
+      have hb0 : algebraMap (R ⧸ p.val) (FractionRing (R ⧸ p.val)) (Ideal.Quotient.mk p.val b) ≠
+          0 :=
         IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors hb
-      have hk : Ideal.Quotient.mk p.1 (f ^ k) = Ideal.Quotient.mk p.1 (b * t) :=
+      have hk : Ideal.Quotient.mk p.val (f ^ k) = Ideal.Quotient.mk p.val (b * t) :=
         (Ideal.Quotient.eq.2 (by rw [← neg_mem_iff, neg_sub]; exact htk))
-      simp only [IsScalarTower.algebraMap_apply R (R ⧸ p.1) (FractionRing (R ⧸ p.1)),
+      simp only [IsScalarTower.algebraMap_apply R (R ⧸ p.val) (FractionRing (R ⧸ p.val)),
         Ideal.Quotient.algebraMap_eq]
       rw [hk, ← hab, map_mul, map_mul, map_mul]
       field_simp
       rw [map_mul]
     -- separating elements
     have hsep (p : minimalPrimes R) : ∃ (E : R) (n : ℕ),
-        (∀ p' : minimalPrimes R, p' ≠ p → E ∈ p'.1) ∧ E - f ^ n ∈ p.1 := by
+        (∀ p' : minimalPrimes R, p' ≠ p → E ∈ p'.val) ∧ E - f ^ n ∈ p.val := by
       obtain ⟨e, hep, he⟩ := exists_notMem_forall_mem p
       obtain ⟨t, n, hn⟩ := exists_mul_sub_pow_mem hdim hfm p hep
       exact ⟨e * t, n, fun p' hp' ↦ Ideal.mul_mem_right _ _ (he p' hp'), hn⟩
@@ -486,8 +490,8 @@ theorem isLocalization_away_branchFractionRing [IsReduced R] {f : R}
     refine ⟨⟨∑ p, E p * a p * f ^ (N - k p - n p), ⟨f ^ N, N, rfl⟩⟩, funext fun p ↦ ?_⟩
     simp only [Pi.mul_apply]
     rw [algebraMap_branchFractionRing_apply, algebraMap_branchFractionRing_apply]
-    have hx : Ideal.Quotient.mk p.1 (∑ p', E p' * a p' * f ^ (N - k p' - n p')) =
-        Ideal.Quotient.mk p.1 (a p * f ^ (N - k p)) := by
+    have hx : Ideal.Quotient.mk p.val (∑ p', E p' * a p' * f ^ (N - k p' - n p')) =
+        Ideal.Quotient.mk p.val (a p * f ^ (N - k p)) := by
       rw [map_sum, ← Finset.add_sum_erase _ _ (Finset.mem_univ p),
         Finset.sum_eq_zero (s := Finset.univ.erase p) ?h0, add_zero]
       · rw [Ideal.Quotient.eq]
@@ -504,8 +508,8 @@ theorem isLocalization_away_branchFractionRing [IsReduced R] {f : R}
         exact Ideal.mul_mem_right _ _ (Ideal.mul_mem_right _ _
           (hE p' p (Finset.ne_of_mem_erase hp').symm))
     have hak' := hak p
-    rw [IsScalarTower.algebraMap_apply R (R ⧸ p.1),
-      IsScalarTower.algebraMap_apply R (R ⧸ p.1) (FractionRing _) (a p),
+    rw [IsScalarTower.algebraMap_apply R (R ⧸ p.val),
+      IsScalarTower.algebraMap_apply R (R ⧸ p.val) (FractionRing _) (a p),
       Ideal.Quotient.algebraMap_eq] at hak'
     obtain ⟨d, hd⟩ : ∃ d, N = k p + d := ⟨N - k p, by have := hN p; omega⟩
     rw [hx, hd, Nat.add_sub_cancel_left, pow_add, map_mul, map_mul, ← mul_assoc, hak',
@@ -515,7 +519,7 @@ end punctured
 section finite
 
 variable {R} [IsNoetherianRing R] [HenselianLocalRing R] (hdim : ringKrullDim R = 1)
-  (hfin : ∀ p : minimalPrimes R, Module.Finite (R ⧸ p.1) (branch R p))
+  (hfin : ∀ p : minimalPrimes R, Module.Finite (R ⧸ p.val) (branch R p))
 include hdim hfin
 
 /-- Branches and punctured spectrum of a reduced one-dimensional Noetherian henselian local
@@ -527,9 +531,9 @@ ring with algebraically closed residue field whose normalization is finite (each
   `Spec R ∖ {𝔪}` and `R_f = Q(R) = ∏ₐ Frac(R/pₐ)` (`IsLocalization.Away`). -/
 theorem branches_and_punctured_spectrum_of_finite [IsReduced R]
     [IsAlgClosed (ResidueField R)] :
-    (∀ p : minimalPrimes R, Module.Finite (R ⧸ p.1) (branch R p) ∧
+    (∀ p : minimalPrimes R, Module.Finite (R ⧸ p.val) (branch R p) ∧
       IsDiscreteValuationRing (branch R p) ∧ HenselianLocalRing (branch R p) ∧
-      IsFractionRing (branch R p) (FractionRing (R ⧸ p.1)) ∧
+      IsFractionRing (branch R p) (FractionRing (R ⧸ p.val)) ∧
       (letI := isLocalRing_branch p;
         IsAlgClosed (ResidueField (branch R p)) ∧
           ∀ b : branch R p, ∃ r : R, b - algebraMap R (branch R p) r ∈ maximalIdeal _)) ∧
@@ -550,8 +554,8 @@ include hR
 
 /-- The normalization of a Nagata ring is finite: each branch `B(R)ₐ` is a finite
 `R / pₐ`-module. -/
-theorem finite_branch (p : minimalPrimes R) : Module.Finite (R ⧸ p.1) (branch R p) :=
-  hR.finite_integralClosure_quotient p.1
+theorem finite_branch (p : minimalPrimes R) : Module.Finite (R ⧸ p.val) (branch R p) :=
+  hR.finite_integralClosure_quotient p.val
 
 variable [HenselianLocalRing R] (hdim : ringKrullDim R = 1)
 include hdim
@@ -560,9 +564,9 @@ include hdim
 strictly henselian Nagata local ring. -/
 theorem branches_and_punctured_spectrum_of_isNagataRing [IsReduced R]
     [IsAlgClosed (ResidueField R)] :
-    (∀ p : minimalPrimes R, Module.Finite (R ⧸ p.1) (branch R p) ∧
+    (∀ p : minimalPrimes R, Module.Finite (R ⧸ p.val) (branch R p) ∧
       IsDiscreteValuationRing (branch R p) ∧ HenselianLocalRing (branch R p) ∧
-      IsFractionRing (branch R p) (FractionRing (R ⧸ p.1)) ∧
+      IsFractionRing (branch R p) (FractionRing (R ⧸ p.val)) ∧
       (letI := isLocalRing_branch p;
         IsAlgClosed (ResidueField (branch R p)) ∧
           ∀ b : branch R p, ∃ r : R, b - algebraMap R (branch R p) r ∈ maximalIdeal _)) ∧
@@ -581,13 +585,13 @@ include hR
 /-- The normalization of an excellent local ring is finite: each branch `B(R)ₐ` is a finite
 `R / pₐ`-module. -/
 theorem finite_branch_of_isExcellentRing (p : minimalPrimes R) :
-    Module.Finite (R ⧸ p.1) (branch R p) :=
+    Module.Finite (R ⧸ p.val) (branch R p) :=
   finite_branch hR.isNagataRing p
 
 /-- The branches of an excellent local ring are finite `R`-algebras. -/
 theorem finite_branch_of_isExcellentRing' (p : minimalPrimes R) : Module.Finite R (branch R p) :=
   have := finite_branch_of_isExcellentRing hR p
-  Module.Finite.trans (R ⧸ p.1) (branch R p)
+  Module.Finite.trans (R ⧸ p.val) (branch R p)
 
 /-- The branches of an excellent local ring are excellent. -/
 theorem isExcellentRing_branch (p : minimalPrimes R) : IsExcellentRing (branch R p) :=
@@ -607,9 +611,9 @@ Let `R` be a reduced excellent one-dimensional strictly henselian local ring. Th
 * there is `f` in the maximal ideal such that `D(f)` is the punctured spectrum
   `Spec R ∖ {𝔪}` and `R_f = Q(R) = ∏ₐ Frac(R/pₐ)` (`IsLocalization.Away`). -/
 theorem branches_and_punctured_spectrum [IsReduced R] [IsAlgClosed (ResidueField R)] :
-    (∀ p : minimalPrimes R, Module.Finite (R ⧸ p.1) (branch R p) ∧ IsExcellentRing (branch R p) ∧
+    (∀ p : minimalPrimes R, Module.Finite (R ⧸ p.val) (branch R p) ∧ IsExcellentRing (branch R p) ∧
       IsDiscreteValuationRing (branch R p) ∧ HenselianLocalRing (branch R p) ∧
-      IsFractionRing (branch R p) (FractionRing (R ⧸ p.1)) ∧
+      IsFractionRing (branch R p) (FractionRing (R ⧸ p.val)) ∧
       (letI := isLocalRing_branch p;
         IsAlgClosed (ResidueField (branch R p)) ∧
           ∀ b : branch R p, ∃ r : R, b - algebraMap R (branch R p) r ∈ maximalIdeal _)) ∧

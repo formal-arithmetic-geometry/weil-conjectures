@@ -161,7 +161,7 @@ theorem supportedThickening_dictionary
     have : M.IsQuasicoherent :=
       ((Scheme.Modules.isCoherent_iff_isQuasicoherent_and_isFiniteType X M).mp
         ((Φ.obj S).property.1 n)).1
-    have hcover : ∀ x : X, ∃ U ∈ (Set.univ : Set X.affineOpens), x ∈ U.1 := by
+    have hcover : ∀ x : X, ∃ U ∈ (Set.univ : Set X.affineOpens), x ∈ U.val := by
       intro x
       obtain ⟨U, hU, hxU, _⟩ := exists_isAffineOpen_mem_and_subset
         (TopologicalSpace.Opens.mem_top x)
@@ -172,12 +172,12 @@ theorem supportedThickening_dictionary
     intro U _ a ha
     apply Module.mem_annihilator.mpr
     intro t
-    have hmem : a ∈ j.ker.idealOfOpens U.1 := by
+    have hmem : a ∈ j.ker.idealOfOpens U.val := by
       simpa only [_root_.pow_one, Scheme.IdealSheafData.idealOfOpens_eq_ideal] using ha
     let e : M ≅ (Scheme.Modules.pushforward (jn n)).obj (F n) := (β n).app S
-    have hkill' := hkill n U.1 a hmem ((e.hom.app U.1) t)
-    have hinj : Function.Injective (e.hom.app U.1) :=
-      (ConcreteCategory.bijective_of_isIso (e.hom.app U.1)).1
+    have hkill' := hkill n U.val a hmem ((e.hom.app U.val) t)
+    have hinj : Function.Injective (e.hom.app U.val) :=
+      (ConcreteCategory.bijective_of_isIso (e.hom.app U.val)).1
     apply hinj
     rw [Scheme.Modules.Hom.app_smul, map_zero]
     exact hkill'

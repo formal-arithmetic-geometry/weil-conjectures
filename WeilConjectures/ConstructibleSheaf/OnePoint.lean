@@ -120,15 +120,15 @@ lemma exists_subsingleton_surjective_toPresheafFiber {Ω : Type u} [Field Ω] [I
     preservesFilteredColimitsOfSize_shrink.{u, u + 1, u, u + 1} _
   let Φ := pointSmallEtale s
   have hrep (p : ToType (Φ.sheafFiber.obj H)) : ∃ (E : Φ.fiber.Elements)
-      (σ : ToType (H.obj.obj (op E.1))), Φ.toPresheafFiber E.1 E.2 H.obj σ = p := by
+      (σ : ToType (H.obj.obj (op E.obj))), Φ.toPresheafFiber E.obj E.val H.obj σ = p := by
     obtain ⟨V, v, σ, hσ⟩ := Φ.toPresheafFiber_jointly_surjective p
     exact ⟨Φ.fiber.elementsMk V v, σ, hσ⟩
   choose E σ hσ using hrep
   classical
   have := Fintype.ofFinite (ToType (Φ.sheafFiber.obj H))
   obtain ⟨E₀, hE₀⟩ := IsCofiltered.inf_objs_exists (Finset.univ.image E)
-  set V₀ := E₀.1
-  set v₀ : Φ.fiber.obj V₀ := E₀.2
+  set V₀ := E₀.obj
+  set v₀ : Φ.fiber.obj V₀ := E₀.val
   let f (p : ToType (Φ.sheafFiber.obj H)) : E₀ ⟶ E p :=
     (hE₀ (Finset.mem_image_of_mem E (Finset.mem_univ p))).some
   have := discreteTopology_of_etale_of_subsingleton V₀
@@ -140,11 +140,11 @@ lemma exists_subsingleton_surjective_toPresheafFiber {Ω : Type u} [Field Ω] [I
     rfl)
   have : Subsingleton (Etale.ofOpens V₀ O).left := by
     change Subsingleton O
-    exact ⟨fun a b ↦ Subtype.ext (a.2.trans b.2.symm)⟩
+    exact ⟨fun a b ↦ Subtype.ext (a.property.trans b.property.symm)⟩
   refine ⟨Etale.ofOpens V₀ O, this, v, fun p ↦
-    ⟨H.obj.map (Etale.ofOpensι V₀ O ≫ (f p).1).op (σ p), ?_⟩⟩
-  have := Φ.toPresheafFiber_w_apply (Etale.ofOpensι V₀ O ≫ (f p).1) v H.obj (σ p)
-  rw [CategoryTheory.Functor.map_comp_apply, hv, (f p).2] at this
+    ⟨H.obj.map (Etale.ofOpensι V₀ O ≫ (f p).hom).op (σ p), ?_⟩⟩
+  have := Φ.toPresheafFiber_w_apply (Etale.ofOpensι V₀ O ≫ (f p).hom) v H.obj (σ p)
+  rw [CategoryTheory.Functor.map_comp_apply, hv, (f p).map_val] at this
   exact this.trans (hσ p)
 
 /-- **Sheaves with finite stalks on a one-point scheme are finite locally constant.** Let `Y` be
@@ -233,7 +233,7 @@ theorem isFiniteLocallyConstantSheaf_of_subsingleton
       let O : T'.left.Opens := ⟨{t}, isOpen_discrete _⟩
       have : Subsingleton (Etale.ofOpens T' O).left := by
         change Subsingleton O
-        exact ⟨fun a b ↦ Subtype.ext (a.2.trans b.2.symm)⟩
+        exact ⟨fun a b ↦ Subtype.ext (a.property.trans b.property.symm)⟩
       obtain ⟨n, hn⟩ := hsurj (Etale.ofOpens T' O) (K.obj.map (Etale.ofOpensι T' O).op τ)
       refine ⟨Etale.ofOpens T' O, Etale.ofOpensι T' O, ⟨n, hn⟩, ⟨⟨t, rfl⟩, rfl⟩⟩
   have : IsIso ((presheafToSheaf (Scheme.smallEtaleTopology S) (ModuleCat.{u + 1} Λ)).map c) :=

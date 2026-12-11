@@ -60,10 +60,10 @@ variable {X X' : Scheme.{u}} (h : X' ⟶ X)
 /-- The maps `h.appLE U U' : Γ(X, U) ⟶ Γ(X', U')` for `U' ⊆ h⁻¹ U` are compatible with the
 restriction maps of the small affine Zariski sites. -/
 lemma Hom.affineStructurePresheaf_map_appLE {U'₁ U'₂ : X'.AffineZariskiSite}
-    {U₁ U₂ : X.AffineZariskiSite} (i' : U'₁ ⟶ U'₂) (i : U₁ ⟶ U₂) (h₁ : U'₁.1 ≤ h ⁻¹ᵁ U₁.1)
-    (h₂ : U'₂.1 ≤ h ⁻¹ᵁ U₂.1) :
-    X.affineStructurePresheaf.map i.op ≫ h.appLE U₁.1 U'₁.1 h₁ =
-      h.appLE U₂.1 U'₂.1 h₂ ≫ X'.affineStructurePresheaf.map i'.op :=
+    {U₁ U₂ : X.AffineZariskiSite} (i' : U'₁ ⟶ U'₂) (i : U₁ ⟶ U₂) (h₁ : U'₁.val ≤ h ⁻¹ᵁ U₁.val)
+    (h₂ : U'₂.val ≤ h ⁻¹ᵁ U₂.val) :
+    X.affineStructurePresheaf.map i.op ≫ h.appLE U₁.val U'₁.val h₁ =
+      h.appLE U₂.val U'₂.val h₂ ≫ X'.affineStructurePresheaf.map i'.op :=
   (h.map_appLE h₁ ((toOpensFunctor X).map i).op).trans
     (h.appLE_map h₂ ((toOpensFunctor X').map i').op).symm
 
@@ -72,7 +72,7 @@ lemma Hom.affineStructurePresheaf_map_appLE {U'₁ U'₂ : X'.AffineZariskiSite}
 @[simps]
 noncomputable def polynomialPullbackData :
     PullbackData h X.toPolynomialPresheaf X'.toPolynomialPresheaf where
-  map {U' U} hU := CommRingCat.polynomialFunctor.map (h.appLE U.1 U'.1 hU)
+  map {U' U} hU := CommRingCat.polynomialFunctor.map (h.appLE U.val U'.val hU)
   map_naturality i' i h₁ h₂ := by
     have := congr(CommRingCat.polynomialFunctor.map
       $(h.affineStructurePresheaf_map_appLE i' i h₁ h₂))
@@ -110,11 +110,11 @@ opens `U' ⊆ h⁻¹ U`: the chartwise hypothesis of the functoriality of the de
 cone (`Scheme.IdealSheafData.deformationSpaceMap`). -/
 lemma siteIdeal_map_appLE_le_of_le_map {I : X.IdealSheafData} {J : X'.IdealSheafData}
     (H : I ≤ J.map h) ⦃U' : X'.AffineZariskiSite⦄ ⦃U : X.AffineZariskiSite⦄
-    (hU : U'.1 ≤ h ⁻¹ᵁ U.1) :
-    (I.siteIdeal U).map (h.appLE U.1 U'.1 hU).hom ≤ J.siteIdeal U' := by
+    (hU : U'.val ≤ h ⁻¹ᵁ U.val) :
+    (I.siteIdeal U).map (h.appLE U.val U'.val hU).hom ≤ J.siteIdeal U' := by
   rw [Ideal.map_le_iff_le_comap]
   intro a ha
-  have h1 := Hom.ideal_ker_le _ ⟨U.1, U.2⟩ (H ⟨U.1, U.2⟩ ha)
+  have h1 := Hom.ideal_ker_le _ ⟨U.val, U.property⟩ (H ⟨U.val, U.property⟩ ha)
   rw [RingHom.mem_ker] at h1
   rw [Ideal.mem_comap, siteIdeal, ← J.ker_subschemeι, Hom.ker_apply, RingHom.mem_ker,
     Scheme.Hom.app_eq_appLE, ← CommRingCat.comp_apply, Scheme.Hom.appLE_comp_appLE]
@@ -123,15 +123,15 @@ lemma siteIdeal_map_appLE_le_of_le_map {I : X.IdealSheafData} {J : X'.IdealSheaf
     (homOfLE (J.subschemeι.preimage_mono hU)).op, CommRingCat.comp_apply, h1, map_zero]
 
 variable (I : X.IdealSheafData) (J : X'.IdealSheafData)
-  (hJ : ∀ ⦃U' : X'.AffineZariskiSite⦄ ⦃U : X.AffineZariskiSite⦄ (hU : U'.1 ≤ h ⁻¹ᵁ U.1),
-    (I.siteIdeal U).map (h.appLE U.1 U'.1 hU).hom ≤ J.siteIdeal U')
+  (hJ : ∀ ⦃U' : X'.AffineZariskiSite⦄ ⦃U : X.AffineZariskiSite⦄ (hU : U'.val ≤ h ⁻¹ᵁ U.val),
+    (I.siteIdeal U).map (h.appLE U.val U'.val hU).hom ≤ J.siteIdeal U')
 
 /-- The base change data `Γ(X, U)[t, I t⁻¹] ⟶ Γ(X', U')[t, J t⁻¹]` of the extended Rees
 algebras along `h : X' ⟶ X`, for ideal sheaves with `h^* I ⊆ J`. -/
 @[simps]
 noncomputable def extendedReesPullbackData : PullbackData h I.toReesPresheaf J.toReesPresheaf where
   map {U' U} hU := CommRingCat.ofHom ((I.siteIdeal U).extendedReesAlgebraMap
-    (h.appLE U.1 U'.1 hU).hom (J.siteIdeal U') (hJ hU))
+    (h.appLE U.val U'.val hU).hom (J.siteIdeal U') (hJ hU))
   map_naturality i' i h₁ h₂ := by
     ext : 1
     rw [CommRingCat.hom_comp, CommRingCat.hom_comp, reesPresheaf_map, reesPresheaf_map]
@@ -149,7 +149,7 @@ sheaves with `h^* I ⊆ J`. -/
 noncomputable def quotientPolynomialPullbackData :
     PullbackData h I.toQuotientPolynomialAlgebra J.toQuotientPolynomialAlgebra where
   map {U' U} hU := CommRingCat.polynomialFunctor.map (CommRingCat.ofHom
-    (Ideal.quotientMap (J.siteIdeal U') (h.appLE U.1 U'.1 hU).hom
+    (Ideal.quotientMap (J.siteIdeal U') (h.appLE U.val U'.val hU).hom
       (Ideal.map_le_iff_le_comap.mp (hJ hU))))
   map_naturality i' i h₁ h₂ := by
     rw [Functor.comp_map, Functor.comp_map, ← Functor.map_comp, ← Functor.map_comp]
@@ -165,24 +165,24 @@ noncomputable def quotientPolynomialPullbackData :
     exact Polynomial.map_C _
 
 lemma polynomialToRees_comp_extendedReesPullbackData_map {U' : X'.AffineZariskiSite}
-    {U : X.AffineZariskiSite} (hU : U'.1 ≤ h ⁻¹ᵁ U.1) :
+    {U : X.AffineZariskiSite} (hU : U'.val ≤ h ⁻¹ᵁ U.val) :
     I.polynomialToRees.app (op U) ≫ (extendedReesPullbackData h I J hJ).map hU =
       (polynomialPullbackData h).map hU ≫ J.polynomialToRees.app (op U') := by
   ext : 1
   exact Ideal.extendedReesAlgebraMap_comp_toExtendedReesAlgebra _ _ (hJ hU)
 
 lemma reesToQuotientPolynomial_comp_quotientPolynomialPullbackData_map
-    {U' : X'.AffineZariskiSite} {U : X.AffineZariskiSite} (hU : U'.1 ≤ h ⁻¹ᵁ U.1) :
+    {U' : X'.AffineZariskiSite} {U : X.AffineZariskiSite} (hU : U'.val ≤ h ⁻¹ᵁ U.val) :
     I.reesToQuotientPolynomial.app (op U) ≫ (quotientPolynomialPullbackData h I J hJ).map hU =
       (extendedReesPullbackData h I J hJ).map hU ≫ J.reesToQuotientPolynomial.app (op U') := by
   ext : 1
   exact (Ideal.extendedReesAlgebraToPolynomial_comp_extendedReesAlgebraMap
-    (h.appLE U.1 U'.1 hU).hom (J.siteIdeal U') (hJ hU) (Ideal.Quotient.mk _) Ideal.mk_ker.ge
+    (h.appLE U.val U'.val hU).hom (J.siteIdeal U') (hJ hU) (Ideal.Quotient.mk _) Ideal.mk_ker.ge
     (Ideal.Quotient.mk _) Ideal.mk_ker.ge _
     (Ideal.quotientMap_comp_mk (Ideal.map_le_iff_le_comap.mp (hJ hU)))).symm
 
 lemma polynomialToQuotientPolynomial_comp_quotientPolynomialPullbackData_map
-    {U' : X'.AffineZariskiSite} {U : X.AffineZariskiSite} (hU : U'.1 ≤ h ⁻¹ᵁ U.1) :
+    {U' : X'.AffineZariskiSite} {U : X.AffineZariskiSite} (hU : U'.val ≤ h ⁻¹ᵁ U.val) :
     I.polynomialToQuotientPolynomial.app (op U) ≫
         (quotientPolynomialPullbackData h I J hJ).map hU =
       (polynomialPullbackData h).map hU ≫ J.polynomialToQuotientPolynomial.app (op U') := by
@@ -236,7 +236,7 @@ along `b : B' ⟶ B` and the extended Rees algebras of `J` are the base changes 
 on a family of charts covering `X'`, then `D_J X' = D_I X ×_{𝔸¹_B} 𝔸¹_{B'}`. -/
 lemma isPullback_deformationSpaceMap_proj
     (hcov : ∀ x : X', ∃ (U' : X'.AffineZariskiSite) (U : X.AffineZariskiSite)
-      (hU : U'.1 ≤ h ⁻¹ᵁ U.1), x ∈ U'.1 ∧ IsPushout (h.appLE U.1 U'.1 hU)
+      (hU : U'.val ≤ h ⁻¹ᵁ U.val), x ∈ U'.val ∧ IsPushout (h.appLE U.val U'.val hU)
         (I.toReesPresheaf.app (op U)) (J.toReesPresheaf.app (op U'))
         ((extendedReesPullbackData h I J hJ).map hU))
     {B B' : Scheme.{u}} (g : X ⟶ B) (g' : X' ⟶ B') (b : B' ⟶ B) (sq : IsPullback h g' g b) :
@@ -283,8 +283,8 @@ instance isIso_relativeGluingMap_polynomialToQuotientPolynomial_bot :
 the zero ideals is a closed immersion: it is the morphism `𝔸¹_{X'} ⟶ 𝔸¹_X` of relative affine
 lines. -/
 lemma isClosedImmersion_deformationSpaceMap_bot [IsClosedImmersion h]
-    (hJ : ∀ ⦃U' : X'.AffineZariskiSite⦄ ⦃U : X.AffineZariskiSite⦄ (hU : U'.1 ≤ h ⁻¹ᵁ U.1),
-      ((⊥ : X.IdealSheafData).siteIdeal U).map (h.appLE U.1 U'.1 hU).hom ≤
+    (hJ : ∀ ⦃U' : X'.AffineZariskiSite⦄ ⦃U : X.AffineZariskiSite⦄ (hU : U'.val ≤ h ⁻¹ᵁ U.val),
+      ((⊥ : X.IdealSheafData).siteIdeal U).map (h.appLE U.val U'.val hU).hom ≤
         (⊥ : X'.IdealSheafData).siteIdeal U') :
     IsClosedImmersion (deformationSpaceMap h ⊥ ⊥ hJ) := by
   have : IsClosedImmersion (AffineSpace.map (ULift.{u} (Fin 1)) h) :=
@@ -302,8 +302,8 @@ D_⊥ X' ⟶ D_⊥ X
 ```
 -/
 lemma isPullback_deformationSpaceMap_bot
-    (hJ : ∀ ⦃U' : X'.AffineZariskiSite⦄ ⦃U : X.AffineZariskiSite⦄ (hU : U'.1 ≤ h ⁻¹ᵁ U.1),
-      ((⊥ : X.IdealSheafData).siteIdeal U).map (h.appLE U.1 U'.1 hU).hom ≤
+    (hJ : ∀ ⦃U' : X'.AffineZariskiSite⦄ ⦃U : X.AffineZariskiSite⦄ (hU : U'.val ≤ h ⁻¹ᵁ U.val),
+      ((⊥ : X.IdealSheafData).siteIdeal U).map (h.appLE U.val U'.val hU).hom ≤
         (⊥ : X'.IdealSheafData).siteIdeal U') :
     IsPullback (deformationSpaceMap h ⊥ ⊥ hJ) (⊥ : X'.IdealSheafData).deformationSpaceProj
       (⊥ : X.IdealSheafData).deformationSpaceProj h := by
@@ -322,32 +322,32 @@ variable [IsOpenImmersion h]
 
 /-- The image `h(U)` of an affine open `U` under an open immersion. -/
 def imageSite (U : X'.AffineZariskiSite) : X.AffineZariskiSite :=
-  ⟨h ''ᵁ U.1, U.2.image_of_isOpenImmersion h⟩
+  ⟨h ''ᵁ U.val, U.property.image_of_isOpenImmersion h⟩
 
 lemma map_siteIdeal_imageSite (U : X'.AffineZariskiSite) :
-    (I.siteIdeal (imageSite h U)).map (h.appIso U.1).hom.hom = (I.comap h).siteIdeal U := by
-  rw [siteIdeal, siteIdeal, ideal_comap_of_isOpenImmersion I h ⟨U.1, U.2⟩]
-  exact Ideal.map_comap_of_equiv (h.appIso U.1).commRingCatIsoToRingEquiv
+    (I.siteIdeal (imageSite h U)).map (h.appIso U.val).hom.hom = (I.comap h).siteIdeal U := by
+  rw [siteIdeal, siteIdeal, ideal_comap_of_isOpenImmersion I h ⟨U.val, U.property⟩]
+  exact Ideal.map_comap_of_equiv (h.appIso U.val).commRingCatIsoToRingEquiv
 
 /-- Along an open immersion `h : X' ⟶ X`, the extended Rees algebra of `h^* I` over an affine
 open `U` is the base change of the one of `I` over `h(U)`. -/
 lemma isPushout_extendedReesPullbackData_imageSite (hJI : J = I.comap h)
     (U : X'.AffineZariskiSite) :
-    IsPushout (h.appLE (imageSite h U).1 U.1 (h.preimage_image_eq U.1).ge)
+    IsPushout (h.appLE (imageSite h U).val U.val (h.preimage_image_eq U.val).ge)
       (I.toReesPresheaf.app (op (imageSite h U))) (J.toReesPresheaf.app (op U))
-      ((extendedReesPullbackData h I J hJ).map (h.preimage_image_eq U.1).ge) := by
+      ((extendedReesPullbackData h I J hJ).map (h.preimage_image_eq U.val).ge) := by
   subst hJI
   have e : (I.siteIdeal (imageSite h U)).map
-      (h.appLE (imageSite h U).1 U.1 (h.preimage_image_eq U.1).ge).hom =
+      (h.appLE (imageSite h U).val U.val (h.preimage_image_eq U.val).ge).hom =
         (I.comap h).siteIdeal U := by
     rw [← map_siteIdeal_imageSite h I U, Scheme.Hom.appIso_hom']
     rfl
-  have : IsIso (h.appLE (imageSite h U).1 U.1 (h.preimage_image_eq U.1).ge) := by
-    have : IsIso (h.appIso U.1).hom := inferInstance
+  have : IsIso (h.appLE (imageSite h U).val U.val (h.preimage_image_eq U.val).ge) := by
+    have : IsIso (h.appIso U.val).hom := inferInstance
     rwa [Scheme.Hom.appIso_hom'] at this
-  have : IsIso ((extendedReesPullbackData h I (I.comap h) hJ).map (h.preimage_image_eq U.1).ge) :=
+  have : IsIso ((extendedReesPullbackData h I (I.comap h) hJ).map (h.preimage_image_eq U.val).ge) :=
     (ConcreteCategory.isIso_iff_bijective _).mpr (Ideal.bijective_extendedReesAlgebraMap
-      (asIso (h.appLE (imageSite h U).1 U.1 _)).commRingCatIsoToRingEquiv _ e)
+      (asIso (h.appLE (imageSite h U).val U.val _)).commRingCatIsoToRingEquiv _ e)
   exact IsPushout.of_horiz_isIso ⟨((extendedReesPullbackData h I _ hJ).app_comp_map _).symm⟩
 
 /-- Along an open immersion `h : X' ⟶ X`, the deformation space of `J = h^* I` is the base change
@@ -371,14 +371,14 @@ variable {V B B' : Scheme.{u}} (g : V ⟶ B) (s : B ⟶ V) (hs : s ≫ g = 𝟙 
 chart. -/
 lemma map_siteIdeal_ker_le_baseChangeSection [IsClosedImmersion s]
     ⦃U' : (pullback g b).AffineZariskiSite⦄ ⦃U : V.AffineZariskiSite⦄
-    (hU : U'.1 ≤ pullback.fst g b ⁻¹ᵁ U.1) :
-    (s.ker.siteIdeal U).map ((pullback.fst g b).appLE U.1 U'.1 hU).hom ≤
+    (hU : U'.val ≤ pullback.fst g b ⁻¹ᵁ U.val) :
+    (s.ker.siteIdeal U).map ((pullback.fst g b).appLE U.val U'.val hU).hom ≤
       (baseChangeSection g s hs b).ker.siteIdeal U' := by
   have : IsClosedImmersion (baseChangeSection g s hs b) :=
     MorphismProperty.of_isPullback (isPullback_baseChangeSection g s hs b).flip ‹_›
   rw [Ideal.map_le_iff_le_comap]
   intro x hx
-  have hx' := s.ideal_ker_le ⟨U.1, U.2⟩ hx
+  have hx' := s.ideal_ker_le ⟨U.val, U.property⟩ hx
   rw [RingHom.mem_ker] at hx'
   rw [Ideal.mem_comap, IdealSheafData.siteIdeal, Hom.ker_apply, RingHom.mem_ker,
     Scheme.Hom.app_eq_appLE, ← CommRingCat.comp_apply, Scheme.Hom.appLE_comp_appLE,
@@ -428,8 +428,8 @@ family of charts covering `V' = V ×_B B'`, the deformation space commutes with 
 `D_{s'} V' = D_s V ×_{𝔸¹_B} 𝔸¹_{B'}`, compatibly with the sections. -/
 theorem exists_isPullback_deformationSpace_baseChange_of_cover [IsClosedImmersion s]
     (hcov : ∀ x : (pullback g b : Scheme.{u}), ∃ (U' : (pullback g b).AffineZariskiSite)
-      (U : V.AffineZariskiSite) (hU : U'.1 ≤ pullback.fst g b ⁻¹ᵁ U.1), x ∈ U'.1 ∧
-        IsPushout ((pullback.fst g b).appLE U.1 U'.1 hU) (s.ker.toReesPresheaf.app (op U))
+      (U : V.AffineZariskiSite) (hU : U'.val ≤ pullback.fst g b ⁻¹ᵁ U.val), x ∈ U'.val ∧
+        IsPushout ((pullback.fst g b).appLE U.val U'.val hU) (s.ker.toReesPresheaf.app (op U))
           ((baseChangeSection g s hs b).ker.toReesPresheaf.app (op U'))
           ((IdealSheafData.extendedReesPullbackData (pullback.fst g b) s.ker
             (baseChangeSection g s hs b).ker

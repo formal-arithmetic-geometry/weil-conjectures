@@ -185,7 +185,7 @@ noncomputable def stalkEquivLocalSubalgebra (x : X) :
       obtain ⟨g, hg⟩ : (f : X.functionField) ∈ Set.range
           (algebraMap (X.presheaf.stalk x) X.functionField) := by
         rw [← coe_localSubalgebra k]
-        exact f.2
+        exact f.property
       exact ⟨g, Subtype.ext hg⟩⟩
 
 @[simp]
@@ -210,7 +210,7 @@ theorem finite_setOf_not_mem_localSubalgebra (f : X.functionField) :
 noncomputable def localPrincipalPartsMap :
     X.functionField →ₗ[k]
       Π₀ x : closedPoints X,
-        X.functionField ⧸ Modules.stalkLattice k (Modules.structureSheafToGeneric X) x.1 :=
+        X.functionField ⧸ Modules.stalkLattice k (Modules.structureSheafToGeneric X) x.val :=
   Modules.principalPartsMap k (Modules.structureSheafToGeneric X) hdim
     (Modules.mem_stalkLattice_structureSheafToGeneric_genericPoint k)
 
@@ -224,7 +224,7 @@ most one, `H¹(X, 𝒪_X) ≅ (⨁_{x closed} K ⧸ 𝒪_{X,x}) ⧸ K`, canonica
 noncomputable def structureSheafH1Equiv :
     Modules.H (SheafOfModules.unit X.ringCatSheaf) 1 ≃ₗ[k]
       (Π₀ x : closedPoints X,
-        X.functionField ⧸ Modules.stalkLattice k (Modules.structureSheafToGeneric X) x.1) ⧸
+        X.functionField ⧸ Modules.stalkLattice k (Modules.structureSheafToGeneric X) x.val) ⧸
         LinearMap.range (localPrincipalPartsMap k X hdim) :=
   Modules.adelicH1Equiv k hdim (Modules.mem_stalkLattice_structureSheafToGeneric_genericPoint k)
     Modules.injective_structureSheafToGeneric_app
@@ -233,7 +233,7 @@ omit [NoetherianSpace X] in
 /-- **`H⁰(X, 𝒪_X)` as an intersection of local rings**: `H⁰(X, 𝒪_X) ≅ ⋂_{x closed} 𝒪_{X,x}`. -/
 noncomputable def structureSheafH0Equiv :
     Modules.H (SheafOfModules.unit X.ringCatSheaf) 0 ≃ₗ[k]
-      ↥(⨅ x : closedPoints X, Modules.stalkLattice k (Modules.structureSheafToGeneric X) x.1) :=
+      ↥(⨅ x : closedPoints X, Modules.stalkLattice k (Modules.structureSheafToGeneric X) x.val) :=
   Modules.adelicH0Equiv k hdim (Modules.mem_stalkLattice_structureSheafToGeneric_genericPoint k)
     Modules.injective_structureSheafToGeneric_app
 
@@ -244,7 +244,8 @@ omit [NoetherianSpace X] in
 /-- On a proper integral curve, `⋂_{x closed} 𝒪_{X,x}` is finite-dimensional over `k`. -/
 theorem finiteDimensional_iInf_localSubalgebra :
     FiniteDimensional k
-      ↥(⨅ x : closedPoints X, Modules.stalkLattice k (Modules.structureSheafToGeneric X) x.1) := by
+      ↥(⨅ x : closedPoints X, Modules.stalkLattice k (Modules.structureSheafToGeneric X) x.val) :=
+          by
   have : (SheafOfModules.unit X.ringCatSheaf).IsFinitePresentation := by
     have : (SheafOfModules.unit X.ringCatSheaf).IsInvertible :=
       SheafOfModules.instIsInvertibleUnit.{u, u, u}
@@ -259,7 +260,7 @@ finite-dimensional over `k`: it is `H¹(X, 𝒪_X)`. -/
 theorem finiteDimensional_quotient_range_localPrincipalPartsMap :
     FiniteDimensional k
       ((Π₀ x : closedPoints X,
-        X.functionField ⧸ Modules.stalkLattice k (Modules.structureSheafToGeneric X) x.1) ⧸
+        X.functionField ⧸ Modules.stalkLattice k (Modules.structureSheafToGeneric X) x.val) ⧸
         LinearMap.range (localPrincipalPartsMap k X hdim)) := by
   have : (SheafOfModules.unit X.ringCatSheaf).IsFinitePresentation := by
     have : (SheafOfModules.unit X.ringCatSheaf).IsInvertible :=

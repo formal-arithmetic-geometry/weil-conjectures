@@ -232,7 +232,7 @@ section Neighbourhoods
 /-- The projection `S_(y) ×_Y X ⟶ V ×_Y X` for an affine pointed étale neighbourhood `(V, v)`
 of `y`, induced by the leg `S_(y) ⟶ V` of the limit cone of the strict localization. -/
 noncomputable def strictLocalizationPullbackLeg (x : Scheme.AffinePointedEtaleNeighborhood y) :
-    pullback (Scheme.strictLocalizationToBase y) f ⟶ pullback x.obj.1.hom f :=
+    pullback (Scheme.strictLocalizationToBase y) f ⟶ pullback x.obj.obj.hom f :=
   pullback.map _ _ _ _ ((Scheme.strictLocalizationCone y).π.app x) (𝟙 X) (𝟙 Y)
     (by simp) (by simp)
 
@@ -254,7 +254,7 @@ neighbourhood `(V, v)` factors through `S_(y) ×_Y X`. -/
 lemma fibreToStrictLocalization_comp_strictLocalizationPullbackLeg
     (x : Scheme.AffinePointedEtaleNeighborhood y) :
     fibreToStrictLocalization f y a b hab ≫ strictLocalizationPullbackLeg f y x =
-      fibreToPullback f y a b hab x.obj.1 x.obj.2 := by
+      fibreToPullback f y a b hab x.obj.obj x.obj.val := by
   apply pullback.hom_ext
   · rw [Category.assoc, strictLocalizationPullbackLeg_fst, fibreToStrictLocalization_fst_assoc,
       Scheme.spec_map_strictHenselizationEval_comp_strictLocalizationCone_π_app,
@@ -286,18 +286,18 @@ for the cofiltered system of the `V ×_Y X` with `V` refining a fixed affine nei
 theorem strictLocalizationPullback_sections [IsProper f] :
     (∀ τ : ((pullback.snd (Scheme.strictLocalizationToBase y) f)^*[AddCommGrpCat.{u + 1}].obj
         F).obj.obj (op (Scheme.Etale.mk (𝟙 _))),
-      ∃ (x : Scheme.AffinePointedEtaleNeighborhood y) (s : F.obj.obj (op (f.Etale.obj x.obj.1))),
+      ∃ (x : Scheme.AffinePointedEtaleNeighborhood y) (s : F.obj.obj (op (f.Etale.obj x.obj.obj))),
         pullSection (pullback.snd (Scheme.strictLocalizationToBase y) f) F
-          (V := Scheme.Etale.mk (𝟙 _)) (U := f.Etale.obj x.obj.1)
+          (V := Scheme.Etale.mk (𝟙 _)) (U := f.Etale.obj x.obj.obj)
           (strictLocalizationPullbackLeg f y x)
           ((strictLocalizationPullbackLeg_snd f y x).trans (Category.id_comp _).symm) s = τ) ∧
-    ∀ (x : Scheme.AffinePointedEtaleNeighborhood y) (s : F.obj.obj (op (f.Etale.obj x.obj.1))),
+    ∀ (x : Scheme.AffinePointedEtaleNeighborhood y) (s : F.obj.obj (op (f.Etale.obj x.obj.obj))),
       pullSection (pullback.snd (Scheme.strictLocalizationToBase y) f) F
-          (V := Scheme.Etale.mk (𝟙 _)) (U := f.Etale.obj x.obj.1)
+          (V := Scheme.Etale.mk (𝟙 _)) (U := f.Etale.obj x.obj.obj)
           (strictLocalizationPullbackLeg f y x)
           ((strictLocalizationPullbackLeg_snd f y x).trans (Category.id_comp _).symm) s = 0 →
         ∃ (x' : Scheme.AffinePointedEtaleNeighborhood y) (g : x' ⟶ x),
-          F.obj.map (f.Etale.map g.hom.1).op s = 0 := by
+          F.obj.map (f.Etale.map g.hom.hom).op s = 0 := by
   let D₀ := InitiallySmall.CofilteredInitialModel.{u} (Scheme.AffinePointedEtaleNeighborhood y)
   let ι₀ := InitiallySmall.fromCofilteredInitialModel.{u}
     (Scheme.AffinePointedEtaleNeighborhood y)
@@ -328,7 +328,7 @@ theorem strictLocalizationPullback_sections [IsProper f] :
       (Scheme.isLimitStrictLocalizationConePullback y f))
   have hcπ (j : CategoryTheory.Over d₀) :
       c.π.app j = strictLocalizationPullbackLeg f y (Φ.obj j) := by
-    have h₁ : c.π.app j = pullback.lift (f := (Φ.obj j).obj.1.hom) (g := f)
+    have h₁ : c.π.app j = pullback.lift (f := (Φ.obj j).obj.obj.hom) (g := f)
         (pullback.fst _ _ ≫ (Scheme.strictLocalizationCone y).π.app (Φ.obj j))
         (pullback.snd (Scheme.strictLocalizationToBase y) f)
         (by simp [pullback.condition]) ≫ 𝟙 _ := rfl
@@ -340,15 +340,15 @@ theorem strictLocalizationPullback_sections [IsProper f] :
     rw [hcπ]
     exact (strictLocalizationPullbackLeg_snd f y _).symm
   have (j : CategoryTheory.Over d₀) : CompactSpace (U.obj j).left := by
-    have : CompactSpace ((𝟭 Scheme).obj (Φ.obj j).obj.1.left) :=
-      inferInstanceAs (CompactSpace (Φ.obj j).obj.1.left)
-    exact QuasiCompact.compactSpace_of_compactSpace (pullback.fst (Φ.obj j).obj.1.hom f)
+    have : CompactSpace ((𝟭 Scheme).obj (Φ.obj j).obj.obj.left) :=
+      inferInstanceAs (CompactSpace (Φ.obj j).obj.obj.left)
+    exact QuasiCompact.compactSpace_of_compactSpace (pullback.fst (Φ.obj j).obj.obj.hom f)
   have (j : CategoryTheory.Over d₀) : QuasiSeparatedSpace (U.obj j).left := by
-    have : QuasiSeparatedSpace ((𝟭 Scheme).obj (Φ.obj j).obj.1.left) :=
-      inferInstanceAs (QuasiSeparatedSpace (Φ.obj j).obj.1.left)
-    exact quasiSeparatedSpace_of_quasiSeparated (pullback.fst (Φ.obj j).obj.1.hom f)
+    have : QuasiSeparatedSpace ((𝟭 Scheme).obj (Φ.obj j).obj.obj.left) :=
+      inferInstanceAs (QuasiSeparatedSpace (Φ.obj j).obj.obj.left)
+    exact quasiSeparatedSpace_of_quasiSeparated (pullback.fst (Φ.obj j).obj.obj.hom f)
   have {j k : CategoryTheory.Over d₀} (g : j ⟶ k) : IsAffineHom (U.map g).left :=
-    isAffineHom_etale_map_left f (V := (Φ.obj j).obj.1) (W := (Φ.obj k).obj.1) _
+    isAffineHom_etale_map_left f (V := (Φ.obj j).obj.obj) (W := (Φ.obj k).obj.obj) _
   refine ⟨fun τ ↦ ?_, fun x s hs ↦ ?_⟩
   · obtain ⟨j, s, hs⟩ := exists_pullSection_eq_of_isLimit F U c j₀ hj₀ _ ht hc τ
     refine ⟨Φ.obj j, s, ?_⟩
@@ -358,10 +358,10 @@ theorem strictLocalizationPullback_sections [IsProper f] :
     let j := c'.left
     let h : Φ.obj j ⟶ x := c'.hom
     have hs' : pullSection (pullback.snd (Scheme.strictLocalizationToBase y) f) F
-        (V := Scheme.Etale.mk (𝟙 _)) (U := f.Etale.obj (Φ.obj j).obj.1)
+        (V := Scheme.Etale.mk (𝟙 _)) (U := f.Etale.obj (Φ.obj j).obj.obj)
         (strictLocalizationPullbackLeg f y (Φ.obj j))
         ((strictLocalizationPullbackLeg_snd f y _).trans (Category.id_comp _).symm)
-        (F.obj.map (f.Etale.map h.hom.1).op s) = 0 := by
+        (F.obj.map (f.Etale.map h.hom.hom).op s) = 0 := by
       rw [← pullSection_comp, ← hs]
       refine pullSection_congr _ _ _ ?_ _
       apply pullback.hom_ext
@@ -374,7 +374,7 @@ theorem strictLocalizationPullback_sections [IsProper f] :
     obtain ⟨j', g, hg⟩ := exists_map_eq_zero_of_pullSection_eq_zero_of_isLimit F U c j₀ hj₀ _ ht
       hc j _ ((pullSection_congr _ _ _ (hcπ j) _).trans hs')
     refine ⟨Φ.obj j', Φ.map g ≫ h, ?_⟩
-    have e : (Φ.map g ≫ h).hom.1 = (Φ.map g).hom.1 ≫ h.hom.1 := rfl
+    have e : (Φ.map g ≫ h).hom.hom = (Φ.map g).hom.hom ≫ h.hom.hom := rfl
     rw [e, Functor.map_comp, op_comp, Functor.map_comp, ConcreteCategory.comp_apply]
     exact hg
 
@@ -394,9 +394,9 @@ theorem bijective_stalkToFibreSections_of_isProper [IsProper f] [IsAlgClosed Ω]
   have hfib := bijective_restrictAlong_fibreToStrictLocalization f y a b F h
   -- the image of a germ over an affine neighbourhood factors through `S_(y) ×_Y X`
   have key (x : Scheme.AffinePointedEtaleNeighborhood y)
-      (s : F.obj.obj (op (f.Etale.obj x.obj.1))) :
+      (s : F.obj.obj (op (f.Etale.obj x.obj.obj))) :
       stalkToFibreSections f y a b h.w F
-          ((pointSmallEtale y).toPresheafFiber x.obj.1 x.obj.2
+          ((pointSmallEtale y).toPresheafFiber x.obj.obj x.obj.val
             ((f)_*[AddCommGrpCat.{u + 1}].obj F).obj s) =
         restrictAlong (pullback.snd (Scheme.strictLocalizationToBase y) f) F
           (fibreToStrictLocalization f y a b h.w) a
@@ -405,7 +405,7 @@ theorem bijective_stalkToFibreSections_of_isProper [IsProper f] [IsAlgClosed Ω]
           (fibreToStrictLocalization f y a b h.w)
           ((Category.comp_id _).trans (Category.id_comp _).symm)
           (pullSection (pullback.snd (Scheme.strictLocalizationToBase y) f) F
-            (V := Scheme.Etale.mk (𝟙 _)) (U := f.Etale.obj x.obj.1)
+            (V := Scheme.Etale.mk (𝟙 _)) (U := f.Etale.obj x.obj.obj)
             (strictLocalizationPullbackLeg f y x)
             ((strictLocalizationPullbackLeg_snd f y x).trans (Category.id_comp _).symm) s) := by
     rw [toPresheafFiber_stalkToFibreSections, fibreRestriction_apply, restrictAlong_pullSection]
@@ -414,16 +414,16 @@ theorem bijective_stalkToFibreSections_of_isProper [IsProper f] [IsAlgClosed Ω]
   -- every germ is represented over an affine neighbourhood
   have germ (z : ToType ((pointSmallEtale y).presheafFiber.obj
       ((f)_*[AddCommGrpCat.{u + 1}].obj F).obj)) :
-      ∃ (x : Scheme.AffinePointedEtaleNeighborhood y) (s : F.obj.obj (op (f.Etale.obj x.obj.1))),
-        (pointSmallEtale y).toPresheafFiber x.obj.1 x.obj.2
+      ∃ (x : Scheme.AffinePointedEtaleNeighborhood y) (s : F.obj.obj (op (f.Etale.obj x.obj.obj))),
+        (pointSmallEtale y).toPresheafFiber x.obj.obj x.obj.val
           ((f)_*[AddCommGrpCat.{u + 1}].obj F).obj s = z := by
     obtain ⟨V, v, s, rfl⟩ := (pointSmallEtale y).toPresheafFiber_jointly_surjective z
     obtain ⟨x, ⟨g⟩⟩ := Scheme.AffinePointedEtaleNeighborhood.exists_hom y
       (Functor.elementsMk _ V v)
-    refine ⟨x, ((f)_*[AddCommGrpCat.{u + 1}].obj F).obj.map g.1.op s, ?_⟩
-    exact (GrothendieckTopology.Point.toPresheafFiber_w_apply _ g.1 x.obj.2 _ s).trans
+    refine ⟨x, ((f)_*[AddCommGrpCat.{u + 1}].obj F).obj.map g.hom.op s, ?_⟩
+    exact (GrothendieckTopology.Point.toPresheafFiber_w_apply _ g.hom x.obj.val _ s).trans
       (congrArg (fun w ↦ (pointSmallEtale y).toPresheafFiber V w
-        ((f)_*[AddCommGrpCat.{u + 1}].obj F).obj s) g.2)
+        ((f)_*[AddCommGrpCat.{u + 1}].obj F).obj s) g.map_val)
   refine ⟨fun z₁ z₂ e ↦ ?_, fun σ ↦ ?_⟩
   · rw [← sub_eq_zero]
     have hz : stalkToFibreSections f y a b h.w F (z₁ - z₂) = 0 := by
@@ -432,16 +432,16 @@ theorem bijective_stalkToFibreSections_of_isProper [IsProper f] [IsAlgClosed Ω]
     rw [← hs] at hz ⊢
     rw [key] at hz
     obtain ⟨x', g, hg⟩ := hinj x s (hfib.1 (hz.trans (map_zero _).symm))
-    have e₁ : (pointSmallEtale y).toPresheafFiber x.obj.1 x.obj.2
+    have e₁ : (pointSmallEtale y).toPresheafFiber x.obj.obj x.obj.val
         ((f)_*[AddCommGrpCat.{u + 1}].obj F).obj s =
-        (pointSmallEtale y).toPresheafFiber x'.obj.1 x'.obj.2
+        (pointSmallEtale y).toPresheafFiber x'.obj.obj x'.obj.val
           ((f)_*[AddCommGrpCat.{u + 1}].obj F).obj
-          (((f)_*[AddCommGrpCat.{u + 1}].obj F).obj.map g.hom.1.op s) := by
-      exact ((GrothendieckTopology.Point.toPresheafFiber_w_apply _ g.hom.1 x'.obj.2
+          (((f)_*[AddCommGrpCat.{u + 1}].obj F).obj.map g.hom.hom.op s) := by
+      exact ((GrothendieckTopology.Point.toPresheafFiber_w_apply _ g.hom.hom x'.obj.val
         ((f)_*[AddCommGrpCat.{u + 1}].obj F).obj s).trans
-        (congrArg (fun w ↦ (pointSmallEtale y).toPresheafFiber x.obj.1 w
-          ((f)_*[AddCommGrpCat.{u + 1}].obj F).obj s) g.hom.2)).symm
-    have e₂ : ((f)_*[AddCommGrpCat.{u + 1}].obj F).obj.map g.hom.1.op s = 0 := hg
+        (congrArg (fun w ↦ (pointSmallEtale y).toPresheafFiber x.obj.obj w
+          ((f)_*[AddCommGrpCat.{u + 1}].obj F).obj s) g.hom.map_val)).symm
+    have e₂ : ((f)_*[AddCommGrpCat.{u + 1}].obj F).obj.map g.hom.hom.op s = 0 := hg
     rw [e₁, e₂, map_zero]
   · obtain ⟨τ, rfl⟩ := hfib.2 σ
     obtain ⟨x, s, rfl⟩ := hsurj τ

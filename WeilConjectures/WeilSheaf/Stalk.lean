@@ -198,10 +198,10 @@ theorem exists_nontrivial_stalk_of_not_isZero
     LocallyOfFiniteType.isLocallyNoetherian f.geometricFiberToAlgebraicClosure
   -- an affine open on which `F` is nonzero
   obtain ⟨A, hA⟩ : ∃ A : f.geometricFiber.affineOpens,
-      ¬ IsZero ((A.1.ι)^*ᵃ[l].obj F.obj.carrier) := by
+      ¬ IsZero ((A.val.ι)^*ᵃ[l].obj F.obj.carrier) := by
     by_contra! hcon
-    have hcov : Presieve.ofArrows (fun A : f.geometricFiber.affineOpens ↦ (A.1 : Scheme.{u}))
-        (fun A ↦ A.1.ι) ∈ Scheme.proetalePrecoverage f.geometricFiber := by
+    have hcov : Presieve.ofArrows (fun A : f.geometricFiber.affineOpens ↦ (A.val : Scheme.{u}))
+        (fun A ↦ A.val.ι) ∈ Scheme.proetalePrecoverage f.geometricFiber := by
       refine Scheme.zariskiPrecoverage_le_proetalePrecoverage _
         ((Scheme.ofArrows_mem_precoverage_iff _).mpr ⟨fun x ↦ ?_, fun A ↦ inferInstance⟩)
       obtain ⟨_, ⟨U, hU, rfl⟩, hx, -⟩ :=
@@ -209,15 +209,15 @@ theorem exists_nontrivial_stalk_of_not_isZero
       exact ⟨⟨U, hU⟩, ⟨x, hx⟩, rfl⟩
     have : IsIso (0 : F.obj.carrier ⟶ 0) := ProEtale.isIso_of_isIso_adicUpperStar l _ hcov _
       fun A ↦ by
-        have hz' : IsZero ((A.1.ι)^*ᵃ[l].obj 0) := Functor.map_isZero _ (isZero_zero _)
-        rw [(hcon A).eq_of_src ((A.1.ι)^*ᵃ[l].map 0) ((hcon A).iso hz').hom]
+        have hz' : IsZero ((A.val.ι)^*ᵃ[l].obj 0) := Functor.map_isZero _ (isZero_zero _)
+        rw [(hcon A).eq_of_src ((A.val.ι)^*ᵃ[l].map 0) ((hcon A).iso hz').hom]
         infer_instance
     exact hH ((isZero_zero _).of_iso (asIso (0 : F.obj.carrier ⟶ 0)))
-  set G := (A.1.ι)^*ᵃ[l].obj F.obj.carrier
-  have : IsAffine A.1 := A.2
-  have : IsNoetherian A.1 := {}
+  set G := (A.val.ι)^*ᵃ[l].obj F.obj.carrier
+  have : IsAffine A.val := A.property
+  have : IsNoetherian A.val := {}
   obtain ⟨κ, hκ, Z, i, hi, -, hcover, hlisse⟩ :=
-    (F.isAdicConstructibleSheaf_carrier.upperStar A.1.ι).isAdicStratifiedLisseSheaf
+    (F.isAdicConstructibleSheaf_carrier.upperStar A.val.ι).isAdicStratifiedLisseSheaf
   have hZ (k : κ) : TopologicalSpace.NoetherianSpace (Z k) :=
     (i k).isEmbedding.isInducing.noetherianSpace
   have hqc (k : κ) : QuasiCompact (i k) := by
@@ -237,23 +237,23 @@ theorem exists_nontrivial_stalk_of_not_isZero
   obtain ⟨z, hz, hnt⟩ := (hlisse k).exists_isClosed_nontrivial_globalSections_upperStar hk
     (AlgebraicClosure k₀)
   obtain ⟨sz, hsz⟩ :=
-    (i k ≫ A.1.ι ≫ f.geometricFiberToAlgebraicClosure).exists_spec_base_eq_of_isClosed
+    (i k ≫ A.val.ι ≫ f.geometricFiberToAlgebraicClosure).exists_spec_base_eq_of_isClosed
       z hz
   have hnt' := hnt sz hsz
-  set s := sz ≫ i k ≫ A.1.ι
+  set s := sz ≫ i k ≫ A.val.ι
   have hs : Nontrivial ((Sheaf.Γ _ (WeilCoefficients.{u} l)).obj
       ((s)^*[_].obj F.obj.carrier.X)) := by
     let e := (Sheaf.Γ _ (WeilCoefficients.{u} l)).mapIso
-      ((ProEtale.upperStarComp _ sz (i k ≫ A.1.ι)).app F.obj.carrier.X ≪≫
-        (sz)^*[_].mapIso ((ProEtale.upperStarComp _ (i k) A.1.ι).app F.obj.carrier.X))
+      ((ProEtale.upperStarComp _ sz (i k ≫ A.val.ι)).app F.obj.carrier.X ≪≫
+        (sz)^*[_].mapIso ((ProEtale.upperStarComp _ (i k) A.val.ι).app F.obj.carrier.X))
     exact @Equiv.nontrivial _ _ e.toLinearEquiv.toEquiv hnt'
   -- the image of `s` is a closed point of the geometric fiber, lying over a finite point
   have : JacobsonSpace f.geometricFiber :=
     LocallyOfFiniteType.jacobsonSpace f.geometricFiberToAlgebraicClosure
   have hsc : IsClosed {s.base (IsLocalRing.closedPoint (AlgebraicClosure k₀))} := by
-    have hlc : IsLocallyClosed ((i k ≫ A.1.ι).base '' {z}) :=
-      hz.isLocallyClosed.image (i k ≫ A.1.ι).isEmbedding.isInducing
-        (i k ≫ A.1.ι).isLocallyClosed_range
+    have hlc : IsLocallyClosed ((i k ≫ A.val.ι).base '' {z}) :=
+      hz.isLocallyClosed.image (i k ≫ A.val.ι).isEmbedding.isInducing
+        (i k ≫ A.val.ι).isLocallyClosed_range
     rw [Set.image_singleton, ← hsz, ← Scheme.Hom.comp_apply] at hlc
     exact isClosed_singleton_of_isLocallyClosed_singleton hlc
   set x := (s ≫ f.geometricFiberProj).base (IsLocalRing.closedPoint (AlgebraicClosure k₀))
@@ -318,13 +318,13 @@ of the local Frobenius `Fₓ` satisfies `|ι α| = q_x ^ (w / 2)`, with `q_x` th
 cardinality at `x`. -/
 def IsPunctuallyPureOfWeight (ι : PadicAlgCl l →+* ℂ) (F : WeilSheaf k₀ l X) (w : ℝ) : Prop :=
   ∀ x : X.finitePoints,
-    (F.stalk x).IsPureOfWeight ι ((X ↘ Spec (CommRingCat.of k₀)).residueCard x.1) w
+    (F.stalk x).IsPureOfWeight ι ((X ↘ Spec (CommRingCat.of k₀)).residueCard x.val) w
 
 /-- `F` has weights at most `w`: at every closed point `x`, every eigenvalue `α` of the local
 Frobenius `Fₓ` satisfies `|ι α| ≤ q_x ^ (w / 2)`. -/
 def HasWeightsAtMost (ι : PadicAlgCl l →+* ℂ) (F : WeilSheaf k₀ l X) (w : ℝ) : Prop :=
   ∀ x : X.finitePoints,
-    (F.stalk x).HasWeightsAtMost ι ((X ↘ Spec (CommRingCat.of k₀)).residueCard x.1) w
+    (F.stalk x).HasWeightsAtMost ι ((X ↘ Spec (CommRingCat.of k₀)).residueCard x.val) w
 
 /-- A punctually pure sheaf has weights at most its weight. -/
 theorem IsPunctuallyPureOfWeight.hasWeightsAtMost {ι : PadicAlgCl l →+* ℂ}
@@ -390,7 +390,7 @@ theorem exists_injective_globalSectionsToStalkObj
         z hz
       exact ⟨s, hs ▸ hzC⟩
     choose s hs using hC
-    refine ⟨hfin.toFinset.attach.image fun C ↦ s C.1 (hfin.mem_toFinset.1 C.2), fun y ↦ ?_⟩
+    refine ⟨hfin.toFinset.attach.image fun C ↦ s C.val (hfin.mem_toFinset.1 C.property), fun y ↦ ?_⟩
     let C := irreducibleComponent y
     have hCm : C ∈ irreducibleComponents (Z k) := irreducibleComponent_mem_irreducibleComponents y
     have hη := hCm.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents C hCm)

@@ -92,8 +92,8 @@ lemma exists_lt_diff_subset_stratum (U : TopologicalSpace.Opens X) (hU : U ≠ �
   obtain ⟨N, hN, hNs⟩ := isOpen_induced_iff.mp (isOpen_interior (s := s k))
   refine ⟨U ⊔ ⟨N, hN⟩, ?_, k, ?_⟩
   · obtain ⟨c, hc⟩ := hk
-    refine lt_of_le_of_ne le_sup_left fun h ↦ c.2 ?_
-    have : c.1 ∈ (U ⊔ ⟨N, hN⟩ : TopologicalSpace.Opens X) := by
+    refine lt_of_le_of_ne le_sup_left fun h ↦ c.property ?_
+    have : c.val ∈ (U ⊔ ⟨N, hN⟩ : TopologicalSpace.Opens X) := by
       rw [← hNs] at hc
       exact Or.inr hc
     rwa [← h] at this
@@ -200,7 +200,7 @@ theorem Etale.exists_filtration_isFiniteLocallyConstant [Finite Λ] {X : Scheme.
         ((Scheme.Opens.ι (V 0))^*[ModuleCat.{u + 1} Λ].obj F)) := by
       rw [hV0]
       have : IsEmpty (⊥ : X.Opens).toScheme := 
-        ⟨fun x ↦ TopologicalSpace.Opens.mem_bot.mp x.2⟩
+        ⟨fun x ↦ TopologicalSpace.Opens.mem_bot.mp x.property⟩
       exact Functor.map_isZero _ (Scheme.Etale.isZero_sheaf_of_isEmpty _)
     exact h0.of_iso (Subobject.underlyingIso _)
   · obtain ⟨Z, i, _, hi⟩ := exists_isClosedImmersion_range_eq_compl (⊤ : X.Opens).ι

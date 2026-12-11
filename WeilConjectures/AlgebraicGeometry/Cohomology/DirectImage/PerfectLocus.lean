@@ -154,13 +154,13 @@ theorem exists_mem_isFiniteLocallyFreeInDegree_restrict (hℱ : ℱ.IsFlatOver f
   have hV : t' ∈ V := ⟨gs.base x, hs ⟨x, rfl⟩, hx⟩
   have hgV : Set.range (V.ι ≫ g).base ⊆ Set.range U.ι.base := by
     rintro _ ⟨w, rfl⟩
-    obtain ⟨u, -, hu⟩ := w.2
+    obtain ⟨u, -, hu⟩ := w.property
     exact ⟨u, by simpa using hu⟩
   let gV := IsOpenImmersion.lift U.ι (V.ι ≫ g) hgV
   have hgV' : gV ≫ U.ι = V.ι ≫ g := IsOpenImmersion.lift_fac _ _ _
   have hrange : Set.range gV.base ⊆ UP := by
     rintro _ ⟨w, rfl⟩
-    obtain ⟨u, hu, hu'⟩ := w.2
+    obtain ⟨u, hu, hu'⟩ := w.property
     have : U.ι.base (gV.base w) = U.ι.base u := by
       rw [← Scheme.Hom.comp_apply, hgV', Scheme.Hom.comp_apply]
       exact hu'.symm

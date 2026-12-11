@@ -30,8 +30,8 @@ structure GradedLineFractionChart {S T : Scheme.{u}} (h : T ⟶ S)
     (A : S.GradedAlgebraData) (L : T.Modules) where
   U : S.affineOpens
   W : T.affineOpens
-  hWU : W.1 ≤ h ⁻¹ᵁ U.1
-  l : Γ(L, W.1)
+  hWU : W.val ≤ h ⁻¹ᵁ U.val
+  l : Γ(L, W.val)
   hl : IsFreeGenerator l
   d : ℕ
   hd : 0 < d
@@ -41,7 +41,7 @@ structure GradedLineFractionChart {S T : Scheme.{u}} (h : T ⟶ S)
 abbrev GradedLineFractionCoefficients {S T : Scheme.{u}} (h : T ⟶ S)
     (A : S.GradedAlgebraData) (L : T.Modules) :=
   ∀ (U : S.affineOpens) (W : T.affineOpens),
-    W.1 ≤ h ⁻¹ᵁ U.1 → Γ(L, W.1) → (n : ℕ) → A.grading U n → Γ(T, W.1)
+    W.val ≤ h ⁻¹ᵁ U.val → Γ(L, W.val) → (n : ℕ) → A.grading U n → Γ(T, W.val)
 
 namespace GradedLineFractionChart
 
@@ -49,7 +49,7 @@ variable {S T : Scheme.{u}} {h : T ⟶ S} {A : S.GradedAlgebraData} {L : T.Modul
   (c : GradedLineFractionCoefficients h A L)
 
 /-- The coefficient at the chosen denominator. -/
-abbrev coefficient (i : GradedLineFractionChart h A L) : Γ(T, i.W.1) :=
+abbrev coefficient (i : GradedLineFractionChart h A L) : Γ(T, i.W.val) :=
   c i.U i.W i.hWU i.l i.d i.e
 
 /-- The affine spectrum of the ordinary localization at the denominator coefficient. -/
@@ -59,8 +59,8 @@ noncomputable abbrev domain (i : GradedLineFractionChart h A L) : Scheme.{u} :=
 /-- Its canonical open immersion into the source scheme. -/
 noncomputable def source (i : GradedLineFractionChart h A L) : domain c i ⟶ T :=
   Spec.map (CommRingCat.ofHom
-    (algebraMap Γ(T, i.W.1) (Localization.Away (coefficient c i)))) ≫
-      i.W.2.isoSpec.inv ≫ i.W.1.ι
+    (algebraMap Γ(T, i.W.val) (Localization.Away (coefficient c i)))) ≫
+      i.W.property.isoSpec.inv ≫ i.W.val.ι
 
 instance (i : GradedLineFractionChart h A L) : IsOpenImmersion (source c i) := by
   dsimp only [source]

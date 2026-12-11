@@ -44,7 +44,7 @@ lemma exists_isAffineOpen_range_subset {Ω : Type u} [Field Ω] {S W : Scheme.{u
     (U := a ⁻¹ᵁ N) hpN
   refine ⟨W', N, hW', hN, ?_, ?_⟩
   · rintro _ ⟨y, rfl⟩
-    exact hsub y.2
+    exact hsub y.property
   · rintro _ ⟨y, rfl⟩
     rwa [Subsingleton.elim y p]
 

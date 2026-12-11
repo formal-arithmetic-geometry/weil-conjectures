@@ -105,10 +105,10 @@ def BrownHypothesesFor
         ∃ hSums : HasCoproducts.{u + 1} L.FullSubcategory,
           letI := hSums
           ∀ (G : Type (u + 1)) [Category.{u + 1} G] (e : G ≌ S.FullSubcategory)
-            (hL : ∀ g : G, L (e.functor.obj g).1),
+            (hL : ∀ g : G, L (e.functor.obj g).obj),
             (∀ g : G, IsCompactObject
-              (⟨(e.functor.obj g).1, hL g⟩ : L.FullSubcategory)) ∧
+              (⟨(e.functor.obj g).obj, hL g⟩ : L.FullSubcategory)) ∧
             IsTriangulatedGeneratingFamily
-              (fun g : G ↦ (⟨(e.functor.obj g).1, hL g⟩ : L.FullSubcategory))
+              (fun g : G ↦ (⟨(e.functor.obj g).obj, hL g⟩ : L.FullSubcategory))
 
 end CategoryTheory

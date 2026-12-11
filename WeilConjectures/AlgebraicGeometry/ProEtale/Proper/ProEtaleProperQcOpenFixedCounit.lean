@@ -115,7 +115,7 @@ private theorem fixed_shriek_specialization_zero_general
       refine ⟨fun {H} hH ↦ ?_⟩
       have (j : E.I₀) : IsAffine (T j).left := hW j
       exact IsCompactOpenCovered.of_finite_of_isSpectralMap
-        (fun j ↦ (f j).left.isSpectralMap) (fun q _ ↦ hsurj q) H.2 hH.isCompact
+        (fun j ↦ (f j).left.isSpectralMap) (fun q _ ↦ hsurj q) H.is_open' hH.isCompact
     · apply (Scheme.ofArrows_mem_precoverage_iff _).mpr
       refine ⟨hsurj, fun j ↦ ?_⟩
       have := hw j

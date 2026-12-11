@@ -38,14 +38,14 @@ private theorem zero_flat_proper {X S : Scheme.{u}} (f : X ⟶ S)
   constructor
   · intro V U e
     have he : (𝟙 M : M ⟶ M) = 0 := hM.eq_of_src _ _
-    have : Subsingleton Γ(M, U.1) := by
+    have : Subsingleton Γ(M, U.val) := by
       refine ⟨fun a b ↦ ?_⟩
-      have ha := congrArg (fun t : M ⟶ M ↦ (t.val.app (op U.1)).hom a) he
-      have hb := congrArg (fun t : M ⟶ M ↦ (t.val.app (op U.1)).hom b) he
+      have ha := congrArg (fun t : M ⟶ M ↦ (t.val.app (op U.val)).hom a) he
+      have hb := congrArg (fun t : M ⟶ M ↦ (t.val.app (op U.val)).hom b) he
       change a = 0 at ha
       change b = 0 at hb
       exact ha.trans hb.symm
-    let : Module Γ(S, V.1) Γ(M, U.1) := Module.compHom _ (f.appLE V.1 U.1 e).hom
+    let : Module Γ(S, V.val) Γ(M, U.val) := Module.compHom _ (f.appLE V.val U.val e).hom
     infer_instance
   · have hz (x : X) : Subsingleton (M.presheaf.stalk x) :=
       AddCommGrpCat.subsingleton_of_isZero

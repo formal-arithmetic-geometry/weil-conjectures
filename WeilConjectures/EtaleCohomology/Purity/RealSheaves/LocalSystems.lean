@@ -549,7 +549,8 @@ noncomputable def Scheme.galoisRepFunctor
     { toLinearMap :=
         (((Scheme.pointSmallEtale s).sheafFiber (A := ModuleCat.{u + 1} Λ)).map f.hom).hom
       isIntertwining' g := LinearMap.ext fun v ↦
-        Scheme.IsFiniteLocallyConstantSheaf.galoisAct_naturality s G g F.2 F'.2 f.hom v }
+        Scheme.IsFiniteLocallyConstantSheaf.galoisAct_naturality s G g F.property F'.property f.hom
+            v }
   map_id F := by
     ext v
     simp
@@ -598,8 +599,10 @@ instance [ConnectedSpace Y] [PreGaloisCategory.IsNaturalSMul (Scheme.FiniteEtale
         ((sheafCompose _ (CategoryTheory.forget (ModuleCat.{u + 1} Λ))).map g.hom)
     have h' : f' = g' := Scheme.FiniteLocallyConstant.hom_ext_of_sheafFiber s fun z ↦ by
       apply (F'.property.stalkEquiv s).symm.injective
-      have e₁ := Scheme.IsFiniteLocallyConstantSheaf.stalkEquiv_symm_naturality s F.2 F'.2 f.hom z
-      have e₂ := Scheme.IsFiniteLocallyConstantSheaf.stalkEquiv_symm_naturality s F.2 F'.2 g.hom z
+      have e₁ := Scheme.IsFiniteLocallyConstantSheaf.stalkEquiv_symm_naturality s F.property
+          F'.property f.hom z
+      have e₂ := Scheme.IsFiniteLocallyConstantSheaf.stalkEquiv_symm_naturality s F.property
+          F'.property g.hom z
       exact e₁.symm.trans ((hfg _).trans e₂)
     ext V v
     exact congr(($h').hom.hom.app V v)
@@ -691,13 +694,13 @@ instance [ConnectedSpace Y] [TopologicalSpace G] [IsTopologicalGroup G] [Compact
         hA.toFLC ⟶ hB.toFLC :=
       ObjectProperty.homMk ((sheafCompose _ (CategoryTheory.forget (ModuleCat.{u + 1} Λ))).map f)
     let φ0 : St.obj F.obj → St.obj F'.obj := fun v ↦ φ.hom v
-    have hφ0 (g : G) (x) : φ0 (F.2.galoisAct s G g x) = F'.2.galoisAct s G g (φ0 x) :=
+    have hφ0 (g : G) (x) : φ0 (F.property.galoisAct s G g x) = F'.property.galoisAct s G g (φ0 x) :=
       LinearMap.congr_fun (φ.hom.isIntertwining' g) x
     have hadd (x y) : φ0 (x + y) = φ0 x + φ0 y := map_add φ.hom x y
     have hsmul (c : Λ) (x) : φ0 (c • x) = c • φ0 x := map_smul φ.hom c x
-    obtain ⟨ψ, hψ⟩ := F.2.exists_hom_of_equivariant s G F'.2 φ0 hφ0
-    have := F.2
-    have := F'.2
+    obtain ⟨ψ, hψ⟩ := F.property.exists_hom_of_equivariant s G F'.property φ0 hφ0
+    have := F.property
+    have := F'.property
     have hB : Scheme.IsFiniteLocallyConstantSheaf (F.obj ⊞ F.obj) :=
       Scheme.IsFiniteLocallyConstantSheaf.biprod _ _
     have hB' : Scheme.IsFiniteLocallyConstantSheaf (F'.obj ⊞ F'.obj) :=
@@ -708,10 +711,11 @@ instance [ConnectedSpace Y] [TopologicalSpace G] [IsTopologicalGroup G] [Compact
     have hμ (g : G) (w) : μ (hB.galoisAct s G g w) = hB'.galoisAct s G g (μ w) := by
       simp only [μ]
       rw [Scheme.IsFiniteLocallyConstantSheaf.galoisAct_add,
-        ← Scheme.IsFiniteLocallyConstantSheaf.galoisAct_naturality s G g F'.2 hB',
-        ← Scheme.IsFiniteLocallyConstantSheaf.galoisAct_naturality s G g F'.2 hB', ← hφ0, ← hφ0,
-        Scheme.IsFiniteLocallyConstantSheaf.galoisAct_naturality s G g hB F.2,
-        Scheme.IsFiniteLocallyConstantSheaf.galoisAct_naturality s G g hB F.2]
+        ← Scheme.IsFiniteLocallyConstantSheaf.galoisAct_naturality s G g F'.property hB',
+        ← Scheme.IsFiniteLocallyConstantSheaf.galoisAct_naturality s G g F'.property hB', ← hφ0, ←
+            hφ0,
+        Scheme.IsFiniteLocallyConstantSheaf.galoisAct_naturality s G g hB F.property,
+        Scheme.IsFiniteLocallyConstantSheaf.galoisAct_naturality s G g hB F.property]
     obtain ⟨Ψ, hΨ⟩ := hB.exists_hom_of_equivariant s G hB' μ hμ
     -- identities of morphisms of sheaves of sets, checked on stalks
     have key {A B A' B' : Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ)}
@@ -734,15 +738,16 @@ instance [ConnectedSpace Y] [TopologicalSpace G] [IsTopologicalGroup G] [Compact
         erw [Scheme.IsFiniteLocallyConstantSheaf.sheafFiber_map_stalkEquiv s hA' hB',
           Scheme.IsFiniteLocallyConstantSheaf.sheafFiber_map_stalkEquiv s hA hB]
         rw [hβ, h]
-    have i₁ := key hB F.2 hB' F'.2 Ψ ψ Limits.biprod.fst Limits.biprod.fst μ φ0 hΨ hψ
+    have i₁ := key hB F.property hB' F'.property Ψ ψ Limits.biprod.fst Limits.biprod.fst μ φ0 hΨ hψ
       fun w ↦ St.map_biprod_fst_inl_add_inr _ _
-    have i₂ := key hB F.2 hB' F'.2 Ψ ψ Limits.biprod.snd Limits.biprod.snd μ φ0 hΨ hψ
+    have i₂ := key hB F.property hB' F'.property Ψ ψ Limits.biprod.snd Limits.biprod.snd μ φ0 hΨ hψ
       fun w ↦ St.map_biprod_snd_inl_add_inr _ _
-    have i₃ := key hB F.2 hB' F'.2 Ψ ψ (Limits.biprod.desc (𝟙 _) (𝟙 _))
+    have i₃ := key hB F.property hB' F'.property Ψ ψ (Limits.biprod.desc (𝟙 _) (𝟙 _))
       (Limits.biprod.desc (𝟙 _) (𝟙 _)) μ φ0 hΨ hψ fun w ↦ by
         rw [St.map_biprod_desc_id_id, St.map_biprod_desc_id_id, St.map_biprod_fst_inl_add_inr,
           St.map_biprod_snd_inl_add_inr, hadd]
-    have i₄ (c : Λ) := key F.2 F.2 F'.2 F'.2 ψ ψ (c • 𝟙 _) (c • 𝟙 _) φ0 φ0 hψ hψ fun x ↦ by
+    have i₄ (c : Λ) := key F.property F.property F'.property F'.property ψ ψ (c • 𝟙 _) (c • 𝟙 _) φ0
+        φ0 hψ hψ fun x ↦ by
       rw [Scheme.sheafFiber_map_smul_id, Scheme.sheafFiber_map_smul_id, hsmul]
     -- `ψ` is linear on sections
     let ψV (V : Y.Etale) : F.obj.obj.obj (Opposite.op V) → F'.obj.obj.obj (Opposite.op V) :=
@@ -781,8 +786,9 @@ instance [ConnectedSpace Y] [TopologicalSpace G] [IsTopologicalGroup G] [Compact
     refine ⟨ObjectProperty.homMk f, ?_⟩
     ext v
     change St.map f v = φ0 v
-    apply (F'.2.stalkEquiv s).injective
-    rw [← Scheme.IsFiniteLocallyConstantSheaf.sheafFiber_map_stalkEquiv s F.2 F'.2 f v, ← hψ]
+    apply (F'.property.stalkEquiv s).injective
+    rw [← Scheme.IsFiniteLocallyConstantSheaf.sheafFiber_map_stalkEquiv s F.property F'.property f
+        v, ← hψ]
     rfl
 
 
@@ -795,16 +801,16 @@ lemma Scheme.galoisRepFunctor_obj_isFiniteContinuous [ConnectedSpace Y] [Topolog
       (fun F : Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ) ↦ IsFiniteLocallyConstantSheaf F)) :
     Rep.IsFiniteContinuous ((Scheme.galoisRepFunctor (s := s) (G := G) (Λ := Λ)).obj F) := by
   refine ⟨?_, fun x ↦ ?_⟩
-  · have hfg := F.2.toIsFiniteSheaf.isFinitelyGenerated_sheafFiber Ω s
+  · have hfg := F.property.toIsFiniteSheaf.isFinitelyGenerated_sheafFiber Ω s
     exact ConcreteCategory.FiniteOfIsFinitelyGenerated.finite_of_isFinitelyGenerated
       (C := ModuleCat.{u + 1} Λ) _ hfg
   · let a : (Scheme.FiniteEtale.fiber s).obj
-        ((Scheme.FiniteEtale.equivalenceFiniteLocallyConstant Y).inverse.obj F.2.toFLC) :=
-      (Scheme.FiniteLocallyConstant.stalkEquiv s F.2.toFLC (F.2.stalkEquiv s x)).down
+        ((Scheme.FiniteEtale.equivalenceFiniteLocallyConstant Y).inverse.obj F.property.toFLC) :=
+      (Scheme.FiniteLocallyConstant.stalkEquiv s F.property.toFLC (F.property.stalkEquiv s x)).down
     have : {g : G | ((Scheme.galoisRepFunctor (s := s) (G := G) (Λ := Λ)).obj F).ρ g x = x} =
         {g : G | g • a = a} := by
       ext g
-      change F.2.galoisAct s G g x = x ↔ _
+      change F.property.galoisAct s G g x = x ↔ _
       simp only [Scheme.IsFiniteLocallyConstantSheaf.galoisAct,
         Scheme.FiniteLocallyConstant.galoisSMul, Equiv.symm_apply_eq]
       constructor
@@ -1436,7 +1442,7 @@ theorem IsLisse.exists_lattice {l : ℕ} [Fact l.Prime] {W : WeilGroup p} {V : T
       map_mul' g h := by simp }
   have hmem (g : WU.geometric) : R.restrict g ∈ W.geometric := by
     rw [MonoidHom.mem_ker, ← MonoidHom.comp_apply, R.deg_restrict]
-    exact g.2
+    exact g.property
   let ψ : WU.geometric → W.geometric := fun g ↦ ⟨R.restrict g, hmem g⟩
   have hψ : Continuous ψ := (R.continuous_restrict.comp continuous_subtypeVal).subtype_mk hmem
   have hcont (i j : Fin (Module.finrank (PadicAlgCl l) V)) :
@@ -1484,7 +1490,7 @@ theorem frobeniusLift_mem_invariants (v : V)
       Representation.invariants ((ρ.comp R.restrict).comp WU.geometric.subtype) := by
   intro g
   have hg : WU.frobeniusLift⁻¹ * g * WU.frobeniusLift ∈ WU.geometric := by
-    have : WU.deg g = 1 := g.2
+    have : WU.deg g = 1 := g.property
     simp [MonoidHom.mem_ker, this]
   have := hv ⟨_, hg⟩
   simp only [MonoidHom.coe_comp, Function.comp_apply, Subgroup.coe_subtype, map_mul,
@@ -1524,9 +1530,9 @@ theorem globalSections_eq_invariants [FiniteDimensional (PadicAlgCl l) V]
       Representation.invariants ((ρ.comp R.restrict).comp WU.geometric.subtype),
       ∀ f : W.globalSections l ρ R,
         e ⟨(ρ (R.restrict WU.frobeniusLift)).comp (f : PadicAlgCl l →ₗ[PadicAlgCl l] V),
-            comp_mem_globalSections ρ R f f.2⟩ =
+            comp_mem_globalSections ρ R f f.property⟩ =
           ⟨ρ (R.restrict WU.frobeniusLift) (e f),
-            frobeniusLift_mem_invariants ρ R (e f) (e f).2⟩ := by
+            frobeniusLift_mem_invariants ρ R (e f) (e f).property⟩ := by
   refine ⟨(LinearMap.ringLmapEquivSelf (PadicAlgCl l) (PadicAlgCl l) V).ofSubmodules _ _ ?_,
     fun f ↦ rfl⟩
   ext v

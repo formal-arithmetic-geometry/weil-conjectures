@@ -72,14 +72,15 @@ noncomputable def Scheme.Hom.geometricFiberEquivOfIsOpenImmersion {Ω : Type u} 
     (k : Y' ⟶ Y) [Mono k] (h : j ≫ p = v ≫ k)
     (hr : Set.range j.base = p.base ⁻¹' Set.range k.base) (s : Spec (.of Ω) ⟶ Y') :
     v.GeometricFiber s ≃ p.GeometricFiber (s ≫ k) where
-  toFun t := ⟨t.1 ≫ j, by rw [Category.assoc, h, ← Category.assoc, t.2]⟩
-  invFun x := ⟨IsOpenImmersion.lift j x.1 (by
+  toFun t := ⟨t.val ≫ j, by rw [Category.assoc, h, ← Category.assoc, t.property]⟩
+  invFun x := ⟨IsOpenImmersion.lift j x.val (by
       rintro _ ⟨a, rfl⟩
       rw [hr]
       refine ⟨s a, ?_⟩
-      have := congrArg (fun g : Spec (.of Ω) ⟶ Y ↦ g a) x.2
+      have := congrArg (fun g : Spec (.of Ω) ⟶ Y ↦ g a) x.property
       simpa using this.symm), by
-    rw [← cancel_mono k, Category.assoc, ← h, ← Category.assoc, IsOpenImmersion.lift_fac, x.2]⟩
+    rw [← cancel_mono k, Category.assoc, ← h, ← Category.assoc, IsOpenImmersion.lift_fac,
+        x.property]⟩
   left_inv t := by
     apply Subtype.ext
     dsimp only
@@ -218,31 +219,32 @@ theorem exists_finite_smooth_cover_not_dvd_ramificationIdx {k : Type u} [Field k
     (hdeg ▸ hℓd)
   obtain ⟨t, ht⟩ := RingHom.PointsOver.exists_ker_eq (φ := φ) q
   let x := (Scheme.Hom.geometricFiberEquivPointsOver p yU hA (Set.mem_univ (yU default))).symm t
-  have hc : x.1 ≫ p ≫ U.ι = y := by
-    rw [← Category.assoc, x.2, hyU']
-  have hmem : x.1 default ∈ p ⁻¹ᵁ ⊤ := trivial
-  have hq : (hB.primeIdealOf ⟨x.1 default, hmem⟩).asIdeal = q := by
+  have hc : x.val ≫ p ≫ U.ι = y := by
+    rw [← Category.assoc, x.property, hyU']
+  have hmem : x.val default ∈ p ⁻¹ᵁ ⊤ := trivial
+  have hq : (hB.primeIdealOf ⟨x.val default, hmem⟩).asIdeal = q := by
     rw [Scheme.Hom.primeIdealOf_geometricFiberEquivPointsOver_symm hA yU _ p t hmem]
     exact ht
-  refine ⟨C, p, hpfin, hCsm, x.1, hc, q.ramificationIdx Γ(U, ⊤), Ideal.ramificationIdx_pos _ _,
+  refine ⟨C, p, hpfin, hCsm, x.val, hc, q.ramificationIdx Γ(U, ⊤), Ideal.ramificationIdx_pos _ _,
     hℓq, fun u hu ↦ ?_, j, hj, hjp, hrange⟩
   -- the local ring of `C` at `c` is a discrete valuation ring
   have : Smooth (p ≫ U.ι ≫ f) := SmoothOfRelativeDimension.smooth 1 _
   have : IsRegular C := IsRegular.of_smooth (p ≫ U.ι ≫ f)
-  have hcl := isClosed_singleton_apply_of_comp_eq_id (p ≫ U.ι ≫ f) x.1
+  have hcl := isClosed_singleton_apply_of_comp_eq_id (p ≫ U.ι ≫ f) x.val
     (by rw [reassoc_of% hc, hy]) default
   have := IsRegularLocalRing.isDiscreteValuationRing _
     (ringKrullDim_stalk_eq_one_of_smoothOfRelativeDimension_one (p ≫ U.ι ≫ f) hcl)
   -- transport the uniformizer from `X` to `U`
   let ψ := X.presheaf.stalkSpecializes
     (specializes_of_eq (congrArg (fun g : Spec (.of k) ⟶ X ↦ g default) hc) :
-      (p ≫ U.ι) (x.1 default) ⤳ y default) ≫ U.ι.stalkMap (p (x.1 default))
+      (p ≫ U.ι) (x.val default) ⤳ y default) ≫ U.ι.stalkMap (p (x.val default))
   have hψ : Function.Bijective ψ.hom := by
     rw [CommRingCat.hom_comp]
-    exact (ConcreteCategory.bijective_of_isIso (U.ι.stalkMap (p (x.1 default)))).comp
+    exact (ConcreteCategory.bijective_of_isIso (U.ι.stalkMap (p (x.val default)))).comp
       (Scheme.stalkSpecializes_bijective_of_eq
         (congrArg (fun g : Spec (.of k) ⟶ X ↦ g default) hc))
-  have hu' : Ideal.span {ψ.hom u} = maximalIdeal (U.toScheme.presheaf.stalk (p (x.1 default))) := by
+  have hu' : Ideal.span {ψ.hom u} = maximalIdeal (U.toScheme.presheaf.stalk (p (x.val default))) :=
+      by
     rw [← Set.image_singleton, ← Ideal.map_span, hu, map_maximalIdeal_of_surjective _ hψ.2]
   obtain ⟨w, ξ, hw, hξ, h⟩ := p.exists_stalkMap_eq_unit_mul_pow_ramificationIdx hA _ hmem hu'
   rw [hq] at h

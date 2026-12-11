@@ -238,20 +238,20 @@ private theorem finiteRetract_total [MonoidalCategory A] [MonoidalPreadditive A]
   classical
   let I := {pq : ℤ × ℤ // pq.1 + pq.2 = k ∧ pq.1 ∈ Finset.Icc a b}
   have : Finite I := Finite.of_injective
-    (fun j : I ↦ (⟨j.1.1, j.2.2⟩ : ↥(Finset.Icc a b))) (by
+    (fun j : I ↦ (⟨j.val.1, j.property.2⟩ : ↥(Finset.Icc a b))) (by
       intro j j' h
       apply Subtype.ext
-      have hp : j.1.1 = j'.1.1 := congrArg Subtype.val h
+      have hp : j.val.1 = j'.val.1 := congrArg Subtype.val h
       apply Prod.ext hp
-      have hj := j.2.1
-      have hj' := j'.2.1
+      have hj := j.property.1
+      have hj' := j'.property.1
       omega)
-  let F : I → A := fun j ↦ P.X j.1.1 ⊗ Q.X j.1.2
+  let F : I → A := fun j ↦ P.X j.val.1 ⊗ Q.X j.val.2
   obtain ⟨n, i, p, hip⟩ := finiteRetract_sum (𝟙_ A) F
-    (fun j ↦ finiteRetract_tensor _ _ (hP j.1.1) (hQ j.1.2))
+    (fun j ↦ finiteRetract_tensor _ _ (hP j.val.1) (hQ j.val.2))
   let back : (⨁ F) ⟶ (HomologicalComplex.tensorObj P Q).X k :=
     biproduct.desc (fun j ↦ HomologicalComplex.ιMapBifunctor P Q (curriedTensor A)
-      (.up ℤ) j.1.1 j.1.2 k j.2.1)
+      (.up ℤ) j.val.1 j.val.2 k j.property.1)
   let forth : (HomologicalComplex.tensorObj P Q).X k ⟶ (⨁ F) :=
     HomologicalComplex.mapBifunctorDesc
       (K₁ := P) (K₂ := Q) (F := curriedTensor A) (c := .up ℤ)

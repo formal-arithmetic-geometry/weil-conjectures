@@ -203,7 +203,7 @@ private theorem sectionEquiv_app (φ : etaleOriginRing T Λ ⟶ etaleOriginRing 
     apply (sectionEquiv W).injective
     rw [sectionEquiv_map, sectionEquiv_constSection]
     ext w
-    exact w.2
+    exact w.property
   calc sectionEquiv V (φ.hom.app (op V) f) y
       = sectionEquiv W ((etaleOriginRing T Λ).obj.map i.op (φ.hom.app (op V) f)) z := by
         rw [sectionEquiv_map]

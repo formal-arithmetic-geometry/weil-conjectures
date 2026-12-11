@@ -169,7 +169,7 @@ lemma stageDiagram_map_preimage_chartOpen {l l' : (G.Stage)ᵒᵖ} (f : l' ⟶ l
   Stage.transition_preimage_opensRange_ι _ a
 
 lemma stageCone_π_preimage_chartOpen (l : (G.Stage)ᵒᵖ) (a : G.ι) :
-    G.stageCone.π.app l ⁻¹ᵁ G.chartOpen l a = (G.U a).1 :=
+    G.stageCone.π.app l ⁻¹ᵁ G.chartOpen l a = (G.U a).val :=
   l.unop.fromS_preimage_opensRange_ι a
 
 /-- The chart `Spec Aₐ` of the stages above `l₀`, as an open subscheme of the glued stages. -/
@@ -201,18 +201,19 @@ noncomputable def isLimitOpensConeChart (G : S.FiniteAffineGluingPresentation)
   IsLimit.equivOfNatIsoOfIso (G.chartIso l₀ a)
     ((G.chartSpecCone a).whisker (Over.forget l₀))
     (opensCone G.stageDiagram G.stageCone l₀ (G.chartOpen l₀ a))
-    (Cone.ext ((G.U a).2.isoSpec.symm ≪≫ S.isoOfEq (G.stageCone_π_preimage_chartOpen l₀ a).symm)
+    (Cone.ext ((G.U a).property.isoSpec.symm ≪≫ S.isoOfEq (G.stageCone_π_preimage_chartOpen l₀
+        a).symm)
       (fun j ↦ by
         rw [← cancel_mono (Scheme.Opens.ι (G.stageDiagram.map j.hom ⁻¹ᵁ G.chartOpen l₀ a))]
         simp only [Cone.postcompose_obj_π, NatTrans.comp_app, Cone.whisker_π,
           Functor.whiskerLeft_app, Category.assoc, chartIso_hom_app_ι, opensCone_π_ι,
           Iso.trans_hom, Scheme.isoOfEq_hom_ι_assoc, Iso.symm_hom, stageCone_π_app,
           Stage.ι_fromS, chartSpecCone_π_app, Over.forget_obj]
-        rw [subringChart, ← IsAffineOpen.isoSpec_hom (G.U a).2, Category.assoc,
+        rw [subringChart, ← IsAffineOpen.isoSpec_hom (G.U a).property, Category.assoc,
           Iso.inv_hom_id_assoc]
         congr 2
         ext x
-        exact (resLE_refl x.1).symm))
+        exact (resLE_refl x.val).symm))
     ((Functor.Initial.isLimitWhiskerEquiv _ (G.chartSpecCone a)).symm
       (G.isLimitChartSpecCone a))
 

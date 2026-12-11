@@ -127,7 +127,7 @@ lemma upperStarSectionHom_toPresheafFiber_upperStarCompSheafFiberIso_hom
     (left_comp_comp_hom_eq t hφ v)
   have hv : v.left ≫ V.hom = s := CategoryTheory.Over.w v
   have e : (pointSmallEtale s).fiber.map (homToPullback t φ hφ) v =
-      ((Etale.baseChangeNbhd t (s ≫ t) ⟨s, rfl⟩).obj (Functor.elementsMk _ U u)).2 := by
+      ((Etale.baseChangeNbhd t (s ≫ t) ⟨s, rfl⟩).obj (Functor.elementsMk _ U u)).val := by
     refine CategoryTheory.Over.OverMorphism.ext (pullback.hom_ext ?_ ?_)
     · change (v.left ≫ (homToPullback t φ hφ).left) ≫ _ = _
       simp [u, Scheme.Hom.basePt]
@@ -197,19 +197,19 @@ lemma exists_comp_toPresheafFiber_eq_id (G : Sheaf S.smallEtaleTopology (ModuleC
       (((pointSmallEtale s).sheafFiber (A := ModuleCat.{u + 1} Λ)).obj G)] :
     ∃ (c : AffinePointedEtaleNeighborhood s)
       (α : ((pointSmallEtale s).sheafFiber (A := ModuleCat.{u + 1} Λ)).obj G ⟶
-        G.obj.obj (op c.obj.1)),
-      α ≫ (pointSmallEtale s).toPresheafFiber c.obj.1 c.obj.2 G.obj = 𝟙 _ := by
+        G.obj.obj (op c.obj.obj)),
+      α ≫ (pointSmallEtale s).toPresheafFiber c.obj.obj c.obj.val G.obj = 𝟙 _ := by
   have : PreservesFilteredColimitsOfSize.{u, u} (CategoryTheory.forget (ModuleCat.{u + 1} Λ)) :=
     preservesFilteredColimitsOfSize_shrink.{u, u + 1, u, u + 1} _
   obtain ⟨j, α, hα⟩ := ModuleCat.exists_lift_of_isColimit_of_finitePresentation
     (isColimitGeometricStalk s (ModuleCat.{u + 1} Λ) G)
     (((pointSmallEtale s).sheafFiber (A := ModuleCat.{u + 1} Λ)).obj G) LinearMap.id
   obtain ⟨c, ⟨f⟩⟩ := AffinePointedEtaleNeighborhood.exists_hom s j.unop
-  refine ⟨c, ModuleCat.ofHom α ≫ G.obj.map f.1.op, ?_⟩
-  have hw : G.obj.map f.1.op ≫ (pointSmallEtale s).toPresheafFiber c.obj.1 c.obj.2 G.obj =
-      (pointSmallEtale s).toPresheafFiber j.unop.1 j.unop.2 G.obj := by
-    refine ((pointSmallEtale s).toPresheafFiber_w f.1 c.obj.2 G.obj).trans ?_
-    exact congrArg (fun x ↦ (pointSmallEtale s).toPresheafFiber j.unop.1 x G.obj) f.2
+  refine ⟨c, ModuleCat.ofHom α ≫ G.obj.map f.hom.op, ?_⟩
+  have hw : G.obj.map f.hom.op ≫ (pointSmallEtale s).toPresheafFiber c.obj.obj c.obj.val G.obj =
+      (pointSmallEtale s).toPresheafFiber j.unop.obj j.unop.val G.obj := by
+    refine ((pointSmallEtale s).toPresheafFiber_w f.hom c.obj.val G.obj).trans ?_
+    exact congrArg (fun x ↦ (pointSmallEtale s).toPresheafFiber j.unop.obj x G.obj) f.map_val
   rw [Category.assoc, hw]
   exact ModuleCat.hom_ext hα
 
@@ -369,8 +369,8 @@ theorem exists_etale_isConstant_upperStar_of_bijective_cospecializationMap
   have : Module.FinitePresentation Λ M := Module.finitePresentation_of_finite _ _
   -- spread the identity of `M` out to an affine pointed étale neighbourhood `(V, v)`
   obtain ⟨c, α, hα⟩ := exists_comp_toPresheafFiber_eq_id G s
-  let V := c.obj.1
-  have : IsAffine V.left := c.2
+  let V := c.obj.obj
+  have : IsAffine V.left := c.property
   have : Etale V.hom := V.prop
   have : IsNoetherian V.left :=
     { toIsLocallyNoetherian := LocallyOfFiniteType.isLocallyNoetherian (Y := Y) V.hom }
@@ -393,10 +393,10 @@ theorem exists_etale_isConstant_upperStar_of_bijective_cospecializationMap
         (q := t ≫ strictLocalizationToBase s) ((Category.assoc _ _ _).trans
           (congrArg (t ≫ ·) (strictLocalizationConeAll_π_app_hom s _)))
         ((cospecializationNeighborhoodFunctor s t).obj
-          ((AffinePointedEtaleNeighborhood.ι s).obj c)).2 rfl ?_
+          ((AffinePointedEtaleNeighborhood.ι s).obj c)).val rfl ?_
       have e : α ≫ (pointSmallEtale (t ≫ strictLocalizationToBase s)).toPresheafFiber V
           ((cospecializationNeighborhoodFunctor s t).obj
-            ((AffinePointedEtaleNeighborhood.ι s).obj c)).2 G.obj =
+            ((AffinePointedEtaleNeighborhood.ι s).obj c)).val G.obj =
           cospecializationMap s t (ModuleCat.{u + 1} Λ) G := by
         erw [← toPresheafFiber_cospecializationMap s t _ G
           ((AffinePointedEtaleNeighborhood.ι s).obj c)]
@@ -410,7 +410,7 @@ theorem exists_etale_isConstant_upperStar_of_bijective_cospecializationMap
     exact ⟨hpt ▸ mem_stalkZeroLocus_of_isZero_sheafFiber _ _ hK,
       hpt ▸ mem_stalkZeroLocus_of_isZero_sheafFiber _ _ hC⟩
   -- so the stalks of the kernel and cokernel vanish near the base point `v₀` of `V`
-  let v₀ := c.obj.2.left.base (IsLocalRing.closedPoint _)
+  let v₀ := c.obj.val.left.base (IsLocalRing.closedPoint _)
   have hZ (w : V.left) (hw : w ⤳ v₀) : w ∈ Z := by
     obtain ⟨p, hp⟩ := exists_strictLocalizationConeAll_π_app_base_eq s
       ((AffinePointedEtaleNeighborhood.ι s).obj c) hw
@@ -423,7 +423,7 @@ theorem exists_etale_isConstant_upperStar_of_bijective_cospecializationMap
   obtain ⟨O, hO, hv₀, hOZ⟩ := exists_isOpen_subset_of_isOpen_constructibleTopology hZo hZ
   let U : V.left.Opens := ⟨O, hO⟩
   refine ⟨U, U.ι ≫ V.hom, inferInstance, ⟨⟨v₀, hv₀⟩, ?_⟩, ?_⟩
-  · have h : c.obj.2.left ≫ V.hom = s := CategoryTheory.Over.w c.obj.2
+  · have h : c.obj.val.left ≫ V.hom = s := CategoryTheory.Over.w c.obj.val
     exact (congrArg (fun f ↦ f.base (IsLocalRing.closedPoint _)) h).trans
       (algClosurePoint_base _ _ _)
   -- on `U` the morphism `ψ` is an isomorphism
@@ -432,7 +432,7 @@ theorem exists_etale_isConstant_upperStar_of_bijective_cospecializationMap
     let a := U.toScheme.algClosurePoint z
     have hz : (a ≫ U.ι).base (IsLocalRing.closedPoint _) ∈ Z := by
       rw [Scheme.Hom.comp_apply, algClosurePoint_base]
-      exact hOZ z.2
+      exact hOZ z.property
     have h₁ : IsIso ((pointSmallEtale (a ≫ U.ι)).sheafFiber.map ψ) :=
       (isIso_sheafFiber_map_iff ψ (a ≫ U.ι)).2 ⟨hz.1 _ _ rfl, hz.2 _ _ rfl⟩
     have h₂ : IsIso ((pointSmallEtale a).sheafFiber.map ((U.ι)^*[ModuleCat.{u + 1} Λ].map ψ)) :=

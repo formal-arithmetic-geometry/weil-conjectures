@@ -52,11 +52,11 @@ variable {N W}
 
 /-- The morphism into the trivial cover given by a locally constant index function. -/
 noncomputable def ofIdx {T : Scheme.{u}} (w : T ⟶ W) (φ : C(T, Fin N)) : T ⟶ triv N W :=
-  (sigmaHomEquiv (S' := ULift.{u} (Fin N)) (X := W) Equiv.ulift.symm w φ).1
+  (sigmaHomEquiv (S' := ULift.{u} (Fin N)) (X := W) Equiv.ulift.symm w φ).val
 
 lemma ofIdx_trivπ {T : Scheme.{u}} (w : T ⟶ W) (φ : C(T, Fin N)) :
     ofIdx w φ ≫ trivπ N W = w :=
-  (sigmaHomEquiv (S' := ULift.{u} (Fin N)) (X := W) Equiv.ulift.symm w φ).2
+  (sigmaHomEquiv (S' := ULift.{u} (Fin N)) (X := W) Equiv.ulift.symm w φ).property
 
 lemma idx_ofIdx {T : Scheme.{u}} (w : T ⟶ W) (φ : C(T, Fin N)) (z : T) :
     idx N W ((ofIdx w φ).base z) = φ z := by
@@ -390,7 +390,7 @@ theorem exists_isUniversalSection (hc : IsDescentCocycle f c) {S W : Scheme.{u}}
       Scheme.IsUniversalSection (twistedSectionsPresheaf f c) s (Scheme.Etale.mk (n ≫ s)) n ξ ∧
       ∀ {K : Type u} [Field K] (wk : Spec (.of K) ⟶ W) (a : Fin N),
         ∃ (nk : Spec (.of K) ⟶ Nsch) (h : (wk ≫ j) ≫ f = nk ≫ n ≫ s),
-          ξ.1 ((pullback.lift (wk ≫ j) nk h).base (IsLocalRing.closedPoint K)) = a := by
+          ξ.val ((pullback.lift (wk ≫ j) nk h).base (IsLocalRing.closedPoint K)) = a := by
   obtain ⟨Nsch, -, n, q, hq, hγq⟩ := exists_isPullback_of_coaction p (trivπ N W) (coact hc hjp)
     (coact_trivπ hc hjp) (coact_counit hc hjp) (coact_coassoc hc hjp)
   have hpq : (@Surjective ⊓ @Flat ⊓ @QuasiCompact : MorphismProperty Scheme) p :=
@@ -417,7 +417,7 @@ theorem exists_isUniversalSection (hc : IsDescentCocycle f c) {S W : Scheme.{u}}
   -- its pullbacks along `S`-morphisms `a : W' ⟶ N`
   have hrestr (W' : Y.Etale) (w' : W'.left ⟶ S) (hw' : w' ≫ s = W'.hom) (a : W' ⟶ NE)
       (ha : a.left ≫ n = w') (x : ↥(pullback (j ≫ f) W'.hom)) :
-      ((twistedSectionsPresheaf f c).map a.op ξ).1 ((pullbackMapLeft j W'.hom).base x) =
+      ((twistedSectionsPresheaf f c).map a.op ξ).val ((pullbackMapLeft j W'.hom).base x) =
         idx N W ((descLift hjp hq hw' a.left ha).base x) := by
     rw [twistedSectionsPresheaf_map_coe, Function.comp_apply, ← Scheme.Hom.comp_apply]
     have e₁ : pullbackMapLeft j W'.hom ≫ pullbackMapRight f a.left (MorphismProperty.Over.w a) =
@@ -436,16 +436,16 @@ theorem exists_isUniversalSection (hc : IsDescentCocycle f c) {S W : Scheme.{u}}
     rw [hσ₀τ, ← e₂, Scheme.Hom.comp_apply]
   refine ⟨Nsch, n, hn, hnf, ξ, fun W' w' hw' ↦ ⟨fun a b hab ↦ ?_, fun e ↦ ?_⟩, ?_⟩
   · have hab' := congrArg Subtype.val hab
-    have h := descLift_injective hjp hq hw' a.2 b.2 fun x ↦ by
-      rw [← hrestr W' w' hw' a.1 a.2 x, ← hrestr W' w' hw' b.1 b.2 x]
+    have h := descLift_injective hjp hq hw' a.property b.property fun x ↦ by
+      rw [← hrestr W' w' hw' a.val a.property x, ← hrestr W' w' hw' b.val b.property x]
       exact congrFun hab' _
     exact Subtype.ext (MorphismProperty.Over.Hom.ext h)
-  · obtain ⟨b, hb, hbτ⟩ := exists_descLift hc hjp hq hγq hw' (e.2.restrict (j := j))
+  · obtain ⟨b, hb, hbτ⟩ := exists_descLift hc hjp hq hγq hw' (e.property.restrict (j := j))
     let a : W' ⟶ NE := MorphismProperty.Over.homMk b (by
       change b ≫ n ≫ s = W'.hom
       rw [reassoc_of% hb, hw']) trivial
     exact ⟨⟨a, hb⟩, Subtype.ext (IsTwistedSection.eq_of_restrict_eq (hcov hw')
-      ((twistedSectionsPresheaf f c).map a.op ξ).2 e.2
+      ((twistedSectionsPresheaf f c).map a.op ξ).property e.property
         (funext fun x ↦ (hrestr W' w' hw' a hb x).trans (hbτ x)))⟩
   · intro K _ wk a
     let nk : Spec (.of K) ⟶ Nsch := wk ≫ Sigma.ι (fun _ : ULift.{u} (Fin N) ↦ W) ⟨a⟩ ≫ q

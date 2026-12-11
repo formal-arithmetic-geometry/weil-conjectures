@@ -525,11 +525,11 @@ set_option backward.isDefEq.respectTransparency false in
 /-- Over an affine open `U ⊆ g⁻¹ W`, the projection of the deformation space is
 `Spec (Γ(W)[t] ⟶ Γ(U)[t, I(U) t⁻¹])` followed by the chart of `𝔸¹_B` over `W`. -/
 lemma ι_deformationSpaceProj (U : V.AffineZariskiSite) {W : B.Opens} (hW : IsAffineOpen W)
-    (hUW : U.1 ≤ g ⁻¹ᵁ W) :
+    (hUW : U.val ≤ g ⁻¹ᵁ W) :
     colimit.ι (relativeGluingData s.ker.coequifibered_toReesPresheaf).functor U ≫
       deformationSpaceProj g s =
       Spec.map (CommRingCat.ofHom ((s.ker.siteIdeal U).toExtendedReesAlgebra.comp
-        (mapRingHom (g.appLE W U.1 hUW).hom))) ≫ affineLineChart hW := by
+        (mapRingHom (g.appLE W U.val hUW).hom))) ≫ affineLineChart hW := by
   refine AffineSpace.hom_ext ?_ fun i ↦ ?_
   · rw [deformationSpaceProj, Category.assoc, Category.assoc, Category.assoc,
       AffineSpace.map_over, polynomialSpecToAffineSpace_over_assoc,
@@ -537,12 +537,12 @@ lemma ι_deformationSpaceProj (U : V.AffineZariskiSite) {W : B.Opens} (hW : IsAf
       relativeGluingMap_toBase_assoc _ _ _ s.ker.toPolynomialPresheaf_comp_polynomialToRees,
       ι_toBase_assoc, affineLineChart, Category.assoc, AffineSpace.homOfVector_over,
       ← Spec.map_comp_assoc, ← CommRingCat.ofHom_comp,
-      ← IsAffineOpen.SpecMap_appLE_fromSpec g hW U.2 hUW,
+      ← IsAffineOpen.SpecMap_appLE_fromSpec g hW U.property hUW,
       ← Spec.map_comp_assoc]
     congr 2
     ext x
     change _ = (s.ker.siteIdeal U).toExtendedReesAlgebra
-      (Polynomial.map (g.appLE W U.1 hUW).hom (Polynomial.C x))
+      (Polynomial.map (g.appLE W U.val hUW).hom (Polynomial.C x))
     rw [Polynomial.map_C]
     exact (Ideal.toExtendedReesAlgebra_C (I := s.ker.siteIdeal U) _).symm
   · rw [deformationSpaceProj, IdealSheafData.deformationSpaceToPolynomialSpec,
@@ -561,15 +561,15 @@ lemma ι_deformationSpaceProj (U : V.AffineZariskiSite) {W : B.Opens} (hW : IsAf
 variable {g s} in
 /-- A chart of the deformation space on which `g̃` is smooth of relative dimension `d`. -/
 lemma smoothOfRelativeDimension_ι_deformationSpaceProj (d : ℕ) (U : V.AffineZariskiSite)
-    {W : B.Opens} (hW : IsAffineOpen W) (hUW : U.1 ≤ g ⁻¹ᵁ W)
+    {W : B.Opens} (hW : IsAffineOpen W) (hUW : U.val ≤ g ⁻¹ᵁ W)
     (h : SmoothOfRelativeDimension d (Spec.map (CommRingCat.ofHom
-      ((s.ker.siteIdeal U).toExtendedReesAlgebra.comp (mapRingHom (g.appLE W U.1 hUW).hom))))) :
+      ((s.ker.siteIdeal U).toExtendedReesAlgebra.comp (mapRingHom (g.appLE W U.val hUW).hom))))) :
     SmoothOfRelativeDimension d
       (colimit.ι (relativeGluingData s.ker.coequifibered_toReesPresheaf).functor U ≫
         deformationSpaceProj g s) := by
   rw [ι_deformationSpaceProj g s U hW hUW]
   have : SmoothOfRelativeDimension (d + 0) (Spec.map (CommRingCat.ofHom
-      ((s.ker.siteIdeal U).toExtendedReesAlgebra.comp (mapRingHom (g.appLE W U.1 hUW).hom))) ≫
+      ((s.ker.siteIdeal U).toExtendedReesAlgebra.comp (mapRingHom (g.appLE W U.val hUW).hom))) ≫
       affineLineChart hW) := inferInstance
   rwa [add_zero] at this
 
@@ -599,7 +599,7 @@ lemma smoothOfRelativeDimension_specMap_of_isStandardSmooth {R S : CommRingCat.{
 `V ×_B 𝔾_{m,B}`, so `g̃` is smooth there. -/
 lemma exists_chart_of_notMem_range (d : ℕ) [SmoothOfRelativeDimension d g] [IsClosedImmersion s]
     (v : V) (hv : v ∉ Set.range s) :
-    ∃ U : V.AffineZariskiSite, v ∈ U.1 ∧ SmoothOfRelativeDimension d
+    ∃ U : V.AffineZariskiSite, v ∈ U.val ∧ SmoothOfRelativeDimension d
       (colimit.ι (relativeGluingData s.ker.coequifibered_toReesPresheaf).functor U ≫
         deformationSpaceProj g s) := by
   let O : V.Opens := ⟨(Set.range s)ᶜ, s.isClosedEmbedding.isClosed_range.isOpen_compl⟩
@@ -625,9 +625,9 @@ lemma basicOpen_appLE {X' Y' : Scheme.{u}} (f : X' ⟶ Y') {W : Y'.Opens} {U : X
 coordinates `ψ : Γ(W)[X₁, …, X_d] ⟶ Γ(U)` over `Γ(W)` generating the ideal of the section. -/
 lemma exists_etale_coordinates_of_mem_range (d : ℕ) [SmoothOfRelativeDimension d g]
     [IsClosedImmersion s] (hs : s ≫ g = 𝟙 B) (b : B) :
-    ∃ (W : B.Opens) (_ : IsAffineOpen W) (U : V.AffineZariskiSite) (hUW : U.1 ≤ g ⁻¹ᵁ W),
-      b ∈ W ∧ s ⁻¹ᵁ U.1 = W ∧ ∃ ψ : MvPolynomial (Fin d) Γ(B, W) →+* Γ(V, U.1), ψ.Etale ∧
-        ψ.comp MvPolynomial.C = (g.appLE W U.1 hUW).hom ∧
+    ∃ (W : B.Opens) (_ : IsAffineOpen W) (U : V.AffineZariskiSite) (hUW : U.val ≤ g ⁻¹ᵁ W),
+      b ∈ W ∧ s ⁻¹ᵁ U.val = W ∧ ∃ ψ : MvPolynomial (Fin d) Γ(B, W) →+* Γ(V, U.val), ψ.Etale ∧
+        ψ.comp MvPolynomial.C = (g.appLE W U.val hUW).hom ∧
         s.ker.siteIdeal U = (Ideal.mvPolynomialOrigin Γ(B, W) (Fin d)).map ψ := by
   have hgs : ∀ b, g (s b) = b := fun b ↦ by rw [← Scheme.Hom.comp_apply, hs]; rfl
   obtain ⟨W₀, hW₀, U₀, hU₀, hvU₀, -, hUW₀, hQ₀⟩ :=
@@ -685,13 +685,13 @@ lemma exists_etale_coordinates_of_mem_range (d : ℕ) [SmoothOfRelativeDimension
 in which `s` is the origin, and on the corresponding chart `g̃` is smooth. -/
 lemma exists_chart_of_mem_range (d : ℕ) [SmoothOfRelativeDimension d g] [IsClosedImmersion s]
     (hs : s ≫ g = 𝟙 B) (b : B) :
-    ∃ U : V.AffineZariskiSite, s b ∈ U.1 ∧ SmoothOfRelativeDimension d
+    ∃ U : V.AffineZariskiSite, s b ∈ U.val ∧ SmoothOfRelativeDimension d
       (colimit.ι (relativeGluingData s.ker.coequifibered_toReesPresheaf).functor U ≫
         deformationSpaceProj g s) := by
   obtain ⟨W, hW, U, hUW, hbW, hsU, ψ, hψ, hψf, hI⟩ :=
     exists_etale_coordinates_of_mem_range g s d hs b
   refine ⟨U, ?_, smoothOfRelativeDimension_ι_deformationSpaceProj d U hW hUW ?_⟩
-  · change b ∈ s ⁻¹ᵁ U.1
+  · change b ∈ s ⁻¹ᵁ U.val
     rwa [hsU]
   · rw [hI]
     exact smoothOfRelativeDimension_extendedReesAlgebra_of_etale _ _ hψ hψf
@@ -709,7 +709,7 @@ section `s`, then `g̃ : D_s V ⟶ 𝔸¹_B` is smooth of relative dimension `d`
 theorem smoothOfRelativeDimension_deformationSpaceProj (hs : s ≫ g = 𝟙 B) :
     SmoothOfRelativeDimension d (deformationSpaceProj g s) := by
   refine smoothOfRelativeDimension_of_forall_exists_mem _ d fun x ↦ ?_
-  have hex : ∃ U : V.AffineZariskiSite, s.ker.deformationSpaceProj x ∈ U.1 ∧
+  have hex : ∃ U : V.AffineZariskiSite, s.ker.deformationSpaceProj x ∈ U.val ∧
       SmoothOfRelativeDimension d
         (colimit.ι (relativeGluingData s.ker.coequifibered_toReesPresheaf).functor U ≫
           deformationSpaceProj g s) := by

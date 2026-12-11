@@ -127,8 +127,8 @@ noncomputable def omegaHom (v : Scheme.dualNumbersOver S ⟶ G) :
 the identity goes to the `ε`-coefficient of `v^♯`, a derivation `𝒪_G → e_*𝒪_S`, that is a morphism
 `ω_{G/S} = e^*Ω¹_{G/S} ⟶ 𝒪_S`. -/
 noncomputable def toLie (v : infPoints G) : Lie G :=
-  (Scheme.Modules.pullbackCongr (ι_comp_left_eq G v.2)).inv.app G.hom.cotangentSheaf ≫
-    omegaHom G v.1
+  (Scheme.Modules.pullbackCongr (ι_comp_left_eq G v.property)).inv.app G.hom.cotangentSheaf ≫
+    omegaHom G v.val
 
 end GrpObj
 

@@ -178,7 +178,7 @@ theorem closedPoint_eq_onePoint {π : A →ₐ[k] k} [IsLocalHom π.toRingHom] {
 /-- The homomorphism `p^♯ : 𝒪_{G,1} → A` of a point reducing to the identity. -/
 noncomputable def kerHom {π : A →ₐ[k] k} [IsLocalHom π.toRingHom] (p : pointsKer G π) :
     stalkOne G →+* A :=
-  (pointStalkHom p.1 (closedPoint_eq_onePoint p.2)).hom
+  (pointStalkHom p.val (closedPoint_eq_onePoint p.property)).hom
 
 theorem kerHom_injective {π : A →ₐ[k] k} [IsLocalHom π.toRingHom] :
     Function.Injective (kerHom (G := G) (π := π)) := fun _ _ h ↦
@@ -195,14 +195,14 @@ theorem map_mem_pointsKer {πA : A →ₐ[k] k} {πB : B →ₐ[k] k} (ψ : A �
 groups of points reducing to the identity. -/
 noncomputable def kerMap {πA : A →ₐ[k] k} {πB : B →ₐ[k] k} (ψ : A →ₐ[k] B)
     (hψ : πB.comp ψ = πA) : pointsKer G πA →* pointsKer G πB where
-  toFun p := ⟨points.map G ψ p.1, map_mem_pointsKer ψ hψ p.2⟩
+  toFun p := ⟨points.map G ψ p.val, map_mem_pointsKer ψ hψ p.property⟩
   map_one' := Subtype.ext (MonObj.comp_one _)
   map_mul' _ _ := Subtype.ext (MonObj.comp_mul _ _ _)
 
 omit [IsLocalRing A] [IsLocalRing B] in
 @[simp]
 theorem coe_kerMap {πA : A →ₐ[k] k} {πB : B →ₐ[k] k} (ψ : A →ₐ[k] B) (hψ : πB.comp ψ = πA)
-    (p : pointsKer G πA) : (kerMap ψ hψ p : points G B) = points.map G ψ p.1 :=
+    (p : pointsKer G πA) : (kerMap ψ hψ p : points G B) = points.map G ψ p.val :=
   rfl
 
 omit [IsLocalRing A] [IsLocalRing B] in
@@ -225,7 +225,7 @@ theorem kerMap_kerMap {C : Type u} [CommRing C] [Algebra k C] {πA : A →ₐ[k]
     {πC : C →ₐ[k] k} (ψ : A →ₐ[k] B) (hψ : πB.comp ψ = πA) (ψ' : B →ₐ[k] C)
     (hψ' : πC.comp ψ' = πB) (p : pointsKer G πA) :
     kerMap ψ' hψ' (kerMap ψ hψ p) = kerMap (ψ'.comp ψ) (by rw [← AlgHom.comp_assoc, hψ', hψ]) p :=
-  Subtype.ext (points.map_map ψ ψ' p.1)
+  Subtype.ext (points.map_map ψ ψ' p.val)
 
 omit [IsLocalRing A] [IsLocalRing B] in
 theorem kerMap_congr {πA : A →ₐ[k] k} {πB : B →ₐ[k] k} {ψ ψ' : A →ₐ[k] B} (h : ψ = ψ')
@@ -237,9 +237,9 @@ omit [IsLocalRing A] in
 theorem kerMap_id {πA : A →ₐ[k] k} (p : pointsKer G πA) :
     kerMap (AlgHom.id k A) (AlgHom.comp_id πA) p = p := by
   apply Subtype.ext
-  change points.map G (AlgHom.id k A) p.1 = p.1
+  change points.map G (AlgHom.id k A) p.val = p.val
   rw [points.map]
-  convert Category.id_comp p.1
+  convert Category.id_comp p.val
   ext1
   change Spec.map (CommRingCat.ofHom (RingHom.id A)) = 𝟙 _
   exact Spec.map_id _
@@ -251,8 +251,8 @@ theorem kerMap_eq_one {πA : A →ₐ[k] k} {πB : B →ₐ[k] k} (ψ : A →ₐ
     (h : ψ = (Algebra.ofId k B).comp πA) (hψ : πB.comp ψ = πA) (p : pointsKer G πA) :
     kerMap ψ hψ p = 1 := by
   apply Subtype.ext
-  change points.map G ψ p.1 = 1
-  rw [h, ← points.map_map, mem_pointsKer.1 p.2]
+  change points.map G ψ p.val = 1
+  rw [h, ← points.map_map, mem_pointsKer.1 p.property]
   exact MonObj.comp_one _
 
 theorem kerMap_injective {πA : A →ₐ[k] k} {πB : B →ₐ[k] k} [IsLocalHom πA.toRingHom]
@@ -280,7 +280,7 @@ theorem kerHom_comp {π : A →ₐ[k] k} [IsLocalHom π.toRingHom] (p : pointsKe
     π.toRingHom.comp (kerHom p) = counit G := by
   rw [← kerHom_kerMap π (AlgHom.id_comp π) p]
   congr 1
-  exact Subtype.ext (mem_pointsKer.1 p.2)
+  exact Subtype.ext (mem_pointsKer.1 p.property)
 
 theorem kerHom_apply_of_mem_ker {π : A →ₐ[k] k} [IsLocalHom π.toRingHom] (p : pointsKer G π)
     (a : stalkOne G) : π (kerHom p a) = counit G a :=

@@ -64,14 +64,14 @@ private theorem finite_moduleCohomology
       (Scheme.Modules.isCoherent_iff_isQuasicoherent_and_isFiniteType X F.obj).mp F.property
     have : F.obj.IsQuasicoherent := hq.1
     have hs := (Scheme.Modules.isCoherent_pushforward_of_isFinite (𝟙 X) F.obj F.property).2
-    have (U : X.affineOpens) : (F.obj.over U.1).IsFinitePresentation := by
-      have : IsNoetherianRing Γ(X, U.1) :=
+    have (U : X.affineOpens) : (F.obj.over U.val).IsFinitePresentation := by
+      have : IsNoetherianRing Γ(X, U.val) :=
         IsLocallyNoetherian.component_noetherian U
-      have : Module.Finite Γ(X, U.1) Γ(F.obj, U.1) := hs U.1 U.2 |>.2
+      have : Module.Finite Γ(X, U.val) Γ(F.obj, U.val) := hs U.val U.property |>.2
       exact (((Scheme.Modules.quasicoherent_finite_type_affine.{u, u} X).2
       F.obj inferInstance).1
-        U.1 U.2).2.mpr (Module.finitePresentation_of_finite Γ(X, U.1) Γ(F.obj, U.1))
-    exact SheafOfModules.IsFinitePresentation.of_coversTop F.obj (fun U : X.affineOpens ↦ U.1)
+        U.val U.property).2.mpr (Module.finitePresentation_of_finite Γ(X, U.val) Γ(F.obj, U.val))
+    exact SheafOfModules.IsFinitePresentation.of_coversTop F.obj (fun U : X.affineOpens ↦ U.val)
       ((Opens.coversTop_iff X _).mpr
         (TopologicalSpace.IsOpenCover.mk (iSup_affineOpens_eq_top X)))
   have : IsNoetherianRing Γ(Spec (CommRingCat.of A), ⊤) :=

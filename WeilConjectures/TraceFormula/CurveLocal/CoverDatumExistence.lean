@@ -262,7 +262,7 @@ theorem nonempty_coverDatum (ℓ : ℕ) [Fact ℓ.Prime] {Λ : Type (u + 1)} [Co
     constructor
     · rintro ⟨w', hw'⟩
       rw [← hw', Scheme.homOfLE_apply]
-      exact w'.2
+      exact w'.property
     · intro h
       exact ⟨⟨_, h⟩, Subtype.ext (Scheme.homOfLE_apply _ _)⟩
   let eV : V ≅ (p ⁻¹ᵁ U').toScheme := IsOpenImmersion.isoOfRangeEq j (p ⁻¹ᵁ U').ι hpre

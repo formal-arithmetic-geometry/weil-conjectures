@@ -43,16 +43,17 @@ variable {ℓ : ℕ} [Fact ℓ.Prime]
 
 /-- An `E`-linear left inverse `ℚ̄_ℓ → E` of the inclusion of a finite subextension `E`. -/
 noncomputable def FiniteIntermediateField.linearRetraction (E : FiniteIntermediateField ℓ) :
-    PadicAlgCl ℓ →ₗ[E.1] E.1 :=
-  (LinearMap.exists_leftInverse_of_injective (Algebra.linearMap E.1 (PadicAlgCl ℓ))
+    PadicAlgCl ℓ →ₗ[E.val] E.val :=
+  (LinearMap.exists_leftInverse_of_injective (Algebra.linearMap E.val (PadicAlgCl ℓ))
     (LinearMap.ker_eq_bot.2 Subtype.val_injective)).choose
 
 /-- The `E`-linear map `ℚ̄_ℓ → E` is a left inverse of the inclusion `E ⊆ ℚ̄_ℓ`. -/
 @[simp]
 lemma FiniteIntermediateField.linearRetraction_algebraMap (E : FiniteIntermediateField ℓ)
-    (x : E.1) : FiniteIntermediateField.linearRetraction E (algebraMap E.1 (PadicAlgCl ℓ) x) = x :=
+    (x : E.val) : FiniteIntermediateField.linearRetraction E (algebraMap E.val (PadicAlgCl ℓ) x) =
+        x :=
   LinearMap.congr_fun (LinearMap.exists_leftInverse_of_injective
-    (Algebra.linearMap E.1 (PadicAlgCl ℓ))
+    (Algebra.linearMap E.val (PadicAlgCl ℓ))
     (LinearMap.ker_eq_bot.2 Subtype.val_injective)).choose_spec x
 
 /-- The restriction of the `E`-linear map `ℚ̄_ℓ → E` to a finite subextension `F` is
@@ -69,10 +70,10 @@ lemma FiniteIntermediateField.continuous_linearRetraction_comp_val
 subextension to a continuous map `S → E`. -/
 lemma FiniteIntermediateField.continuous_linearRetraction_comp (E : FiniteIntermediateField ℓ)
     {S : Type*} [TopologicalSpace S] (f : finiteIntermediateFieldValued ℓ S) :
-    Continuous fun s ↦ FiniteIntermediateField.linearRetraction E (f.1 s) := by
-  obtain ⟨F, hF, hf⟩ := f.2
+    Continuous fun s ↦ FiniteIntermediateField.linearRetraction E (f.val s) := by
+  obtain ⟨F, hF, hf⟩ := f.property
   exact (FiniteIntermediateField.continuous_linearRetraction_comp_val E F).comp
-    (f.1.continuous.subtype_mk hf)
+    (f.val.continuous.subtype_mk hf)
 
 end PadicAlgCl
 
@@ -86,7 +87,7 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] (E : FiniteIntermediateField ℓ)
 left inverse `ℚ̄_ℓ → E` of the inclusion `E ⊆ ℚ̄_ℓ`. -/
 noncomputable def padicAlgClRetraction : padicAlgClRingObj.{u} ℓ ⟶ continuousMapRingObj E :=
   ⟨{ app _ := AddCommGrpCat.ofHom
-        { toFun a := ULift.up ⟨fun s ↦ FiniteIntermediateField.linearRetraction E (a.down.1 s),
+        { toFun a := ULift.up ⟨fun s ↦ FiniteIntermediateField.linearRetraction E (a.down.val s),
             FiniteIntermediateField.continuous_linearRetraction_comp E a.down⟩
           map_zero' := ULift.ext (ContinuousMap.ext fun _ ↦
             map_zero (FiniteIntermediateField.linearRetraction E))
@@ -118,7 +119,7 @@ lemma padicSubfieldRingObjToPadicAlgCl_whiskerRight_comp_mul_comp_padicAlgClRetr
   ext S : 2
   refine AddCommGrpCat.hom_ext_toIntLinearMap (TensorProduct.ext' fun a b ↦ ?_)
   exact ULift.ext (ContinuousMap.ext fun s ↦
-    (FiniteIntermediateField.linearRetraction E).map_smul (a.down s) (b.down.1 s))
+    (FiniteIntermediateField.linearRetraction E).map_smul (a.down s) (b.down.val s))
 
 /-- The retraction `ℚ̲̄_ℓ ⟶ E̲` is `E̲`-linear on the right: `ρ(s a) = ρ(s) a`. -/
 lemma whiskerLeft_padicSubfieldRingObjToPadicAlgCl_comp_mul_comp_padicAlgClRetraction :
@@ -137,8 +138,8 @@ lemma whiskerLeft_padicSubfieldRingObjToPadicAlgCl_comp_mul_comp_padicAlgClRetra
   refine AddCommGrpCat.hom_ext_toIntLinearMap (TensorProduct.ext' fun a b ↦ ?_)
   exact ULift.ext (ContinuousMap.ext fun s ↦
     (congrArg (FiniteIntermediateField.linearRetraction E)
-      (mul_comm (a.down.1 s) (b.down s : PadicAlgCl ℓ))).trans
-      (((FiniteIntermediateField.linearRetraction E).map_smul (b.down s) (a.down.1 s)).trans
+      (mul_comm (a.down.val s) (b.down s : PadicAlgCl ℓ))).trans
+      (((FiniteIntermediateField.linearRetraction E).map_smul (b.down s) (a.down.val s)).trans
         (mul_comm _ _)))
 
 end Profinite

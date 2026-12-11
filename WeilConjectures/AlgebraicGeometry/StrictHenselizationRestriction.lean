@@ -53,13 +53,13 @@ noncomputable def strictHenselizationNeighbourhoodSection
     Scheme.Etale.mk (𝟙 (Scheme.strictLocalization s)) ⟶
       (Scheme.strictLocalizationToBase s).Etale.obj
         ((Scheme.AffineEtale.Spec S).obj
-          ((equivSmallModel.{v} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).1) :=
+          ((equivSmallModel.{v} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).obj) :=
   MorphismProperty.Over.homMk
     (pullback.lift
       ((Scheme.strictHenselizationAffineCone s).π.app (op (op j)) ≫
         Spec.map (Scheme.ΓSpecIso
           ((equivSmallModel.{v} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj
-            j).1.left.unop).inv)
+            j).obj.left.unop).inv)
       (𝟙 _)
       (by
         rw [Category.assoc, Category.id_comp]
@@ -75,7 +75,7 @@ noncomputable def strictHenselizationSectionRestriction
     (F : Sheaf S.smallEtaleTopology AddCommGrpCat.{v + 1})
     (j : SmallModel.{v} (Scheme.strictHenselizationNeighbourhoods s)) :
     F.obj.obj (op ((Scheme.AffineEtale.Spec S).obj
-        ((equivSmallModel.{v} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).1)) ⟶
+        ((equivSmallModel.{v} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).obj)) ⟶
       (Sheaf.Γ (Scheme.strictLocalization s).smallEtaleTopology
         AddCommGrpCat.{v + 1}).obj
         ((upperStar AddCommGrpCat.{v + 1}
@@ -83,7 +83,7 @@ noncomputable def strictHenselizationSectionRestriction
   ((upperStarLowerStarAdjunction AddCommGrpCat.{v + 1}
       (Scheme.strictLocalizationToBase s)).unit.app F).hom.app
       (op ((Scheme.AffineEtale.Spec S).obj
-        ((equivSmallModel.{v} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).1)) ≫
+        ((equivSmallModel.{v} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).obj)) ≫
     ((upperStar AddCommGrpCat.{v + 1}
       (Scheme.strictLocalizationToBase s)).obj F).obj.map
       (strictHenselizationNeighbourhoodSection s j).op ≫
@@ -105,8 +105,8 @@ def IsStrictHenselizationStalkRestriction
   ∀ j : SmallModel.{v} (Scheme.strictHenselizationNeighbourhoods s),
     (Scheme.pointSmallEtale s).toPresheafFiber
         ((Scheme.AffineEtale.Spec S).obj
-          ((equivSmallModel.{v} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).1)
-        ((equivSmallModel.{v} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).2
+          ((equivSmallModel.{v} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).obj)
+        ((equivSmallModel.{v} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j).val
         F.obj ≫ r =
       strictHenselizationSectionRestriction s F j
 
@@ -121,7 +121,7 @@ theorem existsUnique_strictHenselizationStalkRestriction
       IsStrictHenselizationStalkRestriction s F r := by
   let N := (equivSmallModel.{v} (Scheme.strictHenselizationNeighbourhoods s)).inverse ⋙
     Scheme.strictHenselizationAffineInclusion s ⋙ ObjectProperty.ι
-      (fun n : (Scheme.pointSmallEtale s).fiber.Elements ↦ IsAffine n.1.left)
+      (fun n : (Scheme.pointSmallEtale s).fiber.Elements ↦ IsAffine n.obj.left)
   have : N.Initial := (Scheme.strictHenselizationAffineProperties s).1
   -- Initiality makes the representative germ cocone a colimit.
   let c := ((Scheme.pointSmallEtale s).presheafFiberCocone F.obj).whisker N.op
@@ -166,9 +166,9 @@ theorem existsUnique_strictHenselizationStalkRestriction
                      infer_instance
                    have hw := Scheme.isoSpec_inv_naturality t.left
                    let Ri := unop ((equivSmallModel.{v}
-                     (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj i.unop).1.left
+                     (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj i.unop).obj.left
                    let Rj := unop ((equivSmallModel.{v}
-                     (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j.unop).1.left
+                     (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj j.unop).obj.left
                    change Spec.map t.left.appTop ≫ (Spec Ri).isoSpec.inv =
                      (Spec Rj).isoSpec.inv ≫ t.left at hw
                    simp only [Scheme.isoSpec_Spec_inv] at hw

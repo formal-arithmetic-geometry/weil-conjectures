@@ -157,11 +157,11 @@ theorem tensorPullbackTotal_isIso
     let f := Cofan.IsColimit.desc
       (HomologicalComplex.mapBifunctor.isColimitMapCofan
         (G := L) (F := curriedTensor A) (c := ComplexShape.up ℤ) P Q n)
-      (fun x ↦ (e (P.X x.1.1) (Q.X x.1.2)).hom ≫
+      (fun x ↦ (e (P.X x.val.1) (Q.X x.val.2)).hom ≫
         CochainComplex.ιMapBifunctor
           ((L.mapHomologicalComplex (ComplexShape.up ℤ)).obj P)
           ((L.mapHomologicalComplex (ComplexShape.up ℤ)).obj Q)
-          (curriedTensor B) x.1.1 x.1.2 n x.2)
+          (curriedTensor B) x.val.1 x.val.2 n x.property)
     have hf (a b : ℤ) (h : a + b = n) :
         L.map (CochainComplex.ιMapBifunctor P Q (curriedTensor A) a b n h) ≫ f =
           (e (P.X a) (Q.X b)).hom ≫

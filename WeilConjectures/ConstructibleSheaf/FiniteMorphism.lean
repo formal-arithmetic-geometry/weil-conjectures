@@ -186,7 +186,7 @@ theorem Etale.exists_isOpen_isFiniteLocallyConstantSheaf_upperStar_lowerStar {U 
   have hrO : Set.range ι.base ⊆ O := by
     rw [hr]
     rintro _ ⟨_, ⟨w, -, rfl⟩, rfl⟩
-    exact hWO w.2
+    exact hWO w.property
   have hr₃ : Set.range ι.base = closure {x} ∩ O₃ := by
     rw [hr, ← hpre, Set.image_preimage_eq_range_inter, hi]
   have hrange : Set.range ι.base = Z ∩ (O ∩ O₃) := by

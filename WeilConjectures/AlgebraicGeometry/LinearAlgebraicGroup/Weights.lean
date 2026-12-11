@@ -264,10 +264,10 @@ theorem detWeight_eq_of_isPositiveCentralPair (D : RepresentedDegreeDatum W n k)
   have h₁ : evalAlgHom z p = (c : k) ^ Module.finrank k
       (S.toSubmodule ⧸ U.toSubmodule.comap S.toSubmodule.subtype) := by
     rw [hp _ ((c : k) • LinearMap.id) fun x ↦ ⟨⟨_, D.mulVec_mem_of_mem_zeroLocus_arithmeticMonodromy
-      hzG S x.2⟩, rfl, ?_⟩, LinearMap.det_smul, LinearMap.det_id, mul_one]
+      hzG S x.property⟩, rfl, ?_⟩, LinearMap.det_smul, LinearMap.det_id, mul_one]
     rw [LinearMap.smul_apply, LinearMap.id_apply, ← Submodule.Quotient.mk_smul, eq_comm,
       Submodule.Quotient.eq]
-    exact hc x x.2
+    exact hc x x.property
   have h₂ : evalAlgHom z p = LinearMap.det fh * Q.detCharacter (γ ^ N) := by
     rw [Representation.coe_detCharacter_apply, ← map_mul]
     refine hp _ _ fun x ↦ ⟨_, ?_, rfl⟩
@@ -279,7 +279,7 @@ theorem detWeight_eq_of_isPositiveCentralPair (D : RepresentedDegreeDatum W n k)
     rw [Units.val_pow_eq_pow_val, map_mul, Units.val_mul, ← h₁, h₂, ← hfh, ← hu]
   have h₃ := congr(Multiplicative.toAdd (χ $hunit))
   rw [map_pow, toAdd_pow, map_mul, map_mul, toAdd_mul,
-    Q.toAdd_apply_detCharacter_eq_zero hdet χ u.2, zero_add, map_pow, map_pow, toAdd_pow,
+    Q.toAdd_apply_detCharacter_eq_zero hdet χ u.property, zero_add, map_pow, map_pow, toAdd_pow,
     nsmul_eq_mul, nsmul_eq_mul] at h₃
   obtain ⟨x, hxS, hxU⟩ := exists_mem_notMem_of_lt hUS
   have : Nontrivial (S.toSubmodule ⧸ U.toSubmodule.comap S.toSubmodule.subtype) :=
@@ -595,10 +595,10 @@ theorem DegreeDatum.exists_multiset_le_and_detWeight_eq_sum_of_exteriorPower
   obtain ⟨I, hI⟩ := exteriorPower.exists_eq_prod_of_hasEigenvalue_map b hZb hev
   -- The weight readout on `Q`.
   have hQ := (D.map r).detWeight_eq_of_isPositiveCentralPair_of_basis χ hz' B hρ' hUS hdet
-    (∏ i ∈ I.1, cs (idx i)) fun x hx ↦ by
+    (∏ i ∈ I.val, cs (idx i)) fun x hx ↦ by
       rw [← hZ', Units.coe_prod, ← hI]
       exact hc x hx
-  refine ⟨I.1.val.map fun i ↦
+  refine ⟨I.val.val.map fun i ↦
     (Vs (idx i)).toRepresentation.detWeight χ D₀.degreeOneElement, ?_, ?_, ?_⟩
   · rw [weightMultiset, sum_replicate_eq_map_univ_sigma]
     calc _ ≤ (Finset.univ : Finset (ULift.{u} (Fin (Fintype.card (Σ j, Fin (d j)))))).val.map

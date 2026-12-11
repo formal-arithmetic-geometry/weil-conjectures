@@ -47,7 +47,7 @@ theorem koszulOpenHom_restriction_eventually_zero
         (D := SheafOfModules.{uMain}
           (moduleRings (koszulOpen A r f).toScheme.toRingedSpace))
         (Scheme.Modules.overEquiv (koszulOpen A r f))).mapDerivedCategory
-    ∀ (e : ℕ) (φ : koszulOpenObject A r f e ⟶ E.1), R.map φ = 0 →
+    ∀ (e : ℕ) (φ : koszulOpenObject A r f e ⟶ E.obj), R.map φ = 0 →
       ∃ (b : ℕ) (h : e ≤ b), koszulOpenMap A r f e b h ≫ φ = 0 := by
   intro R
   let := HasDerivedCategory.standard (ModuleCat.{uMain} A)

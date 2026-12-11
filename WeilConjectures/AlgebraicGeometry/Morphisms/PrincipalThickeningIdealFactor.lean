@@ -59,16 +59,16 @@ private theorem principal_sections_kill
   let e := (W.stalkIso x).hom
   apply (ConcreteCategory.bijective_of_isIso e).1
   simp only [map_zero]
-  let : Algebra R ((Spec (.of R)).presheaf.stalk x.1) :=
-    inferInstanceAs (Algebra R ((structurePresheafInCommRingCat R).stalk x.1))
-  have : IsLocalization.AtPrime ((Spec (.of R)).presheaf.stalk x.1) x.1.asIdeal :=
+  let : Algebra R ((Spec (.of R)).presheaf.stalk x.val) :=
+    inferInstanceAs (Algebra R ((structurePresheafInCommRingCat R).stalk x.val))
+  have : IsLocalization.AtPrime ((Spec (.of R)).presheaf.stalk x.val) x.val.asIdeal :=
     inferInstanceAs (IsLocalization.AtPrime
-      ((structurePresheafInCommRingCat R).stalk x.1) x.1.asIdeal)
+      ((structurePresheafInCommRingCat R).stalk x.val) x.val.asIdeal)
   let z := e (W.toScheme.presheaf.germ U x hx s)
   have he : e (W.toScheme.presheaf.germ U x hx
       (W.toScheme.presheaf.map (homOfLE le_top).op
         (((ΓSpecIso (.of R)).inv ≫ W.ι.appTop) g))) =
-      algebraMap R ((Spec (.of R)).presheaf.stalk x.1) g := by
+      algebraMap R ((Spec (.of R)).presheaf.stalk x.val) g := by
     rw [W.toScheme.presheaf.germ_res_apply]
     change (W.stalkIso x).hom
       (W.toScheme.presheaf.germ ⊤ x trivial
@@ -77,10 +77,10 @@ private theorem principal_sections_kill
     rw [← W.stalkIso_inv]
     rw [← ConcreteCategory.comp_apply, Iso.inv_hom_id]
     rfl
-  have hz : algebraMap R ((Spec (.of R)).presheaf.stalk x.1) g ^ j * z = 0 := by
+  have hz : algebraMap R ((Spec (.of R)).presheaf.stalk x.val) g ^ j * z = 0 := by
     have hh := congrArg (fun t ↦ e (W.toScheme.presheaf.germ U x hx t)) hs
     simpa only [map_mul, map_pow, he, map_zero, z] using hh
-  have hc := principal_localization_kill x.1.asIdeal.primeCompl g c j hkill z hz
+  have hc := principal_localization_kill x.val.asIdeal.primeCompl g c j hkill z hz
   change e (W.toScheme.presheaf.germ U x hx _) = 0
   simpa only [map_mul, map_pow, he, map_zero, z] using hc
 

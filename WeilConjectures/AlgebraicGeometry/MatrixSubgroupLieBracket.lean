@@ -49,7 +49,7 @@ theorem exists_tangentMatrixSubmodule_differential
   let e : GrpObj.Lie (subgroupScheme I) ≃ₗ[k] S := LinearEquiv.ofBijective
     (LinearMap.codRestrict S ι.toLinearMap differential_subgroupSchemeι_mem)
     ⟨fun x y h ↦ differential_subgroupSchemeι_injective (congrArg Subtype.val h),
-      fun X ↦ (exists_differential_subgroupSchemeι_eq X.2).imp fun _ h ↦ Subtype.ext h⟩
+      fun X ↦ (exists_differential_subgroupSchemeι_eq X.property).imp fun _ h ↦ Subtype.ext h⟩
   have he (x : GrpObj.Lie (subgroupScheme I)) : (e x : Matrix n n k) = ι x := rfl
   have : IsSubgroupScheme (subgroupSchemeι I) := IsSubgroupScheme.of_mono _
   refine ⟨S, fun _ ↦ mem_lieSubalgebra, fun X hX Y hY ↦ ?_, fun r _ ↦

@@ -63,9 +63,9 @@ theorem closedImmersion_pushforward_idealPowers
     (I : X.IdealSheafData) :
     (I.comap i).toModules.IsQuasicoherent ∧
     (∀ U : X.affineOpens,
-      ∃ (V : Z.affineOpens) (hV : V.1 = i ⁻¹ᵁ U.1),
+      ∃ (V : Z.affineOpens) (hV : V.val = i ⁻¹ᵁ U.val),
         (I.comap i).ideal V =
-          (I.ideal U).map (i.appLE U.1 V.1 (by simp [hV])).hom) ∧
+          (I.ideal U).map (i.appLE U.val V.val (by simp [hV])).hom) ∧
     (∀ (G : Z.Modules) [G.IsQuasicoherent] (n : ℕ), 1 ≤ n →
       Subobject.mk (image.ι ((Modules.pushforward i).map (idealModuleProductι
         (idealSheafPower (I.comap i).toModulesι n).2 G))) =
@@ -100,7 +100,7 @@ theorem closedImmersion_pushforward_idealPowers
     exact Modules.isQuasicoherent_kernel J.toPushforwardSubscheme
   refine ⟨hqc (I.comap i), ?_, closedImmersion_idealPower_image i I, ?_⟩
   · intro U
-    let V : Z.affineOpens := ⟨i ⁻¹ᵁ U.1, U.2.preimage i⟩
+    let V : Z.affineOpens := ⟨i ⁻¹ᵁ U.val, U.property.preimage i⟩
     exact ⟨V, rfl, (modulePullbackIdealQuotient i I).1 U V le_rfl⟩
   · have hex (G : Z.Modules) [G.IsQuasicoherent] (n : ℕ) (hn : 1 ≤ n) :
         ∃ e : formalModuleQuotient I n ((Modules.pushforward i).obj G) ≅

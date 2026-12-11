@@ -62,8 +62,8 @@ theorem etale_class_vanishing_spreads {X : Scheme.{u}}
     rw [hz, map_zero] at hc
     rw [hc, map_zero]
   obtain ⟨V, f, hf⟩ := hzero T η hη
-  have hr := ConcreteCategory.congr_hom (he ⊤ V.1 f.le) η
-  change (e V.1).hom (D.map f.op η) = _ at hr
+  have hr := ConcreteCategory.congr_hom (he ⊤ V.val f.le) η
+  change (e V.val).hom (D.map f.op η) = _ at hr
   rw [hf, map_zero] at hr
   have heη : (e ⊤).hom η = cohomologyMap (⊤ : X.Opens).ι F q ξ := by
     exact ConcreteCategory.congr_hom (e ⊤).inv_hom_id
@@ -78,7 +78,7 @@ theorem etale_class_vanishing_spreads {X : Scheme.{u}}
   rw [hz] at hc
   have hz' := (Etale.injective_sheafHMap_of_isIso _ q)
     (hc.symm.trans (map_zero _).symm)
-  refine ⟨V.1, V.2, ?_⟩
+  refine ⟨V.val, V.property, ?_⟩
   exact (congrArg (fun k ↦ cohomologyMap k F q ξ = 0)
     (X.homOfLE_ι f.le)).mp hz' 
 

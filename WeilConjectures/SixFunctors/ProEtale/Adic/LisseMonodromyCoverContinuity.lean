@@ -44,7 +44,7 @@ noncomputable def stalkUnitVal (t : Spec (.of K) ⟶ Z)
     PadicAlgCl l :=
   (((Sheaf.ΓNatIsoSheafSections _ _ (Scheme.ProEt.isTerminalMkId _)).hom.app
     (adicConstantSheaf l (Spec (.of K)))).hom
-      (((Sheaf.Γ _ _).map (upperStarAdicConstantSheafHom l t)).hom x)).down.1
+      (((Sheaf.Γ _ _).map (upperStarAdicConstantSheafHom l t)).hom x)).down.val
     (IsLocalRing.closedPoint K)
 
 /-- The value of stalk elements of the constant sheaf is `ℚ̄_ℓ`-linear. -/
@@ -62,7 +62,7 @@ lemma stalkUnitVal_resOver {T Y : Scheme.{u}} {z : Spec (.of K) ⟶ T} {q : T �
     (hc : ((Sheaf.Γ _ _).map (upperStarAdicConstantSheafHom l q)).hom a =
       adicConstantGlobalSection c) :
     stalkUnitVal t (((resOver _ z e).app (adicConstantSheaf l Y)).hom a) =
-      c.1 (z.base (IsLocalRing.closedPoint K)) := by
+      c.val (z.base (IsLocalRing.closedPoint K)) := by
   subst e
   have h₁ := upperStarAdicConstantSheafHom_comp l z q
   have h₂ : (upperStarFactor (WeilCoefficients.{u} l) (rfl : z ≫ q = z ≫ q)).inv.app
@@ -177,7 +177,7 @@ theorem lisseMonodromy_continuous_rep (t : Spec (.of (AlgebraicClosure Ω)) ⟶ 
       (by rw [Category.assoc, U.transport_inv_proj])
   have key (g : Aut (fiber t)) :
       φ ((U.lisseMonodromy hU).rep t G g v) =
-        c.1 ((z g).base (IsLocalRing.closedPoint (AlgebraicClosure Ω))) := by
+        c.val ((z g).base (IsLocalRing.closedPoint (AlgebraicClosure Ω))) := by
     have hz₁ : z g ≫ pullback.fst (U.proj t) (U.proj t) = U.pt t := pullback.lift_fst _ _ _
     have hz₂ : z g ≫ pullback.snd (U.proj t) (U.proj t) = U.pt t ≫ (U.transport g.asIso).inv :=
       pullback.lift_snd _ _ _
@@ -216,7 +216,7 @@ theorem lisseMonodromy_continuous_rep (t : Spec (.of (AlgebraicClosure Ω)) ⟶ 
           (stalkUnitVal_smul t _ u₀).symm
       _ = stalkUnitVal t (((resOver _ (z g) hzq).app (adicConstantSheaf l Y)).hom a) := by
           rw [← hψ, e₃]
-      _ = c.1 ((z g).base (IsLocalRing.closedPoint (AlgebraicClosure Ω))) :=
+      _ = c.val ((z g).base (IsLocalRing.closedPoint (AlgebraicClosure Ω))) :=
           stalkUnitVal_resOver hzq a c hc
   have hz : (fun g ↦ (z g).base (IsLocalRing.closedPoint (AlgebraicClosure Ω))) =
       (fun g' : Aut (fiber t) ↦ (pullback.lift (f := U.proj t) (g := U.proj t) (U.pt t)
@@ -226,8 +226,8 @@ theorem lisseMonodromy_continuous_rep (t : Spec (.of (AlgebraicClosure Ω)) ⟶ 
     funext g
     simp only [Function.comp_apply, z, transport_inv_hom]
   simp_rw [key]
-  rw [show (fun g ↦ c.1 ((z g).base (IsLocalRing.closedPoint (AlgebraicClosure Ω)))) =
-    c.1 ∘ fun g ↦ (z g).base (IsLocalRing.closedPoint (AlgebraicClosure Ω)) from rfl, hz]
-  exact c.1.continuous.comp ((U.continuous_graph t _).comp continuous_inv)
+  rw [show (fun g ↦ c.val ((z g).base (IsLocalRing.closedPoint (AlgebraicClosure Ω)))) =
+    c.val ∘ fun g ↦ (z g).base (IsLocalRing.closedPoint (AlgebraicClosure Ω)) from rfl, hz]
+  exact c.val.continuous.comp ((U.continuous_graph t _).comp continuous_inv)
 
 end AlgebraicGeometry.Scheme.UniversalCovers

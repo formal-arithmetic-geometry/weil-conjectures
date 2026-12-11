@@ -1085,7 +1085,7 @@ lemma exists_norm_eq_pow_of_maximalIdeal_eq_span (ϖ : integers ℓ E)
   have hN_mul (x y : integers ℓ E) : N (x * y) = N x * N y := by
     simp only [N, MulMemClass.coe_mul, map_mul, norm_mul]
   have hN_le (x : integers ℓ E) : N x ≤ 1 := by
-    have h := (mem_integers_iff ℓ E (x : E)).mp x.2
+    have h := (mem_integers_iff ℓ E (x : E)).mp x.property
     rwa [← NNReal.coe_le_coe, coe_nnNorm, NNReal.coe_one] at h
   have hN_pos (x : integers ℓ E) (hx : x ≠ 0) : 0 < N x := by
     refine norm_pos_iff.mpr fun h ↦ hx ?_

@@ -99,7 +99,7 @@ theorem HasDirectImageBaseChangeOnPlus.restrict_of_base {S B X Y : Scheme.{u}} (
     rw [Opens.range_ι]
     change q₂ (φ x) ∈ V
     rw [← Scheme.Hom.comp_apply, pullback.lift_snd]
-    exact (gG x).2
+    exact (gG x).property
   let φ' : GT ⟶ T₃ := IsOpenImmersion.lift T₃.ι φ hφ
   have hφ' : φ' ≫ T₃.ι = φ := IsOpenImmersion.lift_fac _ _ _
   have hleft : IsPullback gG φ' (fYB ∣_ V) ψ := by
@@ -118,7 +118,7 @@ theorem HasDirectImageBaseChangeOnPlus.restrict_of_base {S B X Y : Scheme.{u}} (
   have hrange : Set.range (ψ ≫ V.ι) ⊆ (V : Set B) := by
     rintro _ ⟨x, rfl⟩
     rw [Scheme.Hom.comp_apply]
-    exact (ψ x).2
+    exact (ψ x).property
   obtain ⟨c, i⟩ := h T₃ (ψ ≫ V.ι) hrange GT XT (gG ≫ (fYB ⁻¹ᵁ V).ι) φ'
     (gX ≫ (j ⁻¹ᵁ (fYB ⁻¹ᵁ V)).ι) jT hY hX
   refine ⟨ObjectProperty.prop_of_iso _ (_root_.DerivedCategory.Plus.ι.mapIso

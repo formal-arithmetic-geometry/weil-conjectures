@@ -76,17 +76,17 @@ private theorem roosProjection_chain {K L : ℕᵒᵖ ⥤ CochainComplex A ℤ} 
       (Limits.Pi.map (fun n ↦ f.app (op n)))
       (Limits.Pi.map (fun n ↦ f.app (op n)))
       (WeilConjectures.integralOperationsRoos_square f)).f (p + -1) ≫
-        (CochainComplex.mappingCone.fst (roosTransition L)).1.v (p + -1) p (by omega) =
-      (CochainComplex.mappingCone.fst (roosTransition K)).1.v (p + -1) p (by omega) ≫
+        (CochainComplex.mappingCone.fst (roosTransition L)).val.v (p + -1) p (by omega) =
+      (CochainComplex.mappingCone.fst (roosTransition K)).val.v (p + -1) p (by omega) ≫
         (Limits.Pi.map (fun n ↦ f.app (op n))).f p := by
     simp [CochainComplex.mappingCone.ext_from_iff _ p (p + -1) (by omega),
       CochainComplex.mappingCone.map]
   simpa [CochainComplex.mappingCocone.fst,
     CochainComplex.HomComplex.Cochain.leftShift_v
-      (CochainComplex.mappingCone.fst (roosTransition L)).1 (-1) 0 (by omega) p p
+      (CochainComplex.mappingCone.fst (roosTransition L)).val (-1) 0 (by omega) p p
       (add_zero p) (p + -1) (by omega),
     CochainComplex.HomComplex.Cochain.leftShift_v
-      (CochainComplex.mappingCone.fst (roosTransition K)).1 (-1) 0 (by omega) p p
+      (CochainComplex.mappingCone.fst (roosTransition K)).val (-1) 0 (by omega) p p
       (add_zero p) (p + -1) (by omega)] using hc
 
 set_option backward.isDefEq.respectTransparency false in

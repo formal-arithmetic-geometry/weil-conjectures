@@ -280,10 +280,10 @@ private lemma finiteLeg_native (ℓ : ℕ) [Fact ℓ.Prime]
       (forget₂ RingCat.{u + 1} Ab.{u + 1})).obj
         (continuousMapRingSheaf T E)).obj.obj V) (x : V.unop.left) :
     (((((padicAlgClSheafCocone T ℓ).ι.app E ≫
-      padicAlgClSheafToAdicConstantSheaf T ℓ).hom.app V) s).down.1 x) =
+      padicAlgClSheafToAdicConstantSheaf T ℓ).hom.app V) s).down.val x) =
         (s.down x : PadicAlgCl ℓ) := by
   let J := Scheme.ProEt.topology T
-  let R := padicSubfieldSheaf T ℓ E.1
+  let R := padicSubfieldSheaf T ℓ E.val
   let RAb := (sheafCompose J (forget₂ RingCat.{u + 1} Ab.{u + 1})).obj R
   have hu : (Sheaf.sheafifyRingPresheafIso J R).inv.hom = toSheafify J RAb.obj := by
     change (sheafToPresheaf J Ab.{u + 1}).map
@@ -294,12 +294,12 @@ private lemma finiteLeg_native (ℓ : ℕ) [Fact ℓ.Prime]
       (padicAlgClSheafToAdicConstantSheaf T ℓ).hom =
         padicAlgClPresheafToAdicConstantSheaf T ℓ := by
     exact ((sheafificationAdjunction J Ab.{u + 1}).homEquiv _ _).apply_symm_apply _
-  change (((((padicSubfieldSheafToPadicAlgClSheaf T ℓ E.1) ≫
-    padicAlgClSheafToAdicConstantSheaf T ℓ).hom.app V) s).down.1 x) = _
+  change (((((padicSubfieldSheafToPadicAlgClSheaf T ℓ E.val) ≫
+    padicAlgClSheafToAdicConstantSheaf T ℓ).hom.app V) s).down.val x) = _
   unfold padicSubfieldSheafToPadicAlgClSheaf continuousMapRingSheafToPadicAlgClSheaf
     Sheaf.sheafComposeToSheafify
   change ((((((Sheaf.sheafifyRingPresheafIso J R).inv.hom ≫ _) ≫
-    (padicAlgClSheafToAdicConstantSheaf T ℓ).hom).app V) s).down.1 x) = _
+    (padicAlgClSheafToAdicConstantSheaf T ℓ).hom).app V) s).down.val x) = _
   rw [hu, Category.assoc, ← toSheafify_naturality_assoc, hf]
   rfl
 
@@ -337,14 +337,14 @@ private lemma finiteLeg_native_naturality (ℓ : ℕ) [Fact ℓ.Prime]
   simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
     ConcreteCategory.comp_apply, lowerStar_map_hom_app']
   change (((((padicAlgClSheafCocone Y ℓ).ι.app E ≫
-    padicAlgClSheafToAdicConstantSheaf Y ℓ).hom.app V) s).down.1
+    padicAlgClSheafToAdicConstantSheaf Y ℓ).hom.app V) s).down.val
       ((CategoryTheory.Limits.pullback.fst V.unop.hom f) x)) = _
   rw [finiteLeg_native]
   change (s.down ((CategoryTheory.Limits.pullback.fst V.unop.hom f) x) : PadicAlgCl ℓ) =
     (((((padicAlgClSheafCocone X ℓ).ι.app E ≫
       padicAlgClSheafToAdicConstantSheaf X ℓ).hom.app
         (op ((MorphismProperty.Over.pullback @WeaklyEtale ⊤ f).obj V.unop)))
-          ((CondensedRing.continuousFunctionPushforward f E).hom.app V s)).down.1 x)
+          ((CondensedRing.continuousFunctionPushforward f E).hom.app V s)).down.val x)
   rw [finiteLeg_native, CondensedRing.continuousFunctionPushforward_app]
   rfl
 

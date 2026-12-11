@@ -44,10 +44,10 @@ lemma Scheme.Hom.bijective_app_of_isIso_app_of_isAffineOpen {P T : Scheme.{u}} (
     Function.Bijective (f.app V) := by
   let φ : T.sheaf ⟶ (TopCat.Sheaf.pushforward CommRingCat.{u} f.base).obj P.sheaf := ⟨f.c⟩
   have : IsIso φ := by
-    apply TopCat.Sheaf.isIso_iff_isIso_basis (B := fun A : T.affineOpens ↦ A.1)
+    apply TopCat.Sheaf.isIso_iff_isIso_basis (B := fun A : T.affineOpens ↦ A.val)
     · simpa only [Subtype.range_coe] using T.isBasis_affineOpens
     intro A
-    exact h A.1 A.2
+    exact h A.val A.property
   have : IsIso f.c := (TopCat.Sheaf.forget _ _).map_isIso φ
   exact ConcreteCategory.bijective_of_isIso (f.app V)
 
@@ -63,7 +63,7 @@ lemma isIso_of_forall_exists_isFreeGenerator {M N : X.Modules} (φ : M ⟶ N)
       IsFreeGenerator (φ.app W a)) : IsIso φ := by
   let S := {V : X.Opens // ∃ (W : X.Opens) (a : Γ(M, W)) (_ : V ≤ W), IsFreeGenerator a ∧
     IsFreeGenerator (φ.app W a)}
-  refine isIso_of_bijective_app_of_basis (O := fun V : S ↦ V.1) ?_ φ ?_
+  refine isIso_of_bijective_app_of_basis (O := fun V : S ↦ V.val) ?_ φ ?_
   · refine TopologicalSpace.Opens.isBasis_iff_nbhd.2 fun {U x} hx ↦ ?_
     obtain ⟨W, a, hxW, ha, hφa⟩ := h x
     exact ⟨U ⊓ W, ⟨⟨U ⊓ W, W, a, inf_le_right, ha, hφa⟩, rfl⟩, ⟨hx, hxW⟩, inf_le_left⟩

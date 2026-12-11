@@ -121,13 +121,13 @@ additive endomorphism `A` of `ℚ̄_ℓ ⊗_R C(U, M)` which, after evaluation a
 multiplication by `a(x)`. -/
 lemma exists_sectionAct_tensorSections (U : X.ProEt) [CompactSpace U.left]
     (a : (adicConstantSheaf l X).obj.obj (op U))
-    (ha : a.down.1 ∈ finiteIntermediateFieldValued l U.left) :
+    (ha : a.down.val ∈ finiteIntermediateFieldValued l U.left) :
     ∃ A : PadicAlgCl l ⊗[R] C(U.left, M) →+ PadicAlgCl l ⊗[R] C(U.left, M),
       (∀ τ, sectionAct F a (tensorSections F hι hιE ψ hψι U τ) =
         tensorSections F hι hιE ψ hψι U (A τ)) ∧
-      ∀ x τ, tensorEval x (A τ) = a.down.1 x • tensorEval x τ := by
+      ∀ x τ, tensorEval x (A τ) = a.down.val x • tensorEval x τ := by
   obtain ⟨E₁, _, hE₁⟩ := ha
-  obtain ⟨n, c, g, hcg⟩ := exists_eq_sum_mul_padicInt (T := U.left) a.down.1 E₁ hE₁
+  obtain ⟨n, c, g, hcg⟩ := exists_eq_sum_mul_padicInt (T := U.left) a.down.val E₁ hE₁
   let h (k : Fin n) : C(U.left, R) := (⟨κ, hκ⟩ : C(ℤ_[l], R)).comp (g k)
   let sm (k : Fin n) : C(U.left, M) →ₗ[R] C(U.left, M) :=
     { toFun := fun m ↦ h k • m
@@ -139,7 +139,7 @@ lemma exists_sectionAct_tensorSections (U : X.ProEt) [CompactSpace U.left]
   let B (k : Fin n) := LinearMap.baseChange (PadicAlgCl l) (sm k)
   have hB (k : Fin n) (d : PadicAlgCl l) (m : C(U.left, M)) : B k (d ⊗ₜ m) = d ⊗ₜ (h k • m) :=
     rfl
-  have hax (x : U.left) : a.down.1 x = ∑ k, c k * algebraMap R (PadicAlgCl l) (h k x) :=
+  have hax (x : U.left) : a.down.val x = ∑ k, c k * algebraMap R (PadicAlgCl l) (h k x) :=
     (hcg x).trans (Finset.sum_congr rfl fun k _ ↦ by rw [← hικ]; rfl)
   -- `a = ∑ cₖ (ι ∘ κ ∘ gₖ)`
   have ha (t : F.X.obj.obj (op U)) : sectionAct F a t = ∑ k, ULift.up (c k) •
@@ -149,7 +149,7 @@ lemma exists_sectionAct_tensorSections (U : X.ProEt) [CompactSpace U.left]
           (adicConstantSheaf l X).obj.obj (op U)) := by
       refine ULift.ext (Subtype.ext (ContinuousMap.ext fun x ↦ ?_))
       let ev : (adicConstantSheaf l X).obj.obj (op U) →+ PadicAlgCl l :=
-        ⟨⟨fun b ↦ b.down.1 x, rfl⟩, fun _ _ ↦ rfl⟩
+        ⟨⟨fun b ↦ b.down.val x, rfl⟩, fun _ _ ↦ rfl⟩
       change ev a = ev _
       rw [map_sum]
       exact (hax x).trans (Finset.sum_congr rfl fun k _ ↦ rfl)

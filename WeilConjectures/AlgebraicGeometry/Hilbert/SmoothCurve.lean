@@ -52,11 +52,12 @@ theorem exists_representableBy_hilbertPresheaf_curve [SmoothOfRelativeDimension 
           LocallyOfFinitePresentation (I.subschemeι ≫ pullback.snd f T.hom) ∧
           ∀ t, (I.subschemeι ≫ pullback.snd f T.hom).finrank t = d) ∧
       ∃ e : (hilbertPresheaf f d).RepresentableBy (Over.mk p),
-        (e.homEquiv (𝟙 _)).1.IsRelativeEffectiveCartier (pullback.snd f p) ∧
+        (e.homEquiv (𝟙 _)).val.IsRelativeEffectiveCartier (pullback.snd f p) ∧
         ∀ (T : Over (Spec (.of k))) (h : T ⟶ Over.mk p),
-          (e.homEquiv h).1 = (e.homEquiv (𝟙 _)).1.comap (baseChangeMap f h) ∧
-          Nonempty ((e.homEquiv h).1.toModulesᵛ ≅
-            (Scheme.Modules.pullback (baseChangeMap f h)).obj (e.homEquiv (𝟙 _)).1.toModulesᵛ) := by
+          (e.homEquiv h).val = (e.homEquiv (𝟙 _)).val.comap (baseChangeMap f h) ∧
+          Nonempty ((e.homEquiv h).val.toModulesᵛ ≅
+            (Scheme.Modules.pullback (baseChangeMap f h)).obj (e.homEquiv (𝟙 _)).val.toModulesᵛ) :=
+                by
   obtain ⟨H, ⟨e⟩⟩ := isRepresentable_hilbertPresheaf_curve f d
   obtain ⟨hprop, hint⟩ :=
     isProper_and_geometricallyIntegral_of_representableBy_hilbertPresheaf_curve f d H e
@@ -69,6 +70,6 @@ theorem exists_representableBy_hilbertPresheaf_curve [SmoothOfRelativeDimension 
   · exact ⟨fun hI ↦ ⟨⟨hI.isInvertible, hI.2.1⟩, hI.1, hI.2.2⟩,
       fun ⟨hD, hfin, hlfp, hrank⟩ ↦ ⟨hfin, hD.2, hlfp, hrank⟩⟩
   · have hh := hilbertPresheaf_homEquiv_comp_val f e h (𝟙 H)
-    exact (congrArg (fun φ ↦ (e.homEquiv φ).1) (Category.comp_id h).symm).trans hh
+    exact (congrArg (fun φ ↦ (e.homEquiv φ).val) (Category.comp_id h).symm).trans hh
 
 end AlgebraicGeometry

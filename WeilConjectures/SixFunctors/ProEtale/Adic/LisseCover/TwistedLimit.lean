@@ -74,14 +74,14 @@ lemma Scheme.exists_isLocallyConstant_comp_eq_of_isLimit [∀ i, QuasiSeparatedS
   let R := Set.range σ
   have : Finite R := hσ.range_finite.to_subtype
   have := Fintype.ofFinite R
-  let U (r : R) : c.pt.Opens := ⟨σ ⁻¹' {r.1}, hσ.isOpen_fiber _⟩
+  let U (r : R) : c.pt.Opens := ⟨σ ⁻¹' {r.val}, hσ.isOpen_fiber _⟩
   have hU (r : R) : IsCompact (U r : Set c.pt) := (hσ.isClosed_fiber _).isCompact
   choose i V hVc hVU using fun r ↦ exists_preimage_eq D c hc (U r) (hU r)
   obtain ⟨j₀, hj₀⟩ := IsCofiltered.inf_objs_exists (Finset.univ.image i)
   let g (r : R) : j₀ ⟶ i r := (hj₀ (Finset.mem_image_of_mem i (Finset.mem_univ r))).some
   let V' (r : R) : (D.obj j₀).Opens := D.map (g r) ⁻¹ᵁ V r
   have hV'c (r : R) : IsCompact (V' r : Set (D.obj j₀)) :=
-    QuasiCompact.isCompact_preimage (f := D.map (g r)) _ (V r).2 (hVc r)
+    QuasiCompact.isCompact_preimage (f := D.map (g r)) _ (V r).is_open' (hVc r)
   have hV'U (r : R) : c.π.app j₀ ⁻¹ᵁ V' r = U r := by
     rw [← hVU r, ← Scheme.Hom.comp_preimage, c.w]
   -- the properties to be achieved at a finite stage
@@ -108,7 +108,8 @@ lemma Scheme.exists_isLocallyConstant_comp_eq_of_isLimit [∀ i, QuasiSeparatedS
     · by_cases hrr : r = r'
       · exact ⟨j₀, 𝟙 j₀, fun h ↦ (h hrr).elim⟩
       · obtain ⟨j, a, ha⟩ := exists_map_preimage_le_map_preimage D c hc (U := V' r ⊓ V' r')
-          (QuasiSeparatedSpace.inter_isCompact _ _ (V' r).2 (hV'c r) (V' r').2 (hV'c r'))
+          (QuasiSeparatedSpace.inter_isCompact _ _ (V' r).is_open' (hV'c r) (V' r').is_open' (hV'c
+              r'))
           (V := ⊥) (by
             rw [Scheme.Hom.preimage_inf, hV'U r, hV'U r']
             intro x hx
@@ -126,14 +127,15 @@ lemma Scheme.exists_isLocallyConstant_comp_eq_of_isLimit [∀ i, QuasiSeparatedS
     by_contra hrr
     have := ha (some (r, r')) hrr ⟨hr, hr'⟩
     simp at this
-  let σᵢ (x : D.obj j) : S := (hcov x).choose.1
-  have hσᵢ (x : D.obj j) (r : R) (hr : (D.map a).base x ∈ V' r) : σᵢ x = r.1 :=
+  let σᵢ (x : D.obj j) : S := (hcov x).choose.val
+  have hσᵢ (x : D.obj j) (r : R) (hr : (D.map a).base x ∈ V' r) : σᵢ x = r.val :=
     congrArg Subtype.val (huniq x _ _ (hcov x).choose_spec hr)
   refine ⟨j, σᵢ, ?_, funext fun y ↦ ?_⟩
   · rw [IsLocallyConstant.iff_eventually_eq]
     intro x
     obtain ⟨r, hr⟩ := hcov x
-    filter_upwards [((V' r).2.preimage (D.map a).base.hom.continuous).mem_nhds hr] with x' hx'
+    filter_upwards [((V' r).is_open'.preimage (D.map a).base.hom.continuous).mem_nhds hr] with x'
+        hx'
     rw [hσᵢ x' r hx', hσᵢ x r hr]
   · refine hσᵢ _ ⟨σ y, y, rfl⟩ ?_
     have : y ∈ c.π.app j₀ ⁻¹ᵁ V' ⟨σ y, y, rfl⟩ := by

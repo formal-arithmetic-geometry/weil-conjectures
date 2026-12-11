@@ -66,12 +66,12 @@ private theorem fractionCoefficient_restrict
     (hPs : ∀ (W : T.Opens) (l : Γ(L, W)) (n : ℕ),
       P l (n + 1) = tmulSection l (P l n))
     (c : GradedLineFractionCoefficients h A L)
-    (hc : ∀ (U : S.affineOpens) (W : T.affineOpens) (hWU : W.1 ≤ h ⁻¹ᵁ U.1)
-      (l : Γ(L, W.1)), IsFreeGenerator l → ∀ (n : ℕ) (a : A.grading U n),
+    (hc : ∀ (U : S.affineOpens) (W : T.affineOpens) (hWU : W.val ≤ h ⁻¹ᵁ U.val)
+      (l : Γ(L, W.val)), IsFreeGenerator l → ∀ (n : ℕ) (a : A.grading U n),
       c U W hWU l n a • P l n =
         (L.tensorPow n).val.map (homOfLE hWU).op (ψ.component U n a))
     (i : GradedLineFractionChart h A L) (V : S.affineOpens) (hV : V ≤ i.U)
-    (W : T.affineOpens) (hWi : W ≤ i.W) (hWV : W.1 ≤ h ⁻¹ᵁ V.1)
+    (W : T.affineOpens) (hWi : W ≤ i.W) (hWV : W.val ≤ h ⁻¹ᵁ V.val)
     (n : ℕ) (a : A.grading i.U n) :
     c V W hWV (L.presheaf.map (homOfLE (X := T.Opens) hWi).op i.l) n
         ⟨A.res hV a, (A.res hV).map_mem a.property⟩ =
@@ -91,7 +91,7 @@ private theorem fractionCoefficient_restrict
         (L.tensorPow n).presheaf.map (homOfLE (X := T.Opens) hWi).op
           ((L.tensorPow n).presheaf.map (homOfLE i.hWU).op (ψ.component i.U n a))
       rw [presheaf_map_map_apply, presheaf_map_map_apply]
-      exact congrArg (fun f : W.1 ⟶ h ⁻¹ᵁ i.U.1 ↦
+      exact congrArg (fun f : W.val ⟶ h ⁻¹ᵁ i.U.val ↦
         (L.tensorPow n).presheaf.map f.op (ψ.component i.U n a)) (Subsingleton.elim _ _)
     _ = (L.tensorPow n).presheaf.map (homOfLE (X := T.Opens) hWi).op
         (c i.U i.W i.hWU i.l n a • P i.l n) :=
@@ -112,8 +112,8 @@ theorem gradedLineFraction_baseRefinement
     (hPs : ∀ (W : T.Opens) (l : Γ(L, W)) (n : ℕ),
       P l (n + 1) = tmulSection l (P l n))
     (c : GradedLineFractionCoefficients h A L)
-    (hc : ∀ (U : S.affineOpens) (W : T.affineOpens) (hWU : W.1 ≤ h ⁻¹ᵁ U.1)
-      (l : Γ(L, W.1)), IsFreeGenerator l → ∀ (n : ℕ) (a : A.grading U n),
+    (hc : ∀ (U : S.affineOpens) (W : T.affineOpens) (hWU : W.val ≤ h ⁻¹ᵁ U.val)
+      (l : Γ(L, W.val)), IsFreeGenerator l → ∀ (n : ℕ) (a : A.grading U n),
       c U W hWU l n a • P l n =
         (L.tensorPow n).val.map (homOfLE hWU).op (ψ.component U n a))
     (ρ : ∀ i : GradedLineFractionChart h A L,
@@ -121,8 +121,8 @@ theorem gradedLineFraction_baseRefinement
         Localization.Away (i.coefficient c))
     (hρ : GradedLineFractionChart.FractionFormula c ρ) (i : GradedLineFractionChart h A L)
     (V : S.affineOpens) (hV : V ≤ i.U) (x : i.domain c)
-    (hx : (i.source c ≫ h) x ∈ V.1) :
-    ∃ (W : T.affineOpens) (hWi : W ≤ i.W) (hWV : W.1 ≤ h ⁻¹ᵁ V.1),
+    (hx : (i.source c ≫ h) x ∈ V.val) :
+    ∃ (W : T.affineOpens) (hWi : W ≤ i.W) (hWV : W.val ≤ h ⁻¹ᵁ V.val),
       let k : GradedLineFractionChart h A L :=
         ⟨V, W, hWV, L.presheaf.map (homOfLE (X := T.Opens) hWi).op i.l, i.hl.map hWi,
           i.d, i.hd, ⟨A.res hV i.e, (A.res hV).map_mem i.e.property⟩⟩
@@ -130,18 +130,18 @@ theorem gradedLineFraction_baseRefinement
         f ≫ k.source c = O.ι ≫ i.source c ∧
           f ≫ k.target c ρ = O.ι ≫ i.target c ρ := by
   classical
-  have hxi : i.source c x ∈ i.W.1 := by
+  have hxi : i.source c x ∈ i.W.val := by
     dsimp only [GradedLineFractionChart.source, Scheme.Hom.comp_apply]
     exact Subtype.mem _
   obtain ⟨W₀, hW₀, hxW, hW⟩ := exists_isAffineOpen_mem_and_subset
-    (show i.source c x ∈ i.W.1 ⊓ (h ⁻¹ᵁ V.1) from ⟨hxi, hx⟩)
+    (show i.source c x ∈ i.W.val ⊓ (h ⁻¹ᵁ V.val) from ⟨hxi, hx⟩)
   let W : T.affineOpens := ⟨W₀, hW₀⟩
   have hWi : W ≤ i.W := hW.trans inf_le_left
-  have hWV : W.1 ≤ h ⁻¹ᵁ V.1 := hW.trans inf_le_right
+  have hWV : W.val ≤ h ⁻¹ᵁ V.val := hW.trans inf_le_right
   let k : GradedLineFractionChart h A L :=
     ⟨V, W, hWV, L.presheaf.map (homOfLE (X := T.Opens) hWi).op i.l, i.hl.map hWi,
       i.d, i.hd, ⟨A.res hV i.e, (A.res hV).map_mem i.e.property⟩⟩
-  let φ : Γ(T, i.W.1) →+* Γ(T, W.1) := (T.presheaf.map (homOfLE (X := T.Opens) hWi).op).hom
+  let φ : Γ(T, i.W.val) →+* Γ(T, W.val) := (T.presheaf.map (homOfLE (X := T.Opens) hWi).op).hom
   have hcres (n : ℕ) (a : A.grading i.U n) :
       c V W hWV k.l n ⟨A.res hV a, (A.res hV).map_mem a.property⟩ =
         φ (c i.U i.W i.hWU i.l n a) :=
@@ -157,18 +157,18 @@ theorem gradedLineFraction_baseRefinement
     IsLocalization.map (Localization.Away (k.coefficient c)) φ hpowers
   let a : k.domain c ⟶ i.domain c := Spec.map (CommRingCat.ofHom R)
   have halg : CommRingCat.ofHom
-      (algebraMap Γ(T, i.W.1) (Localization.Away (i.coefficient c))) ≫
+      (algebraMap Γ(T, i.W.val) (Localization.Away (i.coefficient c))) ≫
         CommRingCat.ofHom R = T.presheaf.map (homOfLE (X := T.Opens) hWi).op ≫
-          CommRingCat.ofHom (algebraMap Γ(T, W.1) (Localization.Away (k.coefficient c))) := by
+          CommRingCat.ofHom (algebraMap Γ(T, W.val) (Localization.Away (k.coefficient c))) := by
     ext z
-    change R (algebraMap Γ(T, i.W.1) (Localization.Away (i.coefficient c)) z) =
-      algebraMap Γ(T, W.1) (Localization.Away (k.coefficient c)) (φ z)
+    change R (algebraMap Γ(T, i.W.val) (Localization.Away (i.coefficient c)) z) =
+      algebraMap Γ(T, W.val) (Localization.Away (k.coefficient c)) (φ z)
     exact IsLocalization.map_eq (S := Localization.Away (i.coefficient c))
       (Q := Localization.Away (k.coefficient c)) (g := φ) hpowers z
   have hspec : Spec.map (CommRingCat.ofHom R) ≫ Spec.map (CommRingCat.ofHom
-        (algebraMap Γ(T, i.W.1) (Localization.Away (i.coefficient c)))) =
+        (algebraMap Γ(T, i.W.val) (Localization.Away (i.coefficient c)))) =
       Spec.map (CommRingCat.ofHom
-        (algebraMap Γ(T, W.1) (Localization.Away (k.coefficient c)))) ≫
+        (algebraMap Γ(T, W.val) (Localization.Away (k.coefficient c)))) ≫
           Spec.map (T.presheaf.map (homOfLE (X := T.Opens) hWi).op) := by
     rw [← Spec.map_comp, halg, Spec.map_comp]
   have hsource : a ≫ i.source c = k.source c := by
@@ -212,10 +212,10 @@ theorem gradedLineFraction_baseRefinement
   have hrange (j : GradedLineFractionChart h A L) :
       (j.source c).opensRange = T.basicOpen (j.coefficient c) := by
     change (Spec.map (CommRingCat.ofHom
-      (algebraMap Γ(T, j.W.1) (Localization.Away (j.coefficient c)))) ≫
-        j.W.2.fromSpec).opensRange = _
+      (algebraMap Γ(T, j.W.val) (Localization.Away (j.coefficient c)))) ≫
+        j.W.property.fromSpec).opensRange = _
     rw [Scheme.Hom.opensRange_comp, Scheme.Hom.opensRange_localizationAway,
-      j.W.2.fromSpec_image_basicOpen]
+      j.W.property.fromSpec_image_basicOpen]
   have hmem : i.source c x ∈ (k.source c).opensRange := by
     rw [hrange, hb]
     change i.source c x ∈ T.basicOpen

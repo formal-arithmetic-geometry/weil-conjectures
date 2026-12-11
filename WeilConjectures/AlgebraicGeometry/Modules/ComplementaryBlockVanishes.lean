@@ -48,6 +48,6 @@ theorem complementary_block_eq_zero_of_rank_le
   apply free_map_eq_zero_of_residue_evaluations
   intro x
   exact complementary_block_residue_eq_zero_of_rank_le eM eN φ j a U eS eT f δ
-    hform x (hrank x.1 x.2)
+    hform x (hrank x.val x.property)
 
 end AlgebraicGeometry.Scheme.Modules

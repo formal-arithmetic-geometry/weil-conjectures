@@ -91,7 +91,7 @@ noncomputable def padicIntegersToPadicAlgClRingPresheaf :
         (fun a ↦ (PadicAlgCl.mem_finiteIntermediateFieldValued_iff ℓ _ _).mpr
           ⟨(IsScalarTower.toAlgHom ℚ_[ℓ] E (PadicAlgCl ℓ)).fieldRange,
             AlgebraicGeometry.ProEtale.finiteDimensional_fieldRange_toAlgHom ℓ E,
-            fun x ↦ ⟨(a x).1, rfl⟩⟩)).comp
+            fun x ↦ ⟨(a x).val, rfl⟩⟩)).comp
         ULift.ringEquiv.toRingHom))
     naturality _ _ _ := rfl }
 

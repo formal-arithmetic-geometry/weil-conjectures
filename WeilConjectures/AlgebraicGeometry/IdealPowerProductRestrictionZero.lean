@@ -50,8 +50,8 @@ private theorem power_subobject {X : Scheme.{u}} (K : X.IdealSheafData) (n : ℕ
   let := power_mono K n
   have := SheafOfModules.isQuasicoherent_unit (R := X.ringCatSheaf)
   have hr (U : X.affineOpens) :
-      Set.range ((idealSheafPower K.toModulesι n).2.app U.1) =
-        Set.range ((K ^ n).toModulesι.app U.1) := by
+      Set.range ((idealSheafPower K.toModulesι n).2.app U.val) =
+        Set.range ((K ^ n).toModulesι.app U.val) := by
     rw [IdealSheafData.range_toModulesι_app]
     cases n with
     | zero => simp [idealSheafPower]
@@ -98,8 +98,8 @@ private theorem comap_power {X Y : Scheme.{u}} (j : Y ⟶ X) [IsOpenImmersion j]
   funext U
   simp only [IdealSheafData.ideal_comap_of_isOpenImmersion, IdealSheafData.ideal_pow,
     Pi.pow_apply]
-  let e := (j.appIso U.1).commRingCatIsoToRingEquiv
-  let I := K.ideal ⟨j ''ᵁ U.1, U.2.image_of_isOpenImmersion j⟩
+  let e := (j.appIso U.val).commRingCatIsoToRingEquiv
+  let I := K.ideal ⟨j ''ᵁ U.val, U.property.image_of_isOpenImmersion j⟩
   change (I ^ n).comap e.symm = (I.comap e.symm) ^ n
   simp only [Ideal.comap_symm, Ideal.map_pow]
 

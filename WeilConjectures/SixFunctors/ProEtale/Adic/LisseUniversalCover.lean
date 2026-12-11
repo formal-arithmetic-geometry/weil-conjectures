@@ -88,9 +88,9 @@ theorem IsAdicLisseSheaf.exists_iso_upperStar_universalCover_of_isIntegrallyClos
     (l := l) (T := ↥(pullback f f))
     ((Finset.univ.image fun p : Fin n × Fin n ↦ g p.1 p.2) ∪
       Finset.univ.image fun p : Fin n × Fin n ↦ g' p.1 p.2)
-  have hgE (i j : Fin n) (z) : (g i j).1 z ∈ E :=
+  have hgE (i j : Fin n) (z) : (g i j).val z ∈ E :=
     hEmem _ (Finset.mem_union_left _ (Finset.mem_image_of_mem _ (Finset.mem_univ (i, j)))) z
-  have hg'E (i j : Fin n) (z) : (g' i j).1 z ∈ E :=
+  have hg'E (i j : Fin n) (z) : (g' i j).val z ∈ E :=
     hEmem _ (Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ (i, j)))) z
   -- the cocycle `γ = g⁻¹ : V ×_Y V → GL_n(E)`
   let γ : ↥(pullback f f) → GL (Fin n) E := glOfMatrix g' g hg'g hgg' hg'E hgE

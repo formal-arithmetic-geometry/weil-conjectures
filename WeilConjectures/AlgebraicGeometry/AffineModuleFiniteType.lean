@@ -44,7 +44,7 @@ private theorem finiteType_of_data {M : SheafOfModules.{u} R₀}
   have : q.shrink.IsFiniteType := by
     constructor
     intro i
-    exact hq.isFiniteType i.2.choose
+    exact hq.isFiniteType i.property.choose
   constructor
   exact ⟨q.shrink, this⟩
 
@@ -82,8 +82,8 @@ private theorem affine_generators_cover {X : Scheme.{u}}
   classical
   obtain ⟨p, hp⟩ := SheafOfModules.IsFiniteType.exists_localGeneratorsData M
   let q : M.LocalGeneratorsData :=
-    { I := Σ i : p.I, { V : X.affineOpens // V.1 ≤ p.X i }
-      X i := i.2.1.1
+    { I := Σ i : p.I, { V : X.affineOpens // V.val ≤ p.X i }
+      X i := i.2.val.val
       coversTop := by
         apply (Opens.coversTop_iff _ _).mpr
         apply eq_top_iff.mpr
@@ -95,10 +95,10 @@ private theorem affine_generators_cover {X : Scheme.{u}}
         obtain ⟨V, hV, hxV, hle⟩ := exists_isAffineOpen_mem_and_subset hi
         exact Opens.mem_iSup.mpr ⟨⟨i, ⟨⟨V, hV⟩, hle⟩⟩, hxV⟩
       generators i :=
-        ((p.generators i.1).map (SheafOfModules.overMap S (homOfLE i.2.2))
-          (SheafOfModules.overMapUnitIso (R := S) (homOfLE i.2.2)).symm).ofEpi
-            ((SheafOfModules.overFunctorMap S (homOfLE i.2.2)).app M).hom }
-  refine ⟨q, ?_, fun i ↦ i.2.1.2⟩
+        ((p.generators i.1).map (SheafOfModules.overMap S (homOfLE i.2.property))
+          (SheafOfModules.overMapUnitIso (R := S) (homOfLE i.2.property)).symm).ofEpi
+            ((SheafOfModules.overFunctorMap S (homOfLE i.2.property)).app M).hom }
+  refine ⟨q, ?_, fun i ↦ i.2.val.property⟩
   constructor
   intro i
   have := hp.isFiniteType i.1
@@ -152,14 +152,14 @@ private theorem finite_generators_iff_finite_terminal_sections
       apply Submodule.span_le.mpr
       rintro _ ⟨i, rfl⟩
       refine ⟨(SheafOfModules.freeSection (R := R₀)
-        (ULift.up i : ULift.{u} (Fin k))).1 (.op T), ?_⟩
-      have he := congrArg (fun a : N.sections ↦ a.1 (.op T))
+        (ULift.up i : ULift.{u} (Fin k))).val (.op T), ?_⟩
+      have he := congrArg (fun a : N.sections ↦ a.val (.op T))
         (SheafOfModules.sectionsMap_freeHomEquiv_symm_freeSection s (ULift.up i))
       have hτ : τ (.op T) = 𝟙 T := by
         exact hT.hom_ext _ _
       change (φ.val.app (.op T))
         ((SheafOfModules.freeSection (R := R₀)
-          (ULift.up i : ULift.{u} (Fin k))).1 (.op T)) =
+          (ULift.up i : ULift.{u} (Fin k))).val (.op T)) =
             N.val.presheaf.map (τ (.op T)).op (t i) at he
       rw [hτ] at he
       simpa only [op_id, CategoryTheory.Functor.map_id, ConcreteCategory.id_apply] using he
@@ -232,13 +232,13 @@ theorem affine_module_finite_type [IsAffineHom f]
             (q.X i) (hqa i)).1.mp
               (finiteType_of_generators (R₀ := U.ringCatSheaf.over (q.X i)) (q.generators i)))).2
     have hgen (V : X.affineOpens) :
-        ∃ σ : (N.over V.1).GeneratingSections, Finite σ.I :=
-      (affine_pushforward_finite_generators f F hF V.1 V.2).mpr
-        (hsections (f ⁻¹ᵁ V.1) (V.2.preimage f))
+        ∃ σ : (N.over V.val).GeneratingSections, Finite σ.I :=
+      (affine_pushforward_finite_generators f F hF V.val V.property).mpr
+        (hsections (f ⁻¹ᵁ V.val) (V.property.preimage f))
     choose σ hσ using hgen
     let p : N.LocalGeneratorsData :=
       { I := X.affineOpens
-        X V := V.1
+        X V := V.val
         coversTop := by
           apply (Opens.coversTop_iff _ _).mpr
           apply eq_top_iff.mpr

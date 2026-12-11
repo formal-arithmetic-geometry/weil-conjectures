@@ -148,11 +148,11 @@ private theorem uniformCoproduct
       (DerivedCategory.Q.obj ((F.mapHomologicalComplex _).obj (∐ E)))
       fun i ↦ DerivedCategory.Q.map ((F.mapHomologicalComplex _).map (Sigma.ι E i))) :=
     DerivedCategory.isColimitCofanMkQObj
-      ((isColimitMapCoconeCofanMkEquiv (F.mapHomologicalComplex (.up ℤ)) E (Sigma.ι E)).1
+      ((isColimitMapCoconeCofanMkEquiv (F.mapHomologicalComplex (.up ℤ)) E (Sigma.ι E)).toFun
         (isColimitOfPreserves (F.mapHomologicalComplex (.up ℤ)) (coproductIsCoproduct E)))
   refine preservesColimit_of_preserves_colimit_cocone
     (DerivedCategory.isColimitCofanMkQObj (coproductIsCoproduct E))
-    ((isColimitMapCoconeCofanMkEquiv _ _ _).2 ?_)
+    ((isColimitMapCoconeCofanMkEquiv _ _ _).invFun ?_)
   refine (IsColimit.equivOfNatIsoOfIso (Discrete.natIso fun i ↦ asIso (v (E i.as))) _ _
     (Cocone.ext (asIso (v (∐ E))) fun i ↦ ?_)) hFc
   dsimp

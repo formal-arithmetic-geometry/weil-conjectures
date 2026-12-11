@@ -88,11 +88,11 @@ lemma evalPoints_apply (f : MvPolynomial σ L) (a : σ → F) :
 variable (L) in
 /-- The evaluation `L[t] → ∏_{λ ∈ Z} L` at the points of a subset `Z ⊆ F^σ`. -/
 def evalPointsOn (Z : Set (σ → F)) : MvPolynomial σ L →ₐ[L] Z → L :=
-  (AlgHom.pi fun z : Z ↦ Pi.evalAlgHom L (fun _ : σ → F ↦ L) z.1).comp (evalPoints F L σ)
+  (AlgHom.pi fun z : Z ↦ Pi.evalAlgHom L (fun _ : σ → F ↦ L) z.val).comp (evalPoints F L σ)
 
 @[simp]
 lemma evalPointsOn_apply (Z : Set (σ → F)) (f : MvPolynomial σ L) (z : Z) :
-    evalPointsOn L Z f z = evalPoints F L σ f z.1 :=
+    evalPointsOn L Z f z = evalPoints F L σ f z.val :=
   rfl
 
 /-- The evaluations of the Lagrange idempotents at the points of `F^σ` are the indicator
@@ -138,9 +138,9 @@ lemma surjective_evalPointsOn [Finite F] [Finite σ] (Z : Set (σ → F)) :
   obtain ⟨f, hf⟩ := surjective_evalPoints (F := F) (L := L) (σ := σ)
     fun a ↦ if h : a ∈ Z then g ⟨a, h⟩ else 0
   refine ⟨f, funext fun z ↦ ?_⟩
-  change evalPoints F L σ f z.1 = g z
+  change evalPoints F L σ f z.val = g z
   rw [hf]
-  exact dite_eq_left z.2
+  exact dite_eq_left z.property
 
 variable [Fintype F]
 
@@ -238,10 +238,10 @@ theorem ker_evalPointsOn [Finite σ] (hZ₁ : ∀ a ∈ Z, ∀ f ∈ J, evalPoin
   · intro hf
     funext z
     have hle : J.map (evalPoints F L σ) ≤
-        RingHom.ker (Pi.evalRingHom (fun _ : σ → F ↦ L) z.1) := by
+        RingHom.ker (Pi.evalRingHom (fun _ : σ → F ↦ L) z.val) := by
       rw [Ideal.map_le_iff_le_comap]
       intro g hg
-      exact hZ₁ z.1 z.2 g hg
+      exact hZ₁ z.val z.property g hg
     exact hle hf
 
 /-- **The algebra of the `F`-points of a closed subscheme**: if `Z ⊆ F^σ` is the zero set of an
@@ -260,7 +260,7 @@ def quotientSupSpanXPowSubXAlgEquiv [Finite σ] (hZ₁ : ∀ a ∈ Z, ∀ f ∈ 
 lemma quotientSupSpanXPowSubXAlgEquiv_mk [Finite σ]
     (hZ₁ : ∀ a ∈ Z, ∀ f ∈ J, evalPoints F L σ f a = 0)
     (hZ₂ : ∀ a ∉ Z, ∃ f ∈ J, IsUnit (evalPoints F L σ f a)) (f : MvPolynomial σ L) (z : Z) :
-    quotientSupSpanXPowSubXAlgEquiv hZ₁ hZ₂ (Ideal.Quotient.mk _ f) z = evalPoints F L σ f z.1 :=
+    quotientSupSpanXPowSubXAlgEquiv hZ₁ hZ₂ (Ideal.Quotient.mk _ f) z = evalPoints F L σ f z.val :=
   rfl
 
 variable {k₀ : Type*} [CommRing k₀] [Algebra k₀ F] [Algebra k₀ L] [IsScalarTower k₀ F L]
@@ -303,7 +303,7 @@ def quotientMapSupSpanXPowSubXAlgEquiv [Finite σ] (𝔞 : Ideal (MvPolynomial �
 lemma quotientMapSupSpanXPowSubXAlgEquiv_mk [Finite σ] (𝔞 : Ideal (MvPolynomial σ k₀))
     (f : MvPolynomial σ L) (z : {a : σ → F // ∀ f ∈ 𝔞, aeval a f = 0}) :
     quotientMapSupSpanXPowSubXAlgEquiv F L 𝔞 (Ideal.Quotient.mk _ f) z =
-      evalPoints F L σ f z.1 :=
+      evalPoints F L σ f z.val :=
   rfl
 
 end EvalPoints

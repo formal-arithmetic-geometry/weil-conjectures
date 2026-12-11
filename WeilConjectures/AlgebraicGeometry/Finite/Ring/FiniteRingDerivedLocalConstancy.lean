@@ -307,17 +307,17 @@ private theorem connected_model_from_fiber
     connected_models X B K 𝒰 E e E₀ ⟨j, ⟨y⟩, ⟨ej.symm⟩⟩
   let 𝒱 : Cover.{u} etalePrecoverage X :=
     { I₀ := { i : 𝒰.I₀ // Nonempty (𝒰.X i) }
-      X i := 𝒰.X i.1
-      f i := 𝒰.f i.1
+      X i := 𝒰.X i.val
+      f i := 𝒰.f i.val
       mem₀ := by
         refine (presieve₀_mem_precoverage_iff _).mpr
-          ⟨fun z ↦ ?_, fun i ↦ 𝒰.map_prop i.1⟩
+          ⟨fun z ↦ ?_, fun i ↦ 𝒰.map_prop i.val⟩
         obtain ⟨i, w, hw⟩ := 𝒰.exists_eq z
         exact ⟨⟨i, ⟨w⟩⟩, w, hw⟩ }
   refine ⟨𝒱, fun i ↦ ⟨?_⟩⟩
-  exact e i.1 ≪≫
-    (constantSheaf (𝒰.X i.1).smallEtaleTopology (ModuleCat.{u + 1} B)).mapDerivedCategory.mapIso
-      (hmodels i.1 i.2).some
+  exact e i.val ≪≫
+    (constantSheaf (𝒰.X i.val).smallEtaleTopology (ModuleCat.{u + 1} B)).mapDerivedCategory.mapIso
+      (hmodels i.val i.property).some
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in

@@ -52,31 +52,31 @@ form of a map from tensor pullback of the graded algebra sheaf. -/
 structure GradedLineMap {F : (Over S)ᵒᵖ ⥤ Type u} {T : Over S}
     (f : F ⟶ yoneda.obj T) (A : T.left.GradedAlgebraData) (L : TestLineFamily F) where
   component (W : SchemeTests F) (V : T.left.affineOpens)
-      (h : (⊤ : W.left.left.Opens) ≤ (testToBase f W).left ⁻¹ᵁ V.1) (n : ℕ) :
+      (h : (⊤ : W.left.left.Opens) ≤ (testToBase f W).left ⁻¹ᵁ V.val) (n : ℕ) :
     A.grading V n →+ Γ((L.module W).tensorPow n, ⊤)
   smul (W : SchemeTests F) (V : T.left.affineOpens)
-      (h : (⊤ : W.left.left.Opens) ≤ (testToBase f W).left ⁻¹ᵁ V.1)
-      (n : ℕ) (r : Γ(T.left, V.1)) (a : A.grading V n) :
+      (h : (⊤ : W.left.left.Opens) ≤ (testToBase f W).left ⁻¹ᵁ V.val)
+      (n : ℕ) (r : Γ(T.left, V.val)) (a : A.grading V n) :
     component W V h n (r • a) =
-      ((testToBase f W).left.appLE V.1 ⊤ h r) • component W V h n a
+      ((testToBase f W).left.appLE V.val ⊤ h r) • component W V h n a
   one (W : SchemeTests F) (V : T.left.affineOpens)
-      (h : (⊤ : W.left.left.Opens) ≤ (testToBase f W).left ⁻¹ᵁ V.1) :
+      (h : (⊤ : W.left.left.Opens) ≤ (testToBase f W).left ⁻¹ᵁ V.val) :
     component W V h 0 ⟨1, SetLike.one_mem_graded (A.grading V)⟩ =
       Scheme.Modules.unitSectionsEquiv ⊤ 1
   mul (W : SchemeTests F) (V : T.left.affineOpens)
-      (h : (⊤ : W.left.left.Opens) ≤ (testToBase f W).left ⁻¹ᵁ V.1)
+      (h : (⊤ : W.left.left.Opens) ≤ (testToBase f W).left ⁻¹ᵁ V.val)
       (m n : ℕ) (a : A.grading V m) (b : A.grading V n) :
     component W V h (m + n) ⟨a * b, SetLike.mul_mem_graded a.property b.property⟩ =
       ((L.module W).tensorPowAddIso m n).inv.app ⊤
         (Scheme.Modules.tmulSection (component W V h m a) (component W V h n b))
   naturality {W W' : SchemeTests F} (j : W ⟶ W') (V : T.left.affineOpens)
-      (h : (⊤ : W.left.left.Opens) ≤ (testToBase f W).left ⁻¹ᵁ V.1)
-      (h' : (⊤ : W'.left.left.Opens) ≤ (testToBase f W').left ⁻¹ᵁ V.1)
+      (h : (⊤ : W.left.left.Opens) ≤ (testToBase f W).left ⁻¹ᵁ V.val)
+      (h' : (⊤ : W'.left.left.Opens) ≤ (testToBase f W').left ⁻¹ᵁ V.val)
       (n : ℕ) (a : A.grading V n) :
     component W V h n a = L.powerMap j n (component W' V h' n a)
   restriction (W : SchemeTests F) (V V' : T.left.affineOpens) (j : V ≤ V')
-      (h : (⊤ : W.left.left.Opens) ≤ (testToBase f W).left ⁻¹ᵁ V.1)
-      (h' : (⊤ : W.left.left.Opens) ≤ (testToBase f W).left ⁻¹ᵁ V'.1)
+      (h : (⊤ : W.left.left.Opens) ≤ (testToBase f W).left ⁻¹ᵁ V.val)
+      (h' : (⊤ : W.left.left.Opens) ≤ (testToBase f W).left ⁻¹ᵁ V'.val)
       (n : ℕ) (a : A.grading V' n) :
     component W V h n ⟨A.res j a, (A.res j).map_mem a.property⟩ =
       component W V' h' n a
@@ -104,7 +104,7 @@ def GradedLineMap.IsCanonicalMap {F : (Over S)ᵒᵖ ⥤ Type u} {T : Over S}
       (testToBase f (CostructuredArrow.mk (yonedaEquiv.symm a.val))).left) ∧
     ∀ (W : Over S) (a : U.toFunctor.obj (op W)) (V : T.left.affineOpens)
       (h : (⊤ : W.left.Opens) ≤
-        (testToBase f (CostructuredArrow.mk (yonedaEquiv.symm a.val))).left ⁻¹ᵁ V.1)
+        (testToBase f (CostructuredArrow.mk (yonedaEquiv.symm a.val))).left ⁻¹ᵁ V.val)
       (e : L.module (CostructuredArrow.mk (yonedaEquiv.symm a.val)) ≅
         SheafOfModules.unit W.left.ringCatSheaf) (α : A.obj V →+* Γ(W.left, ⊤)),
       (∀ (n : ℕ) (b : A.grading V n), α b =

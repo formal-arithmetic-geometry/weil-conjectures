@@ -147,7 +147,7 @@ lemma not_isField_integralClosure : ¬ IsField (integralClosure R L) := by
     rw [← isIntegral_algHom_iff (IsScalarTower.toAlgHom R F L) (algebraMap F L).injective]
     change IsIntegral R (algebraMap F L y)
     rw [hy]
-    exact v.2
+    exact v.property
   obtain ⟨z, hz⟩ := IsIntegrallyClosed.isIntegral_iff.1 hyint
   apply hπ.not_isUnit
   have hπF : algebraMap R F π ≠ 0 := by

@@ -57,8 +57,8 @@ theorem isFinitePresentation_pushforward_unit [IsLocallyNoetherian Y] (g : X ⟶
   have := SheafOfModules.isQuasicoherent_unit (R := X.ringCatSheaf)
   have : ((pushforward g).obj (𝟙_ X.Modules)).IsQuasicoherent :=
     isQuasicoherent_pushforward_of_isAffineHom g _
-  let f (V : Y.affineOpens) : Spec Γ(Y, V) ⟶ Y := V.2.isoSpec.inv ≫ V.1.ι
-  have hf (V : Y.affineOpens) : (f V).opensRange = V.1 := by
+  let f (V : Y.affineOpens) : Spec Γ(Y, V) ⟶ Y := V.property.isoSpec.inv ≫ V.val.ι
+  have hf (V : Y.affineOpens) : (f V).opensRange = V.val := by
     simp [f]
   have (V : Y.affineOpens) : IsNoetherianRing Γ(Y, V) :=
     IsLocallyNoetherian.component_noetherian V
@@ -66,7 +66,7 @@ theorem isFinitePresentation_pushforward_unit [IsLocallyNoetherian Y] (g : X ⟶
       Module.Finite Γ(Spec Γ(Y, V), ⊤)
         Γ(((pushforward g).obj (𝟙_ X.Modules)).restrict (f V), ⊤) := by
     have h1 := g.finite_app ((f V) ''ᵁ ⊤) (by
-      rw [Hom.image_top_eq_opensRange, hf]; exact V.2)
+      rw [Hom.image_top_eq_opensRange, hf]; exact V.property)
     have h2 := RingHom.Finite.comp h1 (RingHom.Finite.of_surjective _
       ((ConcreteCategory.bijective_of_isIso ((f V).appIso ⊤).inv).2))
     let := (CommRingCat.Hom.hom (((f V).appIso ⊤).inv ≫ g.app _)).toAlgebra

@@ -96,12 +96,12 @@ theorem exists_isFiniteFreeComplex_derivedPushforward [IsProper f] [LocallyOfFin
   let U : T.Opens := V.ι ''ᵁ (π ⁻¹ᵁ S.basicOpen a)
   have hUV : U ≤ V := by
     rintro _ ⟨x, -, rfl⟩
-    exact x.2
+    exact x.property
   let ψ : U.toScheme ⟶ V.toScheme := T.homOfLE hUV
   have hψ : Set.range (ψ ≫ π).base ⊆ Set.range (S.basicOpen a).ι.base := by
     rintro _ ⟨x, rfl⟩
     rw [Scheme.Opens.range_ι]
-    obtain ⟨y, hy, hxy⟩ := x.2
+    obtain ⟨y, hy, hxy⟩ := x.property
     have : ψ x = y := Subtype.ext (by
       change V.ι (ψ x) = V.ι y
       rw [← Scheme.Hom.comp_apply, T.homOfLE_ι]

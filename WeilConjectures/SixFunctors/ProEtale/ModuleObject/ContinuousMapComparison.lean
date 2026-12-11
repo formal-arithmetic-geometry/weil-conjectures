@@ -562,7 +562,7 @@ instance isLocallySurjective_continuousMapLanHom [T2Space T] [TotallyDisconnecte
       ⟨fun w ↦ (ULift.up ⟨c w, w, rfl⟩ : ULift.{u} (Set.range c)),
         continuous_uliftUp.comp (c.continuous.subtype_mk _)⟩
     obtain ⟨ψ, hψ⟩ := exists_hom_profiniteTestObject X c'
-    let incl : C(K, T) := ⟨fun k ↦ (k : ULift.{u} (Set.range c)).down.1,
+    let incl : C(K, T) := ⟨fun k ↦ (k : ULift.{u} (Set.range c)).down.val,
       continuous_subtypeVal.comp continuous_uliftDown⟩
     refine ⟨((profiniteToProEtOf X).op.leftKanExtension
       (Profinite.continuousMapRingObj.{u} T).obj).map ψ.op
@@ -605,7 +605,7 @@ lemma map_eq_zero_of_continuousMapLanHom_app_eq_zero [T2Space T] {U : X.ProEt}
     (Profinite.continuousMapRingObj.{u} T).obj).naturality j.op) g
   erw [← hu]
   have h0 : (Profinite.continuousMapRingObj.{u} T).obj.map j.op g = 0 :=
-    ULift.ext (ContinuousMap.ext fun s ↦ s.2)
+    ULift.ext (ContinuousMap.ext fun s ↦ s.property)
   rw [ConcreteCategory.comp_apply, h0, map_zero, map_zero]
 
 /-- `continuousMapLanHom` is locally injective, by

@@ -113,8 +113,8 @@ section Constant
 
 /-- The point of the fibre at `η₀` of the constant cover `U₀ ×_{k₀} Spec A` given by an embedding
 `ψ : A ⟶ Ω` over `k₀`. -/
-noncomputable def constantCoverPoint (A : FiniteEtaleAlgebra K) (ψ : A.1 →+* Ω)
-    (hψ : ψ.comp (algebraMap K A.1) = genericStructHom pU j) :
+noncomputable def constantCoverPoint (A : FiniteEtaleAlgebra K) (ψ : A.val →+* Ω)
+    (hψ : ψ.comp (algebraMap K A.val) = genericStructHom pU j) :
     (fiber (genericBasePoint j)).obj (constantCover pU A) :=
   fiberMk _ _ (pullback.lift (genericBasePoint j) (Spec.map (CommRingCat.ofHom ψ)) (by
     rw [← spec_genericStructHom, ← hψ]
@@ -123,8 +123,8 @@ noncomputable def constantCoverPoint (A : FiniteEtaleAlgebra K) (ψ : A.1 →+* 
     rfl)) (pullback.lift_fst _ _ _)
 
 omit [Finite K] in
-lemma constantCoverPoint_left (A : FiniteEtaleAlgebra K) (ψ : A.1 →+* Ω)
-    (hψ : ψ.comp (algebraMap K A.1) = genericStructHom pU j) :
+lemma constantCoverPoint_left (A : FiniteEtaleAlgebra K) (ψ : A.val →+* Ω)
+    (hψ : ψ.comp (algebraMap K A.val) = genericStructHom pU j) :
     (constantCoverPoint j A ψ hψ).left =
       pullback.lift (genericBasePoint j) (Spec.map (CommRingCat.ofHom ψ)) (by
         rw [← spec_genericStructHom, ← hψ]
@@ -134,9 +134,9 @@ lemma constantCoverPoint_left (A : FiniteEtaleAlgebra K) (ψ : A.1 →+* Ω)
   rfl
 
 omit [Finite K] in
-lemma constantCoverPoint_injective (A : FiniteEtaleAlgebra K) {ψ ψ' : A.1 →+* Ω}
-    (hψ : ψ.comp (algebraMap K A.1) = genericStructHom pU j)
-    (hψ' : ψ'.comp (algebraMap K A.1) = genericStructHom pU j)
+lemma constantCoverPoint_injective (A : FiniteEtaleAlgebra K) {ψ ψ' : A.val →+* Ω}
+    (hψ : ψ.comp (algebraMap K A.val) = genericStructHom pU j)
+    (hψ' : ψ'.comp (algebraMap K A.val) = genericStructHom pU j)
     (h : constantCoverPoint j A ψ hψ = constantCoverPoint j A ψ' hψ') : ψ = ψ' := by
   have h' := congrArg (fun x ↦ x.left ≫ pullback.snd pU A.specHom) h
   simp only [constantCoverPoint_left, pullback.lift_snd] at h'
@@ -144,7 +144,7 @@ lemma constantCoverPoint_injective (A : FiniteEtaleAlgebra K) {ψ ψ' : A.1 →+
 
 omit [Finite K] in
 lemma galoisToAut_constantCoverPoint (σ : Gal(Ω/C.functionField)) (A : FiniteEtaleAlgebra K)
-    (ψ : A.1 →+* Ω) (hψ : ψ.comp (algebraMap K A.1) = genericStructHom pU j) :
+    (ψ : A.val →+* Ω) (hψ : ψ.comp (algebraMap K A.val) = genericStructHom pU j) :
     (galoisToAut (genericPointLift j) σ).asIso.hom.app _ (constantCoverPoint j A ψ hψ) =
       constantCoverPoint j A ((σ : Ω →+* Ω).comp ψ)
         (by rw [RingHom.comp_assoc, hψ, galois_comp_genericStructHom]) := by
@@ -157,10 +157,10 @@ lemma galoisToAut_constantCoverPoint (σ : Gal(Ω/C.functionField)) (A : FiniteE
     rfl
 
 lemma fiber_map_arithmeticFrobenius_constantCoverPoint (A : FiniteEtaleAlgebra K)
-    (ψ : A.1 →+* Ω) (hψ : ψ.comp (algebraMap K A.1) = genericStructHom pU j) :
+    (ψ : A.val →+* Ω) (hψ : ψ.comp (algebraMap K A.val) = genericStructHom pU j) :
     (fiber (genericBasePoint j)).map (arithmeticFrobenius pU A).hom
         (constantCoverPoint j A ψ hψ) =
-      constantCoverPoint j A (ψ.comp (A.frobenius : A.1 →+* A.1)) (by
+      constantCoverPoint j A (ψ.comp (A.frobenius : A.val →+* A.val)) (by
         rw [RingHom.comp_assoc]
         convert hψ using 2
         ext c
@@ -175,9 +175,9 @@ lemma fiber_map_arithmeticFrobenius_constantCoverPoint (A : FiniteEtaleAlgebra K
     rfl
 
 lemma geometricFrobenius_pow_constantCoverPoint (A : FiniteEtaleAlgebra K) (n : ℕ)
-    (ψ : A.1 →+* Ω) (hψ : ψ.comp (algebraMap K A.1) = genericStructHom pU j) :
+    (ψ : A.val →+* Ω) (hψ : ψ.comp (algebraMap K A.val) = genericStructHom pU j) :
     (geometricFrobenius pU (genericBasePoint j) A ^ n) (constantCoverPoint j A ψ hψ) =
-      constantCoverPoint j A (ψ.comp ((A.frobenius.symm ^ n : A.1 ≃ₐ[K] A.1) : A.1 →+* A.1))
+      constantCoverPoint j A (ψ.comp ((A.frobenius.symm ^ n : A.val ≃ₐ[K] A.val) : A.val →+* A.val))
         (by
           rw [RingHom.comp_assoc]
           convert hψ using 2
@@ -267,8 +267,8 @@ theorem genericEmb_galois (σ : Gal(Ω/C.functionField)) (n : ℕ)
   have hA : Module.Finite K L ∧ Algebra.Etale K L :=
     ⟨inferInstance, ⟨inferInstance, Algebra.FinitePresentation.of_finiteType.mp inferInstance⟩⟩
   let A : FiniteEtaleAlgebra K := ⟨CommAlgCat.of K L, hA⟩
-  let ψ : A.1 →+* Ω := (genericEmb pU j).comp (L.val : L →+* AlgebraicClosure K)
-  have hψ : ψ.comp (algebraMap K A.1) = genericStructHom pU j :=
+  let ψ : A.val →+* Ω := (genericEmb pU j).comp (L.val : L →+* AlgebraicClosure K)
+  have hψ : ψ.comp (algebraMap K A.val) = genericStructHom pU j :=
     RingHom.ext fun c ↦ genericEmb_algebraMap (pU := pU) j c
   have hw := (mem_weilGroup_iff pU sU GU).1 h A
     ((genericPath j sU).hom.app _ (constantCoverPoint j A ψ hψ))

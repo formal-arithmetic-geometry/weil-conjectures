@@ -30,14 +30,14 @@ and products. -/
 theorem homogeneous_preserves_ringOperations {X Z X' Z' : Scheme.{u}}
     (i : Z ⟶ X) (i' : Z' ⟶ X') [IsClosedImmersion i] [IsClosedImmersion i']
     (A : Presentation i) (A' : Presentation i') (U : X.affineOpens) (U' : X'.affineOpens)
-    (φ : Γ(X', U'.1) →+* Γ(X, U.1))
-    (F : A'.algebra.right.obj.obj (op (i' ⁻¹ᵁ U'.1)) →+
-      A.algebra.right.obj.obj (op (i ⁻¹ᵁ U.1)))
-    (hF : ∀ (n : ℕ) (a : (power i' n).val.obj (op U'.1)),
-      ∃ b : (power i n).val.obj (op U.1),
-        (powerInclusion i n).app U.1 b = φ ((powerInclusion i' n).app U'.1 a) ∧
-        F (homogeneousClass i' A'.algebra A'.inclusion n U'.1 a) =
-          homogeneousClass i A.algebra A.inclusion n U.1 b) :
+    (φ : Γ(X', U'.val) →+* Γ(X, U.val))
+    (F : A'.algebra.right.obj.obj (op (i' ⁻¹ᵁ U'.val)) →+
+      A.algebra.right.obj.obj (op (i ⁻¹ᵁ U.val)))
+    (hF : ∀ (n : ℕ) (a : (power i' n).val.obj (op U'.val)),
+      ∃ b : (power i n).val.obj (op U.val),
+        (powerInclusion i n).app U.val b = φ ((powerInclusion i' n).app U'.val a) ∧
+        F (homogeneousClass i' A'.algebra A'.inclusion n U'.val a) =
+          homogeneousClass i A.algebra A.inclusion n U.val b) :
     F 1 = 1 ∧ ∀ a b, F (a * b) = F a * F b := by
   have one_class (Y W : Scheme.{u}) (j : W ⟶ Y) [IsClosedImmersion j]
       (B : Presentation j) (V : Y.Opens) :
@@ -45,49 +45,49 @@ theorem homogeneous_preserves_ringOperations {X Z X' Z' : Scheme.{u}}
     rw [B.constants]
     simp
   constructor
-  · obtain ⟨b, hb, hFb⟩ := hF 0 (show Γ(X', U'.1) from 1)
-    have hb' : b = (show Γ(X, U.1) from 1) := by
-      change b = φ (1 : Γ(X', U'.1)) at hb
+  · obtain ⟨b, hb, hFb⟩ := hF 0 (show Γ(X', U'.val) from 1)
+    have hb' : b = (show Γ(X, U.val) from 1) := by
+      change b = φ (1 : Γ(X', U'.val)) at hb
       simpa only [map_one] using hb
     rw [one_class, hb', one_class] at hFb
     exact hFb
-  · have hmul (m n : ℕ) (a : (power i' m).val.obj (op U'.1))
-        (b : (power i' n).val.obj (op U'.1)) :
-        F (homogeneousClass i' A'.algebra A'.inclusion m U'.1 a *
-          homogeneousClass i' A'.algebra A'.inclusion n U'.1 b) =
-        F (homogeneousClass i' A'.algebra A'.inclusion m U'.1 a) *
-          F (homogeneousClass i' A'.algebra A'.inclusion n U'.1 b) := by
+  · have hmul (m n : ℕ) (a : (power i' m).val.obj (op U'.val))
+        (b : (power i' n).val.obj (op U'.val)) :
+        F (homogeneousClass i' A'.algebra A'.inclusion m U'.val a *
+          homogeneousClass i' A'.algebra A'.inclusion n U'.val b) =
+        F (homogeneousClass i' A'.algebra A'.inclusion m U'.val a) *
+          F (homogeneousClass i' A'.algebra A'.inclusion n U'.val b) := by
       obtain ⟨e, he⟩ := A'.affineChart U'
       obtain ⟨ha, _⟩ := he m a
       obtain ⟨hb, _⟩ := he n b
       obtain ⟨q, hq⟩ := A'.powerIdentification (m + n)
-      have hx : (@id Γ(X', U'.1) ((powerInclusion i' m).app U'.1 a)) *
-          (@id Γ(X', U'.1) ((powerInclusion i' n).app U'.1 b)) ∈
+      have hx : (@id Γ(X', U'.val) ((powerInclusion i' m).app U'.val a)) *
+          (@id Γ(X', U'.val) ((powerInclusion i' n).app U'.val b)) ∈
           (i'.ker ^ (m + n)).ideal U' := by
         rw [Scheme.IdealSheafData.ideal_pow, pow_add]
         exact Ideal.mul_mem_mul ha hb
-      have hxrange : (@id Γ(X', U'.1) ((powerInclusion i' m).app U'.1 a)) *
-          (@id Γ(X', U'.1) ((powerInclusion i' n).app U'.1 b)) ∈
-          Set.range ((i'.ker ^ (m + n)).toModulesι.app U'.1) := by
+      have hxrange : (@id Γ(X', U'.val) ((powerInclusion i' m).app U'.val a)) *
+          (@id Γ(X', U'.val) ((powerInclusion i' n).app U'.val b)) ∈
+          Set.range ((i'.ker ^ (m + n)).toModulesι.app U'.val) := by
         rw [(i'.ker ^ (m + n)).range_toModulesι_app U']
         exact hx
       obtain ⟨s, hs⟩ := hxrange
-      let c := q.inv.app U'.1 s
-      have hc : (powerInclusion i' (m + n)).app U'.1 c =
-          (@id Γ(X', U'.1) ((powerInclusion i' m).app U'.1 a)) *
-          (@id Γ(X', U'.1) ((powerInclusion i' n).app U'.1 b)) := by
+      let c := q.inv.app U'.val s
+      have hc : (powerInclusion i' (m + n)).app U'.val c =
+          (@id Γ(X', U'.val) ((powerInclusion i' m).app U'.val a)) *
+          (@id Γ(X', U'.val) ((powerInclusion i' n).app U'.val b)) := by
         rw [← hq]
-        change ((q.inv ≫ q.hom ≫ (i'.ker ^ (m + n)).toModulesι).app U'.1) s = _
+        change ((q.inv ≫ q.hom ≫ (i'.ker ^ (m + n)).toModulesι).app U'.val) s = _
         simpa using hs
       obtain ⟨a₁, ha₁, hFa⟩ := hF m a
       obtain ⟨b₁, hb₁, hFb⟩ := hF n b
       obtain ⟨c₁, hc₁, hFc⟩ := hF (m + n) c
-      rw [A'.multiplication m n U'.1 a b c hc, hFc, hFa, hFb]
+      rw [A'.multiplication m n U'.val a b c hc, hFc, hFa, hFb]
       symm
       apply A.multiplication
-      change (powerInclusion i (m + n)).app U.1 c₁ =
-        (@id Γ(X, U.1) ((powerInclusion i m).app U.1 a₁)) *
-          (@id Γ(X, U.1) ((powerInclusion i n).app U.1 b₁))
+      change (powerInclusion i (m + n)).app U.val c₁ =
+        (@id Γ(X, U.val) ((powerInclusion i m).app U.val a₁)) *
+          (@id Γ(X, U.val) ((powerInclusion i n).app U.val b₁))
       rw [hc₁, hc, map_mul, ha₁, hb₁]
       rfl
     intro a b

@@ -511,7 +511,7 @@ theorem strictLocalUnderivedMateSections_eq {X S : Scheme.{v}} (f : X ⟶ S)
           (Scheme.strictHenselizationAffineCone s).π.app (op (op i)) ≫
             Spec.map (Scheme.ΓSpecIso
               ((equivSmallModel.{v} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj
-                i).1.left.unop).inv := by
+                i).obj.left.unop).inv := by
         exact pullback.lift_fst _ _ _
       simp only [Category.assoc]
       rw [hσ, Q.first]

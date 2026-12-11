@@ -425,20 +425,20 @@ theorem IsPunctuallyPureOfWeight.upperStar {ι : PadicAlgCl l →+* ℂ} {F : We
     ((WeilSheaf.upperStar φ).obj F).IsPunctuallyPureOfWeight ι w := by
   intro z
   have hφ := comp_over φ (Spec (CommRingCat.of k₀))
-  let x : Y.finitePoints := ⟨φ.base z.1, Scheme.Hom.map_mem_finitePoints φ z.2⟩
-  have hdvd : (Y ↘ Spec (CommRingCat.of k₀)).degreeOver x.1 ∣
-      (X ↘ Spec (CommRingCat.of k₀)).degreeOver z.1 := by
-    have := Scheme.Hom.degreeOver_dvd_degreeOver_comp φ (Y ↘ Spec (CommRingCat.of k₀)) z.2
+  let x : Y.finitePoints := ⟨φ.base z.val, Scheme.Hom.map_mem_finitePoints φ z.property⟩
+  have hdvd : (Y ↘ Spec (CommRingCat.of k₀)).degreeOver x.val ∣
+      (X ↘ Spec (CommRingCat.of k₀)).degreeOver z.val := by
+    have := Scheme.Hom.degreeOver_dvd_degreeOver_comp φ (Y ↘ Spec (CommRingCat.of k₀)) z.property
     rwa [hφ] at this
-  have hz := Scheme.Hom.degreeOver_ne_zero (X ↘ Spec (CommRingCat.of k₀)) z.2
-  have hx := Scheme.Hom.degreeOver_ne_zero (Y ↘ Spec (CommRingCat.of k₀)) x.2
+  have hz := Scheme.Hom.degreeOver_ne_zero (X ↘ Spec (CommRingCat.of k₀)) z.property
+  have hx := Scheme.Hom.degreeOver_ne_zero (Y ↘ Spec (CommRingCat.of k₀)) x.property
   set s := (X ↘ Spec (CommRingCat.of k₀)).geometricFiberPointOfFinitePoint z
   have ht := Scheme.Hom.geometricFiberPointOfFinitePoint_comp_geometricGaloisFrobenius_pow
     (X ↘ Spec (CommRingCat.of k₀)) z
   have ht' : (s ≫ Scheme.Hom.geometricFiberMap φ hφ) ≫
       ((Y ↘ Spec (CommRingCat.of k₀)).geometricGaloisFrobenius ^
-        (X ↘ Spec (CommRingCat.of k₀)).degreeOver z.1).asIso.hom =
-      (specGeometricFrobenius k₀ ^ (X ↘ Spec (CommRingCat.of k₀)).degreeOver z.1).asIso.hom ≫
+        (X ↘ Spec (CommRingCat.of k₀)).degreeOver z.val).asIso.hom =
+      (specGeometricFrobenius k₀ ^ (X ↘ Spec (CommRingCat.of k₀)).degreeOver z.val).asIso.hom ≫
         (s ≫ Scheme.Hom.geometricFiberMap φ hφ) := by
     rw [Category.assoc, Scheme.Hom.geometricFiberMap_comp_geometricGaloisFrobenius_pow,
       ← Category.assoc, ht, Category.assoc]
@@ -450,7 +450,7 @@ theorem IsPunctuallyPureOfWeight.upperStar {ι : PadicAlgCl l →+* ℂ} {F : We
     (upperStar_frobeniusStr_compatible (φ := φ) F) s _ ht ht'
   have hbase : (((Y ↘ Spec (CommRingCat.of k₀)).geometricFiberPointOfFinitePoint x) ≫
       (Y ↘ Spec (CommRingCat.of k₀)).geometricFiberProj).base
-        (IsLocalRing.closedPoint (AlgebraicClosure k₀)) = x.1 :=
+        (IsLocalRing.closedPoint (AlgebraicClosure k₀)) = x.val :=
     Scheme.Hom.geometricFiberPointOfFinitePoint_comp_geometricFiberProj_base _ x
   have hss' : (((Y ↘ Spec (CommRingCat.of k₀)).geometricFiberPointOfFinitePoint x) ≫
       (Y ↘ Spec (CommRingCat.of k₀)).geometricFiberProj).base
@@ -462,16 +462,16 @@ theorem IsPunctuallyPureOfWeight.upperStar {ι : PadicAlgCl l →+* ℂ} {F : We
       ← Category.assoc]
     exact (congrArg φ.base
       (Scheme.Hom.geometricFiberPointOfFinitePoint_comp_geometricFiberProj_base _ z)).symm
-  have hc := F.charpoly_frobeniusEnd_stalkAt_of_dvd _ _ hss' (hbase ▸ x.2) hdvd
+  have hc := F.charpoly_frobeniusEnd_stalkAt_of_dvd _ _ hss' (hbase ▸ x.property) hdvd
     (Scheme.Hom.geometricFiberPointOfFinitePoint_comp_geometricGaloisFrobenius_pow _ x) ht'
-  have hr : 0 < (X ↘ Spec (CommRingCat.of k₀)).degreeOver z.1 /
-      (Y ↘ Spec (CommRingCat.of k₀)).degreeOver x.1 :=
+  have hr : 0 < (X ↘ Spec (CommRingCat.of k₀)).degreeOver z.val /
+      (Y ↘ Spec (CommRingCat.of k₀)).degreeOver x.val :=
     Nat.div_pos (Nat.le_of_dvd (Nat.pos_of_ne_zero hz) hdvd) (Nat.pos_of_ne_zero hx)
   have key := (h x).of_charpoly_eq_pow hr (e₁.charpoly_frobeniusEnd.trans hc)
-  have hq : (X ↘ Spec (CommRingCat.of k₀)).residueCard z.1 =
-      (Y ↘ Spec (CommRingCat.of k₀)).residueCard x.1 ^
-        ((X ↘ Spec (CommRingCat.of k₀)).degreeOver z.1 /
-          (Y ↘ Spec (CommRingCat.of k₀)).degreeOver x.1) := by
+  have hq : (X ↘ Spec (CommRingCat.of k₀)).residueCard z.val =
+      (Y ↘ Spec (CommRingCat.of k₀)).residueCard x.val ^
+        ((X ↘ Spec (CommRingCat.of k₀)).degreeOver z.val /
+          (Y ↘ Spec (CommRingCat.of k₀)).degreeOver x.val) := by
     rw [Scheme.Hom.residueCard, Scheme.Hom.residueCard, ← pow_mul, Nat.mul_div_cancel' hdvd]
   rw [hq]
   exact key

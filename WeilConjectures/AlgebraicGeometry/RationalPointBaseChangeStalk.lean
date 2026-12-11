@@ -64,10 +64,10 @@ theorem Scheme.rational_point_base_change_stalk
       ext c
       exact e.symm_apply_apply c⟩
   let p' := s.baseChangeFieldPoint k' p
-  have heq : p'.1.base default = P' :=
+  have heq : p'.val.base default = P' :=
     s.baseChangeFieldPoint_eq_of_fst_eq k' p (hP'.trans hp.symm)
   have hc : P' ∈ closedPoints X' := by
-    have h := p'.1.isClosedEmbedding.isClosedMap {default} isClosed_singleton
+    have h := p'.val.isClosedEmbedding.isClosedMap {default} isClosed_singleton
     change IsClosed {P'}
     simpa only [Set.image_singleton, heq] using h
   let : IsRegular X := IsRegular.of_smooth s

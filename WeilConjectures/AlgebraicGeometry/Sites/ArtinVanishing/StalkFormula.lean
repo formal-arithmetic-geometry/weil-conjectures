@@ -69,11 +69,11 @@ variable (ι : W ⟶ S) {Ω : Type u} [Field Ω] [IsSepClosed Ω] (s : Spec (.of
 noncomputable def neighborhoodCompEtale [Etale ι] :
     PointedEtaleNeighborhood s ⥤ PointedEtaleNeighborhood (s ≫ ι) where
   obj x :=
-    haveI : Etale x.1.hom := x.1.prop
-    Functor.elementsMk _ (Scheme.Etale.mk (x.1.hom ≫ ι)) (CategoryTheory.Over.homMk x.2.left
-      (by simpa using congrArg (· ≫ ι) (CategoryTheory.Over.w x.2)))
-  map {x y} f := ⟨MorphismProperty.Over.homMk f.1.left (by simp),
-    CategoryTheory.Over.OverMorphism.ext (congrArg (fun g ↦ g.left) f.2)⟩
+    haveI : Etale x.obj.hom := x.obj.prop
+    Functor.elementsMk _ (Scheme.Etale.mk (x.obj.hom ≫ ι)) (CategoryTheory.Over.homMk x.val.left
+      (by simpa using congrArg (· ≫ ι) (CategoryTheory.Over.w x.val)))
+  map {x y} f := ⟨MorphismProperty.Over.homMk f.hom.left (by simp),
+    CategoryTheory.Over.OverMorphism.ext (congrArg (fun g ↦ g.left) f.map_val)⟩
 
 end Helpers
 
@@ -113,23 +113,23 @@ theorem isZero_upperStar_rightDerived_lowerStar_of_subsingleton_H {X S W : Schem
     (Functor.Initial.isLimitWhiskerEquiv Φ _).symm
       (isLimitOfPreserves (CategoryTheory.Over.forget X)
         (isLimitOfPreserves (overPullbackFstFunctor h) hK))
-  have hA (i : I) : IsAffine ((𝟭 Scheme.{u}).obj (Φ.obj i).obj.1.left) := (Φ.obj i).2
+  have hA (i : I) : IsAffine ((𝟭 Scheme.{u}).obj (Φ.obj i).obj.obj.left) := (Φ.obj i).property
   have (i : I) : CompactSpace (D.obj i).left := by
     have := hA i
-    change CompactSpace (pullback h ((Φ.obj i).obj.1.hom ≫ ι) : Scheme.{u}); infer_instance
+    change CompactSpace (pullback h ((Φ.obj i).obj.obj.hom ≫ ι) : Scheme.{u}); infer_instance
   have (i : I) : QuasiSeparatedSpace (D.obj i).left := by
     have := hA i
-    change QuasiSeparatedSpace (pullback h ((Φ.obj i).obj.1.hom ≫ ι) : Scheme.{u})
+    change QuasiSeparatedSpace (pullback h ((Φ.obj i).obj.obj.hom ≫ ι) : Scheme.{u})
     exact quasiSeparatedSpace_of_quasiSeparated (pullback.snd h _)
   have : ∀ {i j : I} (g : i ⟶ j), IsAffineHom (D.map g).left := fun {i j} g ↦
     MorphismProperty.pullbackMap (P := @IsAffineHom) (MorphismProperty.id_mem _ X)
-      (inferInstanceAs (IsAffineHom (Φ.map g).hom.1.left)) (by simp) (by simp)
+      (inferInstanceAs (IsAffineHom (Φ.map g).hom.hom.left)) (by simp) (by simp)
   refine isZero_upperStar_rightDerived_lowerStar_of_forall_exists h (s ≫ ι) F q hq ?_
   intro x c
-  have : Etale x.1.hom := x.1.prop
+  have : Etale x.obj.hom := x.obj.prop
   let x' : PointedEtaleNeighborhood s :=
-    Functor.elementsMk _ (Scheme.Etale.mk (pullback.snd x.1.hom ι)) (CategoryTheory.Over.homMk
-      (pullback.lift x.2.left s (CategoryTheory.Over.w x.2)) (pullback.lift_snd _ _ _))
+    Functor.elementsMk _ (Scheme.Etale.mk (pullback.snd x.obj.hom ι)) (CategoryTheory.Over.homMk
+      (pullback.lift x.val.left s (CategoryTheory.Over.w x.val)) (pullback.lift_snd _ _ _))
   let e : (neighborhoodCompEtale ι s).obj x' ⟶ x :=
     ⟨MorphismProperty.Over.homMk (pullback.fst _ _) pullback.condition,
       CategoryTheory.Over.OverMorphism.ext (pullback.lift_fst _ _ _)⟩
@@ -138,10 +138,10 @@ theorem isZero_upperStar_rightDerived_lowerStar_of_subsingleton_H {X S W : Schem
   let f0 : (neighborhoodCompEtale ι s).obj ((AffinePointedEtaleNeighborhood.ι s).obj (Φ.obj m))
       ⟶ x :=
     (neighborhoodCompEtale ι s).map ((AffinePointedEtaleNeighborhood.ι s).map fm ≫ fa) ≫ e
-  have w0 : (D.obj m).hom = pullbackNeighborhoodMap h (s ≫ ι) f0 ≫ pullback.fst h x.1.hom := by
+  have w0 : (D.obj m).hom = pullbackNeighborhoodMap h (s ≫ ι) f0 ≫ pullback.fst h x.obj.hom := by
     simp [D]; rfl
   let c0 := Sheaf.H.map ((upperStarComp AddCommGrpCat.{u + 1}
-    (pullbackNeighborhoodMap h (s ≫ ι) f0) (pullback.fst h x.1.hom) (D.obj m).hom w0).app F).inv
+    (pullbackNeighborhoodMap h (s ≫ ι) f0) (pullback.fst h x.obj.hom) (D.obj m).hom w0).app F).inv
     q (cohomologyMap _ _ q c)
   obtain ⟨j, g, hg⟩ := (cohomologyMap_isColimit_of_isLimit F D cn hc q).2 m c0 (by
     have hinj := injective_sheafHMap_of_isIso ((upperStarComp AddCommGrpCat.{u + 1}

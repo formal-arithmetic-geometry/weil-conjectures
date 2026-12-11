@@ -154,7 +154,7 @@ structure Comparison {U A Y : Scheme.{u}} (d : ℕ) (p : A ⟶ Y) (e : U ⟶ A)
     [IsSeparated p] [IsSeparated (e ≫ p)] [Smooth p] [Smooth (e ≫ p)] where
   /-- The specified open neighbourhood of the diagonal. -/
   O : (pullback (e ≫ p) (e ≫ p)).Opens
-  open_set : O.1 =
+  open_set : O.carrier =
     (Set.range (fun z : ↥(pullback e e) ↦
       (pullback.map e e (e ≫ p) (e ≫ p) (𝟙 U) (𝟙 U) p (by simp) (by simp)) z) \
       Set.range (fun z : U ↦ (pullback.diagonal (e ≫ p)) z))ᶜ
@@ -310,7 +310,7 @@ private theorem differenceIdentification {X S : Scheme.{u}} (f : X ⟶ S)
     (f.relativeDifferentialsHomEquiv (diagonalConormal f)).symm D
   let B := { U : X.Opens // IsAffineOpen U ∧
     ∃ V : S.Opens, IsAffineOpen V ∧ U ≤ f ⁻¹ᵁ V }
-  have hB : TopologicalSpace.Opens.IsBasis (Set.range (fun U : B ↦ U.1)) := by
+  have hB : TopologicalSpace.Opens.IsBasis (Set.range (fun U : B ↦ U.val)) := by
     rw [TopologicalSpace.Opens.isBasis_iff_nbhd]
     intro U x hx
     obtain ⟨_, ⟨V, hV, rfl⟩, hxV, _⟩ := S.isBasis_affineOpens.exists_subset_of_mem_open
@@ -319,9 +319,9 @@ private theorem differenceIdentification {X S : Scheme.{u}} (f : X ⟶ S)
       (show x ∈ U ⊓ f ⁻¹ᵁ V from ⟨hx, hxV⟩) (U ⊓ f ⁻¹ᵁ V).isOpen
     exact ⟨W, ⟨⟨W, hW, V, hV, hWU.trans inf_le_right⟩, rfl⟩,
       hxW, hWU.trans inf_le_left⟩
-  have hφ (U : B) : Function.Bijective (φ.app U.1) := by
-    obtain ⟨V, hV, hUV⟩ := U.2.2
-    exact diagonalConormalComparison_bijective_on_affine f D hD ⟨U.1, U.2.1⟩ ⟨V, hV⟩ hUV
+  have hφ (U : B) : Function.Bijective (φ.app U.val) := by
+    obtain ⟨V, hV, hUV⟩ := U.property.2
+    exact diagonalConormalComparison_bijective_on_affine f D hD ⟨U.val, U.property.1⟩ ⟨V, hV⟩ hUV
   have : IsIso φ := Scheme.Modules.isIso_of_bijective_app_of_basis hB φ hφ
   let δ := pullback.diagonal f
   obtain ⟨k, hk⟩ := idealKernelIso δ
@@ -354,7 +354,7 @@ set_option backward.isDefEq.respectTransparency false in
 private theorem chartGeometry {U A Y : Scheme.{u}} (p : A ⟶ Y) (e : U ⟶ A)
     [IsSeparated p] [Etale e] [IsSeparated (e ≫ p)] :
     ∃ (O : (pullback (e ≫ p) (e ≫ p)).Opens) (δ : U ⟶ O.toScheme),
-      O.1 = (Set.range (fun z : ↥(pullback e e) ↦
+      O.carrier = (Set.range (fun z : ↥(pullback e e) ↦
         (pullback.map e e (e ≫ p) (e ≫ p) (𝟙 U) (𝟙 U) p (by simp) (by simp)) z) \
           Set.range (fun z : U ↦ (pullback.diagonal (e ≫ p)) z))ᶜ ∧
       δ ≫ O.ι = pullback.diagonal (e ≫ p) ∧
@@ -383,8 +383,8 @@ private theorem chartGeometry {U A Y : Scheme.{u}} (p : A ⟶ Y) (e : U ⟶ A)
     have hx : Δ x ∈ z ⁻¹ᵁ O := by rw [hzO]; exact ⟨x, rfl⟩
     have heval : z (Δ x) = (pullback.diagonal (e ≫ p)) x :=
       congrArg (fun k : U ⟶ pullback (e ≫ p) (e ≫ p) ↦ k x) hzΔ
-    change z (Δ x) ∈ O.1 at hx
-    change (pullback.diagonal (e ≫ p)) x ∈ O.1
+    change z (Δ x) ∈ O.carrier at hx
+    change (pullback.diagonal (e ≫ p)) x ∈ O.carrier
     exact heval ▸ hx
   let δ := IsOpenImmersion.lift O.ι (pullback.diagonal (e ≫ p))
     (by simpa only [Scheme.Opens.range_ι] using hΔO)
@@ -664,15 +664,15 @@ private theorem specMap_exists {Z Z' N N' : Scheme.{u}}
   have hκ : κ = structureAlgebraMap π' (π ≫ f) ν hw := by
     apply Under.UnderMorphism.ext
     apply CategoryTheory.Sheaf.hom_ext
-    apply TopCat.Sheaf.hom_ext _ _ (B := fun U : Z'.affineOpens ↦ U.1)
+    apply TopCat.Sheaf.hom_ext _ _ (B := fun U : Z'.affineOpens ↦ U.val)
       (by
         change TopologicalSpace.Opens.IsBasis
-          (Set.range (fun U : Z'.affineOpens ↦ U.1))
-        rw [show Set.range (fun U : Z'.affineOpens ↦ U.1) = Z'.affineOpens by
+          (Set.range (fun U : Z'.affineOpens ↦ U.val))
+        rw [show Set.range (fun U : Z'.affineOpens ↦ U.val) = Z'.affineOpens by
           ext V
           constructor
           · rintro ⟨U, rfl⟩
-            exact U.2
+            exact U.property
           · intro hV
             exact ⟨⟨V, hV⟩, rfl⟩]
         exact Z'.isBasis_affineOpens)
@@ -1015,8 +1015,8 @@ private theorem gradedAugmentation {X Z X' Z' : Scheme.{u}}
   have he : ψ = ψ' := by
     apply ConormalGradedAlgebra.hom_ext_degree_one i'
     intro T a
-    let V := i' ⁻¹ᵁ T.1
-    let x := ConormalGradedAlgebra.representative i' 1 T.1 a
+    let V := i' ⁻¹ᵁ T.val
+    let x := ConormalGradedAlgebra.representative i' 1 T.val a
     have hgen := gradedSection f ((ConormalGradedAlgebra.presentation i).inclusion 1)
       ((ConormalGradedAlgebra.presentation i').inclusion 1) c d hg V x
     rw [hs] at hgen

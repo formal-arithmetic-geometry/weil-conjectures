@@ -59,9 +59,9 @@ theorem Scheme.Hom.pic_proper_ntorsion_div
     exact hL
   obtain ⟨a, ha⟩ :=
     (abelianVariety_estimate_of_isAlgClosed (ringChar k) J).2.2.1 n hn (e ⟨L, hL'⟩)
-  refine ⟨(e.symm a).1, ?_, ?_⟩
-  · have hM := (e.symm a).2
-    change (e.symm a).1 ∈ (picardZero k C : Set C.Pic) at hM
+  refine ⟨(e.symm a).val, ?_, ?_⟩
+  · have hM := (e.symm a).property
+    change (e.symm a).val ∈ (picardZero k C : Set C.Pic) at hM
     rwa [Scheme.coe_ker_picDegreeHom] at hM
   · have hroot : (e.symm a) ^ n = ⟨L, hL'⟩ := by
       apply e.injective
