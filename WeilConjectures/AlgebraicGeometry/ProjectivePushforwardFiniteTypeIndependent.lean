@@ -107,7 +107,7 @@ theorem isFiniteType_projective_pushforward_independent
       rw [← ConcreteCategory.comp_apply, ← Functor.map_comp]
       simp)
   exact ((((quasicoherent_finite_type_affine.{u, u} S).2 _ hG).2.1)
-    S.affineOpens (fun U ↦ U.1) (iSup_affineOpens_eq_top S)
-    (fun U ↦ U.2) (fun U ↦ hs U.1 U.2)).1
+    S.affineOpens (fun U ↦ U.val) (iSup_affineOpens_eq_top S)
+    (fun U ↦ U.property) (fun U ↦ hs U.val U.property)).1
 
 end AlgebraicGeometry.Scheme.Modules

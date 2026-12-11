@@ -278,12 +278,12 @@ abbrev MatchingIndex (m : ℕ) : Type := {p : Fin (m + 2) × Fin (m + 2) // p.1 
 /-- The two maps `∏ᵢ U_{m + 1} ⟶ ∏_{i ≤ j} U_m` whose equalizer is `M_{m + 2}(U)`. -/
 noncomputable def matchingLeft (m : ℕ) :
     ∏ᶜ (fun _ : Fin (m + 3) ↦ U.obj (m + 1)) ⟶ ∏ᶜ (fun _ : MatchingIndex m ↦ U.obj m) :=
-  Pi.lift fun p ↦ Pi.π _ p.1.2.succ ≫ U.δ m p.1.1
+  Pi.lift fun p ↦ Pi.π _ p.val.2.succ ≫ U.δ m p.val.1
 
 /-- The two maps `∏ᵢ U_{m + 1} ⟶ ∏_{i ≤ j} U_m` whose equalizer is `M_{m + 2}(U)`. -/
 noncomputable def matchingRight (m : ℕ) :
     ∏ᶜ (fun _ : Fin (m + 3) ↦ U.obj (m + 1)) ⟶ ∏ᶜ (fun _ : MatchingIndex m ↦ U.obj m) :=
-  Pi.lift fun p ↦ Pi.π _ p.1.1.castSucc ≫ U.δ m p.1.2
+  Pi.lift fun p ↦ Pi.π _ p.val.1.castSucc ≫ U.δ m p.val.2
 
 /-- The `(n + 1)`-st matching object `M_{n + 1}(U)` of a semi-simplicial object `U` in a category
 with finite limits: it corepresents the compatible families `Fin (n + 2) → (W ⟶ U.obj n)`
@@ -315,7 +315,7 @@ noncomputable def matchingLift : ∀ {n : ℕ} {W : C} (x : Fin (n + 2) → (W �
     (_ : U.Compatible x), W ⟶ U.matching n
   | 0, _, x, _ => Pi.lift x
   | m + 1, _, x, hx => equalizer.lift (Pi.lift x)
-    (Pi.hom_ext _ _ fun p ↦ by simpa [matchingLeft, matchingRight] using hx _ _ p.2)
+    (Pi.hom_ext _ _ fun p ↦ by simpa [matchingLeft, matchingRight] using hx _ _ p.property)
 
 @[reassoc (attr := simp)]
 lemma matchingLift_π {n : ℕ} {W : C} (x : Fin (n + 2) → (W ⟶ U.obj n)) (hx : U.Compatible x)

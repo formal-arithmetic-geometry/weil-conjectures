@@ -35,7 +35,7 @@ theorem koszul_self_ext_quotient_frame
     {Z Y : Scheme.{u}} (i : Z ⟶ Y)
     [HasDerivedCategory.{w} (SheafOfModules.{u} (moduleRings Y.toRingedSpace))]
     [IsClosedImmersion i] (U : Y.affineOpens) (n : ℕ)
-    (m : ℕ) (f : Fin m → Γ(Y, U.1))
+    (m : ℕ) (f : Fin m → Γ(Y, U.val))
     (hf : Ideal.span (Set.range f) = i.ker.ideal U)
     (hreg : RingTheory.Sequence.IsKoszulRegular f) :
     let B := (Scheme.Modules.pushforward i).obj (SheafOfModules.unit Z.ringCatSheaf)
@@ -45,8 +45,8 @@ theorem koszul_self_ext_quotient_frame
     let G := (DerivedCategory.homologyFunctor
       (SheafOfModules.{u} (moduleRings Y.toRingedSpace)) (n : ℤ)).obj
         (H.obj (op (S.obj B), S.obj B))
-    Nonempty (G.over U.1 ≅
-      (∐ fun _ : ULift.{u} (Set.powersetCard (Fin m) n) ↦ B).over U.1) := by
+    Nonempty (G.over U.val ≅
+      (∐ fun _ : ULift.{u} (Set.powersetCard (Fin m) n) ↦ B).over U.val) := by
   classical
   dsimp only
   let B := (Scheme.Modules.pushforward i).obj (SheafOfModules.unit Z.ringCatSheaf)
@@ -55,8 +55,8 @@ theorem koszul_self_ext_quotient_frame
       (Scheme.Modules.pushforward i).map (Scheme.Modules.pullbackObjUnitIso i).hom
   obtain ⟨_, eG, _⟩ := koszulExtCoefficient_affine_model i m n U f hf hreg a rfl
   obtain ⟨eQ⟩ := koszul_quotient_homology_frame i U n m f hf
-  let E := Scheme.Modules.overEquiv U.1
-  let eR := Scheme.Modules.overFunctorEquiv U.1
+  let E := Scheme.Modules.overEquiv U.val
+  let eR := Scheme.Modules.overFunctorEquiv U.val
   exact ⟨E.functor.preimageIso
     (eR.app _ ≪≫ eG ≪≫ eQ ≪≫ (eR.app _).symm)⟩
 

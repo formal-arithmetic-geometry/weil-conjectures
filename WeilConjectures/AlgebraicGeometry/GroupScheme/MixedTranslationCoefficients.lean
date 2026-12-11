@@ -63,7 +63,7 @@ private theorem mixed_operator_coefficient {R : Type u} [CommRing R]
   simp [epsilonSectionAction, deltaSectionAction, hn, sub_eq_add_neg]
 
 private theorem twoParameterRightTranslation_mixed (t : infPoints G) :
-    twoParameterRightTranslation G (Scheme.dualNumbersMulOver S ≫ t.1) =
+    twoParameterRightTranslation G (Scheme.dualNumbersMulOver S ≫ t.val) =
       G.left.dualNumbersMul ≫ infinitesimalRightTranslation G t := by
   let X := Over.mk
     (G.left.dualNumbers.dualNumbersProj ≫ G.left.dualNumbersProj ≫ G.hom)
@@ -73,16 +73,16 @@ private theorem twoParameterRightTranslation_mixed (t : infPoints G) :
       G.left.dualNumbers.dualNumbersProj ≫ G.left.dualNumbersProj ≫ G.hom
     rw [Scheme.dualNumbersMul_comp_proj_assoc])
   let p : Y ⟶ G := Over.homMk G.left.dualNumbersProj rfl
-  let q : Y ⟶ G := Over.homMk (G.hom.dualNumbers ≫ t.1.left) (by
-    rw [Category.assoc, Over.w t.1]
+  let q : Y ⟶ G := Over.homMk (G.hom.dualNumbers ≫ t.val.left) (by
+    rw [Category.assoc, Over.w t.val]
     exact Scheme.Hom.dualNumbers_comp_proj G.hom)
   have hp : (f ≫ p).left =
       G.left.dualNumbers.dualNumbersProj ≫ G.left.dualNumbersProj := by
     exact Scheme.dualNumbersMul_comp_proj _
   have hq : (f ≫ q).left =
-      G.hom.dualNumbers.dualNumbers ≫ (Scheme.dualNumbersMulOver S ≫ t.1).left := by
-    change G.left.dualNumbersMul ≫ G.hom.dualNumbers ≫ t.1.left =
-      G.hom.dualNumbers.dualNumbers ≫ S.dualNumbersMul ≫ t.1.left
+      G.hom.dualNumbers.dualNumbers ≫ (Scheme.dualNumbersMulOver S ≫ t.val).left := by
+    change G.left.dualNumbersMul ≫ G.hom.dualNumbers ≫ t.val.left =
+      G.hom.dualNumbers.dualNumbers ≫ S.dualNumbersMul ≫ t.val.left
     rw [← Category.assoc, ← mul_naturality, Category.assoc]
   have h := congrArg Over.Hom.left (MonObj.comp_mul f p q)
   change G.left.dualNumbersMul ≫ infinitesimalRightTranslation G t = _ at h
@@ -97,10 +97,10 @@ private theorem twoParameterRightTranslation_mixed (t : infPoints G) :
 /-- If the two-parameter commutator of v and w is the mixed lift of t, its invariant
 coefficient is the commutator of the invariant coefficient operators of v and w. -/
 theorem invariantCoefficient_of_mixed_commutator (v w t : infPoints G)
-    (h : Scheme.dualNumbersMulOver S ≫ t.1 =
-      (Scheme.dualNumbersProjεOver S ≫ v.1) * (Scheme.dualNumbersProjδOver S ≫ w.1) *
-        (Scheme.dualNumbersProjεOver S ≫ v.1)⁻¹ *
-          (Scheme.dualNumbersProjδOver S ≫ w.1)⁻¹) :
+    (h : Scheme.dualNumbersMulOver S ≫ t.val =
+      (Scheme.dualNumbersProjεOver S ≫ v.val) * (Scheme.dualNumbersProjδOver S ≫ w.val) *
+        (Scheme.dualNumbersProjεOver S ≫ v.val)⁻¹ *
+          (Scheme.dualNumbersProjδOver S ≫ w.val)⁻¹) :
     invariantCoefficient G t =
       invariantCoefficient G v * invariantCoefficient G w -
         invariantCoefficient G w * invariantCoefficient G v := by
@@ -111,10 +111,10 @@ theorem invariantCoefficient_of_mixed_commutator (v w t : infPoints G)
       (infinitesimalRightTranslation_reduction G t)
     exact b
   ext U a
-  let z := (Scheme.dualNumbersProjεOver S ≫ v.1) *
-    (Scheme.dualNumbersProjδOver S ≫ w.1) *
-      (Scheme.dualNumbersProjεOver S ≫ v.1)⁻¹ *
-        (Scheme.dualNumbersProjδOver S ≫ w.1)⁻¹
+  let z := (Scheme.dualNumbersProjεOver S ≫ v.val) *
+    (Scheme.dualNumbersProjδOver S ≫ w.val) *
+      (Scheme.dualNumbersProjεOver S ≫ v.val)⁻¹ *
+        (Scheme.dualNumbersProjδOver S ≫ w.val)⁻¹
   have hz : twoParameterRightTranslation G z =
       G.left.dualNumbersMul ≫ infinitesimalRightTranslation G t := heq.symm.trans ht
   have e : U ≤ (twoParameterRightTranslation G z) ⁻¹ᵁ U := by

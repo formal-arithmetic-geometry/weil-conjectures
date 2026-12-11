@@ -312,7 +312,7 @@ lemma exists_ne_zero_forall_dvd {A R : Type*} [CommRing A] [IsDomain A] [CommRin
     ∃ a : A, a ≠ 0 ∧ ∀ Q ∈ J, P ∣ algebraMap A R a * Q := by
   classical
   obtain ⟨T, hT⟩ := hJ
-  have hTJ (Q : T) : (Q : R) ∈ J := hT ▸ Submodule.subset_span Q.2
+  have hTJ (Q : T) : (Q : R) ∈ J := hT ▸ Submodule.subset_span Q.property
   choose f hf0 hfP using fun Q : T ↦ h Q (hTJ Q)
   refine ⟨∏ Q : T, f Q, Finset.prod_ne_zero_iff.mpr fun Q _ ↦ hf0 Q, fun Q hQ ↦ ?_⟩
   rw [← hT] at hQ
@@ -411,7 +411,7 @@ theorem exists_ne_zero_forall_irreducibleSpace_of_birational {A C F : Type*} [Co
       (RingHom.finitePresentation_algebraMap.mpr
         (Algebra.FinitePresentation.of_finiteType.mp inferInstance))).compl hgen
   refine ⟨a₁ * a₂ * a₃ * a₄, by simp [ha₁, ha₂, ha₃, ha₄], fun p hp ↦ ?_⟩
-  simp only [p.2.mul_mem_iff_mem_or_mem, not_or] at hp
+  simp only [p.isPrime.mul_mem_iff_mem_or_mem, not_or] at hp
   obtain ⟨⟨⟨hp₁, hp₂⟩, hp₃⟩, hp₄⟩ := hp
   have hne (b : A) (hb : b ∉ p.asIdeal) : algebraMap A p.asIdeal.ResidueField b ≠ 0 := by
     rwa [Ne, Ideal.algebraMap_residueField_eq_zero]
@@ -734,7 +734,8 @@ private lemma exists_ne_zero_forall_irreducibleSpace_of_torsion_nilpotent_ker
   obtain ⟨p', hp'O, rfl⟩ : p ∈ Z := by
     by_contra h
     exact hp (hZa p h)
-  rw [SetLike.mem_coe, PrimeSpectrum.mem_basicOpen, p'.2.mul_mem_iff_mem_or_mem, not_or] at hp'O
+  rw [SetLike.mem_coe, PrimeSpectrum.mem_basicOpen, p'.isPrime.mul_mem_iff_mem_or_mem, not_or] at
+      hp'O
   -- transfer the irreducibility of the fibres
   have h1 := hB p' hp'O.1
   have h2 : IrreducibleSpace (PrimeSpectrum (p'.asIdeal.ResidueField ⊗[A'] (A' ⊗[A] C))) :=
@@ -796,8 +797,8 @@ theorem exists_ne_zero_forall_irreducibleSpace_of_hypersurface {A C : Type*} [Co
   have hliftT (y : L ⊗[A] C) (hy : (Sexp y).image Prod.fst ⊆ T) :
       ∃ y' : A' ⊗[A] C, ι' y' = y := by
     refine ⟨∑ i ∈ (Sexp y).attach,
-      (⟨i.1.1, hTA' (hy (Finset.mem_image_of_mem _ i.2))⟩ : A') ⊗ₜ i.1.2, ?_⟩
-    calc _ = ∑ i ∈ (Sexp y).attach, i.1.1 ⊗ₜ[A] i.1.2 := by
+      (⟨i.val.1, hTA' (hy (Finset.mem_image_of_mem _ i.property))⟩ : A') ⊗ₜ i.val.2, ?_⟩
+    calc _ = ∑ i ∈ (Sexp y).attach, i.val.1 ⊗ₜ[A] i.val.2 := by
           rw [map_sum]
           rfl
       _ = ∑ i ∈ Sexp y, i.1 ⊗ₜ[A] i.2 :=
@@ -926,7 +927,7 @@ theorem exists_ne_zero_forall_irreducibleSpace_of_hypersurface {A C : Type*} [Co
       rw [pow_one]
       exact hvu' i⟩)
     H hH0 (fun c ↦ by
-      obtain ⟨_, ⟨Q, rfl⟩, m, hm⟩ := hC''le c.2
+      obtain ⟨_, ⟨Q, rfl⟩, m, hm⟩ := hC''le c.property
       exact ⟨Q, m, hm⟩)
   -- the kernel of `A' ⊗ C → C''` is nil generically
   have hnil (x : A' ⊗[A] C) (hx : x ∈ RingHom.ker Φ.rangeRestrict) :

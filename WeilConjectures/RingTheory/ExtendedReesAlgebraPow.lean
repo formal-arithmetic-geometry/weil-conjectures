@@ -57,7 +57,7 @@ restriction of `LaurentPolynomial.expand`. -/
 noncomputable def extendedReesAlgebraPowMap (m : ℕ) (h : J ≤ I ^ m) :
     J.extendedReesAlgebra →+* I.extendedReesAlgebra :=
   ((expand R m).toRingHom.comp J.extendedReesAlgebra.val.toRingHom).codRestrict
-    I.extendedReesAlgebra fun x ↦ expand_mem_extendedReesAlgebra m h x.2
+    I.extendedReesAlgebra fun x ↦ expand_mem_extendedReesAlgebra m h x.property
 
 @[simp]
 lemma coe_extendedReesAlgebraPowMap (m : ℕ) (h : J ≤ I ^ m) (x : J.extendedReesAlgebra) :
@@ -155,7 +155,7 @@ lemma mem_ker_extendedReesAlgebraToPolynomial_iff {x : I.extendedReesAlgebra} :
     rcases le_or_gt (-j).toNat 1 with hj' | hj'
     · rwa [max_eq_right hj', pow_one]
     · rw [max_eq_left hj'.le]
-      exact coeff_mem_pow_of_mem_extendedReesAlgebra x.2 j
+      exact coeff_mem_pow_of_mem_extendedReesAlgebra x.property j
   · intro h
     refine LaurentPolynomial.ext fun j ↦ ?_
     rw [AddMonoidAlgebra.coeff_mapRingHom]

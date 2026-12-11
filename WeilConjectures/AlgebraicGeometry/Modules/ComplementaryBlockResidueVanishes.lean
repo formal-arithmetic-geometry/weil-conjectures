@@ -42,7 +42,7 @@ theorem complementary_block_residue_eq_zero_of_rank_le
       eS.hom ≫ biprod.map f δ ≫ eT.inv)
     (x : U.toScheme)
     (hrank : ∃ (R : CommRingCat.{u}) (_ : IsField R) (g : Spec R ⟶ Y),
-      Set.range g.base = {j.base x.1} ∧
+      Set.range g.base = {j.base x.val} ∧
       ((freeMatrix (eM.inv ≫ φ ≫ eN.hom)).map g.appTop).rank ≤ a) :
     (freeMatrix δ).map (U.toScheme.Γevaluation x) = 0 := by
   classical
@@ -51,15 +51,15 @@ theorem complementary_block_residue_eq_zero_of_rank_le
   let B := (freeMatrix δ).map (U.toScheme.Γevaluation x)
   let := hR.toField
   let s : Spec R := IsLocalRing.closedPoint R
-  have hs : g.base s = j.base x.1 := by
+  have hs : g.base s = j.base x.val := by
     have hm : g.base s ∈ Set.range g.base := ⟨s, rfl⟩
     rw [himage] at hm
     exact Set.mem_singleton_iff.mp hm
-  have hres : (A.map (Y.Γevaluation (j.base x.1))).rank ≤ a := by
+  have hres : (A.map (Y.Γevaluation (j.base x.val))).rank ≤ a := by
     apply le_trans _ hbound
-    let r := (A.map (Y.Γevaluation (j.base x.1))).rank
+    let r := (A.map (Y.Γevaluation (j.base x.val))).rank
     obtain ⟨i, k, hminor⟩ := (Matrix.le_rank_map_iff A
-      (Y.Γevaluation (j.base x.1)).hom r).mp le_rfl
+      (Y.Γevaluation (j.base x.val)).hom r).mp le_rfl
     let := (isField_Γ_Spec hR).toField
     apply (Matrix.le_rank_map_iff A g.appTop.hom r).mpr
     refine ⟨i, k, ?_⟩

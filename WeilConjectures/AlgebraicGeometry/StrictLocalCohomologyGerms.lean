@@ -189,7 +189,7 @@ noncomputable def strictLocalCohomologySourceLegs {S : Scheme.{v}}
     (Scheme.pointSmallEtale s).toPresheafFiber
       ((strictLocalNeighbourhoods s).obj i.unop)
       ((equivSmallModel.{v} (Scheme.strictHenselizationNeighbourhoods s)).inverse.obj
-        i.unop).2 (strictLocalCohomologyPresheaf L n) ≫
+        i.unop).val (strictLocalCohomologyPresheaf L n) ≫
       (Scheme.pointSmallEtale s).presheafFiber.map (strictLocalCohomologyGermMap L n) ≫
         (strictLocalCohomologySourceIso s L n).hom
   naturality i j a := by
@@ -199,7 +199,7 @@ noncomputable def strictLocalCohomologySourceLegs {S : Scheme.{v}}
     congr 1
     let N := (equivSmallModel.{v} (Scheme.strictHenselizationNeighbourhoods s)).inverse ⋙
       Scheme.strictHenselizationAffineInclusion s ⋙ ObjectProperty.ι
-        (fun q : (Scheme.pointSmallEtale s).fiber.Elements ↦ IsAffine q.1.left)
+        (fun q : (Scheme.pointSmallEtale s).fiber.Elements ↦ IsAffine q.obj.left)
     exact (Scheme.pointSmallEtale s).presheafFiberCocone
       (strictLocalCohomologyPresheaf L n) |>.w (N.map a.unop).op
 

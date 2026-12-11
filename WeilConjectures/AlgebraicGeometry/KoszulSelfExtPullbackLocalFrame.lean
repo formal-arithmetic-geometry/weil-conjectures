@@ -42,7 +42,7 @@ theorem koszulRegularImmersion_self_ext_pullback_local_frame
     {Z Y : Scheme.{u}} (i : Z ⟶ Y)
     [HasDerivedCategory.{w} (SheafOfModules.{u} (moduleRings Y.toRingedSpace))]
     [IsClosedImmersion i] (U : Y.affineOpens) (n : ℕ)
-    (m : ℕ) (f : Fin m → Γ(Y, U.1))
+    (m : ℕ) (f : Fin m → Γ(Y, U.val))
     (hf : Ideal.span (Set.range f) = i.ker.ideal U)
     (hreg : RingTheory.Sequence.IsKoszulRegular f) :
     let B := (Scheme.Modules.pushforward i).obj (SheafOfModules.unit Z.ringCatSheaf)
@@ -52,11 +52,11 @@ theorem koszulRegularImmersion_self_ext_pullback_local_frame
     let G := (DerivedCategory.homologyFunctor
       (SheafOfModules.{u} (moduleRings Y.toRingedSpace)) (n : ℤ)).obj
         (H.obj (op (S.obj B), S.obj B))
-    Nonempty ((((Scheme.Modules.tensorPullback i).obj G).over (i ⁻¹ᵁ U.1)) ≅
+    Nonempty ((((Scheme.Modules.tensorPullback i).obj G).over (i ⁻¹ᵁ U.val)) ≅
       SheafOfModules.free (ULift.{u} (Set.powersetCard (Fin m) n))) := by
   classical
   dsimp only
   obtain ⟨e⟩ := koszul_self_ext_quotient_frame i U n m f hf hreg
-  exact closedImmersion_quotient_frame_pullback i U.1 _ _ e
+  exact closedImmersion_quotient_frame_pullback i U.val _ _ e
 
 end AlgebraicGeometry

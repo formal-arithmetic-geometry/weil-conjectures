@@ -67,7 +67,8 @@ private def augmentation : T.sheaf.obj ⋙ AddCommGrpCat.free ⟶ integers X whe
   naturality U V f := by
     ext : 1
     refine FreeAddCommGroup.lift_ext _ _ fun t ↦ ?_
-    change FreeAddCommGroup.lift _ (FreeAddCommGroup.map _ (FreeAddCommGroup.of t)) = _
+    change FreeAddCommGroup.lift (fun _ : T.sheaf.obj.obj V ↦ (⟨1⟩ : ULift.{u + 1, 0} ℤ))
+      (FreeAddCommGroup.map _ (FreeAddCommGroup.of t)) = _
     simp only [FreeAddCommGroup.map_of_apply, FreeAddCommGroup.lift_apply_of]
     rfl
 
@@ -75,7 +76,9 @@ private lemma difference_augmentation : T.pairsDiff ≫ augmentation X T = 0 := 
   ext U : 2
   ext : 1
   refine FreeAddCommGroup.lift_ext _ _ fun p ↦ ?_
-  change FreeAddCommGroup.lift _ (FreeAddCommGroup.lift _ (FreeAddCommGroup.of p)) = 0
+  change FreeAddCommGroup.lift (fun _ : T.sheaf.obj.obj U ↦ (⟨1⟩ : ULift.{u + 1, 0} ℤ))
+    (FreeAddCommGroup.lift (fun p : T.pairs.obj U ↦
+      (.of p.snd - .of p.fst : FreeAddCommGroup (T.sheaf.obj.obj U))) (FreeAddCommGroup.of p)) = 0
   simp only [FreeAddCommGroup.lift_apply_of, map_sub, _root_.sub_self]
 
 /-- Augmentation of the free abelian sheaf. -/
@@ -238,8 +241,10 @@ private theorem freeUniversal (X : Scheme.{u})
     ext U : 2
     ext : 1
     refine FreeAddCommGroup.lift_ext _ _ fun p ↦ ?_
-    change β.app U (FreeAddCommGroup.lift _ (FreeAddCommGroup.of p)) =
-      k.hom.app U (FreeAddCommGroup.lift _ (FreeAddCommGroup.of p))
+    change β.app U (FreeAddCommGroup.lift (fun p : T.pairs.obj U ↦
+        (.of p.snd - .of p.fst : FreeAddCommGroup (T.sheaf.obj.obj U))) (FreeAddCommGroup.of p)) =
+      k.hom.app U (FreeAddCommGroup.lift (fun p : T.pairs.obj U ↦ T.sub p.fst p.snd)
+        (FreeAddCommGroup.of p))
     simp only [FreeAddCommGroup.lift_apply_of, map_sub]
     dsimp only [β, freeLift]
     simp only [AddCommGrpCat.hom_ofHom]

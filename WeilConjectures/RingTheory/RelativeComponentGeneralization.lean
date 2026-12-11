@@ -116,7 +116,7 @@ theorem mem_relativeComponent_of_isDiscreteValuationRing {R C : Type u} [CommRin
   have hext (φ : C →ₐ[R] R) (hφ : comap (φ : C →+* R) (closedPoint R) ∈ Z) :
       ∃ (φD : D →+* R) (φE : E →+* K), φD.comp (algebraMap C D) = φ ∧
         φE.comp (algebraMap D E) = (algebraMap R K).comp φD := by
-    have hu (y : T) : IsUnit (φ y) := notMem_maximalIdeal.1 ((hT _).1 y.2 _ hφ)
+    have hu (y : T) : IsUnit (φ y) := notMem_maximalIdeal.1 ((hT _).1 y.property _ hφ)
     let φD : D →+* R := IsLocalization.lift hu
     have hφD : φD.comp (algebraMap C D) = φ := IsLocalization.lift_comp hu
     have hϖ' : IsUnit (((algebraMap R K).comp φD) (algebraMap R D ϖ)) := by

@@ -70,7 +70,8 @@ def augmentation : T.sheaf.obj ⋙ AddCommGrpCat.free ⟶ integers X where
   naturality U V f := by
     ext : 1
     refine FreeAddCommGroup.lift_ext _ _ fun t ↦ ?_
-    change FreeAddCommGroup.lift _ (FreeAddCommGroup.map _ (FreeAddCommGroup.of t)) = _
+    change FreeAddCommGroup.lift (fun _ : T.sheaf.obj.obj V ↦ (⟨1⟩ : ULift.{u, 0} ℤ))
+      (FreeAddCommGroup.map _ (FreeAddCommGroup.of t)) = _
     simp only [FreeAddCommGroup.map_of_apply, FreeAddCommGroup.lift_apply_of]
     rfl
 
@@ -78,7 +79,9 @@ private lemma difference_augmentation : T.pairsDiff ≫ augmentation X T = 0 := 
   ext U : 2
   ext : 1
   refine FreeAddCommGroup.lift_ext _ _ fun p ↦ ?_
-  change FreeAddCommGroup.lift _ (FreeAddCommGroup.lift _ (FreeAddCommGroup.of p)) = 0
+  change FreeAddCommGroup.lift (fun _ : T.sheaf.obj.obj U ↦ (⟨1⟩ : ULift.{u, 0} ℤ))
+    (FreeAddCommGroup.lift (fun p : T.pairs.obj U ↦
+      (.of p.snd - .of p.fst : FreeAddCommGroup (T.sheaf.obj.obj U))) (FreeAddCommGroup.of p)) = 0
   simp only [FreeAddCommGroup.lift_apply_of, map_sub, _root_.sub_self]
 
 /-- Augmentation of the free abelian sheaf. -/
@@ -117,7 +120,8 @@ private lemma augmentation_locallySurjective :
     (fun V f hf ↦ ?_) (T.nonemptySieve_mem U)
   obtain ⟨t⟩ := hf
   refine ⟨n.down • FreeAddCommGroup.of t, ?_⟩
-  change FreeAddCommGroup.lift _ (n.down • FreeAddCommGroup.of t) = n
+  change FreeAddCommGroup.lift (fun _ : T.sheaf.obj.obj (op V) ↦ (⟨1⟩ : ULift.{u, 0} ℤ))
+    (n.down • FreeAddCommGroup.of t) = n
   rw [map_zsmul, FreeAddCommGroup.lift_apply_of]
   apply ULift.ext
   change n.down • (1 : ℤ) = n.down

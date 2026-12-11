@@ -138,7 +138,7 @@ theorem continuous_integral_matrix_local_smith
       continuous_integral_diagonal_rank_locus l E π hπ V m n r hr e he D hD G hG
         ⟨y, hyV⟩ hsmith hGrank
     let W : TopologicalSpace.Opens Y :=
-      ⟨Subtype.val '' (U : Set V), V.isOpen.isOpenMap_subtype_val _ U.isOpen⟩
+      ⟨Subtype.val '' (U : Set V), V.isOpen.isOpenMap_subtypeVal _ U.isOpen⟩
     have hmem (z : W) : z.val ∈ V ∧ (⟨z.val, by
         obtain ⟨w, _, hw⟩ := z.property
         exact hw ▸ w.property⟩ : V) ∈ U := by

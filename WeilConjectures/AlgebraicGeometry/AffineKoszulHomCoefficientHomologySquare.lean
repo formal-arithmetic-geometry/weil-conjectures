@@ -79,20 +79,20 @@ private theorem homology_coefficient_square
 /-- The finite free coefficient square remains commutative on homology (Stacks, Tags 0BQZ and 01HV).
 -/
 theorem affine_koszul_hom_coefficient_homology_square
-    {Y : Scheme.{u}} (U : Y.affineOpens) (I : Ideal (Γ(Y, U.1)))
-    (n m : ℕ) (f : Fin n → Γ(Y, U.1))
-    (H : CochainComplex (SheafOfModules.{u} U.1.toScheme.ringCatSheaf) ℤ ⥤
-      CochainComplex (SheafOfModules.{u} U.1.toScheme.ringCatSheaf) ℤ)
+    {Y : Scheme.{u}} (U : Y.affineOpens) (I : Ideal (Γ(Y, U.val)))
+    (n m : ℕ) (f : Fin n → Γ(Y, U.val))
+    (H : CochainComplex (SheafOfModules.{u} U.val.toScheme.ringCatSheaf) ℤ ⥤
+      CochainComplex (SheafOfModules.{u} U.val.toScheme.ringCatSheaf) ℤ)
     (hH : H =
-      let A := (Γ(Y, U.1) : Type u)
-      let T := tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom
+      let A := (Γ(Y, U.val) : Type u)
+      let T := tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom
       let E := (T.mapHomologicalComplex (ComplexShape.up ℤ)).obj
         ((ExteriorAlgebra.koszulComplex A n f).extend ComplexShape.embeddingDownNat)
-      (homComplexFunctor (R := U.1.toScheme.toRingedSpace.sheaf)).obj (op E)) :
-    let A := (Γ(Y, U.1) : Type u)
-    let T := tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom
-    let S := CochainComplex.singleFunctor U.1.toScheme.Modules 0
-    let D := HomologicalComplex.homologyFunctor U.1.toScheme.Modules
+      (homComplexFunctor (R := U.val.toScheme.toRingedSpace.sheaf)).obj (op E)) :
+    let A := (Γ(Y, U.val) : Type u)
+    let T := tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom
+    let S := CochainComplex.singleFunctor U.val.toScheme.Modules 0
+    let D := HomologicalComplex.homologyFunctor U.val.toScheme.Modules
       (ComplexShape.up ℤ) (m : ℤ)
     let G := S ⋙ H ⋙ D
     ∃ (cO : G.obj (T.obj (ModuleCat.of A A)) ≅
@@ -102,9 +102,9 @@ theorem affine_koszul_hom_coefficient_homology_square
       G.map (T.map (ModuleCat.ofHom I.mkQ)) ≫ cQ.hom = cO.hom ≫ T.map
         (HomologicalComplex.homologyMap
           (ExteriorAlgebra.koszulCoefficientReduction A I n f) m) := by
-  let A := (Γ(Y, U.1) : Type u)
-  let T₀ := tilde.functor Γ(Y, U.1)
-  let V := Scheme.Modules.restrictFunctor U.2.isoSpec.hom
+  let A := (Γ(Y, U.val) : Type u)
+  let T₀ := tilde.functor Γ(Y, U.val)
+  let V := Scheme.Modules.restrictFunctor U.property.isoSpec.hom
   let T := T₀ ⋙ V
   let : PreservesFiniteLimits T₀ := tilde_preserves_finite_limits A
   let : PreservesFiniteLimits V := by dsimp [V]; infer_instance
@@ -116,7 +116,7 @@ theorem affine_koszul_hom_coefficient_homology_square
     (ExteriorAlgebra.koszulDualComplex A n f)
     (ExteriorAlgebra.koszulQuotientDualComplex A I n f) _ _
     (ExteriorAlgebra.koszulCoefficientReduction A I n f)
-    (H.map ((CochainComplex.singleFunctor U.1.toScheme.Modules 0).map
+    (H.map ((CochainComplex.singleFunctor U.val.toScheme.Modules 0).map
       (T.map (ModuleCat.ofHom I.mkQ)))) m cO cQ hc
 
 end AlgebraicGeometry

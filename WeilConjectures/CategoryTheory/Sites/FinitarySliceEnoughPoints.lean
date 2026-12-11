@@ -366,6 +366,11 @@ private theorem finitarySite_large_enoughPoints
   have : IsIso (E.functor.map a) := hp _ ha
   exact isIso_of_reflects_iso a E.functor
 
+set_option trace.Meta.synthInstance true in
+example {C : Type u} [Category.{v} C] (K : GrothendieckTopology C)
+    (I : Type (max u v w)) : HasColimitsOfShape (Discrete I) (Sheaf K (Type (max u v w))) :=
+  inferInstance
+
 private theorem coversTop_of_epi
     {C : Type u} [Category.{v} C] (K : GrothendieckTopology C)
     (I : Type (max u v w)) (U : I → C)

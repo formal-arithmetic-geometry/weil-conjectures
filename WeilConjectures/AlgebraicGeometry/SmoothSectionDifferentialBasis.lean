@@ -74,9 +74,9 @@ theorem exists_smooth_section_differential_basis
     obtain ⟨x, hx⟩ := Algebra.Extension.Cotangent.mk_surjective y
     exact ⟨x, hx ▸ hy⟩
   choose f hf using hlift
-  refine ⟨_, fun i ↦ (f i).1, ?_, b, ?_⟩
+  refine ⟨_, fun i ↦ (f i).val, ?_, b, ?_⟩
   · intro i
-    exact (f i).2
+    exact (f i).property
   · intro i
     exact (hf i).symm
 

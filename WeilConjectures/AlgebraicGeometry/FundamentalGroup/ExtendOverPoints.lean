@@ -106,12 +106,12 @@ theorem exists_pullback_iso_of_forall_mem (Z : (complOpens S hS ∅).toScheme.Fi
         simp only [Scheme.Hom.mem_preimage, SetLike.mem_coe]
         rw [← Scheme.Hom.comp_apply, Scheme.homOfLE_ι]
         rw [← complOpens_inf S hS hzT]
-        exact ⟨fun hx ↦ ⟨hx, x.2⟩, fun hx ↦ hx.1⟩
+        exact ⟨fun hx ↦ ⟨hx, x.property⟩, fun hx ↦ hx.1⟩
       have hcov (x) : x ∈ Set.range iA ∨ x ∈ Set.range iB := by
         have hx : (complOpens S hS (insert z T)).ι x ∈
             complOpens S hS T ⊔ complOpens S hS {z} := by
           rw [complOpens_sup]
-          exact x.2
+          exact x.property
         rcases hx with hx | hx
         · left
           rw [← Scheme.Hom.coe_opensRange, Scheme.opensRange_homOfLE]

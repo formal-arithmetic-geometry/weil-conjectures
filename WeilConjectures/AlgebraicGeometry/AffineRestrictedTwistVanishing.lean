@@ -45,14 +45,14 @@ private theorem exists_isZero_affine_tensorPow_degree
   let : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
   let : F.IsQuasicoherent :=
     ((isCoherent_iff_isQuasicoherent_and_isFiniteType X F).mp hF).1
-  have hfp (U : X.affineOpens) : (F.over U.1).IsFinitePresentation := by
-    let : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-    let : Module.Finite Γ(X, U.1) Γ(F, U.1) :=
-      coherent_affine_sections_finite X F hF U.1 U.2
-    exact (((quasicoherent_finite_type_affine.{u, u} X).2 F inferInstance).1 U.1 U.2).2.mpr
+  have hfp (U : X.affineOpens) : (F.over U.val).IsFinitePresentation := by
+    let : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+    let : Module.Finite Γ(X, U.val) Γ(F, U.val) :=
+      coherent_affine_sections_finite X F hF U.val U.property
+    exact (((quasicoherent_finite_type_affine.{u, u} X).2 F inferInstance).1 U.val U.property).2.mpr
       (Module.finitePresentation_of_finite _ _)
   let : F.IsFinitePresentation := SheafOfModules.IsFinitePresentation.of_coversTop F
-    (fun U : X.affineOpens ↦ U.1) ((Opens.coversTop_iff X _).mpr
+    (fun U : X.affineOpens ↦ U.val) ((Opens.coversTop_iff X _).mpr
       (TopologicalSpace.IsOpenCover.mk (iSup_affineOpens_eq_top X)))
   obtain ⟨d, hd, N, i, hi, hif, ⟨epos⟩⟩ := hL.exists_immersion_affine_base A X f L
   let : IsImmersion i := hi

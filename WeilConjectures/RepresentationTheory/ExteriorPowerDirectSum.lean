@@ -81,7 +81,7 @@ theorem bijective_toModule_of_antitone {N : ℕ} (F : ℕ → Submodule k V) (hF
           rw [hsum]
           refine neg_mem (Submodule.sum_mem _ fun i' hi' ↦ ?_)
           exact hF (Nat.succ_le_of_lt (Finset.mem_filter.1 hi').2) (hψ i' _)
-    exact DFinsupp.ext fun i ↦ key (N + 1) i i.2
+    exact DFinsupp.ext fun i ↦ key (N + 1) i i.isLt
   · -- the steps of the filtration lie in the range, by downward induction
     have key (d : ℕ) : ∀ y ∈ F (N + 1 - d), y ∈ LinearMap.range (toModule k (Fin (N + 1)) V ψ) := by
       induction d with
@@ -151,18 +151,18 @@ noncomputable def exteriorPowerSplitEquiv (N : ℕ) :
       (P.toRepresentation.exteriorPower j).tprod (P.quotient.exteriorPower (N - j))).Equiv
       (ρ.exteriorPower N) :=
   .mk (.ofBijective (toModule k (Fin (N + 1)) _ fun j ↦
-      exteriorPower.wedgeSection N s (Nat.add_sub_cancel' (Nat.lt_succ_iff.1 j.2)))
+      exteriorPower.wedgeSection N s (Nat.add_sub_cancel' (Nat.lt_succ_iff.1 j.isLt)))
     (LinearMap.bijective_toModule_of_antitone (fun j ↦ exteriorPower.countSpan P.toSubmodule N j)
       (fun _ _ h ↦ exteriorPower.countSpan_anti _ N h) (exteriorPower.countSpan_zero _ N)
       (exteriorPower.countSpan_eq_bot _ N (Nat.lt_succ_self N)) _
       (fun j m ↦ exteriorPower.wedgeSection_mem_countSpan N s _ m)
       (fun j m hm ↦ (exteriorPower.toGraded_bijective N s hsec
-        (Nat.add_sub_cancel' (Nat.lt_succ_iff.1 j.2))).1 (by
+        (Nat.add_sub_cancel' (Nat.lt_succ_iff.1 j.isLt))).1 (by
           rw [map_zero]
           exact (Submodule.Quotient.mk_eq_zero _).2 hm))
       fun j x hx ↦ by
         obtain ⟨m, hm⟩ := exteriorPower.toGraded_surjective N hsec
-          (Nat.add_sub_cancel' (Nat.lt_succ_iff.1 j.2)) (Submodule.Quotient.mk ⟨x, hx⟩)
+          (Nat.add_sub_cancel' (Nat.lt_succ_iff.1 j.isLt)) (Submodule.Quotient.mk ⟨x, hx⟩)
         refine ⟨m, ?_⟩
         have := (Submodule.Quotient.eq _).1 hm
         rw [← neg_sub]
@@ -320,27 +320,27 @@ end DirectSumEquiv
 `(n₁, …, n_s)` with sum `j`, the last entry being `N - j`. -/
 def finSuccSumEquiv (s N : ℕ) :
     {n : Fin (s + 1) → ℕ // ∑ i, n i = N} ≃ Σ j : Fin (N + 1), {n : Fin s → ℕ // ∑ i, n i = j} where
-  toFun n := ⟨⟨∑ i : Fin s, n.1 i.castSucc, by
-    have := n.2
+  toFun n := ⟨⟨∑ i : Fin s, n.val i.castSucc, by
+    have := n.property
     rw [Fin.sum_univ_castSucc] at this
-    omega⟩, ⟨fun i ↦ n.1 i.castSucc, rfl⟩⟩
-  invFun x := ⟨Fin.snoc (α := fun _ ↦ ℕ) x.2.1 (N - x.1), by
+    omega⟩, ⟨fun i ↦ n.val i.castSucc, rfl⟩⟩
+  invFun x := ⟨Fin.snoc (α := fun _ ↦ ℕ) x.2.val (N - x.1), by
     rw [Fin.sum_univ_castSucc]
-    simp only [Fin.snoc_castSucc, Fin.snoc_last, x.2.2]
-    have := x.1.2
+    simp only [Fin.snoc_castSucc, Fin.snoc_last, x.2.property]
+    have := x.1.isLt
     omega⟩
   left_inv n := by
     refine Subtype.ext (funext fun i ↦ ?_)
     induction i using Fin.lastCases with
     | last =>
-      have := n.2
+      have := n.property
       rw [Fin.sum_univ_castSucc] at this
       simp only [Fin.snoc_last]
       omega
     | cast j => simp
   right_inv x := by
     refine Sigma.subtype_ext (Fin.ext ?_) ?_
-    · simp [x.2.2]
+    · simp [x.2.property]
     · simp
 
 variable {k : Type u} [Field k] {W : Type w} [Group W]
@@ -353,20 +353,21 @@ noncomputable def exteriorPowerDirectSumEquiv : ∀ {s : ℕ} {V : Fin s → Typ
     [∀ i, AddCommGroup (V i)] [∀ i, Module k (V i)] [∀ i, FiniteDimensional k (V i)]
     (ρs : ∀ i, Representation k W (V i)) (N : ℕ),
     ((directSum ρs).exteriorPower N).Equiv
-      (directSum fun n : {n : Fin s → ℕ // ∑ i, n i = N} ↦ piTprodExteriorPower ρs n.1)
+      (directSum fun n : {n : Fin s → ℕ // ∑ i, n i = N} ↦ piTprodExteriorPower ρs n.val)
   | 0, V, _, _, _, ρs, 0 => by
     let : Unique {n : Fin 0 → ℕ // ∑ i, n i = 0} :=
       { default := ⟨Fin.elim0, rfl⟩, uniq := fun a ↦ Subtype.ext (funext fun i ↦ i.elim0) }
     exact ((exteriorPowerZeroEquiv _).trans (piTprodIsEmptyEquiv
-      (fun i ↦ (ρs i).exteriorPower ((default : {n : Fin 0 → ℕ // ∑ i, n i = 0}).1 i))).symm).trans
+      (fun i ↦ (ρs i).exteriorPower ((default : {n : Fin 0 → ℕ // ∑ i, n i = 0}).val
+          i))).symm).trans
       (directSumUniqueEquiv (fun n : {n : Fin 0 → ℕ // ∑ i, n i = 0} ↦
-        piTprodExteriorPower ρs n.1)).symm
+        piTprodExteriorPower ρs n.val)).symm
   | 0, V, _, _, _, ρs, N + 1 => by
     have : Subsingleton (⨁ i : Fin 0, V i) := inferInstance
     have : Subsingleton (⋀[k]^(N + 1) (⨁ i : Fin 0, V i)) := by
       rw [← Module.finrank_zero_iff (R := k), exteriorPower.finrank_eq,
         Module.finrank_zero_of_subsingleton, Nat.choose_zero_succ]
-    have : IsEmpty {n : Fin 0 → ℕ // ∑ i, n i = N + 1} := ⟨fun n ↦ by simpa using n.2⟩
+    have : IsEmpty {n : Fin 0 → ℕ // ∑ i, n i = N + 1} := ⟨fun n ↦ by simpa using n.property⟩
     exact .mk (LinearEquiv.ofSubsingleton _ _) fun _ ↦ LinearMap.ext fun _ ↦
       Subsingleton.elim _ _
   | s + 1, V, _, _, _, ρs, N => by
@@ -379,16 +380,16 @@ noncomputable def exteriorPowerDirectSumEquiv : ∀ {s : ℕ} {V : Fin s → Typ
           (.refl _)).symm).trans (Equiv.directSumCongr (_root_.Equiv.refl (Fin (N + 1))) fun j ↦
             (directSumTprodEquiv _ _).symm)).trans
         (directSumSigmaEquiv fun (j : Fin (N + 1)) (n : {n : Fin s → ℕ // ∑ i, n i = j}) ↦
-          (piTprodExteriorPower (fun i : Fin s ↦ ρs i.castSucc) n.1).tprod
+          (piTprodExteriorPower (fun i : Fin s ↦ ρs i.castSucc) n.val).tprod
             (B.exteriorPower (N - j))).symm)).trans
       (Equiv.directSumCongr (σs := fun x : Σ j : Fin (N + 1), {n : Fin s → ℕ // ∑ i, n i = j} ↦
-        (piTprodExteriorPower (fun i : Fin s ↦ ρs i.castSucc) x.2.1).tprod
+        (piTprodExteriorPower (fun i : Fin s ↦ ρs i.castSucc) x.2.val).tprod
           (B.exteriorPower (N - x.1))) (finSuccSumEquiv s N) fun n ↦
-        (piTprodExteriorPowerSuccEquiv ρs n.1).trans (Equiv.tprodCongr (.refl _)
+        (piTprodExteriorPowerSuccEquiv ρs n.val).trans (Equiv.tprodCongr (.refl _)
           (exteriorPowerCongr _ (by
-            have := n.2
+            have := n.property
             rw [Fin.sum_univ_castSucc] at this
-            change n.1 (Fin.last s) = N - ∑ i : Fin s, n.1 i.castSucc
+            change n.val (Fin.last s) = N - ∑ i : Fin s, n.val i.castSucc
             omega))))
 
 end Representation

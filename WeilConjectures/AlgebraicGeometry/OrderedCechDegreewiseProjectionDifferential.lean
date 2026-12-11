@@ -32,9 +32,9 @@ private theorem filtered_signed_extension (X : Scheme.{u}) {I : Type*} [LinearOr
     (∑ σ : Equiv.Perm (Fin (p + 1)),
       if _h : StrictMono (t ∘ σ) then
         (Equiv.Perm.sign σ : ℤ) • F.map (S.indexMap t σ).op (a (t ∘ σ))
-      else 0) = signedCechExtension X U F S p (fun b ↦ a b.1) t := by
+      else 0) = signedCechExtension X U F S p (fun b ↦ a b.val) t := by
   classical
-  change _ = signedCechExtensionValue X U F S p (fun b ↦ a b.1) t
+  change _ = signedCechExtensionValue X U F S p (fun b ↦ a b.val) t
   by_cases ht : Function.Injective t
   · have hm : StrictMono (t ∘ Tuple.sort t) :=
       (Tuple.monotone_sort t).strictMono_of_injective (ht.comp (Tuple.sort t).injective)
@@ -67,9 +67,9 @@ private theorem signed_projection_differential (X : Scheme.{u}) {I : Type*} [Lin
     (U : I → X.Opens) (F : X.Opensᵒᵖ ⥤ AddCommGrpCat.{u})
     (S : SiteCechComplex U (fun i ↦ homOfLE (le_top : U i ≤ ⊤)))
     (p : ℕ) (a : S.cochains F p) :
-    S.differentialValue F p (signedCechExtension X U F S p (fun b ↦ a b.1)) =
+    S.differentialValue F p (signedCechExtension X U F S p (fun b ↦ a b.val)) =
       signedCechExtension X U F S (p + 1)
-        (fun b ↦ S.differentialValue F p a b.1) := by
+        (fun b ↦ S.differentialValue F p a b.val) := by
   rw [signedCechExtension_differential]
   congr 1
   funext t
@@ -77,8 +77,8 @@ private theorem signed_projection_differential (X : Scheme.{u}) {I : Type*} [Lin
   apply Finset.sum_congr rfl
   intro j _
   congr 2
-  exact signedCechExtension_increasing X U F S p (fun b ↦ a b.1)
-    ⟨t.1 ∘ j.succAbove, t.2.comp j.strictMono_succAbove⟩
+  exact signedCechExtension_increasing X U F S p (fun b ↦ a b.val)
+    ⟨t.val ∘ j.succAbove, t.property.comp j.strictMono_succAbove⟩
 
 /-- The intersection model on the base open `B` (Stacks, Tag 01FJ). -/
 private noncomputable def naturalCechSectionSite {X : Scheme.{u}} {r : ℕ}
@@ -140,7 +140,7 @@ private theorem naturalCechSectionCochain_projection {X : Scheme.{u}} (M : X.Mod
     naturalCechSectionCochain M W D e p B ((Q p).app B s) =
       signedCechExtension X (fun i : Fin r ↦ W ⟨i⟩ ⊓ B) M.presheaf
         (naturalCechSectionSite W B) p
-        (fun t ↦ naturalCechSectionCochain M W D e p B s t.1) := by
+        (fun t ↦ naturalCechSectionCochain M W D e p B s t.val) := by
   classical
   funext t
   rw [← filtered_signed_extension]

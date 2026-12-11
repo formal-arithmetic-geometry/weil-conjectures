@@ -31,11 +31,11 @@ set_option backward.defeqAttrib.useBackward true in
 private theorem flat_of_iso {S : Scheme.{u}} {M N : S.Modules}
     (e : M ≅ N) (hN : N.IsFlatOver (𝟙 S)) : M.IsFlatOver (𝟙 S) := by
   intro V U hUV
-  let f := ((𝟙 S : S ⟶ S).appLE V.1 U.1 hUV).hom
-  let : Module Γ(S, V.1) Γ(M, U.1) := Module.compHom _ f
-  let : Module Γ(S, V.1) Γ(N, U.1) := Module.compHom _ f
+  let f := ((𝟙 S : S ⟶ S).appLE V.val U.val hUV).hom
+  let : Module Γ(S, V.val) Γ(M, U.val) := Module.compHom _ f
+  let : Module Γ(S, V.val) Γ(N, U.val) := Module.compHom _ f
   let E := (ModuleCat.restrictScalars f).mapIso
-    ((SheafOfModules.evaluation (R := S.ringCatSheaf) (Opposite.op U.1)).mapIso e)
+    ((SheafOfModules.evaluation (R := S.ringCatSheaf) (Opposite.op U.val)).mapIso e)
   exact (Module.Flat.equiv_iff E.toLinearEquiv).mpr (hN V U hUV)
 
 set_option backward.isDefEq.respectTransparency false in
@@ -44,11 +44,11 @@ private theorem flat_of_isZero {S : Scheme.{u}} (M : S.Modules)
     (hM : IsZero M) : M.IsFlatOver (𝟙 S) := by
   intro V U hUV
   let F := SheafOfModules.forget.{u} S.ringCatSheaf ⋙
-    PresheafOfModules.evaluation _ (Opposite.op U.1)
+    PresheafOfModules.evaluation _ (Opposite.op U.val)
   have : Subsingleton (F.obj M) := ModuleCat.subsingleton_of_isZero (F.map_isZero hM)
-  let : Module Γ(S, V.1) (F.obj M) :=
-    Module.compHom _ ((𝟙 S : S ⟶ S).appLE V.1 U.1 hUV).hom
-  change Module.Flat Γ(S, V.1) (F.obj M)
+  let : Module Γ(S, V.val) (F.obj M) :=
+    Module.compHom _ ((𝟙 S : S ⟶ S).appLE V.val U.val hUV).hom
+  change Module.Flat Γ(S, V.val) (F.obj M)
   infer_instance
 
 set_option backward.isDefEq.respectTransparency false in

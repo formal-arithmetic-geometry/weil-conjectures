@@ -76,8 +76,8 @@ private theorem block_rank {F : Type u} [Field F] {I J K L : Type u}
     LinearMap.range_prodMap]
   let E : (A.mulVecLin.range.prod B.mulVecLin.range) ≃ₗ[F]
       A.mulVecLin.range × B.mulVecLin.range :=
-    { toFun := fun v ↦ (⟨v.1.1, v.2.1⟩, ⟨v.1.2, v.2.2⟩)
-      invFun := fun v ↦ ⟨(v.1.1, v.2.1), v.1.2, v.2.2⟩
+    { toFun := fun v ↦ (⟨v.val.1, v.property.1⟩, ⟨v.val.2, v.property.2⟩)
+      invFun := fun v ↦ ⟨(v.1.val, v.2.val), v.1.property, v.2.property⟩
       left_inv := fun _ ↦ rfl
       right_inv := fun _ ↦ rfl
       map_add' := fun _ _ ↦ rfl
@@ -184,7 +184,7 @@ theorem local_block_residue_rank
     (hform : (restrictFunctor U.ι).map ((Modules.pullback j).map φ) =
       eS.hom ≫ biprod.map f δ ≫ eT.inv)
     (x : U.toScheme) : ((freeMatrix (eM.inv ≫ φ ≫ eN.hom)).map
-        (Y.Γevaluation (j.base x.1))).rank =
+        (Y.Γevaluation (j.base x.val))).rank =
       a + ((freeMatrix δ).map (U.toScheme.Γevaluation x)).rank := by
   classical
   let A := freeMatrix (eM.inv ≫ φ ≫ eN.hom)
@@ -219,11 +219,11 @@ theorem local_block_residue_rank
       _ = _ := rfl
   let ρ := (U.toScheme.Γevaluation x).hom
   have heval : ((A.map (U.ι ≫ j).appTop).map ρ) =
-      (A.map (Y.Γevaluation (j.base x.1))).map ((U.ι ≫ j).residueFieldMap x) := by
+      (A.map (Y.Γevaluation (j.base x.val))).map ((U.ι ≫ j).residueFieldMap x) := by
     ext i k
     exact (Scheme.Γevaluation_naturality_apply (U.ι ≫ j) x (A i k)).symm
   have hrank : ((freeMatrix (eMU.inv ≫ ψ ≫ eNU.hom)).map ρ).rank =
-      (A.map (Y.Γevaluation (j.base x.1))).rank := by
+      (A.map (Y.Γevaluation (j.base x.val))).rank := by
     rw [hlocal, heval]
     exact rank_map_ulift ((U.ι ≫ j).residueFieldMap x).hom _
   let s := eMU.symm ≪≫ eS ≪≫
@@ -237,7 +237,7 @@ theorem local_block_residue_rank
     rw [show ψ = eS.hom ≫ biprod.map f δ ≫ eT.inv from hform]
     simp only [Category.assoc, Iso.inv_hom_id_assoc]
   calc
-    (A.map (Y.Γevaluation (j.base x.1))).rank =
+    (A.map (Y.Γevaluation (j.base x.val))).rank =
         ((freeMatrix (eMU.inv ≫ ψ ≫ eNU.hom)).map ρ).rank := hrank.symm
     _ = ((freeMatrix (s.inv ≫ (eMU.inv ≫ ψ ≫ eNU.hom) ≫ t.hom)).map ρ).rank :=
       (matrix_rank_conjugate ρ _ s t).symm

@@ -68,8 +68,8 @@ theorem IsAdicLisseSheaf.upperStar_opensι_of_subset_range [IsReduced X] {F : Ad
     IsAdicLisseSheaf ((W.ι)^*ᵃ[l].obj F) := by
   have hsurj : Surjective (f ∣_ W) := by
     refine ⟨fun y ↦ ?_⟩
-    obtain ⟨z, hz⟩ := hW y.2
-    exact ⟨⟨z, show f z ∈ W from hz ▸ y.2⟩, Subtype.ext (by simp [hz])⟩
+    obtain ⟨z, hz⟩ := hW y.property
+    exact ⟨⟨z, show f z ∈ W from hz ▸ y.property⟩, Subtype.ext (by simp [hz])⟩
   have : IsClosedImmersion (f ∣_ W) := by
     refine IsClosedImmersion.of_isPreimmersion _ ?_
     rw [Set.range_eq_univ.2 hsurj.surj]
@@ -142,7 +142,7 @@ theorem WeilSheaf.exists_dense_isLisse_upperStar {X : Scheme.{u}}
       have h := congrArg (fun φ ↦ φ y) (Scheme.Hom.geometricFiberMap_comp_geometricFiberProj
         U.ι (comp_over _ (Spec (CommRingCat.of k₀))))
       simp only [Scheme.Hom.comp_apply, Scheme.Opens.ι_apply] at h
-      exact (Scheme.Hom.geometricFiberProj _ y).2 ⟨g y, hy, h⟩
+      exact (Scheme.Hom.geometricFiberProj _ y).property ⟨g y, hy, h⟩
     obtain ⟨W, hyW, hW⟩ := hy
     refine ⟨g ⁻¹ᵁ W, hyW, ?_⟩
     have h₁ := hW.upperStar (g ∣_ W)

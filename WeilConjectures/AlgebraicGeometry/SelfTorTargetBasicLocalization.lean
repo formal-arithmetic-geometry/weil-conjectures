@@ -51,19 +51,19 @@ theorem exists_selfTor_target_basic_localization
         (SheafOfModules.{u} (moduleRings Y.toRingedSpace)) (-(n : ℤ))).obj
           (S.obj B ⊗ S.obj B))
     let T := fun U : Y.affineOpens ↦
-      tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom ⋙
-        Scheme.Modules.pushforward U.1.ι ⋙ Scheme.Modules.tensorPullback i
+      tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom ⋙
+        Scheme.Modules.pushforward U.val.ι ⋙ Scheme.Modules.tensorPullback i
     let c := fun U : Y.affineOpens ↦
-      selfTorConormalComparison (Γ(Y, U.1) : Type u) (i.ker.ideal U) n
+      selfTorConormalComparison (Γ(Y, U.val) : Type u) (i.ker.ideal U) n
     ∃ t : ∀ U : Y.affineOpens,
-        ((T U).obj _).over (i ⁻¹ᵁ U.1) ≅ Q.over (i ⁻¹ᵁ U.1),
-      ∀ (V U : Y.affineOpens) (h : V.1 ≤ U.1)
-        (_hbasic : ∃ f : Γ(Y, U.1), Y.basicOpen f = V.1)
-        (b : Fin n → i.ker.toModules.val.obj (op U.1)),
+        ((T U).obj _).over (i ⁻¹ᵁ U.val) ≅ Q.over (i ⁻¹ᵁ U.val),
+      ∀ (V U : Y.affineOpens) (h : V.val ≤ U.val)
+        (_hbasic : ∃ f : Γ(Y, U.val), Y.basicOpen f = V.val)
+        (b : Fin n → i.ker.toModules.val.obj (op U.val)),
         (t U).hom.val.app (op (Over.mk (homOfLE (i.preimage_mono h))))
             (((T U).obj _).val.map (homOfLE (i.preimage_mono h)).op
               (selfTorAffineSection i U _ ((c U) (selfTorIdealWedge i U n b)))) =
-          (t V).hom.val.app (op (Over.mk (𝟙 (i ⁻¹ᵁ V.1))))
+          (t V).hom.val.app (op (Over.mk (𝟙 (i ⁻¹ᵁ V.val))))
             (selfTorAffineSection i V _ ((c V) (selfTorIdealWedge i V n
               (fun j ↦ i.ker.toModules.val.map (homOfLE h).op (b j))))) := by
   classical
@@ -78,7 +78,7 @@ theorem exists_selfTor_target_basic_localization
     exact (PresheafOfModules.naturality_apply i.ker.toModulesι.val
       (homOfLE h).op (b j)).symm
   have hw := selfTor_restriction_conormal_wedge
-    (Γ(Y, U.1) : Type u) (Γ(Y, V.1) : Type u) (i.ker.ideal U) (i.ker.ideal V)
+    (Γ(Y, U.val) : Type u) (Γ(Y, V.val) : Type u) (i.ker.ideal U) (i.ker.ideal V)
     (Y.presheaf.map (homOfLE h).op).hom n q hq
     (fun j ↦ selfTorIdealSection i U (b j))
     (fun j ↦ selfTorIdealSection i V (i.ker.toModules.val.map (homOfLE h).op (b j))) hg
@@ -86,7 +86,7 @@ theorem exists_selfTor_target_basic_localization
     selfTorConormalComparison _ _ n (selfTorIdealWedge i V n
       (fun j ↦ i.ker.toModules.val.map (homOfLE h).op (b j))) at hw
   exact (hx (selfTorConormalComparison _ _ n (selfTorIdealWedge i U n b))).trans
-    (congrArg (fun x ↦ (t V).hom.val.app (op (Over.mk (𝟙 (i ⁻¹ᵁ V.1))))
+    (congrArg (fun x ↦ (t V).hom.val.app (op (Over.mk (𝟙 (i ⁻¹ᵁ V.val))))
       (selfTorAffineSection i V _ x)) hw)
 
 end AlgebraicGeometry

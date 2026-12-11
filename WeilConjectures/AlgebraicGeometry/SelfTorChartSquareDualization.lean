@@ -144,15 +144,15 @@ its dual coordinate square. -/
 theorem selfTor_affine_chart_square_dualization
     {Z Y : Scheme.{u}} (i : Z ⟶ Y) (U : Y.affineOpens) (n : ℕ)
     (E Q : Z.Modules) (τ : E ⟶ Q)
-    (hτ : IsAffineSelfTorChartMap i U n E Q (τ.over (i ⁻¹ᵁ U.1)))
+    (hτ : IsAffineSelfTorChartMap i U n E Q (τ.over (i ⁻¹ᵁ U.val)))
     (V : Z.Opens) :
-    let W := V.ι ⁻¹ᵁ (i ⁻¹ᵁ U.1)
-    let T := tilde.functor Γ(Y, U.1) ⋙
-      Scheme.Modules.restrictFunctor U.2.isoSpec.hom ⋙
-      Scheme.Modules.pushforward U.1.ι ⋙ Scheme.Modules.tensorPullback i
+    let W := V.ι ⁻¹ᵁ (i ⁻¹ᵁ U.val)
+    let T := tilde.functor Γ(Y, U.val) ⋙
+      Scheme.Modules.restrictFunctor U.property.isoSpec.hom ⋙
+      Scheme.Modules.pushforward U.val.ι ⋙ Scheme.Modules.tensorPullback i
     let F := T.op ⋙ Scheme.Modules.dualFunctor Z ⋙
       Scheme.Modules.restrictFunctor V.ι ⋙ SheafOfModules.overFunctor _ W
-    let c := selfTorConormalComparison (Γ(Y, U.1) : Type u) (i.ker.ideal U) n
+    let c := selfTorConormalComparison (Γ(Y, U.val) : Type u) (i.ker.ideal U) n
     ∃ (a : (((Scheme.Modules.restrictFunctor V.ι).obj
           (Scheme.Modules.dual Q)).over W) ≅ F.obj (op _))
       (b : F.obj (op _) ≅ (((Scheme.Modules.restrictFunctor V.ι).obj
@@ -160,6 +160,6 @@ theorem selfTor_affine_chart_square_dualization
       ((Scheme.Modules.restrictFunctor V.ι).map (Scheme.Modules.dualMap τ)).over W =
         a.hom ≫ F.map c.op ≫ b.hom := by
   obtain ⟨s, t, h⟩ := hτ
-  exact dualizeLocalCoordinateSquare (i ⁻¹ᵁ U.1) V τ _ s t h
+  exact dualizeLocalCoordinateSquare (i ⁻¹ᵁ U.val) V τ _ s t h
 
 end AlgebraicGeometry

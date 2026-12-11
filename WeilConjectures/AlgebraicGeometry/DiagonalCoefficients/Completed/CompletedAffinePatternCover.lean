@@ -185,7 +185,7 @@ theorem completedAffine_pattern_cover (l : ℕ) [Fact l.Prime]
       W.left.fromSpecResidueField x ≫ (q j).down.left)
     refine ⟨r, fun i j hij ↦ hij, fun i ↦ ?_⟩
     change M.equiv W (∑ j : ι, if r.r j i then a j else 0) x = 0
-    rw [map_sum, ContinuousMap.sum_apply]
+    rw [map_sum, sum_apply]
     convert ha x i using 1
     apply Finset.sum_congr rfl
     intro j _
@@ -195,7 +195,7 @@ theorem completedAffine_pattern_cover (l : ℕ) [Fact l.Prime]
       simp only [ite_eq_left h, ite_eq_left hh]
     · have hh : W.left.fromSpecResidueField x ≫ (q j).down.left ≠
           W.left.fromSpecResidueField x ≫ (q i).down.left := h
-      simp only [ite_eq_right h, ite_eq_right hh, map_zero, ContinuousMap.zero_apply]
+      simp only [ite_eq_right h, ite_eq_right hh, map_zero, zero_apply]
   have : Finite (Setoid ι) :=
     Finite.of_injective (fun r : Setoid ι ↦ r.r) (fun r s h ↦ by
       apply Setoid.ext
@@ -222,6 +222,6 @@ theorem completedAffine_pattern_cover (l : ℕ) [Fact l.Prime]
       simp only [b, map_sum, apply_ite, map_zero]
     change M.equiv V (∑ j : ι, if r.r j i then R.obj.map f.op (a j) else 0) x =
       M.equiv V 0 x
-    rw [hs, hn, hz, map_zero, ContinuousMap.zero_apply]
+    rw [hs, hn, hz, map_zero, zero_apply]
 
 end AlgebraicGeometry.ProEtale.DiagonalCoefficients

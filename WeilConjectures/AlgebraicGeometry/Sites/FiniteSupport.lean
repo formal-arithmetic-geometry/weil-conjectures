@@ -70,26 +70,27 @@ theorem subsingleton_H_of_isZero_upperStar (U : X.Opens) (hfin : (U : Set X)ᶜ.
   have := Fintype.ofFinite ι
   have : HasFiniteBiproducts (Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}) :=
     HasFiniteBiproducts.of_hasFiniteProducts
-  have (x : ι) : IsClosedImmersion (X.fromSpecResidueField x.1) :=
-    isClosed_singleton_iff_isClosedImmersion.1 (hcl x.1 x.2)
-  let adj (x : ι) := upperStarLowerStarAdjunction AddCommGrpCat.{u + 1} (X.fromSpecResidueField x.1)
+  have (x : ι) : IsClosedImmersion (X.fromSpecResidueField x.val) :=
+    isClosed_singleton_iff_isClosedImmersion.1 (hcl x.val x.property)
+  let adj (x : ι) := upperStarLowerStarAdjunction AddCommGrpCat.{u + 1} (X.fromSpecResidueField
+      x.val)
   let G' (x : ι) : Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1} :=
-    (X.fromSpecResidueField x.1)_*[AddCommGrpCat.{u + 1}].obj
-      ((X.fromSpecResidueField x.1)^*[AddCommGrpCat.{u + 1}].obj G)
+    (X.fromSpecResidueField x.val)_*[AddCommGrpCat.{u + 1}].obj
+      ((X.fromSpecResidueField x.val)^*[AddCommGrpCat.{u + 1}].obj G)
   let φ : G ⟶ ⨁ G' := biproduct.lift fun x ↦ (adj x).unit.app G
   -- each `G' x` has no cohomology in positive degrees
   have hG' (x : ι) : Subsingleton (Sheaf.H (G' x) (n + 1)) :=
-    have := hsep x.1 x.2
-    have : Subsingleton (Sheaf.H ((𝟭 (Sheaf (Spec (X.residueField x.1)).smallEtaleTopology
-      AddCommGrpCat.{u + 1})).obj ((X.fromSpecResidueField x.1)^*[AddCommGrpCat.{u + 1}].obj G))
-        (n + 1)) := subsingleton_H_of_isSepClosed (X.residueField x.1) _ n
-    (bijective_edgeMap_of_isFinite (X.fromSpecResidueField x.1) _ (n + 1)).injective.subsingleton
+    have := hsep x.val x.property
+    have : Subsingleton (Sheaf.H ((𝟭 (Sheaf (Spec (X.residueField x.val)).smallEtaleTopology
+      AddCommGrpCat.{u + 1})).obj ((X.fromSpecResidueField x.val)^*[AddCommGrpCat.{u + 1}].obj G))
+        (n + 1)) := subsingleton_H_of_isSepClosed (X.residueField x.val) _ n
+    (bijective_edgeMap_of_isFinite (X.fromSpecResidueField x.val) _ (n + 1)).injective.subsingleton
   -- the family consisting of `U` and of the points `x ∉ U` is jointly surjective
   let V : Option ι → Scheme.{u} := fun o ↦ o.elim (U : Scheme.{u})
-    fun x ↦ Spec (X.residueField x.1)
+    fun x ↦ Spec (X.residueField x.val)
   let a : ∀ o, V o ⟶ X := fun o ↦ match o with
     | none => U.ι
-    | some x => X.fromSpecResidueField x.1
+    | some x => X.fromSpecResidueField x.val
   have hφ : IsIso φ := by
     refine isIso_of_isIso_upperStar_map_of_jointlySurjective AddCommGrpCat.{u + 1} a
       (fun y ↦ ?_) φ fun o ↦ ?_
@@ -99,26 +100,26 @@ theorem subsingleton_H_of_isZero_upperStar (U : X.Opens) (hfin : (U : Set X)ᶜ.
     rcases o with _ | x
     · let P := (U.ι)^*[AddCommGrpCat.{u + 1}]
       have hz (x : ι) : IsZero (P.obj (G' x)) :=
-        isZero_upperStar_lowerStar_of_disjoint_range _ U.ι (X.fromSpecResidueField x.1)
+        isZero_upperStar_lowerStar_of_disjoint_range _ U.ι (X.fromSpecResidueField x.val)
           (by
             rw [Scheme.range_fromSpecResidueField, Set.disjoint_singleton_right]
-            simpa using x.2) _
+            simpa using x.property) _
       have : IsZero (P.obj (⨁ G')) := by
         rw [IsZero.iff_id_eq_zero, ← P.map_id, ← IsBilimit.total (biproduct.isBilimit G'),
           P.map_sum]
         exact Finset.sum_eq_zero fun j _ ↦ by
           rw [P.map_comp, (hz j).eq_of_tgt (P.map (biproduct.π G' j)) 0, zero_comp]
       exact (hG.eq_of_src (P.map φ) (hG.iso this).hom) ▸ Iso.isIso_hom _
-    · let P := (X.fromSpecResidueField x.1)^*[AddCommGrpCat.{u + 1}]
+    · let P := (X.fromSpecResidueField x.val)^*[AddCommGrpCat.{u + 1}]
       have hz (y : ι) (hxy : y ≠ x) : IsZero (P.obj (G' y)) := by
         -- `iₓ` factors through the open complement `V` of `y`, over which `G' y` vanishes
-        let V : X.Opens := ⟨{y.1}ᶜ, (hcl y.1 y.2).isOpen_compl⟩
-        have hV : Set.range (X.fromSpecResidueField x.1) ⊆ Set.range V.ι := by
+        let V : X.Opens := ⟨{y.val}ᶜ, (hcl y.val y.property).isOpen_compl⟩
+        have hV : Set.range (X.fromSpecResidueField x.val) ⊆ Set.range V.ι := by
           rw [Scheme.range_fromSpecResidueField, Scheme.Opens.range_ι, Set.singleton_subset_iff]
           exact fun h ↦ hxy (Subtype.ext h).symm
-        have h0 := isZero_upperStar_lowerStar_of_disjoint_range _ V.ι (X.fromSpecResidueField y.1)
+        have h0 := isZero_upperStar_lowerStar_of_disjoint_range _ V.ι (X.fromSpecResidueField y.val)
           (by rw [Scheme.Opens.range_ι, Scheme.range_fromSpecResidueField]; simp [V])
-          ((X.fromSpecResidueField y.1)^*[AddCommGrpCat.{u + 1}].obj G)
+          ((X.fromSpecResidueField y.val)^*[AddCommGrpCat.{u + 1}].obj G)
         exact (Functor.map_isZero (IsOpenImmersion.lift V.ι _ hV)^*[AddCommGrpCat.{u + 1}]
           h0).of_iso ((upperStarComp AddCommGrpCat.{u + 1} (IsOpenImmersion.lift V.ι _ hV)
             V.ι _ (IsOpenImmersion.lift_fac _ _ _).symm).app _)

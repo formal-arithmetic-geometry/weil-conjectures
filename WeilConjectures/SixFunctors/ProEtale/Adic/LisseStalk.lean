@@ -113,14 +113,14 @@ lemma globalSectionsToUpperStar_adicConstantGlobalSection (g : W ⟶ V)
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_id, LinearMap.id_apply] at hi
   erw [hi]
   refine adicConstantSheaf_ext fun y ↦ ?_
-  change c.1 (pullback.fst (𝟙 V) g ((overPullbackObjMkIdIso g).inv.left y)) = c.1 (g y)
+  change c.val (pullback.fst (𝟙 V) g ((overPullbackObjMkIdIso g).inv.left y)) = c.val (g y)
   have h₁ : (overPullbackObjMkIdIso g).inv.left ≫ pullback.fst (𝟙 V) g = g := by
     have h₂ : (overPullbackObjMkIdIso g).inv.left ≫ pullback.snd (𝟙 V) g = 𝟙 W :=
       IsIso.inv_hom_id (pullback.snd (𝟙 V) g)
     rw [← Category.comp_id (pullback.fst (𝟙 V) g), pullback.condition, ← Category.assoc, h₂,
       ]
     exact Category.id_comp g
-  exact congrArg (fun a : W ⟶ V ↦ c.1 (a.base y)) h₁
+  exact congrArg (fun a : W ⟶ V ↦ c.val (a.base y)) h₁
 
 /-- The image of the unit section of `ℚ̄_ℓ,V` under an endomorphism `ψ` of the unit module is the
 section given by the function of `ψ`. -/
@@ -247,7 +247,7 @@ theorem IsAdicLisseSheaf.eq_zero_of_eqvGen_globalSectionsToUpperStar_eq_zero {Y 
     have : (M i).map (PadicAlgCl.locallyFiniteFunctionsEval v₀) =
         (M i).map (PadicAlgCl.locallyFiniteFunctionsEval v) := by
       ext a b
-      exact (hv.map ((M i) a b).1.continuous).eq
+      exact (hv.map ((M i) a b).val.continuous).eq
     simp only [rk, this]
   have hsurj : ∀ y, ∃ i, y ∈ Set.range (f i) :=
     ((Scheme.ofArrows_mem_precoverage_iff (P := @WeaklyEtale)).1
@@ -309,7 +309,7 @@ theorem IsAdicLisseSheaf.eq_zero_of_eqvGen_globalSectionsToUpperStar_eq_zero {Y 
     rw [e4, map_zero] at e5
     have e6 : PadicAlgCl.locallyFiniteFunctionsComp l t.base.hom (AdicSheaf.unitEndFun ψ) = 0 :=
       adicConstantGlobalSection_injective (e5.symm.trans (map_zero _).symm)
-    have e7 := congrArg (fun c ↦ c.1 (IsLocalRing.closedPoint K)) e6
+    have e7 := congrArg (fun c ↦ c.val (IsLocalRing.closedPoint K)) e6
     simp only [Matrix.map_apply, Matrix.zero_apply]
     rw [hMab]
     exact e7
@@ -394,7 +394,7 @@ lemma nontrivial_globalSections_adicConstantSheaf (T : Scheme.{u}) [Nonempty T] 
   have h0 : adicConstantGlobalSection (l := l) (V := T) 0 = 0 := map_zero _
   have := adicConstantGlobalSection_injective (h.trans h0.symm)
   obtain ⟨x⟩ := ‹Nonempty T›
-  have := congrArg (fun c ↦ c.1 x) this
+  have := congrArg (fun c ↦ c.val x) this
   simp at this
 
 

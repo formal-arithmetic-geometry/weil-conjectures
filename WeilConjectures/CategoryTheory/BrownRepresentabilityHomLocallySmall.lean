@@ -70,9 +70,9 @@ theorem brownHomRepresentabilityLocallySmall
   let := hTD.1
   let := hTD.2
   let : HasCoproducts.{w} (ShrinkHoms C) :=
-    fun _ ↦ Adjunction.hasColimitsOfShape_of_equivalence eC.inverse
+    ⟨fun _ ↦ Adjunction.hasColimitsOfShape_of_equivalence eC.inverse⟩
   let : HasCoproducts.{w} (ShrinkHoms D) :=
-    fun _ ↦ Adjunction.hasColimitsOfShape_of_equivalence eD.inverse
+    ⟨fun _ ↦ Adjunction.hasColimitsOfShape_of_equivalence eD.inverse⟩
   have hCs := compactGenerationEquivalence eC hC
   let Fs := eC.inverse ⋙ F ⋙ eD.functor
   have hFs : ∀ I : Type w, PreservesColimitsOfShape (Discrete I) Fs := by

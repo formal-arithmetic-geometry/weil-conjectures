@@ -110,7 +110,7 @@ lemma map_matching_existsUnique (n : ℕ) {W : D} (x : Fin (n + 2) → (W ⟶ G.
         (k ≫ G.map (U.matchingRight m)) ≫ G.map (Pi.π _ p)
       simp only [Category.assoc, ← G.map_comp, matchingLeft, matchingRight, Pi.lift_comp_π]
       rw [G.map_comp, G.map_comp, reassoc_of% hk, reassoc_of% hk]
-      exact hx p.1.1 p.1.2 p.2
+      exact hx p.val.1 p.val.2 p.property
     obtain ⟨l, hl⟩ := Fork.IsLimit.lift' hE k hkk
     have hl' : l ≫ G.map (equalizer.ι _ _) = k := hl
     refine ⟨l, fun i ↦ ?_, fun y hy ↦ ?_⟩
@@ -246,21 +246,21 @@ noncomputable def extendAux : (n : ℕ) →
       fun h ↦ by rw [extendStep, dite_eq_left h]⟩
   | n + 1 =>
     let a := extendAux n
-    have hg : W.Compatible fun i ↦ U.δ (n + 1) i ≫ a.1.2 := by
+    have hg : W.Compatible fun i ↦ U.δ (n + 1) i ≫ a.val.2 := by
       intro i j hij
-      rw [Category.assoc, Category.assoc, a.2.1, a.2.1, U.δ_comp_δ_assoc n hij]
-    ⟨(a.1.2, extendStep N hW f (n + 1) a.1.2 hg),
-      extendStep_δ N hW f hf (n + 1) _ hg a.2.2.2, a.2.2.2,
+      rw [Category.assoc, Category.assoc, a.property.1, a.property.1, U.δ_comp_δ_assoc n hij]
+    ⟨(a.val.2, extendStep N hW f (n + 1) a.val.2 hg),
+      extendStep_δ N hW f hf (n + 1) _ hg a.property.2.2, a.property.2.2,
       fun h ↦ by rw [extendStep, dite_eq_left h]⟩
 
 /-- A morphism `U ⟶ W` into a semi-simplicial object with lifts above degree `N`, extending
 components in degrees `≤ N` which commute with the face maps. -/
 noncomputable def extendHom : U ⟶ W where
-  app n := (extendAux N hW f hf n).1.1
-  app_δ n i := (extendAux N hW f hf n).2.1 i
+  app n := (extendAux N hW f hf n).val.1
+  app_δ n i := (extendAux N hW f hf n).property.1 i
 
 lemma extendHom_app (n : ℕ) (h : n ≤ N) : (extendHom N hW f hf).app n = f n h :=
-  (extendAux N hW f hf n).2.2.1 h
+  (extendAux N hW f hf n).property.2.1 h
 
 end Extend
 
@@ -312,13 +312,13 @@ variable [HasFiniteLimits C]
 object of a window. -/
 noncomputable def Window.left {n : ℕ} (w : Window C n) :
     ∏ᶜ (fun _ : Fin (n + 3) ↦ w.upper) ⟶ ∏ᶜ (fun _ : MatchingIndex n ↦ w.lower) :=
-  Pi.lift fun p ↦ Pi.π _ p.1.2.succ ≫ w.face p.1.1
+  Pi.lift fun p ↦ Pi.π _ p.val.2.succ ≫ w.face p.val.1
 
 /-- (Implementation) The two maps `∏ᵢ upper ⟶ ∏_{i ≤ j} lower` whose equalizer is the matching
 object of a window. -/
 noncomputable def Window.right {n : ℕ} (w : Window C n) :
     ∏ᶜ (fun _ : Fin (n + 3) ↦ w.upper) ⟶ ∏ᶜ (fun _ : MatchingIndex n ↦ w.lower) :=
-  Pi.lift fun p ↦ Pi.π _ p.1.1.castSucc ≫ w.face p.1.2
+  Pi.lift fun p ↦ Pi.π _ p.val.1.castSucc ≫ w.face p.val.2
 
 /-- (Implementation) The next window: the new simplices are the matching object. -/
 noncomputable def Window.next {n : ℕ} (w : Window C n) : Window C (n + 1) where
@@ -345,7 +345,7 @@ lemma Window.next_existsUnique {n : ℕ} (w : Window C n) {W : C}
     ∃! y : W ⟶ w.next.upper, ∀ i, y ≫ w.next.face i = x i := by
   have hl : Pi.lift x ≫ w.left = Pi.lift x ≫ w.right := by
     ext p
-    simpa [Window.left, Window.right] using hx p.1.1 p.1.2 p.2
+    simpa [Window.left, Window.right] using hx p.val.1 p.val.2 p.property
   refine ⟨equalizer.lift (Pi.lift x) hl, fun i ↦ by simp [Window.next], fun y hy ↦ ?_⟩
   apply equalizer.hom_ext
   ext i

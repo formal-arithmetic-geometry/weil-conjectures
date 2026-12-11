@@ -48,16 +48,16 @@ theorem selfTor_conormal_dual_chart
     ∃ τ : Scheme.Modules.exteriorPower
       ((Scheme.Modules.tensorPullback i).obj i.ker.toModules) n ⟶ Q,
       ∀ (V : Z.Opens) (U : Y.affineOpens)
-        (_hU : ∃ (m : ℕ) (f : Fin m → Γ(Y, U.1)),
+        (_hU : ∃ (m : ℕ) (f : Fin m → Γ(Y, U.val)),
           Ideal.span (Set.range f) = i.ker.ideal U ∧
             RingTheory.Sequence.IsKoszulRegular f),
         IsIso (((Scheme.Modules.restrictFunctor V.ι).map (Scheme.Modules.dualMap τ)).over
-          (V.ι ⁻¹ᵁ (i ⁻¹ᵁ U.1))) := by
+          (V.ι ⁻¹ᵁ (i ⁻¹ᵁ U.val))) := by
   obtain ⟨τ, hτ⟩ := selfTor_conormal_dual_chart_iso i n
   refine ⟨τ, ?_⟩
   intro V U hU
   obtain ⟨r, f, hf, hreg⟩ := hU
-  have hc := selfTorConormalComparison_isIso (Γ(Y, U.1) : Type u)
+  have hc := selfTorConormalComparison_isIso (Γ(Y, U.val) : Type u)
     (i.ker.ideal U) n r f hf hreg
   obtain ⟨a, b, hab⟩ := hτ V U
   rw [hab]

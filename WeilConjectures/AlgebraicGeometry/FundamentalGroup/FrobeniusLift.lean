@@ -63,7 +63,7 @@ variable {K : Type u} [Field K] [Finite K] {X₀ : Scheme.{u}} (p : X₀ ⟶ Spe
 /-- The arithmetic Frobenius commutes with morphisms of constant covers, since `k₀`-algebra maps
 commute with the `q`-power map. -/
 lemma arithmeticFrobenius_hom_comp_constantCoverHom {A B : FiniteEtaleAlgebra K}
-    (f : A.1 →ₐ[K] B.1) :
+    (f : A.val →ₐ[K] B.val) :
     (arithmeticFrobenius p B).hom ≫ constantCoverHom p f =
       constantCoverHom p f ≫ (arithmeticFrobenius p A).hom := by
   change constantCoverHom p B.frobenius.toAlgHom ≫ constantCoverHom p f =
@@ -76,7 +76,7 @@ lemma arithmeticFrobenius_hom_comp_constantCoverHom {A B : FiniteEtaleAlgebra K}
 /-- The geometric Frobenius commutes with the maps on geometric fibres induced by morphisms of
 constant covers. -/
 lemma fiber_map_constantCoverHom_geometricFrobenius {A B : FiniteEtaleAlgebra K}
-    (f : A.1 →ₐ[K] B.1) (y : (fiber s).obj (constantCover p B)) :
+    (f : A.val →ₐ[K] B.val) (y : (fiber s).obj (constantCover p B)) :
     (fiber s).map (constantCoverHom p f) (geometricFrobenius p s B y) =
       geometricFrobenius p s A ((fiber s).map (constantCoverHom p f) y) := by
   have hinj : Function.Injective ((fiber s).map (arithmeticFrobenius p A).hom) :=
@@ -91,7 +91,7 @@ variable (G : Type u) [Group G] [∀ P, MulAction G ((fiber s).obj P)]
 /-- If `g` acts as the geometric Frobenius on a point `y` of the fibre of a constant cover, it
 does so on the image of `y` under any morphism of constant covers. -/
 lemma smul_fiber_map_eq_geometricFrobenius [IsNaturalSMul (fiber s) G]
-    {A B : FiniteEtaleAlgebra K} (f : A.1 →ₐ[K] B.1) (g : G)
+    {A B : FiniteEtaleAlgebra K} (f : A.val →ₐ[K] B.val) (g : G)
     (y : (fiber s).obj (constantCover p B)) (h : g • y = geometricFrobenius p s B y) :
     g • (fiber s).map (constantCoverHom p f) y =
       geometricFrobenius p s A ((fiber s).map (constantCoverHom p f) y) := by
@@ -100,7 +100,7 @@ lemma smul_fiber_map_eq_geometricFrobenius [IsNaturalSMul (fiber s) G]
 /-- If `g` acts as an integral power of the geometric Frobenius on a point `y` of the fibre of
 a constant cover, it does so on the image of `y` under any morphism of constant covers. -/
 lemma smul_fiber_map_eq_geometricFrobenius_zpow [IsNaturalSMul (fiber s) G]
-    {A B : FiniteEtaleAlgebra K} (f : A.1 →ₐ[K] B.1) (g : G) (n : ℤ)
+    {A B : FiniteEtaleAlgebra K} (f : A.val →ₐ[K] B.val) (g : G) (n : ℤ)
     (y : (fiber s).obj (constantCover p B)) (h : g • y = (geometricFrobenius p s B ^ n) y) :
     g • (fiber s).map (constantCoverHom p f) y =
       (geometricFrobenius p s A ^ n) ((fiber s).map (constantCoverHom p f) y) := by
@@ -134,7 +134,7 @@ noncomputable def inclusionPoint (R : IntermediateField K Ω) [FiniteDimensional
     exact R.val.commutes x⟩
 
 lemma fiberConstantCoverEquiv_inclusionPoint (R : IntermediateField K Ω) [FiniteDimensional K R] :
-    (fiberConstantCoverEquiv p s _ (inclusionPoint hκ R)).1 = R.val.toRingHom := by
+    (fiberConstantCoverEquiv p s _ (inclusionPoint hκ R)).val = R.val.toRingHom := by
   rw [inclusionPoint, Equiv.apply_symm_apply]
 
 /-- A point of the geometric fibre of a constant cover whose embedding `A → Ω` lands in a
@@ -142,16 +142,16 @@ finite intermediate field `R` is the image of the inclusion point of `R` under a
 constant covers. -/
 lemma exists_eq_fiber_map_inclusionPoint (R : IntermediateField K Ω) [FiniteDimensional K R]
     {A : FiniteEtaleAlgebra K} (y : (fiber s).obj (constantCover p A))
-    (hy : ∀ a, (fiberConstantCoverEquiv p s A y).1 a ∈ R) :
-    ∃ f : A.1 →ₐ[K] (finiteEtaleAlgebraOfIntermediateField R).1,
+    (hy : ∀ a, (fiberConstantCoverEquiv p s A y).val a ∈ R) :
+    ∃ f : A.val →ₐ[K] (finiteEtaleAlgebraOfIntermediateField R).val,
       y = (fiber s).map (constantCoverHom p f) (inclusionPoint hκ R) := by
   set φ := fiberConstantCoverEquiv p s A y
-  let f : A.1 →ₐ[K] R :=
-    { toRingHom := φ.1.codRestrict R.toSubalgebra.toSubsemiring hy
+  let f : A.val →ₐ[K] R :=
+    { toRingHom := φ.val.codRestrict R.toSubalgebra.toSubsemiring hy
       commutes' := fun c ↦ Subtype.ext (by
-        change φ.1 (algebraMap K A.1 c) = algebraMap K Ω c
+        change φ.val (algebraMap K A.val c) = algebraMap K Ω c
         rw [← hκ]
-        exact RingHom.congr_fun φ.2 c) }
+        exact RingHom.congr_fun φ.property c) }
   refine ⟨f, (fiberConstantCoverEquiv p s A).injective (Subtype.ext ?_)⟩
   rw [fiberConstantCoverEquiv_fiber_map, fiberConstantCoverEquiv_inclusionPoint]
   rfl
@@ -160,14 +160,14 @@ lemma exists_eq_fiber_map_inclusionPoint (R : IntermediateField K Ω) [FiniteDim
 is normal. -/
 lemma fiberConstantCoverEquiv_mem (R : IntermediateField K Ω) [FiniteDimensional K R]
     (y : (fiber s).obj (constantCover p (finiteEtaleAlgebraOfIntermediateField R))) (a : R) :
-    (fiberConstantCoverEquiv p s _ y).1 a ∈ R := by
+    (fiberConstantCoverEquiv p s _ y).val a ∈ R := by
   set φ := fiberConstantCoverEquiv p s _ y
   have : Finite R := Module.finite_of_finite K
   let ψ : R →ₐ[K] Ω :=
-    { toRingHom := φ.1
+    { toRingHom := φ.val
       commutes' := fun c ↦ by
         rw [← hκ]
-        exact RingHom.congr_fun φ.2 c }
+        exact RingHom.congr_fun φ.property c }
   have h : ψ a ∈ ψ.fieldRange := ⟨a, rfl⟩
   rwa [AlgHom.fieldRange_of_normal ψ] at h
 
@@ -178,7 +178,7 @@ lemma smul_eq_geometricFrobenius_of_mem [IsNaturalSMul (fiber s) G] (R : Interme
     [FiniteDimensional K R]
     (g : G) (hg : g • inclusionPoint hκ R = geometricFrobenius p s _ (inclusionPoint hκ R))
     {A : FiniteEtaleAlgebra K} (y : (fiber s).obj (constantCover p A))
-    (hy : ∀ a, (fiberConstantCoverEquiv p s A y).1 a ∈ R) :
+    (hy : ∀ a, (fiberConstantCoverEquiv p s A y).val a ∈ R) :
     g • y = geometricFrobenius p s A y := by
   obtain ⟨f, rfl⟩ := exists_eq_fiber_map_inclusionPoint hκ R y hy
   exact smul_fiber_map_eq_geometricFrobenius p s G f g _ hg
@@ -190,7 +190,7 @@ lemma smul_eq_geometricFrobenius_zpow_of_mem [IsNaturalSMul (fiber s) G]
     (R : IntermediateField K Ω) [FiniteDimensional K R] (g : G) (n : ℤ)
     (hg : g • inclusionPoint hκ R = (geometricFrobenius p s _ ^ n) (inclusionPoint hκ R))
     {A : FiniteEtaleAlgebra K} (y : (fiber s).obj (constantCover p A))
-    (hy : ∀ a, (fiberConstantCoverEquiv p s A y).1 a ∈ R) :
+    (hy : ∀ a, (fiberConstantCoverEquiv p s A y).val a ∈ R) :
     g • y = (geometricFrobenius p s A ^ n) y := by
   obtain ⟨f, rfl⟩ := exists_eq_fiber_map_inclusionPoint hκ R y hy
   exact smul_fiber_map_eq_geometricFrobenius_zpow p s G f g n _ hg
@@ -199,21 +199,21 @@ lemma smul_eq_geometricFrobenius_zpow_of_mem [IsNaturalSMul (fiber s) G]
 finite intermediate field. -/
 lemma exists_forall_mem_intermediateField (A : FiniteEtaleAlgebra K) :
     ∃ R : IntermediateField K Ω, FiniteDimensional K R ∧
-      ∀ (y : (fiber s).obj (constantCover p A)) (a : A.1),
-        (fiberConstantCoverEquiv p s A y).1 a ∈ R := by
-  have : Finite A.1 := A.finite
+      ∀ (y : (fiber s).obj (constantCover p A)) (a : A.val),
+        (fiberConstantCoverEquiv p s A y).val a ∈ R := by
+  have : Finite A.val := A.finite
   let S : Set Ω := ⋃ z : (fiber s).obj (constantCover p A),
-    Set.range (fiberConstantCoverEquiv p s A z).1
+    Set.range (fiberConstantCoverEquiv p s A z).val
   have : Finite S := Set.finite_iUnion fun z ↦ Set.finite_range _
   have hSint : ∀ x ∈ S, _root_.IsIntegral K x := by
     intro x hx
     obtain ⟨z, a, rfl⟩ := Set.mem_iUnion.1 hx
     let φ := fiberConstantCoverEquiv p s A z
-    let ψ : A.1 →ₐ[K] Ω :=
-      { toRingHom := φ.1
+    let ψ : A.val →ₐ[K] Ω :=
+      { toRingHom := φ.val
         commutes' := fun c ↦ by
           rw [← hκ]
-          exact RingHom.congr_fun φ.2 c }
+          exact RingHom.congr_fun φ.property c }
     exact (Algebra.IsIntegral.isIntegral a).map ψ
   exact ⟨IntermediateField.adjoin K S, IntermediateField.finiteDimensional_adjoin hSint,
     fun y a ↦ IntermediateField.subset_adjoin K S (Set.mem_iUnion.2 ⟨y, a, rfl⟩)⟩
@@ -234,32 +234,32 @@ theorem exists_smul_eq_geometricFrobenius [GeometricallyConnected p] :
   have hκ : baseRingHom p s = algebraMap K Ω := rfl
   let ι := {R : IntermediateField K Ω // FiniteDimensional K R}
   let t (R : ι) : Set G :=
-    have := R.2
-    {g | g • inclusionPoint hκ R.1 = geometricFrobenius p s _ (inclusionPoint hκ R.1)}
+    have := R.property
+    {g | g • inclusionPoint hκ R.val = geometricFrobenius p s _ (inclusionPoint hκ R.val)}
   have hclosed (R : ι) : IsClosed (t R) := by
-    have := R.2
+    have := R.property
     exact isClosed_eq (continuous_id.smul continuous_const) continuous_const
   have hne (R : ι) : (t R).Nonempty := by
-    have := R.2
-    let A := finiteEtaleAlgebraOfIntermediateField R.1
+    have := R.property
+    let A := finiteEtaleAlgebraOfIntermediateField R.val
     have : ConnectedSpace (constantCover p A).obj.left :=
-      GeometricallyConnected.geometrically_connectedSpace (f := p) (K := R.1) A.specHom
+      GeometricallyConnected.geometrically_connectedSpace (f := p) (K := R.val) A.specHom
         (pullback.fst p A.specHom) (pullback.snd p A.specHom) (IsPullback.of_hasPullback _ _)
     have : IsConnected (constantCover p A) := isConnected_of_connectedSpace _
     exact MulAction.exists_smul_eq G _ _
   have hdir : Directed (· ⊇ ·) t := by
     intro R₁ R₂
-    have := R₁.2
-    have := R₂.2
-    refine ⟨⟨R₁.1 ⊔ R₂.1, inferInstance⟩, fun g hg ↦ ?_, fun g hg ↦ ?_⟩
+    have := R₁.property
+    have := R₂.property
+    refine ⟨⟨R₁.val ⊔ R₂.val, inferInstance⟩, fun g hg ↦ ?_, fun g hg ↦ ?_⟩
     · exact smul_eq_geometricFrobenius_of_mem G hκ _ g hg _ fun a ↦
-        (le_sup_left : R₁.1 ≤ R₁.1 ⊔ R₂.1) (by
+        (le_sup_left : R₁.val ≤ R₁.val ⊔ R₂.val) (by
           rw [fiberConstantCoverEquiv_inclusionPoint]
-          exact a.2)
+          exact a.property)
     · exact smul_eq_geometricFrobenius_of_mem G hκ _ g hg _ fun a ↦
-        (le_sup_right : R₂.1 ≤ R₁.1 ⊔ R₂.1) (by
+        (le_sup_right : R₂.val ≤ R₁.val ⊔ R₂.val) (by
           rw [fiberConstantCoverEquiv_inclusionPoint]
-          exact a.2)
+          exact a.property)
   have : Nonempty ι := ⟨⟨⊥, inferInstance⟩⟩
   obtain ⟨g, hg⟩ := IsCompact.nonempty_iInter_of_directed_nonempty_isCompact_isClosed t
     hdir hne (fun R ↦ (hclosed R).isCompact) hclosed

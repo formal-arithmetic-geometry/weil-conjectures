@@ -176,8 +176,8 @@ lemma isIso_mapHomologicalComplex_leftProjectionMorphism (P : CochainComplex C �
     isIso_of_isColimit_cofan
       (HomologicalComplex.mapBifunctor.isColimitMapCofan (G := 𝟭 _) _ _ n)
       (HomologicalComplex.mapBifunctor.isColimitMapCofan (G := G) _ _ n) _
-      (fun x ↦ adj.leftProjectionMorphism (P.X x.1.1) (Z.X x.1.2))
-      (fun x ↦ ιTensorObj_mapHomologicalComplex_leftProjectionMorphism_f adj P Z _ _ n x.2)
+      (fun x ↦ adj.leftProjectionMorphism (P.X x.val.1) (Z.X x.val.2))
+      (fun x ↦ ιTensorObj_mapHomologicalComplex_leftProjectionMorphism_f adj P Z _ _ n x.property)
   exact HomologicalComplex.Hom.isIso_of_components _
 
 /-- The left projection morphism of the adjunction induced on homotopy categories, on the image

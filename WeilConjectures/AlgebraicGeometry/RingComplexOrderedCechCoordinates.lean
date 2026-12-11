@@ -29,7 +29,7 @@ private def coneFstIso {D : Type*} [Category D] [Preadditive D]
     [HasBinaryBiproducts D] {K L : CochainComplex D ℤ} (g : K ⟶ L)
     (i j : ℤ) (hij : i + 1 = j) (hz : IsZero (L.X i)) :
     (CochainComplex.mappingCone g).X i ≅ K.X j where
-  hom := (CochainComplex.mappingCone.fst g).1.v i j hij
+  hom := (CochainComplex.mappingCone.fst g).val.v i j hij
   inv := (CochainComplex.mappingCone.inl g).v j i (by omega)
   hom_inv_id := by
     have h := CochainComplex.mappingCone.id_X g i j hij
@@ -46,7 +46,7 @@ private def coneSndIso {D : Type*} [Category D] [Preadditive D]
   inv := (CochainComplex.mappingCone.inr g).f i
   hom_inv_id := by
     have h := CochainComplex.mappingCone.id_X g i j hij
-    have hzero : (CochainComplex.mappingCone.fst g).1.v i j hij = 0 :=
+    have hzero : (CochainComplex.mappingCone.fst g).val.v i j hij = 0 :=
       hz.eq_of_tgt _ _
     simpa only [hzero, zero_comp, zero_add] using h
   inv_hom_id := CochainComplex.mappingCone.inr_f_snd_v g i
@@ -108,7 +108,7 @@ private theorem fibreFirst_d (A : CommRingCat.{u}) (I : Ideal A)
       ((CochainComplex.mappingCone g).shiftFunctorObjXIso (-1) 1 0 rfl).hom ≫
       (CochainComplex.mappingCone.snd g).v 0 0 (add_zero _) =
     -(((CochainComplex.mappingCone g).shiftFunctorObjXIso (-1) 0 (-1) rfl).hom ≫
-      (CochainComplex.mappingCone.fst g).1.v (-1) 0 (by omega) ≫
+      (CochainComplex.mappingCone.fst g).val.v (-1) 0 (by omega) ≫
       (HomologicalComplex.singleObjXSelf (.up ℤ) 0 (ringComplexUnit A)).hom) ≫
         ringComplexOrderedCechFirst A I f
   rw [← Category.assoc, shiftNegative_d (CochainComplex.mappingCone g) 0 1 (-1) 0 rfl rfl]
@@ -125,7 +125,7 @@ private theorem fibrePositive_d (A : CommRingCat.{u}) (I : Ideal A)
       -(fibrePositiveIso A I f q).hom ≫
         (ringComplexOrderedCechSections A I f).d (q : ℤ) ((q : ℤ) + 1) := by
   let g := ringComplexOrderedCechRestriction A I f
-  have hzero : (CochainComplex.mappingCone.fst g).1.v
+  have hzero : (CochainComplex.mappingCone.fst g).val.v
       (q : ℤ) ((q : ℤ) + 1) rfl = 0 :=
     (HomologicalComplex.isZero_single_obj_X (.up ℤ) 0 (ringComplexUnit A)
       ((q : ℤ) + 1) (by omega)).eq_of_tgt _ _
@@ -147,7 +147,7 @@ private theorem fibrePositive_d (A : CommRingCat.{u}) (I : Ideal A)
 private theorem coneAugmentation_zero {D : Type*} [Category D] [Preadditive D]
     [HasBinaryBiproducts D] {K L : CochainComplex D ℤ} (g : K ⟶ L) :
     (CochainComplex.mappingCone.triangle g).invRotate.mor₁.f 0 =
-      (CochainComplex.mappingCone.fst g).1.v (-1) 0 (by omega) := by
+      (CochainComplex.mappingCone.fst g).val.v (-1) 0 (by omega) := by
   simp [CategoryTheory.Pretriangulated.Triangle.invRotate,
     CochainComplex.mappingCone.triangle,
     CochainComplex.HomComplex.Cochain.rightShift_v _ 1 0 (zero_add 1)

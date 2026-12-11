@@ -109,7 +109,7 @@ lemma surjective_of_forall_surjective_fiber {P Q : Y.FiniteEtale} (f : P ⟶ Q)
   have := congr_arg (fun e : (fiber s).obj Q ↦ (e.left : Spec _ ⟶ Q.obj.left) z) hp
   simp only [fiber_map_left, Scheme.Hom.comp_apply] at this
   let w : (W : Set Q.obj.left) := t z
-  exact w.2 ⟨_, this⟩
+  exact w.property ⟨_, this⟩
 
 /-- A monomorphism of finite étale `Y`-schemes which is surjective on the geometric fibres at
 all points of `Y` is an isomorphism: it is a surjective open immersion. -/

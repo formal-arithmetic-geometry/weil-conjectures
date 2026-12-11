@@ -97,8 +97,8 @@ private theorem semiConeHom_fst {C D : Type*} [Category C] [Category D]
     (h : f ≫ b = a ≫ (R.mapHomologicalComplex (.up ℤ)).map f')
     (p q : ℤ) (hpq : p + 1 = q) :
     (semiConeHom R f f' a b h).f p ≫ R.map
-        ((CochainComplex.mappingCone.fst f').1.v p q hpq) =
-      (CochainComplex.mappingCone.fst f).1.v p q hpq ≫ a.f q := by
+        ((CochainComplex.mappingCone.fst f').val.v p q hpq) =
+      (CochainComplex.mappingCone.fst f).val.v p q hpq ≫ a.f q := by
   let H := R.mapHomologicalComplex (.up ℤ)
   unfold semiConeHom
   rw [HomologicalComplex.comp_f, Category.assoc]
@@ -106,7 +106,7 @@ private theorem semiConeHom_fst {C D : Type*} [Category C] [Category D]
       (CochainComplex.mappingCone.mapHomologicalComplexXIso f' R p).inv ≫ _ = _
   rw [CochainComplex.mappingCone.mapHomologicalComplexXIso_eq f' R p q hpq]
   change (CochainComplex.mappingCone.map f (H.map f') a b h).f p ≫
-      ((CochainComplex.mappingCone.fst (H.map f')).1.v p q hpq ≫
+      ((CochainComplex.mappingCone.fst (H.map f')).val.v p q hpq ≫
           R.map ((CochainComplex.mappingCone.inl f').v q p (by omega)) +
         (CochainComplex.mappingCone.snd (H.map f')).v p p (add_zero p) ≫
           R.map ((CochainComplex.mappingCone.inr f').f p)) ≫ _ = _
@@ -145,7 +145,7 @@ private theorem semiConeHom_snd {C D : Type*} [Category C] [Category D]
       (CochainComplex.mappingCone.mapHomologicalComplexXIso f' R p).inv ≫ _ = _
   rw [CochainComplex.mappingCone.mapHomologicalComplexXIso_eq f' R p q hpq]
   change (CochainComplex.mappingCone.map f (H.map f') a b h).f p ≫
-      ((CochainComplex.mappingCone.fst (H.map f')).1.v p q hpq ≫
+      ((CochainComplex.mappingCone.fst (H.map f')).val.v p q hpq ≫
           R.map ((CochainComplex.mappingCone.inl f').v q p (by omega)) +
         (CochainComplex.mappingCone.snd (H.map f')).v p p (add_zero p) ≫
           R.map ((CochainComplex.mappingCone.inr f').f p)) ≫ _ = _
@@ -371,7 +371,7 @@ private def fibreMapSemi {A B : CommRingCat.{u}} (φ : A →+* B)
   map_smul' := (((fibreMap φ I J h).f n).val.app pt).hom.map_smul
 
 private abbrev fibreFst (A : CommRingCat.{u}) (I : Ideal A) (n : ℤ) :=
-  (CochainComplex.mappingCone.fst (ringComplexGodementRestriction A I)).1.v
+  (CochainComplex.mappingCone.fst (ringComplexGodementRestriction A I)).val.v
     (n + -1) n (by omega)
 
 private abbrev fibreSnd (A : CommRingCat.{u}) (I : Ideal A) (n : ℤ) :=
@@ -446,7 +446,7 @@ private theorem singleMap_comp {A B D : CommRingCat.{u}} (φ : A →+* B) (ψ : 
 private theorem coneAugmentation_zero {C : Type*} [Category C] [Preadditive C]
     [HasBinaryBiproducts C] {K L : CochainComplex C ℤ} (f : K ⟶ L) :
     (CochainComplex.mappingCone.triangle f).invRotate.mor₁.f 0 =
-      (CochainComplex.mappingCone.fst f).1.v (-1) 0 (by omega) := by
+      (CochainComplex.mappingCone.fst f).val.v (-1) 0 (by omega) := by
   simp [CategoryTheory.Pretriangulated.Triangle.invRotate,
     CochainComplex.mappingCone.triangle,
     CochainComplex.HomComplex.Cochain.rightShift_v _ 1 0 (zero_add 1)
