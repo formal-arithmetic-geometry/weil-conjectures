@@ -7,9 +7,9 @@ Branch `bump/v4.37.0-rc2`, draft PR. Remove this `bump/` directory before the fi
 - `lean-toolchain`: `leanprover/lean4:v4.37.0-rc2`. Mathlib: tag `v4.37.0-rc2`; `lake update` moved
   the transitive dependencies to the revisions Mathlib pins. `leanOptions` are unchanged.
 - Master (up to #2991) is merged into the branch.
-- Last full build (`lake build WeilConjectures`, build 23 at `bae6fb2d96c`): 27702 modules,
-  **21555 build**, **15 fail**, 6147 are blocked behind them.
-- 27 fix rounds are done on this branch (builds 1–23). Each fixed layer exposes the next one,
+- Last full build (`lake build WeilConjectures`, build 29 at `2b56f907f60`): 27702 modules,
+  **22593 build**, **16 fail**, 5109 are blocked behind them.
+- 34 fix rounds are done on this branch (builds 1–29). Each fixed layer exposes the next one,
   because the blocked modules have never been compiled on v4.37.
 - No `sorry`, axiom, heartbeat raise, `set_option backward.*`, linter disable or statement change was
   added. Forced mechanical statement edits only: `HasCoproducts` is a class, `cokernel.map` takes
@@ -45,7 +45,7 @@ same tree as a `lake build` (or a second `lake lean`) races on `.lake/build` ("p
 Modules restored from the artifact cache replay **no** diagnostics, so a warm `lake build` shows
 only the warnings of modules it compiled. The census below is a cache-free build
 (`LAKE_NODE_CACHE_DISABLE=1 lake build WeilConjectures` in a separate worktree) of the modules that
-build, plus the warnings of every module compiled in builds 12–23.
+build, plus the warnings of every module compiled in builds 12–29.
 
 ### New linters in Mathlib v4.37.0-rc2
 
@@ -72,14 +72,14 @@ and one `set_option linter.longDeclaration false` (`Geometry/Manifold/Notation.l
   blank and comment lines excluded). Not mechanical: extract private helper lemmas, keep the
   public statement. `bump/tools/longdecl.pl` reproduces the linter's count exactly (checked on 12
   reported warnings), so all of them are known in advance: **259 commands** in
-  `long-declarations.tsv` (191 in modules that build now). Packages `LD1`–`LD4` below.
+  `long-declarations.tsv` (205 in modules that build now). Packages `LD1`–`LD4` below.
 
 ### Other warning classes
 
-| Kind | Census: cached modules | Builds 12–23: compiled modules | Status |
+| Kind | Census: cached modules | Builds 12–29: compiled modules (other kinds: builds 12–23) | Status |
 |---|---|---|---|
-| `linter.style.numericProjections` | 1 | 1489 | fixed with tools/fixwarn.pl; every new layer brings more (recipe in README) |
-| `linter.longDeclaration` | 149 | 175 (repeats across builds) | OPEN: 259 commands by static scan (long-declarations.tsv), 191 in modules that build; packages LD1-LD4 |
+| `linter.style.numericProjections` | 1 | 2024 | fixed with tools/fixwarn.pl; every new layer brings more (recipe in README) |
+| `linter.longDeclaration` | 149 | 175 (repeats across builds) | OPEN: 259 commands by static scan (long-declarations.tsv), 205 in modules that build; packages LD1-LD4 |
 | `linter.deprecated` | 33 | 15 | fixed, except CategoryTheory.Ext / ProjectiveResolution.isoExt in Algebra/Homology/ExtInjectiveResolutionComparison.lean (W3) and irreducible_def (W2) |
 | `linter.style.longLine` | 43 | 2 | fixed |
 | `linter.unusedSimpArgs` | 10 | 8 | fixed |
@@ -106,46 +106,47 @@ and one `set_option linter.longDeclaration false` (`Geometry/Manifold/Notation.l
 
 ### Frontier packages P01–P08 (errors)
 
-The 15 failing modules of build 23 are cut into 8 packages in path order. Each package
+The 16 failing modules of build 29 are cut into 8 packages in path order. Each package
 also holds every blocked module whose failing ancestors all lie in it, and **is import-closed**: every
 import of a module in a package either builds or is in the same package (`packages.pl` checks every
 edge: 0 violations). The lists are in `package-modules.tsv` (`grep '^P03' bump/package-modules.tsv`).
 
 | Package | Failing modules | Modules in package | Failing modules (dependents) |
 |---|---|---|---|
-| P01 | 2 | 17 | `AlgebraicGeometry/AdicCoefficientDatum/CompletedExchangeCoherence` (5511)<br>`AlgebraicGeometry/AffineZeroPurity/CoordinateSingleTensorLax` (1) |
-| P02 | 2 | 33 | `AlgebraicGeometry/Normalized/NormalizedTateLineComparison` (7)<br>`EtaleCohomology/PoincareDuality/PointPerfect` (6050) |
-| P03 | 2 | 4 | `FourierTransform/AffineSpace/KernelTransform` (7)<br>`FourierTransform/Properties/BaseChange` (1) |
-| P04 | 2 | 22 | `FourierTransform/Properties/Stalk` (6)<br>`SixFunctors/Etale/Derived/Finiteness/StalkBocksteinQuotient` (125) |
-| P05 | 2 | 5 | `SixFunctors/Etale/Derived/LocalOperatorUnit` (66)<br>`SixFunctors/Etale/Derived/Stability/VerdierDualLocal` (6022) |
-| P06 | 2 | 29 | `SixFunctors/ProEtale/BaseChange/AffineLineUnit` (82)<br>`TraceFormula/TransverseBoundary/OneDivisorDevissage` (252) |
-| P07 | 2 | 10 | `WeilSheaf/SmoothPurityRootFrobeniusLaw` (190)<br>`WeilSheaf/SmoothPurityScalarWeilLaw` (192) |
-| P08 | 1 | 1 | `WeilSheaf/StalkTransportGeneral` (44) |
-| POOL | 0 | 6026 | blocked behind several packages |
+| P01 | 2 | 25 | `AlgebraicGeometry/Completed/CompletedCondensedCoefficients` (2422)<br>`AlgebraicGeometry/Etale/Scalar/EtaleScalarConstantCoefficientIso` (194) |
+| P02 | 2 | 170 | `AlgebraicGeometry/Finite/FiniteStagePairCategory` (4617)<br>`AlgebraicGeometry/FiniteTypeDirectImageSingleBound` (3940) |
+| P03 | 2 | 2 | `AlgebraicGeometry/Pbc/PbcDerivedExtendIdComplex` (106)<br>`AlgebraicGeometry/Pbc/PbcScalarCompletedExchange` (1556) |
+| P04 | 2 | 3 | `AlgebraicGeometry/SupportedConstructibleOriginComparison/SupportedConstructibleOriginComparison` (575)<br>`PoincareDuality/PodReindexingCoherence/PodReindexingDerivedSourceShiftDescent` (129) |
+| P05 | 2 | 3 | `PoincareDuality/PodReindexingCoherence/PodReindexingDerivedTargetShift` (128)<br>`PoincareDuality/PodReindexingCoherence/PodReindexingEvaluationLaw` (125) |
+| P06 | 2 | 8 | `SixFunctors/ProEtale/FiniteCoefficient/Derived/ExtendScalars/LowerStarFiniteType` (0)<br>`SixFunctors/ProEtale/FiniteCoefficient/Derived/UpperShriekLocalizing` (6) |
+| P07 | 2 | 21 | `SixFunctors/ProEtale/ModuleObject/Derived/Scalar/ScalarSixFiniteEtaleLisseModel` (0)<br>`SmoothPurity/FinitePullbackTensorRep/FinitePullbackTensorRepresentativeSquare` (4588) |
+| P08 | 2 | 193 | `SmoothPurity/Integral/Reduction/IntegralReductionQuotientModel` (1668)<br>`TraceFormula/Supporting/StrictQuotientConeAugmentation` (4762) |
+| POOL | 0 | 4684 | blocked behind several packages |
 
 
-The other 6026 blocked modules (`POOL`) import failing modules of several packages. Restricted to
-the 6147 blocked modules the import graph has 3 components, the largest with
-6134 modules, so no split of the pool into disjoint import-closed packages exists (as in the
-v4.36 bump). Three failing modules (`PointPerfect`, `VerdierDualLocal`,
-`CompletedExchangeCoherence`) each block 5500–6000 modules. The pool becomes assignable as the
-packages land; the next full build turns it into the next frontier. Each of the last 12 rounds
-unblocked 20–900 modules (build 12: 9401 blocked, build 23: 6147).
 
-P07/P08 are a memory problem: the three `WeilSheaf` modules were OOM-killed (exit 137);
-`StalkTransportGeneral` alone peaks at 5.7 GB (limit 4 GB). Check with a peak-RSS sampler, not only
-`lake lean`.
+The other 4684 blocked modules (`POOL`) import failing modules of several packages. Restricted to
+the 5109 blocked modules the import graph has 4 components, the largest with
+5100 modules, so no split of the pool into disjoint import-closed packages exists (as in the
+v4.36 bump). Single failing modules block up to 4762 modules each (`StrictQuotientConeAugmentation`,
+`FiniteStagePairCategory`, `FinitePullbackTensorRepresentativeSquare`). The pool becomes assignable as the
+packages land; the next full build turns it into the next frontier. Each round unblocks
+5–900 modules (build 12: 9401 blocked, build 23: 6147, build 29: 5109).
+
+Out-of-memory kills (exit 137) can be real: three `WeilSheaf` modules peaked at 4.8–5.7 GB (limit
+4 GB) from kernel unfolding of `upperStarCongr`; fixed (1.7 GB, recipe in `fix-patterns.txt`). Check
+memory with a peak-RSS sampler, not only `lake lean`.
 
 ### Warning packages
 
 | Package | Content | Size | Mechanical? |
 |---|---|---|---|
-| NP | `linter.style.numericProjections` in each newly built layer | ≈1500 so far (all fixed); ≈150–500 per build | yes: `fixwarn.pl` + `wrap.pl` on the build log, after every build |
-| LD1 | `longDeclaration`, `AlgebraicGeometry/[A-L]*` | 83 commands (61 in modules that build) | no: extract private lemmas |
+| NP | `linter.style.numericProjections` in each newly built layer | ≈2000 in builds 12–29 (all fixed except in the 16 failing modules); ≈100–500 per build | yes: `fixwarn.pl` + `wrap.pl` on the build log, after every build |
+| LD1 | `longDeclaration`, `AlgebraicGeometry/[A-L]*` | 83 commands (69 in modules that build) | no: extract private lemmas |
 | LD2 | `longDeclaration`, `AlgebraicGeometry/[M-Z]*` | 47 (42) | no |
-| LD3 | `longDeclaration`, `SixFunctors/`, `CategoryTheory/` | 54 (34) | no |
-| LD4 | `longDeclaration`, everything else | 75 (54) | no |
-| W2 | deprecated `irreducible_def`: 16 uses in blocked modules + `SixFunctors/ProEtale/Adic/LisseMonodromyCover.lean` (its migration makes later `rfl` proofs time out in the kernel) | 17 | mostly: `@[no_expose, irreducible] noncomputable def` + `foo_def` theorem |
+| LD3 | `longDeclaration`, `SixFunctors/`, `CategoryTheory/` | 54 (36) | no |
+| LD4 | `longDeclaration`, everything else | 75 (58) | no |
+| W2 | deprecated `irreducible_def`: 16 uses in blocked modules + `LisseMonodromyCover.lean`. In `LisseMonodromyCover` and `CompactSupportCompositeTransposeDomains` the plain migration makes the kernel time out on later uses (the kernel ignores `@[irreducible]`) | 17 | partly: `@[no_expose, irreducible] noncomputable def` + `foo_def`; the two kernel cases need an opaque wrapper or reworked proofs |
 | W3 | deprecated `CategoryTheory.Ext`, `ProjectiveResolution.isoExt` in `Algebra/Homology/ExtInjectiveResolutionComparison.lean` (statements mention them; 2 importers) | 1 file | no: needs a decision (migrate to `Abelian.Ext` or drop) |
 
 The LD lists are in `long-declarations.tsv` (`grep '^LD2' bump/long-declarations.tsv`); a
