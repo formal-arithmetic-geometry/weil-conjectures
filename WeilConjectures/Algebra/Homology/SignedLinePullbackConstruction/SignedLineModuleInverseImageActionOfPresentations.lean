@@ -32,6 +32,20 @@ variable {C D : Type u} [Category.{v} C] [Category.{v} D]
   {A : Sheaf J RingCat.{max u v w}} {B : Sheaf K RingCat.{max u v w}}
   (φ : A ⟶ (F.sheafPushforwardContinuous RingCat.{max u v w} J K).obj B)
   (M : SheafOfModules.{max u v w} A)
+
+omit [F.IsContinuous J K] [PreservesFiniteLimits (sheafPullback F (Type (max u v w)) J K)]
+  [HasWeakSheafify K AddCommGrpCat.{max u v w}] in
+/-- The morphism of type-valued sheaves sending every section to zero. -/
+private def zeroSectionMap (X : Sheaf K (Type (max u v w)))
+    (N : Sheaf K AddCommGrpCat.{max u v w}) :
+    X ⟶ (sheafCompose K (CategoryTheory.forget AddCommGrpCat.{max u v w})).obj N :=
+  ⟨{ app := fun U ↦ ↾fun _ ↦ (0 : N.obj.obj U)
+     naturality := by
+       intro U V i
+       ext m
+       change (0 : N.obj.obj V) = N.obj.map i 0
+       exact (N.obj.map i).hom.map_zero.symm }⟩
+
 /-- Transport the scalar operation, and test each module law on products of unit sections. -/
 theorem inverseImageAction_of_presentations
     (pr : SheafPullbackUnitPresentation (F := F)
@@ -60,19 +74,16 @@ theorem inverseImageAction_of_presentations
   let mu : R ⊗ T ⟶ T := (pr.tensor pa).map pa mu0
   let act (U : Dᵒᵖ) (r : B.obj.obj U) (m : N.obj.obj U) : N.obj.obj U := mu.hom.app U (r, m)
   have hn {U V : Dᵒᵖ} (i : U ⟶ V) (r : B.obj.obj U) (m : N.obj.obj U) :
-      N.obj.map i (act U r m) = act V (B.obj.map i r) (N.obj.map i m) :=
-    by
-      have h := mu.hom.naturality i
-      have h' := ConcreteCategory.congr_hom h (show (R ⊗ T).obj.obj U from (r, m))
-      exact h'.symm
+      N.obj.map i (act U r m) = act V (B.obj.map i r) (N.obj.map i m) := by
+    have h := mu.hom.naturality i
+    exact (ConcreteCategory.congr_hom h (show (R ⊗ T).obj.obj U from (r, m))).symm
   let η := (sheafAdjunctionContinuous F AddCommGrpCat.{max u v w} J K).unit.app ((toSheaf A).obj M)
   have hu (U : Cᵒᵖ) (r : A.obj.obj U) (m : M.val.obj U) :
       act (F.op.obj U) (φ.hom.app U r) (η.hom.app U m) = η.hom.app U (r • m) := by
     have h := (pr.tensor pa).map_unit pa mu0 U (r, m)
     change act (F.op.obj U) (pr.unit.hom.app U r) (pa.unit.hom.app U m) =
       pa.unit.hom.app U (r • m) at h
-    rw [hr, ha] at h
-    exact h
+    rwa [hr, ha] at h
   have hone : ∀ U m, act U 1 m = m := by
     let a : T ⟶ T :=
       ⟨{ app := fun U ↦ ↾fun m ↦ act U 1 m
@@ -86,8 +97,7 @@ theorem inverseImageAction_of_presentations
       rw [ha]
       change act (F.op.obj U) 1 (η.hom.app U m) = η.hom.app U m
       rw [← (φ.hom.app U).hom.map_one, hu, one_smul])
-    intro U m
-    exact congrArg (fun z ↦ z.hom.app U m) h
+    exact fun U m ↦ congrArg (fun z ↦ z.hom.app U m) h
   have hzero : ∀ U m, act U 0 m = 0 := by
     let a : T ⟶ T :=
       ⟨{ app := fun U ↦ ↾fun m ↦ act U 0 m
@@ -96,20 +106,13 @@ theorem inverseImageAction_of_presentations
            ext m
            change act V 0 (N.obj.map i m) = N.obj.map i (act U 0 m)
            rw [hn, map_zero] }⟩
-    let b : T ⟶ T :=
-      ⟨{ app := fun U ↦ ↾fun _ ↦ (0 : N.obj.obj U)
-         naturality := by
-           intro U V i
-           ext m
-           change (0 : N.obj.obj V) = N.obj.map i 0
-           exact (N.obj.map i).hom.map_zero.symm }⟩
+    let b : T ⟶ T := zeroSectionMap T N
     have h := pa.hom_ext a b (by
       intro U m
       rw [ha]
       change act (F.op.obj U) 0 (η.hom.app U m) = 0
       rw [← (φ.hom.app U).hom.map_zero, hu, zero_smul, (η.hom.app U).hom.map_zero])
-    intro U m
-    exact congrArg (fun z ↦ z.hom.app U m) h
+    exact fun U m ↦ congrArg (fun z ↦ z.hom.app U m) h
   have hsmulzero : ∀ U r, act U r 0 = 0 := by
     let a : R ⟶ T :=
       ⟨{ app := fun U ↦ ↾fun r ↦ act U r 0
@@ -118,20 +121,13 @@ theorem inverseImageAction_of_presentations
            ext r
            change act V (B.obj.map i r) 0 = N.obj.map i (act U r 0)
            rw [hn, (N.obj.map i).hom.map_zero] }⟩
-    let b : R ⟶ T :=
-      ⟨{ app := fun U ↦ ↾fun _ ↦ (0 : N.obj.obj U)
-         naturality := by
-           intro U V i
-           ext r
-           change (0 : N.obj.obj V) = N.obj.map i 0
-           exact (N.obj.map i).hom.map_zero.symm }⟩
+    let b : R ⟶ T := zeroSectionMap R N
     have h := pr.hom_ext a b (by
       intro U r
       rw [hr]
       change act (F.op.obj U) (φ.hom.app U r) 0 = 0
       rw [← (η.hom.app U).hom.map_zero, hu, smul_zero, (η.hom.app U).hom.map_zero])
-    intro U r
-    exact congrArg (fun z ↦ z.hom.app U r) h
+    exact fun U r ↦ congrArg (fun z ↦ z.hom.app U r) h
   have hadd : ∀ U r m n, act U r (m + n) = act U r m + act U r n := by
     let a : R ⊗ (T ⊗ T) ⟶ T :=
       ⟨{ app := fun U ↦ ↾fun x ↦
@@ -167,8 +163,7 @@ theorem inverseImageAction_of_presentations
           act (F.op.obj U) (φ.hom.app U x.1) (η.hom.app U x.2.2)
       rw [← (η.hom.app U).hom.map_add, hu, smul_add,
         (η.hom.app U).hom.map_add, hu, hu])
-    intro U r m n
-    exact congrArg (fun z ↦ z.hom.app U (r, m, n)) h
+    exact fun U r m n ↦ congrArg (fun z ↦ z.hom.app U (r, m, n)) h
   have hscalaradd : ∀ U r s m, act U (r + s) m = act U r m + act U s m := by
     let a : R ⊗ (R ⊗ T) ⟶ T :=
       ⟨{ app := fun U ↦ ↾fun x ↦
@@ -202,8 +197,7 @@ theorem inverseImageAction_of_presentations
           act (F.op.obj U) (φ.hom.app U x.2.1) (η.hom.app U x.2.2)
       rw [← (φ.hom.app U).hom.map_add, hu, add_smul,
         (η.hom.app U).hom.map_add, hu, hu])
-    intro U r s m
-    exact congrArg (fun z ↦ z.hom.app U (r, s, m)) h
+    exact fun U r s m ↦ congrArg (fun z ↦ z.hom.app U (r, s, m)) h
   have hmul : ∀ U r s m, act U (r * s) m = act U r (act U s m) := by
     let a : R ⊗ (R ⊗ T) ⟶ T :=
       ⟨{ app := fun U ↦ ↾fun x ↦
@@ -236,8 +230,7 @@ theorem inverseImageAction_of_presentations
           act (F.op.obj U) (φ.hom.app U x.1)
             (act (F.op.obj U) (φ.hom.app U x.2.1) (η.hom.app U x.2.2))
       rw [← (φ.hom.app U).hom.map_mul, hu, hu, hu, mul_smul])
-    intro U r s m
-    exact congrArg (fun z ↦ z.hom.app U (r, s, m)) h
+    exact fun U r s m ↦ congrArg (fun z ↦ z.hom.app U (r, s, m)) h
   let modules (U : Dᵒᵖ) : Module (B.obj.obj U) (N.obj.obj U) :=
     { smul := act U
       one_smul := hone U
