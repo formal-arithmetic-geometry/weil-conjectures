@@ -69,8 +69,8 @@ noncomputable def Scheme.Opens.stalkZeroLocusSubschemeEquiv {X : Scheme.{u}} (U 
     (s : Γ(X, U)) (z : U.toScheme.zeroLocusSubscheme {U.topIso.inv s}) :
     (U.toScheme.zeroLocusSubscheme {U.topIso.inv s}).presheaf.stalk z ≃+*
       X.presheaf.stalk (U.toScheme.zeroLocusSubschemeι {U.topIso.inv s} z).val ⧸
-        Ideal.span {X.presheaf.germ U _ (U.toScheme.zeroLocusSubschemeι {U.topIso.inv s} z).property
-            s} :=
+        Ideal.span
+          {X.presheaf.germ U _ (U.toScheme.zeroLocusSubschemeι {U.topIso.inv s} z).property s} :=
   (RingHom.quotientKerEquivOfSurjective
       ((U.toScheme.zeroLocusSubschemeι {U.topIso.inv s}).stalkMap_surjective z)).symm.trans
     (Ideal.quotientEquiv _ _ (U.stalkIso _).commRingCatIsoToRingEquiv (by

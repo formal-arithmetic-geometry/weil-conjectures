@@ -119,8 +119,9 @@ theorem Hom.exists_injective_fieldPoints_algHom [IsAffine X] (f : X ⟶ Spec (.o
     rw [Spec.map_comp, Spec.map_comp, Spec.map_preimage, Category.assoc,
       Scheme.isoSpec_hom_naturality_assoc, Scheme.isoSpec_Spec_hom, ← Spec.map_comp,
       Iso.inv_hom_id, Spec.map_id, Category.comp_id, g.property]
-  refine ⟨fun g ↦ ⟨(Spec.preimage (g.val ≫ X.isoSpec.hom)).hom,
-    fun c ↦ congr(CommRingCat.Hom.hom $(hcomp g) c)⟩, fun g₁ g₂ e ↦ ?_⟩
+  refine ⟨fun g ↦
+    { toRingHom := (Spec.preimage (g.val ≫ X.isoSpec.hom)).hom
+      commutes' c := congr(CommRingCat.Hom.hom $(hcomp g) c) }, fun g₁ g₂ e ↦ ?_⟩
   have he : Spec.preimage (g₁.val ≫ X.isoSpec.hom) = Spec.preimage (g₂.val ≫ X.isoSpec.hom) :=
     CommRingCat.hom_ext (congrArg AlgHom.toRingHom e)
   have h := congrArg Spec.map he
