@@ -29,12 +29,38 @@ open scoped TensorProduct ChangeOfRings
 
 namespace AlgebraicGeometry
 
+/-- A module inverse image lifting the étale abelian pullback, with a right adjoint, is exact. -/
+private theorem module_inverse_image_exact (U V : Scheme.{u}) (f : U ⟶ V)
+    (R : CommRingCat.{u + 1}) {RV : Sheaf V.smallEtaleTopology CommRingCat.{u + 1}}
+    (LM : SheafOfModules.{u + 1} ((sheafCompose V.smallEtaleTopology
+      (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).obj RV) ⥤
+      SheafOfModules.{u + 1} ((sheafCompose U.smallEtaleTopology
+        (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).obj
+        ((constantSheaf U.smallEtaleTopology CommRingCat.{u + 1}).obj R)))
+    (e : LM ⋙ SheafOfModules.toSheaf ((sheafCompose U.smallEtaleTopology
+        (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).obj
+        ((constantSheaf U.smallEtaleTopology CommRingCat.{u + 1}).obj R)) ≅
+      SheafOfModules.toSheaf ((sheafCompose V.smallEtaleTopology
+        (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).obj RV) ⋙
+        Etale.upperStar AddCommGrpCat.{u + 1} f)
+    {G : _ ⥤ _} (am : LM ⊣ G) :
+    LM.Additive ∧ PreservesFiniteLimits LM ∧ PreservesFiniteColimits LM := by
+  let FU := SheafOfModules.toSheaf ((sheafCompose U.smallEtaleTopology
+    (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).obj
+    ((constantSheaf U.smallEtaleTopology CommRingCat.{u + 1}).obj R))
+  refine ⟨?_, ?_, ?_⟩
+  · have : (LM ⋙ FU).Additive := Functor.additive_of_iso e.symm
+    exact Functor.additive_of_comp_faithful LM FU
+  · have : PreservesFiniteLimits (LM ⋙ FU) := preservesFiniteLimits_of_natIso e.symm
+    exact preservesFiniteLimits_of_reflects_of_preserves LM FU
+  · let := am.isLeftAdjoint
+    infer_instance
+
 -- Elaborating the dependent witness package and its comparisons exceeds the default limit.
 set_option backward.defeqAttrib.useBackward true in
 /-- Constant-ring inverse image is the exact module pullback, with the abelian adjunction.
 (Stacks, Tags 03D2, 03D3, 03D6, 03D7, 04JC and 0H7J). -/
-theorem etaleInverseImageModulesExact (U V : Scheme.{u}) (f : U ⟶ V)
-    (R : CommRingCat.{u + 1}) :
+theorem etaleInverseImageModulesExact (U V : Scheme.{u}) (f : U ⟶ V) (R : CommRingCat.{u + 1}) :
     (fun (RV : Sheaf V.smallEtaleTopology CommRingCat.{u + 1})
       (RU : Sheaf U.smallEtaleTopology CommRingCat.{u + 1})
       (etaV : ((Functor.const V.Etaleᵒᵖ).obj R) ⟶ RV.obj)
@@ -53,8 +79,7 @@ theorem etaleInverseImageModulesExact (U V : Scheme.{u}) (f : U ⟶ V)
         CommRingCat.{u + 1} (V.smallGrothendieckTopology @Etale) (U.smallGrothendieckTopology
         @Etale)).obj RU) (c : Lr.obj RV ≅ RU),
     ar.homEquiv RV RU c.hom = gamma ∧
-    (∀ (W : V.Etaleᵒᵖ) (r : R),
-      gamma.hom.app W ((etaV).app W r) =
+    (∀ (W : V.Etaleᵒᵖ) (r : R), gamma.hom.app W ((etaV).app W r) =
         (etaU).app ((MorphismProperty.Over.pullback @Etale ⊤ f).op.obj W) r) ∧
     (∀ (G : Sheaf V.smallEtaleTopology CommRingCat.{u + 1})
       (F : Sheaf U.smallEtaleTopology CommRingCat.{u + 1}) (h : Lr.obj G ⟶ F),
@@ -166,8 +191,7 @@ theorem etaleInverseImageModulesExact (U V : Scheme.{u}) (f : U ⟶ V)
           V.smallEtaleTopology).obj RV)
           ((sheafForget (D := AddCommGrpCat.{u + 1}) V.smallEtaleTopology).obj
             ((SheafOfModules.toSheaf ((sheafCompose V.smallEtaleTopology (forget₂ CommRingCat.{u +
-            1} RingCat.{u + 1})).obj RV)).obj G)) ≫
-        prod.map (er.inv.app RV)
+            1} RingCat.{u + 1})).obj RV)).obj G)) ≫ prod.map (er.inv.app RV)
           (((sheafForget (D := AddCommGrpCat.{u + 1}) U.smallEtaleTopology).mapIso (e0.app G) ≪≫
             ea.app ((SheafOfModules.toSheaf ((sheafCompose V.smallEtaleTopology (forget₂
             CommRingCat.{u + 1} RingCat.{u + 1})).obj RV)).obj G)).inv) ≫
@@ -181,13 +205,11 @@ theorem etaleInverseImageModulesExact (U V : Scheme.{u}) (f : U ⟶ V)
       (∀ (G H : SheafOfModules.{u + 1} ((sheafCompose V.smallEtaleTopology (forget₂ CommRingCat.{u
         + 1} RingCat.{u + 1})).obj RV)) (h : G ⟶ H),
         SheafOfModules.changeOfRingsHom.{u, u + 1, u + 1} (J := U.smallEtaleTopology) c.hom
-          (L0.obj G) (L0.map h) ≫ (d H).hom =
-          (d G).hom ≫ LM.map h) ∧
+          (L0.obj G) (L0.map h) ≫ (d H).hom = (d G).hom ≫ LM.map h) ∧
       (∀ (G : SheafOfModules.{u + 1} ((sheafCompose V.smallEtaleTopology (forget₂ CommRingCat.{u +
         1} RingCat.{u + 1})).obj RV)) (W : U.Etaleᵒᵖ)
         (a : RU.obj.obj W) (m : (L0.obj G).val.obj W),
-        (d G).hom.val.app W
-          ((toSheafify U.smallEtaleTopology
+        (d G).hom.val.app W ((toSheafify U.smallEtaleTopology
             (SheafOfModules.changeOfRingsPresheaf.{u, u + 1, u + 1} (J := U.smallEtaleTopology)
               c.hom (L0.obj G)).presheaf).app W
               (a ⊗ₜ[(Lr.obj RV).obj.obj W, (c.hom.hom.app W).hom] m)) =
@@ -220,8 +242,7 @@ theorem etaleInverseImageModulesExact (U V : Scheme.{u}) (f : U ⟶ V)
         e.hom.app ((SheafOfModules.pushforward (J := V.smallGrothendieckTopology @Etale) (K :=
           U.smallGrothendieckTopology @Etale) (F := MorphismProperty.Over.pullback @Etale ⊤ f)
           ((sheafCompose V.smallEtaleTopology (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).map
-          gamma)).obj F) ≫
-          (Etale.upperStarLowerStarAdjunction AddCommGrpCat.{u + 1} f).counit.app
+          gamma)).obj F) ≫ (Etale.upperStarLowerStarAdjunction AddCommGrpCat.{u + 1} f).counit.app
             ((SheafOfModules.toSheaf ((sheafCompose U.smallEtaleTopology (forget₂ CommRingCat.{u +
             1} RingCat.{u + 1})).obj RU)).obj F)))
       ((constantSheaf V.smallEtaleTopology CommRingCat.{u + 1}).obj R)
@@ -232,21 +253,9 @@ theorem etaleInverseImageModulesExact (U V : Scheme.{u}) (f : U ⟶ V)
   obtain ⟨Lr, ar, er, ea, gamma, c, hc, hconst, hr, ha⟩ :=
     etaleConstantRingInverseImageComparison U V f R
   obtain ⟨L0, LM, e0, e, t, am, ht, hmu, hd, hm, hu, he⟩ :=
-    etaleModuleInverseImageTransport U V f R _ _ _ _ Lr ar er ea gamma c
-      hc hconst hr ha
-  refine ⟨Lr, ar, er, ea, gamma, c, hc, hconst, hr, ha,
-    L0, LM, e0, e, t, am, ?_, ?_, ?_, ht, hmu, hd, hm, hu, he⟩
-  · let FU := SheafOfModules.toSheaf ((sheafCompose U.smallEtaleTopology
-      (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).obj
-      ((constantSheaf U.smallEtaleTopology CommRingCat.{u + 1}).obj R))
-    have : (LM ⋙ FU).Additive := Functor.additive_of_iso e.symm
-    exact Functor.additive_of_comp_faithful LM FU
-  · let FU := SheafOfModules.toSheaf ((sheafCompose U.smallEtaleTopology
-      (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).obj
-      ((constantSheaf U.smallEtaleTopology CommRingCat.{u + 1}).obj R))
-    have : PreservesFiniteLimits (LM ⋙ FU) := preservesFiniteLimits_of_natIso e.symm
-    exact preservesFiniteLimits_of_reflects_of_preserves LM FU
-  · let := am.isLeftAdjoint
-    infer_instance
+    etaleModuleInverseImageTransport U V f R _ _ _ _ Lr ar er ea gamma c hc hconst hr ha
+  obtain ⟨h₁, h₂, h₃⟩ := module_inverse_image_exact U V f R LM e am
+  exact ⟨Lr, ar, er, ea, gamma, c, hc, hconst, hr, ha,
+    L0, LM, e0, e, t, am, h₁, h₂, h₃, ht, hmu, hd, hm, hu, he⟩
 
 end AlgebraicGeometry
