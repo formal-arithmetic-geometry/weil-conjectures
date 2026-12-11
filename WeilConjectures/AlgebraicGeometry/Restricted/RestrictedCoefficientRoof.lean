@@ -122,13 +122,12 @@ private theorem mapExtendIso_comp_hom
   · obtain ⟨j, rfl⟩ := hi
     simp only [HomologicalComplex.comp_f, Functor.mapHomologicalComplex_map_f]
     dsimp [HomologicalComplex.mapExtendIso, HomologicalComplex.Hom.isoOfComponents]
-    rw [HomologicalComplex.mapExtendX_hom_eq _ _ (ComplexShape.embeddingUpNat.r_f j),
-      HomologicalComplex.mapExtendX_hom_eq _ _ (ComplexShape.embeddingUpNat.r_f j),
-      HomologicalComplex.mapExtendX_hom_eq _ _ (ComplexShape.embeddingUpNat.r_f j)]
+    have hj : ComplexShape.embeddingUpNat.r (j : ℤ) = some j := ComplexShape.embeddingUpNat.r_f j
+    rw [HomologicalComplex.mapExtendX_hom_eq _ _ hj, HomologicalComplex.mapExtendX_hom_eq _ _ hj,
+      HomologicalComplex.mapExtendX_hom_eq _ _ hj]
     apply map_eqToHom_comp G
     all_goals
-      simp only [HomologicalComplex.extend, ComplexShape.Embedding.r_f,
-        HomologicalComplex.extend.X]
+      simp only [HomologicalComplex.extend, HomologicalComplex.extend.X, hj]
       rfl
   · apply IsZero.eq_of_tgt
     exact HomologicalComplex.isZero_extend_X _ _ _ (by simpa using hi)

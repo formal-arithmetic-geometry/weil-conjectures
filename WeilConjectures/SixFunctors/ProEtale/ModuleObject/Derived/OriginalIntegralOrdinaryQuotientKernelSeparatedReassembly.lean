@@ -79,7 +79,7 @@ theorem originalIntegralOrdinaryQuotientKernel_separated_of_finitePresentation
       (ell ^ (n + 1) • 𝟙 ((f)^*⟦Λ⟧.obj M)) (𝟙 _) (𝟙 _)
       (by
         rw [Category.id_comp, Category.comp_id, Functor.map_nsmul]
-        exact congrArg (fun q ↦ ell ^ (n + 1) • q) ((f)^*⟦Λ⟧.map_id M))
+        exact congrArg (fun q ↦ ell ^ (n + 1) • q) ((f)^*⟦Λ⟧.map_id M).symm)
     have hπ : cokernel.π ((f)^*⟦Λ⟧.map (ell ^ (n + 1) • 𝟙 M)) ≫ e =
         cokernel.π (ell ^ (n + 1) • 𝟙 ((f)^*⟦Λ⟧.obj M)) := by
       simp [e]

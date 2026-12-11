@@ -93,6 +93,12 @@ Changed API
 - An explicit `PresheafOfModules.hasColimitsOfShape …` term can pick the wrong universe: use
   `inferInstance`.
 
+- Goals with `Matrix.toLin' M v`: `rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]`.
+- `LinearEquiv.coe_coe` -> `LinearEquiv.coe_toLinearMap`.
+- `ContinuousMap.{sum,mul,zero,sub,one,smul}_apply` deprecated -> root `*_apply` lemmas.
+- `simp` no longer reduces `.1` of a composite of pairs in a product category: close with
+  `Category.comp_id` / `Category.id_comp`.
+
 Lost transitive imports (add them; the error usually names the module:
 "... is imported privately; consider adding `public import M`")
 - Mathlib.Algebra.Category.Grp.AB (Ext/HasSmallLocalizedHom on sheaves of abelian groups),
@@ -102,6 +108,8 @@ Lost transitive imports (add them; the error usually names the module:
   RingTheory.IntegralClosure.IntegrallyClosed (IsIntegrallyClosed), CategoryTheory.Products.Bifunctor
   (Bifunctor.map_id), Sites.PreservesLocallyBijective (Presheaf.isLocally*_whisker),
   CategoryTheory.Abelian.Injective.Ext, Algebra.Group.Ext (AddCommGroup.ext).
+  LinearAlgebra.Charpoly.BaseChange (LinearMap.det_baseChange),
+  Topology.Algebra.Module.FiniteDimension (LinearMap.toContinuousLinearMap).
 
 Earlier mistakes on this branch to watch for
 - The first rounds' line wrapper split `{a\n b}` set literals and `rw [...] at\n h`; both are
