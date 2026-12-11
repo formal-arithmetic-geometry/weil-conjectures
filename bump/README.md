@@ -25,10 +25,10 @@ Branch `bump/v4.37.0-rc2`, draft PR. Remove this `bump/` directory before the fi
 - `errors-by-dir.tsv`: per directory, failing modules, failing-or-blocked modules, first errors.
 - `warnings-by-kind.tsv`, `warnings-by-file.tsv`: the warning census (see below).
 - `long-declarations.tsv`: every command over the `longDeclaration` limit (static scan, see below),
-  with its package `LD1`–`LD4`.
+  with its package (`LD1`–`LD4` for modules that build, else the module's P package or POOL).
 - `tools/`: `failing.pl`, `packages.pl`, `errs.pl` (build-log analysis), `fixwarn.pl` + `wrap.pl`
   (mechanical numeric-projection fix), `warnkinds.pl` (warning census by linter), `longdecl.pl`
-  (static long-declaration scan), `deprsince.pl` (new-deprecation scan), `pkgtable.pl`.
+  (static long-declaration scan), `ldcheck.pl` (import closure of the LD packages), `deprsince.pl` (new-deprecation scan), `pkgtable.pl`.
 
 ## How to check a file
 
@@ -72,7 +72,7 @@ and one `set_option linter.longDeclaration false` (`Geometry/Manifold/Notation.l
   blank and comment lines excluded). Not mechanical: extract private helper lemmas, keep the
   public statement. `bump/tools/longdecl.pl` reproduces the linter's count exactly (checked on 12
   reported warnings), so all of them are known in advance: **259 commands** in
-  `long-declarations.tsv` (205 in modules that build now). Packages `LD1`–`LD4` below.
+  `long-declarations.tsv` (205 in modules that build now, packages `LD1`–`LD4` below).
 
 ### Other warning classes
 
@@ -96,7 +96,7 @@ and one `set_option linter.longDeclaration false` (`Geometry/Manifold/Notation.l
   are fixed except W2 and W3 below. Per-file census results: `warnings-by-file.tsv`.
 - **`irreducible_def` is deprecated** ("use `@[no_expose] def`"). 6 built uses are migrated to
   `@[no_expose, irreducible] noncomputable def` plus an explicit `foo_def` theorem where other files
-  use it. 17 remain: 16 in blocked modules and `LisseMonodromyCover.lean` (package `W2`).
+  use it. 17 remain: 6 in two modules that build (package `W2`) and 11 in blocked modules.
 - **`CategoryTheory.Ext` is deprecated** in favour of `Abelian.Ext`.
   `Algebra/Homology/ExtInjectiveResolutionComparison.lean` states its comparison with the old
   projective `Ext` and `ProjectiveResolution.isoExt` (also deprecated). Migrating it changes
@@ -154,7 +154,7 @@ It reports 22 failing targets, all of them already covered by a package:
 The 28 numeric projections of that run are fixed (`fixwarn.pl`). Only 5 of the 205 long
 declarations in modules that build show up, because the validation build restores most modules from
 the cache without replaying their warnings; the other 200 fail `--wfail` as soon as their module is
-recompiled, which is why LD1–LD4 list all of them.
+recompiled, which is why the LD packages list all of them.
 
 `POOL` is deliberately not a work package: its 4684 modules each import failing modules of two or
 more packages and form one connected component, so they cannot be handed out without overlapping
@@ -162,19 +162,32 @@ P01–P08. They become the next frontier packages after the build that follows P
 
 ### Warning packages
 
+These cover the modules that **build** but fail `--wfail`. Every module in them builds already, so
+every import of such a module builds too and each package is import-closed;
+`perl bump/tools/ldcheck.pl bump/long-declarations.tsv bump/package-modules.tsv` checks it edge by
+edge: 204 modules, 10884 import edges, 0 violations. Warnings in blocked modules belong to the
+package their module is in (P01–P08 or POOL) and are fixed together with its errors.
+
 | Package | Content | Size | Mechanical? |
 |---|---|---|---|
-| NP | `linter.style.numericProjections` in each newly built layer | ≈2000 in builds 12–29 (all fixed except in the 16 failing modules); ≈100–500 per build | yes: `fixwarn.pl` + `wrap.pl` on the build log, after every build |
-| LD1 | `longDeclaration`, `AlgebraicGeometry/[A-L]*` | 83 commands (69 in modules that build) | no: extract private lemmas |
-| LD2 | `longDeclaration`, `AlgebraicGeometry/[M-Z]*` | 47 (42) | no |
-| LD3 | `longDeclaration`, `SixFunctors/`, `CategoryTheory/` | 54 (36) | no |
-| LD4 | `longDeclaration`, everything else | 75 (58) | no |
-| W2 | deprecated `irreducible_def`: 16 uses in blocked modules + `LisseMonodromyCover.lean`. In `LisseMonodromyCover` and `CompactSupportCompositeTransposeDomains` the plain migration makes the kernel time out on later uses (the kernel ignores `@[irreducible]`) | 17 | partly: `@[no_expose, irreducible] noncomputable def` + `foo_def`; the two kernel cases need an opaque wrapper or reworked proofs |
-| W3 | deprecated `CategoryTheory.Ext`, `ProjectiveResolution.isoExt` in `Algebra/Homology/ExtInjectiveResolutionComparison.lean` (statements mention them; 2 importers) | 1 file | no: needs a decision (migrate to `Abelian.Ext` or drop) |
+| LD1 | `longDeclaration`, `AlgebraicGeometry/[A-L]*` | 69 commands | no: extract private lemmas, keep the statement |
+| LD2 | `longDeclaration`, `AlgebraicGeometry/[M-Z]*` | 42 | no |
+| LD3 | `longDeclaration`, `SixFunctors/`, `CategoryTheory/` | 36 | no |
+| LD4 | `longDeclaration`, everything else | 58 | no |
+| W2 | deprecated `irreducible_def` in `SixFunctors/ProEtale/Adic/LisseMonodromyCover.lean` (1) and `AlgebraicGeometry/CompactSupportCompositeTransposeDomains.lean` (5): the plain migration to `@[no_expose, irreducible] def` makes the kernel time out on later uses (the kernel ignores `@[irreducible]`) | 2 files | no: opaque wrapper or reworked proofs |
+| W3 | deprecated `CategoryTheory.Ext`, `ProjectiveResolution.isoExt` in `Algebra/Homology/ExtInjectiveResolutionComparison.lean` (its statements mention them; 2 importers) | 1 file | no: needs a decision (migrate to `Abelian.Ext` or drop) |
 
-The LD lists are in `long-declarations.tsv` (`grep '^LD2' bump/long-declarations.tsv`); a
-declaration in a blocked module can only be split once its module builds. There is no `sed`
-recipe for `longDeclaration`; its count is known exactly in advance from `longdecl.pl`.
+With P01–P08 that makes 14 import-closed packages: 12 work packages and two small decision items
+(W2, W3).
+
+- The 54 long declarations in blocked modules are listed in `long-declarations.tsv` under their
+  module's package (P02: 1, P08: 4, POOL: 49); the other 11 `irreducible_def` uses are in blocked
+  modules (P08: 1 file, POOL: 9 files), recipe in `fix-patterns.txt`.
+- Numeric projections (NP) are not a package: they appear only in newly compiled modules and are
+  fixed mechanically after every build (`fixwarn.pl` + `wrap.pl` on the build log, ≈100–500 per
+  build, ≈2000 in builds 12–29). None is left in modules that build.
+- There is no `sed` recipe for `longDeclaration`; `longdecl.pl` gives the exact list in advance.
+
 
 ## Workflow
 
