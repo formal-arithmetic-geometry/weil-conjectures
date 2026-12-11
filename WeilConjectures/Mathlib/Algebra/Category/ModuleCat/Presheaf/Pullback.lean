@@ -39,6 +39,8 @@ presheaf of modules on the Yoneda presheaf of a terminal object.
 * `PresheafOfModules.isIso_δ_pullbackOfCommRingCat` and
   `PresheafOfModules.isIso_η_pullbackOfCommRingCat`: the structure maps are isomorphisms.
 * `PresheafOfModules.pullbackMonoidal`: `pullback φ` is monoidal.
+* `PresheafOfModules.isRightAdjoint_pushforward_of_asSmall`: the pushforward along a functor
+  between categories with objects in `Type (w + 1)` and morphisms in `Type w` is a right adjoint.
 
 -/
 
@@ -266,5 +268,39 @@ noncomputable instance pullbackMonoidal [HasTerminal C] [HasTerminal D]
   Functor.Monoidal.ofOplaxMonoidal _
 
 end Monoidal
+
+section AsSmall
+
+universe w
+
+/-- The pushforward of presheaves of modules along a functor between categories with objects in
+`Type (w + 1)` and morphisms in `Type w` is a right adjoint. -/
+theorem isRightAdjoint_pushforward_of_asSmall
+    {C D : Type (w + 1)} [Category.{w} C] [Category.{w} D]
+    (G : C ⥤ D) (RX : Dᵒᵖ ⥤ RingCat.{w + 1}) (RY : Cᵒᵖ ⥤ RingCat.{w + 1})
+    (ψ : RY ⟶ G.op ⋙ RX) : (pushforward.{w + 1} ψ).IsRightAdjoint := by
+  -- replace `C` and `D` by small models
+  let eX : PresheafOfModules.{w + 1} RX ≌
+      PresheafOfModules.{w + 1} ((AsSmall.down.{w, w + 1, 0} (C := D)).op ⋙ RX) :=
+    { functor := pushforward₀ (AsSmall.down.{w, w + 1, 0} (C := D)) RX
+      inverse := pushforward₀ (AsSmall.up.{w, w + 1, 0} (C := D)) _
+      unitIso := Iso.refl _
+      counitIso := Iso.refl _ }
+  let eY : PresheafOfModules.{w + 1} RY ≌
+      PresheafOfModules.{w + 1} ((AsSmall.down.{w, w + 1, 0} (C := C)).op ⋙ RY) :=
+    { functor := pushforward₀ (AsSmall.down.{w, w + 1, 0} (C := C)) RY
+      inverse := pushforward₀ (AsSmall.up.{w, w + 1, 0} (C := C)) _
+      unitIso := Iso.refl _
+      counitIso := Iso.refl _ }
+  let F := AsSmall.down.{w, w + 1, 0} (C := C) ⋙ G ⋙ AsSmall.up.{w, w + 1, 0} (C := D)
+  let φ : (AsSmall.down.{w, w + 1, 0} (C := C)).op ⋙ RY ⟶
+      F.op ⋙ (AsSmall.down.{w, w + 1, 0} (C := D)).op ⋙ RX :=
+    Functor.whiskerLeft (AsSmall.down.{w, w + 1, 0} (C := C)).op ψ
+  have : (pushforward.{w + 1} φ).IsRightAdjoint := inferInstance
+  have : eX.functor.IsRightAdjoint := eX.symm.toAdjunction.isRightAdjoint
+  have : eY.inverse.IsRightAdjoint := eY.toAdjunction.isRightAdjoint
+  exact inferInstanceAs (eX.functor ⋙ pushforward φ ⋙ eY.inverse).IsRightAdjoint
+
+end AsSmall
 
 end PresheafOfModules

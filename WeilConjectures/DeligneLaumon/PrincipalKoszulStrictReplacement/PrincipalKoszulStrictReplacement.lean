@@ -334,12 +334,14 @@ def targetTower (P : CochainComplex (Modules l E W) ℤ) :
   Functor.ofOpSequence (residueStep l E W) ⋙
     CochainComplex.singleFunctor (Modules l E W) 0 ⋙ tensorWith l E W P
 
-/-- Strict augmentation compatibility with adjacent quotient maps. -/
-theorem augmentation_compatible (P : CochainComplex (Modules l E W) ℤ) (n : ℕ) :
-    (sourceTower l E W P).map (homOfLE n.le_succ).op ≫
-        (tensorWith l E W P).map (augmentation l E W n) =
-      (tensorWith l E W P).map (augmentation l E W (n + 1)) ≫
-        (targetTower l E W P).map (homOfLE n.le_succ).op := by
+/-- The chain map `(ϖ, id)` from `[𝒪_{E,W} --ϖⁿ⁺²--> 𝒪_{E,W}]` to `[𝒪_{E,W} --ϖⁿ⁺¹--> 𝒪_{E,W}]`
+commutes with the augmentations and the reduction map `(𝒪_E / ϖⁿ⁺²)_W ⟶ (𝒪_E / ϖⁿ⁺¹)_W`. -/
+theorem principalKoszulTransition_comp_augmentation (n : ℕ) :
+    (principalKoszulTransition (completedIntegralCommRingSheafUnrestricted l E W)
+        (uniformizer l E W) n : koszul l E W (n + 1) ⟶ koszul l E W n) ≫
+        augmentation l E W n =
+      augmentation l E W (n + 1) ≫
+        (CochainComplex.singleFunctor (Modules l E W) 0).map (residueStep l E W n) := by
   have hp : projection l E W (n + 1) ≫ residueStep l E W n = projection l E W n := by
     apply (residue l E W n).unitHomEquiv.injective
     rw [SheafOfModules.unitHomEquiv_comp_apply]
@@ -355,15 +357,6 @@ theorem augmentation_compatible (P : CochainComplex (Modules l E W) ℤ) (n : �
       quotientComparison l E W (n + 1) ≫ residueStep l E W n := by
     apply (cancel_epi (cokernel.π (multiplication l E W (n + 1)))).1
     simpa only [quotientComparison, cokernel.π_desc_assoc, cokernel.π_desc] using hp.symm
-  simp only [sourceTower, targetTower, Functor.comp_map, principalKoszulTower,
-    Functor.ofOpSequence_map_homOfLE_succ]
-  rw [← Functor.map_comp, ← Functor.map_comp]
-  apply congrArg (tensorWith l E W P).map
-  change
-      (principalKoszulTransition (completedIntegralCommRingSheafUnrestricted l E W)
-        (uniformizer l E W) n) ≫ augmentation l E W n =
-      augmentation l E W (n + 1) ≫
-        (CochainComplex.singleFunctor _ 0).map (residueStep l E W n)
   unfold augmentation
   rw [← Category.assoc, principalAugmentation_naturality]
   simp only [Category.assoc]
@@ -373,6 +366,17 @@ theorem augmentation_compatible (P : CochainComplex (Modules l E W) ℤ) (n : �
       (CochainComplex.singleFunctor (Modules l E W) 0).map _ = _
   rw [← Functor.map_comp, ← Functor.map_comp]
   exact congrArg (CochainComplex.singleFunctor (Modules l E W) 0).map hq
+
+/-- Strict augmentation compatibility with adjacent quotient maps. -/
+theorem augmentation_compatible (P : CochainComplex (Modules l E W) ℤ) (n : ℕ) :
+    (sourceTower l E W P).map (homOfLE n.le_succ).op ≫
+        (tensorWith l E W P).map (augmentation l E W n) =
+      (tensorWith l E W P).map (augmentation l E W (n + 1)) ≫
+        (targetTower l E W P).map (homOfLE n.le_succ).op := by
+  simp only [sourceTower, targetTower, Functor.comp_map, principalKoszulTower,
+    Functor.ofOpSequence_map_homOfLE_succ]
+  rw [← Functor.map_comp, ← Functor.map_comp]
+  exact congrArg (tensorWith l E W P).map (principalKoszulTransition_comp_augmentation l E W n)
 
 /-- The required strict tower morphism, with components id_P tensor epsilon_n. -/
 def comparison (P : CochainComplex (Modules l E W) ℤ) :
@@ -579,7 +583,9 @@ private theorem principalAugmentationQuasiIso
     inferInstanceAs (PreservesFiniteColimits (HomologicalComplex.single _ (.up ℤ) 0))
   exact CochainComplex.mappingCone.quasiIso_descShortComplex (hS.map_of_exact F)
 
-private lemma augmentation_quasiIso (n : ℕ) : QuasiIso (augmentation l E W n) := by
+/-- The augmentation `[𝒪_{E,W} --ϖⁿ⁺¹--> 𝒪_{E,W}] ⟶ (𝒪_E / ϖⁿ⁺¹)_W[0]` is a quasi-isomorphism. -/
+instance quasiIso_augmentation (n : ℕ) : QuasiIso (augmentation l E W n) := by
+  -- multiplication by `ϖⁿ⁺¹` is injective with cokernel `(𝒪_E / ϖⁿ⁺¹)_W`
   obtain ⟨hs, hq⟩ := completed_exact l E W n
   have := hs.mono_f
   have := principalAugmentationQuasiIso.{t, u}
