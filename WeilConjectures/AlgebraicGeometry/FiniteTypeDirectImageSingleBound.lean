@@ -99,7 +99,7 @@ private theorem torsion_single_bound
   let eS := ES.functor.mapDerivedCategory.mapIso
       (((comparisonUpperStar A X.left).mapDerivedCategorySingleFunctor 0).app L) ≪≫
     (ES.functor.mapDerivedCategorySingleFunctor 0).app _ ≪≫
-    (DerivedCategory.singleFunctor _ 0).mapIso eF
+    (DerivedCategory.singleFunctor.{u + 1} _ 0).mapIso eF
   let e := ET.functor.mapDerivedCategory.mapIso
       (asIso (unboundedDirectImageComparisonMap (ULift.{u + 1} T) f.left K)) ≪≫
     d.app ((comparisonUpperStar A X.left).mapDerivedCategory.obj K) ≪≫

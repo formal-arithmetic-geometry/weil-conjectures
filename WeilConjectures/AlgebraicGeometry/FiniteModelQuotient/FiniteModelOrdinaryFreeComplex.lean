@@ -233,6 +233,13 @@ private lemma model_additive (T : Scheme.{u}) :
   dsimp only [FiniteConstantModel.modelFunctor]
   infer_instance
 
+public instance (priority := 2000) ordinary_encoding_preservesZeroMorphisms
+    (T : Scheme.{u}) (n : ℕ) (e : Encoding l E n T) :
+    let := (Padic.coefficientExtensionAbsoluteValue l E).toNormedField
+    (e.ordinary.trans e.fixed).functor.PreservesZeroMorphisms := by
+  let := (Padic.coefficientExtensionAbsoluteValue l E).toNormedField
+  exact Functor.preservesZeroMorphisms_of_preserves_terminal_object
+
 /-- Ordinary quotient extension retains the matrix in normalized fixed coordinates. -/
 theorem ordinary_free_complex (T : Scheme.{u}) (n : ℕ) (e : Encoding l E n T)
     (a b : ℕ) (v : Matrix (Fin b) (Fin a) (A l E)) :

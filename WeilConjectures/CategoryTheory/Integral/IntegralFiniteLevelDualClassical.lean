@@ -119,6 +119,8 @@ private theorem finite_dualizable_tensor_classical
   let dF : C.mapDerivedCategory.obj P ≅
       e.fixedDerived.functor.obj ((DerivedCategory.singleFunctor _ 0).obj F) :=
     (C.mapDerivedCategorySingleFunctor 0).app F' ≪≫
+      eqToIso (show (C ⋙ DerivedCategory.singleFunctor _ 0).obj F' =
+        (DerivedCategory.singleFunctor _ 0).obj (C.obj F') by rfl) ≪≫
       (DerivedCategory.singleFunctor _ 0).mapIso eF ≪≫
       ((G.mapDerivedCategorySingleFunctor 0).app F).symm
   let d : C.mapDerivedCategory.obj (J ⊗ P) ≅
@@ -178,6 +180,8 @@ private theorem integral_quotient_tensor_classical
       R.mapDerivedCategory.obj
         (Q.obj D ⊗ (DerivedCategory.singleFunctor _ 0).obj B) :=
     tensorIso (Iso.refl _) ((R.mapDerivedCategorySingleFunctor 0).app B ≪≫
+      eqToIso (show (R ⋙ DerivedCategory.singleFunctor _ 0).obj B =
+        (DerivedCategory.singleFunctor _ 0).obj (R.obj B) by rfl) ≪≫
       (DerivedCategory.singleFunctor _ 0).mapIso eF).symm ≪≫
       asIso (adj.leftProjectionMorphism D ((DerivedCategory.singleFunctor _ 0).obj B))
   let : Finite (Padic.coefficientExtensionRing l E (n + 1)) :=

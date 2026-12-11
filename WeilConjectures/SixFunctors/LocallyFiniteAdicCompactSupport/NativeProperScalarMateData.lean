@@ -123,16 +123,16 @@ attribute [local instance] nativeScalarIntegralExact
 def nativeScalarIntegralDerived (T : Scheme.{u}) (l : ℕ) [Fact l.Prime]
     (E : PadicAlgCl.FiniteIntermediateField l) :
     DerivedCategory (Mod (Sheaf (ProEt.topology T) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj l E.1) T)) ⥤
+      (condensedRingObj (Profinite.padicIntegersRingObj l E.val) T)) ⥤
     DerivedCategory (Mod (Sheaf (ProEt.topology T) Ab.{u + 1})
-      (condensedRingObj (Profinite.continuousMapRingObj E.1) T)) :=
+      (condensedRingObj (Profinite.continuousMapRingObj E.val) T)) :=
   (Mod.extendScalars (padicIntegersToPadicSubfield T l E)).leftDerivedFunctor
 
 /-- The published derived finite-field-to-closure scalar functor, named once. -/
 def nativeScalarClosureDerived (T : Scheme.{u}) (l : ℕ) [Fact l.Prime]
     (E : PadicAlgCl.FiniteIntermediateField l) :
     DerivedCategory (Mod (Sheaf (ProEt.topology T) Ab.{u + 1})
-      (condensedRingObj (Profinite.continuousMapRingObj E.1) T)) ⥤
+      (condensedRingObj (Profinite.continuousMapRingObj E.val) T)) ⥤
     DerivedCategory (Mod (Sheaf (ProEt.topology T) Ab.{u + 1})
       (condensedRingObj (Profinite.padicAlgClRingObj l) T)) :=
   (Mod.extendScalars (coefficientMap
@@ -143,11 +143,11 @@ Both factors are constructed for arbitrary morphisms and unbounded complexes. -/
 def nativeScalarCondensedComposite (l : ℕ) [Fact l.Prime]
     (E : PadicAlgCl.FiniteIntermediateField l) {U V : Scheme.{u}} (g : U ⟶ V)
     (C : DerivedCategory (Mod (Sheaf (ProEt.topology U) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj l E.1) U))) :
+      (condensedRingObj (Profinite.padicIntegersRingObj l E.val) U))) :
     (nativeScalarClosureDerived V l E).obj
         ((nativeScalarIntegralDerived V l E).obj
           ((CondensedRing.moduleObjectDerivedPushforward
-            (Profinite.padicIntegersRingObj l E.1) g).obj C)) ⟶
+            (Profinite.padicIntegersRingObj l E.val) g).obj C)) ⟶
       (CondensedRing.moduleObjectDerivedPushforward
         (Profinite.padicAlgClRingObj l) g).obj
           ((nativeScalarClosureDerived U l E).obj

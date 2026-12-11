@@ -1025,7 +1025,7 @@ end SquareCoherence
 /-- The base twist R_Y(1)[2], its recorded integral line placed in degree zero. -/
 @[irreducible]
 def traceTate (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ)
-    (Z : Scheme.{u}) : TraceD (Profinite.padicIntegersRingObj ℓ E.1) Z :=
+    (Z : Scheme.{u}) : TraceD (Profinite.padicIntegersRingObj ℓ E.val) Z :=
   ((DerivedCategory.singleFunctor _ 0).obj (spIntegralTwist Z ℓ E)) ⟦(2 : ℤ)⟧
 
 section ConcreteTrace

@@ -87,7 +87,7 @@ theorem spIntegralRationalRootBasis
       (spSignedTwist X _ (spIntegralTwist X ℓ E) 0).over W) ∧
     Nonempty ((spSignedTwist X _ (spRationalTwist X ℓ E) 1).over W ≅
       (spSignedTwist X _ (spRationalTwist X ℓ E) 0).over W) := by
-  let R := condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.1) X
+  let R := condensedRingObj.{u} (Profinite.padicIntegersRingObj.{u} ℓ E.val) X
   let S : Sheaf (Scheme.ProEt.topology X) RingCat.{u + 1} :=
     (sheafCompose (Scheme.ProEt.topology X)
       (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).obj
