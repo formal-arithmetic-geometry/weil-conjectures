@@ -93,8 +93,9 @@ theorem isIso_biproductDesc_boundedConstructibleExtendRestrictScalarsSubfield_un
       (Mod.derivedExtendMapDerivedCategoryAdjunction (padicSubfieldRingObjMap X ℓ h)).unit.app
           K.obj ≫
         (Mod.comap (padicSubfieldRingObjMap X ℓ h)).mapDerivedCategory.map
-          (b i • 𝟙 ((Mod.extendScalars (padicSubfieldRingObjMap X ℓ h)).leftDerivedFunctor.obj
-            K.obj)))) :
+          (SMul.smul (b i) (𝟙 ((Mod.extendScalars (padicSubfieldRingObjMap X ℓ
+              h)).leftDerivedFunctor.obj
+            K.obj))))) :
     IsIso (biproduct.desc fun i : Fin d ↦
       (boundedConstructibleExtendRestrictScalarsSubfieldAdjunction X ℓ h).unit.app K ≫
         (boundedConstructibleRestrictScalarsSubfield X ℓ h).map
