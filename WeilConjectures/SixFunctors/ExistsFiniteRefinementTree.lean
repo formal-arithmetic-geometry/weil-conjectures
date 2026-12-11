@@ -34,6 +34,54 @@ factorization invariants.
 universe u
 open CategoryTheory CategoryTheory.Limits Topology
 namespace AlgebraicGeometry.Scheme
+
+/-- If `q ≫ o` covers the complement of `c ≫ o` in the image of the open immersion `o`, then
+`q` covers the complement of `c`. -/
+private lemma range_eq_compl_range_of_range_comp {S O Q W : Scheme.{u}} (o : O ⟶ W)
+    [IsOpenImmersion o] (c : S ⟶ O) (q : Q ⟶ O) (s : S ⟶ W) (hco : c ≫ o = s)
+    (hqr : Set.range (q ≫ o).base = Set.range o.base \ Set.range s.base) :
+    Set.range q.base = (Set.range c.base)ᶜ := by
+  ext x
+  constructor
+  · rintro ⟨y, rfl⟩ ⟨v, hv⟩
+    have hy : o (q y) ∈ Set.range (q ≫ o).base := ⟨y, rfl⟩
+    rw [hqr] at hy
+    apply hy.2
+    refine ⟨v, ?_⟩
+    rw [← hco]
+    exact congrArg o hv
+  · intro hx
+    have hxW : o x ∈ Set.range (q ≫ o).base := by
+      rw [hqr]
+      refine ⟨⟨x, rfl⟩, ?_⟩
+      rintro ⟨v, hv⟩
+      apply hx
+      refine ⟨v, o.isEmbedding.injective ?_⟩
+      simpa only [← hco, Scheme.Hom.comp_apply] using hv
+    obtain ⟨y, hy⟩ := hxW
+    exact ⟨y, o.isEmbedding.injective hy⟩
+
+/-- The pullbacks of two morphisms with complementary images have complementary images. -/
+private lemma range_pullback_fst_union_and_disjoint {T X Y Z : Scheme.{u}} (t : T ⟶ Z)
+    (f : X ⟶ Z) (g : Y ⟶ Z) (h : Set.range g.base = (Set.range f.base)ᶜ) :
+    Set.range (pullback.fst t f).base ∪ Set.range (pullback.fst t g).base = Set.univ ∧
+      Disjoint (Set.range (pullback.fst t f).base) (Set.range (pullback.fst t g).base) := by
+  simp only [Scheme.Pullback.range_fst, h, Set.preimage_compl]
+  exact ⟨Set.union_compl_self _, disjoint_compl_right⟩
+
+/-- The pullback along `t` of a morphism `z` whose image is the complement of that of `o` misses
+everything that factors through `o`. -/
+private lemma disjoint_range_pullback_fst_comp {T S O Z W : Scheme.{u}} (t : T ⟶ W)
+    (o : O ⟶ W) (z : Z ⟶ W) (s : S ⟶ W) (c : S ⟶ O) (hco : c ≫ o = s)
+    (hzr : Set.range z.base = (Set.range o.base)ᶜ) :
+    Disjoint (Set.range (pullback.fst t z ≫ t).base) (Set.range s.base) := by
+  have hd : Set.range (pullback.fst t z ≫ t).base = Set.range t.base ∩ (Set.range o.base)ᶜ := by
+    rw [Scheme.Pullback.range_fst_comp, hzr]
+  apply Set.disjoint_left.mpr
+  intro x hx hxS
+  have hxO := (hd ▸ hx).2
+  obtain ⟨v, rfl⟩ := hxS
+  exact hxO ⟨c v, congrArg (fun g : S ⟶ W ↦ g v) hco⟩
 /-- Finite binary pullback tree construction from already chosen open/closed refinements:
 there is a finite tree of complementary open/closed pullbacks of `W` whose leaves are disjoint
 and cover `W`, and every nonempty leaf factors through one stratum of every partition. -/
@@ -158,42 +206,15 @@ theorem exists_finite_refinement_tree
     have : QuasiSeparatedSpace B := quasiSeparatedSpace_of_quasiSeparated b
     have : QuasiSeparatedSpace C := quasiSeparatedSpace_of_quasiSeparated c'
     have hfc : f ≫ o a j = p ≫ t := (pullback.condition (f := t) (g := o a j)).symm
-    have hqr' : Set.range (q a j).base = (Set.range (c a j).base)ᶜ := by
-      ext x
-      constructor
-      · rintro ⟨y, rfl⟩ ⟨v, hv⟩
-        have hy : o a j (q a j y) ∈ Set.range (q a j ≫ o a j).base := ⟨y, rfl⟩
-        rw [hqr a j] at hy
-        apply hy.2
-        refine ⟨v, ?_⟩
-        rw [← hco a j]
-        exact congrArg (o a j) hv
-      · intro hx
-        have hxW : o a j x ∈ Set.range (q a j ≫ o a j).base := by
-          rw [hqr a j]
-          refine ⟨⟨x, rfl⟩, ?_⟩
-          rintro ⟨v, hv⟩
-          apply hx
-          refine ⟨v, (o a j).isEmbedding.injective ?_⟩
-          simpa only [← hco a j, Scheme.Hom.comp_apply] using hv
-        obtain ⟨y, hy⟩ := hxW
-        exact ⟨y, (o a j).isEmbedding.injective hy⟩
+    have hqr' : Set.range (q a j).base = (Set.range (c a j).base)ᶜ :=
+      range_eq_compl_range_of_range_comp (o a j) (c a j) (q a j) (s a j) (hco a j) (hqr a j)
     have houter : Set.range p.base ∪ Set.range d.base = Set.univ ∧
         Disjoint (Set.range p.base) (Set.range d.base) := by
-      change Set.range (pullback.fst t (o a j)).base ∪
-          Set.range (pullback.fst t (z a j)).base = Set.univ ∧
-        Disjoint (Set.range (pullback.fst t (o a j)).base)
-          (Set.range (pullback.fst t (z a j)).base)
-      simp only [Scheme.Pullback.range_fst, hzr, Set.preimage_compl]
-      exact ⟨Set.union_compl_self _, disjoint_compl_right⟩
+      exact range_pullback_fst_union_and_disjoint t (o a j) (z a j) (hzr a j)
     have hinner : Set.range b.base ∪ Set.range c'.base = Set.univ ∧
         Disjoint (Set.range b.base) (Set.range c'.base) := by
-      change Set.range (pullback.fst f (q a j)).base ∪
-          Set.range (pullback.fst f (c a j)).base = Set.univ ∧
-        Disjoint (Set.range (pullback.fst f (q a j)).base)
-          (Set.range (pullback.fst f (c a j)).base)
-      simp only [Scheme.Pullback.range_fst, hqr', Set.preimage_compl]
-      exact ⟨Set.compl_union_self _, disjoint_compl_left⟩
+      have h := range_pullback_fst_union_and_disjoint f (c a j) (q a j) hqr'
+      exact ⟨(Set.union_comm _ _).trans h.1, h.2.symm⟩
     refine ⟨.node t p d inferInstance inferInstance inferInstance
       inferInstance inferInstance inferInstance inferInstance houter.1 houter.2
       ⟨a, j, Or.inl ⟨rfl, rfl, by simp [p], by simp [d]⟩⟩
@@ -222,18 +243,8 @@ theorem exists_finite_refinement_tree
       refine ⟨pullback.snd f (c a j), ?_⟩
       change pullback.snd f (c a j) ≫ s a j = c' ≫ p ≫ t
       rw [← hco a j, ← Category.assoc, ← pullback.condition, Category.assoc, hfc]
-    · left
-      have hd : Set.range (d ≫ t).base =
-          Set.range t.base ∩ (Set.range (o a j).base)ᶜ := by
-        change Set.range (pullback.fst t (z a j) ≫ t).base = _
-        rw [Scheme.Pullback.range_fst_comp, hzr a j]
-      apply Set.disjoint_left.mpr
-      intro x hx hxS
-      have hxO := (hd ▸ hx).2
-      obtain ⟨v, rfl⟩ := hxS
-      apply hxO
-      refine ⟨c a j v, ?_⟩
-      exact congrArg (fun g : S a j ⟶ W ↦ g v) (hco a j)
+    · exact Or.inl (disjoint_range_pullback_fst_comp t (o a j) (z a j) (s a j) (c a j) (hco a j)
+        (hzr a j))
   have build (K : Finset ((a : Fin m) × Fin (n a))) :
       ∃ tree : SchemeRefinementTree W allowed W (𝟙 W),
         tree.AllLeaves (fun T t ↦ ∀ k ∈ K, resolved k T t) := by
