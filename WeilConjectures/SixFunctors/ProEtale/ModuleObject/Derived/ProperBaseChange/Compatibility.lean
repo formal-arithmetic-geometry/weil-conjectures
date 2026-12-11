@@ -156,9 +156,11 @@ theorem isIso_derivedPushHom_padicSubfieldRingObjToPadicAlgCl_app_of_isGE [IsPro
   have hcomm (Z : Scheme.{u}) : IsCommMonObj (padicSubfieldRingObj Z ℓ E) :=
     isCommMonObj_condensedRingObj (Profinite.continuousMapRingObj E) Z
   have : HasCoproduct (fun _ : I ↦ M) :=
-    (coefficientDerivedCoproducts (Profinite.continuousMapRingObj E) X I).has_colimit _
+    ((coefficientDerivedCoproducts (Profinite.continuousMapRingObj E) X).hasColimitsOfShape_discrete
+      I).has_colimit _
   have : HasCoproduct (fun _ : I ↦ R((f)_*⟦Profinite.continuousMapRingObj E⟧).obj M) :=
-    (coefficientDerivedCoproducts (Profinite.continuousMapRingObj E) Y I).has_colimit _
+    ((coefficientDerivedCoproducts (Profinite.continuousMapRingObj E) Y).hasColimitsOfShape_discrete
+      I).has_colimit _
   have : (Mod.comap (D := Sheaf (ProEt.topology Y) Ab.{u + 1})
       (coefficientMap (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E) Y)).ReflectsIsomorphisms :=
     Mod.restrictionReflectsIsomorphisms (coefficientMap

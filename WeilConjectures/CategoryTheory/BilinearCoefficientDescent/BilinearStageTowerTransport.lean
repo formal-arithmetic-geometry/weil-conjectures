@@ -45,6 +45,6 @@ theorem familyTower_of_transport
   intro i j k h hjk X Y
   have ht := tower h hjk
   unfold TensorTowerDatum.Coherent at ht
-  simpa [NatIso.prod, NatTrans.prod] using ht X Y
+  simpa [NatIso.prod, NatTrans.prod, ← prod_id] using ht X Y
 
 end CategoryTheory.BilinearCoefficientDescent

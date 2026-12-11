@@ -128,6 +128,15 @@ Changed API
   + `Functor.additive_of_preserves_binary_products _`.
 - `omit [X] in` fails with "cannot omit referenced section variable" when X is now used: drop it.
 
+- A default-argument proof (e.g. `hom 1` with `(h : r₀ ≤ r := by lia)`) becomes a private helper
+  `_private.M.0._proof_N`; a public statement reusing it gives "(kernel) unknown constant" or
+  "`generalize` failed" downstream. Pass the proof explicitly (`hom 1 le_rfl`).
+- `F.Additive` for an equivalence `let`-bound in a statement is not found: generic local instance
+  `CategoryTheory.Equivalence.functor_additive_of_hasBinaryProducts` (PerfectOverlapSiteCancellation).
+- `DerivedCategory.Q.mapIso` with an unresolved HasDerivedCategory: `DerivedCategory.Q (C := …)`.
+- `X.as.obj` on `W.Localization` -> `(Localization.Construction.objEquiv _).symm X`.
+- `ContinuousMap.coeFnAddMonoidHom` -> `FunLike.coeAddMonoidHom F α β`.
+
 Lost transitive imports (add them; the error usually names the module:
 "... is imported privately; consider adding `public import M`")
 - Mathlib.Algebra.Category.Grp.AB (Ext/HasSmallLocalizedHom on sheaves of abelian groups),
@@ -141,6 +150,7 @@ Lost transitive imports (add them; the error usually names the module:
   Topology.Algebra.Module.FiniteDimension (LinearMap.toContinuousLinearMap).
   Algebra.FiveLemma, CategoryTheory.Functor.KanExtension.Preserves (lanCompIsoOfPreserves).
   RingTheory.Localization.Away.Lemmas (IsLocalization.Away.quotient_of_isIdempotentElem).
+  Algebra.Category.ModuleCat.Products (ModuleCat.productConeIsLimit).
 
 Earlier mistakes on this branch to watch for
 - The first rounds' line wrapper split `{a\n b}` set literals and `rw [...] at\n h`; both are

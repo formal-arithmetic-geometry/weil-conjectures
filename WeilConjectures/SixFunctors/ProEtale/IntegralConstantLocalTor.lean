@@ -274,7 +274,9 @@ theorem integral_constant_local_tor
   have : IsPrincipalIdealRing (ULift.{u + 1} A) :=
     IsPrincipalIdealRing.of_surjective (ULift.ringEquiv (R := A)).symm.toRingHom
       (ULift.ringEquiv (R := A)).symm.surjective
-  let d := ((CondensedRing.upperStar Λ (U.f i)).mapDerivedCategorySingleFunctor 0).app M
+  let d : _ ≅
+      (DerivedCategory.singleFunctor _ 0).obj ((CondensedRing.upperStar Λ (U.f i)).obj M) :=
+    ((CondensedRing.upperStar Λ (U.f i)).mapDerivedCategorySingleFunctor 0).app M
   exact (DerivedCategory.torAmplitudeIn _ (-1) 0).prop_of_iso
     (d ≪≫ (DerivedCategory.singleFunctor _ 0).mapIso eP).symm
     (scalar_pid_model_tor Λ (ULift.{u + 1} A)

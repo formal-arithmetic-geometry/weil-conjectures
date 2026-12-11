@@ -304,7 +304,6 @@ private theorem scalarPresentation_exists (A : Type u) [CommRing A]
   obtain ⟨m, g, hg⟩ := K.fg_iff_exists_fin_linearMap.mp hK
   let q := LinearMap.toMatrix' g
   have hq : LinearMap.range q.mulVecLin = K := by
-    change LinearMap.range (Matrix.toLin' q) = K
     simpa only [q, LinearMap.mulVecLin_toMatrix'] using hg
   refine ⟨m, n, q, ⟨?_⟩⟩
   exact (e.trans ((Submodule.quotEquivOfEq _ _ hq).symm.trans

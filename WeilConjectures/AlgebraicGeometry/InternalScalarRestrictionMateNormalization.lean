@@ -276,7 +276,7 @@ private theorem normalized_inverse (a : Λ ⟶ Λ') [IsMonHom a]
       convert h using 1 <;> first | rfl | exact Category.assoc _ _ _) hs
   simp only [Category.assoc] at hi
   convert hi using 1
-  rfl
+  all_goals rfl
 
 /-- Normalized geometric restriction mate agrees with the composite right-adjoint comparison
 (Stacks, Tags 07A4, 0D6D, 0D6E, 07A6, 06YY and 06YP). -/

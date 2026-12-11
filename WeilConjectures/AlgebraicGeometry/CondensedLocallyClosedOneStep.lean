@@ -84,7 +84,7 @@ theorem condensed_locallyClosed_one_step
       U.ι.isOpenEmbedding.isEmbedding.isInducing.noetherianSpace
     have : QuasiCompact U.ι := by
       exact ⟨fun V _ _ ↦ TopologicalSpace.NoetherianSpace.isCompact _⟩
-    let C : TopologicalSpace.Closeds T := ⟨(U : Set T)ᶜ, U.2.isClosed_compl⟩
+    let C : TopologicalSpace.Closeds T := ⟨(U : Set T)ᶜ, U.is_open'.isClosed_compl⟩
     let I := Scheme.IdealSheafData.vanishingIdeal C
     let Z := I.subscheme
     let i : Z ⟶ T := I.subschemeι
@@ -122,13 +122,15 @@ theorem condensed_locallyClosed_one_step
       DerivedCategory.Plus.ι.mapIso
         (F.mapDerivedCategoryPlus.mapIso ((G.mapDerivedCategoryPlusSingleFunctor 0).app M)
           ≪≫ (F.mapDerivedCategoryPlusSingleFunctor 0).app (G.obj M)) ≪≫
-        (DerivedCategory.Plus.singleFunctorιIso _ 0).app (F.obj (G.obj M))
-    let e₂ : T'.obj₂ ≅ S.obj M := (DerivedCategory.Plus.singleFunctorιIso _ 0).app M
+        (DerivedCategory.Plus.singleFunctorιIso.{u + 1, u + 2, u + 1} _ 0).app (F.obj (G.obj M))
+    let e₂ : T'.obj₂ ≅ S.obj M :=
+      (DerivedCategory.Plus.singleFunctorιIso.{u + 1, u + 2, u + 1} _ 0).app M
     let e₃ : T'.obj₃ ≅ B :=
       DerivedCategory.Plus.ι.mapIso
         (J.mapDerivedCategoryPlus.mapIso ((H.mapDerivedCategoryPlusSingleFunctor 0).app M)) ≪≫
         (J.mapDerivedCategoryPlusCompatibility.app _ ) ≪≫
-        J.mapDerivedCategory.mapIso ((DerivedCategory.Plus.singleFunctorιIso _ 0).app MZ)
+        J.mapDerivedCategory.mapIso
+          ((DerivedCategory.Plus.singleFunctorιIso.{u + 1, u + 2, u + 1} _ 0).app MZ)
     let f := e₁.inv ≫ T'.mor₁ ≫ e₂.hom
     let g := e₂.inv ≫ T'.mor₂ ≫ e₃.hom
     let k := e₃.inv ≫ T'.mor₃ ≫ (shiftFunctor _ (1 : ℤ)).map e₁.hom

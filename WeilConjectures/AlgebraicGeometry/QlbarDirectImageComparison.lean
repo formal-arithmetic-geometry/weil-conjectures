@@ -157,9 +157,11 @@ theorem isIso_derivedPushHom_padicAlgCl_of_boundedBelow
   unfold CondensedQbarDerivedScalarBasis at hb
   rcases hb with ⟨I, τ, hunit, hscalar⟩
   have : HasCoproduct (fun _ : I ↦ C.obj) :=
-    (coefficientDerivedCoproducts (Profinite.continuousMapRingObj E) X I).has_colimit _
+    ((coefficientDerivedCoproducts (Profinite.continuousMapRingObj E) X).hasColimitsOfShape_discrete
+      I).has_colimit _
   have : HasCoproduct (fun _ : I ↦ R((f)_*⟦Profinite.continuousMapRingObj E⟧).obj C.obj) :=
-    (coefficientDerivedCoproducts (Profinite.continuousMapRingObj E) Y I).has_colimit _
+    ((coefficientDerivedCoproducts (Profinite.continuousMapRingObj E) Y).hasColimitsOfShape_discrete
+      I).has_colimit _
   have : (Mod.comap (D := Sheaf (ProEt.topology Y) Ab.{u + 1})
       (coefficientMap (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E) Y)).ReflectsIsomorphisms :=
     Mod.restrictionReflectsIsomorphisms (coefficientMap
