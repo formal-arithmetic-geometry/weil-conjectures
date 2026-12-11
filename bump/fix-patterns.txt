@@ -198,3 +198,15 @@ Earlier mistakes on this branch to watch for
   can make the kernel unfold `eqToHom` under `NatTrans.app`/`Iso.hom`/`≫`. Fix: private lemma taking
   two copies of each proof, identify them with `obtain rfl : p₁ = p₂ := rfl`, close with `rfl`
   (see `presentationIdentityMap_congr` in AlgebraicGeometry/DerivedEtaleCohomologyLimit.lean).
+- Hand-written `@AlgEquiv R A B …` terms break (new Add/Mul/SMul instance arguments): write
+  `letI := inst; A ≃ₐ[R] B`.
+- `(e : ContinuousAddMonoidHom A B)` no longer coerces a `≃ₜ+`: `e.toContinuousAddMonoidHom`.
+- `Unknown constant CategoryTheory.hint✝`: an instance search failed and fell through to a
+  `unif_hint` of a privately imported module; find the real missing instance (e.g. a local
+  `Additive` instance for `SheafOfModules.evaluation … U` via `inferInstanceAs (SheafOfModules.forget _
+  ⋙ PresheafOfModules.evaluation _ U).Additive`).
+- Sheaf HasCoproducts timeouts inside public statements: file-level `local instance … :
+  HasCoproducts.{u + 1} (Sheaf X.smallEtaleTopology (ModuleCat Λ)) := .mk fun _ ↦ Sheaf.instHasColimitsOfShape`.
+- Left adjoint PreservesColimitsOfShape timeouts through IsLeftAdjoint:
+  `adj.leftAdjoint_preservesColimits.preservesColimitsOfShape` (+ `comp_preservesColimitsOfShape _ _`).
+- `derived_hasCoproducts … I` "Function expected": `(derived_hasCoproducts …).hasColimitsOfShape_discrete I`.

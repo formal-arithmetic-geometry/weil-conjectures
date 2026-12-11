@@ -175,7 +175,7 @@ private structure SmallAlgebraModel (ℓ : ℕ) [Fact ℓ.Prime]
   field : Field carrier
   algebra : @Algebra ℚ_[ℓ] carrier _ field.toSemiring
   finite : @FiniteDimensional ℚ_[ℓ] carrier _ field.toAddCommGroup algebra.toModule
-  equiv : @AlgEquiv ℚ_[ℓ] carrier E _ field.toSemiring _ algebra _
+  equiv : letI := field; letI := algebra; carrier ≃ₐ[ℚ_[ℓ]] E
 
 private noncomputable def smallAlgebraModel (ℓ : ℕ) [Fact ℓ.Prime]
     (E : Type u) [Field E] [Algebra ℚ_[ℓ] E] [FiniteDimensional ℚ_[ℓ] E] :
