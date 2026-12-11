@@ -210,7 +210,9 @@ private theorem transportPushSections
   cases eq_of_heq he
   exact hs
 
-private theorem pushEvaluationSections
+/-- The evaluation comparison of the ordinary direct image of a geometry is the identity on
+sections. -/
+theorem pushEvaluationSections
     {X Y : Scheme.{u}} {f : X ⟶ Y} {b : SpTowerShriek.Base l E}
     (g : SpTowerShriek.Geometry l E b f) (n : ℕ)
     (N : Systems X (Arings l E X)) (U : Y.ProEtᵒᵖ)
@@ -223,17 +225,21 @@ private theorem pushEvaluationSections
     (g.levelAdjunction_eq n) (g.generic.ordinaryPushEvaluation n)
     (g.ordinaryPushEvaluation_eq n) (g.generic.ordinaryPushEvaluation_sections n) N U x
 
-private abbrev integralEvaluation (T : Scheme.{u}) (n : ℕ) :=
+/-- Evaluation of integral coefficient systems at level `n`. -/
+abbrev integralEvaluation (T : Scheme.{u}) (n : ℕ) :=
   SemilinearSections.evaluation.{u + 1, u, u + 1} (Scheme.ProEt.topology T)
     (fun n ↦ (Rrings l T).obj (op n))
     (fun n ↦ (Rrings l T).map (homOfLE (Nat.le_succ n)).op) n
 
-private abbrev levelAb (T : Scheme.{u}) (n : ℕ) :=
+/-- The underlying abelian sheaf of a level `n` coefficient module sheaf. -/
+abbrev levelAb (T : Scheme.{u}) (n : ℕ) :=
   SheafOfModules.toSheaf.{u + 1}
     (SemilinearSections.ring.{u + 1, u, u + 1}
       (Scheme.ProEt.topology T) (SpTowerShriek.B l E T n))
 
-private def restrictionEvaluationAb (T : Scheme.{u})
+/-- The level `n` evaluation of the integral restriction of a coefficient system has the same
+underlying abelian sheaf as its level `n` evaluation. -/
+def restrictionEvaluationAb (T : Scheme.{u})
     (M : Systems T (Arings l E T)) (n : ℕ) :
     (SheafOfModules.toSheaf _).obj
       ((integralEvaluation l T n).obj
