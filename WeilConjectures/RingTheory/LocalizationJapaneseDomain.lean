@@ -100,7 +100,7 @@ theorem localization_isN1_isN2 (R : Type u) (K : Type v)
   · intro hN1
     have : Module.Finite R (integralClosure R K) := hN1
     exact finite_integralClosure_localization R (Localization S) K S fun s =>
-      IsLocalization.map_units K (⟨s.1, hS' s.property⟩ : nonZeroDivisors R)
+      IsLocalization.map_units K (⟨s.val, hS' s.property⟩ : nonZeroDivisors R)
   · intro hN2 L _ _ _ _ _
     let : Algebra R L := ((algebraMap K L).comp (algebraMap R K)).toAlgebra
     have : IsScalarTower R K L := IsScalarTower.of_algebraMap_eq' rfl
@@ -112,4 +112,4 @@ theorem localization_isN1_isN2 (R : Type u) (K : Type v)
         rw [IsScalarTower.algebraMap_apply (Localization S) K L]
     have : Module.Finite R (integralClosure R L) := hN2 L
     exact finite_integralClosure_localization R (Localization S) L S fun s =>
-      (IsLocalization.map_units K (⟨s.1, hS' s.property⟩ : nonZeroDivisors R)).map (algebraMap K L)
+      (IsLocalization.map_units K (⟨s.val, hS' s.property⟩ : nonZeroDivisors R)).map (algebraMap K L)

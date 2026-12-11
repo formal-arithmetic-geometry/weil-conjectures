@@ -147,7 +147,7 @@ noncomputable def integralLatticeCoefficientMap (X : Scheme.{u})
     [Algebra ℚ_[l] E] [FiniteDimensional ℚ_[l] E] :
     latticeCoefficientSheaf X (latticeCoefficientIntegers l E) ⟶
       latticeCoefficientSheaf X (WithAbs (Padic.coefficientExtensionAbsoluteValue l E)) :=
-  latticeCoefficientSheafMap X (latticeCoefficientIntegers l E).subtype continuous_subtype_val
+  latticeCoefficientSheafMap X (latticeCoefficientIntegers l E).subtype continuous_subtypeVal
 
 /-- A sheaf presentation of isomorphism classes of lattice pairs. The first two clauses
 say exactly that its sections are the quotient by intertwining integral isomorphisms.
@@ -187,7 +187,7 @@ noncomputable def matrixLatticeImage (X : Scheme.{u}) (K : Type u) [Field K]
     ∑ i : Fin n,
       (∑ j : Fin n,
         latticeConstantCoefficient X K T.unop.left (g.val i j) *
-        (latticeCoefficientSheafMap X A.subtype continuous_subtype_val).hom.app
+        (latticeCoefficientSheafMap X A.subtype continuous_subtypeVal).hom.app
           (op T.unop.left) (b j)) •
       (SheafOfModules.ιFree (R := (latticeModuleRing X K).over U)
         (ULift.up i : ULift.{u + 1} (Fin n))).val.app T
@@ -641,7 +641,7 @@ variable (X : Scheme.{u}) (K : Type u) [Field K]
   [TopologicalSpace K] [IsTopologicalRing K] (A : Subring K) (U : X.ProEt) (n : ℕ)
 
 private theorem coefficientMap_constant (T : (Over U)ᵒᵖ) (a : A) :
-    (latticeCoefficientSheafMap X A.subtype continuous_subtype_val).hom.app
+    (latticeCoefficientSheafMap X A.subtype continuous_subtypeVal).hom.app
       (op T.unop.left) (latticeConstantRingHom X A T.unop.left a) =
         latticeConstantRingHom X K T.unop.left (a : K) := rfl
 
@@ -652,7 +652,7 @@ private theorem matrixLatticeImage_integral_mul_subset
       matrixLatticeImage X K A U n g T := by
   let f := latticeConstantRingHom X K T.unop.left
   let fA := latticeConstantRingHom X A T.unop.left
-  let φ := (latticeCoefficientSheafMap X A.subtype continuous_subtype_val).hom.app
+  let φ := (latticeCoefficientSheafMap X A.subtype continuous_subtypeVal).hom.app
     (op T.unop.left)
   rintro y ⟨b, rfl⟩
   let b' : Fin n → (latticeCoefficientSheaf X A).obj.obj (op T.unop.left) :=
@@ -762,7 +762,7 @@ private theorem matrixColumnSection_mem
   intro i _
   congr 1
   change ∑ k, latticeConstantRingHom X K T.unop.left (g.val i k) *
-    ((latticeCoefficientSheafMap X A.subtype continuous_subtype_val).hom.app
+    ((latticeCoefficientSheafMap X A.subtype continuous_subtypeVal).hom.app
       (op T.unop.left)) (latticeConstantRingHom X A T.unop.left
         (if k = j then 1 else 0)) = _
   simp only [apply_ite, map_one, map_zero, mul_one, mul_zero,
@@ -775,7 +775,7 @@ private theorem matrixColumn_coordinates
     ∃ b : Fin n → (latticeCoefficientSheaf X A).obj.obj (op T.unop.left),
       ∀ i, latticeConstantCoefficient X K T.unop.left (h.val i j) =
         ∑ k, latticeConstantCoefficient X K T.unop.left (g.val i k) *
-          (latticeCoefficientSheafMap X A.subtype continuous_subtype_val).hom.app
+          (latticeCoefficientSheafMap X A.subtype continuous_subtypeVal).hom.app
             (op T.unop.left) (b k) := by
   have hmem := matrixColumnSection_mem X K A U n h T j
   rw [heq] at hmem
@@ -1217,9 +1217,9 @@ theorem exists_matrixIntegralLatticePair (X : Scheme.{u}) (K : Type u) [Field K]
     (e : L.over U ≅ latticeFreeSheaf X K U n)
     (g : Matrix.GeneralLinearGroup (Fin n) K) :
     ∃ P : IntegralLatticePair (latticeCoefficientSheafMap X A.subtype
-        continuous_subtype_val) L U,
+        continuous_subtypeVal) L U,
       ∀ T, Set.image (e.hom.val.app T) (P.image T) = matrixLatticeImage X K A U n g T := by
-  let a := latticeCoefficientSheafMap X A.subtype continuous_subtype_val
+  let a := latticeCoefficientSheafMap X A.subtype continuous_subtypeVal
   let t := freeTensorSheafIso a U (ULift.{u + 1} (Fin n))
   let P : IntegralLatticePair a L U :=
     { module := latticeFreeSheaf X A U n
@@ -1252,7 +1252,7 @@ theorem exists_matrixIntegralLatticePair (X : Scheme.{u}) (K : Type u) [Field K]
   have hj (m : (latticeFreeSheaf X A U n).val.obj T) :
       j m = ∑ i : Fin n,
         (∑ k : Fin n, latticeConstantCoefficient X K T.unop.left (g.val i k) *
-          (latticeCoefficientSheafMap X A.subtype continuous_subtype_val).hom.app
+          (latticeCoefficientSheafMap X A.subtype continuous_subtypeVal).hom.app
             (op T.unop.left) (finiteFreeCoordinates X A U n T m k)) •
         (SheafOfModules.ιFree (R := (latticeModuleRing X K).over U)
           (ULift.up i : ULift.{u + 1} (Fin n))).val.app T

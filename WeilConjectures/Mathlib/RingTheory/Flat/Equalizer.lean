@@ -70,7 +70,7 @@ theorem map_inf_of_flat (I J : Ideal R) :
   clear hu this
   induction u using TensorProduct.inductionOn with
   | tmul s k =>
-    have hk : (k : R) ∈ I ⊓ J := hker ▸ k.2
+    have hk : (k : R) ∈ I ⊓ J := hker ▸ k.property
     simp only [AlgebraTensorModule.lTensor_tmul, Submodule.coe_subtype,
       AlgebraTensorModule.rid_tmul]
     rw [Algebra.smul_def]

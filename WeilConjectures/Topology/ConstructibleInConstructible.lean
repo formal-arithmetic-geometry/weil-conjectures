@@ -32,7 +32,7 @@ private theorem compactOpenBasis_subtype {X : Type u} [TopologicalSpace X]
   refine (isTopologicalBasis_subtype hBasis (· ∈ E)).of_isOpen_of_subset
     (fun U hU ↦ hU.1) ?_
   rintro _ ⟨U, ⟨hUo, hUc⟩, rfl⟩
-  refine ⟨hUo.preimage continuous_subtype_val, ?_⟩
+  refine ⟨hUo.preimage continuous_subtypeVal, ?_⟩
   rw [IsEmbedding.subtypeVal.isCompact_iff]
   simpa [Subtype.image_preimage_coe, inter_comm] using hE hUc hUo
 
@@ -70,7 +70,7 @@ theorem isConstructible_of_isConstructible_subspace {X : Type u} [TopologicalSpa
       simp [i, range_inclusion]
     have hi : IsClosedEmbedding i :=
       ⟨IsEmbedding.inclusion sdiff_subset, hr ▸
-        (hV.1.preimage continuous_subtype_val).isClosed_compl⟩
+        (hV.1.preimage continuous_subtypeVal).isClosed_compl⟩
     have hc : IsRetrocompact (range i)ᶜ := by
       rw [hr, compl_compl]
       exact hV.2.preimage_of_isOpenEmbedding hU.1.isOpenEmbedding_subtypeVal

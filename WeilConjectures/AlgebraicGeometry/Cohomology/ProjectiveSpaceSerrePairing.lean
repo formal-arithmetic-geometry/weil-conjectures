@@ -131,7 +131,7 @@ lemma twistMonomialLinearMap_supportedEquivFinsupp {m : ℤ} {s : Set n}
     exact twistLaurentMonomial_of_mem e.2
   rw [hv] at h
   simp only [Finsupp.linearCombinationOn, LinearMap.coe_comp, Function.comp_apply,
-    LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply, Submodule.coe_subtype,
+    LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply, Submodule.coe_subtype,
     LinearMap.codRestrict_apply] at h
   refine h.trans ?_
   rw [twistLaurentLinearMap, Finsupp.linearCombination_apply, Finsupp.linearCombination_apply]

@@ -56,7 +56,7 @@ theorem spIntegersMap_existsUnique {E F : PadicAlgCl.FiniteIntermediateField ℓ
       ((continuous_induced_rng (f := algebraMap F.1 (PadicAlgCl ℓ))).mpr
         (show Continuous fun x : PadicAlgCl.integers ℓ E.1 ↦
           algebraMap E.1 (PadicAlgCl ℓ) (x : E.1) from
-          continuous_induced_dom.comp continuous_subtype_val)) _
+          continuous_induced_dom.comp continuous_subtypeVal)) _
   let b := (sheafCompose (coherentTopology Profinite.{u})
     (forget₂ RingCat.{u + 1} AddCommGrpCat.{u + 1})).map
       (Profinite.continuousMapRingSheafMap j hj)
@@ -171,7 +171,7 @@ theorem spEllMap_existsUnique {E F : PadicAlgCl.FiniteIntermediateField ℓ} (h 
       ((continuous_induced_rng (f := algebraMap F.1 (PadicAlgCl ℓ))).mpr
         (show Continuous fun x : PadicAlgCl.integers ℓ E.1 ↦
           algebraMap E.1 (PadicAlgCl ℓ) (x : E.1) from
-          continuous_induced_dom.comp continuous_subtype_val)) _
+          continuous_induced_dom.comp continuous_subtypeVal)) _
   let b := (sheafCompose (coherentTopology Profinite.{u})
     (forget₂ RingCat.{u + 1} AddCommGrpCat.{u + 1})).map
       (Profinite.continuousMapRingSheafMap j hj)

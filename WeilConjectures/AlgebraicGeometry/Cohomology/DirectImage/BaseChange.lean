@@ -171,7 +171,7 @@ theorem isLocallyConstant_hFiber_restrict (hℱ : ℱ.IsFlatOver f) (i : ℕ) :
       finsum_eq_single _ i fun q hq ↦ by simp [ht q hq], ← mul_assoc, ← mul_pow, neg_one_mul,
       neg_neg, one_pow, one_mul, Int.toNat_natCast]
   rw [h]
-  exact ((isLocallyConstant_eulerCharFiber f ℱ hℱ).comp_continuous continuous_subtype_val).comp _
+  exact ((isLocallyConstant_eulerCharFiber f ℱ hℱ).comp_continuous continuous_subtypeVal).comp _
 
 /-- **Openness of the rank-`r` perfect locus.** The locus `U_{i,r}` is open in `T`: it is the
 preimage of `{r}` under the fibre dimension, which is locally constant on the open set `U_i` by

@@ -105,7 +105,7 @@ variable {G : Type u} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] (K :
 
 /-- Restriction to a subgroup. -/
 abbrev resSub : DiscreteModule.{w} G ⥤ DiscreteModule.{w} K :=
-  res K.subtype continuous_subtype_val
+  res K.subtype continuous_subtypeVal
 
 variable {K}
 
@@ -340,8 +340,8 @@ def rightCosetMul (g : G) :
   invFun := Quotient.map' (· * g⁻¹) fun a b h ↦ by
     rw [QuotientGroup.rightRel_apply] at h ⊢
     simpa [mul_assoc] using h
-  left_inv c := Quotient.inductionOn' c fun a ↦ by simp [Quotient.map'_mk'']
-  right_inv c := Quotient.inductionOn' c fun a ↦ by simp [Quotient.map'_mk'']
+  left_inv c := Quotient.inductionOn c fun a ↦ by simp [Quotient.map'_mk'']
+  right_inv c := Quotient.inductionOn c fun a ↦ by simp [Quotient.map'_mk'']
 
 variable (M : DiscreteModule.{w} G)
 
@@ -372,12 +372,12 @@ noncomputable def coindTrace : (coind K).obj ((resSub K).obj M) ⟶ M :=
     { hom := AddCommGrpCat.ofHom
         { toFun f := ∑ c, traceTerm M f c
           map_zero' := by
-            refine Finset.sum_eq_zero fun c _ ↦ Quotient.inductionOn' c fun h ↦ ?_
+            refine Finset.sum_eq_zero fun c _ ↦ Quotient.inductionOn c fun h ↦ ?_
             simp only [traceTerm_mk]
             exact map_zero _
           map_add' f₁ f₂ := by
             rw [← Finset.sum_add_distrib]
-            refine Finset.sum_congr rfl fun c _ ↦ Quotient.inductionOn' c fun h ↦ ?_
+            refine Finset.sum_congr rfl fun c _ ↦ Quotient.inductionOn c fun h ↦ ?_
             simp only [traceTerm_mk]
             exact map_add _ _ _ }
       comm g := AddCommGrpCat.ext fun f ↦ by
@@ -385,7 +385,7 @@ noncomputable def coindTrace : (coind K).obj ((resSub K).obj M) ⟶ M :=
           (M.obj.ρ g).asHom.hom (∑ c, traceTerm M f c)
         rw [map_sum]
         conv_rhs => rw [← (rightCosetMul g).sum_comp]
-        refine Finset.sum_congr rfl fun c _ ↦ Quotient.inductionOn' c fun h ↦ ?_
+        refine Finset.sum_congr rfl fun c _ ↦ Quotient.inductionOn c fun h ↦ ?_
         change (M.obj.ρ h⁻¹).asHom.hom (f.1.1 (h * g)) =
           (M.obj.ρ g).asHom.hom ((M.obj.ρ (h * g)⁻¹).asHom.hom (f.1.1 (h * g)))
         rw [← ρ_mul_apply]
@@ -400,7 +400,7 @@ lemma unit_comp_coindTrace :
     (K.index : ℤ) • x
   have hterm (c : Quotient (QuotientGroup.rightRel K)) :
       traceTerm (K := K) M (((resCoindAdjunction K).unit.app M).hom.hom.hom x) c = x :=
-    Quotient.inductionOn' c fun h ↦ by
+    Quotient.inductionOn c fun h ↦ by
       rw [traceTerm_mk, resCoindAdjunction_unit_app_apply, ρ_inv_apply_apply]
   rw [Finset.sum_congr rfl fun c _ ↦ hterm c]
   rw [Finset.sum_const, Finset.card_univ, natCast_zsmul, Subgroup.index_eq_card,
@@ -420,7 +420,7 @@ theorem index_zsmul_eq_zero (hK : IsOpen (K : Set G)) {n : ℕ}
     rw [map_zero]
     have : Subsingleton (Abelian.Ext ((resSub K).obj (intTrivial G)) ((resSub K).obj M) n) := by
       refine ⟨fun a b ↦ ?_⟩
-      let e := resIntTrivialIso.{w} K.subtype continuous_subtype_val
+      let e := resIntTrivialIso.{w} K.subtype continuous_subtypeVal
       rw [← Abelian.Ext.mk₀_id_comp a, ← Abelian.Ext.mk₀_id_comp b, ← e.hom_inv_id,
         ← Abelian.Ext.mk₀_comp_mk₀, Abelian.Ext.comp_assoc _ _ _ (zero_add 0) (zero_add n)
         (by simp), Abelian.Ext.comp_assoc _ _ _ (zero_add 0) (zero_add n) (by simp)]

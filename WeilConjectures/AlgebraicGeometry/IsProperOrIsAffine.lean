@@ -65,7 +65,7 @@ theorem IsConnectedCurve.isProper_or_isAffine
     let V : c.Z.Opens := c.i.opensRange
     have hV : V ≠ ⊤ := by
       intro h
-      obtain ⟨x, hx⟩ := Set.nonempty_iff_ne_empty.mpr hS
+      obtain ⟨x, hx⟩ := Set.ne_empty_iff_nonempty.mpr hS
       have hx' : x ∈ (V : Set c.Z) := by
         rw [h]
         trivial

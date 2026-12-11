@@ -83,9 +83,9 @@ theorem strictHenselizationPointEvaluation_comparison
   obtain ⟨_, hinitial, _, _, E, δ, hδ, cn, cu, ct, ⟨hcn⟩, ⟨_⟩, ⟨hct⟩,
       r, t, _, ht⟩ := etale_local_ring_triples Y Ω A i xU
   let Nall := (pointSmallEtale x).fiber.Elements
-  let P : ObjectProperty Nall := fun n ↦ IsAffine n.1.left
+  let P : ObjectProperty Nall := fun n ↦ IsAffine n.obj.left
   let Q : ObjectProperty P.FullSubcategory := fun n ↦
-    ∃ g : n.obj.1.left ⟶ Spec A, g ≫ i = n.obj.1.hom
+    ∃ g : n.obj.obj.left ⟶ Spec A, g ≫ i = n.obj.obj.hom
   let D := (P.ι ⋙ Functor.Elements.π (pointSmallEtale x).fiber ⋙
     Etale.forget Y ⋙ Over.forget Y).op ⋙ Scheme.Γ
   let incl := strictHenselizationAffineInclusion x
@@ -100,13 +100,13 @@ theorem strictHenselizationPointEvaluation_comparison
   let ev : Cocone D := {
     pt := .of Ω
     ι := {
-      app := fun n ↦ n.unop.obj.2.left.appTop ≫ (ΓSpecIso (.of Ω)).hom
+      app := fun n ↦ n.unop.obj.val.left.appTop ≫ (ΓSpecIso (.of Ω)).hom
       naturality := by
         intro n m f
         have h := congrArg Over.Hom.left f.unop.hom.map_val
-        change m.unop.obj.2.left ≫ f.unop.hom.1.left = n.unop.obj.2.left at h
-        change f.unop.hom.1.left.appTop ≫
-          m.unop.obj.2.left.appTop ≫ (ΓSpecIso (.of Ω)).hom = _
+        change m.unop.obj.val.left ≫ f.unop.hom.hom.left = n.unop.obj.val.left at h
+        change f.unop.hom.hom.left.appTop ≫
+          m.unop.obj.val.left.appTop ≫ (ΓSpecIso (.of Ω)).hom = _
         rw [← Category.assoc, ← Hom.comp_appTop, h]
         simp } }
   let m := hcn.desc ev
@@ -129,7 +129,7 @@ theorem strictHenselizationPointEvaluation_comparison
       (fun z ↦ (ΓSpecIso z.B).inv ≫ (Spec z.B).Γevaluation z.q ≫ z.φ)
       (fun z ↦ CommRingCat.hom_ext (hψ z))
     intro d
-    exact pointEvaluation_of_comp_specMap d.unop.obj.obj.2.left (δ.hom.app d)
+    exact pointEvaluation_of_comp_specMap d.unop.obj.obj.val.left (δ.hom.app d)
       ((ΓSpecIso (E.functor.obj d).B).inv ≫
         (Spec (E.functor.obj d).B).Γevaluation (E.functor.obj d).q ≫
         (E.functor.obj d).φ) (CommRingCat.ofHom K.subtype) (hδ d.unop).2

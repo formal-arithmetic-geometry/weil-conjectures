@@ -61,8 +61,8 @@ theorem completion_finite_extension
     let J := p.map (algebraMap R B)
     let Q := p.primesOver S
     let D := fun q : Q ↦
-      AdicCompletion (IsLocalRing.maximalIdeal (Localization.AtPrime q.1))
-        (Localization.AtPrime q.1)
+      AdicCompletion (IsLocalRing.maximalIdeal (Localization.AtPrime q.val))
+        (Localization.AtPrime q.val)
     letI := Algebra.TensorProduct.rightAlgebra (R := R) (A := C) (B := S)
     Finite Q ∧
       ∃ (e : (C ⊗[R] S) ≃ₐ[S] (∀ q : Q, D q))
@@ -70,11 +70,11 @@ theorem completion_finite_extension
         (∀ (q : Q) (n : ℕ) (a : C) (r : A),
           AdicCompletion.evalₐ m n a = Ideal.Quotient.mk (m ^ n) r →
           AdicCompletion.evalₐ
-              (IsLocalRing.maximalIdeal (Localization.AtPrime q.1)) n (g q a) =
+              (IsLocalRing.maximalIdeal (Localization.AtPrime q.val)) n (g q a) =
             Ideal.Quotient.mk
-              ((IsLocalRing.maximalIdeal (Localization.AtPrime q.1)) ^ n)
-              (Localization.localRingHom p q.1 (algebraMap R S)
-                (Ideal.LiesOver.over (P := q.1) (p := p)) r)) ∧
+              ((IsLocalRing.maximalIdeal (Localization.AtPrime q.val)) ^ n)
+              (Localization.localRingHom p q.val (algebraMap R S)
+                (Ideal.LiesOver.over (P := q.val) (p := p)) r)) ∧
         (∀ (a : C) (q : Q), e (a ⊗ₜ[R] (1 : S)) q = g q a) ∧
         Nonempty ((C ⊗[R] S) ≃ₐ[S] AdicCompletion J B) := by
   have hd := completion_finite_extension_decomposition R S p

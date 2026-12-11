@@ -131,19 +131,19 @@ instance (A : FiniteFamilies (SmallModel.{w} (P.Over ⊤ X))) : Finite A.Index :
 @[simps]
 def indexHom {A B : FiniteFamilies (SmallModel.{w} (P.Over ⊤ X))}
     (h : A ≤ B) (i : A.Index) : B.Index :=
-  ⟨i.1, h i.2⟩
+  ⟨i.val, h i.property⟩
 
 noncomputable def family (A : FiniteFamilies (SmallModel.{w} (P.Over ⊤ X)))
     (i : A.Index) : C :=
-  ((equivSmallModel _).inverse.obj i.1).left
+  ((equivSmallModel _).inverse.obj i.val).left
 
 noncomputable def hom (A : FiniteFamilies (SmallModel.{w} (P.Over ⊤ X)))
     (i : A.Index) : A.family i ⟶ X :=
-  ((equivSmallModel _).inverse.obj i.1).hom
+  ((equivSmallModel _).inverse.obj i.val).hom
 
 lemma property_hom (A : FiniteFamilies (SmallModel.{w} (P.Over ⊤ X)))
     (i : A.Index) : P (A.hom i) :=
-  ((equivSmallModel _).inverse.obj i.1).prop
+  ((equivSmallModel _).inverse.obj i.val).prop
 
 variable (P) in
 set_option backward.defeqAttrib.useBackward true in
@@ -176,14 +176,14 @@ instance : Preorder (SCov K X) where
 
 def SCov.zeroHypercover (U : SCov K X) : K.ZeroHypercover X where
   I₀ := U.presieve.uncurry
-  X i := i.1.1
-  f i := i.1.2
+  X i := i.val.1
+  f i := i.val.2
   mem₀ := by
     simp only [PreZeroHypercover.presieve₀]
-    convert U.2
+    convert U.mem
     refine le_antisymm ?_ ?_
     · intro Z g ⟨i⟩
-      exact i.2
+      exact i.property
     · intro Z g hg
       exact .mk (⟨⟨Z, g⟩, hg⟩ : U.presieve.uncurry)
 
@@ -191,10 +191,10 @@ namespace Cov
 
 @[ext]
 structure Hom (U V : Cov K X) where
-  σ : V.1.I₀ → U.1.I₀
-  iso (i : V.1.I₀) : U.1.X (σ i) ⟶ V.1.X i
-  [isIso (i : V.1.I₀) : IsIso (iso i)]
-  w (i : V.1.I₀) : iso i ≫ V.1.f _ = U.1.f _ := by cat_disch
+  σ : V.toZeroHypercover.I₀ → U.toZeroHypercover.I₀
+  iso (i : V.toZeroHypercover.I₀) : U.toZeroHypercover.X (σ i) ⟶ V.toZeroHypercover.X i
+  [isIso (i : V.toZeroHypercover.I₀) : IsIso (iso i)]
+  w (i : V.toZeroHypercover.I₀) : iso i ≫ V.toZeroHypercover.f _ = U.toZeroHypercover.f _ := by cat_disch
 
 attribute [reassoc (attr := simp)] Hom.w
 attribute [instance] Hom.isIso
@@ -211,7 +211,7 @@ def Hom.comp {U V W : Cov K X} (f : U.Hom V) (g : V.Hom W) : U.Hom W where
 
 open Limits
 
-variable [∀ (X : C), ∀ (U : Cov K X), HasWidePullback _ U.1.X U.1.f]
+variable [∀ (X : C), ∀ (U : Cov K X), HasWidePullback _ U.toZeroHypercover.X U.toZeroHypercover.f]
 
 variable (X P) in
 set_option backward.defeqAttrib.useBackward true in
@@ -235,7 +235,7 @@ set_option backward.defeqAttrib.useBackward true in
 @[simps -isSimp, simps! obj_hom]
 noncomputable
 def diag (X : C) : Cov.{w} K X ⥤ Over X where
-  obj U := Over.mk (WidePullback.base U.1.f)
+  obj U := Over.mk (WidePullback.base U.toZeroHypercover.f)
   map {U V} f := Over.homMk <| WidePullback.lift (WidePullback.base _)
     (fun j ↦ WidePullback.π _ (f.σ j) ≫ (f.iso j)) (by simp)
 
@@ -246,9 +246,9 @@ namespace SCov
 variable (K) in
 @[simps]
 def toCov (X : C) : (SCov K X)ᵒᵖ ⥤ Cov.{max u v} K X where
-  obj U := ⟨U.1.zeroHypercover⟩
+  obj U := ⟨U.unop.zeroHypercover⟩
   map {U V} f :=
-    { σ i := ⟨i.1, leOfHom f.1 _ _ i.2⟩
+    { σ i := ⟨i.val, leOfHom f.unop _ _ i.property⟩
       iso i := 𝟙 _
       w i := by simp only [Category.id_comp]; rfl }
   map_id _ := rfl
@@ -261,9 +261,9 @@ set_option backward.defeqAttrib.useBackward true in
 @[simps! -isSimp obj_hom]
 noncomputable
 def diag (X : C) : (SCov K X)ᵒᵖ ⥤ Over X where
-  obj U := Over.mk (WidePullback.base U.1.zeroHypercover.f)
+  obj U := Over.mk (WidePullback.base U.unop.zeroHypercover.f)
   map {U V} f := Over.homMk <| WidePullback.lift (WidePullback.base _)
-    (fun j ↦ WidePullback.π _ (⟨j.1, leOfHom f.1 _ _ j.2⟩ : U.1.zeroHypercover.I₀))
+    (fun j ↦ WidePullback.π _ (⟨j.val, leOfHom f.unop _ _ j.property⟩ : U.unop.zeroHypercover.I₀))
     (by intro; exact WidePullback.π_arrow _ _)
 
 instance [K.HasIsos] : Nonempty (SCov K X) :=
@@ -271,8 +271,8 @@ instance [K.HasIsos] : Nonempty (SCov K X) :=
 
 instance [K.IsStableUnderSup] : IsDirected (SCov K X) (· ≤ ·) where
   directed U V :=
-    ⟨⟨U.presieve ⊔ V.presieve, K.sup_mem_coverings U.2 V.2⟩,
-      le_sup_left (a := U.1), le_sup_right (a := U.1)⟩
+    ⟨⟨U.presieve ⊔ V.presieve, K.sup_mem_coverings U.mem V.mem⟩,
+      le_sup_left (a := U.presieve), le_sup_right (a := U.presieve)⟩
 
 example [K.HasIsos] [K.IsStableUnderSup] : IsCofiltered (SCov K X)ᵒᵖ :=
   inferInstance
@@ -365,7 +365,7 @@ set_option backward.defeqAttrib.useBackward true in
 @[simps]
 noncomputable
 def diagHomBase : diag P Q X ⟶ (Functor.const _).obj X where
-  app n := objBase P Q X n.1
+  app n := objBase P Q X n.unop
   naturality n m f := by
     simp only [Functor.const_obj_obj, objBase, Opposite.op_unop, homOfLE_leOfHom,
       Functor.const_obj_map, Category.comp_id, homOfLE_leOfHom, ← Functor.map_comp]

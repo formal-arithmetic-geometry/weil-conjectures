@@ -32,7 +32,7 @@ section
 set_option backward.isDefEq.respectTransparency false in
 private theorem capIsSheaf {X : Scheme.{u}} (G : X.Modules) (W : X.Opens) :
     Presheaf.IsSheaf (Opens.grothendieckTopology X) (cechCapModule G W).presheaf := by
-  let j : TopCat.of W ⟶ X := TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
+  let j : TopCat.of W ⟶ X := TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
   have hj : Topology.IsOpenEmbedding j := W.isOpenEmbedding
   let K : X.Opens ⥤ X.Opens := Opens.map j ⋙ hj.isOpenMap.functor
   have : hj.isOpenMap.functor.IsContinuous (Opens.grothendieckTopology W)

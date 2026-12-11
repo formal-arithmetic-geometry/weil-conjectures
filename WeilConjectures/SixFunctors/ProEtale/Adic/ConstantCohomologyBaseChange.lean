@@ -277,7 +277,7 @@ theorem isBaseChange_integralToAdicConstantH [CompactSpace S] [QuasiSeparatedSpa
           (integralSmulRingHom S l (Λ'.coord k ⟨Λ.basis i, hΛΛ' (Λ.basis i).2⟩)).asHom := by
         have e1 : (compactLatticeDiagram l S).map a ≫ continuousSheafMap S (Λ'.coordHom k) =
             continuousSheafMap S ((Λ'.coordHom k).comp
-              ⟨AddSubgroup.inclusion hΛΛ', continuous_subtype_val.subtype_mk _⟩) :=
+              ⟨AddSubgroup.inclusion hΛΛ', continuous_subtypeVal.subtype_mk _⟩) :=
           (continuousSheafMap_comp S _ _).symm
         rw [e1, ← continuousSheafMap_comp]
         refine continuousSheafMap_congr S fun c ↦ ?_

@@ -37,7 +37,7 @@ theorem exists_homogeneous_notMem (x : ProjectiveSpectrum 𝒜) :
   by_contra! h
   refine x.not_irrelevant_le fun z hz ↦ ?_
   rw [← DirectSum.sum_support_decompose 𝒜 z]
-  exact x.1.toIdeal.sum_mem fun k hk ↦
+  exact x.asHomogeneousIdeal.toIdeal.sum_mem fun k hk ↦
     h k (Nat.pos_of_ne_zero <| by aesop) _ (SetLike.coe_mem _)
 
 /-- Every point of `ProjectiveSpectrum 𝒜` misses homogeneous elements of arbitrarily large
@@ -67,16 +67,16 @@ theorem exists_homogeneous_notMem_of_finset (s : Finset (ProjectiveSpectrum 𝒜
     · exact hgs x (Finset.mem_erase.mpr ⟨h, hx⟩)
   rw [not_not] at hgp
   -- every other point contains a homogeneous element outside `p`
-  have hx (x : s.erase p) : ∃ e, ∃ h ∈ 𝒜 e, h ∈ x.1.asHomogeneousIdeal ∧
+  have hx (x : s.erase p) : ∃ e, ∃ h ∈ 𝒜 e, h ∈ x.val.asHomogeneousIdeal ∧
       h ∉ p.asHomogeneousIdeal := by
-    have hle : ¬ x.1.asHomogeneousIdeal ≤ p.asHomogeneousIdeal := fun hle ↦
-      (Finset.mem_erase.mp x.2).1 (le_antisymm hle (hp.2 (Finset.mem_erase.mp x.2).2 hle))
-    obtain ⟨a, hax, hap⟩ := IsConcreteLE.not_le_iff_exists.mp hle
+    have hle : ¬ x.val.asHomogeneousIdeal ≤ p.asHomogeneousIdeal := fun hle ↦
+      (Finset.mem_erase.mp x.property).1 (le_antisymm hle (hp.2 (Finset.mem_erase.mp x.property).2 hle))
+    obtain ⟨a, hax, hap⟩ := not_le_iff_exists_mem_notMem.mp hle
     by_contra! H
     refine hap ?_
     rw [← DirectSum.sum_support_decompose 𝒜 a]
-    exact p.1.toIdeal.sum_mem fun i _ ↦
-      H i _ (SetLike.coe_mem _) (x.1.asHomogeneousIdeal.2 i hax)
+    exact p.asHomogeneousIdeal.toIdeal.sum_mem fun i _ ↦
+      H i _ (SetLike.coe_mem _) (x.val.asHomogeneousIdeal.is_homogeneous' i hax)
   choose e h hh hhx hhp using hx
   obtain ⟨e₀, he₀, h₀, hh₀, hh₀p⟩ := p.exists_homogeneous_notMem
   set E := e₀ + ∑ x ∈ (s.erase p).attach, e x
@@ -87,7 +87,7 @@ theorem exists_homogeneous_notMem_of_finset (s : Finset (ProjectiveSpectrum 𝒜
     rw [Ideal.IsPrime.prod_mem_iff (hp := p.isPrime)]
     push Not
     exact fun x _ ↦ hhp x
-  have hyx (x : s.erase p) : y ∈ x.1.asHomogeneousIdeal :=
+  have hyx (x : s.erase p) : y ∈ x.val.asHomogeneousIdeal :=
     Ideal.mul_mem_left _ _ (Ideal.mem_of_dvd _ (Finset.dvd_prod_of_mem _ (Finset.mem_attach _ x))
       (hhx x))
   have hE : 0 < E := lt_of_lt_of_le he₀ (Nat.le_add_right _ _)

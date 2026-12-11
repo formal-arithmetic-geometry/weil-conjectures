@@ -730,7 +730,7 @@ private theorem continuous_matrix_restrict_eq
     (h : ∀ z : U, L.map (fun a ↦ a z) * A.map (fun a ↦ a z.val) *
       R.map (fun a ↦ a z) = D) :
     L * A.map (ContinuousMap.compRightAlgHom ℤ T
-      ⟨Subtype.val, continuous_subtype_val⟩) * R = D.map (ContinuousMap.const U) := by
+      ⟨Subtype.val, continuous_subtypeVal⟩) * R = D.map (ContinuousMap.const U) := by
   ext i j z
   have hz := congrFun (congrFun (h z) i) j
   simpa [Matrix.mul_apply, ContinuousMap.coe_sum, Finset.sum_apply,
@@ -738,7 +738,7 @@ private theorem continuous_matrix_restrict_eq
 
 private theorem open_inclusion_base {Y : Scheme.{u}} (U : Y.Opens) :
     (⟨U.ι.base.hom, U.ι.continuous⟩ : C(U, Y)) =
-      ⟨Subtype.val, continuous_subtype_val⟩ := rfl
+      ⟨Subtype.val, continuous_subtypeVal⟩ := rfl
 
 private theorem exists_open_cover {Y : Scheme.{u}}
     (P : ∀ {Z : Scheme.{u}}, (Z ⟶ Y) → Prop)

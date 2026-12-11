@@ -362,7 +362,7 @@ private theorem monomialSum_bijective (V : X.affineOpens) :
       (fun n ↦ ((monomialMap X r n).val.app (op V.1)).hom) = E.toLinearMap := by
     apply b.ext
     intro a
-    rw [LinearEquiv.coe_coe, Module.Basis.equiv_apply]
+    rw [LinearEquiv.coe_toLinearMap, Module.Basis.equiv_apply]
     change _ = c (monomialIndexEquiv r a)
     rw [directSumBasis_apply]
     rw [← DirectSum.lof_eq_of Γ(X, V.1)]
@@ -432,7 +432,7 @@ private theorem monomialCofan_isColimit : Nonempty (IsColimit (Cofan.mk
           (fun d ↦ (P d).val.obj (op U.1)) d a) = (b d).val.app (op U.1) a :=
         DirectSum.toModule_lof _ _ _
       rw [← he]
-      simp only [localMap, LinearMap.comp_apply, LinearEquiv.coe_coe,
+      simp only [localMap, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
         LinearEquiv.symm_apply_apply]
       exact DirectSum.toModule_lof _ _ _
     have localNat (U V : X.affineOpens) (i : V.1 ⟶ U.1)

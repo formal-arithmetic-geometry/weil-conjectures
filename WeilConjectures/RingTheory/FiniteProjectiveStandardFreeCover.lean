@@ -65,7 +65,7 @@ theorem exists_standardFreeCover_of_finite_projective
       (fun p => PrimeSpectrum.basicOpen (g p)) (fun p => PrimeSpectrum.isOpen_basicOpen) hcov
   let r := Fintype.card t
   let e : Fin r ≃ t := (Fintype.equivFin t).symm
-  let f : Fin r → A := fun i => g (e i).1
+  let f : Fin r → A := fun i => g (e i).val
   refine ⟨r, f, ?_, ?_⟩
   · apply (PrimeSpectrum.iSup_basicOpen_eq_top_iff).mp
     apply top_unique
@@ -79,8 +79,8 @@ theorem exists_standardFreeCover_of_finite_projective
     exact (show PrimeSpectrum.basicOpen (f j) ≤ (⨆ i, PrimeSpectrum.basicOpen (f i)) from
       le_iSup (fun i : Fin r => PrimeSpectrum.basicOpen (f i)) j) hj
   · intro i
-    obtain ⟨hi, ri, ⟨equiv⟩⟩ := Classical.choose_spec (hp (e i).1)
-    have hfi : f i = Classical.choose (hp (e i).1) := rfl
+    obtain ⟨hi, ri, ⟨equiv⟩⟩ := Classical.choose_spec (hp (e i).val)
+    have hfi : f i = Classical.choose (hp (e i).val) := rfl
     rw [hfi]
     exact ⟨Module.Finite.equiv equiv.symm, Module.Free.of_equiv equiv.symm⟩
 end Module

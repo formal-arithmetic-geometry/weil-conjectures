@@ -164,7 +164,7 @@ theorem exists_isOpen_inter_subset_stratum [NoetherianSpace X]
     rw [hZS, Closeds.coe_finset_sup, Finset.sup_set_eq_biUnion]
     rfl
   have hSne : S.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+    rw [Finset.ne_empty_iff_nonempty]
     rintro rfl
     simp [hZS'] at hZ
   obtain ⟨C, hCS, hCmax⟩ := S.exists_maximal hSne

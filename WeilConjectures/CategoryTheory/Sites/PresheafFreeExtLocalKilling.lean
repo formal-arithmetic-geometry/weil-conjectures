@@ -123,12 +123,12 @@ private theorem exists_presheaf_cover_lift
   let ZP := (presheafToSheaf J AddCommGrpCat).obj (P ⋙ AddCommGrpCat.free)
   let a : P ⟶ ZP.obj ⋙ forget AddCommGrpCat.{v} :=
     { app := fun V ↦ TypeCat.ofHom fun p ↦ (toSheafify J (P ⋙ AddCommGrpCat.free)).app V
-        (FreeAbelianGroup.of p)
+        (FreeAddCommGroup.of p)
       naturality := by
         intro V W h
         ext p
         have ht := NatTrans.naturality_apply (toSheafify J (P ⋙ AddCommGrpCat.free)) h
-          (FreeAbelianGroup.of p)
+          (FreeAddCommGroup.of p)
         simpa [AddCommGrpCat.free_map_coe] using ht }
   let E : Cᵒᵖ ⥤ Type v :=
     { obj := fun V ↦ { pg : P.obj V × G.obj.obj V | g.hom.app V pg.2 = a.app V pg.1 }
@@ -163,15 +163,16 @@ private theorem exists_presheaf_cover_lift
     refine ⟨⟨⟨P.map h.op p, t⟩, ?_⟩, rfl⟩
     exact ht.trans (NatTrans.naturality_apply a h.op p).symm
   let b : E ⋙ AddCommGrpCat.free ⟶ G.obj :=
-    { app := fun V ↦ AddCommGrpCat.ofHom (FreeAbelianGroup.lift fun pg ↦ pg.val.2)
+    { app := fun V ↦ AddCommGrpCat.ofHom (FreeAddCommGroup.lift fun pg ↦ pg.val.2)
       naturality := by
         intro V W h
         apply AddCommGrpCat.hom_ext
-        apply FreeAbelianGroup.lift_ext
+        apply FreeAddCommGroup.lift_ext
         intro pg
-        change FreeAbelianGroup.lift _
-          ((AddCommGrpCat.free.map (E.map h)) (FreeAbelianGroup.of pg)) =
-            G.obj.map h (FreeAbelianGroup.lift _ (FreeAbelianGroup.of pg))
+        change FreeAddCommGroup.lift (fun pg : E.obj W ↦ pg.val.2)
+          ((AddCommGrpCat.free.map (E.map h)) (FreeAddCommGroup.of pg)) =
+            G.obj.map h
+              (FreeAddCommGroup.lift (fun pg : E.obj V ↦ pg.val.2) (FreeAddCommGroup.of pg))
         simp [E] }
   let l : (presheafToSheaf J AddCommGrpCat).obj (E ⋙ AddCommGrpCat.free) ⟶ G :=
     ⟨sheafifyLift J b G.property⟩
@@ -184,13 +185,12 @@ private theorem exists_presheaf_cover_lift
   apply NatTrans.ext
   funext V
   apply AddCommGrpCat.hom_ext
-  apply FreeAbelianGroup.lift_ext
+  apply FreeAddCommGroup.lift_ext
   intro pg
-  change g.hom.app V (FreeAbelianGroup.lift _ (FreeAbelianGroup.of pg)) =
+  change g.hom.app V (FreeAddCommGroup.lift _ (FreeAddCommGroup.of pg)) =
     (toSheafify J (P ⋙ AddCommGrpCat.free)).app V
-      ((AddCommGrpCat.free.map (f.app V)) (FreeAbelianGroup.of pg))
-  simp only [FreeAbelianGroup.lift_apply_of, AddCommGrpCat.free_map_coe,
-    FreeAbelianGroup.map_of]
+      (FreeAddCommGroup.of (f.app V pg))
+  simp only [FreeAddCommGroup.lift_apply_of]
   exact pg.property
 
 /-- A positive Ext class from the sheafified free abelian presheaf is killed after a

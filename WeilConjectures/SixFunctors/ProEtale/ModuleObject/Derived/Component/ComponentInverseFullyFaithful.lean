@@ -132,12 +132,12 @@ private theorem test_spectrum (T : Scheme.{u}) [IsAffine T]
         continuous_toFun := by
           apply Continuous.subtype_mk
           exact (e.symm.continuous.comp
-            (continuous_snd.comp continuous_subtype_val)).prodMk
-              (continuous_fst.comp continuous_subtype_val)
+            (continuous_snd.comp continuous_subtypeVal)).prodMk
+              (continuous_fst.comp continuous_subtypeVal)
         continuous_invFun := by
           apply Continuous.subtype_mk
-          exact (continuous_snd.comp continuous_subtype_val).prodMk
-            (e.continuous.comp (continuous_fst.comp continuous_subtype_val)) }
+          exact (continuous_snd.comp continuous_subtypeVal).prodMk
+            (e.continuous.comp (continuous_fst.comp continuous_subtypeVal)) }
   have hf (x : Spec (.of D)) : IsIso (f.stalkMap x) := by
     let φ : CommRingCat.of R ⟶ CommRingCat.of D := CommRingCat.ofHom (algebraMap R D)
     have hb : IsIso (CommRingCat.ofHom (Localization.localRingHom

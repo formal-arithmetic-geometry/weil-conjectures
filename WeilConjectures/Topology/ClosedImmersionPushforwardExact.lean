@@ -46,9 +46,9 @@ theorem shortExact_map_pushforward_closedSubset
     (S : ShortComplex ((TopCat.of Z).Sheaf AddCommGrpCat.{u}))
     (hS : S.ShortExact) :
     (S.map (pushforward AddCommGrpCat.{u}
-      (TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩ : TopCat.of Z ⟶ X))).ShortExact := by
+      (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩ : TopCat.of Z ⟶ X))).ShortExact := by
   classical
-  let i : TopCat.of Z ⟶ X := TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
+  let i : TopCat.of Z ⟶ X := TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
   apply (shortExact_iff_stalkFunctor_map_shortExact _).mpr
   intro x
   by_cases hx : x ∈ Z

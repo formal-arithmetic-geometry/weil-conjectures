@@ -81,7 +81,7 @@ theorem Topology.IsConstructible.isClopen_preimage_val {X : Type*} [TopologicalS
     IsClopen (((↑) : Z → X) ⁻¹' s) := by
   induction hs using IsConstructible.empty_union_induction with
   | open_retrocompact U hUopen hUcomp =>
-    refine ⟨IsCompact.isClosed ?_, hUopen.preimage continuous_subtype_val⟩
+    refine ⟨IsCompact.isClosed ?_, hUopen.preimage continuous_subtypeVal⟩
     rw [Subtype.isCompact_iff, Subtype.image_preimage_coe]
     exact hUcomp.isCompact.inter_left hZ
   | union s _ t _ hs ht => exact hs.union ht
@@ -243,7 +243,7 @@ theorem IsWContractibleRing.of_finite [IsWContractibleRing A] [Module.Finite A B
   let p : closedPoints (PrimeSpectrum B) → closedPoints (PrimeSpectrum A) :=
     fun y ↦ ⟨φ y.1, (hφE y.1).1 y.2⟩
   have hp : Continuous p :=
-    ((PrimeSpectrum.continuous_comap _).comp continuous_subtype_val).subtype_mk _
+    ((PrimeSpectrum.continuous_comap _).comp continuous_subtypeVal).subtype_mk _
   have : ExtremallyDisconnected (ConnectedComponents (PrimeSpectrum A)) :=
     IsWContractibleRing.extremallyDisconnected_connectedComponents
   have : ExtremallyDisconnected (closedPoints (PrimeSpectrum A)) :=
@@ -372,7 +372,7 @@ theorem IsWContractibleRing.of_finite [IsWContractibleRing A] [Module.Finite A B
   refine ⟨U, hU.isOpen.mem_nhds ⟨hxU₀, hxC⟩, ?_⟩
   have : CompactSpace U := isCompact_iff_compactSpace.1 hU.isClosed.isCompact
   have hemb : IsClosedEmbedding (U.domRestrict p) :=
-    (hp.comp continuous_subtype_val).isClosedEmbedding (Set.injOn_iff_injective.1 hinj)
+    (hp.comp continuous_subtypeVal).isClosedEmbedding (Set.injOn_iff_injective.1 hinj)
   exact ⟨hemb.isEmbedding, hrange ▸ hC.isOpen⟩
 
 end Main

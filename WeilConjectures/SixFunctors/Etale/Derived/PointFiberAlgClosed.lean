@@ -60,7 +60,7 @@ noncomputable instance algebraIntegersShrinkULift :
 instance isFractionRing_integersShrink_uLift :
     IsFractionRing (Shrink.{u + 1} (PadicAlgCl.integers l E.1)) (ULift.{u + 1} E.1) :=
   IsLocalization.isLocalization_of_algEquiv _
-    (AlgEquiv.ofRingEquiv (f := ULift.ringEquiv.symm) fun _ ↦ rfl)
+    (AlgEquiv.ofCommutes (e := ULift.ringEquiv.symm) fun _ ↦ rfl)
 
 instance fact_maximalIdealShrink_stage :
     Fact (∃ ϖ ∈ nonZeroDivisors (Shrink.{u + 1} (PadicAlgCl.integers l E.1)),

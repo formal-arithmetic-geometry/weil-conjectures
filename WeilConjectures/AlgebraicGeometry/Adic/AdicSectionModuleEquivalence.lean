@@ -538,7 +538,7 @@ theorem comparisonFreeIso_coordinates (l : ℕ) [Fact l.Prime] (X : Scheme.{u})
         (AdicSheaf.unit l X)) i := by
     apply (cancel_mono (PreservesCoproduct.iso (comparisonModuleFunctor l X)
       (fun (_ : I) ↦ AdicSheaf.unit l X)).inv).mp
-    rw [Category.assoc, Iso.hom_inv_id, Category.comp_id, PreservesCoproduct.inv_hom]
+    rw [Category.assoc, Iso.hom_inv_id, Category.comp_id, PreservesCoproduct.iso_inv]
     exact (ι_comp_sigmaComparison (comparisonModuleFunctor l X)
       (fun (_ : I) ↦ AdicSheaf.unit l X) i).symm
   rw [hι, Sigma.ι_mapIso_hom]

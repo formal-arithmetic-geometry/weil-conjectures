@@ -165,7 +165,7 @@ variable (l : ℕ) [Fact l.Prime] (X : Scheme.{u})
 lemma _root_.PadicAlgCl.continuous_inclusion_finiteIntermediateField'
     {E F : FiniteIntermediateField l}
     (h : E ≤ F) : Continuous (IntermediateField.inclusion (show E.1 ≤ F.1 from h)) :=
-  continuous_subtype_val.subtype_mk _
+  continuous_subtypeVal.subtype_mk _
 
 /-- The structure map `ℚ_ℓ → E` of a subextension `E ⊆ ℚ̄_ℓ` is continuous. -/
 lemma _root_.PadicAlgCl.continuous_algebraMap_intermediateField'

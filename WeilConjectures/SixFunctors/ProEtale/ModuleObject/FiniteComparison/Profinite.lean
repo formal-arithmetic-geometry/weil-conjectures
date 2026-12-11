@@ -82,7 +82,7 @@ noncomputable def fibre {S : Profinite.{u}} (f : C(S, T)) (t : T) : Profinite.{u
 
 /-- The inclusion of a fibre. -/
 noncomputable def fibreι {S : Profinite.{u}} (f : C(S, T)) (t : T) : fibre T f t ⟶ S :=
-  CompHausLike.ofHom _ ⟨Subtype.val, continuous_subtype_val⟩
+  CompHausLike.ofHom _ ⟨Subtype.val, continuous_subtypeVal⟩
 
 variable [Finite T]
 

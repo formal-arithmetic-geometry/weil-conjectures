@@ -149,18 +149,18 @@ lemma exists_opens_isolate {V X : Scheme.{u}} (g : V ⟶ X) [LocallyQuasiFinite 
   let y₀ : U₀ := ⟨y, hyU₀⟩
   let Z : Set U₀ := {q | g q.1 = g y ∨ q.1 ∉ V.basicOpen s}
   have hZ : IsClosed Z := by
-    exact (hyc.preimage (g.continuous.comp continuous_subtype_val)).union
-      ((V.basicOpen s).2.preimage continuous_subtype_val).isClosed_compl
+    exact (hyc.preimage (g.continuous.comp continuous_subtypeVal)).union
+      ((V.basicOpen s).2.preimage continuous_subtypeVal).isClosed_compl
   have hy₀ : IsClosed ({y₀} : Set U₀) := by
     have e : ({y₀} : Set U₀) = Subtype.val ⁻¹' {y} := by
       ext q
       exact ⟨fun h ↦ h ▸ rfl, fun h ↦ Subtype.ext h⟩
     rw [e]
-    exact hy.preimage continuous_subtype_val
+    exact hy.preimage continuous_subtypeVal
   obtain ⟨W₀, hW₀, hy₀W₀, hW₀Z⟩ := NoetherianSpace.exists_isOpen_inter_eq_singleton
     (α := U₀) hZ (y := y₀) (Or.inl rfl) hy₀ fun q hq hqy ↦ by
       by_contra hne
-      have := hgen q.1 (hqy.map continuous_subtype_val) fun h ↦ hne (Subtype.ext h)
+      have := hgen q.1 (hqy.map continuous_subtypeVal) fun h ↦ hne (Subtype.ext h)
       rcases hq with hq | hq
       · exact this.1 hq
       · exact hq this.2
@@ -293,7 +293,7 @@ lemma injective_toLocalGenericRing_appTop (W : C.Etale) [PreirreducibleSpace W.l
   have hξ : genericPoint X ∈ X.basicOpen a :=
     ((genericPoint_spec X).mem_open_set_iff (X.basicOpen a).2).2 (by
       obtain ⟨w, hw⟩ : (X.basicOpen a : Set X).Nonempty :=
-        Set.nonempty_iff_ne_empty.2 fun h' ↦ hne'
+        Set.ne_empty_iff_nonempty.2 fun h' ↦ hne'
           (TopologicalSpace.Opens.ext (h'.trans TopologicalSpace.Opens.coe_bot.symm))
       exact ⟨w, Set.mem_univ _, hw⟩)
   have hz : m t₀ ∈ X.basicOpen a := by

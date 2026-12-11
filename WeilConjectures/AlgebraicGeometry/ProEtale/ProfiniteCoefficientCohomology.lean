@@ -251,7 +251,7 @@ noncomputable def continuousSheafShortComplex (U : ℕ → OpenAddSubgroup A)
     (hU : ∀ m, U (m + 1) ≤ U m) (m : ℕ) :
     ShortComplex (Sheaf (Scheme.ProEt.topology S) AddCommGrpCat.{u + 1}) :=
   ShortComplex.mk
-    (continuousSheafMap S ⟨(openAddSubgroupQuotientMapKer U hU m).subtype, continuous_subtype_val⟩)
+    (continuousSheafMap S ⟨(openAddSubgroupQuotientMapKer U hU m).subtype, continuous_subtypeVal⟩)
     (continuousSheafMap S (openAddSubgroupQuotientMap U hU m)) (by
       rw [← continuousSheafMap_comp, ← continuousSheafMap_zero S]
       congr 1

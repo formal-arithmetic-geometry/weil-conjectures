@@ -72,7 +72,7 @@ with the inclusion `E ⊆ F`, which is continuous for the topologies restricted 
 noncomputable def padicSubfieldCondensedRingMap {E F : FiniteIntermediateField ℓ} (h : E ≤ F) :
     continuousMapRingSheaf.{u} E ⟶ continuousMapRingSheaf F :=
   continuousMapRingSheafMap (IntermediateField.inclusion h).toRingHom
-    (continuous_subtype_val.subtype_mk _)
+    (continuous_subtypeVal.subtype_mk _)
 
 /-- The inclusion `E̲ ⟶ F̲` of ring objects of condensed abelian groups, for finite subextensions
 `E ≤ F`: the abelian sheaf morphism underlying `Profinite.padicSubfieldCondensedRingMap`. -/
@@ -102,7 +102,7 @@ in the finite subextension `E`. -/
 noncomputable def padicSubfieldToPadicAlgClRingPresheaf (E : FiniteIntermediateField ℓ) :
     continuousMapRingPresheaf.{u} E ⟶ padicAlgClRingPresheaf ℓ where
   app S := RingCat.ofHom (ULift.ringEquiv.symm.toRingHom.comp
-    ((((algebraMap E (PadicAlgCl ℓ)).compLeftContinuous S.unop continuous_subtype_val).codRestrict
+    ((((algebraMap E (PadicAlgCl ℓ)).compLeftContinuous S.unop continuous_subtypeVal).codRestrict
       (PadicAlgCl.finiteIntermediateFieldValued ℓ S.unop)
       (fun a ↦ (PadicAlgCl.mem_finiteIntermediateFieldValued_iff ℓ _ _).mpr
         ⟨E.1, E.2, fun x ↦ (a x).2⟩)).comp ULift.ringEquiv.toRingHom))

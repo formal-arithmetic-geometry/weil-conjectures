@@ -83,6 +83,6 @@ theorem exists_surjective_aeval_mk' :
   convert hc using 2
   ext y
   simp only [Set.mem_range, Set.mem_image, Finset.mem_coe]
-  exact ⟨fun ⟨i, hi⟩ ↦ ⟨e i, (e i).2, hi⟩, fun ⟨x, hx, hy⟩ ↦ ⟨e.symm ⟨x, hx⟩, by simpa using hy⟩⟩
+  exact ⟨fun ⟨i, hi⟩ ↦ ⟨e i, (e i).property, hi⟩, fun ⟨x, hx, hy⟩ ↦ ⟨e.symm ⟨x, hx⟩, by simpa using hy⟩⟩
 
 end Algebra.FiniteType

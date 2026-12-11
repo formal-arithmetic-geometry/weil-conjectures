@@ -365,7 +365,7 @@ lemma exists_isStandardEtale_nbhd {K : Type u} [Field K] (U : (Spec (.of K)).Eta
     (Scheme.Opens.topIso D).symm.commRingCatIsoToRingEquiv
   let : Algebra K Γ((Etale.ofOpens U D).left, ⊤) :=
     ((Scheme.ΓSpecIso (.of K)).inv ≫ (Etale.ofOpens U D).hom.appTop).hom.toAlgebra
-  refine Algebra.IsStandardEtale.of_equiv (AlgEquiv.ofRingEquiv (f := e₁.toRingEquiv.trans e₂)
+  refine Algebra.IsStandardEtale.of_equiv (AlgEquiv.ofCommutes (e := e₁.toRingEquiv.trans e₂)
     fun k ↦ ?_)
   rw [IsScalarTower.algebraMap_apply K B (Localization.Away b)]
   change e₂ (e₁ (algebraMap B _ (φ k))) = _

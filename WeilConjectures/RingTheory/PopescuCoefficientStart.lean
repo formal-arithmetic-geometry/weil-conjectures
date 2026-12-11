@@ -146,7 +146,7 @@ theorem exists_popescu_coefficient_start
     obtain ⟨T, hT, hBT, hTsmooth, U, ⟨e⟩⟩ := hQ
     let : CommRing T := hT
     let : Algebra B T := hBT
-    let eQB : Q₀ ≃ₐ[B] Q₁ := AlgEquiv.ofRingEquiv (f := eQ.symm.toRingEquiv)
+    let eQB : Q₀ ≃ₐ[B] Q₁ := AlgEquiv.ofCommutes (e := eQ.symm.toRingEquiv)
       (fun b ↦ by change eQ.symm (eQ (algebraMap B Q₁ b)) = _; simp)
     exact ⟨T, hT, hBT, hTsmooth, U, ⟨eQB.trans e⟩⟩
   have hQ₀D : letI : Algebra Q₀ D₀ := (algebraMap Q₀ D₀).toAlgebra;
@@ -235,7 +235,7 @@ theorem exists_popescu_coefficient_start
       IsLocalization.ringEquivOfRingEquiv (Localization U') (Localization U)
         eU.toRingEquiv hU
     let eL : Localization U' ≃ₐ[B] Localization U :=
-      AlgEquiv.ofRingEquiv (f := er) (fun b ↦ by
+      AlgEquiv.ofCommutes (e := er) (fun b ↦ by
         rw [IsScalarTower.algebraMap_apply B T' (Localization U')]
         change IsLocalization.ringEquivOfRingEquiv (Localization U') (Localization U)
           eU.toRingEquiv hU (algebraMap T' (Localization U') (algebraMap B T' b)) = _

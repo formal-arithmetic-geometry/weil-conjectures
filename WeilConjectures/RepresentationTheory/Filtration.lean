@@ -54,7 +54,7 @@ noncomputable def Equiv.tprodCongr (e : ρ.Equiv σ) (e₁ : ρ₁.Equiv σ₁) 
     (ρ.tprod ρ₁).Equiv (σ.tprod σ₁) :=
   .mk (TensorProduct.congr e.toLinearEquiv e₁.toLinearEquiv) fun w ↦ by
     refine TensorProduct.ext' fun x y ↦ ?_
-    simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply, tprod_apply,
+    simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply, tprod_apply,
       TensorProduct.map_tmul, TensorProduct.congr_tmul]
     rw [e.toLinearEquiv_apply, e₁.toLinearEquiv_apply, e.toLinearEquiv_apply,
       e₁.toLinearEquiv_apply, e.isIntertwining, e₁.isIntertwining]

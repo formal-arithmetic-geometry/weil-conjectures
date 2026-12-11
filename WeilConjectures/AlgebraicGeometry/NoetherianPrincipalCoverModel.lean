@@ -54,7 +54,7 @@ theorem exists_finiteType_principal_cover_model
     obtain ⟨j, hj⟩ := hcover q
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨j, hj⟩
   obtain ⟨J, hJ, hu⟩ := (Ideal.span_eq_top_iff_finite (Set.range g)).mp hunit
-  choose j hj using fun x : J ↦ hJ x.2
+  choose j hj using fun x : J ↦ hJ x.property
   have hu' : Ideal.span (Set.range (fun x : J ↦ (x : S))) = ⊤ := by
     convert hu using 2
     ext x

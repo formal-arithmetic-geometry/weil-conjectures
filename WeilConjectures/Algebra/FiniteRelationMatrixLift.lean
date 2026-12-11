@@ -42,7 +42,7 @@ theorem exists_stage_finite_relation_matrix
     exact (ConcreteCategory.congr_hom (colimit.w F (f p)) (a p)).trans (ha p)
   refine ⟨j, Matrix.toLin' (fun r c ↦ b (r, c)), ?_⟩
   intro r c
-  simpa only [Matrix.toLin'_apply, Matrix.mulVec_single_one, Matrix.col_apply] using
+  simpa only [Matrix.mulVecLin_apply, Matrix.mulVec_single_one, Matrix.col_apply] using
     hb (r, c)
 
 end ModuleCat

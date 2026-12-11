@@ -133,7 +133,7 @@ theorem isZero_upperStar_homology_rightDerivedLowerShriek_singleFunctor
     let r : g ⁻¹' {y} → (sheafSupport G ∩ f ⁻¹' {y} : Set X) :=
       fun x ↦ ⟨i.base x.1, hi ▸ Set.mem_range_self _, x.2⟩
     refine Topology.IsInducing.topologicalKrullDim_le (f := r)
-      (.of_comp (g := Subtype.val) (by fun_prop) continuous_subtype_val ?_)
+      (.of_comp (g := Subtype.val) (by fun_prop) continuous_subtypeVal ?_)
     exact i.isClosedEmbedding.isInducing.comp Topology.IsInducing.subtypeVal
   have : HasInvertibleExponent Λ (Spec (.of Ω)) := HasInvertibleExponent.of_hom (s ≫ aY)
   have : IsConstructibleSheaf (((i)^*[ModuleCat.{u + 1} Λ]).obj G) :=

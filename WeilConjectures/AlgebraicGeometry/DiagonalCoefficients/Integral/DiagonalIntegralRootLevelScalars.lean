@@ -196,7 +196,7 @@ private theorem integralMap_comp (l : ℕ) [Fact l.Prime]
       ((continuous_induced_rng (f := algebraMap E.1 (PadicAlgCl l))).mpr
         (show Continuous fun x : PadicAlgCl.integers l (bottomField l).1 ↦
           algebraMap (bottomField l).1 (PadicAlgCl l) (x : (bottomField l).1) from
-          continuous_induced_dom.comp continuous_subtype_val)) _
+          continuous_induced_dom.comp continuous_subtypeVal)) _
   let b := (sheafCompose (coherentTopology Profinite.{u})
     (forget₂ RingCat.{u + 1} Ab.{u + 1})).map
       (Profinite.continuousMapRingSheafMap j hj)

@@ -104,7 +104,7 @@ theorem _root_.Dense.finite_compl_of_topologicalKrullDim_le_one {X : Type*} [Top
     obtain ⟨u, huV, huU⟩ := hd.inter_open_nonempty V hVo hVne
     have : IrreducibleSpace Z := isIrreducible_iff_irreducibleSpace.mp hZ.1
     have hdim : topologicalKrullDim Z ≤ 1 := (topologicalKrullDim_subspace_le X Z).trans h
-    have hU' : IsOpen (Subtype.val ⁻¹' U : Set Z) := hU.preimage continuous_subtype_val
+    have hU' : IsOpen (Subtype.val ⁻¹' U : Set Z) := hU.preimage continuous_subtypeVal
     have hc := hU'.isClosed_singleton_of_mem_compl hdim ⟨⟨u, hVZ huV⟩, huU⟩
       (x := ⟨x, mem_irreducibleComponent⟩) hx
     simpa using hZc.isClosedMap_subtype_val _ hc
@@ -194,7 +194,7 @@ private theorem exists_pairing_of_rescale_equiv
   erw [hE', map_smul, S.map_frobenius]
   erw [LinearEquiv.dualMap_apply]
   rw [LinearMap.smul_apply, FrobeniusModule.dual_frobenius_apply, LinearMap.comp_apply,
-    FrobeniusModule.Equiv.symm_map_frobenius e y, LinearEquiv.coe_coe,
+    FrobeniusModule.Equiv.symm_map_frobenius e y, LinearEquiv.coe_toLinearMap,
     LinearEquiv.symm_apply_apply, smul_eq_mul]
   rfl
 

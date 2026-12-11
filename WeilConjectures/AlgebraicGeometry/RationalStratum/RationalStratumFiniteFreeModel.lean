@@ -444,7 +444,7 @@ private theorem coefficientSquare {S X : Scheme.{u}} (h : S ⟶ X) :
       integralPullback l E h ≫ integralRationalCoefficientMap l E S := by
   let := coefficientExtensionNormedField l E
   exact continuousCoefficientPullback_naturality (inclusion l E)
-    (continuous_uliftUp.comp (continuous_subtype_val.comp continuous_uliftDown)) h
+    (continuous_uliftUp.comp (continuous_subtypeVal.comp continuous_uliftDown)) h
 
 end Coefficients
 

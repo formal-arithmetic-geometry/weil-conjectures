@@ -14,6 +14,7 @@ public import Mathlib.Algebra.Category.Ring.Limits
 
 import Mathlib.Algebra.Homology.GrothendieckAbelian
 import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Colim
+import Mathlib.CategoryTheory.Filtered.Connected
 import WeilConjectures.Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
 
 /-!

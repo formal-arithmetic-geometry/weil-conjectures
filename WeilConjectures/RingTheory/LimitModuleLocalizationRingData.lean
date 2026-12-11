@@ -143,18 +143,18 @@ private theorem presentationSystem
     (F : I ⥤ CommRingCat.{u}) (c : Cocone F) (hc : IsColimit c)
     (Q : CommRingCat.{u}) (aQ : c.pt →+* Q) (hfp : aQ.FinitePresentation) :
     ∃ i₀ : I, ∃ D : {i : I // i₀ ≤ i} ⥤ CommRingCat.{u},
-      ∃ (σ : ∀ i : {i : I // i₀ ≤ i}, F.obj i.1 →+* D.obj i)
+      ∃ (σ : ∀ i : {i : I // i₀ ≤ i}, F.obj i.val →+* D.obj i)
         (e : (colimit D : CommRingCat.{u}) ≃+* Q),
         (∀ i, (σ i).FiniteType) ∧
         (∀ i, e.toRingHom.comp ((colimit.ι D i).hom.comp (σ i)) =
-          aQ.comp (c.ι.app i.1).hom) ∧
+          aQ.comp (c.ι.app i.val).hom) ∧
         (∀ (i j : {i : I // i₀ ≤ i}) (h : i ≤ j),
           (D.map (homOfLE h)).hom.comp (σ i) =
             (σ j).comp (F.map (homOfLE h)).hom) ∧
         (∀ (i j : {i : I // i₀ ≤ i}) (h : i ≤ j),
           IsPushout (CommRingCat.ofHom (σ i)) (F.map (homOfLE h))
             (D.map (homOfLE h)) (CommRingCat.ofHom (σ j))) ∧
-        (∀ i, IsPushout (CommRingCat.ofHom (σ i)) (c.ι.app i.1)
+        (∀ i, IsPushout (CommRingCat.ofHom (σ i)) (c.ι.app i.val)
           (colimit.ι D i) (CommRingCat.ofHom (e.symm.toRingHom.comp aQ))) := by
   classical
   obtain ⟨i₀, Q₀, g₀, hg₀, k₀, hp⟩ :=
@@ -169,16 +169,16 @@ private theorem presentationSystem
     { obj := fun i ↦ i.val
       map := fun {i j} h ↦ homOfLE (show i ≤ j from leOfHom h) }
   have : U.Final := by
-    change (Subtype.mono_coe (p := fun i ↦ i₀ ≤ i)).functor.Final
-    apply (Subtype.mono_coe _).final_functor_iff.mpr
+    change (Subtype.val_monotone (p := fun i ↦ i₀ ≤ i)).functor.Final
+    apply (Subtype.val_monotone _).final_functor_iff.mpr
     intro i
     obtain ⟨j, hij, h₀j⟩ := exists_ge_ge i i₀
     exact ⟨⟨j, h₀j⟩, hij⟩
-  let a (i : J) : F.obj i₀ ⟶ F.obj i.1 := F.map (homOfLE i.property)
+  let a (i : J) : F.obj i₀ ⟶ F.obj i.val := F.map (homOfLE i.property)
   have ha {i j : J} (h : i ⟶ j) : a i ≫ F.map (U.map h) = a j := by
     rw [← F.map_comp]
     rfl
-  have hac (i : J) : a i ≫ c.ι.app i.1 = c.ι.app i₀ := c.w _
+  have hac (i : J) : a i ≫ c.ι.app i.val = c.ι.app i₀ := c.w _
   let D : J ⥤ CommRingCat.{u} :=
     { obj := fun i ↦ pushout (a i) g₀
       map := fun {i j} h ↦ pushout.desc
@@ -198,7 +198,7 @@ private theorem presentationSystem
   let d : Cocone D :=
     { pt := Q
       ι :=
-        { app := fun i ↦ pushout.desc (c.ι.app i.1 ≫ CommRingCat.ofHom aQ) k₀ (by
+        { app := fun i ↦ pushout.desc (c.ι.app i.val ≫ CommRingCat.ofHom aQ) k₀ (by
             rw [← Category.assoc, hac, hp.w])
           naturality := by
             intro i j h
@@ -208,7 +208,7 @@ private theorem presentationSystem
               erw [Category.comp_id, pushout.inl_desc]
               rw [← Category.assoc, c.w]
             · simp [D] } }
-  have hfinal (i : J) : IsPushout (η.app i) (c.ι.app i.1) (d.ι.app i)
+  have hfinal (i : J) : IsPushout (η.app i) (c.ι.app i.val) (d.ι.app i)
       (CommRingCat.ofHom aQ) := by
     apply IsPushout.of_top (t := (IsPushout.of_hasPushout (a i) g₀).flip)
       (p := by simp [d])
@@ -228,7 +228,7 @@ private theorem presentationSystem
       RingHom.finiteType_respectsIso (a i) g₀ (RingHom.FiniteType.of_finitePresentation hg₀)
   · intro i
     have hh : η.app i ≫ colimit.ι D i ≫ eIso.hom =
-        c.ι.app i.1 ≫ CommRingCat.ofHom aQ := by
+        c.ι.app i.val ≫ CommRingCat.ofHom aQ := by
       rw [he]
       exact (hfinal i).w
     exact congrArg CommRingCat.Hom.hom hh
@@ -268,30 +268,30 @@ theorem exists_limit_module_localization_ring_data
           (∀ i, IsLocalRing (B.obj i)) ∧ (∀ i, IsLocalHom (κ i)) ∧
           (∀ (i j : {i : I // i₀ ≤ i}) (h : i ≤ j),
             IsLocalHom (B.map (homOfLE h)).hom) ∧
-          ∃ (τ₀ : ∀ i : {i : I // i₀ ≤ i}, F.obj i.1 →+* B.obj i),
+          ∃ (τ₀ : ∀ i : {i : I // i₀ ≤ i}, F.obj i.val →+* B.obj i),
             (∀ i, IsLocalHom (τ₀ i)) ∧ (∀ i, (τ₀ i).EssFiniteType) ∧
-            (∀ i, (κ i).comp (τ₀ i) = τ.comp (c.ι.app i.1).hom) ∧
+            (∀ i, (κ i).comp (τ₀ i) = τ.comp (c.ι.app i.val).hom) ∧
             (∀ (i j : {i : I // i₀ ≤ i}) (h : i ≤ j),
               (B.map (homOfLE h)).hom.comp (τ₀ i) =
                 (τ₀ j).comp (F.map (homOfLE h)).hom) ∧
             (∀ (i j : {i : I // i₀ ≤ i}) (h : i ≤ j),
               letI := (τ₀ i).toAlgebra
               letI := (F.map (homOfLE h)).hom.toAlgebra
-              (∃ φ : B.obj i ⊗[F.obj i.1] F.obj j.1 →+* B.obj j,
-                (∀ (x : B.obj i) (y : F.obj j.1),
-                  φ (x ⊗ₜ[F.obj i.1] y) =
+              (∃ φ : B.obj i ⊗[F.obj i.val] F.obj j.val →+* B.obj j,
+                (∀ (x : B.obj i) (y : F.obj j.val),
+                  φ (x ⊗ₜ[F.obj i.val] y) =
                     (B.map (homOfLE h)).hom x * τ₀ j y) ∧
                 (letI := φ.toAlgebra
-                 ∃ U : Submonoid (B.obj i ⊗[F.obj i.1] F.obj j.1),
+                 ∃ U : Submonoid (B.obj i ⊗[F.obj i.val] F.obj j.val),
                    IsLocalization U (B.obj j)))) ∧
             (∀ i : {i : I // i₀ ≤ i},
               letI := (τ₀ i).toAlgebra
-              letI : Algebra (F.obj i.1) c.pt := (c.ι.app i.1).hom.toAlgebra
-              (∃ φ : B.obj i ⊗[F.obj i.1] c.pt →+* T,
+              letI : Algebra (F.obj i.val) c.pt := (c.ι.app i.val).hom.toAlgebra
+              (∃ φ : B.obj i ⊗[F.obj i.val] c.pt →+* T,
                 (∀ (x : B.obj i) (y : c.pt),
-                  φ (x ⊗ₜ[F.obj i.1] y) = κ i x * τ y) ∧
+                  φ (x ⊗ₜ[F.obj i.val] y) = κ i x * τ y) ∧
                 (letI := φ.toAlgebra
-                 ∃ U : Submonoid (B.obj i ⊗[F.obj i.1] c.pt), IsLocalization U T))) := by
+                 ∃ U : Submonoid (B.obj i ⊗[F.obj i.val] c.pt), IsLocalization U T))) := by
   classical
   have _ := hF
   have : Small.{u} P := Algebra.FiniteType.small (R := c.pt) (S := P)
@@ -337,9 +337,9 @@ theorem exists_limit_module_localization_ring_data
       rfl
   obtain ⟨B, β, ιB, hcol, hιBfinite, hβlocal, hιBcomp, hιBloc⟩ :=
     localizedSystem D T g V hV
-  let τ₀ (i : J) : F.obj i.1 →+* B.obj i := (ιB.app i).hom.comp (σ i)
+  let τ₀ (i : J) : F.obj i.val →+* B.obj i := (ιB.app i).hom.comp (σ i)
   have hcomp (i : J) :
-      (β.app i).hom.comp (τ₀ i) = τ.comp (c.ι.app i.1).hom := by
+      (β.app i).hom.comp (τ₀ i) = τ.comp (c.ι.app i.val).hom := by
     change (β.app i).hom.comp ((ιB.app i).hom.comp (σ i)) = _
     rw [← RingHom.comp_assoc, hιBcomp]
     change fQ.comp (e.toRingHom.comp ((colimit.ι D i).hom.comp (σ i))) = _
@@ -372,7 +372,7 @@ theorem exists_limit_module_localization_ring_data
       infer_instance
     exact isLocalHom_of_comp (B.map (homOfLE h)).hom (β.app j).hom
   · intro i
-    have : IsLocalHom (c.ι.app i.1).hom := hcLocal i.1
+    have : IsLocalHom (c.ι.app i.val).hom := hcLocal i.val
     have : IsLocalHom ((β.app i).hom.comp (τ₀ i)) := by
       rw [hcomp]
       infer_instance
@@ -397,8 +397,8 @@ theorem exists_limit_module_localization_ring_data
       rw [he]
       exact hy
     have hm := congrArg CommRingCat.Hom.hom (ιB.naturality (homOfLE h))
-    obtain ⟨φ, hφ, hloc⟩ := exists_localized_pushout_tensor (F.obj i.1) (D.obj i)
-      (F.obj j.1) (D.obj j) (B.obj i) (B.obj j) (σ i)
+    obtain ⟨φ, hφ, hloc⟩ := exists_localized_pushout_tensor (F.obj i.val) (D.obj i)
+      (F.obj j.val) (D.obj j) (B.obj i) (B.obj j) (σ i)
       (F.map (homOfLE h)).hom (D.map (homOfLE h)).hom (σ j) (hpush i j h)
       (ιB.app i).hom (ιB.app j).hom (B.map (homOfLE h)).hom hm.symm
       (q i).primeCompl (q j).primeCompl hn (hιBloc i) (hιBloc j)
@@ -412,8 +412,8 @@ theorem exists_limit_module_localization_ring_data
       change fQ (e (e.symm (aQ x))) = τ x
       rw [e.apply_symm_apply]
       exact DFunLike.congr_fun hfQ x
-    obtain ⟨φ, hφ, hloc⟩ := exists_localized_pushout_tensor (F.obj i.1) (D.obj i)
-      c.pt (colimit D) (B.obj i) T (σ i) (c.ι.app i.1).hom
+    obtain ⟨φ, hφ, hloc⟩ := exists_localized_pushout_tensor (F.obj i.val) (D.obj i)
+      c.pt (colimit D) (B.obj i) T (σ i) (c.ι.app i.val).hom
       (colimit.ι D i).hom (e.symm.toRingHom.comp aQ) (hfinal i)
       (ιB.app i).hom g (β.app i).hom (hιBcomp i)
       (q i).primeCompl qL.primeCompl hn (hιBloc i) hqL

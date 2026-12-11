@@ -563,7 +563,7 @@ instance isLocallySurjective_continuousMapLanHom [T2Space T] [TotallyDisconnecte
         continuous_uliftUp.comp (c.continuous.subtype_mk _)⟩
     obtain ⟨ψ, hψ⟩ := exists_hom_profiniteTestObject X c'
     let incl : C(K, T) := ⟨fun k ↦ (k : ULift.{u} (Set.range c)).down.1,
-      continuous_subtype_val.comp continuous_uliftDown⟩
+      continuous_subtypeVal.comp continuous_uliftDown⟩
     refine ⟨((profiniteToProEtOf X).op.leftKanExtension
       (Profinite.continuousMapRingObj.{u} T).obj).map ψ.op
         (((profiniteToProEtOf X).op.leftKanExtensionUnit
@@ -590,7 +590,7 @@ lemma map_eq_zero_of_continuousMapLanHom_app_eq_zero [T2Space T] {U : X.ProEt}
   have : CompactSpace {s : S // g.down s = 0} :=
     isCompact_iff_compactSpace.1 (isClosed_eq g.down.continuous continuous_const).isCompact
   let S' : Profinite.{u} := Profinite.of {s : S // g.down s = 0}
-  let j : S' ⟶ S := ConcreteCategory.ofHom ⟨Subtype.val, continuous_subtype_val⟩
+  let j : S' ⟶ S := ConcreteCategory.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
   let c' : C(W.left, S') :=
     ⟨fun w ↦ (⟨profiniteTestObjectProj X S ((f ≫ ψ).left.base w), hz' w⟩ :
       {s : S // g.down s = 0}), by fun_prop⟩

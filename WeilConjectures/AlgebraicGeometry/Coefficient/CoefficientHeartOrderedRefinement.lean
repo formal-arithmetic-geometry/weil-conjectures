@@ -84,12 +84,12 @@ private theorem exists_ordered_irreducible_refinement
     · intro b; exact Fin.elim0 b
     · intro b; exact Fin.elim0 b
     · intro k; simpa using S.isClosed
-  have : Nonempty (S : Set T) := (Set.nonempty_iff_ne_empty.mpr hS).to_subtype
+  have : Nonempty (S : Set T) := (Set.ne_empty_iff_nonempty.mpr hS).to_subtype
   have : NoetherianSpace (S : Set T) :=
     (noetherianSpace_set_iff _).mpr (fun t _ ↦ NoetherianSpace.isCompact t)
   obtain ⟨W, hW, hWirr, a, hWa⟩ := exists_irreducible_open_piece
     (fun a ↦ (Subtype.val : S → T) ⁻¹' P a)
-    (fun a ↦ (hl a).preimage continuous_subtype_val) (by
+    (fun a ↦ (hl a).preimage continuous_subtypeVal) (by
       ext x
       simp only [mem_iUnion, mem_preimage, mem_univ, iff_true]
       exact mem_iUnion.mp (hc.symm ▸ x.property))
@@ -98,7 +98,7 @@ private theorem exists_ordered_irreducible_refinement
   have hUeq : (Subtype.val : S → T) '' W = U := by
     rw [← hVW, image_preimage_eq_inter_range, Subtype.range_coe]
   have hUirr : IsIrreducible U :=
-    hUeq ▸ hWirr.image Subtype.val continuous_subtype_val.continuousOn
+    hUeq ▸ hWirr.image Subtype.val continuous_subtypeVal.continuousOn
   have hUa : U ⊆ P a := by
     intro x hx
     exact hWa ((congrArg (fun B ↦ (⟨x, hx.2⟩ : S) ∈ B) hVW).mp hx.1)

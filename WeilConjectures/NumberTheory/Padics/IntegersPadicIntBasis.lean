@@ -96,7 +96,7 @@ theorem finite_integersPadicIntHom :
   let b := Module.finBasis ℚ_[l] E
   have hcont : Continuous fun x : integers l E ↦ b.equivFun x :=
     (LinearMap.continuous_of_finiteDimensional b.equivFun.toLinearMap).comp
-      continuous_subtype_val
+      continuous_subtypeVal
   obtain ⟨C, hC⟩ := isCompact_univ.exists_bound_of_continuousOn hcont.continuousOn
   have hl0 : (1 : ℝ) < l := by exact_mod_cast (Fact.out : l.Prime).one_lt
   obtain ⟨N, hN⟩ := exists_pow_lt_of_lt_one (show (0 : ℝ) < 1 / (|C| + 1) by positivity)

@@ -350,7 +350,7 @@ theorem exists_inv_mem_maximalIdeal_of_notMem {K : Type u} [Field K] (p : X ⟶ 
   choose n hn b hb hb' using fun x (hx : x ∉ U) ↦ (key x hx).2
   -- the boundary is finite
   have hfin : ((U : Set X)ᶜ).Finite := U.isOpen.finite_compl_of_topologicalKrullDim_le_one
-    (IsCurve.krullDim_le_one p) (Set.nonempty_iff_ne_empty.mpr fun h ↦ by
+    (IsCurve.krullDim_le_one p) (Set.ne_empty_iff_nonempty.mpr fun h ↦ by
       obtain ⟨y⟩ := ‹Nonempty U›
       exact (h ▸ y.2 : y.1 ∈ (∅ : Set X)))
   let N : ℕ := ∏ x ∈ hfin.toFinset.attach, n x.1 (hfin.mem_toFinset.mp x.2)

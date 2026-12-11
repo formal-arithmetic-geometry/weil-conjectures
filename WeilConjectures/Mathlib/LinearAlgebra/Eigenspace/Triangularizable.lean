@@ -123,7 +123,7 @@ theorem exists_basis_isUpperTriangular_toMatrix [IsAlgClosed K] [FiniteDimension
   set n := finrank K V
   obtain ⟨F, hmono, hinv, hdim⟩ := exists_complete_invariant_flag f
   have hlt : ∀ i : Fin n, ∃ v ∈ F i.succ, v ∉ F i.castSucc := fun i ↦
-    IsConcreteLE.exists_of_lt <| lt_of_le_of_ne (hmono (Fin.castSucc_le_succ i)) fun h ↦ by
+    exists_mem_notMem_of_lt <| lt_of_le_of_ne (hmono (Fin.castSucc_le_succ i)) fun h ↦ by
       have := congrArg (fun p : Submodule K V ↦ finrank K p) h
       simp only [hdim, Fin.val_castSucc, Fin.val_succ] at this
       omega

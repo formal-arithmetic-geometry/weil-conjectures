@@ -56,7 +56,7 @@ private theorem exists_compatible_equiv
   have : IsScalarTower (IsLocalRing.ResidueField A) (IsLocalRing.ResidueField B) L :=
     IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
   let e₁ : IsLocalRing.ResidueField A ≃ₐ[IsLocalRing.ResidueField A]
-      IsLocalRing.ResidueField B := AlgEquiv.ofRingEquiv (f := e₀) fun _ ↦ rfl
+      IsLocalRing.ResidueField B := AlgEquiv.ofCommutes (e := e₀) fun _ ↦ rfl
   have : Algebra.IsSeparable (IsLocalRing.ResidueField A)
       (IsLocalRing.ResidueField B) := AlgEquiv.Algebra.isSeparable e₁
   have : Algebra.IsSeparable (IsLocalRing.ResidueField A) L :=

@@ -88,31 +88,31 @@ private theorem spread_split
   let lN := TensorProduct.mk R L N 1
   obtain ⟨ψ, s, hψ⟩ := Module.FinitePresentation.exists_lift_of_isLocalizedModule
     p.primeCompl lM ((v.restrictScalars R).comp lN)
-  have h : lM.comp (ψ.comp φ) = lM.comp (s.1 • LinearMap.id) := by
+  have h : lM.comp (ψ.comp φ) = lM.comp (s.val • LinearMap.id) := by
     ext x
     have hh := LinearMap.congr_fun hψ (φ x)
     have hh' := LinearMap.congr_fun hv (TensorProduct.tmul R (1 : L) x)
     change TensorProduct.tmul R (1 : L) (ψ (φ x)) =
-      s.1 • v (TensorProduct.tmul R (1 : L) (φ x)) at hh
+      s.val • v (TensorProduct.tmul R (1 : L) (φ x)) at hh
     have hval : v (TensorProduct.tmul R (1 : L) (φ x)) = TensorProduct.tmul R (1 : L) x := hh'
     simpa [lM, hval] using hh
   obtain ⟨t, ht⟩ := Module.Finite.exists_smul_of_comp_eq_of_isLocalizedModule
-    p.primeCompl lM (ψ.comp φ) (s.1 • LinearMap.id) h
-  let f : R := s.1 * t.1
+    p.primeCompl lM (ψ.comp φ) (s.val • LinearMap.id) h
+  let f : R := s.val * t.val
   let A := Localization.Away f
   have hu : IsUnit (algebraMap R A f) := IsLocalization.Away.algebraMap_isUnit f
-  have hs : IsUnit (algebraMap R A s.1) :=
-    isUnit_of_dvd_unit (map_dvd (algebraMap R A) (Dvd.intro t.1 rfl)) hu
-  have ht' : IsUnit (algebraMap R A t.1) :=
-    isUnit_of_dvd_unit (map_dvd (algebraMap R A) (Dvd.intro s.1 (mul_comm _ _))) hu
+  have hs : IsUnit (algebraMap R A s.val) :=
+    isUnit_of_dvd_unit (map_dvd (algebraMap R A) (Dvd.intro t.val rfl)) hu
+  have ht' : IsUnit (algebraMap R A t.val) :=
+    isUnit_of_dvd_unit (map_dvd (algebraMap R A) (Dvd.intro s.val (mul_comm _ _))) hu
   have heq : (ψ.baseChange A).comp (φ.baseChange A) =
-      (algebraMap R A s.1) • LinearMap.id := by
+      (algebraMap R A s.val) • LinearMap.id := by
     apply ht'.smul_left_cancel.mp
-    change t.1 • (ψ.comp φ) = t.1 • (s.1 • LinearMap.id) at ht
+    change t.val • (ψ.comp φ) = t.val • (s.val • LinearMap.id) at ht
     have hh := congrArg (LinearMap.baseChange A) ht
     simpa only [LinearMap.baseChange_smul, LinearMap.baseChange_comp,
       LinearMap.baseChange_id, algebraMap_smul] using hh
-  refine ⟨f, (p.primeCompl.mul_mem s.2 t.2), (↑(hs.unit⁻¹) : A) • ψ.baseChange A, ?_⟩
+  refine ⟨f, (p.primeCompl.mul_mem s.property t.property), (↑(hs.unit⁻¹) : A) • ψ.baseChange A, ?_⟩
   rw [LinearMap.smul_comp, heq, smul_smul, IsUnit.val_inv_mul, one_smul]
 
 /-- Let `φ : P₁ → P₂` be a map of finite projective modules and `p` a prime. If `φ` is injective
@@ -169,7 +169,7 @@ theorem finiteProjectiveCokernel_residue_localization
       refine ⟨eM.symm x, eN.injective ?_⟩
       change eN.toLinearMap _ = _
       rw [← LinearMap.comp_apply, hcomm, LinearMap.comp_apply]
-      simpa only [LinearEquiv.coe_coe, eM.apply_symm_apply] using hx
+      simpa only [LinearEquiv.coe_toLinearMap, eM.apply_symm_apply] using hx
     let q := LinearMap.range l
     have hzero : (q.mkQ.baseChange K).comp (l.baseChange K) = 0 := by
       rw [← LinearMap.baseChange_comp, l.exact_map_mkQ_range.linearMap_comp_eq_zero,

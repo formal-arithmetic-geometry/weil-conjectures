@@ -582,7 +582,7 @@ theorem ker_restrictionHom_eq_boundaryInertia :
     rw [Subgroup.coe_map, Subgroup.coe_inf]
     exact (((isCompact_ker_weilGroupDeg pU sU GU).inter_left
       (Subgroup.isClosed_topologicalClosure _)).image
-        (continuous_fst.comp continuous_subtype_val)).isClosed
+        (continuous_fst.comp continuous_subtypeVal)).isClosed
   -- it is normal, being normalised by the dense Weil group
   have hHn : H.Normal := by
     let S : Subgroup GU :=

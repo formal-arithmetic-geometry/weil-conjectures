@@ -102,7 +102,7 @@ private theorem finiteModels_residue_discrete (ℓ : ℕ) [Fact ℓ.Prime]
     apply I.toAddSubgroup.isOpen_of_mem_nhds (g := 0)
     have ho : IsOpen ((fun x : PadicAlgCl.integers ℓ E.1 ↦ (x : E.1)) ⁻¹'
         Metric.ball 0 ‖(q : E.1)‖) :=
-      Metric.isOpen_ball.preimage continuous_subtype_val
+      Metric.isOpen_ball.preimage continuous_subtypeVal
     apply Filter.mem_of_superset (ho.mem_nhds (by
       change dist (0 : E.1) 0 < ‖(q : E.1)‖
       simpa only [dist_self] using norm_pos_iff.mpr hq))
@@ -207,7 +207,7 @@ theorem diagonalUniformizer_pointResolution
         rw [hg] at hh
         exact hh
       let y : C(S, O) := ⟨fun z ↦ ⟨(x.down z : E.1) / (r : E.1), hdiv x.down hx' z⟩,
-        ((continuous_subtype_val.comp x.down.continuous).div_const (r : E.1)).subtype_mk _⟩
+        ((continuous_subtypeVal.comp x.down.continuous).div_const (r : E.1)).subtype_mk _⟩
       refine ⟨ULift.up y, ?_⟩
       apply ULift.ext
       apply ContinuousMap.ext

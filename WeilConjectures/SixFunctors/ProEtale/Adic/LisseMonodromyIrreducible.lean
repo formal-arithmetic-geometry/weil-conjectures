@@ -116,7 +116,7 @@ lemma exists_hom_range_eq (hM : M.IsEquivalenceAt t) {G : LisseSheaf l Y}
   obtain ⟨G', e, he⟩ := hM.essSurj S.toSubmodule S.toRepresentation
     (hM.continuous_toRepresentation S)
   obtain ⟨a, ha⟩ := hM.full (S.toSubmodule.subtype ∘ₗ e.toLinearMap) fun g v ↦ by
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, he]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, he]
     rfl
   refine ⟨G', a, ?_, ?_⟩
   · rw [show lisseStalkMap t a = _ from ha]

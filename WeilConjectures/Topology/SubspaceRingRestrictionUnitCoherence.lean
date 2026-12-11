@@ -43,12 +43,12 @@ namespace TopCat.Sheaf
 
 /-- Inclusion of an arbitrary subspace. -/
 def subspaceInclusion {Z : TopCat.{u}} (E : Set Z) : TopCat.of E ⟶ Z :=
-  TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
+  TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
 
 /-- Factor the subspace inclusion through an open neighbourhood. -/
 def subspaceToOpen {Z : TopCat.{u}} (E : Set Z) (V : Opens Z) (h : E ⊆ V) :
     TopCat.of E ⟶ TopCat.of V :=
-  TopCat.ofHom ⟨fun x ↦ ⟨x.1, h x.2⟩, continuous_subtype_val.subtype_mk _⟩
+  TopCat.ofHom ⟨fun x ↦ ⟨x.1, h x.2⟩, continuous_subtypeVal.subtype_mk _⟩
 
 section Coefficients
 

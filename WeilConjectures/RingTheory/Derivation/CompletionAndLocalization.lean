@@ -91,7 +91,7 @@ private theorem rawQuotientDerivative_compatible {R : Type u} [CommRing R]
     AdicCompletion.transitionMap I R hmn (rawQuotientDerivative D I n x) =
       rawQuotientDerivative D I m
         (AdicCompletion.transitionMap I R (Nat.succ_le_succ hmn) x) := by
-  induction x using Quotient.inductionOn' with
+  induction x using Quotient.inductionOn with
   | _ a =>
     change AdicCompletion.transitionMap I R hmn
       (rawQuotientDerivative D I n (Ideal.Quotient.mk _ a)) = _
@@ -119,8 +119,8 @@ private theorem rawQuotientDerivative_leibniz {R : Type u} [CommRing R]
     rawQuotientDerivative D I n (x * y) =
       AdicCompletion.transitionMap I R (Nat.le_succ n) x * rawQuotientDerivative D I n y +
       AdicCompletion.transitionMap I R (Nat.le_succ n) y * rawQuotientDerivative D I n x := by
-  induction x using Quotient.inductionOn' with | _ a =>
-    induction y using Quotient.inductionOn' with | _ b =>
+  induction x using Quotient.inductionOn with | _ a =>
+    induction y using Quotient.inductionOn with | _ b =>
       change Ideal.Quotient.mk _ (D (a * b)) = _
       rw [D.leibniz]
       simp only [smul_eq_mul]
@@ -143,7 +143,7 @@ private theorem rawQuotientDerivative_factor {R : Type u} [CommRing R]
       (rawQuotientDerivative D I n z) =
     quotientDerivative D I n
       (Submodule.factor (show (I ^ (n + 1) • ⊤ : Ideal R) ≤ I ^ (n + 1) by simp) z) := by
-  induction z using Quotient.inductionOn' with
+  induction z using Quotient.inductionOn with
   | _ a =>
     change Submodule.factor _
       (rawQuotientDerivative D I n (Ideal.Quotient.mk _ a)) = _

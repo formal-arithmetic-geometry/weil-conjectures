@@ -86,22 +86,22 @@ instance FiniteSubext.instNonempty : Nonempty (FiniteSubext F E) := ⟨⟨⊥, i
 
 instance FiniteSubext.instIsDirected : IsDirected (FiniteSubext F E) (· ≤ ·) where
   directed L₁ L₂ := by
-    have := L₁.2
-    have := L₂.2
-    exact ⟨⟨L₁.1 ⊔ L₂.1, IntermediateField.finiteDimensional_sup _ _⟩, le_sup_left (a := L₁.1),
-      le_sup_right (a := L₁.1)⟩
+    have := L₁.property
+    have := L₂.property
+    exact ⟨⟨L₁.val ⊔ L₂.val, IntermediateField.finiteDimensional_sup _ _⟩, le_sup_left (a := L₁.val),
+      le_sup_right (a := L₁.val)⟩
 
 instance FiniteSubext.instIsFiltered : IsFiltered (FiniteSubext F E) :=
   @isFiltered_of_directed_le_nonempty _ _ (FiniteSubext.instIsDirected F E) _
 
 /-- The diagram `L ↦ E ⊗_L E` over the finite subextensions of `E/F`. -/
 noncomputable def diagonalDiagram : FiniteSubext F E ⥤ CommRingCat.{u} where
-  obj L := .of (E ⊗[L.1] E)
+  obj L := .of (E ⊗[L.val] E)
   map {L L'} f :=
-    letI : Algebra L.1 L'.1 := (IntermediateField.inclusion (leOfHom f)).toRingHom.toAlgebra
-    haveI : IsScalarTower L.1 L'.1 E := IsScalarTower.of_algebraMap_eq (fun _ ↦ rfl)
+    letI : Algebra L.val L'.val := (IntermediateField.inclusion (leOfHom f)).toRingHom.toAlgebra
+    haveI : IsScalarTower L.val L'.val E := IsScalarTower.of_algebraMap_eq (fun _ ↦ rfl)
     CommRingCat.ofHom
-      (Algebra.TensorProduct.mapOfCompatibleSMul L'.1 L.1 E E E).toRingHom
+      (Algebra.TensorProduct.mapOfCompatibleSMul L'.val L.val E E E).toRingHom
   map_id L := by
     refine CommRingCat.hom_ext (RingHom.ext fun x ↦ ?_)
     induction x using TensorProduct.inductionOn with
@@ -117,7 +117,7 @@ noncomputable def diagonalDiagram : FiniteSubext F E ⥤ CommRingCat.{u} where
 noncomputable def diagonalCocone : Cocone (diagonalDiagram F E) where
   pt := .of E
   ι :=
-    { app L := CommRingCat.ofHom (Algebra.TensorProduct.lmul' L.1 (S := E)).toRingHom
+    { app L := CommRingCat.ofHom (Algebra.TensorProduct.lmul' L.val (S := E)).toRingHom
       naturality L L' f := by
         refine CommRingCat.hom_ext (RingHom.ext fun x ↦ ?_)
         induction x using TensorProduct.inductionOn with
@@ -139,15 +139,15 @@ lemma diagonalCocone_aux (s : Cocone (diagonalDiagram F E)) (L : FiniteSubext F 
   have h₀ (M : FiniteSubext F E) (d : E) :
       (s.ι.app M).hom (d ⊗ₜ 1) = (s.ι.app ⟨⊥, inferInstance⟩).hom (d ⊗ₜ 1) :=
     ConcreteCategory.congr_hom (s.w (homOfLE (show (⟨⊥, inferInstance⟩ : FiniteSubext F E) ≤ M from
-      (bot_le : (⊥ : IntermediateField F E) ≤ M.1)))) (d ⊗ₜ 1)
+      (bot_le : (⊥ : IntermediateField F E) ≤ M.val)))) (d ⊗ₜ 1)
   refine ⟨h₀ L c, ?_⟩
   obtain ⟨M, hLM, hcM⟩ :=
     @directed_of (FiniteSubext F E) (· ≤ ·) (FiniteSubext.instIsDirected F E) L
     (FiniteSubext.adjoin (F := F) c)
-  have hc : c ∈ M.1 := hcM (IntermediateField.mem_adjoin_simple_self F c)
+  have hc : c ∈ M.val := hcM (IntermediateField.mem_adjoin_simple_self F c)
   have h1 := ConcreteCategory.congr_hom (s.w (homOfLE hLM))
     (show (diagonalDiagram F E).obj L from (1 : E) ⊗ₜ c)
-  refine h1.symm.trans ((congrArg (s.ι.app M).hom (one_tmul_eq_tmul_one M.1 hc)).trans ?_)
+  refine h1.symm.trans ((congrArg (s.ι.app M).hom (one_tmul_eq_tmul_one M.val hc)).trans ?_)
   exact h₀ M c
 
 /-- **`E` is the filtered colimit of the rings `E ⊗_L E`** over the finite subextensions `L` of
@@ -159,7 +159,7 @@ noncomputable def isColimitDiagonalCocone : IsColimit (diagonalCocone F E) where
     refine CommRingCat.hom_ext (RingHom.ext fun x ↦ ?_)
     induction x using TensorProduct.inductionOn with
     | tmul a b =>
-      have hab : (a ⊗ₜ[L.1] b : E ⊗[L.1] E) = (a ⊗ₜ 1) * (1 ⊗ₜ b) := by
+      have hab : (a ⊗ₜ[L.val] b : E ⊗[L.val] E) = (a ⊗ₜ 1) * (1 ⊗ₜ b) := by
         rw [Algebra.TensorProduct.tmul_mul_tmul, mul_one, one_mul]
       change (s.ι.app ⟨⊥, inferInstance⟩).hom ((a * b) ⊗ₜ 1) = (s.ι.app L).hom (a ⊗ₜ b)
       rw [hab, map_mul, (diagonalCocone_aux s L a).1, (diagonalCocone_aux s L b).2]
@@ -178,17 +178,17 @@ noncomputable def isColimitDiagonalCocone : IsColimit (diagonalCocone F E) where
 variable (F E) in
 /-- The diagram `L ↦ L` of the finite subextensions of `E/F`. -/
 noncomputable def subextDiagram : FiniteSubext F E ⥤ CommRingCat.{u} where
-  obj L := .of L.1
+  obj L := .of L.val
   map {L L'} f := CommRingCat.ofHom (IntermediateField.inclusion (leOfHom f)).toRingHom
 
 variable (F E) in
 /-- `E` as a cocone over its finite subextensions. -/
 noncomputable def subextCocone : Cocone (subextDiagram F E) where
   pt := .of E
-  ι := { app L := CommRingCat.ofHom (algebraMap L.1 E) }
+  ι := { app L := CommRingCat.ofHom (algebraMap L.val E) }
 
 /-- In a cocone over the finite subextensions, the image of `x ∈ L` does not depend on `L`. -/
-lemma subextCocone_aux (s : Cocone (subextDiagram F E)) (L : FiniteSubext F E) (x : L.1) :
+lemma subextCocone_aux (s : Cocone (subextDiagram F E)) (L : FiniteSubext F E) (x : L.val) :
     (s.ι.app (FiniteSubext.adjoin (x : E))).hom
       ⟨x, IntermediateField.mem_adjoin_simple_self F (x : E)⟩ = (s.ι.app L).hom x := by
   obtain ⟨M, hLM, hxM⟩ :=
@@ -207,19 +207,19 @@ noncomputable def isColimitSubextCocone : IsColimit (subextCocone F E) where
       map_mul' x y := by
         obtain ⟨M, hM₁, hM₂⟩ := @directed_of (FiniteSubext F E) (· ≤ ·)
           (FiniteSubext.instIsDirected F E) (FiniteSubext.adjoin x) (FiniteSubext.adjoin y)
-        have hx : x ∈ M.1 := hM₁ (IntermediateField.mem_adjoin_simple_self F x)
-        have hy : y ∈ M.1 := hM₂ (IntermediateField.mem_adjoin_simple_self F y)
+        have hx : x ∈ M.val := hM₁ (IntermediateField.mem_adjoin_simple_self F x)
+        have hy : y ∈ M.val := hM₂ (IntermediateField.mem_adjoin_simple_self F y)
         exact (subextCocone_aux s M ⟨x * y, mul_mem hx hy⟩).trans
-          ((map_mul (s.ι.app M).hom (⟨x, hx⟩ : M.1) ⟨y, hy⟩).trans (congrArg₂ (· * ·)
+          ((map_mul (s.ι.app M).hom (⟨x, hx⟩ : M.val) ⟨y, hy⟩).trans (congrArg₂ (· * ·)
             (subextCocone_aux s M ⟨x, hx⟩).symm (subextCocone_aux s M ⟨y, hy⟩).symm))
       map_zero' := (subextCocone_aux s ⟨⊥, inferInstance⟩ 0).trans (map_zero _)
       map_add' x y := by
         obtain ⟨M, hM₁, hM₂⟩ := @directed_of (FiniteSubext F E) (· ≤ ·)
           (FiniteSubext.instIsDirected F E) (FiniteSubext.adjoin x) (FiniteSubext.adjoin y)
-        have hx : x ∈ M.1 := hM₁ (IntermediateField.mem_adjoin_simple_self F x)
-        have hy : y ∈ M.1 := hM₂ (IntermediateField.mem_adjoin_simple_self F y)
+        have hx : x ∈ M.val := hM₁ (IntermediateField.mem_adjoin_simple_self F x)
+        have hy : y ∈ M.val := hM₂ (IntermediateField.mem_adjoin_simple_self F y)
         exact (subextCocone_aux s M ⟨x + y, add_mem hx hy⟩).trans
-          ((map_add (s.ι.app M).hom (⟨x, hx⟩ : M.1) ⟨y, hy⟩).trans (congrArg₂ (· + ·)
+          ((map_add (s.ι.app M).hom (⟨x, hx⟩ : M.val) ⟨y, hy⟩).trans (congrArg₂ (· + ·)
             (subextCocone_aux s M ⟨x, hx⟩).symm (subextCocone_aux s M ⟨y, hy⟩).symm)) }
   fac s L := by
     refine CommRingCat.hom_ext (RingHom.ext fun x ↦ ?_)

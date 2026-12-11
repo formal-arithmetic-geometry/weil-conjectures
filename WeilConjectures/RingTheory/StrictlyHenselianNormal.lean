@@ -183,7 +183,7 @@ theorem exists_residueField_map_atPrimeMap_eq
     change e.symm (φ (e _)) = _
     rw [h1, hφ, ← h1, RingEquiv.symm_apply_apply]
   let ψ : (integralClosure R Ω ⧸ Q) ≃ₐ[R ⧸ P] (integralClosure R Ω ⧸ Q) :=
-    AlgEquiv.ofRingEquiv hψ₀
+    AlgEquiv.ofCommutes _ hψ₀
   obtain ⟨⟨σ, hσ⟩, hσψ⟩ := Ideal.Quotient.stabilizerHom_surjective_integralClosure (K := K) P Q ψ
   refine ⟨σ, hσ, fun x ↦ ?_⟩
   obtain ⟨b, rfl⟩ : ∃ b, e (Ideal.Quotient.mk Q b) = x := by

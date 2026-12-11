@@ -375,7 +375,7 @@ private theorem exists_padicSubfield_point_basis (ℓ : ℕ) [Fact ℓ.Prime]
   let b := Module.finBasis E F
   have hb (i : Fin (Module.finrank E F)) : Continuous (b.coord i) :=
     ((b.coord i).restrictScalars ℚ_[ℓ]).continuous_of_finiteDimensional
-  have ha : Continuous (algebraMap E F) := continuous_subtype_val.subtype_mk _
+  have ha : Continuous (algebraMap E F) := continuous_subtypeVal.subtype_mk _
   let I := ULift.{u + 1} (Fin (Module.finrank E F))
   let R := continuousMapRingPresheaf.{u} E ⋙ forget₂ RingCat.{u + 1} Ab.{u + 1}
   have := preservesCoproducts_tensorLeft_presheaf R I
@@ -457,12 +457,12 @@ private noncomputable def sectionCoordinates {I : Type*}
 private noncomputable def scalarSection (U : Profinite.{u}) (x : PadicAlgCl ℓ)
     (f : C(U, E)) : PadicAlgCl.finiteIntermediateFieldValued ℓ U :=
   ⟨⟨fun t ↦ (f t : PadicAlgCl ℓ) * x,
-    (continuous_subtype_val.comp f.continuous).mul_const x⟩, by
+    (continuous_subtypeVal.comp f.continuous).mul_const x⟩, by
       have hx : FiniteDimensional ℚ_[ℓ] ℚ_[ℓ]⟮x⟯ :=
         IntermediateField.adjoin.finiteDimensional (Algebra.IsIntegral.isIntegral x)
       refine ⟨E.1 ⊔ ℚ_[ℓ]⟮x⟯, inferInstance, fun t ↦ ?_⟩
-      exact mul_mem (IsConcreteLE.le_iff.mp le_sup_left (f t).property)
-        (IsConcreteLE.le_iff.mp le_sup_right (IntermediateField.mem_adjoin_simple_self _ _))⟩
+      exact mul_mem (IsMemLE.le_iff_mem_imp_mem.mp le_sup_left (f t).property)
+        (IsMemLE.le_iff_mem_imp_mem.mp le_sup_right (IntermediateField.mem_adjoin_simple_self _ _))⟩
 
 private noncomputable def scalarSectionHom (U : Profinite.{u}) (x : PadicAlgCl ℓ) :
     C(U, E) →+ PadicAlgCl.finiteIntermediateFieldValued ℓ U where

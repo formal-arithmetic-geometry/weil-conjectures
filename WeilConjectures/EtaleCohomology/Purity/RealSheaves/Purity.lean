@@ -953,7 +953,7 @@ theorem IsLisse.comp_of_continuous (hρ : WC.IsLisse l ρ) (hcont : Continuous r
     rw [MonoidHom.mem_ker, ← MonoidHom.comp_apply, hdeg]
     exact g.2
   let r' : WU.geometric → WC.geometric := fun g ↦ ⟨r g, hgeo g⟩
-  have : Continuous r' := (hcont.comp continuous_subtype_val).subtype_mk _
+  have : Continuous r' := (hcont.comp continuous_subtypeVal).subtype_mk _
   exact (hρ.continuous_toMatrix b i i').comp this
 
 include hr in

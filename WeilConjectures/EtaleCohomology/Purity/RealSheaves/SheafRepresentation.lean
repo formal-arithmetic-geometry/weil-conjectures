@@ -280,7 +280,7 @@ theorem exists_equivalence_isLisse_of_lisseMonodromy
       .mk (f _) fun g ↦ LinearMap.ext (hf _ g)
     let dF : (fundamentalRep M D F.obj F.property).dual.Equiv (e.functor.obj F).obj.ρ.dual :=
       .mk (f F).dualMap fun g ↦ LinearMap.ext fun φ ↦ LinearMap.ext fun w ↦ by
-        simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.dualMap_apply,
+        simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.dualMap_apply,
           Representation.dual_apply, Module.Dual.transpose_apply, hf]
     exact ⟨(fd.trans b).trans dF⟩
   · -- global sections
@@ -297,7 +297,7 @@ theorem exists_equivalence_isLisse_of_lisseMonodromy
       (Representation.invariants ((fundamentalRep M D F.obj F.property).comp W.geometric.subtype))
       (Representation.invariants ((e.functor.obj F).obj.ρ.comp W.geometric.subtype)) (by
         ext w
-        simp only [Submodule.mem_map, LinearEquiv.coe_coe]
+        simp only [Submodule.mem_map, LinearEquiv.coe_toLinearMap]
         constructor
         · rintro ⟨w, hw, rfl⟩
           exact (hinv w).1 hw

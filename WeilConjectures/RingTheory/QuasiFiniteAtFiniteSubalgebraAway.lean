@@ -42,7 +42,7 @@ theorem exists_finite_subalgebra_away_of_isQuasiFiniteAtPrime
     (R : Type u) (S : Type v) [CommRing R] [CommRing S] [Algebra R S]
     [Algebra.FiniteType R S] (q : PrimeSpectrum S) (hq : IsQuasiFiniteAtPrime R S q) :
     ∃ S' : Subalgebra R S, Module.Finite R S' ∧
-      ∃ g : S', g.1 ∉ q.asIdeal ∧
+      ∃ g : S', g.val ∉ q.asIdeal ∧
         Function.Bijective (Localization.awayMap S'.val.toRingHom g) := by
   have : QuasiFiniteAt R q.asIdeal := by
     let e := PrimeSpectrum.preimageHomeomorphFiber R S (q.comap (algebraMap R S))

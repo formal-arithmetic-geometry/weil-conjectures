@@ -355,10 +355,10 @@ lemma isSheaf_liftsSubfunctor (s : Q.obj.obj (op T)) :
 /-- Translating a lift of `s` by a section of `G` gives a lift of `s`. -/
 lemma add_mem_liftsSubfunctor (s : Q.obj.obj (op T)) (hw : ι ≫ d = 0) {U : Cᵒᵖ} (a : G.obj.obj U)
     (x : (liftsSubfunctor d hT s).obj U) :
-    (show I.obj.obj U from x.1) + ι.hom.app U a ∈ (liftsSubfunctor d hT s).obj U := by
-  change d.hom.app U ((show I.obj.obj U from x.1) + ι.hom.app U a) = _
+    (show I.obj.obj U from x.val) + ι.hom.app U a ∈ (liftsSubfunctor d hT s).obj U := by
+  change d.hom.app U ((show I.obj.obj U from x.val) + ι.hom.app U a) = _
   rw [map_add, hom_app_hom_app_of_comp_eq_zero hw, add_zero]
-  exact x.2
+  exact x.property
 
 /-- The *lifting torsor* `P_s` of a global section `s` of `Q`, for a short exact sequence
 `0 → G → I → Q → 0` of abelian sheaves: the sheaf of local lifts of `s` to `I`, on which `G`
@@ -367,26 +367,26 @@ the kernel `G` of `I → Q`, and `P_s` has sections locally because `I → Q` is
 def lifts [HasSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
     (hS : (ShortComplex.mk ι d w).ShortExact) (s : Q.obj.obj (op T)) : Torsor G where
   sheaf := ⟨(liftsSubfunctor d hT s).toFunctor, isSheaf_liftsSubfunctor hT s⟩
-  vadd U a x := ⟨(show I.obj.obj U from x.1) + ι.hom.app U a, add_mem_liftsSubfunctor hT s w a x⟩
+  vadd U a x := ⟨(show I.obj.obj U from x.val) + ι.hom.app U a, add_mem_liftsSubfunctor hT s w a x⟩
   zero_vadd U x := Subtype.ext (by simp)
   add_vadd U a b x := Subtype.ext (by
-    change (show I.obj.obj U from x.1) + ι.hom.app U (a + b) =
-      (show I.obj.obj U from x.1) + ι.hom.app U b + ι.hom.app U a
+    change (show I.obj.obj U from x.val) + ι.hom.app U (a + b) =
+      (show I.obj.obj U from x.val) + ι.hom.app U b + ι.hom.app U a
     rw [map_add, add_comm (ι.hom.app U a), add_assoc])
   map_vadd {U V} f a x := Subtype.ext (by
-    change I.obj.map f ((show I.obj.obj U from x.1) + ι.hom.app U a) =
-      I.obj.map f x.1 + ι.hom.app V (G.obj.map f a)
+    change I.obj.map f ((show I.obj.obj U from x.val) + ι.hom.app U a) =
+      I.obj.map f x.val + ι.hom.app V (G.obj.map f a)
     rw [map_add, ← ConcreteCategory.comp_apply, ← ι.hom.naturality, ConcreteCategory.comp_apply])
   bijective_vadd U x := by
     have := hS.mono_f
     refine ⟨fun a b h ↦ injective_hom_app_of_mono ι U ?_, fun y ↦ ?_⟩
     · simpa using congr_arg Subtype.val h
     · obtain ⟨a, ha⟩ := exists_hom_app_eq_of_shortExact hS
-        ((show I.obj.obj U from y.1) - (show I.obj.obj U from x.1)) (by
+        ((show I.obj.obj U from y.val) - (show I.obj.obj U from x.val)) (by
         rw [map_sub, sub_eq_zero]
-        exact y.2.trans x.2.symm)
+        exact y.property.trans x.property.symm)
       exact ⟨a, Subtype.ext (by
-        change (show I.obj.obj U from x.1) + ι.hom.app U a = y.1
+        change (show I.obj.obj U from x.val) + ι.hom.app U a = y.val
         rw [ha, add_sub_cancel])⟩
   nonemptySieve_mem U := by
     have : IsLocallySurjective d := (isLocallySurjective_iff_epi' (φ := d)).2 hS.epi_g
@@ -402,7 +402,7 @@ variable [HasSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrp
 
 /-- The sections of the lifting torsor lift `s`. -/
 lemma lifts_val {U : Cᵒᵖ} {s : Q.obj.obj (op T)} (x : (lifts hT hS s).sheaf.obj.obj U) :
-    d.hom.app U x.1 = Q.obj.map (hT.from U.unop).op s := x.2
+    d.hom.app U x.val = Q.obj.map (hT.from U.unop).op s := x.property
 
 /-- Translation by a global section `x` of `I` identifies the lifting torsors of `s` and of
 `s + d x`, so the class of `P_s` only depends on the class of `s` in the cokernel of `d`. -/
@@ -410,18 +410,18 @@ lemma lifts_equiv_lifts_add (s : Q.obj.obj (op T)) (x : I.obj.obj (op T)) :
     lifts hT hS s ≈ lifts hT hS (s + d.hom.app (op T) x) := by
   refine ⟨Iso.ofHom (ObjectProperty.homMk
     { app U := TypeCat.ofHom fun y ↦
-        ⟨(show I.obj.obj U from y.1) + I.obj.map (hT.from U.unop).op x, ?_⟩
+        ⟨(show I.obj.obj U from y.val) + I.obj.map (hT.from U.unop).op x, ?_⟩
       naturality U V f := ?_ }) fun U a y ↦ ?_⟩
   · change d.hom.app U (_ + _) = Q.obj.map _ (s + _)
     rw [map_add, map_add, lifts_val, ← ConcreteCategory.comp_apply,
       d.hom.naturality, ConcreteCategory.comp_apply]
   · ext y
     apply Subtype.ext
-    change I.obj.map f y.1 + I.obj.map (hT.from V.unop).op x =
-      I.obj.map f ((show I.obj.obj U from y.1) + I.obj.map (hT.from U.unop).op x)
+    change I.obj.map f y.val + I.obj.map (hT.from V.unop).op x =
+      I.obj.map f ((show I.obj.obj U from y.val) + I.obj.map (hT.from U.unop).op x)
     rw [map_add, map_map_from]
   · apply Subtype.ext
-    change (show I.obj.obj U from y.1) + ι.hom.app U a + _ = (show I.obj.obj U from y.1) + _ + _
+    change (show I.obj.obj U from y.val) + ι.hom.app U a + _ = (show I.obj.obj U from y.val) + _ + _
     abel
 
 /-- If the lifting torsors of `s` and `s'` are isomorphic, then `s' - s` lifts to a global
@@ -431,22 +431,22 @@ lemma exists_hom_app_eq_sub_of_lifts_equiv {s s' : Q.obj.obj (op T)}
     (h : lifts hT hS s ≈ lifts hT hS s') : ∃ x : I.obj.obj (op T), d.hom.app (op T) x = s' - s := by
   obtain ⟨e⟩ := h
   have he {U V : Cᵒᵖ} (f : U ⟶ V) (y : (lifts hT hS s).sheaf.obj.obj U) :
-      (e.iso.hom.hom.app V ((lifts hT hS s).sheaf.obj.map f y)).1 =
-        I.obj.map f (e.iso.hom.hom.app U y).1 := by
+      (e.iso.hom.hom.app V ((lifts hT hS s).sheaf.obj.map f y)).val =
+        I.obj.map f (e.iso.hom.hom.app U y).val := by
     rw [← ConcreteCategory.comp_apply, e.iso.hom.hom.naturality]
     rfl
   obtain ⟨σ, hσ⟩ := exists_section_of_invariant (lifts hT hS s)
     ((sheafCompose J (forget _)).obj I) hT
-    (fun U y ↦ (show I.obj.obj U from (e.iso.hom.hom.app U y).1) - (show I.obj.obj U from y.1))
+    (fun U y ↦ (show I.obj.obj U from (e.iso.hom.hom.app U y).val) - (show I.obj.obj U from y.val))
     (fun U V f y ↦ by
       change I.obj.map f (_ - _) = _
       rw [map_sub, he]
       rfl)
     (fun U a y ↦ by
-      change (show I.obj.obj U from (e.iso.hom.hom.app U ((lifts hT hS s).vadd U a y)).1) - _ = _
+      change (show I.obj.obj U from (e.iso.hom.hom.app U ((lifts hT hS s).vadd U a y)).val) - _ = _
       rw [e.map_vadd]
-      change (show I.obj.obj U from (e.iso.hom.hom.app U y).1) + ι.hom.app U a -
-        ((show I.obj.obj U from y.1) + ι.hom.app U a) = _
+      change (show I.obj.obj U from (e.iso.hom.hom.app U y).val) + ι.hom.app U a -
+        ((show I.obj.obj U from y.val) + ι.hom.app U a) = _
       abel)
   refine ⟨σ, ext_of_nonempty (lifts hT hS s) ((sheafCompose J (forget _)).obj Q)
     fun V f ⟨y⟩ ↦ ?_⟩
@@ -465,7 +465,7 @@ lemma nonempty_lifts_iff (s : Q.obj.obj (op T)) :
   have h : Q.obj.map (hT.from T).op s = s := by
     rw [hT.hom_ext (hT.from T) (𝟙 T), op_id, Q.obj.map_id]
     rfl
-  refine ⟨fun ⟨x⟩ ↦ ⟨x.1, (lifts_val hT hS x).trans h⟩, fun ⟨x, hx⟩ ↦ ⟨⟨x, ?_⟩⟩⟩
+  refine ⟨fun ⟨x⟩ ↦ ⟨x.val, (lifts_val hT hS x).trans h⟩, fun ⟨x, hx⟩ ↦ ⟨⟨x, ?_⟩⟩⟩
   exact hx.trans h.symm
 
 end Lifts
@@ -541,24 +541,24 @@ lemma pairs_map_apply {U V : Cᵒᵖ} (f : U ⟶ V) (p : P.pairs.obj U) :
 
 /-- The map `ℤ[P × P] → ℤ[P]` sending a pair `(x, y)` to `[y] - [x]`. -/
 noncomputable def pairsDiff : P.pairs ⋙ AddCommGrpCat.free ⟶ P.sheaf.obj ⋙ AddCommGrpCat.free where
-  app U := AddCommGrpCat.ofHom (FreeAbelianGroup.lift fun p ↦ .of p.2 - .of p.1)
+  app U := AddCommGrpCat.ofHom (FreeAddCommGroup.lift fun p ↦ .of p.2 - .of p.1)
   naturality U V f := by
     ext : 1
-    refine FreeAbelianGroup.lift_ext _ _ fun p ↦ ?_
-    change FreeAbelianGroup.lift _ (FreeAbelianGroup.map _ (FreeAbelianGroup.of p)) =
-      FreeAbelianGroup.map _ (FreeAbelianGroup.lift _ (FreeAbelianGroup.of p))
-    simp only [FreeAbelianGroup.map_of_apply]
-    exact FreeAbelianGroup.lift_apply_of _ _
+    refine FreeAddCommGroup.lift_ext _ _ fun p ↦ ?_
+    change FreeAddCommGroup.lift _ (FreeAddCommGroup.map _ (FreeAddCommGroup.of p)) =
+      FreeAddCommGroup.map _ (FreeAddCommGroup.lift _ (FreeAddCommGroup.of p))
+    simp only [FreeAddCommGroup.map_of_apply]
+    exact FreeAddCommGroup.lift_apply_of _ _
 
 /-- The map `ℤ[P × P] → G` sending a pair `(x, y)` to the difference `y - x`. -/
 noncomputable def pairsSub : P.pairs ⋙ AddCommGrpCat.free ⟶ G.obj where
-  app U := AddCommGrpCat.ofHom (FreeAbelianGroup.lift fun p ↦ P.sub p.1 p.2)
+  app U := AddCommGrpCat.ofHom (FreeAddCommGroup.lift fun p ↦ P.sub p.1 p.2)
   naturality U V f := by
     ext : 1
-    refine FreeAbelianGroup.lift_ext _ _ fun p ↦ ?_
-    change FreeAbelianGroup.lift _ (FreeAbelianGroup.map _ (FreeAbelianGroup.of p)) =
-      G.obj.map f (FreeAbelianGroup.lift _ (FreeAbelianGroup.of p))
-    simp only [FreeAbelianGroup.map_of_apply, FreeAbelianGroup.lift_apply_of, Torsor.map_sub_apply]
+    refine FreeAddCommGroup.lift_ext _ _ fun p ↦ ?_
+    change FreeAddCommGroup.lift _ (FreeAddCommGroup.map _ (FreeAddCommGroup.of p)) =
+      G.obj.map f (FreeAddCommGroup.lift _ (FreeAddCommGroup.of p))
+    simp only [FreeAddCommGroup.map_of_apply, FreeAddCommGroup.lift_apply_of, Torsor.map_sub_apply]
     rfl
 
 /-- The difference map `ℤ[P × P] → G` vanishes on the kernel of `ℤ[P × P] → ℤ[P]`: over an
@@ -569,13 +569,13 @@ lemma kernel_ι_pairsDiff_comp_pairsSub : kernel.ι P.pairsDiff ≫ P.pairsSub =
   by_cases hU : Nonempty (P.sheaf.obj.obj U)
   · obtain ⟨x₀⟩ := hU
     have : P.pairsSub.app U = P.pairsDiff.app U ≫
-        AddCommGrpCat.ofHom (FreeAbelianGroup.lift fun y ↦ P.sub x₀ y) := by
+        AddCommGrpCat.ofHom (FreeAddCommGroup.lift fun y ↦ P.sub x₀ y) := by
       ext : 1
-      refine FreeAbelianGroup.lift_ext _ _ fun p ↦ ?_
-      change FreeAbelianGroup.lift _ (FreeAbelianGroup.of p) =
-        FreeAbelianGroup.lift _ (FreeAbelianGroup.lift _ (FreeAbelianGroup.of p))
-      simp only [FreeAbelianGroup.lift_apply_of]
-      rw [_root_.map_sub, FreeAbelianGroup.lift_apply_of, FreeAbelianGroup.lift_apply_of,
+      refine FreeAddCommGroup.lift_ext _ _ fun p ↦ ?_
+      change FreeAddCommGroup.lift _ (FreeAddCommGroup.of p) =
+        FreeAddCommGroup.lift _ (FreeAddCommGroup.lift _ (FreeAddCommGroup.of p))
+      simp only [FreeAddCommGroup.lift_apply_of]
+      rw [_root_.map_sub, FreeAddCommGroup.lift_apply_of, FreeAddCommGroup.lift_apply_of,
         sub_sub_sub]
     have h0 : (kernel.ι P.pairsDiff).app U ≫ P.pairsDiff.app U = 0 := by
       rw [← NatTrans.comp_app, kernel.condition, NatTrans.app_zero]
@@ -583,7 +583,7 @@ lemma kernel_ι_pairsDiff_comp_pairsSub : kernel.ι P.pairsDiff ≫ P.pairsSub =
     exact (Category.assoc _ _ _).symm.trans (by rw [h0]; exact zero_comp)
   · have : P.pairsSub.app U = 0 := by
       ext : 1
-      exact FreeAbelianGroup.lift_ext _ _ fun p ↦ (hU ⟨p.1⟩).elim
+      exact FreeAddCommGroup.lift_ext _ _ fun p ↦ (hU ⟨p.1⟩).elim
     rw [this, comp_zero]
 
 end Sub
@@ -605,25 +605,25 @@ theorem exists_equiv_lifts [Injective I] (P : Torsor G) : ∃ s, P ≈ lifts hT 
   obtain ⟨β, hβ⟩ := Injective.exists_comp_eq_of_kernel_ι_comp_eq_zero P.pairsDiff
     (P.pairsSub ≫ ι.hom) (by
     rw [← Category.assoc, kernel_ι_pairsDiff_comp_pairsSub, zero_comp])
-  let b (U : Cᵒᵖ) (x : P.sheaf.obj.obj U) : I.obj.obj U := β.app U (FreeAbelianGroup.of x)
+  let b (U : Cᵒᵖ) (x : P.sheaf.obj.obj U) : I.obj.obj U := β.app U (FreeAddCommGroup.of x)
   have hb_vadd (U : Cᵒᵖ) (a : G.obj.obj U) (x : P.sheaf.obj.obj U) :
       b U (P.vadd U a x) = b U x + ι.hom.app U a := by
-    have h := congr_arg (fun φ ↦ φ.app U (FreeAbelianGroup.of ((x, P.vadd U a x) : P.pairs.obj U)))
+    have h := congr_arg (fun φ ↦ φ.app U (FreeAddCommGroup.of ((x, P.vadd U a x) : P.pairs.obj U)))
       hβ
     change β.app U (P.pairsDiff.app U _) = ι.hom.app U (P.pairsSub.app U _) at h
-    have e₁ : P.pairsDiff.app U (FreeAbelianGroup.of ((x, P.vadd U a x) : P.pairs.obj U)) =
-        FreeAbelianGroup.of (P.vadd U a x) - FreeAbelianGroup.of x :=
-      FreeAbelianGroup.lift_apply_of _ _
-    have e₂ : P.pairsSub.app U (FreeAbelianGroup.of ((x, P.vadd U a x) : P.pairs.obj U)) =
+    have e₁ : P.pairsDiff.app U (FreeAddCommGroup.of ((x, P.vadd U a x) : P.pairs.obj U)) =
+        FreeAddCommGroup.of (P.vadd U a x) - FreeAddCommGroup.of x :=
+      FreeAddCommGroup.lift_apply_of _ _
+    have e₂ : P.pairsSub.app U (FreeAddCommGroup.of ((x, P.vadd U a x) : P.pairs.obj U)) =
         P.sub x (P.vadd U a x) :=
-      FreeAbelianGroup.lift_apply_of _ _
+      FreeAddCommGroup.lift_apply_of _ _
     rw [e₁, e₂, sub_vadd_eq] at h
-    have e₃ := (β.app U).hom.map_sub (FreeAbelianGroup.of (P.vadd U a x)) (FreeAbelianGroup.of x)
+    have e₃ := (β.app U).hom.map_sub (FreeAddCommGroup.of (P.vadd U a x)) (FreeAddCommGroup.of x)
     rw [eq_sub_iff_add_eq] at e₃
     exact e₃.symm.trans ((add_comm _ _).trans (congr_arg (b U x + ·) h))
   have hb_nat {U V : Cᵒᵖ} (f : U ⟶ V) (x : P.sheaf.obj.obj U) :
       I.obj.map f (b U x) = b V (P.sheaf.obj.map f x) := by
-    have h := congr_arg (fun φ ↦ φ (FreeAbelianGroup.of x)) (β.naturality f)
+    have h := congr_arg (fun φ ↦ φ (FreeAddCommGroup.of x)) (β.naturality f)
     exact h.symm
   obtain ⟨s, hs⟩ := exists_section_of_invariant P ((sheafCompose J (forget _)).obj Q) hT
     (fun U x ↦ d.hom.app U (b U x))
@@ -662,18 +662,18 @@ lemma lifts_equiv_lifts_of_comp_eq (φ : I ⟶ I') (ψ : Q ⟶ Q') (h₁ : ι �
   have h₁' (U : Cᵒᵖ) (a : G.obj.obj U) : φ.hom.app U (ι.hom.app U a) = ι'.hom.app U a :=
     congr_arg (fun f : G ⟶ I' ↦ f.hom.app U a) h₁
   refine ⟨Iso.ofHom (ObjectProperty.homMk
-    { app U := TypeCat.ofHom fun x ↦ ⟨φ.hom.app U x.1, ?_⟩
+    { app U := TypeCat.ofHom fun x ↦ ⟨φ.hom.app U x.val, ?_⟩
       naturality U V f := ?_ }) fun U a x ↦ ?_⟩
-  · change d'.hom.app U (φ.hom.app U x.1) = Q'.obj.map _ (ψ.hom.app (op T) s)
+  · change d'.hom.app U (φ.hom.app U x.val) = Q'.obj.map _ (ψ.hom.app (op T) s)
     rw [h₂', lifts_val, ← ConcreteCategory.comp_apply, ψ.hom.naturality,
       ConcreteCategory.comp_apply]
   · ext x
     apply Subtype.ext
-    change φ.hom.app V (I.obj.map f x.1) = I'.obj.map f (φ.hom.app U x.1)
+    change φ.hom.app V (I.obj.map f x.val) = I'.obj.map f (φ.hom.app U x.val)
     rw [← ConcreteCategory.comp_apply, φ.hom.naturality, ConcreteCategory.comp_apply]
   · apply Subtype.ext
-    change φ.hom.app U ((show I.obj.obj U from x.1) + ι.hom.app U a) =
-      φ.hom.app U x.1 + ι'.hom.app U a
+    change φ.hom.app U ((show I.obj.obj U from x.val) + ι.hom.app U a) =
+      φ.hom.app U x.val + ι'.hom.app U a
     rw [map_add, h₁']
 
 omit [J.WEqualsLocallyBijective AddCommGrpCat.{w}] in
@@ -832,9 +832,9 @@ theorem classH1_eq_add_of_equivariant (P P' P'' : Torsor G)
   obtain ⟨e''⟩ := hs''
   let I := (injectiveSequence G).X₂
   let d := (injectiveSequence G).g
-  let b (U : Cᵒᵖ) (x : P.sheaf.obj.obj U) : I.obj.obj U := (e.iso.hom.hom.app U x).1
-  let b' (U : Cᵒᵖ) (x : P'.sheaf.obj.obj U) : I.obj.obj U := (e'.iso.hom.hom.app U x).1
-  let b'' (U : Cᵒᵖ) (x : P''.sheaf.obj.obj U) : I.obj.obj U := (e''.iso.hom.hom.app U x).1
+  let b (U : Cᵒᵖ) (x : P.sheaf.obj.obj U) : I.obj.obj U := (e.iso.hom.hom.app U x).val
+  let b' (U : Cᵒᵖ) (x : P'.sheaf.obj.obj U) : I.obj.obj U := (e'.iso.hom.hom.app U x).val
+  let b'' (U : Cᵒᵖ) (x : P''.sheaf.obj.obj U) : I.obj.obj U := (e''.iso.hom.hom.app U x).val
   have hb_nat {U V : Cᵒᵖ} (f : U ⟶ V) (x) : I.obj.map f (b U x) = b V (P.sheaf.obj.map f x) :=
     by
     have h := ConcreteCategory.congr_hom (e.iso.hom.hom.naturality f) x
@@ -971,8 +971,8 @@ theorem classH1_eq_map_of_equivariant {G' : Sheaf J AddCommGrpCat.{w}} (φ : G �
     H.ker_δ]
   obtain ⟨e⟩ := hs
   obtain ⟨e'⟩ := hs'
-  let b (U : Cᵒᵖ) (x : P.sheaf.obj.obj U) : I.obj.obj U := (e.iso.hom.hom.app U x).1
-  let b' (U : Cᵒᵖ) (x : P'.sheaf.obj.obj U) : I'.obj.obj U := (e'.iso.hom.hom.app U x).1
+  let b (U : Cᵒᵖ) (x : P.sheaf.obj.obj U) : I.obj.obj U := (e.iso.hom.hom.app U x).val
+  let b' (U : Cᵒᵖ) (x : P'.sheaf.obj.obj U) : I'.obj.obj U := (e'.iso.hom.hom.app U x).val
   have hb_nat {U V : Cᵒᵖ} (f : U ⟶ V) (x) : I.obj.map f (b U x) = b V (P.sheaf.obj.map f x) :=
     by
     have h := ConcreteCategory.congr_hom (e.iso.hom.hom.naturality f) x

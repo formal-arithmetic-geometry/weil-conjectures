@@ -86,14 +86,14 @@ private lemma of_ofArrows_mem_fpqcPrecoverage [IsZariskiLocalAtTarget P]
   rw [Scheme.ofArrows_mem_precoverage_iff] at hflat
   refine IsZariskiLocalAtTarget.of_iSup_eq_top (fun U : S.affineOpens ↦ (U : S.Opens))
     (iSup_affineOpens_eq_top S) fun U ↦ ?_
-  have : IsAffine U := U.2
+  have : IsAffine U := U.property
   obtain ⟨n, idx, W, hW, hcov⟩ :=
-    QuasiCompactCover.exists_isAffineOpen_of_isCompact E (U := U) U.2.isCompact
+    QuasiCompactCover.exists_isAffineOpen_of_isCompact E (U := U) U.property.isCompact
   have hsub (k : Fin n) : Set.range ((W k).ι ≫ g (idx k)) ⊆ Set.range (U : S.Opens).ι := by
     rintro _ ⟨y, rfl⟩
     rw [Scheme.Opens.range_ι, Scheme.Hom.comp_apply, Scheme.Opens.ι_apply]
     rw [← hcov]
-    exact Set.mem_iUnion.mpr ⟨k, y.1, y.2, rfl⟩
+    exact Set.mem_iUnion.mpr ⟨k, y.val, y.property, rfl⟩
   let h (k : Fin n) : (W k : Scheme) ⟶ U := IsOpenImmersion.lift _ _ (hsub k)
   have hh (k : Fin n) : h k ≫ (U : S.Opens).ι = (W k).ι ≫ g (idx k) :=
     IsOpenImmersion.lift_fac _ _ _

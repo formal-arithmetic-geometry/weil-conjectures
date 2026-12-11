@@ -346,7 +346,7 @@ theorem irreducibleSpace_of_connectedSpace_of_isAlgClosed (G : Over (Spec (.of K
         have hW (W : Set V) (hW : W ∈ irreducibleComponents V) (hxW : ⟨x, hxV⟩ ∈ W) :
             ∃ Z ∈ irreducibleComponents G.left, x ∈ Z ∧ W = ((↑) : V → G.left) ⁻¹' Z := by
           obtain ⟨Z, hZ, hWZ⟩ := exists_mem_irreducibleComponents_subset_of_isIrreducible _
-            (hW.1.image _ continuous_subtype_val.continuousOn).closure
+            (hW.1.image _ continuous_subtypeVal.continuousOn).closure
           have hsub : W ⊆ ((↑) : V → G.left) ⁻¹' Z := fun w hw ↦ hWZ (subset_closure ⟨w, hw, rfl⟩)
           have hxZ : x ∈ Z := hsub hxW
           have hpre := preimage_mem_irreducibleComponents hZ hV' ⟨x, hxZ, ⟨x, hxV⟩, rfl⟩
@@ -355,7 +355,7 @@ theorem irreducibleSpace_of_connectedSpace_of_isAlgClosed (G : Over (Spec (.of K
         obtain ⟨Z₂, hZ₂, hxZ₂, rfl⟩ := hW W₂ hW₂ hx₂
         rw [hC x Z₁ hZ₁ Z₂ hZ₂ hxZ₁ hxZ₂]
   exact ⟨((↑) : V → G.left) '' U, V.2.isOpenMap_subtype_val U hU, ⟨_, hxU, rfl⟩,
-    hUirr.image _ continuous_subtype_val.continuousOn⟩
+    hUirr.image _ continuous_subtypeVal.continuousOn⟩
 
 end AlgClosed
 
@@ -635,7 +635,7 @@ theorem exists_isOpen_inter_closure_subset_of_subtype {X : Type*} [TopologicalSp
     ∃ u : Set X, IsOpen u ∧ (u ∩ closure s).Nonempty ∧ u ∩ closure s ⊆ s := by
   refine ⟨Subtype.val '' u, hV.isOpenMap_subtype_val u hu, ?_, ?_⟩
   · obtain ⟨p, hpu, hp⟩ := hne
-    exact ⟨p, ⟨p, hpu, rfl⟩, continuous_subtype_val.closure_preimage_subset s hp⟩
+    exact ⟨p, ⟨p, hpu, rfl⟩, continuous_subtypeVal.closure_preimage_subset s hp⟩
   · rintro _ ⟨⟨p, hpu, rfl⟩, hp⟩
     refine hsub ⟨hpu, closure_subtype.mpr ?_⟩
     rw [Subtype.image_preimage_coe]

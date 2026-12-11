@@ -237,7 +237,7 @@ theorem ker_restrictionHom_eq :
     rw [Subgroup.coe_map, Subgroup.coe_inf]
     exact (((isCompact_ker_weilGroupDeg pU sU GU).inter_left
       (Subgroup.isClosed_topologicalClosure _)).image
-        (continuous_fst.comp continuous_subtype_val)).isClosed
+        (continuous_fst.comp continuous_subtypeVal)).isClosed
   have hNH (z : ↥((Set.range j.base)ᶜ)) : localKernel (p := p) j sU GU z.1 ≤ H := fun k hk ↦ by
     have hkW : (k, (1 : Multiplicative ℤ)) ∈ weilGroup pU sU GU := by
       rw [mem_weilGroup_fundamentalGroupMap_iff j hj sU τ GU GC,

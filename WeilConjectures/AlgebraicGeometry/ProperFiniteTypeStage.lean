@@ -93,7 +93,7 @@ instance [IsDirectedOrder I] (l : I) : IsDirectedOrder (Set.Ici l) where
     obtain ⟨k, hik, hjk⟩ := directed_of (· ≤ ·) i.1 j.1
     exact ⟨⟨k, i.2.trans hik⟩, hik, hjk⟩
 
-instance [IsDirectedOrder I] (l : I) : (Subtype.mono_coe (· ∈ Set.Ici l)).functor.Final := by
+instance [IsDirectedOrder I] (l : I) : (Subtype.val_monotone (· ∈ Set.Ici l)).functor.Final := by
   rw [Monotone.final_functor_iff]
   intro k
   obtain ⟨m, hlm, hkm⟩ := directed_of (· ≤ ·) l k
@@ -105,7 +105,7 @@ instance [IsDirectedOrder I] (l : I) : (Subtype.mono_coe (· ∈ Set.Ici l)).fun
 noncomputable def baseChangeIciDiagram : (Set.Ici l)ᵒᵖ ⥤ Scheme.{u} where
   obj i := pullback p (D.map (homOfLE i.unop.2).op)
   map {i j} f := pullback.map _ _ _ _ (𝟙 Y₀)
-    (D.map ((Subtype.mono_coe (· ∈ Set.Ici l)).functor.op.map f)) (𝟙 _)
+    (D.map ((Subtype.val_monotone (· ∈ Set.Ici l)).functor.op.map f)) (𝟙 _)
     (by simp) (by rw [Category.comp_id, ← D.map_comp]; rfl)
   map_id i := by apply pullback.hom_ext <;> simp
   map_comp f g := by apply pullback.hom_ext <;> simp
@@ -113,7 +113,7 @@ noncomputable def baseChangeIciDiagram : (Set.Ici l)ᵒᵖ ⥤ Scheme.{u} where
 lemma isPullback_baseChangeIciDiagram_map {i j : (Set.Ici l)ᵒᵖ} (f : i ⟶ j) :
     IsPullback ((baseChangeIciDiagram D l p).map f) (pullback.snd p (D.map (homOfLE i.unop.2).op))
       (pullback.snd p (D.map (homOfLE j.unop.2).op))
-      (D.map ((Subtype.mono_coe (· ∈ Set.Ici l)).functor.op.map f)) :=
+      (D.map ((Subtype.val_monotone (· ∈ Set.Ici l)).functor.op.map f)) :=
   isPullback_pullback_map _ _ _ _ (by rw [← D.map_comp]; rfl)
 
 instance [∀ {i j : Iᵒᵖ} (f : i ⟶ j), IsAffineHom (D.map f)] {i j : (Set.Ici l)ᵒᵖ}
@@ -136,7 +136,7 @@ instance [∀ {i j : Iᵒᵖ} (f : i ⟶ j), IsAffineHom (D.map f)] [QuasiSepara
 /-- (Implementation) The projection from the base changed system to the system `{Dᵢ}_{i ≥ l}`. -/
 @[simps]
 noncomputable def baseChangeIciDiagramπ :
-    baseChangeIciDiagram D l p ⟶ (Subtype.mono_coe (· ∈ Set.Ici l)).functor.op ⋙ D where
+    baseChangeIciDiagram D l p ⟶ (Subtype.val_monotone (· ∈ Set.Ici l)).functor.op ⋙ D where
   app i := pullback.snd _ _
   naturality i j f := by simp
 
@@ -172,7 +172,7 @@ noncomputable def isLimitBaseChangeIciCone [IsDirectedOrder I] (hc : IsLimit c)
     (H : IsPullback h b p (c.π.app (op l))) : IsLimit (baseChangeIciCone H) :=
   have : IsConnected (Set.Ici l)ᵒᵖ := IsCofiltered.isConnected _
   isLimitOfIsPullbackOfIsConnected (baseChangeIciDiagramπ D l p) _
-    (c.whisker (Subtype.mono_coe (· ∈ Set.Ici l)).functor.op)
+    (c.whisker (Subtype.val_monotone (· ∈ Set.Ici l)).functor.op)
     { hom := b
       w i := by simp [baseChangeIciCone] }
     (isPullback_baseChangeIciCone H)

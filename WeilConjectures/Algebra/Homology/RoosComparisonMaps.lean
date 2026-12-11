@@ -159,7 +159,7 @@ theorem roos_comparison_maps
       rw [hU]
   let cU : C ⟶ CJ := CochainComplex.ofHom c (fun p ↦ by
     obtain ⟨q, rfl⟩ : ∃ q : ℤ, p = q + 1 := ⟨p - 1, by omega⟩
-    exact hcomm q)
+    exact (hcomm q).symm)
   refine ⟨lU, cU, ?_, ?_, ?_⟩
   · apply HomologicalComplex.hom_ext
     intro p

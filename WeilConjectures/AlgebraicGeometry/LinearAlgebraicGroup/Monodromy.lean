@@ -795,7 +795,7 @@ theorem isSemisimpleRepresentation_standardRepresentation_identityComponent
       standardRepresentation (identityComponent A) g v =
         (((zeroLocusMulEquiv (identityComponent A) k).symm g : GL n k) : Matrix n n k) *ᵥ v := by
     rw [standardRepresentation, RationalHom.representation_apply, RationalHom.points_apply,
-      Matrix.toLin'_apply]
+      Matrix.mulVecLin_apply]
     congr 3
     conv_lhs => rw [← (zeroLocusMulEquiv (identityComponent A) k).apply_symm_apply g]
     exact homMulEquiv_zeroLocusMulEquiv_comp _

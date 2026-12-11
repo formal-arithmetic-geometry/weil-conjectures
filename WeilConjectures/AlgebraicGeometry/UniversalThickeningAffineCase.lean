@@ -80,7 +80,7 @@ private theorem firstOrderThickening_pullback_open
   apply le_bot_iff.mp
   apply (Ideal.le_comap_pow _ _).trans
   have hz := congrArg (fun J => J.ideal
-    ⟨g ''ᵁ V, V.2.image_of_isOpenImmersion g⟩) hj.2
+    ⟨g ''ᵁ V, V.property.image_of_isOpenImmersion g⟩) hj.2
   simp only [Scheme.IdealSheafData.ideal_pow, Pi.pow_apply,
     Scheme.IdealSheafData.ideal_bot, Pi.bot_apply] at hz
   rw [hz]

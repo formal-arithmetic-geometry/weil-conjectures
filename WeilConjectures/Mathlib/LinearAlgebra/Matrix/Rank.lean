@@ -34,7 +34,7 @@ open Module
 
 namespace Matrix
 
-variable {K : Type*} [Field K] {m n : Type*} [Fintype n]
+variable {K : Type*} [Field K] {m n : Type*} [Finite n]
 
 /-- A matrix of rank at least `r` over a field has `r` linearly independent columns. -/
 theorem exists_linearIndependent_col_of_le_rank (A : Matrix m n K) {r : ℕ} (h : r ≤ A.rank) :
@@ -43,7 +43,7 @@ theorem exists_linearIndependent_col_of_le_rank (A : Matrix m n K) {r : ℕ} (h 
   obtain ⟨b, hb, hspan, hli⟩ := exists_linearIndependent K (Set.range A.col)
   have : Fintype b := ((Set.finite_range _).subset hb).fintype
   have hcard : Fintype.card b = A.rank := by
-    rw [rank_eq_finrank_span_cols, ← hspan, finrank_span_set_eq_card hli, Set.toFinset_card]
+    rw [← finrank_span_range_col, ← hspan, finrank_span_set_eq_card hli, Set.toFinset_card]
   let φ : Fin r → b := fun i ↦ (Fintype.equivFin b).symm (Fin.castLE (hcard ▸ h) i)
   have hφ : Function.Injective φ :=
     (Fintype.equivFin b).symm.injective.comp (Fin.castLE_injective _)
@@ -59,7 +59,7 @@ theorem exists_submatrix_det_ne_zero_of_le_rank [Finite m] (A : Matrix m n K) {r
   obtain ⟨e₂, h₂⟩ := A.exists_linearIndependent_col_of_le_rank h
   have hB : r ≤ (A.submatrix id e₂)ᵀ.rank := by
     have hc : (A.submatrix id e₂).col = fun i ↦ A.col (e₂ i) := rfl
-    rw [rank_transpose, rank_eq_finrank_span_cols, hc, finrank_span_eq_card h₂, Fintype.card_fin]
+    rw [rank_transpose, ← finrank_span_range_col, hc, finrank_span_eq_card h₂, Fintype.card_fin]
   obtain ⟨e₁, h₁⟩ := (A.submatrix id e₂)ᵀ.exists_linearIndependent_col_of_le_rank hB
   exact ⟨e₁, e₂, ((isUnit_iff_isUnit_det _).1 (linearIndependent_row_iff_isUnit.1 h₁)).ne_zero⟩
 
@@ -115,7 +115,7 @@ theorem bddAbove_range_rank_submatrix_iff {m n : Type*} (A : Matrix m n K) :
   · rintro _ ⟨⟨r, e₁, e₂⟩, rfl⟩
     have := FiniteDimensional.span_of_finite K (Set.finite_range fun i ↦ A.row (e₁ i))
     dsimp only
-    rw [rank_eq_finrank_span_row]
+    rw [← finrank_span_range_row]
     calc finrank K (Submodule.span K (Set.range (A.submatrix e₁ e₂).row))
         = finrank K ((Submodule.span K (Set.range fun i ↦ A.row (e₁ i))).map
             (LinearMap.funLeft K K e₂)) := by
@@ -144,7 +144,7 @@ theorem rank_add_rank_eq_card_of_exact (A : Matrix ι₁ ι₀ K) (B : Matrix ι
       rw [Matrix.mulVec_mulVec, hBA, Matrix.zero_mulVec]
   have := LinearMap.finrank_range_add_finrank_ker B.mulVecLin
   rw [hker, Module.finrank_fintype_fun_eq_card] at this
-  rw [Matrix.rank, Matrix.rank]
+  rw [← finrank_range_mulVecLin, ← finrank_range_mulVecLin]
   omega
 
 end Exact

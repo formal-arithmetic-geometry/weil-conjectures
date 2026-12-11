@@ -53,7 +53,7 @@ private theorem finiteModels_residue_discrete (ℓ : ℕ) [Fact ℓ.Prime]
     apply I.toAddSubgroup.isOpen_of_mem_nhds (g := 0)
     have ho : IsOpen ((fun x : PadicAlgCl.integers ℓ E.1 ↦ (x : E.1)) ⁻¹'
         Metric.ball 0 ‖(q : E.1)‖) :=
-      Metric.isOpen_ball.preimage continuous_subtype_val
+      Metric.isOpen_ball.preimage continuous_subtypeVal
     apply Filter.mem_of_superset (ho.mem_nhds (by
       change dist (0 : E.1) 0 < ‖(q : E.1)‖
       simpa only [dist_self] using norm_pos_iff.mpr hq))

@@ -138,7 +138,7 @@ theorem exists_smith_pow {A : Type u} [CommRing A] [IsDomain A]
       simp [Module.Basis.equivFun_symm_apply]
     have hv' := congrFun hv i
     simpa only [Matrix.mulVecLin_apply, Matrix.mulVec_single_one, Matrix.col_apply,
-      LinearMap.comp_apply, LinearEquiv.coe_coe, hb, Module.Basis.equivFun_apply] using hv'
+      LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, hb, Module.Basis.equivFun_apply] using hv'
   intro i j
   rw [hD]
   by_cases hj : j.val < r

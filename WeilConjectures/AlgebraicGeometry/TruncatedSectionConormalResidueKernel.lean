@@ -79,11 +79,11 @@ private theorem truncated_kernel_to_residue_conormal
         intro j
         change f (Ideal.Quotient.mk I j.val) = 0
         rw [Ideal.Quotient.factorₐ_apply_mk, Ideal.Quotient.eq_zero_iff_mem]
-        exact (show P.ker ≤ P.ker ⊔ L from le_sup_left) j.2)
+        exact (show P.ker ≤ P.ker ⊔ L from le_sup_left) j.property)
   have ht : Function.Surjective t := by
     intro k
     have hk : k.val ∈ P.ker.map (Ideal.Quotient.mk I) := by
-      simpa only [f, I, truncated_factor_ker P] using k.2
+      simpa only [f, I, truncated_factor_ker P] using k.property
     obtain ⟨j, hj, he⟩ := (Ideal.mem_map_iff_of_surjective (Ideal.Quotient.mk I)
       Ideal.Quotient.mk_surjective).mp hk
     exact ⟨⟨j, hj⟩, Subtype.ext he⟩
@@ -98,7 +98,7 @@ private theorem truncated_kernel_to_residue_conormal
     have hbJ : b ∈ P.ker := by
       have : b = j.val - a := by rw [← hab]; simp
       rw [this]
-      exact P.ker.sub_mem j.2 haJ
+      exact P.ker.sub_mem j.property haJ
     have hbAR : b ∈ IsLocalRing.maximalIdeal P.Ring • P.ker := by
       apply hAR
       constructor
@@ -178,7 +178,7 @@ theorem truncated_section_conormal_residue_kernel_comap
     change Ideal.Quotient.mk _ j.val - σ (f (Ideal.Quotient.mk _ j.val)) = _
     rw [Ideal.Quotient.factorₐ_apply_mk]
     have hj : Ideal.Quotient.mk (P.ker ⊔ L) j.val = 0 :=
-      Ideal.Quotient.eq_zero_iff_mem.mpr ((show P.ker ≤ P.ker ⊔ L from le_sup_left) j.2)
+      Ideal.Quotient.eq_zero_iff_mem.mpr ((show P.ker ≤ P.ker ⊔ L from le_sup_left) j.property)
     rw [hj, map_zero, sub_zero]
   intro x hx
   apply (Submodule.Quotient.mk_eq_zero p).mp

@@ -145,7 +145,7 @@ private theorem gradedBaseChange_of_total
     apply (IsBaseChange.iff_of_equiv_comm (DirectSum.decomposeLinearEquiv 𝒞).symm
       (DirectSum.decomposeLinearEquiv ℰ).symm ?_).mpr h
     refine DirectSum.linearMap_ext R fun i ↦ LinearMap.ext fun a ↦ ?_
-    simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
+    simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
       DirectSum.decomposeLinearEquiv_symm_lof, toLinearMap'_apply,
       LinearEquiv.restrictScalars_apply, DirectSum.lmap_lof]
     rw [DirectSum.lof_eq_of, DirectSum.decomposeLinearEquiv_symm_apply,

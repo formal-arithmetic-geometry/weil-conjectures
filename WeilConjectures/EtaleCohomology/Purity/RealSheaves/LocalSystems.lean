@@ -1438,7 +1438,7 @@ theorem IsLisse.exists_lattice {l : ℕ} [Fact l.Prime] {W : WeilGroup p} {V : T
     rw [MonoidHom.mem_ker, ← MonoidHom.comp_apply, R.deg_restrict]
     exact g.2
   let ψ : WU.geometric → W.geometric := fun g ↦ ⟨R.restrict g, hmem g⟩
-  have hψ : Continuous ψ := (R.continuous_restrict.comp continuous_subtype_val).subtype_mk hmem
+  have hψ : Continuous ψ := (R.continuous_restrict.comp continuous_subtypeVal).subtype_mk hmem
   have hcont (i j : Fin (Module.finrank (PadicAlgCl l) V)) :
       Continuous fun g ↦ LinearMap.toMatrix b b (σ g) i j := by
     have h := (hρ.continuous_toMatrix b i j).comp hψ

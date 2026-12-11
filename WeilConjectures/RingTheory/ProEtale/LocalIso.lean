@@ -48,8 +48,8 @@ lemma Algebra.IsLocalIso.flat
   refine Module.flat_of_isLocalized_span S S
     {g | Algebra.IsStandardOpenImmersion R (Localization.Away g)}
     (Algebra.IsLocalIso.span_isStandardOpenImmersion_eq_top _ _)
-    (fun g ↦ Localization.Away g.1)
-    (fun g ↦ Algebra.linearMap S (Localization.Away g.1)) fun ⟨g, hg⟩ ↦ by
+    (fun g ↦ Localization.Away g.val)
+    (fun g ↦ Algebra.linearMap S (Localization.Away g.val)) fun ⟨g, hg⟩ ↦ by
       let : Algebra.IsStandardOpenImmersion R (Localization.Away g) := hg
       exact Module.Flat.of_isStandardOpenImmersion R (Localization.Away g)
 

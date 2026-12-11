@@ -41,101 +41,101 @@ set_option backward.isDefEq.respectTransparency.types false in
 (Stacks, Tags 01SA and 01LT). -/
 theorem affine_algebra_local_maps {S X Y : Scheme.{u}} (f : X ⟶ S) (g : Y ⟶ S)
     [IsAffineHom g] (α : (𝒪⁎g : S.CommAlgebraSheaf) ⟶ 𝒪⁎f) :
-    ∃ k : ∀ U : S.affineOpens, (f ⁻¹ᵁ U.1).toScheme ⟶ Y,
-      (∀ U, k U ≫ g = (f ⁻¹ᵁ U.1).ι ≫ f) ∧
-      (∀ U V, Limits.pullback.fst (f ⁻¹ᵁ U.1).ι (f ⁻¹ᵁ V.1).ι ≫ k U =
-        Limits.pullback.snd (f ⁻¹ᵁ U.1).ι (f ⁻¹ᵁ V.1).ι ≫ k V) ∧
-      (∀ (U : S.affineOpens) (e : ⊤ ≤ k U ⁻¹ᵁ (g ⁻¹ᵁ U.1)),
-        (k U).appLE (g ⁻¹ᵁ U.1) ⊤ e =
-          α.right.hom.app (op U.1) ≫ (f ⁻¹ᵁ U.1).topIso.inv) := by
+    ∃ k : ∀ U : S.affineOpens, (f ⁻¹ᵁ U.val).toScheme ⟶ Y,
+      (∀ U, k U ≫ g = (f ⁻¹ᵁ U.val).ι ≫ f) ∧
+      (∀ U V, Limits.pullback.fst (f ⁻¹ᵁ U.val).ι (f ⁻¹ᵁ V.val).ι ≫ k U =
+        Limits.pullback.snd (f ⁻¹ᵁ U.val).ι (f ⁻¹ᵁ V.val).ι ≫ k V) ∧
+      (∀ (U : S.affineOpens) (e : ⊤ ≤ k U ⁻¹ᵁ (g ⁻¹ᵁ U.val)),
+        (k U).appLE (g ⁻¹ᵁ U.val) ⊤ e =
+          α.right.hom.app (op U.val) ≫ (f ⁻¹ᵁ U.val).topIso.inv) := by
   classical
-  have hY (U : S.affineOpens) : IsAffineOpen (g ⁻¹ᵁ U.1) := U.2.preimage g
-  let q (U : S.affineOpens) : (f ⁻¹ᵁ U.1).toScheme ⟶ (g ⁻¹ᵁ U.1).toScheme :=
-    (f ⁻¹ᵁ U.1).toScheme.toSpecΓ ≫
-      Spec.map (α.right.hom.app (op U.1) ≫ (f ⁻¹ᵁ U.1).topIso.inv) ≫
+  have hY (U : S.affineOpens) : IsAffineOpen (g ⁻¹ᵁ U.val) := U.property.preimage g
+  let q (U : S.affineOpens) : (f ⁻¹ᵁ U.val).toScheme ⟶ (g ⁻¹ᵁ U.val).toScheme :=
+    (f ⁻¹ᵁ U.val).toScheme.toSpecΓ ≫
+      Spec.map (α.right.hom.app (op U.val) ≫ (f ⁻¹ᵁ U.val).topIso.inv) ≫
       (hY U).isoSpec.inv
   have hq (U : S.affineOpens) : (q U).appTop =
-      (g ⁻¹ᵁ U.1).topIso.hom ≫ α.right.hom.app (op U.1) ≫
-        (f ⁻¹ᵁ U.1).topIso.inv := by
+      (g ⁻¹ᵁ U.val).topIso.hom ≫ α.right.hom.app (op U.val) ≫
+        (f ⁻¹ᵁ U.val).topIso.inv := by
     simp [q, IsAffineOpen.isoSpec_inv_appTop, Category.assoc,
       ← Scheme.ΓSpecIso_inv_naturality]
   have hα (U : S.affineOpens) :
-      g.app U.1 ≫ α.right.hom.app (op U.1) = f.app U.1 := by
-    exact congrArg (fun z ↦ z.hom.app (op U.1)) α.w
-  have hqg (U : S.affineOpens) : q U ≫ g ∣_ U.1 = f ∣_ U.1 := by
-    let : IsAffine U.1.toScheme := U.2
+      g.app U.val ≫ α.right.hom.app (op U.val) = f.app U.val := by
+    exact congrArg (fun z ↦ z.hom.app (op U.val)) α.w
+  have hqg (U : S.affineOpens) : q U ≫ g ∣_ U.val = f ∣_ U.val := by
+    let : IsAffine U.val.toScheme := U.property
     apply ext_of_isAffine
     rw [Scheme.Hom.comp_appTop, hq]
-    have hg := g.resLE_app_top (U := U.1) le_rfl
-    have hf := f.resLE_app_top (U := U.1) le_rfl
+    have hg := g.resLE_app_top (U := U.val) le_rfl
+    have hf := f.resLE_app_top (U := U.val) le_rfl
     rw [Scheme.Hom.resLE_eq_morphismRestrict] at hg hf
     simp only [Scheme.Hom.appLE_eq_app] at hg hf
-    change (g ∣_ U.1).appTop = _ at hg
-    change (f ∣_ U.1).appTop = _ at hf
+    change (g ∣_ U.val).appTop = _ at hg
+    change (f ∣_ U.val).appTop = _ at hf
     rw [hg, hf]
     simp only [Category.assoc, Iso.inv_hom_id_assoc]
-    rw [← Category.assoc (g.app U.1), hα]
-  have hqn (U V : S.affineOpens) (e : V.1 ≤ U.1) :
+    rw [← Category.assoc (g.app U.val), hα]
+  have hqn (U V : S.affineOpens) (e : V.val ≤ U.val) :
       X.homOfLE ((Opens.map f.base).map (homOfLE e)).le ≫ q U =
         q V ≫ Y.homOfLE ((Opens.map g.base).map (homOfLE e)).le := by
-    let : IsAffine (g ⁻¹ᵁ U.1).toScheme := hY U
+    let : IsAffine (g ⁻¹ᵁ U.val).toScheme := hY U
     apply ext_of_isAffine
     change (q U).appTop ≫
         (X.homOfLE ((Opens.map f.base).map (homOfLE e)).le).appTop =
       (Y.homOfLE ((Opens.map g.base).map (homOfLE e)).le).appTop ≫ (q V).appTop
     rw [hq U, hq V]
-    apply (cancel_epi (g ⁻¹ᵁ U.1).topIso.inv).mp
+    apply (cancel_epi (g ⁻¹ᵁ U.val).topIso.inv).mp
     simp only [← Category.assoc, Iso.inv_hom_id, Category.id_comp]
     simp only [Category.assoc, inclusion_appTop]
     have hn :
         Y.presheaf.map ((Opens.map g.base).map (homOfLE e)).op ≫
-          α.right.hom.app (op V.1) =
-        α.right.hom.app (op U.1) ≫
+          α.right.hom.app (op V.val) =
+        α.right.hom.app (op U.val) ≫
           X.presheaf.map ((Opens.map f.base).map (homOfLE e)).op :=
       α.right.hom.naturality (homOfLE e).op
     simp only [Iso.inv_hom_id_assoc]
-    convert congrArg (· ≫ (f ⁻¹ᵁ V.1).topIso.inv) hn.symm using 1 <;>
+    convert congrArg (· ≫ (f ⁻¹ᵁ V.val).topIso.inv) hn.symm using 1 <;>
       (try simp only [Category.assoc]) <;> congr 2
-  let k (U : S.affineOpens) := q U ≫ (g ⁻¹ᵁ U.1).ι
-  have hk (U : S.affineOpens) : k U ≫ g = (f ⁻¹ᵁ U.1).ι ≫ f := by
+  let k (U : S.affineOpens) := q U ≫ (g ⁻¹ᵁ U.val).ι
+  have hk (U : S.affineOpens) : k U ≫ g = (f ⁻¹ᵁ U.val).ι ≫ f := by
     dsimp [k]
     rw [Category.assoc, ← morphismRestrict_ι, ← Category.assoc, hqg,
       morphismRestrict_ι]
-  have hkn (U V : S.affineOpens) (e : V.1 ≤ U.1) :
+  have hkn (U V : S.affineOpens) (e : V.val ≤ U.val) :
       X.homOfLE ((Opens.map f.base).map (homOfLE e)).le ≫ k U = k V := by
     dsimp [k]
     rw [← Category.assoc, hqn U V e, Category.assoc, Scheme.homOfLE_ι]
   refine ⟨k, hk, ?_, ?_⟩
   · intro U V
-    let r := Limits.pullback.fst (f ⁻¹ᵁ U.1).ι (f ⁻¹ᵁ V.1).ι ≫ (f ⁻¹ᵁ U.1).ι
+    let r := Limits.pullback.fst (f ⁻¹ᵁ U.val).ι (f ⁻¹ᵁ V.val).ι ≫ (f ⁻¹ᵁ U.val).ι
     have hr : r =
-        Limits.pullback.snd (f ⁻¹ᵁ U.1).ι (f ⁻¹ᵁ V.1).ι ≫ (f ⁻¹ᵁ V.1).ι :=
+        Limits.pullback.snd (f ⁻¹ᵁ U.val).ι (f ⁻¹ᵁ V.val).ι ≫ (f ⁻¹ᵁ V.val).ι :=
       Limits.pullback.condition
     apply Scheme.hom_ext_of_forall
     intro x
-    have hx : (r ≫ f) x ∈ (U.1 ⊓ V.1 : S.Opens) := by
+    have hx : (r ≫ f) x ∈ (U.val ⊓ V.val : S.Opens) := by
       constructor
-      · exact (Limits.pullback.fst (f ⁻¹ᵁ U.1).ι (f ⁻¹ᵁ V.1).ι x).2
+      · exact (Limits.pullback.fst (f ⁻¹ᵁ U.val).ι (f ⁻¹ᵁ V.val).ι x).property
       · rw [hr]
-        exact (Limits.pullback.snd (f ⁻¹ᵁ U.1).ι (f ⁻¹ᵁ V.1).ι x).2
+        exact (Limits.pullback.snd (f ⁻¹ᵁ U.val).ι (f ⁻¹ᵁ V.val).ι x).property
     obtain ⟨_, ⟨W, hW, rfl⟩, hxW, hWUV⟩ :=
-      S.isBasis_affineOpens.exists_subset_of_mem_open hx (U.1 ⊓ V.1).isOpen
+      S.isBasis_affineOpens.exists_subset_of_mem_open hx (U.val ⊓ V.val).isOpen
     let O := (r ≫ f) ⁻¹ᵁ W
     let a : O.toScheme ⟶ (f ⁻¹ᵁ W).toScheme :=
       r.resLE (f ⁻¹ᵁ W) O (by
         change (r ≫ f) ⁻¹ᵁ W ≤ r ⁻¹ᵁ (f ⁻¹ᵁ W)
         rw [Scheme.Hom.comp_preimage])
     have ha : a ≫ (f ⁻¹ᵁ W).ι = O.ι ≫ r := r.resLE_comp_ι _
-    have hWU : W ≤ U.1 := hWUV.trans inf_le_left
-    have hWV : W ≤ V.1 := hWUV.trans inf_le_right
+    have hWU : W ≤ U.val := hWUV.trans inf_le_left
+    have hWV : W ≤ V.val := hWUV.trans inf_le_right
     have haU : a ≫ X.homOfLE ((Opens.map f.base).map (homOfLE hWU)).le =
-        O.ι ≫ Limits.pullback.fst (f ⁻¹ᵁ U.1).ι (f ⁻¹ᵁ V.1).ι := by
-      rw [← cancel_mono (f ⁻¹ᵁ U.1).ι]
+        O.ι ≫ Limits.pullback.fst (f ⁻¹ᵁ U.val).ι (f ⁻¹ᵁ V.val).ι := by
+      rw [← cancel_mono (f ⁻¹ᵁ U.val).ι]
       simp only [Category.assoc, Scheme.homOfLE_ι]
       rw [ha]
     have haV : a ≫ X.homOfLE ((Opens.map f.base).map (homOfLE hWV)).le =
-        O.ι ≫ Limits.pullback.snd (f ⁻¹ᵁ U.1).ι (f ⁻¹ᵁ V.1).ι := by
-      rw [← cancel_mono (f ⁻¹ᵁ V.1).ι]
+        O.ι ≫ Limits.pullback.snd (f ⁻¹ᵁ U.val).ι (f ⁻¹ᵁ V.val).ι := by
+      rw [← cancel_mono (f ⁻¹ᵁ V.val).ι]
       simp only [Category.assoc, Scheme.homOfLE_ι]
       rw [ha]
       exact congrArg (O.ι ≫ ·) hr
@@ -150,16 +150,16 @@ theorem affine_algebra_local_maps {S X Y : Scheme.{u}} (f : X ⟶ S) (g : Y ⟶ 
       _ = O.ι ≫ (Limits.pullback.snd _ _ ≫ k V) := by
         simpa only [Category.assoc] using congrArg (· ≫ k V) haV
   · intro U e
-    have hι : (g ⁻¹ᵁ U.1).ι.appLE (g ⁻¹ᵁ U.1) ⊤ (by simp) =
-        (g ⁻¹ᵁ U.1).topIso.inv := by
+    have hι : (g ⁻¹ᵁ U.val).ι.appLE (g ⁻¹ᵁ U.val) ⊤ (by simp) =
+        (g ⁻¹ᵁ U.val).topIso.inv := by
       simp [Scheme.Opens.ι_appLE, Scheme.Opens.topIso]
       congr 1
-    have hcomp := Scheme.Hom.appLE_comp_appLE (q U) (g ⁻¹ᵁ U.1).ι
-      (g ⁻¹ᵁ U.1) ⊤ ⊤ (by simp) (by simp)
+    have hcomp := Scheme.Hom.appLE_comp_appLE (q U) (g ⁻¹ᵁ U.val).ι
+      (g ⁻¹ᵁ U.val) ⊤ ⊤ (by simp) (by simp)
     rw [hι] at hcomp
     rw [← hcomp]
     erw [Scheme.Hom.appLE_eq_app]
-    change (g ⁻¹ᵁ U.1).topIso.inv ≫ (q U).appTop = _
+    change (g ⁻¹ᵁ U.val).topIso.inv ≫ (q U).appTop = _
     rw [hq]
     simp only [Iso.inv_hom_id_assoc]
 

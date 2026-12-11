@@ -131,7 +131,7 @@ noncomputable def cotangentForm (ψ : A →ₐ[k] DualNumber k)
     { toFun x := (ψ x).snd
       map_add' x y := by simp
       map_smul' a x := by
-        simp [snd_mul, hfst, RingHom.mem_ker.1 x.2] }
+        simp [snd_mul, hfst, RingHom.mem_ker.1 x.property] }
   have hf : (RingHom.ker ε • ⊤ : Submodule A (RingHom.ker ε)) ≤ LinearMap.ker f :=
     Submodule.smul_le.2 fun a ha x _ ↦ by simp [f, RingHom.mem_ker.1 ha]
   let g := Submodule.liftQ _ f hf
@@ -157,7 +157,7 @@ theorem cotangentForm_toDualNumber (φ : (RingHom.ker ε).Cotangent →ₗ[k] k)
     ε.cotangentForm (ε.toDualNumber φ) (fstHom_comp_toDualNumber φ) = φ := by
   ext v
   obtain ⟨x, rfl⟩ := (RingHom.ker ε).toCotangent_surjective v
-  rw [cotangentForm_toCotangent, snd_toDualNumber, cotangentDerivation_of_mem φ x.2]
+  rw [cotangentForm_toCotangent, snd_toDualNumber, cotangentDerivation_of_mem φ x.property]
 
 theorem toDualNumber_injective : Function.Injective (ε.toDualNumber) := fun φ φ' h ↦ by
   rw [← cotangentForm_toDualNumber φ, ← cotangentForm_toDualNumber φ']

@@ -138,7 +138,7 @@ private theorem integral_matrix (a b : ℕ)
   apply ModuleCat.hom_ext
   change cb.symm.toLinearMap.comp
     ((Matrix.toLin' (LinearMap.toMatrix' g)).comp ca.toLinearMap) = f.hom
-  rw [Matrix.toLin'_toMatrix']
+  rw [LinearMap.mulVecLin_toMatrix']
   apply LinearMap.ext
   intro x
   change cb.symm (cb (f.hom (ca.symm (ca x)))) = f.hom x

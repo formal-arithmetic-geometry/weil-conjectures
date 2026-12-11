@@ -299,7 +299,7 @@ theorem isLisse_comp_restrict {ρ : Representation (PadicAlgCl l) WC.carrier V}
     rw [MonoidHom.mem_ker, ← MonoidHom.comp_apply, D.deg_restrict]
     exact g.2
   have hc : Continuous fun g : WU.geometric ↦ (⟨D.restrict g.1, hmaps g⟩ : WC.geometric) :=
-    (D.continuous_restrict.comp continuous_subtype_val).subtype_mk _
+    (D.continuous_restrict.comp continuous_subtypeVal).subtype_mk _
   exact (hρ.continuous_apply φ v).comp hc
 
 end BoundaryDatum

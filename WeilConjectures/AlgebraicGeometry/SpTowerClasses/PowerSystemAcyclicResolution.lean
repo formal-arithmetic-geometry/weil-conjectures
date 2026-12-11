@@ -90,12 +90,12 @@ private theorem freeSheaf_mono (T : Scheme.{u}) (X : DiagonalAb T) (m : ℕ) (hm
     apply (NatTrans.mono_iff_mono_app _).2
     intro U
     apply (AddCommGrpCat.mono_iff_injective _).2
-    change Function.Injective (fun a : FreeAbelianGroup (X.obj.obj U) ↦ m • a)
+    change Function.Injective (fun a : FreeAddCommGroup (X.obj.obj U) ↦ m • a)
     intro a b hab
-    apply (FreeAbelianGroup.equivFinsupp _).injective
+    apply (FreeAddCommGroup.equivFinsupp _).injective
     exact nsmul_right_injective hm
       (by simpa only [map_nsmul] using
-        congrArg (FreeAbelianGroup.equivFinsupp (X.obj.obj U)) hab)
+        congrArg (FreeAddCommGroup.equivFinsupp (X.obj.obj U)) hab)
   let F := presheafToSheaf (Scheme.ProEt.topology T) AddCommGrpCat.{u + 1}
   have hmono := F.map_mono (m • 𝟙 A)
   have hmap : F.map (m • 𝟙 A) = m • 𝟙 (F.obj A) :=

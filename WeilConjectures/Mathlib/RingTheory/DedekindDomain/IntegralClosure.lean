@@ -193,13 +193,13 @@ theorem integralClosure.finite_of_isSeparable {P P' K K' L Ω : Type*} [CommRing
   have : Module.Finite P C := Module.Finite.trans P' C
   let φ : integralClosure P L →ₗ[P] C :=
     { toFun y := ⟨⟨τ y, hF y⟩, by
-        have h1 : IsIntegral P (τ y) := y.2.map (τ.restrictScalars P)
+        have h1 : IsIntegral P (τ y) := y.property.map (τ.restrictScalars P)
         have h2 : IsIntegral P' (τ y) := h1.tower_top
         exact (isIntegral_algHom_iff (F.val.restrictScalars P') Subtype.val_injective).mp h2⟩
       map_add' x y := by ext; simp
-      map_smul' a x := by ext; exact map_smul (τ.restrictScalars P) a x.1 }
+      map_smul' a x := by ext; exact map_smul (τ.restrictScalars P) a x.val }
   refine Module.Finite.of_injective φ fun x y h ↦ ?_
-  exact Subtype.ext (τ.injective congr($h.1.1))
+  exact Subtype.ext (τ.injective congr($h.val.val))
 
 /-- Variant of `integralClosure.finite_of_isSeparable`: it suffices that the `p ^ e`-th powers of
 a spanning family of `L` are separable over `K` and that the coefficients of their minimal
@@ -259,7 +259,7 @@ theorem MvPolynomial.finite_integralClosure {k : Type u} {σ : Type v} [Field k]
     have : ExpChar (separableClosure K L) p :=
       expChar_of_injective_algebraMap (algebraMap K _).injective p
     obtain ⟨e, y, hy⟩ := IsPurelyInseparable.pow_mem (separableClosure K L) p (b i)
-    exact ⟨e, mem_separableClosure_iff.mp (hy ▸ y.2)⟩
+    exact ⟨e, mem_separableClosure_iff.mp (hy ▸ y.property)⟩
   choose e he using hsep1
   set E := Finset.univ.sup e
   have hq : 0 < p ^ E := pow_pos (expChar_pos k p) _
@@ -339,10 +339,10 @@ theorem Algebra.FiniteType.finite_integralClosure (k : Type*) {A : Type*} [Field
   have : Module.Finite (MvPolynomial (Fin s) k) (integralClosure A L) := by
     let φ : integralClosure A L →ₗ[MvPolynomial (Fin s) k]
         integralClosure (MvPolynomial (Fin s) k) L :=
-      { toFun x := ⟨x.1, isIntegral_trans _ x.2⟩
+      { toFun x := ⟨x.val, isIntegral_trans _ x.property⟩
         map_add' _ _ := rfl
         map_smul' _ _ := rfl }
-    exact Module.Finite.of_injective φ fun x y h ↦ Subtype.ext congr($h.1)
+    exact Module.Finite.of_injective φ fun x y h ↦ Subtype.ext congr($h.val)
   exact Module.Finite.of_restrictScalars_finite (MvPolynomial (Fin s) k) A _
 
 open scoped nonZeroDivisors in
@@ -366,10 +366,10 @@ theorem Algebra.FiniteType.finite_integralClosure_of_forall_eq_div (k : Type*) {
   have : Module.Finite A (integralClosure A' L) := Module.Finite.trans A' _
   have : IsNoetherianRing A := Algebra.FiniteType.isNoetherianRing k A
   let φ : integralClosure A L →ₗ[A] integralClosure A' L :=
-    { toFun x := ⟨x.1, x.2.tower_top⟩
+    { toFun x := ⟨x.val, x.property.tower_top⟩
       map_add' _ _ := rfl
       map_smul' _ _ := rfl }
-  exact Module.Finite.of_injective φ fun x y h ↦ Subtype.ext congr($h.1)
+  exact Module.Finite.of_injective φ fun x y h ↦ Subtype.ext congr($h.val)
 
 open scoped nonZeroDivisors
 

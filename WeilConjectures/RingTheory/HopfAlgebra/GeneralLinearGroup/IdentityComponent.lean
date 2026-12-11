@@ -94,7 +94,7 @@ theorem isIrreducible_connectedComponentIn_zeroLocus
   rw [connectedComponentIn_eq_image hp,
     TopologicalSpace.NoetherianSpace.connectedComponent_eq_irreducibleComponent
       (pairwise_disjoint_irreducibleComponents_zeroLocus I)]
-  exact isIrreducible_irreducibleComponent.image _ continuous_subtype_val.continuousOn
+  exact isIrreducible_irreducibleComponent.image _ continuous_subtypeVal.continuousOn
 
 /-- The identity component `G°` of a closed subgroup `G = V(I)` of `GL_n` is irreducible: its
 ideal is prime. -/

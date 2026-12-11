@@ -255,7 +255,7 @@ lemma isTorsionSection_iff_exists_smul_eq_zero [IsReduced X]
     · rw [pow_succ', mul_smul, hn, smul_zero]
   · rintro ⟨a, ha, hs⟩
     have hne' : (X.basicOpen a : Set X).Nonempty := by
-      rw [Set.nonempty_iff_ne_empty]
+      rw [Set.ne_empty_iff_nonempty]
       intro h
       exact ha ((AlgebraicGeometry.basicOpen_eq_bot_iff a).mp (SetLike.coe_injective (h.trans rfl)))
     refine isTorsionSection_of_presheaf_map_eq_zero (X.basicOpen_le a) hne' ?_

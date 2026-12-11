@@ -465,7 +465,7 @@ theorem le_comap_toLin'_differential (r : RationalHom G m) [IsMonHom r]
   change ((homMulEquiv m k _ ((GrpObj.lieEquivTangent G X).1 ≫ r) : GL m (DualNumber k)) :
     Matrix m m (DualNumber k)) = _ at e
   rw [e] at h
-  rw [Submodule.mem_comap, Matrix.toLin'_apply, differential_apply, lieAlgebraEquivMatrix_apply,
+  rw [Submodule.mem_comap, Matrix.mulVecLin_apply, differential_apply, lieAlgebraEquivMatrix_apply,
     toMatrix, GrpObj.lieEquivTangent_differential]
   convert h using 1
   ext i
@@ -512,7 +512,7 @@ theorem snd_mulVec_mem_of_le_comap [IsAlgClosed k] [IsReduced G.left]
     rw [h, hc, ← map_zero (Scheme.ΓSpecIso (.of k)).inv.hom]
     congr 1
     have h0 : l (Matrix.toLin' (r.points k g) v) = 0 := hUl (hU g hv)
-    rw [hl', Matrix.toLin'_apply] at h0
+    rw [hl', Matrix.mulVecLin_apply] at h0
     rw [← h0]
     simp only [Matrix.mulVec, dotProduct, Finset.sum_mul, Algebra.algebraMap_self,
       RingHom.id_apply]
@@ -557,7 +557,7 @@ theorem le_comap_toLin'_points [IsAlgClosed k] [CharZero k] [ConnectedSpace G.le
     have h1 := congrArg (Scheme.ΓSpecIso (.of k)).hom.hom h
     simp only [Iso.inv_hom_id_apply, map_zero] at h1
     apply hl
-    rw [Module.Dual.apply_eq_sum_mul, Matrix.toLin'_apply, h1]
+    rw [Module.Dual.apply_eq_sum_mul, Matrix.mulVecLin_apply, h1]
     simp only [Matrix.mulVec, dotProduct, Finset.sum_mul, Algebra.algebraMap_self,
       RingHom.id_apply]
     refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_

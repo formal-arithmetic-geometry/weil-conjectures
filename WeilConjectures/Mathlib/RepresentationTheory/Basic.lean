@@ -80,7 +80,7 @@ theorem Equiv.detCharacter_eq (e : ρ.Equiv σ) : σ.detCharacter = ρ.detCharac
   ext w
   have : σ w = (e.toLinearEquiv : V →ₗ[k] V') ∘ₗ ρ w ∘ₗ (e.toLinearEquiv.symm : V' →ₗ[k] V) := by
     ext x
-    rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.coe_coe,
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap,
       e.toLinearEquiv_apply, e.coe_toIntertwiningMap, e.apply_apply]
     exact congrArg _ (e.toLinearEquiv.apply_symm_apply x).symm
   rw [coe_detCharacter_apply, coe_detCharacter_apply, this, LinearMap.det_conj]
@@ -255,7 +255,7 @@ variable {ρ} {V' : Type*} [AddCommGroup V'] [Module k V'] {σ : Representation 
 noncomputable def Equiv.dualCongr (e : ρ.Equiv σ) : ρ.dual.Equiv σ.dual :=
   .mk e.toLinearEquiv.symm.dualMap fun w ↦ by
     refine LinearMap.ext fun f ↦ LinearMap.ext fun x ↦ ?_
-    simp only [LinearEquiv.coe_coe, LinearEquiv.dualMap_apply, dual_apply,
+    simp only [LinearEquiv.coe_toLinearMap, LinearEquiv.dualMap_apply, dual_apply,
       Module.Dual.transpose_apply, LinearMap.comp_apply]
     congr 1
     exact (e.symm.apply_apply w⁻¹ x).symm

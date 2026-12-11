@@ -173,7 +173,7 @@ noncomputable def exteriorPowerSplitEquiv (N : ℕ) :
           (lof k _ _ j y) = lof k _ _ j (((P.toRepresentation.exteriorPower j).tprod
             (P.quotient.exteriorPower (N - j))) w y) := by
       simp [Representation.directSum]
-    simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe,
+    simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap,
       LinearEquiv.ofBijective_apply]
     rw [h1, toModule_lof, toModule_lof]
     exact LinearMap.congr_fun (wedgeSection_comp P s hs _ w) y
@@ -255,7 +255,7 @@ noncomputable def directSumTprodEquiv {ι : Type*} [DecidableEq ι] {M : ι → 
     induction x using DirectSum.induction_on with
     | zero => simp
     | of i a =>
-      simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply, tprod_apply,
+      simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply, tprod_apply,
         TensorProduct.map_tmul, directSum_apply]
       rw [← DirectSum.lof_eq_of k, DirectSum.lmap_lof, TensorProduct.directSumLeft_tmul_lof,
         TensorProduct.directSumLeft_tmul_lof, DirectSum.lmap_lof]
@@ -296,11 +296,11 @@ noncomputable def directSumFinSuccEquiv {s : ℕ} {V : Fin (s + 1) → Type*}
   · refine DirectSum.linearMap_ext k fun i ↦ LinearMap.ext fun x ↦ ?_
     induction i using Fin.lastCases with
     | last =>
-      simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe,
+      simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap,
         LinearEquiv.coe_ofLinearMap, directSum_apply, DirectSum.lmap_lof, hfl]
       simp
     | cast j =>
-      simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe,
+      simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap,
         LinearEquiv.coe_ofLinearMap, directSum_apply, DirectSum.lmap_lof, hfc]
       simp
 

@@ -61,16 +61,16 @@ theorem exists_tensorProduct_colimit_of_directed_cover
   let I := {A : Subalgebra ℤ R // A ∈ P}
   have : Nonempty I := hne.to_subtype
   have : IsDirectedOrder I := ⟨fun i j ↦ by
-    obtain ⟨A, hA, hi, hj⟩ := hdir i.1 i.2 j.1 j.2
+    obtain ⟨A, hA, hi, hj⟩ := hdir i.val i.property j.val j.property
     exact ⟨⟨A, hA⟩, hi, hj⟩⟩
-  let aI (i : I) : Algebra A0 i.1 :=
-    (Subalgebra.inclusion (hle i.1 i.2)).toRingHom.toAlgebra
-  let inc {i j : I} (h : i ≤ j) : i.1 →ₐ[A0] j.1 :=
+  let aI (i : I) : Algebra A0 i.val :=
+    (Subalgebra.inclusion (hle i.val i.property)).toRingHom.toAlgebra
+  let inc {i j : I} (h : i ≤ j) : i.val →ₐ[A0] j.val :=
     { (Subalgebra.inclusion h).toRingHom with commutes' := fun _ ↦ Subtype.ext rfl }
-  let val (i : I) : i.1 →ₐ[A0] R :=
-    { i.1.val.toRingHom with commutes' := fun _ ↦ rfl }
+  let val (i : I) : i.val →ₐ[A0] R :=
+    { i.val.val.toRingHom with commutes' := fun _ ↦ rfl }
   let F : I ⥤ CommRingCat.{u} :=
-    { obj i := CommRingCat.of (i.1 ⊗[A0] B)
+    { obj i := CommRingCat.of (i.val ⊗[A0] B)
       map {i j} f := CommRingCat.ofHom
         (Algebra.TensorProduct.map (inc (leOfHom f)) (AlgHom.id A0 B)).toRingHom
       map_id i := by ext <;> rfl
@@ -81,7 +81,7 @@ theorem exists_tensorProduct_colimit_of_directed_cover
         { app i := CommRingCat.ofHom
             (Algebra.TensorProduct.map (val i) (AlgHom.id A0 B)).toRingHom
           naturality {i j} f := by ext <;> rfl } }
-  have hsup : ⨆ i : I, i.1 = ⊤ := by
+  have hsup : ⨆ i : I, i.val = ⊤ := by
     apply top_unique
     intro x _
     obtain ⟨A, hA, hx⟩ := hcover x
@@ -91,11 +91,11 @@ theorem exists_tensorProduct_colimit_of_directed_cover
   have hU : IsColimit U := by
     apply IsColimit.ofExistsUnique
     intro c
-    let left (i : I) : i.1 →+* c.pt :=
+    let left (i : I) : i.val →+* c.pt :=
       (c.ι.app i).hom.comp Algebra.TensorProduct.includeLeftRingHom
     let right (i : I) : B →+* c.pt :=
       (c.ι.app i).hom.comp Algebra.TensorProduct.includeRight.toRingHom
-    have hleft {i j : I} (h : i ≤ j) (x : i.1) :
+    have hleft {i j : I} (h : i ≤ j) (x : i.val) :
         left j (inc h x) = left i x := by
       have hh := ConcreteCategory.congr_hom (c.w (homOfLE h)) (x ⊗ₜ[A0] 1)
       simpa [F, left] using hh
@@ -114,7 +114,7 @@ theorem exists_tensorProduct_colimit_of_directed_cover
               ext x
               exact hleft (leOfHom f) x } }
     let r : R →+* c.pt := (hV.desc cR).hom
-    have hr (i : I) (x : i.1) : r (x : R) = left i x := by
+    have hr (i : I) (x : i.val) : r (x : R) = left i x := by
       have hh := ConcreteCategory.congr_hom (hV.fac cR i) x
       exact hh
     let i0 : I := Classical.arbitrary I
@@ -127,7 +127,7 @@ theorem exists_tensorProduct_colimit_of_directed_cover
           intro a
           change r (a : R) = b (algebraMap A0 B a)
           calc
-            r (a : R) = left i0 (algebraMap A0 i0.1 a) := hr i0 (algebraMap A0 i0.1 a)
+            r (a : R) = left i0 (algebraMap A0 i0.val a) := hr i0 (algebraMap A0 i0.val a)
             _ = right i0 (algebraMap A0 B a) := by
               exact congrArg (c.ι.app i0).hom
                 (RingHom.congr_fun Algebra.TensorProduct.includeLeftRingHom_comp_algebraMap a)
@@ -153,16 +153,16 @@ theorem exists_tensorProduct_colimit_of_directed_cover
       obtain ⟨A, hA, hx⟩ := hcover x
       let i : I := ⟨A, hA⟩
       have hh := ConcreteCategory.congr_hom ((hn i).trans (hm i).symm)
-        ((⟨x, hx⟩ : i.1) ⊗ₜ[A0] (1 : B))
+        ((⟨x, hx⟩ : i.val) ⊗ₜ[A0] (1 : B))
       exact hh
     · ext x
       have hh := ConcreteCategory.congr_hom ((hn i0).trans (hm i0).symm)
-        ((1 : i0.1) ⊗ₜ[A0] x)
+        ((1 : i0.val) ⊗ₜ[A0] x)
       exact hh
   let : HasColimit F := ⟨⟨U, hU⟩⟩
   refine ⟨I, inferInstance, inferInstance, F, inferInstance,
     ⟨CategoryTheory.Iso.commRingCatIsoToRingEquiv (colimit.isoColimitCocone ⟨U, hU⟩)⟩, ?_⟩
   intro i
-  exact ⟨i.1, i.2, aI i, ⟨RingEquiv.refl _⟩⟩
+  exact ⟨i.val, i.property, aI i, ⟨RingEquiv.refl _⟩⟩
 
 end Subalgebra

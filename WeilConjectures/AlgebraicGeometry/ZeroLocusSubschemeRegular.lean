@@ -170,7 +170,7 @@ theorem Scheme.exists_mem_isPreirreducible_of_isDomain_stalk (X : Scheme.{u})
     MulEquiv.isDomain _ (C.stalkIso z).commRingCatIsoToRingEquiv.toMulEquiv
   refine ⟨C, mem_connectedComponent, ?_⟩
   have := (IrreducibleSpace.isIrreducible_univ C).isPreirreducible.image _
-    continuous_subtype_val.continuousOn
+    continuous_subtypeVal.continuousOn
   rwa [Set.image_univ, Subtype.range_coe] at this
 
 end AlgebraicGeometry

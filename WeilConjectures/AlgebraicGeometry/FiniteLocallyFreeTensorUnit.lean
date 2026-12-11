@@ -36,7 +36,7 @@ private theorem isIso_app_coproduct {C : Type*} [Category C] {I : Type*}
         (PreservesCoproduct.iso H (fun _ : I ↦ O)).inv := by
     apply Sigma.hom_ext
     intro i
-    simp only [Sigma.ι_map_assoc, PreservesCoproduct.inv_hom, ι_comp_sigmaComparison]
+    simp only [Sigma.ι_map_assoc, PreservesCoproduct.iso_inv, ι_comp_sigmaComparison]
     exact α.naturality (Sigma.ι (fun _ : I ↦ O) i)
   rw [h]
   infer_instance

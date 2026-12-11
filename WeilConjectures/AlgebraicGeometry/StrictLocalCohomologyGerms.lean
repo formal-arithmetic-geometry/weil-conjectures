@@ -57,24 +57,24 @@ noncomputable def strictLocalFreeSheafSections
   app W := AddCommGrpCat.ofHom
     { toFun f := (f.hom.app W).hom (((toSheafify J
         (uliftYoneda.{v + 1}.obj W.unop ⋙ AddCommGrpCat.free)).app W).hom
-          (FreeAbelianGroup.of (ULift.up (𝟙 W.unop))))
+          (FreeAddCommGroup.of (ULift.up (𝟙 W.unop))))
       map_zero' := rfl
       map_add' _ _ := rfl }
   naturality W W' g := by
     ext f
-    have h₁ := congr_arg (fun k ↦ (k.app W').hom (FreeAbelianGroup.of (ULift.up (𝟙 W'.unop))))
+    have h₁ := congr_arg (fun k ↦ (k.app W').hom (FreeAddCommGroup.of (ULift.up (𝟙 W'.unop))))
       (toSheafify_naturality J
         (Functor.whiskerRight (uliftYoneda.{v + 1}.map g.unop) (AddCommGrpCat.free)))
-    have h₂ := congr_arg (fun k ↦ k.hom (FreeAbelianGroup.of (ULift.up (𝟙 W.unop))))
+    have h₂ := congr_arg (fun k ↦ k.hom (FreeAddCommGroup.of (ULift.up (𝟙 W.unop))))
       ((toSheafify J
         (uliftYoneda.{v + 1}.obj W.unop ⋙ AddCommGrpCat.free)).naturality g)
     have h₃ := congr_arg (fun k ↦ k.hom (((toSheafify J
         (uliftYoneda.{v + 1}.obj W.unop ⋙ AddCommGrpCat.free)).app W).hom
-          (FreeAbelianGroup.of (ULift.up (𝟙 W.unop))))) (f.hom.naturality g)
+          (FreeAddCommGroup.of (ULift.up (𝟙 W.unop))))) (f.hom.naturality g)
     have h₀ : ((AddCommGrpCat.free).map ((uliftYoneda.{v + 1}.map g.unop).app W')).hom
-        (FreeAbelianGroup.of (ULift.up (𝟙 W'.unop))) =
+        (FreeAddCommGroup.of (ULift.up (𝟙 W'.unop))) =
         ((AddCommGrpCat.free).map ((uliftYoneda.{v + 1}.obj W.unop).map g)).hom
-          (FreeAbelianGroup.of (ULift.up (𝟙 W.unop))) := by
+          (FreeAddCommGroup.of (ULift.up (𝟙 W.unop))) := by
       simp
     dsimp at h₁ h₂ h₃
     exact (congr_arg (f.hom.app W').hom h₁.symm).trans

@@ -239,7 +239,7 @@ lemma FieldWeilComplex.cocone_iso_coherence {E F G : FiniteIntermediateField l} 
         (continuous_inclusion_finiteIntermediateField h)
         (continuous_inclusion_finiteIntermediateField h')
         (continuous_algebraMap_intermediateField _) (continuous_algebraMap_intermediateField _)
-        (continuous_algebraMap_intermediateField _) k₀ X continuous_subtype_val) K.obj)
+        (continuous_algebraMap_intermediateField _) k₀ X continuous_subtypeVal) K.obj)
 
 /-- The comparison functor `D^b_{c,W}(X, ℚ̄_ℓ) = 2-colim_E D^b_{c,W}(X, E) ⥤ WeilComplex k₀ l X`
 from the `2`-colimit to the `ℚ̄_ℓ`-stage of `WeilConjectures.WeilSheaf.Category`, induced by the

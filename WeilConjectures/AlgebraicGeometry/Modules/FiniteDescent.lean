@@ -145,7 +145,7 @@ theorem FinitePresentation.of_ringEquiv {R R' M : Type*} [CommRing R] [CommRing 
   have : IsScalarTower R R' M := ⟨fun a b m ↦ by
     rw [Algebra.smul_def, mul_smul, he]
     rfl⟩
-  let h : R ≃ₐ[R] R' := AlgEquiv.ofRingEquiv (f := e) fun _ ↦ rfl
+  let h : R ≃ₐ[R] R' := AlgEquiv.ofCommutes (e := e) fun _ ↦ rfl
   have : Module.FinitePresentation R R' := .of_equiv h.toLinearEquiv
   have : IsLocalization (⊥ : Submonoid R) R :=
     IsLocalization.self bot_le

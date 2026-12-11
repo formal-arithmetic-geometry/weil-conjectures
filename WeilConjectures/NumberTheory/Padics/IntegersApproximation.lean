@@ -99,7 +99,7 @@ theorem exists_locally_natCast_add_pow_smul [FiniteDimensional ℚ_[l] E]
     exact h1
   let s' : C(W, ℤ_[l]) :=
     ⟨fun x ↦ ⟨((f' x : ℚ_[l]) - gN x) / (l : ℚ_[l]) ^ k, hmem x⟩,
-      Continuous.subtype_mk (((continuous_subtype_val.comp f'.continuous).sub
+      Continuous.subtype_mk (((continuous_subtypeVal.comp f'.continuous).sub
         (hcont (T := ℚ_[l]) fun n ↦ (n : ℚ_[l]))).div_const _) _⟩
   refine ⟨⟨fun x ↦ κ (gN x), hcont fun n ↦ κ n⟩, ⟨fun x ↦ κ (s' x), hκ.comp s'.continuous⟩, ?_,
     fun x ↦ ?_⟩

@@ -707,7 +707,7 @@ lemma _root_.PadicAlgCl.units_map_val_units_map_zpow (E : IntermediateField ℚ_
 `E`-Weil sheaf is the Tate sheaf `ℚ̄_ℓ(m)`, compatibly with the Weil structures. -/
 noncomputable def extendScalarsToAdicTateTwistConstantIso
     (E : IntermediateField ℚ_[l] (PadicAlgCl l)) [FiniteDimensional ℚ_[l] E] (m : ℤ) :
-    (ProEtaleFieldWeilSheaf.extendScalarsToAdic (e := E.val) continuous_subtype_val
+    (ProEtaleFieldWeilSheaf.extendScalarsToAdic (e := E.val) continuous_subtypeVal
         (continuous_algebraMap_intermediateField E) k₀ X).obj
         (tateTwistConstant k₀ X E m).obj ≅
       (WeilSheaf.tateTwistSheaf k₀ l X m).obj :=

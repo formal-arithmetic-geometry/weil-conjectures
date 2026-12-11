@@ -118,8 +118,8 @@ lemma kFlat_derivesMonoidal [W.ContainsIdentities] [L.IsLocalization W] :
     W.localizerMorphismKFlat.DerivesMonoidalStructure L := by
   dsimp only [LocalizerMorphism.DerivesMonoidalStructure]
   rw [LocalizerMorphism.derives₂_iff]
-  exact ⟨fun X _ _ _ hf ↦ Localization.inverts L W _ (X.2.whiskerRight hf),
-    fun X _ _ _ hf ↦ Localization.inverts L W _ (X.2.whiskerLeft hf)⟩
+  exact ⟨fun X _ _ _ hf ↦ Localization.inverts L W _ (X.property.whiskerRight hf),
+    fun X _ _ _ hf ↦ Localization.inverts L W _ (X.property.whiskerLeft hf)⟩
 
 instance [W.RespectsIso] [W.localizerMorphismKFlat.IsLeftDerivabilityStructure]
     [L.IsLocalization W] [W.ContainsIdentities] :

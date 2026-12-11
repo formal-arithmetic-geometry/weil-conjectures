@@ -42,7 +42,7 @@ theorem closed_embedding_restriction_transport_square
       (Opens.map i) (Type (u + 1))
       (Opens.grothendieckTopology X) (Opens.grothendieckTopology Z)
     let D : Set Y := e ⁻¹' Set.range i
-    let j : TopCat.of D ⟶ Y := TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
+    let j : TopCat.of D ⟶ Y := TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
     let B := Sheaf.pullbackPushforwardAdjunction (Type (u + 1)) j
     ∀ G : X.Sheaf (Type (u + 1)),
       ∃ (F : Y.Sheaf (Type (u + 1)))
@@ -69,7 +69,7 @@ theorem closed_embedding_restriction_transport_square
     (Opens.map i) (Type (u + 1))
     (Opens.grothendieckTopology X) (Opens.grothendieckTopology Z)
   let D : Set Y := e ⁻¹' Set.range i
-  let j : TopCat.of D ⟶ Y := TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
+  let j : TopCat.of D ⟶ Y := TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
   let B := Sheaf.pullbackPushforwardAdjunction (Type (u + 1)) j
   obtain ⟨T, S, ⟨a⟩, ⟨r⟩⟩ := embedding_pushforward_transport i hi Y e
   let α := (mateEquiv A B).symm

@@ -124,7 +124,7 @@ theorem exists_isFreeGenerator_preimage_fst {X : Scheme.{u}} [IsIntegral X]
       (algebraMap k (Localization.Away f)))), pullback.fst sX (Spec.map (CommRingCat.ofHom
       (algebraMap k (Localization.Away f)))) ⁻¹ᵁ W) :=
     ((pullback.fst sX _).app W).hom.toAlgebra
-  let e' := AlgEquiv.ofRingEquiv (R := Γ(X, W)) (f := e) fun a ↦ he1 a
+  let e' := AlgEquiv.ofCommutes (R := Γ(X, W)) e fun a ↦ he1 a
   let := TopCat.Presheaf.algebra_section_stalk X.presheaf ⟨x, hxW⟩
   have := hW.isLocalization_stalk ⟨x, hxW⟩
   have := hX x

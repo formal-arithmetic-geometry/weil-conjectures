@@ -65,7 +65,7 @@ private def ringAction (e : AffineSpace σ S ≅ AffineSpace σ S) :
 private def polynomialAction [IsAffine S] (e : AffineSpace σ S ≅ AffineSpace σ S)
     (he : e.hom ≫ AffineSpace σ S ↘ S = AffineSpace σ S ↘ S) :
     MvPolynomial σ Γ(S, ⊤) ≃ₐ[Γ(S, ⊤)] MvPolynomial σ Γ(S, ⊤) :=
-  AlgEquiv.ofRingEquiv (f := (coordEquiv σ S).trans
+  AlgEquiv.ofCommutes (e := (coordEquiv σ S).trans
     ((ringAction σ S e).trans (coordEquiv σ S).symm)) (by
       intro r
       apply (coordEquiv σ S).injective

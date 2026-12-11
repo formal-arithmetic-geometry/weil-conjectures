@@ -86,7 +86,7 @@ noncomputable def padicIntegersToPadicAlgClRingPresheaf :
   { app S := RingCat.ofHom (ULift.ringEquiv.symm.toRingHom.comp
       (((((algebraMap E (PadicAlgCl ℓ)).comp (PadicAlgCl.integers ℓ E).subtype).compLeftContinuous
         S.unop ((continuous_algebraMap_padicAlgCl_of_algebra ℓ E).comp
-          continuous_subtype_val)).codRestrict
+          continuous_subtypeVal)).codRestrict
         (PadicAlgCl.finiteIntermediateFieldValued ℓ S.unop)
         (fun a ↦ (PadicAlgCl.mem_finiteIntermediateFieldValued_iff ℓ _ _).mpr
           ⟨(IsScalarTower.toAlgHom ℚ_[ℓ] E (PadicAlgCl ℓ)).fieldRange,

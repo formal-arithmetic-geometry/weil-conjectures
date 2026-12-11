@@ -125,7 +125,7 @@ theorem continuous_integral_matrix_local_smith
       (L₀ : Matrix (Fin n) (Fin n) A) * F z.val * (R₀ : Matrix (Fin m) (Fin m) A)
     have hG : ∀ i j, Continuous (fun z : V ↦ G z i j) := by
       have hFV : Continuous (fun z : V ↦ F z.val) :=
-        (continuous_matrix hF).comp continuous_subtype_val
+        (continuous_matrix hF).comp continuous_subtypeVal
       exact fun i j ↦ ((continuous_const.matrix_mul hFV).matrix_mul
         continuous_const).matrix_elem i j
     have hGrank (z : V) : (G z).rank ≤ r := by
@@ -150,7 +150,7 @@ theorem continuous_integral_matrix_local_smith
       exact heq ▸ hwU
     let k : W → U := fun z ↦ ⟨⟨z.val, (hmem z).1⟩, (hmem z).2⟩
     have hk : Continuous k :=
-      (continuous_subtype_val.subtype_mk _).subtype_mk _
+      (continuous_subtypeVal.subtype_mk _).subtype_mk _
     refine ⟨W, ⟨⟨y, hyV⟩, hyU, rfl⟩,
       (fun z ↦ L (k z) * L₀), (fun z ↦ R₀ * R (k z)),
       r, hr, e, D, he, hD, ?_, ?_, ?_, ?_, ?_⟩

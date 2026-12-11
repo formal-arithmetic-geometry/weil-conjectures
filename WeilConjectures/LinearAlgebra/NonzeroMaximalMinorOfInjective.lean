@@ -48,7 +48,7 @@ theorem exists_strictMono_submatrix_det_ne_zero_of_mulVec_injective
     (LinearMap.ker_eq_bot.mpr hinj)
   let C : Matrix (Fin n) (Fin p) K := LinearMap.toMatrix' g
   have hCB : C * B = 1 := by
-    simpa only [LinearMap.toMatrix'_comp, LinearMap.toMatrix'_toLin',
+    simpa only [LinearMap.toMatrix'_comp, Matrix.toMatrix'_mulVecLin,
       LinearMap.toMatrix'_id] using congrArg LinearMap.toMatrix' hg
   have hsum := (cauchy_binet n p C B).1
   rw [hCB, det_one] at hsum

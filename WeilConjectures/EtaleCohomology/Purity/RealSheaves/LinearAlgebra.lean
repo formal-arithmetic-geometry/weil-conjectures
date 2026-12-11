@@ -170,7 +170,7 @@ theorem IsMixedFrobeniusModule.norm_le [IsAlgClosed E] (hq : 1 ≤ q) {F : V ≃
   have hjm : j < m := by
     have : i ≤ m := Nat.find_min' hex (hm ▸ Submodule.mem_top)
     omega
-  have hwt := (hw j hjm).2 α v (hj ▸ hi) hvj (by rw [LinearEquiv.coe_coe] at hv; simp [hv])
+  have hwt := (hw j hjm).2 α v (hj ▸ hi) hvj (by rw [LinearEquiv.coe_toLinearMap] at hv; simp [hv])
   rw [IsOfWeight] at hwt
   rw [hwt]
   exact Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast hq) (by linarith [(hw j hjm).1])

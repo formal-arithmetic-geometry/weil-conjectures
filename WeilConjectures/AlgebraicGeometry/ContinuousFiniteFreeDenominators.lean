@@ -47,7 +47,7 @@ theorem integralRegular_clear_denominators (ℓ : ℕ) [Fact ℓ.Prime]
   let jE := Mod.regularIsoOfIsIso eE
   let qE := jE.inv ≫ G.map q ≫ jE.hom
   let c := regularCoefficient X E qE
-  let ψ := O.subtype.compLeftContinuous X continuous_subtype_val
+  let ψ := O.subtype.compLeftContinuous X continuous_subtypeVal
   let := ψ.toAlgebra
   have hloc := continuousIntegralFunctions_isLocalization ℓ E X
   obtain ⟨k, a, ha⟩ := IsLocalization.Away.surj (ContinuousMap.const X (ℓ : O)) c
@@ -76,11 +76,11 @@ theorem integralRegular_clear_denominators (ℓ : ℕ) [Fact ℓ.Prime]
     change ((b.down x * a (U.unop.hom x) : O) : E) =
       ((ℓ ^ k) • (qE.hom.hom.app U
         (ULift.up ⟨fun y ↦ (b.down y : E),
-          continuous_subtype_val.comp b.down.continuous⟩))).down x
+          continuous_subtypeVal.comp b.down.continuous⟩))).down x
     change (b.down x : E) * (a (U.unop.hom x) : E) =
       (ℓ ^ k) • (qE.hom.hom.app U
         (ULift.up ⟨fun y ↦ (b.down y : E),
-          continuous_subtype_val.comp b.down.continuous⟩)).down x
+          continuous_subtypeVal.comp b.down.continuous⟩)).down x
     rw [continuousRegular_apply]
     rw [← ha', nsmul_eq_mul, Nat.cast_pow]
     change (b.down x : E) *
@@ -88,7 +88,7 @@ theorem integralRegular_clear_denominators (ℓ : ℕ) [Fact ℓ.Prime]
       (ℓ : E) ^ k * ((b.down x : E) * regularCoefficient X E qE (U.unop.hom x))
     ring
   have he : φ ≫ eE = e ≫ integralFunctionInclusion ℓ E X :=
-    chartComparison_naturality X O E O.subtype continuous_subtype_val
+    chartComparison_naturality X O E O.subtype continuous_subtypeVal
   have hqEn : (ℓ ^ k • q).hom ≫ eE = eE ≫ (ℓ ^ k • qE).hom := by
     change (ℓ ^ k • q.hom) ≫ eE = eE ≫ (ℓ ^ k • qE.hom)
     simpa only [Preadditive.nsmul_comp, Preadditive.comp_nsmul]

@@ -115,7 +115,7 @@ theorem isLocalization_mapRingHom [Algebra R S] (M : Submonoid R) [IsLocalizatio
   · obtain ⟨⟨r₁, m₁⟩, h₁⟩ := IsLocalization.surj M z.fst
     obtain ⟨⟨r₂, m₂⟩, h₂⟩ := IsLocalization.surj M z.snd
     refine ⟨(inl (r₁ * m₂) + inr (r₂ * m₁),
-      ⟨inl ((m₁ * m₂ : M) : R), by simpa using M.mul_mem m₁.2 m₂.2⟩), ?_⟩
+      ⟨inl ((m₁ * m₂ : M) : R), by simpa using M.mul_mem m₁.property m₂.property⟩), ?_⟩
     simp only [hA] at h₁ h₂ ⊢
     ext
     · simp only [fst_mul, fst_mapRingHom, fst_inl, fst_add, fst_inr, add_zero, Submonoid.coe_mul,
@@ -416,7 +416,7 @@ theorem isIso_toΓSpec_dualNumbers (Z : Scheme.{u}) [IsAffine Z] :
     let _ : Algebra (DualNumber Γ(Z, ⊤)) (Y.presheaf.stalk y) := (Y.presheaf.Γgerm y).hom.toAlgebra
     have h₂ : IsLocalization (q.asIdeal.primeCompl.comap (fstHom Γ(Z, ⊤) Γ(Z, ⊤) Γ(Z, ⊤)))
         (Y.presheaf.stalk y) :=
-      IsLocalization.isLocalization_of_algEquiv _ <| AlgEquiv.ofRingEquiv (f := e.symm) fun g ↦ by
+      IsLocalization.isLocalization_of_algEquiv _ <| AlgEquiv.ofCommutes (e := e.symm) fun g ↦ by
         apply e.injective
         rw [RingEquiv.apply_symm_apply]
         exact (Z.presheaf.stalkDualNumberHom_germ y ⊤ trivial g).symm
@@ -546,7 +546,7 @@ theorem eq_dualNumbersProj_comp_of_snd_eq_zero (φ : X.dualNumbers ⟶ Y)
   refine Scheme.Hom.ext' (LocallyRingedSpace.Hom.ext' (PresheafedSpace.ext _ _ rfl ?_))
   ext U a
   simp only [Functor.comp_obj, Functor.op_obj, eqToHom_refl, Functor.whiskerRight_id',
-    TopCat.Presheaf.comp_app, TopCat.Presheaf.pushforward_obj_obj, NatTrans.id_app,
+    CategoryTheory.NatTrans.comp_app, TopCat.Presheaf.pushforward_obj_obj, NatTrans.id_app,
     Category.comp_id]
   change φ.app U a = inl (φ.app U a).fst
   exact TrivSqZeroExt.ext rfl (h _ a)
@@ -661,7 +661,7 @@ theorem dualNumbersι_comp_dualNumbersMul (X : Scheme.{u}) :
   rw [Subsingleton.elim (eqToHom _) (𝟙 _), CategoryTheory.op_id]
   erw [CategoryTheory.Functor.map_id, Category.comp_id]
   simp only [dualNumbersProj, dualNumbersι, Hom.comp_base, dualNumbersMul, Opens.map_comp_obj,
-    Hom.app, TopCat.Presheaf.comp_app, Functor.comp_obj, TopCat.Presheaf.pushforward_obj_obj,
+    Hom.app, CategoryTheory.NatTrans.comp_app, Functor.comp_obj, TopCat.Presheaf.pushforward_obj_obj,
     Functor.whiskerLeft_app, TopCat.Presheaf.Pushforward.id_inv_app, Category.comp_id,
     Functor.id_obj, Hom.comp_app]
   ext1
@@ -675,7 +675,7 @@ theorem Hom.dualNumbers_dualNumbersι_comp_dualNumbersMul (X : Scheme.{u}) :
   rw [Subsingleton.elim (eqToHom _) (𝟙 _), CategoryTheory.op_id]
   erw [CategoryTheory.Functor.map_id, Category.comp_id]
   simp only [dualNumbersProj, dualNumbersι, Hom.comp_base, Hom.dualNumbers, dualNumbersMul,
-    Opens.map_comp_obj, Hom.app, TopCat.Presheaf.comp_app, Functor.comp_obj,
+    Opens.map_comp_obj, Hom.app, CategoryTheory.NatTrans.comp_app, Functor.comp_obj,
     TopCat.Presheaf.pushforward_obj_obj, Functor.whiskerLeft_app,
     TopCat.Presheaf.Pushforward.id_inv_app, Category.comp_id, Functor.whiskerRight_app,
     Functor.id_obj, Hom.comp_app]

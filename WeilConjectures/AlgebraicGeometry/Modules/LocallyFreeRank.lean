@@ -184,7 +184,7 @@ theorem finitePresentation_flat_rankAtStalk_of_ringEquiv {R R' M : Type*} [CommR
   have : IsScalarTower R R' M := ⟨fun a b m ↦ by
     rw [Algebra.smul_def, mul_smul, he]
     rfl⟩
-  let h : R ≃ₐ[R] R' := AlgEquiv.ofRingEquiv (f := e) fun _ ↦ rfl
+  let h : R ≃ₐ[R] R' := AlgEquiv.ofCommutes (e := e) fun _ ↦ rfl
   have : Module.FinitePresentation R R' := .of_equiv h.toLinearEquiv
   have : Module.Flat R R' := .of_linearEquiv h.toLinearEquiv.symm
   have : IsLocalization (⊥ : Submonoid R) R :=

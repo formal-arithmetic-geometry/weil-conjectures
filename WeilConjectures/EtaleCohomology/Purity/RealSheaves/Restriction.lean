@@ -180,7 +180,7 @@ theorem isLisse_comp {ρ : Representation (PadicAlgCl l) WC.carrier V} (hρ : WC
     rw [MonoidHom.mem_ker, ← MonoidHom.comp_apply, R.deg_restrict]
     exact g.2
   have hc : Continuous fun g : WU.geometric ↦ (⟨R.restrict g.1, hmaps g⟩ : WC.geometric) :=
-    (R.continuous_restrict.comp continuous_subtype_val).subtype_mk _
+    (R.continuous_restrict.comp continuous_subtypeVal).subtype_mk _
   exact (hρ.continuous_apply φ v).comp hc
 
 variable (ρ : Representation (PadicAlgCl l) WC.carrier V)

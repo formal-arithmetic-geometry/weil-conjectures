@@ -147,7 +147,7 @@ theorem ι_comp_pointOfDerivationHom (g : S ⟶ G.left)
   refine PresheafedSpace.ext _ _ rfl ?_
   ext U a
   simp only [Functor.comp_obj, Functor.op_obj, PresheafedSpace.comp_base, eqToHom_refl,
-    Functor.whiskerRight_id', TopCat.Presheaf.comp_app, TopCat.Presheaf.pushforward_obj_obj,
+    Functor.whiskerRight_id', CategoryTheory.NatTrans.comp_app, TopCat.Presheaf.pushforward_obj_obj,
     TopologicalSpace.Opens.map_comp_obj, PresheafedSpace.comp_c_app, NatTrans.id_app,
     Category.comp_id, CommRingCat.hom_comp, RingHom.coe_comp, Function.comp_apply]
   change (pointOfDerivationRingHom G g D U a).fst = g.app U a
@@ -214,7 +214,7 @@ theorem pointOfDerivation_infDerivation (v : Scheme.dualNumbersOver S ⟶ G) :
   refine Scheme.Hom.ext' (LocallyRingedSpace.Hom.ext' (PresheafedSpace.ext _ _ rfl ?_))
   ext U a
   simp only [Functor.comp_obj, Functor.op_obj, eqToHom_refl, Functor.whiskerRight_id',
-    TopCat.Presheaf.comp_app, TopCat.Presheaf.pushforward_obj_obj, NatTrans.id_app,
+    CategoryTheory.NatTrans.comp_app, TopCat.Presheaf.pushforward_obj_obj, NatTrans.id_app,
     Category.comp_id]
   change pointOfDerivationRingHom G (S.dualNumbersι ≫ v.left) (infDerivation G v) U a =
     v.left.app U a

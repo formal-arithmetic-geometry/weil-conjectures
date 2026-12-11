@@ -85,10 +85,10 @@ theorem topologicalKrullDim_le_of_forall_exists_specializes {X : Type*} [Topolog
   obtain ⟨ξ, hξz, hξ⟩ := h z.1 z.2
   have hmem (x : closure ({z} : Set Z)) : x.1.1 ∈ closure ({ξ} : Set X) :=
     specializes_iff_mem_closure.1 (hξz.trans
-      ((specializes_iff_mem_closure.2 x.2).map continuous_subtype_val))
+      ((specializes_iff_mem_closure.2 x.2).map continuous_subtypeVal))
   let f : closure ({z} : Set Z) → closure ({ξ} : Set X) := fun x ↦ ⟨x.1.1, hmem x⟩
   have hf : Topology.IsInducing f :=
-    Topology.IsInducing.of_comp (by fun_prop) continuous_subtype_val (g := Subtype.val)
+    Topology.IsInducing.of_comp (by fun_prop) continuous_subtypeVal (g := Subtype.val)
       (Topology.IsInducing.subtypeVal.comp Topology.IsInducing.subtypeVal :
         Topology.IsInducing fun x : closure ({z} : Set Z) ↦ x.1.1)
   exact hf.topologicalKrullDim_le.trans hξ
@@ -121,7 +121,7 @@ theorem topologicalKrullDim_closure_singleton_le_of_residueFieldTrdeg_le {K : Ty
   let C : Set B := closure {y}
   have : QuasiSober C := isClosed_closure.isClosedEmbedding_subtypeVal.quasiSober
   let O (V : B.affineOpens) : TopologicalSpace.Opens C :=
-    ⟨Subtype.val ⁻¹' (V : Set B), V.1.isOpen.preimage continuous_subtype_val⟩
+    ⟨Subtype.val ⁻¹' (V : Set B), V.1.isOpen.preimage continuous_subtypeVal⟩
   refine topologicalKrullDim_le_of_iSup_eq_top O ?_ n ?_
   · refine eq_top_iff.2 fun x _ ↦ ?_
     obtain ⟨_, ⟨V, hV, rfl⟩, hxV, -⟩ :=

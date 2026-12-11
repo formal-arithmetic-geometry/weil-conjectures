@@ -17957,7 +17957,6 @@ public import WeilConjectures.FromJoel.CategoryTheory.GradedObject.Colimits
 public import WeilConjectures.FromJoel.CategoryTheory.GuitartExact.Basic
 public import WeilConjectures.FromJoel.CategoryTheory.Idempotents.Basic
 public import WeilConjectures.FromJoel.CategoryTheory.Limits.Constructions.EventuallyConstant
-public import WeilConjectures.FromJoel.CategoryTheory.Limits.ExactFunctor
 public import WeilConjectures.FromJoel.CategoryTheory.Localization.Composition
 public import WeilConjectures.FromJoel.CategoryTheory.Localization.DerivabilityStructure.Derives
 public import WeilConjectures.FromJoel.CategoryTheory.Localization.DerivabilityStructure.DerivesFour

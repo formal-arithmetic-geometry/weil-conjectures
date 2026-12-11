@@ -277,7 +277,7 @@ private theorem diagonal_rank_locus_generic
   have hQc (i : Fin n) (k : Fin r) : Continuous (fun t : V ↦ Q t i k) := by
     apply hcancel (fun t ↦ Q t i k) (e k)
     exact Continuous.congr
-      (((hF i (Fin.castLE hrm k)).comp continuous_subtype_val).sub
+      (((hF i (Fin.castLE hrm k)).comp continuous_subtypeVal).sub
         (continuous_const : Continuous (fun _ : V ↦ D i (Fin.castLE hrm k))))
       (fun t ↦ hQ t i k)
   let B : V → Matrix (Fin n) (Fin n) A := fun t i j ↦
@@ -319,12 +319,12 @@ private theorem diagonal_rank_locus_generic
   have hP (t : U₀) : (P t : Matrix (Fin n) (Fin n) A) = M t.val := IsUnit.unit_spec _
   have hPc : Continuous (fun t : U₀ ↦ (P t : Matrix (Fin n) (Fin n) A)) := by
     simp_rw [hP]
-    exact hMc.comp continuous_subtype_val
+    exact hMc.comp continuous_subtypeVal
   have hPi (t : U₀) : ((P t)⁻¹).val = (M t.val)⁻¹ := by
     rw [← hP, Matrix.coe_units_inv]
   have hPic : Continuous (fun t : U₀ ↦ ((P t)⁻¹).val) := by
     simpa only [hPi] using continuous_matrix_unit_inverse
-      (fun t : U₀ ↦ M t.val) (hMc.comp continuous_subtype_val) (fun t ↦ t.property)
+      (fun t : U₀ ↦ M t.val) (hMc.comp continuous_subtypeVal) (fun t ↦ t.property)
   have hMD (t : V) (i : Fin n) (j : Fin m) (hj : j.val < r) :
       (M t * D) i j = F t.val i j := by
     rw [Matrix.mul_apply, Finset.sum_eq_single (Fin.castLE hrn ⟨j.val, hj⟩)]
@@ -356,7 +356,7 @@ private theorem diagonal_rank_locus_generic
   let G : U₀ → Matrix (Fin n) (Fin m) A := fun t ↦
     ((P t)⁻¹).val * F t.val.val
   have hGc : Continuous G := hPic.matrix_mul
-    ((continuous_matrix hF).comp (continuous_subtype_val.comp continuous_subtype_val))
+    ((continuous_matrix hF).comp (continuous_subtypeVal.comp continuous_subtypeVal))
   have hGcol (t : U₀) (i : Fin n) (j : Fin m) (hj : j.val < r) : G t i j = D i j := by
     calc
       G t i j = (((P t)⁻¹).val * (M t.val * D)) i j := by
@@ -416,7 +416,7 @@ private theorem diagonal_rank_locus_generic
       Subtype.ext hw
     exact heq ▸ hwU
   let k : U → U₀ := fun t ↦ ⟨⟨t.val, (hmem t).1⟩, (hmem t).2⟩
-  have hk : Continuous k := (continuous_subtype_val.subtype_mk _).subtype_mk _
+  have hk : Continuous k := (continuous_subtypeVal.subtype_mk _).subtype_mk _
   refine ⟨U, ⟨⟨t₀, htV⟩, htU₀, rfl⟩, (fun t ↦ (P (k t))⁻¹), (fun t ↦ R (k t)),
     ?_, ?_, ?_, ?_, ?_⟩
   · exact fun i j ↦ (hPic.comp hk).matrix_elem i j

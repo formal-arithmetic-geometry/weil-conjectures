@@ -74,7 +74,7 @@ private lemma coordMatrix_injective {R : Type u} [CommRing R] {n m : ℕ} :
 
 private lemma coordMatrix_coordMap {R : Type u} [CommRing R] {n m : ℕ}
     (A : Matrix (Fin m) (Fin n) R) : coordMatrix (coordMap A) = A := by
-  exact LinearMap.toMatrix'_toLin' A
+  exact Matrix.toMatrix'_mulVecLin A
 
 private lemma finite_scalar_lift {X : Scheme.{u}} {κ : Type} [Finite κ]
     (x : X) (V : X.Opens) (hxV : x ∈ V) (a : κ → X.presheaf.stalk x) :

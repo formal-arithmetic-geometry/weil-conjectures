@@ -74,7 +74,7 @@ noncomputable def finiteCoefficientIntegersPointMap
   (sheafCompose (coherentTopology Profinite.{u})
     (forget₂ RingCat.{u + 1} AddCommGrpCat.{u + 1})).map
       (Profinite.continuousMapRingSheafMap (finiteCoefficientIntegersMap ℓ h)
-        ((continuous_subtype_val.comp continuous_subtype_val).subtype_mk _ |>.subtype_mk _))
+        ((continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _ |>.subtype_mk _))
 
 /-- The integral coefficient inclusion is a ring-object map. -/
 noncomputable instance isMonHom_finiteCoefficientIntegersPointMap
@@ -83,7 +83,7 @@ noncomputable instance isMonHom_finiteCoefficientIntegersPointMap
   inferInstanceAs (IsMonHom ((sheafCompose (coherentTopology Profinite.{u})
     (forget₂ RingCat.{u + 1} AddCommGrpCat.{u + 1})).map
       (Profinite.continuousMapRingSheafMap (finiteCoefficientIntegersMap ℓ h)
-        ((continuous_subtype_val.comp continuous_subtype_val).subtype_mk _ |>.subtype_mk _))))
+        ((continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _ |>.subtype_mk _))))
 
 /-- The basis summand on the point: postcompose a continuous function with a ↦ φ(a)t. -/
 noncomputable def finiteCoefficientPointSummand
@@ -103,7 +103,7 @@ noncomputable abbrev finiteCoefficientIntegralSummand (X : Scheme.{u})
     (b : PadicAlgCl.integers ℓ F.1) :=
   (upperStarFromPoint X).map (finiteCoefficientPointSummand
     (finiteCoefficientIntegersMap ℓ h)
-    ((continuous_subtype_val.comp continuous_subtype_val).subtype_mk _ |>.subtype_mk _) b)
+    ((continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _ |>.subtype_mk _) b)
 
 /-- The rational summand on X, using the same integral basis vector in F. -/
 noncomputable abbrev finiteCoefficientRationalSummand (X : Scheme.{u})
@@ -111,7 +111,7 @@ noncomputable abbrev finiteCoefficientRationalSummand (X : Scheme.{u})
     (b : PadicAlgCl.integers ℓ F.1) :=
   (upperStarFromPoint X).map (finiteCoefficientPointSummand
     (IntermediateField.inclusion h).toRingHom
-    (continuous_subtype_val.subtype_mk _) (b : F.1))
+    (continuous_subtypeVal.subtype_mk _) (b : F.1))
 
 /-- The i-th integral free-module summand, on underlying abelian sheaves. -/
 noncomputable abbrev finiteCoefficientIntegralLeg (X : Scheme.{u})
@@ -281,7 +281,7 @@ private theorem integral_coordinates_continuous
     change Continuous (fun a : Fin (finiteCoefficientDegree ℓ h) →
       PadicAlgCl.integers ℓ E.1 ↦ finiteCoefficientIntegersMap ℓ h (a i) * b i)
     have hmap : Continuous (finiteCoefficientIntegersMap ℓ h) :=
-      (continuous_subtype_val.comp continuous_subtype_val).subtype_mk _ |>.subtype_mk _
+      (continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _ |>.subtype_mk _
     exact (hmap.comp (continuous_apply i)).mul_const (b i)
   let e := b.equivFun.symm.toEquiv.toHomeomorphOfContinuousClosed hc hc.isClosedMap
   intro i
@@ -391,7 +391,7 @@ private theorem integral_sheaf_basis
   let : Algebra (PadicAlgCl.integers ℓ E.1) (PadicAlgCl.integers ℓ F.1) :=
     (finiteCoefficientIntegersMap ℓ h).toAlgebra
   obtain ⟨θ, hθ⟩ := continuous_basis_iso
-    ((continuous_subtype_val.comp continuous_subtype_val).subtype_mk _ |>.subtype_mk _)
+    ((continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _ |>.subtype_mk _)
     (finiteCoefficientDegree ℓ h) b (integral_coordinates_continuous ℓ h b)
   have he (X : Scheme.{u}) := pullback_basis_iso
     (Profinite.padicIntegersRingObj ℓ E.1) (Profinite.padicIntegersRingObj ℓ F.1)
@@ -418,7 +418,7 @@ private theorem rational_sheaf_basis
   have hcoord (i : Fin (finiteCoefficientDegree ℓ h)) : Continuous (c.coord i) :=
     ((c.coord i).restrictScalars ℚ_[ℓ]).continuous_of_finiteDimensional
   obtain ⟨θ, hθ⟩ := continuous_basis_iso
-    (continuous_subtype_val.subtype_mk _) _ c hcoord
+    (continuous_subtypeVal.subtype_mk _) _ c hcoord
   have he (X : Scheme.{u}) := pullback_basis_iso
     (Profinite.continuousMapRingObj E.1) (Profinite.continuousMapRingObj F.1)
     (Profinite.padicSubfieldRingObjMap ℓ h) (finiteCoefficientDegree ℓ h) θ X
@@ -427,7 +427,7 @@ private theorem rational_sheaf_basis
   exact ((he X).choose_spec i).trans
     (congrArg (upperStarFromPoint X).map ((hθ i).trans (congrArg
       (finiteCoefficientPointSummand (algebraMap E.1 F.1)
-        (continuous_subtype_val.subtype_mk _)) (hc i))))
+        (continuous_subtypeVal.subtype_mk _)) (hc i))))
 
 private theorem integral_rational_summand_square
     {E F : PadicAlgCl.FiniteIntermediateField ℓ} (h : E ≤ F)
@@ -533,14 +533,14 @@ theorem cartesianCoefficients_finiteFree
         (R := Profinite.padicIntegersRingObj ℓ E.1)
         (S := Profinite.padicIntegersRingObj ℓ F.1)
         (finiteCoefficientPointSummand (finiteCoefficientIntegersMap ℓ h)
-          ((continuous_subtype_val.comp continuous_subtype_val).subtype_mk _
+          ((continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _
             |>.subtype_mk _) (b i)) f _ _ (h₀ X i) (h₀ Y i)
     · intro X Y f i
       exact point_basis_naturality
         (R := Profinite.continuousMapRingObj E.1)
         (S := Profinite.continuousMapRingObj F.1)
         (finiteCoefficientPointSummand (IntermediateField.inclusion h).toRingHom
-          (continuous_subtype_val.subtype_mk _) (b i : F.1)) f _ _ (h₁ X i) (h₁ Y i)
+          (continuous_subtypeVal.subtype_mk _) (b i : F.1)) f _ _ (h₁ X i) (h₁ Y i)
   · intro X
     obtain ⟨b⟩ := integral_basis_exists ℓ h
     obtain ⟨e₀, _⟩ := integral_sheaf_basis.{u} ℓ h b

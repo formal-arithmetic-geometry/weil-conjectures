@@ -122,7 +122,7 @@ theorem Scheme.Hom.topologicalKrullDim_closure_singleton_add_le {k : Type u} [Fi
   have : QuasiSober (f ⁻¹' {y}) := (f.fiberHomeo y).symm.isOpenEmbedding.quasiSober
   let W : Set (f ⁻¹' {y}) := Subtype.val ⁻¹' Z
   have : QuasiSober W :=
-    (hZ.preimage continuous_subtype_val).isClosedEmbedding_subtypeVal.quasiSober
+    (hZ.preimage continuous_subtypeVal).isClosedEmbedding_subtypeVal.quasiSober
   let : Preorder W := (specializationOrder W).toPreorder
   let i : W → X := fun w ↦ w.1.1
   have hi : IsEmbedding i := IsEmbedding.subtypeVal.comp IsEmbedding.subtypeVal

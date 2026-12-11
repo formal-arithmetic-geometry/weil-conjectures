@@ -93,14 +93,14 @@ def finiteIntermediateFieldValued : Subring C(U, PadicAlgCl ℓ) where
     rintro f g ⟨E, hE, hf⟩ ⟨F, hF, hg⟩
     refine ⟨E ⊔ F, by have := hE; have := hF; infer_instance, fun x ↦ ?_⟩
     rw [ContinuousMap.mul_apply]
-    exact mul_mem (IsConcreteLE.le_iff.mp le_sup_left (hf x))
-      (IsConcreteLE.le_iff.mp le_sup_right (hg x))
+    exact mul_mem (IsMemLE.le_iff_mem_imp_mem.mp le_sup_left (hf x))
+      (IsMemLE.le_iff_mem_imp_mem.mp le_sup_right (hg x))
   add_mem' := by
     rintro f g ⟨E, hE, hf⟩ ⟨F, hF, hg⟩
     refine ⟨E ⊔ F, by have := hE; have := hF; infer_instance, fun x ↦ ?_⟩
     rw [ContinuousMap.add_apply]
-    exact add_mem (IsConcreteLE.le_iff.mp le_sup_left (hf x))
-      (IsConcreteLE.le_iff.mp le_sup_right (hg x))
+    exact add_mem (IsMemLE.le_iff_mem_imp_mem.mp le_sup_left (hf x))
+      (IsMemLE.le_iff_mem_imp_mem.mp le_sup_right (hg x))
   one_mem' := ⟨⊥, inferInstance, fun _ ↦ one_mem ⊥⟩
   zero_mem' := ⟨⊥, inferInstance, fun _ ↦ zero_mem ⊥⟩
   neg_mem' := by
@@ -158,7 +158,7 @@ noncomputable abbrev padicSheaf : Sheaf (ProEt.topology X) RingCat.{u + 1} :=
 
 /-- The inclusion `ℤ_ℓ,X ⟶ ℚ_ℓ,X`, a morphism of sheaves of rings. -/
 noncomputable def padicIntSheafToPadicSheaf : padicIntSheaf X ℓ ⟶ padicSheaf X ℓ :=
-  continuousMapRingSheafMap X PadicInt.Coe.ringHom continuous_subtype_val
+  continuousMapRingSheafMap X PadicInt.Coe.ringHom continuous_subtypeVal
 
 /-! ### Subfields `E` of `ℚ̄_ℓ` -/
 
@@ -218,7 +218,7 @@ noncomputable abbrev padicIntegersSheaf : Sheaf (ProEt.topology X) RingCat.{u + 
 noncomputable def padicIntegersSheafToPadicSubfieldSheaf :
     padicIntegersSheaf X ℓ E ⟶ padicSubfieldSheaf X ℓ E :=
   letI := PadicAlgCl.normedFieldOfAlgebra ℓ E
-  continuousMapRingSheafMap X (PadicAlgCl.integers ℓ E).subtype continuous_subtype_val
+  continuousMapRingSheafMap X (PadicAlgCl.integers ℓ E).subtype continuous_subtypeVal
 
 variable [Algebra ℚ_[ℓ] E] [IsScalarTower ℚ_[ℓ] E (PadicAlgCl ℓ)]
 
@@ -241,7 +241,7 @@ lemma continuous_padicIntToIntegers :
     Continuous (padicIntToIntegers ℓ E) := by
   let := PadicAlgCl.normedFieldOfAlgebra ℓ E
   refine continuous_induced_rng.mpr ?_
-  exact (continuous_algebraMap_padic_of_algebra ℓ E).comp continuous_subtype_val
+  exact (continuous_algebraMap_padic_of_algebra ℓ E).comp continuous_subtypeVal
 
 /-- The inclusion `ℤ_ℓ,X ⟶ 𝒪_{E,X}`, a morphism of sheaves of rings. -/
 noncomputable def padicIntSheafToPadicIntegersSheaf :

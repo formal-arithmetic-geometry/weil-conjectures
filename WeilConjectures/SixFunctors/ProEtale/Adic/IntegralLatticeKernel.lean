@@ -82,7 +82,7 @@ theorem exists_continuous_retraction [FiniteDimensional ℚ_[l] F] (h : E ≤ F)
       map_add' y y' := PadicInt.ext (by simp [mul_add]) }
   have hρ' : Continuous ρ' := Continuous.subtype_mk
     (f := fun y : integers l F ↦ (l : ℚ_[l]) ^ c * π' (y : F))
-    (continuous_const.mul (π'.continuous.comp continuous_subtype_val)) _
+    (continuous_const.mul (π'.continuous.comp continuous_subtypeVal)) _
   refine ⟨c, (integersPadicIntHom l E).toAddMonoidHom.comp ρ',
     (continuous_integersPadicIntHom l E).comp hρ', fun x ↦ ?_⟩
   obtain ⟨z, rfl⟩ := hsurj x

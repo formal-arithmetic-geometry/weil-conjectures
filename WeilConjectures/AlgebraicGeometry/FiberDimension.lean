@@ -193,7 +193,7 @@ theorem Scheme.Hom.topologicalKrullDim_preimage_le (f : X ⟶ Y) [LocallyOfFinit
       rw [Set.mem_preimage, ← Scheme.Hom.comp_apply, Limits.pullback.condition,
         Scheme.Hom.comp_apply, show _ = z from p.2]; rfl⟩
   refine IsInducing.topologicalKrullDim_le (f := r)
-    (.of_comp (g := Subtype.val) (by fun_prop) continuous_subtype_val ?_)
+    (.of_comp (g := Subtype.val) (by fun_prop) continuous_subtypeVal ?_)
   exact hfst.isInducing.comp IsInducing.subtypeVal
 
 /-- The fibres of a morphism smooth of relative dimension `d` have dimension at most `d`. -/

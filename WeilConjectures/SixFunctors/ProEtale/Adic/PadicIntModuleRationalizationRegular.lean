@@ -164,7 +164,7 @@ variable {l} in
 noncomputable def padicIntScaled (T : Type*) [TopologicalSpace T] (n : ℕ) :
     C(T, ℤ_[l]) →+ C(T, ℚ_[l]) where
   toFun g := ((l : ℚ_[l]) ^ n)⁻¹ •
-    (⟨((↑) : ℤ_[l] → ℚ_[l]), continuous_subtype_val⟩ : C(ℤ_[l], ℚ_[l])).comp g
+    (⟨((↑) : ℤ_[l] → ℚ_[l]), continuous_subtypeVal⟩ : C(ℤ_[l], ℚ_[l])).comp g
   map_zero' := by
     ext
     simp

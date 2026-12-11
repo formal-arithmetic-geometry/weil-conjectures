@@ -73,7 +73,7 @@ lemma continuous_integersRingEquivOfComp :
   have hiso : Isometry σ := AddMonoidHomClass.isometry_of_norm σ fun x ↦
     (congrArg norm (hσ x) :
       ‖algebraMap E₂ (PadicAlgCl ℓ) (σ x)‖ = ‖algebraMap E₁ (PadicAlgCl ℓ) x‖)
-  exact (hiso.continuous.comp continuous_subtype_val).subtype_mk _
+  exact (hiso.continuous.comp continuous_subtypeVal).subtype_mk _
 
 end PadicAlgCl
 

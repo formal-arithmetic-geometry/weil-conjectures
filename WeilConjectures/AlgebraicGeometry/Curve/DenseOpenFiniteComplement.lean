@@ -57,7 +57,7 @@ theorem dense_open_finite_complement {k : Type u} [Field k] [IsAlgClosed k]
     have hdim : topologicalKrullDim Z ≤ 1 :=
       (topologicalKrullDim_subspace_le C Z).trans (IsCurve.krullDim_le_one f)
     have hclosed : IsClosed ({⟨x, mem_irreducibleComponent⟩} : Set Z) :=
-      (V.isOpen.preimage continuous_subtype_val).isClosed_singleton_of_mem_compl hdim
+      (V.isOpen.preimage continuous_subtypeVal).isClosed_singleton_of_mem_compl hdim
         ⟨⟨v, hvZ⟩, hvV⟩ hx
     simpa using hZcl.isClosedMap_subtype_val _ hclosed
   have hfin : (V : Set C)ᶜ.Finite := by

@@ -49,7 +49,7 @@ private lemma contractLeft_zig :
       (LinearMap.toSpanSingleton R _ (∑ j, m j ⊗ₜ[R] ξ j)).rTensor M =
       (TensorProduct.rid R M).symm.toLinearMap ∘ₗ (TensorProduct.lid R M).toLinearMap := by
   refine TensorProduct.ext' fun r q ↦ ?_
-  simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe,
+  simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap,
     LinearMap.rTensor_tmul, LinearMap.toSpanSingleton_apply, TensorProduct.lid_tmul,
     TensorProduct.rid_symm_apply, ← smul_tmul', map_smul, contractLeft_zig' ξ m h q]
 
@@ -74,7 +74,7 @@ private lemma contractLeft_zag :
         (LinearMap.toSpanSingleton R _ (∑ j, m j ⊗ₜ[R] ξ j)).lTensor (Module.Dual R M) =
       (TensorProduct.lid R _).symm.toLinearMap ∘ₗ (TensorProduct.rid R _).toLinearMap := by
   refine TensorProduct.ext' fun φ r ↦ ?_
-  simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe,
+  simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap,
     LinearMap.lTensor_tmul, LinearMap.toSpanSingleton_apply, TensorProduct.rid_tmul,
     TensorProduct.lid_symm_apply, tmul_smul, map_smul, contractLeft_zag' ξ m h φ]
 

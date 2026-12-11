@@ -204,7 +204,7 @@ theorem exists_isConnected_preimage_inter_zeroLocus [Algebra.FiniteType A B] (s 
     simpa using hσc.2
   · rw [hset]
     exact (isConnected_connectedComponent.image _ h.symm.continuous.continuousOn).image _
-      continuous_subtype_val.continuousOn
+      continuous_subtypeVal.continuousOn
 
 /-- **Spreading out connectedness of a closed piece of the fibres.** Let `A` be noetherian, `B` a
 finite type `A`-algebra with a section `s`, `p` a prime of `A` and `c ∈ B` with `s c ∈ p`. If the

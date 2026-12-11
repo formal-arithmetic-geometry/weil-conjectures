@@ -570,7 +570,7 @@ theorem pbcCompletedScalarMap_comp (h : E ≤ F) (k : F ≤ G) :
         pbcQuotientInclusion l Ω (h.trans k) n := by
     apply RingHom.ext
     intro x
-    refine Quotient.inductionOn' x ?_
+    refine Quotient.inductionOn x ?_
     intro x
     change Ideal.Quotient.mk _ (pbcIntegerInclusion l Ω k (pbcIntegerInclusion l Ω h x)) =
       Ideal.Quotient.mk _ (pbcIntegerInclusion l Ω (h.trans k) x)
@@ -607,7 +607,7 @@ private theorem pbcCompletedScalarMap_id (E : Padic.FiniteCoefficientFields l Ω
   have hq (n : ℕ) : pbcQuotientInclusion.{u} l Ω (le_refl E) n = RingHom.id _ := by
     apply RingHom.ext
     intro x
-    refine Quotient.inductionOn' x ?_
+    refine Quotient.inductionOn x ?_
     intro x
     change Ideal.Quotient.mk _ (pbcIntegerInclusion l Ω (le_refl E) x) = _
     rw [hi]

@@ -138,7 +138,7 @@ lemma continuousField_exists_isOpen_eq_mul_of_locallyConstant
                 (Fin r ⊕ {j // j ∉ Set.range γ}) _).reindex
                   (sumComplEquiv ρ hρ).symm (sumComplEquiv γ hγ).symm) * Q := by
   obtain ⟨S, hS, ht, hconst⟩ := hr.exists_open t₀
-  let inc : C(S, T) := ⟨Subtype.val, continuous_subtype_val⟩
+  let inc : C(S, T) := ⟨Subtype.val, continuous_subtypeVal⟩
   let M' := M.map (ContinuousMap.compRightAlgHom ℤ E inc)
   obtain ⟨U, ρ, γ, hρ, hγ, hU, htU, h⟩ := continuousField_exists_isOpen_eq_mul M'
     ((M.map (continuousFieldEval t₀)).rank) (fun t ↦ hconst t t.2) ⟨t₀, ht⟩

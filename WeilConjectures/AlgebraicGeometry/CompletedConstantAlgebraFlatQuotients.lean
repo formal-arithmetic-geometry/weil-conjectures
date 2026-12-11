@@ -745,7 +745,7 @@ private theorem descendLinearSurj_apply {R M N : Type (u + 1)} [CommRing R]
     (h : LinearMap.ker f ≤ LinearMap.ker g) (x : R) :
     descendLinearSurj f hf g h (f x) = g x := by
   unfold descendLinearSurj
-  simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe,
+  simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap,
     LinearMap.quotKerEquivOfSurjective_symm_apply, Submodule.liftQ_apply]
 
 private theorem quotient_isIso (T : Scheme.{u}) {A : Type (u + 1)}

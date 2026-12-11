@@ -432,17 +432,18 @@ lemma freeSectionsEquiv_app {I J : Type u} [Fintype I] [DecidableEq I] [Fintype 
 
 /-- The rank of the matrix of a morphism of free modules of finite rank is the dimension of the
 image of the global sections. -/
-lemma rank_freeMatrix {I J : Type u} [Fintype I] [Finite J] [DecidableEq J]
+lemma rank_freeMatrix {I J : Type u} [Finite I] [Finite J] [DecidableEq J]
     (φ : free (R := X.ringCatSheaf) I ⟶ free J) :
     (freeMatrix φ).rank = Module.finrank Γ(X, ⊤) (LinearMap.range (Hom.appₗ φ ⊤)) := by
   classical
+  have := Fintype.ofFinite I
   have := Fintype.ofFinite J
   have h : (freeMatrix φ).mulVecLin = (freeSectionsEquiv J).toLinearMap ∘ₗ Hom.appₗ φ ⊤ ∘ₗ
       (freeSectionsEquiv I).symm.toLinearMap := by
     refine LinearMap.ext fun c ↦ ?_
-    simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply, Hom.appₗ_apply,
+    simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply, Hom.appₗ_apply,
       freeSectionsEquiv_app, LinearEquiv.apply_symm_apply, Matrix.mulVecLin_apply]
-  rw [Matrix.rank, h, LinearMap.range_comp, LinearMap.range_comp,
+  rw [← Matrix.finrank_range_mulVecLin, h, LinearMap.range_comp, LinearMap.range_comp,
     LinearEquiv.range, Submodule.map_top, LinearEquiv.finrank_map_eq]
 
 end Free

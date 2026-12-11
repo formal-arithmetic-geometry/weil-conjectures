@@ -493,7 +493,7 @@ lemma map_inertiaInvariants_transport :
         ‹IsFiniteLocallyConstantSheaf F› (T x) :=
     transport_galoisStalkMap j (genericPath j sU) GU F ‹IsFiniteLocallyConstantSheaf F› σ x
   ext y
-  simp only [Submodule.mem_map, LinearEquiv.coe_coe, Representation.mem_invariants]
+  simp only [Submodule.mem_map, LinearEquiv.coe_toLinearMap, Representation.mem_invariants]
   constructor
   · rintro ⟨x, hx, rfl⟩ ⟨_, σ, hσ, rfl⟩
     exact (hT σ x).symm.trans (congrArg T (hx σ hσ))

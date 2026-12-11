@@ -62,14 +62,14 @@ private theorem dense_open_boundary
   have hTfin (Z : I) : (T Z).Finite := by
     have : IrreducibleSpace Z.1 := Subtype.irreducibleSpace (hirr Z)
     have : QuasiSober Z.1 := (hcl Z).isClosedEmbedding_subtypeVal.quasiSober
-    exact ((U.isOpen.preimage continuous_subtype_val).finite_compl_of_topologicalKrullDim_le_one
+    exact ((U.isOpen.preimage continuous_subtypeVal).finite_compl_of_topologicalKrullDim_le_one
       (IsInducing.subtypeVal.topologicalKrullDim_le.trans hdim) (hUne Z)).image _
   have hTcl (Z : I) (x : X) (hx : x ∈ T Z) : IsClosed ({x} : Set X) := by
     have : IrreducibleSpace Z.1 := Subtype.irreducibleSpace (hirr Z)
     obtain ⟨z, hz, rfl⟩ := hx
     rw [← Set.image_singleton]
     exact (hcl Z).isClosedEmbedding_subtypeVal.isClosedMap _
-      ((U.isOpen.preimage continuous_subtype_val).isClosed_singleton_of_mem_compl
+      ((U.isOpen.preimage continuous_subtypeVal).isClosed_singleton_of_mem_compl
         (IsInducing.subtypeVal.topologicalKrullDim_le.trans hdim) (hUne Z) hz)
   have hsub : (U : Set X)ᶜ ⊆ ⋃ Z, T Z := by
     intro x hx

@@ -74,7 +74,7 @@ variable {K : Type u} [Field K] [Finite K] {X₀ : Scheme.{u}} (p : X₀ ⟶ Spe
 /-- The degree map of the Weil group is continuous for the topology induced from
 `π₁(X₀, s) × ℤ`. -/
 lemma continuous_weilGroupDeg : Continuous (weilGroupDeg p s G) :=
-  continuous_snd.comp continuous_subtype_val
+  continuous_snd.comp continuous_subtypeVal
 
 /-- The geometric part `ker deg` of the Weil group is open. -/
 lemma isOpen_ker_weilGroupDeg :
@@ -312,8 +312,8 @@ noncomputable def restrictionOfPath [Smooth p] :
   continuous_restrict := by
     have := fun P ↦ IsFundamentalGroup.continuous_smul (F := fiber sU) (G := GU) P
     refine Continuous.subtype_mk (((continuous_fundamentalGroupMap _ GU GC).comp
-      (continuous_fst.comp continuous_subtype_val)).prodMk
-        (continuous_snd.comp continuous_subtype_val)) _
+      (continuous_fst.comp continuous_subtypeVal)).prodMk
+        (continuous_snd.comp continuous_subtypeVal)) _
   deg_restrict := rfl
   surjective_restrict := restrictionHom_surjective j hj τ GU GC
   restrict_frobenius x y hxy := by
@@ -449,7 +449,7 @@ noncomputable def toStandard : W.carrier ≃ₜ* W.standard.carrier where
       ⟨W.weilGroupEquiv g, (W.deg_eq g).symm.trans (MonoidHom.mem_ker.1 g.2)⟩
     have hψ : Continuous ψ :=
       W.standard.isEmbedding_ker.isInducing.continuous_iff.2 W.isEmbedding_ker.continuous
-    exact continuous_subtype_val.comp hψ
+    exact continuous_subtypeVal.comp hψ
   continuous_invFun := by
     refine continuous_of_continuousAt_one W.weilGroupEquiv.symm.toMonoidHom ?_
     refine ContinuousOn.continuousAt ?_
@@ -464,7 +464,7 @@ noncomputable def toStandard : W.carrier ≃ₜ* W.standard.carrier where
       refine W.standard.isEmbedding_ker.continuous.congr fun g ↦ ?_
       simp only [Function.comp_apply, ψ, MulEquiv.apply_symm_apply]
       rfl
-    exact continuous_subtype_val.comp hψ
+    exact continuous_subtypeVal.comp hψ
 
 lemma toStandard_apply (g : W.carrier) : (W.toStandard g : W.standard.carrier) =
     W.weilGroupEquiv g :=

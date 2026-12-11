@@ -58,7 +58,7 @@ noncomputable def complex : CochainComplex (ModuleCat.{u} S) ℤ :=
   CochainComplex.of (fun i ↦ ModuleCat.of S (Fin (r i) → S))
     (fun i ↦ ModuleCat.ofHom (Matrix.toLin' (M.d i))) fun i ↦ by
       ext v
-      simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, ← Matrix.toLin'_mul, M.d_mul_d,
+      simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, ← Matrix.mulVecLin_mul, M.d_mul_d,
         map_zero, ModuleCat.hom_zero]
 
 /-- The terms of the complex of a matrix complex. -/
@@ -121,7 +121,7 @@ noncomputable def homMk (f : ∀ i, Matrix (Fin (r' i)) (Fin (r i)) S)
   comm' i j hij := by
     obtain rfl : i + 1 = j := hij
     rw [complex_d, complex_d, ← ModuleCat.ofHom_comp, ← ModuleCat.ofHom_comp,
-      ← Matrix.toLin'_mul, ← Matrix.toLin'_mul, hf]
+      ← Matrix.mulVecLin_mul, ← Matrix.mulVecLin_mul, hf]
 
 /-- The components of `MatrixComplex.homMk`. -/
 lemma homMk_f (f : ∀ i, Matrix (Fin (r' i)) (Fin (r i)) S)
@@ -137,7 +137,7 @@ noncomputable def toMatrix (g : M.complex ⟶ N.complex) (i : ℤ) :
 /-- The components of a chain map are given by its matrices. -/
 lemma toLin'_toMatrix (g : M.complex ⟶ N.complex) (i : ℤ) :
     Matrix.toLin' (toMatrix g i) = (g.f i).hom :=
-  Matrix.toLin'_toMatrix' _
+  LinearMap.mulVecLin_toMatrix' _
 
 /-- The matrices of a chain map commute with the differentials. -/
 lemma toMatrix_comm (g : M.complex ⟶ N.complex) (i : ℤ) :
@@ -146,7 +146,7 @@ lemma toMatrix_comm (g : M.complex ⟶ N.complex) (i : ℤ) :
   have := congrArg ModuleCat.Hom.hom (g.comm i (i + 1))
   rw [ModuleCat.hom_comp, ModuleCat.hom_comp, complex_d, complex_d, ModuleCat.hom_ofHom,
     ModuleCat.hom_ofHom] at this
-  simp only [Matrix.toLin'_mul, toLin'_toMatrix]
+  simp only [Matrix.mulVecLin_mul, toLin'_toMatrix]
   exact this
 
 /-- A chain map between matrix complexes is given by its matrices. -/
@@ -158,7 +158,7 @@ lemma homMk_toMatrix (g : M.complex ⟶ N.complex) : homMk (toMatrix g) (toMatri
 /-- The matrices of `MatrixComplex.homMk`. -/
 lemma toMatrix_homMk (f : ∀ i, Matrix (Fin (r' i)) (Fin (r i)) S)
     (hf : ∀ i, N.d i * f i = f (i + 1) * M.d i) (i : ℤ) : toMatrix (homMk f hf) i = f i := by
-  rw [toMatrix, homMk_f, ModuleCat.hom_ofHom, LinearMap.toMatrix'_toLin']
+  rw [toMatrix, homMk_f, ModuleCat.hom_ofHom, Matrix.toMatrix'_mulVecLin]
 
 /-- The matrices of a composition are the products of the matrices. -/
 lemma toMatrix_comp (g : M.complex ⟶ N.complex) (g' : N.complex ⟶ P.complex) (i : ℤ) :
@@ -234,7 +234,7 @@ lemma reduction_f (N : MatrixComplex r S') (h : ∀ i, (M.d i).map φ = N.d i) (
 /-- The components of a chain map between matrix complexes are given by their matrices. -/
 lemma hom_f_apply (g : M.complex ⟶ N.complex) (i : ℤ) (v : Fin (r i) → S) :
     (g.f i).hom v = (toMatrix g i).mulVec v := by
-  rw [← Matrix.toLin'_apply, toLin'_toMatrix]
+  rw [← Matrix.mulVecLin_apply, toLin'_toMatrix]
   rfl
 
 /-- The reduction chain maps commute with chain maps whose matrices are related by

@@ -309,7 +309,7 @@ def orderIsoMapComap (e : ρ.Equiv σ) : Subrepresentation ρ ≃o Subrepresenta
     exact ⟨ρ w x, S.apply_mem_toSubmodule w hx, e.apply_apply w x⟩⟩
   invFun S := ⟨S.toSubmodule.comap (e.toLinearEquiv : V →ₗ[k] V'), by
     intro w x hx
-    rw [Submodule.mem_comap, LinearEquiv.coe_coe, e.toLinearEquiv_apply, e.coe_toIntertwiningMap,
+    rw [Submodule.mem_comap, LinearEquiv.coe_toLinearMap, e.toLinearEquiv_apply, e.coe_toIntertwiningMap,
       e.apply_apply]
     exact S.apply_mem_toSubmodule w hx⟩
   left_inv S := toSubmodule_injective
@@ -340,7 +340,7 @@ noncomputable def subquotientEquiv (e : ρ.Equiv σ) (S U : Subrepresentation ρ
       Submodule.subtype_apply, Submodule.subtype_apply]
     exact (mem_orderIsoMapComap_iff e U).symm) fun w ↦ by
     refine Submodule.linearMap_qext _ (LinearMap.ext fun x ↦ ?_)
-    simp only [LinearMap.comp_apply, Submodule.mkQ_apply, LinearEquiv.coe_coe,
+    simp only [LinearMap.comp_apply, Submodule.mkQ_apply, LinearEquiv.coe_toLinearMap,
       subquotient_apply_mk, Submodule.Quotient.equiv_apply, Submodule.mapQ_apply]
     congr 1
     exact Subtype.ext (e.apply_apply w x)
@@ -667,7 +667,7 @@ theorem exists_lt_isIrreducible_subquotient [FiniteDimensional k V] {A : Subrepr
     ⟨⊥, bot_lt_iff_ne_bot.2 hA⟩
   replace hBA : B < A := hBA
   refine ⟨B, hBA, ?_⟩
-  obtain ⟨x, hxA, hxB⟩ := IsConcreteLE.exists_of_lt hBA
+  obtain ⟨x, hxA, hxB⟩ := exists_mem_notMem_of_lt hBA
   have hx : (Submodule.Quotient.mk ⟨x, hxA⟩ :
       A.toSubmodule ⧸ B.toSubmodule.comap A.toSubmodule.subtype) ≠ 0 := by
     rwa [Ne, Submodule.Quotient.mk_eq_zero]

@@ -64,7 +64,7 @@ theorem relative_spec_morphism_chart (S : Scheme.{u})
   simp only [Functor.id_map, Functor.comp_map, ObjectProperty.FullSubcategory.comp_hom,
     Under.comp_right, NatTrans.comp_app] at hn
   simp only [hm] at hn
-  simp only [Under.comp_right, Under.eqToHom_right, ObjectProperty.FullSubcategory.comp_hom,
+  simp only [Under.comp_right, StructuredArrow.eqToHom_right, ObjectProperty.FullSubcategory.comp_hom,
     NatTrans.comp_app, htransport, Category.assoc] at hn ⊢
   have ht := congrArg (· ≫ eqToHom
     (congrArg (fun C : S.CommAlgebraSheaf ↦ C.right.obj.obj (op U))

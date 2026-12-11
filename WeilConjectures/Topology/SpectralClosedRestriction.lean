@@ -41,13 +41,13 @@ private theorem restriction_eq_implies_germ_eq
     (X : TopCat.{u}) (Z : Set X) (F : X.Sheaf (Type u))
     (s t : F.1.obj (op ⊤))
     (h : (((Sheaf.pullbackPushforwardAdjunction (Type u)
-      (TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩ : TopCat.of Z ⟶ X)).unit.app F).1.app
+      (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩ : TopCat.of Z ⟶ X)).unit.app F).1.app
         (op ⊤)) s =
       (((Sheaf.pullbackPushforwardAdjunction (Type u)
-      (TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩ : TopCat.of Z ⟶ X)).unit.app F).1.app
+      (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩ : TopCat.of Z ⟶ X)).unit.app F).1.app
         (op ⊤)) t) (z : Z) :
     Presheaf.germ F.1 ⊤ z.1 (by trivial) s = Presheaf.germ F.1 ⊤ z.1 (by trivial) t := by
-  let i : TopCat.of Z ⟶ X := TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
+  let i : TopCat.of Z ⟶ X := TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
   let P := (Presheaf.pullback (Type u) i).obj F.1
   let η := (Presheaf.pullbackPushforwardAdjunction (Type u) i).unit.app F.1
   let θ := toSheafify (Opens.grothendieckTopology (TopCat.of Z)) P
@@ -107,7 +107,7 @@ theorem spectral_closed_restriction
     (Z : Set X) (hZ : IsClosed Z)
     (hconn : ∀ x : X, ConnectedSpace (↥(Z ∩ closure ({x} : Set X))))
     (F : X.Sheaf (Type u)) :
-    let i : TopCat.of Z ⟶ X := TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
+    let i : TopCat.of Z ⟶ X := TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
     let R := (Sheaf.pullbackPushforwardAdjunction (Type u) i).unit.app F
     Function.Bijective
       (fun s : F.1.obj (op ⊤) =>

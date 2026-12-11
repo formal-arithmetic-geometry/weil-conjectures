@@ -269,7 +269,7 @@ theorem localized_approximation_transition_base_change
       e.toLinearMap.restrictScalars (B.obj i) ∘ₗ TensorProduct.mk _ _ _ 1
     have hd (x : D.obj i) : d x = (D.map f).hom x := by
       simp only [d, LinearMap.comp_apply, LinearMap.restrictScalars_apply,
-        LinearEquiv.coe_coe, TensorProduct.mk_apply, he, hf, one_smul]
+        LinearEquiv.coe_toLinearMap, TensorProduct.mk_apply, he, hf, one_smul]
     have hbase : IsBaseChange (B.obj j) d := by
       apply IsBaseChange.of_equiv e
       intro x

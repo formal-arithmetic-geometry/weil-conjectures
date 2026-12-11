@@ -196,7 +196,7 @@ def towerLimitAddSubgroupπ (n : ℕ) : towerLimitAddSubgroup τ →+ Qs n :=
 omit [∀ n, IsTopologicalAddGroup (Qs n)] in
 /-- The projections `lim Qₙ → Qₙ` are continuous. -/
 lemma continuous_towerLimitAddSubgroupπ (n : ℕ) : Continuous (towerLimitAddSubgroupπ τ n) :=
-  (continuous_apply n).comp continuous_subtype_val
+  (continuous_apply n).comp continuous_subtypeVal
 
 /-- The cone `C(-, lim Qₙ) ⟶ C(-, Qₙ)`. -/
 noncomputable def continuousMapAddSheafCone :

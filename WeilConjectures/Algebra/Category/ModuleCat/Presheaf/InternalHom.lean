@@ -68,14 +68,14 @@ variable {D : Type u₂} [Category.{v₂} D] {S : Dᵒᵖ ⥤ CommRingCat.{u}}
 /-- Multiplication by a compatible family `s` of sections of a presheaf of commutative rings
 `S`, as an endomorphism of a presheaf of modules over `S`. -/
 noncomputable def sectionsSMul (s : RingCat.sectionsSubring (S ⋙ forget₂ _ RingCat)) : N ⟶ N where
-  app X := ModuleCat.ofHom (LinearMap.lsmul (S.obj X) (N.obj X) (s.1 X))
+  app X := ModuleCat.ofHom (LinearMap.lsmul (S.obj X) (N.obj X) (s.val X))
   naturality {X Y} f := by
     ext x
-    exact ((N.map_smul f (s.1 X) x).trans (congrArg (· • _) (s.2 f))).symm
+    exact ((N.map_smul f (s.val X) x).trans (congrArg (· • _) (s.property f))).symm
 
 @[simp]
 lemma sectionsSMul_app_apply (s : RingCat.sectionsSubring (S ⋙ forget₂ _ RingCat)) (X : Dᵒᵖ)
-    (x : N.obj X) : ((sectionsSMul N s).app X).hom x = s.1 X • x :=
+    (x : N.obj X) : ((sectionsSMul N s).app X).hom x = s.val X • x :=
   rfl
 
 /-- Multiplication by compatible families of sections of `S`, as a ring homomorphism to the
@@ -147,7 +147,7 @@ noncomputable def overSections :
 
 @[simp]
 lemma overSections_coe_apply (r : R.obj (op U)) (W : (Over U)ᵒᵖ) :
-    (overSections U r).1 W = R.map W.unop.hom.op r :=
+    (overSections U r).val W = R.map W.unop.hom.op r :=
   rfl
 
 /-- The `R(U)`-module structure on morphisms between restrictions to `Over U`: a section `r` acts
@@ -193,7 +193,7 @@ lemma restrictOverMap_comp {V V' : C} (f : V ⟶ U) (g : V' ⟶ V)
   exact restrictOver_hom_app_congr φ (Category.assoc W.unop.hom g f).symm x
 
 lemma overSections_coe_map_obj {V : C} (g : V ⟶ U) (r : R.obj (op U)) (W : (Over V)ᵒᵖ) :
-    (overSections U r).1 (op ((Over.map g).obj W.unop)) = (overSections V (R.map g.op r)).1 W := by
+    (overSections U r).val (op ((Over.map g).obj W.unop)) = (overSections V (R.map g.op r)).val W := by
   rw [overSections_coe_apply, overSections_coe_apply, ← CommRingCat.comp_apply, ← R.map_comp,
     ← op_comp]
   rfl
@@ -254,19 +254,19 @@ variable (M N) in
 /-- The sections of the internal hom `homObj M N` are the morphisms `M ⟶ N`. -/
 noncomputable def homObjSectionsEquiv : (homObj M N).sections ≃ (M ⟶ N) where
   toFun s :=
-    { app X := (s.1 X).app (op (Over.mk (𝟙 X.unop)))
+    { app X := (s.val X).app (op (Over.mk (𝟙 X.unop)))
       naturality {X Y} f := by
         ext x
-        have h := naturality_apply (s.1 X) (Over.homMk f.unop : Over.mk f.unop ⟶ Over.mk (𝟙 _)).op x
+        have h := naturality_apply (s.val X) (Over.homMk f.unop : Over.mk f.unop ⟶ Over.mk (𝟙 _)).op x
         simp only [restrictOver_obj_map_apply] at h
-        rw [← s.2 f]
-        exact (restrictOver_hom_app_congr (s.1 X) (Category.id_comp f.unop) _).trans h }
+        rw [← s.property f]
+        exact (restrictOver_hom_app_congr (s.val X) (Category.id_comp f.unop) _).trans h }
   invFun φ := sectionsMk (fun X ↦ (restrictOver R X.unop).map φ) (fun _ _ _ ↦ rfl)
   left_inv s := by
     refine sections_ext _ _ fun X ↦ hom_ext fun W ↦ ?_
     ext x
-    exact (congrArg (fun ψ ↦ ψ.app (op (Over.mk (𝟙 _))) x) (s.2 W.unop.hom.op)).symm.trans
-      (restrictOver_hom_app_congr (s.1 X) (Category.id_comp _) x)
+    exact (congrArg (fun ψ ↦ ψ.app (op (Over.mk (𝟙 _))) x) (s.property W.unop.hom.op)).symm.trans
+      (restrictOver_hom_app_congr (s.val X) (Category.id_comp _) x)
   right_inv _ := rfl
 
 variable {M' N' : PresheafOfModules.{v} (R ⋙ forget₂ _ _)}

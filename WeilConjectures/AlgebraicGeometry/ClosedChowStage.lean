@@ -160,9 +160,9 @@ theorem exists_closed_chow_stage
     intro a b
     obtain ⟨k, ha, hb⟩ := exists_ge_ge a.val b.val
     exact ⟨⟨k, a.property.trans ha⟩, ha, hb⟩⟩
-  let F : J ⥤ I := (Subtype.mono_coe _).functor
+  let F : J ⥤ I := (Subtype.val_monotone _).functor
   have : F.Final := by
-    apply (Subtype.mono_coe _).final_functor_iff.mpr
+    apply (Subtype.val_monotone _).final_functor_iff.mpr
     intro i
     obtain ⟨k, hi, h₁k⟩ := exists_ge_ge i i₁
     exact ⟨⟨k, h₁k⟩, hi⟩

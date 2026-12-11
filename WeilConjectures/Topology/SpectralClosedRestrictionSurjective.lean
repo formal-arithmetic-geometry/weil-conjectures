@@ -43,12 +43,12 @@ private theorem restriction_bijective_of_stalk
     (hC : ∀ y : T, IsConnected (closure ({y} : Set T) ∩ T₀))
     {F : T.Sheaf (Type u)} {G : (TopCat.of T₀).Sheaf (Type u)}
     (η : F.1 ⟶ (Presheaf.pushforward _
-      (TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩ : TopCat.of T₀ ⟶ T)).obj G.1)
+      (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩ : TopCat.of T₀ ⟶ T)).obj G.1)
     (φ : ∀ z : T₀, Presheaf.stalk F.presheaf z.1 ⟶ Presheaf.stalk G.presheaf z)
     (hφ : ∀ z, Function.Bijective (φ z))
     (hgerm : ∀ (z : T₀) (U : Opens T) (hz : z.1 ∈ U) (s : ToType (F.1.obj (op U))),
       φ z (Presheaf.germ F.presheaf U z.1 hz s) =
-        Presheaf.germ G.presheaf ⟨Subtype.val ⁻¹' U, U.2.preimage continuous_subtype_val⟩ z hz
+        Presheaf.germ G.presheaf ⟨Subtype.val ⁻¹' U, U.2.preimage continuous_subtypeVal⟩ z hz
           (η.app (op U) s)) :
     Function.Bijective (η.app (op ⊤)) := by
   -- Every point of `T` specializes to a point of `T₀`.
@@ -57,7 +57,7 @@ private theorem restriction_bijective_of_stalk
     exact ⟨z, hz₀, specializes_iff_mem_closure.mpr hz⟩
   -- Sections over opens of `T₀` that are restrictions of global sections.
   let res : ∀ U : Opens T, ToType (G.1.obj (op ⊤)) →
-      ToType (G.1.obj (op ⟨Subtype.val ⁻¹' U, U.2.preimage continuous_subtype_val⟩)) :=
+      ToType (G.1.obj (op ⟨Subtype.val ⁻¹' U, U.2.preimage continuous_subtypeVal⟩)) :=
     fun U ↦ G.1.map (homOfLE le_top).op
   constructor
   · -- Injectivity: germs along `T₀` determine a global section.
@@ -91,7 +91,7 @@ private theorem restriction_bijective_of_stalk
           (a := z.1) (u := U ∩ V) ⟨hzU, show z ∈ Subtype.val ⁻¹' V from hVW' ▸ hzW'⟩
           (U.2.inter hV)
       have hNU : (⟨N, hNo⟩ : Opens T) ≤ U := fun x hx ↦ (hNUV hx).1
-      have hNW' : (⟨Subtype.val ⁻¹' N, hNo.preimage continuous_subtype_val⟩ : Opens T₀) ≤ W' :=
+      have hNW' : (⟨Subtype.val ⁻¹' N, hNo.preimage continuous_subtypeVal⟩ : Opens T₀) ≤ W' :=
         fun x hx ↦ show x ∈ (W' : Set T₀) from hVW' ▸ (hNUV hx).2
       refine ⟨⟨N, hNo⟩, hNc, hzN, F.1.map (homOfLE hNU).op s₀, ?_⟩
       have := congrArg (G.1.map (homOfLE hNW').op) e
@@ -231,13 +231,13 @@ theorem spectral_closed_restriction_surjective
     (Z : Set X) (hZ : IsClosed Z)
     (hconn : ∀ x : X, ConnectedSpace (↥(Z ∩ closure ({x} : Set X))))
     (F : X.Sheaf (Type u)) :
-    let i : TopCat.of Z ⟶ X := TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
+    let i : TopCat.of Z ⟶ X := TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
     let R := (Sheaf.pullbackPushforwardAdjunction (Type u) i).unit.app F
     Function.Surjective
       (fun s : F.1.obj (op ⊤) =>
         (R.1.app (op ⊤)) s) := by
   -- Use germs and constructible-topology shrinking.
-  let i : TopCat.of Z ⟶ X := TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
+  let i : TopCat.of Z ⟶ X := TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
   have hC (y : X) : IsConnected (closure ({y} : Set X) ∩ Z) := by
     rw [Set.inter_comm]
     exact isConnected_iff_connectedSpace.mpr (hconn y)

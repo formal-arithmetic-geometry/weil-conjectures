@@ -57,7 +57,7 @@ theorem irreducibleSpace_of_isDomain_stalk (X : Scheme.{u}) [IsLocallyNoetherian
     exact (IrreducibleSpace.isIrreducible_univ _).image _
       (X.fromSpecStalk x).continuous.continuousOn
   have hS' : IsPreirreducible (((↑) : V → X) ⁻¹' {y | y ⤳ x}) :=
-    hS.isPreirreducible.preimage V.2.isOpenEmbedding_subtypeVal
+    hS.isPreirreducible.preimage V.is_open'.isOpenEmbedding_subtypeVal
   obtain ⟨U, hU, hxU, hUirr⟩ := @NoetherianSpace.exists_isOpen_isPreirreducible V _ hVN
     (⟨x, hxV⟩ : V) fun Z₁ hZ₁ Z₂ hZ₂ hx₁ hx₂ ↦ by
       have hirr : IsIrreducible (closure (((↑) : V → X) ⁻¹' {y | y ⤳ x})) :=
@@ -68,10 +68,10 @@ theorem irreducibleSpace_of_isDomain_stalk (X : Scheme.{u}) [IsLocallyNoetherian
         refine (hZ.eq_of_ge hW.1 ?_).symm
         refine hη.symm.trans_subset (subset_trans ?_ hSW)
         exact closure_mono (Set.singleton_subset_iff.mpr
-          ((hη.specializes hxZ).map continuous_subtype_val))
+          ((hη.specializes hxZ).map continuous_subtypeVal))
       exact (key Z₁ hZ₁ hx₁).trans (key Z₂ hZ₂ hx₂).symm
-  exact ⟨((↑) : V → X) '' U, V.2.isOpenMap_subtype_val U hU, ⟨_, hxU, rfl⟩,
-    hUirr.image _ continuous_subtype_val.continuousOn⟩
+  exact ⟨((↑) : V → X) '' U, V.is_open'.isOpenMap_subtypeVal U hU, ⟨_, hxU, rfl⟩,
+    hUirr.image _ continuous_subtypeVal.continuousOn⟩
 
 /-- A locally noetherian scheme is locally connected, since it is covered by noetherian open
 subspaces. -/
@@ -84,11 +84,11 @@ instance (priority := 100) IsLocallyNoetherian.locallyConnectedSpace {X : Scheme
   have : NoetherianSpace W := noetherianSpace_of_isAffineOpen W hW
   have : LocallyConnectedSpace W := NoetherianSpace.locallyConnectedSpace
   have hU' : ((↑) : W → X) ⁻¹' U ∈ 𝓝 (⟨x, hxW⟩ : W) :=
-    continuous_subtype_val.continuousAt.preimage_mem_nhds hU
+    continuous_subtypeVal.continuousAt.preimage_mem_nhds hU
   obtain ⟨V, hVU, hV, hxV, hVc⟩ :=
     (locallyConnectedSpace_iff_subsets_isOpen_isConnected.mp this) _ _ hU'
-  refine ⟨((↑) : W → X) '' V, ?_, W.2.isOpenMap_subtype_val _ hV, ⟨_, hxV, rfl⟩,
-    hVc.image _ continuous_subtype_val.continuousOn⟩
+  refine ⟨((↑) : W → X) '' V, ?_, W.is_open'.isOpenMap_subtypeVal _ hV, ⟨_, hxV, rfl⟩,
+    hVc.image _ continuous_subtypeVal.continuousOn⟩
   rintro _ ⟨v, hv, rfl⟩
   exact hVU hv
 

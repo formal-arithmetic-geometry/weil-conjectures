@@ -51,7 +51,7 @@ corresponding prime ideal is a minimal prime of `R`. -/
 theorem mem_genericPoints_iff {p : PrimeSpectrum R} :
     p ∈ genericPoints (PrimeSpectrum R) ↔ p.asIdeal ∈ minimalPrimes R := by
   change closure ({p} : Set (PrimeSpectrum R)) ∈ irreducibleComponents (PrimeSpectrum R) ↔ _
-  rw [closure_singleton, zeroLocus_ideal_mem_irreducibleComponents, p.2.radical]
+  rw [closure_singleton, zeroLocus_ideal_mem_irreducibleComponents, p.isPrime.radical]
 
 /-- A reduced ring whose spectrum is irreducible is a domain. -/
 theorem isDomain_of_irreducibleSpace (R : Type*) [CommRing R] [IsReduced R]

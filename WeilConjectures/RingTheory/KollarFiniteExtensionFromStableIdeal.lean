@@ -96,8 +96,8 @@ theorem kollar_finite_extension_of_stable_ideal (R : Type u)
   have hN : N.FG := Submodule.FG.map _ ((maximalIdeal R).fg_of_isNoetherianRing)
   have : Module.Finite R N := Module.Finite.of_fg hN
   let f : S₀ →ₗ[R] N :=
-    { toFun := fun z ↦ ⟨i x * z.1, by
-        obtain ⟨b, hb, heq⟩ := z.2 x hx
+    { toFun := fun z ↦ ⟨i x * z.val, by
+        obtain ⟨b, hb, heq⟩ := z.property x hx
         exact ⟨b, hb, by simpa [mul_comm] using heq.symm⟩⟩
       map_add' := by intro z w; apply Subtype.ext; simp [mul_add]
       map_smul' := by
@@ -107,7 +107,7 @@ theorem kollar_finite_extension_of_stable_ideal (R : Type u)
   have hf : Function.Injective f := by
     intro z w h
     apply Subtype.ext
-    have h' : i x * z.1 = i x * w.1 := congrArg Subtype.val h
+    have h' : i x * z.val = i x * w.val := congrArg Subtype.val h
     have hu : IsUnit (i x) := IsLocalization.map_units L ⟨x, Submonoid.mem_powers x⟩
     exact hu.mul_left_cancel h'
   have : Module.Finite R S₀ := Module.Finite.of_injective f hf

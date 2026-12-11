@@ -71,15 +71,15 @@ private lemma sectionsEquiv_generator {X : Scheme.{u}} (W : X.Etale)
     a.hom.app (op V)
       ((toSheafify X.smallEtaleTopology
         (uliftYoneda.{u + 1}.obj W ⋙ AddCommGrpCat.free)).app
-          (op V) (FreeAbelianGroup.of ⟨t⟩)) =
+          (op V) (FreeAddCommGroup.of ⟨t⟩)) =
       F.obj.map t.op (EtaleOpenComparison.sectionsEquiv X.smallEtaleTopology W F a) := by
   have h := (toSheafify X.smallEtaleTopology
     (uliftYoneda.{u + 1}.obj W ⋙ AddCommGrpCat.free) ≫ a.hom).naturality t.op
-  have h' := ConcreteCategory.congr_hom h (FreeAbelianGroup.of (ULift.up (𝟙 W)))
+  have h' := ConcreteCategory.congr_hom h (FreeAddCommGroup.of (ULift.up (𝟙 W)))
   change a.hom.app (op V)
       ((toSheafify X.smallEtaleTopology
         (uliftYoneda.{u + 1}.obj W ⋙ AddCommGrpCat.free)).app
-          (op V) (FreeAbelianGroup.of ⟨t ≫ 𝟙 W⟩)) = _ at h'
+          (op V) (FreeAddCommGroup.of ⟨t ≫ 𝟙 W⟩)) = _ at h'
   dsimp only [EtaleOpenComparison.sectionsEquiv, AddEquiv.trans_apply,
     Adjunction.homAddEquiv_apply]
   rw [Adjunction.homEquiv_apply]
@@ -89,11 +89,11 @@ private lemma sectionsEquiv_generator {X : Scheme.{u}} (W : X.Etale)
   change a.hom.app (op V)
       ((toSheafify X.smallEtaleTopology
         (uliftYoneda.{u + 1}.obj W ⋙ AddCommGrpCat.free)).app
-          (op V) (FreeAbelianGroup.of ⟨t⟩)) =
+          (op V) (FreeAddCommGroup.of ⟨t⟩)) =
     F.obj.map t.op (a.hom.app (op W)
       ((toSheafify X.smallEtaleTopology
         (uliftYoneda.{u + 1}.obj W ⋙ AddCommGrpCat.free)).app
-          (op W) (FreeAbelianGroup.of ⟨𝟙 W⟩)))
+          (op W) (FreeAddCommGroup.of ⟨𝟙 W⟩)))
   simp only [Category.comp_id, NatTrans.comp_app, ConcreteCategory.comp_apply] at h'
   exact h'
 
@@ -169,7 +169,7 @@ private lemma openToInteger_unit {X : Scheme.{u}} (W : X.Opens) :
     ((openToInteger W).hom.app (op v)
       ((toSheafify X.smallEtaleTopology
         (uliftYoneda.{u + 1}.obj (Scheme.Etale.mk W.ι) ⋙ AddCommGrpCat.free)).app
-          (op v) (FreeAbelianGroup.of ⟨t⟩))) = _
+          (op v) (FreeAddCommGroup.of ⟨t⟩))) = _
   rw [sectionsEquiv_generator (Scheme.Etale.mk W.ι) F (openToInteger W) v t]
   simp only [F, openToInteger, AddEquiv.apply_symm_apply]
   change (ρ.inv.app F).hom.app (op b)

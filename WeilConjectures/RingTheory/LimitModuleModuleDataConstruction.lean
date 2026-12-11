@@ -53,7 +53,7 @@ private theorem coordinates_matrix {R T : Type*} [CommRing R] [CommRing T]
     (x : Fin m → R) :
     coordinates φ n (A.toLin' x) = C.toLin' (coordinates φ m x) := by
   ext a
-  simp only [coordinates, LinearMap.coe_mk, AddHom.coe_mk, Matrix.toLin'_apply,
+  simp only [coordinates, LinearMap.coe_mk, AddHom.coe_mk, Matrix.mulVecLin_apply,
     Matrix.mulVec, dotProduct]
   simp only [map_sum, map_mul, h]
 
@@ -66,7 +66,7 @@ private def presentationLift {R T P : Type*} [CommRing R] [CommRing T]
   A.toLin'.range.liftQ (f.comp (coordinates φ n)) (by
     rintro _ ⟨x, rfl⟩
     change f (coordinates φ n (A.toLin' x)) = 0
-    rw [coordinates_matrix φ A (LinearMap.toMatrix' g) hA, Matrix.toLin'_toMatrix']
+    rw [coordinates_matrix φ A (LinearMap.toMatrix' g) hA, LinearMap.mulVecLin_toMatrix']
     exact (hex _).2 ⟨_, rfl⟩)
 
 private theorem quotient_exact {R : Type*} [CommRing R] {n m : ℕ}
@@ -91,7 +91,7 @@ private theorem presentation_baseChange {R T P : Type*} [CommRing R] [CommRing T
     (f := A.toLin') (g := A.toLin'.range.mkQ) (f' := g) (g' := f)
   · apply LinearMap.ext
     intro x
-    simpa [c, coordinates, LinearMap.compLeft, Matrix.toLin'_toMatrix',
+    simpa [c, coordinates, LinearMap.compLeft, LinearMap.mulVecLin_toMatrix',
       Algebra.linearMap_apply, Function.comp_def] using
       coordinates_matrix (algebraMap R T) A (LinearMap.toMatrix' g) hA x
   · apply LinearMap.ext
@@ -263,7 +263,7 @@ private theorem presentation_diagram
       (A j).toLin' (quotient_exact (A j)) (by
         intro a b
         exact (htrans h a b).trans
-          (congrArg (fun C ↦ C a b) (LinearMap.toMatrix'_toLin' (A j))).symm)
+          (congrArg (fun C ↦ C a b) (Matrix.toMatrix'_mulVecLin (A j))).symm)
   let d {i j : J} (h : i ⟶ j) : Shrink.{max u v} (Q i) →+ Shrink.{max u v} (Q j) :=
     (E j).symm.toAddMonoidHom.comp ((t h).toAddMonoidHom.comp (E i).toAddMonoidHom)
   have hd {i j : J} (h : i ⟶ j) (x : Fin n → B.obj i) :
@@ -360,7 +360,7 @@ private theorem presentation_diagram
         exact quotient_exact (A j) x)
       (by
         intro a b
-        rw [LinearMap.toMatrix'_toLin']
+        rw [Matrix.toMatrix'_mulVecLin]
         change φ (A i a b) = A j a b
         exact htrans (homOfLE h) a b) dl (by intro x; rfl)
     let e := IsBaseChange.comp_equiv (E i) dl hb
@@ -398,34 +398,34 @@ theorem exists_limit_module_presentation_cokernel_data
       IsLocalHom (B.map (homOfLE h)).hom)
     (κ : ∀ i : {i : I // i₀ ≤ i}, B.obj i →+* T)
     (hκ : ∀ i x, κ i x = (β.app i).hom x)
-    (τ₀ : ∀ i : {i : I // i₀ ≤ i}, F.obj i.1 →+* B.obj i)
+    (τ₀ : ∀ i : {i : I // i₀ ≤ i}, F.obj i.val →+* B.obj i)
     (hτlocal : ∀ i, IsLocalHom (τ₀ i))
     (hτfinite : ∀ i, (τ₀ i).EssFiniteType)
-    (hτcomp : ∀ i, (κ i).comp (τ₀ i) = τ.comp (c.ι.app i.1).hom)
+    (hτcomp : ∀ i, (κ i).comp (τ₀ i) = τ.comp (c.ι.app i.val).hom)
     (hτnat : ∀ (i j : {i : I // i₀ ≤ i}) (h : i ≤ j),
       (B.map (homOfLE h)).hom.comp (τ₀ i) =
         (τ₀ j).comp (F.map (homOfLE h)).hom)
     (hRingTrans : ∀ (i j : {i : I // i₀ ≤ i}) (h : i ≤ j),
       letI := (τ₀ i).toAlgebra
       letI := (F.map (homOfLE h)).hom.toAlgebra
-      (∃ φ : B.obj i ⊗[F.obj i.1] F.obj j.1 →+* B.obj j,
-        (∀ (x : B.obj i) (y : F.obj j.1),
-          φ (x ⊗ₜ[F.obj i.1] y) =
+      (∃ φ : B.obj i ⊗[F.obj i.val] F.obj j.val →+* B.obj j,
+        (∀ (x : B.obj i) (y : F.obj j.val),
+          φ (x ⊗ₜ[F.obj i.val] y) =
             (B.map (homOfLE h)).hom x * τ₀ j y) ∧
         (letI := φ.toAlgebra
-         ∃ U : Submonoid (B.obj i ⊗[F.obj i.1] F.obj j.1),
+         ∃ U : Submonoid (B.obj i ⊗[F.obj i.val] F.obj j.val),
            IsLocalization U (B.obj j))))
     (hRingLimit : ∀ i : {i : I // i₀ ≤ i},
       letI := (τ₀ i).toAlgebra
-      letI : Algebra (F.obj i.1) c.pt := (c.ι.app i.1).hom.toAlgebra
-      (∃ φ : B.obj i ⊗[F.obj i.1] c.pt →+* T,
+      letI : Algebra (F.obj i.val) c.pt := (c.ι.app i.val).hom.toAlgebra
+      (∃ φ : B.obj i ⊗[F.obj i.val] c.pt →+* T,
         (∀ (x : B.obj i) (y : c.pt),
-          φ (x ⊗ₜ[F.obj i.1] y) = κ i x * τ y) ∧
+          φ (x ⊗ₜ[F.obj i.val] y) = κ i x * τ y) ∧
         (letI := φ.toAlgebra
-         ∃ U : Submonoid (B.obj i ⊗[F.obj i.1] c.pt), IsLocalization U T))) :
+         ∃ U : Submonoid (B.obj i ⊗[F.obj i.val] c.pt), IsLocalization U T))) :
   ∃ (i₁ : I) (hi : i₀ ≤ i₁),
   let ρ : {i : I // i₁ ≤ i} ⥤ {i : I // i₀ ≤ i} :=
-    { obj := fun i ↦ ⟨i.1, hi.trans i.2⟩
+    { obj := fun i ↦ ⟨i.val, hi.trans i.property⟩
       map := fun h ↦ homOfLE (leOfHom h) }
   let B₁ := ρ ⋙ B
   let κ₁ : ∀ i : {i : I // i₁ ≤ i}, B₁.obj i →+* T := fun i ↦ κ (ρ.obj i)
@@ -478,7 +478,7 @@ theorem exists_limit_module_presentation_cokernel_data
     obtain ⟨l, hil, hjl⟩ := exists_ge_ge i.val j.val
     exact ⟨⟨l, i.property.trans hil⟩, hil, hjl⟩⟩
   let ρ : J ⥤ K :=
-    { obj := fun i ↦ ⟨i.1, k.property.trans i.2⟩
+    { obj := fun i ↦ ⟨i.val, k.property.trans i.property⟩
       map := fun h ↦ homOfLE (leOfHom h) }
   have hρ : ρ.Final := by
     apply Functor.final_of_exists_of_isFiltered

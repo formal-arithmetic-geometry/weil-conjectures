@@ -101,7 +101,7 @@ theorem exists_trace_frobeniusEnd_pow_stalk_fourierKernelTensor
     refine LinearMap.ext fun x ↦ e₂.toLinearEquiv.injective ((e₂.map_frobenius x).trans ?_)
     rw [LinearMap.smul_apply, LinearMap.id_apply, map_smul, FrobeniusModule.dual_frobenius_apply]
     refine LinearMap.ext fun y ↦ ?_
-    rw [LinearMap.comp_apply, LinearEquiv.coe_coe,
+    rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       FrobeniusModule.frobenius_symm_apply_of_finrank_eq_one hrank (hc ψ), map_smul,
       LinearMap.smul_apply]
   have hne : (ψ c ^ r)⁻¹⁻¹ ≠ 0 :=

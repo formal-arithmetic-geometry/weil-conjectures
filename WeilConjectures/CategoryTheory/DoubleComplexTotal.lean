@@ -43,38 +43,38 @@ theorem hasTotal_of_firstQuadrant
   classical
   intro n
   let D := {ij : ℤ × ℤ // ij.1 + ij.2 = n}
-  let S := {ij : D // 0 ≤ ij.1.1 ∧ 0 ≤ ij.1.2}
+  let S := {ij : D // 0 ≤ ij.val.1 ∧ 0 ≤ ij.val.2}
   let g : S → ↥(Finset.Icc (0 : ℤ) n) := fun ij ↦
-    ⟨ij.1.1.1, Finset.mem_Icc.mpr ⟨ij.2.1, by
-      have := ij.1.2
-      have := ij.2.2
+    ⟨ij.val.val.1, Finset.mem_Icc.mpr ⟨ij.property.1, by
+      have := ij.val.property
+      have := ij.property.2
       omega⟩⟩
   have hg : Function.Injective g := by
     intro i j h
-    have hp : i.1.1.1 = j.1.1.1 := congrArg Subtype.val h
-    have hi := i.1.2
-    have hj := j.1.2
+    have hp : i.val.val.1 = j.val.val.1 := congrArg Subtype.val h
+    have hi := i.val.property
+    have hj := j.val.property
     apply Subtype.ext
     apply Subtype.ext
     apply Prod.ext hp
     omega
   have : Finite S := Finite.of_injective g hg
-  let X : D → C := fun ij ↦ (K.X ij.1.1).X ij.1.2
-  let Y : S → C := fun ij ↦ X ij.1
+  let X : D → C := fun ij ↦ (K.X ij.val.1).X ij.val.2
+  let Y : S → C := fun ij ↦ X ij.val
   let c : Cofan X := Cofan.mk (∐ Y) (fun ij ↦
-    if h : 0 ≤ ij.1.1 ∧ 0 ≤ ij.1.2 then Sigma.ι Y ⟨ij, h⟩ else 0)
+    if h : 0 ≤ ij.val.1 ∧ 0 ≤ ij.val.2 then Sigma.ι Y ⟨ij, h⟩ else 0)
   refine HasColimit.mk ⟨c, ?_⟩
-  refine Cofan.IsColimit.mk c (fun t ↦ Sigma.desc (fun ij : S ↦ t.inj ij.1)) ?_ ?_
+  refine Cofan.IsColimit.mk c (fun t ↦ Sigma.desc (fun ij : S ↦ t.inj ij.val)) ?_ ?_
   · intro t ij
     dsimp [c]
     split_ifs with h
     · exact Sigma.ι_comp_desc _ _
-    · exact (hK ij.1.1 ij.1.2 (by omega)).eq_of_src _ _
+    · exact (hK ij.val.1 ij.val.2 (by omega)).eq_of_src _ _
   · intro t m hm
     apply Sigma.hom_ext (f := Y)
     intro ij
-    have hi := hm ij.1
-    simpa [c, ij.2, Sigma.ι_comp_desc] using hi
+    have hi := hm ij.val
+    simpa [c, ij.property, Sigma.ι_comp_desc] using hi
 
 variable [K.HasTotal (ComplexShape.up ℤ)]
 

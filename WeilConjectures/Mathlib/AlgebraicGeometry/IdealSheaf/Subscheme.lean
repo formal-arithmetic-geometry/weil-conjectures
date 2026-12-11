@@ -341,7 +341,8 @@ instance isIso_morphismRestrict_imageι : IsIso (U.ι.imageι ∣_ U) := by
   set e := U.ι.toImage.isoOpensRange ≪≫ U.ι.image.isoOfEq (opensRange_toImage U) with he
   -- ... and `e` is a section of the restriction `X* ∩ U ⟶ U` of `X* ⟶ X`.
   have hcomp : e.hom ≫ (U.ι.imageι ∣_ U) = 𝟙 _ := by
-    rw [← cancel_mono U.ι, Category.assoc, morphismRestrict_ι, Category.id_comp, he]
+    rw [← cancel_mono U.ι, Category.assoc, AlgebraicGeometry.morphismRestrict_ι,
+      Category.id_comp, he]
     simp only [Iso.trans_hom, Category.assoc, Scheme.isoOfEq_hom_ι_assoc,
       Scheme.Hom.isoOpensRange_hom_ι_assoc, Scheme.Hom.toImage_imageι]
   have : IsIso (e.hom ≫ (U.ι.imageι ∣_ U)) := hcomp ▸ inferInstance

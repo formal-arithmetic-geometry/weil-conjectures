@@ -132,7 +132,7 @@ instance IsZariskiLocalAtSource.closedUnderColimitsOfShape_discrete (J : Type*) 
   have : (PreservesCoproduct.iso (Over.forget X) _).inv ≫ (∐ f).hom =
       Sigma.desc fun j ↦ (f j).hom := by
     refine Limits.Sigma.hom_ext _ _ fun j ↦ ?_
-    rw [PreservesCoproduct.inv_hom, Limits.ι_comp_sigmaComparison_assoc]
+    rw [PreservesCoproduct.iso_inv, Limits.ι_comp_sigmaComparison_assoc]
     simp
   rw [MorphismProperty.overObj]
   rw [← P.cancel_left_of_respectsIso (PreservesCoproduct.iso (Over.forget X) _).inv, this]

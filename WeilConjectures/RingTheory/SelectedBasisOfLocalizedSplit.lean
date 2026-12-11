@@ -45,7 +45,7 @@ private theorem selected_basis_of_split
       ∃ e : Fin c ≃ V,
         ∃ bs : Module.Basis (Fin c) (Localization.Away t) (LocalizedModule.Away t M),
           ∀ j : Fin c, bs j =
-            LocalizedModule.mkLinearMap (Submonoid.powers t) M (x (e j).1) := by
+            LocalizedModule.mkLinearMap (Submonoid.powers t) M (x (e j).val) := by
   classical
   have : Module.Finite A M := Module.Finite.of_fg_top
     (hx ▸ Submodule.fg_span (Set.finite_range x))
@@ -75,7 +75,7 @@ private theorem selected_basis_of_split
       exact ⟨i, rfl⟩⟩
   let e : Fin c ≃ V := ek.trans ea
   let bc : Module.Basis (Fin c) L N := bp.reindex ek.symm
-  have hbc : ∀ j, bc j = loc (x (e j).1) := by
+  have hbc : ∀ j, bc j = loc (x (e j).val) := by
     intro j
     simp only [bc, Module.Basis.reindex_apply, Equiv.symm_symm, hbp]
     rfl
@@ -96,7 +96,7 @@ private theorem selected_basis_of_split
       Module.finrank L (LocalizedModule p.primeCompl (Fin n → A)) at hdim
     rw [Module.finrank_eq_card_basis bc, Module.finrank_eq_card_basis bq] at hdim
     simpa only [Fintype.card_fin] using hdim
-  let y : Fin c → M := fun j ↦ x (e j).1
+  let y : Fin c → M := fun j ↦ x (e j).val
   let φ : (Fin c →₀ A) →ₗ[A] M := Finsupp.linearCombination A y
   let l₁ : (Fin c →₀ A) →ₗ[A] (Fin c →₀ L) :=
     Finsupp.mapRange.linearMap (Algebra.linearMap A L)
@@ -145,7 +145,7 @@ theorem exists_selected_basis_away_mul_of_split
         ∃ bs : Module.Basis (Fin c) (Localization.Away (b * t))
             (LocalizedModule.Away (b * t) M),
           ∀ j : Fin c, bs j =
-            LocalizedModule.mkLinearMap (Submonoid.powers (b * t)) M (x (e j).1) := by
+            LocalizedModule.mkLinearMap (Submonoid.powers (b * t)) M (x (e j).val) := by
   classical
   -- Select the prescribed generators over the ring where the splitting is given.
   let B := Localization.Away b

@@ -297,7 +297,7 @@ theorem isColimit_invertible_symmetricAlgebra_cofan {X : Scheme.{u}}
           (fun d ↦ Γ(L.tensorPow d, U.1)) d s) = (b d).app U.1 s :=
         DirectSum.toModule_lof _ _ _
       rw [← he]
-      simp only [localMap, LinearMap.comp_apply, LinearEquiv.coe_coe,
+      simp only [localMap, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
         LinearEquiv.symm_apply_apply]
       exact DirectSum.toModule_lof _ _ _
     have localNat (U V : X.affineOpens) (i : V.1 ⟶ U.1) (z : Γ(N, U.1)) :

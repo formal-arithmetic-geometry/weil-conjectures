@@ -176,7 +176,7 @@ theorem continuousLisse_comap_compatibility
     (eqToIso (lisseIntegerSheaf_eq ℓ E X))
   let eE := (sheafCompose J (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).mapIso
     (eqToIso (lisseFieldSheaf_eq ℓ E X))
-  let β := continuousMapRingSheafMap X (continuousIntegers ℓ E).subtype continuous_subtype_val
+  let β := continuousMapRingSheafMap X (continuousIntegers ℓ E).subtype continuous_subtypeVal
   let ψ := (sheafCompose J (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).map
     (lisseIntegerToField ℓ E X)
   have hs : ψ ≫ eE.hom = eI.hom ≫ β := by
@@ -203,7 +203,7 @@ theorem continuousLisse_comap_compatibility
       ext Z m
       rfl
   obtain ⟨h⟩ := continuousRing_comap_compatibility X (continuousIntegers ℓ E) E
-    (continuousIntegers ℓ E).subtype continuous_subtype_val
+    (continuousIntegers ℓ E).subtype continuous_subtypeVal
   exact ⟨Functor.isoWhiskerRight h (ringModuleEquivalenceOfIso X eI).functor ≪≫
     Functor.isoWhiskerLeft (continuousRingModuleEquivalence X E).functor q⟩
 

@@ -422,7 +422,7 @@ theorem _root_.Submodule.exists_isIdempotentElem_matrix (U : Submodule k (n → 
   classical
   obtain ⟨C, hC⟩ := U.exists_isCompl
   have h1 (v : n → k) : LinearMap.toMatrix' (U.projection C hC) *ᵥ v = U.projection C hC v := by
-    rw [← Matrix.toLin'_apply, Matrix.toLin'_toMatrix']
+    rw [← Matrix.mulVecLin_apply, LinearMap.mulVecLin_toMatrix']
   refine ⟨LinearMap.toMatrix' (U.projection C hC), ?_, fun v ↦ ?_, fun u hu ↦ ?_⟩
   · rw [IsIdempotentElem, ← LinearMap.toMatrix'_mul]
     congr 1
@@ -441,7 +441,7 @@ theorem forall_mulVec_mem_iff_one_sub_mul_mul_eq_zero {U : Submodule k (n → k)
   constructor
   · intro h
     refine Matrix.toLin'.injective (LinearMap.ext fun v ↦ ?_)
-    rw [Matrix.toLin'_apply, map_zero, LinearMap.zero_apply, ← Matrix.mulVec_mulVec,
+    rw [Matrix.mulVecLin_apply, map_zero, LinearMap.zero_apply, ← Matrix.mulVec_mulVec,
       ← Matrix.mulVec_mulVec, Matrix.sub_mulVec, Matrix.one_mulVec,
       hP.2 _ (h _ (hP.1 v)), sub_self]
   · intro h u hu

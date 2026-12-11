@@ -49,7 +49,7 @@ noncomputable def algEquivOfTranscendenceBasis [IsAlgClosed K] [IsAlgClosed L] (
   letI := isAlgClosure_of_transcendence_basis w hw
   let eS : Algebra.adjoin R (Set.range v) ≃ₐ[R] Algebra.adjoin R (Set.range w) :=
     (hv.1.aevalEquiv.symm.trans (MvPolynomial.renameEquiv R e)).trans hw.1.aevalEquiv
-  AlgEquiv.ofRingEquiv (f := IsAlgClosure.equivOfEquiv K L eS.toRingEquiv) fun r ↦ by
+  AlgEquiv.ofCommutes (e := IsAlgClosure.equivOfEquiv K L eS.toRingEquiv) fun r ↦ by
     rw [IsScalarTower.algebraMap_apply R (Algebra.adjoin R (Set.range v)) K,
       IsAlgClosure.equivOfEquiv_algebraMap, AlgEquiv.coe_toRingEquiv, AlgEquiv.commutes,
       ← IsScalarTower.algebraMap_apply]

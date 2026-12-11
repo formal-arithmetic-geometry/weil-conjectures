@@ -177,7 +177,7 @@ lemma continuous_integersRingEquivFiniteIntermediateFieldOfAlgebra :
   let := normedFieldOfAlgebra ℓ E
   let := normedFieldOfAlgebra ℓ (finiteIntermediateFieldOfAlgebra ℓ E).1
   exact continuous_induced_rng.2 (continuous_induced_rng.2
-    ((continuous_algebraMap_padicAlgCl_of_algebra ℓ E).comp continuous_subtype_val))
+    ((continuous_algebraMap_padicAlgCl_of_algebra ℓ E).comp continuous_subtypeVal))
 
 lemma continuous_integersRingEquivFiniteIntermediateFieldOfAlgebra_symm :
     letI := normedFieldOfAlgebra ℓ E
@@ -188,7 +188,7 @@ lemma continuous_integersRingEquivFiniteIntermediateFieldOfAlgebra_symm :
   refine continuous_induced_rng.2 (continuous_induced_rng.2 ?_)
   have h : Continuous fun y : integers ℓ (finiteIntermediateFieldOfAlgebra ℓ E).1 ↦
       algebraMap (finiteIntermediateFieldOfAlgebra ℓ E).1 (PadicAlgCl ℓ) y.1 :=
-    (continuous_algebraMap_padicAlgCl_of_algebra ℓ _).comp continuous_subtype_val
+    (continuous_algebraMap_padicAlgCl_of_algebra ℓ _).comp continuous_subtypeVal
   refine h.congr fun y ↦ ?_
   exact congrArg (algebraMap _ (PadicAlgCl ℓ))
     ((algEquivFiniteIntermediateFieldOfAlgebra ℓ E).apply_symm_apply y.1).symm

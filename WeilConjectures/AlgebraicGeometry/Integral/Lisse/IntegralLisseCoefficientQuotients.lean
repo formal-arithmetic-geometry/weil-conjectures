@@ -87,7 +87,7 @@ theorem integralLisseCoefficient_sectionwise (n : ℕ) :
       (Ideal.Quotient.mk I) := by
     let : ∀ k : ℕ, TopologicalSpace (Padic.coefficientExtensionRing l E (k + 1)) :=
       fun _ ↦ ⊥
-    have hc := (continuous_apply n).comp (continuous_subtype_val.comp heHome.continuous)
+    have hc := (continuous_apply n).comp (continuous_subtypeVal.comp heHome.continuous)
     exact hc.congr (fun x ↦ he x n)
   have hd : @Continuous _ _
       (inferInstance : TopologicalSpace (Padic.coefficientExtensionRing l E (n + 1))) ⊥
@@ -165,7 +165,7 @@ theorem integralLisseCoefficient_sectionwise (n : ℕ) :
           exact b.property
         let g : C(U.unop.left, A) :=
           ⟨fun x ↦ ⟨(s.down x : E) / (a : E), hval x⟩,
-            ((continuous_subtype_val.comp s.down.continuous).div_const _).subtype_mk _⟩
+            ((continuous_subtypeVal.comp s.down.continuous).div_const _).subtype_mk _⟩
         refine ⟨ULift.up g, ?_⟩
         apply ULift.ext
         apply ContinuousMap.ext

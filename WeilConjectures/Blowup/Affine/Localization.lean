@@ -81,7 +81,7 @@ theorem AffineBlowup.isLocalization_away_map (h : I.map (algebraMap A B) = J) (a
       exact hb
     obtain ⟨⟨⟨c, hc⟩, t⟩, ht⟩ :=
       (IsLocalization.mem_map_algebraMap_iff (Submonoid.powers s) B).mp hb'
-    obtain ⟨m, hm⟩ := t.2
+    obtain ⟨m, hm⟩ := t.property
     rw [← hm] at ht
     refine ⟨⟨HomogeneousLocalization.Away.mk (reesGrading I) (reesX_mem I a ha) n
       (reesMonomial I c hc) (reesMonomial_mem I c hc),
@@ -178,19 +178,19 @@ theorem AffineBlowup.isOpenImmersion_hom_of_isLocalization
   rw [IsZariskiLocalAtTarget.iff_of_iSup_eq_top (P := @IsOpenImmersion) _
     (AffineBlowup.iSup_basicOpen_reesX_eq_top I)]
   intro a
-  have w := AffineBlowup.chart_hom (algebraMap A B) h (reesX I a a.2) (reesX_mem I a a.2)
+  have w := AffineBlowup.chart_hom (algebraMap A B) h (reesX I a a.property) (reesX_mem I a a.property)
   have hpre : AffineBlowup.hom (algebraMap A B) h ⁻¹ᵁ
-      (AffineBlowup.chart I (reesX I a a.2) (reesX_mem I a a.2)).opensRange =
-      (AffineBlowup.chart J (reesGrading.hom (algebraMap A B) h (reesX I a a.2))
-        ((reesGrading.hom (algebraMap A B) h).map_mem (reesX_mem I a a.2))).opensRange := by
+      (AffineBlowup.chart I (reesX I a a.property) (reesX_mem I a a.property)).opensRange =
+      (AffineBlowup.chart J (reesGrading.hom (algebraMap A B) h (reesX I a a.property))
+        ((reesGrading.hom (algebraMap A B) h).map_mem (reesX_mem I a a.property))).opensRange := by
     rw [AffineBlowup.opensRange_chart, AffineBlowup.opensRange_chart]
     rfl
-  rw [← AffineBlowup.opensRange_chart I (reesX I a a.2) (reesX_mem I a a.2),
+  rw [← AffineBlowup.opensRange_chart I (reesX I a a.property) (reesX_mem I a a.property),
     MorphismProperty.arrow_mk_iso_iff (P := @IsOpenImmersion)
       (morphismRestrictArrowIso (AffineBlowup.hom (algebraMap A B) h)
         (Spec.map (CommRingCat.ofHom (HomogeneousLocalization.Away.map
-          (reesGrading.hom (algebraMap A B) h) (reesX I a a.2)))) w hpre)]
-  exact AffineBlowup.isOpenImmersion_SpecMap_awayMap s h a a.2
+          (reesGrading.hom (algebraMap A B) h) (reesX I a a.property)))) w hpre)]
+  exact AffineBlowup.isOpenImmersion_SpecMap_awayMap s h a a.property
 
 /-- The range of the blow-up morphism induced by a localization map is the preimage of the
 range of `Spec B ⟶ Spec A` under the structure morphism. -/
@@ -208,14 +208,14 @@ theorem AffineBlowup.opensRange_hom_of_isLocalization (h : I.map (algebraMap A B
     exact PrimeSpectrum.localization_away_comap_range B s
   refine Scheme.Opens.ext_of_openCover
     (Proj.affineOpenCoverOfIrrelevantLESpan (reesGrading I)
-      (fun a : I ↦ reesX I a a.2) (fun a ↦ reesX_mem I a a.2) (fun _ ↦ one_pos)
+      (fun a : I ↦ reesX I a a.property) (fun a ↦ reesX_mem I a a.property) (fun _ ↦ one_pos)
       (irrelevant_le_span_range_reesX I)).openCover (fun (a : I) ↦ ?_)
-  change AffineBlowup.chart I (reesX I a a.2) (reesX_mem I a a.2) ⁻¹ᵁ _ =
-    AffineBlowup.chart I (reesX I a a.2) (reesX_mem I a a.2) ⁻¹ᵁ _
-  have := AffineBlowup.isOpenImmersion_SpecMap_awayMap (B := B) s h a a.2
-  rw [← (AffineBlowup.isPullback_chart_hom (algebraMap A B) h (reesX I a a.2)
-      (reesX_mem I a a.2)).opensRange_fst,
-    AffineBlowup.opensRange_SpecMap_awayMap s h a a.2, ← Scheme.Hom.comp_preimage,
+  change AffineBlowup.chart I (reesX I a a.property) (reesX_mem I a a.property) ⁻¹ᵁ _ =
+    AffineBlowup.chart I (reesX I a a.property) (reesX_mem I a a.property) ⁻¹ᵁ _
+  have := AffineBlowup.isOpenImmersion_SpecMap_awayMap (B := B) s h a a.property
+  rw [← (AffineBlowup.isPullback_chart_hom (algebraMap A B) h (reesX I a a.property)
+      (reesX_mem I a a.property)).opensRange_fst,
+    AffineBlowup.opensRange_SpecMap_awayMap s h a a.property, ← Scheme.Hom.comp_preimage,
     AffineBlowup.chart_toSpec, hV, SpecMap_preimage_basicOpen]
   rfl
 

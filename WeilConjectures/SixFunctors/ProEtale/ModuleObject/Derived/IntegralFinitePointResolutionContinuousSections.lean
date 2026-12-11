@@ -49,7 +49,7 @@ private theorem continuous_liftedPi_linearMap
     LinearEquiv.piCongrRight (fun _ ↦ ULift.moduleEquiv)
   have he : Continuous e := continuous_pi fun i ↦
     continuous_uliftDown.comp (continuous_apply i)
-  simpa only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_def,
+  simpa only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_def,
     LinearEquiv.symm_apply_apply] using
     ((f.comp e.symm.toLinearMap).continuous_on_pi.comp he)
 

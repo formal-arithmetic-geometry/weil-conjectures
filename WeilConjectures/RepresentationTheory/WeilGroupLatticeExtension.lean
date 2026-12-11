@@ -121,12 +121,12 @@ theorem mem_ker_quotientIdealSmulTopHom {ρ : W →* (L ≃ₗ[R] L)} {I : Ideal
   refine ⟨fun h x ↦ ?_, fun h x ↦ ?_⟩
   · have := h (Submodule.Quotient.mk x)
     rwa [FunLike.coe_one_eq_id, id_eq, quotientIdealSmulTopHom, MonoidHom.coe_mk, OneHom.coe_mk,
-      Submodule.Quotient.equiv_apply, Submodule.mapQ_apply, LinearEquiv.coe_coe,
+      Submodule.Quotient.equiv_apply, Submodule.mapQ_apply, LinearEquiv.coe_toLinearMap,
       Submodule.Quotient.eq] at this
   · induction x using Submodule.Quotient.induction_on with
     | H x =>
       rw [FunLike.coe_one_eq_id, id_eq, quotientIdealSmulTopHom, MonoidHom.coe_mk, OneHom.coe_mk,
-        Submodule.Quotient.equiv_apply, Submodule.mapQ_apply, LinearEquiv.coe_coe,
+        Submodule.Quotient.equiv_apply, Submodule.mapQ_apply, LinearEquiv.coe_toLinearMap,
       Submodule.Quotient.eq]
       exact h x
 
@@ -236,7 +236,7 @@ theorem exists_continuous_extension_of_isBoundedOn_of_finiteIndex {W N P : Type*
       simpa only [map_sub, Finsupp.coe_sub, Pi.sub_apply, Basis.equivFun_apply] using this
     · refine (bL.mem_ideal_smul_top_iff _ _).2 fun b ↦ ?_
       simpa only [map_sub, Finsupp.coe_sub, Pi.sub_apply, Basis.equivFun_apply,
-        LinearEquiv.coe_coe] using h a b
+        LinearEquiv.coe_toLinearMap] using h a b
   have hHopen (n : ℕ) : IsOpen (ι ⁻¹' (H n : Set W)) := by
     have : ι ⁻¹' (H n : Set W) = ⋂ a, ⋂ b, (fun g ↦ bL.equivFun (ρL (ι g) (bL a)) b -
         bL.equivFun (bL a) b) ⁻¹' {z | z ∈ Ideal.span {(ℓ : ℤ_[ℓ]) ^ n}} := by

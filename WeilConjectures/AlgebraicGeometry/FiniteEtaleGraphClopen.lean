@@ -26,11 +26,11 @@ theorem Scheme.finiteEtale_graph_clopen
     ∃ e : {a : U ⟶ V // a ≫ q = p} ≃
       {W : (pullback q p).Opens //
         IsClosed W.carrier ∧ IsIso (W.ι ≫ pullback.snd q p)},
-      ∀ a, (e a).1.carrier =
-        Set.range (pullback.lift (f := q) (g := p) a.1 (𝟙 U) (by simpa using a.2)).base  := by
+      ∀ a, (e a).val.carrier =
+        Set.range (pullback.lift (f := q) (g := p) a.val (𝟙 U) (by simpa using a.property)).base  := by
   classical
   let graph (a : {a : U ⟶ V // a ≫ q = p}) : U ⟶ pullback q p :=
-    pullback.lift a.1 (𝟙 U) (by simpa using a.2)
+    pullback.lift a.val (𝟙 U) (by simpa using a.property)
   have hsec (a) : graph a ≫ pullback.snd q p = 𝟙 U := by simp [graph]
   have hopen (a) : IsOpenImmersion (graph a) := by
     have : Mono (graph a) := mono_of_mono_fac (hsec a)
@@ -51,13 +51,13 @@ theorem Scheme.finiteEtale_graph_clopen
       rw [← (graph a).isoOpensRange_inv_comp, Category.assoc, hsec, Category.comp_id]
     rw [heq]
     infer_instance
-  have hrange (a) : (toClopen a).1.carrier = Set.range (graph a).base := rfl
+  have hrange (a) : (toClopen a).val.carrier = Set.range (graph a).base := rfl
   have hinj : Function.Injective toClopen := by
     intro a b hab
     have := hopen a
     have := hopen b
     have hr : Set.range (graph a).base = Set.range (graph b).base :=
-      congrArg (fun W ↦ W.1.carrier) hab
+      congrArg (fun W ↦ W.val.carrier) hab
     let e := IsOpenImmersion.isoOfRangeEq (graph a) (graph b) hr
     have hfac : e.hom ≫ graph b = graph a :=
       IsOpenImmersion.isoOfRangeEq_hom_fac _ _ _
@@ -71,9 +71,9 @@ theorem Scheme.finiteEtale_graph_clopen
     simpa [graph] using congrArg (fun s ↦ s ≫ pullback.fst q p) hg
   have hsurj : Function.Surjective toClopen := by
     intro W
-    have := W.2.2
-    let t := W.1.ι ≫ pullback.snd q p
-    let s := inv t ≫ W.1.ι
+    have := W.property.2
+    let t := W.val.ι ≫ pullback.snd q p
+    let s := inv t ≫ W.val.ι
     have hs : s ≫ pullback.snd q p = 𝟙 U := by simp [s, t]
     let a : {a : U ⟶ V // a ≫ q = p} :=
       ⟨s ≫ pullback.fst q p, by
@@ -85,7 +85,7 @@ theorem Scheme.finiteEtale_graph_clopen
     refine ⟨a, ?_⟩
     apply Subtype.ext
     apply TopologicalSpace.Opens.ext
-    change (toClopen a).1.carrier = W.1.carrier
+    change (toClopen a).val.carrier = W.val.carrier
     rw [hrange, hg]
     have hr : Set.range (inv t).base = Set.univ :=
       Set.range_eq_univ.mpr (inv t).surjective

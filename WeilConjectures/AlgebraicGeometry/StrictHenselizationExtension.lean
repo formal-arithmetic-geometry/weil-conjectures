@@ -87,17 +87,17 @@ theorem strictHenselizationAffineProperties
     (s : Spec (.of Ω) ⟶ S) :
     Functor.Initial ((equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse ⋙
       strictHenselizationAffineInclusion s ⋙ ObjectProperty.ι
-        (fun n : (pointSmallEtale s).fiber.Elements => IsAffine n.1.left)) ∧
+        (fun n : (pointSmallEtale s).fiber.Elements => IsAffine n.obj.left)) ∧
       IsCofiltered (SmallModel.{u} (strictHenselizationNeighbourhoods s)) ∧
       Nonempty (IsLimit (strictHenselizationAffineCone s)) := by
   classical
   have := strictHenselizationAffineInclusion_isEquivalence s
   have : (ObjectProperty.ι
-      (fun n : (pointSmallEtale s).fiber.Elements ↦ IsAffine n.1.left)).Initial :=
+      (fun n : (pointSmallEtale s).fiber.Elements ↦ IsAffine n.obj.left)).Initial :=
     AffinePointedEtaleNeighborhood.initial_ι s
   let F := (equivSmallModel.{u} (strictHenselizationNeighbourhoods s)).inverse ⋙
     strictHenselizationAffineInclusion s ⋙ ObjectProperty.ι
-      (fun n : (pointSmallEtale s).fiber.Elements => IsAffine n.1.left)
+      (fun n : (pointSmallEtale s).fiber.Elements => IsAffine n.obj.left)
   have : F.Initial := by dsimp [F]; infer_instance
   refine ⟨this, ?_, ?_⟩
   · apply IsCofiltered.of_exists_of_isCofiltered_of_fullyFaithful F

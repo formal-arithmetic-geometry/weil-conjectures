@@ -102,9 +102,9 @@ private noncomputable def fractionPrimeEquiv
     PrimeSpectrum (FractionRing R) ≃
       {p : PrimeSpectrum R // p.asIdeal ∈ minimalPrimes R} :=
   (IsLocalization.primeSpectrumOrderIso (nonZeroDivisors R) (FractionRing R)).toEquiv.trans
-    { toFun := fun p ↦ ⟨p.1, minimalPrime_of_disjoint _ p.2⟩
+    { toFun := fun p ↦ ⟨p.val, minimalPrime_of_disjoint _ p.property⟩
       invFun := fun p ↦
-        ⟨p.1, (Ideal.disjoint_nonZeroDivisors_of_mem_minimalPrimes p.2).symm⟩
+        ⟨p.val, (Ideal.disjoint_nonZeroDivisors_of_mem_minimalPrimes p.property).symm⟩
       left_inv := fun _ ↦ rfl
       right_inv := fun _ ↦ rfl }
 
@@ -233,37 +233,37 @@ theorem reduced_noetherian_total_ring_fractions
   let : Finite {p : Ideal R // p ∈ minimalPrimes R} :=
     (minimalPrimes.finite_of_isNoetherianRing R).fintype.finite
   have : Finite M := Finite.of_injective
-    (fun p : M ↦ (⟨p.1.asIdeal, p.2⟩ : minimalPrimes R))
+    (fun p : M ↦ (⟨p.val.asIdeal, p.property⟩ : minimalPrimes R))
     (fun p q h ↦ Subtype.ext (PrimeSpectrum.ext (congrArg Subtype.val h)))
   let : Fintype M := Fintype.ofFinite M
   let q : Fin (Fintype.card M) ≃ M := (Fintype.equivFin M).symm
   have hfield (i : Fin (Fintype.card M)) :
-      IsField (Localization.AtPrime (q i).1.asIdeal) := by
-    have := Ring.KrullDimLE.of_isLocalization (q i).1.asIdeal (q i).2
-      (Localization.AtPrime (q i).1.asIdeal)
+      IsField (Localization.AtPrime (q i).val.asIdeal) := by
+    have := Ring.KrullDimLE.of_isLocalization (q i).val.asIdeal (q i).property
+      (Localization.AtPrime (q i).val.asIdeal)
     exact Ring.KrullDimLE.isField_of_isReduced
   have hzero (i : Fin (Fintype.card M)) :
-      Ideal.map (algebraMap R (Localization.AtPrime (q i).1.asIdeal))
-        (q i).1.asIdeal = ⊥ := by
+      Ideal.map (algebraMap R (Localization.AtPrime (q i).val.asIdeal))
+        (q i).val.asIdeal = ⊥ := by
     rw [Localization.AtPrime.map_eq_maximalIdeal]
     exact IsLocalRing.isField_iff_maximalIdeal_eq.mp (hfield i)
   have hres (i : Fin (Fintype.card M)) :
-      Function.Bijective (algebraMap (Localization.AtPrime (q i).1.asIdeal)
-        (Ideal.ResidueField (q i).1.asIdeal)) := by
+      Function.Bijective (algebraMap (Localization.AtPrime (q i).val.asIdeal)
+        (Ideal.ResidueField (q i).val.asIdeal)) := by
     refine ⟨?_, IsLocalRing.residue_surjective⟩
     apply (RingHom.injective_iff_ker_eq_bot _).mpr
     rw [IsLocalRing.ResidueField.algebraMap_eq, IsLocalRing.ker_residue,
       ← Localization.AtPrime.map_eq_maximalIdeal, hzero]
   have havoid (i : Fin (Fintype.card M)) (s : R) (hs : s ∈ nonZeroDivisors R) :
-      s ∉ (q i).1.asIdeal := by
-    exact fun hp ↦ notMem_nonZeroDivisors_of_mem_mem_minimalPrimes hp (q i).2 hs
+      s ∉ (q i).val.asIdeal := by
+    exact fun hp ↦ notMem_nonZeroDivisors_of_mem_mem_minimalPrimes hp (q i).property hs
   have hmaps (i : Fin (Fintype.card M)) :
-      ∃! φ : FractionRing R →+* Localization.AtPrime (q i).1.asIdeal,
+      ∃! φ : FractionRing R →+* Localization.AtPrime (q i).val.asIdeal,
         φ.comp (algebraMap R (FractionRing R)) =
-          algebraMap R (Localization.AtPrime (q i).1.asIdeal) := by
+          algebraMap R (Localization.AtPrime (q i).val.asIdeal) := by
     let hunit (s : nonZeroDivisors R) :
-        IsUnit (algebraMap R (Localization.AtPrime (q i).1.asIdeal) s) :=
-      IsLocalization.map_units _ (⟨s.1, havoid i s.1 s.2⟩ : (q i).1.asIdeal.primeCompl)
+        IsUnit (algebraMap R (Localization.AtPrime (q i).val.asIdeal) s) :=
+      IsLocalization.map_units _ (⟨s.val, havoid i s.val s.property⟩ : (q i).val.asIdeal.primeCompl)
     refine ⟨IsLocalization.lift hunit, IsLocalization.lift_comp hunit, ?_⟩
     intro ψ hψ
     exact IsLocalization.ringHom_ext (nonZeroDivisors R)

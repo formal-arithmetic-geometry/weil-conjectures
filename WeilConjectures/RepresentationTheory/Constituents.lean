@@ -246,7 +246,7 @@ noncomputable def _root_.Representation.Equiv.rTensor {V₁ : Type*} [AddCommGro
     (ρ.tprod σ).Equiv (ρ₁.tprod σ) :=
   Equiv.mk (TensorProduct.congr e.toLinearEquiv (LinearEquiv.refl k V'')) fun w ↦ by
     refine TensorProduct.ext' fun x y ↦ ?_
-    simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply, tprod_apply,
+    simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply, tprod_apply,
       TensorProduct.map_tmul, TensorProduct.congr_tmul, LinearEquiv.refl_apply]
     congr 1
     exact e.apply_apply w x

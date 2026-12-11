@@ -498,10 +498,10 @@ theorem exists_principal_contraction_of_atPrime
   let sL := eX.symm.toLinearMap.comp (s.hom.comp eY.toLinearMap)
   let tL := eY.symm.toLinearMap.comp (t.hom.comp eZ.toLinearMap)
   have hsL (y : TensorProduct R L Y) : eX (sL y) = s.hom (eY y) := by
-    simp only [sL, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply]
+    simp only [sL, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply]
     rfl
   have htL (z : TensorProduct R L Z) : eY (tL z) = t.hom (eZ z) := by
-    simp only [tL, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply]
+    simp only [tL, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply]
     rfl
   have hmL : (a.hom.baseChange L).comp sL + tL.comp (b.hom.baseChange L) =
       LinearMap.id := by

@@ -260,7 +260,7 @@ lemma stalkAtTensorObjLinearEquiv_frobenius {F : WeilSheaf k₀ l X} (hF : F.IsL
         ((F.dual hF).stalkAt s m hs).frobenius.symm.toLinearMap := by
   refine LinearMap.ext fun x ↦ ?_
   obtain ⟨y, rfl⟩ := ((F.dual hF).stalkAt s m hs).frobenius.surjective x
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.coe_coe,
+  rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap,
     LinearEquiv.symm_apply_apply, stalkAtTensorObjLinearEquiv_apply,
     stalkAtTensorObjLinearEquiv_apply]
   exact evaluationPairing_stalkAt_tensorObj_frobenius s m hs hF G d y

@@ -67,7 +67,7 @@ theorem exists_functorial_cyclePullback_core {A : Type u} [Category.{v} A] [Abel
         (fun i ↦ by
           exact congrArg (fun α ↦ α.app F) (laws i).1)
       map := fun φ ↦ CochainComplex.ofHom (fun i ↦ (X i).map φ) (fun i ↦ by
-        simpa only [CochainComplex.of_d] using (d i).naturality φ)
+        simpa only [CochainComplex.of_d] using ((d i).naturality φ).symm)
       map_id := fun F ↦ by ext i; exact (X i).map_id F
       map_comp := fun φ ψ ↦ by ext i; exact (X i).map_comp φ ψ }
   let ε : Q ⟶ P.ι :=
@@ -75,7 +75,7 @@ theorem exists_functorial_cyclePullback_core {A : Type u} [Category.{v} A] [Abel
         dsimp only [Q, CochainComplex.ofHom]
         simpa only [CochainComplex.of_d, NatTrans.comp_app, CyclePullback.targetD,
           Functor.whiskerLeft_app, HomologicalComplex.dNatTrans_app] using
-          congrArg (fun α ↦ α.app F) (laws i).2)
+          (congrArg (fun α ↦ α.app F) (laws i).2).symm)
       naturality := fun F G φ ↦ by
         ext i
         exact (e i).naturality φ }

@@ -529,7 +529,7 @@ theorem integralMatrix_pivot_data (X : Scheme.{u}) {n t : ℕ}
   have : IsIso eE := chartComparison_isIso X E
   have hcompat : coefficientMap (integralScalarMap ℓ E) X ≫ eE =
       ec ≫ integralFunctionInclusion ℓ E X :=
-    chartComparison_naturality X O E O.subtype continuous_subtype_val
+    chartComparison_naturality X O E O.subtype continuous_subtypeVal
   have hpow : ‖(ϖ : E)‖ ^ e ≠ 0 := pow_ne_zero _ (norm_ne_zero_iff.mpr hϖ)
   have hzero (x : X) : (integralMatrixFunctions ℓ E X ec f i j x : E) ≠ 0 := by
     intro h
@@ -575,10 +575,10 @@ theorem integralMatrix_pivot_data (X : Scheme.{u}) {n t : ℕ}
       rw [hp']
       exact hzero x
     let u : C(X, O) := ⟨fun x ↦ ⟨_, hmem _ _ (hnorm' x) hϖe⟩,
-      ((continuous_subtype_val.comp (regularCoefficient X O p').continuous).div_const
+      ((continuous_subtypeVal.comp (regularCoefficient X O p').continuous).div_const
         _).subtype_mk _⟩
     let u' : C(X, O) := ⟨fun x ↦ ⟨_, hmem _ _ (hnorm' x).symm (hp'0 x)⟩,
-      (continuous_const.div (continuous_subtype_val.comp (regularCoefficient X O p').continuous)
+      (continuous_const.div (continuous_subtypeVal.comp (regularCoefficient X O p').continuous)
         hp'0).subtype_mk _⟩
     have huu' : u * u' = 1 := by
       refine ContinuousMap.ext fun x ↦ Subtype.ext ?_
@@ -670,7 +670,7 @@ theorem integralMatrix_analytic_cover_pow (ϖ : continuousIntegers ℓ E)
       obtain ⟨i, j, hij⟩ := hz
       let b : Fin t₀ × Fin n → C(V.X k, E) := fun p ↦
         ⟨fun y ↦ (integralMatrixPullbackFunctions ℓ E (V.f k) a p.1 p.2 y).val,
-          continuous_subtype_val.comp
+          continuous_subtypeVal.comp
             (integralMatrixPullbackFunctions ℓ E (V.f k) a p.1 p.2).continuous⟩
       have hb : ∃ p, b p x ≠ 0 :=
         ⟨(i, j), fun h ↦ hij (Subtype.ext h)⟩

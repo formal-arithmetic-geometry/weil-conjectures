@@ -90,7 +90,7 @@ lemma nonempty_overRestrict_compl (hX : IsNormalScheme X.left) {h : Γ(X.left, �
   have hsupp : (I.support : Set X.left) = X.left.zeroLocus (U := ⊤) {h} := by
     rw [← IdealSheafData.range_subschemeι, hI, IdealSheafData.range_subschemeι_ofIdealTop_span]
   obtain ⟨x, hx⟩ : ((X.left.basicOpen h : X.left.Opens) : Set X.left).Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [Set.ne_empty_iff_nonempty]
     intro h0
     exact hh ((basicOpen_eq_bot_iff h).1 (SetLike.coe_injective h0))
   have hxU : x ∈ I.support.compl := by

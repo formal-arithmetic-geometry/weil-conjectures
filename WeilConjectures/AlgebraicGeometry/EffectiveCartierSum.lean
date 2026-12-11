@@ -179,7 +179,7 @@ lemma Scheme.IdealSheafData.nonempty_algEquiv_sections_preimage {Y : Scheme.{u}}
       q.appLE ⊤ W.1 le_top ≫ CommRingCat.ofHom (Ideal.Quotient.mk (I.ideal W)) ≫
         (I.subschemeObjIso W).inv := by
     rw [← subschemeι_app, ← Scheme.Hom.appLE_eq_app, Scheme.Hom.appLE_comp_appLE]
-  refine ⟨AlgEquiv.ofRingEquiv (f := (I.subschemeObjIso W).commRingCatIsoToRingEquiv) ?_⟩
+  refine ⟨AlgEquiv.ofCommutes (e := (I.subschemeObjIso W).commRingCatIsoToRingEquiv) ?_⟩
   intro k
   change (I.subschemeObjIso W).hom (((Scheme.ΓSpecIso (.of K)).inv ≫
     (I.subschemeι ≫ q).appLE ⊤ (I.subschemeι ⁻¹ᵁ W.1) le_top) k) =

@@ -106,7 +106,7 @@ theorem topologicalPullbackAdjunction {X Y : TopCat.{u}} (f : X ⟶ Y)
             (toPresheaf R).map (adj.unit.app G) ≫
               (TopCat.Presheaf.pushforward Ab.{u} f).map
                 ((toPresheaf R').map (P.map v)) := by
-          apply TopCat.Presheaf.ext
+          apply CategoryTheory.NatTrans.ext
           intro V
           ext g
           exact ConcreteCategory.congr_hom (NatTrans.congr_app hn (op V)) g
@@ -181,7 +181,7 @@ theorem topologicalPullbackAdjunction {X Y : TopCat.{u}} (f : X ⟶ Y)
   · intro G F ψ
     rw [adj.homEquiv_unit,
       (TopCat.Presheaf.pullbackPushforwardAdjunction Ab.{u} f).homEquiv_unit]
-    apply TopCat.Presheaf.ext
+    apply CategoryTheory.NatTrans.ext
     intro V
     ext g
     change (ψ.app (op ((Opens.map f).obj V))).hom

@@ -81,7 +81,7 @@ private lemma sectionsEquiv_apply
       (yoneda.obj U ⋙ AddCommGrpCat.free) ⟶ M) :
     sectionsEquiv T U M z = z.hom.app (op U)
       ((toSheafify T (yoneda.obj U ⋙ AddCommGrpCat.free)).app (op U)
-        (FreeAbelianGroup.of (𝟙 U))) := by
+        (FreeAddCommGroup.of (𝟙 U))) := by
   rfl
 
 private noncomputable def derivedIso
@@ -134,11 +134,11 @@ theorem exists_topological_terminal_resolution_ext_comparison
         a.hom.app (op U)
           ((toSheafify (Opens.grothendieckTopology X)
             (yoneda.obj (⊤ : Opens X) ⋙ AddCommGrpCat.free)).app
-              (op U) (FreeAbelianGroup.of h)) =
+              (op U) (FreeAddCommGroup.of h)) =
           (toSheafify (Opens.grothendieckTopology Z)
             (yoneda.obj (⊤ : Opens Z) ⋙ AddCommGrpCat.free)).app
               (op ((Opens.map f).obj U))
-              (FreeAbelianGroup.of ((Opens.map f).map h ≫
+              (FreeAddCommGroup.of ((Opens.map f).map h ≫
                 eqToHom (Opens.map_top f))))) :
     let G := sheafToPresheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u} ⋙
       (evaluation (Opens X)ᵒᵖ AddCommGrpCat.{u}).obj (op ⊤)
@@ -247,12 +247,12 @@ theorem exists_topological_terminal_resolution_ext_comparison
       let q := toSheafify (Opens.grothendieckTopology Z)
         (yoneda.obj (⊤ : Opens Z) ⋙ AddCommGrpCat.free) ≫ w.hom
       have hq := ConcreteCategory.congr_hom (q.naturality e.op)
-        (FreeAbelianGroup.of (𝟙 (⊤ : Opens Z)))
+        (FreeAddCommGroup.of (𝟙 (⊤ : Opens Z)))
       change w.hom.app (op ((Opens.map f).obj ⊤))
         ((toSheafify (Opens.grothendieckTopology Z)
           (yoneda.obj (⊤ : Opens Z) ⋙ AddCommGrpCat.free)).app
           (op ((Opens.map f).obj ⊤))
-          (FreeAbelianGroup.of (eqToHom (Opens.map_top f)))) = _
+          (FreeAddCommGroup.of (eqToHom (Opens.map_top f)))) = _
       exact hq
     rw [he]
     change N.obj.map (eqToHom (congrArg op (Opens.map_top f)))

@@ -315,7 +315,7 @@ omit [NoetherianSpace X] in
 private lemma quasiSober_of_stableGeneralization (S : Set X)
     (hS : StableUnderGeneralization S) : QuasiSober S where
   sober hZ hZclosed := by
-    have hZ' := hZ.image Subtype.val continuous_subtype_val.continuousOn
+    have hZ' := hZ.image Subtype.val continuous_subtypeVal.continuousOn
     obtain ⟨η, hη⟩ := QuasiSober.sober hZ'.closure isClosed_closure
     obtain ⟨z, hz⟩ := hZ.nonempty
     have hηz : η ⤳ (z : X) := hη.specializes (subset_closure ⟨z, hz, rfl⟩)
@@ -374,7 +374,7 @@ private lemma locallyConstant_family_of_fibres
   have hrsp {x y : S} (hxy : x ⤳ y) : r x = r y := by
     have hxy' : (x : X) ⤳ (g (k y)) (t y) := by
       rw [ht y]
-      exact hxy.map continuous_subtype_val
+      exact hxy.map continuous_subtypeVal
     obtain ⟨z, hz, he⟩ := hg (k y) hxy'
     have hqz := hq (k y) hz
     have hh : r x = q (k y) z := hd _ _ _ _ ((ht x).trans he.symm)

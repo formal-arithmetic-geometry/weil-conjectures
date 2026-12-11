@@ -246,7 +246,7 @@ theorem natCast_sub_one_mul_monodromy_eq_zero
         algebraMap F Ω f := by
       change φ (σ (φ.symm (ι f))) = ι f
       rw [hFinv, hσF, ← hFinv, RingEquiv.apply_symm_apply]
-    let σ' : Gal(Ω/F) := AlgEquiv.ofRingEquiv (f := φ.symm.trans (σ.toRingEquiv.trans φ)) hfix
+    let σ' : Gal(Ω/F) := AlgEquiv.ofCommutes (e := φ.symm.trans (σ.toRingEquiv.trans φ)) hfix
     refine ⟨σ', fun w ↦ rfl, ?_⟩
     have h1 := hact σ' t ht
     have h2 := specMap_conj_comp_eq T EU φ hyU ψ hψπ hψv (σ := σ.toRingEquiv) (m := ⟨χ σ⟩)

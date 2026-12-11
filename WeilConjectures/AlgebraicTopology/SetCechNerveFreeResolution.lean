@@ -37,11 +37,11 @@ abbrev setCechNerveModule (R : Type u) [Ring R] (f : A → B) (n : ℕ) :
 def setCechFace (f : A → B) {n : ℕ} (j : Fin (n + 2)) :
     setCechNerve f (n + 1) → setCechNerve f n := by
   intro x
-  let y : Fin (n + 1) → A := fun i => x.1 (Fin.succAbove j i)
+  let y : Fin (n + 1) → A := fun i => x.val (Fin.succAbove j i)
   refine ⟨y, ?_⟩
   intro i
-  have hi := x.2 (Fin.succAbove j i)
-  have h0 := x.2 (Fin.succAbove j 0)
+  have hi := x.property (Fin.succAbove j i)
+  have h0 := x.property (Fin.succAbove j 0)
   simpa [y] using hi.trans h0.symm
 
 /-- The alternating face differential on free modules of the Cech nerve. -/
@@ -54,7 +54,7 @@ noncomputable def setCechDifferential (R : Type u) [Ring R] (f : A → B) (n : �
 /-- The augmentation induced by `f` on free modules. -/
 noncomputable def setCechAugmentation (R : Type u) [Ring R] (f : A → B) :
     setCechNerveModule R f 0 →ₗ[R] B →₀ R :=
-  Finsupp.lift _ _ _ (fun x => Finsupp.single (f ((x : setCechNerve f 0).1 0)) (1 : R))
+  Finsupp.lift _ _ _ (fun x => Finsupp.single (f ((x : setCechNerve f 0).val 0)) (1 : R))
 
 private theorem free_ext {X : Type v} {M : Type*} [AddCommGroup M] [Module R M]
     {g h : (X →₀ R) →ₗ[R] M}
@@ -73,17 +73,17 @@ private theorem differential_single (n : ℕ) (x : setCechNerve f (n + 1)) :
 
 private theorem augmentation_single (x : setCechNerve f 0) :
     setCechAugmentation R f (Finsupp.single x 1) =
-      Finsupp.single (f (x.1 0)) 1 := by
+      Finsupp.single (f (x.val 0)) 1 := by
   classical
   simp [setCechAugmentation]
 
 private def prepend (s : B → A) (hs : ∀ b, f (s b) = b) {n : ℕ}
     (x : setCechNerve f n) : setCechNerve f (n + 1) := by
-  refine ⟨Fin.cons (s (f (x.1 0))) x.1, ?_⟩
+  refine ⟨Fin.cons (s (f (x.val 0))) x.val, ?_⟩
   intro i
   refine Fin.cases ?_ (fun j => ?_) i
   · rfl
-  · simpa using (x.2 j).trans (hs (f (x.1 0))).symm
+  · simpa using (x.property j).trans (hs (f (x.val 0))).symm
 
 private theorem face_prepend_zero (s : B → A) (hs : ∀ b, f (s b) = b)
     {n : ℕ} (x : setCechNerve f n) : setCechFace f 0 (prepend f s hs x) = x := by
@@ -97,7 +97,7 @@ private theorem face_prepend_succ (s : B → A) (hs : ∀ b, f (s b) = b)
   apply Subtype.ext
   funext i
   refine Fin.cases ?_ (fun k => ?_) i
-  · simp [setCechFace, prepend, x.2 (j.succAbove 0)]
+  · simp [setCechFace, prepend, x.property (j.succAbove 0)]
   · simp [setCechFace, prepend, Fin.succ_succAbove_succ]
 
 private noncomputable def homotopy (s : B → A) (hs : ∀ b, f (s b) = b) (n : ℕ) :
@@ -132,9 +132,9 @@ private theorem face_face (n : ℕ) (x : setCechNerve f (n + 2))
         (setCechFace f i.succ x) := by
   apply Subtype.ext
   funext k
-  change x.1 (j.succAbove (i.succAbove k)) =
-    x.1 (i.succ.succAbove ((Fin.castLT j _).succAbove k))
-  apply congrArg x.1
+  change x.val (j.succAbove (i.succAbove k)) =
+    x.val (i.succ.succAbove ((Fin.castLT j _).succAbove k))
+  apply congrArg x.val
   apply Fin.ext
   simp only [Fin.succAbove]
   split_ifs <;> simp_all [Fin.lt_def] <;> omega
@@ -203,7 +203,7 @@ private theorem augmentation_differential :
   apply free_ext
   intro x
   simp [LinearMap.comp_apply, differential_single, Fin.sum_univ_two,
-    augmentation_single, setCechFace, x.2 1]
+    augmentation_single, setCechFace, x.property 1]
 
 private theorem homotopy_identity_zero (s : B → A) (hs : ∀ b, f (s b) = b) :
     (setCechDifferential R f 0).comp (homotopy f s hs 0) +
@@ -212,7 +212,7 @@ private theorem homotopy_identity_zero (s : B → A) (hs : ∀ b, f (s b) = b) :
   apply free_ext
   intro x
   have hx : setCechFace f (1 : Fin 2) (prepend f s hs x) =
-      vertex f (s (f (x.1 0))) := by
+      vertex f (s (f (x.val 0))) := by
     apply Subtype.ext
     funext i
     have hi : i = 0 := by apply Fin.ext; omega

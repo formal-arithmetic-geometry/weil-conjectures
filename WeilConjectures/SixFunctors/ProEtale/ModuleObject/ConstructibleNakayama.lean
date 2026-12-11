@@ -301,7 +301,7 @@ lemma isUnit_continuousMap_integers {V : Type*} [TopologicalSpace V] :
     rw [← eq_inv_of_mul_eq_one_left h']
     exact SetLike.coe_mem _
   let g : C(V, integers ℓ E) := ⟨fun v ↦ ⟨((d v : integers ℓ E) : E)⁻¹, hmem v⟩,
-    ((continuous_subtype_val.comp d.continuous).inv₀ hne).subtype_mk _⟩
+    ((continuous_subtypeVal.comp d.continuous).inv₀ hne).subtype_mk _⟩
   refine IsUnit.of_mul_eq_one g (ContinuousMap.ext fun v ↦ Subtype.ext ?_)
   exact mul_inv_cancel₀ (hne v)
 

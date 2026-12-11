@@ -80,7 +80,7 @@ lemma continuous_integersResidue :
     simp only [Set.mem_preimage, Set.mem_singleton_iff, Metric.mem_ball, dist_eq_norm]
     exact integersResidue_eq_iff l E y x
   rw [this]
-  exact Metric.isOpen_ball.preimage continuous_subtype_val
+  exact Metric.isOpen_ball.preimage continuous_subtypeVal
 
 /-- The prime `ℓ` is zero in the residue field of `𝒪_E`. -/
 lemma natCast_eq_zero_integersResidueField : (l : integersResidueField l E) = 0 := by

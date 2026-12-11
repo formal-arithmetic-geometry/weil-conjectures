@@ -112,7 +112,7 @@ lemma padicInt_smul_mem (L : CompactOpenLattice E n) (c : ℤ_[l]) {x : Fin n �
     (hx : x ∈ L.1) : (c : ℚ_[l]) • x ∈ L.1 := by
   refine PadicInt.denseRange_natCast.induction_on (p := fun c : ℤ_[l] ↦ (c : ℚ_[l]) • x ∈ L.1)
     c ?_ fun m ↦ ?_
-  · exact L.2.1.isClosed.preimage ((continuous_subtype_val.smul continuous_const))
+  · exact L.2.1.isClosed.preimage ((continuous_subtypeVal.smul continuous_const))
   · simp only [PadicInt.coe_natCast, Nat.cast_smul_eq_nsmul]
     exact L.1.nsmul_mem hx m
 
@@ -450,7 +450,7 @@ lemma restrictScalarsMatrix_mul_latticeP (A : Matrix (Fin n) (Fin n) E) :
   have := sum_fieldDualBasis_mul_apply
     (((LinearMap.proj k).comp (coordBasis E n).equivFun.toLinearMap).comp
       (LinearMap.single ℚ_[l] (fun _ : Fin n ↦ E) i)) (A i j)
-  simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe, LinearMap.coe_single,
+  simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.coe_single,
     LinearMap.coe_proj, Function.eval, Module.Basis.equivFun_apply] at this
   rw [this, Finset.sum_mul]
   refine Finset.sum_congr rfl fun s _ ↦ ?_

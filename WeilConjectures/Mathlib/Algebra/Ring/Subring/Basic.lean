@@ -28,7 +28,7 @@ theorem inv_mem_of_isUnit {x : K} (hx : x ∈ S) (hu : IsUnit (⟨x, hx⟩ : S))
   obtain ⟨y, hy⟩ := isUnit_iff_exists_inv.mp hu
   have hxy : x * (y : K) = 1 := congrArg Subtype.val hy
   rw [inv_eq_of_mul_eq_one_right hxy]
-  exact y.2
+  exact y.property
 
 /-- If `s` generates `A` as a ring and `f : A →+* B` is surjective, then the image of `s`
 generates `B`. -/

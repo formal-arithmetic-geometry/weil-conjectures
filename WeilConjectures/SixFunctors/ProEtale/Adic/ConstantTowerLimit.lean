@@ -45,7 +45,7 @@ def towerLimitRingπ (n : ℕ) : towerLimitRing τ →+* Qs n :=
   (Pi.evalRingHom Qs n).comp (towerLimitRing τ).subtype
 
 lemma continuous_towerLimitRingπ (n : ℕ) : Continuous (towerLimitRingπ τ n) :=
-  (continuous_apply n).comp continuous_subtype_val
+  (continuous_apply n).comp continuous_subtypeVal
 
 omit [∀ n, TopologicalSpace (Qs n)] in
 lemma towerLimitRingπ_comp (n : ℕ) :

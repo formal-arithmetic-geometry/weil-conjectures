@@ -164,7 +164,7 @@ private theorem pi_extremallyDisconnected :
     apply Continuous.subtype_mk
     change Continuous (fun a : closedPoints (PrimeSpectrum (D i)) ↦
       @Sigma.mk I (fun i ↦ PrimeSpectrum (D i)) i a.val)
-    exact continuous_sigmaMk.comp continuous_subtype_val
+    exact continuous_sigmaMk.comp continuous_subtypeVal
   have he : IsHomeomorph e := isHomeomorph_iff_continuous_bijective.mpr ⟨hc, e.bijective⟩
   have : ExtremallyDisconnected (closedPoints (Σ i, PrimeSpectrum (D i))) :=
     extremallyDisconnected_of_homeo (he.homeomorph e)

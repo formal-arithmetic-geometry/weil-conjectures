@@ -63,7 +63,7 @@ private theorem coordinates_matrix {R T : Type*} [CommRing R] [CommRing T]
     (x : Fin m → R) :
     coordinates φ n (A.toLin' x) = C.toLin' (coordinates φ m x) := by
   ext a
-  simp only [coordinates, LinearMap.coe_mk, AddHom.coe_mk, Matrix.toLin'_apply,
+  simp only [coordinates, LinearMap.coe_mk, AddHom.coe_mk, Matrix.mulVecLin_apply,
     Matrix.mulVec, dotProduct]
   simp only [map_sum, map_mul, h]
 
@@ -76,7 +76,7 @@ private def presentationLift {R T P : Type*} [CommRing R] [CommRing T]
   A.toLin'.range.liftQ (f.comp (coordinates φ n)) (by
     rintro _ ⟨x, rfl⟩
     change f (coordinates φ n (A.toLin' x)) = 0
-    rw [coordinates_matrix φ A (LinearMap.toMatrix' g) hA, Matrix.toLin'_toMatrix']
+    rw [coordinates_matrix φ A (LinearMap.toMatrix' g) hA, LinearMap.mulVecLin_toMatrix']
     exact (hex _).2 ⟨_, rfl⟩)
 
 private theorem quotient_exact {R : Type*} [CommRing R] {n m : ℕ}
@@ -101,7 +101,7 @@ private theorem presentation_baseChange {R T P : Type*} [CommRing R] [CommRing T
     (f := A.toLin') (g := A.toLin'.range.mkQ) (f' := g) (g' := f)
   · apply LinearMap.ext
     intro x
-    simpa [c, coordinates, LinearMap.compLeft, Matrix.toLin'_toMatrix',
+    simpa [c, coordinates, LinearMap.compLeft, LinearMap.mulVecLin_toMatrix',
       Algebra.linearMap_apply, Function.comp_def] using
       coordinates_matrix (algebraMap R T) A (LinearMap.toMatrix' g) hA x
   · apply LinearMap.ext
@@ -190,7 +190,7 @@ theorem exists_finitePresentation_baseChange_diagram
       (A j).toLin' (quotient_exact (A j)) (by
         intro a b
         exact (htrans h a b).trans
-          (congrArg (fun C ↦ C a b) (LinearMap.toMatrix'_toLin' (A j))).symm)
+          (congrArg (fun C ↦ C a b) (Matrix.toMatrix'_mulVecLin (A j))).symm)
   let d {i j : J} (h : i ⟶ j) : Shrink.{v} (Q i) →+ Shrink.{v} (Q j) :=
     (E j).symm.toAddMonoidHom.comp ((t h).toAddMonoidHom.comp (E i).toAddMonoidHom)
   have hd {i j : J} (h : i ⟶ j) (x : Fin n → B.obj i.val) :
@@ -285,7 +285,7 @@ theorem exists_finitePresentation_baseChange_diagram
         exact quotient_exact (A j) x)
       (by
         intro a b
-        rw [LinearMap.toMatrix'_toLin']
+        rw [Matrix.toMatrix'_mulVecLin]
         change φ (A i a b) = A j a b
         exact htrans (homOfLE h) a b) dl (by intro x; rfl)
     let e := IsBaseChange.comp_equiv (E i) dl hb

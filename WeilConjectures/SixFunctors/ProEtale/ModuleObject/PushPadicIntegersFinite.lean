@@ -59,7 +59,7 @@ lemma continuous_finiteCoefficientIntegralBasis_coord (b : finiteCoefficientInte
     change Continuous (fun a : Fin (finiteCoefficientDegree ℓ h) →
       PadicAlgCl.integers ℓ E.1 ↦ finiteCoefficientIntegersMap ℓ h (a i) * b i)
     have hmap : Continuous (finiteCoefficientIntegersMap ℓ h) :=
-      (continuous_subtype_val.comp continuous_subtype_val).subtype_mk _ |>.subtype_mk _
+      (continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _ |>.subtype_mk _
     exact (hmap.comp (continuous_apply i)).mul_const (b i)
   let e := b.equivFun.symm.toEquiv.toHomeomorphOfContinuousClosed hc hc.isClosedMap
   exact (continuous_apply i).comp e.symm.continuous

@@ -133,7 +133,7 @@ variable [FiniteDimensional ℚ_[l] E]
 
 /-- A function with values in `E` with continuous entries is a locally finite function. -/
 noncomputable def lfOfContinuous (f : T → E) (hf : Continuous f) : locallyFiniteFunctions l T :=
-  ⟨⟨fun t ↦ (f t : PadicAlgCl l), continuous_subtype_val.comp hf⟩,
+  ⟨⟨fun t ↦ (f t : PadicAlgCl l), continuous_subtypeVal.comp hf⟩,
     mem_locallyFiniteFunctions_of_finiteDimensional (Submodule.finiteDimensional_of_le
       (S₂ := E.toSubalgebra.toSubmodule) (Submodule.span_le.2 (by
         rintro _ ⟨t, rfl⟩

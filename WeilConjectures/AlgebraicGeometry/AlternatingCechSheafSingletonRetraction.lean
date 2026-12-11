@@ -27,7 +27,7 @@ open TopologicalSpace in
 private theorem cechCapFunctor_isContinuous {X : Scheme.{u}} (W : X.Opens) :
     (cechCapFunctor W).IsContinuous (Opens.grothendieckTopology X)
       (Opens.grothendieckTopology X) := by
-  let j : TopCat.of W ⟶ X := TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
+  let j : TopCat.of W ⟶ X := TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
   have hj : Topology.IsOpenEmbedding j := W.isOpenEmbedding
   let K : X.Opens ⥤ X.Opens := Opens.map j ⋙ hj.isOpenMap.functor
   have : hj.isOpenMap.functor.IsContinuous (Opens.grothendieckTopology W)

@@ -123,7 +123,7 @@ private theorem coefficientLocalization_equiv
   let ct : T →ₐ[R] L := TensorProduct.lift (Algebra.ofId R L) caL
     (fun _ _ ↦ Commute.all _ _)
   let vL : Fin d × {l : Fin m // l ≠ j} → L := fun p ↦
-    algebraMap B L (Ideal.Quotient.mk I (MvPolynomial.X (Sum.inr (p.1, p.2.1))))
+    algebraMap B L (Ideal.Quotient.mk I (MvPolynomial.X (Sum.inr (p.1, p.2.val))))
   let t : D →+* L := MvPolynomial.eval₂Hom ct.toRingHom vL
   have htR (r : R) : t (algebraMap R D r) = algebraMap R L r := by
     rw [IsScalarTower.algebraMap_apply R T D]

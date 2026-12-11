@@ -72,7 +72,7 @@ theorem exists_glued_component_affine_section
     have : Finite S := (hfinite.subset (hover a b hab)).to_subtype
     have : T1Space S := ⟨fun x ↦ by
       have hc : IsClosed ((Subtype.val : S → X) ⁻¹' {x.1}) :=
-        (hclosed x.1 (hover a b hab x.2)).preimage continuous_subtype_val
+        (hclosed x.1 (hover a b hab x.2)).preimage continuous_subtypeVal
       have heq : (Subtype.val : S → X) ⁻¹' {x.1} = {x} := by
         ext y
         exact Subtype.val_injective.eq_iff

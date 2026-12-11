@@ -56,7 +56,7 @@ variable {T : TopCat.{u}} [SpectralSpace T] {T₀ : Set T}
 
 -- The inclusion of `T₀`, as a morphism of topological spaces.
 set_option quotPrecheck false in
-local notation "ι₀" => (TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩ : TopCat.of T₀ ⟶ T)
+local notation "ι₀" => (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩ : TopCat.of T₀ ⟶ T)
 
 /-- **Global sections along a closed subset of a spectral space.** Let `T` be a spectral space
 and `T₀ ⊆ T` a closed subset such that every irreducible closed subset `C ⊆ T` meets `T₀` in a
@@ -68,12 +68,12 @@ theorem bijective_app_top_of_bijective_stalk (hT₀ : IsClosed T₀)
     (hC : ∀ C : Set T, IsClosed C → IsIrreducible C → IsConnected (C ∩ T₀))
     {F : T.Sheaf AddCommGrpCat.{u}} {G : (TopCat.of T₀).Sheaf AddCommGrpCat.{u}}
     (η : F.1 ⟶ (Presheaf.pushforward _
-      (TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩ : TopCat.of T₀ ⟶ T)).obj G.1)
+      (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩ : TopCat.of T₀ ⟶ T)).obj G.1)
     (φ : ∀ z : T₀, Presheaf.stalk F.presheaf z.1 ⟶ Presheaf.stalk G.presheaf z)
     (hφ : ∀ z, Function.Bijective (φ z))
     (hgerm : ∀ (z : T₀) (U : Opens T) (hz : z.1 ∈ U) (s : ToType (F.1.obj (op U))),
       φ z (Presheaf.germ F.presheaf U z.1 hz s) =
-        Presheaf.germ G.presheaf ⟨Subtype.val ⁻¹' U, U.2.preimage continuous_subtype_val⟩ z hz
+        Presheaf.germ G.presheaf ⟨Subtype.val ⁻¹' U, U.2.preimage continuous_subtypeVal⟩ z hz
           (η.app (op U) s)) :
     Function.Bijective (η.app (op ⊤)) := by
   -- Every point of `T` specializes to a point of `T₀`.
@@ -82,7 +82,7 @@ theorem bijective_app_top_of_bijective_stalk (hT₀ : IsClosed T₀)
     exact ⟨z, hz₀, specializes_iff_mem_closure.mpr hz⟩
   -- Sections over opens of `T₀` that are restrictions of global sections.
   let res : ∀ U : Opens T, ToType (G.1.obj (op ⊤)) →
-      ToType (G.1.obj (op ⟨Subtype.val ⁻¹' U, U.2.preimage continuous_subtype_val⟩)) :=
+      ToType (G.1.obj (op ⟨Subtype.val ⁻¹' U, U.2.preimage continuous_subtypeVal⟩)) :=
     fun U ↦ G.1.map (homOfLE le_top).op
   constructor
   · -- Injectivity: germs along `T₀` determine a global section.
@@ -116,7 +116,7 @@ theorem bijective_app_top_of_bijective_stalk (hT₀ : IsClosed T₀)
           (a := z.1) (u := U ∩ V) ⟨hzU, show z ∈ Subtype.val ⁻¹' V from hVW' ▸ hzW'⟩
           (U.2.inter hV)
       have hNU : (⟨N, hNo⟩ : Opens T) ≤ U := fun x hx ↦ (hNUV hx).1
-      have hNW' : (⟨Subtype.val ⁻¹' N, hNo.preimage continuous_subtype_val⟩ : Opens T₀) ≤ W' :=
+      have hNW' : (⟨Subtype.val ⁻¹' N, hNo.preimage continuous_subtypeVal⟩ : Opens T₀) ≤ W' :=
         fun x hx ↦ show x ∈ (W' : Set T₀) from hVW' ▸ (hNUV hx).2
       refine ⟨⟨N, hNo⟩, hNc, hzN, F.1.map (homOfLE hNU).op s₀, ?_⟩
       have := congrArg (G.1.map (homOfLE hNW').op) e
@@ -259,7 +259,7 @@ theorem bijective_unit_app_top (hT₀ : IsClosed T₀)
     (F : T.Sheaf AddCommGrpCat.{u}) :
     Function.Bijective
       (((TopCat.Sheaf.pullbackPushforwardAdjunction AddCommGrpCat.{u}
-        (TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩ : TopCat.of T₀ ⟶ T)).unit.app
+        (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩ : TopCat.of T₀ ⟶ T)).unit.app
           F).hom.app (op ⊤)).hom := by
   have : (Opens.map ι₀).IsContinuous (Opens.grothendieckTopology T)
       (Opens.grothendieckTopology (TopCat.of T₀)) :=

@@ -42,9 +42,9 @@ variable {𝒜 m}
 
 /-- The predicate saying that a dependent function on an open `U` is, on all of `U`, the fixed
 fraction `a / b` with `a ∈ 𝒜 i`, `b ∈ 𝒜 j`, `i = j + m` and `b` avoiding every point of `U`. -/
-def IsFraction {U : Opens (ProjectiveSpectrum.top 𝒜)} (f : ∀ x : U, fiber 𝒜 m x.1) : Prop :=
+def IsFraction {U : Opens (ProjectiveSpectrum.top 𝒜)} (f : ∀ x : U, fiber 𝒜 m x.val) : Prop :=
   ∃ (i j : ℕ) (h : (i : ℤ) = j + m) (a : 𝒜 i) (b : 𝒜 j)
-    (hb : ∀ x : U, (b : A) ∉ x.1.asHomogeneousIdeal.toIdeal),
+    (hb : ∀ x : U, (b : A) ∉ x.val.asHomogeneousIdeal.toIdeal),
     ∀ x : U, f x = degreePart.mk a b (hb x) h
 
 variable (𝒜 m)
@@ -69,33 +69,33 @@ variable {𝒜 m}
 vanish. -/
 theorem isLocallyFraction_mk {i j : ℕ} (h : (i : ℤ) = j + m) (a : 𝒜 i) (b : 𝒜 j)
     {U : Opens (ProjectiveSpectrum.top 𝒜)}
-    (hb : ∀ x : U, (b : A) ∉ x.1.asHomogeneousIdeal.toIdeal) :
+    (hb : ∀ x : U, (b : A) ∉ x.val.asHomogeneousIdeal.toIdeal) :
     (isLocallyFraction 𝒜 m).pred fun x : U ↦ degreePart.mk a b (hb x) h :=
-  fun x ↦ ⟨U, x.2, 𝟙 _, i, j, h, a, b, hb, fun _ ↦ rfl⟩
+  fun x ↦ ⟨U, x.property, 𝟙 _, i, j, h, a, b, hb, fun _ ↦ rfl⟩
 
 /-- The pointwise product of a section of `𝒪(m)` and a section of `𝒪(n)` is a section of
 `𝒪(k)`, for `m + n = k`. -/
 theorem isLocallyFraction_mul {n k : ℤ} (h : m + n = k) {U : Opens (ProjectiveSpectrum.top 𝒜)}
-    {s : ∀ x : U, fiber 𝒜 m x.1} {t : ∀ x : U, fiber 𝒜 n x.1}
+    {s : ∀ x : U, fiber 𝒜 m x.val} {t : ∀ x : U, fiber 𝒜 n x.val}
     (hs : (isLocallyFraction 𝒜 m).pred s) (ht : (isLocallyFraction 𝒜 n).pred t) :
     (isLocallyFraction 𝒜 k).pred fun x ↦
-      ⟨s x * t x, h ▸ mul_mem_degreePart (s x).2 (t x).2⟩ := by
+      ⟨s x * t x, h ▸ mul_mem_degreePart (s x).property (t x).property⟩ := by
   intro x
   obtain ⟨V₁, m₁, e₁, i₁, j₁, h₁, ⟨a₁, ha₁⟩, ⟨b₁, hb₁⟩, hw₁, w₁⟩ := hs x
   obtain ⟨V₂, m₂, e₂, i₂, j₂, h₂, ⟨a₂, ha₂⟩, ⟨b₂, hb₂⟩, hw₂, w₂⟩ := ht x
   refine ⟨V₁ ⊓ V₂, ⟨m₁, m₂⟩, Opens.infLELeft _ _ ≫ e₁, i₁ + i₂, j₁ + j₂, by omega,
     ⟨a₁ * a₂, SetLike.mul_mem_graded ha₁ ha₂⟩, ⟨b₁ * b₂, SetLike.mul_mem_graded hb₁ hb₂⟩,
-    fun y ↦ y.1.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem (hw₁ ⟨y.1, y.2.1⟩)
-      (hw₂ ⟨y.1, y.2.2⟩), fun y ↦ ?_⟩
+    fun y ↦ y.val.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem (hw₁ ⟨y.val, y.property.1⟩)
+      (hw₂ ⟨y.val, y.property.2⟩), fun y ↦ ?_⟩
   ext
-  exact congr($(w₁ ⟨y.1, y.2.1⟩).1 * $(w₂ ⟨y.1, y.2.2⟩).1).trans (Localization.mk_mul _ _ _ _)
+  exact congr($(w₁ ⟨y.val, y.property.1⟩).val * $(w₂ ⟨y.val, y.property.2⟩).val).trans (Localization.mk_mul _ _ _ _)
 
 /-- The values of a section of the structure sheaf form a section of `𝒪(0)`. -/
 theorem isLocallyFraction_zeroEquiv {U : (Opens (ProjectiveSpectrum.top 𝒜))ᵒᵖ}
     (s : (Proj 𝒜).ringCatSheaf.obj.obj U) :
-    (isLocallyFraction 𝒜 0).pred fun x : U.unop ↦ degreePart.zeroEquiv (s.1 x) := by
+    (isLocallyFraction 𝒜 0).pred fun x : U.unop ↦ degreePart.zeroEquiv (s.val x) := by
   intro x
-  obtain ⟨V, hxV, e, i, ⟨r, hr⟩, ⟨q, hq⟩, hw, w⟩ := s.2 x
+  obtain ⟨V, hxV, e, i, ⟨r, hr⟩, ⟨q, hq⟩, hw, w⟩ := s.property x
   refine ⟨V, hxV, e, i, i, by simp, ⟨r, hr⟩, ⟨q, hq⟩, hw, fun y ↦ ?_⟩
   ext
   simp [w y, val_mk]
@@ -104,15 +104,15 @@ open ProjectiveSpectrum.StructureSheaf in
 /-- The dependent functions into the fibres of `𝒪(m)` on `U` form a module over the sections of
 the structure sheaf of `Proj 𝒜` on `U`, by pointwise multiplication. -/
 instance modulePi (U : (Opens (ProjectiveSpectrum.top 𝒜))ᵒᵖ) :
-    Module ((Proj 𝒜).ringCatSheaf.obj.obj U) (∀ x : U.unop, fiber 𝒜 m x.1) :=
+    Module ((Proj 𝒜).ringCatSheaf.obj.obj U) (∀ x : U.unop, fiber 𝒜 m x.val) :=
   inferInstanceAs (Module ↥(sectionsSubring (𝒜 := 𝒜) U) _)
 
 /-- Sections of the structure sheaf act on dependent functions into the fibres of `𝒪(m)`
 pointwise. -/
 @[simp]
 theorem smul_apply {U : (Opens (ProjectiveSpectrum.top 𝒜))ᵒᵖ}
-    (c : (Proj 𝒜).ringCatSheaf.obj.obj U) (s : ∀ x : U.unop, fiber 𝒜 m x.1) (x : U.unop) :
-    (c • s) x = c.1 x • s x :=
+    (c : (Proj 𝒜).ringCatSheaf.obj.obj U) (s : ∀ x : U.unop, fiber 𝒜 m x.val) (x : U.unop) :
+    (c • s) x = c.val x • s x :=
   rfl
 
 namespace Sections
@@ -120,18 +120,18 @@ namespace Sections
 variable (m) (U : (Opens (ProjectiveSpectrum.top 𝒜))ᵒᵖ)
 
 /-- The zero function is a section of `𝒪(m)`. -/
-theorem zero_mem' : (isLocallyFraction 𝒜 m).pred (0 : ∀ x : U.unop, fiber 𝒜 m x.1) := by
+theorem zero_mem' : (isLocallyFraction 𝒜 m).pred (0 : ∀ x : U.unop, fiber 𝒜 m x.val) := by
   intro x
-  obtain ⟨j, hj, b, hb, hbx⟩ := x.1.exists_homogeneous_notMem_of_le (-m).toNat
-  refine ⟨U.unop ⊓ ProjectiveSpectrum.basicOpen 𝒜 b, ⟨x.2, hbx⟩, Opens.infLELeft _ _,
-    (j + m).toNat, j, by omega, 0, ⟨b, hb⟩, fun y ↦ y.2.2, fun _ ↦ ?_⟩
+  obtain ⟨j, hj, b, hb, hbx⟩ := x.val.exists_homogeneous_notMem_of_le (-m).toNat
+  refine ⟨U.unop ⊓ ProjectiveSpectrum.basicOpen 𝒜 b, ⟨x.property, hbx⟩, Opens.infLELeft _ _,
+    (j + m).toNat, j, by omega, 0, ⟨b, hb⟩, fun y ↦ y.property.2, fun _ ↦ ?_⟩
   ext
   simp [Localization.mk_zero]
 
 variable {m U}
 
 /-- The sum of two sections of `𝒪(m)` is a section of `𝒪(m)`. -/
-theorem add_mem' {s t : ∀ x : U.unop, fiber 𝒜 m x.1} (hs : (isLocallyFraction 𝒜 m).pred s)
+theorem add_mem' {s t : ∀ x : U.unop, fiber 𝒜 m x.val} (hs : (isLocallyFraction 𝒜 m).pred s)
     (ht : (isLocallyFraction 𝒜 m).pred t) : (isLocallyFraction 𝒜 m).pred (s + t) := by
   intro x
   obtain ⟨V₁, m₁, e₁, i₁, j₁, h₁, ⟨a₁, ha₁⟩, ⟨b₁, hb₁⟩, hw₁, w₁⟩ := hs x
@@ -139,16 +139,16 @@ theorem add_mem' {s t : ∀ x : U.unop, fiber 𝒜 m x.1} (hs : (isLocallyFracti
   refine ⟨V₁ ⊓ V₂, ⟨m₁, m₂⟩, Opens.infLELeft _ _ ≫ e₁, j₁ + i₂, j₁ + j₂, by omega,
     ⟨b₁ * a₂ + b₂ * a₁, add_mem (SetLike.mul_mem_graded hb₁ ha₂) ?_⟩,
     ⟨b₁ * b₂, SetLike.mul_mem_graded hb₁ hb₂⟩,
-    fun y ↦ y.1.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem (hw₁ ⟨y.1, y.2.1⟩)
-      (hw₂ ⟨y.1, y.2.2⟩), fun y ↦ ?_⟩
+    fun y ↦ y.val.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem (hw₁ ⟨y.val, y.property.1⟩)
+      (hw₂ ⟨y.val, y.property.2⟩), fun y ↦ ?_⟩
   · rw [show j₁ + i₂ = j₂ + i₁ by omega]
     exact SetLike.mul_mem_graded hb₂ ha₁
   · ext
-    exact congr($(w₁ ⟨y.1, y.2.1⟩).1 + $(w₂ ⟨y.1, y.2.2⟩).1).trans (Localization.add_mk _ _ _ _)
+    exact congr($(w₁ ⟨y.val, y.property.1⟩).val + $(w₂ ⟨y.val, y.property.2⟩).val).trans (Localization.add_mk _ _ _ _)
 
 /-- A section of `𝒪(m)` multiplied by a section of the structure sheaf is a section of
 `𝒪(m)`. -/
-theorem smul_mem' (c : (Proj 𝒜).ringCatSheaf.obj.obj U) {s : ∀ x : U.unop, fiber 𝒜 m x.1}
+theorem smul_mem' (c : (Proj 𝒜).ringCatSheaf.obj.obj U) {s : ∀ x : U.unop, fiber 𝒜 m x.val}
     (hs : (isLocallyFraction 𝒜 m).pred s) : (isLocallyFraction 𝒜 m).pred (c • s) :=
   isLocallyFraction_mul (zero_add m) (isLocallyFraction_zeroEquiv c) hs
 
@@ -160,7 +160,7 @@ variable (𝒜 m)
 the fibres of `𝒪(m)` that are locally fractions, as a module over the sections of the structure
 sheaf. -/
 def sections (U : (Opens (ProjectiveSpectrum.top 𝒜))ᵒᵖ) :
-    Submodule ((Proj 𝒜).ringCatSheaf.obj.obj U) (∀ x : U.unop, fiber 𝒜 m x.1) where
+    Submodule ((Proj 𝒜).ringCatSheaf.obj.obj U) (∀ x : U.unop, fiber 𝒜 m x.val) where
   carrier := {s | (isLocallyFraction 𝒜 m).pred s}
   zero_mem' := Sections.zero_mem' m U
   add_mem' := Sections.add_mem'
@@ -173,14 +173,14 @@ def sheafInType : Sheaf (Type u) (ProjectiveSpectrum.top 𝒜) :=
 
 /-- The sections of `𝒪(m)` form an abelian group. -/
 instance addCommGroupSheafInTypeObj (U : (Opens (ProjectiveSpectrum.top 𝒜))ᵒᵖ) :
-    AddCommGroup ((sheafInType 𝒜 m).1.obj U) :=
+    AddCommGroup ((sheafInType 𝒜 m).obj.obj U) :=
   inferInstanceAs (AddCommGroup (sections 𝒜 m U))
 
 /-- The twisting presheaf `𝒪(m)`, valued in abelian groups. -/
 def presheafInAb : Presheaf Ab (ProjectiveSpectrum.top 𝒜) where
-  obj U := AddCommGrpCat.of ((sheafInType 𝒜 m).1.obj U)
+  obj U := AddCommGrpCat.of ((sheafInType 𝒜 m).obj.obj U)
   map i := AddCommGrpCat.ofHom
-    { toFun := (sheafInType 𝒜 m).1.map i
+    { toFun := (sheafInType 𝒜 m).obj.map i
       map_zero' := rfl
       map_add' _ _ := rfl }
 
@@ -191,7 +191,7 @@ instance modulePresheafInAbObj (U : (Opens (ProjectiveSpectrum.top 𝒜))ᵒᵖ)
   inferInstanceAs (Module _ (sections 𝒜 m U))
 
 /-- The `Ab`-valued twisting presheaf agrees with the `Type`-valued one after forgetting. -/
-def presheafInAbCompForget : presheafInAb 𝒜 m ⋙ forget Ab ≅ (sheafInType 𝒜 m).1 :=
+def presheafInAbCompForget : presheafInAb 𝒜 m ⋙ forget Ab ≅ (sheafInType 𝒜 m).obj :=
   NatIso.ofComponents (fun _ ↦ Iso.refl _) (by cat_disch)
 
 /-- The presheaf `𝒪(m)` is a sheaf. -/

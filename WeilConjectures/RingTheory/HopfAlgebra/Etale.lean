@@ -179,7 +179,7 @@ theorem finrank_localization_eq [IsAlgClosed K] [FiniteDimensional K A] (m : Ide
   let e := IsLocalization.ringEquivOfRingEquiv (Localization.AtPrime 𝔪)
     (Localization.AtPrime (RingHom.ker g)) τ.toRingEquiv H
   let e' : Localization.AtPrime 𝔪 ≃ₐ[K] Localization.AtPrime (RingHom.ker g) :=
-    AlgEquiv.ofRingEquiv (f := e) fun c ↦ by
+    AlgEquiv.ofCommutes (e := e) fun c ↦ by
       rw [IsScalarTower.algebraMap_apply K A, IsLocalization.ringEquivOfRingEquiv_eq,
         IsScalarTower.algebraMap_apply K A (Localization.AtPrime (RingHom.ker g))]
       simp

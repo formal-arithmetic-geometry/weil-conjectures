@@ -107,7 +107,7 @@ theorem exists_affine_complement_reciprocal_cover
     exact (hfield x).trans (hfield y).symm
   obtain ⟨g, hg, _⟩ := X.sheaf.existsUnique_gluing W s hcompat
   change Γ(X, ⨆ x : C, W x) at g
-  change ∀ x : C, X.presheaf.map (TopologicalSpace.Opens.leSupr W x).op g = s x at hg
+  change ∀ x : C, X.presheaf.map (TopologicalSpace.Opens.leISup W x).op g = s x at hg
   let V : X.Opens := ⨆ x : C, W x
   have hcover : U ⊔ V = ⊤ := by
     apply top_unique
@@ -118,7 +118,7 @@ theorem exists_affine_complement_reciprocal_cover
   have hnonunit (x : C) (hxV : x.1 ∈ V) :
       ¬ IsUnit (X.presheaf.germ V x.1 hxV g) := by
     have heq : X.presheaf.germ V x.1 hxV g = b x := by
-      rw [← X.presheaf.germ_res_apply (TopologicalSpace.Opens.leSupr W x)
+      rw [← X.presheaf.germ_res_apply (TopologicalSpace.Opens.leISup W x)
         x.1 (hxW x) g, hg x, hs x]
     rw [heq]
     have hb' := hb x
@@ -144,7 +144,7 @@ theorem exists_affine_complement_reciprocal_cover
       ⟨⟨genericPoint X, generic_mem_open X U, generic_mem_open X V⟩⟩
     have hgf : X.germToFunctionField V g =
         (algebraMap Γ(X, U) X.functionField f)⁻¹ := by
-      rw [← functionField_res X (TopologicalSpace.Opens.leSupr W x₀) g, hg x₀]
+      rw [← functionField_res X (TopologicalSpace.Opens.leISup W x₀) g, hg x₀]
       exact hfield x₀
     have hfg : X.presheaf.map (homOfLE inf_le_left).op f *
         X.presheaf.map (homOfLE inf_le_right).op g = 1 := by

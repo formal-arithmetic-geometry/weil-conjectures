@@ -158,7 +158,7 @@ lemma towerLimit_continuousSMul
     continuous_prod_of_discrete_right.2 fun d ↦
       ((hG n ((DiscreteShrink.addEquiv _).symm d)).comp (DiscreteShrink.addEquiv _)).continuous
   have hx : Continuous fun p : R × towerLimit G ↦ (p.1, p.2.1 n) :=
-    continuous_fst.prodMk ((continuous_apply n).comp (continuous_subtype_val.comp continuous_snd))
+    continuous_fst.prodMk ((continuous_apply n).comp (continuous_subtypeVal.comp continuous_snd))
   exact (hg.comp hx).congr fun p ↦ (towerLimit_smul_apply G φ p.1 p.2 n).symm
 
 /-- **The limit topology is the module topology**: over a compact ring `R` acting on each `Gₙ`

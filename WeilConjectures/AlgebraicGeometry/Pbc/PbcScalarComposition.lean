@@ -61,7 +61,7 @@ theorem pbcScalarCoefficientMap_comp :
     pbcFiniteCoefficientMap_comp]
   congr 2
   ext x
-  induction x using Quotient.inductionOn' with
+  induction x using Quotient.inductionOn with
   | h x => rfl
 
 /-- The canonical balancing components are natural on derived objects. -/
@@ -216,7 +216,7 @@ theorem pbcScalarCoefficientMap_id :
   have he : pbcScalarQuotientMap l E E (AlgHom.id (Padic l) E) n.unop =
       RingHom.id _ := by
     ext x
-    induction x using Quotient.inductionOn' with
+    induction x using Quotient.inductionOn with
     | h x => rfl
   rw [he, pbcFiniteCoefficientMap_id]
   exact Category.comp_id _

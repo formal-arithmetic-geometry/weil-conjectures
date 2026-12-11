@@ -35,18 +35,18 @@ theorem generic_fibre_affine_ring_models {R : Type u} [CommRing R] [IsDomain R]
     [IsDiscreteValuationRing R] {X : Scheme.{u}} (f : X ⟶ Spec (.of R))
     [IsReduced (f.fiber (closedPoint R))] (U : X.affineOpens)
     (π : R) (hπ : Irreducible π) :
-    let ρ := (Scheme.ΓSpecIso (.of R)).inv ≫ f.appLE ⊤ U.1 le_top
-    _root_.IsReduced (Γ(X, U.1) ⧸ Ideal.span {ρ π}) ∧
+    let ρ := (Scheme.ΓSpecIso (.of R)).inv ≫ f.appLE ⊤ U.val le_top
+    _root_.IsReduced (Γ(X, U.val) ⧸ Ideal.span {ρ π}) ∧
       ∃ ε : Γ(f.fiber (⟨⊥, Ideal.isPrime_bot⟩ : PrimeSpectrum R),
-          (f.fiberι (⟨⊥, Ideal.isPrime_bot⟩ : PrimeSpectrum R)) ⁻¹ᵁ U.1) ≃+*
+          (f.fiberι (⟨⊥, Ideal.isPrime_bot⟩ : PrimeSpectrum R)) ⁻¹ᵁ U.val) ≃+*
           Localization.Away (ρ π),
-        ∀ a : Γ(X, U.1),
-          ε ((f.fiberι (⟨⊥, Ideal.isPrime_bot⟩ : PrimeSpectrum R)).app U.1 a) =
-            algebraMap Γ(X, U.1) (Localization.Away (ρ π)) a := by
+        ∀ a : Γ(X, U.val),
+          ε ((f.fiberι (⟨⊥, Ideal.isPrime_bot⟩ : PrimeSpectrum R)).app U.val a) =
+            algebraMap Γ(X, U.val) (Localization.Away (ρ π)) a := by
   classical
   dsimp only
-  let A := Γ(X, U.1)
-  let ρ := (Scheme.ΓSpecIso (.of R)).inv ≫ f.appLE ⊤ U.1 le_top
+  let A := Γ(X, U.val)
+  let ρ := (Scheme.ΓSpecIso (.of R)).inv ≫ f.appLE ⊤ U.val le_top
   let : Algebra R A := ρ.hom.toAlgebra
   obtain ⟨ec, _⟩ := affine_fibre_sections_tensor f U (closedPoint R)
   have : _root_.IsReduced (TensorProduct R A (maximalIdeal R).ResidueField) :=

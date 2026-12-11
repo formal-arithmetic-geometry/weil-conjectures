@@ -135,12 +135,12 @@ private noncomputable def tensorUnit {X : Scheme.{u}}
 private noncomputable def pairVector {X : Scheme.{u}} {K : Type u} [Field K]
     [TopologicalSpace K] [IsTopologicalRing K] (A : Subring K)
     {L : SheafOfModules.{u + 1} (latticeModuleRing X K)} {V : X.ProEt}
-    (P : IntegralLatticePair (latticeCoefficientSheafMap X A.subtype continuous_subtype_val)
+    (P : IntegralLatticePair (latticeCoefficientSheafMap X A.subtype continuous_subtypeVal)
       L V) (T : (Over V)ᵒᵖ) :=
   ModuleCat.ExtendRestrictScalarsAdj.HomEquiv.toRestrictScalars.{u + 1, u + 1, u + 1}
-    ((latticeScalarMap (latticeCoefficientSheafMap X A.subtype continuous_subtype_val)
+    ((latticeScalarMap (latticeCoefficientSheafMap X A.subtype continuous_subtypeVal)
       V).hom.app T).hom
-    ((tensorUnit (latticeCoefficientSheafMap X A.subtype continuous_subtype_val)
+    ((tensorUnit (latticeCoefficientSheafMap X A.subtype continuous_subtypeVal)
       V P.module).app T ≫ P.rationalization.hom.val.app T)
 
 private theorem frameCoordinates_naturality (X : Scheme.{u}) (K : Type u) [CommRing K]
@@ -193,11 +193,11 @@ private theorem basisMatrix_apply {R : Type*} [CommRing R] {n : ℕ}
 private theorem pairVector_naturality {X : Scheme.{u}} {K : Type u} [Field K]
     [TopologicalSpace K] [IsTopologicalRing K] (A : Subring K)
     {L : SheafOfModules.{u + 1} (latticeModuleRing X K)} {V : X.ProEt}
-    (P : IntegralLatticePair (latticeCoefficientSheafMap X A.subtype continuous_subtype_val)
+    (P : IntegralLatticePair (latticeCoefficientSheafMap X A.subtype continuous_subtypeVal)
       L V) {T T' : (Over V)ᵒᵖ} (g : T ⟶ T') (m : P.module.val.obj T) :
     pairVector A P T' (P.module.val.map g m) =
       (L.over V).val.map g (pairVector A P T m) := by
-  let α := latticeCoefficientSheafMap X A.subtype continuous_subtype_val
+  let α := latticeCoefficientSheafMap X A.subtype continuous_subtypeVal
   let η := tensorUnit α V P.module
   have hn := PresheafOfModules.naturality_apply η g
     ((1 : (latticeCoefficientSheaf X K).obj.obj (op T.unop.left)) ⊗ₜ[
@@ -224,7 +224,7 @@ theorem integralLatticePair_matrixAtBasis (X : Scheme.{u})
     (L : SheafOfModules.{u + 1} (latticeModuleRing X K))
     (U : X.ProEt) (n : ℕ) (e : L.over U ≅ latticeFreeSheaf X K U n)
     (V : X.ProEt) (f : V ⟶ U)
-    (P : IntegralLatticePair (latticeCoefficientSheafMap X A.subtype continuous_subtype_val)
+    (P : IntegralLatticePair (latticeCoefficientSheafMap X A.subtype continuous_subtypeVal)
       L V)
     (q : P.module.LocalGeneratorsData) [q.IsLocallyFreeData] [q.IsFiniteType]
     (i : q.I) (W : X.ProEt) (a : W ⟶ V) (t : Over.mk a ⟶ q.X i) :
@@ -249,7 +249,7 @@ theorem integralLatticePair_matrixAtBasis (X : Scheme.{u})
   have : (q.generators i).IsFiniteType :=
     SheafOfModules.LocalGeneratorsData.IsFiniteType.isFiniteType i
   let : Fintype (q.generators i).I := Fintype.ofFinite (q.generators i).I
-  let φ := ((latticeCoefficientSheafMap X A.subtype continuous_subtype_val).hom.app
+  let φ := ((latticeCoefficientSheafMap X A.subtype continuous_subtypeVal).hom.app
     (op W)).hom
   by_cases hW : Nonempty W.left
   · let : Nontrivial ((latticeCoefficientSheaf X K).obj.obj (op W)) := by
@@ -262,21 +262,21 @@ theorem integralLatticePair_matrixAtBasis (X : Scheme.{u})
         (P.module.val.obj (op (Over.mk a))) :=
       Module.Basis.ofEquivFun (integralCoordinates q i (op (Over.mk t)))
     have hη := localFreeTensorUnit_isIso
-      (latticeCoefficientSheafMap X A.subtype continuous_subtype_val) V P.module q i W a t
+      (latticeCoefficientSheafMap X A.subtype continuous_subtypeVal) V P.module q i W a t
     have : IsIso ((tensorUnit
-        (latticeCoefficientSheafMap X A.subtype continuous_subtype_val)
+        (latticeCoefficientSheafMap X A.subtype continuous_subtypeVal)
         V P.module).app (op (Over.mk a))) := hη
     let Fη : (ModuleCat.extendScalars φ).obj (P.module.val.obj (op (Over.mk a))) ≃ₗ[
         (latticeCoefficientSheaf X K).obj.obj (op W)]
         (SheafOfModules.changeOfRings
           (latticeScalarMap (latticeCoefficientSheafMap X A.subtype
-            continuous_subtype_val) V) P.module).val.obj (op (Over.mk a)) :=
+            continuous_subtypeVal) V) P.module).val.obj (op (Over.mk a)) :=
       (asIso ((tensorUnit
-        (latticeCoefficientSheafMap X A.subtype continuous_subtype_val)
+        (latticeCoefficientSheafMap X A.subtype continuous_subtypeVal)
         V P.module).app (op (Over.mk a)))).toLinearEquiv
     let Fr : (SheafOfModules.changeOfRings
         (latticeScalarMap (latticeCoefficientSheafMap X A.subtype
-          continuous_subtype_val) V) P.module).val.obj (op (Over.mk a)) ≃ₗ[
+          continuous_subtypeVal) V) P.module).val.obj (op (Over.mk a)) ≃ₗ[
         (latticeCoefficientSheaf X K).obj.obj (op W)]
         (L.over V).val.obj (op (Over.mk a)) :=
       ((SheafOfModules.evaluation ((latticeModuleRing X K).over V)
@@ -355,7 +355,7 @@ theorem integralLatticePair_matrixAtBasis (X : Scheme.{u})
           (∑ j, b j • BT (d.symm j))) =
         ∑ k : Fin n,
           (∑ j : Fin n, ((latticeCoefficientSheaf X K).obj.map T.hom.op (G.val k j)) *
-            (latticeCoefficientSheafMap X A.subtype continuous_subtype_val).hom.app
+            (latticeCoefficientSheafMap X A.subtype continuous_subtypeVal).hom.app
               (op T.left) (b j)) •
           (SheafOfModules.ιFree (R := (latticeModuleRing X K).over U)
             (ULift.up k : ULift.{u + 1} (Fin n))).val.app Z
@@ -363,7 +363,7 @@ theorem integralLatticePair_matrixAtBasis (X : Scheme.{u})
       have hsm (r : (latticeCoefficientSheaf X A).obj.obj (op T.left))
           (m : P.module.val.obj (op (Over.mk (T.hom ≫ a)))) :
           pairVector A P (op (Over.mk (T.hom ≫ a))) (r • m) =
-            (latticeCoefficientSheafMap X A.subtype continuous_subtype_val).hom.app
+            (latticeCoefficientSheafMap X A.subtype continuous_subtypeVal).hom.app
               (op T.left) r • pairVector A P (op (Over.mk (T.hom ≫ a))) m :=
         (pairVector A P (op (Over.mk (T.hom ≫ a)))).hom.map_smul r m
       rw [map_sum, map_sum]

@@ -110,11 +110,11 @@ end Modules
 (Stacks, Tags 01IB and 01PM). -/
 theorem affine_section_linear_map_extension
     {X : Scheme.{u}} (P Q : X.Modules) [P.IsQuasicoherent]
-    (V : X.affineOpens) (f : Γ(P, V.1) →ₗ[Γ(X, V.1)] Γ(Q, V.1)) :
-    ∃ φ : P.over V.1 ⟶ Q.over V.1,
-      ∀ b : Γ(P, V.1), φ.val.app (op (Over.mk (homOfLE (le_refl V.1)))) b =
+    (V : X.affineOpens) (f : Γ(P, V.val) →ₗ[Γ(X, V.val)] Γ(Q, V.val)) :
+    ∃ φ : P.over V.val ⟶ Q.over V.val,
+      ∀ b : Γ(P, V.val), φ.val.app (op (Over.mk (homOfLE (le_refl V.val)))) b =
         f b := by
-  let U := V.1
+  let U := V.val
   let χ₀ : Γ(P, U.ι ''ᵁ ⊤) →ₗ[Γ(X, U.ι ''ᵁ ⊤)] Γ(Q, U.ι ''ᵁ ⊤) :=
     U.ι_image_top.symm ▸ f
   let χ : Γ(P.restrict U.ι, ⊤) →ₗ[Γ(U.toScheme, ⊤)] Γ(Q.restrict U.ι, ⊤) :=
@@ -124,7 +124,7 @@ theorem affine_section_linear_map_extension
         change χ₀ ((U.ι.appIso ⊤).inv r • (show Γ(P, U.ι ''ᵁ ⊤) from b)) =
           (U.ι.appIso ⊤).inv r • χ₀ b
         exact χ₀.map_smul _ _ }
-  have : IsAffine U.toScheme := V.2
+  have : IsAffine U.toScheme := V.property
   obtain ⟨ψ, hψ⟩ := Modules.exists_hom_app_top_eq_of_isAffine_any χ
   let E := (Modules.overEquiv U).functor
   let eP := (Modules.overFunctorEquiv U).app P

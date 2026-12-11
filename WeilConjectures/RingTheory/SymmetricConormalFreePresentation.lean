@@ -58,7 +58,7 @@ private noncomputable def conormalQuotientEquiv
     { __ := P.toExtension.cotangentEquivCotangentKer.symm.toAddEquiv
       map_smul' := ?_ }
   intro r x
-  induction r using Quotient.inductionOn' with
+  induction r using Quotient.inductionOn with
   | h r =>
     apply Extension.Cotangent.ext
     change (Ideal.Quotient.mk P.ker r) • x =

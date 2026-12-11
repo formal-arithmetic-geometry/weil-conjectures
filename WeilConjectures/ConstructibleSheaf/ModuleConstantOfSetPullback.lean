@@ -48,13 +48,13 @@ private theorem set_constant_sections_bijective (X : Scheme.{u}) [ConnectedSpace
     Function.Bijective
       ((toSheafify X.smallEtaleTopology ((Functor.const X.Etaleᵒᵖ).obj E)).app
         (Opposite.op (Etale.mk (𝟙 X)))) := by
-  let A := AddCommGrpCat.of (FreeAbelianGroup E)
+  let A := AddCommGrpCat.of (FreeAddCommGroup E)
   let T := Etale.mk (𝟙 X)
   let S := (constantSheaf X.smallEtaleTopology (Type (u + 1))).obj E
   let c := (sheafComposeNatIso X.smallEtaleTopology (CategoryTheory.forget AddCommGrpCat.{u + 1})
     (sheafificationAdjunction _ _) (sheafificationAdjunction _ _)).app
       ((Functor.const X.Etaleᵒᵖ).obj A)
-  let i : E ⟶ (CategoryTheory.forget AddCommGrpCat.{u + 1}).obj A := ↾FreeAbelianGroup.of
+  let i : E ⟶ (CategoryTheory.forget AddCommGrpCat.{u + 1}).obj A := ↾FreeAddCommGroup.of
   let j : S ⟶ (sheafForget X.smallEtaleTopology).obj
       ((constantSheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}).obj A) :=
     (constantSheaf X.smallEtaleTopology (Type (u + 1))).map i ≫ c.hom
@@ -75,14 +75,14 @@ private theorem set_constant_sections_bijective (X : Scheme.{u}) [ConnectedSpace
         ((toSheafify X.smallEtaleTopology
           ((Functor.const X.Etaleᵒᵖ).obj E)).app (Opposite.op W) e) =
       (toSheafify X.smallEtaleTopology ((Functor.const X.Etaleᵒᵖ).obj A)).app
-        (Opposite.op W) (FreeAbelianGroup.of e) := by
+        (Opposite.op W) (FreeAddCommGroup.of e) := by
     have hc := sheafComposeNatTrans_fac X.smallEtaleTopology
       (CategoryTheory.forget AddCommGrpCat.{u + 1}) (sheafificationAdjunction _ _)
       (sheafificationAdjunction _ _) ((Functor.const X.Etaleᵒᵖ).obj A)
     have hn := toSheafify_naturality (J := X.smallEtaleTopology)
       ((Functor.const X.Etaleᵒᵖ).map i)
     have hn' := congrArg (fun k ↦ k.app (Opposite.op W) e) hn
-    have hc' := congrArg (fun k ↦ k.app (Opposite.op W) (FreeAbelianGroup.of e)) hc
+    have hc' := congrArg (fun k ↦ k.app (Opposite.op W) (FreeAddCommGroup.of e)) hc
     exact congrArg (fun z ↦ c.hom.hom.app (Opposite.op W) z) hn'.symm |>.trans hc'
   have hA := bijective_toSheafify_app_terminal X A
   constructor
@@ -107,7 +107,7 @@ private theorem set_constant_sections_bijective (X : Scheme.{u}) [ConnectedSpace
     have hnat := NatTrans.naturality_apply j.hom g.op σ
     have hunitnat := NatTrans.naturality_apply
       (toSheafify X.smallEtaleTopology ((Functor.const X.Etaleᵒᵖ).obj A)) g.op a
-    have hae : a = FreeAbelianGroup.of e := by
+    have hae : a = FreeAddCommGroup.of e := by
       apply hinj
       exact hunitnat.trans (hrestrict.trans (hnat.symm.trans
         ((congrArg (j.hom.app (Opposite.op W)) he).symm.trans (hjunit W e))))

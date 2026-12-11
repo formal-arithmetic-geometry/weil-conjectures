@@ -363,7 +363,7 @@ theorem IsFieldLisseSheaf.exists_stratification_kernel_cokernel {Y : Scheme.{u}}
     rw [Scheme.IdealSheafData.range_subschemeι]
     simp [I]
   have : CompactSpace I.subscheme := iZ.isClosedEmbedding.compactSpace
-  obtain ⟨y₀, hy₀⟩ := Set.nonempty_iff_ne_empty.2 hZ
+  obtain ⟨y₀, hy₀⟩ := Set.ne_empty_iff_nonempty.2 hZ
   have : Nonempty I.subscheme := by
     obtain ⟨z, -⟩ := hrange.symm ▸ hy₀
     exact ⟨z⟩

@@ -50,7 +50,7 @@ theorem mem_comapResidueSubring {x : K} :
     x ∈ A.comapResidueSubring A'' ↔ ∃ hx : x ∈ A, residue A ⟨x, hx⟩ ∈ A'' where
   mp h := by
     obtain ⟨a, ha, rfl⟩ := Subring.mem_map.mp h
-    exact ⟨a.2, ha⟩
+    exact ⟨a.property, ha⟩
   mpr := fun ⟨hx, hres⟩ ↦ Subring.mem_map.mpr ⟨⟨x, hx⟩, hres, rfl⟩
 
 /-- The preimage in `A` of a valuation subring of the residue field satisfies the
@@ -113,7 +113,7 @@ theorem mem_comapResidue_of_not_isUnit {x : K} (hx : x ∈ A)
 /-- The residue map of `A` sends the composite valuation ring into `A''`. -/
 theorem residue_inclusion_mem (c : A.comapResidue A'') :
     residue A (inclusion _ _ (A.comapResidue_le A'') c) ∈ A'' :=
-  ((A.mem_comapResidue A'').mp c.2).2
+  ((A.mem_comapResidue A'').mp c.property).2
 
 /-- The residue map of the composite valuation ring onto the second factor: the
 restriction of the residue map of `A` along the inclusion `C ⊆ A`, corestricted
@@ -126,7 +126,7 @@ noncomputable def residueRestrict : A.comapResidue A'' →+* A'' :=
 theorem residueRestrict_surjective : Function.Surjective (A.residueRestrict A'') := by
   rintro ⟨b, hb⟩
   obtain ⟨a, ha⟩ := IsLocalRing.residue_surjective (R := A) b
-  exact ⟨⟨(a : K), (A.mem_comapResidue A'').mpr ⟨a.2, by rwa [ha]⟩⟩, Subtype.ext ha⟩
+  exact ⟨⟨(a : K), (A.mem_comapResidue A'').mpr ⟨a.property, by rwa [ha]⟩⟩, Subtype.ext ha⟩
 
 /-- The kernel of the residue map of the composite valuation ring is the trace of the
 maximal ideal of `A`. -/

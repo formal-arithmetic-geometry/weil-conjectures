@@ -96,8 +96,8 @@ lemma chart_toSpec (x : reesAlgebra I) (hx : x ∈ reesGrading I 1) :
 
 /-- The basic opens at the degree-one elements `a·X`, `a ∈ I` cover the blow-up. -/
 lemma iSup_basicOpen_reesX_eq_top :
-    ⨆ a : I, Proj.basicOpen (reesGrading I) (reesX I a a.2) = ⊤ :=
-  Proj.iSup_basicOpen_eq_top (reesGrading I) (fun a : I ↦ reesX I a a.2)
+    ⨆ a : I, Proj.basicOpen (reesGrading I) (reesX I a a.property) = ⊤ :=
+  Proj.iSup_basicOpen_eq_top (reesGrading I) (fun a : I ↦ reesX I a a.property)
     (irrelevant_le_span_range_reesX I)
 
 /-- Hom extensionality over the standard chart cover of the blow-up. -/
@@ -107,17 +107,17 @@ lemma hom_ext {Y : Scheme.{u}} {f g : AffineBlowup I ⟶ Y}
         chart I (reesX I a ha) (reesX_mem I a ha) ≫ g) :
     f = g := by
   refine (Scheme.Cover.mkOfCovers (P := @IsOpenImmersion) I
-      (fun a : I ↦ Spec (.of (HomogeneousLocalization.Away (reesGrading I) (reesX I a a.2))))
-      (fun a : I ↦ chart I (reesX I a a.2) (reesX_mem I a a.2))
+      (fun a : I ↦ Spec (.of (HomogeneousLocalization.Away (reesGrading I) (reesX I a a.property))))
+      (fun a : I ↦ chart I (reesX I a a.property) (reesX_mem I a a.property))
       (fun x ↦ ?_) (fun a ↦ inferInstance)).hom_ext f g fun a ↦ ?_
-  · have hx : x ∈ ⨆ a : I, Proj.basicOpen (reesGrading I) (reesX I a a.2) := by
+  · have hx : x ∈ ⨆ a : I, Proj.basicOpen (reesGrading I) (reesX I a a.property) := by
       rw [iSup_basicOpen_reesX_eq_top]; trivial
     obtain ⟨a, ha⟩ := TopologicalSpace.Opens.mem_iSup.mp hx
-    rw [← opensRange_chart I (reesX I a a.2) (reesX_mem I a a.2)] at ha
+    rw [← opensRange_chart I (reesX I a a.property) (reesX_mem I a a.property)] at ha
     obtain ⟨y, hy⟩ := ha
     exact ⟨a, y, hy⟩
   · let a' : I := a
-    exact h a' a'.2
+    exact h a' a'.property
 
 section Principal
 
@@ -131,10 +131,10 @@ lemma basicOpen_reesX_eq_top_of_eq_span (ha : a ∈ I) (h : I = Ideal.span {a}) 
     refine Proj.iSup_basicOpen_eq_top (reesGrading I) (fun _ ↦ reesX I a ha)
       ((irrelevant_le_span_range_reesX I).trans (Ideal.span_le.mpr ?_))
     rintro - ⟨b, rfl⟩
-    change reesX I (b : A) b.2 ∈ _
+    change reesX I (b : A) b.property ∈ _
     obtain ⟨c, hc⟩ : ∃ c, c * a = (b : A) :=
-      Ideal.mem_span_singleton'.mp (by rw [← h]; exact b.2)
-    have hx1 : reesX I (b : A) b.2 =
+      Ideal.mem_span_singleton'.mp (by rw [← h]; exact b.property)
+    have hx1 : reesX I (b : A) b.property =
         reesMonomial I (n := 0) c (by rw [pow_zero, Ideal.one_eq_top]; trivial) *
           reesX I a ha := by
       apply Subtype.ext

@@ -75,7 +75,7 @@ theorem isLocallyConstant_of_specializes {Y : Scheme.{u}} [IsLocallyNoetherian Y
   have : QuasiSober V := V.isOpen.isOpenEmbedding_subtypeVal.quasiSober
   let S : Set V := {v | f v.1 = f y}
   have hS : ∀ ⦃a b : V⦄, a ⤳ b → (a ∈ Sᶜ ↔ b ∈ Sᶜ) := fun a b h ↦ by
-    have : f a.1 = f b.1 := hf (h.map continuous_subtype_val)
+    have : f a.1 = f b.1 := hf (h.map continuous_subtypeVal)
     exact not_congr (show f a.1 = f y ↔ f b.1 = f y by rw [this])
   have hSo : IsOpen S := isClosed_compl_iff.1 (NoetherianSpace.isClosed_of_specializes_iff hS)
   refine ⟨Subtype.val '' S, V.isOpen.isOpenMap_subtype_val _ hSo,

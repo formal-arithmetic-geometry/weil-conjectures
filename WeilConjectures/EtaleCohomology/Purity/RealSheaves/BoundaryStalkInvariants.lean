@@ -75,7 +75,7 @@ lemma LinearMap.linearEquiv_symm_comp_apply_of_intertwine {R M N P : Type*} {_ :
     (e : P ≃ₗ[R] N) (S : M →ₗ[R] N) (f : M → M) (T : N → N) (Q : P → P)
     (hS : ∀ v, S (f v) = T (S v)) (hQ : ∀ w, e (Q w) = T (e w)) (v : M) :
     (e.symm.toLinearMap ∘ₗ S) (f v) = Q ((e.symm.toLinearMap ∘ₗ S) v) := by
-  simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, hS]
+  simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, hS]
   rw [LinearEquiv.symm_apply_eq, hQ, LinearEquiv.apply_symm_apply]
 
 
@@ -284,10 +284,10 @@ theorem exists_linearMap_stalk_directImage_fundamentalRep_of_neighbourhood
     obtain ⟨b, hb⟩ := N.exists_algebraMap_eq a
     rw [← hb, σ.commutes]
   let toGal (σ : Ω ≃ₐ[N.K'] Ω) : Gal(Ω/C.functionField) :=
-    AlgEquiv.ofRingEquiv (f := σ.toRingEquiv) (hfix σ)
+    AlgEquiv.ofCommutes (e := σ.toRingEquiv) (hfix σ)
   have hσI (σ : Ω ≃ₐ[N.K'] Ω) : toGal σ ∈ I := (N.mem_iff _).2 fun b ↦ σ.commutes b
   let ofGal (σ : Gal(Ω/C.functionField)) (hσ : σ ∈ I) : Ω ≃ₐ[N.K'] Ω :=
-    AlgEquiv.ofRingEquiv (f := σ.toRingEquiv) ((N.mem_iff σ).1 hσ)
+    AlgEquiv.ofCommutes (e := σ.toRingEquiv) ((N.mem_iff σ).1 hσ)
   -- `I` acts through restrictions along `Spec σ`
   have hres (ε₁ ε₂ : Spec (.of Ω) ⟶ Spec (.of Ω)) (hε : ε₁ = ε₂)
       (h₁ : ε₁ ≫ genericGeomPoint (U ↘ Spec (.of K)) j = genericGeomPoint (U ↘ Spec (.of K)) j)
@@ -542,7 +542,7 @@ theorem exists_equivalence_isLisse_stalk_directImage_boundaryStalk
     constructor
     · rintro ⟨w, rfl⟩ ⟨g, hg⟩
       apply f.injective
-      simp only [L', LinearMap.comp_apply, LinearEquiv.coe_coe, MonoidHom.coe_comp,
+      simp only [L', LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, MonoidHom.coe_comp,
         Function.comp_apply, Subgroup.coe_subtype]
       rw [hf, f.apply_symm_apply]
       exact (hLr _).1 ⟨w, rfl⟩ g hg

@@ -53,7 +53,7 @@ theorem exists_open_section_component_clopen {P T : Scheme.{u}} (g : P ⟶ T)
     exists_open_preconnected_fibres_of_pointed_clopen g σ hσ y V A hV hyV hA hconn hpoint
   let s : ↥(V ∩ closure {y}) → g ⁻¹' (V ∩ closure {y}) :=
     fun t ↦ ⟨σ t, by simpa only [Set.mem_preimage, hσ_apply] using t.2⟩
-  have hs : Continuous s := (σ.continuous.comp continuous_subtype_val).subtype_mk _
+  have hs : Continuous s := (σ.continuous.comp continuous_subtypeVal).subtype_mk _
   have hopen : IsOpen (s ⁻¹' {q : g ⁻¹' (V ∩ closure {y}) | (q : P) ∈ A}) :=
     hA.isOpen.preimage hs
   obtain ⟨B, hB, hBeq⟩ := IsInducing.subtypeVal.isOpen_iff.mp hopen
@@ -66,7 +66,7 @@ theorem exists_open_section_component_clopen {P T : Scheme.{u}} (g : P ⟶ T)
   have hLV : L ⊆ V := fun _ ht ↦ hWV ht.1
   let i : ↥(g ⁻¹' (L ∩ closure {y})) → g ⁻¹' (V ∩ closure {y}) :=
     fun q ↦ ⟨q.1, hLV q.2.1, q.2.2⟩
-  have hi : Continuous i := continuous_subtype_val.subtype_mk _
+  have hi : Continuous i := continuous_subtypeVal.subtype_mk _
   have hAL : IsClopen {q : g ⁻¹' (L ∩ closure {y}) | (q : P) ∈ A} := hA.preimage hi
   refine ⟨L, hW.inter hB, ⟨hyW, hyB⟩, ?_⟩
   convert hAL using 1
@@ -85,7 +85,7 @@ theorem exists_open_section_component_clopen {P T : Scheme.{u}} (g : P ⟶ T)
       have hr : g r.1 = t := r.2
       rw [Set.mem_preimage, hr]
       exact ⟨hLV ht.1, ht.2⟩⟩
-  have hj : Continuous j := continuous_subtype_val.subtype_mk _
+  have hj : Continuous j := continuous_subtypeVal.subtype_mk _
   have hAF : IsClopen {r : g ⁻¹' {t} | (r : P) ∈ A} := hA.preimage hj
   have hsub : connectedComponent (⟨σ t, hσF⟩ : ↥(g ⁻¹' {t})) ⊆
       {r : g ⁻¹' {t} | (r : P) ∈ A} :=

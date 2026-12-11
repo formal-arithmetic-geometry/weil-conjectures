@@ -100,10 +100,10 @@ theorem exists_padicIntegersRingObj_iso (E : Type) [Field E] [Algebra E (PadicAl
     RingEquiv.trans (φ.toRingEquiv.subringMap (s := (PadicAlgCl.integers ℓ E).toSubring))
       (RingEquiv.subringCongr h)
   have hψ : Continuous ψ := continuous_induced_rng.2 (continuous_induced_rng.2
-    (continuous_induced_dom.comp continuous_subtype_val :
+    (continuous_induced_dom.comp continuous_subtypeVal :
       Continuous fun x : PadicAlgCl.integers ℓ E ↦ algebraMap E (PadicAlgCl ℓ) x))
   have hψ' : Continuous ψ.symm := continuous_induced_rng.2 (continuous_induced_rng.2
-    ((continuous_induced_dom.comp continuous_subtype_val :
+    ((continuous_induced_dom.comp continuous_subtypeVal :
       Continuous fun y : PadicAlgCl.integers ℓ σ.fieldRange ↦
         algebraMap σ.fieldRange (PadicAlgCl ℓ) y).congr fun y ↦
       (congrArg (fun z : PadicAlgCl.integers ℓ σ.fieldRange ↦

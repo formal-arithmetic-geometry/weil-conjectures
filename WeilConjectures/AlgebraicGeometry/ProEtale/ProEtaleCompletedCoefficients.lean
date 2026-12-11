@@ -227,14 +227,14 @@ private theorem sfb_finite_completed (ℓ : ℕ) [Fact ℓ.Prime] :
         simpa only [← hπ, Ideal.smul_eq_mul, Ideal.mul_top, SModEq.sub_mem] using hn
       exact sfb_normalized_integral_quotient_cone.{u} R (Ideal.span {π}) hsep
     · exact sfb_rational_comparison_from_completed ℓ R E
-        (PadicAlgCl.integers ℓ E).subtype continuous_subtype_val
+        (PadicAlgCl.integers ℓ E).subtype continuous_subtypeVal
         (completedCondensedRational.{u} ℓ E)
 
 private theorem sfb_padic_completed (ℓ : ℕ) [Fact ℓ.Prime] :
     SfbCompletedCoefficientComparison.{u} ℓ ℤ_[ℓ] ℚ_[ℓ]
       (Ideal.span ({(ℓ : ℤ_[ℓ])} : Set ℤ_[ℓ]))
       (sfbCoefficientInclusion ℤ_[ℓ] ℚ_[ℓ] PadicInt.Coe.ringHom
-        continuous_subtype_val) := by
+        continuous_subtypeVal) := by
   classical
   let I : Ideal ℤ_[ℓ] := Ideal.span {(ℓ : ℤ_[ℓ])}
   let : ∀ n : ℕ, Finite (ℤ_[ℓ] ⧸ I ^ n) := fun n ↦
@@ -260,7 +260,7 @@ private theorem sfb_padic_completed (ℓ : ℕ) [Fact ℓ.Prime] :
   · refine sfb_comparison_of_parts ℓ ℤ_[ℓ] ℚ_[ℓ] I iSource ?_ ?_
     · exact sfb_normalized_integral_quotient_cone.{u} ℤ_[ℓ] I hsep
     · exact sfb_rational_comparison_from_completed ℓ ℤ_[ℓ] ℚ_[ℓ]
-        PadicInt.Coe.ringHom continuous_subtype_val
+        PadicInt.Coe.ringHom continuous_subtypeVal
         (completedCondensedPadicRational.{u} ℓ)
 
 /-- The three completed-coefficient comparisons, their inverse-image compatibility, and
@@ -276,7 +276,7 @@ theorem sfb_completed_coefficients (ℓ : ℕ) [Fact ℓ.Prime] :
     SfbCompletedCoefficientComparison.{u} ℓ ℤ_[ℓ] ℚ_[ℓ]
       (Ideal.span ({(ℓ : ℤ_[ℓ])} : Set ℤ_[ℓ]))
       (sfbCoefficientInclusion ℤ_[ℓ] ℚ_[ℓ] PadicInt.Coe.ringHom
-        continuous_subtype_val) ∧
+        continuous_subtypeVal) ∧
     (∃ e : sfbCoefficientQuotientTower ℤ_[ℓ]
         (Ideal.span ({(ℓ : ℤ_[ℓ])} : Set ℤ_[ℓ])) ≅ sfbZModCoefficientTower.{u} ℓ,
       ∀ (n : ℕ) (x : ℤ_[ℓ]),

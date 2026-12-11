@@ -47,7 +47,7 @@ private theorem mixed_appLE {X : Scheme.{u}} (m : X.dualNumbers ⟶ X)
   simp only [Scheme.Hom.appLE, Scheme.Hom.comp_app, homOfLE_refl, op_id]
   erw [X.dualNumbers.dualNumbers.presheaf.map_id, Category.comp_id,
     X.dualNumbers.presheaf.map_id, Category.comp_id]
-  simp only [Scheme.dualNumbersMul, Scheme.Hom.app, TopCat.Presheaf.comp_app,
+  simp only [Scheme.dualNumbersMul, Scheme.Hom.app, CategoryTheory.NatTrans.comp_app,
     Functor.whiskerLeft_app, TopCat.Presheaf.Pushforward.id_inv_app, Category.comp_id]
   change (DualNumber.mulRingHom (vc.app (Opposite.op U) a)).snd.snd = _
   simp only [DualNumber.snd_mulRingHom, TrivSqZeroExt.snd_inr]

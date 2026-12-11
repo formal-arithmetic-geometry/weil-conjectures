@@ -82,7 +82,7 @@ private theorem fibre_dimension_open_immersion
       ⟨q ⁻¹' U, U.isOpen.preimage q.continuous⟩
     let a : V → U := fun z ↦ ⟨q z, z.2⟩
     have ha : IsInducing a :=
-      .of_comp (g := Subtype.val) (by fun_prop) continuous_subtype_val
+      .of_comp (g := Subtype.val) (by fun_prop) continuous_subtypeVal
         (q.isOpenEmbedding.toIsEmbedding.toIsInducing.comp IsInducing.subtypeVal)
     exact (iInf₂_le V hx).trans ha.topologicalKrullDim_le
   · refine le_iInf₂ fun U hx ↦ ?_

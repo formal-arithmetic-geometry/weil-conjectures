@@ -49,19 +49,19 @@ modules compatible with the maps to `M`. -/
 instance : Category (FinFreeOver M) where
   Hom A B := { g : (Fin A.n →₀ R) →ₗ[R] (Fin B.n →₀ R) // B.f ∘ₗ g = A.f }
   id A := ⟨LinearMap.id, by simp⟩
-  comp g h := ⟨h.1 ∘ₗ g.1, by rw [← LinearMap.comp_assoc, h.2, g.2]⟩
+  comp g h := ⟨h.val ∘ₗ g.val, by rw [← LinearMap.comp_assoc, h.property, g.property]⟩
 
 @[ext]
-lemma hom_ext {A B : FinFreeOver M} {g h : A ⟶ B} (e : g.1 = h.1) : g = h :=
+lemma hom_ext {A B : FinFreeOver M} {g h : A ⟶ B} (e : g.val = h.val) : g = h :=
   Subtype.ext e
 
 @[simp]
-lemma id_val (A : FinFreeOver M) : (𝟙 A : A ⟶ A).1 = LinearMap.id := rfl
+lemma id_val (A : FinFreeOver M) : (𝟙 A : A ⟶ A).val = LinearMap.id := rfl
 
 @[simp]
-lemma comp_val {A B C : FinFreeOver M} (g : A ⟶ B) (h : B ⟶ C) : (g ≫ h).1 = h.1 ∘ₗ g.1 := rfl
+lemma comp_val {A B C : FinFreeOver M} (g : A ⟶ B) (h : B ⟶ C) : (g ≫ h).val = h.val ∘ₗ g.val := rfl
 
-lemma w {A B : FinFreeOver M} (g : A ⟶ B) : B.f ∘ₗ g.1 = A.f := g.2
+lemma w {A B : FinFreeOver M} (g : A ⟶ B) : B.f ∘ₗ g.val = A.f := g.property
 
 variable (M)
 
@@ -69,7 +69,7 @@ variable (M)
 @[simps]
 noncomputable def diagram : FinFreeOver M ⥤ ModuleCat.{u} R where
   obj A := ModuleCat.of R (Fin A.n →₀ R)
-  map g := ModuleCat.ofHom g.1
+  map g := ModuleCat.ofHom g.val
 
 /-- The tautological cocone over the forgetful diagram, with point `M`. -/
 @[simps]
@@ -79,7 +79,7 @@ noncomputable def cocone : Cocone (diagram M) where
     { app A := ModuleCat.ofHom A.f
       naturality A B g := by
         ext x
-        exact LinearMap.congr_fun g.2 x }
+        exact LinearMap.congr_fun g.property x }
 
 variable [Module.Flat R M]
 
@@ -100,7 +100,7 @@ instance isFiltered : IsFiltered (FinFreeOver M) where
       simp
   cocone_maps {A B} g h := by
     obtain ⟨k, a, y, hya, ha⟩ := Module.Flat.exists_factorization_of_comp_eq_zero_of_free
-      (f := g.1 - h.1) (x := B.f) (by rw [LinearMap.comp_sub, g.2, h.2, sub_self])
+      (f := g.val - h.val) (x := B.f) (by rw [LinearMap.comp_sub, g.property, h.property, sub_self])
     refine ⟨⟨k, y⟩, ⟨a, hya.symm⟩, ?_⟩
     ext1
     rw [LinearMap.comp_sub] at ha

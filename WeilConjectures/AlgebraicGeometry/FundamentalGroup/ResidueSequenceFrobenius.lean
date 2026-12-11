@@ -116,7 +116,7 @@ theorem residue_mapIso (EC : C ≅ C) (EU : U ≅ U) (hE : EU.hom ≫ j = j ≫ 
     rw [reassoc_of% ht, ← hyU, ← Category.assoc, hφφ, Category.id_comp]
   -- the Galois character of the transported torsor is that of `T` conjugated by `φ`
   let conj (σ : Gal(Ω/F)) : Gal(Ω/F) :=
-    AlgEquiv.ofRingEquiv (f := φ.symm.trans (σ.toRingEquiv.trans φ)) fun f ↦ by
+    AlgEquiv.ofCommutes (e := φ.symm.trans (σ.toRingEquiv.trans φ)) fun f ↦ by
       change φ (σ (φ.symm (ι f))) = ι f
       rw [hFinv, σ.commutes, ← hFinv, RingEquiv.apply_symm_apply]
   have hconj (σ : Gal(Ω/F)) (w : Ω) : φ.symm (conj σ w) = σ (φ.symm w) := by

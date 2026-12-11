@@ -95,7 +95,7 @@ private theorem transitive_actions_equiv
   have hf' : Function.Bijective f' := by
     constructor
     · intro q₁ q₂
-      refine Quotient.inductionOn₂' q₁ q₂ ?_
+      refine Quotient.inductionOn₂ q₁ q₂ ?_
       intro g₁ g₂ hg
       apply Quotient.sound'
       apply QuotientGroup.leftRel_apply.mpr
@@ -111,7 +111,7 @@ private theorem transitive_actions_equiv
   refine ⟨ea.symm.trans eb, ?_⟩
   have he : ∀ (g : G) (q : G ⧸ H), f' (g • q) = g • f' q := by
     intro g q
-    refine Quotient.inductionOn' q ?_
+    refine Quotient.inductionOn q ?_
     intro k
     exact mul_smul g k b
   intro g x

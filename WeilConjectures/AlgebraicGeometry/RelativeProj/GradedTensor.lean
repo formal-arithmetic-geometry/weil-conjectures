@@ -65,7 +65,7 @@ theorem IsGradedBaseChange.isBaseChange_linearMap {φ : 𝒜 →+*ᵍ ℬ} (h : 
   refine (IsBaseChange.iff_of_equiv_comm (DirectSum.decomposeLinearEquiv 𝒜).symm
     (DirectSum.decomposeLinearEquiv ℬ).symm ?_).mp h1
   refine DirectSum.linearMap_ext R fun i ↦ LinearMap.ext fun a ↦ ?_
-  simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
+  simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
     DirectSum.decomposeLinearEquiv_symm_lof, toLinearMap'_apply, LinearEquiv.restrictScalars_apply,
     DirectSum.lmap_lof]
   rw [DirectSum.lof_eq_of, DirectSum.decomposeLinearEquiv_symm_apply, DirectSum.decompose_symm_of]

@@ -62,7 +62,7 @@ lemma exact_subtype_dToKer (k : ℤ) :
   · intro hx
     exact ⟨⟨x, congrArg Subtype.val hx⟩, rfl⟩
   · rintro ⟨y, rfl⟩
-    exact Subtype.ext y.2
+    exact Subtype.ext y.property
 
 lemma surjective_dToKer (k : ℤ) (hk : C.ExactAt (k + 1)) : Function.Surjective (C.dToKer k) := by
   rintro ⟨z, hz⟩

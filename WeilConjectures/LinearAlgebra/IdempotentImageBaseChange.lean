@@ -84,8 +84,8 @@ theorem idempotent_image_baseChange
     ext j
     simp only [LinearMap.comp_apply, f, r, i, E, LinearMap.baseChange_tmul,
       LinearMap.IsProj.codRestrict_apply, Submodule.subtype_apply,
-      LinearEquiv.coe_coe, TensorProduct.piScalarRight_apply,
-      TensorProduct.piScalarRightHom_tmul, pS, Matrix.toLin'_apply,
+      LinearEquiv.coe_toLinearMap, TensorProduct.piScalarRight_apply,
+      TensorProduct.piScalarRightHom_tmul, pS, Matrix.mulVecLin_apply,
       Algebra.smul_def]
     change ρ (p x j) * s =
       ((toMatrix' p).map ρ).mulVec (fun k ↦ ρ (x k) * s) j

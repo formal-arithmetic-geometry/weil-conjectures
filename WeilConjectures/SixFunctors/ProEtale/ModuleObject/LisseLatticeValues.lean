@@ -51,15 +51,15 @@ lemma Γ_map_padicIntegersToPadicSubfield (W : Scheme.{u}) :
       Γ.map (padicIntegersToPadicSubfield W ℓ E)
           (continuousMapCoefficientSectionRingHom W (integers ℓ E.1) h) =
         continuousMapCoefficientSectionRingHom W E.1
-          ((⟨Subtype.val, continuous_subtype_val⟩ : C(integers ℓ E.1, E.1)).comp h) := by
+          ((⟨Subtype.val, continuous_subtypeVal⟩ : C(integers ℓ E.1, E.1)).comp h) := by
   let := normedFieldOfAlgebra ℓ E.1
   have := isUltrametricDist_ofAlgebra ℓ E.1
   intro h
-  have hn := continuousMapComparison_naturality W (integers ℓ E.1).subtype continuous_subtype_val
+  have hn := continuousMapComparison_naturality W (integers ℓ E.1).subtype continuous_subtypeVal
   have hn' : inv (continuousMapComparison W (integers ℓ E.1)) ≫
       padicIntegersToPadicSubfield W ℓ E =
       (sheafCompose (ProEt.topology W) (forget₂ RingCat.{u + 1} Ab.{u + 1})).map
-        (continuousMapRingSheafMap W (integers ℓ E.1).subtype continuous_subtype_val) ≫
+        (continuousMapRingSheafMap W (integers ℓ E.1).subtype continuous_subtypeVal) ≫
         inv (continuousMapComparison W E.1) := by
     rw [IsIso.inv_comp_eq, ← Category.assoc, ← hn, Category.assoc, IsIso.hom_inv_id,
       Category.comp_id]
@@ -112,7 +112,7 @@ theorem exists_subfieldEndRingEquiv :
     have hmem (x : W) : f x ∈ integers ℓ E.1 :=
       (mem_integers_iff_norm_le_one_intermediateField _).2 (ht x)
     let h : C(W, integers ℓ E.1) := ⟨fun x ↦ ⟨f x, hmem x⟩,
-      (continuous_induced_rng.2 (continuous_subtype_val.comp f.continuous)).subtype_mk _⟩
+      (continuous_induced_rng.2 (continuous_subtypeVal.comp f.continuous)).subtype_mk _⟩
     refine ⟨continuousMapCoefficientSectionRingHom W (integers ℓ E.1) h, ?_⟩
     rw [Γ_map_padicIntegersToPadicSubfield]
     exact inverse W t

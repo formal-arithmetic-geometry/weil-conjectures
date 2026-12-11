@@ -203,7 +203,7 @@ lemma exists_openImmersion_eq_comp_fst_field (U : W.ProEt)
     (Spec.map (CommRingCat.ofHom (algebraMap R (LocallyConstant K R))) ≫ f)
   let τ : C(PrimeSpectrum (LocallyConstant K R), Λ) :=
     ⟨fun q ↦ ((LocallyConstant.homeomorphPrimeSpectrum.symm q).1 : Λ),
-      continuous_subtype_val.comp (continuous_fst.comp
+      continuous_subtypeVal.comp (continuous_fst.comp
         LocallyConstant.homeomorphPrimeSpectrum.symm.continuous)⟩
   have hτ : τ ∈ fieldFunctions Λ V'.left := Algebra.mem_top
   have hL : (CommRingCat.ofHom (algebraMap R (LocallyConstant K R)) ≫ CommRingCat.ofHom L) =

@@ -197,7 +197,7 @@ lemma maximalIdeal_quotient_ne_bot :
     maximalIdeal (R ⧸ p.1) ≠ ⊥ := by
   let := isLocalRing_quotient_minimalPrimes p
   have := isPrime_of_mem_minimalPrimes' p
-  obtain ⟨r, hrm, hrp⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne
+  obtain ⟨r, hrm, hrp⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne
     (le_maximalIdeal (Ideal.IsPrime.ne_top ‹_›)) (ne_maximalIdeal_of_mem_minimalPrimes hdim p.2))
   intro h
   apply hrp

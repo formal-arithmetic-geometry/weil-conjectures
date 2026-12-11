@@ -77,7 +77,7 @@ theorem cauchy_binet {R : Type u} [CommRing R] (m n : ℕ)
     rw [exteriorPower.alternatingMapToDual_apply_ιMulti]
     simp only [Set.powersetCard.ofFinEmbEquiv_symm_apply, Module.Basis.coord_apply,
       Pi.basisFun_repr, Function.comp_apply, Pi.basisFun_apply, LinearMap.coe_comp,
-      LinearMap.coe_proj, Function.eval, toLin'_apply, mulVec_single, MulOpposite.op_one,
+      LinearMap.coe_proj, Function.eval, mulVecLin_apply, mulVec_single, MulOpposite.op_one,
       Pi.smul_apply, col_apply, one_smul, b, v, f]
     change (B.submatrix (S.val.orderEmbOfFin S.property) id).transpose.det *
         (A.submatrix id (S.val.orderEmbOfFin S.property)).transpose.det = _

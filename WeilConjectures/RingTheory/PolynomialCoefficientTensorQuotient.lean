@@ -54,7 +54,7 @@ private theorem coefficient_tensor_bijective
       (Module.Flat.lTensor_preserves_injective_linearMap I.subtype I.subtype_injective)
   refine ⟨hinj, ?_⟩
   intro x
-  have hx : x.1 ∈ Ideal.span ((algebraMap P Q) '' (I : Set P)) := x.2
+  have hx : x.val ∈ Ideal.span ((algebraMap P Q) '' (I : Set P)) := x.property
   have hr : ∀ q ∈ Ideal.span ((algebraMap P Q) '' (I : Set P)),
       ∀ hq : q ∈ I.map (algebraMap P Q), (⟨q, hq⟩ : I.map (algebraMap P Q)) ∈ F.range := by
     intro q hq
@@ -75,7 +75,7 @@ private theorem coefficient_tensor_bijective
       intro _
       obtain ⟨b, hb⟩ := hqr hq
       exact ⟨a • b, by rw [map_smul, hb]; rfl⟩
-  exact hr x x.2 x.2
+  exact hr x x.property x.property
 
 /-- The coefficient expansion and quotient tensor identifications identify the base changed
 conormal module `C ⊗[P/I] (I/I²)` with the coefficient kernel `H` modulo its product with the
@@ -91,7 +91,7 @@ theorem polynomial_coefficient_tensor_quotient
     let H := RingHom.ker (MvPolynomial.map (Ideal.Quotient.mk I) (σ := Fin m))
     ∃ (e : C ⊗[P ⧸ I] I.Cotangent ≃ₗ[E.Ring]
         H ⧸ (E.ker • (⊤ : Submodule E.Ring H))),
-      ∀ (c : C) (x : I) (y : H), y.1 = MvPolynomial.C x.1 →
+      ∀ (c : C) (x : I) (y : H), y.val = MvPolynomial.C x.val →
         e (c ⊗ₜ I.toCotangent x) = Submodule.Quotient.mk (E.σ c • y) := by
   classical
   let E := Extension.ofSurjective φ.toIntAlgHom hφ
@@ -141,7 +141,7 @@ theorem polynomial_coefficient_tensor_quotient
     apply Subtype.ext
     dsimp only [eH, LinearEquiv.trans_apply]
     rw [LinearEquiv.coe_ofEq_apply]
-    change ((Algebra.idealMap Q I).liftBaseChange Q (1 ⊗ₜ[P] x)).1 = y.1
+    change ((Algebra.idealMap Q I).liftBaseChange Q (1 ⊗ₜ[P] x)).val = y.val
     rw [LinearMap.liftBaseChange_tmul, one_smul]
     exact hy.symm
   have heP : eP (c ⊗ₜ I.toCotangent x) = c ⊗ₜ[P] x := by

@@ -97,7 +97,7 @@ lemma exists_compactLattice_of_isCompact {K : Set (PadicAlgCl l)} (hK : IsCompac
   have : ProperSpace E := FiniteDimensional.proper ℚ_[l] E
   refine ⟨⟨Λ, ?_, Submodule.finiteDimensional_of_le (S₂ := E) (Submodule.span_le.2 ?_)⟩, ?_⟩
   · rw [hΛ]
-    exact (isCompact_closedBall _ _).image continuous_subtype_val
+    exact (isCompact_closedBall _ _).image continuous_subtypeVal
   · exact fun x hx ↦ hx.1
   · exact fun x hx ↦ ⟨Submodule.subset_span hx, (hR x hx).trans (le_max_left _ _)⟩
 
@@ -127,7 +127,7 @@ instance (Λ : CompactLattice l) : CompactSpace Λ.1 :=
 /-- A continuous function with values in a compact lattice is locally finite. -/
 noncomputable def CompactLattice.functionsHom (Λ : CompactLattice l) (T : Type*)
     [TopologicalSpace T] : C(T, Λ.1) →+ locallyFiniteFunctions l T where
-  toFun f := ⟨⟨fun t ↦ (f t : PadicAlgCl l), continuous_subtype_val.comp f.continuous⟩, by
+  toFun f := ⟨⟨fun t ↦ (f t : PadicAlgCl l), continuous_subtypeVal.comp f.continuous⟩, by
     have := Λ.2.2
     refine mem_locallyFiniteFunctions_of_finiteDimensional
       (Submodule.finiteDimensional_of_le (S₂ := Submodule.span ℚ_[l] (Λ.1 : Set _))
@@ -157,7 +157,7 @@ noncomputable def compactLatticeDiagram :
   obj Λ := continuousSheaf S Λ.down.1
   map {Λ Λ'} f := continuousSheafMap S
     ⟨AddSubgroup.inclusion (show Λ.down.1 ≤ Λ'.down.1 from (leOfHom f : Λ ≤ Λ')),
-      continuous_subtype_val.subtype_mk _⟩
+      continuous_subtypeVal.subtype_mk _⟩
   map_id _ := rfl
   map_comp _ _ := rfl
 

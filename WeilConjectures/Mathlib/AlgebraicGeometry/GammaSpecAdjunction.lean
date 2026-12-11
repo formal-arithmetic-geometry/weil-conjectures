@@ -76,7 +76,7 @@ lemma exists_comp_SpecMap_algebraMap_localization {X : Scheme.{u}} {R : CommRing
     refine Scheme.isUnit_of_basicOpen_eq_top _ (top_unique fun x _ ↦ ?_)
     change x ∈ X.basicOpen (m.appTop ((Scheme.ΓSpecIso R).inv r))
     rw [← Scheme.preimage_basicOpen_top, basicOpen_eq_of_affine]
-    exact hM r r.2 x
+    exact hM r r.property x
   refine ⟨X.toSpecΓ ≫ Spec.map (CommRingCat.ofHom (IsLocalization.lift (M := M)
     (S := Localization M) hψ)), ?_⟩
   rw [Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp, IsLocalization.lift_comp]

@@ -86,14 +86,14 @@ theorem exists_stalk_tensor_iso {X : TopCat.{u}} (R : X.Presheaf CommRingCat.{u}
   let c : Cocone ((OpenNhds.inclusion x).op ⋙ P.presheaf) :=
     { pt := AddCommGrpCat.of (M ⊗[A] N)
       ι :=
-        { app := fun i ↦ AddCommGrpCat.ofHom (p₀ i.unop.1 i.unop.2)
+        { app := fun i ↦ AddCommGrpCat.ofHom (p₀ i.unop.val i.unop.property)
           naturality := by
             intro i j f
             apply AddCommGrpCat.hom_ext
             apply AddMonoidHom.ext
             intro z
-            change p₀ j.unop.1 j.unop.2 (P.map ((OpenNhds.inclusion x).op.map f) z) =
-              p₀ i.unop.1 i.unop.2 z
+            change p₀ j.unop.val j.unop.property (P.map ((OpenNhds.inclusion x).op.map f) z) =
+              p₀ i.unop.val i.unop.property z
             induction z using TensorProduct.inductionOn with
             | add a b ha hb => simpa only [map_add] using congrArg₂ (· + ·) ha hb
             | tmul s t =>

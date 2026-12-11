@@ -67,14 +67,14 @@ lemma exists_opens_isPreirreducible {V : Scheme.{u}} [IsLocallyNoetherian V] (y 
         obtain ⟨g, hg⟩ := QuasiSober.sober hZ.1 (isClosed_of_mem_irreducibleComponents _ hZ)
         have hcg : (⟨c, hcU₀⟩ : U₀) ⤳ g :=
           (Topology.IsInducing.subtypeVal.specializes_iff).1
-            (hc g.1 ((hg.specializes h).map continuous_subtype_val))
+            (hc g.1 ((hg.specializes h).map continuous_subtypeVal))
         have hsub : Z ⊆ closure {⟨c, hcU₀⟩} := by
           rw [← hg.def]
           exact specializes_iff_closure_subset.1 hcg
         exact ((hZ.2 isIrreducible_singleton.closure hsub).antisymm hsub).symm
       rw [key Z₁ hZ₁ h₁, key Z₂ hZ₂ h₂]
   refine ⟨⟨Subtype.val '' W₀, U₀.2.isOpenMap_subtype_val W₀ hW₀⟩, ⟨_, hyW₀, rfl⟩,
-    hirr.image _ continuous_subtype_val.continuousOn⟩
+    hirr.image _ continuous_subtypeVal.continuousOn⟩
 
 /-- A germ at `y` is the germ of a section over an affine open neighbourhood of `y` inside any
 given open neighbourhood. -/
@@ -394,7 +394,7 @@ lemma _root_.AlgebraicGeometry.Scheme.genericPoint_mem_basicOpen {S : Scheme.{u}
     {a : Γ(S, ⊤)} (ha : a ≠ 0) : genericPoint S ∈ S.basicOpen a := by
   have hne : S.basicOpen a ≠ ⊥ := fun h ↦ ha ((basicOpen_eq_bot_iff a).1 h)
   obtain ⟨w, hw⟩ : (S.basicOpen a : Set S).Nonempty :=
-    Set.nonempty_iff_ne_empty.2 fun h ↦ hne (Opens.ext (h.trans Opens.coe_bot.symm))
+    Set.ne_empty_iff_nonempty.2 fun h ↦ hne (Opens.ext (h.trans Opens.coe_bot.symm))
   exact ((genericPoint_spec S).mem_open_set_iff (S.basicOpen a).2).2 ⟨w, Set.mem_univ _, hw⟩
 
 /-- **Local finiteness of divisors.** Let `X` be an integral regular locally noetherian scheme,
@@ -633,7 +633,7 @@ lemma exists_opens_specializes_of_hom_eq (V : X.Etale) (y : V.left) (x : X) {N :
     (IsLocallyNoetherian.component_noetherian ⟨U₀, hU₀⟩)
   have : QuasiSober U₀ := inferInstanceAs (QuasiSober (Scheme.Opens.toScheme (X := V.left) U₀))
   let Z : Set U₀ := (fun z : U₀ ↦ V.hom z.1) ⁻¹' closure {x}
-  have hZ : IsClosed Z := isClosed_closure.preimage (V.hom.continuous.comp continuous_subtype_val)
+  have hZ : IsClosed Z := isClosed_closure.preimage (V.hom.continuous.comp continuous_subtypeVal)
   obtain ⟨O, hO, hyO, hOZ⟩ := NoetherianSpace.exists_isOpen_forall_exists_specializes hZ
     (⟨y, hyU₀⟩ : U₀)
   refine ⟨⟨Subtype.val '' O, U₀.2.isOpenMap_subtype_val O hO⟩, ⟨_, hyO, rfl⟩,
@@ -643,11 +643,11 @@ lemma exists_opens_specializes_of_hom_eq (V : X.Etale) (y : V.left) (x : X) {N :
     change V.hom z.1 ∈ closure {x}
     rw [hzx]
     exact subset_closure rfl)
-  have hgz' := hgz.map continuous_subtype_val
+  have hgz' := hgz.map continuous_subtypeVal
   have hg : V.hom g.1 = V.hom z.1 :=
     ((hgz'.map V.hom.continuous).antisymm (hzx ▸ specializes_iff_mem_closure.2 hgZ)).eq
   rw [← V.hom.eq_of_specializes_of_apply_eq hgz' hg]
-  exact hgy.map continuous_subtype_val
+  exact hgy.map continuous_subtypeVal
 
 omit [IsRegular X] [IsIntegral X] in
 /-- **Finiteness of fibres over codimension one points.** On an irreducible affine open `U` of an
@@ -666,7 +666,7 @@ lemma finite_setOf_hom_eq (V : X.Etale) (U : V.left.Opens) (hU : IsAffineOpen U)
   have : IrreducibleSpace (Scheme.Opens.toScheme (X := V.left) U) := Subtype.irreducibleSpace
     ⟨Set.nonempty_coe_sort.1 hU0, hirr⟩
   let Z : Set (Scheme.Opens.toScheme (X := V.left) U) := (fun z : U ↦ V.hom z.1) ⁻¹' closure {x}
-  have hZ : IsClosed Z := isClosed_closure.preimage (V.hom.continuous.comp continuous_subtype_val)
+  have hZ : IsClosed Z := isClosed_closure.preimage (V.hom.continuous.comp continuous_subtypeVal)
   have hcoh (z : (Scheme.Opens.toScheme (X := V.left) U)) : coheight z = coheight (V.hom z.1) := by
     rw [coheight_hom_apply, ← coheight_eq_of_isOpenImmersion U.ι]
     rfl
@@ -766,15 +766,15 @@ lemma exists_ord_eq_of_forall_ne (V : X.Etale) (y : V.left) {x : X} (hx : coheig
       (Uw w)))
     let Z : Set (Uw w) := {z | z.1 ∉ V.left.basicOpen (s w)}
     have hZ : IsClosed Z :=
-      ((V.left.basicOpen (s w)).2.preimage continuous_subtype_val).isClosed_compl
+      ((V.left.basicOpen (s w)).2.preimage continuous_subtypeVal).isClosed_compl
     obtain ⟨O, hO, hyO, hOZ⟩ :=
       NoetherianSpace.exists_isOpen_forall_exists_specializes hZ (⟨y, hyUw w hw⟩ : Uw w)
     refine ⟨⟨Subtype.val '' O, (Uw w).2.isOpenMap_subtype_val O hO⟩, ⟨_, hyO, rfl⟩,
       fun _ ⟨z, _, hz⟩ ↦ hz ▸ z.2, ?_⟩
     rintro _ ⟨z, hzO, rfl⟩ hz
     obtain ⟨g, hgZ, hgz, hgy⟩ := hOZ z hzO hz
-    have hgy' := hgy.map continuous_subtype_val
-    refine ⟨g.1, g.2, hgy', hgz.map continuous_subtype_val, ?_⟩
+    have hgy' := hgy.map continuous_subtypeVal
+    refine ⟨g.1, g.2, hgy', hgz.map continuous_subtypeVal, ?_⟩
     rw [← hgerm w hw g.2 hgy', IsLocalRing.mem_maximalIdeal, mem_nonunits_iff]
     exact fun h ↦ hgZ ((V.left.mem_basicOpen _ _ _).2 h)
   choose! O hyO hOUw hOZ using hnbhd

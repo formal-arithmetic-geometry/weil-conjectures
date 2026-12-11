@@ -48,7 +48,7 @@ lemma exists_continuousMap_pow_mul_eq (n : ℕ) (f : C(X, ℤ_[p]))
     rw [hz, coe_mul, coe_pow, coe_natCast, mul_div_cancel_left₀ _ hp]
     exact z.2
   refine ⟨⟨fun x ↦ ⟨(f x : ℚ_[p]) / (p : ℚ_[p]) ^ n, hdiv x⟩,
-    ((continuous_subtype_val.comp f.continuous).div_const _).subtype_mk _⟩, fun x ↦ ?_⟩
+    ((continuous_subtypeVal.comp f.continuous).div_const _).subtype_mk _⟩, fun x ↦ ?_⟩
   refine Subtype.ext ?_
   rw [coe_mul, coe_pow, coe_natCast]
   exact mul_div_cancel₀ _ hp

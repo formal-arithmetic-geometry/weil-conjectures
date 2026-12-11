@@ -1211,7 +1211,7 @@ private def integralModel_latticeTopology
     (fun U (a b : ULift.{u + 1} C(U.unop, T)) ↦ mul_comm a b)
   let c := (sheafCompose (coherentTopology Profinite.{u})
     (forget₂ RingCat.{u + 1} Ab.{u + 1})).map
-      (Profinite.continuousMapRingSheafMapOfUniverse.{u, u} O.subtype continuous_subtype_val)
+      (Profinite.continuousMapRingSheafMapOfUniverse.{u, u} O.subtype continuous_subtypeVal)
   LatticeSubquotientFiltrationData A B c d
 
 private theorem integralModel_lattice_data
@@ -1295,15 +1295,15 @@ private theorem integralModel_lisse_small
       map_add' := fun x y ↦ rfl }
   let eF : E.1 ≃+* E' := ULift.ringEquiv.symm
   let aO := integralModel_coefficientIso eO
-    ((continuous_uliftUp.comp continuous_subtype_val).subtype_mk _)
-    ((continuous_uliftDown.comp continuous_subtype_val).subtype_mk _)
+    ((continuous_uliftUp.comp continuous_subtypeVal).subtype_mk _)
+    ((continuous_uliftDown.comp continuous_subtypeVal).subtype_mk _)
   let aF := integralModel_coefficientIso eF continuous_uliftUp continuous_uliftDown
   let forget := sheafCompose (coherentTopology Profinite.{u})
     (forget₂ RingCat.{u + 1} Ab.{u + 1})
   let A' := coefficientHeartRingObj (Profinite.continuousMapRingSheafOfUniverse.{u, u} O')
   let B' := coefficientHeartRingObj (Profinite.continuousMapRingSheafOfUniverse.{u, u} E')
   let c' : A' ⟶ B' := forget.map
-    (Profinite.continuousMapRingSheafMapOfUniverse.{u, u} O'.subtype continuous_subtype_val)
+    (Profinite.continuousMapRingSheafMapOfUniverse.{u, u} O'.subtype continuous_subtypeVal)
   have : IsCommMonObj A' := Sheaf.isCommMonObj_sheafCompose_obj _
     (Profinite.continuousMapRingSheafOfUniverse.{u, u} O')
     (fun U (a b : ULift.{u + 1} C(U.unop, O')) ↦ mul_comm a b)
@@ -1311,7 +1311,7 @@ private theorem integralModel_lisse_small
     (Profinite.continuousMapRingSheafOfUniverse.{u, u} E')
     (fun U (a b : ULift.{u + 1} C(U.unop, E')) ↦ mul_comm a b)
   have : IsMonHom c' := Sheaf.isMonHom_sheafCompose_map _
-    (Profinite.continuousMapRingSheafMapOfUniverse.{u, u} O'.subtype continuous_subtype_val)
+    (Profinite.continuousMapRingSheafMapOfUniverse.{u, u} O'.subtype continuous_subtypeVal)
   have : IsMonHom (forget.map aO.hom) := Sheaf.isMonHom_sheafCompose_map _ aO.hom
   have : IsMonHom (forget.map aF.hom) := Sheaf.isMonHom_sheafCompose_map _ aF.hom
   have hf := integralModel_lattice_small k p ℓ hℓp X E d
@@ -1534,7 +1534,7 @@ private theorem integralModel_residue_discrete (ℓ : ℕ) [Fact ℓ.Prime]
     apply I.toAddSubgroup.isOpen_of_mem_nhds (g := 0)
     have ho : IsOpen ((fun x : PadicAlgCl.integers ℓ E.1 ↦ (x : E.1)) ⁻¹'
         Metric.ball 0 ‖(q : E.1)‖) :=
-      Metric.isOpen_ball.preimage continuous_subtype_val
+      Metric.isOpen_ball.preimage continuous_subtypeVal
     apply Filter.mem_of_superset (ho.mem_nhds (by
       change dist (0 : E.1) 0 < ‖(q : E.1)‖
       simpa only [dist_self] using norm_pos_iff.mpr hq))

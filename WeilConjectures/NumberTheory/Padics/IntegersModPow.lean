@@ -131,7 +131,7 @@ lemma continuous_integersModPowMk (n : ℕ) :
     exact integersModPowMk_eq_iff l E n y x
   rw [this]
   exact (IsUltrametricDist.isOpen_closedBall _ (pow_ne_zero _ (inv_prime_pos l).ne')).preimage
-    continuous_subtype_val
+    continuous_subtypeVal
 
 /-- Multiplication by `ℓⁿ` on `𝒪_E` is an embedding, being the restriction of a homeomorphism
 of `E`. -/

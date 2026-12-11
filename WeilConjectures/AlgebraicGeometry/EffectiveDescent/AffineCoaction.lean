@@ -214,7 +214,7 @@ theorem exists_isPullback_of_coaction (γ : pullback (v ≫ p) p ⟶ V)
     Scheme.toSpecΓ_naturality, Category.assoc, Category.assoc, ← Spec.map_comp, ← Spec.map_comp]
   congr 2
   ext x
-  have hx := D.δ_of_mem_descended x.2
+  have hx := D.δ_of_mem_descended x.property
   have := δ_apply x
   rw [hx, ξ_tmul, map_one, one_mul] at this
   exact this.symm

@@ -97,7 +97,7 @@ private theorem localization_dimension_le_open
     apply SetLike.coe_injective
     change closure (Subtype.val '' closure {x}) =
       closure {(⟨m, inferInstance⟩ : PrimeSpectrum S)}
-    rw [closure_image_closure continuous_subtype_val]
+    rw [closure_image_closure continuous_subtypeVal]
     simp [x]
   have hco := U.isOpenEmbedding'.coheight_map Z
   rw [hmap] at hco
@@ -157,7 +157,7 @@ private theorem exists_open_dimension_le_quotient_bound
   let e := PrimeSpectrum.pointsEquivIrreducibleCloseds S
   let g : TopologicalSpace.IrreducibleCloseds U →
       TopologicalSpace.IrreducibleCloseds (PrimeSpectrum S) :=
-    TopologicalSpace.IrreducibleCloseds.map Subtype.val continuous_subtype_val
+    TopologicalSpace.IrreducibleCloseds.map Subtype.val continuous_subtypeVal
   have hg : StrictMono g :=
     TopologicalSpace.IrreducibleCloseds.map_strictMono_of_isInducing
       Topology.IsInducing.subtypeVal

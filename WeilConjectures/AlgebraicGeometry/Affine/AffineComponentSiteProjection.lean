@@ -288,10 +288,10 @@ private noncomputable def componentFiberHomeo (T : Scheme.{u}) [IsAffine T]
   · intro p
     apply Subtype.ext
     exact Prod.ext (e.symm_apply_apply _) rfl
-  · exact (e.symm.continuous.comp (continuous_snd.comp continuous_subtype_val)).prodMk
-      (continuous_fst.comp continuous_subtype_val) |>.subtype_mk _
-  · exact (continuous_snd.comp continuous_subtype_val).prodMk
-      (e.continuous.comp (continuous_fst.comp continuous_subtype_val)) |>.subtype_mk _
+  · exact (e.symm.continuous.comp (continuous_snd.comp continuous_subtypeVal)).prodMk
+      (continuous_fst.comp continuous_subtypeVal) |>.subtype_mk _
+  · exact (continuous_snd.comp continuous_subtypeVal).prodMk
+      (e.continuous.comp (continuous_fst.comp continuous_subtypeVal)) |>.subtype_mk _
 
 private theorem componentFiberHomeo_fst (T : Scheme.{u}) [IsAffine T]
     (E : Over (componentProfinite T)) (x : componentScheme T E) :
@@ -347,7 +347,7 @@ private theorem componentProjection_fibers (T : Scheme.{u}) [IsAffine T]
   let f : connectedComponent t → componentScheme T E := fun x ↦
     h.symm ⟨(x.1, e), (ConnectedComponents.coe_eq_coe'.mpr x.2).trans ht⟩
   have hf : Continuous f := h.symm.continuous.comp
-    ((continuous_subtype_val.prodMk continuous_const).subtype_mk _)
+    ((continuous_subtypeVal.prodMk continuous_const).subtype_mk _)
   have him : Set.range f = componentProjection T E ⁻¹' {e} := by
     ext y
     constructor
@@ -401,8 +401,8 @@ private noncomputable def componentContinuousMap {T : Scheme.{u}} [IsAffine T]
         apply h'.symm.continuous.comp
         apply Continuous.subtype_mk
         exact (a.left.hom.hom.continuous.comp
-          (continuous_fst.comp (continuous_subtype_val.comp h.continuous))).prodMk
-            (continuous_snd.comp (continuous_subtype_val.comp h.continuous))⟩
+          (continuous_fst.comp (continuous_subtypeVal.comp h.continuous))).prodMk
+            (continuous_snd.comp (continuous_subtypeVal.comp h.continuous))⟩
   exact
     { toContinuousMap := m
       comp_comap_algebraMap x := by

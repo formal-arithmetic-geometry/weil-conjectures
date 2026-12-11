@@ -56,7 +56,7 @@ lemma prop_iterationFunctor_obj (h₀ : P Φ.X₀) (hsucc : ∀ X, P X → P (Φ
   | isSuccLimit j hj ih =>
     have := hlim j hj
     exact P.prop_of_isColimit ((Φ.iterationFunctor J).isColimitOfIsWellOrderContinuous j hj)
-      fun i ↦ ih i.1 i.2
+      fun i ↦ ih i.val i.property
 
 /-- If a property of objects satisfies the hypotheses of `prop_iterationFunctor_obj` and is
 moreover closed under colimits of shape `J`, then it holds for the iteration

@@ -184,8 +184,8 @@ lemma exists_isOpen_eq_intCast_add_pow_mul {T : Type*} [TopologicalSpace T] (s :
   refine ⟨{y | toZModPow n (s y) = toZModPow n (s t₀)},
     ((isLocallyConstant_toZModPow n).comp_continuous s.continuous).isOpen_fiber _, rfl, k,
     ⟨fun y ↦ ⟨_, hnorm y.1 y.2⟩, ?_⟩, fun y ↦ ?_⟩
-  · exact Continuous.subtype_mk (((continuous_subtype_val.comp
-      (s.continuous.comp continuous_subtype_val)).sub continuous_const).div_const _) _
+  · exact Continuous.subtype_mk (((continuous_subtypeVal.comp
+      (s.continuous.comp continuous_subtypeVal)).sub continuous_const).div_const _) _
   · refine Subtype.ext ?_
     simp only [ContinuousMap.coe_mk, coe_add, coe_intCast, coe_mul, coe_pow, coe_natCast]
     field_simp

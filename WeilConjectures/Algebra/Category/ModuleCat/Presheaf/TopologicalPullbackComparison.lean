@@ -239,10 +239,8 @@ theorem topologicalModulePullbackComparison {X Y : TopCat.{u}} (f : X ⟶ Y)
     have hdf : (toPresheaf R).map (adj.unit.app G) ≫
         (TopCat.Presheaf.pushforward Ab.{u} f).map ((toPresheaf R').map dM) =
           abAdj.unit.app G.presheaf := by
-      apply TopCat.Presheaf.ext
-      intro V
-      ext g
-      exact ConcreteCategory.congr_hom (NatTrans.congr_app hd' (op V)) g
+      ext V g
+      exact ConcreteCategory.congr_hom (NatTrans.congr_app hd' V) g
     exact (abAdj.homEquiv_naturality_right c ((toPresheaf R').map dM)).trans
       ((congrArg (fun t => t ≫
         (TopCat.Presheaf.pushforward Ab.{u} f).map ((toPresheaf R').map dM))

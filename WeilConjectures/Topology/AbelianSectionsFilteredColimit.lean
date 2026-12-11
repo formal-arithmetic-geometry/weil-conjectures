@@ -40,12 +40,12 @@ private theorem abelian_colimit_sections_locally_eventually_equal
     (D : I ⥤ TopCat.Sheaf AddCommGrpCat.{u} X) [HasColimit D]
     (U : Opens X) (i i' : I) (s : (D.obj i).obj.obj (op U))
     (s' : (D.obj i').obj.obj (op U))
-    (h : (colimit.ι D i).1.app (op U) s = (colimit.ι D i').1.app (op U) s')
+    (h : (colimit.ι D i).hom.app (op U) s = (colimit.ι D i').hom.app (op U) s')
     (x : X) (hx : x ∈ U) :
     ∃ (V : Opens X) (_ : x ∈ V) (hVU : V ≤ U)
       (k : I) (hi : i ≤ k) (hi' : i' ≤ k),
-      (D.obj k).obj.map (homOfLE hVU).op ((D.map (homOfLE hi)).1.app (op U) s) =
-        (D.obj k).obj.map (homOfLE hVU).op ((D.map (homOfLE hi')).1.app (op U) s') := by
+      (D.obj k).obj.map (homOfLE hVU).op ((D.map (homOfLE hi)).hom.app (op U) s) =
+        (D.obj k).obj.map (homOfLE hVU).op ((D.map (homOfLE hi')).hom.app (op U) s') := by
   let S := TopCat.Sheaf.forget AddCommGrpCat.{u} X ⋙ Presheaf.stalkFunctor AddCommGrpCat.{u} x
   have he : (S.map (colimit.ι D i)) ((Presheaf.germ (D.obj i).obj) U x hx s) =
       (S.map (colimit.ι D i')) ((Presheaf.germ (D.obj i').obj) U x hx s') := by
@@ -77,10 +77,10 @@ private theorem abelian_colimit_sections_eventually_equal
     (U : Opens X) (hU : IsCompact (U : Set X))
     (i i' : I) (s : (D.obj i).obj.obj (op U))
     (s' : (D.obj i').obj.obj (op U))
-    (h : (colimit.ι D i).1.app (op U) s = (colimit.ι D i').1.app (op U) s') :
+    (h : (colimit.ι D i).hom.app (op U) s = (colimit.ι D i').hom.app (op U) s') :
     ∃ (k : I) (hi : i ≤ k) (hi' : i' ≤ k),
-      (D.map (homOfLE hi)).1.app (op U) s =
-        (D.map (homOfLE hi')).1.app (op U) s' := by
+      (D.map (homOfLE hi)).hom.app (op U) s =
+        (D.map (homOfLE hi')).hom.app (op U) s' := by
   classical
   have hlocal := fun x : U ↦
     abelian_colimit_sections_locally_eventually_equal X I D U i i' s s' h x x.property
@@ -122,16 +122,16 @@ private theorem abelian_colimit_sections_injective
     (hΨ : ∀ (U : Opens X) (i : I) (s : (D.obj i).obj.obj (op U)),
       Ψ U (colimit.ι (D ⋙ (TopCat.Sheaf.forget AddCommGrpCat.{u} X) ⋙
         (evaluation (Opens X)ᵒᵖ AddCommGrpCat.{u}).obj (op U)) i s) =
-        (colimit.ι D i).1.app (op U) s) :
+        (colimit.ι D i).hom.app (op U) s) :
     ∀ (U : Opens X), IsCompact (U : Set X) →
       Function.Injective (Ψ U) ∧
       (∀ (i i' : I) (s : (D.obj i).obj.obj (op U))
           (s' : (D.obj i').obj.obj (op U)),
-        (colimit.ι D i).1.app (op U) s =
-            (colimit.ι D i').1.app (op U) s' →
+        (colimit.ι D i).hom.app (op U) s =
+            (colimit.ι D i').hom.app (op U) s' →
           ∃ (i'' : I) (hi : i ≤ i'') (hi' : i' ≤ i''),
-            (D.map (homOfLE hi)).1.app (op U) s =
-              (D.map (homOfLE hi')).1.app (op U) s') := by
+            (D.map (homOfLE hi)).hom.app (op U) s =
+              (D.map (homOfLE hi')).hom.app (op U) s') := by
   intro U hU
   have he := abelian_colimit_sections_eventually_equal X I D U hU
   refine ⟨?_, he⟩
@@ -155,7 +155,7 @@ private theorem abelian_colimit_sections_locally_lift
     (U : Opens X) (t : (colimit D).obj.obj (op U)) (x : X) (hx : x ∈ U) :
     ∃ (V : Opens X) (_ : x ∈ V) (hVU : V ≤ U)
       (i : I) (s : (D.obj i).obj.obj (op V)),
-      (colimit.ι D i).1.app (op V) s =
+      (colimit.ι D i).hom.app (op V) s =
         (colimit D).obj.map (homOfLE hVU).op t := by
   let S := TopCat.Sheaf.forget AddCommGrpCat.{u} X ⋙ Presheaf.stalkFunctor AddCommGrpCat.{u} x
   obtain ⟨i, a, ha⟩ := Concrete.isColimit_exists_rep (D ⋙ S)
@@ -186,7 +186,7 @@ private theorem abelian_colimit_sections_surjective
     (hΨ : ∀ (U : Opens X) (i : I) (s : (D.obj i).obj.obj (op U)),
       Ψ U (colimit.ι (D ⋙ (TopCat.Sheaf.forget AddCommGrpCat.{u} X) ⋙
         (evaluation (Opens X)ᵒᵖ AddCommGrpCat.{u}).obj (op U)) i s) =
-        (colimit.ι D i).1.app (op U) s) :
+        (colimit.ι D i).hom.app (op U) s) :
     ∀ (U : Opens X),
       (∀ (K : Type u) (V : K → Opens X),
         (∀ x : X, x ∈ U → ∃ k, x ∈ V k) →
@@ -213,7 +213,7 @@ private theorem abelian_colimit_sections_surjective
       hq j hj⟩
   have hinj := (abelian_colimit_sections_injective X I D Ψ hΨ U hcompact).1
   have hrep : ∀ t : (colimit D).obj.obj (op U),
-      ∃ (i : I) (s : (D.obj i).obj.obj (op U)), (colimit.ι D i).1.app (op U) s = t := by
+      ∃ (i : I) (s : (D.obj i).obj.obj (op U)), (colimit.ι D i).hom.app (op U) s = t := by
     intro t
     have hlocal := fun x : U ↦ abelian_colimit_sections_locally_lift X I D U t x x.property
     choose V hxV hVU i s hs using hlocal
@@ -224,19 +224,19 @@ private theorem abelian_colimit_sections_surjective
     have hWU (j : J) : W j ≤ U := (hq j).trans (hVU (q j))
     let sj (j : J) : (D.obj (ij j)).obj.obj (op (W j)) :=
       (D.obj (ij j)).obj.map (homOfLE (hq j)).op (s (q j))
-    have hc (j : J) : (colimit.ι D (ij j)).1.app (op (W j)) (sj j) =
+    have hc (j : J) : (colimit.ι D (ij j)).hom.app (op (W j)) (sj j) =
         (colimit D).obj.map (homOfLE (hWU j)).op t := by
       dsimp [sj, ij]
       rw [NatTrans.naturality_apply, hs]
       simp only [← ConcreteCategory.comp_apply, ← Functor.map_comp, ← op_comp, homOfLE_comp]
     have hoverlap (j j' : J) :
-        (colimit.ι D (ij j)).1.app (op (W j ⊓ W j'))
+        (colimit.ι D (ij j)).hom.app (op (W j ⊓ W j'))
             ((D.obj (ij j)).obj.map (Opens.infLELeft (W j) (W j')).op (sj j)) =
-          (colimit.ι D (ij j')).1.app (op (W j ⊓ W j'))
+          (colimit.ι D (ij j')).hom.app (op (W j ⊓ W j'))
             ((D.obj (ij j')).obj.map (Opens.infLERight (W j) (W j')).op (sj j')) := by
-      rw [NatTrans.naturality_apply (colimit.ι D (ij j)).1
+      rw [NatTrans.naturality_apply (colimit.ι D (ij j)).hom
         (Opens.infLELeft (W j) (W j')).op (sj j), hc j,
-        NatTrans.naturality_apply (colimit.ι D (ij j')).1
+        NatTrans.naturality_apply (colimit.ι D (ij j')).hom
         (Opens.infLERight (W j) (W j')).op (sj j'), hc j']
       simp only [← ConcreteCategory.comp_apply, ← Functor.map_comp, ← op_comp]
       rfl
@@ -248,10 +248,10 @@ private theorem abelian_colimit_sections_surjective
     have hil (j : J) : ij j ≤ l := hl (Or.inl ⟨j, rfl⟩)
     have hkl (j j' : J) : k j j' ≤ l := hl (Or.inr ⟨(j, j'), rfl⟩)
     let sl (j : J) : (D.obj l).obj.obj (op (W j)) :=
-      (D.map (homOfLE (hil j))).1.app (op (W j)) (sj j)
+      (D.map (homOfLE (hil j))).hom.app (op (W j)) (sj j)
     have hcompat : Presheaf.IsCompatible (D.obj l).obj W sl := by
       intro j j'
-      have e := congrArg ((D.map (homOfLE (hkl j j'))).1.app (op (W j ⊓ W j')))
+      have e := congrArg ((D.map (homOfLE (hkl j j'))).hom.app (op (W j ⊓ W j')))
         (he j j')
       simpa only [sl, ← ConcreteCategory.comp_apply, Category.assoc,
         ← NatTrans.naturality_assoc, ← NatTrans.naturality,

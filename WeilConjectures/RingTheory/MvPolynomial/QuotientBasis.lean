@@ -416,8 +416,8 @@ noncomputable def quotientBasisEquiv (A : Type*) [CommRing A] [Algebra R A] :
   toFun φ := ⟨(quotientBasisIdeal w).map (map φ.toRingHom),
     isQuotientBasis_map_quotientBasisIdeal w φ⟩
   invFun I := Ideal.Quotient.liftₐ _ (aeval fun x ↦
-    (Module.Basis.mk I.2.1 I.2.2.ge).repr (Ideal.Quotient.mk I.1 (monomial x.1 1)) x.2)
-    (aeval_eq_zero_of_isQuotientBasis w I.2)
+    (Module.Basis.mk I.property.1 I.property.2.ge).repr (Ideal.Quotient.mk I.val (monomial x.1 1)) x.2)
+    (aeval_eq_zero_of_isQuotientBasis w I.property)
   left_inv φ := by
     refine Ideal.Quotient.algHom_ext _ (MvPolynomial.algHom_ext fun x ↦ ?_)
     simp only [AlgHom.comp_apply, Ideal.Quotient.mkₐ_eq_mk, Ideal.Quotient.liftₐ_apply,
@@ -428,11 +428,11 @@ noncomputable def quotientBasisEquiv (A : Type*) [CommRing A] [Algebra R A] :
     dsimp only
     rw [quotientBasisIdeal, map_quotientBasisIdealOf]
     simp only [Ideal.Quotient.liftₐ_apply, Ideal.Quotient.lift_mk, AlgHom.coe_toRingHom, aeval_X]
-    exact quotientBasisIdealOf_eq_of_isQuotientBasis w I.2
+    exact quotientBasisIdealOf_eq_of_isQuotientBasis w I.property
 
 theorem coe_quotientBasisEquiv_apply {A : Type*} [CommRing A] [Algebra R A]
     (φ : QuotientBasisRing w →ₐ[R] A) :
-    (quotientBasisEquiv w A φ).1 = (quotientBasisIdeal w).map (map φ.toRingHom) :=
+    (quotientBasisEquiv w A φ).val = (quotientBasisIdeal w).map (map φ.toRingHom) :=
   rfl
 
 

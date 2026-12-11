@@ -747,7 +747,7 @@ theorem isIrreducible_fundamentalRep [LocallyOfFiniteType (X ↘ Spec (.of K))]
     ((D.fundamentalRep_isContinuousOn M F hF.1 hM).subrepresentation U')
   obtain ⟨f, hf⟩ := D.exists_stalkMap_eq M hM (G := ⟨F, hF.1⟩) (U.subtype ∘ₗ e.toLinearMap)
     fun w v ↦ by
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, he]
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, he]
       rfl
   have hinj : Function.Injective (B.stalkMap f.hom Y.property hF.1) := by
     rw [hf]
@@ -914,7 +914,7 @@ theorem exists_isBoundedOn_fundamentalRep_twist (hM : M.IsEquivalenceAt B.t)
   rintro _ ⟨w, -, rfl⟩
   have h := hc _ ⟨w, Set.mem_univ _, rfl⟩
   beta_reduce at h
-  rwa [LinearMap.comp_apply, ← he, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply] at h
+  rwa [LinearMap.comp_apply, ← he, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply] at h
 
 end WeilData
 

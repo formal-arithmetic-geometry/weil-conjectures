@@ -66,7 +66,7 @@ private theorem tower_step (n : ℕ) :
     apply RingHom.ext
     intro x
     rcases x with ⟨x⟩
-    induction x using Quotient.inductionOn' with
+    induction x using Quotient.inductionOn with
     | h x => rfl
   exact congrArg (fun f ↦
     (sheafCompose (ProEt.topology X) (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).map
@@ -266,7 +266,7 @@ private def continuousIntegralScalarMap :
       ULift.{u + 1, u} (Padic.coefficientExtensionIntegers l L) :=
     RingHom.ulift (integralScalarIntegerInclusion l E L ι)
   have hc : Continuous φ := continuous_uliftUp.comp
-    ((hi.comp continuous_subtype_val).subtype_mk _ |>.comp continuous_uliftDown)
+    ((hi.comp continuous_subtypeVal).subtype_mk _ |>.comp continuous_uliftDown)
   exact continuousCoefficientMap φ hc X
 
 private theorem finite_scalar {i : E →ₐ[ℚ_[l]] PadicAlgCl l}

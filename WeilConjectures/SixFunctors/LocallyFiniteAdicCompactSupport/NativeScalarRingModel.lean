@@ -230,7 +230,7 @@ private theorem nativeScalarChartValue (l : ℕ) [Fact l.Prime] [NativeRings.{u}
   have h := hchart T E W
     ((coefficientMap (padicIntegersRingObjToContinuousMapRingObj l E) T).hom.app W s) x
   have hn := chartComparison_naturality T (PadicAlgCl.integers l E.1) E.1
-    (PadicAlgCl.integers l E.1).toSubring.subtype continuous_subtype_val
+    (PadicAlgCl.integers l E.1).toSubring.subtype continuous_subtypeVal
   have hn' := ConcreteCategory.congr_hom
     (congr_app (congrArg (fun f : condensedRingObj
       (Profinite.continuousMapRingObj (PadicAlgCl.integers l E.1)) T ⟶

@@ -60,10 +60,10 @@ theorem exists_affineOpen_closed_stratum (Y : Scheme.{u}) (N : ℕ)
         have hxW : (x.1 : Y) ∈ W := hVW x.property
         exact hSk ▸ ⟨hxW, hx⟩
     rw [hpre]
-    exact hZ.preimage continuous_subtype_val
+    exact hZ.preimage continuous_subtypeVal
   · intro i
     constructor
-    · exact (hlocallyClosed i).preimage continuous_subtype_val
+    · exact (hlocallyClosed i).preimage continuous_subtypeVal
     · exact (hconstructible i).preimage_of_isOpenEmbedding
         V.2.isOpenEmbedding_subtypeVal
   · have hC : Topology.IsConstructible

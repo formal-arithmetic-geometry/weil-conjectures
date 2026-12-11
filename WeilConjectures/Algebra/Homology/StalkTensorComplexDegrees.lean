@@ -97,7 +97,7 @@ theorem exists_stalk_tensor_degree_iso
   have hh : (PreservesCoproduct.iso T ((A F K).mapObjFun π n)).hom =
       inv (sigmaComparison T ((A F K).mapObjFun π n)) := by
     apply (cancel_mono (sigmaComparison T ((A F K).mapObjFun π n))).1
-    simp only [← PreservesCoproduct.inv_hom, Iso.hom_inv_id, IsIso.inv_hom_id]
+    simp only [← PreservesCoproduct.iso_inv, Iso.hom_inv_id, IsIso.inv_hom_id]
   rw [hh]
   rw [map_ι_comp_inv_sigmaComparison, Sigma.ι_mapIso_hom]
   rfl

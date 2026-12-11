@@ -70,30 +70,30 @@ theorem cohomology_vanishing_of_closed_union
     IsZero (Sheaf.H' F q (⊤ : Opens ((Z ⊔ W : Closeds X) : Set X))) := by
   let T := TopCat.of ↥((Z ⊔ W : Closeds X) : Set X)
   let U : Opens T := ⟨Subtype.val ⁻¹' (Z : Set X)ᶜ,
-    Z.isClosed.isOpen_compl.preimage continuous_subtype_val⟩
+    Z.isClosed.isOpen_compl.preimage continuous_subtypeVal⟩
   let D := TopCat.of ↥((U : Set T)ᶜ)
   let C := TopCat.of ↥(closure (U : Set T))
   have hT : Topology.IsClosedEmbedding (Subtype.val : T → X) :=
     (Z ⊔ W).isClosed.isClosedEmbedding_subtypeVal
   have hD : IsClosed ((U : Set T)ᶜ) := U.isOpen.isClosed_compl
   have hCW : closure (U : Set T) ⊆ Subtype.val ⁻¹' (W : Set X) := by
-    apply closure_minimal _ (W.isClosed.preimage continuous_subtype_val)
+    apply closure_minimal _ (W.isClosed.preimage continuous_subtypeVal)
     intro x hx
     have hxZW : x.val ∈ (Z : Set X) ∪ (W : Set X) := x.property
     exact hxZW.resolve_left hx
-  let iD : D ⟶ T := TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
+  let iD : D ⟶ T := TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
   let kZ : D ⟶ TopCat.of ↥(Z : Set X) :=
     TopCat.ofHom ⟨fun x ↦ ⟨x.val.val, by
       have hx : ¬¬ x.val.val ∈ (Z : Set X) := x.property
       exact Classical.not_not.mp hx⟩,
-      (continuous_subtype_val.comp continuous_subtype_val).subtype_mk
+      (continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk
         (fun x : D ↦ Classical.not_not.mp x.property)⟩
   have hkZ : Topology.IsClosedEmbedding kZ := by
     apply Topology.IsClosedEmbedding.of_comp Topology.IsEmbedding.subtypeVal
     exact hT.comp hD.isClosedEmbedding_subtypeVal
   let kW : C ⟶ TopCat.of ↥(W : Set X) :=
     TopCat.ofHom ⟨fun x ↦ ⟨x.val.val, hCW x.property⟩,
-      (continuous_subtype_val.comp continuous_subtype_val).subtype_mk
+      (continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk
         (fun x : C ↦ hCW x.property)⟩
   have hkW : Topology.IsClosedEmbedding kW := by
     apply Topology.IsClosedEmbedding.of_comp Topology.IsEmbedding.subtypeVal

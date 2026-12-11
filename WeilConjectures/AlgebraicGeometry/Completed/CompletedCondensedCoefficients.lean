@@ -348,14 +348,14 @@ private noncomputable abbrev integralPresheafMap :
     coefficientPresheaf.{u} (continuousIntegers ℓ E) ⟶ coefficientPresheaf E :=
   Functor.whiskerRight
     (Profinite.continuousMapRingPresheafMap (continuousIntegers ℓ E).subtype
-      continuous_subtype_val) (forget₂ RingCat Ab)
+      continuous_subtypeVal) (forget₂ RingCat Ab)
 
 private noncomputable def localizationLegHom (n : ℕ) :
     coefficientPresheaf.{u} (continuousIntegers ℓ E) ⟶ coefficientPresheaf E where
   app S := AddCommGrpCat.ofHom
     { toFun x := ULift.up
         (⟨fun s ↦ (x.down s : E) / (ℓ : E) ^ n,
-          (continuous_subtype_val.comp x.down.continuous).div_const _⟩ : C(S.unop, E))
+          (continuous_subtypeVal.comp x.down.continuous).div_const _⟩ : C(S.unop, E))
       map_zero' := by apply ULift.ext; ext; simp
       map_add' x y := by
         apply ULift.ext
@@ -417,7 +417,7 @@ private noncomputable def localizationCoconeIsColimit :
     isColimitOfReflects (forget Ab.{u + 1}) ?_
   refine Types.FilteredColimit.isColimitOf' _ _ ?_ ?_
   · intro x
-    let φ := (continuousIntegers ℓ E).subtype.compLeftContinuous S.unop continuous_subtype_val
+    let φ := (continuousIntegers ℓ E).subtype.compLeftContinuous S.unop continuous_subtypeVal
     let := φ.toAlgebra
     have hloc := continuousIntegralFunctions_isLocalization ℓ E S.unop
     obtain ⟨n, a, ha⟩ := IsLocalization.Away.surj
@@ -630,12 +630,12 @@ private theorem completedIntegralRegularTelescopeFor
       ∃ e : c.pt ≅ (Mod.comap (D := Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
           (coefficientMap (((sheafCompose (coherentTopology Profinite.{u})
             (forget₂ RingCat.{u + 1} Ab.{u + 1})).map
-              (Profinite.continuousMapRingSheafMap O.subtype continuous_subtype_val))) X)).obj
+              (Profinite.continuousMapRingSheafMap O.subtype continuous_subtypeVal))) X)).obj
           (Mod.regular (condensedRingObj (Profinite.continuousMapRingObj E) X)),
         (c.ι.app 0 ≫ e.hom).hom = coefficientMap
           (((sheafCompose (coherentTopology Profinite.{u})
             (forget₂ RingCat.{u + 1} Ab.{u + 1})).map
-              (Profinite.continuousMapRingSheafMap O.subtype continuous_subtype_val))) X := by
+              (Profinite.continuousMapRingSheafMap O.subtype continuous_subtypeVal))) X := by
   subst O
   exact completedIntegralRegularTelescope ℓ E X
 

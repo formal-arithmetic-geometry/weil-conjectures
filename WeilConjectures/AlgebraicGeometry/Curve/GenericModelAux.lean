@@ -84,7 +84,7 @@ lemma finite_compl_of_dense_of_topologicalKrullDim_le_one {X : Type*} [Topologic
     intro z _
     obtain ⟨ζ, hζ, hζz⟩ := exists_mem_irreducibleComponents_specializes z
     have : z = ζ := by
-      have h1 := key ζ.1 z.1 ζ.2 (hζz.map continuous_subtype_val)
+      have h1 := key ζ.1 z.1 ζ.2 (hζz.map continuous_subtypeVal)
       exact Subtype.ext h1
     rw [this]
     exact hζ
@@ -194,10 +194,10 @@ lemma exists_genericPoint_mem_forall_notMem {Z S : Scheme.{u}} (g : Z ⟶ S)
     exact ⟨⟨w, subset_closure hw⟩, hw, rfl⟩
   have hyO : y.1 ∈ O :=
     mem_of_dense_of_closure_mem_irreducibleComponents hfin hdense
-      (hO.preimage continuous_subtype_val) hy
+      (hO.preimage continuous_subtypeVal) hy
   have hsp : g y.1 ⤳ genericPoint S := by
     rw [← hz]
-    exact (hyz.map continuous_subtype_val).map g.continuous
+    exact (hyz.map continuous_subtypeVal).map g.continuous
   exact h _ hyO (eq_genericPoint_of_specializes hsp)
 
 /-- **The relative dimension of a smooth morphism is read off on the generic fibre.** Let

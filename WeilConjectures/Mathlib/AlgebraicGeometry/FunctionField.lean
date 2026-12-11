@@ -60,12 +60,12 @@ theorem isIntegrallyClosed_of_isIntegrallyClosed_stalk_of_mem {X : Scheme.{u}} [
     refine isIntegrallyClosedIn_iff.mpr ⟨hinj, fun {g} hg ↦ ?_⟩
     have H (y : U) : ∃ (V : X.Opens) (hyV : (y : X) ∈ V) (hVU : V ≤ U) (t : Γ(X, V)),
         @Scheme.germToFunctionField X _ V ⟨⟨y, hyV⟩⟩ t = g := by
-      have := hX y y.2
+      have := hX y y.property
       obtain ⟨s, hs⟩ := (IsIntegrallyClosed.isIntegral_iff (R := X.presheaf.stalk y)).mp
         (hg.tower_top (A := X.presheaf.stalk y))
       obtain ⟨W, hyW, t, rfl⟩ := X.presheaf.exists_germ_eq s
       have : Nonempty W := ⟨⟨y, hyW⟩⟩
-      refine ⟨W ⊓ U, ⟨hyW, y.2⟩, inf_le_right, X.presheaf.map (homOfLE inf_le_left).op t, ?_⟩
+      refine ⟨W ⊓ U, ⟨hyW, y.property⟩, inf_le_right, X.presheaf.map (homOfLE inf_le_left).op t, ?_⟩
       rw [← hs, Scheme.algebraMap_germ_eq_germToFunctionField]
       exact X.presheaf.germ_res_apply _ _ _ t
     choose V hyV hVU t ht using H
@@ -93,10 +93,10 @@ theorem exists_germToFunctionField_eq {X : Scheme.{u}} [IsIntegral X] (U : X.Ope
     ∃ s : Γ(X, U), X.germToFunctionField U s = g := by
   have H (y : U) : ∃ (V : X.Opens) (hyV : (y : X) ∈ V) (hVU : V ≤ U) (t : Γ(X, V)),
       @Scheme.germToFunctionField X _ V ⟨⟨y, hyV⟩⟩ t = g := by
-    obtain ⟨s, hs⟩ := hg y y.2
+    obtain ⟨s, hs⟩ := hg y y.property
     obtain ⟨W, hyW, t, rfl⟩ := X.presheaf.exists_germ_eq s
     have : Nonempty W := ⟨⟨y, hyW⟩⟩
-    refine ⟨W ⊓ U, ⟨hyW, y.2⟩, inf_le_right, X.presheaf.map (homOfLE inf_le_left).op t, ?_⟩
+    refine ⟨W ⊓ U, ⟨hyW, y.property⟩, inf_le_right, X.presheaf.map (homOfLE inf_le_left).op t, ?_⟩
     rw [← hs, Scheme.algebraMap_germ_eq_germToFunctionField]
     exact X.presheaf.germ_res_apply _ _ _ t
   choose V hyV hVU t ht using H

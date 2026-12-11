@@ -53,7 +53,7 @@ lemma continuous_integersInclusion :
   Continuous.subtype_mk (f := fun x : integers l E ↦ IntermediateField.inclusion h (x : E))
     ((continuous_induced_rng (f := algebraMap F (PadicAlgCl l))).mpr
       (show Continuous fun x : integers l E ↦ algebraMap E (PadicAlgCl l) (x : E) from
-        continuous_induced_dom.comp continuous_subtype_val)) _
+        continuous_induced_dom.comp continuous_subtypeVal)) _
 
 /-- The inclusion `𝒪_{E,X} ⟶ 𝒪_{F,X}` for subextensions `E ⊆ F` of `ℚ̄_ℓ`. -/
 noncomputable def padicIntegersSheafMapOfLE :

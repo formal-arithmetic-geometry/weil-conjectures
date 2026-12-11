@@ -276,7 +276,7 @@ def Scheme.IsFiniteLocallyConstantSheaf.galoisRepTensorEquiv
       | add t t' ht ht' => simp only [map_add, ht, ht']
     ext w
     obtain ⟨t, rfl⟩ := e.symm.surjective w
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, key]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, key]
     change e (e.symm _) = (h₁.galoisRep s G).tprod (h₂.galoisRep s G) g (e (e.symm t))
     rw [e.apply_symm_apply, e.apply_symm_apply]
 

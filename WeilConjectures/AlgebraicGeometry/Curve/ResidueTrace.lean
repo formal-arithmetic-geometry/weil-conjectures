@@ -245,7 +245,7 @@ lemma residueTrace_symm_mk_eq_residueSum [NoetherianSpace X] [Smooth (X ↘ Spec
       Modules.stalkLattice k (differentialsToGeneric k X) x.1) :
     residueTrace k X ((differentialsH1Equiv k hdim).symm (Submodule.Quotient.mk d)) =
       residueSum k X d := by
-  rw [residueTrace, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply,
+  rw [residueTrace, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply,
     Submodule.liftQ_apply]
 
 /-- **The formula for the residue trace.** If the class in `H¹(X, ω)` is represented by

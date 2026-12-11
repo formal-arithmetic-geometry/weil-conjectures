@@ -149,7 +149,7 @@ lemma genericFiberDim_add_one_le_of_generalizes {W X S : Scheme.{u}} [Irreducibl
   have : QuasiSober G := ((f).fiberHomeo (genericPoint S)).symm.isClosedEmbedding.quasiSober
   have hFc : IsClosed (Set.inclusion hFG '' Set.univ : Set G) := by
     rw [Set.image_univ, Set.range_inclusion]
-    convert i.isClosedEmbedding.isClosed_range.preimage continuous_subtype_val using 1
+    convert i.isClosedEmbedding.isClosed_range.preimage continuous_subtypeVal using 1
     ext x
     simp [F]
   have : QuasiSober F := by

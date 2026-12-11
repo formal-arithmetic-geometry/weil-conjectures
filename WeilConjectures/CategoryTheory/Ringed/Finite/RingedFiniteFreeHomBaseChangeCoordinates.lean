@@ -328,7 +328,7 @@ private theorem ordinaryBasisIso_ι (φ : R ⟶ S) (d : ℕ)
       (regularTensorIso M).inv ≫ ((ιFree (ULift.up i) ≫ e.inv) ▷ M) ≫
         (SheafOfModules.IndFiniteFree.exists_extensionTensorComparison φ M).choose.hom := by
   dsimp only [ordinaryBasisIso, Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom,
-    PreservesCoproduct.inv_hom]
+    PreservesCoproduct.iso_inv]
   simp only [biproduct.isoCoproduct_hom, biproduct.ι_desc_assoc]
   rw [Sigma.whiskerEquiv_hom, Sigma.ι_comp_map'_assoc,
     ι_comp_sigmaComparison_assoc]

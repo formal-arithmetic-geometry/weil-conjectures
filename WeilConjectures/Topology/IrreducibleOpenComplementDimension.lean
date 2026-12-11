@@ -35,7 +35,7 @@ theorem irreducible_open_complement_dimension
   let Z := ↥((U : Set X)ᶜ)
   let full : IrreducibleCloseds X :=
     ⟨Set.univ, IrreducibleSpace.isIrreducible_univ X, isClosed_univ⟩
-  let f := IrreducibleCloseds.map (Subtype.val : Z → X) continuous_subtype_val
+  let f := IrreducibleCloseds.map (Subtype.val : Z → X) continuous_subtypeVal
   have hf : StrictMono f :=
     IrreducibleCloseds.map_strictMono_of_isInducing Topology.IsInducing.subtypeVal
   have hproper (c : IrreducibleCloseds Z) : f c < full := by

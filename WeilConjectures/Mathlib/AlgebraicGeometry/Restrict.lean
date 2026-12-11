@@ -66,7 +66,7 @@ lemma Scheme.Hom.range_eq_range_ι_of_opensRange_eq (f : X ⟶ Y) [IsOpenImmersi
 
 /-- Membership in the range of the inclusion of a smaller open. -/
 lemma mem_opensRange_homOfLE {X : Scheme.{u}} {U V : X.Opens} (hUV : U ≤ V)
-    (x : V.toScheme) : x ∈ (X.homOfLE hUV).opensRange ↔ x.1 ∈ U := by
+    (x : V.toScheme) : x ∈ (X.homOfLE hUV).opensRange ↔ x.val ∈ U := by
   rw [Scheme.opensRange_homOfLE]
   exact Iff.rfl
 
@@ -124,7 +124,7 @@ lemma isPullback_resLE_homOfLE {X Y : Scheme.{u}} (f : X ⟶ Y) {U W : Y.Opens} 
     simp [Scheme.Hom.resLE_comp_ι]
   · rw [Scheme.opensRange_homOfLE, Scheme.opensRange_homOfLE, ← Scheme.Hom.comp_preimage,
       Scheme.Hom.resLE_comp_ι, Scheme.Hom.comp_preimage]
-    refine le_antisymm (fun x hx ↦ hpb ⟨x.2, hx⟩) (fun x hx ↦ e' hx)
+    refine le_antisymm (fun x hx ↦ hpb ⟨x.property, hx⟩) (fun x hx ↦ e' hx)
 
 /-- If `f.appLE U V e` is surjective, so is the map induced by the restriction `f.resLE U V e`
 on global sections. -/
@@ -146,7 +146,7 @@ of points of `W₁` mapping into `V` is an open `W ≤ W₁` of `X`, and `F` res
 lemma exists_opens_restrict_preimage {X Z : Scheme.{u}} (W₁ : X.Opens)
     (F : W₁.toScheme ⟶ Z) (V : Z.Opens) :
     ∃ (W : X.Opens) (hW : W ≤ W₁) (F' : W.toScheme ⟶ V.toScheme),
-      F' ≫ V.ι = X.homOfLE hW ≫ F ∧ ∀ x : W₁.toScheme, x.1 ∈ W ↔ F x ∈ V := by
+      F' ≫ V.ι = X.homOfLE hW ≫ F ∧ ∀ x : W₁.toScheme, x.val ∈ W ↔ F x ∈ V := by
   have hle : W₁.ι ''ᵁ (F ⁻¹ᵁ V) ≤ W₁ := W₁.ι_image_le _
   have hsub : Set.range (W₁.ι ''ᵁ (F ⁻¹ᵁ V)).ι.base ⊆
       Set.range ((F ⁻¹ᵁ V).ι ≫ W₁.ι).base := by

@@ -56,8 +56,8 @@ theorem exists_smoothAtPrime_conormal_data
                   (Ideal.Quotient.mk (Ideal.span (Set.range f)) a))
                 (Ideal.span (Set.range f)).Cotangent
                 ((Ideal.span (Set.range f)).toCotangent
-                  ⟨f (e j).1,
-                    Ideal.subset_span ⟨(e j).1, rfl⟩⟩)) := by
+                  ⟨f (e j).val,
+                    Ideal.subset_span ⟨(e j).val, rfl⟩⟩)) := by
   classical
   let P := MvPolynomial (Fin n) R
   let I : Ideal P := Ideal.span (Set.range f)
@@ -65,7 +65,7 @@ theorem exists_smoothAtPrime_conormal_data
   let v : Fin m → I := fun i ↦ ⟨f i, Ideal.subset_span ⟨i, rfl⟩⟩
   let x : Fin m → I.Cotangent := fun i ↦ I.toCotangent (v i)
   have hv : Submodule.span P (Set.range v) = ⊤ :=
-    (Submodule.span_range_subtype_eq_top_iff I (fun i ↦ (v i).2)).mpr rfl
+    (Submodule.span_range_subtype_eq_top_iff I (fun i ↦ (v i).property)).mpr rfl
   have hxP : Submodule.span P (Set.range x) = ⊤ := by
     change Submodule.span P (Set.range (I.toCotangent ∘ v)) = ⊤
     rw [Set.range_comp, ← Submodule.map_span, hv, Submodule.map_top, I.toCotangent_range]
@@ -98,7 +98,7 @@ theorem exists_smoothAtPrime_conormal_data
       ∃ bs : Module.Basis (Fin c) (Localization.Away (Ideal.Quotient.mk I a))
           (LocalizedModule.Away (Ideal.Quotient.mk I a) I.Cotangent),
         ∀ j : Fin c, bs j = LocalizedModule.mkLinearMap
-          (Submonoid.powers (Ideal.Quotient.mk I a)) I.Cotangent (x (e j).1)
+          (Submonoid.powers (Ideal.Quotient.mk I a)) I.Cotangent (x (e j).val)
     rw [ha]
     exact ⟨e, bs, hbs⟩
 end Algebra

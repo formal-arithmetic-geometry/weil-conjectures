@@ -53,7 +53,7 @@ lemma continuous_algebraMap_integers :
     letI := normedFieldOfAlgebra l E
     Continuous (algebraMap (integers l E) (PadicAlgCl l)) :=
   letI := normedFieldOfAlgebra l E
-  (continuous_induced_dom (f := algebraMap E (PadicAlgCl l))).comp continuous_subtype_val
+  (continuous_induced_dom (f := algebraMap E (PadicAlgCl l))).comp continuous_subtypeVal
 
 /-- `𝒪_E` is a topological ring, as a subring of `E`. -/
 lemma isTopologicalRing_integers :
@@ -93,7 +93,7 @@ lemma continuous_integersPadicIntHom :
   have : (algebraMap E (PadicAlgCl l)) ∘ (fun z : ℤ_[l] ↦ algebraMap ℚ_[l] E (z : ℚ_[l])) =
       (algebraMap ℚ_[l] (PadicAlgCl l)) ∘ (fun z : ℤ_[l] ↦ (z : ℚ_[l])) :=
     funext fun z ↦ (IsScalarTower.algebraMap_apply ℚ_[l] E (PadicAlgCl l) _).symm
-  exact this ▸ (continuous_algebraMap_padic l).comp continuous_subtype_val
+  exact this ▸ (continuous_algebraMap_padic l).comp continuous_subtypeVal
 
 end PadicAlgCl
 

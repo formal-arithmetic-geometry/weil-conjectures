@@ -185,7 +185,7 @@ theorem exists_isFinite_toIteratedAffineLine_basicOpen {X Y : Scheme.{u}} (f : X
   obtain ⟨s₀, hs₀, d, t, H⟩ := Algebra.FiniteType.exists_finite_aeval_away Γ(Y, U) Γ(X, f ⁻¹ᵁ U)
   refine ⟨s₀, hs₀, d, fun s hs₀s hs ↦ ?_⟩
   have hsY : (Y.basicOpen s : Set Y).Nonempty := by
-    rw [Set.nonempty_iff_ne_empty, Ne, TopologicalSpace.Opens.coe_eq_empty, basicOpen_eq_bot_iff]
+    rw [Set.ne_empty_iff_nonempty, Ne, TopologicalSpace.Opens.coe_eq_empty, basicOpen_eq_bot_iff]
     exact hs
   have hV : IsAffineOpen (Y.basicOpen s) := hU.basicOpen s
   have : Nonempty (Y.basicOpen s) := hsY.to_subtype
@@ -260,7 +260,7 @@ theorem exists_dense_isFinite_toIteratedAffineLine {X Y : Scheme.{u}} (f : X ⟶
     refine (injective_iff_map_eq_zero _).mpr fun a ha ↦ ?_
     by_contra ha0
     have hne : (Y.basicOpen a : Set Y).Nonempty := by
-      rw [Set.nonempty_iff_ne_empty, Ne, TopologicalSpace.Opens.coe_eq_empty,
+      rw [Set.ne_empty_iff_nonempty, Ne, TopologicalSpace.Opens.coe_eq_empty,
         basicOpen_eq_bot_iff]
       exact ha0
     obtain ⟨x, hx⟩ := f.denseRange.exists_mem_open (Y.basicOpen a).isOpen hne
@@ -274,7 +274,7 @@ theorem exists_dense_isFinite_toIteratedAffineLine {X Y : Scheme.{u}} (f : X ⟶
   rw [hr] at hdim
   obtain rfl : d = r := by exact_mod_cast hdim.symm
   have hsY : (Y.basicOpen s : Set Y).Nonempty := by
-    rw [Set.nonempty_iff_ne_empty, Ne, TopologicalSpace.Opens.coe_eq_empty, basicOpen_eq_bot_iff]
+    rw [Set.ne_empty_iff_nonempty, Ne, TopologicalSpace.Opens.coe_eq_empty, basicOpen_eq_bot_iff]
     exact hs
   exact ⟨Y.basicOpen s, (Y.basicOpen s).isOpen.dense hsY, ν, hfin, hsurj, hν⟩
 
@@ -431,7 +431,7 @@ lemma Scheme.Hom.exists_hasNoetherPartitionOver_nonempty [IsNoetherian Y] [Quasi
   have hIp : I ≤ p := hp.1.2
   obtain ⟨f₀, hf₀, hf₀p⟩ : ∃ f₀ ∈ ((I.finite_minimalPrimes_of_isNoetherianRing).toFinset.erase
       p).inf id, f₀ ∉ p := by
-    refine IsConcreteLE.not_le_iff_exists.mp fun hle ↦ ?_
+    refine not_le_iff_exists_mem_notMem.mp fun hle ↦ ?_
     obtain ⟨p', hp', hp'p⟩ := (Ideal.IsPrime.inf_le' this).mp hle
     rw [Finset.mem_erase, Set.Finite.mem_toFinset] at hp'
     exact hp'.1 (le_antisymm hp'p (hp.2 ⟨hp'.2.1.1, hp'.2.1.2⟩ hp'p))
@@ -511,7 +511,7 @@ lemma Scheme.Hom.exists_hasNoetherPartitionOver_nonempty [IsNoetherian Y] [Quasi
     exact ⟨⟨Q, hQD⟩, by simp [h, hQ]⟩
   have hZ₁ne : (Set.range (D.ι ≫ h)).Nonempty := by
     have : (D : Set (Spec A')).Nonempty := by
-      rw [Set.nonempty_iff_ne_empty, Ne, TopologicalSpace.Opens.coe_eq_empty,
+      rw [Set.ne_empty_iff_nonempty, Ne, TopologicalSpace.Opens.coe_eq_empty,
         basicOpen_eq_bot_iff]
       exact hs0
     obtain ⟨x, hx⟩ := this

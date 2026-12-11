@@ -145,14 +145,14 @@ private theorem normalization_comparison
     Algebra.WeaklyEtale.isIntegrallyClosedIn_tensorProduct A H K
   have : Algebra.IsIntegral D H := by
     let e : H ≃ₐ[D] D ⊗[C] A :=
-      AlgEquiv.ofRingEquiv (f := (Algebra.TensorProduct.comm C A D).toRingEquiv)
+      AlgEquiv.ofCommutes (e := (Algebra.TensorProduct.comm C A D).toRingEquiv)
         (fun d ↦ by
           change (Algebra.TensorProduct.comm C A D) (1 ⊗ₜ[C] d) = d ⊗ₜ[C] 1
           simp)
     exact e.isIntegral_iff.mpr inferInstance
   have : IsIntegralClosure H D U := IsIntegralClosure.of_isIntegrallyClosedIn
   obtain ⟨e₀, he₀⟩ := tensor_normalization_cancel C A K D
-  let e₁ : U ≃ₐ[D] T := AlgEquiv.ofRingEquiv (f := e₀) (by
+  let e₁ : U ≃ₐ[D] T := AlgEquiv.ofCommutes (e := e₀) (by
     intro d
     change e₀ ((1 ⊗ₜ[C] d) ⊗ₜ[A] (1 : K)) = (1 : K) ⊗ₜ[C] d
     rw [he₀]

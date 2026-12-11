@@ -120,7 +120,7 @@ theorem isZero_rightDerived_lowerStar_of_isZero_upperStar_compl_closure (hΛ : I
       Set.image_preimage_eq_of_subset (hrange ▸ subset_closure), ← hrange, Set.preimage_range]
   let φ : V → S₀ := fun v ↦ ⟨k v.1, v.2⟩
   have hφ : Topology.IsInducing φ :=
-    Topology.IsInducing.of_comp (by fun_prop) continuous_subtype_val (g := Subtype.val)
+    Topology.IsInducing.of_comp (by fun_prop) continuous_subtypeVal (g := Subtype.val)
       (k.isClosedEmbedding.isInducing.comp Topology.IsInducing.subtypeVal :
         Topology.IsInducing fun v : V ↦ k v.1)
   exact isZero_rightDerived_lowerStar_of_two_mul_lt Λ hΛ (k ≫ h) (𝟙 _) (k ≫ h)

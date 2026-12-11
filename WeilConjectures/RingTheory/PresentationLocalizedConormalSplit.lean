@@ -68,7 +68,7 @@ theorem localized_conormal_equiv
   have : Module.Projective S D := Module.Projective.of_equiv eD.symm
   obtain ⟨s, hs⟩ := (LinearMap.range d).mkQ.exists_rightInverse_of_surjective
     (LinearMap.range_eq_top.mpr (Submodule.mkQ_surjective _))
-  let e := ((LinearMap.exact_map_mkQ_range d).splitSurjectiveEquiv hd ⟨s, hs⟩).1
+  let e := ((LinearMap.exact_map_mkQ_range d).splitSurjectiveEquiv hd ⟨s, hs⟩).val
   let eW : W ≃ₗ[S] (Fin n → S) :=
     (G.cotangentSpaceBasis.baseChange S).equivFun
   exact ⟨((LinearEquiv.refl S _).prodCongr eD.symm).trans (e.symm.trans eW)⟩

@@ -163,12 +163,12 @@ private noncomputable def sectionCoordinates {I : Type v}
 private noncomputable def scalarSection (U : Profinite.{u}) (x : PadicAlgCl ℓ)
     (f : C(U, E)) : PadicAlgCl.finiteIntermediateFieldValued ℓ U :=
   ⟨⟨fun t ↦ (f t : PadicAlgCl ℓ) * x,
-    (continuous_subtype_val.comp f.continuous).mul_const x⟩, by
+    (continuous_subtypeVal.comp f.continuous).mul_const x⟩, by
       have hx : FiniteDimensional ℚ_[ℓ] ℚ_[ℓ]⟮x⟯ :=
         IntermediateField.adjoin.finiteDimensional (Algebra.IsIntegral.isIntegral x)
       refine ⟨E.1 ⊔ ℚ_[ℓ]⟮x⟯, inferInstance, fun t ↦ ?_⟩
-      exact mul_mem (IsConcreteLE.le_iff.mp le_sup_left (f t).property)
-        (IsConcreteLE.le_iff.mp le_sup_right (IntermediateField.mem_adjoin_simple_self _ _))⟩
+      exact mul_mem (IsMemLE.le_iff_mem_imp_mem.mp le_sup_left (f t).property)
+        (IsMemLE.le_iff_mem_imp_mem.mp le_sup_right (IntermediateField.mem_adjoin_simple_self _ _))⟩
 
 private noncomputable def scalarSectionHom (U : Profinite.{u}) (x : PadicAlgCl ℓ) :
     C(U, E) →+ PadicAlgCl.finiteIntermediateFieldValued ℓ U where

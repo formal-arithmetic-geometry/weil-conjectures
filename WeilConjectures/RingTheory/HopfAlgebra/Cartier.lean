@@ -483,7 +483,7 @@ theorem Bialgebra.exists_derivation_counitAlgHom_comp (d : A →ₗ[k] k)
       simp only [AlgebraTensorModule.curry_apply, curry_apply, LinearMap.coe_restrictScalars,
         LinearMap.coe_comp, Function.comp_apply, _root_.TensorProduct.map_tmul,
         LinearMap.id_apply, Algebra.linearMap_apply, LinearMap.mul'_apply,
-        LinearMap.rTensor_tmul, LinearEquiv.coe_coe, _root_.TensorProduct.lid_tmul]
+        LinearMap.rTensor_tmul, LinearEquiv.coe_toLinearMap, _root_.TensorProduct.lid_tmul]
       rw [← Algebra.commutes, Bialgebra.counit_mul, Bialgebra.counit_algebraMap, map_smul,
         smul_eq_mul, mul_comm]
     have h' := LinearMap.congr_fun h (comul a)

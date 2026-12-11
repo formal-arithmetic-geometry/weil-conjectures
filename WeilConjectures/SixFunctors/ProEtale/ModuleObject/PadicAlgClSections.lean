@@ -82,7 +82,7 @@ lemma unitHomEval_subfieldSectionRingHom (f : C(X, E)) :
 
 /-- The inclusion `E ⊆ F` of finite subextensions, as a continuous map. -/
 noncomputable def subfieldInclusion {E F : FiniteIntermediateField ℓ} (h : E ≤ F) : C(E, F) :=
-  ⟨IntermediateField.inclusion h, continuous_subtype_val.subtype_mk _⟩
+  ⟨IntermediateField.inclusion h, continuous_subtypeVal.subtype_mk _⟩
 
 variable {E} in
 /-- The global sections of `E_X` given by continuous maps are compatible with the inclusions
@@ -92,11 +92,11 @@ lemma Γ_map_padicSubfieldRingObjMap_subfieldSectionRingHom {F : FiniteIntermedi
     Γ.map (padicSubfieldRingObjMap X ℓ h) (subfieldSectionRingHom ℓ X E f) =
       subfieldSectionRingHom ℓ X F ((subfieldInclusion ℓ h).comp f) := by
   have hn := continuousMapComparison_naturality X (IntermediateField.inclusion h).toRingHom
-    (continuous_subtype_val.subtype_mk _)
+    (continuous_subtypeVal.subtype_mk _)
   have hn' : inv (continuousMapComparison X E) ≫ padicSubfieldRingObjMap X ℓ h =
       (sheafCompose (ProEt.topology X) (forget₂ RingCat.{u + 1} Ab.{u + 1})).map
         (continuousMapRingSheafMap X (IntermediateField.inclusion h).toRingHom
-          (continuous_subtype_val.subtype_mk _)) ≫ inv (continuousMapComparison X F) := by
+          (continuous_subtypeVal.subtype_mk _)) ≫ inv (continuousMapComparison X F) := by
     rw [IsIso.inv_comp_eq, ← Category.assoc, ← hn, Category.assoc, IsIso.hom_inv_id,
       Category.comp_id]
     rfl
@@ -298,7 +298,7 @@ lemma padicAlgClSectionRingHom_bijective : Function.Bijective (padicAlgClSection
     exact Subtype.ext (ContinuousMap.ext fun x ↦
       congrArg (fun k : C(X, F) ↦ ((k x : F) : PadicAlgCl ℓ)) h0)
   · obtain ⟨E, f, rfl⟩ := exists_subfieldToPadicAlgClSection_eq s
-    refine ⟨⟨⟨fun x ↦ ((f x : E.1) : PadicAlgCl ℓ), continuous_subtype_val.comp f.continuous⟩,
+    refine ⟨⟨⟨fun x ↦ ((f x : E.1) : PadicAlgCl ℓ), continuous_subtypeVal.comp f.continuous⟩,
       E.1, E.2, fun x ↦ (f x).2⟩, ?_⟩
     exact padicAlgClSectionFun_eq _ E (fun x ↦ (f x).2)
 

@@ -96,13 +96,13 @@ theorem Modules.subsingleton_H_of_topologicalKrullDim_lt {X : Scheme.{u}} [IsNoe
         NatIso.ofComponents (fun U ↦ by
           letI : Unique (U.unop ⟶ (⊤ : X.Opens)) :=
             ⟨⟨homOfLE le_top⟩, fun f ↦ Subsingleton.elim f _⟩
-          exact ((FreeAbelianGroup.uniqueEquiv _).trans AddEquiv.ulift.symm).toAddCommGrpIso)
+          exact ((FreeAddCommGroup.uniqueEquiv _).trans AddEquiv.ulift.symm).toAddCommGrpIso)
           (by
             intro U V f
             ext g
-            change ULift.up ((FreeAbelianGroup.lift fun _ ↦ (1 : ℤ))
-                (FreeAbelianGroup.map (fun g ↦ f.unop ≫ g) g)) =
-              ULift.up ((FreeAbelianGroup.lift fun _ ↦ (1 : ℤ)) g)
+            change ULift.up ((FreeAddCommGroup.lift fun _ ↦ (1 : ℤ))
+                (FreeAddCommGroup.map (fun g ↦ f.unop ≫ g) g)) =
+              ULift.up ((FreeAddCommGroup.lift fun _ ↦ (1 : ℤ)) g)
             rw [← FreeAbelianGroup.lift_comp]
             rfl)
       let e' := (presheafToSheaf (Opens.grothendieckTopology X) AddCommGrpCat).mapIso e

@@ -177,7 +177,7 @@ variable {n S} in
 @[simp]
 lemma evalSectionsAway_X (i : n) (j : {j : n // j ≠ i}) :
     evalSectionsAway s i (MvPolynomial.X j) =
-      IsLocalization.mk' (Localization.Away (s i)) (s j.1)
+      IsLocalization.mk' (Localization.Away (s i)) (s j.val)
         (⟨s i, Submonoid.mem_powers _⟩ : Submonoid.powers (s i)) := by
   rw [evalSectionsAway, CommRingCat.comp_apply]
   change ((IsLocalization.map (Localization.Away (s i)) (evalSections s)
@@ -187,7 +187,7 @@ lemma evalSectionsAway_X (i : n) (j : {j : n // j ≠ i}) :
     HomogeneousLocalization.algebraMap_apply, HomogeneousLocalization.Away.val_mk,
     Localization.mk_eq_mk', IsLocalization.map_mk']
   congr 1
-  · exact evalSections_X s j.1
+  · exact evalSections_X s j.val
   · exact Subtype.ext (by simp)
 
 set_option backward.isDefEq.respectTransparency.types false in
@@ -220,7 +220,7 @@ theorem homOfSections_resLE_standardOpenIso_hom (i : n) :
     (homOfSections g s hs).resLE (standardOpen n S i) (X.basicOpen (s i))
         (homOfSections_preimage_standardOpen g s hs i).ge ≫ (standardOpenIso n S i).hom =
       AffineSpace.homOfVector ((X.basicOpen (s i)).ι ≫ g)
-        (fun j ↦ X.divBasicOpen (s j.1) (s i)) := by
+        (fun j ↦ X.divBasicOpen (s j.val) (s i)) := by
   refine AffineSpace.hom_ext ?_ fun j ↦ ?_
   · rw [Category.assoc, standardOpenIso_hom_over, homOfSections_resLE_ι_over,
       AffineSpace.homOfVector_over]

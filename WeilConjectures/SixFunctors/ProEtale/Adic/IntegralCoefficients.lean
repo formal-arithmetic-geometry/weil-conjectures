@@ -218,7 +218,7 @@ variable (l : ℕ) [Fact l.Prime] (T : Type*) [TopologicalSpace T]
 /-- The function `T → ℚ̄_ℓ` underlying an integral function `T → ℤ_ℓ`. -/
 noncomputable def integralCoe (f : C(T, ℤ_[l])) : C(T, PadicAlgCl l) :=
   ⟨fun t ↦ algebraMap ℚ_[l] (PadicAlgCl l) (f t),
-    (continuous_algebraMap ℚ_[l] (PadicAlgCl l)).comp (continuous_subtype_val.comp f.continuous)⟩
+    (continuous_algebraMap ℚ_[l] (PadicAlgCl l)).comp (continuous_subtypeVal.comp f.continuous)⟩
 
 /-- An integral function `T → ℤ_ℓ` is a locally finite function `T → ℚ̄_ℓ`: its values lie in
 the line `ℚ_ℓ`. -/

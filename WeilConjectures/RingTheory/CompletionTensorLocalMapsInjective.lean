@@ -54,17 +54,17 @@ theorem completion_tensor_localMaps_injective
     let C := AdicCompletion m A
     let Q := p.primesOver S
     let D := fun q : Q ↦
-      AdicCompletion (IsLocalRing.maximalIdeal (Localization.AtPrime q.1))
-        (Localization.AtPrime q.1)
+      AdicCompletion (IsLocalRing.maximalIdeal (Localization.AtPrime q.val))
+        (Localization.AtPrime q.val)
     letI := Algebra.TensorProduct.rightAlgebra (R := R) (A := C) (B := S)
     ∀ (f : (C ⊗[R] S) →ₐ[S] (∀ q : Q, D q)),
       (∀ (q : Q) (n : ℕ) (a : C) (r : A),
         evalₐ m n a = Ideal.Quotient.mk (m ^ n) r →
-        evalₐ (IsLocalRing.maximalIdeal (Localization.AtPrime q.1)) n
+        evalₐ (IsLocalRing.maximalIdeal (Localization.AtPrime q.val)) n
             (f (a ⊗ₜ[R] (1 : S)) q) =
-          Ideal.Quotient.mk ((IsLocalRing.maximalIdeal (Localization.AtPrime q.1)) ^ n)
-            (Localization.localRingHom p q.1 (algebraMap R S)
-              (Ideal.LiesOver.over (P := q.1) (p := p)) r)) →
+          Ideal.Quotient.mk ((IsLocalRing.maximalIdeal (Localization.AtPrime q.val)) ^ n)
+            (Localization.localRingHom p q.val (algebraMap R S)
+              (Ideal.LiesOver.over (P := q.val) (p := p)) r)) →
       Function.Injective f := by
   classical
   dsimp only
@@ -74,8 +74,8 @@ theorem completion_tensor_localMaps_injective
   let C := AdicCompletion m A
   let Q := p.primesOver S
   let D := fun q : Q ↦
-    AdicCompletion (IsLocalRing.maximalIdeal (Localization.AtPrime q.1))
-      (Localization.AtPrime q.1)
+    AdicCompletion (IsLocalRing.maximalIdeal (Localization.AtPrime q.val))
+      (Localization.AtPrime q.val)
   let := Algebra.TensorProduct.rightAlgebra (R := R) (A := C) (B := S)
   suffices hzero : ∀ x : C ⊗[R] S, f x = 0 → x = 0 by
     intro x y hxy
@@ -89,23 +89,23 @@ theorem completion_tensor_localMaps_injective
   choose r hr using fun a : C ↦ Ideal.Quotient.mk_surjective (evalₐ m k a)
   have hlocal (q : Q) :
       ∑ i ∈ t, Ideal.Quotient.mk
-        ((IsLocalRing.maximalIdeal (Localization.AtPrime q.1)) ^ k)
-        (Localization.localRingHom p q.1 (algebraMap R S)
-          (Ideal.LiesOver.over (P := q.1) (p := p)) (r i.1) *
-          algebraMap S (Localization.AtPrime q.1) i.2) = 0 := by
+        ((IsLocalRing.maximalIdeal (Localization.AtPrime q.val)) ^ k)
+        (Localization.localRingHom p q.val (algebraMap R S)
+          (Ideal.LiesOver.over (P := q.val) (p := p)) (r i.1) *
+          algebraMap S (Localization.AtPrime q.val) i.2) = 0 := by
     have hqx := congrArg
       (fun z : ∀ q : Q, D q ↦
-        evalₐ (IsLocalRing.maximalIdeal (Localization.AtPrime q.1)) k (z q)) hx
+        evalₐ (IsLocalRing.maximalIdeal (Localization.AtPrime q.val)) k (z q)) hx
     rw [ht, map_sum] at hqx
     simp only [Finset.sum_apply, map_sum, Pi.zero_apply, map_zero] at hqx
     have hpure (a : C) (s : S) :
-        evalₐ (IsLocalRing.maximalIdeal (Localization.AtPrime q.1)) k
+        evalₐ (IsLocalRing.maximalIdeal (Localization.AtPrime q.val)) k
           (f (a ⊗ₜ[R] s) q) =
         Ideal.Quotient.mk
-          ((IsLocalRing.maximalIdeal (Localization.AtPrime q.1)) ^ k)
-          (Localization.localRingHom p q.1 (algebraMap R S)
-            (Ideal.LiesOver.over (P := q.1) (p := p)) (r a) *
-            algebraMap S (Localization.AtPrime q.1) s) := by
+          ((IsLocalRing.maximalIdeal (Localization.AtPrime q.val)) ^ k)
+          (Localization.localRingHom p q.val (algebraMap R S)
+            (Ideal.LiesOver.over (P := q.val) (p := p)) (r a) *
+            algebraMap S (Localization.AtPrime q.val) s) := by
       have hs : a ⊗ₜ[R] s = s • (a ⊗ₜ[R] (1 : S)) := by
         simp [Algebra.smul_def, Algebra.TensorProduct.right_algebraMap_apply,
           Algebra.TensorProduct.tmul_mul_tmul]

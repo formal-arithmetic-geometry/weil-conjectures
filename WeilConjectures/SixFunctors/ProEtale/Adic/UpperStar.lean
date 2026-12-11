@@ -198,7 +198,7 @@ lemma exists_openImmersion_eq_comp_fst (U : W.ProEt)
     (Spec.map (CommRingCat.ofHom (algebraMap R (LocallyConstant K R))) ≫ f)
   let τ : C(PrimeSpectrum (LocallyConstant K R), PadicAlgCl l) :=
     ⟨fun q ↦ ((LocallyConstant.homeomorphPrimeSpectrum.symm q).1 : PadicAlgCl l),
-      continuous_subtype_val.comp (continuous_fst.comp
+      continuous_subtypeVal.comp (continuous_fst.comp
         LocallyConstant.homeomorphPrimeSpectrum.symm.continuous)⟩
   have hτ : τ ∈ PadicAlgCl.locallyFiniteFunctions l V'.left := by
     refine PadicAlgCl.mem_locallyFiniteFunctions_of_finiteDimensional

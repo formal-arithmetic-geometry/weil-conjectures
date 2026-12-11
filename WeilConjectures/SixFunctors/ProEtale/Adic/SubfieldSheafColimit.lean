@@ -77,7 +77,7 @@ noncomputable def boundedOfIntegers (n : ℕ) (T : Type*) [TopologicalSpace T] :
     C(T, integers l E) →+ boundedContinuousMaps l E T :=
   letI := normedFieldOfAlgebra l E
   { toFun f := ⟨⟨fun x ↦ ((l : E) ^ n)⁻¹ * (f x : E),
-        continuous_const.mul (continuous_subtype_val.comp f.continuous)⟩, n, fun x ↦ by
+        continuous_const.mul (continuous_subtypeVal.comp f.continuous)⟩, n, fun x ↦ by
       rw [ContinuousMap.coe_mk, mul_inv_cancel_left₀ (pow_ne_zero n
         (natCast_ne_zero_of_algebra (l := l) (E := E)))]
       exact (f x).2⟩

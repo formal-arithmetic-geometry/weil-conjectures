@@ -55,14 +55,14 @@ theorem exists_essentiallySmooth_small_local_model
   let D' := Shrink.{max u w} D
   let er : D ≃+* D' := (Shrink.ringEquiv D).symm
   let : Algebra R D' := (er.toRingHom.comp (algebraMap R D)).toAlgebra
-  let e : D ≃ₐ[R] D' := AlgEquiv.ofRingEquiv (f := er) (fun _ ↦ rfl)
+  let e : D ≃ₐ[R] D' := AlgEquiv.ofCommutes (e := er) (fun _ ↦ rfl)
   have : IsLocalRing D' := er.isLocalRing
   have : IsArtinianRing D' := er.isArtinianRing
   refine ⟨D', inferInstance, inferInstance, inferInstance, inferInstance, ?_, ⟨e⟩⟩
   let Q := Shrink.{max u w} P
   let ePr : Q ≃+* P := Shrink.ringEquiv P
   let : Algebra R Q := (ePr.symm.toRingHom.comp (algebraMap R P)).toAlgebra
-  let eP : Q ≃ₐ[R] P := AlgEquiv.ofRingEquiv (f := ePr) (fun r ↦ by
+  let eP : Q ≃ₐ[R] P := AlgEquiv.ofCommutes (e := ePr) (fun r ↦ by
     change ePr (ePr.symm (algebraMap R P r)) = algebraMap R P r
     exact ePr.apply_symm_apply _)
   have hQ : Smooth R Q := Smooth.of_equiv eP.symm
@@ -73,7 +73,7 @@ theorem exists_essentiallySmooth_small_local_model
     IsLocalization.ringEquivOfRingEquiv (Localization U) (Localization S)
       eP.toRingEquiv hU
   let eL : Localization U ≃ₐ[R] Localization S :=
-    AlgEquiv.ofRingEquiv (f := eLr) (fun r ↦ by
+    AlgEquiv.ofCommutes (e := eLr) (fun r ↦ by
       rw [IsScalarTower.algebraMap_apply R Q (Localization U)]
       change IsLocalization.ringEquivOfRingEquiv (Localization U) (Localization S)
         eP.toRingEquiv hU (algebraMap Q (Localization U) (algebraMap R Q r)) = _

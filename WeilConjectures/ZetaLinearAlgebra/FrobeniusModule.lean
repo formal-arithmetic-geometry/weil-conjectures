@@ -333,7 +333,7 @@ noncomputable def Equiv.dual {M N : FrobeniusModule.{u, v} K} (e : M.Equiv N) :
     have h := e.symm.map_frobenius (N.frobenius.symm y)
     rw [LinearEquiv.apply_symm_apply, Equiv.symm_toLinearEquiv] at h
     erw [LinearEquiv.dualMap_apply]
-    rw [dual_frobenius_apply, LinearMap.comp_apply, LinearEquiv.coe_coe, h,
+    rw [dual_frobenius_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, h,
       LinearEquiv.symm_apply_apply]
     rfl
 

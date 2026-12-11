@@ -123,11 +123,11 @@ theorem exists_topological_leray_cartan_eilenberg_cocycle
         a.hom.app (op U)
           ((toSheafify (Opens.grothendieckTopology X)
             (yoneda.obj (⊤ : Opens X) ⋙ AddCommGrpCat.free)).app
-              (op U) (FreeAbelianGroup.of h)) =
+              (op U) (FreeAddCommGroup.of h)) =
           (toSheafify (Opens.grothendieckTopology Z)
             (yoneda.obj (⊤ : Opens Z) ⋙ AddCommGrpCat.free)).app
               (op ((Opens.map f).obj U))
-              (FreeAbelianGroup.of ((Opens.map f).map h ≫
+              (FreeAddCommGroup.of ((Opens.map f).map h ≫
                 eqToHom (Opens.map_top f)))))
  :
     ∃ E : E₂CohomologicalSpectralSequenceNat

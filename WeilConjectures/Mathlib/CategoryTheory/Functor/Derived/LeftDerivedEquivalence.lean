@@ -38,8 +38,8 @@ lemma isRightKanExtension_comp_of_isEquivalence {L : C ⥤ D} {F : C ⥤ H} (F' 
     (α : L ⋙ F' ⟶ F) [F'.IsRightKanExtension α] (G : H ⥤ H') [G.IsEquivalence] :
     (F' ⋙ G).IsRightKanExtension ((associator _ _ _).inv ≫ whiskerRight α G) := by
   have : (RightExtension.postcompose₂ L F G).IsEquivalence :=
-    inferInstanceAs (CostructuredArrow.map₂ (S := (whiskeringLeft C D H).obj L) (T := F)
-      (U := (whiskeringLeft C D H').obj L) (V := F ⋙ G) (F := (whiskeringRight D H H').obj G)
+    inferInstanceAs (CostructuredArrow.map₂ (R := (whiskeringLeft C D H).obj L) (L := F)
+      (R' := (whiskeringLeft C D H').obj L) (L' := F ⋙ G) (F := (whiskeringRight D H H').obj G)
       (G := (whiskeringRight C H H').obj G)
       (NatIso.ofComponents (fun _ ↦ (associator _ _ _).symm) (by cat_disch)).hom
       (𝟙 _)).IsEquivalence

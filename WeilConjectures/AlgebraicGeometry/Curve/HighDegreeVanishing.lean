@@ -238,7 +238,7 @@ theorem IsCurve.exists_isAffineOpen_finite_compl (f : C ⟶ Spec (.of k)) [IsCur
     have hdimZ : topologicalKrullDim Z.1 ≤ 1 :=
       IsInducing.subtypeVal.topologicalKrullDim_le.trans hdim
     let A : Set Z.1 := Subtype.val ⁻¹' (V Z : Set C)
-    have hA : IsOpen A := (V Z).isOpen.preimage continuous_subtype_val
+    have hA : IsOpen A := (V Z).isOpen.preimage continuous_subtypeVal
     have hAne : A.Nonempty := ⟨⟨ξ Z, (hξ Z).mem⟩, (hV Z).2.1⟩
     refine ⟨Subtype.val '' Aᶜ, (hA.finite_compl_of_topologicalKrullDim_le_one hdimZ hAne).image _,
       ?_, fun x hx hxV ↦ ⟨⟨x, hx⟩, hxV, rfl⟩⟩

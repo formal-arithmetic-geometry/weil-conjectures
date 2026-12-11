@@ -314,7 +314,7 @@ lemma false_of_map_geometric [IsAffine C] [Fact (ringChar K ≠ l)] (π : W.carr
     have : (fun g : W.geometric ↦ φ (ρ g v)) =
         (fun q : Q ↦ φ ⟨ρQ q v, hVs q v.2⟩) ∘ π ∘ Subtype.val := rfl
     rw [this]
-    exact continuous_of_discreteTopology.comp (hπc.comp continuous_subtype_val)
+    exact continuous_of_discreteTopology.comp (hπc.comp continuous_subtypeVal)
   -- the Frobenius elements act trivially
   have hFr (x : C.finitePoints) : ρ (W.frobenius x) = 1 :=
     LinearMap.ext fun v ↦ Subtype.ext (by rw [hρ, hF x, map_one]; rfl)
@@ -487,7 +487,7 @@ theorem dense_frobenius_of_isAffine [IsAffine C] [SmoothOfRelativeDimension 1 p]
   -- an open normal subgroup `N'` of `π₁(C₀, s)` such that `w V ⊆ U`
   let e : W.geometric → W.fundamentalGroup := fun g ↦ (W.weilGroupEquiv g).1.1
   obtain ⟨O, hO, hOe⟩ := W.isEmbedding_ker.isInducing.isOpen_iff.1
-    (hU.preimage (continuous_const.mul continuous_subtype_val) :
+    (hU.preimage (continuous_const.mul continuous_subtypeVal) :
       IsOpen {g : W.geometric | w * g ∈ U})
   have h1O : (1 : W.fundamentalGroup) ∈ O := by
     have : (1 : W.geometric) ∈ e ⁻¹' O := by

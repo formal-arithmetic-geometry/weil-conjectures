@@ -217,7 +217,7 @@ private lemma degEquiv_comp_baseChange_mulPowLinearMap (k m n : ℕ) (hn : k + m
   refine TensorProduct.AlgebraTensorModule.ext fun c a ↦ ?_
   apply Subtype.ext
   simp only [LinearMap.coe_comp, Function.comp_apply, LinearMap.baseChange_tmul,
-    LinearEquiv.coe_coe, IsBaseChange.equiv_tmul, map_smul, Submodule.coe_smul,
+    LinearEquiv.coe_toLinearMap, IsBaseChange.equiv_tmul, map_smul, Submodule.coe_smul,
     Away.coe_mulPowLinearMap_apply, coe_degreeLinearMap_apply, map_mul, map_pow]
   rfl
 
@@ -252,7 +252,7 @@ private lemma chartMap_bijective : Function.Bijective (chartMap (s := s) h) := b
     have hz : (Away.mulPowLinearMap 𝒜 hs k j (k + j) rfl).baseChange S y = 0 := by
       apply (degEquiv h ((k + j) • d)).injective
       have := LinearMap.congr_fun (degEquiv_comp_baseChange_mulPowLinearMap h hs k j _ rfl) y
-      simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_coe] at this
+      simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap] at this
       rw [this, map_zero]
       apply Subtype.ext
       simp only [Away.coe_mulPowLinearMap_apply, Submodule.coe_zero]

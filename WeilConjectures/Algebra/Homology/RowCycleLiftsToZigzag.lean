@@ -88,7 +88,7 @@ theorem row_cycle_lifts_to_zigzag
     ∃ a : zigzagTotal A n,
       a ∈ zigzagCycles A n ∧
         DirectSum.component R (ZigzagIndex n)
-          (fun i : ZigzagIndex n => (A.X i.1.1).X i.1.2)
+          (fun i : ZigzagIndex n => (A.X i.val.1).X i.val.2)
           ⟨(0, n), by omega⟩ a = x := by
   classical
   have hpartial : ∀ k : ℕ, k ≤ n →
@@ -139,11 +139,11 @@ theorem row_cycle_lifts_to_zigzag
   -- The antidiagonal is finite, so this family defines an element of the direct sum.
   obtain ⟨b, hb, hrel⟩ := hpartial n le_rfl
   let : Fintype (ZigzagIndex n) := Fintype.ofInjective
-    (fun i : ZigzagIndex n => (⟨i.1.1, by have := i.2; omega⟩ : Fin (n + 1)))
-    (by intro i j hij; apply Subtype.ext; have := i.2; have := j.2
+    (fun i : ZigzagIndex n => (⟨i.val.1, by have := i.property; omega⟩ : Fin (n + 1)))
+    (by intro i j hij; apply Subtype.ext; have := i.property; have := j.property
         have h := congrArg Fin.val hij; apply Prod.ext <;> dsimp at * <;> omega)
   let a : zigzagTotal A n := DFinsupp.equivFunOnFintype.symm
-    (fun i : ZigzagIndex n => b i.1.1 i.1.2)
+    (fun i : ZigzagIndex n => b i.val.1 i.val.2)
   refine ⟨a, ?_, ?_⟩
   · intro p q h
     change zigzagRelation A n p q h a = 0

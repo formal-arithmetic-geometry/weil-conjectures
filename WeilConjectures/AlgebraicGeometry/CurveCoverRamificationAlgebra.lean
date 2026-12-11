@@ -70,7 +70,7 @@ theorem ramificationIdx_eq_length_of_isLocalization {R S : Type*} [CommRing R] [
   let Sq := Localization.AtPrime q
   let e : Sq ≃ₐ[S] T := IsLocalization.algEquiv q.primeCompl Sq T
   let : Algebra Sq T := e.toRingHom.toAlgebra
-  let e' : Sq ≃ₐ[Sq] T := AlgEquiv.ofRingEquiv (f := e.toRingEquiv) fun _ ↦ rfl
+  let e' : Sq ≃ₐ[Sq] T := AlgEquiv.ofCommutes (e := e.toRingEquiv) fun _ ↦ rfl
   have hI : (q.under R).map (algebraMap R T) = ((q.under R).map (algebraMap R Sq)).map e' := by
     have h : (e' : Sq →+* T).comp (algebraMap R Sq) = algebraMap R T := by
       ext x

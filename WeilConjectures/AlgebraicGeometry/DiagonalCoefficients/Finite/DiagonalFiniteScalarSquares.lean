@@ -313,7 +313,7 @@ private theorem integralPointBasis (l : ℕ) [Fact l.Prime]
   let : Algebra (PadicAlgCl.integers l (bottomField l).1)
       (PadicAlgCl.integers l E.1) := (finiteCoefficientIntegersMap l h).toAlgebra
   obtain ⟨θ, _⟩ := continuous_basis_iso.{u}
-    ((continuous_subtype_val.comp continuous_subtype_val).subtype_mk _ |>.subtype_mk _)
+    ((continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _ |>.subtype_mk _)
     (finiteCoefficientDegree l h) b (integral_coordinates_continuous l h b)
   obtain ⟨e, eInt, _, heInt, _, _, _, _, q, z, _, _, hz, _⟩ :=
     Profinite.base_coefficient_condensed_identification.{u} l

@@ -59,17 +59,17 @@ on the target, then `q ∣_ q.maximalOpen P` satisfies `P`. -/
 lemma Scheme.Hom.restrict_maximalOpen [IsZariskiLocalAtTarget P] :
     P (q ∣_ q.maximalOpen P) := by
   refine IsZariskiLocalAtTarget.of_iSup_eq_top
-    (U := fun W : {W : X.Opens // P (q ∣_ W)} ↦ (q.maximalOpen P).ι ⁻¹ᵁ W.1) ?_ fun W ↦ ?_
+    (U := fun W : {W : X.Opens // P (q ∣_ W)} ↦ (q.maximalOpen P).ι ⁻¹ᵁ W.val) ?_ fun W ↦ ?_
   · rw [eq_top_iff]
     rintro x -
-    have hx : x.1 ∈ q.maximalOpen P := x.2
+    have hx : x.val ∈ q.maximalOpen P := x.property
     obtain ⟨W, hW, hxW⟩ := TopologicalSpace.Opens.mem_sSup.mp hx
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨W, hW⟩, hxW⟩
-  · have himg : (q.maximalOpen P).ι ''ᵁ ((q.maximalOpen P).ι ⁻¹ᵁ W.1) = W.1 := by
+  · have himg : (q.maximalOpen P).ι ''ᵁ ((q.maximalOpen P).ι ⁻¹ᵁ W.val) = W.val := by
       rw [Scheme.Hom.image_preimage_eq_opensRange_inf, Scheme.Opens.opensRange_ι,
-        inf_eq_right.mpr (Scheme.Hom.le_maximalOpen W.2)]
+        inf_eq_right.mpr (Scheme.Hom.le_maximalOpen W.property)]
     exact (MorphismProperty.arrow_mk_iso_iff P
-      (morphismRestrictRestrict q _ _ ≪≫ morphismRestrictEq q himg)).mpr W.2
+      (morphismRestrictRestrict q _ _ ≪≫ morphismRestrictEq q himg)).mpr W.property
 
 /-- The **maximal isomorphism open** of a morphism `q : Z ⟶ X`: the union of all opens
 `W ⊆ X` such that `q` restricts to an isomorphism over `W`. -/

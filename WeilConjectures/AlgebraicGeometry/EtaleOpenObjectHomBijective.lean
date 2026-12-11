@@ -89,7 +89,7 @@ theorem etaleOpenObjectHom_bijective {X : Scheme.{u}}
     change (f.hom.app _)
       (((toSheafify X.smallEtaleTopology
         (uliftYoneda.{u + 1}.obj (Scheme.Etale.mk U.ι) ⋙ AddCommGrpCat.free)).app _)
-          (FreeAbelianGroup.of ⟨𝟙 _⟩)) = _
+          (FreeAddCommGroup.of ⟨𝟙 _⟩)) = _
     rfl
   apply (Function.Bijective.of_comp_iff' e.bijective _).mp
   change Function.Bijective (fun f ↦ e (etaleOpenFreeSheafUnit U ≫ R.map f))

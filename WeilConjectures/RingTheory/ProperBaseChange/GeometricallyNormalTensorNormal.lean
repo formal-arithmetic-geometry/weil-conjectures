@@ -260,14 +260,14 @@ private theorem normal_tensor_of_directed_cover_left
           exact congrArg (c.ι.app i).hom
             (RingHom.congr_fun TensorProduct.includeLeftRingHom_comp_algebraMap a) }
     let rAlg : R →ₐ[k] c.pt :=
-      (Subalgebra.iSupLift (fun i : I ↦ i.1) (Subtype.mono_coe _).directed_le
+      (Subalgebra.iSupLift (fun i : I ↦ i.1) (Subtype.val_monotone _).directed_le
         leftAlg (fun i j hij ↦ AlgHom.ext (fun x ↦ (hleft hij x).symm))
         ⊤ hsup.ge).comp Subalgebra.topEquiv.symm.toAlgHom
     let r := rAlg.toRingHom
     have hr (i : I) (x : i.1) : r (x : R) = left i x := by
       have he : Subalgebra.topEquiv.symm.toAlgHom (i.1.val x) =
           Subalgebra.inclusion (le_top : i.1 ≤ ⊤) x := Subtype.ext rfl
-      change (Subalgebra.iSupLift (fun i : I ↦ i.1) (Subtype.mono_coe _).directed_le
+      change (Subalgebra.iSupLift (fun i : I ↦ i.1) (Subtype.val_monotone _).directed_le
         leftAlg (fun i j hij ↦ AlgHom.ext (fun x ↦ (hleft hij x).symm)) ⊤ hsup.ge)
         (Subalgebra.topEquiv.symm.toAlgHom (i.1.val x)) = left i x
       rw [he, Subalgebra.iSupLift_inclusion]

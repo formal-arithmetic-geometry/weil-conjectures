@@ -45,7 +45,7 @@ lemma exists_eq_mul_of_surjective_flat {R S : Type*} [CommRing R] [CommRing S]
     (x : R) (hx : f x = 0) : ∃ y : R, f y = 1 ∧ y * x = 0 := by
   algebraize [f]
   have e : (R ⧸ RingHom.ker f) ≃ₐ[R] S :=
-    AlgEquiv.ofRingEquiv (f := f.quotientKerEquivOfSurjective hsurj) fun _ ↦ rfl
+    AlgEquiv.ofCommutes (e := f.quotientKerEquivOfSurjective hsurj) fun _ ↦ rfl
   have : (RingHom.ker f).Pure := Module.Flat.of_linearEquiv e.toLinearEquiv
   obtain ⟨z, hzker, hxz⟩ := Ideal.exists_eq_mul_of_pure (show x ∈ RingHom.ker f from hx)
   refine ⟨1 - z, ?_, ?_⟩

@@ -91,17 +91,17 @@ theorem completion_tensor_localMaps_surjective
     let C := AdicCompletion m A
     let Q := p.primesOver S
     let D := fun q : Q ↦
-      AdicCompletion (IsLocalRing.maximalIdeal (Localization.AtPrime q.1))
-        (Localization.AtPrime q.1)
+      AdicCompletion (IsLocalRing.maximalIdeal (Localization.AtPrime q.val))
+        (Localization.AtPrime q.val)
     letI := Algebra.TensorProduct.rightAlgebra (R := R) (A := C) (B := S)
     ∀ (f : (C ⊗[R] S) →ₐ[S] (∀ q : Q, D q)),
       (∀ (q : Q) (n : ℕ) (a : C) (r : A),
         evalₐ m n a = Ideal.Quotient.mk (m ^ n) r →
-        evalₐ (IsLocalRing.maximalIdeal (Localization.AtPrime q.1)) n
+        evalₐ (IsLocalRing.maximalIdeal (Localization.AtPrime q.val)) n
             (f (a ⊗ₜ[R] (1 : S)) q) =
-          Ideal.Quotient.mk ((IsLocalRing.maximalIdeal (Localization.AtPrime q.1)) ^ n)
-            (Localization.localRingHom p q.1 (algebraMap R S)
-              (Ideal.LiesOver.over (P := q.1) (p := p)) r)) →
+          Ideal.Quotient.mk ((IsLocalRing.maximalIdeal (Localization.AtPrime q.val)) ^ n)
+            (Localization.localRingHom p q.val (algebraMap R S)
+              (Ideal.LiesOver.over (P := q.val) (p := p)) r)) →
       Function.Surjective f := by
   intro A m C Q D
   let := Algebra.TensorProduct.rightAlgebra (R := R) (A := C) (B := S)
@@ -109,18 +109,18 @@ theorem completion_tensor_localMaps_surjective
   let B := A ⊗[R] S
   let := Algebra.TensorProduct.rightAlgebra (R := R) (A := A) (B := S)
   let J := p.map (algebraMap R B)
-  let φ (q : Q) : A →+* Localization.AtPrime q.1 :=
-    Localization.localRingHom p q.1 (algebraMap R S)
-      (Ideal.LiesOver.over (P := q.1) (p := p))
-  let φR (q : Q) : A →ₐ[R] Localization.AtPrime q.1 :=
+  let φ (q : Q) : A →+* Localization.AtPrime q.val :=
+    Localization.localRingHom p q.val (algebraMap R S)
+      (Ideal.LiesOver.over (P := q.val) (p := p))
+  let φR (q : Q) : A →ₐ[R] Localization.AtPrime q.val :=
     { toRingHom := φ q
       commutes' := fun r ↦ by
-        change φ q (algebraMap R A r) = algebraMap R (Localization.AtPrime q.1) r
-        simpa only [φ, IsScalarTower.algebraMap_apply R S (Localization.AtPrime q.1)]
-          using Localization.localRingHom_to_map p q.1 (algebraMap R S)
-            (Ideal.LiesOver.over (P := q.1) (p := p)) r }
-  let ψ (q : Q) : B →ₐ[S] Localization.AtPrime q.1 :=
-    ((AlgHom.liftEquiv R S A (Localization.AtPrime q.1)) (φR q)).comp
+        change φ q (algebraMap R A r) = algebraMap R (Localization.AtPrime q.val) r
+        simpa only [φ, IsScalarTower.algebraMap_apply R S (Localization.AtPrime q.val)]
+          using Localization.localRingHom_to_map p q.val (algebraMap R S)
+            (Ideal.LiesOver.over (P := q.val) (p := p)) r }
+  let ψ (q : Q) : B →ₐ[S] Localization.AtPrime q.val :=
+    ((AlgHom.liftEquiv R S A (Localization.AtPrime q.val)) (φR q)).comp
       (Algebra.TensorProduct.commRight R S A).symm.toAlgHom
   have hψ (q : Q) (r : A) : ψ q (r ⊗ₜ[R] (1 : S)) = φ q r := by
     change (1 : S) • φR q r = φ q r
@@ -131,7 +131,7 @@ theorem completion_tensor_localMaps_surjective
       (Localization.AtPrime.map_eq_maximalIdeal (I := p)).symm, Ideal.map_map]
     congr 1
   have hψJ (q : Q) : J.map (ψ q).toRingHom ≤
-      IsLocalRing.maximalIdeal (Localization.AtPrime q.1) := by
+      IsLocalRing.maximalIdeal (Localization.AtPrime q.val) := by
     rw [← hJ, Ideal.map_map]
     have heq : (ψ q).toRingHom.comp
         (Algebra.TensorProduct.includeLeft : A →ₐ[R] B).toRingHom = φ q := by
@@ -142,13 +142,13 @@ theorem completion_tensor_localMaps_surjective
     exact IsLocalRing.map_maximalIdeal_le (φ q)
   let g : AdicCompletion J B →+* (∀ q : Q, D q) :=
     RingHom.pi (fun q ↦ completionMap J
-      (IsLocalRing.maximalIdeal (Localization.AtPrime q.1)) (ψ q).toRingHom (hψJ q))
+      (IsLocalRing.maximalIdeal (Localization.AtPrime q.val)) (ψ q).toRingHom (hψJ q))
   have hg (q : Q) (n : ℕ) (x : AdicCompletion J B) (b : B)
       (hx : evalₐ J n x = Ideal.Quotient.mk (J ^ n) b) :
-      evalₐ (IsLocalRing.maximalIdeal (Localization.AtPrime q.1)) n (g x q) =
-        Ideal.Quotient.mk ((IsLocalRing.maximalIdeal (Localization.AtPrime q.1)) ^ n)
+      evalₐ (IsLocalRing.maximalIdeal (Localization.AtPrime q.val)) n (g x q) =
+        Ideal.Quotient.mk ((IsLocalRing.maximalIdeal (Localization.AtPrime q.val)) ^ n)
           (ψ q b) := completionMap_eval J
-            (IsLocalRing.maximalIdeal (Localization.AtPrime q.1))
+            (IsLocalRing.maximalIdeal (Localization.AtPrime q.val))
             (ψ q).toRingHom (hψJ q) n x b hx
   have hgsurj : Function.Surjective g :=
     completion_localizedAlgebra_product_surjective R S p ψ hψ g hg
@@ -181,10 +181,10 @@ theorem completion_tensor_localMaps_surjective
         have hts : t (1 ⊗ₜ[R] s) = of J B (1 ⊗ₜ[R] s) := by
           exact t.commutes s
         rw [hts, hg q n _ _ (evalₐ_of J n _)]
-        change evalₐ (IsLocalRing.maximalIdeal (Localization.AtPrime q.1)) n
+        change evalₐ (IsLocalRing.maximalIdeal (Localization.AtPrime q.val)) n
           (f (algebraMap S (C ⊗[R] S) s) q) = _
         rw [f.commutes]
-        change evalₐ (IsLocalRing.maximalIdeal (Localization.AtPrime q.1)) n
+        change evalₐ (IsLocalRing.maximalIdeal (Localization.AtPrime q.val)) n
           (algebraMap S (D q) s) = _
         rw [algebraMap_apply, evalₐ_of]
         congr 1

@@ -80,7 +80,7 @@ theorem _root_.Subalgebra.isCompact_setOf_mem_norm_le (A : Subalgebra ℚ_[ℓ] 
   set S := Subalgebra.toSubmodule A
   have : FiniteDimensional ℚ_[ℓ] S := ‹FiniteDimensional ℚ_[ℓ] A›
   have : ProperSpace S := FiniteDimensional.proper ℚ_[ℓ] S
-  have h := (isCompact_closedBall (0 : S) C).image continuous_subtype_val
+  have h := (isCompact_closedBall (0 : S) C).image continuous_subtypeVal
   convert h using 1
   ext x
   constructor
@@ -200,7 +200,7 @@ theorem exists_continuous_extension_of_isBoundedOn {P G₀ : Type*} [Group P] [T
   obtain ⟨σΓ, hσΓ, hσα⟩ := MonoidHom.exists_continuous_comp_eq_of_deg deg hγ θ hθ α R' hα hαθ
     hαθinj hR'θ hdeg
   let mat : P → Matrix ι ι (PadicAlgCl ℓ) := fun g ↦ ((σΓ g).1 : Matrix ι ι (PadicAlgCl ℓ))
-  have hmat : Continuous mat := Units.continuous_val.comp (continuous_subtype_val.comp hσΓ)
+  have hmat : Continuous mat := Units.continuous_val.comp (continuous_subtypeVal.comp hσΓ)
   let σ : Representation (PadicAlgCl ℓ) P V :=
     (LinearMap.toMatrixAlgEquiv b).symm.toMonoidHom.comp
       ((Units.coeHom _).comp (Γ.subtype.comp σΓ))

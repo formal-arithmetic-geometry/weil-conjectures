@@ -51,17 +51,17 @@ theorem closed_pushforward_constant_stalks
       Nonempty ((closedPushforwardConstantPresheaf X C R).stalk x) ∧
       Subsingleton ((closedPushforwardConstantPresheaf X C R).stalk x)) := by
   let Z := TopCat.of C
-  let i : Z ⟶ X := TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
+  let i : Z ⟶ X := TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
   let L := locallyConstantMapsPresheaf Z R
   let F := closedPushforwardConstantPresheaf X C R
   let e : F ≅ (Presheaf.pushforward (Type w) i).obj L :=
     NatIso.ofComponents (fun V ↦
       { hom := TypeCat.ofHom (LocallyConstant.comap
           ⟨fun y ↦ ⟨y.1.1, y.2, y.1.2⟩,
-            (continuous_subtype_val.comp continuous_subtype_val).subtype_mk _⟩)
+            (continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _⟩)
         inv := TypeCat.ofHom (LocallyConstant.comap
           ⟨fun y ↦ ⟨⟨y.1, y.2.2⟩, y.2.1⟩,
-            (continuous_subtype_val.subtype_mk _).subtype_mk _⟩)
+            (continuous_subtypeVal.subtype_mk _).subtype_mk _⟩)
         hom_inv_id := by ext g; rfl
         inv_hom_id := by ext g; rfl }) (by intros; rfl)
   refine ⟨?_, ?_, ?_⟩

@@ -153,7 +153,7 @@ type. -/
 private lemma finite_ringHom {A B : Type u} [CommRing A] [CommRing B] [Finite B]
     {s : Set A} (hs : s.Finite) (hcl : Subring.closure s = ⊤) : Finite (A →+* B) := by
   have := hs.to_subtype
-  refine Finite.of_injective (fun φ (x : s) ↦ φ x.1) fun φ ψ h ↦ ?_
+  refine Finite.of_injective (fun φ (x : s) ↦ φ x.val) fun φ ψ h ↦ ?_
   have hle : Subring.closure s ≤ φ.eqLocus ψ :=
     Subring.closure_le.mpr fun x hx ↦ congrFun h ⟨x, hx⟩
   ext a
@@ -215,7 +215,7 @@ theorem Hom.finite_fieldPoints [Finite k] (f : X.Hom (Spec (.of k))) (K : Type u
     [Field K] [Algebra k K] [Finite K] [QuasiCompact f] [LocallyOfFiniteType f] :
     Finite (f.fieldPoints K) := by
   have : Finite (Spec (.of K) ⟶ X) := finite_hom f K
-  exact Finite.of_injective (fun g : f.fieldPoints K ↦ g.1) fun g₁ g₂ h ↦ Subtype.ext h
+  exact Finite.of_injective (fun g : f.fieldPoints K ↦ g.val) fun g₁ g₂ h ↦ Subtype.ext h
 
 /-- The embedding `k → κ(x)` of the base field into the residue field of the image `x` of a
 section `s` of the structure morphism is bijective: `x` is a `k`-rational point. -/
@@ -272,17 +272,17 @@ private lemma comp_eq_iff (f : X.Hom (Spec (.of k))) {K : Type u} [Field K] [Alg
 admits an embedding into `K` compatible with the base field embeddings. -/
 theorem Hom.exists_fieldPoints_base_eq_iff (f : X.Hom (Spec (.of k))) (K : Type u) [Field K]
     [Algebra k K] (x : X) :
-    (∃ p : f.fieldPoints K, p.1.base default = x) ↔
+    (∃ p : f.fieldPoints K, p.val.base default = x) ↔
       ∃ φ : X.residueField x ⟶ .of K,
         φ.hom.comp (f.residueFieldAlgebraMap x) = algebraMap k K := by
   constructor
   · rintro ⟨p, rfl⟩
-    obtain ⟨⟨y, φ⟩, hyφ⟩ := (SpecToEquivOfField K X).symm.surjective p.1
+    obtain ⟨⟨y, φ⟩, hyφ⟩ := (SpecToEquivOfField K X).symm.surjective p.val
     simp only [SpecToEquivOfField_symm_apply] at hyφ
-    have hy : p.1.base default = y := by
+    have hy : p.val.base default = y := by
       rw [← hyφ]
       simp
-    have hp := p.2
+    have hp := p.property
     rw [← hyφ, comp_eq_iff] at hp
     rw [hy]
     exact ⟨φ, hp⟩
@@ -304,7 +304,7 @@ private noncomputable def algHomEquivFieldPointFiber (f : X.Hom (Spec (.of k)))
     (X.residueField x →ₐ[k] K) ≃ f.FieldPointFiber K x :=
   let := (f.residueFieldAlgebraMap x).toAlgebra
   { toFun := fun ψ ↦ ⟨CommRingCat.ofHom ψ.toRingHom, ψ.comp_algebraMap⟩
-    invFun := fun φ ↦ { toRingHom := φ.1.hom, commutes' := fun a ↦ RingHom.congr_fun φ.2 a }
+    invFun := fun φ ↦ { toRingHom := φ.val.hom, commutes' := fun a ↦ RingHom.congr_fun φ.property a }
     left_inv := fun _ ↦ rfl
     right_inv := fun _ ↦ rfl }
 
@@ -315,8 +315,8 @@ private noncomputable def fieldPointsEquivSigma (f : X.Hom (Spec (.of k))) (K : 
     f.fieldPoints K ≃ Σ x : X, f.FieldPointFiber K x :=
   ((SpecToEquivOfField K X).symm.subtypeEquiv fun p ↦
       (comp_eq_iff f p.1 p.2).symm).symm.trans
-    { toFun := fun p ↦ ⟨p.1.1, p.1.2, p.2⟩
-      invFun := fun q ↦ ⟨⟨q.1, q.2.1⟩, q.2.2⟩
+    { toFun := fun p ↦ ⟨p.val.1, p.val.2, p.property⟩
+      invFun := fun q ↦ ⟨⟨q.1, q.2.val⟩, q.2.property⟩
       left_inv := fun _ ↦ rfl
       right_inv := fun _ ↦ rfl }
 
@@ -324,7 +324,7 @@ private noncomputable def fieldPointsEquivSigma (f : X.Hom (Spec (.of k))) (K : 
 over `x`. -/
 private lemma fieldPointsEquivSigma_symm_base (f : X.Hom (Spec (.of k))) (K : Type u) [Field K]
     [Algebra k K] (q : Σ x : X, f.FieldPointFiber K x) :
-    ((fieldPointsEquivSigma f K).symm q).1.base (IsLocalRing.closedPoint K) = q.1 :=
+    ((fieldPointsEquivSigma f K).symm q).val.base (IsLocalRing.closedPoint K) = q.1 :=
   X.fromSpecResidueField_apply q.1 _
 
 /-- Counting the fibers of the point-embedding correspondence via the Galois theory of
@@ -383,7 +383,7 @@ has finite residue field. -/
 private lemma mem_finitePoints_of_fieldPointFiber (f : X.Hom (Spec (.of k))) {K : Type u}
     [Field K] [Algebra k K] [Finite K] {x : X} (φ : f.FieldPointFiber K x) :
     x ∈ X.finitePoints :=
-  X.mem_finitePoints.mpr (Finite.of_injective _ φ.1.hom.injective)
+  X.mem_finitePoints.mpr (Finite.of_injective _ φ.val.hom.injective)
 
 /-- The fibers of the point-embedding correspondence over points with finite residue field
 are finite. -/
@@ -392,26 +392,26 @@ private lemma finite_fieldPointFiber (f : X.Hom (Spec (.of k))) {K : Type u} [Fi
     Finite (f.FieldPointFiber K x) := by
   have : Finite (X.residueField x) := X.mem_finitePoints.mp hx
   exact Finite.of_injective
-    (fun φ : f.FieldPointFiber K x ↦ (φ.1.hom : X.residueField x → K))
+    (fun φ : f.FieldPointFiber K x ↦ (φ.val.hom : X.residueField x → K))
     fun φ ψ h ↦ Subtype.ext (CommRingCat.hom_ext (DFunLike.coe_injective h))
 
 /-- A scheme of finite type over a finite field has only finitely many points of bounded
 degree. -/
 theorem Hom.finite_setOf_degreeOver_le [Finite k] (f : X.Hom (Spec (.of k)))
     [QuasiCompact f] [LocallyOfFiniteType f] (n : ℕ) :
-    {x : X.finitePoints | f.degreeOver x.1 ≤ n}.Finite := by
+    {x : X.finitePoints | f.degreeOver x.val ≤ n}.Finite := by
   have : Finite (FiniteField.galoisExtension k n.factorial) := Module.finite_of_finite k
   have := f.finite_fieldPoints (FiniteField.galoisExtension k n.factorial)
   rw [← Set.finite_coe_iff]
-  have key : ∀ x : {x : X.finitePoints | f.degreeOver x.1 ≤ n},
-      Nonempty (f.FieldPointFiber (FiniteField.galoisExtension k n.factorial) x.1.1) := fun x ↦
+  have key : ∀ x : {x : X.finitePoints | f.degreeOver x.val ≤ n},
+      Nonempty (f.FieldPointFiber (FiniteField.galoisExtension k n.factorial) x.val.val) := fun x ↦
     nonempty_fieldPointFiber f n.factorial_ne_zero
-      (Nat.dvd_factorial (Nat.pos_of_ne_zero (f.degreeOver_ne_zero x.1.2)) x.2)
+      (Nat.dvd_factorial (Nat.pos_of_ne_zero (f.degreeOver_ne_zero x.val.property)) x.property)
   refine Finite.of_injective (β := f.fieldPoints (FiniteField.galoisExtension k n.factorial))
-    (fun x ↦ ⟨Spec.map (key x).some.1 ≫ X.fromSpecResidueField x.1.1,
-      (comp_eq_iff f x.1.1 (key x).some.1).mpr (key x).some.2⟩) fun x y hxy ↦ ?_
+    (fun x ↦ ⟨Spec.map (key x).some.val ≫ X.fromSpecResidueField x.val.val,
+      (comp_eq_iff f x.val.val (key x).some.val).mpr (key x).some.property⟩) fun x y hxy ↦ ?_
   have h := congrArg
-    (fun g : f.fieldPoints (FiniteField.galoisExtension k n.factorial) ↦ g.1 default) hxy
+    (fun g : f.fieldPoints (FiniteField.galoisExtension k n.factorial) ↦ g.val default) hxy
   simp only [Hom.comp_apply, fromSpecResidueField_apply] at h
   exact Subtype.ext (Subtype.ext h)
 
@@ -422,33 +422,33 @@ over a finite field `k` which are rational over the degree `n` extension of `k` 
 theorem Hom.pointCount_eq_sum [Finite k] (f : X.Hom (Spec (.of k)))
     [QuasiCompact f] [LocallyOfFiniteType f] {n : ℕ} (hn : n ≠ 0)
     {T : Finset X.finitePoints}
-    (hT : ∀ x : X.finitePoints, f.degreeOver x.1 ∣ n → x ∈ T) :
-    f.pointCount n = ∑ x ∈ T with f.degreeOver x.1 ∣ n, f.degreeOver x.1 := by
+    (hT : ∀ x : X.finitePoints, f.degreeOver x.val ∣ n → x ∈ T) :
+    f.pointCount n = ∑ x ∈ T with f.degreeOver x.val ∣ n, f.degreeOver x.val := by
   set K := FiniteField.galoisExtension k n with hK
   have : Finite K := Module.finite_of_finite k
-  set T' : Finset X.finitePoints := T.filter (fun x ↦ f.degreeOver x.1 ∣ n) with hT'
+  set T' : Finset X.finitePoints := T.filter (fun x ↦ f.degreeOver x.val ∣ n) with hT'
   have h₁ : ∀ (x : X), f.FieldPointFiber K x → x ∈ X.finitePoints := fun x φ ↦
     mem_finitePoints_of_fieldPointFiber f φ
   have h₂ : ∀ (x : X) (φ : f.FieldPointFiber K x), (⟨x, h₁ x φ⟩ : X.finitePoints) ∈ T' :=
     fun x φ ↦ Finset.mem_filter.mpr
       ⟨hT _ (degreeOver_dvd_of_fieldPointFiber f hn φ),
         degreeOver_dvd_of_fieldPointFiber f hn φ⟩
-  let E : (Σ x : X, f.FieldPointFiber K x) ≃ Σ x : T', f.FieldPointFiber K x.1.1 :=
+  let E : (Σ x : X, f.FieldPointFiber K x) ≃ Σ x : T', f.FieldPointFiber K x.val.val :=
     { toFun := fun p ↦ ⟨⟨⟨p.1, h₁ p.1 p.2⟩, h₂ p.1 p.2⟩, p.2⟩
-      invFun := fun q ↦ ⟨q.1.1.1, q.2⟩
+      invFun := fun q ↦ ⟨q.1.val.val, q.2⟩
       left_inv := fun _ ↦ rfl
       right_inv := fun _ ↦ rfl }
-  have : ∀ q : T', Finite (f.FieldPointFiber K q.1.1) := fun q ↦
-    finite_fieldPointFiber f q.1.2
+  have : ∀ q : T', Finite (f.FieldPointFiber K q.val.val) := fun q ↦
+    finite_fieldPointFiber f q.val.property
   calc f.pointCount n
       = Nat.card (f.fieldPoints K) := rfl
-    _ = Nat.card (Σ x : T', f.FieldPointFiber K x.1.1) :=
+    _ = Nat.card (Σ x : T', f.FieldPointFiber K x.val.val) :=
         Nat.card_congr ((fieldPointsEquivSigma f K).trans E)
-    _ = ∑ q : T', Nat.card (f.FieldPointFiber K q.1.1) := Nat.card_sigma
-    _ = ∑ q : T', f.degreeOver q.1.1 := Finset.sum_congr rfl fun q _ ↦ by
-        rw [nat_card_fieldPointFiber f hn, ite_eq_left (Finset.mem_filter.mp q.2).2]
-    _ = ∑ x ∈ T', f.degreeOver x.1 :=
-        Finset.sum_coe_sort T' (fun x : X.finitePoints ↦ f.degreeOver x.1)
+    _ = ∑ q : T', Nat.card (f.FieldPointFiber K q.val.val) := Nat.card_sigma
+    _ = ∑ q : T', f.degreeOver q.val.val := Finset.sum_congr rfl fun q _ ↦ by
+        rw [nat_card_fieldPointFiber f hn, ite_eq_left (Finset.mem_filter.mp q.property).2]
+    _ = ∑ x ∈ T', f.degreeOver x.val :=
+        Finset.sum_coe_sort T' (fun x : X.finitePoints ↦ f.degreeOver x.val)
 
 /-- **The weighted point counting formula**: a function `φ` on the points of `X` rational over
 the degree `n` extension of `k`, which only depends on the underlying point `x` of `X` through
@@ -457,41 +457,41 @@ divides `n`. For `φ = 1` this is `AlgebraicGeometry.Scheme.Hom.pointCount_eq_su
 theorem Hom.finsum_fieldPoints_eq_sum [Finite k] (f : X.Hom (Spec (.of k)))
     [QuasiCompact f] [LocallyOfFiniteType f] {n : ℕ} (hn : n ≠ 0) {M : Type*} [AddCommMonoid M]
     (φ : f.fieldPoints (FiniteField.galoisExtension k n) → M) (g : X.finitePoints → M)
-    (hφ : ∀ y (x : X.finitePoints), y.1.base (IsLocalRing.closedPoint _) = x.1 → φ y = g x)
+    (hφ : ∀ y (x : X.finitePoints), y.val.base (IsLocalRing.closedPoint _) = x.val → φ y = g x)
     {T : Finset X.finitePoints}
-    (hT : ∀ x : X.finitePoints, f.degreeOver x.1 ∣ n → x ∈ T) :
-    ∑ᶠ y, φ y = ∑ x ∈ T with f.degreeOver x.1 ∣ n, f.degreeOver x.1 • g x := by
+    (hT : ∀ x : X.finitePoints, f.degreeOver x.val ∣ n → x ∈ T) :
+    ∑ᶠ y, φ y = ∑ x ∈ T with f.degreeOver x.val ∣ n, f.degreeOver x.val • g x := by
   classical
   set K := FiniteField.galoisExtension k n with hK
   have : Finite K := Module.finite_of_finite k
-  set T' : Finset X.finitePoints := T.filter (fun x ↦ f.degreeOver x.1 ∣ n) with hT'
+  set T' : Finset X.finitePoints := T.filter (fun x ↦ f.degreeOver x.val ∣ n) with hT'
   have h₁ : ∀ (x : X), f.FieldPointFiber K x → x ∈ X.finitePoints := fun x φ ↦
     mem_finitePoints_of_fieldPointFiber f φ
   have h₂ : ∀ (x : X) (φ : f.FieldPointFiber K x), (⟨x, h₁ x φ⟩ : X.finitePoints) ∈ T' :=
     fun x φ ↦ Finset.mem_filter.mpr
       ⟨hT _ (degreeOver_dvd_of_fieldPointFiber f hn φ),
         degreeOver_dvd_of_fieldPointFiber f hn φ⟩
-  let E : (Σ x : X, f.FieldPointFiber K x) ≃ Σ x : T', f.FieldPointFiber K x.1.1 :=
+  let E : (Σ x : X, f.FieldPointFiber K x) ≃ Σ x : T', f.FieldPointFiber K x.val.val :=
     { toFun := fun p ↦ ⟨⟨⟨p.1, h₁ p.1 p.2⟩, h₂ p.1 p.2⟩, p.2⟩
-      invFun := fun q ↦ ⟨q.1.1.1, q.2⟩
+      invFun := fun q ↦ ⟨q.1.val.val, q.2⟩
       left_inv := fun _ ↦ rfl
       right_inv := fun _ ↦ rfl }
-  have : ∀ q : T', Finite (f.FieldPointFiber K q.1.1) := fun q ↦
-    finite_fieldPointFiber f q.1.2
-  let _ : ∀ q : T', Fintype (f.FieldPointFiber K q.1.1) := fun q ↦ Fintype.ofFinite _
+  have : ∀ q : T', Finite (f.FieldPointFiber K q.val.val) := fun q ↦
+    finite_fieldPointFiber f q.val.property
+  let _ : ∀ q : T', Fintype (f.FieldPointFiber K q.val.val) := fun q ↦ Fintype.ofFinite _
   rw [← finsum_comp_equiv ((fieldPointsEquivSigma f K).trans E).symm,
     finsum_eq_sum_of_fintype, Fintype.sum_sigma]
-  calc ∑ q : T', ∑ p : f.FieldPointFiber K q.1.1,
+  calc ∑ q : T', ∑ p : f.FieldPointFiber K q.val.val,
         φ (((fieldPointsEquivSigma f K).trans E).symm ⟨q, p⟩)
-      = ∑ q : T', ∑ _p : f.FieldPointFiber K q.1.1, g q.1 :=
+      = ∑ q : T', ∑ _p : f.FieldPointFiber K q.val.val, g q.val :=
         Finset.sum_congr rfl fun q _ ↦ Finset.sum_congr rfl fun p _ ↦ hφ _ _ (by
           rw [Equiv.symm_trans_apply]
           exact fieldPointsEquivSigma_symm_base f K _)
-    _ = ∑ q : T', f.degreeOver q.1.1 • g q.1 := Finset.sum_congr rfl fun q _ ↦ by
+    _ = ∑ q : T', f.degreeOver q.val.val • g q.val := Finset.sum_congr rfl fun q _ ↦ by
         rw [Finset.sum_const, Finset.card_univ, Fintype.card_eq_nat_card,
-          nat_card_fieldPointFiber f hn, ite_eq_left (Finset.mem_filter.mp q.2).2]
-    _ = ∑ x ∈ T', f.degreeOver x.1 • g x :=
-        Finset.sum_coe_sort T' (fun x : X.finitePoints ↦ f.degreeOver x.1 • g x)
+          nat_card_fieldPointFiber f hn, ite_eq_left (Finset.mem_filter.mp q.property).2]
+    _ = ∑ x ∈ T', f.degreeOver x.val • g x :=
+        Finset.sum_coe_sort T' (fun x : X.finitePoints ↦ f.degreeOver x.val • g x)
 
 /-- On a scheme locally of finite type over a finite field, the points with finite residue field
 are the closed points (`AlgebraicGeometry.Scheme.finitePoints_eq_closedPoints`). -/

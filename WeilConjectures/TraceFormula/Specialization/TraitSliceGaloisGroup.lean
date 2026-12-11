@@ -59,7 +59,7 @@ lemma toRingAut_traitTensorCompositum (σ : GenericAut k' K) :
 noncomputable def toCompositumAlgEquiv :
     GenericAut k' K →* (traitGenericField K ≃ₐ[traitTensorCompositum (PowerSeries K)
       (traitGenericField k') (traitGenericField K)] traitGenericField K) :=
-  { toFun := fun σ ↦ AlgEquiv.ofRingEquiv (f := toRingAut σ) (toRingAut_traitTensorCompositum σ)
+  { toFun := fun σ ↦ AlgEquiv.ofCommutes (e := toRingAut σ) (toRingAut_traitTensorCompositum σ)
     map_one' := by
       ext
       simp
@@ -124,7 +124,7 @@ lemma toGalois_surjective :
   let e : traitGenericField K ≃ₐ[L] traitGenericField K := τ.liftNormal (traitGenericField K)
   have he (y : L) : e y = y := e.commutes y
   let e' : traitGenericField K ≃ₐ[FractionRing (PowerSeries K)] traitGenericField K :=
-    AlgEquiv.ofRingEquiv (f := e.toRingEquiv) fun a ↦
+    AlgEquiv.ofCommutes (e := e.toRingEquiv) fun a ↦
       he ⟨_, algebraMap_fractionRing_mem_traitTensorCompositum a⟩
   let σ := ofAlgEquiv e' fun y ↦ he ⟨_, IntermediateField.algebraMap_mem L y⟩
   have hσ (x : traitGenericField K) : toRingAut σ x = e x :=

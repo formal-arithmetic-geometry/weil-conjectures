@@ -438,7 +438,7 @@ lemma injective_crossι_app (x : 𝟙_ _ ⟶ X) (y : 𝟙_ _ ⟶ Y) {O : ((X ⊗
         LinearMap.map_smul, he]
       congr 1
       simp only [μ, LinearMap.comp_apply, TensorProduct.AlgebraTensorModule.lTensor_tmul,
-        LinearEquiv.coe_coe, TensorProduct.AlgebraTensorModule.rid_tmul]
+        LinearEquiv.coe_toLinearMap, TensorProduct.AlgebraTensorModule.rid_tmul]
       rw [Scheme.Modules.Hom.app_presheaf_map, Scheme.Modules.Hom.comp_app,
         ConcreteCategory.comp_apply, Scheme.Modules.pullback_map_app_pullbackSection,
         Algebra.smul_def, mul_one]

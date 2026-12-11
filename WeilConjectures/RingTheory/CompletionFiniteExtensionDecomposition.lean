@@ -90,8 +90,8 @@ theorem completion_finite_extension_decomposition
     let _J := p.map (algebraMap R B)
     let Q := p.primesOver S
     let D := fun q : Q ↦
-      AdicCompletion (IsLocalRing.maximalIdeal (Localization.AtPrime q.1))
-        (Localization.AtPrime q.1)
+      AdicCompletion (IsLocalRing.maximalIdeal (Localization.AtPrime q.val))
+        (Localization.AtPrime q.val)
     letI := Algebra.TensorProduct.rightAlgebra (R := R) (A := C) (B := S)
     Finite Q ∧
       ∃ (e : (C ⊗[R] S) ≃ₐ[S] (∀ q : Q, D q))
@@ -99,27 +99,27 @@ theorem completion_finite_extension_decomposition
         (∀ (q : Q) (n : ℕ) (a : C) (r : A),
           AdicCompletion.evalₐ m n a = Ideal.Quotient.mk (m ^ n) r →
           AdicCompletion.evalₐ
-              (IsLocalRing.maximalIdeal (Localization.AtPrime q.1)) n (g q a) =
+              (IsLocalRing.maximalIdeal (Localization.AtPrime q.val)) n (g q a) =
             Ideal.Quotient.mk
-              ((IsLocalRing.maximalIdeal (Localization.AtPrime q.1)) ^ n)
-              (Localization.localRingHom p q.1 (algebraMap R S)
-                (Ideal.LiesOver.over (P := q.1) (p := p)) r)) ∧
+              ((IsLocalRing.maximalIdeal (Localization.AtPrime q.val)) ^ n)
+              (Localization.localRingHom p q.val (algebraMap R S)
+                (Ideal.LiesOver.over (P := q.val) (p := p)) r)) ∧
         (∀ (a : C) (q : Q), e (a ⊗ₜ[R] (1 : S)) q = g q a) := by
   intro A m C B J Q D
   clear J B
-  let φ (q : Q) : A →+* Localization.AtPrime q.1 :=
-    Localization.localRingHom p q.1 (algebraMap R S)
-      (Ideal.LiesOver.over (P := q.1) (p := p))
+  let φ (q : Q) : A →+* Localization.AtPrime q.val :=
+    Localization.localRingHom p q.val (algebraMap R S)
+      (Ideal.LiesOver.over (P := q.val) (p := p))
   have hφ (q : Q) : m.map (φ q) ≤
-      IsLocalRing.maximalIdeal (Localization.AtPrime q.1) := by
+      IsLocalRing.maximalIdeal (Localization.AtPrime q.val) := by
     have : IsLocalHom (φ q) := Localization.isLocalHom_localRingHom _ _ _ _
     exact IsLocalRing.map_maximalIdeal_le (φ q)
   let g (q : Q) : C →+* D q :=
-    mapCompletion m (IsLocalRing.maximalIdeal (Localization.AtPrime q.1)) (φ q) (hφ q)
+    mapCompletion m (IsLocalRing.maximalIdeal (Localization.AtPrime q.val)) (φ q) (hφ q)
   have hlevel (q : Q) (n : ℕ) (a : C) (r : A)
       (ha : evalₐ m n a = Ideal.Quotient.mk (m ^ n) r) :
-      evalₐ (IsLocalRing.maximalIdeal (Localization.AtPrime q.1)) n (g q a) =
-        Ideal.Quotient.mk ((IsLocalRing.maximalIdeal (Localization.AtPrime q.1)) ^ n)
+      evalₐ (IsLocalRing.maximalIdeal (Localization.AtPrime q.val)) n (g q a) =
+        Ideal.Quotient.mk ((IsLocalRing.maximalIdeal (Localization.AtPrime q.val)) ^ n)
           (φ q r) := mapCompletion_eval _ _ _ _ _ _ _ ha
   have hg (q : Q) (r : R) : g q (algebraMap R C r) = algebraMap R (D q) r := by
     apply ext_evalₐ
@@ -127,13 +127,13 @@ theorem completion_finite_extension_decomposition
     rw [algebraMap_apply]
     rw [hlevel q n _ _ (evalₐ_of m n (algebraMap R A r))]
     rw [show algebraMap R (D q) r =
-      of (IsLocalRing.maximalIdeal (Localization.AtPrime q.1))
-        (Localization.AtPrime q.1) (algebraMap R (Localization.AtPrime q.1) r) from
+      of (IsLocalRing.maximalIdeal (Localization.AtPrime q.val))
+        (Localization.AtPrime q.val) (algebraMap R (Localization.AtPrime q.val) r) from
           algebraMap_apply _ r, evalₐ_of]
     congr 1
-    simpa only [φ, IsScalarTower.algebraMap_apply R S (Localization.AtPrime q.1)] using
-      Localization.localRingHom_to_map p q.1 (algebraMap R S)
-        (Ideal.LiesOver.over (P := q.1) (p := p)) r
+    simpa only [φ, IsScalarTower.algebraMap_apply R S (Localization.AtPrime q.val)] using
+      Localization.localRingHom_to_map p q.val (algebraMap R S)
+        (Ideal.LiesOver.over (P := q.val) (p := p)) r
   let gR : C →ₐ[R] (∀ q : Q, D q) :=
     { RingHom.pi g with commutes' := fun r ↦ funext fun q ↦ hg q r }
   let fR : (C ⊗[R] S) →ₐ[R] (∀ q : Q, D q) :=
@@ -152,9 +152,9 @@ theorem completion_finite_extension_decomposition
   refine ⟨(Algebra.QuasiFinite.finite_primesOver (S := S) p).to_subtype, ?_⟩
   have hflevel (q : Q) (n : ℕ) (a : C) (r : A)
       (ha : evalₐ m n a = Ideal.Quotient.mk (m ^ n) r) :
-      evalₐ (IsLocalRing.maximalIdeal (Localization.AtPrime q.1)) n
+      evalₐ (IsLocalRing.maximalIdeal (Localization.AtPrime q.val)) n
           (f (a ⊗ₜ[R] (1 : S)) q) =
-        Ideal.Quotient.mk ((IsLocalRing.maximalIdeal (Localization.AtPrime q.1)) ^ n)
+        Ideal.Quotient.mk ((IsLocalRing.maximalIdeal (Localization.AtPrime q.val)) ^ n)
           (φ q r) := by
     rw [hcompat]
     exact hlevel q n a r ha

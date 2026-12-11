@@ -65,7 +65,7 @@ theorem exists_tangentMatrixSubmodule_differential
   · obtain ⟨x, rfl⟩ := e.surjective X
     obtain ⟨y, rfl⟩ := e.surjective Y
     have hz : Z = e ⁅x, y⁆ := Subtype.ext (by rw [hZ, he, he, he, LieHom.map_lie, Ring.lie_def])
-    simp only [hz, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply,
+    simp only [hz, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply,
       LieHom.coe_toLinearMap, LieHom.map_lie, Ring.lie_def]
 
 end AlgebraicGeometry.GeneralLinearGroup

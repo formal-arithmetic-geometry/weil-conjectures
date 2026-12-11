@@ -193,7 +193,7 @@ lemma map_ι_comp_str (n : ℤ) :
       (objSucc F S n).hom ≫ Sigma.ι (obj F S) (n + 1) := by
   have h : F.map (Sigma.ι (obj F S) n) ≫ (PreservesCoproduct.iso F (obj F S)).hom =
       Sigma.ι (fun n ↦ F.obj (obj F S n)) n := by
-    rw [← Iso.eq_comp_inv, PreservesCoproduct.inv_hom, ι_comp_sigmaComparison]
+    rw [← Iso.eq_comp_inv, PreservesCoproduct.iso_inv, ι_comp_sigmaComparison]
   simp only [str, Iso.trans_hom, reassoc_of% h, Sigma.ι_mapIso_hom_assoc]
   exact congrArg _ (Sigma.ι_reindex_hom (Equiv.addRight (1 : ℤ)) (obj F S) n)
 
@@ -203,7 +203,7 @@ lemma map_hom_ext {Z : C} {u u' : F.obj (∐ obj F S) ⟶ Z}
     (h : ∀ n, F.map (Sigma.ι (obj F S) n) ≫ u = F.map (Sigma.ι (obj F S) n) ≫ u') : u = u' := by
   rw [← cancel_epi (PreservesCoproduct.iso F (obj F S)).inv]
   refine Sigma.hom_ext _ _ fun n ↦ ?_
-  simpa [PreservesCoproduct.inv_hom] using h n
+  simpa [PreservesCoproduct.iso_inv] using h n
 
 /-- The free algebra `∐ₙ Fⁿ S` on `S`, with structure isomorphism shifting the summands. -/
 noncomputable def algebra : IsoAlgebra F :=

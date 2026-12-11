@@ -356,7 +356,7 @@ theorem nonempty_iso_of_nonempty_iso_overPullback_slices (X Y Z : Over (Spec (.o
   have hmem : z.left.base (IsLocalRing.closedPoint K) ∈ T :=
     exists_mem_nonempty_iso_preimageSnd X Y Z x y z M N hx hy hz
   have huniv : T = Set.univ :=
-    (isClopen_iff.1 ⟨hclosed, hopen⟩).resolve_left (Set.nonempty_iff_ne_empty.1 ⟨_, hmem⟩)
+    (isClopen_iff.1 ⟨hclosed, hopen⟩).resolve_left (Set.ne_empty_iff_nonempty.1 ⟨_, hmem⟩)
   exact nonempty_iso_of_forall_exists_nonempty_iso_preimageSnd X Y Z x M N
     (fun t => show t ∈ T from huniv ▸ Set.mem_univ t) hx
 

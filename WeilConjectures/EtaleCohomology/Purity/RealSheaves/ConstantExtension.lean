@@ -228,7 +228,7 @@ lemma continuous_constantExtensionMap : Continuous (W.constantExtensionMap W' τ
       exact continuous_fundamentalGroupMap τ W'.fundamentalGroup W.fundamentalGroup
     refine (hρ.comp W'.isEmbedding_ker.continuous).congr fun g ↦ ?_
     exact (W.toFundamentalGroup_constantExtensionMap W' τ g).symm
-  exact continuous_subtype_val.comp hψ
+  exact continuous_subtypeVal.comp hψ
 
 /-- The natural map, as an isomorphism `W(C₀') ≃ W(C₀)^[m]`. -/
 noncomputable def constantExtensionEquiv :

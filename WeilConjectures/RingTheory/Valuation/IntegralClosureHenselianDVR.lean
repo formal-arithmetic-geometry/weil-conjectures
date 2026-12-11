@@ -268,7 +268,7 @@ theorem exists_valuation_pow_eq_zpow {ϖ : R} (hϖ : Irreducible ϖ) {z : Ω} (h
 lemma map_mem_integralClosureValuationSubring_iff (σ : Ω ≃+* Ω)
     (hσ : ∀ r : R, σ (algebraMap R Ω r) = algebraMap R Ω r) {z : Ω} :
     σ z ∈ integralClosureValuationSubring R Ω ↔ z ∈ integralClosureValuationSubring R Ω :=
-  isIntegral_algEquiv (AlgEquiv.ofRingEquiv hσ)
+  isIntegral_algEquiv (AlgEquiv.ofCommutes _ hσ)
 
 lemma comap_integralClosureValuationSubring_ringEquiv (σ : Ω ≃+* Ω)
     (hσ : ∀ r : R, σ (algebraMap R Ω r) = algebraMap R Ω r) :

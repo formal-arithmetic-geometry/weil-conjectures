@@ -53,7 +53,7 @@ noncomputable def primaryRestrictedModule
       map_mul' := fun g h ↦ by
         ext x
         simp [mul_apply_eq_comp] }
-  exact ⟨Rep.of ρ, fun x ↦ (R.property x).preimage continuous_subtype_val⟩
+  exact ⟨Rep.of ρ, fun x ↦ (R.property x).preimage continuous_subtypeVal⟩
 
 /-- The actual representation on an invariant additive subgroup, viewed as a Z-submodule. -/
 noncomputable def primarySubmodule
@@ -241,9 +241,9 @@ theorem nonempty_primaryFixedFieldComparison
     ⟨L.fixingSubgroupContinuousMulEquiv.continuous,
       L.fixingSubgroupContinuousMulEquiv.symm.continuous⟩
   have he : Continuous e := by
-    exact hc.1.comp (continuous_subtype_val.subtype_mk _)
+    exact hc.1.comp (continuous_subtypeVal.subtype_mk _)
   have hi : Continuous e.symm := by
-    exact (continuous_subtype_val.comp hc.2).subtype_mk _
+    exact (continuous_subtypeVal.comp hc.2).subtype_mk _
   have : IsSepClosed Ks := IsSepClosure.sep_closed K
   have : Algebra.IsSeparable L Ks := Algebra.isSeparable_tower_top_of_isSeparable K L Ks
   let E := etaleSheafEquivDiscreteContinuousRep L Ks

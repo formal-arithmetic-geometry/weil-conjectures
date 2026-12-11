@@ -51,17 +51,17 @@ theorem localized_finite_quotient_charts
     letI := Algebra.TensorProduct.rightAlgebra (R := R) (A := A) (B := S)
     let J := p.map (algebraMap R B)
     let Q := p.primesOver S
-    ∀ (ψ : ∀ q : Q, B →ₐ[S] Localization.AtPrime q.1) (n : ℕ), n ≠ 0 →
+    ∀ (ψ : ∀ q : Q, B →ₐ[S] Localization.AtPrime q.val) (n : ℕ), n ≠ 0 →
       let K := fun q : Q ↦ J.map (ψ q).toRingHom
       ∃ e : Q ≃ MaximalSpectrum (B ⧸ J ^ n),
         (∀ q : Q, (e q).asIdeal.comap
-          ((Ideal.Quotient.mk (J ^ n)).comp (algebraMap S B)) = q.1) ∧
+          ((Ideal.Quotient.mk (J ^ n)).comp (algebraMap S B)) = q.val) ∧
         ∀ q : Q,
-          let f : (B ⧸ J ^ n) →+* (Localization.AtPrime q.1 ⧸ (K q) ^ n) :=
+          let f : (B ⧸ J ^ n) →+* (Localization.AtPrime q.val ⧸ (K q) ^ n) :=
             Ideal.quotientMap ((K q) ^ n) (ψ q).toRingHom (by
             rw [← Ideal.map_le_iff_le_comap, Ideal.map_pow])
           letI := f.toAlgebra
-          IsLocalization.AtPrime (Localization.AtPrime q.1 ⧸ (K q) ^ n) (e q).asIdeal := by
+          IsLocalization.AtPrime (Localization.AtPrime q.val ⧸ (K q) ^ n) (e q).asIdeal := by
   classical
   dsimp only
   let A := Localization.AtPrime p
@@ -85,30 +85,30 @@ theorem localized_finite_quotient_charts
       (Ideal.IsPrime.ne_top (inferInstance : (P.comap (algebraMap A B)).IsPrime)) hm
     rw [← he]
     infer_instance
-  have hd (q : Q) : Disjoint (M : Set S) (q.1 : Set S) := by
-    exact Ideal.disjoint_primeCompl_of_liesOver q.1 p
-  have hqprime (q : Q) : (q.1.map (algebraMap S B)).IsPrime :=
-    IsLocalization.isPrime_of_isPrime_disjoint M B q.1 inferInstance (hd q)
-  have hqcomap (q : Q) : (q.1.map (algebraMap S B)).comap (algebraMap S B) = q.1 :=
+  have hd (q : Q) : Disjoint (M : Set S) (q.val : Set S) := by
+    exact Ideal.disjoint_primeCompl_of_liesOver q.val p
+  have hqprime (q : Q) : (q.val.map (algebraMap S B)).IsPrime :=
+    IsLocalization.isPrime_of_isPrime_disjoint M B q.val inferInstance (hd q)
+  have hqcomap (q : Q) : (q.val.map (algebraMap S B)).comap (algebraMap S B) = q.val :=
     IsLocalization.under_map_of_isPrime_disjoint M B inferInstance (hd q)
-  have hqJ (q : Q) : J ≤ q.1.map (algebraMap S B) := by
+  have hqJ (q : Q) : J ≤ q.val.map (algebraMap S B) := by
     dsimp [J]
     rw [IsScalarTower.algebraMap_eq R S B, ← Ideal.map_map]
-    exact Ideal.map_mono (Ideal.map_le_iff_le_comap.mpr (Ideal.over_def q.1 p).le)
-  have hqmax (q : Q) : (q.1.map (algebraMap S B)).IsMaximal := by
+    exact Ideal.map_mono (Ideal.map_le_iff_le_comap.mpr (Ideal.over_def q.val p).le)
+  have hqmax (q : Q) : (q.val.map (algebraMap S B)).IsMaximal := by
     have := hqprime q
     exact hJ _ (hqJ q)
-  have hqn (q : Q) : J ^ n ≤ q.1.map (algebraMap S B) :=
+  have hqn (q : Q) : J ^ n ≤ q.val.map (algebraMap S B) :=
     (Ideal.pow_le_self hn).trans (hqJ q)
   let e₀ : Q → MaximalSpectrum (B ⧸ J ^ n) := fun q ↦
-    ⟨(q.1.map (algebraMap S B)).map π, by
+    ⟨(q.val.map (algebraMap S B)).map π, by
       have := hqmax q
       apply Ideal.IsMaximal.map_of_surjective_of_ker_le Ideal.Quotient.mk_surjective
       simpa [π] using hqn q⟩
-  have he₀ (q : Q) : (e₀ q).asIdeal.comap π = q.1.map (algebraMap S B) := by
+  have he₀ (q : Q) : (e₀ q).asIdeal.comap π = q.val.map (algebraMap S B) := by
     exact Ideal.comap_map_mk (hqn q)
   have hcon (q : Q) :
-      (e₀ q).asIdeal.comap (π.comp (algebraMap S B)) = q.1 := by
+      (e₀ q).asIdeal.comap (π.comp (algebraMap S B)) = q.val := by
     rw [← Ideal.comap_comap, he₀, hqcomap]
   have hinj : Function.Injective e₀ := by
     intro q r h
@@ -148,8 +148,8 @@ theorem localized_finite_quotient_charts
   let e : Q ≃ MaximalSpectrum (B ⧸ J ^ n) := Equiv.ofBijective e₀ ⟨hinj, hsurj⟩
   refine ⟨e, hcon, ?_⟩
   intro q
-  let T := Localization.AtPrime q.1
-  let P := q.1.map (algebraMap S B)
+  let T := Localization.AtPrime q.val
+  let P := q.val.map (algebraMap S B)
   let K := J.map (ψ q).toRingHom
   let f : (B ⧸ J ^ n) →+* (T ⧸ K ^ n) :=
     Ideal.quotientMap (K ^ n) (ψ q).toRingHom (by
@@ -158,23 +158,23 @@ theorem localized_finite_quotient_charts
   let := (ψ q).toAlgebra
   have : IsScalarTower S B T := IsScalarTower.of_algebraMap_eq fun x ↦
     ((ψ q).commutes x).symm
-  have hle : M ≤ q.1.primeCompl := by
+  have hle : M ≤ q.val.primeCompl := by
     intro x hx
     exact Set.disjoint_left.mp (hd q) hx
-  have : IsLocalization (q.1.primeCompl.map (algebraMap S B)) T :=
-    IsLocalization.isLocalization_of_submonoid_le B T M q.1.primeCompl hle
+  have : IsLocalization (q.val.primeCompl.map (algebraMap S B)) T :=
+    IsLocalization.isLocalization_of_submonoid_le B T M q.val.primeCompl hle
   have hPT : (IsLocalRing.maximalIdeal T).comap (algebraMap B T) = P := by
     apply (IsLocalization.orderEmbedding M B).injective
     change ((IsLocalRing.maximalIdeal T).comap (algebraMap B T)).comap
       (algebraMap S B) = P.comap (algebraMap S B)
     rw [Ideal.comap_comap, ← IsScalarTower.algebraMap_eq]
-    exact (IsLocalization.AtPrime.under_maximalIdeal T q.1).trans (hqcomap q).symm
+    exact (IsLocalization.AtPrime.under_maximalIdeal T q.val).trans (hqcomap q).symm
   have : IsLocalization P.primeCompl T := by
-    apply IsLocalization.of_le (q.1.primeCompl.map (algebraMap S B)) P.primeCompl
+    apply IsLocalization.of_le (q.val.primeCompl.map (algebraMap S B)) P.primeCompl
     · rintro x ⟨s, hs, rfl⟩
       change algebraMap S B s ∉ P
-      change s ∉ q.1 at hs
-      change algebraMap S B s ∉ q.1.map (algebraMap S B)
+      change s ∉ q.val at hs
+      change algebraMap S B s ∉ q.val.map (algebraMap S B)
       simpa only [← Ideal.mem_comap, hqcomap] using hs
     · intro x hx
       change x ∉ P at hx

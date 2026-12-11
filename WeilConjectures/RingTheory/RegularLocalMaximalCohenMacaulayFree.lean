@@ -111,7 +111,7 @@ theorem free_of_depth_eq_ringKrullDim
                 Order.krullDim (PrimeSpectrum.zeroLocus ({x} : Set R) :
                   Set (PrimeSpectrum R)) :=
               Order.krullDim_le_of_strictMono
-                (fun p => ⟨p.1, p.2.2⟩) (fun _ _ h => h)
+                (fun p => ⟨p.val, p.property.2⟩) (fun _ _ h => h)
             _ = ringKrullDim (R ⧸ Ideal.span {x}) := by
               rw [ringKrullDim_quotient, PrimeSpectrum.zeroLocus_span]
             _ = (n : WithBot ℕ∞) := hq.2

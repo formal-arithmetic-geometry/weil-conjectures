@@ -182,7 +182,7 @@ variable {l : ℕ} [Fact l.Prime] (k₀ : Type u) [Field k₀] [Finite k₀] [Fa
 lemma _root_.PadicAlgCl.continuous_inclusion_finiteIntermediateField
     {E F : FiniteIntermediateField l}
     (h : E ≤ F) : Continuous (IntermediateField.inclusion (show E.1 ≤ F.1 from h)) :=
-  continuous_subtype_val.subtype_mk _
+  continuous_subtypeVal.subtype_mk _
 
 /-- The structure map `ℚ_ℓ → E` of a subextension `E ⊆ ℚ̄_ℓ` is continuous. -/
 lemma _root_.PadicAlgCl.continuous_algebraMap_intermediateField
@@ -214,7 +214,7 @@ noncomputable def FieldWeilComplex.cocone :
   Φ E := FieldWeilComplex.toWeilComplex k₀ X E.1
   iso {E F} h := FieldWeilComplex.extendScalarsCompExtendScalarsToAdicIso
     (continuous_inclusion_finiteIntermediateField h)
-    (continuous_algebraMap_intermediateField E.1) continuous_subtype_val
+    (continuous_algebraMap_intermediateField E.1) continuous_subtypeVal
     (continuous_algebraMap_intermediateField F.1) k₀ X
 
 end FiniteSubextension

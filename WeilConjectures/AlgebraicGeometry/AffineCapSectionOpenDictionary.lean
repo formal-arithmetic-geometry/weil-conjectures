@@ -54,7 +54,7 @@ private theorem invertible_global_sections
     change (Scheme.ΓSpecIso (.of R)).inv ((Scheme.ΓSpecIso (.of R)).hom a) •
       (r • n) = a • (r • n)
     rw [Iso.hom_inv_id_apply]⟩
-  let ea : A ≃ₐ[A] R := AlgEquiv.ofRingEquiv (f := e) fun _ ↦ rfl
+  let ea : A ≃ₐ[A] R := AlgEquiv.ofCommutes (e := e) fun _ ↦ rfl
   have : IsLocalization (⊥ : Submonoid A) A := IsLocalization.self bot_le
   have : IsLocalization (⊥ : Submonoid A) R :=
     IsLocalization.isLocalization_of_algEquiv ⊥ ea

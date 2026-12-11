@@ -226,7 +226,7 @@ theorem points (A : Type u) [CommRing A] :
       · intro hne
         have hlt : (e q).val.2.asIdeal < (e q).val.1.asIdeal :=
           lt_of_le_of_ne (e q).property (fun h ↦ hne (PrimeSpectrum.ext h.symm))
-        exact IsConcreteLE.exists_of_lt hlt
+        exact exists_mem_notMem_of_lt hlt
       · rintro ⟨f, hf, hnf⟩ h
         exact hnf (h ▸ hf)
     rw [← isOpen_compl_iff, hcompl]
@@ -278,7 +278,7 @@ theorem points (A : Type u) [CommRing A] :
         (constructibleTopology (PrimeSpectrum A)) _ _ _
         (WithTopology.continuous_toTopology _)
         (@Continuous.comp _ (PrimeSpectrum (algebra A)) (PrimeSpectrum A) _ _
-          (constructibleTopology (PrimeSpectrum A)) _ _ hπ continuous_subtype_val)
+          (constructibleTopology (PrimeSpectrum A)) _ _ hπ continuous_subtypeVal)
     let H := g.toHomeomorphOfContinuousClosed hg hg.isClosedMap
     let T : @Homeomorph (PrimeSpectrum A)
         (WithConstructibleTopology (PrimeSpectrum A))

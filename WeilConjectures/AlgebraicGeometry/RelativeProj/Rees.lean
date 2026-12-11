@@ -256,7 +256,7 @@ theorem powMulMap_powZeroUnit_right (n : ℕ) :
   TensorProduct.ext' fun y r ↦ by
     simp only [LinearMap.coe_comp, Function.comp_apply, TensorProduct.map_tmul,
       LinearMap.id_coe, id_eq, Submodule.coe_subtype, coe_powMulMap_tmul, coe_powZeroUnit,
-      LinearEquiv.coe_coe, TensorProduct.rid_tmul, Submodule.coe_smul, smul_eq_mul]
+      LinearEquiv.coe_toLinearMap, TensorProduct.rid_tmul, Submodule.coe_smul, smul_eq_mul]
     exact mul_comm _ _
 
 /-- The degree-`n` piece of `reesData` over `U` is `I(U)ⁿ`, and multiplication of `reesData`

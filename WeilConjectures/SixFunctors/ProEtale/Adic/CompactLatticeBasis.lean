@@ -38,7 +38,7 @@ lemma continuous_algebraMap_padicInt : Continuous (algebraMap ℤ_[l] (PadicAlgC
     funext c
     exact IsScalarTower.algebraMap_apply ℤ_[l] ℚ_[l] (PadicAlgCl l) c
   rw [this]
-  exact (continuous_algebraMap ℚ_[l] (PadicAlgCl l)).comp continuous_subtype_val
+  exact (continuous_algebraMap ℚ_[l] (PadicAlgCl l)).comp continuous_subtypeVal
 
 namespace CompactLattice
 
@@ -77,7 +77,7 @@ instance (Λ : CompactLattice l) : Module.Finite ℤ_[l] Λ.toSubmodule := by
   set E := Submodule.span ℚ_[l] (Λ.1 : Set (PadicAlgCl l))
   let b := Module.finBasis ℚ_[l] E
   let ι : Λ.1 → E := fun x ↦ ⟨x, Submodule.subset_span x.2⟩
-  have hι : Continuous ι := continuous_subtype_val.subtype_mk _
+  have hι : Continuous ι := continuous_subtypeVal.subtype_mk _
   have hcont (i : Fin (Module.finrank ℚ_[l] E)) : Continuous fun x ↦ b.coord i (ι x) :=
     (LinearMap.continuous_of_finiteDimensional (b.coord i)).comp hι
   choose C hC using fun i ↦ isCompact_univ.exists_bound_of_continuousOn (hcont i).continuousOn

@@ -412,7 +412,7 @@ theorem connectedComponentIn_subset_image_pullback_fst {X S Z : Scheme.{u}} (f :
         exact ⟨⟨q, hqz⟩, hqO, rfl⟩
     rw [this]
     exact ((pullback.fst f r).isOpenMap _
-      (hO'.inter (hN.preimage (pullback.snd f r).continuous))).preimage continuous_subtype_val
+      (hO'.inter (hN.preimage (pullback.snd f r).continuous))).preimage continuous_subtypeVal
   -- `φ` is a closed map, being the base change of `Spec κ(z) ⟶ Spec κ(r z)` on fibres
   have H := isPullback_fiberToSpecResidueField_of_isPullback (IsPullback.of_hasPullback f r) z
   have : IsFinite (Spec.map (r.residueFieldMap z)) :=

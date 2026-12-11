@@ -142,7 +142,7 @@ lemma continuous_integersModElemPowMk (hc : c ≠ 0) (n : ℕ) :
     exact integersModElemPowMk_eq_iff l E hc n y x
   rw [this]
   exact (IsUltrametricDist.isOpen_closedBall _
-    (pow_ne_zero _ (norm_algebraMap_integers_pos l E hc).ne')).preimage continuous_subtype_val
+    (pow_ne_zero _ (norm_algebraMap_integers_pos l E hc).ne')).preimage continuous_subtypeVal
 
 /-- Multiplication by `cⁿ` on `𝒪_E` is an embedding, being the restriction of a homeomorphism
 of `E`. -/

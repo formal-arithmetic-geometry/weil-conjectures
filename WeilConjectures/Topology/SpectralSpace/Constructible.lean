@@ -39,7 +39,7 @@ lemma exists_specializes_of_isClosed_constructibleTopology_of_mem_closure [Spect
   let ι := { U : Set X // IsOpen U ∧ IsCompact U ∧ x ∈ U }
   have hF_closed (i : ι) : IsClosed[constructibleTopology X] ((i : Set X) ∩ s) :=
     have hi : IsClosed[constructibleTopology X] (i : Set X) :=
-      i.2.2.1.isClosed_constructibleTopology_of_isOpen i.2.1
+      i.property.2.1.isClosed_constructibleTopology_of_isOpen i.property.1
     @IsClosed.inter X _ _ (constructibleTopology X) hi hs
   have h_inter : (⋂ i : ι, ((i : Set X) ∩ s)).Nonempty := by
     have hcpt : @CompactSpace X (constructibleTopology X) :=
@@ -48,8 +48,8 @@ lemma exists_specializes_of_isClosed_constructibleTopology_of_mem_closure [Spect
     refine @CompactSpace.iInter_nonempty X (constructibleTopology X) ι hcpt _ hF_closed
       fun T => ?_
     have hopen : IsOpen (⋂ j ∈ T, (j : Set X)) :=
-      Set.Finite.isOpen_biInter T.finite_toSet fun j _ => j.2.1
-    have hmem : x ∈ ⋂ j ∈ T, (j : Set X) := Set.mem_biInter fun j _ => j.2.2.2
+      Set.Finite.isOpen_biInter T.finite_toSet fun j _ => j.property.1
+    have hmem : x ∈ ⋂ j ∈ T, (j : Set X) := Set.mem_biInter fun j _ => j.property.2.2
     obtain ⟨y, hyU, hys⟩ := mem_closure_iff_nhds.mp hx _ (hopen.mem_nhds hmem)
     exact ⟨y, Set.mem_iInter₂.mpr fun j hj =>
       ⟨(Set.mem_iInter₂.mp hyU) j hj, hys⟩⟩

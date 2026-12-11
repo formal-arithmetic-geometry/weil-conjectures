@@ -82,7 +82,7 @@ theorem topologicalKrullDimAt_eq_stalk_dimension_add_residue_trdeg
       Scheme.Hom.germ_stalkMap_assoc]
     simp only [Scheme.Hom.appLE, Category.assoc, TopCat.Presheaf.germ_res_assoc]
   let ek : p.asIdeal.ResidueField ≃ₐ[K] X.residueField x :=
-    AlgEquiv.ofRingEquiv (f := er) fun c ↦ by
+    AlgEquiv.ofCommutes (e := er) fun c ↦ by
       rw [IsScalarTower.algebraMap_apply K R p.asIdeal.ResidueField,
         IsScalarTower.algebraMap_apply R (Localization.AtPrime p.asIdeal),
         IsLocalRing.ResidueField.algebraMap_eq]
@@ -105,7 +105,7 @@ theorem topologicalKrullDimAt_eq_stalk_dimension_add_residue_trdeg
       refine Topology.IsInducing.topologicalKrullDim_le
         (f := fun q : W ↦ (⟨e q.1, q.2⟩ : V))
         (.of_comp (g := Subtype.val) (by fun_prop) ?_ ?_)
-      · exact continuous_subtype_val
+      · exact continuous_subtypeVal
       · exact e.isInducing.comp Topology.IsInducing.subtypeVal
     let e : U ≃ₜ Spec (.of R) := hU.isoSpec.hom.homeomorph
     have he : topologicalKrullDimAt (⟨x, hx⟩ : U) =

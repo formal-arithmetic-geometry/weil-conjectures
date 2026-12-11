@@ -38,7 +38,7 @@ theorem existsUnique_locallyConstant_germ_evaluation (X : TopCat.{u}) (x : X) (R
       { obj := fun V ↦ LocallyConstant {y : X // y ∈ unop V} R
         map := fun {U V} i ↦ TypeCat.ofHom (LocallyConstant.comap
           ⟨fun y : {y : X // y ∈ unop V} ↦ ⟨y.1, i.unop.le y.2⟩,
-            continuous_subtype_val.subtype_mk _⟩)
+            continuous_subtypeVal.subtype_mk _⟩)
         map_id := by intros; rfl
         map_comp := by intros; rfl }
     ∃ ev : L.stalk x → R,
@@ -53,7 +53,7 @@ theorem existsUnique_locallyConstant_germ_evaluation (X : TopCat.{u}) (x : X) (R
     { obj := fun V ↦ LocallyConstant {y : X // y ∈ unop V} R
       map := fun {U V} i ↦ TypeCat.ofHom (LocallyConstant.comap
         ⟨fun y : {y : X // y ∈ unop V} ↦ ⟨y.1, i.unop.le y.2⟩,
-          continuous_subtype_val.subtype_mk _⟩)
+          continuous_subtypeVal.subtype_mk _⟩)
       map_id := by intros; rfl
       map_comp := by intros; rfl }
   let U (t : L.stalk x) : Opens X := Classical.choose (L.exists_germ_eq t)

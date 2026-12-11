@@ -128,8 +128,8 @@ theorem apply_eq_self_of_mem_weilLocalKernel
   let H : Subgroup GU := N.map φ
   have hHc : IsClosed (H : Set GU) := by
     rw [Subgroup.coe_map, hNT, Set.image_image]
-    exact (hT.isCompact.image ((continuous_fst.comp continuous_subtype_val).comp
-      continuous_subtype_val)).isClosed
+    exact (hT.isCompact.image ((continuous_fst.comp continuous_subtypeVal).comp
+      continuous_subtypeVal)).isClosed
   -- it is normal, being normalised by the dense Weil group
   have hHn : H.Normal := by
     let S : Subgroup GU :=

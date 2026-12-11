@@ -148,7 +148,7 @@ theorem lieSubalgebra_le_center_sup [I.IsPrime]
     rw [← hYf]
     simpa using hY
   have he (f : Module.End k (n → k)) (v : n → k) : e f *ᵥ v = f v := by
-    simp [e, ← Matrix.toLin'_apply]
+    simp [e, ← Matrix.mulVecLin_apply]
   -- the subspaces stable under `L` are those stable under `G(k)`
   have hstab (U : Submodule k (n → k)) :
       (∀ x : L, ∀ m ∈ U, (x : Module.End k (n → k)) m ∈ U) ↔
@@ -452,7 +452,7 @@ theorem isSemisimpleRepresentation_standardRepresentation_iff (I : Ideal (Coordi
       standardRepresentation I g v =
         (((zeroLocusMulEquiv I k).symm g : GL n k) : Matrix n n k) *ᵥ v := by
     rw [standardRepresentation, RationalHom.representation_apply, RationalHom.points_apply,
-      Matrix.toLin'_apply]
+      Matrix.mulVecLin_apply]
     congr 3
     conv_lhs => rw [← (zeroLocusMulEquiv I k).apply_symm_apply g]
     exact homMulEquiv_zeroLocusMulEquiv_comp _

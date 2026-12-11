@@ -35,7 +35,7 @@ def locallyConstantMapsPresheaf (X : TopCat.{u}) (R : Type v) :
   obj := fun V ↦ LocallyConstant {x : X // x ∈ unop V} R
   map := fun {U V} f ↦ TypeCat.ofHom (LocallyConstant.comap
     ⟨fun x : {x : X // x ∈ unop V} ↦ ⟨x.1, f.unop.le x.2⟩,
-      continuous_subtype_val.subtype_mk _⟩)
+      continuous_subtypeVal.subtype_mk _⟩)
   map_id := by intros; rfl
   map_comp := by intros; rfl
 

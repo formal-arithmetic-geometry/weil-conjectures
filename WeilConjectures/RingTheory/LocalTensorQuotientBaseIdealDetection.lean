@@ -45,11 +45,11 @@ theorem local_tensor_quotient_base_ideal_detection
     let m := IsLocalRing.maximalIdeal A
     ∀ (ι : Type w) (t : Finset ι) (r : ι → A) (s : ι → S),
       (∀ q : p.primesOver S,
-        (∑ i ∈ t, Localization.localRingHom p q.1 (algebraMap R S)
-          (Ideal.LiesOver.over (P := q.1) (p := p)) (r i) *
-          algebraMap S (Localization.AtPrime q.1) (s i)) ∈
-            (m ^ n).map (Localization.localRingHom p q.1 (algebraMap R S)
-              (Ideal.LiesOver.over (P := q.1) (p := p)))) →
+        (∑ i ∈ t, Localization.localRingHom p q.val (algebraMap R S)
+          (Ideal.LiesOver.over (P := q.val) (p := p)) (r i) *
+          algebraMap S (Localization.AtPrime q.val) (s i)) ∈
+            (m ^ n).map (Localization.localRingHom p q.val (algebraMap R S)
+              (Ideal.LiesOver.over (P := q.val) (p := p)))) →
       (∑ i ∈ t, (Ideal.Quotient.mk (m ^ n) (r i)) ⊗ₜ[R] s i) = 0 := by
   dsimp
   obtain ⟨φ, hφ, hpure⟩ := tensor_quotient_component_map R S p n hn

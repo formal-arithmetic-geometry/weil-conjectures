@@ -93,7 +93,7 @@ theorem adjoinRoot_crt_matrix_for_degree_equiv
     · rw [Ideal.quotientMulEquivQuotientProd_snd]
       rfl
   let e : AdjoinRoot p ≃ₐ[R] AdjoinRoot g × AdjoinRoot h :=
-    AlgEquiv.ofRingEquiv (f := E) (fun a ↦ by
+    AlgEquiv.ofCommutes (e := E) (fun a ↦ by
       change E (AdjoinRoot.mk p (C a)) =
         (AdjoinRoot.mk g (C a), AdjoinRoot.mk h (C a))
       exact hE (C a))
