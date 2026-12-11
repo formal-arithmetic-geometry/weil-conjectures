@@ -555,8 +555,6 @@ private theorem exists_overlapModel_lift (k : I) (hjk : j ≤ k) :
       rfl
   exact ⟨z, hza, hzb, hz⟩
 
-set_option backward.isDefEq.respectTransparency true in
-set_option backward.isDefEq.respectTransparency.types true in
 /-- A lifted map on the fixed overlap model gives the required pair square.
 This is only transport of a given map at a given stage: it does not lift a map
 or assert the existence of a later stage. No finiteness assumptions are needed
