@@ -42,6 +42,33 @@ set_option autoImplicit false
 universe u v w
 namespace Algebra
 
+private theorem essentiallySmooth_ulift {B : Type u} {D₀ : Type w} [CommRing B] [CommRing D₀]
+    [Algebra B D₀] (hsmooth : EssentiallySmooth B D₀) :
+    EssentiallySmooth B (ULift.{v} D₀) := by
+  let e : ULift.{v} D₀ ≃ₐ[B] D₀ := ULift.algEquiv
+  obtain ⟨T, hT, hBT, hTsmooth, U, ⟨eT⟩⟩ := hsmooth
+  let : CommRing T := hT
+  let : Algebra B T := hBT
+  let T' := ULift.{v} T
+  let eU : T' ≃ₐ[B] T := ULift.algEquiv
+  have : Smooth B T' := Smooth.of_equiv eU.symm
+  let U' := U.comap eU.toRingEquiv.toMonoidHom
+  have hU : U'.map eU.toRingEquiv.toMonoidHom = U :=
+    Submonoid.map_comap_eq_of_surjective eU.surjective U
+  let er : Localization U' ≃+* Localization U :=
+    IsLocalization.ringEquivOfRingEquiv (Localization U') (Localization U)
+      eU.toRingEquiv hU
+  let eL : Localization U' ≃ₐ[B] Localization U :=
+    AlgEquiv.ofCommutes (e := er) (fun b ↦ by
+      rw [IsScalarTower.algebraMap_apply B T' (Localization U')]
+      change IsLocalization.ringEquivOfRingEquiv (Localization U') (Localization U)
+        eU.toRingEquiv hU (algebraMap T' (Localization U') (algebraMap B T' b)) = _
+      rw [IsLocalization.ringEquivOfRingEquiv_eq]
+      change algebraMap T (Localization U) (eU (algebraMap B T' b)) = _
+      rw [eU.commutes, ← IsScalarTower.algebraMap_apply B T (Localization U)])
+  exact ⟨T', inferInstance, inferInstance, inferInstance, U',
+    ⟨(e.trans eT).trans eL.symm⟩⟩
+
 /-- Put the initial local coefficient solution over the unlocalized polynomial quotient and lift
 `A` to it. -/
 theorem exists_popescu_coefficient_start
@@ -221,29 +248,7 @@ theorem exists_popescu_coefficient_start
   have : IsLocalRing D := e.symm.toRingEquiv.isLocalRing
   have : IsArtinianRing D := e.symm.toRingEquiv.isArtinianRing
   have : IsScalarTower k B D := inferInstance
-  have hsmoothD : EssentiallySmooth B D := by
-    obtain ⟨T, hT, hBT, hTsmooth, U, ⟨eT⟩⟩ := hsmooth
-    let : CommRing T := hT
-    let : Algebra B T := hBT
-    let T' := ULift.{max u v w} T
-    let eU : T' ≃ₐ[B] T := ULift.algEquiv
-    have : Smooth B T' := Smooth.of_equiv eU.symm
-    let U' := U.comap eU.toRingEquiv.toMonoidHom
-    have hU : U'.map eU.toRingEquiv.toMonoidHom = U :=
-      Submonoid.map_comap_eq_of_surjective eU.surjective U
-    let er : Localization U' ≃+* Localization U :=
-      IsLocalization.ringEquivOfRingEquiv (Localization U') (Localization U)
-        eU.toRingEquiv hU
-    let eL : Localization U' ≃ₐ[B] Localization U :=
-      AlgEquiv.ofCommutes (e := er) (fun b ↦ by
-        rw [IsScalarTower.algebraMap_apply B T' (Localization U')]
-        change IsLocalization.ringEquivOfRingEquiv (Localization U') (Localization U)
-          eU.toRingEquiv hU (algebraMap T' (Localization U') (algebraMap B T' b)) = _
-        rw [IsLocalization.ringEquivOfRingEquiv_eq]
-        change algebraMap T (Localization U) (eU (algebraMap B T' b)) = _
-        rw [eU.commutes, ← IsScalarTower.algebraMap_apply B T (Localization U)])
-    exact ⟨T', inferInstance, inferInstance, inferInstance, U',
-      ⟨(e.trans eT).trans eL.symm⟩⟩
+  have hsmoothD : EssentiallySmooth B D := essentiallySmooth_ulift hsmooth
   let gD : D →+* S := g.comp e.toRingHom
   have : IsLocalHom gD := by dsimp [gD]; infer_instance
   refine ⟨D, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
