@@ -76,7 +76,7 @@ theorem isZero_upperStar_prodMap_lowerStar_prodMap_tensor (f : U ⟶ Y) (i : Z �
     ((L(((prod.fst : Z ⨯ Y ⟶ Z).left)^*[ModuleCat.{u + 1} Λ])).map_isZero hM).of_iso
       (((leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) _ _ (prod.fst ≫ i : Z ⨯ Y ⟶ X).left
         (by rw [← Over.comp_left, prod.map_fst])).app M).symm ≪≫
-        (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) _ _ _ (Over.comp_left _ _ _ _ _)).app M)
+        (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) _ _ _ (Over.comp_left _ _)).app M)
   refine (isZero_derivedTensor_obj_obj_of_isZero_left hZ
     (L(((prod.map i (𝟙 Y)).left)^*[ModuleCat.{u + 1} Λ]).obj
       (L(((prod.snd : X ⨯ Y ⟶ Y).left)^*[ModuleCat.{u + 1} Λ]).obj
