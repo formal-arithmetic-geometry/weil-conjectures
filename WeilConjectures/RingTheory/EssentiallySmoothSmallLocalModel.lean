@@ -10,7 +10,7 @@ public import WeilConjectures.RingTheory.EssentiallySmooth
 public import Mathlib.RingTheory.Artinian.Defs
 public import Mathlib.RingTheory.LocalRing.Defs
 import Mathlib.RingTheory.Finiteness.Small
-import Mathlib.Algebra.Ring.Shrink
+import Mathlib.Algebra.Algebra.Shrink
 import Mathlib.RingTheory.LocalRing.RingHom.Basic
 import Mathlib.RingTheory.Artinian.Module
 
@@ -53,18 +53,12 @@ theorem exists_essentiallySmooth_small_local_model
     small_of_surjective (IsLocalization.mk'_surjective S)
   have : Small.{max u w} D := small_of_surjective eD.symm.surjective
   let D' := Shrink.{max u w} D
-  let er : D ≃+* D' := (Shrink.ringEquiv D).symm
-  let : Algebra R D' := (er.toRingHom.comp (algebraMap R D)).toAlgebra
-  let e : D ≃ₐ[R] D' := AlgEquiv.ofCommutes (e := er) (fun _ ↦ rfl)
-  have : IsLocalRing D' := er.isLocalRing
-  have : IsArtinianRing D' := er.isArtinianRing
+  let e : D ≃ₐ[R] D' := (Shrink.algEquiv R D).symm
+  have : IsLocalRing D' := e.toRingEquiv.isLocalRing
+  have : IsArtinianRing D' := e.toRingEquiv.isArtinianRing
   refine ⟨D', inferInstance, inferInstance, inferInstance, inferInstance, ?_, ⟨e⟩⟩
   let Q := Shrink.{max u w} P
-  let ePr : Q ≃+* P := Shrink.ringEquiv P
-  let : Algebra R Q := (ePr.symm.toRingHom.comp (algebraMap R P)).toAlgebra
-  let eP : Q ≃ₐ[R] P := AlgEquiv.ofCommutes (e := ePr) (fun r ↦ by
-    change ePr (ePr.symm (algebraMap R P r)) = algebraMap R P r
-    exact ePr.apply_symm_apply _)
+  let eP : Q ≃ₐ[R] P := Shrink.algEquiv R P
   have hQ : Smooth R Q := Smooth.of_equiv eP.symm
   let U := S.comap eP.toRingEquiv.toMonoidHom
   have hU : U.map eP.toRingEquiv.toMonoidHom = S :=

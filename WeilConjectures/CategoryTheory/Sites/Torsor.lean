@@ -545,8 +545,11 @@ noncomputable def pairsDiff : P.pairs ⋙ AddCommGrpCat.free ⟶ P.sheaf.obj ⋙
   naturality U V f := by
     ext : 1
     refine FreeAddCommGroup.lift_ext _ _ fun p ↦ ?_
-    change FreeAddCommGroup.lift _ (FreeAddCommGroup.map _ (FreeAddCommGroup.of p)) =
-      FreeAddCommGroup.map _ (FreeAddCommGroup.lift _ (FreeAddCommGroup.of p))
+    change FreeAddCommGroup.lift (fun p : P.pairs.obj V ↦
+        (.of p.snd - .of p.fst : FreeAddCommGroup (P.sheaf.obj.obj V)))
+        (FreeAddCommGroup.map (P.pairs.map f) (FreeAddCommGroup.of p)) =
+      FreeAddCommGroup.map (P.sheaf.obj.map f) (FreeAddCommGroup.lift (fun p : P.pairs.obj U ↦
+        (.of p.snd - .of p.fst : FreeAddCommGroup (P.sheaf.obj.obj U))) (FreeAddCommGroup.of p))
     simp only [FreeAddCommGroup.map_of_apply]
     exact FreeAddCommGroup.lift_apply_of _ _
 
@@ -556,8 +559,10 @@ noncomputable def pairsSub : P.pairs ⋙ AddCommGrpCat.free ⟶ G.obj where
   naturality U V f := by
     ext : 1
     refine FreeAddCommGroup.lift_ext _ _ fun p ↦ ?_
-    change FreeAddCommGroup.lift _ (FreeAddCommGroup.map _ (FreeAddCommGroup.of p)) =
-      G.obj.map f (FreeAddCommGroup.lift _ (FreeAddCommGroup.of p))
+    change FreeAddCommGroup.lift (fun p : P.pairs.obj V ↦ P.sub p.fst p.snd)
+        (FreeAddCommGroup.map (P.pairs.map f) (FreeAddCommGroup.of p)) =
+      G.obj.map f
+        (FreeAddCommGroup.lift (fun p : P.pairs.obj U ↦ P.sub p.fst p.snd) (FreeAddCommGroup.of p))
     simp only [FreeAddCommGroup.map_of_apply, FreeAddCommGroup.lift_apply_of, Torsor.map_sub_apply]
     rfl
 
@@ -572,8 +577,10 @@ lemma kernel_ι_pairsDiff_comp_pairsSub : kernel.ι P.pairsDiff ≫ P.pairsSub =
         AddCommGrpCat.ofHom (FreeAddCommGroup.lift fun y ↦ P.sub x₀ y) := by
       ext : 1
       refine FreeAddCommGroup.lift_ext _ _ fun p ↦ ?_
-      change FreeAddCommGroup.lift _ (FreeAddCommGroup.of p) =
-        FreeAddCommGroup.lift _ (FreeAddCommGroup.lift _ (FreeAddCommGroup.of p))
+      change FreeAddCommGroup.lift (fun p : P.pairs.obj U ↦ P.sub p.fst p.snd)
+          (FreeAddCommGroup.of p) =
+        FreeAddCommGroup.lift (fun y ↦ P.sub x₀ y) (FreeAddCommGroup.lift (fun p : P.pairs.obj U ↦
+          (.of p.snd - .of p.fst : FreeAddCommGroup (P.sheaf.obj.obj U))) (FreeAddCommGroup.of p))
       simp only [FreeAddCommGroup.lift_apply_of]
       rw [_root_.map_sub, FreeAddCommGroup.lift_apply_of, FreeAddCommGroup.lift_apply_of,
         sub_sub_sub]

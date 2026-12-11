@@ -9,6 +9,7 @@ public import WeilConjectures.AlgebraicGeometry.Modules.PullbackFreeGenerator
 public import WeilConjectures.AlgebraicGeometry.Sites.EtaleTopologicalInvariance.GlobalSections
 public import WeilConjectures.Topology.Sheaves.CechCriterion
 public import WeilConjectures.Mathlib.AlgebraicGeometry.Scheme
+public import Mathlib.RingTheory.TensorProduct.Pi
 
 /-!
 # Čech complexes of invertible modules under affine base change

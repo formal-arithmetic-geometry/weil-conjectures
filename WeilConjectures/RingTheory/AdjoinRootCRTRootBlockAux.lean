@@ -144,6 +144,7 @@ theorem adjoinRoot_crt_matrix_for_degree_equiv
     rfl
   rw [hconj]
   exact LinearMap.toMatrix_prodMap (AdjoinRoot.powerBasis' hg).basis
+    (AdjoinRoot.powerBasis' hh).basis (AdjoinRoot.powerBasis' hg).basis
     (AdjoinRoot.powerBasis' hh).basis _ _
 
 end Polynomial

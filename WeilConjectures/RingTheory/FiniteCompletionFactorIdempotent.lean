@@ -190,6 +190,9 @@ theorem finite_completion_factor_idempotent
   let := TensorProduct.rightAlgebra (R := R) (A := Rph) (B := S')
   obtain ⟨_, E, θ, hθ, hE⟩ :=
     AdicCompletion.completion_finite_extension_decomposition R S' p
+  let : SMul S' (∀ a : p.primesOver S', AdicCompletion (IsLocalRing.maximalIdeal
+      (Localization.AtPrime a.val)) (Localization.AtPrime a.val)) :=
+    @Pi.instSMul _ _ _ fun _ ↦ inferInstance
   have hsquare : l.comp
       (Localization.localRingHom p q' (algebraMap R S')
         (Ideal.LiesOver.over (P := q') (p := p))) = f := by

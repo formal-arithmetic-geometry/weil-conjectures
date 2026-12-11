@@ -11,6 +11,10 @@ public import Mathlib.Topology.Sheaves.Flasque
 import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.EnoughInjectives
 import WeilConjectures.Mathlib.Topology.Sheaves.Flasque
 import WeilConjectures.AlgebraicGeometry.InjectiveRestrictionSurjective
+public import Mathlib.Algebra.Category.Grp.Abelian
+public import Mathlib.Algebra.Category.Grp.Colimits
+public import Mathlib.Algebra.Category.Grp.Limits
+public import Mathlib.Algebra.Category.Grp.AB
 
 /-!
 # Flasque sheaves are acyclic

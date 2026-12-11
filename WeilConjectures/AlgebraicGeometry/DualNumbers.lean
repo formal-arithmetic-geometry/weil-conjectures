@@ -548,7 +548,7 @@ theorem eq_dualNumbersProj_comp_of_snd_eq_zero (φ : X.dualNumbers ⟶ Y)
   simp only [Functor.comp_obj, Functor.op_obj, eqToHom_refl, Functor.whiskerRight_id',
     CategoryTheory.NatTrans.comp_app, TopCat.Presheaf.pushforward_obj_obj, NatTrans.id_app,
     Category.comp_id]
-  change φ.app U a = inl (φ.app U a).fst
+  change φ.app U.unop a = inl (φ.app U.unop a).fst
   exact TrivSqZeroExt.ext rfl (h _ a)
 
 /-- The map `X[ε][δ] ⟶ X[η]`, `η ↦ εδ`: the identity on points, and on functions
@@ -661,7 +661,8 @@ theorem dualNumbersι_comp_dualNumbersMul (X : Scheme.{u}) :
   rw [Subsingleton.elim (eqToHom _) (𝟙 _), CategoryTheory.op_id]
   erw [CategoryTheory.Functor.map_id, Category.comp_id]
   simp only [dualNumbersProj, dualNumbersι, Hom.comp_base, dualNumbersMul, Opens.map_comp_obj,
-    Hom.app, CategoryTheory.NatTrans.comp_app, Functor.comp_obj, TopCat.Presheaf.pushforward_obj_obj,
+    Hom.app, CategoryTheory.NatTrans.comp_app, Functor.comp_obj,
+    TopCat.Presheaf.pushforward_obj_obj,
     Functor.whiskerLeft_app, TopCat.Presheaf.Pushforward.id_inv_app, Category.comp_id,
     Functor.id_obj, Hom.comp_app]
   ext1

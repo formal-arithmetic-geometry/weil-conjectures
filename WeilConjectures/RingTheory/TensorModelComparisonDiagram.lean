@@ -336,7 +336,7 @@ theorem exists_tensor_model_comparison_diagram
     (XA.symm.toRingHom.comp (algebraMap P ((c.pt : Type v) ⊗[F.obj i] A))).toAlgebra
   let := aPc
   let XAP : (↥(colimit F) ⊗[F.obj i] A) ≃ₐ[P] ((c.pt : Type v) ⊗[F.obj i] A) :=
-    { XA.toRingEquiv with commutes' := fun p ↦ XA.apply_symm_apply _ }
+    .ofCommutes XA.toRingEquiv fun p ↦ XA.apply_symm_apply _
   let ec := (Algebra.TensorProduct.congr XAP (AlgEquiv.refl : Q ≃ₐ[P] Q)).toRingEquiv.trans
     (e.trans XB.symm.toRingEquiv)
   have hec : ec.toRingHom.comp Algebra.TensorProduct.includeLeftRingHom =

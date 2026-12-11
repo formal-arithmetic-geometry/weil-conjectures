@@ -6,6 +6,7 @@ Authors: Bin Wu
 
 module
 
+public import Mathlib.Algebra.Category.Grp.Abelian
 public import Mathlib.AlgebraicGeometry.Scheme
 public import Mathlib.Topology.Sheaves.Functors
 public import Mathlib.Topology.Sheaves.Abelian

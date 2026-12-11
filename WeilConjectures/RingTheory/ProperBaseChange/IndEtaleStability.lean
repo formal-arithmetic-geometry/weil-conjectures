@@ -10,6 +10,7 @@ public import WeilConjectures.RingTheory.ProEtale.WeaklyEtale
 public import Mathlib.CategoryTheory.Limits.Comma
 
 import Mathlib.RingTheory.Localization.Pi
+public import Mathlib.RingTheory.TensorProduct.Pi
 
 /-! # Stability of ind-etale and principal ind-Zariski maps
 
@@ -218,7 +219,7 @@ private theorem block_pi (A : Type u) [CommRing A] {m : ℕ}
         map_add' x y := by ext p; simp }
       fun a ↦ by
         ext p
-        simpa only [fs, Pi.algebraMap_apply] using congrFun ((e p.1).some.commutes a) p.2
+        exact congrFun ((e p.1).some.commutes a) p.2
   let k := Fintype.card J
   let eqv : Fin k ≃ J := (Fintype.equivFin J).symm
   refine ⟨k, fs ∘ eqv, ⟨e₁.trans ?_⟩⟩
@@ -266,6 +267,7 @@ private local instance blockMaps_spreads : MorphismProperty.PreIndSpreads.{u} bl
         (AlgEquiv.piCongrRight fun j ↦ ?_)
       have hh : algebraMap (D.obj i) c.pt (gi j) = g j := hgi j
       rw [hh]
+      exact AlgEquiv.refl
     let ebc : c.pt ⊗[D.obj i] Ti ≃ₐ[c.pt] T := e₀.trans e.symm
     let fi : D.obj i ⟶ CommRingCat.of Ti := CommRingCat.ofHom (algebraMap (D.obj i) Ti)
     let v : CommRingCat.of Ti ⟶ T := CommRingCat.ofHom

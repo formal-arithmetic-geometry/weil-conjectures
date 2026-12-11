@@ -427,7 +427,7 @@ variable {U' X' Y' : Scheme.{u}} (f' : U' ⟶ X') (g' : U' ⟶ Y')
 
 include hf hg in
 lemma preimage_opensRange_pushout_inl_of_isPullback (H : IsPullback γ g' g β) :
-    pushout.map f' g' f g α β γ hf.symm hg.symm ⁻¹ᵁ (pushout.inl f g).opensRange =
+    pushout.map f' g' f g α β γ hf hg ⁻¹ᵁ (pushout.inl f g).opensRange =
       (pushout.inl f' g').opensRange := by
   apply le_antisymm
   · rintro p hp
@@ -435,7 +435,7 @@ lemma preimage_opensRange_pushout_inl_of_isPullback (H : IsPullback γ g' g β) 
       rw [opensRange_pushout_inl_sup_opensRange_pushout_inr]; trivial
     obtain (hmem | ⟨z', rfl⟩) := this
     · exact hmem
-    · replace hp : (pushout.inr f' g' ≫ pushout.map f' g' f g α β γ hf.symm hg.symm) z' ∈
+    · replace hp : (pushout.inr f' g' ≫ pushout.map f' g' f g α β γ hf hg) z' ∈
           (pushout.inl f g).opensRange := by rwa [Scheme.Hom.comp_apply]
       rw [pushout.inr_desc] at hp
       obtain ⟨y, hy⟩ := hp
@@ -445,7 +445,7 @@ lemma preimage_opensRange_pushout_inl_of_isPullback (H : IsPullback γ g' g β) 
       change pushout.inr f' g' (g' u') ∈ (pushout.inl f' g').opensRange
       exact ⟨f' u', (pushout_inl_eq_inr_iff f' g' _ _).mpr ⟨u', rfl, rfl⟩⟩
   · rintro p ⟨y', rfl⟩
-    change (pushout.inl f' g' ≫ pushout.map f' g' f g α β γ hf.symm hg.symm) y' ∈
+    change (pushout.inl f' g' ≫ pushout.map f' g' f g α β γ hf hg) y' ∈
       (pushout.inl f g).opensRange
     rw [pushout.inl_desc, Scheme.Hom.comp_apply]
     exact ⟨α y', rfl⟩
@@ -455,20 +455,20 @@ include hf hg in
 the `X`-component square of the induced morphism of pushouts is cartesian. -/
 lemma isPullback_pushout_map_inl_of_isPullback (H : IsPullback γ g' g β) :
     IsPullback α (pushout.inl f' g') (pushout.inl f g)
-      (pushout.map f' g' f g α β γ hf.symm hg.symm) :=
+      (pushout.map f' g' f g α β γ hf hg) :=
   IsOpenImmersion.isPullback _ _ _ _ (pushout.inl_desc _ _ _)
     (preimage_opensRange_pushout_inl_of_isPullback f g f' g' α β γ hf hg H)
 
 include hf hg in
 lemma preimage_opensRange_pushout_inr_of_isPullback (H : IsPullback γ f' f α) :
-    pushout.map f' g' f g α β γ hf.symm hg.symm ⁻¹ᵁ (pushout.inr f g).opensRange =
+    pushout.map f' g' f g α β γ hf hg ⁻¹ᵁ (pushout.inr f g).opensRange =
       (pushout.inr f' g').opensRange := by
   apply le_antisymm
   · rintro p hp
     have : p ∈ (pushout.inl f' g').opensRange ⊔ (pushout.inr f' g').opensRange := by
       rw [opensRange_pushout_inl_sup_opensRange_pushout_inr]; trivial
     obtain (⟨y', rfl⟩ | hmem) := this
-    · replace hp : (pushout.inl f' g' ≫ pushout.map f' g' f g α β γ hf.symm hg.symm) y' ∈
+    · replace hp : (pushout.inl f' g' ≫ pushout.map f' g' f g α β γ hf hg) y' ∈
           (pushout.inr f g).opensRange := by rwa [Scheme.Hom.comp_apply]
       rw [pushout.inl_desc] at hp
       obtain ⟨z, hz⟩ := hp
@@ -479,7 +479,7 @@ lemma preimage_opensRange_pushout_inr_of_isPullback (H : IsPullback γ f' f α) 
       exact ⟨g' u', ((pushout_inl_eq_inr_iff f' g' _ _).mpr ⟨u', rfl, rfl⟩).symm⟩
     · exact hmem
   · rintro p ⟨z', rfl⟩
-    change (pushout.inr f' g' ≫ pushout.map f' g' f g α β γ hf.symm hg.symm) z' ∈
+    change (pushout.inr f' g' ≫ pushout.map f' g' f g α β γ hf hg) z' ∈
       (pushout.inr f g).opensRange
     rw [pushout.inr_desc, Scheme.Hom.comp_apply]
     exact ⟨β z', rfl⟩
@@ -489,7 +489,7 @@ include hf hg in
 the `Y`-component square of the induced morphism of pushouts is cartesian. -/
 lemma isPullback_pushout_map_inr_of_isPullback (H : IsPullback γ f' f α) :
     IsPullback β (pushout.inr f' g') (pushout.inr f g)
-      (pushout.map f' g' f g α β γ hf.symm hg.symm) :=
+      (pushout.map f' g' f g α β γ hf hg) :=
   IsOpenImmersion.isPullback _ _ _ _ (pushout.inr_desc _ _ _)
     (preimage_opensRange_pushout_inr_of_isPullback f g f' g' α β γ hf hg H)
 

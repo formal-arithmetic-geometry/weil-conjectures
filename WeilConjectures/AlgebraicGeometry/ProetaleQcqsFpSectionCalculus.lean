@@ -10,6 +10,7 @@ public import WeilConjectures.CategoryTheory.RingedSiteModules
 import WeilConjectures.Algebra.Category.ModuleCat.Sheaf.SiteFinitePresentationInternalHomColimit
 import WeilConjectures.AlgebraicGeometry.ModuleSheavesColimitsForgetful
 import WeilConjectures.Mathlib.AlgebraicGeometry.Sites.Proetale
+public import Mathlib.CategoryTheory.Limits.ConcreteCategory.Filtered
 
 /-!
 # Finite-presentation section calculus on the qcqs pro-etale site

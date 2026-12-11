@@ -88,11 +88,11 @@ instance FiniteSubext.instIsDirected : IsDirected (FiniteSubext F E) (· ≤ ·)
   directed L₁ L₂ := by
     have := L₁.property
     have := L₂.property
-    exact ⟨⟨L₁.val ⊔ L₂.val, IntermediateField.finiteDimensional_sup _ _⟩, le_sup_left (a := L₁.val),
-      le_sup_right (a := L₁.val)⟩
+    exact ⟨⟨L₁.val ⊔ L₂.val, IntermediateField.finiteDimensional_sup _ _⟩,
+      le_sup_left (a := L₁.val), le_sup_right (a := L₁.val)⟩
 
 instance FiniteSubext.instIsFiltered : IsFiltered (FiniteSubext F E) :=
-  @isFiltered_of_directed_le_nonempty _ _ (FiniteSubext.instIsDirected F E) _
+  inferInstance
 
 /-- The diagram `L ↦ E ⊗_L E` over the finite subextensions of `E/F`. -/
 noncomputable def diagonalDiagram : FiniteSubext F E ⥤ CommRingCat.{u} where

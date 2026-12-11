@@ -72,7 +72,6 @@ theorem exists_algEquiv_extending_separableClosure
         rw [hf, ← IsScalarTower.algebraMap_apply Ks A Ω]
   let τ : Ω ≃ₐ[K] Ω :=
     .ofCommutes t fun x => by
-      change t (algebraMap K Ω x) = algebraMap K Ω x
       rw [IsScalarTower.algebraMap_apply K Ks Ω, ht, g.commutes]
   refine ⟨τ, ?_⟩
   ext x

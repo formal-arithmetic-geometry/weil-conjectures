@@ -19,8 +19,8 @@ IsConcreteLE.not_le_iff_exists -> not_le_iff_exists_mem_notMem
 IsOpen.isOpenMap_subtype_val -> IsOpen.isOpenMap_subtypeVal
 LinearEquiv.coe_coe -> LinearEquiv.coe_toLinearMap
 LinearMap.toMatrix'_toLin' -> Matrix.toMatrix'_mulVecLin
-Matrix.rank_eq_finrank_span_cols -> Matrix.finrank_span_range_col
-Matrix.rank_eq_finrank_span_row -> Matrix.finrank_span_range_row
+Matrix.rank_eq_finrank_span_cols -> Matrix.finrank_span_range_col (manual: equation reversed, use ←)
+Matrix.rank_eq_finrank_span_row -> Matrix.finrank_span_range_row (manual: equation reversed, use ←)
 Matrix.toLin'_apply -> Matrix.mulVecLin_apply
 Matrix.toLin'_mul -> Matrix.mulVecLin_mul
 Matrix.toLin'_toMatrix' -> LinearMap.mulVecLin_toMatrix'
@@ -45,3 +45,15 @@ AlgEquiv field commutes' removed (now map_smul'): { e with commutes' := h } -> A
 AlgHom.mk has 3 explicit fields (map_smul' has a default): ⟨f, h⟩ -> { toRingHom := f, commutes' := h } (manual; /task/tools/fixalghom.pl)
 TensorSigns.ε' now takes Multiplicative I: use i.toAdd (manual)
 Subtype/Fin/... numeric projections .1/.2 -> .val/.property etc. (manual, linter-suggested; position-based fixer)
+morphismRestrict_ι inside namespace AlgebraicGeometry.Scheme.Opens now resolves to the new Scheme.Opens.morphismRestrict_ι: write AlgebraicGeometry.morphismRestrict_ι (manual)
+Under.eqToHom_right no longer fires via simp/rw on Under.mk terms: use a local lemma proved by subst (manual)
+cokernelCompIsIso f g / cokernelEpiComp f g: arguments swapped (manual)
+cokernelZeroIsoTarget: (X := 0) -> (Y := 0) (manual)
+LinearMap.toMatrix_prodMap v₁ v₂ _ _ -> LinearMap.toMatrix_prodMap v₁ v₂ v₁' v₂' _ _ (manual: four bases)
+isFiltered_of_directed_le_nonempty removed: use inferInstance (IsDirectedOrder) (manual)
+Matrix.rank is now cRank.toNat: rw [Matrix.rank] -> rw [← Matrix.finrank_range_mulVecLin] (manual)
+ext U on presheaf morphisms now gives U : (Opens _)ᵒᵖ (manual)
+change with FreeAddCommGroup.lift _ (implicit lift function) may fail or leave metavariables: give the lift function explicitly (manual)
+rw no longer closes reflexive ≃ₐ goals: add exact AlgEquiv.refl (manual)
+congr($h.val) -> congrArg Subtype.val h (manual)
+AlgEquiv takes separate Add/Mul/SMul instances: Shrink/ULift carriers may pick a different SMul than the algebra; set the SMul explicitly (manual)

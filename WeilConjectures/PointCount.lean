@@ -303,7 +303,8 @@ private noncomputable def algHomEquivFieldPointFiber (f : X.Hom (Spec (.of k)))
     (X.residueField x →ₐ[k] K) ≃ f.FieldPointFiber K x :=
   let := (f.residueFieldAlgebraMap x).toAlgebra
   { toFun := fun ψ ↦ ⟨CommRingCat.ofHom ψ.toRingHom, ψ.comp_algebraMap⟩
-    invFun := fun φ ↦ { toRingHom := φ.val.hom, commutes' := fun a ↦ RingHom.congr_fun φ.property a }
+    invFun := fun φ ↦
+      { toRingHom := φ.val.hom, commutes' := fun a ↦ RingHom.congr_fun φ.property a }
     left_inv := fun _ ↦ rfl
     right_inv := fun _ ↦ rfl }
 

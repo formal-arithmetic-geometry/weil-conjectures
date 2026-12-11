@@ -270,7 +270,8 @@ theorem isIso_fromNormalization_restrict (U : X.Opens)
     infer_instance
   rw [← MorphismProperty.isomorphisms.iff, IsZariskiLocalAtTarget.iff_of_iSup_eq_top
     (P := MorphismProperty.isomorphisms Scheme)
-    (fun V : {V : X.affineOpens // (V : X.Opens) ≤ U ∧ (V : Set X).Nonempty} ↦ U.ι ⁻¹ᵁ V.val.val) ?_]
+    (fun V : {V : X.affineOpens // (V : X.Opens) ≤ U ∧ (V : Set X).Nonempty} ↦
+      U.ι ⁻¹ᵁ V.val.val) ?_]
   · rintro ⟨V, hVU, hne⟩
     refine (MorphismProperty.arrow_mk_iso_iff (MorphismProperty.isomorphisms Scheme)
       (morphismRestrictRestrict _ _ _)).mpr ?_

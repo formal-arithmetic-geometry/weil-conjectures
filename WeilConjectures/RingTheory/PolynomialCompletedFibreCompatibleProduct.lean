@@ -141,7 +141,8 @@ theorem completed_fibre_compatible_product
     obtain ⟨x, hxs, hxt⟩ := not_le_iff_exists_mem_notMem.mp h
     have hu : IsUnit (algebraMap (Polynomial B) (D t) x) := by
       rw [IsScalarTower.algebraMap_apply (Polynomial B) (Localization.AtPrime t.val) (D t)]
-      exact (IsLocalization.map_units (Localization.AtPrime t.val) (⟨x, hxt⟩ : t.val.primeCompl)).map _
+      exact (IsLocalization.map_units (Localization.AtPrime t.val)
+        (⟨x, hxt⟩ : t.val.primeCompl)).map _
     have hz : algebraMap (Polynomial B) (s.Fiber (D t)) x = 0 := by
       rw [IsScalarTower.algebraMap_apply (Polynomial B) s.ResidueField (s.Fiber (D t))]
       rw [Ideal.algebraMap_residueField_eq_zero.mpr hxs, map_zero]

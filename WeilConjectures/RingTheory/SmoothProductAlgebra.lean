@@ -48,6 +48,6 @@ theorem prod (R : Type u) (S' : Type v) (S'' : Type w)
     .ofCommutes (RingEquiv.piFinTwo A) fun _ ↦ rfl
   have : Smooth R (ULift.{w} S' × ULift.{v} S'') := Smooth.of_equiv e
   exact Smooth.of_equiv (AlgEquiv.prodCongr
-    (ULift.algEquiv (R := R)) (ULift.algEquiv (R := R)))
+    (ULift.algEquiv (R := R) (A := S')) (ULift.algEquiv (R := R) (A := S'')))
 
 end Algebra.Smooth
