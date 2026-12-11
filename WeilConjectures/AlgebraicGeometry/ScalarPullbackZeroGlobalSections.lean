@@ -75,6 +75,7 @@ private theorem extMk_augmentation {C : Type*} [Category C] [Abelian C] [HasExt 
   erw [h]
   simp [ShiftedHom.map_mk₀, ShiftedHom.mk₀_comp_mk₀,
     DerivedCategory.singleFunctorIsoCompQ]
+  erw [Category.comp_id]
   rfl
 
 set_option backward.isDefEq.respectTransparency false in

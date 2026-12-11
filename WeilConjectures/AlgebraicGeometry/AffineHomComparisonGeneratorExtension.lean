@@ -26,20 +26,20 @@ namespace AlgebraicGeometry
 
 /-- The associated-sheaf functor in the affine chart. -/
 noncomputable def affineHomComparisonFunctor {Y : Scheme.{u}} (U : Y.affineOpens) :
-    ModuleCat.{u} Γ(Y, U.1) ⥤ U.1.toScheme.Modules :=
-  tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom
+    ModuleCat.{u} Γ(Y, U.val) ⥤ U.val.toScheme.Modules :=
+  tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom
 
 /-- The chart functor equation, used without unfolding its localization data. -/
 theorem affineHomComparisonFunctor_eq {Y : Scheme.{u}} (U : Y.affineOpens) :
     affineHomComparisonFunctor U =
-      tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom := rfl
+      tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom := rfl
 
 /-- The rank-one associated sheaf is the structure sheaf of the chart. -/
 noncomputable def affineHomComparisonUnitIso {Y : Scheme.{u}} (U : Y.affineOpens) :
-    (affineHomComparisonFunctor U).obj (ModuleCat.of Γ(Y, U.1) Γ(Y, U.1)) ≅
-      SheafOfModules.unit U.1.toScheme.ringCatSheaf :=
-  (Scheme.Modules.restrictFunctor U.2.isoSpec.hom).mapIso (tildeSelf) ≪≫
-    Scheme.Modules.restrictUnitIso U.2.isoSpec.hom
+    (affineHomComparisonFunctor U).obj (ModuleCat.of Γ(Y, U.val) Γ(Y, U.val)) ≅
+      SheafOfModules.unit U.val.toScheme.ringCatSheaf :=
+  (Scheme.Modules.restrictFunctor U.property.isoSpec.hom).mapIso (tildeSelf) ≪≫
+    Scheme.Modules.restrictUnitIso U.property.isoSpec.hom
 
 /-- The map from the free rank-one module sending one to a given element. -/
 def affineHomElement {A : Type u} [CommRing A] (H : ModuleCat.{u} A) (h : H) :
@@ -62,10 +62,10 @@ end
 
 /-- The global generator of an associated sheaf represented by an element. -/
 noncomputable def affineHomGenerator {Y : Scheme.{u}} (U : Y.affineOpens)
-    (H : ModuleCat.{u} Γ(Y, U.1)) (h : H) :
-    SheafOfModules.unit U.1.toScheme.ringCatSheaf ⟶
+    (H : ModuleCat.{u} Γ(Y, U.val)) (h : H) :
+    SheafOfModules.unit U.val.toScheme.ringCatSheaf ⟶
       (affineHomComparisonFunctor U).obj H :=
-  comparisonGenerator (R := U.1.toScheme.sheaf)
+  comparisonGenerator (R := U.val.toScheme.sheaf)
     (affineHomComparisonFunctor U) (affineHomComparisonUnitIso U) H h
 
 /-- A sheaf morphism regarded as a global section of internal Hom. -/
@@ -93,22 +93,22 @@ private theorem hom_ext_of_elements {A : Type u} [CommRing A]
 /-- The images of global linear maps extend uniquely to the affine Hom comparison
 (Stacks, Tags 01I7 and 01HV). -/
 theorem existsUnique_affineHom_generator_extension {Y : Scheme.{u}} (U : Y.affineOpens)
-    (M N : ModuleCat.{u} Γ(Y, U.1)) :
-    ∃! c : (affineHomComparisonFunctor U).obj (ModuleCat.of Γ(Y, U.1) (M ⟶ N)) ⟶
-        SheafOfModules.homObj (R := U.1.toScheme.toRingedSpace.sheaf)
+    (M N : ModuleCat.{u} Γ(Y, U.val)) :
+    ∃! c : (affineHomComparisonFunctor U).obj (ModuleCat.of Γ(Y, U.val) (M ⟶ N)) ⟶
+        SheafOfModules.homObj (R := U.val.toScheme.toRingedSpace.sheaf)
           ((affineHomComparisonFunctor U).obj M) ((affineHomComparisonFunctor U).obj N),
       ∀ h : M ⟶ N,
-        affineHomGenerator U (ModuleCat.of Γ(Y, U.1) (M ⟶ N)) h ≫ c =
-          affineHomSection (R := U.1.toScheme.toRingedSpace.sheaf)
+        affineHomGenerator U (ModuleCat.of Γ(Y, U.val) (M ⟶ N)) h ≫ c =
+          affineHomSection (R := U.val.toScheme.toRingedSpace.sheaf)
             ((affineHomComparisonFunctor U).obj M) ((affineHomComparisonFunctor U).obj N)
             ((affineHomComparisonFunctor U).map h) := by
   have hex : ∃ c :
-      (affineHomComparisonFunctor U).obj (ModuleCat.of Γ(Y, U.1) (M ⟶ N)) ⟶
-        SheafOfModules.homObj (R := U.1.toScheme.toRingedSpace.sheaf)
+      (affineHomComparisonFunctor U).obj (ModuleCat.of Γ(Y, U.val) (M ⟶ N)) ⟶
+        SheafOfModules.homObj (R := U.val.toScheme.toRingedSpace.sheaf)
           ((affineHomComparisonFunctor U).obj M) ((affineHomComparisonFunctor U).obj N),
       ∀ h : M ⟶ N,
-      affineHomGenerator U (ModuleCat.of Γ(Y, U.1) (M ⟶ N)) h ≫ c =
-        affineHomSection (R := U.1.toScheme.toRingedSpace.sheaf)
+      affineHomGenerator U (ModuleCat.of Γ(Y, U.val) (M ⟶ N)) h ≫ c =
+        affineHomSection (R := U.val.toScheme.toRingedSpace.sheaf)
           ((affineHomComparisonFunctor U).obj M) ((affineHomComparisonFunctor U).obj N)
           ((affineHomComparisonFunctor U).map h) := by
     exact exists_affineHom_generator_extension U M N
@@ -131,25 +131,25 @@ theorem existsUnique_affineHom_generator_extension {Y : Scheme.{u}} (U : Y.affin
 
 /-- The comparison uniquely determined by its values on global generators. -/
 noncomputable def affineHomComparison {Y : Scheme.{u}} (U : Y.affineOpens)
-    (M N : ModuleCat.{u} Γ(Y, U.1)) :
-    (affineHomComparisonFunctor U).obj (ModuleCat.of Γ(Y, U.1) (M ⟶ N)) ⟶
-      SheafOfModules.homObj (R := U.1.toScheme.toRingedSpace.sheaf)
+    (M N : ModuleCat.{u} Γ(Y, U.val)) :
+    (affineHomComparisonFunctor U).obj (ModuleCat.of Γ(Y, U.val) (M ⟶ N)) ⟶
+      SheafOfModules.homObj (R := U.val.toScheme.toRingedSpace.sheaf)
         ((affineHomComparisonFunctor U).obj M) ((affineHomComparisonFunctor U).obj N) :=
   Classical.choose (existsUnique_affineHom_generator_extension U M N).exists
 
 /-- Normalization of the uniquely chosen affine comparison. -/
 theorem affineHomComparison_generator {Y : Scheme.{u}} (U : Y.affineOpens)
-    (M N : ModuleCat.{u} Γ(Y, U.1)) (h : M ⟶ N) :
-    affineHomGenerator U (ModuleCat.of Γ(Y, U.1) (M ⟶ N)) h ≫
+    (M N : ModuleCat.{u} Γ(Y, U.val)) (h : M ⟶ N) :
+    affineHomGenerator U (ModuleCat.of Γ(Y, U.val) (M ⟶ N)) h ≫
         affineHomComparison U M N =
-      affineHomSection (R := U.1.toScheme.toRingedSpace.sheaf)
+      affineHomSection (R := U.val.toScheme.toRingedSpace.sheaf)
         ((affineHomComparisonFunctor U).obj M) ((affineHomComparisonFunctor U).obj N)
         ((affineHomComparisonFunctor U).map h) :=
   Classical.choose_spec (existsUnique_affineHom_generator_extension U M N).exists h
 
 /-- Functoriality of the global generators. -/
 theorem affineHomGenerator_map {Y : Scheme.{u}} (U : Y.affineOpens)
-    {H H' : ModuleCat.{u} Γ(Y, U.1)} (f : H ⟶ H') (x : H) :
+    {H H' : ModuleCat.{u} Γ(Y, U.val)} (f : H ⟶ H') (x : H) :
     affineHomGenerator U H x ≫ (affineHomComparisonFunctor U).map f =
       affineHomGenerator U H' (f.hom x) := by
   dsimp only [affineHomGenerator, comparisonGenerator]
@@ -162,7 +162,7 @@ theorem affineHomGenerator_map {Y : Scheme.{u}} (U : Y.affineOpens)
 This follows from the tilde adjunction: adjoint maps are linear maps, and a
 linear map is determined by its composites with the maps sending one to x. -/
 theorem affineHomGenerator_ext {Y : Scheme.{u}} (U : Y.affineOpens)
-    (H : ModuleCat.{u} Γ(Y, U.1)) (N : U.1.toScheme.Modules)
+    (H : ModuleCat.{u} Γ(Y, U.val)) (N : U.val.toScheme.Modules)
     (f g : (affineHomComparisonFunctor U).obj H ⟶ N)
     (h : ∀ x : H, affineHomGenerator U H x ≫ f = affineHomGenerator U H x ≫ g) :
     f = g := by

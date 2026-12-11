@@ -83,7 +83,7 @@ private lemma sequentialCoproduct_mono
     c.ι ≫ (Functor.const _).map u
   have hφ (S : Finset (Discrete ℕ)) : Mono (φ.app S) := by
     let r : (∐ fun n ↦ E.obj n) ⟶ F.obj S :=
-      ∑ j : S, telescopeProjection E j.1.as ≫ Sigma.ι (fun k : S ↦ E.obj k.1.as) j
+      ∑ j : S, telescopeProjection E j.val.as ≫ Sigma.ι (fun k : S ↦ E.obj k.val.as) j
     have hr : φ.app S ≫ r = 𝟙 _ := by
       apply Sigma.hom_ext
       intro k
@@ -94,7 +94,7 @@ private lemma sequentialCoproduct_mono
       rw [Finset.sum_eq_single k]
       · simp
       · intro j _ hjk
-        have hne : k.1.as ≠ j.1.as := by
+        have hne : k.val.as ≠ j.val.as := by
           intro h
           apply hjk
           apply Subtype.ext

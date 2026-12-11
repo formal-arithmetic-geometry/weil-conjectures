@@ -51,7 +51,7 @@ theorem det_sum_X_smul_map_C_conj {ι σ R : Type*} [CommRing R] [Fintype ι] [D
         (g * N i * g⁻¹ : Matrix ι ι R).map (C : R →+* MvPolynomial σ R) =
       (g : Matrix ι ι R).map C *
         (∑ i, (X i : MvPolynomial σ R) • (N i).map (C : R →+* MvPolynomial σ R)) *
-        (g⁻¹ : (Matrix ι ι R)ˣ).1.map C := by
+        (g⁻¹ : (Matrix ι ι R)ˣ).val.map C := by
     simp_rw [Finset.mul_sum, Finset.sum_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.map_mul]
   rw [h, Matrix.det_mul, Matrix.det_mul, mul_right_comm, ← Matrix.det_mul, ← Matrix.map_mul,
     Units.mul_inv, Matrix.map_one _ (map_zero _) (map_one _), Matrix.det_one, one_mul]

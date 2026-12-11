@@ -89,7 +89,7 @@ noncomputable def invariantsDualEquiv
     (hA : ∀ U : OpenNormalSubgroup G, IsUnit ((U.toSubgroup.index : ℕ) : A))
     (hρ : ρ.IsDiscrete) :
     (linHom ρ (trivial A G ω)).invariants ≃ₗ[A] (ρ.invariants →ₗ[A] ω) where
-  toFun f := f.1 ∘ₗ ρ.invariants.subtype
+  toFun f := f.val ∘ₗ ρ.invariants.subtype
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
   invFun φ := ⟨φ ∘ₗ discreteAverage hA hρ, by
@@ -98,10 +98,10 @@ noncomputable def invariantsDualEquiv
     simp [discreteAverage_apply_apply]⟩
   left_inv f := by
     ext v
-    exact map_discreteAverage_of_mem_invariants hA hρ f.2 v
+    exact map_discreteAverage_of_mem_invariants hA hρ f.property v
   right_inv φ := by
     ext v
-    exact congr_arg φ (Subtype.ext (discreteAverage_apply_of_mem_invariants hA hρ v.2))
+    exact congr_arg φ (Subtype.ext (discreteAverage_apply_of_mem_invariants hA hρ v.property))
 
 /-- The pairing `E^G × Hom_A(E, ω)^G → ω` corresponding to
 `Representation.invariantsDualEquiv` is
@@ -126,6 +126,6 @@ lemma apply_eq_invariantsDualEquiv_discreteAverage
     (hA : ∀ U : OpenNormalSubgroup G, IsUnit ((U.toSubgroup.index : ℕ) : A))
     (hρ : ρ.IsDiscrete) (f : (linHom ρ (trivial A G ω)).invariants) (v : E) :
     (f : E →ₗ[A] ω) v = invariantsDualEquiv hA hρ f (discreteAverage hA hρ v) :=
-  (map_discreteAverage_of_mem_invariants hA hρ f.2 v).symm
+  (map_discreteAverage_of_mem_invariants hA hρ f.property v).symm
 
 end Representation

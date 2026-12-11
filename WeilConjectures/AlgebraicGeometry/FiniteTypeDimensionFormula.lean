@@ -103,7 +103,7 @@ theorem topologicalKrullDimAt_eq_stalk_dimension_add_residue_trdeg
       let W : TopologicalSpace.Opens A := ⟨e ⁻¹' V, V.isOpen.preimage e.continuous⟩
       refine (iInf₂_le W ha).trans ?_
       refine Topology.IsInducing.topologicalKrullDim_le
-        (f := fun q : W ↦ (⟨e q.1, q.2⟩ : V))
+        (f := fun q : W ↦ (⟨e q.val, q.property⟩ : V))
         (.of_comp (g := Subtype.val) (by fun_prop) ?_ ?_)
       · exact continuous_subtypeVal
       · exact e.isInducing.comp Topology.IsInducing.subtypeVal

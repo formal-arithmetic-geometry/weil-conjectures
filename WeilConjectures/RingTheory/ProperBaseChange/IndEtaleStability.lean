@@ -146,7 +146,7 @@ private theorem blockMaps_fp :
   let := g.hom.toAlgebra
   have : Algebra.Etale A ((j : Fin n) → Localization.Away (f j)) := inferInstance
   have : Algebra.Etale A B := Algebra.Etale.of_equiv e.symm
-  exact (RingHom.etale_algebraMap.mpr (inferInstance : Algebra.Etale A B)).2
+  exact (RingHom.etale_algebraMap.mpr (inferInstance : Algebra.Etale A B)).finitePresentation
 private theorem principal_iff_ind_principal {A B : CommRingCat.{u}} (f : A ⟶ B) :
     @Algebra.IsIndPrincipalZariski A B _ _ f.hom.toAlgebra ↔
       (RingHom.toMorphismProperty

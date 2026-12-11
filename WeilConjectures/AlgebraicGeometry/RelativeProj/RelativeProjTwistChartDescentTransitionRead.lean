@@ -116,7 +116,7 @@ theorem twist_chart_transition_read
           (chart V) ≪≫ θ 1 = chart U)
     (hopen : A.relProjFunctor.map (homOfLE h) ⁻¹ᵁ A.twistChartOpen V =
       A.twistChartOpen U) :
-    ∀ s : Γ(L, A.relProjHom ⁻¹ᵁ V.1),
+    ∀ s : Γ(L, A.relProjHom ⁻¹ᵁ V.val),
       let t : Γ(Proj.twist (A.grading V) 1, A.twistChartOpen V) →+
           Γ(Proj.twist (A.grading U) 1, A.twistChartOpen U) :=
         ConcreteCategory.hom
@@ -138,17 +138,17 @@ theorem twist_chart_transition_read
     (A.relProjFunctor.map (homOfLE h)) (A.relProjι V) (A.relProjι U)
     (A.relProjFunctor_map_relProjι (homOfLE h)).symm L
     (Proj.twist (A.grading V) 1) (Proj.twist (A.grading U) 1)
-    (chart V) (θ 1) (chart U) hsq (A.relProjHom ⁻¹ᵁ V.1) s
-  have he : A.relProjι U ⁻¹ᵁ (A.relProjHom ⁻¹ᵁ V.1) =
-      A.relProjι U ⁻¹ᵁ (A.relProjHom ⁻¹ᵁ U.1) := by
+    (chart V) (θ 1) (chart U) hsq (A.relProjHom ⁻¹ᵁ V.val) s
+  have he : A.relProjι U ⁻¹ᵁ (A.relProjHom ⁻¹ᵁ V.val) =
+      A.relProjι U ⁻¹ᵁ (A.relProjHom ⁻¹ᵁ U.val) := by
     have hb : A.relProjFunctor.map (homOfLE h) ⁻¹ᵁ
-        (A.relProjι V ⁻¹ᵁ (A.relProjHom ⁻¹ᵁ V.1)) =
-        A.relProjι U ⁻¹ᵁ (A.relProjHom ⁻¹ᵁ V.1) := by
+        (A.relProjι V ⁻¹ᵁ (A.relProjHom ⁻¹ᵁ V.val)) =
+        A.relProjι U ⁻¹ᵁ (A.relProjHom ⁻¹ᵁ V.val) := by
       rw [← Scheme.Hom.comp_preimage, A.relProjFunctor_map_relProjι (homOfLE h)]
     exact hb.symm.trans hopen
   have hr := Scheme.Modules.chart_unit_restrict (A.relProjι U) L
     (Proj.twist (A.grading U) 1) (chart U)
-    (A.relProjHom ⁻¹ᵁ V.1) (A.relProjHom ⁻¹ᵁ U.1)
+    (A.relProjHom ⁻¹ᵁ V.val) (A.relProjHom ⁻¹ᵁ U.val)
     (A.relProjHom.preimage_mono h) he s
   change eqToHom (congrArg (fun W ↦ Γ(Proj.twist (A.grading U) 1, W)) hopen)
     ((θ 1).hom.app _

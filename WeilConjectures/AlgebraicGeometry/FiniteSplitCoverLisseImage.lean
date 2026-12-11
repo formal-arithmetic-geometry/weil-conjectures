@@ -60,13 +60,13 @@ private theorem finiteStalks_finite_directImage
   let forgetA := CategoryTheory.forget AddCommGrpCat.{u + 1}
   have : PreservesFilteredColimitsOfSize.{u, u} forgetA :=
     preservesFilteredColimitsOfSize_of_univLE.{u + 1, u + 1, u, u} forgetA
-  let F := fun t : f.GeometricFiber y ↦ (pointSmallEtale t.1).sheafFiber.obj E
+  let F := fun t : f.GeometricFiber y ↦ (pointSmallEtale t.val).sheafFiber.obj E
   have hfinite (t : f.GeometricFiber y) : Finite (forgetA.obj (F t)) := by
-    have : Finite ((pointSmallEtale t.1).sheafFiber.obj
-        ((sheafCompose X.smallEtaleTopology forgetA).obj E)) := hE.finite_sheafFiber Ω t.1
-    let e : (pointSmallEtale t.1).sheafFiber.obj
+    have : Finite ((pointSmallEtale t.val).sheafFiber.obj
+        ((sheafCompose X.smallEtaleTopology forgetA).obj E)) := hE.finite_sheafFiber Ω t.val
+    let e : (pointSmallEtale t.val).sheafFiber.obj
         ((sheafCompose X.smallEtaleTopology forgetA).obj E) ≅ forgetA.obj (F t) :=
-      ((pointSmallEtale t.1).sheafFiberCompIso forgetA).app E
+      ((pointSmallEtale t.val).sheafFiberCompIso forgetA).app E
     exact Finite.of_surjective e.hom (ConcreteCategory.bijective_of_isIso e.hom).2
   let := hfinite
   let e := ((pointSmallEtale y).sheafFiberCompIso forgetA).app

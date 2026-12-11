@@ -59,7 +59,7 @@ of the global section of `U` attached to `s : Γ(X, U)` to the germ of `s`. -/
 theorem Scheme.Opens.stalkIso_hom_germ_topIso_inv {X : Scheme.{u}} (U : X.Opens) (s : Γ(X, U))
     (w : U) :
     (U.stalkIso w).hom (U.toScheme.presheaf.germ ⊤ w trivial (U.topIso.inv s)) =
-      X.presheaf.germ U w.1 w.2 s := by
+      X.presheaf.germ U w.val w.property s := by
   rw [← ConcreteCategory.comp_apply, U.germ_stalkIso_hom, Scheme.Opens.topIso_inv]
   exact TopCat.Presheaf.germ_res_apply' _ _ _ _ _
 
@@ -68,8 +68,9 @@ theorem Scheme.Opens.stalkIso_hom_germ_topIso_inv {X : Scheme.{u}} (U : X.Opens)
 noncomputable def Scheme.Opens.stalkZeroLocusSubschemeEquiv {X : Scheme.{u}} (U : X.Opens)
     (s : Γ(X, U)) (z : U.toScheme.zeroLocusSubscheme {U.topIso.inv s}) :
     (U.toScheme.zeroLocusSubscheme {U.topIso.inv s}).presheaf.stalk z ≃+*
-      X.presheaf.stalk (U.toScheme.zeroLocusSubschemeι {U.topIso.inv s} z).1 ⧸
-        Ideal.span {X.presheaf.germ U _ (U.toScheme.zeroLocusSubschemeι {U.topIso.inv s} z).2 s} :=
+      X.presheaf.stalk (U.toScheme.zeroLocusSubschemeι {U.topIso.inv s} z).val ⧸
+        Ideal.span {X.presheaf.germ U _ (U.toScheme.zeroLocusSubschemeι {U.topIso.inv s} z).property
+            s} :=
   (RingHom.quotientKerEquivOfSurjective
       ((U.toScheme.zeroLocusSubschemeι {U.topIso.inv s}).stalkMap_surjective z)).symm.trans
     (Ideal.quotientEquiv _ _ (U.stalkIso _).commRingCatIsoToRingEquiv (by
@@ -83,7 +84,7 @@ theorem Scheme.Opens.isRegularLocalRing_stalk_zeroLocusSubscheme_iff {X : Scheme
     (z : U.toScheme.zeroLocusSubscheme {U.topIso.inv (X.presheaf.map (homOfLE hUV).op t)})
     {p : X} (hp : p ∈ V)
     (hzp : (U.toScheme.zeroLocusSubschemeι {U.topIso.inv (X.presheaf.map (homOfLE hUV).op t)}
-      z).1 = p) :
+      z).val = p) :
     IsRegularLocalRing
         ((U.toScheme.zeroLocusSubscheme
           {U.topIso.inv (X.presheaf.map (homOfLE hUV).op t)}).presheaf.stalk z) ↔
@@ -96,13 +97,13 @@ theorem Scheme.Opens.isRegularLocalRing_stalk_zeroLocusSubscheme_iff {X : Scheme
 /-- A point `w` of an open `U ⊆ X` at which the germ of `s : Γ(X, U)` is not a unit lies on
 the zero locus of `s`. -/
 theorem Scheme.Opens.exists_zeroLocusSubschemeι_eq {X : Scheme.{u}} (U : X.Opens)
-    (s : Γ(X, U)) (w : U) (hw : X.presheaf.germ U w.1 w.2 s ∈
-      IsLocalRing.maximalIdeal (X.presheaf.stalk w.1)) :
+    (s : Γ(X, U)) (w : U) (hw : X.presheaf.germ U w.val w.property s ∈
+      IsLocalRing.maximalIdeal (X.presheaf.stalk w.val)) :
     ∃ z, U.toScheme.zeroLocusSubschemeι {U.topIso.inv s} z = w := by
   rw [← Set.mem_range, Scheme.range_zeroLocusSubschemeι_singleton, Scheme.Opens.range_ι]
   intro hw'
   have h := (U.mem_ι_image_iff (x := w)).mpr hw'
-  rw [U.ι_image_basicOpen_topIso_inv, X.mem_basicOpen _ _ w.2] at h
+  rw [U.ι_image_basicOpen_topIso_inv, X.mem_basicOpen _ _ w.property] at h
   exact (IsLocalRing.mem_maximalIdeal _).mp hw h
 
 /-- **Regular points are smooth over a perfect field.** Let `X` be locally of finite type over a

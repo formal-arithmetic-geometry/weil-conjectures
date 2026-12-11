@@ -199,15 +199,16 @@ noncomputable def sectionsLinearEquivOfOverIsoUnit {M : X.Modules} {Y : X.Opens}
 /-- **A sheaf of modules vanishing on affine opens is zero.** If `Γ(M, V) = 0` for every affine
 open `V`, then `M = 0`: the affine opens form a basis, so every section is locally zero. -/
 lemma isZero_of_forall_affineOpens (M : X.Modules)
-    (h : ∀ V : X.affineOpens, Subsingleton Γ(M, V.1)) : IsZero M := by
+    (h : ∀ V : X.affineOpens, Subsingleton Γ(M, V.val)) : IsZero M := by
   refine (IsZero.iff_id_eq_zero M).2 (hom_ext _ _ fun U ↦ ?_)
   ext x
   change x = 0
   refine TopCat.Sheaf.eq_of_locally_eq' ⟨M.presheaf, M.isSheaf⟩
-    (fun i : {V : X.affineOpens // V.1 ≤ U} ↦ i.1.1) U (fun i ↦ homOfLE i.2) ?_ x 0
-    fun i ↦ @Subsingleton.elim _ (h i.1) _ _
+    (fun i : {V : X.affineOpens // V.val ≤ U} ↦ i.val.val) U (fun i ↦ homOfLE i.property) ?_ x 0
+    fun i ↦ @Subsingleton.elim _ (h i.val) _ _
   intro y hy
-  obtain ⟨_, ⟨V, hV, rfl⟩, hyV, hVU⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open hy U.2
+  obtain ⟨_, ⟨V, hV, rfl⟩, hyV, hVU⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open hy
+      U.is_open'
   exact TopologicalSpace.Opens.mem_iSup.2 ⟨⟨⟨V, hV⟩, hVU⟩, hyV⟩
 
 /-- Every sheaf of modules on an empty scheme is zero. -/

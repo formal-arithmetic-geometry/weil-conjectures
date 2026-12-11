@@ -84,7 +84,7 @@ private theorem rank_zero_of_empty_preimage {A B : Scheme.{u}} (f : A ⟶ B)
     exact f.preimage_mono (by
       intro x hx
       obtain ⟨y, hy, rfl⟩ := hx
-      exact y.2)
+      exact y.property)
   have hs : Subsingleton Γ(N, V) := by
     let e := Modules.restrictAppIso U.ι ((Modules.pushforward f).obj M) V
     have hsub : Subsingleton Γ((Modules.pushforward f).obj M, U.ι ''ᵁ V) := by

@@ -225,7 +225,7 @@ theorem preservesCoequalizers_of_preservesColimitsOfShape_singleObj {D : Type u'
     let hc := colimit.isColimit (coequalizerDiagram.{w} a b hW)
     let W' : BinaryCofan (F.obj Q) (F.obj P) := BinaryCofan.mk (F.map coprod.inl) (F.map coprod.inr)
     have hW' : IsColimit W' :=
-      (isColimitMapCoconeBinaryCofanEquiv F _ _).1 (isColimitOfPreserves F hW)
+      (isColimitMapCoconeBinaryCofanEquiv F _ _).toFun (isColimitOfPreserves F hW)
     let e : coequalizerDiagram.{w} a b hW ⋙ F ≅ coequalizerDiagram.{w} (F.map a) (F.map b) hW' :=
       NatIso.ofComponents (fun _ ↦ Iso.refl _) (fun {_ _} m ↦ by
         change F.map (coequalizerMonoidEnd a b hW m) ≫ 𝟙 _ =
@@ -243,9 +243,9 @@ theorem preservesCoequalizers_of_preservesColimitsOfShape_singleObj {D : Type u'
           · rw [mk_inr_coequalizerMonoidEnd_right, mk_inr_coequalizerMonoidEnd_right,
               F.map_comp])
     let hFc : IsColimit ((Cocone.precompose e.inv).obj (F.mapCocone c)) :=
-      (IsColimit.precomposeInvEquiv e _).2 (isColimitOfPreserves F hc)
+      (IsColimit.precomposeInvEquiv e _).invFun (isColimitOfPreserves F hc)
     refine preservesColimit_of_preserves_colimit_cocone (isColimitCoforkOfCocone hc) ?_
-    refine (isColimitMapCoconeCoforkEquiv F _).2 ?_
+    refine (isColimitMapCoconeCoforkEquiv F _).invFun ?_
     refine (isColimitCoforkOfCocone hFc).ofIsoColimit (Cofork.ext (Iso.refl _) ?_)
     change (F.map coprod.inl ≫ (𝟙 _ ≫ F.map (c.ι.app _))) ≫ 𝟙 _ = F.map (coprod.inl ≫ _)
     rw [Category.id_comp, Category.comp_id, F.map_comp]

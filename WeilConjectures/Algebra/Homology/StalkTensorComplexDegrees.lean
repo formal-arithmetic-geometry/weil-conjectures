@@ -87,7 +87,7 @@ theorem exists_stalk_tensor_degree_iso
     stalk_preserves_colimits X x _
   let e (F K : CochainComplex (SheafOfModules.{u₁} O) ℤ) (n : ℤ) :=
     PreservesCoproduct.iso T ((A F K).mapObjFun π n) ≪≫
-      Sigma.mapIso (fun i : π ⁻¹' {n} ↦ φ (F.X i.1.1) (K.X i.1.2))
+      Sigma.mapIso (fun i : π ⁻¹' {n} ↦ φ (F.X i.val.1) (K.X i.val.2))
   refine ⟨e, ?_⟩
   intro F K p q n h
   change T.map (Sigma.ι ((A F K).mapObjFun π n) ⟨(p, q), h⟩) ≫

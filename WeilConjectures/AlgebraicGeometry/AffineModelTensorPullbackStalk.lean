@@ -34,30 +34,30 @@ identification, naturally for morphisms respecting the affine identifications.
 There is no flatness or closed immersion hypothesis (Stacks, Tags 008H, 0098, 008B and 01BH). -/
 theorem exists_affine_model_tensorPullback_stalk
     {Z Y : Scheme.{u}} (i : Z ⟶ Y) (V : Z.Opens) (z : V.toScheme)
-    (U : Y.affineOpens) (hzU : i z.1 ∈ U.1) :
-    let A := (Γ(Y, U.1) : Type u)
+    (U : Y.affineOpens) (hzU : i z.val ∈ U.val) :
+    let A := (Γ(Y, U.val) : Type u)
     let R := (V.toScheme.presheaf.stalk z : Type u)
-    let ρ : A →+* R := ((Y.presheaf.germ U.1 (i z.1) hzU) ≫
-      i.stalkMap z.1 ≫ V.ι.stalkMap z).hom
+    let ρ : A →+* R := ((Y.presheaf.germ U.val (i z.val) hzU) ≫
+      i.stalkMap z.val ≫ V.ι.stalkMap z).hom
     letI : Algebra A R := ρ.toAlgebra
-    let T := tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom
+    let T := tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom
     ∃ τ : ∀ (F : Y.Modules) (M : ModuleCat.{u} A),
-      ((Scheme.Modules.restrictFunctor U.1.ι).obj F ≅ T.obj M) →
+      ((Scheme.Modules.restrictFunctor U.val.ι).obj F ≅ T.obj M) →
         ((Scheme.Modules.restrictFunctor V.ι).obj
           ((Scheme.Modules.tensorPullback i).obj F)).presheaf.stalk z ≃+ R ⊗[A] M,
       ∀ (F G : Y.Modules) (M N : ModuleCat.{u} A) (c : F ⟶ G) (d : M ⟶ N)
-        (eF : (Scheme.Modules.restrictFunctor U.1.ι).obj F ≅ T.obj M)
-        (eG : (Scheme.Modules.restrictFunctor U.1.ι).obj G ≅ T.obj N),
-        (Scheme.Modules.restrictFunctor U.1.ι).map c ≫ eG.hom = eF.hom ≫ T.map d →
+        (eF : (Scheme.Modules.restrictFunctor U.val.ι).obj F ≅ T.obj M)
+        (eG : (Scheme.Modules.restrictFunctor U.val.ι).obj G ≅ T.obj N),
+        (Scheme.Modules.restrictFunctor U.val.ι).map c ≫ eG.hom = eF.hom ≫ T.map d →
         ∀ x, τ G N eG
           (((Scheme.Modules.restrictFunctor V.ι).map
             ((Scheme.Modules.tensorPullback i).map c)).stalkLinearMap z x) =
           d.hom.baseChange R (τ F M eF x) := by
-  let ρ : (Γ(Y, U.1) : Type u) →+* (V.toScheme.presheaf.stalk z : Type u) :=
-    ((Y.presheaf.germ U.1 (i z.1) hzU) ≫ i.stalkMap z.1 ≫ V.ι.stalkMap z).hom
+  let ρ : (Γ(Y, U.val) : Type u) →+* (V.toScheme.presheaf.stalk z : Type u) :=
+    ((Y.presheaf.germ U.val (i z.val) hzU) ≫ i.stalkMap z.val ≫ V.ι.stalkMap z).hom
   let := ρ.toAlgebra
-  let φ : (Y.presheaf.stalk (i z.1) : Type u) →+*
-      (V.toScheme.presheaf.stalk z : Type u) := (i.stalkMap z.1 ≫ V.ι.stalkMap z).hom
+  let φ : (Y.presheaf.stalk (i z.val) : Type u) →+*
+      (V.toScheme.presheaf.stalk z : Type u) := (i.stalkMap z.val ≫ V.ι.stalkMap z).hom
   let := φ.toAlgebra
   dsimp only
   obtain ⟨β, hβ⟩ := exists_restricted_tensorPullback_stalk i V z

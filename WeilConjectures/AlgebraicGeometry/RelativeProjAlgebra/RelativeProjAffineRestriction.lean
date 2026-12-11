@@ -60,12 +60,12 @@ variable {X : Scheme.{u}} (A : RelativeProjAlgebra X)
 
 /-- The section algebra structure supplied by the algebra sheaf. -/
 noncomputable instance sectionAlgebra (V : X.affineOpens) :
-    Algebra Γ(X, V.1) (A.sections V) := (A.algebra.obj.hom.hom.app (op V.1)).hom.toAlgebra
+    Algebra Γ(X, V.val) (A.sections V) := (A.algebra.obj.hom.hom.app (op V.val)).hom.toAlgebra
 
 /-- Homogeneous section images as submodules over the base section ring. -/
 noncomputable def grade (V : X.affineOpens) (n : ℕ) :
-    Submodule Γ(X, V.1) (A.sections V) :=
-  ((Sigma.ι A.piece n ≫ A.decomposition.hom).val.app (op V.1)).hom.range
+    Submodule Γ(X, V.val) (A.sections V) :=
+  ((Sigma.ι A.piece n ≫ A.decomposition.hom).val.app (op V.val)).hom.range
 
 /-- The section grading, with its base-module structure. -/
 noncomputable instance gradeRing (V : X.affineOpens) : GradedAlgebra (A.grade V) where
@@ -120,7 +120,7 @@ noncomputable def gradeIso (V : X.affineOpens) :
 
 /-- The grading comparison respects the structural morphism. -/
 lemma gradeIso_hom_base (V : X.affineOpens) :
-    (A.gradeIso V).hom ≫ Proj.toSpecOfAlgebra (A.grade V) ≫ V.2.isoSpec.inv =
+    (A.gradeIso V).hom ≫ Proj.toSpecOfAlgebra (A.grade V) ≫ V.property.isoSpec.inv =
       A.localBase V := by
   dsimp only [gradeIso, Proj.toSpecOfAlgebra, localBase]
   rw [← Category.assoc, ← Category.assoc, Proj.map_toSpecZero]
@@ -168,8 +168,8 @@ theorem gradeRestriction_baseChange {V W : X.affineOpens} (h : W ≤ V) :
     (A.gradeRestriction h).IsGradedBaseChangeAlong
       (X.presheaf.map (homOfLE (X := X.Opens) h).op).hom := by
   classical
-  let R := Γ(X, V.1)
-  let S := Γ(X, W.1)
+  let R := Γ(X, V.val)
+  let S := Γ(X, W.val)
   let C := A.sections V
   let E := A.sections W
   let f := (X.presheaf.map (homOfLE (X := X.Opens) h).op).hom
@@ -216,7 +216,7 @@ noncomputable def affineData : X.GradedAlgebraData where
   gradedAlgebra := A.gradeRing
   res h := A.gradeRestriction h
   res_id V a := by
-    change A.algebra.obj.right.obj.map (𝟙 (op V.1)) a = a
+    change A.algebra.obj.right.obj.map (𝟙 (op V.val)) a = a
     simp
   res_res h k a := by
     exact (congrArg (fun q ↦ q a)
@@ -235,16 +235,16 @@ lemma gradeIso_naturality {V W : X.affineOpens} (h : W ≤ V) :
 
 /-- Identify the affine chart of `relProj` with the inverse image of its base open. -/
 noncomputable def affineRestrictionIso (V : X.affineOpens) :
-    Proj (A.affineData.grading V) ≅ (A.affineData.relProjHom ⁻¹ᵁ V.1).toScheme := by
+    Proj (A.affineData.grading V) ≅ (A.affineData.relProjHom ⁻¹ᵁ V.val).toScheme := by
   apply IsOpenImmersion.isoOfRangeEq (A.affineData.relProjι V)
-    (A.affineData.relProjHom ⁻¹ᵁ V.1).ι
+    (A.affineData.relProjHom ⁻¹ᵁ V.val).ι
   rw [Scheme.Opens.range_ι]
   exact congrArg (fun U : A.affineData.relProj.Opens ↦ (U : Set A.affineData.relProj))
     (A.affineData.relProjHom_preimage V).symm
 
 /-- The restriction identification followed by inclusion is the chart map of `relProj`. -/
 lemma affineRestrictionIso_hom_ι (V : X.affineOpens) :
-    (A.affineRestrictionIso V).hom ≫ (A.affineData.relProjHom ⁻¹ᵁ V.1).ι =
+    (A.affineRestrictionIso V).hom ≫ (A.affineData.relProjHom ⁻¹ᵁ V.val).ι =
       A.affineData.relProjι V := by
   unfold affineRestrictionIso
   exact IsOpenImmersion.isoOfRangeEq_hom_fac _ _ _
@@ -275,10 +275,10 @@ noncomputable def realization : RelativeProjData A where
     rfl
   restriction_over V := by
     change (A.affineRestrictionIso V).inv ≫ (A.gradeIso V).inv ≫
-      A.localBase V ≫ V.1.ι = _
+      A.localBase V ≫ V.val.ι = _
     rw [← A.gradeIso_hom_base V]
     simp only [Category.assoc, Iso.inv_hom_id_assoc]
-    change (A.affineRestrictionIso V).inv ≫ A.affineData.toOpen V ≫ V.1.ι = _
+    change (A.affineRestrictionIso V).inv ≫ A.affineData.toOpen V ≫ V.val.ι = _
     rw [← A.affineData.relProjι_relProjHom V, ← A.affineRestrictionIso_hom_ι V]
     simp only [Category.assoc, Iso.inv_hom_id_assoc]
     rfl
@@ -289,12 +289,12 @@ noncomputable def realization : RelativeProjData A where
       Category.assoc, Iso.inv_hom_id_assoc]
     rw [← A.gradeIso_naturality h]
     apply (cancel_mono (A.affineRestrictionIso V).hom).mp
-    apply (cancel_mono (A.affineData.relProjHom ⁻¹ᵁ V.1).ι).mp
+    apply (cancel_mono (A.affineData.relProjHom ⁻¹ᵁ V.val).ι).mp
     simp only [Category.assoc, Iso.inv_hom_id_assoc]
     change (A.affineRestrictionIso W).hom ≫ A.affineData.relProj.homOfLE
-      (A.affineData.relProjHom.preimage_mono h) ≫ (A.affineData.relProjHom ⁻¹ᵁ V.1).ι =
+      (A.affineData.relProjHom.preimage_mono h) ≫ (A.affineData.relProjHom ⁻¹ᵁ V.val).ι =
       A.affineData.relProjFunctor.map (homOfLE h) ≫ (A.affineRestrictionIso V).hom ≫
-        (A.affineData.relProjHom ⁻¹ᵁ V.1).ι
+        (A.affineData.relProjHom ⁻¹ᵁ V.val).ι
     rw [Scheme.homOfLE_ι, ← Category.assoc, A.affineRestrictionIso_hom_ι,
       Category.assoc, A.affineRestrictionIso_hom_ι]
     exact (A.affineData.relProjFunctor_map_relProjι (homOfLE h)).symm

@@ -47,8 +47,7 @@ noncomputable def strictLocalNeighbourhoodSection
         exact ((Scheme.exists_strictHenselizationStructuralMap s).choose_spec j)))
     (by
       change _ ≫ pullback.snd _ (Scheme.strictHenselizationStructuralMap s) = _
-      simp
-      rfl) (by trivial)
+      simp) (by trivial)
 
 /-- The small strict-local cone supplies compatible sections over an initial diagram. -/
 noncomputable def strictLocalSectionCone :

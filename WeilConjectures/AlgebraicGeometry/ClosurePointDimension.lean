@@ -124,13 +124,13 @@ theorem Scheme.Hom.topologicalKrullDim_closure_singleton_add_le {k : Type u} [Fi
   have : QuasiSober W :=
     (hZ.preimage continuous_subtypeVal).isClosedEmbedding_subtypeVal.quasiSober
   let : Preorder W := (specializationOrder W).toPreorder
-  let i : W → X := fun w ↦ w.1.1
+  let i : W → X := fun w ↦ w.val.val
   have hi : IsEmbedding i := IsEmbedding.subtypeVal.comp IsEmbedding.subtypeVal
   have hr : Set.range i = Z ∩ f ⁻¹' {y} := by
     ext x
     constructor
     · rintro ⟨w, rfl⟩
-      exact ⟨w.2, w.1.2⟩
+      exact ⟨w.property, w.val.property⟩
     · rintro ⟨hxZ, hxy⟩
       exact ⟨⟨⟨x, hxy⟩, hxZ⟩, rfl⟩
   rw [← hr, ← hi.topologicalKrullDim_eq_range, topologicalKrullDim_eq_krullDim_specializationOrder]
@@ -140,10 +140,10 @@ theorem Scheme.Hom.topologicalKrullDim_closure_singleton_add_le {k : Type u} [Fi
     strictMono_of_le_iff_le fun a b ↦ (hi.isInducing.specializes_iff (x := b) (y := a)).symm
   have h₁ := height_head_add_length_le_height_last (l.map i hmono)
   rw [LTSeries.map_length, LTSeries.head_map, LTSeries.last_map, hl] at h₁
-  have hy : f (i l.head) = y := l.head.1.2
+  have hy : f (i l.head) = y := l.head.val.property
   have h₂ := Scheme.Hom.topologicalKrullDim_closure_singleton_apply_le aY f (i l.head)
   rw [hy, topologicalKrullDim_closure_singleton (i l.head)] at h₂
-  have hl : i l.last ∈ Z := l.last.2
+  have hl : i l.last ∈ Z := l.last.property
   have hsub : (closure {i l.last} : Set X) ⊆ Z := closure_minimal (Set.singleton_subset_iff.2 hl) hZ
   have h₃ : topologicalKrullDim (closure {i l.last} : Set X) ≤ topologicalKrullDim Z :=
     (IsEmbedding.inclusion hsub).isInducing.topologicalKrullDim_le

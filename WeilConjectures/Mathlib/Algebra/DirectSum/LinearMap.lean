@@ -44,7 +44,7 @@ theorem charpoly_eq_prod_charpoly_restrict [Module.Free R M] [Module.Finite R M]
   let b : (i : ι) → Basis _ R (N i) := fun i ↦ Module.Free.chooseBasis R (N i)
   rw [← charpoly_toMatrix f (h.collectedBasis b),
     toMatrix_directSum_collectedBasis_eq_blockDiagonal' h h b b hf,
-    (Matrix.blockTriangular_blockDiagonal' _).charpoly]
+    (Matrix.blockTriangular_blockDiagonal' _).charpoly_eq]
   have hblock (a : ι) : ((Matrix.blockDiagonal' fun i ↦
       toMatrix (b i) (b i) (f.restrict (hf i))).toSquareBlock Sigma.fst a).charpoly =
       (f.restrict (hf a)).charpoly := by

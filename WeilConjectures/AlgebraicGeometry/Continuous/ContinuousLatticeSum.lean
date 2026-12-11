@@ -288,7 +288,7 @@ theorem continuous_lattice_sum
           ∑ j, continuousLatticeInclusion A (L j) U.left (gs j) := by
         apply ContinuousMap.ext
         intro x
-        rw [ContinuousMap.sum_apply]
+        rw [sum_apply]
         exact (hgs x).symm
       rw [heq]
       apply Submodule.sum_mem

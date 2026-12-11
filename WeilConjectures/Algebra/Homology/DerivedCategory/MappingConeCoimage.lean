@@ -65,8 +65,8 @@ variable {K₁ L₁ K₂ L₂ : CochainComplex 𝒜 ℤ} (φ₁ : K₁ ⟶ L₁)
 
 @[reassoc]
 lemma map_f_fst_v (p q : ℤ) (hpq : p + 1 = q) :
-    (mappingCone.map φ₁ φ₂ a b comm).f p ≫ (fst φ₂).1.v p q hpq =
-      (fst φ₁).1.v p q hpq ≫ a.f q := by
+    (mappingCone.map φ₁ φ₂ a b comm).f p ≫ (fst φ₂).val.v p q hpq =
+      (fst φ₁).val.v p q hpq ≫ a.f q := by
   subst hpq
   simp [mappingCone.map, ext_from_iff _ (p + 1) p rfl]
 
@@ -231,10 +231,10 @@ lemma ker_map_eq_zero {f g : Arrow 𝒞} (u : f ⟶ g) (hu : kernel.ι f.hom ≫
   have h := kernel.condition (ρ.app f)
   ext n
   rw [HomologicalComplex.zero_f, HomologicalComplex.comp_f, ext_to_iff _ n (n + 1) rfl]
-  have h₁ : (kernel.ι (ρ.app f)).f n ≫ (fst f.hom).1.v n (n + 1) rfl ≫
+  have h₁ : (kernel.ι (ρ.app f)).f n ≫ (fst f.hom).val.v n (n + 1) rfl ≫
       (Abelian.coimage.π f.hom).f (n + 1) = 0 := by
     have := congrArg (fun φ ↦ φ.f n ≫
-      (fst (Abelian.factorThruCoimage f.hom)).1.v n (n + 1) rfl) h
+      (fst (Abelian.factorThruCoimage f.hom)).val.v n (n + 1) rfl) h
     simpa only [HomologicalComplex.comp_f, assoc, ρ_app, map_f_fst_v,
       HomologicalComplex.zero_f, zero_comp] using this
   have h₂ : (kernel.ι (ρ.app f)).f n ≫ (snd f.hom).v n n (add_zero n) = 0 := by
@@ -252,7 +252,7 @@ lemma ker_map_eq_zero {f g : Arrow 𝒞} (u : f ⟶ g) (hu : kernel.ι f.hom ≫
   have hS' := hS.map_of_exact (HomologicalComplex.eval 𝒜 (ComplexShape.up ℤ) (n + 1))
   have := hS'.mono_f
   obtain ⟨y, hy⟩ : ∃ y, y ≫ (kernel.ι f.hom).f (n + 1) =
-      (kernel.ι (ρ.app f)).f n ≫ (fst f.hom).1.v n (n + 1) rfl :=
+      (kernel.ι (ρ.app f)).f n ≫ (fst f.hom).val.v n (n + 1) rfl :=
     ⟨hS'.exact.fIsKernel.lift (KernelFork.ofι _ (by simpa using h₁)),
       hS'.exact.fIsKernel.fac _ WalkingParallelPair.zero⟩
   rw [← reassoc_of% hy, ← HomologicalComplex.comp_f, hu, HomologicalComplex.zero_f, comp_zero]

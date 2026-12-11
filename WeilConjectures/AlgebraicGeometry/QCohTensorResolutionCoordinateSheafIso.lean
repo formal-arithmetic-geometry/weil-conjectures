@@ -31,27 +31,27 @@ proofs with `U.2` inside restricted complexes makes the kernel unfold the restri
 
 /-- The homology of the tensor product of the chart complex with the restriction of `N`. -/
 noncomputable def tensorResolutionChartTensorHomology (Y : Scheme.{u}) (N : Y.Modules)
-    (U : Y.affineOpens) (MA : ModuleCat.{u} (Γ(Y, U.1) : Type u)) (P : ProjectiveResolution MA)
-    (i : ℤ) : (Spec Γ(Y, U.1)).Modules :=
+    (U : Y.affineOpens) (MA : ModuleCat.{u} (Γ(Y, U.val) : Type u)) (P : ProjectiveResolution MA)
+    (i : ℤ) : (Spec Γ(Y, U.val)).Modules :=
   (CochainComplex.mapBifunctor (tensorResolutionChartComplex U MA P)
-    (((Scheme.Modules.restrictFunctor U.2.fromSpec).mapHomologicalComplex (.up ℤ)).obj
+    (((Scheme.Modules.restrictFunctor U.property.fromSpec).mapHomologicalComplex (.up ℤ)).obj
       ((CochainComplex.singleFunctor Y.Modules 0).obj N))
-    (curriedTensor (Spec Γ(Y, U.1)).Modules)).homology i
+    (curriedTensor (Spec Γ(Y, U.val)).Modules)).homology i
 
 /-- The homology of the tensor product of the restrictions of `K` and `L` to an affine open. -/
 noncomputable def tensorResolutionRestrictTensorHomology (Y : Scheme.{u}) (U : Y.affineOpens)
-    (K L : CochainComplex Y.Modules ℤ) (i : ℤ) : (Spec Γ(Y, U.1)).Modules :=
+    (K L : CochainComplex Y.Modules ℤ) (i : ℤ) : (Spec Γ(Y, U.val)).Modules :=
   (CochainComplex.mapBifunctor
-    (((Scheme.Modules.restrictFunctor U.2.fromSpec).mapHomologicalComplex (.up ℤ)).obj K)
-    (((Scheme.Modules.restrictFunctor U.2.fromSpec).mapHomologicalComplex (.up ℤ)).obj L)
-    (curriedTensor (Spec Γ(Y, U.1)).Modules)).homology i
+    (((Scheme.Modules.restrictFunctor U.property.fromSpec).mapHomologicalComplex (.up ℤ)).obj K)
+    (((Scheme.Modules.restrictFunctor U.property.fromSpec).mapHomologicalComplex (.up ℤ)).obj L)
+    (curriedTensor (Spec Γ(Y, U.val)).Modules)).homology i
 
 /-- `tensorResolutionChartHomologyIso` with target `tensorResolutionChartTensorHomology`. -/
 noncomputable def tensorResolutionCoordinateChartIso {Y : Scheme.{u}}
     (N : Y.Modules) [N.IsQuasicoherent]
-    (U : Y.affineOpens) (MA NA : ModuleCat.{u} (Γ(Y, U.1) : Type u))
-    (sN : NA ≃ₗ[Γ(Y, U.1)] N.val.obj (op U.1)) (P : ProjectiveResolution MA) (n : ℕ) :
-    tilde (R := Γ(Y, U.1))
+    (U : Y.affineOpens) (MA NA : ModuleCat.{u} (Γ(Y, U.val) : Type u))
+    (sN : NA ≃ₗ[Γ(Y, U.val)] N.val.obj (op U.val)) (P : ProjectiveResolution MA) (n : ℕ) :
+    tilde (R := Γ(Y, U.val))
         ((((tensorRight NA).mapHomologicalComplex (.down ℕ)).obj P.complex).homology n) ≅
       tensorResolutionChartTensorHomology Y N U MA P (-(n : ℤ)) :=
   tensorResolutionChartHomologyIso N U MA NA sN P n
@@ -59,8 +59,8 @@ noncomputable def tensorResolutionCoordinateChartIso {Y : Scheme.{u}}
 /-- `tensorResolutionChartComparisonIso`, restated with the instances of this file. -/
 noncomputable def tensorResolutionAffineComparisonIso
     (Y : Scheme.{u}) (M N : Y.Modules) [M.IsQuasicoherent]
-    (U : Y.affineOpens) (MA : ModuleCat.{u} (Γ(Y, U.1) : Type u))
-    (sM : MA ≃ₗ[Γ(Y, U.1)] M.val.obj (op U.1))
+    (U : Y.affineOpens) (MA : ModuleCat.{u} (Γ(Y, U.val) : Type u))
+    (sM : MA ≃ₗ[Γ(Y, U.val)] M.val.obj (op U.val))
     (P : ProjectiveResolution MA) (K F : CochainComplex Y.Modules ℤ)
     (q : K ⟶ (CochainComplex.singleFunctor Y.Modules 0).obj M)
     (s : F ⟶ (CochainComplex.singleFunctor Y.Modules 0).obj N)
@@ -68,21 +68,21 @@ noncomputable def tensorResolutionAffineComparisonIso
     (hF : CochainComplex.IsKFlatTensor (R := Y.sheaf) F)
     (hq : QuasiIso q) (hs : QuasiIso s) (i : ℤ) :
     (CochainComplex.mapBifunctor (tensorResolutionChartComplex U MA P)
-      (((Scheme.Modules.restrictFunctor U.2.fromSpec).mapHomologicalComplex (.up ℤ)).obj
+      (((Scheme.Modules.restrictFunctor U.property.fromSpec).mapHomologicalComplex (.up ℤ)).obj
         ((CochainComplex.singleFunctor Y.Modules 0).obj N))
-      (curriedTensor (Spec Γ(Y, U.1)).Modules)).homology i ≅
+      (curriedTensor (Spec Γ(Y, U.val)).Modules)).homology i ≅
     (CochainComplex.mapBifunctor
-      (((Scheme.Modules.restrictFunctor U.2.fromSpec).mapHomologicalComplex (.up ℤ)).obj K)
-      (((Scheme.Modules.restrictFunctor U.2.fromSpec).mapHomologicalComplex (.up ℤ)).obj
+      (((Scheme.Modules.restrictFunctor U.property.fromSpec).mapHomologicalComplex (.up ℤ)).obj K)
+      (((Scheme.Modules.restrictFunctor U.property.fromSpec).mapHomologicalComplex (.up ℤ)).obj
         ((CochainComplex.singleFunctor Y.Modules 0).obj N))
-      (curriedTensor (Spec Γ(Y, U.1)).Modules)).homology i :=
+      (curriedTensor (Spec Γ(Y, U.val)).Modules)).homology i :=
   tensorResolutionChartComparisonIso Y M N U MA sM P K F q s hK hF hq hs i
 
 /-- `tensorResolutionAffineComparisonIso` with target `tensorResolutionRestrictTensorHomology`. -/
 noncomputable def tensorResolutionCoordinateComparisonIso
     (Y : Scheme.{u}) (M N : Y.Modules) [M.IsQuasicoherent]
-    (U : Y.affineOpens) (MA : ModuleCat.{u} (Γ(Y, U.1) : Type u))
-    (sM : MA ≃ₗ[Γ(Y, U.1)] M.val.obj (op U.1))
+    (U : Y.affineOpens) (MA : ModuleCat.{u} (Γ(Y, U.val) : Type u))
+    (sM : MA ≃ₗ[Γ(Y, U.val)] M.val.obj (op U.val))
     (P : ProjectiveResolution MA) (K F : CochainComplex Y.Modules ℤ)
     (q : K ⟶ (CochainComplex.singleFunctor Y.Modules 0).obj M)
     (s : F ⟶ (CochainComplex.singleFunctor Y.Modules 0).obj N)
@@ -90,9 +90,9 @@ noncomputable def tensorResolutionCoordinateComparisonIso
     (hF : CochainComplex.IsKFlatTensor (R := Y.sheaf) F)
     (hq : QuasiIso q) (hs : QuasiIso s) (i : ℤ) :
     (CochainComplex.mapBifunctor (tensorResolutionChartComplex U MA P)
-      (((Scheme.Modules.restrictFunctor U.2.fromSpec).mapHomologicalComplex (.up ℤ)).obj
+      (((Scheme.Modules.restrictFunctor U.property.fromSpec).mapHomologicalComplex (.up ℤ)).obj
         ((CochainComplex.singleFunctor Y.Modules 0).obj N))
-      (curriedTensor (Spec Γ(Y, U.1)).Modules)).homology i ≅
+      (curriedTensor (Spec Γ(Y, U.val)).Modules)).homology i ≅
     tensorResolutionRestrictTensorHomology Y U K
       ((CochainComplex.singleFunctor Y.Modules 0).obj N) i :=
   tensorResolutionAffineComparisonIso Y M N U MA sM P K F q s hK hF hq hs i
@@ -100,8 +100,8 @@ noncomputable def tensorResolutionCoordinateComparisonIso
 /-- `tensorResolutionCoordinateComparisonIso` with source `tensorResolutionChartTensorHomology`. -/
 noncomputable def tensorResolutionCoordinateComparisonIso'
     (Y : Scheme.{u}) (M N : Y.Modules) [M.IsQuasicoherent]
-    (U : Y.affineOpens) (MA : ModuleCat.{u} (Γ(Y, U.1) : Type u))
-    (sM : MA ≃ₗ[Γ(Y, U.1)] M.val.obj (op U.1))
+    (U : Y.affineOpens) (MA : ModuleCat.{u} (Γ(Y, U.val) : Type u))
+    (sM : MA ≃ₗ[Γ(Y, U.val)] M.val.obj (op U.val))
     (P : ProjectiveResolution MA) (K F : CochainComplex Y.Modules ℤ)
     (q : K ⟶ (CochainComplex.singleFunctor Y.Modules 0).obj M)
     (s : F ⟶ (CochainComplex.singleFunctor Y.Modules 0).obj N)
@@ -116,19 +116,19 @@ noncomputable def tensorResolutionCoordinateComparisonIso'
 /-- `tensorResolutionNormalizedRestrictHomologyIso` for the inclusion of an affine open. -/
 noncomputable def tensorResolutionAffineRestrictHomologyIso (Y : Scheme.{u}) (U : Y.affineOpens)
     (K L : CochainComplex Y.Modules ℤ) (i : ℤ) :
-    (Scheme.Modules.restrictFunctor U.2.fromSpec).obj
+    (Scheme.Modules.restrictFunctor U.property.fromSpec).obj
         ((CochainComplex.mapBifunctor K L (curriedTensor Y.Modules)).homology i) ≅
       (CochainComplex.mapBifunctor
-        (((Scheme.Modules.restrictFunctor U.2.fromSpec).mapHomologicalComplex (.up ℤ)).obj K)
-        (((Scheme.Modules.restrictFunctor U.2.fromSpec).mapHomologicalComplex (.up ℤ)).obj L)
-        (curriedTensor (Spec Γ(Y, U.1)).Modules)).homology i :=
-  tensorResolutionNormalizedRestrictHomologyIso U.2.fromSpec K L i
+        (((Scheme.Modules.restrictFunctor U.property.fromSpec).mapHomologicalComplex (.up ℤ)).obj K)
+        (((Scheme.Modules.restrictFunctor U.property.fromSpec).mapHomologicalComplex (.up ℤ)).obj L)
+        (curriedTensor (Spec Γ(Y, U.val)).Modules)).homology i :=
+  tensorResolutionNormalizedRestrictHomologyIso U.property.fromSpec K L i
 
 /-- `tensorResolutionAffineRestrictHomologyIso` with target
 `tensorResolutionRestrictTensorHomology`. -/
 noncomputable def tensorResolutionCoordinateRestrictIso (Y : Scheme.{u}) (U : Y.affineOpens)
     (K L : CochainComplex Y.Modules ℤ) (i : ℤ) :
-    (Scheme.Modules.restrictFunctor U.2.fromSpec).obj
+    (Scheme.Modules.restrictFunctor U.property.fromSpec).obj
         ((CochainComplex.mapBifunctor K L (curriedTensor Y.Modules)).homology i) ≅
       tensorResolutionRestrictTensorHomology Y U K L i :=
   tensorResolutionAffineRestrictHomologyIso Y U K L i
@@ -136,18 +136,18 @@ noncomputable def tensorResolutionCoordinateRestrictIso (Y : Scheme.{u}) (U : Y.
 /-- Affine ordinary tensor coordinates obtained through one global second resolution. -/
 noncomputable def tensorResolutionCoordinateSheafIso
     (Y : Scheme.{u}) (M N : Y.Modules) [M.IsQuasicoherent] [N.IsQuasicoherent]
-    (U : Y.affineOpens) (MA NA : ModuleCat.{u} (Γ(Y, U.1) : Type u))
-    (sM : MA ≃ₗ[Γ(Y, U.1)] M.val.obj (op U.1))
-    (sN : NA ≃ₗ[Γ(Y, U.1)] N.val.obj (op U.1))
+    (U : Y.affineOpens) (MA NA : ModuleCat.{u} (Γ(Y, U.val) : Type u))
+    (sM : MA ≃ₗ[Γ(Y, U.val)] M.val.obj (op U.val))
+    (sN : NA ≃ₗ[Γ(Y, U.val)] N.val.obj (op U.val))
     (P : ProjectiveResolution MA) (K F : CochainComplex Y.Modules ℤ)
     (q : K ⟶ (CochainComplex.singleFunctor Y.Modules 0).obj M)
     (s : F ⟶ (CochainComplex.singleFunctor Y.Modules 0).obj N)
     (hK : CochainComplex.IsKFlatTensor (R := Y.sheaf) K)
     (hF : CochainComplex.IsKFlatTensor (R := Y.sheaf) F)
     (hq : QuasiIso q) (hs : QuasiIso s) (n : ℕ) :
-    tilde (R := Γ(Y, U.1))
+    tilde (R := Γ(Y, U.val))
         ((((tensorRight NA).mapHomologicalComplex (.down ℕ)).obj P.complex).homology n) ≅
-      (Scheme.Modules.restrictFunctor U.2.fromSpec).obj
+      (Scheme.Modules.restrictFunctor U.property.fromSpec).obj
         ((CochainComplex.mapBifunctor K
           ((CochainComplex.singleFunctor Y.Modules 0).obj N)
           (curriedTensor Y.Modules)).homology (-(n : ℤ))) :=

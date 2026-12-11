@@ -62,13 +62,13 @@ structure of `κ(x)` given by the structure morphism and an embedding `κ(x) ↪
 `IsAlgClosed.lift`. -/
 noncomputable def geometricFiberPointOfFinitePoint (x : X.finitePoints) :
     Spec (.of (AlgebraicClosure k)) ⟶ f.geometricFiber :=
-  letI := (f.residueFieldAlgebraMap x.1).toAlgebra
-  have : Finite (X.residueField x.1) := X.mem_finitePoints.1 x.2
+  letI := (f.residueFieldAlgebraMap x.val).toAlgebra
+  have : Finite (X.residueField x.val) := X.mem_finitePoints.1 x.property
   -- `Algebra.IsAlgebraic`, needed by `IsAlgClosed.lift`, is found through `Module.Finite`,
   -- which is not found from `Finite` by instance search
-  have : Module.Finite k (X.residueField x.1) := Module.Finite.of_finite
-  f.geometricFiberPoint (K := X.residueField x.1) IsAlgClosed.lift (X.fromSpecResidueField x.1)
-    (f.specMap_residueFieldAlgebraMap x.1).symm
+  have : Module.Finite k (X.residueField x.val) := Module.Finite.of_finite
+  f.geometricFiberPoint (K := X.residueField x.val) IsAlgClosed.lift (X.fromSpecResidueField x.val)
+    (f.specMap_residueFieldAlgebraMap x.val).symm
 
 /-- The geometric point `s` over a closed point `x` is fixed by `g_X^{deg x}` up to
 reparametrisation, `deg x = [κ(x) : k]`:
@@ -86,15 +86,15 @@ reparametrisation, `deg x = [κ(x) : k]`:
 theorem geometricFiberPointOfFinitePoint_comp_geometricGaloisFrobenius_pow [Finite k]
     (x : X.finitePoints) :
     f.geometricFiberPointOfFinitePoint x ≫
-        (f.geometricGaloisFrobenius ^ f.degreeOver x.1).asIso.hom =
-      (specGeometricFrobenius k ^ f.degreeOver x.1).asIso.hom ≫
+        (f.geometricGaloisFrobenius ^ f.degreeOver x.val).asIso.hom =
+      (specGeometricFrobenius k ^ f.degreeOver x.val).asIso.hom ≫
         f.geometricFiberPointOfFinitePoint x := by
-  let := (f.residueFieldAlgebraMap x.1).toAlgebra
-  have : Finite (X.residueField x.1) := X.mem_finitePoints.1 x.2
-  have : Module.Finite k (X.residueField x.1) := Module.Finite.of_finite
-  exact f.geometricFiberPoint_comp_geometricGaloisFrobenius_pow (K := X.residueField x.1)
-    IsAlgClosed.lift (X.fromSpecResidueField x.1) (f.specMap_residueFieldAlgebraMap x.1).symm _
-    (Module.natCard_eq_pow_finrank (K := k) (V := X.residueField x.1))
+  let := (f.residueFieldAlgebraMap x.val).toAlgebra
+  have : Finite (X.residueField x.val) := X.mem_finitePoints.1 x.property
+  have : Module.Finite k (X.residueField x.val) := Module.Finite.of_finite
+  exact f.geometricFiberPoint_comp_geometricGaloisFrobenius_pow (K := X.residueField x.val)
+    IsAlgClosed.lift (X.fromSpecResidueField x.val) (f.specMap_residueFieldAlgebraMap x.val).symm _
+    (Module.natCard_eq_pow_finrank (K := k) (V := X.residueField x.val))
 
 /-- A geometric point `s` over an `𝔽_{qⁿ}`-rational point `y` of `X`, for any embedding
 `ι : 𝔽_{qⁿ} ↪ k̄`, is fixed by `g_Xⁿ` up to reparametrisation:
@@ -112,8 +112,8 @@ theorem geometricFiberPointOfFinitePoint_comp_geometricGaloisFrobenius_pow [Fini
 theorem geometricFiberPoint_fieldPoints_comp_geometricGaloisFrobenius_pow [Finite k] (n : ℕ)
     (ι : FiniteField.galoisExtension k n →ₐ[k] AlgebraicClosure k)
     (y : f.fieldPoints (FiniteField.galoisExtension k n)) :
-    f.geometricFiberPoint ι y.1 y.2 ≫ (f.geometricGaloisFrobenius ^ n).asIso.hom =
-      (specGeometricFrobenius k ^ n).asIso.hom ≫ f.geometricFiberPoint ι y.1 y.2 := by
+    f.geometricFiberPoint ι y.val y.property ≫ (f.geometricGaloisFrobenius ^ n).asIso.hom =
+      (specGeometricFrobenius k ^ n).asIso.hom ≫ f.geometricFiberPoint ι y.val y.property := by
   rcases eq_or_ne n 0 with rfl | hn
   · exact (Category.comp_id _).trans (Category.id_comp _).symm
   have : Finite (FiniteField.galoisExtension k n) := Module.finite_of_finite k
@@ -241,27 +241,27 @@ theorem geometricFiberPoint_comp_geometricFiberProj_base {K : Type u} [Field K] 
 /-- The geometric point over a point `x` with finite residue field lies over `x`. -/
 theorem geometricFiberPointOfFinitePoint_comp_geometricFiberProj_base (x : X.finitePoints) :
     (f.geometricFiberPointOfFinitePoint x ≫ f.geometricFiberProj).base
-        (IsLocalRing.closedPoint (AlgebraicClosure k)) = x.1 :=
-  let := (f.residueFieldAlgebraMap x.1).toAlgebra
-  have : Finite (X.residueField x.1) := X.mem_finitePoints.1 x.2
-  have : Module.Finite k (X.residueField x.1) := Module.Finite.of_finite
-  (geometricFiberPoint_comp_geometricFiberProj_base (K := X.residueField x.1) f IsAlgClosed.lift _
-    (f.specMap_residueFieldAlgebraMap x.1).symm).trans (X.fromSpecResidueField_apply x.1 _)
+        (IsLocalRing.closedPoint (AlgebraicClosure k)) = x.val :=
+  let := (f.residueFieldAlgebraMap x.val).toAlgebra
+  have : Finite (X.residueField x.val) := X.mem_finitePoints.1 x.property
+  have : Module.Finite k (X.residueField x.val) := Module.Finite.of_finite
+  (geometricFiberPoint_comp_geometricFiberProj_base (K := X.residueField x.val) f IsAlgClosed.lift _
+    (f.specMap_residueFieldAlgebraMap x.val).symm).trans (X.fromSpecResidueField_apply x.val _)
 
 /-- A point of `X` with values in a finite field with `#k ^ n` elements, `n ≥ 1`, lies over a
 point whose degree divides `n`: its residue field embeds into the finite field. -/
 theorem degreeOver_dvd_of_fieldPoints [Finite k] (n : ℕ)
     (y : f.fieldPoints (FiniteField.galoisExtension k n)) :
-    f.degreeOver (y.1.base (IsLocalRing.closedPoint _)) ∣ n := by
+    f.degreeOver (y.val.base (IsLocalRing.closedPoint _)) ∣ n := by
   rcases eq_or_ne n 0 with rfl | hn
   · exact dvd_zero _
   have : Finite (FiniteField.galoisExtension k n) := Module.finite_of_finite k
-  set x := y.1.base (IsLocalRing.closedPoint _)
+  set x := y.val.base (IsLocalRing.closedPoint _)
   let := (f.residueFieldAlgebraMap x).toAlgebra
-  obtain ⟨ι, hι⟩ := Scheme.exists_eq_spec_map_comp_fromSpecResidueField y.1 x rfl
+  obtain ⟨ι, hι⟩ := Scheme.exists_eq_spec_map_comp_fromSpecResidueField y.val x rfl
   have h : ι.hom.comp (f.residueFieldAlgebraMap x) =
       algebraMap k (FiniteField.galoisExtension k n) := by
-    have h₀ := y.2
+    have h₀ := y.property
     rw [hι, Category.assoc, ← f.specMap_residueFieldAlgebraMap, ← Spec.map_comp] at h₀
     exact congrArg CommRingCat.Hom.hom (Spec.map_inj.1 h₀)
   have : Nonempty (X.residueField x →ₐ[k] FiniteField.galoisExtension k n) :=

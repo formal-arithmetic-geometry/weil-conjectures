@@ -171,7 +171,7 @@ theorem exists_etale_localization_away_of_inertia (hπ : π ≠ 0) (ψ₀ : A �
   have : IsIntegrallyClosed A := inferInstance
   have hIC : IsIntegralClosure T R L' := by
     refine ⟨fun x y h ↦ Subtype.ext (hinj ψ₀ (congrArg Subtype.val h)), fun {x} ↦ ⟨fun hx ↦ ?_, ?_⟩⟩
-    · obtain ⟨a, b, hb, h⟩ := hfrac x x.2
+    · obtain ⟨a, b, hb, h⟩ := hfrac x x.property
       let _ : Algebra A Ω := ψ₀.toRingHom.toAlgebra
       have : IsScalarTower R A Ω := IsScalarTower.of_algebraMap_eq fun r ↦ (ψ₀.commutes r).symm
       have hxR : IsIntegral R (x : Ω) := by

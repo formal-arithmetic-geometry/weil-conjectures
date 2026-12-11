@@ -57,8 +57,8 @@ lemma Scheme.ProEt.isDisjointFamily_opensHom (hO : ∀ i j, i ≠ j → Disjoint
       change (a.left ≫ (O i).ι) z = (b.left ≫ (O j).ι) z at hz
       rw [Scheme.Hom.comp_apply, Scheme.Hom.comp_apply] at hz
       have hz' : (a.left z).val = (b.left z).val := hz
-      have h₂ : (a.left z).val ∈ O j := hz' ▸ (b.left z).2
-      exact (hO i j hij).le_bot ⟨(a.left z).2, h₂⟩⟩
+      have h₂ : (a.left z).val ∈ O j := hz' ▸ (b.left z).property
+      exact (hO i j hij).le_bot ⟨(a.left z).property, h₂⟩⟩
     exact ProEt.bot_mem_topology Z
 
 /-- An open cover is a covering family of the terminal object of `Y_proét`. -/

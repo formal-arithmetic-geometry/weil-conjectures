@@ -45,10 +45,10 @@ theorem Subalgebra.isIntegral_and_bijective_quotientMap_away_of_idempotent
     (α : A) (hα : IsUnit α) (hbd : b * d = algebraMap A D α * d)
     (hloc : Function.Bijective (Localization.awayMap D.val.toRingHom b))
     (hΦd : Φ (Ideal.Quotient.mk _ d) = (1, 0)) :
-    (algebraMap A (Localization.Away d.1)).IsIntegral ∧
+    (algebraMap A (Localization.Away d.val)).IsIntegral ∧
       Function.Bijective
-        (Ideal.quotientMap (I.map (algebraMap A (Localization.Away d.1)))
-          (algebraMap A (Localization.Away d.1)) Ideal.le_comap_map) := by
+        (Ideal.quotientMap (I.map (algebraMap A (Localization.Away d.val)))
+          (algebraMap A (Localization.Away d.val)) Ideal.le_comap_map) := by
   classical
   obtain ⟨v, hv⟩ := hα
   have hdiv : b ∣ d := by
@@ -59,7 +59,7 @@ theorem Subalgebra.isIntegral_and_bijective_quotientMap_away_of_idempotent
         simp
       _ = b * (algebraMap A D (↑v⁻¹ : A) * d) := by rw [← hbd]; ring
   have hkd := Localization.awayMap_bijective_of_dvd D.val.toRingHom hdiv hloc
-  let S := Localization.Away d.1
+  let S := Localization.Away d.val
   let F : D →ₐ[A] S := (IsScalarTower.toAlgHom A B S).comp D.val
   have hFsurj : Function.Surjective F := by
     intro y
@@ -68,10 +68,10 @@ theorem Subalgebra.isIntegral_and_bijective_quotientMap_away_of_idempotent
       (S := Localization.Away d) d hd z
     refine ⟨x, ?_⟩
     simp [F, S, Localization.awayMap, IsLocalization.Away.map]
-  have he : IsIdempotentElem d.1 := congrArg (fun x : D ↦ x.1) hd
+  have he : IsIdempotentElem d.val := congrArg (fun x : D ↦ x.val) hd
   have hFd : F d = 1 :=
     (IsIdempotentElem.iff_eq_one_of_isUnit
-      (IsLocalization.Away.algebraMap_isUnit (S := S) d.1)).mp
+      (IsLocalization.Away.algebraMap_isUnit (S := S) d.val)).mp
         (he.map (algebraMap B S))
   have hint : (algebraMap A S).IsIntegral := by
     have : Algebra.IsIntegral A S := Algebra.IsIntegral.of_surjective F hFsurj

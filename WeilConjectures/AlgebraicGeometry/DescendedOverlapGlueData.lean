@@ -356,7 +356,7 @@ theorem exists_descended_overlap_glue_data
       (pullbackSymmetry (U i).ι (U k).ι).hom ≫ r k i := EffectiveEpi.fac ..
   have htself (i : I) : t i i = 𝟙 _ := by
     apply (cancel_epi (r i i)).mp
-    rw [hrt, pullbackSymmetry_hom_of_mono_eq]
+    rw [hrt, pullbackSymmetry_of_mono_eq]
     simp
   have hrtf (i k : I) : r i k ≫ t i k ≫ f k i =
       pullback.snd (U i).ι (U k).ι ≫ q k := by

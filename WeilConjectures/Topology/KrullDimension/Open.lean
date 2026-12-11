@@ -63,18 +63,19 @@ theorem topologicalKrullDim_le_of_forall_exists_isOpen {Z : Set X} (hZ : IsClose
   have := hZ.isClosedEmbedding_subtypeVal.quasiSober
   choose V hV hzV hd using h
   let U (z : Z) : TopologicalSpace.Opens Z :=
-    ⟨Subtype.val ⁻¹' V z.1 z.2, (hV _ _).preimage continuous_subtypeVal⟩
+    ⟨Subtype.val ⁻¹' V z.val z.property, (hV _ _).preimage continuous_subtypeVal⟩
   refine topologicalKrullDim_le_of_iSup_eq_top U ?_ n fun z ↦ ?_
-  · exact eq_top_iff.2 fun z _ ↦ TopologicalSpace.Opens.mem_iSup.2 ⟨z, hzV z.1 z.2⟩
-  · have hr : Set.range ((Subtype.val : Z → X) ∘ (Subtype.val : U z → Z)) = Z ∩ V z.1 z.2 := by
+  · exact eq_top_iff.2 fun z _ ↦ TopologicalSpace.Opens.mem_iSup.2 ⟨z, hzV z.val z.property⟩
+  · have hr : Set.range ((Subtype.val : Z → X) ∘ (Subtype.val : U z → Z)) = Z ∩ V z.val
+      z.property := by
       ext x
       constructor
       · rintro ⟨w, rfl⟩
-        exact ⟨w.1.2, w.2⟩
+        exact ⟨w.val.property, w.property⟩
       · rintro ⟨hxZ, hxV⟩
         exact ⟨⟨⟨x, hxZ⟩, hxV⟩, rfl⟩
     rw [(IsEmbedding.subtypeVal.comp IsEmbedding.subtypeVal).topologicalKrullDim_eq_range, hr]
-    exact hd z.1 z.2
+    exact hd z.val z.property
 
 omit [QuasiSober X] [T0Space X] in
 /-- A nonempty space has nonnegative dimension: the closure of a point is an irreducible closed

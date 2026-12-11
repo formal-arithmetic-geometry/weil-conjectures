@@ -113,9 +113,9 @@ theorem roos_comparison_maps
   have hzero (p : ℤ) : (iota.f p ≫ U p) ≫ sJ.f p = 0 := by
     rw [Category.assoc, hUS, ← Category.assoc, hKernel, zero_comp]
   let l (p : ℤ) : L.X p ⟶ LJ.X p :=
-    (KernelFork.IsLimit.lift' (hLJ p) (iota.f p ≫ U p) (hzero p)).1
+    (KernelFork.IsLimit.lift' (hLJ p) (iota.f p ≫ U p) (hzero p)).val
   have hl (p : ℤ) : l p ≫ iJ.f p = iota.f p ≫ U p :=
-    (KernelFork.IsLimit.lift' (hLJ p) (iota.f p ≫ U p) (hzero p)).2
+    (KernelFork.IsLimit.lift' (hLJ p) (iota.f p ≫ U p) (hzero p)).property
   let lU : L ⟶ LJ :=
     { f := l
       comm' := by

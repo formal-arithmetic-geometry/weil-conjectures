@@ -114,7 +114,7 @@ private theorem depth_le_localization {R B : Type*} [CommRing R] [IsLocalRing R]
     rintro n ⟨rs, hreg, hmem, rfl⟩
     let ss := rs.map (algebraMap R B)
     have hss : RingTheory.Sequence.IsWeaklyRegular B ss :=
-      (RingTheory.Sequence.isWeaklyRegular_map_algebraMap_iff B B rs).mpr hreg.1
+      (RingTheory.Sequence.isWeaklyRegular_map_algebraMap_iff B B rs).mpr hreg.toIsWeaklyRegular
     have hmemq : ∀ b ∈ ss, b ∈ q := by
       intro b hb
       obtain ⟨r, hr, rfl⟩ := List.mem_map.mp hb

@@ -146,7 +146,7 @@ theorem exists_linearIndependent_mkQ_sup_span (D F : Submodule k E) :
     ∃ (J : Type v) (b : J → E), (∀ j, b j ∈ F) ∧ LinearIndependent k (D.mkQ ∘ b) ∧
       F ≤ D ⊔ span k (Set.range b) := by
   obtain ⟨t, ht, hspan, hli⟩ := exists_linearIndependent k (D.mkQ '' F)
-  choose b hbF hb using fun x : t ↦ ht x.2
+  choose b hbF hb using fun x : t ↦ ht x.property
   have hb' : D.mkQ ∘ b = Subtype.val := funext hb
   refine ⟨t, b, hbF, hb' ▸ hli, fun f hf ↦ ?_⟩
   rw [← Submodule.comap_map_mkQ, mem_comap, map_span, ← Set.range_comp, hb',
@@ -168,7 +168,7 @@ theorem exists_leveled_family (D F : ℕ → Submodule k E) :
     · let e : {i : Σ n, J (n + 1) // i.1 + 1 = n + 1} ≃ J (n + 1) :=
         (Equiv.subtypeEquivRight fun i ↦ by omega).trans (Equiv.sigmaSubtype n)
       have he : (fun i : {i : Σ n, J (n + 1) // i.1 + 1 = n + 1} ↦
-          (D (n + 1)).mkQ (b (i.1.1 + 1) i.1.2)) = ((D (n + 1)).mkQ ∘ b (n + 1)) ∘ e := by
+          (D (n + 1)).mkQ (b (i.val.1 + 1) i.val.2)) = ((D (n + 1)).mkQ ∘ b (n + 1)) ∘ e := by
         funext ⟨⟨m, j⟩, h⟩
         obtain rfl : m = n := by simpa using h
         rfl
@@ -223,23 +223,24 @@ theorem exists_frobeniusClosed_basis_of_filtration (p : ℕ) [Fact p.Prime] [Cha
         rw [pow_succ, pow_mul, mul_comm (p ^ r), mul_assoc]
         exact hpow _ _ ih
     have hlevel (N : ℕ) : LinearIndependent k
-        (fun t : {t : ι × ℕ // p ^ t.2 * lv t.1 = N} ↦ (F (N - 1)).mkQ (w t.1.1 ^ p ^ t.1.2)) := by
+        (fun t : {t : ι × ℕ // p ^ t.2 * lv t.1 = N} ↦ (F (N - 1)).mkQ (w t.val.1 ^ p ^ t.val.2)) :=
+            by
       induction N using Nat.strong_induction_on with
       | _ N ih =>
       rcases Nat.eq_zero_or_pos N with rfl | hN
       · have : IsEmpty {t : ι × ℕ // p ^ t.2 * lv t.1 = 0} :=
-          ⟨fun t ↦ (Nat.mul_pos (pow_pos hp.pos _) (hlv _)).ne' t.2⟩
+          ⟨fun t ↦ (Nat.mul_pos (pow_pos hp.pos _) (hlv _)).ne' t.property⟩
         exact linearIndependent_empty_type
-      let P : {t : ι × ℕ // p ^ t.2 * lv t.1 = N} → Prop := fun t ↦ t.1.2 = 0
+      let P : {t : ι × ℕ // p ^ t.2 * lv t.1 = N} → Prop := fun t ↦ t.val.2 = 0
       rw [← linearIndependent_equiv (Equiv.sumCompl P)]
       have heq : (fun t : {t : ι × ℕ // p ^ t.2 * lv t.1 = N} ↦
-            (F (N - 1)).mkQ (w t.1.1 ^ p ^ t.1.2)) ∘ Equiv.sumCompl P =
-          (F (N - 1)).mkQ ∘ Sum.elim (fun t : {t // P t} ↦ w t.1.1.1 ^ p ^ t.1.1.2)
-            (fun t : {t // ¬ P t} ↦ w t.1.1.1 ^ p ^ t.1.1.2) := by
+            (F (N - 1)).mkQ (w t.val.1 ^ p ^ t.val.2)) ∘ Equiv.sumCompl P =
+          (F (N - 1)).mkQ ∘ Sum.elim (fun t : {t // P t} ↦ w t.val.val.1 ^ p ^ t.val.val.2)
+            (fun t : {t // ¬ P t} ↦ w t.val.val.1 ^ p ^ t.val.val.2) := by
         ext (t | t) <;> rfl
       rw [heq]
       refine linearIndependent_mkQ_sumElim _ (span k ((· ^ p) '' F (N / p))) ?_ ?_ ?_
-      · let φ : {t // P t} → {i // lv i = N} := fun t ↦ ⟨t.1.1.1, by
+      · let φ : {t // P t} → {i // lv i = N} := fun t ↦ ⟨t.val.val.1, by
           obtain ⟨⟨⟨i, r⟩, h⟩, hr⟩ := t
           simp only [P] at hr
           subst hr
@@ -252,7 +253,7 @@ theorem exists_frobeniusClosed_basis_of_filtration (p : ℕ) [Fact p.Prime] [Cha
           subst hii'
           rfl
         have hfun : (F (N - 1) ⊔ span k ((· ^ p) '' F (N / p))).mkQ ∘
-            (fun t : {t // P t} ↦ w t.1.1.1 ^ p ^ t.1.1.2) =
+            (fun t : {t // P t} ↦ w t.val.val.1 ^ p ^ t.val.val.2) =
             (fun i : {i // lv i = N} ↦
               (F (N - 1) ⊔ span k ((· ^ p) '' F (N / p))).mkQ (w i)) ∘ φ := by
           funext ⟨⟨⟨i, r⟩, h⟩, hr⟩
@@ -266,7 +267,7 @@ theorem exists_frobeniusClosed_basis_of_filtration (p : ℕ) [Fact p.Prime] [Cha
         have hpN : p ∣ N := by
           rw [← h₀]
           exact Dvd.dvd.mul_right (dvd_pow_self p hr₀) _
-        have hlev (t : {t // ¬ P t}) : p ^ (t.1.1.2 - 1) * lv t.1.1.1 = N / p := by
+        have hlev (t : {t // ¬ P t}) : p ^ (t.val.val.2 - 1) * lv t.val.val.1 = N / p := by
           obtain ⟨⟨⟨i, r⟩, h⟩, hr⟩ := t
           obtain ⟨r, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hr
           have h' : p * (p ^ r * lv i) = N := by
@@ -276,7 +277,7 @@ theorem exists_frobeniusClosed_basis_of_filtration (p : ℕ) [Fact p.Prime] [Cha
           rw [← h', Nat.mul_div_cancel_left _ hp.pos]
           simp
         let ψ : {t // ¬ P t} → {t : ι × ℕ // p ^ t.2 * lv t.1 = N / p} :=
-          fun t ↦ ⟨(t.1.1.1, t.1.1.2 - 1), hlev t⟩
+          fun t ↦ ⟨(t.val.val.1, t.val.val.2 - 1), hlev t⟩
         have hψ : Function.Injective ψ := by
           rintro ⟨⟨⟨i, r⟩, h⟩, hr⟩ ⟨⟨⟨i', r'⟩, h'⟩, hr'⟩ hii'
           simp only [ψ, Subtype.mk.injEq, Prod.mk.injEq] at hii'
@@ -286,8 +287,8 @@ theorem exists_frobeniusClosed_basis_of_filtration (p : ℕ) [Fact p.Prime] [Cha
           rfl
         have := linearIndependent_mkQ_pow hk (U' := F (N - 1)) (fun f hf ↦ ?_)
           ((ih (N / p) (Nat.div_lt_self hN hp.one_lt)).comp ψ hψ)
-        · have hfun : (fun t : {t // ¬ P t} ↦ w t.1.1.1 ^ p ^ t.1.1.2) =
-              fun a ↦ (w (ψ a).1.1 ^ p ^ (ψ a).1.2) ^ p := by
+        · have hfun : (fun t : {t // ¬ P t} ↦ w t.val.val.1 ^ p ^ t.val.val.2) =
+              fun a ↦ (w (ψ a).val.1 ^ p ^ (ψ a).val.2) ^ p := by
             funext ⟨⟨⟨i, r⟩, h⟩, hr⟩
             obtain ⟨r, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hr
             simp [ψ, pow_succ, pow_mul]
@@ -337,7 +338,7 @@ theorem exists_frobeniusClosed_basis_of_filtration (p : ℕ) [Fact p.Prime] [Cha
         exact hTpow f (ih _ (Nat.div_lt_self hN hp.one_lt) hf)
       · rw [span_le]
         rintro _ ⟨i, rfl⟩
-        simpa using hTw i.1 0
+        simpa using hTw i.val 0
     rw [eq_top_iff]
     intro f _
     obtain ⟨n, hn⟩ := hexh f

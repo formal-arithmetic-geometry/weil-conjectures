@@ -186,7 +186,7 @@ theorem isFiniteLocallyConstantSheaf_of_subsingleton
         exact Quiver.Hom.unop_inj (hT.hom_ext _ _) }
   -- the restriction of `V` to itself as an étale `Y`-scheme maps back to `V`
   let V' : Y.Etale := (MorphismProperty.Over.map ⊤ V.prop).obj T
-  let g' : V' ⟶ V := MorphismProperty.Over.homMk (𝟙 S) (by simp [V', T])
+  let g' : V' ⟶ V := MorphismProperty.Over.homMk (𝟙 S) (Category.id_comp _)
   have : Subsingleton V'.left := inferInstanceAs (Subsingleton S)
   -- `K(T) ⟶ K(T')` is surjective for one-point `T'`
   have hsurj (T' : S.Etale) [Subsingleton T'.left] (τ : ToType (K.obj.obj (op T'))) :

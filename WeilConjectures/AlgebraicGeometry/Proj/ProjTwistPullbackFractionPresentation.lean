@@ -55,23 +55,23 @@ private theorem exists_fraction_section_map
       Function.Surjective e ∧
       (∀ (z : twistChartFractionSubmodule 𝒜 n f j) (y : basicOpen 𝒜 f),
         IsLocalization.map (M := Submonoid.powers f)
-          (T := y.1.asHomogeneousIdeal.toIdeal.primeCompl)
-          (Localization.AtPrime y.1.asHomogeneousIdeal.toIdeal) (RingHom.id A)
-          (Submonoid.powers_le.mpr y.2) (z : Localization.Away f) = ((e z).1 y).val) ∧
+          (T := y.val.asHomogeneousIdeal.toIdeal.primeCompl)
+          (Localization.AtPrime y.val.asHomogeneousIdeal.toIdeal) (RingHom.id A)
+          (Submonoid.powers_le.mpr y.property) (z : Localization.Away f) = ((e z).val y).val) ∧
       ∀ (r : R) (z : twistChartFractionSubmodule 𝒜 n f j),
         e (r • z) = awayToSection 𝒜 f
           (algebraMap R (HomogeneousLocalization.Away 𝒜 f) r) • e z := by
   classical
   let ev (y : basicOpen 𝒜 f) : Localization.Away f →+*
-      Localization.AtPrime y.1.asHomogeneousIdeal.toIdeal :=
+      Localization.AtPrime y.val.asHomogeneousIdeal.toIdeal :=
     IsLocalization.map (M := Submonoid.powers f)
-      (T := y.1.asHomogeneousIdeal.toIdeal.primeCompl) _ (RingHom.id A)
-      (Submonoid.powers_le.mpr y.2)
+      (T := y.val.asHomogeneousIdeal.toIdeal.primeCompl) _ (RingHom.id A)
+      (Submonoid.powers_le.mpr y.property)
   have ex (z : twistChartFractionSubmodule 𝒜 n f j) :=
     twist_fraction_realization 𝒜 j f z (fraction_mem_shifted 𝒜 hf hn j z)
   let t (z : twistChartFractionSubmodule 𝒜 n f j) := (ex z).choose
   have ht (z : twistChartFractionSubmodule 𝒜 n f j) (y : basicOpen 𝒜 f) :
-      ev y z = ((t z).1 y).val := (ex z).choose_spec y
+      ev y z = ((t z).val y).val := (ex z).choose_spec y
   let e : twistChartFractionSubmodule 𝒜 n f j →+ Γ(twist 𝒜 j, basicOpen 𝒜 f) :=
     { toFun := t
       map_zero' := by
@@ -93,13 +93,13 @@ private theorem exists_fraction_section_map
     have hz' : z ∈ twistChartFractionSubmodule 𝒜 n f j := by
       by_cases hU : Nonempty (basicOpen 𝒜 f)
       · obtain ⟨d, a, den, ha, hd, rfl⟩ := hz
-        obtain ⟨m, hm⟩ := den.2
+        obtain ⟨m, hm⟩ := den.property
         have hden : (den : A) ≠ 0 := by
           intro hzero
           obtain ⟨y⟩ := hU
-          have hy := (Submonoid.powers_le.mpr y.2 : Submonoid.powers f ≤
-            y.1.asHomogeneousIdeal.toIdeal.primeCompl) den.2
-          exact hy (hzero ▸ y.1.asHomogeneousIdeal.toIdeal.zero_mem)
+          have hy := (Submonoid.powers_le.mpr y.property : Submonoid.powers f ≤
+            y.val.asHomogeneousIdeal.toIdeal.primeCompl) den.property
+          exact hy (hzero ▸ y.val.asHomogeneousIdeal.toIdeal.zero_mem)
         have hdegree : d = m * n := DirectSum.degree_eq_of_mem_mem 𝒜 hd
           (by simpa [← hm] using SetLike.pow_mem_graded m hf) hden
         subst d
@@ -126,9 +126,9 @@ private theorem exists_fraction_section_map
     apply Subtype.ext
     funext y
     apply Subtype.ext
-    change ((t (r • z)).1 y).val =
-      ((awayToSection 𝒜 f (algebraMap R (HomogeneousLocalization.Away 𝒜 f) r)).1 y).val *
-        ((t z).1 y).val
+    change ((t (r • z)).val y).val =
+      ((awayToSection 𝒜 f (algebraMap R (HomogeneousLocalization.Away 𝒜 f) r)).val y).val *
+        ((t z).val y).val
     rw [← ht, ← ht]
     change ev y (r • (z : Localization.Away f)) = _
     rw [Algebra.smul_def, map_mul]
@@ -309,9 +309,9 @@ theorem exists_twistPullback_fraction_presentation
         ∃ t : Γ(twist 𝒜 j, U),
           (∀ y : U,
             IsLocalization.map (M := Submonoid.powers f)
-              (T := y.1.asHomogeneousIdeal.toIdeal.primeCompl)
-              (Localization.AtPrime y.1.asHomogeneousIdeal.toIdeal) (RingHom.id A)
-              (Submonoid.powers_le.mpr y.2) (z : Localization.Away f) = (t.1 y).val) ∧
+              (T := y.val.asHomogeneousIdeal.toIdeal.primeCompl)
+              (Localization.AtPrime y.val.asHomogeneousIdeal.toIdeal) (RingHom.id A)
+              (Submonoid.powers_le.mpr y.property) (z : Localization.Away f) = (t.val y).val) ∧
           ∀ s : S,
             c (TensorProduct.tmul R s z) =
               awayToSection ℬ (ψ f)

@@ -99,29 +99,29 @@ theorem exists_frobeniusLift_package_of_transcendental {p : ℕ} [Fact p.Prime]
   have hK₀D : K₀ ≤ D := fun c hc ↦ hF₁D c (IntermediateField.algebraMap_mem F₁ (⟨c, hc⟩ : K₀))
   have hxD : (x : Ω) ∈ D := hF₁D _ (mem_adjoin_simple_self K₀ _)
   have hbD (l : Fin n) : b l ∈ D := subset_adjoin F₁ _ ⟨l, rfl⟩
-  have hF₁B : F₁ ≤ B.toIntermediateField (fun c : K₀ ↦ hK₀B c.2) := by
+  have hF₁B : F₁ ≤ B.toIntermediateField (fun c : K₀ ↦ hK₀B c.property) := by
     rw [adjoin_le_iff, Set.singleton_subset_iff]
     exact hxB
   have hDB : D ≤ B := by
-    have h₂ : D₁ ≤ B.toIntermediateField (fun c : F₁ ↦ hF₁B c.2) := by
+    have h₂ : D₁ ≤ B.toIntermediateField (fun c : F₁ ↦ hF₁B c.property) := by
       rw [adjoin_le_iff]
       rintro _ ⟨l, rfl⟩
       exact (hbB l).1
     exact h₂
   have hKroot (m : ℕ) (hm : 0 < m) (y : Ω) (hy : y ∈ K) : ∃ z ∈ K, z ^ m = y := by
     obtain ⟨z, hz⟩ := IsAlgClosed.exists_pow_nat_eq (⟨y, hy⟩ : K) hm
-    exact ⟨z, z.2, congrArg Subtype.val hz⟩
+    exact ⟨z, z.property, congrArg Subtype.val hz⟩
   -- the Frobenius-closed basis of the residue field of `D`
   set k := 𝒪.residueSubfield K with hk
   set E := 𝒪.residueSubfield D with hE
   have : IsAlgClosed k := isAlgClosed_residueSubfield K
   have hkE : k ≤ E := by
     rintro _ ⟨y, hyK, rfl⟩
-    obtain ⟨z, hzK₀, hz⟩ := hfull y hyK ((𝒪.valuation_le_one_iff _).2 y.2)
+    obtain ⟨z, hzK₀, hz⟩ := hfull y hyK ((𝒪.valuation_le_one_iff _).2 y.property)
     have hz𝒪 : z ∈ 𝒪 := by
       have : z = y - (y - z) := by ring
       rw [← 𝒪.valuation_le_one_iff, this]
-      exact 𝒪.valuation.map_sub_le ((𝒪.valuation_le_one_iff _).2 y.2) hz.le
+      exact 𝒪.valuation.map_sub_le ((𝒪.valuation_le_one_iff _).2 y.property) hz.le
     refine ⟨⟨z, hz𝒪⟩, hK₀D hzK₀, ?_⟩
     rw [eq_comm, ← sub_eq_zero, ← map_sub, residue_eq_zero_iff]
     exact (valuation_lt_one_iff 𝒪 _).2 hz
@@ -134,7 +134,7 @@ theorem exists_frobeniusLift_package_of_transcendental {p : ℕ} [Fact p.Prime]
         residue 𝒪 ⟨algebraMap F₁ Ω c, h⟩ ∈
           (algebraMap (adjoin k {residue 𝒪 x}) (ResidueField 𝒪)).range :=
       ⟨⟨_, residue_mem_adjoin_of_mem_adjoin (𝒪.residueSubfield_mono hK₀K) htr
-        (y := ⟨_, h⟩) c.2⟩, rfl⟩
+        (y := ⟨_, h⟩) c.property⟩, rfl⟩
     have hres := Valuation.ResiduallyIndependent.of_linearIndependent_residue hA d
       (by simpa only [hde] using hli)
     have hd1 (i : Fin m) : 𝒪.valuation (d i : Ω) = 1 := by

@@ -51,14 +51,14 @@ theorem tensorResolution_presheaf_map_tmul {X : Scheme.{u}} (F G : X.Modules)
 -- Tensor-resolution comparisons require substantial definitional reduction.
 /-- The normalized tensor restriction comparisons respect successive affine restrictions. -/
 theorem tensorResolutionChartRestriction_tensor_inv (Y : Scheme.{u})
-    (V U : Y.affineOpens) (h : V.1 ≤ U.1) (F G : Y.Modules) :
+    (V U : Y.affineOpens) (h : V.val ≤ U.val) (F G : Y.Modules) :
     (((tensorResolutionChartRestrictionIso Y V U h).hom.app F) ⊗ₘ
         ((tensorResolutionChartRestrictionIso Y V U h).hom.app G)) ≫
-        (tensorResolutionRestrictionTensor V.2.fromSpec F G).inv =
+        (tensorResolutionRestrictionTensor V.property.fromSpec F G).inv =
       (tensorResolutionRestrictionTensor (Spec.map (Y.presheaf.map (homOfLE h).op))
-        (F.restrict U.2.fromSpec) (G.restrict U.2.fromSpec)).inv ≫
+        (F.restrict U.property.fromSpec) (G.restrict U.property.fromSpec)).inv ≫
         (restrictFunctor (Spec.map (Y.presheaf.map (homOfLE h).op))).map
-          (tensorResolutionRestrictionTensor U.2.fromSpec F G).inv ≫
+          (tensorResolutionRestrictionTensor U.property.fromSpec F G).inv ≫
         (tensorResolutionChartRestrictionIso Y V U h).hom.app (F ⊗ G) := by
   apply tensorResolution_tensor_hom_ext
   intro W s t
@@ -70,13 +70,13 @@ theorem tensorResolutionChartRestriction_tensor_inv (Y : Scheme.{u})
   simp only [tensorResolution_restrict_map_apply]
   erw [tensorResolutionRestrictionTensor_inv_tmul
     (Spec.map (Y.presheaf.map (homOfLE h).op))
-    (F.restrict U.2.fromSpec) (G.restrict U.2.fromSpec) W s t]
+    (F.restrict U.property.fromSpec) (G.restrict U.property.fromSpec) W s t]
   -- Identify sections explicitly instead of comparing the nested restriction functors.
-  erw [tensorResolutionRestrictionTensor_inv_tmul U.2.fromSpec F G
+  erw [tensorResolutionRestrictionTensor_inv_tmul U.property.fromSpec F G
     ((Spec.map (Y.presheaf.map (homOfLE h).op)) ''ᵁ W)
-    (((F.restrict U.2.fromSpec).restrictAppIso
+    (((F.restrict U.property.fromSpec).restrictAppIso
       (Spec.map (Y.presheaf.map (homOfLE h).op)) W).hom s)
-    (((G.restrict U.2.fromSpec).restrictAppIso
+    (((G.restrict U.property.fromSpec).restrictAppIso
       (Spec.map (Y.presheaf.map (homOfLE h).op)) W).hom t)]
   -- Only the right side contains presheaf maps applied to pure tensors.
   conv_rhs =>

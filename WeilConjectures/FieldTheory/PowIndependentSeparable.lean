@@ -82,19 +82,19 @@ theorem PowIndependent.eq_zero_of_isSeparable {x : Q} (hx : Transcendental k x) 
   let F₀ : Subfield Q := (k⟮x⟯).toSubfield.map (frobenius Q p)
   have : CharP F₀ p := (algebraMap F₀ Q).charP (algebraMap F₀ Q).injective p
   have hF₀ (c : F₀) : (c : Q) ∈ k⟮x⟯ := by
-    obtain ⟨m, hm, hc⟩ := Subfield.mem_map.1 c.2
+    obtain ⟨m, hm, hc⟩ := Subfield.mem_map.1 c.property
     rw [← hc, frobenius_def]
     exact pow_mem hm p
   let M' : IntermediateField F₀ Q := (k⟮x⟯).toSubfield.toIntermediateField hF₀
   have : IsPurelyInseparable F₀ M' := by
     refine (isPurelyInseparable_iff_pow_mem F₀ p).2 fun y ↦ ⟨1, ?_⟩
     rw [pow_one]
-    refine ⟨⟨y ^ p, Subfield.mem_map.2 ⟨y, y.2, by rw [frobenius_def]⟩⟩, ?_⟩
+    refine ⟨⟨y ^ p, Subfield.mem_map.2 ⟨y, y.property, by rw [frobenius_def]⟩⟩, ?_⟩
     ext
     rfl
   -- the Frobenius `k⟮x⟯ → F₀`
   let φ : k⟮x⟯ →+* F₀ := ((frobenius Q p).comp (algebraMap k⟮x⟯ Q)).codRestrict F₀
-    fun m ↦ Subfield.mem_map.2 ⟨m, m.2, rfl⟩
+    fun m ↦ Subfield.mem_map.2 ⟨m, m.property, rfl⟩
   have hsep (E : ι → Fin p) : g E ^ p ∈ separableClosure F₀ Q := by
     refine (Polynomial.Separable.map (hg E) (f := φ)).of_dvd (minpoly.dvd F₀ _ ?_)
     have h' := hom_eval₂ (minpoly k⟮x⟯ (g E)) (algebraMap k⟮x⟯ Q) (frobenius Q p) (g E)
@@ -108,7 +108,7 @@ theorem PowIndependent.eq_zero_of_isSeparable {x : Q} (hx : Transcendental k x) 
   have hv : LinearIndependent F₀ v := by
     rw [Fintype.linearIndependent_iff]
     intro c hc
-    choose m hm hmc using fun E ↦ Subfield.mem_map.1 (c E).2
+    choose m hm hmc using fun E ↦ Subfield.mem_map.1 (c E).property
     have hm0 := hb.eq_zero_of_mem_adjoin p hx m hm ?_
     · intro E
       ext
@@ -121,7 +121,7 @@ theorem PowIndependent.eq_zero_of_isSeparable {x : Q} (hx : Transcendental k x) 
   rw [Fintype.linearIndependent_iff] at hli
   intro E
   have h' := hli (fun E ↦ ⟨g E ^ p, hsep E⟩) ?_ E
-  · exact (pow_eq_zero_iff hp.ne_zero).1 congr(($h').1)
+  · exact (pow_eq_zero_iff hp.ne_zero).1 congr(($h').val)
   · simpa [Algebra.smul_def, v] using h
 
 /-- **`p`-independence is preserved by extensions separable over a rational function field.** -/

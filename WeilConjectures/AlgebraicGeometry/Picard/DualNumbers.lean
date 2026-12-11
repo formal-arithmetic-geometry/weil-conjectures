@@ -225,11 +225,11 @@ lemma Pic.toH1Units_map_dualNumbersι (L : X.dualNumbers.Pic) :
   have h₁ : Pic.map X.dualNumbersι L = Pic.mk ((pullback X.dualNumbersι).obj M) := Pic.ext rfl
   rw [h₁, Pic.toH1Units_mk]
   refine Sheaf.Torsor.classH1_eq_map_of_equivariant _ _ M.generatorsTorsor _
-    (fun U s ↦ ⟨pullbackSection X.dualNumbersι (show Γ(M, U.unop) from s.1),
-      IsFreeGenerator.pullback_unit_app X.dualNumbersι s.2⟩) (fun U V f s ↦ ?_)
+    (fun U s ↦ ⟨pullbackSection X.dualNumbersι (show Γ(M, U.unop) from s.val),
+      IsFreeGenerator.pullback_unit_app X.dualNumbersι s.property⟩) (fun U V f s ↦ ?_)
     (fun U a s ↦ ?_)
-  · exact Subtype.ext (pullbackSection_map X.dualNumbersι (leOfHom f.unop) s.1).symm
-  · exact Subtype.ext (pullbackSection_smul X.dualNumbersι _ (show Γ(M, U.unop) from s.1))
+  · exact Subtype.ext (pullbackSection_map X.dualNumbersι (leOfHom f.unop) s.val).symm
+  · exact Subtype.ext (pullbackSection_smul X.dualNumbersι _ (show Γ(M, U.unop) from s.val))
 
 /-- **Rescaling the infinitesimal on `H¹(𝒪ˣ)`.** Under `Pic ≅ H¹(-, 𝒪ˣ)`, the pullback along
 `ε ↦ cε` is induced by `a + εb ↦ a + εcb` on units. -/
@@ -244,12 +244,12 @@ lemma Pic.toH1Units_map_dualNumbersScale (c : Γ(X, ⊤)) (L : X.dualNumbers.Pic
     Pic.ext rfl
   rw [h₁, Pic.toH1UnitsDualNumbers_mk]
   refine Sheaf.Torsor.classH1_eq_map_of_equivariant _ _ M.generatorsTorsor _
-    (fun U s ↦ ⟨pullbackSection (X.dualNumbersScale c) (show Γ(M, U.unop) from s.1),
-      IsFreeGenerator.pullback_unit_app (X.dualNumbersScale c) s.2⟩) (fun U V f s ↦ ?_)
+    (fun U s ↦ ⟨pullbackSection (X.dualNumbersScale c) (show Γ(M, U.unop) from s.val),
+      IsFreeGenerator.pullback_unit_app (X.dualNumbersScale c) s.property⟩) (fun U V f s ↦ ?_)
     (fun U a s ↦ ?_)
-  · exact Subtype.ext (pullbackSection_map (X.dualNumbersScale c) (leOfHom f.unop) s.1).symm
+  · exact Subtype.ext (pullbackSection_map (X.dualNumbersScale c) (leOfHom f.unop) s.val).symm
   · exact Subtype.ext
-      (pullbackSection_smul (X.dualNumbersScale c) _ (show Γ(M, U.unop) from s.1))
+      (pullbackSection_smul (X.dualNumbersScale c) _ (show Γ(M, U.unop) from s.val))
 
 end Torsor
 
@@ -279,7 +279,7 @@ the pullback along `ε ↦ cε` corresponds to multiplication by `c ∈ Γ(X, �
 theorem exists_addEquiv_ker_picMap_dualNumbersι :
     ∃ Ψ : Additive (Pic.mapHom X.dualNumbersι).ker ≃+ (Modules.unit X).H 1,
       ∀ (c : Γ(X, ⊤)) (L L' : (Pic.mapHom X.dualNumbersι).ker),
-        L'.1 = Pic.map (X.dualNumbersScale c) L.1 → Ψ (.ofMul L') = c • Ψ (.ofMul L) := by
+        L'.val = Pic.map (X.dualNumbersScale c) L.val → Ψ (.ofMul L') = c • Ψ (.ofMul L) := by
   let r : (Sheaf.H X.dualNumbersUnitsSheaf 1 : Type u) →+
       (Sheaf.H X.structureAddSheaf 1 : Type u) :=
     Sheaf.H.map X.dualNumbersUnitsRetract 1
@@ -287,7 +287,7 @@ theorem exists_addEquiv_ker_picMap_dualNumbersι :
     r.comp ((Pic.toH1UnitsDualNumbersAddEquiv X).toAddMonoidHom.comp
       (Pic.mapHom X.dualNumbersι).ker.subtype.toAdditive)
   have hΨ₀ (L : (Pic.mapHom X.dualNumbersι).ker) :
-      Ψ₀ (.ofMul L) = Sheaf.H.map X.dualNumbersUnitsRetract 1 (Pic.toH1UnitsDualNumbers X L.1) :=
+      Ψ₀ (.ofMul L) = Sheaf.H.map X.dualNumbersUnitsRetract 1 (Pic.toH1UnitsDualNumbers X L.val) :=
     rfl
   have hker (L : X.dualNumbers.Pic) :
       L ∈ (Pic.mapHom X.dualNumbersι).ker ↔
@@ -297,10 +297,10 @@ theorem exists_addEquiv_ker_picMap_dualNumbersι :
       Pic.toH1Units_map_dualNumbersι]
   have hinj : Function.Injective Ψ₀ := by
     refine (injective_iff_map_eq_zero Ψ₀).2 fun L hL ↦ ?_
-    have h := sheafH_map_dualNumbersUnitsRetract_add (Pic.toH1UnitsDualNumbers X L.toMul.1)
-    have hL' : r (Pic.toH1UnitsDualNumbers X L.toMul.1) = 0 := hL
+    have h := sheafH_map_dualNumbersUnitsRetract_add (Pic.toH1UnitsDualNumbers X L.toMul.val)
+    have hL' : r (Pic.toH1UnitsDualNumbers X L.toMul.val) = 0 := hL
     change Sheaf.H.map X.dualNumbersOneAddEps 1 (r _) + _ = _ at h
-    rw [hL', (hker _).1 L.toMul.2, map_zero, map_zero, add_zero, eq_comm] at h
+    rw [hL', (hker _).1 L.toMul.property, map_zero, map_zero, add_zero, eq_comm] at h
     exact Additive.toMul.injective (Subtype.ext ((Pic.toH1Units_eq_zero_iff _).1 h))
   have hsurj : Function.Surjective Ψ₀ := fun y ↦ by
     let L := (Pic.toH1UnitsDualNumbers X).symm (Sheaf.H.map X.dualNumbersOneAddEps 1 y)

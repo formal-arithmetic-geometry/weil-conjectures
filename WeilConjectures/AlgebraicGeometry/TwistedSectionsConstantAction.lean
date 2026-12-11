@@ -34,12 +34,12 @@ private theorem constant_value (k : Type u) [Field k] (c : k)
     let ρ := ((Proj.toSpecZero (MvPolynomial.homogeneousSubmodule (Fin 2) k)).appTop.hom.comp
       (Scheme.ΓSpecIso _).inv.hom).comp
         (MvPolynomial.homogeneousSubmoduleZeroEquiv (Fin 2) k).toRingHom
-    ((ρ c).1 ⟨x, trivial⟩).val =
+    ((ρ c).val ⟨x, trivial⟩).val =
       (Localization.mk (MvPolynomial.C c) 1 :
         Localization.AtPrime x.asHomogeneousIdeal.toIdeal) := by
   change ((((Scheme.ΓSpecIso _).inv ≫
     (Proj.toSpecZero (MvPolynomial.homogeneousSubmodule (Fin 2) k)).appTop).hom
-    ((MvPolynomial.homogeneousSubmoduleZeroEquiv (Fin 2) k) c)).1 ⟨x, trivial⟩).val = _
+    ((MvPolynomial.homogeneousSubmoduleZeroEquiv (Fin 2) k) c)).val ⟨x, trivial⟩).val = _
   simp only [Proj.toSpecZero, Scheme.Hom.comp_appTop, Proj.basicOpenToSpec,
     Category.assoc, ← Scheme.ΓSpecIso_inv_naturality_assoc,
     Scheme.Opens.toSpecΓ_appTop, Iso.inv_hom_id_assoc]
@@ -66,8 +66,8 @@ private theorem twist_cast_val (k : Type u) [Field k] {i j : ℤ} (h : i = j)
     (U : (Proj (MvPolynomial.homogeneousSubmodule (Fin 2) k)).Opens)
     (s : Γ(Proj.twist (MvPolynomial.homogeneousSubmodule (Fin 2) k) i, U)) (x : U) :
     ((Scheme.Modules.Hom.app (eqToHom
-      (congrArg (Proj.twist (MvPolynomial.homogeneousSubmodule (Fin 2) k)) h)) U s).1 x :
-      Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) = s.1 x := by
+      (congrArg (Proj.twist (MvPolynomial.homogeneousSubmodule (Fin 2) k)) h)) U s).val x :
+      Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) = s.val x := by
   subst j
   rfl
 
@@ -125,14 +125,14 @@ theorem serreTwistedSectionsConstantAction
     ext U t : 3
     refine Subtype.ext (funext fun x ↦ Subtype.ext ?_)
     change ((Scheme.Modules.Hom.app e U
-      (Scheme.Modules.Hom.app (Proj.twistMul n ha) U t)).1 x :
-        Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) = _
+      (Scheme.Modules.Hom.app (Proj.twistMul n ha) U t)).val x :
+        Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) = _
     rw [twist_cast_val k h]
-    change (t.1 x : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) *
+    change (t.val x : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) *
       Localization.mk (MvPolynomial.C c) 1 =
-        ((ρ c).1 ⟨x.1, trivial⟩).val *
-          (t.1 x : Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal)
-    rw [constant_value k c x.1]
+        ((ρ c).val ⟨x.val, trivial⟩).val *
+          (t.val x : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal)
+    rw [constant_value k c x.val]
     exact mul_comm _ _
   have he : G ◁ e = eqToHom p := whiskerLeft_eqToHom G _
   rw [← he, ← whiskerLeft_comp, hm, Scheme.Modules.tensor_smul, Scheme.Modules.smulHom_app_apply]

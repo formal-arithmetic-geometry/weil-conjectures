@@ -88,6 +88,7 @@ theorem isRegularLocalRing_and_injective_h1Cotangent_of_isGeometricallyRegular
     intro s
     have hi := linearIndependent_residueField_differentials_of_isGeometricallyRegular
       k A p hA s (fun i ↦ a i.val) (hli.comp _ Subtype.val_injective)
+    unfold LinearIndepOn
     convert hi using 1
     all_goals first
       | rfl

@@ -145,10 +145,10 @@ lemma exists_finite_cover_of_mem [NoetherianSpace X] {U : Opens X} {R : Sieve U}
     ∃ (ι : Type u) (_ : Finite ι) (V : ι → Opens X) (f : ∀ i, V i ⟶ U),
       (∀ i, R (f i)) ∧ U ≤ iSup V := by
   have hU : IsCompact (U : Set X) := NoetherianSpace.isCompact _
-  choose V f hRf hx using fun x : U ↦ hR x.1 x.2
+  choose V f hRf hx using fun x : U ↦ hR x.val x.property
   obtain ⟨t, ht⟩ := hU.elim_finite_subcover (fun x : U ↦ (V x : Set X)) (fun x ↦ (V x).isOpen)
     fun y hy ↦ Set.mem_iUnion.2 ⟨⟨y, hy⟩, hx _⟩
-  refine ⟨t, inferInstance, fun i ↦ V i.1, fun i ↦ f i.1, fun i ↦ hRf i.1, fun y hy ↦ ?_⟩
+  refine ⟨t, inferInstance, fun i ↦ V i.val, fun i ↦ f i.val, fun i ↦ hRf i.val, fun y hy ↦ ?_⟩
   obtain ⟨i, hi, hyi⟩ := Set.mem_iUnion₂.1 (ht hy)
   exact Opens.mem_iSup.2 ⟨⟨i, hi⟩, hyi⟩
 

@@ -277,7 +277,7 @@ theorem dvr_normalized_tensor_factor_lift
   let : Module.Finite A₁ S₁ := hfinite₁
   -- Restrict the field embedding to integral elements.
   let i : S →ₐ[A] S₁ :=
-    { toFun := fun x ↦ ⟨f x, x.2.map f |>.tower_top (A := A₁)⟩
+    { toFun := fun x ↦ ⟨f x, x.property.map f |>.tower_top (A := A₁)⟩
       map_one' := by ext; exact map_one f
       map_zero' := by ext; exact map_zero f
       map_add' := by intro x y; ext; exact map_add f (x : F) (y : F)

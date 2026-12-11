@@ -92,25 +92,25 @@ private theorem strictlyPerfect_totalTensor (X : Scheme.{uT}) (U : X.Opens)
     choose k ib rb hib using hBf
     let J := {pq : ℤ × ℤ // pq.1 + pq.2 = n ∧ pq.1 ∈ Finset.Icc a b}
     have : Finite J := Finite.of_injective
-      (fun j : J ↦ (⟨j.1.1, j.2.2⟩ : ↥(Finset.Icc a b))) (by
+      (fun j : J ↦ (⟨j.val.1, j.property.2⟩ : ↥(Finset.Icc a b))) (by
         intro j l h
         apply Subtype.ext
-        have hp : j.1.1 = l.1.1 := congrArg Subtype.val h
+        have hp : j.val.1 = l.val.1 := congrArg Subtype.val h
         apply Prod.ext hp
-        have hj := j.2.1
-        have hl := l.2.1
+        have hj := j.property.1
+        have hl := l.property.1
         omega)
     let : Fintype J := Fintype.ofFinite J
-    let I (j : J) := Σ _ : ULift.{uT} (Fin (m j.1.1)), ULift.{uT} (Fin (k j.1.2))
+    let I (j : J) := Σ _ : ULift.{uT} (Fin (m j.val.1)), ULift.{uT} (Fin (k j.val.2))
     let R := (moduleRings X.toRingedSpace).over U
-    let F (j : J) := A.X j.1.1 ⊗ B.X j.1.2
+    let F (j : J) := A.X j.val.1 ⊗ B.X j.val.2
     let G (j : J) := SheafOfModules.free (R := R) (I j)
     let e (j : J) :
-        (SheafOfModules.free (R := R) (ULift.{uT} (Fin (m j.1.1))) ⊗
-          SheafOfModules.free (R := R) (ULift.{uT} (Fin (k j.1.2)))) ≅ G j :=
+        (SheafOfModules.free (R := R) (ULift.{uT} (Fin (m j.val.1))) ⊗
+          SheafOfModules.free (R := R) (ULift.{uT} (Fin (k j.val.2)))) ≅ G j :=
       SheafOfModules.freeTensorFreeIso (R := X.sheaf.over U) _ _
-    let i (j : J) : F j ⟶ G j := (ia j.1.1 ⊗ₘ ib j.1.2) ≫ (e j).hom
-    let r (j : J) : G j ⟶ F j := (e j).inv ≫ (ra j.1.1 ⊗ₘ rb j.1.2)
+    let i (j : J) : F j ⟶ G j := (ia j.val.1 ⊗ₘ ib j.val.2) ≫ (e j).hom
+    let r (j : J) : G j ⟶ F j := (e j).inv ≫ (ra j.val.1 ⊗ₘ rb j.val.2)
     have hir (j : J) : i j ≫ r j = 𝟙 (F j) := by
       simp only [i, r, Category.assoc, Iso.hom_inv_id_assoc,
         tensorHom_comp_tensorHom, hia, hib, tensorHom_id, id_whiskerRight]
@@ -123,7 +123,7 @@ private theorem strictlyPerfect_totalTensor (X : Scheme.{uT}) (U : X.Opens)
           ((Fintype.equivFin (Σ j : J, I j)).trans Equiv.ulift.symm).toIso
     let backMap : (⨁ F) ⟶ (CochainComplex.mapBifunctor A B (curriedTensor _)).X n :=
       biproduct.desc (fun j ↦ HomologicalComplex.ιMapBifunctor A B (curriedTensor _)
-        (ComplexShape.up ℤ) j.1.1 j.1.2 n j.2.1)
+        (ComplexShape.up ℤ) j.val.1 j.val.2 n j.property.1)
     let forwardMap : (CochainComplex.mapBifunctor A B (curriedTensor _)).X n ⟶ (⨁ F) :=
       HomologicalComplex.mapBifunctorDesc
         (K₁ := A) (K₂ := B) (F := curriedTensor _) (c := ComplexShape.up ℤ)

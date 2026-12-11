@@ -30,25 +30,25 @@ namespace AlgebraicGeometry.Scheme
 
 private theorem basis_basicOpen
     {X Y : Scheme.{u}} (f : X ⟶ Y) [IsFinite f] (U : Y.affineOpens) :
-    letI := (f.app U.1).hom.toAlgebra
-    ∀ (n : ℕ) (_b : Module.Basis (Fin n) Γ(Y, U.1) Γ(X, f ⁻¹ᵁ U.1))
-      (r : Γ(Y, U.1)),
+    letI := (f.app U.val).hom.toAlgebra
+    ∀ (n : ℕ) (_b : Module.Basis (Fin n) Γ(Y, U.val) Γ(X, f ⁻¹ᵁ U.val))
+      (r : Γ(Y, U.val)),
       letI := (f.app (Y.basicOpen r)).hom.toAlgebra
       Nonempty (Module.Basis (Fin n) Γ(Y, Y.basicOpen r) Γ(X, f ⁻¹ᵁ Y.basicOpen r)) := by
-  let := (f.app U.1).hom.toAlgebra
+  let := (f.app U.val).hom.toAlgebra
   intro n b r
-  let A := Γ(Y, U.1)
-  let B := Γ(X, f ⁻¹ᵁ U.1)
+  let A := Γ(Y, U.val)
+  let B := Γ(X, f ⁻¹ᵁ U.val)
   let Ar := Γ(Y, Y.basicOpen r)
   let Br := Γ(X, f ⁻¹ᵁ Y.basicOpen r)
   let := (f.app (Y.basicOpen r)).hom.toAlgebra
   let : Algebra A Ar :=
     (Y.presheaf.map (homOfLE (Y.basicOpen_le r)).op).hom.toAlgebra
-  have : IsLocalization.Away r Ar := U.2.isLocalization_basicOpen r
+  have : IsLocalization.Away r Ar := U.property.isLocalization_basicOpen r
   let : Algebra B Br := (X.presheaf.map
     (homOfLE (f.preimage_mono (Y.basicOpen_le r))).op).hom.toAlgebra
   have : IsLocalization.Away (algebraMap A B r) Br :=
-    (U.2.preimage f).isLocalization_of_eq_basicOpen (algebraMap A B r) _
+    (U.property.preimage f).isLocalization_of_eq_basicOpen (algebraMap A B r) _
       (Scheme.preimage_basicOpen f r)
   let : Algebra A Br := ((algebraMap B Br).comp (algebraMap A B)).toAlgebra
   have : IsScalarTower A B Br := IsScalarTower.of_algebraMap_eq' rfl
@@ -63,41 +63,41 @@ private theorem basis_basicOpen
 
 private theorem exists_affine_basis_le
     {X Y : Scheme.{u}} [IsLocallyNoetherian Y]
-    (f : X ⟶ Y) [IsFinite f] [Flat f] (U : Y.affineOpens) (y : Y) (hy : y ∈ U.1) :
-    ∃ V : Y.affineOpens, V.1 ≤ U.1 ∧ y ∈ V.1 ∧
-      (letI := (f.app V.1).hom.toAlgebra
-       ∃ n : ℕ, Nonempty (Module.Basis (Fin n) Γ(Y, V.1) Γ(X, f ⁻¹ᵁ V.1))) := by
+    (f : X ⟶ Y) [IsFinite f] [Flat f] (U : Y.affineOpens) (y : Y) (hy : y ∈ U.val) :
+    ∃ V : Y.affineOpens, V.val ≤ U.val ∧ y ∈ V.val ∧
+      (letI := (f.app V.val).hom.toAlgebra
+       ∃ n : ℕ, Nonempty (Module.Basis (Fin n) Γ(Y, V.val) Γ(X, f ⁻¹ᵁ V.val))) := by
   obtain ⟨W, hyW, n, ⟨b⟩⟩ := exists_affine_basis_of_finite_flat f y
   obtain ⟨r, s, hrs, hyr⟩ :=
-    exists_basicOpen_le_affine_inter W.2 U.2 y ⟨hyW, hy⟩
+    exists_basicOpen_le_affine_inter W.property U.property y ⟨hyW, hy⟩
   refine ⟨Y.affineBasicOpen r, hrs.trans_le (Y.basicOpen_le s), hyr, n, ?_⟩
   exact basis_basicOpen f W n b r
 
 private theorem discr_germ_eq
     {X Y : Scheme.{u}} (f : X ⟶ Y) [IsFinite f] (U V : Y.affineOpens)
-    (y : Y) (hyU : y ∈ U.1) (hyV : y ∈ V.1) :
-    letI := (f.app U.1).hom.toAlgebra
-    letI := (f.app V.1).hom.toAlgebra
+    (y : Y) (hyU : y ∈ U.val) (hyV : y ∈ V.val) :
+    letI := (f.app U.val).hom.toAlgebra
+    letI := (f.app V.val).hom.toAlgebra
     ∀ (n m : ℕ)
-      (b : Module.Basis (Fin n) Γ(Y, U.1) Γ(X, f ⁻¹ᵁ U.1))
-      (c : Module.Basis (Fin m) Γ(Y, V.1) Γ(X, f ⁻¹ᵁ V.1)),
-      (Ideal.span {Algebra.discr Γ(Y, U.1) b}).map
-          (Y.presheaf.germ U.1 y hyU).hom =
-        (Ideal.span {Algebra.discr Γ(Y, V.1) c}).map
-          (Y.presheaf.germ V.1 y hyV).hom := by
-  let := (f.app U.1).hom.toAlgebra
-  let := (f.app V.1).hom.toAlgebra
+      (b : Module.Basis (Fin n) Γ(Y, U.val) Γ(X, f ⁻¹ᵁ U.val))
+      (c : Module.Basis (Fin m) Γ(Y, V.val) Γ(X, f ⁻¹ᵁ V.val)),
+      (Ideal.span {Algebra.discr Γ(Y, U.val) b}).map
+          (Y.presheaf.germ U.val y hyU).hom =
+        (Ideal.span {Algebra.discr Γ(Y, V.val) c}).map
+          (Y.presheaf.germ V.val y hyV).hom := by
+  let := (f.app U.val).hom.toAlgebra
+  let := (f.app V.val).hom.toAlgebra
   intro n m b c
   obtain ⟨r, s, hrs, hyr⟩ :=
-    exists_basicOpen_le_affine_inter U.2 V.2 y ⟨hyU, hyV⟩
+    exists_basicOpen_le_affine_inter U.property V.property y ⟨hyU, hyV⟩
   let W := Y.affineBasicOpen r
-  have hWU : W.1 ≤ U.1 := Y.basicOpen_le r
-  have hWV : W.1 ≤ V.1 := hrs.trans_le (Y.basicOpen_le s)
-  let := (f.app W.1).hom.toAlgebra
+  have hWU : W.val ≤ U.val := Y.basicOpen_le r
+  have hWV : W.val ≤ V.val := hrs.trans_le (Y.basicOpen_le s)
+  let := (f.app W.val).hom.toAlgebra
   obtain ⟨d⟩ := basis_basicOpen f U n b r
   have hU := trace_discriminant_span_map_affine_restriction f U W hWU n n b d
   have hV := trace_discriminant_span_map_affine_restriction f V W hWV m n c d
-  have he := congrArg (Ideal.map (Y.presheaf.germ W.1 y hyr).hom) (hU.trans hV.symm)
+  have he := congrArg (Ideal.map (Y.presheaf.germ W.val y hyr).hom) (hU.trans hV.symm)
   simpa only [Ideal.map_map, ← CommRingCat.hom_comp, TopCat.Presheaf.germ_res] using he
 
 /-- A discriminant generator on a free affine subchart belongs to the stalk extension
@@ -105,31 +105,31 @@ of the explicit intersection ideal on the larger affine chart. -/
 theorem traceDiscriminantSectionIdeal_germ_generator_mem
     {X Y : Scheme.{u}} [IsLocallyNoetherian Y]
     (f : X ⟶ Y) [IsFinite f] [Flat f] (U V : Y.affineOpens)
-    (h : V.1 ≤ U.1) (y : Y) (hy : y ∈ V.1) :
-    letI := (f.app V.1).hom.toAlgebra
-    ∀ (n : ℕ) (b : Module.Basis (Fin n) Γ(Y, V.1) Γ(X, f ⁻¹ᵁ V.1)),
-      Y.presheaf.germ V.1 y hy (Algebra.discr Γ(Y, V.1) b) ∈
-        (traceDiscriminantSectionIdeal f U).map (Y.presheaf.germ U.1 y (h hy)).hom := by
+    (h : V.val ≤ U.val) (y : Y) (hy : y ∈ V.val) :
+    letI := (f.app V.val).hom.toAlgebra
+    ∀ (n : ℕ) (b : Module.Basis (Fin n) Γ(Y, V.val) Γ(X, f ⁻¹ᵁ V.val)),
+      Y.presheaf.germ V.val y hy (Algebra.discr Γ(Y, V.val) b) ∈
+        (traceDiscriminantSectionIdeal f U).map (Y.presheaf.germ U.val y (h hy)).hom := by
   classical
-  let := (f.app V.1).hom.toAlgebra
+  let := (f.app V.val).hom.toAlgebra
   intro n b
-  let ι := Σ W : {W : Y.affineOpens // W.1 ≤ U.1}, Σ m : ℕ,
-    (letI := (f.app W.1.1).hom.toAlgebra
-     Module.Basis (Fin m) Γ(Y, W.1.1) Γ(X, f ⁻¹ᵁ W.1.1))
-  let O : ι → Y.affineOpens := fun i ↦ i.1.1
-  let hO : ∀ i, (O i).1 ≤ U.1 := fun i ↦ i.1.2
-  let J : ∀ i, Ideal Γ(Y, (O i).1) := fun i ↦
-    letI := (f.app i.1.1.1).hom.toAlgebra
-    Ideal.span {Algebra.discr Γ(Y, i.1.1.1) i.2.2}
-  have hcover : ∀ z : Y, z ∈ U.1 → ∃ i, z ∈ (O i).1 := by
+  let ι := Σ W : {W : Y.affineOpens // W.val ≤ U.val}, Σ m : ℕ,
+    (letI := (f.app W.val.val).hom.toAlgebra
+     Module.Basis (Fin m) Γ(Y, W.val.val) Γ(X, f ⁻¹ᵁ W.val.val))
+  let O : ι → Y.affineOpens := fun i ↦ i.1.val
+  let hO : ∀ i, (O i).val ≤ U.val := fun i ↦ i.1.property
+  let J : ∀ i, Ideal Γ(Y, (O i).val) := fun i ↦
+    letI := (f.app i.1.val.val).hom.toAlgebra
+    Ideal.span {Algebra.discr Γ(Y, i.1.val.val) i.2.2}
+  have hcover : ∀ z : Y, z ∈ U.val → ∃ i, z ∈ (O i).val := by
     intro z hz
     obtain ⟨W, hW, hzW, m, ⟨c⟩⟩ := exists_affine_basis_le f U z hz
     exact ⟨⟨⟨W, hW⟩, m, c⟩, hzW⟩
-  have hcompat : ∀ i j (z : Y) (hi : z ∈ (O i).1) (hj : z ∈ (O j).1),
-      (J i).map (Y.presheaf.germ (O i).1 z hi).hom =
-        (J j).map (Y.presheaf.germ (O j).1 z hj).hom := by
+  have hcompat : ∀ i j (z : Y) (hi : z ∈ (O i).val) (hj : z ∈ (O j).val),
+      (J i).map (Y.presheaf.germ (O i).val z hi).hom =
+        (J j).map (Y.presheaf.germ (O j).val z hj).hom := by
     intro i j z hi hj
-    exact discr_germ_eq f i.1.1 j.1.1 z hi hj i.2.1 j.2.1 i.2.2 j.2.2
+    exact discr_germ_eq f i.1.val j.1.val z hi hj i.2.1 j.2.1 i.2.2 j.2.2
   have he := affineCoverIdeal_map_germ U O hO J hcover hcompat ⟨⟨V, h⟩, n, b⟩ y hy
   have hI : (⨅ i, (J i).comap (Y.presheaf.map (homOfLE (hO i)).op).hom) =
       traceDiscriminantSectionIdeal f U := by
@@ -139,10 +139,10 @@ theorem traceDiscriminantSectionIdeal_germ_generator_mem
     · intro ha W hW m c
       exact ha ⟨⟨W, hW⟩, m, c⟩
     · intro ha i
-      exact ha i.1.1 i.1.2 i.2.1 i.2.2
+      exact ha i.1.val i.1.property i.2.1 i.2.2
   rw [hI] at he
   rw [he]
-  exact Ideal.mem_map_of_mem (Y.presheaf.germ V.1 y hy).hom
-    (Ideal.mem_span_singleton_self (Algebra.discr Γ(Y, V.1) b))
+  exact Ideal.mem_map_of_mem (Y.presheaf.germ V.val y hy).hom
+    (Ideal.mem_span_singleton_self (Algebra.discr Γ(Y, V.val) b))
 
 end AlgebraicGeometry.Scheme

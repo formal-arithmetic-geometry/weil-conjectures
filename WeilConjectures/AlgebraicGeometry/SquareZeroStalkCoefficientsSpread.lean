@@ -136,9 +136,9 @@ theorem exists_squareZero_stalk_coefficients_spread
             ((δ i (ULift.up (Pi.single p 1))).down q)  := by
   classical
   let ι := {i : ℤ // i ∈ Finset.Icc a b}
-  let κ := Σ i : ι, Fin (d (i.1 + 1)) × Fin (d i.1)
+  let κ := Σ i : ι, Fin (d (i.val + 1)) × Fin (d i.val)
   let c : κ → X.presheaf.stalk x :=
-    fun k ↦ coordMatrix (δ k.1.1) k.2.1 k.2.2
+    fun k ↦ coordMatrix (δ k.1.val) k.2.1 k.2.2
   obtain ⟨V, _, hxV, t, ht⟩ := finite_scalar_lift x ⊤ (by trivial) c
   let A (i : ℤ) : Matrix (Fin (d (i + 1))) (Fin (d i)) Γ(X, V) :=
     if hi : i ∈ Finset.Icc a b then fun q p ↦ t ⟨⟨i, hi⟩, q, p⟩ else 0
@@ -148,15 +148,15 @@ theorem exists_squareZero_stalk_coefficients_spread
     · exact (by simpa only [A, dite_eq_left hi, Matrix.map_apply, c] using ht ⟨⟨i, hi⟩, q, p⟩)
     · have hz : d i = 0 := hd i (by simpa only [Finset.mem_Icc, not_and_or, not_le] using hi)
       exact Fin.elim0 (hz ▸ p)
-  let τ := Σ i : ι, Fin (d (i.1 + 1 + 1)) × Fin (d i.1)
-  let z : τ → Γ(X, V) := fun k ↦ (A (k.1.1 + 1) * A k.1.1) k.2.1 k.2.2
+  let τ := Σ i : ι, Fin (d (i.val + 1 + 1)) × Fin (d i.val)
+  let z : τ → Γ(X, V) := fun k ↦ (A (k.1.val + 1) * A k.1.val) k.2.1 k.2.2
   have hz (k : τ) : X.presheaf.germ V x hxV (z k) = 0 := by
-    have hh : (A (k.1.1 + 1) * A k.1.1).map (X.presheaf.germ V x hxV) = 0 := by
+    have hh : (A (k.1.val + 1) * A k.1.val).map (X.presheaf.germ V x hxV) = 0 := by
       rw [Matrix.map_mul, hg, hg, ← coordMatrix_comp, hδ, coordMatrix_zero]
     exact congrFun (congrFun hh k.2.1) k.2.2
   obtain ⟨W, hWV, hxW, hW⟩ := finite_scalar_zero x V hxV z hz
   obtain ⟨_, ⟨U, hU, rfl⟩, hxU, hUW⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hxW W.2
+    X.isBasis_affineOpens.exists_subset_of_mem_open hxW W.is_open'
   let ρ := X.presheaf.map (homOfLE (hUW.trans hWV)).op
   let B (i : ℤ) := (A i).map ρ
   have hB (i : ℤ) : B (i + 1) * B i = 0 := by

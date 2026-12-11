@@ -116,12 +116,12 @@ private noncomputable def tensorFreeIso {X Y : Scheme.{u}} (g : X ⟶ Y) (I : Ty
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
 private theorem affine_pullback_koszul_zero {Y X : Scheme.{u}} [IsAffine X]
-    (U : Y.affineOpens) (g : X ⟶ U.1.toScheme) (m : ℕ) (f : Fin m → Γ(Y, U.1))
-    (hf : ∀ j, ((Scheme.ΓSpecIso Γ(Y, U.1)).inv ≫
-      (g ≫ U.2.isoSpec.hom).appTop) (f j) = 0) :
-    let E := ((tilde.functor Γ(Y, U.1) ⋙
-      Scheme.Modules.restrictFunctor U.2.isoSpec.hom).mapHomologicalComplex (.up ℤ)).obj
-        ((ExteriorAlgebra.koszulComplex (Γ(Y, U.1) : Type u) m f).extend
+    (U : Y.affineOpens) (g : X ⟶ U.val.toScheme) (m : ℕ) (f : Fin m → Γ(Y, U.val))
+    (hf : ∀ j, ((Scheme.ΓSpecIso Γ(Y, U.val)).inv ≫
+      (g ≫ U.property.isoSpec.hom).appTop) (f j) = 0) :
+    let E := ((tilde.functor Γ(Y, U.val) ⋙
+      Scheme.Modules.restrictFunctor U.property.isoSpec.hom).mapHomologicalComplex (.up ℤ)).obj
+        ((ExteriorAlgebra.koszulComplex (Γ(Y, U.val) : Type u) m f).extend
           ComplexShape.embeddingDownNat)
     let : (Scheme.Modules.tensorPullback g).Additive := by
       let : (Scheme.Modules.tensorPullback g).IsLeftAdjoint :=
@@ -132,11 +132,11 @@ private theorem affine_pullback_koszul_zero {Y X : Scheme.{u}} [IsAffine X]
       E).d x y = 0 := by
   dsimp only
   classical
-  let A := Γ(Y, U.1)
+  let A := Γ(Y, U.val)
   let B := Γ(X, ⊤)
-  let φ := (Scheme.ΓSpecIso A).inv ≫ (g ≫ U.2.isoSpec.hom).appTop
+  let φ := (Scheme.ΓSpecIso A).inv ≫ (g ≫ U.property.isoSpec.hom).appTop
   let S := Spec.map φ
-  let RY := Scheme.Modules.restrictFunctor U.2.isoSpec.hom
+  let RY := Scheme.Modules.restrictFunctor U.property.isoSpec.hom
   let RX := Scheme.Modules.restrictFunctor X.isoSpec.hom
   let TY := tilde.functor A
   let TX := tilde.functor B
@@ -158,22 +158,22 @@ private theorem affine_pullback_koszul_zero {Y X : Scheme.{u}} [IsAffine X]
       ⟨_, Scheme.Modules.nonempty_tensorPullbackAdjunction X.isoSpec.hom⟩
     exact CategoryTheory.preservesFiniteColimits_le_additiveFunctor _ _ _
       (by rw [ObjectProperty.preservesFiniteColimits_iff]; infer_instance)
-  let : (Scheme.Modules.tensorPullback U.2.isoSpec.hom).Additive := by
-    let : (Scheme.Modules.tensorPullback U.2.isoSpec.hom).IsLeftAdjoint :=
-      ⟨_, Scheme.Modules.nonempty_tensorPullbackAdjunction U.2.isoSpec.hom⟩
+  let : (Scheme.Modules.tensorPullback U.property.isoSpec.hom).Additive := by
+    let : (Scheme.Modules.tensorPullback U.property.isoSpec.hom).IsLeftAdjoint :=
+      ⟨_, Scheme.Modules.nonempty_tensorPullbackAdjunction U.property.isoSpec.hom⟩
     exact CategoryTheory.preservesFiniteColimits_le_additiveFunctor _ _ _
       (by rw [ObjectProperty.preservesFiniteColimits_iff]; infer_instance)
-  have h : g ≫ U.2.isoSpec.hom = X.isoSpec.hom ≫ S := by
+  have h : g ≫ U.property.isoSpec.hom = X.isoSpec.hom ≫ S := by
     dsimp [S, φ]
     rw [Spec.map_comp]
-    change _ = X.toSpecΓ ≫ Spec.map (g ≫ U.2.isoSpec.hom).appTop ≫
+    change _ = X.toSpecΓ ≫ Spec.map (g ≫ U.property.isoSpec.hom).appTop ≫
       Spec.map (Scheme.ΓSpecIso A).inv
     rw [← Scheme.toSpecΓ_naturality_assoc, toSpecΓ_SpecMap_ΓSpecIso_inv,
       Category.comp_id]
   let sq : RY ⋙ Scheme.Modules.tensorPullback g ≅
       Scheme.Modules.tensorPullback S ⋙ RX :=
-    Functor.isoWhiskerRight (tensorPullbackRestrictIso U.2.isoSpec.hom).symm _ ≪≫
-      (Scheme.Modules.nonempty_tensorPullbackComp g U.2.isoSpec.hom).some.symm ≪≫
+    Functor.isoWhiskerRight (tensorPullbackRestrictIso U.property.isoSpec.hom).symm _ ≪≫
+      (Scheme.Modules.nonempty_tensorPullbackComp g U.property.isoSpec.hom).some.symm ≪≫
       eqToIso (congrArg Scheme.Modules.tensorPullback h) ≪≫
       (Scheme.Modules.nonempty_tensorPullbackComp X.isoSpec.hom S).some ≪≫
       Functor.isoWhiskerLeft _ (tensorPullbackRestrictIso X.isoSpec.hom)
@@ -228,37 +228,37 @@ set_option backward.isDefEq.respectTransparency.types false in
 -- Several natural isomorphisms transport the complex across charts and the over site.
 private theorem local_koszul_pullback_zero {Z Y : Scheme.{u}} (i : Z ⟶ Y)
     [IsClosedImmersion i] [(Scheme.Modules.tensorPullback i).Additive]
-    (V : Z.Opens) (U : Y.affineOpens) (m : ℕ) (f : Fin m → Γ(Y, U.1))
+    (V : Z.Opens) (U : Y.affineOpens) (m : ℕ) (f : Fin m → Γ(Y, U.val))
     (hf : Ideal.span (Set.range f) = i.ker.ideal U) :
-    let E := ((tilde.functor Γ(Y, U.1) ⋙
-      Scheme.Modules.restrictFunctor U.2.isoSpec.hom).mapHomologicalComplex (.up ℤ)).obj
-        ((ExteriorAlgebra.koszulComplex (Γ(Y, U.1) : Type u) m f).extend
+    let E := ((tilde.functor Γ(Y, U.val) ⋙
+      Scheme.Modules.restrictFunctor U.property.isoSpec.hom).mapHomologicalComplex (.up ℤ)).obj
+        ((ExteriorAlgebra.koszulComplex (Γ(Y, U.val) : Type u) m f).extend
           ComplexShape.embeddingDownNat)
-    let K := ((Scheme.Modules.pushforward U.1.ι).mapHomologicalComplex (.up ℤ)).obj E
+    let K := ((Scheme.Modules.pushforward U.val.ι).mapHomologicalComplex (.up ℤ)).obj E
     let G := (Scheme.Modules.tensorPullback i).mapHomologicalComplex (.up ℤ) ⋙
-      moduleOpenOverComplexFunctor Z V (V.ι ⁻¹ᵁ (i ⁻¹ᵁ U.1))
+      moduleOpenOverComplexFunctor Z V (V.ι ⁻¹ᵁ (i ⁻¹ᵁ U.val))
     ∀ x y : ℤ, (G.obj K).d x y = 0 := by
   dsimp only
   classical
-  let E := ((tilde.functor Γ(Y, U.1) ⋙
-    Scheme.Modules.restrictFunctor U.2.isoSpec.hom).mapHomologicalComplex (.up ℤ)).obj
-      ((ExteriorAlgebra.koszulComplex (Γ(Y, U.1) : Type u) m f).extend
+  let E := ((tilde.functor Γ(Y, U.val) ⋙
+    Scheme.Modules.restrictFunctor U.property.isoSpec.hom).mapHomologicalComplex (.up ℤ)).obj
+      ((ExteriorAlgebra.koszulComplex (Γ(Y, U.val) : Type u) m f).extend
         ComplexShape.embeddingDownNat)
-  let K := ((Scheme.Modules.pushforward U.1.ι).mapHomologicalComplex (.up ℤ)).obj E
-  let X := i ⁻¹ᵁ U.1
+  let K := ((Scheme.Modules.pushforward U.val.ι).mapHomologicalComplex (.up ℤ)).obj E
+  let X := i ⁻¹ᵁ U.val
   let W := V.ι ⁻¹ᵁ X
   let j := W.ι ≫ V.ι
-  let a := (V.ι ≫ i).resLE U.1 W (by rfl)
+  let a := (V.ι ≫ i).resLE U.val W (by rfl)
   let g := V.ι.resLE X W le_rfl
-  let t := i ∣_ U.1
+  let t := i ∣_ U.val
   have ha : a = g ≫ t := by
-    apply (cancel_mono U.1.ι).mp
-    change (V.ι ≫ i).resLE U.1 W (by rfl) ≫ U.1.ι =
-      V.ι.resLE X W le_rfl ≫ (i ∣_ U.1) ≫ U.1.ι
+    apply (cancel_mono U.val.ι).mp
+    change (V.ι ≫ i).resLE U.val W (by rfl) ≫ U.val.ι =
+      V.ι.resLE X W le_rfl ≫ (i ∣_ U.val) ≫ U.val.ι
     rw [Scheme.Hom.resLE_comp_ι, morphismRestrict_ι]
     simpa only [Category.assoc] using congrArg (fun q ↦ q ≫ i)
       (V.ι.resLE_comp_ι (U := X) (V := W) le_rfl).symm
-  let : IsAffine X.toScheme := U.2.preimage i
+  let : IsAffine X.toScheme := U.property.preimage i
   let : (Scheme.Modules.tensorPullback t).Additive := by
     let : (Scheme.Modules.tensorPullback t).IsLeftAdjoint :=
       ⟨_, Scheme.Modules.nonempty_tensorPullbackAdjunction t⟩
@@ -274,30 +274,30 @@ private theorem local_koszul_pullback_zero {Z Y : Scheme.{u}} (i : Z ⟶ Y)
       ⟨_, Scheme.Modules.nonempty_tensorPullbackAdjunction g⟩
     exact CategoryTheory.preservesFiniteColimits_le_additiveFunctor _ _ _
       (by rw [ObjectProperty.preservesFiniteColimits_iff]; infer_instance)
-  have ht (j : Fin m) : ((Scheme.ΓSpecIso Γ(Y, U.1)).inv ≫
-      (t ≫ U.2.isoSpec.hom).appTop) (f j) = 0 := by
-    have hφ : (Scheme.ΓSpecIso Γ(Y, U.1)).inv ≫
-        (t ≫ U.2.isoSpec.hom).appTop = i.app U.1 ≫ X.topIso.inv := by
-      change (Scheme.ΓSpecIso Γ(Y, U.1)).inv ≫
-        (i ∣_ U.1 ≫ U.2.isoSpec.hom).appTop = _
-      rw [Scheme.Hom.comp_appTop, U.2.isoSpec_hom_appTop]
+  have ht (j : Fin m) : ((Scheme.ΓSpecIso Γ(Y, U.val)).inv ≫
+      (t ≫ U.property.isoSpec.hom).appTop) (f j) = 0 := by
+    have hφ : (Scheme.ΓSpecIso Γ(Y, U.val)).inv ≫
+        (t ≫ U.property.isoSpec.hom).appTop = i.app U.val ≫ X.topIso.inv := by
+      change (Scheme.ΓSpecIso Γ(Y, U.val)).inv ≫
+        (i ∣_ U.val ≫ U.property.isoSpec.hom).appTop = _
+      rw [Scheme.Hom.comp_appTop, U.property.isoSpec_hom_appTop]
       rw [← Scheme.Hom.resLE_eq_morphismRestrict, Scheme.Hom.appTop,
         Scheme.Hom.resLE_app_top]
       simp only [Category.assoc, Iso.inv_hom_id_assoc]
       rw [Scheme.Hom.appLE_eq_app]
     rw [hφ]
     have hmem : f j ∈ i.ker.ideal U := hf ▸ Ideal.subset_span (Set.mem_range_self _)
-    have hz : i.app U.1 (f j) = 0 := by
-      change f j ∈ RingHom.ker (i.app U.1).hom
+    have hz : i.app U.val (f j) = 0 := by
+      change f j ∈ RingHom.ker (i.app U.val).hom
       simpa only [Scheme.Hom.ker_apply] using hmem
-    change X.topIso.inv (i.app U.1 (f j)) = 0
+    change X.topIso.inv (i.app U.val (f j)) = 0
     rw [hz, map_zero]
   have hE := affine_pullback_koszul_zero U t m f ht
-  let c : ((Scheme.Modules.restrictFunctor U.1.ι).mapHomologicalComplex (.up ℤ)).obj
+  let c : ((Scheme.Modules.restrictFunctor U.val.ι).mapHomologicalComplex (.up ℤ)).obj
       K ≅ E :=
     (NatIso.mapHomologicalComplex
-      (Scheme.Modules.restrictFunctorAdjCounitIso U.1.ι) (.up ℤ)).app E ≪≫
-      (Functor.mapHomologicalComplexIdIso U.1.toScheme.Modules (.up ℤ)).app E
+      (Scheme.Modules.restrictFunctorAdjCounitIso U.val.ι) (.up ℤ)).app E ≪≫
+      (Functor.mapHomologicalComplexIdIso U.val.toScheme.Modules (.up ℤ)).app E
   -- The restricted immersion kills f, so its affine scalar extension has zero differential.
   let d := (NatIso.mapHomologicalComplex
     ((eqToIso (congrArg Scheme.Modules.tensorPullback ha)) ≪≫
@@ -314,23 +314,23 @@ private theorem local_koszul_pullback_zero {Z Y : Scheme.{u}} (i : Z ⟶ Y)
   let := moduleOpenOver_preservesZeroMorphisms Z V W
   let R := (Scheme.Modules.overEquiv W).functor
   let H := Scheme.Modules.tensorPullback i ⋙ O
-  let h : j ≫ i = a ≫ U.1.ι := by
+  let h : j ≫ i = a ≫ U.val.ι := by
     dsimp [j, a]
     simp only [Scheme.Hom.resLE_comp_ι, Category.assoc]
   let sq : Scheme.Modules.tensorPullback i ⋙ Scheme.Modules.restrictFunctor j ≅
-      Scheme.Modules.restrictFunctor U.1.ι ⋙ Scheme.Modules.tensorPullback a :=
+      Scheme.Modules.restrictFunctor U.val.ι ⋙ Scheme.Modules.tensorPullback a :=
     (Functor.isoWhiskerLeft _ (tensorPullbackRestrictIso j)).symm ≪≫
       (Scheme.Modules.nonempty_tensorPullbackComp j i).some.symm ≪≫
       eqToIso (congrArg Scheme.Modules.tensorPullback h) ≪≫
-      (Scheme.Modules.nonempty_tensorPullbackComp a U.1.ι).some ≪≫
-      Functor.isoWhiskerRight (tensorPullbackRestrictIso U.1.ι) _
+      (Scheme.Modules.nonempty_tensorPullbackComp a U.val.ι).some ≪≫
+      Functor.isoWhiskerRight (tensorPullbackRestrictIso U.val.ι) _
   -- The over-site equivalence detects zero morphisms after the open pullback square.
   let overComp : O ⋙ R ≅ Scheme.Modules.restrictFunctor j :=
     Functor.associator _ _ _ ≪≫
       Functor.isoWhiskerLeft _ (Scheme.Modules.overFunctorEquiv W) ≪≫
       (Scheme.Modules.restrictFunctorComp W.ι V.ι).symm
   let comparison : H ⋙ R ≅
-      Scheme.Modules.restrictFunctor U.1.ι ⋙ Scheme.Modules.tensorPullback a :=
+      Scheme.Modules.restrictFunctor U.val.ι ⋙ Scheme.Modules.tensorPullback a :=
     Functor.associator _ _ _ ≪≫ Functor.isoWhiskerLeft _ overComp ≪≫ sq
   let e := (NatIso.mapHomologicalComplex comparison (.up ℤ)).app K ≪≫
     ((Scheme.Modules.tensorPullback a).mapHomologicalComplex (.up ℤ)).mapIso c
@@ -345,39 +345,39 @@ restricted tensor pullback has bounded finite-free terms and zero differential
 theorem exists_local_koszul_augmented_carrier
     {Z Y : Scheme.{u}} (i : Z ⟶ Y) [IsClosedImmersion i]
     [(Scheme.Modules.tensorPullback i).Additive]
-    (V : Z.Opens) (U : Y.affineOpens) (m : ℕ) (f : Fin m → Γ(Y, U.1))
+    (V : Z.Opens) (U : Y.affineOpens) (m : ℕ) (f : Fin m → Γ(Y, U.val))
     (hf : Ideal.span (Set.range f) = i.ker.ideal U)
-    (Q : ProjectiveResolution (ModuleCat.of (Γ(Y, U.1) : Type u)
-      ((Γ(Y, U.1) : Type u) ⧸ i.ker.ideal U)))
-    (hQ : Q.complex = ExteriorAlgebra.koszulComplex (Γ(Y, U.1) : Type u) m f) :
-    let F := (Scheme.Modules.restrictFunctor U.1.ι).mapHomologicalComplex (.up ℤ)
+    (Q : ProjectiveResolution (ModuleCat.of (Γ(Y, U.val) : Type u)
+      ((Γ(Y, U.val) : Type u) ⧸ i.ker.ideal U)))
+    (hQ : Q.complex = ExteriorAlgebra.koszulComplex (Γ(Y, U.val) : Type u) m f) :
+    let F := (Scheme.Modules.restrictFunctor U.val.ι).mapHomologicalComplex (.up ℤ)
     let S := (HomologicalComplex.single Y.Modules (.up ℤ) 0).obj
       ((Scheme.Modules.pushforward i).obj (SheafOfModules.unit Z.ringCatSheaf))
     let G := (Scheme.Modules.tensorPullback i).mapHomologicalComplex (.up ℤ) ⋙
-      moduleOpenOverComplexFunctor Z V (V.ι ⁻¹ᵁ (i ⁻¹ᵁ U.1))
+      moduleOpenOverComplexFunctor Z V (V.ι ⁻¹ᵁ (i ⁻¹ᵁ U.val))
     ∃ (K : CochainComplex Y.Modules ℤ) (b : F.obj K ⟶ F.obj S),
-      CochainComplex.IsKFlatTensorResolution (R := U.1.toScheme.sheaf) b ∧
+      CochainComplex.IsKFlatTensorResolution (R := U.val.toScheme.sheaf) b ∧
       (∀ x y : ℤ, (G.obj K).d x y = 0) ∧
       (∃ x y : ℤ, ∀ k : ℤ, k < x ∨ y < k → IsZero ((G.obj K).X k)) ∧
       (∀ k : ℤ, ∃ r : ℕ, Nonempty ((G.obj K).X k ≅
         SheafOfModules.free (R := V.toScheme.ringCatSheaf.over
-          (V.ι ⁻¹ᵁ (i ⁻¹ᵁ U.1))) (ULift.{u} (Fin r)))) := by
+          (V.ι ⁻¹ᵁ (i ⁻¹ᵁ U.val))) (ULift.{u} (Fin r)))) := by
   classical
-  let A := (Γ(Y, U.1) : Type u)
+  let A := (Γ(Y, U.val) : Type u)
   let L := ExteriorAlgebra.koszulComplex A m f
-  let T := tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom
+  let T := tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom
   let E := (T.mapHomologicalComplex (.up ℤ)).obj
     (L.extend ComplexShape.embeddingDownNat)
-  let P := (Scheme.Modules.pushforward U.1.ι).mapHomologicalComplex (.up ℤ)
-  let F := (Scheme.Modules.restrictFunctor U.1.ι).mapHomologicalComplex (.up ℤ)
+  let P := (Scheme.Modules.pushforward U.val.ι).mapHomologicalComplex (.up ℤ)
+  let F := (Scheme.Modules.restrictFunctor U.val.ι).mapHomologicalComplex (.up ℤ)
   let S := (HomologicalComplex.single Y.Modules (.up ℤ) 0).obj
     ((Scheme.Modules.pushforward i).obj (SheafOfModules.unit Z.ringCatSheaf))
   -- Extend the actual affine complex to Y; restriction recovers it by the open counit.
   let K := P.obj E
   let c : F.obj K ≅ E :=
     (NatIso.mapHomologicalComplex
-      (Scheme.Modules.restrictFunctorAdjCounitIso U.1.ι) (.up ℤ)).app E ≪≫
-      (Functor.mapHomologicalComplexIdIso U.1.toScheme.Modules (.up ℤ)).app E
+      (Scheme.Modules.restrictFunctorAdjCounitIso U.val.ι) (.up ℤ)).app E ≪≫
+      (Functor.mapHomologicalComplexIdIso U.val.toScheme.Modules (.up ℤ)).app E
   -- Extend the supplied augmentation, then use finite-free affine sheafification.
   let εQ := HomologicalComplex.extendMap Q.π ComplexShape.embeddingDownNat ≫
     (HomologicalComplex.extendSingleIso ComplexShape.embeddingDownNat
@@ -391,12 +391,12 @@ theorem exists_local_koszul_augmented_carrier
   have : QuasiIso ε := by dsimp [ε]; infer_instance
   obtain ⟨hbounded, hfree, a, ha⟩ := affine_koszul_finite_free_resolution i U m f ε
   let s := (HomologicalComplex.singleMapHomologicalComplex
-    (Scheme.Modules.restrictFunctor U.1.ι) (.up ℤ) 0).app
+    (Scheme.Modules.restrictFunctor U.val.ι) (.up ℤ) 0).app
       ((Scheme.Modules.pushforward i).obj (SheafOfModules.unit Z.ringCatSheaf))
   let b : F.obj K ⟶ F.obj S := c.hom ≫ a ≫ s.inv
   have : QuasiIso a := ha
   have hb : QuasiIso b := by dsimp [b]; infer_instance
-  have hflat : ∀ k : ℤ, SheafOfModules.IsFlat (R := U.1.toScheme.sheaf)
+  have hflat : ∀ k : ℤ, SheafOfModules.IsFlat (R := U.val.toScheme.sheaf)
       ((F.obj K).X k) := by
     intro k
     set_option synthInstance.maxSize 2048 in
@@ -420,18 +420,18 @@ theorem exists_local_koszul_augmented_carrier
         (fun _ ↦ hunit)
       exact (exactFunctor _ _).prop_of_iso
         ((MonoidalCategory.curriedTensor _).flip.mapIso e.symm) hfree
-    apply finiteFree_flat U.1.toScheme
+    apply finiteFree_flat U.val.toScheme
     obtain ⟨r, ⟨e⟩⟩ := hfree k
-    exact ⟨r, ⟨(HomologicalComplex.eval U.1.toScheme.Modules (.up ℤ) k).mapIso c ≪≫ e⟩⟩
+    exact ⟨r, ⟨(HomologicalComplex.eval U.val.toScheme.Modules (.up ℤ) k).mapIso c ≪≫ e⟩⟩
   have hbounded' : ∃ N : ℤ, ∀ k : ℤ, N < k → IsZero ((F.obj K).X k) := by
     obtain ⟨N, hN⟩ := hbounded
     exact ⟨N, fun k hk ↦ (hN k hk).of_iso
       ((HomologicalComplex.eval _ _ k).mapIso c)⟩
   refine ⟨K, b, ⟨hb, CochainComplex.isKFlat_of_boundedAbove_flat_ringedSpace
-    U.1.toScheme.toRingedSpace (F.obj K) hbounded' hflat⟩, ?_, ?_, ?_⟩
+    U.val.toScheme.toRingedSpace (F.obj K) hbounded' hflat⟩, ?_, ?_, ?_⟩
   · exact local_koszul_pullback_zero i V U m f hf
   · let H := (Scheme.Modules.tensorPullback i).mapHomologicalComplex (.up ℤ) ⋙
-      moduleOpenOverComplexFunctor Z V (V.ι ⁻¹ᵁ (i ⁻¹ᵁ U.1))
+      moduleOpenOverComplexFunctor Z V (V.ι ⁻¹ᵁ (i ⁻¹ᵁ U.val))
     refine ⟨-(m : ℤ), 0, ?_⟩
     intro k hk
     have hz : IsZero (E.X k) := by
@@ -458,15 +458,15 @@ theorem exists_local_koszul_augmented_carrier
             b.repr.injective.subsingleton
           exact ModuleCat.isZero_of_subsingleton _
         exact hzero.of_iso (L.extendXIso ComplexShape.embeddingDownNat hq.symm)
-    let := moduleOpenOver_preservesZeroMorphisms Z V (V.ι ⁻¹ᵁ (i ⁻¹ᵁ U.1))
+    let := moduleOpenOver_preservesZeroMorphisms Z V (V.ι ⁻¹ᵁ (i ⁻¹ᵁ U.val))
     exact ((Scheme.Modules.restrictFunctor V.ι ⋙
       SheafOfModules.overFunctor V.toScheme.ringCatSheaf
-        (V.ι ⁻¹ᵁ (i ⁻¹ᵁ U.1))).map_isZero
+        (V.ι ⁻¹ᵁ (i ⁻¹ᵁ U.val))).map_isZero
       ((Scheme.Modules.tensorPullback i).map_isZero
-        ((Scheme.Modules.pushforward U.1.ι).map_isZero hz)))
+        ((Scheme.Modules.pushforward U.val.ι).map_isZero hz)))
   · intro k
     obtain ⟨r, ⟨e⟩⟩ := hfree k
     let e' := (HomologicalComplex.eval _ _ k).mapIso c ≪≫ e
-    exact ⟨r, local_tensor_free i V U.1 (K.X k) r e'⟩
+    exact ⟨r, local_tensor_free i V U.val (K.X k) r e'⟩
 
 end AlgebraicGeometry

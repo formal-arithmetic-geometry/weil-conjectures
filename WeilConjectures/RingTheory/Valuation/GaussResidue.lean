@@ -61,7 +61,7 @@ lemma exists_residue_aeval_mem_adjoin {F : Subfield Ω} {k : Subfield (ResidueFi
     refine sum_mem fun i _ ↦ ?_
     rw [map_mul, map_pow]
     exact MulMemClass.mul_mem
-      (IntermediateField.algebraMap_mem _ (⟨_, hFk ⟨_, (f.coeff i).2, rfl⟩⟩ : k))
+      (IntermediateField.algebraMap_mem _ (⟨_, hFk ⟨_, (f.coeff i).property, rfl⟩⟩ : k))
       (pow_mem (IntermediateField.mem_adjoin_simple_self k _) i)
 
 /-- **The Gauss valuation.** If the residue of `x ∈ 𝒪` is transcendental over a subfield `k` of
@@ -74,7 +74,7 @@ theorem valuation_aeval_eq_sup {F : Subfield Ω} {k : Subfield (ResidueField �
   classical
   have hind : 𝒪.valuation.ResiduallyIndependent F fun i : f.support ↦ ((x ^ (i : ℕ) : 𝒪) : Ω) := by
     refine Valuation.ResiduallyIndependent.of_linearIndependent_residue (A := k)
-      (fun c hc ↦ ⟨⟨_, hFk ⟨⟨_, hc⟩, c.2, rfl⟩⟩, rfl⟩) _ ?_
+      (fun c hc ↦ ⟨⟨_, hFk ⟨⟨_, hc⟩, c.property, rfl⟩⟩, rfl⟩) _ ?_
     simpa [Function.comp_def] using
       (linearIndependent_pow_of_transcendental hx).comp (fun i : f.support ↦ (i : ℕ))
         Subtype.val_injective
@@ -130,7 +130,7 @@ theorem residue_mem_adjoin_of_mem_adjoin {F : Subfield Ω} {k : Subfield (Residu
     · simp [notMem_support_iff.1 hi]
   have hg'' (i : ℕ) : 𝒪.valuation ((C (g.coeff i₀)⁻¹ * g).coeff i : Ω) ≤ 1 := by
     rw [coeff_C_mul]
-    simpa [div_le_one₀ (zero_lt_iff.2 hv0), ← div_eq_inv_mul] using hle i
+    simpa [div_le_one₀ (pos_iff_ne_zero.2 hv0), ← div_eq_inv_mul] using hle i
   obtain ⟨zf, hzf, hrf⟩ := exists_residue_aeval_mem_adjoin hFk x _ hf'
   obtain ⟨zg, hzg, hrg⟩ := exists_residue_aeval_mem_adjoin hFk x _ hg''
   have hmul : y * zg = zf := by
@@ -147,7 +147,7 @@ theorem residue_mem_adjoin_of_mem_adjoin {F : Subfield Ω} {k : Subfield (Residu
 theorem isAlgClosed_residueSubfield (K : Subfield Ω) [IsAlgClosed K] :
     IsAlgClosed (𝒪.residueSubfield K) := by
   refine IsAlgClosed.of_exists_root _ fun P hP hirr ↦ ?_
-  choose y hyK hyres using fun i : Fin P.natDegree ↦ mem_residueSubfield.1 (P.coeff i).2
+  choose y hyK hyres using fun i : Fin P.natDegree ↦ mem_residueSubfield.1 (P.coeff i).property
   have hdeg := degree_sum_fin_lt fun i : Fin P.natDegree ↦ (⟨y i, hyK i⟩ : K)
   obtain ⟨z, hz⟩ := IsAlgClosed.exists_root
     (X ^ P.natDegree + ∑ i : Fin P.natDegree, C (⟨y i, hyK i⟩ : K) * X ^ (i : ℕ))
@@ -167,7 +167,7 @@ theorem isAlgClosed_residueSubfield (K : Subfield Ω) [IsAlgClosed K] :
   have hw : (⟨z, hint⟩ : 𝒪) ^ P.natDegree +
       ∑ i : Fin P.natDegree, y i * (⟨z, hint⟩ : 𝒪) ^ (i : ℕ) = 0 :=
     Subtype.ext (by simpa using hz')
-  refine ⟨⟨residue 𝒪 ⟨z, hint⟩, ⟨z, hint⟩, z.2, rfl⟩, Subtype.ext ?_⟩
+  refine ⟨⟨residue 𝒪 ⟨z, hint⟩, ⟨z, hint⟩, z.property, rfl⟩, Subtype.ext ?_⟩
   have h := congrArg (residue 𝒪) hw
   simp only [map_add, map_sum, map_mul, map_pow, map_zero, hyres] at h
   rw [hP.as_sum, ← Fin.sum_univ_eq_sum_range]

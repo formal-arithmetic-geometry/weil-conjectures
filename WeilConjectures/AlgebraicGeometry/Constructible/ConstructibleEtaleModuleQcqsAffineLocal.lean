@@ -142,7 +142,7 @@ theorem constructible_etale_module_qcqs_affine_local
         (fun x : T ↦ (W x : Set T)) (fun x ↦ (W x).isOpen) (fun x _ ↦
           Set.mem_iUnion.mpr ⟨x, hxW x⟩)
       let e : Fin s.card ≃ s := (Fintype.equivFinOfCardEq (by simp)).symm
-      let w (a : Fin s.card) : T := (e a).1
+      let w (a : Fin s.card) : T := (e a).val
       have coverW : (⋃ a : Fin s.card, (W (w a) : Set T)) = Set.univ := by
         apply Set.eq_univ_of_forall
         intro x

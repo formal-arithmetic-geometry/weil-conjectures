@@ -65,7 +65,7 @@ private theorem ideal_image_disjoint {X : Scheme.{u}} (J : X.IdealSheafData)
   obtain ⟨a, ha⟩ := (he.bijective_tmulSection_right (M := J.toModules) le_rfl).2
     ((J.toModules ⊗ N).presheaf.map (homOfLE le_top).op v)
   simp only [presheaf_map_id_apply] at ha
-  let c : Γ(X, U.1) := J.toModulesι.app U.1 a
+  let c : Γ(X, U.val) := J.toModulesι.app U.val a
   have hc : c ∈ J.ideal U := (J.range_toModulesι_app U).subset ⟨a, rfl⟩
   have himg : N.presheaf.map (homOfLE le_top).op
       ((J.toModulesι ▷ N ≫ (λ_ N).hom).app ⊤ v) = c • e := by

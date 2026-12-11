@@ -52,7 +52,7 @@ lemma Scheme.range_zeroLocusSubschemeι_comp_ι {X : Scheme.{u}} (U : X.Opens) (
   ext x
   constructor
   · rintro ⟨y, hy, rfl⟩
-    refine ⟨y.2, fun h ↦ hy ?_⟩
+    refine ⟨y.property, fun h ↦ hy ?_⟩
     rw [← Scheme.Opens.ι_image_basicOpen_topIso_inv] at h
     obtain ⟨z, hz, hzy⟩ := h
     rwa [U.ι.isOpenEmbedding.injective hzy] at hz

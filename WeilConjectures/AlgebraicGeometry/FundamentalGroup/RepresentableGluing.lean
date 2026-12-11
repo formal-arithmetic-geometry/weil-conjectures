@@ -44,7 +44,7 @@ noncomputable def openHom {U U' : Y.Opens} (h : U ≤ U') : openObj U ⟶ openOb
 @[simp] lemma openHom_left {U U' : Y.Opens} (h : U ≤ U') : (openHom h).left = Y.homOfLE h := rfl
 
 lemma openHom_refl (U : Y.Opens) : openHom (le_refl U) = 𝟙 _ :=
-  EtaleTorsor.etaleHom_ext (by simp; rfl)
+  EtaleTorsor.etaleHom_ext (by simp)
 
 @[reassoc]
 lemma openHom_comp {U U' U'' : Y.Opens} (h : U ≤ U') (h' : U' ≤ U'') :

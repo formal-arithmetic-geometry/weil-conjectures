@@ -27,25 +27,25 @@ variable {X S : Scheme.{u}}
 /-- The affine coordinate calculation for the canonical normalized derivation chosen by
 `exists_diagonalConormalDerivation` (Stacks, Tags 01KJ, 01R3 and 08S2). -/
 theorem exists_affine_sections_for_chosen_derivation (f : X ⟶ S)
-    (U : X.affineOpens) (V : S.affineOpens) (hUV : U.1 ≤ f ⁻¹ᵁ V.1) :
+    (U : X.affineOpens) (V : S.affineOpens) (hUV : U.val ≤ f ⁻¹ᵁ V.val) :
     let D := Classical.choose (exists_diagonalConormalDerivation f)
-    ∃ e : CommRingCat.KaehlerDifferential (f.appLE V.1 U.1 hUV) ≃ₗ[Γ(X, U.1)]
-          Γ(diagonalConormal f, U.1),
-        ∀ a : Γ(X, U.1), e (CommRingCat.KaehlerDifferential.d a) =
-          D.d (X := op U.1) a := by
+    ∃ e : CommRingCat.KaehlerDifferential (f.appLE V.val U.val hUV) ≃ₗ[Γ(X, U.val)]
+          Γ(diagonalConormal f, U.val),
+        ∀ a : Γ(X, U.val), e (CommRingCat.KaehlerDifferential.d a) =
+          D.d (X := op U.val) a := by
   let D := Classical.choose (exists_diagonalConormalDerivation f)
   have hD : IsDiagonalConormalDerivation f D :=
     Classical.choose_spec (exists_diagonalConormalDerivation f)
-  let d : ((diagonalConormal f).val.obj (op U.1)).Derivation
-      (f.appLE V.1 U.1 hUV) :=
-    ModuleCat.Derivation.mk (fun a ↦ D.d (X := op U.1) a)
+  let d : ((diagonalConormal f).val.obj (op U.val)).Derivation
+      (f.appLE V.val U.val hUV) :=
+    ModuleCat.Derivation.mk (fun a ↦ D.d (X := op U.val) a)
       (fun a b ↦ map_add _ a b) (fun a b ↦ D.d_mul a b)
       (fun a ↦ by
         rw [Scheme.Hom.appLE_eq_pullbackPresheafToPresheaf_app]
         exact PresheafOfModulesOfCommRing.Derivation'.d_app D _)
   let e := d.desc.hom
-  have he (a : Γ(X, U.1)) : e (CommRingCat.KaehlerDifferential.d a) =
-      D.d (X := op U.1) a := d.desc_d a
+  have he (a : Γ(X, U.val)) : e (CommRingCat.KaehlerDifferential.d a) =
+      D.d (X := op U.val) a := d.desc_d a
   have hi : Function.Injective e :=
     diagonalConormal_affine_lift_injective f U V hUV D hD e he
   have hs : Function.Surjective e := by

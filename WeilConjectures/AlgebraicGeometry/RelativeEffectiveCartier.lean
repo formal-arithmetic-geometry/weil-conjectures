@@ -150,23 +150,23 @@ lemma _root_.CategoryTheory.IsPullback.exists_isOpenImmersion_spec_tensorProduct
 neighbourhoods of any point. -/
 lemma IsInvertible.exists_isRegularPrincipal_le {J : X.IdealSheafData} (hJ : J.IsInvertible)
     {x : X} {O : X.Opens} (hx : x ∈ O) :
-    ∃ U : X.affineOpens, x ∈ U.1 ∧ U.1 ≤ O ∧ (J.ideal U).IsRegularPrincipal := by
+    ∃ U : X.affineOpens, x ∈ U.val ∧ U.val ≤ O ∧ (J.ideal U).IsRegularPrincipal := by
   obtain ⟨U₀, hxU₀, hU₀⟩ := hJ x
   obtain ⟨V, hVaff, hxV, hVU⟩ :=
-    exists_isAffineOpen_mem_and_subset (U := U₀.1 ⊓ O) (x := x) ⟨hxU₀, hx⟩
+    exists_isAffineOpen_mem_and_subset (U := U₀.val ⊓ O) (x := x) ⟨hxU₀, hx⟩
   refine ⟨⟨V, hVaff⟩, hxV, hVU.trans inf_le_right, ?_⟩
   rw [← J.map_ideal (U := ⟨V, hVaff⟩) (V := U₀) (hVU.trans inf_le_left)]
-  exact hU₀.map_of_flat (Scheme.Hom.flat_appLE (𝟙 X) U₀.2 hVaff (hVU.trans inf_le_left))
+  exact hU₀.map_of_flat (Scheme.Hom.flat_appLE (𝟙 X) U₀.property hVaff (hVU.trans inf_le_left))
 
 /-- If the closed subscheme `D = V(J)` is flat over `S`, then for affine opens `W ⊆ S` and
 `U ⊆ X` over `W`, the ring `Γ(D, D ∩ U) = Γ(X, U) ⧸ J(U)` is flat over `Γ(S, W)`. -/
 lemma flat_app_subschemeι_comp_appLE {π : X ⟶ S} {J : X.IdealSheafData}
     (hflat : Flat (J.subschemeι ≫ π)) (W : S.affineOpens) (U : X.affineOpens)
-    (hUW : U.1 ≤ π ⁻¹ᵁ W.1) :
-    ((J.subschemeι.app U.1).hom.comp (π.appLE W U hUW).hom).Flat := by
-  have := (J.subschemeι ≫ π).flat_appLE W.2 (U.2.preimage J.subschemeι)
+    (hUW : U.val ≤ π ⁻¹ᵁ W.val) :
+    ((J.subschemeι.app U.val).hom.comp (π.appLE W U hUW).hom).Flat := by
+  have := (J.subschemeι ≫ π).flat_appLE W.property (U.property.preimage J.subschemeι)
     (J.subschemeι.preimage_mono hUW)
-  rwa [← Scheme.Hom.appLE_comp_appLE _ _ _ U.1 _ hUW le_rfl, CommRingCat.hom_comp,
+  rwa [← Scheme.Hom.appLE_comp_appLE _ _ _ U.val _ hUW le_rfl, CommRingCat.hom_comp,
     ← Scheme.Hom.app_eq_appLE] at this
 
 /-- **Base change of a flat closed subscheme.** In a pullback square `X' = X ×[S] T`, the closed
@@ -196,7 +196,7 @@ theorem IsInvertible.comap_of_isPullback {π : X ⟶ S} {J : X.IdealSheafData}
       exact hsW
     obtain ⟨V, hV, htV, hVW⟩ := exists_isAffineOpen_mem_and_subset htW
     obtain ⟨ι, hι, hιg, -, hrange⟩ :=
-      h.exists_isOpenImmersion_spec_tensorProduct hW U.2 hUW hV hVW
+      h.exists_isOpenImmersion_spec_tensorProduct hW U.property hUW hV hVW
     let := (π.appLE W U hUW).hom.toAlgebra
     let := (g.appLE W V hVW).hom.toAlgebra
     refine ⟨_, ι, hι, hrange x' hxU htV, ?_⟩
@@ -205,7 +205,7 @@ theorem IsInvertible.comap_of_isPullback {π : X ⟶ S} {J : X.IdealSheafData}
     rw [hJU, Ideal.map_span, Set.image_singleton]
     refine Ideal.isRegularPrincipal_span_singleton
       (Algebra.TensorProduct.includeLeftRingHom_mem_nonZeroDivisors_of_flat
-        (J.subschemeι.app U.1).hom (J.subschemeι_app_surjective U) ?_ ?_ hf)
+        (J.subschemeι.app U.val).hom (J.subschemeι_app_surjective U) ?_ ?_ hf)
     · rw [ker_subschemeι_app, hJU]
     · rw [RingHom.algebraMap_toAlgebra]
       exact flat_app_subschemeι_comp_appLE hflat ⟨W, hW⟩ U hUW
@@ -227,7 +227,7 @@ lemma IsInvertible.exists_isRegularPrincipal_map_localizationAway {R : Type u} [
   let P' : Spec (.of R) := ⟨P, inferInstance⟩
   obtain ⟨V, hPV, hV⟩ := hJ P'
   obtain ⟨_, ⟨g, rfl⟩, hPg, hgV⟩ :=
-    PrimeSpectrum.isTopologicalBasis_basic_opens.exists_subset_of_mem_open hPV V.1.isOpen
+    PrimeSpectrum.isTopologicalBasis_basic_opens.exists_subset_of_mem_open hPV V.val.isOpen
   let g₀ := (Scheme.ΓSpecIso (.of R)).inv g
   let D := (Spec (.of R)).affineBasicOpen (U := ⟨⊤, isAffineOpen_top _⟩) g₀
   have hD : (D : (Spec (.of R)).Opens) = PrimeSpectrum.basicOpen g :=
@@ -238,9 +238,9 @@ lemma IsInvertible.exists_isRegularPrincipal_map_localizationAway {R : Type u} [
     exact hgV hx
   have hJD : (J.ideal D).IsRegularPrincipal := by
     rw [← J.map_ideal hDV]
-    exact hV.map_of_flat (Scheme.Hom.flat_appLE (𝟙 _) V.2 D.2 hDV)
+    exact hV.map_of_flat (Scheme.Hom.flat_appLE (𝟙 _) V.property D.property hDV)
   refine ⟨g, hPg, ?_⟩
-  have hDtop : D.1 ≤ (⟨⊤, isAffineOpen_top _⟩ : (Spec (.of R)).affineOpens).1 := le_top
+  have hDtop : D.val ≤ (⟨⊤, isAffineOpen_top _⟩ : (Spec (.of R)).affineOpens).val := le_top
   let ρ := ((Spec (.of R)).presheaf.map (homOfLE hDtop).op).hom
   let φ := ρ.comp (Scheme.ΓSpecIso (.of R)).inv.hom
   let := φ.toAlgebra
@@ -272,7 +272,7 @@ by a non-zerodivisor. -/
 lemma exists_isRegularPrincipal_map_tensorProduct_of_isInvertible_comap_fiberι (π : X ⟶ S)
     {J : X.IdealSheafData} (s : S) (hJs : (J.comap (π.fiberι s)).IsInvertible) {W : S.Opens}
     (hW : IsAffineOpen W) (hsW : ⊤ ≤ S.fromSpecResidueField s ⁻¹ᵁ W) (U : X.affineOpens)
-    (hUW : U.1 ≤ π ⁻¹ᵁ W) :
+    (hUW : U.val ≤ π ⁻¹ᵁ W) :
     letI := (π.appLE W U hUW).hom.toAlgebra
     letI := ((S.fromSpecResidueField s).appLE W ⊤ hsW).hom.toAlgebra
     ∀ P : Ideal (Γ(X, U) ⊗[Γ(S, W)] Γ(Spec (S.residueField s), ⊤)), P.IsPrime →
@@ -281,7 +281,8 @@ lemma exists_isRegularPrincipal_map_tensorProduct_of_isInvertible_comap_fiberι 
           (Localization.Away g))).IsRegularPrincipal := by
   intro P _
   obtain ⟨ι, hι, hιg, -, -⟩ := IsPullback.exists_isOpenImmersion_spec_tensorProduct
-    (IsPullback.of_hasPullback π (S.fromSpecResidueField s)) hW U.2 hUW (isAffineOpen_top _) hsW
+    (IsPullback.of_hasPullback π (S.fromSpecResidueField s)) hW U.property hUW (isAffineOpen_top _)
+        hsW
   have : (J.comap (ι ≫ pullback.fst π (S.fromSpecResidueField s))).IsInvertible := by
     rw [comap_comp]
     exact @IsInvertible.comap_of_isOpenImmersion _ _ _ hJs ι hι
@@ -320,7 +321,7 @@ theorem IsLocallyPrincipal.locallyOfFinitePresentation_subschemeι_comp (π : X 
         RingHom.finitePresentation_holdsForLocalizationAway).left]
     intro d
     obtain ⟨U, hU, a, ha⟩ := hJ (J.subschemeι d)
-    refine ⟨U, ⟨_, U.2.preimage J.subschemeι⟩, hU, le_rfl, ?_⟩
+    refine ⟨U, ⟨_, U.property.preimage J.subschemeι⟩, hU, le_rfl, ?_⟩
     rw [← Scheme.Hom.app_eq_appLE]
     refine RingHom.FinitePresentation.of_surjective _ (J.subschemeι_app_surjective U) ?_
     rw [ker_subschemeι_app, ha]
@@ -338,8 +339,8 @@ theorem IsInvertible.locallyQuasiFinite_subschemeι_comp_of_field {K : Type u} [
       RingHom.QuasiFinite.holdsForLocalizationAway).left]
   intro d
   obtain ⟨U, hU, f, hf, hJU⟩ := hJ (J.subschemeι d)
-  refine ⟨⟨⊤, isAffineOpen_top _⟩, ⟨_, U.2.preimage J.subschemeι⟩, hU, le_top, ?_⟩
-  rw [← Scheme.Hom.appLE_comp_appLE _ _ _ U.1 _ le_top le_rfl, CommRingCat.hom_comp,
+  refine ⟨⟨⊤, isAffineOpen_top _⟩, ⟨_, U.property.preimage J.subschemeι⟩, hU, le_top, ?_⟩
+  rw [← Scheme.Hom.appLE_comp_appLE _ _ _ U.val _ le_top le_rfl, CommRingCat.hom_comp,
     ← Scheme.Hom.app_eq_appLE]
   refine RingHom.QuasiFinite.comp_of_ringKrullDim_le_one ?_ _ ?_ ?_ _
     (J.subschemeι_app_surjective U) hf ?_
@@ -349,7 +350,7 @@ theorem IsInvertible.locallyQuasiFinite_subschemeι_comp_of_field {K : Type u} [
       ⟨⊤, isAffineOpen_top _⟩ U le_top
   · rw [← PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim]
     exact (IsHomeomorph.topologicalKrullDim_eq _
-      U.2.isoSpec.hom.homeomorph.isHomeomorph).symm.le.trans
+      U.property.isoSpec.hom.homeomorph.isHomeomorph).symm.le.trans
         ((topologicalKrullDim_subspace_le F U).trans (by exact_mod_cast hdim))
   · rw [← RingHom.mem_ker, ker_subschemeι_app, hJU]
     exact Ideal.subset_span rfl
@@ -381,10 +382,10 @@ theorem IsInvertible.locallyQuasiFinite_subschemeι_comp (π : X ⟶ S)
 any point. -/
 lemma IsLocallyPrincipal.exists_isPrincipal_le {J : X.IdealSheafData}
     (hJ : J.IsLocallyPrincipal) {x : X} {O : X.Opens} (hx : x ∈ O) :
-    ∃ U : X.affineOpens, x ∈ U.1 ∧ U.1 ≤ O ∧ (J.ideal U).IsPrincipal := by
+    ∃ U : X.affineOpens, x ∈ U.val ∧ U.val ≤ O ∧ (J.ideal U).IsPrincipal := by
   obtain ⟨U₀, hxU₀, a, ha⟩ := hJ x
   obtain ⟨V, hVaff, hxV, hVU⟩ :=
-    exists_isAffineOpen_mem_and_subset (U := U₀.1 ⊓ O) (x := x) ⟨hxU₀, hx⟩
+    exists_isAffineOpen_mem_and_subset (U := U₀.val ⊓ O) (x := x) ⟨hxU₀, hx⟩
   refine ⟨⟨V, hVaff⟩, hxV, hVU.trans inf_le_right,
     ⟨(X.presheaf.map (homOfLE (hVU.trans inf_le_left)).op).hom a, ?_⟩⟩
   rw [← J.map_ideal (U := ⟨V, hVaff⟩) (V := U₀) (hVU.trans inf_le_left), ha,
@@ -465,10 +466,10 @@ theorem isInvertible_of_locallyQuasiFinite_of_field {K : Type u} [Field K] {F : 
       exact this
     have : DiscreteTopology Z := by
       refine discreteTopology_iff_isOpen_singleton.mpr fun z ↦ ?_
-      obtain ⟨d, hd⟩ := hZ z.1 z.2
+      obtain ⟨d, hd⟩ := hZ z.val z.property
       obtain ⟨t, ht, htd⟩ := J.subschemeι.isEmbedding.isOpen_iff.mp (isOpen_discrete {d})
       refine isOpen_induced_iff.mpr ⟨t, ht, Set.ext fun w ↦ ⟨fun hw ↦ ?_, fun hw ↦ ?_⟩⟩
-      · obtain ⟨d', hd'⟩ := hZ w.1 w.2
+      · obtain ⟨d', hd'⟩ := hZ w.val w.property
         have : d' ∈ J.subschemeι ⁻¹' t := by
           rw [Set.mem_preimage, hd']
           exact hw
@@ -501,7 +502,7 @@ theorem isInvertible_of_locallyQuasiFinite_of_field {K : Type u} [Field K] {F : 
     (F.presheaf.stalk x) I (t := t) (by rw [ht, Ideal.submodule_span_eq])
     fun ht0 ↦ hI0 (by rw [ht, Ideal.submodule_span_eq, ht0, Ideal.span_singleton_eq_bot])
   let D := F.affineBasicOpen (U := ⟨U, hU⟩) g
-  have hDU : D.1 ≤ U := F.basicOpen_le g
+  have hDU : D.val ≤ U := F.basicOpen_le g
   let := (F.presheaf.map (homOfLE hDU).op).hom.toAlgebra
   have : IsLocalization.Away g Γ(F, D) := hU.isLocalization_of_eq_basicOpen g (homOfLE hDU) rfl
   refine ⟨D, (hmem g).mpr hgq, ?_⟩
@@ -512,11 +513,11 @@ theorem isInvertible_of_locallyQuasiFinite_of_field {K : Type u} [Field K] {F : 
 `U ⊆ X` over `W`, the ring `Γ(X, U) ⧸ J(U)` is of finite presentation over `Γ(S, W)`. -/
 lemma finitePresentation_app_subschemeι_comp_appLE {π : X ⟶ S} {J : X.IdealSheafData}
     (hlfp : LocallyOfFinitePresentation (J.subschemeι ≫ π)) (W : S.affineOpens)
-    (U : X.affineOpens) (hUW : U.1 ≤ π ⁻¹ᵁ W.1) :
-    ((J.subschemeι.app U.1).hom.comp (π.appLE W U hUW).hom).FinitePresentation := by
+    (U : X.affineOpens) (hUW : U.val ≤ π ⁻¹ᵁ W.val) :
+    ((J.subschemeι.app U.val).hom.comp (π.appLE W U hUW).hom).FinitePresentation := by
   have := HasRingHomProperty.appLE (P := @LocallyOfFinitePresentation) _ hlfp W
-    ⟨_, U.2.preimage J.subschemeι⟩ (J.subschemeι.preimage_mono hUW)
-  rwa [← Scheme.Hom.appLE_comp_appLE _ _ _ U.1 _ hUW le_rfl, CommRingCat.hom_comp,
+    ⟨_, U.property.preimage J.subschemeι⟩ (J.subschemeι.preimage_mono hUW)
+  rwa [← Scheme.Hom.appLE_comp_appLE _ _ _ U.val _ hUW le_rfl, CommRingCat.hom_comp,
     ← Scheme.Hom.app_eq_appLE] at this
 
 /-- **Base change of a locally quasi-finite closed subscheme.** In a pullback square
@@ -575,7 +576,7 @@ theorem isInvertible_of_locallyQuasiFinite_of_flat (π : X ⟶ S) [SmoothOfRelat
       exact exists_isRegularPrincipal_map_tensorProduct_of_isInvertible_comap_fiberι π _ hfib
         hW hsW' ⟨U, hU⟩ hUW)
   let D := X.affineBasicOpen (U := ⟨U, hU⟩) g
-  have hDU : D.1 ≤ U := X.basicOpen_le g
+  have hDU : D.val ≤ U := X.basicOpen_le g
   let := (X.presheaf.map (homOfLE hDU).op).hom.toAlgebra
   have : IsLocalization.Away g Γ(X, D) := hU.isLocalization_of_eq_basicOpen g (homOfLE hDU) rfl
   refine ⟨D, ?_, ?_⟩
@@ -595,12 +596,12 @@ theorem IsLocallyPrincipal.isInvertible_and_flat (π : X ⟶ S) [Flat π]
     [LocallyOfFinitePresentation π] {J : X.IdealSheafData} (hJ : J.IsLocallyPrincipal)
     (hfib : ∀ s : S, (J.comap (π.fiberι s)).IsInvertible) :
     J.IsInvertible ∧ Flat (J.subschemeι ≫ π) := by
-  have key (x : X) : ∃ (W : S.affineOpens) (V : X.affineOpens) (hVW : V.1 ≤ π ⁻¹ᵁ W.1),
-      x ∈ V.1 ∧ (J.ideal V).IsRegularPrincipal ∧
-        ((J.subschemeι.app V.1).hom.comp (π.appLE W V hVW).hom).Flat := by
+  have key (x : X) : ∃ (W : S.affineOpens) (V : X.affineOpens) (hVW : V.val ≤ π ⁻¹ᵁ W.val),
+      x ∈ V.val ∧ (J.ideal V).IsRegularPrincipal ∧
+        ((J.subschemeι.app V.val).hom.comp (π.appLE W V hVW).hom).Flat := by
     obtain ⟨W, hW, hsW, -⟩ := exists_isAffineOpen_mem_and_subset (x := π x) (U := ⊤) trivial
     obtain ⟨U, hxU, hUW, hJU⟩ := hJ.exists_isPrincipal_le (O := π ⁻¹ᵁ W) hsW
-    have hU : IsAffineOpen U.1 := U.2
+    have hU : IsAffineOpen U.val := U.property
     obtain ⟨q, hq⟩ : x ∈ Set.range hU.fromSpec := by
       rw [IsAffineOpen.range_fromSpec]
       exact hxU
@@ -609,7 +610,7 @@ theorem IsLocallyPrincipal.isInvertible_and_flat (π : X ⟶ S) [Flat π]
       exact hsW
     let := (π.appLE W U hUW).hom.toAlgebra
     let := ((S.fromSpecResidueField (π x)).appLE W ⊤ hsW').hom.toAlgebra
-    have : Module.Flat Γ(S, W) Γ(X, U) := π.flat_appLE hW U.2 hUW
+    have : Module.Flat Γ(S, W) Γ(X, U) := π.flat_appLE hW U.property hUW
     have : Algebra.FinitePresentation Γ(S, W) Γ(X, U) :=
       HasRingHomProperty.appLE (P := @LocallyOfFinitePresentation) π inferInstance ⟨W, hW⟩ U hUW
     have := q.isPrime
@@ -619,7 +620,7 @@ theorem IsLocallyPrincipal.isInvertible_and_flat (π : X ⟶ S) [Flat π]
       (exists_isRegularPrincipal_map_tensorProduct_of_isInvertible_comap_fiberι π _ (hfib _)
         hW hsW' U hUW)
     let D := X.affineBasicOpen (U := U) g
-    have hDU : D.1 ≤ U.1 := X.basicOpen_le g
+    have hDU : D.val ≤ U.val := X.basicOpen_le g
     let := (X.presheaf.map (homOfLE hDU).op).hom.toAlgebra
     have : IsLocalization.Away g Γ(X, D) := hU.isLocalization_of_eq_basicOpen g (homOfLE hDU) rfl
     obtain ⟨h₁, h₂⟩ := hg Γ(X, D) Γ(J.subscheme, J.subschemeι ⁻¹ᵁ D) (J.subschemeι.app D).hom
@@ -644,8 +645,8 @@ theorem IsLocallyPrincipal.isInvertible_and_flat (π : X ⟶ S) [Flat π]
         RingHom.Flat.holdsForLocalizationAway).left]
     intro d
     obtain ⟨W, V, hVW, hxV, -, hflat⟩ := key (J.subschemeι d)
-    refine ⟨W, ⟨_, V.2.preimage J.subschemeι⟩, hxV, J.subschemeι.preimage_mono hVW, ?_⟩
-    rwa [← Scheme.Hom.appLE_comp_appLE _ _ _ V.1 _ hVW le_rfl, CommRingCat.hom_comp,
+    refine ⟨W, ⟨_, V.property.preimage J.subschemeι⟩, hxV, J.subschemeι.preimage_mono hVW, ?_⟩
+    rwa [← Scheme.Hom.appLE_comp_appLE _ _ _ V.val _ hVW le_rfl, CommRingCat.hom_comp,
       ← Scheme.Hom.app_eq_appLE]
 
 /-- **The Cartier criterion on proper smooth curves.** Let `π : X ⟶ S` be proper and smooth of

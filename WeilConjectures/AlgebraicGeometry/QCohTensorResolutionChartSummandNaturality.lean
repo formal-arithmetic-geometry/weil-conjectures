@@ -31,19 +31,19 @@ local instance trChartSummandObjZero (X : Scheme.{u}) (M : X.Modules) :
 transport maps have been precomposed. -/
 theorem tensorResolutionChartSummand_naturality {Y : Scheme.{u}}
     (N : Y.Modules) [N.IsQuasicoherent]
-    (V U : Y.affineOpens) (h : V.1 ≤ U.1)
-    (MA NA : ModuleCat.{u} (Γ(Y, U.1) : Type u))
-    (MB NB : ModuleCat.{u} (Γ(Y, V.1) : Type u))
-    (sA : NA ≃ₗ[Γ(Y, U.1)] N.val.obj (op U.1))
-    (_sB : NB ≃ₗ[Γ(Y, V.1)] N.val.obj (op V.1))
+    (V U : Y.affineOpens) (h : V.val ≤ U.val)
+    (MA NA : ModuleCat.{u} (Γ(Y, U.val) : Type u))
+    (MB NB : ModuleCat.{u} (Γ(Y, V.val) : Type u))
+    (sA : NA ≃ₗ[Γ(Y, U.val)] N.val.obj (op U.val))
+    (_sB : NB ≃ₗ[Γ(Y, V.val)] N.val.obj (op V.val))
     (PA : ProjectiveResolution MA) (PB : ProjectiveResolution MB)
     (a : PA.complex ⟶ ((ModuleCat.restrictScalars
       (Y.presheaf.map (homOfLE h).op).hom).mapHomologicalComplex (.down ℕ)).obj PB.complex)
     (j : ℕ) :
     let φ := Y.presheaf.map (homOfLE h).op
     let R := Scheme.Modules.restrictFunctor (Spec.map φ)
-    let RU := (Scheme.Modules.restrictFunctor U.2.fromSpec).mapHomologicalComplex (.up ℤ)
-    let RV := (Scheme.Modules.restrictFunctor V.2.fromSpec).mapHomologicalComplex (.up ℤ)
+    let RU := (Scheme.Modules.restrictFunctor U.property.fromSpec).mapHomologicalComplex (.up ℤ)
+    let RV := (Scheme.Modules.restrictFunctor V.property.fromSpec).mapHomologicalComplex (.up ℤ)
     let EA := tensorResolutionChartComplex U MA PA
     let EB := tensorResolutionChartComplex V MB PB
     let N0 := (CochainComplex.singleFunctor Y.Modules 0).obj N
@@ -56,7 +56,7 @@ theorem tensorResolutionChartSummand_naturality {Y : Scheme.{u}}
     let fA := tilde.map
       (PA.complex.extendXIso ComplexShape.embeddingDownNat (i := j) (i' := i) rfl).inv
     let gA := (tensorResolutionChartModel N U NA sA).hom ≫
-      (Scheme.Modules.restrictFunctor U.2.fromSpec).map
+      (Scheme.Modules.restrictFunctor U.property.fromSpec).map
         (HomologicalComplex.singleObjXSelf (.up ℤ) 0 N).inv
     R.map (tensorResolutionTildeTensorHom _ (PA.complex.X j) NA) ≫
       R.map (fA ⊗ₘ gA) ≫
@@ -75,10 +75,10 @@ theorem tensorResolutionChartSummand_naturality {Y : Scheme.{u}}
   exact tensorResolution_totalSummand_naturality_twoPrecomp
     (Spec.map (Y.presheaf.map (homOfLE h).op))
     (tensorResolutionChartComplex U MA PA)
-    (((Scheme.Modules.restrictFunctor U.2.fromSpec).mapHomologicalComplex (.up ℤ)).obj
+    (((Scheme.Modules.restrictFunctor U.property.fromSpec).mapHomologicalComplex (.up ℤ)).obj
       ((CochainComplex.singleFunctor Y.Modules 0).obj N))
     (tensorResolutionChartComplex V MB PB)
-    (((Scheme.Modules.restrictFunctor V.2.fromSpec).mapHomologicalComplex (.up ℤ)).obj
+    (((Scheme.Modules.restrictFunctor V.property.fromSpec).mapHomologicalComplex (.up ℤ)).obj
       ((CochainComplex.singleFunctor Y.Modules 0).obj N))
     (tensorResolutionSemilinearComplexMap (Y.presheaf.map (homOfLE h).op) (.up ℤ)
       (PA.complex.extend ComplexShape.embeddingDownNat)
@@ -94,7 +94,7 @@ theorem tensorResolutionChartSummand_naturality {Y : Scheme.{u}}
       ((tilde.map (PA.complex.extendXIso ComplexShape.embeddingDownNat
         (i := j) (i' := -(j : ℤ)) rfl).inv) ⊗ₘ
       ((tensorResolutionChartModel N U NA sA).hom ≫
-        (Scheme.Modules.restrictFunctor U.2.fromSpec).map
+        (Scheme.Modules.restrictFunctor U.property.fromSpec).map
           (HomologicalComplex.singleObjXSelf (.up ℤ) 0 N).inv)))
 
 end AlgebraicGeometry

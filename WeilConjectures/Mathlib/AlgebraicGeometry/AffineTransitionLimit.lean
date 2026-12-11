@@ -1398,7 +1398,7 @@ gluing of the Noetherian stage `Dⱼ` and the affine scheme `Spec A` along `Wⱼ
 noncomputable def stageDiagram (E : ExtensionData.{u}) : E.Stage ⥤ Scheme.{u} where
   obj T := pushout (E.Wι T.j) T.toSpec
   map {T T'} f := pushout.map _ _ _ _ (E.N.D.map f.base.left) (Spec.map f.algHom)
-    (E.WD.map f.base) (WD_map_Wι f.base).symm (Stage.toSpec_comp_SpecMap_algHom f)
+    (E.WD.map f.base) (WD_map_Wι f.base) (Stage.toSpec_comp_SpecMap_algHom f).symm
   map_id T := by
     have hb : (𝟙 T : T ⟶ T).base.left = 𝟙 T.j.left := rfl
     have h2 := Stage.Hom.algHom_id T
@@ -3037,7 +3037,7 @@ lemma DescendsToStage.of_sup_eq_top {Z : Scheme.{u}} (gZ : Z ⟶ c.pt) (U V : Z.
   set p : pushout OU'.ι (e.hom ≫ OV'.ι) ⟶ D.obj k' := pushout.desc pU' pV' hcomm with hp
   set ρ := pushout.map (Scheme.Opens.infHomLeft U V)
     (Scheme.Opens.infHomRight U V) OU'.ι (e.hom ≫ OV'.ι) hU' hV' h₁'
-    hf.symm hg.symm with hρ
+    hf hg with hρ
   have hchartU := isPullback_pushout_map_inl_of_isPullback OU'.ι (e.hom ≫ OV'.ι)
     (Scheme.Opens.infHomLeft U V) (Scheme.Opens.infHomRight U V)
     hU' hV' h₁' hf hg HsqV
@@ -5005,8 +5005,8 @@ theorem Scheme.exists_isClosedImmersion_comp_π [IsCofiltered I]
   choose U hU hxU j f hj using H
   obtain ⟨s, hs⟩ := CompactSpace.elim_nhds_subcover (U ·) (fun x ↦ (U x).2.mem_nhds (hxU x))
   obtain ⟨k, fk, hk⟩ := IsCofiltered.inf_exists (insert i₀ (s.image j)) (by
-    exact s.attach.image fun x ↦ ⟨j x.1, i₀, Finset.mem_insert_of_mem
-      (Finset.mem_image_of_mem _ x.2), by simp, f x.1⟩)
+    exact s.attach.image fun x ↦ ⟨i₀, j x.1, by simp, Finset.mem_insert_of_mem
+      (Finset.mem_image_of_mem _ x.2), f x.1⟩)
   refine ⟨k, fk (by simp), fun {k'} e ↦ ?_⟩
   suffices IsClosedImmersion (g ≫ c.π.app k) from
     Scheme.isClosedImmersion_comp_π_of_comp g e

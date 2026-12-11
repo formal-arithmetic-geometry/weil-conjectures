@@ -253,8 +253,8 @@ noncomputable def isColimitOfIsClopen (Z : Y.FiniteEtale) (V : Z.obj.left.Opens)
   refine isColimitOfIsOpenImmersion _ _ (fun x w hxw ↦ ?_) (fun z ↦ ?_)
   · let x' : V := x
     let w' : (⟨_, hV.isOpen_compl⟩ : Z.obj.left.Opens) := w
-    have hxw' : x'.1 = w'.1 := hxw
-    exact w'.2 (hxw' ▸ x'.2)
+    have hxw' : x'.val = w'.val := hxw
+    exact w'.property (hxw' ▸ x'.property)
   · by_cases hz : z ∈ V
     · exact .inl ⟨⟨z, hz⟩, rfl⟩
     · exact .inr ⟨⟨z, hz⟩, rfl⟩
@@ -442,7 +442,7 @@ lemma surjective_of_surjective_fiber {P Q : Y.FiniteEtale} (f : P ⟶ Q)
     (default : Spec (.of Ω))) hz
   simp only [fiber_map_left, Scheme.Hom.comp_apply] at this
   let w : (W : Set Q.obj.left) := x.left (default : Spec (.of Ω))
-  exact w.2 ⟨_, this⟩
+  exact w.property ⟨_, this⟩
 
 /-- Over a connected base, a monomorphism of finite étale `Y`-schemes which is surjective on
 geometric fibres is an isomorphism: it is a surjective open immersion. -/
@@ -553,12 +553,12 @@ noncomputable def _root_.AlgebraicGeometry.Scheme.Hom.geometricFiberEquivPointsO
     {X W : Scheme.{u}} [IsAffine X] [IsAffine W] (h : W ⟶ X) [Algebra Γ(X, ⊤) Γ(W, ⊤)]
     (hA : algebraMap Γ(X, ⊤) Γ(W, ⊤) = h.appTop.hom) (s : Spec (.of Ω) ⟶ X) :
     h.GeometricFiber s ≃ PointsOver (s.appTop ≫ (ΓSpecIso (.of Ω)).hom).hom Γ(W, ⊤) where
-  toFun x := ⟨(x.1.appTop ≫ (ΓSpecIso (.of Ω)).hom).hom, by
-    rw [hA, ← CommRingCat.hom_comp, ← Category.assoc, ← Hom.comp_appTop, x.2]⟩
-  invFun t := ⟨homOfAppTop (CommRingCat.ofHom t.1 ≫ (ΓSpecIso (.of Ω)).inv), by
+  toFun x := ⟨(x.val.appTop ≫ (ΓSpecIso (.of Ω)).hom).hom, by
+    rw [hA, ← CommRingCat.hom_comp, ← Category.assoc, ← Hom.comp_appTop, x.property]⟩
+  invFun t := ⟨homOfAppTop (CommRingCat.ofHom t.val ≫ (ΓSpecIso (.of Ω)).inv), by
     apply ext_of_isAffine
-    have ht : h.appTop ≫ CommRingCat.ofHom t.1 = s.appTop ≫ (ΓSpecIso (.of Ω)).hom :=
-      CommRingCat.hom_ext (by rw [CommRingCat.hom_comp, ← hA]; exact t.2)
+    have ht : h.appTop ≫ CommRingCat.ofHom t.val = s.appTop ≫ (ΓSpecIso (.of Ω)).hom :=
+      CommRingCat.hom_ext (by rw [CommRingCat.hom_comp, ← hA]; exact t.property)
     rw [Hom.comp_appTop, homOfAppTop_appTop, ← Category.assoc, ht, Category.assoc,
       Iso.hom_inv_id, Category.comp_id]⟩
   left_inv x := Hom.GeometricFiber.ext (ext_of_isAffine (by simp))
@@ -568,8 +568,8 @@ lemma _root_.AlgebraicGeometry.Scheme.Hom.geometricFiberEquivPointsOverAppTop_ap
     {X W : Scheme.{u}} [IsAffine X] [IsAffine W] (h : W ⟶ X) [Algebra Γ(X, ⊤) Γ(W, ⊤)]
     (hA : algebraMap Γ(X, ⊤) Γ(W, ⊤) = h.appTop.hom) (s : Spec (.of Ω) ⟶ X)
     (x : h.GeometricFiber s) :
-    (h.geometricFiberEquivPointsOverAppTop hA s x).1 =
-      (x.1.appTop ≫ (ΓSpecIso (.of Ω)).hom).hom :=
+    (h.geometricFiberEquivPointsOverAppTop hA s x).val =
+      (x.val.appTop ≫ (ΓSpecIso (.of Ω)).hom).hom :=
   rfl
 
 
@@ -586,14 +586,14 @@ theorem _root_.AlgebraicGeometry.Scheme.geometricFiber_quotient_of_isAffine
     [IsFinite (K.obj (SingleObj.star G)).hom] [Etale (K.obj (SingleObj.star G)).hom]
     [IsSepClosed Ω] (s : Spec (.of Ω) ⟶ X) :
     Function.Surjective (fun x : (K.obj (SingleObj.star G)).hom.GeometricFiber s ↦
-        (⟨x.1 ≫ (c.ι.app (SingleObj.star G)).left, by
+        (⟨x.val ≫ (c.ι.app (SingleObj.star G)).left, by
           rw [Category.assoc]
-          exact (congr_arg (x.1 ≫ ·) (MorphismProperty.Over.w (c.ι.app (SingleObj.star G)))).trans
-            x.2⟩ : c.pt.hom.GeometricFiber s)) ∧
+          exact (congr_arg (x.val ≫ ·) (MorphismProperty.Over.w (c.ι.app (SingleObj.star G)))).trans
+            x.property⟩ : c.pt.hom.GeometricFiber s)) ∧
       ∀ x y : (K.obj (SingleObj.star G)).hom.GeometricFiber s,
-        x.1 ≫ (c.ι.app (SingleObj.star G)).left = y.1 ≫ (c.ι.app (SingleObj.star G)).left ↔
+        x.val ≫ (c.ι.app (SingleObj.star G)).left = y.val ≫ (c.ι.app (SingleObj.star G)).left ↔
           Relation.EqvGen (fun x y : (K.obj (SingleObj.star G)).hom.GeometricFiber s ↦
-            ∃ g : G, y.1 = x.1 ≫ (K.map g).left) x y := by
+            ∃ g : G, y.val = x.val ≫ (K.map g).left) x y := by
   let W := K.obj (SingleObj.star G)
   let Q := c.pt
   have : IsAffine W.left := isAffine_left hP W
@@ -637,38 +637,38 @@ theorem _root_.AlgebraicGeometry.Scheme.geometricFiber_quotient_of_isAffine
   let EW := Hom.geometricFiberEquivPointsOverAppTop (X := X) (W := W.left) W.hom rfl s
   let EQ := Hom.geometricFiberEquivPointsOverAppTop (X := X) (W := Q.left) Q.hom rfl s
   let π : W.hom.GeometricFiber s → Q.hom.GeometricFiber s := fun x ↦
-    ⟨x.1 ≫ (c.ι.app (SingleObj.star G)).left, by
+    ⟨x.val ≫ (c.ι.app (SingleObj.star G)).left, by
       rw [Category.assoc]
-      exact (congr_arg (x.1 ≫ ·) (MorphismProperty.Over.w (c.ι.app (SingleObj.star G)))).trans
-        x.2⟩
+      exact (congr_arg (x.val ≫ ·) (MorphismProperty.Over.w (c.ι.app (SingleObj.star G)))).trans
+        x.property⟩
   have natQ (x : W.hom.GeometricFiber s) : EQ (π x) = PointsOver.comap α (EW x) :=
     PointsOver.ext fun b ↦ by
-      change ((x.1 ≫ (c.ι.app (SingleObj.star G)).left).appTop ≫ (ΓSpecIso (.of Ω)).hom).hom b =
-        (x.1.appTop ≫ (ΓSpecIso (.of Ω)).hom).hom (α b)
+      change ((x.val ≫ (c.ι.app (SingleObj.star G)).left).appTop ≫ (ΓSpecIso (.of Ω)).hom).hom b =
+        (x.val.appTop ≫ (ΓSpecIso (.of Ω)).hom).hom (α b)
       rw [Hom.comp_appTop]
       rfl
   have natW (x : W.hom.GeometricFiber s) (g : G) (y : W.hom.GeometricFiber s)
-      (hy : y.1 = x.1 ≫ (K.map g).left) : EW y = PointsOver.comap (σ g) (EW x) :=
+      (hy : y.val = x.val ≫ (K.map g).left) : EW y = PointsOver.comap (σ g) (EW x) :=
     PointsOver.ext fun a ↦ by
-      change (y.1.appTop ≫ (ΓSpecIso (.of Ω)).hom).hom a =
-        (x.1.appTop ≫ (ΓSpecIso (.of Ω)).hom).hom (σ g a)
+      change (y.val.appTop ≫ (ΓSpecIso (.of Ω)).hom).hom a =
+        (x.val.appTop ≫ (ΓSpecIso (.of Ω)).hom).hom (σ g a)
       rw [hy, Hom.comp_appTop]
       rfl
   have H := AlgHom.surjective_comap_fixedPoints_val_and_iff σ φ
   obtain ⟨H₁, H₂⟩ := Relation.surjective_and_iff_eqvGen_of_equiv EW.symm
     ((PointsOver.comapEquiv eα).trans EQ.symm)
     (PointsOver.comap (AlgHom.fixedPoints σ).val) π
-    (r := fun x y : W.hom.GeometricFiber s ↦ ∃ g : G, y.1 = x.1 ≫ (K.map g).left)
+    (r := fun x y : W.hom.GeometricFiber s ↦ ∃ g : G, y.val = x.val ≫ (K.map g).left)
     (fun t ↦ by
       apply EQ.injective
       rw [natQ, Equiv.apply_symm_apply, Equiv.trans_apply, Equiv.apply_symm_apply]
       exact PointsOver.ext fun b ↦ rfl)
     (fun t t' ↦ by
       refine exists_congr fun g ↦ ⟨fun h ↦ ?_, fun h ↦ ?_⟩
-      · let y : W.hom.GeometricFiber s := ⟨(EW.symm t).1 ≫ (K.map g).left, by
+      · let y : W.hom.GeometricFiber s := ⟨(EW.symm t).val ≫ (K.map g).left, by
           rw [Category.assoc]
-          exact (congr_arg ((EW.symm t).1 ≫ ·) (MorphismProperty.Over.w (K.map g))).trans
-            (EW.symm t).2⟩
+          exact (congr_arg ((EW.symm t).val ≫ ·) (MorphismProperty.Over.w (K.map g))).trans
+            (EW.symm t).property⟩
         have := natW (EW.symm t) g y rfl
         rw [Equiv.apply_symm_apply, ← h] at this
         rw [← this, Equiv.symm_apply_apply]
@@ -751,18 +751,18 @@ base change to an open `U ∋ s` over the induced geometric point of `U`. -/
 noncomputable def fiberEquivOfOpen {U : Scheme.{u}} (f : U ⟶ Y) (s' : Spec (.of Ω) ⟶ U)
     (hs' : s' ≫ f = s) (P : Y.FiniteEtale) :
     (pullback.snd P.obj.hom f).GeometricFiber s' ≃ (fiber s).obj P where
-  toFun x := Over.homMk (x.1 ≫ pullback.fst _ _) (by
-    change (x.1 ≫ pullback.fst _ _) ≫ P.obj.hom = s
-    rw [Category.assoc, pullback.condition, ← Category.assoc, x.2, hs'])
+  toFun x := Over.homMk (x.val ≫ pullback.fst _ _) (by
+    change (x.val ≫ pullback.fst _ _) ≫ P.obj.hom = s
+    rw [Category.assoc, pullback.condition, ← Category.assoc, x.property, hs'])
   invFun x := ⟨pullback.lift x.left s' ((fiber_left_comp s x).trans hs'.symm),
     pullback.lift_snd _ _ _⟩
   left_inv x := Hom.GeometricFiber.ext (pullback.hom_ext (pullback.lift_fst _ _ _)
-    ((pullback.lift_snd _ _ _).trans x.2.symm))
+    ((pullback.lift_snd _ _ _).trans x.property.symm))
   right_inv x := fiber_ext s (pullback.lift_fst _ _ _)
 
 lemma fiberEquivOfOpen_apply_left {U : Scheme.{u}} (f : U ⟶ Y) (s' : Spec (.of Ω) ⟶ U)
     (hs' : s' ≫ f = s) (P : Y.FiniteEtale) (x : (pullback.snd P.obj.hom f).GeometricFiber s') :
-    (fiberEquivOfOpen s f s' hs' P x).left = x.1 ≫ pullback.fst _ _ :=
+    (fiberEquivOfOpen s f s' hs' P x).left = x.val ≫ pullback.fst _ _ :=
   rfl
 
 
@@ -806,36 +806,36 @@ theorem fiber_quotientCocone :
       (fiber s).obj (quotientCocone D).pt :=
     fiberEquivOfOpen s f s' hs' (quotientCocone D).pt
   have hι : ∀ x : (K'.obj (SingleObj.star G)).hom.GeometricFiber s',
-      (x.1 ≫ ((F.mapCocone (quotientGluingData D).gluedCocone).ι.app
+      (x.val ≫ ((F.mapCocone (quotientGluingData D).gluedCocone).ι.app
         (SingleObj.star G)).left) ≫ pullback.fst _ _ =
-      (x.1 ≫ pullback.fst _ _) ≫ ((quotientGluingData D).gluedCocone.ι.app
+      (x.val ≫ pullback.fst _ _) ≫ ((quotientGluingData D).gluedCocone.ι.app
         (SingleObj.star G)).left := fun x ↦ by
     rw [Category.assoc, Category.assoc]
-    exact congr_arg (x.1 ≫ ·) (pullback.lift_fst _ _ _)
+    exact congr_arg (x.val ≫ ·) (pullback.lift_fst _ _ _)
   have hK (g : G) : ∀ x : (K'.obj (SingleObj.star G)).hom.GeometricFiber s',
-      (x.1 ≫ (K'.map g).left) ≫ pullback.fst _ _ =
-      (x.1 ≫ pullback.fst _ _) ≫ (D.map g).hom.left := fun x ↦ by
+      (x.val ≫ (K'.map g).left) ≫ pullback.fst _ _ =
+      (x.val ≫ pullback.fst _ _) ≫ (D.map g).hom.left := fun x ↦ by
     rw [Category.assoc, Category.assoc]
-    exact congr_arg (x.1 ≫ ·) (pullback.lift_fst _ _ _)
+    exact congr_arg (x.val ≫ ·) (pullback.lift_fst _ _ _)
   refine Relation.surjective_and_iff_eqvGen_of_equiv EW EQ
     (fun x : (K'.obj (SingleObj.star G)).hom.GeometricFiber s' ↦
-      (⟨x.1 ≫ ((F.mapCocone (quotientGluingData D).gluedCocone).ι.app (SingleObj.star G)).left,
+      (⟨x.val ≫ ((F.mapCocone (quotientGluingData D).gluedCocone).ι.app (SingleObj.star G)).left,
         by
           rw [Category.assoc]
-          exact (congr_arg (x.1 ≫ ·) (MorphismProperty.Over.w
+          exact (congr_arg (x.val ≫ ·) (MorphismProperty.Over.w
             ((F.mapCocone (quotientGluingData D).gluedCocone).ι.app (SingleObj.star G)))).trans
-            x.2⟩ :
+            x.property⟩ :
         (F.mapCocone (quotientGluingData D).gluedCocone).pt.hom.GeometricFiber s'))
     ((fiber s).map ((quotientCocone D).ι.app (SingleObj.star G)))
     (fun x ↦ fiber_ext s (hι x))
     (fun x y ↦ exists_congr fun g ↦ ⟨fun h ↦ fiber_ext s ?_, fun h ↦ ?_⟩)
     ⟨H₁, fun x y ↦ (Subtype.ext_iff).trans (H₂ x y)⟩
   · rw [fiber_map_left]
-    change (x.1 ≫ pullback.fst _ _) ≫ (D.map g).hom.left = y.1 ≫ pullback.fst _ _
+    change (x.val ≫ pullback.fst _ _) ≫ (D.map g).hom.left = y.val ≫ pullback.fst _ _
     rw [h, hK]
-  · let z : (K'.obj (SingleObj.star G)).hom.GeometricFiber s' := ⟨x.1 ≫ (K'.map g).left, by
+  · let z : (K'.obj (SingleObj.star G)).hom.GeometricFiber s' := ⟨x.val ≫ (K'.map g).left, by
       rw [Category.assoc]
-      exact (congr_arg (x.1 ≫ ·) (MorphismProperty.Over.w (K'.map g))).trans x.2⟩
+      exact (congr_arg (x.val ≫ ·) (MorphismProperty.Over.w (K'.map g))).trans x.property⟩
     have hz : EW z = EW y := by
       rw [← h]
       apply fiber_ext s

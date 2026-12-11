@@ -34,26 +34,26 @@ variable {k : Type u} [Field k] {X : Scheme.{u}}
 `[κ(x) : k]` many: the point is recovered from the `k`-embedding `κ(x) ↪ K` it induces. -/
 theorem Hom.card_fieldPoints_base_eq_le (f : X.Hom (Spec (.of k))) (K : Type u) [Field K]
     [Algebra k K] [Finite K] {x : X} (hx : x ∈ X.finitePoints) :
-    Nat.card {p : f.fieldPoints K // p.1.base (IsLocalRing.closedPoint K) = x} ≤
+    Nat.card {p : f.fieldPoints K // p.val.base (IsLocalRing.closedPoint K) = x} ≤
       f.degreeOver x := by
   let := (f.residueFieldAlgebraMap x).toAlgebra
   have : Finite (X.residueField x) := hx
   have : FiniteDimensional k (X.residueField x) := Module.Finite.of_finite
   -- the residue map of a rational point over `x`
-  let φ : {p : f.fieldPoints K // p.1.base (IsLocalRing.closedPoint K) = x} →
+  let φ : {p : f.fieldPoints K // p.val.base (IsLocalRing.closedPoint K) = x} →
       (X.residueField x ⟶ .of K) := fun p ↦
-    (X.residueFieldCongr p.2).inv ≫ (SpecToEquivOfField K X p.1.1).2
-  have hφ : ∀ p, (SpecToEquivOfField K X).symm ⟨x, φ p⟩ = p.1.1 := fun p ↦ by
-    rw [← (SpecToEquivOfField K X).symm_apply_apply p.1.1]
+    (X.residueFieldCongr p.property).inv ≫ (SpecToEquivOfField K X p.val.val).2
+  have hφ : ∀ p, (SpecToEquivOfField K X).symm ⟨x, φ p⟩ = p.val.val := fun p ↦ by
+    rw [← (SpecToEquivOfField K X).symm_apply_apply p.val.val]
     congr 1
     rw [SpecToEquivOfField_eq_iff]
-    exact ⟨p.2.symm, by simp [φ]⟩
+    exact ⟨p.property.symm, by simp [φ]⟩
   -- it is a `k`-embedding
-  let ψ : {p : f.fieldPoints K // p.1.base (IsLocalRing.closedPoint K) = x} →
+  let ψ : {p : f.fieldPoints K // p.val.base (IsLocalRing.closedPoint K) = x} →
       (X.residueField x →ₐ[k] K) := fun p ↦
     { toRingHom := (φ p).hom
       commutes' := fun c ↦ by
-        have h := p.1.2
+        have h := p.val.property
         rw [← hφ p] at h
         change (Spec.map (φ p) ≫ X.fromSpecResidueField x) ≫ f = _ at h
         rw [Category.assoc, ← f.specMap_residueFieldAlgebraMap x, ← Spec.map_comp,

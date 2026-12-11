@@ -289,7 +289,7 @@ private theorem exists_kernel_coordinates_aux {S : Scheme.{u}} (E : S.Modules)
         {x : Fin n → Γ(U.left, ⊤) //
           ∀ i, x i = ∑ j, (show Γ(U.left, ⊤) from U.hom.appTop (a i j)) * x j ^ p},
       ∀ (U W : S.Etale) (g : W ⟶ U) (s : K.obj.obj (op U)) (i : Fin n),
-        (c W (K.obj.map g.op s)).1 i = g.left.appTop ((c U s).1 i) := by
+        (c W (K.obj.map g.op s)).val i = g.left.appTop ((c U s).val i) := by
   refine ⟨fun U ↦ Equiv.ofBijective (fun s ↦ ⟨fun i ↦ e U (ι U s) i, fun i ↦
     (congrArg (fun y ↦ e U y i) (hfix U s)).symm.trans (hmat U _ i)⟩) ⟨?_, ?_⟩, ?_⟩
   · intro s t h
@@ -298,10 +298,10 @@ private theorem exists_kernel_coordinates_aux {S : Scheme.{u}} (E : S.Modules)
     funext i
     exact congrFun (congrArg Subtype.val h) i
   · intro x
-    obtain ⟨s, hs⟩ := hsurj U ((e U).symm x.1) <| (e U).injective <| funext fun i ↦ by
+    obtain ⟨s, hs⟩ := hsurj U ((e U).symm x.val) <| (e U).injective <| funext fun i ↦ by
       rw [hmat]
       simp only [LinearEquiv.apply_symm_apply]
-      exact (x.2 i).symm
+      exact (x.property i).symm
     refine ⟨s, Subtype.ext (funext fun i ↦ ?_)⟩
     simp [hs]
   · intro U W g s i
@@ -326,7 +326,7 @@ theorem exists_frobenius_linear_free_kernel_coordinates
         {x : Fin n → Γ(U.left, ⊤) //
           ∀ i, x i = ∑ j, (show Γ(U.left, ⊤) from U.hom.appTop (a i j)) * x j ^ p}),
       ∀ (U W : S.Etale) (g : W ⟶ U) (s : (kernel (F - 𝟙 _)).obj.obj (op U)) (i : Fin n),
-        (c W ((kernel (F - 𝟙 _)).obj.map g.op s)).1 i = g.left.appTop ((c U s).1 i) := by
+        (c W ((kernel (F - 𝟙 _)).obj.map g.op s)).val i = g.left.appTop ((c U s).val i) := by
   obtain ⟨e, hnat⟩ := exists_etale_free_frame_coordinates S E n α
   obtain ⟨a, hmat⟩ := exists_frobenius_matrix_aux E p n
     (fun g ↦ (Modules.etaleTensorSectionsSheaf E).obj.map g.op) (fun U ↦ F.hom.app (op U))

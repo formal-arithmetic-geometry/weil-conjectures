@@ -198,7 +198,7 @@ private noncomputable def reindexDiscrete
       Rep.DiscreteContinuousRep.{0, u, u + 1} A G where
   obj R := ⟨Rep.of (R.obj.ρ.comp e), fun x ↦ (R.property x).preimage he⟩
   map f := ObjectProperty.homMk (Rep.ofHom
-    ⟨f.hom.hom.toLinearMap, fun g ↦ f.hom.hom.2 (e g)⟩)
+    ⟨f.hom.hom.toLinearMap, fun g ↦ f.hom.hom.isIntertwining' (e g)⟩)
   map_id _ := rfl
   map_comp _ _ := rfl
 

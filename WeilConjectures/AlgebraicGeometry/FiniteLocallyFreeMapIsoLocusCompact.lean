@@ -58,7 +58,7 @@ theorem isCompact_moduleMapIsoLocus_inter {W : Scheme.{u}} (M N : W.Modules)
     IsCompact ((V : Set W) ∩ (moduleMapIsoLocus φ : Set W)) := by
   classical
   choose U hU hUV hxU hcompact using
-    fun x : V ↦ exists_affine_compact_isoLocus_neighbourhood M N φ V x x.2
+    fun x : V ↦ exists_affine_compact_isoLocus_neighbourhood M N φ V x x.property
   have hcover : (V : Set W) ⊆ ⋃ x : V, (U x : Set W) := by
     intro x hx
     exact Set.mem_iUnion.mpr ⟨⟨x, hx⟩, hxU ⟨x, hx⟩⟩

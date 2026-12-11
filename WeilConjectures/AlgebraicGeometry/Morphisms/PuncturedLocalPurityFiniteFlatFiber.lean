@@ -66,7 +66,7 @@ private theorem punctured_stalk_etale {L E : Scheme.{u}} [IsLocallyNoetherian L]
     apply Flat.of_stalkMap
     intro z
     exact (RingHom.Flat.respectsIso.arrow_mk_iso_iff
-      (morphismRestrictStalkMap p W z)).mpr (z.2 z.1 rfl)
+      (morphismRestrictStalkMap p W z)).mpr (z.property z.val rfl)
   have hUW : U ≤ a ⁻¹ᵁ W := by
     intro x hx
     have hxs : a x ⤳ s := by

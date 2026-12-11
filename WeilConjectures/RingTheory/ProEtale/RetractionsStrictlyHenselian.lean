@@ -186,7 +186,7 @@ theorem Algebra.Etale.exists_algHom_localization_atPrime_comap_eq
     have : σ (e a) = ((a : m) : A) * σ (0, Pi.single a ↑hu.unit⁻¹) := by
       rw [← hmul, map_mul, hσa]
     rw [this]
-    exact m.mul_mem_right _ (a : m).2
+    exact m.mul_mem_right _ (a : m).property
   have h10 : ((1, 0) : C') ∉ Ideal.comap σ m := by
     intro h
     rw [Ideal.mem_comap] at h

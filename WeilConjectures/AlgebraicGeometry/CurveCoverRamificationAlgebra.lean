@@ -93,6 +93,6 @@ theorem exists_not_dvd_ramificationIdx {R S : Type*} [CommRing R] [IsDomain R] [
   let := Fintype.ofFinite (p.primesOver S)
   rw [← sum_ramification_inertia_eq_finrank p S] at hℓ
   by_contra! h
-  exact hℓ (Finset.dvd_sum fun q _ ↦ (h q.1 q.2).mul_right _)
+  exact hℓ (Finset.dvd_sum fun q _ ↦ (h q.val q.property).mul_right _)
 
 end Ideal

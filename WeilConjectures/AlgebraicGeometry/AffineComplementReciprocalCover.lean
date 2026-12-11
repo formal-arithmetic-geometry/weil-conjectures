@@ -78,21 +78,21 @@ theorem exists_affine_complement_reciprocal_cover
     functionField_isFractionRing_of_isAffineOpen X U hU
   let C := (U : Set X)ᶜ
   let : Finite C := hfin.to_subtype
-  have hlocaldim (x : C) : ringKrullDim (X.presheaf.stalk x.1) = 1 :=
-    complement_stalk_dimension X hdim U hne x.1 x.2
+  have hlocaldim (x : C) : ringKrullDim (X.presheaf.stalk x.val) = 1 :=
+    complement_stalk_dimension X hdim U hne x.val x.property
   have hsurj (x : C) : Function.Surjective
       (Algebra.TensorProduct.productMap
         (IsScalarTower.toAlgHom ℤ Γ(X, U) X.functionField)
-        (IsScalarTower.toAlgHom ℤ (X.presheaf.stalk x.1) X.functionField)) := by
-    convert X.separated_affine_functionField_surjective U hU x.1 x.2 (hlocaldim x)
+        (IsScalarTower.toAlgHom ℤ (X.presheaf.stalk x.val) X.functionField)) := by
+    convert X.separated_affine_functionField_surjective U hU x.val x.property (hlocaldim x)
       using 1
     congr 1
   obtain ⟨f, hf, hfb⟩ := RingTheory.exists_inv_mem_jacobson_of_tensor_surjective
-    (fun x : C ↦ X.presheaf.stalk x.1) hlocaldim hsurj
+    (fun x : C ↦ X.presheaf.stalk x.val) hlocaldim hsurj
   choose b hb hbe using hfb
   have hrep (x : C) := X.presheaf.exists_germ_eq (b x)
   choose W hxW s hs using hrep
-  have (x : C) : Nonempty (W x) := ⟨⟨x.1, hxW x⟩⟩
+  have (x : C) : Nonempty (W x) := ⟨⟨x.val, hxW x⟩⟩
   have hfield (x : C) : X.germToFunctionField (W x) (s x) =
       (algebraMap Γ(X, U) X.functionField f)⁻¹ := by
     rw [← X.algebraMap_germ_eq_germToFunctionField (hxW x), hs x]
@@ -115,15 +115,15 @@ theorem exists_affine_complement_reciprocal_cover
     by_cases hx : x ∈ U
     · exact Or.inl hx
     · exact Or.inr (TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨x, hx⟩, hxW ⟨x, hx⟩⟩)
-  have hnonunit (x : C) (hxV : x.1 ∈ V) :
-      ¬ IsUnit (X.presheaf.germ V x.1 hxV g) := by
-    have heq : X.presheaf.germ V x.1 hxV g = b x := by
+  have hnonunit (x : C) (hxV : x.val ∈ V) :
+      ¬ IsUnit (X.presheaf.germ V x.val hxV g) := by
+    have heq : X.presheaf.germ V x.val hxV g = b x := by
       rw [← X.presheaf.germ_res_apply (TopologicalSpace.Opens.leISup W x)
-        x.1 (hxW x) g, hg x, hs x]
+        x.val (hxW x) g, hg x, hs x]
     rw [heq]
     have hb' := hb x
     rw [IsLocalRing.jacobson_eq_maximalIdeal _ bot_ne_top] at hb'
-    change b x ∈ IsLocalRing.maximalIdeal (X.presheaf.stalk x.1) at hb'
+    change b x ∈ IsLocalRing.maximalIdeal (X.presheaf.stalk x.val) at hb'
     rw [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff] at hb'
     exact hb'
   rcases isEmpty_or_nonempty C with hC | hC
@@ -138,7 +138,7 @@ theorem exists_affine_complement_reciprocal_cover
     exact (le_bot_iff.mp hle).trans (by simp [hV])
   · let : Nonempty C := hC
     let x₀ : C := Classical.choice hC
-    let : Nonempty V := ⟨⟨x₀.1,
+    let : Nonempty V := ⟨⟨x₀.val,
       TopologicalSpace.Opens.mem_iSup.mpr ⟨x₀, hxW x₀⟩⟩⟩
     let : Nonempty (U ⊓ V : X.Opens) :=
       ⟨⟨genericPoint X, generic_mem_open X U, generic_mem_open X V⟩⟩

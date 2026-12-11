@@ -67,13 +67,13 @@ sections. -/
 theorem bijective_app_top_of_bijective_stalk (hT₀ : IsClosed T₀)
     (hC : ∀ C : Set T, IsClosed C → IsIrreducible C → IsConnected (C ∩ T₀))
     {F : T.Sheaf AddCommGrpCat.{u}} {G : (TopCat.of T₀).Sheaf AddCommGrpCat.{u}}
-    (η : F.1 ⟶ (Presheaf.pushforward _
-      (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩ : TopCat.of T₀ ⟶ T)).obj G.1)
-    (φ : ∀ z : T₀, Presheaf.stalk F.presheaf z.1 ⟶ Presheaf.stalk G.presheaf z)
+    (η : F.obj ⟶ (Presheaf.pushforward _
+      (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩ : TopCat.of T₀ ⟶ T)).obj G.obj)
+    (φ : ∀ z : T₀, Presheaf.stalk F.presheaf z.val ⟶ Presheaf.stalk G.presheaf z)
     (hφ : ∀ z, Function.Bijective (φ z))
-    (hgerm : ∀ (z : T₀) (U : Opens T) (hz : z.1 ∈ U) (s : ToType (F.1.obj (op U))),
-      φ z (Presheaf.germ F.presheaf U z.1 hz s) =
-        Presheaf.germ G.presheaf ⟨Subtype.val ⁻¹' U, U.2.preimage continuous_subtypeVal⟩ z hz
+    (hgerm : ∀ (z : T₀) (U : Opens T) (hz : z.val ∈ U) (s : ToType (F.obj.obj (op U))),
+      φ z (Presheaf.germ F.presheaf U z.val hz s) =
+        Presheaf.germ G.presheaf ⟨Subtype.val ⁻¹' U, U.is_open'.preimage continuous_subtypeVal⟩ z hz
           (η.app (op U) s)) :
     Function.Bijective (η.app (op ⊤)) := by
   -- Every point of `T` specializes to a point of `T₀`.
@@ -81,9 +81,9 @@ theorem bijective_app_top_of_bijective_stalk (hT₀ : IsClosed T₀)
     obtain ⟨z, hz, hz₀⟩ := (hC _ isClosed_closure isIrreducible_singleton.closure).nonempty
     exact ⟨z, hz₀, specializes_iff_mem_closure.mpr hz⟩
   -- Sections over opens of `T₀` that are restrictions of global sections.
-  let res : ∀ U : Opens T, ToType (G.1.obj (op ⊤)) →
-      ToType (G.1.obj (op ⟨Subtype.val ⁻¹' U, U.2.preimage continuous_subtypeVal⟩)) :=
-    fun U ↦ G.1.map (homOfLE le_top).op
+  let res : ∀ U : Opens T, ToType (G.obj.obj (op ⊤)) →
+      ToType (G.obj.obj (op ⟨Subtype.val ⁻¹' U, U.is_open'.preimage continuous_subtypeVal⟩)) :=
+    fun U ↦ G.obj.map (homOfLE le_top).op
   constructor
   · -- Injectivity: germs along `T₀` determine a global section.
     intro a b hab
@@ -96,42 +96,42 @@ theorem bijective_app_top_of_bijective_stalk (hT₀ : IsClosed T₀)
       exact congrArg _ hab
     obtain ⟨W, hzW, iU, iV, e⟩ := Presheaf.germ_eq (U := ⊤) (V := ⊤) F.presheaf z True.intro
       True.intro a b h₁
-    have hyW : y ∈ W := hyz.mem_open W.2 hzW
+    have hyW : y ∈ W := hyz.mem_open W.is_open' hzW
     rw [← Presheaf.germ_res_apply F.presheaf iU y hyW,
       ← Presheaf.germ_res_apply F.presheaf iV y hyW, e]
   · -- Surjectivity.
     intro t
     -- Local representatives of `t` by sections over quasi-compact opens of `T`.
-    have hloc : ∀ z : T₀, ∃ (N : Opens T) (_ : IsCompact (N : Set T)) (_ : z.1 ∈ N)
-        (s : ToType (F.1.obj (op N))), η.app (op N) s = res N t := by
+    have hloc : ∀ z : T₀, ∃ (N : Opens T) (_ : IsCompact (N : Set T)) (_ : z.val ∈ N)
+        (s : ToType (F.obj.obj (op N))), η.app (op N) s = res N t := by
       intro z
       obtain ⟨a, ha⟩ := (hφ z).2 (Presheaf.germ G.presheaf ⊤ z True.intro t)
       obtain ⟨U, hzU, s₀, rfl⟩ := Presheaf.exists_germ_eq F.presheaf a
       rw [hgerm] at ha
       obtain ⟨W', hzW', iU, iV, e⟩ := Presheaf.germ_eq (V := ⊤) G.presheaf z hzU True.intro _ t ha
-      obtain ⟨V, hV, hVW'⟩ := isOpen_induced_iff.mp W'.2
+      obtain ⟨V, hV, hVW'⟩ := isOpen_induced_iff.mp W'.is_open'
       replace hVW' : Subtype.val ⁻¹' V = (W' : Set T₀) := hVW'
       obtain ⟨N, ⟨hNo, hNc⟩, hzN, hNUV⟩ :=
         PrespectralSpace.isTopologicalBasis.exists_subset_of_mem_open
-          (a := z.1) (u := U ∩ V) ⟨hzU, show z ∈ Subtype.val ⁻¹' V from hVW' ▸ hzW'⟩
-          (U.2.inter hV)
+          (a := z.val) (u := U ∩ V) ⟨hzU, show z ∈ Subtype.val ⁻¹' V from hVW' ▸ hzW'⟩
+          (U.is_open'.inter hV)
       have hNU : (⟨N, hNo⟩ : Opens T) ≤ U := fun x hx ↦ (hNUV hx).1
       have hNW' : (⟨Subtype.val ⁻¹' N, hNo.preimage continuous_subtypeVal⟩ : Opens T₀) ≤ W' :=
         fun x hx ↦ show x ∈ (W' : Set T₀) from hVW' ▸ (hNUV hx).2
-      refine ⟨⟨N, hNo⟩, hNc, hzN, F.1.map (homOfLE hNU).op s₀, ?_⟩
-      have := congrArg (G.1.map (homOfLE hNW').op) e
-      rw [← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply, ← G.1.map_comp,
-        ← G.1.map_comp] at this
+      refine ⟨⟨N, hNo⟩, hNc, hzN, F.obj.map (homOfLE hNU).op s₀, ?_⟩
+      have := congrArg (G.obj.map (homOfLE hNW').op) e
+      rw [← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply, ← G.obj.map_comp,
+        ← G.obj.map_comp] at this
       rw [← ConcreteCategory.comp_apply, η.naturality, ConcreteCategory.comp_apply]
       exact this
     choose N hNc hzN s hs using hloc
     -- A finite subcover of `T₀`.
     obtain ⟨I, hI⟩ := hT₀.isCompact.elim_finite_subcover (fun z : T₀ ↦ (N z : Set T))
-      (fun z ↦ (N z).2) (fun z hz ↦ Set.mem_iUnion.mpr ⟨⟨z, hz⟩, hzN _⟩)
+      (fun z ↦ (N z).is_open') (fun z hz ↦ Set.mem_iUnion.mpr ⟨⟨z, hz⟩, hzN _⟩)
     -- The finite family of local representatives.
-    let U : I → Opens T := fun m ↦ N m.1
-    let σ : ∀ m : I, ToType (F.1.obj (op (U m))) := fun m ↦ s m.1
-    have hσ : ∀ m, η.app (op (U m)) (σ m) = res (U m) t := fun m ↦ hs m.1
+    let U : I → Opens T := fun m ↦ N m.val
+    let σ : ∀ m : I, ToType (F.obj.obj (op (U m))) := fun m ↦ s m.val
+    have hσ : ∀ m, η.app (op (U m)) (σ m) = res (U m) t := fun m ↦ hs m.val
     have hcov : ∀ z ∈ T₀, ∃ m : I, z ∈ U m := fun z hz ↦ by
       obtain ⟨m, hm, hzm⟩ := Set.mem_iUnion₂.mp (hI hz)
       exact ⟨⟨m, hm⟩, hzm⟩
@@ -146,7 +146,7 @@ theorem bijective_app_top_of_bijective_stalk (hT₀ : IsClosed T₀)
       intro k l
       refine isOpen_iff_forall_mem_open.mpr fun y ⟨hk, hl, e⟩ ↦ ?_
       obtain ⟨W, hyW, iU, iV, e'⟩ := Presheaf.germ_eq F.presheaf y hk hl _ _ e
-      refine ⟨W, fun x hx ↦ ⟨iU.le hx, iV.le hx, ?_⟩, W.2, hyW⟩
+      refine ⟨W, fun x hx ↦ ⟨iU.le hx, iV.le hx, ?_⟩, W.is_open', hyW⟩
       rw [← Presheaf.germ_res_apply F.presheaf iU x hx,
         ← Presheaf.germ_res_apply F.presheaf iV x hx, e']
     have agree_gen : ∀ {k l y w}, y ⤳ w → Agree k l w → Agree k l y :=
@@ -169,15 +169,15 @@ theorem bijective_app_top_of_bijective_stalk (hT₀ : IsClosed T₀)
       by_contra hkl
       obtain ⟨w, ⟨hwc, hw₀⟩, hwu, hwv⟩ := hconn (⋃ m, ⋃ (_ : Agree k m y), (U m : Set T))
         (⋃ m, ⋃ (_ : ¬ Agree k m y), (U m : Set T))
-        (isOpen_iUnion fun m ↦ isOpen_iUnion fun _ ↦ (U m).2)
-        (isOpen_iUnion fun m ↦ isOpen_iUnion fun _ ↦ (U m).2)
+        (isOpen_iUnion fun m ↦ isOpen_iUnion fun _ ↦ (U m).is_open')
+        (isOpen_iUnion fun m ↦ isOpen_iUnion fun _ ↦ (U m).is_open')
         (fun w ⟨_, hw₀⟩ ↦ by
           obtain ⟨m, hm⟩ := hcov w hw₀
           by_cases h : Agree k m y
           · exact Or.inl (Set.mem_iUnion₂.mpr ⟨m, h, hm⟩)
           · exact Or.inr (Set.mem_iUnion₂.mpr ⟨m, h, hm⟩))
         ⟨wk, ⟨specializes_iff_mem_closure.mp hyk, hwk₀⟩, Set.mem_iUnion₂.mpr
-          ⟨k, ⟨hyk.mem_open (U k).2 hwk, hyk.mem_open (U k).2 hwk, rfl⟩, hwk⟩⟩
+          ⟨k, ⟨hyk.mem_open (U k).is_open' hwk, hyk.mem_open (U k).is_open' hwk, rfl⟩, hwk⟩⟩
         ⟨wl, ⟨specializes_iff_mem_closure.mp hyl, hwl₀⟩, Set.mem_iUnion₂.mpr ⟨l, hkl, hwl⟩⟩
       obtain ⟨m₁, h₁, hw₁⟩ := Set.mem_iUnion₂.mp hwu
       obtain ⟨m₂, h₂, hw₂⟩ := Set.mem_iUnion₂.mp hwv
@@ -185,12 +185,12 @@ theorem bijective_app_top_of_bijective_stalk (hT₀ : IsClosed T₀)
         (agree_T₀ m₁ m₂ w hw₀ hw₁ hw₂)))
     -- The points of `U i` where `σ i` may fail to agree with another `σ j`.
     let K : I → Set T := fun m ↦ (U m : Set T) ∩ T₀
-    have hK : ∀ m, IsCompact (K m) := fun m ↦ (hNc m.1).inter_right hT₀
+    have hK : ∀ m, IsCompact (K m) := fun m ↦ (hNc m.val).inter_right hT₀
     let Bd : I → Set T := fun i ↦
       (U i : Set T) ∩ ⋃ j, (generalizationHull (K j) ∩ {y | Agree i j y}ᶜ)
     have hBd : ∀ i, IsClosed[constructibleTopology T] (Bd i) := fun i ↦
       @IsClosed.inter T _ _ (constructibleTopology T)
-        ((hNc i.1).isClosed_constructibleTopology_of_isOpen (U i).2)
+        ((hNc i.val).isClosed_constructibleTopology_of_isOpen (U i).is_open')
         (@isClosed_iUnion_of_finite T I (constructibleTopology T) _ _ fun j ↦
           @IsClosed.inter T _ _ (constructibleTopology T)
             (hK j).isClosed_constructibleTopology_generalizationHull
@@ -204,13 +204,13 @@ theorem bijective_app_top_of_bijective_stalk (hT₀ : IsClosed T₀)
       exact hjnot (key y' i j ⟨z, hz, hy'y.trans hyz⟩ ⟨w, hw, hy'w⟩)
     -- The shrunk opens.
     let W : I → Opens T := fun i ↦
-      ⟨(U i : Set T) \ closure (Bd i), (U i).2.sdiff isClosed_closure⟩
+      ⟨(U i : Set T) \ closure (Bd i), (U i).is_open'.sdiff isClosed_closure⟩
     have hWU : ∀ i, W i ≤ U i := fun i y hy ↦ hy.1
     have hWcov : ∀ y, ∃ i, y ∈ W i := by
       intro y
       obtain ⟨z, hz₀, hyz⟩ := hspec y
       obtain ⟨i, hzi⟩ := hcov z hz₀
-      exact ⟨i, hyz.mem_open (U i).2 hzi, claim₁ i y ⟨z, ⟨hzi, hz₀⟩, hyz⟩⟩
+      exact ⟨i, hyz.mem_open (U i).is_open' hzi, claim₁ i y ⟨z, ⟨hzi, hz₀⟩, hyz⟩⟩
     have hWagree : ∀ i j y, y ∈ W i → y ∈ W j → Agree i j y := by
       intro i j y hyi hyj
       obtain ⟨z, hz₀, hyz⟩ := hspec y
@@ -229,20 +229,20 @@ theorem bijective_app_top_of_bijective_stalk (hT₀ : IsClosed T₀)
       (fun y _ ↦ by
         obtain ⟨i, hi⟩ := hWcov y
         exact Opens.mem_iSup.mpr ⟨i, hi⟩)
-      (fun i ↦ F.1.map (homOfLE (hWU i)).op (σ i)) (fun i j ↦ by
+      (fun i ↦ F.obj.map (homOfLE (hWU i)).op (σ i)) (fun i j ↦ by
         refine Presheaf.section_ext F _ _ _ fun y hy ↦ ?_
         obtain ⟨_, _, e⟩ := hWagree i j y hy.1 hy.2
         simpa only [Presheaf.germ_res_apply] using e)
     refine ⟨σ', Presheaf.section_ext G _ _ _ fun z hz ↦ ?_⟩
-    obtain ⟨i, hzi⟩ := hcov z.1 z.2
-    have hzW : z.1 ∈ W i := ⟨hzi, claim₁ i z.1 ⟨z.1, ⟨hzi, z.2⟩, specializes_rfl⟩⟩
-    have h₁ : Presheaf.germ F.presheaf ⊤ z.1 True.intro σ' =
-        Presheaf.germ F.presheaf (U i) z.1 hzi (σ i) := by
-      rw [← Presheaf.germ_res_apply F.presheaf (homOfLE le_top : W i ⟶ ⊤) z.1 hzW, hσ' i,
+    obtain ⟨i, hzi⟩ := hcov z.val z.property
+    have hzW : z.val ∈ W i := ⟨hzi, claim₁ i z.val ⟨z.val, ⟨hzi, z.property⟩, specializes_rfl⟩⟩
+    have h₁ : Presheaf.germ F.presheaf ⊤ z.val True.intro σ' =
+        Presheaf.germ F.presheaf (U i) z.val hzi (σ i) := by
+      rw [← Presheaf.germ_res_apply F.presheaf (homOfLE le_top : W i ⟶ ⊤) z.val hzW, hσ' i,
         Presheaf.germ_res_apply]
-    calc _ = φ z (Presheaf.germ F.presheaf ⊤ z.1 True.intro σ') :=
+    calc _ = φ z (Presheaf.germ F.presheaf ⊤ z.val True.intro σ') :=
           (hgerm z ⊤ True.intro σ').symm
-      _ = φ z (Presheaf.germ F.presheaf (U i) z.1 hzi (σ i)) := by rw [h₁]
+      _ = φ z (Presheaf.germ F.presheaf (U i) z.val hzi (σ i)) := by rw [h₁]
       _ = _ := hgerm z (U i) hzi (σ i)
       _ = _ := by
         rw [hσ i]
@@ -269,22 +269,22 @@ theorem bijective_unit_app_top (hT₀ : IsClosed T₀)
     AddCommGrpCat.{u} (Opens.grothendieckTopology T) (Opens.grothendieckTopology (TopCat.of T₀))
   have hb : Function.Bijective ((adj.unit.app F).hom.app (op ⊤)) := by
     refine bijective_app_top_of_bijective_stalk hT₀ hC (adj.unit.app F).hom
-      (fun z ↦ Presheaf.stalkPullbackHom _ ι₀ F.1 z ≫
+      (fun z ↦ Presheaf.stalkPullbackHom _ ι₀ F.obj z ≫
         (Presheaf.stalkFunctor (X := TopCat.of T₀) AddCommGrpCat.{u} z).map
           (toSheafify (Opens.grothendieckTopology (TopCat.of T₀))
-            ((Presheaf.pullback _ ι₀).obj F.1))) (fun z ↦ ?_) (fun z U hz s ↦ ?_)
-    · have : IsIso (Presheaf.stalkPullbackHom AddCommGrpCat.{u} ι₀ F.1 z) :=
-        (Presheaf.stalkPullbackIso AddCommGrpCat.{u} ι₀ F.1 z).isIso_hom
+            ((Presheaf.pullback _ ι₀).obj F.obj))) (fun z ↦ ?_) (fun z U hz s ↦ ?_)
+    · have : IsIso (Presheaf.stalkPullbackHom AddCommGrpCat.{u} ι₀ F.obj z) :=
+        (Presheaf.stalkPullbackIso AddCommGrpCat.{u} ι₀ F.obj z).isIso_hom
       have := Presheaf.stalkFunctor_map_unit_toSheafify_isIso z AddCommGrpCat.{u}
-        ((Presheaf.pullback _ ι₀).obj F.1)
+        ((Presheaf.pullback _ ι₀).obj F.obj)
       exact ConcreteCategory.bijective_of_isIso _
     · have hu : (adj.unit.app F).hom.app (op U) =
-          ((Presheaf.pullbackPushforwardAdjunction AddCommGrpCat.{u} ι₀).unit.app F.1).app
+          ((Presheaf.pullbackPushforwardAdjunction AddCommGrpCat.{u} ι₀).unit.app F.obj).app
               (op U) ≫
             (toSheafify (Opens.grothendieckTopology (TopCat.of T₀))
-              ((Presheaf.pullback _ ι₀).obj F.1)).app (op ((Opens.map ι₀).obj U)) := rfl
+              ((Presheaf.pullback _ ι₀).obj F.obj)).app (op ((Opens.map ι₀).obj U)) := rfl
       have h₁ := ConcreteCategory.congr_hom
-        (Presheaf.germ_stalkPullbackHom AddCommGrpCat.{u} ι₀ F.1 z U hz) s
+        (Presheaf.germ_stalkPullbackHom AddCommGrpCat.{u} ι₀ F.obj z U hz) s
       rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply] at h₁
       rw [hu, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply]
       erw [h₁]

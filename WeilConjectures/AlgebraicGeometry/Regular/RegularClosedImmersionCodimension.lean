@@ -34,9 +34,9 @@ The condition is imposed along the source, so it includes open-and-closed immers
 codimension zero and empty sources. No constancy or rank theorem is built into the data. -/
 def IsRegularClosedImmersionWithCodimension {Y X : Scheme.{u}}
     (i : Y ⟶ X) (c : Y → ℕ) : Prop :=
-  IsClosedImmersion i ∧ ∀ y : Y, ∃ U : X.affineOpens, i y ∈ U.1 ∧
-    ∃ a : List Γ(X, U.1), a.length = c y ∧
-      RingTheory.Sequence.IsRegular Γ(X, U.1) a ∧
-      Ideal.ofList a = RingHom.ker (i.app U.1).hom
+  IsClosedImmersion i ∧ ∀ y : Y, ∃ U : X.affineOpens, i y ∈ U.val ∧
+    ∃ a : List Γ(X, U.val), a.length = c y ∧
+      RingTheory.Sequence.IsRegular Γ(X, U.val) a ∧
+      Ideal.ofList a = RingHom.ker (i.app U.val).hom
 
 end AlgebraicGeometry

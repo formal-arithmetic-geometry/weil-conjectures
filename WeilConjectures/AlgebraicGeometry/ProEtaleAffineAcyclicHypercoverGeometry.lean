@@ -96,10 +96,10 @@ private noncomputable abbrev sheafRealization
   by
     let : HasSheafify J (Type (u + 1)) :=
       inferInstanceAs (HasSheafify J (Type (max (u + 1) u)))
-    let : HasCoproducts.{u + 1} (Sheaf J (Type (u + 1))) := fun I ↦
+    let : HasCoproducts.{u + 1} (Sheaf J (Type (u + 1))) := .mk fun I ↦
       Sheaf.instHasColimitsOfShape
     let : HasCoproducts.{u + 1} (Over (J.uliftYoneda.{u + 1}.obj T)) :=
-      fun I ↦ CategoryTheory.Over.instHasColimitsOfShape
+      .mk fun I ↦ CategoryTheory.Over.instHasColimitsOfShape
     exact (FormalCoproduct.eval _ _).obj (Over.post J.uliftYoneda.{u + 1})
 
 private noncomputable def restrictedFamilyYoneda (C : Type (u + 1)) [Category.{u} C] :
@@ -275,10 +275,10 @@ private theorem sheafRealization_preservesFiniteLimits {C : Type (u + 1)} [Categ
     PreservesFiniteLimits (sheafRealization J T) := by
   let : HasSheafify J (Type (u + 1)) :=
     inferInstanceAs (HasSheafify J (Type (max (u + 1) u)))
-  let : HasCoproducts.{u + 1} (Sheaf J (Type (u + 1))) := fun I ↦
+  let : HasCoproducts.{u + 1} (Sheaf J (Type (u + 1))) := .mk fun I ↦
     Sheaf.instHasColimitsOfShape
   let : HasCoproducts.{u + 1} (Over (J.uliftYoneda.{u + 1}.obj T)) :=
-    fun I ↦ CategoryTheory.Over.instHasColimitsOfShape
+    .mk fun I ↦ CategoryTheory.Over.instHasColimitsOfShape
   let H := FormalCoproduct.uliftYoneda.{u + 1} (C := C)
   let S := presheafToSheaf J (Type (u + 1))
   have : PreservesLimits H := familyYoneda_preservesLimits C
@@ -341,10 +341,10 @@ private theorem sheafRealization_map_epi {C : Type (u + 1)} [Category.{u} C]
         (fun i ↦ (f.φ i.val ≫ eqToHom (congrArg Y.obj i.property)).left) ∈
           J (Y.obj j).left) :
     Epi ((sheafRealization J.toGrothendieck T).map f) := by
-  let : HasCoproducts.{u + 1} (Sheaf J.toGrothendieck (Type (u + 1))) := fun I ↦
+  let : HasCoproducts.{u + 1} (Sheaf J.toGrothendieck (Type (u + 1))) := .mk fun I ↦
     Sheaf.instHasColimitsOfShape
   let : HasCoproducts.{u + 1} (Over (J.toGrothendieck.uliftYoneda.{u + 1}.obj T)) :=
-    fun I ↦ CategoryTheory.Over.instHasColimitsOfShape
+    .mk fun I ↦ CategoryTheory.Over.instHasColimitsOfShape
   constructor
   intro Z g h hgh
   apply Sigma.hom_ext
@@ -512,10 +512,10 @@ theorem exists_affine_hypercover_geometry
   have : PreservesFiniteLimits (Over.post Y (X := W)) := inferInstance
   let : HasPushouts (Sheaf (topology X) (Type (u + 1))) :=
     Sheaf.instHasColimitsOfShape
-  let : HasCoproducts.{u + 1} (Sheaf (topology X) (Type (u + 1))) := fun I ↦
+  let : HasCoproducts.{u + 1} (Sheaf (topology X) (Type (u + 1))) := .mk fun I ↦
     Sheaf.instHasColimitsOfShape
   let : HasCoproducts.{u + 1} (Over (Y.obj W)) :=
-    fun I ↦ CategoryTheory.Over.instHasColimitsOfShape
+    .mk fun I ↦ CategoryTheory.Over.instHasColimitsOfShape
   let R := GeometryRealization.sheafRealization (topology X) W
   have : PreservesFiniteLimits R :=
     GeometryRealization.sheafRealization_preservesFiniteLimits (topology X) W

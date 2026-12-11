@@ -58,7 +58,7 @@ private theorem set_constant_sections_bijective (X : Scheme.{u}) [ConnectedSpace
   let j : S ⟶ (sheafForget X.smallEtaleTopology).obj
       ((constantSheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}).obj A) :=
     (constantSheaf X.smallEtaleTopology (Type (u + 1))).map i ≫ c.hom
-  have hi : Mono i := (CategoryTheory.mono_iff_injective i).2 FreeAbelianGroup.of_injective
+  have hi : Mono i := (CategoryTheory.mono_iff_injective i).2 FreeAddCommGroup.of_injective
   have hconst : Mono ((Functor.const X.Etaleᵒᵖ).map i) :=
     (NatTrans.mono_iff_mono_app _).2 (fun _ ↦ hi)
   have hmap : Mono ((constantSheaf X.smallEtaleTopology (Type (u + 1))).map i) :=
@@ -87,7 +87,7 @@ private theorem set_constant_sections_bijective (X : Scheme.{u}) [ConnectedSpace
   have hA := bijective_toSheafify_app_terminal X A
   constructor
   · intro e e' he
-    apply FreeAbelianGroup.of_injective
+    apply FreeAddCommGroup.of_injective
     apply hA.injective
     exact (hjunit T e).symm.trans ((congrArg (j.hom.app (Opposite.op T)) he).trans (hjunit T e'))
   · intro σ

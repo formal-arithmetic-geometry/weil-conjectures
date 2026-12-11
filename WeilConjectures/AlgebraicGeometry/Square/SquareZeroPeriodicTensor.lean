@@ -118,7 +118,7 @@ private theorem periodicComplex_d_succ (ht : t ^ 2 = 0) (n : ℕ) :
 private theorem periodicComplex_d_ne (ht : t ^ 2 = 0) (i j : ℕ)
     (h : i ≠ j + 1) : (periodicComplex R t ht).d i j = 0 := by
   exact ChainComplex.of_d_ne (fun _ : ℕ ↦ ModuleCat.of R R)
-    (fun _ ↦ periodicDifferential R t) h
+    (fun _ ↦ periodicDifferential R t) h.symm
 
 private theorem periodicComplex_exactAt_succ (ht : t ^ 2 = 0)
     (hann : ∀ a : R, t * a = 0 ↔ a ∈ Ideal.span ({t} : Set R)) (n : ℕ) :
@@ -370,7 +370,7 @@ private local instance intrinsicWeakSheafify : HasWeakSheafify J AddCommGrpCat.{
 private local instance intrinsicAbelian : Abelian 𝒜 := inferInstance
 
 private local instance intrinsicCoproducts : HasCoproducts.{0} 𝒜 := by
-  intro I
+  refine ⟨fun I ↦ ?_⟩
   have : HasColimitsOfShape (Discrete I) (PresheafOfModules.{r}
       ((sheafCompose J (forget₂ CommRingCat.{r} RingCat.{r})).obj R).obj) :=
     PresheafOfModules.hasColimitsOfShape _ _

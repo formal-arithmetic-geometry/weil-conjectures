@@ -41,12 +41,12 @@ theorem exists_affine_structure_algebra (S : Scheme.{u}) (A : S.CommAlgebraSheaf
     ∃ (X : Scheme.{u}) (f : X ⟶ S), IsAffineHom f ∧ Nonempty (A ≅ 𝒪⁎ f) := by
   obtain ⟨hsquares, hcomp, hid⟩ := quasi_coherent_algebra_affine_inclusion S A hA
   let F : S.affineOpens ⥤ Scheme.{u} :=
-    { obj := fun U ↦ Spec (A.right.obj.obj (op U.1))
+    { obj := fun U ↦ Spec (A.right.obj.obj (op U.val))
       map := fun {U V} h ↦ Spec.map (A.right.obj.map (homOfLE h.le).op)
       map_id := fun U ↦ hid U
       map_comp := fun {U V W} h k ↦ (hcomp U V W h.le k.le).symm }
   let t : F ⟶ S.directedAffineCover.functorOfLocallyDirected :=
-    { app := fun U ↦ Spec.map (A.hom.hom.app (op U.1)) ≫ U.2.isoSpec.inv
+    { app := fun U ↦ Spec.map (A.hom.hom.app (op U.val)) ≫ U.property.isoSpec.inv
       naturality := fun {U V} h ↦ (hsquares U V h.le).2.1.w }
   let d : S.directedAffineCover.RelativeGluingData :=
     { functor := F

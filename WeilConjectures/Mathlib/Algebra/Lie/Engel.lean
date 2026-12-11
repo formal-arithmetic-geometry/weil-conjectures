@@ -40,9 +40,9 @@ theorem exists_forall_apply_eq_zero_and_isNilpotent [Nontrivial M]
     (A : LieSubalgebra k (Module.End k M)) (hA : ∀ X ∈ A, IsNilpotent X) :
     (∃ v : M, v ≠ 0 ∧ ∀ X ∈ A, X v = 0) ∧ LieRing.IsNilpotent A := by
   have hM : LieModule.IsNilpotent A M :=
-    (LieModule.isNilpotent_iff_forall' (R := k)).mpr fun X ↦ hA X X.2
+    (LieModule.isNilpotent_iff_forall' (R := k)).mpr fun X ↦ hA X X.property
   refine ⟨?_, (LieAlgebra.isNilpotent_iff_forall (R := k)).mpr fun X ↦
-    LieAlgebra.isNilpotent_ad_of_isNilpotent (hA X X.2)⟩
+    LieAlgebra.isNilpotent_ad_of_isNilpotent (hA X X.property)⟩
   have := nontrivial_max_triv_of_isNilpotent k A M
   obtain ⟨⟨v, hv⟩, hv0⟩ := exists_ne (0 : maxTrivSubmodule k A M)
   refine ⟨v, fun h ↦ hv0 (Subtype.ext h), fun X hX ↦ ?_⟩
@@ -56,7 +56,7 @@ theorem exists_basis_toMatrix_apply_eq_zero_of_le (A : LieSubalgebra k (Module.E
     ∃ b : Module.Basis (Fin (Module.finrank k M)) k M,
       ∀ X ∈ A, ∀ i j, j ≤ i → LinearMap.toMatrix b b X i j = 0 := by
   have hM : LieModule.IsNilpotent A M :=
-    (LieModule.isNilpotent_iff_forall' (R := k)).mpr fun X ↦ hA X X.2
+    (LieModule.isNilpotent_iff_forall' (R := k)).mpr fun X ↦ hA X X.property
   obtain ⟨l, hl⟩ := (LieModule.isNilpotent_iff_exists_ucs_eq_top k (L := A) (M := M)).mp hM
   -- Every proper subspace `W` misses a vector that all elements of `A` send into `W`: otherwise
   -- `W` would contain the whole upper central series of `M`.

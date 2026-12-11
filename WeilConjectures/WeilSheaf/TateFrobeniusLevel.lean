@@ -126,7 +126,7 @@ lemma geometricFrobeniusAlgEquivOfAlgebraic_apply_of_pow_eq_one (n : ℕ)
   have h := modularCyclotomicCharacter.spec (AlgebraicClosure k)
     (HasEnoughRootsOfUnity.natCard_rootsOfUnity (AlgebraicClosure k) (ℓ ^ n))
     (FiniteField.geometricFrobeniusAlgEquivOfAlgebraic k (AlgebraicClosure k)).toRingEquiv
-    (rootsOfUnity.mkOfPowEq ζ hζ).2
+    (rootsOfUnity.mkOfPowEq ζ hζ).property
   unfold geometricFrobeniusModularCharacter
   simpa using h
 

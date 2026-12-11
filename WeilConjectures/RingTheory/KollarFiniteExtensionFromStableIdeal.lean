@@ -149,7 +149,7 @@ theorem kollar_finite_extension_of_stable_ideal (R : Type u)
         exact ⟨a + b, Ideal.add_mem _ ha hb, map_add φ a b⟩
       smul_mem' := by
         rintro z w ⟨a, ha, rfl⟩
-        obtain ⟨b, hb, heq⟩ := (e z).2 a ha
+        obtain ⟨b, hb, heq⟩ := (e z).property a ha
         refine ⟨b, hb, ?_⟩
         apply e.injective
         apply Subtype.ext
@@ -172,8 +172,8 @@ theorem kollar_finite_extension_of_stable_ideal (R : Type u)
     exact ⟨a, ha⟩
   · rintro ⟨z, hz⟩
     have hzero := (hz x).mpr hx
-    have hzero' : i x * (e z).1 = 0 := by
-      simpa [φ, e, eRing] using congrArg (fun w ↦ (e w).1) hzero
+    have hzero' : i x * (e z).val = 0 := by
+      simpa [φ, e, eRing] using congrArg (fun w ↦ (e w).val) hzero
     have hz0 : z = 0 := by
       apply e.injective
       apply Subtype.ext

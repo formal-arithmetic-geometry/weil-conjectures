@@ -46,7 +46,7 @@ lemma TopologicalSpace.NoetherianSpace.exists_finite_forall_isLocallyConstant
       ∀ {β : Type*} (f : X → β), IsLocallyConstant f → f x = f (p i) := by
   have hfin := TopologicalSpace.NoetherianSpace.finite_irreducibleComponents (α := X)
   refine ⟨irreducibleComponents X, hfin.to_subtype,
-    fun Z ↦ Z.2.1.nonempty.some,
+    fun Z ↦ Z.property.1.nonempty.some,
     fun x ↦ ⟨⟨irreducibleComponent x, irreducibleComponent_mem_irreducibleComponents x⟩,
       fun f hf ↦ ?_⟩⟩
   exact hf.apply_eq_of_isPreconnected

@@ -42,29 +42,29 @@ private lemma congrIso_inv_d (f g : X ⟶ S) (h : f = g)
 
 /-- The affine-chart differential comparison preserves the universal derivation. -/
 theorem relativeDifferentials_affine_chart_derivation (f : X ⟶ S)
-    (U : X.affineOpens) (V : S.affineOpens) (hUV : U.1 ≤ f ⁻¹ᵁ V.1) :
-    ∃ T : f.relativeDifferentials.restrict U.2.fromSpec ≅
-        (Spec.map (f.appLE V.1 U.1 hUV)).relativeDifferentials,
-      T = f.relativeDifferentialsRestrictIso U.2.fromSpec ≪≫
+    (U : X.affineOpens) (V : S.affineOpens) (hUV : U.val ≤ f ⁻¹ᵁ V.val) :
+    ∃ T : f.relativeDifferentials.restrict U.property.fromSpec ≅
+        (Spec.map (f.appLE V.val U.val hUV)).relativeDifferentials,
+      T = f.relativeDifferentialsRestrictIso U.property.fromSpec ≪≫
         Scheme.Hom.relativeDifferentialsCongr _
-          (IsAffineOpen.SpecMap_appLE_fromSpec f V.2 U.2 hUV).symm ≪≫
+          (IsAffineOpen.SpecMap_appLE_fromSpec f V.property U.property hUV).symm ≪≫
         Scheme.Hom.relativeDifferentialsCompIso _ _ ∧
-    ∀ b : Γ(Spec Γ(X, U.1), ⊤),
+    ∀ b : Γ(Spec Γ(X, U.val), ⊤),
       T.inv.val.app (op ⊤)
-        ((Spec.map (f.appLE V.1 U.1 hUV)).relativeDifferentialsDerivation.d b) =
-          f.relativeDifferentialsDerivation.d ((U.2.fromSpec.appIso ⊤).inv b) := by
+        ((Spec.map (f.appLE V.val U.val hUV)).relativeDifferentialsDerivation.d b) =
+          f.relativeDifferentialsDerivation.d ((U.property.fromSpec.appIso ⊤).inv b) := by
   refine ⟨_, rfl, ?_⟩
   intro b
   simp only [Iso.trans_inv]
   conv_lhs =>
-    rw [modules_comp_app (X := Spec Γ(X, U.1))]
+    rw [modules_comp_app (X := Spec Γ(X, U.val))]
     arg 2
-    rw [modules_comp_app (X := Spec Γ(X, U.1))]
+    rw [modules_comp_app (X := Spec Γ(X, U.val))]
     arg 2
     rw [compIso_inv_d]
   conv_lhs =>
     arg 2
     rw [congrIso_inv_d]
-  exact f.relativeDifferentialsToRestrict_app_d U.2.fromSpec b
+  exact f.relativeDifferentialsToRestrict_app_d U.property.fromSpec b
 
 end AlgebraicGeometry

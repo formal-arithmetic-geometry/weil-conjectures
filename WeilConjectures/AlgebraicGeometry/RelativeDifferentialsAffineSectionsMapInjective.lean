@@ -26,21 +26,22 @@ variable {X S : Scheme.{u}}
 set_option backward.isDefEq.respectTransparency false in
 /-- The affine comparison map is injective. -/
 theorem relativeDifferentials_affine_sections_map_injective (f : X ⟶ S)
-    (U : X.affineOpens) (V : S.affineOpens) (hUV : U.1 ≤ f ⁻¹ᵁ V.1)
-    (e : CommRingCat.KaehlerDifferential (f.appLE V.1 U.1 hUV) →ₗ[Γ(X, U.1)]
-      Γ(f.relativeDifferentials, U.1))
-    (he : ∀ a : Γ(X, U.1), e (CommRingCat.KaehlerDifferential.d a) =
-      f.relativeDifferentialsDerivation.d (X := op U.1) a) : Function.Injective e := by
-  let φ := f.appLE V.1 U.1 hUV
+    (U : X.affineOpens) (V : S.affineOpens) (hUV : U.val ≤ f ⁻¹ᵁ V.val)
+    (e : CommRingCat.KaehlerDifferential (f.appLE V.val U.val hUV) →ₗ[Γ(X, U.val)]
+      Γ(f.relativeDifferentials, U.val))
+    (he : ∀ a : Γ(X, U.val), e (CommRingCat.KaehlerDifferential.d a) =
+      f.relativeDifferentialsDerivation.d (X := op U.val) a) : Function.Injective e := by
+  let φ := f.appLE V.val U.val hUV
   obtain ⟨T, _, hd⟩ := relativeDifferentials_affine_chart_derivation f U V hUV
-  have hW : U.1 ≤ U.2.fromSpec ''ᵁ ⊤ := by
-    rw [Scheme.Hom.image_top_eq_opensRange, U.2.opensRange_fromSpec]
-  have hid : (homOfLE (U.2.fromSpec_image_le ⊤)).op ≫ (homOfLE hW).op =
-      𝟙 (op U.1) := Subsingleton.elim _ _
-  let L : (moduleSpecΓFunctor.obj (f.relativeDifferentials.restrict U.2.fromSpec)) →ₗ[Γ(X, U.1)]
-      Γ(f.relativeDifferentials, U.1) :=
+  have hW : U.val ≤ U.property.fromSpec ''ᵁ ⊤ := by
+    rw [Scheme.Hom.image_top_eq_opensRange, U.property.opensRange_fromSpec]
+  have hid : (homOfLE (U.property.fromSpec_image_le ⊤)).op ≫ (homOfLE hW).op =
+      𝟙 (op U.val) := Subsingleton.elim _ _
+  let L : (moduleSpecΓFunctor.obj (f.relativeDifferentials.restrict U.property.fromSpec)) →ₗ[Γ(X,
+      U.val)]
+      Γ(f.relativeDifferentials, U.val) :=
     { toFun := fun z ↦ f.relativeDifferentials.presheaf.map (homOfLE hW).op
-        ((f.relativeDifferentials.restrictAppIso U.2.fromSpec ⊤).hom z)
+        ((f.relativeDifferentials.restrictAppIso U.property.fromSpec ⊤).hom z)
       map_add' := by intros; simp
       map_smul' := by
         intro r z
@@ -49,33 +50,33 @@ theorem relativeDifferentials_affine_sections_map_injective (f : X ⟶ S)
         simp only [CategoryTheory.Functor.map_id, ConcreteCategory.id_apply, RingHom.id_apply] }
   let C := L.comp ((moduleSpecΓFunctor.map T.inv).hom.comp
     (relativeDifferentialsSpecΓHom φ).hom)
-  have hgen (a : Γ(X, U.1)) : C (CommRingCat.KaehlerDifferential.d a) =
+  have hgen (a : Γ(X, U.val)) : C (CommRingCat.KaehlerDifferential.d a) =
       f.relativeDifferentialsDerivation.d a := by
     change f.relativeDifferentials.presheaf.map (homOfLE hW).op
-      ((f.relativeDifferentials.restrictAppIso U.2.fromSpec ⊤).hom
+      ((f.relativeDifferentials.restrictAppIso U.property.fromSpec ⊤).hom
         ((moduleSpecΓFunctor.map T.inv).hom
           ((relativeDifferentialsSpecΓHom φ).hom (CommRingCat.KaehlerDifferential.d a)))) = _
     rw [relativeDifferentialsSpecΓHom_d]
     change f.relativeDifferentials.presheaf.map (homOfLE hW).op
       (T.inv.val.app (op ⊤) ((Spec.map φ).relativeDifferentialsDerivation.d
-        ((Scheme.ΓSpecIso Γ(X, U.1)).inv a))) = _
+        ((Scheme.ΓSpecIso Γ(X, U.val)).inv a))) = _
     rw [hd]
     change f.relativeDifferentials.val.map (homOfLE hW).op
       (f.relativeDifferentialsDerivation.d _) = _
     refine (f.relativeDifferentialsDerivation.d_map (homOfLE hW).op
-      ((U.2.fromSpec.appIso ⊤).inv ((Scheme.ΓSpecIso Γ(X, U.1)).inv a))).symm.trans ?_
+      ((U.property.fromSpec.appIso ⊤).inv ((Scheme.ΓSpecIso Γ(X, U.val)).inv a))).symm.trans ?_
     apply congrArg f.relativeDifferentialsDerivation.d
-    have hr : (U.2.fromSpec.appIso ⊤).inv ((Scheme.ΓSpecIso Γ(X, U.1)).inv a) =
-        X.presheaf.map (homOfLE (U.2.fromSpec_image_le ⊤)).op a := by
+    have hr : (U.property.fromSpec.appIso ⊤).inv ((Scheme.ΓSpecIso Γ(X, U.val)).inv a) =
+        X.presheaf.map (homOfLE (U.property.fromSpec_image_le ⊤)).op a := by
       have ht : (TopologicalSpace.Opens.leTop
-          (⊤ : (Spec Γ(X, U.1)).Opens)).op = 𝟙 (op ⊤) := Subsingleton.elim _ _
+          (⊤ : (Spec Γ(X, U.val)).Opens)).op = 𝟙 (op ⊤) := Subsingleton.elim _ _
       simpa only [ConcreteCategory.comp_apply, ht, CategoryTheory.Functor.map_id,
         ConcreteCategory.id_apply] using
-          ConcreteCategory.congr_hom (U.2.ΓSpecIso_inv_map_appIso_inv ⊤) a
+          ConcreteCategory.congr_hom (U.property.ΓSpecIso_inv_map_appIso_inv ⊤) a
     change X.presheaf.map (homOfLE hW).op
-      ((U.2.fromSpec.appIso ⊤).inv ((Scheme.ΓSpecIso Γ(X, U.1)).inv a)) = a
+      ((U.property.fromSpec.appIso ⊤).inv ((Scheme.ΓSpecIso Γ(X, U.val)).inv a)) = a
     rw [hr, ← Functor.map_comp_apply, hid]
-    exact ConcreteCategory.congr_hom (X.presheaf.map_id (op U.1)) a
+    exact ConcreteCategory.congr_hom (X.presheaf.map_id (op U.val)) a
   have heC : ModuleCat.ofHom e = ModuleCat.ofHom C := by
     apply CommRingCat.KaehlerDifferential.ext
     intro a
@@ -85,17 +86,17 @@ theorem relativeDifferentials_affine_sections_map_injective (f : X ⟶ S)
   have hL : Function.Injective L := by
     intro z w hzw
     apply (ConcreteCategory.bijective_of_isIso
-      (f.relativeDifferentials.restrictAppIso U.2.fromSpec ⊤).hom).1
-    have hid' : (homOfLE hW).op ≫ (homOfLE (U.2.fromSpec_image_le ⊤)).op =
-        𝟙 (op (U.2.fromSpec ''ᵁ ⊤)) := Subsingleton.elim _ _
+      (f.relativeDifferentials.restrictAppIso U.property.fromSpec ⊤).hom).1
+    have hid' : (homOfLE hW).op ≫ (homOfLE (U.property.fromSpec_image_le ⊤)).op =
+        𝟙 (op (U.property.fromSpec ''ᵁ ⊤)) := Subsingleton.elim _ _
     have h := congrArg
-      (f.relativeDifferentials.presheaf.map (homOfLE (U.2.fromSpec_image_le ⊤)).op) hzw
-    change f.relativeDifferentials.presheaf.map (homOfLE (U.2.fromSpec_image_le ⊤)).op
+      (f.relativeDifferentials.presheaf.map (homOfLE (U.property.fromSpec_image_le ⊤)).op) hzw
+    change f.relativeDifferentials.presheaf.map (homOfLE (U.property.fromSpec_image_le ⊤)).op
       (f.relativeDifferentials.presheaf.map (homOfLE hW).op
-        ((f.relativeDifferentials.restrictAppIso U.2.fromSpec ⊤).hom z)) =
-      f.relativeDifferentials.presheaf.map (homOfLE (U.2.fromSpec_image_le ⊤)).op
+        ((f.relativeDifferentials.restrictAppIso U.property.fromSpec ⊤).hom z)) =
+      f.relativeDifferentials.presheaf.map (homOfLE (U.property.fromSpec_image_le ⊤)).op
         (f.relativeDifferentials.presheaf.map (homOfLE hW).op
-          ((f.relativeDifferentials.restrictAppIso U.2.fromSpec ⊤).hom w)) at h
+          ((f.relativeDifferentials.restrictAppIso U.property.fromSpec ⊤).hom w)) at h
     simpa only [← Functor.map_comp_apply, hid', f.relativeDifferentials.presheaf.map_id,
       ConcreteCategory.id_apply] using h
   intro x y hxy

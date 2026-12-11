@@ -65,7 +65,7 @@ private theorem exists_matrix_solution
   apply ContinuousMap.ext
   intro s
   have hs : (t s).val.1 = s := congrFun hsec s
-  simpa [ContinuousMap.coe_sum, hs] using (t s).property i
+  simpa [FunLike.coe_sum, hs] using (t s).property i
 
 /-- A continuous finite presentation on a Stonean test is separated for powers
 of an element of the maximal ideal of a compact Noetherian local ring. -/

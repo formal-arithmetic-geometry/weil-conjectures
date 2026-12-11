@@ -31,18 +31,18 @@ namespace AlgebraicGeometry
 in both arguments, and is invertible when the source is the rank-one module
 (Stacks, Tags 01HV, 0BQZ). -/
 theorem exists_affine_hom_comparison_maps {Y : Scheme.{u}} (U : Y.affineOpens) :
-    let A := (Γ(Y, U.1) : Type u)
-    let T := tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom
+    let A := (Γ(Y, U.val) : Type u)
+    let T := tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom
     ∃ c : ∀ (M N : ModuleCat.{u} A),
         T.obj (ModuleCat.of A (M ⟶ N)) ⟶
-          SheafOfModules.homObj (R := U.1.toScheme.toRingedSpace.sheaf)
+          SheafOfModules.homObj (R := U.val.toScheme.toRingedSpace.sheaf)
             (T.obj M) (T.obj N),
       (∀ (M M' N : ModuleCat.{u} A) (f : M' ⟶ M),
-        c M N ≫ SheafOfModules.homObjMap (R := U.1.toScheme.toRingedSpace.sheaf)
+        c M N ≫ SheafOfModules.homObjMap (R := U.val.toScheme.toRingedSpace.sheaf)
           (T.map f) (𝟙 (T.obj N)) =
         T.map (ModuleCat.ofHom (Linear.leftComp A N f)) ≫ c M' N) ∧
       (∀ (M N N' : ModuleCat.{u} A) (g : N ⟶ N'),
-        c M N ≫ SheafOfModules.homObjMap (R := U.1.toScheme.toRingedSpace.sheaf)
+        c M N ≫ SheafOfModules.homObjMap (R := U.val.toScheme.toRingedSpace.sheaf)
           (𝟙 (T.obj M)) (T.map g) =
         T.map (ModuleCat.ofHom (Linear.rightComp A M g)) ≫ c M N') ∧
       (∀ N : ModuleCat.{u} A, IsIso (c (ModuleCat.of A A) N)) := by

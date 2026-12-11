@@ -38,7 +38,7 @@ where `p` is the characteristic exponent of `K`. -/
 lemma exists_isSeparable_pow_ringExpChar_pow {K Ω : Type*} [Field K] [Field Ω] [Algebra K Ω]
     [Algebra.IsAlgebraic K Ω] (z : Ω) : ∃ n, IsSeparable K (z ^ ringExpChar K ^ n) := by
   obtain ⟨n, w, hw⟩ := IsPurelyInseparable.pow_mem (separableClosure K Ω) (ringExpChar K) z
-  exact ⟨n, hw ▸ mem_separableClosure_iff.1 w.2⟩
+  exact ⟨n, hw ▸ mem_separableClosure_iff.1 w.property⟩
 
 /-- To prove a property of a separable element `y` of `Ω / K`, it suffices to prove it for all
 images of elements of finite separable extensions of `K` in the same universe as `K`. -/
@@ -70,8 +70,8 @@ lemma isIntegral_or_isIntegral_inv_of_finiteDimensional {R : Type u} (K : Type u
   have := isDiscreteValuationRing_integralClosure R K L
   have := integralClosure.isFractionRing_of_finite_extension (A := R) K L
   rcases ValuationRing.isInteger_or_isInteger (integralClosure R L) x with ⟨b, hb⟩ | ⟨b, hb⟩
-  · exact .inl (hb ▸ b.2)
-  · exact .inr (hb ▸ b.2)
+  · exact .inl (hb ▸ b.property)
+  · exact .inr (hb ▸ b.property)
 
 section FractionField
 
@@ -207,7 +207,7 @@ lemma exists_valuation_pow_eq_zpow_of_finiteDimensional [Algebra.IsAlgebraic R �
   have := integralClosure.isFractionRing_of_finite_extension (A := R) K L
   obtain ⟨π, hπ⟩ := exists_irreducible B
   let ψ : B →ₐ[R] Ω := φ.comp B.val
-  have hψmem (b : B) : ψ b ∈ 𝒪 := mem_integralClosureValuationSubring.2 (b.2.map φ)
+  have hψmem (b : B) : ψ b ∈ 𝒪 := mem_integralClosureValuationSubring.2 (b.property.map φ)
   have hψinj : Function.Injective ψ := φ.toRingHom.injective.comp Subtype.val_injective
   have hunit (u : Bˣ) : 𝒪.valuation (ψ u) = 1 := by
     refine 𝒪.valuation_eq_one_of_inv_mem ((map_ne_zero_iff _ hψinj).2 u.ne_zero) (hψmem _) ?_
@@ -310,7 +310,7 @@ theorem comap_integralClosureValuationSubring {R' : Type v} {Ω' : Type*} [CommR
   obtain ⟨n, hn, m, hnm⟩ := exists_valuation_pow_eq_zpow hϖ (inv_ne_zero hz0)
   have hm : 0 < m := by
     refine (zpow_lt_one_iff_right_of_lt_one₀ ?_ hϖ1).1 (hnm ▸ pow_lt_one₀ zero_le ht hn.ne')
-    rwa [zero_lt_iff, Valuation.ne_zero_iff]
+    rwa [pos_iff_ne_zero, Valuation.ne_zero_iff]
   lift m to ℕ using hm.le
   rw [zpow_natCast] at hnm
   set u := z⁻¹ ^ n / algebraMap R Ω ϖ ^ m
@@ -333,7 +333,7 @@ theorem comap_integralClosureValuationSubring {R' : Type v} {Ω' : Type*} [CommR
   have hzt : 1 ≤ 𝒪'.valuation (algebraMap Ω Ω' z⁻¹) := by
     rw [map_inv₀, map_inv₀]
     refine one_le_inv_iff₀.2 ⟨?_, (𝒪'.valuation_le_one_iff _).2 h⟩
-    rw [zero_lt_iff, Valuation.ne_zero_iff, map_ne_zero_iff _ (algebraMap Ω Ω').injective]
+    rw [pos_iff_ne_zero, Valuation.ne_zero_iff, map_ne_zero_iff _ (algebraMap Ω Ω').injective]
     exact hz0
   have key : algebraMap Ω Ω' z⁻¹ ^ n =
       algebraMap Ω Ω' u * algebraMap Ω Ω' (algebraMap R Ω ϖ) ^ m := by

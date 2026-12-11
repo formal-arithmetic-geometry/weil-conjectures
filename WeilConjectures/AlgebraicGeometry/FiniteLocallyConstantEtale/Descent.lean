@@ -222,24 +222,24 @@ theorem exists_isUniversalSection_of_isAffine [IsAffine X] [IsAffine S]
   have : EffectiveEpi π.left := inferInstanceAs (EffectiveEpi (pullback.fst w p))
   -- the lift `W' ⟶ V` of a morphism `W ⟶ N` over `S`
   let lift (a : {a : W ⟶ NE // a.left ≫ n = w}) : W' ⟶ Etale.mk (v ≫ p ≫ s) :=
-    Over.homMk (hq.lift (pullback.fst w p ≫ a.1.left) (pullback.snd w p) (by
-      rw [Category.assoc, a.2]
+    Over.homMk (hq.lift (pullback.fst w p ≫ a.val.left) (pullback.snd w p) (by
+      rw [Category.assoc, a.property]
       exact pullback.condition)) (by
       change hq.lift _ _ _ ≫ v ≫ p ≫ s = pullback.snd w p ≫ p ≫ s
       rw [hq.lift_snd_assoc])
   have lift_v (a : {a : W ⟶ NE // a.left ≫ n = w}) : (lift a).left ≫ v = pullback.snd w p :=
     hq.lift_snd _ _ _
-  have lift_q (a : {a : W ⟶ NE // a.left ≫ n = w}) : lift a ≫ qE = π ≫ a.1 :=
+  have lift_q (a : {a : W ⟶ NE // a.left ≫ n = w}) : lift a ≫ qE = π ≫ a.val :=
     Over.Hom.ext (hq.lift_fst _ _ _)
   have map_lift (a : {a : W ⟶ NE // a.left ≫ n = w}) :
-      E.map (lift a).op ξ = E.map π.op (E.map a.1.op ξ₀) := by
+      E.map (lift a).op ξ = E.map π.op (E.map a.val.op ξ₀) := by
     rw [← hξ₀, ← Functor.map_comp_apply, ← op_comp, lift_q, op_comp, Functor.map_comp_apply]
   refine ⟨fun a b hab ↦ ?_, fun e ↦ ?_⟩
   · have hab' : lift a = lift b := h.hom_ext ((lift_v a).trans (lift_v b).symm)
       (by rw [lift_v]; rfl) (by
         rw [map_lift, map_lift]
         exact congrArg _ hab)
-    have : π ≫ a.1 = π ≫ b.1 := by rw [← lift_q, ← lift_q, hab']
+    have : π ≫ a.val = π ≫ b.val := by rw [← lift_q, ← lift_q, hab']
     exact Subtype.ext (Over.Hom.ext ((cancel_epi (pullback.fst w p)).1
       (congrArg (fun f ↦ f.left) this)))
   · obtain ⟨a', ha'v, ha'ξ⟩ := h.exists_hom (W := W') (pullback.snd w p) rfl (E.map π.op e)

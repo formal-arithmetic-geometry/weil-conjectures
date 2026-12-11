@@ -26,9 +26,9 @@ namespace AlgebraicGeometry
 /-- The associated sheaf of a based module, transported to the affine open,
 is the free sheaf on the same basis. All maps are constructed from the basis (Stacks, Tag 01HV). -/
 noncomputable abbrev affineBasisSheafIso {Y : Scheme.{u}} (U : Y.affineOpens)
-    (M : ModuleCat.{u} Γ(Y, U.1)) {I : Type u} (b : Basis I Γ(Y, U.1) M) :
-    ((tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom).obj M) ≅
-      SheafOfModules.free (R := U.1.toScheme.ringCatSheaf) I :=
+    (M : ModuleCat.{u} Γ(Y, U.val)) {I : Type u} (b : Basis I Γ(Y, U.val) M) :
+    ((tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom).obj M) ≅
+      SheafOfModules.free (R := U.val.toScheme.ringCatSheaf) I :=
   affineBasisCoordinatesIso U M b
 
 /-- Transport a contravariant duality through specified coordinate comparisons (Stacks, Tag 0BQZ).
@@ -58,37 +58,37 @@ Use the basis and its dual basis, with the canonical dual of a finite free sheaf
 No data are selected from an unproved existence theorem (Stacks, Tags 0BQZ and 01HV). -/
 @[irreducible]
 noncomputable def affineBasisDualIso {Y : Scheme.{u}} (U : Y.affineOpens)
-    (M : ModuleCat.{u} Γ(Y, U.1)) {I : Type u} [Fintype I]
-    (b : Basis I Γ(Y, U.1) M) :
-    SheafOfModules.homObj (R := U.1.toScheme.toRingedSpace.sheaf)
-      ((tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom).obj M)
-      (SheafOfModules.unit U.1.toScheme.ringCatSheaf) ≅
-    (tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom).obj
-      (ModuleCat.of Γ(Y, U.1) (M ⟶ ModuleCat.of Γ(Y, U.1) Γ(Y, U.1))) := by
+    (M : ModuleCat.{u} Γ(Y, U.val)) {I : Type u} [Fintype I]
+    (b : Basis I Γ(Y, U.val) M) :
+    SheafOfModules.homObj (R := U.val.toScheme.toRingedSpace.sheaf)
+      ((tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom).obj M)
+      (SheafOfModules.unit U.val.toScheme.ringCatSheaf) ≅
+    (tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom).obj
+      (ModuleCat.of Γ(Y, U.val) (M ⟶ ModuleCat.of Γ(Y, U.val) Γ(Y, U.val))) := by
   classical
   exact affineDualTransportIso
-    ((SheafOfModules.homFunctor U.1.toScheme.toRingedSpace.sheaf).flip.obj
-      (SheafOfModules.unit U.1.toScheme.ringCatSheaf))
+    ((SheafOfModules.homFunctor U.val.toScheme.toRingedSpace.sheaf).flip.obj
+      (SheafOfModules.unit U.val.toScheme.ringCatSheaf))
     (affineBasisCoordinatesIso U M b) (affineDualBasisCoordinatesIso U M b)
-    (SheafOfModules.homObjFreeUnitIso.{u} (R := U.1.toScheme.toRingedSpace.sheaf) I)
+    (SheafOfModules.homObjFreeUnitIso.{u} (R := U.val.toScheme.toRingedSpace.sheaf) I)
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem affineBasisDualIso_hom {Y : Scheme.{u}} (U : Y.affineOpens)
-    (M : ModuleCat.{u} Γ(Y, U.1)) {I : Type u} [Fintype I]
-    (b : Basis I Γ(Y, U.1) M) :
+    (M : ModuleCat.{u} Γ(Y, U.val)) {I : Type u} [Fintype I]
+    (b : Basis I Γ(Y, U.val) M) :
     (affineBasisDualIso U M b).hom =
-      ((SheafOfModules.homFunctor U.1.toScheme.toRingedSpace.sheaf).flip.obj
-        (SheafOfModules.unit U.1.toScheme.ringCatSheaf)).map
+      ((SheafOfModules.homFunctor U.val.toScheme.toRingedSpace.sheaf).flip.obj
+        (SheafOfModules.unit U.val.toScheme.ringCatSheaf)).map
         (affineBasisCoordinatesIso U M b).inv.op ≫
       (SheafOfModules.homObjFreeUnitIso.{u}
-        (R := U.1.toScheme.toRingedSpace.sheaf) I).hom ≫
+        (R := U.val.toScheme.toRingedSpace.sheaf) I).hom ≫
       (affineDualBasisCoordinatesIso U M b).inv := by
   unfold affineBasisDualIso
   exact affineDualTransportIso_hom
-    ((SheafOfModules.homFunctor U.1.toScheme.toRingedSpace.sheaf).flip.obj
-      (SheafOfModules.unit U.1.toScheme.ringCatSheaf))
+    ((SheafOfModules.homFunctor U.val.toScheme.toRingedSpace.sheaf).flip.obj
+      (SheafOfModules.unit U.val.toScheme.ringCatSheaf))
     (affineBasisCoordinatesIso U M b) (affineDualBasisCoordinatesIso U M b)
-    (SheafOfModules.homObjFreeUnitIso.{u} (R := U.1.toScheme.toRingedSpace.sheaf) I)
+    (SheafOfModules.homObjFreeUnitIso.{u} (R := U.val.toScheme.toRingedSpace.sheaf) I)
 
 private theorem affineDualFunctor_map {X : Scheme.{u}} {M N : X.Modules}
     (f : N ⟶ M) :
@@ -183,40 +183,40 @@ set_option backward.isDefEq.respectTransparency.types false in
 /-- The finite basis dual comparisons commute with precomposition, for any
 choices of bases on the two modules (Stacks, Tags 01HV and 0BQZ). -/
 theorem affineBasisDualIso_naturality {Y : Scheme.{u}} (U : Y.affineOpens)
-    (M N : ModuleCat.{u} Γ(Y, U.1)) {I J : Type u} [Fintype I] [Fintype J]
-    (bM : Basis I Γ(Y, U.1) M) (bN : Basis J Γ(Y, U.1) N) (f : N ⟶ M) :
-    let T := tilde.functor Γ(Y, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom
-    SheafOfModules.homObjMap (R := U.1.toScheme.toRingedSpace.sheaf)
-        (T.map f) (𝟙 (SheafOfModules.unit U.1.toScheme.ringCatSheaf)) ≫
+    (M N : ModuleCat.{u} Γ(Y, U.val)) {I J : Type u} [Fintype I] [Fintype J]
+    (bM : Basis I Γ(Y, U.val) M) (bN : Basis J Γ(Y, U.val) N) (f : N ⟶ M) :
+    let T := tilde.functor Γ(Y, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom
+    SheafOfModules.homObjMap (R := U.val.toScheme.toRingedSpace.sheaf)
+        (T.map f) (𝟙 (SheafOfModules.unit U.val.toScheme.ringCatSheaf)) ≫
       (affineBasisDualIso U N bN).hom =
     (affineBasisDualIso U M bM).hom ≫
-      T.map (ModuleCat.ofHom (Linear.leftComp Γ(Y, U.1)
-        (ModuleCat.of Γ(Y, U.1) Γ(Y, U.1)) f)) := by
+      T.map (ModuleCat.ofHom (Linear.leftComp Γ(Y, U.val)
+        (ModuleCat.of Γ(Y, U.val) Γ(Y, U.val)) f)) := by
   classical
-  let S := Scheme.Modules.restrictFunctor U.2.isoSpec.hom
-  let T := tilde.functor Γ(Y, U.1) ⋙ S
+  let S := Scheme.Modules.restrictFunctor U.property.isoSpec.hom
+  let T := tilde.functor Γ(Y, U.val) ⋙ S
   let eM := affineBasisCoordinatesIso U M bM
   let eN := affineBasisCoordinatesIso U N bN
   let dM := affineDualBasisCoordinatesIso U M bM
   let dN := affineDualBasisCoordinatesIso U N bN
-  let dualf : ModuleCat.of Γ(Y, U.1) (M ⟶ ModuleCat.of Γ(Y, U.1) Γ(Y, U.1)) ⟶
-      ModuleCat.of Γ(Y, U.1) (N ⟶ ModuleCat.of Γ(Y, U.1) Γ(Y, U.1)) :=
-    ModuleCat.ofHom (Linear.leftComp Γ(Y, U.1)
-    (ModuleCat.of Γ(Y, U.1) Γ(Y, U.1)) f)
-  let phi : SheafOfModules.free (R := U.1.toScheme.ringCatSheaf) J ⟶
-      SheafOfModules.free (R := U.1.toScheme.ringCatSheaf) I := eN.inv ≫ T.map f ≫ eM.hom
-  have entries := free_dual_matrix_ext (X := U.1.toScheme) phi dM.inv
+  let dualf : ModuleCat.of Γ(Y, U.val) (M ⟶ ModuleCat.of Γ(Y, U.val) Γ(Y, U.val)) ⟶
+      ModuleCat.of Γ(Y, U.val) (N ⟶ ModuleCat.of Γ(Y, U.val) Γ(Y, U.val)) :=
+    ModuleCat.ofHom (Linear.leftComp Γ(Y, U.val)
+    (ModuleCat.of Γ(Y, U.val) Γ(Y, U.val)) f)
+  let phi : SheafOfModules.free (R := U.val.toScheme.ringCatSheaf) J ⟶
+      SheafOfModules.free (R := U.val.toScheme.ringCatSheaf) I := eN.inv ≫ T.map f ≫ eM.hom
+  have entries := free_dual_matrix_ext (X := U.val.toScheme) phi dM.inv
     (T.map dualf) dN.hom (fun i j ↦ affineBasisDualMatrix_component U M N bM bN f i j)
-  let D := (SheafOfModules.homFunctor U.1.toScheme.toRingedSpace.sheaf).flip.obj
-    (SheafOfModules.unit U.1.toScheme.ringCatSheaf)
+  let D := (SheafOfModules.homFunctor U.val.toScheme.toRingedSpace.sheaf).flip.obj
+    (SheafOfModules.unit U.val.toScheme.ringCatSheaf)
   exact dual_conjugation_of_comparisons D eM eN dM dN
-    (SheafOfModules.homObjFreeUnitIso.{u} (R := U.1.toScheme.toRingedSpace.sheaf) I)
-    (SheafOfModules.homObjFreeUnitIso.{u} (R := U.1.toScheme.toRingedSpace.sheaf) J)
+    (SheafOfModules.homObjFreeUnitIso.{u} (R := U.val.toScheme.toRingedSpace.sheaf) I)
+    (SheafOfModules.homObjFreeUnitIso.{u} (R := U.val.toScheme.toRingedSpace.sheaf) J)
     (T.map f) (T.map dualf)
-    (SheafOfModules.homObjMap (R := U.1.toScheme.toRingedSpace.sheaf)
-      (T.map f) (𝟙 (SheafOfModules.unit U.1.toScheme.ringCatSheaf)))
+    (SheafOfModules.homObjMap (R := U.val.toScheme.toRingedSpace.sheaf)
+      (T.map f) (𝟙 (SheafOfModules.unit U.val.toScheme.ringCatSheaf)))
     (affineBasisDualIso U M bM).hom (affineBasisDualIso U N bN).hom
-    (affineDualFunctor_map (X := U.1.toScheme) (T.map f)).symm
+    (affineDualFunctor_map (X := U.val.toScheme) (T.map f)).symm
     (affineBasisDualIso_hom U M bM) (affineBasisDualIso_hom U N bN) entries
 
 end AlgebraicGeometry

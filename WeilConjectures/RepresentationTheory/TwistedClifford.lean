@@ -73,7 +73,7 @@ theorem exists_isIrreducible_pow_apply_mem_of_twist [Nontrivial V] (ρ : Represe
       ∀ x ∈ C, ((Θ : Module.End k V) ^ j) x ∈ C := by
   set A := Algebra.adjoin k (ρ '' (⊤ : Subgroup G))
   have hA (a : A) : (Θ.symm : Module.End k V) * a * (Θ : Module.End k V) ∈ A :=
-    ρ.symm_mul_mul_mem_adjoin_of_twist Θ hΘ a.2
+    ρ.symm_mul_mul_mem_adjoin_of_twist Θ hΘ a.property
   -- conjugation by `Θ` is an injective, hence bijective, endomorphism of `A`
   let φ : A →ₗ[k] A :=
     { toFun a := ⟨(Θ.symm : Module.End k V) * a * (Θ : Module.End k V), hA a⟩
@@ -107,7 +107,7 @@ theorem exists_isIrreducible_pow_apply_mem_of_twist [Nontrivial V] (ρ : Represe
   · let D' : Submodule A V :=
       { D.toAddSubmonoid with
         smul_mem' a _ hx :=
-          ρ.le_comap_of_mem_adjoin_image ⊤ (fun g _ ↦ fun x hx ↦ hD g x hx) a.2 hx }
+          ρ.le_comap_of_mem_adjoin_image ⊤ (fun g _ ↦ fun x hx ↦ hD g x hx) a.property hx }
     have hDD' : D = D'.restrictScalars k := rfl
     have hD'C : D' ≤ C := hDC
     rcases hCat.le_iff.mp hD'C with h | h

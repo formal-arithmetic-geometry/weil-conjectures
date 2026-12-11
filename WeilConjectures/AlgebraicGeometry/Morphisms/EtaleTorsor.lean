@@ -214,7 +214,7 @@ lemma smulHom_const (t : EtaleTorsor M Y) {U : Y.Etale} (c : M) (φ : U ⟶ t.to
   by_cases hm : c = m
   · rw [hm]
   · have : IsEmpty (U.left.fiberOpens (ContinuousMap.const _ c) m).toScheme :=
-      ⟨fun x ↦ hm x.2⟩
+      ⟨fun x ↦ hm x.property⟩
     exact isInitialOfIsEmpty.hom_ext _ _
 
 lemma smulHom_add (t : EtaleTorsor M Y) {U : Y.Etale} (f g : C(U.left, M))
@@ -293,7 +293,7 @@ lemma bijective_smulHom (t : EtaleTorsor M Y) {U : Y.Etale} (φ : U ⟶ t.toEtal
     let V := U.left.fiberOpens a m
     have hrange : Set.range (V.ι ≫ κ).base ⊆ Set.range (Sigma.ι (fun _ : M ↦ t.P) m).base := by
       rintro _ ⟨v, rfl⟩
-      have hv : v.1 ∈ a₀ ⁻¹' {m} := v.2
+      have hv : v.val ∈ a₀ ⁻¹' {m} := v.property
       rw [hfib] at hv
       obtain ⟨y, hy⟩ := hv
       exact ⟨y, hy.trans (Scheme.Hom.comp_apply _ _ _).symm⟩

@@ -75,13 +75,13 @@ namespace FiniteEtaleAlgebra
 
 variable (A : FiniteEtaleAlgebra k₀)
 
-instance : Module.Finite k₀ A.1 := A.2.1
+instance : Module.Finite k₀ A.val := A.property.1
 
-instance : Algebra.Etale k₀ A.1 := A.2.2
+instance : Algebra.Etale k₀ A.val := A.property.2
 
 /-- The structure morphism `Spec A ⟶ Spec k₀` of a finite étale `k₀`-algebra. -/
-noncomputable abbrev specHom : Spec (.of A.1) ⟶ Spec (.of k₀) :=
-  Spec.map (CommRingCat.ofHom (algebraMap k₀ A.1))
+noncomputable abbrev specHom : Spec (.of A.val) ⟶ Spec (.of k₀) :=
+  Spec.map (CommRingCat.ofHom (algebraMap k₀ A.val))
 
 instance : IsFinite A.specHom :=
   (IsFinite.SpecMap_iff _).2 (RingHom.finite_algebraMap.2 inferInstance)
@@ -92,8 +92,8 @@ instance : Etale A.specHom :=
 /-- A `k₀`-algebra endomorphism `φ` of `A` gives an endomorphism `Spec φ` of `Spec A` over
 `Spec k₀`. -/
 @[reassoc (attr := simp)]
-lemma specMap_comp_specHom (φ : A.1 →ₐ[k₀] A.1) :
-    Spec.map (CommRingCat.ofHom (φ : A.1 →+* A.1)) ≫ A.specHom = A.specHom := by
+lemma specMap_comp_specHom (φ : A.val →ₐ[k₀] A.val) :
+    Spec.map (CommRingCat.ofHom (φ : A.val →+* A.val)) ≫ A.specHom = A.specHom := by
   rw [← Spec.map_comp, ← CommRingCat.ofHom_comp]
   congr 2
   ext x
@@ -104,22 +104,22 @@ section Frobenius
 variable [Finite k₀]
 
 /-- A finite étale algebra over a finite field is finite. -/
-theorem finite : Finite A.1 :=
+theorem finite : Finite A.val :=
   have := Fintype.ofFinite k₀
   Module.finite_of_finite k₀
 
 /-- The `q`-power Frobenius of a finite étale algebra `A` over the finite field `k₀` with `q`
 elements is a `k₀`-algebra automorphism of `A`: it is injective since `A` is reduced, hence
 bijective since `A` is finite. -/
-noncomputable def frobenius : A.1 ≃ₐ[k₀] A.1 :=
+noncomputable def frobenius : A.val ≃ₐ[k₀] A.val :=
   have := Fintype.ofFinite k₀
   have := A.finite
-  have : _root_.IsReduced A.1 := Algebra.FormallyUnramified.isReduced_of_field k₀ A.1
-  .ofBijective (FiniteField.frobeniusAlgHom k₀ A.1) <| Finite.injective_iff_bijective.1 <|
+  have : _root_.IsReduced A.val := Algebra.FormallyUnramified.isReduced_of_field k₀ A.val
+  .ofBijective (FiniteField.frobeniusAlgHom k₀ A.val) <| Finite.injective_iff_bijective.1 <|
     (injective_iff_map_eq_zero _).2 fun x hx ↦
       IsReduced.eq_zero x ⟨Fintype.card k₀, hx⟩
 
-theorem frobenius_apply (x : A.1) : A.frobenius x = x ^ Nat.card k₀ := by
+theorem frobenius_apply (x : A.val) : A.frobenius x = x ^ Nat.card k₀ := by
   rw [@Nat.card_eq_fintype_card k₀ (Fintype.ofFinite k₀)]
   rfl
 
@@ -148,27 +148,29 @@ lemma constantCover_obj_hom (A : FiniteEtaleAlgebra k₀) :
 
 /-- The endomorphism `1 ×_{k₀} Spec φ` of the constant cover `X₀ ×_{k₀} Spec A` induced by a
 `k₀`-algebra endomorphism `φ` of `A`. -/
-noncomputable def constantCoverMap (A : FiniteEtaleAlgebra k₀) (φ : A.1 →ₐ[k₀] A.1) :
+noncomputable def constantCoverMap (A : FiniteEtaleAlgebra k₀) (φ : A.val →ₐ[k₀] A.val) :
     constantCover p A ⟶ constantCover p A :=
   ObjectProperty.homMk (MorphismProperty.Over.homMk
-    (pullback.map p A.specHom p A.specHom (𝟙 X₀) (Spec.map (CommRingCat.ofHom (φ : A.1 →+* A.1)))
+    (pullback.map p A.specHom p A.specHom (𝟙 X₀) (Spec.map (CommRingCat.ofHom (φ : A.val →+*
+        A.val)))
       (𝟙 _) (by simp) (by simp))
     (by simp))
 
 @[simp]
-lemma constantCoverMap_hom_left (A : FiniteEtaleAlgebra k₀) (φ : A.1 →ₐ[k₀] A.1) :
+lemma constantCoverMap_hom_left (A : FiniteEtaleAlgebra k₀) (φ : A.val →ₐ[k₀] A.val) :
     (constantCoverMap p A φ).hom.left =
-      pullback.map p A.specHom p A.specHom (𝟙 X₀) (Spec.map (CommRingCat.ofHom (φ : A.1 →+* A.1)))
+      pullback.map p A.specHom p A.specHom (𝟙 X₀) (Spec.map (CommRingCat.ofHom (φ : A.val →+*
+          A.val)))
         (𝟙 _) (by simp) (by simp) :=
   rfl
 
 lemma constantCoverMap_id (A : FiniteEtaleAlgebra k₀) :
-    constantCoverMap p A (AlgHom.id k₀ A.1) = 𝟙 _ := by
+    constantCoverMap p A (AlgHom.id k₀ A.val) = 𝟙 _ := by
   apply hom_ext
   change _ = 𝟙 _
   apply pullback.hom_ext <;> simp
 
-lemma constantCoverMap_comp (A : FiniteEtaleAlgebra k₀) (φ ψ : A.1 →ₐ[k₀] A.1) :
+lemma constantCoverMap_comp (A : FiniteEtaleAlgebra k₀) (φ ψ : A.val →ₐ[k₀] A.val) :
     constantCoverMap p A (φ.comp ψ) = constantCoverMap p A φ ≫ constantCoverMap p A ψ := by
   apply hom_ext
   change _ = (constantCoverMap p A φ).hom.left ≫ (constantCoverMap p A ψ).hom.left
@@ -180,7 +182,7 @@ lemma constantCoverMap_comp (A : FiniteEtaleAlgebra k₀) (φ ψ : A.1 →ₐ[k�
 
 /-- The automorphism `1 ×_{k₀} Spec e` of the constant cover `X₀ ×_{k₀} Spec A` induced by a
 `k₀`-algebra automorphism `e` of `A`. -/
-noncomputable def constantCoverIso (A : FiniteEtaleAlgebra k₀) (e : A.1 ≃ₐ[k₀] A.1) :
+noncomputable def constantCoverIso (A : FiniteEtaleAlgebra k₀) (e : A.val ≃ₐ[k₀] A.val) :
     constantCover p A ≅ constantCover p A where
   hom := constantCoverMap p A e.toAlgHom
   inv := constantCoverMap p A e.symm.toAlgHom

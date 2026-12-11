@@ -141,18 +141,19 @@ variable {C : Type u₁} {D : Type u₂} {C' : Type u₃} {D' : Type u₄} {_ : 
 functors involved is invertible as soon as the ambient left mate is, for a square lifting the
 ambient one. -/
 lemma isIso_mateEquiv_symm_restrictFullyFaithful_lift
-    (β : TwoSquare (PC.lift (PD.ι ⋙ Ra) fun Y ↦ hRa _ Y.2)
-      (PD'.lift (PD.ι ⋙ Ha) fun Y ↦ hHa _ Y.2) (PC'.lift (PC.ι ⋙ Ga) fun X ↦ hGa _ X.2)
-      (PC'.lift (PD'.ι ⋙ Ra') fun Y ↦ hRa' _ Y.2))
+    (β : TwoSquare (PC.lift (PD.ι ⋙ Ra) fun Y ↦ hRa _ Y.property)
+      (PD'.lift (PD.ι ⋙ Ha) fun Y ↦ hHa _ Y.property) (PC'.lift (PC.ι ⋙ Ga) fun X ↦ hGa _
+          X.property)
+      (PC'.lift (PD'.ι ⋙ Ra') fun Y ↦ hRa' _ Y.property))
     (βa : TwoSquare Ra Ha Ga Ra') [IsIso ((mateEquiv adja adja').symm βa)]
     (hβ : ∀ d, (β.app d).hom = βa.app d.obj) :
     IsIso ((mateEquiv
       (adja.restrictFullyFaithful PC.fullyFaithfulι PD.fullyFaithfulι
-        (PD.liftCompιIso (PC.ι ⋙ La) fun X ↦ hLa _ X.2).symm
-        (PC.liftCompιIso (PD.ι ⋙ Ra) fun Y ↦ hRa _ Y.2).symm)
+        (PD.liftCompιIso (PC.ι ⋙ La) fun X ↦ hLa _ X.property).symm
+        (PC.liftCompιIso (PD.ι ⋙ Ra) fun Y ↦ hRa _ Y.property).symm)
       (adja'.restrictFullyFaithful PC'.fullyFaithfulι PD'.fullyFaithfulι
-        (PD'.liftCompιIso (PC'.ι ⋙ La') fun X ↦ hLa' _ X.2).symm
-        (PC'.liftCompιIso (PD'.ι ⋙ Ra') fun Y ↦ hRa' _ Y.2).symm)).symm β) :=
+        (PD'.liftCompιIso (PC'.ι ⋙ La') fun X ↦ hLa' _ X.property).symm
+        (PC'.liftCompιIso (PD'.ι ⋙ Ra') fun Y ↦ hRa' _ Y.property).symm)).symm β) :=
   isIso_mateEquiv_symm_restrictFullyFaithful _ _ _ _ adja adja' _ _ _ _
     (PC'.liftCompιIso _ _) (PD'.liftCompιIso _ _) β βa fun d ↦ by
       simp [ObjectProperty.liftCompιIso, hβ]

@@ -60,21 +60,21 @@ polynomials of distinct weights cross-multiply against a coprime normalized rati
 `A / B`, then each member `P i` of the family is the image of the weight-`i` stratum of `A`
 (for odd `i`) or of `B` (for even `i`). In particular each `P i` is defined over `ℚ`. -/
 theorem eq_map_weightFactor (hq : 1 < q) {P : Fin (r + 1) → ℂ[X]}
-    (hP : ∀ i, (P i).IsUniversallyPureOfWeight q i.1) {A B : ℚ[X]} (hAB : IsCoprime A B)
+    (hP : ∀ i, (P i).IsUniversallyPureOfWeight q i.val) {A B : ℚ[X]} (hAB : IsCoprime A B)
     (hA : A.coeff 0 = 1) (hB : B.coeff 0 = 1)
-    (h : (∏ i ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Odd i.1, P i) *
+    (h : (∏ i ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Odd i.val, P i) *
         B.map (algebraMap ℚ ℂ) =
-      (∏ i ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Even i.1, P i) * A.map (algebraMap ℚ ℂ))
+      (∏ i ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Even i.val, P i) * A.map (algebraMap ℚ ℂ))
     (i : Fin (r + 1)) :
-    P i = ((parityPart A B i.1).weightFactor q i.1).map (algebraMap ℚ ℂ) := by
-  have hP' : ∀ j, (P j).IsPureOfWeight q j.1 := fun j ↦ (hP j).isPureOfWeight
+    P i = ((parityPart A B i.val).weightFactor q i.val).map (algebraMap ℚ ℂ) := by
+  have hP' : ∀ j, (P j).IsPureOfWeight q j.val := fun j ↦ (hP j).isPureOfWeight
   obtain ⟨hO, hE⟩ := prod_odd_eq_map_and_prod_even_eq_map hq hP' hAB hA h
   have key : ∀ (s : Finset (Fin (r + 1))) (R : ℚ[X]), R.coeff 0 = 1 → i ∈ s →
       (∏ j ∈ s, P j) = R.map (algebraMap ℚ ℂ) →
-      P i = (R.weightFactor q i.1).map (algebraMap ℚ ℂ) := by
+      P i = (R.weightFactor q i.val).map (algebraMap ℚ ℂ) := by
     intro s R hR his hs
     have hT1 : (∏ j ∈ s.erase i, P j).coeff 0 = 1 :=
-      coeff_zero_prod_eq_one (w := fun j : Fin (r + 1) ↦ j.1) fun j _ ↦ hP' j
+      coeff_zero_prod_eq_one (w := fun j : Fin (r + 1) ↦ j.val) fun j _ ↦ hP' j
     have hT0 : (∏ j ∈ s.erase i, P j) ≠ 0 := fun h0 ↦ by rw [h0] at hT1; simp at hT1
     refine eq_map_weightFactor_of_isUniversallyPure hR (P i) (∏ j ∈ s.erase i, P j)
       (hP i).1 hT1 ?_ (hP i).2 ?_
@@ -84,7 +84,7 @@ theorem eq_map_weightFactor (hq : 1 < q) {P : Fin (r + 1) → ℂ[X]}
       obtain ⟨j, hj, hzj⟩ := Multiset.mem_bind.1 hz
       exact Finset.ne_of_mem_erase hj
         (Fin.val_injective (((hP j).2 z hzj).weight_unique hq hcon))
-  rcases Nat.even_or_odd i.1 with he | ho
+  rcases Nat.even_or_odd i.val with he | ho
   · rw [parityPart_of_even he]
     exact key _ B hB (by simpa using he) hE
   · rw [parityPart_of_odd ho]
@@ -119,18 +119,18 @@ distinct weights cross-multiply against a coprime normalized fraction `A / B` wh
 denominator are images of normalized integer polynomials, then the whole family comes from
 normalized integer polynomials. -/
 theorem exists_int_of_isUniversallyPure (hq : 1 < q) {P : Fin (r + 1) → ℂ[X]}
-    (hP : ∀ i, (P i).IsUniversallyPureOfWeight q i.1) {A B : ℚ[X]} (hAB : IsCoprime A B)
+    (hP : ∀ i, (P i).IsUniversallyPureOfWeight q i.val) {A B : ℚ[X]} (hAB : IsCoprime A B)
     {A₀ B₀ : ℤ[X]} (hA₀ : A₀.coeff 0 = 1) (hB₀ : B₀.coeff 0 = 1)
     (hA : A₀.map (Int.castRingHom ℚ) = A) (hB : B₀.map (Int.castRingHom ℚ) = B)
-    (h : (∏ i ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Odd i.1, P i) *
+    (h : (∏ i ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Odd i.val, P i) *
         B.map (algebraMap ℚ ℂ) =
-      (∏ i ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Even i.1, P i) * A.map (algebraMap ℚ ℂ)) :
+      (∏ i ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Even i.val, P i) * A.map (algebraMap ℚ ℂ)) :
     ∃ P' : Fin (r + 1) → ℤ[X], (∀ i, (P' i).coeff 0 = 1) ∧
       (∀ i, (P' i).map (Int.castRingHom ℂ) = P i) := by
   have hA1 : A.coeff 0 = 1 := by rw [← hA, coeff_map, hA₀, map_one]
   have hB1 : B.coeff 0 = 1 := by rw [← hB, coeff_map, hB₀, map_one]
   choose P' hP'1 hP'2 using fun i : Fin (r + 1) ↦
-    exists_int_weightFactor_parityPart hA₀ hB₀ hA hB q i.1
+    exists_int_weightFactor_parityPart hA₀ hB₀ hA hB q i.val
   have hcomp : (algebraMap ℚ ℂ).comp (Int.castRingHom ℚ) = Int.castRingHom ℂ :=
     RingHom.ext_int _ _
   refine ⟨P', hP'1, fun i ↦ ?_⟩
@@ -140,16 +140,16 @@ theorem exists_int_of_isUniversallyPure (hq : 1 < q) {P : Fin (r + 1) → ℂ[X]
 `Polynomial.exists_int_of_isUniversallyPure`, every complex root of the `i`-th member of the
 recovered integer family has absolute value `q ^ (-i / 2)`. -/
 theorem exists_int_norm_eq_of_isUniversallyPure (hq : 1 < q) {P : Fin (r + 1) → ℂ[X]}
-    (hP : ∀ i, (P i).IsUniversallyPureOfWeight q i.1) {A B : ℚ[X]} (hAB : IsCoprime A B)
+    (hP : ∀ i, (P i).IsUniversallyPureOfWeight q i.val) {A B : ℚ[X]} (hAB : IsCoprime A B)
     {A₀ B₀ : ℤ[X]} (hA₀ : A₀.coeff 0 = 1) (hB₀ : B₀.coeff 0 = 1)
     (hA : A₀.map (Int.castRingHom ℚ) = A) (hB : B₀.map (Int.castRingHom ℚ) = B)
-    (h : (∏ i ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Odd i.1, P i) *
+    (h : (∏ i ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Odd i.val, P i) *
         B.map (algebraMap ℚ ℂ) =
-      (∏ i ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Even i.1, P i) * A.map (algebraMap ℚ ℂ)) :
+      (∏ i ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Even i.val, P i) * A.map (algebraMap ℚ ℂ)) :
     ∃ P' : Fin (r + 1) → ℤ[X], (∀ i, (P' i).coeff 0 = 1) ∧
       (∀ i, (P' i).map (Int.castRingHom ℂ) = P i) ∧
       ∀ i, ∀ z ∈ ((P' i).map (Int.castRingHom ℂ)).roots,
-        ‖z‖ = (q : ℝ) ^ (-(i.1 : ℝ) / 2) := by
+        ‖z‖ = (q : ℝ) ^ (-(i.val : ℝ) / 2) := by
   obtain ⟨P', hP'1, hP'2⟩ := exists_int_of_isUniversallyPure hq hP hAB hA₀ hB₀ hA hB h
   exact ⟨P', hP'1, hP'2, fun i z hz ↦ (hP i).isPureOfWeight.2 z (hP'2 i ▸ hz)⟩
 

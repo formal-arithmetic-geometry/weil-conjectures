@@ -37,13 +37,13 @@ private theorem localDim_openEmbedding {X : Type*} {Y : Type*}
     let V : TopologicalSpace.Opens X := ⟨f ⁻¹' U, U.isOpen.preimage hf.continuous⟩
     refine (iInf₂_le V hx).trans ?_
     refine Topology.IsInducing.topologicalKrullDim_le
-      (f := fun p : V ↦ (⟨f p.1, p.2⟩ : U))
+      (f := fun p : V ↦ (⟨f p.val, p.property⟩ : U))
       (.of_comp (g := Subtype.val) (by fun_prop) ?_ ?_)
     · exact continuous_subtypeVal
     · exact hf.toIsInducing.comp Topology.IsInducing.subtypeVal
   · refine le_iInf₂ fun U hx ↦ ?_
     let V : TopologicalSpace.Opens Y := ⟨f '' U, hf.isOpenMap _ U.isOpen⟩
-    let g : U → Y := fun p ↦ f p.1
+    let g : U → Y := fun p ↦ f p.val
     have hg : Topology.IsEmbedding g := hf.toIsEmbedding.comp
       Topology.IsEmbedding.subtypeVal
     have hr : Set.range g = (V : Set Y) := by

@@ -113,7 +113,7 @@ lemma finite_setOf_not_mem_stalkLattice (v : V) :
 
 include hdim hgen in
 lemma finite_setOf_quotient_mk_ne_zero (v : V) :
-    {x : closedPoints X | (Submodule.Quotient.mk v : V ⧸ stalkLattice k φ x.1) ≠ 0}.Finite := by
+    {x : closedPoints X | (Submodule.Quotient.mk v : V ⧸ stalkLattice k φ x.val) ≠ 0}.Finite := by
   refine ((finite_setOf_not_mem_stalkLattice k φ hdim hgen v).preimage
     Subtype.val_injective.injOn).subset fun x hx ↦ ?_
   exact fun h ↦ hx ((Submodule.Quotient.mk_eq_zero _).2 h)
@@ -121,7 +121,7 @@ lemma finite_setOf_quotient_mk_ne_zero (v : V) :
 /-- The **principal parts** map `V → ⨁_{x closed} V ⧸ V_x`, `v ↦ (v mod V_x)_x`; it is well
 defined since `v ∈ V_x` for all but finitely many `x`. -/
 noncomputable def principalPartsMap :
-    V →ₗ[k] Π₀ x : closedPoints X, V ⧸ stalkLattice k φ x.1 where
+    V →ₗ[k] Π₀ x : closedPoints X, V ⧸ stalkLattice k φ x.val where
   toFun v := DFinsupp.mkOfFiniteSupport (fun _ ↦ Submodule.Quotient.mk v)
     (finite_setOf_quotient_mk_ne_zero k φ hdim hgen v)
   map_add' _ _ := DFinsupp.ext fun _ ↦ Submodule.Quotient.mk_add _
@@ -135,7 +135,7 @@ lemma principalPartsMap_apply (v : V) (x : closedPoints X) :
 include hdim hgen in
 /-- The components of a global principal part vanish at all but finitely many closed points. -/
 lemma finite_setOf_val_ne_zero (s : PrincipalParts k φ ⊤) :
-    {x : closedPoints X | s.val φ ⟨x.1, trivial⟩ ≠ 0}.Finite := by
+    {x : closedPoints X | s.val φ ⟨x.val, trivial⟩ ≠ 0}.Finite := by
   have h (x : X) := s.property φ ⟨x, trivial⟩
   choose W _hW hxW w hw using h
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun x ↦ (W x : Set X))
@@ -143,16 +143,16 @@ lemma finite_setOf_val_ne_zero (s : PrincipalParts k φ ⊤) :
   refine ((Set.Finite.biUnion t.finite_toSet fun x _ ↦
     finite_setOf_not_mem_stalkLattice k φ hdim hgen (w x)).preimage
       Subtype.val_injective.injOn).subset fun y hy ↦ ?_
-  obtain ⟨x, hx, hyx⟩ := Set.mem_iUnion₂.1 (ht (Set.mem_univ y.1))
+  obtain ⟨x, hx, hyx⟩ := Set.mem_iUnion₂.1 (ht (Set.mem_univ y.val))
   refine Set.mem_iUnion₂.2 ⟨x, hx, fun h ↦ hy ?_⟩
-  rw [hw x ⟨y.1, trivial⟩ hyx]
+  rw [hw x ⟨y.val, trivial⟩ hyx]
   exact (Submodule.Quotient.mk_eq_zero _).2 h
 
 /-- The components at the closed points of a global principal part. -/
 noncomputable def globalPrincipalParts :
-    Γ(principalParts k φ, ⊤) →+ Π₀ x : closedPoints X, V ⧸ stalkLattice k φ x.1 where
+    Γ(principalParts k φ, ⊤) →+ Π₀ x : closedPoints X, V ⧸ stalkLattice k φ x.val where
   toFun s := DFinsupp.mkOfFiniteSupport
-    (fun x ↦ PrincipalParts.val φ (show PrincipalParts k φ ⊤ from s) ⟨x.1, trivial⟩)
+    (fun x ↦ PrincipalParts.val φ (show PrincipalParts k φ ⊤ from s) ⟨x.val, trivial⟩)
     (finite_setOf_val_ne_zero k φ hdim hgen s)
   map_zero' := DFinsupp.ext fun _ ↦ rfl
   map_add' _ _ := DFinsupp.ext fun _ ↦ rfl
@@ -160,7 +160,7 @@ noncomputable def globalPrincipalParts :
 @[simp]
 lemma globalPrincipalParts_apply (s : Γ(principalParts k φ, ⊤)) (x : closedPoints X) :
     globalPrincipalParts k φ hdim hgen s x =
-      PrincipalParts.val φ (show PrincipalParts k φ ⊤ from s) ⟨x.1, trivial⟩ :=
+      PrincipalParts.val φ (show PrincipalParts k φ ⊤ from s) ⟨x.val, trivial⟩ :=
   rfl
 
 lemma bijective_globalPrincipalParts : Function.Bijective (globalPrincipalParts k φ hdim hgen) := by
@@ -168,11 +168,11 @@ lemma bijective_globalPrincipalParts : Function.Bijective (globalPrincipalParts 
   have := subsingleton_quotient_stalkLattice_genericPoint k φ hgen
   refine ⟨(injective_iff_map_eq_zero _).2 fun s hs ↦ ?_, fun d ↦ ?_⟩
   · refine PrincipalParts.ext φ fun y ↦ ?_
-    by_cases hy : y.1 = genericPoint X
+    by_cases hy : y.val = genericPoint X
     · obtain ⟨y, hy'⟩ := y
       subst hy
       exact Subsingleton.elim _ _
-    · exact DFunLike.congr_fun hs ⟨y.1, isClosed_singleton_of_ne_genericPoint hdim hy⟩
+    · exact DFunLike.congr_fun hs ⟨y.val, isClosed_singleton_of_ne_genericPoint hdim hy⟩
   · -- the support of `d`, as a closed subset of `X`
     let S : Set X := Subtype.val '' (d.support : Set (closedPoints X))
     have hSf : S.Finite := (d.support.finite_toSet).image _
@@ -180,10 +180,10 @@ lemma bijective_globalPrincipalParts : Function.Bijective (globalPrincipalParts 
         (hTf : T.Finite) : IsClosed T :=
       Set.biUnion_of_singleton T ▸ Set.Finite.isClosed_biUnion hTf fun x hx ↦ by
         rcases hT hx with ⟨y, -, rfl⟩ | ⟨-, -, h⟩
-        · exact y.2
+        · exact y.property
         · exact h
-    let s : (y : (⊤ : X.Opens)) → V ⧸ stalkLattice k φ y.1 := fun y ↦
-      if hy : IsClosed {y.1} then d ⟨y.1, hy⟩ else 0
+    let s : (y : (⊤ : X.Opens)) → V ⧸ stalkLattice k φ y.val := fun y ↦
+      if hy : IsClosed {y.val} then d ⟨y.val, hy⟩ else 0
     have hs (y : X) (hy : y ∉ S) : s ⟨y, trivial⟩ = 0 := by
       simp only [s]
       split_ifs with h
@@ -194,16 +194,16 @@ lemma bijective_globalPrincipalParts : Function.Bijective (globalPrincipalParts 
       by_cases hxS : x ∈ S
       · obtain ⟨x', -, rfl⟩ := hxS
         obtain ⟨v, hv⟩ := Submodule.Quotient.mk_surjective _ (d x')
-        let T : Set X := (S ∪ {y | v ∉ stalkLattice k φ y}) \ {x'.1}
+        let T : Set X := (S ∪ {y | v ∉ stalkLattice k φ y}) \ {x'.val}
         have hT : IsClosed T :=
           hScl T (fun y hy ↦ hy.1.elim Or.inl fun h ↦ Or.inr
             ⟨v, h, isClosed_singleton_of_not_mem_stalkLattice k φ hdim hgen h⟩)
             ((hSf.union (finite_setOf_not_mem_stalkLattice k φ hdim hgen v)).subset
               Set.sdiff_subset)
         refine ⟨⟨Tᶜ, hT.isOpen_compl⟩, le_top, fun h ↦ h.2 rfl, v, fun ⟨y, _⟩ hy ↦ ?_⟩
-        by_cases hyx : y = x'.1
+        by_cases hyx : y = x'.val
         · subst hyx
-          exact (dite_eq_left (show IsClosed {x'.1} from x'.2)).trans hv.symm
+          exact (dite_eq_left (show IsClosed {x'.val} from x'.property)).trans hv.symm
         · have hyS : y ∉ S := fun h ↦ hy ⟨Or.inl h, hyx⟩
           have hyv : v ∈ stalkLattice k φ y := by
             by_contra h
@@ -212,13 +212,13 @@ lemma bijective_globalPrincipalParts : Function.Bijective (globalPrincipalParts 
           exact ((Submodule.Quotient.mk_eq_zero _).2 hyv).symm
       · have hScl' : IsClosed S := hScl S Set.subset_union_left hSf
         refine ⟨⟨Sᶜ, hScl'.isOpen_compl⟩, le_top, hxS, 0, fun y hy ↦ ?_⟩
-        rw [hs y.1 hy, Submodule.Quotient.mk_zero]
-    · exact dite_eq_left x.2
+        rw [hs y.val hy, Submodule.Quotient.mk_zero]
+    · exact dite_eq_left x.property
 
 /-- The global principal parts are the finitely supported families of classes at the closed
 points. -/
 noncomputable def globalPrincipalPartsEquiv :
-    Γ(principalParts k φ, ⊤) ≃+ Π₀ x : closedPoints X, V ⧸ stalkLattice k φ x.1 :=
+    Γ(principalParts k φ, ⊤) ≃+ Π₀ x : closedPoints X, V ⧸ stalkLattice k φ x.val :=
   AddEquiv.ofBijective (globalPrincipalParts k φ hdim hgen)
     (bijective_globalPrincipalParts k φ hdim hgen)
 
@@ -235,7 +235,7 @@ lemma globalPrincipalParts_smul (c : k) (s : Γ(principalParts k φ, ⊤)) :
   change quotSMul φ (U := ⊤) trivial _ (PrincipalParts.val φ (show PrincipalParts k φ ⊤ from s) _) =
     c • PrincipalParts.val φ (show PrincipalParts k φ ⊤ from s) _
   obtain ⟨v, hv⟩ := Submodule.Quotient.mk_surjective _
-    (PrincipalParts.val φ (show PrincipalParts k φ ⊤ from s) ⟨x.1, trivial⟩)
+    (PrincipalParts.val φ (show PrincipalParts k φ ⊤ from s) ⟨x.val, trivial⟩)
   rw [← hv, quotSMul_mk, ← Submodule.Quotient.mk_smul]
   congr 1
   rw [← algebraMap_smul X.functionField c v, IsFunctionFieldAlgebra.algebraMap_eq]
@@ -251,7 +251,7 @@ variable [NoetherianSpace X] (hdim : topologicalKrullDim X ≤ 1)
 /-- The surjection `⨁_x V ⧸ V_x ⟶ H¹(X, M)` given by the connecting map of the residue sequence.
 -/
 noncomputable def adelicToH1 :
-    (Π₀ x : closedPoints X, V ⧸ stalkLattice k φ x.1) →ₗ[k] M.H 1 where
+    (Π₀ x : closedPoints X, V ⧸ stalkLattice k φ x.val) →ₗ[k] M.H 1 where
   toFun d := residueδ k hφ ((globalPrincipalPartsEquiv k φ hdim hgen).symm d)
   map_add' _ _ := by rw [map_add, map_add]
   map_smul' c d := by
@@ -265,7 +265,7 @@ noncomputable def adelicToH1 :
     rw [this, LinearMap.map_smul]
     rfl
 
-lemma adelicToH1_apply (d : Π₀ x : closedPoints X, V ⧸ stalkLattice k φ x.1) :
+lemma adelicToH1_apply (d : Π₀ x : closedPoints X, V ⧸ stalkLattice k φ x.val) :
     adelicToH1 k hdim hgen hφ d =
       residueδ k hφ ((globalPrincipalPartsEquiv k φ hdim hgen).symm d) :=
   rfl
@@ -295,14 +295,14 @@ scheme of dimension at most one over `k`, and `φ : M ⟶ V_η` injective on sec
 canonical `k`-linear isomorphism
 `H¹(X, M) ≅ (⨁_{x closed} V ⧸ V_x) ⧸ V`. -/
 noncomputable def adelicH1Equiv :
-    M.H 1 ≃ₗ[k] (Π₀ x : closedPoints X, V ⧸ stalkLattice k φ x.1) ⧸
+    M.H 1 ≃ₗ[k] (Π₀ x : closedPoints X, V ⧸ stalkLattice k φ x.val) ⧸
       LinearMap.range (principalPartsMap k φ hdim hgen) :=
   (((LinearMap.range (principalPartsMap k φ hdim hgen)).quotEquivOfEq _
     (ker_adelicToH1 k hdim hgen hφ).symm).trans
     ((adelicToH1 k hdim hgen hφ).quotKerEquivOfSurjective
       (surjective_adelicToH1 k hdim hgen hφ))).symm
 
-lemma adelicH1Equiv_symm_mk (d : Π₀ x : closedPoints X, V ⧸ stalkLattice k φ x.1) :
+lemma adelicH1Equiv_symm_mk (d : Π₀ x : closedPoints X, V ⧸ stalkLattice k φ x.val) :
     (adelicH1Equiv k hdim hgen hφ).symm (Submodule.Quotient.mk d) =
       adelicToH1 k hdim hgen hφ d :=
   rfl
@@ -310,10 +310,10 @@ lemma adelicH1Equiv_symm_mk (d : Π₀ x : closedPoints X, V ⧸ stalkLattice k 
 variable (φ) in
 omit [NoetherianSpace X] in
 /-- The value in `V` of a global section of `M`, as a `k`-linear map on `H⁰(X, M)`. -/
-noncomputable def adelicH0Map : M.H 0 →ₗ[k] ↥(⨅ x : closedPoints X, stalkLattice k φ x.1) where
+noncomputable def adelicH0Map : M.H 0 →ₗ[k] ↥(⨅ x : closedPoints X, stalkLattice k φ x.val) where
   toFun z := ⟨genericValue φ (U := ⊤) trivial (H.zeroLinearEquiv M z),
     (Submodule.mem_iInf _).2 fun x ↦
-      genericValue_mem_stalkLattice φ (U := ⊤) (x := x.1) trivial _⟩
+      genericValue_mem_stalkLattice φ (U := ⊤) (x := x.val) trivial _⟩
   map_add' z z' := by
     refine Subtype.ext ?_
     change genericValue φ (U := ⊤) trivial (H.zeroLinearEquiv M (z + z')) =
@@ -339,12 +339,13 @@ include hdim hgen hφ in
 lemma bijective_adelicH0Map : Function.Bijective (adelicH0Map k φ) := by
   refine ⟨fun z z' h ↦ (H.zeroLinearEquiv M).injective (hφ ⊤ ?_), fun w ↦ ?_⟩
   · exact SkyscraperSections.ext fun _ ↦ congr_arg Subtype.val h
-  · have hw (y : X) (_ : y ∈ (⊤ : X.Opens)) : w.1 ∈ stalkLattice k φ y := by
+  · have hw (y : X) (_ : y ∈ (⊤ : X.Opens)) : w.val ∈ stalkLattice k φ y := by
       by_cases hyη : y = genericPoint X
-      · exact hyη ▸ hgen w.1
-      · exact (Submodule.mem_iInf _).1 w.2 ⟨y, isClosed_singleton_of_ne_genericPoint hdim hyη⟩
+      · exact hyη ▸ hgen w.val
+      · exact (Submodule.mem_iInf _).1 w.property ⟨y, isClosed_singleton_of_ne_genericPoint hdim
+          hyη⟩
     obtain ⟨s, hs⟩ := exists_app_eq_of_forall_mem hφ
-      (show SkyscraperSections (genericPoint X) V ⊤ from fun _ ↦ w.1) hw
+      (show SkyscraperSections (genericPoint X) V ⊤ from fun _ ↦ w.val) hw
     refine ⟨(H.zeroLinearEquiv M).symm s, Subtype.ext ?_⟩
     rw [adelicH0Map_apply, LinearEquiv.apply_symm_apply]
     exact congr_arg (fun t : SkyscraperSections (genericPoint X) V ⊤ ↦ t ⟨trivial⟩) hs
@@ -354,7 +355,7 @@ omit [NoetherianSpace X] in
 `AlgebraicGeometry.Scheme.Modules.adelicH1Equiv`, taking values in `V` identifies
 `H⁰(X, M) = Γ(X, M)` with `⋂_{x closed} V_x`. -/
 noncomputable def adelicH0Equiv :
-    M.H 0 ≃ₗ[k] ↥(⨅ x : closedPoints X, stalkLattice k φ x.1) :=
+    M.H 0 ≃ₗ[k] ↥(⨅ x : closedPoints X, stalkLattice k φ x.val) :=
   LinearEquiv.ofBijective (adelicH0Map k φ) (bijective_adelicH0Map k hdim hgen hφ)
 
 omit [NoetherianSpace X] in

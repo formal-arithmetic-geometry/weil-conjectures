@@ -84,40 +84,41 @@ theorem surjective_subschemeι_appTop_of_ofFiniteType [CompactSpace X] [QuasiSep
   obtain ⟨Us, hUs, hfin, hXUs⟩ :=
     X.isBasis_affineOpens.exists_finite_of_isCompact (U := ⊤) isCompact_univ
   have := hfin.to_subtype
-  have hcov : ⊤ ≤ ⨆ a : Us, a.1 := by rw [hXUs, sSup_eq_iSup']
-  have hlift (a : Us) : ∃ e : Γ(X, a.1),
-      J.subschemeι.app a.1 e = J.subscheme.presheaf.map (homOfLE le_top).op s :=
-    J.subschemeι_app_surjective ⟨a.1, hUs a.2⟩ _
+  have hcov : ⊤ ≤ ⨆ a : Us, a.val := by rw [hXUs, sSup_eq_iSup']
+  have hlift (a : Us) : ∃ e : Γ(X, a.val),
+      J.subschemeι.app a.val e = J.subscheme.presheaf.map (homOfLE le_top).op s :=
+    J.subschemeι_app_surjective ⟨a.val, hUs a.property⟩ _
   choose e he using hlift
   have hd (p : Us × Us) : X.presheaf.map (homOfLE inf_le_left).op (e p.1) -
-      X.presheaf.map (homOfLE inf_le_right).op (e p.2) ∈ J.idealOfOpens (p.1.1 ⊓ p.2.1) := by
+      X.presheaf.map (homOfLE inf_le_right).op (e p.2) ∈ J.idealOfOpens (p.1.val ⊓ p.2.val) := by
     rw [mem_idealOfOpens_iff, map_sub, sub_eq_zero,
       J.subschemeι.app_map_apply _ (homOfLE (J.subschemeι.preimage_mono inf_le_left)), he,
       J.subschemeι.app_map_apply _ (homOfLE (J.subschemeι.preimage_mono inf_le_right)), he,
       ← ConcreteCategory.comp_apply, ← Functor.map_comp, ← ConcreteCategory.comp_apply,
       ← Functor.map_comp]
     rfl
-  have hcpt (p : Us × Us) : IsCompact ((p.1.1 ⊓ p.2.1 : X.Opens) : Set X) :=
-    QuasiSeparatedSpace.inter_isCompact _ _ p.1.1.2 (hUs p.1.2).isCompact p.2.1.2
-      (hUs p.2.2).isCompact
+  have hcpt (p : Us × Us) : IsCompact ((p.1.val ⊓ p.2.val : X.Opens) : Set X) :=
+    QuasiSeparatedSpace.inter_isCompact _ _ p.1.val.is_open' (hUs p.1.property).isCompact
+        p.2.val.is_open'
+      (hUs p.2.property).isCompact
   choose K hKJ hK hdK using fun p ↦ J.exists_ofFiniteType_le_mem_idealOfOpens (hcpt p) (hd p)
   set K' : X.IdealSheafData := ⨆ p, K p
   let ι' := K'.subschemeι
   have hcompat : TopCat.Presheaf.IsCompatible K'.subscheme.sheaf.obj
-      (fun a : Us ↦ ι' ⁻¹ᵁ a.1) (fun a ↦ ι'.app a.1 (e a)) := by
+      (fun a : Us ↦ ι' ⁻¹ᵁ a.val) (fun a ↦ ι'.app a.val (e a)) := by
     intro a b
     refine (ι'.app_map_apply (homOfLE inf_le_left) _ (e a)).symm.trans
       (Eq.trans ?_ (ι'.app_map_apply (homOfLE inf_le_right) _ (e b)))
     rw [← sub_eq_zero, ← map_sub, ← mem_idealOfOpens_iff]
     exact idealOfOpens_mono_finiteType (le_iSup K (a, b)) _ (hdK (a, b))
-  obtain ⟨g, hg, -⟩ := K'.subscheme.sheaf.existsUnique_gluing' (fun a : Us ↦ ι' ⁻¹ᵁ a.1) ⊤
+  obtain ⟨g, hg, -⟩ := K'.subscheme.sheaf.existsUnique_gluing' (fun a : Us ↦ ι' ⁻¹ᵁ a.val) ⊤
     (fun a ↦ homOfLE le_top) (by rw [← Scheme.Hom.preimage_iSup]; exact ι'.preimage_mono hcov)
     _ hcompat
   obtain ⟨f, hf⟩ := h K' (ofFiniteType_iSup hK) g
-  refine ⟨f, J.subscheme.sheaf.eq_of_locally_eq' (fun a : Us ↦ J.subschemeι ⁻¹ᵁ a.1) ⊤
+  refine ⟨f, J.subscheme.sheaf.eq_of_locally_eq' (fun a : Us ↦ J.subschemeι ⁻¹ᵁ a.val) ⊤
     (fun a ↦ homOfLE le_top)
     (by rw [← Scheme.Hom.preimage_iSup]; exact J.subschemeι.preimage_mono hcov) _ _ fun a ↦ ?_⟩
-  have hfa : X.presheaf.map (homOfLE le_top).op f - e a ∈ K'.idealOfOpens a.1 := by
+  have hfa : X.presheaf.map (homOfLE le_top).op f - e a ∈ K'.idealOfOpens a.val := by
     rw [mem_idealOfOpens_iff, map_sub, sub_eq_zero, ι'.app_map_apply _ (homOfLE le_top)]
     exact (congrArg _ hf).trans (hg a)
   have := idealOfOpens_mono_finiteType (iSup_le hKJ) _ hfa
@@ -220,7 +221,7 @@ lemma Scheme.exists_basicOpen_le_of_isClosed
     (hX : ∀ J : X.IdealSheafData, Function.Surjective J.subschemeι.appTop) {x : X}
     (hx : IsClosed {x}) {U : X.Opens} (hxU : x ∈ U) :
     ∃ f : Γ(X, ⊤), x ∈ X.basicOpen f ∧ X.basicOpen f ≤ U := by
-  let Z : Closeds X := ⟨(U : Set X)ᶜ ∪ {x}, U.2.isClosed_compl.union hx⟩
+  let Z : Closeds X := ⟨(U : Set X)ᶜ ∪ {x}, U.is_open'.isClosed_compl.union hx⟩
   set J := IdealSheafData.vanishingIdeal Z
   let ι := J.subschemeι
   have hrange : Set.range ι = (U : Set X)ᶜ ∪ {x} := by
@@ -302,11 +303,11 @@ theorem isAffine_of_subsingleton_H_one (X : Scheme.{u}) [CompactSpace X] [QuasiS
     · have := hU.basicOpen (X.presheaf.map (homOfLE le_top).op f)
       rwa [Scheme.basicOpen_res, inf_eq_right.2 hfU] at this
     · by_contra hy
-      exact closure_minimal (Set.singleton_subset_iff.2 hy) (X.basicOpen f).2.isClosed_compl
+      exact closure_minimal (Set.singleton_subset_iff.2 hy) (X.basicOpen f).is_open'.isClosed_compl
         hx hxf
   choose g hg hyg using hcov
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun y ↦ (X.basicOpen (g y) : Set X))
-    (fun y ↦ (X.basicOpen (g y)).2) (fun y _ ↦ Set.mem_iUnion.2 ⟨y, hyg y⟩)
+    (fun y ↦ (X.basicOpen (g y)).is_open') (fun y _ ↦ Set.mem_iUnion.2 ⟨y, hyg y⟩)
   have hspan := Scheme.span_eq_top_of_forall_mem_basicOpen t X
     (Scheme.surjective_appTop_of_isClosedImmersion hX) g fun y ↦ by
       obtain ⟨i, hi, hyi⟩ := Set.mem_iUnion₂.1 (ht (Set.mem_univ y))

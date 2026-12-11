@@ -166,9 +166,9 @@ theorem coherent_generic_filtered_source
       apply isZero_of_forall_affineOpens
       intro V
       refine ⟨fun a b ↦ ?_⟩
-      apply I.injective_toModulesι_app V.1
-      have zero (a : Γ(I.toModules, V.1)) : I.toModulesι.app V.1 a = 0 := by
-        have ha : I.toModulesι.app V.1 a ∈ (I.ideal V : Set Γ(Z, V.1)) := by
+      apply I.injective_toModulesι_app V.val
+      have zero (a : Γ(I.toModules, V.val)) : I.toModulesι.app V.val a = 0 := by
+        have ha : I.toModulesι.app V.val a ∈ (I.ideal V : Set Γ(Z, V.val)) := by
           rw [← I.range_toModulesι_app V]
           exact Set.mem_range_self a
         simpa [hbot] using ha

@@ -32,30 +32,30 @@ local instance TensorResolutionTotalCoherence_localInst4 (X : Scheme.{u}) (M : X
 -- Tensor-resolution comparisons require substantial definitional reduction.
 /-- The componentwise identification of two successive chart restrictions. -/
 noncomputable def tensorResolutionChartRestrictionComplexIso (Y : Scheme.{u})
-    (V U : Y.affineOpens) (h : V.1 ≤ U.1) (E : CochainComplex Y.Modules ℤ) :
+    (V U : Y.affineOpens) (h : V.val ≤ U.val) (E : CochainComplex Y.Modules ℤ) :
     ((Scheme.Modules.restrictFunctor (Spec.map (Y.presheaf.map (homOfLE
       h).op))).mapHomologicalComplex
-      (.up ℤ)).obj (((Scheme.Modules.restrictFunctor U.2.fromSpec).mapHomologicalComplex
+      (.up ℤ)).obj (((Scheme.Modules.restrictFunctor U.property.fromSpec).mapHomologicalComplex
         (.up ℤ)).obj E) ≅
-    ((Scheme.Modules.restrictFunctor V.2.fromSpec).mapHomologicalComplex (.up ℤ)).obj E :=
+    ((Scheme.Modules.restrictFunctor V.property.fromSpec).mapHomologicalComplex (.up ℤ)).obj E :=
   (Functor.mapHomologicalComplexCompIso (tensorResolutionChartRestrictionIso Y V U h) (.up ℤ)).app E
 
 -- Tensor-resolution comparisons require substantial definitional reduction.
 /-- Inverse total tensor comparisons respect successive affine restrictions. -/
 theorem tensorResolutionChartRestriction_total_inv (Y : Scheme.{u})
-    (V U : Y.affineOpens) (h : V.1 ≤ U.1) (E F : CochainComplex Y.Modules ℤ) :
-    let RU := (Scheme.Modules.restrictFunctor U.2.fromSpec).mapHomologicalComplex (.up ℤ)
-    let _RV := (Scheme.Modules.restrictFunctor V.2.fromSpec).mapHomologicalComplex (.up ℤ)
+    (V U : Y.affineOpens) (h : V.val ≤ U.val) (E F : CochainComplex Y.Modules ℤ) :
+    let RU := (Scheme.Modules.restrictFunctor U.property.fromSpec).mapHomologicalComplex (.up ℤ)
+    let _RV := (Scheme.Modules.restrictFunctor V.property.fromSpec).mapHomologicalComplex (.up ℤ)
     let R := (Scheme.Modules.restrictFunctor (Spec.map (Y.presheaf.map (homOfLE
       h).op))).mapHomologicalComplex (.up ℤ)
     HomologicalComplex.mapBifunctorMap
         (tensorResolutionChartRestrictionComplexIso Y V U h E).hom
         (tensorResolutionChartRestrictionComplexIso Y V U h F).hom
-        (curriedTensor (Spec Γ(Y, V.1)).Modules) (.up ℤ) ≫
-        (tensorResolutionRestrictionTotalIso V.2.fromSpec E F).inv =
+        (curriedTensor (Spec Γ(Y, V.val)).Modules) (.up ℤ) ≫
+        (tensorResolutionRestrictionTotalIso V.property.fromSpec E F).inv =
       (tensorResolutionRestrictionTotalIso (Spec.map (Y.presheaf.map (homOfLE h).op))
         (RU.obj E) (RU.obj F)).inv ≫
-        R.map (tensorResolutionRestrictionTotalIso U.2.fromSpec E F).inv ≫
+        R.map (tensorResolutionRestrictionTotalIso U.property.fromSpec E F).inv ≫
         (tensorResolutionChartRestrictionComplexIso Y V U h
           (CochainComplex.mapBifunctor E F (curriedTensor Y.Modules))).hom := by
   dsimp only
@@ -72,7 +72,7 @@ theorem tensorResolutionChartRestriction_total_inv (Y : Scheme.{u})
   simp only [Functor.map_comp, Category.assoc]
   change _ = _ ≫ _ ≫
     (Scheme.Modules.restrictFunctor (Spec.map (Y.presheaf.map (homOfLE h).op))).map
-        ((Scheme.Modules.restrictFunctor U.2.fromSpec).map
+        ((Scheme.Modules.restrictFunctor U.property.fromSpec).map
           (HomologicalComplex.ιMapBifunctor E F (curriedTensor Y.Modules) (.up ℤ) p q i hpq)) ≫
       (tensorResolutionChartRestrictionIso Y V U h).hom.app _
   have hnat := (tensorResolutionChartRestrictionIso Y V U h).hom.naturality
@@ -81,28 +81,28 @@ theorem tensorResolutionChartRestriction_total_inv (Y : Scheme.{u})
   rw [hnat]
   change (((tensorResolutionChartRestrictionIso Y V U h).hom.app (E.X p)) ⊗ₘ
       ((tensorResolutionChartRestrictionIso Y V U h).hom.app (F.X q))) ≫
-      (tensorResolutionRestrictionTensor V.2.fromSpec (E.X p) (F.X q)).inv ≫ _ = _
+      (tensorResolutionRestrictionTensor V.property.fromSpec (E.X p) (F.X q)).inv ≫ _ = _
   rw [reassoc_of% tensorResolutionChartRestriction_tensor_inv]
   rfl
 
 -- Tensor-resolution comparisons require substantial definitional reduction.
 /-- Forward total tensor comparisons respect successive affine restrictions. -/
 theorem tensorResolutionChartRestriction_total (Y : Scheme.{u})
-    (V U : Y.affineOpens) (h : V.1 ≤ U.1) (E F : CochainComplex Y.Modules ℤ) :
-    let RU := (Scheme.Modules.restrictFunctor U.2.fromSpec).mapHomologicalComplex (.up ℤ)
-    let RV := (Scheme.Modules.restrictFunctor V.2.fromSpec).mapHomologicalComplex (.up ℤ)
+    (V U : Y.affineOpens) (h : V.val ≤ U.val) (E F : CochainComplex Y.Modules ℤ) :
+    let RU := (Scheme.Modules.restrictFunctor U.property.fromSpec).mapHomologicalComplex (.up ℤ)
+    let RV := (Scheme.Modules.restrictFunctor V.property.fromSpec).mapHomologicalComplex (.up ℤ)
     let R := (Scheme.Modules.restrictFunctor (Spec.map (Y.presheaf.map (homOfLE
       h).op))).mapHomologicalComplex (.up ℤ)
-    R.map (tensorResolutionRestrictionTotalIso U.2.fromSpec E F).hom ≫
+    R.map (tensorResolutionRestrictionTotalIso U.property.fromSpec E F).hom ≫
         tensorResolutionRestrictionTensorMap (Spec.map (Y.presheaf.map (homOfLE h).op))
           (RU.obj E) (RU.obj F) (RV.obj E) (RV.obj F)
           (tensorResolutionChartRestrictionComplexIso Y V U h E).hom
           (tensorResolutionChartRestrictionComplexIso Y V U h F).hom =
       (tensorResolutionChartRestrictionComplexIso Y V U h
         (CochainComplex.mapBifunctor E F (curriedTensor Y.Modules))).hom ≫
-          (tensorResolutionRestrictionTotalIso V.2.fromSpec E F).hom := by
+          (tensorResolutionRestrictionTotalIso V.property.fromSpec E F).hom := by
   dsimp only [tensorResolutionRestrictionTensorMap]
-  apply (cancel_mono (tensorResolutionRestrictionTotalIso V.2.fromSpec E F).inv).1
+  apply (cancel_mono (tensorResolutionRestrictionTotalIso V.property.fromSpec E F).inv).1
   simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id]
   rw [tensorResolutionChartRestriction_total_inv]
   simp only [Iso.hom_inv_id_assoc]

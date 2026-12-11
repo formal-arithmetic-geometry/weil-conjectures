@@ -171,7 +171,7 @@ private theorem coefficient_comp
       (e' ≪≫ (Scheme.Modules.tensorPullback h).mapIso e ≪≫
         (projectiveBundlePullbackComp h g).app F₀))
     {U₀ : B₀.affineOpens} {U₁ : B₁.affineOpens} {U₂ : B₂.affineOpens}
-    (h₁ : U₁.1 ≤ g ⁻¹ᵁ U₀.1) (h₂ : U₂.1 ≤ h ⁻¹ᵁ U₁.1) :
+    (h₁ : U₁.val ≤ g ⁻¹ᵁ U₀.val) (h₂ : U₂.val ≤ h ⁻¹ᵁ U₁.val) :
     c.comparison.map (h₂.trans (h.preimage_mono h₁)) =
       (b.comparison.map h₂).comp (a.comparison.map h₁) := by
   apply GradedRingHom.ext
@@ -184,9 +184,9 @@ private theorem coefficient_comp
       (b.comparison.isGradedBaseChangeAlong h₂).map_algebraMap,
       (c.comparison.isGradedBaseChangeAlong
         (h₂.trans (h.preimage_mono h₁))).map_algebraMap]
-    exact congrArg (algebraMap Γ(B₂, U₂.1) _) (congrArg
-      (fun k : Γ(B₀, U₀.1) ⟶ Γ(B₂, U₂.1) ↦ k r)
-      (Scheme.Hom.appLE_comp_appLE h g U₀.1 U₁.1 U₂.1 h₁ h₂)).symm
+    exact congrArg (algebraMap Γ(B₂, U₂.val) _) (congrArg
+      (fun k : Γ(B₀, U₀.val) ⟶ Γ(B₂, U₂.val) ↦ k r)
+      (Scheme.Hom.appLE_comp_appLE h g U₀.val U₁.val U₂.val h₁ h₂)).symm
   | ι m =>
     erw [GradedRingHom.comp_apply, a.generator, b.generator, c.generator]
     apply congrArg (fun t ↦ D₂.A.sectionEquiv U₂ (SymmetricAlgebra.ι _ _ t))
@@ -212,38 +212,38 @@ private theorem map_comp
         (projectiveBundlePullbackComp h g).app F₀))
     : c.map = b.map ≫ a.map := by
   let T := {q : B₂.affineOpens × B₁.affineOpens × B₀.affineOpens //
-    q.1.1 ≤ h ⁻¹ᵁ q.2.1.1 ∧ q.2.1.1 ≤ g ⁻¹ᵁ q.2.2.1}
+    q.1.val ≤ h ⁻¹ᵁ q.2.1.val ∧ q.2.1.val ≤ g ⁻¹ᵁ q.2.2.val}
   have hcovers (x : D₂.A.data.relProj) :
-      ∃ q : T, ∃ y, D₂.A.data.relProjι q.1.1 y = x := by
+      ∃ q : T, ∃ y, D₂.A.data.relProjι q.val.1 y = x := by
     let z := D₂.A.data.relProjHom x
     obtain ⟨U₀, hU₀⟩  := Scheme.GradedAlgebraData.exists_affineOpens_mem (g (h z))
     obtain ⟨V, hV, hzV, hVle⟩ := TopologicalSpace.Opens.isBasis_iff_nbhd.mp
-      B₁.isBasis_affineOpens (show h z ∈ g ⁻¹ᵁ U₀.1 from hU₀)
+      B₁.isBasis_affineOpens (show h z ∈ g ⁻¹ᵁ U₀.val from hU₀)
     let U₁ : B₁.affineOpens := ⟨V, hV⟩
     obtain ⟨W, hW, hzW, hWle⟩ := TopologicalSpace.Opens.isBasis_iff_nbhd.mp
-      B₂.isBasis_affineOpens (show z ∈ h ⁻¹ᵁ U₁.1 from hzV)
+      B₂.isBasis_affineOpens (show z ∈ h ⁻¹ᵁ U₁.val from hzV)
     let U₂ : B₂.affineOpens := ⟨W, hW⟩
     refine ⟨⟨(U₂, U₁, U₀), hWle, hVle⟩, ?_⟩
-    have hx : x ∈ D₂.A.data.relProjHom ⁻¹ᵁ U₂.1 := hzW
+    have hx : x ∈ D₂.A.data.relProjHom ⁻¹ᵁ U₂.val := hzW
     rw [D₂.A.data.relProjHom_preimage U₂] at hx
     exact hx
   let C : D₂.A.data.relProj.OpenCover := Scheme.Cover.mkOfCovers T
-    (fun q ↦ Proj (D₂.A.data.grading q.1.1))
-    (fun q ↦ D₂.A.data.relProjι q.1.1) hcovers
+    (fun q ↦ Proj (D₂.A.data.grading q.val.1))
+    (fun q ↦ D₂.A.data.relProjι q.val.1) hcovers
   apply C.hom_ext
   intro q
   change T at q
-  change D₂.A.data.relProjι q.1.1 ≫ c.map =
-    D₂.A.data.relProjι q.1.1 ≫ b.map ≫ a.map
+  change D₂.A.data.relProjι q.val.1 ≫ c.map =
+    D₂.A.data.relProjι q.val.1 ≫ b.map ≫ a.map
   rw [c.map_eq, b.map_eq, a.map_eq, ← Category.assoc,
-    b.comparison.relProjι_relProjComparison q.2.1,
-    c.comparison.relProjι_relProjComparison (q.2.1.trans (h.preimage_mono q.2.2))]
+    b.comparison.relProjι_relProjComparison q.property.1,
+    c.comparison.relProjι_relProjComparison (q.property.1.trans (h.preimage_mono q.property.2))]
   simp only [Scheme.GradedAlgebraData.PullbackData.localComparison, Category.assoc]
-  rw [a.comparison.relProjι_relProjComparison q.2.2]
+  rw [a.comparison.relProjι_relProjComparison q.property.2]
   simp only [Scheme.GradedAlgebraData.PullbackData.localComparison, ← Category.assoc]
   rw [← Proj.map_comp]
-  exact congrArg (· ≫ D₀.A.data.relProjι q.1.2.2)
-    (Proj.map_congr (coefficient_comp a b c q.2.2 q.2.1) _ _)
+  exact congrArg (· ≫ D₀.A.data.relProjι q.val.2.2)
+    (Proj.map_congr (coefficient_comp a b c q.property.2 q.property.1) _ _)
 
 private theorem congr_eqToHom_inv {X Y : Scheme.{u}} {f g : X ⟶ Y}
     (e : f = g) (F : Y.Modules) :

@@ -226,7 +226,7 @@ theorem finite_completion_factor_idempotent
   apply tensor_factor_idempotent E.toRingEquiv q₀ α (φ.comp j) (θ q₀) ψ
     ((algebraMap Sq Sqh).comp ((algebraMap S Sq).comp S'.val.toRingHom))
     (fun x ↦ hE x q₀) (fun y ↦ congrFun (E.commutes y) q₀) hθψ hαbase
-    (fun x y ↦ hφ x y.1) g
+    (fun x y ↦ hφ x y.val) g
   exact (IsLocalization.map_units (Localization.AtPrime q')
     (⟨g, hg⟩ : q'.primeCompl)).map (algebraMap (Localization.AtPrime q') (D q₀))
 

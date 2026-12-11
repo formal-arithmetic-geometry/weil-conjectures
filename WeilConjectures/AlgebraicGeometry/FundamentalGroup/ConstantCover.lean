@@ -37,8 +37,8 @@ namespace AlgebraicGeometry.Scheme.FiniteEtale
 variable {k₀ : Type u} [Field k₀] {X₀ : Scheme.{u}} (p : X₀ ⟶ Spec (.of k₀))
 
 lemma FiniteEtaleAlgebra.specMap_comp_specHom' {A B : FiniteEtaleAlgebra k₀}
-    (f : A.1 →ₐ[k₀] B.1) :
-    Spec.map (CommRingCat.ofHom (f : A.1 →+* B.1)) ≫ A.specHom = B.specHom := by
+    (f : A.val →ₐ[k₀] B.val) :
+    Spec.map (CommRingCat.ofHom (f : A.val →+* B.val)) ≫ A.specHom = B.specHom := by
   rw [← Spec.map_comp, ← CommRingCat.ofHom_comp]
   congr 2
   ext x
@@ -46,27 +46,28 @@ lemma FiniteEtaleAlgebra.specMap_comp_specHom' {A B : FiniteEtaleAlgebra k₀}
 
 /-- The morphism `1 ×_{k₀} Spec f : X₀ ×_{k₀} Spec B ⟶ X₀ ×_{k₀} Spec A` of constant covers
 induced by a `k₀`-algebra map `f : A → B`. -/
-noncomputable def constantCoverHom {A B : FiniteEtaleAlgebra k₀} (f : A.1 →ₐ[k₀] B.1) :
+noncomputable def constantCoverHom {A B : FiniteEtaleAlgebra k₀} (f : A.val →ₐ[k₀] B.val) :
     constantCover p B ⟶ constantCover p A :=
   ObjectProperty.homMk (MorphismProperty.Over.homMk
-    (pullback.map p B.specHom p A.specHom (𝟙 X₀) (Spec.map (CommRingCat.ofHom (f : A.1 →+* B.1)))
+    (pullback.map p B.specHom p A.specHom (𝟙 X₀) (Spec.map (CommRingCat.ofHom (f : A.val →+*
+        B.val)))
       (𝟙 _) (by simp) (by simp [FiniteEtaleAlgebra.specMap_comp_specHom']))
     (by simp))
 
 @[simp]
-lemma constantCoverHom_hom_left {A B : FiniteEtaleAlgebra k₀} (f : A.1 →ₐ[k₀] B.1) :
+lemma constantCoverHom_hom_left {A B : FiniteEtaleAlgebra k₀} (f : A.val →ₐ[k₀] B.val) :
     (constantCoverHom p f).hom.left =
       pullback.map p B.specHom p A.specHom (𝟙 X₀)
-        (Spec.map (CommRingCat.ofHom (f : A.1 →+* B.1))) (𝟙 _) (by simp)
+        (Spec.map (CommRingCat.ofHom (f : A.val →+* B.val))) (𝟙 _) (by simp)
         (by simp [FiniteEtaleAlgebra.specMap_comp_specHom']) :=
   rfl
 
-lemma constantCoverMap_eq_constantCoverHom (A : FiniteEtaleAlgebra k₀) (φ : A.1 →ₐ[k₀] A.1) :
+lemma constantCoverMap_eq_constantCoverHom (A : FiniteEtaleAlgebra k₀) (φ : A.val →ₐ[k₀] A.val) :
     constantCoverMap p A φ = constantCoverHom p φ :=
   rfl
 
-lemma constantCoverHom_comp {A B C : FiniteEtaleAlgebra k₀} (f : A.1 →ₐ[k₀] B.1)
-    (g : B.1 →ₐ[k₀] C.1) :
+lemma constantCoverHom_comp {A B C : FiniteEtaleAlgebra k₀} (f : A.val →ₐ[k₀] B.val)
+    (g : B.val →ₐ[k₀] C.val) :
     constantCoverHom p (g.comp f) = constantCoverHom p g ≫ constantCoverHom p f := by
   apply hom_ext
   change _ = (constantCoverHom p g).hom.left ≫ (constantCoverHom p f).hom.left
@@ -105,9 +106,9 @@ homomorphisms `A →+* Ω` restricting to `κ` on `k₀`: a point of the fibre i
 morphism `Spec Ω ⟶ Spec A` over `Spec k₀`. -/
 noncomputable def fiberConstantCoverEquiv (A : FiniteEtaleAlgebra k₀) :
     (fiber s).obj (constantCover p A) ≃
-      {φ : A.1 →+* Ω // φ.comp (algebraMap k₀ A.1) = baseRingHom p s} where
+      {φ : A.val →+* Ω // φ.comp (algebraMap k₀ A.val) = baseRingHom p s} where
   toFun y := ⟨(Spec.preimage (y.left ≫ pullback.snd p A.specHom)).hom, by
-    have : CommRingCat.ofHom (algebraMap k₀ A.1) ≫
+    have : CommRingCat.ofHom (algebraMap k₀ A.val) ≫
         Spec.preimage (y.left ≫ pullback.snd p A.specHom) = Spec.preimage (s ≫ p) := by
       apply Spec.map_injective
       rw [Spec.map_comp, Spec.map_preimage, Spec.map_preimage, Category.assoc,
@@ -116,9 +117,9 @@ noncomputable def fiberConstantCoverEquiv (A : FiniteEtaleAlgebra k₀) :
       exact fiber_left_comp s y
     exact congrArg CommRingCat.Hom.hom this⟩
   invFun φ := fiberMk s (constantCover p A)
-    (pullback.lift s (Spec.map (CommRingCat.ofHom φ.1)) (by
+    (pullback.lift s (Spec.map (CommRingCat.ofHom φ.val)) (by
       rw [← spec_map_baseRingHom]
-      conv_lhs => rw [← φ.2]
+      conv_lhs => rw [← φ.property]
       rw [CommRingCat.ofHom_comp, Spec.map_comp]))
     (pullback.lift_fst _ _ _)
   left_inv y := by
@@ -137,18 +138,18 @@ noncomputable def fiberConstantCoverEquiv (A : FiniteEtaleAlgebra k₀) :
 
 lemma fiberConstantCoverEquiv_apply (A : FiniteEtaleAlgebra k₀)
     (y : (fiber s).obj (constantCover p A)) :
-    (fiberConstantCoverEquiv p s A y).1 =
+    (fiberConstantCoverEquiv p s A y).val =
       (Spec.preimage (y.left ≫ pullback.snd p A.specHom)).hom := by
   rfl
 
 /-- The morphism of constant covers induced by `f : A → B` acts on geometric fibres by
 precomposition with `f`. -/
-lemma fiberConstantCoverEquiv_fiber_map {A B : FiniteEtaleAlgebra k₀} (f : A.1 →ₐ[k₀] B.1)
+lemma fiberConstantCoverEquiv_fiber_map {A B : FiniteEtaleAlgebra k₀} (f : A.val →ₐ[k₀] B.val)
     (y : (fiber s).obj (constantCover p B)) :
-    (fiberConstantCoverEquiv p s A ((fiber s).map (constantCoverHom p f) y)).1 =
-      (fiberConstantCoverEquiv p s B y).1.comp (f : A.1 →+* B.1) := by
+    (fiberConstantCoverEquiv p s A ((fiber s).map (constantCoverHom p f) y)).val =
+      (fiberConstantCoverEquiv p s B y).val.comp (f : A.val →+* B.val) := by
   rw [fiberConstantCoverEquiv_apply, fiberConstantCoverEquiv_apply, fiber_map_left]
-  change _ = (CommRingCat.ofHom (f : A.1 →+* B.1) ≫
+  change _ = (CommRingCat.ofHom (f : A.val →+* B.val) ≫
     Spec.preimage (y.left ≫ pullback.snd p B.specHom)).hom
   congr 1
   apply Spec.map_injective

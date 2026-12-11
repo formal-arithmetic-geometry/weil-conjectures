@@ -66,16 +66,16 @@ theorem exists_eq_sum_mul_of_mem_closure {S D : Subfield Ω} (hSalg : ∀ c ∈ 
   rw [← Subalgebra.mem_toSubmodule, Algebra.adjoin_eq_span, Submodule.mem_span_set'] at hyA
   obtain ⟨n, f, g, rfl⟩ := hyA
   have hgS (l : Fin n) : (g l : Ω) ∈ S :=
-    Submonoid.closure_le.2 (fun _ h ↦ h) (g l).2
+    Submonoid.closure_le.2 (fun _ h ↦ h) (g l).property
   have hγ : v ϖ ≠ 0 := (v.ne_zero_iff).2 hϖ0
   have hterm (a : D) (b : Ω) (hb : b ∈ S) :
       ∃ c d : Ω, c ∈ S ∧ (d ∈ D ∧ v d ≤ 1) ∧ a • b = c * d := by
     by_cases ha : (a : Ω) = 0
     · refine ⟨0, 0, S.zero_mem, ⟨D.zero_mem, by rw [map_zero]; exact zero_le⟩, ?_⟩
       rw [Subfield.smul_def, smul_eq_mul, ha, zero_mul, zero_mul]
-    obtain ⟨m, hm⟩ := hdisc _ a.2 ha
+    obtain ⟨m, hm⟩ := hdisc _ a.property ha
     refine ⟨b * ϖ ^ m, ϖ ^ (-m) * a, S.mul_mem hb (S.zpow_mem hϖS m),
-      ⟨D.mul_mem (D.zpow_mem hϖD _) a.2, ?_⟩, ?_⟩
+      ⟨D.mul_mem (D.zpow_mem hϖD _) a.property, ?_⟩, ?_⟩
     · rw [map_mul, map_zpow₀, hm, ← zpow_add₀ hγ, neg_add_cancel, zpow_zero]
     · rw [Subfield.smul_def, smul_eq_mul, zpow_neg, mul_assoc,
         mul_inv_cancel_left₀ (zpow_ne_zero _ hϖ0), mul_comm]
@@ -96,7 +96,7 @@ theorem exists_valuation_sub_frobeniusComb_lt_of_sum {S K₀ D : Subfield Ω} (h
     (ht : t ≠ 0) :
     ∃ e : Option (ι × ℕ) →₀ Ω, (∀ j, e j ∈ S) ∧
       v (∑ l, c l * d l - frobeniusComb p w e) < v t := by
-  have hvt : 0 < v t := zero_lt_iff.2 ((v.ne_zero_iff).2 ht)
+  have hvt : 0 < v t := pos_iff_ne_zero.2 ((v.ne_zero_iff).2 ht)
   have hterm (l : Fin n) : ∃ e : Option (ι × ℕ) →₀ Ω, (∀ j, e j ∈ K₀) ∧
       v (c l * (d l - frobeniusComb p w e)) < v t := by
     by_cases hcl : c l = 0
@@ -104,7 +104,7 @@ theorem exists_valuation_sub_frobeniusComb_lt_of_sum {S K₀ D : Subfield Ω} (h
     obtain ⟨N, hN⟩ := hprec _ (div_ne_zero ht hcl)
     obtain ⟨e, heK, he⟩ := happrox _ (hd l).1 (hd l).2 N
     refine ⟨e, heK, ?_⟩
-    have hcpos : 0 < v (c l) := zero_lt_iff.2 ((v.ne_zero_iff).2 hcl)
+    have hcpos : 0 < v (c l) := pos_iff_ne_zero.2 ((v.ne_zero_iff).2 hcl)
     calc v (c l * (d l - frobeniusComb p w e)) ≤ v (c l) * γ ^ N := by
           rw [map_mul]
           gcongr

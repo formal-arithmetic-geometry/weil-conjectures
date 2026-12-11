@@ -25,16 +25,16 @@ local instance trChartHomFormulaObjZero (X : Scheme.{u}) (M : X.Modules) :
 /-- The two factors in the chart homology comparison. -/
 theorem tensorResolutionChartHomologyIso_hom {Y : Scheme.{u}}
     (N : Y.Modules) [N.IsQuasicoherent]
-    (U : Y.affineOpens) (MA NA : ModuleCat.{u} (Γ(Y, U.1) : Type u))
-    (sN : NA ≃ₗ[Γ(Y, U.1)] N.val.obj (op U.1))
+    (U : Y.affineOpens) (MA NA : ModuleCat.{u} (Γ(Y, U.val) : Type u))
+    (sN : NA ≃ₗ[Γ(Y, U.val)] N.val.obj (op U.val))
     (P : ProjectiveResolution MA) (n : ℕ) :
-    letI : (tilde.functor Γ(Y, U.1)).PreservesHomology :=
-      tilde_preservesHomology (Γ(Y, U.1) : Type u)
+    letI : (tilde.functor Γ(Y, U.val)).PreservesHomology :=
+      tilde_preservesHomology (Γ(Y, U.val) : Type u)
     let L := ((tensorRight NA).mapHomologicalComplex (.down ℕ)).obj P.complex
     let d := tensorResolutionExtendLeftHomologyData ComplexShape.embeddingDownNat
       L (i := n) (i' := -(n : ℤ)) rfl (L.sc n).homologyData.left
     (tensorResolutionChartHomologyIso N U MA NA sN P n).hom =
-      (d.map (tilde.functor Γ(Y, U.1))).homologyIso.inv ≫
+      (d.map (tilde.functor Γ(Y, U.val))).homologyIso.inv ≫
         HomologicalComplex.homologyMap
           (tensorResolutionChartTensorIso N U MA NA sN P).hom (-(n : ℤ)) := by
   dsimp only [tensorResolutionChartHomologyIso, Iso.trans_hom, Iso.symm_hom,

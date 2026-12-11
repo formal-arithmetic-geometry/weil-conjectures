@@ -162,36 +162,36 @@ theorem coeff_zero_prod_eq_one {ι : Type*} {q : ℕ} {w : ι → ℕ} {P : ι �
 /-- For a family `P i` with `P i` pure of weight `i`, the product of the odd-indexed factors and
 the product of the even-indexed factors are coprime. -/
 theorem isCoprime_prod_odd_prod_even {q r : ℕ} (hq : 1 < q) {P : Fin (r + 1) → Polynomial ℂ}
-    (hP : ∀ i, (P i).IsPureOfWeight q i.1) :
-    IsCoprime (∏ i ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Odd i.1, P i)
-      (∏ i ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Even i.1, P i) := by
+    (hP : ∀ i, (P i).IsPureOfWeight q i.val) :
+    IsCoprime (∏ i ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Odd i.val, P i)
+      (∏ i ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Even i.val, P i) := by
   refine IsCoprime.prod_left fun i hi ↦ IsCoprime.prod_right fun j hj ↦ ?_
   simp only [Finset.mem_filter] at hi hj
   exact (hP i).isCoprime hq (hP j) fun h ↦ (Nat.not_odd_iff_even.2 hj.2) (h ▸ hi.2)
 
 /-- The product of the odd-indexed factors has constant coefficient `1`. -/
 theorem coeff_zero_prod_odd_eq_one {q r : ℕ} {P : Fin (r + 1) → Polynomial ℂ}
-    (hP : ∀ i, (P i).IsPureOfWeight q i.1) :
-    (∏ i ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Odd i.1, P i).coeff 0 = 1 :=
+    (hP : ∀ i, (P i).IsPureOfWeight q i.val) :
+    (∏ i ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Odd i.val, P i).coeff 0 = 1 :=
   coeff_zero_prod_eq_one fun i _ ↦ hP i
 
 /-- The product of the even-indexed factors has constant coefficient `1`. -/
 theorem coeff_zero_prod_even_eq_one {q r : ℕ} {P : Fin (r + 1) → Polynomial ℂ}
-    (hP : ∀ i, (P i).IsPureOfWeight q i.1) :
-    (∏ i ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Even i.1, P i).coeff 0 = 1 :=
+    (hP : ∀ i, (P i).IsPureOfWeight q i.val) :
+    (∏ i ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Even i.val, P i).coeff 0 = 1 :=
   coeff_zero_prod_eq_one fun i _ ↦ hP i
 
 /-- **Identification of the two parity factors**. If the parity products of a family of pure
 polynomials of distinct weights cross-multiply against a coprime normalized rational fraction
 `A / B`, then the odd-indexed product is `A` and the even-indexed product is `B`. -/
 theorem prod_odd_eq_map_and_prod_even_eq_map {q r : ℕ} (hq : 1 < q) {P : Fin (r + 1) → ℂ[X]}
-    (hP : ∀ i, (P i).IsPureOfWeight q i.1) {A B : ℚ[X]} (hAB : IsCoprime A B)
+    (hP : ∀ i, (P i).IsPureOfWeight q i.val) {A B : ℚ[X]} (hAB : IsCoprime A B)
     (hA : A.coeff 0 = 1)
-    (h : (∏ i ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Odd i.1, P i) *
+    (h : (∏ i ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Odd i.val, P i) *
         B.map (algebraMap ℚ ℂ) =
-      (∏ i ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Even i.1, P i) * A.map (algebraMap ℚ ℂ)) :
-    (∏ i ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Odd i.1, P i) = A.map (algebraMap ℚ ℂ) ∧
-      (∏ i ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Even i.1, P i) = B.map (algebraMap ℚ ℂ) :=
+      (∏ i ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Even i.val, P i) * A.map (algebraMap ℚ ℂ)) :
+    (∏ i ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Odd i.val, P i) = A.map (algebraMap ℚ ℂ) ∧
+      (∏ i ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Even i.val, P i) = B.map (algebraMap ℚ ℂ) :=
   eq_of_coeff_zero_eq_one_of_isCoprime (by rw [coeff_map, hA, map_one])
     (coeff_zero_prod_odd_eq_one hP) ((isCoprime_map _).2 hAB)
     (isCoprime_prod_odd_prod_even hq hP) h
@@ -199,11 +199,11 @@ theorem prod_odd_eq_map_and_prod_even_eq_map {q r : ℕ} (hq : 1 < q) {P : Fin (
 /-- **Algebraicity of every reciprocal root**: under the hypotheses identifying the two parity
 factors, every root of every `P i` is algebraic over `ℚ`. -/
 theorem isAlgebraic_of_mem_roots_of_prod_mul_eq {q r : ℕ} (hq : 1 < q) {P : Fin (r + 1) → ℂ[X]}
-    (hP : ∀ i, (P i).IsPureOfWeight q i.1) {A B : ℚ[X]} (hAB : IsCoprime A B)
+    (hP : ∀ i, (P i).IsPureOfWeight q i.val) {A B : ℚ[X]} (hAB : IsCoprime A B)
     (hA : A.coeff 0 = 1) (hB : B.coeff 0 = 1)
-    (h : (∏ i ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Odd i.1, P i) *
+    (h : (∏ i ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Odd i.val, P i) *
         B.map (algebraMap ℚ ℂ) =
-      (∏ i ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Even i.1, P i) * A.map (algebraMap ℚ ℂ))
+      (∏ i ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Even i.val, P i) * A.map (algebraMap ℚ ℂ))
     {i : Fin (r + 1)} {z : ℂ} (hz : z ∈ (P i).roots) : IsAlgebraic ℚ z := by
   obtain ⟨hO, hE⟩ := prod_odd_eq_map_and_prod_even_eq_map hq hP hAB hA h
   have hroot : (P i).eval z = 0 := (mem_roots (hP i).ne_zero).1 hz
@@ -215,7 +215,7 @@ theorem isAlgebraic_of_mem_roots_of_prod_mul_eq {q r : ℕ} (hq : 1 < q) {P : Fi
       rw [← hs, eval_prod]
       exact Finset.prod_eq_zero his hroot
     rwa [eval_map_algebraMap] at hzero
-  rcases Nat.even_or_odd i.1 with he | ho
+  rcases Nat.even_or_odd i.val with he | ho
   · exact key _ B hB (by simp [he]) hE
   · exact key _ A hA (by simp [ho]) hO
 
@@ -224,16 +224,16 @@ polynomials, each with `P i` and `P' i` pure of weight `i`, that have the same a
 product — the cross-multiplication `(∏_odd P) (∏_even P') = (∏_odd P') (∏_even P)` — are equal.
 -/
 theorem eq_of_isPureOfWeight_of_prod_mul_eq {q r : ℕ} (hq : 1 < q) {P P' : Fin (r + 1) → ℂ[X]}
-    (hP : ∀ i, (P i).IsPureOfWeight q i.1) (hP' : ∀ i, (P' i).IsPureOfWeight q i.1)
-    (h : (∏ i ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Odd i.1, P i) *
-        (∏ i ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Even i.1, P' i) =
-      (∏ i ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Odd i.1, P' i) *
-        (∏ i ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Even i.1, P i)) :
+    (hP : ∀ i, (P i).IsPureOfWeight q i.val) (hP' : ∀ i, (P' i).IsPureOfWeight q i.val)
+    (h : (∏ i ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Odd i.val, P i) *
+        (∏ i ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Even i.val, P' i) =
+      (∏ i ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Odd i.val, P' i) *
+        (∏ i ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Even i.val, P i)) :
     P = P' := by
   classical
   funext j
-  set N : ℂ → Prop := fun z ↦ ‖z‖ = (q : ℝ) ^ (-(j.1 : ℝ) / 2) with hN
-  have hprod_ne : ∀ (Q : Fin (r + 1) → ℂ[X]), (∀ i, (Q i).IsPureOfWeight q i.1) →
+  set N : ℂ → Prop := fun z ↦ ‖z‖ = (q : ℝ) ^ (-(j.val : ℝ) / 2) with hN
+  have hprod_ne : ∀ (Q : Fin (r + 1) → ℂ[X]), (∀ i, (Q i).IsPureOfWeight q i.val) →
       ∀ s : Finset (Fin (r + 1)), ∏ i ∈ s, Q i ≠ 0 :=
     fun Q hQ s ↦ Finset.prod_ne_zero_iff.2 fun i _ ↦ (hQ i).ne_zero
   have hfilter_sum : ∀ (s : Finset (Fin (r + 1))) (g : Fin (r + 1) → Multiset ℂ),
@@ -245,7 +245,7 @@ theorem eq_of_isPureOfWeight_of_prod_mul_eq {q r : ℕ} (hq : 1 < q) {P P' : Fin
       rw [Finset.sum_insert ha, Finset.sum_insert ha, Multiset.filter_add, ih]
   -- filtering the roots of a product of pure factors by the weight-`j` norm keeps exactly the
   -- roots of the degree-`j` factor
-  have key : ∀ (Q : Fin (r + 1) → ℂ[X]), (∀ i, (Q i).IsPureOfWeight q i.1) →
+  have key : ∀ (Q : Fin (r + 1) → ℂ[X]), (∀ i, (Q i).IsPureOfWeight q i.val) →
       ∀ s : Finset (Fin (r + 1)),
       Multiset.filter N (∏ i ∈ s, Q i).roots = if j ∈ s then (Q j).roots else 0 := by
     intro Q hQ s
@@ -266,15 +266,15 @@ theorem eq_of_isPureOfWeight_of_prod_mul_eq {q r : ℕ} (hq : 1 < q) {P P' : Fin
   rw [Multiset.filter_add, Multiset.filter_add, key P hP, key P' hP', key P' hP', key P hP]
     at hfil
   refine eq_of_coeff_zero_eq_one_of_roots_eq (hP j).1 (hP' j).1 ?_
-  rcases Nat.even_or_odd j.1 with he | ho
-  · have hoddj : j ∉ Finset.univ.filter fun i : Fin (r + 1) ↦ Odd i.1 := by
+  rcases Nat.even_or_odd j.val with he | ho
+  · have hoddj : j ∉ Finset.univ.filter fun i : Fin (r + 1) ↦ Odd i.val := by
       simp [Nat.not_odd_iff_even.2 he]
-    have hevenj : j ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Even i.1 := by simp [he]
+    have hevenj : j ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Even i.val := by simp [he]
     rw [ite_eq_right hoddj, ite_eq_left hevenj, ite_eq_right hoddj, ite_eq_left hevenj,
       zero_add, zero_add] at hfil
     exact hfil.symm
-  · have hoddj : j ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Odd i.1 := by simp [ho]
-    have hevenj : j ∉ Finset.univ.filter fun i : Fin (r + 1) ↦ Even i.1 := by
+  · have hoddj : j ∈ Finset.univ.filter fun i : Fin (r + 1) ↦ Odd i.val := by simp [ho]
+    have hevenj : j ∉ Finset.univ.filter fun i : Fin (r + 1) ↦ Even i.val := by
       simp [Nat.not_even_iff_odd.2 ho]
     rw [ite_eq_left hoddj, ite_eq_right hevenj, ite_eq_left hoddj, ite_eq_right hevenj,
       add_zero, add_zero] at hfil

@@ -71,17 +71,17 @@ noncomputable def augKer : Cᵒᵖ ⥤ AddCommGrpCat.{max w v} where
   map {Z Z'} h := AddCommGrpCat.ofHom
     (((Finsupp.mapDomain.addMonoidHom fun g ↦ ULift.up (h.unop ≫ g.down)).comp
       (aug X Z.unop).ker.subtype).codRestrict _ fun x ↦ by
-        change aug X Z'.unop (Finsupp.mapDomain _ x.1) = 0
+        change aug X Z'.unop (Finsupp.mapDomain _ x.val) = 0
         rw [aug_mapDomain]
-        exact x.2)
+        exact x.property)
   map_id Z := by
     refine AddCommGrpCat.ext fun x ↦ Subtype.ext ?_
-    change Finsupp.mapDomain _ x.1 = x.1
-    convert Finsupp.mapDomain_id (v := x.1) using 2
+    change Finsupp.mapDomain _ x.val = x.val
+    convert Finsupp.mapDomain_id (v := x.val) using 2
     simp
   map_comp {Z Z' Z''} h h' := by
     refine AddCommGrpCat.ext fun x ↦ Subtype.ext ?_
-    change Finsupp.mapDomain _ x.1 = Finsupp.mapDomain _ (Finsupp.mapDomain _ x.1)
+    change Finsupp.mapDomain _ x.val = Finsupp.mapDomain _ (Finsupp.mapDomain _ x.val)
     rw [← Finsupp.mapDomain_comp]
     congr 1
     funext g
@@ -126,10 +126,10 @@ noncomputable def ψApp (Z : C) : (aug X Z).ker →+ P.obj (op Z) :=
   if h : Nonempty (Z ⟶ X) then (σ c h.some).comp (aug X Z).ker.subtype else 0
 
 lemma ψApp_apply (hcoc : ∀ (Z : C) (g₁ g₂ g₃ : Z ⟶ X), c Z g₁ g₂ + c Z g₂ g₃ = c Z g₁ g₃)
-    {Z : C} (g₀ : Z ⟶ X) (x : (aug X Z).ker) : ψApp c Z x = σ c g₀ x.1 := by
+    {Z : C} (g₀ : Z ⟶ X) (x : (aug X Z).ker) : ψApp c Z x = σ c g₀ x.val := by
   have h : Nonempty (Z ⟶ X) := ⟨g₀⟩
   rw [ψApp, dite_eq_left h, AddMonoidHom.comp_apply, AddSubgroup.coe_subtype, ← sub_eq_zero,
-    σ_sub c hcoc, x.2, zero_smul]
+    σ_sub c hcoc, x.property, zero_smul]
 
 /-- The morphism of presheaves `augKer X ⟶ P` induced by the cocycle `c`. -/
 noncomputable def ψ (hnat : ∀ {Z Z' : C} (h : Z' ⟶ Z) (g₁ g₂ : Z ⟶ X),
@@ -143,7 +143,7 @@ noncomputable def ψ (hnat : ∀ {Z Z' : C} (h : Z' ⟶ Z) (g₁ g₂ : Z ⟶ X)
     by_cases hZ : Nonempty (Z.unop ⟶ X)
     · obtain ⟨g₀⟩ := hZ
       rw [ψApp_apply c hcoc g₀, ψApp_apply c hcoc (h.unop ≫ g₀)]
-      change σ c _ (Finsupp.mapDomain.addMonoidHom _ x.1) = _
+      change σ c _ (Finsupp.mapDomain.addMonoidHom _ x.val) = _
       rw [← AddMonoidHom.comp_apply, ← AddMonoidHom.comp_apply
         (AddCommGrpCat.Hom.hom (P.map h))]
       congr 1
@@ -190,7 +190,7 @@ theorem exists_eq_sub_of_injective {C : Type w} [Category.{v} C] (X : C)
     rw [ψApp_apply c hcoc g₂]
     simp [x, hcc]
   have h2 := congr($(hφ).app (op Z) x)
-  change φ.app (op Z) x.1 = ψApp c Z x at h2
+  change φ.app (op Z) x.val = ψApp c Z x at h2
   rw [← hsingle, ← hsingle, ← map_sub, ← h1]
   exact h2.symm
 

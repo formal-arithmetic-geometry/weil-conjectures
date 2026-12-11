@@ -12,6 +12,7 @@ import WeilConjectures.RingTheory.FiniteOverNagata
 import WeilConjectures.RingTheory.IsN1AdjoinSingleton
 import WeilConjectures.RingTheory.NagataDomainN2
 import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
+public import Mathlib.RingTheory.TensorProduct.Finite
 
 /-!
 # Algebraic monogenic extensions of Nagata domains are Japanese

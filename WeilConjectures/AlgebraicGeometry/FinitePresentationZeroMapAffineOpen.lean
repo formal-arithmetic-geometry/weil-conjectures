@@ -84,7 +84,7 @@ theorem finitePresentation_zero_map_affine_open_eventually
         (Over.homMk (Spec.map (R.map (homOfLE hjk)))
           (by dsimp; rw [← Spec.map_comp, ← R.map_comp]; rfl))))
   have hx (x : s) := finitePresentation_section_affine_open_eventually_zero
-    R c hc i f j hij G hG_fp hG_qc U hU (δ.app V x.1) adj adjstage (hy x.1)
+    R c hc i f j hij G hG_fp hG_qc U hU (δ.app V x.val) adj adjstage (hy x.val)
   choose l hl hzero using hx
   let : Nonempty I := ⟨j⟩
   obtain ⟨b, hb⟩ := (s.attach.image l).exists_le

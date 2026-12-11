@@ -28,13 +28,13 @@ variable {X S : Scheme.{u}}
 /-- The affine conormal equivalence and its formula for one normalized derivation
 (Stacks, Tags 01KJ, 01R3, 08S2 and 00RW). -/
 theorem exists_diagonalConormal_affine_sections_base (f : X ⟶ S)
-    (U : X.affineOpens) (V : S.affineOpens) (hUV : U.1 ≤ f ⁻¹ᵁ V.1)
+    (U : X.affineOpens) (V : S.affineOpens) (hUV : U.val ≤ f ⁻¹ᵁ V.val)
     (D : (diagonalConormal f).val.Derivation' f.pullbackPresheafToPresheaf)
     (hD : IsDiagonalConormalDerivation f D) :
-    ∃ e : CommRingCat.KaehlerDifferential (f.appLE V.1 U.1 hUV) ≃ₗ[Γ(X, U.1)]
-          Γ(diagonalConormal f, U.1),
-        ∀ a : Γ(X, U.1), e (CommRingCat.KaehlerDifferential.d a) =
-          D.d (X := op U.1) a := by
+    ∃ e : CommRingCat.KaehlerDifferential (f.appLE V.val U.val hUV) ≃ₗ[Γ(X, U.val)]
+          Γ(diagonalConormal f, U.val),
+        ∀ a : Γ(X, U.val), e (CommRingCat.KaehlerDifferential.d a) =
+          D.d (X := op U.val) a := by
   let D₀ := Classical.choose (exists_diagonalConormalDerivation f)
   have hD₀ : IsDiagonalConormalDerivation f D₀ :=
     Classical.choose_spec (exists_diagonalConormalDerivation f)

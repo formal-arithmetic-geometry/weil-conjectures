@@ -86,10 +86,10 @@ private theorem finite_sheafFiber (R : Sheaf.Torsor (Scheme.Etale.continuousMapS
   let Wel := IsCofiltered.min E₁ E₂
   let f₁ := IsCofiltered.minToLeft E₁ E₂
   let f₂ := IsCofiltered.minToRight E₁ E₂
-  let W : Y.Etale := Wel.1
-  let w : Φ.fiber.obj W := Wel.2
-  obtain ⟨a₀, ha⟩ := (R.bijective_vadd (op W) (R.sheaf.obj.map f₂.1.op x₀)).2
-    (R.sheaf.obj.map f₁.1.op z)
+  let W : Y.Etale := Wel.obj
+  let w : Φ.fiber.obj W := Wel.val
+  obtain ⟨a₀, ha⟩ := (R.bijective_vadd (op W) (R.sheaf.obj.map f₂.hom.op x₀)).2
+    (R.sheaf.obj.map f₁.hom.op z)
   let a : C(W.left, M) := a₀
   let m : M := a (w.left (IsLocalRing.closedPoint Ω))
   let U := W.left.fiberOpens a m
@@ -103,19 +103,19 @@ private theorem finite_sheafFiber (R : Sheaf.Torsor (Scheme.Etale.continuousMapS
       (y : F.obj (op A)) : F.map (f ≫ g).op y = F.map f.op (F.map g.op y) := by
     rw [op_comp, F.map_comp]
     rfl
-  have hz : R.sheaf.obj.map (ιU ≫ f₁.1).op z =
-      R.sheaf.obj.map (ιU ≫ f₂.1).op (R.vadd (op V₀) (ContinuousMap.const _ m) x₀) := by
+  have hz : R.sheaf.obj.map (ιU ≫ f₁.hom).op z =
+      R.sheaf.obj.map (ιU ≫ f₂.hom).op (R.vadd (op V₀) (ContinuousMap.const _ m) x₀) := by
     rw [hmap, hmap, ← ha, R.map_vadd, R.map_vadd, R.map_vadd]
     congr 1
-    exact ContinuousMap.ext fun ξ ↦ ξ.2
-  have h₁ : Φ.fiber.map (ιU ≫ f₁.1) w' = v := by
+    exact ContinuousMap.ext fun ξ ↦ ξ.property
+  have h₁ : Φ.fiber.map (ιU ≫ f₁.hom) w' = v := by
     rw [Functor.map_comp_apply, hw']
-    exact f₁.2
-  have h₂ : Φ.fiber.map (ιU ≫ f₂.1) w' = v₀ := by
+    exact f₁.map_val
+  have h₂ : Φ.fiber.map (ιU ≫ f₂.hom) w' = v₀ := by
     rw [Functor.map_comp_apply, hw']
-    exact f₂.2
-  have e₁ := ConcreteCategory.congr_hom (Φ.toPresheafFiber_w (ιU ≫ f₁.1) w' R.sheaf.obj) z
-  have e₂ := ConcreteCategory.congr_hom (Φ.toPresheafFiber_w (ιU ≫ f₂.1) w' R.sheaf.obj)
+    exact f₂.map_val
+  have e₁ := ConcreteCategory.congr_hom (Φ.toPresheafFiber_w (ιU ≫ f₁.hom) w' R.sheaf.obj) z
+  have e₂ := ConcreteCategory.congr_hom (Φ.toPresheafFiber_w (ιU ≫ f₂.hom) w' R.sheaf.obj)
     (R.vadd (op V₀) (ContinuousMap.const _ m) x₀)
   rw [ConcreteCategory.comp_apply, h₁] at e₁
   rw [ConcreteCategory.comp_apply, h₂] at e₂

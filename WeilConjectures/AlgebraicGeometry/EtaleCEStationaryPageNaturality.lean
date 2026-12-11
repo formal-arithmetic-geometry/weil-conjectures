@@ -197,7 +197,7 @@ theorem exists_etaleCE_stationary_page_comparisons
                     (((D X K).H n).antitone_step (Int.le_add_one (le_refl q))))
                   (Subobject.ofLE (((D Y L).H n).step (q + 1)) (((D Y L).H n).step q)
                     (((D Y L).H n).antitone_step (Int.le_add_one (le_refl q))))
-                  (t (q + 1)) (t q) (hc q) := by
+                  (t (q + 1)) (t q) (hc q).symm := by
   classical
   choose lo hlo using fun X K ↦ etaleCE_filtration_bounds (D X K)
   choose a ha hepi using fun X K n ↦ etaleCE_image_factor (D X K) n
@@ -293,7 +293,7 @@ theorem exists_etaleCE_stationary_page_comparisons
           (((D Y L).H (q + p)).step j) (by apply DecreasingFiltration.antitone_step; omega)) :
       (N.hom r hr).f (q, p) ≫ ((e Y L q p r hr) ≪≫ i Y L q p r hr hyBound).hom =
         ((e X K q p r hr) ≪≫ i X K q p r hr hxBound).hom ≫
-          cokernel.map _ _ (t (q + p) (q + 1)) (t (q + p) q) (hc q) := by
+          cokernel.map _ _ (t (q + p) (q + 1)) (t (q + p) q) (hc q).symm := by
     let zx := z X K q p r hr hxBound
     let zy := z Y L q p r hr hyBound
     let v := HomologicalComplex.cyclesMap (s q) (q + p)
@@ -329,7 +329,7 @@ theorem exists_etaleCE_stationary_page_comparisons
     rw [← Category.assoc (HomologicalComplex.homologyMap (s q) (q + p)),
       ← hat (q + p) q, Category.assoc]
     simpa only [Category.assoc, cokernel.map, cokernel.π_desc] using
-      (congrArg (fun f ↦ f ≫ cokernel.map _ _ (t (q + p) (q + 1)) (t (q + p) q) (hc q))
+      (congrArg (fun f ↦ f ≫ cokernel.map _ _ (t (q + p) (q + 1)) (t (q + p) q) (hc q).symm)
         (hi X K q p r hr hxBound)).symm
   have hdeg : q + (n - q) = n := by omega
   let g := fun m ↦ cokernel.map
@@ -337,7 +337,7 @@ theorem exists_etaleCE_stationary_page_comparisons
       (((D X K).H m).antitone_step (Int.le_add_one (le_refl q))))
     (Subobject.ofLE (((D Y L).H m).step (q + 1)) (((D Y L).H m).step q)
       (((D Y L).H m).antitone_step (Int.le_add_one (le_refl q))))
-    (t m (q + 1)) (t m q) (comm m q)
+    (t m (q + 1)) (t m q) (comm m q).symm
   exact comparison_transport hdeg
     (fun m ↦ ((D X K).H m).gradedPiece q)
     (fun m ↦ ((D Y L).H m).gradedPiece q)

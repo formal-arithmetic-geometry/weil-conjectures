@@ -49,7 +49,7 @@ private theorem exists_singleton_fibre_affine_model
   have : Finite F := by
     have := hfibre.to_subtype
     exact Finite.of_injective
-      (fun x : F ↦ (⟨x.1, x.2.1⟩ : {q' : PrimeSpectrum B |
+      (fun x : F ↦ (⟨x.val, x.property.1⟩ : {q' : PrimeSpectrum B |
         PrimeSpectrum.comap (algebraMap A B) q' = p}))
       fun _ _ h ↦ Subtype.ext (congrArg Subtype.val h :)
   let : Fintype F := Fintype.ofFinite F

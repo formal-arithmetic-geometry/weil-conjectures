@@ -138,8 +138,8 @@ theorem etale_stalk_tensor_unique
   apply ((p.isColimitPresheafFiberCocone F.obj).tensor
     (p.isColimitPresheafFiberCocone G.obj)).hom_ext
   intro j
-  let U := j.unop.1
-  let x := j.unop.2
+  let U := j.unop.obj
+  let x := j.unop.val
   exact (ha U x).trans (hμ U x).symm
 
 end Tensor

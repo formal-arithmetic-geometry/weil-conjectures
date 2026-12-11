@@ -80,7 +80,7 @@ variable (X) in
 open. -/
 noncomputable def polynomialSpecChartOpen (U : X.AffineZariskiSite) :
     X.polynomialSpec.affineOpens :=
-  ⟨X.polynomialSpecProj ⁻¹ᵁ U.1, U.2.preimage _⟩
+  ⟨X.polynomialSpecProj ⁻¹ᵁ U.val, U.property.preimage _⟩
 
 /-- **The center on a chart**: over the chart `Spec Γ(U)[t]`, the ideal of `V(I) × {0}` is
 `I(U) Γ(U)[t] + (t)`, via the identification of the sections of the chart with `Γ(U)[t]`. -/
@@ -96,7 +96,7 @@ lemma ideal_deformationCenterSheaf_chart (U : X.AffineZariskiSite) :
     I.toPolynomialPresheaf_comp_polynomialToQuotient U
   change (relativeGluingMap X.coequifibered_toPolynomialPresheaf I.coequifibered_toQuotientAlgebra
     I.polynomialToQuotient).app ((relativeGluingData X.coequifibered_toPolynomialPresheaf).toBase
-      ⁻¹ᵁ U.1) x = 0 ↔ _
+      ⁻¹ᵁ U.val) x = 0 ↔ _
   rw [← Scheme.Hom.appLE_eq_zero_iff _ _ _ (relativeGluingMap_preimage _ _ _
     I.toPolynomialPresheaf_comp_polynomialToQuotient U).symm,
     ← (sectionsIso I.coequifibered_toQuotientAlgebra U).commRingCatIsoToRingEquiv.map_eq_zero_iff]

@@ -30,14 +30,14 @@ namespace AlgebraicGeometry.Scheme
 noncomputable def reducedNormalizationComponent (X : Scheme.{u})
     (Z : irreducibleComponents X) : Scheme.{u} :=
   (IdealSheafData.vanishingIdeal
-    ⟨Z.1, isClosed_of_mem_irreducibleComponents _ Z.2⟩).subscheme
+    ⟨Z.val, isClosed_of_mem_irreducibleComponents _ Z.property⟩).subscheme
 
 /-- The reduced induced structure on an irreducible component is integral. -/
 theorem isIntegral_reducedNormalizationComponent (X : Scheme.{u})
     (Z : irreducibleComponents X) : IsIntegral (X.reducedNormalizationComponent Z) := by
   let : IrreducibleSpace (X.reducedNormalizationComponent Z) := by
-    change IrreducibleSpace (Z.1 : Set X)
-    exact Subtype.irreducibleSpace Z.2.1
+    change IrreducibleSpace (Z.val : Set X)
+    exact Subtype.irreducibleSpace Z.property.1
   let : IsReduced (X.reducedNormalizationComponent Z) := by
     unfold reducedNormalizationComponent
     infer_instance
@@ -54,6 +54,6 @@ noncomputable def fromReducedNormalization (X : Scheme.{u}) : X.reducedNormaliza
   Sigma.desc (fun Z : irreducibleComponents X ↦
     (X.reducedNormalizationComponent Z).fromNormalization ≫
       (IdealSheafData.vanishingIdeal
-        ⟨Z.1, isClosed_of_mem_irreducibleComponents _ Z.2⟩).subschemeι)
+        ⟨Z.val, isClosed_of_mem_irreducibleComponents _ Z.property⟩).subschemeι)
 
 end AlgebraicGeometry.Scheme

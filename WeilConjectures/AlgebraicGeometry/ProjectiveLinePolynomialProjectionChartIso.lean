@@ -46,8 +46,8 @@ theorem isIso_polynomial_linearProjection_restrict (k : Type v) [Field k]
     ProjectiveSpace.standardOpen ι (Spec (.of k)) i)
   obtain ⟨e, key⟩ := exists_iso_linearProjection_restrict 𝒜 l hl hcov i
   let re : {j : Fin 2 // j ≠ i.down} ≃ {j : ι // j ≠ i} :=
-    { toFun := fun j ↦ ⟨⟨j.1⟩, fun h ↦ j.2 (congrArg ULift.down h)⟩
-      invFun := fun j ↦ ⟨j.1.down, fun h ↦ j.2 (ULift.ext h)⟩
+    { toFun := fun j ↦ ⟨⟨j.val⟩, fun h ↦ j.property (congrArg ULift.down h)⟩
+      invFun := fun j ↦ ⟨j.val.down, fun h ↦ j.property (ULift.ext h)⟩
       left_inv := fun _ ↦ rfl
       right_inv := fun _ ↦ rfl }
   let E : Away 𝒜 (l i) ≃ₐ[k] MvPolynomial {j : ι // j ≠ i} k :=
@@ -55,7 +55,7 @@ theorem isIso_polynomial_linearProjection_restrict (k : Type v) [Field k]
   have hvec : AffineSpace.homOfVector
       (Spec.map (CommRingCat.ofHom (algebraMap k (Away 𝒜 (l i)))))
       (fun j : {j : ι // j ≠ i} ↦ (Scheme.ΓSpecIso (.of (Away 𝒜 (l i)))).inv
-        (Away.mk 𝒜 (hl i) 1 (l j.1) (by simpa using hl j.1))) =
+        (Away.mk 𝒜 (hl i) 1 (l j.val) (by simpa using hl j.val))) =
       Spec.map (CommRingCat.ofHom E.symm.toRingHom) ≫
         (AffineSpace.SpecIso {j : ι // j ≠ i} (.of k)).inv := by
     apply AffineSpace.hom_ext
@@ -70,8 +70,8 @@ theorem isIso_polynomial_linearProjection_restrict (k : Type v) [Field k]
         ← CommRingCat.comp_apply, ← Scheme.ΓSpecIso_inv_naturality,
         CommRingCat.comp_apply]
       congr 1
-      change Away.mk 𝒜 (hl i) 1 (l j.1) _ = E.symm (X j)
-      change Away.mk 𝒜 (hl i) 1 (l j.1) _ =
+      change Away.mk 𝒜 (hl i) 1 (l j.val) _ = E.symm (X j)
+      change Away.mk 𝒜 (hl i) 1 (l j.val) _ =
         (homogeneousLocalizationAwayXEquiv k i.down).symm
           ((renameEquiv k re).symm (X j))
       rw [renameEquiv_symm, renameEquiv_apply, rename_X]
@@ -83,7 +83,7 @@ theorem isIso_polynomial_linearProjection_restrict (k : Type v) [Field k]
   have : IsIso (AffineSpace.homOfVector
       (Spec.map (CommRingCat.ofHom (algebraMap k (Away 𝒜 (l i)))))
       (fun j : {j : ι // j ≠ i} ↦ (Scheme.ΓSpecIso (.of (Away 𝒜 (l i)))).inv
-        (Away.mk 𝒜 (hl i) 1 (l j.1) (by simpa using hl j.1)))) := by
+        (Away.mk 𝒜 (hl i) 1 (l j.val) (by simpa using hl j.val)))) := by
     rw [hvec]
     infer_instance
   have : IsIso (e.hom ≫ (linearProjection 𝒜 l hl hcov ∣_

@@ -45,11 +45,11 @@ theorem exists_etale_cover_thickening_lift
   have : Surjective q := by
     constructor
     intro x
-    obtain ⟨y, hy⟩ := r.surjective x.1
+    obtain ⟨y, hy⟩ := r.surjective x.val
     refine ⟨⟨y, ?_⟩, ?_⟩
     · change r y ∈ U
       rw [hy]
-      exact x.2
+      exact x.property
     · apply Subtype.ext
       simpa only [q, morphismRestrict_base_coe] using hy
   let T : 𝒯.I₀ → (r ⁻¹ᵁ U).toScheme.Etale := fun k ↦ Etale.mk (𝒯.f k)

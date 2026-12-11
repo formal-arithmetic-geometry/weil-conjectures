@@ -50,7 +50,7 @@ lemma map_unitToTwist_eq_smul_twistPowSection_one (hf : f ∈ 𝒜 1) (hg : g �
         (Scheme.Modules.Hom.app (unitToTwist hf) ⊤ (1 : Γ(Proj 𝒜, ⊤))) =
       Proj.awayToSection 𝒜 g (Away.mk 𝒜 hg 1 f hf') • twistPowSection 1 hg := by
   refine Subtype.ext (funext fun x ↦ Subtype.ext ?_)
-  have h1 := val_unitToTwist_app_top hf ⟨x.1, trivial⟩
+  have h1 := val_unitToTwist_app_top hf ⟨x.val, trivial⟩
   have h3 := ProjectiveSpectrum.Proj.awayToSection_apply 𝒜 g (Away.mk 𝒜 hg 1 f hf') x
   rw [coe_twist_smul_apply, twist_presheaf_map_apply, val_twistPowSection_apply]
   refine (h1 : _).trans (Eq.trans ?_ (congrArg (· * _) h3.symm))
@@ -67,8 +67,9 @@ lemma map_unitToTwistZero_one_eq_twistPowSection_zero (hg : g ∈ 𝒜 1) :
   refine Subtype.ext (funext fun x ↦ Subtype.ext ?_)
   rw [twist_presheaf_map_apply, val_twistPowSection_zero]
   change ((degreePart.zeroEquiv (1 : HomogeneousLocalization.AtPrime 𝒜
-    x.1.asHomogeneousIdeal.toIdeal) : degreePart 𝒜 x.1.asHomogeneousIdeal.toIdeal.primeCompl 0) :
-    Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) = 1
+    x.val.asHomogeneousIdeal.toIdeal) : degreePart 𝒜 x.val.asHomogeneousIdeal.toIdeal.primeCompl 0)
+        :
+    Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) = 1
   rw [degreePart.coe_zeroEquiv_apply, HomogeneousLocalization.val_one]
 
 end Proj

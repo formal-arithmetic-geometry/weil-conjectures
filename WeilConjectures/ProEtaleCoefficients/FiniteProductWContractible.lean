@@ -145,8 +145,8 @@ private theorem pi_wstrict : IsWStrictlyLocalRing (∀ i, D i) := by
 private noncomputable def sigmaClosedPointsEquiv :
     (Σ i, closedPoints (PrimeSpectrum (D i))) ≃
       closedPoints (Σ i, PrimeSpectrum (D i)) where
-  toFun x := ⟨⟨x.1, x.2.1⟩, (sigma_closed D x.1 x.2.1).mpr x.2.2⟩
-  invFun x := ⟨x.1.1, ⟨x.1.2, (sigma_closed D x.1.1 x.1.2).mp x.2⟩⟩
+  toFun x := ⟨⟨x.1, x.2.val⟩, (sigma_closed D x.1 x.2.val).mpr x.2.property⟩
+  invFun x := ⟨x.val.1, ⟨x.val.2, (sigma_closed D x.val.1 x.val.2).mp x.property⟩⟩
   left_inv := fun ⟨_, ⟨_, _⟩⟩ ↦ rfl
   right_inv := fun ⟨⟨_, _⟩, _⟩ ↦ rfl
 

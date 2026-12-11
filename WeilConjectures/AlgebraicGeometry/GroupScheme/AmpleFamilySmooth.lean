@@ -102,12 +102,12 @@ theorem IdealSheafData.IsInvertible.exists_notMem_support {X : Scheme.{u}} [None
     have := (IdealSheafData.mem_support_iff_of_mem (X.basicOpen_le f hy)).mp (h y)
     rw [Scheme.mem_zeroLocus_iff] at this
     exact (this f (hU ▸ Ideal.subset_span rfl) hy).elim
-  have := U.2.isLocalization_basicOpen f
+  have := U.property.isLocalization_basicOpen f
   have : Subsingleton Γ(X, X.basicOpen f) :=
     CommRingCat.subsingleton_of_isTerminal (X.sheaf.isTerminalOfEqEmpty hb)
   obtain ⟨n, hn⟩ := (IsLocalization.subsingleton_iff (M := Submonoid.powers f)
     (S := Γ(X, X.basicOpen f))).mp this
-  have : Nontrivial Γ(X, U.1) := (X.presheaf.germ U.1 x hxU).hom.domain_nontrivial
+  have : Nontrivial Γ(X, U.val) := (X.presheaf.germ U.val x hxU).hom.domain_nontrivial
   have hn' : f ^ n = 0 := hn
   exact zero_notMem_nonZeroDivisors (hn' ▸ pow_mem hf n)
 
@@ -138,7 +138,7 @@ local notation "pt" => unitPoint k
 closed point. -/
 lemma isClosed_singleton_left_apply {Y : Over (Spec (.of k))} [LocallyOfFiniteType Y.hom]
     (y : 𝟙_ (Over (Spec (.of k))) ⟶ Y) : IsClosed {y.left pt} :=
-  ((pointEquivClosedPoint Y.hom) ⟨y.left, Over.w y⟩).2
+  ((pointEquivClosedPoint Y.hom) ⟨y.left, Over.w y⟩).property
 
 /-- **Rational points of an image.** Let `f : X ⟶ Y` be a morphism of `k`-schemes locally of finite
 type over an algebraically closed field `k`, with `X` quasi-compact, and let `Z ⊆ X` be closed. A
@@ -168,9 +168,9 @@ lemma finite_hom_comp_eq {W V : Over (Spec (.of k))} [LocallyOfFiniteType W.hom]
     Finite {w : 𝟙_ (Over (Spec (.of k))) ⟶ W // w ≫ π = v} := by
   have := (π.left.finite_preimage_singleton (v.left pt)).to_subtype
   refine Finite.of_injective (β := π.left ⁻¹' {v.left pt})
-    (fun w ↦ ⟨w.1.left pt, by simp [← Scheme.Hom.comp_apply, ← Over.comp_left, w.2]⟩)
+    (fun w ↦ ⟨w.val.left pt, by simp [← Scheme.Hom.comp_apply, ← Over.comp_left, w.property]⟩)
     fun w w' h ↦ Subtype.ext (Over.OverMorphism.ext ?_)
-  exact ext_of_apply_closedPoint_eq W.hom (Over.w w.1) (Over.w w'.1) congr($(h).1)
+  exact ext_of_apply_closedPoint_eq W.hom (Over.w w.val) (Over.w w'.val) congr($(h).val)
 
 section Group
 
@@ -264,7 +264,7 @@ theorem GrpObj.compl_support_comap_eq [LocallyOfFiniteType G.hom] [LocallyOfFini
     (v : 𝟙_ (Over (Spec (.of k))) ⟶ V) :
     (E.comap (lift (𝟙 G) (toUnit G ≫ v)).left).support.compl =
       ⨅ w : {w : 𝟙_ (Over (Spec (.of k))) ⟶ W // w ≫ π = v},
-        (GrpObj.mulRight G (w.1 ≫ j)).left ⁻¹ᵁ U := by
+        (GrpObj.mulRight G (w.val ≫ j)).left ⁻¹ᵁ U := by
   have : JacobsonSpace G.left := LocallyOfFiniteType.jacobsonSpace G.hom
   refine TopologicalSpace.Opens.eq_of_forall_isClosed_singleton fun x hx ↦ ?_
   rw [← overPointOfClosedPoint_left_apply G x hx]
@@ -336,27 +336,27 @@ theorem hasAmpleFamily_of_forall_isAffineOpen [LocallyOfFiniteType G.hom]
       (Spec.map (CommRingCat.ofHom (algebraMap k (Localization.Away r))))) E.toModulesᵛ :=
     hE.isInvertible_dual_toModules
   let T := {v // ∃ x, x ∉ (E.comap (lift (𝟙 G) (toUnit G ≫ v)).left).support}
-  have hT (t : T) : (E.comap (lift (𝟙 G) (toUnit G ≫ t.1)).left).IsInvertible := by
+  have hT (t : T) : (E.comap (lift (𝟙 G) (toUnit G ≫ t.val)).left).IsInvertible := by
     refine (hE.isLocallyPrincipal.comap _).isInvertible fun h ↦ ?_
-    obtain ⟨x, hx⟩ := t.2
+    obtain ⟨x, hx⟩ := t.property
     exact hx (by rw [h, Scheme.IdealSheafData.support_bot]; trivial)
   obtain ⟨x₀, -, hx₀⟩ := (isClosed_univ (X := G.left)).exists_closed_singleton
     ⟨Classical.arbitrary _, trivial⟩
   obtain ⟨v₀, hv₀⟩ := hcov x₀ hx₀
   let t₀ : T := ⟨v₀, x₀, hv₀⟩
-  have he (t : T) : Nonempty ((E.comap (lift (𝟙 G) (toUnit G ≫ t.1)).left).toModulesᵛ ≅
-      (E.comap (lift (𝟙 G) (toUnit G ≫ t₀.1)).left).toModulesᵛ) := by
+  have he (t : T) : Nonempty ((E.comap (lift (𝟙 G) (toUnit G ≫ t.val)).left).toModulesᵛ ≅
+      (E.comap (lift (𝟙 G) (toUnit G ≫ t₀.val)).left).toModulesᵛ) := by
     obtain ⟨e₁⟩ := hE.nonempty_pullback_dual_toModules_iso _ (hT t)
     obtain ⟨e₂⟩ := hE.nonempty_pullback_dual_toModules_iso _ (hT t₀)
     obtain ⟨e⟩ := nonempty_iso_pullback_lift_of_isAlgClosed_mvPolynomial G.left hG G.hom r
-      t.1.left t₀.1.left (Over.w t.1) (Over.w t₀.1) E.toModulesᵛ
+      t.val.left t₀.val.left (Over.w t.val) (Over.w t₀.val) E.toModulesᵛ
     exact ⟨e₁.symm ≪≫ e ≪≫ e₂⟩
   have hs (t : T) := (hT t).exists_zeroLocus_eq_of_iso (he t).some
   have := (hT t₀).isInvertible_dual_toModules
   refine Scheme.HasAmpleFamily.of_forall_isClosed _ (fun t ↦ (hs t).choose) (fun t ↦ ?_)
     fun x hx ↦ ?_
   · rw [(hs t).choose_spec]
-    exact haff t.1
+    exact haff t.val
   · obtain ⟨v, hv⟩ := hcov x hx
     exact ⟨⟨v, x, hv⟩, by rw [(hs _).choose_spec]; exact hv⟩
 

@@ -47,7 +47,7 @@ theorem exists_linearIndependent_col_of_le_rank (A : Matrix m n K) {r : ℕ} (h 
   let φ : Fin r → b := fun i ↦ (Fintype.equivFin b).symm (Fin.castLE (hcard ▸ h) i)
   have hφ : Function.Injective φ :=
     (Fintype.equivFin b).symm.injective.comp (Fin.castLE_injective _)
-  choose e he using fun i ↦ hb (φ i).2
+  choose e he using fun i ↦ hb (φ i).property
   refine ⟨e, ?_⟩
   simp_rw [he]
   exact hli.comp φ hφ
@@ -95,7 +95,7 @@ theorem bddAbove_range_rank_submatrix_iff {m n : Type*} (A : Matrix m n K) :
     let φ : Fin (B + 1) → b := fun i ↦ hinf.natEmbedding _ i
     have hφ : Function.Injective φ :=
       (hinf.natEmbedding _).injective.comp Fin.val_injective
-    choose e₁ he₁ using fun i ↦ hb (φ i).2
+    choose e₁ he₁ using fun i ↦ hb (φ i).property
     have hli' : LinearIndependent K fun i ↦ A.row (e₁ i) := by
       simp_rw [he₁]
       exact hli.comp φ hφ

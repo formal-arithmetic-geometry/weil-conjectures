@@ -66,8 +66,7 @@ noncomputable def strictHenselizationNeighbourhoodSection
         exact Scheme.strictHenselizationStructuralMap_eq s j))
     (by
       change _ ≫ pullback.snd _ (Scheme.strictLocalizationToBase s) = _
-      simp
-      rfl) (by trivial)
+      simp) (by trivial)
 
 /-- Restrict a section over a representative affine pointed neighbourhood to the strict
 henselization: the unit of `g⁻¹ ⊣ g_*` on sections over `V`, then restriction along

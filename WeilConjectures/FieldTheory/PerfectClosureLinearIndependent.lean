@@ -134,7 +134,7 @@ theorem sum_mul_pow_ne_algebraMap (p : ℕ) [Fact p.Prime] [CharP E p] {x : F}
   have hmem (w : k⟮x⟯) : algebraMap F E w ∈ B := by
     have hle : k⟮x⟯ ≤ (B.restrictScalars k).comap (IsScalarTower.toAlgHom k F E) :=
       adjoin_simple_le_iff.2 (mem_adjoin_simple_self _ _)
-    exact hle w.2
+    exact hle w.property
   let j : k⟮x⟯ →+* B := ((algebraMap F E).comp (algebraMap k⟮x⟯ F)).codRestrict B hmem
   have hsepE (y : F) : IsSeparable B (algebraMap F E y) :=
     IsSeparable.of_ringHom_comp (algebraMap F E) j (RingHom.ext fun _ ↦ rfl) (hsep y)
@@ -175,7 +175,7 @@ theorem Algebra.isSeparablyGenerated_of_transcendental {x : F} (hx : Transcenden
   have : IsScalarTower S k⟮x⟯ F := IsScalarTower.of_algebraMap_eq (congrFun rfl)
   have : Algebra.IsAlgebraic S k⟮x⟯ := by
     refine ⟨fun y ↦ ?_⟩
-    obtain ⟨P, Q, hy⟩ := (mem_adjoin_simple_iff k _).1 y.2
+    obtain ⟨P, Q, hy⟩ := (mem_adjoin_simple_iff k _).1 y.property
     by_cases hQ : aeval x Q = 0
     · rw [hQ, div_zero] at hy
       obtain rfl : y = 0 := Subtype.ext hy

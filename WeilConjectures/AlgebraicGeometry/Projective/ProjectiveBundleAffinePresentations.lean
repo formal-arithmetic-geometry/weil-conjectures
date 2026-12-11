@@ -111,36 +111,36 @@ private theorem affine_surjective_of_epi {X : Scheme.{u}} {F E : X.Modules}
 private theorem finite_generators_span {X : Scheme.{u}} (E : X.Modules)
     [E.IsQuasicoherent] (n : ℕ) (s : ULift.{u} (Fin (n + 1)) → E.sections)
     [Epi (E.freeHomEquiv.symm s)] (U : X.affineOpens) :
-    Submodule.span (M := E.val.obj (op U.1)) Γ(X, U.1) (Set.range fun i : Fin (n + 1) ↦
-      ((s (ULift.up i)).val (op U.1) : E.val.obj (op U.1))) = ⊤ := by
+    Submodule.span (M := E.val.obj (op U.val)) Γ(X, U.val) (Set.range fun i : Fin (n + 1) ↦
+      ((s (ULift.up i)).val (op U.val) : E.val.obj (op U.val))) = ⊤ := by
   classical
   let f := E.freeHomEquiv.symm s
   have : (SheafOfModules.free (R := X.ringCatSheaf)
       (ULift.{u} (Fin (n + 1)))).IsQuasicoherent := SheafOfModules.isQuasicoherent_free.{u, u, u} _
   apply top_unique
   intro x _
-  obtain ⟨y, rfl⟩ := affine_surjective_of_epi f U.2 x
+  obtain ⟨y, rfl⟩ := affine_surjective_of_epi f U.property x
   have hy : (∑ i : ULift.{u} (Fin (n + 1)),
-      (SheafOfModules.ιFree (R := X.ringCatSheaf) i).val.app (op U.1)
-        ((Scheme.Modules.freeπ i).val.app (op U.1) y)) = y := by
+      (SheafOfModules.ιFree (R := X.ringCatSheaf) i).val.app (op U.val)
+        ((Scheme.Modules.freeπ i).val.app (op U.val) y)) = y := by
     change (∑ i : ULift.{u} (Fin (n + 1)),
-      (Scheme.Modules.Hom.app (Scheme.Modules.freeπ i ≫ SheafOfModules.ιFree i) U.1) y) = y
+      (Scheme.Modules.Hom.app (Scheme.Modules.freeπ i ≫ SheafOfModules.ιFree i) U.val) y) = y
     rw [← Scheme.Modules.Hom.sum_app_apply, Scheme.Modules.sum_freeπ_ιFree]
     rfl
   have hs (i : ULift.{u} (Fin (n + 1))) :
-      f.val.app (op U.1)
-        ((SheafOfModules.ιFree (R := X.ringCatSheaf) i).val.app (op U.1) (1 : Γ(X, U.1))) =
-      (s i).val (op U.1) := by
-    have he := congrArg (fun t ↦ t.val (op U.1))
+      f.val.app (op U.val)
+        ((SheafOfModules.ιFree (R := X.ringCatSheaf) i).val.app (op U.val) (1 : Γ(X, U.val))) =
+      (s i).val (op U.val) := by
+    have he := congrArg (fun t ↦ t.val (op U.val))
       (congrFun (E.freeHomEquiv.apply_symm_apply s) i)
     exact he
   rw [← hy, map_sum]
   apply Submodule.sum_mem
   intro i _
-  let c : Γ(X, U.1) := (Scheme.Modules.freeπ i).val.app (op U.1) y
-  have hc : (SheafOfModules.ιFree (R := X.ringCatSheaf) i).val.app (op U.1) c =
+  let c : Γ(X, U.val) := (Scheme.Modules.freeπ i).val.app (op U.val) y
+  have hc : (SheafOfModules.ιFree (R := X.ringCatSheaf) i).val.app (op U.val) c =
       c • (SheafOfModules.ιFree (R := X.ringCatSheaf) i).val.app
-        (op U.1) (1 : Γ(X, U.1)) := by
+        (op U.val) (1 : Γ(X, U.val)) := by
     rw [← map_smul]
     congr 1
     exact (mul_one c).symm
@@ -186,19 +186,19 @@ private theorem polynomialPresentation_homogeneous {X : Scheme.{u}} (E : X.Modul
 private theorem polynomialPresentation_surjective {X : Scheme.{u}} (E : X.Modules)
     [E.IsQuasicoherent] (n : ℕ) (s : ULift.{u} (Fin (n + 1)) → E.sections)
     [Epi (E.freeHomEquiv.symm s)] (U : X.affineOpens) :
-    Function.Surjective (polynomialPresentation E n s U.1) := by
-  let q := polynomialPresentation E n s U.1
-  have hι (x : E.val.obj (op U.1)) :
-      ∃ p, q p = SymmetricAlgebra.ι Γ(X, U.1) _ x := by
-    have hx : x ∈ Submodule.span (M := E.val.obj (op U.1)) Γ(X, U.1)
+    Function.Surjective (polynomialPresentation E n s U.val) := by
+  let q := polynomialPresentation E n s U.val
+  have hι (x : E.val.obj (op U.val)) :
+      ∃ p, q p = SymmetricAlgebra.ι Γ(X, U.val) _ x := by
+    have hx : x ∈ Submodule.span (M := E.val.obj (op U.val)) Γ(X, U.val)
         (Set.range fun i : Fin (n + 1) ↦
-          ((s (ULift.up i)).val (op U.1) : E.val.obj (op U.1))) := by
+          ((s (ULift.up i)).val (op U.val) : E.val.obj (op U.val))) := by
       rw [finite_generators_span E n s U]
       trivial
     induction hx using Submodule.span_induction with
     | mem y hy =>
       obtain ⟨i, rfl⟩ := hy
-      exact ⟨MvPolynomial.X i, polynomialPresentation_X E n s U.1 i⟩
+      exact ⟨MvPolynomial.X i, polynomialPresentation_X E n s U.val i⟩
     | zero => exact ⟨0, (map_zero q).trans (map_zero _).symm⟩
     | add x y hx hy ihx ihy =>
       obtain ⟨a, ha⟩ := ihx
@@ -208,10 +208,10 @@ private theorem polynomialPresentation_surjective {X : Scheme.{u}} (E : X.Module
       obtain ⟨a, ha⟩ := ih
       refine ⟨MvPolynomial.C r * a, ?_⟩
       rw [map_mul, show q (MvPolynomial.C r) = algebraMap _ _ r from
-        polynomialPresentation_C E n s U.1 r, ha, map_smul, Algebra.smul_def]
+        polynomialPresentation_C E n s U.val r, ha, map_smul, Algebra.smul_def]
   intro z
   induction z using SymmetricAlgebra.induction with
-  | algebraMap r => exact ⟨MvPolynomial.C r, polynomialPresentation_C E n s U.1 r⟩
+  | algebraMap r => exact ⟨MvPolynomial.C r, polynomialPresentation_C E n s U.val r⟩
   | ι x => exact hι x
   | mul a b ha hb =>
     obtain ⟨a, rfl⟩ := ha
@@ -225,13 +225,13 @@ private theorem polynomialPresentation_surjective {X : Scheme.{u}} (E : X.Module
 private theorem polynomialPresentation_restriction {X : Scheme.{u}} (E : X.Modules)
     (n : ℕ) (s : ULift.{u} (Fin (n + 1)) → E.sections)
     {U V : X.affineOpens} (h : U ≤ V)
-    (p : MvPolynomial (Fin (n + 1)) Γ(X, V.1)) :
-    polynomialPresentation E n s U.1
+    (p : MvPolynomial (Fin (n + 1)) Γ(X, V.val)) :
+    polynomialPresentation E n s U.val
         (MvPolynomial.map (X.presheaf.map (homOfLE (X := X.Opens) h).op).hom p) =
       SymmetricAlgebraSheaf.restriction E (homOfLE (X := X.Opens) h).op
-        (polynomialPresentation E n s V.1 p) := by
-  let qU := polynomialPresentation E n s U.1
-  let qV := polynomialPresentation E n s V.1
+        (polynomialPresentation E n s V.val p) := by
+  let qU := polynomialPresentation E n s U.val
+  let qV := polynomialPresentation E n s V.val
   let ρ := SymmetricAlgebraSheaf.restriction E (homOfLE (X := X.Opens) h).op
   have he : qU.toRingHom.comp
       (MvPolynomial.map (X.presheaf.map (homOfLE (X := X.Opens) h).op).hom) =
@@ -266,31 +266,31 @@ private theorem projectiveBundle_embedding_of_generators (X : Scheme.{u}) (E : X
   let A := (RelativeProjectiveSpace.algebra X n).affineData
   let B := SymmetricAlgebraSheaf.gradedAlgebraData E
   let e := RelativeProjectiveSpace.affinePolynomialEquiv X n
-  have heC (U : X.affineOpens) (r : Γ(X, U.1)) :
-      e U (MvPolynomial.C r) = algebraMap Γ(X, U.1) (A.obj U) r :=
+  have heC (U : X.affineOpens) (r : Γ(X, U.val)) :
+      e U (MvPolynomial.C r) = algebraMap Γ(X, U.val) (A.obj U) r :=
     (RelativeProjectiveSpace.existsUnique_affinePolynomialEquiv X n U).exists.choose_spec.1 r
   let f : A ⟶ B :=
     { app U :=
-        { toRingHom := (polynomialPresentation E n s U.1).toRingHom.comp (e U).symm.toRingHom
+        { toRingHom := (polynomialPresentation E n s U.val).toRingHom.comp (e U).symm.toRingHom
           map_mem := by
             intro d x hx
             have hx' : e U ((e U).symm x) ∈
                 (RelativeProjectiveSpace.algebra X n).sectionGrade U d := by
               rw [RingEquiv.apply_symm_apply]
               exact hx
-            exact polynomialPresentation_homogeneous E n s U.1 d _
+            exact polynomialPresentation_homogeneous E n s U.val d _
               ((RelativeProjectiveSpace.affinePolynomial_homogeneous X n U d _).mp hx') }
       app_algebraMap U r := by
-        change polynomialPresentation E n s U.1
-          ((e U).symm (algebraMap Γ(X, U.1) (A.obj U) r)) = _
+        change polynomialPresentation E n s U.val
+          ((e U).symm (algebraMap Γ(X, U.val) (A.obj U) r)) = _
         rw [← heC U r, RingEquiv.symm_apply_apply]
-        exact polynomialPresentation_C E n s U.1 r
+        exact polynomialPresentation_C E n s U.val r
       naturality {U V} h x := by
         obtain ⟨p, rfl⟩ := (e V).surjective x
-        change polynomialPresentation E n s U.1
+        change polynomialPresentation E n s U.val
             ((e U).symm ((RelativeProjectiveSpace.algebra X n).restriction h (e V p))) =
           SymmetricAlgebraSheaf.restriction E (homOfLE (X := X.Opens) h).op
-            (polynomialPresentation E n s V.1 ((e V).symm (e V p)))
+            (polynomialPresentation E n s V.val ((e V).symm (e V p)))
         rw [hθ.2.2.2 V U h p, RingEquiv.symm_apply_apply, RingEquiv.symm_apply_apply]
         exact polynomialPresentation_restriction E n s h p }
   have hf (U : X.affineOpens) : Function.Surjective (f.app U) :=

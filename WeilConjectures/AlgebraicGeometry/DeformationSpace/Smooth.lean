@@ -100,8 +100,8 @@ lemma sub_C_constantCoeff_mem_mvPolynomialOrigin {d : ℕ} (p : MvPolynomial (Fi
   by_contra! h
   have hm0 : m = 0 := Finsupp.ext fun i ↦ h i (Set.mem_univ i)
   subst hm0
-  rw [MvPolynomial.mem_support_iff, AddMonoidAlgebra.coeff_sub, MvPolynomial.coeff_C,
-    ite_eq_left rfl, ← MvPolynomial.constantCoeff_eq, sub_self] at hm
+  rw [MvPolynomial.mem_support_iff, AddMonoidAlgebra.coeff_sub, Finsupp.sub_apply,
+    MvPolynomial.coeff_C, ite_eq_left rfl, ← MvPolynomial.constantCoeff_eq, sub_self] at hm
   exact hm rfl
 
 /-- **Étale coordinates adapted to a section.** Let `f : C ⟶ A` have a retraction `σ`, and let

@@ -66,7 +66,7 @@ theorem exists_affine_perfect_open_stalk_chainMap_lift
   obtain ⟨V, hxV, hV, _, hVU, k, hk, hkg⟩ :=
     exists_affine_perfect_open_stalk_degreewise_shrink
       X U x hxU P Q hP W hxW hWU g hcomm
-  let fV := CochainComplex.ofHom k hk
+  let fV := CochainComplex.ofHom k fun n ↦ (hk n).symm
   refine ⟨V, hxV, hV, hVU, fV, ?_⟩
   apply HomologicalComplex.hom_ext
   intro n

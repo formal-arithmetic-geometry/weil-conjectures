@@ -295,7 +295,7 @@ theorem zeroLocus_le_zeroLocus (R : Type u) [CommRing R] [Algebra k R] :
 theorem zeroLocusMulEquiv_comp_subgroupSchemeHom {R : Type u} [CommRing R] [Algebra k R]
     (g : zeroLocus J R) :
     zeroLocusMulEquiv J R g ≫ subgroupSchemeHom h =
-      zeroLocusMulEquiv I R ⟨g, zeroLocus_le_zeroLocus h R g.2⟩ := by
+      zeroLocusMulEquiv I R ⟨g, zeroLocus_le_zeroLocus h R g.property⟩ := by
   apply injective_homMulEquiv_comp I R
   dsimp only
   rw [Category.assoc, subgroupSchemeHom_comp_subgroupSchemeι, homMulEquiv_zeroLocusMulEquiv_comp,
@@ -318,7 +318,7 @@ theorem containsCommutators_subgroupSchemeHom
   set y := (zeroLocusMulEquiv I R).symm b'
   have hmem : ((x * y * x⁻¹ * y⁻¹ : zeroLocus I R) : GL n R) ∈ zeroLocus J R := by
     apply hIJ R
-    exact Subgroup.commutator_mem_commutator x.2 y.2
+    exact Subgroup.commutator_mem_commutator x.property y.property
   refine ⟨t ≫ zeroLocusMulEquiv J R ⟨_, hmem⟩, ?_⟩
   rw [Category.assoc, zeroLocusMulEquiv_comp_subgroupSchemeHom,
     show (⟨_, zeroLocus_le_zeroLocus h R hmem⟩ : zeroLocus I R) = x * y * x⁻¹ * y⁻¹ from rfl,
@@ -428,7 +428,7 @@ of `g` in `GL n R`. -/
 theorem zeroLocusMulEquiv_comp_subgroupSchemeConjIso_hom {R : Type u} [CommRing R]
     [Algebra k R] (x : zeroLocus I R) :
     zeroLocusMulEquiv I R x ≫ (subgroupSchemeConjIso g hg hg').hom =
-      zeroLocusMulEquiv I R ⟨_, mul_mul_inv_mem_zeroLocus g hg x.2⟩ := by
+      zeroLocusMulEquiv I R ⟨_, mul_mul_inv_mem_zeroLocus g hg x.property⟩ := by
   apply injective_homMulEquiv_comp I R
   dsimp only
   rw [Category.assoc, subgroupSchemeConjIso_hom_comp_subgroupSchemeι, ← Category.assoc,

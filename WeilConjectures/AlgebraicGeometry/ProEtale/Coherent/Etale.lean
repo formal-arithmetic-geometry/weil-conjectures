@@ -193,7 +193,7 @@ instance {X Y : Scheme} (f : X ⟶ Y) [Epi f]
   intro y
   let g := Y.fromSpecResidueField y
   have h : Surjective (pullback.snd f g) := inferInstance
-  obtain ⟨x, hx⟩ := h.1 default
+  obtain ⟨x, hx⟩ := h.surj default
   use (f.fiberι y).base x
   simp
 
@@ -310,7 +310,7 @@ lemma surjective_of_epi_of_isOpenMap {X Y : Scheme} (f : X ⟶ Y) [Epi f] (hf : 
   let U : Y.Opens := ⟨Set.range f.base, hf.isOpen_range⟩
   suffices h : U = ⊤ by
     rw [surjective_iff, ← Set.range_eq_univ]
-    exact congr($(h).1)
+    exact congr($(h).carrier)
   by_contra! hc
   obtain ⟨Z, g₁, g₂, _, _, h₁₂, heq⟩ := Scheme.Opens.exists_hom_ne_of_ne_top hc
   apply h₁₂

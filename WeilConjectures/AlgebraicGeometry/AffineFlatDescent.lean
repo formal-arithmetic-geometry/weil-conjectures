@@ -258,7 +258,7 @@ theorem isEffective_of_isAffineHom_flat_affine {X S : Scheme.{u}}
       ← Spec.map_comp, ← Spec.map_comp]
     congr 2
     ext x
-    have hx := EDatum.δ_of_mem_descended x.2
+    have hx := EDatum.δ_of_mem_descended x.property
     have he := δ_apply x
     rw [hx, ξ_tmul, map_one, one_mul] at he
     exact he.symm

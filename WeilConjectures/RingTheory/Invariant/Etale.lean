@@ -98,7 +98,7 @@ lemma exists_smul_eq_notMem_mem_minimalPrimes (q : Ideal A) (hq : q ∈ minimalP
     intro h
     rw [← Ideal.smul_mem_pointwise_smul_iff (a := (h : G)⁻¹), inv_smul_smul]
     have : (h : G)⁻¹ • q = q := by
-      rw [inv_smul_eq_iff]; exact h.2.symm
+      rw [inv_smul_eq_iff]; exact h.property.symm
     rwa [this]
   · exact q'.prod_mem (Finset.mem_univ 1) (by simpa using ht₀ q' hq' hne)
 
@@ -232,7 +232,7 @@ theorem isSeparable_of_mem_minimalPrimes [IsReduced A] (hfin : (minimalPrimes A)
   let e : K ≃+* F := RingEquiv.ofBijective
     ((algebraMap K L).codRestrict F fun c ↦ (hF _).2 ⟨c, rfl⟩)
     ⟨fun c d h ↦ (algebraMap K L).injective (congrArg Subtype.val h), fun x ↦ by
-      obtain ⟨c, hc⟩ := (hF x).1 x.2
+      obtain ⟨c, hc⟩ := (hF x).1 x.property
       exact ⟨c, Subtype.ext hc⟩⟩
   refine Algebra.IsSeparable.of_equiv_equiv e.symm (RingEquiv.refl L) ?_
   ext x

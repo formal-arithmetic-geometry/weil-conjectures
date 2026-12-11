@@ -130,10 +130,9 @@ theorem kFlat_tensor_quasiIso
   · exact kFlat_tensor_right_of_quasiIso α hα hK
   · exact kFlat_tensor_left_of_quasiIso s hs hE
   · exact kFlat_tensor_left_of_quasiIso s hs hE'
-  · change ((curriedTensor _).map₂CochainComplex.map α).app K ≫
-        ((curriedTensor _).map₂CochainComplex.obj E').map s =
-      ((curriedTensor _).map₂CochainComplex.obj E).map s ≫
-        ((curriedTensor _).map₂CochainComplex.map α).app N
-    exact (((curriedTensor _).map₂CochainComplex.map α).naturality s).symm
+  · ext j : 1
+    apply HomologicalComplex.mapBifunctor.hom_ext
+    intro i₁ i₂ hij
+    simp [f, g, h, k, HomologicalComplex.ι_mapBifunctorMap_assoc, whisker_exchange_assoc]
 
 end CochainComplex

@@ -54,16 +54,16 @@ noncomputable def inertiaInvariants : Subalgebra R (Localization.AtPrime Q) :=
   letI := inertiaAtPrimeAction Q Gal(Ω/K)
   { FixedPoints.subring (Localization.AtPrime Q) (Q.inertia Gal(Ω/K)) with
     algebraMap_mem' := fun r g ↦
-      atPrimeMap_algebraMap_base Q g.1 (inertia_le_stabilizer Q g.2) r }
+      atPrimeMap_algebraMap_base Q g.val (inertia_le_stabilizer Q g.property) r }
 
 variable {K Q} in
 lemma mem_inertiaInvariants {x : Localization.AtPrime Q} :
     x ∈ inertiaInvariants K Q ↔ ∀ σ (hσ : σ ∈ Q.inertia Gal(Ω/K)),
       atPrimeMap Q σ (inertia_le_stabilizer Q hσ) x = x := by
   have : x ∈ inertiaInvariants K Q ↔ ∀ g : Q.inertia Gal(Ω/K),
-      atPrimeMap Q g.1 (inertia_le_stabilizer Q g.2) x = x := Iff.rfl
+      atPrimeMap Q g.val (inertia_le_stabilizer Q g.property) x = x := Iff.rfl
   rw [this]
-  exact ⟨fun h σ hσ ↦ h ⟨σ, hσ⟩, fun h g ↦ h g.1 g.2⟩
+  exact ⟨fun h σ hσ ↦ h ⟨σ, hσ⟩, fun h g ↦ h g.val g.property⟩
 
 /-- The inertia invariants of `B_Q` are strictly henselian. -/
 theorem isStrictlyHenselianLocalRing_inertiaInvariants [IsSepClosed Ω]
@@ -72,8 +72,8 @@ theorem isStrictlyHenselianLocalRing_inertiaInvariants [IsSepClosed Ω]
   let _ := inertiaAtPrimeAction Q Gal(Ω/K)
   have := isStrictlyHenselianLocalRing_fixedPoints_atPrime Q Gal(Ω/K) hR
   exact .of_ringEquiv (R := FixedPoints.subring (Localization.AtPrime Q) (Q.inertia Gal(Ω/K)))
-    { toFun x := ⟨x.1, x.2⟩
-      invFun x := ⟨x.1, x.2⟩
+    { toFun x := ⟨x.val, x.property⟩
+      invFun x := ⟨x.val, x.property⟩
       left_inv _ := rfl
       right_inv _ := rfl
       map_mul' _ _ := rfl
@@ -101,7 +101,7 @@ lemma inertiaInvariantsToField_fixed (a : inertiaInvariants K Q) {σ : Gal(Ω/K)
     σ (inertiaInvariantsToField K Q a) = inertiaInvariantsToField K Q a := by
   have h := atPrimeToField_atPrimeMap Q σ (inertia_le_stabilizer Q hσ)
     (a : Localization.AtPrime Q)
-  rw [mem_inertiaInvariants.1 a.2 σ hσ, AlgEquiv.smul_def] at h
+  rw [mem_inertiaInvariants.1 a.property σ hσ, AlgEquiv.smul_def] at h
   exact h.symm
 
 /-- An element of `B` fixed by the inertia group, as an element of `B_Q^{I_Q}`. -/
@@ -125,11 +125,11 @@ lemma inertiaInvariantsToField_ofFixed (b : integralClosure R Ω)
 /-- An element of `B_Q^{I_Q}` which is a unit of `B_Q` is a unit. -/
 lemma isUnit_of_isUnit_coe {a : inertiaInvariants K Q}
     (ha : IsUnit (a : Localization.AtPrime Q)) : IsUnit a := by
-  set b := (ha.unit⁻¹ : (Localization.AtPrime Q)ˣ).1
+  set b := (ha.unit⁻¹ : (Localization.AtPrime Q)ˣ).val
   have hba : b * a = 1 := ha.val_inv_mul
   have hb : b ∈ inertiaInvariants K Q := mem_inertiaInvariants.2 fun σ hσ ↦ by
     have h1 := congrArg (atPrimeMap Q σ (inertia_le_stabilizer Q hσ)) hba
-    rw [map_mul, map_one, mem_inertiaInvariants.1 a.2 σ hσ] at h1
+    rw [map_mul, map_one, mem_inertiaInvariants.1 a.property σ hσ] at h1
     calc atPrimeMap Q σ _ b = atPrimeMap Q σ _ b * (a * b) := by
           rw [mul_comm (a : Localization.AtPrime Q), hba, mul_one]
       _ = b := by rw [← mul_assoc, h1, one_mul]
@@ -159,12 +159,12 @@ theorem exists_mul_eq_of_mem_inertiaInvariants (a : inertiaInvariants K Q) :
   obtain ⟨⟨b, c⟩, hbc⟩ := IsLocalization.surj Q.primeCompl (a : Localization.AtPrime Q)
   -- the inertia orbit of `c` is finite: it consists of roots of the minimal polynomial of `c`
   have hfin : (MulAction.orbit I (c : integralClosure R Ω)).Finite := by
-    refine ((minpoly K (c.1 : Ω)).rootSet Ω).toFinite.preimage
+    refine ((minpoly K (c.val : Ω)).rootSet Ω).toFinite.preimage
       Subtype.val_injective.injOn |>.subset ?_
     rintro _ ⟨σ, rfl⟩
     rw [Set.mem_preimage, Polynomial.mem_rootSet]
     refine ⟨minpoly.ne_zero (Algebra.IsIntegral.isIntegral (R := K) _), ?_⟩
-    change Polynomial.aeval ((σ : Gal(Ω/K)) (c.1 : Ω)) _ = 0
+    change Polynomial.aeval ((σ : Gal(Ω/K)) (c.val : Ω)) _ = 0
     rw [← AlgEquiv.coe_toAlgHom, Polynomial.aeval_algHom_apply, minpoly.aeval, map_zero]
   set F := hfin.toFinset
   have hcF : (c : integralClosure R Ω) ∈ F := hfin.mem_toFinset.2 (MulAction.mem_orbit_self _)
@@ -172,8 +172,8 @@ theorem exists_mul_eq_of_mem_inertiaInvariants (a : inertiaInvariants K Q) :
     intro y hy
     obtain ⟨σ, rfl⟩ := hfin.mem_toFinset.1 hy
     intro h
-    have hs : (σ : Gal(Ω/K)) • Q = Q := inertia_le_stabilizer Q σ.2
-    apply c.2
+    have hs : (σ : Gal(Ω/K)) • Q = Q := inertia_le_stabilizer Q σ.property
+    apply c.property
     change (c : integralClosure R Ω) ∈ Q
     rw [← Ideal.smul_mem_pointwise_smul_iff (a := (σ : Gal(Ω/K))), hs]
     exact h
@@ -208,7 +208,7 @@ theorem exists_mul_eq_of_mem_inertiaInvariants (a : inertiaInvariants K Q) :
   apply IsLocalization.injective (Localization.AtPrime Q) Q.primeCompl_le_nonZeroDivisors
   have h := congrArg (atPrimeMap Q σ (inertia_le_stabilizer Q hσ)) key
   rw [map_mul, atPrimeMap_algebraMap, atPrimeMap_algebraMap, hFinv σ hσ,
-    mem_inertiaInvariants.1 a.2 σ hσ, key] at h
+    mem_inertiaInvariants.1 a.property σ hσ, key] at h
   exact h.symm
 
 omit [Algebra.IsAlgebraic K Ω] in
@@ -228,7 +228,7 @@ theorem exists_etale_subalgebra_of_ringHom {T' : Type*} [CommRing T'] [Algebra R
   choose! tT' uT' huQ htu using hS
   let Φ₁ : T' →+* inertiaInvariants K Q :=
     ((algebraMap _ (Localization.AtPrime Q)).comp φ).codRestrict
-      (inertiaInvariants K Q) fun y ↦ (inertiaInvariantsOfFixed K Q _ (hφI y)).2
+      (inertiaInvariants K Q) fun y ↦ (inertiaInvariantsOfFixed K Q _ (hφI y)).property
   have hΦ₁ (y : T') : Φ₁ y = inertiaInvariantsOfFixed K Q _ (hφI y) := rfl
   set U : T' := ∏ s ∈ S, uT' s
   have hgUQ : φ (g * U) ∉ Q := by
@@ -344,7 +344,7 @@ noncomputable def inertiaInvariantsMap {σ : Gal(Ω/K)} (hσ : σ ∈ MulAction.
       rw [← atPrimeMap_mul Q (inertia_le_stabilizer Q hτ) hσ,
         atPrimeMap_congr K Q (show τ * σ = σ * (σ⁻¹ * τ * σ) by group) _
           (mul_mem hσ (inertia_le_stabilizer Q hρ)),
-        atPrimeMap_mul Q hσ (inertia_le_stabilizer Q hρ), mem_inertiaInvariants.1 a.2 _ hρ]
+        atPrimeMap_mul Q hσ (inertia_le_stabilizer Q hρ), mem_inertiaInvariants.1 a.property _ hρ]
 
 variable {K Q}
 
@@ -434,7 +434,7 @@ theorem exists_etale_subalgebra_inertiaInvariants (S : Finset (inertiaInvariants
   -- the map `T[1/π] → Ω`
   let gT : T →+* Ω := L.val.toRingHom.comp (integralClosure R L).val.toRingHom
   have hgT (y : Algebra.algebraMapSubmonoid T (Submonoid.powers π)) : IsUnit (gT y) := by
-    obtain ⟨_, ⟨n, rfl⟩, hy⟩ := y.2
+    obtain ⟨_, ⟨n, rfl⟩, hy⟩ := y.property
     rw [← hy]
     refine IsUnit.mk0 _ ?_
     change algebraMap R Ω (π ^ n) ≠ 0
@@ -453,7 +453,7 @@ theorem exists_etale_subalgebra_inertiaInvariants (S : Finset (inertiaInvariants
       IsLocalization.ringHom_ext (Algebra.algebraMapSubmonoid T (Submonoid.powers π))
         (RingHom.ext fun y ↦ by
           simp only [RingHom.comp_apply, hψ₀r]
-          exact hLI σ hσ _ (y : L).2)
+          exact hLI σ hσ _ (y : L).property)
     exact RingHom.congr_fun this x
   -- points fixed by inertia are étale
   obtain ⟨g, hgQ, hgE⟩ :=
@@ -466,7 +466,7 @@ theorem exists_etale_subalgebra_inertiaInvariants (S : Finset (inertiaInvariants
       ∃ y : integralClosure R A', integralClosureMap ψ' y = x := by
     have hxL : IsIntegral R (⟨x, hx⟩ : L) := by
       rw [← isIntegral_algHom_iff (L.val.restrictScalars R) L.val.injective]
-      exact x.2
+      exact x.property
     let yT : T := ⟨⟨x, hx⟩, hxL⟩
     refine ⟨⟨algebraMap T A' yT,
       (Algebra.IsIntegral.isIntegral (R := R) yT).map (IsScalarTower.toAlgHom R T A')⟩, ?_⟩
@@ -571,7 +571,7 @@ theorem isLocalization_away_inertiaInvariants {ϖ : R} (hϖ : ϖ ∈ m) (hϖ0 : 
       apply Subtype.ext
       change σ (d • (y : Ω)) = d • (y : Ω)
       rw [Algebra.smul_def, map_mul, IsScalarTower.algebraMap_apply R K Ω, AlgEquiv.commutes,
-        (IntermediateField.mem_fixedField_iff _ _).1 y.2 σ hσ]
+        (IntermediateField.mem_fixedField_iff _ _).1 y.property σ hσ]
     have hdA : algebraMap R A d ≠ 0 := fun h ↦ hd0 (hRΩ (by
       rw [map_zero, ← (inertiaInvariantsToField K Q).commutes, h, map_zero]))
     obtain ⟨n, c, hc⟩ := exists_dvd_pow_inertiaInvariants K m Q hϖ hdA

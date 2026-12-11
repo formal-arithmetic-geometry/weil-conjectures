@@ -148,9 +148,9 @@ lemma Etale.existsUnique_glue_sup (hV : V₁ ⊔ V₂ = ⊤)
     have hg' : g₁.left ≫ V₁.ι = g₂.left ≫ V₂.ι := congrArg (fun g ↦ g.left) hg
     have hr : Set.range (g₁.left ≫ V₁.ι).base ⊆ Set.range (V₁ ⊓ V₂).ι.base := by
       rintro _ ⟨t, rfl⟩
-      have e : (show V₁ from g₁.left t).1 = (show V₂ from g₂.left t).1 := by
+      have e : (show V₁ from g₁.left t).val = (show V₂ from g₂.left t).val := by
         exact congrArg (fun φ : T.left ⟶ W ↦ φ t) hg'
-      exact ⟨⟨_, (show V₁ from g₁.left t).2, e ▸ (show V₂ from g₂.left t).2⟩, rfl⟩
+      exact ⟨⟨_, (show V₁ from g₁.left t).property, e ▸ (show V₂ from g₂.left t).property⟩, rfl⟩
     let l := IsOpenImmersion.lift (V₁ ⊓ V₂).ι (g₁.left ≫ V₁.ι) hr
     have hl : l ≫ (V₁ ⊓ V₂).ι = g₁.left ≫ V₁.ι := IsOpenImmersion.lift_fac _ _ _
     refine ⟨MorphismProperty.Over.homMk l ?_ trivial, ?_, ?_⟩

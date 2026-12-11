@@ -259,7 +259,7 @@ theorem append (A : Subrepresentation ρ) {ι₁ ι₂ : Type*} {P₁ : ι₁ �
   have hGA (n : ℕ) (hn : n ≤ m₁) : G n ≤ A := by
     rw [hG₁ n hn]
     rintro _ ⟨x, -, rfl⟩
-    exact x.2
+    exact x.property
   have hAG (n : ℕ) (hn₁ : m₁ ≤ n) (hn₂ : n ≤ m₁ + m₂) : A ≤ G n := by
     rw [hG₂ n hn₁ hn₂]
     intro x hx

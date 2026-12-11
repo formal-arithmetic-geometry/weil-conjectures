@@ -45,9 +45,9 @@ theorem scalarExtension_twistMap_chart_bijective
     (hη : ∀ (U : (Proj 𝒜).Opens) (s : Γ(twist 𝒜 j, U))
       (x : map ψ hψ ⁻¹ᵁ U),
       ((η.app (map ψ hψ ⁻¹ᵁ U)
-        (tensorPullbackSection (map ψ hψ) (twist 𝒜 j) U s)).1 x :
-          Localization.AtPrime x.1.asHomogeneousIdeal.toIdeal) =
-        Localization.localRingHom _ _ ψ.toRingHom rfl (s.1 ⟨_, x.2⟩).val)
+        (tensorPullbackSection (map ψ hψ) (twist 𝒜 j) U s)).val x :
+          Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) =
+        Localization.localRingHom _ _ ψ.toRingHom rfl (s.val ⟨_, x.property⟩).val)
     (n : ℕ) (f : A) (hf : f ∈ 𝒜 n) (hn : 0 < n) :
     Function.Bijective (η.app (basicOpen ℬ (ψ f))) := by
   exact ⟨scalarExtension_twistMap_chart_injective 𝒜 ℬ β ψ hβψ hgraded hψ j η hη n f hf hn,

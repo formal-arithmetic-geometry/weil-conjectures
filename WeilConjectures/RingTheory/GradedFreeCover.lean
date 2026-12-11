@@ -64,7 +64,7 @@ private theorem shiftedGrade_internal {k : Type u} [Field k] {r : ℕ}
   have hi : iSupIndep A := by
     intro j
     have hd : Disjoint (Finsupp.supported k k {z | δ z = j})
-        (⨆ l : {l : ℤ // l ≠ j}, Finsupp.supported k k {z | δ z = l.1}) := by
+        (⨆ l : {l : ℤ // l ≠ j}, Finsupp.supported k k {z | δ z = l.val}) := by
       rw [← Finsupp.supported_iUnion]
       apply Finsupp.disjoint_supported_supported
       apply Set.disjoint_left.mpr

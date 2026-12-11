@@ -215,21 +215,21 @@ private noncomputable def regradeTwistMap
     twist 𝒜 j ⟶ (Scheme.Modules.pushforward (regradeIso 𝒜 ℬ h).hom).obj (twist ℬ j) := by
   let app (U : (Proj 𝒜).Opens) (s : (twist 𝒜 j).val.obj (op U)) :
       (twist ℬ j).val.obj (op ((regradeIso 𝒜 ℬ h).hom ⁻¹ᵁ U)) :=
-    ⟨fun x ↦ ⟨(s.1 ⟨(regradeIso 𝒜 ℬ h).hom x.1, x.2⟩).1, by
-      rcases (s.1 ⟨(regradeIso 𝒜 ℬ h).hom x.1, x.2⟩).2 with hz | hz
+    ⟨fun x ↦ ⟨(s.val ⟨(regradeIso 𝒜 ℬ h).hom x.val, x.property⟩).val, by
+      rcases (s.val ⟨(regradeIso 𝒜 ℬ h).hom x.val, x.property⟩).property with hz | hz
       · exact Or.inl hz
       · obtain ⟨i, k, a, b, hb, ha, hb', hik, he⟩ := hz
         exact Or.inr ⟨i, k, a, b, hb, (h i a).mp ha, (h k b).mp hb', hik, he⟩⟩, by
       intro x
       obtain ⟨V, hx, inc, i, k, hik, a, b, hb, he⟩ :=
-        s.2 ⟨(regradeIso 𝒜 ℬ h).hom x.1, x.2⟩
+        s.property ⟨(regradeIso 𝒜 ℬ h).hom x.val, x.property⟩
       refine ⟨(regradeIso 𝒜 ℬ h).hom ⁻¹ᵁ V, hx,
         homOfLE (fun y hy ↦ inc.le hy), i, k, hik,
         ⟨a, (h i a).mp a.property⟩, ⟨b, (h k b).mp b.property⟩,
-        (fun y ↦ hb ⟨(regradeIso 𝒜 ℬ h).hom y.1, y.2⟩), ?_⟩
+        (fun y ↦ hb ⟨(regradeIso 𝒜 ℬ h).hom y.val, y.property⟩), ?_⟩
       intro y
       apply Subtype.ext
-      have he' := congrArg Subtype.val (he ⟨(regradeIso 𝒜 ℬ h).hom y.1, y.2⟩)
+      have he' := congrArg Subtype.val (he ⟨(regradeIso 𝒜 ℬ h).hom y.val, y.property⟩)
       exact he' ⟩
   exact ⟨PresheafOfModules.homMk
     { app := fun U ↦ AddCommGrpCat.ofHom
@@ -244,7 +244,7 @@ private noncomputable def regradeTwistMap
       apply Subtype.ext
       change _ =
         (HomogeneousLocalization.localRingHom (regradeHom 𝒜 ℬ h) _ _ rfl
-          (r.1 ⟨(regradeIso 𝒜 ℬ h).hom x.1, x.2⟩)).val * _
+          (r.val ⟨(regradeIso 𝒜 ℬ h).hom x.val, x.property⟩)).val * _
       rw [HomogeneousLocalization.val_localRingHom]
       have hid (p : Proj ℬ) :
           Localization.localRingHom
@@ -253,8 +253,8 @@ private noncomputable def regradeTwistMap
           RingHom.id (Localization.AtPrime p.asHomogeneousIdeal.toIdeal) :=
         Localization.localRingHom_id _
       exact congrArg (fun v ↦ v *
-        (s.1 ⟨(regradeIso 𝒜 ℬ h).hom x.1, x.2⟩).1)
-        (RingHom.congr_fun (hid x.1) _).symm)⟩
+        (s.val ⟨(regradeIso 𝒜 ℬ h).hom x.val, x.property⟩).val)
+        (RingHom.congr_fun (hid x.val) _).symm)⟩
 
 private theorem regradeTwistMap_injective
     {A σ τ : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClass σ A]
@@ -266,20 +266,20 @@ private theorem regradeTwistMap_injective
   apply Subtype.ext
   funext x
   apply Subtype.ext
-  let y := (regradeIso 𝒜 ℬ h).inv x.1
-  have hy : (regradeIso 𝒜 ℬ h).hom y = x.1 := by
-    exact congrArg (fun f : Proj 𝒜 ⟶ Proj 𝒜 ↦ f x.1)
+  let y := (regradeIso 𝒜 ℬ h).inv x.val
+  have hy : (regradeIso 𝒜 ℬ h).hom y = x.val := by
+    exact congrArg (fun f : Proj 𝒜 ⟶ Proj 𝒜 ↦ f x.val)
       (regradeIso 𝒜 ℬ h).inv_hom_id
   have hyU : y ∈ (regradeIso 𝒜 ℬ h).hom ⁻¹ᵁ U := by
     change (regradeIso 𝒜 ℬ h).hom y ∈ U
     rw [hy]
-    exact x.2
-  have he' := congrArg (fun v ↦ (v.1 ⟨y, hyU⟩).1) he
-  change (s.1 ⟨(regradeIso 𝒜 ℬ h).hom y, hyU⟩).1 =
-    (t.1 ⟨(regradeIso 𝒜 ℬ h).hom y, hyU⟩).1 at he'
+    exact x.property
+  have he' := congrArg (fun v ↦ (v.val ⟨y, hyU⟩).val) he
+  change (s.val ⟨(regradeIso 𝒜 ℬ h).hom y, hyU⟩).val =
+    (t.val ⟨(regradeIso 𝒜 ℬ h).hom y, hyU⟩).val at he'
   have hxy : (⟨(regradeIso 𝒜 ℬ h).hom y, hyU⟩ : U) = x := Subtype.ext hy
-  have he'' : s.1 ⟨(regradeIso 𝒜 ℬ h).hom y, hyU⟩ =
-      t.1 ⟨(regradeIso 𝒜 ℬ h).hom y, hyU⟩ := Subtype.ext he'
+  have he'' : s.val ⟨(regradeIso 𝒜 ℬ h).hom y, hyU⟩ =
+      t.val ⟨(regradeIso 𝒜 ℬ h).hom y, hyU⟩ := Subtype.ext he'
   exact congrArg Subtype.val (hxy ▸ he'')
 
 private theorem regradeTwistMap_surjective
@@ -299,15 +299,15 @@ private theorem regradeTwistMap_surjective
   apply Subtype.ext
   funext x
   apply Subtype.ext
-  have hx : e.inv (e.hom x.1) = x.1 :=
-    congrArg (fun f : Proj ℬ ⟶ Proj ℬ ↦ f x.1) e.hom_inv_id
-  have hxU : e.inv (e.hom x.1) ∈ e.hom ⁻¹ᵁ U := by
+  have hx : e.inv (e.hom x.val) = x.val :=
+    congrArg (fun f : Proj ℬ ⟶ Proj ℬ ↦ f x.val) e.hom_inv_id
+  have hxU : e.inv (e.hom x.val) ∈ e.hom ⁻¹ᵁ U := by
     rw [hx]
-    exact x.2
-  change (s.1 ⟨e.inv (e.hom x.1), hxU⟩).1 = (s.1 x).1
-  have hp : (⟨e.inv (e.hom x.1), hxU⟩ : e.hom ⁻¹ᵁ U) = x := Subtype.ext hx
-  exact eq_of_heq (show HEq (s.1 ⟨e.inv (e.hom x.1), hxU⟩).1 (s.1 x).1 from
-    by generalize (⟨e.inv (e.hom x.1), hxU⟩ : e.hom ⁻¹ᵁ U) = y at hp ⊢
+    exact x.property
+  change (s.val ⟨e.inv (e.hom x.val), hxU⟩).val = (s.val x).val
+  have hp : (⟨e.inv (e.hom x.val), hxU⟩ : e.hom ⁻¹ᵁ U) = x := Subtype.ext hx
+  exact eq_of_heq (show HEq (s.val ⟨e.inv (e.hom x.val), hxU⟩).val (s.val x).val from
+    by generalize (⟨e.inv (e.hom x.val), hxU⟩ : e.hom ⁻¹ᵁ U) = y at hp ⊢
        subst y
        rfl)
 

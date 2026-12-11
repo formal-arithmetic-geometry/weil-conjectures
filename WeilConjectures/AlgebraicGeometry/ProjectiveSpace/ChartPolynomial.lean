@@ -44,8 +44,8 @@ def coordOne : n → Γ(𝔸({k : n // k ≠ i}; S), ⊤) := by
 lemma coordOne_self : coordOne S i i = 1 := by
   simp [coordOne]
 
-lemma coordOne_of_ne (k : {k : n // k ≠ i}) : coordOne S i k.1 = AffineSpace.coord S k := by
-  simp [coordOne, k.2]
+lemma coordOne_of_ne (k : {k : n // k ≠ i}) : coordOne S i k.val = AffineSpace.coord S k := by
+  simp [coordOne, k.property]
 
 lemma span_range_coordOne : Ideal.span (Set.range (coordOne S i)) = ⊤ :=
   Ideal.eq_top_of_isUnit_mem _ (Ideal.subset_span ⟨i, rfl⟩)

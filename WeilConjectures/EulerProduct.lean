@@ -49,14 +49,14 @@ points of `X` and converging coefficientwise. -/
 theorem Hom.zetaSeries_eq_tprod [Finite k] (f : X ⟶ Spec (.of k))
     [QuasiCompact f] [LocallyOfFiniteType f] :
     f.zetaSeries =
-      ∏' x : X.finitePoints, (1 - PowerSeries.X ^ f.degreeOver x.1 : PowerSeries ℚ)⁻¹ := by
+      ∏' x : X.finitePoints, (1 - PowerSeries.X ^ f.degreeOver x.val : PowerSeries ℚ)⁻¹ := by
   classical
-  have hd : ∀ x : X.finitePoints, f.degreeOver x.1 ≠ 0 := fun x ↦ f.degreeOver_ne_zero x.2
-  have hfin : ∀ n, {x : X.finitePoints | f.degreeOver x.1 ≤ n}.Finite :=
+  have hd : ∀ x : X.finitePoints, f.degreeOver x.val ≠ 0 := fun x ↦ f.degreeOver_ne_zero x.property
+  have hfin : ∀ n, {x : X.finitePoints | f.degreeOver x.val ≤ n}.Finite :=
     f.finite_setOf_degreeOver_le
   ext n
   set T : Finset X.finitePoints := (hfin n).toFinset with hT_def
-  have hT : ∀ x : X.finitePoints, f.degreeOver x.1 ≤ n → x ∈ T := fun x hx ↦ by
+  have hT : ∀ x : X.finitePoints, f.degreeOver x.val ≤ n → x ∈ T := fun x hx ↦ by
     simpa [hT_def] using hx
   rw [PowerSeries.coeff_tprod_inv_one_sub_X_pow hd hfin n hT]
   refine PowerSeries.coeff_eq_of_X_mul_derivative_eq f.X_mul_derivative_zetaSeries

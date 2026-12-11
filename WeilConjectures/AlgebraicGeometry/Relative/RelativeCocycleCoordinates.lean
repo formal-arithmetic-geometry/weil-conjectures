@@ -290,28 +290,28 @@ noncomputable def relativeFrameElement (z : ResolutionFramedLift T U R) :
     (relativeSectionComplex T U R.cocomplex).X 1 :=
   (relativeDegreeIso T U R.cocomplex 0).inv
     ((R.cocomplex.iCycles 1).hom.app (op (Scheme.Etale.mk (𝟙 T))) z.1,
-      -(show (R.cocomplex.X 0).obj.obj (op U) from z.2.1))
+      -(show (R.cocomplex.X 0).obj.obj (op U) from z.2.val))
 
 private lemma relativeFrameElement_coordinates (z : ResolutionFramedLift T U R) :
     relativeFst T U R.cocomplex 0 (relativeFrameElement T U R z) =
         (R.cocomplex.iCycles 1).hom.app (op (Scheme.Etale.mk (𝟙 T))) z.1 ∧
       relativeSnd T U R.cocomplex 0 (relativeFrameElement T U R z) =
-        -(show (R.cocomplex.X 0).obj.obj (op U) from z.2.1) :=
+        -(show (R.cocomplex.X 0).obj.obj (op U) from z.2.val) :=
   relative_coordinates_inv T U R.cocomplex 0 _ _
 
 private lemma frame_restriction (z : ResolutionFramedLift T U R) :
-    (R.cocomplex.d 0 1).hom.app (op U) z.2.1 =
+    (R.cocomplex.d 0 1).hom.app (op U) z.2.val =
       (R.cocomplex.X 1).obj.map
         ((MorphismProperty.Over.mkIdTerminal @Etale T).from U).op
         ((R.cocomplex.iCycles 1).hom.app (op (Scheme.Etale.mk (𝟙 T))) z.1) := by
-  have hv := z.2.2
-  change (R.cocomplex.toCycles 0 1).hom.app (op U) z.2.1 =
+  have hv := z.2.property
+  change (R.cocomplex.toCycles 0 1).hom.app (op U) z.2.val =
     (R.cocomplex.cycles 1).obj.map
       ((MorphismProperty.Over.mkIdTerminal @Etale T).from U).op z.1 at hv
   calc
     _ = (R.cocomplex.iCycles 1).hom.app (op U)
-        ((R.cocomplex.toCycles 0 1).hom.app (op U) z.2.1) :=
-      (congrArg (fun f ↦ f.hom.app (op U) z.2.1)
+        ((R.cocomplex.toCycles 0 1).hom.app (op U) z.2.val) :=
+      (congrArg (fun f ↦ f.hom.app (op U) z.2.val)
         (R.cocomplex.toCycles_i 0 1)).symm
     _ = (R.cocomplex.iCycles 1).hom.app (op U)
         ((R.cocomplex.cycles 1).obj.map
@@ -503,7 +503,7 @@ theorem relativeFrameClass_eq_iff (z z' : ResolutionFramedLift T U R) :
     ∃ x : (R.cocomplex.X 0).obj.obj (op (Scheme.Etale.mk (𝟙 T))),
       (R.cocomplex.toCycles 0 1).hom.app (op (Scheme.Etale.mk (𝟙 T))) x = z'.1 - z.1 ∧
       (R.cocomplex.X 0).obj.map
-        ((MorphismProperty.Over.mkIdTerminal @Etale T).from U).op x = z'.2.1 - z.2.1
+        ((MorphismProperty.Over.mkIdTerminal @Etale T).from U).op x = z'.2.val - z.2.val
   constructor
   · rintro ⟨y, hy⟩
     let x := (relativeDegreeZeroIso T U R.cocomplex).hom y
@@ -762,8 +762,8 @@ theorem relativeFrameClass_map_eq
           α.f 1 ((R.cocomplex.iCycles 1).hom.app (op (Scheme.Etale.mk (𝟙 T))) z.1)))
     (hr : (R'.cocomplex.X 0).obj.map
         ((MorphismProperty.Over.mkIdTerminal @Etale T').from U').op x =
-      (show (R'.cocomplex.X 0).obj.obj (op U') from z'.2.1) -
-        (show (R'.cocomplex.X 0).obj.obj (op U') from β.f 0 z.2.1)) :
+      (show (R'.cocomplex.X 0).obj.obj (op U') from z'.2.val) -
+        (show (R'.cocomplex.X 0).obj.obj (op U') from β.f 0 z.2.val)) :
     HomologicalComplex.homologyMap (relativeFiberMap _ _
       (HomologicalComplex.extendMap α ComplexShape.embeddingUpNat)
       (HomologicalComplex.extendMap β ComplexShape.embeddingUpNat) h) 1
@@ -804,7 +804,7 @@ theorem relativeFrameClass_map_eq
       ((MorphismProperty.Over.mkIdTerminal @Etale T').from U').op x) = _
     change relativeSnd T' U' R'.cocomplex 0
       (φ.f 1 (relativeFrameElement T U R z)) =
-      -(show (R'.cocomplex.X 0).obj.obj (op U') from β.f 0 z.2.1) at hh
+      -(show (R'.cocomplex.X 0).obj.obj (op U') from β.f 0 z.2.val) at hh
     rw [hr, neg_sub, hh]
     abel
 

@@ -34,11 +34,11 @@ theorem alternatingCechRestrictionHomotopy_map (X : Scheme.{u}) {I : Type v} [Li
     (S : SiteCechComplex U (fun i ↦ homOfLE (le_top : U i ≤ ⊤)))
     (A : CochainComplex AddCommGrpCat.{max v w} ℕ)
     (e : ∀ p : ℕ, A.X p ≅ AddCommGrpCat.of
-      (∀ t : {t : Fin (p + 1) → I // StrictMono t}, F.obj (op (S.W p t.1))))
+      (∀ t : {t : Fin (p + 1) → I // StrictMono t}, F.obj (op (S.W p t.val))))
     (r : S.complex F ⟶ A)
     (hr : ∀ (p : ℕ) (s : S.cochains F p)
       (t : {t : Fin (p + 1) → I // StrictMono t}),
-      (e p).hom ((r.f p) s) t = s t.1) :
+      (e p).hom ((r.f p) s) t = s t.val) :
     ∃ i : A ⟶ S.complex F, i ≫ r = 𝟙 A := by
   let f (p : ℕ) : A.X p ⟶ (S.complex F).X p :=
     (e p).hom ≫ signedCechExtension X U F S p
@@ -66,7 +66,7 @@ theorem alternatingCechRestrictionHomotopy_map (X : Scheme.{u}) {I : Type v} [Li
       rw [ha] at h
       exact h.symm
     have he : (fun t : {t : Fin (p + 1 + 1) → I // StrictMono t} ↦
-        S.differentialValue F p (f p a) t.1) =
+        S.differentialValue F p (f p a) t.val) =
         (e (p + 1)).hom (A.d p (p + 1) a) := by
       funext t
       rw [← hr (p + 1) (S.differentialValue F p (f p a)) t, hd]

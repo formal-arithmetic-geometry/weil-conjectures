@@ -57,7 +57,7 @@ lemma nonempty_constantSheaf_iso_unit_of_hasRankOneStalks {Y : Scheme.{u}} [None
     preservesFilteredColimitsOfSize_shrink.{u, u + 1, u, u + 1} _
   let y : Y := Classical.arbitrary _
   let s : Spec (.of (SeparableClosure (Y.residueField y))) ⟶ Y :=
-    (SpecToEquivOfField (SeparableClosure (Y.residueField y)) _).2
+    (SpecToEquivOfField (SeparableClosure (Y.residueField y)) _).invFun
       ⟨y, CommRingCat.ofHom (algebraMap (Y.residueField y) _)⟩
   obtain ⟨e⟩ := hP _ s
   exact ⟨(constantSheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ)).mapIso
@@ -86,10 +86,10 @@ theorem isIso_id_of_hasRankOneStalks [IsLocallyConstantSheaf L] (hL : HasRankOne
   obtain ⟨⟨𝒰₀, h𝒰₀⟩⟩ := IsLocallyConstantSheaf.nonempty_locallyConstantDatum (F := L)
   refine Etale.isIso_of_isIso_upperStar_map_of_cover 𝒰₀.nonemptyMembers _ fun i ↦ ?_
   set g := 𝒰₀.nonemptyMembers.f i
-  have : Etale g := 𝒰₀.map_prop i.1
+  have : Etale g := 𝒰₀.map_prop i.val
   have hc : ((Etale.upperStar (ModuleCat.{u + 1} Λ) g).obj L).IsConstant
       (𝒰₀.nonemptyMembers.X i).smallEtaleTopology :=
-    (isConstant_over_iff_upperStar _ (𝒰₀.etalePrecoverageToEtale i.1) L).1 (h𝒰₀ i.1)
+    (isConstant_over_iff_upperStar _ (𝒰₀.etalePrecoverageToEtale i.val) L).1 (h𝒰₀ i.val)
   obtain ⟨P, ⟨eP⟩⟩ := ((Etale.upperStar (ModuleCat.{u + 1} Λ) g).obj L).mem_essImage_of_isConstant
   obtain ⟨e⟩ := nonempty_constantSheaf_iso_unit_of_hasRankOneStalks P
     ((hL.upperStar g).of_iso eP.symm)

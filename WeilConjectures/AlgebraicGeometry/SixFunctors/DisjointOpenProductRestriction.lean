@@ -96,8 +96,8 @@ supported factor. No covering or finiteness assumption is necessary. -/
     have hempty : (U j).ι ⁻¹ᵁ (V.ι ''ᵁ W.unop) = ⊥ := by
       apply le_antisymm _ bot_le
       intro x hx
-      have hxV : x.1 ∈ V := (V.ι_image_le W.unop) hx
-      exact False.elim (hj (hdisjoint j i x.1 x.property (hV hxV)))
+      have hxV : x.val ∈ V := (V.ι_image_le W.unop) hx
+      exact False.elim (hj (hdisjoint j i x.val x.property (hV hxV)))
     change s = 0
     change Γ((tensorPullback (U j).ι).obj (F j),
       (U j).ι ⁻¹ᵁ (V.ι ''ᵁ W.unop)) at s

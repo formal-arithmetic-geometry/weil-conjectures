@@ -105,7 +105,7 @@ lemma exists_opens_factor_of_eq_zero_field (V' : V.ProEt) (t : C(V'.left, Λ))
   let m : (O : Scheme) ⟶ Spec R :=
     IsOpenImmersion.lift f (O.ι ≫ φ.left ≫ pullback.fst V'.hom g) (by
       rintro _ ⟨y, rfl⟩
-      exact y.2)
+      exact y.property)
   have hm : m ≫ f = O.ι ≫ φ.left ≫ pullback.fst V'.hom g := IsOpenImmersion.lift_fac _ _ _
   let t' : C(PrimeSpectrum R, Λ) := t.comp ⟨f.base, f.base.hom.continuous⟩
   have hD (n : ℕ) : IsClopen (t' ⁻¹' Metric.ball 0 (1 / (n + 1))) :=
@@ -234,8 +234,8 @@ noncomputable def fieldConstantSheafToLowerStar :
      naturality V₁ V₂ a := by
        ext x
        refine ULift.ext (Subtype.ext (ContinuousMap.ext fun y ↦ ?_))
-       change x.down.1 (a.unop.left (pullback.fst _ g y)) =
-         x.down.1 (pullback.fst _ g (((MorphismProperty.Over.pullback @WeaklyEtale ⊤ g).map
+       change x.down.val (a.unop.left (pullback.fst _ g y)) =
+         x.down.val (pullback.fst _ g (((MorphismProperty.Over.pullback @WeaklyEtale ⊤ g).map
            a.unop).left y))
        have key : ((MorphismProperty.Over.pullback @WeaklyEtale ⊤ g).map a.unop).left ≫
            pullback.fst _ g = pullback.fst _ g ≫ a.unop.left :=
@@ -248,7 +248,7 @@ omit [IsUltrametricDist Λ] in
 /-- Two sections of `Λ` are equal if their underlying functions agree. -/
 lemma fieldConstantSheaf_ext {X : Scheme.{u}} {U : X.ProEt}
     {s s' : (fieldConstantSheaf Λ X).obj.obj (op U)}
-    (h : ∀ y, s.down.1 y = s'.down.1 y) :
+    (h : ∀ y, s.down.val y = s'.down.val y) :
     s = s' :=
   ULift.ext (Subtype.ext (ContinuousMap.ext h))
 
@@ -283,8 +283,8 @@ instance isIso_upperStarFieldConstantSheafHom : IsIso (upperStarFieldConstantShe
     choose B j hj hxj V' t φ hφ using exists_openImmersion_eq_comp_fst_field (Λ := Λ) g U s.down
     exact Scheme.ProEt.mem_topology_of_openImmersion S j (fun x ↦ ⟨x, hxj x⟩) fun x ↦
       ⟨V' x, ULift.up (t x), φ x, fieldConstantSheaf_ext fun y ↦ hφ x y⟩
-  · have hpt (x : U.left) : t.down.1 ((pullback.fst V'.hom g) (φ.left x)) = 0 :=
-      congrArg (fun s ↦ s.down.1 x) ht
+  · have hpt (x : U.left) : t.down.val ((pullback.fst V'.hom g) (φ.left x)) = 0 :=
+      congrArg (fun s ↦ s.down.val x) ht
     let S : Sieve U :=
       { arrows _ u := ∃ (V'' : V.ProEt) (a : V'' ⟶ V')
           (φ' : _ ⟶ (MorphismProperty.Over.pullback @WeaklyEtale ⊤ g).obj V''),
@@ -294,7 +294,7 @@ instance isIso_upperStarFieldConstantSheafHom : IsIso (upperStarFieldConstantShe
           rintro _ _ u ⟨V'', a, φ', h, h'⟩ v
           exact ⟨V'', a, v ≫ φ', h, by rw [Category.assoc, h', Category.assoc]⟩ }
     refine ⟨S, ?_, fun _ _ h ↦ h⟩
-    choose O hxO V'' a φ' hz heq using exists_opens_factor_of_eq_zero_field g V' t.down.1 U φ hpt
+    choose O hxO V'' a φ' hz heq using exists_opens_factor_of_eq_zero_field g V' t.down.val U φ hpt
     exact Scheme.ProEt.mem_topology_of_openImmersion S (fun x ↦ (O x).ι)
       (fun x ↦ ⟨x, by simpa using hxO x⟩) fun x ↦
         ⟨V'' x, a x, φ' x, fieldConstantSheaf_ext fun y ↦ hz x y, heq x⟩

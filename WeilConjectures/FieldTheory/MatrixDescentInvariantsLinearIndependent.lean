@@ -89,7 +89,7 @@ theorem matrixDescentInvariants_linearIndependent (K : Type u) [Field K] (n : â„
       have hk' : LinearIndepOn K w (insert i (s : Set Î¹)) :=
         hk.comp _ Subtype.val_injective
       exact ((linearIndepOn_insert hi).mp hk').2 hmemK
-  apply linearIndependent_iff_finset_linearIndependent.mpr
+  apply linearIndependent_iff_linearIndepOn_finset.mpr
   exact hfin
 
 end Field

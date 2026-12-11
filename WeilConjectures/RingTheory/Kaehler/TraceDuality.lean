@@ -445,7 +445,7 @@ lemma exists_mem_adjoin_mul_mem_adjoin [IsDedekindDomain B] (q : Ideal B) [q.IsM
       have := Submodule.mem_map_of_mem (f := N.mkQ) h1
       rw [Submodule.map_smul'', Submodule.map_top, Submodule.range_mkQ] at this
       exact this)
-  refine ⟨a, r, r.2, fun hrq ↦ ?_, fun b ↦ ?_⟩
+  refine ⟨a, r, r.property, fun hrq ↦ ?_, fun b ↦ ?_⟩
   · have : (r : B) - 1 ∈ q := hr1
     exact (Ideal.IsPrime.ne_top inferInstance) ((Ideal.eq_top_iff_one q).2 (by
       simpa using q.sub_mem hrq this))
@@ -455,7 +455,7 @@ lemma exists_mem_adjoin_mul_mem_adjoin [IsDedekindDomain B] (q : Ideal B) [q.IsM
     have e : (r : B) * b = algebraMap C B c' := by
       rw [← Algebra.linearMap_apply C B, hc', Algebra.smul_def]; rfl
     rw [e]
-    exact c'.2
+    exact c'.property
 
 section Jacobian
 
