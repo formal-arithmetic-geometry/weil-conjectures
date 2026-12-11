@@ -156,9 +156,9 @@ with a kernel `κ`, this is the adjoint transpose of `X ⟶ Δ_* Δ^* a^* X ⟶ 
 theorem Adjunction.unit_comp_map_unit_comp_kernel (adjA : la ⊣ ra) (adjΔ : lΔ ⊣ rΔ)
     (κ : lΔ ⋙ rΔ ⟶ G) {X' X : C} (g : X' ⟶ X) {Y : D} (φ : lΔ.obj (la.obj X) ⟶ lΔ.obj Y)
     {ψ : lΔ.obj (la.obj X') ⟶ lΔ.obj Y} (hψ : ψ = lΔ.map (la.map g) ≫ φ) :
-    adjA.unit.app X' ≫ ra.map (adjΔ.unit.app (la.obj X')) ≫ ra.map (rΔ.map ψ) ≫
+    (adjA.unit.app X' ≫ ra.map (adjΔ.unit.app (la.obj X')) ≫ ra.map (rΔ.map ψ) : X' ⟶ _) ≫
         ra.map (κ.app Y) =
-      g ≫ adjA.homEquiv _ _ (adjΔ.unit.app (la.obj X) ≫ rΔ.map φ ≫ κ.app Y) := by
+      g ≫ adjA.homEquiv X _ (adjΔ.unit.app (la.obj X) ≫ rΔ.map φ ≫ κ.app Y) := by
   subst hψ
   have n₁ := adjA.unit.naturality g
   have n₂ := adjΔ.unit.naturality (la.map g)
@@ -294,7 +294,7 @@ theorem map_etaleDiagonalPullbackIso_hom_app
     (finiteCoefficientIntrinsicDerivedComparisonPullbackIso_compCoherence A (Δ ≫ a) j)
     (finiteCoefficientIntrinsicDerivedComparisonPullbackIso_compCoherence A Δ b)
     (fun V ↦ by transport_exact ht V) V
-  sorry
+  transport_exact key
 
 /-- The comparison `C` from étale to pro-étale constant coefficients carries the étale diagonal
 unit `j^* V ⟶ a_* a^* j^* V ⟶ a_* Δ_* Δ^* a^* j^* V ≅ a_* Δ_* Δ^* b^* V` to the pro-étale
@@ -351,7 +351,7 @@ theorem map_etaleDiagonalUnit_comp_pushforward
     (fun K ↦ by transport_exact hua K) (fun K ↦ by transport_exact huΔ K)
     (etaleDiagonalPullbackIso A Δ a j b h) (proEtaleConstantRingDiagonalPullbackIso A Δ a j b h)
     (fun V ↦ by transport_exact hι V) V
-  sorry
+  transport_exact key
 
 omit [Finite A] in
 /-- The composition isomorphisms of étale derived pullbacks for two representatives of the same
@@ -400,13 +400,14 @@ theorem etaleDiagonalUnit_id_comp_kernel (b : W ⟶ X) (h : (Δ ≫ a) ≫ 𝟙 
       FiniteCoefficientEtaleDerivedCategory W (ULift.{u + 1, u} A)}
     (κ : L(Etale.upperStar 𝐌 Δ) ⋙ (Etale.lowerStar 𝐌 Δ).rightDerivedFunctor ⟶ G)
     (M : FiniteCoefficientEtaleDerivedCategory X (ULift.{u + 1, u} A)) :
-    (Etale.derivedUpperStarLowerStarAdjunction 𝐌 a).unit.app ((L(Etale.upperStar 𝐌 (𝟙 X))).obj M) ≫
+    ((Etale.derivedUpperStarLowerStarAdjunction 𝐌 a).unit.app ((L(Etale.upperStar 𝐌 (𝟙 X))).obj M) ≫
       (Etale.lowerStar 𝐌 a).rightDerivedFunctor.map
         ((Etale.derivedUpperStarLowerStarAdjunction 𝐌 Δ).unit.app
           ((L(Etale.upperStar 𝐌 a)).obj ((L(Etale.upperStar 𝐌 (𝟙 X))).obj M))) ≫
       (Etale.lowerStar 𝐌 a).rightDerivedFunctor.map
         ((Etale.lowerStar 𝐌 Δ).rightDerivedFunctor.map
-          ((etaleDiagonalPullbackIso A Δ a (𝟙 X) b h).hom.app M)) ≫
+          ((etaleDiagonalPullbackIso A Δ a (𝟙 X) b h).hom.app M)) :
+        (L(Etale.upperStar 𝐌 (𝟙 X))).obj M ⟶ _) ≫
       (Etale.lowerStar 𝐌 a).rightDerivedFunctor.map (κ.app ((L(Etale.upperStar 𝐌 b)).obj M)) =
     (Etale.leftDerivedUpperStarId 𝐌 X).hom.app M ≫
       (Etale.derivedUpperStarLowerStarAdjunction 𝐌 a).homEquiv _ _
