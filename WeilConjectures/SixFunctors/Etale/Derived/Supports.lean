@@ -217,7 +217,7 @@ lemma isZero_leftDerivedUpperStar_openComplement_comp_obj_rightDerivedLowerShrie
   rw [← compl_compl (Set.range i₁.openComplement.ι), ← i₁.range_eq_compl_range_openComplement_ι,
     Set.subset_compl_iff_disjoint_left, Set.disjoint_left]
   rintro _ ⟨z, rfl⟩ ⟨x, hx⟩
-  apply x.2
+  apply x.property
   rw [Scheme.Pullback.range_snd]
   exact ⟨z, hx.symm⟩
 
@@ -242,7 +242,7 @@ theorem existsUnique_comp_counit_of_range_eq_univ (i : Z ⟶ U) [IsClosedImmersi
     {K L : DerivedCategory (Sheaf U.smallEtaleTopology (ModuleCat.{u + 1} Λ))} (φ : K ⟶ L) :
     ∃! ψ : K ⟶ (R(i)_![ModuleCat.{u + 1} Λ]).obj ((R(i)^![Λ]).obj L),
       ψ ≫ (rightDerivedUpperShriekAdjunction Λ i).counit.app L = φ := by
-  have : IsEmpty i.openComplement.toScheme := ⟨fun x ↦ x.2 (hi ▸ Set.mem_univ _)⟩
+  have : IsEmpty i.openComplement.toScheme := ⟨fun x ↦ x.property (hi ▸ Set.mem_univ _)⟩
   exact existsUnique_comp_counit_of_isZero Λ i i.openComplement.ι
     i.range_eq_compl_range_openComplement_ι (isZero_derivedCategory_of_isEmpty (ModuleCat.{u + 1} Λ)
         _ _) φ
@@ -288,7 +288,7 @@ theorem existsUnique_supportedProduct (i₁ : Z₁ ⟶ U) (i₂ : Z₂ ⟶ U) (i
   have hcd : Disjoint (Set.range (pullback.snd i₁ j)) (Set.range (pullback.snd i₂ j)) := by
     rw [Scheme.Pullback.range_snd, Scheme.Pullback.range_snd, Set.disjoint_left]
     intro x hx₁ hx₂
-    apply x.2
+    apply x.property
     rw [h]
     exact ⟨hx₁, hx₂⟩
   refine isZero_of_isZero_leftDerivedUpperStar_of_disjoint Λ (pullback.snd i₁ j)
@@ -393,7 +393,7 @@ theorem existsUnique_supportedRestriction (e : U ⟶ X) (i : Z ⟶ X) (i' : Z' �
   rw [← compl_compl (Set.range i.openComplement.ι), ← i.range_eq_compl_range_openComplement_ι,
     Set.subset_compl_iff_disjoint_left, Set.disjoint_left]
   rintro _ ⟨z, rfl⟩ ⟨x, hx⟩
-  apply x.2
+  apply x.property
   rw [Scheme.range_snd_of_isPullback hg]
   exact ⟨z, hx.symm⟩
 

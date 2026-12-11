@@ -165,7 +165,7 @@ theorem deligneStatement_succ (hsm : SmoothGenericDirectImage Λ) {n : ℕ}
   have hX' := HasDirectImageBaseChangeOnPlus.of_surjective_closedImmersion j' r hK
     (hP.of_iso e.symm)
   -- descent along `π` and passage from `U₀` to `S`
-  have hπo : IsOpen (π '' (W' : Set S')) := π.isHomeomorph.isOpenMap _ W'.2
+  have hπo : IsOpen (π '' (W' : Set S')) := π.isHomeomorph.isOpenMap _ W'.is_open'
   have hU₀' := HasDirectImageBaseChangeOnPlus.of_isFinite_of_surjective π fY₀ j₀ g fY' hY q j'
     hX K₀ (U := π '' (W' : Set S'))
     (hX'.mono (Set.preimage_image_eq _ π.isHomeomorph.injective).subset)

@@ -553,9 +553,9 @@ theorem nonempty_homology_rightDerivedFunctor_sheafSections_obj_iso_of_acyclic {
       ((sheafSections X.smallEtaleTopology (ModuleCat.{u + 1} Λ)).obj (op U)).obj
         ((_root_.DerivedCategory.homologyFunctor _ q).obj K)) :=
   Functor.nonempty_homology_rightDerivedFunctor_obj_iso_of_acyclic_of_detects
-    (fun V : B ↦ (sheafSections X.smallEtaleTopology (ModuleCat.{u + 1} Λ)).obj (op V.1))
+    (fun V : B ↦ (sheafSections X.smallEtaleTopology (ModuleCat.{u + 1} Λ)).obj (op V.val))
     (fun N p hN ↦ isZero_homology_of_forall_isZero_homology_rightDerivedFunctor_sheafSections Λ
-      B hB N p fun V hV ↦ hN ⟨V, hV⟩) K (fun V q p hp ↦ hK V.1 V.2 q p hp) ⟨U, hU⟩ q
+      B hB N p fun V hV ↦ hN ⟨V, hV⟩) K (fun V q p hp ↦ hK V.val V.property q p hp) ⟨U, hU⟩ q
 
 
 set_option backward.isDefEq.respectTransparency false in

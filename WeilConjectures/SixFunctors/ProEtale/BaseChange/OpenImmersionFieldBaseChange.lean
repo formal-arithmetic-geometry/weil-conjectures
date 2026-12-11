@@ -67,8 +67,8 @@ theorem Etale.isIso_baseChange_app_of_isOpenImmersion_of_field (n : ℕ) (hn : I
     (hL : Etale.DerivedCategory.boundedConstructible (ModuleCat.{u + 1} Λ) U L) :
     IsIso ((Etale.baseChange (ModuleCat.{u + 1} Λ) sq.toCommSq).app ⟨L, hL.1.1⟩) := by
   obtain ⟨⟨a, ha⟩, ⟨b, hb⟩⟩ := hL.1
-  have : DerivedCategory.Plus.IsGE (⟨L, hL.1.1⟩ : DerivedCategory.Plus _) a := ⟨ha.1⟩
-  have : DerivedCategory.Plus.IsLE (⟨L, hL.1.1⟩ : DerivedCategory.Plus _) b := ⟨hb.1⟩
+  have : DerivedCategory.Plus.IsGE (⟨L, hL.1.1⟩ : DerivedCategory.Plus _) a := ⟨ha.ge⟩
+  have : DerivedCategory.Plus.IsLE (⟨L, hL.1.1⟩ : DerivedCategory.Plus _) b := ⟨hb.le⟩
   exact Etale.isIso_baseChange_app_of_isGE_of_isLE Λ sq _ a b fun i _ ↦
     Etale.isIso_baseChangeHomologyMap_of_isOpenImmersion_of_field Λ aX aY j q₁ q₂ hW e h sq n hn
       hΛ i _

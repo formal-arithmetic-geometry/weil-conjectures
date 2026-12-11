@@ -68,7 +68,7 @@ theorem isZero_of_isZero_lowerStar_obj_of_isFinite {X Y : Scheme.{u}} (f : X ⟶
     have : HasLimitsOfShape (Discrete (f.GeometricFiber y)) (ModuleCat.{u + 1} Λ) :=
       hasLimitsOfShape_discrete _ _
     have : HasLimit (Discrete.functor fun s : f.GeometricFiber y ↦
-        (pointSmallEtale s.1).sheafFiber.obj G) := HasLimitsOfShape.has_limit _
+        (pointSmallEtale s.val).sheafFiber.obj G) := HasLimitsOfShape.has_limit _
     have h₃ : IsZero ((pointSmallEtale t).sheafFiber.obj G) :=
       h₂.of_epi (Pi.π _ (⟨t, rfl⟩ : f.GeometricFiber y))
     have h₄ : IsZero ((X.uliftPointSmallEtale x).sheafFiber.obj G) :=

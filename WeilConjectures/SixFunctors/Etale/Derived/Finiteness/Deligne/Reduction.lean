@@ -49,7 +49,7 @@ lemma IsImmersion.isOpenImmersion_of_isOpen_range {V X : Scheme.{u}} [IsReduced 
     have : IsImmersion (v' ≫ O.ι) := by rw [hv']; infer_instance
     exact .of_comp v' O.ι
   have : Surjective v' := ⟨fun x ↦ by
-    obtain ⟨y, hy⟩ := x.2
+    obtain ⟨y, hy⟩ := x.property
     exact ⟨y, O.ι.isOpenEmbedding.injective (by rw [← Scheme.Hom.comp_apply, hv', hy]; rfl)⟩⟩
   have := IsClosedImmersion.of_isImmersion_of_surjective v'
   have : IsReduced O := isReduced_of_isOpenImmersion O.ι
@@ -82,7 +82,7 @@ theorem topologicalKrullDim_add_one_le_of_generalizes {X : Type*} [TopologicalSp
   let Z' : TopologicalSpace.IrreducibleCloseds F := OrderDual.ofDual Z
   let x : F := Z'.isIrreducible.genericPoint
   have hx : IsGenericPoint x Z' := Z'.isIrreducible.isGenericPoint_genericPoint Z'.isClosed
-  obtain ⟨y, hyG, hyx, hyF⟩ := h x.1 x.2
+  obtain ⟨y, hyG, hyx, hyF⟩ := h x.val x.property
   let y' : G := ⟨y, hyG⟩
   have hyx' : y' ⤳ Set.inclusion hFG x :=
     (IsInducing.subtypeVal.specializes_iff (x := y') (y := Set.inclusion hFG x)).mp hyx
@@ -103,8 +103,8 @@ theorem topologicalKrullDim_add_one_le_of_generalizes {X : Type*} [TopologicalSp
       rw [← hZ, heq]
       exact subset_closure rfl
     have := congrArg Subtype.val ((specializes_iff_mem_closure.mpr h1).antisymm hyx').eq
-    change x.1 = y at this
-    exact hyF (this ▸ x.2)
+    change x.val = y at this
+    exact hyF (this ▸ x.property)
 
 namespace Etale
 
@@ -119,9 +119,9 @@ lemma genericFiberDim_le_of_isEmbedding {X' X S' S : Scheme.{u}} [IrreducibleSpa
   rw [IsHomeomorph.topologicalKrullDim_eq _ (f'.fiberHomeo _).isHomeomorph,
     IsHomeomorph.topologicalKrullDim_eq _ (f.fiberHomeo _).isHomeomorph]
   let φ : f' ⁻¹' {genericPoint S'} → f ⁻¹' {genericPoint S} :=
-    fun x ↦ ⟨g x.1, by
+    fun x ↦ ⟨g x.val, by
       rw [Set.mem_preimage, ← Scheme.Hom.comp_apply, w, Scheme.Hom.comp_apply,
-        (Set.mem_singleton_iff.mp x.2), hπ]
+        (Set.mem_singleton_iff.mp x.property), hπ]
       rfl⟩
   refine Topology.IsInducing.topologicalKrullDim_le (f := φ) ?_
   exact (hg.isInducing.comp Topology.IsInducing.subtypeVal).codRestrict _
@@ -141,9 +141,9 @@ lemma genericFiberDim_add_one_le_of_generalizes {W X S : Scheme.{u}} [Irreducibl
   let F : Set X := Set.range i ∩ G
   have hFG : F ⊆ G := Set.inter_subset_right
   have hmem : ∀ x : (i ≫ f) ⁻¹' {genericPoint S}, (⇑i ∘ Subtype.val) x ∈ F := fun x ↦
-    ⟨⟨x.1, rfl⟩, by
-      change f (i x.1) ∈ ({genericPoint S} : Set S)
-      rw [← Scheme.Hom.comp_apply]; exact x.2⟩
+    ⟨⟨x.val, rfl⟩, by
+      change f (i x.val) ∈ ({genericPoint S} : Set S)
+      rw [← Scheme.Hom.comp_apply]; exact x.property⟩
   have hφ : IsInducing (Set.codRestrict (⇑i ∘ Subtype.val) F hmem) :=
     (i.isEmbedding.isInducing.comp IsInducing.subtypeVal).codRestrict hmem
   have : QuasiSober G := ((f).fiberHomeo (genericPoint S)).symm.isClosedEmbedding.quasiSober

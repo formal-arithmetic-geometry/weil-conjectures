@@ -102,7 +102,7 @@ theorem Etale.isIso_baseChangeHomologyMap_of_isProper_of_isSepClosed {K : Type u
   obtain ⟨Q, g, δ, hT⟩ := distinguished_cocone_triangle β
   have hT' := DerivedCategory.Plus.ι.map_distinguished _ hT
   refine (Triangle.isZero₃_iff_isIso₁ _ hT').1 ?_
-  obtain ⟨m, hm⟩ := Q.2
+  obtain ⟨m, hm⟩ := Q.property
   have : (DerivedCategory.Plus.ι.obj Q).IsGE m := hm
   have : LocallyOfFiniteType (q₁ ≫ aX) := by
     have : LocallyOfFiniteType q₁ := MorphismProperty.of_isPullback hW.flip inferInstance
