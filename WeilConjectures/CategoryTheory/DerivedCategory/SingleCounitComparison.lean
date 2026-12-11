@@ -7,6 +7,7 @@ module
 
 public import WeilConjectures.CategoryTheory.HomotopyCategory.Adjunction
 public import WeilConjectures.Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
+public import Mathlib.CategoryTheory.Functor.Derived.PointwiseLeftDerived
 
 /-!
 # The counit of a left derived functor on single complexes
@@ -140,5 +141,34 @@ theorem homEquiv_singleCounit_comp {G : D ⥤ C} [G.Additive] [PreservesFiniteLi
   rw [← Q.map_comp,
     Adjunction.mapHomologicalComplex_homEquiv_single]
   rfl
+
+end DerivedCategory
+
+namespace DerivedCategory
+
+variable {C : Type u₁} [Category.{v₁} C] [Abelian C] {D : Type u₂} [Category.{v₂} D] [Abelian D]
+  [HasDerivedCategory.{w₁} C] [HasDerivedCategory.{w₂} D]
+
+/-- The counit of a left derived functor of an exact functor is invertible. -/
+theorem isIso_counit_of_exact {F : C ⥤ D} [F.Additive] [PreservesFiniteLimits F]
+    [PreservesFiniteColimits F] {T : DerivedCategory C ⥤ DerivedCategory D}
+    (ε : Q ⋙ T ⟶ F.mapHomologicalComplex (.up ℤ) ⋙ Q)
+    [T.IsLeftDerivedFunctor ε (HomologicalComplex.quasiIso C (.up ℤ))] : IsIso ε := by
+  have : F.mapDerivedCategory.IsLeftDerivedFunctor F.mapDerivedCategoryFactors.hom
+      (HomologicalComplex.quasiIso C (.up ℤ)) :=
+    Functor.isLeftDerivedFunctor_of_inverts _ _ F.mapDerivedCategoryFactors
+  let τ := Functor.leftDerivedNatIso F.mapDerivedCategory T F.mapDerivedCategoryFactors.hom ε
+    (HomologicalComplex.quasiIso C (.up ℤ)) (Iso.refl _)
+  rw [NatTrans.isIso_iff_isIso_app]
+  intro X
+  have h := Functor.leftDerivedNatTrans_app F.mapDerivedCategory T F.mapDerivedCategoryFactors.hom
+    ε (HomologicalComplex.quasiIso C (.up ℤ)) (𝟙 _) X
+  have : IsIso (τ.hom.app (Q.obj X)) := inferInstance
+  have hε : ε.app X = inv (τ.hom.app (Q.obj X)) ≫ F.mapDerivedCategoryFactors.hom.app X := by
+    rw [IsIso.eq_inv_comp]
+    refine h.trans ?_
+    simp
+  rw [hε]
+  infer_instance
 
 end DerivedCategory
