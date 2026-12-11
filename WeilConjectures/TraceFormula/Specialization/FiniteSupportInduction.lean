@@ -300,9 +300,9 @@ theorem exists_gt_isZero_upperStar_of_isZero_lowerStar (O : B.left.Opens)
     rw [← range_closedOverι] at hb'
     exact ⟨hb'.choose⟩
   let ξ : (closedOver (complClosed O)).left := (genericPoints.ofComponent
-    ⟨_, irreducibleComponent_mem_irreducibleComponents hne.some⟩).1
+    ⟨_, irreducibleComponent_mem_irreducibleComponents hne.some⟩).val
   have hξ : ∀ y, y ⤳ ξ → y = ξ :=
-    mem_genericPoints_iff_forall_specializes.1 (genericPoints.ofComponent _).2
+    mem_genericPoints_iff_forall_specializes.1 (genericPoints.ofComponent _).property
   -- the diagonal is open above a neighbourhood `V` of `ξ`
   have : IsNoetherian (pullback (preimageOverMap (complClosed O) f).left
       (preimageOverMap (complClosed O) f).left) :=
