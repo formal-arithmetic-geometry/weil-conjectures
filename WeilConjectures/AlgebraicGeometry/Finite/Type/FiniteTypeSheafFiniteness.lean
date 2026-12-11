@@ -104,7 +104,7 @@ theorem finiteType_directImages_finiteConstructible
   refine ⟨?_, ?_⟩
   · exact isBoundedConstructible_rightDerivedLowerStar_of_finiteType_over_field
       k Λ N hΛ (X ↘ Spec (.of k)) (Y ↘ Spec (.of k)) f
-      (inferInstance : f.IsOver (Spec (.of k))).1 _ hsingle
+      (inferInstance : f.IsOver (Spec (.of k))).comp_over _ hsingle
   · intro hf
     let c := compactSupportAmplitudeCompactification k Y f
     have : HasInvertibleExponent Λ (Spec (.of k)) :=

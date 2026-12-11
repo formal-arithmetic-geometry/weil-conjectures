@@ -108,7 +108,7 @@ end BaseChange
 
 /-- Every point of a scheme lies in the image of the inclusion of some affine open. -/
 theorem _root_.AlgebraicGeometry.Scheme.exists_affineOpens_ι_eq (Y : Scheme.{u}) (x : Y) :
-    ∃ (V : Y.affineOpens) (y : V.1), V.1.ι y = x := by
+    ∃ (V : Y.affineOpens) (y : V.val), V.val.ι y = x := by
   obtain ⟨_, ⟨V, hV, rfl⟩, hx, -⟩ :=
     Y.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
   exact ⟨⟨V, hV⟩, ⟨x, hx⟩, rfl⟩
@@ -132,24 +132,24 @@ theorem isZero_homology_rightDerivedLowerStar_tateObject_affineLine_of_isAlgClos
     IsZero ((_root_.DerivedCategory.homologyFunctor _ n).obj
       ((R((𝔸(ULift.{u} (Fin 1); Y) ↘ Y)_*[ModuleCat.{u + 1} Λ])).obj
         (tateObject Λ 𝔸(ULift.{u} (Fin 1); Y) 1))) := by
-  refine isZero_homology_of_jointlySurjective Λ (fun V : Y.affineOpens ↦ V.1.ι)
+  refine isZero_homology_of_jointlySurjective Λ (fun V : Y.affineOpens ↦ V.val.ι)
     (fun x ↦ ?_) _ n fun V ↦ ?_
   · exact Y.exists_affineOpens_ι_eq x
-  have : IsAffine V.1 := V.2
-  have : QuasiCompact (V.1.ι ≫ aY) := inferInstance
-  have : HasInvertibleExponent Λ V.1 := .of_hom V.1.ι
-  have : HasInvertibleExponent Λ 𝔸(ULift.{u} (Fin 1); V.1) :=
-    .of_hom (𝔸(ULift.{u} (Fin 1); V.1) ↘ V.1)
-  let sq := AffineSpace.isPullback_map (n := ULift.{u} (Fin 1)) V.1.ι
+  have : IsAffine V.val := V.property
+  have : QuasiCompact (V.val.ι ≫ aY) := inferInstance
+  have : HasInvertibleExponent Λ V.val := .of_hom V.val.ι
+  have : HasInvertibleExponent Λ 𝔸(ULift.{u} (Fin 1); V.val) :=
+    .of_hom (𝔸(ULift.{u} (Fin 1); V.val) ↘ V.val)
+  let sq := AffineSpace.isPullback_map (n := ULift.{u} (Fin 1)) V.val.ι
   have := isIso_derivedBaseChangeMap_app_tateObject_of_etale Λ sq 1
-  have hu := isIso_unit_tateObject_affineLine Λ (V.1.ι ≫ aY)
-  refine (DerivedCategory.isZero_of_isLE (tateObject Λ V.1 1) 0 n hn).of_iso
+  have hu := isIso_unit_tateObject_affineLine Λ (V.val.ι ≫ aY)
+  refine (DerivedCategory.isZero_of_isLE (tateObject Λ V.val 1) 0 n hn).of_iso
     ((_root_.DerivedCategory.homologyFunctor _ n).mapIso ?_)
   exact asIso ((derivedBaseChangeMap (ModuleCat.{u + 1} Λ) sq.toCommSq).app _) ≪≫
-    (R((𝔸(ULift.{u} (Fin 1); V.1) ↘ V.1)_*[ModuleCat.{u + 1} Λ])).mapIso
+    (R((𝔸(ULift.{u} (Fin 1); V.val) ↘ V.val)_*[ModuleCat.{u + 1} Λ])).mapIso
       (leftDerivedUpperStarTateObjectIso _ 1 ≪≫ (leftDerivedUpperStarTateObjectIso _ 1).symm) ≪≫
     (asIso ((derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ)
-      (𝔸(ULift.{u} (Fin 1); V.1) ↘ V.1)).unit.app (tateObject Λ V.1 1))).symm
+      (𝔸(ULift.{u} (Fin 1); V.val) ↘ V.val)).unit.app (tateObject Λ V.val 1))).symm
 
 include aY in
 /-- Over an algebraically closed field and without quasi-compactness assumption on `Y`: for an
@@ -163,23 +163,23 @@ theorem isZero_homology_rightDerivedLowerStar_tateObject_multiplicativeGroup_of_
     IsZero ((_root_.DerivedCategory.homologyFunctor _ n).obj
       ((R((j ≫ 𝔸(ULift.{u} (Fin 1); Y) ↘ Y)_*[ModuleCat.{u + 1} Λ])).obj
         (tateObject Λ G 1))) := by
-  refine isZero_homology_of_jointlySurjective Λ (fun V : Y.affineOpens ↦ V.1.ι)
+  refine isZero_homology_of_jointlySurjective Λ (fun V : Y.affineOpens ↦ V.val.ι)
     (fun x ↦ ?_) _ n fun V ↦ ?_
   · exact Y.exists_affineOpens_ι_eq x
-  have : IsAffine V.1 := V.2
-  have : QuasiCompact (V.1.ι ≫ aY) := inferInstance
-  have : HasInvertibleExponent Λ V.1 := .of_hom V.1.ι
-  let jV := (𝔸(ULift.{u} (Fin 1); V.1).basicOpen (AffineSpace.coord V.1 (ULift.up 0))).ι
-  have hjV := AffineSpace.range_basicOpen_ι_coord V.1
+  have : IsAffine V.val := V.property
+  have : QuasiCompact (V.val.ι ≫ aY) := inferInstance
+  have : HasInvertibleExponent Λ V.val := .of_hom V.val.ι
+  let jV := (𝔸(ULift.{u} (Fin 1); V.val).basicOpen (AffineSpace.coord V.val (ULift.up 0))).ι
+  have hjV := AffineSpace.range_basicOpen_ι_coord V.val
   have : HasInvertibleExponent Λ
-      (𝔸(ULift.{u} (Fin 1); V.1).basicOpen (AffineSpace.coord V.1 (ULift.up 0))) :=
-    .of_hom (jV ≫ 𝔸(ULift.{u} (Fin 1); V.1) ↘ V.1)
-  let sq := AffineSpace.isPullback_complementMap_over V.1.ι j jV hj hjV
+      (𝔸(ULift.{u} (Fin 1); V.val).basicOpen (AffineSpace.coord V.val (ULift.up 0))) :=
+    .of_hom (jV ≫ 𝔸(ULift.{u} (Fin 1); V.val) ↘ V.val)
+  let sq := AffineSpace.isPullback_complementMap_over V.val.ι j jV hj hjV
   have := isIso_derivedBaseChangeMap_app_tateObject_of_etale Λ sq 1
-  exact (isZero_homology_rightDerivedLowerStar_tateObject_multiplicativeGroup Λ (V.1.ι ≫ aY)
+  exact (isZero_homology_rightDerivedLowerStar_tateObject_multiplicativeGroup Λ (V.val.ι ≫ aY)
     jV hjV n h₀ h₁).of_iso ((_root_.DerivedCategory.homologyFunctor _ n).mapIso
       (asIso ((derivedBaseChangeMap (ModuleCat.{u + 1} Λ) sq.toCommSq).app _) ≪≫
-        (R((jV ≫ 𝔸(ULift.{u} (Fin 1); V.1) ↘ V.1)_*[ModuleCat.{u + 1} Λ])).mapIso
+        (R((jV ≫ 𝔸(ULift.{u} (Fin 1); V.val) ↘ V.val)_*[ModuleCat.{u + 1} Λ])).mapIso
           (leftDerivedUpperStarTateObjectIso _ 1)))
 
 end AlgClosed

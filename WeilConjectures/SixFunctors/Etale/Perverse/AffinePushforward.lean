@@ -131,7 +131,7 @@ theorem isZero_upperStar_homology_rightDerivedLowerShriek_singleFunctor
   have hdimP : topologicalKrullDim P ≤ (e : WithBot ℕ∞) := by
     refine (topologicalKrullDim_pullback_le_preimage g s).trans (le_trans ?_ hdim)
     let r : g ⁻¹' {y} → (sheafSupport G ∩ f ⁻¹' {y} : Set X) :=
-      fun x ↦ ⟨i.base x.1, hi ▸ Set.mem_range_self _, x.2⟩
+      fun x ↦ ⟨i.base x.val, hi ▸ Set.mem_range_self _, x.property⟩
     refine Topology.IsInducing.topologicalKrullDim_le (f := r)
       (.of_comp (g := Subtype.val) (by fun_prop) continuous_subtypeVal ?_)
     exact i.isClosedEmbedding.isInducing.comp Topology.IsInducing.subtypeVal

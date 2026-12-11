@@ -86,10 +86,10 @@ theorem finite_hom_of_isConstructibleSheaf {X : Scheme.{u}} (p : X ⟶ Spec (.of
     rw [← imageSubobject_arrow_comp
       (finsetSigmaDesc (sectionGenerator F) (sectionGeneratorHom F) S)]
     exact @epi_comp _ _ _ _ _ _ inferInstance _ hS
-  have (i : S) : Finite (G.obj.obj (op (Etale.self i.1.1.1.hom i.1.1.1.prop))) :=
-    have : IsAffine ((𝟭 Scheme).obj i.1.1.1.left) := i.1.1.2
+  have (i : S) : Finite (G.obj.obj (op (Etale.self i.val.1.val.hom i.val.1.val.prop))) :=
+    have : IsAffine ((𝟭 Scheme).obj i.val.1.val.left) := i.val.1.property
     finite_obj_self_of_isConstructibleSheaf p G _ _
-  refine Finite.of_injective (fun g (i : S) ↦ g.hom.app _ i.1.2) fun g g' hgg' ↦ ?_
+  refine Finite.of_injective (fun g (i : S) ↦ g.hom.app _ i.val.2) fun g g' hgg' ↦ ?_
   refine (cancel_epi (finsetSigmaDesc (sectionGenerator F) (sectionGeneratorHom F) S)).1 ?_
   refine Sigma.hom_ext _ _ fun i ↦ ?_
   simp only [finsetSigmaDesc, Sigma.ι_comp_desc_assoc, sectionGeneratorHom, Etale.sectionHom_comp]

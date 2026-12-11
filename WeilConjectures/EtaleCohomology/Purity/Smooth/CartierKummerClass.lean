@@ -295,7 +295,7 @@ theorem restrictSupportedClass_frameClass_eq_of_pure [IsClosedImmersion i]
     rw [show M'.det = _ from (RingHom.map_det B.ι.appTop.hom M).symm]
     refine B.toScheme.toRingedSpace.isUnit_of_isUnit_germ ⊤ _ fun y _ ↦ ?_
     rw [← B.toScheme.mem_basicOpen_top, ← Scheme.preimage_basicOpen_top]
-    exact y.2
+    exact y.property
   obtain ⟨gw', hgw'⟩ : ∃ g, IsPullback g _ _ _ :=
     ⟨_, isPullback_zeroLocusSubschemeι (H.e ≫ b) (Set.range F₂.f)
       (Set.range w') (by rw [← Set.range_comp]; rfl)⟩
@@ -438,7 +438,7 @@ theorem existsUnique_pureFundamentalClass [IsRegularImmersion c i]
     let W : F'.U.Opens := F'.e ⁻¹ᵁ (F z).e.opensRange
     have hrange : Set.range (W.ι ≫ F'.e).base ⊆ Set.range (F z).e.base := by
       rintro _ ⟨y, rfl⟩
-      exact y.2
+      exact y.property
     let a := IsOpenImmersion.lift (F z).e (W.ι ≫ F'.e) hrange
     have hab : a ≫ (F z).e = W.ι ≫ F'.e := IsOpenImmersion.lift_fac _ _ _
     have : AlgebraicGeometry.Etale (a ≫ (F z).e) := hab ▸ inferInstance
@@ -507,7 +507,7 @@ theorem restrictSupportedClass_pureFundamentalClass (hP : SupportedTatePure Λ c
   let W : X'.Opens := e ⁻¹ᵁ F.e.opensRange
   have hrange : Set.range (W.ι ≫ e).base ⊆ Set.range F.e.base := by
     rintro _ ⟨y, rfl⟩
-    exact y.2
+    exact y.property
   let a := IsOpenImmersion.lift F.e (W.ι ≫ e) hrange
   have hab : a ≫ F.e = W.ι ≫ e := IsOpenImmersion.lift_fac _ _ _
   let f' : Fin c → Γ(W.toScheme, ⊤) := fun t ↦ a.appTop (F.f t)

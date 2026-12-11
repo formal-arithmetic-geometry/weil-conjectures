@@ -71,7 +71,7 @@ theorem restrictSupportedClass_thomFundamentalClass (hT : HasThomFrames Λ c i)
   let W : X'.Opens := e ⁻¹ᵁ F.e.opensRange
   have hrange : Set.range (W.ι ≫ e).base ⊆ Set.range F.e.base := by
     rintro _ ⟨y, rfl⟩
-    exact y.2
+    exact y.property
   let a := IsOpenImmersion.lift F.e (W.ι ≫ e) hrange
   have hab : a ≫ F.e = W.ι ≫ e := IsOpenImmersion.lift_fac _ _ _
   let f' : Fin c → Γ(W.toScheme, ⊤) := fun t ↦ a.appTop (F.f t)
