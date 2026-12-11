@@ -132,7 +132,7 @@ lemma exists_sectionAct_tensorSections (U : X.ProEt) [CompactSpace U.left]
   let sm (k : Fin n) : C(U.left, M) →ₗ[R] C(U.left, M) :=
     { toFun := fun m ↦ h k • m
       map_add' := fun m m' ↦ ContinuousMap.ext fun x ↦ by
-        simp only [ContinuousMap.smul_apply', ContinuousMap.add_apply, smul_add]
+        simp only [ContinuousMap.smul_apply', add_apply, smul_add]
       map_smul' := fun r m ↦ ContinuousMap.ext fun x ↦ by
         simp only [ContinuousMap.smul_apply', smul_apply, RingHom.id_apply]
         exact smul_comm _ _ _ }

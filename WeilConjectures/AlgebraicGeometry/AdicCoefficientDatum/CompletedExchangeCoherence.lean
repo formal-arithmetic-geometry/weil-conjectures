@@ -169,8 +169,7 @@ theorem AdicCoefficientDatum.completedPullComp_existsUnique {U V W : Scheme.{t}}
       (fun a : (d.completedPull g ⋙ d.completedPull h).obj K ⟶ N ↦ q.app K ≫ a) := by
     intro K N hN
     have H := compositeUnit_bijective d h g K N hN
-    convert H using 1
-    funext a
+    refine (congrArg Function.Bijective (funext fun a ↦ ?_)).mpr H
     simp only [q, Category.assoc]
   exact unit_normalized_iso (d.pull (h ≫ g)) _ _
     (ordinaryToCompletedNat d (h ≫ g)) q (d.TowerComplete U)

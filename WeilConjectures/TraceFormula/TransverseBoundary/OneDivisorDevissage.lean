@@ -185,8 +185,8 @@ theorem hasFiniteLocallyConstantHomology_of_constantSheaf {W V D : Scheme.{u}}
     refine h.of_iso (((R((j ∣_ Q d)_*[ModuleCat.{u + 1} Λ]) ⋙
       L((ι ∣_ Q d)^*[ModuleCat.{u + 1} Λ])).mapIso ?_))
     exact (singleFunctorCompLeftDerivedUpperStarIso _ _).app _ ≪≫
-      (DerivedCategory.singleFunctor _ 0).mapIso
-        ((Scheme.upperStarConstantSheafIso (ModuleCat.{u + 1} Λ) _).app N)
+      (DerivedCategory.singleFunctor.{u + 1} _ 0).mapIso
+        ((Scheme.upperStarConstantSheafIso (ModuleCat.{u + 1} Λ) (j ⁻¹ᵁ Q d).ι).app N)
   · obtain ⟨⟨a', b', ha', hb'⟩, hE'⟩ := hE.mapDerivedCategoryUpperStar (j ⁻¹ᵁ Q d).ι
     let e := (leftDerivedUpperStarIsoMapDerivedCategory (ModuleCat.{u + 1} Λ) (j ⁻¹ᵁ Q d).ι).app E
     refine ⟨⟨a', b', DerivedCategory.TStructure.t.isGE_of_iso e.symm a',

@@ -255,3 +255,6 @@ Earlier mistakes on this branch to watch for
   `⋯.mpr (…)`: simplify `h` and the goal separately, then `exact h`.
 - `unfold … projection … at h` on hypotheses built with `cases a; unfold projection; exact …`
   fails: drop `projection` from the unfold and close with `with_unfolding_all exact h`.
+- `(DerivedCategory.quotPowTriangle …).obj₃` vs a `singleFunctor.mapIso …` piece ("expected … obj₃ ?m"):
+  typed `let e₀ : (quotPowTriangle …).obj₃ ≅ (singleFunctor _ 0).obj … := (singleFunctor.{u + 1} _ 0).mapIso …`.
+- If the mismatch also shows a scheme metavariable `?m`, write out the morphism argument left as `_`.

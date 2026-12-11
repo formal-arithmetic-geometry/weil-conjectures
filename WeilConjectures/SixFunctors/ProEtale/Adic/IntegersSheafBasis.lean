@@ -181,7 +181,7 @@ lemma sum_padicIntegersSheafCoord_comp_mul :
       padicIntegersSheafMulOfLE X h (b j)).hom.app U f) =
       ∑ j, AddEquiv.ulift ((padicIntegersSheafCoord X h b hb j ≫
         padicIntegersSheafMulOfLE X h (b j)).hom.app U f) from hdown _ _,
-    ContinuousMap.sum_apply]
+    sum_apply]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   change b j * integersInclusion l h (b.coord j (f.down x)) = _
   rw [mul_comm]

@@ -22,10 +22,11 @@ open CategoryTheory Limits
 namespace AlgebraicGeometry.Scheme.Modules
 
 private theorem exists_residue_rank_le {Y : Scheme.{u}}
-    {m n : Type u} [Finite m] [Fintype n] (A : Matrix m n Γ(Y, ⊤)) (y : Y) :
+    {m n : Type u} [Finite m] [Finite n] (A : Matrix m n Γ(Y, ⊤)) (y : Y) :
     ∃ V : Y.Opens, y ∈ V ∧ ∀ z ∈ V,
       (A.map (Y.fromSpecResidueField y).appTop).rank ≤
         (A.map (Y.fromSpecResidueField z).appTop).rank := by
+  have := Fintype.ofFinite n
   let g := Y.fromSpecResidueField y
   have hΓ := isField_Γ_Spec (Field.toIsField (Y.residueField y))
   obtain ⟨x⟩ : Nonempty (Spec (Y.residueField y)) := inferInstance
