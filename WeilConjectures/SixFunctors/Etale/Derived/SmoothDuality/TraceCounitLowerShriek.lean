@@ -18,7 +18,9 @@ monoidal structure `AlgebraicGeometry.Etale.leftDerivedUpperStarMonoidal`) gives
 `Rf_! ⊣ G` whose counit is
 `Rf_!(G K) ≅ Rf_!(T ⊗ᴸ Lf^* K) ≅ Rf_! T ⊗ᴸ K ⟶ Λ_Y ⊗ᴸ K ≅ K`, built from the projection map of
 `Rf_!` (`AlgebraicGeometry.Etale.exists_adjunction_lowerShriek_of_traceCounit`). This is the
-form of the counit `AlgebraicGeometry.Etale.lowerShriekTraceCounit` of the projective line.
+form of the counit `AlgebraicGeometry.Etale.lowerShriekTraceCounit` of the projective line. Its
+unit is the unit of `Rf_* ⊣ T' ⊗ᴸ Lf^*(-)` followed by these isomorphisms
+(`AlgebraicGeometry.Etale.exists_adjunction_lowerShriek_of_traceCounit_unit`).
 -/
 
 @[expose] public section
@@ -92,12 +94,15 @@ lemma projectionMap_comp_rightDerivedLowerShriekIsoRightDerivedLowerStar_eq_mono
     derivedTensor_map_app] at h
   exact h
 
-/-- **Trace counits of `Rf_!` from trace counits of `Rf_*`.** Let `f : X ⟶ Y` be proper, `T` an
-object of `D(X)` with a trace `t : Rf_! T ⟶ Λ_Y`, `G` a functor with `γ : G ≅ T ⊗ᴸ Lf^*(-)`, and
-`θ : T' ≅ T`. If `Rf_*` is left adjoint to `T' ⊗ᴸ Lf^*(-)` with counit the trace counit of the
-trace `Rf_* T' ≅ Rf_* T ≅ Rf_! T ⟶ Λ_Y`, then `Rf_!` is left adjoint to `G`, with counit
-`Rf_!(G K) ≅ Rf_!(T ⊗ᴸ Lf^* K) ≅ Rf_! T ⊗ᴸ K ⟶ Λ_Y ⊗ᴸ K ≅ K`. -/
-theorem exists_adjunction_lowerShriek_of_traceCounit {X Y : Scheme.{u}} (f : X ⟶ Y)
+/-- **Trace counits of `Rf_!` from trace counits of `Rf_*`, with the units.** Let `f : X ⟶ Y` be
+proper, `T` an object of `D(X)` with a trace `t : Rf_! T ⟶ Λ_Y`, `G` a functor with
+`γ : G ≅ T ⊗ᴸ Lf^*(-)`, and `θ : T' ≅ T`. If `Rf_*` is left adjoint to `T' ⊗ᴸ Lf^*(-)` with
+counit the trace counit of the trace `Rf_* T' ≅ Rf_* T ≅ Rf_! T ⟶ Λ_Y`, then `Rf_!` is left
+adjoint to `G`, with counit
+`Rf_!(G K) ≅ Rf_!(T ⊗ᴸ Lf^* K) ≅ Rf_! T ⊗ᴸ K ⟶ Λ_Y ⊗ᴸ K ≅ K` and unit
+`K ⟶ T' ⊗ᴸ Lf^* Rf_* K ≅ T' ⊗ᴸ Lf^* Rf_! K ≅ T ⊗ᴸ Lf^* Rf_! K ≅ G (Rf_! K)`, the unit of the given
+adjunction followed by these isomorphisms. -/
+theorem exists_adjunction_lowerShriek_of_traceCounit_unit {X Y : Scheme.{u}} (f : X ⟶ Y)
     [IsProper f] (T T' : _root_.DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)))
     (θ : T' ≅ T) (t : (R(f)_![ModuleCat.{u + 1} Λ]).obj T ⟶ 𝟙_ _)
     {G : _root_.DerivedCategory (Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ)) ⥤
@@ -108,15 +113,25 @@ theorem exists_adjunction_lowerShriek_of_traceCounit {X Y : Scheme.{u}} (f : X �
       T' ((R((f)_*[ModuleCat.{u + 1} Λ])).map θ.hom ≫
         (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) f).inv.app T ≫ t)) :
     haveI := isIso_projectionMap_of_finite Λ f
-    ∃ adj : R(f)_![ModuleCat.{u + 1} Λ] ⊣ G, ∀ K, adj.counit.app K =
+    ∃ adj : R(f)_![ModuleCat.{u + 1} Λ] ⊣ G, (∀ K, adj.counit.app K =
       (R(f)_![ModuleCat.{u + 1} Λ]).map (γ.hom.app K) ≫
-        inv (((projectionMap (ModuleCat.{u + 1} Λ) f).app T).app K) ≫ t ▷ K ≫ (λ_ K).hom := by
+        inv (((projectionMap (ModuleCat.{u + 1} Λ) f).app T).app K) ≫ t ▷ K ≫ (λ_ K).hom) ∧
+      ∀ K, adj.unit.app K = adj₀.unit.app K ≫
+        (L((f)^*[ModuleCat.{u + 1} Λ]) ⋙ tensorLeft T').map
+          ((rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) f).inv.app K) ≫
+        ((-⊗ᴸ-(X)[ModuleCat.{u + 1} Λ]).map θ.hom).app
+          ((L((f)^*[ModuleCat.{u + 1} Λ])).obj ((R(f)_![ModuleCat.{u + 1} Λ]).obj K)) ≫
+        γ.inv.app ((R(f)_![ModuleCat.{u + 1} Λ]).obj K) := by
   have := isIso_projectionMap_of_finite Λ f
   set φ := rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) f
   set adjf := derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) f
   refine ⟨(adj₀.ofNatIsoLeft φ.symm).ofNatIsoRight
     (Functor.isoWhiskerLeft _ ((-⊗ᴸ-(X)[ModuleCat.{u + 1} Λ]).mapIso θ) ≪≫ γ.symm),
-    fun K => ?_⟩
+    fun K => ?_, fun K => ?_⟩
+  swap
+  · simp only [Adjunction.ofNatIsoRight, Adjunction.ofNatIsoLeft, NatTrans.comp_app,
+      Functor.whiskerRight_app, Functor.whiskerLeft_app, Iso.trans_hom, Iso.symm_hom,
+      Functor.isoWhiskerLeft_hom, Functor.mapIso_hom, Category.assoc]
   have hT {Z : _root_.DerivedCategory (Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
       (h : (R((f)_*[ModuleCat.{u + 1} Λ])).obj T' ⊗ K ⟶ Z) :
       (R((f)_*[ModuleCat.{u + 1} Λ])).map (((-⊗ᴸ-(X)[ModuleCat.{u + 1} Λ]).map θ.inv).app
@@ -156,6 +171,27 @@ theorem exists_adjunction_lowerShriek_of_traceCounit {X Y : Scheme.{u}} (f : X �
   rw [hn, hT, hφ, ← comp_whiskerRight_assoc, ← comp_whiskerRight_assoc, Category.assoc,
     ← Functor.map_comp_assoc,
     Iso.inv_hom_id, CategoryTheory.Functor.map_id, Category.id_comp, Iso.hom_inv_id_app_assoc]
+
+/-- **Trace counits of `Rf_!` from trace counits of `Rf_*`.** Let `f : X ⟶ Y` be proper, `T` an
+object of `D(X)` with a trace `t : Rf_! T ⟶ Λ_Y`, `G` a functor with `γ : G ≅ T ⊗ᴸ Lf^*(-)`, and
+`θ : T' ≅ T`. If `Rf_*` is left adjoint to `T' ⊗ᴸ Lf^*(-)` with counit the trace counit of the
+trace `Rf_* T' ≅ Rf_* T ≅ Rf_! T ⟶ Λ_Y`, then `Rf_!` is left adjoint to `G`, with counit
+`Rf_!(G K) ≅ Rf_!(T ⊗ᴸ Lf^* K) ≅ Rf_! T ⊗ᴸ K ⟶ Λ_Y ⊗ᴸ K ≅ K`. -/
+theorem exists_adjunction_lowerShriek_of_traceCounit {X Y : Scheme.{u}} (f : X ⟶ Y)
+    [IsProper f] (T T' : _root_.DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)))
+    (θ : T' ≅ T) (t : (R(f)_![ModuleCat.{u + 1} Λ]).obj T ⟶ 𝟙_ _)
+    {G : _root_.DerivedCategory (Sheaf Y.smallEtaleTopology (ModuleCat.{u + 1} Λ)) ⥤
+      _root_.DerivedCategory (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ))}
+    (γ : G ≅ L((f)^*[ModuleCat.{u + 1} Λ]) ⋙ (-⊗ᴸ-(X)[ModuleCat.{u + 1} Λ]).obj T)
+    (adj₀ : R((f)_*[ModuleCat.{u + 1} Λ]) ⊣ L((f)^*[ModuleCat.{u + 1} Λ]) ⋙ tensorLeft T')
+    (h₀ : adj₀.counit = (derivedUpperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) f).traceCounit
+      T' ((R((f)_*[ModuleCat.{u + 1} Λ])).map θ.hom ≫
+        (rightDerivedLowerShriekIsoRightDerivedLowerStar (ModuleCat.{u + 1} Λ) f).inv.app T ≫ t)) :
+    haveI := isIso_projectionMap_of_finite Λ f
+    ∃ adj : R(f)_![ModuleCat.{u + 1} Λ] ⊣ G, ∀ K, adj.counit.app K =
+      (R(f)_![ModuleCat.{u + 1} Λ]).map (γ.hom.app K) ≫
+        inv (((projectionMap (ModuleCat.{u + 1} Λ) f).app T).app K) ≫ t ▷ K ≫ (λ_ K).hom :=
+  (exists_adjunction_lowerShriek_of_traceCounit_unit Λ f T T' θ t γ adj₀ h₀).imp fun _ h ↦ h.1
 
 end Etale
 

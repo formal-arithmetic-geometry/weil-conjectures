@@ -136,6 +136,13 @@ noncomputable def kernelComparison (T M : D) :
   T ◁ kernelBaseChange adj adjA e M ≫ adjA.monoidalProjectionLeft T (B.obj M)
 
 omit [MonoidalCategory C] [F.Monoidal] [B.Monoidal] in
+instance isIso_kernelComparison (T M : D) [IsIso (kernelBaseChange adj adjA e M)]
+    [IsIso (adjA.monoidalProjectionLeft T (B.obj M))] :
+    IsIso (kernelComparison adj adjA e T M) := by
+  rw [kernelComparison]
+  infer_instance
+
+omit [MonoidalCategory C] [F.Monoidal] [B.Monoidal] in
 @[reassoc]
 lemma kernelComparison_naturality (T : D) {M M' : D} (f : M ⟶ M') :
     T ◁ F.map (G.map f) ≫ kernelComparison adj adjA e T M' =
