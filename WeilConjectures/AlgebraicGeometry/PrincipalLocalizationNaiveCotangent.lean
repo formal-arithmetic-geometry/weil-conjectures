@@ -32,6 +32,27 @@ open TensorProduct MvPolynomial
 
 namespace Algebra.Generators
 
+/-- The shear automorphism `(x, b) ↦ (x + b • k, b)` of `M × R`. -/
+private def shearEquiv {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] (k : M) :
+    (M × R) ≃ₗ[R] M × R where
+  toFun x := (x.1 + x.2 • k, x.2)
+  invFun x := (x.1 - x.2 • k, x.2)
+  left_inv := by intro x; simp
+  right_inv := by intro x; simp
+  map_add' := by
+    intro x y
+    apply Prod.ext
+    · change (x.1 + y.1) + (x.2 + y.2) • k = (x.1 + x.2 • k) + (y.1 + y.2 • k)
+      rw [add_smul, add_add_add_comm]
+    · rfl
+  map_smul' := by
+    intro a x
+    apply Prod.ext
+    · change a • x.1 + (a * x.2) • k = a • (x.1 + x.2 • k)
+      exact ((smul_add a x.1 (x.2 • k)).trans
+        (congrArg (fun z ↦ a • x.1 + z) (smul_smul a x.2 k))).symm
+    · rfl
+
 set_option backward.isDefEq.respectTransparency false in
 set_option maxRecDepth 2048 in
 /-- A polynomial presentation and its principal localization have the displayed conormal
@@ -153,26 +174,7 @@ theorem principal_localization_naive_cotangent
   -- Adjust the differential complement so the relation maps to g times its generator.
   let v := (e2 (D (Extension.Cotangent.mk r))).1
   let k := (↑u⁻¹ : Bg) • v
-  let t : ((Bg ⊗[B] P.toExtension.CotangentSpace) × Bg) ≃ₗ[Bg]
-      (Bg ⊗[B] P.toExtension.CotangentSpace) × Bg :=
-    { toFun := fun x ↦ (x.1 + x.2 • k, x.2)
-      invFun := fun x ↦ (x.1 - x.2 • k, x.2)
-      left_inv := by intro x; simp
-      right_inv := by intro x; simp
-      map_add' := by
-        intro x y
-        apply Prod.ext
-        · change (x.1 + y.1) + (x.2 + y.2) • k =
-            (x.1 + x.2 • k) + (y.1 + y.2 • k)
-          rw [add_smul, add_add_add_comm]
-        · rfl
-      map_smul' := by
-        intro a x
-        apply Prod.ext
-        · change a • x.1 + (a * x.2) • k = a • (x.1 + x.2 • k)
-          exact ((smul_add a x.1 (x.2 • k)).trans
-            (congrArg (fun z ↦ a • x.1 + z) (smul_smul a x.2 k))).symm
-        · rfl }
+  let t := shearEquiv (R := Bg) k
   let e0 := e2.trans t.symm
   have he0 (a) (b) : e0.symm (a, b) = e2.symm (a + b • k, b) := rfl
   have he00 (a) : e0.symm (a, 0) = LinearMap.liftBaseChange Bg
