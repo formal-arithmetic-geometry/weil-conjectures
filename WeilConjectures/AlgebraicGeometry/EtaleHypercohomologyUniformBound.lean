@@ -75,6 +75,137 @@ private theorem sections_naturality {X Y : Scheme.{u}} (f : Y ⟶ X)
     (Sheaf.ΓNatIsoSheafSections Y.smallEtaleTopology AddCommGrpCat.{u + 1}
       terminalIsTerminal).inv.app ((upperStar AddCommGrpCat.{u + 1} f).obj B)) hu.symm
 
+/-- Restriction of sections along `f`, followed by a chain map on the pulled-back complex. -/
+private noncomputable def sectionsComparison {X Y : Scheme.{u}} (f : Y ⟶ X)
+    {A : CochainComplex (Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}) ℤ}
+    {B : CochainComplex (Sheaf Y.smallEtaleTopology AddCommGrpCat.{u + 1}) ℤ}
+    (j : ((upperStar AddCommGrpCat.{u + 1} f).mapHomologicalComplex
+      (ComplexShape.up ℤ)).obj A ⟶ B) :
+    ((Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{u + 1}).mapHomologicalComplex
+        (ComplexShape.up ℤ)).obj A ⟶
+      ((Sheaf.Γ Y.smallEtaleTopology AddCommGrpCat.{u + 1}).mapHomologicalComplex
+        (ComplexShape.up ℤ)).obj B where
+  f i := globalSectionsUpperStarMap AddCommGrpCat.{u + 1} f (A.X i) ≫
+    (Sheaf.Γ Y.smallEtaleTopology AddCommGrpCat.{u + 1}).map (j.f i)
+  comm' := by
+    intro i k hik
+    change (_ ≫ _) ≫ (Sheaf.Γ Y.smallEtaleTopology AddCommGrpCat.{u + 1}).map (B.d i k) =
+      (Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{u + 1}).map (A.d i k) ≫ _
+    rw [Category.assoc, ← Functor.map_comp, j.comm i k, Functor.map_comp]
+    simp only [Functor.mapHomologicalComplex_obj_d]
+    rw [← Category.assoc, ← sections_naturality f, Category.assoc]
+
+/-- Maps of filtrations compatible with a map of the ambient objects commute with inclusions. -/
+private theorem ofLE_comp_eq_of_arrow {C : Type*} [Category* C] {A B : C}
+    (S : ℤ → Subobject A) (S' : ℤ → Subobject B) (hS : Antitone S) (hS' : Antitone S')
+    (φ : A ⟶ B) (t : ∀ q, (S q : C) ⟶ S' q)
+    (ht : ∀ q, t q ≫ (S' q).arrow = (S q).arrow ≫ φ) (q : ℤ) :
+    Subobject.ofLE (S (q + 1)) (S q) (hS (Int.le_add_one (le_refl q))) ≫ t q =
+      t (q + 1) ≫ Subobject.ofLE (S' (q + 1)) (S' q) (hS' (Int.le_add_one (le_refl q))) := by
+  apply (cancel_mono (S' q).arrow).1
+  rw [Category.assoc, ht, Category.assoc, Subobject.ofLE_arrow, ht, ← Category.assoc,
+    Subobject.ofLE_arrow]
+
+section ComparisonMaps
+
+variable
+    (D : ∀ (X : Scheme.{u})
+      (K : CochainComplex.Plus (Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1})),
+      EtaleTermwiseHypercohomology X K)
+    (M : ∀ {X Y : Scheme.{u}} (f : Y ⟶ X)
+      (K : CochainComplex.Plus (Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}))
+      (L : CochainComplex.Plus (Sheaf Y.smallEtaleTopology AddCommGrpCat.{u + 1}))
+      (_v : ((upperStar AddCommGrpCat.{u + 1} f).mapHomologicalComplex
+        (ComplexShape.up ℤ)).obj K.obj ⟶ L.obj),
+      (D X K).sequence ⟶ (D Y L).sequence)
+    (hE : ∀ {X Y : Scheme.{u}} (f : Y ⟶ X)
+      (K : CochainComplex.Plus (Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}))
+      (L : CochainComplex.Plus (Sheaf Y.smallEtaleTopology AddCommGrpCat.{u + 1}))
+      (v : ((upperStar AddCommGrpCat.{u + 1} f).mapHomologicalComplex
+        (ComplexShape.up ℤ)).obj K.obj ⟶ L.obj) (p : ℕ) (q : ℤ),
+      ((M f K L v).hom 1).f (q, (p : ℤ)) ≫ ((D Y L).firstPageIso p q).hom =
+        ((D X K).firstPageIso p q).hom ≫
+          AddCommGrpCat.ofHom ((Sheaf.H.map (v.f q) p).comp
+            (cohomologyMap f (K.obj.X q) p)))
+
+include hE in
+/-- The chosen comparison maps are the identity along the identity morphism. -/
+private theorem etaleHypercohomology_maps_id (X : Scheme.{u})
+    (K : CochainComplex.Plus (Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1})) :
+    M (𝟙 X) K K
+        ((NatIso.mapHomologicalComplex (upperStarId AddCommGrpCat.{u + 1} X)
+          (ComplexShape.up ℤ) ≪≫ Functor.mapHomologicalComplexIdIso
+            (Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1})
+              (ComplexShape.up ℤ)).hom.app K.obj) = 𝟙 (D X K).sequence := by
+  apply spectralSequence_ext_first_aux trivial
+  apply HomologicalComplex.hom_ext
+  rintro ⟨q, p⟩
+  by_cases hp : 0 ≤ p
+  · lift p to ℕ using hp
+    apply (cancel_mono ((D X K).firstPageIso p q).hom).mp
+    rw [hE]
+    simp only [SpectralSequence.id_hom, HomologicalComplex.id_f, Category.id_comp]
+    have hid := (cohomologyPullbackFunctorial (𝟙 X) (𝟙 X) (K.obj.X q) p).2.2
+    suffices h : AddCommGrpCat.ofHom
+        ((Sheaf.H.map _ p).comp (cohomologyMap (𝟙 X) (K.obj.X q) p)) = 𝟙 _ by
+      simpa using congrArg (((D X K).firstPageIso p q).hom ≫ ·) h
+    apply AddCommGrpCat.hom_ext
+    apply AddMonoidHom.ext
+    intro x
+    change Sheaf.H.map
+      ((upperStarId AddCommGrpCat.{u + 1} X).hom.app (K.obj.X q) ≫ 𝟙 _) p
+        (cohomologyMap (𝟙 X) (K.obj.X q) p x) = x
+    simpa only [Category.comp_id] using hid x
+  · exact ((D X K).negative q p (by omega)).eq_of_src _ _
+
+include hE in
+/-- The chosen comparison maps are compatible with composition. -/
+private theorem etaleHypercohomology_maps_comp {X Y Z : Scheme.{u}} (f : Y ⟶ X) (g : Z ⟶ Y)
+    (K : CochainComplex.Plus (Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}))
+    (L : CochainComplex.Plus (Sheaf Y.smallEtaleTopology AddCommGrpCat.{u + 1}))
+    (N : CochainComplex.Plus (Sheaf Z.smallEtaleTopology AddCommGrpCat.{u + 1}))
+    (v : ((upperStar AddCommGrpCat.{u + 1} f).mapHomologicalComplex
+      (ComplexShape.up ℤ)).obj K.obj ⟶ L.obj)
+    (w : ((upperStar AddCommGrpCat.{u + 1} g).mapHomologicalComplex
+      (ComplexShape.up ℤ)).obj L.obj ⟶ N.obj) :
+    M (g ≫ f) K N
+        ((Functor.mapHomologicalComplexCompIso
+          (upperStarComp AddCommGrpCat.{u + 1} g f).symm
+            (ComplexShape.up ℤ)).inv.app K.obj ≫
+          ((upperStar AddCommGrpCat.{u + 1} g).mapHomologicalComplex
+            (ComplexShape.up ℤ)).map v ≫ w) = M f K L v ≫ M g L N w := by
+  apply spectralSequence_ext_first_aux trivial
+  apply HomologicalComplex.hom_ext
+  rintro ⟨q, p⟩
+  by_cases hp : 0 ≤ p
+  · lift p to ℕ using hp
+    apply (cancel_mono ((D Z N).firstPageIso p q).hom).mp
+    simp only [SpectralSequence.comp_hom, HomologicalComplex.comp_f, Category.assoc]
+    rw [hE, hE]
+    simp only [← Category.assoc]
+    rw [hE]
+    simp only [Category.assoc]
+    apply congrArg (((D X K).firstPageIso p q).hom ≫ ·)
+    apply AddCommGrpCat.hom_ext
+    apply AddMonoidHom.ext
+    intro x
+    have hcomp := (cohomologyPullbackFunctorial g f (K.obj.X q) p).2.1 x
+    have hnat := cohomologyMap_map g p (v.f q)
+      (cohomologyMap f (K.obj.X q) p x)
+    change Sheaf.H.map
+      (((upperStarComp AddCommGrpCat.{u + 1} g f).hom.app (K.obj.X q) ≫
+        (upperStar AddCommGrpCat.{u + 1} g).map (v.f q)) ≫ w.f q) p
+        (cohomologyMap (g ≫ f) (K.obj.X q) p x) =
+      Sheaf.H.map (w.f q) p (cohomologyMap g (L.obj.X q) p
+        (Sheaf.H.map (v.f q) p (cohomologyMap f (K.obj.X q) p x)))
+    simp only [Sheaf.H.map_comp_apply]
+    rw [← hcomp]
+    exact congrArg (Sheaf.H.map (w.f q) p) hnat.symm
+  · exact ((D X K).negative q p (by omega)).eq_of_src _ _
+
+
+end ComparisonMaps
+
 set_option backward.isDefEq.respectTransparency false in
 -- Elaborate the dependent page and presentation families.
 /-- Functorial termwise presentations can be chosen with a quantitative stabilization bound
@@ -151,7 +282,7 @@ theorem exists_etaleHypercohomology_uniform_bound
                     (((D X K).H n).antitone_step (Int.le_add_one (le_refl q))))
                   (Subobject.ofLE (((D Y L).H n).step (q + 1)) (((D Y L).H n).step q)
                     (((D Y L).H n).antitone_step (Int.le_add_one (le_refl q))))
-                  (t (q + 1)) (t q) (hc q)) ∧
+                  (t (q + 1)) (t q) (hc q).symm) ∧
       (∀ (X : Scheme.{u})
         (K : CochainComplex.Plus (Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1})),
         M (𝟙 X) K K
@@ -249,23 +380,7 @@ theorem exists_etaleHypercohomology_uniform_bound
         (v ≫ (D Y L).ρ.map)) := by
       refine ⟨HomotopyCategory.homotopyOfEq _ _ ?_⟩
       simpa only [Functor.map_comp] using ha
-    let w : ((Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{u + 1}).mapHomologicalComplex
-        (ComplexShape.up ℤ)).obj (D X K).ρ.complex ⟶
-        ((Sheaf.Γ Y.smallEtaleTopology AddCommGrpCat.{u + 1}).mapHomologicalComplex
-          (ComplexShape.up ℤ)).obj (D Y L).ρ.complex :=
-      { f := fun i ↦ globalSectionsUpperStarMap AddCommGrpCat.{u + 1} f
-            ((D X K).ρ.complex.X i) ≫
-          (Sheaf.Γ Y.smallEtaleTopology AddCommGrpCat.{u + 1}).map (j.f i)
-        comm' := by
-          intro i k hik
-          change (_ ≫ _) ≫
-              (Sheaf.Γ Y.smallEtaleTopology AddCommGrpCat.{u + 1}).map
-                ((D Y L).ρ.complex.d i k) =
-            (Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{u + 1}).map
-              ((D X K).ρ.complex.d i k) ≫ _
-          rw [Category.assoc, ← Functor.map_comp, j.comm i k, Functor.map_comp]
-          simp only [F, Functor.mapHomologicalComplex_obj_d]
-          rw [← Category.assoc, ← sections_naturality f, Category.assoc] }
+    let w := sectionsComparison f j
     have hw : ∀ i : ℤ, w.f i =
         globalSectionsUpperStarMap AddCommGrpCat.{u + 1} f ((D X K).ρ.complex.X i) ≫
           (Sheaf.Γ Y.smallEtaleTopology AddCommGrpCat.{u + 1}).map (j.f i) :=
@@ -279,70 +394,12 @@ theorem exists_etaleHypercohomology_uniform_bound
       intro q
       rw [hPmap, ← hmap]
       exact ht q
-    have hc : ∀ q : ℤ,
-        Subobject.ofLE (((D X K).H n).step (q + 1)) (((D X K).H n).step q)
-            (((D X K).H n).antitone_step (Int.le_add_one (le_refl q))) ≫ t q =
-          t (q + 1) ≫
-            Subobject.ofLE (((D Y L).H n).step (q + 1)) (((D Y L).H n).step q)
-              (((D Y L).H n).antitone_step (Int.le_add_one (le_refl q))) := by
-      intro q
-      apply (cancel_mono (((D Y L).H n).step q).arrow).1
-      rw [Category.assoc, ht', Category.assoc, Subobject.ofLE_arrow, ht',
-        ← Category.assoc, Subobject.ofLE_arrow]
+    have hc := ofLE_comp_eq_of_arrow ((D X K).H n).step ((D Y L).H n).step
+      ((D X K).H n).antitone_step ((D Y L).H n).antitone_step _ t ht'
     refine ⟨t, ht', hc, ?_⟩
     intro q r hr hX hY
     exact hstable hc q r hr (in_range X K q n r hX) (in_range Y L q n r hY)
-  · intro X K
-    refine ⟨?_, hPid X K⟩
-    apply spectralSequence_ext_first_aux trivial
-    apply HomologicalComplex.hom_ext
-    rintro ⟨q, p⟩
-    by_cases hp : 0 ≤ p
-    · lift p to ℕ using hp
-      apply (cancel_mono ((D X K).firstPageIso p q).hom).mp
-      rw [hE]
-      simp only [SpectralSequence.id_hom, HomologicalComplex.id_f, Category.id_comp]
-      have hid := (cohomologyPullbackFunctorial (𝟙 X) (𝟙 X) (K.obj.X q) p).2.2
-      suffices h : AddCommGrpCat.ofHom
-          ((Sheaf.H.map _ p).comp (cohomologyMap (𝟙 X) (K.obj.X q) p)) = 𝟙 _ by
-        simpa using congrArg (((D X K).firstPageIso p q).hom ≫ ·) h
-      apply AddCommGrpCat.hom_ext
-      apply AddMonoidHom.ext
-      intro x
-      change Sheaf.H.map
-        ((upperStarId AddCommGrpCat.{u + 1} X).hom.app (K.obj.X q) ≫ 𝟙 _) p
-          (cohomologyMap (𝟙 X) (K.obj.X q) p x) = x
-      simpa only [Category.comp_id] using hid x
-    · exact ((D X K).negative q p (by omega)).eq_of_src _ _
-  · intro X Y Z f g K L N v w
-    refine ⟨?_, hPcomp f g K L N v w⟩
-    apply spectralSequence_ext_first_aux trivial
-    apply HomologicalComplex.hom_ext
-    rintro ⟨q, p⟩
-    by_cases hp : 0 ≤ p
-    · lift p to ℕ using hp
-      apply (cancel_mono ((D Z N).firstPageIso p q).hom).mp
-      simp only [SpectralSequence.comp_hom, HomologicalComplex.comp_f, Category.assoc]
-      rw [hE, hE]
-      simp only [← Category.assoc]
-      rw [hE]
-      simp only [Category.assoc]
-      apply congrArg (((D X K).firstPageIso p q).hom ≫ ·)
-      apply AddCommGrpCat.hom_ext
-      apply AddMonoidHom.ext
-      intro x
-      have hcomp := (cohomologyPullbackFunctorial g f (K.obj.X q) p).2.1 x
-      have hnat := cohomologyMap_map g p (v.f q)
-        (cohomologyMap f (K.obj.X q) p x)
-      change Sheaf.H.map
-        (((upperStarComp AddCommGrpCat.{u + 1} g f).hom.app (K.obj.X q) ≫
-          (upperStar AddCommGrpCat.{u + 1} g).map (v.f q)) ≫ w.f q) p
-          (cohomologyMap (g ≫ f) (K.obj.X q) p x) =
-        Sheaf.H.map (w.f q) p (cohomologyMap g (L.obj.X q) p
-          (Sheaf.H.map (v.f q) p (cohomologyMap f (K.obj.X q) p x)))
-      simp only [Sheaf.H.map_comp_apply]
-      rw [← hcomp]
-      exact congrArg (Sheaf.H.map (w.f q) p) hnat.symm
-    · exact ((D X K).negative q p (by omega)).eq_of_src _ _
-
+  · exact fun X K ↦ ⟨etaleHypercohomology_maps_id D M hE X K, hPid X K⟩
+  · exact fun f g K L N v w ↦
+      ⟨etaleHypercohomology_maps_comp D M hE f g K L N v w, hPcomp f g K L N v w⟩
 end AlgebraicGeometry.Etale

@@ -157,14 +157,14 @@ theorem lieSubalgebra_le_center_sup [I.IsPrime]
     have key := forall_mulVec_mem_iff_forall_lieSubalgebra (I := I) U
     constructor
     · intro h g m hm
-      refine key.2 (fun X hX u hu ↦ ?_) g g.2 m hm
+      refine key.2 (fun X hX u hu ↦ ?_) g g.property m hm
       have := h ⟨e.symm X, hmemL.2 (by simpa using hX)⟩ u hu
       have h2 := he (e.symm X) u
       rw [LieEquiv.apply_symm_apply] at h2
       rw [h2]
       exact this
     · intro h x m hm
-      have := key.1 (fun g hg u hu ↦ h ⟨g, hg⟩ u hu) _ (hmemL.1 x.2) m hm
+      have := key.1 (fun g hg u hu ↦ h ⟨g, hg⟩ u hu) _ (hmemL.1 x.property) m hm
       rwa [he] at this
   let iso : LieSubmodule k L (n → k) ≃o
       Subrepresentation ((toRepresentation n k).comp (zeroLocus I k).subtype) :=
@@ -193,7 +193,7 @@ theorem lieSubalgebra_le_center_sup [I.IsPrime]
   refine Submodule.add_mem_sup ?_ ?_
   · change e z ∈ lieSubalgebra (center I)
     rw [mem_lieSubalgebra_center_iff]
-    refine ⟨hmemL.1 z.2, fun Y hY ↦ ?_⟩
+    refine ⟨hmemL.1 z.property, fun Y hY ↦ ?_⟩
     have hzY := (LieModule.mem_maxTrivSubmodule k L L z).1 hz
       ⟨e.symm Y, hmemL.2 (by simpa using hY)⟩
     have h1 : ((e.symm Y : Module.End k (n → k)) * z - z * e.symm Y : Module.End k (n → k)) =
@@ -210,7 +210,7 @@ theorem lieSubalgebra_le_center_sup [I.IsPrime]
       rintro _ ⟨y, y', rfl⟩
       change e ((⁅y, y'⁆ : L) : Module.End k (n → k)) ∈ M
       rw [LieSubalgebra.coe_bracket, LieEquiv.map_lie]
-      exact hM _ (hmemL.1 y.2) _ (hmemL.1 y'.2)
+      exact hM _ (hmemL.1 y.property) _ (hmemL.1 y'.property)
     exact hle hd
 
 end Lie
@@ -366,7 +366,7 @@ theorem exists_mul_eq_of_commutator_mem {I J : Ideal (CoordinateRing n k)} [I.Is
     exact ⟨_, hcomap _ (liftQuotient_comp_evalAlgHom_mul T H ht hh)⟩
   have hYK (y : GL n k) (hy : toPrimeSpectrum y ∈ Y) : y ∈ K := by
     obtain ⟨q, hq⟩ := hy
-    obtain ⟨M, hM, hqM⟩ := q.asIdeal.exists_le_maximal q.2.ne_top
+    obtain ⟨M, hM, hqM⟩ := q.asIdeal.exists_le_maximal q.isPrime.ne_top
     obtain ⟨χ, hχM⟩ := exists_algHom_ker_eq_of_isMaximal k B M
     obtain ⟨t, ht, h, hh, hth⟩ := exists_comp_evalAlgHom_mul_eq T H χ
     have hle : (toPrimeSpectrum y).asIdeal ≤ (toPrimeSpectrum (t * h)).asIdeal := by
@@ -433,13 +433,13 @@ theorem commutatorElement_mem_zeroLocus (h : I ≤ J)
   obtain ⟨c, hc⟩ := IsMonHom.ContainsCommutators.exists_comp_eq_commutator (subgroupSchemeHom h)
     (zeroLocusMulEquiv I R ⟨g, hg⟩) (zeroLocusMulEquiv I R ⟨g', hg'⟩)
   set c' := (zeroLocusMulEquiv J R).symm c
-  have key : zeroLocusMulEquiv I R ⟨c', zeroLocus_anti h c'.2⟩ =
+  have key : zeroLocusMulEquiv I R ⟨c', zeroLocus_anti h c'.property⟩ =
       zeroLocusMulEquiv I R ⁅(⟨g, hg⟩ : zeroLocus I R), ⟨g', hg'⟩⁆ := by
     rw [← zeroLocusMulEquiv_comp_subgroupSchemeHom h, MulEquiv.apply_symm_apply, hc,
       map_commutatorElement, commutatorElement_def]
   have := congrArg Subtype.val ((zeroLocusMulEquiv I R).injective key)
   rw [show ⁅g, g'⁆ = (c' : GL n R) from this.symm]
-  exact c'.2
+  exact c'.property
 
 /-- The standard representation of the `k`-points of `V(I)` is semisimple if and only if the
 matrix group `zeroLocus I k` acts semisimply on `kⁿ`: they have the same stable subspaces. -/
@@ -452,7 +452,7 @@ theorem isSemisimpleRepresentation_standardRepresentation_iff (I : Ideal (Coordi
       standardRepresentation I g v =
         (((zeroLocusMulEquiv I k).symm g : GL n k) : Matrix n n k) *ᵥ v := by
     rw [standardRepresentation, RationalHom.representation_apply, RationalHom.points_apply,
-      Matrix.mulVecLin_apply]
+      Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     congr 3
     conv_lhs => rw [← (zeroLocusMulEquiv I k).apply_symm_apply g]
     exact homMulEquiv_zeroLocusMulEquiv_comp _
@@ -479,7 +479,7 @@ theorem exists_mul_eq_of_containsCommutators (h : I ≤ J)
   have := (isSemisimpleRepresentation_standardRepresentation_iff _).1 ‹_›
   set g' := (zeroLocusMulEquiv (identityComponent I) k).symm g
   obtain ⟨t, ht, x, hx, htx⟩ := exists_mul_eq_of_commutator_mem h
-    (fun a ha b hb ↦ commutatorElement_mem_zeroLocus h ha hb) g'.2
+    (fun a ha b hb ↦ commutatorElement_mem_zeroLocus h ha hb) g'.property
   refine ⟨zeroLocusMulEquiv _ k ⟨t, ht⟩, zeroLocusMulEquiv _ k ⟨x, hx⟩, ?_⟩
   rw [zeroLocusMulEquiv_comp_subgroupSchemeHom, zeroLocusMulEquiv_comp_subgroupSchemeHom, ← map_mul,
     ← (zeroLocusMulEquiv (identityComponent I) k).apply_symm_apply g]

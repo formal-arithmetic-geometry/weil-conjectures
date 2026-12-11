@@ -85,7 +85,7 @@ theorem isConstructibleEtaleModuleSheaf_iff_surjective_pullback
   have := IsConstructibleSheaf.cokernel (r ≫ Limits.kernel.ι p)
   apply (isConstructibleEtaleModuleSheaf_iff_isConstructibleSheaf _).mpr
   apply IsConstructibleSheaf.of_iso (F := Limits.cokernel (r ≫ Limits.kernel.ι p))
-  exact Limits.cokernelEpiComp r (Limits.kernel.ι p) ≪≫
+  exact Limits.cokernelEpiComp (Limits.kernel.ι p) r ≪≫
     (Limits.cokernelIsCokernel (Limits.kernel.ι p)).coconePointUniqueUpToIso
       (Abelian.epiIsCokernelOfKernel
         (Limits.KernelFork.ofι (Limits.kernel.ι p) (Limits.kernel.condition p))

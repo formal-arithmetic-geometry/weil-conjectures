@@ -83,7 +83,7 @@ private noncomputable def copowerTensorIso {I : Type v} (M : Mod C R) [HasCoprod
     (asIso (sigmaComparison (tensorRight M) (fun _ : I ↦ regular R))) ≪≫
     (tensorRight M).mapIso e
 
-omit [MonoidalPreadditive C] [Abelian.HasFunctorialFlatResolution C] [IsCommMonObj S] in
+omit [Abelian.HasFunctorialFlatResolution C] [IsCommMonObj S] in
 private lemma copowerTensorIso_hom {I : Type v} (M : Mod C R) [HasCoproduct (fun _ : I ↦ M)]
     (e : (∐ fun _ : I ↦ regular R) ≅ (comap φ).obj (regular S)) :
     (copowerTensorIso φ M e).hom =
@@ -104,7 +104,7 @@ private lemma copowerTensorIso_hom {I : Type v} (M : Mod C R) [HasCoproduct (fun
   rw [← Functor.map_comp]
   rfl
 
-omit [Abelian.HasFunctorialFlatResolution C] [MonoidalPreadditive C] in
+omit [Abelian.HasFunctorialFlatResolution C] in
 private lemma isIso_copowerAdjUnitDesc {I : Type v} (M : Mod C R) [HasCoproduct (fun _ : I ↦ M)]
     (e : (∐ fun _ : I ↦ regular R) ≅ (comap φ).obj (regular S)) :
     IsIso (Sigma.desc (f := fun _ : I ↦ M) fun i : I ↦
@@ -292,17 +292,19 @@ private theorem scheme_basis_from_point
   have hcop (Z : Scheme.{u}) : HasCoproducts.{u + 1}
       (Mod (Sheaf (Scheme.ProEt.topology Z) Ab.{u + 1})
         ((upperStarFromPoint Z).obj R)) :=
-    fun J ↦ HasColimitsOfShape.of_small.{u + 1, u + 1} _ (Discrete J)
+    .mk fun J ↦ HasColimitsOfShape.of_small.{u + 1, u + 1} _ (Discrete J)
   have hamb (Z : Scheme.{u}) : HasCoproducts.{u + 1}
       (Sheaf (Scheme.ProEt.topology Z) Ab.{u + 1}) := by
     let : HasColimitsOfSize.{u + 1, u + 1}
         (Sheaf (Scheme.ProEt.topology Z) Ab.{u + 1}) :=
       IsGrothendieckAbelian.hasColimits _
-    exact fun J ↦ HasColimitsOfShape.of_small.{u + 1, u + 1} _ (Discrete J)
+    exact .mk fun J ↦ HasColimitsOfShape.of_small.{u + 1, u + 1} _ (Discrete J)
   have hFM (Z : Scheme.{u}) :
       PreservesColimitsOfShape (Discrete I) ((upperStarFromPoint Z).mapMod R) := by
     let F := upperStarFromPoint Z
     have : F.IsLeftAdjoint := hF Z
+    have : HasColimitsOfShape (Discrete I) (Sheaf (Scheme.ProEt.topology Z) Ab.{u + 1}) :=
+      (hamb Z).hasColimitsOfShape_discrete I
     have : PreservesColimitsOfShape (Discrete I) (F.mapMod R ⋙ Mod.forget (F.obj R)) :=
       inferInstanceAs (PreservesColimitsOfShape (Discrete I) (Mod.forget R ⋙ F))
     have : ReflectsColimitsOfShape (Discrete I)
@@ -359,7 +361,7 @@ theorem exists_condensedQbar_scalar_basis_sections :
   let : HasCoproducts.{u + 1}
       (Mod (Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})
         (Profinite.continuousMapRingObj E)) :=
-    fun J ↦ HasColimitsOfShape.of_small.{u + 1, u + 1} _ (Discrete J)
+    .mk fun J ↦ HasColimitsOfShape.of_small.{u + 1, u + 1} _ (Discrete J)
   obtain ⟨I, ⟨e⟩⟩ := Profinite.exists_padicAlgCl_point_basis.{u} ℓ E
   obtain ⟨b, hb⟩ := scheme_basis_from_point _ _
     (Profinite.padicSubfieldRingObjToPadicAlgCl ℓ E) I e
