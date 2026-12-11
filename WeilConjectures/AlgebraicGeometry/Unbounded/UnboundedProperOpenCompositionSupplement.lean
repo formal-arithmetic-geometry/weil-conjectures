@@ -338,6 +338,34 @@ private theorem geometric_comp_fac
   rw [derived_comp_eq Λ g f]
   exact comp_fac _ _ _ _
 
+/-- The composite derived unit is invertible on K-injective complexes. -/
+private theorem comp_unit_isIso_kInjectives
+    {A₀ A₁ A₂ : Type v} [Category.{w} A₀] [Category.{w} A₁] [Category.{w} A₂]
+    [Abelian A₀] [Abelian A₁] [Abelian A₂]
+    [HasDerivedCategory A₀] [HasDerivedCategory A₁] [HasDerivedCategory A₂]
+    [Abelian.HasKInjectiveResolutions A₀] [Abelian.HasKInjectiveResolutions A₁]
+    (G₁ : A₀ ⥤ A₁) (G₂ : A₁ ⥤ A₂) [G₁.Additive] [G₂.Additive]
+    [G₁.PreservesKInjectiveComplexes] (X : HomotopyCategory.KInjectives A₀) :
+    IsIso ((Functor.rightDerivedFunctorCompUnit G₁ G₂).app
+      ((HomotopyCategory.KInjectives.ι (C := A₀)).obj X)) := by
+  obtain ⟨J, _, rfl⟩ := HomotopyCategory.KInjectives.mk_surjective X
+  have h₁ : IsIso (G₁.rightDerivedFunctorUnit.app
+    ((HomotopyCategory.quotient A₀ (.up ℤ)).obj J)) := inferInstance
+  have h₂ : IsIso (G₂.rightDerivedFunctorUnit.app
+    ((G₁.mapHomotopyCategory (.up ℤ)).obj
+      ((HomotopyCategory.quotient A₀ (.up ℤ)).obj J))) := by
+    change IsIso (G₂.rightDerivedFunctorUnit.app
+      ((HomotopyCategory.quotient A₁ (.up ℤ)).obj
+        ((G₁.mapHomologicalComplex (.up ℤ)).obj J)))
+    infer_instance
+  let h₁ := h₁
+  let h₂ := h₂
+  change IsIso ((Functor.rightDerivedFunctorCompUnit G₁ G₂).app
+    ((HomotopyCategory.quotient A₀ (.up ℤ)).obj J))
+  rw [comp_unit_app G₁ G₂]
+  exact (asIso (G₂.rightDerivedFunctorUnit.app _ ) ≪≫
+    G₂.rightDerivedFunctor.mapIso (asIso (G₁.rightDerivedFunctorUnit.app _))).isIso_hom
+
 set_option backward.isDefEq.respectTransparency false in
 private theorem generic_vertical_pasting
     {A₀ A₁ A₂ B₀ B₁ B₂ : Type v}
@@ -425,26 +453,7 @@ private theorem generic_vertical_pasting
         H₂.rightDerivedFunctor ≫
       (Functor.associator _ _ _).hom ≫
       Functor.whiskerLeft E₀.mapDerivedCategory cH.hom
-  have hi (X : HomotopyCategory.KInjectives A₀) :
-      IsIso ((Functor.rightDerivedFunctorCompUnit G₁ G₂).app
-        ((HomotopyCategory.KInjectives.ι (C := A₀)).obj X)) := by
-    obtain ⟨J, _, rfl⟩ := HomotopyCategory.KInjectives.mk_surjective X
-    have h₁ : IsIso (G₁.rightDerivedFunctorUnit.app
-      ((HomotopyCategory.quotient A₀ (.up ℤ)).obj J)) := inferInstance
-    have h₂ : IsIso (G₂.rightDerivedFunctorUnit.app
-      ((G₁.mapHomotopyCategory (.up ℤ)).obj
-        ((HomotopyCategory.quotient A₀ (.up ℤ)).obj J))) := by
-      change IsIso (G₂.rightDerivedFunctorUnit.app
-        ((HomotopyCategory.quotient A₁ (.up ℤ)).obj
-          ((G₁.mapHomologicalComplex (.up ℤ)).obj J)))
-      infer_instance
-    let h₁ := h₁
-    let h₂ := h₂
-    change IsIso ((Functor.rightDerivedFunctorCompUnit G₁ G₂).app
-      ((HomotopyCategory.quotient A₀ (.up ℤ)).obj J))
-    rw [comp_unit_app G₁ G₂]
-    exact (asIso (G₂.rightDerivedFunctorUnit.app _ ) ≪≫
-      G₂.rightDerivedFunctor.mapIso (asIso (G₁.rightDerivedFunctorUnit.app _))).isIso_hom
+  have hi (X : HomotopyCategory.KInjectives A₀) := comp_unit_isIso_kInjectives G₁ G₂ X
   have : ((G₁.rightDerivedFunctor ⋙ G₂.rightDerivedFunctor) ⋙
       E₂.mapDerivedCategory).IsRightDerivedFunctor
       (Functor.whiskerRight (Functor.rightDerivedFunctorCompUnit G₁ G₂)
