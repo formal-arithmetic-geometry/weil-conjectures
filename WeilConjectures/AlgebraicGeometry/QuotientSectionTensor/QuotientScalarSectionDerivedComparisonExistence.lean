@@ -44,9 +44,10 @@ private theorem kan_precomp
     have : IsIso (𝟙 (P ⋙ F)) := IsIso.id _
     have : IsIso (𝟙 U) := IsIso.id _
     exact CostructuredArrow.isEquivalenceMap₂
-      (S := (Functor.whiskeringLeft C D H).obj Q) (U := U)
-      (F := 𝟭 (D ⥤ H)) (G := W) (𝟙 U) (𝟙 (P ⋙ F))
-  have h := (IsTerminal.isTerminalIffObj R (Functor.RightExtension.mk L α)).1
+      (R := (Functor.whiskeringLeft C D H).obj Q) (R' := U)
+      (F := 𝟭 (D ⥤ H)) (G := W)
+      (𝟙 U) (𝟙 (P ⋙ F))
+  have h := (IsTerminal.isTerminalIffObj R (Functor.RightExtension.mk L α)).toFun
     (L.isUniversalOfIsRightKanExtension α)
   exact ⟨⟨IsTerminal.ofIso h (CostructuredArrow.isoMk (Iso.refl _) (by
     ext X
@@ -69,7 +70,7 @@ private theorem kan_postcomp
     change (CostructuredArrow.map₂ i.hom (𝟙 (F ⋙ E))).IsEquivalence
     have : IsIso (𝟙 (F ⋙ E)) := IsIso.id _
     exact CostructuredArrow.isEquivalenceMap₂ _ _
-  have h := (IsTerminal.isTerminalIffObj R (Functor.RightExtension.mk L α)).1
+  have h := (IsTerminal.isTerminalIffObj R (Functor.RightExtension.mk L α)).toFun
     (L.isUniversalOfIsRightKanExtension α)
   exact ⟨⟨IsTerminal.ofIso h (Functor.RightExtension.postcompose₂ObjMkIso E α)⟩⟩
 
