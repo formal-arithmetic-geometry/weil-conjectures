@@ -1020,7 +1020,7 @@ theorem sectionMap_existsUnique (P : WeilConjectures.PurityFiniteSetting.{u}) (p
       ← i.range_eq_compl_range_openComplement_ι, Set.subset_compl_iff_disjoint_left,
       Set.disjoint_left]
     rintro _ ⟨z, rfl⟩ ⟨x, hx⟩
-    apply x.2
+    apply x.property
     rw [Scheme.range_snd_of_isPullback hs]
     exact ⟨z, hx.symm⟩
   let gU := IsOpenImmersion.lift i.openComplement.ι (i'.openComplement.ι ≫ h) hu

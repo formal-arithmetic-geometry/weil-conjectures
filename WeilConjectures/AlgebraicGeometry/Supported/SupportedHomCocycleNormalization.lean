@@ -909,14 +909,14 @@ set_option backward.isDefEq.respectTransparency.types false in
   let HM (a : ℤ) := DerivedCategory.Plus.homologyFunctor (ModuleCat.{u + 1} A) a ⋙ G
   exact G.mapIso (DerivedCategory.Plus.homologyFunctorObjQIso
         (S.mapCochainComplexPlus.obj
-          ⟨K.obj.as, (HomotopyCategory.plus_quotient_obj_iff _).mp K.2⟩) a) ≪≫
+          ⟨K.obj.as, (HomotopyCategory.plus_quotient_obj_iff _).mp K.property⟩) a) ≪≫
       ((G.mapHomologicalComplexHomologyIso (.up ℤ) a).app
         ((S.mapHomologicalComplex (.up ℤ)).obj K.obj.as)).symm ≪≫
       (HomologicalComplex.homologyFunctor AddCommGrpCat.{u + 1} (.up ℤ) a).mapIso
         ((NatIso.mapHomologicalComplex theta.symm (.up ℤ)).app K.obj.as) ≪≫
       (DerivedCategory.Plus.homologyFunctorObjQIso
         (V.mapCochainComplexPlus.obj
-          ⟨K.obj.as, (HomotopyCategory.plus_quotient_obj_iff _).mp K.2⟩) a).symm
+          ⟨K.obj.as, (HomotopyCategory.plus_quotient_obj_iff _).mp K.property⟩) a).symm
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
@@ -948,9 +948,9 @@ set_option backward.isDefEq.respectTransparency.types false in
   let f : K.obj.as ⟶ L.obj.as := Quot.out φ.hom
   have hf : (HomotopyCategory.quotient _ _).map f = φ.hom :=
     HomotopyCategory.quotient_map_out φ.hom
-  let f' : (⟨K.obj.as, (HomotopyCategory.plus_quotient_obj_iff _).mp K.2⟩ :
+  let f' : (⟨K.obj.as, (HomotopyCategory.plus_quotient_obj_iff _).mp K.property⟩ :
       CochainComplex.Plus _) ⟶
-      ⟨L.obj.as, (HomotopyCategory.plus_quotient_obj_iff _).mp L.2⟩ :=
+      ⟨L.obj.as, (HomotopyCategory.plus_quotient_obj_iff _).mp L.property⟩ :=
     ObjectProperty.homMk f
   have hφ : φ = (HomotopyCategory.Plus.quotient _).map f' := by
     apply ObjectProperty.hom_ext
@@ -959,9 +959,9 @@ set_option backward.isDefEq.respectTransparency.types false in
     (Eq.trans ?_ (congrArg (fun z ↦ _ ≫ FV.map z) hφ.symm))
   unfold normalizationBaseComponent
   let K' : CochainComplex.Plus (D) :=
-    ⟨K.obj.as, (HomotopyCategory.plus_quotient_obj_iff _).mp K.2⟩
+    ⟨K.obj.as, (HomotopyCategory.plus_quotient_obj_iff _).mp K.property⟩
   let L' : CochainComplex.Plus (D) :=
-    ⟨L.obj.as, (HomotopyCategory.plus_quotient_obj_iff _).mp L.2⟩
+    ⟨L.obj.as, (HomotopyCategory.plus_quotient_obj_iff _).mp L.property⟩
   change G.map ((DerivedCategory.Plus.homologyFunctor (ModuleCat.{u + 1} A) a).map
       (DerivedCategory.Plus.Q.map (S.mapCochainComplexPlus.map f'))) ≫
       (G.map (DerivedCategory.Plus.homologyFunctorObjQIso
@@ -1162,14 +1162,14 @@ private theorem normalizationRHom
   intro I hi a f hf
   let := hi
   dsimp only
-  obtain ⟨n, hn⟩ := I.2
+  obtain ⟨n, hn⟩ := I.property
   let := hn
   let r : CochainComplex.KInjectiveResolutionChoice I.obj :=
     { complex := I.obj
       map := 𝟙 I.obj
       quasiIso := inferInstance
       isKInjective := CochainComplex.isKInjective_of_injective I.obj n }
-  have hr := hroof I r I.2 hi a f hf
+  have hr := hroof I r I.property hi a f hf
   have : IsIso (DerivedCategory.Q.map (𝟙 I.obj)) := by
     rw [DerivedCategory.Q.map_id]
     infer_instance
