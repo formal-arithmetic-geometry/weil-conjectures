@@ -228,12 +228,12 @@ theorem boundedConstructible_rightDerivedLowerStar_of_locallyOfFiniteType
     rw [← iSup_affineOpens_eq_top X, TopologicalSpace.Opens.mem_iSup] at hx
     exact hx
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun U : X.affineOpens ↦ (U : Set X))
-    (fun U ↦ U.1.isOpen) fun x _ ↦ Set.mem_iUnion.2 (hcov x)
+    (fun U ↦ U.val.isOpen) fun x _ ↦ Set.mem_iUnion.2 (hcov x)
   refine boundedConstructible_rightDerivedLowerStar_of_card_le Λ aY _ X aX
     (t.image Subtype.val) ?_ (fun x ↦ ?_) le_rfl f hf K hK
   · simp only [Finset.mem_image]
     rintro _ ⟨U, -, rfl⟩
-    exact U.2
+    exact U.property
   · obtain ⟨U, hU, hx⟩ := Set.mem_iUnion₂.1 (ht (Set.mem_univ x))
     exact ⟨U, Finset.mem_image_of_mem _ hU, hx⟩
 
