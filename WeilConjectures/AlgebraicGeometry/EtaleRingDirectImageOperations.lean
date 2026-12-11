@@ -60,6 +60,44 @@ private theorem transportSectionOperations.{v, w} {C : Type v} [Category C]
   cases p
   exact ops
 
+/-- A binary operation compatible with the étale direct image is computed sectionwise
+by the image of the operation. -/
+private theorem map_binaryOp_app {U V : Scheme.{u}} (f : U ⟶ V)
+    [PreservesFiniteProducts ((MorphismProperty.Over.pullback @Etale ⊤ f).sheafPushforwardContinuous
+      (Type (u + 1)) (V.smallGrothendieckTopology @Etale) (U.smallGrothendieckTopology @Etale))]
+    {A : Sheaf U.smallEtaleTopology (Type (u + 1))} {B : Sheaf V.smallEtaleTopology (Type (u + 1))}
+    (e : B ⟶ Functor.obj ((MorphismProperty.Over.pullback @Etale ⊤ f).sheafPushforwardContinuous
+      (Type (u + 1)) (V.smallGrothendieckTopology @Etale) (U.smallGrothendieckTopology @Etale)) A)
+    (m' : B ⊗ B ⟶ B) (m : A ⊗ A ⟶ A)
+    (h : m' ≫ e = (e ⊗ₘ e) ≫ (prodComparisonIso
+      ((MorphismProperty.Over.pullback @Etale ⊤ f).sheafPushforwardContinuous (Type (u + 1))
+        (V.smallGrothendieckTopology @Etale) (U.smallGrothendieckTopology @Etale)) A A).inv ≫
+      ((MorphismProperty.Over.pullback @Etale ⊤ f).sheafPushforwardContinuous (Type (u + 1))
+        (V.smallGrothendieckTopology @Etale) (U.smallGrothendieckTopology @Etale)).map m)
+    (Z : V.Etaleᵒᵖ) (a d : B.obj.obj Z) :
+    e.hom.app Z (m'.hom.app Z (a, d)) =
+      m.hom.app ((MorphismProperty.Over.pullback @Etale ⊤ f).op.obj Z)
+        (e.hom.app Z a, e.hom.app Z d) := by
+  let R := (MorphismProperty.Over.pullback @Etale ⊤ f).sheafPushforwardContinuous (Type (u + 1))
+    (V.smallGrothendieckTopology @Etale) (U.smallGrothendieckTopology @Etale)
+  have hprod (a d : (R.obj A).obj.obj Z) :
+      (prodComparisonIso R A A).inv.hom.app Z (a, d) = (a, d) := by
+    have hf : (prodComparisonIso R A A).inv ≫ R.map (fst A A) = fst (R.obj A) (R.obj A) := by
+      apply (prodComparisonIso R A A).inv_comp_eq.mpr
+      simp only [prodComparisonIso_hom, CartesianMonoidalCategory.prodComparison_fst]
+    have hs : (prodComparisonIso R A A).inv ≫ R.map (snd A A) = snd (R.obj A) (R.obj A) := by
+      apply (prodComparisonIso R A A).inv_comp_eq.mpr
+      simp only [prodComparisonIso_hom, CartesianMonoidalCategory.prodComparison_snd]
+    apply Prod.ext
+    · exact congrArg (fun g => g.hom.app Z (a, d)) hf
+    · exact congrArg (fun g => g.hom.app Z (a, d)) hs
+  have hh := congrArg (fun g => g.hom.app Z (a, d)) h
+  change e.hom.app Z (m'.hom.app Z (a, d)) =
+    m.hom.app ((MorphismProperty.Over.pullback @Etale ⊤ f).op.obj Z)
+      ((prodComparisonIso R A A).inv.hom.app Z (e.hom.app Z a, e.hom.app Z d)) at hh
+  rw [hprod] at hh
+  exact hh
+
 set_option backward.isDefEq.respectTransparency false in
 /-- The ring operations of the ring-valued direct image of étale sheaves are given by those of
 the underlying set-valued direct image (Stacks, Tags 00YV and 00YR). -/
@@ -177,19 +215,6 @@ theorem etaleRingDirectImageOperations (U V : Scheme.{u}) (f : U ⟶ V)
   have hu' := hu (b.op.obj Z)
   rw [← kU] at hu'
   rw [← kV] at hv
-  have hprod (a d : (R.obj X.X).obj.obj Z) :
-      (prodComparisonIso R X.X X.X).inv.hom.app Z (a, d) = (a, d) := by
-    have hf : (prodComparisonIso R X.X X.X).inv ≫ R.map (fst X.X X.X) =
-        fst (R.obj X.X) (R.obj X.X) := by
-      apply (prodComparisonIso R X.X X.X).inv_comp_eq.mpr
-      simp only [prodComparisonIso_hom, CartesianMonoidalCategory.prodComparison_fst]
-    have hs : (prodComparisonIso R X.X X.X).inv ≫ R.map (snd X.X X.X) =
-        snd (R.obj X.X) (R.obj X.X) := by
-      apply (prodComparisonIso R X.X X.X).inv_comp_eq.mpr
-      simp only [prodComparisonIso_hom, CartesianMonoidalCategory.prodComparison_snd]
-    apply Prod.ext
-    · exact congrArg (fun g => g.hom.app Z (a, d)) hf
-    · exact congrArg (fun g => g.hom.app Z (a, d)) hs
   have hVI (a : (GV.obj (RF.obj X)).obj.obj Z) :
       eV.inv.hom.app Z (eV.hom.hom.app Z a) = a :=
     congrArg (fun g => g.hom.app Z a) eV.hom_inv_id
@@ -229,27 +254,13 @@ theorem etaleRingDirectImageOperations (U V : Scheme.{u}) (f : U ⟶ V)
   have hradd (a d : (RF.obj X).X.obj.obj Z) :
       eR.hom.hom.app Z ((AddMonObj.add (X := (RF.obj X).X)).hom.app Z (a, d)) =
         (AddMonObj.add (X := X.X)).hom.app (b.op.obj Z)
-          (eR.hom.hom.app Z a, eR.hom.hom.app Z d) := by
-    have hh := congrArg (fun g => g.hom.app Z (a, d)) (hOps X).1
-    change eR.hom.hom.app Z
-      ((AddMonObj.add (X := (RF.obj X).X)).hom.app Z (a, d)) =
-        (AddMonObj.add (X := X.X)).hom.app (b.op.obj Z)
-          ((prodComparisonIso R X.X X.X).inv.hom.app Z
-            (eR.hom.hom.app Z a, eR.hom.hom.app Z d)) at hh
-    rw [hprod] at hh
-    exact hh
+          (eR.hom.hom.app Z a, eR.hom.hom.app Z d) :=
+    map_binaryOp_app f eR.hom _ _ (hOps X).1 Z a d
   have hrmul (a d : (RF.obj X).X.obj.obj Z) :
       eR.hom.hom.app Z ((MonObj.mul (X := (RF.obj X).X)).hom.app Z (a, d)) =
         (MonObj.mul (X := X.X)).hom.app (b.op.obj Z)
-          (eR.hom.hom.app Z a, eR.hom.hom.app Z d) := by
-    have hh := congrArg (fun g => g.hom.app Z (a, d)) (hOps X).2.2.2.1
-    change eR.hom.hom.app Z
-      ((MonObj.mul (X := (RF.obj X).X)).hom.app Z (a, d)) =
-        (MonObj.mul (X := X.X)).hom.app (b.op.obj Z)
-          ((prodComparisonIso R X.X X.X).inv.hom.app Z
-            (eR.hom.hom.app Z a, eR.hom.hom.app Z d)) at hh
-    rw [hprod] at hh
-    exact hh
+          (eR.hom.hom.app Z a, eR.hom.hom.app Z d) :=
+    map_binaryOp_app f eR.hom _ _ (hOps X).2.2.2.1 Z a d
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro a d
     change eU.inv.hom.app (b.op.obj Z) (eR.hom.hom.app Z (eV.hom.hom.app Z (a + d))) =
