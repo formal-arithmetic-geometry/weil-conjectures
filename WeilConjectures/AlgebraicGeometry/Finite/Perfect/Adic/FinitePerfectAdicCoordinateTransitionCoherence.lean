@@ -93,6 +93,22 @@ private theorem realization_square
   rw [← hn, ← Functor.map_comp_assoc, h, Functor.map_comp]
   simp only [Category.assoc]
 
+/-- A derived morphism is invertible once its pro-etale comparison is invertible. -/
+private theorem isIso_of_isIso_comparison_map {Y : Scheme.{t}} {S : Type (t + 1)} [CommRing S]
+    {C D : DerivedCategory (Sheaf Y.smallEtaleTopology (ModuleCat.{t + 1} S))} (g : C ⟶ D)
+    [IsIso ((ProEtale.comparisonUpperStar (ModuleCat.{t + 1} S) Y).mapDerivedCategory.map g)] :
+    IsIso g := by
+  rw [DerivedCategory.isIso_iff]
+  intro i
+  have : IsIso ((ProEtale.comparisonUpperStar (ModuleCat.{t + 1} S) Y).map
+      ((DerivedCategory.homologyFunctor _ i).map g)) :=
+    (NatIso.isIso_map_iff
+      ((ProEtale.comparisonUpperStar (ModuleCat.{t + 1} S)
+        Y).mapDerivedCategoryHomologyFunctorIso i) g).2
+          (by dsimp only [Functor.comp_map]; infer_instance)
+  exact isIso_of_reflects_iso _
+    (ProEtale.comparisonUpperStar (ModuleCat.{t + 1} S) Y)
+
 -- Elaborating the two mate squares expands several derived-functor adjunctions.
 /-- Coherent quotient-coordinate arrows descend through the supplied bounded-below
 etale origins, preserving scalar realization and sourcewise universality. -/
@@ -215,17 +231,7 @@ theorem finitePerfectAdic_coordinate_transition_coherence
         (T.obj (K (n + 1))) (K n) (hKplus n)).2 k.hom
     have hg' : G.map g = k.hom := hg
     have : IsIso (G.map g) := by rw [hg']; infer_instance
-    have : IsIso g := by
-      rw [DerivedCategory.isIso_iff]
-      intro i
-      have : IsIso ((ProEtale.comparisonUpperStar (ModuleCat.{t + 1} S) V.left).map
-          ((DerivedCategory.homologyFunctor _ i).map g)) :=
-        (NatIso.isIso_map_iff
-          ((ProEtale.comparisonUpperStar (ModuleCat.{t + 1} S)
-            V.left).mapDerivedCategoryHomologyFunctorIso i) g).2
-              (by dsimp only [Functor.comp_map]; infer_instance)
-      exact isIso_of_reflects_iso _
-        (ProEtale.comparisonUpperStar (ModuleCat.{t + 1} S) V.left)
+    have : IsIso g := isIso_of_isIso_comparison_map g
     let δ := aT.unit.app (K (n + 1)) ≫
       (normalizationRestrict V.left.smallEtaleTopology q).map g
     have hu : Nonempty (StructuredArrow.IsUniversal (StructuredArrow.mk δ)) := by
