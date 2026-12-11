@@ -1,4 +1,4 @@
-module  -- shake: keep-all --deprecated_module: ignore
+module -- shake: keep-all -- deprecated_module: ignore
 
 public import WeilConjectures.Algebra.AddConjugate
 public import WeilConjectures.Algebra.Category.CommAlgCat.FilteredColimitModule
