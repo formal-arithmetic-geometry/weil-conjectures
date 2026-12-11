@@ -116,6 +116,18 @@ Changed API
   `CategoryTheory.Prod.hom_ext rfl (Category.comp_id _)`. `Q.map (𝟙 _)`: write
   `CategoryTheory.Functor.map_id` in full (plain `Functor.map_id` is the monad lemma).
 
+- `End.nsmul_asHom` is gone: go through `End.addEquiv` (`← End.addEquiv_apply, ← map_nsmul`).
+- `IsCofiltered.inf_exists` (now made by `to_dual`) takes `Σ' X Y mX mY, Y ⟶ X`: swap the objects.
+- `convert … using 1` leaving `HEq` goals: `have h := …; simp only […] at h; exact h`.
+- `IsDomain` of `(Spec (.of A)).presheaf.stalk y`:
+  `IsLocalization.isDomain_of_le_nonZeroDivisors _ y.asIdeal.primeCompl_le_nonZeroDivisors`.
+- Tactic-mode `HasCoproducts` proofs: `intro I` -> `refine .mk fun I ↦ ?_`.
+- `PreservesInjectiveObjects` of an equivalence: `Functor.preservesInjectiveObjects_of_isEquivalence`.
+- `dsimp` now unfolds `(F.mapHomotopyCategory _).obj`: `dsimp […] at h ⊢` for hypotheses.
+- `(Scheme.Modules.overEquiv U).functor.Additive` is not found: `preservesZeroMorphisms_of_full`
+  + `Functor.additive_of_preserves_binary_products _`.
+- `omit [X] in` fails with "cannot omit referenced section variable" when X is now used: drop it.
+
 Lost transitive imports (add them; the error usually names the module:
 "... is imported privately; consider adding `public import M`")
 - Mathlib.Algebra.Category.Grp.AB (Ext/HasSmallLocalizedHom on sheaves of abelian groups),

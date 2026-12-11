@@ -144,7 +144,7 @@ theorem exists_etaleComplex_uniform_pages
                 Subobject.ofLE (((T j).H p).step (z + 1)) (((T j).H p).step z)
                   (((T j).H p).antitone_step (Int.le_add_one (le_refl _)))),
           ((E.map f.op).hom N one_le).f ⟨p - q, q⟩ ≫ (e j).hom =
-            (e i).hom ≫ cokernel.map _ _ (t (q + 1)) (t q) (hc q)) ∧
+            (e i).hom ≫ cokernel.map _ _ (t (q + 1)) (t q) (hc q).symm) ∧
       (∀ i : I,
         ∃ (t : ∀ z : ℤ, (((T i).H p).step z : AddCommGrpCat.{u + 1}) ⟶
             ((T'.H p).step z : AddCommGrpCat.{u + 1}))
@@ -160,7 +160,7 @@ theorem exists_etaleComplex_uniform_pages
                 Subobject.ofLE ((T'.H p).step (z + 1)) ((T'.H p).step z)
                   ((T'.H p).antitone_step (Int.le_add_one (le_refl _)))),
           ((v (op i)).hom N one_le).f ⟨p - q, q⟩ ≫ e'.hom =
-            (e i).hom ≫ cokernel.map _ _ (t (q + 1)) (t q) (hc q)) := by
+            (e i).hom ≫ cokernel.map _ _ (t (q + 1)) (t q) (hc q).symm) := by
   classical
   have hlimit := etaleComplex_colimit_below D c F a hbelow G eG L hL
   have hFK : ∀ i : I, CochainComplex.plus
@@ -197,8 +197,8 @@ theorem exists_etaleComplex_uniform_pages
     rw [hP]
     simp only [P₀, Functor.map_comp, Category.assoc]
     rfl
-  obtain ⟨T₀, M, R, eInf, ⟨hfirst, hfiltered, hid, hcomp⟩, hbound⟩ :=
-    exists_etaleHypercohomology_uniform_bound P₀ (by intros; rfl)
+  have hub := exists_etaleHypercohomology_uniform_bound P₀ (by intros; rfl)
+  obtain ⟨T₀, M, R, eInf, ⟨hfirst, hfiltered, hid, hcomp⟩, hbound⟩ := hub
   obtain ⟨E, E', v, compatible, firstIso, firstIsoLimit, first_transition,
     first_comparison, negative, negativeLimit, pageIso, pageIsoLimit, hpage, hpageLimit⟩ :=
     exists_etaleComplex_page_diagram D c F φ hidentity hcomposition G eG hG L

@@ -753,7 +753,7 @@ theorem closedSupport_fiber {Z U X : Scheme.{u}}
       change _ = 𝟙 _ ≫ DerivedCategory.Q.map g
       rw [Category.id_comp]
       convert heu using 1
-      rfl)
+      all_goals rfl)
   let ec := (shiftFunctor (DerivedCategory (supportModules Λ X)) (1 : ℤ)).preimageIso
     (Triangle.π₃.mapIso et)
   have hc := supportCounitOfAbelian Λ i
