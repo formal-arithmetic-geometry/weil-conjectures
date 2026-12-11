@@ -137,6 +137,15 @@ Changed API
 - `X.as.obj` on `W.Localization` -> `(Localization.Construction.objEquiv _).symm X`.
 - `ContinuousMap.coeFnAddMonoidHom` -> `FunLike.coeAddMonoidHom F α β`.
 
+- A structure whose fields unfold to DerivedCategory/Localization fails with "Compilation failed,
+  locally inferred compilation type differs … MorphismProperty.Localization": make it generic over
+  the categories/functors and instantiate with an abbrev, or replace an `import all` of a module
+  that `import all`s the Localization modules by a plain import.
+- A `private instance` is not used when elaborating a public statement: make it public.
+- `DerivedCategory.Plus.singleFunctorιIso _ 0` may leave a universe unsolved: pin `.{u + 1, u + 2, u + 1}`.
+- `eqToIso (congrArg DerivedCategory.Q.obj h)` may miss HasDerivedCategory: `rw [Functor.comp_obj, h]`.
+- `(coefficientDerivedCoproducts _ X I)` -> `((coefficientDerivedCoproducts _ X).hasColimitsOfShape_discrete I)`.
+
 Lost transitive imports (add them; the error usually names the module:
 "... is imported privately; consider adding `public import M`")
 - Mathlib.Algebra.Category.Grp.AB (Ext/HasSmallLocalizedHom on sheaves of abelian groups),
@@ -151,6 +160,7 @@ Lost transitive imports (add them; the error usually names the module:
   Algebra.FiveLemma, CategoryTheory.Functor.KanExtension.Preserves (lanCompIsoOfPreserves).
   RingTheory.Localization.Away.Lemmas (IsLocalization.Away.quotient_of_isIdempotentElem).
   Algebra.Category.ModuleCat.Products (ModuleCat.productConeIsLimit).
+  RingTheory.AdicCompletion.Algebra (AdicCompletion.evalₐ).
 
 Earlier mistakes on this branch to watch for
 - The first rounds' line wrapper split `{a\n b}` set literals and `rw [...] at\n h`; both are

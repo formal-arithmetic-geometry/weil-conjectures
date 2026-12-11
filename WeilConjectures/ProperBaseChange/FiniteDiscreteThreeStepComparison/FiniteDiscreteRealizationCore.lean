@@ -178,9 +178,14 @@ theorem finiteDiscreteRealization_single
   obtain ⟨A, ⟨e⟩⟩ := hM
   refine ⟨(DerivedCategory.Plus.singleFunctor _ 0).obj A, ⟨?_⟩⟩
   unfold finiteDiscreteRealization
+  let s : D(E.functor).obj ((DerivedCategory.singleFunctor _ 0).obj
+        ((ν^*(T)[ModuleCat.{u + 1} (ULift.{u + 1} B)]).obj A)) ≅
+      (DerivedCategory.singleFunctor _ 0).obj
+        (E.functor.obj ((ν^*(T)[ModuleCat.{u + 1} (ULift.{u + 1} B)]).obj A)) :=
+    (E.functor.mapDerivedCategorySingleFunctor 0).app _
   exact D(E.functor).mapIso
       ((ν^*(T)[ModuleCat.{u + 1} (ULift.{u + 1} B)]).mapDerivedCategorySingleFunctor 0 |>.app A) ≪≫
-    (E.functor.mapDerivedCategorySingleFunctor 0).app _ ≪≫
+    s ≪≫
     (DerivedCategory.singleFunctor _ 0).mapIso e
 
 end AlgebraicGeometry.ProEtale.CondensedRing
