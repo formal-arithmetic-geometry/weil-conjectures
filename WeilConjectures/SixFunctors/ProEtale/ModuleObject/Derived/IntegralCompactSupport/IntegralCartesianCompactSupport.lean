@@ -469,8 +469,8 @@ private theorem cartesianComparisons_compatible
       K.obj K.property⟩
   let data := commonData k f c d
   let q := data.1
-  let r₁ := data.2.1.1
-  let r₂ := data.2.2.1
+  let r₁ := data.2.1.val
+  let r₂ := data.2.2.val
   let q' := baseCompactification k q sq
   have hq := cartesianOpenExchange_isIso Λ
     (q.obj.isPullback_i_ofIsPullback sq)
@@ -484,8 +484,8 @@ private theorem cartesianComparisons_compatible
           (φ f' q' (baseCompactification k a sq)).hom.app K' := by
     exact normalizedComparison_baseChange Λ k φ hn
       localizing_pull sq q a r hr hq ha K
-  have h₁ := normalized c r₁ data.2.1.2 ho
-  have h₂ := normalized d r₂ data.2.2.2 hd
+  have h₁ := normalized c r₁ data.2.1.property ho
+  have h₂ := normalized d r₂ data.2.2.property hd
   have hφ := congrArg (fun e ↦ e.hom.app K) (hc f q c d)
   have hφ' := congrArg (fun e ↦ e.hom.app K')
     (hc f' q' (baseCompactification k c sq) (baseCompactification k d sq))
