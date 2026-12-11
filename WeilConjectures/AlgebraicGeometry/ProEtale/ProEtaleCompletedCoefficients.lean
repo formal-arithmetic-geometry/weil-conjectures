@@ -203,14 +203,14 @@ private theorem sfb_finite_completed (ℓ : ℕ) [Fact ℓ.Prime] :
     apply Mon.Hom.ext
     rfl
   · refine sfb_comparison_of_parts ℓ R E (Ideal.span {π}) iSource ?_ ?_
-    · let := PadicAlgCl.normedFieldOfAlgebra ℓ E.1
-      let : NormedAlgebra ℚ_[ℓ] E.1 :=
+    · let := PadicAlgCl.normedFieldOfAlgebra ℓ E.val
+      let : NormedAlgebra ℚ_[ℓ] E.val :=
         { norm_smul_le c x := by
-            change ‖algebraMap E.1 (PadicAlgCl ℓ) (c • x)‖ ≤
-              ‖c‖ * ‖algebraMap E.1 (PadicAlgCl ℓ) x‖
+            change ‖algebraMap E.val (PadicAlgCl ℓ) (c • x)‖ ≤
+              ‖c‖ * ‖algebraMap E.val (PadicAlgCl ℓ) x‖
             rw [Algebra.smul_def, map_mul, ← IsScalarTower.algebraMap_apply, norm_mul,
               PadicAlgCl.norm_extends] }
-      let : CompactSpace R := PadicAlgCl.compactSpace_integers ℓ E.1
+      let : CompactSpace R := PadicAlgCl.compactSpace_integers ℓ E.val
       let : ∀ n : ℕ, Finite (R ⧸ Ideal.span {π} ^ n) := fun n ↦ by
         rw [← hπ]
         infer_instance
