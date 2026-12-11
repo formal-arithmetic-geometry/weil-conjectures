@@ -323,9 +323,9 @@ private theorem localizedAugmentation
       rw [← Category.assoc, hn, Category.assoc, ← Q'.map_comp, hb]
       simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
 
-/-- Triangle and augmentation compatibility of a prescribed Roos square
-(Stacks, Tags 0940, 0941). -/
-theorem exactProductFunctorRoosCompatibility
+section RoosCompatibilityAux
+
+variable
     {C : Type uC} [Category.{vC} C] (J : GrothendieckTopology C)
     [HasSheafify J AddCommGrpCat.{max uC vC r}]
     [J.WEqualsLocallyBijective AddCommGrpCat.{max uC vC r}]
@@ -334,8 +334,6 @@ theorem exactProductFunctorRoosCompatibility
     [HasSheafify K AddCommGrpCat.{max uD vD s}]
     [K.WEqualsLocallyBijective AddCommGrpCat.{max uD vD s}]
     (S : Sheaf K RingCat.{max uD vD s})
-    (_hR : ∀ (U : Cᵒᵖ) (a b : R.obj.obj U), a * b = b * a)
-    (_hS : ∀ (U : Dᵒᵖ) (a b : S.obj.obj U), a * b = b * a)
     [HasExactLimitsOfShape (Discrete ℕ) (ringedSiteModules.{max uC vC r} R)]
     [HasExactLimitsOfShape (Discrete ℕ) (ringedSiteModules.{max uD vD s} S)]
     [HasDerivedCategory.{wA} (ringedSiteModules.{max uC vC r} R)]
@@ -344,23 +342,10 @@ theorem exactProductFunctorRoosCompatibility
     [HasDerivedCategory.{wB} (ℕᵒᵖ ⥤ ringedSiteModules.{max uD vD s} S)]
     (F : ringedSiteModules.{max uC vC r} R ⥤ ringedSiteModules.{max uD vD s} S)
     [F.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
-    (_hphi : ∀ (M : ℕ → ringedSiteModules.{max uC vC r} R), IsIso (piComparison F M))
     (LA : DerivedCategory.{wA} (ℕᵒᵖ ⥤ ringedSiteModules.{max uC vC r} R) ⥤ DerivedCategory.{wA}
       (ringedSiteModules.{max uC vC r} R))
     (LB : DerivedCategory.{wB} (ℕᵒᵖ ⥤ ringedSiteModules.{max uD vD s} S) ⥤ DerivedCategory.{wB}
       (ringedSiteModules.{max uD vD s} S))
-    (etaA : HomologicalComplex.complexOfFunctorsToFunctorToComplex ⋙
-      (lim : (ℕᵒᵖ ⥤ CochainComplex (ringedSiteModules.{max uC vC r} R) ℤ) ⥤ CochainComplex
-        (ringedSiteModules.{max uC vC r} R) ℤ) ⋙ DerivedCategory.Q.{wA} ⟶ DerivedCategory.Q.{wA} ⋙
-        LA)
-    (_hLA : LA.IsRightDerivedFunctor etaA
-      (HomologicalComplex.quasiIso (ℕᵒᵖ ⥤ ringedSiteModules.{max uC vC r} R) (ComplexShape.up ℤ)))
-    (etaB : HomologicalComplex.complexOfFunctorsToFunctorToComplex ⋙
-      (lim : (ℕᵒᵖ ⥤ CochainComplex (ringedSiteModules.{max uD vD s} S) ℤ) ⥤ CochainComplex
-        (ringedSiteModules.{max uD vD s} S) ℤ) ⋙ DerivedCategory.Q.{wB} ⟶ DerivedCategory.Q.{wB} ⋙
-        LB)
-    (_hLB : LB.IsRightDerivedFunctor etaB
-      (HomologicalComplex.quasiIso (ℕᵒᵖ ⥤ ringedSiteModules.{max uD vD s} S) (ComplexShape.up ℤ)))
     (HA : CochainComplex (ℕᵒᵖ ⥤ ringedSiteModules.{max uC vC r} R) ℤ ⥤ CochainComplex
       (ringedSiteModules.{max uC vC r} R) ℤ) (HB : CochainComplex (ℕᵒᵖ ⥤ ringedSiteModules.{max uD
       vD s} S) ℤ ⥤ CochainComplex (ringedSiteModules.{max uD vD s} S) ℤ)
@@ -440,8 +425,14 @@ theorem exactProductFunctorRoosCompatibility
               ℕᵒᵖ _ _).obj F) inferInstance (⟨fun _ _ _ ↦ inferInstance⟩) (⟨fun _ _ _ ↦
               inferInstance⟩)).hom.app X) ≫
             thetaB.hom.app ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex
-              (ComplexShape.up ℤ)).obj X))) :
-      (∀ X : CochainComplex (ℕᵒᵖ ⥤ ringedSiteModules.{max uC vC r} R) ℤ,
+              (ComplexShape.up ℤ)).obj X)))
+
+omit [HasExactLimitsOfShape (Discrete ℕ) (ringedSiteModules.{max uC vC r} R)]
+  [HasExactLimitsOfShape (Discrete ℕ) (ringedSiteModules.{max uD vD s} S)] in
+include hcoord hpsi hkappa hsquare in
+/-- The triangle part of `exactProductFunctorRoosCompatibility` for one tower. -/
+private theorem exactProductFunctorRoosCompatibility_triangle
+    (X : CochainComplex (ℕᵒᵖ ⥤ ringedSiteModules.{max uC vC r} R) ℤ) :
         ∃ (p : HA.obj X ⟶ (∏ᶜ (fun n : ℕ ↦ (X).asFunctor.obj (op n)))) (p' : HB.obj
           ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex (ComplexShape.up ℤ)).obj
           X) ⟶ (∏ᶜ (fun n : ℕ ↦ ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex
@@ -485,26 +476,7 @@ theorem exactProductFunctorRoosCompatibility
                 ℤ)).hom.app (HB.obj ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj
                 F).mapHomologicalComplex (ComplexShape.up ℤ)).obj X)) ≫
               (thetaB.inv.app ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex
-                (ComplexShape.up ℤ)).obj X))⟦(1 : ℤ)⟧') ∧
-      (∀ (X : CochainComplex (ℕᵒᵖ ⥤ ringedSiteModules.{max uC vC r} R) ℤ) (Q : CochainComplex
-        (ringedSiteModules.{max uC vC r} R) ℤ) (gamma : ∀ n : ℕ, Q ⟶ X.asFunctor.obj (op n))
-        (_hgamma : ∀ n : ℕ, gamma (n + 1) ≫ X.asFunctor.map (homOfLE (Nat.le_succ n)).op = gamma n),
-        ∃ (b : Q ⟶ HA.obj X) (b' : (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj Q ⟶ HB.obj
-          ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex (ComplexShape.up ℤ)).obj
-          X)),
-          (∀ i : ℤ, b.f (i + 1) ≫ (chiA X i).hom = biprod.lift ((Pi.lift gamma).f (i + 1)) 0) ∧
-          (∀ i : ℤ, b'.f (i + 1) ≫ (chiB ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj
-            F).mapHomologicalComplex (ComplexShape.up ℤ)).obj X) i).hom =
-            biprod.lift ((Pi.lift (fun n : ℕ ↦ (F.mapHomologicalComplex (ComplexShape.up ℤ)).map
-              (gamma n))).f (i + 1)) 0) ∧
-          (F.mapDerivedCategory).map (DerivedCategory.Q.{wA}.map b ≫ thetaA.inv.app X) ≫
-              lambda.hom.app (DerivedCategory.Q.{wA}.obj X) ≫
-              LB.map ((@Functor.mapDerivedCategoryFactors _ _ _ _ _ _ _ _ ((Functor.whiskeringRight
-                ℕᵒᵖ _ _).obj F) inferInstance (⟨fun _ _ _ ↦ inferInstance⟩) (⟨fun _ _ _ ↦
-                inferInstance⟩)).hom.app X) =
-            F.mapDerivedCategoryFactors.hom.app Q ≫ DerivedCategory.Q.{wB}.map b' ≫ thetaB.inv.app
-              ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex (ComplexShape.up
-              ℤ)).obj X))  := by
+                (ComplexShape.up ℤ)).obj X))⟦(1 : ℤ)⟧' := by
   have : PreservesFiniteLimits ((Functor.whiskeringRight ℕᵒᵖ _ _).obj F) :=
     ⟨fun _ _ _ ↦ inferInstance⟩
   have : PreservesFiniteColimits ((Functor.whiskeringRight ℕᵒᵖ _ _).obj F) :=
@@ -554,86 +526,334 @@ theorem exactProductFunctorRoosCompatibility
           (hkappa X i n).2
         _ = _ := (F.map_comp ((chiA X i).hom ≫ biprod.snd) _).trans
           (congrArg (fun z ↦ F.map ((chiA X i).hom ≫ biprod.snd) ≫ z) hh.symm)
-  constructor
-  · intro X
-    obtain ⟨p, δ, hp, hδ⟩ := compatMaps (a X) (HA.obj X) (hAobj X) (chiA X) (hcA X)
-    obtain ⟨p', δ', hp', hδ'⟩ :=
-      compatMaps (ab (Ft.obj X)) (HB.obj (Ft.obj X)) (hBobj (Ft.obj X))
-        (chiB (Ft.obj X)) (hcB (Ft.obj X))
-    have hproj : (kappa X).hom ≫ p' = Fc.map p ≫ (psi X).hom := by
-      apply HomologicalComplex.Hom.ext
-      funext i
-      obtain ⟨j, rfl⟩ : ∃ j : ℤ, i = j + 1 := ⟨i - 1, by omega⟩
-      change (kappa X).hom.f (j + 1) ≫ p'.f (j + 1) =
-        F.map (p.f (j + 1)) ≫ (psi X).hom.f (j + 1)
-      rw [hp', hp]
-      exact (hd X j).1
-    refine ⟨p, p', δ, δ', hp, hp', hδ, hδ', ?_, ?_⟩
-    · have ht := congrArg (fun f ↦ f ≫ DerivedCategory.Q.map p') (hsquare X).symm
+  obtain ⟨p, δ, hp, hδ⟩ := compatMaps (a X) (HA.obj X) (hAobj X) (chiA X) (hcA X)
+  obtain ⟨p', δ', hp', hδ'⟩ :=
+    compatMaps (ab (Ft.obj X)) (HB.obj (Ft.obj X)) (hBobj (Ft.obj X))
+      (chiB (Ft.obj X)) (hcB (Ft.obj X))
+  have hproj : (kappa X).hom ≫ p' = Fc.map p ≫ (psi X).hom := by
+    apply HomologicalComplex.Hom.ext
+    funext i
+    obtain ⟨j, rfl⟩ : ∃ j : ℤ, i = j + 1 := ⟨i - 1, by omega⟩
+    change (kappa X).hom.f (j + 1) ≫ p'.f (j + 1) =
+      F.map (p.f (j + 1)) ≫ (psi X).hom.f (j + 1)
+    rw [hp', hp]
+    exact (hd X j).1
+  refine ⟨p, p', δ, δ', hp, hp', hδ, hδ', ?_, ?_⟩
+  · have ht := congrArg (fun f ↦ f ≫ DerivedCategory.Q.map p') (hsquare X).symm
+    calc
+      _ = F.mapDerivedCategory.map (thetaA.hom.app X) ≫
+          F.mapDerivedCategoryFactors.hom.app (HA.obj X) ≫
+          DerivedCategory.Q.map ((kappa X).hom ≫ p') := by
+        simpa only [Functor.map_comp, Category.assoc] using ht
+      _ = _ := by
+        rw [hproj, Functor.map_comp]
+        simp only [Functor.map_comp, Category.assoc]
+        dsimp only [Fc]
+        rw [← F.mapDerivedCategoryFactors_hom_naturality_assoc p]
+  · have hboundary := compatBoundary_map F (chiA X) (chiB (Ft.obj X))
+      (kappa X).hom (psi X).hom (hd X) δ δ' hδ hδ'
+    simpa only [Ft, Functor.comp_obj, Functor.map_comp, Iso.app_inv, Category.assoc] using
+      localizedBoundary DerivedCategory.Q DerivedCategory.Q Fc F.mapDerivedCategory
+        F.mapDerivedCategoryFactors (thetaA.app X) (thetaB.app (Ft.obj X))
+        (lambda.hom.app (DerivedCategory.Q.obj X) ≫
+          LB.map (((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapDerivedCategoryFactors.hom.app X))
+        (kappa X).hom (psi X).hom δ δ'
+        (by simpa only [Iso.app_hom, Category.assoc] using hsquare X)
+        hboundary
+
+omit [HasExactLimitsOfShape (Discrete ℕ) (ringedSiteModules.{max uC vC r} R)]
+  [HasExactLimitsOfShape (Discrete ℕ) (ringedSiteModules.{max uD vD s} S)] in
+include hcoord hpsi hkappa hsquare in
+/-- The augmentation part of `exactProductFunctorRoosCompatibility` for one tower. -/
+private theorem exactProductFunctorRoosCompatibility_augmentation
+    (X : CochainComplex (ℕᵒᵖ ⥤ ringedSiteModules.{max uC vC r} R) ℤ)
+    (Q : CochainComplex (ringedSiteModules.{max uC vC r} R) ℤ)
+    (gamma : ∀ n : ℕ, Q ⟶ X.asFunctor.obj (op n))
+    (hgamma : ∀ n : ℕ, gamma (n + 1) ≫ X.asFunctor.map (homOfLE (Nat.le_succ n)).op = gamma n) :
+        ∃ (b : Q ⟶ HA.obj X) (b' : (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj Q ⟶ HB.obj
+          ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex (ComplexShape.up ℤ)).obj
+          X)),
+          (∀ i : ℤ, b.f (i + 1) ≫ (chiA X i).hom = biprod.lift ((Pi.lift gamma).f (i + 1)) 0) ∧
+          (∀ i : ℤ, b'.f (i + 1) ≫ (chiB ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj
+            F).mapHomologicalComplex (ComplexShape.up ℤ)).obj X) i).hom =
+            biprod.lift ((Pi.lift (fun n : ℕ ↦ (F.mapHomologicalComplex (ComplexShape.up ℤ)).map
+              (gamma n))).f (i + 1)) 0) ∧
+          (F.mapDerivedCategory).map (DerivedCategory.Q.{wA}.map b ≫ thetaA.inv.app X) ≫
+              lambda.hom.app (DerivedCategory.Q.{wA}.obj X) ≫
+              LB.map ((@Functor.mapDerivedCategoryFactors _ _ _ _ _ _ _ _ ((Functor.whiskeringRight
+                ℕᵒᵖ _ _).obj F) inferInstance (⟨fun _ _ _ ↦ inferInstance⟩) (⟨fun _ _ _ ↦
+                inferInstance⟩)).hom.app X) =
+            F.mapDerivedCategoryFactors.hom.app Q ≫ DerivedCategory.Q.{wB}.map b' ≫ thetaB.inv.app
+              ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex (ComplexShape.up
+              ℤ)).obj X) := by
+  have : PreservesFiniteLimits ((Functor.whiskeringRight ℕᵒᵖ _ _).obj F) :=
+    ⟨fun _ _ _ ↦ inferInstance⟩
+  have : PreservesFiniteColimits ((Functor.whiskeringRight ℕᵒᵖ _ _).obj F) :=
+    ⟨fun _ _ _ ↦ inferInstance⟩
+  let Fc := F.mapHomologicalComplex (ComplexShape.up ℤ)
+  let Ft := ((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex
+    (ComplexShape.up ℤ)
+  let P := fun X : CochainComplex (ℕᵒᵖ ⥤ ringedSiteModules.{max uC vC r} R) ℤ ↦
+    fun n : ℕ ↦ X.asFunctor.obj (op n)
+  let PB := fun X : CochainComplex (ℕᵒᵖ ⥤ ringedSiteModules.{max uD vD s} S) ℤ ↦
+    fun n : ℕ ↦ X.asFunctor.obj (op n)
+  let a := fun X : CochainComplex (ℕᵒᵖ ⥤ ringedSiteModules.{max uC vC r} R) ℤ ↦
+    towerTransitionEndomorphism (K := P X)
+      (fun n ↦ X.asFunctor.map (homOfLE (Nat.le_succ n)).op)
+  let ab := fun X : CochainComplex (ℕᵒᵖ ⥤ ringedSiteModules.{max uD vD s} S) ℤ ↦
+    towerTransitionEndomorphism (K := PB X)
+      (fun n ↦ X.asFunctor.map (homOfLE (Nat.le_succ n)).op)
+  have hcA X i : (chiA X i).hom =
+      (eqToIso (congrArg (fun V ↦ V.X (i + 1)) (hAobj X))).hom ≫
+        (compatCoords (a X) i).hom := hcoord.1 X i
+  have hcB X i : (chiB X i).hom =
+      (eqToIso (congrArg (fun V ↦ V.X (i + 1)) (hBobj X))).hom ≫
+        (compatCoords (ab X) i).hom := hcoord.2 X i
+  have hd X i :
+      ((kappa X).hom.f (i + 1) ≫ (chiB (Ft.obj X) i).hom ≫ biprod.fst =
+        F.map ((chiA X i).hom ≫ biprod.fst) ≫ (psi X).hom.f (i + 1)) ∧
+      ((kappa X).hom.f (i + 1) ≫ (chiB (Ft.obj X) i).hom ≫ biprod.snd =
+        F.map ((chiA X i).hom ≫ biprod.snd) ≫ (psi X).hom.f i) := by
+    constructor
+    · apply product_component_ext (PB (Ft.obj X)) (i + 1)
+      intro n
+      have hh := congrArg (fun f ↦ f.f (i + 1)) (hpsi X n)
+      simp only [HomologicalComplex.comp_f] at hh
       calc
-        _ = F.mapDerivedCategory.map (thetaA.hom.app X) ≫
-            F.mapDerivedCategoryFactors.hom.app (HA.obj X) ≫
-            DerivedCategory.Q.map ((kappa X).hom ≫ p') := by
-          simpa only [Functor.map_comp, Category.assoc] using ht
-        _ = _ := by
-          rw [hproj, Functor.map_comp]
-          simp only [Functor.map_comp, Category.assoc]
-          dsimp only [Fc]
-          rw [← F.mapDerivedCategoryFactors_hom_naturality_assoc p]
-    · have hboundary := compatBoundary_map F (chiA X) (chiB (Ft.obj X))
-        (kappa X).hom (psi X).hom (hd X) δ δ' hδ hδ'
-      simpa only [Ft, Functor.comp_obj, Functor.map_comp, Iso.app_inv, Category.assoc] using
-        localizedBoundary DerivedCategory.Q DerivedCategory.Q Fc F.mapDerivedCategory
-          F.mapDerivedCategoryFactors (thetaA.app X) (thetaB.app (Ft.obj X))
-          (lambda.hom.app (DerivedCategory.Q.obj X) ≫
-            LB.map (((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapDerivedCategoryFactors.hom.app X))
-          (kappa X).hom (psi X).hom δ δ'
-          (by simpa only [Iso.app_hom, Category.assoc] using hsquare X)
-          hboundary
-  · intro X Q gamma hgamma
-    have hf : Pi.lift gamma ≫ a X = 0 := by
-      apply Pi.hom_ext
+        _ = F.map ((chiA X i).hom ≫ biprod.fst ≫
+            (Pi.π (fun n : ℕ ↦ X.asFunctor.obj (op n)) n).f (i + 1)) :=
+          (hkappa X i n).1
+        _ = _ := (F.map_comp ((chiA X i).hom ≫ biprod.fst) _).trans
+          (congrArg (fun z ↦ F.map ((chiA X i).hom ≫ biprod.fst) ≫ z) hh.symm)
+    · apply product_component_ext (PB (Ft.obj X)) i
       intro n
-      change (Pi.lift gamma ≫ (𝟙 _ - towerProductShift _)) ≫ Pi.π _ n = 0 ≫ Pi.π _ n
-      rw [Preadditive.comp_sub, Preadditive.sub_comp, Category.comp_id,
-        Pi.lift_comp_π, Category.assoc, towerProductShift, Pi.lift_comp_π, ← Category.assoc,
-        Pi.lift_comp_π, hgamma, sub_self, zero_comp]
-    let gamma' : ∀ n : ℕ, Fc.obj Q ⟶ (Ft.obj X).asFunctor.obj (op n) :=
-      fun n ↦ Fc.map (gamma n)
-    have hf' : Pi.lift gamma' ≫ ab (Ft.obj X) = 0 := by
-      apply Pi.hom_ext
-      intro n
-      have hg : gamma' (n + 1) ≫ (Ft.obj X).asFunctor.map
-          (homOfLE (Nat.le_succ n)).op = gamma' n := by
-        change Fc.map (gamma (n + 1)) ≫
-          Fc.map (X.asFunctor.map (homOfLE (Nat.le_succ n)).op) = Fc.map (gamma n)
-        rw [← Fc.map_comp, hgamma]
-      change (Pi.lift gamma' ≫ (𝟙 _ - towerProductShift _)) ≫ Pi.π _ n = 0 ≫ Pi.π _ n
-      rw [Preadditive.comp_sub, Preadditive.sub_comp, Category.comp_id,
-        Pi.lift_comp_π, Category.assoc, towerProductShift, Pi.lift_comp_π, ← Category.assoc,
-        Pi.lift_comp_π, hg, sub_self, zero_comp]
-    obtain ⟨b, hb⟩ := compatAugmentMaps (a X) (HA.obj X) (hAobj X) (chiA X)
-      (hcA X) (Pi.lift gamma) hf
-    obtain ⟨b', hb'⟩ := compatAugmentMaps (ab (Ft.obj X)) (HB.obj (Ft.obj X))
-      (hBobj (Ft.obj X)) (chiB (Ft.obj X)) (hcB (Ft.obj X)) (Pi.lift gamma') hf'
-    have hg : Fc.map (Pi.lift gamma) ≫ (psi X).hom = Pi.lift gamma' := by
-      apply Pi.hom_ext
-      intro n
-      rw [Category.assoc, hpsi]
-      change Fc.map (Pi.lift gamma) ≫ Fc.map _ = _
-      rw [← Fc.map_comp, Pi.lift_comp_π, Pi.lift_comp_π]
-    have hmap := compatAugment_map F (chiA X) (chiB (Ft.obj X))
-      (kappa X).hom (psi X).hom (hd X) (Pi.lift gamma) (Pi.lift gamma') b b' hb hb' hg
-    refine ⟨b, b', hb, hb', ?_⟩
-    change F.mapDerivedCategory.map (DerivedCategory.Q.map b ≫ thetaA.inv.app X) ≫
-      lambda.hom.app (DerivedCategory.Q.obj X) ≫
-      LB.map (((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapDerivedCategoryFactors.hom.app X) =
-      F.mapDerivedCategoryFactors.hom.app Q ≫ DerivedCategory.Q.map b' ≫
-        thetaB.inv.app (Ft.obj X)
-    exact localizedAugmentation DerivedCategory.Q DerivedCategory.Q Fc F.mapDerivedCategory
-      F.mapDerivedCategoryFactors (thetaA.app X) (thetaB.app (Ft.obj X))
-      (lambda.hom.app (DerivedCategory.Q.obj X) ≫
-        LB.map (((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapDerivedCategoryFactors.hom.app X))
-      (kappa X).hom (by simpa only [Iso.app_hom, Category.assoc] using hsquare X) b b' hmap
+      have hh := congrArg (fun f ↦ f.f i) (hpsi X n)
+      simp only [HomologicalComplex.comp_f] at hh
+      calc
+        _ = F.map ((chiA X i).hom ≫ biprod.snd ≫
+            (Pi.π (fun n : ℕ ↦ X.asFunctor.obj (op n)) n).f i) :=
+          (hkappa X i n).2
+        _ = _ := (F.map_comp ((chiA X i).hom ≫ biprod.snd) _).trans
+          (congrArg (fun z ↦ F.map ((chiA X i).hom ≫ biprod.snd) ≫ z) hh.symm)
+  have hf : Pi.lift gamma ≫ a X = 0 := by
+    apply Pi.hom_ext
+    intro n
+    change (Pi.lift gamma ≫ (𝟙 _ - towerProductShift _)) ≫ Pi.π _ n = 0 ≫ Pi.π _ n
+    rw [Preadditive.comp_sub, Preadditive.sub_comp, Category.comp_id,
+      Pi.lift_comp_π, Category.assoc, towerProductShift, Pi.lift_comp_π, ← Category.assoc,
+      Pi.lift_comp_π, hgamma, sub_self, zero_comp]
+  let gamma' : ∀ n : ℕ, Fc.obj Q ⟶ (Ft.obj X).asFunctor.obj (op n) :=
+    fun n ↦ Fc.map (gamma n)
+  have hf' : Pi.lift gamma' ≫ ab (Ft.obj X) = 0 := by
+    apply Pi.hom_ext
+    intro n
+    have hg : gamma' (n + 1) ≫ (Ft.obj X).asFunctor.map
+        (homOfLE (Nat.le_succ n)).op = gamma' n := by
+      change Fc.map (gamma (n + 1)) ≫
+        Fc.map (X.asFunctor.map (homOfLE (Nat.le_succ n)).op) = Fc.map (gamma n)
+      rw [← Fc.map_comp, hgamma]
+    change (Pi.lift gamma' ≫ (𝟙 _ - towerProductShift _)) ≫ Pi.π _ n = 0 ≫ Pi.π _ n
+    rw [Preadditive.comp_sub, Preadditive.sub_comp, Category.comp_id,
+      Pi.lift_comp_π, Category.assoc, towerProductShift, Pi.lift_comp_π, ← Category.assoc,
+      Pi.lift_comp_π, hg, sub_self, zero_comp]
+  obtain ⟨b, hb⟩ := compatAugmentMaps (a X) (HA.obj X) (hAobj X) (chiA X)
+    (hcA X) (Pi.lift gamma) hf
+  obtain ⟨b', hb'⟩ := compatAugmentMaps (ab (Ft.obj X)) (HB.obj (Ft.obj X))
+    (hBobj (Ft.obj X)) (chiB (Ft.obj X)) (hcB (Ft.obj X)) (Pi.lift gamma') hf'
+  have hg : Fc.map (Pi.lift gamma) ≫ (psi X).hom = Pi.lift gamma' := by
+    apply Pi.hom_ext
+    intro n
+    rw [Category.assoc, hpsi]
+    change Fc.map (Pi.lift gamma) ≫ Fc.map _ = _
+    rw [← Fc.map_comp, Pi.lift_comp_π, Pi.lift_comp_π]
+  have hmap := compatAugment_map F (chiA X) (chiB (Ft.obj X))
+    (kappa X).hom (psi X).hom (hd X) (Pi.lift gamma) (Pi.lift gamma') b b' hb hb' hg
+  refine ⟨b, b', hb, hb', ?_⟩
+  change F.mapDerivedCategory.map (DerivedCategory.Q.map b ≫ thetaA.inv.app X) ≫
+    lambda.hom.app (DerivedCategory.Q.obj X) ≫
+    LB.map (((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapDerivedCategoryFactors.hom.app X) =
+    F.mapDerivedCategoryFactors.hom.app Q ≫ DerivedCategory.Q.map b' ≫
+      thetaB.inv.app (Ft.obj X)
+  exact localizedAugmentation DerivedCategory.Q DerivedCategory.Q Fc F.mapDerivedCategory
+    F.mapDerivedCategoryFactors (thetaA.app X) (thetaB.app (Ft.obj X))
+    (lambda.hom.app (DerivedCategory.Q.obj X) ≫
+      LB.map (((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapDerivedCategoryFactors.hom.app X))
+    (kappa X).hom (by simpa only [Iso.app_hom, Category.assoc] using hsquare X) b b' hmap
+
+end RoosCompatibilityAux
+
+/-- Triangle and augmentation compatibility of a prescribed Roos square
+(Stacks, Tags 0940, 0941). -/
+theorem exactProductFunctorRoosCompatibility
+    {C : Type uC} [Category.{vC} C] (J : GrothendieckTopology C)
+    [HasSheafify J AddCommGrpCat.{max uC vC r}]
+    [J.WEqualsLocallyBijective AddCommGrpCat.{max uC vC r}] (R : Sheaf J RingCat.{max uC vC r})
+    {D : Type uD} [Category.{vD} D] (K : GrothendieckTopology D)
+    [HasSheafify K AddCommGrpCat.{max uD vD s}]
+    [K.WEqualsLocallyBijective AddCommGrpCat.{max uD vD s}] (S : Sheaf K RingCat.{max uD vD s})
+    (_hR : ∀ (U : Cᵒᵖ) (a b : R.obj.obj U), a * b = b * a)
+    (_hS : ∀ (U : Dᵒᵖ) (a b : S.obj.obj U), a * b = b * a)
+    [HasExactLimitsOfShape (Discrete ℕ) (ringedSiteModules.{max uC vC r} R)]
+    [HasExactLimitsOfShape (Discrete ℕ) (ringedSiteModules.{max uD vD s} S)]
+    [HasDerivedCategory.{wA} (ringedSiteModules.{max uC vC r} R)]
+    [HasDerivedCategory.{wA} (ℕᵒᵖ ⥤ ringedSiteModules.{max uC vC r} R)]
+    [HasDerivedCategory.{wB} (ringedSiteModules.{max uD vD s} S)]
+    [HasDerivedCategory.{wB} (ℕᵒᵖ ⥤ ringedSiteModules.{max uD vD s} S)]
+    (F : ringedSiteModules.{max uC vC r} R ⥤ ringedSiteModules.{max uD vD s} S)
+    [F.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
+    (_hphi : ∀ (M : ℕ → ringedSiteModules.{max uC vC r} R), IsIso (piComparison F M))
+    (LA : DerivedCategory.{wA} (ℕᵒᵖ ⥤ ringedSiteModules.{max uC vC r} R) ⥤ DerivedCategory.{wA}
+      (ringedSiteModules.{max uC vC r} R))
+    (LB : DerivedCategory.{wB} (ℕᵒᵖ ⥤ ringedSiteModules.{max uD vD s} S) ⥤ DerivedCategory.{wB}
+      (ringedSiteModules.{max uD vD s} S))
+    (etaA : HomologicalComplex.complexOfFunctorsToFunctorToComplex ⋙
+      (lim : (ℕᵒᵖ ⥤ CochainComplex (ringedSiteModules.{max uC vC r} R) ℤ) ⥤ CochainComplex
+        (ringedSiteModules.{max uC vC r} R) ℤ) ⋙ DerivedCategory.Q.{wA} ⟶ DerivedCategory.Q.{wA} ⋙
+        LA) (_hLA : LA.IsRightDerivedFunctor etaA
+      (HomologicalComplex.quasiIso (ℕᵒᵖ ⥤ ringedSiteModules.{max uC vC r} R) (ComplexShape.up ℤ)))
+    (etaB : HomologicalComplex.complexOfFunctorsToFunctorToComplex ⋙
+      (lim : (ℕᵒᵖ ⥤ CochainComplex (ringedSiteModules.{max uD vD s} S) ℤ) ⥤ CochainComplex
+        (ringedSiteModules.{max uD vD s} S) ℤ) ⋙ DerivedCategory.Q.{wB} ⟶ DerivedCategory.Q.{wB} ⋙
+        LB) (_hLB : LB.IsRightDerivedFunctor etaB
+      (HomologicalComplex.quasiIso (ℕᵒᵖ ⥤ ringedSiteModules.{max uD vD s} S) (ComplexShape.up ℤ)))
+    (HA : CochainComplex (ℕᵒᵖ ⥤ ringedSiteModules.{max uC vC r} R) ℤ ⥤ CochainComplex
+      (ringedSiteModules.{max uC vC r} R) ℤ) (HB : CochainComplex (ℕᵒᵖ ⥤ ringedSiteModules.{max uD
+      vD s} S) ℤ ⥤ CochainComplex (ringedSiteModules.{max uD vD s} S) ℤ)
+      (hAobj : ∀ X : CochainComplex (ℕᵒᵖ ⥤ ringedSiteModules.{max uC vC r} R) ℤ, HA.obj X =
+        (CochainComplex.mappingCone (towerTransitionEndomorphism (K := fun n : ℕ ↦ (X).asFunctor.obj
+        (op n)) (fun n : ℕ ↦ (X).asFunctor.map (homOfLE (Nat.le_succ n)).op)))⟦(-1 : ℤ)⟧)
+      (hBobj : ∀ X : CochainComplex (ℕᵒᵖ ⥤ ringedSiteModules.{max uD vD s} S) ℤ, HB.obj X =
+        (CochainComplex.mappingCone (towerTransitionEndomorphism (K := fun n : ℕ ↦ (X).asFunctor.obj
+        (op n)) (fun n : ℕ ↦ (X).asFunctor.map (homOfLE (Nat.le_succ n)).op)))⟦(-1 : ℤ)⟧)
+      (chiA : ∀ (X : CochainComplex (ℕᵒᵖ ⥤ ringedSiteModules.{max uC vC r} R) ℤ) (p : ℤ), (HA.obj
+        X).X (p + 1) ≅ (∏ᶜ (fun n : ℕ ↦ (X).asFunctor.obj (op n))).X (p + 1) ⊞ (∏ᶜ (fun n : ℕ ↦
+        (X).asFunctor.obj (op n))).X p)
+      (chiB : ∀ (X : CochainComplex (ℕᵒᵖ ⥤ ringedSiteModules.{max uD vD s} S) ℤ) (p : ℤ), (HB.obj
+        X).X (p + 1) ≅ (∏ᶜ (fun n : ℕ ↦ (X).asFunctor.obj (op n))).X (p + 1) ⊞ (∏ᶜ (fun n : ℕ ↦
+        (X).asFunctor.obj (op n))).X p)
+      (thetaA : DerivedCategory.Q.{wA} ⋙ LA ≅ HA ⋙ DerivedCategory.Q.{wA})
+      (thetaB : DerivedCategory.Q.{wB} ⋙ LB ≅ HB ⋙ DerivedCategory.Q.{wB})
+      (psi : ∀ X : CochainComplex (ℕᵒᵖ ⥤ ringedSiteModules.{max uC vC r} R) ℤ,
+        (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj (∏ᶜ (fun n : ℕ ↦ (X).asFunctor.obj (op
+        n))) ≅ (∏ᶜ (fun n : ℕ ↦ ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex
+        (ComplexShape.up ℤ)).obj X).asFunctor.obj (op n))))
+      (kappa : ∀ X : CochainComplex (ℕᵒᵖ ⥤ ringedSiteModules.{max uC vC r} R) ℤ,
+        (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj (HA.obj X) ≅ HB.obj
+        ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex (ComplexShape.up ℤ)).obj
+        X)) (lambda : LA ⋙ F.mapDerivedCategory ≅ (@Functor.mapDerivedCategory _ _ _ _ _ _ _ _
+        ((Functor.whiskeringRight ℕᵒᵖ _ _).obj F) inferInstance (⟨fun _ _ _ ↦ inferInstance⟩) (⟨fun
+        _ _ _ ↦ inferInstance⟩)) ⋙ LB) (hcoord :
+      (∀ (X : CochainComplex (ℕᵒᵖ ⥤ ringedSiteModules.{max uC vC r} R) ℤ) (p : ℤ), (chiA X p).hom =
+        (eqToIso (congrArg (fun V : CochainComplex (ringedSiteModules.{max uC vC r} R) ℤ ↦ V.X (p +
+          1)) (hAobj X))).hom ≫
+        ((CochainComplex.mappingCone (towerTransitionEndomorphism (K := fun n : ℕ ↦
+          (X).asFunctor.obj (op n)) (fun n : ℕ ↦ (X).asFunctor.map (homOfLE (Nat.le_succ
+          n)).op))).shiftFunctorObjXIso (-1) (p + 1) p (add_neg_cancel_right p 1).symm).hom ≫
+        (HomologicalComplex.homotopyCofiber.XIsoBiprod (towerTransitionEndomorphism (K := fun n : ℕ
+          ↦ (X).asFunctor.obj (op n)) (fun n : ℕ ↦ (X).asFunctor.map (homOfLE (Nat.le_succ n)).op))
+          p (p + 1) rfl).hom ≫ biprod.map (𝟙 _) (-𝟙 _)) ∧
+      (∀ (X : CochainComplex (ℕᵒᵖ ⥤ ringedSiteModules.{max uD vD s} S) ℤ) (p : ℤ), (chiB X p).hom =
+        (eqToIso (congrArg (fun V : CochainComplex (ringedSiteModules.{max uD vD s} S) ℤ ↦ V.X (p +
+          1)) (hBobj X))).hom ≫
+        ((CochainComplex.mappingCone (towerTransitionEndomorphism (K := fun n : ℕ ↦
+          (X).asFunctor.obj (op n)) (fun n : ℕ ↦ (X).asFunctor.map (homOfLE (Nat.le_succ
+          n)).op))).shiftFunctorObjXIso (-1) (p + 1) p (add_neg_cancel_right p 1).symm).hom ≫
+        (HomologicalComplex.homotopyCofiber.XIsoBiprod (towerTransitionEndomorphism (K := fun n : ℕ
+          ↦ (X).asFunctor.obj (op n)) (fun n : ℕ ↦ (X).asFunctor.map (homOfLE (Nat.le_succ n)).op))
+          p (p + 1) rfl).hom ≫ biprod.map (𝟙 _) (-𝟙 _))) (hpsi :
+      (∀ (X : CochainComplex (ℕᵒᵖ ⥤ ringedSiteModules.{max uC vC r} R) ℤ) (n : ℕ), (psi X).hom ≫
+        Pi.π (fun k : ℕ ↦ ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex
+        (ComplexShape.up ℤ)).obj X).asFunctor.obj (op k)) n =
+        (F.mapHomologicalComplex (ComplexShape.up ℤ)).map (Pi.π (fun k : ℕ ↦ X.asFunctor.obj (op k))
+          n))) (hkappa :
+      (∀ (X : CochainComplex (ℕᵒᵖ ⥤ ringedSiteModules.{max uC vC r} R) ℤ) (p : ℤ) (n : ℕ),
+        (kappa X).hom.f (p + 1) ≫ (chiB ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj
+          F).mapHomologicalComplex (ComplexShape.up ℤ)).obj X) p).hom ≫ biprod.fst ≫
+            (Pi.π (fun k : ℕ ↦ ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex
+              (ComplexShape.up ℤ)).obj X).asFunctor.obj (op k)) n).f (p + 1) =
+          F.map ((chiA X p).hom ≫ biprod.fst ≫
+            (Pi.π (fun k : ℕ ↦ X.asFunctor.obj (op k)) n).f (p + 1)) ∧
+        (kappa X).hom.f (p + 1) ≫ (chiB ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj
+          F).mapHomologicalComplex (ComplexShape.up ℤ)).obj X) p).hom ≫ biprod.snd ≫
+            (Pi.π (fun k : ℕ ↦ ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex
+              (ComplexShape.up ℤ)).obj X).asFunctor.obj (op k)) n).f p =
+          F.map ((chiA X p).hom ≫ biprod.snd ≫ (Pi.π (fun k : ℕ ↦ X.asFunctor.obj (op k)) n).f p)))
+    (hsquare : (∀ X : CochainComplex (ℕᵒᵖ ⥤ ringedSiteModules.{max uC vC r} R) ℤ,
+        (F.mapDerivedCategory).map (thetaA.hom.app X) ≫ F.mapDerivedCategoryFactors.hom.app (HA.obj
+          X) ≫ DerivedCategory.Q.{wB}.map (kappa X).hom =
+          lambda.hom.app (DerivedCategory.Q.{wA}.obj X) ≫
+            LB.map ((@Functor.mapDerivedCategoryFactors _ _ _ _ _ _ _ _ ((Functor.whiskeringRight
+              ℕᵒᵖ _ _).obj F) inferInstance (⟨fun _ _ _ ↦ inferInstance⟩) (⟨fun _ _ _ ↦
+              inferInstance⟩)).hom.app X) ≫
+            thetaB.hom.app ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex
+              (ComplexShape.up ℤ)).obj X))) :
+      (∀ X : CochainComplex (ℕᵒᵖ ⥤ ringedSiteModules.{max uC vC r} R) ℤ,
+        ∃ (p : HA.obj X ⟶ (∏ᶜ (fun n : ℕ ↦ (X).asFunctor.obj (op n)))) (p' : HB.obj
+          ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex (ComplexShape.up ℤ)).obj
+          X) ⟶ (∏ᶜ (fun n : ℕ ↦ ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex
+          (ComplexShape.up ℤ)).obj X).asFunctor.obj (op n))))
+          (delta : (∏ᶜ (fun n : ℕ ↦ (X).asFunctor.obj (op n))) ⟶ (HA.obj X)⟦(1 : ℤ)⟧)
+          (delta' : (∏ᶜ (fun n : ℕ ↦ ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj
+            F).mapHomologicalComplex (ComplexShape.up ℤ)).obj X).asFunctor.obj (op n))) ⟶ (HB.obj
+            ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex (ComplexShape.up
+            ℤ)).obj X))⟦(1 : ℤ)⟧), (∀ i : ℤ, p.f (i + 1) = (chiA X i).hom ≫ biprod.fst) ∧
+          (∀ i : ℤ, p'.f (i + 1) = (chiB ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj
+            F).mapHomologicalComplex (ComplexShape.up ℤ)).obj X) i).hom ≫ biprod.fst) ∧
+          (∀ i : ℤ, delta.f i ≫ ((HA.obj X).shiftFunctorObjXIso 1 i (i + 1) rfl).hom ≫
+            (chiA X i).hom = -biprod.inr) ∧
+          (∀ i : ℤ, delta'.f i ≫ ((HB.obj ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj
+            F).mapHomologicalComplex (ComplexShape.up ℤ)).obj X)).shiftFunctorObjXIso 1 i (i + 1)
+            rfl).hom ≫
+            (chiB ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex (ComplexShape.up
+              ℤ)).obj X) i).hom = -biprod.inr) ∧ lambda.hom.app (DerivedCategory.Q.{wA}.obj X) ≫
+              LB.map ((@Functor.mapDerivedCategoryFactors _ _ _ _ _ _ _ _ ((Functor.whiskeringRight
+                ℕᵒᵖ _ _).obj F) inferInstance (⟨fun _ _ _ ↦ inferInstance⟩) (⟨fun _ _ _ ↦
+                inferInstance⟩)).hom.app X) ≫
+              thetaB.hom.app ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex
+                (ComplexShape.up ℤ)).obj X) ≫ DerivedCategory.Q.{wB}.map p' =
+            (F.mapDerivedCategory).map (thetaA.hom.app X ≫ DerivedCategory.Q.{wA}.map p) ≫
+              F.mapDerivedCategoryFactors.hom.app (∏ᶜ (fun n : ℕ ↦ (X).asFunctor.obj (op n))) ≫
+                DerivedCategory.Q.{wB}.map (psi X).hom ∧
+          (F.mapDerivedCategory).map (DerivedCategory.Q.{wA}.map delta ≫
+            (DerivedCategory.Q.{wA}.commShiftIso (1 : ℤ)).hom.app (HA.obj X) ≫
+              (thetaA.inv.app X)⟦(1 : ℤ)⟧') ≫
+              (F.mapDerivedCategory.commShiftIso (1 : ℤ)).hom.app (LA.obj
+                (DerivedCategory.Q.{wA}.obj X)) ≫
+              (lambda.hom.app (DerivedCategory.Q.{wA}.obj X))⟦(1 : ℤ)⟧' ≫
+              (LB.map ((@Functor.mapDerivedCategoryFactors _ _ _ _ _ _ _ _ ((Functor.whiskeringRight
+                ℕᵒᵖ _ _).obj F) inferInstance (⟨fun _ _ _ ↦ inferInstance⟩) (⟨fun _ _ _ ↦
+                inferInstance⟩)).hom.app X))⟦(1 : ℤ)⟧' =
+            F.mapDerivedCategoryFactors.hom.app (∏ᶜ (fun n : ℕ ↦ (X).asFunctor.obj (op n))) ≫
+              DerivedCategory.Q.{wB}.map (psi X).hom ≫
+              DerivedCategory.Q.{wB}.map delta' ≫ (DerivedCategory.Q.{wB}.commShiftIso (1 :
+                ℤ)).hom.app (HB.obj ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj
+                F).mapHomologicalComplex (ComplexShape.up ℤ)).obj X)) ≫
+              (thetaB.inv.app ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex
+                (ComplexShape.up ℤ)).obj X))⟦(1 : ℤ)⟧') ∧
+      (∀ (X : CochainComplex (ℕᵒᵖ ⥤ ringedSiteModules.{max uC vC r} R) ℤ) (Q : CochainComplex
+        (ringedSiteModules.{max uC vC r} R) ℤ) (gamma : ∀ n : ℕ, Q ⟶ X.asFunctor.obj (op n))
+        (_hgamma : ∀ n : ℕ, gamma (n + 1) ≫ X.asFunctor.map (homOfLE (Nat.le_succ n)).op = gamma n),
+        ∃ (b : Q ⟶ HA.obj X) (b' : (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj Q ⟶ HB.obj
+          ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex (ComplexShape.up ℤ)).obj
+          X)), (∀ i : ℤ, b.f (i + 1) ≫ (chiA X i).hom = biprod.lift ((Pi.lift gamma).f (i + 1)) 0) ∧
+          (∀ i : ℤ, b'.f (i + 1) ≫ (chiB ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj
+            F).mapHomologicalComplex (ComplexShape.up ℤ)).obj X) i).hom =
+            biprod.lift ((Pi.lift (fun n : ℕ ↦ (F.mapHomologicalComplex (ComplexShape.up ℤ)).map
+              (gamma n))).f (i + 1)) 0) ∧
+          (F.mapDerivedCategory).map (DerivedCategory.Q.{wA}.map b ≫ thetaA.inv.app X) ≫
+              lambda.hom.app (DerivedCategory.Q.{wA}.obj X) ≫
+              LB.map ((@Functor.mapDerivedCategoryFactors _ _ _ _ _ _ _ _ ((Functor.whiskeringRight
+                ℕᵒᵖ _ _).obj F) inferInstance (⟨fun _ _ _ ↦ inferInstance⟩) (⟨fun _ _ _ ↦
+                inferInstance⟩)).hom.app X) =
+            F.mapDerivedCategoryFactors.hom.app Q ≫ DerivedCategory.Q.{wB}.map b' ≫ thetaB.inv.app
+              ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex (ComplexShape.up
+              ℤ)).obj X))  := by
+  refine ⟨fun X ↦ ?_, fun X Q gamma hgamma ↦ ?_⟩
+  · exact exactProductFunctorRoosCompatibility_triangle.{uC, vC, r, uD, vD, s, wA, wB}
+      J R K S F LA LB HA HB hAobj hBobj chiA chiB thetaA thetaB psi kappa lambda hcoord hpsi
+      hkappa hsquare X
+  · exact exactProductFunctorRoosCompatibility_augmentation.{uC, vC, r, uD, vD, s, wA, wB}
+      J R K S F LA LB HA HB hAobj hBobj chiA chiB thetaA thetaB psi kappa lambda hcoord hpsi
+      hkappa hsquare X Q gamma hgamma
 
 end CategoryTheory
