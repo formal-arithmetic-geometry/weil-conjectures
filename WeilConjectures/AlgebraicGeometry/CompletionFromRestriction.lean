@@ -11,6 +11,7 @@ public import WeilConjectures.AlgebraicGeometry.CoherentFormalModule
 public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
 public import Mathlib.AlgebraicGeometry.Morphisms.FiniteType
 import WeilConjectures.AlgebraicGeometry.ClosedImmersionPowerQuotient
+import Mathlib.CategoryTheory.Functor.OfSequence
 
 /-! # Completion comparison from a normalized restriction functor
 
@@ -269,35 +270,18 @@ theorem completion_from_restriction {A : Type v} [CommRing A] [IsNoetherianRing 
         CoherentThickeningSystem.evaluation, ObjectProperty.ι_map] at hb
       exact hb
     · exact (r n).hom.naturality a
-  have ht (F : CoherentModules X) (a b : ℕ) (h : b ≤ a) :
-      (formalCompletionSystem J F.obj).map (homOfLE h).op ≫ (e F b).hom =
-        (e F a).hom ≫ (S.obj F).obj.map (homOfLE h).op := by
-    induction h with
-    | refl => simp
-    | @step a h ih =>
-      have hh : (homOfLE (Nat.le_succ_of_le h)).op =
-          (homOfLE (Nat.le_succ a)).op ≫ (homOfLE h).op := Subsingleton.elim _ _
-      rw [hh, Functor.map_comp, Functor.map_comp, Category.assoc, ih]
-      rw [← Category.assoc]
-      rw [← Category.assoc (e F a.succ).hom]
-      apply congrArg (· ≫ (S.obj F).obj.map (homOfLE h).op)
-      apply (cancel_epi (cokernel.π
-        (Scheme.idealModuleProductι (Scheme.idealSheafPower J.toModulesι (a + 2)).2
-          F.obj))).1
-      simpa [formalCompletionSystem, formalModuleQuotientMap, formalModuleQuotientπ,
-        Category.assoc] using (hs F a).symm
   let eF (F : CoherentModules X) : (formalCompletionSystem J F.obj) ≅ (S.obj F).obj :=
-    NatIso.ofComponents (fun n ↦ e F n.unop) (by
-      intro a b g
-      have hg : g = (homOfLE (leOfHom g.unop)).op := Subsingleton.elim _ _
-      simpa only [hg] using ht F a.unop b.unop (leOfHom g.unop))
-  let ρ : completion X J ≅ S := NatIso.ofComponents
-    (fun F ↦ ObjectProperty.isoMk _ (eF F)) (by
-      intro F G a
-      apply ObjectProperty.hom_ext
-      apply NatTrans.ext
-      funext n
-      exact hn F G a n.unop)
+    NatIso.ofComponents (fun n ↦ e F n.unop) (fun g ↦
+      (NatTrans.ofOpSequence (F := formalCompletionSystem J F.obj) (G := (S.obj F).obj)
+        (fun n ↦ (e F n).hom) (fun a ↦ by
+          apply (cancel_epi (cokernel.π
+            (Scheme.idealModuleProductι (Scheme.idealSheafPower J.toModulesι (a + 2)).2
+              F.obj))).1
+          simpa [formalCompletionSystem, formalModuleQuotientMap, formalModuleQuotientπ,
+            Category.assoc] using (hs F a).symm)).naturality g)
+  let ρ : completion X J ≅ S := NatIso.ofComponents (fun F ↦ ObjectProperty.isoMk _ (eF F))
+    (fun a ↦ by
+      apply ObjectProperty.hom_ext; apply NatTrans.ext; funext n; exact hn _ _ a n.unop)
   exact ⟨ρ, he⟩
 
 end
