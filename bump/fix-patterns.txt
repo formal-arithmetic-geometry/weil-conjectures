@@ -190,3 +190,11 @@ Earlier mistakes on this branch to watch for
 - "The current module only contains private declarations" (linter.privateModule) usually means the
   public declarations failed to elaborate: fix the errors first.
 - `simp; rfl` giving "No goals to be solved": drop the `rfl`.
+- `Over.comp_left` takes only the two morphisms: `Over.comp_left _ _ _ φ ψ` -> `Over.comp_left φ ψ`.
+- A type ascription `(e : T)` cannot fix a HasDerivedCategory/universe metavariable in an iso chain:
+  use a typed `let e₁ : X ≅ Y := …`.
+- Kernel memory blow-up (exit 137 in the build, fast elaboration): proofs inside exposed def bodies
+  are now `Foo._proof_N` constants; a `rfl`/`eq_1` equating such a body with the inline expression
+  can make the kernel unfold `eqToHom` under `NatTrans.app`/`Iso.hom`/`≫`. Fix: private lemma taking
+  two copies of each proof, identify them with `obtain rfl : p₁ = p₂ := rfl`, close with `rfl`
+  (see `presentationIdentityMap_congr` in AlgebraicGeometry/DerivedEtaleCohomologyLimit.lean).
