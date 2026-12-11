@@ -91,7 +91,7 @@ for `E` by dévissage to lisse sheaves on connected regular schemes, which have 
 theorem hasUniformConstructibleExtBound_padicSubfieldRingObj_of_perfectField [PerfectField k]
     (E : FiniteIntermediateField ℓ) (hk : Finite k ∨ IsSepClosed k) :
     HasUniformConstructibleExtBound
-      (condensedRingObj (Profinite.continuousMapRingObj.{u} E.1) X) := by
+      (condensedRingObj (Profinite.continuousMapRingObj.{u} E.val) X) := by
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian aX
   have : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace aX
   have : IsNoetherian X := {}
@@ -99,7 +99,7 @@ theorem hasUniformConstructibleExtBound_padicSubfieldRingObj_of_perfectField [Pe
     (hasUniformConstructibleExtBound_padicIntegersRingObj_of_hasFiniteCohomologicalDimension ℓ E
       aX (hasFiniteCohomologicalDimension_residueFieldCoeff ℓ E hk))
     (CondensedRing.hasConstructibleExtContinuity_padicIntegersRingObj_of_locallyOfFiniteType ℓ
-      E.1 aX)
+      E.val aX)
 
 /-- For a finite subextension `E ⊆ ℚ̄_ℓ` of
 `ℚ_ℓ`. A finite field is perfect; for `k` separably closed, the base change
@@ -109,7 +109,7 @@ inseparable, along which the bound descends
 theorem hasUniformConstructibleExtBound_padicSubfieldRingObj_of_locallyOfFiniteType
     (E : FiniteIntermediateField ℓ) (hk : Finite k ∨ IsSepClosed k) :
     HasUniformConstructibleExtBound
-      (condensedRingObj (Profinite.continuousMapRingObj.{u} E.1) X) := by
+      (condensedRingObj (Profinite.continuousMapRingObj.{u} E.val) X) := by
   rcases hk with hk | hk
   · exact hasUniformConstructibleExtBound_padicSubfieldRingObj_of_perfectField ℓ aX E (Or.inl hk)
   · let φ := Spec.map (CommRingCat.ofHom (algebraMap k (AlgebraicClosure k)))
