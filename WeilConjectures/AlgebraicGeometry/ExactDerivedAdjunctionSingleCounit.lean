@@ -151,4 +151,33 @@ theorem exact_derivedAdjunction_single_counit {T : A ⥤ B} {H : B ⥤ A}
   simpa only [Functor.map_comp, Category.assoc] using
     hterm adj L
 
+/-- For an exact left adjoint `T` and an exact right adjoint `H`, the derived adjunction sends a
+morphism `T (X[0]) ≅ (T X)[0] ⟶ L[0]` to the image of its ordinary adjunct, up to the single
+comparison of `H`. -/
+theorem exact_derivedAdjunction_single_homEquiv {T : A ⥤ B} {H : B ⥤ A}
+    [T.Additive] [H.Additive]
+    [PreservesFiniteLimits T] [PreservesFiniteColimits T]
+    [PreservesFiniteLimits H] [PreservesFiniteColimits H]
+    (adj : T ⊣ H) (X : A) (L : B) (f : T.obj X ⟶ L) :
+    adj.mapDerivedCategoryRightDerivedAdjunction.homEquiv _ _
+        ((T.mapDerivedCategorySingleFunctor 0).hom.app X ≫
+          (DerivedCategory.singleFunctor B 0).map f) ≫
+      H.singleFunctorCompRightDerivedFunctorIso.hom.app L =
+    (DerivedCategory.singleFunctor A 0).map (adj.homEquiv X L f) := by
+  have h : adj.mapDerivedCategoryRightDerivedAdjunction.homEquiv _ _
+      ((T.mapDerivedCategorySingleFunctor 0).hom.app X ≫
+        (DerivedCategory.singleFunctor B 0).map f) =
+      (DerivedCategory.singleFunctor A 0).map (adj.homEquiv X L f) ≫
+        H.singleFunctorCompRightDerivedFunctorIso.inv.app L := by
+    rw [Adjunction.homEquiv_apply_eq, Adjunction.homEquiv_counit, Functor.map_comp,
+      Category.assoc, exact_derivedAdjunction_single_counit]
+    have hn := (T.mapDerivedCategorySingleFunctor 0).hom.naturality (adj.homEquiv X L f)
+    dsimp only [Functor.comp_map, Functor.comp_obj] at hn
+    rw [reassoc_of% hn, ← Functor.map_comp]
+    congr 2
+    exact ((adj.homEquiv X L).symm_apply_apply f).symm.trans
+      (adj.homEquiv_counit (g := adj.homEquiv X L f))
+  rw [h, Category.assoc, Iso.inv_hom_id_app]
+  exact Category.comp_id _
+
 end CategoryTheory.Adjunction

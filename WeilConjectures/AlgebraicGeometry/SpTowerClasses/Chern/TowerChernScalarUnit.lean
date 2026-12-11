@@ -8,6 +8,7 @@ module
 public import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Class.TowerClassCoefficients
 import WeilConjectures.Algebra.Homology.Scalar.ScalarExtensionConstraintCoherence
 import Mathlib.Algebra.Homology.Monoidal
+import WeilConjectures.CategoryTheory.DerivedCategory.SingleCounitComparison
 
 /-! # The scalar comparison on the coefficient unit
 
@@ -33,7 +34,8 @@ attribute [local instance] SheafOfModules.isMonoidal_W_independentCoefficients
   SheafOfModules.preservesZeroMorphisms_curriedTensor_independentCoefficients
   SheafOfModules.preservesZeroMorphisms_curriedTensor_obj_independentCoefficients
 
-private theorem coefficientKFlat (T : Scheme.{u})
+/-- The coefficient unit, as a single complex, is K-flat. -/
+theorem coefficient_isKFlat (T : Scheme.{u})
     (R : ℕᵒᵖ ⥤ Sheaf (Scheme.ProEt.topology T) CommRingCat.{u + 1}) :
     CochainComplex.IsKFlatIndependentCoefficients
       (R := SemilinearSections.systemRing.{u + 1, u, u + 1}
@@ -43,29 +45,6 @@ private theorem coefficientKFlat (T : Scheme.{u})
   intro F hF i
   exact HomologicalComplex.ExactAt.of_iso (e := (HomologicalComplex.rightUnitor F).symm)
     (hF i)
-
-private theorem singleAdjunct
-    {C : Type a} [Category.{b} C] [Abelian C]
-    {D : Type c} [Category.{d} D] [Abelian D]
-    {F : C ⥤ D} {G : D ⥤ C} [F.Additive] [G.Additive]
-    (adj : F ⊣ G) {X : C} {Y : D} (f : F.obj X ⟶ Y) :
-    ((adj.mapHomologicalComplex (.up ℤ)).homEquiv
-      ((HomologicalComplex.single C (.up ℤ) 0).obj X)
-      ((HomologicalComplex.single D (.up ℤ) 0).obj Y))
-        ((HomologicalComplex.singleMapHomologicalComplex F (.up ℤ) 0).hom.app X ≫
-          (HomologicalComplex.single D (.up ℤ) 0).map f) ≫
-        (HomologicalComplex.singleMapHomologicalComplex G (.up ℤ) 0).hom.app Y =
-      (HomologicalComplex.single C (.up ℤ) 0).map ((adj.homEquiv X Y) f) := by
-  apply HomologicalComplex.from_single_hom_ext
-  simp only [Adjunction.homEquiv_unit, HomologicalComplex.comp_f,
-    Adjunction.mapHomologicalComplex_unit_app_f, Functor.mapHomologicalComplex_map_f,
-    HomologicalComplex.singleMapHomologicalComplex_hom_app_self,
-    HomologicalComplex.single_map_f_self, Functor.map_comp, Category.assoc]
-  simp only [← G.map_comp_assoc, Iso.inv_hom_id_assoc]
-  rw [G.map_comp]
-  simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
-  erw [← adj.unit.naturality_assoc]
-  rfl
 
 /-- Scalar extension carries the coefficient unit to the coefficient unit, with
 its comparison fixed by the ordinary quotient ring map. -/
@@ -89,7 +68,7 @@ theorem exists_normalizedScalarUnit (l : ℕ) [Fact l.Prime]
     eqToIso (s.model.obj_eq _) ≪≫ d.unitIso
   let P := (HomologicalComplex.single (Systems T (Rrings l T)) (.up ℤ) 0).obj
     (coefficient T (Rrings l T))
-  have hP := coefficientKFlat T (Rrings l T)
+  have hP := coefficient_isKFlat T (Rrings l T)
   have := s.model.computes P hP
   let e : s.T.obj (unit T (Rrings l T)) ≅ unit T (Arings l E T) :=
     s.T.mapIso ((DerivedCategory.singleFunctorIsoCompQ _ 0).app _) ≪≫
@@ -143,7 +122,7 @@ theorem exists_normalizedScalarUnit (l : ℕ) [Fact l.Prime]
         (coefficient T (Arings l E T)) =
       (HomologicalComplex.single _ (.up ℤ) 0).map
         ((s.ordinaryAdjunction.homEquiv _ _) e₀.hom) := by
-    exact singleAdjunct s.ordinaryAdjunction e₀.hom
+    exact s.ordinaryAdjunction.mapHomologicalComplex_homEquiv_single e₀.hom
   have he : e.hom = s.model.ε.app P ≫ DerivedCategory.Q.map f := by
     simp only [e, f, Iso.trans_hom, Functor.mapIso_hom, asIso_hom,
       DerivedCategory.singleFunctorIsoCompQ, Iso.app_hom, Iso.app_inv, Iso.symm_hom,
