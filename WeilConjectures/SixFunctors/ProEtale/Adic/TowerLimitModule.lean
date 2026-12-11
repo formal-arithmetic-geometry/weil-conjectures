@@ -64,8 +64,8 @@ noncomputable def limitAddEquivTowerLimit : ↑(limit G) ≃+ towerLimit G where
     fun n ↦ by
       simp only [AddEquiv.symm_apply_apply]
       rw [← ConcreteCategory.comp_apply, limit.w]⟩
-  invFun x := towerLimitMk (fun n ↦ (DiscreteShrink.addEquiv _).symm (x.1 n))
-    ((mem_towerLimit_iff G _).1 x.2)
+  invFun x := towerLimitMk (fun n ↦ (DiscreteShrink.addEquiv _).symm (x.val n))
+    ((mem_towerLimit_iff G _).1 x.property)
   left_inv z := Concrete.limit_ext _ _ _ fun ⟨n⟩ ↦ by
     simp only [limit_π_towerLimitMk, AddEquiv.symm_apply_apply]
   right_inv x := Subtype.ext (funext fun n ↦ by
@@ -76,7 +76,7 @@ noncomputable def limitAddEquivTowerLimit : ↑(limit G) ≃+ towerLimit G where
 
 @[simp]
 lemma limitAddEquivTowerLimit_apply_coe (z : ↑(limit G)) (n : ℕ) :
-    (limitAddEquivTowerLimit G z).1 n = DiscreteShrink.addEquiv _ (limit.π G (op n) z) :=
+    (limitAddEquivTowerLimit G z).val n = DiscreteShrink.addEquiv _ (limit.π G (op n) z) :=
   rfl
 
 /-- The `Λ`-module structure on the compatible families, transported from `lim G`. -/
@@ -118,13 +118,13 @@ noncomputable abbrev towerLimitModuleOf : Module R (towerLimit G) :=
 
 lemma towerLimit_smul_apply (r : R) (x : towerLimit G) (n : ℕ) :
     letI := towerLimitModuleOf G φ
-    (r • x).1 n = DiscreteShrink.addEquiv _
-      (φ r • (DiscreteShrink.addEquiv _).symm (x.1 n)) := by
-  change (limitAddEquivTowerLimit G (φ r • (limitAddEquivTowerLimit G).symm x)).1 n = _
+    (r • x).val n = DiscreteShrink.addEquiv _
+      (φ r • (DiscreteShrink.addEquiv _).symm (x.val n)) := by
+  change (limitAddEquivTowerLimit G (φ r • (limitAddEquivTowerLimit G).symm x)).val n = _
   rw [limitAddEquivTowerLimit_apply_coe, map_smul]
   exact congrArg (fun z ↦ DiscreteShrink.addEquiv _ (φ r • z))
-    (limit_π_towerLimitMk (fun n ↦ (DiscreteShrink.addEquiv _).symm (x.1 n))
-      ((mem_towerLimit_iff G _).1 x.2) n)
+    (limit_π_towerLimitMk (fun n ↦ (DiscreteShrink.addEquiv _).symm (x.val n))
+      ((mem_towerLimit_iff G _).1 x.property) n)
 
 /-- The compatible families form a finite `R`-module if `lim G` is a finite `Λ`-module. -/
 lemma towerLimit_finite_of_ringEquiv [Module.Finite Λ ↑(limit G)] :
@@ -157,7 +157,7 @@ lemma towerLimit_continuousSMul
       DiscreteShrink.addEquiv _ (φ p.1 • (DiscreteShrink.addEquiv _).symm p.2) :=
     continuous_prod_of_discrete_right.2 fun d ↦
       ((hG n ((DiscreteShrink.addEquiv _).symm d)).comp (DiscreteShrink.addEquiv _)).continuous
-  have hx : Continuous fun p : R × towerLimit G ↦ (p.1, p.2.1 n) :=
+  have hx : Continuous fun p : R × towerLimit G ↦ (p.1, p.2.val n) :=
     continuous_fst.prodMk ((continuous_apply n).comp (continuous_subtypeVal.comp continuous_snd))
   exact (hg.comp hx).congr fun p ↦ (towerLimit_smul_apply G φ p.1 p.2 n).symm
 

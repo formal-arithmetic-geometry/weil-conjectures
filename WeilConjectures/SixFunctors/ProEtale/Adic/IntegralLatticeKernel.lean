@@ -67,7 +67,7 @@ theorem exists_continuous_retraction [FiniteDimensional ℚ_[l] F] (h : E ≤ F)
   have hl : (l : ℚ_[l]) ^ c ≠ 0 := pow_ne_zero _ (Nat.cast_ne_zero.2 (Fact.out : l.Prime).ne_zero)
   have hmem (y : integers l F) : ‖(l : ℚ_[l]) ^ c * π' (y : F)‖ ≤ 1 := by
     have hy : ‖(y : F)‖ ≤ 1 := by
-      have := y.2
+      have := y.property
       rw [mem_integers_iff, ← NNReal.coe_le_coe, coe_nnNorm] at this
       exact this
     have h1 := π'.le_opNorm (y : F)
@@ -144,14 +144,14 @@ variable {T Y S : Scheme.{u}} {g : T ⟶ Y} {i : ℕ} {q : S ⟶ Y} {F : AdicShe
   (e : AdicAbIdentification g i F q) (E : FiniteIntermediateField l)
   {M : Type} [TopologicalSpace M] [AddCommGroup M] [IsTopologicalAddGroup M]
   (θ : continuousMapAddSheaf S M ⟶ (q)^*[Ab.{u + 1}].obj (((g)_*[Ab.{u + 1}].rightDerived i).obj
-    ((sheafCompose _ (forget₂ RingCat.{u + 1} Ab.{u + 1})).obj (padicIntegersSheaf T l E.1))))
+    ((sheafCompose _ (forget₂ RingCat.{u + 1} Ab.{u + 1})).obj (padicIntegersSheaf T l E.val))))
 
 include e in
 /-- **The kernel of `ψ_W` is torsion over a qcqs `W`**, for `ℤ_ℓ → 𝒪_E` surjective and `θ` an
 isomorphism: a function `t` with `ψ(t) = 0` is killed by a power of `ℓ`. -/
 theorem exists_pow_smul_eq_zero_of_integralLatticeSections_eq_zero_of_qcqs
     [QuasiCompact g] [QuasiSeparated g] [IsIso θ]
-    (hsurj : Function.Surjective (integersPadicIntHom l E.1))
+    (hsurj : Function.Surjective (integersPadicIntHom l E.val))
     (W : S.ProEt) [CompactSpace W.left] [QuasiSeparatedSpace W.left] (t : C(W.left, M))
     (ht : integralLatticeSectionsOfIdentification e E θ W t = 0) :
     ∃ n : ℕ, l ^ n • t = 0 := by
@@ -159,7 +159,7 @@ theorem exists_pow_smul_eq_zero_of_integralLatticeSections_eq_zero_of_qcqs
   have hy : Φ.map (adicConstantSheafLeg T l E 0) (θ.hom.app (op W) (ULift.up t)) = 0 := by
     rw [← iso_hom_integralLatticeSectionsOfIdentification, ht, map_zero]
   obtain ⟨F', h, m, hm⟩ := exists_pow_smul_map_eq_zero_of_adicConstantSheafLeg g q i W l _ hy
-  have := F'.2
+  have := F'.property
   obtain ⟨c, r, hr⟩ := exists_padicIntegersSheafMapOfLE_comp_eq_smul (X := T) h hsurj
   have hθ : Function.Bijective (θ.hom.app (op W)) :=
     (ConcreteCategory.isIso_iff_bijective _).1 (inferInstanceAs (IsIso
@@ -169,7 +169,7 @@ theorem exists_pow_smul_eq_zero_of_integralLatticeSections_eq_zero_of_qcqs
   rw [map_nsmul, ← ConcreteCategory.comp_apply, ← Φ.map_comp, hr, Functor.map_nsmul,
     CategoryTheory.Functor.map_id, map_zero] at h1
   have h2 (y : Φ.obj _) : (l ^ c • 𝟙 (Φ.obj ((sheafCompose _ (forget₂ RingCat.{u + 1}
-      Ab.{u + 1})).obj (padicIntegersSheaf T l E.1))) : Φ.obj _ ⟶ Φ.obj _) y = l ^ c • y := rfl
+      Ab.{u + 1})).obj (padicIntegersSheaf T l E.val))) : Φ.obj _ ⟶ Φ.obj _) y = l ^ c • y := rfl
   rw [h2] at h1
   change θ.hom.app (op W) (l ^ (m + c) • ULift.up t) = θ.hom.app (op W) 0
   rw [map_zero, map_nsmul, pow_add, mul_smul]
@@ -181,8 +181,8 @@ include e in
 and `θ` an isomorphism: a function `t` with `ψ(t) = 0` is killed by a power of `ℓ`. -/
 theorem exists_pow_smul_eq_zero_of_integralLatticeSections_eq_zero
     [QuasiCompact g] [QuasiSeparated g] [IsIso θ]
-    (hsurj : Function.Surjective (integersPadicIntHom l E.1)) [Module (integers l E.1) M]
-    [Module.Finite (integers l E.1) M] (U : S.ProEt) (t : C(U.left, M))
+    (hsurj : Function.Surjective (integersPadicIntHom l E.val)) [Module (integers l E.val) M]
+    [Module.Finite (integers l E.val) M] (U : S.ProEt) (t : C(U.left, M))
     (ht : integralLatticeSectionsOfIdentification e E θ U t = 0) :
     ∃ n : ℕ, l ^ n • t = 0 := by
   obtain ⟨N, hN⟩ := exists_pow_smul_eq_zero_of_mem_powTorsion E (M := M)

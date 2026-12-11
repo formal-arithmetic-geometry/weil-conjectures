@@ -101,7 +101,7 @@ noncomputable def finiteIntermediateFieldOfEmbedding : PadicAlgCl.FiniteIntermed
 
 /-- The isomorphism of `E` with its image in `ℚ̄_ℓ`. -/
 noncomputable def algEquivFiniteIntermediateFieldOfEmbedding :
-    E ≃ₐ[ℚ_[ℓ]] (finiteIntermediateFieldOfEmbedding ℓ E).1 :=
+    E ≃ₐ[ℚ_[ℓ]] (finiteIntermediateFieldOfEmbedding ℓ E).val :=
   AlgEquiv.ofInjectiveField (embeddingPadicAlgCl ℓ E)
 
 lemma continuous_algEquivFiniteIntermediateFieldOfEmbedding :
@@ -117,7 +117,7 @@ lemma continuous_algEquivFiniteIntermediateFieldOfEmbedding_symm :
 theorem hasUniformConstructibleExtBound_continuousMapRingObj_of_finiteIntermediateField :
     ∃ E' : PadicAlgCl.FiniteIntermediateField ℓ, ∀ X : Scheme.{u},
       HasUniformConstructibleExtBound
-          (condensedRingObj (Profinite.continuousMapRingObj.{u} E'.1) X) →
+          (condensedRingObj (Profinite.continuousMapRingObj.{u} E'.val) X) →
         HasUniformConstructibleExtBound
           (condensedRingObj (Profinite.continuousMapRingObj.{u} E) X) :=
   ⟨finiteIntermediateFieldOfEmbedding ℓ E, fun X h ↦
@@ -145,11 +145,11 @@ noncomputable def finiteIntermediateFieldOfAlgebra : FiniteIntermediateField ℓ
 
 /-- The isomorphism of a subfield `E` of `ℚ̄_ℓ` with its image. -/
 noncomputable def algEquivFiniteIntermediateFieldOfAlgebra :
-    E ≃ₐ[ℚ_[ℓ]] (finiteIntermediateFieldOfAlgebra ℓ E).1 :=
+    E ≃ₐ[ℚ_[ℓ]] (finiteIntermediateFieldOfAlgebra ℓ E).val :=
   AlgEquiv.ofInjectiveField (IsScalarTower.toAlgHom ℚ_[ℓ] E (PadicAlgCl ℓ))
 
 lemma algebraMap_algEquivFiniteIntermediateFieldOfAlgebra (x : E) :
-    algebraMap (finiteIntermediateFieldOfAlgebra ℓ E).1 (PadicAlgCl ℓ)
+    algebraMap (finiteIntermediateFieldOfAlgebra ℓ E).val (PadicAlgCl ℓ)
         (algEquivFiniteIntermediateFieldOfAlgebra ℓ E x) =
       algebraMap E (PadicAlgCl ℓ) x :=
   rfl
@@ -157,52 +157,52 @@ lemma algebraMap_algEquivFiniteIntermediateFieldOfAlgebra (x : E) :
 /-- The isomorphism of the rings of integers `𝒪_E ≃ 𝒪_{E'}` of a subfield `E` of `ℚ̄_ℓ` and of
 its image `E'`, the isomorphism `E ≃ E'` commuting with the embeddings into `ℚ̄_ℓ`. -/
 noncomputable def integersRingEquivFiniteIntermediateFieldOfAlgebra :
-    integers ℓ E ≃+* integers ℓ (finiteIntermediateFieldOfAlgebra ℓ E).1 where
+    integers ℓ E ≃+* integers ℓ (finiteIntermediateFieldOfAlgebra ℓ E).val where
   toFun x := ⟨algEquivFiniteIntermediateFieldOfAlgebra ℓ E x, by
     rw [mem_integers_iff, algebraMap_algEquivFiniteIntermediateFieldOfAlgebra]
-    exact x.2⟩
+    exact x.property⟩
   invFun y := ⟨(algEquivFiniteIntermediateFieldOfAlgebra ℓ E).symm y, by
     rw [mem_integers_iff, ← algebraMap_algEquivFiniteIntermediateFieldOfAlgebra,
       AlgEquiv.apply_symm_apply]
-    exact y.2⟩
-  left_inv x := Subtype.ext ((algEquivFiniteIntermediateFieldOfAlgebra ℓ E).symm_apply_apply x.1)
-  right_inv y := Subtype.ext ((algEquivFiniteIntermediateFieldOfAlgebra ℓ E).apply_symm_apply y.1)
-  map_mul' x y := Subtype.ext (map_mul (algEquivFiniteIntermediateFieldOfAlgebra ℓ E) x.1 y.1)
-  map_add' x y := Subtype.ext (map_add (algEquivFiniteIntermediateFieldOfAlgebra ℓ E) x.1 y.1)
+    exact y.property⟩
+  left_inv x := Subtype.ext ((algEquivFiniteIntermediateFieldOfAlgebra ℓ E).symm_apply_apply x.val)
+  right_inv y := Subtype.ext ((algEquivFiniteIntermediateFieldOfAlgebra ℓ E).apply_symm_apply y.val)
+  map_mul' x y := Subtype.ext (map_mul (algEquivFiniteIntermediateFieldOfAlgebra ℓ E) x.val y.val)
+  map_add' x y := Subtype.ext (map_add (algEquivFiniteIntermediateFieldOfAlgebra ℓ E) x.val y.val)
 
 lemma continuous_integersRingEquivFiniteIntermediateFieldOfAlgebra :
     letI := normedFieldOfAlgebra ℓ E
-    letI := normedFieldOfAlgebra ℓ (finiteIntermediateFieldOfAlgebra ℓ E).1
+    letI := normedFieldOfAlgebra ℓ (finiteIntermediateFieldOfAlgebra ℓ E).val
     Continuous (integersRingEquivFiniteIntermediateFieldOfAlgebra ℓ E) := by
   let := normedFieldOfAlgebra ℓ E
-  let := normedFieldOfAlgebra ℓ (finiteIntermediateFieldOfAlgebra ℓ E).1
+  let := normedFieldOfAlgebra ℓ (finiteIntermediateFieldOfAlgebra ℓ E).val
   exact continuous_induced_rng.2 (continuous_induced_rng.2
     ((continuous_algebraMap_padicAlgCl_of_algebra ℓ E).comp continuous_subtypeVal))
 
 lemma continuous_integersRingEquivFiniteIntermediateFieldOfAlgebra_symm :
     letI := normedFieldOfAlgebra ℓ E
-    letI := normedFieldOfAlgebra ℓ (finiteIntermediateFieldOfAlgebra ℓ E).1
+    letI := normedFieldOfAlgebra ℓ (finiteIntermediateFieldOfAlgebra ℓ E).val
     Continuous (integersRingEquivFiniteIntermediateFieldOfAlgebra ℓ E).symm := by
   let := normedFieldOfAlgebra ℓ E
-  let := normedFieldOfAlgebra ℓ (finiteIntermediateFieldOfAlgebra ℓ E).1
+  let := normedFieldOfAlgebra ℓ (finiteIntermediateFieldOfAlgebra ℓ E).val
   refine continuous_induced_rng.2 (continuous_induced_rng.2 ?_)
-  have h : Continuous fun y : integers ℓ (finiteIntermediateFieldOfAlgebra ℓ E).1 ↦
-      algebraMap (finiteIntermediateFieldOfAlgebra ℓ E).1 (PadicAlgCl ℓ) y.1 :=
+  have h : Continuous fun y : integers ℓ (finiteIntermediateFieldOfAlgebra ℓ E).val ↦
+      algebraMap (finiteIntermediateFieldOfAlgebra ℓ E).val (PadicAlgCl ℓ) y.val :=
     (continuous_algebraMap_padicAlgCl_of_algebra ℓ _).comp continuous_subtypeVal
   refine h.congr fun y ↦ ?_
   exact congrArg (algebraMap _ (PadicAlgCl ℓ))
-    ((algEquivFiniteIntermediateFieldOfAlgebra ℓ E).apply_symm_apply y.1).symm
+    ((algEquivFiniteIntermediateFieldOfAlgebra ℓ E).apply_symm_apply y.val).symm
 
 /-- The uniform `Ext` bound for the coefficient ring `𝒪̲_{E,X}` of a subfield `E` of `ℚ̄_ℓ`
 follows from the one for its image `E'`, a finite subextension of `ℚ̄_ℓ`. -/
 theorem hasUniformConstructibleExtBound_padicIntegersRingObj_of_finiteIntermediateField
     (X : Scheme.{u})
     (h : HasUniformConstructibleExtBound (condensedRingObj
-      (Profinite.padicIntegersRingObj.{u} ℓ (finiteIntermediateFieldOfAlgebra ℓ E).1) X)) :
+      (Profinite.padicIntegersRingObj.{u} ℓ (finiteIntermediateFieldOfAlgebra ℓ E).val) X)) :
     HasUniformConstructibleExtBound
       (condensedRingObj (Profinite.padicIntegersRingObj.{u} ℓ E) X) :=
   let := normedFieldOfAlgebra ℓ E
-  let := normedFieldOfAlgebra ℓ (finiteIntermediateFieldOfAlgebra ℓ E).1
+  let := normedFieldOfAlgebra ℓ (finiteIntermediateFieldOfAlgebra ℓ E).val
   h.of_continuousMapRingObj_ringEquiv (integersRingEquivFiniteIntermediateFieldOfAlgebra ℓ E)
     (continuous_integersRingEquivFiniteIntermediateFieldOfAlgebra ℓ E)
     (continuous_integersRingEquivFiniteIntermediateFieldOfAlgebra_symm ℓ E) X

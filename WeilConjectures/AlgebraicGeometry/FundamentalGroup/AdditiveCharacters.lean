@@ -67,17 +67,18 @@ noncomputable instance : AddCommGroup (sheafHOneLimit Y l) :=
 
 omit [Fact l.Prime] in
 @[simp]
-lemma sheafHOneLimit.coe_add (x y : sheafHOneLimit Y l) (n : ℕ) : (x + y).1 n = x.1 n + y.1 n :=
+lemma sheafHOneLimit.coe_add (x y : sheafHOneLimit Y l) (n : ℕ) : (x + y).val n = x.val n + y.val
+    n :=
   rfl
 
 omit [Fact l.Prime] in
 @[simp]
-lemma sheafHOneLimit.coe_zero (n : ℕ) : (0 : sheafHOneLimit Y l).1 n = 0 :=
+lemma sheafHOneLimit.coe_zero (n : ℕ) : (0 : sheafHOneLimit Y l).val n = 0 :=
   rfl
 
 /-- `x ↦ x n`, the projection `lim_n H¹(Y_ét, ℤ/ℓⁿ) → H¹(Y_ét, ℤ/ℓⁿ)` as a group homomorphism. -/
 def sheafHOneLimit.proj (n : ℕ) : sheafHOneLimit Y l →+ Sheaf.H (constantZModPow Y l n) 1 where
-  toFun x := x.1 n
+  toFun x := x.val n
   map_zero' := rfl
   map_add' _ _ := rfl
 
@@ -139,10 +140,10 @@ class of its reduction modulo `ℓⁿ`. -/
 @[simp]
 lemma sheafHEquivContinuousMonoidHom_continuousMonoidHomPadicEquiv
     (b : G →ₜ* Multiplicative ℤ_[l]) (n : ℕ) (g : G) :
-    (sheafHEquivContinuousMonoidHom _ s G ((continuousMonoidHomPadicEquiv l s G b).1 n)
+    (sheafHEquivContinuousMonoidHom _ s G ((continuousMonoidHomPadicEquiv l s G b).val n)
       g).toAdd.down = PadicInt.toZModPow n (b g).toAdd := by
   change (sheafHEquivContinuousMonoidHom _ s G ((sheafHEquivContinuousMonoidHom _ s G).symm
-    (continuousMonoidHomULiftEquiv G (l ^ n) ((PadicInt.continuousMonoidHomEquiv l G b).1 n)))
+    (continuousMonoidHomULiftEquiv G (l ^ n) ((PadicInt.continuousMonoidHomEquiv l G b).val n)))
       g).toAdd.down = _
   rw [Equiv.apply_symm_apply]
   exact PadicInt.continuousMonoidHomEquiv_apply_coe b n g
@@ -159,7 +160,8 @@ lemma continuousMonoidHomPadicEquiv_mul (b b' : G →ₜ* Multiplicative ℤ_[l]
   have h₁ := sheafHEquivContinuousMonoidHom_continuousMonoidHomPadicEquiv l s G b n g
   have h₂ := sheafHEquivContinuousMonoidHom_continuousMonoidHomPadicEquiv l s G b' n g
   have hadd := congrArg (fun χ ↦ (χ g).toAdd.down) (sheafHEquivContinuousMonoidHom_add _ s G
-    ((continuousMonoidHomPadicEquiv l s G b).1 n) ((continuousMonoidHomPadicEquiv l s G b').1 n))
+    ((continuousMonoidHomPadicEquiv l s G b).val n) ((continuousMonoidHomPadicEquiv l s G b').val
+        n))
   simp only [ContinuousMonoidHom.mul_apply, toAdd_mul, ULift.add_down, h₁, h₂] at hadd
   refine (sheafHEquivContinuousMonoidHom_continuousMonoidHomPadicEquiv l s G (b * b') n g).trans ?_
   rw [ContinuousMonoidHom.mul_apply, toAdd_mul, map_add]
@@ -206,10 +208,10 @@ theorem continuousMonoidHomPadicEquiv_comp (e : Y ≅ Y)
     (hσ : ∀ P (g : G) (x : (fiber s).obj ((FiniteEtale.mapIso e).obj P)),
       τ.hom.app P (g • x) = σ g • τ.hom.app P x)
     (b : G →ₜ* Multiplicative ℤ_[l]) (n : ℕ) :
-    (continuousMonoidHomPadicEquiv l s G (b.comp σ)).1 n =
-      mapIsoH1 Y _ e ((continuousMonoidHomPadicEquiv l s G b).1 n) := by
+    (continuousMonoidHomPadicEquiv l s G (b.comp σ)).val n =
+      mapIsoH1 Y _ e ((continuousMonoidHomPadicEquiv l s G b).val n) := by
   obtain ⟨T, hT⟩ := (bijective_classH1 (M := ULift.{u + 1} (ZMod (l ^ n))) (Y := Y)).2
-    ((continuousMonoidHomPadicEquiv l s G b).1 n)
+    ((continuousMonoidHomPadicEquiv l s G b).val n)
   induction T using Quotient.inductionOn with | h t => ?_
   rw [← hT, mapIsoH1_classH1]
   apply (sheafHEquivContinuousMonoidHom _ s G).injective

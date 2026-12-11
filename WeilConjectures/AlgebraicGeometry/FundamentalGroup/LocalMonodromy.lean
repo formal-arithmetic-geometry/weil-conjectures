@@ -274,7 +274,7 @@ theorem natCast_sub_one_mul_monodromy_eq_zero
     rintro w ⟨o, ho, hwo⟩
     obtain ⟨⟨r, s'⟩, rfl⟩ := IsLocalization.mk'_surjective c.ideal.primeCompl o
     have hr : r ∈ c.ideal.primeCompl := (IsLocalization.AtPrime.isUnit_mk'_iff _ c.ideal r s').1 ho
-    have hs : (s' : Γ(C, c.W)) ∉ c.ideal := s'.2
+    have hs : (s' : Γ(C, c.W)) ∉ c.ideal := s'.property
     have hrs : r * (s' : Γ(C, c.W)) ^ (N - 1) ∉ c.ideal := fun h ↦
       ((Ideal.IsPrime.mem_or_mem inferInstance h).elim hr fun h' ↦ hs (Ideal.IsPrime.mem_of_pow_mem
         inferInstance _ h'))

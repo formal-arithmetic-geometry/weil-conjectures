@@ -48,12 +48,12 @@ of `D` (the constants `kˣ`) consists of `n`-th powers for every `n ≥ 1`, and
 `Pic(C) ≅ Pic(C̄) / a(ℤ^S)`. -/
 theorem exists_units_pic_presentation (f : C ⟶ Spec (.of k)) [IsConnectedCurve f] [Smooth f]
     [IsAffine C] (c : Compactification f) [IsConnectedCurve c.g] [Smooth c.g] :
-    ∃ (D : Additive Γ(C, ⊤)ˣ →+ ({P : closedPoints c.Z // P.1 ∉ Set.range c.i} → ℤ))
-      (a : ({P : closedPoints c.Z // P.1 ∉ Set.range c.i} → ℤ) →+ Additive c.Z.Pic),
+    ∃ (D : Additive Γ(C, ⊤)ˣ →+ ({P : closedPoints c.Z // P.val ∉ Set.range c.i} → ℤ))
+      (a : ({P : closedPoints c.Z // P.val ∉ Set.range c.i} → ℤ) →+ Additive c.Z.Pic),
       D.range = a.ker ∧
         (∀ n : ℕ, 0 < n → D.ker ≤ (zsmulAddGroupHom (α := Additive Γ(C, ⊤)ˣ) n).range) ∧
         Nonempty (Additive C.Pic ≃+ Additive c.Z.Pic ⧸ a.range) ∧
-        Finite {P : closedPoints c.Z // P.1 ∉ Set.range c.i} := by
+        Finite {P : closedPoints c.Z // P.val ∉ Set.range c.i} := by
   classical
   have := c.isProper
   have := c.isOpenImmersion
@@ -92,7 +92,7 @@ theorem exists_units_pic_presentation (f : C ⟶ Spec (.of k)) [IsConnectedCurve
   have hV (x : c.Z) : x ∈ V ↔ x ∈ Set.range c.i :=
     ⟨fun ⟨y, _, hy⟩ ↦ ⟨y, hy⟩, fun ⟨y, hy⟩ ↦ ⟨y, trivial, hy⟩⟩
   -- the boundary `S`
-  set S := {P : closedPoints c.Z // P.1 ∉ Set.range c.i}
+  set S := {P : closedPoints c.Z // P.val ∉ Set.range c.i}
   -- the inclusion `ρ : Γ(C, 𝒪) ⟶ k(C̄)`
   let ρ : Γ(C, ⊤) ⟶ c.Z.functionField := (c.i.appIso ⊤).inv ≫ c.Z.germToFunctionField V
   have hρ : Function.Injective ρ := by
@@ -105,23 +105,23 @@ theorem exists_units_pic_presentation (f : C ⟶ Spec (.of k)) [IsConnectedCurve
   have hρU (u : Additive Γ(C, ⊤)ˣ) : ((ρU u).toMul : c.Z.functionField) = ρ u.toMul := rfl
   -- the divisor map `D : Γ(C, 𝒪)ˣ ⟶ ℤ^S`
   let D : Additive Γ(C, ⊤)ˣ →+ (S → ℤ) :=
-    (AddMonoidHom.pi fun P : S ↦ Finsupp.applyAddHom P.1).comp (c.Z.div.comp ρU)
-  have hD (u : Additive Γ(C, ⊤)ˣ) (P : S) : D u P = c.Z.ord (ρ u.toMul) P.1.1 := rfl
+    (AddMonoidHom.pi fun P : S ↦ Finsupp.applyAddHom P.val).comp (c.Z.div.comp ρU)
+  have hD (u : Additive Γ(C, ⊤)ˣ) (P : S) : D u P = c.Z.ord (ρ u.toMul) P.val.val := rfl
   -- the divisors supported on `S`
   have hSfin : Finite S := by
     have hfin := V.isOpen.finite_compl_of_topologicalKrullDim_le_one hdim.le
       ⟨c.i x₀, x₀, trivial, rfl⟩
     have := hfin.to_subtype
-    exact Finite.of_injective (fun P : S ↦ (⟨P.1.1, fun h ↦ P.2 ((hV _).1 h)⟩ :
+    exact Finite.of_injective (fun P : S ↦ (⟨P.val.val, fun h ↦ P.property ((hV _).1 h)⟩ :
       ((V : Set c.Z)ᶜ : Set c.Z))) fun P Q h ↦ Subtype.ext (Subtype.ext (by simpa using h))
   let divS : (S → ℤ) →+ c.Z.Divisor :=
     (Finsupp.mapDomain.addMonoidHom Subtype.val).comp
       (Finsupp.linearEquivFunOnFinite ℤ ℤ S).symm.toAddMonoidHom
   have hdivS (v : S → ℤ) (Q : closedPoints c.Z) :
-      divS v Q = if h : Q.1 ∈ Set.range c.i then 0 else v ⟨Q, h⟩ := by
+      divS v Q = if h : Q.val ∈ Set.range c.i then 0 else v ⟨Q, h⟩ := by
     split_ifs with h
     · refine Finsupp.mapDomain_of_notMem_range _ _ fun ⟨P, hP⟩ ↦ ?_
-      exact P.2 (hP ▸ h)
+      exact P.property (hP ▸ h)
     · change Finsupp.mapDomain Subtype.val _ (Subtype.val (⟨Q, h⟩ : S)) = _
       rw [Finsupp.mapDomain_apply_of_injective Subtype.val_injective]
       rfl
@@ -131,12 +131,12 @@ theorem exists_units_pic_presentation (f : C ⟶ Spec (.of k)) [IsConnectedCurve
     rw [Scheme.Divisor.comap_apply]
     exact Finsupp.mapDomain_apply_of_injective c.i.closedPointsMap_injective E P
   have hsplit (E : c.Z.Divisor) :
-      E = ext (Scheme.Divisor.comap c.i E) + divS fun P ↦ E P.1 := by
+      E = ext (Scheme.Divisor.comap c.i E) + divS fun P ↦ E P.val := by
     ext Q
     rw [Finsupp.add_apply, hdivS]
     split_ifs with h
     · obtain ⟨y, hy⟩ := h
-      have hy' : y ∈ c.i ⁻¹' closedPoints c.Z := by rw [Set.mem_preimage, hy]; exact Q.2
+      have hy' : y ∈ c.i ⁻¹' closedPoints c.Z := by rw [Set.mem_preimage, hy]; exact Q.property
       rw [c.i.isOpenEmbedding.preimage_closedPoints] at hy'
       have hQ : c.i.closedPointsMap ⟨y, hy'⟩ = Q := Subtype.ext hy
       rw [add_zero, ← hQ]
@@ -144,7 +144,7 @@ theorem exists_units_pic_presentation (f : C ⟶ Spec (.of k)) [IsConnectedCurve
       rw [Finsupp.mapDomain_apply_of_injective c.i.closedPointsMap_injective,
         Scheme.Divisor.comap_apply]
     · suffices hz : ext (Scheme.Divisor.comap c.i E) Q = 0 by rw [hz, zero_add]
-      refine Finsupp.mapDomain_of_notMem_range _ _ fun ⟨P, hP⟩ ↦ h ⟨P.1, congrArg Subtype.val hP⟩
+      refine Finsupp.mapDomain_of_notMem_range _ _ fun ⟨P, hP⟩ ↦ h ⟨P.val, congrArg Subtype.val hP⟩
   have hcomap_divS (v : S → ℤ) : Scheme.Divisor.comap c.i (divS v) = 0 := by
     rw [Scheme.Divisor.comap_eq_zero_iff]
     intro P hP
@@ -193,8 +193,8 @@ theorem exists_units_pic_presentation (f : C ⟶ Spec (.of k)) [IsConnectedCurve
         exact congrArg (fun φ : Γ(c.Z, V) ⟶ Γ(c.Z, V) ↦ φ.hom s) (c.i.appIso ⊤).hom_inv_id
       refine ⟨.ofMul u, funext fun P ↦ ?_⟩
       rw [hD, toMul_ofMul, hu]
-      have := congrArg (fun E : c.Z.Divisor ↦ E P.1) hh
-      simp only [Scheme.div_apply, hdivS, dite_eq_right P.2] at this
+      have := congrArg (fun E : c.Z.Divisor ↦ E P.val) hh
+      simp only [Scheme.div_apply, hdivS, dite_eq_right P.property] at this
       exact this
   · -- the kernel of `D` consists of constants, which are `n`-th powers
     intro u hu
@@ -246,7 +246,7 @@ theorem exists_units_pic_presentation (f : C ⟶ Spec (.of k)) [IsConnectedCurve
       (QuotientAddGroup.mk' a.range).comp ((Scheme.Divisor.toPic k c.Z).comp ext)
     have hΞ' (E : c.Z.Divisor) :
         Ξ (Scheme.Divisor.comap c.i E) = QuotientAddGroup.mk (Scheme.Divisor.toPic k c.Z E) := by
-      have h0 : (QuotientAddGroup.mk (Scheme.Divisor.toPic k c.Z (divS fun P ↦ E P.1)) :
+      have h0 : (QuotientAddGroup.mk (Scheme.Divisor.toPic k c.Z (divS fun P ↦ E P.val)) :
           Additive c.Z.Pic ⧸ a.range) = 0 := (QuotientAddGroup.eq_zero_iff _).2 ⟨_, rfl⟩
       conv_rhs => rw [hsplit E, map_add, QuotientAddGroup.mk_add, h0, add_zero]
       rfl
@@ -290,10 +290,10 @@ theorem natCard_sheafH_one_constantZMod_mul (f : C ⟶ Spec (.of k)) [IsConnecte
     [Smooth f] [IsAffine C] (c : Compactification f) [IsConnectedCurve c.g] [Smooth c.g] {n : ℕ}
     (hn : (n : k) ≠ 0) :
     Nat.card (Sheaf.H (C.constantZMod n) 1) * n =
-      n ^ (Nat.card {P : closedPoints c.Z // P.1 ∉ Set.range c.i} + 2 * c.g.genus) := by
+      n ^ (Nat.card {P : closedPoints c.Z // P.val ∉ Set.range c.i} + 2 * c.g.genus) := by
   classical
   have hn0 : n ≠ 0 := by rintro rfl; exact hn Nat.cast_zero
-  set S := {P : closedPoints c.Z // P.1 ∉ Set.range c.i}
+  set S := {P : closedPoints c.Z // P.val ∉ Set.range c.i}
   obtain ⟨D, a, hDa, hDker, ⟨ePic⟩, hSfin⟩ := exists_units_pic_presentation f c
   obtain ⟨-, -, ⟨α, β, hα, hαβ, hβ⟩, -, -⟩ := sheafH_constantZMod_of_isAffine f n hn
   obtain ⟨ePicC⟩ := C.nonempty_addEquiv_cohomologicalPicardGroup
@@ -336,7 +336,7 @@ theorem natCard_sheafH_one_constantZMod_mul (f : C ⟶ Spec (.of k)) [IsConnecte
     have : Finite (AddSubgroup.torsionBy (Additive c.Z.Pic) n) := Finite.of_equiv _ eT.symm.toEquiv
     have : Finite (AddSubgroup.torsionBy a.range n) :=
       Finite.of_injective (fun x : AddSubgroup.torsionBy a.range n ↦
-        (⟨x.1.1, congrArg Subtype.val (show (n : ℤ) • x.1 = 0 from x.2)⟩ :
+        (⟨x.val.val, congrArg Subtype.val (show (n : ℤ) • x.val = 0 from x.property)⟩ :
           AddSubgroup.torsionBy (Additive c.Z.Pic) n))
         fun x y h ↦ by
           have := congrArg Subtype.val h

@@ -561,7 +561,7 @@ theorem subsingleton_sheafH_two_lowerStar (f : C ⟶ Spec (.of k)) [IsConnectedC
     have : Finite Y.left := finite_of_compact_of_discrete
     have := Fintype.ofFinite Y.left
     have hy (y : Y.left) : ∃ j : Scheme.SplitFamily M,
-        M.obj.map (Scheme.pointι Y y).op x ∈ j.1 (Scheme.pointObj Y y) := by
+        M.obj.map (Scheme.pointι Y y).op x ∈ j.val (Scheme.pointObj Y y) := by
       obtain ⟨L, _, _, _, _, B, hB, ht, hmem⟩ := Scheme.exists_mem_splitSubgroup hM
         (M.obj.map (Scheme.pointι Y y).op x)
       exact ⟨⟨_, L, inferInstance, inferInstance, inferInstance, inferInstance, B, hB, ht, rfl⟩,

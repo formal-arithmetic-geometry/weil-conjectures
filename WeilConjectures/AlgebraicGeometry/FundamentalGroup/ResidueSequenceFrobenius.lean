@@ -138,7 +138,7 @@ theorem residue_mapIso (EC : C ≅ C) (EU : U ≅ U) (hE : EU.hom ≫ j = j ≫ 
     simp only [t', Category.assoc, mapIso_vadd]
   -- a Kummer element of `T` against `σ₀ ξ` gives one of the transported torsor against `ξ`
   have hξ'N : ((ξ' : kˣ) : k) ^ N = 1 := by
-    rw [← Units.val_pow_eq_pow_val, (mem_rootsOfUnity N _).1 ξ'.2, Units.val_one]
+    rw [← Units.val_pow_eq_pow_val, (mem_rootsOfUnity N _).1 ξ'.property, Units.val_one]
   obtain ⟨x, f, hx, hf, hxσ⟩ := T.exists_kummerElement j p hξ'N
   have hκ : φ.symm (ι (p.functionFieldConstants ((ξ' : kˣ) : k))) =
       ι (p.functionFieldConstants ((ξ : kˣ) : k)) := by
@@ -211,7 +211,7 @@ lemma castHom_eq_of_compatible (hl : l.Prime)
     exact (ZMod.cast_id _ _).symm
   | succ v ih =>
     have : NeZero (l ^ (n + v)) := ⟨pow_ne_zero _ hl.ne_zero⟩
-    have hξ1 : (ξ : kˣ) ^ (l ^ (n + v + 1)) = 1 := (mem_rootsOfUnity _ _).1 ξ.2
+    have hξ1 : (ξ : kˣ) ^ (l ^ (n + v + 1)) = 1 := (mem_rootsOfUnity _ _).1 ξ.property
     have hη : (((ξ : kˣ) : k) ^ l) ^ (l ^ (n + v)) = 1 := by
       rw [← pow_mul, ← pow_succ', ← Units.val_pow_eq_pow_val, hξ1, Units.val_one]
     let η : rootsOfUnity (l ^ (n + v)) k := rootsOfUnity.mkOfPowEq _ hη
@@ -237,7 +237,7 @@ theorem eq_zero_of_compatible_of_smul_eq_self (hl : l.Prime) {Q : ℕ} (hQ : 2 �
     (pow_pos hl.pos v)
   have hyN : y ^ (l ^ (n + v)) = 1 := by
     rw [pow_add, mul_comm, pow_mul, hy, ← Units.val_pow_eq_pow_val,
-      (mem_rootsOfUnity _ _).1 ξ'.toMul.2, Units.val_one]
+      (mem_rootsOfUnity _ _).1 ξ'.toMul.property, Units.val_one]
   let ξ : rootsOfUnity (l ^ (n + v)) k := rootsOfUnity.mkOfPowEq _ hyN
   have h := castHom_eq_of_compatible hl r hr n v ξ ξ'.toMul
     (by rw [rootsOfUnity.coe_mkOfPowEq hyN, hy])

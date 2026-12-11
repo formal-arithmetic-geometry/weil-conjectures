@@ -197,27 +197,27 @@ theorem IsCurve.exists_isAffineOpen_finite_compl (f : C ⟶ Spec (.of k)) [IsCur
   have hdim : topologicalKrullDim C ≤ 1 := IsCurve.krullDim_le_one (f := f)
   let ι := ↥(irreducibleComponents C)
   have : Finite ι := TopologicalSpace.NoetherianSpace.finite_irreducibleComponents.to_subtype
-  have hirr (Z : ι) : IsIrreducible Z.1 := Z.2.1
-  have hcl (Z : ι) : IsClosed Z.1 := isClosed_of_mem_irreducibleComponents _ Z.2
+  have hirr (Z : ι) : IsIrreducible Z.val := Z.property.1
+  have hcl (Z : ι) : IsClosed Z.val := isClosed_of_mem_irreducibleComponents _ Z.property
   -- every point lies on an irreducible component
-  have hmem (x : C) : ∃ Z : ι, x ∈ Z.1 := by
+  have hmem (x : C) : ∃ Z : ι, x ∈ Z.val := by
     obtain ⟨Z, hZ, hxZ⟩ := exists_mem_irreducibleComponents_subset_of_isIrreducible {x}
       isIrreducible_singleton
     exact ⟨⟨Z, hZ⟩, hxZ rfl⟩
   -- the generic points of the components
   choose ξ hξ using fun Z : ι ↦ QuasiSober.sober (hirr Z) (hcl Z)
   -- the open set of points lying on no other component
-  let O (Z : ι) : C.Opens := ⟨⋂ Z' ∈ ({Z}ᶜ : Set ι), Z'.1ᶜ,
+  let O (Z : ι) : C.Opens := ⟨⋂ Z' ∈ ({Z}ᶜ : Set ι), Z'.valᶜ,
     (Set.toFinite _).isOpen_biInter fun Z' _ ↦ (hcl Z').isOpen_compl⟩
-  have hO (Z Z' : ι) (x : C) (hx : x ∈ O Z) (hx' : x ∈ Z'.1) : Z' = Z := by
+  have hO (Z Z' : ι) (x : C) (hx : x ∈ O Z) (hx' : x ∈ Z'.val) : Z' = Z := by
     by_contra h
     exact (Set.mem_iInter₂.1 hx Z' h) hx'
   have hξO (Z : ι) : ξ Z ∈ O Z := by
     refine Set.mem_iInter₂.2 fun Z' hZ' hξZ' ↦ hZ' ?_
-    have hsub : Z.1 ⊆ Z'.1 := by
+    have hsub : Z.val ⊆ Z'.val := by
       rw [← (hξ Z).def]
       exact closure_minimal (Set.singleton_subset_iff.2 hξZ') (hcl Z')
-    exact (Subtype.ext (Z.2.eq_of_le (hirr Z') hsub)).symm
+    exact (Subtype.ext (Z.property.eq_of_le (hirr Z') hsub)).symm
   -- affine opens around the generic points, inside `O Z`
   choose V hV using fun Z : ι ↦
     (TopologicalSpace.Opens.isBasis_iff_nbhd.1 C.isBasis_affineOpens) (hξO Z)
@@ -232,12 +232,12 @@ theorem IsCurve.exists_isAffineOpen_finite_compl (f : C ⟶ Spec (.of k)) [IsCur
   refine ⟨U, IsAffineOpen.iSup_of_disjoint (fun Z ↦ (hV Z).1) hdisj, ?_⟩
   -- the complement, component by component
   have hcomp (Z : ι) : ∃ T : Set C, T.Finite ∧ (∀ x ∈ T, IsClosed ({x} : Set C)) ∧
-      ∀ x ∈ Z.1, x ∉ V Z → x ∈ T := by
-    have : IrreducibleSpace Z.1 := Subtype.irreducibleSpace (hirr Z)
-    have : QuasiSober Z.1 := (hcl Z).isClosedEmbedding_subtypeVal.quasiSober
-    have hdimZ : topologicalKrullDim Z.1 ≤ 1 :=
+      ∀ x ∈ Z.val, x ∉ V Z → x ∈ T := by
+    have : IrreducibleSpace Z.val := Subtype.irreducibleSpace (hirr Z)
+    have : QuasiSober Z.val := (hcl Z).isClosedEmbedding_subtypeVal.quasiSober
+    have hdimZ : topologicalKrullDim Z.val ≤ 1 :=
       IsInducing.subtypeVal.topologicalKrullDim_le.trans hdim
-    let A : Set Z.1 := Subtype.val ⁻¹' (V Z : Set C)
+    let A : Set Z.val := Subtype.val ⁻¹' (V Z : Set C)
     have hA : IsOpen A := (V Z).isOpen.preimage continuous_subtypeVal
     have hAne : A.Nonempty := ⟨⟨ξ Z, (hξ Z).mem⟩, (hV Z).2.1⟩
     refine ⟨Subtype.val '' Aᶜ, (hA.finite_compl_of_topologicalKrullDim_le_one hdimZ hAne).image _,

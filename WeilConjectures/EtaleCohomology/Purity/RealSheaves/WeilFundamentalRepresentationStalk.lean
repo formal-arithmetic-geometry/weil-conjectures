@@ -401,7 +401,7 @@ theorem monoLinear_stalk_frobenius (F : WeilSheaf K l C) (hF : F.IsLisse) (x : C
     (π : fiber ((C ↘ Spec (.of K)).geometricFiberPointOfFinitePoint x) ≅ fiber B.t)
     (v : (F.stalk x).carrier) :
     M.monoLinear π (F.toLisse hF) ((F.stalk x).frobenius v) =
-      (frobStalk M B F hF ^ (C ↘ Spec (.of K)).degreeOver x.1)
+      (frobStalk M B F hF ^ (C ↘ Spec (.of K)).degreeOver x.val)
         (M.monoLinear (B.frobeniusLoop x π ≪≫ (B.frobPathPow _).symm) (F.toLisse hF)
           (M.monoLinear π (F.toLisse hF) v)) := by
   rw [stalk_frobenius_apply, monoLinear_stalkAt_frobenius, frobeniusLoop_eq_frobeniusLoopAt,

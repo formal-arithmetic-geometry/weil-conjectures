@@ -84,20 +84,20 @@ noncomputable def continuousMapAbSheafAddHom {R Q : Type} [TopologicalSpace R] [
 
 variable {X} {l : ℕ} [Fact l.Prime] {E F : FiniteIntermediateField l}
 
-lemma integersInclusion_refl (x : integers l E.1) : integersInclusion l (le_refl E.1) x = x :=
+lemma integersInclusion_refl (x : integers l E.val) : integersInclusion l (le_refl E.val) x = x :=
   rfl
 
-variable (h : E.1 ≤ F.1)
+variable (h : E.val ≤ F.val)
 
-lemma padicIntegersSheafMulOfLE_add (o o' : integers l F.1) :
+lemma padicIntegersSheafMulOfLE_add (o o' : integers l F.val) :
     padicIntegersSheafMulOfLE X h (o + o') =
       padicIntegersSheafMulOfLE X h o + padicIntegersSheafMulOfLE X h o' := by
   ext U f
   refine ULift.ext (ContinuousMap.ext fun x ↦ ?_)
   exact add_mul o o' _
 
-lemma padicIntegersSheafMulOfLE_refl_comp (r : integers l E.1) (o : integers l F.1) :
-    padicIntegersSheafMulOfLE X (le_refl E.1) r ≫ padicIntegersSheafMulOfLE X h o =
+lemma padicIntegersSheafMulOfLE_refl_comp (r : integers l E.val) (o : integers l F.val) :
+    padicIntegersSheafMulOfLE X (le_refl E.val) r ≫ padicIntegersSheafMulOfLE X h o =
       padicIntegersSheafMulOfLE X h (integersInclusion l h r * o) := by
   ext U f
   refine ULift.ext (ContinuousMap.ext fun x ↦ ?_)
@@ -106,8 +106,8 @@ lemma padicIntegersSheafMulOfLE_refl_comp (r : integers l E.1) (o : integers l F
   rw [map_mul]
   ring
 
-lemma padicIntegersSheafMulOfLE_comp_mapOfLE {F' : FiniteIntermediateField l} (h' : F.1 ≤ F'.1)
-    (o : integers l F.1) :
+lemma padicIntegersSheafMulOfLE_comp_mapOfLE {F' : FiniteIntermediateField l} (h' : F.val ≤ F'.val)
+    (o : integers l F.val) :
     padicIntegersSheafMulOfLE X h o ≫
         (sheafCompose _ (forget₂ RingCat.{u + 1} Ab.{u + 1})).map
           (padicIntegersSheafMapOfLE X l h') =
@@ -123,17 +123,17 @@ section Basis
 
 variable {d : ℕ}
   (b : letI := (integersInclusion l h).toAlgebra
-    Module.Basis (Fin d) (integers l E.1) (integers l F.1))
+    Module.Basis (Fin d) (integers l E.val) (integers l F.val))
   (hb : letI := (integersInclusion l h).toAlgebra
-    letI := normedFieldOfAlgebra l E.1
-    letI := normedFieldOfAlgebra l F.1
+    letI := normedFieldOfAlgebra l E.val
+    letI := normedFieldOfAlgebra l F.val
     Continuous b.equivFun)
 
 include hb in
 lemma continuous_basis_coord (j : Fin d) :
     letI := (integersInclusion l h).toAlgebra
-    letI := normedFieldOfAlgebra l E.1
-    letI := normedFieldOfAlgebra l F.1
+    letI := normedFieldOfAlgebra l E.val
+    letI := normedFieldOfAlgebra l F.val
     Continuous (b.coord j) :=
   (continuous_apply j).comp hb
 
@@ -141,17 +141,17 @@ variable (X) in
 /-- The `j`-th coordinate `𝒪_{F,X} ⟶ 𝒪_{E,X}` in a basis of `𝒪_F` over `𝒪_E` with continuous
 coordinates. -/
 noncomputable def padicIntegersSheafCoord (j : Fin d) :
-    (sheafCompose _ (forget₂ RingCat.{u + 1} Ab.{u + 1})).obj (padicIntegersSheaf X l F.1) ⟶
-      (sheafCompose _ (forget₂ RingCat.{u + 1} Ab.{u + 1})).obj (padicIntegersSheaf X l E.1) :=
+    (sheafCompose _ (forget₂ RingCat.{u + 1} Ab.{u + 1})).obj (padicIntegersSheaf X l F.val) ⟶
+      (sheafCompose _ (forget₂ RingCat.{u + 1} Ab.{u + 1})).obj (padicIntegersSheaf X l E.val) :=
   letI := (integersInclusion l h).toAlgebra
-  letI := normedFieldOfAlgebra l E.1
-  letI := normedFieldOfAlgebra l F.1
-  have := isTopologicalRing_integers l E.1
-  have := isTopologicalRing_integers l F.1
+  letI := normedFieldOfAlgebra l E.val
+  letI := normedFieldOfAlgebra l F.val
+  have := isTopologicalRing_integers l E.val
+  have := isTopologicalRing_integers l F.val
   continuousMapAbSheafAddHom X (b.coord j).toAddMonoidHom (continuous_basis_coord h b hb j)
 
 lemma padicIntegersSheafCoord_hom_app (j : Fin d) (U : X.ProEtᵒᵖ)
-    (f : (padicIntegersSheaf X l F.1).obj.obj U) (x : U.unop.left) :
+    (f : (padicIntegersSheaf X l F.val).obj.obj U) (x : U.unop.left) :
     letI := (integersInclusion l h).toAlgebra
     ((padicIntegersSheafCoord X h b hb j).hom.app U f).down x = b.coord j (f.down x) :=
   rfl
@@ -188,10 +188,10 @@ lemma sum_padicIntegersSheafCoord_comp_mul :
   rfl
 
 /-- `cⱼ(o f) = oⱼ f`. -/
-lemma padicIntegersSheafMulOfLE_comp_coord (o : integers l F.1) (j : Fin d) :
+lemma padicIntegersSheafMulOfLE_comp_coord (o : integers l F.val) (j : Fin d) :
     letI := (integersInclusion l h).toAlgebra
     padicIntegersSheafMulOfLE X h o ≫ padicIntegersSheafCoord X h b hb j =
-      padicIntegersSheafMulOfLE X (le_refl E.1) (b.repr o j) := by
+      padicIntegersSheafMulOfLE X (le_refl E.val) (b.repr o j) := by
   let := (integersInclusion l h).toAlgebra
   ext U f
   refine ULift.ext (ContinuousMap.ext fun x ↦ ?_)

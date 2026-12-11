@@ -134,22 +134,22 @@ theorem IsCurve.subsingleton_sheafH_two_spec_of_forall {R : CommRingCat.{u}}
   let ι := ↥(minimalPrimes R)
   have : Finite ι := (minimalPrimes.finite_of_isNoetherianRing R).to_subtype
   have := Fintype.ofFinite ι
-  have hprime (p : ι) : p.1.IsPrime := Ideal.IsMinimalPrime.isPrime p.2
+  have hprime (p : ι) : p.val.IsPrime := Ideal.IsMinimalPrime.isPrime p.property
   -- the irreducible components `Z p = Spec (R ⧸ p)`
-  let Z (p : ι) : Scheme.{u} := Spec (.of (R ⧸ p.1))
-  let c (p : ι) : Z p ⟶ Spec R := Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk p.1))
+  let Z (p : ι) : Scheme.{u} := Spec (.of (R ⧸ p.val))
+  let c (p : ι) : Z p ⟶ Spec R := Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk p.val))
   have hint (p : ι) : IsIntegral (Z p) := by
     have := hprime p
-    exact inferInstanceAs (IsIntegral (Spec (.of (R ⧸ p.1))))
+    exact inferInstanceAs (IsIntegral (Spec (.of (R ⧸ p.val))))
   have hcurve (p : ι) : IsCurve (c p ≫ g) :=
     { krullDim_le_one := ((c p).isClosedEmbedding.isInducing.topologicalKrullDim_le).trans
         (IsCurve.krullDim_le_one (f := g)) }
-  have hrange (p : ι) : Set.range (c p).base = PrimeSpectrum.zeroLocus p.1 := by
-    change Set.range (PrimeSpectrum.comap (Ideal.Quotient.mk p.1)) = _
+  have hrange (p : ι) : Set.range (c p).base = PrimeSpectrum.zeroLocus p.val := by
+    change Set.range (PrimeSpectrum.comap (Ideal.Quotient.mk p.val)) = _
     rw [range_comap_of_surjective _ _ Ideal.Quotient.mk_surjective,
       Ideal.mk_ker]
   -- every point lies on a component
-  have hcov (x : Spec R) : ∃ p : ι, x ∈ PrimeSpectrum.zeroLocus p.1 := by
+  have hcov (x : Spec R) : ∃ p : ι, x ∈ PrimeSpectrum.zeroLocus p.val := by
     have := x.isPrime
     obtain ⟨p, hp, hpx⟩ := Ideal.exists_minimalPrimes_le (I := ⊥) (J := x.asIdeal) bot_le
     exact ⟨⟨p, hp⟩, hpx⟩
@@ -158,7 +158,7 @@ theorem IsCurve.subsingleton_sheafH_two_spec_of_forall {R : CommRingCat.{u}}
     (c p ≫ g) H ((c p)^*[AddCommGrpCat.{u + 1}].obj F) (isTorsion_upperStar _ hF)
   -- the good locus of each component: where it meets no other component and `n p` is an iso
   let O (p : ι) : Set (Z p) := (W p : Set (Z p)) ∩
-    ⋂ q ∈ Finset.univ.filter (· ≠ p), ((c p).base ⁻¹' PrimeSpectrum.zeroLocus q.1)ᶜ
+    ⋂ q ∈ Finset.univ.filter (· ≠ p), ((c p).base ⁻¹' PrimeSpectrum.zeroLocus q.val)ᶜ
   have hOopen (p : ι) : IsOpen (O p) := by
     refine (W p).isOpen.inter (isOpen_biInter_finset fun q _ ↦ ?_)
     exact ((PrimeSpectrum.isClosed_zeroLocus _).preimage (c p).continuous).isOpen_compl
@@ -166,16 +166,16 @@ theorem IsCurve.subsingleton_sheafH_two_spec_of_forall {R : CommRingCat.{u}}
     have := hprime p
     -- the generic point `(0)` of `Spec (R ⧸ p)`, lying over `p`
     let z₀ : Z p := ⟨⊥, Ideal.isPrime_bot⟩
-    have hz₀ : ((c p).base z₀).asIdeal = p.1 := by
-      change Ideal.comap (Ideal.Quotient.mk p.1) ⊥ = p.1
+    have hz₀ : ((c p).base z₀).asIdeal = p.val := by
+      change Ideal.comap (Ideal.Quotient.mk p.val) ⊥ = p.val
       rw [← RingHom.ker_eq_comap_bot, Ideal.mk_ker]
     obtain ⟨w, hw⟩ := hW p
     refine ⟨z₀, ?_, ?_⟩
     · exact ((PrimeSpectrum.le_iff_specializes z₀ w).1 bot_le).mem_open (W p).isOpen hw
     · simp only [Set.mem_iInter, Finset.mem_filter, Finset.mem_univ, true_and]
       intro q hqp hmem
-      have hle : q.1 ≤ p.1 := hz₀ ▸ hmem
-      exact hqp (Subtype.ext (le_antisymm hle (p.2.2 ⟨hprime q, bot_le⟩ hle)))
+      have hle : q.val ≤ p.val := hz₀ ▸ hmem
+      exact hqp (Subtype.ext (le_antisymm hle (p.property.2 ⟨hprime q, bot_le⟩ hle)))
   have hdimZ (p : ι) : topologicalKrullDim (Z p) ≤ 1 := IsCurve.krullDim_le_one (f := c p ≫ g)
   have hOfin (p : ι) : (O p)ᶜ.Finite :=
     (hOopen p).finite_compl_of_topologicalKrullDim_le_one (hdimZ p) (hOne p)
@@ -193,7 +193,7 @@ theorem IsCurve.subsingleton_sheafH_two_spec_of_forall {R : CommRingCat.{u}}
   let U : (Spec R).Opens := ⟨Sᶜ, hSclosed.isOpen_compl⟩
   -- the pieces `V p` of `U`, away from the other components
   let V (p : ι) : (Spec R).Opens := ⟨Sᶜ ∩ ⋂ q ∈ Finset.univ.filter (· ≠ p),
-    (PrimeSpectrum.zeroLocus q.1)ᶜ, hSclosed.isOpen_compl.inter
+    (PrimeSpectrum.zeroLocus q.val)ᶜ, hSclosed.isOpen_compl.inter
       (isOpen_biInter_finset fun q _ ↦ (PrimeSpectrum.isClosed_zeroLocus _).isOpen_compl)⟩
   have hVU (p : ι) : V p ≤ U := fun _ hx ↦ hx.1
   have hVZ (p : ι) (x : Spec R) (hx : x ∈ V p) : x ∈ Set.range (c p).base := by
@@ -232,8 +232,8 @@ theorem IsCurve.subsingleton_sheafH_two_spec_of_forall {R : CommRingCat.{u}}
       isIso_morphismRestrict_of_le (n p) (fun z hz ↦ (hVO p z hz).1) (hiso p)
     have : Surjective (c p ∣_ V p) := by
       refine ⟨fun y ↦ ?_⟩
-      obtain ⟨z, hz⟩ := hVZ p y.1 y.2
-      refine ⟨⟨z, show (c p).base z ∈ V p from hz ▸ y.2⟩, Subtype.ext ?_⟩
+      obtain ⟨z, hz⟩ := hVZ p y.val y.property
+      refine ⟨⟨z, show (c p).base z ∈ V p from hz ▸ y.property⟩, Subtype.ext ?_⟩
       exact (morphismRestrict_base_coe _ _ _).trans hz
     have : IsClosedImmersion (c p ∣_ V p) :=
       IsZariskiLocalAtTarget.restrict (inferInstanceAs (IsClosedImmersion (c p))) _
@@ -260,8 +260,8 @@ theorem IsCurve.subsingleton_sheafH_two_spec_of_forall {R : CommRingCat.{u}}
   have hφ : IsIso ((U.ι)^*[AddCommGrpCat.{u + 1}].map φ) := by
     refine isIso_of_isIso_upperStar_map_of_jointlySurjective AddCommGrpCat.{u + 1}
       (fun p ↦ (Spec R).homOfLE (hVU p)) (fun x ↦ ?_) _ fun p ↦ ?_
-    · obtain ⟨p, hp⟩ := hUV x.1 x.2
-      exact ⟨p, ⟨x.1, hp⟩, Subtype.ext (Scheme.homOfLE_apply _ _)⟩
+    · obtain ⟨p, hp⟩ := hUV x.val x.property
+      exact ⟨p, ⟨x.val, hp⟩, Subtype.ext (Scheme.homOfLE_apply _ _)⟩
     have e := upperStarComp AddCommGrpCat.{u + 1} ((Spec R).homOfLE (hVU p)) U.ι (V p).ι
       (Scheme.homOfLE_ι _ _).symm
     change IsIso (((U.ι)^*[AddCommGrpCat.{u + 1}] ⋙
@@ -512,7 +512,7 @@ theorem IsConnectedCurve.sheafH_constantZMod_of_isAffine (f : C ⟶ Spec (.of k)
     rw [e.apply_symm_apply x, hx]
   · refine Finite.of_injective (β := AddSubgroup.torsionBy (Additive C.Pic) n)
       (fun x ↦ ⟨ePic.symm x, (Submodule.mem_torsionBy_iff _ _).2 ?_⟩) fun x y hxy ↦ ?_
-    · rw [← map_zsmul, (Submodule.mem_torsionBy_iff _ _).1 x.2, map_zero]
+    · rw [← map_zsmul, (Submodule.mem_torsionBy_iff _ _).1 x.property, map_zero]
     · exact Subtype.ext (ePic.symm.injective (congrArg Subtype.val hxy))
 
 end AlgebraicGeometry

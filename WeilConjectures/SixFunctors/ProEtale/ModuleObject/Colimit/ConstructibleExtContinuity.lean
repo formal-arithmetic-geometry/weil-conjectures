@@ -83,11 +83,11 @@ is `homCommutesWithFilteredColimits_singleFunctor_of_isConstructibleModuleObject
 theorem homCommutesWithFilteredColimits_of_boundedConstructible_continuousMapRingObj
     [TopologicalSpace.NoetherianSpace X] (C : Dᵇc(X)⟦Profinite.continuousMapRingObj E⟧) :
     DerivedCategory.HomCommutesWithFilteredColimits.{u + 1} C.obj := by
-  let := PadicAlgCl.normedFieldOfAlgebra ℓ E.1
-  let : NormedAlgebra ℚ_[ℓ] E.1 :=
+  let := PadicAlgCl.normedFieldOfAlgebra ℓ E.val
+  let : NormedAlgebra ℚ_[ℓ] E.val :=
     { norm_smul_le c x := by
-        change ‖algebraMap E.1 (PadicAlgCl ℓ) (c • x)‖ ≤
-          ‖c‖ * ‖algebraMap E.1 (PadicAlgCl ℓ) x‖
+        change ‖algebraMap E.val (PadicAlgCl ℓ) (c • x)‖ ≤
+          ‖c‖ * ‖algebraMap E.val (PadicAlgCl ℓ) x‖
         rw [Algebra.smul_def, map_mul, ← IsScalarTower.algebraMap_apply, norm_mul,
           PadicAlgCl.norm_extends] }
   let P : ObjectProperty (DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
@@ -100,8 +100,8 @@ theorem homCommutesWithFilteredColimits_of_boundedConstructible_continuousMapRin
       ext₂' T hT h₁ h₃ := P.le_isoClosure _ (.ext₂ T hT h₁ h₃) }
   exact prop_of_boundedConstructibleModule P (fun F hF ↦
     homCommutesWithFilteredColimits_singleFunctor_of_isConstructibleModuleObject _
-      (preservesFiniteLimits_tensorLeft_continuousMapRingObj_of_finiteDimensional ℓ E.1)
-      (fun _ _ ↦ homCommutesWithFilteredColimits_singleFunctor_continuousMapRingObj ℓ E.1 _)
+      (preservesFiniteLimits_tensorLeft_continuousMapRingObj_of_finiteDimensional ℓ E.val)
+      (fun _ _ ↦ homCommutesWithFilteredColimits_singleFunctor_continuousMapRingObj ℓ E.val _)
       X F hF) C.property
 
 /-- Continuity of `Hom` out of a bounded constructible complex, for the coefficient ring `E̲` of a

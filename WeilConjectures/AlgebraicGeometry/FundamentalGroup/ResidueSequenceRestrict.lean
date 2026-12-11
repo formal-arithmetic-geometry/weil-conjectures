@@ -145,7 +145,7 @@ theorem residue_eq_zero_of_mem_range {N : ℕ} [NeZero N] [NeZero (N : k)]
       refine ⟨⟨u₀, rfl⟩, ?_⟩
       rintro ⟨w, hw⟩
       have : W.ι w = u₀ := hinj hw
-      exact w.2 this
+      exact w.property this
   let s := (Etale.genericGeometricPoint (C := C) (W.ι ≫ j) : Spec (.of Ω) ⟶ _)
   obtain ⟨G, _, _⟩ := exists_isFundamentalGroup s
   rw [← residue_pullback j W.ι p T]
@@ -218,14 +218,14 @@ theorem exists_isIsomorphic_pullback_of_residue_eq_zero {U' : Scheme.{u}} (ι : 
     have hKc : IsClosed (K : Set G) :=
       (isClosed_discrete {(1 : Multiplicative (ULift.{u + 1} (ZMod N)))}).preimage
         (T.monodromy s G).continuous
-    have hle : (⨆ z : S, fixingSubgroup s (toComplOpens ι S hS hSU {z.1}) G) ≤ K :=
+    have hle : (⨆ z : S, fixingSubgroup s (toComplOpens ι S hS hSU {z.val}) G) ≤ K :=
       iSup_le fun z g hg ↦ by
-        let Wz := complOpens S hS {z.1}
+        let Wz := complOpens S hS {z.val}
         let V : C.Opens := j ''ᵁ Wz
         have hVr : Set.range (ι ≫ j).base ⊆ V := by
           rintro _ ⟨w, rfl⟩
-          exact ⟨ι w, range_le_complOpens ι S hS hSU {z.1} ⟨w, rfl⟩, rfl⟩
-        have hVz : (V : Set C) \ Set.range (ι ≫ j).base = {j z.1} := by
+          exact ⟨ι w, range_le_complOpens ι S hS hSU {z.val} ⟨w, rfl⟩, rfl⟩
+        have hVz : (V : Set C) \ Set.range (ι ≫ j).base = {j z.val} := by
           ext x
           constructor
           · rintro ⟨⟨w, hw, rfl⟩, hx⟩
@@ -235,22 +235,22 @@ theorem exists_isIsomorphic_pullback_of_residue_eq_zero {U' : Scheme.{u}} (ι : 
             have hwS : w ∈ S := by
               have : w ∈ (↑S : Set U) := by rw [← hSU]; exact hw'
               exact this
-            have hw2 : w ∉ S ∨ w ∈ ({z.1} : Finset U) := (mem_complOpens S hS).1 hw
+            have hw2 : w ∉ S ∨ w ∈ ({z.val} : Finset U) := (mem_complOpens S hS).1 hw
             rcases hw2 with hw2 | hw2
             · exact absurd hwS hw2
             · rw [Finset.mem_singleton.1 hw2]
               rfl
           · rintro rfl
-            refine ⟨⟨z.1, (mem_complOpens S hS).2 (Or.inr (Finset.mem_singleton_self _)), rfl⟩,
-              hout (hmemS z.2)⟩
-        have hres := (residue_eq_zero_iff_forall_monodromy_eq_one (p := p) V hVr (j z.1) hVz s
-          G T).1 (h _ ⟨_, rfl⟩ (hout (hmemS z.2)))
+            refine ⟨⟨z.val, (mem_complOpens S hS).2 (Or.inr (Finset.mem_singleton_self _)), rfl⟩,
+              hout (hmemS z.property)⟩
+        have hres := (residue_eq_zero_iff_forall_monodromy_eq_one (p := p) V hVr (j z.val) hVz s
+          G T).1 (h _ ⟨_, rfl⟩ (hout (hmemS z.property)))
         apply hres
         let m : Wz.toScheme ⟶ V.toScheme := IsOpenImmersion.lift V.ι (Wz.ι ≫ j) (by
           rw [Scheme.Opens.range_ι]
           rintro _ ⟨w, rfl⟩
-          exact ⟨Wz.ι w, w.2, rfl⟩)
-        have hm : toComplOpens ι S hS hSU {z.1} ≫ m =
+          exact ⟨Wz.ι w, w.property, rfl⟩)
+        have hm : toComplOpens ι S hS hSU {z.val} ≫ m =
             IsOpenImmersion.lift V.ι (ι ≫ j) (by rwa [Scheme.Opens.range_ι]) := by
           rw [← cancel_mono V.ι, IsOpenImmersion.lift_fac, Category.assoc,
             IsOpenImmersion.lift_fac, toComplOpens_ι_assoc]

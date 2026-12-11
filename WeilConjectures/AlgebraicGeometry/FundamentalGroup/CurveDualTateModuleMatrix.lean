@@ -61,8 +61,8 @@ theorem exists_toMatrix_dualBasis_eq_transpose_frobenius
     (b : Module.Basis κ ℤ_[l] (d.tateModule l)) :
     ∃ Φ : Module.Dual ℤ_[l] (d.tateModule l) →ₗ[ℤ_[l]] Module.Dual ℤ_[l] (d.tateModule l),
       (∀ x y : sheafHOneLimit p.geometricFiber l,
-        (∀ n, y.1 n = mapIsoH1 p.geometricFiber _
-          (p.geometricFiberGaloisIso (FiniteField.frobeniusAlgEquivOfAlgebraic K _)) (x.1 n)) →
+        (∀ n, y.val n = mapIsoH1 p.geometricFiber _
+          (p.geometricFiberGaloisIso (FiniteField.frobeniusAlgEquivOfAlgebraic K _)) (x.val n)) →
         sheafHOneLimitAddEquivDualJacobianTateModule p l s G d y =
           Φ (sheafHOneLimitAddEquivDualJacobianTateModule p l s G d x)) ∧
       LinearMap.toMatrix b.dualBasis b.dualBasis Φ =
