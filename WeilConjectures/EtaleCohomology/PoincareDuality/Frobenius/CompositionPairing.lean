@@ -246,9 +246,9 @@ noncomputable def rightDerivedGlobalSectionsUnitIso :
     (rightDerivedGlobalSectionsIsoMapDerivedCategoryInv _ _).app _ ≪≫
       ((constantSheaf (Spec (.of k)).smallEtaleTopology
         (ModuleCat.{u + 1} Λ)).inv.mapDerivedCategorySingleFunctor 0).app _ ≪≫
-        (DerivedCategory.singleFunctor _ 0).mapIso
+        (DerivedCategory.singleFunctor (ModuleCat.{u + 1} Λ) 0).mapIso
           ((constantSheaf (Spec (.of k)).smallEtaleTopology
-            (ModuleCat.{u + 1} Λ)).asEquivalence.unitIso.app _).symm
+            (ModuleCat.{u + 1} Λ)).asEquivalence.unitIso.app (ModuleCat.of Λ Λ)).symm
 
 /-- **The composition pairing with the unit is nondegenerate at the point.** Let `k` be a
 separably closed field, `Λ` a finite field and `E` an object of the point category

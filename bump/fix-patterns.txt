@@ -215,3 +215,10 @@ Earlier mistakes on this branch to watch for
   covers singleFunctorCompLeftDerivedFunctorIso, singleFunctorCompLeftDerivedUpperStarIso).
 - `rw [← shriekIso_symm]` hitting the wrong occurrence: pass explicit arguments; `dsimp only` first
   if the pattern sits under a `have this := …` binder.
+- Iso-chain mismatch with identical-looking sides may be an unsolved universe: check with
+  `set_option pp.universes true in`, then pin (`singleFunctor.{u + 1} _ 0`,
+  `Functor.mapDerivedCategoryFactors.{v, v} F`).
+- `NatTrans.shift_app_comm η n M` for `η : 𝟭 _ ⟶ F` now contains `(commShiftIso (𝟭 _) n).hom.app M`:
+  `rw [Functor.commShiftIso_id_hom_app] at h; exact h.trans (Category.id_comp _)`.
+- `convert h using 1` between `Function.Bijective` goals leaves a goal about types:
+  `refine (congrArg Function.Bijective (funext fun f ↦ ?_)).mpr h`.
