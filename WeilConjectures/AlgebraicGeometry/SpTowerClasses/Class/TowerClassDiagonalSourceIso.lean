@@ -10,24 +10,33 @@ public import WeilConjectures.AlgebraicGeometry.SpTowerClasses.PowerSystemOrdina
 public import WeilConjectures.AlgebraicGeometry.SpTowerClasses.TowerReductionMateInvertible
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.UpperLowerStar.Finite
 public import WeilConjectures.AlgebraicGeometry.SemilinearScalarExtensionBasisIso
+public import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Scalar.TowerScalarExtensionExact
+public import WeilConjectures.AlgebraicGeometry.SpTowerClasses.Class.TowerClassTensorGeometryExistence
 
 /-!
-# The levels of the diagonal source map in a basis
+# The supported source of the diagonal is `Δ_* O_E`
 
-Let `θ : Δ_* ℤ ⟶ Δ_* O_E` be the map of towers given by the supported quotient maps and let
-`a : ord(Δ_* ℤ) ⟶ Δ_* O_E` be its ordinary adjunct. For a basis `b` of `O_E/ℓ^{n+1}` over
-`ℤ/ℓ^{n+1}`, the map `ord(Δ_* ℤ)_n^ι ⟶ Δ_* (O_E/ℓ^{n+1})`, `y ↦ ∑ i, b i • a(y i)`, is an
-isomorphism: both sides are cokernels of `ℓ^{n+1}` on `(Δ_* ℤ)^ι`.
+Let `Δ : P ⟶ P ×_S P` be the diagonal of the projective line, `θ : Δ_* ℤ ⟶ Δ_* O_E` the map of
+towers given by the supported quotient maps and `a : E(ord(Δ_* ℤ)) ⟶ Δ_* O_E` the ordinary map
+adjoint to `θ`. We show that `a` is an isomorphism and deduce the tower diagonal class.
+
+For a basis `b` of `O_E/ℓ^{n+1}` over `ℤ/ℓ^{n+1}`, the map `ord(Δ_* ℤ)_n^ι ⟶ (Δ_* O_E)_n`,
+`y ↦ ∑ i, b i • θ'(y i)`, is an isomorphism, because both sides are cokernels of `ℓ^{n+1}` on
+`(Δ_* ℤ)^ι`: the target through the basis presentation of `O_E/ℓ^{n+1}` on `P` and the exactness of
+`Δ_*`. Hence the sheafified tensor product `O_E ⊗ ord(Δ_* ℤ)` maps isomorphically to `Δ_* O_E`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.ProEtale.SpTowerClasses.diagonalSourceBasisMap`: the map
-  `y ↦ ∑ i, b i • a(y i)`.
+* `AlgebraicGeometry.ProEtale.SpTowerClasses.Diagonal.ofCoefficientPullback`: the tower diagonal
+  class attached to a geometry of the diagonal with a normalized coefficient pullback.
 
 ## Main statements
 
-* `AlgebraicGeometry.ProEtale.SpTowerClasses.isIso_diagonalSourceBasisMap`: it is an
-  isomorphism.
+* `AlgebraicGeometry.ProEtale.SpTowerClasses.isIso_diagonalSourceBasisMap`: the levelwise basis
+  map is an isomorphism.
+* `AlgebraicGeometry.ProEtale.SpTowerClasses.isIso_diagonalSourceMap`: `a` is an isomorphism.
+* `AlgebraicGeometry.ProEtale.SpTowerClasses.nonempty_diagonal`: every geometry of the diagonal
+  carries a tower diagonal class for normalized Chern data.
 -/
 
 @[expose] public noncomputable section
@@ -67,7 +76,7 @@ theorem levelConstant_smul_coefficient (T : Scheme.{u}) (n : ℕ) (U : T.ProEt�
       (levelConstant l E T n U β) x).trans ?_
   rfl
 
-theorem pushEvaluation_unit_smul_heq (c : Chern l E (diagonalSurface S))
+theorem pushEvaluation_unit_smul_heq
     {g : SpTowerShriek.Geometry l E b (diagonalImmersion S)}
     (p : CoefficientPullback l E b (diagonalImmersion S) g) (n : ℕ)
     (β : ULift.{u + 1} (SpTowerShriek.R l E n))
@@ -169,7 +178,8 @@ theorem diagonalUnitTower_comp_coefficientSmul (c : Chern l E (diagonalSurface S
       Scheme.proEtaleConstantDirectImageMap (diagonalImmersion S) AddCommGrpCat.{u + 1}
           (AddCommGrpCat.of (ULift.{u + 1} ℤ)) ≫
         (lowerStar AddCommGrpCat.{u + 1} (diagonalImmersion S)).map
-          (finiteQuotient l E (ProjectiveLine S) n ≫ coefficientMul l E (ProjectiveLine S) n β) := by
+          (finiteQuotient l E (ProjectiveLine S) n ≫
+            coefficientMul l E (ProjectiveLine S) n β) := by
   apply Sheaf.hom_ext
   refine sheafify_hom_ext (Scheme.ProEt.topology (diagonalSurface S)) _ _ ?_ ?_
   · exact ObjectProperty.FullSubcategory.property _
@@ -177,7 +187,7 @@ theorem diagonalUnitTower_comp_coefficientSmul (c : Chern l E (diagonalSurface S
   apply eq_of_heq
   refine HEq.trans (toSheafify_comp_coefficientSmul_heq_map c g n β _ _ U k _ _
     (forgetIso_diagonalUnitTower_heq c p n U k)) ?_
-  exact (pushEvaluation_unit_smul_heq c p n β U k).trans
+  exact (pushEvaluation_unit_smul_heq p n β U k).trans
     (directImageMap_comp_coefficientMul_heq n β U k).symm
 
 /-- The ordinary map `ord(Δ_* ℤ) ⟶ Δ_* O_E` adjoint to the diagonal source tower. -/
@@ -370,5 +380,25 @@ theorem isIso_diagonalSourceMap (c : Chern l E (diagonalSurface S))
   convert key using 1
   funext y
   exact (diagonalSourceBasisMap_apply c p n β (op U) y).symm
+
+/-- The tower diagonal class of normalized Chern data on `P ×_S P`, attached to a geometry of the
+diagonal `Δ : P ⟶ P ×_S P` with a normalized coefficient pullback: the supported source is
+identified with `Δ_* O_E` through the ordinary map adjoint to the supported quotient maps. -/
+def Diagonal.ofCoefficientPullback (c : Chern l E (diagonalSurface S)) (hc : c.Normalized l E)
+    {g : SpTowerShriek.Geometry l E b (diagonalImmersion S)}
+    (p : CoefficientPullback l E b (diagonalImmersion S) g) : Diagonal l E b S c :=
+  have := b.finite
+  have := isIso_scalar_epsilon c
+  have := isIso_diagonalSourceMap c p
+  Diagonal.ofSupportedSource c hc g p inferInstance
+    (asIso (diagonalSourceMap c g (diagonalSourceTower c p)))
+    (diagonalSourceMap_diagonalSourceTower c p)
+
+/-- Every geometry of the diagonal `Δ : P ⟶ P ×_S P` carries a tower diagonal class for
+normalized Chern data on `P ×_S P`. -/
+theorem nonempty_diagonal (c : Chern l E (diagonalSurface S)) (hc : c.Normalized l E)
+    (g : SpTowerShriek.Geometry l E b (diagonalImmersion S)) :
+    Nonempty (Diagonal l E b S c) :=
+  ⟨Diagonal.ofCoefficientPullback c hc (nonempty_coefficientPullback l E g).some⟩
 
 end AlgebraicGeometry.ProEtale.SpTowerClasses
