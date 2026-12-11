@@ -149,7 +149,6 @@ private theorem modTranspose
   rw [← Category.assoc, ← DerivedCategory.Qh.map_comp]
   rfl
 
-attribute [local implicit_reducible] HomotopyCategory in
 omit [SymmetricCategory C] [Abelian.HasFunctorialFlatResolution C]
   [IsCommMonObj R] [IsCommMonObj S] [IsCommMonObj T] in
 private theorem restrictionHomotopyFactors
@@ -213,7 +212,6 @@ private theorem ordinaryComp_unit (w : φ ≫ ψ = χ) (M : Mod C R) :
   rw [Adjunction.homEquiv_unit] at h₁'
   erw [reassoc_of% h₁']
   simpa only [Adjunction.homEquiv_unit, Category.assoc] using h₂
-attribute [local implicit_reducible] HomotopyCategory in
 omit [Abelian.HasFunctorialFlatResolution C] [IsCommMonObj T] in
 private theorem homotopyComp_unit (w : φ ≫ ψ = χ)
     (P : HomotopyCategory (Mod C R) (.up ℤ)) :
@@ -259,7 +257,6 @@ private theorem homotopyComp_unit (w : φ ≫ ψ = χ)
     Functor.mapHomologicalComplex_obj_X, Functor.id_obj] using
       congrArg (fun f ↦ f.hom) hh
 
-attribute [local implicit_reducible] HomotopyCategory in
 private theorem exactModComp_eq
     [PreservesFiniteLimits (extendScalars φ)]
     [PreservesFiniteLimits (extendScalars ψ)]

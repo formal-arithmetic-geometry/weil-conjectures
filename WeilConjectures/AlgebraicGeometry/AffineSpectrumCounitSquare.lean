@@ -31,7 +31,7 @@ namespace AlgebraicGeometry.SingleComplexBaseChange
 
 attribute [local instance_reducible] Scheme.Modules
 attribute [local implicit_reducible] DerivedCategory
-  HomotopyCategory DerivedCategory.Q DerivedCategory.Qh
+  DerivedCategory.Q DerivedCategory.Qh
 
 private theorem isoPullbackComplexCounitIso_hom_app
     [∀ Y : Scheme.{u},
