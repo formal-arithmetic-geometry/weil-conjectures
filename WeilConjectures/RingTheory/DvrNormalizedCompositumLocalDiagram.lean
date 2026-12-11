@@ -39,6 +39,55 @@ universe u
 
 namespace RingTheory
 
+/-- A prime over the maximal ideal of a discrete valuation ring `A`, in a faithful
+`A`-algebra, is nonzero. -/
+private theorem ne_bot_of_comap_eq_maximalIdeal {A S : Type u} [CommRing A] [IsDomain A]
+    [IsDiscreteValuationRing A] [CommRing S] [Algebra A S] [FaithfulSMul A S] (Q : Ideal S)
+    (hQ : Q.comap (algebraMap A S) = IsLocalRing.maximalIdeal A) : Q ≠ ⊥ := by
+  intro h
+  apply IsDiscreteValuationRing.not_a_field A
+  rw [← hQ, h]
+  exact (RingHom.injective_iff_ker_eq_bot (algebraMap A S)).1
+    (FaithfulSMul.algebraMap_injective A S)
+
+/-- Separability of the residue field extension at a prime `R` over the maximal ideal of `B`,
+read on the residue fields of `B` and of `C_R`. -/
+private theorem isSeparable_residueField_atPrime {B C : Type u} [CommRing B] [IsLocalRing B]
+    [CommRing C] [Algebra B C] (R : Ideal C) [R.IsPrime]
+    (hRover : R.comap (algebraMap B C) = IsLocalRing.maximalIdeal B)
+    (hBU : IsLocalHom (algebraMap B (Localization.AtPrime R)))
+    (hsepR : letI := Localization.AtPrime.algebraOfLiesOver (R.under B) R
+      Algebra.IsSeparable (R.under B).ResidueField R.ResidueField) :
+    letI := hBU
+    Algebra.IsSeparable (IsLocalRing.ResidueField B)
+      (IsLocalRing.ResidueField (Localization.AtPrime R)) := by
+  let := hBU
+  let p := R.under B
+  have hpmax : p.IsMaximal := by
+    change (R.under B).IsMaximal
+    rw [show R.under B = IsLocalRing.maximalIdeal B from hRover]
+    infer_instance
+  let := Localization.AtPrime.algebraOfLiesOver p R
+  let : Algebra.IsSeparable p.ResidueField R.ResidueField := hsepR
+  let ef : (B ⧸ p) ≃+* p.ResidueField :=
+    .ofBijective _ p.bijective_algebraMap_quotient_residueField
+  let eq : (B ⧸ p) ≃+* IsLocalRing.ResidueField B := Ideal.quotEquivOfEq hRover
+  let e1 := ef.symm.trans eq
+  have he1 (b : B) : e1 (algebraMap B p.ResidueField b) = IsLocalRing.residue B b := by
+    change eq (ef.symm (algebraMap B p.ResidueField b)) = _
+    rw [IsScalarTower.algebraMap_apply B (B ⧸ p) p.ResidueField]
+    change eq (ef.symm (ef (Ideal.Quotient.mk p b))) = _
+    rw [RingEquiv.symm_apply_apply]
+    rfl
+  apply Algebra.IsSeparable.of_equiv_equiv e1 (RingEquiv.refl R.ResidueField)
+  apply RingHom.ext
+  intro x
+  obtain ⟨b, rfl⟩ := p.algebraMap_residueField_surjective x
+  simp only [RingHom.comp_apply, RingEquiv.coe_toRingHom,
+    he1, RingEquiv.refl_apply, IsLocalRing.ResidueField.algebraMap_residue]
+  simp only [← IsScalarTower.algebraMap_apply B p.ResidueField R.ResidueField]
+  rfl
+
 /-- A prime of a finite normalization selects compatible local DVRs in the two fields. Let
 `B ⟶ A` be a finite extension of discrete valuation rings, `E` a finite separable extension of
 `Frac B` whose normalization `C` of `B` is finite and tame over `𝔪_B` (index a unit dividing `n`,
@@ -163,22 +212,11 @@ theorem dvr_normalized_compositum_local_diagram
       exact hcomm b
     rw [hmap, ← Ideal.comap_comap, hQ]
     exact IsLocalRing.maximalIdeal_comap (algebraMap B A)
-  have hQne : Q ≠ ⊥ := by
-    intro h
-    have hz : IsLocalRing.maximalIdeal A = ⊥ := by
-      rw [← hQ, h]
-      exact (RingHom.injective_iff_ker_eq_bot (algebraMap A S)).1
-        (FaithfulSMul.algebraMap_injective A S)
-    exact IsDiscreteValuationRing.not_isField A (IsLocalRing.isField_iff_maximalIdeal_eq.mpr hz)
+  have hQne : Q ≠ ⊥ := ne_bot_of_comap_eq_maximalIdeal Q hQ
   have hT : IsDiscreteValuationRing T :=
     IsLocalization.AtPrime.isDiscreteValuationRing_of_dedekind_domain S hQne T
   have : IsDedekindDomain C := inferInstance
-  have hRne : R ≠ ⊥ := by
-    intro h
-    apply IsDiscreteValuationRing.not_a_field B
-    rw [← hRover, h]
-    exact (RingHom.injective_iff_ker_eq_bot (algebraMap B C)).1
-      (FaithfulSMul.algebraMap_injective B C)
+  have hRne : R ≠ ⊥ := ne_bot_of_comap_eq_maximalIdeal R hRover
   let U := Localization.AtPrime R
   have hU : IsDiscreteValuationRing U :=
     IsLocalization.AtPrime.isDiscreteValuationRing_of_dedekind_domain C hRne U
@@ -254,32 +292,6 @@ theorem dvr_normalized_compositum_local_diagram
     simpa only [hram] using hk'
   obtain ⟨he, hedvd, hsepR⟩ := htame R hR hRover
   refine ⟨R, hR, hBU, hU, hT, aUE, hfracUE, hBUE, aTF, hfracTF, hATF,
-    j, hj, hjB, hjE, he, hedvd, hindexU, ?_⟩
-  let := hBU
-  let p := R.under B
-  have hpmax : p.IsMaximal := by
-    change (R.under B).IsMaximal
-    rw [show R.under B = IsLocalRing.maximalIdeal B from hRover]
-    infer_instance
-  let := Localization.AtPrime.algebraOfLiesOver p R
-  let : Algebra.IsSeparable p.ResidueField R.ResidueField := hsepR
-  let ef : (B ⧸ p) ≃+* p.ResidueField :=
-    .ofBijective _ p.bijective_algebraMap_quotient_residueField
-  let eq : (B ⧸ p) ≃+* IsLocalRing.ResidueField B := Ideal.quotEquivOfEq hRover
-  let e1 := ef.symm.trans eq
-  have he1 (b : B) : e1 (algebraMap B p.ResidueField b) = IsLocalRing.residue B b := by
-    change eq (ef.symm (algebraMap B p.ResidueField b)) = _
-    rw [IsScalarTower.algebraMap_apply B (B ⧸ p) p.ResidueField]
-    change eq (ef.symm (ef (Ideal.Quotient.mk p b))) = _
-    rw [RingEquiv.symm_apply_apply]
-    rfl
-  apply Algebra.IsSeparable.of_equiv_equiv e1 (RingEquiv.refl R.ResidueField)
-  apply RingHom.ext
-  intro x
-  obtain ⟨b, rfl⟩ := p.algebraMap_residueField_surjective x
-  simp only [RingHom.comp_apply, RingEquiv.coe_toRingHom,
-    he1, RingEquiv.refl_apply, IsLocalRing.ResidueField.algebraMap_residue]
-  simp only [← IsScalarTower.algebraMap_apply B p.ResidueField R.ResidueField]
-  rfl
+    j, hj, hjB, hjE, he, hedvd, hindexU, isSeparable_residueField_atPrime R hRover hBU hsepR⟩
 
 end RingTheory
