@@ -201,7 +201,7 @@ theorem torsionLocalModel_restriction
     · exact powerProduct_zero_of_iso (J.comap W.ι)
         (kernelCompMono (R.map a.hom) eH.hom ≪≫ (PreservesKernel.iso R a.hom).symm) s hkR
     · exact powerProduct_zero_of_iso (J.comap W.ι)
-        (cokernelCompIsIso (R.map a.hom) eH.hom ≪≫
+        (cokernelCompIsIso eH.hom (R.map a.hom) ≪≫
           (PreservesCokernel.iso R a.hom).symm) s hcR
   · have hbR := congrArg (fun z ↦ R.map z) hb
     simp only [Functor.map_comp] at hbR

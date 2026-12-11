@@ -96,7 +96,7 @@ private theorem evaluation_iso_naturality
   rw [hn, ← Category.assoc _ (S.evaluation L Q) g, he]
   simp only [Category.assoc]
   simp only [← Category.assoc, ← S.tensor.map_comp]
-  simp
+  simp [← prod_id]
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem evaluation_of_iso
