@@ -64,6 +64,124 @@ theorem exists_isAdmissible_extend_of_isAffineOpen
     IsAdmissible.exists_extend_of_disjoint hV.isCompact hU B.I B.finiteType B.disjoint_support
   exact ⟨C, _, _, h, hpb, W, hUW, g, hg, hagree, hclosed⟩
 
+/-- A quasi-compact scheme is covered by finitely many affine opens. -/
+private theorem exists_finite_isAffineOpen_cover (X : Scheme.{u}) [CompactSpace X] :
+    ∃ (ιV : Type u) (_ : Fintype ιV) (Vs : ιV → X.Opens),
+      (∀ i, IsAffineOpen (Vs i)) ∧ ⨆ i, Vs i = ⊤ := by
+  refine ⟨X.affineCover.finiteSubcover.I₀, inferInstance,
+    fun i ↦ (X.affineCover.finiteSubcover.f i).opensRange, fun i ↦ ?_,
+    X.affineCover.finiteSubcover.iSup_opensRange⟩
+  have : IsAffine (X.affineCover.finiteSubcover.X i) := by
+    rw [Scheme.OpenCover.finiteSubcover_X]; infer_instance
+  exact isAffineOpen_opensRange _
+
+/-- Over `V`, the graph of an extension `Gj` lies in the closed graph of an extension `Gi`
+defined on `π ⁻¹ᵁ U ⊓ π ⁻¹ᵁ V`, when both agree with `f` over the dense open `π ⁻¹ᵁ U`. -/
+private theorem preimage_range_lift_subset_of_agree {X X' Y : Scheme.{u}} {p : Y ⟶ X}
+    {π : X' ⟶ X} {U V : X.Opens} (f : U.toScheme ⟶ Y)
+    (hdense : Dense ((π ⁻¹ᵁ U : X'.Opens) : Set X'))
+    {Wi Wj : X'.Opens} {Gi : Wi.toScheme ⟶ Y} {Gj : Wj.toScheme ⟶ Y}
+    (hGi : Gi ≫ p = Wi.ι ≫ π) (hGj : Gj ≫ p = Wj.ι ≫ π)
+    (hUWi : π ⁻¹ᵁ U ⊓ π ⁻¹ᵁ V ≤ Wi)
+    (hagri : ∀ {T : Scheme.{u}} (t : T ⟶ Wi.toScheme) (m : T ⟶ U.toScheme),
+      m ≫ U.ι = t ≫ Wi.ι ≫ π → t ≫ Gi = m ≫ f)
+    (hagrj : ∀ {T : Scheme.{u}} (t : T ⟶ Wj.toScheme) (m : T ⟶ U.toScheme),
+      m ≫ U.ι = t ≫ Wj.ι ≫ π → t ≫ Gj = m ≫ f)
+    (hclosi : IsClosed (⇑((pullback.snd p π) ⁻¹ᵁ (π ⁻¹ᵁ V)).ι ⁻¹'
+      Set.range (pullback.lift Gi Wi.ι hGi))) :
+    ⇑((pullback.snd p π) ⁻¹ᵁ (π ⁻¹ᵁ V)).ι ⁻¹' Set.range ⇑(pullback.lift Gj Wj.ι hGj) ⊆
+      ⇑((pullback.snd p π) ⁻¹ᵁ (π ⁻¹ᵁ V)).ι ⁻¹' Set.range ⇑(pullback.lift Gi Wi.ι hGi) := by
+  have hmU : ∀ {N : X'.Opens} (hNU : N ≤ π ⁻¹ᵁ U),
+      (X'.homOfLE hNU ≫ (π ∣_ U)) ≫ U.ι = N.ι ≫ π := by
+    intro N hNU
+    rw [Category.assoc, morphismRestrict_ι, ← Category.assoc, Scheme.homOfLE_ι]
+  have hNi : ((π ⁻¹ᵁ U) ⊓ (π ⁻¹ᵁ V)) ⊓ Wj ≤ Wi :=
+    le_trans inf_le_left (hUWi)
+  have hNj : ((π ⁻¹ᵁ U) ⊓ (π ⁻¹ᵁ V)) ⊓ Wj ≤ Wj :=
+    inf_le_right
+  have hNU : ((π ⁻¹ᵁ U) ⊓ (π ⁻¹ᵁ V)) ⊓ Wj ≤
+      π ⁻¹ᵁ U := le_trans inf_le_left inf_le_left
+  -- the two local graphs agree over the overlap
+  have heq : X'.homOfLE hNi ≫ pullback.lift (Gi) (Wi).ι (hGi) =
+      X'.homOfLE hNj ≫ pullback.lift (Gj) (Wj).ι (hGj) := by
+    apply pullback.hom_ext
+    · rw [Category.assoc, Category.assoc, pullback.lift_fst, pullback.lift_fst,
+        hagri (X'.homOfLE hNi) _
+          (by rw [hmU hNU, ← Category.assoc, Scheme.homOfLE_ι]),
+        hagrj (X'.homOfLE hNj) _
+          (by rw [hmU hNU, ← Category.assoc, Scheme.homOfLE_ι])]
+    · rw [Category.assoc, Category.assoc, pullback.lift_snd, pullback.lift_snd,
+        Scheme.homOfLE_ι, Scheme.homOfLE_ι]
+  -- the graph over the overlap lands in the range of the `i`-th local graph
+  have hDsub : Set.range ⇑(X'.homOfLE hNj ≫
+        pullback.lift (Gj) (Wj).ι (hGj)) ⊆
+      Set.range ⇑(pullback.lift (Gi) (Wi).ι (hGi)) := by
+    rw [← heq]
+    rintro _ ⟨x, rfl⟩
+    exact ⟨_, (Scheme.Hom.comp_apply _ _ _).symm⟩
+  -- the inverse image of `U` is dense in the `j`-th extension locus
+  have hRj : Dense (⇑(Wj).ι ⁻¹' ((π ⁻¹ᵁ U : X'.Opens) :
+      Set X')) := hdense.preimage (Wj).ι.isOpenEmbedding.isOpenMap
+  have hMrange : Set.range ⇑(X'.homOfLE hNj) =
+      (((Wj).ι ⁻¹ᵁ (π ⁻¹ᵁ V) : (Wj).toScheme.Opens) :
+          Set (Wj).toScheme) ∩
+        (⇑(Wj).ι ⁻¹' ((π ⁻¹ᵁ U : X'.Opens) : Set X')) := by
+    ext y
+    refine Iff.trans (mem_opensRange_homOfLE hNj y) ?_
+    exact ⟨fun h ↦ ⟨h.1.2, h.1.1⟩, fun h ↦ ⟨⟨h.2, h.1⟩, y.property⟩⟩
+  intro z hz
+  obtain ⟨y, hy⟩ := hz
+  -- `y` lies over `V`
+  have hyV : y ∈ ((Wj).ι ⁻¹ᵁ (π ⁻¹ᵁ V) : (Wj).toScheme.Opens) := by
+    have h1 : (pullback.snd p π)
+        (((pullback.snd p π) ⁻¹ᵁ (π ⁻¹ᵁ V)).ι z) ∈
+        π ⁻¹ᵁ V := z.property
+    rw [← hy, ← Scheme.Hom.comp_apply, pullback.lift_snd] at h1
+    exact h1
+  -- `y` is in the closure of the overlap
+  have hyclos : y ∈ closure (Set.range ⇑(X'.homOfLE hNj)) := by
+    rw [hMrange]
+    exact hRj.open_subset_closure_inter
+      ((Wj).ι ⁻¹ᵁ (π ⁻¹ᵁ V)).isOpen hyV
+  have himg : Set.range ⇑(X'.homOfLE hNj ≫
+        pullback.lift (Gj) (Wj).ι (hGj)) =
+      ⇑(pullback.lift (Gj) (Wj).ι (hGj)) ''
+        Set.range ⇑(X'.homOfLE hNj) := by
+    rw [← Set.range_comp]
+    exact congrArg Set.range (funext fun x ↦ Scheme.Hom.comp_apply _ _ _)
+  have hzclos : ((pullback.snd p π) ⁻¹ᵁ (π ⁻¹ᵁ V)).ι z ∈
+      closure (Set.range ⇑(X'.homOfLE hNj ≫
+        pullback.lift (Gj) (Wj).ι (hGj))) := by
+    rw [← hy, himg]
+    exact image_closure_subset_closure_image
+      (pullback.lift (Gj) (Wj).ι (hGj)).continuous ⟨y, hyclos, rfl⟩
+  have hfin : z ∈ closure (⇑((pullback.snd p π) ⁻¹ᵁ
+      (π ⁻¹ᵁ V)).ι ⁻¹' Set.range ⇑(pullback.lift (Gi) (Wi).ι (hGi))) :=
+    closure_mono (Set.preimage_mono hDsub)
+      (((pullback.snd p π) ⁻¹ᵁ (π ⁻¹ᵁ V)).ι.isOpenEmbedding.isOpenMap
+        |>.preimage_closure_subset_closure_preimage hzclos)
+  rwa [(hclosi).closure_eq] at hfin
+
+/-- The range of a glued graph is the union of the ranges of the local graphs. -/
+private theorem range_lift_iSup_eq_iUnion {X X' Y : Scheme.{u}} {p : Y ⟶ X} {π : X' ⟶ X}
+    {ι : Type*} {Ws : ι → X'.Opens} {g : (⨆ i, Ws i).toScheme ⟶ Y}
+    (hgp : g ≫ p = (⨆ i, Ws i).ι ≫ π) {Gs : ∀ i, (Ws i).toScheme ⟶ Y}
+    (hGs : ∀ i, Gs i ≫ p = (Ws i).ι ≫ π)
+    (hΓi : ∀ i, X'.homOfLE (le_iSup Ws i) ≫ pullback.lift g (⨆ i, Ws i).ι hgp =
+      pullback.lift (Gs i) (Ws i).ι (hGs i)) :
+    Set.range ⇑(pullback.lift g (⨆ i, Ws i).ι hgp) =
+      ⋃ i, Set.range ⇑(pullback.lift (Gs i) (Ws i).ι (hGs i)) := by
+  refine Set.Subset.antisymm ?_ (Set.iUnion_subset (fun i ↦ ?_))
+  · rintro _ ⟨x, rfl⟩
+    obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp x.property
+    refine Set.mem_iUnion.mpr ⟨i, ⟨⟨x.val, hi⟩, ?_⟩⟩
+    rw [← hΓi i, Scheme.Hom.comp_apply]
+    congr 1
+    exact Subtype.ext (Scheme.homOfLE_apply _ _)
+  · rw [← hΓi i]
+    rintro _ ⟨y, rfl⟩
+    exact ⟨_, (Scheme.Hom.comp_apply _ _ _).symm⟩
+
 /-- **Conrad's Theorem 2.4, Case 2: a quasi-affine target over a qcqs base** (Conrad,
 *Deligne's notes on Nagata compactifications*, proof of Theorem 2.4, Case 2, pp. 15–16). -/
 theorem exists_isAdmissible_extend_of_isQuasiAffineHom
@@ -77,15 +195,7 @@ theorem exists_isAdmissible_extend_of_isQuasiAffineHom
         IsClosed (Set.range (pullback.lift g W.ι hg)) ∧
         IsSchemeTheoreticallyDominant (B.I.blowupMap ⁻¹ᵁ U).ι := by
   -- Step 1: a finite affine open cover of `X`
-  obtain ⟨ιV, _, Vs, hVsaff, hVscov⟩ :
-      ∃ (ιV : Type u) (_ : Fintype ιV) (Vs : ιV → X.Opens),
-        (∀ i, IsAffineOpen (Vs i)) ∧ ⨆ i, Vs i = ⊤ := by
-    refine ⟨X.affineCover.finiteSubcover.I₀, inferInstance,
-      fun i ↦ (X.affineCover.finiteSubcover.f i).opensRange, fun i ↦ ?_,
-      X.affineCover.finiteSubcover.iSup_opensRange⟩
-    have : IsAffine (X.affineCover.finiteSubcover.X i) := by
-      rw [Scheme.OpenCover.finiteSubcover_X]; infer_instance
-    exact isAffineOpen_opensRange _
+  obtain ⟨ιV, _, Vs, hVsaff, hVscov⟩ := exists_finite_isAffineOpen_cover X
   -- Step 2: restrict `f` over each member of the cover
   have hfVex : ∀ i, ∃ fV : ((Vs i).ι ⁻¹ᵁ U).toScheme ⟶ (p ⁻¹ᵁ (Vs i)).toScheme,
       fV ≫ (p ∣_ (Vs i)) = ((Vs i).ι ⁻¹ᵁ U).ι ∧
@@ -258,91 +368,10 @@ theorem exists_isAdmissible_extend_of_isQuasiAffineHom
         ← Category.assoc ((B.I.blowupMap ⁻¹ᵁ U).ι ∣_ (Ws i)), morphismRestrict_ι]
   -- the graph of the glued extension is closed
   · -- the range of the glued graph is the union of the ranges of the local graphs
-    have hrangeU : Set.range ⇑(pullback.lift g (⨆ i, Ws i).ι hgp) =
-        ⋃ i, Set.range ⇑(pullback.lift (Gs i) (Ws i).ι (hGs i)) := by
-      refine Set.Subset.antisymm ?_ (Set.iUnion_subset (fun i ↦ ?_))
-      · rintro _ ⟨x, rfl⟩
-        obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp x.property
-        refine Set.mem_iUnion.mpr ⟨i, ⟨⟨x.val, hi⟩, ?_⟩⟩
-        rw [← hΓi i, Scheme.Hom.comp_apply]
-        congr 1
-        exact Subtype.ext (Scheme.homOfLE_apply _ _)
-      · rw [← hΓi i]
-        rintro _ ⟨y, rfl⟩
-        exact ⟨_, (Scheme.Hom.comp_apply _ _ _).symm⟩
+    have hrangeU := range_lift_iSup_eq_iUnion hgp hGs hΓi
     -- the local graphs are compatible over the parts of the base where both are defined
-    have hstepG : ∀ i j,
-        ⇑((pullback.snd p B.I.blowupMap) ⁻¹ᵁ (B.I.blowupMap ⁻¹ᵁ Vs i)).ι ⁻¹'
-            Set.range ⇑(pullback.lift (Gs j) (Ws j).ι (hGs j)) ⊆
-          ⇑((pullback.snd p B.I.blowupMap) ⁻¹ᵁ (B.I.blowupMap ⁻¹ᵁ Vs i)).ι ⁻¹'
-            Set.range ⇑(pullback.lift (Gs i) (Ws i).ι (hGs i)) := by
-      intro i j
-      have hNi : ((B.I.blowupMap ⁻¹ᵁ U) ⊓ (B.I.blowupMap ⁻¹ᵁ Vs i)) ⊓ Ws j ≤ Ws i :=
-        le_trans inf_le_left (hUWs' i)
-      have hNj : ((B.I.blowupMap ⁻¹ᵁ U) ⊓ (B.I.blowupMap ⁻¹ᵁ Vs i)) ⊓ Ws j ≤ Ws j :=
-        inf_le_right
-      have hNU : ((B.I.blowupMap ⁻¹ᵁ U) ⊓ (B.I.blowupMap ⁻¹ᵁ Vs i)) ⊓ Ws j ≤
-          B.I.blowupMap ⁻¹ᵁ U := le_trans inf_le_left inf_le_left
-      -- the two local graphs agree over the overlap
-      have heq : B.I.blowup.homOfLE hNi ≫ pullback.lift (Gs i) (Ws i).ι (hGs i) =
-          B.I.blowup.homOfLE hNj ≫ pullback.lift (Gs j) (Ws j).ι (hGs j) := by
-        apply pullback.hom_ext
-        · rw [Category.assoc, Category.assoc, pullback.lift_fst, pullback.lift_fst,
-            hagr i (B.I.blowup.homOfLE hNi) _
-              (by rw [hmU hNU, ← Category.assoc, Scheme.homOfLE_ι]),
-            hagr j (B.I.blowup.homOfLE hNj) _
-              (by rw [hmU hNU, ← Category.assoc, Scheme.homOfLE_ι])]
-        · rw [Category.assoc, Category.assoc, pullback.lift_snd, pullback.lift_snd,
-            Scheme.homOfLE_ι, Scheme.homOfLE_ι]
-      -- the graph over the overlap lands in the range of the `i`-th local graph
-      have hDsub : Set.range ⇑(B.I.blowup.homOfLE hNj ≫
-            pullback.lift (Gs j) (Ws j).ι (hGs j)) ⊆
-          Set.range ⇑(pullback.lift (Gs i) (Ws i).ι (hGs i)) := by
-        rw [← heq]
-        rintro _ ⟨x, rfl⟩
-        exact ⟨_, (Scheme.Hom.comp_apply _ _ _).symm⟩
-      -- the inverse image of `U` is dense in the `j`-th extension locus
-      have hRj : Dense (⇑(Ws j).ι ⁻¹' ((B.I.blowupMap ⁻¹ᵁ U : B.I.blowup.Opens) :
-          Set B.I.blowup)) := hdense.preimage (Ws j).ι.isOpenEmbedding.isOpenMap
-      have hMrange : Set.range ⇑(B.I.blowup.homOfLE hNj) =
-          (((Ws j).ι ⁻¹ᵁ (B.I.blowupMap ⁻¹ᵁ Vs i) : (Ws j).toScheme.Opens) :
-              Set (Ws j).toScheme) ∩
-            (⇑(Ws j).ι ⁻¹' ((B.I.blowupMap ⁻¹ᵁ U : B.I.blowup.Opens) : Set B.I.blowup)) := by
-        ext y
-        refine Iff.trans (mem_opensRange_homOfLE hNj y) ?_
-        exact ⟨fun h ↦ ⟨h.1.2, h.1.1⟩, fun h ↦ ⟨⟨h.2, h.1⟩, y.property⟩⟩
-      intro z hz
-      obtain ⟨y, hy⟩ := hz
-      -- `y` lies over `Vs i`
-      have hyV : y ∈ ((Ws j).ι ⁻¹ᵁ (B.I.blowupMap ⁻¹ᵁ Vs i) : (Ws j).toScheme.Opens) := by
-        have h1 : (pullback.snd p B.I.blowupMap)
-            (((pullback.snd p B.I.blowupMap) ⁻¹ᵁ (B.I.blowupMap ⁻¹ᵁ Vs i)).ι z) ∈
-            B.I.blowupMap ⁻¹ᵁ Vs i := z.property
-        rw [← hy, ← Scheme.Hom.comp_apply, pullback.lift_snd] at h1
-        exact h1
-      -- `y` is in the closure of the overlap
-      have hyclos : y ∈ closure (Set.range ⇑(B.I.blowup.homOfLE hNj)) := by
-        rw [hMrange]
-        exact hRj.open_subset_closure_inter
-          ((Ws j).ι ⁻¹ᵁ (B.I.blowupMap ⁻¹ᵁ Vs i)).isOpen hyV
-      have himg : Set.range ⇑(B.I.blowup.homOfLE hNj ≫
-            pullback.lift (Gs j) (Ws j).ι (hGs j)) =
-          ⇑(pullback.lift (Gs j) (Ws j).ι (hGs j)) ''
-            Set.range ⇑(B.I.blowup.homOfLE hNj) := by
-        rw [← Set.range_comp]
-        exact congrArg Set.range (funext fun x ↦ Scheme.Hom.comp_apply _ _ _)
-      have hzclos : ((pullback.snd p B.I.blowupMap) ⁻¹ᵁ (B.I.blowupMap ⁻¹ᵁ Vs i)).ι z ∈
-          closure (Set.range ⇑(B.I.blowup.homOfLE hNj ≫
-            pullback.lift (Gs j) (Ws j).ι (hGs j))) := by
-        rw [← hy, himg]
-        exact image_closure_subset_closure_image
-          (pullback.lift (Gs j) (Ws j).ι (hGs j)).continuous ⟨y, hyclos, rfl⟩
-      have hfin : z ∈ closure (⇑((pullback.snd p B.I.blowupMap) ⁻¹ᵁ
-          (B.I.blowupMap ⁻¹ᵁ Vs i)).ι ⁻¹' Set.range ⇑(pullback.lift (Gs i) (Ws i).ι (hGs i))) :=
-        closure_mono (Set.preimage_mono hDsub)
-          (((pullback.snd p B.I.blowupMap) ⁻¹ᵁ (B.I.blowupMap ⁻¹ᵁ Vs i)).ι.isOpenEmbedding.isOpenMap
-            |>.preimage_closure_subset_closure_preimage hzclos)
-      rwa [(hclos i).closure_eq] at hfin
+    have hstepG := fun i j ↦ preimage_range_lift_subset_of_agree (V := Vs i) f hdense (hGs i)
+      (hGs j) (hUWs' i) (hagr i) (hagr j) (hclos i)
     -- assemble
     have hOcov : TopologicalSpace.IsOpenCover
         (fun i ↦ (pullback.snd p B.I.blowupMap) ⁻¹ᵁ (B.I.blowupMap ⁻¹ᵁ Vs i)) := by
