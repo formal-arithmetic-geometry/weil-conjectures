@@ -258,3 +258,10 @@ Earlier mistakes on this branch to watch for
 - `(DerivedCategory.quotPowTriangle …).obj₃` vs a `singleFunctor.mapIso …` piece ("expected … obj₃ ?m"):
   typed `let e₀ : (quotPowTriangle …).obj₃ ≅ (singleFunctor _ 0).obj … := (singleFunctor.{u + 1} _ 0).mapIso …`.
 - If the mismatch also shows a scheme metavariable `?m`, write out the morphism argument left as `_`.
+- Kernel memory blow-ups around `upperStarCongr` (an `eqToIso` of a `_proof_N`): do not `subst` or
+  `simp [upperStarCongr]` component-wise; identify at the iso level (`upperStarCongr_trans`,
+  `upperStarCongr A p = Iso.refl _ := rfl`, `Iso.symm_symm_eq`) and take components afterwards.
+  Hypothesis/goal with different object spellings around upperStar inside `c • …`: bridge with a
+  private lemma over abstract functors (see WeilSheaf/SmoothPurityScalarWeilLaw.lean). Locate the
+  costly declaration with `set_option debug.skipKernelTC true in` on all others (diagnosis only);
+  measure with a peak-RSS sampler.

@@ -64,6 +64,18 @@ lemma globalSectionsTransport_comp_resOver {Y S₁ S₂ : Scheme.{u}} {t₁ : S�
     (Category.comp_id g) _ _ ψ hψr]
   exact globalSectionsTransport_congr_left A k₁ hτ.symm ψ
 
+/-- A morphism out of `(b ≫ c)^* F` through the factorisation isomorphism, in terms of the
+composition isomorphism. Stated for abstract morphisms, so that the kernel does not unfold them. -/
+private lemma upperStarComp_hom_app_comp_of_upperStarFactor {P Z Y : Scheme.{u}} {a : P ⟶ Y}
+    {b : P ⟶ Z} {c : Z ⟶ Y} (e : b ≫ c = a) {F : Sheaf (Scheme.ProEt.topology Y) A}
+    {G : Sheaf (Scheme.ProEt.topology P) A} (M : (b)^*[A].obj ((c)^*[A].obj F) ⟶ G)
+    (φ : (a)^*[A].obj F ⟶ G) (hφ : (upperStarFactor A e).hom.app F ≫ M = φ) :
+    (upperStarComp A b c).hom.app F ≫ M = (upperStarCongr A e).hom.app F ≫ φ := by
+  have h₁ (p : b ≫ c = b ≫ c) : upperStarCongr A p = Iso.refl _ := rfl
+  have k : upperStarCongr A e ≪≫ upperStarFactor A e = upperStarComp A b c := by
+    rw [upperStarFactor, ← Iso.trans_assoc, upperStarCongr_trans, h₁, Iso.refl_trans]
+  rw [← hφ, ← k, Iso.trans_hom, NatTrans.comp_app, Category.assoc]
+
 /-- The composition isomorphism `(f ≫ g)^* ≅ g^* ⋙ f^*` for `f = 𝟙`, followed by `f^* = (𝟙)^* ≅ 𝟭`,
 is the identification `(f ≫ g)^* = g^*`. -/
 lemma upperStarComp_hom_app_comp_upperStarCongr_id {Y Y' : Scheme.{u}} {f : Y' ⟶ Y'}
@@ -71,8 +83,8 @@ lemma upperStarComp_hom_app_comp_upperStarCongr_id {Y Y' : Scheme.{u}} {f : Y' �
     (upperStarComp A f g).hom.app G ≫ (upperStarCongr A p).hom.app ((g)^*[A].obj G) ≫
         (upperStarId A Y').hom.app ((g)^*[A].obj G) =
       (upperStarCongr A h).hom.app G := by
-  subst p
-  simpa [upperStarCongr] using upperStarComp_id_left_hom_app A g G
+  rw [← reassoc_of% upperStarCongr_hom_app_comp_upperStarComp_hom_app A p g G,
+    upperStarComp_id_left_hom_app, upperStarCongr_hom_app_comp_hom_app]
 
 end AlgebraicGeometry.ProEtale
 
@@ -141,9 +153,8 @@ lemma globalSectionsTransport_frobeniusPowStr_comp' (F : WeilSheaf k₀ l X) {P 
   have hψ : (ProEtale.upperStarComp _ _ _).hom.app F.obj.carrier.X ≫
       (((X ↘ Spec (CommRingCat.of k₀)).geometricGaloisFrobenius ^ b).asIso.hom)^*[_].map
         (F.frobeniusPowStr a) ≫ F.frobeniusPowStr b =
-      (ProEtale.upperStarCongr _ hg).hom.app F.obj.carrier.X ≫ F.frobeniusPowStr (a + b) := by
-    rw [← add]
-    simp [ProEtale.upperStarFactor, ProEtale.upperStarCongr]
+      (ProEtale.upperStarCongr _ hg).hom.app F.obj.carrier.X ≫ F.frobeniusPowStr (a + b) :=
+    ProEtale.upperStarComp_hom_app_comp_of_upperStarFactor hg _ _ add
   rw [ProEtale.globalSectionsTransport_comp _ ha hb' h'',
     ProEtale.globalSectionsTransport_congr _ h'' hg _ _ hψ,
     ProEtale.globalSectionsTransport_congr_left _ _ hτ]

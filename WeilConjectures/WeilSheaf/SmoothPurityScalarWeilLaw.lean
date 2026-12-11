@@ -21,6 +21,20 @@ namespace AlgebraicGeometry.ProEtale
 
 open Scheme
 
+/-- A scalar relation for `e : F(M) ⟶ F(N)` between the underlying objects of module objects,
+restated with the objects spelled `(Mod.forget A ⋙ F).obj M`. Proved for an abstract functor, so
+that the kernel does not compare the two spellings by unfolding `F`. -/
+private lemma purity_scalar_forget_comp {C D : Type*} [Category C] [MonoidalCategory C]
+    [Category D] [MonoidalCategory D] [Preadditive D] (F : C ⥤ D) [F.LaxMonoidal] (q : D ⥤ D)
+    {A : C} [MonObj A] (M N : Mod C A) (a : (F ⋙ q).obj M.X ⟶ F.obj M.X)
+    (b : (F ⋙ q).obj N.X ⟶ F.obj N.X) (e : ((F.mapMod A).obj M).X ⟶ ((F.mapMod A).obj N).X)
+    (c : ℤ) (he : q.map e ≫ b = c • (a ≫ e)) :
+    CategoryStruct.comp (X := q.obj ((Mod.forget A ⋙ F).obj M))
+        (Y := q.obj ((Mod.forget A ⋙ F).obj N)) (Z := (Mod.forget A ⋙ F).obj N)
+        (q.map (X := (Mod.forget A ⋙ F).obj M) (Y := (Mod.forget A ⋙ F).obj N) e) b =
+      c • CategoryStruct.comp (X := q.obj ((Mod.forget A ⋙ F).obj M))
+        (Y := (Mod.forget A ⋙ F).obj M) (Z := (Mod.forget A ⋙ F).obj N) a e :=
+  he
 
 variable (Λ : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1})
   [MonObj Λ] [IsCommMonObj Λ]
@@ -52,7 +66,7 @@ theorem purityExtendPullbackIso_factor
   · exact purity_upperStarForgetIso_factor_normalized Λ p s hs M
   · exact purity_upperStarForgetIso_factor_normalized Λ p s hs N
   · exact purityExtendPullbackIso_forget Λ p M N e
-  · exact he
+  · exact purity_scalar_forget_comp _ _ M N _ _ e.hom.hom c he
 
 
 

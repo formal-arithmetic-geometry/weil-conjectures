@@ -30,7 +30,10 @@ composition isomorphism `ProEtale.upperStarComp'`. -/
 lemma upperStarComp'_symm_inv_app_eq (Y : Sheaf (ProEt.topology X) Ab.{u + 1}) :
     (ProEtale.upperStarComp' Ab.{u + 1} g₁ g g h.symm).symm.inv.app Y =
       (upperStarFactorIso g₁ g h).inv.app Y := by
-  simp [ProEtale.upperStarComp', upperStarFactorIso, upperStarCongr]
+  have k : ProEtale.upperStarComp' Ab.{u + 1} g₁ g g h.symm = (upperStarFactorIso g₁ g h).symm := by
+    rw [ProEtale.upperStarComp', upperStarFactorIso, Iso.trans_symm, Iso.symm_symm_eq]
+    rfl
+  rw [k, Iso.symm_symm_eq]
 
 end Factor
 
