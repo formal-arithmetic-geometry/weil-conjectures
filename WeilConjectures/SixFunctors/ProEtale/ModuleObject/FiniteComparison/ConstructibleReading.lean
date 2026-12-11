@@ -142,9 +142,9 @@ lemma isLocallyFinitelyPresented_inverse_obj_comparisonUpperStar_obj {Y : Scheme
   obtain ⟨⟨𝒰₀, h𝒰⟩⟩ := IsLocallyConstantSheaf.nonempty_locallyConstantDatum (F := H)
   let 𝒰 := etaleCoverToProetaleCover 𝒰₀.nonemptyMembers
   refine ⟨𝒰, fun i ↦ isFinitelyPresented_mapMod_of_upperStar T (𝒰.f i) ?_⟩
-  have : Nonempty (𝒰.X i) := i.2
+  have : Nonempty (𝒰.X i) := i.property
   exact isFinitelyPresented_upperStar_inverse_obj_comparisonUpperStar_obj T (𝒰.f i) H
-    ((isConstant_over_iff_upperStar _ (𝒰₀.etalePrecoverageToEtale i.1) H).mp (h𝒰 i.1))
+    ((isConstant_over_iff_upperStar _ (𝒰₀.etalePrecoverageToEtale i.val) H).mp (h𝒰 i.val))
 
 
 /-- **The condensed reading of a constructible étale sheaf is constructible**: on the strata of a

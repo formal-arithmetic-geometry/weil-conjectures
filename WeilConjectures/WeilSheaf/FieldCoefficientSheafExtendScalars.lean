@@ -81,9 +81,9 @@ noncomputable def FieldWeilSheaf.extendScalars :
 /-- The extension of scalars `F ⊗_E -` of constructible Weil sheaves, for finite extensions
 `E ⊆ F` of `ℚ_ℓ` inside `ℚ̄_ℓ`. -/
 noncomputable def FieldWeilSheaf.transition {E F : PadicAlgCl.FiniteIntermediateField l}
-    (h : E ≤ F) : FieldWeilSheaf k₀ E.1 X ⥤ FieldWeilSheaf k₀ F.1 X :=
+    (h : E ≤ F) : FieldWeilSheaf k₀ E.val X ⥤ FieldWeilSheaf k₀ F.val X :=
   FieldWeilSheaf.extendScalars (PadicAlgCl.continuous_inclusion_finiteIntermediateField h)
-    (PadicAlgCl.continuous_algebraMap_intermediateField E.1) k₀ X
+    (PadicAlgCl.continuous_algebraMap_intermediateField E.val) k₀ X
 
 end Transition
 

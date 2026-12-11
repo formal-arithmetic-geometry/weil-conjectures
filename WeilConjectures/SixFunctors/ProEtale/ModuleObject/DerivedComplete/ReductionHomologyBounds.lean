@@ -35,14 +35,14 @@ namespace AlgebraicGeometry.ProEtale
 open Scheme PadicAlgCl CondensedRing
 
 variable {ℓ : ℕ} [Fact ℓ.Prime] {E : FiniteIntermediateField ℓ}
-variable {X : Scheme.{u}} {ϖ : PadicAlgCl.integers ℓ E.1}
+variable {X : Scheme.{u}} {ϖ : PadicAlgCl.integers ℓ E.val}
 
 /-- If `K₁ = 𝔽_{E,X} ⊗ᴸ K` has cohomology in degrees `[a, b]`, then `ϖ` acts surjectively on
 `Hᵠ K` for `q < a`. -/
 theorem epi_padicIntegersCenter_homology_of_lt
-    (hϖ : IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.1) = Ideal.span {ϖ})
+    (hϖ : IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.val) = Ideal.span {ϖ})
     {K : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))} {a b : ℤ}
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))} {a b : ℤ}
     (hab : ∀ i, i < a ∨ b < i → IsZero ((DerivedCategory.homologyFunctor _ i).obj
       ((Mod.comap (padicIntegersToResidueField X ℓ E)).mapDerivedCategory.obj
         ((Mod.extendScalars (padicIntegersToResidueField X ℓ E)).leftDerivedFunctor.obj K))))
@@ -55,9 +55,9 @@ theorem epi_padicIntegersCenter_homology_of_lt
 /-- If `K₁ = 𝔽_{E,X} ⊗ᴸ K` has cohomology in degrees `[a, b]`, then `ϖ` acts surjectively on
 `Hᵠ K` for `q > b`. -/
 theorem epi_padicIntegersCenter_homology_of_gt
-    (hϖ : IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.1) = Ideal.span {ϖ})
+    (hϖ : IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.val) = Ideal.span {ϖ})
     {K : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))} {a b : ℤ}
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))} {a b : ℤ}
     (hab : ∀ i, i < a ∨ b < i → IsZero ((DerivedCategory.homologyFunctor _ i).obj
       ((Mod.comap (padicIntegersToResidueField X ℓ E)).mapDerivedCategory.obj
         ((Mod.extendScalars (padicIntegersToResidueField X ℓ E)).leftDerivedFunctor.obj K))))
@@ -70,9 +70,9 @@ theorem epi_padicIntegersCenter_homology_of_gt
 /-- If `K₁ = 𝔽_{E,X} ⊗ᴸ K` has cohomology in degrees `[a, b]`, then `ϖ` acts injectively on
 `Hᵠ K` for `q ≤ a`. -/
 theorem mono_padicIntegersCenter_homology_of_le
-    (hϖ : IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.1) = Ideal.span {ϖ})
+    (hϖ : IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.val) = Ideal.span {ϖ})
     {K : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))} {a b : ℤ}
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))} {a b : ℤ}
     (hab : ∀ i, i < a ∨ b < i → IsZero ((DerivedCategory.homologyFunctor _ i).obj
       ((Mod.comap (padicIntegersToResidueField X ℓ E)).mapDerivedCategory.obj
         ((Mod.extendScalars (padicIntegersToResidueField X ℓ E)).leftDerivedFunctor.obj K))))
@@ -86,9 +86,9 @@ theorem mono_padicIntegersCenter_homology_of_le
 /-- If `K₁ = 𝔽_{E,X} ⊗ᴸ K` has cohomology in degrees `[a, b]`, then `ϖ` acts injectively on
 `Hᵠ K` for `q > b + 1`. -/
 theorem mono_padicIntegersCenter_homology_of_gt
-    (hϖ : IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.1) = Ideal.span {ϖ})
+    (hϖ : IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.val) = Ideal.span {ϖ})
     {K : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X))} {a b : ℤ}
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X))} {a b : ℤ}
     (hab : ∀ i, i < a ∨ b < i → IsZero ((DerivedCategory.homologyFunctor _ i).obj
       ((Mod.comap (padicIntegersToResidueField X ℓ E)).mapDerivedCategory.obj
         ((Mod.extendScalars (padicIntegersToResidueField X ℓ E)).leftDerivedFunctor.obj K))))
