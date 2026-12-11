@@ -27,7 +27,7 @@ open scoped CategoryTheory.Obj CategoryTheory.Functor
 namespace AlgebraicGeometry.ProEtale.DiagonalTrace
 open SpTowerClasses
 attribute [local implicit_reducible] spCoefficientCommRings SpTowerShriek.tau Functor.ofOpSequence
-  Functor.ofSequence WeilConjectures.SemilinearSections.evaluation
+  WeilConjectures.SemilinearSections.evaluation
 
 abbrev source_endpoint_statement
     (l : ℕ) [Fact l.Prime] (T : Scheme.{u}) [DiagonalTraceLocalizations l T]

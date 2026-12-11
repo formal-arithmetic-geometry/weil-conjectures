@@ -35,8 +35,7 @@ open AlgebraicGeometry AlgebraicGeometry.Scheme
 open scoped CategoryTheory.Obj
 section
 attribute [local irreducible] HasDerivedCategory.standard
-attribute [local implicit_reducible] HomRel CategoryTheory.Quotient.Hom
-  CategoryTheory.Quotient.category
+attribute [local implicit_reducible] HomRel CategoryTheory.Quotient.category
 private theorem transportedUniq_inv_unit
     {A B : Type*} [Category A] [Category B]
     {F G : A ⥤ B} {R S : B ⥤ A} (a : F ⊣ R) (b : G ⊣ S) (r : R ≅ S)
@@ -325,8 +324,7 @@ end
 
 section
 attribute [local irreducible] HasDerivedCategory.standard
-attribute [local implicit_reducible] HomRel CategoryTheory.Quotient.Hom
-  CategoryTheory.Quotient.category
+attribute [local implicit_reducible] HomRel CategoryTheory.Quotient.category
 open AlgebraicGeometry AlgebraicGeometry.Scheme WeilConjectures
 open WeilConjectures.AdicFiniteRealization
 namespace CategoryTheory.Functor

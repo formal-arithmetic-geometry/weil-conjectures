@@ -257,8 +257,7 @@ private def evalIso (l : ℕ) [Fact l.Prime] (T : Scheme.{u})
   restrictionUnderlying l T r n
 
 open WeilConjectures
-attribute [local implicit_reducible] spCoefficientCommRings
-  SpTowerShriek.tau Functor.ofOpSequence Functor.ofSequence
+attribute [local implicit_reducible] spCoefficientCommRings SpTowerShriek.tau Functor.ofOpSequence
   SemilinearSections.evaluation
 attribute [local irreducible] SemilinearSections.scalarExtensionSection
   cartierProRootMap

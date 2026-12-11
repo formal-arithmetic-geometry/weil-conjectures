@@ -812,12 +812,10 @@ private theorem rootComparison_sections (A : Type (u + 1)) [CommRing A]
 
 attribute [local implicit_reducible] MorphismProperty Scheme.Etale Scheme.ProEt
   Scheme.smallEtaleTopology Scheme.toProEt MorphismProperty.Over.pullback
-  Functor.sheafPushforwardContinuous MorphismProperty.Comma.changeProp
-  MorphismProperty.Over.mk Scheme.instCategoryEtale Scheme.instCategoryProEt
-  Etale.upperStar ProEtale.comparisonUpperStar ProEtale.lowerStar
-  finiteEtaleTateSheaf finiteEtaleTateTwist ProEtale.comparisonLowerStar
-  ProEtale.comparisonAdjunction Etale.lowerStar proEtaleUnitsSheaf
-  rootsOfUnitySheaf proEtaleRootsOfUnitySheaf proEtaleRootsOfUnityInclusion
+  Functor.sheafPushforwardContinuous Scheme.instCategoryEtale Scheme.instCategoryProEt
+  Etale.upperStar ProEtale.comparisonUpperStar ProEtale.lowerStar finiteEtaleTateSheaf
+  finiteEtaleTateTwist ProEtale.comparisonLowerStar ProEtale.comparisonAdjunction Etale.lowerStar
+  proEtaleUnitsSheaf rootsOfUnitySheaf proEtaleRootsOfUnitySheaf proEtaleRootsOfUnityInclusion
   proEtaleUnitsPower
 
 attribute [local irreducible] sigmaMap tensorPullbackMap

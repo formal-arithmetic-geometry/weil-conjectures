@@ -257,8 +257,7 @@ attribute [local implicit_reducible] PresheafOfModules.restrictScalars
   ModuleCat.extendScalars ModuleCat.ExtendScalars.obj'
 
 attribute [local implicit_reducible] tensorWith targetTower targetTowerMap
-  CategoryTheory.Functor.map₂HomologicalComplex CategoryTheory.Functor.ofOpSequence
-  CategoryTheory.Functor.ofSequence
+  CategoryTheory.Functor.ofOpSequence
 
 attribute [local implicit_reducible] tensorMonoidal
   KFlatTotalTensorModel.tensor KFlatTotalTensorModel.monoidal

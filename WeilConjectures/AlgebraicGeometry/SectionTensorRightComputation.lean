@@ -97,9 +97,7 @@ attribute [local irreducible] sectionTensorRightComparison sectionTensorRightLoc
   ModuleRingedComparison.localizedTotalComparison
 
 attribute [local implicit_reducible] singleTensor
-  CategoryTheory.Functor.mapCochainComplexSingleFunctor
-  ModuleRingedComparison.totalTensor
-  CategoryTheory.Functor.map₂HomologicalComplex
+  CategoryTheory.Functor.mapCochainComplexSingleFunctor ModuleRingedComparison.totalTensor
   ModuleRingedComparison.sectionLocalizationComparison
 
 private theorem mapIsoCancel

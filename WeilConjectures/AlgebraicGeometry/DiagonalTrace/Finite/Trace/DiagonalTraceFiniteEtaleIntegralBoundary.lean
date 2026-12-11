@@ -48,8 +48,7 @@ open SpTowerClasses
 attribute [local instance] comp_preservesFiniteLimits comp_preservesFiniteColimits
 
 open WeilConjectures
-attribute [local implicit_reducible] spCoefficientCommRings
-  SpTowerShriek.tau Functor.ofOpSequence Functor.ofSequence
+attribute [local implicit_reducible] spCoefficientCommRings SpTowerShriek.tau Functor.ofOpSequence
   SemilinearSections.evaluation
 attribute [local irreducible] SemilinearSections.scalarExtensionSection
   cartierProRootMap

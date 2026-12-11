@@ -38,9 +38,8 @@ attribute [local instance 100000] Etale.ordinaryFiniteDerivedCategoryInstance
 
 attribute [local irreducible] Padic Padic.coefficientExtensionIntegers
 attribute [local implicit_reducible] SpTowerShriek.tau spCoefficientCommRings
-  CategoryTheory.Functor.ofOpSequence CategoryTheory.Functor.ofSequence
-  Etale.ordinaryFiniteDegreeZero Etale.ordinaryFiniteSingleFunctor
-  diagonalAbSheafAbelian towerAbelian systemsAbelian
+  CategoryTheory.Functor.ofOpSequence Etale.ordinaryFiniteDegreeZero
+  Etale.ordinaryFiniteSingleFunctor diagonalAbSheafAbelian towerAbelian systemsAbelian
 
 attribute [local irreducible] Functor.mapDerivedCategory Ext.homEquiv
   HasDerivedCategory.standard HasDerivedCategory.ofIsGrothendieckAbelian

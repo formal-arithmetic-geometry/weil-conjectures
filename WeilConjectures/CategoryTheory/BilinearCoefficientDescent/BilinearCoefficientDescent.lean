@@ -34,8 +34,7 @@ set_option Elab.async false
 set_option backward.isDefEq.respectTransparency true
 set_option backward.isDefEq.respectTransparency.types true
 
-attribute [local implicit_reducible] CategoryTheory.Prod.sectL CategoryTheory.Prod.sectR
-  CategoryTheory.ScalarLocalization.extension
+attribute [local implicit_reducible] CategoryTheory.ScalarLocalization.extension
 attribute [local instance 2000] DivisionSemiring.to_moduleIsTorsionFree
 
 universe r u v u' v' u₂ v₂ u₃ v₃ w

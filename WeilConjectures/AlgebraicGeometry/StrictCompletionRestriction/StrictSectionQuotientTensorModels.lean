@@ -509,7 +509,7 @@ end Singleton
 
 section Assembly
 attribute [local irreducible] SheafOfModules.KFlatRoos.algebraModule
-attribute [local implicit_reducible] HomologicalComplex.asFunctor Prod.sectL
+attribute [local implicit_reducible] HomologicalComplex.asFunctor
 attribute [local irreducible] CochainComplex.mapBifunctorSingle₂Iso
   SheafOfModules.siteSheafTensorRightIso PresheafOfModules.sheafificationAdjunction
   SheafOfModules.tensorObjIsoSheafification

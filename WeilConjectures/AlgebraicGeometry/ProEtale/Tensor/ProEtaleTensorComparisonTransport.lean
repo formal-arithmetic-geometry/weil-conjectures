@@ -66,7 +66,6 @@ namespace AlgebraicGeometry.Scheme
 open ProjectionRestriction
 attribute [local implicit_reducible] resolving proEtaleFlatRepresentatives
   proEtaleRingDerivedPullbackFactors proEtaleCanonicalTensorComparison
-  CategoryTheory.Functor.map₂HomologicalComplex
 attribute [local irreducible] CategoryTheory.Functor.leftAdjoint
   CategoryTheory.presheafToSheaf SheafOfModules.monoidalCategory
   proEtaleOrdinaryTensorPullback

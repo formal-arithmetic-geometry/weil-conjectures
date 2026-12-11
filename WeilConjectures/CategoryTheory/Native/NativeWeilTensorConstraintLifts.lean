@@ -95,10 +95,8 @@ end CategoryTheory
 set_option backward.defeqAttrib.useBackward true
 
 attribute [local implicit_reducible] CategoryTheory.uniformProd CategoryTheory.prod'
-  CategoryTheory.Prod.sectL CategoryTheory.Prod.sectR
-  CategoryTheory.ULift.equivalence CategoryTheory.Monoidal.Transported
-  CategoryTheory.Monoidal.induced TensorConstraintCandidate.operations
-  CoefficientClosedStructure.tensor
+  CategoryTheory.Monoidal.Transported CategoryTheory.Monoidal.induced
+  TensorConstraintCandidate.operations CoefficientClosedStructure.tensor
 
 private def parameterMap {C : Type v} [Category.{w} C]
     (T : C × C ⥤ C) {K K' : C} (f : K ⟶ K') :

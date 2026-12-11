@@ -65,7 +65,6 @@ def rightPath (o : Operations l E) (m : RealizationModel l E o)
     Functor.whiskerRight (NatTrans.prod (m.reductionPull f).hom (m.reductionPull f).hom)
       (calculus l E U).systemClosed.tensor
 
-attribute [local implicit_reducible] CategoryTheory.Functor.map₂HomologicalComplex
 attribute [local irreducible] CategoryTheory.Functor.leftAdjoint
   CategoryTheory.Functor.mapDerivedCategory
 

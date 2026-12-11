@@ -84,7 +84,6 @@ attribute [local irreducible] Functor.mapDerivedCategory Functor.leftAdjoint
   SheafOfModules.monoidalCategory
   proEtaleTensorPullbackTotalIso HomologicalComplex₂.total
   Functor.mapBifunctorHomologicalComplex
-attribute [local implicit_reducible] Functor.map₂HomologicalComplex
 
 private theorem uncurry_map_id_left {C D E : Type*}
     [Category C] [Category D] [Category E] (F : C ⥤ D ⥤ E)

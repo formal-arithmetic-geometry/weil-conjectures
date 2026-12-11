@@ -91,10 +91,8 @@ private theorem tensorUnitIso_naturality
         (tensorUnitIso.{t, u} Y R N').hom = (tensorUnitIso.{t, u} Y R N).hom ≫ f :=
   rightUnitor_naturality f
 
-attribute [local implicit_reducible] homComplex totalTensor coefficientTotalTensor
-  evaluate projection
-  homComplexπ moduleMonoidal coefficientUnit SheafOfModules.unit PresheafOfModules.unit
-  CategoryTheory.Functor.map₂HomologicalComplex
+attribute [local implicit_reducible] homComplex totalTensor coefficientTotalTensor evaluate
+  projection homComplexπ moduleMonoidal coefficientUnit SheafOfModules.unit PresheafOfModules.unit
 
 attribute [local irreducible] tensorUnitIso homComplexFunctor
   completedIntegralCoefficientSheafUnrestricted HasDerivedCategory.standard

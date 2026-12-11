@@ -26,9 +26,9 @@ attribute [-instance] CategoryTheory.GrothendieckTopology.hasSheafify_of_essenti
 attribute [local irreducible] CategoryTheory.constantSheaf HasDerivedCategory.standard
 attribute [local implicit_reducible] WeilConjectures.completedIntegralCoefficientSheafUnrestricted
   WeilConjectures.integralCoefficientSheaf WeilConjectures.integralCoefficientSheafSystem
-   WeilConjectures.completedIntegralCommRingSheafUnrestricted
+  WeilConjectures.completedIntegralCommRingSheafUnrestricted
   WeilConjectures.integralCoefficientCommRingSheaf SheafOfModules.restrictScalars
-  CategoryTheory.Functor.ofOpSequence CategoryTheory.Functor.ofSequence
+  CategoryTheory.Functor.ofOpSequence
 universe t u
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
 open WeilConjectures.CompletedTowerIndependent

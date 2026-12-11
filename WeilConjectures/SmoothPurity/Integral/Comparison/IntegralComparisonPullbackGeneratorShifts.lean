@@ -23,17 +23,13 @@ import all WeilConjectures.PoincareDuality.Integral.IntegralPullbackStrictFinite
 @[expose] public noncomputable section
 set_option autoImplicit false
 set_option backward.defeqAttrib.useBackward true
-attribute [local implicit_reducible]
-  CategoryTheory.Functor.ofOpSequence CategoryTheory.Functor.ofSequence
+attribute [local implicit_reducible] CategoryTheory.Functor.ofOpSequence
   CategoryTheory.NatIso.mapHomologicalComplex CategoryTheory.NatTrans.mapHomologicalComplex
-  HomologicalComplex.asFunctor
-  HomologicalComplex.complexOfFunctorsToFunctorToComplex
+  HomologicalComplex.asFunctor HomologicalComplex.complexOfFunctorsToFunctorToComplex
   WeilConjectures.integralOperationsPullbackTowerFunctor
-  WeilConjectures.integralOperationsPullbackLevel
-  WeilConjectures.integralOperationsRestrict
+  WeilConjectures.integralOperationsPullbackLevel WeilConjectures.integralOperationsRestrict
   WeilConjectures.integralComparisonSequenceRoosFunctor
   WeilConjectures.integralOperationsPullbackComplexFunctor
-  CochainComplex.HomComplex.Cocycle
 set_option synthInstance.maxSize 4096
 set_option backward.isDefEq.respectTransparency true
 set_option backward.isDefEq.respectTransparency.types true
