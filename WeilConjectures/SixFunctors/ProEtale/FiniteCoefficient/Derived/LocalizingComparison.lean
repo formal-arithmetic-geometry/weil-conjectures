@@ -57,7 +57,11 @@ instance preservesColimitsOfShape_mapDerivedCategory_comparisonUpperStar (J : Ty
   have : PreservesColimitsOfShape (Discrete J) ν^*(X)[ModuleCat.{u + 1} Λ] :=
     (comparisonAdjunction (ModuleCat.{u + 1} Λ) X).leftAdjoint_preservesColimits
       |>.preservesColimitsOfShape
-  inferInstance
+  have : HasColimitsOfShape (Discrete J)
+      (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)) := Sheaf.instHasColimitsOfShape
+  have : HasColimitsOfShape (Discrete J)
+      (Sheaf (ProEt.topology X) (ModuleCat.{u + 1} Λ)) := Sheaf.instHasColimitsOfShape
+  Functor.preservesColimitsOfShape_mapDerivedCategory _ J
 
 end Coproducts
 

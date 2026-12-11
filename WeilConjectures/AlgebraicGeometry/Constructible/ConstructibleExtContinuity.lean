@@ -263,7 +263,7 @@ theorem bounded_constructible_ext_generated
       FiniteDimensional ℚ_[ℓ] E ∧ R = Profinite.padicSubfieldCondensedRing ℓ E) ∨
       R = Profinite.padicAlgClCondensedRing ℓ := by
     rcases hR with hR | hR
-    · exact Or.inl ⟨E.1, E.2, hR⟩
+    · exact Or.inl ⟨E.val, E.property, hR⟩
     · exact Or.inr hR
   let H : ObjectProperty (DerivedCategory
       (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})

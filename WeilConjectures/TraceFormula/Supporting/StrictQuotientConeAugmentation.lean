@@ -83,6 +83,10 @@ theorem trfStrictQuotientUnit_condition
     dsimp only [CategoryTheory.Functor.flip_obj_map]
     simp only [CategoryTheory.Functor.ofOpSequence_map_homOfLE_succ]
     exact trfStrictQuotientUnit_compatible l E Y P n
+  have : HasCountableProducts (integralTowerModules l E Y) :=
+    integralOperationsCountableProducts l E Y
+  have : HasCountableProducts (CochainComplex (integralTowerModules l E Y) ℤ) :=
+    ⟨fun _ _ ↦ HomologicalComplex.instHasLimitsOfShape⟩
   have h : Pi.lift (f := fun n : ℕ ↦
           ((trfQuotientTowerFunctor l E Y).obj P).obj (op n))
         (fun n : ℕ ↦ unrestrictedTowerUnit l E Y P n) ≫

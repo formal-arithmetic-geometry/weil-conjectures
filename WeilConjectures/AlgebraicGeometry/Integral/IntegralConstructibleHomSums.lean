@@ -203,7 +203,7 @@ theorem integralConstructible_hom_sums
   let M' : I → D := fun i ↦ S.obj (M i)
   let s' : Cofan M' := Cofan.mk (S.obj s.pt) (fun i ↦ S.map (s.inj i))
   have hs' : IsColimit s' :=
-    (isColimitMapCoconeCofanMkEquiv S M s.inj).1 (isColimitOfPreserves S _hs)
+    (isColimitMapCoconeCofanMkEquiv S M s.inj).toFun (isColimitOfPreserves S _hs)
   have hM' : ∃ n : ℤ, ∀ i, DerivedCategory.IsGE (M' i) n := by
     obtain ⟨n, hn⟩ := _hM
     refine ⟨n - q, fun i ↦ ?_⟩
@@ -241,7 +241,7 @@ theorem integralConstructible_hom_sums
     (fun i ↦ ModuleCat.ofHom (Linear.rightComp A K.obj (s'.inj i)))
   have hcV : IsColimit (W.mapCocone c) := by
     exact (isColimitMapCoconeCofanMkEquiv W Z c.inj).symm
-      ((isColimitMapCoconeCofanMkEquiv P M' s'.inj).1 hP)
+      ((isColimitMapCoconeCofanMkEquiv P M' s'.inj).toFun hP)
   have hc : IsColimit c := isColimitOfReflects W hcV
   let hZ := ModuleCat.coproductCoconeIsColimit.{u + 1, u + 1, u + 2} Z
   have hdesc : IsIso (hZ.desc c) :=

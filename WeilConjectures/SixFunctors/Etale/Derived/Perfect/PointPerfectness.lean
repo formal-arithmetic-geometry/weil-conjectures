@@ -282,6 +282,7 @@ noncomputable def rightDerivedGlobalSectionsSingleConstantSheafIso (M : ModuleCa
   (rightDerivedGlobalSectionsIsoOfIsSepClosed Λ).app _ ≪≫
     (((sheafSections (Spec (.of k)).smallEtaleTopology (ModuleCat.{u + 1} Λ)).obj
       (op (etalePoint k))).mapDerivedCategorySingleFunctor 0).app _ ≪≫
+    eqToIso (by rfl) ≪≫
     (_root_.DerivedCategory.singleFunctor _ 0).mapIso
       (asIso ((constantSheafAdj (Spec (.of k)).smallEtaleTopology (ModuleCat.{u + 1} Λ)
         isTerminalEtalePoint).unit.app M)).symm

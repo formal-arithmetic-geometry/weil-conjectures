@@ -68,9 +68,9 @@ theorem isLocallyPerfectScalarModel_finiteScalarRealization (S : Scheme.{u}) [Is
       exact ⟨0, ⟨Retract.ofIso (hz.iso hzero)⟩⟩
   · let F := finiteConstantScalarExtension Λ.X (𝒰.X j)
     let : F.Additive := AlgebraicGeometry.ProEtale.scalarExtension_additive Λ.X (𝒰.X j)
-    exact ⟨d ≪≫ (DerivedCategory.singleFunctor _ 0).mapIso q ≪≫
-      (DerivedCategory.singleFunctorIsoCompQ _ 0).app (F.obj Q) ≪≫
-      DerivedCategory.Q.mapIso
-        ((HomologicalComplex.singleMapHomologicalComplex F (.up ℤ) 0).app Q).symm⟩
+    refine ⟨d ≪≫ (DerivedCategory.singleFunctor _ 0).mapIso q ≪≫
+      (DerivedCategory.singleFunctorIsoCompQ _ 0).app (F.obj Q) ≪≫ ?_⟩
+    exact DerivedCategory.Q.mapIso
+      ((HomologicalComplex.singleMapHomologicalComplex F (.up ℤ) 0).app Q).symm
 
 end AlgebraicGeometry.ProEtale.CondensedRing

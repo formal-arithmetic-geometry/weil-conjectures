@@ -25,6 +25,13 @@ open CategoryTheory.Limits Opposite
 
 namespace CategoryTheory
 
+/-- Coproducts of type-valued sheaves on a small site, provided directly since instance
+synthesis otherwise times out. -/
+@[local instance high]
+private lemma ringedToposHasCoproduct {C : Type u} [SmallCategory C]
+    (J : GrothendieckTopology C) {I : Type u} (f : I → Sheaf J (Type u)) : HasCoproduct f :=
+  (Sheaf.instHasColimitsOfShape (K := Discrete I)).has_colimit _
+
 /-- The sections of inverse images of sheafified representables form a cover.
 
 Source: Stacks Project, Sites, Tag 00WN; Modules on Sites, Tag 03DO (5). -/

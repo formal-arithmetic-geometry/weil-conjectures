@@ -93,15 +93,15 @@ theorem exists_iso_singleFunctor_extendScalars_padicIntegersToPadicSubfield_of_l
     (V : D.Opens) (c' : S ⟶ V) [IsClosedImmersion c'] [IsNoetherian S] [IsRegular S]
     [ConnectedSpace S]
     (L : Mod (Sheaf (Scheme.ProEt.topology S) Ab.{u + 1})
-      (condensedRingObj (Profinite.continuousMapRingObj.{u} E.1) S))
+      (condensedRingObj (Profinite.continuousMapRingObj.{u} E.val) S))
     (hL : IsLocallyFinitelyPresented
-      (condensedRingObj (Profinite.continuousMapRingObj.{u} E.1) S) L) :
+      (condensedRingObj (Profinite.continuousMapRingObj.{u} E.val) S) L) :
     ∃ G : Mod (Sheaf (ProEt.topology T) Ab.{u + 1})
-        (condensedRingObj (Profinite.padicIntegersRingObj.{u} ℓ E.1) T),
+        (condensedRingObj (Profinite.padicIntegersRingObj.{u} ℓ E.val) T),
       IsConstructibleModuleObject _ G ∧
-      Nonempty ((R((c)_*⟦Profinite.continuousMapRingObj.{u} E.1⟧)).obj
-        (D((V.ι)_!open⟦Profinite.continuousMapRingObj.{u} E.1⟧).obj
-          ((R((c')_*⟦Profinite.continuousMapRingObj.{u} E.1⟧)).obj
+      Nonempty ((R((c)_*⟦Profinite.continuousMapRingObj.{u} E.val⟧)).obj
+        (D((V.ι)_!open⟦Profinite.continuousMapRingObj.{u} E.val⟧).obj
+          ((R((c')_*⟦Profinite.continuousMapRingObj.{u} E.val⟧)).obj
             ((DerivedCategory.singleFunctor _ 0).obj L))) ≅
         (DerivedCategory.singleFunctor _ 0).obj
           ((Mod.extendScalars (padicIntegersToPadicSubfield T ℓ E)).obj G)) := by
@@ -109,9 +109,9 @@ theorem exists_iso_singleFunctor_extendScalars_padicIntegersToPadicSubfield_of_l
   have : TopologicalSpace.NoetherianSpace V := V.ι.isOpenEmbedding.isInducing.noetherianSpace
   obtain ⟨L', hL', ⟨e⟩⟩ := exists_isLocallyFree_padicIntegers_extendScalars_iso (ℓ := ℓ) L
     (CondensedRing.ContinuousMapRingObj.isLocallyFree_of_isLocallyFinitelyPresented ℓ E S hL)
-  refine ⟨(c)_*⟦Profinite.padicIntegersRingObj.{u} ℓ E.1⟧.obj
-    ((V.ι)_!open⟦Profinite.padicIntegersRingObj.{u} ℓ E.1⟧.obj
-      ((c')_*⟦Profinite.padicIntegersRingObj.{u} ℓ E.1⟧.obj L')), ?_, ⟨?_⟩⟩
+  refine ⟨(c)_*⟦Profinite.padicIntegersRingObj.{u} ℓ E.val⟧.obj
+    ((V.ι)_!open⟦Profinite.padicIntegersRingObj.{u} ℓ E.val⟧.obj
+      ((c')_*⟦Profinite.padicIntegersRingObj.{u} ℓ E.val⟧.obj L')), ?_, ⟨?_⟩⟩
   · exact isConstructibleModuleObject_lowerStar_of_isClosedImmersion _ c
       (isConstructibleModuleObject_openImmersionLowerShriek_obj _ V.ι _
         (isConstructibleModuleObject_lowerStar_of_isClosedImmersion _ c'
@@ -122,12 +122,12 @@ theorem exists_iso_singleFunctor_extendScalars_padicIntegersToPadicSubfield_of_l
     (padicIntegersRingObjToContinuousMapRingObj.{u} ℓ E) c'
       ((DerivedCategory.singleFunctor _ 0).obj L')).symm
   let eD := ((derivedOpenImmersionShriekIso (padicIntegersRingObjToContinuousMapRingObj.{u} ℓ E)
-    V.ι).app ((R((c')_*⟦Profinite.padicIntegersRingObj.{u} ℓ E.1⟧)).obj
+    V.ι).app ((R((c')_*⟦Profinite.padicIntegersRingObj.{u} ℓ E.val⟧)).obj
       ((DerivedCategory.singleFunctor _ 0).obj L'))).symm
   let eC := (derivedExtendScalarsLowerStarIsoOfIsClosedImmersion _
     (padicIntegersRingObjToContinuousMapRingObj.{u} ℓ E) c
-      ((D((V.ι)_!open⟦Profinite.padicIntegersRingObj.{u} ℓ E.1⟧)).obj
-        ((R((c')_*⟦Profinite.padicIntegersRingObj.{u} ℓ E.1⟧)).obj
+      ((D((V.ι)_!open⟦Profinite.padicIntegersRingObj.{u} ℓ E.val⟧)).obj
+        ((R((c')_*⟦Profinite.padicIntegersRingObj.{u} ℓ E.val⟧)).obj
           ((DerivedCategory.singleFunctor _ 0).obj L')))).symm
   exact (R((c)_*⟦_⟧)).mapIso ((D((V.ι)_!open⟦_⟧)).mapIso
       ((R((c')_*⟦_⟧)).mapIso ((DerivedCategory.singleFunctor _ 0).mapIso e.symm ≪≫
@@ -143,14 +143,14 @@ theorem eq_zero_of_extendScalars_padicIntegersToPadicSubfield_of_perfectField {k
     [Field k] [PerfectField k] {X : Scheme.{u}} [TopologicalSpace.NoetherianSpace X]
     (aX : X ⟶ Spec (.of k)) [LocallyOfFiniteType aX]
     {G₀ : Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj.{u} ℓ E.1) X)}
+      (condensedRingObj (Profinite.padicIntegersRingObj.{u} ℓ E.val) X)}
     (hc : DerivedCategory.HomFactorsThroughFilteredColimits.{u + 1}
       ((DerivedCategory.singleFunctor _ 0).obj G₀)) (N : ℤ)
     (hN : ∀ B, IsConstructibleModuleObject _ B → ∀ n ≤ N,
       ∀ f : (DerivedCategory.singleFunctor _ 0).obj G₀ ⟶ (DerivedCategory.singleFunctor _ n).obj B,
         f = 0)
     (B : Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.continuousMapRingObj.{u} E.1) X))
+      (condensedRingObj (Profinite.continuousMapRingObj.{u} E.val) X))
     (hB : IsConstructibleModuleObject _ B) (n : ℤ) (hn : n ≤ N)
     (f : (DerivedCategory.singleFunctor _ 0).obj
         ((Mod.extendScalars (padicIntegersToPadicSubfield X ℓ E)).obj G₀) ⟶
@@ -159,14 +159,14 @@ theorem eq_zero_of_extendScalars_padicIntegersToPadicSubfield_of_perfectField {k
   let A := (DerivedCategory.singleFunctor _ 0).obj
     ((Mod.extendScalars (padicIntegersToPadicSubfield X ℓ E)).obj G₀)
   let P : ObjectProperty (DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.continuousMapRingObj.{u} E.1) X))) :=
+      (condensedRingObj (Profinite.continuousMapRingObj.{u} E.val) X))) :=
     fun Y ↦ ∀ m ≤ N, ∀ g : A ⟶ Y⟦-m⟧, g = 0
   have hiso : ∀ {Y Y'}, (Y ≅ Y') → P Y → P Y' :=
     fun {_ _} e hY m hm g ↦
       hom_eq_zero_of_target_iso ((shiftFunctor _ (-m)).mapIso e) (hY m hm) g
   have hP : P ((DerivedCategory.singleFunctor _ 0).obj B) := by
     refine CondensedRing.prop_singleFunctor_of_isConstructibleModuleObject_of_perfectField
-      (preservesFiniteLimits_tensorLeft_continuousMapRingObj_of_finiteDimensional ℓ E.1) aX P
+      (preservesFiniteLimits_tensorLeft_continuousMapRingObj_of_finiteDimensional ℓ E.val) aX P
       (fun Y hY m _ g ↦ ((shiftFunctor _ (-m)).map_isZero hY).eq_of_tgt _ _)
       hiso (fun Tr hTr h₁ h₃ m hm g ↦ ?_)
       (fun D c _ V S c' _ _ _ _ L hL ↦ ?_) B hB
@@ -193,19 +193,19 @@ theorem hasUniformConstructibleExtBound_continuousMapRingObj_of_padicIntegersRin
     {k : Type u} [Field k] [PerfectField k] {X : Scheme.{u}} [IsNoetherian X]
     (aX : X ⟶ Spec (.of k)) [LocallyOfFiniteType aX]
     (hb : HasUniformConstructibleExtBound
-      (condensedRingObj (Profinite.padicIntegersRingObj.{u} ℓ E.1) X))
+      (condensedRingObj (Profinite.padicIntegersRingObj.{u} ℓ E.val) X))
     (hc : HasConstructibleExtContinuity
-      (condensedRingObj (Profinite.padicIntegersRingObj.{u} ℓ E.1) X)) :
+      (condensedRingObj (Profinite.padicIntegersRingObj.{u} ℓ E.val) X)) :
     HasUniformConstructibleExtBound
-      (condensedRingObj (Profinite.continuousMapRingObj.{u} E.1) X) := by
+      (condensedRingObj (Profinite.continuousMapRingObj.{u} E.val) X) := by
   intro M hM
   let P : ObjectProperty (DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.continuousMapRingObj.{u} E.1) X))) :=
+      (condensedRingObj (Profinite.continuousMapRingObj.{u} E.val) X))) :=
     fun K ↦ ∃ N : ℤ, ∀ B, IsConstructibleModuleObject
-      (condensedRingObj (Profinite.continuousMapRingObj.{u} E.1) X) B → ∀ n ≤ N,
+      (condensedRingObj (Profinite.continuousMapRingObj.{u} E.val) X) B → ∀ n ≤ N,
       ∀ f : K ⟶ (DerivedCategory.singleFunctor _ n).obj B, f = 0
   refine CondensedRing.prop_singleFunctor_of_isConstructibleModuleObject_of_perfectField
-    (preservesFiniteLimits_tensorLeft_continuousMapRingObj_of_finiteDimensional ℓ E.1) aX P
+    (preservesFiniteLimits_tensorLeft_continuousMapRingObj_of_finiteDimensional ℓ E.val) aX P
     (fun K hK ↦ ⟨0, fun B _ n _ f ↦ hK.eq_of_src _ _⟩) (fun {K K'} e hK ↦ ?_)
     (fun Tr hTr h₁ h₃ ↦ ?_) (fun D c _ V S c' _ _ _ _ L hL ↦ ?_) M hM
   · obtain ⟨N, hN⟩ := hK

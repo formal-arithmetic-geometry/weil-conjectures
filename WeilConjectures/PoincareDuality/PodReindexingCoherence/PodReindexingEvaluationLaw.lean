@@ -198,7 +198,7 @@ private theorem evaluation_iso_natural {D : Type*} [Category D]
         Prod.mkHom (H.map (Prod.mkHom a.inv.op b.hom)) (𝟙 M') := by simp
   rw [hp, S.tensor.map_comp, Category.assoc, evaluation_natural,
     ← Category.assoc, ← Category.assoc, ← S.tensor.map_comp]
-  simp
+  simp [← prod_id]
 
 private theorem evaluation_iso {D D' : Type*} [Category D] [Category D']
     {H : Dᵒᵖ × D ⥤ D} {H' : D'ᵒᵖ × D' ⥤ D'}
