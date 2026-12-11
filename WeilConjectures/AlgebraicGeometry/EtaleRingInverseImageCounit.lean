@@ -91,6 +91,138 @@ private noncomputable def ringOne.{uC, vC, w} {C : Type uC} [Category.{vC} C]
        exact (G.obj.map f).hom.map_one |>.symm }⟩
 
 
+/-- Sectionwise binary and constant ring operations commute with a retraction of the lifted
+unit. -/
+private theorem etaleRingInverseImage_retraction_ops (U V : Scheme.{u}) (f : U ⟶ V)
+    (hL : PreservesFiniteLimits (Scheme.etaleSetPullback f)) :
+    let b := MorphismProperty.Over.pullback @Etale ⊤ f
+    let L := Scheme.etaleSetPullback f
+    let R : Sheaf U.smallEtaleTopology (Type (u + 1)) ⥤
+        Sheaf V.smallEtaleTopology (Type (u + 1)) := b.sheafPushforwardContinuous _
+      (V.smallGrothendieckTopology @Etale) (U.smallGrothendieckTopology @Etale)
+    let Rr : Sheaf U.smallEtaleTopology CommRingCat.{u + 1} ⥤
+        Sheaf V.smallEtaleTopology CommRingCat.{u + 1} := b.sheafPushforwardContinuous _
+      (V.smallGrothendieckTopology @Etale) (U.smallGrothendieckTopology @Etale)
+    let FrU := sheafForget (D := CommRingCat.{u + 1}) U.smallEtaleTopology
+    let FrV := sheafForget (D := CommRingCat.{u + 1}) V.smallEtaleTopology
+    let a : L ⊣ R := Functor.sheafPullbackConstruction.sheafAdjunctionContinuous b
+      (Type (u + 1)) (V.smallGrothendieckTopology @Etale)
+      (U.smallGrothendieckTopology @Etale)
+    ∀ (Lr : Sheaf V.smallEtaleTopology CommRingCat.{u + 1} ⥤
+          Sheaf U.smallEtaleTopology CommRingCat.{u + 1})
+      (er : Lr ⋙ FrU ≅ FrV ⋙ L) (η : 𝟭 _ ⟶ Lr ⋙ Rr),
+      (∀ G, FrV.map (η.app G) = a.unit.app (FrV.obj G) ≫ R.map (er.inv.app G)) →
+      ∀ (F : Sheaf U.smallEtaleTopology CommRingCat.{u + 1})
+        (β : FrU.obj (Lr.obj (Rr.obj F)) ⟶ FrU.obj F),
+      FrV.map (η.app (Rr.obj F)) ≫ R.map β = 𝟙 (FrV.obj (Rr.obj F)) →
+      (∀ (opY : FrU.obj (Lr.obj (Rr.obj F)) ⨯ FrU.obj (Lr.obj (Rr.obj F)) ⟶
+          FrU.obj (Lr.obj (Rr.obj F)))
+        (opZ : FrU.obj F ⨯ FrU.obj F ⟶ FrU.obj F)
+        (op : ∀ S : CommRingCat.{u + 1}, S → S → S),
+        (∀ W x, opY.hom.app W x = op ((Lr.obj (Rr.obj F)).obj.obj W)
+          ((prod.fst : _ ⟶ FrU.obj (Lr.obj (Rr.obj F))).hom.app W x)
+          ((prod.snd : _ ⟶ FrU.obj (Lr.obj (Rr.obj F))).hom.app W x)) →
+        (∀ W x, opZ.hom.app W x = op (F.obj.obj W)
+          ((prod.fst : _ ⟶ FrU.obj F).hom.app W x)
+          ((prod.snd : _ ⟶ FrU.obj F).hom.app W x)) →
+        (∀ W x y, (η.app (Rr.obj F)).hom.app W
+          (op ((Rr.obj F).obj.obj W) x y) =
+          op ((Lr.obj (Rr.obj F)).obj.obj (b.op.obj W))
+            ((η.app (Rr.obj F)).hom.app W x) ((η.app (Rr.obj F)).hom.app W y)) →
+        opY ≫ β = prod.map β β ≫ opZ) ∧
+      (∀ (opY : ⊤_ (Sheaf U.smallEtaleTopology (Type (u + 1))) ⟶
+          FrU.obj (Lr.obj (Rr.obj F)))
+        (opZ : ⊤_ (Sheaf U.smallEtaleTopology (Type (u + 1))) ⟶ FrU.obj F)
+        (c : ∀ S : CommRingCat.{u + 1}, S),
+        (∀ W x, opY.hom.app W x = c ((Lr.obj (Rr.obj F)).obj.obj W)) →
+        (∀ W x, opZ.hom.app W x = c (F.obj.obj W)) →
+        (∀ W, (η.app (Rr.obj F)).hom.app W (c ((Rr.obj F).obj.obj W)) =
+          c ((Lr.obj (Rr.obj F)).obj.obj (b.op.obj W))) → opY ≫ β = opZ) := by
+  intro b L R Rr FrU FrV a Lr er η hη F β hβ
+  let : PreservesFiniteLimits L := hL
+  let : PreservesFiniteProducts L := ⟨fun _ ↦ inferInstance⟩
+  refine ⟨fun opY opZ op hy hz hηop ↦ ?_, fun opY opZ c hy hz hηc ↦ ?_⟩
+  · let X := FrV.obj (Rr.obj F)
+    let Y := FrU.obj (Lr.obj (Rr.obj F))
+    let q : L.obj (X ⨯ X) ⟶ Y ⨯ Y :=
+      prodComparison L X X ≫ prod.map (er.inv.app (Rr.obj F)) (er.inv.app (Rr.obj F))
+    have : IsIso q := by dsimp [q]; infer_instance
+    let t : X ⨯ X ⟶ R.obj (Y ⨯ Y) := a.homEquiv _ _ q
+    have ht (p : X ⨯ X ⟶ X) (p' : Y ⨯ Y ⟶ Y)
+        (hp : q ≫ p' = L.map p ≫ er.inv.app (Rr.obj F)) :
+        t ≫ R.map p' = p ≫ FrV.map (η.app (Rr.obj F)) := by
+      change (a.unit.app (X ⨯ X) ≫ R.map q) ≫ R.map p' = _
+      have hn : a.unit.app (X ⨯ X) ≫ R.map (L.map p) = p ≫ a.unit.app X :=
+        a.unit_naturality p
+      rw [Category.assoc, ← R.map_comp, hp, R.map_comp, ← Category.assoc,
+        hn, Category.assoc, ← hη]
+    have hf := ht prod.fst prod.fst (by
+      dsimp only [q]
+      rw [Category.assoc, prod.map_fst, ← Category.assoc, prodComparison_fst])
+    have hs := ht prod.snd prod.snd (by
+      dsimp only [q]
+      rw [Category.assoc, prod.map_snd, ← Category.assoc, prodComparison_snd])
+    apply (cancel_epi q).1
+    apply (a.homEquiv _ _).injective
+    change a.unit.app (X ⨯ X) ≫ R.map (q ≫ opY ≫ β) =
+      a.unit.app (X ⨯ X) ≫ R.map (q ≫ prod.map β β ≫ opZ)
+    simp only [R.map_comp, ← Category.assoc]
+    change (t ≫ R.map opY) ≫ R.map β =
+      (t ≫ R.map (prod.map β β)) ≫ R.map opZ
+    ext W x
+    have hf' := types_congr_hom
+      (congrArg (fun k : X ⨯ X ⟶ R.obj Y ↦ k.hom.app W) hf) x
+    have hs' := types_congr_hom
+      (congrArg (fun k : X ⨯ X ⟶ R.obj Y ↦ k.hom.app W) hs) x
+    have hb (z : X.obj.obj W) := types_congr_hom
+      (congrArg (fun k : X ⟶ X ↦ k.hom.app W) hβ) z
+    change β.hom.app (b.op.obj W) (opY.hom.app (b.op.obj W) (t.hom.app W x)) =
+      opZ.hom.app (b.op.obj W)
+        ((prod.map β β).hom.app (b.op.obj W) (t.hom.app W x))
+    rw [hy, hz]
+    have hpf := types_congr_hom
+      (congrArg (fun k : Y ⨯ Y ⟶ FrU.obj F ↦ k.hom.app (b.op.obj W))
+        (prod.map_fst β β)) (t.hom.app W x)
+    have hps := types_congr_hom
+      (congrArg (fun k : Y ⨯ Y ⟶ FrU.obj F ↦ k.hom.app (b.op.obj W))
+        (prod.map_snd β β)) (t.hom.app W x)
+    simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
+      types_comp_apply] at hpf hps
+    rw [hpf, hps]
+    change β.hom.app (b.op.obj W)
+        (op ((Lr.obj (Rr.obj F)).obj.obj (b.op.obj W))
+          ((prod.fst : Y ⨯ Y ⟶ Y).hom.app (b.op.obj W) (t.hom.app W x))
+          ((prod.snd : Y ⨯ Y ⟶ Y).hom.app (b.op.obj W) (t.hom.app W x))) =
+      op (F.obj.obj (b.op.obj W))
+        (β.hom.app (b.op.obj W)
+          ((prod.fst : Y ⨯ Y ⟶ Y).hom.app (b.op.obj W) (t.hom.app W x)))
+        (β.hom.app (b.op.obj W)
+          ((prod.snd : Y ⨯ Y ⟶ Y).hom.app (b.op.obj W) (t.hom.app W x)))
+    change (prod.fst : Y ⨯ Y ⟶ Y).hom.app (b.op.obj W) (t.hom.app W x) =
+      (η.app (Rr.obj F)).hom.app W
+        ((prod.fst : X ⨯ X ⟶ X).hom.app W x) at hf'
+    change (prod.snd : Y ⨯ Y ⟶ Y).hom.app (b.op.obj W) (t.hom.app W x) =
+      (η.app (Rr.obj F)).hom.app W
+        ((prod.snd : X ⨯ X ⟶ X).hom.app W x) at hs'
+    change ∀ z, β.hom.app (b.op.obj W) ((η.app (Rr.obj F)).hom.app W z) = z at hb
+    rw [hf', hs', ← hηop]
+    exact (hb _).trans (congrArg₂ (op (F.obj.obj (b.op.obj W))) (hb _).symm (hb _).symm)
+  · apply (cancel_epi (terminalComparison L)).1
+    apply (a.homEquiv _ _).injective
+    let t := a.unit.app (⊤_ (Sheaf V.smallEtaleTopology (Type (u + 1)))) ≫
+      R.map (terminalComparison L)
+    change a.unit.app _ ≫ R.map (terminalComparison L ≫ opY ≫ β) =
+      a.unit.app _ ≫ R.map (terminalComparison L ≫ opZ)
+    simp only [R.map_comp, ← Category.assoc]
+    change (t ≫ R.map opY) ≫ R.map β = t ≫ R.map opZ
+    ext W x
+    change β.hom.app (b.op.obj W) (opY.hom.app (b.op.obj W) (t.hom.app W x)) =
+      opZ.hom.app (b.op.obj W) (t.hom.app W x)
+    rw [hy, hz, ← hηc]
+    exact types_congr_hom
+      (congrArg (fun k : FrV.obj (Rr.obj F) ⟶ FrV.obj (Rr.obj F) ↦ k.hom.app W)
+        hβ) (c ((Rr.obj F).obj.obj W))
+
 set_option backward.isDefEq.respectTransparency false in
 -- Product comparisons and sectionwise operations require repeated functor reduction.
 /-- The counit of the sheaf-of-sets adjunction lifts to sheaves of rings, given a lift of the
@@ -148,131 +280,28 @@ theorem etaleRingInverseImageCounit (U V : Scheme.{u}) (f : U ⟶ V)
       _ = a.unit.app (FrV.obj (Rr.obj F)) ≫ R.map (a.counit.app (FrU.obj F)) := by
         erw [er.inv_hom_id_app, Category.id_comp]
       _ = 𝟙 _ := a.right_triangle_components (FrU.obj F)
-  have hbin (F : Sheaf U.smallEtaleTopology CommRingCat.{u + 1})
-      (opY : FrU.obj (Lr.obj (Rr.obj F)) ⨯ FrU.obj (Lr.obj (Rr.obj F)) ⟶
-        FrU.obj (Lr.obj (Rr.obj F)))
-      (opZ : FrU.obj F ⨯ FrU.obj F ⟶ FrU.obj F)
-      (op : ∀ S : CommRingCat.{u + 1}, S → S → S)
-      (hy : ∀ W x, opY.hom.app W x = op ((Lr.obj (Rr.obj F)).obj.obj W)
-        ((prod.fst : _ ⟶ FrU.obj (Lr.obj (Rr.obj F))).hom.app W x)
-        ((prod.snd : _ ⟶ FrU.obj (Lr.obj (Rr.obj F))).hom.app W x))
-      (hz : ∀ W x, opZ.hom.app W x = op (F.obj.obj W)
-        ((prod.fst : _ ⟶ FrU.obj F).hom.app W x)
-        ((prod.snd : _ ⟶ FrU.obj F).hom.app W x))
-      (hηop : ∀ W x y, (η.app (Rr.obj F)).hom.app W
-        (op ((Rr.obj F).obj.obj W) x y) =
-        op ((Lr.obj (Rr.obj F)).obj.obj (b.op.obj W))
-          ((η.app (Rr.obj F)).hom.app W x) ((η.app (Rr.obj F)).hom.app W y)) :
-      opY ≫ β F = prod.map (β F) (β F) ≫ opZ := by
-    let X := FrV.obj (Rr.obj F)
-    let Y := FrU.obj (Lr.obj (Rr.obj F))
-    let q : L.obj (X ⨯ X) ⟶ Y ⨯ Y :=
-      prodComparison L X X ≫ prod.map (er.inv.app (Rr.obj F)) (er.inv.app (Rr.obj F))
-    have : IsIso q := by dsimp [q]; infer_instance
-    let t : X ⨯ X ⟶ R.obj (Y ⨯ Y) := a.homEquiv _ _ q
-    have ht (p : X ⨯ X ⟶ X) (p' : Y ⨯ Y ⟶ Y)
-        (hp : q ≫ p' = L.map p ≫ er.inv.app (Rr.obj F)) :
-        t ≫ R.map p' = p ≫ FrV.map (η.app (Rr.obj F)) := by
-      change (a.unit.app (X ⨯ X) ≫ R.map q) ≫ R.map p' = _
-      have hn : a.unit.app (X ⨯ X) ≫ R.map (L.map p) = p ≫ a.unit.app X :=
-        a.unit_naturality p
-      rw [Category.assoc, ← R.map_comp, hp, R.map_comp, ← Category.assoc,
-        hn, Category.assoc, ← hη]
-    have hf := ht prod.fst prod.fst (by
-      dsimp only [q]
-      rw [Category.assoc, prod.map_fst, ← Category.assoc, prodComparison_fst])
-    have hs := ht prod.snd prod.snd (by
-      dsimp only [q]
-      rw [Category.assoc, prod.map_snd, ← Category.assoc, prodComparison_snd])
-    apply (cancel_epi q).1
-    apply (a.homEquiv _ _).injective
-    change a.unit.app (X ⨯ X) ≫ R.map (q ≫ opY ≫ β F) =
-      a.unit.app (X ⨯ X) ≫ R.map (q ≫ prod.map (β F) (β F) ≫ opZ)
-    simp only [R.map_comp, ← Category.assoc]
-    change (t ≫ R.map opY) ≫ R.map (β F) =
-      (t ≫ R.map (prod.map (β F) (β F))) ≫ R.map opZ
-    ext W x
-    have hf' := types_congr_hom
-      (congrArg (fun k : X ⨯ X ⟶ R.obj Y ↦ k.hom.app W) hf) x
-    have hs' := types_congr_hom
-      (congrArg (fun k : X ⨯ X ⟶ R.obj Y ↦ k.hom.app W) hs) x
-    have hb (z : X.obj.obj W) := types_congr_hom
-      (congrArg (fun k : X ⟶ X ↦ k.hom.app W) (hβ F)) z
-    change (β F).hom.app (b.op.obj W) (opY.hom.app (b.op.obj W) (t.hom.app W x)) =
-      opZ.hom.app (b.op.obj W)
-        ((prod.map (β F) (β F)).hom.app (b.op.obj W) (t.hom.app W x))
-    rw [hy, hz]
-    have hpf := types_congr_hom
-      (congrArg (fun k : Y ⨯ Y ⟶ FrU.obj F ↦ k.hom.app (b.op.obj W))
-        (prod.map_fst (β F) (β F))) (t.hom.app W x)
-    have hps := types_congr_hom
-      (congrArg (fun k : Y ⨯ Y ⟶ FrU.obj F ↦ k.hom.app (b.op.obj W))
-        (prod.map_snd (β F) (β F))) (t.hom.app W x)
-    simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
-      types_comp_apply] at hpf hps
-    rw [hpf, hps]
-    change (β F).hom.app (b.op.obj W)
-        (op ((Lr.obj (Rr.obj F)).obj.obj (b.op.obj W))
-          ((prod.fst : Y ⨯ Y ⟶ Y).hom.app (b.op.obj W) (t.hom.app W x))
-          ((prod.snd : Y ⨯ Y ⟶ Y).hom.app (b.op.obj W) (t.hom.app W x))) =
-      op (F.obj.obj (b.op.obj W))
-        ((β F).hom.app (b.op.obj W)
-          ((prod.fst : Y ⨯ Y ⟶ Y).hom.app (b.op.obj W) (t.hom.app W x)))
-        ((β F).hom.app (b.op.obj W)
-          ((prod.snd : Y ⨯ Y ⟶ Y).hom.app (b.op.obj W) (t.hom.app W x)))
-    change (prod.fst : Y ⨯ Y ⟶ Y).hom.app (b.op.obj W) (t.hom.app W x) =
-      (η.app (Rr.obj F)).hom.app W
-        ((prod.fst : X ⨯ X ⟶ X).hom.app W x) at hf'
-    change (prod.snd : Y ⨯ Y ⟶ Y).hom.app (b.op.obj W) (t.hom.app W x) =
-      (η.app (Rr.obj F)).hom.app W
-        ((prod.snd : X ⨯ X ⟶ X).hom.app W x) at hs'
-    change ∀ z, (β F).hom.app (b.op.obj W) ((η.app (Rr.obj F)).hom.app W z) = z at hb
-    rw [hf', hs', ← hηop]
-    exact (hb _).trans (congrArg₂ (op (F.obj.obj (b.op.obj W))) (hb _).symm (hb _).symm)
+  have hops (F : Sheaf U.smallEtaleTopology CommRingCat.{u + 1}) :=
+    etaleRingInverseImage_retraction_ops U V f hL Lr er η hη F (β F) (hβ F)
   have hadd (F : Sheaf U.smallEtaleTopology CommRingCat.{u + 1}) :
       ringAdd _ (Lr.obj (Rr.obj F)) ≫ β F =
         prod.map (β F) (β F) ≫ ringAdd _ F := by
-    apply hbin F _ _ (fun S x y ↦ x + y) (by intros; rfl) (by intros; rfl)
+    apply (hops F).1 _ _ (fun S x y ↦ x + y) (by intros; rfl) (by intros; rfl)
     intro W x y
     exact ((η.app (Rr.obj F)).hom.app W).hom.map_add x y
   have hmul (F : Sheaf U.smallEtaleTopology CommRingCat.{u + 1}) :
       ringMul _ (Lr.obj (Rr.obj F)) ≫ β F =
         prod.map (β F) (β F) ≫ ringMul _ F := by
-    apply hbin F _ _ (fun S x y ↦ x * y) (by intros; rfl) (by intros; rfl)
+    apply (hops F).1 _ _ (fun S x y ↦ x * y) (by intros; rfl) (by intros; rfl)
     intro W x y
     exact ((η.app (Rr.obj F)).hom.app W).hom.map_mul x y
-  have hcst (F : Sheaf U.smallEtaleTopology CommRingCat.{u + 1})
-      (opY : ⊤_ (Sheaf U.smallEtaleTopology (Type (u + 1))) ⟶
-        FrU.obj (Lr.obj (Rr.obj F)))
-      (opZ : ⊤_ (Sheaf U.smallEtaleTopology (Type (u + 1))) ⟶ FrU.obj F)
-      (c : ∀ S : CommRingCat.{u + 1}, S)
-      (hy : ∀ W x, opY.hom.app W x = c ((Lr.obj (Rr.obj F)).obj.obj W))
-      (hz : ∀ W x, opZ.hom.app W x = c (F.obj.obj W))
-      (hηc : ∀ W, (η.app (Rr.obj F)).hom.app W (c ((Rr.obj F).obj.obj W)) =
-        c ((Lr.obj (Rr.obj F)).obj.obj (b.op.obj W))) : opY ≫ β F = opZ := by
-    apply (cancel_epi (terminalComparison L)).1
-    apply (a.homEquiv _ _).injective
-    let t := a.unit.app (⊤_ (Sheaf V.smallEtaleTopology (Type (u + 1)))) ≫
-      R.map (terminalComparison L)
-    change a.unit.app _ ≫ R.map (terminalComparison L ≫ opY ≫ β F) =
-      a.unit.app _ ≫ R.map (terminalComparison L ≫ opZ)
-    simp only [R.map_comp, ← Category.assoc]
-    change (t ≫ R.map opY) ≫ R.map (β F) = t ≫ R.map opZ
-    ext W x
-    change (β F).hom.app (b.op.obj W) (opY.hom.app (b.op.obj W) (t.hom.app W x)) =
-      opZ.hom.app (b.op.obj W) (t.hom.app W x)
-    rw [hy, hz, ← hηc]
-    exact types_congr_hom
-      (congrArg (fun k : FrV.obj (Rr.obj F) ⟶ FrV.obj (Rr.obj F) ↦ k.hom.app W)
-        (hβ F)) (c ((Rr.obj F).obj.obj W))
   have hzero (F : Sheaf U.smallEtaleTopology CommRingCat.{u + 1}) :
       ringZero _ (Lr.obj (Rr.obj F)) ≫ β F = ringZero _ F := by
-    apply hcst F _ _ (fun _ ↦ 0) (by intros; rfl) (by intros; rfl)
+    apply (hops F).2 _ _ (fun _ ↦ 0) (by intros; rfl) (by intros; rfl)
     intro W
     exact ((η.app (Rr.obj F)).hom.app W).hom.map_zero
   have hone (F : Sheaf U.smallEtaleTopology CommRingCat.{u + 1}) :
       ringOne _ (Lr.obj (Rr.obj F)) ≫ β F = ringOne _ F := by
-    apply hcst F _ _ (fun _ ↦ 1) (by intros; rfl) (by intros; rfl)
+    apply (hops F).2 _ _ (fun _ ↦ 1) (by intros; rfl) (by intros; rfl)
     intro W
     exact ((η.app (Rr.obj F)).hom.app W).hom.map_one
   have coords (Y : Sheaf U.smallEtaleTopology (Type (u + 1)))
