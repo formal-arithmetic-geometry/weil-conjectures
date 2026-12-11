@@ -12,6 +12,7 @@ public import Mathlib.NumberTheory.Padics.PadicNumbers
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
 public import WeilConjectures.CategoryTheory.StageSystem.Basic
+import Mathlib.Algebra.Group.Ext
 import WeilConjectures.Algebra.Homology.System.SystemScalarCoherence
 import WeilConjectures.CategoryTheory.Normalized.NormalizedAdjunctionComposition
 import all WeilConjectures.SmoothPurity.Derived.DerivedScalarExtensionRestrictionAdjunctionSupplement
@@ -784,7 +785,7 @@ theorem pbcAmbientScalarUnit_exists (E : Padic.FiniteCoefficientFields l Ω) :
         dsimp only [pbcComplexCounit]
         erw [hf, DerivedCategory.Qh.map_id]
         simp only [Category.assoc]
-        erw [DerivedCategory.quotientCompQhIso_hom_naturality]
+        erw [DerivedCategory.quotientCompQhIso_hom_naturality, Category.id_comp, Category.id_comp]
   refine ⟨pbcDerivedScalarUnit l Ω T E, he, ?_⟩
   intro e' he'
   apply Iso.ext
@@ -854,6 +855,7 @@ private theorem pbcAdjunction_complexUnit
     erw [(pbcRestrict φ).mapDerivedCategory.map_id, DerivedCategory.Qh.map_id,
       Category.id_comp] at hp
     repeat' erw [Category.comp_id] at hp
+    erw [Category.comp_id]
     exact hp
   have he : d = pbcDerivedScalarAdjunction φ :=
     (pbcDerivedScalarAdjunction_exists φ).unique (fun K _ ↦ hn K)
@@ -935,7 +937,7 @@ private theorem pbcAmbientScalarUnit_mate (E : Padic.FiniteCoefficientFields l �
     ac Adjunction.id (pbcDerivedScalarAdjunction φ) Adjunction.id
     (pbcComplexCounit φ) (fun _ ↦ 𝟙 _) Rφ.mapDerivedCategoryFactors.inv.app
     (fun _ ↦ 𝟙 _) (pbcAdjunction_complexTranspose T φ)
-    (by intros; simp only [Category.id_comp, Category.comp_id]; rfl)
+    (by intros; rw [Adjunction.homEquiv_unit, Adjunction.homEquiv_unit]; simp [Adjunction.id])
     ρc δ νc.hom.app hn
     (by intro K; simpa only [Category.comp_id] using
       Functor.exactDerivedRestrictionUnit_inv_factors Rφ ρ K)
