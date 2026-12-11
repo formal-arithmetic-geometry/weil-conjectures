@@ -50,9 +50,11 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] (E : Type) [NormedField E] [NormedAlgebra 
       SX.obj (Mod.regular (condensedRingObj A X)) :=
     (comapUpperStarIso φ f).symm.app P ≪≫
       SX.mapIso (Functor.Monoidal.εIso (f)^*⟦A⟧).symm
-  unfold residueExchangeUpperStar
-  exact ((f)^*⟦Λ⟧.singleFunctorCompLeftDerivedFunctorIso).app (SY.obj P) ≪≫
+  let e' : (DerivedCategory.singleFunctor _ 0).obj ((f)^*⟦Λ⟧.obj (SY.obj P)) ≅
+      (DerivedCategory.singleFunctor _ 0).obj (SX.obj (Mod.regular (condensedRingObj A X))) :=
     (DerivedCategory.singleFunctor _ 0).mapIso e
+  unfold residueExchangeUpperStar
+  exact ((f)^*⟦Λ⟧.singleFunctorCompLeftDerivedFunctorIso).app (SY.obj P) ≪≫ e'
 
 /-- The defining exact-pullback comparison for the restricted regular module.
 The ordinary comparison is restriction/pullback followed by the restricted
@@ -64,10 +66,14 @@ theorem residueRestrictedRegularPullIso_def
     residueRestrictedRegularPullIso Λ A φ f =
       (by
         unfold residueExchangeUpperStar
-        exact ((f)^*⟦Λ⟧.singleFunctorCompLeftDerivedFunctorIso).app
-            ((Mod.comap (coefficientMap φ Y)).obj (Mod.regular (condensedRingObj A Y))) ≪≫
+        let e' : (DerivedCategory.singleFunctor _ 0).obj ((f)^*⟦Λ⟧.obj
+              ((Mod.comap (coefficientMap φ Y)).obj (Mod.regular (condensedRingObj A Y)))) ≅
+            (DerivedCategory.singleFunctor _ 0).obj
+              ((Mod.comap (coefficientMap φ X)).obj (Mod.regular (condensedRingObj A X))) :=
           (DerivedCategory.singleFunctor _ 0).mapIso
-            (residueOrdinaryRestrictedRegularPullIso Λ A φ f)) := by
+            (residueOrdinaryRestrictedRegularPullIso Λ A φ f)
+        exact ((f)^*⟦Λ⟧.singleFunctorCompLeftDerivedFunctorIso).app
+            ((Mod.comap (coefficientMap φ Y)).obj (Mod.regular (condensedRingObj A Y))) ≪≫ e') := by
   unfold residueRestrictedRegularPullIso residueOrdinaryRestrictedRegularPullIso
   rfl
 

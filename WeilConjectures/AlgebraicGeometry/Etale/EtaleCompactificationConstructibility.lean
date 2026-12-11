@@ -116,6 +116,10 @@ private lemma compactSupportPlus_of_sheaf
           ((rightDerivedLowerShriekOfCompactificationPlus (ModuleCat.{u + 1} Λ) c).obj
             ((_root_.DerivedCategory.Plus.singleFunctor _ 0).obj F))) :=
       (Scheme.isConstructibleEtaleModuleSheaf_iff_isConstructibleSheaf _).mp h
+    let e₀ : _root_.DerivedCategory.Plus.ι.obj ((_root_.DerivedCategory.Plus.singleFunctor
+        (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)) 0).obj F) ≅
+        (_root_.DerivedCategory.singleFunctor _ 0).obj F :=
+      (_root_.DerivedCategory.Plus.singleFunctorιIso.{u + 1, u + 2, u + 1} _ 0).app F
     exact Scheme.IsConstructibleSheaf.of_iso
       (F := (_root_.DerivedCategory.Plus.homologyFunctor _ q).obj
         ((rightDerivedLowerShriekOfCompactificationPlus (ModuleCat.{u + 1} Λ) c).obj
@@ -124,8 +128,7 @@ private lemma compactSupportPlus_of_sheaf
         (((rightDerivedLowerShriekOfCompactificationPlusCompatibility
           (ModuleCat.{u + 1} Λ) c).app
             ((_root_.DerivedCategory.Plus.singleFunctor _ 0).obj F)) ≪≫
-          (rightDerivedLowerShriekOfCompactification (ModuleCat.{u + 1} Λ) c).mapIso
-            ((_root_.DerivedCategory.Plus.singleFunctorιIso _ 0).app F)))
+          (rightDerivedLowerShriekOfCompactification (ModuleCat.{u + 1} Λ) c).mapIso e₀))
   intro q
   have := htotal q
   apply (Scheme.isConstructibleEtaleModuleSheaf_iff_isConstructibleSheaf _).mpr
@@ -304,7 +307,7 @@ private lemma constructible_compactSupport_of_cover
     have h0 : U 0 = ⊤ := by
       rw [← hcov]
       exact le_antisymm (le_iSup U 0) (iSup_le fun i ↦ by
-        rw [(Fin.ext (by have := i.2; omega) : i = 0)])
+        rw [(Fin.ext (by have := i.isLt; omega) : i = 0)])
     have : IsAffine X := by
       have h := hU 0
       rw [h0] at h
@@ -421,18 +424,18 @@ private lemma compactSupportPlus_affineBase
         ((rightDerivedLowerShriekOfCompactificationPlus (ModuleCat.{u + 1} Λ) c).obj K)) := by
   classical
   obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover (fun U : X.affineOpens ↦ (U : Set X))
-    (fun U ↦ U.1.isOpen) (by
+    (fun U ↦ U.val.isOpen) (by
       intro x _
       have : x ∈ (⨆ i : X.affineOpens, (i : X.Opens)) := by
         rw [iSup_affineOpens_eq_top]; trivial
       simpa [TopologicalSpace.Opens.mem_iSup] using this)
   let U : Fin (s.card + 1) → X.Opens :=
-    Fin.cons ⊥ fun i ↦ (s.equivFin.symm i).1.1
+    Fin.cons ⊥ fun i ↦ (s.equivFin.symm i).val.val
   have hU : ∀ i, IsAffineOpen (U i) := by
     intro i
     induction i using Fin.cases with
     | zero => exact isAffineOpen_bot X
-    | succ i => exact (s.equivFin.symm i).1.2
+    | succ i => exact (s.equivFin.symm i).val.property
   have hcov : ⨆ i, U i = ⊤ := by
     refine eq_top_iff.mpr fun x _ ↦ ?_
     obtain ⟨W, hW, hx⟩ := Set.mem_iUnion₂.mp (hs (Set.mem_univ x))

@@ -222,3 +222,7 @@ Earlier mistakes on this branch to watch for
   `rw [Functor.commShiftIso_id_hom_app] at h; exact h.trans (Category.id_comp _)`.
 - `convert h using 1` between `Function.Bijective` goals leaves a goal about types:
   `refine (congrArg Function.Bijective (funext fun f ↦ ?_)).mpr h`.
+- Cohomology/Plus APIs expecting `Plus.ι.obj ((Plus.singleFunctor _ 0).obj G)`: prepend
+  `(DerivedCategory.Plus.singleFunctorιIso.{u + 1, u + 2, u + 1} _ 0).app G ≪≫` inside a typed `let`.
+- `IsLocalizing` field `isClosedUnderColimitsOfShape_discrete J` timing out on `HasColimit h.diag`:
+  prove it in tactic mode after `have`-ing `Sheaf.instHasColimitsOfShape` for every sheaf category.

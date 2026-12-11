@@ -49,6 +49,10 @@ namespace Etale
 
 variable (Λ : Type (u + 1)) [CommRing Λ]
 
+local instance hasCoproducts_etaleModuleSheaf (X : Scheme.{u}) :
+    HasCoproducts.{u + 1} (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)) :=
+  .mk fun _ ↦ Sheaf.instHasColimitsOfShape
+
 /-- The global sections `Γ(X, F) = F(𝟙 X)` of étale sheaves of `Λ`-modules, the sections over
 the terminal object `AlgebraicGeometry.Etale.etaleTerminal X` of the small étale site. -/
 noncomputable abbrev terminalSections (X : Scheme.{u}) :
@@ -219,21 +223,21 @@ theorem isIso_biproductLift_unit_of_isZero_upperStar {X : Scheme.{u}} (U : X.Ope
     (hG : IsZero ((U.ι)^*[ModuleCat.{u + 1} Λ].obj G)) :
     IsIso (biproduct.lift fun x : {x : X // x ∉ U} ↦
       (upperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ)
-        (X.fromSpecResidueField x.1)).unit.app G) := by
+        (X.fromSpecResidueField x.val)).unit.app G) := by
   let ι := {x : X // x ∉ U}
-  have (x : ι) : IsClosedImmersion (X.fromSpecResidueField x.1) :=
-    isClosed_singleton_iff_isClosedImmersion.1 (hcl x.1 x.2)
+  have (x : ι) : IsClosedImmersion (X.fromSpecResidueField x.val) :=
+    isClosed_singleton_iff_isClosedImmersion.1 (hcl x.val x.property)
   let adj (x : ι) :=
-    upperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (X.fromSpecResidueField x.1)
+    upperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (X.fromSpecResidueField x.val)
   let G' (x : ι) : Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ) :=
-    (X.fromSpecResidueField x.1)_*[ModuleCat.{u + 1} Λ].obj
-      ((X.fromSpecResidueField x.1)^*[ModuleCat.{u + 1} Λ].obj G)
+    (X.fromSpecResidueField x.val)_*[ModuleCat.{u + 1} Λ].obj
+      ((X.fromSpecResidueField x.val)^*[ModuleCat.{u + 1} Λ].obj G)
   let φ : G ⟶ ⨁ G' := biproduct.lift fun x ↦ (adj x).unit.app G
   let V : Option ι → Scheme.{u} := fun o ↦ o.elim (U : Scheme.{u})
-    fun x ↦ Spec (X.residueField x.1)
+    fun x ↦ Spec (X.residueField x.val)
   let a : ∀ o, V o ⟶ X := fun o ↦ match o with
     | none => U.ι
-    | some x => X.fromSpecResidueField x.1
+    | some x => X.fromSpecResidueField x.val
   have ha (y : X) : ∃ (o : Option ι) (z : V o), (a o).base z = y := by
     by_cases hy : y ∈ U
     · exact ⟨none, ⟨y, hy⟩, rfl⟩
@@ -244,26 +248,26 @@ theorem isIso_biproductLift_unit_of_isZero_upperStar {X : Scheme.{u}} (U : X.Ope
   rcases o with _ | x
   · let P := (U.ι)^*[ModuleCat.{u + 1} Λ]
     have hz (x : ι) : IsZero (P.obj (G' x)) :=
-      isZero_upperStar_lowerStar_of_disjoint_range _ U.ι (X.fromSpecResidueField x.1)
+      isZero_upperStar_lowerStar_of_disjoint_range _ U.ι (X.fromSpecResidueField x.val)
         (by
           rw [Scheme.range_fromSpecResidueField, Set.disjoint_singleton_right]
-          simpa using x.2) _
+          simpa using x.property) _
     have : IsZero (P.obj (⨁ G')) := by
       rw [IsZero.iff_id_eq_zero, ← P.map_id, ← IsBilimit.total (biproduct.isBilimit G'),
         P.map_sum]
       exact Finset.sum_eq_zero fun j _ ↦ by
         rw [P.map_comp, (hz j).eq_of_tgt (P.map (biproduct.π G' j)) 0, zero_comp]
     exact (hG.eq_of_src (P.map φ) (hG.iso this).hom) ▸ Iso.isIso_hom _
-  · let P := (X.fromSpecResidueField x.1)^*[ModuleCat.{u + 1} Λ]
+  · let P := (X.fromSpecResidueField x.val)^*[ModuleCat.{u + 1} Λ]
     have hz (y : ι) (hxy : y ≠ x) : IsZero (P.obj (G' y)) := by
       -- `iₓ` factors through the open complement `V` of `y`, over which `G' y` vanishes
-      let V : X.Opens := ⟨{y.1}ᶜ, (hcl y.1 y.2).isOpen_compl⟩
-      have hV : Set.range (X.fromSpecResidueField x.1) ⊆ Set.range V.ι := by
+      let V : X.Opens := ⟨{y.val}ᶜ, (hcl y.val y.property).isOpen_compl⟩
+      have hV : Set.range (X.fromSpecResidueField x.val) ⊆ Set.range V.ι := by
         rw [Scheme.range_fromSpecResidueField, Scheme.Opens.range_ι, Set.singleton_subset_iff]
         exact fun h ↦ hxy (Subtype.ext h).symm
-      have h0 := isZero_upperStar_lowerStar_of_disjoint_range _ V.ι (X.fromSpecResidueField y.1)
+      have h0 := isZero_upperStar_lowerStar_of_disjoint_range _ V.ι (X.fromSpecResidueField y.val)
         (by rw [Scheme.Opens.range_ι, Scheme.range_fromSpecResidueField]; simp [V])
-        ((X.fromSpecResidueField y.1)^*[ModuleCat.{u + 1} Λ].obj G)
+        ((X.fromSpecResidueField y.val)^*[ModuleCat.{u + 1} Λ].obj G)
       exact (Functor.map_isZero (IsOpenImmersion.lift V.ι _ hV)^*[ModuleCat.{u + 1} Λ]
         h0).of_iso ((upperStarComp (ModuleCat.{u + 1} Λ) (IsOpenImmersion.lift V.ι _ hV)
           V.ι _ (IsOpenImmersion.lift_fac _ _ _).symm).app _)
@@ -297,20 +301,20 @@ theorem isGloballyGenerated_of_isZero_upperStar {X : Scheme.{u}} (U : X.Opens)
   have := Fintype.ofFinite ι
   have : HasFiniteBiproducts (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)) :=
     HasFiniteBiproducts.of_hasFiniteProducts
-  have (x : ι) : IsClosedImmersion (X.fromSpecResidueField x.1) :=
-    isClosed_singleton_iff_isClosedImmersion.1 (hcl x.1 x.2)
+  have (x : ι) : IsClosedImmersion (X.fromSpecResidueField x.val) :=
+    isClosed_singleton_iff_isClosedImmersion.1 (hcl x.val x.property)
   let adj (x : ι) :=
-    upperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (X.fromSpecResidueField x.1)
+    upperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (X.fromSpecResidueField x.val)
   let G' (x : ι) : Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ) :=
-    (X.fromSpecResidueField x.1)_*[ModuleCat.{u + 1} Λ].obj
-      ((X.fromSpecResidueField x.1)^*[ModuleCat.{u + 1} Λ].obj G)
+    (X.fromSpecResidueField x.val)_*[ModuleCat.{u + 1} Λ].obj
+      ((X.fromSpecResidueField x.val)^*[ModuleCat.{u + 1} Λ].obj G)
   let φ : G ⟶ ⨁ G' := biproduct.lift fun x ↦ (adj x).unit.app G
   -- the family consisting of `U` and of the points `x ∉ U` is jointly surjective
   let V : Option ι → Scheme.{u} := fun o ↦ o.elim (U : Scheme.{u})
-    fun x ↦ Spec (X.residueField x.1)
+    fun x ↦ Spec (X.residueField x.val)
   let a : ∀ o, V o ⟶ X := fun o ↦ match o with
     | none => U.ι
-    | some x => X.fromSpecResidueField x.1
+    | some x => X.fromSpecResidueField x.val
   have ha (y : X) : ∃ (o : Option ι) (z : V o), (a o).base z = y := by
     by_cases hy : y ∈ U
     · exact ⟨none, ⟨y, hy⟩, rfl⟩
@@ -335,9 +339,9 @@ theorem isGloballyGenerated_of_isZero_upperStar {X : Scheme.{u}} (U : X.Opens)
       have he : Epi ((a o)^*[ModuleCat.{u + 1} Λ].map e) := by
         rcases o with _ | x
         · exact hG.epi _
-        · have := hsep x.1 x.2
-          exact epi_upperStar_map_globalSectionsEvaluation Λ (k := X.residueField x.1)
-            (X.fromSpecResidueField x.1) G (hsurj x)
+        · have := hsep x.val x.property
+          exact epi_upperStar_map_globalSectionsEvaluation Λ (k := X.residueField x.val)
+            (X.fromSpecResidueField x.val) G (hsurj x)
       have h₁ : IsZero ((a o)^*[ModuleCat.{u + 1} Λ].obj (cokernel e)) :=
         (isZero_cokernel_of_epi _).of_iso (PreservesCokernel.iso _ e)
       have h₂ : IsZero ((a o)^*[ModuleCat.{u + 1} Λ].obj 0) :=
