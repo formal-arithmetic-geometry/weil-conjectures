@@ -127,6 +127,27 @@ private theorem factor_naturality
     _ = eM ≫ (τM ≫ ψ) := by rw [← heM, Category.assoc]
     _ = _ := by rw [← hk, Category.assoc]
 
+/-- Two limit fans over `ℤ` with isomorphic legs have isomorphic cone points. -/
+private theorem exists_iso_of_isLimit_fan {D : Type*} [Category D] {P Q : D} {A B : ℤ → D}
+    (πA : ∀ p, P ⟶ A p) (πB : ∀ p, Q ⟶ B p)
+    (hP : IsLimit (Fan.mk P πA)) (hQ : IsLimit (Fan.mk Q πB)) (s : ∀ p, A p ≅ B p) :
+    ∃ a : P ≅ Q, ∀ p : ℤ, a.hom ≫ πB p = πA p ≫ (s p).hom := by
+  let a := Fan.IsLimit.lift hQ (fun p ↦ πA p ≫ (s p).hom)
+  let b := Fan.IsLimit.lift hP (fun p ↦ πB p ≫ (s p).inv)
+  have ha (p : ℤ) : a ≫ πB p = πA p ≫ (s p).hom := Fan.IsLimit.fac hQ _ p
+  have hb (p : ℤ) : b ≫ πA p = πB p ≫ (s p).inv := Fan.IsLimit.fac hP _ p
+  refine ⟨⟨a, b, ?_, ?_⟩, ha⟩
+  · apply Fan.IsLimit.hom_ext hP
+    intro p
+    change (a ≫ b) ≫ πA p = (𝟙 _) ≫ πA p
+    rw [Category.assoc, hb, ← Category.assoc, ha, Category.assoc,
+      Iso.hom_inv_id, Category.comp_id, Category.id_comp]
+  · apply Fan.IsLimit.hom_ext hQ
+    intro p
+    change (b ≫ a) ≫ πB p = (𝟙 _) ≫ πB p
+    rw [Category.assoc, ha, ← Category.assoc, hb, Category.assoc,
+      Iso.inv_hom_id, Category.comp_id, Category.id_comp]
+
 set_option backward.isDefEq.respectTransparency false in
 /-- Restriction isomorphisms for ordinary Hom complexes can be chosen
 naturally in the second complex. (Stacks, Tag 08DL) -/
@@ -222,36 +243,8 @@ theorem homComplex_restrict_scheme_natural_components {Y : Scheme.{u}} (U : Y.Op
       ∃ a : F.obj ((H.obj M).X n) ≅ (K.obj (FC.obj M)).X n,
         ∀ p : ℤ, a.hom ≫ τ LF (FC.obj M) n p (p + n) rfl =
           F.map (π L M n p (p + n) rfl) ≫
-            (s (L.X p) (M.X (p + n))).hom := by
-    let a := Fan.IsLimit.lift (ht M n)
-      (fun p ↦ F.map (π L M n p (p + n) rfl) ≫
-        (s (L.X p) (M.X (p + n))).hom)
-    let b := Fan.IsLimit.lift (hp M n)
-      (fun p ↦ τ LF (FC.obj M) n p (p + n) rfl ≫
-        (s (L.X p) (M.X (p + n))).inv)
-    have ha (p : ℤ) :
-        a ≫ τ LF (FC.obj M) n p (p + n) rfl =
-          F.map (π L M n p (p + n) rfl) ≫
             (s (L.X p) (M.X (p + n))).hom :=
-      Fan.IsLimit.fac (ht M n) _ p
-    have hb (p : ℤ) :
-        b ≫ F.map (π L M n p (p + n) rfl) =
-          τ LF (FC.obj M) n p (p + n) rfl ≫
-            (s (L.X p) (M.X (p + n))).inv :=
-      Fan.IsLimit.fac (hp M n) _ p
-    refine ⟨⟨a, b, ?_, ?_⟩, ha⟩
-    · apply Fan.IsLimit.hom_ext (hp M n)
-      intro p
-      change (a ≫ b) ≫ F.map (π L M n p (p + n) rfl) =
-        (𝟙 _) ≫ F.map (π L M n p (p + n) rfl)
-      rw [Category.assoc, hb, ← Category.assoc, ha, Category.assoc,
-        Iso.hom_inv_id, Category.comp_id, Category.id_comp]
-    · apply Fan.IsLimit.hom_ext (ht M n)
-      intro p
-      change (b ≫ a) ≫ τ LF (FC.obj M) n p (p + n) rfl =
-        (𝟙 _) ≫ τ LF (FC.obj M) n p (p + n) rfl
-      rw [Category.assoc, ha, ← Category.assoc, hb, Category.assoc,
-        Iso.inv_hom_id, Category.comp_id, Category.id_comp]
+    exists_iso_of_isLimit_fan _ _ (hp M n) (ht M n) (fun p ↦ s (L.X p) (M.X (p + n)))
   choose e he using hi
   have he' (M : CochainComplex (C) ℤ)
       (n p q : ℤ) (hpq : p + n = q) :
