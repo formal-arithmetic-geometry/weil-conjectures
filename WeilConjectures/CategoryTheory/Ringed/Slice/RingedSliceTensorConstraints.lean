@@ -1010,8 +1010,6 @@ private theorem slice_tensor_associator_square
 
 attribute [local irreducible] DerivedCategory.Q ringedSliceComplexRestriction
 
-set_option backward.isDefEq.respectTransparency true in
-set_option backward.isDefEq.respectTransparency.types true in
 include K KU in
 /-- The associator square of `sliceTensorModel_associator` on K-flat termwise flat
 representatives. -/

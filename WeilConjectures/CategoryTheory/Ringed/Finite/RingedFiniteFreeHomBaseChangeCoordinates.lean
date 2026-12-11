@@ -1316,8 +1316,6 @@ private theorem ringedFiniteFreeHomBaseChange_coordinates_basis
                 T.map (AR.evaluation P Q))) ≫ β.hom =
           (derivedInternalHomOfUniverses.{c, v, r, w} J R).map
             (Prod.mkHom (𝟙 (op P)) (biproduct.ι _ i ≫ aQ.hom)) := by
-  set_option backward.isDefEq.respectTransparency true in
-  set_option backward.isDefEq.respectTransparency.types true in
   · classical
     let m := @RingedFiniteFreeCoordinatesProof.scalarModel.{c, v, max c v r, w}
       C inferInstance inferInstance J inferInstance inferInstance inferInstance R S
@@ -1340,8 +1338,6 @@ private theorem ringedFiniteFreeHomBaseChange_coordinates_basis
       RingedFiniteFreeCoordinatesProof.localizedBasis DerivedCategory.Q
       (HomologicalComplex.quasiIso _ (.up ℤ)) d _ _ b χ
     -- Record the component formulas before hiding the basis constructions.
-    set_option backward.isDefEq.respectTransparency false in
-    set_option backward.isDefEq.respectTransparency.types false in
     have hb (F : CochainComplex (SheafOfModules.scalarModules J R) ℤ)
         (i : Fin d) (n : ℤ) (V : Cᵒᵖ) (x : (F.X n).val.obj V) :
         ((biproduct.ι _ i ≫ b.hom.app F).f n).val.app V x =
@@ -1393,8 +1389,6 @@ private theorem ringedFiniteFreeHomBaseChange_coordinates_basis
         subst hδ
         exact RingedFiniteFreeCoordinatesProof.derivedAdjunction_unit φ E T (asIso ε) adj F
       · intro F
-        set_option backward.isDefEq.respectTransparency false in
-        set_option backward.isDefEq.respectTransparency.types false in
         · apply HomologicalComplex.hom_ext
           intro n
           apply SheafOfModules.hom_ext
