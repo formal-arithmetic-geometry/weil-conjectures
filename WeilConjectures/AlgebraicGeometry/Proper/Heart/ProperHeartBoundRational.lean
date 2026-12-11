@@ -637,9 +637,9 @@ private theorem qbar_scalar_preserves_vanishing
   let B := Mod (Sheaf (Scheme.ProEt.topology Y) Ab.{u + 1}) (padicSubfieldRingObj Y ℓ E)
   let : HasColimitsOfSize.{u + 1, u + 1} A := IsGrothendieckAbelian.hasColimits A
   let : HasColimitsOfSize.{u + 1, u + 1} B := IsGrothendieckAbelian.hasColimits B
-  let : HasCoproducts.{u + 1} A := fun J ↦
+  let : HasCoproducts.{u + 1} A := .mk fun J ↦
     HasColimitsOfSize.has_colimits_of_shape (Discrete J)
-  let : HasCoproducts.{u + 1} B := fun J ↦
+  let : HasCoproducts.{u + 1} B := .mk fun J ↦
     HasColimitsOfSize.has_colimits_of_shape (Discrete J)
   let : HasCoproducts.{u + 1} (DerivedCategory A) := derived_hasCoproducts
   let : HasCoproducts.{u + 1} (DerivedCategory B) := derived_hasCoproducts

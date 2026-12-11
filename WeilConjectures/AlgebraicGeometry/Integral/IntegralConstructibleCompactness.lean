@@ -186,8 +186,8 @@ private theorem compact_devissage_and_restrict
     (hK : DerivedCategory.TStructure.t.bounded K.obj ∧
       ∀ n : ℤ, H ((DerivedCategory.homologyFunctor A n).obj K.obj)) :
     IsCompactObject.{v} K := by
-  let : HasCoproducts.{v} P.FullSubcategory := fun I ↦ inferInstance
-  let : HasCoproducts.{v} L.FullSubcategory := fun I ↦ inferInstance
+  let : HasCoproducts.{v} P.FullSubcategory := .mk fun I ↦ inferInstance
+  let : HasCoproducts.{v} L.FullSubcategory := .mk fun I ↦ inferInstance
   let R : ObjectProperty P.FullSubcategory := fun K ↦ IsCompactObject.{v} K
   let : R.IsTriangulated := (compactObjects_isThick (C := P.FullSubcategory)).1
   let : R.IsStableUnderRetracts := (compactObjects_isThick (C := P.FullSubcategory)).2

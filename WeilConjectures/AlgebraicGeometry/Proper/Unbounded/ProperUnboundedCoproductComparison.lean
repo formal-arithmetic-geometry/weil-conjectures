@@ -108,7 +108,7 @@ theorem properUnbounded_coproductComparison
       (DerivedCategory (pulledBackModuleObjects Λ Z)) := by
     have : HasColimitsOfSize.{u + 1, u + 1} (pulledBackModuleObjects Λ Z) :=
       IsGrothendieckAbelian.hasColimits _
-    have : HasCoproducts.{u + 1} (pulledBackModuleObjects Λ Z) := fun J ↦
+    have : HasCoproducts.{u + 1} (pulledBackModuleObjects Λ Z) := .mk fun J ↦
       HasColimitsOfShape.of_small.{u + 1, u + 1} _ (Discrete J)
     exact derived_hasCoproducts
   have : HasCoproducts.{u + 1} (DerivedCategory A) := cop X

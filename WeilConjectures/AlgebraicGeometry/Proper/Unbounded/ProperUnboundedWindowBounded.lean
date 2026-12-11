@@ -75,7 +75,7 @@ theorem properUnboundedWindowBounded
   let F := (CondensedRing.lowerStar (Profinite.continuousMapRingObj E) p).rightDerivedFunctor
   have : HasColimitsOfSize.{u + 1, u + 1} C :=
     IsGrothendieckAbelian.hasColimits C
-  have : HasCoproducts.{u + 1} C := fun J ↦
+  have : HasCoproducts.{u + 1} C := .mk fun J ↦
     HasColimitsOfSize.has_colimits_of_shape (Discrete J)
   have : HasCoproducts.{u + 1} (DerivedCategory C) := derived_hasCoproducts
   have hN (i : I) : (M i).IsGE a :=
@@ -123,7 +123,7 @@ theorem properUnboundedWindowBounded_padicAlgCl
   let F := (CondensedRing.lowerStar (Profinite.padicAlgClRingObj ℓ) p).rightDerivedFunctor
   have : HasColimitsOfSize.{u + 1, u + 1} C :=
     IsGrothendieckAbelian.hasColimits C
-  have : HasCoproducts.{u + 1} C := fun J ↦
+  have : HasCoproducts.{u + 1} C := .mk fun J ↦
     HasColimitsOfSize.has_colimits_of_shape (Discrete J)
   have : HasCoproducts.{u + 1} (DerivedCategory C) := derived_hasCoproducts
   have hN (i : I) : (M i).IsGE a :=

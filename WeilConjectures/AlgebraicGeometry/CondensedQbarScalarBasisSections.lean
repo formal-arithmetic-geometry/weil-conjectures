@@ -282,7 +282,7 @@ private theorem scheme_basis_from_point
     IsGrothendieckAbelian.hasColimits _
   have hpoint : HasCoproducts.{u + 1}
       (Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1}) :=
-    fun J ↦ HasColimitsOfShape.of_small.{u + 1, u + 1} _ (Discrete J)
+    .mk fun J ↦ HasColimitsOfShape.of_small.{u + 1, u + 1} _ (Discrete J)
   have hF (Z : Scheme.{u}) : (upperStarFromPoint Z).IsLeftAdjoint :=
     (pointUpperStarLowerStarAdjunction.comp
       (ProEtale.upperStarLowerStarAdjunction Ab.{u + 1} (toSpecZ Z))).isLeftAdjoint

@@ -123,7 +123,7 @@ theorem integralIndConstructibleStability
   let := hcoker
   let := hext
   have : HasColimitsOfSize.{u + 1, u + 1} A := IsGrothendieckAbelian.hasColimits A
-  have : HasCoproducts.{u + 1} A := fun I ↦
+  have : HasCoproducts.{u + 1} A := .mk fun I ↦
     HasColimitsOfSize.has_colimits_of_shape (Discrete I)
   have : HasCoproducts.{u + 1} (DerivedCategory A) := derived_hasCoproducts
   have hSsum (I : Type (u + 1)) (K : I → DerivedCategory A)

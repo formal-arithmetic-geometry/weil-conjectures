@@ -60,7 +60,7 @@ private theorem finitePush_of_pointCopower {X Y : Scheme.{u}} (f : X ⟶ Y)
       IsGrothendieckAbelian.hasColimits _
     let : HasCoproducts.{u + 1}
         (Mod (Sheaf (ProEt.topology Z) Ab.{u + 1}) (condensedRingObj R Z)) :=
-      fun J ↦ HasColimitsOfShape.of_small.{u + 1, u + 1} _ (Discrete J)
+      .mk fun J ↦ HasColimitsOfShape.of_small.{u + 1, u + 1} _ (Discrete J)
     exact qbar_isIso_unit _ (b Z) (fun N ↦ hunit Z N) M
   have hcomp (M : DerivedCategory
       (Mod (Sheaf (ProEt.topology X) Ab.{u + 1}) (condensedRingObj R X))) :

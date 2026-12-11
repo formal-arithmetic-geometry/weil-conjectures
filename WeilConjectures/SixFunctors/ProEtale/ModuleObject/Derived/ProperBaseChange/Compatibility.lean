@@ -136,7 +136,7 @@ private theorem coefficientDerivedCoproducts (Λ : Sheaf
   let C := Mod (Sheaf (ProEt.topology Z) Ab.{u + 1}) (condensedRingObj Λ Z)
   have : HasColimitsOfSize.{u + 1, u + 1} C :=
     CategoryTheory.IsGrothendieckAbelian.hasColimits C
-  have : HasCoproducts.{u + 1} C := fun J ↦
+  have : HasCoproducts.{u + 1} C := .mk fun J ↦
     HasColimitsOfShape.of_small.{u + 1, u + 1} C (Discrete J)
   exact CategoryTheory.derived_hasCoproducts
 

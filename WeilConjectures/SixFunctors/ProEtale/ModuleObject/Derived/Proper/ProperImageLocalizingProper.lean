@@ -228,7 +228,7 @@ theorem proper_image_localizing_proper
   have : HasColimitsOfSize.{u + 1, u + 1} C :=
     IsGrothendieckAbelian.hasColimits C
   have : HasCoproducts.{u + 1} C :=
-    fun I ↦ HasColimitsOfShape.of_small.{u + 1, u + 1} C (Discrete I)
+    .mk fun I ↦ HasColimitsOfShape.of_small.{u + 1, u + 1} C (Discrete I)
   have : HasCoproducts.{u + 1}
       (DerivedCategory (CategoryTheory.Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
         (condensedRingObj Λ.X X))) := derived_hasCoproducts
