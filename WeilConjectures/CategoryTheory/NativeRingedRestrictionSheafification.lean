@@ -7,6 +7,7 @@ module
 public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Sheafification
 public import WeilConjectures.CategoryTheory.NativeRingedRestrictionHom
 import all WeilConjectures.CategoryTheory.RingedSectionLocalizationOfUniverses
+public import Mathlib.CategoryTheory.Sites.PreservesLocallyBijective
 
 /-! # Sheafification under restriction of sites
 

@@ -8,6 +8,7 @@ public import Mathlib.Algebra.Category.Grp.FilteredColimits
 public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Sheafification
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PushforwardContinuous
 public import Mathlib.Topology.Sheaves.Abelian
+public import Mathlib.CategoryTheory.Sites.PreservesLocallyBijective
 
 /-! # Module sheafification under continuous cocontinuous restriction
 
