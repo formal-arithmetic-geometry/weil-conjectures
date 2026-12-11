@@ -179,3 +179,10 @@ Earlier mistakes on this branch to watch for
 - `erw [..., Category.comp_id]` may leave `f ≫ 𝟙 (Qh.obj {as := …}) = f`: add `exact Category.comp_id _`.
 - Sheaf-category coproduct timeouts may need the `Sheaf.instHasColimitsOfShape` `have` for BOTH the
   source and the target sheaf categories.
+- `rw [DerivedCategory.Q.map_id]` failing on `Q.map (𝟙 _)` with "motive is not type correct"/
+  transparency notes: `erw [CategoryTheory.Functor.map_id, Category.comp_id]`.
+- `change` patterns may now need the trailing `≫ 𝟙 (…)` that simp leaves: put `≫ 𝟙 _` in the
+  pattern, then `rw [Category.comp_id]` once per occurrence.
+- A family `fun n ↦ DerivedCategory.Q.mapIso (es n)` passed as an argument with a HasDerivedCategory
+  metavariable: `let eQ (n : ℕ) : … ≅ … := (DerivedCategory.Q (C := …)).mapIso (es n)`.
+- `linter.longDeclaration` counts the statement too.

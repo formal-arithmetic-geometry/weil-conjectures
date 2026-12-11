@@ -107,7 +107,7 @@ private theorem exists_quotient_presentations_of_filtrations
             k (z + 1) ≫ Subobject.ofLE (W.step (z + 1)) (W.step z)
               (W.antitone_step (Int.le_add_one (le_refl z)))),
         ((v0 (op i)).hom r hr).f ⟨p - q, q⟩ ≫ e'.hom =
-          (e i).hom ≫ cokernel.map _ _ (k (q + 1)) (k q) (hc q))
+          (e i).hom ≫ cokernel.map _ _ (k (q + 1)) (k q) (hc q).symm)
     (R : J ⥤ Iᵒᵖ) :
     ∃ S : ℕ → AddSubgroup B.pt,
       S 0 = ⊤ ∧ S (p + 1 - a).toNat = ⊥ ∧ Antitone S ∧
@@ -149,7 +149,7 @@ private theorem exists_quotient_presentations_of_filtrations
       exact ConcreteCategory.congr_hom (cokernel.condition j) z
   have hmap : ∀ {A B A' B' : AddCommGrpCat.{u + 1}} (f : A ⟶ B) (g : A' ⟶ B')
       (a : A ⟶ A') (b : B ⟶ B') (h : f ≫ b = a ≫ g) (x : B),
-      (cokernel.map f g a b h) (cokernel.π f x) = cokernel.π g (b x) := by
+      (cokernel.map f g a b h.symm) (cokernel.π f x) = cokernel.π g (b x) := by
     intro A B A' B' f g a b h x
     exact ConcreteCategory.congr_hom (cokernel.π_desc f (b ≫ cokernel.π g) _) x
   let f (z : ℤ) := (W.step z).arrow ≫ eB.inv
