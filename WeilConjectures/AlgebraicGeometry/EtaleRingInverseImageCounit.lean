@@ -223,7 +223,6 @@ private theorem etaleRingInverseImage_retraction_ops (U V : Scheme.{u}) (f : U �
       (congrArg (fun k : FrV.obj (Rr.obj F) ⟶ FrV.obj (Rr.obj F) ↦ k.hom.app W)
         hβ) (c ((Rr.obj F).obj.obj W))
 
-set_option backward.isDefEq.respectTransparency false in
 -- Product comparisons and sectionwise operations require repeated functor reduction.
 /-- The counit of the sheaf-of-sets adjunction lifts to sheaves of rings, given a lift of the
 unit (Stacks, Tag 00YV). -/
