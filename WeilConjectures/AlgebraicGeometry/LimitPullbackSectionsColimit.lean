@@ -34,7 +34,12 @@ namespace AlgebraicGeometry.Etale
 private noncomputable def sectionsTransition {I : Type u} [Preorder I] (D : Iᵒᵖ ⥤ Scheme.{u})
     (Λ : Type (u + 1)) [CommRing Λ] {i₀ : I}
     (G : Sheaf (D.obj (op i₀)).smallEtaleTopology (ModuleCat.{u + 1} Λ))
-    (V₀ : (D.obj (op i₀)).Etale) {i i' : I} (h : i₀ ≤ i) (h' : i ≤ i') :=
+    (V₀ : (D.obj (op i₀)).Etale) {i i' : I} (h : i₀ ≤ i) (h' : i ≤ i') :
+    ((lowerStar (ModuleCat.{u + 1} Λ) (D.map (homOfLE h).op)).obj
+        ((upperStar (ModuleCat.{u + 1} Λ) (D.map (homOfLE h).op)).obj G)).obj.obj (op V₀) ⟶
+      ((lowerStar (ModuleCat.{u + 1} Λ) (D.map (homOfLE (h.trans h')).op)).obj
+        ((upperStar (ModuleCat.{u + 1} Λ) (D.map (homOfLE (h.trans h')).op)).obj G)).obj.obj
+          (op V₀) :=
   ((Etale.lowerStar (ModuleCat.{u + 1} Λ) (D.map (homOfLE h).op)).map
       ((Etale.upperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ)
         (D.map (homOfLE h').op)).unit.app
@@ -51,7 +56,11 @@ private noncomputable def sectionsTransition {I : Type u} [Preorder I] (D : Iᵒ
 private noncomputable def sectionsToLimit {I : Type u} [Preorder I] {D : Iᵒᵖ ⥤ Scheme.{u}}
     (c : Cone D) (Λ : Type (u + 1)) [CommRing Λ] {i₀ : I}
     (G : Sheaf (D.obj (op i₀)).smallEtaleTopology (ModuleCat.{u + 1} Λ))
-    (V₀ : (D.obj (op i₀)).Etale) {i : I} (h : i₀ ≤ i) :=
+    (V₀ : (D.obj (op i₀)).Etale) {i : I} (h : i₀ ≤ i) :
+    ((lowerStar (ModuleCat.{u + 1} Λ) (D.map (homOfLE h).op)).obj
+        ((upperStar (ModuleCat.{u + 1} Λ) (D.map (homOfLE h).op)).obj G)).obj.obj (op V₀) ⟶
+      ((lowerStar (ModuleCat.{u + 1} Λ) (c.π.app (op i₀))).obj
+        ((upperStar (ModuleCat.{u + 1} Λ) (c.π.app (op i₀))).obj G)).obj.obj (op V₀) :=
   ((Etale.lowerStar (ModuleCat.{u + 1} Λ) (D.map (homOfLE h).op)).map
       ((Etale.upperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (c.π.app (op i))).unit.app
         ((Etale.upperStar (ModuleCat.{u + 1} Λ) (D.map (homOfLE h).op)).obj G)) ≫
@@ -84,7 +93,6 @@ private theorem limit_pullback_sections_colimit_aux {I : Type u} [Preorder I]
     (∀ (i : I) (h : i₀ ≤ i) s s', sectionsToLimit c Λ G V₀ h s = sectionsToLimit c Λ G V₀ h s' →
       ∃ (i' : I) (h' : i ≤ i'),
         sectionsTransition D Λ G V₀ h h' s = sectionsTransition D Λ G V₀ h h' s') := by
-  set_option maxRecDepth 2000 in
     let J := {i : I // i₀ ≤ i}
     let S : J → ModuleCat.{u + 1} Λ := fun i ↦
       ((lowerStar (ModuleCat.{u + 1} Λ) (D.map (homOfLE i.property).op)).obj
@@ -127,14 +135,16 @@ private theorem limit_pullback_sections_colimit_aux {I : Type u} [Preorder I]
       let d : J := ⟨i'', (h.trans h').trans h''⟩
       let f : a ⟶ b := homOfLE h'
       let g : b ⟶ d := homOfLE h''
-      change μ g (μ f s) = μ (f ≫ g) s
-      exact ConcreteCategory.congr_hom (hμcomp f g) s
+      have t1 : sectionsTransition D Λ G V₀ h h' ≫ sectionsTransition D Λ G V₀ (h.trans h') h'' =
+          sectionsTransition D Λ G V₀ h (h'.trans h'') := hμcomp f g
+      rw [← ConcreteCategory.comp_apply, t1]
     · intro i i' h h' s
       let a : J := ⟨i, h⟩
       let b : J := ⟨i', h.trans h'⟩
       let f : a ⟶ b := homOfLE h'
-      change τ b (μ f s) = τ a s
-      exact ConcreteCategory.congr_hom (hτ f) s
+      have t2 : sectionsTransition D Λ G V₀ h h' ≫ sectionsToLimit c Λ G V₀ (h.trans h') =
+          sectionsToLimit c Λ G V₀ h := hτ f
+      rw [← ConcreteCategory.comp_apply, t2]
     · intro t
       obtain ⟨i, x, hx⟩ := Concrete.isColimit_exists_rep F hB (eB.inv t)
       refine ⟨i.val, i.property, (e i).hom x, ?_⟩
