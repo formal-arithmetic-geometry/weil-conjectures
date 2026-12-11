@@ -253,3 +253,5 @@ Earlier mistakes on this branch to watch for
   delete the `unfold`; the following `rfl`/`dsimp` closes the goal.
 - `simpa only [d, …] using h` with `d` an `@[irreducible]` def defined by tactics now leaves
   `⋯.mpr (…)`: simplify `h` and the goal separately, then `exact h`.
+- `unfold … projection … at h` on hypotheses built with `cases a; unfold projection; exact …`
+  fails: drop `projection` from the unfold and close with `with_unfolding_all exact h`.
