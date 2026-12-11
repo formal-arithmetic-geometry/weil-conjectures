@@ -180,7 +180,7 @@ noncomputable def derivedReductionTensorUnitIso (X : Scheme.{u}) :
       (leftDerivedExtendScalarsTensorUnitIso (Profinite.padicIntegersRingObjToResidueField ℓ E) X ≪≫
         (DerivedCategory.singleFunctorObjUnitIso _).symm) ≪≫
     ((residueFieldModuleSheaf X ℓ E).mapDerivedCategorySingleFunctor 0).app _ ≪≫
-    (DerivedCategory.singleFunctor _ 0).mapIso
+    (DerivedCategory.singleFunctor.{u + 1} _ 0).mapIso
       ((residueFieldModuleSheafIsoOfSection X ℓ E (residueFieldSectionFac X ℓ E)).app _ ≪≫
         finiteCoefficientModEquivalenceUnitIso X (PadicAlgCl.integersResidueField ℓ E))
 
