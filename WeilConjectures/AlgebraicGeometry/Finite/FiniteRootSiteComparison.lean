@@ -616,9 +616,9 @@ private theorem etaleRootSections (S : Scheme.{u}) (N : ℕ) (U : S.Etaleᵒᵖ)
     AddCommGrpCat.kernelIsoKer φ
   let g : φ.hom.ker ≃+
       Additive (rootsOfUnity N Γ(U.unop.left, ⊤)) :=
-    { toFun := fun y ↦ Additive.ofMul ⟨y.1.down.toMul, by
+    { toFun := fun y ↦ Additive.ofMul ⟨y.val.down.toMul, by
         apply (mem_rootsOfUnity N _).2
-        have hy : N • y.1 = 0 := y.2
+        have hy : N • y.val = 0 := y.property
         exact congrArg (fun z ↦ z.down.toMul) hy⟩
       invFun := fun y ↦ ⟨ULift.up (Additive.ofMul y.toMul.val), by
         change N • (ULift.up (Additive.ofMul y.toMul.val)) = 0
