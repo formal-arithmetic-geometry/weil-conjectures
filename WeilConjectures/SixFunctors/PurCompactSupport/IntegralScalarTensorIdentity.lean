@@ -291,6 +291,7 @@ theorem scalarTensor_identity {X : Scheme.{u}}
   simp only [Iso.hom_inv_id_app_assoc]
   apply (cancel_epi ((tensorIdentity R).inv.app (a.tensor.obj (K, M)))).1
   rw [← Category.assoc, h, ← a.tensor.map_comp]
-  simp
+  simp only [Functor.id_obj, Iso.inv_hom_id_app, prod_comp]
+  rw [← prod_id, CategoryTheory.Functor.map_id]
 
 end WeilConjectures.PurCompactSupport

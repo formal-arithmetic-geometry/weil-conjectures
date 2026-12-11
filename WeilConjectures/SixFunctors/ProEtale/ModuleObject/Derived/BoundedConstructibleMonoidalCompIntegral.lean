@@ -68,7 +68,7 @@ lemma boundedConstructibleUpperStarComp_hom_app_tensor_δ
     boundedConstructibleUpperStar_δ_hom, boundedConstructibleUpperStarComp_hom_app_hom,
     ObjectProperty.tensorHom_hom']
   have key := δ_leftDerivedUpperStar_comp_of_eq (Profinite.padicIntegersRingObj ℓ E) f.left
-    g.left (Over.comp_left _ _ _ f g) K.obj M.obj
+    g.left (Over.comp_left f g) K.obj M.obj
   simp only [eqToHom_comp_of_self] at key
   exact key
 
