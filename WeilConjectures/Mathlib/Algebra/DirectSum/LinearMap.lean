@@ -57,7 +57,7 @@ theorem charpoly_eq_prod_charpoly_restrict [Module.Free R M] [Module.Finite R M]
       obtain ⟨⟨j, d⟩, hj⟩ := y
       dsimp only at hj
       subst hj
-      simp [Matrix.toSquareBlock_def, Matrix.blockDiagonal'_apply_eq]
+      simp [Matrix.blockDiagonal'_apply_eq]
     rw [he, Matrix.charpoly_reindex, charpoly_toMatrix]
   refine (Finset.prod_congr rfl fun a _ ↦ hblock a).trans ?_
   refine Finset.prod_subset (Finset.subset_univ _) fun a _ ha ↦ ?_

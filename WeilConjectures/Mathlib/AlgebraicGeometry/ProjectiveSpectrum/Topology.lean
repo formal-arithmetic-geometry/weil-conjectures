@@ -70,7 +70,8 @@ theorem exists_homogeneous_notMem_of_finset (s : Finset (ProjectiveSpectrum 𝒜
   have hx (x : s.erase p) : ∃ e, ∃ h ∈ 𝒜 e, h ∈ x.val.asHomogeneousIdeal ∧
       h ∉ p.asHomogeneousIdeal := by
     have hle : ¬ x.val.asHomogeneousIdeal ≤ p.asHomogeneousIdeal := fun hle ↦
-      (Finset.mem_erase.mp x.property).1 (le_antisymm hle (hp.2 (Finset.mem_erase.mp x.property).2 hle))
+      (Finset.mem_erase.mp x.property).1
+        (le_antisymm hle (hp.2 (Finset.mem_erase.mp x.property).2 hle))
     obtain ⟨a, hax, hap⟩ := not_le_iff_exists_mem_notMem.mp hle
     by_contra! H
     refine hap ?_

@@ -80,8 +80,8 @@ theorem Equiv.detCharacter_eq (e : ρ.Equiv σ) : σ.detCharacter = ρ.detCharac
   ext w
   have : σ w = (e.toLinearEquiv : V →ₗ[k] V') ∘ₗ ρ w ∘ₗ (e.toLinearEquiv.symm : V' →ₗ[k] V) := by
     ext x
-    rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap,
-      e.toLinearEquiv_apply, e.coe_toIntertwiningMap, e.apply_apply]
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+      LinearEquiv.coe_toLinearMap, e.toLinearEquiv_apply, e.coe_toIntertwiningMap, e.apply_apply]
     exact congrArg _ (e.toLinearEquiv.apply_symm_apply x).symm
   rw [coe_detCharacter_apply, coe_detCharacter_apply, this, LinearMap.det_conj]
 

@@ -111,7 +111,8 @@ noncomputable def affineOpensDiagramι :
     X.affineOpensDiagram ⟶ (Functor.const X.NonemptyAffineOpens).obj X where
   app U := U.property.1.fromSpec
   naturality U V f := by
-    change Spec.map (X.presheaf.map (homOfLE (leOfHom f) : U.val ⟶ V.val).op) ≫ V.property.1.fromSpec = _
+    change Spec.map (X.presheaf.map (homOfLE (leOfHom f) : U.val ⟶ V.val).op) ≫
+      V.property.1.fromSpec = _
     rw [IsAffineOpen.map_fromSpec _ U.property.1]
     simp
 

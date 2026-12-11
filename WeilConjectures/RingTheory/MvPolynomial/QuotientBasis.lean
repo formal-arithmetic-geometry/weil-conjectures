@@ -416,7 +416,8 @@ noncomputable def quotientBasisEquiv (A : Type*) [CommRing A] [Algebra R A] :
   toFun φ := ⟨(quotientBasisIdeal w).map (map φ.toRingHom),
     isQuotientBasis_map_quotientBasisIdeal w φ⟩
   invFun I := Ideal.Quotient.liftₐ _ (aeval fun x ↦
-    (Module.Basis.mk I.property.1 I.property.2.ge).repr (Ideal.Quotient.mk I.val (monomial x.1 1)) x.2)
+    (Module.Basis.mk I.property.1 I.property.2.ge).repr
+      (Ideal.Quotient.mk I.val (monomial x.1 1)) x.2)
     (aeval_eq_zero_of_isQuotientBasis w I.property)
   left_inv φ := by
     refine Ideal.Quotient.algHom_ext _ (MvPolynomial.algHom_ext fun x ↦ ?_)

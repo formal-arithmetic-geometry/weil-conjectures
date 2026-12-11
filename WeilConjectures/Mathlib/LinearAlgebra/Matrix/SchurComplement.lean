@@ -50,7 +50,7 @@ end Matrix
 namespace Matrix
 
 variable {R K T : Type*} [CommRing R] [Field K] {r κ' ι' : Type*} [Fintype r] [DecidableEq r]
-  [Fintype ι']
+  [Finite ι']
 
 /-- If the specializations of a block matrix along a jointly injective family of ring maps to
 fields all have rank at most the size of an invertible upper left block, the Schur complement of

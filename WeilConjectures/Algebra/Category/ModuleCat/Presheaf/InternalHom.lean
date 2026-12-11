@@ -193,7 +193,8 @@ lemma restrictOverMap_comp {V V' : C} (f : V ⟶ U) (g : V' ⟶ V)
   exact restrictOver_hom_app_congr φ (Category.assoc W.unop.hom g f).symm x
 
 lemma overSections_coe_map_obj {V : C} (g : V ⟶ U) (r : R.obj (op U)) (W : (Over V)ᵒᵖ) :
-    (overSections U r).val (op ((Over.map g).obj W.unop)) = (overSections V (R.map g.op r)).val W := by
+    (overSections U r).val (op ((Over.map g).obj W.unop)) =
+      (overSections V (R.map g.op r)).val W := by
   rw [overSections_coe_apply, overSections_coe_apply, ← CommRingCat.comp_apply, ← R.map_comp,
     ← op_comp]
   rfl
@@ -257,7 +258,8 @@ noncomputable def homObjSectionsEquiv : (homObj M N).sections ≃ (M ⟶ N) wher
     { app X := (s.val X).app (op (Over.mk (𝟙 X.unop)))
       naturality {X Y} f := by
         ext x
-        have h := naturality_apply (s.val X) (Over.homMk f.unop : Over.mk f.unop ⟶ Over.mk (𝟙 _)).op x
+        have h := naturality_apply (s.val X)
+          (Over.homMk f.unop : Over.mk f.unop ⟶ Over.mk (𝟙 _)).op x
         simp only [restrictOver_obj_map_apply] at h
         rw [← s.property f]
         exact (restrictOver_hom_app_congr (s.val X) (Category.id_comp f.unop) _).trans h }

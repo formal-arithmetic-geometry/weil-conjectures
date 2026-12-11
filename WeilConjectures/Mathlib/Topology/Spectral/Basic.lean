@@ -74,7 +74,8 @@ theorem IsCompact.exists_isOpen_isCompact_subset_of_forall_not_specializes [Spec
   obtain ⟨t, ht⟩ := hs.elim_finite_subcover (fun y : s ↦ U y y.property)
     (fun y ↦ (hU y y.property).1) (fun y hy ↦ Set.mem_iUnion.mpr ⟨⟨y, hy⟩, hyU y hy⟩)
   refine ⟨⋃ y ∈ t, U y.val y.property, isOpen_biUnion fun y _ ↦ (hU y.val y.property).1,
-    t.finite_toSet.isCompact_biUnion fun y _ ↦ (hU y.val y.property).2, fun z hz ↦ ht hz, fun hxV ↦ ?_⟩
+    t.finite_toSet.isCompact_biUnion fun y _ ↦ (hU y.val y.property).2,
+    fun z hz ↦ ht hz, fun hxV ↦ ?_⟩
   obtain ⟨y, hyt, hxUy⟩ : ∃ y ∈ t, x ∈ U y.val y.property := by simpa using hxV
   exact hxnU y.val y.property hxUy
 

@@ -222,8 +222,8 @@ theorem flat_localizedModule_baseChange_of_forall [IsNoetherianRing R₀] [IsNoe
       | add x y hx hy => rw [map_add, map_add, hx, hy, map_add, map_add]
       | tmul m a =>
         simp only [μ₀, μ', g', ℓ, LinearMap.comp_apply, AlgebraTensorModule.rTensor_tmul,
-          AlgebraTensorModule.lTensor_tmul, LinearEquiv.coe_toLinearMap, AlgebraTensorModule.rid_tmul,
-          Submodule.subtype_apply]
+          AlgebraTensorModule.lTensor_tmul, LinearEquiv.coe_toLinearMap,
+          AlgebraTensorModule.rid_tmul, Submodule.subtype_apply]
         rw [← algebraMap_smul S₀ (a : R₀) m, map_smul, algebraMap_smul]
     have hnat2 (x : M₀ ⊗[R₀] p₀) : AlgebraTensorModule.lTensor S₀ M₀' σ (g' x) =
         gL (AlgebraTensorModule.lTensor S₀ M₀ σ x) := by

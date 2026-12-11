@@ -93,7 +93,7 @@ lemma Hom.exists_hasFinitePartitionOver_nonempty {Z : Set X} (hZ : IsClosed Z)
   -- its closure `C` in `X`, with the reduced closed subscheme structure
   let C : Set X := Subtype.val '' C'
   have hCcl : IsClosed C :=
-    hZ.isClosedMap_subtype_val _ (isClosed_of_mem_irreducibleComponents C' hC')
+    hZ.isClosedMap_subtypeVal _ (isClosed_of_mem_irreducibleComponents C' hC')
   have hCirr : IsIrreducible C := hC'.1.image _ continuous_subtypeVal.continuousOn
   have hCZ : C ⊆ Z := by rintro _ ⟨y, -, rfl⟩; exact y.property
   have hZC : Z ∩ OX ⊆ C := fun y ⟨hyZ, hyO⟩ ↦

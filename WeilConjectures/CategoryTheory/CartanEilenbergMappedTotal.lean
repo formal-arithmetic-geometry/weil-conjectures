@@ -97,7 +97,7 @@ theorem cartanEilenberg_mapped_total_iso
   have hr : ComplexShape.embeddingUpNat.r (m : ℤ) = some m :=
     ComplexShape.embeddingUpNat.r_f m
   have hx := HomologicalComplex.mapExtendX_hom_eq (I.X s) F hr
-  simp only [HomologicalComplex₂.flipFunctor, NatIso.mapHomologicalComplex,
+  simp only [NatIso.mapHomologicalComplex,
     ComplexShape.Embedding.mapExtendFunctorNatIso, HomologicalComplex.mapExtendIso]
   change (HomologicalComplex.mapExtendX (I.X s) F
     (ComplexShape.embeddingUpNat.r (m : ℤ))).inv ≫ _ = _

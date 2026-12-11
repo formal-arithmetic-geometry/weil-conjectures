@@ -111,8 +111,10 @@ theorem isClosedImmersion_pullbackLift (φ : A →+* B) (h : I.map φ = J) :
         AffineBlowup J ⟶ pullback (Spec.map (CommRingCat.ofHom φ)) (toSpec I)) := by
   refine IsZariskiLocalAtTarget.of_iSup_eq_top
     (fun a : I ↦ pullback.snd (Spec.map (CommRingCat.ofHom φ)) (toSpec I) ⁻¹ᵁ
-      (chart I (reesX I (a : A) a.property) (reesX_mem I (a : A) a.property)).opensRange) ?_ fun a ↦ ?_
-  · have hcov : (⨆ a : I, (chart I (reesX I (a : A) a.property) (reesX_mem I (a : A) a.property)).opensRange) =
+      (chart I (reesX I (a : A) a.property) (reesX_mem I (a : A) a.property)).opensRange)
+    ?_ fun a ↦ ?_
+  · have hcov : (⨆ a : I, (chart I (reesX I (a : A) a.property)
+        (reesX_mem I (a : A) a.property)).opensRange) =
         ⊤ := by
       simp_rw [opensRange_chart]
       exact iSup_basicOpen_reesX_eq_top I

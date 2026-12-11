@@ -136,7 +136,8 @@ def kerPresheaf : Cᵒᵖ ⥤ GrpCat.{v} where
     { toFun g := ⟨φ.unop ≫ g.val, by
         rw [MonoidHom.mem_ker]
         change (φ.unop ≫ g.val) ≫ f = 1
-        rw [Category.assoc, show g.val ≫ f = 1 from MonoidHom.mem_ker.mp g.property, MonObj.comp_one]⟩
+        rw [Category.assoc, show g.val ≫ f = 1 from MonoidHom.mem_ker.mp g.property,
+          MonObj.comp_one]⟩
       map_one' := Subtype.ext (MonObj.comp_one φ.unop)
       map_mul' a b := Subtype.ext (MonObj.comp_mul φ.unop a.val b.val) }
   map_id Y := by ext g; exact Category.id_comp g.val

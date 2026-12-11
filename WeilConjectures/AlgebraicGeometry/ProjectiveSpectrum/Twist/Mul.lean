@@ -101,7 +101,8 @@ def mulPresheafHom : presheafInAb 𝒜 m ⟶ presheafInAb 𝒜 (m + d) where
 @[simp]
 theorem val_mulPresheafHom_app_apply {U : (Opens (ProjectiveSpectrum.top 𝒜))ᵒᵖ}
     (s : (presheafInAb 𝒜 m).obj U) (x : U.unop) :
-    (((mulPresheafHom m hf).app U s).val x : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) =
+    (((mulPresheafHom m hf).app U s).val x :
+        Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) =
       (s.val x : Localization.AtPrime x.val.asHomogeneousIdeal.toIdeal) * Localization.mk f 1 :=
   rfl
 

@@ -178,7 +178,8 @@ theorem AffineBlowup.isOpenImmersion_hom_of_isLocalization
   rw [IsZariskiLocalAtTarget.iff_of_iSup_eq_top (P := @IsOpenImmersion) _
     (AffineBlowup.iSup_basicOpen_reesX_eq_top I)]
   intro a
-  have w := AffineBlowup.chart_hom (algebraMap A B) h (reesX I a a.property) (reesX_mem I a a.property)
+  have w := AffineBlowup.chart_hom (algebraMap A B) h
+    (reesX I a a.property) (reesX_mem I a a.property)
   have hpre : AffineBlowup.hom (algebraMap A B) h ⁻¹ᵁ
       (AffineBlowup.chart I (reesX I a a.property) (reesX_mem I a a.property)).opensRange =
       (AffineBlowup.chart J (reesGrading.hom (algebraMap A B) h (reesX I a a.property))

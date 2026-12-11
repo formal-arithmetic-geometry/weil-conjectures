@@ -27,7 +27,8 @@ theorem Scheme.finiteEtale_graph_clopen
       {W : (pullback q p).Opens //
         IsClosed W.carrier ∧ IsIso (W.ι ≫ pullback.snd q p)},
       ∀ a, (e a).val.carrier =
-        Set.range (pullback.lift (f := q) (g := p) a.val (𝟙 U) (by simpa using a.property)).base  := by
+        Set.range (pullback.lift (f := q) (g := p) a.val (𝟙 U)
+          (by simpa using a.property)).base := by
   classical
   let graph (a : {a : U ⟶ V // a ≫ q = p}) : U ⟶ pullback q p :=
     pullback.lift a.val (𝟙 U) (by simpa using a.property)

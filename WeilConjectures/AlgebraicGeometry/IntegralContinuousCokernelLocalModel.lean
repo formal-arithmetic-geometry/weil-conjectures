@@ -203,9 +203,9 @@ private theorem smith_transport {A B Y : Type u} [CommRing A] [CommRing B]
     intro z
     have hz := congrArg (fun P : Matrix (Fin k) (Fin k) A ↦ P i j) (h z)
     by_cases hij : i = j <;>
-      simpa only [Matrix.mul_apply, ContinuousMap.sum_apply, mul_apply,
+      simpa only [Matrix.mul_apply, sum_apply, mul_apply,
         Matrix.map_apply, Matrix.one_apply, hij, ite_true, ite_false, one_apply,
-        ContinuousMap.zero_apply] using hz
+        zero_apply] using hz
   have hunit {k : ℕ} (M : Matrix.GeneralLinearGroup (Fin k) B) :
       M.val.map e.symm * (M⁻¹).val.map e.symm = 1 ∧
         (M⁻¹).val.map e.symm * M.val.map e.symm = 1 := by
@@ -733,7 +733,7 @@ private theorem continuous_matrix_restrict_eq
       ⟨Subtype.val, continuous_subtypeVal⟩) * R = D.map (ContinuousMap.const U) := by
   ext i j z
   have hz := congrFun (congrFun (h z) i) j
-  simpa [Matrix.mul_apply, ContinuousMap.coe_sum, Finset.sum_apply,
+  simpa [Matrix.mul_apply, FunLike.coe_sum, Finset.sum_apply,
     mul_apply] using hz
 
 private theorem open_inclusion_base {Y : Scheme.{u}} (U : Y.Opens) :

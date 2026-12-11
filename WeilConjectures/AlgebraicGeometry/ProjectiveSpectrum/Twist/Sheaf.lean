@@ -88,7 +88,8 @@ theorem isLocallyFraction_mul {n k : ℤ} (h : m + n = k) {U : Opens (Projective
     fun y ↦ y.val.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem (hw₁ ⟨y.val, y.property.1⟩)
       (hw₂ ⟨y.val, y.property.2⟩), fun y ↦ ?_⟩
   ext
-  exact congr($(w₁ ⟨y.val, y.property.1⟩).val * $(w₂ ⟨y.val, y.property.2⟩).val).trans (Localization.mk_mul _ _ _ _)
+  exact congr($(w₁ ⟨y.val, y.property.1⟩).val * $(w₂ ⟨y.val, y.property.2⟩).val).trans
+    (Localization.mk_mul _ _ _ _)
 
 /-- The values of a section of the structure sheaf form a section of `𝒪(0)`. -/
 theorem isLocallyFraction_zeroEquiv {U : (Opens (ProjectiveSpectrum.top 𝒜))ᵒᵖ}
@@ -144,7 +145,8 @@ theorem add_mem' {s t : ∀ x : U.unop, fiber 𝒜 m x.val} (hs : (isLocallyFrac
   · rw [show j₁ + i₂ = j₂ + i₁ by omega]
     exact SetLike.mul_mem_graded hb₂ ha₁
   · ext
-    exact congr($(w₁ ⟨y.val, y.property.1⟩).val + $(w₂ ⟨y.val, y.property.2⟩).val).trans (Localization.add_mk _ _ _ _)
+    exact congr($(w₁ ⟨y.val, y.property.1⟩).val + $(w₂ ⟨y.val, y.property.2⟩).val).trans
+      (Localization.add_mk _ _ _ _)
 
 /-- A section of `𝒪(m)` multiplied by a section of the structure sheaf is a section of
 `𝒪(m)`. -/

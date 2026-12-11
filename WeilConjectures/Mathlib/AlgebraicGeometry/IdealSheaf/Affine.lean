@@ -139,7 +139,8 @@ lemma comap_ofIdealTop {Z : Scheme.{u}} (f : Z ⟶ X) (K : Ideal Γ(X, ⊤)) :
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨(⟨U, hU⟩, ⟨V, hV⟩), hVU⟩, hzV⟩
   have key : ∀ p : ι, ((ofIdealTop K).comap f).ideal p.val.2 =
       (ofIdealTop (K.map f.appTop.hom)).ideal p.val.2 := fun p ↦ by
-    rw [ideal_comap_appLE _ f p.val.1 p.val.2 p.property, ofIdealTop_ideal, ofIdealTop_ideal, Ideal.map_map,
+    rw [ideal_comap_appLE _ f p.val.1 p.val.2 p.property, ofIdealTop_ideal,
+      ofIdealTop_ideal, Ideal.map_map,
       Ideal.map_map, ← CommRingCat.hom_comp, ← CommRingCat.hom_comp, Scheme.Hom.map_appLE,
       Scheme.Hom.appTop, Scheme.Hom.app_eq_appLE, Scheme.Hom.appLE_map]
   exact le_antisymm (le_of_iSup_eq_top (fun p : ι ↦ p.val.2) hcov fun p ↦ (key p).le)
@@ -154,7 +155,8 @@ variable {X : Scheme.{u}}
 /-- A morphism `Spec R ⟶ X` that factors as `Spec ψ` followed by the canonical morphism
 `Spec Γ(X, U) ⟶ X` of an affine open `U` induces `ψ` on sections over `U`. -/
 lemma appLE_top_specMap_fromSpec {R : CommRingCat.{u}} (U : X.affineOpens)
-    (ψ : Γ(X, U.val) ⟶ R) (e : (⊤ : (Spec R).Opens) ≤ (Spec.map ψ ≫ U.property.fromSpec) ⁻¹ᵁ U.val) :
+    (ψ : Γ(X, U.val) ⟶ R)
+    (e : (⊤ : (Spec R).Opens) ≤ (Spec.map ψ ≫ U.property.fromSpec) ⁻¹ᵁ U.val) :
     (Spec.map ψ ≫ U.property.fromSpec).appLE U.val ⊤ e = ψ ≫ (Scheme.ΓSpecIso R).inv := by
   apply Spec.map_injective
   rw [← cancel_mono U.property.fromSpec,
@@ -162,7 +164,8 @@ lemma appLE_top_specMap_fromSpec {R : CommRingCat.{u}} (U : X.affineOpens)
     IsAffineOpen.fromSpec_top, Scheme.isoSpec_Spec_inv, Spec.map_comp, Category.assoc]
 
 lemma top_le_preimage_specMap_fromSpec {R : CommRingCat.{u}} (U : X.affineOpens)
-    (ψ : Γ(X, U.val) ⟶ R) : (⊤ : (Spec R).Opens) ≤ (Spec.map ψ ≫ U.property.fromSpec) ⁻¹ᵁ U.val := by
+    (ψ : Γ(X, U.val) ⟶ R) :
+    (⊤ : (Spec R).Opens) ≤ (Spec.map ψ ≫ U.property.fromSpec) ⁻¹ᵁ U.val := by
   rw [Scheme.Hom.comp_preimage, IsAffineOpen.fromSpec_preimage_self]
   simp
 

@@ -194,7 +194,8 @@ structure Hom (U V : Cov K X) where
   σ : V.toZeroHypercover.I₀ → U.toZeroHypercover.I₀
   iso (i : V.toZeroHypercover.I₀) : U.toZeroHypercover.X (σ i) ⟶ V.toZeroHypercover.X i
   [isIso (i : V.toZeroHypercover.I₀) : IsIso (iso i)]
-  w (i : V.toZeroHypercover.I₀) : iso i ≫ V.toZeroHypercover.f _ = U.toZeroHypercover.f _ := by cat_disch
+  w (i : V.toZeroHypercover.I₀) : iso i ≫ V.toZeroHypercover.f _ = U.toZeroHypercover.f _ := by
+    cat_disch
 
 attribute [reassoc (attr := simp)] Hom.w
 attribute [instance] Hom.isIso

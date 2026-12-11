@@ -331,13 +331,16 @@ noncomputable def mapDerivedCategoryUpperStarRightDerivedLowerStarIso (j : X ⟶
   let I := h.choose
   have : I.IsKInjective := h.choose_spec.1
   let e : K ≅ _root_.DerivedCategory.Q.obj I := h.choose_spec.2.some
+  let e₀ : _root_.DerivedCategory.Q.obj ((((j)^*[ModuleCat.{u + 1} Λ]).mapHomologicalComplex
+      (.up ℤ)).obj ((((j)_*[ModuleCat.{u + 1} Λ]).mapHomologicalComplex (.up ℤ)).obj I)) ≅
+      _root_.DerivedCategory.Q.obj I :=
+    _root_.DerivedCategory.Q.mapIso ((NatIso.mapHomologicalComplex
+      (asIso (Etale.upperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) j).counit) _).app I ≪≫
+        (Functor.mapHomologicalComplexIdIso _ _).app I)
   D((j)^*[ModuleCat.{u + 1} Λ]).mapIso
       ((R((j)_*[ModuleCat.{u + 1} Λ])).mapIso e ≪≫
         ((j)_*[ModuleCat.{u + 1} Λ]).rightDerivedFunctorObjQIso I) ≪≫
-    ((j)^*[ModuleCat.{u + 1} Λ]).mapDerivedCategoryFactors.app _ ≪≫
-    _root_.DerivedCategory.Q.mapIso ((NatIso.mapHomologicalComplex
-      (asIso (Etale.upperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) j).counit) _).app I ≪≫
-        (Functor.mapHomologicalComplexIdIso _ _).app I) ≪≫ e.symm
+    ((j)^*[ModuleCat.{u + 1} Λ]).mapDerivedCategoryFactors.app _ ≪≫ e₀ ≪≫ e.symm
 
 omit [Finite Λ] [CommRing Λ] in
 /-- The source of a morphism admitting a compactification, to a quasi-compact scheme locally of

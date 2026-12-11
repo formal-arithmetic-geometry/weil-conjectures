@@ -137,7 +137,8 @@ theorem exists_hasProjectiveDimensionLE_of_le_annihilator [IsNoetherianRing R] (
     have := (ModuleCat.isZero_of_subsingleton (ModuleCat.of R N)).hasProjectiveDimensionLT_zero
     exact ⟨0, hasProjectiveDimensionLT_of_ge _ 0 1 zero_le_one⟩
   · intro N _ _ _ p e hI
-    exact h p.asIdeal p.isPrime (hI.trans_eq (e.annihilator_eq.trans Ideal.annihilator_quotient)) N e
+    exact h p.asIdeal p.isPrime
+      (hI.trans_eq (e.annihilator_eq.trans Ideal.annihilator_quotient)) N e
   · intro N₁ _ _ _ N₂ _ _ _ N₃ _ _ _ f g hf hg hfg h₁ h₃ hI
     obtain ⟨n₁, hn₁⟩ := h₁ (hI.trans (f.annihilator_le_of_injective hf))
     obtain ⟨n₃, hn₃⟩ := h₃ (hI.trans (g.annihilator_le_of_surjective hg))

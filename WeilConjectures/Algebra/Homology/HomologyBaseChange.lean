@@ -92,8 +92,8 @@ lemma bijective_homologyBaseChange_iff :
   let e₂ := (S.baseChange B).moduleCatHomologyIso.toLinearEquiv
   have h : S.homologyBaseChange B = e₂.symm.toLinearMap ∘ₗ S.homologyBaseChangeAux B ∘ₗ
       e₁.toLinearMap := rfl
-  rw [h, LinearMap.coe_comp, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap,
-    e₂.symm.bijective.of_comp_iff', e₁.bijective.of_comp_iff]
+  rw [h, LinearMap.coe_comp, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap,
+    LinearEquiv.coe_toLinearMap, e₂.symm.bijective.of_comp_iff', e₁.bijective.of_comp_iff]
   exact Iff.rfl
 
 /-- The comparison map `B ⊗[A] ker g ⟶ ker (1 ⊗ g)`. -/

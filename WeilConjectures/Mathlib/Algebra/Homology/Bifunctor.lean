@@ -72,7 +72,8 @@ lemma hom_ext_of_map {A : D'} {f g : G.obj ((mapBifunctor K₁ K₂ F c).X j) �
       G.map (ιMapBifunctor K₁ K₂ F c i₁ i₂ j h) ≫ f =
         G.map (ιMapBifunctor K₁ K₂ F c i₁ i₂ j h) ≫ g) :
     f = g :=
-  Cofan.IsColimit.hom_ext (isColimitMapCofan (G := G) (F := F) K₁ K₂ j) _ _ (fun x ↦ h _ _ x.property)
+  Cofan.IsColimit.hom_ext (isColimitMapCofan (G := G) (F := F) K₁ K₂ j)
+    _ _ (fun x ↦ h _ _ x.property)
 
 end mapBifunctor
 

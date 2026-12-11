@@ -291,7 +291,7 @@ private def pairPresheaf {C : Type u} [SmallCategory C]
       apply Quiver.Hom.unop_inj
       apply Quiver.Hom.unop_inj
       apply Functor.Elements.hom_ext
-      simp [elementObjMap, eqToHom_unop, element_eqToHom_val]
+      simp [elementObjMap, eqToHom_unop]
     rw [h, Functor.map_id_apply]
   map_comp {U V W} f g := by
     apply ConcreteCategory.hom_ext
@@ -304,7 +304,7 @@ private def pairPresheaf {C : Type u} [SmallCategory C]
     apply Quiver.Hom.unop_inj
     apply Quiver.Hom.unop_inj
     apply Functor.Elements.hom_ext
-    simp [elementObjMap, eqToHom_unop, element_eqToHom_val]
+    simp [elementObjMap, eqToHom_unop]
 
 private def fibrePreimageMap {C : Type u} [SmallCategory C]
     {J : GrothendieckTopology C} {A : Sheaf J (Type u)}
@@ -381,7 +381,7 @@ private theorem pairEmbedding_map {C : Type u} [SmallCategory C]
   apply Quiver.Hom.unop_inj
   apply Quiver.Hom.unop_inj
   apply Functor.Elements.hom_ext
-  simp [elementObjMap, eqToHom_unop, element_eqToHom_val]
+  simp [elementObjMap, eqToHom_unop]
 
 private def pairValue {C : Type u} [SmallCategory C]
     {J : GrothendieckTopology C} (A : Sheaf J (Type u))

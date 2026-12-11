@@ -687,7 +687,8 @@ theorem linearIndependent_awayMonomial : LinearIndependent R (awayMonomial R s) 
       rw [add_nsmul]
       abel
     rw [monomialToNat_pow h0, mul_left_comm, monomialToNat_mul (nsmul_nonneg h0 k)
-      (add_nsmul_indicator_nonneg e.property.2 (hN e he)), hexp, monomialToNat, C_mul_monomial, mul_one]
+      (add_nsmul_indicator_nonneg e.property.2 (hN e he)), hexp,
+      monomialToNat, C_mul_monomial, mul_one]
   have hu : ∀ e ∈ t, u e = u e₀ → e = e₀ := fun e he h ↦ Subtype.ext (funext fun i ↦ by
     have hi := congr($(h) i)
     simp only [u, Finsupp.coe_equivFunOnFinite_symm] at hi
@@ -721,7 +722,8 @@ theorem span_awayMonomial : Submodule.span R (Set.range (awayMonomial R s)) = �
     rfl
   let e : a.support → laurentExponents s 0 := fun u ↦
     ⟨fun i ↦ (u.val i : ℤ) - N * s.indicator 1 i, by
-      simp only [Finset.sum_sub_distrib, ← Finset.mul_sum, hdeg u.val u.property, sub_self], fun i hi ↦ by
+      simp only [Finset.sum_sub_distrib, ← Finset.mul_sum, hdeg u.val u.property, sub_self],
+      fun i hi ↦ by
       simp [Set.indicator_of_notMem hi]⟩
   have key : ∀ u : a.support, ∃ h, Away.mk _ (monomialToNat_indicator_mem R s) N
       (monomial u.val (1 : R)) h = awayMonomial R s (e u) := by

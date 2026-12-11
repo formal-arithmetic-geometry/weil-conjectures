@@ -359,7 +359,8 @@ lemma Scheme.IdealSheafData.IsInvertible.exists_notMem_mul_mem_span_singleton
   obtain ⟨W, hzW, σ, hσ, hWσ⟩ := hJ (U.property.fromSpec ⟨q, inferInstance⟩)
   obtain ⟨t, t', htt', hzt⟩ := exists_basicOpen_le_affine_inter U.property W.property _ ⟨hzU, hzW⟩
   have htq : t ∉ q := by
-    have : (⟨q, inferInstance⟩ : PrimeSpectrum Γ(X, U)) ∈ U.property.fromSpec ⁻¹ᵁ X.basicOpen t := hzt
+    have : (⟨q, inferInstance⟩ : PrimeSpectrum Γ(X, U)) ∈
+        U.property.fromSpec ⁻¹ᵁ X.basicOpen t := hzt
     rwa [U.property.fromSpec_preimage_basicOpen] at this
   have hle : X.basicOpen t ≤ W.val := htt' ▸ X.basicOpen_le t'
   have hρσ : (X.presheaf.map (homOfLE hle).op).hom σ ∈ nonZeroDivisors Γ(X, X.basicOpen t) := by

@@ -350,7 +350,8 @@ theorem IsOpen.topologicalKrullDimAt_eq {W : Set X} (hW : IsOpen W) {x : X} (hx 
     let U' : Opens W := ⟨Subtype.val ⁻¹' U, U.isOpen.preimage continuous_subtypeVal⟩
     refine (iInf₂_le U' hU).trans ?_
     refine IsInducing.topologicalKrullDim_le
-      (f := fun p : U' ↦ (⟨p.val.val, p.property⟩ : U)) (.of_comp (g := Subtype.val) (by fun_prop) ?_ ?_)
+      (f := fun p : U' ↦ (⟨p.val.val, p.property⟩ : U))
+      (.of_comp (g := Subtype.val) (by fun_prop) ?_ ?_)
     · exact continuous_subtypeVal
     · change IsInducing ((Subtype.val : W → X) ∘ (Subtype.val : U' → W))
       exact IsInducing.subtypeVal.comp IsInducing.subtypeVal

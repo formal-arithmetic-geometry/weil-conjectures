@@ -39,7 +39,8 @@ lemma exists_subset_isOpen_isCompact_inter_eq_inter_of_prespectralSpace
   obtain ⟨Us, hUs, hUsC⟩ := Opens.isBasis_iff_cover.mp (PrespectralSpace.isBasis_opens X) ⟨B, hB⟩
   have heq := congr($(hUsC).carrier)
   simp only [Opens.carrier_eq_coe, Opens.coe_sSup] at heq
-  obtain ⟨t, ht⟩ := h2.elim_finite_subcover (U := fun i : Us ↦ i.val) (fun i ↦ i.val.is_open') (by simp [heq])
+  obtain ⟨t, ht⟩ := h2.elim_finite_subcover (U := fun i : Us ↦ i.val)
+    (fun i ↦ i.val.is_open') (by simp [heq])
   use ⋃ i ∈ t, i
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [heq]
@@ -104,7 +105,8 @@ theorem sInter_isClopen_and_mem_eq_connectedComponent {x : X} :
       (IsCompact.inter_of_isOpen hUc hVc hU hV)
       (fun W : {U : Set X // IsClopen U ∧ x ∈ U} ↦ (W : Set X)) (·.property.1.1)
       (Set.disjoint_iff_inter_eq_empty.mpr hUVS)
-      fun i j ↦ ⟨⟨i.val ∩ j.val, i.property.1.inter j.property.1, i.property.2, j.property.2⟩, by simp⟩
+      fun i j ↦ ⟨⟨i.val ∩ j.val, i.property.1.inter j.property.1, i.property.2,
+        j.property.2⟩, by simp⟩
     exact ⟨W, W.property.2, W.property.1, Set.disjoint_iff_inter_eq_empty.mp hW⟩
   obtain ⟨W', hxW', hW', hW'UV⟩ : ∃ W' : Set X, x ∈ W' ∧ IsClopen W' ∧ W' ⊆ U ∪ V := by
     have : (U ∪ V)ᶜ ∩ S = ∅ := by
@@ -113,7 +115,8 @@ theorem sInter_isClopen_and_mem_eq_connectedComponent {x : X} :
       ((hU.union hV).isClosed_compl.isCompact)
       (fun W : {U : Set X // IsClopen U ∧ x ∈ U} ↦ (W : Set X)) (·.property.1.1)
       (Set.disjoint_iff_inter_eq_empty.mpr this)
-      fun i j ↦ ⟨⟨i.val ∩ j.val, i.property.1.inter j.property.1, i.property.2, j.property.2⟩, by simp⟩
+      fun i j ↦ ⟨⟨i.val ∩ j.val, i.property.1.inter j.property.1, i.property.2,
+        j.property.2⟩, by simp⟩
     use W', W'.property.2, W'.property.1
     simpa only [← Set.sdiff_eq_compl_inter, Set.sdiff_eq_empty] using
       Set.disjoint_iff_inter_eq_empty.mp hW'

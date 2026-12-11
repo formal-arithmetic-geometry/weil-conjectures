@@ -309,8 +309,8 @@ def orderIsoMapComap (e : ρ.Equiv σ) : Subrepresentation ρ ≃o Subrepresenta
     exact ⟨ρ w x, S.apply_mem_toSubmodule w hx, e.apply_apply w x⟩⟩
   invFun S := ⟨S.toSubmodule.comap (e.toLinearEquiv : V →ₗ[k] V'), by
     intro w x hx
-    rw [Submodule.mem_comap, LinearEquiv.coe_toLinearMap, e.toLinearEquiv_apply, e.coe_toIntertwiningMap,
-      e.apply_apply]
+    rw [Submodule.mem_comap, LinearEquiv.coe_toLinearMap, e.toLinearEquiv_apply,
+      e.coe_toIntertwiningMap, e.apply_apply]
     exact S.apply_mem_toSubmodule w hx⟩
   left_inv S := toSubmodule_injective
     (Submodule.comap_map_eq_of_injective e.toLinearEquiv.injective _)

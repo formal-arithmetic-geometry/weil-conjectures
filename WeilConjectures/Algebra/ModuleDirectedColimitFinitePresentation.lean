@@ -148,7 +148,8 @@ private theorem coconeFreeMap_restrict {R : Type u} [CommRing R]
     have hmi : singletonIndex (R := R) m.val ≤ i :=
       ⟨Finset.singleton_subset_iff.mpr m.property, bot_le⟩
     have hw := congrArg (fun f ↦ f ((stageRelations (singletonIndex (R := R) m.val)).mkQ
-      (basisAt (singletonIndex (R := R) m.val) m.val (by simp [singletonIndex])))) (c.w (homOfLE hmi))
+      (basisAt (singletonIndex (R := R) m.val) m.val (by simp [singletonIndex]))))
+      (c.w (homOfLE hmi))
     have heq : e.symm (Finsupp.single m 1) = basisAt i m.val m.property := by
       apply Subtype.ext
       exact Finsupp.supportedEquivFinsupp_symm_single (i.val.1 : Set M) m 1
