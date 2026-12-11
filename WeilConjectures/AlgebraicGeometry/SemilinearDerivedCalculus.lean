@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bin Wu
 -/
 module
+public import Mathlib.CategoryTheory.Sites.PreservesLocallyBijective
 public import WeilConjectures.AlgebraicGeometry.SemilinearSystemModels
 public import WeilConjectures.CategoryTheory.LocalizedModuleExactForSystems
 public import WeilConjectures.CategoryTheory.SiteCoveringAxioms

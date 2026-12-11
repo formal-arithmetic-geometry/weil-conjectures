@@ -176,7 +176,7 @@ theorem etale_limit_binary_successor_cocone_segment
   let : IsDirected J (· ≤ ·) := ⟨fun a b ↦ by
     obtain ⟨k, ha, hb⟩ := directed_of (· ≤ ·) a.val b.val
     exact ⟨⟨k, a.property.trans ha⟩, ha, hb⟩⟩
-  let : IsFiltered J := isFiltered_of_directed_le_nonempty J
+  let : IsFiltered J := inferInstance
   let t : J ⥤ I := (show Monotone (fun j : J ↦ j.val) from fun _ _ h ↦ h).functor
   have ht : t.Final := by
     apply Functor.final_of_exists_of_isFiltered

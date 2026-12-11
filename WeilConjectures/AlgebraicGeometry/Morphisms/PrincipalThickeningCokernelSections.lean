@@ -133,7 +133,7 @@ theorem principal_thickening_cokernel_sections
           FiniteEtale.Adic.openThickeningMap
             (Ideal.Quotient.mk (Ideal.span {g})) W n →
         ∀ x, e n (Modules.H.map
-          (cokernel.map (i m) (i n) κ (𝟙 _) (by simpa using hk.symm)) 0 x) =
+          (cokernel.map (i m) (i n) κ (𝟙 _) (by simpa using hk)) 0 x) =
           h.appTop (e m x)) := by
   classical
   let O : W.toScheme.Modules := SheafOfModules.unit W.toScheme.ringCatSheaf
@@ -177,7 +177,7 @@ theorem principal_thickening_cokernel_sections
     exact congrArg (fun f ↦ f.app ⊤ a) (hE n)
   · intro n m κ h hk hh x
     let q := cokernel.map (i m) (i n) κ (𝟙 O)
-      (by simpa only [Category.comp_id] using hk.symm)
+      (by simpa only [Category.comp_id] using hk)
     obtain ⟨t, ht, htTop⟩ := structure_pushforward_map (j m) (j n) h hh
     have hsquare : q ≫ (E n).hom = (E m).hom ≫ t := by
       apply (cancel_epi (cokernel.π (i m))).mp
