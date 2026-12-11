@@ -104,6 +104,7 @@ private def matrixConjugation (K : Type u) [Field K] (n : ℕ)
       map_add' x y := by simp [mul_add, add_mul]
       map_mul' x y := by simp [mul_assoc] }
     fun r ↦ by
+      change t⁻¹.val * _ * t.val = _
       rw [mul_assoc, Algebra.commutes r t.val, ← mul_assoc, ← Units.val_mul,
         inv_mul_cancel, Units.val_one, one_mul]
 

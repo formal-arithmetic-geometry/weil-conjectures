@@ -206,7 +206,7 @@ lemma sum_map_δ_comp_sum_map_δ (U : SemiSimplicialObject C) (G : C ⥤ A) (n :
       (∑ i : Fin (n + 2), ((-1 : ℤ) ^ (i : ℕ)) • G.map (U.δ n i)) = 0 := by
   have := U.cochainDifferential_comp G.op n
   apply Quiver.Hom.op_inj
-  simpa [cochainDifferential, op_sum] using this
+  simpa [cochainDifferential, op_sum, op_zsmul] using this
 
 /-- The cochain complex `C^•(U, F)` of a presheaf `F` on a semi-simplicial object `U`: in degree
 `n` it is `F(U.obj n)`, and the differential is the alternating sum of the face maps. -/
@@ -245,7 +245,7 @@ noncomputable def cochainComplexMap (U : SemiSimplicialObject C) {F G : Cᵒᵖ 
     U.cochainComplex F ⟶ U.cochainComplex G :=
   CochainComplex.ofHom (fun n ↦ φ.app (op (U.obj n))) (fun n ↦ by
     rw [cochainComplex_d, cochainComplex_d]
-    exact U.cochainDifferential_naturality φ n)
+    exact (U.cochainDifferential_naturality φ n).symm)
 
 @[simp]
 lemma cochainComplexMap_f (U : SemiSimplicialObject C) {F G : Cᵒᵖ ⥤ A} (φ : F ⟶ G) (n : ℕ) :
@@ -258,7 +258,7 @@ noncomputable def cochainComplexPullback {U V : SemiSimplicialObject C} (f : U �
     (F : Cᵒᵖ ⥤ A) : V.cochainComplex F ⟶ U.cochainComplex F :=
   CochainComplex.ofHom (fun n ↦ F.map (f.app n).op) (fun n ↦ by
     rw [cochainComplex_d, cochainComplex_d]
-    exact cochainDifferential_pullback f F n)
+    exact (cochainDifferential_pullback f F n).symm)
 
 @[simp]
 lemma cochainComplexPullback_f {U V : SemiSimplicialObject C} (f : U ⟶ V) (F : Cᵒᵖ ⥤ A)

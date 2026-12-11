@@ -9,6 +9,7 @@ public import Mathlib.LinearAlgebra.ExteriorAlgebra.Grading
 public import Mathlib.LinearAlgebra.ExteriorPower.Basic
 public import WeilConjectures.Mathlib.RepresentationTheory.Basic
 public import WeilConjectures.RepresentationTheory.Filtration
+import Mathlib.Data.Nat.Choose.Vandermonde
 
 /-!
 # The exterior powers of a filtered representation

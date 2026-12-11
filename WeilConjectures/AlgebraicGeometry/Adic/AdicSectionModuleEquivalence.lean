@@ -504,7 +504,7 @@ noncomputable def comparisonUnitIso (l : ℕ) [Fact l.Prime] (X : Scheme.{u}) :
 /-- Native adic modules have coproducts in the required index universe. -/
 noncomputable instance comparisonNativeCoproducts (l : ℕ) [Fact l.Prime]
     (X : Scheme.{u}) : HasCoproducts.{u + 1} (AdicSheaf l X) := by
-  intro I
+  refine ⟨fun I ↦ ?_⟩
   let : HasColimitsOfSize.{u + 1, u + 1} (AdicSheaf l X) :=
     IsGrothendieckAbelian.hasColimits (AdicSheaf l X)
   exact HasColimitsOfSize.has_colimits_of_shape (Discrete I)

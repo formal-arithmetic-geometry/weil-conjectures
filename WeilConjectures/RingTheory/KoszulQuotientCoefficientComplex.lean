@@ -84,6 +84,6 @@ noncomputable def koszulCoefficientReduction
     (A : Type u) [CommRing A] (I : Ideal A) (r : ℕ) (f : Fin r → A) :
     koszulDualComplex A r f ⟶ koszulQuotientDualComplex A I r f :=
   CochainComplex.ofHom (fun n ↦ koszulCoefficientReductionDegree A I r n f)
-    (fun n ↦ (koszulCoefficientReductionDegree_comm A I r f n).symm)
+    (fun n ↦ koszulCoefficientReductionDegree_comm A I r f n)
 
 end ExteriorAlgebra

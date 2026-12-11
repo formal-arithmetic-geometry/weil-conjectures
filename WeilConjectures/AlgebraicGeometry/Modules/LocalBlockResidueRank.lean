@@ -33,8 +33,8 @@ private theorem matrix_comp {X : Scheme.{u}} {I J K : Type u}
   rfl
 
 private theorem matrix_rank_conjugate {X : Scheme.{u}} {I J K L : Type u}
-    [Fintype I] [Finite J] [DecidableEq J]
-    [Fintype K] [Finite L] [DecidableEq L]
+    [Finite I] [Finite J] [DecidableEq J]
+    [Finite K] [Finite L] [DecidableEq L]
     {F : Type u} [Field F] (ρ : Γ(X, ⊤) →+* F)
     (p : free (R := X.ringCatSheaf) I ⟶ free J)
     (s : free (R := X.ringCatSheaf) I ≅ free K)
@@ -42,6 +42,8 @@ private theorem matrix_rank_conjugate {X : Scheme.{u}} {I J K L : Type u}
     ((freeMatrix (s.inv ≫ p ≫ t.hom)).map ρ).rank =
       ((freeMatrix p).map ρ).rank := by
   classical
+  let _ := Fintype.ofFinite I
+  let _ := Fintype.ofFinite K
   let _ := Fintype.ofFinite J
   let _ := Fintype.ofFinite L
   have hle {A B C D : Type u}
@@ -58,16 +60,18 @@ private theorem matrix_rank_conjugate {X : Scheme.{u}} {I J K L : Type u}
     Category.comp_id] using h
 
 private theorem block_rank {F : Type u} [Field F] {I J K L : Type u}
-    [Finite I] [Fintype J] [Finite K] [Fintype L]
+    [Finite I] [Finite J] [Finite K] [Finite L]
     (A : Matrix I J F) (B : Matrix K L F) :
     (Matrix.fromBlocks A 0 0 B).rank = A.rank + B.rank := by
+  let _ := Fintype.ofFinite J
+  let _ := Fintype.ofFinite L
   let e := LinearEquiv.sumArrowLequivProdArrow J L F F
   let d := LinearEquiv.sumArrowLequivProdArrow I K F F
   have h : (Matrix.fromBlocks A 0 0 B).mulVecLin =
       d.symm.toLinearMap ∘ₗ (A.mulVecLin.prodMap B.mulVecLin) ∘ₗ e.toLinearMap := by
     ext z i
     cases i <;> simp [Matrix.fromBlocks_mulVec, e, d] <;> rfl
-  rw [Matrix.rank, h, LinearMap.range_comp, LinearMap.range_comp,
+  rw [← Matrix.finrank_range_mulVecLin, h, LinearMap.range_comp, LinearMap.range_comp,
     LinearEquiv.range, Submodule.map_top, LinearEquiv.finrank_map_eq,
     LinearMap.range_prodMap]
   let E : (A.mulVecLin.range.prod B.mulVecLin.range) ≃ₗ[F]
@@ -78,8 +82,8 @@ private theorem block_rank {F : Type u} [Field F] {I J K L : Type u}
       right_inv := fun _ ↦ rfl
       map_add' := fun _ _ ↦ rfl
       map_smul' := fun _ _ ↦ rfl }
-  rw [E.finrank_eq, Module.finrank_prod]
-  rfl
+  rw [E.finrank_eq, Module.finrank_prod, Matrix.finrank_range_mulVecLin,
+    Matrix.finrank_range_mulVecLin]
 
 private noncomputable def sumFreeIso {X : Scheme.{u}} (I J : Type u) :
     free (R := X.ringCatSheaf) (I ⊕ J) ≅ free I ⊞ free J :=

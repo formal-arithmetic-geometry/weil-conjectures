@@ -10,6 +10,7 @@ public import Mathlib.AlgebraicGeometry.Morphisms.Affine
 public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Connected
 public import Mathlib.FieldTheory.IsSepClosed
 public import WeilConjectures.Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
+public import Mathlib.CategoryTheory.Filtered.Connected
 
 /-!
 # Base change to the separable closure as a cofiltered limit
@@ -61,7 +62,7 @@ lemma SepFiniteSubfield.exists_ge {k : Type u} [Field k] (L M : SepFiniteSubfiel
   @directed_of _ (· ≤ ·) (SepFiniteSubfield.instIsDirected k) L M
 
 instance SepFiniteSubfield.instIsFiltered : IsFiltered (SepFiniteSubfield k) :=
-  @isFiltered_of_directed_le_nonempty _ _ (SepFiniteSubfield.instIsDirected k) _
+  @instIsFilteredOfIsDirectedOrderOfNonempty _ _ (SepFiniteSubfield.instIsDirected k) _
 
 variable {k}
 

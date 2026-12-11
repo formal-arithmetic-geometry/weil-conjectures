@@ -453,6 +453,12 @@ theorem exactProductFunctorRoosChainMaps
     apply HomologicalComplex.Hom.ext
     funext i
     obtain ⟨p, rfl⟩ : ∃ p : ℤ, i = p + 1 := ⟨i - 1, by omega⟩
+    have : HasCountableProducts
+        (HomologicalComplex (ringedSiteModules.{max uC vC r} R) (ComplexShape.up ℤ)) :=
+      ⟨fun _ _ ↦ inferInstance⟩
+    have : HasCountableProducts
+        (HomologicalComplex (ringedSiteModules.{max uD vD s} S) (ComplexShape.up ℤ)) :=
+      ⟨fun _ _ ↦ inferInstance⟩
     have hn := productComparison_natural Fc (fun n : ℕ ↦
       (HomologicalComplex.complexOfFunctorsToFunctorToComplex.map f).app (op n))
     have hn₁ := congrArg (fun f ↦ f.f (p + 1)) hn

@@ -50,7 +50,7 @@ theorem exists_smith_pow {A : Type u} [CommRing A] [IsDomain A]
   let f := F.mulVecLin
   obtain ⟨r, snf⟩ := (LinearMap.range f).smithNormalForm (Pi.basisFun A (Fin n))
   have hrank : r = F.rank := by
-    change r = Module.finrank A (LinearMap.range f)
+    rw [← Matrix.finrank_range_mulVecLin]
     exact by simpa using (Module.finrank_eq_card_basis snf.bN).symm
   have hrn : r ≤ n := by
     simpa using Fintype.card_le_of_injective snf.f snf.f.injective

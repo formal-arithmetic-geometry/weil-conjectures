@@ -11,6 +11,7 @@ public import WeilConjectures.CategoryTheory.ArrowsFunctor
 public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Pullbacks
 import Mathlib.CategoryTheory.Limits.Types.Filtered
 import Mathlib.Tactic.FinCases
+public import Mathlib.Data.Fin.VecNotation
 
 /-! Intermediate finite-lifting statement for filtered category colimits. -/
 

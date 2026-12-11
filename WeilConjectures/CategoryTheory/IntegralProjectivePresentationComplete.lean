@@ -9,6 +9,7 @@ public import Mathlib.Topology.ContinuousMap.Algebra
 public import Mathlib.Topology.ExtremallyDisconnected
 public import Mathlib.Algebra.Homology.ShortComplex.Exact
 import WeilConjectures.Topology.IntegralContinuousPresentationComplete
+public import Mathlib.CategoryTheory.Linear.Basic
 
 /-! # Completion for a finite presentation by a compact projective generator -/
 
@@ -86,7 +87,7 @@ theorem exists_cokernel_limit_of_continuous_end
       e.symm (.of (c ≫ biproduct.π (fun _ ↦ P) i)) =
       r ^ (k + 1) • e.symm (.of (c ≫ biproduct.π (fun _ ↦ P) i)) by
         rw [← Nat.cast_pow, Nat.cast_smul_eq_nsmul], map_nsmul,
-      End.add_asHom, End.add_asHom, End.nsmul_asHom, happ,
+      End.add_asHom, End.add_asHom, End.smul_asHom, happ,
       ← Category.assoc, hza, Preadditive.sub_comp, Preadditive.sub_comp,
       Preadditive.nsmul_comp]
     simp only [b, RingEquiv.apply_symm_apply]
@@ -104,7 +105,7 @@ theorem exists_cokernel_limit_of_continuous_end
     rw [map_add, map_add, show (r : R) ^ (k + 1) • c i =
       r ^ (k + 1) • c i by rw [← Nat.cast_pow, Nat.cast_smul_eq_nsmul], map_nsmul] at hh
     have hh := congrArg End.asHom hh
-    simp only [End.add_asHom, End.nsmul_asHom] at hh
+    simp only [End.add_asHom, End.smul_asHom] at hh
     have hha := happ za i
     simp only [za, biproduct.lift_π] at hha
     change (e (∑ j, t i j * e.symm (e (a j)))).asHom = _ at hha

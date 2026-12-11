@@ -95,7 +95,7 @@ private lemma mapExtendIso_comp_hom
   · obtain ⟨j, rfl⟩ := hi
     simp only [HomologicalComplex.comp_f, Functor.mapHomologicalComplex_map_f]
     dsimp [HomologicalComplex.mapExtendIso, HomologicalComplex.Hom.isoOfComponents]
-    rw [HomologicalComplex.mapExtendX_hom_eq _ _ (ComplexShape.embeddingUpNat.r_f j),
+    erw [HomologicalComplex.mapExtendX_hom_eq _ _ (ComplexShape.embeddingUpNat.r_f j),
       HomologicalComplex.mapExtendX_hom_eq _ _ (ComplexShape.embeddingUpNat.r_f j),
       HomologicalComplex.mapExtendX_hom_eq _ _ (ComplexShape.embeddingUpNat.r_f j)]
     simp [eqToHom_map]

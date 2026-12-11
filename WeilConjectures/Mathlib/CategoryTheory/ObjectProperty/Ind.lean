@@ -53,8 +53,8 @@ theorem isGrothendieckAbelian_ind_fullSubcategory [IsGrothendieckAbelian.{w} A]
     IsGrothendieckAbelian.{w} (ind.{w} P).FullSubcategory := by
   let Q := ind.{w} P
   have : HasColimitsOfSize.{w, w} A := IsGrothendieckAbelian.hasColimits.{w} A
-  have : HasCoproducts.{w} Q.FullSubcategory := fun J ↦
-    hasColimitsOfShape_of_closedUnderColimits (Discrete J) Q
+  have : HasCoproducts.{w} Q.FullSubcategory := ⟨fun J ↦
+    hasColimitsOfShape_of_closedUnderColimits (Discrete J) Q⟩
   have : HasColimitsOfSize.{w, w} Q.FullSubcategory :=
     has_colimits_of_hasCoequalizers_and_coproducts
   have : ∀ ⦃X Y : Q.FullSubcategory⦄ (f : X ⟶ Y), PreservesLimit (parallelPair f 0) Q.ι :=

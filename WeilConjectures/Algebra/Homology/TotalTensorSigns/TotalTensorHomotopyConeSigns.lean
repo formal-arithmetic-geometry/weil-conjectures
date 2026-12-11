@@ -203,7 +203,6 @@ def shiftRight (A X : CochainComplex (Modules R) ℤ) (n : ℤ) :
     ((total R).flip.obj A).obj (X⟦n⟧) ≅ (((total R).flip.obj A).obj X)⟦n⟧ :=
   CochainComplex.mapBifunctorShift₁Iso X A (tensor R) n
 
-attribute [local implicit_reducible] CategoryTheory.Functor.map₂HomologicalComplex
 
 namespace Generic
 

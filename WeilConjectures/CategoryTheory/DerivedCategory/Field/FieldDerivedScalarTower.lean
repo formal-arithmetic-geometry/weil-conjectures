@@ -37,9 +37,9 @@ noncomputable def fieldScalarTowerComponent (f : K →+* L) (g : L →+* M)
       ((ModuleCat.extendScalars f).mapDerivedCategoryFactors.app C) ≪≫
     (ModuleCat.extendScalars g).mapDerivedCategoryFactors.app
       ((ModuleCat.extendScalars f).mapHomologicalComplex (ComplexShape.up ℤ) |>.obj C) ≪≫
-    DerivedCategory.Q.mapIso
-      ((Functor.mapHomologicalComplexCompIso (ModuleCat.extendScalarsComp f g).symm
-        (ComplexShape.up ℤ)).app C) ≪≫
+    (Functor.isoWhiskerRight
+      (Functor.mapHomologicalComplexCompIso (ModuleCat.extendScalarsComp f g).symm
+        (ComplexShape.up ℤ)) DerivedCategory.Q).app C ≪≫
     ((ModuleCat.extendScalars (g.comp f)).mapDerivedCategoryFactors.app C).symm
 
 /-- Localization gives the unique tower comparison with these prescribed components. -/

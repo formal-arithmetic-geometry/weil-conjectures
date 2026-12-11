@@ -8,6 +8,7 @@ module
 public import WeilConjectures.RingTheory.TateResidue.TateIdeals
 public import WeilConjectures.RingTheory.Kaehler.Trace
 public import Mathlib.Tactic.NoncommRing
+public import Mathlib.LinearAlgebra.LinearPMap
 
 /-!
 # Tate's abstract residue

@@ -56,7 +56,7 @@ variable {r r' r'' : ℤ → ℕ} {S : Type u} [CommRing S] (M : MatrixComplex r
 /-- The cochain complex of `S`-modules with terms `Sʳ⁽ⁱ⁾` defined by a matrix complex. -/
 noncomputable def complex : CochainComplex (ModuleCat.{u} S) ℤ :=
   CochainComplex.of (fun i ↦ ModuleCat.of S (Fin (r i) → S))
-    (fun i ↦ ModuleCat.ofHom (Matrix.toLin' (M.d i))) fun i ↦ by
+    (fun i ↦ ModuleCat.ofHom (Matrix.mulVecLin (M.d i))) fun i ↦ by
       ext v
       simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, ← Matrix.mulVecLin_mul, M.d_mul_d,
         map_zero, ModuleCat.hom_zero]
@@ -66,7 +66,7 @@ lemma complex_X (i : ℤ) : M.complex.X i = ModuleCat.of S (Fin (r i) → S) := 
 
 /-- The differentials of the complex of a matrix complex. -/
 lemma complex_d (i : ℤ) :
-    M.complex.d i (i + 1) = ModuleCat.ofHom (Matrix.toLin' (M.d i)) :=
+    M.complex.d i (i + 1) = ModuleCat.ofHom (Matrix.mulVecLin (M.d i)) :=
   by simp [complex]
 
 /-- The differentials of the complex of a matrix complex, elementwise. -/
@@ -117,7 +117,7 @@ variable {M} {N : MatrixComplex r' S} {P : MatrixComplex r'' S}
 differentials. -/
 noncomputable def homMk (f : ∀ i, Matrix (Fin (r' i)) (Fin (r i)) S)
     (hf : ∀ i, N.d i * f i = f (i + 1) * M.d i) : M.complex ⟶ N.complex where
-  f i := ModuleCat.ofHom (Matrix.toLin' (f i))
+  f i := ModuleCat.ofHom (Matrix.mulVecLin (f i))
   comm' i j hij := by
     obtain rfl : i + 1 = j := hij
     rw [complex_d, complex_d, ← ModuleCat.ofHom_comp, ← ModuleCat.ofHom_comp,
@@ -126,7 +126,7 @@ noncomputable def homMk (f : ∀ i, Matrix (Fin (r' i)) (Fin (r i)) S)
 /-- The components of `MatrixComplex.homMk`. -/
 lemma homMk_f (f : ∀ i, Matrix (Fin (r' i)) (Fin (r i)) S)
     (hf : ∀ i, N.d i * f i = f (i + 1) * M.d i) (i : ℤ) :
-    (homMk f hf).f i = ModuleCat.ofHom (Matrix.toLin' (f i)) :=
+    (homMk f hf).f i = ModuleCat.ofHom (Matrix.mulVecLin (f i)) :=
   rfl
 
 /-- The matrices of the components of a chain map between matrix complexes. -/
@@ -135,24 +135,24 @@ noncomputable def toMatrix (g : M.complex ⟶ N.complex) (i : ℤ) :
   LinearMap.toMatrix' (g.f i).hom
 
 /-- The components of a chain map are given by its matrices. -/
-lemma toLin'_toMatrix (g : M.complex ⟶ N.complex) (i : ℤ) :
-    Matrix.toLin' (toMatrix g i) = (g.f i).hom :=
+lemma mulVecLin_toMatrix (g : M.complex ⟶ N.complex) (i : ℤ) :
+    Matrix.mulVecLin (toMatrix g i) = (g.f i).hom :=
   LinearMap.mulVecLin_toMatrix' _
 
 /-- The matrices of a chain map commute with the differentials. -/
 lemma toMatrix_comm (g : M.complex ⟶ N.complex) (i : ℤ) :
     N.d i * toMatrix g i = toMatrix g (i + 1) * M.d i := by
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   have := congrArg ModuleCat.Hom.hom (g.comm i (i + 1))
   rw [ModuleCat.hom_comp, ModuleCat.hom_comp, complex_d, complex_d, ModuleCat.hom_ofHom,
     ModuleCat.hom_ofHom] at this
-  simp only [Matrix.mulVecLin_mul, toLin'_toMatrix]
+  simp only [Matrix.mulVecLin_mul, mulVecLin_toMatrix]
   exact this
 
 /-- A chain map between matrix complexes is given by its matrices. -/
 lemma homMk_toMatrix (g : M.complex ⟶ N.complex) : homMk (toMatrix g) (toMatrix_comm g) = g := by
   ext i : 2
-  rw [homMk_f, toLin'_toMatrix]
+  rw [homMk_f, mulVecLin_toMatrix]
   rfl
 
 /-- The matrices of `MatrixComplex.homMk`. -/
@@ -234,7 +234,7 @@ lemma reduction_f (N : MatrixComplex r S') (h : ∀ i, (M.d i).map φ = N.d i) (
 /-- The components of a chain map between matrix complexes are given by their matrices. -/
 lemma hom_f_apply (g : M.complex ⟶ N.complex) (i : ℤ) (v : Fin (r i) → S) :
     (g.f i).hom v = (toMatrix g i).mulVec v := by
-  rw [← Matrix.mulVecLin_apply, toLin'_toMatrix]
+  rw [← Matrix.mulVecLin_apply, mulVecLin_toMatrix]
   rfl
 
 /-- The reduction chain maps commute with chain maps whose matrices are related by
@@ -364,7 +364,7 @@ lemma comp_reduction_mapHom {M' : MatrixComplex r S'} {N' : MatrixComplex r' S'}
 matrix. -/
 lemma trace_hom_f (g : M.complex ⟶ M.complex) (i : ℤ) :
     LinearMap.trace S (M.complex.X i) (g.f i).hom = (toMatrix g i).trace := by
-  rw [← toLin'_toMatrix g i]
+  rw [← mulVecLin_toMatrix g i]
   exact Matrix.trace_mulVecLin_eq _
 
 /-- The alternating sum of the traces of a chain endomorphism of a matrix complex reduces to

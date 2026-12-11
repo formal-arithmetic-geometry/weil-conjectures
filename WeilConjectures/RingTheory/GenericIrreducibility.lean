@@ -520,7 +520,7 @@ lemma exists_hypersurface_of_perfectField (L F : Type*) [Field L] [PerfectField 
     have := IntermediateField.finiteDimensional_adjoin (K := E) (S := (G : Set F))
       fun x _ ↦ (Algebra.IsAlgebraic.isAlgebraic x).isIntegral
     rw [h1] at this
-    exact IntermediateField.topEquiv.toLinearEquiv.finiteDimensional
+    exact (IntermediateField.topEquiv (F := E) (E := F)).toLinearEquiv.finiteDimensional
   obtain ⟨y, hy⟩ := Field.exists_primitive_element E F
   let v : Fin (r + 1) → F := Fin.cons y t
   have hvt : v ∘ Fin.succ = t := by

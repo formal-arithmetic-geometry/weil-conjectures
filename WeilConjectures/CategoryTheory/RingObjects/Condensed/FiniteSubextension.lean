@@ -55,7 +55,7 @@ instance : CoeSort (FiniteIntermediateField ℓ) Type := ⟨fun E ↦ E.val⟩
 
 /-- The poset of finite subextensions, as a category, is filtered: it is directed and
 nonempty. -/
-instance : IsFiltered (FiniteIntermediateField ℓ) := isFiltered_of_directed_le_nonempty _
+instance : IsFiltered (FiniteIntermediateField ℓ) := inferInstance
 
 end PadicAlgCl
 

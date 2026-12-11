@@ -49,7 +49,7 @@ theorem exists_integral_affine_generic_piece_avoiding_components
     Nonempty (IntegralAffineGenericPiece Y P T) := by
   classical
   let : IsNoetherian Y := {}
-  have hTne : (T : Set Y).Nonempty := Set.ne_empty_iff_nonempty.mpr hT
+  have hTne : (T : Set Y).Nonempty := Set.ne_empty_iff_nonempty.mp hT
   obtain ⟨z, hz⟩ := hTne
   obtain ⟨C', hC', -⟩ := exists_mem_irreducibleComponents_subset_of_isIrreducible
     ({⟨z, hz⟩} : Set ((T : Set Y))) isIrreducible_singleton
@@ -59,7 +59,7 @@ theorem exists_integral_affine_generic_piece_avoiding_components
   obtain ⟨OX, hOX, hOXo⟩ := Topology.IsInducing.subtypeVal.isOpen_iff.mp ho
   let C : Set Y := Subtype.val '' C'
   have hCcl : IsClosed C :=
-    T.isClosed.isClosedMap_subtype_val _
+    T.isClosed.isClosedMap_subtypeVal _
       (isClosed_of_mem_irreducibleComponents C' hC')
   have hCirr : IsIrreducible C :=
     hC'.1.image _ continuous_subtypeVal.continuousOn

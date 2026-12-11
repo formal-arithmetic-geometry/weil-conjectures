@@ -60,8 +60,8 @@ variable {Λ : Type} [NormedField Λ] [IsUltrametricDist Λ] {T : Type*} [Topolo
   {κ ι : Type*} [Fintype κ]
   [Fintype ι]
 
-omit [IsUltrametricDist Λ] [Fintype κ] in
-variable [Finite κ] in
+omit [IsUltrametricDist Λ] [Fintype κ] [Fintype ι] in
+variable [Finite κ] [Finite ι] in
 /-- The rank of a matrix of continuous functions is lower semicontinuous. -/
 lemma isOpen_setOf_le_rank_field (M : Matrix κ ι (fieldFunctions Λ T)) (j : ℕ) :
     IsOpen {t | j ≤ (M.map (fieldFunctionsEval t)).rank} := by
@@ -130,8 +130,8 @@ theorem isFieldLisseSheaf_kernel_cokernel_of_rank_eq
       kernelIsIsoComp _ _ ≪≫ kernelCompMono _ _ ≪≫ kernelBlockMapIso _ _ _ _ ≪≫
       freeFinIso _ _⟩⟩
   · exact ⟨_, ⟨PreservesCokernel.iso ((O t).ι)^*ᶠ[Λ] ψ ≪≫
-      (cokernelEpiComp (freeUpperStarIso Λ ι (O t).ι).inv _ ≪≫ cokernelCompIsIso _
-        (freeUpperStarIso Λ κ (O t).ι).hom).symm ≪≫ cokernelIsoOfEq hconj ≪≫
+      (cokernelEpiComp _ (freeUpperStarIso Λ ι (O t).ι).inv ≪≫
+        cokernelCompIsIso (freeUpperStarIso Λ κ (O t).ι).hom _).symm ≪≫ cokernelIsoOfEq hconj ≪≫
       cokernelEpiComp _ _ ≪≫ cokernelCompIsIso _ _ ≪≫ cokernelBlockMapIso _ _ _ _ ≪≫
       freeFinIso _ _⟩⟩
 
@@ -363,7 +363,7 @@ theorem IsFieldLisseSheaf.exists_stratification_kernel_cokernel {Y : Scheme.{u}}
     rw [Scheme.IdealSheafData.range_subschemeι]
     simp [I]
   have : CompactSpace I.subscheme := iZ.isClosedEmbedding.compactSpace
-  obtain ⟨y₀, hy₀⟩ := Set.ne_empty_iff_nonempty.2 hZ
+  obtain ⟨y₀, hy₀⟩ := Set.ne_empty_iff_nonempty.1 hZ
   have : Nonempty I.subscheme := by
     obtain ⟨z, -⟩ := hrange.symm ▸ hy₀
     exact ⟨z⟩
