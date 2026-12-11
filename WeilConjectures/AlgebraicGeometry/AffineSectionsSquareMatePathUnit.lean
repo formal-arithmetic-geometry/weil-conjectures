@@ -201,6 +201,16 @@ private theorem restriction_unit_pasting
   simp only [Functor.comp_map, Functor.map_comp, Category.assoc] at hh ⊢
   exact hh
 
+/-- The images in the derived category of the inverse and hom of an isomorphism cancel. -/
+private theorem qh_map_mapHomotopyCategory_inv_hom
+    {C D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D] [HasDerivedCategory D]
+    {F G : C ⥤ D} [F.Additive] [G.Additive] (t : F ≅ G) (J : HomotopyCategory C (.up ℤ)) :
+    DerivedCategory.Qh.map ((t.inv.mapHomotopyCategory (.up ℤ)).app J) ≫
+      DerivedCategory.Qh.map ((t.hom.mapHomotopyCategory (.up ℤ)).app J) = 𝟙 _ := by
+  rw [← Functor.map_comp, ← NatTrans.comp_app, ← NatTrans.mapHomotopyCategory_comp,
+    t.inv_hom_id, NatTrans.mapHomotopyCategory_id, NatTrans.id_app,
+    CategoryTheory.Functor.map_id]
+
 -- Generic pasting avoids unfolding scheme scalar actions during naturality calculations.
 private theorem sections_unit_pasting
     {C₀ D₀ E₀ F₀cat V₀ W₀ : Type*}
@@ -343,11 +353,6 @@ private theorem sections_unit_pasting
       DerivedCategory.Qh.map ((v.hom.mapHomotopyCategory (.up ℤ)).app JQ) ≫ nBρ.app JQ := by
     simpa only [nA, nBρ, uG, NatTrans.comp_app, Functor.whiskerLeft_app,
       Category.assoc] using hr'
-  have ht' : DerivedCategory.Qh.map ((t.inv.mapHomotopyCategory (.up ℤ)).app JP) ≫
-      DerivedCategory.Qh.map ((t.hom.mapHomotopyCategory (.up ℤ)).app JP) = 𝟙 _ := by
-    rw [← Functor.map_comp, ← NatTrans.comp_app, ← NatTrans.mapHomotopyCategory_comp,
-      t.inv_hom_id, NatTrans.mapHomotopyCategory_id, NatTrans.id_app,
-      CategoryTheory.Functor.map_id]
   have hstart : (Functor.rightDerivedFunctorCompUnit P₀ S₀).app J ≫
       aS.hom.app (P.obj F) ≫ b.inv.app (P.obj F) =
       DerivedCategory.Qh.map ((t.inv.mapHomotopyCategory (.up ℤ)).app JP) ≫
@@ -360,7 +365,8 @@ private theorem sections_unit_pasting
         (nA.app ((F₀.mapHomotopyCategory (.up ℤ)).obj JP))
         (S₀.rightDerivedFunctorUnit.app JP ≫ aS.hom.app (DerivedCategory.Qh.obj JP))
         (DerivedCategory.Qh.map ((t.hom.mapHomotopyCategory (.up ℤ)).app JP))
-        (DerivedCategory.Qh.map ((t.inv.mapHomotopyCategory (.up ℤ)).app JP)) ht' hb'' uP
+        (DerivedCategory.Qh.map ((t.inv.mapHomotopyCategory (.up ℤ)).app JP))
+        (qh_map_mapHomotopyCategory_inv_hom t JP) hb'' uP
   have hend : nA.app ((G₀.mapHomotopyCategory (.up ℤ)).obj JQ) ≫
       A.map (uG ≫ RG.map uQ) ≫ r.hom.app (Q.obj F) =
       DerivedCategory.Qh.map ((v.hom.mapHomotopyCategory (.up ℤ)).app JQ) ≫

@@ -29,6 +29,29 @@ of the other pieces (Stacks, Tag 03YW). -/
 def IsClopenDecomposition (W : Scheme.{u}) (E : Type v) (P : E → W.Opens) : Prop :=
   (∀ e e' : E, e ≠ e' → Disjoint (P e) (P e')) ∧ (⨆ e, P e) = ⊤
 
+/-- With an empty index type the coproduct is empty, and a morphism into it exists iff `W` is
+empty. -/
+private lemma coproductCopiesMorphismsClopen_empty (U W : Scheme.{u}) {E : Type v} [Small.{u} E]
+    (s : W ⟶ U) :
+    IsEmpty E →
+      IsEmpty (∐ fun _ : E => U : Scheme.{u}) ∧
+      ((∃ f : W ⟶ ∐ fun _ : E => U,
+          f ≫ Sigma.desc (fun _ : E => 𝟙 U) = s) ↔ IsEmpty W) := by
+  intro hE
+  have : IsEmpty E := hE
+  have hC : IsEmpty (∐ fun _ : E => U : Scheme.{u}) := by
+    refine ⟨fun x ↦ ?_⟩
+    obtain ⟨e, _, _⟩ := (sigmaOpenCover (fun _ : E => U)).exists_eq x
+    change E at e
+    exact isEmptyElim e
+  refine ⟨hC, ?_⟩
+  constructor
+  · rintro ⟨f, _⟩
+    exact ⟨fun x ↦ hC.false (f x)⟩
+  · intro hW
+    have : IsEmpty W := hW
+    exact ⟨isInitialOfIsEmpty.to _, isInitialOfIsEmpty.hom_ext _ _⟩
+
 open Classical in
 /-- Morphisms from `W` into a coproduct of copies of `U` over `U` correspond to decompositions
 of `W` into clopen pieces indexed by the index type.
@@ -162,24 +185,9 @@ theorem coproductCopiesMorphismsClopen (U W : Scheme.{u}) (E : Type v) [Small.{u
       refine ⟨?_, False.elim⟩
       rintro ⟨y, hy⟩
       exact h (congrArg Sigma.fst ((sigmaι_eq_iff G e e₀ y (s x)).mp hy))
-  have emptyCase : IsEmpty E → IsEmpty (∐ G : Scheme.{u}) ∧
-      ((∃ f : W ⟶ ∐ G, f ≫ π = s) ↔ IsEmpty W) := by
-    intro hE
-    have : IsEmpty E := hE
-    have hC : IsEmpty (∐ G : Scheme.{u}) := by
-      refine ⟨fun x ↦ ?_⟩
-      obtain ⟨e, _, _⟩ := (sigmaOpenCover G).exists_eq x
-      change E at e
-      exact isEmptyElim e
-    refine ⟨hC, ?_⟩
-    constructor
-    · rintro ⟨f, _⟩
-      exact ⟨fun x ↦ hC.false (f x)⟩
-    · intro hW
-      have : IsEmpty W := hW
-      exact ⟨isInitialOfIsEmpty.to _, isInitialOfIsEmpty.hom_ext _ _⟩
   refine ⟨fun f hf ↦ ⟨dec f, restriction f hf⟩, unique,
-    ⟨b, fun _ _ ↦ rfl⟩, ?_, constants, emptyCase⟩
+    ⟨b, fun _ _ ↦ rfl⟩, ?_, constants,
+    coproductCopiesMorphismsClopen_empty U W s⟩
   let fibers (l : LocallyConstant W E) : E → W.Opens :=
     fun e ↦ ⟨{x | l x = e}, l.isLocallyConstant.isOpen_fiber e⟩
   have fibersDec (l : LocallyConstant W E) : IsClopenDecomposition W E (fibers l) := by

@@ -190,6 +190,15 @@ end Scheme.Modules
 
 attribute [local instance_reducible] Scheme.Modules.moduleBaseChange
 
+/-- Two composable base change maps compose to the base change along a given composite. -/
+private theorem baseChangeMap_comp_eq {X S : Scheme.{u}} (f : X ⟶ S) {T T' T'' : Over S}
+    (φ : T'' ⟶ T') (ψ : T' ⟶ T) (χ : T'' ⟶ T) (h : φ.left ≫ ψ.left = χ.left) :
+    baseChangeMap f φ ≫ baseChangeMap f ψ = baseChangeMap f χ := by
+  rw [← baseChangeMap_comp]
+  congr 1
+  ext
+  exact h
+
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- A chart lift at a supplied stage persists at every later stage. This is
@@ -347,32 +356,20 @@ theorem openCover_map_lift_transport
       (T' := Over.mk (Spec.map (R.map (homOfLE (hij.trans hjl)))))
       (Over.homMk (Spec.map (R.map (homOfLE hkl)))
         (by dsimp; rw [← Spec.map_comp, ← R.map_comp]; rfl))
-    have ws : s ≫ q = v := by
-      rw [← baseChangeMap_comp]
-      congr 1
-      ext
+    have ws : s ≫ q = v := baseChangeMap_comp_eq f _ _ _ (by
       change Spec.map (R.map (homOfLE hkl)) ≫ Spec.map (R.map (homOfLE hjk)) =
         Spec.map (R.map (homOfLE hjl))
       rw [← Spec.map_comp, ← R.map_comp]
-      rfl
-    have wk : pk ≫ q = h := by
-      rw [← baseChangeMap_comp]
-      congr 1
-      ext
+      rfl)
+    have wk : pk ≫ q = h := baseChangeMap_comp_eq f _ _ _ (by
       change c.π.app (op k) ≫ Spec.map (R.map (homOfLE hjk)) = c.π.app (op j)
-      simpa using c.w (homOfLE hjk).op
-    have wl : pl ≫ v = h := by
-      rw [← baseChangeMap_comp]
-      congr 1
-      ext
+      simpa using c.w (homOfLE hjk).op)
+    have wl : pl ≫ v = h := baseChangeMap_comp_eq f _ _ _ (by
       change c.π.app (op l) ≫ Spec.map (R.map (homOfLE hjl)) = c.π.app (op j)
-      simpa using c.w (homOfLE hjl).op
-    have wp : pl ≫ s = pk := by
-      rw [← baseChangeMap_comp]
-      congr 1
-      ext
+      simpa using c.w (homOfLE hjl).op)
+    have wp : pl ≫ s = pk := baseChangeMap_comp_eq f _ _ _ (by
       change c.π.app (op l) ≫ Spec.map (R.map (homOfLE hkl)) = c.π.app (op k)
-      simpa using c.w (homOfLE hkl).op
+      simpa using c.w (homOfLE hkl).op)
     let Uk := Uj.pullback₁ q
     let Ul := Uj.pullback₁ v
     let Vk := Uk.pullback₁ pk
