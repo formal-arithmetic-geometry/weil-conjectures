@@ -80,6 +80,91 @@ private theorem weaklyEtale_pi {A : Type u} [CommRing A] {ι : Type u}
     (MorphismProperty.cancel_left_of_respectsIso (P := @WeaklyEtale) _ _).mp hw'
   exact (WeaklyEtale.Spec_iff _).mp this
 
+/-- A prime avoids the elements that are units modulo `I` iff it generizes a point of `V(I)`. -/
+private theorem disjoint_unitsModulo_iff {R : Type u} [CommRing R] (I : Ideal R)
+    (p : PrimeSpectrum R) :
+    Disjoint (((IsUnit.submonoid (R ⧸ I)).comap (Ideal.Quotient.mk I) : Submonoid R) : Set R)
+        p.asIdeal ↔
+      ∃ q : PrimeSpectrum R, I ≤ q.asIdeal ∧ p.asIdeal ≤ q.asIdeal := by
+  let S := (IsUnit.submonoid (R ⧸ I)).comap (Ideal.Quotient.mk I)
+  constructor
+  · intro hd
+    have hproper : p.asIdeal ⊔ I ≠ ⊤ := by
+      intro htop
+      obtain ⟨a, ha, b, hb, hab⟩ :=
+        Submodule.mem_sup.mp ((Ideal.eq_top_iff_one _).mp htop)
+      have hua : a ∈ S := by
+        change IsUnit (Ideal.Quotient.mk I a)
+        have heq : Ideal.Quotient.mk I a = 1 := by
+          have hh := congrArg (Ideal.Quotient.mk I) hab
+          simpa [Ideal.Quotient.eq_zero_iff_mem.mpr hb] using hh
+        rw [heq]
+        exact isUnit_one
+      exact Set.disjoint_left.mp hd hua ha
+    obtain ⟨q, hq, hpq⟩ := Ideal.exists_le_maximal (p.asIdeal ⊔ I) hproper
+    exact ⟨⟨q, hq.isPrime⟩, le_trans le_sup_right hpq, le_trans le_sup_left hpq⟩
+  · rintro ⟨q, hIq, hpq⟩
+    apply Set.disjoint_left.mpr
+    intro a ha hap
+    have hua : IsUnit (Ideal.Quotient.mk I a) := ha
+    let φ : (R ⧸ I) →+* (R ⧸ q.asIdeal) :=
+      Ideal.Quotient.factor hIq
+    have huq : IsUnit (Ideal.Quotient.mk q.asIdeal a) := by
+      exact hua.map φ
+    have hz : Ideal.Quotient.mk q.asIdeal a = 0 :=
+      Ideal.Quotient.eq_zero_iff_mem.mpr (hpq hap)
+    exact not_isUnit_zero (hz ▸ huq)
+
+/-- The closed localization and the principal opens `D(f_k)` form a pro-étale cover. -/
+private theorem closedLocalizationFamily_mem_proetalePrecoverage (R B : Type u) [CommRing R]
+    [CommRing B] [Algebra R B] (I : Ideal R)
+    [IsLocalization ((IsUnit.submonoid (R ⧸ I)).comap (Ideal.Quotient.mk I)) B]
+    {r : ℕ} (f : Fin r → R)
+    (hV : PrimeSpectrum.zeroLocus (I : Set R) =
+      PrimeSpectrum.zeroLocus (Set.range f))
+    (himage : Set.range (PrimeSpectrum.comap (algebraMap R B)) =
+      {p | ∃ q : PrimeSpectrum R, I ≤ q.asIdeal ∧ p.asIdeal ≤ q.asIdeal}) :
+    (closedLocalizationFamily R B f).presieve₀ ∈ Scheme.proetalePrecoverage (Spec (.of R)) := by
+  let S := (IsUnit.submonoid (R ⧸ I)).comap (Ideal.Quotient.mk I)
+  let E := closedLocalizationFamily R B f
+  have hc : ∀ x, ∃ j, x ∈ Set.range (E.f j) := by
+    intro x
+    by_cases hx : x ∈ PrimeSpectrum.zeroLocus (I : Set R)
+    · refine ⟨none, ?_⟩
+      change x ∈ Set.range (PrimeSpectrum.comap (algebraMap R B))
+      rw [himage]
+      exact ⟨x, hx, le_rfl⟩
+    · rw [hV] at hx
+      change ¬ Set.range f ⊆ x.asIdeal at hx
+      simp only [Set.range_subset_iff, SetLike.mem_coe, not_forall] at hx
+      obtain ⟨k, hk⟩ := hx
+      refine ⟨some k, ?_⟩
+      change x ∈ Set.range (PrimeSpectrum.comap
+        (algebraMap R (Localization.Away (f k))))
+      rw [PrimeSpectrum.localization_away_comap_range _ (f k)]
+      exact hk
+  have hw : ∀ j, WeaklyEtale (E.f j) := by
+    intro j
+    cases j with
+    | none =>
+      let := Algebra.WeaklyEtale.of_isLocalization R S B
+      exact inferInstanceAs
+        (WeaklyEtale (Spec.map (CommRingCat.ofHom (algebraMap R B))))
+    | some k =>
+      exact inferInstanceAs (WeaklyEtale (Spec.map
+        (CommRingCat.ofHom (algebraMap R (Localization.Away (f k))))))
+  have : Finite E.I₀ := inferInstanceAs (Finite (Option (Fin r)))
+  have hqc : ∀ j, QuasiCompact (E.f j) := by
+    intro j
+    cases j <;> dsimp [E, closedLocalizationFamily] <;> infer_instance
+  have : QuasiCompactCover E := by
+    constructor
+    intro U hU
+    exact IsCompactOpenCovered.of_finite_of_isSpectralMap
+      (fun j ↦ (E.f j).isSpectralMap) (fun x _ ↦ hc x) U.is_open' hU.isCompact
+  exact ⟨Scheme.presieve₀_mem_qcPrecoverage_iff.mpr inferInstance,
+    (Scheme.presieve₀_mem_precoverage_iff E).mpr ⟨hc, hw⟩⟩
+
 /-- Closed localization and preservation of the retraction property called w-contractibility. -/
 theorem wcontractible_closed_localization (R B : Type u) [CommRing R] [CommRing B]
     [Algebra R B] (I : Ideal R)
@@ -99,40 +184,10 @@ theorem wcontractible_closed_localization (R B : Type u) [CommRing R] [CommRing 
         g.FaithfullyFlat → g.WeaklyEtale → ∃ t : D →+* B, t.comp g = RingHom.id B) := by
   classical
   let S := (IsUnit.submonoid (R ⧸ I)).comap (Ideal.Quotient.mk I)
-  have hdisj (p : PrimeSpectrum R) :
-      Disjoint (S : Set R) p.asIdeal ↔
-        ∃ q : PrimeSpectrum R, I ≤ q.asIdeal ∧ p.asIdeal ≤ q.asIdeal := by
-    constructor
-    · intro hd
-      have hproper : p.asIdeal ⊔ I ≠ ⊤ := by
-        intro htop
-        obtain ⟨a, ha, b, hb, hab⟩ :=
-          Submodule.mem_sup.mp ((Ideal.eq_top_iff_one _).mp htop)
-        have hua : a ∈ S := by
-          change IsUnit (Ideal.Quotient.mk I a)
-          have heq : Ideal.Quotient.mk I a = 1 := by
-            have hh := congrArg (Ideal.Quotient.mk I) hab
-            simpa [Ideal.Quotient.eq_zero_iff_mem.mpr hb] using hh
-          rw [heq]
-          exact isUnit_one
-        exact Set.disjoint_left.mp hd hua ha
-      obtain ⟨q, hq, hpq⟩ := Ideal.exists_le_maximal (p.asIdeal ⊔ I) hproper
-      exact ⟨⟨q, hq.isPrime⟩, le_trans le_sup_right hpq, le_trans le_sup_left hpq⟩
-    · rintro ⟨q, hIq, hpq⟩
-      apply Set.disjoint_left.mpr
-      intro a ha hap
-      have hua : IsUnit (Ideal.Quotient.mk I a) := ha
-      let φ : (R ⧸ I) →+* (R ⧸ q.asIdeal) :=
-        Ideal.Quotient.factor hIq
-      have huq : IsUnit (Ideal.Quotient.mk q.asIdeal a) := by
-        exact hua.map φ
-      have hz : Ideal.Quotient.mk q.asIdeal a = 0 :=
-        Ideal.Quotient.eq_zero_iff_mem.mpr (hpq hap)
-      exact not_isUnit_zero (hz ▸ huq)
   have himage : Set.range (PrimeSpectrum.comap (algebraMap R B)) =
       {p | ∃ q : PrimeSpectrum R, I ≤ q.asIdeal ∧ p.asIdeal ≤ q.asIdeal} := by
     rw [PrimeSpectrum.localization_comap_range B S]
-    exact Set.ext (fun p ↦ hdisj p)
+    exact Set.ext (fun p ↦ disjoint_unitsModulo_iff I p)
   have hquot : ∃ e : (B ⧸ I.map (algebraMap R B)) ≃+* (R ⧸ I),
       ∀ a : R, e (Ideal.Quotient.mk _ (algebraMap R B a)) = Ideal.Quotient.mk I a := by
     let M := Algebra.algebraMapSubmonoid (R ⧸ I) S
@@ -144,44 +199,7 @@ theorem wcontractible_closed_localization (R B : Type u) [CommRing R] [CommRing 
     refine ⟨e.toRingEquiv, fun a ↦ ?_⟩
     exact e.apply_symm_apply (Ideal.Quotient.mk I a)
   refine ⟨PrimeSpectrum.localization_comap_isEmbedding B S, himage, hquot, ?_, ?_⟩
-  · let E := closedLocalizationFamily R B f
-    have hc : ∀ x, ∃ j, x ∈ Set.range (E.f j) := by
-      intro x
-      by_cases hx : x ∈ PrimeSpectrum.zeroLocus (I : Set R)
-      · refine ⟨none, ?_⟩
-        change x ∈ Set.range (PrimeSpectrum.comap (algebraMap R B))
-        rw [himage]
-        exact ⟨x, hx, le_rfl⟩
-      · rw [hV] at hx
-        change ¬ Set.range f ⊆ x.asIdeal at hx
-        simp only [Set.range_subset_iff, SetLike.mem_coe, not_forall] at hx
-        obtain ⟨k, hk⟩ := hx
-        refine ⟨some k, ?_⟩
-        change x ∈ Set.range (PrimeSpectrum.comap
-          (algebraMap R (Localization.Away (f k))))
-        rw [PrimeSpectrum.localization_away_comap_range _ (f k)]
-        exact hk
-    have hw : ∀ j, WeaklyEtale (E.f j) := by
-      intro j
-      cases j with
-      | none =>
-        let := Algebra.WeaklyEtale.of_isLocalization R S B
-        exact inferInstanceAs
-          (WeaklyEtale (Spec.map (CommRingCat.ofHom (algebraMap R B))))
-      | some k =>
-        exact inferInstanceAs (WeaklyEtale (Spec.map
-          (CommRingCat.ofHom (algebraMap R (Localization.Away (f k))))))
-    have : Finite E.I₀ := inferInstanceAs (Finite (Option (Fin r)))
-    have hqc : ∀ j, QuasiCompact (E.f j) := by
-      intro j
-      cases j <;> dsimp [E, closedLocalizationFamily] <;> infer_instance
-    have : QuasiCompactCover E := by
-      constructor
-      intro U hU
-      exact IsCompactOpenCovered.of_finite_of_isSpectralMap
-        (fun j ↦ (E.f j).isSpectralMap) (fun x _ ↦ hc x) U.is_open' hU.isCompact
-    exact ⟨Scheme.presieve₀_mem_qcPrecoverage_iff.mpr inferInstance,
-      (Scheme.presieve₀_mem_precoverage_iff E).mpr ⟨hc, hw⟩⟩
+  · exact closedLocalizationFamily_mem_proetalePrecoverage R B I f hV himage
   · intro hsplit D _ g hg hgw
     -- Use the finite product of Tag 0987 directly. Its component idempotents implement
     -- restriction to the D summand after localizing at the units modulo I.
