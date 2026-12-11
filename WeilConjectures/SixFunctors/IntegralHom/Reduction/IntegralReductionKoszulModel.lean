@@ -101,7 +101,7 @@ private theorem koszul_augmentation_tensor_quasiIso
   have (X : M) : PreservesColimitsOfSize.{0, 0} (MonoidalCategory.tensorRight X) :=
     preservesColimits_of_natIso (BraidedCategory.tensorLeftIsoTensorRight X)
   let f := PrincipalKoszulStrictReplacement.augmentation l E Y n
-  have hf := PrincipalKoszulStrictReplacement.augmentation_quasiIso l E Y n
+  have hf := PrincipalKoszulStrictReplacement.quasiIso_augmentation l E Y n
   have := kFlatTensorPreservesQuasiIsoIndependentCoefficients R P hP f hf
   exact PrincipalKoszulStrictReplacement.quasiIso_conjugate
     (CochainComplex.Monoidal.braiding P (PrincipalKoszulStrictReplacement.koszul l E Y n))
