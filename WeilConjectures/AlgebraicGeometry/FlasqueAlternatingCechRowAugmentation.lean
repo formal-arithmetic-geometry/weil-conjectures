@@ -163,7 +163,9 @@ theorem flasque_alternatingCech_row_augmentation
   have := hbq
   let E := HomologicalComplex.extendSingleIso ComplexShape.embeddingUpNat V 0 0 rfl
   let f := E.inv ≫ HomologicalComplex.extendMap b ComplexShape.embeddingUpNat
-  refine ⟨f, ?_, by dsimp [f]; infer_instance⟩
+  have : QuasiIso (HomologicalComplex.extendMap b ComplexShape.embeddingUpNat) :=
+    (HomologicalComplex.quasiIso_extendMap_iff b ComplexShape.embeddingUpNat).mpr hbq
+  refine ⟨f, ?_, quasiIso_comp E.inv _⟩
   dsimp only [f, HomologicalComplex.comp_f]
   rw [HomologicalComplex.extendSingleIso_inv_f,
     HomologicalComplex.extendMap_f b ComplexShape.embeddingUpNat (i := 0) (i' := 0) rfl]

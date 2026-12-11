@@ -41,6 +41,7 @@ theorem qcoh_acyclic_derived_sections_comparison_sheafification {X Y : Scheme.{u
   let F := RingedSpace.moduleDirectImage f.toLRSHom.toShHom
   let U := SheafOfModules.forget (moduleRings Y.toRingedSpace)
   let S := F ⋙ U
+  have : S.Additive := inferInstanceAs (F ⋙ U).Additive
   let a := PresheafOfModules.sheafification.{u} (𝟙 (moduleRings Y.toRingedSpace).obj)
   have : a.Additive := Functor.additive_of_preserves_binary_products a
   let I := CochainComplex.kInjectiveResolutionFunctor.{u} C
@@ -65,8 +66,10 @@ theorem qcoh_acyclic_derived_sections_comparison_sheafification {X Y : Scheme.{u
       S.rightDerivedFunctor).hom
   have : IsIso (Functor.whiskerLeft I β) := by
     have (K : CochainComplex C ℤ) : IsIso ((Functor.whiskerLeft I β).app K) := by
-      dsimp [β]
-      infer_instance
+      have hu : IsIso (S.rightDerivedFunctorUnit.app
+          ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj (I.obj K))) := inferInstance
+      rw [Functor.whiskerLeft_app, NatTrans.comp_app, NatTrans.comp_app]
+      exact IsIso.comp_isIso' inferInstance (IsIso.comp_isIso' hu inferInstance)
     exact NatIso.isIso_of_isIso_app _
   let eS : DerivedCategory.Q ⋙ S.rightDerivedFunctor ≅
       I ⋙ S.mapHomologicalComplex (ComplexShape.up ℤ) ⋙ DerivedCategory.Q :=

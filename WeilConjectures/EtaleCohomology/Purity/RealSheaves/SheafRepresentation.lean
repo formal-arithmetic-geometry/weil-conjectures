@@ -254,11 +254,11 @@ theorem exists_equivalence_isLisse_of_lisseMonodromy
         M.monoLinear π (F.obj.toLisse F.property) ((F.obj.stalk x).frobenius v) =
           fundamentalRep M D F.obj F.property (B.frobLift ^ m * B.geomHom h)
             (M.monoLinear π _ v) := by
-      rw [monoLinear_stalk_frobenius, map_mul, ← B.geomEquiv_apply h, Module.End.mul_apply,
+      rw [monoLinear_stalk_frobenius, map_mul, ← B.geomEquiv_apply h, mul_apply_eq_comp,
         fundamentalRep_geometric, show B.geomEquiv = D.geomEquiv from rfl,
         ContinuousMulEquiv.symm_apply_apply, map_pow, show B.frobLift = D.frobLift from rfl,
         fundamentalRep_frobLift]
-      rw [LinearEquiv.coe_pow, Module.End.pow_apply, LinearEquiv.coe_toLinearMap]
+      rw [FunLike.coe_pow_eq_iterate, pow_apply_eq_iterate, LinearEquiv.coe_toLinearMap]
       rfl
     let r : (e.functor.obj F).obj.V ≃ₗ[PadicAlgCl l] (e.functor.obj F).obj.V :=
       LinearEquiv.ofLinearMap (ρ c⁻¹) (ρ c)
@@ -268,7 +268,7 @@ theorem exists_equivalence_isLisse_of_lisseMonodromy
       ((f F).symm.trans r), fun v ↦ ?_⟩
     change ρ c⁻¹ ((f F).symm (M.monoLinear π _ ((F.obj.stalk x).frobenius v))) =
       ρ (W.frobenius x) (ρ c⁻¹ ((f F).symm (M.monoLinear π _ v)))
-    rw [key, hf', ← Module.End.mul_apply, ← Module.End.mul_apply, ← map_mul, ← map_mul, ← hc]
+    rw [key, hf', ← mul_apply_eq_comp, ← mul_apply_eq_comp, ← map_mul, ← map_mul, ← hc]
     congr 2
     group
   · -- duals

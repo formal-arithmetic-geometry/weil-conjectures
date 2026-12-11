@@ -9,7 +9,7 @@ public import WeilConjectures.CategoryTheory.SiteCoveringAxioms
 public import WeilConjectures.CategoryTheory.Sites.GeometricMorphism
 public import Mathlib.CategoryTheory.Sites.Point.Basic
 public import Mathlib.CategoryTheory.Limits.FilteredColimitCommutesFiniteLimit
-import Mathlib.CategoryTheory.ObjectProperty.FunctorCategory.PreservesLimits
+import Mathlib.CategoryTheory.ObjectProperty.FunctorCategory.ExactColimits
 import Mathlib.CategoryTheory.Functor.TypeValuedFlat
 import Mathlib.CategoryTheory.Sites.Point.Skyscraper
 

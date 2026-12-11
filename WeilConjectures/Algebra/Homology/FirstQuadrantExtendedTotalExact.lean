@@ -12,6 +12,7 @@ public import WeilConjectures.Mathlib.Algebra.Homology.ComplexShapeSigns
 public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 import WeilConjectures.FromJoel.Algebra.Homology.TotalComplex
 import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Basic
+import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
 
 /-! # Exactness of finite-diagonal totalization and extension
 
@@ -43,8 +44,10 @@ private theorem shortExact_total_aux
   let π := ComplexShape.π (ComplexShape.up ℕ) (ComplexShape.up ℕ) (ComplexShape.up ℕ)
   let J := {i : ℕ × ℕ // π i = n}
   have : Finite J := by
-    refine Set.Finite.to_subtype ((Set.finite_Iic (n, n)).subset ?_)
-    rintro ⟨p, q⟩ (h : p + q = n)
+    refine Finite.of_injective (β := Set.Iic (n, n)) (fun i ↦ ⟨i.1, ?_⟩)
+      (fun _ _ h ↦ Subtype.ext (Subtype.mk.inj h))
+    obtain ⟨⟨p, q⟩, h⟩ := i
+    change p + q = n at h
     simp only [Set.mem_Iic, Prod.mk_le_mk]
     omega
   have : HasFiniteBiproducts C := Abelian.hasFiniteBiproducts

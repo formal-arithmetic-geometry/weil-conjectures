@@ -180,7 +180,12 @@ noncomputable def smallCoherentOpenModulePresheaf :
     { toFun := fun a => (coherentOpenModuleShrinkEquiv X I U Fi φij W.unop).symm
         ((coherentOpenModulePresheaf X I U Fi φij).map f
           (coherentOpenModuleShrinkEquiv X I U Fi φij V.unop a))
-      map_add' := by intros; simp
+      map_add' := by
+        intro a b
+        change (coherentOpenModuleShrinkEquiv X I U Fi φij W.unop).symm
+          ((coherentOpenModulePresheaf X I U Fi φij).map f
+            (coherentOpenModuleShrinkEquiv X I U Fi φij V.unop (a + b))) = _
+        rw [map_add, map_add, map_add]
       map_smul' := by
         intro r a
         change (coherentOpenModuleShrinkEquiv X I U Fi φij W.unop).symm
@@ -193,7 +198,10 @@ noncomputable def smallCoherentOpenModulePresheaf :
     change (coherentOpenModuleShrinkEquiv X I U Fi φij V.unop).symm
       ((coherentOpenModulePresheaf X I U Fi φij).map (𝟙 V)
         (coherentOpenModuleShrinkEquiv X I U Fi φij V.unop a)) = a
-    simp
+    simp only [sheafCompose_obj_obj, op_unop, Functor.comp_obj, CommRingCat.forgetToRingCat_obj,
+      Functor.comp_map, CommRingCat.forgetToRingCat_map_hom, PresheafOfModules.map_id,
+      ModuleCat.restrictScalarsId'_inv_app, Shrink.linearEquiv_apply]
+    exact (coherentOpenModuleShrinkEquiv X I U Fi φij V.unop).symm_apply_apply a
   map_comp {V W Z} f g := by
     ext a
     change (coherentOpenModuleShrinkEquiv X I U Fi φij Z.unop).symm

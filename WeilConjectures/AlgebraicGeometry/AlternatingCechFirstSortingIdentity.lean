@@ -29,6 +29,15 @@ open CategoryTheory CategoryTheory.Limits Opposite
 
 namespace AlgebraicGeometry.Scheme
 
+private theorem cechStableSort_iff_eq_sort {I : Type*} [LinearOrder I] {n : ℕ}
+    {t : Fin n → I} {σ : Equiv.Perm (Fin n)} : cechStableSort t σ ↔ σ = Tuple.sort t := by
+  rw [Tuple.eq_sort_iff, cechStableSort]
+  refine and_congr_right fun _ ↦ ⟨fun h i j hij he ↦ ?_, fun h i j hij he ↦ ?_⟩
+  · rcases hij.lt_or_eq with hlt | rfl
+    · exact (h i j hlt he).le
+    · exact le_rfl
+  · exact lt_of_le_of_ne (h hij.le he) (σ.injective.ne hij.ne)
+
 private noncomputable def partialSortingValue (X : Scheme.{u}) {I : Type v}
     [LinearOrder I] (U : I → X.Opens) (F : X.Opensᵒᵖ ⥤ AddCommGrpCat.{w})
     (S : SiteCechComplex U (fun i ↦ homOfLE (le_top : U i ≤ ⊤)))
@@ -80,7 +89,7 @@ private theorem partialSortingValue_zero (X : Scheme.{u}) {I : Type v}
   change (∀ t : Fin (p + 1) → I, F.obj (op (S.W p t))) at s
   funext t
   simp only [partialSortingValue, partialFilter_zero]
-  simp only [cechStableSort, ← Tuple.eq_sort_iff]
+  simp only [cechStableSort_iff_eq_sort]
   simp only [ite_and, Finset.sum_ite_irrel]
   simp only [Finset.sum_const_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
     Equiv.Perm.sign_refl, Units.val_one, one_smul]

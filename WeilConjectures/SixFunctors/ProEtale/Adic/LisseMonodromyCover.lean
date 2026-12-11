@@ -202,7 +202,7 @@ theorem isIso_globalSectionsToUpperStar_app_adicConstantSheaf {Z : Scheme.{u}}
   have hinj : Function.Injective φ := by
     rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
     intro m hm
-    obtain ⟨c, rfl⟩ := (finrank_eq_one_iff_of_nonzero' v hv).1 h₁ m
+    obtain ⟨c, rfl⟩ := (finrank_eq_one_iff_of_ne_zero' v hv).1 h₁ m
     rw [map_smul, smul_eq_zero] at hm
     rcases hm with hc | hc
     · rw [hc, zero_smul]

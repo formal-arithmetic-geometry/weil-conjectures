@@ -569,7 +569,7 @@ theorem integralMatrix_pivot_data (X : Scheme.{u}) {n t : ℕ}
     have hmem (a b : O) (h : ‖(a : E)‖ = ‖(b : E)‖) (hb : (b : E) ≠ 0) :
         (a : E) / b ∈ O := by
       change ‖(a : E) / b‖₊ ≤ 1
-      rw [← NNReal.coe_le_coe, coe_nnnorm, NNReal.coe_one, norm_div, h,
+      rw [← NNReal.coe_le_coe, coe_nnNorm, NNReal.coe_one, norm_div, h,
         div_self (norm_ne_zero_iff.mpr hb)]
     have hp'0 (x : X) : (regularCoefficient X O p' x : E) ≠ 0 := by
       rw [hp']
@@ -973,7 +973,7 @@ theorem exists_cover_isIntegralConstModule_of_presentation (ϖ : continuousInteg
     ∃ V : Scheme.Cover.{u} Scheme.proetalePrecoverage X, ∀ k,
       IsIntegralConstModule ℓ E ϖ (V.X k) ((V.f k)^*⟦integralCoeff ℓ E⟧.obj (cokernel a)) := by
   induction n using Nat.strong_induction_on with
-  | h n IH =>
+  | ind n IH =>
     intro X A B a hA hB hC
     obtain ⟨V, hV⟩ := integralMatrix_pivot_cover_pow ℓ E ϖ hval hϖ n X A B a hA hB hC
     refine exists_cover_of_forall_exists_cover (integralCoeff ℓ E) (cokernel a)
@@ -1086,7 +1086,7 @@ lemma exists_norm_eq_pow_of_maximalIdeal_eq_span (ϖ : integers ℓ E)
     simp only [N, MulMemClass.coe_mul, map_mul, norm_mul]
   have hN_le (x : integers ℓ E) : N x ≤ 1 := by
     have h := (mem_integers_iff ℓ E (x : E)).mp x.2
-    rwa [← NNReal.coe_le_coe, coe_nnnorm, NNReal.coe_one] at h
+    rwa [← NNReal.coe_le_coe, coe_nnNorm, NNReal.coe_one] at h
   have hN_pos (x : integers ℓ E) (hx : x ≠ 0) : 0 < N x := by
     refine norm_pos_iff.mpr fun h ↦ hx ?_
     exact Subtype.ext ((map_eq_zero_iff _ (algebraMap E (PadicAlgCl ℓ)).injective).mp h)
@@ -1104,7 +1104,7 @@ lemma exists_norm_eq_pow_of_maximalIdeal_eq_span (ϖ : integers ℓ E)
   have hNϖ : N ϖ < 1 := by
     refine lt_of_le_of_ne (hN_le ϖ) fun h ↦ (IsLocalRing.mem_maximalIdeal _).mp hϖm ?_
     have hmem : ((ϖ : E))⁻¹ ∈ integers ℓ E := by
-      rw [mem_integers_iff, ← NNReal.coe_le_coe, coe_nnnorm, NNReal.coe_one, map_inv₀,
+      rw [mem_integers_iff, ← NNReal.coe_le_coe, coe_nnNorm, NNReal.coe_one, map_inv₀,
         norm_inv]
       exact inv_le_one_of_one_le₀ h.ge
     have hne : (ϖ : E) ≠ 0 := fun h' ↦ hϖ0 (Subtype.ext h')

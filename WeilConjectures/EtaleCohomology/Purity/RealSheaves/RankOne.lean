@@ -159,7 +159,7 @@ theorem exists_pow_eq_one_of_continuous (χ : W.carrier →* (PadicAlgCl l)ˣ)
       (Fact.out : l.Prime).ne_zero)
     rw [Subgroup.mem_comap]
     change (((ψ g : E) - 1) / ((l : E) ^ 2)) ∈ PadicAlgCl.integers l E ↔ _
-    rw [PadicAlgCl.mem_integers_iff, ← NNReal.coe_le_coe, coe_nnnorm, map_div₀, map_sub, map_one,
+    rw [PadicAlgCl.mem_integers_iff, ← NNReal.coe_le_coe, coe_nnNorm, map_div₀, map_sub, map_one,
       map_pow, map_natCast, IntermediateField.algebraMap_apply, hψ, norm_div, norm_pow,
       NNReal.coe_one, div_le_one (pow_pos hl0 2)]
   have hHopen : IsOpen (H : Set W.geometric) := by

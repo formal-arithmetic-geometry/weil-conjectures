@@ -123,6 +123,6 @@ theorem scalar_section_ordinary_normalized_map (T : Scheme.{u})
         simp [Mod.extendUnit_hom]
         rfl
       convert hg using 1 <;>
-        simp [ordinary, bridge, J, sectionQuotient, hunit] <;> try rfl
+        simp [ordinary, bridge, J, sectionQuotient, hunit] <;> rfl
 
 end AlgebraicGeometry.ProEtale.QuotientSectionTensor

@@ -29,7 +29,7 @@ open CategoryTheory CategoryTheory.Limits
 noncomputable section
 namespace AlgebraicGeometry.SingleComplexBaseChange
 
-attribute [local instance_reducible] Scheme.Modules TopCat.Sheaf
+attribute [local instance_reducible] Scheme.Modules
 attribute [local implicit_reducible] DerivedCategory
   HomotopyCategory DerivedCategory.Q DerivedCategory.Qh
 

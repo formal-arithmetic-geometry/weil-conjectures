@@ -36,6 +36,31 @@ namespace AlgebraicGeometry
 
 open Scheme Etale
 
+/-- Introduce the strictly henselian local rings of
+`Etale.projectiveLine_strictLocal_modelComparison` for an arbitrary remaining property `P`.
+Stated generically so that the kernel does not recheck the remaining property at each
+existential. -/
+private theorem exists_strictLocalModel_of
+    (P : ∀ (A B : Type u) (_ : CommRing A) (_ : CommRing B) (_ : HenselianLocalRing A)
+      (_ : HenselianLocalRing B) (_ : IsSepClosed (IsLocalRing.ResidueField A))
+      (_ : IsSepClosed (IsLocalRing.ResidueField B)) (φ : A →+* B) (_ : IsLocalHom φ), Prop)
+    (A B : Type u) (cA : CommRing A) (cB : CommRing B) (hA : HenselianLocalRing A)
+    (hB : HenselianLocalRing B) (sA : IsSepClosed (IsLocalRing.ResidueField A))
+    (sB : IsSepClosed (IsLocalRing.ResidueField B)) (φ : A →+* B) (hφ : IsLocalHom φ)
+    (h : P A B cA cB hA hB sA sB φ hφ) :
+    ∃ (A B : Type u) (cA : CommRing A) (cB : CommRing B),
+      letI := cA
+      letI := cB
+      ∃ (hA : HenselianLocalRing A) (hB : HenselianLocalRing B),
+        letI := hA
+        letI := hB
+        ∃ (sA : IsSepClosed (IsLocalRing.ResidueField A))
+          (sB : IsSepClosed (IsLocalRing.ResidueField B)),
+          letI := sA
+          letI := sB
+          ∃ (φ : A →+* B) (hφ : IsLocalHom φ), P A B cA cB hA hB sA sB φ hφ :=
+  ⟨A, B, cA, cB, hA, hB, sA, sB, φ, hφ, h⟩
+
 /-- The stalk exchange and the residue-field pullback admit a common strict-local model.
 No equivalence between local stalks and closed-fibre cohomology is asserted here, and
 no strict-local exchange hypothesis is assumed (Stacks, Tags 095T, 03Q9, 04DY). -/
@@ -99,30 +124,17 @@ theorem Etale.projectiveLine_strictLocal_modelComparison
                 (∀ y, b₂ (Etale.cohomologyMap (ProjectiveSpace.map _ i₀) G₀ q y) =
                   Etale.cohomologyMap (ProjectiveSpace.map _ ι) G q (b₁ y)) := by
   let ν := Spec.map (CommRingCat.ofHom (algebraMap k' (AlgebraicClosure k')))
-  let s := ν ≫ ι ≫ σ
   obtain ⟨A, B, cA, cB, hA, hB, sA, sB, φ, hφ, eA, eB,
       ρA, ρB, hUA, hUB, hbase, hρA, hρB, hρ⟩ :=
     Etale.projectiveLine_compatibleStrictHenselizationResidues σ τ ι hι hσ hτ ν
-  let := cA
-  let := cB
-  let : HenselianLocalRing A := hA
-  let : HenselianLocalRing B := hB
-  let : IsSepClosed (IsLocalRing.ResidueField A) := sA
-  let : IsSepClosed (IsLocalRing.ResidueField B) := sB
-  let := hφ
-  let := hUA
-  let := hUB
-  let F₀ := (ProjectiveSpace.map _ (eA.hom ≫ strictLocalizationToBase s))^*[
-    ModuleCat.{u + 1} Λ].obj F
-  have hF₀ : IsTorsionModuleSheaf F₀ := inferInstance
   obtain ⟨a₁, a₂, ha⟩ :=
     Etale.projectiveLine_strictLocal_stalkExchangeComparison Λ sq σ τ ι hι ν eA eB φ
       ρA ρB hbase hρA hρB hρ F q
   obtain ⟨b₁, b₂, hb⟩ :=
     Etale.projectiveLine_residueCohomologyComparison Λ (A := A) (B := B)
-      (eA.hom ≫ strictLocalizationToBase s) φ σ ι ρA ρB hρA hρ F q
-  exact ⟨A, B, inferInstanceAs (CommRing A), inferInstanceAs (CommRing B),
-    hA, hB, sA, sB, φ, hφ, F₀, hF₀, a₁, a₂, b₁, b₂, ha, hb⟩
+      (eA.hom ≫ strictLocalizationToBase (ν ≫ ι ≫ σ)) φ σ ι ρA ρB hρA hρ F q
+  refine exists_strictLocalModel_of _ A B cA cB hA hB sA sB φ hφ ?_
+  exact ⟨_, inferInstance, a₁, a₂, b₁, b₂, ha, hb⟩
 
 
 end AlgebraicGeometry

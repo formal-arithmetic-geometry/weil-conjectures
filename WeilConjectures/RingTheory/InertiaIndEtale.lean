@@ -303,7 +303,7 @@ theorem isIntegralElem_residueField_inertiaInvariants [Q.IsMaximal] (m : Ideal R
     (IsLocalization.AtPrime.equivQuotMaximalIdeal Q (Localization.AtPrime Q)).symm.toRingEquiv
   let g := e.toRingHom.comp f
   have hg : Function.Injective g := e.injective.comp f.injective
-  have : Algebra.IsIntegral R (integralClosure R Ω) := integralClosure.AlgebraIsIntegral
+  have : Algebra.IsIntegral R (integralClosure R Ω) := integralClosure.algebraIsIntegral
   have : Algebra.IsIntegral ℤ (integralClosure R Ω ⧸ Q) := Algebra.IsIntegral.trans (R ⧸ m)
   obtain ⟨p, hp, hpy⟩ := Algebra.IsIntegral.isIntegral (R := ℤ) (g y)
   refine ⟨p, hp, hg ?_⟩

@@ -257,7 +257,7 @@ theorem Scheme.Hom.degree_tensorPow (f : X ⟶ Spec (.of K)) [IsProper f] (M : X
       rw [Polynomial.add_comp, Polynomial.coeff_add, hp, hq, Polynomial.coeff_add, mul_add]
     | monomial m a =>
       simp only [Polynomial.monomial_comp, mul_pow, ← Polynomial.C_pow, ← mul_assoc,
-        ← Polynomial.C_mul, Polynomial.coeff_C_mul_X_pow, Polynomial.coeff_monomial]
+        ← Polynomial.C_mul, Polynomial.coeff_C_mul_X_pow, Polynomial.coeff_monomial_apply]
       split_ifs with h₁ h₂ h₂
       · subst h₁; ring
       · exact absurd h₁.symm h₂
@@ -748,7 +748,7 @@ theorem Scheme.Hom.fwdDiff_iter_eulerChar_tensorObj_tensorPow [IsIntegral Y]
   -- compare the coefficients of `X ^ g`
   have hcoeff : PE.coeff g = r * PO.coeff g := by
     rw [← Polynomial.coeff_comp_X_add_C_of_natDegree_le hPE ((c * m : ℕ) : ℚ), hpoly,
-      Polynomial.coeff_add, Polynomial.coeff_smul, Polynomial.coeff_sub,
+      Polynomial.coeff_add, AddMonoidAlgebra.coeff_smul_apply, Polynomial.coeff_sub,
       Polynomial.coeff_eq_zero_of_degree_lt hPC, Polynomial.coeff_eq_zero_of_degree_lt hPK]
     simp [g]
   have hdeg := f.degree_eq_factorial_mul_coeff M hPO hPO'

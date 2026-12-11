@@ -123,7 +123,7 @@ lemma f_one_left (ρ : Gal(L/K)) : f 1 ρ = f 1 1 := by
 
 lemma U_mul_U (σ τ : Gal(L/K)) : U f σ * U f τ = mulOp (f σ τ : L) * U f (σ * τ) := by
   refine LinearMap.ext fun w ↦ funext fun π ↦ ?_
-  simp only [Module.End.mul_apply, U_apply, mulOp_apply, map_mul, mul_inv_rev]
+  simp only [mul_apply_eq_comp, U_apply, mulOp_apply, map_mul, mul_inv_rev]
   have e₁ : σ⁻¹ * π = τ * (τ⁻¹ * (σ⁻¹ * π)) := by group
   have e₂ : τ⁻¹ * σ⁻¹ * π = τ⁻¹ * (σ⁻¹ * π) := by group
   rw [e₂]
@@ -470,7 +470,7 @@ theorem exists_eq_of_isCocycle {K L : Type*} [Field K] [Field L] [Algebra K L]
     rw [← htower, ← hn] at this
     nlinarith
   have hv0 : (⟨v, hvS⟩ : S) ≠ 0 := by simpa using hw₀
-  have hline := (finrank_eq_one_iff_of_nonzero' _ hv0).1 hS1
+  have hline := (finrank_eq_one_iff_of_ne_zero' _ hv0).1 hS1
   -- the operators `U σ` act on `v` by scalars `c σ`
   choose c hc using fun σ ↦ hline ⟨(U f σ) v, hSA ⟨U f σ, U_mem hf σ⟩ hvS⟩
   have hc' (σ : Gal(L/K)) : c σ • v = U f σ v := congrArg Subtype.val (hc σ)

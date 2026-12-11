@@ -64,6 +64,7 @@ noncomputable abbrev mapHomologicalComplexCompHom (K : CochainComplex C ℤ) :
     (mapHomologicalComplexCompIso (Iso.refl (G₁ ⋙ G₂)) (.up ℤ)).inv.app K
 
 omit [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ C), GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄] in
+omit [∀ (X₁ : C), PreservesColimit (empty C) ((curriedTensor C).obj X₁)] in
 /-- On the summand `K.X p ⊗ L.X q`, the tensor product of morphisms of cochain complexes is the
 tensor product of their components. -/
 @[reassoc]

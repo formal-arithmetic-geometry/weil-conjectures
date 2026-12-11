@@ -28,7 +28,7 @@ attribute [local irreducible] evaluation transition tensorSection ordinaryEvalua
 attribute [local irreducible] coefficientMap systemRing evalSection rings ringPresheaf
 attribute [local irreducible] Functor.ofSequence Functor.ofOpSequence Prod.sectR
 attribute [local implicit_reducible] SheafOfModules.toSheaf SheafOfModules.forget
-attribute [local implicit_reducible] PresheafOfModules.toPresheaf CategoryTheory.sheafCompose
+attribute [local implicit_reducible] PresheafOfModules.toPresheaf
 attribute [local implicit_reducible] SheafOfModules.restrictScalars
 attribute [local implicit_reducible] PresheafOfModules.restrictScalars
 attribute [local implicit_reducible] PresheafOfModules.restrictScalarsObj

@@ -70,8 +70,8 @@ lemma LinearMap.bijective_of_sub_mem_maximalIdeal_smul_top {V : Type*} [AddCommG
     Function.Bijective u := by
   refine OrzechProperty.bijective_of_surjective_endomorphism u ?_
   rw [← LinearMap.range_eq_top, ← top_le_iff]
-  refine Submodule.le_of_le_smul_of_le_jacobson_bot (Module.finite_def.mp inferInstance)
-    (IsLocalRing.maximalIdeal_le_jacobson ⊥) fun x _ ↦ ?_
+  refine Submodule.le_of_le_smul_of_le_jacobson (Module.finite_def.mp inferInstance)
+    (IsLocalRing.ringJacobson_eq_maximalIdeal A).ge fun x _ ↦ ?_
   have hx : x = u x - (u x - x) := by abel
   rw [hx]
   exact Submodule.sub_mem _ (Submodule.mem_sup_left (LinearMap.mem_range_self u x))
@@ -105,7 +105,7 @@ lemma LinearMap.free_and_finite_ker_of_isIdempotentElem {V : Type*} [AddCommGrou
     Module.Free A (LinearMap.ker p) ∧ Module.Finite A (LinearMap.ker p) := by
   have hmem (y : V) : (LinearMap.id - p : V →ₗ[A] V) y ∈ LinearMap.ker p := by
     have := LinearMap.congr_fun hp y
-    simp only [Module.End.mul_apply] at this
+    simp only [mul_apply_eq_comp] at this
     simp [this]
   refine (LinearMap.ker p).free_and_finite_of_retraction
     ((LinearMap.id - p).codRestrict _ hmem) (LinearMap.ext fun ⟨y, hy⟩ ↦ Subtype.ext ?_)

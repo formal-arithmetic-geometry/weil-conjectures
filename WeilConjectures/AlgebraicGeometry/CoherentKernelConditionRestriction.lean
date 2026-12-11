@@ -199,7 +199,19 @@ theorem coherent_kernel_condition_restriction (X : Scheme.{u}) (F : X.Modules)
     (f : SheafOfModules.free (R := W.toScheme.ringCatSheaf.over V)
       (ULift.{u} (Fin n)) ⟶ ((Scheme.Modules.restrictFunctor W.ι).obj F).over V) :
     (kernel f).IsFiniteType := by
+  have hVS : ∀ Y : Over V, HasSheafify
+      (((Opens.grothendieckTopology W).over V).over Y) AddCommGrpCat.{u} := fun _ ↦ inferInstance
+  have hVW : ∀ Y : Over V, (((Opens.grothendieckTopology W).over V).over Y).WEqualsLocallyBijective
+      AddCommGrpCat.{u} := fun _ ↦ inferInstance
   let U : X.Opens := W.ι ''ᵁ V
+  have hUS : ∀ Y : Over U, HasSheafify
+      (((Opens.grothendieckTopology X).over U).over Y) AddCommGrpCat.{u} := fun _ ↦ inferInstance
+  have hUW : ∀ Y : Over U, (((Opens.grothendieckTopology X).over U).over Y).WEqualsLocallyBijective
+      AddCommGrpCat.{u} := fun _ ↦ inferInstance
+  have : HasWeakSheafify ((Opens.grothendieckTopology X).over U) AddCommGrpCat.{u} :=
+    inferInstance
+  have : HasWeakSheafify ((Opens.grothendieckTopology W).over V) AddCommGrpCat.{u} :=
+    inferInstance
   let s : V.toScheme ≅ U.toScheme := W.ι.isoImage V
   let E := ((Scheme.Modules.overEquiv U).trans (restrictionEquivalence s)).trans
     (Scheme.Modules.overEquiv V).symm
@@ -231,6 +243,9 @@ theorem coherent_kernel_condition_restriction (X : Scheme.{u}) (F : X.Modules)
     finiteType_equivOverInverse V
       ((Scheme.Modules.restrictFunctor s.hom).obj
         ((Scheme.Modules.overEquiv U).functor.obj (kernel g)))
+  have : T.PreservesZeroMorphisms :=
+    Functor.preservesZeroMorphisms_of_full T
+  have : HasKernel (T.map g) := inferInstance
   let ek : T.obj (kernel g) ≅ kernel f :=
     PreservesKernel.iso T g ≪≫
       kernel.mapIso (T.map g) f efree.symm eF (by simp [g])

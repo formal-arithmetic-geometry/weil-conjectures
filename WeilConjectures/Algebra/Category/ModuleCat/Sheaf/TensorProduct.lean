@@ -47,7 +47,7 @@ open scoped ChangeOfRings
 variable {R₁ R₂ : Sheaf J CommRingCat.{u}} (α : R₁ ⟶ R₂)
   (M : SheafOfModules.{u} (𝓡 R₁))
 
-local instance {X Y : Cᵒᵖ} (f : X ⟶ Y) :
+noncomputable local instance {X Y : Cᵒᵖ} (f : X ⟶ Y) :
     Module (R₁.obj.obj Y)
       ((ModuleCat.restrictScalars ((𝓡 R₁).obj.map f).hom).obj (M.val.obj Y)) :=
   inferInstanceAs (Module (R₁.obj.obj Y) (M.val.obj Y))
@@ -74,7 +74,7 @@ theorem exists_changeOfRingsMap {X Y : Cᵒᵖ} (f : X ⟶ Y) :
           M.val.map f m
         map_add' := by
           intro m n
-          simp [TensorProduct.tmul_add]
+          rw [map_add, TensorProduct.tmul_add]
         map_smul' := by
           intro r m
           change (1 : R₂.obj.obj Y) ⊗ₜ[R₁.obj.obj Y, (α.hom.app Y).hom]
@@ -143,6 +143,7 @@ theorem changeOfRingsMap_comp {X Y Z : Cᵒᵖ} (f : X ⟶ Y) (g : Y ⟶ Z) :
   change _ = changeOfRingsMap α M g _
   rw [changeOfRingsMap_tmul]
   simp
+  rfl
 
 /-- Sectionwise change of rings with the induced restrictions, before sheafification. -/
 noncomputable def changeOfRingsPresheaf : PresheafOfModules.{u} (𝓡 R₂).obj where

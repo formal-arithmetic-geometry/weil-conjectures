@@ -6,6 +6,7 @@ Authors: Bin Wu
 
 module
 
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
 public import Mathlib.Topology.Sheaves.Abelian
 
 /-!

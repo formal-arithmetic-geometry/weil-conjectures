@@ -142,7 +142,7 @@ theorem isReduced_iff_serreR_zero_and_serreS_one (R : Type u) [CommRing R]
         IsReduced (Localization.AtPrime p) := by
       intro n
       induction n using Nat.strong_induction_on with
-      | h n ih =>
+      | ind n ih =>
         intro p hp hn
         by_cases hz : n = 0
         · subst n

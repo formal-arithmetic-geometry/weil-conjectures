@@ -78,8 +78,8 @@ theorem openImmersion_tensor_vanishing_test {X Y : Scheme.{u}} (j : Y ⟶ X)
   obtain ⟨C, hC, ⟨eC⟩, hz⟩ := h
   let T := Scheme.Modules.tensorPullback j
   have : T.IsLeftAdjoint := ⟨_, Scheme.Modules.nonempty_tensorPullbackAdjunction j⟩
-  have : T.Additive := CategoryTheory.rightExactFunctor_le_additiveFunctor _ _ _
-    (by rw [CategoryTheory.rightExactFunctor_iff]; infer_instance)
+  have : T.Additive := CategoryTheory.preservesFiniteColimits_le_additiveFunctor _ _ _
+    (by rw [ObjectProperty.preservesFiniteColimits_iff]; infer_instance)
   let t : T ≅ R := (Scheme.Modules.nonempty_tensorPullbackAdjunction j).some.leftAdjointUniq
     (Scheme.Modules.restrictAdjunction j)
   have hTC : CochainComplex.IsKFlatTensor (R := Y.sheaf)

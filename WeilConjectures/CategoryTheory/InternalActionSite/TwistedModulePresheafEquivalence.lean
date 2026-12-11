@@ -65,7 +65,7 @@ private noncomputable def extend (R : Cᵒᵖ ⥤ RingCat.{u})
       M.action.act _ g.unop.label
         (M.val.map g.unop.base.op
           (M.action.act _ f.unop.label (M.val.map f.unop.base.op m)))
-    rw [M.action.naturality, map_mul, Module.End.mul_apply]
+    rw [M.action.naturality, map_mul, mul_apply_eq_comp]
     rw [op_comp, M.val.map_comp_apply]
 
 private noncomputable def extendMap (R : Cᵒᵖ ⥤ RingCat.{u})
@@ -297,7 +297,7 @@ private theorem matching_sheaf_iff (R : Cᵒᵖ ⥤ RingCat.{u})
           (M.val.map g.base.op (M.action.act (op Y.base) f.label (x f.base _)))
       have ht := hx.to_sieveCompatible f.base g.base ((hmem Y f).1 hf)
       change x (g.base ≫ f.base) _ = M.val.map g.base.op (x f.base _) at ht
-      rw [ht, M.action.naturality, map_mul, Module.End.mul_apply]
+      rw [ht, M.action.naturality, map_mul, mul_apply_eq_comp]
     obtain ⟨m, hm, hu⟩ := h y hy
     have hm' : x.IsAmalgamation m := by
       intro Y f hf

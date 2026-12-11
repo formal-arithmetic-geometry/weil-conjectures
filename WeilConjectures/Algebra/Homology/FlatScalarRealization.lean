@@ -88,7 +88,7 @@ instance flatScalarExtension_additive : (flatScalarExtension J α).Additive wher
         ((sheafCompose J (forget₂ CommRingCat RingCat)).obj R)
       dsimp [L]
       infer_instance
-    have : L.Additive := leftExactFunctor_le_additiveFunctor _ _ L this
+    have : L.Additive := CategoryTheory.preservesFiniteLimits_le_additiveFunctor _ _ L this
     change L.map (t (f + g)) = L.map (t f) + L.map (t g)
     rw [ht, L.map_add]
 

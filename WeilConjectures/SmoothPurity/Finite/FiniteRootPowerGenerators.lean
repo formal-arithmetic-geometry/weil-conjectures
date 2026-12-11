@@ -31,7 +31,7 @@ attribute [local irreducible] completedIntegralCoefficientSheafUnrestricted
 
 attribute [local implicit_reducible] integralCoefficientSheaf integralCoefficientCommRingSheaf
   purTwistFiniteOne purTwistIntegralOne purTwistIntegralTensor purTwistZlModule
-  ModuleCat.restrictScalars ModuleCat.RestrictScalars.obj' sheafCompose
+  ModuleCat.restrictScalars ModuleCat.RestrictScalars.obj'
   scalarTensorPower siteSheafTensorRight PresheafOfModules.ofPresheaf
   SheafOfModules.restrictScalars PresheafOfModules.restrictScalars
   PresheafOfModules.restrictScalarsObj

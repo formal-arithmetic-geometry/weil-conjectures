@@ -41,9 +41,8 @@ theorem scalar_unit_cohomology_coordinates {k : Type u} [Field k] {X : Scheme.{u
   let : EnoughInjectives (SheafOfModules.{u} (moduleRings X.toRingedSpace)) :=
     (RingedSpace.moduleSheaves_abelian_enoughInjectives X.toRingedSpace).2
   let S := RingedSpace.globalSectionsFunctor X.toRingedSpace
-  let : PreservesFiniteLimits S := by
-    dsimp [S, RingedSpace.globalSectionsFunctor]
-    infer_instance
+  let : PreservesFiniteLimits S :=
+    inferInstanceAs (PreservesFiniteLimits (SheafOfModules.evaluation X.ringCatSheaf (op ⊤)))
   let e := (ModuleCat.restrictScalars (scalarMap f ⊤)).mapIso
     (S.rightDerivedZeroIsoSelf.app (SheafOfModules.unit X.ringCatSheaf))
   let c := LinearEquiv.ofBijective (scalarUnitLinear f).hom h

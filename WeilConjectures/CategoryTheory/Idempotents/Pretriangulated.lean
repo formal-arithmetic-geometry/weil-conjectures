@@ -216,8 +216,8 @@ variable (C) in
 /-- The distinguished triangles of the Karoubi envelope: the retracts, in the category of
 triangles, of images of distinguished triangles of `C`. -/
 def distinguishedTriangles : Set (Triangle (Karoubi C)) :=
-  fun T ↦ ∃ (T' : Triangle C) (_ : T' ∈ distTriang C),
-    Nonempty (Retract T ((toKaroubi C).mapTriangle.obj T'))
+  {T | ∃ (T' : Triangle C) (_ : T' ∈ distTriang C),
+    Nonempty (Retract T ((toKaroubi C).mapTriangle.obj T'))}
 
 lemma isomorphic_distinguished (T₁ : Triangle (Karoubi C)) (h₁ : T₁ ∈ distinguishedTriangles C)
     (T₂ : Triangle (Karoubi C)) (e : T₂ ≅ T₁) : T₂ ∈ distinguishedTriangles C := by

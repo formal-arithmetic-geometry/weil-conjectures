@@ -314,7 +314,7 @@ theorem eval_ne_zero_of_differentiableOn_tprod_inv {J : Type*} {P : J → Polyno
     (hF : ∀ n, coeff n (∏' i, (P i : ℂ⟦X⟧)⁻¹) = iteratedDeriv n g 0 / n.factorial) (j : J)
     {z : ℂ} (hz : ‖z‖ₑ < R) : (P j).eval z ≠ 0 :=
   eval_ne_zero_of_lt_radius_tprod_inv hP hf hmul j <|
-    (enorm_eq_nnnorm z ▸ hz).trans_le (le_radius_of_differentiableOn hg hF)
+    (eNorm_eq_nnNorm z ▸ hz).trans_le (le_radius_of_differentiableOn hg hF)
 
 
 end Nonneg

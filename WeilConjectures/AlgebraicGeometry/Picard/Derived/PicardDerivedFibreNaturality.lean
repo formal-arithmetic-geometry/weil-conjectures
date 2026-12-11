@@ -6,6 +6,7 @@ Authors: Bin Wu
 module
 
 public import WeilConjectures.AlgebraicGeometry.Picard.Derived.PicardDerivedFibreResidueBridge
+import WeilConjectures.AlgebraicGeometry.Picard.Derived.PicardDerivedFibreResidueGeometricCompatibility
 
 /-! # Geometric naturality before choosing affine models
 
@@ -61,8 +62,8 @@ theorem picard_derived_fibre_naturality
                   (ui i) (hui i))).left) 1 (e z) := by
   classical
   dsimp only
-  obtain ⟨U, hwU, hU, p, hp, hprime, K, C, hK, hC, m, m', φ, e, ei, hfamily⟩ :=
-    picard_derived_fibre_residue_bridge f Xi fi ui hui L W k w s hw τ
-  exact ⟨e, fun i ↦ ⟨ei i, (hfamily i).2.1⟩⟩
+  obtain ⟨e, ei, he⟩ :=
+    picard_derived_fibre_residue_geometric_compatibility f Xi fi ui hui L W k w s hw τ
+  exact ⟨e, fun i ↦ ⟨ei i, he i⟩⟩
 
 end AlgebraicGeometry.Scheme

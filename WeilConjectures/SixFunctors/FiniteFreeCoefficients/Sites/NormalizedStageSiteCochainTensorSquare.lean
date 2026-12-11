@@ -116,7 +116,8 @@ theorem map_ιMapBifunctor_mapHomologicalComplexδ (G : C ⥤ D) [G.Additive] [G
   HomologicalComplex.map_ιMapBifunctor_mapBifunctorComparisonX
     (Functor.OplaxMonoidal.δNatTrans G) (.up ℤ) K L p q n h
 
-omit [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ C), GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄] in
+omit [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ C), GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄]
+  [∀ (X₁ : C), PreservesColimit (Functor.empty C) ((curriedTensor C).obj X₁)] in
 /-- On a summand of the signed total tensor, a tensor product of cochain maps is the
 tensor product of its components. -/
 @[reassoc]

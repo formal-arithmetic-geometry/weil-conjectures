@@ -306,6 +306,16 @@ private theorem directImage_resolution_quasiIso
       ((G.mapHomologicalComplex (.up ℤ)).map r)).mp hi
   exact (DerivedCategory.isIso_Q_map_iff_quasiIso _ _).mp hq
 
+private lemma preservesFiniteLimits_forget_comp_stalkFunctor (Z : TopCat.{u}) (z : Z) :
+    PreservesFiniteLimits (TopCat.Sheaf.forget AddCommGrpCat.{u} Z ⋙
+      TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} z) :=
+  inferInstance
+
+private lemma preservesFiniteColimits_forget_comp_stalkFunctor (Z : TopCat.{u}) (z : Z) :
+    PreservesFiniteColimits (TopCat.Sheaf.forget AddCommGrpCat.{u} Z ⋙
+      TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} z) :=
+  PreservesColimitsOfSize.preservesFiniteColimits.{u, u} _
+
 omit [HasDerivedCategory.{wX} (ringedSiteModules.{u} (moduleRings X))] in
 private theorem localSections_directImage_resolution_quasiIso
     (f : X ⟶ Y)
@@ -324,14 +334,10 @@ private theorem localSections_directImage_resolution_quasiIso
   let e := sectionTestEvaluationIso Y V
   let St := sheafToPresheaf (Opens.grothendieckTopology Z) AddCommGrpCat.{u} ⋙
     TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} (ULift.up True)
-  have : PreservesFiniteLimits St := inferInstanceAs
-    (PreservesFiniteLimits (TopCat.Sheaf.forget AddCommGrpCat.{u}
-      (TopCat.of (ULift.{u} Prop)) ⋙
-      TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} (ULift.up True)))
-  have : PreservesFiniteColimits St := inferInstanceAs
-    (PreservesFiniteColimits (TopCat.Sheaf.forget AddCommGrpCat.{u}
-      (TopCat.of (ULift.{u} Prop)) ⋙
-      TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} (ULift.up True)))
+  have : PreservesFiniteLimits St :=
+    preservesFiniteLimits_forget_comp_stalkFunctor (TopCat.of (ULift.{u} Prop)) (ULift.up True)
+  have : PreservesFiniteColimits St :=
+    preservesFiniteColimits_forget_comp_stalkFunctor (TopCat.of (ULift.{u} Prop)) (ULift.up True)
   have : PreservesFiniteLimits (SheafOfModules.toSheaf (moduleRings Z) ⋙ St) := inferInstance
   have : PreservesFiniteColimits (SheafOfModules.toSheaf (moduleRings Z) ⋙ St) := inferInstance
   have : PreservesFiniteLimits E := preservesFiniteLimits_of_natIso e.symm

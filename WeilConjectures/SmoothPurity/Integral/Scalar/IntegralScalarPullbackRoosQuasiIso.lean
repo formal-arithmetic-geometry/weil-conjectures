@@ -126,7 +126,6 @@ section Proofs
 
 attribute [local irreducible] SheafOfModules.unit CategoryTheory.Limits.limit
 attribute [local implicit_reducible] completedIntegralCommRingSheafUnrestricted
-  CategoryTheory.sheafCompose
 set_option backward.defeqAttrib.useBackward true
 
 private theorem scalar_products (W : AlgebraicGeometry.Scheme.{u}) :

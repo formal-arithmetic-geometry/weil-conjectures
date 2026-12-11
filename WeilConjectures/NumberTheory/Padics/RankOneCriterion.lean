@@ -50,8 +50,8 @@ theorem nonempty_linearEquiv_of_nat_card (p : ℕ) [Fact p.Prime] {M : Type*} [A
     omega
   -- Nakayama: `x` generates `M`
   have hspan : ⊤ ≤ Submodule.span ℤ_[p] {x} := by
-    refine Submodule.le_of_le_smul_of_le_jacobson_bot Module.Finite.fg_top
-      (IsLocalRing.maximalIdeal_le_jacobson ⊥) fun y _ ↦ ?_
+    refine Submodule.le_of_le_smul_of_le_jacobson Module.Finite.fg_top
+      (IsLocalRing.ringJacobson_eq_maximalIdeal ℤ_[p]).ge fun y _ ↦ ?_
     obtain ⟨n, hn⟩ := (AddSubmonoid.mem_multiples_iff _ _).1
       (mem_multiples_of_prime_card hQ1 hx (g' := ρ 1 y))
     obtain ⟨y', hy'⟩ := hker 1 (y - n • x) (by rw [map_sub, map_nsmul, hn, sub_self])

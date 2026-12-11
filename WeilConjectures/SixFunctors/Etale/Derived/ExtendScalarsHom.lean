@@ -59,6 +59,10 @@ open scoped CategoryTheory.Functor
 -- `WeilConjectures.SixFunctors.Etale.Derived.ExtendScalarsDerived`.
 attribute [local instance high] SymmetricCategory.toBraidedCategory
 attribute [local instance 20000] AlgebraicGeometry.Etale.sheafBraidedCategory
+-- Build the derived categories on Mathlib's `instIsGrothendieckAbelianModuleCat`, as in the
+-- derived adjunctions used below; identifying derived categories built on the shortcut instance
+-- `ModuleCat.isGrothendieckAbelian_of_commRing` with them makes the kernel unfold huge terms.
+attribute [local instance 0] ModuleCat.isGrothendieckAbelian_of_commRing
 
 namespace AlgebraicGeometry.Etale
 

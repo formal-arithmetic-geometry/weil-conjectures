@@ -428,9 +428,10 @@ theorem exists_isLift {f : ∀ n, T.obj n ⟶ T.obj n} (hf : T.IsCompatible f) :
   refine ⟨m.iso.inv ≫ DerivedCategory.Q.map E' ≫ m.iso.hom, fun n ↦ ?_⟩
   rw [← Iso.inv_hom_id_assoc m.iso (c.π.app (op n)), m.iso_hom_π n]
   simp only [Category.assoc, Iso.hom_inv_id_assoc]
+  have h1 := MatrixComplex.map_toMatrix_towerLimHom hcomplete hsep m.L m.L_map (fun n ↦ (E n).1)
+    hE n
   rw [← Functor.map_comp_assoc, MatrixComplex.reduction_naturality (π n) (m.L_map n) (m.L_map n)
-    E' (E n).1 (MatrixComplex.map_toMatrix_towerLimHom hcomplete hsep m.L m.L_map _ hE n),
-    Functor.map_comp_assoc, Functor.mapDerivedCategoryFactors_inv_naturality_assoc,
+    E' (E n).1 h1, Functor.map_comp_assoc, Functor.mapDerivedCategoryFactors_inv_naturality_assoc,
     ← Functor.map_comp, (E n).2, ← Functor.map_comp]
   simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id, Functor.map_comp]
 

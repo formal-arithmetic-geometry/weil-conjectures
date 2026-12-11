@@ -92,7 +92,7 @@ lemma integersModPowMk_eq_zero_iff (n : ℕ) (x : integers l E) :
       exact Nat.cast_ne_zero.2 (Fact.out : l.Prime).ne_zero this
     refine ⟨⟨(x : E) / (l : E) ^ n, ?_⟩, Subtype.ext ?_⟩
     · change ‖algebraMap E (PadicAlgCl l) ((x : E) / (l : E) ^ n)‖₊ ≤ 1
-      rw [← NNReal.coe_le_coe, coe_nnnorm, map_div₀, norm_div, map_pow, norm_pow,
+      rw [← NNReal.coe_le_coe, coe_nnNorm, map_div₀, norm_div, map_pow, norm_pow,
         norm_algebraMap_natCast_self, NNReal.coe_one]
       exact div_le_one_of_le₀ hx (pow_nonneg hl.le n)
     · push_cast

@@ -15,6 +15,15 @@ set_option autoImplicit false
 universe v
 namespace AlgebraicGeometry.Scheme
 
+private theorem cechStableSort_iff_eq_sort {I : Type*} [LinearOrder I] {n : ℕ}
+    {t : Fin n → I} {σ : Equiv.Perm (Fin n)} : cechStableSort t σ ↔ σ = Tuple.sort t := by
+  rw [Tuple.eq_sort_iff, cechStableSort]
+  refine and_congr_right fun _ ↦ ⟨fun h i j hij he ↦ ?_, fun h i j hij he ↦ ?_⟩
+  · rcases hij.lt_or_eq with hlt | rfl
+    · exact (h i j hlt he).le
+    · exact le_rfl
+  · exact lt_of_le_of_ne (h hij.le he) (σ.injective.ne hij.ne)
+
 private theorem restrict_perm {n : ℕ} (σ : Equiv.Perm (Fin (n + 1)))
     (r j : Fin (n + 1)) (h : σ r = j) :
     ∃ ρ : Equiv.Perm (Fin n), ∀ k, σ (r.succAbove k) = j.succAbove (ρ k) := by
@@ -81,7 +90,7 @@ theorem prefixDeletionRestrictions {I : Type v} [LinearOrder I] (p : ℕ)
   obtain ⟨ρ, hρ⟩ := restrict_perm x.1.1 r (e x).1.1 hσr
   have hsρ := stable_restrict t x.1.1 ρ r (e x).1.1 x.2.1.1 hρ
   have heρ : ρ = (e x).1.2.1 :=
-    (Tuple.eq_sort_iff.mpr hsρ).trans (Tuple.eq_sort_iff.mpr (e x).2.1.1).symm
+    (cechStableSort_iff_eq_sort.mp hsρ).trans (cechStableSort_iff_eq_sort.mp (e x).2.1.1).symm
   subst ρ
   obtain ⟨η, hη⟩ := restrict_perm x.1.2.2.1 r (e x).1.1 hj
   have hsη : cechPartialSort (e x).1.2.1 η (e x).1.2.2.1 := by

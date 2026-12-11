@@ -133,6 +133,7 @@ theorem changeOfRingsMap_idOfUniverses (X : Cᵒᵖ) :
   intro m
   rw [changeOfRingsMap_tmulOfUniverses]
   simp
+  rfl
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Composition of restrictions for change of rings. -/
@@ -151,6 +152,7 @@ theorem changeOfRingsMap_compOfUniverses {X Y Z : Cᵒᵖ} (f : X ⟶ Y) (g : Y 
   change _ = changeOfRingsMapOfUniverses α M g _
   rw [changeOfRingsMap_tmulOfUniverses]
   simp
+  rfl
 
 /-- Sectionwise change of rings with the induced restrictions, before sheafification. -/
 noncomputable def changeOfRingsPresheafOfUniverses : PresheafOfModules.{max u m} (R₂.obj ⋙ forget₂

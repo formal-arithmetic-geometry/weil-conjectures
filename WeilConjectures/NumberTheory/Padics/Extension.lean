@@ -131,7 +131,7 @@ theorem exists_isAlgebraic_mem_adjoin_simple (x : PadicAlgCl l) :
 over the complete field `ℚ_ℓ`. -/
 theorem isClosed_intermediateField (E : IntermediateField ℚ_[l] (PadicAlgCl l))
     [FiniteDimensional ℚ_[l] E] : IsClosed (E : Set (PadicAlgCl l)) :=
-  Submodule.closed_of_finiteDimensional E.toSubalgebra.toSubmodule
+  Submodule.isClosed_of_finiteDimensional E.toSubalgebra.toSubmodule
 
 variable (E : Type w) [Field E] [Algebra E (PadicAlgCl l)]
 
@@ -215,7 +215,7 @@ theorem completeSpace_ofAlgebra [FiniteDimensional ℚ_[l] E] :
         change ‖algebraMap E (PadicAlgCl l) (c • x)‖ ≤ ‖c‖ * ‖algebraMap E (PadicAlgCl l) x‖
         rw [Algebra.smul_def, map_mul, ← IsScalarTower.algebraMap_apply, norm_mul,
           PadicAlgCl.norm_extends] }
-  exact FiniteDimensional.complete ℚ_[l] E
+  exact FiniteDimensional.completeSpace ℚ_[l] E
 
 open ValuativeRel in
 /-- If `E` is a finite extension of `ℚ_ℓ` inside `ℚ̄_ℓ`, then `E`, with the valuative relation
@@ -343,7 +343,7 @@ lemma isPrincipal_maximalIdealShrink [FiniteDimensional ℚ_[l] E] [Small.{u + 1
 it contains `ℓ`. -/
 lemma maximalIdeal_integers_ne_bot : IsLocalRing.maximalIdeal (integers l E) ≠ ⊥ := by
   have hl : ‖(l : ℚ_[l])‖₊ < 1 := by
-    rw [← NNReal.coe_lt_coe, coe_nnnorm, Padic.norm_p]
+    rw [← NNReal.coe_lt_coe, coe_nnNorm, Padic.norm_p]
     exact inv_lt_one_of_one_lt₀ (by exact_mod_cast (Fact.out : l.Prime).one_lt)
   let x : integers l E := ⟨algebraMap ℚ_[l] E l, by
     change valuationOfAlgebra l E _ ≤ 1

@@ -110,6 +110,31 @@ private theorem identity_sections_inv {Z : Scheme.{u}} (M : Z.Modules)
 
 -- Identity pushforward and the sections functor require substantial definitional reduction.
 set_option backward.isDefEq.respectTransparency.types false in
+-- The statement is spelled without `let`s, which keeps its elaboration cheap.
+private theorem identity_resolution_homology_aux {Z : Scheme.{u}}
+    (G F : SheafOfModules.{u} Z.ringCatSheaf) (ψ : G ⟶ F)
+    (D : ModuleCohomologyFMapData (𝟙 Z) G F ψ) (p : ℕ) :
+    (HomologicalComplex.homologyFunctor AddCommGrpCat.{u} (ComplexShape.up ℕ) p).map
+        (((RingedSpace.globalSectionsFunctor Z.toRingedSpace ⋙
+          forget₂ _ AddCommGrpCat.{u}).mapHomologicalComplex (ComplexShape.up ℕ)).map D.β) =
+      (HomologicalComplex.homologyFunctor AddCommGrpCat.{u} (ComplexShape.up ℕ) p).map
+          (((RingedSpace.globalSectionsFunctor Z.toRingedSpace ⋙
+            forget₂ _ AddCommGrpCat.{u}).mapHomologicalComplex (ComplexShape.up ℕ)).map
+              (InjectiveResolution.desc ψ D.I D.J)) ≫
+        (HomologicalComplex.homologyFunctor AddCommGrpCat.{u} (ComplexShape.up ℕ) p).map
+          (D.a.hom ≫ ((RingedSpace.globalSectionsFunctor Z.toRingedSpace ⋙
+            forget₂ _ AddCommGrpCat.{u}).mapHomologicalComplex (ComplexShape.up ℕ)).map
+              D.lambda) := by
+  have : (RingedSpace.globalSectionsFunctor Z.toRingedSpace ⋙
+      forget₂ _ AddCommGrpCat.{u}).Additive := inferInstance
+  have : (pushforward (𝟙 Z)).PreservesZeroMorphisms :=
+    inferInstanceAs (pushforward (𝟙 Z)).PreservesZeroMorphisms
+  refine resolution_homology_factorization _ ψ D.I D.J (pushforward (𝟙 Z))
+    (pushforwardId Z).inv ψ ?_ D.injective D.lambda D.β D.a p ?_ ?_
+  · exact (Category.comp_id ψ).symm
+  · exact D.compatible
+  · exact fun n ↦ identity_sections_inv (D.I.cocomplex.X n) (D.a.inv.f n) (D.sections n)
+
 /-- The horizontal map in the identity-scheme construction factors on sections homology
 through the ordinary resolution descent and the vertical comparison. No derived-functor
 resolution transports are part of this conclusion. -/
@@ -121,15 +146,7 @@ theorem moduleCohomologyFMap_identity_resolution_homology {Z : Scheme.{u}}
     let H := HomologicalComplex.homologyFunctor AddCommGrpCat.{u} (ComplexShape.up ℕ) p
     H.map (Γc.map D.β) =
       H.map (Γc.map (InjectiveResolution.desc ψ D.I D.J)) ≫
-        H.map (D.a.hom ≫ Γc.map D.lambda) := by
-  dsimp only
-  let Γ := RingedSpace.globalSectionsFunctor Z.toRingedSpace ⋙ forget₂ _ AddCommGrpCat.{u}
-  have : (pushforward (𝟙 Z)).PreservesZeroMorphisms :=
-    inferInstanceAs (pushforward (𝟙 Z)).PreservesZeroMorphisms
-  refine resolution_homology_factorization Γ ψ D.I D.J (pushforward (𝟙 Z))
-    (pushforwardId Z).inv ψ ?_ D.injective D.lambda D.β D.a p D.compatible ?_
-  · exact (Category.comp_id ψ).symm
-  · intro n
-    exact identity_sections_inv (D.I.cocomplex.X n) (D.a.inv.f n) (D.sections n)
+        H.map (D.a.hom ≫ Γc.map D.lambda) :=
+  identity_resolution_homology_aux G F ψ D p
 
 end AlgebraicGeometry.Scheme.Modules

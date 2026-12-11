@@ -45,6 +45,7 @@ noncomputable def localizedMixedDerivedPullback
   letI := dW
   letI := dV
   let E := (Scheme.Modules.overEquiv V).inverse
+  letI : E.PreservesZeroMorphisms := Functor.preservesZeroMorphisms_of_isLeftAdjoint _
   letI : E.Additive := Functor.additive_of_preserves_binary_products _
   exact (Localization.uniq QW (@DerivedCategory.Qh _ _ _ dW)
       (HomotopyCategory.quasiIso _ (.up ℤ))).functor ⋙

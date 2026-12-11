@@ -33,7 +33,7 @@ attribute [local implicit_reducible] coefficientSequenceCommRingSheaf
   integralCoefficientSheaf integralCoefficientSheafTransition
   WeilConjectures.SemilinearSections.systemRing
   WeilConjectures.SemilinearSections.ringPresheaf WeilConjectures.SemilinearSections.rings
-  sheafCompose ProEtale.SemilinearProperOpen.derived RingHom.ulift
+   ProEtale.SemilinearProperOpen.derived RingHom.ulift
 
 /-- The prescribed semilinear datum, with its integral-system category explicit. -/
 def nativeR {X Y : Scheme.{u}} (f : X ⟶ Y) :

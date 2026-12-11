@@ -195,7 +195,7 @@ theorem fibre_map_unit_apply (s : Spec (.of Ω) ⟶ T) (φ : unit l T ⟶ unit l
     rw [e1, Γ_map_upperStarAdicConstantSheafHom_fibreUnitSection, map_smul, hx]
   have hfin : Module.finrank (PadicAlgCl l) ((WeilCoefficients.toModuleCat l).obj
       ((fibre l s).obj (unit l T))) = 1 := finrank_fibre_unit s
-  obtain ⟨c, rfl⟩ := (finrank_eq_one_iff_of_nonzero' (K := PadicAlgCl l)
+  obtain ⟨c, rfl⟩ := (finrank_eq_one_iff_of_ne_zero' (K := PadicAlgCl l)
     (V := (WeilCoefficients.toModuleCat l).obj ((fibre l s).obj (unit l T))) x hx0).1 hfin z
   change ((fibre l s).map φ).hom ((ULift.up c : ULift.{u + 1} (PadicAlgCl l)) • x) =
     _ • ((ULift.up c : ULift.{u + 1} (PadicAlgCl l)) • x)

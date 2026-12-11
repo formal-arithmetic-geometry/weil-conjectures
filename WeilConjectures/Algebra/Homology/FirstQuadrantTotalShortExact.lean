@@ -104,11 +104,12 @@ theorem totalExtendShortComplex_shortExact
     intro n
     let J := {i : ℕ × ℕ // i.1 + i.2 = n}
     have : Finite J := by
-      apply Set.Finite.to_subtype
-      exact (Set.finite_Iic (n, n)).subset (by
-        rintro ⟨p, q⟩ (h : p + q = n)
-        simp only [Set.mem_Iic, Prod.mk_le_mk]
-        omega)
+      refine Finite.of_injective (β := Set.Iic (n, n)) (fun i ↦ ⟨i.1, ?_⟩)
+        (fun _ _ h ↦ Subtype.ext (Subtype.mk.inj h))
+      obtain ⟨⟨p, q⟩, h⟩ := i
+      change p + q = n at h
+      simp only [Set.mem_Iic, Prod.mk_le_mk]
+      omega
     let R (j : J) : ShortComplex C :=
       (S.map (HomologicalComplex.eval _ _ j.val.1)).map
         (HomologicalComplex.eval _ _ j.val.2)

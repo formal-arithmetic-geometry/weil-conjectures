@@ -64,10 +64,7 @@ theorem ordFrac_ringEquiv (e : R ≃+* R') (E : K ≃+* K')
     ordFrac R' (E f) = ordFrac R f := by
   obtain ⟨a, b, hb, rfl⟩ := IsFractionRing.div_surjective (A := R) f
   have key (r : R) : ordFrac R' (algebraMap R' K' (e r)) = ordFrac R (algebraMap R K r) := by
-    by_cases hr : r = 0
-    · simp [hr]
-    rw [ordFrac_eq_ord _ hr, ordFrac_eq_ord _ (e.map_ne_zero_iff.2 hr),
-      ordMonoidWithZeroHom_ringEquiv]
+    rw [ordFrac_eq_ord, ordFrac_eq_ord, ordMonoidWithZeroHom_ringEquiv]
   rw [map_div₀, h, h, map_div₀, map_div₀, key, key]
 
 end Ring

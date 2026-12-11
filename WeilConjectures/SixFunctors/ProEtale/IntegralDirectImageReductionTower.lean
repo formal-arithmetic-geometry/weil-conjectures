@@ -306,7 +306,7 @@ private theorem scalarPushRestriction_inv (n : ℕ)
             (DerivedNakayama.integerRing l E) j))
         (TwoSquare.mk _ _ _ _ (CondensedRing.derivedComapUpperStarIso
           (DerivedNakayama.reductionRing l E (n + 1)) j).inv)):= by
-  try dsimp (config := { instances := true }) only
+  dsimp (config := { instances := true }) only
     [AdicCompletion.ringMonoidalObject, AdicCompletion.finiteRingMonoidalObject,
      AdicCompletion.modulesDerived, AdicCompletion.finiteModulesDerived] at *
   unfold scalarPushRestriction
@@ -332,7 +332,7 @@ private theorem finitePushRestriction_inv (n : ℕ) :
      AdicCompletion.modulesDerived, AdicCompletion.finiteModulesDerived] at *
   unfold finitePushRestriction restrictionPushOfPointwiseIso
   apply restrictionPushIso_inv
-  try simp only [finiteScalarMap, CondensedRing.scalarSixPullHom,
+  simp only [finiteScalarMap, CondensedRing.scalarSixPullHom,
     Adjunction.pushHomOfComapIso]
   exact
     ((mateEquiv _ _).apply_symm_apply (TwoSquare.mk _ _ _ _ _))

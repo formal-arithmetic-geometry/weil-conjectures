@@ -57,7 +57,7 @@ variable {D : Type*} [Category* D] [MonoidalCategory D] [MonoidalClosed D]
 `σ (P ⊗ Z) = P ◁ σ Z`, commutes with uncurrying. -/
 lemma uncurry_comp_app_of_app_tensor (σ : 𝟭 D ⟶ 𝟭 D)
     (hσ : ∀ P Z : D, σ.app (P ⊗ Z) = P ◁ σ.app Z) {P Q X : D} (k : X ⟶ (ihom P).obj Q) :
-    uncurry (k ≫ σ.app ((ihom P).obj Q)) = uncurry k ≫ σ.app Q := by
+    MonoidalClosed.uncurry (k ≫ σ.app ((ihom P).obj Q)) = MonoidalClosed.uncurry k ≫ σ.app Q := by
   rw [uncurry_eq, uncurry_eq, MonoidalCategory.whiskerLeft_comp_assoc, ← hσ, Category.assoc]
   exact congrArg (P ◁ k ≫ ·) (σ.naturality ((ihom.ev P).app Q)).symm
 
@@ -75,10 +75,10 @@ adjunctions gives `uncurry f ≫ η ≫ G σ`. -/
 lemma homEquiv_δ_uncurry_homEquiv_symm (L : C ⥤ D) [L.Monoidal] {G : D ⥤ C} (adj : L ⊣ G)
     (σ : 𝟭 D ⟶ 𝟭 D) (hσ : ∀ P Z : D, σ.app (P ⊗ Z) = P ◁ σ.app Z) {A B X : C}
     (f : X ⟶ (ihom A).obj B) :
-    adj.homEquiv _ _ (OplaxMonoidal.δ L A X ≫ uncurry ((adj.homEquiv _ _).symm
+    adj.homEquiv _ _ (OplaxMonoidal.δ L A X ≫ MonoidalClosed.uncurry ((adj.homEquiv _ _).symm
       ((f ≫ adj.unit.app _ ≫ G.map (σ.app (L.obj _))) ≫
         G.map ((ihomComparison L A).app B)))) =
-      uncurry f ≫ adj.unit.app B ≫ G.map (σ.app (L.obj B)) := by
+      MonoidalClosed.uncurry f ≫ adj.unit.app B ≫ G.map (σ.app (L.obj B)) := by
   have hnat := σ.naturality ((ihomComparison L A).app B)
   dsimp only [Functor.id_obj, Functor.id_map, Functor.comp_obj] at hnat
   rw [Category.assoc, Category.assoc, ← G.map_comp, ← hnat, ← adj.homEquiv_unit,
@@ -121,9 +121,10 @@ theorem isIso_ihomComparison_of_isIso_biproductDesc [Preadditive C] [Preadditive
       (∑ i, f i ≫ adj.unit.app B ≫ G.map ((σ i).app (L.obj B)) :
         A ⊗ X ⟶ G.obj (L.obj B))) :=
     bijective_sum_comp_of_isIso_biproductDesc _ (A ⊗ X)
-  have hu : Function.Bijective (fun (f : ι → (X ⟶ (ihom A).obj B)) (i : ι) ↦ uncurry (f i)) :=
+  have hu : Function.Bijective
+      (fun (f : ι → (X ⟶ (ihom A).obj B)) (i : ι) ↦ MonoidalClosed.uncurry (f i)) :=
     ⟨fun f g hfg ↦ funext fun i ↦ uncurry_injective (congrFun hfg i),
-      fun g ↦ ⟨fun i ↦ curry (g i), funext fun i ↦ uncurry_curry (g i)⟩⟩
+      fun g ↦ ⟨fun i ↦ MonoidalClosed.curry (g i), funext fun i ↦ uncurry_curry (g i)⟩⟩
   have hcomp : Function.Bijective ((e ∘ fun g ↦ g ≫ G.map ((ihomComparison L A).app B)) ∘
       fun f : ι → (X ⟶ (ihom A).obj B) ↦ (∑ i, f i ≫ adj.unit.app ((ihom A).obj B) ≫
         G.map ((σ i).app (L.obj ((ihom A).obj B))) : X ⟶ G.obj (L.obj ((ihom A).obj B)))) := by

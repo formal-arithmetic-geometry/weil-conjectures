@@ -132,7 +132,7 @@ lemma exists_pow_bounds (L : CompactOpenLattice E n) :
   obtain ⟨A₂, hA₂⟩ := exists_congruenceRadius_lt (l := l)
     (ε := r / (‖C.symm.toContinuousLinearMap‖ + 1)) (by positivity)
   have hpow (A : ℕ) : ‖(l : ℚ_[l]) ^ A‖ = congruenceRadius l A := by
-    rw [Padic.norm_p_pow, congruenceRadius, zpow_neg, zpow_natCast, inv_pow]
+    rw [Padic.norm_p_pow, congruenceRadius, _root_.zpow_neg, zpow_natCast, inv_pow]
   refine ⟨max A₁ A₂, fun x hx k ↦ ?_, fun y ↦ hbox _ fun i ↦ ?_⟩
   · have h₁ : ‖x‖ ≤ R := (pi_norm_le_iff_of_nonneg hR).2 (hbound x hx)
     have h₂ : ‖latticeCoords E n x k‖ ≤ ‖C.toContinuousLinearMap‖ * R := by

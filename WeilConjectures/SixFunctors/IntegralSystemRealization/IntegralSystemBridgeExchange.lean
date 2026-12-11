@@ -44,7 +44,7 @@ attribute [local implicit_reducible] coefficientSequenceCommRingSheaf
   integralCoefficientSheaf integralCoefficientSheafTransition
   WeilConjectures.SemilinearSections.systemRing
   WeilConjectures.SemilinearSections.ringPresheaf WeilConjectures.SemilinearSections.rings
-  sheafCompose ProEtale.SemilinearProperOpen.derived
+   ProEtale.SemilinearProperOpen.derived
   RingHom.ulift
 
 attribute [local irreducible] pullbackTensorSequenceDirect pullbackTensorSequenceInverse

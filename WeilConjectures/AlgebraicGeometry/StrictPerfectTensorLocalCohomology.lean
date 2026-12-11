@@ -116,6 +116,14 @@ theorem strictPerfect_tensor_local_cohomology
     (Modules.overEquiv U).functor
   let S := SheafOfModules.overFunctor.{u} (moduleRings X.toRingedSpace) U
   let R := S ⋙ A
+  -- cache the instances that are otherwise re-synthesized many times
+  let : Abelian (SheafOfModules.{u} (moduleRings X.toRingedSpace)) := inferInstance
+  let : Abelian (SheafOfModules.{u} ((moduleRings X.toRingedSpace).over U)) := inferInstance
+  let : Abelian (SheafOfModules.{u} (moduleRings U.toScheme.toRingedSpace)) := inferInstance
+  have : A.PreservesZeroMorphisms := Functor.preservesZeroMorphisms_of_isLeftAdjoint _
+  have : A.Additive := Functor.additive_of_preserves_binary_products _
+  have : S.Additive := inferInstance
+  have : R.Additive := inferInstance
   let P := (A.mapHomologicalComplex (.up ℤ)).obj K
   let N := (R.mapHomologicalComplex (.up ℤ)).obj G
   have hPb : ∀ n : ℤ, n < a ∨ b < n → IsZero (P.X n) :=
@@ -132,9 +140,8 @@ theorem strictPerfect_tensor_local_cohomology
         (R := (moduleRings X.toRingedSpace).over U) (ULift.{u} (Fin m))) ≅
         SheafOfModules.free (R := moduleRings U.toScheme.toRingedSpace)
           (ULift.{u} (Fin m)) :=
-      (asIso (sigmaComparison A (fun _ : ULift.{u} (Fin m) ↦
-        SheafOfModules.unit ((moduleRings X.toRingedSpace).over U)))).symm ≪≫
-      Sigma.mapIso (fun _ ↦ U.sheafOfModulesEquivOverUnit (moduleRings X.toRingedSpace))
+      (SheafOfModules.mapFreeIso A (ULift.{u} (Fin m))
+        (U.sheafOfModulesEquivOverUnit (moduleRings X.toRingedSpace)).symm).symm
     refine ⟨m, A.map j ≫ ei.hom, ei.inv ≫ A.map r, ?_⟩
     change (A.map j ≫ ei.hom) ≫ ei.inv ≫ A.map r = 𝟙 (A.obj (K.X n))
     simp only [Category.assoc, Iso.hom_inv_id_assoc, ← Functor.map_comp, hjr]

@@ -46,7 +46,7 @@ theorem Algebra.FormallyUnramified.of_finrank_kaehlerDifferential_eq_one {R A K 
     (htA : t ∈ Set.range (algebraMap A K)) : Algebra.FormallyUnramified A K := by
   refine ⟨subsingleton_of_forall_eq 0 fun x ↦ ?_⟩
   obtain ⟨y, rfl⟩ := KaehlerDifferential.map_surjective R A K x
-  obtain ⟨c, rfl⟩ := (finrank_eq_one_iff_of_nonzero' _ ht).mp h y
+  obtain ⟨c, rfl⟩ := (finrank_eq_one_iff_of_ne_zero' _ ht).mp h y
   obtain ⟨a, rfl⟩ := htA
   rw [LinearMap.map_smul, KaehlerDifferential.map_D, Algebra.algebraMap_self, RingHom.id_apply,
     Derivation.map_algebraMap, smul_zero]

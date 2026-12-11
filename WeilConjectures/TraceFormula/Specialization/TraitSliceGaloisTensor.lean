@@ -74,9 +74,10 @@ theorem IntermediateField.linearDisjoint_of_isSeparable
   let I : IntermediateField F E :=
     B.toIntermediateField fun x hx ↦ B.inv_mem_of_algebraic (x := ⟨x, hx⟩) (hBi x hx).isAlgebraic
   have : FiniteDimensional F I := inferInstanceAs (Module.Finite F B)
-  have hsep : ∀ x ∈ B, IsSeparable F x := fun x hx ↦
-    (isSeparable_map_iff A.val Subtype.val_injective).mpr
+  have hsep : ∀ x ∈ B, IsSeparable F x := fun x hx ↦ by
+    have h := (isSeparable_map_iff A.val Subtype.val_injective).mpr
       (Algebra.IsSeparable.isSeparable F (⟨x, hB hx⟩ : A))
+    exact h
   have : Algebra.IsSeparable F I := ⟨fun y ↦ IsSeparable.of_algHom F I.val (hsep y y.2)⟩
   obtain ⟨α, hα⟩ := Field.exists_primitive_element F I
   have hI : F⟮(α : E)⟯ = I := by rw [← lift_adjoin_simple, hα, lift_top]

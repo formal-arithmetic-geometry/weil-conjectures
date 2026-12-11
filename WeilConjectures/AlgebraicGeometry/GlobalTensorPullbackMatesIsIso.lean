@@ -55,7 +55,8 @@ private def sectionsTopEquiv (M : X.Modules) : M.sections ≃ Γ(M, ⊤) where
     exact s.property (homOfLE (le_top : U.unop ≤ ⊤)).op
   right_inv x := by
     change M.val.map (𝟙 (op ⊤)) x = x
-    simp
+    simp only [PresheafOfModules.map_id, ModuleCat.restrictScalarsId'_inv_app]
+    rfl
 
 private def unitHomTopEquiv (M : X.Modules) : (𝟙_ X.Modules ⟶ M) ≃ Γ(M, ⊤) :=
   (SheafOfModules.unitHomEquiv M).trans (sectionsTopEquiv X M)

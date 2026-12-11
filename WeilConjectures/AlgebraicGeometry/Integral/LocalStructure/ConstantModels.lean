@@ -59,7 +59,8 @@ theorem nonempty_mapHomologicalComplex_iso_of_freeScalars {A : Type u} [CommRing
 /-- The continuous scalar realization is additive. -/
 instance continuousScalarFunctor_additive (A : Type u) [CommRing A] [TopologicalSpace A]
     [IsTopologicalRing A] : (continuousScalarFunctor A).Additive :=
-  rightExactFunctor_le_additiveFunctor _ _ _ (ContinuousScalarPresentation.continuous_colimits A)
+  preservesFiniteColimits_le_additiveFunctor _ _ _
+    (ContinuousScalarPresentation.continuous_colimits A)
 
 variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E] [Algebra (Padic l) E]
   [FiniteDimensional (Padic l) E]
@@ -110,12 +111,12 @@ theorem nonempty_adicTowerPullback_sfbCompletedModel_iso {X Y : Scheme.{u}} (h :
   let S := IntegralSectionScalars.sectionRealization l E X
   let T := IntegralSectionScalars.completedRealization l E X
   obtain ⟨hS, hT⟩ := IntegralSectionScalars.finiteColimits l E X
-  have : S.Additive := rightExactFunctor_le_additiveFunctor _ _ _ hS
-  have : T.Additive := rightExactFunctor_le_additiveFunctor _ _ _ hT
+  have : S.Additive := preservesFiniteColimits_le_additiveFunctor _ _ _ hS
+  have : T.Additive := preservesFiniteColimits_le_additiveFunctor _ _ _ hT
   have : cM.Additive := Scheme.CompletedConstantReduction.constant_additive X _
   have : cs.Additive := by
     let := (Padic.coefficientExtensionAbsoluteValue l E).toNormedField
-    exact rightExactFunctor_le_additiveFunctor _ _ _
+    exact preservesFiniteColimits_le_additiveFunctor _ _ _
       (ContinuousScalarPresentation.continuous_colimits O)
   obtain ⟨e, he⟩ := IntegralSectionScalars.regularComparison l E X
   obtain ⟨c⟩ := nonempty_mapHomologicalComplex_iso_of_freeScalars S T e he P n hP

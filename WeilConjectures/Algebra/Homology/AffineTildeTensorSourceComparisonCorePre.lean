@@ -95,75 +95,80 @@ theorem affineTildeTensorSourcePrecomparison
           (affinePushforwardTilde B).mapDerivedCategory rfl ≫
           DerivedCategory.Q.map (affineTildeTensorOrdinarySourceIso R A B M).hom := by
   classical
-  let d := (‹∀ Y : Scheme.{u},
-    HasDerivedCategory.{w} (SheafOfModules.{u} (moduleRings Y.toRingedSpace))›)
-  let : HasDerivedCategory.{w} (Spec (.of R)).Modules := d _
-  let : HasDerivedCategory.{w} (Spec (.of A)).Modules := d _
-  let : HasDerivedCategory.{w} (Spec (.of B)).Modules := d _
-  let : HasDerivedCategory.{w} (Spec (.of D)).Modules := d _
-  let f := Spec.map (CommRingCat.ofHom (algebraMap R A))
-  let g := Spec.map (CommRingCat.ofHom (algebraMap R B))
-  let C := ((affinePushforwardTilde A).mapHomologicalComplex (.up ℤ)).obj M
-  let H := (HomotopyCategory.quotient _ (.up ℤ)).obj C
-  let N := ((ModuleCat.restrictScalars (algebraMap R A)).mapHomologicalComplex (.up ℤ)).obj M
-  let E := ModuleCat.extendScalars (algebraMap R B)
-  let T := affinePushforwardTilde B
-  let TR := affinePushforwardTilde R
-  let P := Scheme.Modules.pushforward f
-  let PB := Scheme.Modules.tensorPullback g
-  let RC := TR.mapHomologicalComplex (.up ℤ)
-  let EC := E.mapHomologicalComplex (.up ℤ)
-  let TC := T.mapHomologicalComplex (.up ℤ)
-  let PC := P.mapHomologicalComplex (.up ℤ)
-  let PBC := PB.mapHomologicalComplex (.up ℤ)
-  let q := HomotopyCategory.quotient (ModuleCat.{u} R) (.up ℤ)
-  let qs := HomotopyCategory.quotient (Spec (.of R)).Modules (.up ℤ)
-  let : PB.Additive := SingleComplexBaseChange.tensorPullbackAdditive.{u, w} g
-  let : (E ⋙ T).Additive := inferInstance
-  let : P.Additive := inferInstance
-  let : (affinePushforwardTilde A ⋙ P).Additive := inferInstance
-  let : (affinePushforwardTilde A ⋙ P).PreservesZeroMorphisms :=
-    ⟨fun _ _ ↦ by
-      rw [Functor.comp_map, (affinePushforwardTilde A).map_zero]
-      exact P.map_zero _ _⟩
-  let θ : TR ⋙ PB ≅ E ⋙ T :=
-    Classical.choose (Scheme.Modules.exists_tensorPullback_tilde_iso
-      (CommRingCat.ofHom (algebraMap R B)))
-  let δ := (Functor.mapHomologicalComplexCompIso θ (.up ℤ)).app N
-  let σ : RC.obj N ≅ PC.obj C :=
-    (Functor.mapHomologicalComplexCompIso
-      (affineTildePushforwardComparison A R (algebraMap R A)) (.up ℤ)).app M
-  let c := T.mapDerivedCategory.{wM, w}.map (m.counit.app (q.obj N)) ≫
-    (T.mapDerivedCategoryFactors.{wM, w}.app (EC.obj N)).hom
-  obtain ⟨e, he⟩ := affineTilde_scalarExtension_comparison R B
-    m.derived m.counit m.universal N
-  change e.hom ≫ (SingleComplexBaseChange.counit g).app (qs.obj (RC.obj N)) ≫
-    DerivedCategory.Q.map δ.hom = c at he
-  have he' : e.hom ≫ (SingleComplexBaseChange.counit g).app (qs.obj (RC.obj N)) =
-      c ≫ DerivedCategory.Q.map δ.inv := by
-    exact (Iso.eq_comp_inv (DerivedCategory.Q.mapIso δ)).2
-      ((Category.assoc _ _ _).trans he)
-  let χpre := e ≪≫ (derivedPullback g).mapIso (DerivedCategory.Q.mapIso σ)
-  have hn := leftCounit_naturality PB (derivedPullback g)
-    (SingleComplexBaseChange.counit g) σ.hom
-  have ho : δ.inv ≫ PBC.map σ.hom =
-      (affineTildeTensorOrdinarySourceIso R A B M).hom := by
-    unfold affineTildeTensorOrdinarySourceIso
-    rfl
-  have hc : χpre.hom ≫ (SingleComplexBaseChange.counit g).app (qs.obj (PC.obj C)) =
-      c ≫ DerivedCategory.Q.map (affineTildeTensorOrdinarySourceIso R A B M).hom := by
-    dsimp only [χpre, Iso.trans_hom, Functor.mapIso_hom]
-    erw [Category.assoc, hn, ← Category.assoc, he']
-    rw [Category.assoc, ← DerivedCategory.Q.map_comp, ho]
-  have hdc : affineTildeTensorDerivedCounit R A B D M m
-      T.mapDerivedCategory.{wM, w} rfl = c := by
-    unfold affineTildeTensorDerivedCounit
-    simp only [eqToHom_refl, Category.id_comp]
-    rfl
-  refine ⟨χpre, ?_⟩
-  with_unfolding_all simpa only [cast_eq, f, g, C, H, N, E, T, TR, P, PB, RC, EC, TC,
-    PC, PBC, q, qs, Category.assoc] using hc.trans (congrArg (fun z ↦ z ≫
-      DerivedCategory.Q.map (affineTildeTensorOrdinarySourceIso R A B M).hom) hdc.symm)
+  -- `letI`/`haveI` inline their values: with `let`/`have` binders the kernel compares
+  -- the bound variables with the objects written out in the statement, which unfolds large
+  -- functors on concrete objects.
+  exact
+    letI d := (‹∀ Y : Scheme.{u},
+      HasDerivedCategory.{w} (SheafOfModules.{u} (moduleRings Y.toRingedSpace))›)
+    letI : HasDerivedCategory.{w} (Spec (.of R)).Modules := d _
+    letI : HasDerivedCategory.{w} (Spec (.of A)).Modules := d _
+    letI : HasDerivedCategory.{w} (Spec (.of B)).Modules := d _
+    letI : HasDerivedCategory.{w} (Spec (.of D)).Modules := d _
+    letI f := Spec.map (CommRingCat.ofHom (algebraMap R A))
+    letI g := Spec.map (CommRingCat.ofHom (algebraMap R B))
+    letI C := ((affinePushforwardTilde A).mapHomologicalComplex (.up ℤ)).obj M
+    letI H := (HomotopyCategory.quotient _ (.up ℤ)).obj C
+    letI N := ((ModuleCat.restrictScalars (algebraMap R A)).mapHomologicalComplex (.up ℤ)).obj M
+    letI E := ModuleCat.extendScalars (algebraMap R B)
+    letI T := affinePushforwardTilde B
+    letI TR := affinePushforwardTilde R
+    letI P := Scheme.Modules.pushforward f
+    letI PB := Scheme.Modules.tensorPullback g
+    letI RC := TR.mapHomologicalComplex (.up ℤ)
+    letI EC := E.mapHomologicalComplex (.up ℤ)
+    letI TC := T.mapHomologicalComplex (.up ℤ)
+    letI PC := P.mapHomologicalComplex (.up ℤ)
+    letI PBC := PB.mapHomologicalComplex (.up ℤ)
+    letI q := HomotopyCategory.quotient (ModuleCat.{u} R) (.up ℤ)
+    letI qs := HomotopyCategory.quotient (Spec (.of R)).Modules (.up ℤ)
+    haveI : PB.Additive := SingleComplexBaseChange.tensorPullbackAdditive.{u, w} g
+    haveI : (E ⋙ T).Additive := inferInstance
+    haveI : P.Additive := inferInstance
+    haveI : (affinePushforwardTilde A ⋙ P).Additive := inferInstance
+    haveI : (affinePushforwardTilde A ⋙ P).PreservesZeroMorphisms :=
+      ⟨fun _ _ ↦ by
+        rw [Functor.comp_map, (affinePushforwardTilde A).map_zero]
+        exact P.map_zero _ _⟩
+    letI θ : TR ⋙ PB ≅ E ⋙ T :=
+      Classical.choose (Scheme.Modules.exists_tensorPullback_tilde_iso
+        (CommRingCat.ofHom (algebraMap R B)))
+    letI δ := (Functor.mapHomologicalComplexCompIso θ (.up ℤ)).app N
+    letI σ : RC.obj N ≅ PC.obj C :=
+      (Functor.mapHomologicalComplexCompIso
+        (affineTildePushforwardComparison A R (algebraMap R A)) (.up ℤ)).app M
+    letI c := T.mapDerivedCategory.{wM, w}.map (m.counit.app (q.obj N)) ≫
+      (T.mapDerivedCategoryFactors.{wM, w}.app (EC.obj N)).hom
+    letI e := Classical.choose (affineTilde_scalarExtension_comparison R B
+      m.derived m.counit m.universal N)
+    haveI he : e.hom ≫ (SingleComplexBaseChange.counit g).app (qs.obj (RC.obj N)) ≫
+        DerivedCategory.Q.map δ.hom = c :=
+      Classical.choose_spec (affineTilde_scalarExtension_comparison R B
+        m.derived m.counit m.universal N)
+    haveI he' : e.hom ≫ (SingleComplexBaseChange.counit g).app (qs.obj (RC.obj N)) =
+        c ≫ DerivedCategory.Q.map δ.inv :=
+      (Iso.eq_comp_inv (DerivedCategory.Q.mapIso δ)).2 ((Category.assoc _ _ _).trans he)
+    letI χpre := e ≪≫ (derivedPullback g).mapIso (DerivedCategory.Q.mapIso σ)
+    haveI hn := leftCounit_naturality PB (derivedPullback g)
+      (SingleComplexBaseChange.counit g) σ.hom
+    haveI ho : δ.inv ≫ PBC.map σ.hom =
+        (affineTildeTensorOrdinarySourceIso R A B M).hom := by
+      unfold affineTildeTensorOrdinarySourceIso
+      rfl
+    haveI hc : χpre.hom ≫ (SingleComplexBaseChange.counit g).app (qs.obj (PC.obj C)) =
+        c ≫ DerivedCategory.Q.map (affineTildeTensorOrdinarySourceIso R A B M).hom := by
+      dsimp only [χpre, Iso.trans_hom, Functor.mapIso_hom]
+      erw [Category.assoc, hn, ← Category.assoc, he']
+      rw [Category.assoc, ← DerivedCategory.Q.map_comp, ho]
+    haveI hdc : affineTildeTensorDerivedCounit R A B D M m
+        T.mapDerivedCategory.{wM, w} rfl = c := by
+      unfold affineTildeTensorDerivedCounit
+      simp only [eqToHom_refl, Category.id_comp]
+      rfl
+    ⟨χpre, by
+      with_unfolding_all simpa only [cast_eq, f, g, C, H, N, E, T, TR, P, PB, RC, EC, TC,
+        PC, PBC, q, qs, Category.assoc] using hc.trans (congrArg (fun z ↦ z ≫
+          DerivedCategory.Q.map (affineTildeTensorOrdinarySourceIso R A B M).hom) hdc.symm)⟩
 
 
 end AlgebraicGeometry

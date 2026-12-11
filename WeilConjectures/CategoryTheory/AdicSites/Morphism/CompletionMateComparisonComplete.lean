@@ -244,30 +244,59 @@ private theorem moduleReductionPullIso_reductionUnit {V U : Site.{u}} (f : Morph
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.types false in
-/-- `Morphism.deltaReduction_pull` on a flat-term K-flat complex. -/
-private theorem Morphism.deltaReduction_pull_Q {V U : Site.{u}} (f : Morphism V U)
+/-- The source side of `Morphism.deltaReduction_pull_Q`, followed by the comparison of the
+reduction of the inverse image, written with the quotient unit on `V`. -/
+private theorem Morphism.deltaReduction_pull_Q_source {V U : Site.{u}} (f : Morphism V U)
     (A : Type u) [CommRing A] (I : Ideal A) (P : CochainComplex (V.modules A) ℤ)
     (hP : P.IsAcyclicTensorKFlat ∧ ∀ q : ℤ, (P.X q).IsFlat) :
-    (f.towerPull A).map ((V.deltaReduction A I).app (DerivedCategory.Q.obj P)) ≫
-        (f.reductionPullIso A I).hom.app (DerivedCategory.Q.obj P) =
-      (f.constantPullIso A).hom.app (DerivedCategory.Q.obj P) ≫
-        (U.deltaReduction A I).app ((f.pull A).obj (DerivedCategory.Q.obj P)) := by
-  have hfP := ConstantCompletion.pull_flat_kFlat f.algebra f.direct f.adjunction
-    (ConstantCompletion.constantMap f.algebra A) P hP.1 hP.2
-  have hβ := (ConstantCompletion.quotientPresentation U.topology A I false).laws.2.1 _
-    ((Site.isAcyclicTensorKFlat_iff _).1 hfP.1) hfP.2
+    ((f.towerPull A).map ((V.deltaReduction A I).app (DerivedCategory.Q.obj P)) ≫
+        (f.reductionPullIso A I).hom.app (DerivedCategory.Q.obj P)) ≫
+        (U.reduction A I).map ((f.modulePull A).mapDerivedCategoryFactors.hom.app P) ≫
+        (ConstantCompletion.quotientPresentation U.topology A I false).comparison.app
+          (((f.modulePull A).mapHomologicalComplex (.up ℤ)).obj P) =
+      (f.towerPull A).map ((ConstantCompletion.constantTower V.topology
+          (V.ring A)).mapDerivedCategoryFactors.hom.app P) ≫
+        (f.towerPull A).map ((ConstantCompletion.TQ (V.ring A)).map
+          ((NatTrans.mapHomologicalComplex (ConstantCompletion.reductionUnit V.topology A I false)
+            (.up ℤ)).app P)) ≫
+        (f.towerModulePull A).mapDerivedCategoryFactors.hom.app
+          (((ConstantCompletion.reductionTower V.topology A I false).mapHomologicalComplex
+            (.up ℤ)).obj P) ≫
+        DerivedCategory.Q.map ((f.moduleReductionPullComplexIso A I).hom.app P) := by
   have hrP := (f.reductionPullIso_existsUnique A I).exists.choose_spec P hP.1 hP.2
   dsimp only [comparisonSquareFormula] at hrP
   change (f.reductionPullIso A I).hom.app _ ≫ _ ≫ _ = _ at hrP
   have hRV := V.deltaReduction_app_Q A I P hP
-  have hRU := U.deltaReduction_app_Q A I _ ⟨hfP.1, hfP.2⟩
+  rw [Category.assoc, hrP, ← (f.towerPull A).map_comp_assoc, hRV, Functor.map_comp,
+    Category.assoc]
+
+/-- The middle step of `Morphism.deltaReduction_pull_Q`: the reduction unit commutes with the
+strict inverse-image comparison. -/
+private theorem Morphism.deltaReduction_pull_Q_middle {V U : Site.{u}} (f : Morphism V U)
+    (A : Type u) [CommRing A] (I : Ideal A) (P : CochainComplex (V.modules A) ℤ) :
+    (f.towerPull A).map ((ConstantCompletion.constantTower V.topology
+          (V.ring A)).mapDerivedCategoryFactors.hom.app P) ≫
+        (f.towerPull A).map ((ConstantCompletion.TQ (V.ring A)).map
+          ((NatTrans.mapHomologicalComplex (ConstantCompletion.reductionUnit V.topology A I false)
+            (.up ℤ)).app P)) ≫
+        (f.towerModulePull A).mapDerivedCategoryFactors.hom.app
+          (((ConstantCompletion.reductionTower V.topology A I false).mapHomologicalComplex
+            (.up ℤ)).obj P) ≫
+        DerivedCategory.Q.map ((f.moduleReductionPullComplexIso A I).hom.app P) =
+      (Functor.mapDerivedCategorySquareIso (f.constantModulePullIso A)).hom.app
+          (DerivedCategory.Q.obj P) ≫
+        (ConstantCompletion.constantTower U.topology (U.ring A)).mapDerivedCategory.map
+          ((f.modulePull A).mapDerivedCategoryFactors.hom.app P) ≫
+        (ConstantCompletion.constantTower U.topology (U.ring A)).mapDerivedCategoryFactors.hom.app
+          (((f.modulePull A).mapHomologicalComplex (.up ℤ)).obj P) ≫
+        DerivedCategory.Q.map
+          ((NatTrans.mapHomologicalComplex (ConstantCompletion.reductionUnit U.topology A I false)
+            (.up ℤ)).app (((f.modulePull A).mapHomologicalComplex (.up ℤ)).obj P)) := by
   have hc := Functor.mapDerivedCategorySquareIso_hom_app_factors _ _ _ _
     (f.constantModulePullIso A) P
   have ht := (f.towerModulePull A).mapDerivedCategoryFactors.hom.naturality
     ((NatTrans.mapHomologicalComplex
       (ConstantCompletion.reductionUnit V.topology A I false) (.up ℤ)).app P)
-  have hn := (U.deltaReduction A I).naturality
-    ((f.modulePull A).mapDerivedCategoryFactors.hom.app P)
   have hm : (NatTrans.mapHomologicalComplex (f.constantModulePullIso A).hom (.up ℤ)).app P ≫
       (NatTrans.mapHomologicalComplex
         (ConstantCompletion.reductionUnit U.topology A I false) (.up ℤ)).app
@@ -283,15 +312,55 @@ private theorem Morphism.deltaReduction_pull_Q {V U : Site.{u}} (f : Morphism V 
     funext n
     exact (Category.id_comp _).trans
       (moduleReductionPullIso_reductionUnit f A I (P.X q) n.unop).symm
+  erw [reassoc_of% ht]
+  rw [← Functor.map_comp, ← hm, Functor.map_comp]
+  erw [← reassoc_of% hc]
+
+/-- The target side of `Morphism.deltaReduction_pull_Q`, followed by the comparison of the
+reduction of the inverse image, through the derived square isomorphism. -/
+private theorem Morphism.deltaReduction_pull_Q_target {V U : Site.{u}} (f : Morphism V U)
+    (A : Type u) [CommRing A] (I : Ideal A) (P : CochainComplex (V.modules A) ℤ)
+    (hP : P.IsAcyclicTensorKFlat ∧ ∀ q : ℤ, (P.X q).IsFlat) :
+    ((f.constantPullIso A).hom.app (DerivedCategory.Q.obj P) ≫
+        (U.deltaReduction A I).app ((f.pull A).obj (DerivedCategory.Q.obj P))) ≫
+        (U.reduction A I).map ((f.modulePull A).mapDerivedCategoryFactors.hom.app P) ≫
+        (ConstantCompletion.quotientPresentation U.topology A I false).comparison.app
+          (((f.modulePull A).mapHomologicalComplex (.up ℤ)).obj P) =
+      (Functor.mapDerivedCategorySquareIso (f.constantModulePullIso A)).hom.app
+          (DerivedCategory.Q.obj P) ≫
+        (ConstantCompletion.constantTower U.topology (U.ring A)).mapDerivedCategory.map
+          ((f.modulePull A).mapDerivedCategoryFactors.hom.app P) ≫
+        (ConstantCompletion.constantTower U.topology (U.ring A)).mapDerivedCategoryFactors.hom.app
+          (((f.modulePull A).mapHomologicalComplex (.up ℤ)).obj P) ≫
+        DerivedCategory.Q.map
+          ((NatTrans.mapHomologicalComplex (ConstantCompletion.reductionUnit U.topology A I false)
+            (.up ℤ)).app (((f.modulePull A).mapHomologicalComplex (.up ℤ)).obj P)) := by
+  have hfP := ConstantCompletion.pull_flat_kFlat f.algebra f.direct f.adjunction
+    (ConstantCompletion.constantMap f.algebra A) P hP.1 hP.2
+  have hRU := U.deltaReduction_app_Q A I _ ⟨hfP.1, hfP.2⟩
+  have hn := (U.deltaReduction A I).naturality
+    ((f.modulePull A).mapDerivedCategoryFactors.hom.app P)
+  rw [Category.assoc]
+  erw [← reassoc_of% hn, hRU]
+  rfl
+
+/-- `Morphism.deltaReduction_pull` on a flat-term K-flat complex. -/
+private theorem Morphism.deltaReduction_pull_Q {V U : Site.{u}} (f : Morphism V U)
+    (A : Type u) [CommRing A] (I : Ideal A) (P : CochainComplex (V.modules A) ℤ)
+    (hP : P.IsAcyclicTensorKFlat ∧ ∀ q : ℤ, (P.X q).IsFlat) :
+    (f.towerPull A).map ((V.deltaReduction A I).app (DerivedCategory.Q.obj P)) ≫
+        (f.reductionPullIso A I).hom.app (DerivedCategory.Q.obj P) =
+      (f.constantPullIso A).hom.app (DerivedCategory.Q.obj P) ≫
+        (U.deltaReduction A I).app ((f.pull A).obj (DerivedCategory.Q.obj P)) := by
+  have hfP := ConstantCompletion.pull_flat_kFlat f.algebra f.direct f.adjunction
+    (ConstantCompletion.constantMap f.algebra A) P hP.1 hP.2
+  have hβ := (ConstantCompletion.quotientPresentation U.topology A I false).laws.2.1 _
+    ((Site.isAcyclicTensorKFlat_iff _).1 hfP.1) hfP.2
   rw [← cancel_mono ((U.reduction A I).map
       ((f.modulePull A).mapDerivedCategoryFactors.hom.app P) ≫
     (ConstantCompletion.quotientPresentation U.topology A I false).comparison.app _)]
-  rw [Category.assoc, hrP, ← (f.towerPull A).map_comp_assoc, hRV, Functor.map_comp,
-    Category.assoc]
-  erw [reassoc_of% ht]
-  rw [← Functor.map_comp, ← hm, Functor.map_comp, Category.assoc]
-  erw [← reassoc_of% hn, hRU, ← reassoc_of% hc]
-  rfl
+  exact ((f.deltaReduction_pull_Q_source A I P hP).trans
+    (f.deltaReduction_pull_Q_middle A I P)).trans (f.deltaReduction_pull_Q_target A I P hP).symm
 
 /-- The derived constant-tower/reduction map commutes with inverse image.
 Source: Stacks 0941, 07A4. -/

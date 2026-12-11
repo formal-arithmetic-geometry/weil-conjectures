@@ -156,7 +156,8 @@ theorem unitNormalizedCochainTensor
           (SheafOfModules.ScalarHomOrdinary.pure R (P.X p) (Q.X q) (op W) x y)) at hu
     erw [hu]
     have hgen := data.normalized.1 (P.X p) (Q.X q) W (U.obj W) (𝟙 _) x y 1
-    simp only [op_id, PresheafOfModules.map_id, one_smul] at hgen
+    simp only [op_id, PresheafOfModules.map_id] at hgen
+    erw [one_smul, one_smul] at hgen
     exact hh.trans (congrArg (i'.val.app (op (U.obj W))) hgen)
   refine ⟨beta, hbeta, ?_⟩
   intro e he

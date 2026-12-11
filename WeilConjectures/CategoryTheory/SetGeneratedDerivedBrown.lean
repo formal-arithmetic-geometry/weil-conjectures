@@ -44,16 +44,16 @@ theorem setGeneratedDerivedBrownRepresentability
     (G : Type v) (g : G → DerivedCategory A)
     (H :
       (ObjectProperty.localizingClosure
-        (Set.range g : ObjectProperty (DerivedCategory A))).FullSubcategoryᵒᵖ ⥤
+        (· ∈ Set.range g : ObjectProperty (DerivedCategory A))).FullSubcategoryᵒᵖ ⥤
           AddCommGrpCat.{v})
     [H.Additive] [H.IsHomological]
     (hH : ∀ I : Type v, PreservesLimitsOfShape (Discrete I) H) :
     ∃ R :
       (ObjectProperty.localizingClosure
-        (Set.range g : ObjectProperty (DerivedCategory A))).FullSubcategory,
+        (· ∈ Set.range g : ObjectProperty (DerivedCategory A))).FullSubcategory,
       Nonempty (preadditiveYoneda.obj R ≅ H) := by
   classical
-  let P : ObjectProperty (DerivedCategory A) := Set.range g
+  let P : ObjectProperty (DerivedCategory A) := (· ∈ Set.range g)
   have : ObjectProperty.Small.{v} P := by
     exact small_of_surjective
       (f := fun i : G ↦ (⟨g i, ⟨i, rfl⟩⟩ : Subtype P))

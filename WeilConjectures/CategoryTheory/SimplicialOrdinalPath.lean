@@ -211,7 +211,7 @@ lemma δ_cut_of_le {n : ℕ} (i : Fin (n + 2)) (j : Fin (n + 1))
   apply Fin.ext
   simp only [comp_toOrderHom, OrderHom.comp_coe, Function.comp_apply, cut_val, map_val,
     δ_val, Fin.val_castSucc, Fin.val_succ, len_mk]
-  split_ifs <;> (try simp_all only [Fin.val_castSucc, Fin.le_def]) <;> omega
+  split_ifs <;> simp_all only [Fin.val_castSucc, Fin.le_def] <;> omega
 
 lemma δ_cut_middle {n : ℕ} (j : Fin (n + 1)) :
     δ j.castSucc.succ ≫ cut j.succ = δ j.castSucc.succ ≫ cut j.castSucc := by
@@ -232,7 +232,7 @@ lemma δ_cut_of_lt {n : ℕ} (i : Fin (n + 2)) (j : Fin (n + 1))
   apply Fin.ext
   simp only [comp_toOrderHom, OrderHom.comp_coe, Function.comp_apply, cut_val, map_val,
     δ_val, Fin.val_castSucc, Fin.val_succ, len_mk]
-  split_ifs <;> (try simp_all only [Fin.val_castSucc, Fin.lt_def]) <;> omega
+  split_ifs <;> simp_all only [Fin.val_castSucc, Fin.lt_def] <;> omega
 
 lemma σ_cut_of_le {n : ℕ} (i j : Fin (n + 1)) (hij : i ≤ j) :
     σ i.castSucc ≫ cut j = cut j.succ ≫ map (σ i) := by
@@ -242,7 +242,7 @@ lemma σ_cut_of_le {n : ℕ} (i j : Fin (n + 1)) (hij : i ≤ j) :
   apply Fin.ext
   simp only [comp_toOrderHom, OrderHom.comp_coe, Function.comp_apply, cut_val, map_val,
     σ_val, Fin.val_castSucc, Fin.val_succ, len_mk]
-  split_ifs <;> (try simp_all only [Fin.le_def]) <;> omega
+  split_ifs <;> simp_all only [Fin.le_def] <;> omega
 
 lemma σ_cut_of_ge {n : ℕ} (i j : Fin (n + 1)) (hji : j ≤ i) :
     σ i.succ ≫ cut j = cut j.castSucc ≫ map (σ i) := by
@@ -252,7 +252,7 @@ lemma σ_cut_of_ge {n : ℕ} (i j : Fin (n + 1)) (hji : j ≤ i) :
   apply Fin.ext
   simp only [comp_toOrderHom, OrderHom.comp_coe, Function.comp_apply, cut_val, map_val,
     σ_val, Fin.val_castSucc, Fin.val_succ, len_mk]
-  split_ifs <;> (try simp_all only [Fin.le_def]) <;> omega
+  split_ifs <;> simp_all only [Fin.le_def] <;> omega
 
 end SimplexCategory.OrdinalPath
 

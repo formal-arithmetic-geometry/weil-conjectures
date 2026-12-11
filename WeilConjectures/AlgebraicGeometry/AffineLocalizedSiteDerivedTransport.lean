@@ -60,6 +60,7 @@ theorem affine_localized_site_derived_transport (X : Scheme.{u}) (U : X.Opens)
     CategoryTheory.Limits.HasBinaryBiproducts.of_hasBinaryProducts
   have : CategoryTheory.Limits.PreservesBinaryBiproducts E.functor :=
     CategoryTheory.Limits.preservesBinaryBiproducts_of_preservesBinaryProducts _
+  have : E.functor.PreservesZeroMorphisms := Functor.preservesZeroMorphisms_of_isLeftAdjoint _
   have : E.functor.Additive := Functor.additive_of_preservesBinaryBiproducts _
   let Φ := E.functor.mapHomologicalComplexUpToQuasiIsoLocalizerMorphism (.up ℤ)
   let Ψ := E.inverse.mapHomologicalComplexUpToQuasiIsoLocalizerMorphism (.up ℤ)

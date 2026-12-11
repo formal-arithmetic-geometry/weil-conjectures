@@ -427,7 +427,8 @@ lemma injective_pullSection_of_henselianRing :
     i G i ((Category.comp_id _).trans (Category.id_comp _).symm) (fun C hC hne ↦ ?_) (g₁ - g₂)
     (by rw [pullSection_sub, heq, sub_self])
   have hr := range_eq_preimage_zeroLocus_of_isPullback I p i p₀ h
-  have := p.nonempty_inter_preimage_zeroLocus I HenselianRing.jac (C := C) hC hne
+  have := p.nonempty_inter_preimage_zeroLocus I
+    (Ideal.jacobson_bot (R := A) ▸ HenselianRing.jac) (C := C) hC hne
   rw [← hr] at this
   exact this
 
@@ -652,7 +653,8 @@ theorem surjective_pullSection_of_henselianRing :
     · have hr'' : Set.range i'' = (p₁ ≫ r ≫ p) ⁻¹' PrimeSpectrum.zeroLocus (I : Set A) := by
         rw [Scheme.Pullback.range_fst, hrange]
         rfl
-      have := (p₁ ≫ r ≫ p).nonempty_inter_preimage_zeroLocus I HenselianRing.jac (C := C) hC hne
+      have := (p₁ ≫ r ≫ p).nonempty_inter_preimage_zeroLocus I
+        (Ideal.jacobson_bot (R := A) ▸ HenselianRing.jac) (C := C) hC hne
       rw [← hr''] at this
       exact this
     · rw [map_sub, key p₁ rfl, key p₂ pullback.condition, sub_self]

@@ -74,8 +74,8 @@ theorem pow_padicValNat_factorial_le (n : ℕ) :
   rw [← pow_le_pow_iff_left₀ (by positivity) (pow_nonneg logExpConst_pos.le n) hl1, hK,
     ← pow_mul]
   refine pow_le_pow_right₀ (by exact_mod_cast (Fact.out : l.Prime).one_lt.le) ?_
-  have := sub_one_mul_padicValNat_factorial_lt_of_ne_zero l (n := n + 1) (by omega)
-  rw [mul_comm] at this
+  have := sub_one_mul_multiplicity_factorial_lt_of_ne_zero l (n := n + 1) (by omega)
+  rw [mul_comm, ← Nat.padicValNat_def] at this
   omega
 
 /-- `‖x‖ < ℓ ^ (-1 / (ℓ - 1))` if and only if `‖x‖ ^ (ℓ - 1) < ‖ℓ‖ = ℓ⁻¹`. -/
@@ -400,7 +400,7 @@ theorem tendsto_pow_sub_one_div_smallLog' {x : E}
       simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hr0 hr1).mul_const ‖x‖
     refine squeeze_zero_norm (fun n ↦ (norm_pow_sub_one_div_sub_sum_le' hx.le _).trans_eq ?_) h0
     rw [norm_natCast_eq_pow_padicValNat (pow_ne_zero _ (Fact.out : l.Prime).ne_zero),
-      padicValNat.prime_pow]
+      Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have h := hdiff.add hS
   simp only [Function.comp_apply, sub_add_cancel, zero_add] at h
   exact h
@@ -426,7 +426,7 @@ theorem smallLog_add_add_mul {x y : E}
     refine (tendsto_pow_atTop_nhds_zero_of_lt_one (inv_nonneg.mpr (zero_le_one.trans hl.le))
       (inv_lt_one_of_one_lt₀ hl)).congr fun n ↦ ?_
     rw [norm_natCast_eq_pow_padicValNat (pow_ne_zero _ (Fact.out : l.Prime).ne_zero),
-      padicValNat.prime_pow]
+      Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have key (n : ℕ) : ((l ^ n : ℕ) : E) * (((1 + x) ^ (l ^ n) - 1) / (l ^ n : ℕ)) *
       (((1 + y) ^ (l ^ n) - 1) / (l ^ n : ℕ)) + ((1 + x) ^ (l ^ n) - 1) / (l ^ n : ℕ) +
       ((1 + y) ^ (l ^ n) - 1) / (l ^ n : ℕ) =
@@ -533,7 +533,7 @@ theorem smallLog_smallExp_sub_one {x : E}
   have hlim (n : ℕ) : ‖f x - x‖ ≤ K * ‖x‖ ^ 2 * (l : ℝ)⁻¹ ^ n := by
     have hq : ‖((l ^ n : ℕ) : E)‖ = (l : ℝ)⁻¹ ^ n := by
       rw [norm_natCast_eq_pow_padicValNat (pow_ne_zero _ (Fact.out : l.Prime).ne_zero),
-        padicValNat.prime_pow]
+        Nat.padicValNat_def, Nat.multiplicity_prime_pow]
     have h := hbound _ (hnat (l ^ n))
     rw [hsmul, ← mul_sub, norm_mul, norm_mul, hq, mul_pow] at h
     have hpos : 0 < (l : ℝ)⁻¹ ^ n := pow_pos (inv_pos.mpr (zero_lt_one.trans hl)) n
@@ -611,7 +611,7 @@ theorem norm_lt_one_of_mem_maximalIdeal {x : integers l E}
     rw [h0, map_zero, norm_zero] at h
     exact zero_ne_one h
   have hinv : (x : E)⁻¹ ∈ integers l E := by
-    rw [mem_integers_iff, map_inv₀, nnnorm_inv, ← NNReal.coe_le_coe, NNReal.coe_inv, coe_nnnorm,
+    rw [mem_integers_iff, map_inv₀, nnNorm_inv, ← NNReal.coe_le_coe, NNReal.coe_inv, coe_nnNorm,
       h, inv_one, NNReal.coe_one]
   refine (IsLocalRing.mem_maximalIdeal x).1 hx ⟨⟨x, ⟨_, hinv⟩, ?_, ?_⟩, rfl⟩
   · exact Subtype.ext (mul_inv_cancel₀ hx0)
@@ -678,7 +678,7 @@ theorem mem_maximalIdeal_pow_iff {ϖ : integers l E}
         (map_ne_zero_iff _ (algebraMap E (PadicAlgCl l)).injective).2 hϖ0
       positivity
     have hy : (x : E) / (ϖ : E) ^ r ∈ integers l E := by
-      rw [mem_integers_iff, ← NNReal.coe_le_coe, coe_nnnorm, map_div₀, norm_div, map_pow,
+      rw [mem_integers_iff, ← NNReal.coe_le_coe, coe_nnNorm, map_div₀, norm_div, map_pow,
         norm_pow, NNReal.coe_one, div_le_one hn]
       exact hx
     refine ⟨⟨_, hy⟩, Subtype.ext ?_⟩
@@ -719,7 +719,7 @@ theorem deep_principal_unit_log {ϖ : integers l E}
       have h : ‖(l : PadicAlgCl l)‖₊ = 1 / (l : ℝ≥0) := by
         rw [← PadicAlgCl.valuation_def]
         exact PadicAlgCl.valuation_p l
-      rw [← coe_nnnorm, h]
+      rw [← coe_nnNorm, h]
       simp
     rw [← hl, he]
     exact pow_lt_pow_right_of_lt_one₀ ha0 hϖ1 hr
@@ -778,7 +778,7 @@ theorem exists_smallLog_pow_hom {G : Type*} [Group G] [TopologicalSpace G] [Comp
     have hpos : 0 < ‖ι (χ g)‖ := norm_pos_iff.2 ((map_ne_zero_iff _ ι.injective).2 (χ g).ne_zero)
     exact (inv_le_one₀ hpos).1 h
   have hint (g : G) : (χ g : E) ∈ integers l E := by
-    rw [mem_integers_iff, ← NNReal.coe_le_coe, coe_nnnorm, NNReal.coe_one]
+    rw [mem_integers_iff, ← NNReal.coe_le_coe, coe_nnNorm, NNReal.coe_one]
     exact (hnorm g).le
   let u (g : G) : (integers l E)ˣ :=
     ⟨⟨χ g, hint g⟩, ⟨χ g⁻¹, hint g⁻¹⟩,
@@ -793,7 +793,7 @@ theorem exists_smallLog_pow_hom {G : Type*} [Group G] [TopologicalSpace G] [Comp
     norm_pos_iff.mpr (Nat.cast_ne_zero.mpr (Fact.out : l.Prime).ne_zero)
   obtain ⟨N, hN, hu⟩ := exists_pow_norm_sub_one_le l E (pow_pos hl0 2)
   have hsmall' (g : G) : ((χ g : E) ^ N - 1) / ((l : E) ^ 2) ∈ integers l E := by
-    rw [mem_integers_iff, ← NNReal.coe_le_coe, coe_nnnorm, map_div₀, norm_div, map_pow,
+    rw [mem_integers_iff, ← NNReal.coe_le_coe, coe_nnNorm, map_div₀, norm_div, map_pow,
       map_natCast, norm_pow, NNReal.coe_one, div_le_one (pow_pos hl0 2)]
     exact hu (u g)
   have hsmall (g : G) : χ g ^ N ∈ smallUnits l E := by

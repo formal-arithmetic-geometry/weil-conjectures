@@ -105,7 +105,7 @@ theorem exists_ne_zero_eval_eq_zero_of_isHomogeneous_polynomial {k σ : Type*} [
     fun h ↦ hy0 ?_, ?_⟩
   · ext ⟨i, j⟩
     simpa [Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul_X_pow, Fin.val_inj] using
-      congrArg (Polynomial.coeff · j) (congrFun h i)
+      congrArg (·.coeff j) (congrFun h i)
   · ext l
     rw [Polynomial.coeff_zero]
     rcases lt_or_ge l (d * r + r + 1) with hl | hl

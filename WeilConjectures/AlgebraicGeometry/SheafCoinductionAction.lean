@@ -257,7 +257,7 @@ private noncomputable def actionMap {X Y : Scheme.{u}} (f : Y ⟶ X)
           map_add' φ ψ := Preadditive.add_comp _ _ _
             (φ : actionHom f F U.unop) (ψ : actionHom f F U.unop) _
           map_smul' a φ := by
-            all_goals rfl })
+            rfl })
       naturality {U V} h := by
         apply ModuleCat.hom_ext
         apply LinearMap.ext

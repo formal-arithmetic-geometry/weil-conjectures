@@ -125,6 +125,7 @@ theorem podReducedUnitSection_eqToHom (W : Scheme.{u}) {M N : scalarReductionSou
   subst h
   obtain rfl := eq_of_heq hxy
   simp
+  rfl
 
 set_option quotPrecheck false in
 set_option hygiene false in

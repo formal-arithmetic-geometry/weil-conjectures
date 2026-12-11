@@ -116,7 +116,7 @@ theorem affine_perfect_sections_counit (W : Scheme.{v}) (U : W.Opens)
   let ρ : Fe ⋙ Sh ⟶ 𝟭 D := Functor.whiskerRight γ.inv Sh ≫ adj.counit
   let ε : Fe.mapHomologicalComplex (.up ℤ) ⋙ Sh.mapHomologicalComplex (.up ℤ) ⟶
       𝟭 (CochainComplex D ℤ) :=
-    (Functor.mapHomologicalComplexCompIso (Iso.refl (Fe ⋙ Sh)) (.up ℤ)).inv ≫
+    (Functor.mapHomologicalComplexCompIso (Iso.refl (Fe ⋙ Sh)) (.up ℤ)).hom ≫
       NatTrans.mapHomologicalComplex ρ (.up ℤ) ≫
       (Functor.mapHomologicalComplexIdIso D (.up ℤ)).hom
   let a := Functor.isoWhiskerLeft (Fe.mapHomologicalComplex (.up ℤ))
@@ -140,12 +140,12 @@ theorem affine_perfect_sections_counit (W : Scheme.{v}) (U : W.Opens)
       exact hρ n
     exact HomologicalComplex.Hom.isIso_of_components _
   change IsIso (a.hom.app K ≫
-    ((Functor.mapHomologicalComplexCompIso (Iso.refl (Fe ⋙ Sh)) (.up ℤ)).inv.app K ≫
+    ((Functor.mapHomologicalComplexCompIso (Iso.refl (Fe ⋙ Sh)) (.up ℤ)).hom.app K ≫
       (NatTrans.mapHomologicalComplex ρ (.up ℤ)).app K ≫
         (Functor.mapHomologicalComplexIdIso D (.up ℤ)).hom.app K))
   exact IsIso.comp_isIso' (a.app K).isIso_hom
     (IsIso.comp_isIso'
-      ((Functor.mapHomologicalComplexCompIso (Iso.refl (Fe ⋙ Sh)) (.up ℤ)).app K).isIso_inv
+      ((Functor.mapHomologicalComplexCompIso (Iso.refl (Fe ⋙ Sh)) (.up ℤ)).app K).isIso_hom
       (IsIso.comp_isIso' hρK
         ((Functor.mapHomologicalComplexIdIso D (.up ℤ)).app K).isIso_hom))
 

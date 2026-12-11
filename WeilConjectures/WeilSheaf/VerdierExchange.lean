@@ -118,7 +118,7 @@ lemma braidedHomEquiv_whiskerRight_comp {P P' T Q : D} (f : P' ⟶ P) :
 /-- For a braided closed structure, `Hom(P ⊗ T, Q) ≅ Hom(T, H(P, Q))`, naturally in `P` and
 `T`. -/
 def curryYonedaIso (Q : D) :
-    Functor.curry.obj ((prodOpEquiv D).inverse ⋙ S.tensor.op ⋙ yoneda.obj Q) ≅
+    Functor.curry.obj ((prodOpEquiv D D).inverse ⋙ S.tensor.op ⋙ yoneda.obj Q) ≅
       (Prod.sectL Dᵒᵖ Q ⋙ H) ⋙ yoneda :=
   NatIso.ofComponents
     (fun P ↦ NatIso.ofComponents
@@ -155,7 +155,7 @@ variable {X : Scheme.{u}} [X.Over (Spec (CommRingCat.of k₀))]
 native derived tensor product. -/
 noncomputable def nativeDerivedTensorCurryYonedaIso
     (Q : DerivedCategory (ProEtaleWeilSheaf k₀ l X)) :
-    Functor.curry.obj ((prodOpEquiv _).inverse ⋙ (nativeDerivedTensor k₀ l X).op ⋙
+    Functor.curry.obj ((prodOpEquiv _ _).inverse ⋙ (nativeDerivedTensor k₀ l X).op ⋙
       yoneda.obj Q) ≅ derivedHom k₀ l X Q ⋙ yoneda :=
   (nativeDerivedClosedComparison k₀ l X).weilClosed.curryYonedaIso
       (nativeDerivedClosedComparison k₀ l X).weilSymmetry.toBraidedCategory Q ≪≫
@@ -179,15 +179,15 @@ variable {X Y : Scheme.{u}} [X.Over (Spec (CommRingCat.of k₀))] [Y.Over (Spec 
 noncomputable def nativeConstructibleTensorCurryYonedaIso (Q : WeilComplex k₀ l X)
     (h : ∀ K : WeilComplex k₀ l X, objectProperty k₀ l X
       ((ProEtaleWeilSheaf.derivedHom k₀ l X Q.obj).obj (op K.obj))) :
-    Functor.curry.obj ((prodOpEquiv _).inverse ⋙ (nativeConstructibleTensor k₀ l X).op ⋙
+    Functor.curry.obj ((prodOpEquiv _ _).inverse ⋙ (nativeConstructibleTensor k₀ l X).op ⋙
       yoneda.obj Q) ≅
       (objectProperty k₀ l X).lift ((objectProperty k₀ l X).ι.op ⋙
         ProEtaleWeilSheaf.derivedHom k₀ l X Q.obj) (fun K ↦ h K.unop) ⋙ yoneda :=
   Functor.curry.mapIso (Functor.isoWhiskerLeft
-      ((prodOpEquiv _).inverse ⋙ (nativeConstructibleTensor k₀ l X).op)
+      ((prodOpEquiv _ _).inverse ⋙ (nativeConstructibleTensor k₀ l X).op)
       ((objectProperty k₀ l X).fullyFaithfulι.opCompYonedaObjIso Q).symm) ≪≫
     Functor.curryObjProdComp (objectProperty k₀ l X).ι.op (objectProperty k₀ l X).ι.op
-      ((prodOpEquiv _).inverse ⋙ (ProEtaleWeilSheaf.nativeDerivedTensor k₀ l X).op ⋙
+      ((prodOpEquiv _ _).inverse ⋙ (ProEtaleWeilSheaf.nativeDerivedTensor k₀ l X).op ⋙
         yoneda.obj Q.obj) ≪≫
     Functor.isoWhiskerLeft (objectProperty k₀ l X).ι.op
       (Functor.isoWhiskerRight (ProEtaleWeilSheaf.nativeDerivedTensorCurryYonedaIso Q.obj)
@@ -242,14 +242,14 @@ theorem nonempty_derivedLowerShriek_op_comp_iso_of_adjunction {S : Scheme.{u}}
     Functor.isoWhiskerLeft (derivedLowerShriek k₀ l f).op
         (nativeConstructibleTensorCurryYonedaIso (GY.obj Q) hY).symm ≪≫
       (Functor.curryObjProdComp (derivedLowerShriek k₀ l f).op (𝟭 (WeilComplex k₀ l Y)).op
-        ((prodOpEquiv _).inverse ⋙ (nativeConstructibleTensor k₀ l Y).op ⋙
+        ((prodOpEquiv _ _).inverse ⋙ (nativeConstructibleTensor k₀ l Y).op ⋙
           yoneda.obj (GY.obj Q))).symm ≪≫
-      Functor.curry.mapIso (Functor.isoWhiskerLeft (prodOpEquiv _).inverse
+      Functor.curry.mapIso (Functor.isoWhiskerLeft (prodOpEquiv _ _).inverse
         (Functor.isoWhiskerRight (NatIso.op π) (yoneda.obj (GY.obj Q)))).symm ≪≫
-      Functor.curry.mapIso (Functor.isoWhiskerLeft ((prodOpEquiv _).inverse ⋙
+      Functor.curry.mapIso (Functor.isoWhiskerLeft ((prodOpEquiv _ _).inverse ⋙
         ((𝟭 (WeilComplex k₀ l X)).prod (upperStar f) ⋙ nativeConstructibleTensor k₀ l X).op) q) ≪≫
       Functor.curryObjProdComp (𝟭 (WeilComplex k₀ l X)).op (upperStar f).op
-        ((prodOpEquiv _).inverse ⋙ (nativeConstructibleTensor k₀ l X).op ⋙
+        ((prodOpEquiv _ _).inverse ⋙ (nativeConstructibleTensor k₀ l X).op ⋙
           yoneda.obj (GX.obj Q)) ≪≫
       Functor.isoWhiskerLeft (𝟭 (WeilComplex k₀ l X)).op
         (Functor.isoWhiskerRight (nativeConstructibleTensorCurryYonedaIso (GX.obj Q) hX)

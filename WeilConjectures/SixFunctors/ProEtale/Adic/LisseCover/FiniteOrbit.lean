@@ -57,7 +57,7 @@ variable (f : V ⟶ Y) {S : Type*} (c : ↥(pullback f f) → S → S) (s : S)
 
 /-- The orbit of `s` at a point `w` of `V` under a descent cocycle `c`: the values `c z s` at
 the points `z` of `V ×_Y V` with first coordinate `w`. -/
-def orbitAt (w : V) : Set S :=
+noncomputable def orbitAt (w : V) : Set S :=
   (fun z ↦ c z s) '' ((pullback.fst f f).base ⁻¹' {w})
 
 variable {f c}

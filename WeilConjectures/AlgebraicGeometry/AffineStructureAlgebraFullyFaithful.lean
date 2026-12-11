@@ -131,7 +131,7 @@ theorem affine_structure_algebra_full_faithful (S : Scheme.{u})
     change eqToHom _ ≫ h.appLE _ _ _ ≫ eqToHom _ = _
     rw [ha U]
     dsimp [α]
-    simp only [Under.eqToHom_right, TopCat.Sheaf.comp_app, sheaf_eqToHom_app,
+    simp only [Under.eqToHom_right, sheaf_eqToHom_app,
       Category.assoc]
     simp
   · refine ⟨?_⟩

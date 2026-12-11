@@ -29,22 +29,41 @@ open CategoryTheory
 
 namespace AlgebraicGeometry.Scheme.Modules
 
+/-- Weak sheafification of abelian presheaves on the slices of the opens of a scheme. -/
+private theorem hasWeakSheafify_over (X : Scheme.{u}) (V : X.Opens) :
+    HasWeakSheafify ((Opens.grothendieckTopology X).over V) AddCommGrpCat.{u} :=
+  inferInstance
+
+/-- Local bijectivity detects sheafification isomorphisms on the slices of the opens. -/
+private theorem wEqualsLocallyBijective_over (X : Scheme.{u}) (V : X.Opens) :
+    ((Opens.grothendieckTopology X).over V).WEqualsLocallyBijective AddCommGrpCat.{u} :=
+  inferInstance
+
+/-- Local bijectivity detects sheafification isomorphisms on an iterated slice of the opens. -/
+private theorem wEqualsLocallyBijective_over_over (X : Scheme.{u}) (U : X.Opens) (V : Over U) :
+    (((Opens.grothendieckTopology X).over U).over V).WEqualsLocallyBijective AddCommGrpCat.{u} :=
+  inferInstance
+
+/-- Sheafification of abelian presheaves on an iterated slice of the opens of a scheme. -/
+private theorem hasSheafify_over_over (X : Scheme.{u}) (U : X.Opens) (V : Over U) :
+    HasSheafify (((Opens.grothendieckTopology X).over U).over V) AddCommGrpCat.{u} :=
+  inferInstance
+
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.defeqAttrib.useBackward true in
-/-- Restriction preserves finite type: pull the local generating cover back along
-`Over.forget U`; its local maps preserve colimits and the unit, hence carry each finite
-family of generators to a finite family.
-(Stacks, Tag 01B5) -/
-private theorem isFiniteType_over (X : Scheme.{u}) (F : X.Modules)
-    [F.IsFiniteType] (U : X.Opens) : (F.over U).IsFiniteType := by
-  classical
-  obtain ⟨q, hq⟩ := SheafOfModules.IsFiniteType.exists_localGeneratorsData F
+/-- Local generators of `F` restrict to local generators of `F.over U`. -/
+private noncomputable def overLocalGeneratorsData (X : Scheme.{u}) (F : X.Modules)
+    (q : F.LocalGeneratorsData) (U : X.Opens) : (F.over U).LocalGeneratorsData := by
+  have := hasWeakSheafify_over X
+  have := wEqualsLocallyBijective_over X
+  have := fun V : Over U ↦ hasSheafify_over_over X U V
+  have := wEqualsLocallyBijective_over_over X U
   let G := Over.forget U
   let J := Opens.grothendieckTopology X
   let K := J.over U
   let S := X.ringCatSheaf.over U
   let φ : S ⟶ (G.sheafPushforwardContinuous RingCat.{u} K J).obj X.ringCatSheaf := 𝟙 _
-  let d : (F.over U).LocalGeneratorsData :=
+  exact
     { I := Σ (V : Over U) (i : q.I), G.obj V ⟶ q.X i
       X := fun i ↦ i.1
       coversTop := fun V ↦ by
@@ -63,13 +82,26 @@ private theorem isFiniteType_over (X : Scheme.{u}) (F : X.Modules)
           ((Over.forget i.1).sheafPushforwardContinuous RingCat.{u} (K.over i.1) K).map φ
         have : (SheafOfModules.pushforward.{u} ψ).IsLeftAdjoint :=
           SheafOfModules.isLeftAdjoint_pushforward_of_isIso.{u} ψ
-        exact (q.generators i.2.1).map (SheafOfModules.pushforward.{u} ψ) (Iso.refl _) }
+        let η : SheafOfModules.unit (S.over i.1) ≅
+            (SheafOfModules.pushforward.{u} ψ).obj (SheafOfModules.unit _) := Iso.refl _
+        let g := (q.generators i.2.1).map (SheafOfModules.pushforward.{u} ψ) η
+        exact g }
+
+/-- Restriction preserves finite type: pull the local generating cover back along
+`Over.forget U`; its local maps preserve colimits and the unit, hence carry each finite
+family of generators to a finite family.
+(Stacks, Tag 01B5) -/
+private theorem isFiniteType_over (X : Scheme.{u}) (F : X.Modules)
+    [F.IsFiniteType] (U : X.Opens) : (F.over U).IsFiniteType := by
+  obtain ⟨q, hq⟩ := SheafOfModules.IsFiniteType.exists_localGeneratorsData F
+  have := fun V : Over U ↦ hasSheafify_over_over X U V
+  have := wEqualsLocallyBijective_over_over X U
   apply SheafOfModules.IsFiniteType.mk (R := X.ringCatSheaf.over U)
-  refine ⟨d, ?_⟩
-  refine SheafOfModules.LocalGeneratorsData.IsFiniteType.mk (p := d) (fun i ↦ ?_)
+  refine ⟨overLocalGeneratorsData X F q U, ?_⟩
+  refine SheafOfModules.LocalGeneratorsData.IsFiniteType.mk
+    (p := overLocalGeneratorsData X F q U) (fun i ↦ ?_)
   have := hq.isFiniteType i.2.1
-  dsimp only [d]
-  infer_instance
+  exact ⟨this.finite⟩
 
 /-- A finite direct image of a coherent module is coherent, with finite sections on every
  affine open.

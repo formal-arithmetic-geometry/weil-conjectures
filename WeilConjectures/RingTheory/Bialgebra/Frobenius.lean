@@ -378,9 +378,9 @@ theorem adjoin_eq_top_of_span_toCotangent {ι : Type*} [_root_.Finite ι] (x : �
   have := Fintype.ofFinite ι
   -- the `xᵢ` generate the ideal of `ε` (Nakayama)
   have h₁ : RingHom.ker ε ≤ Ideal.span (Set.range fun i ↦ (x i : A)) := by
-    refine Submodule.le_of_le_smul_of_le_jacobson_bot (I := RingHom.ker ε)
+    refine Submodule.le_of_le_smul_of_le_jacobson (I := RingHom.ker ε)
       (IsNoetherian.noetherian _) ((ker_eq_maximalIdeal ε).le.trans
-        (maximalIdeal_le_jacobson ⊥)) fun a ha ↦ ?_
+        (ringJacobson_eq_maximalIdeal A).ge) fun a ha ↦ ?_
     obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun K).1
       (hx ▸ Submodule.mem_top : (RingHom.ker ε).toCotangent ⟨a, ha⟩ ∈ _)
     let y : RingHom.ker ε := ∑ i, algebraMap K A (c i) • x i
@@ -403,8 +403,8 @@ theorem adjoin_eq_top_of_span_toCotangent {ι : Type*} [_root_.Finite ι] (x : �
     have : (x i : A) ∈ maximalIdeal A := ker_eq_maximalIdeal ε ▸ (x i).2
     exact (mem_maximalIdeal _).1 this (hu.map S.val)
   have h₂ : (⊤ : Submodule S A) ≤ Submodule.span S {1} := by
-    refine Submodule.le_of_le_smul_of_le_jacobson_bot (I := maximalIdeal S)
-      Module.Finite.fg_top (maximalIdeal_le_jacobson ⊥) fun a _ ↦ ?_
+    refine Submodule.le_of_le_smul_of_le_jacobson (I := maximalIdeal S)
+      Module.Finite.fg_top (ringJacobson_eq_maximalIdeal S).ge fun a _ ↦ ?_
     have ha : a - algebraMap K A (ε a) ∈ Ideal.span (Set.range fun i ↦ (x i : A)) :=
       h₁ (ε.sub_algebraMap_mem_ker a)
     obtain ⟨c, hc⟩ := Ideal.mem_span_range_iff_exists_fun.1 ha
@@ -470,7 +470,7 @@ theorem finrank_eq_pow_mul_finrank_frobenius :
     have h := congrFun (congrFun (Matrix.nonsing_inv_mul M hM) k) i
     rw [Matrix.mul_apply, Matrix.one_apply] at h
     rw [← h]
-    change Derivation.coeFnAddMonoidHom (∑ j, M⁻¹ k j • D j) (x i) = _
+    change FunLike.coeAddMonoidHom (Derivation K A A) A A (∑ j, M⁻¹ k j • D j) (x i) = _
     rw [map_sum, Finset.sum_apply]
     rfl
   -- adjoin the `xᵢ` to `B` one at a time
@@ -545,8 +545,8 @@ theorem exists_finrank_eq_pow : ∃ r : ℕ, finrank K A = p ^ r := by
     let : Bialgebra K B := Subalgebra.frobeniusBialgebra
     have : IsLocalRing B := Subalgebra.isLocalRing B
     have hB : B ≠ ⊤ := fun hB ↦ hm <| by
-      refine Submodule.eq_bot_of_le_smul_of_le_jacobson_bot _ _ (IsNoetherian.noetherian _)
-        (fun a ha ↦ ?_) (ε.ker_eq_maximalIdeal.le.trans (maximalIdeal_le_jacobson ⊥))
+      refine Submodule.eq_bot_of_le_smul_of_le_jacobson _ _ (IsNoetherian.noetherian _)
+        (fun a ha ↦ ?_) (ε.ker_eq_maximalIdeal.le.trans (ringJacobson_eq_maximalIdeal A).ge)
       have := Subalgebra.sub_algebraMap_mem_sq_of_mem_frobenius (hB ▸ Algebra.mem_top : a ∈ B)
       rwa [show ε a = 0 from ha, map_zero, sub_zero, pow_two, ← Ideal.smul_eq_mul] at this
     have hlt : finrank K B < n := by

@@ -52,7 +52,7 @@ def ringComplexPointLift {A : CommRingCat.{u}} (M N : RingSiteModules A)
           Subsingleton.elim _ _
         subst i
         ext x
-        simp }
+        simp; rfl }
 
 def ringComplexExtensionPresheaf {A B : CommRingCat.{u}} (φ : A →+* B) :
     RingSiteModules A ⥤ PresheafOfModules.{u} ((sheafCompose ⊥

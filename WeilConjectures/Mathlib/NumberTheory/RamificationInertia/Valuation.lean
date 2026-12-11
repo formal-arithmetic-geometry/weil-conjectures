@@ -5,7 +5,7 @@ Authors: Claude
 -/
 module
 
-public import Mathlib.NumberTheory.RamificationInertia.Valuation
+public import Mathlib.RingTheory.DedekindDomain.AdicValuation.Ramification
 public import WeilConjectures.Mathlib.NumberTheory.RamificationInertia.Galois
 
 /-!

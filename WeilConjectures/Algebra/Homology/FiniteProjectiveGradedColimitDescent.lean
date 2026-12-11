@@ -14,6 +14,7 @@ public import Mathlib.RingTheory.Finiteness.Defs
 import WeilConjectures.Algebra.Homology.FiniteProjectiveModuleColimitDescent
 import Mathlib.RingTheory.TensorProduct.Finite
 import Mathlib.Data.Int.Interval
+import Mathlib.LinearAlgebra.TensorProduct.Projective
 
 /-! # Descent of bounded graded finite projective modules
 

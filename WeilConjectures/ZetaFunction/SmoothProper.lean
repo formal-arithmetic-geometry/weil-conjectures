@@ -86,7 +86,7 @@ theorem frobeniusCharpolyRev_two_mul (d : ℕ) [IsProper (X ↘ Spec (CommRingCa
     (LinearEquiv.ofBijective T.trace htr).finrank_eq.trans (Module.finrank_self _)
   have hfrob : M.frobeniusEnd = (Nat.card k₀ : PadicAlgCl l) ^ d • 1 := by
     refine LinearMap.ext fun z ↦ htr.1 ?_
-    rw [LinearMap.smul_apply, Module.End.one_apply, map_smul, smul_eq_mul]
+    rw [LinearMap.smul_apply, one_apply_eq_self, map_smul, smul_eq_mul]
     exact hF z
   rw [frobeniusCharpolyRev_def, FrobeniusModule.localPolynomial, hfrob,
     LinearMap.charpolyRev_smul_one, hfin, pow_one]

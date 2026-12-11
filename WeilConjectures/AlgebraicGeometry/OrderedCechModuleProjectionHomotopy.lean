@@ -58,9 +58,8 @@ private theorem fullCoordinate_ext {X' T' : Scheme.{u}} (f' : X' ⟶ T')
     dsimp only [F, K, E]
     convert hs y using 1
     all_goals rfl
-  have he' := congrArg (fun x ↦ (e p).inv.app (op (f' ⁻¹ᵁ B)) x) he
-  have hv : E.hom.app B s = E.hom.app B s' := by
-    simpa using he'
+  have hv : E.hom.app B s = E.hom.app B s' :=
+    (ModuleCat.mono_iff_injective ((e p).hom.app (op (f' ⁻¹ᵁ B)))).1 inferInstance he
   have hv' := congrArg (fun x ↦ E.inv.app B x) hv
   simpa only [← ConcreteCategory.comp_apply, ← Hom.comp_app, E.hom_inv_id,
     Hom.id_app, ConcreteCategory.id_apply, map_zero] using hv'

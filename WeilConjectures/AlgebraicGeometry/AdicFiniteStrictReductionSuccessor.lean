@@ -70,7 +70,7 @@ attribute [local implicit_reducible] SheafOfModules.restrictScalars change
   PresheafOfModules.restrictScalars PresheafOfModules.restrictScalarsObj
   ModuleCat.restrictScalars ModuleCat.RestrictScalars.obj'
   extend extendComparison
-  SheafOfModules.unit PresheafOfModules.unit CategoryTheory.sheafCompose
+  SheafOfModules.unit PresheafOfModules.unit
 
 private theorem strict_scalar_step
     {C : Type v} [SmallCategory C] {T : GrothendieckTopology C}

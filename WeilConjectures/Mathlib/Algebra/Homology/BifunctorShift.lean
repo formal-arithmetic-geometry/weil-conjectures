@@ -137,6 +137,7 @@ variable {C : Type*} [Category C] [Preadditive C] [MonoidalCategory C] [HasZeroO
   [∀ (X₁ X₂ X₃ : GradedObject ℤ C), GradedObject.HasGoodTensorTensor₂₃ X₁ X₂ X₃]
   (K : CochainComplex C ℤ) (n : ℤ)
 
+omit [∀ (X₁ : C), PreservesColimit (Functor.empty C) ((curriedTensor C).obj X₁)] in
 lemma leftUnitor_inv_mapBifunctorShift₂Iso_hom :
     (λ_ (K⟦n⟧)).inv ≫ (mapBifunctorShift₂Iso (𝟙_ (CochainComplex C ℤ)) K (curriedTensor C) n).hom =
       (λ_ K).inv⟦n⟧' := by
@@ -153,6 +154,7 @@ lemma leftUnitor_inv_mapBifunctorShift₂Iso_hom :
   erw [MonoidalCategory.whiskerLeft_id, id_comp]
   rfl
 
+omit [∀ (X₁ : C), PreservesColimit (Functor.empty C) ((curriedTensor C).obj X₁)] in
 lemma mapBifunctorShift₂Iso_hom_leftUnitor_hom :
     (mapBifunctorShift₂Iso (𝟙_ (CochainComplex C ℤ)) K (curriedTensor C) n).hom ≫
       (λ_ K).hom⟦n⟧' = (λ_ (K⟦n⟧)).hom := by
@@ -160,6 +162,7 @@ lemma mapBifunctorShift₂Iso_hom_leftUnitor_hom :
     ← CategoryTheory.Functor.map_comp, Iso.inv_hom_id, CategoryTheory.Functor.map_id,
     Iso.inv_hom_id]
 
+omit [∀ (X₁ : C), PreservesColimit (Functor.empty C) ((curriedTensor C).obj X₁)] in
 lemma rightUnitor_inv_mapBifunctorShift₁Iso_hom :
     (ρ_ (K⟦n⟧)).inv ≫ (mapBifunctorShift₁Iso K (𝟙_ (CochainComplex C ℤ)) (curriedTensor C) n).hom =
       (ρ_ K).inv⟦n⟧' := by
@@ -176,6 +179,7 @@ lemma rightUnitor_inv_mapBifunctorShift₁Iso_hom :
   erw [MonoidalCategory.id_whiskerRight, id_comp]
   rfl
 
+omit [∀ (X₁ : C), PreservesColimit (Functor.empty C) ((curriedTensor C).obj X₁)] in
 lemma mapBifunctorShift₁Iso_hom_rightUnitor_hom :
     (mapBifunctorShift₁Iso K (𝟙_ (CochainComplex C ℤ)) (curriedTensor C) n).hom ≫
       (ρ_ K).hom⟦n⟧' = (ρ_ (K⟦n⟧)).hom := by

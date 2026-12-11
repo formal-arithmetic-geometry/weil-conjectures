@@ -43,8 +43,8 @@ theorem identityDerivedHomologyComparison {C : Type*} [Category C] [Abelian C]
           ← ShortComplex.leftHomologyMap'_comp] using hg
       dsimp [mapHomologicalComplexHomologyIso, mapHomologicalComplexCompShortComplexFunctorIso,
         ShortComplex.homologyFunctorIso, HomologicalComplex.homologyFunctorIso]
-      simp only [Functor.map_id, Category.id_comp, hS]
-      erw [Category.id_comp]
+      simp only [Category.id_comp, hS]
+      erw [ShortComplex.homologyMap_id, Category.id_comp, Category.id_comp]
       rfl
     have hId (K : CochainComplex C ℤ) :
         (mapDerivedCategoryIdIso C).hom.app (DerivedCategory.Q.obj K) =

@@ -699,7 +699,7 @@ theorem objectProperty_of_nsmul_id_eq_zero
   obtain rfl : Z = Preadditive.preadditiveHasZeroMorphisms := Subsingleton.elim _ _
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro hn F hF hkill
     by_cases h1 : n = 1
     · subst n

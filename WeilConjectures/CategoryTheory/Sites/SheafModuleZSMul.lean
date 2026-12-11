@@ -22,6 +22,10 @@ lemma zsmul_id_eq_zero_of_intCast_eq_zero {C : Type*} [Category C]
   ext U x
   have h := congr_arg (fun f ↦ (f.app U).hom x)
     ((sheafToPresheaf J (ModuleCat R)).map_zsmul (f := 𝟙 M) (r := m))
-  simpa [← Int.cast_smul_eq_zsmul R, hm] using h
+  simp only [Functor.map_id, NatTrans.app_zsmul, NatTrans.id_app] at h
+  refine h.trans ?_
+  rw [ModuleCat.hom_zsmul, LinearMap.smul_apply, ModuleCat.hom_id, LinearMap.id_apply,
+    ← Int.cast_smul_eq_zsmul R, hm, zero_smul]
+  rfl
 
 end CategoryTheory.Sheaf

@@ -80,10 +80,9 @@ theorem zigzagBoundary_reduction
         Order.lt_one_iff, Order.lt_add_one_iff, LinearMap.add_apply, add_zero,
         DirectSum.component.lof_self, DirectSum.component.of, add_right_inj,
         add_eq_left, dite_eq_right_iff]
-    all_goals
-      intro h
-      have hfirst := congrArg (fun i : ZigzagIndex _ ↦ i.val.1) h
-      simp at hfirst
+    intro h
+    have hfirst := congrArg (fun i : ZigzagIndex _ ↦ i.val.1) h
+    simp at hfirst
   refine ⟨b, (zigzagCycles A n).sub_mem ha ?_, ?_⟩
   · apply (zigzagModule_functorial A A A (𝟙 A) (𝟙 A) n).1
     exact ⟨b, rfl⟩

@@ -92,14 +92,14 @@ theorem exists_localizedDerivedAdjunction
     (Rbar : B ⥤ A)
     (β : R ⋙ Q ≅ Q' ⋙ Rbar)
     (P : Set K)
-    (hres : ∀ X : K, ∃ (P' : K) (p : P' ⟶ X), P P' ∧ W p)
-    (hinv : ∀ {X Y : K} (s : X ⟶ Y), P X → P Y → W s →
+    (hres : ∀ X : K, ∃ (P' : K) (p : P' ⟶ X), P' ∈ P ∧ W p)
+    (hinv : ∀ {X Y : K} (s : X ⟶ Y), X ∈ P → Y ∈ P → W s →
       IsIso ((E ⋙ Q').map s)) :
     ∃ (L : A ⥤ B) (c : Q ⋙ L ⟶ E ⋙ Q')
       (hL : L.CommShift ℤ) (hRbar : Rbar.CommShift ℤ) (d : L ⊣ Rbar),
       Functor.HasPointwiseLeftDerivedFunctor (E ⋙ Q') W ∧
       L.IsLeftDerivedFunctor c W ∧
-      (∀ X : K, P X → IsIso (c.app X)) ∧
+      (∀ X : K, X ∈ P → IsIso (c.app X)) ∧
       (∀ (J : Type uJ) (_ : Category.{vJ} J) (F : B ⥤ J),
         Nonempty (Functor.RightExtension.IsPointwiseRightKanExtension
           (Functor.RightExtension.mk (L ⋙ F)

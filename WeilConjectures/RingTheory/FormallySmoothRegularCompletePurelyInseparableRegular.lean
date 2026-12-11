@@ -95,7 +95,7 @@ theorem isRegularRing_tensorProduct_of_formallySmoothAdic_regular_complete_purel
     have := hchar
     generalize hn : Module.finrank K L = n
     induction n using Nat.strong_induction_on generalizing L with
-    | h n ih =>
+    | ind n ih =>
       by_cases htriv : (⊥ : IntermediateField K L) = ⊤
       · apply trivial_extension L
         intro x

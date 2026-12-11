@@ -414,7 +414,8 @@ theorem rlim_perfect_complete {A : Type u} [CommRing A] (I : Ideal A)
       intro m hm i hi
       have hIm : I ^ (0 + 1) ≤ m := by
         simpa only [zero_add, pow_one] using
-          (IsAdicComplete.le_jacobson_bot I).trans (sInf_le ⟨bot_le, hm⟩)
+          ((IsAdicComplete.le_jacobson I).trans_eq Ideal.jacobson_bot.symm).trans
+            (sInf_le ⟨bot_le, hm⟩)
       let g : R 0 →+* A ⧸ m := Ideal.Quotient.factor hIm
       let N : ModuleCat.{u} (R 0) :=
         (ModuleCat.restrictScalars g).obj (ModuleCat.of (A ⧸ m) (A ⧸ m))

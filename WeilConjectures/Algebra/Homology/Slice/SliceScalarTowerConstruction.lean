@@ -20,7 +20,6 @@ set_option autoImplicit false
 
 universe c v r
 open CategoryTheory Opposite
-attribute [local implicit_reducible] CategoryTheory.sheafCompose
 
 namespace SheafOfModules
 

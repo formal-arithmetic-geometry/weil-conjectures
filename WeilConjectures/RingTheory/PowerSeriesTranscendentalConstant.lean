@@ -30,7 +30,7 @@ theorem transcendental_C_of_transcendental {k K : Type*} [Field k] [Field K] [Al
   rintro ⟨p, hp, hpx⟩
   obtain ⟨i₀, hi₀⟩ : ∃ i, p.coeff i ≠ 0 := by
     by_contra! h
-    exact hp (Polynomial.ext (by simpa using h))
+    exact hp (AddMonoidAlgebra.ext <| Finsupp.ext (by simpa using h))
   obtain ⟨n, hn⟩ : ∃ n, PowerSeries.coeff n (p.coeff i₀) ≠ 0 := by
     by_contra! h
     exact hi₀ (PowerSeries.ext (by simpa using h))
@@ -38,8 +38,8 @@ theorem transcendental_C_of_transcendental {k K : Type*} [Field k] [Field K] [Al
   have hq : q ≠ 0 := by
     intro h
     apply hn
-    have := congrArg (Polynomial.coeff · i₀) h
-    simpa [q, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial, hi₀] using this
+    have := congrArg (·.coeff i₀) h
+    simpa [q, Polynomial.finsetSum_coeff, Finsupp.single_apply, hi₀] using this
   refine hx ⟨q, hq, ?_⟩
   have h1 := congrArg (PowerSeries.coeff n) hpx
   rw [map_sum]

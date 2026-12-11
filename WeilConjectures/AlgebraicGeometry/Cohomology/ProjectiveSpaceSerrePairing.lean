@@ -389,7 +389,6 @@ lemma twistHLinearEquivMonomialCechHomology_cechComplexHomologyLinearEquivH (m :
       HomologicalComplex.homologyMap (cechComplexTwistIso n A m).hom q
         ((ModuleCat.restrictScalarsHomologyIso (structureRingHom A) _ q).inv x) := by
   simp [twistHLinearEquivMonomialCechHomology]
-  rfl
 
 /-- **Naturality of `twistHLinearEquivMonomialCechHomology`**: a morphism `φ : 𝒪(m) ⟶ 𝒪(m')`
 whose map on Čech complexes corresponds to a morphism `g` of monomial Čech complexes induces on

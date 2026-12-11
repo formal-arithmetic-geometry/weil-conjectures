@@ -80,7 +80,9 @@ theorem square_zero_glued_linear_operators (X : Scheme.{u})
     change @id (B.right.obj.obj (op U))
       (i.val.app (op U) (a U (p.right.hom.app (op U) b) x)) =
         b * @id (B.right.obj.obj (op U)) (i.val.app (op U) x)
-    simpa using ha U (p.right.hom.app (op U) b) x U (𝟙 U) b (by simp)
+    have h := ha U (p.right.hom.app (op U) b) x U (𝟙 U) b (by simp)
+    simp only [op_id, PresheafOfModules.map_id] at h
+    exact h
   · intro U V j f x
     change I.val.map j.op (a U f x) = a V (C.right.obj.map j.op f) (I.val.map j.op x)
     apply hu V (C.right.obj.map j.op f) (I.val.map j.op x)

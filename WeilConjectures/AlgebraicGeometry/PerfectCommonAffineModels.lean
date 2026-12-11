@@ -40,9 +40,7 @@ private theorem restrict_strictlyPerfect (X : Scheme.{u}) (U V : X.Opens) (h : V
         (R := (moduleRings X.toRingedSpace).over U) (ULift.{u} (Fin m))) ≅
         SheafOfModules.free
           (R := (moduleRings X.toRingedSpace).over V) (ULift.{u} (Fin m)) :=
-      (asIso (sigmaComparison F (fun _ : ULift.{u} (Fin m) ↦
-        SheafOfModules.unit ((moduleRings X.toRingedSpace).over U)))).symm ≪≫
-        Sigma.mapIso (fun _ ↦ SheafOfModules.overMapUnitIso (homOfLE h))
+      (SheafOfModules.mapFreeIso F _ (SheafOfModules.overMapUnitIso (homOfLE h)).symm).symm
     refine ⟨m, F.map i ≫ e.hom, e.inv ≫ F.map r, ?_⟩
     change (F.map i ≫ e.hom) ≫ e.inv ≫ F.map r = 𝟙 (F.obj (K.X n))
     simp only [Category.assoc, Iso.hom_inv_id_assoc, ← Functor.map_comp, hir]

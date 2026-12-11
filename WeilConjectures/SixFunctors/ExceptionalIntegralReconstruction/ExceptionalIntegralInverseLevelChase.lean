@@ -414,7 +414,7 @@ private theorem chain_tail_eq :
             (((coefficientSequenceEvaluation l E S n).mapHomologicalComplex (.up ℤ)).obj X))) ?_
   apply HomologicalComplex.hom_ext
   intro i
-  simp only [HomologicalComplex.comp_f, Functor.mapHomologicalComplex_map_f,
+  dsimp only [HomologicalComplex.comp_f, Functor.mapHomologicalComplex_map_f,
     NatTrans.mapHomologicalComplex_app_f, NatIso.mapHomologicalComplex_hom_app_f,
     NatIso.mapHomologicalComplex_inv_app_f, Iso.symm_hom]
   have hR : ((pullbackTensorInverseEvaluationComplex l E g n).inv.app X).f i =

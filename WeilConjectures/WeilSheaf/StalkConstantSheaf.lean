@@ -165,7 +165,7 @@ lemma eq_id_of_finrank_eq_one {M : WeilCoefficients.{u} l} (f : M ⟶ M)
     (v : (toModuleCat l).obj M) (hv : v ≠ 0) (hf : ((toModuleCat l).map f).hom v = v) :
     f = 𝟙 M := by
   ext x
-  obtain ⟨c, rfl⟩ := (finrank_eq_one_iff_of_nonzero' v hv).1 hM x
+  obtain ⟨c, rfl⟩ := (finrank_eq_one_iff_of_ne_zero' v hv).1 hM x
   exact (((toModuleCat l).map f).hom.map_smul c v).trans (congrArg (c • ·) hf)
 
 end AlgebraicGeometry.WeilCoefficients

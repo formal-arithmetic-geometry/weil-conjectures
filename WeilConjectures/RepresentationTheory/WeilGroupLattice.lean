@@ -96,7 +96,7 @@ theorem mem_orbitLattice {ρ : W →* (M ≃ₗ[ℚ_[ℓ]] M)} {c : κ → M →
 
 theorem apply_mem_orbitLattice_iff {ρ : W →* (M ≃ₗ[ℚ_[ℓ]] M)} {c : κ → M →ₗ[ℚ_[ℓ]] ℚ_[ℓ]}
     (w : W) {x : M} : ρ w x ∈ ρ.orbitLattice c ↔ x ∈ ρ.orbitLattice c := by
-  simp only [mem_orbitLattice, ← LinearEquiv.mul_apply, ← map_mul]
+  simp only [mem_orbitLattice, ← mul_apply_eq_comp, ← map_mul]
   exact ⟨fun hx w' ↦ by simpa using hx (w' * w⁻¹), fun hx w' ↦ hx (w' * w)⟩
 
 theorem map_orbitLattice (ρ : W →* (M ≃ₗ[ℚ_[ℓ]] M)) (c : κ → M →ₗ[ℚ_[ℓ]] ℚ_[ℓ]) (w : W) :
@@ -525,9 +525,9 @@ theorem map_zpow_apply_of_map_apply {R S M N : Type*} [Semiring R] [Semiring S]
     rw [← G.symm_apply_apply (j (F.symm x)), ← hj, F.apply_symm_apply]
   induction n using Int.induction_on generalizing x with
   | zero => simp
-  | succ n ih => rw [zpow_add_one, mul_apply, ih, zpow_add_one, mul_apply, hj]
+  | succ n ih => rw [zpow_add_one, mul_apply_eq_comp, ih, zpow_add_one, mul_apply_eq_comp, hj]
   | pred n ih =>
-    rw [zpow_sub_one, mul_apply, ih, zpow_sub_one, mul_apply]
+    rw [zpow_sub_one, mul_apply_eq_comp, ih, zpow_sub_one, mul_apply_eq_comp]
     exact congrArg _ (hj' x)
 
 /-- **Weil II, 1.3.14, for `W = ℤ` over `ℚ̄_ℓ`: bounded Frobenius actions extend continuously to
@@ -745,7 +745,7 @@ theorem exists_lattice_of_isWeaklyBounded_of_compactSpace [FiniteDimensional (Pa
     exact hcont (b k) (b.coord i)
   have hclosed (m : ℕ) : IsClosed (A m : Set (PadicAlgCl ℓ)) := by
     have := hEfd m
-    exact Submodule.closed_of_finiteDimensional (Subalgebra.toSubmodule (E m).toSubalgebra)
+    exact Submodule.isClosed_of_finiteDimensional (Subalgebra.toSubmodule (E m).toSubalgebra)
   obtain ⟨m₀, hm₀⟩ := LinearEquiv.exists_isDefinedOver_of_compactSpace (ρ.comp ι) b hσ hA
     hclosed hEcover
   choose ms hms using fun s : S ↦ LinearEquiv.exists_isDefinedOver_of_monotone hA hEcover (ρ s) b

@@ -70,7 +70,7 @@ polynomial of `z` is `X ^ p - a`. -/
 theorem minpoly_eq_X_pow_sub_C_of_notMem_bot {p : ℕ} (hp : p.Prime) [CharP Q p] {z : Q} {a : k}
     (ha : algebraMap k Q a = z ^ p) (hz : z ∉ (⊥ : IntermediateField k Q)) :
     minpoly k z = X ^ p - C a := by
-  refine (minpoly.eq_of_irreducible_of_monic (X_pow_sub_C_irreducible_of_prime hp fun b hb ↦ hz ?_)
+  refine (minpoly.eq_of_irreducible_of_monic (irreducible_X_pow_sub_C_of_prime hp fun b hb ↦ hz ?_)
     (by simp [ha]) (monic_X_pow_sub_C a hp.ne_zero)).symm
   have : Fact p.Prime := ⟨hp⟩
   refine mem_bot.2 ⟨b, frobenius_inj Q p ?_⟩

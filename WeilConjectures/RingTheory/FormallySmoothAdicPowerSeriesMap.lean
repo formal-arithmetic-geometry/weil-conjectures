@@ -185,9 +185,9 @@ theorem exists_powerSeries_comparison_of_formallySmoothAdic (k : Type u) (A : Ty
       ⟨f y, Ideal.mem_map_of_mem _ hym, x - f y, hdiff, by simp⟩
   have heq : (IsLocalRing.maximalIdeal A).map f.toRingHom = N := by
     apply le_antisymm hle
-    apply Submodule.le_of_le_smul_of_le_jacobson_bot (IsNoetherian.noetherian N)
-      (show N ≤ Ideal.jacobson (⊥ : Ideal T) by
-        rw [IsLocalRing.jacobson_eq_maximalIdeal _ bot_ne_top]
+    apply Submodule.le_of_le_smul_of_le_jacobson (IsNoetherian.noetherian N)
+      (show N ≤ Ring.jacobson T by
+        rw [IsLocalRing.ringJacobson_eq_maximalIdeal]
         exact hNle)
     simpa only [Ideal.smul_eq_mul, pow_two] using hspan
   refine ⟨f.toRingHom, heq, ?_⟩

@@ -41,7 +41,7 @@ set_option genSizeOf false
 set_option genInjectivity false
 set_option synthInstance.maxSize 4096
 attribute [local irreducible] SheafOfModules.monoidalCategory
-attribute [local implicit_reducible] PresheafOfModules.toPresheaf CategoryTheory.sheafCompose
+attribute [local implicit_reducible] PresheafOfModules.toPresheaf
 attribute [local implicit_reducible] PresheafOfModules.restrictScalars
   PresheafOfModules.restrictScalarsObj PresheafOfModules.presheaf ModuleCat.restrictScalars
 attribute [-instance] CategoryTheory.GrothendieckTopology.hasSheafify_of_essentiallySmall

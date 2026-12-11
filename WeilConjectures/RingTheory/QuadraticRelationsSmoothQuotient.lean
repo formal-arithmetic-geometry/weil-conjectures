@@ -82,11 +82,11 @@ private theorem quadratic_ideal_eq_bot
       N ≤ J * J := by simpa [N, P, pow_two] using hquad
       _ ≤ Ideal.span {φ π ^ 2} * J := Ideal.mul_mono_left hdiv
       _ = P * N := by rw [← Ideal.span_singleton_pow, pow_two, mul_assoc]
-  have hP : P ≤ Ideal.jacobson ⊥ :=
+  have hP : P ≤ Ring.jacobson _ :=
     (Ideal.span_singleton_le_iff_mem _).mpr
-      (IsLocalRing.maximalIdeal_le_jacobson ⊥ ht)
+      ((IsLocalRing.ringJacobson_eq_maximalIdeal _).ge ht)
   have hzero : N = ⊥ := by
-    apply Submodule.eq_bot_of_le_smul_of_le_jacobson_bot P N N.fg_of_isNoetherianRing
+    apply Submodule.eq_bot_of_le_smul_of_le_jacobson P N N.fg_of_isNoetherianRing
     · simpa only [Ideal.smul_eq_mul] using hN
     · exact hP
   apply le_antisymm _ bot_le

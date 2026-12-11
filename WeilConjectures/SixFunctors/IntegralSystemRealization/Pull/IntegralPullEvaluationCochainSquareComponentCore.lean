@@ -216,6 +216,6 @@ theorem integralPullEvaluation_cochainSquare_component_core_expanded
     NatIso.mapHomologicalComplex_hom_app_f, NatIso.mapHomologicalComplex_inv_app_f,
     Iso.refl_hom, Iso.refl_inv, NatTrans.id_app, Category.id_comp,
     Functor.map_comp, Functor.comp_obj, Category.assoc]
-  all_goals simp
+  simp
 
 end WeilConjectures.IntegralSystemRealization

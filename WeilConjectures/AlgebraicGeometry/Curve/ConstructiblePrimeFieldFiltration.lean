@@ -49,7 +49,7 @@ theorem constructible_hasPrimeFieldFiltration
       ∀ (G : Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)),
         IsConstructibleSheaf G → n • 𝟙 G = 0 → HasPrimeFieldFiltration Λ X G := by
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro hn G hG hkill
       let := hG
       by_cases hone : n = 1

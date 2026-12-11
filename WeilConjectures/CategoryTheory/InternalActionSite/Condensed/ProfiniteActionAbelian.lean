@@ -84,6 +84,11 @@ theorem forgetAction_preservesKernel {X Y : Equivariant A G} (f : X ⟶ Y) :
   have : PreservesLimit (parallelPair f 0 ⋙ toSite) F :=
     preservesLimit_of_iso_diagram (K₁ := parallelPair (toSite.map f) 0) F
       (parallelPair.ext (Iso.refl _) (Iso.refl _) (by simp) (by simp))
+  have hT : PreservesLimitsOfSize.{0, 0} (toSite (A := A) (G := G)) :=
+    toSite.asEquivalence.symm.toAdjunction.rightAdjoint_preservesLimits
+  have : PreservesLimit (parallelPair f 0) (toSite (A := A) (G := G)) :=
+    hT.preservesLimitsOfShape.preservesLimit
+  have : PreservesLimit (parallelPair f 0) (toSite ⋙ F) := comp_preservesLimit _ _
   have : PreservesLimit (parallelPair f 0) (forgetAction ⋙ toSiteModule A) :=
     preservesLimit_of_natIso _ (toSiteForgetIso A)
   exact preservesLimit_of_reflects_of_preserves _ (toSiteModule A)
@@ -95,11 +100,19 @@ theorem forgetAction_preservesCokernel {X Y : Equivariant A G} (f : X ⟶ Y) :
   let F := InternalActionSite.forgetSheaf (K := groupPresheaf G)
     modelPrecoverage.toGrothendieck (siteRing A)
   obtain ⟨_⟩ := P.createsCokernels _ _ (toSite.map f)
+  have hC : HasColimitsOfShape WalkingParallelPair (SheafOfModules.{u + 1} (siteRing A)) :=
+    inferInstance
+  have : HasColimit (parallelPair (toSite.map f) 0 ⋙ F) := hC.has_colimit _
   have : PreservesColimit (parallelPair (toSite.map f) 0) F :=
     preservesColimit_of_createsColimit_and_hasColimit _ _
   have : PreservesColimit (parallelPair f 0 ⋙ toSite) F :=
     preservesColimit_of_iso_diagram (K₁ := parallelPair (toSite.map f) 0) F
       (parallelPair.ext (Iso.refl _) (Iso.refl _) (by simp) (by simp))
+  have hT : PreservesColimitsOfSize.{0, 0} (toSite (A := A) (G := G)) :=
+    toSite.asEquivalence.toAdjunction.leftAdjoint_preservesColimits
+  have : PreservesColimit (parallelPair f 0) (toSite (A := A) (G := G)) :=
+    hT.preservesColimitsOfShape.preservesColimit
+  have : PreservesColimit (parallelPair f 0) (toSite ⋙ F) := comp_preservesColimit _ _
   have : PreservesColimit (parallelPair f 0) (forgetAction ⋙ toSiteModule A) :=
     preservesColimit_of_natIso _ (toSiteForgetIso A)
   exact preservesColimit_of_reflects_of_preserves _ (toSiteModule A)

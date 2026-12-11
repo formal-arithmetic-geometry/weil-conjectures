@@ -56,7 +56,7 @@ private theorem map_conj_eq_self_of_dvd {A : ℂ[X]} (hA : A.coeff 0 = 1)
     rw [natDegree_map_eq_of_injective (starRingEnd ℂ).injective, natDegree_mul hA0 hD0] at this
     omega
   have hcoeff : D.coeff 0 = 1 := by
-    have := congrArg (coeff · 0) hD
+    have := congrArg (·.coeff 0) hD
     simp only [coeff_map, hA, map_one, mul_coeff_zero, one_mul] at this
     exact this.symm
   rw [hD, eq_C_of_natDegree_eq_zero hdeg, hcoeff, C_1, mul_one]

@@ -51,17 +51,17 @@ isomorphism. -/
 lemma isIso_ihomComparison_app_unit_of_exactPairing (Y X : C) [ExactPairing Y X] :
     IsIso ((ihomComparison G X).app (𝟙_ C)) := by
   let := ExactPairing.map G Y X
-  have h : G.map (curry (ε_ Y X)) ≫ (ihomComparison G X).app (𝟙_ C) ≫
-      (ihom (G.obj X)).map (η G) = curry (ε_ (G.obj Y) (G.obj X)) := by
+  have h : G.map (MonoidalClosed.curry (ε_ Y X)) ≫ (ihomComparison G X).app (𝟙_ C) ≫
+      (ihom (G.obj X)).map (η G) = MonoidalClosed.curry (ε_ (G.obj Y) (G.obj X)) := by
     rw [ihomComparison_app_eq_curry]
     simp only [← curry_natural_right, ← curry_natural_left, Category.assoc]
     congr 1
     rw [μ_natural_right_assoc, ← G.map_comp_assoc, ← uncurry_eq, uncurry_curry]
     rfl
-  have : IsIso (G.map (curry (ε_ Y X)) ≫ (ihomComparison G X).app (𝟙_ C) ≫
+  have : IsIso (G.map (MonoidalClosed.curry (ε_ Y X)) ≫ (ihomComparison G X).app (𝟙_ C) ≫
       (ihom (G.obj X)).map (η G)) := by rw [h]; infer_instance
   have : IsIso ((ihomComparison G X).app (𝟙_ C) ≫ (ihom (G.obj X)).map (η G)) :=
-    IsIso.of_isIso_comp_left (G.map (curry (ε_ Y X))) _
+    IsIso.of_isIso_comp_left (G.map (MonoidalClosed.curry (ε_ Y X))) _
   exact IsIso.of_isIso_comp_right _ ((ihom (G.obj X)).map (η G))
 
 /-- **The comparison map at a dualizable object.** If `Y` is a left dual of `X`, the comparison
@@ -84,14 +84,16 @@ variable {G} {H : D ⥤ C} (adj : G ⊣ H)
 `G [K, H N] ⟶ [G K, N]` of `G K ⊗ G [K, H N] ≅ G (K ⊗ [K, H N]) ⟶ G H N ⟶ N`. -/
 noncomputable def ihomRightAdjointComparison (K : C) (N : D) :
     (ihom K).obj (H.obj N) ⟶ H.obj ((ihom (G.obj K)).obj N) :=
-  adj.homEquiv _ _ (curry (μ G K _ ≫ G.map ((ihom.ev K).app (H.obj N)) ≫ adj.counit.app N))
+  adj.homEquiv _ _
+    (MonoidalClosed.curry (μ G K _ ≫ G.map ((ihom.ev K).app (H.obj N)) ≫ adj.counit.app N))
 
 /-- For an adjunction `G ⊣ H` with `G` strong monoidal, `[K, H N] ≅ H [G K, N]`. -/
 lemma isIso_ihomRightAdjointComparison (K : C) (N : D) :
     IsIso (ihomRightAdjointComparison adj K N) := by
   refine isIso_of_yoneda_map_bijective _ fun W ↦ ?_
   have key : ∀ x : W ⟶ (ihom K).obj (H.obj N), x ≫ ihomRightAdjointComparison adj K N =
-      adj.homEquiv _ _ (curry (μ G K W ≫ G.map (uncurry x) ≫ adj.counit.app N)) := by
+      adj.homEquiv _ _
+        (MonoidalClosed.curry (μ G K W ≫ G.map (MonoidalClosed.uncurry x) ≫ adj.counit.app N)) := by
     intro x
     rw [ihomRightAdjointComparison, ← Adjunction.homEquiv_naturality_left,
       ← curry_natural_left, μ_natural_right_assoc, ← G.map_comp_assoc, uncurry_eq]
@@ -117,7 +119,7 @@ immersion. -/
 lemma isIso_ihomComparison_app_rightAdjoint [IsIso adj.counit] (K : C) (N : D) :
     IsIso ((ihomComparison G K).app (H.obj N)) := by
   let σ : G.obj ((ihom K).obj (H.obj N)) ⟶ (ihom (G.obj K)).obj N :=
-    curry (μ G K _ ≫ G.map ((ihom.ev K).app (H.obj N)) ≫ adj.counit.app N)
+    MonoidalClosed.curry (μ G K _ ≫ G.map ((ihom.ev K).app (H.obj N)) ≫ adj.counit.app N)
   have hσ : (ihomComparison G K).app (H.obj N) ≫ (ihom (G.obj K)).map (adj.counit.app N)
       = σ := by
     rw [ihomComparison_app_eq_curry, ← curry_natural_right, Category.assoc]

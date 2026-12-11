@@ -83,7 +83,8 @@ private theorem local_perfect_of_open_immersion
     ((Modules.restrictFunctorComp s.inv s.hom).symm ≪≫
       Modules.restrictFunctorCongr s.inv_hom_id ≪≫ Modules.restrictFunctorId)
   let A := (EV.trans ES).trans EO.symm
-  have : A.functor.Additive := inferInstance
+  have : A.functor.PreservesZeroMorphisms := Functor.preservesZeroMorphisms_of_isLeftAdjoint _
+  have : A.functor.Additive := Functor.additive_of_preserves_binary_products _
   let K' := (A.functor.mapHomologicalComplex (.up ℤ)).obj K
   have unitIso : A.functor.obj
       (SheafOfModules.unit ((moduleRings Z.toRingedSpace).over V)) ≅
@@ -102,9 +103,7 @@ private theorem local_perfect_of_open_immersion
           (R := (moduleRings Z.toRingedSpace).over V) (ULift.{u} (Fin m))) ≅
           SheafOfModules.free
             (R := (moduleRings X.toRingedSpace).over O) (ULift.{u} (Fin m)) :=
-        (asIso (sigmaComparison A.functor (fun _ : ULift.{u} (Fin m) ↦
-          SheafOfModules.unit ((moduleRings Z.toRingedSpace).over V)))).symm ≪≫
-          Sigma.mapIso (fun _ ↦ unitIso)
+        (SheafOfModules.mapFreeIso A.functor (ULift.{u} (Fin m)) unitIso.symm).symm
       refine ⟨m, A.functor.map i ≫ c.hom, c.inv ≫ A.functor.map p, ?_⟩
       change (A.functor.map i ≫ c.hom) ≫ c.inv ≫ A.functor.map p =
         𝟙 (A.functor.obj (K.X n))

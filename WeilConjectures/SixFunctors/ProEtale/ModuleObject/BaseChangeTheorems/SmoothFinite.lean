@@ -55,7 +55,7 @@ lemma nsmul_id_eq_zero_of_natCast_eq_zero {C : Type*} [Category* C] {J : Grothen
   apply (sheafToPresheaf J (ModuleCat R)).map_injective
   rw [Functor.map_nsmul, CategoryTheory.Functor.map_id, Functor.map_zero]
   ext U x
-  simp [← Nat.cast_smul_eq_nsmul R, hN]
+  simp [-nsmul_eq_mul, ← Nat.cast_smul_eq_nsmul R, hN]
 
 end CategoryTheory.Sheaf
 

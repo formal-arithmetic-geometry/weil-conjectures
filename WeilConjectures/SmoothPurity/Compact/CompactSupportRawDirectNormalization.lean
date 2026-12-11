@@ -35,10 +35,9 @@ attribute [local instance] HasDerivedCategory.standard
 attribute [local irreducible] Functor.mapDerivedCategory Functor.rightDerivedFunctor
   Functor.ofSequence Functor.ofOpSequence constantSheaf presheafToSheaf Functor.leftAdjoint
   HasDerivedCategory.standard MorphismProperty.Over.pullback
-attribute [local implicit_reducible]
-  ProEtale.VaryingRing.coefficientTransition RingHom.ulift
+attribute [local implicit_reducible] ProEtale.VaryingRing.coefficientTransition RingHom.ulift
   SemilinearSections.moduleAbelian SemilinearSections.hasDerived
-  CategoryTheory.sheafCompose CommRingCat.hasForgetToRingCat
+  CommRingCat.hasForgetToRingCat
   SemilinearSections.systemRing SemilinearSections.ringPresheaf SemilinearSections.rings
   SemilinearSections.evaluation SheafOfModules.pushforward SheafOfModules.restrictScalars
   PresheafOfModules.pushforward PresheafOfModules.pushforward₀

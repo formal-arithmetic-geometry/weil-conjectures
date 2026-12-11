@@ -500,8 +500,8 @@ theorem relativeComponent_eq_preimage_of_isPushout
     rintro _ ⟨q', hq', rfl⟩
     rw [Set.mem_preimage, Set.mem_singleton_iff] at hq' ⊢
     rw [hφ, hq']
-  rw [relativeComponent, Set.mem_ofPred_eq, Set.mem_preimage, relativeComponent,
-    Set.mem_ofPred_eq, hφ, ← hσ]
+  simp only [relativeComponent, Set.mem_preimage, Set.mem_ofPred_eq]
+  rw [hφ, ← hσ]
   constructor
   · intro hq
     exact (isPreconnected_connectedComponentIn.image φ (continuous_comap _).continuousOn)

@@ -78,6 +78,7 @@ theorem single_supported_finiteFree_homology_iso
   classical
   let R := X.toRingedSpace.sheaf.over U
   let A := SheafOfModules.{u} ((moduleRings X.toRingedSpace).over U)
+  let : Abelian A := inferInstance
   let : HasFiniteBiproducts A := HasFiniteBiproducts.of_hasFiniteProducts
   let H : A ⥤ A := (SheafOfModules.homFunctor R).obj (op (E.X k))
   let : H.Additive := ⟨by

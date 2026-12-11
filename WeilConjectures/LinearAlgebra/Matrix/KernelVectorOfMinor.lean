@@ -74,7 +74,7 @@ theorem exists_mulVec_eq_zero_and_eq_one_of_isUnit_det_submatrix {a : ℕ} (B : 
   set E : Matrix n (Fin a) R := (1 : Matrix n n R).submatrix id e₀ with hE
   have hBE : B₁ * E = S := by
     ext r b
-    simp [hB₁, hE, hS, mul_apply, one_apply]
+    simp [hB₁, hE, hS, Matrix.mul_apply, Matrix.one_apply]
   -- every vector is determined by its `j`-coordinate and its coordinates along the minor
   have hdecomp (x : n → R) : x = x j • Pi.single j 1 + E *ᵥ (fun b ↦ x (e₀ b)) := by
     funext i
@@ -82,7 +82,7 @@ theorem exists_mulVec_eq_zero_and_eq_one_of_isUnit_det_submatrix {a : ℕ} (B : 
     · subst hi
       simp [hE, mulVec, dotProduct, fun b ↦ (hj' b).symm]
     · obtain ⟨b, rfl⟩ := hrange i hi
-      simp [hE, mulVec, dotProduct, one_apply, he₀.eq_iff, hi]
+      simp [hE, mulVec, dotProduct, Matrix.one_apply, he₀.eq_iff, hi]
   set c : Fin a → R := S⁻¹ *ᵥ (B₁ *ᵥ Pi.single j 1) with hc
   set w : n → R := Pi.single j 1 - E *ᵥ c with hw
   have hwj : w j = 1 := by

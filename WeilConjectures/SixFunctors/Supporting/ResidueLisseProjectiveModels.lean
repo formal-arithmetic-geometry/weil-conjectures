@@ -200,7 +200,7 @@ private theorem localFreeModel (X : Scheme.{u}) [CompactSpace X]
   classical
   generalize hd : (b - a).toNat = d
   induction d using Nat.strong_induction_on generalizing M b with
-  | h d ih =>
+  | ind d ih =>
     obtain ⟨e, f, L, g, delta, _he, htri, hL, _hf, _hsplit, _hcone,
       _hcontract, _hhomotopy, _hresidue, hthetaL, hTorL, hbase, _hrank⟩ :=
       complete_top_residue_cell_cone l E X hweak M hcomplete a b hab r theta hTor

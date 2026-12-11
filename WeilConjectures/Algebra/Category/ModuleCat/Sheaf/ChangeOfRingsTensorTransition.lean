@@ -47,7 +47,7 @@ variable {C : Type c} [Category.{v} C] [EssentiallySmall.{r} C]
 open RestrictedTensorProof
 
 attribute [local implicit_reducible] SheafOfModules.restrictScalars SheafOfModules.unit
-  CategoryTheory.sheafCompose siteSheafTensorRight
+  siteSheafTensorRight
 
 private theorem presentation_hom
     (M N : SheafOfModules.{r} ((sheafCompose J (forget₂ CommRingCat RingCat)).obj R)) :

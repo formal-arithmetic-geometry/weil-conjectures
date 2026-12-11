@@ -55,6 +55,7 @@ theorem finite_free_resolution_sheafification
             ((Scheme.Modules.restrictFunctor e.hom).obj (tilde (ModuleCat.of A M)))),
         QuasiIso q := by
   classical
+  let : Abelian (SheafOfModules.{u} ((moduleRings X.toRingedSpace).over U)) := inferInstance
   let V : ℕ → ModuleCat.{u} A := fun j ↦ ModuleCat.of A (Fin (n j) → A)
   have sq (j : ℕ) : ModuleCat.ofHom (d (j + 1)) ≫ ModuleCat.ofHom (d j) = 0 := by
     apply ModuleCat.hom_ext
@@ -156,6 +157,9 @@ theorem finite_free_resolution_sheafification
   let : PreservesFiniteLimits H := comp_preservesFiniteLimits _ _
   let : PreservesFiniteColimits (T ⋙ F) := comp_preservesFiniteColimits _ _
   let : PreservesFiniteColimits H := comp_preservesFiniteColimits _ _
+  have : G.Additive := Functor.additive_of_preserves_binary_products G
+  have : H.Additive := inferInstance
+  have : H.PreservesZeroMorphisms := Functor.preservesZeroMorphisms_of_additive H
   let E := (H.mapHomologicalComplex (ComplexShape.up ℤ)).obj R.cochainComplex
   refine ⟨E, ⟨0, ?_⟩, ?_, ?_⟩
   · intro i hi
@@ -176,13 +180,15 @@ theorem finite_free_resolution_sheafification
       have hzero : IsZero (SheafOfModules.free
           (R := (moduleRings X.toRingedSpace).over U) (ULift.{u} (Fin 0))) := by
         apply (IsZero.iff_id_eq_zero _).2
-        apply Sigma.hom_ext
-        intro j
-        exact Fin.elim0 j.down
+        exact Cofan.IsColimit.hom_ext (SheafOfModules.isColimitFreeCofan _) _ _
+          (fun j ↦ Fin.elim0 j.down)
       exact ⟨0, ⟨hz.iso hzero⟩⟩
   · let q := (H.mapHomologicalComplex (ComplexShape.up ℤ)).map R.π' ≫
       (HomologicalComplex.singleMapHomologicalComplex H (ComplexShape.up ℤ) 0).hom.app
         (ModuleCat.of A M)
-    exact ⟨q, by dsimp [q]; infer_instance⟩
+    have : H.PreservesHomology := inferInstance
+    have h₁ : QuasiIso ((H.mapHomologicalComplex (ComplexShape.up ℤ)).map R.π') :=
+      HomologicalComplex.quasiIso_map_of_preservesHomology _ _
+    exact ⟨q, quasiIso_comp _ _⟩
 
 end AlgebraicGeometry

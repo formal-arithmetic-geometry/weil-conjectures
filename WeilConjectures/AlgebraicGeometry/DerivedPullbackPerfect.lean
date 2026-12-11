@@ -66,10 +66,7 @@ private theorem localizedPullbackFree {T X : Scheme.{u}} (g : T ⟶ X)
   have : F.IsLeftAdjoint := by
     dsimp [F, Scheme.Modules.localizedPullback]
     infer_instance
-  exact ⟨(asIso (sigmaComparison F
-    (fun _ : ULift.{u} (Fin m) ↦
-      SheafOfModules.unit ((moduleRings X.toRingedSpace).over U)))).symm ≪≫
-    Sigma.mapIso (fun _ ↦ localizedPullbackUnitIso g U)⟩
+  exact ⟨(SheafOfModules.mapFreeIso F _ (localizedPullbackUnitIso g U).symm).symm⟩
 
 open CategoryTheory.Limits in
 set_option backward.isDefEq.respectTransparency false in

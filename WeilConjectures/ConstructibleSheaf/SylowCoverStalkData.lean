@@ -97,7 +97,7 @@ theorem Scheme.IsFiniteLocallyConstantSheaf.exists_sylow_cover_stalk_data
   obtain ⟨M, hM, T, hT, hstalk, hG, hunit⟩ :=
     cH.exists_module_descent_stalk_functor ℓ H.toSubgroup ((v)^*[C].obj G) A htriv
   exact ⟨V, v, hvfin, hvet, hV, H.index, H.not_dvd_index, hcard,
-    H.toSubgroup, inferInstance, inferInstance, H.isPGroup',
+    H.toSubgroup, inferInstance, inferInstance, H.isPGroup,
     M, hM, T, hT, hstalk, hG, hunit⟩
 
 end AlgebraicGeometry

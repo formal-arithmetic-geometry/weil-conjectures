@@ -76,7 +76,7 @@ lemma homologyFunctor_map_derivedCategory_app (q : ℤ) (K : DerivedCategory C) 
     ((z.mapHomologicalComplex (ComplexShape.up ℤ)).app (DerivedCategory.Q.objPreimage K))
   dsimp at h
   rw [← cancel_mono ((DerivedCategory.homologyFunctorFactors C q).hom.app _), h,
-    HomologicalComplex.homologyFunctor_map, homologyMap_mapHomologicalComplex_app]
+    homologyMap_mapHomologicalComplex_app]
   exact z.naturality _
 
 end CatCenter

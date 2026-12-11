@@ -62,10 +62,10 @@ theorem relative_spec_morphism_chart (S : Scheme.{u})
     (E.inverse.map φ).unop U
   simp only [Quiver.Hom.op_unop] at hm
   simp only [Functor.id_map, Functor.comp_map, ObjectProperty.FullSubcategory.comp_hom,
-    Under.comp_right, TopCat.Sheaf.comp_app] at hn
+    Under.comp_right, NatTrans.comp_app] at hn
   simp only [hm] at hn
-  simp only [Under.comp_right, Under.eqToHom_right, TopCat.Sheaf.comp_app,
-    htransport, Category.assoc] at hn ⊢
+  simp only [Under.comp_right, Under.eqToHom_right, ObjectProperty.FullSubcategory.comp_hom,
+    NatTrans.comp_app, htransport, Category.assoc] at hn ⊢
   have ht := congrArg (· ≫ eqToHom
     (congrArg (fun C : S.CommAlgebraSheaf ↦ C.right.obj.obj (op U))
       (hobj (E.inverse.obj B).unop))) hn

@@ -130,7 +130,7 @@ theorem DegreeDatum.exists_ker_eq_and_eq_mul_zpow {W : Type*} [Group W]
       neg_mem' := by
         rintro _ ⟨w, rfl⟩
         exact ⟨w⁻¹, by rw [map_inv, toAdd_inv]⟩ }
-  obtain ⟨a, ha⟩ := H.isAddCyclic_iff_exists_zmultiples_eq_top.mp H.isAddCyclic
+  obtain ⟨a, ha⟩ := H.isAddCyclic_iff_exists_zmultiples_eq.mp H.isAddCyclic
   have ha := ha.symm
   have hdvd (w : W) : a ∣ Multiplicative.toAdd (deg w) := by
     have : Multiplicative.toAdd (deg w) ∈ H := ⟨w, rfl⟩
@@ -411,7 +411,7 @@ theorem commutator_zeroLocus_le_zeroLocus_geometricMonodromy (R : Type*) [CommRi
     ?_ R
   rw [Subgroup.commutator_le]
   rintro _ ⟨w₁, rfl⟩ _ ⟨w₂, rfl⟩
-  exact ⟨⁅w₁, w₂⁆, Abelianization.commutator_subset_ker D.deg
+  exact ⟨⁅w₁, w₂⁆, Group.Abelianization.commutator_le_ker D.deg
     (Subgroup.commutator_mem_commutator (Subgroup.mem_top w₁) (Subgroup.mem_top w₂)),
     map_commutatorElement D.rep w₁ w₂⟩
 
@@ -556,7 +556,7 @@ theorem arithmeticMonodromyExtensionHom_apply (x : D.ArithmeticMonodromyExtensio
 /-- The degree component `G^[m] = H × {m}` of the arithmetic monodromy extension: the fibre over
 `m` of the degree map `deg_G = SemidirectProduct.rightHom`. Its elements are the
 *algebraic-monodromy elements of degree `m`*. -/
-def degreeComponent (m : ℤ) : Set D.ArithmeticMonodromyExtension :=
+noncomputable def degreeComponent (m : ℤ) : Set D.ArithmeticMonodromyExtension :=
   SemidirectProduct.rightHom ⁻¹' {Multiplicative.ofAdd m}
 
 theorem mem_degreeComponent {m : ℤ} {x : D.ArithmeticMonodromyExtension} :
@@ -869,7 +869,7 @@ private theorem exists_pos_mem_center_mul_inv_mem {Γ : Type*} [Group Γ] (H G�
     (Subgroup.mem_centralizer_iff.1 a.2.1 b b.2.2).symm⟩⟩
   have hconj (g : Γ) {x : Γ} (hx : x ∈ C) : g * x * g⁻¹ ∈ C := by
     refine ⟨Subgroup.mem_centralizer_iff.2 fun y hy ↦ ?_,
-      Subgroup.Normal.conj_mem inferInstance x hx.2 g⟩
+      Subgroup.Normal.conj_mem x hx.2 g⟩
     have := Subgroup.mem_centralizer_iff.1 hx.1 (g⁻¹ * y * g)
       (Subgroup.Normal.conj_mem' inferInstance y hy g)
     calc y * (g * x * g⁻¹) = g * ((g⁻¹ * y * g) * x) * g⁻¹ := by group
@@ -897,17 +897,17 @@ private theorem exists_pos_mem_center_mul_inv_mem {Γ : Type*} [Group Γ] (H G�
     have : g * (z : Γ) * g⁻¹ = z := congrArg Subtype.val hφ
     calc g * (z : Γ) = g * z * g⁻¹ * g := by group
       _ = z * g := by rw [this]
-  · let ψ : C →* Abelianization Γ := Abelianization.of.comp C.subtype
-    have hψ : Abelianization.of (z : Γ) = Abelianization.of d ^ e := by
+  · let ψ : C →* Group.Abelianization Γ := Group.Abelianization.of.comp C.subtype
+    have hψ : Group.Abelianization.of (z : Γ) = Group.Abelianization.of d ^ e := by
       change ψ z = _
       rw [map_prod]
-      trans ∏ _q : Γ ⧸ K, Abelianization.of d
+      trans ∏ _q : Γ ⧸ K, Group.Abelianization.of d
       · refine Finset.prod_congr rfl fun q _ ↦ ?_
-        change Abelianization.of (q.out * d * q.out⁻¹) = _
+        change Group.Abelianization.of (q.out * d * q.out⁻¹) = _
         rw [map_mul, map_mul, mul_comm, ← mul_assoc, ← map_mul, inv_mul_cancel, map_one, one_mul]
       · rw [Finset.prod_const, Finset.card_univ, ← Nat.card_eq_fintype_card]
     have hmem : z * (F ^ (e * e * e))⁻¹ * h ^ (e * e) ∈ commutator Γ := by
-      rw [← Abelianization.ker_of, MonoidHom.mem_ker, map_mul, map_mul, map_inv, hψ, pow_mul,
+      rw [← Group.Abelianization.ker_of, MonoidHom.mem_ker, map_mul, map_mul, map_inv, hψ, pow_mul,
         pow_mul, map_pow, map_pow, map_pow, ← hch, map_mul, mul_pow, map_pow, mul_pow, ← pow_mul,
         ← pow_mul]
       rw [mul_inv, mul_inv_cancel_left, inv_mul_cancel]

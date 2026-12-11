@@ -162,7 +162,11 @@ def adicGlobalSections : pbcModules T (pbcAdicCompletion T d) ⥤ ModuleCat.{u +
 
 /-- Evaluation and scalar restriction are additive. -/
 instance adicGlobalSections_additive : (adicGlobalSections T d).Additive := by
-  dsimp [adicGlobalSections, SheafOfModules.evaluation]
+  have : (SheafOfModules.evaluation ((adicLisseForget T).obj (pbcAdicCompletion T d))
+      (op (⊤_ T.ProEt))).Additive := by
+    dsimp only [SheafOfModules.evaluation]
+    infer_instance
+  dsimp only [adicGlobalSections]
   infer_instance
 
 /-- The unbounded right derived functor of global sections, with its A-module action. -/

@@ -128,7 +128,11 @@ theorem picard_derived_fibre_residue_bridge_core
               (Over.homMk (U := Over.mk (fi i)) (V := Over.mk f)
                 (ui i) (hui i))).left) 1
             ((affineResidueModelEquiv W w U hwU hU p hp _ K hK m).trans e z) := by
+  let : ∀ i, Add (Sheaf.H (structureSheafAb (pullback (fi i) (S.fromSpecResidueField s))) 1) :=
+    fun i ↦ inferInstance
   refine residue_bridge_of_naturality (Φ := fun i ↦ K ⟶ C i)
+    (B := Sheaf.H (structureSheafAb (pullback f (S.fromSpecResidueField s))) 1)
+    (D := fun i ↦ Sheaf.H (structureSheafAb (pullback (fi i) (S.fromSpecResidueField s))) 1)
     (fun i φ ↦ DerivedCategory.Q.map φ = m.inv ≫
       (SheafOfModules.overFunctor.{v} (moduleRings W.toRingedSpace) U).mapDerivedCategory.map
         (picardDerivedCoefficientMap f (fi i) (ui i) (hui i) L W k) ≫ (m' i).hom)

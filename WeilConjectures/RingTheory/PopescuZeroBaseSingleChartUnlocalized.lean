@@ -172,9 +172,8 @@ theorem zero_base_single_chart_unlocalized (R : Type a) (Cbar : Type c)
   let cp := MvPolynomial.mapAlgEquiv (Fin d.m) c
   have hI : G.map q = I.map cp.toRingHom := by
     simp only [G, I, Ideal.map_span, ← Set.range_comp]
-    congr 1
-    funext l
-    simp [Function.comp_def, linear, q, cp, MvPolynomial.mapAlgEquiv_apply, hc]
+    refine congrArg Ideal.span (congrArg Set.range (funext fun l ↦ ?_))
+    simp [linear, q, cp, MvPolynomial.mapAlgEquiv_apply, hc]
   let ec := Ideal.quotientEquivAlg I (G.map q) cp hI
   let ei := (iteratedQuotient B (MvPolynomial (Fin d.n) B) (Fin d.m) F G).choose
   have hei := (iteratedQuotient B (MvPolynomial (Fin d.n) B) (Fin d.m) F G).choose_spec

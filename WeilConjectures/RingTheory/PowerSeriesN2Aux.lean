@@ -95,7 +95,8 @@ theorem isN2_power_series (R : Type u) [CommRing R] [IsDomain R]
   apply isN2_of_finite_extension (PowerSeries R) (PowerSeries A)
     (FractionRing (PowerSeries R)) (FractionRing (PowerSeries A))
   · exact map_injective (algebraMap R A) hinj
-  · have : (Ideal.span ({X} : Set (PowerSeries A))).IsPrime := span_X_isPrime
+  · have : (Ideal.span ({X} : Set (PowerSeries A))).IsPrime :=
+      Ideal.isPrime_span_singleton_of_prime prime_X
     exact tate_n2_complete_principal (PowerSeries A) (FractionRing (PowerSeries A)) X
       (noetherian_normal_domain A).2.2 (isN2_quotient_X A hA)
 

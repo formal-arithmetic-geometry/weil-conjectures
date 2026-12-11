@@ -38,7 +38,7 @@ def cechCapPresheafUnit {X : Scheme.{u}} (W : X.Opens) :
     { app V := ModuleCat.ofHom (X := P.obj V)
         (Y := ((cechCapPresheafFunctor W).obj P).obj V)
         { toFun := fun s ↦ P.map (homOfLE (inf_le_left : V.unop ⊓ W ≤ V.unop)).op s
-          map_add' := by intros; simp
+          map_add' := by intros; exact map_add _ _ _
           map_smul' := by intro a s; exact P.map_smul _ a s }
       naturality := by
         intro V Z h

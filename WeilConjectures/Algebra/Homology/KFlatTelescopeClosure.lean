@@ -11,6 +11,7 @@ public import WeilConjectures.Algebra.Homology.KFlat
 public import Mathlib.Algebra.Homology.HomologicalComplexLimits
 public import Mathlib.Algebra.Homology.HomotopyCategory.MappingCone
 import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Colim
+import Mathlib.CategoryTheory.Abelian.FunctorCategory
 import Mathlib.CategoryTheory.Functor.ReflectsIso.Exact
 import Mathlib.Algebra.Homology.ShortComplex.FunctorEquivalence
 import WeilConjectures.FromJoel.Algebra.Homology.BifunctorColimits

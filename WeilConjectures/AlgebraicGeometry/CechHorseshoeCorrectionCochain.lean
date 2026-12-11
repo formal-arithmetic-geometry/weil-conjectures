@@ -52,7 +52,7 @@ private theorem moduleCechZero_naturality {X : Scheme.{u}} {ι : Type u}
       (RingedSpace.globalSectionsFunctor X.toRingedSpace).map f ≫ moduleCechZero U G := by
   apply Pi.hom_ext
   intro y
-  dsimp [moduleCechZero, CategoryTheory.cechComplexFunctor,
+  dsimp [-sheafCompose_obj_obj, moduleCechZero, CategoryTheory.cechComplexFunctor,
     FormalCoproduct.cochainComplexFunctor, FormalCoproduct.cosimplicialObjectFunctor,
     FormalCoproduct.evalOp, AlgebraicTopology.alternatingCofaceMapComplex,
     AlgebraicTopology.AlternatingCofaceMapComplex.map]
@@ -81,7 +81,7 @@ private theorem moduleCechZero_d {X : Scheme.{u}} {ι : Type u}
   apply sub_eq_zero.mpr
   apply Pi.hom_ext
   intro y
-  dsimp [moduleCechZero, FormalCoproduct.cosimplicialObjectFunctor,
+  dsimp [-sheafCompose_obj_obj, moduleCechZero, FormalCoproduct.cosimplicialObjectFunctor,
     FormalCoproduct.evalOp, CosimplicialObject.δ]
   simp only [Category.assoc]
   erw [Pi.lift_comp_π, Pi.lift_comp_π]

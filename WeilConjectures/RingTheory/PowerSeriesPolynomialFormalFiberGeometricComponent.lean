@@ -138,7 +138,7 @@ theorem formalFiber_polynomial_geometricComponent
           [IsPurelyInseparable K L], Module.finrank K L = d →
           IsRegularRing (TensorProduct K L F) := by
       induction d using Nat.strong_induction_on with
-      | h d ih =>
+      | ind d ih =>
         intro L _ _ _ _ hd
         by_cases h1 : Module.finrank K L = 1
         · obtain ⟨e⟩ := Module.nonempty_algEquiv_iff_finrank_eq_one.mpr h1

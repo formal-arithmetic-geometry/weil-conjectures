@@ -87,10 +87,12 @@ theorem filteredColimit_henselianPair
       ∃ (i : Λ) (a : F.obj i), (colimit.ι F i).hom a = x ∧ a ∈ J i := fun _ => Iff.rfl
   have hRad : I ≤ Ideal.jacobson ⊥ := by
     intro x hx
-    rw [Ideal.mem_jacobson_bot]
+    rw [Ideal.jacobson_bot, Ring.mem_jacobson_iff]
     intro y
     obtain ⟨k, c, hc, hmem⟩ := (hI (x * y)).mp (I.mul_mem_right y hx)
-    have hu := (Ideal.mem_jacobson_bot.mp ((hH k).jac hmem)) 1
+    have hu := (hH k).jac hmem
+    rw [Ring.mem_jacobson_iff] at hu
+    replace hu := hu 1
     have hu' : IsUnit (c + 1) := by simpa using hu
     have := hu'.map (colimit.ι F k).hom
     simpa only [map_add, map_one, hc] using this

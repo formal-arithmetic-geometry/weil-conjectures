@@ -152,7 +152,8 @@ theorem existsUnique_henselization_stage_map
   let D := TensorProduct B A C
   let σD : D →ₐ[A] A ⧸ I := AlgHom.liftEquiv B A C (A ⧸ I) σ
   obtain ⟨s, hs⟩ := Algebra.exists_etale_section_lift_of_gabber_roots
-    A I HenselianRing.jac (gabber_roots_of_henselian A I) D σD
+    A I ((HenselianRing.jac (R := A) (I := I)).trans Ideal.jacobson_bot.ge)
+    (gabber_roots_of_henselian A I) D σD
   let τalg : C →ₐ[B] A := (AlgHom.liftEquiv B A C A).symm s
   refine ⟨τalg.toRingHom, ?_, ?_⟩
   · ext x
@@ -192,7 +193,8 @@ theorem existsUnique_henselization_stage_map
       · exact Subsingleton.elim _ _
       · ext x
         simpa [t, σD, τalg, talg, σ] using RingHom.congr_fun hτmod x
-    have hts : t = s := etale_sections_eq_of_mod A I HenselianRing.jac D t s
+    have hts : t = s := etale_sections_eq_of_mod A I
+      ((HenselianRing.jac (R := A) (I := I)).trans Ideal.jacobson_bot.ge) D t s
       (ht.trans hs.symm)
     have htal : talg = τalg := (AlgHom.liftEquiv B A C A).injective (by
       simpa [t, τalg] using hts)

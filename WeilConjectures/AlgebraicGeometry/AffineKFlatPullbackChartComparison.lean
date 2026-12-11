@@ -40,8 +40,8 @@ private theorem tensorPullback_additive {X Y : Scheme.{u}} (f : X ⟶ Y) :
     (Scheme.Modules.tensorPullback f).Additive := by
   let : (Scheme.Modules.tensorPullback f).IsLeftAdjoint :=
     ⟨_, Scheme.Modules.nonempty_tensorPullbackAdjunction f⟩
-  exact CategoryTheory.rightExactFunctor_le_additiveFunctor _ _ _
-    (by rw [CategoryTheory.rightExactFunctor_iff]; infer_instance)
+  exact CategoryTheory.preservesFiniteColimits_le_additiveFunctor _ _ _
+    (by rw [ObjectProperty.preservesFiniteColimits_iff]; infer_instance)
 
 private noncomputable def tensorPullbackRestrictIso {X Y : Scheme.{u}} (f : X ⟶ Y)
     [IsOpenImmersion f] :
@@ -167,8 +167,8 @@ theorem affine_kFlat_pullback_chart_comparison {X Y : Scheme.{u}} (f : X ⟶ Y)
   let : (ModuleCat.extendScalars f.appTop.hom).IsLeftAdjoint :=
     ⟨_, ⟨ModuleCat.extendRestrictScalarsAdj f.appTop.hom⟩⟩
   have : (ModuleCat.extendScalars f.appTop.hom).Additive :=
-    CategoryTheory.rightExactFunctor_le_additiveFunctor _ _ _
-      (by rw [CategoryTheory.rightExactFunctor_iff]; infer_instance)
+    CategoryTheory.preservesFiniteColimits_le_additiveFunctor _ _ _
+      (by rw [ObjectProperty.preservesFiniteColimits_iff]; infer_instance)
   let δ := (NatIso.mapHomologicalComplex comparison (.up ℤ)).app P
   refine ⟨e ≪≫ DerivedCategory.Q.mapIso δ ≪≫ ?_⟩
   exact ((Functor.mapDerivedCategoryFactors.{wS, w} RX).app

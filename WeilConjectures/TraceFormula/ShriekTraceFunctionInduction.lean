@@ -135,7 +135,7 @@ omit [Finite k] [Fact (ringChar k).Prime] [Fact (ringChar k ≠ ℓ)]
 variable {Z U : Over (Spec (.of k))} (j : U ⟶ Z) [IsOpenImmersion j.left]
 
 /-- The complement of the range of an open immersion `j : U ⟶ Z`, a closed subset of `Z`. -/
-def rangeCompl : Closeds Z.left :=
+noncomputable def rangeCompl : Closeds Z.left :=
   ⟨(Set.range j.left.base)ᶜ, j.left.isOpenEmbedding.isOpen_range.isClosed_compl⟩
 
 /-- The reduced induced closed subscheme on the complement of an open immersion `j : U ⟶ Z`,

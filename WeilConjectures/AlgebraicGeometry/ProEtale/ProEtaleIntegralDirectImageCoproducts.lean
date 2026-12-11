@@ -58,8 +58,10 @@ private theorem integral_higherDirectImage_preservesCoproducts
             ((sheafCompose (ProEt.topology U)
               (forget₂ CommRingCat.{u + 1} RingCat.{u + 1})).obj R) (op V)) :=
         (ProEt.affine_weaklyContractible_evaluation_colimits U R V hV).2.2.1
-      dsimp [G, moduleEvalAb]
-      infer_instance
+      have : PreservesColimitsOfShape (Discrete I)
+          (forget₂ (ModuleCat.{u + 1} (R.obj.obj (op V))) AddCommGrpCat.{u + 1}) :=
+        inferInstance
+      exact comp_preservesColimitsOfShape _ _
     have : PreservesColimitsOfShape (Discrete I) (H ⋙ G) :=
       relative_evaluation_preservesCoproducts h R S c V hV I q
     have hcomp : colimit.post (K ⋙ H) G ≫ G.map (colimit.post K H) =

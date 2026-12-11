@@ -70,15 +70,14 @@ theorem moduleCechComplexAlpha_comm {X : Scheme.{v}} {ι : Type v} (U : ι → X
       HomologicalComplex₂.d₁_eq _ _ hnm 0 m (by simp [← hnm]),
       HomologicalComplex₂.d₂_eq' _ _ n (show (0 : ℕ) + 1 = 1 from rfl)]
     dsimp
-    simp only [one_smul, Linear.comp_units_smul]
+    simp only [one_smul, Units.smul_def, Preadditive.comp_zsmul]
     have hv : moduleCechZero U (K.X n) ≫
         (((moduleCechDoubleFunctor U).obj K).X n).d 0 1 = 0 := by
       change moduleCechZero U (K.X n) ≫
         ((CategoryTheory.cechComplexFunctor U).obj
           (K.X n).presheafModuleCat).d 0 1 = 0
       exact moduleCechZero_d U (K.X n)
-    simp only [← Category.assoc, hv,
-      zero_comp, smul_zero, add_zero]
+    rw [reassoc_of% hv, zero_comp, smul_zero, add_zero]
     have hh : moduleCechZero U (K.X n) ≫
         (((moduleCechDoubleFunctor U).obj K).d n m).f 0 =
       (((RingedSpace.globalSectionsFunctor X.toRingedSpace).mapHomologicalComplex
@@ -91,7 +90,7 @@ theorem moduleCechComplexAlpha_comm {X : Scheme.{v}} {ι : Type v} (U : ι → X
         (RingedSpace.globalSectionsFunctor X.toRingedSpace).map (K.d n m) ≫
           moduleCechZero U (K.X m)
       exact moduleCechZero_naturality U (K.d n m)
-    rw [hh]
+    rw [reassoc_of% hh]
     rfl
   · rw [HomologicalComplex.shape _ _ _ hnm, HomologicalComplex.shape _ _ _ hnm]
     simp

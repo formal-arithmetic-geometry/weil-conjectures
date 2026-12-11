@@ -45,7 +45,7 @@ private theorem moduleCohomology_directSum_injective (X : Scheme.{u})
   classical
   let H := RingedSpace.moduleCohomology X.toRingedSpace p
   have : H.Additive := by
-    dsimp [H, RingedSpace.moduleCohomology]
+    unfold H RingedSpace.moduleCohomology
     infer_instance
   let R := (moduleRings X.toRingedSpace).obj.obj (op ⊤)
   let M := fun i ↦ ↥(H.obj (F i))
@@ -66,7 +66,8 @@ private theorem moduleCohomology_directSum_injective (X : Scheme.{u})
     by_cases h : j = i
     · subst j
       simp [M]
-    · simp [h, M, DirectSum.component.of]
+    · rw [dite_eq_right h, H.map_zero]
+      simp [h, M, DirectSum.component.of]
   intro x y hxy
   apply DirectSum.ext_component R
   intro i
@@ -93,7 +94,7 @@ theorem moduleCohomology_directSum_bijective (X : Scheme.{u})
     Abelian.hasFiniteBiproducts
   let H := RingedSpace.moduleCohomology X.toRingedSpace p
   have : H.Additive := by
-    dsimp [H, RingedSpace.moduleCohomology]
+    unfold H RingedSpace.moduleCohomology
     infer_instance
   intro x
   obtain ⟨J, y, hy⟩ := moduleCohomology_finiteSubsum_representative X I F S ι _hS p x

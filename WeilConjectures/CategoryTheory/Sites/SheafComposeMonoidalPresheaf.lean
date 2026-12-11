@@ -48,7 +48,6 @@ lemma sheafToPresheafCompWhiskeringRightIsoSheafCompose_hom_app (P : Sheaf J A) 
     (sheafToPresheafCompWhiskeringRightIsoSheafCompose J G).hom.app P = 𝟙 _ := by
   simp [sheafToPresheafCompWhiskeringRightIsoSheafCompose,
     sheafToPresheafCompWhiskeringRightCompPresheafToSheafIso]
-  rfl
 
 omit [BraidedCategory A] [BraidedCategory B] in
 /-- The unit of `sheafCompose J G`, read on the underlying presheaves, is the objectwise unit

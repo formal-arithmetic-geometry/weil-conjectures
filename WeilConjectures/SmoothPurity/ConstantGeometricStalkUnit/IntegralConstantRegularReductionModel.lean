@@ -110,10 +110,12 @@ private theorem regular_reduction_model (W : Scheme.{u}) (n : ℕ) :
       ((scalarReductionCounit l E W n).app
         ((HomotopyCategory.quotient _ (.up ℤ)).obj P)) ≫ _ = _
     erw [Functor.mapDerivedCategoryFactorsh_hom_app]
-    simp! [c, coefficientFiniteReductionModel, coefficientLocalizedCounitModel,
-      DerivedCategory.quotientCompQhIso,
-      HomologicalComplexUpToQuasiIso.quotientCompQhIso, Functor.mapHomotopyCategoryFactors,
-      Category.assoc]
+    simp! only [Functor.comp_obj, Functor.mapHomotopyCategory_obj,
+      DerivedCategory.quotientCompQhIso, HomologicalComplexUpToQuasiIso.quotientCompQhIso,
+      Quotient.lift.isLift_hom, Quotient.lift.isLift_inv, Functor.mapHomotopyCategoryFactors,
+      CategoryTheory.Functor.map_id, Category.comp_id, coefficientFiniteReductionModel,
+      coefficientLocalizedCounitModel, Functor.mapIso_symm, Iso.trans_hom, Iso.symm_hom,
+      Functor.mapIso_inv, Iso.app_inv, asIso_hom, Iso.app_hom, Functor.map_comp, Category.assoc, c]
     change (scalarReductionDerivedRestriction l E W n).map
       ((scalarReductionCounit l E W n).app
         ((HomotopyCategory.quotient _ (.up ℤ)).obj P)) ≫

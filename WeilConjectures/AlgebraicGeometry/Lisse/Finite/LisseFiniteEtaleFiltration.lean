@@ -636,7 +636,7 @@ private theorem connected_sylow_sheaf_data
       simpa only [Scheme.Hom.comp_apply, Scheme.inv_hom_apply] using hw.symm
     exact hw'.trans hy
   refine ⟨V, v, hvfin, hvet, hvsurj, H.index, hvpos, H.not_dvd_index,
-    fun Ω _ _ s ↦ hdegree Ω s, H.toSubgroup, inferInstance, H.isPGroup', M, hMfin,
+    fun Ω _ _ s ↦ hdegree Ω s, H.toSubgroup, inferInstance, H.isPGroup, M, hMfin,
     hMprimary, T, hTadd, hTlim, hTcolim, ⟨eF⟩, ?_⟩
   exact finite_constant_of_unit Λ H.toSubgroup T eunit hTstalk
 

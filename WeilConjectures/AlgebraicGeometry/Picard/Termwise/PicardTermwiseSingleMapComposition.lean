@@ -115,7 +115,7 @@ def picardTermwiseSingleMap {W T : Scheme.{v}} (t : T ⟶ W) (M : W.Modules) :
 
 attribute [local irreducible]
   Modules.tensorPullbackCompositionIso Modules.tensorPullback Modules.tensorPullbackObj
-attribute [local instance_reducible] Scheme.Modules TopCat.Sheaf
+attribute [local instance_reducible] Scheme.Modules
 attribute [local implicit_reducible] Modules.Hom DerivedCategory
   HomotopyCategory DerivedCategory.Q DerivedCategory.Qh
   HomologicalComplexUpToQuasiIso.Qh

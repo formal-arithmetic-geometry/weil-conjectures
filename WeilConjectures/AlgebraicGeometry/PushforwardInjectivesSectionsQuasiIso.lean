@@ -57,7 +57,8 @@ theorem quasiIso_globalSections_pushforward_injectives
     PresheafOfModules.evaluation Y.ringCatSheaf.obj (op (⊤ : Y.Opens))
   have : I.IsStrictlyGE 0 := (CochainComplex.isStrictlyGE_iff I 0).2 hI0
   have : J.IsStrictlyGE 0 := (CochainComplex.isStrictlyGE_iff J 0).2 hJ0
-  let : F.Additive := by dsimp [F]; infer_instance
+  let : F.Additive := inferInstanceAs (SheafOfModules.forget Y.ringCatSheaf ⋙
+    PresheafOfModules.evaluation Y.ringCatSheaf.obj (op (⊤ : Y.Opens))).Additive
   have hI' : ∀ n, F.rightAcyclic (((pushforward h).mapHomologicalComplex
       (ComplexShape.up ℤ)).obj I |>.X n) := by
     intro n

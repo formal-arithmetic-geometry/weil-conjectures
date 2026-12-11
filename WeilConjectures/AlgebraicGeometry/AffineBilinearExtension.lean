@@ -81,7 +81,7 @@ theorem affineBilinear_extension {X : Scheme.{u}} (M N P : X.Modules)
       change P.val.map (homOfLE (hW.trans inf_le_left)).op (t i) =
         P.val.map (homOfLE (hW.trans inf_le_right)).op (t j)
       dsimp [t]
-      rw [hbeta, hbeta]
+      refine (hbeta i.1 W _ _ _).trans (Eq.trans ?_ (hbeta j.1 W _ _ _).symm)
       change beta W
           (M.presheaf.map (homOfLE (hW.trans inf_le_left)).op
             (M.presheaf.map (homOfLE i.2).op a))

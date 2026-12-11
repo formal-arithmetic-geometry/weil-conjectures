@@ -862,7 +862,7 @@ theorem translateHomeomorph_image_zeroLocus {g h : GL n k} (hg : g ∈ zeroLocus
     translateHomeomorph g h '' PrimeSpectrum.zeroLocus (I : Set (CoordinateRing n k)) =
       PrimeSpectrum.zeroLocus (I : Set (CoordinateRing n k)) := by
   refine (Set.image_subset_iff.2 fun p hp ↦
-    show translateHomeomorph g h p ∈ _ from comap_translate_mem_zeroLocus hg hh hp).antisymm
+    Set.mem_preimage.2 (comap_translate_mem_zeroLocus hg hh hp)).antisymm
     fun p hp ↦ ⟨(translateHomeomorph g h).symm p, ?_, (translateHomeomorph g h).apply_symm_apply p⟩
   exact comap_translate_mem_zeroLocus ((zeroLocus I k).inv_mem hg) ((zeroLocus I k).inv_mem hh) hp
 
@@ -1201,7 +1201,8 @@ theorem IsConnected.isPrime [IsAlgClosed k] [CharZero k] {I : Ideal (CoordinateR
   set W := ⋃ Q ∈ {Q | Q ∈ I.minimalPrimes ∧ Q ≠ P},
     PrimeSpectrum.zeroLocus (Q : Set (CoordinateRing n k))
   have hW : IsClosed W :=
-    ((Ideal.finite_minimalPrimes_of_isNoetherianRing _ I).subset fun Q hQ ↦ hQ.1).isClosed_biUnion
+    ((Ideal.finite_minimalPrimes_of_isNoetherianRing _ I).subset
+      (t := {Q | Q ∈ I.minimalPrimes ∧ Q ≠ P}) fun Q hQ ↦ hQ.1).isClosed_biUnion
       fun Q _ ↦ PrimeSpectrum.isClosed_zeroLocus _
   set C := connectedComponentIn (PrimeSpectrum.zeroLocus (I : Set (CoordinateRing n k)))
     (toPrimeSpectrum 1)

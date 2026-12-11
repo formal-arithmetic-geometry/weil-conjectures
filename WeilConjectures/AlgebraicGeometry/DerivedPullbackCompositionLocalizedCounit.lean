@@ -29,7 +29,7 @@ open CategoryTheory
 namespace AlgebraicGeometry
 attribute [local irreducible] Scheme.Modules.tensorPullback DerivedCategory.Qh
   canonicalDerivedPullbackComposition
-attribute [local instance_reducible] Scheme.Modules TopCat.Sheaf
+attribute [local instance_reducible] Scheme.Modules
 attribute [local implicit_reducible] Scheme.Modules.Hom Scheme.Modules.instCategory
   Scheme.Modules.instAbelian HomotopyCategory DerivedCategory
 

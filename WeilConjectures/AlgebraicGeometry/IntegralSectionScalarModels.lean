@@ -128,9 +128,9 @@ theorem integralSectionScalarModels (l : ℕ) [Fact l.Prime]
   have hF := (IntegralSectionScalars.finiteColimits l E X).1
   have hG := (IntegralSectionScalars.finiteColimits l E X).2
   have haF : (IntegralSectionScalars.sectionRealization l E X).Additive :=
-    rightExactFunctor_le_additiveFunctor _ _ _ hF
+    preservesFiniteColimits_le_additiveFunctor _ _ _ hF
   have haG : (IntegralSectionScalars.completedRealization l E X).Additive :=
-    rightExactFunctor_le_additiveFunctor _ _ _ hG
+    preservesFiniteColimits_le_additiveFunctor _ _ _ hG
   obtain ⟨e, he⟩ := IntegralSectionScalars.regularComparison l E X
   have h := scalarPresentationComparison
     (IntegralSectionScalars.sectionRealization l E X)

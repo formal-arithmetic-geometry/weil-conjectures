@@ -52,7 +52,7 @@ private instance : IsJacobsonRing ℤ := by
   intro P hP
   rcases eq_or_ne P ⊥ with rfl | hbot
   · refine le_antisymm (fun x hx => ?_) Ideal.le_jacobson
-    rw [Ideal.mem_jacobson_bot] at hx
+    rw [Ideal.jacobson_bot, Ring.mem_jacobson_iff] at hx
     have h1 := hx 1
     have h2 := hx (-1)
     rw [Int.isUnit_iff] at h1 h2

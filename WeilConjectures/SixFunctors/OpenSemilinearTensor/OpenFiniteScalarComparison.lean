@@ -97,8 +97,8 @@ variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
   [Algebra ℚ_[l] E] [FiniteDimensional ℚ_[l] E]
   {U X : Scheme.{t}} (j : U ⟶ X) [IsOpenImmersion j]
 
-attribute [local implicit_reducible] CategoryTheory.sheafCompose
-  completedIntegralCommRingSheafUnrestricted integralCoefficientSheaf
+attribute [local implicit_reducible] completedIntegralCommRingSheafUnrestricted
+  integralCoefficientSheaf
   integralCoefficientCommRingSheaf scalarReductionExtension
   CategoryTheory.MorphismProperty CategoryTheory.Functor.sheafPushforwardContinuous
   SheafOfModules.restrictScalars PresheafOfModules.restrictScalars

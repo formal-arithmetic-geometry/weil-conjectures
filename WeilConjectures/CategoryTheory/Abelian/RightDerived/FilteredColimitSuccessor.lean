@@ -8,6 +8,7 @@ module
 
 public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.EnoughInjectives
 public import Mathlib.CategoryTheory.Abelian.RightDerived
+public import Mathlib.CategoryTheory.Abelian.FunctorCategory
 import Mathlib.CategoryTheory.Abelian.DiagramLemmas.Four
 import WeilConjectures.CategoryTheory.Abelian.HorseshoeDeltaFunctor
 

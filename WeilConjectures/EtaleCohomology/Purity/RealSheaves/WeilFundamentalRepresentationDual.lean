@@ -211,7 +211,7 @@ lemma apply_eq_dual_of_invariant {G V V' : Type*} [Group G] [AddCommGroup V]
   ext v
   rw [Representation.dual_apply, Module.Dual.transpose_apply, LinearMap.comp_apply]
   conv_lhs => rw [← show ρ' g (ρ' g⁻¹ v) = v by
-    rw [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one, Module.End.one_apply]]
+    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]]
   exact h _ _
 
 variable (B) in

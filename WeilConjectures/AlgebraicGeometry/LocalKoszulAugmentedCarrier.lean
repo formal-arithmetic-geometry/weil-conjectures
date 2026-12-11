@@ -126,8 +126,8 @@ private theorem affine_pullback_koszul_zero {Y X : Scheme.{u}} [IsAffine X]
     let : (Scheme.Modules.tensorPullback g).Additive := by
       let : (Scheme.Modules.tensorPullback g).IsLeftAdjoint :=
         ⟨_, Scheme.Modules.nonempty_tensorPullbackAdjunction g⟩
-      exact CategoryTheory.rightExactFunctor_le_additiveFunctor _ _ _
-        (by rw [CategoryTheory.rightExactFunctor_iff]; infer_instance)
+      exact CategoryTheory.preservesFiniteColimits_le_additiveFunctor _ _ _
+        (by rw [ObjectProperty.preservesFiniteColimits_iff]; infer_instance)
     ∀ x y : ℤ, (((Scheme.Modules.tensorPullback g).mapHomologicalComplex (.up ℤ)).obj
       E).d x y = 0 := by
   dsimp only
@@ -146,23 +146,23 @@ private theorem affine_pullback_koszul_zero {Y X : Scheme.{u}} [IsAffine X]
   let : (Scheme.Modules.tensorPullback g).Additive := by
     let : (Scheme.Modules.tensorPullback g).IsLeftAdjoint :=
       ⟨_, Scheme.Modules.nonempty_tensorPullbackAdjunction g⟩
-    exact CategoryTheory.rightExactFunctor_le_additiveFunctor _ _ _
-      (by rw [CategoryTheory.rightExactFunctor_iff]; infer_instance)
+    exact CategoryTheory.preservesFiniteColimits_le_additiveFunctor _ _ _
+      (by rw [ObjectProperty.preservesFiniteColimits_iff]; infer_instance)
   let : (Scheme.Modules.tensorPullback S).Additive := by
     let : (Scheme.Modules.tensorPullback S).IsLeftAdjoint :=
       ⟨_, Scheme.Modules.nonempty_tensorPullbackAdjunction S⟩
-    exact CategoryTheory.rightExactFunctor_le_additiveFunctor _ _ _
-      (by rw [CategoryTheory.rightExactFunctor_iff]; infer_instance)
+    exact CategoryTheory.preservesFiniteColimits_le_additiveFunctor _ _ _
+      (by rw [ObjectProperty.preservesFiniteColimits_iff]; infer_instance)
   let : (Scheme.Modules.tensorPullback X.isoSpec.hom).Additive := by
     let : (Scheme.Modules.tensorPullback X.isoSpec.hom).IsLeftAdjoint :=
       ⟨_, Scheme.Modules.nonempty_tensorPullbackAdjunction X.isoSpec.hom⟩
-    exact CategoryTheory.rightExactFunctor_le_additiveFunctor _ _ _
-      (by rw [CategoryTheory.rightExactFunctor_iff]; infer_instance)
+    exact CategoryTheory.preservesFiniteColimits_le_additiveFunctor _ _ _
+      (by rw [ObjectProperty.preservesFiniteColimits_iff]; infer_instance)
   let : (Scheme.Modules.tensorPullback U.2.isoSpec.hom).Additive := by
     let : (Scheme.Modules.tensorPullback U.2.isoSpec.hom).IsLeftAdjoint :=
       ⟨_, Scheme.Modules.nonempty_tensorPullbackAdjunction U.2.isoSpec.hom⟩
-    exact CategoryTheory.rightExactFunctor_le_additiveFunctor _ _ _
-      (by rw [CategoryTheory.rightExactFunctor_iff]; infer_instance)
+    exact CategoryTheory.preservesFiniteColimits_le_additiveFunctor _ _ _
+      (by rw [ObjectProperty.preservesFiniteColimits_iff]; infer_instance)
   have h : g ≫ U.2.isoSpec.hom = X.isoSpec.hom ≫ S := by
     dsimp [S, φ]
     rw [Spec.map_comp]
@@ -262,18 +262,18 @@ private theorem local_koszul_pullback_zero {Z Y : Scheme.{u}} (i : Z ⟶ Y)
   let : (Scheme.Modules.tensorPullback t).Additive := by
     let : (Scheme.Modules.tensorPullback t).IsLeftAdjoint :=
       ⟨_, Scheme.Modules.nonempty_tensorPullbackAdjunction t⟩
-    exact CategoryTheory.rightExactFunctor_le_additiveFunctor _ _ _
-      (by rw [CategoryTheory.rightExactFunctor_iff]; infer_instance)
+    exact CategoryTheory.preservesFiniteColimits_le_additiveFunctor _ _ _
+      (by rw [ObjectProperty.preservesFiniteColimits_iff]; infer_instance)
   let : (Scheme.Modules.tensorPullback a).Additive := by
     let : (Scheme.Modules.tensorPullback a).IsLeftAdjoint :=
       ⟨_, Scheme.Modules.nonempty_tensorPullbackAdjunction a⟩
-    exact CategoryTheory.rightExactFunctor_le_additiveFunctor _ _ _
-      (by rw [CategoryTheory.rightExactFunctor_iff]; infer_instance)
+    exact CategoryTheory.preservesFiniteColimits_le_additiveFunctor _ _ _
+      (by rw [ObjectProperty.preservesFiniteColimits_iff]; infer_instance)
   let : (Scheme.Modules.tensorPullback g).Additive := by
     let : (Scheme.Modules.tensorPullback g).IsLeftAdjoint :=
       ⟨_, Scheme.Modules.nonempty_tensorPullbackAdjunction g⟩
-    exact CategoryTheory.rightExactFunctor_le_additiveFunctor _ _ _
-      (by rw [CategoryTheory.rightExactFunctor_iff]; infer_instance)
+    exact CategoryTheory.preservesFiniteColimits_le_additiveFunctor _ _ _
+      (by rw [ObjectProperty.preservesFiniteColimits_iff]; infer_instance)
   have ht (j : Fin m) : ((Scheme.ΓSpecIso Γ(Y, U.1)).inv ≫
       (t ≫ U.2.isoSpec.hom).appTop) (f j) = 0 := by
     have hφ : (Scheme.ΓSpecIso Γ(Y, U.1)).inv ≫

@@ -75,7 +75,7 @@ theorem isTriangulated_leftDerived_of_resolutions (P : CochainComplex A ℤ → 
     HomotopyCategory.mappingCone_triangleh_distinguished _, hε _ hX₂, hε _ hZ₁,
     hε _ (hcone _ _ _ hX₂ hZ₁), ⟨Arrow.isoMk (Localization.isoOfHom Q _ _ hmem ≪≫ eX) eZ ?_⟩⟩
   dsimp [CochainComplex.mappingCone.triangleh]
-  simp only [CochainComplex.mappingCone.triangle_mor₁, Functor.map_comp,
+  simp only [Functor.map_comp,
     Localization.isoOfHom_hom, Category.assoc, h₁]
   erw [hg, Functor.map_comp]
   simp only [Category.assoc]

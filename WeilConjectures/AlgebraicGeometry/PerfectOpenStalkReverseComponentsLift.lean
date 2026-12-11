@@ -56,6 +56,18 @@ theorem exists_perfect_open_stalk_reverse_components_lift
         ∀ i j, (openModuleStalkFunctor X Z ⟨x, hxZ⟩).map (k i j) =
           (e.app PV).hom.f i ≫ h i j ≫ (e.app PV).inv.f j := by
   classical
+  -- Synthesize the sheafification instances on the open slices once.
+  have _ : ∀ W : X.Opens, HasWeakSheafify
+      ((Opens.grothendieckTopology X.toRingedSpace).over W) AddCommGrpCat.{u} :=
+    fun _ ↦ inferInstance
+  have _ : ∀ W : X.Opens,
+      ((Opens.grothendieckTopology X.toRingedSpace).over W).WEqualsLocallyBijective
+      AddCommGrpCat.{u} := fun _ ↦ inferInstance
+  have _ : ∀ W : X.Opens, HasSheafify
+      ((Opens.grothendieckTopology X.toRingedSpace).over W) AddCommGrpCat.{u} :=
+    fun _ ↦ inferInstance
+  let _ : ∀ W : X.Opens, Abelian (SheafOfModules.{u} ((moduleRings X.toRingedSpace).over W)) :=
+    fun _ ↦ inferInstance
   obtain ⟨⟨a, b, hbound⟩, hfree⟩ := hP
   let D := SheafOfModules.overMap (moduleRings X.toRingedSpace) (homOfLE hVU)
   let PV := (D.mapHomologicalComplex (.up ℤ)).obj P
@@ -74,9 +86,7 @@ theorem exists_perfect_open_stalk_reverse_components_lift
         (R := (moduleRings X.toRingedSpace).over U) (ULift.{u} (Fin m))) ≅
         SheafOfModules.free
           (R := (moduleRings X.toRingedSpace).over V) (ULift.{u} (Fin m)) :=
-      (asIso (sigmaComparison D (fun _ : ULift.{u} (Fin m) ↦
-        SheafOfModules.unit ((moduleRings X.toRingedSpace).over U)))).symm ≪≫
-        Sigma.mapIso (fun _ ↦ SheafOfModules.overMapUnitIso (homOfLE hVU))
+      (SheafOfModules.mapFreeIso D _ (SheafOfModules.overMapUnitIso (homOfLE hVU)).symm).symm
     refine ⟨m, D.map i ≫ c.hom, c.inv ≫ D.map r, ?_⟩
     simp only [Category.assoc, Iso.hom_inv_id_assoc, ← Functor.map_comp, hir]
     exact D.map_id _

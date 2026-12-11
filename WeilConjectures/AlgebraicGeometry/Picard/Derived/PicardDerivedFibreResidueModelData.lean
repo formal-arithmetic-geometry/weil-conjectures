@@ -61,6 +61,28 @@ private theorem perfect_of_invertible_directImage
   exact properFlat_single_derivedDirectImage_perfect p M
     (Modules.isFlatOver_of_isInvertible p M)
 
+private instance hasColimitsOfShape_over_discrete (X : Scheme.{v})
+    (V : X.Opens) (J : Type) :
+    HasColimitsOfShape (Discrete J)
+      (SheafOfModules.{v} ((moduleRings X.toRingedSpace).over V)) :=
+  (hasColimitsOfSizeShrink.{0, 0, v, v}
+    (SheafOfModules.{v} ((moduleRings X.toRingedSpace).over V))).has_colimits_of_shape _
+
+attribute [local instance 2000] Limits.instHasColimitOfHasColimitsOfShape
+
+private noncomputable def overMap_free_iso_local (X : Scheme.{v}) (U V : X.Opens)
+    (h : V ≤ U) (m : ℕ) :
+    (SheafOfModules.overMap (moduleRings X.toRingedSpace) (homOfLE h)).obj
+        (SheafOfModules.free
+          (R := (moduleRings X.toRingedSpace).over U) (ULift.{v} (Fin m))) ≅
+      SheafOfModules.free
+        (R := (moduleRings X.toRingedSpace).over V) (ULift.{v} (Fin m)) :=
+  (asIso (sigmaComparison (SheafOfModules.overMap
+    (moduleRings X.toRingedSpace) (homOfLE h))
+      (fun _ : ULift.{v} (Fin m) ↦
+        SheafOfModules.unit ((moduleRings X.toRingedSpace).over U)))).symm ≪≫
+    Sigma.mapIso (fun _ ↦ SheafOfModules.overMapUnitIso (homOfLE h))
+
 private theorem restrict_strictlyPerfect_local (X : Scheme.{v}) (U V : X.Opens)
     (h : V ≤ U)
     (K : CochainComplex
@@ -79,9 +101,7 @@ private theorem restrict_strictlyPerfect_local (X : Scheme.{v}) (U V : X.Opens)
         (R := (moduleRings X.toRingedSpace).over U) (ULift.{v} (Fin m))) ≅
         SheafOfModules.free
           (R := (moduleRings X.toRingedSpace).over V) (ULift.{v} (Fin m)) :=
-      (asIso (sigmaComparison F (fun _ : ULift.{v} (Fin m) ↦
-        SheafOfModules.unit ((moduleRings X.toRingedSpace).over U)))).symm ≪≫
-        Sigma.mapIso (fun _ ↦ SheafOfModules.overMapUnitIso (homOfLE h))
+      overMap_free_iso_local X U V h m
     refine ⟨m, F.map i ≫ e.hom, e.inv ≫ F.map r, ?_⟩
     change (F.map i ≫ e.hom) ≫ e.inv ≫ F.map r = 𝟙 (F.obj (K.X n))
     simp only [Category.assoc, Iso.hom_inv_id_assoc, ← Functor.map_comp, hir]

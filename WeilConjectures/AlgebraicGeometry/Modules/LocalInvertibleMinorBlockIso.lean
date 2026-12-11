@@ -33,7 +33,8 @@ theorem local_invertible_minor_block_isIso
         exact PresheafOfModules.sections_property s _
       right_inv := fun x ↦ by
         change M.val.map (𝟙 _) x = x
-        simp }
+        simp only [PresheafOfModules.map_id]
+        rfl }
   let E : (free (R := X.ringCatSheaf) I ⟶ free I) ≃
       (I → Γ(free (R := X.ringCatSheaf) I, ⊤)) :=
     (free (R := X.ringCatSheaf) I).freeHomEquiv.trans

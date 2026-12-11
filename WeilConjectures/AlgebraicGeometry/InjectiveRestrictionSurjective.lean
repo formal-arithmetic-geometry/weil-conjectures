@@ -85,6 +85,9 @@ theorem injective_restriction_surjective (X : RingedSpace.{u})
   intro V W c
   obtain ⟨a, ha⟩ := hs (V ⊓ W) V inf_le_left c
   refine ⟨(a, 0), ?_⟩
-  simpa using ha
+  simp only [sheafCompose_obj_obj, Functor.comp_obj, CommRingCat.forgetToRingCat_obj,
+    homOfLE_leOfHom, Functor.comp_map, CommRingCat.forgetToRingCat_map_hom]
+  rw [LinearMap.map_zero, sub_zero]
+  exact ha
 
 end AlgebraicGeometry

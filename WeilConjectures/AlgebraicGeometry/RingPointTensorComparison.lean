@@ -120,7 +120,7 @@ private theorem pointTensorMap_natural {A : CommRingCat.{u}}
   have hu := (PresheafOfModules.sheafificationAdjunction.{u}
     (𝟙 ((sheafCompose ⊥ (forget₂ CommRingCat.{u} RingCat.{u})).obj R).obj)).unit.naturality
       (f.val ⊗ₘ g.val)
-  dsimp at hu
+  dsimp [-sheafCompose_obj_obj] at hu
   delta pointTensorMap
   rw [← Category.assoc, hu, Category.assoc]
   exact congrArg (fun z ↦ _ ≫ z) (congrArg SheafOfModules.Hom.val hi.symm)

@@ -191,6 +191,16 @@ theorem scheme_derived_hom_gluing
   let eW : SheafOfModules.{u} ((moduleRings X.toRingedSpace).over (U ⊓ V)) ≌
       SheafOfModules.{u} (moduleRings (U ⊓ V).toScheme.toRingedSpace) :=
     Scheme.Modules.overEquiv (U ⊓ V)
+  let : Abelian (SheafOfModules.{u} ((moduleRings X.toRingedSpace).over U)) := inferInstance
+  let : Abelian (SheafOfModules.{u} ((moduleRings X.toRingedSpace).over V)) := inferInstance
+  let : Abelian (SheafOfModules.{u} ((moduleRings X.toRingedSpace).over (U ⊓ V))) :=
+    inferInstance
+  have : eU.functor.Additive := inferInstance
+  have : eU.inverse.Additive := inferInstance
+  have : eV.functor.Additive := inferInstance
+  have : eV.inverse.Additive := inferInstance
+  have : eW.functor.Additive := inferInstance
+  have : eW.inverse.Additive := inferInstance
   let : HasDerivedCategory.{w}
       (SheafOfModules.{u} ((moduleRings X.toRingedSpace).over U)) :=
     derivedCategoryTransport eU

@@ -16,6 +16,7 @@ import WeilConjectures.Mathlib.Algebra.Homology.ShortComplex.Exact
 import WeilConjectures.CategoryTheory.Abelian.RightDerived.Acyclic
 import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 import Mathlib.Algebra.Homology.HomologySequence
+import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 import Mathlib.Algebra.Homology.ShortComplex.FunctorEquivalence
 import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Basic
 import Mathlib.CategoryTheory.Preadditive.Biproducts

@@ -179,7 +179,7 @@ private theorem localization_lax (T : Scheme.{u}) :
   obtain ⟨mc, hmc⟩ := section_cochain_monoidal_data Λ T
   let mc' : ((equivalence Λ T).mapHomologicalComplex (.up ℤ)).functor.Monoidal := by
     convert mc using 1
-    all_goals with_unfolding_all rfl
+    with_unfolding_all rfl
   let := mc
   let := mc'
   let D := (derivedEquivalence Λ T).functor
@@ -232,7 +232,7 @@ private theorem localization_lax (T : Scheme.{u}) :
         ((sectionLocalizationIso Λ T).hom.app P ⊗ₘ
           (sectionLocalizationIso Λ T).hom.app Q)) := by
       convert i.isIso_hom using 1
-      all_goals with_unfolding_all rfl
+      with_unfolding_all rfl
     apply (cancel_epi ((tensorComparison Λ T).hom.app (qi.obj P, qi.obj Q) ≫
       ((sectionLocalizationIso Λ T).hom.app P ⊗ₘ
         (sectionLocalizationIso Λ T).hom.app Q))).mp

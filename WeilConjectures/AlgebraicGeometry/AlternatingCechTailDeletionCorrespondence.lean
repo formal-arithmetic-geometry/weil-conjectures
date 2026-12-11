@@ -26,6 +26,15 @@ universe v
 
 namespace AlgebraicGeometry.Scheme
 
+private theorem cechStableSort_iff_eq_sort {I : Type*} [LinearOrder I] {n : ℕ}
+    {t : Fin n → I} {σ : Equiv.Perm (Fin n)} : cechStableSort t σ ↔ σ = Tuple.sort t := by
+  rw [Tuple.eq_sort_iff, cechStableSort]
+  refine and_congr_right fun _ ↦ ⟨fun h i j hij he ↦ ?_, fun h i j hij he ↦ ?_⟩
+  · rcases hij.lt_or_eq with hlt | rfl
+    · exact (h i j hlt he).le
+    · exact le_rfl
+  · exact lt_of_le_of_ne (h hij.le he) (σ.injective.ne hij.ne)
+
 /-- Filtered outgoing tail indices, retaining original labels (Stacks, Tag 01FM). -/
 abbrev cechTailOutgoingIndex {I : Type v} [LinearOrder I] (p : ℕ)
     (t : Fin (p + 2) → I) :=
@@ -80,7 +89,7 @@ private theorem stable_delete {I : Type v} [LinearOrder I] {n : ℕ}
 private theorem stable_unique {I : Type v} [LinearOrder I] {n : ℕ}
     (t : Fin n → I) (σ ρ : Equiv.Perm (Fin n))
     (hσ : cechStableSort t σ) (hρ : cechStableSort t ρ) : σ = ρ :=
-  (Tuple.eq_sort_iff.mpr hσ).trans (Tuple.eq_sort_iff.mpr hρ).symm
+  (cechStableSort_iff_eq_sort.mp hσ).trans (cechStableSort_iff_eq_sort.mp hρ).symm
 
 private theorem outgoing_rank {I : Type v} [LinearOrder I] (p : ℕ)
     (t : Fin (p + 2) → I) (x : cechTailOutgoingIndex p t)
@@ -273,7 +282,7 @@ private theorem tail_delete_surjective {I : Type v} [LinearOrder I] (p : ℕ)
   let b := y.val.2.2.1
   let η := y.val.2.2.2
   let σ := Tuple.sort t
-  have hs : cechStableSort t σ := Tuple.eq_sort_iff.mp rfl
+  have hs : cechStableSort t σ := cechStableSort_iff_eq_sort.mpr rfl
   let d := σ.symm j
   have hdj : σ d = j := σ.apply_symm_apply j
   have hρ : deletePerm σ d = ρ := by
@@ -430,7 +439,6 @@ theorem cechTailDeletionJunction {I : Type v} [LinearOrder I] (p : ℕ)
       simp only [Fin.val_succ]
       omega
 
-
 /-- A bijection between the outgoing and incoming tail-deletion indices of the alternating
 Čech complex, compatible with the junction maps. -/
 theorem cechTailDeletionCorrespondence {I : Type v} [LinearOrder I] (p : ℕ)
@@ -451,6 +459,5 @@ theorem cechTailDeletionCorrespondence {I : Type v} [LinearOrder I] (p : ℕ)
   obtain ⟨k, hk1, hk2, hk3, hk4⟩ := he x
   have hk5 := cechTailDeletionJunction p t e he x
   exact ⟨k, hk1, hk2, hk3, hk4, hk5⟩
-
 
 end AlgebraicGeometry.Scheme

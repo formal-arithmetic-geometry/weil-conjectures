@@ -279,7 +279,7 @@ theorem ordinaryExpressionNormalization (D : FiniteFieldDatum.{u})
     erw [laws.tensor e t g.2.2.1 g.2.2.2 g K, Iso.hom_inv_id_app_assoc]
     erw [← ((a.ringedModels.tensor W.left).chi l E).naturality]
     erw [← CategoryTheory.Functor.map_comp_assoc]
-    try simp only [prod_comp]
+    simp only [prod_comp]
     erw [ihe g.2.2.1 Ke, iht g.2.2.2 Kt]
     rfl
 

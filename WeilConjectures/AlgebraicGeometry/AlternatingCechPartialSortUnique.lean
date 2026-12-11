@@ -48,7 +48,7 @@ theorem cechPartialSort_existsUnique (n : ℕ) (σ : Equiv.Perm (Fin n))
     have aux : ∀ m, ∀ k : Fin n, k.val = m → k.val < a → τ k = σ k := by
       intro m
       induction m using Nat.strong_induction_on with
-      | h m ih =>
+      | ind m ih =>
         intro k hkm hka
         let b := τ.symm (σ k)
         have hbk : k ≤ b := by
@@ -123,6 +123,6 @@ theorem cechPartialSort_existsUnique (n : ℕ) (σ : Equiv.Perm (Fin n))
         change n + (π i).val ≤ n + (π j).val
         omega
   · intro i j hij he
-    exact (hij.ne (π.injective (hf he))).elim
+    exact (hf he).le
 
 end AlgebraicGeometry.Scheme

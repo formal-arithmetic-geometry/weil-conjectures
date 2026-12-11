@@ -59,7 +59,7 @@ lemma mem_maximalIdeal_integers_iff (x : integers l E) :
   unfold integers
   rw [← (Valuation.isEquiv_valuation_valuationSubring (valuationOfAlgebra l E)).lt_one_iff_lt_one]
   change valuationOfAlgebra l E (x : E) < 1 ↔ _
-  rw [valuationOfAlgebra_apply, ← NNReal.coe_lt_coe, coe_nnnorm, NNReal.coe_one]
+  rw [valuationOfAlgebra_apply, ← NNReal.coe_lt_coe, coe_nnNorm, NNReal.coe_one]
 
 lemma integersResidue_eq_iff (x y : integers l E) :
     integersResidue l E x = integersResidue l E y ↔

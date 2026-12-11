@@ -71,7 +71,7 @@ attribute [local implicit_reducible] coefficientSequenceInternalHom
   pullbackTensorSequenceDirect integralComparisonSequenceDirectImage
   pullbackTensorSequenceInverse pullbackTensorSequenceAdjunction
   integralComparisonSequencePullback IntegralCoherence.generator
-  integralComparisonSequenceGenerator sheafCompose Functor.sheafPushforwardContinuous
+  integralComparisonSequenceGenerator Functor.sheafPushforwardContinuous
 
 private local instance (priority := 10000) sequenceMonoidal (V : Scheme.{u}) :
     MonoidalCategory (coefficientSequenceModules l E V) :=

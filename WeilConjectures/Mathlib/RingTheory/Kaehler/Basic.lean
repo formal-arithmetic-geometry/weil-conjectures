@@ -58,6 +58,6 @@ theorem exists_span_D_algebraMap_eq_top [Field K] [Algebra A K] [Algebra R K]
       Submodule.span_zero_singleton] at this
     rw [← finrank_top, ← this, finrank_bot] at h
     exact zero_ne_one h
-  exact ⟨a, (finrank_eq_one_iff_of_nonzero _ ha).mp h⟩
+  exact ⟨a, (finrank_eq_one_iff_of_ne_zero _ ha).mp h⟩
 
 end KaehlerDifferential

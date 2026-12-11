@@ -213,7 +213,7 @@ variable {R L : Type*} [CommSemiring R] [CommSemiring L] (ι : R →+* L) (σ : 
 under `ι` is fixed by `σ`. -/
 theorem forall_coeff_fixed_iff_map_map (P : R[X]) :
     (∀ n, σ (ι (P.coeff n)) = ι (P.coeff n)) ↔ (P.map ι).map σ = P.map ι := by
-  simp only [Polynomial.ext_iff, coeff_map]
+  simp only [AddMonoidAlgebra.ext_iff, Finsupp.ext_iff, coeff_map]
 
 /-- If the coefficients of the `Pₐ` have images under `ι` fixed by `σ`, so do those of their
 product. (For `σ` the complex conjugation: a product of `ι`-real polynomials is `ι`-real.) -/

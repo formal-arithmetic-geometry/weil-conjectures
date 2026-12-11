@@ -47,11 +47,11 @@ theorem fibre_action_of_nonnegative
     obtain ⟨z, hz⟩ := hγ.surjective (β (ρ w v))
     have hi := h w⁻¹ hwi (ρ w v) z hz.symm
     have hc : ρ w⁻¹ (ρ w v) = v := by
-      rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+      rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
       rfl
     rw [hc, hvu] at hi
     have hu : u = σ w⁻¹ z := hγ.injective hi
-    rw [hu, ← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one]
+    rw [hu, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one]
     exact hz.symm
 
 /-- Let `β : V → B` and `γ : U → B` with `γ` bijective, `d : W → ℤ` a degree homomorphism, and

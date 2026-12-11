@@ -79,7 +79,7 @@ theorem inv_mem_integers_of_sub_one_div {a : E}
   set f := algebraMap E (PadicAlgCl l) with hf
   set y := f ((a - 1) / ((l : E) ^ 2)) * (l : PadicAlgCl l) ^ 2 with hy
   have hsmall : ‖y‖₊ < 1 := by
-    rw [hy, nnnorm_mul, nnnorm_pow]
+    rw [hy, nnNorm_mul, nnNorm_pow]
     calc ‖f ((a - 1) / ((l : E) ^ 2))‖₊ * ‖(l : PadicAlgCl l)‖₊ ^ 2
         ≤ 1 * ‖(l : PadicAlgCl l)‖₊ ^ 2 := by
           gcongr
@@ -104,7 +104,7 @@ theorem inv_mem_integers_of_sub_one_div {a : E}
       have hy1 : ‖(-y)‖ < 1 := by rw [norm_neg]; exact_mod_cast hsmall
       have ha1 : ‖f a‖ < 1 := by exact_mod_cast h
       exact absurd h1 (not_le.mpr (max_lt ha1 hy1))
-  rw [mem_integers_iff, map_inv₀, nnnorm_inv, inv_le_one₀ (lt_of_lt_of_le zero_lt_one hone)]
+  rw [mem_integers_iff, map_inv₀, nnNorm_inv, inv_le_one₀ (lt_of_lt_of_le zero_lt_one hone)]
   exact hone
 
 /-- The norm of a natural number `m` in `E ⊆ ℚ̄_ℓ` is its `ℓ`-adic norm. -/
@@ -118,7 +118,7 @@ theorem norm_natCast_eq_pow_padicValNat {m : ℕ} (hm : m ≠ 0) :
     ‖(m : E)‖ = (l : ℝ)⁻¹ ^ padicValNat l m := by
   change ‖algebraMap E (PadicAlgCl l) (m : E)‖ = _
   rw [norm_algebraMap_natCast, Padic.norm_eq_zpow_neg_valuation (by exact_mod_cast hm),
-    Padic.valuation_natCast, inv_pow, zpow_neg, zpow_natCast]
+    Padic.valuation_natCast, inv_pow, zpow_neg, zpow_natCast, Nat.padicValNat_def]
 
 /-- An element `x ∈ ℓ² 𝒪_E` has norm `‖x‖ ≤ ℓ⁻²`. -/
 theorem norm_le_of_div_mem_integers {x : E} (hx : x / ((l : E) ^ 2) ∈ integers l E) :
@@ -127,7 +127,8 @@ theorem norm_le_of_div_mem_integers {x : E} (hx : x / ((l : E) ^ 2) ∈ integers
   let := normedFieldOfAlgebra l E
   have hr0 : (0 : ℝ) < (l : ℝ)⁻¹ := inv_pos.mpr (by exact_mod_cast (Fact.out : l.Prime).pos)
   have hlE : ‖(l : E)‖ = (l : ℝ)⁻¹ := by
-    rw [norm_natCast_eq_pow_padicValNat (Fact.out : l.Prime).ne_zero, padicValNat_self, pow_one]
+    rw [norm_natCast_eq_pow_padicValNat (Fact.out : l.Prime).ne_zero, Nat.padicValNat_def,
+      Nat.Prime.multiplicity_self, pow_one]
   have h : ‖x / (l : E) ^ 2‖ ≤ 1 := by
     change ‖algebraMap E (PadicAlgCl l) _‖ ≤ 1
     exact_mod_cast (mem_integers_iff l E _).mp hx
@@ -145,7 +146,8 @@ theorem norm_logSeries_term_le {x : E} (hx : x / ((l : E) ^ 2) ∈ integers l E)
   have hr1 : r ≤ 1 := inv_le_one_of_one_le₀ hl.le
   have hxr : ‖x‖ ≤ r ^ 2 := norm_le_of_div_mem_integers hx
   have hv : padicValNat l (n + 1) ≤ n := Nat.lt_succ_iff.mp
-    ((padicValNat_le_nat_log (p := l) (n + 1)).trans_lt (Nat.log_lt_self l n.succ_ne_zero))
+    ((Nat.padicValNat_def.trans_le (multiplicity_le_nat_log (p := l) (n + 1))).trans_lt
+      (Nat.log_lt_self l n.succ_ne_zero))
   rw [norm_div, norm_mul, norm_pow, norm_pow, norm_neg, norm_one, one_pow, one_mul,
     norm_natCast_eq_pow_padicValNat n.succ_ne_zero, div_le_iff₀ (pow_pos hr0 _), pow_succ',
     mul_assoc]
@@ -199,7 +201,8 @@ theorem norm_pow_sub_one_div_sub_sum_le {x : E}
     field_simp
   have hfacn : r ^ (j + 1) ≤ ‖((j + 1)! : E)‖ := by
     rw [norm_natCast_eq_pow_padicValNat (Nat.factorial_ne_zero _)]
-    exact pow_le_pow_of_le_one hr0.le hr1 (padicValNat_factorial_le l _)
+    exact pow_le_pow_of_le_one hr0.le hr1
+      (Nat.padicValNat_def.trans_le (multiplicity_factorial_le (p := l) _))
   have hpos : 0 < ‖((j + 1)! : E)‖ := norm_pos_iff.mpr hfac
   refine le_of_mul_le_mul_right ?_ hpos
   rw [← norm_mul, hterm, norm_mul, norm_mul, norm_pow, mul_assoc]
@@ -298,7 +301,7 @@ theorem tendsto_pow_sub_one_div_smallLog {x : E} (hx : x / ((l : E) ^ 2) ∈ int
     refine squeeze_zero_norm (fun n ↦ (norm_pow_sub_one_div_sub_sum_le hx1 _).trans_eq ?_)
       (tendsto_pow_atTop_nhds_zero_of_lt_one hr0 hr1)
     rw [norm_natCast_eq_pow_padicValNat (pow_ne_zero _ (Fact.out : l.Prime).ne_zero),
-      padicValNat.prime_pow]
+      Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have h := hdiff.add hS
   simp only [Function.comp_apply, sub_add_cancel, zero_add] at h
   exact h
@@ -347,7 +350,7 @@ theorem smallLog_mul (u v : smallUnits l E) :
     refine (tendsto_pow_atTop_nhds_zero_of_lt_one (inv_nonneg.mpr (zero_le_one.trans hl.le))
       (inv_lt_one_of_one_lt₀ hl)).congr fun n ↦ ?_
     rw [norm_natCast_eq_pow_padicValNat (pow_ne_zero _ (Fact.out : l.Prime).ne_zero),
-      padicValNat.prime_pow]
+      Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have key (n : ℕ) : ((l ^ n : ℕ) : E) * ((a ^ (l ^ n) - 1) / (l ^ n : ℕ)) *
       ((b ^ (l ^ n) - 1) / (l ^ n : ℕ)) + (a ^ (l ^ n) - 1) / (l ^ n : ℕ) +
       (b ^ (l ^ n) - 1) / (l ^ n : ℕ) = ((a * b) ^ (l ^ n) - 1) / (l ^ n : ℕ) := by

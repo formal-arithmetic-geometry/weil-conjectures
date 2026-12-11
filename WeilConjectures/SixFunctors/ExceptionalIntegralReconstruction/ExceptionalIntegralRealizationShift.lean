@@ -169,6 +169,30 @@ theorem homEquiv_commShiftIso {C D : Type*} [Category C] [Category D] [HasShift 
   rw [hn, reassoc_of% h]
   erw [Category.comp_id]
 
+/-- The shift compatibility of the transpose of the reduction model, in the form used by
+`reductionModel_shift`. It is a separate declaration so that the kernel compares the two spellings
+of the total limit shift isomorphism on its own. -/
+private theorem reductionModelTranspose_shift_app
+    (P : (integralOperationsGoodComplex l E W).FullSubcategory) (r : ℤ) :
+    (DerivedCategory.Q.commShiftIso r).hom.app P.obj ≫
+        ((reductionModelTranspose l E W).app P.obj)⟦r⟧' =
+      (reductionModelTranspose l E W).app (P.obj⟦r⟧) ≫
+        (coefficientSequenceLimit l E W).map
+          (DerivedCategory.Q.map
+            ((((pullbackTensorOrdinaryReduction l E W).mapHomologicalComplex
+              (.up ℤ)).commShiftIso r).hom.app P.obj)) ≫
+        (coefficientSequenceLimit l E W).map
+          ((DerivedCategory.Q.commShiftIso r).hom.app
+            (((pullbackTensorOrdinaryReduction l E W).mapHomologicalComplex (.up ℤ)).obj
+              P.obj)) ≫
+        ((coefficientSequenceLimit l E W).commShiftIso r).hom.app
+          (DerivedCategory.Q.obj
+            (((pullbackTensorOrdinaryReduction l E W).mapHomologicalComplex (.up ℤ)).obj
+              P.obj)) := by
+  have h := NatTrans.shift_app_comm (reductionModelTranspose l E W) r P.obj
+  simp only [Functor.commShiftIso_comp_hom_app, Functor.comp_map] at h
+  exact h
+
 /-- The reduction model commutes with shifts, for any reduction shift making the
 reconstruction adjunction commute with shifts. -/
 theorem reductionModel_shift [(pullbackTensorCalculus l E W).reduction.CommShift ℤ]
@@ -200,14 +224,12 @@ theorem reductionModel_shift [(pullbackTensorCalculus l E W).reduction.CommShift
         (((pullbackTensorOrdinaryReduction l E W).mapHomologicalComplex (.up ℤ)).obj P.obj))).trans
     (congrArg (fun k ↦ k ≫ _) (reductionModelTranspose_app l E W ⟨P.obj⟦r⟧, hP⟩))
   refine hL.trans (Eq.trans ?_ hR.symm)
-  have h := NatTrans.shift_app_comm (reductionModelTranspose l E W) r P.obj
-  simp only [Functor.commShiftIso_comp_hom_app, Functor.comp_map] at h
   rw [← cancel_mono (((coefficientSequenceLimit l E W).commShiftIso r).hom.app
     (DerivedCategory.Q.obj (((pullbackTensorOrdinaryReduction l E W).mapHomologicalComplex
       (.up ℤ)).obj P.obj)))]
   simp only [Category.assoc, Functor.map_comp]
   erw [Iso.inv_hom_id_app, Category.comp_id]
-  exact h
+  exact reductionModelTranspose_shift_app l E W P r
 
 /-- Good complexes are stable under shifts. -/
 theorem goodComplex_isStableUnderShift :

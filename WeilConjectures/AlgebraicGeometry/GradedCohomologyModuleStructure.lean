@@ -68,8 +68,10 @@ theorem gradedCohomologyModuleStructure
   let H : ℕ → Type u := fun m ↦ F.obj (G m)
   let V := DirectSum ℕ H
   have : F.Additive := by
-    dsimp [F, RingedSpace.moduleCohomology]
-    infer_instance
+    let : EnoughInjectives (SheafOfModules.{u} (moduleRings X.toRingedSpace)) :=
+      (RingedSpace.moduleSheaves_abelian_enoughInjectives X.toRingedSpace).2
+    exact inferInstanceAs
+      ((RingedSpace.globalSectionsFunctor X.toRingedSpace).rightDerived p).Additive
   -- Extend each homogeneous operator to the direct sum by its universal property.
   let muAdd (m k : ℕ) : graded k →+ (G m ⟶ G (m + k)) :=
     { toFun := mu m k

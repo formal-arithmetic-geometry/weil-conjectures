@@ -6,6 +6,7 @@ Authors: Bin Wu
 module
 public import WeilConjectures.AlgebraicGeometry.OrdinaryFiniteP1Arrows
 import WeilConjectures.SixFunctors.Etale.Derived.ProjectionFormula.Unit
+import WeilConjectures.AlgebraicGeometry.OrdinaryFiniteUnitPullbackHom
 /-! # Pullback of the inverse right unit with constant degree-zero coefficients
 
 ## References
@@ -87,6 +88,12 @@ private theorem generic_unit
       (singleFunctorObjUnitIso B Y).inv) hu
     (leftDerivedUpperStarTensorComparison_rightUnitor_hom B f K)
 
+private theorem unit_pullback_hom (A : Type (u + 1)) [CommRing A]
+    {X Y : Scheme.{u}} (f : X ⟶ Y) :
+    (ordinaryFiniteUnitPullback A f).hom =
+      (genericConstantIso (ModuleCat.{u + 1} A) (𝟙_ (ModuleCat.{u + 1} A)) f).hom :=
+  (ordinaryFiniteUnitPullback_hom A f).trans rfl
+
 /-- The prescribed constant-object comparison preserves the inverse right-unit map
 (Stacks, Tag 06YU). -/
 theorem ordinaryFiniteDerivedRightUnit_pullback
@@ -100,6 +107,7 @@ theorem ordinaryFiniteDerivedRightUnit_pullback
           (ordinaryFiniteUnitPullback A f).hom =
       (derivedTensorSingleUnitIso ((ordinaryFinitePullback A f).obj K)).inv) := by
   intro K
+  rw [unit_pullback_hom]
   change (upperStar (ModuleCat.{u + 1} A) f).leftDerivedFunctor.map
     (constant_unit_iso (ModuleCat.{u + 1} A) Y K).inv ≫ _ =
       (constant_unit_iso (ModuleCat.{u + 1} A) X

@@ -29,9 +29,9 @@ namespace AlgebraicGeometry.Scheme.Modules
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem affineBasis_coverDense (T : Scheme.{u}) :
-    ((Subtype.mono_coe T.affineOpens).functor).IsCoverDense
+    ((Subtype.mono_coe (· ∈ T.affineOpens)).functor).IsCoverDense
       (Opens.grothendieckTopology T) := by
-  let G := (Subtype.mono_coe T.affineOpens).functor
+  let G := (Subtype.mono_coe (· ∈ T.affineOpens)).functor
   have hGB : Opens.IsBasis (Set.range G.obj) := by
     convert T.isBasis_affineOpens using 1
     ext U
@@ -45,12 +45,12 @@ private theorem affineBasis_coverDense (T : Scheme.{u}) :
 set_option backward.isDefEq.respectTransparency false in
 private theorem principalCover_refinement
     (T : Scheme.{u}) (W : T.affineOpens) (S : Sieve W)
-    (hS : S ∈ ((Subtype.mono_coe T.affineOpens).functor).inducedTopology
+    (hS : S ∈ ((Subtype.mono_coe (· ∈ T.affineOpens)).functor).inducedTopology
       (Opens.grothendieckTopology T) W) :
     ∃ s : Set Γ(T, W.1), (⨆ a : s, T.basicOpen a.val) = W.val ∧
       Presieve.ofArrows (fun a : s ↦ T.affineBasicOpen (U := W) a.val)
         (fun a ↦ homOfLE (T.affineBasicOpen_le a.val)) ≤ S.arrows := by
-  let G := (Subtype.mono_coe T.affineOpens).functor
+  let G := (Subtype.mono_coe (· ∈ T.affineOpens)).functor
   let K := Opens.grothendieckTopology T
   let : G.IsCoverDense K := affineBasis_coverDense T
   let : G.Full := ⟨fun f ↦ ⟨homOfLE f.le, Subsingleton.elim _ _⟩⟩
@@ -77,10 +77,10 @@ theorem isSheaf_affineBasis_of_localizing
     (hP : ∀ (W : T.Opens), IsAffineOpen W → ∀ a : Γ(T, W),
       IsLocalizedModule.Away a (P.map (homOfLE (T.basicOpen_le a)).op).hom) :
     CategoryTheory.Presheaf.IsSheaf
-      (((Subtype.mono_coe T.affineOpens).functor).inducedTopology
+      (((Subtype.mono_coe (· ∈ T.affineOpens)).functor).inducedTopology
         (Opens.grothendieckTopology T))
-      (((Subtype.mono_coe T.affineOpens).functor).op ⋙ P.presheaf) := by
-  let G := (Subtype.mono_coe T.affineOpens).functor
+      (((Subtype.mono_coe (· ∈ T.affineOpens)).functor).op ⋙ P.presheaf) := by
+  let G := (Subtype.mono_coe (· ∈ T.affineOpens)).functor
   let J := G.inducedTopology (Opens.grothendieckTopology T)
   let Q := (G.op ⋙ P.presheaf) ⋙ CategoryTheory.forget AddCommGrpCat.{u}
   apply (CategoryTheory.Presheaf.isSheaf_iff_isSheaf_forget

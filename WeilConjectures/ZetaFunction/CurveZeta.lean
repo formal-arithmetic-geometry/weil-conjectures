@@ -254,7 +254,7 @@ theorem natDegree_eq_two_mul_arithmeticGenus_of_isWeilFactorization
       neg_mem' := by
         rintro _ ⟨c, hc⟩
         exact ⟨c⁻¹, by rw [map_inv, hc]; rfl⟩ }
-  obtain ⟨a, ha⟩ := H.isAddCyclic_iff_exists_zmultiples_eq_top.mp H.isAddCyclic
+  obtain ⟨a, ha⟩ := H.isAddCyclic_iff_exists_zmultiples_eq.mp H.isAddCyclic
   set δ := a.natAbs
   have hmem (m : ℤ) : (∃ c : C.Pic, picDegreeHom k C c = .ofAdd m) ↔ (δ : ℤ) ∣ m := by
     change m ∈ H ↔ _

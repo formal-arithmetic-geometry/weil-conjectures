@@ -129,7 +129,7 @@ private theorem scalarPower_eq
   have hp (k : ℕ) (q : ℤ) (U : T.ProEtᵒᵖ) (x : (P.X q).val.obj U) :
       ((μ ^ k).asHom.f q).val.app U x = uniformizerValue l E T U ^ k • x := by
     induction k with
-    | zero => simp
+    | zero => simp; rfl
     | succ k ih =>
       rw [pow_succ, End.mul_asHom]
       change ((μ ^ k).asHom.f q).val.app U ((μ.asHom.f q).val.app U x) = _

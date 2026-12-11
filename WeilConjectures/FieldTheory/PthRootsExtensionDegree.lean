@@ -69,7 +69,7 @@ theorem finiteDimensional_finrank_adjoin_pth_roots
       simpa [b, IsScalarTower.algebraMap_apply] using hα (Fin.last n)
     have hnot := pth_root_not_mem_previous_adjoin p k Ω n a hind α hα
     have hirr : Irreducible (Polynomial.X ^ p - Polynomial.C b) := by
-      apply X_pow_sub_C_irreducible_of_prime (Fact.out : p.Prime)
+      apply irreducible_X_pow_sub_C_of_prime (Fact.out : p.Prime)
       intro c hc
       have he : (algebraMap L Ω c) ^ p = α (Fin.last n) ^ p := by
         rw [← map_pow, hc, hroot]

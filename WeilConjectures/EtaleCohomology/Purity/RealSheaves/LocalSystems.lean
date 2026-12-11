@@ -865,7 +865,7 @@ lemma continuousSMul_of_isOpen_stabilizer (G : Type*) [Group G] [TopologicalSpac
     rw [this]
     exact (h x).preimage (continuous_const_mul _)
   · push Not at hx
-    convert isOpen_empty
+    convert isOpen_empty using 1
     ext g
     simpa using hx g
 
@@ -1488,9 +1488,9 @@ theorem frobeniusLift_mem_invariants (v : V)
     simp [MonoidHom.mem_ker, this]
   have := hv ⟨_, hg⟩
   simp only [MonoidHom.coe_comp, Function.comp_apply, Subgroup.coe_subtype, map_mul,
-    Module.End.mul_apply] at this ⊢
+    mul_apply_eq_comp] at this ⊢
   conv_rhs => rw [← this]
-  simp [← Module.End.mul_apply, ← map_mul]
+  simp [← mul_apply_eq_comp, ← map_mul]
 
 /-- The geometric Frobenius `F = ρ (res γ)` acts on global sections by post-composition: the
 composite of a global section with `F` is again a global section. -/
@@ -1501,7 +1501,7 @@ theorem comp_mem_globalSections (f : PadicAlgCl l →ₗ[PadicAlgCl l] V)
   simp only [Representation.linHom_apply, Representation.trivial_apply, MonoidHom.coe_comp,
     Function.comp_apply, Subgroup.coe_subtype, LinearMap.comp_apply]
   exact frobeniusLift_mem_invariants ρ R (f a)
-    (fun g ↦ by simpa using LinearMap.congr_fun (hf g) a) g
+    (fun g ↦ by simpa [-map_inv] using LinearMap.congr_fun (hf g) a) g
 
 /-- Global sections as invariants.
 
@@ -1532,8 +1532,8 @@ theorem globalSections_eq_invariants [FiniteDimensional (PadicAlgCl l) V]
   ext v
   simp only [Submodule.mem_map_equiv, LinearMap.ringLmapEquivSelf_symm_apply]
   refine ⟨fun h g ↦ ?_, fun h g ↦ LinearMap.ext fun a ↦ ?_⟩
-  · simpa using LinearMap.congr_fun (h g) 1
-  · simpa using congrArg (a • ·) (h g)
+  · simpa [-map_inv] using LinearMap.congr_fun (h g) 1
+  · simpa [-map_inv] using congrArg (a • ·) (h g)
 
 end Sections
 

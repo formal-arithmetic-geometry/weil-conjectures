@@ -515,7 +515,8 @@ theorem of_lTensor_injective_of_forall {S : Type*} [CommRing S] [Algebra R S]
   have : Module.Finite R J := IsNoetherian.finite R J
   have hfin : Module.Finite S (M ⊗[R] J) :=
     Module.Finite.equiv (TensorProduct.AlgebraTensorModule.cancelBaseChange R S S M J)
-  have hkrull := Ideal.iInf_pow_smul_eq_bot_of_le_jacobson (M := M ⊗[R] J) _ hIS
+  have hkrull := Ideal.iInf_pow_smul_eq_bot_of_le_jacobson (M := M ⊗[R] J) _
+    (hIS.trans_eq Ideal.jacobson_bot)
   have : x ∈ (⨅ i : ℕ, I.map (algebraMap R S) ^ i • ⊤ : Submodule S (M ⊗[R] J)) := by
     rw [Submodule.mem_iInf]
     intro n
@@ -672,7 +673,8 @@ theorem rTensor_toLinearMap_injective [IsNoetherianRing S] [Module.Finite S M] [
     exact range_lTensor_smul_top_subtype_le (I ^ n) ⟨y, rfl⟩
   have hfin : Module.Finite S (M ⊗[R] N) :=
     Module.Finite.equiv (TensorProduct.AlgebraTensorModule.cancelBaseChange R S S M N)
-  have hkrull := Ideal.iInf_pow_smul_eq_bot_of_le_jacobson (M := M ⊗[R] N) _ hIS
+  have hkrull := Ideal.iInf_pow_smul_eq_bot_of_le_jacobson (M := M ⊗[R] N) _
+    (hIS.trans_eq Ideal.jacobson_bot)
   have : x ∈ (⨅ i : ℕ, I.map (algebraMap R S) ^ i • ⊤ : Submodule S (M ⊗[R] N)) := by
     rw [Submodule.mem_iInf]
     intro n

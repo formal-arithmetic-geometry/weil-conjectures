@@ -113,6 +113,10 @@ theorem nativeIsKFlat_of_kFlat_condensedRealization
     (hP : (HomologicalComplex.quasiIso _ (.up ℤ)).kFlat
       (((condensedRealization k₀ l X).mapHomologicalComplex (.up ℤ)).obj P)) :
     NativeIsKFlat k₀ l X P := by
+  have : HasCoproducts.{0} (ProEtaleWeilSheaf k₀ l X) := inferInstance
+  have (K L : CochainComplex (ProEtaleWeilSheaf k₀ l X) ℤ) :
+      HomologicalComplex.HasMapBifunctor K L (nativeTensorBifunctor k₀ l X).flip (.up ℤ) :=
+    fun _ ↦ inferInstance
   obtain ⟨τ⟩ := nonempty_condensedRealizationTensorIso k₀ l X
   have h := fun {Q Q' : CochainComplex (ProEtaleWeilSheaf k₀ l X) ℤ} (s : Q ⟶ Q') hs ↦
     Functor.quasiIso_mapBifunctorMap_of_kFlat τ P hP s hs

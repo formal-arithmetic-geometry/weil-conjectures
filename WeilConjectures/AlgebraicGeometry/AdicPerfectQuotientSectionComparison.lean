@@ -33,7 +33,7 @@ attribute [local irreducible] AdicQuotientSections.localConstantIso
   AdicQuotientSections.sectionsIso adicFiniteChangeComp
 
 section NormalizedRealization
-attribute [local implicit_reducible] sheafCompose Functor.sheafPushforwardContinuous
+attribute [local implicit_reducible] Functor.sheafPushforwardContinuous
   ConstantCompletion.quotient AdicCohomology.quotient
 
 attribute [local instance 30000] SheafOfModules.hasSheafify_coefficientUniverse

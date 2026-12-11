@@ -81,8 +81,8 @@ theorem dvr_root_normalization_maximalIdeal
   have : IsLocallyNoetherian a.normalization :=
     LocallyOfFiniteType.isLocallyNoetherian a.fromNormalization
   have hle : m ≤ Ideal.span {tau} :=
-    Submodule.le_of_le_smul_of_le_jacobson_bot (IsNoetherian.noetherian m)
-      (IsLocalRing.maximalIdeal_le_jacobson (⊥ : Ideal C))
+    Submodule.le_of_le_smul_of_le_jacobson (IsNoetherian.noetherian m)
+      (IsLocalRing.ringJacobson_eq_maximalIdeal C).ge
       (by simpa only [Ideal.smul_eq_mul] using hcot)
   let : Algebra A (N.presheaf.stalk y) := (StructureSheaf.toStalk A y).hom.toAlgebra
   have : IsLocalization.AtPrime (N.presheaf.stalk y) y.asIdeal :=

@@ -85,7 +85,7 @@ theorem exists_openSubgroup_primary_module_filtration
     (Units.coeHom (Module.End ℤ M.obj.V)).comp (f.range.subtype.comp P.toSubgroup.subtype)
   obtain ⟨n, F, hmono, hzero, htop, hstable, hstep⟩ :=
     Representation.exists_primary_filtration_of_isPGroup P.toSubgroup ℓ hℓ
-      P.isPGroup' M.obj.V ρP hM
+      P.isPGroup M.obj.V ρP hM
   refine ⟨H, hindex, n, F, hmono, hzero, htop, ?_, ?_⟩
   · intro i g x hx
     exact hstable i ⟨π g, g.property⟩ x hx

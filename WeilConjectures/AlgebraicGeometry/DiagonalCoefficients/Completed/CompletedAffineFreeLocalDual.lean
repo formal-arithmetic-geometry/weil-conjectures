@@ -58,8 +58,9 @@ theorem completedAffineFree_localDual_detect (l : ℕ) [Fact l.Prime]
   · rw [← hy, hy0]
     simp only [map_zero]
   · obtain ⟨φ, hφ⟩ := completedAffineFree_presheaf_localDual l X U hU W y hy0
-    have hz := hx W f φ
-    rw [← hy] at hz
+    have hz : φ.val.app (op (Over.mk (𝟙 W))) (η.app (op W) y) = 0 := by
+      rw [hy]
+      exact hx W f φ
     exact False.elim (hφ hz)
 
 end AlgebraicGeometry.ProEtale.DiagonalCoefficients

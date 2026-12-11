@@ -243,8 +243,8 @@ private theorem cochain_resolving_derived
   let F : HomotopyCategory A (.up ℤ) ⥤ DerivedCategory.{w} A :=
     CategoryTheory.Quotient.lift _ G (fun X Y f g ⟨h⟩ ↦ hhom h)
   let j : q ⋙ F ≅ G := CategoryTheory.Quotient.lift.isLift _ _ _
-  let S : Set (HomotopyCategory A (.up ℤ)) := fun X ↦
-    ∃ K : CochainComplex A ℤ, K ∈ P ∧ q.obj K = X
+  let S : Set (HomotopyCategory A (.up ℤ)) :=
+    {X | ∃ K : CochainComplex A ℤ, K ∈ P ∧ q.obj K = X}
   have hres' : ∀ X : HomotopyCategory A (.up ℤ),
       ∃ (Y : HomotopyCategory A (.up ℤ)) (s : Y ⟶ X),
         Y ∈ S ∧ HomotopyCategory.quasiIso A (.up ℤ) s := by
@@ -345,8 +345,8 @@ theorem exists_derivedQuotientRoos
   let A := ringedSiteModules.{r}
     (SheafOfModules.derivedChangeRingIndependentCoefficients J R)
   let G := quotientRoos R t ⋙ DerivedCategory.Q.{w}
-  let P : Set (CochainComplex A ℤ) := fun K ↦
-    CochainComplex.IsKFlatIndependentCoefficients (R := R) K
+  let P : Set (CochainComplex A ℤ) :=
+    {K | CochainComplex.IsKFlatIndependentCoefficients (R := R) K}
   have htensor :=
     (SheafOfModules.TotalTensorSigns.totalTensorHomotopyConeSigns R).2.2.2.2.2.2.1
   apply cochain_resolving_derived G P

@@ -95,7 +95,7 @@ attribute [local irreducible] coefficientFiniteQuotientModel
   coefficientSequenceTopology constantSheaf coefficientSequenceEvaluation
 
 attribute [local implicit_reducible] integralCoefficientSheaf
-  integralCoefficientCommRingSheaf CategoryTheory.sheafCompose
+  integralCoefficientCommRingSheaf
   CommRingCat.hasForgetToRingCat
 
 private theorem presheaf_map_apply {C : Type c} [Category.{v} C]
@@ -328,7 +328,7 @@ attribute [local irreducible] coefficientFiniteQuotientModel
   coefficientSequenceTopology constantSheaf coefficientSequenceEvaluation
 
 attribute [local implicit_reducible] integralCoefficientSheaf
-  integralCoefficientCommRingSheaf CategoryTheory.sheafCompose
+  integralCoefficientCommRingSheaf
   CommRingCat.hasForgetToRingCat
 
 attribute [local irreducible] coefficientTotalTensor coefficientTensorGenerator

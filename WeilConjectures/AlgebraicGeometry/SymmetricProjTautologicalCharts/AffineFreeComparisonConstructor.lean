@@ -47,6 +47,50 @@ private theorem comparisonLogic {α δ ε θ : Type u}
       ∃ (d : ε) (k : K d) (f : θ), N d ∧ D d k f ∧ J c f :=
   ⟨a, hp, hq, hr, h, c, hc, ht, d, k, f, hn, hd, hj⟩
 
+/-- The degree-one twist condition of `ProjectiveBundleQuotientGeometry.AffineFreeComparison`,
+with the instance proofs of both gradings and the degree-one membership proof as explicit
+arguments. -/
+private def twistCondition {S : Scheme.{u}} {E : S.Modules} [E.IsQuasicoherent] {r : ℕ}
+    {V : S.affineOpens}
+    (i₁ : AddSubgroupClass (Submodule Γ(S, V.1)
+      (MvPolynomial (ULift.{u} (Fin (r + 1))) Γ(S, V.1)))
+      (MvPolynomial (ULift.{u} (Fin (r + 1))) Γ(S, V.1)))
+    (i₂ : AddSubgroupClass (Submodule Γ(S, V.1)
+      ((SymmetricAlgebraSheaf.gradedAlgebraData E).obj V))
+      ((SymmetricAlgebraSheaf.gradedAlgebraData E).obj V))
+    (β : MvPolynomial.homogeneousSubmodule (ULift.{u} (Fin (r + 1))) Γ(S, V.1) →+*ᵍ
+      (SymmetricAlgebraSheaf.gradedAlgebraData E).grading V)
+    (m : ∀ s, s ∈ MvPolynomial.homogeneousSubmodule (ULift.{u} (Fin (r + 1))) Γ(S, V.1) 1 →
+      β s ∈ (SymmetricAlgebraSheaf.gradedAlgebraData E).grading V 1)
+    (eC : letI := i₂
+      Proj ((SymmetricAlgebraSheaf.gradedAlgebraData E).grading V) ≅
+        Proj.projectiveSpaceOverAffine (ULift.{u} (Fin (r + 1))) Γ(S, V.1)) : Prop :=
+  letI := i₁
+  letI := i₂
+  ∃ t : (Scheme.Modules.tensorPullback eC.hom).obj
+      (Proj.twist (MvPolynomial.homogeneousSubmodule
+        (ULift.{u} (Fin (r + 1))) Γ(S, V.1)) 1) ≅
+      Proj.twist ((SymmetricAlgebraSheaf.gradedAlgebraData E).grading V) 1,
+    ∀ (s : MvPolynomial (ULift.{u} (Fin (r + 1))) Γ(S, V.1))
+      (hs : s ∈ MvPolynomial.homogeneousSubmodule
+        (ULift.{u} (Fin (r + 1))) Γ(S, V.1) 1),
+      (Scheme.Modules.tensorPullback eC.hom).map (Proj.unitToTwist
+        (𝒜 := MvPolynomial.homogeneousSubmodule
+          (ULift.{u} (Fin (r + 1))) Γ(S, V.1)) hs) ≫ t.hom =
+        ((Scheme.Modules.boundaryPullbackComparison eC.hom).app
+            (Scheme.Modules.unit _) ≪≫ Scheme.Modules.pullbackObjUnitIso eC.hom).hom ≫
+          Proj.unitToTwist
+            (𝒜 := (SymmetricAlgebraSheaf.gradedAlgebraData E).grading V) (m s hs)
+
+/-- `twistCondition` does not depend on its proof arguments. Stated with the head
+`twistCondition` on both sides, so that the kernel compares the arguments and does not unfold
+the categorical compositions. -/
+private theorem twistCondition_congr {S : Scheme.{u}} {E : S.Modules} [E.IsQuasicoherent]
+    {r : ℕ} {V : S.affineOpens} {i₁ i₁' i₂ i₂' β m m' eC}
+    (h : twistCondition (S := S) (E := E) (r := r) (V := V) i₁ i₂ β m eC) :
+    twistCondition i₁' i₂' β m' eC :=
+  h
+
 /-- The explicit ordered polynomial, twist and relative-chart witnesses give the affine
 comparison predicate with precisely those witnesses. -/
 theorem affineFreeComparison_mk {S : Scheme.{u}} {E : S.Modules}
@@ -99,55 +143,10 @@ theorem affineFreeComparison_mk {S : Scheme.{u}} {E : S.Modules}
       eC.hom ≫ eR.inv ≫ ((RelativeProjectiveSpace.construction S r).restrictionIso V).inv ≫
         (RelativeProjectiveSpace.π S r ⁻¹ᵁ V.1).ι) :
     ProjectiveBundleQuotientGeometry.AffineFreeComparison r b eRel V := by
-  let : GradedAlgebra
-      (MvPolynomial.homogeneousSubmodule (ULift.{u} (Fin (r + 1))) Γ(S, V.1)) :=
-    MvPolynomial.gradedAlgebra
-  exact comparisonLogic
-    (α := MvPolynomial.homogeneousSubmodule (ULift.{u} (Fin (r + 1))) Γ(S, V.1) →+*ᵍ
-          (SymmetricAlgebraSheaf.gradedAlgebraData E).grading V)
-    (δ := Proj ((SymmetricAlgebraSheaf.gradedAlgebraData E).grading V) ≅
-          Proj.projectiveSpaceOverAffine (ULift.{u} (Fin (r + 1))) Γ(S, V.1))
-    (ε := MvPolynomial.homogeneousSubmodule (ULift.{u} (Fin (r + 1))) Γ(S, V.1) →+*ᵍ
-          (RelativeProjectiveSpace.algebra S r).sectionGrade V)
-    (θ := (RelativeProjectiveSpace.algebra S r).localProj V ≅
-          Proj.projectiveSpaceOverAffine (ULift.{u} (Fin (r + 1))) Γ(S, V.1))
-    (fun β ↦ Function.Bijective β)
-    (fun β ↦ ∀ x : Γ(S, V.1), β (MvPolynomial.C x) = algebraMap Γ(S, V.1)
-          ((SymmetricAlgebraSheaf.gradedAlgebraData E).obj V) x)
-    (fun β ↦ ∀ i : ULift.{u} (Fin (r + 1)), β (MvPolynomial.X i) =
-          SymmetricAlgebra.ι Γ(S, V.1) (E.val.obj (op V.1))
-            (b.hom.app V.1 ((SheafOfModules.ιFree (R := S.ringCatSheaf) i).val.app
-              (op V.1) (1 : Γ(S, V.1)))))
-    (fun β ↦ HomogeneousIdeal.irrelevant
-            ((SymmetricAlgebraSheaf.gradedAlgebraData E).grading V) ≤
-          (HomogeneousIdeal.irrelevant
-            (MvPolynomial.homogeneousSubmodule (ULift.{u} (Fin (r + 1))) Γ(S, V.1))).map β)
-    (fun β hβ eC ↦ eC.hom = Proj.map β hβ)
-    (fun β _ eC ↦ ∃ t : (Scheme.Modules.tensorPullback eC.hom).obj
-              (Proj.twist (MvPolynomial.homogeneousSubmodule
-                (ULift.{u} (Fin (r + 1))) Γ(S, V.1)) 1) ≅
-              Proj.twist ((SymmetricAlgebraSheaf.gradedAlgebraData E).grading V) 1,
-            ∀ (s : MvPolynomial (ULift.{u} (Fin (r + 1))) Γ(S, V.1))
-              (hs : s ∈ MvPolynomial.homogeneousSubmodule
-                (ULift.{u} (Fin (r + 1))) Γ(S, V.1) 1),
-              (Scheme.Modules.tensorPullback eC.hom).map (Proj.unitToTwist
-                (𝒜 := MvPolynomial.homogeneousSubmodule
-                  (ULift.{u} (Fin (r + 1))) Γ(S, V.1)) hs) ≫ t.hom =
-                ((Scheme.Modules.boundaryPullbackComparison eC.hom).app
-                    (Scheme.Modules.unit _) ≪≫ Scheme.Modules.pullbackObjUnitIso eC.hom).hom ≫
-                  Proj.unitToTwist
-                    (𝒜 := (SymmetricAlgebraSheaf.gradedAlgebraData E).grading V)
-                    (β.map_mem hs))
-    (fun γ ↦ HomogeneousIdeal.irrelevant
-            ((RelativeProjectiveSpace.algebra S r).sectionGrade V) ≤
-          (HomogeneousIdeal.irrelevant
-            (MvPolynomial.homogeneousSubmodule (ULift.{u} (Fin (r + 1))) Γ(S, V.1))).map γ)
-    (fun γ ↦ ∀ x, γ x = RelativeProjectiveSpace.affinePolynomialEquiv S r V
-          (MvPolynomial.rename (fun i : ULift.{u} (Fin (r + 1)) ↦ i.down) x))
-    (fun γ hγ eR ↦ eR.hom = Proj.map γ hγ)
-    (fun eC eR ↦ (SymmetricAlgebraSheaf.gradedAlgebraData E).relProjι V ≫ eRel.hom =
-          eC.hom ≫ eR.inv ≫ ((RelativeProjectiveSpace.construction S r).restrictionIso V).inv ≫
-            (RelativeProjectiveSpace.π S r ⁻¹ᵁ V.1).ι)
-    β hbij hC hX hβ eC heC ht γ hγ eR hnorm heR hchart
+  delta ProjectiveBundleQuotientGeometry.AffineFreeComparison
+  exact comparisonLogic _ _ _ _ _ _ _ _ _ _ β hbij hC hX hβ eC heC
+    (twistCondition_congr (twistCondition_congr (i₁' := Submodule.addSubgroupClass)
+      (i₂' := Submodule.addSubgroupClass) (m' := fun _ hs ↦ β.map_mem hs) ht))
+    γ hγ eR hnorm heR hchart
 
 end AlgebraicGeometry.SymmetricProjTautologicalCharts

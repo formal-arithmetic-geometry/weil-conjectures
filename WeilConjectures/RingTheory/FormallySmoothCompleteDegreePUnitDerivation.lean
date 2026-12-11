@@ -101,7 +101,7 @@ private theorem degree_p_coefficient
   have hmin : minpoly F a = Polynomial.X ^ p - Polynomial.C g := by
     symm
     apply minpoly.eq_of_irreducible_of_monic
-    · exact X_pow_sub_C_irreducible_of_prime (Fact.out : p.Prime) (fun c hc ↦ hnot ⟨c, hc⟩)
+    · exact irreducible_X_pow_sub_C_of_prime (Fact.out : p.Prime) (fun c hc ↦ hnot ⟨c, hc⟩)
     · simp [hg]
     · exact Polynomial.monic_X_pow_sub_C g (Fact.out : p.Prime).ne_zero
   let := IntermediateField.isSimpleOrder_of_finrank_prime F E

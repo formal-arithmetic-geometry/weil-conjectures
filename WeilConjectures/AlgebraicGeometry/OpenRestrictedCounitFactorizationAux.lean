@@ -21,7 +21,7 @@ namespace AlgebraicGeometry.SingleComplexBaseChange
 attribute [local irreducible] Scheme.Modules.tensorPullbackCompositionIso
   Scheme.Modules.tensorPullback Scheme.Modules.tensorPullbackObj
 
-attribute [local instance_reducible] Scheme.Modules TopCat.Sheaf
+attribute [local instance_reducible] Scheme.Modules
 attribute [local implicit_reducible] DerivedCategory
   HomotopyCategory DerivedCategory.Q DerivedCategory.Qh
 
@@ -159,7 +159,7 @@ private theorem counit_iso_inverse
   rw [← Category.assoc, h]
   simp only [Iso.inv_hom_id, Iso.hom_inv_id]
 
-attribute [local implicit_reducible] Scheme.Modules TopCat.Sheaf
+attribute [local implicit_reducible] Scheme.Modules
 
 set_option backward.isDefEq.respectTransparency true
 set_option backward.isDefEq.respectTransparency.types true

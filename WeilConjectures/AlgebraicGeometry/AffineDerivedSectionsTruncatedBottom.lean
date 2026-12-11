@@ -49,9 +49,10 @@ theorem affineDerivedSections_truncated_bottom (A : Type u) [CommRing A]
   let C := SheafOfModules.{u} (moduleRings (Spec (.of A)).toRingedSpace)
   let S := RingedSpace.globalSectionsFunctor (Spec (.of A)).toRingedSpace ⋙
     ModuleCat.restrictScalars (Scheme.ΓSpecIso (.of A)).inv.hom
-  have : Limits.PreservesFiniteLimits S := by
-    dsimp [S, RingedSpace.globalSectionsFunctor]
-    infer_instance
+  have : Limits.PreservesFiniteLimits
+      (RingedSpace.globalSectionsFunctor (Spec (.of A)).toRingedSpace) :=
+    SheafOfModules.Finite.evaluationPreservesFiniteLimits _ _
+  have : Limits.PreservesFiniteLimits S := Limits.comp_preservesFiniteLimits _ _
   let t := DerivedCategory.TStructure.t (C := C)
   let tp := DerivedCategory.Plus.TStructure.t (C := C)
   let L := t.plus.lift (t.truncGE n) (fun K ↦ ⟨n, inferInstance⟩)

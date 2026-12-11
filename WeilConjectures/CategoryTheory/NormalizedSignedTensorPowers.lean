@@ -116,14 +116,14 @@ noncomputable def signedFamily
       have h := Functor.LaxMonoidal.left_unitality F ⟨a⟩
       convert h using 1 <;>
         simp [F, discrete_functor_map]
-      all_goals rfl
+      rfl
     zero_right := by
       intro a
       rw [← cancel_epi (F.obj ⟨a⟩ ◁ (Functor.LaxMonoidal.ε F))]
       have h := Functor.LaxMonoidal.right_unitality F ⟨a⟩
       convert h using 1 <;>
         simp [F, discrete_functor_map]
-      all_goals rfl
+      rfl
     assoc := by
       intro a b c
       rw [← cancel_mono (eqToHom (congrArg (signedPower P) (add_assoc a b c)))]

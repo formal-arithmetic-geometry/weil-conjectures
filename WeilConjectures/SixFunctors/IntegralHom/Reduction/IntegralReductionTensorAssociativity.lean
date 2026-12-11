@@ -193,7 +193,7 @@ attribute [local implicit_reducible] completedIntegralCoefficientSheaf
   integralDerivedReduction scalarReductionSourceDerived scalarReductionTargetDerived
   integralReductionSourceHasDerivedCategory integralReductionTargetHasDerivedCategory
   coefficientFiniteHasDerived coefficientFiniteDerivedExtension derivedCategory
-  CategoryTheory.sheafCompose CommRingCat.hasForgetToRingCat
+  CommRingCat.hasForgetToRingCat
 
 -- Comparing the fixed localization models requires many definitional equalities.
 attribute [-instance] CategoryTheory.GrothendieckTopology.hasSheafify_of_essentiallySmall in
@@ -226,7 +226,7 @@ private theorem nativeIso_representative
     (DerivedCategory.Q.obj P, DerivedCategory.Q.obj Q) = _ at he
   rw [he]
   simp only [Iso.trans_hom, Iso.symm_hom, NatTrans.comp_app, Iso.hom_inv_id_app_assoc]
-  all_goals rfl
+  rfl
 
 private theorem nativeReductionPair_eq_generator
     (Y : AlgebraicGeometry.Scheme.{t})

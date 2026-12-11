@@ -70,7 +70,7 @@ private theorem scalar_pow_apply (R : Sheaf J CommRingCat.{u})
     (f : (unit (rings R)).sections) (k : ℕ) (X : Cᵒᵖ) (a : R.obj.obj X) :
     (scalar R f ^ k).asHom.val.app X a = a * value f X ^ k := by
   induction k generalizing a with
-  | zero => simp
+  | zero => simp; rfl
   | succ k ih =>
     rw [pow_succ']
     change (scalar R f).asHom.val.app X ((scalar R f ^ k).asHom.val.app X a) = _
@@ -222,7 +222,7 @@ private theorem subsetScalar_apply (R : Sheaf J CommRingCat.{u}) (r : ℕ)
         a * (l.map (fun j ↦ value (f j) X)).prod := by
     intro l
     induction l with
-    | nil => intro a; simp
+    | nil => intro a; simp; rfl
     | cons j l ih =>
       intro a
       change (l.foldr (fun j b ↦ (scalar R (f j)).asHom ≫ b) (𝟙 _)).val.app X

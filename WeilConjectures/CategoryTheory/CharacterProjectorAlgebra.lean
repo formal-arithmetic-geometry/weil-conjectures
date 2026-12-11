@@ -74,7 +74,7 @@ theorem characterProjector_products_fixed
     rfl
   have hc (a : G) : (⅟(Fintype.card G : K) * (χ * χ') (-a)) * (χ a * χ' a) =
       ⅟(Fintype.card G : K) := by
-    rw [mul_assoc, ← AddChar.mul_apply, ← AddChar.map_add_eq_mul, neg_add_cancel,
+    rw [mul_assoc, ← mul_apply, ← AddChar.map_add_eq_mul, neg_add_cancel,
       AddChar.map_zero_eq_one, mul_one]
   constructor
   · change u ≫ e (χ * χ') = u
@@ -85,7 +85,7 @@ theorem characterProjector_products_fixed
   · change η ≫ e 1 = η
     dsimp only [e]
     rw [Preadditive.comp_sum]
-    simp only [Linear.comp_smul, hη, AddChar.one_apply, mul_one, Finset.sum_const,
+    simp only [Linear.comp_smul, hη, one_apply, mul_one, Finset.sum_const,
       Finset.card_univ, ← Nat.cast_smul_eq_nsmul K, smul_smul, mul_invOf_self, one_smul]
 
 end CategoryTheory

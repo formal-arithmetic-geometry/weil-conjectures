@@ -185,6 +185,7 @@ theorem gradedModuleSheaf_globalSections
         intro f
         rw [hgam]
         apply Subtype.ext
+        erw [map_zero, map_zero]
         simp [q]
       map_add' := by
         intro m n

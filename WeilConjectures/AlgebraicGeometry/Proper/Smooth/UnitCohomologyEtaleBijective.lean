@@ -71,6 +71,15 @@ lemma openLeray_restrict_apply (U : S.Etale) {O O' : U.left.Opens} (e : O' ≤ O
       (baseChangeSheaf f q U).1.map (homOfLE e).op (openLeray f q U O z) :=
   openLeray_restrict f q U e z
 
+/-- Rewrite both maps in `g (φ w)`, for a morphism `g` of abelian groups and an additive map `φ`.
+With `hφ := rfl` and `hg := rfl`, the kernel compares the maps without applying them. -/
+private lemma hom_apply_eq_of_eq {G : Type*} [AddCommGroup G] {A B : AddCommGrpCat.{u}}
+    {φ φ' : G →+ A} {g g' : A ⟶ B} {w : G} {x : A} {y : B} (hw : φ' w = x)
+    (h : ConcreteCategory.hom g' x = y) (hφ : φ = φ') (hg : g = g') :
+    ConcreteCategory.hom g (φ w) = y := by
+  subst hφ hg hw
+  exact h
+
 /-- A class on `U_⊤ ×_S X` vanishing on all small affine opens vanishes. -/
 lemma eq_zero_of_forall_restrict (U : S.Etale) [IsAffine U.left]
     (w : Modules.H (X := Limits.pullback (openObj U ⊤).hom f) (SheafOfModules.unit _) q)
@@ -83,7 +92,9 @@ lemma eq_zero_of_forall_restrict (U : S.Etale) [IsAffine U.left]
     (fun O : {O // IsSmallAffineOpen U O ∧ O ≤ ⊤} ↦ O.1) ⊤
     (fun O : {O // IsSmallAffineOpen U O ∧ O ≤ ⊤} ↦ homOfLE O.2.2)
     (le_iSup_isSmallAffineOpen U ⊤) _ _ fun O ↦ ?_
-  rw [map_zero, ← openLeray_restrict_apply, h O.1 O.2.1, map_zero]
+  rw [map_zero]
+  exact hom_apply_eq_of_eq rfl ((openLeray_restrict f q U (le_top : O.1 ≤ ⊤) w).symm.trans
+    ((congrArg (openLeray f q U O.1) (h O.1 O.2.1)).trans (map_zero _))) rfl rfl
 
 variable [(unitHigherDirectImage f q).IsQuasicoherent]
 
@@ -166,8 +177,10 @@ theorem etaleComparison_surjective (U : S.Etale) [IsAffine U.left] :
     have hzO : Modules.unitCohomologyPullback (etalePullbackMap f (openArrow U O.1)) q z =
         localPreimage f q U O.2.1 s := by
       apply (openLeray_bijective f q U O.1 O.2.1.1).1
-      rw [unitCohomologyPullback_openArrow, hz, openLeray_restrict_apply, hw]
-      exact hσ₀ O
+      refine (congrArg _ (unitCohomologyPullback_openArrow f q U O.1 z)).trans ?_
+      refine (openLeray_restrict f q U _ _).trans ?_
+      rw [hz]
+      exact hom_apply_eq_of_eq hw (hσ₀ O) rfl rfl
     exact (sealedRestriction_etaleComparison f q U z (openArrow U O.1) O.2.1.chart).trans
       ((congrArg (localComparison f q O.2.1.chart) hzO).trans
         (localComparison_localPreimage f q U O.2.1 s))

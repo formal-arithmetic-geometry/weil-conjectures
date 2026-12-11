@@ -536,7 +536,7 @@ private lemma diagonal_transition {X T : Scheme.{u}}
     rw [MorphismProperty.Over.pullbackComp_inv_app_left]
     apply pullback.hom_ext <;>
       simp [Category.assoc, pullback_inv_snd_fst_of_left_isIso]
-    all_goals rfl
+    rfl
   have key : ηf.app (op U) ≫ LF.obj.map d.op ≫ ηt.app (op I) ≫
       LTF.obj.map i.inv.op ≫ c.hom.hom.app (op J) =
         ηk.app (op U) ≫ LKF.obj.map d'.op := by

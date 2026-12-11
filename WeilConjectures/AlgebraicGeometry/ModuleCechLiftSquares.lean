@@ -27,6 +27,27 @@ local instance localInst_ModuleCechLiftSquares_1 (R : Type u) [Ring R] (J : Type
     HasLimitsOfShape (Discrete J) (ModuleCat.{u} R) :=
   ModuleCat.hasLimitsOfShape
 
+/-- Restrictions of global sections commute with coefficient morphisms. -/
+private theorem moduleCechZero_naturality {X : Scheme.{u}} {ι : Type u}
+    (U : ι → X.Opens) {F G : X.Modules} (f : F ⟶ G) :
+    moduleCechZero U F ≫
+        ((CategoryTheory.cechComplexFunctor U).map
+          ((PresheafOfModules.forgetToPresheafModuleCat (op ⊤) isTerminalTop.op).map
+            f.val)).f 0 =
+      (RingedSpace.globalSectionsFunctor X.toRingedSpace).map f ≫ moduleCechZero U G := by
+  apply Pi.hom_ext
+  intro y
+  dsimp [moduleCechZero, CategoryTheory.cechComplexFunctor,
+    FormalCoproduct.cochainComplexFunctor, FormalCoproduct.cosimplicialObjectFunctor,
+    FormalCoproduct.evalOp, AlgebraicTopology.alternatingCofaceMapComplex,
+    AlgebraicTopology.AlternatingCofaceMapComplex.map]
+  simp only [Category.assoc]
+  erw [Limits.Pi.map_π (C := ModuleCat.{u} Γ(X, ⊤)),
+    Pi.lift_comp_π_assoc (C := ModuleCat.{u} Γ(X, ⊤)), Pi.lift_comp_π (C := ModuleCat.{u} Γ(X, ⊤))]
+  ext x
+  simp only [ModuleCat.comp_apply]
+  exact PresheafOfModules.naturality_apply f.val _ x
+
 /-- Applying the Cech functor and totalization to a lift of a module morphism gives
 commuting squares with both comparison augmentations (Stacks, Tag 01EQ). -/
 theorem moduleCechLiftSquares {X : Scheme.{u}} {ι : Type u} (U : ι → X.Opens)
@@ -54,23 +75,7 @@ theorem moduleCechLiftSquares {X : Scheme.{u}} {ι : Type u} (U : ι → X.Opens
     rw [Category.assoc, HomologicalComplex₂.ιTotal_map]
     rw [← Category.assoc, ← Category.assoc]
     congr 1
-    dsimp [moduleCechZero]
-    apply Pi.hom_ext
-    intro y
-    simp only [CategoryTheory.cechComplexFunctor,
-      FormalCoproduct.cochainComplexFunctor_map_f, Functor.rightOp_obj, homOfLE_leOfHom,
-      SheafOfModules.forget_map,
-      PresheafOfModules.forgetToPresheafModuleCat_map, Category.assoc, Pi.map_π]
-    change _ ≫ (Pi.lift fun z : Fin 1 → ι =>
-      (I.cocomplex.X n).presheafModuleCat.map (homOfLE (le_top (a := ∏ᶜ fun l => U (z l)))).op) ≫
-        Pi.π _ y ≫ _ =
-      _ ≫ _ ≫ (Pi.lift fun z : Fin 1 → ι =>
-        (J.cocomplex.X n).presheafModuleCat.map
-          (homOfLE (le_top (a := ∏ᶜ fun l => U (z l)))).op) ≫ Pi.π _ y
-    simp only [Pi.lift_comp_π_assoc, Pi.lift_comp_π]
-    ext x
-    exact PresheafOfModules.naturality_apply (ψ.f n).val
-      (homOfLE (le_top (a := ∏ᶜ fun l => U (y l)))).op x
+    exact moduleCechZero_naturality U (ψ.f n)
   · apply HomologicalComplex.Hom.ext
     funext n
     dsimp only [HomologicalComplex.comp_f, moduleCechBeta,

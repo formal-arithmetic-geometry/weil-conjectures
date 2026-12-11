@@ -26,16 +26,9 @@ open CategoryTheory Opposite
 namespace AlgebraicGeometry.Scheme.Modules
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem quasiCoherent_slice_image {X : Scheme.{u}} (U : X.Opens)
-    {F G : SheafOfModules.{u} (X.ringCatSheaf.over U)}
-    [F.IsQuasicoherent] [G.IsQuasicoherent] (φ : F ⟶ G) :
-    (Abelian.image φ).IsQuasicoherent := by
-  have (V : Over U) :
-      HasSheafify (((Opens.grothendieckTopology X).over U).over V) AddCommGrpCat.{u} :=
-    inferInstance
-  have (V : Over U) :
-      (((Opens.grothendieckTopology X).over U).over V).WEqualsLocallyBijective
-        AddCommGrpCat.{u} := inferInstance
+private theorem isQuasicoherent_overEquiv_functor_obj {X : Scheme.{u}} (U : X.Opens)
+    (F : SheafOfModules.{u} (X.ringCatSheaf.over U)) [F.IsQuasicoherent] :
+    ((overEquiv U).functor.obj F).IsQuasicoherent := by
   have (V : U.toScheme.Opens) :
       HasSheafify ((Opens.grothendieckTopology U.carrier).over V) AddCommGrpCat.{u} :=
     inferInstance
@@ -50,32 +43,52 @@ private theorem quasiCoherent_slice_image {X : Scheme.{u}} (U : X.Opens)
           (U.overEquivalence.inverse.obj V)) := by
     exact Functor.isContinuous_of_coverPreserving (compatiblePreservingOfFlat _ _)
       ((CoverPreserving.of_isContinuous U.overEquivalence.inverse _ _).overPost V)
+  exact SheafOfModules.isQuasicoherent_pushforward_of_isLeftAdjoint
+    U.overEquivalence.inverse _ (U.sheafOfModulesEquivOverUnit X.ringCatSheaf)
+
+private theorem isQuasicoherent_of_overEquiv_functor_obj {X : Scheme.{u}} (U : X.Opens)
+    (F : SheafOfModules.{u} (X.ringCatSheaf.over U))
+    (hF : ((overEquiv U).functor.obj F).IsQuasicoherent) : F.IsQuasicoherent := by
+  have (V : Over U) :
+      HasSheafify (((Opens.grothendieckTopology X).over U).over V) AddCommGrpCat.{u} :=
+    inferInstance
+  have (V : Over U) :
+      (((Opens.grothendieckTopology X).over U).over V).WEqualsLocallyBijective
+        AddCommGrpCat.{u} := inferInstance
+  have := U.instIsDenseSubsiteSubtypeMemOverGrothendieckTopologyOverInverseOverEquivalence
   have (V : Over U) :
       (Over.post U.overEquivalence.functor).IsContinuous
         (((Opens.grothendieckTopology X).over U).over V)
         ((Opens.grothendieckTopology U.carrier).over (U.overEquivalence.functor.obj V)) := by
     exact Functor.isContinuous_of_coverPreserving (compatiblePreservingOfFlat _ _)
       ((CoverPreserving.of_isContinuous U.overEquivalence.functor _ _).overPost V)
-  let T := (overEquiv U).functor
-  have : (T.obj F).IsQuasicoherent :=
-    SheafOfModules.isQuasicoherent_pushforward_of_isLeftAdjoint
-      U.overEquivalence.inverse _ (U.sheafOfModulesEquivOverUnit X.ringCatSheaf)
-  have : (T.obj G).IsQuasicoherent :=
-    SheafOfModules.isQuasicoherent_pushforward_of_isLeftAdjoint
-      U.overEquivalence.inverse _ (U.sheafOfModulesEquivOverUnit X.ringCatSheaf)
-  have hc := isQuasicoherent_cokernel (T.map φ)
-  have : (T.obj (Limits.cokernel φ)).IsQuasicoherent :=
-    (SheafOfModules.isQuasicoherent U.toScheme.ringCatSheaf).prop_of_iso
-      (Limits.PreservesCokernel.iso T φ).symm hc
-  have hk := isQuasicoherent_kernel (T.map (Limits.cokernel.π φ))
-  have : (T.obj (Abelian.image φ)).IsQuasicoherent :=
-    (SheafOfModules.isQuasicoherent U.toScheme.ringCatSheaf).prop_of_iso
-      (Limits.PreservesKernel.iso T (Limits.cokernel.π φ)).symm hk
-  have hback : ((overEquiv U).inverse.obj (T.obj (Abelian.image φ))).IsQuasicoherent :=
+  have hback : ((overEquiv U).inverse.obj ((overEquiv U).functor.obj F)).IsQuasicoherent :=
     SheafOfModules.isQuasicoherent_pushforward_of_isLeftAdjoint
       U.overEquivalence.functor _ (U.sheafOfModulesEquivOverInverseUnit X.ringCatSheaf)
   exact (SheafOfModules.isQuasicoherent (X.ringCatSheaf.over U)).prop_of_iso
-    ((overEquiv U).unitIso.app (Abelian.image φ)).symm hback
+    ((overEquiv U).unitIso.app F).symm hback
+
+private theorem isQuasicoherent_overEquiv_functor_obj_cokernel {X : Scheme.{u}} (U : X.Opens)
+    {F G : SheafOfModules.{u} (X.ringCatSheaf.over U)}
+    [F.IsQuasicoherent] [G.IsQuasicoherent] (φ : F ⟶ G) :
+    ((overEquiv U).functor.obj (Limits.cokernel φ)).IsQuasicoherent := by
+  have := isQuasicoherent_overEquiv_functor_obj U F
+  have := isQuasicoherent_overEquiv_functor_obj U G
+  exact (SheafOfModules.isQuasicoherent U.toScheme.ringCatSheaf).prop_of_iso
+    (Limits.PreservesCokernel.iso (overEquiv U).functor φ).symm
+    (isQuasicoherent_cokernel ((overEquiv U).functor.map φ))
+
+private theorem quasiCoherent_slice_image {X : Scheme.{u}} (U : X.Opens)
+    {F G : SheafOfModules.{u} (X.ringCatSheaf.over U)}
+    [F.IsQuasicoherent] [G.IsQuasicoherent] (φ : F ⟶ G) :
+    (Abelian.image φ).IsQuasicoherent := by
+  let T := (overEquiv U).functor
+  have := isQuasicoherent_overEquiv_functor_obj U G
+  have := isQuasicoherent_overEquiv_functor_obj_cokernel U φ
+  have hk := isQuasicoherent_kernel (T.map (Limits.cokernel.π φ))
+  exact isQuasicoherent_of_overEquiv_functor_obj U _
+    ((SheafOfModules.isQuasicoherent U.toScheme.ringCatSheaf).prop_of_iso
+      (Limits.PreservesKernel.iso T (Limits.cokernel.π φ)).symm hk)
 
 private theorem finiteType_image_free_slice (X : Scheme.{u}) (U : X.Opens) (n : ℕ)
     {G : SheafOfModules.{u} (X.ringCatSheaf.over U)}
@@ -131,8 +144,6 @@ theorem exists_coherent_open_section_carrier
   have : (E.over U).IsQuasicoherent := SheafOfModules.isQuasicoherent_over E U
   have hqc := quasiCoherent_slice_image U φ
   have hft := finiteType_image_free_slice X U 1 φ
-  have : (Abelian.image φ).IsQuasicoherent := hqc
-  have : (Abelian.image φ).IsFiniteType := hft
   obtain ⟨H, hHqc, hHft, h, hh, e, he⟩ :=
     exists_quasicoherent_finiteType_submodule_extension X U
       (TopologicalSpace.NoetherianSpace.isCompact _) E (Abelian.image φ) (Abelian.image.ι φ)
@@ -151,7 +162,7 @@ theorem exists_coherent_open_section_carrier
     have hev := congrArg (fun z ↦ z.val (op (Over.mk (𝟙 U)))) hsec
     change (Abelian.image.ι φ).val.app (op (Over.mk (𝟙 U)))
       (τ.val (op (Over.mk (𝟙 U)))) = E.val.map (𝟙 _) s at hev
-    simpa using hev
+    simp at hev; exact hev.trans rfl
   have he' := congrArg (fun f ↦ f.val.app (op (Over.mk (𝟙 U)))) he
   change h.val.app (op U) =
     e.hom.val.app (op (Over.mk (𝟙 U))) ≫

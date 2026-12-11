@@ -64,7 +64,7 @@ theorem koszul_powers_orthogonal_of_orthogonal
         Subsingleton ((K (fun i ↦ f i ^ e i))⟦n⟧ ⟶ E) := by
     intro s
     induction s using Nat.strong_induction_on with
-    | h s ih =>
+    | ind s ih =>
       intro e he hs n
       by_cases hbase : ∀ i, e i = 1
       · have heq : (fun i ↦ f i ^ e i) = f := by

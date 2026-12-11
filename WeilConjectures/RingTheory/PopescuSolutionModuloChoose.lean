@@ -153,9 +153,9 @@ theorem exists_popescu_admissible_differential_basis
         exact le_of_eq (h.symm.trans (sup_comm _ _))
       have hJ : Ideal.span (Set.range (fun i ↦ algebraMap Λ L (ys i))) = m := by
         apply le_antisymm hJle
-        apply Submodule.le_of_le_smul_of_le_jacobson_bot (I := m)
+        apply Submodule.le_of_le_smul_of_le_jacobson (I := m)
           (IsNoetherian.noetherian m)
-        · rw [IsLocalRing.jacobson_eq_maximalIdeal (⊥ : Ideal L) bot_ne_top, ← hm]
+        · rw [IsLocalRing.ringJacobson_eq_maximalIdeal L, ← hm]
         · exact hsup.trans (sup_le_sup_left
             (by simpa [Ideal.smul_eq_mul, pow_two] using
               (Ideal.pow_le_pow_right (I := m) hn2)) _)

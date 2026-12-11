@@ -244,8 +244,8 @@ theorem exteriorTensor_stalk_kernel_le_relationSpan {X : Scheme.{v}}
       exact (heB W hxW aW cW').trans
         (congrArg₂ (fun a c ↦ exteriorPower.ιMulti (X.presheaf.stalk x) r a ⊗ₜ
           exteriorPower.ιMulti (X.presheaf.stalk x) s c) haW hcW')
-    | zero => rw [map_zero]; exact Submodule.zero_mem _
-    | add a b _ _ ha hb => rw [map_add]; exact Submodule.add_mem _ ha hb
+    | zero => rw [LinearEquiv.map_zero]; exact Submodule.zero_mem _
+    | add a b _ _ ha hb => rw [LinearEquiv.map_add]; exact Submodule.add_mem _ ha hb
     | smul c a _ ha => rw [LinearEquiv.map_smul]; exact Submodule.smul_mem _ c ha
   simpa only [eB.symm_apply_apply] using hgen (eB m) hspan
 

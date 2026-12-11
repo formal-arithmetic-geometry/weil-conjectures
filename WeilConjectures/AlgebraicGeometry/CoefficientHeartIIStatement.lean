@@ -188,7 +188,7 @@ private theorem heartIIWitness_induction {C : Type*} {G : C → Prop}
   have h : ∀ n (hn : n < N + 1), P (F ⟨n, hn⟩) := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro hn
       rcases hv ⟨n, hn⟩ with h | ⟨i, j, hi, hj, h⟩
       · exact hG _ h

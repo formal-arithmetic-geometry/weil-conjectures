@@ -104,7 +104,7 @@ private theorem exists_finite_free_local_monogenic_field_factor
         rw [hphiker, Ideal.map_le_iff_le_comap, hnA]
       exact (hmax.eq_of_le hn.ne_top hle).symm⟩
   have hlocalMap : IsLocalHom (algebraMap A B) :=
-    ((local_hom_TFAE (algebraMap A B)).out 5 1).mp
+    ((IsLocalRing.local_hom_tfae (algebraMap A B)).out 5 1).mp
       (eq_maximalIdeal (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (maximalIdeal B)))
   refine ⟨B, inferInstance, hlocal, inferInstance, phi, inferInstance, inferInstance,
     hlocalMap, eq_maximalIdeal hmax, hphicomp, ?_⟩

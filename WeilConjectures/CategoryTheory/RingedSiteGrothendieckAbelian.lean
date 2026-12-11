@@ -7,6 +7,7 @@ Authors: Bin Wu
 module
 
 public import Mathlib.Algebra.Category.Grp.AB
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Colimits
 public import Mathlib.Algebra.Category.Ring.Limits
@@ -68,11 +69,8 @@ private noncomputable def freeYonedaExtensionIso (U : C) :
         (DirectSum.of _ φ (1 : (R).obj.obj V))
     dsimp [extensionByZeroPresheafRestrictAdd]
     erw [DirectSum.toAddMonoid_of]
-    change DirectSum.of (fun _ : W.unop ⟶ U ↦ (R).obj.obj W)
-        (a.unop ≫ φ) (1 : (R).obj.obj W) =
-      DirectSum.of (fun _ : W.unop ⟶ U ↦ (R).obj.obj W)
-        (a.unop ≫ φ) (((R).obj.map a).hom (1 : (R).obj.obj V))
-    rw [((R).obj.map a).hom.map_one]
+    exact congrArg (DirectSum.of (fun _ : W.unop ⟶ U ↦ (R).obj.obj W) (a.unop ≫ φ))
+      (((R).obj.map a).hom.map_one).symm
 
 
 local instance : HasColimitsOfShape (Discrete C) (SheafOfModules.{u} R) := inferInstance

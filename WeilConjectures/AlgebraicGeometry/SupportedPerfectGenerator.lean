@@ -79,7 +79,7 @@ theorem supported_perfect_generator (X : Scheme.{u})
             (∀ n : ℤ, Subsingleton (E.obj⟦n⟧ ⟶ K.obj)) → IsZero K.obj := by
     intro m
     induction m using Nat.strong_induction_on with
-    | h m ih =>
+    | ind m ih =>
       intro Y _ _ _ _ s hm hcover S hS hSc
       by_cases hsmall : s.card ≤ 1
       · exact supported_perfect_detector_affine Y s hcover hsmall S hS hSc

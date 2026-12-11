@@ -159,7 +159,7 @@ theorem class_pushforward_core :
   refine Eq.trans ?_ (hcoh.trans ?_)
   -- Normalize the coefficient abbreviation before comparing the long composites.
   all_goals simp only [coeff, Functor.comp_obj]
-  all_goals rfl
+  rfl
 
 end Correspondence.ProperPushforwardDiagram
 

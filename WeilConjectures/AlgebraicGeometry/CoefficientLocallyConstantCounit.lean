@@ -77,14 +77,14 @@ private theorem lan_preserves_colimit_of_representables
       rfl
     rw [eq]
     infer_instance
-  have : IsIso (Functor.whiskerLeft (Presheaf.functorToRepresentables.{max v (u + 1)} G) a') := by
+  have : IsIso (Functor.whiskerLeft
+      (CostructuredArrow.proj uliftYoneda.{max v (u + 1)} G ⋙ uliftYoneda.{max v (u + 1)})
+        a') := by
     rw [NatTrans.isIso_iff_isIso_app]
     intro i
-    exact happ i.unop.1.unop
-  have : IsIso (a'.app G) := isIso_app_coconePt_of_preservesColimit
-    (Presheaf.functorToRepresentables.{max v (u + 1)} G) a'
-      (Presheaf.coconeOfRepresentable.{max v (u + 1)} G)
-      (Presheaf.colimitOfRepresentable.{max v (u + 1)} G)
+    exact happ i.left
+  have : IsIso (a'.app G) := isIso_app_coconePt_of_preservesColimit _ a' _
+    (denseAtUliftYoneda.{max v (u + 1)} G)
   have : IsIso (colimit.desc (K ⋙ B.op.lan.obj G)
       ((B.op.lan.obj G).mapCocone c)) := by exact this
   have : IsIso ((colimit.isColimit (K ⋙ B.op.lan.obj G)).desc

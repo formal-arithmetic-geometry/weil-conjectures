@@ -615,7 +615,6 @@ private theorem monomialUnit_eq (U : X.Opens) (a : Γ(X, U)) :
   rw [h]
   change _ * (∏ i : Fin (r + 1), generator X r U i ^ 0) = _
   simp
-  rfl
 
 set_option backward.isDefEq.respectTransparency.types false in
 private theorem monomialMap_restrict (n : ℕ) {U V : X.Opens} (i : V ⟶ U)

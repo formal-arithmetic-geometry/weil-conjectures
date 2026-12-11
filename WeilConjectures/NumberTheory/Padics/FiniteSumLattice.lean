@@ -10,7 +10,8 @@ public import WeilConjectures.NumberTheory.Padics.CoefficientExtensionSupplement
 public import Mathlib.RingTheory.Ideal.Quotient.Index
 public import Mathlib.LinearAlgebra.Basis.Defs
 public import Mathlib.Topology.Homeomorph.Defs
-import Mathlib.Algebra.Module.Lattice
+import Mathlib.Algebra.Module.Lattice.Basic
+import Mathlib.Algebra.Module.Lattice.Full
 
 /-!
 # Finite sums of valuation-ring lattices
@@ -90,18 +91,22 @@ theorem finite_sum_lattice
     rintro _ ⟨i, rfl⟩
     rw [← hc i]
     exact (b i).property
-  let : Submodule.IsLattice E (⨆ j : J, Λ j) := {
-    fg := Submodule.fg_iSup Λ hfg
+  have : Submodule.IsLattice E (⨆ j : J, Λ j) :=
+    Submodule.IsLattice.of_fg E (Submodule.fg_iSup Λ hfg)
+  have : Submodule.IsFullLattice E (⨆ j : J, Λ j) := {
     span_eq_top := by
       obtain ⟨j⟩ := ‹Nonempty J›
       apply top_unique
       rw [← hspan j]
       exact Submodule.span_mono (le_iSup Λ j) }
+  have := Submodule.IsLattice.free E (⨆ j : J, Λ j)
+  have := Submodule.IsLattice.finite E (⨆ j : J, Λ j)
   constructor
   · let b := Module.finBasisOfFinrankEq A ↥(⨆ j : J, Λ j)
-      (by simpa using Submodule.IsLattice.finrank_of_pi E (⨆ j : J, Λ j))
-    exact ⟨b, b.extendOfIsLattice E, fun i ↦
-      (Module.Basis.extendOfIsLattice_apply E b i).symm⟩
+      (by rw [Submodule.IsFullLattice.finrank_eq E, Module.finrank_fintype_fun_eq_card,
+        Fintype.card_fin])
+    exact ⟨b, b.extendOfIsFullLattice E, fun i ↦
+      (Module.Basis.extendOfIsFullLattice_apply E b i).symm⟩
   · intro N _ b hb
     obtain ⟨c, hc⟩ := hb
     let : NormedField E := (coefficientExtensionAbsoluteValue l E).toNormedField

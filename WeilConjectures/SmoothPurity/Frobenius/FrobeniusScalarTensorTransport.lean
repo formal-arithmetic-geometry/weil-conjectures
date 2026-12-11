@@ -56,7 +56,7 @@ open AlgebraicGeometry.Scheme
 open scoped ChangeOfRings TensorProduct
 namespace WeilConjectures
 
-attribute [local implicit_reducible] sheafCompose Functor.sheafPushforwardContinuous
+attribute [local implicit_reducible] Functor.sheafPushforwardContinuous
   MorphismProperty.Over.pullback Scheme.instCategoryProEt
   ModuleCat.restrictScalars ModuleCat.RestrictScalars.obj'
   SheafOfModules.changeOfRingsOfUniverses ModuleCat.extendScalars ModuleCat.ExtendScalars.obj'

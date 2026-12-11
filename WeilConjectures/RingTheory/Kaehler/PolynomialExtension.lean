@@ -58,7 +58,7 @@ theorem mvPolynomialKaehlerMap_bijective :
   have hvs : ∀ b : σ → B, map R A B B (∑ j, b j • D R B (X j)) = ∑ j, b j • bas j := by
     intro b
     simp [bas, map_sum]
-    all_goals rfl
+    rfl
   have hex := exact_mapBaseChange_map R A B
   have huinj : Function.Injective (mapBaseChange R A B) := by
     rw [injective_iff_map_eq_zero]

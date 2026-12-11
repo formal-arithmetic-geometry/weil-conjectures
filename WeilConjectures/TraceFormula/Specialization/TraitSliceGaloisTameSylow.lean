@@ -123,7 +123,7 @@ theorem IntermediateField.isPGroup_of_forall_mem {F Ω : Type*} [Field F] [Field
     change algebraMap N Ω (τN x) = algebraMap N Ω x
     rw [hτN]
     exact τ.commutes ⟨_, hEL ⟨x, hx⟩⟩
-  obtain ⟨k, hk⟩ := P.isPGroup' ⟨τN, hτP⟩
+  obtain ⟨k, hk⟩ := P.isPGroup ⟨τN, hτP⟩
   have hk' : τN ^ p ^ k = 1 := congrArg Subtype.val hk
   refine ⟨k, ?_⟩
   -- `σ ^ p ^ k` fixes `β`

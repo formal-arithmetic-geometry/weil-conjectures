@@ -57,9 +57,21 @@ noncomputable def singleComplexOpenTensorRestrictionMap
   have : (Scheme.Modules.tensorPullback g').Additive := tensorPullbackAdditive g'
   have : ∀ {Y Z : Scheme.{u}} (k : Y ⟶ Z),
       (Scheme.Modules.tensorPullback k).Additive := fun k => tensorPullbackAdditive k
-  exact DerivedCategory.Q.map
-      ((NatTrans.mapHomologicalComplex
-        (openPinnedTensorRestrictionIso g' U U' j hj).inv (.up ℤ)).app P) ≫
+  have : (schemeOpenRestriction X U).PreservesZeroMorphisms :=
+    Functor.preservesZeroMorphisms_of_additive _
+  have : (Scheme.Modules.tensorPullback j).PreservesZeroMorphisms :=
+    Functor.preservesZeroMorphisms_of_additive _
+  have : (schemeOpenRestriction X U ⋙ Scheme.Modules.tensorPullback j).PreservesZeroMorphisms :=
+    Functor.preservesZeroMorphisms_comp _ _
+  have : (schemeOpenRestriction X' U').PreservesZeroMorphisms :=
+    Functor.preservesZeroMorphisms_of_additive _
+  have : (Scheme.Modules.tensorPullback g').PreservesZeroMorphisms :=
+    Functor.preservesZeroMorphisms_of_additive _
+  have : (Scheme.Modules.tensorPullback g' ⋙ schemeOpenRestriction X' U').PreservesZeroMorphisms :=
+    Functor.preservesZeroMorphisms_comp _ _
+  refine DerivedCategory.Q.map ?_ ≫
     (schemeOpenRestriction X' U').mapDerivedCategoryFactors.inv.app _
+  exact (NatTrans.mapHomologicalComplex
+    (openPinnedTensorRestrictionIso g' U U' j hj).inv (.up ℤ)).app P
 
 end AlgebraicGeometry

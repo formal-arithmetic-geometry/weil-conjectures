@@ -29,7 +29,7 @@ In a Noetherian ring, a family of nonzero orthogonal idempotents is finite
 lemma IsIdempotentElem.eq_zero_of_mem_jacobson_bot {R : Type*} [CommRing R]
     {e : R} (he : IsIdempotentElem e) (hmem : e ∈ Ideal.jacobson (⊥ : Ideal R)) :
     e = 0 := by
-  rw [Ideal.mem_jacobson_bot] at hmem
+  rw [Ideal.jacobson_bot, Ring.mem_jacobson_iff] at hmem
   have hu : IsUnit (1 - e) := by simpa [mul_neg_one, neg_add_eq_sub] using hmem (-1)
   exact hu.mul_left_eq_zero.mp he.mul_one_sub_self
 

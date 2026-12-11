@@ -39,7 +39,7 @@ theorem dvr_uniformizer_root_algebra
   let A := AdjoinRoot f
   let t : A := AdjoinRoot.root f
   have hf : f.Monic := Polynomial.monic_X_pow_sub_C pi hn.ne'
-  have hdeg : f.natDegree = n := Polynomial.natDegree_X_pow_sub_C
+  have hdeg : f.natDegree = n := Polynomial.natDegree_X_pow_sub_C pi
   have hei : f.IsEisensteinAt (Ideal.span {pi}) := by
     apply hf.isEisensteinAt_of_mem_of_notMem
     · rw [← hpi.maximalIdeal_eq]

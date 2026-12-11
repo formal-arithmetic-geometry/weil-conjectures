@@ -93,11 +93,7 @@ theorem principalOpenCech_subset_comparison
             (ModuleCat.{u} ((moduleRings V.toScheme.toRingedSpace).obj.obj (op ⊤)))
             AddCommGrpCat).mapHomologicalComplex (ComplexShape.up ℤ)).map
               ((alternatingCechAugmentation U).app J'))) := by
-  intro V D K T σ τ α hle hls he hes hdK hdT hα
-  let R := SheafOfModules.overFunctor (moduleRings (Spec (.of A)).toRingedSpace) V ⋙
-    (Scheme.Modules.overEquiv V).functor
-  let J' := (R.mapHomologicalComplex (ComplexShape.up ℤ)).obj J
-  let U : Fin r → V.toScheme.Opens := fun i ↦ V.ι ⁻¹ᵁ PrimeSpectrum.basicOpen (f i)
+  intro V D K T σ τ α hle hls he hes hdK hdT hα R J' U
   let F := (forget₂ (ModuleCat.{u} A) AddCommGrpCat).mapHomologicalComplex
     (ComplexShape.up ℤ)
   let G := (forget₂
@@ -121,7 +117,7 @@ theorem principalOpenCech_subset_comparison
       (F.obj K).d n (n + 1) ≫ (a (n + 1)).hom := by
     apply ConcreteCategory.hom_ext
     intro s
-    change (R.map (J.d n (n + 1))).app ⊤
+    change Scheme.Modules.Hom.app (X := V.toScheme) (R.map (J.d n (n + 1))) ⊤
       ((principalOpenSectionTransport A V (J.X n)).hom ((σ n).hom s)) =
       (principalOpenSectionTransport A V (J.X (n + 1))).hom
         ((σ (n + 1)).hom (K.d n (n + 1) s))

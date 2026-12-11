@@ -50,6 +50,12 @@ private theorem qc_homology (Y : Scheme.{u})
     (Modules.isQuasicoherent_cokernel
       (CategoryTheory.Limits.kernel.lift (P.sc n).g (P.sc n).f (P.sc n).zero))
 
+private theorem qc_of_overEquiv_functor (Y : Scheme.{u}) (U : Y.Opens)
+    (M : SheafOfModules.{u} ((moduleRings Y.toRingedSpace).over U))
+    (hM : ((Modules.overEquiv U).functor.obj M).IsQuasicoherent) : M.IsQuasicoherent :=
+  (SheafOfModules.isQuasicoherent ((moduleRings Y.toRingedSpace).over U)).prop_of_iso
+    ((Modules.overEquiv U).unitIso.app M).symm (qc_over_inverse Y U _)
+
 set_option backward.isDefEq.respectTransparency false in
 private theorem qc_local_free_homology (Y : Scheme.{u}) (U : Y.Opens)
     (P : CochainComplex
@@ -68,12 +74,9 @@ private theorem qc_local_free_homology (Y : Scheme.{u}) (U : Y.Opens)
       (SheafOfModules.isQuasicoherent_free
         (R := U.toScheme.ringCatSheaf) (ULift.{u} (Fin r)))
   have hhom : (C.homology n).IsQuasicoherent := qc_homology U.toScheme C hC n
-  have : (F.obj (P.homology n)).IsQuasicoherent :=
-    (SheafOfModules.isQuasicoherent U.toScheme.ringCatSheaf).prop_of_iso
-      ((F.mapHomologicalComplexHomologyIso (.up ℤ) n).app P) hhom
-  have hinv := qc_over_inverse Y U (F.obj (P.homology n))
-  exact (SheafOfModules.isQuasicoherent ((moduleRings Y.toRingedSpace).over U)).prop_of_iso
-    ((Modules.overEquiv U).unitIso.app (P.homology n)).symm hinv
+  exact qc_of_overEquiv_functor Y U _
+    ((SheafOfModules.isQuasicoherent U.toScheme.ringCatSheaf).prop_of_iso
+      ((F.mapHomologicalComplexHomologyIso (.up ℤ) n).app P) hhom)
 
 set_option backward.isDefEq.respectTransparency false in
 /-- A fixed cohomology sheaf of a pseudo-coherent derived object is quasi-coherent.

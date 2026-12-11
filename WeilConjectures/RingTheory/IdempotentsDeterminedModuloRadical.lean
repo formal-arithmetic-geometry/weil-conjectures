@@ -36,7 +36,8 @@ theorem eq_of_sub_mem_of_le_jacobson {R : Type u} [CommRing R]
   have hd2 : d * d ∈ Ideal.jacobson (⊥ : Ideal R) :=
     (Ideal.jacobson (⊥ : Ideal R)).mul_mem_left d hd
   have hu : IsUnit (1 - d * d) := by
-    apply Ideal.isUnit_of_sub_one_mem_jacobson_bot
+    apply Ideal.isUnit_of_sub_one_mem_jacobson
+    rw [← Ideal.jacobson_bot]
     have hn : -(d * d) ∈ Ideal.jacobson (⊥ : Ideal R) :=
       (Ideal.jacobson (⊥ : Ideal R)).neg_mem hd2
     simpa [sub_eq_add_neg] using hn

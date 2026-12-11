@@ -47,11 +47,11 @@ has all coefficients in degrees `≠ n` equal to zero. -/
 def reesGrading (n : ℕ) : Submodule A (reesAlgebra I) where
   carrier := { F | ∀ k, k ≠ n → ((F : A[X]).coeff k) = 0 }
   add_mem' {F G} hF hG k hk := by
-    simp [Polynomial.coeff_add, hF k hk, hG k hk]
+    simp [hF k hk, hG k hk]
   zero_mem' k _ := by simp
   smul_mem' c F hF k hk := by
     change ((c • F : reesAlgebra I) : A[X]).coeff k = 0
-    rw [SetLike.val_smul, Polynomial.coeff_smul, hF k hk, smul_zero]
+    rw [SetLike.val_smul, AddMonoidAlgebra.coeff_smul_apply, hF k hk, smul_zero]
 
 lemma mem_reesGrading_iff {n : ℕ} {F : reesAlgebra I} :
     F ∈ reesGrading I n ↔ ∀ k, k ≠ n → ((F : A[X]).coeff k) = 0 :=
@@ -68,7 +68,7 @@ lemma coe_reesMonomial {n : ℕ} (a : A) (ha : a ∈ I ^ n) :
 
 lemma reesMonomial_mem {n : ℕ} (a : A) (ha : a ∈ I ^ n) :
     reesMonomial I a ha ∈ reesGrading I n := fun k hk => by
-  rw [coe_reesMonomial, Polynomial.coeff_monomial, ite_eq_right hk.symm]
+  rw [coe_reesMonomial, Polynomial.coeff_monomial_apply, ite_eq_right hk.symm]
 
 @[simp]
 lemma reesMonomial_mul {m n : ℕ} (a b : A) (ha : a ∈ I ^ m) (hb : b ∈ I ^ n) :
@@ -90,8 +90,8 @@ lemma mem_reesGrading_iff_exists {n : ℕ} {F : reesAlgebra I} :
   constructor
   · intro hF
     refine ⟨(F : A[X]).coeff n, (mem_reesAlgebra_iff I (F : A[X])).mp F.2 n, ?_⟩
-    refine Subtype.ext (Polynomial.ext fun k => ?_)
-    rw [coe_reesMonomial, Polynomial.coeff_monomial]
+    refine Subtype.ext (AddMonoidAlgebra.ext <| Finsupp.ext fun k => ?_)
+    rw [coe_reesMonomial, Polynomial.coeff_monomial_apply]
     by_cases h : n = k
     · rw [ite_eq_left h, h]
     · rw [ite_eq_right h, hF k fun hk => h hk.symm]
@@ -125,7 +125,7 @@ lemma reesGrading_isInternal : DirectSum.IsInternal (reesGrading I) := by
             simp [DirectSum.coeAddMonoidHom_of]
         _ = 0 := hv
     ext k : 1
-    refine Subtype.ext (Subtype.ext (Polynomial.ext fun j => ?_))
+    refine Subtype.ext (Subtype.ext (AddMonoidAlgebra.ext <| Finsupp.ext fun j => ?_))
     rcases ne_or_eq j k with hjk | rfl
     · simpa using hne k j hjk.symm
     · have h1 := congrArg (fun p : A[X] => p.coeff j) hsum

@@ -104,7 +104,7 @@ private theorem subfield_grid_product {K : Type u} [Field K] (E : Subfield K)
     Polynomial.monic_X_pow_sub (by simpa using Fintype.one_lt_card (α := E))
   have hprod := Polynomial.prod_multiset_X_sub_C_of_monic_of_roots_card_eq hmon
     (by simp [FiniteField.roots_X_pow_card_sub_X,
-      FiniteField.X_pow_card_sub_X_natDegree_eq E Fintype.one_lt_card])
+      Polynomial.natDegree_X_pow_sub_X (R := E) Fintype.one_lt_card])
   rw [FiniteField.roots_X_pow_card_sub_X] at hprod
   have h := congrArg
     (Polynomial.eval₂RingHom (MvPolynomial.C.comp E.subtype) (MvPolynomial.X i)) hprod

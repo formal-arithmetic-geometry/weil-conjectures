@@ -80,8 +80,8 @@ private theorem support_inter_ideal_subset_quotient {X : Scheme.{u}} [IsNoetheri
   have htop : L • (⊤ : Submodule (X.presheaf.stalk x) (S.obj F.obj)) = ⊤ :=
     Submodule.Quotient.subsingleton_iff.mp hquot'
   have hz : (⊤ : Submodule (X.presheaf.stalk x) (S.obj F.obj)) = ⊥ :=
-    Submodule.eq_bot_of_le_smul_of_le_jacobson_bot L ⊤ Module.Finite.fg_top
-      htop.ge hL
+    Submodule.eq_bot_of_le_smul_of_le_jacobson L ⊤ Module.Finite.fg_top
+      htop.ge (by simpa only [Ideal.jacobson_bot] using hL)
   apply hx.1
   change Subsingleton (S.obj F.obj)
   refine ⟨fun a b ↦ ?_⟩

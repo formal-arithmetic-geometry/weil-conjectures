@@ -104,7 +104,7 @@ theorem exists_comp_eq_of_bijective_smul (ι : R →ₗ[R] K) (π : K →ₗ[R] 
   let r (v : V) : ℕ → V := fun n ↦ (e.symm ^ n) v
   have hr (v : V) (n : ℕ) : ϖ • r v (n + 1) = r v n := by
     simp only [r]
-    rw [pow_succ', LinearEquiv.mul_apply, he]
+    rw [pow_succ', mul_apply_eq_comp, he]
   have hr_add (v w : V) (n : ℕ) : r (v + w) n = r v n + r w n := map_add _ _ _
   have hr_smul (c : R) (v : V) (n : ℕ) : r (c • v) n = c • r v n := map_smul _ _ _
   -- compatible lifts

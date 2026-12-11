@@ -190,6 +190,8 @@ def schemeMVOpenRestrictionComparison (f : X ⟶ Y) (V : Y.Opens) :
   have : rX.Additive := Functor.additive_of_preserves_binary_products _
   have : eX.Additive := Functor.additive_of_preserves_binary_products _
   have : (rX ⋙ eX).Additive := Functor.additive_of_preserves_binary_products _
+  have : rY.Additive := Functor.additive_of_preserves_binary_products _
+  have : eY.Additive := Functor.additive_of_preserves_binary_products _
   have : (rY ⋙ eY).Additive := Functor.additive_of_preserves_binary_products _
   have : PreservesFiniteLimits (rX ⋙ eX) := comp_preservesFiniteLimits _ _
   have : PreservesFiniteColimits (rX ⋙ eX) := comp_preservesFiniteColimits _ _
