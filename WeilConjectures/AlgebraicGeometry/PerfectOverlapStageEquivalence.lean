@@ -174,6 +174,8 @@ noncomputable def perfectOverlapApexObjectIso
   let e : SheafOfModules.{u} ((moduleRings X.toRingedSpace).over W') ≌
       SheafOfModules.{u} (moduleRings W'.toScheme.toRingedSpace) :=
     Scheme.Modules.overEquiv W'
+  have := e.functor.preservesZeroMorphisms_of_full
+  have : e.functor.Additive := Functor.additive_of_preserves_binary_products _
   let R := SheafOfModules.overFunctor.{u} (moduleRings X.toRingedSpace) W'
   let SU := (schemeOpenOverlapRestriction X (homOfLE hW')).mapDerivedCategory
   let cart := perfectOverlapStageEquivalence g p' p q h U V

@@ -108,6 +108,14 @@ Changed API
 - `HasCoproducts` on a full subcategory closed under coproducts must be stated:
   `.mk fun _ ↦ inferInstance`.
 
+- `unfold`/`rw` of an `@[irreducible]` def from another module may fail ("Failed to rewrite using
+  equation theorems"): `delta name`.
+- `Matrix.toLin'.injective` -> `Matrix.mulVecLin_injective` (+ `Matrix.mulVecLin_apply`, `zero_mulVec`).
+  `change Module.finrank E (LinearMap.range M.mulVecLin) = _` on `M.rank` -> `rw [← Matrix.finrank_range_mulVecLin]`.
+- `Prod.mkHom f (𝟙 _) ≫ Prod.mkHom g (𝟙 _) = Prod.mkHom (f ≫ g) (𝟙 _)` is no longer `rfl`:
+  `CategoryTheory.Prod.hom_ext rfl (Category.comp_id _)`. `Q.map (𝟙 _)`: write
+  `CategoryTheory.Functor.map_id` in full (plain `Functor.map_id` is the monad lemma).
+
 Lost transitive imports (add them; the error usually names the module:
 "... is imported privately; consider adding `public import M`")
 - Mathlib.Algebra.Category.Grp.AB (Ext/HasSmallLocalizedHom on sheaves of abelian groups),
@@ -120,6 +128,7 @@ Lost transitive imports (add them; the error usually names the module:
   LinearAlgebra.Charpoly.BaseChange (LinearMap.det_baseChange),
   Topology.Algebra.Module.FiniteDimension (LinearMap.toContinuousLinearMap).
   Algebra.FiveLemma, CategoryTheory.Functor.KanExtension.Preserves (lanCompIsoOfPreserves).
+  RingTheory.Localization.Away.Lemmas (IsLocalization.Away.quotient_of_isIdempotentElem).
 
 Earlier mistakes on this branch to watch for
 - The first rounds' line wrapper split `{a\n b}` set literals and `rw [...] at\n h`; both are
