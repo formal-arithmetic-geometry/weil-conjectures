@@ -523,6 +523,7 @@ theorem integralConstructiblePullIso_comp
     dsimp only [integralScalarConstructible, integralScalarExtension,
       ObjectProperty.lift_obj_obj, Functor.comp_obj, ObjectProperty.ι_obj, Iso.app_hom,
       Scheme.Hom.asOver, OverClass.asOverHom, OverClass.asOver, Over.homMk,
-      CostructuredArrow.homMk, Over.mk, CostructuredArrow.mk]
+      CostructuredArrow.homMk, Over.mk, CostructuredArrow.mk];
+    simp only [Over.comp_left]
 
 end AlgebraicGeometry.ProEtale.CondensedRing
