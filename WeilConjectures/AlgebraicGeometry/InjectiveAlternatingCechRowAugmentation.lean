@@ -94,6 +94,7 @@ private theorem alternatingRow_positive {X : Scheme.{u}} {r : ℕ}
       funext t
       simp only [SiteCechComplex.complex, A, alternatingCechComplex,
         Functor.mapHomologicalComplex_obj_d, CochainComplex.of_d]
+      symm
       change (alternatingCechDifferential U P p).hom
         (fun t : Fin (p + 1) ↪o Fin r ↦ s t) t = (S.differentialValue F p s) t
       rw [alternatingRow_d_apply]

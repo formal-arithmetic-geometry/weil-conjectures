@@ -71,7 +71,7 @@ theorem complementary_block_residue_eq_zero_of_rank_le
     exact hres
   have hzero : B.rank = 0 := by omega
   have hrange : LinearMap.range B.mulVecLin = ⊥ :=
-    Submodule.finrank_eq_zero.mp hzero
+    Submodule.finrank_eq_zero.mp ((Matrix.finrank_range_mulVecLin B).trans hzero)
   have hlin : B.mulVecLin = 0 := LinearMap.range_eq_bot.mp hrange
   ext i k
   change B i k = 0

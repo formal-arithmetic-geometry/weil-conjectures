@@ -1,0 +1,65 @@
+Fix recipes for the Lean v4.37.0-rc2 / Mathlib v4.37.0-rc2 bump (old -> new).
+Collected from the fix rounds on branch bump/v4.37.0-rc2. Read before starting a package.
+
+Checking a file
+- `lake lean WeilConjectures/Path/File.lean` compiles one file with the lakefile options (linters
+  included) and fetches its imports from the artifact cache. `lake env lean F.lean` does NOT work:
+  cached imports have no .olean under .lake/build, and it omits the lakefile options.
+- A file is done when `lake lean` prints nothing: CI builds with --wfail.
+- Modules restored from the artifact cache replay no diagnostics, so a clean `lake build` does not
+  show their warnings. To see them, rebuild without the cache: LAKE_NODE_CACHE_DISABLE=1.
+
+New linters (both in Mathlib's `linter.mathlibStandardSet`, which the lakefile enables with
+`weak.linter.mathlibStandardSet = true`; Mathlib builds itself with them on)
+- `linter.style.numericProjections`: `x.1`/`x.2` on a structure other than Prod, PProd, Sigma,
+  PSigma, And, Iff (or one tagged @[allow_numeric_proj]) warns and suggests the field name
+  (Subtype: `.val`/`.property`; FullSubcategory: `.obj`/`.property`; ...). Mechanical:
+    lake lean F.lean > /tmp/x.log 2>&1      # or a `lake build` log
+    perl bump/tools/fixwarn.pl /tmp/x.log   # rewrites the reported `.N` to the suggested name
+    perl bump/tools/wrap.pl F.lean          # re-wraps changed lines that went over 100 chars
+  `congr($h.1)` antiquotations become `congr(($h).val)` (fixwarn does this). Check every wrap: a
+  break inside `{a b}` set notation must keep the continuation right of the `{`, and `rw [...] at`
+  must not end a line.
+- `linter.longDeclaration`: a command with more than 200 lines of code (comments and blank lines
+  excluded) warns. Not mechanical: split the proof into private lemmas; the statement stays.
+
+Changed API
+- CochainComplex.mkHom / ofHom, cokernel.map, pushout.map, NatTrans naturality arguments:
+  the commutativity hypothesis is stated the other way round: add `.symm`.
+- cokernelCompIsIso f g / cokernelEpiComp f g: arguments swapped.
+- AlgEquiv lost the field `commutes'` (now `map_smul'`): `{ e with commutes' := h }` ->
+  `AlgEquiv.ofCommutes e h`; `AlgEquiv.ofRingEquiv` deprecated -> `AlgEquiv.ofCommutes`.
+- AlgHom anonymous constructor has 3 fields: `⟨f, h⟩` -> `{ toRingHom := f, commutes' := h }`
+  (fields on separate lines must be aligned).
+- AlgEquiv/AlgHom carry their own SMul: Shrink/ULift/ℤ carriers can pick another SMul instance
+  ("synthesized type class instance is not definitionally equal"). Use Shrink.algEquiv,
+  RingEquiv.toIntAlgEquiv, or build the RingEquiv and the AlgHom separately.
+- HomotopyCategory is @[reducible], HomologicalComplex.single is @[implicit_reducible]: drop them
+  from `attribute [local implicit_reducible] ...` lists (it is an error now).
+- HasProducts / HasCoproducts are classes: `fun J => ...` -> `.mk fun J => ...`.
+- Matrix.rank is `cRank.toNat`: `rw [Matrix.rank]` -> `rw [← Matrix.finrank_range_mulVecLin]`.
+  Matrix.rank_eq_finrank_span_row/cols -> finrank_span_range_row/col with the sides SWAPPED.
+  Matrix.toLin' A in lemma arguments -> A.mulVecLin.
+- Set/Finset.nonempty_iff_ne_empty -> ne_empty_iff_nonempty with the sides SWAPPED:
+  `.mpr`<->`.mp`, `.1`<->`.2`, `rw [L]` <-> `rw [← L]`. Never sed it blindly.
+- MvPolynomial is an AddMonoidAlgebra: MvPolynomial.coeff_sub -> AddMonoidAlgebra.coeff_sub,
+  Finsupp.sub_apply. MvPolynomial.aeval_eq_bind₁ deprecated (bind₁ is deprecated): use
+  MvPolynomial.aeval_X etc. directly (Polynomial.aeval_X and MvPolynomial.aeval_X are ambiguous
+  under `open Polynomial MvPolynomial`).
+- Localization constructions are no longer exposed (`MorphismProperty.Q`, `X.as`,
+  `Localization.Construction.lift`): no defeq unfolding across modules. Use Functor.congr_obj /
+  congr_hom on `fac`, objEquiv_apply_symm_apply; give intermediate isos in derived-category chains
+  explicit types and instance arguments explicit values instead of `_`.
+- Definitions that use MorphismProperty.Q now need `noncomputable` (also `let`s in proofs that
+  the compiler sees): `@[expose] public noncomputable section`.
+
+Lost transitive imports (add them; the error usually names the module:
+"... is imported privately; consider adding `public import M`")
+- Mathlib.Algebra.Category.Grp.AB (Ext/HasSmallLocalizedHom on sheaves of abelian groups),
+  Grp.Abelian/Colimits/Limits, Sites.PreservesLocallyBijective, KanExtension.Preserves,
+  RingTheory.AdicCompletion.AsTensorProduct (flatness of the completion),
+  RingTheory.AdicCompletion.Basic, RingTheory.Ideal.Quotient.PowTransition.
+
+Earlier mistakes on this branch to watch for
+- The first rounds' line wrapper split `{a\n b}` set literals and `rw [...] at\n h`; both are
+  parse errors now. Fixed where found.

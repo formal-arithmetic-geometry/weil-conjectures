@@ -77,8 +77,9 @@ noncomputable def ofLinearEquiv : MatrixComplex r S where
   d i := LinearMap.toMatrix'
     ((e (i + 1)).toLinearMap ∘ₗ (N.d i (i + 1)).hom ∘ₗ (e i).symm.toLinearMap)
   d_mul_d i := by
-    apply Matrix.toLin'.injective
-    rw [Matrix.mulVecLin_mul, LinearMap.mulVecLin_toMatrix', LinearMap.mulVecLin_toMatrix', map_zero]
+    apply Matrix.mulVecLin_injective
+    rw [Matrix.mulVecLin_mul, LinearMap.mulVecLin_toMatrix', LinearMap.mulVecLin_toMatrix',
+      Matrix.mulVecLin_zero]
     refine LinearMap.ext fun v ↦ ?_
     simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply,
       LinearMap.zero_apply]

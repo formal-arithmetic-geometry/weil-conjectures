@@ -150,7 +150,7 @@ theorem ι_comp_pointOfDerivationHom (g : S ⟶ G.left)
     Functor.whiskerRight_id', CategoryTheory.NatTrans.comp_app, TopCat.Presheaf.pushforward_obj_obj,
     TopologicalSpace.Opens.map_comp_obj, PresheafedSpace.comp_c_app, NatTrans.id_app,
     Category.comp_id, CommRingCat.hom_comp, RingHom.coe_comp, Function.comp_apply]
-  change (pointOfDerivationRingHom G g D U a).fst = g.app U a
+  change (pointOfDerivationRingHom G g D U.unop a).fst = g.app U.unop a
   simp [pointOfDerivationRingHom]
 
 omit [GrpObj G] in
@@ -216,8 +216,8 @@ theorem pointOfDerivation_infDerivation (v : Scheme.dualNumbersOver S ⟶ G) :
   simp only [Functor.comp_obj, Functor.op_obj, eqToHom_refl, Functor.whiskerRight_id',
     CategoryTheory.NatTrans.comp_app, TopCat.Presheaf.pushforward_obj_obj, NatTrans.id_app,
     Category.comp_id]
-  change pointOfDerivationRingHom G (S.dualNumbersι ≫ v.left) (infDerivation G v) U a =
-    v.left.app U a
+  change pointOfDerivationRingHom G (S.dualNumbersι ≫ v.left) (infDerivation G v) U.unop a =
+    v.left.app U.unop a
   ext
   · simp only [pointOfDerivationRingHom, RingHom.coe_mk, MonoidHom.coe_mk, OneHom.coe_mk,
       fst_add, fst_inl, fst_inr, add_zero]

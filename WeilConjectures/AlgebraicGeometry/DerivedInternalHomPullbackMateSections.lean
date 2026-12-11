@@ -44,7 +44,7 @@ private def tensorHomAdjunction
       homEquiv_naturality_left_symm := by
         intro A' A L a f
         have h := he A A' K K L L a (𝟙 K) (𝟙 L) f
-        change e A' K L (a ≫ f ≫ H.map (𝟙 _)) = _ at h
+        rw [op_id, ← prod_id', H.map_id] at h
         simpa using h
       homEquiv_naturality_right := by
         intro A L L' f c

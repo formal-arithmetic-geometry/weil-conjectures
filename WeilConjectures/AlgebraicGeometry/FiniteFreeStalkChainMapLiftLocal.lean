@@ -57,7 +57,7 @@ theorem exists_chainMap_of_stalk_local
     exact (eP.hom ≫ f ≫ eQ.inv).comm n (n + 1)
   obtain ⟨V, hyV, _, k, hk, hkg⟩ := exists_shrink_degreewise_comm_of_stalk
     P Q a b c e hPa hPb hQc hQe hPfree hQfree y U hyU g hcomm
-  let fV := CochainComplex.ofHom k hk
+  let fV := CochainComplex.ofHom k fun n ↦ (hk n).symm
   refine ⟨V, hyV, fV, ?_⟩
   apply HomologicalComplex.hom_ext
   intro n
