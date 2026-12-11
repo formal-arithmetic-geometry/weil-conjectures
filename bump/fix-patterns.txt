@@ -172,3 +172,10 @@ Earlier mistakes on this branch to watch for
   implicit arguments: `(X := 0) (Y := 𝟙_ C)` -> `(X := 𝟙_ C) (Y := 0)`.
 - If the last piece of an iso chain fails with a `(F ⋙ G).obj` vs `G.obj (F.obj _)` mismatch, end
   the chain with `≪≫ ?_` in a `refine` and give that piece in a separate `exact`.
+- `prod_id` is @[simp]: `𝟙 (X, Y)` becomes `𝟙 X ×ₘ 𝟙 Y` and `Functor.map_id` no longer fires on
+  functors out of a product category (goals `F.map (Prod.mkHom (𝟙 P) (𝟙 Q))`): add
+  `have h : ∀ P Q, F.map (Prod.mkHom (𝟙 P) (𝟙 Q)) = 𝟙 _ := fun P Q ↦ F.map_id (P, Q)` and pass `h`
+  to simp (or `simp [← prod_id]` when the folded form is wanted).
+- `erw [..., Category.comp_id]` may leave `f ≫ 𝟙 (Qh.obj {as := …}) = f`: add `exact Category.comp_id _`.
+- Sheaf-category coproduct timeouts may need the `Sheaf.instHasColimitsOfShape` `have` for BOTH the
+  source and the target sheaf categories.
