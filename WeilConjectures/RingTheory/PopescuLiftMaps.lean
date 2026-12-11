@@ -26,6 +26,31 @@ universe a b c
 
 namespace Algebra
 
+/-- If `p` and `p ^ 2` have the same annihilator, a relation among multiples of `p ^ 2` can be
+divided by `p` once. -/
+private theorem relation_div_of_annihilator_eq {Λ ι : Type*} [CommRing Λ] (s : Finset ι)
+    (p a g : Λ) (h f μ : ι → Λ) (l : ι)
+    (hAnn : Module.annihilator Λ (Ideal.span ({p} : Set Λ)) =
+      Module.annihilator Λ (Ideal.span ({p ^ 2} : Set Λ)))
+    (hf : ∀ j, f j = p ^ 2 * μ j)
+    (hrel : a * f l = ∑ j ∈ s, h j * f j + p ^ 2 * g) :
+    a * (p * μ l) - ∑ j ∈ s, h j * (p * μ j) - p * g = 0 := by
+  let Y := a * μ l - (∑ j ∈ s, h j * μ j) - g
+  have hY : Y * p ^ 2 = 0 := by
+    simp only [Y, sub_mul, Finset.sum_mul]
+    have ht : ∀ j, h j * μ j * p ^ 2 = h j * f j := fun j ↦ by rw [hf]; ring
+    simp_rw [ht]
+    rw [hf] at hrel
+    linear_combination hrel
+  have hAnn' : Y ∈ Module.annihilator Λ (Ideal.span ({p} : Set Λ)) := by
+    rw [hAnn]
+    exact (Submodule.mem_annihilator_span_singleton _ _).mpr hY
+  have hY' : Y * p = 0 := (Submodule.mem_annihilator_span_singleton _ _).mp hAnn'
+  have ht : ∀ j, h j * (p * μ j) = p * (h j * μ j) := fun j ↦ by ring
+  simp_rw [ht]
+  rw [← Finset.mul_sum]
+  linear_combination hY'
+
 /-- Construct the compatible maps for the prepared polynomial quotient. -/
 theorem exists_popescu_lift_maps (R : Type a) (Λ : Type b) (Cbar : Type c)
     [CommRing R] [CommRing Λ] [CommRing Cbar] [Algebra R Λ] [Algebra R Cbar]
@@ -62,9 +87,8 @@ theorem exists_popescu_lift_maps (R : Type a) (Λ : Type b) (Cbar : Type c)
   let qD := Ideal.Quotient.mkₐ R D₁
   let mapBar := MvPolynomial.mapAlgHom (σ := Fin d.n) (Ideal.Quotient.mkₐ R R₂)
   let pres := (d.ε.restrictScalars R).comp mapBar
-  have hlam : ∀ i : Fin d.n, ∃ lam : Λ, q₂ lam = j (d.ε (MvPolynomial.X i)) := by
-    intro i
-    exact Ideal.Quotient.mk_surjective _
+  have hlam : ∀ i : Fin d.n, ∃ lam : Λ, q₂ lam = j (d.ε (MvPolynomial.X i)) :=
+    fun i ↦ Ideal.Quotient.mk_surjective _
   choose lam hlam using hlam
   let evP : MvPolynomial (Fin d.n) R →ₐ[R] Λ := MvPolynomial.aeval lam
   have hevP : q₂.comp evP = j.comp pres := by
@@ -116,30 +140,9 @@ theorem exists_popescu_lift_maps (R : Type a) (Λ : Type b) (Cbar : Type c)
       ring
     | inr kl =>
       rcases kl with ⟨k, l⟩
-      let Y := evP (d.a k) * μ l - (∑ j ∈ d.E k, evP (d.h k l j) * μ j) -
-        evP (d.g k l)
       have hrel := congrArg evP (hd.relation k l)
       simp only [map_mul, map_add, map_sum] at hrel
       rw [show evP (MvPolynomial.C (π ^ 2)) = pπ ^ 2 by simp [evP, pπ]] at hrel
-      have hY : Y * pπ ^ 2 = 0 := by
-        dsimp [Y]
-        simp only [sub_mul, Finset.sum_mul]
-        have ht : ∀ j, evP (d.h k l j) * μ j * pπ ^ 2 =
-            evP (d.h k l j) * evP (d.f j) := by
-          intro j
-          rw [hμ]
-          dsimp [pπ]
-          ring
-        simp_rw [ht]
-        rw [hμ] at hrel
-        dsimp [pπ] at *
-        linear_combination hrel
-      have hAnn : Y ∈ Module.annihilator Λ (Ideal.span ({pπ ^ 2} : Set Λ)) :=
-        (Submodule.mem_annihilator_span_singleton _ _).mpr hY
-      have hAnn' : Y ∈ Module.annihilator Λ (Ideal.span ({pπ} : Set Λ)) := by
-        rw [hAnnΛ]
-        simpa [pπ, map_pow] using hAnn
-      have hY' : Y * pπ = 0 := (Submodule.mem_annihilator_span_singleton _ _).mp hAnn'
       rw [PopescuLiftPresentation.equation]
       simp only [map_sub, map_mul, map_sum]
       have he : ∀ u, evQ (d.includeX u) = evP u := fun u ↦ congrArg (fun f ↦ f u) hincl
@@ -147,13 +150,10 @@ theorem exists_popescu_lift_maps (R : Type a) (Λ : Type b) (Cbar : Type c)
       simp only [evQ, MvPolynomial.aeval_C, MvPolynomial.aeval_X, Sum.elim_inr]
       change evP (d.a k) * (pπ * μ l) -
         (∑ j ∈ d.E k, evP (d.h k l j) * (pπ * μ j)) - pπ * evP (d.g k l) = 0
-      have ht : ∀ j, evP (d.h k l j) * (pπ * μ j) = pπ * (evP (d.h k l j) * μ j) := by
-        intro j
-        ring
-      simp_rw [ht]
-      rw [← Finset.mul_sum]
-      dsimp [Y] at hY'
-      linear_combination hY'
+      exact relation_div_of_annihilator_eq (d.E k) pπ (evP (d.a k)) (evP (d.g k l))
+        (fun j ↦ evP (d.h k l j)) (fun j ↦ evP (d.f j)) μ l
+        (by rw [show pπ ^ 2 = algebraMap R Λ (π ^ 2) from (map_pow _ _ _).symm]; exact hAnnΛ)
+        hμ hrel
   let φ₀ := Ideal.Quotient.liftₐ d.definingIdeal evQ hkill
   let φ : D →ₐ[R] Λ := φ₀.comp ULift.algEquiv.toAlgHom
   have hπD : qD (algebraMap R D π) = 0 :=
@@ -248,18 +248,9 @@ theorem exists_popescu_lift_maps (R : Type a) (Λ : Type b) (Cbar : Type c)
     rfl
   have hpres : Function.Surjective pres :=
     hd.surjective.comp (MvPolynomial.map_surjective _ (Ideal.Quotient.mk_surjective))
-  have hsquare : ψ.comp cbar = red.comp j := by
-    apply AlgHom.ext
-    intro z
-    obtain ⟨u, rfl⟩ := hpres z
-    exact congrArg (fun f ↦ f u) hs
-  refine ⟨φ, ψ.toRingHom, red.toRingHom, cbar, cmod, ?_, ?_, ?_, ?_, hc⟩
-  · ext z
-    rfl
-  · ext z
-    rfl
-  · exact congrArg AlgHom.toRingHom hsquare
-  · ext z
-    rfl
+  have hsquare : ψ.comp cbar = red.comp j := AlgHom.ext fun z ↦ by
+    obtain ⟨u, rfl⟩ := hpres z; exact congrArg (fun f ↦ f u) hs
+  exact ⟨φ, ψ.toRingHom, red.toRingHom, cbar, cmod, RingHom.ext fun _ ↦ rfl,
+    RingHom.ext fun _ ↦ rfl, congrArg AlgHom.toRingHom hsquare, RingHom.ext fun _ ↦ rfl, hc⟩
 
 end Algebra
