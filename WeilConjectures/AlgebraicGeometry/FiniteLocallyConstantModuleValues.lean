@@ -107,7 +107,6 @@ private theorem finiteSheaf_of_finiteType
   have : CategoryTheory.Limits.HasProducts.{u} (ModuleCat.{u + 1} Λ) := by
     have : CategoryTheory.Limits.HasLimitsOfSize.{u, u} (ModuleCat.{u + 1} Λ) :=
       ModuleCat.hasLimitsOfSize.{u, u, u + 1, u + 1}
-    intro J
     infer_instance
   have : ((pointSmallEtale t).sheafFiber
       (A := ModuleCat.{u + 1} Λ)).IsLeftAdjoint := inferInstance

@@ -10,6 +10,7 @@ public import WeilConjectures.AlgebraicGeometry.Sites.EtaleTopologicalInvariance
 public import WeilConjectures.Topology.Sheaves.CechCriterion
 public import WeilConjectures.Mathlib.AlgebraicGeometry.Scheme
 public import Mathlib.RingTheory.TensorProduct.Pi
+public import Mathlib.LinearAlgebra.TensorProduct.Pi
 
 /-!
 # Čech complexes of invertible modules under affine base change

@@ -121,7 +121,7 @@ lemma coact_counit :
     (Category.id_comp _) rfl
   have e : coactionUnit p v =
       (coactLift (𝟙 (Etale.mk (v ≫ p ≫ s))) v (Category.id_comp _)).left :=
-    pullback.hom_ext (by simp; rfl) (by simp)
+    pullback.hom_ext (by simp) (by simp)
   rw [e]
   exact congrArg (fun f ↦ f.left) this
 

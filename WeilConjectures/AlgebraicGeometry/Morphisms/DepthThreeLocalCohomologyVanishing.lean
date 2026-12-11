@@ -28,26 +28,6 @@ universe u
 
 namespace AlgebraicGeometry.Scheme
 
-/-- If `Abelian.Ext N M 2` vanishes, then so does the degree-two `Ext` computed by the derived
-functor `Ext R (ModuleCat R) 2`. -/
-private theorem old_ext_two_isZero {R : Type u} [CommRing R]
-    (N M : ModuleCat.{u} R)
-    (h : Subsingleton (CategoryTheory.Abelian.Ext N M 2)) :
-    CategoryTheory.Limits.IsZero
-      (((_root_.Ext R (ModuleCat.{u} R) 2).obj (Opposite.op N)).obj M) := by
-  let P := CategoryTheory.projectiveResolution N
-  apply CategoryTheory.Limits.IsZero.of_iso ?_ (P.isoExt 2 M)
-  rw [← HomologicalComplex.exactAt_iff_isZero_homology,
-    HomologicalComplex.exactAt_iff' _ 1 2 3
-      (ComplexShape.prev_eq' _ (by decide)) (ComplexShape.next_eq' _ (by decide))]
-  rw [CategoryTheory.ShortComplex.moduleCat_exact_iff]
-  change ∀ (f : P.complex.X 2 ⟶ M), CategoryTheory.CategoryStruct.comp (P.complex.d 3 2) f = 0 →
-    ∃ (g : P.complex.X 1 ⟶ M), CategoryTheory.CategoryStruct.comp (P.complex.d 2 1) g = f
-  intro f hf
-  obtain ⟨g, hg⟩ := (P.extMk_eq_zero_iff f 3 rfl hf 1 rfl).mp
-    (h.elim _ 0)
-  exact ⟨g, hg⟩
-
 /-- Algebraic vanishing of second local cohomology under depth at least three. -/
 theorem depth_three_local_cohomology_vanishing
     (R : Type u) [CommRing R] [IsNoetherianRing R] [IsLocalRing R]
@@ -82,9 +62,8 @@ theorem depth_three_local_cohomology_vanishing
   intro j
   let k := Opposite.unop (Opposite.unop j)
   let N := ModuleCat.of R (R ⧸ m ^ k)
-  change CategoryTheory.Limits.IsZero
-      (((_root_.Ext R (ModuleCat.{u} R) 2).obj (Opposite.op N)).obj M)
-  apply old_ext_two_isZero
+  change CategoryTheory.Limits.IsZero (ModuleCat.of R (CategoryTheory.Abelian.Ext N M 2))
+  suffices Subsingleton (CategoryTheory.Abelian.Ext N M 2) from ModuleCat.isZero_of_subsingleton _
   have hsupp : Module.support R N ⊆ PrimeSpectrum.zeroLocus m := by
     change Module.support R (R ⧸ m ^ k) ⊆ PrimeSpectrum.zeroLocus m
     rw [Module.support_eq_zeroLocus, Ideal.annihilator_quotient]

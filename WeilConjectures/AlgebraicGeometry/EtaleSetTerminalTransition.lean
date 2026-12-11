@@ -58,7 +58,7 @@ private lemma terminalRestriction_unit
     (V.left.smallGrothendieckTopology @Etale)).unit.app H).hom.app (op U)
   let e : (MorphismProperty.Over.map (P := @Etale) ⊤ V.prop).obj
       (Scheme.Etale.mk (𝟙 V.left)) ≅ V :=
-    MorphismProperty.Over.isoMk (Iso.refl V.left) (by simp)
+    MorphismProperty.Over.isoMk (Iso.refl V.left) (Category.id_comp _)
   change η ≫ F.obj.map d.op = H.obj.map f.op ≫
     H.obj.map e.hom.op ≫ inv ((ρ.hom.app H).hom.app (op (Scheme.Etale.mk (𝟙 V.left))))
   apply (cancel_mono ((ρ.hom.app H).hom.app (op (Scheme.Etale.mk (𝟙 V.left))))).1
