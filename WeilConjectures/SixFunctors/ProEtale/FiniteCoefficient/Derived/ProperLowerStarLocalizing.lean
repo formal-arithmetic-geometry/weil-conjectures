@@ -6,6 +6,7 @@ Authors: Claude
 module
 
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.UpperShriekLocalizing
+import WeilConjectures.CategoryTheory.GrothendieckDerivedCoproducts
 
 /-!
 # The proper direct image on `Loc(Dctf)`, finite coefficients
@@ -68,6 +69,18 @@ theorem preservesColimitsOfShape_localizing_rightDerivedLowerStar (J : Type (u +
     PreservesColimitsOfShape (Discrete J)
       ((localizingConstructibleFiniteTor Λ X).ι ⋙
         (ProEtale.lowerStar (ModuleCat.{u + 1} Λ) p).rightDerivedFunctor) := by
+  have : HasCoproducts.{u + 1}
+      (Sheaf (ProEt.topology X) (ModuleCat.{u + 1} Λ)) :=
+    .mk fun _ ↦ Sheaf.instHasColimitsOfShape
+  have : HasCoproducts.{u + 1}
+      (_root_.DerivedCategory (Sheaf (ProEt.topology X) (ModuleCat.{u + 1} Λ))) :=
+    CategoryTheory.derived_hasCoproducts
+  have : HasCoproducts.{u + 1}
+      (Sheaf (ProEt.topology Y) (ModuleCat.{u + 1} Λ)) :=
+    .mk fun _ ↦ Sheaf.instHasColimitsOfShape
+  have : HasCoproducts.{u + 1}
+      (_root_.DerivedCategory (Sheaf (ProEt.topology Y) (ModuleCat.{u + 1} Λ))) :=
+    CategoryTheory.derived_hasCoproducts
   let L := localizingConstructibleFiniteTor Λ X
   have (M : J → L.FullSubcategory) : PreservesColimit (Discrete.functor M)
       (L.ι ⋙ (ProEtale.lowerStar (ModuleCat.{u + 1} Λ) p).rightDerivedFunctor) := by
