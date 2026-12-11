@@ -61,7 +61,8 @@ noncomputable def upperStarShiftIntegralTateTwistDerivedIso (d : ℕ) (n : ℤ) 
       ((CondensedRing.leftDerivedUpperStarIsoMapDerivedCategory _ g).app _ ≪≫
         ((CondensedRing.upperStar (Profinite.padicIntegersRingObj ℓ E)
           g).mapDerivedCategorySingleFunctor 0).app _ ≪≫
-        (DerivedCategory.singleFunctor _ 0).mapIso
+        (DerivedCategory.singleFunctor (Mod (Sheaf (ProEt.topology X') Ab.{u + 1})
+          (condensedRingObj (Profinite.padicIntegersRingObj ℓ E) X')) 0).mapIso
           (upperStarIntegralTateTwistNatIso ℓ E g f d))
 
 end AlgebraicGeometry.ProEtale

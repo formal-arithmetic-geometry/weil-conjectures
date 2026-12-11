@@ -165,3 +165,6 @@ Lost transitive imports (add them; the error usually names the module:
 Earlier mistakes on this branch to watch for
 - The first rounds' line wrapper split `{a\n b}` set literals and `rw [...] at\n h`; both are
   parse errors now. Fixed where found.
+- After `F.mapDerivedCategorySingleFunctor n).app _ ≪≫`, a following
+  `(DerivedCategory.singleFunctor _ 0).mapIso e` can fail with "Application type mismatch" (its
+  instance arguments are `?m` under pp.explicit): write the category instead of `_`.

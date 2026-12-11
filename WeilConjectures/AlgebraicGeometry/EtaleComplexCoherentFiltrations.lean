@@ -248,16 +248,15 @@ theorem exists_etale_complex_coherent_filtrations
                 t (z + 1) ≫ Subobject.ofLE (W.step (z + 1)) (W.step z)
                   (W.antitone_step (Int.le_add_one (le_refl z)))),
             ((v0 (op i)).hom r hr).f ⟨p - q, q⟩ ≫ e'.hom =
-              (e i).hom ≫ cokernel.map _ _ (t (q + 1)) (t q) (hc q) := by
+              (e i).hom ≫ cokernel.map _ _ (t (q + 1)) (t q) (hc q).symm := by
   classical
   have hlimit := etaleComplex_colimit_below D c F a hbelow G eG L hL
   have hFK : ∀ i : I, CochainComplex.plus
-      (Sheaf (D.obj i).smallEtaleTopology AddCommGrpCat.{u + 1}) (F i) := by
-    intro i
-    exact ⟨a, (CochainComplex.isStrictlyGE_iff _ _).mpr (hbelow i)⟩
+      (Sheaf (D.obj i).smallEtaleTopology AddCommGrpCat.{u + 1}) (F i) :=
+    fun i ↦ ⟨a, (CochainComplex.isStrictlyGE_iff _ _).mpr (hbelow i)⟩
   have hLK : CochainComplex.plus
-      (Sheaf c.pt.smallEtaleTopology AddCommGrpCat.{u + 1}) L.pt := by
-    exact ⟨a, (CochainComplex.isStrictlyGE_iff _ _).mpr hlimit⟩
+      (Sheaf c.pt.smallEtaleTopology AddCommGrpCat.{u + 1}) L.pt :=
+    ⟨a, (CochainComplex.isStrictlyGE_iff _ _).mpr hlimit⟩
   let P₀ := fun {X Y : Scheme.{u}} (f : Y ⟶ X)
     (K : CochainComplex (Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}) ℤ)
     (J : CochainComplex (Sheaf Y.smallEtaleTopology AddCommGrpCat.{u + 1}) ℤ)
@@ -337,9 +336,8 @@ theorem exists_etale_complex_coherent_filtrations
   · intro q
     let N := max 1 (max (q - a + 2) (p - q + 2))
     have one_le : 1 ≤ N := le_max_left _ _
-    have hR : ∀ i : I, bound (D.obj i) ⟨F i, hFK i⟩ q p ≤ N := by
-      intro i
-      exact hbound (D.obj i) ⟨F i, hFK i⟩ a q p (hbelow i)
+    have hR : ∀ i : I, bound (D.obj i) ⟨F i, hFK i⟩ q p ≤ N :=
+      fun i ↦ hbound (D.obj i) ⟨F i, hFK i⟩ a q p (hbelow i)
     have hR' : bound c.pt ⟨L.pt, hLK⟩ q p ≤ N :=
       hbound c.pt ⟨L.pt, hLK⟩ a q p hlimit
     let e := fun i ↦ eInf (D.obj i) ⟨F i, hFK i⟩ q p N one_le (hR i)
