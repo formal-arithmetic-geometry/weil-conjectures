@@ -106,8 +106,8 @@ noncomputable def infDerivation (v : Scheme.dualNumbersOver S ⟶ G) :
       simp only [Scheme.Hom.pullbackPresheafHom, ← Adjunction.homEquiv_naturality_right_symm]
       congr 1
       ext U b
-      have hb : ((v.left ≫ G.hom).app U b).snd = 0 := by
-        rw [Scheme.Hom.congr_app (Over.w v) U]
+      have hb : ((v.left ≫ G.hom).app U.unop b).snd = 0 := by
+        rw [Scheme.Hom.congr_app (Over.w v) U.unop]
         exact (DualNumber.snd_mapRingHom _ _).trans (map_zero _)
       exact TrivSqZeroExt.ext rfl hb.symm
     have h := ConcreteCategory.congr_hom (congr_app key X) a

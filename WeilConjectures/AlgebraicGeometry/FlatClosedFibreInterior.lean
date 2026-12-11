@@ -44,7 +44,7 @@ theorem interior_fibre_closed_eq_empty_of_flat_restrict
     ∀ t ∈ U, interior ((f.fiberι t) ⁻¹' Set.range i) = ∅ := by
   intro t ht
   by_contra hne
-  have hnonempty := Set.ne_empty_iff_nonempty.mpr hne
+  have hnonempty := Set.ne_empty_iff_nonempty.mp hne
   have hdense : Dense (genericPoints (f.fiber t)) := by
     rw [dense_iff_closure_eq]
     exact genericPoints.closure

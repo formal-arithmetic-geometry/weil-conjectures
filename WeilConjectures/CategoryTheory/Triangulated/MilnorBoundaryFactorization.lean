@@ -237,6 +237,7 @@ theorem milnor_boundary_factorization [HasDerivedCategory.{v} AddCommGrpCat.{u}]
     rw [Category.assoc]
     apply congrArg ((e₁ (K ⋙ H)).hom ≫ ·)
     apply cokernel.map_desc
+    symm
     change (inv c ≫ DerivedCategory.HomologySequence.δ T (i - 1) i (by omega)) ≫
       (DerivedCategory.homologyFunctor AddCommGrpCat.{u} i).map g =
       M ≫ inv c' ≫ DerivedCategory.HomologySequence.δ T' (i - 1) i (by omega)

@@ -73,7 +73,7 @@ lemma exists_opens_isPreirreducible {V : Scheme.{u}} [IsLocallyNoetherian V] (y 
           exact specializes_iff_closure_subset.1 hcg
         exact ((hZ.2 isIrreducible_singleton.closure hsub).antisymm hsub).symm
       rw [key Z₁ hZ₁ h₁, key Z₂ hZ₂ h₂]
-  refine ⟨⟨Subtype.val '' W₀, U₀.2.isOpenMap_subtype_val W₀ hW₀⟩, ⟨_, hyW₀, rfl⟩,
+  refine ⟨⟨Subtype.val '' W₀, U₀.2.isOpenMap_subtypeVal W₀ hW₀⟩, ⟨_, hyW₀, rfl⟩,
     hirr.image _ continuous_subtypeVal.continuousOn⟩
 
 /-- A germ at `y` is the germ of a section over an affine open neighbourhood of `y` inside any
@@ -394,7 +394,7 @@ lemma _root_.AlgebraicGeometry.Scheme.genericPoint_mem_basicOpen {S : Scheme.{u}
     {a : Γ(S, ⊤)} (ha : a ≠ 0) : genericPoint S ∈ S.basicOpen a := by
   have hne : S.basicOpen a ≠ ⊥ := fun h ↦ ha ((basicOpen_eq_bot_iff a).1 h)
   obtain ⟨w, hw⟩ : (S.basicOpen a : Set S).Nonempty :=
-    Set.ne_empty_iff_nonempty.2 fun h ↦ hne (Opens.ext (h.trans Opens.coe_bot.symm))
+    Set.ne_empty_iff_nonempty.1 fun h ↦ hne (Opens.ext (h.trans Opens.coe_bot.symm))
   exact ((genericPoint_spec S).mem_open_set_iff (S.basicOpen a).2).2 ⟨w, Set.mem_univ _, hw⟩
 
 /-- **Local finiteness of divisors.** Let `X` be an integral regular locally noetherian scheme,
@@ -636,7 +636,7 @@ lemma exists_opens_specializes_of_hom_eq (V : X.Etale) (y : V.left) (x : X) {N :
   have hZ : IsClosed Z := isClosed_closure.preimage (V.hom.continuous.comp continuous_subtypeVal)
   obtain ⟨O, hO, hyO, hOZ⟩ := NoetherianSpace.exists_isOpen_forall_exists_specializes hZ
     (⟨y, hyU₀⟩ : U₀)
-  refine ⟨⟨Subtype.val '' O, U₀.2.isOpenMap_subtype_val O hO⟩, ⟨_, hyO, rfl⟩,
+  refine ⟨⟨Subtype.val '' O, U₀.2.isOpenMap_subtypeVal O hO⟩, ⟨_, hyO, rfl⟩,
     fun _ ⟨z, _, hz⟩ ↦ hz ▸ hU₀N z.2, ?_⟩
   rintro _ ⟨z, hzO, rfl⟩ hzx
   obtain ⟨g, hgZ, hgz, hgy⟩ := hOZ z hzO (by
@@ -769,7 +769,7 @@ lemma exists_ord_eq_of_forall_ne (V : X.Etale) (y : V.left) {x : X} (hx : coheig
       ((V.left.basicOpen (s w)).2.preimage continuous_subtypeVal).isClosed_compl
     obtain ⟨O, hO, hyO, hOZ⟩ :=
       NoetherianSpace.exists_isOpen_forall_exists_specializes hZ (⟨y, hyUw w hw⟩ : Uw w)
-    refine ⟨⟨Subtype.val '' O, (Uw w).2.isOpenMap_subtype_val O hO⟩, ⟨_, hyO, rfl⟩,
+    refine ⟨⟨Subtype.val '' O, (Uw w).2.isOpenMap_subtypeVal O hO⟩, ⟨_, hyO, rfl⟩,
       fun _ ⟨z, _, hz⟩ ↦ hz ▸ z.2, ?_⟩
     rintro _ ⟨z, hzO, rfl⟩ hz
     obtain ⟨g, hgZ, hgz, hgy⟩ := hOZ z hzO hz

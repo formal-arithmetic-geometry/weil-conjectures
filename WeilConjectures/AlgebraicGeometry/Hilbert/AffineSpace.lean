@@ -257,7 +257,8 @@ private lemma isQuotientBasis_map_quotientBasisIdeal {R : Type u} [CommRing R]
     (hφ : φ.comp (algebraMap R (MvPolynomial.QuotientBasisRing w)) = algebraMap R A) :
     MvPolynomial.IsQuotientBasis w
       ((MvPolynomial.quotientBasisIdeal w).map (MvPolynomial.map φ)) :=
-  (MvPolynomial.quotientBasisEquiv w A ⟨φ, fun r ↦ RingHom.congr_fun hφ r⟩).2
+  (MvPolynomial.quotientBasisEquiv w A
+    { toRingHom := φ, commutes' := fun r ↦ RingHom.congr_fun hφ r }).2
 
 /-- An algebra map is determined by the extension of the universal ideal along it. -/
 private lemma eq_of_map_quotientBasisIdeal_eq {R : Type u} [CommRing R]
@@ -268,7 +269,8 @@ private lemma eq_of_map_quotientBasisIdeal_eq {R : Type u} [CommRing R]
     (h : (MvPolynomial.quotientBasisIdeal w).map (MvPolynomial.map φ) =
       (MvPolynomial.quotientBasisIdeal w).map (MvPolynomial.map ψ)) : φ = ψ := by
   have := (MvPolynomial.quotientBasisEquiv w A).injective
-    (a₁ := ⟨φ, fun r ↦ RingHom.congr_fun hφ r⟩) (a₂ := ⟨ψ, fun r ↦ RingHom.congr_fun hψ r⟩)
+    (a₁ := { toRingHom := φ, commutes' := fun r ↦ RingHom.congr_fun hφ r })
+    (a₂ := { toRingHom := ψ, commutes' := fun r ↦ RingHom.congr_fun hψ r })
     (Subtype.ext h)
   exact congrArg AlgHom.toRingHom this
 

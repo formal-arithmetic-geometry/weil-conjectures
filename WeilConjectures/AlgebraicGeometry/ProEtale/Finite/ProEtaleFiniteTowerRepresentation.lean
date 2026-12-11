@@ -96,6 +96,8 @@ private theorem testObject_preservesLimit
     ((profiniteToProEt ⋙ ProEt.forget specZ) ⋙ Over.pullback (toSpecZ Y))
   infer_instance
 
+local instance (Y : Scheme.{u}) : HasCoproducts.{u} (Over Y) := ⟨fun _ ↦ inferInstance⟩
+
 private noncomputable def finiteCopiesOverIso (Y : Scheme.{u}) (E : FintypeCat.{u}) :
     (sigmaConst.obj (Over.mk (𝟙 Y))).obj E ≅
       (ProEt.forget Y).obj ((proEtaleFiniteCopiesFunctor Y).obj E) := by

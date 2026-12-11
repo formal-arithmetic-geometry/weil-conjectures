@@ -9,6 +9,7 @@ public import Mathlib.RingTheory.Ideal.Quotient.Operations
 public import WeilConjectures.Mathlib.Algebra.MvPolynomial.Expand
 public import WeilConjectures.Mathlib.FieldTheory.Finite.Polynomial
 public import WeilConjectures.Mathlib.LinearAlgebra.Lagrange
+public import Mathlib.RingTheory.MvPolynomial.Tower
 
 /-!
 # The algebra of the Frobenius fixed points

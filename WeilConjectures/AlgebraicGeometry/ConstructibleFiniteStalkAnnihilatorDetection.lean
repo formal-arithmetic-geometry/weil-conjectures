@@ -91,6 +91,8 @@ private theorem stalk_annihilator_le_sections {Λ : Type (u + 1)} [CommRing Λ]
       ((((pointSmallEtale (X.algClosurePoint x)).ulift.{u + 1}).sheafFiber
         (A := ModuleCat.{u + 1} Λ)).obj F)) ≤
       ⨅ U : X.Etaleᵒᵖ, Module.annihilator Λ (F.obj.obj U) := by
+  have : Limits.HasLimitsOfSize.{u, u} (ModuleCat.{u + 1} Λ) :=
+    ModuleCat.hasLimitsOfSize.{u, u, u + 1}
   have : CategoryTheory.AB5OfSize.{u, u} (ModuleCat.{u + 1} Λ) :=
     CategoryTheory.AB5OfSize_of_univLE.{u, u, u + 1, u + 1} (ModuleCat.{u + 1} Λ)
   intro r hr

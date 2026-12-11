@@ -122,7 +122,7 @@ theorem alternatingCechComputes
     (orderedRestriction X U F S) (by
       intro p
       simpa only [A, SiteCechComplex.complex, CochainComplex.of_d] using
-        orderedRestriction_comm X U F S p)
+        (orderedRestriction_comm X U F S p).symm)
   have hd : ∀ (p : ℕ) (s : A.X p)
       (t : {t : Fin (p + 2) → I // StrictMono t}),
       (e (p + 1)).hom ((A.d p (p + 1)) s) t =

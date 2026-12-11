@@ -16,6 +16,7 @@ import Mathlib.RingTheory.TensorProduct.Pi
 import Mathlib.RingTheory.Ideal.Quotient.Nilpotent
 import Mathlib.Data.Fintype.Order
 import WeilConjectures.FieldTheory.SeparableSplitPurelyInseparableResidueFields
+import Mathlib.RingTheory.TensorProduct.Finite
 
 /-!
 # Splitting the reduction of a finite algebra after a separable extension

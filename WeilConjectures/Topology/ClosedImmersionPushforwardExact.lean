@@ -11,6 +11,8 @@ import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Zero
 import Mathlib.Topology.Sheaves.Functors
 import WeilConjectures.Topology.AbelianSheafShortExactStalkwise
 import WeilConjectures.Topology.ClosedPushforwardAbelianStalks
+public import Mathlib.Algebra.Category.Grp.Basic
+public import Mathlib.Algebra.Category.Grp.Abelian
 
 /-!
 # Exactness of closed-subset pushforward for abelian sheaves

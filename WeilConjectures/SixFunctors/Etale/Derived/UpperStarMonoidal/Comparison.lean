@@ -161,15 +161,14 @@ noncomputable def derivedTensorRightPullback :
   D((g)^*[A]) ⋙ derivedTensorRightFunctor A Z
 
 /-- The canonical identification `Lg^* Λ_Y ≅ Λ_Z` of the units. -/
-set_option pp.explicit true in
 noncomputable def leftDerivedUpperStarUnitIso : (L((g)^*[A])).obj (𝟙_ _) ≅ 𝟙_ _ :=
   (leftDerivedUpperStarIsoMapDerivedCategory A g).app _ ≪≫
     D((g)^*[A]).mapIso ((DerivedCategory.quotientCompQhIso _).app
       ((HomologicalComplex.single _ (.up ℤ) 0).obj (𝟙_ _))) ≪≫
     ((g)^*[A].mapDerivedCategoryFactors).app _ ≪≫
-    DerivedCategory.Q.mapIso
+    (DerivedCategory.Q.mapIso
       (((HomologicalComplex.singleMapHomologicalComplex (g)^*[A] (.up ℤ) 0).app _) ≪≫
-        (HomologicalComplex.single _ (.up ℤ) 0).mapIso (Functor.Monoidal.εIso (g)^*[A]).symm) ≪≫
+        (HomologicalComplex.single _ (.up ℤ) 0).mapIso (Functor.Monoidal.εIso (g)^*[A]).symm) :) ≪≫
     ((DerivedCategory.quotientCompQhIso _).app
       ((HomologicalComplex.single _ (.up ℤ) 0).obj (𝟙_ _))).symm
 

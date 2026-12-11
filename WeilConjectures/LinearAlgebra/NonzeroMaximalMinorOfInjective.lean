@@ -44,7 +44,7 @@ theorem exists_strictMono_submatrix_det_ne_zero_of_mulVec_injective
     n ≤ p ∧ ∃ r : Fin n → Fin p, StrictMono r ∧
       (B.submatrix r id).det ≠ 0 ∧ (n = 0 → (B.submatrix r id).det = 1) := by
   classical
-  obtain ⟨g, hg⟩ := B.toLin'.exists_leftInverse_of_injective
+  obtain ⟨g, hg⟩ := B.mulVecLin.exists_leftInverse_of_injective
     (LinearMap.ker_eq_bot.mpr hinj)
   let C : Matrix (Fin n) (Fin p) K := LinearMap.toMatrix' g
   have hCB : C * B = 1 := by

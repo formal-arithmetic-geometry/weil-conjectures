@@ -8,6 +8,7 @@ module
 public import WeilConjectures.AlgebraicGeometry.Modules.ClearDenominators
 public import WeilConjectures.AlgebraicGeometry.ProjectiveSpace.AffineImmersion
 public import WeilConjectures.AlgebraicGeometry.ProjectiveSpace.OfInvertible
+public import Mathlib.Data.Fintype.Order
 
 /-!
 # Immersions into projective space from an ample invertible module

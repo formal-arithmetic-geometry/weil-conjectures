@@ -37,15 +37,15 @@ private theorem augmentedLift {C : Type u} [Category.{v} C] [Abelian C]
   let step (n : ℕ)
       (w : Σ' (a : I.cocomplex.X n ⟶ K.X n)
         (b : I.cocomplex.X (n + 1) ⟶ K.X (n + 1)),
-          a ≫ K.d n (n + 1) = I.cocomplex.d n (n + 1) ≫ b) :
+          I.cocomplex.d n (n + 1) ≫ b = a ≫ K.d n (n + 1)) :
       Σ' c : I.cocomplex.X (n + 2) ⟶ K.X (n + 2),
-        w.2.1 ≫ K.d (n + 1) (n + 2) = I.cocomplex.d (n + 1) (n + 2) ≫ c := by
+        I.cocomplex.d (n + 1) (n + 2) ≫ c = w.2.1 ≫ K.d (n + 1) (n + 2) := by
     let c := (I.exact_succ n).descToInjective
       (w.2.1 ≫ K.d (n + 1) (n + 2)) (by
         dsimp
-        rw [← Category.assoc, ← w.2.2, Category.assoc, K.d_comp_d, comp_zero])
-    exact ⟨c, ((I.exact_succ n).comp_descToInjective _ _).symm⟩
-  refine ⟨CochainComplex.mkHom _ _ z o ho.symm step, ?_⟩
+        rw [← Category.assoc, w.2.2, Category.assoc, K.d_comp_d, comp_zero])
+    exact ⟨c, (I.exact_succ n).comp_descToInjective _ _⟩
+  refine ⟨CochainComplex.mkHom _ _ z o ho step, ?_⟩
   simpa only [CochainComplex.mkHom_f_0] using hz
 
 namespace AlgebraicGeometry.Scheme.Modules

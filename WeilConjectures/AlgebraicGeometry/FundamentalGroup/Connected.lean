@@ -79,7 +79,7 @@ theorem connectedSpace_of_isConnected (P : Y.FiniteEtale) [IsConnected P] :
   rw [connectedSpace_iff_clopen]
   refine ⟨(nonempty_fiber_iff s P).1 ((not_initial_iff_fiber_nonempty (fiber s) P).1
     IsConnected.notInitial), fun V hV ↦ ?_⟩
-  rw [or_iff_not_imp_left, ← ne_eq, ← Set.ne_empty_iff_nonempty]
+  rw [or_iff_not_imp_left, ← ne_eq, Set.ne_empty_iff_nonempty]
   intro hne
   let V' : P.obj.left.Opens := ⟨V, hV.isOpen⟩
   have hni : IsInitial (ofIsClopen P V' hV.isClosed) → False := by

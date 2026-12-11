@@ -72,6 +72,8 @@ instance isIso_unitSection (s : Spec (.of K) ⟶ Z) : IsIso (unitSection l s) :=
   · have h' := congrArg (fun f : (adicConstantSheaf l (Spec (.of K))).obj.obj
       (op (Scheme.ProEt.mk (𝟙 _))) ↦ f.down.val (IsLocalRing.closedPoint K)) h
     simp only [adicConstantSheaf_one_app] at h'
+    rw [Subalgebra.coe_algebraMap, Subalgebra.coe_algebraMap, _root_.algebraMap_apply,
+      _root_.algebraMap_apply] at h'
     exact ULift.ext (by simpa using h')
   · refine ⟨ULift.up (f.down.val (IsLocalRing.closedPoint K)), ?_⟩
     rw [adicConstantSheaf_one_app]

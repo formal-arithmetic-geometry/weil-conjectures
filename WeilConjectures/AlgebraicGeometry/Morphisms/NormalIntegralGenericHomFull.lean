@@ -11,6 +11,7 @@ public import Mathlib.AlgebraicGeometry.Morphisms.Etale
 public import Mathlib.AlgebraicGeometry.Morphisms.Finite
 
 import WeilConjectures.Mathlib.AlgebraicGeometry.Normalization
+public import Mathlib.RingTheory.IntegralClosure.IntegrallyClosed
 
 /-!
 # Fullness of finite étale restriction to the generic point
