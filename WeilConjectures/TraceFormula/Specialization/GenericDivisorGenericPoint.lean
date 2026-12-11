@@ -103,7 +103,7 @@ lemma specializes_eq_or_eq_genericPoint {X : Scheme.{u}} (hX : IsNormalScheme X)
       have hxf : x ∉ X.basicOpen h := (X.mem_zeroLocus_iff _ x).1 hx h rfl
       rw [fromSpecStalk_closedPoint] at hq
       refine hxf (hq ▸ ((genericPoint_spec X).mem_open_set_iff (X.basicOpen h).isOpen).2 ?_)
-      rw [Set.univ_inter, Set.ne_empty_iff_nonempty, Ne, ← Opens.coe_bot, SetLike.coe_set_eq,
+      rw [Set.univ_inter, ← Set.ne_empty_iff_nonempty, Ne, ← Opens.coe_bot, SetLike.coe_set_eq,
         basicOpen_eq_bot_iff]
       exact hh
     · rw [← hq]

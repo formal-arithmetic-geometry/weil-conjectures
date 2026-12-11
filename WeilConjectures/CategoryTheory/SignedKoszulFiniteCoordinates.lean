@@ -395,7 +395,7 @@ theorem exists_ringedSignedKoszulFiniteCoordinates
     by_cases hI : I = ∅
     · subst I
       simp [e, Category.assoc]
-    · have hcard : I.card ≠ 0 := Finset.card_ne_zero.mpr (Finset.ne_empty_iff_nonempty.mpr hI)
+    · have hcard : I.card ≠ 0 := Finset.card_ne_zero.mpr (Finset.ne_empty_iff_nonempty.mp hI)
       have hdeg : q ≠ q + (I.card : ℤ) := by omega
       simp [e, Category.assoc, Ne.symm hI, hdeg]
   refine ⟨c, step, inclusion, hd, hm, hstep, hecol, hn, ?_, ?_⟩

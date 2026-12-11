@@ -139,7 +139,7 @@ variable {K : Type*} [Field K] [IsAlgClosed K] {n : Type*} [Fintype n] [Decidabl
 power sum of the roots of its characteristic polynomial, counted with multiplicity. -/
 theorem Matrix.trace_pow_eq_sum_pow_roots_charpoly (A : Matrix n n K) (m : ℕ) :
     (A ^ m).trace = (A.charpoly.roots.map (· ^ m)).sum := by
-  rw [← Matrix.charpoly_mulVecLin A, ← LinearMap.trace_pow_eq_sum_pow_roots_charpoly A.toLin' m,
+  rw [← Matrix.charpoly_mulVecLin A, ← LinearMap.trace_pow_eq_sum_pow_roots_charpoly A.mulVecLin m,
     ← Matrix.mulVecLin_pow, Matrix.trace_mulVecLin_eq]
 
 /-- Over an algebraically closed field, the reciprocal characteristic polynomial

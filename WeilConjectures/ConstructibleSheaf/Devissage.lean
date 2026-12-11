@@ -76,7 +76,7 @@ lemma exists_lt_diff_subset_stratum (U : TopologicalSpace.Opens X) (hU : U ≠ �
     ∃ U' : TopologicalSpace.Opens X, U < U' ∧ ∃ k, (U' : Set X) \ U ⊆ S.stratum k := by
   set C := (U : Set X)ᶜ
   have hC : C.Nonempty := by
-    rw [Set.ne_empty_iff_nonempty, Ne, Set.compl_empty_iff]
+    rw [← Set.ne_empty_iff_nonempty, Ne, Set.compl_empty_iff]
     exact fun h ↦ hU (TopologicalSpace.Opens.coe_eq_univ.mp h)
   have : Nonempty C := hC.to_subtype
   let s : Fin S.n → Set C := fun k ↦ Subtype.val ⁻¹' S.stratum k

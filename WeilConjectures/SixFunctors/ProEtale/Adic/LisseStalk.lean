@@ -328,7 +328,8 @@ theorem IsAdicLisseSheaf.eq_zero_of_eqvGen_globalSectionsToUpperStar_eq_zero {Y 
         exact hstalk s hs
       have : (M i).map (PadicAlgCl.locallyFiniteFunctionsEval v) = 0 := by
         have h0' : ((M i).map (PadicAlgCl.locallyFiniteFunctionsEval v)).rank = 0 := h0
-        rw [Matrix.rank, Submodule.finrank_eq_zero, LinearMap.range_eq_bot] at h0'
+        rw [← Matrix.finrank_range_mulVecLin, Submodule.finrank_eq_zero,
+          LinearMap.range_eq_bot] at h0'
         exact Matrix.toLin'.injective (by rw [map_zero]; exact h0')
       exact congrArg (fun N ↦ N a b) this
     have : (eU i).inv ≫ (f i)^*ᵃ[l].map β ≫ (e i).some.hom = 0 := by

@@ -62,8 +62,8 @@ theorem exists_cokernel_iso_of_isIso_entry [HasCokernels C] {m n : ℕ}
     (biproduct.whiskerEquiv (finSuccAboveEquiv a) fun _ ↦ Iso.refl U).symm
   let e₁ := cokernelIsoOfIsIsoCompπ _ (biproduct.ι (fun _ : Fin (m + 1) ↦ U) b ≫ f) a
   refine ⟨eS.hom ≫ fromSubtypeCokernel _ f b ≫ e₁.hom ≫ eT.hom, ⟨?_⟩⟩
-  exact cokernelIsoCokernelFromSubtype _ f b ≪≫ (cokernelCompIsIso _ (e₁.hom ≫ eT.hom)).symm ≪≫
-    (cokernelEpiComp eS.hom _).symm
+  exact cokernelIsoCokernelFromSubtype _ f b ≪≫ (cokernelCompIsIso (e₁.hom ≫ eT.hom) _).symm ≪≫
+    (cokernelEpiComp _ eS.hom).symm
 
 /-! ### Invariance of the exponent of a finite power -/
 

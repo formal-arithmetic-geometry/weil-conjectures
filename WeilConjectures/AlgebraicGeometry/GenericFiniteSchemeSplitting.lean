@@ -134,7 +134,7 @@ theorem exists_dense_open_finite_scheme_splitting
   let U := S.basicOpen c
   have hU_dense : Dense (U : Set S) := by
     apply U.isOpen.dense
-    rw [Set.ne_empty_iff_nonempty, Ne, TopologicalSpace.Opens.coe_eq_empty,
+    rw [← Set.ne_empty_iff_nonempty, Ne, TopologicalSpace.Opens.coe_eq_empty,
       basicOpen_eq_bot_iff]
     exact hc
   let : IsFinite p := hpfin

@@ -204,7 +204,7 @@ private theorem higherDirectImage_constructible
     · exact ⟨0, Fin.elim0, fun k ↦ k.elim0, by simp [hO₀], fun k ↦ k.elim0, fun k ↦ k.elim0⟩
     obtain ⟨O, hO, hne, V, ι, hι, hrange, hF⟩ :=
       higherDirectImage_generic_stratum ℓ A f F hF q hq
-        O₀.isOpen.isClosed_compl (Set.ne_empty_iff_nonempty.2 hO₀)
+        O₀.isOpen.isClosed_compl (Set.ne_empty_iff_nonempty.1 hO₀)
     obtain ⟨n, str, hlc, hcov, hdisj, himm⟩ := ih (O₀ ⊔ ⟨O, hO⟩) (by
       refine lt_of_le_of_ne le_sup_left fun heq ↦ ?_
       obtain ⟨q, hq, hqO⟩ := hne

@@ -120,7 +120,7 @@ private theorem exists_nonzero_minor
   have : Module.Finite K N := Module.Finite.of_basis bn
   have hspan : Submodule.span K (Set.range A.row) = ⊤ := by
     apply Submodule.eq_top_of_finrank_eq
-    rw [← A.finrank_span_range_row, A.rank_eq_finrank_range_toLin bn bm]
+    rw [A.finrank_span_range_row, A.rank_eq_finrank_range_toLin bn bm]
     rw [Matrix.toLin_toMatrix, LinearMap.finrank_range_of_inj hu]
     rw [Module.finrank_eq_card_basis bm, Module.finrank_pi, Fintype.card_fin]
   let b := Basis.ofSpan hspan.ge

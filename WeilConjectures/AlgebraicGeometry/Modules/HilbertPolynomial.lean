@@ -639,7 +639,7 @@ theorem exists_polynomial_eulerChar_tensorObj_tensorPow (hℒ : IsAmple (X ↘ S
   | zero =>
     have hUe : ((U : Set X)ᶜ : Set X) = ∅ := by
       by_contra h
-      obtain ⟨z, hz⟩ := Set.ne_empty_iff_nonempty.mpr h
+      obtain ⟨z, hz⟩ := Set.ne_empty_iff_nonempty.mp h
       have : Nonempty (IrreducibleCloseds ((U : Set X)ᶜ : Set X)) :=
         ⟨⟨closure {⟨z, hz⟩}, isIrreducible_singleton.closure, isClosed_closure⟩⟩
       exact (not_lt.mpr (Order.krullDim_nonneg (α := IrreducibleCloseds ((U : Set X)ᶜ : Set X))))

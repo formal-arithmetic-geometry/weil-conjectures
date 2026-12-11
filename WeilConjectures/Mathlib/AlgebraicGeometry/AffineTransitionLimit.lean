@@ -297,9 +297,9 @@ noncomputable def ofIsAffine : S.NoetherianApproximation where
   I := {A : Subalgebra ℤ Γ(S, ⊤) // A.FG}ᵒᵖ
   D := (CommRingCat.fgSubalgebraDiagram Γ(S, ⊤)).op ⋙ Scheme.Spec
   locallyOfFiniteType_obj i :=
-    have : Algebra.FiniteType ℤ i.unop.1 := (Subalgebra.fg_iff_finiteType _).mp i.unop.2
-    inferInstanceAs (LocallyOfFiniteType (specULiftZIsTerminal.from (Spec (.of i.unop.1))))
-  compactSpace_obj i := inferInstanceAs (CompactSpace (Spec (CommRingCat.of i.unop.1)))
+    have : Algebra.FiniteType ℤ i.unop.val := (Subalgebra.fg_iff_finiteType _).mp i.unop.property
+    inferInstanceAs (LocallyOfFiniteType (specULiftZIsTerminal.from (Spec (.of i.unop.val))))
+  compactSpace_obj i := inferInstanceAs (CompactSpace (Spec (CommRingCat.of i.unop.val)))
   isAffineHom_map f := inferInstanceAs (IsAffineHom (Spec.map _))
   π := (Functor.const _).map S.isoSpec.hom ≫
     (Scheme.Spec.mapCone (CommRingCat.fgSubalgebraCocone Γ(S, ⊤)).op).π
@@ -360,9 +360,9 @@ lemma glueMorphisms_compat {i₀ : I} {σ : Type*} {U : σ → (D.obj i₀).Open
         (s.π.app i₀ ⁻¹ᵁ U a).ι) t) ∈ U a ⊓ U b := by
     constructor
     · rw [Scheme.Hom.comp_apply]
-      exact (pullback.fst ((s.π.app i₀ ⁻¹ᵁ U a).ι) ((s.π.app i₀ ⁻¹ᵁ U b).ι) t).2
+      exact (pullback.fst ((s.π.app i₀ ⁻¹ᵁ U a).ι) ((s.π.app i₀ ⁻¹ᵁ U b).ι) t).property
     · rw [hq', Scheme.Hom.comp_apply]
-      exact (pullback.snd ((s.π.app i₀ ⁻¹ᵁ U a).ι) ((s.π.app i₀ ⁻¹ᵁ U b).ι) t).2
+      exact (pullback.snd ((s.π.app i₀ ⁻¹ᵁ U a).ι) ((s.π.app i₀ ⁻¹ᵁ U b).ι) t).property
   have h0 : ∀ (x : σ), (h x).lift (opensCone D s i₀ (U x)) ≫
       (c.π.app i₀ ⁻¹ᵁ U x).ι ≫ c.π.app i₀ = (s.π.app i₀ ⁻¹ᵁ U x).ι ≫ s.π.app i₀ :=
     fun x ↦ lift_opensCone_ι_comp D (h x) s (Over.mk (𝟙 i₀))
@@ -438,7 +438,7 @@ noncomputable def isLimitOfIsLimitOpensCone [IsCofiltered I] (i₀ : I) {σ : Ty
       rw [Scheme.Opens.range_ι]
       change (((s.π.app i₀ ⁻¹ᵁ U a).ι ≫ m) ≫ c.π.app i₀) t ∈ U a
       rw [Category.assoc, hm i₀]
-      exact t.2
+      exact t.property
     have hma : IsOpenImmersion.lift ((c.π.app i₀ ⁻¹ᵁ U a).ι)
         ((s.π.app i₀ ⁻¹ᵁ U a).ι ≫ m) hrange = (h a).lift (opensCone D s i₀ (U a)) := by
       apply (h a).hom_ext
@@ -540,10 +540,11 @@ noncomputable def isLimitWc : IsLimit E.Wc :=
 
 instance (j : Over E.i₀) : CompactSpace (E.WD.obj j) :=
   isCompact_iff_compactSpace.mp
-    (QuasiCompact.isCompact_preimage (f := E.N.D.map j.hom) _ E.W₀.2 E.hW₀c)
+    (QuasiCompact.isCompact_preimage (f := E.N.D.map j.hom) _ E.W₀.is_open' E.hW₀c)
 
 instance (j : Over E.i₀) : IsLocallyNoetherian (E.WD.obj j) := by
-  have : IsLocallyNoetherian (E.N.D.obj j.left) := (E.N.isNoetherian_obj j.left).1
+  have : IsLocallyNoetherian (E.N.D.obj j.left) :=
+    (E.N.isNoetherian_obj j.left).toIsLocallyNoetherian
   exact isLocallyNoetherian_of_isOpenImmersion (Scheme.Opens.ι _)
 
 /-- (Implementation) The restriction of a section of `V` to `W`, viewed inside the limit of
@@ -665,7 +666,7 @@ noncomputable def Stage.ρRes (T : E.Stage) (l : Fin E.n) :
   T.ρ ≫ (E.WD.obj T.j).presheaf.map (homOfLE le_top).op
 
 @[simp] lemma Stage.ρRes_apply (T : E.Stage) (l : Fin E.n) (a : ↥T.A) :
-    (T.ρRes l).hom a = ((E.WD.obj T.j).presheaf.map (homOfLE le_top).op).hom a.1.2 := rfl
+    (T.ρRes l).hom a = ((E.WD.obj T.j).presheaf.map (homOfLE le_top).op).hom a.val.2 := rfl
 
 /-- (Implementation) The image of `W = U ⊓ V` in `X`. -/
 lemma opensRange_WUι_comp_Uι (E : ExtensionData.{u}) :
@@ -719,18 +720,18 @@ lemma Stage.isLocalization_away (T : E.Stage) (l : Fin E.n) :
       ((E.WD.obj T.j).presheaf.map (homOfLE le_top).op).hom p.2
     exact hres.symm
   · -- The second components agree after multiplication by a power of `r l`.
-    have hres : a.1.2 |_ (E.WD.obj T.j).basicOpen (T.r l) =
-        a'.1.2 |_ (E.WD.obj T.j).basicOpen (T.r l) := hd
+    have hres : a.val.2 |_ (E.WD.obj T.j).basicOpen (T.r l) =
+        a'.val.2 |_ (E.WD.obj T.j).basicOpen (T.r l) := hd
     obtain ⟨k, hk⟩ := exists_of_res_eq_of_qcqs_of_top (X := E.WD.obj T.j)
-      (f := a.1.2) (g := a'.1.2) (s := T.r l) hres
-    have hk' : T.r l ^ k * (a.1.2 - a'.1.2) = 0 := by
+      (f := a.val.2) (g := a'.val.2) (s := T.r l) hres
+    have hk' : T.r l ^ k * (a.val.2 - a'.val.2) = 0 := by
       rw [mul_sub, sub_eq_zero]
       exact hk
     -- Push down to the intersection `W` and cancel the first components there.
-    have hV0 : E.sV (E.b l ^ k * (a.1.1 - a'.1.1)) = 0 := by
+    have hV0 : E.sV (E.b l ^ k * (a.val.1 - a'.val.1)) = 0 := by
       have ht := congrArg (E.t T.j) hk'
       rw [map_mul, map_pow, map_zero, T.hr] at ht
-      rw [map_mul, map_pow, map_sub, T.hA _ a.2, T.hA _ a'.2, ← map_sub]
+      rw [map_mul, map_pow, map_sub, T.hA _ a.property, T.hA _ a'.property, ← map_sub]
       exact ht
     obtain ⟨K, hK⟩ := E.exists_pow_mul_eq_zero_of_sV_eq_zero l hV0
     refine ⟨K + k, Subtype.ext (Prod.ext ?_ ?_)⟩
@@ -849,12 +850,12 @@ instance (j : Over E.i₀) :
 instance : CompactSpace E.Wc.pt := by
   have := isAffineHom_π_app E.N.D E.cone E.N.isLimit E.i₀
   exact isCompact_iff_compactSpace.mp
-    (QuasiCompact.isCompact_preimage (f := E.N.π.app E.i₀) _ E.W₀.2 E.hW₀c)
+    (QuasiCompact.isCompact_preimage (f := E.N.π.app E.i₀) _ E.W₀.is_open' E.hW₀c)
 
 instance : QuasiSeparatedSpace E.Wc.pt := by
   have : QuasiSeparatedSpace E.U.toScheme :=
-    (isQuasiSeparated_iff_quasiSeparatedSpace _ E.U.2).mp (.of_quasiSeparatedSpace _)
-  exact (isQuasiSeparated_iff_quasiSeparatedSpace _ E.WU.2).mp (.of_quasiSeparatedSpace _)
+    (isQuasiSeparated_iff_quasiSeparatedSpace _ E.U.is_open').mp (.of_quasiSeparatedSpace _)
+  exact (isQuasiSeparated_iff_quasiSeparatedSpace _ E.WU.is_open').mp (.of_quasiSeparatedSpace _)
 
 variable (E) in
 /-- (Implementation) Restricting a global section of `W` to the basic open of `sV (b l)`
@@ -1024,7 +1025,7 @@ lemma PreStage.exists_finset_hgen (P : E.PreStage) (l : Fin E.n) :
   have hft : Algebra.FiniteType ℤ Γ(E.WD.obj P.j, (E.WD.obj P.j).basicOpen (P.r l)) :=
     IsAffineOpen.algebra_finiteType_of_locallyOfFiniteType
       (f := specULiftZIsTerminal.from (E.WD.obj P.j)) (P.haff l)
-  obtain ⟨s₀, hs₀⟩ := hft.1
+  obtain ⟨s₀, hs₀⟩ := hft.out
   choose m p hp₁ hp₂ using fun z : s₀ ↦
     E.exists_mem_fiberProduct_res_eq_mul_pow (P.hr l) (z : _)
   refine ⟨s₀.attach.image p, fun q hq ↦ ?_, ?_⟩
@@ -1355,7 +1356,7 @@ noncomputable def Stage.Hom.algHom {T T' : E.Stage} (f : T ⟶ T') :
     CommRingCat.of ↥T'.A ⟶ CommRingCat.of ↥T.A :=
   CommRingCat.ofHom
     ((AlgHom.codRestrict ((resAlgHom f.base).comp T'.A.val) T.A
-      (fun a ↦ f.map_mem _ a.2)).toRingHom)
+      (fun a ↦ f.map_mem _ a.property)).toRingHom)
 
 @[simp] lemma Stage.Hom.algHom_coe {T T' : E.Stage} (f : T ⟶ T') (a : ↥T'.A) :
     ((f.algHom a : ↥T.A) : Γ(E.X, E.V) × Γ(E.WD.obj T.j, ⊤)) =
@@ -1552,7 +1553,7 @@ lemma Stage.ζ_toSpecΓ_SpecMap_φ (T : E.Stage) :
   congr 2
   ext a
   rw [CommRingCat.comp_apply, CommRingCat.comp_apply]
-  exact T.hA _ a.2
+  exact T.hA _ a.property
 
 /-- (Implementation) The open cover of `X` by `U` and `V`. -/
 noncomputable def cover (E : ExtensionData.{u}) : E.X.OpenCover :=
@@ -1900,7 +1901,7 @@ lemma exists_hom_algHom_eq (E : ExtensionData.{u}) (T : E.Stage) (a b : ↥T.A)
     ∃ (T' : E.Stage) (f : T' ⟶ T), f.algHom a = f.algHom b := by
   have ht : E.t T.j (a : Γ(E.X, E.V) × Γ(E.WD.obj T.j, ⊤)).2 =
       E.t T.j (b : Γ(E.X, E.V) × Γ(E.WD.obj T.j, ⊤)).2 := by
-    rw [← T.hA _ a.2, ← T.hA _ b.2, h]
+    rw [← T.hA _ a.property, ← T.hA _ b.property, h]
   have hcpt : IsCompact ((⊤ : (E.WD.obj T.j).Opens) : Set (E.WD.obj T.j)) := isCompact_univ
   obtain ⟨j', k, hk⟩ := exists_app_map_eq_map_of_isLimit E.WD E.Wc E.isLimitWc hcpt _ _ ht
   -- Stated for a general subalgebra `A'`: at `A' = ⊥`, unifying `hk` with the goal is very
@@ -2079,7 +2080,7 @@ private lemma nonempty_noetherianApproximation_finsetSup {X : Scheme.{u}}
       rw [Finset.sup_insert, id]
       set Y : X.Opens := a ⊔ s.sup id with hYdef
       have : QuasiSeparatedSpace Y.toScheme :=
-        (isQuasiSeparated_iff_quasiSeparatedSpace _ Y.2).mp (.of_quasiSeparatedSpace _)
+        (isQuasiSeparated_iff_quasiSeparatedSpace _ Y.is_open').mp (.of_quasiSeparatedSpace _)
       set U : Y.toScheme.Opens := Y.ι ⁻¹ᵁ (s.sup id) with hUdef
       set V : Y.toScheme.Opens := Y.ι ⁻¹ᵁ a with hVdef
       have hUV : U ⊔ V = ⊤ := by
@@ -2101,7 +2102,8 @@ private lemma nonempty_noetherianApproximation_finsetSup {X : Scheme.{u}}
         isCompact_finset_sup s fun V hV ↦ (hsaff V hV).isCompact
       have hinfc : IsCompact (((s.sup id ⊓ a : X.Opens)) : Set X) := by
         rw [TopologicalSpace.Opens.coe_inf]
-        exact QuasiSeparatedSpace.inter_isCompact _ _ (s.sup id).2 hsc a.2 haff.isCompact
+        exact QuasiSeparatedSpace.inter_isCompact _ _ (s.sup id).is_open' hsc a.is_open'
+            haff.isCompact
       have hUVc : IsCompact ((U ⊓ V : Y.toScheme.Opens) : Set Y.toScheme) := by
         have he : (U ⊓ V : Y.toScheme.Opens) = Y.ι ⁻¹ᵁ (s.sup id ⊓ a) := by
           rw [hUdef, hVdef, Scheme.Hom.preimage_inf]
@@ -2510,6 +2512,60 @@ variable (D) in
     baseChangeDiagram D p ⟶ (Functor.const (Over i)).obj (D.obj i) where
   app j := pullback.fst _ _ ≫ p
 
+omit [IsCofiltered I] [∀ {i j : I} (f : i ⟶ j), IsAffineHom (D.map f)] in
+/-- (Implementation) The last step of `exists_iso_of_isPullback`: an isomorphism of the base
+changes to a stage `j` that is compatible with `X` transports to arbitrary models of these base
+changes. -/
+private lemma exists_iso_of_isPullback_of_iso {X : Scheme.{u}} {g : X ⟶ c.pt} {k : I}
+    {Y₁ Y₂ : Scheme.{u}} {p₁ : Y₁ ⟶ D.obj k} {p₂ : Y₂ ⟶ D.obj k} {h₁ : X ⟶ Y₁} {h₂ : X ⟶ Y₂}
+    (H₁ : IsPullback h₁ g p₁ (c.π.app k)) (H₂ : IsPullback h₂ g p₂ (c.π.app k)) (j : Over k)
+    (V : (baseChangeDiagram D p₁).obj j ≅ (baseChangeDiagram D p₂).obj j)
+    (hVsnd : V.hom ≫ pullback.snd p₂ (D.map j.hom) = pullback.snd p₁ (D.map j.hom))
+    (hcompat : (H₁.isoPullback.hom ≫ (baseChangeCone D c p₁).π.app j) ≫ V.hom =
+      H₂.isoPullback.hom ≫ (baseChangeCone D c p₂).π.app j)
+    {Y₁' Y₂' : Scheme.{u}} {p₁' : Y₁' ⟶ D.obj j.left} {q₁ : Y₁' ⟶ Y₁}
+    {p₂' : Y₂' ⟶ D.obj j.left} {q₂ : Y₂' ⟶ Y₂} {h₁' : X ⟶ Y₁'} {h₂' : X ⟶ Y₂'}
+    (HH₁ : IsPullback q₁ p₁' p₁ (D.map j.hom)) (hh₁ : h₁' ≫ q₁ = h₁)
+    (hh₁' : h₁' ≫ p₁' = g ≫ c.π.app j.left)
+    (HH₂ : IsPullback q₂ p₂' p₂ (D.map j.hom)) (hh₂ : h₂' ≫ q₂ = h₂)
+    (hh₂' : h₂' ≫ p₂' = g ≫ c.π.app j.left) :
+    ∃ e : Y₁' ≅ Y₂', e.hom ≫ p₂' = p₁' ∧ h₁' ≫ e.hom = h₂' := by
+  have hi₁fst : H₁.isoPullback.hom ≫ pullback.fst p₁ (c.π.app k) = h₁ :=
+    IsPullback.isoPullback_hom_fst _
+  have hi₁snd : H₁.isoPullback.hom ≫ pullback.snd p₁ (c.π.app k) = g :=
+    IsPullback.isoPullback_hom_snd _
+  have hi₂fst : H₂.isoPullback.hom ≫ pullback.fst p₂ (c.π.app k) = h₂ :=
+    IsPullback.isoPullback_hom_fst _
+  have hi₂snd : H₂.isoPullback.hom ≫ pullback.snd p₂ (c.π.app k) = g :=
+    IsPullback.isoPullback_hom_snd _
+  have hα₁fst : HH₁.isoPullback.hom ≫ pullback.fst p₁ (D.map j.hom) = q₁ :=
+    IsPullback.isoPullback_hom_fst _
+  have hα₁snd : HH₁.isoPullback.hom ≫ pullback.snd p₁ (D.map j.hom) = p₁' :=
+    IsPullback.isoPullback_hom_snd _
+  have hα₂fst : HH₂.isoPullback.hom ≫ pullback.fst p₂ (D.map j.hom) = q₂ :=
+    IsPullback.isoPullback_hom_fst _
+  have hα₂snd : HH₂.isoPullback.hom ≫ pullback.snd p₂ (D.map j.hom) = p₂' :=
+    IsPullback.isoPullback_hom_snd _
+  have hh₁α : h₁' ≫ HH₁.isoPullback.hom =
+      H₁.isoPullback.hom ≫ (baseChangeCone D c p₁).π.app j := by
+    apply pullback.hom_ext
+    · rw [Category.assoc, hα₁fst, hh₁, Category.assoc, baseChangeCone_π_app_fst, hi₁fst]
+    · rw [Category.assoc, hα₁snd, hh₁', Category.assoc, baseChangeCone_π_app_snd,
+        ← Category.assoc, hi₁snd]
+  have hh₂α : h₂' ≫ HH₂.isoPullback.hom =
+      H₂.isoPullback.hom ≫ (baseChangeCone D c p₂).π.app j := by
+    apply pullback.hom_ext
+    · rw [Category.assoc, hα₂fst, hh₂, Category.assoc, baseChangeCone_π_app_fst, hi₂fst]
+    · rw [Category.assoc, hα₂snd, hh₂', Category.assoc, baseChangeCone_π_app_snd,
+        ← Category.assoc, hi₂snd]
+  refine ⟨HH₁.isoPullback ≪≫ V ≪≫ HH₂.isoPullback.symm, ?_, ?_⟩
+  · change HH₁.isoPullback.hom ≫ V.hom ≫ HH₂.isoPullback.inv ≫ p₂' = p₁'
+    rw [show HH₂.isoPullback.inv ≫ p₂' = pullback.snd p₂ (D.map j.hom) by
+      rw [Iso.inv_comp_eq, hα₂snd], hVsnd, hα₁snd]
+  · change h₁' ≫ HH₁.isoPullback.hom ≫ V.hom ≫ HH₂.isoPullback.inv = h₂'
+    rw [← Category.assoc, ← Category.assoc, hh₁α, hcompat, ← hh₂α, Category.assoc,
+      Iso.hom_inv_id, Category.comp_id]
+
 include hc in
 /-- (Implementation) **Two finite-stage models of a scheme over the limit become isomorphic at
 a later stage.** -/
@@ -2701,35 +2757,8 @@ lemma exists_iso_of_isPullback {X : Scheme.{u}} {g : X ⟶ c.pt} {k : I}
     · rw [Category.assoc, Category.assoc, hV₁snd, baseChangeCone_π_app_snd, ← Category.assoc,
         hi₁snd, Category.assoc, baseChangeCone_π_app_snd, ← Category.assoc, hi₂snd]
   -- transport to arbitrary models of the base changes
-  refine ⟨j₇.left, j₇.hom, ?_⟩
-  intro Y₁' Y₂' p₁' q₁ p₂' q₂ h₁' h₂' HH₁ hh₁ hh₁' HH₂ hh₂ hh₂'
-  have hα₁fst : HH₁.isoPullback.hom ≫ pullback.fst p₁ (D.map j₇.hom) = q₁ :=
-    IsPullback.isoPullback_hom_fst _
-  have hα₁snd : HH₁.isoPullback.hom ≫ pullback.snd p₁ (D.map j₇.hom) = p₁' :=
-    IsPullback.isoPullback_hom_snd _
-  have hα₂fst : HH₂.isoPullback.hom ≫ pullback.fst p₂ (D.map j₇.hom) = q₂ :=
-    IsPullback.isoPullback_hom_fst _
-  have hα₂snd : HH₂.isoPullback.hom ≫ pullback.snd p₂ (D.map j₇.hom) = p₂' :=
-    IsPullback.isoPullback_hom_snd _
-  have hh₁α : h₁' ≫ HH₁.isoPullback.hom =
-      H₁.isoPullback.hom ≫ (baseChangeCone D c p₁).π.app j₇ := by
-    apply pullback.hom_ext
-    · rw [Category.assoc, hα₁fst, hh₁, Category.assoc, baseChangeCone_π_app_fst, hi₁fst]
-    · rw [Category.assoc, hα₁snd, hh₁', Category.assoc, baseChangeCone_π_app_snd,
-        ← Category.assoc, hi₁snd]
-  have hh₂α : h₂' ≫ HH₂.isoPullback.hom =
-      H₂.isoPullback.hom ≫ (baseChangeCone D c p₂).π.app j₇ := by
-    apply pullback.hom_ext
-    · rw [Category.assoc, hα₂fst, hh₂, Category.assoc, baseChangeCone_π_app_fst, hi₂fst]
-    · rw [Category.assoc, hα₂snd, hh₂', Category.assoc, baseChangeCone_π_app_snd,
-        ← Category.assoc, hi₂snd]
-  refine ⟨HH₁.isoPullback ≪≫ ⟨V₁, V₂, hVV₁, hVV₂⟩ ≪≫ HH₂.isoPullback.symm, ?_, ?_⟩
-  · change HH₁.isoPullback.hom ≫ V₁ ≫ HH₂.isoPullback.inv ≫ p₂' = p₁'
-    rw [show HH₂.isoPullback.inv ≫ p₂' = pullback.snd p₂ (D.map j₇.hom) by
-      rw [Iso.inv_comp_eq, hα₂snd], hV₁snd, hα₁snd]
-  · change h₁' ≫ HH₁.isoPullback.hom ≫ V₁ ≫ HH₂.isoPullback.inv = h₂'
-    rw [← Category.assoc, ← Category.assoc, hh₁α, hcompat, ← hh₂α, Category.assoc,
-      Iso.hom_inv_id, Category.comp_id]
+  exact ⟨j₇.left, j₇.hom, fun HH₁ hh₁ hh₁' HH₂ hh₂ hh₂' ↦ exists_iso_of_isPullback_of_iso H₁ H₂
+    j₇ ⟨V₁, V₂, hVV₁, hVV₂⟩ hV₁snd hcompat HH₁ hh₁ hh₁' HH₂ hh₂ hh₂'⟩
 
 variable (D c) in
 /-- (Implementation) The comparison morphism to the base change of a finite-stage model. -/
@@ -3107,7 +3136,8 @@ lemma descendsToStage_finsetSup {X : Scheme.{u}} [QuasiSeparatedSpace X] {i₀ :
         isCompact_finset_sup s fun W hW ↦ (hsaff W hW).1.isCompact
       have hinfc : IsCompact (((s.sup id ⊓ a : X.Opens)) : Set X) := by
         rw [TopologicalSpace.Opens.coe_inf]
-        exact QuasiSeparatedSpace.inter_isCompact _ _ (s.sup id).2 hsc a.2 haff.isCompact
+        exact QuasiSeparatedSpace.inter_isCompact _ _ (s.sup id).is_open' hsc a.is_open'
+            haff.isCompact
       have hUVc : IsCompact ((U ⊓ V : Z.toScheme.Opens) : Set Z.toScheme) := by
         have he : (U ⊓ V : Z.toScheme.Opens) = Z.ι ⁻¹ᵁ (s.sup id ⊓ a) := by
           rw [hUdef, hVdef, Scheme.Hom.preimage_inf]
@@ -3588,9 +3618,10 @@ lemma exists_isAffineOpen_preimage {i₀ : I} {W : (D.obj i₀).Opens}
     (hWc : IsCompact (W : Set (D.obj i₀))) (hW : IsAffineOpen (c.π.app i₀ ⁻¹ᵁ W)) :
     ∃ j : Over i₀, IsAffineOpen (D.map j.hom ⁻¹ᵁ W) := by
   have (j : Over i₀) : CompactSpace ((opensDiagram D i₀ W).obj j) :=
-    isCompact_iff_compactSpace.mp (QuasiCompact.isCompact_preimage _ W.2 hWc)
+    isCompact_iff_compactSpace.mp (QuasiCompact.isCompact_preimage _ W.is_open' hWc)
   have (j : Over i₀) : QuasiSeparatedSpace ((opensDiagram D i₀ W).obj j) :=
-    (isQuasiSeparated_iff_quasiSeparatedSpace _ (D.map _ ⁻¹ᵁ _).2).mp (.of_quasiSeparatedSpace _)
+    (isQuasiSeparated_iff_quasiSeparatedSpace _ (D.map _ ⁻¹ᵁ _).is_open').mp
+        (.of_quasiSeparatedSpace _)
   have : IsAffine (opensCone D c i₀ W).pt := hW
   exact Scheme.exists_isAffine_of_isLimit _ _ (isLimitOpensCone D c hc i₀ W)
 
@@ -3828,8 +3859,8 @@ theorem Scheme.exists_isSeparated_of_isLimit [c.pt.IsSeparated] :
   have haff : ∀ a, IsAffineOpen (U a) := fun a ↦ isAffineOpen_opensRange _
   have hcov : TopologicalSpace.IsOpenCover U := 𝒰.isOpenCover_opensRange
   have hcpt : ∀ a b, IsCompact ((U a ⊓ U b : (D.obj i₀).Opens) : Set (D.obj i₀)) := fun a b ↦
-    isQuasiSeparated_univ _ _ (Set.subset_univ _) (U a).2 (haff a).isCompact
-      (Set.subset_univ _) (U b).2 (haff b).isCompact
+    isQuasiSeparated_univ _ _ (Set.subset_univ _) (U a).is_open' (haff a).isCompact
+      (Set.subset_univ _) (U b).is_open' (haff b).isCompact
   have haffLim : ∀ a, IsAffineOpen (c.π.app i₀ ⁻¹ᵁ U a) := fun a ↦ (haff a).preimage _
   have haffLimInf : ∀ a b, IsAffineOpen (c.π.app i₀ ⁻¹ᵁ (U a ⊓ U b)) := fun a b ↦
     IsAffineOpen.inf (X := c.pt) (haffLim a) (haffLim b)
@@ -3894,7 +3925,7 @@ theorem Scheme.exists_isSeparated_app_of_isLimit (i₀ : I)
   -- finitely many affine opens of `S` covering the image of `D.obj i₀`
   have hcpt : IsCompact (Set.range ⇑(t.app i₀).base) := isCompact_range (t.app i₀).continuous
   obtain ⟨s, hs⟩ := hcpt.elim_finite_subcover (fun V : S.affineOpens ↦ (V : Set S))
-    (fun V ↦ (V : S.Opens).2) (by
+    (fun V ↦ (V : S.Opens).is_open') (by
       intro x _
       have : x ∈ (⊤ : S.Opens) := trivial
       rw [← iSup_affineOpens_eq_top S] at this
@@ -3904,16 +3935,17 @@ theorem Scheme.exists_isSeparated_app_of_isLimit (i₀ : I)
   have hstage : ∀ V : S.affineOpens, ∃ j : Over i₀, ∀ {k : Over i₀} (_ : k ⟶ j),
       Scheme.IsSeparated ((D.map k.hom ⁻¹ᵁ (t.app i₀ ⁻¹ᵁ (V : S.Opens))).toScheme) := by
     intro V
-    have hVaff : IsAffine (V : S.Opens).toScheme := V.2
+    have hVaff : IsAffine (V : S.Opens).toScheme := V.property
     have hWc : IsCompact ((t.app i₀ ⁻¹ᵁ (V : S.Opens) : (D.obj i₀).Opens) : Set (D.obj i₀)) :=
-      QuasiCompact.isCompact_preimage _ (V : S.Opens).2 V.2.isCompact
+      QuasiCompact.isCompact_preimage _ (V : S.Opens).is_open' V.property.isCompact
     have : ∀ j : Over i₀,
         CompactSpace ((opensDiagram D i₀ (t.app i₀ ⁻¹ᵁ (V : S.Opens))).obj j) := fun j ↦
       isCompact_iff_compactSpace.mp
-        (QuasiCompact.isCompact_preimage _ (t.app i₀ ⁻¹ᵁ (V : S.Opens)).2 hWc)
+        (QuasiCompact.isCompact_preimage _ (t.app i₀ ⁻¹ᵁ (V : S.Opens)).is_open' hWc)
     have : ∀ j : Over i₀,
         QuasiSeparatedSpace ((opensDiagram D i₀ (t.app i₀ ⁻¹ᵁ (V : S.Opens))).obj j) := fun j ↦
-      (isQuasiSeparated_iff_quasiSeparatedSpace _ (D.map _ ⁻¹ᵁ _).2).mp (.of_quasiSeparatedSpace _)
+      (isQuasiSeparated_iff_quasiSeparatedSpace _ (D.map _ ⁻¹ᵁ _).is_open').mp
+          (.of_quasiSeparatedSpace _)
     have : Scheme.IsSeparated (opensCone D c i₀ (t.app i₀ ⁻¹ᵁ (V : S.Opens))).pt := by
       constructor
       have he : terminal.from ((f ⁻¹ᵁ (V : S.Opens)).toScheme)
@@ -3951,16 +3983,17 @@ theorem Scheme.exists_isSeparated_app_of_isLimit (i₀ : I)
   rw [← hfac]
   have hsep : IsSeparated lift := by
     refine IsZariskiLocalAtTarget.of_iSup_eq_top
-      (fun V : {V // V ∈ s} ↦ U.ι ⁻¹ᵁ (V.1 : S.Opens)) ?_ ?_
+      (fun V : {V // V ∈ s} ↦ U.ι ⁻¹ᵁ (V.val : S.Opens)) ?_ ?_
     · rw [← Scheme.Opens.ι_preimage_self U, hU, ← Scheme.Hom.preimage_iSup]
       congr 1
       rw [iSup_subtype]
     · intro V
-      obtain ⟨m⟩ := hjstar (Finset.mem_image_of_mem jj V.2)
-      have h2 := hjj V.1 (gk ≫ m)
-      have h1 : lift ⁻¹ᵁ (U.ι ⁻¹ᵁ (V.1 : S.Opens)) = D.map k.hom ⁻¹ᵁ (t.app i₀ ⁻¹ᵁ (V.1 : S.Opens))
-          := by rw [← Scheme.Hom.comp_preimage, hfac, ← hnat, Scheme.Hom.comp_preimage]
-      have : Scheme.IsSeparated ((lift ⁻¹ᵁ (U.ι ⁻¹ᵁ (V.1 : S.Opens))).toScheme) := by
+      obtain ⟨m⟩ := hjstar (Finset.mem_image_of_mem jj V.property)
+      have h2 := hjj V.val (gk ≫ m)
+      have h1 : lift ⁻¹ᵁ (U.ι ⁻¹ᵁ (V.val : S.Opens)) =
+          D.map k.hom ⁻¹ᵁ (t.app i₀ ⁻¹ᵁ (V.val : S.Opens)) := by
+        rw [← Scheme.Hom.comp_preimage, hfac, ← hnat, Scheme.Hom.comp_preimage]
+      have : Scheme.IsSeparated ((lift ⁻¹ᵁ (U.ι ⁻¹ᵁ (V.val : S.Opens))).toScheme) := by
         rw [h1]; exact h2
       infer_instance
   infer_instance
@@ -4074,27 +4107,27 @@ theorem Scheme.Hom.exists_isImmersion_lift_noetherianApproximation {X S : Scheme
   obtain ⟨τ, hτ⟩ := hcov.exists_finite_of_compactSpace
   -- descend the cover to a stage
   obtain ⟨i, U, hUcov, hU⟩ := Scheme.exists_isOpenCover_and_isAffine_of_finite N.D
-    (Cone.mk X N.π) N.isLimit (fun a : τ ↦ W a.1) hτ (fun a ↦ hW a.1)
+    (Cone.mk X N.π) N.isLimit (fun a : τ ↦ W a.val) hτ (fun a ↦ hW a.val)
   have haff : ∀ a : τ, IsAffineOpen (N.π.app i ⁻¹ᵁ U a) := fun a ↦ (hU a).1.preimage _
-  have hle : ∀ a : τ, (N.π.app i ⁻¹ᵁ U a : X.Opens) ≤ f ⁻¹ᵁ V a.1 := by
+  have hle : ∀ a : τ, (N.π.app i ⁻¹ᵁ U a : X.Opens) ≤ f ⁻¹ᵁ V a.val := by
     intro a
     rw [← (hU a).2]
-    exact hWV a.1
+    exact hWV a.val
   -- the sections of `X` over the members of the cover are finitely generated algebras
   have hft : ∀ a : τ, RingHom.FiniteType
-      (f.appLE (V a.1) (N.π.app i ⁻¹ᵁ U a) (hle a)).hom :=
+      (f.appLE (V a.val) (N.π.app i ⁻¹ᵁ U a) (hle a)).hom :=
     fun a ↦ HasRingHomProperty.appLE (@LocallyOfFiniteType) f ‹LocallyOfFiniteType f›
-      ⟨V a.1, hV a.1⟩ ⟨_, haff a⟩ (hle a)
+      ⟨V a.val, hV a.val⟩ ⟨_, haff a⟩ (hle a)
   have hgen : ∀ a : τ, ∃ gens : Finset Γ(X, N.π.app i ⁻¹ᵁ U a),
       ∀ T : Subring Γ(X, N.π.app i ⁻¹ᵁ U a),
-        (∀ r, (f.appLE (V a.1) (N.π.app i ⁻¹ᵁ U a) (hle a)).hom r ∈ T) →
+        (∀ r, (f.appLE (V a.val) (N.π.app i ⁻¹ᵁ U a) (hle a)).hom r ∈ T) →
         (∀ x ∈ gens, x ∈ T) → ∀ z, z ∈ T := by
     intro a
-    let := (f.appLE (V a.1) (N.π.app i ⁻¹ᵁ U a) (hle a)).hom.toAlgebra
+    let := (f.appLE (V a.val) (N.π.app i ⁻¹ᵁ U a) (hle a)).hom.toAlgebra
     obtain ⟨gens, hgens⟩ := (hft a).out
     refine ⟨gens, fun T h1 h2 z ↦ ?_⟩
-    have hT : (⊤ : Subalgebra Γ(S, V a.1) Γ(X, N.π.app i ⁻¹ᵁ U a)) ≤
-        (⟨T.toSubsemiring, h1⟩ : Subalgebra Γ(S, V a.1) Γ(X, N.π.app i ⁻¹ᵁ U a)) := by
+    have hT : (⊤ : Subalgebra Γ(S, V a.val) Γ(X, N.π.app i ⁻¹ᵁ U a)) ≤
+        (⟨T.toSubsemiring, h1⟩ : Subalgebra Γ(S, V a.val) Γ(X, N.π.app i ⁻¹ᵁ U a)) := by
       rw [← hgens]
       exact Algebra.adjoin_le (fun x hx ↦ h2 x (by simpa using hx))
     exact hT (Algebra.mem_top)
@@ -4102,7 +4135,7 @@ theorem Scheme.Hom.exists_isImmersion_lift_noetherianApproximation {X S : Scheme
   -- descend the generators to a common stage
   obtain ⟨k, gk, hk⟩ := exists_hom_forall_mem_range_appLE (D := N.D) (c := Cone.mk X N.π)
     N.isLimit i (σ := Σ a : τ, {x // x ∈ gens a}) (U := fun q ↦ U q.1)
-    (fun q ↦ (hU q.1).1) (fun q ↦ q.2.1)
+    (fun q ↦ (hU q.1).1) (fun q ↦ q.2.val)
   refine ⟨k, ?_⟩
   set tZ := specULiftZIsTerminal.from (N.D.obj k) with htZ
   set tS := specULiftZIsTerminal.from S with htS
@@ -4110,7 +4143,7 @@ theorem Scheme.Hom.exists_isImmersion_lift_noetherianApproximation {X S : Scheme
     pullback.lift (N.π.app k) f (specULiftZIsTerminal.hom_ext _ _) with hu
   set A : τ → (N.D.obj k).Opens := fun a ↦ N.D.map gk ⁻¹ᵁ U a with hA
   set O : τ → (pullback tZ tS).Opens :=
-    fun a ↦ pullback.fst tZ tS ⁻¹ᵁ A a ⊓ pullback.snd tZ tS ⁻¹ᵁ V a.1 with hO
+    fun a ↦ pullback.fst tZ tS ⁻¹ᵁ A a ⊓ pullback.snd tZ tS ⁻¹ᵁ V a.val with hO
   have hufst : u ≫ pullback.fst tZ tS = N.π.app k := pullback.lift_fst _ _ _
   have husnd : u ≫ pullback.snd tZ tS = f := pullback.lift_snd _ _ _
   have hpreA : ∀ a : τ, N.π.app k ⁻¹ᵁ A a = N.π.app i ⁻¹ᵁ U a := by
@@ -4134,7 +4167,7 @@ theorem Scheme.Hom.exists_isImmersion_lift_noetherianApproximation {X S : Scheme
     exact SetLike.mem_coe.mpr (Opens.mem_iSup.mpr ⟨a, ha⟩)
   · intro a
     have hOaff : IsAffineOpen (O a) :=
-      isAffineOpen_preimage_inf_preimage_pullback tZ tS ((hU a).1.preimage (N.D.map gk)) (hV a.1)
+      isAffineOpen_preimage_inf_preimage_pullback tZ tS ((hU a).1.preimage (N.D.map gk)) (hV a.val)
     have : IsAffine (O a).toScheme := hOaff
     have hsurj : ∀ (e : (N.π.app i ⁻¹ᵁ U a : X.Opens) ≤ u ⁻¹ᵁ O a),
         Function.Surjective (u.appLE (O a) (N.π.app i ⁻¹ᵁ U a) e) := by
@@ -4219,8 +4252,8 @@ variable {X Y Z : Scheme.{u}}
 as soon as its pullback to `f ⁻¹ᵁ V` lies in `I`. -/
 private lemma mem_ideal_map_of_preimage_eq (I : X.IdealSheafData)
     (f : X ⟶ Y) [QuasiCompact f] (V : Y.affineOpens) (U : X.affineOpens)
-    (hUV : f ⁻¹ᵁ V.1 = U.1) (t : Γ(Y, V.1)) (h : U.1 ≤ f ⁻¹ᵁ V.1)
-    (hmem : f.appLE V.1 U.1 h t ∈ I.ideal U) : t ∈ (I.map f).ideal V := by
+    (hUV : f ⁻¹ᵁ V.val = U.val) (t : Γ(Y, V.val)) (h : U.val ≤ f ⁻¹ᵁ V.val)
+    (hmem : f.appLE V.val U.val h t ∈ I.ideal U) : t ∈ (I.map f).ideal V := by
   obtain ⟨U, hU⟩ := U
   dsimp only at hUV h hmem
   subst hUV
@@ -4232,8 +4265,8 @@ private lemma mem_ideal_map_of_preimage_eq (I : X.IdealSheafData)
 contains every section of `I` that comes from `Z`. -/
 private lemma exists_finiteType_le_of_appLE_eq [IsLocallyNoetherian Z]
     (I : Y.IdealSheafData) (π : Y ⟶ Z) [QuasiCompact π] (V : Z.affineOpens) (U : Y.affineOpens)
-    (hUV : π ⁻¹ᵁ V.1 = U.1) (h : U.1 ≤ π ⁻¹ᵁ V.1) (t : Γ(Z, V.1)) {s : Γ(Y, U.1)}
-    (hts : π.appLE V.1 U.1 h t = s) (hs : s ∈ I.ideal U) :
+    (hUV : π ⁻¹ᵁ V.val = U.val) (h : U.val ≤ π ⁻¹ᵁ V.val) (t : Γ(Z, V.val)) {s : Γ(Y, U.val)}
+    (hts : π.appLE V.val U.val h t = s) (hs : s ∈ I.ideal U) :
     ∃ J : Y.IdealSheafData, J ≤ I ∧ (∀ W : Y.affineOpens, (J.ideal W).FG) ∧ s ∈ J.ideal U := by
   refine ⟨(I.map π).comap π, le_map_iff_comap_le.mp le_rfl, ?_, ?_⟩
   · have : LocallyOfFinitePresentation ((I.map π).comap π).subschemeι := by
@@ -4251,7 +4284,7 @@ private lemma exists_finiteType_le_of_appLE_eq [IsLocallyNoetherian Z]
 /-- **Every section of an ideal sheaf on a quasi-compact quasi-separated scheme lies in a
 subideal sheaf of finite type.** -/
 theorem exists_finiteType_le_of_mem [CompactSpace Y] [QuasiSeparatedSpace Y]
-    (I : Y.IdealSheafData) (U : Y.affineOpens) {s : Γ(Y, U.1)} (hs : s ∈ I.ideal U) :
+    (I : Y.IdealSheafData) (U : Y.affineOpens) {s : Γ(Y, U.val)} (hs : s ∈ I.ideal U) :
     ∃ J : Y.IdealSheafData, J ≤ I ∧ (∀ V : Y.affineOpens, (J.ideal V).FG) ∧ s ∈ J.ideal U := by
   obtain ⟨N⟩ := Y.nonempty_noetherianApproximation
   obtain ⟨U, hU⟩ := U
@@ -4295,14 +4328,15 @@ lemma FGSub.coe_bot : ((⊥ : I.FGSub) : Y.IdealSheafData) = ⊥ := rfl
 
 /-- The subideal sheaves of finite type of `I` are directed: the sum of two of them is one. -/
 instance : IsDirectedOrder I.FGSub :=
-  ⟨fun J J' ↦ ⟨⟨J.1 ⊔ J'.1, sup_le J.2.1 J'.2.1, fun U ↦ Submodule.FG.sup (J.2.2 U) (J'.2.2 U)⟩,
+  ⟨fun J J' ↦ ⟨⟨J.val ⊔ J'.val, sup_le J.property.1 J'.property.1, fun U ↦ Submodule.FG.sup
+      (J.property.2 U) (J'.property.2 U)⟩,
     Subtype.coe_le_coe.mp le_sup_left, Subtype.coe_le_coe.mp le_sup_right⟩⟩
 
 /-- The cofiltered diagram of the closed subschemes cut out by the subideal sheaves of finite
 type of `I`, with the subscheme inclusions as transition morphisms. -/
 @[simps]
 noncomputable def fgSubDiagram : (I.FGSub)ᵒᵖ ⥤ Scheme.{u} where
-  obj J := J.unop.1.subscheme
+  obj J := J.unop.val.subscheme
   map f := inclusion (Subtype.coe_le_coe.mpr f.unop.le)
   map_id _ := inclusion_id _
   map_comp _ _ := (inclusion_comp _ _).symm
@@ -4326,21 +4360,21 @@ instance quasiSeparatedSpace_fgSubDiagram_obj [QuasiSeparatedSpace Y] (J : (I.FG
   inferInstanceAs (QuasiSeparatedSpace (J.unop : Y.IdealSheafData).subscheme)
 
 instance locallyOfFinitePresentation_fgSub_subschemeι (J : I.FGSub) :
-    LocallyOfFinitePresentation (J.1).subschemeι :=
-  locallyOfFinitePresentation_subschemeι J.2.2
+    LocallyOfFinitePresentation (J.val).subschemeι :=
+  locallyOfFinitePresentation_subschemeι J.property.2
 
 /-- The cone with point the closed subscheme cut out by `I` over the diagram of the closed
 subschemes cut out by the subideal sheaves of finite type of `I`. -/
 @[simps]
 noncomputable def fgSubCone : Cone I.fgSubDiagram where
   pt := I.subscheme
-  π := { app J := inclusion J.unop.2.1 }
+  π := { app J := inclusion J.unop.property.1 }
 
 set_option backward.isDefEq.respectTransparency false in
 /-- (Implementation) All the legs of a cone over `I.fgSubDiagram` induce the same morphism
 to the ambient scheme. -/
 lemma π_app_comp_subschemeι (s : Cone I.fgSubDiagram) (J : (I.FGSub)ᵒᵖ) :
-    s.π.app J ≫ J.unop.1.subschemeι =
+    s.π.app J ≫ J.unop.val.subschemeι =
       s.π.app (Opposite.op ⊥) ≫ (⊥ : Y.IdealSheafData).subschemeι := by
   rw [← s.w (Quiver.Hom.op (homOfLE (bot_le : (⊥ : I.FGSub) ≤ J.unop)))]
   simp
@@ -4370,11 +4404,11 @@ noncomputable def isLimitFgSubCone [CompactSpace Y] [QuasiSeparatedSpace Y] :
     (s.π.app (Opposite.op ⊥) ≫ (⊥ : Y.IdealSheafData).subschemeι)
     (le_ker_π_app_bot_comp_subschemeι I s)
   fac s J := by
-    rw [← cancel_mono J.unop.1.subschemeι, Category.assoc, fgSubCone_π_app,
+    rw [← cancel_mono J.unop.val.subschemeι, Category.assoc, fgSubCone_π_app,
       inclusion_subschemeι, IsClosedImmersion.lift_fac, π_app_comp_subschemeι I s J]
   uniq s m hm := by
     rw [← cancel_mono I.subschemeι, IsClosedImmersion.lift_fac,
-      ← inclusion_subschemeι (⊥ : I.FGSub).2.1, ← fgSubCone_π_app, ← Category.assoc,
+      ← inclusion_subschemeι (⊥ : I.FGSub).property.1, ← fgSubCone_π_app, ← Category.assoc,
       hm (Opposite.op ⊥)]
     rfl
 
@@ -4636,20 +4670,20 @@ lemma subschemeι_sSup [CompactSpace T] [QuasiSeparatedSpace T] (hP : T.IsQcqsLo
   obtain ⟨I₀, hI₀⟩ := hne
   have : Nonempty c := ⟨⟨I₀, hI₀⟩⟩
   have : IsDirectedOrder c := ⟨fun a b ↦ by
-    rcases hc.total a.2 b.2 with hab | hab
+    rcases hc.total a.property b.property with hab | hab
     · exact ⟨b, hab, le_rfl⟩
     · exact ⟨a, le_rfl, hab⟩⟩
   let F : cᵒᵖ ⥤ Scheme.{u} :=
-    { obj I := I.unop.1.subscheme
+    { obj I := I.unop.val.subscheme
       map f := IdealSheafData.inclusion (leOfHom f.unop)
       map_id _ := IdealSheafData.inclusion_id _
       map_comp _ _ := (IdealSheafData.inclusion_comp _ _).symm }
-  let D : cᵒᵖ ⥤ Over T := F.toOver T (fun I ↦ I.unop.1.subschemeι)
+  let D : cᵒᵖ ⥤ Over T := F.toOver T (fun I ↦ I.unop.val.subschemeι)
     (fun _ ↦ IdealSheafData.inclusion_subschemeι _)
   let c' : Cone D :=
     { pt := Over.mk (sSup c).subschemeι
       π :=
-      { app I := Over.homMk (IdealSheafData.inclusion (le_sSup I.unop.2))
+      { app I := Over.homMk (IdealSheafData.inclusion (le_sSup I.unop.property))
           (IdealSheafData.inclusion_subschemeι _)
         naturality I J f := by
           ext1
@@ -4657,13 +4691,13 @@ lemma subschemeι_sSup [CompactSpace T] [QuasiSeparatedSpace T] (hP : T.IsQcqsLo
             IdealSheafData.inclusion _ ≫ IdealSheafData.inclusion _
           exact (IdealSheafData.inclusion_comp _ _).symm } }
   have hπ (s : Cone (D ⋙ Over.forget T)) {I J : c} (hIJ : I ≤ J) :
-      s.π.app (.op I) ≫ I.1.subschemeι = s.π.app (.op J) ≫ J.1.subschemeι := by
+      s.π.app (.op I) ≫ I.val.subschemeι = s.π.app (.op J) ≫ J.val.subschemeι := by
     rw [← s.w (homOfLE hIJ).op]
     exact (Category.assoc _ _ _).trans
       (congrArg (s.π.app (.op J) ≫ ·) (IdealSheafData.inclusion_subschemeι _))
   have hπ₀ (s : Cone (D ⋙ Over.forget T)) (I : c) :
-      s.π.app (.op I) ≫ I.1.subschemeι = s.π.app (.op ⟨I₀, hI₀⟩) ≫ I₀.subschemeι := by
-    rcases hc.total I.2 hI₀ with hle | hle
+      s.π.app (.op I) ≫ I.val.subschemeι = s.π.app (.op ⟨I₀, hI₀⟩) ≫ I₀.subschemeι := by
+    rcases hc.total I.property hI₀ with hle | hle
     · exact hπ s (I := I) (J := ⟨I₀, hI₀⟩) hle
     · exact (hπ s (I := ⟨I₀, hI₀⟩) (J := I) hle).symm
   have hker (s : Cone (D ⋙ Over.forget T)) :
@@ -4678,8 +4712,9 @@ lemma subschemeι_sSup [CompactSpace T] [QuasiSeparatedSpace T] (hP : T.IsQcqsLo
         s.pt ⟶ (sSup c).subscheme)
       fac s I := by
         change (IsClosedImmersion.lift (sSup c).subschemeι _ (hker s) :
-          s.pt ⟶ (sSup c).subscheme) ≫ IdealSheafData.inclusion (le_sSup I.unop.2) = s.π.app I
-        rw [← cancel_mono I.unop.1.subschemeι, Category.assoc,
+          s.pt ⟶ (sSup c).subscheme) ≫ IdealSheafData.inclusion (le_sSup I.unop.property) = s.π.app
+              I
+        rw [← cancel_mono I.unop.val.subschemeι, Category.assoc,
           IdealSheafData.inclusion_subschemeι, IsClosedImmersion.lift_fac]
         exact (hπ₀ s I.unop).symm
       uniq s m hm := by
@@ -4687,21 +4722,21 @@ lemma subschemeι_sSup [CompactSpace T] [QuasiSeparatedSpace T] (hP : T.IsQcqsLo
         change _ = (m ≫ IdealSheafData.inclusion _) ≫ _
         rw [Category.assoc, IdealSheafData.inclusion_subschemeι] }
   have (I : cᵒᵖ) : CompactSpace (D.obj I).left :=
-    inferInstanceAs (CompactSpace I.unop.1.subscheme)
+    inferInstanceAs (CompactSpace I.unop.val.subscheme)
   have (I : cᵒᵖ) : QuasiSeparatedSpace (D.obj I).left :=
-    inferInstanceAs (QuasiSeparatedSpace I.unop.1.subscheme)
+    inferInstanceAs (QuasiSeparatedSpace I.unop.val.subscheme)
   have {I J : cᵒᵖ} (f : I ⟶ J) : IsAffineHom (D.map f).left := by
     have hf : (D.map f).left = IdealSheafData.inclusion (leOfHom f.unop) := rfl
-    have h : IdealSheafData.inclusion (leOfHom f.unop) ≫ J.unop.1.subschemeι =
-        I.unop.1.subschemeι := IdealSheafData.inclusion_subschemeι _
+    have h : IdealSheafData.inclusion (leOfHom f.unop) ≫ J.unop.val.subschemeι =
+        I.unop.val.subschemeι := IdealSheafData.inclusion_subschemeι _
     have : IsClosedImmersion
-        (IdealSheafData.inclusion (leOfHom f.unop) ≫ J.unop.1.subschemeι) := by
+        (IdealSheafData.inclusion (leOfHom f.unop) ≫ J.unop.val.subschemeι) := by
       rw [h]; infer_instance
     have : IsClosedImmersion (IdealSheafData.inclusion (leOfHom f.unop)) :=
-      IsClosedImmersion.of_comp_isClosedImmersion _ J.unop.1.subschemeι
+      IsClosedImmersion.of_comp_isClosedImmersion _ J.unop.val.subschemeι
     rw [hf]
     infer_instance
-  exact hP.compatible_with_cofilteredLimit D c' hlim fun I ↦ h I.unop.1 I.unop.2
+  exact hP.compatible_with_cofilteredLimit D c' hlim fun I ↦ h I.unop.val I.unop.property
 
 end Scheme.IsQcqsLocalProperty
 
@@ -5003,19 +5038,20 @@ theorem Scheme.exists_isClosedImmersion_comp_π [IsCofiltered I]
     obtain ⟨j, f, hj⟩ := Scheme.exists_isClosedImmersion_morphismRestrict_comp_π hc g t hU hW hUW
     exact ⟨U, hU, hxU, j, f, hj⟩
   choose U hU hxU j f hj using H
-  obtain ⟨s, hs⟩ := CompactSpace.elim_nhds_subcover (U ·) (fun x ↦ (U x).2.mem_nhds (hxU x))
+  obtain ⟨s, hs⟩ := CompactSpace.elim_nhds_subcover (U ·) (fun x ↦ (U x).is_open'.mem_nhds (hxU x))
   obtain ⟨k, fk, hk⟩ := IsCofiltered.inf_exists (insert i₀ (s.image j)) (by
-    exact s.attach.image fun x ↦ ⟨i₀, j x.1, by simp, Finset.mem_insert_of_mem
-      (Finset.mem_image_of_mem _ x.2), f x.1⟩)
+    exact s.attach.image fun x ↦ ⟨i₀, j x.val, by simp, Finset.mem_insert_of_mem
+      (Finset.mem_image_of_mem _ x.property), f x.val⟩)
   refine ⟨k, fk (by simp), fun {k'} e ↦ ?_⟩
   suffices IsClosedImmersion (g ≫ c.π.app k) from
     Scheme.isClosedImmersion_comp_π_of_comp g e
   rw [IsZariskiLocalAtTarget.iff_of_iSup_eq_top (P := @IsClosedImmersion)
     (fun x : s ↦ D.map (fk (Finset.mem_insert_self _ _)) ⁻¹ᵁ U x)]
   · intro x
-    have h₁ : fk (Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ x.2)) ≫ f x =
+    have h₁ : fk (Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ x.property)) ≫ f x =
         fk (Finset.mem_insert_self _ _) :=
-      hk _ (by simp) (Finset.mem_image.mpr ⟨⟨x, x.2⟩, by simp, by simp⟩)
+      hk _ (Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ x.property))
+        (Finset.mem_image.mpr ⟨⟨x, x.property⟩, by simp, by simp⟩)
     have := hj x
     exact Scheme.isClosedImmersion_morphismRestrict_comp_π_of_comp g (f x) _ _ h₁ (U x)
   · refine top_le_iff.mp fun y _ ↦ ?_
@@ -5076,7 +5112,7 @@ theorem Scheme.exists_preimage_eq_and_isLimit_opensCone [IsCofiltered I]
       (∀ {j k : Over i} (f : j ⟶ k), IsAffineHom ((opensDiagram D i Vᵢ).map f)) ∧
       Nonempty (IsLimit (opensCone D c i Vᵢ)) := by
   obtain ⟨i, Vᵢ, hVᵢ, hVᵢV⟩ := exists_preimage_eq D c hc V hV
-  exact ⟨i, Vᵢ, hVᵢ, hVᵢV, fun j ↦ QuasiCompact.isCompact_preimage _ Vᵢ.2 hVᵢ,
+  exact ⟨i, Vᵢ, hVᵢ, hVᵢV, fun j ↦ QuasiCompact.isCompact_preimage _ Vᵢ.is_open' hVᵢ,
     fun f ↦ inferInstance, ⟨isLimitOpensCone D c hc i Vᵢ⟩⟩
 
 /-- **Two descents of a quasi-compact open eventually agree** (Stacks Project Tag 01Z4, part
@@ -5092,8 +5128,8 @@ theorem Scheme.exists_map_preimage_eq_map_preimage_of_isLimit [IsCofiltered I]
     ⟨IsCofiltered.min i i', IsCofiltered.minToLeft i i', ⟨IsCofiltered.minToRight i i'⟩⟩
   obtain ⟨g'⟩ := g'
   obtain ⟨l, h, hl⟩ := exists_map_preimage_eq_map_preimage D c hc (i := k)
-    (U := D.map g ⁻¹ᵁ V) (V := D.map g' ⁻¹ᵁ V') (QuasiCompact.isCompact_preimage _ V.2 hV)
-    (QuasiCompact.isCompact_preimage _ V'.2 hV')
+    (U := D.map g ⁻¹ᵁ V) (V := D.map g' ⁻¹ᵁ V') (QuasiCompact.isCompact_preimage _ V.is_open' hV)
+    (QuasiCompact.isCompact_preimage _ V'.is_open' hV')
     (by rw [← Scheme.Hom.comp_preimage, ← Scheme.Hom.comp_preimage, c.w, c.w, H])
   refine ⟨l, h ≫ g, h ≫ g', ?_⟩
   rw [Functor.map_comp, Functor.map_comp, Scheme.Hom.comp_preimage, Scheme.Hom.comp_preimage, hl]

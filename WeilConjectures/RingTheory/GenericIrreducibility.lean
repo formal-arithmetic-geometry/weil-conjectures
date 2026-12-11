@@ -734,8 +734,8 @@ private lemma exists_ne_zero_forall_irreducibleSpace_of_torsion_nilpotent_ker
   obtain ⟨p', hp'O, rfl⟩ : p ∈ Z := by
     by_contra h
     exact hp (hZa p h)
-  rw [SetLike.mem_coe, PrimeSpectrum.mem_basicOpen, p'.isPrime.mul_mem_iff_mem_or_mem, not_or] at
-      hp'O
+  rw [SetLike.mem_coe, PrimeSpectrum.mem_basicOpen, p'.isPrime.mul_mem_iff_mem_or_mem,
+    not_or] at hp'O
   -- transfer the irreducibility of the fibres
   have h1 := hB p' hp'O.1
   have h2 : IrreducibleSpace (PrimeSpectrum (p'.asIdeal.ResidueField ⊗[A'] (A' ⊗[A] C))) :=

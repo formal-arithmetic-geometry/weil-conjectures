@@ -84,7 +84,7 @@ private theorem exists_ordered_irreducible_refinement
     · intro b; exact Fin.elim0 b
     · intro b; exact Fin.elim0 b
     · intro k; simpa using S.isClosed
-  have : Nonempty (S : Set T) := (Set.ne_empty_iff_nonempty.mpr hS).to_subtype
+  have : Nonempty (S : Set T) := (Set.ne_empty_iff_nonempty.mp hS).to_subtype
   have : NoetherianSpace (S : Set T) :=
     (noetherianSpace_set_iff _).mpr (fun t _ ↦ NoetherianSpace.isCompact t)
   obtain ⟨W, hW, hWirr, a, hWa⟩ := exists_irreducible_open_piece

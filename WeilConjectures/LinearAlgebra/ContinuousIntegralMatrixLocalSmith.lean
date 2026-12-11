@@ -46,7 +46,8 @@ private theorem matrix_rank_eq_of_cokernel_equiv
   obtain ⟨h⟩ := h
   have hF := (LinearMap.range F.mulVecLin).finrank_quotient_add_finrank
   have hG := (LinearMap.range G.mulVecLin).finrank_quotient_add_finrank
-  rw [h.finrank_eq] at hF
+  rw [h.finrank_eq, Matrix.finrank_range_mulVecLin] at hF
+  rw [Matrix.finrank_range_mulVecLin] at hG
   exact Nat.add_left_cancel (hF.trans hG.symm)
 
 /-- Continuous integral matrices with locally constant scalar cokernel type admit a local

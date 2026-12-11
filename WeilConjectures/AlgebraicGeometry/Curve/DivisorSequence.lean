@@ -293,7 +293,7 @@ lemma injective_toLocalGenericRing_appTop (W : C.Etale) [PreirreducibleSpace W.l
   have hξ : genericPoint X ∈ X.basicOpen a :=
     ((genericPoint_spec X).mem_open_set_iff (X.basicOpen a).2).2 (by
       obtain ⟨w, hw⟩ : (X.basicOpen a : Set X).Nonempty :=
-        Set.ne_empty_iff_nonempty.2 fun h' ↦ hne'
+        Set.ne_empty_iff_nonempty.1 fun h' ↦ hne'
           (TopologicalSpace.Opens.ext (h'.trans TopologicalSpace.Opens.coe_bot.symm))
       exact ⟨w, Set.mem_univ _, hw⟩)
   have hz : m t₀ ∈ X.basicOpen a := by

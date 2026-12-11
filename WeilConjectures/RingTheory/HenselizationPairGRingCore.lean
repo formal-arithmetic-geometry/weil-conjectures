@@ -16,6 +16,7 @@ import WeilConjectures.RingTheory.LocalizationRegular
 import WeilConjectures.RingTheory.RegularRingEquiv
 import WeilConjectures.RingTheory.AdicCompletionNoetherian
 import WeilConjectures.RingTheory.FibreRingNoetherian
+import Mathlib.RingTheory.AdicCompletion.AsTensorProduct
 import Mathlib.RingTheory.AdicCompletion.LocalRing
 
 /-!

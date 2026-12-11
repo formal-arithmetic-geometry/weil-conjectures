@@ -124,12 +124,14 @@ lemma exists_derivedTensor_openImmersionLowerShriek_iso
   let M₁ := R.X₁.obj.as
   have := isIso_μNatTrans_Qh_app_app_of_kFlat ((HomotopyCategory.quotient _ _).obj K₁)
     R.X₁.obj R.X₁.property
+  let e₁ : D((j)_!open[A]).obj (Q.obj K₀) ≅ Q.obj K₁ :=
+    ((j)_!open[A]).mapDerivedCategoryFactors.app K₀
   exact ⟨Q.obj (HomologicalComplex.mapBifunctor K₀ M₁ (tensorUpperStar A j) (.up ℤ)),
     ⟨((-⊗ᴸ-(X)[A]).mapIso (D((j)_!open[A]).mapIso (Q.objObjPreimageIso K).symm ≪≫
-        (((j)_!open[A]).mapDerivedCategoryFactors.app K₀) ≪≫
-        ((quotientCompQhIso _).app K₁).symm)).app M ≪≫
+        e₁ ≪≫ ((quotientCompQhIso _).app K₁).symm)).app M ≪≫
       ((-⊗ᴸ-(X)[A]).obj _).mapIso eM.symm ≪≫
-      asIso (((Functor.LaxMonoidal.μNatTrans Qh).app _).app R.X₁.obj) ≪≫
+      asIso (((Functor.LaxMonoidal.μNatTrans Qh).app
+        ((HomotopyCategory.quotient _ _).obj K₁)).app R.X₁.obj) ≪≫
       Qh.mapIso (Functor.Monoidal.μIso (HomotopyCategory.quotient _ _) K₁ M₁).symm ≪≫
       (quotientCompQhIso _).app (K₁ ⊗ M₁) ≪≫
       Q.mapIso (openImmersionLowerShriekMapBifunctorIso A j K₀ M₁).symm ≪≫
