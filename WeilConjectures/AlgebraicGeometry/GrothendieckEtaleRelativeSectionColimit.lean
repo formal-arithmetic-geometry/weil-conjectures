@@ -172,8 +172,6 @@ private theorem c3_composition_unit
   simp only [Functor.comp_obj, Iso.symm_inv, Etale.lowerStar_map_hom_app, Category.assoc,
     ← Functor.map_comp, ← op_comp]
 
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The two comparison maps into the iterated pullback along `p'` and `g` agree. -/
 private theorem c3_etale_restriction_pullback_comp_eq
     {X Y W W' : Scheme.{u}}

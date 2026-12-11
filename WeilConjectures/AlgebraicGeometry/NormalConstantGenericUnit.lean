@@ -8,6 +8,7 @@ module
 
 public import Mathlib.AlgebraicGeometry.FunctionField
 public import WeilConjectures.ConstructibleSheaf.Defs
+public import Mathlib.RingTheory.IntegralClosure.IntegrallyClosed
 import WeilConjectures.AlgebraicGeometry.ConstantStrictFibreStalkComparison
 import WeilConjectures.RingTheory.EtaleColimitNormalLocalDomain
 import WeilConjectures.AlgebraicGeometry.StrictHenselizationChartMaximalIdeal
