@@ -128,12 +128,19 @@ noncomputable def homologyDerivedTensorConstantSheafIso {Y : Scheme.{u}}
   have : IsIso (_root_.DerivedCategory.Q.map ((c.mapHomologicalComplex (.up ℤ)).map π)) := by
     rw [_root_.DerivedCategory.isIso_Q_map_iff_quasiIso]
     infer_instance
+  let e₀₁ : (_root_.DerivedCategory.singleFunctor _ 0).obj (c.obj M) ≅
+      _root_.DerivedCategory.Q.obj
+        ((HomologicalComplex.single (Sheaf Y.smallEtaleTopology A) (.up ℤ) 0).obj (c.obj M)) :=
+    (_root_.DerivedCategory.singleFunctorIsoCompQ _ 0).app _
+  let e₀₂ : _root_.DerivedCategory.Q.obj
+        ((HomologicalComplex.single (Sheaf Y.smallEtaleTopology A) (.up ℤ) 0).obj (c.obj M)) ≅
+      _root_.DerivedCategory.Q.obj
+        ((c.mapHomologicalComplex (.up ℤ)).obj ((HomologicalComplex.single A (.up ℤ) 0).obj M)) :=
+    _root_.DerivedCategory.Q.mapIso
+      ((HomologicalComplex.singleMapHomologicalComplex c (.up ℤ) 0).app M).symm
   let e₁ : (_root_.DerivedCategory.singleFunctor _ 0).obj (c.obj M) ≅
       _root_.DerivedCategory.Q.obj cP :=
-    (_root_.DerivedCategory.singleFunctorIsoCompQ _ 0).app _ ≪≫
-      _root_.DerivedCategory.Q.mapIso
-        ((HomologicalComplex.singleMapHomologicalComplex c (.up ℤ) 0).app M).symm ≪≫
-      (asIso (_root_.DerivedCategory.Q.map ((c.mapHomologicalComplex (.up ℤ)).map π))).symm
+    e₀₁ ≪≫ e₀₂ ≪≫ (asIso (_root_.DerivedCategory.Q.map ((c.mapHomologicalComplex (.up ℤ)).map π))).symm
   let e₂ : c ⋙ tensorRight (c.obj N) ≅ tensorRight N ⋙ c :=
     NatIso.ofComponents (fun X ↦ Functor.Monoidal.μIso c X N)
       (fun f ↦ by simp [Functor.LaxMonoidal.μ_natural_left])
@@ -259,9 +266,9 @@ theorem isFiniteLocallyConstantSheaf_torSheaf {Z : Scheme.{u}}
   have (i : 𝒰.I₀) : IsFiniteLocallyConstantSheaf
       ((Etale.upperStar (ModuleCat.{u + 1} Λ) (𝒰.f i)).obj (torSheaf Λ r F G)) := by
     have : ((Etale.upperStar (ModuleCat.{u + 1} Λ) (𝒰.f i)).obj F).IsConstant
-        (𝒰.X i).smallEtaleTopology := (h𝒰₀ i.1).1
+        (𝒰.X i).smallEtaleTopology := (h𝒰₀ i.val).1
     have : ((Etale.upperStar (ModuleCat.{u + 1} Λ) (𝒰.f i)).obj G).IsConstant
-        (𝒰.X i).smallEtaleTopology := (h𝒰₀ i.1).2
+        (𝒰.X i).smallEtaleTopology := (h𝒰₀ i.val).2
     obtain ⟨M, ⟨eF⟩⟩ :=
       ((Etale.upperStar (ModuleCat.{u + 1} Λ) (𝒰.f i)).obj F).mem_essImage_of_isConstant
     obtain ⟨N, ⟨eG⟩⟩ :=

@@ -321,6 +321,10 @@ namespace Etale
 
 variable (Λ : Type (u + 1)) [CommRing Λ]
 
+local instance (X : Scheme.{u}) (J : Type (u + 1)) :
+    HasColimitsOfShape (Discrete J) (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)) :=
+  Sheaf.instHasColimitsOfShape
+
 section Inputs
 
 /-- A derived pushforward of finite cohomological dimension along a quasi-compact
@@ -630,8 +634,10 @@ theorem isIso_rightDerivedLowerStarProjectionMap_of_isSepClosed {X : Scheme.{u}}
       isIso_rightDerivedLowerStarProjectionMap_app_app_tensorUnit _ a E
     refine (NatTrans.isIso_app_iff_of_iso τ ?_).2 hunit
     exact (Functor.mapDerivedCategorySingleFunctor _ 0).app _ ≪≫
-      (DerivedCategory.singleFunctor _ 0).mapIso (Functor.Monoidal.εIso
-        (constantSheaf (Spec (.of k)).smallEtaleTopology (ModuleCat.{u + 1} Λ))).symm ≪≫
+      (DerivedCategory.singleFunctor
+        (Sheaf (Spec (.of k)).smallEtaleTopology (ModuleCat.{u + 1} Λ)) 0).mapIso
+        (Functor.Monoidal.εIso
+          (constantSheaf (Spec (.of k)).smallEtaleTopology (ModuleCat.{u + 1} Λ))).symm ≪≫
       singleFunctorObjUnitIso _ _
   have := (NatTrans.isIso_iff_isIso_app _).1 hτ
     ((constantFunctor Λ (Spec (.of k))).objPreimage C)

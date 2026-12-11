@@ -93,7 +93,8 @@ theorem isIso_smul_id_of_isZero_reductionModIdeal {ϖ : Λ} (hϖ : ϖ ∈ nonZer
       ModuleCat.of Λ (Λ ⧸ Ideal.span {ϖ}) :=
     (Submodule.quotEquivOfEq _ _ (pow_one _)).toModuleIso
   have h₃ : IsZero (F.mapTriangle.obj T).obj₃ :=
-    hK.of_iso (F.mapIso ((_root_.DerivedCategory.singleFunctor _ 0).mapIso
+    hK.of_iso (F.mapIso ((_root_.DerivedCategory.singleFunctor
+      (Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)) 0).mapIso
       ((constantSheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)).mapIso e)))
   have h₁ : IsIso (F.mapTriangle.obj T).mor₁ := (Triangle.isZero₃_iff_isIso₁ _ hT).1 h₃
   have hmor : (F.mapTriangle.obj T).mor₁ = ϖ • 𝟙 (F.obj T.obj₁) := by
