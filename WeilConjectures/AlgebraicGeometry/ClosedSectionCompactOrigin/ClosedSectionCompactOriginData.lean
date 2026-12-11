@@ -99,6 +99,7 @@ def constantComparison (T : Scheme.{u}) :
       (etaleUnit P T).obj ≅ (proUnit P T).obj :=
   ((comparisonUpperStar (ModuleCat.{u + 1} P.Coefficient)
     T).mapDerivedCategorySingleFunctor 0).app _ ≪≫
+  eqToIso (by rfl) ≪≫
   (DerivedCategory.singleFunctor _ 0).mapIso
     (SupportedConstantNormalization.compareUnit P.Coefficient T)
 
@@ -109,6 +110,7 @@ def supportedComparison {B X : Scheme.{u}} (s : B ⟶ X) [IsClosedImmersion s] :
   letI := (SupportedConstantNormalization.site_normalization P s).2.2.2.2.1
   ((comparisonUpperStar (ModuleCat.{u + 1} P.Coefficient)
     X).mapDerivedCategorySingleFunctor 0).app _ ≪≫
+  eqToIso (by rfl) ≪≫
   (DerivedCategory.singleFunctor _ 0).mapIso
     (asIso (SupportedConstantNormalization.gamma P.Coefficient s))
 

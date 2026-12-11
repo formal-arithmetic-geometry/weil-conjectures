@@ -568,7 +568,12 @@ private theorem refinementComponent_comp
     (localizingRefinementMap_comp Λ r s K) (by
       simpa only [δ, α, β, NatTrans.comp_app, Category.assoc] using ht)
   dsimp only [α, β, δ, J, NatTrans.comp_app] at h
-  convert h using 1 <;> unfold compactificationRefinementComponent <;> rfl
+  convert h using 1
+  · rfl
+  · unfold compactificationRefinementComponent
+    rfl
+  · unfold compactificationRefinementComponent
+    rfl
 
 private theorem refinementMap_naturality
     {X Y : Scheme.{u}} {f : X ⟶ Y}
