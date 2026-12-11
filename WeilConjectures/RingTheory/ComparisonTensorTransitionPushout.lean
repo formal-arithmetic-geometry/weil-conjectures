@@ -138,6 +138,40 @@ private theorem canonical_tensor_comparison_pushout
 
 
 
+/-- Changing the left factor along `t` commutes with the base change of `f`. -/
+private theorem tensorProduct_map_id_map_comm {R S T A B : Type*} [CommRing R] [CommRing S]
+    [CommRing T] [CommRing A] [CommRing B] [Algebra R S] [Algebra R T] [Algebra R A]
+    [Algebra R B] (t : S →ₐ[R] T) (f : A →ₐ[R] B) (z : S ⊗[R] A) :
+    Algebra.TensorProduct.map t (AlgHom.id R B) (Algebra.TensorProduct.map (AlgHom.id S S) f z) =
+      Algebra.TensorProduct.map (AlgHom.id T T) f
+        (Algebra.TensorProduct.map t (AlgHom.id R A) z) := by
+  induction z using TensorProduct.inductionOn with
+  | add a b ha hb => simpa only [map_add] using congrArg₂ (· + ·) ha hb
+  | tmul s a => rfl
+
+/-- A square of ring maps conjugated by ring isomorphisms, read on the inverse isomorphisms. -/
+private theorem map_symm_apply_of_comp_eq {X X' Y Y' : Type*} [CommRing X] [CommRing X']
+    [CommRing Y] [CommRing Y'] (dj : X ≃+* Y) (dk : X' ≃+* Y') (m : X →+* X') (b : Y →+* Y')
+    (h : dk.toRingHom.comp m = b.comp dj.toRingHom) (z : Y) : m (dj.symm z) = dk.symm (b z) := by
+  apply dk.injective
+  have h' := DFunLike.congr_fun h (dj.symm z)
+  simpa only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom,
+    RingEquiv.apply_symm_apply] using h'
+
+/-- Ring maps out of an algebra pushout agreeing on both legs are equal. -/
+private theorem ringHom_ext_of_isPushout {R S R' S' T : Type*} [CommRing R] [CommRing S]
+    [CommRing R'] [CommRing S'] [CommRing T] [Algebra R S] [Algebra R R'] [Algebra R S']
+    [Algebra S S'] [Algebra R' S'] [IsScalarTower R S S'] [IsScalarTower R R' S']
+    [Algebra.IsPushout R S R' S'] (f g : S' →+* T)
+    (hS : ∀ a : S, f (algebraMap S S' a) = g (algebraMap S S' a))
+    (hR' : ∀ b : R', f (algebraMap R' S' b) = g (algebraMap R' S' b)) : f = g := by
+  ext z
+  obtain ⟨z, rfl⟩ := (Algebra.IsPushout.equiv R S R' S').surjective z
+  induction z using TensorProduct.inductionOn with
+  | add z z' hz hz' => simpa only [map_add] using congrArg₂ (· + ·) hz hz'
+  | tmul a b =>
+    rw [Algebra.IsPushout.equiv_tmul, map_mul, map_mul, hS, hR']
+
 /-- Let `α : D ⟶ E` be a natural transformation of functors on `{j // i ≤ j}`, with
 `D_j ≅ (F_j ⊗ B₀) ⊗_P Q` and `E_j ≅ F_j ⊗ C₀` compatibly with the transitions, such that `α_j`
 restricts to `F_j ⊗ φ₀` on `F_j ⊗ B₀`. Then every naturality square of `α` is a pushout.
@@ -236,11 +270,7 @@ theorem comparison_tensor_transition_isPushout
   let : Algebra Bk Ck := φk.toAlgebra
   let : Algebra Bj Ck := (e.comp φj).toAlgebra
   let : IsScalarTower Bj Cj Ck := .of_algebraMap_eq fun _ ↦ rfl
-  let : IsScalarTower Bj Bk Ck := .of_algebraMap_eq fun z ↦ by
-    change e (φj z) = φk (b z)
-    induction z using TensorProduct.inductionOn with
-    | add a b ha hb => simpa only [map_add] using congrArg₂ (· + ·) ha hb
-    | tmul s a => rfl
+  let : IsScalarTower Bj Bk Ck := .of_algebraMap_eq fun z ↦ tensorProduct_map_id_map_comm t φ₀ z
   let : Algebra.IsPushout Bj Cj Bk Ck := canonical_tensor_comparison_pushout t φ₀
   obtain ⟨β, hβ, hd⟩ := hDt r
   have he := hEt r
@@ -250,18 +280,10 @@ theorem comparison_tensor_transition_isPushout
     DFunLike.congr_fun (hcompat k) z
   have hD (z : Bj ⊗[P] Q) :
       (D.map r).hom ((d j).symm z) =
-        (d k).symm (Algebra.TensorProduct.map β (AlgHom.id P Q) z) := by
-    apply (d k).injective
-    have h := DFunLike.congr_fun hd ((d j).symm z)
-    simpa only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe,
-      RingEquiv.coe_toRingHom, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom,
-      RingEquiv.apply_symm_apply] using h
-  have hE (z : Cj) : (E.map r).hom ((c j).symm z) = (c k).symm (e z) := by
-    apply (c k).injective
-    have h := DFunLike.congr_fun he ((c j).symm z)
-    change c k ((E.map r).hom ((c j).symm z)) = e (c j ((c j).symm z)) at h
-    rw [RingEquiv.apply_symm_apply] at h
-    simpa only [RingEquiv.apply_symm_apply] using h
+        (d k).symm (Algebra.TensorProduct.map β (AlgHom.id P Q) z) :=
+    map_symm_apply_of_comp_eq (d j) (d k) _ _ hd z
+  have hE (z : Cj) : (E.map r).hom ((c j).symm z) = (c k).symm (e z) :=
+    map_symm_apply_of_comp_eq (c j) (c k) _ e he z
   have hβ' (z : Bj) : β z = b z := DFunLike.congr_fun hβ z
   refine { w := (α.naturality r).symm, isColimit' := ?_ }
   refine ⟨PushoutCocone.isColimitAux' _ (fun s ↦ ?_)⟩
@@ -290,17 +312,11 @@ theorem comparison_tensor_transition_isPushout
   let δ' : E.obj k ⟶ s.pt := CommRingCat.ofHom (δ.comp (c k).toRingHom)
   have hfacE : E.map r ≫ δ' = s.inl := by
     apply CommRingCat.hom_ext
-    apply RingHom.ext
-    intro z
-    have h := DFunLike.congr_fun he z
-    simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe,
-      RingEquiv.coe_toRingHom, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom] at h
+    ext z
     change δ (c k ((E.map r).hom z)) = s.inl.hom z
-    rw [h]
-    change δ (e (c j z)) = _
-    rw [hδe]
-    change s.inl.hom ((c j).symm (c j z)) = _
-    rw [RingEquiv.symm_apply_apply]
+    obtain ⟨w, rfl⟩ := (c j).symm.surjective z
+    rw [hE, RingEquiv.apply_symm_apply, hδe]
+    rfl
   have hfacQ (q : Q) :
       δ (c k ((α.app k).hom ((d k).symm (1 ⊗ₜ[P] q)))) =
         s.inr.hom ((d k).symm (1 ⊗ₜ[P] q)) := by
@@ -337,12 +353,6 @@ theorem comparison_tensor_transition_isPushout
       rfl
   refine ⟨δ', hfacE, hfacD, ?_⟩
   intro h hE' hD'
-  apply CommRingCat.hom_ext
-  apply RingHom.ext
-  intro z
-  obtain ⟨z, rfl⟩ := (c k).symm.surjective z
-  change h.hom ((c k).symm z) = δ (c k ((c k).symm z))
-  rw [RingEquiv.apply_symm_apply]
   have heqE (a : Cj) : h.hom ((c k).symm (e a)) = δ (e a) := by
     rw [← hE a]
     have hh := congrArg (fun f : E.obj j ⟶ s.pt ↦ f ((c j).symm a)) hE'
@@ -356,15 +366,13 @@ theorem comparison_tensor_transition_isPushout
       s.inr.hom ((d k).symm (a ⊗ₜ[P] 1)) at h'
     rw [h', hck a, hδφ]
     rfl
-  obtain ⟨z, rfl⟩ := (Algebra.IsPushout.equiv Bj Cj Bk Ck).surjective z
-  induction z using TensorProduct.inductionOn with
-  | add z z' hz hz' => simpa only [map_add] using congrArg₂ (· + ·) hz hz'
-  | tmul a b =>
-    change h.hom ((c k).symm ((Algebra.IsPushout.equiv Bj Cj Bk Ck) (a ⊗ₜ[Bj] b))) =
-      δ ((Algebra.IsPushout.equiv Bj Cj Bk Ck) (a ⊗ₜ[Bj] b))
-    rw [Algebra.IsPushout.equiv_tmul]
-    change h.hom ((c k).symm (e a * φk b)) = δ (e a * φk b)
-    rw [map_mul, map_mul, map_mul, heqE, heqB]
-
+  have hk := ringHom_ext_of_isPushout (R := Bj) (S := Cj) (R' := Bk)
+    (h.hom.comp (c k).symm.toRingHom) δ heqE heqB
+  apply CommRingCat.hom_ext
+  ext z
+  have hz := DFunLike.congr_fun hk (c k z)
+  change h.hom ((c k).symm (c k z)) = δ (c k z) at hz
+  rw [RingEquiv.symm_apply_apply] at hz
+  exact hz
 
 end RingHom
