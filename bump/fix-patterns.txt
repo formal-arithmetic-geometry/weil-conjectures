@@ -210,3 +210,8 @@ Earlier mistakes on this branch to watch for
 - Left adjoint PreservesColimitsOfShape timeouts through IsLeftAdjoint:
   `adj.leftAdjoint_preservesColimits.preservesColimitsOfShape` (+ `comp_preservesColimitsOfShape _ _`).
 - `derived_hasCoproducts … I` "Function expected": `(derived_hasCoproducts …).hasColimitsOfShape_discrete I`.
+- `X.app _ ≪≫ G.mapIso e` where the first piece ends at `(F ⋙ G).obj x`: bind
+  `let e' : G.obj (F.obj x) ≅ … := G.mapIso e` and chain `X.app _ ≪≫ e'` (also for a leading `.symm`;
+  covers singleFunctorCompLeftDerivedFunctorIso, singleFunctorCompLeftDerivedUpperStarIso).
+- `rw [← shriekIso_symm]` hitting the wrong occurrence: pass explicit arguments; `dsimp only` first
+  if the pattern sits under a `have this := …` binder.
