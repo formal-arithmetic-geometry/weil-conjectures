@@ -718,26 +718,28 @@ end GeometricConstruction
 
 open GeometricConstruction
 
-set_option hygiene false in
 /-- The sheaf of sets underlying a sheaf of commutative rings. -/
-local notation "𝒪[" J ", " R "]" => (sheafCompose J (CategoryTheory.forget CommRingCat.{u})).obj R
-set_option hygiene false in
+local macro "𝒪[" J:term ", " R:term "]" : term => do
+  let u : Lean.TSyntax `level := ⟨Lean.mkIdent `u⟩
+  `((sheafCompose $J (CategoryTheory.forget CommRingCat.{$u})).obj $R)
 /-- The sheaf of rings underlying a sheaf of commutative rings. -/
-local notation "𝒪ᵣ[" J ", " R "]" => (sheafCompose J (forget₂ CommRingCat.{u} RingCat.{u})).obj R
-set_option hygiene false in
+local macro "𝒪ᵣ[" J:term ", " R:term "]" : term => do
+  let u : Lean.TSyntax `level := ⟨Lean.mkIdent `u⟩
+  `((sheafCompose $J (forget₂ CommRingCat.{$u} RingCat.{$u})).obj $R)
 /-- The forgetful functor from sheaves of modules to sheaves of sets. -/
-local notation "𝔐[" J ", " R "]" =>
-  (toSheaf 𝒪ᵣ[J, R] ⋙ sheafCompose J (CategoryTheory.forget AddCommGrpCat.{u}))
-set_option hygiene false in
+local macro "𝔐[" J:term ", " R:term "]" : term => do
+  let u : Lean.TSyntax `level := ⟨Lean.mkIdent `u⟩
+  `((toSheaf 𝒪ᵣ[$J, $R] ⋙ sheafCompose $J (CategoryTheory.forget AddCommGrpCat.{$u})))
 /-- The sheaf of sets underlying a sheaf of modules. -/
-local notation "𝔪[" J ", " R ", " M "]" =>
-  (toSheaf 𝒪ᵣ[J, R] ⋙ sheafCompose J (CategoryTheory.forget AddCommGrpCat.{u})).obj M
-set_option hygiene false in
+local macro "𝔪[" J:term ", " R:term ", " M:term "]" : term => do
+  let u : Lean.TSyntax `level := ⟨Lean.mkIdent `u⟩
+  `((toSheaf 𝒪ᵣ[$J, $R] ⋙ sheafCompose $J (CategoryTheory.forget AddCommGrpCat.{$u})).obj $M)
+
 /-- The first projection of a binary product. -/
-local notation "π₁[" X ", " Y "]" => (prod.fst : X ⨯ Y ⟶ X)
-set_option hygiene false in
+local macro "π₁[" X:term ", " Y:term "]" : term => `((prod.fst : $X ⨯ $Y ⟶ $X))
 /-- The second projection of a binary product. -/
-local notation "π₂[" X ", " Y "]" => (prod.snd : X ⨯ Y ⟶ Y)
+local macro "π₂[" X:term ", " Y:term "]" : term => `((prod.snd : $X ⨯ $Y ⟶ $Y))
+
 
 -- The statement records every operation and its underlying comparison.
 /-- Construct the transported module functors and their operation comparisons.
