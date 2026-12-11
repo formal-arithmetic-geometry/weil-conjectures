@@ -89,7 +89,7 @@ private theorem zeroSecond_eq {A : Type*} [Category A] [Abelian A]
     _ = b.f i ≫ ((CochainComplex.mappingCocone.fst φ).f i ≫
         (CochainComplex.mappingCocone.inl φ).v i i (by omega) +
         (CochainComplex.mappingCocone.snd φ).v i (i - 1) (by omega) ≫
-        (CochainComplex.mappingCocone.inr φ).1.v (i - 1) i (by omega)) := by
+        (CochainComplex.mappingCocone.inr φ).val.v (i - 1) i (by omega)) := by
       erw [CochainComplex.mappingCocone.id_X]
     _ = _ := by
       simp only [Preadditive.comp_add, ← Category.assoc, hz,
