@@ -292,19 +292,19 @@ theorem isIso_map_exchangeRight_app_of_isPullback_trait_residueField [IsLocalHom
     (hgen : φ.generic ≫ g₁ = g₂ ≫ Spec.map (CommRingCat.ofHom c))
     (E : PadicAlgCl.FiniteIntermediateField ℓ)
     {K₀ : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology N.generic) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) N.generic))}
+      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) N.generic))}
     (hK₀ : boundedConstructible _ K₀) :
     IsIso ((L((M.i)^*⟦Profinite.continuousMapRingObj.{u}
-        (PadicAlgCl.integersResidueField ℓ E.1)⟧)).map
+        (PadicAlgCl.integersResidueField ℓ E.val)⟧)).map
       ((Adjunction.exchangeRight (derivedUpperStarLowerStarAdjunction
-          (Profinite.continuousMapRingObj.{u} (PadicAlgCl.integersResidueField ℓ E.1)) N.j)
+          (Profinite.continuousMapRingObj.{u} (PadicAlgCl.integersResidueField ℓ E.val)) N.j)
         (derivedUpperStarLowerStarAdjunction
-          (Profinite.continuousMapRingObj.{u} (PadicAlgCl.integersResidueField ℓ E.1)) M.j)
+          (Profinite.continuousMapRingObj.{u} (PadicAlgCl.integersResidueField ℓ E.val)) M.j)
         (pullbackSquareComparison
-          (Profinite.continuousMapRingObj.{u} (PadicAlgCl.integersResidueField ℓ E.1))
+          (Profinite.continuousMapRingObj.{u} (PadicAlgCl.integersResidueField ℓ E.val))
             φ.commSq_j)).app
         ((Mod.extendScalars (coefficientMap
-          (Profinite.padicIntegersRingObjToResidueField ℓ E.1) N.generic)).leftDerivedFunctor.obj
+          (Profinite.padicIntegersRingObjToResidueField ℓ E.val) N.generic)).leftDerivedFunctor.obj
             K₀))) := by
   -- finiteness properties of the geometric generic fibre of `N`
   have : QuasiCompact g₁ := MorphismProperty.of_isPullback hNj ‹_›
@@ -324,8 +324,8 @@ theorem isIso_map_exchangeRight_app_of_isPullback_trait_residueField [IsLocalHom
   -- the model `N` with special fibre over `κ₂`
   have hw : (M.i ≫ φ.total) ≫ q₁ = p₂ ≫ Spec.map (CommRingCat.ofHom (b₂.comp ι)) := by
     rw [Category.assoc, hφ.w, reassoc_of% hMi.w, CommRingCat.ofHom_comp, Spec.map_comp]
-  have h := (traitChangeInvariance (PadicAlgCl.integersResidueField ℓ E.1) m).isIso ι hι hun p
-    hp₁ (isUnit_natCast_integersResidueField E.1 hp.1 hp.2.1) a₁ a₂ c ha₁ ha₂ halg₁ halg₂ hc b₂
+  have h := (traitChangeInvariance (PadicAlgCl.integersResidueField ℓ E.val) m).isIso ι hι hun p
+    hp₁ (isUnit_natCast_integersResidueField E.val hp.1 hp.2.1) a₁ a₂ c ha₁ ha₂ halg₁ halg₂ hc b₂
     hb₂ (φ.toGenericWithSpecial (pullback.fst _ _) (pullback.lift (M.i ≫ φ.total) p₂ hw)
       (pullback.lift_fst _ _ _)) q₁ inferInstance inferInstance inferInstance hm g₁ hNj
     (pullback.snd _ _) (IsPullback.of_hasPullback _ _) q₂ g₂ hMj p₂ hMi hφ hgen
@@ -403,12 +403,12 @@ theorem isIso_pullbackExchange_app_of_isPullback_trait [IsLocalHom ι]
   have : IsNoetherian N.generic := isNoetherian_of_locallyOfFiniteType g₁
   have hint : ∀ (E : PadicAlgCl.FiniteIntermediateField ℓ)
       (K₀ : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology N.generic) Ab.{u + 1})
-        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) N.generic))),
+        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) N.generic))),
       boundedConstructible _ K₀ →
-        IsIso ((L((M.i)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧)).map ((Adjunction.exchangeRight
-          (derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.1) N.j)
-          (derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.1) M.j)
-          (pullbackSquareComparison (Profinite.padicIntegersRingObj ℓ E.1) φ.commSq_j)).app
+        IsIso ((L((M.i)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧)).map ((Adjunction.exchangeRight
+          (derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.val) N.j)
+          (derivedUpperStarLowerStarAdjunction (Profinite.padicIntegersRingObj ℓ E.val) M.j)
+          (pullbackSquareComparison (Profinite.padicIntegersRingObj ℓ E.val) φ.commSq_j)).app
             K₀)) := by
     intro E K₀ hK₀
     have : K₀.IsGE hK₀.1.1.choose := hK₀.1.1.choose_spec

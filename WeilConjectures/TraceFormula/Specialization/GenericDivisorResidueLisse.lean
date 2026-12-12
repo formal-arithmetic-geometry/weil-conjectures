@@ -68,8 +68,8 @@ lemma nat_card_geometricFiber_iso_comp {W W' U : Scheme.{u}} (e : W' ⟶ W) [IsI
     {Ω : Type u} [Field Ω] (s : Spec (.of Ω) ⟶ U) :
     Nat.card ((e ≫ v).GeometricFiber s) = Nat.card (v.GeometricFiber s) :=
   Nat.card_congr
-    { toFun x := ⟨x.1 ≫ e, by rw [Category.assoc, x.2]⟩
-      invFun x := ⟨x.1 ≫ inv e, by rw [Category.assoc, IsIso.inv_hom_id_assoc, x.2]⟩
+    { toFun x := ⟨x.val ≫ e, by rw [Category.assoc, x.property]⟩
+      invFun x := ⟨x.val ≫ inv e, by rw [Category.assoc, IsIso.inv_hom_id_assoc, x.property]⟩
       left_inv x := Subtype.ext (by simp)
       right_inv x := Subtype.ext (by simp) }
 
@@ -112,38 +112,38 @@ theorem nearbyCyclesVanishNear_lowerShriek_residueField_of_lisse
     (ζ : (centre X I).left) (hζ : closure {ζ} ∈ irreducibleComponents (centre X I).left)
     (E : PadicAlgCl.FiniteIntermediateField ℓ)
     (K : DerivedCategory (Mod (Sheaf (ProEt.topology (overRestrict X I.support.compl).left)
-      Ab.{u + 1}) (condensedRingObj (Profinite.continuousMapRingObj (integersResidueField ℓ E.1))
+      Ab.{u + 1}) (condensedRingObj (Profinite.continuousMapRingObj (integersResidueField ℓ E.val))
         (overRestrict X I.support.compl).left)))
     (F' : DerivedCategory (Sheaf (overRestrict X I.support.compl).left.smallEtaleTopology
-      (ModuleCat.{u + 1} (ULift.{u + 1} (integersResidueField ℓ E.1)))))
+      (ModuleCat.{u + 1} (ULift.{u + 1} (integersResidueField ℓ E.val)))))
     (a b : ℤ) (ha : F'.IsGE a) (hb : F'.IsLE b)
     (hl : ∀ n : ℤ, IsFiniteLocallyConstantSheaf ((DerivedCategory.homologyFunctor _ n).obj F'))
-    (e : (finiteCoefficientDerivedEquivalence _ (integersResidueField ℓ E.1)).functor.obj K ≅
+    (e : (finiteCoefficientDerivedEquivalence _ (integersResidueField ℓ E.val)).functor.obj K ≅
       D(ν^*((overRestrict X I.support.compl).left)[
-        ModuleCat.{u + 1} (ULift.{u + 1} (integersResidueField ℓ E.1))]).obj F') :
-    nearbyCyclesVanishNear X I k' (Profinite.continuousMapRingObj (integersResidueField ℓ E.1)) ζ
+        ModuleCat.{u + 1} (ULift.{u + 1} (integersResidueField ℓ E.val))]).obj F') :
+    nearbyCyclesVanishNear X I k' (Profinite.continuousMapRingObj (integersResidueField ℓ E.val)) ζ
       ((D(((overRestrictι X I.support.compl).left)_!open⟦
-        Profinite.continuousMapRingObj (integersResidueField ℓ E.1)⟧)).obj K) := by
+        Profinite.continuousMapRingObj (integersResidueField ℓ E.val)⟧)).obj K) := by
   have := hX.1
   have : Nonempty (overRestrict X I.support.compl).left := nonempty_overRestrict_compl hX hh hI
   have : IsIntegral (overRestrict X I.support.compl).left :=
     isIntegral_of_isOpenImmersion (overRestrictι X I.support.compl).left
-  have : CharP (integersResidueField ℓ E.1) ℓ :=
-    (CharP.charP_iff_prime_eq_zero Fact.out).2 (natCast_eq_zero_integersResidueField ℓ E.1)
+  have : CharP (integersResidueField ℓ E.val) ℓ :=
+    (CharP.charP_iff_prime_eq_zero Fact.out).2 (natCast_eq_zero_integersResidueField ℓ E.val)
   -- the `ℓ`-Sylow cover trivialising the cohomology sheaves
   have : ∀ i : Set.Icc a b, IsFiniteLocallyConstantSheaf
       ((DerivedCategory.homologyFunctor _ (i : ℤ)).obj F') := fun i ↦ hl i
   obtain ⟨W, v, _, _, _, d, hdℓ, hcard, G, _, _, hG, c, htriv⟩ :=
     Scheme.exists_sylow_galoisCover_trivializing (U := (overRestrict X I.support.compl).left) ℓ
       (fun i : Set.Icc a b ↦ (DerivedCategory.homologyFunctor _ (i : ℤ)).obj F')
-  have hd : IsUnit (d : integersResidueField ℓ E.1) := by
+  have hd : IsUnit (d : integersResidueField ℓ E.val) := by
     rw [isUnit_iff_ne_zero, Ne, CharP.cast_eq_zero_iff _ ℓ]
     exact hdℓ
   have hsplit := isSplitMono_derivedUpperStarLowerStarAdjunction_unit_app_of_geometricFiber_card
-    (integersResidueField ℓ E.1) v hd hcard K
+    (integersResidueField ℓ E.val) v hd hcard K
   -- the finite `ℓ`-group monodromy of the pullback to `W`
   have hW : Etale.IsBoundedFiniteEllGroupMonodromy ℓ
-      ((D(Etale.upperStar (ModuleCat.{u + 1} (ULift.{u + 1} (integersResidueField ℓ E.1))) v)).obj
+      ((D(Etale.upperStar (ModuleCat.{u + 1} (ULift.{u + 1} (integersResidueField ℓ E.val))) v)).obj
         F') := by
     refine ⟨⟨a, b, (Etale.upperStar _ v).isGE_mapDerivedCategory_obj F' a,
       (Etale.upperStar _ v).isLE_mapDerivedCategory_obj F' b⟩, fun n ↦ ?_⟩
@@ -157,16 +157,16 @@ theorem nearbyCyclesVanishNear_lowerShriek_residueField_of_lisse
         · exact (DerivedCategory.isGE_iff F' a).1 ha n (lt_of_not_ge hn)
         · exact (DerivedCategory.isLE_iff F' b).1 hb n (lt_of_not_ge hn)
       have : (Etale.upperStar
-          (ModuleCat.{u + 1} (ULift.{u + 1} (integersResidueField ℓ E.1))) v).IsLeftAdjoint :=
+          (ModuleCat.{u + 1} (ULift.{u + 1} (integersResidueField ℓ E.val))) v).IsLeftAdjoint :=
         (Etale.upperStarLowerStarAdjunction _ v).isLeftAdjoint
       have h₀ := (Etale.upperStar
-        (ModuleCat.{u + 1} (ULift.{u + 1} (integersResidueField ℓ E.1))) v).map_isZero hz
+        (ModuleCat.{u + 1} (ULift.{u + 1} (integersResidueField ℓ E.val))) v).map_isZero hz
       have h₁ := (Etale.upperStar
-        (ModuleCat.{u + 1} (ULift.{u + 1} (integersResidueField ℓ E.1))) c.π).map_isZero h₀
+        (ModuleCat.{u + 1} (ULift.{u + 1} (integersResidueField ℓ E.val))) c.π).map_isZero h₀
       have h₂ := (constantSheaf c.P.smallEtaleTopology
-        (ModuleCat.{u + 1} (ULift.{u + 1} (integersResidueField ℓ E.1)))).map_isZero
+        (ModuleCat.{u + 1} (ULift.{u + 1} (integersResidueField ℓ E.val)))).map_isZero
         (ModuleCat.isZero_of_subsingleton
-          (ModuleCat.of (ULift.{u + 1} (integersResidueField ℓ E.1)) PUnit))
+          (ModuleCat.of (ULift.{u + 1} (integersResidueField ℓ E.val)) PUnit))
       exact ⟨G, _, _, hG, c, _, inferInstance, ⟨h₁.iso h₂⟩⟩
   -- the normalisation of `X` in `W`, with `W ≅ U' = X' ∖ f⁻¹ Z`
   obtain ⟨X', _, _, _, f, _, w, _, hX', hsq⟩ := exists_normalization_of_finite_etale hX I v
@@ -175,29 +175,29 @@ theorem nearbyCyclesVanishNear_lowerShriek_residueField_of_lisse
     IsPullback.of_iso hsq (asIso w) (Iso.refl _) (Iso.refl _) (Iso.refl _) (by simp) (by simp)
       (by simp) (by simp)
   have hsplit := isSplitMono_derivedUpperStarLowerStarAdjunction_unit_app_of_geometricFiber_card
-    (integersResidueField ℓ E.1) (inv w ≫ v) hd
+    (integersResidueField ℓ E.val) (inv w ≫ v) hd
     (fun Ω _ _ s ↦ (nat_card_geometricFiber_iso_comp (inv w) v s).trans (hcard Ω s)) K
   have hKo : DerivedCategory.plusEtaleOrigin
-      (ModuleCat.{u + 1} (ULift.{u + 1} (integersResidueField ℓ E.1))) _
-      ((finiteCoefficientDerivedEquivalence _ (integersResidueField ℓ E.1)).functor.obj K) :=
+      (ModuleCat.{u + 1} (ULift.{u + 1} (integersResidueField ℓ E.val))) _
+      ((finiteCoefficientDerivedEquivalence _ (integersResidueField ℓ E.val)).functor.obj K) :=
     ⟨F', ⟨a, ha⟩, ⟨e.symm⟩⟩
   have hMo := plusEtaleOrigin_finiteCoefficientDerivedEquivalence_leftDerivedUpperStar_obj _
     (inv w ≫ v) hKo
   have hjMo := ObjectProperty.prop_of_iso _
-    ((finiteCoefficientDerivedOpenImmersionLowerShriekIso (integersResidueField ℓ E.1)
+    ((finiteCoefficientDerivedOpenImmersionLowerShriekIso (integersResidueField ℓ E.val)
       (overRestrictι X' (I.comap f.left).support.compl).left).app _)
     (plusEtaleOrigin_mapDerivedCategory_openImmersionLowerShriek
       (overRestrictι X' (I.comap f.left).support.compl).left hMo)
   obtain ⟨eiso⟩ := nonempty_rightDerivedLowerStar_openImmersionLowerShriek_iso
-    (integersResidueField ℓ E.1) f.left (overRestrictι X I.support.compl).left
+    (integersResidueField ℓ E.val) f.left (overRestrictι X I.support.compl).left
     (overRestrictι X' (I.comap f.left).support.compl).left (inv w ≫ v) hsq' (centreι X I).left
     (isCompl_range_overRestrictι_centreι I).symm _ hjMo
   suffices hR : nearbyCyclesVanishNear X I k'
-      (Profinite.continuousMapRingObj (integersResidueField ℓ E.1)) ζ
-      (R((f.left)_*⟦Profinite.continuousMapRingObj (integersResidueField ℓ E.1)⟧).obj
+      (Profinite.continuousMapRingObj (integersResidueField ℓ E.val)) ζ
+      (R((f.left)_*⟦Profinite.continuousMapRingObj (integersResidueField ℓ E.val)⟧).obj
         (D(((overRestrictι X' (I.comap f.left).support.compl).left)_!open⟦
-          Profinite.continuousMapRingObj (integersResidueField ℓ E.1)⟧).obj
-          (L((inv w ≫ v)^*⟦Profinite.continuousMapRingObj (integersResidueField ℓ E.1)⟧).obj
+          Profinite.continuousMapRingObj (integersResidueField ℓ E.val)⟧).obj
+          (L((inv w ≫ v)^*⟦Profinite.continuousMapRingObj (integersResidueField ℓ E.val)⟧).obj
             K))) by
     let r : Retract K _ :=
       { i := (derivedUpperStarLowerStarAdjunction _ (inv w ≫ v)).unit.app K
@@ -205,7 +205,7 @@ theorem nearbyCyclesVanishNear_lowerShriek_residueField_of_lisse
         retract := IsSplitMono.id _ }
     exact (nearbyCyclesVanishNear X I k' _ ζ).prop_of_retract
       (r.map (D(((overRestrictι X I.support.compl).left)_!open⟦
-        Profinite.continuousMapRingObj (integersResidueField ℓ E.1)⟧)))
+        Profinite.continuousMapRingObj (integersResidueField ℓ E.val)⟧)))
       ((nearbyCyclesVanishNear X I k' _ ζ).prop_of_iso eiso hR)
   refine nearbyCyclesVanishNear_rightDerivedLowerStar_of_isFinite _ f I k' ζ _ hjMo
     fun ζ' hζ' ↦ ?_
@@ -213,21 +213,22 @@ theorem nearbyCyclesVanishNear_lowerShriek_residueField_of_lisse
   have : ConnectedSpace (overRestrict X' (I.comap f.left).support.compl).left :=
     (Scheme.homeoOfIso (asIso w)).surjective.connectedSpace (Scheme.homeoOfIso (asIso w)).continuous
   let P := (nearbyCyclesVanishNear X' (I.comap f.left) k'
-    (Profinite.continuousMapRingObj (integersResidueField ℓ E.1)) ζ').inverseImage
+    (Profinite.continuousMapRingObj (integersResidueField ℓ E.val)) ζ').inverseImage
       (D(((overRestrictι X' (I.comap f.left).support.compl).left)_!open⟦
-        Profinite.continuousMapRingObj (integersResidueField ℓ E.1)⟧))
+        Profinite.continuousMapRingObj (integersResidueField ℓ E.val)⟧))
   refine P.prop_of_iso ((leftDerivedUpperStarComp _ (inv w) v).app K).symm ?_
-  refine prop_of_isBoundedFiniteEllGroupMonodromy_finiteCoefficient (integersResidueField ℓ E.1) ℓ
+  refine prop_of_isBoundedFiniteEllGroupMonodromy_finiteCoefficient (integersResidueField ℓ E.val) ℓ
     P (fun M n hM ↦ ?_) (fun Tr hTr h₁ h₃ ↦ ?_) ?_ _ _ (hW.mapDerivedCategoryUpperStar (inv w))
     (finiteCoefficientDerivedEquivalenceLeftDerivedUpperStarIso _ (inv w)
       (finiteCoefficientDerivedEquivalenceLeftDerivedUpperStarIso _ v e))
   · exact (nearbyCyclesVanishNear X' (I.comap f.left) k' _ ζ').prop_of_iso
       ((((D(((overRestrictι X' (I.comap f.left).support.compl).left)_!open⟦
-        Profinite.continuousMapRingObj (integersResidueField ℓ E.1)⟧)).commShiftIso n).app M).symm)
+        Profinite.continuousMapRingObj (integersResidueField ℓ E.val)⟧)).commShiftIso n).app
+            M).symm)
       ((nearbyCyclesVanishNear X' (I.comap f.left) k' _ ζ').le_shift n _ hM)
   · exact (nearbyCyclesVanishNear X' (I.comap f.left) k' _ ζ').ext_of_isTriangulatedClosed₂ _
       ((D(((overRestrictι X' (I.comap f.left).support.compl).left)_!open⟦
-        Profinite.continuousMapRingObj (integersResidueField ℓ E.1)⟧)).map_distinguished _ hTr)
+        Profinite.continuousMapRingObj (integersResidueField ℓ E.val)⟧)).map_distinguished _ hTr)
       h₁ h₃
   · have hζ'g := closure_singleton_mem_irreducibleComponents_of_centreMap f I hζ' hζ
     have hI' : I.comap f.left = IdealSheafData.ofIdealTop (Ideal.span {f.left.appTop h}) := by

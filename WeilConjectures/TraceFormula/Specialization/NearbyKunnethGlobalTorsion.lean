@@ -262,7 +262,7 @@ theorem isIso_lowerStar_kunnethMap_residueField (hM : M.IsTraitModelOver qM gM)
   have : QuasiSeparated M.j := MorphismProperty.of_isPullback hM.isPullback_j.flip inferInstance
   have : QuasiCompact N.j := MorphismProperty.of_isPullback hN.isPullback_j.flip inferInstance
   have : QuasiSeparated N.j := MorphismProperty.of_isPullback hN.isPullback_j.flip inferInstance
-  have hfield : IsField (PadicAlgCl.integersResidueField ℓ E.1) := Field.toIsField _
+  have hfield : IsField (PadicAlgCl.integersResidueField ℓ E.val) := Field.toIsField _
   -- the complexes on the geometric generic fibres, and their nearby cycles, are of étale origin
   have hA' := boundedConstructible_leftDerivedUpperStar_obj_of_scheme _ M.ε A hA
   have hB' := boundedConstructible_leftDerivedUpperStar_obj_of_scheme _ N.ε B hB
@@ -281,7 +281,7 @@ theorem isIso_lowerStar_kunnethMap_residueField (hM : M.IsTraitModelOver qM gM)
     (Y := Over.mk gN) (P := Over.mk (φ₁.generic ≫ gM)) φ₁.generic φ₂.generic
     (Category.comp_id _).symm (hgen.trans (Category.comp_id _).symm)
     (isPullback_generic hM hN hpb hP hgen) _ hAo _ hBo
-  have hT := isIso_kunnethMap_traitGenericModel_residueField_lowerStar ℓ E.1 k' gM hA'
+  have hT := isIso_kunnethMap_traitGenericModel_residueField_lowerStar ℓ E.val k' gM hA'
     (R((gN)_*⟦𝔽⟧).obj (L((N.ε)^*⟦𝔽⟧).obj B))
   refine isIso_lowerStar_kunnethMap_finiteCoefficient _ hM hN hpb hP hgen A B hAo hBo hABo ?_ ?_ ?_
   · transport_exact hκs

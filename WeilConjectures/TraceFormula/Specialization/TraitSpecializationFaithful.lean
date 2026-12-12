@@ -90,7 +90,7 @@ lemma eq_zero_or_isUnit_finiteIntermediateFieldValued (ℓ : ℕ) [Fact ℓ.Prim
   · exact Or.inl (Subtype.ext (ContinuousMap.ext h))
   push Not at h
   obtain ⟨x, hx⟩ := h
-  obtain ⟨E, hE, hfE⟩ := f.2
+  obtain ⟨E, hE, hfE⟩ := f.property
   let g : PadicAlgCl.finiteIntermediateFieldValued ℓ U :=
     ⟨ContinuousMap.const U ((f : C(U, PadicAlgCl ℓ)) x)⁻¹, E, hE, fun _ ↦ inv_mem (hfE x)⟩
   refine Or.inr (isUnit_iff_exists_inv.2 ⟨g, Subtype.ext (ContinuousMap.ext fun y ↦ ?_)⟩)

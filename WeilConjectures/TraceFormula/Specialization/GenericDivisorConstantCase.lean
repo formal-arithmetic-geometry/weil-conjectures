@@ -182,10 +182,10 @@ lemma isIso_overRestrictMap (c : S ⟶ T) [IsImmersion c.left] (U : T.left.Opens
     IsIso (overRestrictMap c U) := by
   have : IsIso (c.left ∣_ U) := by
     refine isIso_of_isImmersion_of_surjective _ fun y ↦ ?_
-    obtain ⟨x, hx⟩ := hc y.2
+    obtain ⟨x, hx⟩ := hc y.property
     refine ⟨⟨x, ?_⟩, Subtype.ext ?_⟩
     · rw [Scheme.Hom.mem_preimage, hx]
-      exact y.2
+      exact y.property
     · rw [morphismRestrict_base_coe]
       exact hx
   have : IsIso ((Over.forget _).map (overRestrictMap c U)) := this
