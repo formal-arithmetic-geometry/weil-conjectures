@@ -7,6 +7,8 @@ module
 
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionKummerClassIso
 public import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.MonoidalIso
+public import WeilConjectures.CategoryTheory.Sites.MonoidalUnit
+public import WeilConjectures.CategoryTheory.Sites.SheafComposeMonoidalPresheaf
 
 /-!
 # The unit comparison of the reduction of coefficients
@@ -128,5 +130,171 @@ theorem derivedExtendScalarsConstantComplexEtaIso_hom_eq :
     rw [Functor.mapHomotopyCategoryFactors_hom_app, Category.id_comp]
     congr 1
   exact congrArg (_ ≫ ·) key
+
+end AlgebraicGeometry.Etale
+
+namespace CategoryTheory
+
+open Functor.LaxMonoidal
+
+variable {C : Type*} [Category C] (J : GrothendieckTopology C)
+  {A : Type*} [Category A] [MonoidalCategory A]
+  {B : Type*} [Category B] [MonoidalCategory B]
+  [(J.W (A := A)).IsMonoidal] [HasWeakSheafify J A]
+  [(J.W (A := B)).IsMonoidal] [HasWeakSheafify J B]
+  (G : A ⥤ B) [J.HasSheafCompose G] [G.LaxMonoidal]
+
+attribute [local instance] Sheaf.monoidalCategory
+
+/-- The adjoint under the constant sheaf adjunction of the unit `ε : 𝟙 ⟶ G_* 𝟙` of the
+postcomposition of sheaves with a lax monoidal functor `G` is `ε G : 𝟙 ⟶ G 𝟙` followed by `G` of
+the unit `𝟙 ⟶ Γ(𝟙)` of the constant sheaf adjunction. -/
+lemma constantSheafAdj_homEquiv_ε_sheafCompose {T : C} (hT : IsTerminal T) :
+    (constantSheafAdj J B hT).homEquiv (𝟙_ B) ((sheafCompose J G).obj (𝟙_ (Sheaf J A)))
+        (ε (sheafCompose J G)) =
+      ε G ≫ G.map ((constantSheafAdj J A hT).unit.app (𝟙_ A)) := by
+  rw [Adjunction.homEquiv_unit, constantSheafAdj, Adjunction.comp_unit_app]
+  erw [Adjunction.comp_unit_app]
+  have h := congr_app (Sheaf.ε_sheafToPresheaf_comp_map_ε_sheafCompose J G) (Opposite.op T)
+  simp only [NatTrans.comp_app] at h
+  rw [ε_sheafToPresheaf_eq_toSheafify, ε_sheafToPresheaf_eq_toSheafify] at h
+  simp only [sheafificationAdjunction_unit_app, constantPresheafAdj,
+    Functor.constCompEvaluationObj, evaluation_obj_map, NatIso.ofComponents_hom_app,
+    Iso.refl_hom]
+  erw [Category.id_comp, Category.id_comp]
+  exact h
+
+end CategoryTheory
+
+namespace ModuleCat
+
+variable {Λ : Type (u + 1)} [CommRing Λ]
+
+/-- The identification `Λ ⊗ ℤ/n ≅ Λ` sends `1 ⊗ 1` to `1`: its adjoint `ℤ/n ⟶ Λ` sends `1`
+to `1`. -/
+lemma extendScalarsAddCommGrpZModIso_hom_homEquiv {n : ℕ} (hn : (n : Λ) = 0) :
+    ((extendScalarsAddCommGrpAdj Λ).homEquiv _ _ (extendScalarsAddCommGrpZModIso hn).hom).hom
+      (ULift.up 1) = (1 : Λ) := by
+  unfold extendScalarsAddCommGrpZModIso
+  simp only [Iso.symm_hom, Iso.unop_inv, Functor.FullyFaithful.preimageIso_inv,
+    Coyoneda.fullyFaithful_preimage, NatIso.ofComponents_inv_app, Equiv.toIso_inv_hom_apply,
+    Quiver.Hom.unop_op, Equiv.symm_trans_apply, Equiv.apply_symm_apply]
+  exact (AddCommGrpCat.zmodHomEquiv _ fun a : Λ ↦
+    (Nat.cast_smul_eq_nsmul Λ n a).symm.trans (by rw [hn, zero_smul])).apply_symm_apply _
+
+end ModuleCat
+
+
+namespace AlgebraicGeometry.Etale
+
+open Scheme Functor.OplaxMonoidal Functor.LaxMonoidal
+
+section Constant
+
+variable {Λ Λ' : Type (u + 1)} [CommRing Λ] [CommRing Λ'] (ρ : Λ →+* Λ') (X : Scheme.{u})
+
+/-- The unit map `𝟙 ⟶ Res 𝟙` of the extension of scalars of sheaves of modules, the adjoint of its
+unit comparison, is the unit of the lax monoidal restriction of scalars. -/
+lemma sheafExtendScalarsAdjunction_homEquiv_η :
+    (Sheaf.extendScalarsAdjunction X.smallEtaleTopology ρ).homEquiv _ _
+        (η (Sheaf.extendScalars X.smallEtaleTopology ρ)) =
+      ε (Sheaf.restrictScalars X.smallEtaleTopology ρ) :=
+  Equiv.apply_symm_apply _ _
+
+/-- The unit map `Λ_X ⟶ Res Λ'_X` of the extension of scalars along `ρ`, read on global sections
+through the constant sheaf adjunction, is `ρ` followed by the unit `Λ' ⟶ Γ(X, Λ'_X)`. -/
+lemma constantSheafAdj_homEquiv_sheafExtendScalarsAdjunction_homEquiv_η :
+    (constantSheafAdj X.smallEtaleTopology (ModuleCat.{u + 1} Λ) terminalIsTerminal).homEquiv _ _
+        ((Sheaf.extendScalarsAdjunction X.smallEtaleTopology ρ).homEquiv (𝟙_ _) (𝟙_ _)
+          (η (Sheaf.extendScalars X.smallEtaleTopology ρ))) =
+      ε (ModuleCat.restrictScalars.{u + 1} ρ) ≫ (ModuleCat.restrictScalars ρ).map
+        ((constantSheafAdj X.smallEtaleTopology (ModuleCat.{u + 1} Λ')
+          terminalIsTerminal).unit.app (𝟙_ _)) := by
+  rw [sheafExtendScalarsAdjunction_homEquiv_η]
+  exact constantSheafAdj_homEquiv_ε_sheafCompose _ _ _
+
+variable {X} in
+/-- The adjoint `ℤ/n ⟶ Γ(X, M)` of a morphism `Λ ⊗ ℤ/n ⟶ M` read through
+`Λ ⊗ ℤ/n ≅ Λ_X` is obtained from the adjoint `Λ ⟶ Γ(X, M)` through `Λ ⊗ ℤ/n ≅ Λ`. -/
+lemma homEquiv_extendScalarsConstantZModIso_hom_comp {n : ℕ} (hn : (n : Λ) = 0)
+    {M : Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)}
+    (g : (constantSheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ)).obj (ModuleCat.of Λ Λ) ⟶ M) :
+    ((constantSheafAdj X.smallEtaleTopology AddCommGrpCat.{u + 1} terminalIsTerminal).comp
+        (extendScalarsAdjunction Λ X)).homEquiv _ _
+        ((extendScalarsConstantZModIso X hn).hom ≫ g) =
+      (ModuleCat.extendScalarsAddCommGrpAdj Λ).homEquiv _ _
+        ((ModuleCat.extendScalarsAddCommGrpZModIso hn).hom ≫
+          (constantSheafAdj X.smallEtaleTopology (ModuleCat.{u + 1} Λ)
+            terminalIsTerminal).homEquiv _ _ g) := by
+  rw [extendScalarsConstantZModIso, Iso.trans_hom, Iso.app_hom, Category.assoc,
+    constantSheafCompExtendScalarsIso, Adjunction.homEquiv_naturality_right,
+    Adjunction.homEquiv_leftAdjointUniq_hom_app, ← Adjunction.homEquiv_unit,
+    Adjunction.homEquiv_ofNatIsoRight_apply, Adjunction.comp_homEquiv]
+  simp only [Functor.mapIso_hom, NatIso.ofComponents_hom_app, Iso.refl_hom]
+  erw [Category.comp_id]
+  exact congrArg ((ModuleCat.extendScalarsAddCommGrpAdj Λ).homEquiv _ _)
+    ((constantSheafAdj X.smallEtaleTopology (ModuleCat.{u + 1} Λ)
+      terminalIsTerminal).homEquiv_naturality_left _ _)
+
+variable {X} in
+/-- The adjoint `F ⟶ Res(Λ' ⊗ F)` of the change of coefficients `Λ ⊗ F ⟶ Res(Λ' ⊗ F)`, followed
+by `Res g`, is the adjoint of `g`. -/
+lemma extendScalarsAdjunction_homEquiv_extendScalarsToRestrictScalars_app_comp
+    (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1})
+    {M : Sheaf X.smallEtaleTopology (ModuleCat.{u + 1} Λ')}
+    (g : (extendScalars Λ' X).obj F ⟶ M) :
+    (extendScalarsAdjunction Λ X).homEquiv _ _ ((extendScalarsToRestrictScalars ρ X).app F ≫
+        (Sheaf.restrictScalars X.smallEtaleTopology ρ).map g) =
+      (extendScalarsAdjunction Λ' X).homEquiv _ _ g := by
+  have e : (extendScalarsToRestrictScalars ρ X).app F ≫
+      (Sheaf.restrictScalars X.smallEtaleTopology ρ).map g =
+      (Sheaf.extendScalarsAdjunction _ ρ).homEquiv _ _
+        ((extendScalarsCompSheafExtendScalarsIso ρ X).hom.app F ≫ g) := by
+    rw [Adjunction.homEquiv_unit]
+    simp [extendScalarsToRestrictScalars]
+  rw [e]
+  show ((extendScalarsAdjunction Λ X).comp (Sheaf.extendScalarsAdjunction _ ρ)).homEquiv _ _
+    ((extendScalarsCompSheafExtendScalarsIso ρ X).hom.app F ≫ g) = _
+  rw [Adjunction.homEquiv_naturality_right, extendScalarsCompSheafExtendScalarsIso,
+    Adjunction.homEquiv_leftAdjointUniq_hom_app, ← Adjunction.homEquiv_unit,
+    Adjunction.homEquiv_ofNatIsoRight_apply]
+  simp
+
+
+/-- **The change of coefficients of `ℤ` is the unit map**: through `Λ ⊗ ℤ ≅ Λ_X` and
+`Λ' ⊗ ℤ ≅ Λ'_X`, the change of coefficients `Λ ⊗ ℤ ⟶ Res(Λ' ⊗ ℤ)` is the unit map
+`Λ_X ⟶ Res Λ'_X`, the adjoint of the unit comparison of the extension of scalars along `ρ`. -/
+lemma extendScalarsConstantZModIso_inv_comp_extendScalarsToRestrictScalars_app_comp :
+    (extendScalarsConstantZModIso (Λ := Λ) X (n := 0) (by simp)).inv ≫
+        (extendScalarsToRestrictScalars ρ X).app X.constantSheafInt ≫
+        (Sheaf.restrictScalars X.smallEtaleTopology ρ).map
+          (extendScalarsConstantZModIso (Λ := Λ') X (n := 0) (by simp)).hom =
+      (Sheaf.extendScalarsAdjunction X.smallEtaleTopology ρ).homEquiv (𝟙_ _) (𝟙_ _)
+        (η (Sheaf.extendScalars X.smallEtaleTopology ρ)) := by
+  rw [Iso.inv_comp_eq]
+  apply ((constantSheafAdj X.smallEtaleTopology AddCommGrpCat.{u + 1} terminalIsTerminal).comp
+    (extendScalarsAdjunction Λ X)).homEquiv _ _ |>.injective
+  rw [homEquiv_extendScalarsConstantZModIso_hom_comp]
+  erw [constantSheafAdj_homEquiv_sheafExtendScalarsAdjunction_homEquiv_η]
+  simp only [Adjunction.comp_homEquiv]
+  refine (congrArg ((constantSheafAdj X.smallEtaleTopology AddCommGrpCat.{u + 1}
+    terminalIsTerminal).homEquiv _ _)
+      (extendScalarsAdjunction_homEquiv_extendScalarsToRestrictScalars_app_comp ρ _ _)).trans ?_
+  have h := homEquiv_extendScalarsConstantZModIso_hom_comp (Λ := Λ') (X := X) (n := 0) (by simp)
+    (𝟙 _)
+  simp only [Category.comp_id, Adjunction.comp_homEquiv] at h
+  refine h.trans ?_
+  rw [Adjunction.homEquiv_id, Adjunction.homEquiv_naturality_right,
+    Adjunction.homEquiv_naturality_right]
+  apply (AddCommGrpCat.zmodHomEquiv _ fun a ↦ zero_nsmul a).injective
+  simp only [AddCommGrpCat.zmodHomEquiv, Equiv.coe_fn_mk, AddCommGrpCat.hom_comp,
+    AddMonoidHom.coe_comp, Function.comp_apply]
+  erw [ModuleCat.extendScalarsAddCommGrpZModIso_hom_homEquiv,
+    ModuleCat.extendScalarsAddCommGrpZModIso_hom_homEquiv]
+  simp only [ModuleCat.forget₂_map, AddCommGrpCat.hom_ofHom, ModuleCat.hom_comp]
+  exact (congrArg (fun x ↦ ((ModuleCat.restrictScalars ρ).map
+    ((constantSheafAdj X.smallEtaleTopology (ModuleCat.{u + 1} Λ') terminalIsTerminal).unit.app
+      (𝟙_ _))).hom x) ((ModuleCat.restrictScalars_η ρ 1).trans (map_one ρ))).symm
+end Constant
 
 end AlgebraicGeometry.Etale
