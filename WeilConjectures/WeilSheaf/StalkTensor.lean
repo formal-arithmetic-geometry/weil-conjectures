@@ -366,7 +366,7 @@ theorem exists_of_hasEigenvalue_stalk_tensorObj {F G : WeilSheaf k₀ l X} (hF :
 
 /-- The residue cardinality `q_x` at a closed point is positive. -/
 lemma residueCard_pos (x : X.finitePoints) :
-    0 < (X ↘ Spec (CommRingCat.of k₀)).residueCard x.1 :=
+    0 < (X ↘ Spec (CommRingCat.of k₀)).residueCard x.val :=
   pow_pos Nat.card_pos _
 
 /-- Weights add under tensor products: if `F` (lisse) has weights at most `w` and `G` weights at

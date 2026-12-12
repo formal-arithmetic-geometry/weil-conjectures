@@ -80,16 +80,16 @@ theorem isIso_baseChangeMap_app_padicIntegers_of_isProper_of_isNoetherian {k k�
     (aY : Y ⟶ Spec (.of k)) (aY' : Y' ⟶ Spec (.of k₂)) {p : X ⟶ Y} {g : Y' ⟶ Y} {p' : X' ⟶ Y'}
     {g' : X' ⟶ X} [IsProper p] (sq : CommSq g' p' p g) (hsq : IsPullback g' p' p g)
     (E : FiniteIntermediateField ℓ)
-    (K₀ : BoundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X)) :
-    IsIso ((baseChangeMap (Profinite.padicIntegersRingObj ℓ E.1) sq).app K₀.obj) := by
+    (K₀ : BoundedConstructible (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X)) :
+    IsIso ((baseChangeMap (Profinite.padicIntegersRingObj ℓ E.val) sq).app K₀.obj) := by
   have : IsProper p' := MorphismProperty.of_isPullback (P := @IsProper) hsq inferInstance
   have : Finite (ResidueFieldCoeff.{u} ℓ E) :=
-    inferInstanceAs (Finite (ULift.{u + 1} (integersResidueField ℓ E.1)))
+    inferInstanceAs (Finite (ULift.{u + 1} (integersResidueField ℓ E.val)))
   have h₁ := boundedConstructible_leftDerivedUpperStar_obj_of_scheme _ g _
-    (boundedConstructible_rightDerivedLowerStar_obj_of_isProper_padicIntegersRingObj ℓ E.1
+    (boundedConstructible_rightDerivedLowerStar_obj_of_isProper_padicIntegersRingObj ℓ E.val
       aY p K₀.obj K₀.property)
   have h₂ := boundedConstructible_rightDerivedLowerStar_obj_of_isProper_padicIntegersRingObj ℓ
-    E.1 aY' p' _ (boundedConstructible_leftDerivedUpperStar_obj_of_scheme _ g' K₀.obj
+    E.val aY' p' _ (boundedConstructible_leftDerivedUpperStar_obj_of_scheme _ g' K₀.obj
       K₀.property)
   have hfin := isIso_derivedBaseChangeMap_app_of_isProper (ResidueFieldCoeff.{u} ℓ E) hsq _
     (boundedConstructible_derivedReduction_obj X ℓ E _ K₀.property).plusEtaleOrigin
@@ -98,11 +98,11 @@ theorem isIso_baseChangeMap_app_padicIntegers_of_isProper_of_isNoetherian {k k�
     ((nonempty_arrowIso_derivedReduction_map_exchangeRight ℓ E
       hsq.toCommSq K₀.obj K₀.property.1.1.choose).map Iso.symm)
   have h₄ : IsIso ((derivedReduction Y' ℓ E).map
-      ((baseChangeMap (Profinite.padicIntegersRingObj ℓ E.1) sq).app K₀.obj)) := by
+      ((baseChangeMap (Profinite.padicIntegersRingObj ℓ E.val) sq).app K₀.obj)) := by
     unfold baseChangeMap
     cast_proofs h₃
   let φ : (⟨_, by exact_mod_proofs h₁⟩ : BoundedConstructible _) ⟶ ⟨_, by exact_mod_proofs h₂⟩ :=
-    ObjectProperty.homMk ((baseChangeMap (Profinite.padicIntegersRingObj ℓ E.1) sq).app K₀.obj)
+    ObjectProperty.homMk ((baseChangeMap (Profinite.padicIntegersRingObj ℓ E.val) sq).app K₀.obj)
   have h₅ := (ObjectProperty.isIso_hom_iff _).2 (isIso_of_isIso_derivedReduction_map Y' ℓ E φ h₄)
   rw [ObjectProperty.homMk_hom] at h₅
   exact h₅

@@ -45,7 +45,7 @@ private def coconeCoordinates {K L : CochainComplex A ℤ} (φ : K ⟶ L) (i : �
   hom := biprod.lift ((mappingCocone.fst φ).f i)
     ((mappingCocone.snd φ).v i (i - 1) (by omega))
   inv := biprod.desc ((mappingCocone.inl φ).v i i (by omega))
-    ((mappingCocone.inr φ).1.v (i - 1) i (by omega))
+    ((mappingCocone.inr φ).val.v (i - 1) i (by omega))
   hom_inv_id := by simpa using mappingCocone.id_X φ i (i - 1) (by omega)
   inv_hom_id := by
     apply biprod.hom_ext' <;> apply biprod.hom_ext <;> simp

@@ -182,16 +182,16 @@ over the finitely many closed points of the affine line outside `V`. -/
 theorem support_finite_of_isZero_upperStar_opensι (V : D.U.Opens) [Nonempty V]
     (H : WeilSheaf k₀ l D.U) (h : IsZero ((upperStar V.ι).obj H)) : H.support.Finite := by
   let f : D.U.finitePoints → (affineLine k₀).finitePoints :=
-    fun y ↦ ⟨D.j.base y.1, Scheme.Hom.map_mem_finitePoints D.j y.2⟩
+    fun y ↦ ⟨D.j.base y.val, Scheme.Hom.map_mem_finitePoints D.j y.property⟩
   have hf : Function.Injective f := fun y y' hyy' ↦
     Subtype.ext (D.j.isOpenEmbedding.injective (congrArg Subtype.val hyy'))
   refine ((affineLine.finite_setOf_notMem (V.ι ≫ D.j).isOpenEmbedding.isOpen_range
     (Set.range_nonempty _)).preimage hf.injOn).subset fun y hy hVy ↦ ?_
   obtain ⟨z, hz⟩ := hVy
-  have hz' : V.ι.base z = y.1 :=
+  have hz' : V.ι.base z = y.val :=
     D.j.isOpenEmbedding.injective (by rw [← Scheme.Hom.comp_apply, hz])
   have hzf : z ∈ (V : Scheme).finitePoints :=
-    Scheme.Hom.mem_finitePoints_of_isOpenImmersion V.ι (hz' ▸ y.2)
+    Scheme.Hom.mem_finitePoints_of_isOpenImmersion V.ι (hz' ▸ y.property)
   have hmem := (mem_support_upperStar_iff V.ι H ⟨z, hzf⟩).2 (by convert hy)
   rw [support_eq_empty_of_isZero h] at hmem
   exact hmem
@@ -199,16 +199,16 @@ theorem support_finite_of_isZero_upperStar_opensι (V : D.U.Opens) [Nonempty V]
 /-- Given finitely many closed points `S` of the affine line, the points of `U₀` lying over `S`
 form a closed subset with dense complement. -/
 theorem exists_dense_forall_notMem (S : Set (affineLine k₀).finitePoints) (hS : S.Finite) :
-    ∃ W : D.U.Opens, Dense (W : Set D.U) ∧ ∀ y : D.U.finitePoints, y.1 ∈ W →
-      (⟨D.j.base y.1, Scheme.Hom.map_mem_finitePoints D.j y.2⟩ :
+    ∃ W : D.U.Opens, Dense (W : Set D.U) ∧ ∀ y : D.U.finitePoints, y.val ∈ W →
+      (⟨D.j.base y.val, Scheme.Hom.map_mem_finitePoints D.j y.property⟩ :
         (affineLine k₀).finitePoints) ∉ S := by
   let f : D.U.finitePoints → (affineLine k₀).finitePoints :=
-    fun y ↦ ⟨D.j.base y.1, Scheme.Hom.map_mem_finitePoints D.j y.2⟩
+    fun y ↦ ⟨D.j.base y.val, Scheme.Hom.map_mem_finitePoints D.j y.property⟩
   have hf : Function.Injective f := fun y y' hyy' ↦
     Subtype.ext (D.j.isOpenEmbedding.injective (congrArg Subtype.val hyy'))
-  set Z : Set D.U := ⋃ y ∈ f ⁻¹' S, {y.1}
+  set Z : Set D.U := ⋃ y ∈ f ⁻¹' S, {y.val}
   have hZ : IsClosed Z := (hS.preimage hf.injOn).isClosed_biUnion fun y _ ↦
-    D.U.isClosed_singleton_of_mem_finitePoints y.2
+    D.U.isClosed_singleton_of_mem_finitePoints y.property
   refine ⟨⟨Zᶜ, hZ.isOpen_compl⟩, hZ.isOpen_compl.dense ?_, fun y hy hyS ↦
     hy (Set.mem_biUnion (x := y) hyS rfl)⟩
   -- otherwise `U₀` is a single closed point, and so is the affine line
@@ -222,10 +222,10 @@ theorem exists_dense_forall_notMem (S : Set (affineLine k₀).finitePoints) (hS 
     have hz : z ∈ closure ({η} : Set D.U) := by
       rw [(genericPoint_spec D.U).def]
       exact Set.mem_univ z
-    rwa [(D.U.isClosed_singleton_of_mem_finitePoints (hy ▸ y.2)).closure_eq] at hz
+    rwa [(D.U.isClosed_singleton_of_mem_finitePoints (hy ▸ y.property)).closure_eq] at hz
   have hcl : IsClosed ({D.j.base η} : Set (affineLine k₀)) :=
     (affineLine k₀).isClosed_singleton_of_mem_finitePoints
-      (hy ▸ Scheme.Hom.map_mem_finitePoints D.j y.2)
+      (hy ▸ Scheme.Hom.map_mem_finitePoints D.j y.property)
   have hx (x : affineLine k₀) : x = D.j.base η := by
     have hx : x ∈ closure (Set.range D.j.base) := by
       rw [D.j.denseRange.closure_eq]
@@ -278,7 +278,7 @@ theorem isZero_or_isZero_of_exact (hD : D.sheaf.IsIrreducibleLisse)
   have hC0 : IsZero (ρ.obj C) := by
     refine (isZero_upperStar_of_forall_notMem_support V.ι _ fun y hy ↦ ?_).of_iso (eρ C)
     rw [mem_support_upperStar_iff] at hy
-    exact hCV ⟨_, _⟩ y.1.2.2 hy
+    exact hCV ⟨_, _⟩ y.val.property.2 hy
   -- `s` is an epimorphism on `V`, its cokernel `C` vanishing there
   have : Epi t := inferInstance
   have eC : cokernel s ≅ C :=

@@ -249,11 +249,11 @@ theorem integral_models
     [LocallyOfFiniteType (X ↘ Spec (.of k))]
     [QuasiCompact (X ↘ Spec (.of k))] [IsSeparated (X ↘ Spec (.of k))]
     [IsNoetherian X] (E : PadicAlgCl.FiniteIntermediateField ℓ)
-    (π : PadicAlgCl.integers ℓ E.1)
-    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.1)) :
-    ((constantModelBoundedConstructible (Profinite.padicIntegersRingObj ℓ E.1) X ⊓
+    (π : PadicAlgCl.integers ℓ E.val)
+    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.val)) :
+    ((constantModelBoundedConstructible (Profinite.padicIntegersRingObj ℓ E.val) X ⊓
         _root_.DerivedCategory.finiteTorAmplitude _) =
-      constantModelBoundedConstructible (Profinite.padicIntegersRingObj ℓ E.1) X) ∧
+      constantModelBoundedConstructible (Profinite.padicIntegersRingObj ℓ E.val) X) ∧
     (∃ e : ObjectProperty.FullSubcategory (IntegralModelsEmbedded.completedComplete ℓ E π X) ≌
         ObjectProperty.FullSubcategory (IntegralModelsEmbedded.constantComplete ℓ E π X),
       Nonempty (e.functor ⋙ ObjectProperty.ι (IntegralModelsEmbedded.constantComplete ℓ E π X) ≅
@@ -261,10 +261,10 @@ theorem integral_models
           IntegralModelsEmbedded.restriction ℓ E X)) ∧
     (∀ K : DerivedCategory.{u + 1} (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
         (integralCoefficientObject X ℓ E)),
-      (constantModelBoundedConstructible (Profinite.padicIntegersRingObj ℓ E.1) X K ↔
+      (constantModelBoundedConstructible (Profinite.padicIntegersRingObj ℓ E.val) X K ↔
         IntegralModelsEmbedded.stacksConstructible ℓ E π X
           ((IntegralModelsEmbedded.restriction ℓ E X).obj K)) ∧
-      (constantModelBoundedConstructible (Profinite.padicIntegersRingObj ℓ E.1) X K ↔
+      (constantModelBoundedConstructible (Profinite.padicIntegersRingObj ℓ E.val) X K ↔
         IntegralModelsEmbedded.completedComplete ℓ E π X K ∧
           integralModelResidueEtaleOrigin X ℓ E π K)) ∧
     (∀ (Y : Scheme.{u}) [Y.Over (Spec (.of k))]
@@ -273,16 +273,16 @@ theorem integral_models
       [IsNoetherian Y] (f : X ⟶ Y) [f.IsOver (Spec (.of k))]
       (K : DerivedCategory.{u + 1} (Mod (Sheaf (Scheme.ProEt.topology Y) Ab.{u + 1})
         (integralCoefficientObject Y ℓ E))),
-      constantModelBoundedConstructible (Profinite.padicIntegersRingObj ℓ E.1) Y K →
-      constantModelBoundedConstructible (Profinite.padicIntegersRingObj ℓ E.1) X
-        ((CondensedRing.moduleObjectDerivedPullback (Profinite.padicIntegersRingObj ℓ E.1)
+      constantModelBoundedConstructible (Profinite.padicIntegersRingObj ℓ E.val) Y K →
+      constantModelBoundedConstructible (Profinite.padicIntegersRingObj ℓ E.val) X
+        ((CondensedRing.moduleObjectDerivedPullback (Profinite.padicIntegersRingObj ℓ E.val)
           f).obj K)) ∧
     (∀ K M : DerivedCategory.{u + 1} (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
         (integralCoefficientObject X ℓ E)),
-      constantModelBoundedConstructible (Profinite.padicIntegersRingObj ℓ E.1) X K →
-      constantModelBoundedConstructible (Profinite.padicIntegersRingObj ℓ E.1) X M →
-      constantModelBoundedConstructible (Profinite.padicIntegersRingObj ℓ E.1) X
-        (((CondensedRing.derivedTensor (Profinite.padicIntegersRingObj ℓ E.1) X).obj K).obj M)) ∧
+      constantModelBoundedConstructible (Profinite.padicIntegersRingObj ℓ E.val) X K →
+      constantModelBoundedConstructible (Profinite.padicIntegersRingObj ℓ E.val) X M →
+      constantModelBoundedConstructible (Profinite.padicIntegersRingObj ℓ E.val) X
+        (((CondensedRing.derivedTensor (Profinite.padicIntegersRingObj ℓ E.val) X).obj K).obj M)) ∧
     (∀ (S V : Scheme.{u}) [S.Over (Spec (.of k))] [V.Over (Spec (.of k))]
       [LocallyOfFiniteType (S ↘ Spec (.of k))]
       [QuasiCompact (S ↘ Spec (.of k))] [IsSeparated (S ↘ Spec (.of k))]
@@ -293,14 +293,14 @@ theorem integral_models
       [IsOpenImmersion j] [IsClosedImmersion i]
       (L : DerivedCategory.{u + 1} (Mod (Sheaf (Scheme.ProEt.topology S) Ab.{u + 1})
         (integralCoefficientObject S ℓ E))),
-      constantModelBoundedConstructible (Profinite.padicIntegersRingObj ℓ E.1) S L →
-      constantModelBoundedConstructible (Profinite.padicIntegersRingObj ℓ E.1) X
-        ((CondensedRing.moduleObjectDerivedPushforward (Profinite.padicIntegersRingObj ℓ E.1)
+      constantModelBoundedConstructible (Profinite.padicIntegersRingObj ℓ E.val) S L →
+      constantModelBoundedConstructible (Profinite.padicIntegersRingObj ℓ E.val) X
+        ((CondensedRing.moduleObjectDerivedPushforward (Profinite.padicIntegersRingObj ℓ E.val)
           i).obj (((CondensedRing.openImmersionLowerShriek
-            (Profinite.padicIntegersRingObj ℓ E.1) j).mapDerivedCategory).obj L))) ∧
+            (Profinite.padicIntegersRingObj ℓ E.val) j).mapDerivedCategory).obj L))) ∧
     (∀ K : DerivedCategory.{u + 1} (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
         (finiteCoefficientObject X ℓ E)),
-      constantModelBoundedConstructible (Profinite.continuousMapRingObj E.1) X K →
+      constantModelBoundedConstructible (Profinite.continuousMapRingObj E.val) X K →
       (sInf {P | integralModelGenerator X ℓ E ≤ P ∧ P.IsTriangulated ∧
         P.IsClosedUnderIsomorphisms}) K) ∧
     (∀ K : DerivedCategory.{u + 1} (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1})
@@ -323,7 +323,7 @@ theorem integral_models
       integralReductionHasEtaleOrigin X ℓ E π j i L₀) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · exact (localizingClosure_ctf_equals_bc ℓ X
-      (Profinite.padicIntegersRingObj ℓ E.1)
+      (Profinite.padicIntegersRingObj ℓ E.val)
       (Or.inr (Or.inr (Or.inl ⟨E, Or.inl ⟨Iso.refl _⟩⟩)))).1.2.2.1
   · exact (integralModelsEmbeddedCompletion ℓ E π hπ X).1
   · intro K
@@ -333,11 +333,11 @@ theorem integral_models
     exact and_congr hc.symm (integralModelsEmbeddedResidueComparison ℓ E π hπ X K)
   · intro Y _ _ _ _ _ f _ K hK
     have h := (CondensedRing.integralModels_operations ℓ E).1 f K hK
-    let F := CondensedRing.upperStar (Profinite.padicIntegersRingObj ℓ E.1) f
+    let F := CondensedRing.upperStar (Profinite.padicIntegersRingObj ℓ E.val) f
     let := (constantModelConstructibleFiniteTor_wellDefined
-      (Profinite.padicIntegersRingObj ℓ E.1) X).2.1
+      (Profinite.padicIntegersRingObj ℓ E.val) X).2.1
     exact ObjectProperty.prop_of_iso
-      (constantModelBoundedConstructible (Profinite.padicIntegersRingObj ℓ E.1) X)
+      (constantModelBoundedConstructible (Profinite.padicIntegersRingObj ℓ E.val) X)
       (F.leftDerivedFunctorIsoMapDerivedCategory.app K).symm h
   · exact (CondensedRing.integralModels_operations ℓ E).2.1 X
   · intro S V _ _ _ _ _ _ _ _ _ _ j i _ _ _ _ L hL

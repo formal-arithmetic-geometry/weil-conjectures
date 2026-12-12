@@ -61,7 +61,7 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).
 smooth, the base change map `Lv^* Rp_* K ⟶ Rp'_* Lu^* K` of `Dᵇc(-)⟦E⟧` is an isomorphism for
 every bounded constructible `K`. -/
 theorem isIso_boundedConstructibleBaseChange_of_smooth (sq : IsPullback u p' p v)
-    [Smooth v.left] (K : Dᵇc(X.left)⟦Profinite.continuousMapRingObj E.1⟧) :
+    [Smooth v.left] (K : Dᵇc(X.left)⟦Profinite.continuousMapRingObj E.val⟧) :
     IsIso ((boundedConstructibleBaseChange ℓ E sq.toCommSq).app K) := by
   have hsq : IsPullback u.left p'.left p.left v.left := sq.map (Over.forget _)
   have : CompactSpace X.left := QuasiCompact.compactSpace_of_compactSpace X.hom
@@ -87,12 +87,12 @@ theorem isIso_boundedConstructibleBaseChange_of_smooth (sq : IsPullback u p' p v
   rw [← NatTrans.isIso_app_iff_of_iso _ e]
   obtain ⟨α⟩ := nonempty_arrowIso_boundedConstructibleBaseChange_integralToRational ℓ E
     sq.toCommSq K₀
-  have : IsIso ((PadicIntegersRingObj.boundedConstructibleBaseChange ℓ E.1 sq.toCommSq).app
+  have : IsIso ((PadicIntegersRingObj.boundedConstructibleBaseChange ℓ E.val sq.toCommSq).app
       K₀) := by
-    refine isIso_boundedConstructibleBaseChange_integral_app_of_reduction ℓ E.1 _ hsq K₀ ?_
+    refine isIso_boundedConstructibleBaseChange_integral_app_of_reduction ℓ E.val _ hsq K₀ ?_
     exact ProEtale.isIso_derivedBaseChangeMap_app_of_smooth _ v.left hsq ℓ
-      (Fact.out : ℓ.Prime).ne_zero (ProEtale.natCast_eq_zero_residueFieldCoeff.{u} ℓ E.1) hℓY _
-      (ProEtale.boundedConstructible_derivedReduction_obj X.left ℓ E.1 _ K₀.property)
+      (Fact.out : ℓ.Prime).ne_zero (ProEtale.natCast_eq_zero_residueFieldCoeff.{u} ℓ E.val) hℓY _
+      (ProEtale.boundedConstructible_derivedReduction_obj X.left ℓ E.val _ K₀.property)
   exact ((MorphismProperty.isomorphisms _).arrow_mk_iso_iff α).1 (by
     simp only [MorphismProperty.isomorphisms.iff]
     infer_instance)

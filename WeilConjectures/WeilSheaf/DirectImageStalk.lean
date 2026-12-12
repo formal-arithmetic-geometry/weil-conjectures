@@ -57,7 +57,7 @@ theorem nonempty_equiv_stalk_directImage {U X : Scheme.{u}} [U.Over (Spec (CommR
     [X.Over (Spec (CommRingCat.of k₀))] [LocallyOfFiniteType (U ↘ Spec (CommRingCat.of k₀))]
     [LocallyOfFiniteType (X ↘ Spec (CommRingCat.of k₀))]
     (j : U ⟶ X) [IsOpenImmersion j] [QuasiCompact j] [j.IsOver (Spec (CommRingCat.of k₀))]
-    (F : WeilSheaf k₀ l U) (y : U.finitePoints) (x : X.finitePoints) (hxy : j.base y.1 = x.1) :
+    (F : WeilSheaf k₀ l U) (y : U.finitePoints) (x : X.finitePoints) (hxy : j.base y.val = x.val) :
     Nonempty ((((directImage j).obj F).stalk x).Equiv (F.stalk y)) := by
   have hj := comp_over j (Spec (CommRingCat.of k₀))
   -- the counit `j^* j_* F ≅ F`
@@ -66,23 +66,23 @@ theorem nonempty_equiv_stalk_directImage {U X : Scheme.{u}} [U.Over (Spec (CommR
       asIso ((upperStarLowerStarAdjunction (k₀ := k₀) (l := l) j).counit.app F) ≪≫
         eqToIso (Functor.id_obj F)
   -- the closed points `y` and `x = j y` have the same degree over `k₀`
-  have hdeg : (U ↘ Spec (CommRingCat.of k₀)).degreeOver y.1 =
-      (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1 := by
-    rw [← hxy, ← Scheme.Hom.degreeOver_comp_of_isIso j (X ↘ Spec (CommRingCat.of k₀)) y.1, hj]
+  have hdeg : (U ↘ Spec (CommRingCat.of k₀)).degreeOver y.val =
+      (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val := by
+    rw [← hxy, ← Scheme.Hom.degreeOver_comp_of_isIso j (X ↘ Spec (CommRingCat.of k₀)) y.val, hj]
   set s := (U ↘ Spec (CommRingCat.of k₀)).geometricFiberPointOfFinitePoint y
   have ht := Scheme.Hom.geometricFiberPointOfFinitePoint_comp_geometricGaloisFrobenius_pow
     (U ↘ Spec (CommRingCat.of k₀)) y
   have ht' : (s ≫ Scheme.Hom.geometricFiberMap j hj) ≫
       ((X ↘ Spec (CommRingCat.of k₀)).geometricGaloisFrobenius ^
-        (U ↘ Spec (CommRingCat.of k₀)).degreeOver y.1).asIso.hom =
-      (specGeometricFrobenius k₀ ^ (U ↘ Spec (CommRingCat.of k₀)).degreeOver y.1).asIso.hom ≫
+        (U ↘ Spec (CommRingCat.of k₀)).degreeOver y.val).asIso.hom =
+      (specGeometricFrobenius k₀ ^ (U ↘ Spec (CommRingCat.of k₀)).degreeOver y.val).asIso.hom ≫
         (s ≫ Scheme.Hom.geometricFiberMap j hj) := by
     rw [Category.assoc, Scheme.Hom.geometricFiberMap_comp_geometricGaloisFrobenius_pow,
       ← Category.assoc, ht, Category.assoc]
   have ht'' : (s ≫ Scheme.Hom.geometricFiberMap j hj) ≫
       ((X ↘ Spec (CommRingCat.of k₀)).geometricGaloisFrobenius ^
-        (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1).asIso.hom =
-      (specGeometricFrobenius k₀ ^ (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.1).asIso.hom ≫
+        (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val).asIso.hom =
+      (specGeometricFrobenius k₀ ^ (X ↘ Spec (CommRingCat.of k₀)).degreeOver x.val).asIso.hom ≫
         (s ≫ Scheme.Hom.geometricFiberMap j hj) := hdeg ▸ ht'
   -- the stalk of `j^* j_* F` at `y` is the stalk of `j_* F` at `s ≫ j̄`
   have : IsIso (𝟙 _ : (Scheme.Hom.geometricFiberMap j hj)^*[WeilCoefficients.{u} l].obj
@@ -104,7 +104,7 @@ theorem nonempty_equiv_stalk_directImage {U X : Scheme.{u}} [U.Over (Spec (CommR
     rw [hx₁, Category.assoc, Scheme.Hom.geometricFiberMap_comp_geometricFiberProj,
       ← Category.assoc, Scheme.Hom.comp_base, TopCat.comp_app,
       Scheme.Hom.geometricFiberPointOfFinitePoint_comp_geometricFiberProj_base, hxy]
-  obtain ⟨e₃⟩ := ((lowerStar j).obj F).nonempty_equiv_stalkAt _ _ hss' (hx₁ ▸ x.2) _
+  obtain ⟨e₃⟩ := ((lowerStar j).obj F).nonempty_equiv_stalkAt _ _ hss' (hx₁ ▸ x.property) _
     (Scheme.Hom.geometricFiberPointOfFinitePoint_comp_geometricGaloisFrobenius_pow
       (X ↘ Spec (CommRingCat.of k₀)) x) ht''
   obtain ⟨e₄⟩ := ((lowerStar j).obj F).nonempty_equiv_stalkAt_of_eq _ hdeg.symm ht'' ht'

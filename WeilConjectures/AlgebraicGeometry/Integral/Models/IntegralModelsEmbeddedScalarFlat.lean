@@ -507,8 +507,8 @@ attribute [-instance] integralModel_coefficientMonObj in
 /-- The actual embedded integral scalar map is flat. -/
 theorem integralModelsEmbeddedScalarFlat
     (ℓ : ℕ) [Fact ℓ.Prime] (E : PadicAlgCl.FiniteIntermediateField ℓ)
-    (π : PadicAlgCl.integers ℓ E.1)
-    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.1))
+    (π : PadicAlgCl.integers ℓ E.val)
+    (hπ : Ideal.span {π} = IsLocalRing.maximalIdeal (PadicAlgCl.integers ℓ E.val))
     (X : Scheme.{u}) [IsNoetherian X] :
     let φ := IntegralModelsStacks.smallMap X (IntegralModelsEmbedded.scalarMap ℓ E X)
     SheafOfModules.IsFlat.{u + 1}

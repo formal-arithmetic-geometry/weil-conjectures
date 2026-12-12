@@ -58,10 +58,10 @@ attribute [local implicit_reducible] integralOperationsRoos integralOperationsRo
 @[reassoc] private theorem roos_inr {A : Type*} [Category A] [Abelian A]
     [HasCountableProducts A] {C D : ℕᵒᵖ ⥤ CochainComplex A ℤ} (a : C ⟶ D)
     (i j : ℤ) (h : i + 1 = j) :
-    (CochainComplex.mappingCocone.inr (scalarRoosBoundary C)).1.v i j h ≫
+    (CochainComplex.mappingCocone.inr (scalarRoosBoundary C)).val.v i j h ≫
         (integralOperationsRoosFunctor.map a).f j =
       (Limits.Pi.map (fun n ↦ a.app (op n))).f i ≫
-        (CochainComplex.mappingCocone.inr (scalarRoosBoundary D)).1.v i j h := by
+        (CochainComplex.mappingCocone.inr (scalarRoosBoundary D)).val.v i j h := by
   exact SignedCoconeShift.coconeMap_inr _ _
     (Arrow.homMk _ _ (integralOperationsRoos_square a).symm) i j h
 
@@ -119,18 +119,18 @@ private theorem roos_square {A : Type*} [Category A] [Abelian A]
         p.f j ≫ (CochainComplex.mappingCocone.inl (scalarRoosBoundary D)).v
           (j + m) (j + m) (by omega))
     (hs₂ : ∀ (i j : ℤ) (h : i + 1 = j),
-      (CochainComplex.mappingCocone.inr (scalarRoosBoundary Dm)).1.v i j h ≫ s.f j =
+      (CochainComplex.mappingCocone.inr (scalarRoosBoundary Dm)).val.v i j h ≫ s.f j =
         m.negOnePow • (p.f i ≫
-          (CochainComplex.mappingCocone.inr (scalarRoosBoundary D)).1.v
+          (CochainComplex.mappingCocone.inr (scalarRoosBoundary D)).val.v
             (i + m) (j + m) (by omega)))
     (ht₁ : ∀ j : ℤ,
       (CochainComplex.mappingCocone.inl (scalarRoosBoundary T)).v j j (by omega) ≫ t.f j =
         r.f j ≫ (CochainComplex.mappingCocone.inl (scalarRoosBoundary C)).v
           (j + m) (j + m) (by omega))
     (ht₂ : ∀ (i j : ℤ) (h : i + 1 = j),
-      (CochainComplex.mappingCocone.inr (scalarRoosBoundary T)).1.v i j h ≫ t.f j =
+      (CochainComplex.mappingCocone.inr (scalarRoosBoundary T)).val.v i j h ≫ t.f j =
         m.negOnePow • (r.f i ≫
-          (CochainComplex.mappingCocone.inr (scalarRoosBoundary C)).1.v
+          (CochainComplex.mappingCocone.inr (scalarRoosBoundary C)).val.v
             (i + m) (j + m) (by omega))) :
     integralOperationsRoosFunctor.map qm ≫ s =
       integralOperationsRoosFunctor.map a ≫ t ≫
@@ -157,7 +157,7 @@ private theorem roos_square {A : Type*} [Category A] [Abelian A]
     have h := congrArg (fun z ↦ z.f (j - 1)) hp
     simp only [HomologicalComplex.comp_f, CochainComplex.shiftFunctor_map_f'] at h
     simpa only [Category.assoc] using congrArg (fun z ↦ m.negOnePow • (z ≫
-      (CochainComplex.mappingCocone.inr (scalarRoosBoundary D)).1.v
+      (CochainComplex.mappingCocone.inr (scalarRoosBoundary D)).val.v
         (j - 1 + m) (j + m) (by omega))) h
 
 end RoosCoordinates
