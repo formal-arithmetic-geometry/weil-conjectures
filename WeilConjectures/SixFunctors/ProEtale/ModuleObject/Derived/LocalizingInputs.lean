@@ -19,6 +19,10 @@ public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.UpperShr
 import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.LowerStarEllAdicReduction
 import WeilConjectures.Tactic.ExactModProofs
 import WeilConjectures.Tactic.TransportExact
+import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.ScalarBaseChangeTransfer
+import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.PadicSubfieldLocalizing
+public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.LocalizingProjection
+public import WeilConjectures.AlgebraicGeometry.InternalDerivedScalarComparisons
 
 /-!
 # Inputs from other subsections for the projection formula on `Loc(Dbc)`
@@ -270,8 +274,26 @@ theorem localizingBoundedConstructible_lowerStar_lowerShriek_continuousMapRingOb
         (properLowerStarHypotheses_continuousMapRingObj ℓ E Y.hom p.left),
     fun j _ ↦ localizingClosure_boundedConstructible_openImmersionLowerShriek 𝐄 ℓ j⟩
 
-omit [Fact (ringChar k).Prime] [IsSeparated X.hom] [IsSeparated Y.hom] [IsSeparated X'.hom]
-  [IsSeparated Y'.hom] in
+/-- **The projection formula for `E` over `𝒪_E`**: for `p : X ⟶ Y` proper and `K` in
+`Loc(Dbc(X, 𝒪_E))`, the projection map `Rp_*K ⊗ᴸ E_Y ⟶ Rp_*(K ⊗ᴸ Lp^*E_Y)` is an isomorphism,
+`E_Y` being regarded as a complex of `𝒪_E`-modules. Since `E_Y` is the telescope of the
+multiplications by `ℓ` on `𝒪_{E,Y}`, it lies in `Loc(Dbc(Y, 𝒪_E))`
+(`localizingBoundedConstructible_padicSubfieldCoefficient`), on which `Rp_*` preserves direct
+sums; so this is the formal extension of the projection formula on `Dbc`
+(`isIso_projectionMap_of_localizingBoundedConstructible`). -/
+theorem isIso_projectionMap_padicIntegersRingObj_padicSubfieldCoefficient (p : X ⟶ Y)
+    [IsProper p.left] (K : 𝔻[Profinite.padicIntegersRingObj.{u} ℓ E.1](X.left))
+    (hK : localizingBoundedConstructible (Profinite.padicIntegersRingObj ℓ E.1) X.left K) :
+    IsIso (((projectionMap (Profinite.padicIntegersRingObj ℓ E.1) p.left).app K).app
+      (QuotientChange.B (padicIntegersRingObjToContinuousMapRingObj ℓ E) Y.left)) :=
+  isIso_projectionMap_of_localizingBoundedConstructible _ p.left
+    (localizingBoundedConstructible_rightDerivedLowerStar_padicIntegersRingObj ℓ E.1 p).1
+    (localizingBoundedConstructible_rightDerivedLowerStar_padicIntegersRingObj ℓ E.1 p).2
+    (fun L hL ↦ boundedConstructible_leftDerivedUpperStar_obj _ ℓ p ⟨L, hL⟩)
+    (fun _ _ hA hB ↦ boundedConstructible_tensor_padicIntegersRingObj ℓ E.1 hA hB)
+    (fun K M hK hM ↦ isIso_projectionMap_padicIntegersRingObj_of_boundedConstructible ℓ E.1 p K M
+      hK hM) hK (localizingBoundedConstructible_padicSubfieldCoefficient ℓ E Y.left)
+
 private theorem isIso_baseChangeMap_app_continuousMapRingObj_of_isProper_over
     {p : X ⟶ Y} {g : Y' ⟶ Y} {p' : X' ⟶ Y'} {g' : X' ⟶ X}
     [IsProper p.left] (sq : IsPullback g' p' p g)
@@ -287,8 +309,15 @@ private theorem isIso_baseChangeMap_app_continuousMapRingObj_of_isProper_over
   have : K₀.obj.IsGE K₀.property.1.1.choose := K₀.property.1.1.choose_spec
   have h₁ := isIso_baseChangeMap_app_padicIntegers_of_isProper_of_finiteType ℓ E sq K₀.obj
     K₀.property
-  have h₂ := isIso_baseChangeMap_app_padicSubfield_of_padicIntegers ℓ E
-    ((Over.forget _).map_commSq sq.toCommSq) K₀.obj K₀.property.1.1.choose inferInstance h₁
+  have hsq : IsPullback g'.left p'.left p.left g.left := sq.map (Over.forget _)
+  have hp := isIso_projectionMap_padicIntegersRingObj_padicSubfieldCoefficient ℓ E p K₀.obj
+    (le_localizingBoundedConstructible _ _ _ K₀.property)
+  have hp' := isIso_projectionMap_padicIntegersRingObj_padicSubfieldCoefficient ℓ E p' _
+    (le_localizingBoundedConstructible _ _ _
+      (boundedConstructible_leftDerivedUpperStar_obj_of_scheme _ g'.left _ K₀.property))
+  have h₂ := QuotientChange.isIso_baseChangeMap_app_derivedExtendScalars
+    (padicIntegersRingObjToContinuousMapRingObj ℓ E) hsq K₀.obj (by transport_exact h₁)
+    (by transport_exact hp) (by transport_exact hp')
   rw [← NatTrans.isIso_app_iff_of_iso _ he.some]
   transport_exact h₂
 
