@@ -27,6 +27,9 @@ the multiplication by an integer to `r`:
 * `AlgebraicGeometry.ProEtale.IsConstructibleModuleObject.of_comap_of_regularLift`: on the
   pro-étale site, when `r` is the multiplication by a global section, an `S`-module whose
   restriction of scalars is constructible is constructible.
+* `AlgebraicGeometry.ProEtale.boundedConstructible_derivedExtendScalars_of_regularLift`: in that
+  situation `S ⊗ᴸ_R -` sends bounded constructible `R`-complexes to bounded constructible
+  `S`-complexes.
 -/
 
 @[expose] public section
@@ -197,5 +200,31 @@ lemma IsConstructibleModuleObject.of_comap_of_regularLift
   exact IsLocallyFinitelyPresented.of_comap_of_regularLift _
     ((ProEtale.upperStar Ab.{u + 1} (𝒮.immersion a)).shortExact_regularLift_map w hφ)
     ((h a).of_iso (((ProEtale.upperStar Ab.{u + 1} (𝒮.immersion a)).mapModComapIso φ).app N))
+
+/-- **Reduction modulo a regular global section preserves bounded constructible complexes.** If
+`0 ⟶ R --σ--> R --φ--> S ⟶ 0` is short exact for the multiplication by a global section `σ` and
+the bounded constructible `R`-complexes form a triangulated subcategory, then
+`S ⊗ᴸ_R K ∈ D(Mod_S)` is bounded constructible for every bounded constructible `R`-complex `K`.
+Its restriction of scalars is the cone of the action of `σ` on `K`, and constructibility descends
+along `φ`. -/
+theorem boundedConstructible_derivedExtendScalars_of_regularLift
+    [(boundedConstructible R).IsTriangulatedClosed₃]
+    (w : (Mod.regularLift (Mod.regular R) σ).hom ≫ φ = 0)
+    (hφ : (ShortComplex.mk _ _ w).ShortExact)
+    (K : DerivedCategory (Mod (Sheaf (Scheme.ProEt.topology X) Ab.{u + 1}) R))
+    (hK : boundedConstructible R K) :
+    boundedConstructible S ((Mod.extendScalars φ).leftDerivedFunctor.obj K) := by
+  have hT := Mod.exists_distinguished_regularEndSMul_derivedExtendScalars _ hφ K
+  have h₃ : boundedConstructible R
+      ((Mod.comap φ).mapDerivedCategory.obj ((Mod.extendScalars φ).leftDerivedFunctor.obj K)) :=
+    (boundedConstructible _).ext_of_isTriangulatedClosed₃ _
+      hT.choose_spec.choose_spec.choose_spec hK hK
+  have hiso (i : ℤ) := ((Mod.comap φ).mapDerivedCategoryHomologyFunctorIso i).app
+    ((Mod.extendScalars φ).leftDerivedFunctor.obj K)
+  rw [mem_boundedConstructible_iff] at h₃ ⊢
+  obtain ⟨⟨a, b, hab⟩, hc⟩ := h₃
+  exact ⟨⟨a, b, fun i hi ↦ Mod.isZero_of_isZero_comap _ ((hab i hi).of_iso (hiso i))⟩,
+    fun i ↦ IsConstructibleModuleObject.of_comap_of_regularLift _ hφ
+      ((hc i).of_iso (hiso i).symm)⟩
 
 end AlgebraicGeometry.ProEtale
