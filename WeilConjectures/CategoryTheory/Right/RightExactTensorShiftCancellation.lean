@@ -110,7 +110,10 @@ private theorem derived_unit_homotopy (adj : E ⊣ U)
 -- Expanding the adjunction transpose involves several whiskered natural transformations.
 omit [MonoidalCategory D] [MonoidalPreadditive D] [MonoidalClosed D]
   [BraidedCategory D] [HasFunctorialFlatResolution D] in
-private theorem derived_counit_commShift (adj : E ⊣ U) :
+/-- The counit of the total left derived functor of a left adjoint `E` with exact right adjoint `U`
+commutes with the shifts, for the shift structure of the derived functor as the left adjoint of
+the derived functor of `U`. -/
+theorem commShift_leftDerivedFunctorCounit_of_adjunction (adj : E ⊣ U) :
     let b := adj.derivedAdjunction.ofNatIsoRight U.rightDerivedFunctorIsoMapDerivedCategory
     letI := b.leftAdjointCommShift ℤ
     NatTrans.CommShift E.leftDerivedFunctorCounit ℤ := by
@@ -174,7 +177,7 @@ open CategoryTheory.Functor in
 /-- A natural transformation `τ : LF(Qh X ⊗ᴸ -) ⟶ LF(Qh X) ⊗ᴸ LF(-)` which is compatible, on
 the homotopy category, with the comparison `F(X ⊗ -) ⟶ F(X) ⊗ F(-)`, commutes with the shifts,
 if `X` and `F(X)` are K-flat. -/
-private theorem commShift_of_tensorLeft_fac_models (X : HomotopyCategory C (.up ℤ))
+theorem commShift_of_tensorLeft_fac_models (X : HomotopyCategory C (.up ℤ))
     (hX : (HomotopyCategory.quasiIso C (.up ℤ)).kFlat X)
     (hFX : (HomotopyCategory.quasiIso D (.up ℤ)).kFlat ((F.mapHomotopyCategory (.up ℤ)).obj X))
     (hcX : IsIso (cL.app X))
@@ -226,7 +229,7 @@ open CategoryTheory.Functor in
 /-- A natural transformation `τ : LF(- ⊗ᴸ Qh X) ⟶ LF(-) ⊗ᴸ LF(Qh X)` which is compatible, on
 the homotopy category, with the comparison `F(- ⊗ X) ⟶ F(-) ⊗ F(X)`, commutes with the shifts,
 if `X` and `F(X)` are K-flat. -/
-private theorem commShift_of_tensorRight_fac_models (X : HomotopyCategory C (.up ℤ))
+theorem commShift_of_tensorRight_fac_models (X : HomotopyCategory C (.up ℤ))
     (hX : (HomotopyCategory.quasiIso C (.up ℤ)).kFlat X)
     (hFX : (HomotopyCategory.quasiIso D (.up ℤ)).kFlat ((F.mapHomotopyCategory (.up ℤ)).obj X))
     (hcX : IsIso (cL.app X))
@@ -377,6 +380,99 @@ private theorem nativeRight_commShift (K : DerivedCategory C) :
     rw [MonoidalCategory.tensorHom_def, Category.assoc] at h
     exact h
   exact nativeRight_of_iso F e.symm
+
+/-- The tensor comparison `LF(K ⊗ᴸ -) ⟶ LF K ⊗ᴸ LF(-)` of the monoidal structure of the total
+left derived functor (`CategoryTheory.Functor.leftDerivedTensorComparison`), for a fixed `K`. -/
+abbrev leftDerivedTensorComparisonLeft (K : DerivedCategory C) :
+    tensorLeft K ⋙ F.leftDerivedFunctor ⟶
+      F.leftDerivedFunctor ⋙ tensorLeft (F.leftDerivedFunctor.obj K) :=
+  F.leftDerivedTensorComparison.app K
+
+/-- The tensor comparison `LF(- ⊗ᴸ K) ⟶ LF(-) ⊗ᴸ LF K` of the monoidal structure of the total
+left derived functor (`CategoryTheory.Functor.leftDerivedTensorComparison`), for a fixed `K`. -/
+abbrev leftDerivedTensorComparisonRight (K : DerivedCategory C) :
+    tensorRight K ⋙ F.leftDerivedFunctor ⟶
+      F.leftDerivedFunctor ⋙ tensorRight (F.leftDerivedFunctor.obj K) :=
+  F.leftDerivedTensorComparison.flipApp K
+
+omit [NatTrans.CommShift F.leftDerivedFunctorCounit ℤ] in
+private theorem leftDerivedTensorComparisonLeft_of_iso {K K' : DerivedCategory C} (e : K ≅ K')
+    [NatTrans.CommShift (F.leftDerivedTensorComparisonLeft K') ℤ] :
+    NatTrans.CommShift (F.leftDerivedTensorComparisonLeft K) ℤ := by
+  have he : F.leftDerivedTensorComparisonLeft K =
+      Functor.whiskerRight ((curriedTensor _).map e.hom) F.leftDerivedFunctor ≫
+        F.leftDerivedTensorComparisonLeft K' ≫
+        Functor.whiskerLeft F.leftDerivedFunctor
+          ((curriedTensor _).map (F.leftDerivedFunctor.map e.inv)) := by
+    ext X
+    have h := NatTrans.congr_app (F.leftDerivedTensorComparison.naturality e.hom) X
+    dsimp at h ⊢
+    rw [reassoc_of% h, ← comp_whiskerRight, ← F.leftDerivedFunctor.map_comp,
+      e.hom_inv_id, F.leftDerivedFunctor.map_id, id_whiskerRight, Category.comp_id]
+  rw [he]
+  infer_instance
+
+omit [NatTrans.CommShift F.leftDerivedFunctorCounit ℤ] in
+private theorem leftDerivedTensorComparisonRight_of_iso {K K' : DerivedCategory C} (e : K ≅ K')
+    [NatTrans.CommShift (F.leftDerivedTensorComparisonRight K') ℤ] :
+    NatTrans.CommShift (F.leftDerivedTensorComparisonRight K) ℤ := by
+  have he : F.leftDerivedTensorComparisonRight K =
+      Functor.whiskerRight ((curriedTensor _).flip.map e.hom) F.leftDerivedFunctor ≫
+        F.leftDerivedTensorComparisonRight K' ≫
+        Functor.whiskerLeft F.leftDerivedFunctor
+          ((curriedTensor _).flip.map (F.leftDerivedFunctor.map e.inv)) := by
+    ext X
+    have h := (F.leftDerivedTensorComparison.app X).naturality e.hom
+    dsimp at h ⊢
+    rw [reassoc_of% h, ← MonoidalCategory.whiskerLeft_comp,
+      ← F.leftDerivedFunctor.map_comp, e.hom_inv_id, F.leftDerivedFunctor.map_id,
+      MonoidalCategory.whiskerLeft_id, Category.comp_id]
+  rw [he]
+  infer_instance
+
+/-- **The tensor comparison of a total left derived functor commutes with the shifts** in the
+second variable: `LF(K ⊗ᴸ -) ⟶ LF K ⊗ᴸ LF(-)` is compatible with the shift structures, if the
+counit of `LF` is. -/
+theorem commShift_leftDerivedTensorComparisonLeft (K : DerivedCategory C) :
+    NatTrans.CommShift (F.leftDerivedTensorComparisonLeft K) ℤ := by
+  obtain ⟨X, hX, hFX, ⟨e⟩⟩ := native_models F K
+  have hc := F.isIso_leftDerivedFunctorCounit_app_of_kFlat' X hX
+  have : NatTrans.CommShift (F.leftDerivedTensorComparisonLeft (Qh.obj X)) ℤ := by
+    apply commShift_of_tensorLeft_fac_models F F.leftDerivedFunctor
+      F.leftDerivedFunctorCounit
+      (fun Y ↦ (HomotopyCategory.quasiIso C (.up ℤ)).kFlat Y ∧ F.kFlatMap Y)
+      (fun V ↦ by
+        obtain ⟨Y, hY, hFY, he⟩ := native_models F V
+        exact ⟨Y, ⟨hY, hFY⟩, he⟩)
+      (fun Y hY ↦ F.isIso_leftDerivedFunctorCounit_app_of_kFlat' Y hY.1)
+      X hX hFX hc
+    intro M
+    have h := F.leftDerivedTensorComparison_app_app_comp_tensorHom X M
+    rw [MonoidalCategory.tensorHom_def, Category.assoc] at h
+    exact h
+  exact leftDerivedTensorComparisonLeft_of_iso F e.symm
+
+/-- **The tensor comparison of a total left derived functor commutes with the shifts** in the
+first variable: `LF(- ⊗ᴸ K) ⟶ LF(-) ⊗ᴸ LF K` is compatible with the shift structures, if the
+counit of `LF` is. -/
+theorem commShift_leftDerivedTensorComparisonRight (K : DerivedCategory C) :
+    NatTrans.CommShift (F.leftDerivedTensorComparisonRight K) ℤ := by
+  obtain ⟨X, hX, hFX, ⟨e⟩⟩ := native_models F K
+  have hc := F.isIso_leftDerivedFunctorCounit_app_of_kFlat' X hX
+  have : NatTrans.CommShift (F.leftDerivedTensorComparisonRight (Qh.obj X)) ℤ := by
+    apply commShift_of_tensorRight_fac_models F F.leftDerivedFunctor
+      F.leftDerivedFunctorCounit
+      (fun Y ↦ (HomotopyCategory.quasiIso C (.up ℤ)).kFlat Y ∧ F.kFlatMap Y)
+      (fun V ↦ by
+        obtain ⟨Y, hY, hFY, he⟩ := native_models F V
+        exact ⟨Y, ⟨hY, hFY⟩, he⟩)
+      (fun Y hY ↦ F.isIso_leftDerivedFunctorCounit_app_of_kFlat' Y hY.1)
+      X hX hFX hc
+    intro M
+    have h := F.leftDerivedTensorComparison_app_app_comp_tensorHom M X
+    rw [MonoidalCategory.tensorHom_def, Category.assoc] at h
+    exact h
+  exact leftDerivedTensorComparisonRight_of_iso F e.symm
 end Native
 end
 section CompositeShift
@@ -388,16 +484,16 @@ variable {C D : Type*} [Category C] [Category D]
   [T.CommShift₂Int] [S.CommShift₂Int]
   (F : C ⥤ D) [F.CommShift ℤ]
 open CategoryTheory.Functor
-@[instance_reducible] private def postcompose_left_commShift (K : C) :
+@[instance_reducible] def postcompose_left_commShift (K : C) :
     (((postcompose₂.obj F).obj T).obj K).CommShift ℤ :=
   inferInstanceAs ((T.obj K ⋙ F).CommShift ℤ)
-@[instance_reducible] private def postcompose_right_commShift (L : C) :
+@[instance_reducible] def postcompose_right_commShift (L : C) :
     (((postcompose₂.obj F).obj T).flip.obj L).CommShift ℤ :=
   inferInstanceAs ((T.flip.obj L ⋙ F).CommShift ℤ)
-@[instance_reducible] private def precompose_left_commShift (K : C) :
+@[instance_reducible] def precompose_left_commShift (K : C) :
     (((((whiskeringLeft₂ D).obj F).obj F).obj S).obj K).CommShift ℤ :=
   inferInstanceAs ((F ⋙ S.obj (F.obj K)).CommShift ℤ)
-@[instance_reducible] private def precompose_right_commShift (L : C) :
+@[instance_reducible] def precompose_right_commShift (L : C) :
     (((((whiskeringLeft₂ D).obj F).obj F).obj S).flip.obj L).CommShift ℤ :=
   inferInstanceAs ((F ⋙ S.flip.obj (F.obj L)).CommShift ℤ)
 
@@ -526,6 +622,65 @@ private theorem comparison_cancellation
   rw [hnat, ← F.map_shiftFunctorCompIsoId_hom_app_assoc ((T.obj K).obj L) n (-n)]
 end Cancellation
 
+section TensorShift
+variable {C D : Type*} [Category C] [Category D]
+  [Preadditive C] [Preadditive D] [HasShift C ℤ] [HasShift D ℤ]
+  [∀ n : ℤ, (shiftFunctor C n).Additive]
+  [∀ n : ℤ, (shiftFunctor D n).Additive]
+  (T : C ⥤ C ⥤ C) (S : D ⥤ D ⥤ D)
+  [T.CommShift₂Int] [S.CommShift₂Int]
+  (F : C ⥤ D) [F.CommShift ℤ]
+
+/-- **A tensor comparison commuting with the shifts in each variable is compatible with the
+isomorphisms `K⟦a⟧ ⊗ L⟦b⟧ ≅ (K ⊗ L)⟦a + b⟧`**, obtained by moving out the shift of the first
+factor, then that of the second factor. -/
+theorem comparison_tensorShift
+    (τ : (postcompose₂.obj F).obj T ⟶
+      (((whiskeringLeft₂ D).obj F).obj F).obj S)
+    (hleft : ∀ K, NatTrans.CommShift (τ.app K) ℤ)
+    (hright : ∀ L, NatTrans.CommShift (τ.flipApp L) ℤ)
+    (K L : C) (a b : ℤ) :
+    F.map (((T.flip.obj (L⟦b⟧)).commShiftIso a).hom.app K ≫
+        (((T.obj K).commShiftIso b).hom.app L)⟦a⟧' ≫
+        (shiftFunctorAdd' C b a (a + b) (add_comm b a)).inv.app _) ≫
+      (F.commShiftIso (a + b)).hom.app _ ≫ ((τ.app K).app L)⟦a + b⟧' =
+    (τ.app (K⟦a⟧)).app (L⟦b⟧) ≫
+      (S.map ((F.commShiftIso a).hom.app K)).app (F.obj (L⟦b⟧)) ≫
+      (S.obj ((F.obj K)⟦a⟧)).map ((F.commShiftIso b).hom.app L) ≫
+      ((S.flip.obj ((F.obj L)⟦b⟧)).commShiftIso a).hom.app (F.obj K) ≫
+      (((S.obj (F.obj K)).commShiftIso b).hom.app (F.obj L))⟦a⟧' ≫
+      (shiftFunctorAdd' D b a (a + b) (add_comm b a)).inv.app _ := by
+  have := hleft K
+  have := hright (L⟦b⟧)
+  have hL := NatTrans.shift_app_comm (τ.app K) b L
+  have hR := NatTrans.shift_app_comm (τ.flipApp (L⟦b⟧)) a K
+  change ((T.obj K ⋙ F).commShiftIso b).hom.app L ≫
+      ((τ.app K).app L)⟦b⟧' =
+    (τ.app K).app (L⟦b⟧) ≫
+      ((F ⋙ S.obj (F.obj K)).commShiftIso b).hom.app L at hL
+  change ((T.flip.obj (L⟦b⟧) ⋙ F).commShiftIso a).hom.app K ≫
+      ((τ.app K).app (L⟦b⟧))⟦a⟧' =
+    (τ.app (K⟦a⟧)).app (L⟦b⟧) ≫
+      ((F ⋙ S.flip.obj (F.obj (L⟦b⟧))).commShiftIso a).hom.app K at hR
+  simp only [Functor.commShiftIso_comp_hom_app, Category.assoc] at hL hR
+  dsimp only [Functor.flip_obj_map] at hR
+  have hN := NatTrans.shift_app_comm
+    (S.flip.map ((F.commShiftIso b).hom.app L)) a (F.obj K)
+  simp only [Functor.flip_map_app] at hN
+  have hnat := (shiftFunctorAdd' D b a (a + b) (add_comm b a)).inv.naturality
+    ((τ.app K).app L)
+  dsimp at hnat
+  rw [F.commShiftIso_add' (add_comm b a), Functor.CommShift.isoAdd'_hom_app]
+  simp only [Functor.map_comp, Category.assoc]
+  rw [← F.map_comp_assoc (((shiftFunctorAdd' C b a (a + b) _).inv.app _)), Iso.inv_hom_id_app,
+    F.map_id, Category.id_comp, ← hnat]
+  erw [F.commShiftIso_hom_naturality_assoc]
+  rw [← Functor.map_comp_assoc (shiftFunctor D a), ← Functor.map_comp_assoc (shiftFunctor D a),
+    Category.assoc, hL]
+  simp only [Functor.map_comp, Category.assoc]
+  erw [reassoc_of% hR, reassoc_of% hN]
+end TensorShift
+
 section General
 variable {C : Type u₁} [Category.{u + 1} C] [Abelian C]
   [IsGrothendieckAbelian.{u + 1} C]
@@ -608,7 +763,7 @@ private theorem rightExactTensorComparison_shiftCancellation_aux
   let := b.leftAdjointCommShift ℤ
   have := ad.commShift_of_rightAdjoint ℤ
   have := b.commShift_of_rightAdjoint ℤ
-  have := derived_counit_commShift E U adj
+  have := commShift_leftDerivedFunctorCounit_of_adjunction E U adj
   have := adjointUniq_commShift G E.leftDerivedFunctor ad b
   have heq := normalized_iso_eq E G e r hr μ hμ
   let τ := tensorConjugate G E.leftDerivedFunctor e
