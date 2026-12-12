@@ -117,6 +117,8 @@ def basisCoordinates [Fintype ι] (b : ι → A') :
   app _ := ↾fun a ↦ (∑ i, f (a i) * b i : A')
   naturality _ _ _ := rfl
 
+/-- On constant sections `a`, the map `r ↦ ∑ i, r i • b i` gives the constant section of
+`∑ i, f (a i) * b i`. -/
 theorem constantSectionsPiUnit_comp_sumBasis [Fintype ι] (b : ι → A') :
     constantSectionsPiUnit J A ≫ sumBasis J A A' f b =
       basisCoordinates (C := C) A A' f b ≫ Functor.whiskerRight
@@ -146,6 +148,7 @@ instance isLocallySurjective_constantSectionsPiUnit [Finite ι] :
     funext i
     exact ha i
 
+/-- If `b` is a basis of `A'` over `A`, the coordinates map is bijective at every object. -/
 theorem basisCoordinates_bijective [Fintype ι] (b : ι → A')
     (hb : Function.Bijective fun a : ι → A ↦ ∑ i, f (a i) * b i) (U : Cᵒᵖ) :
     Function.Bijective ((basisCoordinates (C := C) A A' f b).app U) :=

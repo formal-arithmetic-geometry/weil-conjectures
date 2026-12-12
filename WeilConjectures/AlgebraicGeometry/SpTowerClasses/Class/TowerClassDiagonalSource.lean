@@ -169,6 +169,7 @@ theorem isIso_scalar_epsilon_coefficient :
         (coefficient T (Rrings l T)))) :=
   c.scalar.model.computes _ (coefficient_isKFlat T (Rrings l T))
 
+/-- For a normalized Chern datum, the ordinary adjunct `ord(ℤ) ⟶ O` is an isomorphism. -/
 theorem isIso_integerCounit (hc : c.Normalized l E) : IsIso (integerCounit l E c) := by
   have := isIso_reduction_epsilon_integers l E c
   have := DerivedCategory.isIso_singleCounit c.reduction.model.epsilon (integers T)
@@ -179,6 +180,7 @@ theorem isIso_integerCounit (hc : c.Normalized l E) : IsIso (integerCounit l E c
     infer_instance
   exact isIso_of_fully_faithful (DerivedCategory.singleFunctor _ 0) _
 
+/-- For a normalized Chern datum, the ordinary adjunct `E(O) ⟶ O_E` is an isomorphism. -/
 theorem isIso_scalarCounit (hc : c.Normalized l E) : IsIso (scalarCounit l E c) := by
   have := isIso_scalar_epsilon_coefficient l E c
   have := DerivedCategory.isIso_singleCounit c.scalar.model.ε (coefficient T (Rrings l T))
@@ -253,6 +255,8 @@ def diagonalSourceIso (c : Chern l E (diagonalSurface S))
     (g.push.singleFunctorCompRightDerivedFunctorIso.app
       (coefficient (ProjectiveLine S) (Arings l E (ProjectiveLine S)))).symm
 
+/-- The supported coefficient generator followed by the identification of the supported source
+with `Δ_* O_E` is the coefficient unit of the derived geometric adjunction. -/
 theorem diagonalExtendedUnit_comp_diagonalSourceIso (c : Chern l E (diagonalSurface S))
     (hc : c.Normalized l E)
     (g : SpTowerShriek.Geometry l E b (diagonalImmersion S))

@@ -55,6 +55,8 @@ variable {l : ℕ} [Fact l.Prime] {E : Type u} [Field E]
   [Algebra (Padic l) E] [FiniteDimensional (Padic l) E]
   {b : SpTowerShriek.Base l E} {S : Scheme.{u}}
 
+/-- The scalar generator sends the integer section `k` of the level `n` ring to the integer
+section `k` of `O_E/ℓ^{n+1}`. -/
 theorem scalarGenerator_intCast_heq (T : Scheme.{u}) (n : ℕ) (U : T.ProEtᵒᵖ)
     (k : ULift.{u + 1} ℤ) :
     HEq ((scalarGenerator l E T).val.app (op (n, U.unop))
@@ -63,6 +65,8 @@ theorem scalarGenerator_intCast_heq (T : Scheme.{u}) (n : ℕ) (U : T.ProEtᵒ�
   refine ((scalarGenerator_existsUnique l E T).exists.choose_spec _ _).trans ?_
   rw [map_intCast]
 
+/-- The action of a constant `β` on the level `n` coefficient sheaf is multiplication by the
+constant section `β` of the coefficient system ring. -/
 theorem levelConstant_smul_coefficient (T : Scheme.{u}) (n : ℕ) (U : T.ProEtᵒᵖ)
     (β : ULift.{u + 1} (SpTowerShriek.R l E n))
     (x : (SemilinearSections.systemRing.{u + 1, u, u + 1} (Scheme.ProEt.topology T)
@@ -76,6 +80,8 @@ theorem levelConstant_smul_coefficient (T : Scheme.{u}) (n : ℕ) (U : T.ProEt�
       (levelConstant l E T n U β) x).trans ?_
   rfl
 
+/-- Applying the adjoint of the coefficient pullback to `β • k` and pushing forward gives the
+section `β * k` on the chart of the diagonal. -/
 theorem pushEvaluation_unit_smul_heq
     {g : SpTowerShriek.Geometry l E b (diagonalImmersion S)}
     (p : CoefficientPullback l E b (diagonalImmersion S) g) (n : ℕ)
@@ -116,6 +122,8 @@ theorem pushEvaluation_unit_smul_heq
       (diagonalImmersion S) CommRingCat.{u + 1}
         (CommRingCat.of (ULift.{u + 1} (SpTowerShriek.R l E n))) U) β
 
+/-- The direct image of the quotient map followed by multiplication by `β` sends the constant
+integral section `k` to the section `β * k` on the chart of the diagonal. -/
 theorem directImageMap_comp_coefficientMul_heq (n : ℕ)
     (β : ULift.{u + 1} (SpTowerShriek.R l E n))
     (U : (diagonalSurface S).ProEtᵒᵖ) (k : ULift.{u + 1} ℤ) :
@@ -199,6 +207,8 @@ abbrev diagonalSourceAdjunct (c : Chern l E (diagonalSurface S))
         (g.push.obj (coefficient (ProjectiveLine S) (Arings l E (ProjectiveLine S)))) :=
   (c.reduction.model.adjunction.homEquiv _ _).symm (diagonalSourceTower c p)
 
+/-- At level `n`, the unit of the reduction adjunction followed by the ordinary adjunct
+`ord(Δ_* ℤ) ⟶ Δ_* O_E` is the supported quotient map. -/
 theorem unit_comp_diagonalSourceAdjunct (c : Chern l E (diagonalSurface S))
     {g : SpTowerShriek.Geometry l E b (diagonalImmersion S)}
     (p : CoefficientPullback l E b (diagonalImmersion S) g) (n : ℕ) :
@@ -242,6 +252,8 @@ def diagonalSourceBasisMap (c : Chern l E (diagonalSurface S))
       coefficientSmul l E (diagonalSurface S) n ((SpTowerShriek.ev l E (diagonalSurface S) n).obj
         (g.push.obj (coefficient (ProjectiveLine S) (Arings l E (ProjectiveLine S))))) (β i)
 
+/-- On `ι`-fold sums, the unit of the reduction adjunction followed by the map
+`y ↦ ∑ i, b i • a(y i)` is the direct image of the basis map `ℤ^ι ⟶ O_E/ℓ^{n+1}`. -/
 theorem addPiMap_unit_comp_diagonalSourceBasisMap (c : Chern l E (diagonalSurface S))
     {g : SpTowerShriek.Geometry l E b (diagonalImmersion S)}
     (p : CoefficientPullback l E b (diagonalImmersion S) g) (n : ℕ) {ι : Type (u + 1)}
@@ -290,6 +302,8 @@ theorem isIso_diagonalSourceBasisMap (c : Chern l E (diagonalSurface S))
     rw [Functor.map_nsmul, CategoryTheory.Functor.map_id]
   exact IsIso.of_isIso_comp_right _ (diagonalPushLevelEvalIso g n).hom
 
+/-- A basis of `O_E/ℓ^{n+1}` over `ℤ/ℓ^{n+1}` remains a basis on the sections of the coefficient
+system rings. -/
 theorem coefficientSystemMap_basis_bijective (T : Scheme.{u}) (n : ℕ) (U : T.ProEtᵒᵖ)
     {ι : Type (u + 1)} [Fintype ι] (β : ι → ULift.{u + 1} (SpTowerShriek.R l E n))
     (hβ : Function.Bijective fun t : ι → ULift.{u + 1} (ZMod (l ^ (n + 1))) ↦
@@ -304,6 +318,8 @@ theorem coefficientSystemMap_basis_bijective (T : Scheme.{u}) (n : ℕ) (U : T.P
     (ULift.{u + 1} (ZMod (l ^ (n + 1)))) (ULift.{u + 1} (SpTowerShriek.R l E n))
     (coefficientRingHom l E n) β hβ U
 
+/-- The action of a constant `β` on the level `n` evaluation agrees with the action of the constant
+section `β` on the underlying system. -/
 theorem levelConstant_smul_eq_of_heq (T : Scheme.{u}) (n : ℕ) (U : T.ProEtᵒᵖ)
     (β : ULift.{u + 1} (SpTowerShriek.R l E n)) {M : Systems T (Arings l E T)}
     (z : ((SpTowerShriek.ev l E T n).obj M).val.obj U)
@@ -313,6 +329,8 @@ theorem levelConstant_smul_eq_of_heq (T : Scheme.{u}) (n : ℕ) (U : T.ProEtᵒ�
   exact SemilinearSections.evaluation_smul_apply.{u + 1, u, u + 1} (Scheme.ProEt.topology T)
     (SpTowerShriek.B l E T) (SpTowerShriek.tau l E T) n M U _ _
 
+/-- For a basis `b` of `O_E/ℓ^{n+1}` over `ℤ/ℓ^{n+1}`, the map `y ↦ ∑ i, b i • a(y i)` is bijective
+on sections. -/
 theorem diagonalSourceBasisMap_bijective (c : Chern l E (diagonalSurface S))
     {g : SpTowerShriek.Geometry l E b (diagonalImmersion S)}
     (p : CoefficientPullback l E b (diagonalImmersion S) g) (n : ℕ) {ι : Type (u + 1)}
@@ -325,6 +343,7 @@ theorem diagonalSourceBasisMap_bijective (c : Chern l E (diagonalSurface S))
     (sheafToPresheaf _ _).map_isIso (diagonalSourceBasisMap c p n β)
   exact ConcreteCategory.bijective_of_isIso _
 
+/-- The map `ord(Δ_* ℤ)_n^ι ⟶ (Δ_* O_E)_n` sends `y` to `∑ i, β i • a(y i)` on sections. -/
 theorem diagonalSourceBasisMap_apply (c : Chern l E (diagonalSurface S))
     {g : SpTowerShriek.Geometry l E b (diagonalImmersion S)}
     (p : CoefficientPullback l E b (diagonalImmersion S) g) (n : ℕ) {ι : Type (u + 1)}

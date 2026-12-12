@@ -83,6 +83,8 @@ def singleCounit (ε : Q ⋙ T ⟶ F.mapHomologicalComplex (.up ℤ) ⋙ Q) (X :
 
 variable (ε : Q ⋙ T ⟶ F.mapHomologicalComplex (.up ℤ) ⋙ Q)
 
+/-- The map `T (X[0]) ⟶ (F X)[0]` is the component of `ε` at `X[0]` followed by the image under `Q`
+of the comparison of `F` applied to `X[0]` with `(F X)[0]`. -/
 theorem singleCounit_eq (X : C) :
     singleCounit ε X = ε.app ((HomologicalComplex.single C (.up ℤ) 0).obj X) ≫
       Q.map ((HomologicalComplex.singleMapHomologicalComplex F (.up ℤ) 0).hom.app X) := by

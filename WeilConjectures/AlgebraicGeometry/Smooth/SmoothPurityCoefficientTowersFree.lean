@@ -40,6 +40,8 @@ namespace AlgebraicGeometry.ProEtale
 variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E] [Algebra (Padic l) E]
   [FiniteDimensional (Padic l) E]
 
+/-- The ideal `(ℓ^{n+1})` of `ℤ` acting on `O_E` gives the `(n+1)`-st power of the ideal `ℓ O_E`,
+viewed as a `ℤ`-submodule. -/
 theorem ideal_span_smul_top_eq_spEllIdeal_pow (n : ℕ) :
     (Ideal.span {((l ^ (n + 1) : ℕ) : ℤ)} : Ideal ℤ) •
         (⊤ : Submodule ℤ (Padic.coefficientExtensionIntegers l E)) =

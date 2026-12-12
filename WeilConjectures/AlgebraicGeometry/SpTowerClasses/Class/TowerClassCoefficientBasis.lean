@@ -113,6 +113,8 @@ def coefficientMul (T : Scheme.{u}) (n : ℕ) (a : ULift.{u + 1} (SpTowerShriek.
         exact ((SemilinearSections.evaluation_ring_map_apply.{u + 1, u, u + 1} _ _ _ n f
           (systemConstant l E T n U a)).trans (map_constantSection _ _ f a)).symm }
 
+/-- Multiplication by a constant `a` of `O_E/ℓ^{n+1}` acts on sections by multiplying with the
+constant section `a`. -/
 theorem coefficientMul_hom_app_apply (T : Scheme.{u}) (n : ℕ)
     (a : ULift.{u + 1} (SpTowerShriek.R l E n)) (U : T.ProEtᵒᵖ)
     (x : (SemilinearSections.systemRing.{u + 1, u, u + 1} (Scheme.ProEt.topology T)
@@ -137,6 +139,8 @@ def basisQuotient (T : Scheme.{u}) (n : ℕ) {ι : Type (u + 1)} [Fintype ι]
 
 variable {l E}
 
+/-- The quotient map sends the constant integer section `k` to the constant section `k` of
+`O_E/ℓ^{n+1}`. -/
 theorem finiteQuotient_integerSection (T : Scheme.{u}) (n : ℕ) (U : T.ProEtᵒᵖ) (k : ℤ) :
     (finiteQuotient l E T n).hom.app U (integerSection T n U k) =
       systemConstant l E T n U (k : ULift.{u + 1} (SpTowerShriek.R l E n)) := by
@@ -145,6 +149,7 @@ theorem finiteQuotient_integerSection (T : Scheme.{u}) (n : ℕ) (U : T.ProEtᵒ
   exact (map_intCast (constantSection (Scheme.ProEt.topology T)
     (ULift.{u + 1} (SpTowerShriek.R l E n)) U) k).symm
 
+/-- The basis map sends constant integer sections `k i` to the constant section `∑ i, k i * b i`. -/
 theorem basisQuotient_integerSection (T : Scheme.{u}) (n : ℕ) {ι : Type (u + 1)} [Fintype ι]
     (b : ι → ULift.{u + 1} (SpTowerShriek.R l E n)) (U : T.ProEtᵒᵖ) (k : ι → ℤ) :
     (basisQuotient T n b).hom.app U (fun i ↦ integerSection T n U (k i)) =
@@ -163,6 +168,7 @@ theorem basisQuotient_integerSection (T : Scheme.{u}) (n : ℕ) {ι : Type (u + 
       ((k i : ULift.{u + 1} (SpTowerShriek.R l E n)) * b i)
   rw [← map_mul, mul_comm]
 
+/-- The ring map `ℤ/ℓ^{n+1} ⟶ O_E/ℓ^{n+1}` sends the image of an integer `k` to the image of `k`. -/
 theorem coefficientRingHom_intCast (n : ℕ) (k : ℤ) :
     coefficientRingHom l E n (k : ULift.{u + 1} (ZMod (l ^ (n + 1)))) =
       (k : ULift.{u + 1} (SpTowerShriek.R l E n)) :=
@@ -184,6 +190,7 @@ theorem dvd_of_sum_intCast_mul_eq_zero (n : ℕ) {ι : Type (u + 1)} [Fintype ι
   rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
   exact hi
 
+/-- The `m`-th multiple of the constant integer section `k` is the constant section `m * k`. -/
 theorem integerSection_nsmul (T : Scheme.{u}) (n : ℕ) (U : T.ProEtᵒᵖ) (m : ℕ) (k : ℤ) :
     m • integerSection T n U k = integerSection T n U (m * k) := by
   have h := map_nsmul (ConcreteCategory.hom ((toSheafify (Scheme.ProEt.topology T)
@@ -274,6 +281,7 @@ theorem basisQuotient_isLocallySurjective (T : Scheme.{u}) (n : ℕ) {ι : Type 
     refine ha.trans ?_
     exact (SemilinearSections.evaluation_ring_map_apply.{u + 1, u, u + 1} _ _ _ n g.op z).symm
 
+/-- Multiplication by `ℓ^{n+1}` vanishes on the level `n` coefficient sheaf `O_E/ℓ^{n+1}`. -/
 theorem nsmul_coefficient_eq_zero (T : Scheme.{u}) (n : ℕ) :
     (l ^ (n + 1)) • 𝟙 ((finiteForget l E T n).obj ((SpTowerShriek.ev l E T n).obj
       (coefficient T (Arings l E T)))) = 0 := by
@@ -297,6 +305,7 @@ theorem nsmul_coefficient_eq_zero (T : Scheme.{u}) (n : ℕ) :
   unfold systemConstant
   rw [map_zero, zero_mul]
 
+/-- Multiplication by `ℓ^{n+1}` on `ℤ^ι` followed by the basis map `ℤ^ι ⟶ O_E/ℓ^{n+1}` is zero. -/
 theorem addPiMap_nsmul_comp_basisQuotient (T : Scheme.{u}) (n : ℕ) {ι : Type (u + 1)}
     [Fintype ι] (b : ι → ULift.{u + 1} (SpTowerShriek.R l E n)) :
     Sheaf.addPiMap ((l ^ (n + 1)) • 𝟙 ((abEvaluation T n).obj (integers T))) ι ≫

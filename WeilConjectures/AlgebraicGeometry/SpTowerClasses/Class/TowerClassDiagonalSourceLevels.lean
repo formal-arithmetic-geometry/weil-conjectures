@@ -115,6 +115,8 @@ theorem eqToHom_apply_heq {A B : AddCommGrpCat.{u + 1}} (e : A = B) (x : A) :
   subst e
   rfl
 
+/-- The identification of level `n` of `Δ_* O_E` with the direct image of `O_E/ℓ^{n+1}` does not
+change sections up to `HEq`. -/
 theorem diagonalPushLevelIso_hom_heq (c : Chern l E (diagonalSurface S))
     (g : SpTowerShriek.Geometry l E b (diagonalImmersion S)) (n : ℕ)
     (U : (diagonalSurface S).ProEtᵒᵖ) (x : ((diagonalPushForget c g).obj (op n)).obj.obj U) :
@@ -124,6 +126,8 @@ theorem diagonalPushLevelIso_hom_heq (c : Chern l E (diagonalSurface S))
     ((eqToHom (c.reduction.forget.sections _ n U)) x)) x
   exact (pushEvaluationSections l E g n _ U _).trans (eqToHom_apply_heq _ x)
 
+/-- Composing with the identification of level `n` of `Δ_* O_E` with the direct image of
+`O_E/ℓ^{n+1}` does not change sections up to `HEq`. -/
 theorem toSheafify_comp_diagonalPushLevelIso_hom_heq (c : Chern l E (diagonalSurface S))
     (g : SpTowerShriek.Geometry l E b (diagonalImmersion S)) (n : ℕ)
     {X : (diagonalSurface S).ProEtᵒᵖ ⥤ AddCommGrpCat.{u + 1}}
@@ -134,6 +138,8 @@ theorem toSheafify_comp_diagonalPushLevelIso_hom_heq (c : Chern l E (diagonalSur
     HEq ((t ≫ (φ ≫ (diagonalPushLevelIso c g n).hom).hom).app U k) ((t ≫ φ.hom).app U k) :=
   diagonalPushLevelIso_hom_heq c g n U _
 
+/-- The identification of level `n` of the tower `Δ_* O_E` with the level `n` evaluation does not
+change sections up to `HEq`. -/
 theorem diagonalPushLevelForgetIso_hom_heq (c : Chern l E (diagonalSurface S))
     (g : SpTowerShriek.Geometry l E b (diagonalImmersion S)) (n : ℕ)
     (U : (diagonalSurface S).ProEtᵒᵖ) (x : ((diagonalPushForget c g).obj (op n)).obj.obj U) :
@@ -141,6 +147,8 @@ theorem diagonalPushLevelForgetIso_hom_heq (c : Chern l E (diagonalSurface S))
   change HEq ((eqToHom (c.reduction.forget.sections _ n U)) x) x
   exact eqToHom_apply_heq _ x
 
+/-- Composing with the action of a constant `β` on level `n` of `Δ_* O_E` acts on sections by
+`β • -`, up to `HEq`. -/
 theorem toSheafify_comp_coefficientSmul_heq (c : Chern l E (diagonalSurface S))
     (g : SpTowerShriek.Geometry l E b (diagonalImmersion S)) (n : ℕ)
     (β : ULift.{u + 1} (SpTowerShriek.R l E n))
@@ -159,6 +167,8 @@ theorem toSheafify_comp_coefficientSmul_heq (c : Chern l E (diagonalSurface S))
           (diagonalPushLevelForgetIso c g n).hom.hom.app U ((t ≫ φ.hom).app U k))) :=
   pushEvaluationSections l E g n _ U _
 
+/-- If a section of level `n` of `Δ_* O_E` comes from `x` along `v`, then the action of a constant
+`β` on it is the push-evaluation of the image of `β • x` along `v`, up to `HEq`. -/
 theorem toSheafify_comp_coefficientSmul_heq_map (c : Chern l E (diagonalSurface S))
     (g : SpTowerShriek.Geometry l E b (diagonalImmersion S)) (n : ℕ)
     (β : ULift.{u + 1} (SpTowerShriek.R l E n))
@@ -186,11 +196,13 @@ theorem toSheafify_comp_coefficientSmul_heq_map (c : Chern l E (diagonalSurface 
   exact heq_of_eq ((((SpTowerShriek.ev l E (diagonalSurface S) n).map v).val.app U).hom.map_smul
     _ _).symm
 
+/-- The level `n` evaluation of a map of systems acts on sections as the map at level `n`. -/
 theorem ev_map_val_app {T : Scheme.{u}} {M N : Systems T (Arings l E T)} (φ : M ⟶ N) (n : ℕ)
     (U : T.ProEtᵒᵖ) (x : M.val.obj (op (n, U.unop))) :
     ((SpTowerShriek.ev l E T n).map φ).val.app U x = φ.val.app (op (n, U.unop)) x :=
   rfl
 
+/-- Composing with the restriction of scalars of a map `φ` acts on sections by applying `φ`. -/
 theorem comp_res_map_val_app {T : Scheme.{u}} {M : Systems T (Rrings l T)}
     {N N' : Systems T (Arings l E T)}
     (a : M ⟶ (SemilinearSections.res.{u + 1, u, u + 1} (coefficientSystemMap l E T)).obj N)
@@ -199,6 +211,8 @@ theorem comp_res_map_val_app {T : Scheme.{u}} {M : Systems T (Rrings l T)}
       X x = φ.val.app X (show N.val.obj X from a.val.app X x) :=
   rfl
 
+/-- Applying the level `n` evaluation of `φ` after `a` agrees, up to `HEq`, with the composite of
+`a` and the restriction of scalars of `φ`. -/
 theorem ev_map_val_app_comp_res {T : Scheme.{u}} {M : Systems T (Rrings l T)}
     {N N' : Systems T (Arings l E T)}
     (a : M ⟶ (SemilinearSections.res.{u + 1, u, u + 1} (coefficientSystemMap l E T)).obj N)
@@ -238,6 +252,8 @@ abbrev diagonalUnitTower (c : Chern l E (diagonalSurface S))
         (coefficientSystemMap l E (diagonalSurface S))).map
           (g.ordinaryAdjunction.homEquiv _ _ p.iso.hom))
 
+/-- The direct image comparison `ℤ ⟶ Δ_* ℤ` followed by the supported quotient map at level `n` is
+level `n` of the map `ℤ ⟶ Δ_* O_E` given by the unit of the diagonal geometry. -/
 theorem directImageMap_comp_diagonalSourceLevel (c : Chern l E (diagonalSurface S))
     {g : SpTowerShriek.Geometry l E b (diagonalImmersion S)}
     (p : CoefficientPullback l E b (diagonalImmersion S) g) (n : ℕ) :
@@ -314,6 +330,8 @@ theorem directImageMap_comp_diagonalSourceLevel (c : Chern l E (diagonalSurface 
     refine HEq.trans ?_ (toSheafify_comp_diagonalPushLevelIso_hom_heq c g n _ _ U k).symm
     exact heq_of_eq rfl
 
+/-- Level `n` of the map `ℤ ⟶ Δ_* O_E` sends the integer `k` to the image under the adjoint of the
+coefficient pullback of the scalar generator at `k`, up to `HEq`. -/
 theorem forgetIso_diagonalUnitTower_heq (c : Chern l E (diagonalSurface S))
     {g : SpTowerShriek.Geometry l E b (diagonalImmersion S)}
     (p : CoefficientPullback l E b (diagonalImmersion S) g) (n : ℕ)

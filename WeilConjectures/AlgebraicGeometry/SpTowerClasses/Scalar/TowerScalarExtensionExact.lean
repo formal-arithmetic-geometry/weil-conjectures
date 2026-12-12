@@ -42,6 +42,7 @@ abbrev coefficientRingHom (n : ℕ) :
     ((ZMod.castHom (ringChar.dvd (coefficient_annihilates l E n))
       (SpTowerShriek.R l E n)).comp ULift.ringEquiv.{0, u + 1}.toRingHom)
 
+/-- If `O_E/ℓ^{n+1}` is finite, it has a finite basis over `ℤ/ℓ^{n+1}`. -/
 theorem exists_bijective_sum_coefficientRingHom (n : ℕ) [Finite (SpTowerShriek.R l E n)] :
     ∃ (ι : Type (u + 1)) (_ : Fintype ι) (b : ι → ULift.{u + 1} (SpTowerShriek.R l E n)),
       Function.Bijective fun a : ι → ULift.{u + 1} (ZMod (l ^ (n + 1))) ↦

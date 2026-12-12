@@ -112,6 +112,8 @@ theorem addPiSingle_hom_app_apply (F : Sheaf J AddCommGrpCat.{max u v}) {ι : Ty
     (addPiSingle F i).hom.app U x = Pi.single (M := fun _ ↦ F.obj.obj U) i x :=
   rfl
 
+/-- The sum over `i` of the coordinate projections followed by the coordinate inclusions is the
+identity of `addPi F ι`. -/
 theorem sum_addPiProj_comp_addPiSingle (F : Sheaf J AddCommGrpCat.{max u v})
     {ι : Type (max u v)} [Fintype ι] [DecidableEq ι] :
     ∑ i : ι, addPiProj F i ≫ addPiSingle F i = 𝟙 (addPi F ι) := by
@@ -125,6 +127,7 @@ theorem sum_addPiProj_comp_addPiSingle (F : Sheaf J AddCommGrpCat.{max u v})
   change ∑ i, Pi.single (M := fun _ ↦ F.obj.obj U) i (x i) = x
   exact Finset.univ_sum_single x
 
+/-- The coordinate inclusions are natural with respect to `addPiMap`. -/
 theorem addPiSingle_comp_addPiMap {F G : Sheaf J AddCommGrpCat.{max u v}} (φ : F ⟶ G)
     {ι : Type (max u v)} [DecidableEq ι] (i : ι) :
     addPiSingle F i ≫ addPiMap φ ι = φ ≫ addPiSingle G i := by
@@ -137,6 +140,7 @@ theorem addPiSingle_comp_addPiMap {F G : Sheaf J AddCommGrpCat.{max u v}} (φ : 
     simp
   · simp [h]
 
+/-- The coordinate projections are natural with respect to `addPiMap`. -/
 theorem addPiMap_comp_addPiProj {F G : Sheaf J AddCommGrpCat.{max u v}} (φ : F ⟶ G)
     {ι : Type (max u v)} (i : ι) : addPiMap φ ι ≫ addPiProj G i = addPiProj F i ≫ φ :=
   rfl
