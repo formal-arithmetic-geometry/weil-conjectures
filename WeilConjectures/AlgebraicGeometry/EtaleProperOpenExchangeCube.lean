@@ -37,9 +37,6 @@ the derived comparison is fixed on every K-injective representative and resoluti
 @[expose] public section
 
 set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-set_option backward.defeqAttrib.useBackward true
 
 universe u v w
 
@@ -84,7 +81,6 @@ private theorem identity_leftAdjoint_compare
   simp [Adjunction.leftAdjointIdIso, conjugateIsoEquiv,
     Adjunction.homEquiv_unit, Adjunction.ofNatIsoRight_unit]
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem rearrange_representative
     {C D : Type*} [Category C] [Category D] (F : C ⥤ D)
     {X Y Z : C} {A B C' D' E : D}
@@ -150,12 +146,10 @@ private theorem representative_inverse_formula
       (P.rightDerivedFunctorObjQIso H) _ _ _ (comparison_representative R P K E θ Γ I H ρ
         (hΓ ((HomotopyCategory.quotient _ _).obj I)))
 
-set_option backward.isDefEq.respectTransparency false in
 @[irreducible] private noncomputable def chosen_sheaf_family
     (A : Type (u + 1)) [CommRing A] : ProperOpenSheafComparisonFamily A :=
   fun k r p i _ _ _ _ sq => (exists_sheafComparison A k r p i sq).choose
 
-set_option backward.isDefEq.respectTransparency false in
 @[irreducible] private noncomputable def chosen_normalized
     (A : Type (u + 1)) [CommRing A] [Finite A]
     (θ : ProperOpenSheafComparisonFamily A)

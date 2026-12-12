@@ -48,9 +48,6 @@ set_option genSizeOf false
 set_option genSizeOfSpec false
 set_option genInjectivity false
 set_option genCtorIdx false
-set_option synthInstance.maxSize 2048
-set_option backward.isDefEq.respectTransparency true
-set_option backward.isDefEq.respectTransparency.types true
 universe u d
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Functor SheafOfModules Opposite
 namespace SheafOfModules
@@ -190,8 +187,6 @@ private theorem open_comparison_hdE (n : ℕ)
   · intro P hP
     exact PX.computes n _ hP.2.1 hP.2.2
 
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.isDefEq.respectTransparency.types false in
 include ds dl hr hRestr hEval hTrans in
 omit [PreservesFiniteLimits F] [PreservesFiniteColimits F] in
 private theorem open_comparison_assembly :
@@ -388,8 +383,6 @@ end Assembly
 end SheafOfModules
 namespace AlgebraicGeometry
 
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.isDefEq.respectTransparency.types false in
 /-- A derived geometric image exists whose restricted inverse isomorphism satisfies the
 ordinary restriction square formula on single representatives. -/
 public theorem strictEtaleImageWithRestriction_exists

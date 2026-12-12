@@ -28,7 +28,6 @@ This descends a coherent pro-etale quotient system to specified etale origins.
 
 @[expose] public noncomputable section
 set_option autoImplicit false
-set_option synthInstance.maxSize 2048
 universe t
 open CategoryTheory CategoryTheory.Limits Opposite
 namespace AlgebraicGeometry.Scheme

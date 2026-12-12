@@ -40,8 +40,6 @@ The coefficient presentation is allowed to change by specified ring isomorphisms
 
 @[expose] public noncomputable section
 set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
 universe u
 open CategoryTheory CategoryTheory.Limits Opposite
 namespace AlgebraicGeometry.Scheme
@@ -576,7 +574,6 @@ private theorem tensorHomEquiv_tmul (T : Scheme.{u})
   rw [ModuleCat.ExtendScalars.smul_tmul, mul_one] at hh
   exact hh
 
-set_option backward.isDefEq.respectTransparency false in
 private noncomputable def scalarTensorSectionIso (T : Scheme.{u})
     {R S : Sheaf (ProEt.topology T) CommRingCat.{u + 1}} (c : R ⟶ S)
     (M : SheafOfModules.{u + 1} ((adicLisseForget T).obj R)) :
