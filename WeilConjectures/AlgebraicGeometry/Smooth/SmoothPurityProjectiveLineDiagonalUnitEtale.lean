@@ -7,9 +7,9 @@ module
 
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityKernelUnitEtaleComparison
 public import WeilConjectures.AlgebraicGeometry.Etale.Origin.EtaleOriginFiniteTorComparison
-public import WeilConjectures.SixFunctors.Etale.Derived.SmoothDuality.ProjectiveLineDiagonalClassCondition
+public import WeilConjectures.SixFunctors.Etale.Derived.SmoothDuality.ProjectiveLineDiagonalClass
 public import WeilConjectures.CategoryTheory.Adjunction.LeftAdjointUnitTransfer
-public import WeilConjectures.CategoryTheory.Adjunction.MateCube
+public import WeilConjectures.AlgebraicGeometry.Etale.Origin.EtaleOriginBaseChangeComparison
 
 /-!
 # Level kernel units of the projective line from étale diagonal classes
