@@ -7,9 +7,7 @@ module
 public import WeilConjectures.AlgebraicGeometry.SpTowerShriek.SmoothPurityStrictCompactificationComparisonData
 import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.RestrictScalars
 import WeilConjectures.AlgebraicGeometry.ProEtale.Derived.ProEtaleDerivedPullbackCoherence
-import WeilConjectures.AlgebraicGeometry.Finite.FiniteIntrinsicPullbackUnitComposition
-import WeilConjectures.AlgebraicGeometry.ProEtale.Constant.ProEtaleConstantOpenSquareExchange
-import all WeilConjectures.AlgebraicGeometry.Intrinsic.IntrinsicConjugateComparisonTransport
+import WeilConjectures.AlgebraicGeometry.ProEtale.Constant.ProEtaleConstantRingPullbackRealization
 /-! # Fixed-scalar coherence of the pullback-square comparison -/
 
 @[expose] public noncomputable section
@@ -244,196 +242,6 @@ private theorem conjugate_cancel
   change G.map (𝟙 _) ≫ s.hom.app M = _
   simp only [G.map_id, Category.id_comp]
 
--- Explicit comparison congruences are checked within this declaration.
-private theorem change_pull_models
-    {C₀ C₁ C₂ D₀ D₁ D₂ : Type*}
-    [Category C₀] [Category C₁] [Category C₂]
-    [Category D₀] [Category D₁] [Category D₂]
-    (F : C₀ ⥤ C₁) (G : C₁ ⥤ C₂) (H : C₀ ⥤ C₂)
-    (S f : D₀ ⥤ D₁) (T g : D₁ ⥤ D₂) (U h : D₀ ⥤ D₂)
-    (E₀ : C₀ ⥤ D₀) (E₁ : C₁ ⥤ D₁) (E₂ : C₂ ⥤ D₂)
-    (lF : F ⋙ E₁ ≅ E₀ ⋙ S) (lG : G ⋙ E₂ ≅ E₁ ⋙ T)
-    (lH : H ⋙ E₂ ≅ E₀ ⋙ U)
-    (eF : f ≅ S) (eG : g ≅ T) (eH : h ≅ U)
-    (k : H ≅ F ⋙ G) (kt : U ≅ S ⋙ T) (kc : h ≅ f ⋙ g)
-    (hm : eH ≪≫ kt = kc ≪≫ Functor.isoWhiskerLeft f eG ≪≫
-      Functor.isoWhiskerRight eF T)
-    (M : C₀)
-    (hnative : E₂.map (k.hom.app M) ≫ lG.hom.app (F.obj M) ≫
-      T.map (lF.hom.app M) = lH.hom.app M ≫ kt.hom.app (E₀.obj M)) :
-    E₂.map (k.hom.app M) ≫
-      (lG ≪≫ Functor.isoWhiskerLeft E₁ eG.symm).hom.app (F.obj M) ≫
-      g.map ((lF ≪≫ Functor.isoWhiskerLeft E₀ eF.symm).hom.app M) =
-    (lH ≪≫ Functor.isoWhiskerLeft E₀ eH.symm).hom.app M ≫
-      kc.hom.app (E₀.obj M) := by
-  apply (cancel_mono
-    (eG.hom.app (f.obj (E₀.obj M)) ≫ T.map (eF.hom.app (E₀.obj M)))).mp
-  have hn := eG.hom.naturality
-    ((lF ≪≫ Functor.isoWhiskerLeft E₀ eF.symm).hom.app M)
-  have he := congrArg (fun a ↦ a.hom.app (E₀.obj M)) hm
-  simp only [Iso.trans_hom, Iso.symm_hom, Functor.isoWhiskerLeft_hom,
-    Functor.isoWhiskerRight_hom, Functor.whiskerLeft_app, Functor.whiskerRight_app,
-    NatTrans.comp_app] at he hn ⊢
-  dsimp only [Functor.comp_obj] at hn
-  simp only [Category.assoc]
-  rw [reassoc_of% hn]
-  simp only [Category.assoc, Iso.inv_hom_id_app_assoc,
-    ← T.map_comp, Iso.inv_hom_id_app, Category.comp_id]
-  rw [hnative, ← he]
-  simp only [Iso.inv_hom_id_app_assoc]
-
--- Explicit comparison congruences are checked within this declaration.
-private theorem model_comp
-    (A : Type u) [CommRing A] [Finite A]
-    {X Y Z : Scheme.{u}} (h : Z ⟶ Y) (f : Y ⟶ X) :
-    let a := (proEtaleConstantRingPullbackComposition_ordinary h f A).choose
-    openSquarePullbackModel A (h ≫ f) ≪≫ sfIntrinsicPullbackComp A h f =
-      a ≪≫ Functor.isoWhiskerLeft (proEtaleConstantRingPullback A f)
-          (openSquarePullbackModel A h) ≪≫
-        Functor.isoWhiskerRight (openSquarePullbackModel A f) (sfIntrinsicPullback A h) := by
-  dsimp only
-  let a := (proEtaleConstantRingPullbackComposition_ordinary h f A).choose
-  have ha := (proEtaleConstantRingPullbackComposition_ordinary h f A).choose_spec.1
-  have he (T V : Scheme.{u}) (g : T ⟶ V) :=
-    (openSquarePullbackModel_existsUnique A g).exists.choose_spec
-  apply Iso.ext
-  apply NatTrans.ext
-  funext M
-  apply ((proEtaleConstantRingAdjunction A (h ≫ f)).homEquiv _ _).injective
-  rw [Adjunction.homEquiv_unit, Adjunction.homEquiv_unit]
-  apply SheafOfModules.hom_ext
-  apply PresheafOfModules.hom_ext
-  intro U
-  ext z
-  simp only [Iso.trans_hom, NatTrans.comp_app, Functor.isoWhiskerLeft_hom,
-    Functor.isoWhiskerRight_hom, Functor.whiskerLeft_app, Functor.whiskerRight_app,
-    SheafOfModules.comp_val, PresheafOfModules.comp_app, ModuleCat.comp_apply]
-  change ((sfIntrinsicPullbackComp A h f).hom.app M).val.app _
-      (((openSquarePullbackModel A (h ≫ f)).hom.app M).val.app _
-        (((proEtaleConstantRingAdjunction A (h ≫ f)).unit.app M).val.app U z)) = _
-  erw [he Z X (h ≫ f), finiteIntrinsicPullback_unit_comp]
-  let v := (openSquarePullbackModel A h).hom.app
-      ((proEtaleConstantRingPullback A f).obj M) ≫
-    (sfIntrinsicPullback A h).map ((openSquarePullbackModel A f).hom.app M)
-  symm
-  change v.val.app _ ((a.hom.app M).val.app _
-    (((proEtaleConstantRingAdjunction A (h ≫ f)).unit.app M).val.app U z)) = _
-  refine (congrArg (fun t ↦ v.val.app _ t) (ha M U.unop z)).trans ?_
-  refine (PresheafOfModules.naturality_apply v.val
-    ((MorphismProperty.Over.pullbackComp h f).hom.app U.unop).op _).trans ?_
-  congr 1
-  change ((sfIntrinsicPullback A h).map ((openSquarePullbackModel A f).hom.app M)).val.app _
-    (((openSquarePullbackModel A h).hom.app
-      ((proEtaleConstantRingPullback A f).obj M)).val.app _
-      (((proEtaleConstantRingAdjunction A h).unit.app
-        ((proEtaleConstantRingPullback A f).obj M)).val.app _
-        (((proEtaleConstantRingAdjunction A f).unit.app M).val.app U z))) = _
-  erw [he Z Y h]
-  have hn := congrArg (fun k ↦ k.val.app
-      (Opposite.op ((proEtaleBaseChange f).obj U.unop))
-      (((proEtaleConstantRingAdjunction A f).unit.app M).val.app U z))
-    ((sfIntrinsicConstantModuleAdjunction h A).unit.naturality
-      ((openSquarePullbackModel A f).hom.app M))
-  change ((sfIntrinsicConstantModuleAdjunction h A).unit.app
-      ((sfIntrinsicPullback A f).obj M)).val.app _
-      (((openSquarePullbackModel A f).hom.app M).val.app _
-        (((proEtaleConstantRingAdjunction A f).unit.app M).val.app U z)) =
-    ((sfIntrinsicPullback A h).map ((openSquarePullbackModel A f).hom.app M)).val.app _
-      (((sfIntrinsicConstantModuleAdjunction h A).unit.app
-        ((proEtaleConstantRingPullback A f).obj M)).val.app _
-          (((proEtaleConstantRingAdjunction A f).unit.app M).val.app U z)) at hn
-  erw [← hn, he Y X f]
-  rfl
--- Explicit comparison congruences are checked within this declaration.
-private def ordinaryComparison (A : Type u) [CommRing A] [Finite A]
-    {X Y : Scheme.{u}} (f : X ⟶ Y) :
-    (sfIntrinsicModuleEquivalence Y A).functor ⋙ proEtaleConstantRingPullback A f ≅
-      upperStar (ModuleCat.{u + 1} (ULift.{u + 1, u} A)) f ⋙
-        (sfIntrinsicModuleEquivalence X A).functor :=
-  Functor.isoWhiskerLeft (sfIntrinsicModuleEquivalence Y A).functor
-      (openSquarePullbackModel A f) ≪≫
-    (sfIntrinsicModuleEquivalence Y A).funInvIdAssoc _
-
--- Explicit comparison congruences are checked within this declaration.
-private theorem ordinary_comp_square
-    (A : Type u) [CommRing A] [Finite A]
-    {X Y Z : Scheme.{u}} (h : Z ⟶ Y) (f : Y ⟶ X)
-    (M : Sheaf (Scheme.ProEt.topology X)
-      (ModuleCat.{u + 1} (ULift.{u + 1, u} A))) :
-    let a := (proEtaleConstantRingPullbackComposition_ordinary h f A).choose
-    (sfIntrinsicModuleEquivalence Z A).functor.map
-        ((upperStarComp (ModuleCat.{u + 1} (ULift.{u + 1, u} A)) h f).hom.app M) ≫
-      (ordinaryComparison A h).inv.app
-        ((upperStar (ModuleCat.{u + 1} (ULift.{u + 1, u} A)) f).obj M) ≫
-      (proEtaleConstantRingPullback A h).map ((ordinaryComparison A f).inv.app M) =
-    (ordinaryComparison A (h ≫ f)).inv.app M ≫
-      a.hom.app ((sfIntrinsicModuleEquivalence X A).functor.obj M) := by
-  let EX := sfIntrinsicModuleEquivalence X A
-  let EY := sfIntrinsicModuleEquivalence Y A
-  let EZ := sfIntrinsicModuleEquivalence Z A
-  let F := upperStar (ModuleCat.{u + 1} (ULift.{u + 1, u} A)) f
-  let G := upperStar (ModuleCat.{u + 1} (ULift.{u + 1, u} A)) h
-  let H := upperStar (ModuleCat.{u + 1} (ULift.{u + 1, u} A)) (h ≫ f)
-  let k := upperStarComp (ModuleCat.{u + 1} (ULift.{u + 1, u} A)) h f
-  have hn := AlgebraicGeometry.Scheme.transport_comp_square EX EY EZ F G H k M
-  have hh := change_pull_models F G H
-    (sfIntrinsicPullback A f) (proEtaleConstantRingPullback A f)
-    (sfIntrinsicPullback A h) (proEtaleConstantRingPullback A h)
-    (sfIntrinsicPullback A (h ≫ f)) (proEtaleConstantRingPullback A (h ≫ f))
-    EX.functor EY.functor EZ.functor
-    (EX.funInvIdAssoc (F ⋙ EY.functor)).symm
-    (EY.funInvIdAssoc (G ⋙ EZ.functor)).symm
-    (EX.funInvIdAssoc (H ⋙ EZ.functor)).symm
-    (openSquarePullbackModel A f) (openSquarePullbackModel A h)
-    (openSquarePullbackModel A (h ≫ f)) k (sfIntrinsicPullbackComp A h f)
-    (proEtaleConstantRingPullbackComposition_ordinary h f A).choose
-    (model_comp A h f) M hn
-  dsimp only [EX, EY, EZ, F, G, H, k, ordinaryComparison,
-    Iso.trans, Iso.symm, Functor.isoWhiskerLeft, Functor.whiskerLeft] at hh ⊢
-  exact hh
-
--- Explicit comparison congruences are checked within this declaration.
-private theorem exact_comp_square
-    (A : Type u) [CommRing A] [Finite A]
-    {X Y Z : Scheme.{u}} (h : Z ⟶ Y) (f : Y ⟶ X)
-    (M : DerivedCategory (Sheaf (ProEt.topology X)
-      (ModuleCat.{u + 1} (ULift.{u + 1, u} A)))) :
-    let F := upperStar (ModuleCat.{u + 1} (ULift.{u + 1, u} A)) f
-    let G := upperStar (ModuleCat.{u + 1} (ULift.{u + 1, u} A)) h
-    let E := (sfIntrinsicModuleEquivalence Z A).functor.mapDerivedCategory
-    E.map ((Functor.mapDerivedCategoryNatIso
-          (upperStarComp (ModuleCat.{u + 1} (ULift.{u + 1, u} A)) h f) ≪≫
-        (Functor.mapDerivedCategoryCompIso F G).symm).hom.app M) ≫
-      (Functor.mapDerivedCategorySquareIso.{u+2,u+2,u+2,u+2,
-          u+1,u+2,u+2,u+1,u+1,u+1,u+1,u+1} (ordinaryComparison A h).symm).hom.app
-        (F.mapDerivedCategory.obj M) ≫
-      (proEtaleConstantRingDerivedPullback A h).map
-        ((Functor.mapDerivedCategorySquareIso.{u+2,u+2,u+2,u+2,
-          u+1,u+2,u+2,u+1,u+1,u+1,u+1,u+1} (ordinaryComparison A f).symm).hom.app M) =
-      (Functor.mapDerivedCategorySquareIso.{u+2,u+2,u+2,u+2,
-          u+1,u+2,u+2,u+1,u+1,u+1,u+1,u+1} (ordinaryComparison A (h ≫ f)).symm).hom.app M ≫
-        (proEtaleConstantRingPullbackComposition h f A).inv.app
-          ((sfIntrinsicModuleEquivalence X A).functor.mapDerivedCategory.obj M) := by
-  let B := ModuleCat.{u + 1} (ULift.{u + 1, u} A)
-  have e := Functor.mapDerivedCategorySquareIso_comp.{u+2,u+2,u+2,u+2,u+2,u+2,
-      u+1,u+1,u+1,u+1,u+1,u+1,u+2,u+1,u+1,u+2,u+2,u+1}
-    (upperStar B f) (upperStar B h) (upperStar B (h ≫ f))
-    (proEtaleConstantRingPullback A f) (proEtaleConstantRingPullback A h)
-    (proEtaleConstantRingPullback A (h ≫ f))
-    (sfIntrinsicModuleEquivalence X A).functor
-    (sfIntrinsicModuleEquivalence Y A).functor
-    (sfIntrinsicModuleEquivalence Z A).functor
-    (ordinaryComparison A f).symm (ordinaryComparison A h).symm
-    (ordinaryComparison A (h ≫ f)).symm (upperStarComp B h f)
-    (proEtaleConstantRingPullbackComposition_ordinary h f A).choose
-    (ordinary_comp_square A h f)
-  rw [(proEtaleConstantRingPullbackComposition_ordinary h f A).choose_spec.2] at e
-  simpa only [Iso.trans_hom, Iso.symm_hom, NatTrans.comp_app,
-    Functor.isoWhiskerLeft_hom, Functor.isoWhiskerRight_hom,
-    Functor.whiskerLeft_app, Functor.whiskerRight_app,
-    Functor.associator_hom_app, Functor.associator_inv_app,
-    Functor.comp_obj, Category.id_comp, Category.comp_id, Category.assoc,
-    proEtaleConstantRingDerivedPullback] using congrArg (fun t ↦ t.hom.app M) e
 
 -- Explicit comparison congruences are checked within this declaration.
 private theorem pasteIsoSquares
@@ -459,68 +267,6 @@ private theorem pasteIsoSquares
     congrArg (fun z ↦ k₁.inv ≫ z ≫ i₂.hom) hc
 
 -- Explicit comparison congruences are checked within this declaration.
-private def derivedComparison (A : Type u) [CommRing A] [Finite A]
-    {X Y : Scheme.{u}} (f : X ⟶ Y) :
-    (upperStar (ModuleCat.{u + 1} (ULift.{u + 1, u} A)) f).leftDerivedFunctor ⋙
-        (sfIntrinsicModuleEquivalence X A).functor.mapDerivedCategory ≅
-      (sfIntrinsicModuleEquivalence Y A).functor.mapDerivedCategory ⋙
-        proEtaleConstantRingDerivedPullback A f :=
-  Functor.isoWhiskerRight
-      (upperStar (ModuleCat.{u + 1} (ULift.{u + 1, u} A))
-        f).leftDerivedFunctorIsoMapDerivedCategory
-      (sfIntrinsicModuleEquivalence X A).functor.mapDerivedCategory ≪≫
-    (Functor.mapDerivedCategorySquareIso.{u+2,u+2,u+2,u+2,
-      u+2,u+1,u+2,u+1,u+1,u+1,u+1,u+1} (ordinaryComparison A f)).symm
-
--- Explicit comparison congruences are checked within this declaration.
-private theorem native_comp_square
-    (A : Type u) [CommRing A] [Finite A]
-    {X Y Z : Scheme.{u}} (h : Z ⟶ Y) (f : Y ⟶ X)
-    (M : DerivedCategory (Sheaf (ProEt.topology X)
-      (ModuleCat.{u + 1} (ULift.{u + 1, u} A)))) :
-    (sfIntrinsicModuleEquivalence Z A).functor.mapDerivedCategory.map
-        ((leftDerivedUpperStarComp
-          (ModuleCat.{u + 1} (ULift.{u + 1, u} A)) h f).hom.app M) ≫
-      (derivedComparison A h).hom.app
-        ((upperStar (ModuleCat.{u + 1} (ULift.{u + 1, u} A)) f).leftDerivedFunctor.obj M) ≫
-      (proEtaleConstantRingDerivedPullback A h).map
-        ((derivedComparison A f).hom.app M) =
-      (derivedComparison A (h ≫ f)).hom.app M ≫
-        (proEtaleConstantRingPullbackComposition h f A).inv.app
-          ((sfIntrinsicModuleEquivalence X A).functor.mapDerivedCategory.obj M) := by
-  let B := ModuleCat.{u + 1} (ULift.{u + 1, u} A)
-  have e := exact_comp_square A h f M
-  have hs (T V : Scheme.{u}) (a : T ⟶ V) :
-      (Functor.mapDerivedCategorySquareIso (ordinaryComparison A a).symm).hom =
-        (Functor.mapDerivedCategorySquareIso (ordinaryComparison A a)).inv := by
-    simp only [Functor.mapDerivedCategorySquareIso, Iso.trans_hom, Iso.trans_inv,
-      Iso.symm_hom, Iso.symm_inv, Functor.mapDerivedCategoryNatIso_symm,
-      Category.assoc]
-  rw [hs _ _ h, hs _ _ f, hs _ _ (h ≫ f)] at e
-  have hn := (Functor.mapDerivedCategorySquareIso
-    (ordinaryComparison A h)).inv.naturality
-      ((leftDerivedUpperStarIsoMapDerivedCategory B f).inv.app M)
-  dsimp only [Functor.comp_map, Functor.comp_obj] at hn
-  rw [leftDerivedUpperStarComp_hom_app]
-  simp only [derivedComparison, Iso.trans_hom, NatTrans.comp_app,
-    Functor.isoWhiskerRight_hom,
-    Functor.whiskerRight_app, Functor.map_comp, Category.assoc,
-    leftDerivedUpperStarIsoMapDerivedCategory, Iso.symm_hom]
-  simp only [← Functor.map_comp_assoc, ← Functor.map_comp,
-    Iso.inv_hom_id_app, CategoryTheory.Functor.map_id, Category.id_comp]
-  simp only [Functor.map_comp, Category.assoc]
-  dsimp only [B, leftDerivedUpperStarIsoMapDerivedCategory] at hn
-  rw [reassoc_of% hn]
-  simp only [← Functor.map_comp_assoc, ← Functor.map_comp,
-    Iso.inv_hom_id_app, CategoryTheory.Functor.map_id, Category.id_comp]
-  simp only [Functor.map_comp, Category.assoc]
-  dsimp only at e
-  simpa only [Iso.trans_hom, Iso.symm_hom, NatTrans.comp_app, Functor.map_comp,
-    Category.assoc] using
-    congrArg (fun z ↦ (sfIntrinsicModuleEquivalence Z A).functor.mapDerivedCategory.map
-      ((upperStar B (h ≫ f)).leftDerivedFunctorIsoMapDerivedCategory.hom.app M) ≫ z) e
-
--- Explicit comparison congruences are checked within this declaration.
 private theorem native_congr_square
     (A : Type u) [CommRing A] [Finite A]
     {X Y : Scheme.{u}} {f g : X ⟶ Y} (h : f = g)
@@ -529,8 +275,8 @@ private theorem native_congr_square
     (sfIntrinsicModuleEquivalence X A).functor.mapDerivedCategory.map
         ((leftDerivedUpperStarCongr
           (ModuleCat.{u + 1} (ULift.{u + 1, u} A)) h).hom.app M) ≫
-      (derivedComparison A g).hom.app M =
-      (derivedComparison A f).hom.app M ≫
+      (proEtaleConstantRingDerivedPullbackRealizationIso A g).hom.app M =
+      (proEtaleConstantRingDerivedPullbackRealizationIso A f).hom.app M ≫
         (eqToIso (congrArg (fun a ↦ proEtaleConstantRingDerivedPullback A a) h)).hom.app
           ((sfIntrinsicModuleEquivalence Y A).functor.mapDerivedCategory.obj M) := by
   subst g
@@ -598,8 +344,8 @@ private theorem native_pullback_square (A : Type u) [CommRing A] [Finite A]
     (M : DerivedCategory (Sheaf (Scheme.ProEt.topology Y)
       (ModuleCat.{u + 1} (ULift.{u + 1, u} A)))) :
     (proEtaleConstantRingDerivedPullback A f').map
-        ((derivedComparison A g).inv.app M) ≫
-      (derivedComparison A f').inv.app
+        ((proEtaleConstantRingDerivedPullbackRealizationIso A g).inv.app M) ≫
+      (proEtaleConstantRingDerivedPullbackRealizationIso A f').inv.app
         ((upperStar (ModuleCat.{u + 1} (ULift.{u + 1, u} A))
           g).leftDerivedFunctor.obj M) ≫
       (sfIntrinsicModuleEquivalence X' A).functor.mapDerivedCategory.map
@@ -611,28 +357,31 @@ private theorem native_pullback_square (A : Type u) [CommRing A] [Finite A]
         (proEtaleConstantRingPullbackComposition h f A).symm).hom.app
           ((sfIntrinsicModuleEquivalence Y A).functor.mapDerivedCategory.obj M) ≫
       (proEtaleConstantRingDerivedPullback A h).map
-        ((derivedComparison A f).inv.app M) ≫
-      (derivedComparison A h).inv.app
+        ((proEtaleConstantRingDerivedPullbackRealizationIso A f).inv.app M) ≫
+      (proEtaleConstantRingDerivedPullbackRealizationIso A h).inv.app
         ((upperStar (ModuleCat.{u + 1} (ULift.{u + 1, u} A))
           f).leftDerivedFunctor.obj M) := by
   let B := ModuleCat.{u + 1} (ULift.{u + 1, u} A)
   have he := pasteFunctorComparisonSquares
-    (derivedComparison A f') (derivedComparison A g)
-    (derivedComparison A h) (derivedComparison A f)
-    (derivedComparison A (f' ≫ g)) (derivedComparison A (h ≫ f))
+    (proEtaleConstantRingDerivedPullbackRealizationIso A f')
+    (proEtaleConstantRingDerivedPullbackRealizationIso A g)
+    (proEtaleConstantRingDerivedPullbackRealizationIso A h)
+    (proEtaleConstantRingDerivedPullbackRealizationIso A f)
+    (proEtaleConstantRingDerivedPullbackRealizationIso A (f' ≫ g))
+    (proEtaleConstantRingDerivedPullbackRealizationIso A (h ≫ f))
     (leftDerivedUpperStarComp B f' g) (leftDerivedUpperStarComp B h f)
     (leftDerivedUpperStarCongr B sq.w.symm)
     (proEtaleConstantRingPullbackComposition f' g A).symm
     (proEtaleConstantRingPullbackComposition h f A).symm
     (eqToIso (congrArg (fun a ↦ proEtaleConstantRingDerivedPullback A a) sq.w.symm)) M
     (by
-      have H := native_comp_square A f' g M
+      have H := proEtaleConstantRingDerivedPullbackRealizationIso_comp A f' g M
       simp only [Iso.symm_hom]
       run_tac Lean.Elab.Tactic.withMainContext do
         let h ← Lean.Elab.Term.elabTerm (Lean.mkIdent `H) none
         exactByConversion h)
     (by
-      have H := native_comp_square A h f M
+      have H := proEtaleConstantRingDerivedPullbackRealizationIso_comp A h f M
       simp only [Iso.symm_hom]
       run_tac Lean.Elab.Tactic.withMainContext do
         let h ← Lean.Elab.Term.elabTerm (Lean.mkIdent `H) none

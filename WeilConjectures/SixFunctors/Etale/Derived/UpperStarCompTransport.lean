@@ -12,7 +12,8 @@ public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarIdCoherence
 
 The composition isomorphisms `L(g₁₂)^* ≅ Lg₂^* ⋙ Lg₁^*` of derived pullbacks on étale sheaves
 (`AlgebraicGeometry.Etale.leftDerivedUpperStarComp`) are compatible with rewriting the morphisms
-along equalities (`AlgebraicGeometry.Etale.eqToHom_comp_leftDerivedUpperStarComp_hom_app`), and
+along equalities (`AlgebraicGeometry.Etale.eqToHom_comp_leftDerivedUpperStarComp_hom_app`,
+`AlgebraicGeometry.Etale.leftDerivedUpperStarComp_hom_app_congr`), and
 the composition isomorphism for `𝟙 ≫ 𝟙` is given by the identity isomorphism
 (`AlgebraicGeometry.Etale.leftDerivedUpperStarComp_id_id_hom_app`).
 -/
@@ -38,6 +39,19 @@ lemma eqToHom_comp_leftDerivedUpperStarComp_hom_app
         L(upperStar (ModuleCat.{u + 1} Λ) g₁).map (eqToHom (by rw [e₂])) =
       (leftDerivedUpperStarComp _ g₁ g₂' g₁₂' h').hom.app K := by
   subst e₂ e₁₂
+  simp
+
+/-- The composition isomorphisms of derived pullbacks for two representatives of the same
+composite differ by the transport along their equality. -/
+lemma leftDerivedUpperStarComp_hom_app_congr
+    (A : Type*) [Category.{u + 1} A] [Abelian A] [IsGrothendieckAbelian.{u + 1} A]
+    [MonoidalCategory A] [MonoidalPreadditive A] [SymmetricCategory A] [MonoidalClosed A]
+    [Abelian.HasFunctorialFlatResolution A] {T S R : Scheme.{u}} (g₁ : T ⟶ S) (g₂ : S ⟶ R)
+    {g₁₂ g₁₂' : T ⟶ R} (e : g₁₂ = g₁₂') (h : g₁₂ = g₁ ≫ g₂) (h' : g₁₂' = g₁ ≫ g₂)
+    (K : DerivedCategory (Sheaf R.smallEtaleTopology A)) :
+    (leftDerivedUpperStarComp A g₁ g₂ g₁₂ h).hom.app K =
+      eqToHom (by rw [e]) ≫ (leftDerivedUpperStarComp A g₁ g₂ g₁₂' h').hom.app K := by
+  subst e
   simp
 
 /-- The composition isomorphism `L(𝟙 ≫ 𝟙)^* ≅ L(𝟙)^* ⋙ L(𝟙)^*` of derived étale pullbacks is

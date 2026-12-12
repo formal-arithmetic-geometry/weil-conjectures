@@ -33,6 +33,7 @@ of the diagonal class* are `1` (`CategoryTheory.Adjunction.kernelAdjunction`).
 
 ## Main statements
 - `CategoryTheory.Adjunction.kernelAdjunction_counit`
+- `CategoryTheory.Adjunction.kernelAdjunction_unit`
 -/
 
 @[expose] public section
@@ -201,6 +202,33 @@ lemma kernelAdjunction_counit (τ : C) (t : G.obj (F.obj τ) ⟶ 𝟙_ C)
       kernelTraceA adj adjB e.symm (F.obj τ) t = 𝟙 _) :
     (kernelAdjunction adj adjA e adjΔ ι adjB τ t κ δW he he₀ hι hιF hκ hδ hsymm hintA
       hintB).counit = adj.traceCounit (F.obj τ) t :=
+  rfl
+
+@[simp]
+lemma kernelAdjunction_unit (τ : C) (t : G.obj (F.obj τ) ⟶ 𝟙_ C)
+    (κ : Δ ⋙ Δ' ⟶ tensorLeft (A.obj (F.obj τ))) (δW : 𝟙_ E ⟶ A.obj (F.obj τ))
+    [∀ N, IsIso (adj.monoidalProjection (F.obj τ) N)]
+    [∀ M, IsIso (kernelBaseChange adj adjA e M)]
+    [∀ N Y, IsIso (adjA.monoidalProjectionLeft N Y)]
+    [IsIso (kernelBaseChange adj adjB e.symm (F.obj τ))]
+    (he : ∀ Y X : C, A.map (μ F Y X) ≫ e.hom.app (Y ⊗ X) =
+      δ A (F.obj Y) (F.obj X) ≫ (e.hom.app Y ⊗ₘ e.hom.app X) ≫ μ B (F.obj Y) (F.obj X) ≫
+        B.map (μ F Y X))
+    (he₀ : e.hom.app (𝟙_ C) ≫ B.map (η F) ≫ η B = A.map (η F) ≫ η A)
+    (hι : ∀ M M' : D, ι.hom.app (M ⊗ M') =
+      Δ.map (δ A M M') ≫ δ Δ _ _ ≫ (ι.hom.app M ⊗ₘ ι.hom.app M') ≫ μ Δ _ _ ≫ Δ.map (μ B M M'))
+    (hιF : ∀ X : C, ι.hom.app (F.obj X) = Δ.map (e.hom.app X))
+    (hκ : ∀ Y Z : E, adjΔ.monoidalProjection (Δ.obj Y) Z ≫ Δ'.map (μ Δ Y Z) ≫ κ.app (Y ⊗ Z) =
+      κ.app Y ▷ Z ≫ (α_ _ _ _).hom)
+    (hδ : adjΔ.unit.app (B.obj (𝟙_ D)) ≫ κ.app (B.obj (𝟙_ D)) ≫ A.obj (F.obj τ) ◁ η B ≫
+      (ρ_ _).hom = η B ≫ δW)
+    (hsymm : (β_ (A.obj (F.obj τ)) (A.obj (F.obj τ))).hom = 𝟙 _)
+    (hintA : adjA.unit.app (𝟙_ D) ≫ A'.map (η A ≫ δW ≫ e.hom.app τ) ≫
+      kernelTraceA adj adjA e (F.obj τ) t = 𝟙 _)
+    (hintB : adjB.unit.app (𝟙_ D) ≫ B'.map (η B ≫ δW) ≫
+      kernelTraceA adj adjB e.symm (F.obj τ) t = 𝟙 _) :
+    (kernelAdjunction adj adjA e adjΔ ι adjB τ t κ δW he he₀ hι hιF hκ hδ hsymm hintA
+      hintB).unit = kernelAdjunctionUnit adj adjA e adjΔ ι (F.obj τ) κ :=
   rfl
 
 end CategoryTheory.Adjunction

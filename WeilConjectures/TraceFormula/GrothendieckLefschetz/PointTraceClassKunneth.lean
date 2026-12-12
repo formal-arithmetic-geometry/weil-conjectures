@@ -13,6 +13,7 @@ public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekIdTensorMap
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperShriekIsoOfIsoBaseChange
 public import WeilConjectures.CategoryTheory.NatIso.HomApp
 public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarMonoidal.IdUnit
+public import WeilConjectures.SixFunctors.Etale.Derived.UpperStarCompTransport
 import WeilConjectures.Tactic.ExactByKernel
 import WeilConjectures.Tactic.ExactModProofs
 import WeilConjectures.Tactic.RflByKernel
@@ -422,18 +423,6 @@ private lemma leftDerivedUpperStarUnitIso_id_hom_eq_idζ :
   leftDerivedUpperStarUnitIso_id_hom Λ 𝔰
 
 omit [Finite Λ] in
-/-- Transport of `leftDerivedUpperStarComp` along an equation of the composite. -/
-private lemma leftDerivedUpperStarComp_hom_app_congr {T S R : Scheme.{u}} (g₁ : T ⟶ S)
-    (g₂ : S ⟶ R) (g₁₂ g₁₂' : T ⟶ R) (e : g₁₂ = g₁₂') (h : g₁₂ = g₁ ≫ g₂)
-    (h' : g₁₂' = g₁ ≫ g₂)
-    (K : _root_.DerivedCategory (Sheaf R.smallEtaleTopology (ModuleCat.{u + 1} Λ))) :
-    (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) g₁ g₂ g₁₂ h).hom.app K =
-      eqToHom (by rw [e]) ≫
-        (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) g₁ g₂ g₁₂' h').hom.app K := by
-  subst e
-  simp
-
-omit [Finite Λ] in
 /-- `L(p₁ ≫ 𝟙)^* ≅ L(𝟙)^* ⋙ Lp₁^*`, read through `p₁ ≫ 𝟙 = p₁` and `L(𝟙)^* ≅ 𝟭`, is the
 identity. -/
 private lemma eqToIso_inv_comp_leftDerivedUpperStarComp_fst_id
@@ -442,9 +431,9 @@ private lemma eqToIso_inv_comp_leftDerivedUpperStarComp_fst_id
       (L((p₁𝔰)^*[ModuleCat.{u + 1} Λ])).obj K) :
     (eqToIso hK).inv ≫ (leftDerivedUpperStarComp (ModuleCat.{u + 1} Λ) p₁𝔰 (𝟙 𝔰)
         (p₁𝔰 ≫ 𝟙 𝔰) rfl).hom.app K ≫ (L((p₁𝔰)^*[ModuleCat.{u + 1} Λ])).map (idζ K) = 𝟙 _ := by
-  rw [leftDerivedUpperStarComp_hom_app_congr p₁𝔰 (𝟙 𝔰) _ p₁𝔰 (Category.comp_id _) rfl
-    (Category.comp_id _).symm, eqToIso.inv, Category.assoc, eqToHom_trans_assoc, eqToHom_refl,
-    Category.id_comp, idζ]
+  rw [leftDerivedUpperStarComp_hom_app_congr (ModuleCat.{u + 1} Λ) p₁𝔰 (𝟙 𝔰)
+    (Category.comp_id _) rfl (Category.comp_id _).symm, eqToIso.inv, Category.assoc,
+    eqToHom_trans_assoc, eqToHom_refl, Category.id_comp, idζ]
   exact leftDerivedUpperStarComp_id_right_hom_app (ModuleCat.{u + 1} Λ) p₁𝔰 K
 
 omit [Finite Λ] in
