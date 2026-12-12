@@ -202,12 +202,17 @@ variable {f g f' g'} in
 `g' ≫ f = f' ≫ g` of schemes on the bounded constructible derived categories of module objects
 over `Λ` (`ℚ̄_ℓ`-coefficient). It is an isomorphism for a cartesian square with `f` proper, but
 no such hypothesis is built into the definition. -/
-noncomputable irreducible_def boundedConstructibleBaseChange (sq : CommSq g' f' f g) :
+@[no_expose] noncomputable def boundedConstructibleBaseChange (sq : CommSq g' f' f g) :
     boundedConstructibleLowerStar ℓ f ⋙ boundedConstructibleUpperStar
       (Profinite.padicAlgClRingObj ℓ) ℓ g ⟶
       boundedConstructibleUpperStar (Profinite.padicAlgClRingObj ℓ) ℓ g' ⋙
         boundedConstructibleLowerStar ℓ f' :=
   boundedConstructibleBaseChangeImpl ℓ sq
+
+variable {f g f' g'} in
+theorem boundedConstructibleBaseChange_def (sq : CommSq g' f' f g) :
+    boundedConstructibleBaseChange ℓ sq = boundedConstructibleBaseChangeImpl ℓ sq := by
+  rfl
 
 variable {f g f' g'} in
 /-- The adjunct presentation is the specified unit--square--counit exchange map. -/
@@ -332,12 +337,17 @@ counit contraction (`E`-coefficient).
 
 Proper base change asserts that this morphism is an isomorphism for a cartesian square with `f`
 proper; no such hypothesis is built into the definition. -/
-noncomputable irreducible_def boundedConstructibleBaseChange (sq : CommSq g' f' f g) :
+@[no_expose] noncomputable def boundedConstructibleBaseChange (sq : CommSq g' f' f g) :
     boundedConstructibleLowerStar ℓ E f ⋙ boundedConstructibleUpperStar
       (Profinite.continuousMapRingObj E) ℓ g ⟶
       boundedConstructibleUpperStar (Profinite.continuousMapRingObj E) ℓ g' ⋙
         boundedConstructibleLowerStar ℓ E f' :=
   boundedConstructibleBaseChangeImpl ℓ E sq
+
+variable {f g f' g'} in
+theorem boundedConstructibleBaseChange_def (sq : CommSq g' f' f g) :
+    boundedConstructibleBaseChange ℓ E sq = boundedConstructibleBaseChangeImpl ℓ E sq := by
+  rfl
 
 variable {f g f' g'} in
 /-- The base-change morphism `BC_sq` is the canonical adjunct presentation

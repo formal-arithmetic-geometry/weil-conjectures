@@ -49,7 +49,7 @@ noncomputable def boundedContinuousMaps (T : Type*) [TopologicalSpace T] :
       have hl : (l : E) ∈ integers l E := natCast_mem (integers l E) l
       have : (l : E) ^ (n + m) * (f + g) x =
           (l : E) ^ m * ((l : E) ^ n * f x) + (l : E) ^ n * ((l : E) ^ m * g x) := by
-        rw [ContinuousMap.add_apply]
+        rw [add_apply]
         ring
       rw [this]
       exact add_mem (mul_mem (pow_mem hl m) (hf x)) (mul_mem (pow_mem hl n) (hg x))

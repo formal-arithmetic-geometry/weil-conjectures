@@ -198,7 +198,7 @@ private theorem continuous_localization {K : Type u} [NormedField K]
   · intro f
     obtain ⟨a, s, hs, ha⟩ := continuous_denominator A hA f
     refine ⟨⟨a, ⟨s, ?_⟩⟩, ?_⟩
-    · exact ⟨⟨φ s, ⟨fun x ↦ (φ s x)⁻¹, s.continuous.subtype_val.inv₀ hs⟩,
+    · exact ⟨⟨φ s, ⟨fun x ↦ (φ s x)⁻¹, s.continuous.subtypeVal.inv₀ hs⟩,
         by ext x; exact mul_inv_cancel₀ (hs x),
         by ext x; exact inv_mul_cancel₀ (hs x)⟩, rfl⟩
     · ext x

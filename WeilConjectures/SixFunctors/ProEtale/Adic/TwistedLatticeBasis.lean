@@ -450,7 +450,8 @@ lemma restrictScalarsMatrix_mul_latticeP (A : Matrix (Fin n) (Fin n) E) :
   have := sum_fieldDualBasis_mul_apply
     (((LinearMap.proj k).comp (coordBasis E n).equivFun.toLinearMap).comp
       (LinearMap.single ℚ_[l] (fun _ : Fin n ↦ E) i)) (A i j)
-  simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.coe_single,
+  simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap,
+    LinearMap.coe_single,
     LinearMap.coe_proj, Function.eval, Module.Basis.equivFun_apply] at this
   rw [this, Finset.sum_mul]
   refine Finset.sum_congr rfl fun s _ ↦ ?_

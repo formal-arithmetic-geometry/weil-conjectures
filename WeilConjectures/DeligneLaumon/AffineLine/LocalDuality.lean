@@ -107,7 +107,7 @@ theorem _root_.Dense.finite_compl_of_topologicalKrullDim_le_one {X : Type*} [Top
     have hU' : IsOpen (Subtype.val ⁻¹' U : Set Z) := hU.preimage continuous_subtypeVal
     have hc := hU'.isClosed_singleton_of_mem_compl hdim ⟨⟨u, hVZ huV⟩, huU⟩
       (x := ⟨x, mem_irreducibleComponent⟩) hx
-    simpa using hZc.isClosedMap_subtype_val _ hc
+    simpa using hZc.isClosedMap_subtypeVal _ hc
   obtain ⟨S, hSf, hSc, hSi, hS⟩ := NoetherianSpace.exists_finite_set_isClosed_irreducible
     hU.isClosed_compl
   have key : ∀ t ∈ S, ∃ z, t = {z} := by
@@ -224,12 +224,12 @@ theorem exists_linearEquiv_dual_stalk_higherDirectImage
     [LocallyOfFiniteType (C ↘ Spec (CommRingCat.of k₀))]
     [QuasiCompact (C ↘ Spec (CommRingCat.of k₀))]
     (F : WeilSheaf k₀ l U) (hF : F.IsLisse) (s : C.finitePoints)
-    (hsU : s.1 ∉ Set.range j.base) :
+    (hsU : s.val ∉ Set.range j.base) :
     ∃ e : (((WeilSheaf.directImage j).obj (F.dual hF)).stalk s).carrier ≃ₗ[PadicAlgCl l]
         Module.Dual (PadicAlgCl l) (((WeilSheaf.higherDirectImage j 1).obj F).stalk s).carrier,
       ∀ a b, e ((((WeilSheaf.directImage j).obj (F.dual hF)).stalk s).frobenius a)
           ((((WeilSheaf.higherDirectImage j 1).obj F).stalk s).frobenius b) =
-        (((C ↘ Spec (CommRingCat.of k₀)).residueCard s.1 : PadicAlgCl l)) * e a b := by
+        (((C ↘ Spec (CommRingCat.of k₀)).residueCard s.val : PadicAlgCl l)) * e a b := by
   classical
   rw [WeilSheaf.higherDirectImage_obj_eq, show ((1 : ℕ) : ℤ) = 1 from rfl,
     show WeilSheaf.directImage (k₀ := k₀) (l := l) j = WeilSheaf.lowerStar j from rfl]
@@ -257,14 +257,15 @@ theorem exists_linearEquiv_dual_stalk_higherDirectImage
   have hc : IsCompl (Set.range j.base) (Set.range i.base) := by
     rw [hij]
     exact isCompl_compl
-  obtain ⟨z, hz⟩ : s.1 ∈ Set.range i.base := by
+  obtain ⟨z, hz⟩ : s.val ∈ Set.range i.base := by
     rw [hij]
     exact hsU
   have := Scheme.Hom.isIso_residueFieldMap i z
-  have hzf : z ∈ Z.finitePoints := (Scheme.Hom.mem_finitePoints_iff_of_isIso i z).1 (hz ▸ s.2)
+  have hzf : z ∈ Z.finitePoints := (Scheme.Hom.mem_finitePoints_iff_of_isIso i z).1 (hz ▸
+      s.property)
   let zf : Z.finitePoints := ⟨z, hzf⟩
-  have hdeg : (Z ↘ Spec (CommRingCat.of k₀)).degreeOver zf.1 =
-      (C ↘ Spec (CommRingCat.of k₀)).degreeOver s.1 := by
+  have hdeg : (Z ↘ Spec (CommRingCat.of k₀)).degreeOver zf.val =
+      (C ↘ Spec (CommRingCat.of k₀)).degreeOver s.val := by
     rw [← comp_over i (Spec (CommRingCat.of k₀)), Scheme.Hom.degreeOver_comp_of_isIso, hz]
   -- the boundary complex `A(F) = i^* Rj_* F` and its Verdier dual
   let A := (WeilComplex.upperStar i).obj
@@ -322,13 +323,13 @@ theorem exists_linearEquiv_dual_stalk_higherDirectImage
       ((WeilComplex.derivedLowerStar j).obj (WeilSheaf.toComplex.obj F))) zf s hz hdeg).some
   -- Apply the pairing calculation to the stalk comparison as abstract Frobenius modules.
   let q : PadicAlgCl l := (Nat.card k₀ : PadicAlgCl l)
-  let d := (C ↘ Spec (CommRingCat.of k₀)).degreeOver s.1
+  let d := (C ↘ Spec (CommRingCat.of k₀)).degreeOver s.val
   have hcd : (c : PadicAlgCl l) ^ d = (q ^ d)⁻¹ := by
     rw [WeilSheaf.cyclotomicUnit_zpow_eq, zpow_neg, zpow_one, inv_pow]
   have hq : q ≠ 0 := Nat.cast_ne_zero.2 Nat.card_pos.ne'
   have hone : ((WeilSheaf.cyclotomicUnit k₀ l ^ (0 : ℤ) : (PadicAlgCl l)ˣ) : PadicAlgCl l) ^
-      (Z ↘ Spec (CommRingCat.of k₀)).degreeOver zf.1 = 1 := by simp
-  have hqd : q ^ d = ((C ↘ Spec (CommRingCat.of k₀)).residueCard s.1 : PadicAlgCl l) := by
+      (Z ↘ Spec (CommRingCat.of k₀)).degreeOver zf.val = 1 := by simp
+  have hqd : q ^ d = ((C ↘ Spec (CommRingCat.of k₀)).residueCard s.val : PadicAlgCl l) := by
     simp [Scheme.Hom.residueCard, q, d]
   rw [← hqd]
   exact exists_pairing_of_rescale_equiv

@@ -217,15 +217,15 @@ lemma genericGaloisMap_mem_weilGroup_of_mem_inertia (z : ↥((Set.range j.base)�
     (hσ : σ ∈ (boundaryChart (p := C ↘ Spec (.of K)) j z).point.inertia Gal(Ω/C.functionField)) :
     (genericGaloisMap j sU GU σ, Multiplicative.ofAdd (0 : ℤ)) ∈
       weilGroup (U ↘ Spec (.of K)) sU GU := by
-  have : Finite (C.residueField z.1) :=
-    boundary_subset_finitePoints (p := C ↘ Spec (.of K)) j z.2
+  have : Finite (C.residueField z.val) :=
+    boundary_subset_finitePoints (p := C ↘ Spec (.of K)) j z.property
   have hk : genericGaloisMap j sU GU σ ∈ inertiaGroup sU GU
       (boundaryChart (p := C ↘ Spec (.of K)) j z)
       (boundaryChart (p := C ↘ Spec (.of K)) j z).point :=
     ⟨σ, hσ, rfl⟩
   have hkL := inertiaGroup_le_localKernel (p := C ↘ Spec (.of K)) sU GU _ _ hk
   rw [mem_weilGroup_fundamentalGroupMap_iff j (comp_over j _) sU τ GU GC,
-    MonoidHom.mem_ker.1 (localKernel_le_ker_restrictionMap j τ GU GC z.1 hkL)]
+    MonoidHom.mem_ker.1 (localKernel_le_ker_restrictionMap j τ GU GC z.val hkL)]
   exact (weilGroup (C ↘ Spec (.of K)) sC GC).one_mem
 
 section Rep
@@ -254,7 +254,7 @@ theorem exists_linearMap_stalk_directImage_fundamentalRep_of_neighbourhood
     (hIw : ∀ σ ∈ I, (genericGaloisMap j sU GU σ, Multiplicative.ofAdd (0 : ℤ)) ∈
       weilGroup (U ↘ Spec (.of K)) sU GU)
     (hwF : (genericGaloisMap j sU GU σF,
-      Multiplicative.ofAdd ((C ↘ Spec (.of K)).degreeOver x.1 : ℤ)) ∈
+      Multiplicative.ofAdd ((C ↘ Spec (.of K)).degreeOver x.val : ℤ)) ∈
         weilGroup (U ↘ Spec (.of K)) sU GU) :
     ∃ L : (((lowerStar j).obj F).stalk x).carrier →ₗ[PadicAlgCl l]
         LisseMonodromy.StalkSpace (BasePointData.ofLift j sU GU B₀ ξ hξ).t (F.toLisse hF),
@@ -334,7 +334,7 @@ theorem exists_linearMap_stalk_directImage_fundamentalRep
     (ξ : Spec (.of Ω) ⟶ UniversalCover.cover B₀.t)
     (hξ : ξ ≫ UniversalCover.proj B₀.t = genericGeomPoint (U ↘ Spec (.of K)) j)
     (F : WeilSheaf K l U) (hF : F.IsLisse) (z : ↥((Set.range j.base)ᶜ)) (x : C.finitePoints)
-    (hx : x.1 = z.1) (N : BoundaryNeighbourhoodAt j sU GU τ GC z x) :
+    (hx : x.val = z.val) (N : BoundaryNeighbourhoodAt j sU GU τ GC z x) :
     ∃ L : (((lowerStar j).obj F).stalk x).carrier →ₗ[PadicAlgCl l]
         LisseMonodromy.StalkSpace (BasePointData.ofLift j sU GU B₀ ξ hξ).t (F.toLisse hF),
       Function.Injective L ∧
@@ -346,7 +346,7 @@ theorem exists_linearMap_stalk_directImage_fundamentalRep
           (boundaryResidueFrobenius j sU GU (comp_over j _) τ GC z) (L v) := by
   have hwF : (genericGaloisMap j sU GU
       (boundaryFrobeniusLift (p := C ↘ Spec (.of K)) j sU GU τ GC z),
-      Multiplicative.ofAdd ((C ↘ Spec (.of K)).degreeOver x.1 : ℤ)) ∈
+      Multiplicative.ofAdd ((C ↘ Spec (.of K)).degreeOver x.val : ℤ)) ∈
         weilGroup (U ↘ Spec (.of K)) sU GU := by
     rw [hx]
     exact mem_weilGroup_boundaryFrobeniusLift j sU GU (comp_over j _) τ GC z
@@ -391,7 +391,7 @@ theorem exists_linearMap_stalk_directImage_fundamentalRep_conj
     (ξ : Spec (.of Ω) ⟶ UniversalCover.cover B₀.t)
     (hξ : ξ ≫ UniversalCover.proj B₀.t = genericGeomPoint (U ↘ Spec (.of K)) j)
     (F : WeilSheaf K l U) (hF : F.IsLisse) (z : ↥((Set.range j.base)ᶜ)) (x : C.finitePoints)
-    (hx : x.1 = z.1) {γ : Gal(Ω/C.functionField)} {n : ℤ}
+    (hx : x.val = z.val) {γ : Gal(Ω/C.functionField)} {n : ℤ}
     (hγ : (genericGaloisMap j sU GU γ, Multiplicative.ofAdd n) ∈ weilGroup (U ↘ Spec (.of K)) sU GU)
     (N : BoundaryNeighbourhood (K := K) j
       ((γ • (boundaryChart (p := C ↘ Spec (.of K)) j z).point).inertia Gal(Ω/C.functionField))
@@ -411,7 +411,7 @@ theorem exists_linearMap_stalk_directImage_fundamentalRep_conj
             (⟨_, hγ⟩ : weilGroup (U ↘ Spec (.of K)) sU GU)⁻¹) (L v) := by
   have hwF0 : (genericGaloisMap j sU GU
       (boundaryFrobeniusLift (p := C ↘ Spec (.of K)) j sU GU τ GC z),
-      Multiplicative.ofAdd ((C ↘ Spec (.of K)).degreeOver x.1 : ℤ)) ∈
+      Multiplicative.ofAdd ((C ↘ Spec (.of K)).degreeOver x.val : ℤ)) ∈
         weilGroup (U ↘ Spec (.of K)) sU GU := by
     rw [hx]
     exact mem_weilGroup_boundaryFrobeniusLift j sU GU (comp_over j _) τ GC z
@@ -423,14 +423,14 @@ theorem exists_linearMap_stalk_directImage_fundamentalRep_conj
     have h0 := genericGaloisMap_mem_weilGroup_of_mem_inertia j sU GU τ GC z
       ((Ideal.mem_inertia_pointwise_smul_iff _ γ σ).1 hσ)
     have := ((⟨_, hγ⟩ : weilGroup (U ↘ Spec (.of K)) sU GU) * ⟨_, h0⟩ *
-      (⟨_, hγ⟩ : weilGroup (U ↘ Spec (.of K)) sU GU)⁻¹).2
+      (⟨_, hγ⟩ : weilGroup (U ↘ Spec (.of K)) sU GU)⁻¹).property
     rwa [coe_mk_mul_mk_mul_inv j sU GU hγ h0, show γ * (γ⁻¹ * σ * γ) * γ⁻¹ = σ by group] at this
   have hwF : (genericGaloisMap j sU GU
       (γ * boundaryFrobeniusLift (p := C ↘ Spec (.of K)) j sU GU τ GC z * γ⁻¹),
-      Multiplicative.ofAdd ((C ↘ Spec (.of K)).degreeOver x.1 : ℤ)) ∈
+      Multiplicative.ofAdd ((C ↘ Spec (.of K)).degreeOver x.val : ℤ)) ∈
         weilGroup (U ↘ Spec (.of K)) sU GU := by
     have := ((⟨_, hγ⟩ : weilGroup (U ↘ Spec (.of K)) sU GU) * ⟨_, hwF0⟩ *
-      (⟨_, hγ⟩ : weilGroup (U ↘ Spec (.of K)) sU GU)⁻¹).2
+      (⟨_, hγ⟩ : weilGroup (U ↘ Spec (.of K)) sU GU)⁻¹).property
     rwa [coe_mk_mul_mk_mul_inv j sU GU hγ hwF0] at this
   obtain ⟨L, hL, hLr, hLf⟩ := exists_linearMap_stalk_directImage_fundamentalRep_of_neighbourhood
     j sU GU B₀ ξ hξ F hF x N hIw hwF
@@ -491,7 +491,7 @@ every boundary point `z` with closed point `x`, the boundary stalk `(j_* ℱ)_x�
 the inertia invariants `V ^ (I_z)`, the Frobenius of the stalk corresponding to the residue
 Frobenius lift `ρ (Frob_z)`. -/
 theorem exists_equivalence_isLisse_stalk_directImage_boundaryStalk
-    (hN : ∀ (z : ↥((Set.range j.base)ᶜ)) (x : C.finitePoints), x.1 = z.1 →
+    (hN : ∀ (z : ↥((Set.range j.base)ᶜ)) (x : C.finitePoints), x.val = z.val →
       Nonempty (BoundaryNeighbourhoodAt j sU GU τ GC z x)) :
     ∃ e : ObjectProperty.FullSubcategory (fun F : WeilSheaf K l U ↦ F.IsLisse) ≌
         ObjectProperty.FullSubcategory ((ofFundamentalGroup (U ↘ Spec (.of K)) sU GU).isLisseRep l),
@@ -501,7 +501,7 @@ theorem exists_equivalence_isLisse_stalk_directImage_boundaryStalk
           ∀ v, f ((F.obj.stalk x).frobenius v) = (e.functor.obj F).obj.ρ
             ((ofFundamentalGroup (U ↘ Spec (.of K)) sU GU).frobenius x) (f v)) ∧
       ∀ (F : ObjectProperty.FullSubcategory (fun F : WeilSheaf K l U ↦ F.IsLisse))
-        (z : ↥((Set.range j.base)ᶜ)) (x : C.finitePoints), x.1 = z.1 →
+        (z : ↥((Set.range j.base)ᶜ)) (x : C.finitePoints), x.val = z.val →
         ∃ f : (((directImage j).obj F.obj).stalk x).carrier ≃ₗ[PadicAlgCl l]
             (boundaryDatum (p := C ↘ Spec (.of K)) j sU GU (comp_over j _) τ GC).boundaryStalk l
               (e.functor.obj F).obj.ρ z,
@@ -569,7 +569,7 @@ a Galois translate `γ • Q` of the chosen point `Q` over `z` and the conjugate
 residue Frobenius lift, `γ` mapping into the Weil group: the boundary stalk `(j_* ℱ)_x̄` is
 isomorphic to `V ^ (I_z)`, the Frobenius corresponding to `ρ (Frob_z)`. -/
 theorem exists_equivalence_isLisse_stalk_directImage_boundaryStalk_of_conj
-    (hN : ∀ (z : ↥((Set.range j.base)ᶜ)) (x : C.finitePoints), x.1 = z.1 →
+    (hN : ∀ (z : ↥((Set.range j.base)ᶜ)) (x : C.finitePoints), x.val = z.val →
       ∃ (γ : Gal(Ω/C.functionField)) (n : ℤ),
         (genericGaloisMap j sU GU γ, Multiplicative.ofAdd n) ∈
           weilGroup (U ↘ Spec (.of K)) sU GU ∧
@@ -585,7 +585,7 @@ theorem exists_equivalence_isLisse_stalk_directImage_boundaryStalk_of_conj
           ∀ v, f ((F.obj.stalk x).frobenius v) = (e.functor.obj F).obj.ρ
             ((ofFundamentalGroup (U ↘ Spec (.of K)) sU GU).frobenius x) (f v)) ∧
       ∀ (F : ObjectProperty.FullSubcategory (fun F : WeilSheaf K l U ↦ F.IsLisse))
-        (z : ↥((Set.range j.base)ᶜ)) (x : C.finitePoints), x.1 = z.1 →
+        (z : ↥((Set.range j.base)ᶜ)) (x : C.finitePoints), x.val = z.val →
         ∃ f : (((directImage j).obj F.obj).stalk x).carrier ≃ₗ[PadicAlgCl l]
             (boundaryDatum (p := C ↘ Spec (.of K)) j sU GU (comp_over j _) τ GC).boundaryStalk l
               (e.functor.obj F).obj.ρ z,

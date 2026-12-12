@@ -263,7 +263,8 @@ theorem isIrreducible_comp_inclusion_of_equiv_translate [IsAlgClosed k]
   have hT (n : N) (x : S.toSubmodule) :
       T (S.toRepresentation n x) = S.toRepresentation (conj n) (T x) := by
     ext
-    simp only [T, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, coe_translateLinearEquiv_symm_apply,
+    simp only [T, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+      coe_translateLinearEquiv_symm_apply,
       Representation.Equiv.coe_toLinearMap, Representation.Equiv.apply_apply,
       coe_toRepresentation_apply, MonoidHom.coe_comp, Function.comp_apply, Subgroup.coe_subtype,
       conj]
