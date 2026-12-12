@@ -57,28 +57,28 @@ theorem topological_lisse_integral_closure
     (L : Mod (Sheaf (Scheme.ProEt.topology T) Ab.{u + 1})
       (finiteCoefficientObject T ℓ E))
     (hL : IsLocallyFree
-      (condensedRingObj (Profinite.continuousMapRingObj E.1) T) L) :
+      (condensedRingObj (Profinite.continuousMapRingObj E.val) T) L) :
     (sInf {P | integralModelGenerator X ℓ E ≤ P ∧ P.IsTriangulated ∧
       P.IsClosedUnderIsomorphisms})
       ((DerivedCategory.singleFunctor _ 0).obj
-        ((CondensedRing.openImmersionLowerShriek (Profinite.continuousMapRingObj E.1) v).obj
-          ((CondensedRing.lowerStar (Profinite.continuousMapRingObj E.1) t).obj L))) := by
+        ((CondensedRing.openImmersionLowerShriek (Profinite.continuousMapRingObj E.val) v).obj
+          ((CondensedRing.lowerStar (Profinite.continuousMapRingObj E.val) t).obj L))) := by
   rw [unary_relation_sInf_iff]
   rintro P ⟨hP, htri, hiso⟩
   have : TopologicalSpace.NoetherianSpace T := (t ≫ v).isEmbedding.isInducing.noetherianSpace
-  have hR : CondensedRing.StratifiedLatticeModels (Profinite.padicIntegersRingObj ℓ E.1)
-      (Profinite.continuousMapRingObj E.1)
+  have hR : CondensedRing.StratifiedLatticeModels (Profinite.padicIntegersRingObj ℓ E.val)
+      (Profinite.continuousMapRingObj E.val)
       (padicIntegersRingObjToContinuousMapRingObj ℓ E) L := by
-    let := PadicAlgCl.normedFieldOfAlgebra ℓ E.1
-    let : NormedAlgebra ℚ_[ℓ] E.1 :=
+    let := PadicAlgCl.normedFieldOfAlgebra ℓ E.val
+    let : NormedAlgebra ℚ_[ℓ] E.val :=
       { norm_smul_le c x := by
-          change ‖algebraMap E.1 (PadicAlgCl ℓ) (c • x)‖ ≤
-            ‖c‖ * ‖algebraMap E.1 (PadicAlgCl ℓ) x‖
+          change ‖algebraMap E.val (PadicAlgCl ℓ) (c • x)‖ ≤
+            ‖c‖ * ‖algebraMap E.val (PadicAlgCl ℓ) x‖
           rw [Algebra.smul_def, map_mul, ← IsScalarTower.algebraMap_apply, norm_mul,
             PadicAlgCl.norm_extends] }
-    exact stratifiedLatticeModels_integralScalarMap ℓ E.1 T L hL
+    exact stratifiedLatticeModels_integralScalarMap ℓ E.val T L hL
   refine CondensedRing.closedOpenExtension_mem_of_stratifiedLatticeModels
-    (Profinite.padicIntegersRingObj ℓ E.1) (Profinite.continuousMapRingObj E.1)
+    (Profinite.padicIntegersRingObj ℓ E.val) (Profinite.continuousMapRingObj E.val)
     (padicIntegersRingObjToContinuousMapRingObj ℓ E) X P ?_ t v L hR
   intro Y d hd M hM
   have : TopologicalSpace.NoetherianSpace Y := d.isEmbedding.isInducing.noetherianSpace

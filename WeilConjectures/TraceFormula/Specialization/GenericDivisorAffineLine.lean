@@ -81,10 +81,10 @@ lemma ι_deformationSpaceProj_appTop {V : Scheme.{u}} (I : V.IdealSheafData)
       (ΓSpecIso (I.reesPresheaf.obj (.op U))).inv
         (I.toReesPresheaf.app (.op U) (V.presheaf.map (homOfLE le_top).op a)) := by
   have h : colimit.ι (relativeGluingData I.coequifibered_toReesPresheaf).functor U ≫
-      I.deformationSpaceProj = Spec.map (I.toReesPresheaf.app (.op U)) ≫ U.2.fromSpec := by
+      I.deformationSpaceProj = Spec.map (I.toReesPresheaf.app (.op U)) ≫ U.property.fromSpec := by
     rw [Cover.RelativeGluingData.ι_toBase]
     rfl
-  have h' := U.2.fromSpec_app_of_le ⊤ le_top
+  have h' := U.property.fromSpec_app_of_le ⊤ le_top
   rw [h, Scheme.Hom.comp_appTop, CommRingCat.comp_apply]
   simp only [Scheme.Hom.appTop]
   rw [h', CommRingCat.comp_apply, CommRingCat.comp_apply]
@@ -206,9 +206,9 @@ lemma polyAffineHyperplane_eq_comap :
 /-- The ideal of the zero section of `𝔸¹_k` pulls back into the ideal `(x)` of `Spec k[x]`. -/
 lemma siteIdeal_map_polyAffineOneIso_le ⦃U' : (polyAffine k 1).left.AffineZariskiSite⦄
     ⦃U : (𝔸(ULift.{u} (Fin 1); Spec (.of k))).AffineZariskiSite⦄
-    (hU : U'.1 ≤ (polyAffineOneIso k).hom ⁻¹ᵁ U.1) :
+    (hU : U'.val ≤ (polyAffineOneIso k).hom ⁻¹ᵁ U.val) :
     ((AffineSpace.zeroSection (ULift.{u} (Fin 1)) (Spec (.of k))).ker.siteIdeal U).map
-      ((polyAffineOneIso k).hom.appLE U.1 U'.1 hU).hom ≤
+      ((polyAffineOneIso k).hom.appLE U.val U'.val hU).hom ≤
       (polyAffineHyperplane k 0).siteIdeal U' := by
   rw [polyAffineHyperplane_eq_comap]
   exact IdealSheafData.map_siteIdeal_le_comap _ _ hU

@@ -55,13 +55,14 @@ theorem weilShriekTraceFunction_fieldPoints {X Y : Over (Spec (.of k))}
     [LocallyOfFiniteType Y.hom] [QuasiCompact Y.hom] [IsSeparated Y.hom] (f : X ⟶ Y)
     (K : WeilBoundedConstructible ℓ (Iso.refl X).hom) (m : ℕ)
     (y : Y.hom.fieldPoints (galoisExtension k (m + 1))) :
-    weilStalkTraceAlternatingSum ℓ (m + 1) (fieldPointsEquivFrobeniusFixedPointsRefl m y).1
-        (fieldPointsEquivFrobeniusFixedPointsRefl m y).2.2
+    weilStalkTraceAlternatingSum ℓ (m + 1) (fieldPointsEquivFrobeniusFixedPointsRefl m y).val
+        (fieldPointsEquivFrobeniusFixedPointsRefl m y).property.2
         ((weilLowerShriek ℓ (Iso.refl X) (Iso.refl Y)
           (by simp : (Iso.refl X).hom ≫ f = f ≫ (Iso.refl Y).hom)).obj K) =
-      ∑ᶠ x : {x : X.hom.fieldPoints (galoisExtension k (m + 1)) // x.1 ≫ f.left = y.1},
-        weilStalkTraceAlternatingSum ℓ (m + 1) (fieldPointsEquivFrobeniusFixedPointsRefl m x.1).1
-          (fieldPointsEquivFrobeniusFixedPointsRefl m x.1).2.2 K := by
+      ∑ᶠ x : {x : X.hom.fieldPoints (galoisExtension k (m + 1)) // x.val ≫ f.left = y.val},
+        weilStalkTraceAlternatingSum ℓ (m + 1) (fieldPointsEquivFrobeniusFixedPointsRefl m
+            x.val).val
+          (fieldPointsEquivFrobeniusFixedPointsRefl m x.val).property.2 K := by
   rw [weilShriekTraceFunction_of_genericallyHolds ℓ (shriekTraceFunctionGenericallyHolds ℓ k)
     (Iso.refl X) (Iso.refl Y) _ ⟨0, Iso.pow_refl _⟩ K m]
   refine (finsum_comp_equiv ((fieldPointsEquivFrobeniusFixedPointsRefl m).subtypeEquiv

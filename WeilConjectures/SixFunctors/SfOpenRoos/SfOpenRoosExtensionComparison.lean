@@ -455,23 +455,17 @@ def ComparisonAssertions (F : A ⥤ B) [F.Additive]
       (kappa : ∀ M : CochainComplex (ℕᵒᵖ ⥤ A) ℤ,
         (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj (HA.obj M) ≅ HB.obj
         ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex
-          (ComplexShape.up ℤ)).obj
-        M))
+          (ComplexShape.up ℤ)).obj M))
       (beta : ∀ I : CochainComplex (ℕᵒᵖ ⥤ A) ℤ,
         (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj (limit I.asFunctor) ≅
-          limit
-        ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex
-          (ComplexShape.up ℤ)).obj
-        I).asFunctor)
-      (lambda : LA ⋙ F.mapDerivedCategory ≅ (@Functor.mapDerivedCategory _ _ _ _
-        _ _ _ _
-        ((Functor.whiskeringRight ℕᵒᵖ _ _).obj F) inferInstance (⟨fun _ _ _ ↦
-          inferInstance⟩) (⟨fun
-        _ _ _ ↦ inferInstance⟩)) ⋙ LB),
+          limit ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex
+            (ComplexShape.up ℤ)).obj I).asFunctor)
+      (lambda : LA ⋙ F.mapDerivedCategory ≅ (@Functor.mapDerivedCategory _ _ _ _ _ _ _ _
+        ((Functor.whiskeringRight ℕᵒᵖ _ _).obj F) inferInstance (⟨fun _ _ _ ↦ inferInstance⟩)
+        (⟨fun _ _ _ ↦ inferInstance⟩)) ⋙ LB),
       -- The signed coordinates are pinned to the actual shifted cone, in both categories.
       (∀ (M : CochainComplex (ℕᵒᵖ ⥤ A) ℤ) (p : ℤ), (chiA M p).hom =
-        (eqToIso (congrArg (fun V : CochainComplex (A) ℤ ↦ V.X (p +
-          1)) (hAobj M))).hom ≫
+        (eqToIso (congrArg (fun V : CochainComplex (A) ℤ ↦ V.X (p + 1)) (hAobj M))).hom ≫
         ((CochainComplex.mappingCone (towerTransitionEndomorphism (K := fun n : ℕ ↦
           (M).asFunctor.obj (op n)) (fun n : ℕ ↦ (M).asFunctor.map (homOfLE (Nat.le_succ
           n)).op))).shiftFunctorObjXIso (-1) (p + 1) p (add_neg_cancel_right p 1).symm).hom ≫
@@ -480,8 +474,7 @@ def ComparisonAssertions (F : A ⥤ B) [F.Additive]
           p (p + 1) rfl).hom ≫
         biprod.map (𝟙 _) (-𝟙 _)) ∧
       (∀ (M : CochainComplex (ℕᵒᵖ ⥤ B) ℤ) (p : ℤ), (chiB M p).hom =
-        (eqToIso (congrArg (fun V : CochainComplex (B) ℤ ↦ V.X (p +
-          1)) (hBobj M))).hom ≫
+        (eqToIso (congrArg (fun V : CochainComplex (B) ℤ ↦ V.X (p + 1)) (hBobj M))).hom ≫
         ((CochainComplex.mappingCone (towerTransitionEndomorphism (K := fun n : ℕ ↦
           (M).asFunctor.obj (op n)) (fun n : ℕ ↦ (M).asFunctor.map (homOfLE (Nat.le_succ
           n)).op))).shiftFunctorObjXIso (-1) (p + 1) p (add_neg_cancel_right p 1).symm).hom ≫
@@ -524,8 +517,7 @@ def ComparisonAssertions (F : A ⥤ B) [F.Additive]
         Pi.π (fun k : ℕ ↦ ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj M).asFunctor.obj (op k)) n =
         (F.mapHomologicalComplex (ComplexShape.up ℤ)).map (Pi.π (fun k : ℕ ↦
-          M.asFunctor.obj (op k))
-          n)) ∧
+          M.asFunctor.obj (op k)) n)) ∧
       (∀ (M : CochainComplex (ℕᵒᵖ ⥤ A) ℤ) (p : ℤ) (n : ℕ),
         (kappa M).hom.f (p + 1) ≫ (chiB ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj
           F).mapHomologicalComplex (ComplexShape.up ℤ)).obj M) p).hom ≫
@@ -547,39 +539,34 @@ def ComparisonAssertions (F : A ⥤ B) [F.Additive]
           M) ≫
             DerivedCategory.Q.{wB}.map (kappa M).hom =
           lambda.hom.app (DerivedCategory.Q.{wA}.obj M) ≫
-            LB.map ((@Functor.mapDerivedCategoryFactors _ _ _ _ _ _ _ _ ((Functor.whiskeringRight
-              ℕᵒᵖ _ _).obj F) inferInstance (⟨fun _ _ _ ↦ inferInstance⟩) (⟨fun
-                _ _ _ ↦
-              inferInstance⟩)).hom.app M) ≫
+            LB.map ((@Functor.mapDerivedCategoryFactors _ _ _ _ _ _ _ _
+              ((Functor.whiskeringRight ℕᵒᵖ _ _).obj F) inferInstance (⟨fun _ _ _ ↦ inferInstance⟩)
+              (⟨fun _ _ _ ↦ inferInstance⟩)).hom.app M) ≫
             thetaB.hom.app ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex
               (ComplexShape.up ℤ)).obj M)) ∧
       -- Ordinary inverse limits are preserved, with the canonical projection normalization.
       (∀ (I : CochainComplex (ℕᵒᵖ ⥤ A) ℤ) (n : ℕ), (beta I).hom ≫
         limit.π ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex (ComplexShape.up
         ℤ)).obj I).asFunctor (op n) =
-        (F.mapHomologicalComplex (ComplexShape.up ℤ)).map (limit.π I.asFunctor
-          (op n))) ∧
+        (F.mapHomologicalComplex (ComplexShape.up ℤ)).map (limit.π I.asFunctor (op n))) ∧
       -- Every pair of K-injective resolutions computes this same lambda.
       (∀ (M I : CochainComplex (ℕᵒᵖ ⥤ A) ℤ) (q : M ⟶ I) [QuasiIso q]
         [I.IsKInjective]
-        (Jt : CochainComplex (ℕᵒᵖ ⥤ B) ℤ) (r :
-          (((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex
-            (ComplexShape.up ℤ)).obj
-          I ⟶ Jt) [QuasiIso r] [Jt.IsKInjective],
+        (Jt : CochainComplex (ℕᵒᵖ ⥤ B) ℤ)
+        (r : (((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex
+          (ComplexShape.up ℤ)).obj I ⟶ Jt) [QuasiIso r] [Jt.IsKInjective],
         ∃ (dI : DerivedCategory.Q.{wA}.obj (limit I.asFunctor) ≅ LA.obj (DerivedCategory.Q.{wA}.obj
           M))
           (dJ : DerivedCategory.Q.{wB}.obj (limit Jt.asFunctor) ≅ LB.obj (DerivedCategory.Q.{wB}.obj
             ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex
-              (ComplexShape.up
-            ℤ)).obj I))),
+              (ComplexShape.up ℤ)).obj I))),
           dI.hom ≫ LA.map (DerivedCategory.Q.{wA}.map q) = etaA.app I ∧
           dJ.hom ≫ LB.map (DerivedCategory.Q.{wB}.map r) = etaB.app Jt ∧
           (F.mapDerivedCategory).map dI.hom ≫ lambda.hom.app
             (DerivedCategory.Q.{wA}.obj M) ≫
-              LB.map ((@Functor.mapDerivedCategoryFactors _ _ _ _ _ _ _ _ ((Functor.whiskeringRight
-                ℕᵒᵖ _ _).obj F) inferInstance (⟨fun _ _ _ ↦ inferInstance⟩)
-                  (⟨fun _ _ _ ↦
-                inferInstance⟩)).hom.app M) ≫
+              LB.map ((@Functor.mapDerivedCategoryFactors _ _ _ _ _ _ _ _
+                ((Functor.whiskeringRight ℕᵒᵖ _ _).obj F) inferInstance
+                (⟨fun _ _ _ ↦ inferInstance⟩) (⟨fun _ _ _ ↦ inferInstance⟩)).hom.app M) ≫
               LB.map (DerivedCategory.Q.{wB}.map ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj
                 F).mapHomologicalComplex (ComplexShape.up ℤ)).map q)) =
             F.mapDerivedCategoryFactors.hom.app (limit I.asFunctor) ≫
@@ -587,32 +574,25 @@ def ComparisonAssertions (F : A ⥤ B) [F.Additive]
               DerivedCategory.Q.{wB}.map (lim.map
                 (HomologicalComplex.complexOfFunctorsToFunctorToComplex.map r)) ≫ dJ.hom) ∧
       -- The strict augmentation maps are pinned by (gamma,0), not arbitrary derived arrows.
-      (∀ (M : CochainComplex (ℕᵒᵖ ⥤ A) ℤ) (Q : CochainComplex
-        (A) ℤ) (gamma : ∀ n : ℕ, Q ⟶ M.asFunctor.obj (op n))
+      (∀ (M : CochainComplex (ℕᵒᵖ ⥤ A) ℤ) (Q : CochainComplex (A) ℤ)
+        (gamma : ∀ n : ℕ, Q ⟶ M.asFunctor.obj (op n))
         (_hgamma : ∀ n : ℕ, gamma (n + 1) ≫ M.asFunctor.map (homOfLE (Nat.le_succ n)).op = gamma n),
-        ∃ (b : Q ⟶ HA.obj M) (b' : (F.mapHomologicalComplex (ComplexShape.up
-          ℤ)).obj Q ⟶ HB.obj
+        ∃ (b : Q ⟶ HA.obj M) (b' : (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj Q ⟶ HB.obj
           ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex
-            (ComplexShape.up ℤ)).obj
-          M)),
+            (ComplexShape.up ℤ)).obj M)),
           (∀ i : ℤ, b.f (i + 1) ≫ (chiA M i).hom = biprod.lift ((Pi.lift gamma).f (i + 1)) 0) ∧
           (∀ i : ℤ, b'.f (i + 1) ≫ (chiB ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj
             F).mapHomologicalComplex (ComplexShape.up ℤ)).obj M) i).hom =
             biprod.lift ((Pi.lift (fun n : ℕ ↦ (F.mapHomologicalComplex
-              (ComplexShape.up ℤ)).map
-              (gamma n))).f (i + 1)) 0) ∧
-          (F.mapDerivedCategory).map (DerivedCategory.Q.{wA}.map b ≫
-            thetaA.inv.app M) ≫
+              (ComplexShape.up ℤ)).map (gamma n))).f (i + 1)) 0) ∧
+          (F.mapDerivedCategory).map (DerivedCategory.Q.{wA}.map b ≫ thetaA.inv.app M) ≫
               lambda.hom.app (DerivedCategory.Q.{wA}.obj M) ≫
-              LB.map ((@Functor.mapDerivedCategoryFactors _ _ _ _ _ _ _ _ ((Functor.whiskeringRight
-                ℕᵒᵖ _ _).obj F) inferInstance (⟨fun _ _ _ ↦ inferInstance⟩)
-                  (⟨fun _ _ _ ↦
-                inferInstance⟩)).hom.app M) =
-            F.mapDerivedCategoryFactors.hom.app Q ≫ DerivedCategory.Q.{wB}.map
-              b' ≫ thetaB.inv.app
+              LB.map ((@Functor.mapDerivedCategoryFactors _ _ _ _ _ _ _ _
+                ((Functor.whiskeringRight ℕᵒᵖ _ _).obj F) inferInstance
+                (⟨fun _ _ _ ↦ inferInstance⟩) (⟨fun _ _ _ ↦ inferInstance⟩)).hom.app M) =
+            F.mapDerivedCategoryFactors.hom.app Q ≫ DerivedCategory.Q.{wB}.map b' ≫ thetaB.inv.app
               ((((Functor.whiskeringRight ℕᵒᵖ _ _).obj F).mapHomologicalComplex
-                (ComplexShape.up
-              ℤ)).obj M) ∧
+                (ComplexShape.up ℤ)).obj M) ∧
           -- The coordinate maps are the actual maps induced by the augmentations.
           (∀ (I : CochainComplex (ℕᵒᵖ ⥤ A) ℤ)
               (q : M ⟶ I) [QuasiIso q] [I.IsKInjective],

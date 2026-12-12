@@ -156,7 +156,7 @@ private theorem coverπF_comm (T : Scheme.{u}) (K : CochainComplex (Ab T) ℤ) (
   · simp [coverD, Category.assoc]
 
 private def coverπ (T : Scheme.{u}) (K : CochainComplex (Ab T) ℤ) : cover T K ⟶ K :=
-  CochainComplex.ofHom (coverπF T K) (coverπF_comm T K)
+  CochainComplex.ofHom (coverπF T K) fun i ↦ (coverπF_comm T K i).symm
 
 private theorem coverπ_epi (T : Scheme.{u}) (K : CochainComplex (Ab T) ℤ) :
     Epi (coverπ T K) := by

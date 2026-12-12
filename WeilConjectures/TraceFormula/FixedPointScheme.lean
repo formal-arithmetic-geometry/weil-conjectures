@@ -127,13 +127,13 @@ variable {X : Over (Spec (.of k))} (Φ : X ⟶ X) (m : ℕ)
 
 /-- The morphism `∐_{x ∈ X(k)^{Φ_m}} Spec k ⟶ X` given by the rational points fixed by `Φ_m`. -/
 noncomputable def fixedPointsι : sigmaPoint k (FixedPoint Φ m) ⟶ X :=
-  Over.homMk (Sigma.desc fun x ↦ x.1.left) (by
+  Over.homMk (Sigma.desc fun x ↦ x.val.left) (by
     refine Sigma.hom_ext _ _ fun x ↦ ?_
     simp [sigmaPoint])
 
 @[reassoc (attr := simp)]
 lemma sigmaPointι_fixedPointsι (x : FixedPoint Φ m) :
-    sigmaPointι k (FixedPoint Φ m) x ≫ fixedPointsι Φ m = x.1 := by
+    sigmaPointι k (FixedPoint Φ m) x ≫ fixedPointsι Φ m = x.val := by
   ext1
   simp [fixedPointsι, sigmaPointι_left]
 
@@ -142,7 +142,7 @@ lemma fixedPointsι_comp :
     fixedPointsι Φ m ≫ 𝟙 X = fixedPointsι Φ m ≫ frobeniusIterate Φ m := by
   ext1
   refine Sigma.hom_ext _ _ fun x ↦ ?_
-  have hx := congrArg Over.Hom.left x.2
+  have hx := congrArg Over.Hom.left x.property
   rw [Over.comp_left] at hx
   simp [fixedPointsι, hx]
 
@@ -161,7 +161,7 @@ point fixed by `Φ_m`; in particular the fixed scheme is reduced. -/
 lemma IsModelFrobenius.exists_eq_comp_of_comp_eq_self (hΦ : IsModelFrobenius Φ f₀ p)
     (hm : 1 ≤ m) {A : CommRingCat.{u}} [IsLocalRing A] (t : Spec A ⟶ X.left)
     (ht : t ≫ (frobeniusIterate Φ m).left = t) :
-    ∃ x : FixedPoint Φ m, t = t ≫ X.hom ≫ x.1.left := by
+    ∃ x : FixedPoint Φ m, t = t ≫ X.hom ≫ x.val.left := by
   obtain ⟨F₀, hF₀, hp⟩ := hΦ.exists_isFrobenius
   obtain ⟨x, hxa, hxh, htx⟩ := exists_eq_comp_of_comp_eq_self_of_isFrobenius hΦ.isPullback hm
     (hF₀.pow f₀ m) (Over.w (frobeniusIterate Φ m))
@@ -173,11 +173,11 @@ rational point fixed by `Φ_m`. -/
 lemma IsModelFrobenius.exists_opens_comp_eq (hΦ : IsModelFrobenius Φ f₀ p) (hm : 1 ≤ m)
     {T : Over (Spec (.of k))} (g : T ⟶ X) (hg : g ≫ frobeniusIterate Φ m = g) (t : T.left) :
     ∃ x : FixedPoint Φ m, ∃ U : T.left.Opens, t ∈ U ∧
-      U.ι ≫ g.left = U.ι ≫ T.hom ≫ x.1.left := by
+      U.ι ≫ g.left = U.ι ≫ T.hom ≫ x.val.left := by
   obtain ⟨x, hx⟩ := hΦ.exists_eq_comp_of_comp_eq_self hm (T.left.fromSpecStalk t ≫ g.left)
     (by rw [Category.assoc, ← Over.comp_left, hg])
   obtain ⟨U, htU, hU⟩ := spread_out_unique_of_locallyOfFiniteType T.hom X.hom g.left
-    (T.hom ≫ x.1.left) (Over.w g)
+    (T.hom ≫ x.val.left) (Over.w g)
     (by rw [Category.assoc, rationalPoint_left_comp_hom]; exact Category.comp_id _)
     (x := t) (by rw [hx, Category.assoc, ← Category.assoc g.left, Over.w g])
   exact ⟨x, U, htU, hU⟩
@@ -212,21 +212,21 @@ theorem IsModelFrobenius.nonempty_isLimit_fixedPointsFork (hΦ : IsModelFrobeniu
   let pt := IsLocalRing.closedPoint k
   have hloc := hΦ.exists_opens_comp_eq hm g hg
   have hval {x : FixedPoint Φ m} {U : T.left.Opens}
-      (hU : U.ι ≫ g.left = U.ι ≫ T.hom ≫ x.1.left) {u : T.left} (hu : u ∈ U) :
-      g.left u = x.1.left pt := by
+      (hU : U.ι ≫ g.left = U.ι ≫ T.hom ≫ x.val.left) {u : T.left} (hu : u ∈ U) :
+      g.left u = x.val.left pt := by
     have h₁ := congr($hU ⟨u, hu⟩)
     rw [← Category.assoc, comp_rationalPoint_apply, Scheme.Hom.comp_apply] at h₁
     simpa using h₁
   -- the open pieces `V_x = g⁻¹(x)`
-  let V : FixedPoint Φ m → T.left.Opens := fun x ↦ ⟨{t | g.left t = x.1.left pt}, by
+  let V : FixedPoint Φ m → T.left.Opens := fun x ↦ ⟨{t | g.left t = x.val.left pt}, by
     refine isOpen_iff_forall_mem_open.mpr fun t ht ↦ ?_
     obtain ⟨x', U, htU, hU⟩ := hloc t
     obtain rfl : x' = x := Subtype.ext (rationalPoint_ext ((hval hU htU).symm.trans ht))
     exact ⟨U, fun u hu ↦ hval hU hu, U.isOpen, htU⟩⟩
-  have hV (x : FixedPoint Φ m) : (V x).ι ≫ g.left = (V x).ι ≫ T.hom ≫ x.1.left := by
+  have hV (x : FixedPoint Φ m) : (V x).ι ≫ g.left = (V x).ι ≫ T.hom ≫ x.val.left := by
     refine hom_ext_of_forall _ _ fun u ↦ ?_
     obtain ⟨x', U, hu, hU⟩ := hloc ((V x).ι u)
-    have hux : g.left ((V x).ι u) = x.1.left pt := by rw [Scheme.Opens.ι_apply]; exact u.2
+    have hux : g.left ((V x).ι u) = x.val.left pt := by rw [Scheme.Opens.ι_apply]; exact u.property
     obtain rfl : x' = x := Subtype.ext (rationalPoint_ext ((hval hU hu).symm.trans hux))
     refine ⟨(V x').ι ⁻¹ᵁ U, hu, ?_⟩
     have e := Scheme.Hom.resLE_comp_ι (V x').ι (le_refl ((V x').ι ⁻¹ᵁ U))
@@ -263,7 +263,7 @@ theorem IsModelFrobenius.nonempty_isLimit_fixedPointsFork (hΦ : IsModelFrobeniu
   · ext1
     refine Cofan.IsColimit.hom_ext hcolim _ _ fun x ↦ ?_
     let l₀ : T.left ⟶ ∐ fun _ : FixedPoint Φ m ↦ Spec (.of k) := l'.left
-    have hl₀ : l₀ ≫ Sigma.desc (fun x : FixedPoint Φ m ↦ x.1.left) = g.left := by
+    have hl₀ : l₀ ≫ Sigma.desc (fun x : FixedPoint Φ m ↦ x.val.left) = g.left := by
       simpa [l₀, g, fixedPointsι] using congrArg (fun φ ↦ φ.left) hl'
     have hl₀w : l₀ ≫ Sigma.desc (fun _ : FixedPoint Φ m ↦ 𝟙 (Spec (.of k))) = T.hom := Over.w l'
     change (V x).ι ≫ l₀ = (V x).ι ≫ L
@@ -275,18 +275,18 @@ theorem IsModelFrobenius.nonempty_isLimit_fixedPointsFork (hΦ : IsModelFrobeniu
         (sigmaMk (fun _ : FixedPoint Φ m ↦ Spec (.of k))).surjective (((V x).ι ≫ l₀) u)
       rw [sigmaMk_mk] at ha
       obtain rfl : i = x := by
-        have h₁ : (Sigma.desc fun x : FixedPoint Φ m ↦ x.1.left)
-            (Sigma.ι (fun _ : FixedPoint Φ m ↦ Spec (.of k)) i a) = i.1.left a := by
-          change (Sigma.ι _ i ≫ Sigma.desc fun x : FixedPoint Φ m ↦ x.1.left) a = _
+        have h₁ : (Sigma.desc fun x : FixedPoint Φ m ↦ x.val.left)
+            (Sigma.ι (fun _ : FixedPoint Φ m ↦ Spec (.of k)) i a) = i.val.left a := by
+          change (Sigma.ι _ i ≫ Sigma.desc fun x : FixedPoint Φ m ↦ x.val.left) a = _
           rw [Sigma.ι_comp_desc]
-        have h₂ : (Sigma.desc fun x : FixedPoint Φ m ↦ x.1.left) (((V x).ι ≫ l₀) u) =
+        have h₂ : (Sigma.desc fun x : FixedPoint Φ m ↦ x.val.left) (((V x).ι ≫ l₀) u) =
             g.left ((V x).ι u) := by
-          change ((V x).ι ≫ l₀ ≫ Sigma.desc fun x : FixedPoint Φ m ↦ x.1.left) u = _
+          change ((V x).ι ≫ l₀ ≫ Sigma.desc fun x : FixedPoint Φ m ↦ x.val.left) u = _
           rw [hl₀]
           rfl
-        have hux : g.left ((V x).ι u) = x.1.left pt := by
+        have hux : g.left ((V x).ι u) = x.val.left pt := by
           rw [Scheme.Opens.ι_apply]
-          exact u.2
+          exact u.property
         have : Subsingleton (point k).left := inferInstanceAs (Subsingleton (Spec (.of k)))
         refine Subtype.ext (rationalPoint_ext ?_)
         rw [← hux, ← h₂, ← ha, h₁]

@@ -29,7 +29,11 @@ noncomputable def purityFiniteTateDerivedPullbackIso
     (g : X' ⟶ X) (f : X ⟶ Spec (.of k)) (d : ℕ) :=
   purityPullbackSingleIso (Profinite.integersModPowRingObj ℓ E n) g
       (purityFiniteTatePower ℓ E n X d) ≪≫
-    (DerivedCategory.singleFunctor _ 0).mapIso (purityFiniteTatePowerPullbackIso ℓ E n g f d)
+    (show ((g)^*⟦Profinite.integersModPowRingObj ℓ E n⟧ ⋙
+        DerivedCategory.singleFunctor _ 0).obj (purityFiniteTatePower ℓ E n X d) ≅
+        (DerivedCategory.singleFunctor _ 0).obj (purityFiniteTatePower ℓ E n X' d) from by
+      simpa only [Functor.comp_obj] using
+        (DerivedCategory.singleFunctor _ 0).mapIso (purityFiniteTatePowerPullbackIso ℓ E n g f d))
 
 /-- Reduction of an integral Tate power in degree zero. -/
 noncomputable def purityReduceIntegralTateDerivedIso (f : X ⟶ Spec (.of k)) (d : ℕ) :=
@@ -62,6 +66,7 @@ lemma upperStarIntegralTateTwistDerivedIso_hom_comp_reduction
     (upperStarIntegralTateTwistNatIso_hom_comp_reduction ℓ E n g f d)
   simpa only [upperStarIntegralTateTwistDerivedIso, purityReduceIntegralTateDerivedIso,
     purityFiniteTateDerivedPullbackIso, purityPullbackSingleIso,
-    Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom, Category.assoc] using h
+    Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom, Category.assoc, id_eq,
+    eqToIso_refl, Iso.refl_hom, Category.id_comp] using h
 
 end AlgebraicGeometry.ProEtale

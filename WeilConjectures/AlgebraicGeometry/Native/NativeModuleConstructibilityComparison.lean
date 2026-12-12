@@ -362,13 +362,13 @@ private noncomputable def scalarQbarConstants (ℓ : ℕ) [Fact ℓ.Prime] :
     ℚ_[ℓ]⟮x.down⟯,
     IntermediateField.adjoin.finiteDimensional (Algebra.IsIntegral.isIntegral x.down),
     fun _ ↦ IntermediateField.mem_adjoin_simple_self _ _⟩
-  invFun f := ULift.up (f.down.1 PUnit.unit)
+  invFun f := ULift.up (f.down.val PUnit.unit)
   left_inv _ := rfl
   right_inv f := by
     apply ULift.ext
     apply Subtype.ext
     ext y
-    exact congrArg f.down.1 (Subsingleton.elim PUnit.unit y)
+    exact congrArg f.down.val (Subsingleton.elim PUnit.unit y)
   map_mul' _ _ := rfl
   map_add' _ _ := rfl
 

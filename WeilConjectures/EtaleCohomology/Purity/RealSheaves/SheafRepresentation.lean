@@ -116,8 +116,8 @@ private theorem exists_linearEquiv_dual_of_invariants {G : Type*} [Group G] {V V
     rfl
   -- the linear forms coming from invariants of `ρ'` are invariant
   have hinv (u : Representation.invariants (ρ'.comp H.subtype)) (h : H) (w) :
-      bL u.1 (ρ h w) = bL u.1 w := by
-    have h1 : ρ' ((h⁻¹ : H) : G) u.1 = u.1 := u.2 h⁻¹
+      bL u.val (ρ h w) = bL u.val w := by
+    have h1 : ρ' ((h⁻¹ : H) : G) u.val = u.val := u.property h⁻¹
     have h2 := congrArg (fun z ↦ bL z w) h1
     rw [hb, hdual, Subgroup.coe_inv, inv_inv] at h2
     exact h2
@@ -127,7 +127,7 @@ private theorem exists_linearEquiv_dual_of_invariants {G : Type*} [Group G] {V V
   -- invariant linear forms on `V` are the linear forms on the coinvariants
   let toF : Representation.invariants (ρ'.comp H.subtype) →ₗ[k]
       Module.Dual k (Representation.Coinvariants (ρ.comp H.subtype)) :=
-    { toFun u := Representation.Coinvariants.lift (ρ.comp H.subtype) (bL u.1)
+    { toFun u := Representation.Coinvariants.lift (ρ.comp H.subtype) (bL u.val)
         (fun h ↦ LinearMap.ext fun v ↦ by
           simp only [LinearMap.comp_apply, MonoidHom.comp_apply, Subgroup.coe_subtype]
           rw [hinv u h])
@@ -135,7 +135,7 @@ private theorem exists_linearEquiv_dual_of_invariants {G : Type*} [Group G] {V V
         simp [Representation.Coinvariants.lift_mk])
       map_smul' r u := Representation.Coinvariants.hom_ext (LinearMap.ext fun v ↦ by
         simp [Representation.Coinvariants.lift_mk]) }
-  have htoF (u) (v : V) : toF u (Representation.Coinvariants.mk _ v) = bL u.1 v :=
+  have htoF (u) (v : V) : toF u (Representation.Coinvariants.mk _ v) = bL u.val v :=
     rfl
   let invF : Module.Dual k (Representation.Coinvariants (ρ.comp H.subtype)) →ₗ[k]
       Representation.invariants (ρ'.comp H.subtype) :=
@@ -157,7 +157,7 @@ private theorem exists_linearEquiv_dual_of_invariants {G : Type*} [Group G] {V V
       rw [LinearEquiv.apply_symm_apply]
       simp))
     (LinearMap.ext fun u ↦ Subtype.ext (by
-      change bL.symm (toF u ∘ₗ Representation.Coinvariants.mk _) = u.1
+      change bL.symm (toF u ∘ₗ Representation.Coinvariants.mk _) = u.val
       rw [LinearEquiv.symm_apply_eq]
       refine LinearMap.ext fun v ↦ ?_
       simp only [LinearMap.comp_apply, htoF]))
@@ -247,7 +247,7 @@ theorem exists_equivalence_isLisse_of_lisseMonodromy
       (Scheme.FiniteEtale.fiber ((C ↘ Spec (.of K)).geometricFiberPointOfFinitePoint x))
       (Scheme.FiniteEtale.fiber B.t)
     set h := Aut.of (B.frobeniusLoop x π ≪≫ (B.frobPathPow _).symm)
-    set m := (C ↘ Spec (.of K)).degreeOver x.1
+    set m := (C ↘ Spec (.of K)).degreeOver x.val
     obtain ⟨c, hc⟩ := isConj_iff.mp (B.isConj_frobenius x π)
     set ρ := (e.functor.obj F).obj.ρ
     have key (v : (F.obj.stalk x).carrier) :

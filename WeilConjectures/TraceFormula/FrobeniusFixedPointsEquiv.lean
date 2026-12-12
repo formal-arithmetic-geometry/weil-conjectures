@@ -149,8 +149,8 @@ embedding `ι` chosen by `IsAlgClosed.lift`, is a point of degree `n + 1` for th
 noncomputable def frobeniusFixedPointsReflOfFieldPoint
     (y : X.hom.fieldPoints (galoisExtension k (n + 1))) :
     frobeniusFixedPoints (Iso.refl X) (n + 1) :=
-  ⟨Spec.map (CommRingCat.ofHom (liftAlgebraicClosure k (n + 1)).toRingHom) ≫ y.1, by
-    rw [Category.assoc, y.2, ← Spec.map_comp, specAlgebraicClosure]
+  ⟨Spec.map (CommRingCat.ofHom (liftAlgebraicClosure k (n + 1)).toRingHom) ≫ y.val, by
+    rw [Category.assoc, y.property, ← Spec.map_comp, specAlgebraicClosure]
     congr 1
     ext a
     exact (liftAlgebraicClosure k (n + 1)).commutes a, by
@@ -180,8 +180,8 @@ noncomputable def fieldPointsEquivFrobeniusFixedPointsRefl :
 @[simp]
 lemma fieldPointsEquivFrobeniusFixedPointsRefl_apply_coe
     (y : X.hom.fieldPoints (galoisExtension k (n + 1))) :
-    (fieldPointsEquivFrobeniusFixedPointsRefl n y).1 =
-      Spec.map (CommRingCat.ofHom (liftAlgebraicClosure k (n + 1)).toRingHom) ≫ y.1 :=
+    (fieldPointsEquivFrobeniusFixedPointsRefl n y).val =
+      Spec.map (CommRingCat.ofHom (liftAlgebraicClosure k (n + 1)).toRingHom) ≫ y.val :=
   rfl
 
 end AlgebraicGeometry.ProEtale.CondensedRing
