@@ -6,12 +6,13 @@ Authors: Claude
 module
 
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.BaseChangeTheorems.CoefficientChangeAmbient
-public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.BaseChangeTheorems.CoefficientChangeResidueExchange
+public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.ResidueBaseChange
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.ReductionConstructible
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.ReductionNakayama
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.LowerShriekBaseChange
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.ProperLowerStarEllAdic
 public import WeilConjectures.Mathlib.AlgebraicGeometry.Noetherian
+import WeilConjectures.Tactic.TransportExact
 
 /-!
 # Proper base change for `ℚ̄_ℓ`-sheaves over noetherian bases
@@ -38,10 +39,11 @@ categories since the square mixes the two base fields:
 * the integral base change map at `K₀` is a morphism of bounded constructible complexes
   (`boundedConstructible_rightDerivedLowerStar_obj_of_isProper_padicIntegersRingObj`), so by
   derived Nakayama (`ProEtale.isIso_of_isIso_derivedReduction_map`) it suffices that its first
-  derived reduction is invertible. This is the pro-étale base change map with coefficients `𝔽_E`
-  at a complex of étale origin
-  (`ProEtale.CondensedRing.nonempty_arrowIso_derivedReduction_map_exchangeRight`), an isomorphism
-  by finite-level proper base change (`ProEtale.isIso_derivedBaseChangeMap_app_of_isProper`).
+  derived reduction is invertible. This holds as soon as the pro-étale base change map with
+  coefficients `𝔽_E` is invertible at the first derived reduction of `K₀`
+  (`ProEtale.CondensedRing.isIso_derivedReduction_map_baseChangeMap_of_isIso_derivedBaseChangeMap`),
+  which is of étale origin, and the latter holds by finite-level proper base change
+  (`ProEtale.isIso_derivedBaseChangeMap_app_of_isProper`).
 
 ## Main statements
 
@@ -93,14 +95,11 @@ theorem isIso_baseChangeMap_app_padicIntegers_of_isProper_of_isNoetherian {k k�
       K₀.property)
   have hfin := isIso_derivedBaseChangeMap_app_of_isProper (ResidueFieldCoeff.{u} ℓ E) hsq _
     (boundedConstructible_derivedReduction_obj X ℓ E _ K₀.property).plusEtaleOrigin
-  have : K₀.obj.IsGE K₀.property.1.1.choose := K₀.property.1.1.choose_spec
-  have h₃ := isIso_of_nonempty_arrowIso_map (𝟭 _) hfin
-    ((nonempty_arrowIso_derivedReduction_map_exchangeRight ℓ E
-      hsq.toCommSq K₀.obj K₀.property.1.1.choose).map Iso.symm)
+  have h₃ := isIso_derivedReduction_map_baseChangeMap_of_isIso_derivedBaseChangeMap ℓ E.1 hsq
+    K₀.obj hfin
   have h₄ : IsIso ((derivedReduction Y' ℓ E).map
       ((baseChangeMap (Profinite.padicIntegersRingObj ℓ E.1) sq).app K₀.obj)) := by
-    unfold baseChangeMap
-    cast_proofs h₃
+    transport_exact h₃
   let φ : (⟨_, by exact_mod_proofs h₁⟩ : BoundedConstructible _) ⟶ ⟨_, by exact_mod_proofs h₂⟩ :=
     ObjectProperty.homMk ((baseChangeMap (Profinite.padicIntegersRingObj ℓ E.1) sq).app K₀.obj)
   have h₅ := (ObjectProperty.isIso_hom_iff _).2 (isIso_of_isIso_derivedReduction_map Y' ℓ E φ h₄)

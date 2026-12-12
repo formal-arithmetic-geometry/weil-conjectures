@@ -7,7 +7,7 @@ module
 
 public import WeilConjectures.CategoryTheory.Triangulated.DerivedAdicComplete
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.LowerShriekBaseChange
-public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.ResidueExchangeApplication
+public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.ResidueBaseChange
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.RegularEndDerived
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.CountableProducts
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.ReductionNakayama

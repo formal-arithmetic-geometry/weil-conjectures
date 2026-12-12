@@ -9,7 +9,6 @@ public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.ResidueE
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Reduction
 import all WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.ResidueDualizable
 import WeilConjectures.SixFunctors.ProEtale.ModuleObject.Derived.Finite.FiniteCoefficientProperFormulaTools
-import WeilConjectures.Tactic.TransportExact
 import WeilConjectures.Tactic.TransportModProofs
 
 /-! # Scalar reduction of the ambient geometric exchange -/
@@ -106,41 +105,3 @@ theorem isIso_scalarAmbientExchange_residueField_of_derivedBaseChangeMap
   transport_mod_proofs h₃
 
 end AlgebraicGeometry.ProEtale
-
-namespace AlgebraicGeometry.ProEtale.CondensedRing
-
-open Scheme PadicAlgCl
-
-variable (ℓ : ℕ) [Fact ℓ.Prime] (E : Type) [Field E]
-  [Algebra E (PadicAlgCl ℓ)] [Algebra ℚ_[ℓ] E]
-  [IsScalarTower ℚ_[ℓ] E (PadicAlgCl ℓ)] [FiniteDimensional ℚ_[ℓ] E]
-
-/-- For a cartesian square `g' ≫ p = p' ≫ g` and a complex `K` of `𝒪_E`-module objects, the
-first derived reduction of the base change morphism `Lg^* Rp_* K ⟶ Rp'_* Lg'^* K` is an
-isomorphism if the pro-étale base change map with coefficients `𝔽_E` is an isomorphism at the
-first derived reduction of `K`. -/
-theorem isIso_derivedReduction_map_baseChangeMap_of_isIso_derivedBaseChangeMap
-    {X' X Y' Y : Scheme.{u}} {g' : X' ⟶ X} {p' : X' ⟶ Y'} {p : X ⟶ Y} {g : Y' ⟶ Y}
-    (hsq : IsPullback g' p' p g)
-    (K : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
-      (condensedRingObj (Profinite.padicIntegersRingObj ℓ E) X)))
-    (h : IsIso ((ProEtale.derivedBaseChangeMap
-      (ModuleCat.{u + 1} (ResidueFieldCoeff.{u} ℓ E)) hsq.toCommSq).app
-        ((derivedReduction X ℓ E).obj K))) :
-    IsIso ((derivedReduction Y' ℓ E).map
-      ((baseChangeMap (Profinite.padicIntegersRingObj ℓ E) hsq.toCommSq).app K)) := by
-  have sq : ChosenCartesianSquare g' p' p g :=
-    { toCommSq := hsq.toCommSq
-      isoPullback := hsq.isoPullback
-      hom_fst := hsq.isoPullback_hom_fst
-      hom_snd := hsq.isoPullback_hom_snd }
-  have hfin := isIso_scalarAmbientExchange_residueField_of_derivedBaseChangeMap sq
-    ((QuotientChange.D (Profinite.padicIntegersRingObjToResidueField ℓ E) X).obj K) (by
-      unfold QuotientChange.D
-      exact h)
-  -- the statements of `ResidueProjection` use local instances on `𝒪̲_E`
-  have key := ResidueProjection.isIso_derivedReduction_map_baseChangeMap_of_finiteExchange ℓ E
-    sq K (by transport_exact hfin)
-  transport_exact key
-
-end AlgebraicGeometry.ProEtale.CondensedRing
