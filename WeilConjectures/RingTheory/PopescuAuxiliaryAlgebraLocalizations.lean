@@ -53,72 +53,48 @@ the polynomial ring `Q_l` in which the row of `t` indexed by `l` is omitted. -/
 theorem popescu_auxiliaryAlgebra_localizations
     (A : Type u) [CommRing A] (n m r : ℕ) (hr : 1 ≤ r)
     (f : Fin m → MvPolynomial (Fin n) A) :
-    (∃ phi : (MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A ⧸
-          (Ideal.span
-            (Set.range (fun j : Fin m =>
-                aeval (fun k : Fin n =>
-                  (X (Sum.inl k) :
+    (∃ phi : (MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A ⧸ (Ideal.span
+            (Set.range (fun j : Fin m => aeval (fun k : Fin n => (X (Sum.inl k) :
                     MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A)) (f j) -
-                  ∑ i : Fin r,
-                    (X (Sum.inr (Sum.inl i)) :
+                  ∑ i : Fin r, (X (Sum.inr (Sum.inl i)) :
                       MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A) *
                     X (Sum.inr (Sum.inr (Sum.inr (i, j))))) ∪
-              Set.range (fun i : Fin r =>
-                (X (Sum.inr (Sum.inr (Sum.inl ()))) :
+              Set.range (fun i : Fin r => (X (Sum.inr (Sum.inr (Sum.inl ()))) :
                   MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A) *
                   X (Sum.inr (Sum.inl i)))))) →ₐ[A]
-        Localization.Away (X (Sum.inr ()) :
-          MvPolynomial ((Fin r × Fin m) ⊕ Unit)
+        Localization.Away (X (Sum.inr ()) : MvPolynomial ((Fin r × Fin m) ⊕ Unit)
             (MvPolynomial (Fin n) A ⧸ (Ideal.span (Set.range f)))),
-      (∀ k : Fin n,
-        phi (Ideal.Quotient.mkₐ A
-          (Ideal.span
-            (Set.range (fun j : Fin m =>
-                aeval (fun k : Fin n =>
-                  (X (Sum.inl k) :
+      (∀ k : Fin n, phi (Ideal.Quotient.mkₐ A (Ideal.span (Set.range (fun j : Fin m =>
+                aeval (fun k : Fin n => (X (Sum.inl k) :
                     MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A)) (f j) -
-                  ∑ i : Fin r,
-                    (X (Sum.inr (Sum.inl i)) :
+                  ∑ i : Fin r, (X (Sum.inr (Sum.inl i)) :
                       MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A) *
                     X (Sum.inr (Sum.inr (Sum.inr (i, j))))) ∪
-              Set.range (fun i : Fin r =>
-                (X (Sum.inr (Sum.inr (Sum.inl ()))) :
+              Set.range (fun i : Fin r => (X (Sum.inr (Sum.inr (Sum.inl ()))) :
                   MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A) *
                   X (Sum.inr (Sum.inl i)))))
-          (X (Sum.inl k) :
-            MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A)) =
+          (X (Sum.inl k) : MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A)) =
           algebraMap (MvPolynomial ((Fin r × Fin m) ⊕ Unit)
               (MvPolynomial (Fin n) A ⧸ (Ideal.span (Set.range f)))) _
             (MvPolynomial.C (Ideal.Quotient.mkₐ A (Ideal.span (Set.range f)) (X k)))) ∧
-      (∀ i : Fin r,
-        phi (Ideal.Quotient.mkₐ A
-          (Ideal.span
-            (Set.range (fun j : Fin m =>
-                aeval (fun k : Fin n =>
-                  (X (Sum.inl k) :
+      (∀ i : Fin r, phi (Ideal.Quotient.mkₐ A (Ideal.span (Set.range (fun j : Fin m =>
+                aeval (fun k : Fin n => (X (Sum.inl k) :
                     MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A)) (f j) -
-                  ∑ i : Fin r,
-                    (X (Sum.inr (Sum.inl i)) :
+                  ∑ i : Fin r, (X (Sum.inr (Sum.inl i)) :
                       MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A) *
                     X (Sum.inr (Sum.inr (Sum.inr (i, j))))) ∪
-              Set.range (fun i : Fin r =>
-                (X (Sum.inr (Sum.inr (Sum.inl ()))) :
+              Set.range (fun i : Fin r => (X (Sum.inr (Sum.inr (Sum.inl ()))) :
                   MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A) *
                   X (Sum.inr (Sum.inl i)))))
           (X (Sum.inr (Sum.inl i)) :
             MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A)) = 0) ∧
-      phi (Ideal.Quotient.mkₐ A
-        (Ideal.span
-          (Set.range (fun j : Fin m =>
-              aeval (fun k : Fin n =>
+      phi (Ideal.Quotient.mkₐ A (Ideal.span (Set.range (fun j : Fin m => aeval (fun k : Fin n =>
                 (X (Sum.inl k) :
                   MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A)) (f j) -
-                ∑ i : Fin r,
-                  (X (Sum.inr (Sum.inl i)) :
+                ∑ i : Fin r, (X (Sum.inr (Sum.inl i)) :
                     MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A) *
                   X (Sum.inr (Sum.inr (Sum.inr (i, j))))) ∪
-            Set.range (fun i : Fin r =>
-              (X (Sum.inr (Sum.inr (Sum.inl ()))) :
+            Set.range (fun i : Fin r => (X (Sum.inr (Sum.inr (Sum.inl ()))) :
                 MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A) *
                 X (Sum.inr (Sum.inl i)))))
         (X (Sum.inr (Sum.inr (Sum.inl ()))) :
@@ -126,19 +102,13 @@ theorem popescu_auxiliaryAlgebra_localizations
         algebraMap (MvPolynomial ((Fin r × Fin m) ⊕ Unit)
             (MvPolynomial (Fin n) A ⧸ (Ideal.span (Set.range f)))) _
           (X (Sum.inr ())) ∧
-      (∀ ij : Fin r × Fin m,
-        phi (Ideal.Quotient.mkₐ A
-          (Ideal.span
-            (Set.range (fun j : Fin m =>
-                aeval (fun k : Fin n =>
-                  (X (Sum.inl k) :
+      (∀ ij : Fin r × Fin m, phi (Ideal.Quotient.mkₐ A (Ideal.span (Set.range (fun j : Fin m =>
+                aeval (fun k : Fin n => (X (Sum.inl k) :
                     MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A)) (f j) -
-                  ∑ i : Fin r,
-                    (X (Sum.inr (Sum.inl i)) :
+                  ∑ i : Fin r, (X (Sum.inr (Sum.inl i)) :
                       MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A) *
                     X (Sum.inr (Sum.inr (Sum.inr (i, j))))) ∪
-              Set.range (fun i : Fin r =>
-                (X (Sum.inr (Sum.inr (Sum.inl ()))) :
+              Set.range (fun i : Fin r => (X (Sum.inr (Sum.inr (Sum.inl ()))) :
                   MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A) *
                   X (Sum.inr (Sum.inl i)))))
           (X (Sum.inr (Sum.inr (Sum.inr ij))) :
@@ -146,159 +116,106 @@ theorem popescu_auxiliaryAlgebra_localizations
           algebraMap (MvPolynomial ((Fin r × Fin m) ⊕ Unit)
               (MvPolynomial (Fin n) A ⧸ (Ideal.span (Set.range f)))) _
             (X (Sum.inl ij))) ∧
-      ∃ e : Localization.Away (Ideal.Quotient.mkₐ A
-          (Ideal.span
-            (Set.range (fun j : Fin m =>
-                aeval (fun k : Fin n =>
-                  (X (Sum.inl k) :
+      ∃ e : Localization.Away (Ideal.Quotient.mkₐ A (Ideal.span (Set.range (fun j : Fin m =>
+                aeval (fun k : Fin n => (X (Sum.inl k) :
                     MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A)) (f j) -
-                  ∑ i : Fin r,
-                    (X (Sum.inr (Sum.inl i)) :
+                  ∑ i : Fin r, (X (Sum.inr (Sum.inl i)) :
                       MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A) *
                     X (Sum.inr (Sum.inr (Sum.inr (i, j))))) ∪
-              Set.range (fun i : Fin r =>
-                (X (Sum.inr (Sum.inr (Sum.inl ()))) :
+              Set.range (fun i : Fin r => (X (Sum.inr (Sum.inr (Sum.inl ()))) :
                   MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A) *
                   X (Sum.inr (Sum.inl i)))))
           (X (Sum.inr (Sum.inr (Sum.inl ()))) :
             MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A)) ≃ₐ[A]
-          Localization.Away (X (Sum.inr ()) :
-            MvPolynomial ((Fin r × Fin m) ⊕ Unit)
+          Localization.Away (X (Sum.inr ()) : MvPolynomial ((Fin r × Fin m) ⊕ Unit)
               (MvPolynomial (Fin n) A ⧸ (Ideal.span (Set.range f)))),
-        ∀ b : MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A ⧸
-            (Ideal.span
-              (Set.range (fun j : Fin m =>
-                  aeval (fun k : Fin n =>
-                    (X (Sum.inl k) :
+        ∀ b : MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A ⧸ (Ideal.span
+              (Set.range (fun j : Fin m => aeval (fun k : Fin n => (X (Sum.inl k) :
                       MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A)) (f j) -
-                    ∑ i : Fin r,
-                      (X (Sum.inr (Sum.inl i)) :
+                    ∑ i : Fin r, (X (Sum.inr (Sum.inl i)) :
                         MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A) *
                       X (Sum.inr (Sum.inr (Sum.inr (i, j))))) ∪
-                Set.range (fun i : Fin r =>
-                  (X (Sum.inr (Sum.inr (Sum.inl ()))) :
+                Set.range (fun i : Fin r => (X (Sum.inr (Sum.inr (Sum.inl ()))) :
                     MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A) *
                     X (Sum.inr (Sum.inl i))))),
           e (algebraMap _ _ b) = phi b) ∧
-    (∀ l : Fin r,
-      ∃ e : Localization.Away (X (Sum.inr (Sum.inl l)) :
+    (∀ l : Fin r, ∃ e : Localization.Away (X (Sum.inr (Sum.inl l)) :
             MvPolynomial (Fin n ⊕ (Fin r ⊕ ({i : Fin r // i ≠ l} × Fin m))) A) ≃ₐ[A]
-          Localization.Away (Ideal.Quotient.mkₐ A
-            (Ideal.span
-              (Set.range (fun j : Fin m =>
-                  aeval (fun k : Fin n =>
-                    (X (Sum.inl k) :
+          Localization.Away (Ideal.Quotient.mkₐ A (Ideal.span (Set.range (fun j : Fin m =>
+                  aeval (fun k : Fin n => (X (Sum.inl k) :
                       MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A)) (f j) -
-                    ∑ i : Fin r,
-                      (X (Sum.inr (Sum.inl i)) :
+                    ∑ i : Fin r, (X (Sum.inr (Sum.inl i)) :
                         MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A) *
                       X (Sum.inr (Sum.inr (Sum.inr (i, j))))) ∪
-                Set.range (fun i : Fin r =>
-                  (X (Sum.inr (Sum.inr (Sum.inl ()))) :
+                Set.range (fun i : Fin r => (X (Sum.inr (Sum.inr (Sum.inl ()))) :
                     MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A) *
                     X (Sum.inr (Sum.inl i)))))
             (X (Sum.inr (Sum.inl l)) :
               MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A)),
         (∀ a : MvPolynomial (Fin n ⊕ (Fin r ⊕ ({i : Fin r // i ≠ l} × Fin m))) A,
-          e (algebraMap _ _ a) = algebraMap _ _
-            (aeval
-              (Sum.elim
-                (fun k : Fin n =>
+          e (algebraMap _ _ a) = algebraMap _ _ (aeval (Sum.elim (fun k : Fin n =>
                   Ideal.Quotient.mkₐ A
-                  (Ideal.span
-                    (Set.range (fun j : Fin m =>
-                        aeval (fun k : Fin n =>
-                          (X (Sum.inl k) :
+                  (Ideal.span (Set.range (fun j : Fin m => aeval (fun k : Fin n => (X (Sum.inl k) :
                             MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A)) (f j) -
-                          ∑ i : Fin r,
-                            (X (Sum.inr (Sum.inl i)) :
+                          ∑ i : Fin r, (X (Sum.inr (Sum.inl i)) :
                               MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A) *
                             X (Sum.inr (Sum.inr (Sum.inr (i, j))))) ∪
-                      Set.range (fun i : Fin r =>
-                        (X (Sum.inr (Sum.inr (Sum.inl ()))) :
+                      Set.range (fun i : Fin r => (X (Sum.inr (Sum.inr (Sum.inl ()))) :
                           MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A) *
                           X (Sum.inr (Sum.inl i)))))
-                  (X (Sum.inl k) :
-                    MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A))
-                (Sum.elim
-                  (fun i : Fin r =>
-                    Ideal.Quotient.mkₐ A
-                    (Ideal.span
-                      (Set.range (fun j : Fin m =>
-                          aeval (fun k : Fin n =>
-                            (X (Sum.inl k) :
+                  (X (Sum.inl k) : MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A))
+                (Sum.elim (fun i : Fin r => Ideal.Quotient.mkₐ A (Ideal.span
+                      (Set.range (fun j : Fin m => aeval (fun k : Fin n => (X (Sum.inl k) :
                               MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A)) (f j) -
-                            ∑ i : Fin r,
-                              (X (Sum.inr (Sum.inl i)) :
+                            ∑ i : Fin r, (X (Sum.inr (Sum.inl i)) :
                                 MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A) *
                               X (Sum.inr (Sum.inr (Sum.inr (i, j))))) ∪
-                        Set.range (fun i : Fin r =>
-                          (X (Sum.inr (Sum.inr (Sum.inl ()))) :
+                        Set.range (fun i : Fin r => (X (Sum.inr (Sum.inr (Sum.inl ()))) :
                             MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A) *
                             X (Sum.inr (Sum.inl i)))))
                     (X (Sum.inr (Sum.inl i)) :
                       MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A))
-                  (fun ij : {i : Fin r // i ≠ l} × Fin m =>
-                    Ideal.Quotient.mkₐ A
-                    (Ideal.span
-                      (Set.range (fun j : Fin m =>
-                          aeval (fun k : Fin n =>
-                            (X (Sum.inl k) :
+                  (fun ij : {i : Fin r // i ≠ l} × Fin m => Ideal.Quotient.mkₐ A (Ideal.span
+                      (Set.range (fun j : Fin m => aeval (fun k : Fin n => (X (Sum.inl k) :
                               MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A)) (f j) -
-                            ∑ i : Fin r,
-                              (X (Sum.inr (Sum.inl i)) :
+                            ∑ i : Fin r, (X (Sum.inr (Sum.inl i)) :
                                 MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A) *
                               X (Sum.inr (Sum.inr (Sum.inr (i, j))))) ∪
-                        Set.range (fun i : Fin r =>
-                          (X (Sum.inr (Sum.inr (Sum.inl ()))) :
+                        Set.range (fun i : Fin r => (X (Sum.inr (Sum.inr (Sum.inl ()))) :
                             MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A) *
                             X (Sum.inr (Sum.inl i)))))
                     (X (Sum.inr (Sum.inr (Sum.inr (ij.1.val, ij.2)))) :
                       MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A)))) a)) ∧
-        e.symm (algebraMap _ _ (Ideal.Quotient.mkₐ A
-          (Ideal.span
-            (Set.range (fun j : Fin m =>
-                aeval (fun k : Fin n =>
-                  (X (Sum.inl k) :
+        e.symm (algebraMap _ _ (Ideal.Quotient.mkₐ A (Ideal.span (Set.range (fun j : Fin m =>
+                aeval (fun k : Fin n => (X (Sum.inl k) :
                     MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A)) (f j) -
-                  ∑ i : Fin r,
-                    (X (Sum.inr (Sum.inl i)) :
+                  ∑ i : Fin r, (X (Sum.inr (Sum.inl i)) :
                       MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A) *
                     X (Sum.inr (Sum.inr (Sum.inr (i, j))))) ∪
-              Set.range (fun i : Fin r =>
-                (X (Sum.inr (Sum.inr (Sum.inl ()))) :
+              Set.range (fun i : Fin r => (X (Sum.inr (Sum.inr (Sum.inl ()))) :
                   MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A) *
                   X (Sum.inr (Sum.inl i)))))
           (X (Sum.inr (Sum.inr (Sum.inl ()))) :
             MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A))) = 0 ∧
-        ∀ j : Fin m,
-          e.symm (algebraMap _ _ (Ideal.Quotient.mkₐ A
-              (Ideal.span
-                (Set.range (fun j : Fin m =>
-                    aeval (fun k : Fin n =>
-                      (X (Sum.inl k) :
+        ∀ j : Fin m, e.symm (algebraMap _ _ (Ideal.Quotient.mkₐ A (Ideal.span
+                (Set.range (fun j : Fin m => aeval (fun k : Fin n => (X (Sum.inl k) :
                         MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A)) (f j) -
-                      ∑ i : Fin r,
-                        (X (Sum.inr (Sum.inl i)) :
+                      ∑ i : Fin r, (X (Sum.inr (Sum.inl i)) :
                           MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A) *
                         X (Sum.inr (Sum.inr (Sum.inr (i, j))))) ∪
-                  Set.range (fun i : Fin r =>
-                    (X (Sum.inr (Sum.inr (Sum.inl ()))) :
+                  Set.range (fun i : Fin r => (X (Sum.inr (Sum.inr (Sum.inl ()))) :
                       MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A) *
                       X (Sum.inr (Sum.inl i)))))
               (X (Sum.inr (Sum.inr (Sum.inr (l, j)))) :
                 MvPolynomial (Fin n ⊕ (Fin r ⊕ (Unit ⊕ (Fin r × Fin m)))) A))) =
-            IsLocalization.Away.invSelf
-                (S := Localization.Away (X (Sum.inr (Sum.inl l)) :
+            IsLocalization.Away.invSelf (S := Localization.Away (X (Sum.inr (Sum.inl l)) :
                   MvPolynomial (Fin n ⊕ (Fin r ⊕ ({i : Fin r // i ≠ l} × Fin m))) A))
                 (X (Sum.inr (Sum.inl l)) :
                   MvPolynomial (Fin n ⊕ (Fin r ⊕ ({i : Fin r // i ≠ l} × Fin m))) A) *
-              algebraMap
-                (MvPolynomial (Fin n ⊕ (Fin r ⊕ ({i : Fin r // i ≠ l} × Fin m))) A) _
+              algebraMap (MvPolynomial (Fin n ⊕ (Fin r ⊕ ({i : Fin r // i ≠ l} × Fin m))) A) _
                 (aeval (fun k : Fin n => (X (Sum.inl k) :
                     MvPolynomial (Fin n ⊕ (Fin r ⊕ ({i : Fin r // i ≠ l} × Fin m))) A)) (f j) -
-                  ∑ i : {i : Fin r // i ≠ l},
-                    (X (Sum.inr (Sum.inl i.val)) :
+                  ∑ i : {i : Fin r // i ≠ l}, (X (Sum.inr (Sum.inl i.val)) :
                       MvPolynomial (Fin n ⊕ (Fin r ⊕ ({i : Fin r // i ≠ l} × Fin m))) A) *
                       X (Sum.inr (Sum.inr (i, j))))) := by
   exact ⟨popescu_auxiliaryAlgebra_localizations_part1 A n m r hr f,

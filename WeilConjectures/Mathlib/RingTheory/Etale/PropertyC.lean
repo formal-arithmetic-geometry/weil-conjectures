@@ -283,6 +283,173 @@ section Main
 variable {A B C : Type u} [CommRing A] [CommRing B] [CommRing C] [Algebra A B] [Algebra B C]
   [Algebra A C] [IsScalarTower A B C]
 
+/-- The second half of property (C): base change to `A' := A₂[1/a]`, for a finite étale
+`A₂ ⊗[A] B`-algebra `C₂` which has rank one wherever `a` is invertible. -/
+private theorem exists_etale_algHom_comap_eq_of_away_rankAtStalk_eq_one (q : Ideal C)
+    [q.IsPrime] {A₂ : Type u} [CommRing A₂] [Algebra A A₂] [Algebra.Etale A A₂]
+    (P₂ : Ideal A₂) [P₂.IsPrime] [P₂.LiesOver (q.under A)]
+    (hres₂' : Function.Bijective
+      (Ideal.ResidueField.map (q.under A) P₂ (algebraMap A A₂) (P₂.over_def (q.under A))))
+    {C₂ : Type u} [CommRing C₂] [Algebra (A₂ ⊗[A] B) C₂] [Module.Finite (A₂ ⊗[A] B) C₂]
+    [Algebra.Etale (A₂ ⊗[A] B) C₂] [Algebra A₂ C₂] [IsScalarTower A₂ (A₂ ⊗[A] B) C₂]
+    (φ : C →+* C₂) (hφ : ∀ b : B,
+      φ (algebraMap B C b) = algebraMap (A₂ ⊗[A] B) C₂ (algebraMap B (A₂ ⊗[A] B) b))
+    (q₃ : Ideal C₂) [q₃.IsPrime] (hq : q₃.comap φ = q)
+    (h𝔮₂P₂ : (q₃.under (A₂ ⊗[A] B)).under A₂ = P₂) (a : A₂) (ha : a ∉ P₂)
+    (haZ' : ∀ x : PrimeSpectrum (A₂ ⊗[A] B),
+      a ∉ (PrimeSpectrum.comap (algebraMap A₂ (A₂ ⊗[A] B)) x).asIdeal →
+        Module.rankAtStalk (R := A₂ ⊗[A] B) C₂ x = 1) :
+    ∃ (A' : Type u) (_ : CommRing A') (_ : Algebra A A') (_ : Algebra.Etale A A')
+      (h : C →ₐ[A] A' ⊗[A] B), h.comp (IsScalarTower.toAlgHom A B C) =
+        Algebra.TensorProduct.includeRight ∧
+      ∃ (P' : Ideal A') (_ : P'.IsPrime) (_ : P'.LiesOver (q.under A)),
+        Function.Bijective (Ideal.ResidueField.map (q.under A) P' (algebraMap A A')
+          (P'.over_def (q.under A))) ∧
+        ∃ (q' : Ideal (A' ⊗[A] B)) (_ : q'.IsPrime) (_ : q'.LiesOver P'),
+          q = q'.comap h.toRingHom := by
+  classical
+  set p : Ideal A := q.under A with hp
+  let B₂ := A₂ ⊗[A] B
+  have : Module.FinitePresentation B₂ C₂ :=
+    Module.FinitePresentation.of_finite_of_finitePresentation B₂ C₂
+  set 𝔮₂ : Ideal B₂ := q₃.under B₂ with h𝔮₂def
+  -- Base change to `A' := A₂[1/a]`.
+  let A' := Localization.Away a
+  have : Algebra.Etale A A' := Algebra.Etale.comp A A₂ A'
+  let B₃ := B₂ ⊗[A₂] A'
+  let C₃ := C₂ ⊗[A₂] A'
+  let ρ : B₃ →ₐ[A₂] C₃ :=
+    Algebra.TensorProduct.map (IsScalarTower.toAlgHom A₂ B₂ C₂) (AlgHom.id A₂ A')
+  let : Algebra B₃ C₃ := ρ.toRingHom.toAlgebra
+  have hρ : ∀ x, algebraMap B₃ C₃ x = ρ x := fun _ ↦ rfl
+  have : IsScalarTower B₂ B₃ C₃ := IsScalarTower.of_algebraMap_eq (fun x ↦ by
+    change algebraMap B₂ C₂ x ⊗ₜ (1 : A') = ρ (x ⊗ₜ 1)
+    rw [Algebra.TensorProduct.map_tmul]
+    rfl)
+  have : IsScalarTower A₂ B₃ C₃ := IsScalarTower.of_algebraMap_eq (fun x ↦ by
+    rw [hρ, ρ.commutes])
+  have : Algebra.IsPushout B₂ C₂ B₃ C₃ :=
+    Algebra.IsPushout.tensorProduct_tensorProduct A₂ A' B₂ C₂ (by
+      ext x
+      change ρ (1 ⊗ₜ x) = 1 ⊗ₜ x
+      rw [Algebra.TensorProduct.map_tmul, map_one]
+      rfl)
+  have : Algebra.IsPushout B₂ B₃ C₂ C₃ := Algebra.IsPushout.symm inferInstance
+  let e₃ : B₃ ⊗[B₂] C₂ ≃ₐ[B₃] C₃ := Algebra.IsPushout.equiv B₂ B₃ C₂ C₃
+  have : Module.Finite B₃ C₃ := Module.Finite.equiv e₃.toLinearEquiv
+  have : Module.Flat B₃ C₃ := Module.Flat.of_linearEquiv e₃.toLinearEquiv.symm
+  -- `C₃` has rank one everywhere over `B₃`.
+  have hrank₃ : Module.rankAtStalk (R := B₃) C₃ = 1 := by
+    funext x
+    rw [Algebra.rankAtStalk_eq_of_isPushout B₂ C₂ B₃ C₃ x, Pi.one_apply]
+    refine haZ' _ fun hax ↦ ?_
+    change a ∈ (PrimeSpectrum.comap (algebraMap A₂ B₂)
+      (PrimeSpectrum.comap (algebraMap B₂ B₃) x)).asIdeal at hax
+    -- the image of `x` in `Spec A₂` avoids `a`, since `a` is a unit in `A'`
+    have : algebraMap A₂ B₃ a ∈ x.asIdeal := by
+      simpa [IsScalarTower.algebraMap_apply A₂ B₂ B₃] using hax
+    rw [IsScalarTower.algebraMap_apply A₂ A' B₃] at this
+    exact x.isPrime.ne_top (Ideal.eq_top_of_isUnit_mem _ this
+      ((IsLocalization.Away.algebraMap_isUnit a).map (algebraMap A' B₃)))
+  have hbij : Function.Bijective (algebraMap B₃ C₃) :=
+    Module.algebraMap_bijective_of_rankAtStalk hrank₃
+  let χ : C₃ ≃ₐ[B₃] B₃ := (AlgEquiv.ofBijective (Algebra.ofId B₃ C₃) hbij).symm
+  have hχ : ∀ y : B₃, χ (algebraMap B₃ C₃ y) = y := fun y ↦
+    (AlgEquiv.ofBijective (Algebra.ofId B₃ C₃) hbij).symm_apply_apply y
+  -- The identification `B₃ ≅ A' ⊗[A] B`.
+  let κ : B₃ ≃ₐ[A'] A' ⊗[A] B :=
+    (Algebra.TensorProduct.commRight A₂ A' B₂).symm.trans
+      (Algebra.TensorProduct.cancelBaseChange A A₂ A' A' B)
+  have hκ : ∀ b : B, κ (algebraMap B₂ B₃ (algebraMap B B₂ b)) =
+      Algebra.TensorProduct.includeRight b := by
+    intro b
+    change Algebra.TensorProduct.cancelBaseChange A A₂ A' A' B
+      ((Algebra.TensorProduct.commRight A₂ A' B₂).symm ((1 ⊗ₜ[A] b) ⊗ₜ[A₂] (1 : A'))) = _
+    rw [Algebra.TensorProduct.commRight_symm_tmul, Algebra.TensorProduct.cancelBaseChange_tmul,
+      one_smul]
+    rfl
+  -- The morphism `h : C → A' ⊗[A] B`.
+  let ρ₂ : C₂ →+* C₃ := algebraMap C₂ C₃
+  let h₀ : C →+* A' ⊗[A] B := κ.toRingHom.comp (χ.toRingHom.comp (ρ₂.comp φ))
+  have hB : ∀ b : B, h₀ (algebraMap B C b) = Algebra.TensorProduct.includeRight b := by
+    intro b
+    have h2 : ρ₂ (algebraMap (A₂ ⊗[A] B) C₂ (algebraMap B (A₂ ⊗[A] B) b)) =
+        algebraMap B₃ C₃ (algebraMap B₂ B₃ (algebraMap B B₂ b)) := by
+      rw [← IsScalarTower.algebraMap_apply B₂ B₃ C₃, ← IsScalarTower.algebraMap_apply B₂ C₂ C₃]
+    simp only [h₀, RingHom.comp_apply, hφ, h2]
+    change κ (χ (algebraMap B₃ C₃ _)) = _
+    rw [hχ, hκ]
+  let h : C →ₐ[A] A' ⊗[A] B :=
+    { h₀ with
+      commutes' := fun x ↦ by
+        change h₀ (algebraMap A C x) = algebraMap A _ x
+        rw [IsScalarTower.algebraMap_apply A B C, hB, Algebra.TensorProduct.includeRight.commutes] }
+  -- The prime `P'` of `A' = A₂[1/a]` over `P₂`.
+  have hdisjP : Disjoint (Submonoid.powers a : Set A₂) P₂ :=
+    (Ideal.disjoint_powers_iff_notMem_of_isPrime a).mpr ha
+  let P' : Ideal A' := P₂.map (algebraMap A₂ A')
+  have hP' : P'.IsPrime :=
+    IsLocalization.isPrime_of_isPrime_disjoint (Submonoid.powers a) A' P₂ inferInstance hdisjP
+  have hP'P₂ : P'.under A₂ = P₂ :=
+    IsLocalization.under_map_of_isPrime_disjoint (Submonoid.powers a) A' inferInstance hdisjP
+  have hP'p : P'.LiesOver p := ⟨by
+    rw [Ideal.LiesOver.over (P := P₂) (p := p), ← hP'P₂, Ideal.under_under]⟩
+  have hresP' : Function.Bijective
+      (Ideal.ResidueField.map p P' (algebraMap A A') (P'.over_def p)) := by
+    have h₁ : Function.Bijective (Ideal.ResidueField.map P₂ P' (algebraMap A₂ A') hP'P₂.symm) :=
+      (RingHom.surjectiveOnStalks_of_isLocalization (M := Submonoid.powers a)
+        A').residueFieldMap_bijective P₂ P' hP'P₂.symm
+    have hcomp : Ideal.ResidueField.map p P' (algebraMap A A') (P'.over_def p) =
+        (Ideal.ResidueField.map P₂ P' (algebraMap A₂ A') hP'P₂.symm).comp
+          (Ideal.ResidueField.map p P₂ (algebraMap A A₂) (P₂.over_def p)) := by
+      refine Ideal.ResidueField.ringHom_ext (RingHom.ext fun x ↦ ?_)
+      simp only [RingHom.coe_comp, Function.comp_apply, Ideal.ResidueField.map_algebraMap]
+      rw [IsScalarTower.algebraMap_apply A A₂ A']
+    rw [hcomp]
+    exact h₁.comp hres₂'
+  refine ⟨A', inferInstance, inferInstance, inferInstance, h, ?_, P', hP', hP'p, hresP', ?_⟩
+  · ext b
+    exact hB b
+  · -- The prime `q'`.
+    have hdisj₃ : Disjoint (Submonoid.powers (algebraMap A₂ C₂ a) : Set C₂) q₃ := by
+      refine (Ideal.disjoint_powers_iff_notMem_of_isPrime _).mpr ?_
+      intro hmem
+      have : a ∈ q₃.under A₂ := hmem
+      rw [← Ideal.under_under (B := B₂), h𝔮₂P₂] at this
+      exact ha this
+    let q₄ : Ideal C₃ := q₃.map (algebraMap C₂ C₃)
+    have : q₄.IsPrime := IsLocalization.isPrime_of_isPrime_disjoint
+      (Submonoid.powers (algebraMap A₂ C₂ a)) C₃ q₃ inferInstance hdisj₃
+    have hq₄ : q₄.under C₂ = q₃ := IsLocalization.under_map_of_isPrime_disjoint
+      (Submonoid.powers (algebraMap A₂ C₂ a)) C₃ inferInstance hdisj₃
+    let σ : A' ⊗[A] B →+* C₃ := (algebraMap B₃ C₃).comp κ.symm.toRingHom
+    -- `q₄` lies over `P'`
+    have hq₄P' : q₄.under A' = P' := by
+      have h₁ : (q₄.under A').under A₂ = P₂ := by
+        rw [Ideal.under_under, ← Ideal.under_under (B := C₂), hq₄, ← h𝔮₂P₂, h𝔮₂def,
+          Ideal.under_under]
+      have h₂ : (q₄.under A').IsPrime := Ideal.IsPrime.under _ _
+      rw [← IsLocalization.map_under (Submonoid.powers a) A' (q₄.under A'), h₁]
+    have hσA' : σ.comp (algebraMap A' (A' ⊗[A] B)) = algebraMap A' C₃ := by
+      ext x
+      change algebraMap B₃ C₃ (κ.symm (algebraMap A' (A' ⊗[A] B) x)) = algebraMap A' C₃ x
+      rw [κ.symm.commutes]
+      change ρ (1 ⊗ₜ x) = 1 ⊗ₜ x
+      rw [Algebra.TensorProduct.map_tmul, map_one]
+      rfl
+    refine ⟨q₄.comap σ, Ideal.IsPrime.comap _, ⟨?_⟩, ?_⟩
+    · rw [Ideal.under, Ideal.comap_comap, hσA']
+      exact hq₄P'.symm
+    have hσ : σ.comp h.toRingHom = ρ₂.comp φ := by
+      ext x
+      simp only [σ, h, h₀, RingHom.comp_apply]
+      change algebraMap B₃ C₃ (κ.symm (κ (χ _))) = _
+      rw [κ.symm_apply_apply]
+      exact (AlgEquiv.ofBijective (Algebra.ofId B₃ C₃) hbij).apply_symm_apply _
+    rw [Ideal.comap_comap, hσ, ← Ideal.comap_comap]
+    change q = (q₄.under C₂).comap φ
+    rw [hq₄, hq]
+
 -- long proof with many local algebra instances
 /-- **Property (C) for a prime with trivial residue field extension.** Let `A → B` be finite,
 `C` an étale `B`-algebra and `q` a prime of `C` whose residue field extension over `B` is
@@ -469,151 +636,14 @@ theorem exists_etale_algHom_comap_eq_of_bijective_residueFieldMap' [Module.Finit
     exact hx (by rw [this]; exact hrank)
   obtain ⟨_, ⟨a, rfl⟩, ha, haZ'⟩ :=
     PrimeSpectrum.isTopologicalBasis_basic_opens.exists_subset_of_mem_open hP₂ hZ'.isOpen_compl
-  -- Base change to `A' := A₂[1/a]`.
-  let A' := Localization.Away a
-  have : Algebra.Etale A A' := Algebra.Etale.comp A A₂ A'
-  let B₃ := B₂ ⊗[A₂] A'
-  let C₃ := C₂ ⊗[A₂] A'
-  let ρ : B₃ →ₐ[A₂] C₃ :=
-    Algebra.TensorProduct.map (IsScalarTower.toAlgHom A₂ B₂ C₂) (AlgHom.id A₂ A')
-  let : Algebra B₃ C₃ := ρ.toRingHom.toAlgebra
-  have hρ : ∀ x, algebraMap B₃ C₃ x = ρ x := fun _ ↦ rfl
-  have : IsScalarTower B₂ B₃ C₃ := IsScalarTower.of_algebraMap_eq (fun x ↦ by
-    change algebraMap B₂ C₂ x ⊗ₜ (1 : A') = ρ (x ⊗ₜ 1)
-    rw [Algebra.TensorProduct.map_tmul]
-    rfl)
-  have : IsScalarTower A₂ B₃ C₃ := IsScalarTower.of_algebraMap_eq (fun x ↦ by
-    rw [hρ, ρ.commutes])
-  have : Algebra.IsPushout B₂ C₂ B₃ C₃ :=
-    Algebra.IsPushout.tensorProduct_tensorProduct A₂ A' B₂ C₂ (by
-      ext x
-      change ρ (1 ⊗ₜ x) = 1 ⊗ₜ x
-      rw [Algebra.TensorProduct.map_tmul, map_one]
-      rfl)
-  have : Algebra.IsPushout B₂ B₃ C₂ C₃ := Algebra.IsPushout.symm inferInstance
-  let e₃ : B₃ ⊗[B₂] C₂ ≃ₐ[B₃] C₃ := Algebra.IsPushout.equiv B₂ B₃ C₂ C₃
-  have : Module.Finite B₃ C₃ := Module.Finite.equiv e₃.toLinearEquiv
-  have : Module.Flat B₃ C₃ := Module.Flat.of_linearEquiv e₃.toLinearEquiv.symm
-  -- `C₃` has rank one everywhere over `B₃`.
-  have hrank₃ : Module.rankAtStalk (R := B₃) C₃ = 1 := by
-    funext x
-    rw [Algebra.rankAtStalk_eq_of_isPushout B₂ C₂ B₃ C₃ x, Pi.one_apply]
-    by_contra hx
-    have hx' : PrimeSpectrum.comap (algebraMap B₂ B₃) x ∈ Uᶜ := hx
-    refine haZ' ?_ ⟨_, hx', rfl⟩
-    -- the image of `x` in `Spec A₂` avoids `a`, since `a` is a unit in `A'`
-    change a ∉ (PrimeSpectrum.comap (algebraMap A₂ B₂)
-      (PrimeSpectrum.comap (algebraMap B₂ B₃) x)).asIdeal
-    intro hax
-    have : algebraMap A₂ B₃ a ∈ x.asIdeal := by
-      simpa [IsScalarTower.algebraMap_apply A₂ B₂ B₃] using hax
-    rw [IsScalarTower.algebraMap_apply A₂ A' B₃] at this
-    exact x.isPrime.ne_top (Ideal.eq_top_of_isUnit_mem _ this
-      ((IsLocalization.Away.algebraMap_isUnit a).map (algebraMap A' B₃)))
-  have hbij : Function.Bijective (algebraMap B₃ C₃) :=
-    Module.algebraMap_bijective_of_rankAtStalk hrank₃
-  let χ : C₃ ≃ₐ[B₃] B₃ := (AlgEquiv.ofBijective (Algebra.ofId B₃ C₃) hbij).symm
-  have hχ : ∀ y : B₃, χ (algebraMap B₃ C₃ y) = y := fun y ↦
-    (AlgEquiv.ofBijective (Algebra.ofId B₃ C₃) hbij).symm_apply_apply y
-  -- The identification `B₃ ≅ A' ⊗[A] B`.
-  let κ : B₃ ≃ₐ[A'] A' ⊗[A] B :=
-    (Algebra.TensorProduct.commRight A₂ A' B₂).symm.trans
-      (Algebra.TensorProduct.cancelBaseChange A A₂ A' A' B)
-  have hκ : ∀ b : B, κ (algebraMap B₂ B₃ (algebraMap B B₂ b)) =
-      Algebra.TensorProduct.includeRight b := by
-    intro b
-    change Algebra.TensorProduct.cancelBaseChange A A₂ A' A' B
-      ((Algebra.TensorProduct.commRight A₂ A' B₂).symm ((1 ⊗ₜ[A] b) ⊗ₜ[A₂] (1 : A'))) = _
-    rw [Algebra.TensorProduct.commRight_symm_tmul, Algebra.TensorProduct.cancelBaseChange_tmul,
-      one_smul]
-    rfl
-  -- The morphism `h : C → A' ⊗[A] B`.
-  let ρ₀ : C →+* T := Algebra.TensorProduct.includeRight.toRingHom
-  let ρ₁ : T →+* C₂ := algebraMap T C₂
-  let ρ₂ : C₂ →+* C₃ := algebraMap C₂ C₃
-  let h₀ : C →+* A' ⊗[A] B :=
-    κ.toRingHom.comp (χ.toRingHom.comp (ρ₂.comp (ρ₁.comp ρ₀)))
-  have hB : ∀ b : B, h₀ (algebraMap B C b) = Algebra.TensorProduct.includeRight b := by
-    intro b
-    have h1 : ρ₀ (algebraMap B C b) = algebraMap B₂ T (algebraMap B B₂ b) :=
-      (RingHom.congr_fun hBT b).symm
-    have h2 : ρ₂ (ρ₁ (algebraMap B₂ T (algebraMap B B₂ b))) =
-        algebraMap B₃ C₃ (algebraMap B₂ B₃ (algebraMap B B₂ b)) := by
-      rw [← IsScalarTower.algebraMap_apply B₂ B₃ C₃, ← IsScalarTower.algebraMap_apply B₂ T C₂,
-        ← IsScalarTower.algebraMap_apply B₂ C₂ C₃]
-    simp only [h₀, RingHom.comp_apply, h1, h2]
-    change κ (χ (algebraMap B₃ C₃ _)) = _
-    rw [hχ, hκ]
-  let h : C →ₐ[A] A' ⊗[A] B :=
-    { h₀ with
-      commutes' := fun x ↦ by
-        change h₀ (algebraMap A C x) = algebraMap A _ x
-        rw [IsScalarTower.algebraMap_apply A B C, hB, Algebra.TensorProduct.includeRight.commutes] }
-  -- The prime `P'` of `A' = A₂[1/a]` over `P₂`.
-  have hdisjP : Disjoint (Submonoid.powers a : Set A₂) P₂ :=
-    (Ideal.disjoint_powers_iff_notMem_of_isPrime a).mpr ha
-  let P' : Ideal A' := P₂.map (algebraMap A₂ A')
-  have hP' : P'.IsPrime :=
-    IsLocalization.isPrime_of_isPrime_disjoint (Submonoid.powers a) A' P₂ inferInstance hdisjP
-  have hP'P₂ : P'.under A₂ = P₂ :=
-    IsLocalization.under_map_of_isPrime_disjoint (Submonoid.powers a) A' inferInstance hdisjP
-  have hP'p : P'.LiesOver p := ⟨by
-    rw [Ideal.LiesOver.over (P := P₂) (p := p), ← hP'P₂, Ideal.under_under]⟩
-  have hresP' : Function.Bijective
-      (Ideal.ResidueField.map p P' (algebraMap A A') (P'.over_def p)) := by
-    have h₁ : Function.Bijective (Ideal.ResidueField.map P₂ P' (algebraMap A₂ A') hP'P₂.symm) :=
-      (RingHom.surjectiveOnStalks_of_isLocalization (M := Submonoid.powers a)
-        A').residueFieldMap_bijective P₂ P' hP'P₂.symm
-    have hcomp : Ideal.ResidueField.map p P' (algebraMap A A') (P'.over_def p) =
-        (Ideal.ResidueField.map P₂ P' (algebraMap A₂ A') hP'P₂.symm).comp
-          (Ideal.ResidueField.map p P₂ (algebraMap A A₂) (P₂.over_def p)) := by
-      refine Ideal.ResidueField.ringHom_ext (RingHom.ext fun x ↦ ?_)
-      simp only [RingHom.coe_comp, Function.comp_apply, Ideal.ResidueField.map_algebraMap]
-      rw [IsScalarTower.algebraMap_apply A A₂ A']
-    rw [hcomp]
-    exact h₁.comp hres₂'
-  refine ⟨A', inferInstance, inferInstance, inferInstance, h, ?_, P', hP', hP'p, hresP', ?_⟩
-  · ext b
-    exact hB b
-  · -- The prime `q'`.
-    have hdisj₃ : Disjoint (Submonoid.powers (algebraMap A₂ C₂ a) : Set C₂) q₃ := by
-      refine (Ideal.disjoint_powers_iff_notMem_of_isPrime _).mpr ?_
-      intro hmem
-      have : a ∈ q₃.under A₂ := hmem
-      rw [← Ideal.under_under (B := B₂), h𝔮₂P₂] at this
-      exact ha this
-    let q₄ : Ideal C₃ := q₃.map (algebraMap C₂ C₃)
-    have : q₄.IsPrime := IsLocalization.isPrime_of_isPrime_disjoint
-      (Submonoid.powers (algebraMap A₂ C₂ a)) C₃ q₃ inferInstance hdisj₃
-    have hq₄ : q₄.under C₂ = q₃ := IsLocalization.under_map_of_isPrime_disjoint
-      (Submonoid.powers (algebraMap A₂ C₂ a)) C₃ inferInstance hdisj₃
-    let σ : A' ⊗[A] B →+* C₃ := (algebraMap B₃ C₃).comp κ.symm.toRingHom
-    -- `q₄` lies over `P'`
-    have hq₄P' : q₄.under A' = P' := by
-      have h₁ : (q₄.under A').under A₂ = P₂ := by
-        rw [Ideal.under_under, ← Ideal.under_under (B := C₂), hq₄, ← h𝔮₂P₂, h𝔮₂def,
-          Ideal.under_under]
-      have h₂ : (q₄.under A').IsPrime := Ideal.IsPrime.under _ _
-      rw [← IsLocalization.map_under (Submonoid.powers a) A' (q₄.under A'), h₁]
-    have hσA' : σ.comp (algebraMap A' (A' ⊗[A] B)) = algebraMap A' C₃ := by
-      ext x
-      change algebraMap B₃ C₃ (κ.symm (algebraMap A' (A' ⊗[A] B) x)) = algebraMap A' C₃ x
-      rw [κ.symm.commutes]
-      change ρ (1 ⊗ₜ x) = 1 ⊗ₜ x
-      rw [Algebra.TensorProduct.map_tmul, map_one]
-      rfl
-    refine ⟨q₄.comap σ, Ideal.IsPrime.comap _, ⟨?_⟩, ?_⟩
-    · rw [Ideal.under, Ideal.comap_comap, hσA']
-      exact hq₄P'.symm
-    have hσ : σ.comp h.toRingHom = ρ₂.comp (ρ₁.comp ρ₀) := by
-      ext x
-      simp only [σ, h, h₀, RingHom.comp_apply]
-      change algebraMap B₃ C₃ (κ.symm (κ (χ _))) = _
-      rw [κ.symm_apply_apply]
-      exact (AlgEquiv.ofBijective (Algebra.ofId B₃ C₃) hbij).apply_symm_apply _
-    rw [Ideal.comap_comap, hσ, ← Ideal.comap_comap, ← Ideal.comap_comap]
-    change q = ((q₄.under C₂).under T).comap ρ₀
-    rw [hq₄, hq₃, hq₂C]
+  refine exists_etale_algHom_comap_eq_of_away_rankAtStalk_eq_one q P₂ hres₂'
+    ((algebraMap T C₂).comp Algebra.TensorProduct.includeRight.toRingHom) (fun b ↦ ?_) q₃ ?_
+    h𝔮₂P₂ a ha fun x hx ↦ by_contra fun h ↦ haZ' hx ⟨x, h, rfl⟩
+  · rw [RingHom.comp_apply, ← RingHom.comp_apply _ (algebraMap B C), ← hBT, RingHom.comp_apply,
+      ← IsScalarTower.algebraMap_apply]
+  · rw [← Ideal.comap_comap]
+    change (q₃.under T).comap _ = q
+    rw [hq₃, hq₂C]
 
 /-- **Property (C) for a prime with trivial residue field extension.** Let `A → B` be finite and
 universally injective on spectra, `C` an étale `B`-algebra and `q` a prime of `C` whose residue

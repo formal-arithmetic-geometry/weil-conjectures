@@ -994,6 +994,30 @@ theorem Algebra.exists_notMem_isRegularPrincipal_and_flat_of_fiber {A B K : Type
   exact ⟨g, hg, fun Bg C _ _ _ _ r hr hker ↦
     isRegularPrincipal_and_flat_of_forall_mul_mem_map f g hP Bg C r hr hker⟩
 
+/-- In a noetherian ring, if every element killed by `a` is killed by a power of `t`, then a
+single power of `t` kills all of them. -/
+private theorem exists_pow_mul_eq_zero_of_forall_mul_eq_zero {E : Type*} [CommRing E]
+    [IsNoetherianRing E] (a t : E) (h : ∀ x : E, a * x = 0 → ∃ n : ℕ, t ^ n * x = 0) :
+    ∃ N : ℕ, ∀ x : E, a * x = 0 → t ^ N * x = 0 := by
+  classical
+  obtain ⟨G, hG⟩ : (LinearMap.ker (LinearMap.mulLeft E a)).FG := IsNoetherian.noetherian _
+  have hG' : ∀ y ∈ G, ∃ n : ℕ, t ^ n * y = 0 := fun y hy ↦ by
+    have h' : y ∈ LinearMap.ker (LinearMap.mulLeft E a) := hG ▸ Submodule.subset_span hy
+    exact h y h'
+  choose! n hn using hG'
+  refine ⟨G.sum n, fun x hx ↦ ?_⟩
+  have hx' : x ∈ Submodule.span E (G : Set E) := hG ▸ LinearMap.mem_ker.mpr hx
+  clear hx
+  induction hx' using Submodule.span_induction with
+  | mem y hy =>
+    obtain ⟨k, hk⟩ : ∃ k, G.sum n = k + n y :=
+      ⟨G.sum n - n y,
+        (Nat.sub_add_cancel (Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) hy)).symm⟩
+    rw [hk, pow_add, mul_assoc, hn y hy, mul_zero]
+  | zero => exact mul_zero _
+  | add x y _ _ hx hy => rw [mul_add, hx, hy, add_zero]
+  | smul a x _ hx => rw [smul_eq_mul, mul_left_comm, hx, mul_zero]
+
 /-- **Flat closed subschemes with Cartier fibres are Cartier**, algebraic form (Stacks,
 Tag 062Y in the variant used for Tag 0B9D). Let `A → B` be flat and of finite presentation,
 and let `r : B → C` be surjective with `C` flat and of finite presentation over `A`; let `q` be
@@ -1171,24 +1195,7 @@ theorem Algebra.exists_notMem_isRegularPrincipal_of_flat_of_fiber {A B C K : Typ
       exact hv (hle ((Submodule.mem_annihilator_span_singleton _ _).mpr hvx))
     obtain ⟨n, hn⟩ := this
     exact ⟨n, (Submodule.mem_annihilator_span_singleton _ _).mp hn⟩
-  obtain ⟨G, hG⟩ : (LinearMap.ker (LinearMap.mulLeft E (ι f))).FG := IsNoetherian.noetherian _
-  have hG' : ∀ y ∈ G, ∃ n : ℕ, ι t₁ ^ n * y = 0 := fun y hy ↦ by
-    have h : y ∈ LinearMap.ker (LinearMap.mulLeft E (ι f)) := hG ▸ Submodule.subset_span hy
-    exact hrad y h
-  choose! n hn using hG'
-  set N := G.sum n
-  have hN : ∀ x : E, ι f * x = 0 → ι t₁ ^ N * x = 0 := by
-    intro x hx
-    have hx' : x ∈ Submodule.span E (G : Set E) := hG ▸ LinearMap.mem_ker.mpr hx
-    clear hx
-    induction hx' using Submodule.span_induction with
-    | mem y hy =>
-      obtain ⟨k, hk⟩ : ∃ k, N = k + n y :=
-        ⟨N - n y, (Nat.sub_add_cancel (Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) hy)).symm⟩
-      rw [hk, pow_add, mul_assoc, hn y hy, mul_zero]
-    | zero => exact mul_zero _
-    | add x y _ _ hx hy => rw [mul_add, hx, hy, add_zero]
-    | smul a x _ hx => rw [smul_eq_mul, mul_left_comm, hx, mul_zero]
+  obtain ⟨N, hN⟩ := exists_pow_mul_eq_zero_of_forall_mul_eq_zero (ι f) (ι t₁) hrad
   -- The local criterion.
   have hnotq : t₁ ^ N ∉ q := fun h ↦ ht₁q (‹q.IsPrime›.mem_of_pow_mem N h)
   obtain ⟨g₂, hg₂, hP₂⟩ := exists_notMem_forall_mul_mem_map q f (t₁ ^ N) hnotq hKq

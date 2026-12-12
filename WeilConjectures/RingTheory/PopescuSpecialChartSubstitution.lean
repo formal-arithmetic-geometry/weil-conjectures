@@ -29,6 +29,61 @@ are allowed.
 * [Stacks, Tag 07CP] (polynomial elimination modulo `π` and comparison of chart coefficients)
 -/
 
+/-- The substitution kills every defining equation of the lifting presentation. -/
+private theorem special_chart_equation_eq_zero (R : Type a) (Cbar : Type c)
+    [CommRing R] [CommRing Cbar] [Algebra R Cbar] (π : R)
+    [Algebra (R ⧸ Ideal.span ({π ^ 2} : Set R)) Cbar]
+    [IsScalarTower R (R ⧸ Ideal.span ({π ^ 2} : Set R)) Cbar]
+    (d : PopescuLiftPresentation R Cbar π) (k : Fin d.r) {P : Type*} [CommRing P]
+    (s : MvPolynomial (Fin d.n) R →+* P) (ev : d.polynomial →+* P) (z : Fin d.m → P)
+    (hs : ∀ p, ev (d.includeX p) = s p) (hf : ∀ l, s (d.f l) = 0)
+    (hevπ : ev (MvPolynomial.C π) = 0) (hevX : ∀ l, ev (MvPolynomial.X (.inr l)) = z l)
+    (hunit : IsUnit (s (d.a k)))
+    (hrel : ∀ l, s (d.a k) * z l = ∑ j ∈ d.E k, s (d.h k l j) * z j)
+    (hb : ∀ (k' : Fin d.r) (l j : Fin d.m), j ∈ d.E k →
+      s (d.a k') * s (d.h k l j) - ∑ j' ∈ d.E k', s (d.h k' l j') * s (d.h k j' j) = 0)
+    (t : Fin d.m ⊕ (Fin d.r × Fin d.m)) : ev (d.equation t) = 0 := by
+  have hmulSum (t : Finset (Fin d.m)) (f : Fin d.m → P) (a : P) :
+      a * ∑ j ∈ t, f j = ∑ j ∈ t, a * f j := Finset.mul_sum t f a
+  have hsumMul (t : Finset (Fin d.m)) (f : Fin d.m → P) (a : P) :
+      (∑ j ∈ t, f j) * a = ∑ j ∈ t, f j * a := Finset.sum_mul t f a
+  cases t with
+  | inl l =>
+    simp only [PopescuLiftPresentation.equation, map_sub, map_mul, hs,
+      hf, hevπ, zero_mul, sub_zero]
+  | inr kl =>
+    rcases kl with ⟨k', l⟩
+    have hswap :
+        (∑ j' ∈ d.E k', s (d.h k' l j') *
+          ∑ j ∈ d.E k, s (d.h k j' j) * z j) =
+        ∑ j ∈ d.E k, (∑ j' ∈ d.E k', s (d.h k' l j') * s (d.h k j' j)) * z j := by
+      simp only [hmulSum, hsumMul, mul_assoc]
+      rw [Finset.sum_comm]
+    apply hunit.mul_right_eq_zero.mp
+    calc
+      s (d.a k) * ev (d.equation (.inr (k', l))) =
+          s (d.a k') * (s (d.a k) * z l) -
+            ∑ j' ∈ d.E k', s (d.h k' l j') * (s (d.a k) * z j') := by
+        simp only [PopescuLiftPresentation.equation, map_sub, map_mul, map_sum,
+          hs, hevX, hevπ, zero_mul, sub_zero, mul_sub, hmulSum]
+        congr 1
+        · ring
+        · apply Finset.sum_congr rfl
+          intro j hj
+          ring
+      _ = ∑ j ∈ d.E k,
+          (s (d.a k') * s (d.h k l j) -
+            ∑ j' ∈ d.E k', s (d.h k' l j') * s (d.h k j' j)) * z j := by
+        simp_rw [hrel]
+        rw [hswap, Finset.mul_sum, ← Finset.sum_sub_distrib]
+        apply Finset.sum_congr rfl
+        intro j hj
+        ring
+      _ = 0 := by
+        apply Finset.sum_eq_zero
+        intro j hj
+        rw [hb k' l j hj, zero_mul]
+
 /-- The polynomial elimination substitution descends to the unlocalized special
 lifting quotient, as a homomorphism over the special coefficient ring. -/
 theorem popescu_special_chart_substitution (R : Type a) (Cbar : Type c)
@@ -150,47 +205,7 @@ theorem popescu_special_chart_substitution (R : Type a) (Cbar : Type c)
     rw [map_mul, map_pow] at hh
     have hh' := (hunit.pow N).mul_right_eq_zero.mp hh
     simpa only [map_sub, map_mul, map_sum] using hh'
-  have hmulSum (t : Finset (Fin d.m)) (f : Fin d.m → P) (a : P) :
-      a * ∑ j ∈ t, f j = ∑ j ∈ t, a * f j := Finset.mul_sum t f a
-  have hsumMul (t : Finset (Fin d.m)) (f : Fin d.m → P) (a : P) :
-      (∑ j ∈ t, f j) * a = ∑ j ∈ t, f j * a := Finset.sum_mul t f a
-  have hzero (t : Fin d.m ⊕ (Fin d.r × Fin d.m)) : ev (d.equation t) = 0 := by
-    cases t with
-    | inl l =>
-      simp only [PopescuLiftPresentation.equation, map_sub, map_mul, hs,
-        hf, hevπ, zero_mul, sub_zero]
-    | inr kl =>
-      rcases kl with ⟨k', l⟩
-      have hswap :
-          (∑ j' ∈ d.E k', s (d.h k' l j') *
-            ∑ j ∈ d.E k, s (d.h k j' j) * z j) =
-          ∑ j ∈ d.E k, (∑ j' ∈ d.E k', s (d.h k' l j') * s (d.h k j' j)) * z j := by
-        simp only [hmulSum, hsumMul, mul_assoc]
-        rw [Finset.sum_comm]
-      apply hunit.mul_right_eq_zero.mp
-      calc
-        s (d.a k) * ev (d.equation (.inr (k', l))) =
-            s (d.a k') * (s (d.a k) * z l) -
-              ∑ j' ∈ d.E k', s (d.h k' l j') * (s (d.a k) * z j') := by
-          simp only [PopescuLiftPresentation.equation, map_sub, map_mul, map_sum,
-            hs, hevX, hevπ, zero_mul, sub_zero, mul_sub, hmulSum]
-          congr 1
-          · ring
-          · apply Finset.sum_congr rfl
-            intro j hj
-            ring
-        _ = ∑ j ∈ d.E k,
-            (s (d.a k') * s (d.h k l j) -
-              ∑ j' ∈ d.E k', s (d.h k' l j') * s (d.h k j' j)) * z j := by
-          simp_rw [hrel]
-          rw [hswap, Finset.mul_sum, ← Finset.sum_sub_distrib]
-          apply Finset.sum_congr rfl
-          intro j hj
-          ring
-        _ = 0 := by
-          apply Finset.sum_eq_zero
-          intro j hj
-          rw [hb k' l j hj, zero_mul]
+  have hzero := special_chart_equation_eq_zero R Cbar π d k s ev z hs hf hevπ hevX hunit hrel hb
   have hI : d.definingIdeal ≤ RingHom.ker ev := by
     apply Ideal.span_le.mpr
     rintro _ ⟨t, rfl⟩
