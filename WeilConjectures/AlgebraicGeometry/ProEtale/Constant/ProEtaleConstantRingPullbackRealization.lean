@@ -147,6 +147,9 @@ private theorem model_comp
   erw [← hn, he Y X f]
   rfl
 
+/-- The realization `E` of pro-étale sheaves of `A`-modules as modules over the constant ring
+sheaf intertwines the pro-étale inverse image with the constant-ring inverse image:
+`E_Y ⋙ f^* ≅ f^* ⋙ E_X`. -/
 def proEtaleConstantRingPullbackRealizationIso (A : Type u) [CommRing A] [Finite A]
     {X Y : Scheme.{u}} (f : X ⟶ Y) :
     (sfIntrinsicModuleEquivalence Y A).functor ⋙ proEtaleConstantRingPullback A f ≅

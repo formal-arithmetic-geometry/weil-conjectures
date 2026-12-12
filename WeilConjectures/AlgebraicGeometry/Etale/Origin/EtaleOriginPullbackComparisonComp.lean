@@ -79,8 +79,9 @@ theorem CompCoherence.hComp {Cm : mfg ≅ mg ⋙ mf} {Cs : sfg ≅ sg ⋙ sf} {C
   rw [reassoc_of% nj]
 
 /-- Compatibility of commutations `m ⋙ G ≅ G ⋙ s` with composition isomorphisms is preserved by
-replacing the functors `G` by isomorphic functors `G ≅ K`. -/
-theorem CompCoherence.isoConj {K₃ : C₃ ⥤ D₃} {K₂ : C₂ ⥤ D₂} {K₁ : C₁ ⥤ D₁}
+replacing the vertical functors `G` by isomorphic functors `G ≅ K` (compare
+`CategoryTheory.compCoherence_of_isoConj`, which replaces the horizontal functors). -/
+theorem CompCoherence.conjVertical {K₃ : C₃ ⥤ D₃} {K₂ : C₂ ⥤ D₂} {K₁ : C₁ ⥤ D₁}
     (c₃ : G₃ ≅ K₃) (c₂ : G₂ ≅ K₂) (c₁ : G₁ ≅ K₁) {Cm : mfg ≅ mg ⋙ mf} {Cs : sfg ≅ sg ⋙ sf}
     {ig : mg ⋙ G₂ ≅ G₃ ⋙ sg} {iF : mf ⋙ G₁ ≅ G₂ ⋙ sf} {ifg : mfg ⋙ G₁ ≅ G₃ ⋙ sfg}
     (h : CompCoherence Cm Cs ig iF ifg) :
@@ -172,7 +173,7 @@ theorem finiteCoefficientIntrinsicDerivedComparisonPullbackIso_compCoherence {X 
   rw [finiteCoefficientIntrinsicDerivedComparisonPullbackIso_eq A q,
     finiteCoefficientIntrinsicDerivedComparisonPullbackIso_eq A p,
     finiteCoefficientIntrinsicDerivedComparisonPullbackIso_eq A (p ≫ q)]
-  exact CompCoherence.isoConj _ _ _ (CompCoherence.hComp
+  exact CompCoherence.conjVertical _ _ _ (CompCoherence.hComp
     (derivedComparisonUpperStarUpperStarIso_compCoherence _ p q)
     fun M ↦ (proEtaleConstantRingDerivedPullbackRealizationIso_comp A p q M).symm)
 
