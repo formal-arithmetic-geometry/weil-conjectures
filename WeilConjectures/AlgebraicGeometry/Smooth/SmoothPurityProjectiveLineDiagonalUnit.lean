@@ -79,17 +79,17 @@ given level adjunction up to an automorphism as soon as its components are unive
 (`CategoryTheory.ObjectProperty.exists_iso_unit_eq_of_bijective`). Base change is invertible on
 level `n` extensions by zero of constructible complexes of finite Tor dimension, because these are
 levels of the constructible towers `L_n K` (`isIso_levelBaseChange_app_levelOpen_projectiveLine`).
-The remaining input is `exists_towerDiagonalKernel_universal_projectiveLine`: a diagonal kernel on
-towers whose level `n` kernel units are universal arrows.
+The remaining input, `exists_towerDiagonalKernel_universal_projectiveLine`, is a diagonal kernel
+on towers whose level `n` kernel units are universal arrows. It follows from a diagonal kernel on
+towers whose levels are given by étale diagonal classes
+(`exists_towerDiagonalKernel_etaleClass_projectiveLine`), by
+`bijective_levelKernelPreUnit_of_isEtaleClassLevelKernel` in
+`WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineDiagonalUnitEtale`.
 
 ## TODO
 
-Prove `exists_towerDiagonalKernel_universal_projectiveLine`. The intended kernel is the action of
-the tower diagonal class `Δ_* O_E ⟶ O_E(1)[2]` (`SpTowerClasses.Diagonal`, not yet instantiated)
-followed by the projection formula. Its level `n` kernel unit is then the kernel unit of the finite
-diagonal class, an adjunction unit by
-`AlgebraicGeometry.Etale.exists_projectiveLineAdjunction_of_class` transported along
-`AlgebraicGeometry.ProEtale.finiteTorComparison`.
+Prove `exists_towerDiagonalKernel_etaleClass_projectiveLine`, see
+`WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityProjectiveLineDiagonalUnitEtale`.
 -/
 
 @[expose] public noncomputable section

@@ -29,15 +29,43 @@ units of `κn` are universal arrows: they are the comparisons of the units of th
 
 * `AlgebraicGeometry.ProEtale.SpTowerCalculus.levelKernelTargetComparison`: the comparison
   `C (a_*(a^* q^* Λ(1)[2] ⊗ N)) ⟶ (a_* C N)(1)[2]`.
+* `AlgebraicGeometry.ProEtale.SpTowerCalculus.IsEtaleClassLevelKernel`: a level `n` diagonal
+  kernel is the comparison of the kernel of an étale diagonal class.
 
 ## Main statements
 
-* `AlgebraicGeometry.ProEtale.SpTowerCalculus.bijective_levelKernelPreUnit_of_isDiagonalClass`:
-  the level `n` kernel unit of a level kernel which is the comparison of the kernel of an étale
-  diagonal class is a universal arrow.
+* `AlgebraicGeometry.ProEtale.SpTowerCalculus.levelKernelPreUnit_comp_inv_eq_of_isDiagonalClass`:
+  the level `n` kernel unit at `C M` is the comparison of the étale unit at `M`.
+* `SpTowerCalculus.bijective_levelKernelPreUnit_of_isEtaleClassLevelKernel`:
+  the level `n` kernel unit of a level kernel given by an étale diagonal class is a universal
+  arrow.
 * `AlgebraicGeometry.ProEtale.SpTowerCalculus.exists_towerDiagonalKernel_etaleClass_projectiveLine`:
-  there is a diagonal kernel on towers whose levels are comparisons of kernels of étale diagonal
-  classes.
+  there is a diagonal kernel on towers whose levels are given by étale diagonal classes.
+
+## Implementation details
+
+The level `n` kernel pre-unit at `C M` is computed in three steps. The level identification
+`AlgebraicGeometry.ProEtale.SpTowerCalculus.levelKernelPreUnit_comp_projectiveLine` writes it
+through the étale kernel unit of `c`. The étale kernel unit is the unit of the étale adjunction
+`Rq_! ⊣ Lq^*(1)[2]` of `c`
+(`AlgebraicGeometry.Etale.exists_projectiveLineAdjunction_of_isDiagonalClass_unit`) followed by
+the projection formula and the base change map along `a`. The comparison `C` carries the étale
+base change map to the level one
+(`AlgebraicGeometry.ProEtale.map_kernelBaseChange_comp_pushforward`). The universal property is
+then transported along the comparison, which is an equivalence on constructible complexes of
+finite Tor dimension (`CategoryTheory.Adjunction.bijective_comp_map_of_comparison`).
+
+The diagram chases are proved for abstract functors and instantiated with `transport_exact`:
+rewriting directly in the derived categories makes the kernel time out. The statements are
+spelled so that both sides of each transported equation have syntactically equal types.
+
+## TODO
+
+Prove `exists_towerDiagonalKernel_etaleClass_projectiveLine`. The intended kernel is the action
+of the tower diagonal class (`AlgebraicGeometry.ProEtale.SpTowerClasses.Diagonal`, which exists by
+`AlgebraicGeometry.ProEtale.SpTowerClasses.nonempty_diagonal`) followed by the projection formula
+along `a`. At level `n` its class is the comparison of the Kummer class of the diagonal, whose
+two integrals are `1` (`AlgebraicGeometry.Etale.finiteP1DiagonalClass_integral`).
 -/
 
 @[expose] public noncomputable section
@@ -322,6 +350,7 @@ def levelKernelTargetComparison
     Functor.whiskerRight (finiteCoefficientIntrinsicDerivedComparisonPushforward
       (SpTowerShriek.R l E n) (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))) (levelTwistShift l E hP ch n)
 
+/-- The components of `levelKernelTargetComparison ζ`. -/
 theorem levelKernelTargetComparison_app
     (ζ : Etale.twistShift 𝚲 𝐏 1 ⋙ finiteCoefficientIntrinsicDerivedComparison 𝐏
         (SpTowerShriek.R l E n) ≅
