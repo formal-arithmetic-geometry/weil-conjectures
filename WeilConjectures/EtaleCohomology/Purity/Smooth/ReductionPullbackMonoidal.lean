@@ -14,6 +14,28 @@ public import WeilConjectures.CategoryTheory.DerivedCategory.LeftDerivedFunctor.
 
 /-!
 # The commutation of the reduction of coefficients with the derived pullback is monoidal
+
+Let `ρ : Λ →+* Λ'` be a surjective morphism of commutative rings with principal kernel and
+`Ψ = - ⊗ᴸ_Λ Λ'` the derived extension of scalars of étale sheaves
+(`AlgebraicGeometry.Etale.derivedExtendScalars`). Its commutation `Lg^* ⋙ Ψ ⟶ Ψ ⋙ Lg^*` with the
+derived pullback, defined as the transpose of `Res ⋙ Lg^* ≅ Lg^* ⋙ Res`
+(`AlgebraicGeometry.Etale.derivedExtendScalarsPullbackMap`), is the inverse of the commutation
+`AlgebraicGeometry.Etale.leftDerivedUpperStarEtaleSheafExtendScalarsIso` induced through the
+counits by `g^*(Λ' ⊗_Λ -) ≅ Λ' ⊗_Λ g^*(-)`
+(`AlgebraicGeometry.Etale.derivedExtendScalarsPullbackMap_eq`). The latter is compatible with the
+tensor comparisons
+(`AlgebraicGeometry.Etale.comparisonCompatible_leftDerivedUpperStarEtaleSheafExtendScalarsIso`)
+and, as shown here, with the unit comparisons
+(`AlgebraicGeometry.Etale.leftDerivedUpperStarEtaleSheafExtendScalarsIso_hom_app_unit_comp_η`).
+Hence the identifications `Ψ Λ_X ≅ Λ'_X` given by the unit comparison of `Ψ` are compatible with
+the derived pullbacks
+(`AlgebraicGeometry.Etale.derivedExtendScalarsConstantComplexEtaIso_hom_pullback`).
+
+## Main statements
+
+- `AlgebraicGeometry.Etale.derivedExtendScalarsPullbackMap_eq`
+- `AlgebraicGeometry.Etale.leftDerivedUpperStarEtaleSheafExtendScalarsIso_hom_app_unit_comp_η`
+- `AlgebraicGeometry.Etale.derivedExtendScalarsConstantComplexEtaIso_hom_pullback`
 -/
 
 @[expose] public section

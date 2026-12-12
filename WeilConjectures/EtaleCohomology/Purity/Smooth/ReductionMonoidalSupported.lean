@@ -20,7 +20,13 @@ comparison `Ψ(M ⊗ᴸ N) ≅ Ψ M ⊗ᴸ Ψ N`
 `AlgebraicGeometry.Etale.reductionSupportedCoefficientChange`:
 
 * the compatibility with the symmetries `derivedTensorBraidingIso`
-  (`AlgebraicGeometry.Etale.derivedExtendScalars_map_derivedTensorBraidingIso_hom`).
+  (`AlgebraicGeometry.Etale.derivedExtendScalars_map_derivedTensorBraidingIso_hom`);
+* the compatibility with the left unitors through the identification `Ψ Λ_X ≅ Λ'_X` of
+  `AlgebraicGeometry.Etale.reductionSupportedCoefficientChange`, which is the unit comparison of
+  `Ψ` (`AlgebraicGeometry.Etale.derivedExtendScalarsConstantComplexIso_eq`);
+* towards the compatibility with the tensor maps `Ri^! M ⊗ᴸ Li^* N ⟶ Ri^!(M ⊗ᴸ N)` of closed
+  immersions: `Ψ` carries the projection maps `Rg_* M ⊗ᴸ L ⟶ Rg_*(M ⊗ᴸ Lg^* L)` to the projection
+  maps (`AlgebraicGeometry.Etale.derivedExtendScalars_map_rightDerivedLowerStarProjectionMap`).
 -/
 
 @[expose] public section
@@ -105,7 +111,8 @@ lemma derivedExtendScalarsConstantComplexIso_eq (X : Scheme.{u}) :
 /-- `Ψ(M ⊗ᴸ N) ≅ Ψ M ⊗ᴸ Ψ N` is compatible with the left unitors, through the identification
 `Ψ Λ_X ≅ Λ'_X` of the reduction of coefficients
 (`AlgebraicGeometry.Etale.derivedExtendScalarsConstantComplexIso`). -/
-lemma derivedExtendScalars_map_derivedTensorLeftUnitor_hom' (X : Scheme.{u}) (M : 𝐃(X, Λ)) :
+lemma map_derivedTensorLeftUnitor_hom_derivedExtendScalarsConstantComplexIso (X : Scheme.{u})
+    (M : 𝐃(X, Λ)) :
     (derivedExtendScalars hρ ha X).map (derivedTensorLeftUnitor (ModuleCat.{u + 1} Λ) X M).hom =
       (derivedExtendScalarsDerivedTensorIso hρ ha X (constantComplex Λ X) M).hom ≫
         ((derivedTensor (ModuleCat.{u + 1} Λ') X).map
@@ -205,7 +212,9 @@ lemma derivedExtendScalars_map_rightDerivedLowerStarProjectionMap
     (M : 𝐃(Z, Λ)) (L : 𝐃(Y, Λ)) :
     (derivedExtendScalars hρ ha Y).map
         (((rightDerivedLowerStarProjectionMap (ModuleCat.{u + 1} Λ) g).app M).app L) ≫
-      (derivedExtendScalarsLowerStarMap hρ ha g).app _ ≫
+      (derivedExtendScalarsLowerStarMap hρ ha g).app
+        (((derivedTensor (ModuleCat.{u + 1} Λ) Z).obj M).obj
+          ((L((g)^*[ModuleCat.{u + 1} Λ])).obj L)) ≫
         (R((g)_*[ModuleCat.{u + 1} Λ'])).map
           ((derivedExtendScalarsDerivedTensorIso hρ ha Z M _).hom ≫
             ((derivedTensor (ModuleCat.{u + 1} Λ') Z).obj _).map
