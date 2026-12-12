@@ -17646,7 +17646,9 @@ public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionMonoidal
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionPullbackShift
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionTateShiftData
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionTateTwist
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionTateTwistDerivedPullback
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionTateTwistIntegersModPow
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionTateTwistPullback
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.RegularImmersion
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.RegularImmersionBaseChange
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.RegularImmersionFrame
@@ -27320,6 +27322,7 @@ public import WeilConjectures.WeilSheaf.SmoothPurityCanonicalFinite
 public import WeilConjectures.WeilSheaf.SmoothPurityCanonicalLift
 public import WeilConjectures.WeilSheaf.SmoothPurityCanonicalTateScalar
 public import WeilConjectures.WeilSheaf.SmoothPurityCanonicalTransition
+public import WeilConjectures.WeilSheaf.SmoothPurityCanonicalTransitionTate
 public import WeilConjectures.WeilSheaf.SmoothPurityCanonicalUnique
 public import WeilConjectures.WeilSheaf.SmoothPurityChangeCoefficientWeilLaw
 public import WeilConjectures.WeilSheaf.SmoothPurityCochainComparison

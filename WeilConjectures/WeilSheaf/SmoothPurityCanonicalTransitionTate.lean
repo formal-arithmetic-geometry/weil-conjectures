@@ -1,7 +1,26 @@
+/-
+Copyright (c) 2026 Claude. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Claude
+-/
 module
 
-public import WeilConjectures.Scratch.C
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionTateTwistDerivedPullback
 public import WeilConjectures.WeilSheaf.SmoothPurityCanonicalTransition
+
+/-!
+# The Tate twist step of the compatibility of the canonical orientations
+
+The Tate twist step `EtaleReductionTateTwistCompatible` of
+`CanonicalIntegralOrientationCompatible` (see
+`canonicalIntegralOrientationCompatible_of_etaleReduction`) compares, through the reductions
+`ι_m` of the integral Tate twist, the change of level `β` with the Tate shift datum `τ` of the
+reduction `𝒪_E ⧸ ℓⁿ⁺¹ → 𝒪_E ⧸ ℓⁿ`. On every scheme, `τ` is the identification
+`Ψ(Λ_X(d)[2d]) ≅ Λ'_X(d)[2d]` (`Etale.integersModPowReductionTateShiftData_iso`), so the step
+reduces to its unshifted form `EtaleReductionTateTwistObjectCompatible`
+(`etaleReductionTateTwistCompatible_of_objectCompatible`): the reduction of `ℤ_ℓ(1)` from level
+`ℓⁿ⁺¹` to level `ℓⁿ` is the `ℓ`-th power map `μ_{ℓⁿ⁺¹} ⟶ μ_{ℓⁿ}`.
+-/
 
 @[expose] public section
 
