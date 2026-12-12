@@ -473,7 +473,9 @@ private noncomputable def pull_twistObject {X Y : Scheme.{u}} (f : X ⟶ Y)
       (twistObject ℓ E Y n) ≅ twistObject ℓ E X n :=
   (leftDerivedUpperStarIsoMapDerivedCategory _ f).app _ ≪≫
     ((upperStar _ f).mapDerivedCategorySingleFunctor 0).app _ ≪≫
-    (DerivedCategory.singleFunctor _ 0).mapIso (pull_tateLine ℓ E f n)
+    (by
+      simp only [Functor.comp_obj]
+      exact (DerivedCategory.singleFunctor _ 0).mapIso (pull_tateLine ℓ E f n))
 
 attribute [local irreducible] twistObject_succ pull_twistObject
 
