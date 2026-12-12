@@ -108,35 +108,36 @@ theorem weilSheafStalkTrace_weilSheafLowerStar [IsFinite f.left] [Etale f.left] 
     (y : frobeniusFixedPoints eY (n + 1)) (F : WeilSheaf ℓ eX)
     (hF : ∀ {Ω : Type u} [Field Ω] [IsAlgClosed Ω] (x : Spec (.of Ω) ⟶ X.left),
       Nonempty (HasRightDual ((x)^*⟦Profinite.padicAlgClRingObj ℓ⟧.obj F.carrier))) :
-    weilSheafStalkTrace ℓ (n + 1) y.1 y.2.2 ((weilSheafLowerStar ℓ eX eY hf).obj F) =
-      ∑ᶠ x : {x : frobeniusFixedPoints eX (n + 1) // x.1 ≫ f.left = y.1},
-        weilSheafStalkTrace ℓ (n + 1) x.1.1 x.1.2.2 F := by
+    weilSheafStalkTrace ℓ (n + 1) y.val y.property.2 ((weilSheafLowerStar ℓ eX eY hf).obj F) =
+      ∑ᶠ x : {x : frobeniusFixedPoints eX (n + 1) // x.val ≫ f.left = y.val},
+        weilSheafStalkTrace ℓ (n + 1) x.val.val x.val.property.2 F := by
   obtain ⟨i⟩ := nonempty_pow_weilSheafLowerStar_iso ℓ eX eY hf F n
-  exact (weilSheafStalkTrace_eq_stalkFrobeniusTrace ℓ n y.1 y.2.2 _).trans <|
-    (stalkFrobeniusTrace_congr ℓ _ _ y.2.2 i).trans <|
+  exact (weilSheafStalkTrace_eq_stalkFrobeniusTrace ℓ n y.val y.property.2 _).trans <|
+    (stalkFrobeniusTrace_congr ℓ _ _ y.property.2 i).trans <|
     (stalkFrobeniusTrace_weilSheafLowerStar ℓ (eX.pow (n + 1)) (eY.pow (n + 1)) _ _
-      (Ω := AlgebraicClosure k) (Iso.refl _) y.2.2 _
+      (Ω := AlgebraicClosure k) (Iso.refl _) y.property.2 _
       (fun x ↦ by
         rw [← WeilSheaf.powFunctor_obj, WeilSheaf.powFunctor_obj, WeilSheaf.pow_carrier]
-        exact hF x.1)
-      (fun x : {x : frobeniusFixedPoints eX (n + 1) // x.1 ≫ f.left = y.1} ↦ x.1.1)
-      (fun x ↦ x.2) (fun x ↦ x.1.2.2)
+        exact hF x.val)
+      (fun x : {x : frobeniusFixedPoints eX (n + 1) // x.val ≫ f.left = y.val} ↦ x.val.val)
+      (fun x ↦ x.property) (fun x ↦ x.val.property.2)
       (fun a b h ↦ Subtype.ext (Subtype.ext h))
-      (fun x hx hx' ↦ ⟨⟨⟨x, by rw [← Over.w f, ← Category.assoc, hx, y.2.1], hx'⟩, hx⟩,
+      (fun x hx hx' ↦ ⟨⟨⟨x, by rw [← Over.w f, ← Category.assoc, hx, y.property.1], hx'⟩, hx⟩,
         rfl⟩)).trans <|
-    finsum_congr fun x ↦ (weilSheafStalkTrace_eq_stalkFrobeniusTrace ℓ n x.1.1 x.1.2.2 F).symm
+    finsum_congr fun x ↦ (weilSheafStalkTrace_eq_stalkFrobeniusTrace ℓ n x.val.val x.val.property.2
+        F).symm
 
 /-- The stalk traces of the homology sheaves of `Rf_! K` at `ȳ` are the sums of those of `K` at
 the points of degree `n + 1` over `ȳ`. -/
 theorem weilSheafStalkTrace_homology_weilLowerShriek [IsFinite f.left] [Etale f.left]
     (K : WeilBoundedConstructible ℓ eX.hom) (n : ℕ) (y : frobeniusFixedPoints eY (n + 1)) (j : ℤ) :
-    weilSheafStalkTrace ℓ (n + 1) y.1 y.2.2
+    weilSheafStalkTrace ℓ (n + 1) y.val y.property.2
       ((WeilBoundedConstructible.homologyFunctor ℓ eY j).obj ((weilLowerShriek ℓ eX eY hf).obj K)) =
-      ∑ᶠ x : {x : frobeniusFixedPoints eX (n + 1) // x.1 ≫ f.left = y.1},
-        weilSheafStalkTrace ℓ (n + 1) x.1.1 x.1.2.2
+      ∑ᶠ x : {x : frobeniusFixedPoints eX (n + 1) // x.val ≫ f.left = y.val},
+        weilSheafStalkTrace ℓ (n + 1) x.val.val x.val.property.2
           ((WeilBoundedConstructible.homologyFunctor ℓ eX j).obj K) := by
   obtain ⟨i⟩ := nonempty_homologyFunctor_weilLowerShriek_iso ℓ eX eY hf K j
-  rw [weilSheafStalkTrace_congr ℓ (n + 1) y.1 y.2.2 i]
+  rw [weilSheafStalkTrace_congr ℓ (n + 1) y.val y.property.2 i]
   exact weilSheafStalkTrace_weilSheafLowerStar ℓ eX eY hf n y _
     fun x ↦ nonempty_hasRightDual_upperStar_homology ℓ K.carrier j x
 
@@ -145,27 +146,29 @@ theorem ShriekTraceFunctionAt.of_isFinite_of_etale [IsFinite f.left] [Etale f.le
     ShriekTraceFunctionAt ℓ eX eY hf := by
   intro K n y
   classical
-  have := finite_fibrePoints f.left y.1 (Ω := AlgebraicClosure k) (Iso.refl _)
-  have : Finite {x : frobeniusFixedPoints eX (n + 1) // x.1 ≫ f.left = y.1} :=
-    Finite.of_injective (fun x ↦ (⟨x.1.1, x.2⟩ : FibrePoints f.left y.1))
+  have := finite_fibrePoints f.left y.val (Ω := AlgebraicClosure k) (Iso.refl _)
+  have : Finite {x : frobeniusFixedPoints eX (n + 1) // x.val ≫ f.left = y.val} :=
+    Finite.of_injective (fun x ↦ (⟨x.val.val, x.property⟩ : FibrePoints f.left y.val))
       fun a b h ↦ Subtype.ext (Subtype.ext (by simpa using congrArg Subtype.val h))
-  let := Fintype.ofFinite {x : frobeniusFixedPoints eX (n + 1) // x.1 ≫ f.left = y.1}
+  let := Fintype.ofFinite {x : frobeniusFixedPoints eX (n + 1) // x.val ≫ f.left = y.val}
   have hsupp : ∀ x ∈ (Finset.univ :
-      Finset {x : frobeniusFixedPoints eX (n + 1) // x.1 ≫ f.left = y.1}),
-      (Function.support fun j : ℤ ↦ (j.negOnePow : ℤ) • weilSheafStalkTrace ℓ (n + 1) x.1.1 x.1.2.2
+      Finset {x : frobeniusFixedPoints eX (n + 1) // x.val ≫ f.left = y.val}),
+      (Function.support fun j : ℤ ↦ (j.negOnePow : ℤ) • weilSheafStalkTrace ℓ (n + 1) x.val.val
+          x.val.property.2
         ((WeilBoundedConstructible.homologyFunctor ℓ eX j).obj K)).Finite := fun x _ ↦
-    (finite_support_weilSheafStalkTrace_homology ℓ (n + 1) x.1.1 x.1.2.2 K).subset
+    (finite_support_weilSheafStalkTrace_homology ℓ (n + 1) x.val.val x.val.property.2 K).subset
       (Function.support_smul_subset_right _ _)
-  calc weilStalkTraceAlternatingSum ℓ (n + 1) y.1 y.2.2 ((weilLowerShriek ℓ eX eY hf).obj K)
-      = ∑ᶠ j : ℤ, ∑ x : {x : frobeniusFixedPoints eX (n + 1) // x.1 ≫ f.left = y.1},
-          (j.negOnePow : ℤ) • weilSheafStalkTrace ℓ (n + 1) x.1.1 x.1.2.2
+  calc weilStalkTraceAlternatingSum ℓ (n + 1) y.val y.property.2 ((weilLowerShriek ℓ eX eY hf).obj
+      K)
+      = ∑ᶠ j : ℤ, ∑ x : {x : frobeniusFixedPoints eX (n + 1) // x.val ≫ f.left = y.val},
+          (j.negOnePow : ℤ) • weilSheafStalkTrace ℓ (n + 1) x.val.val x.val.property.2
             ((WeilBoundedConstructible.homologyFunctor ℓ eX j).obj K) := by
         rw [weilStalkTraceAlternatingSum]
         refine finsum_congr fun j ↦ ?_
         rw [weilSheafStalkTrace_homology_weilLowerShriek, finsum_eq_sum_of_fintype,
           Finset.smul_sum]
-    _ = ∑ x : {x : frobeniusFixedPoints eX (n + 1) // x.1 ≫ f.left = y.1},
-          weilStalkTraceAlternatingSum ℓ (n + 1) x.1.1 x.1.2.2 K := by
+    _ = ∑ x : {x : frobeniusFixedPoints eX (n + 1) // x.val ≫ f.left = y.val},
+          weilStalkTraceAlternatingSum ℓ (n + 1) x.val.val x.val.property.2 K := by
         rw [finsum_sum_comm _ _ hsupp]
         exact Finset.sum_congr rfl fun x _ ↦ rfl
     _ = _ := (finsum_eq_sum_of_fintype _).symm
