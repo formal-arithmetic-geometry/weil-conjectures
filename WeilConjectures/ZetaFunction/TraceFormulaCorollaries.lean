@@ -44,6 +44,8 @@ every `t ≠ 0` of `ℚ̄_ℓ`, which is the identity of rational functions over
   alternating product of polynomials whose roots are exchanged by `z ↦ (c z)⁻¹`.
 - `AlgebraicGeometry.Scheme.functional_equation_frobeniusCharpolyRev`: the functional equation in
   terms of the Frobenius on the cohomology.
+- `AlgebraicGeometry.Scheme.bettiNumber`: the Betti numbers `bᵢ = dim Hⁱ`, and
+  `AlgebraicGeometry.Scheme.bettiNumber_two_mul_sub`: their symmetry `b_{2d-i} = bᵢ`.
 
 ## Implementation details
 
@@ -217,6 +219,11 @@ namespace Scheme
 
 variable (k₀) (l : ℕ) [Fact l.Prime] [Fact (ringChar k₀ ≠ l)] (X : Scheme.{u})
   [X.Over (Spec (CommRingCat.of k₀))] (d : ℕ) [IsProper (X ↘ Spec (CommRingCat.of k₀))]
+
+omit [IsProper (X ↘ Spec (CommRingCat.of k₀))] in
+/-- The `i`-th Betti number `bᵢ = dim Hⁱ(X₀ ⊗ k̄, ℚ̄_ℓ)` of a `k₀`-scheme `X₀`. -/
+noncomputable def bettiNumber (i : ℤ) : ℕ :=
+  Module.finrank (PadicAlgCl l) ((WeilSheaf.adicConstant k₀ l X).cohomology i).carrier
 
 /-- If the eigenvalues of `F` on `H^j` are the `qᵈ / α` for the eigenvalues `α` of `F` on `Hⁱ`
 (`i + j = 2d`), then the roots of `P_{2d-i}(T) = det(1 - T F | H^{2d-i})` are the `(qᵈ z)⁻¹` for
@@ -451,6 +458,23 @@ theorem functional_equation_frobeniusCharpolyRev :
   functional_equation_frobeniusCharpolyRev_of_reciprocity k₀ l X d
     (fun i j h ↦ ((WeilSheaf.poincareDuality k₀ l X d).choose_spec.2.2.2.2.2.2.1 i j h).2)
     (even_finrank_cohomology_middle k₀ X d l)
+
+/-- **Betti symmetry.** For `X₀` smooth, proper and geometrically connected of pure dimension `d`
+over `k₀ = 𝔽_q`, the Betti numbers satisfy `b_{2d-i} = bᵢ` for every `i ∈ ℤ`. -/
+theorem bettiNumber_two_mul_sub (i : ℤ) :
+    bettiNumber k₀ l X (2 * d - i) = bettiNumber k₀ l X i := by
+  by_cases hi : 0 ≤ i ∧ i ≤ 2 * d
+  · lift i to ℕ using hi.1
+    have h := (functional_equation_frobeniusCharpolyRev k₀ l X d).1 ⟨i, by omega⟩
+    have hrev : (((⟨i, by omega⟩ : Fin (2 * d + 1)).rev : ℕ) : ℤ) = 2 * d - i := by
+      rw [Fin.val_rev, Fin.val_mk]
+      omega
+    rw [bettiNumber, bettiNumber, ← hrev, h]
+  · have h₁ := WeilSheaf.subsingleton_cohomology_adicConstant k₀ l X d (i := i) (by omega)
+    have h₂ := WeilSheaf.subsingleton_cohomology_adicConstant k₀ l X d (i := 2 * d - i)
+      (by omega)
+    rw [bettiNumber, bettiNumber, Module.finrank_zero_of_subsingleton,
+      Module.finrank_zero_of_subsingleton]
 
 end Scheme
 
