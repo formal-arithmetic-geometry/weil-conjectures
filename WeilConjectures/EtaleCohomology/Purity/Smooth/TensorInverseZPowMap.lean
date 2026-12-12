@@ -54,11 +54,29 @@ noncomputable def tensorPowNatMapIso (F : C ⥤ D) [F.Monoidal] {L : C} {L' : D}
   | 0 => (Functor.Monoidal.εIso F).symm
   | n + 1 => (Functor.Monoidal.μIso F _ _).symm ≪≫ tensorIso h (tensorPowNatMapIso F h n)
 
+/-- The first tensor power of a monoidal functor sending `L` to `L'` is
+`F(L ⊗ 𝟙) ≅ F L ≅ L' ≅ L' ⊗ 𝟙`. -/
+lemma tensorPowNatMapIso_one (F : C ⥤ D) [F.Monoidal] {L : C} {L' : D} (h : F.obj L ≅ L') :
+    tensorPowNatMapIso F h 1 = F.mapIso (ρ_ L) ≪≫ h ≪≫ (ρ_ L').symm := by
+  ext
+  simp only [tensorPowNatMapIso, Iso.trans_hom, Iso.symm_hom, tensorIso_hom,
+    Functor.mapIso_hom, Functor.Monoidal.μIso_inv, Functor.Monoidal.εIso_inv,
+    Functor.Monoidal.map_rightUnitor, Category.assoc, rightUnitor_inv_naturality,
+    Iso.hom_inv_id_assoc, tensorHom_def, whisker_exchange]
+  rfl
+
 /-- A monoidal functor `F` with `F L ≅ L'` sends the integer tensor powers of `L` to those of
 `L'`, for any choice of tensor inverses `e` of `L` and `e'` of `L'`. -/
 noncomputable def zpowMapIso {L : C} {L' : D} (e : TensorInverse L) (e' : TensorInverse L')
     (F : C ⥤ D) [F.Monoidal] (h : F.obj L ≅ L') : (m : ℤ) → F.obj (e.zpow m) ≅ e'.zpow m
   | .ofNat n => tensorPowNatMapIso F h n
   | .negSucc n => tensorPowNatMapIso F (((e.map F).ofIso h).objIso e') (n + 1)
+
+/-- The first integer tensor power of a monoidal functor sending `L` to `L'` is
+`F(L ⊗ 𝟙) ≅ F L ≅ L' ≅ L' ⊗ 𝟙`. -/
+lemma zpowMapIso_one {L : C} {L' : D} (e : TensorInverse L) (e' : TensorInverse L') (F : C ⥤ D)
+    [F.Monoidal] (h : F.obj L ≅ L') :
+    e.zpowMapIso e' F h 1 = F.mapIso (ρ_ L) ≪≫ h ≪≫ (ρ_ L').symm :=
+  tensorPowNatMapIso_one F h
 
 end CategoryTheory.MonoidalCategory.TensorInverse
