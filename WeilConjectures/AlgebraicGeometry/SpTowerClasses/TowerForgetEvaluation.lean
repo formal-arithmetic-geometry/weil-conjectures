@@ -20,7 +20,8 @@ universe u
 open CategoryTheory Opposite AlgebraicGeometry WeilConjectures
 namespace AlgebraicGeometry.ProEtale.SpTowerClasses
 
-private theorem transport_addHom {A B A' B' : AddCommGrpCat.{u + 1}}
+/-- Transport of a morphism of abelian groups along equalities of its source and target. -/
+theorem transport_addHom {A B A' B' : AddCommGrpCat.{u + 1}}
     (eA : A = A') (eB : B = B') (f : A ⟶ B) (g : A' ⟶ B')
     (h : HEq f.hom g.hom) :
     f ≫ eqToHom eB = eqToHom eA ≫ g := by
@@ -35,7 +36,8 @@ private theorem transport_element {A B : AddCommGrpCat.{u + 1}} (e : A = B)
   subst B
   exact eq_of_heq h
 
-private def forgetEvaluationIso (T : Scheme.{u})
+/-- The level `n` of a forgotten system is its underlying evaluation at `n`. -/
+def forgetEvaluationIso (T : Scheme.{u})
     (B : ℕᵒᵖ ⥤ Sheaf (Scheme.ProEt.topology T) CommRingCat.{u + 1})
     (F : Forget T B) (M : Systems T B) (n : ℕ) :
     (F.F.obj M).obj (op n) ≅
@@ -53,7 +55,8 @@ private def forgetEvaluationIso (T : Scheme.{u})
         (F.restrictions M n f)
   exact ObjectProperty.isoMk _ e₀
 
-private theorem forgetEvaluationIso_section (T : Scheme.{u})
+/-- The identification `forgetEvaluationIso` is the identity on sections. -/
+theorem forgetEvaluationIso_section (T : Scheme.{u})
     (B : ℕᵒᵖ ⥤ Sheaf (Scheme.ProEt.topology T) CommRingCat.{u + 1})
     (F : Forget T B) (M : Systems T B) (n : ℕ) (U : T.ProEtᵒᵖ)
     (x : M.val.obj (op (n, U.unop)))

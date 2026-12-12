@@ -42,7 +42,9 @@ namespace AlgebraicGeometry.ProEtale.SpTowerClasses
 variable (l : ℕ) [Fact l.Prime] (E : Type u) [Field E]
   [Algebra (Padic l) E] [FiniteDimensional (Padic l) E]
 
-private theorem cokernel_comparison_isIso
+/-- A map between the cokernel points of two cokernel coforks of the same morphism, compatible
+with the projections, is an isomorphism. -/
+theorem cokernel_comparison_isIso
     {C : Type*} [Category C] [HasZeroMorphisms C]
     {A B Q Q' : C} {f f' : A ⟶ B} {p : B ⟶ Q} {p' : B ⟶ Q'}
     {hp : f ≫ p = 0} {hp' : f' ≫ p' = 0}
@@ -226,7 +228,9 @@ private theorem mate_representative (e : UY ⋙ F ≅ P ⋙ UX)
     DerivedCategory.Q.map z) hc.symm
 end Comparison
 
-private theorem regular_reduction_computes (T : Scheme.{u})
+/-- The integral reduction of a complex of towers on which every multiplication by `ℓ^{n+1}` at
+level `n` is a monomorphism is computed by the ordinary reduction. -/
+theorem reduction_epsilon_isIso_of_regular (T : Scheme.{u})
     (r : Reduction T (Rrings l T)) (K : CochainComplex (Ab T) ℤ)
     (hK : ∀ (i : ℤ) (n : ℕ), Mono (l ^ (n + 1) • 𝟙 ((K.X i).obj (op n)))) :
     IsIso (r.model.epsilon.app K) := by
@@ -280,7 +284,7 @@ theorem tower_reductionMate_isIso {X Y : Scheme.{u}} {f : X ⟶ Y}
       erw [CategoryTheory.Functor.map_id] at hm
       exact hm
     have := hY
-    have := regular_reduction_computes l X cX.reduction _ hpull
+    have := reduction_epsilon_isIso_of_regular l X cX.reduction _ hpull
     have hrep := mate_representative cY.reduction.model cX.reduction.model
       (abPull f) d.pull d.forgetIso a ha P
     have hPiso : IsIso ((reductionPullbackMate l E d).app
