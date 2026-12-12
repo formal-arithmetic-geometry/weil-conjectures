@@ -208,6 +208,188 @@ private theorem transportedAdjunction_unit_diagram
   erw [← adj.unit.naturality_assoc p]
   simpa only [Functor.id_map] using hη
 
+/-- Precomposing a derived functor along the homotopy category gives a right Kan extension
+along the localization from cochain complexes. -/
+private theorem derivedTransport_isRightKanExtension
+    {D E : Type*} [Category D] [Category E] [Abelian D] [Abelian E]
+    [HasDerivedCategory D] [HasDerivedCategory E]
+    (l : D ⥤ E) [l.Additive]
+    (F : DerivedCategory D ⥤ DerivedCategory E)
+    (εh : DerivedCategory.Qh ⋙ F ⟶ l.mapHomotopyCategory (.up ℤ) ⋙ DerivedCategory.Qh)
+    (hderived : F.IsLeftDerivedFunctor εh (HomotopyCategory.quasiIso D (.up ℤ))) :
+    F.IsRightKanExtension
+      ({ app := fun P ↦ εh.app ((HomotopyCategory.quotient D (.up ℤ)).obj P)
+         naturality := fun _ _ f ↦ εh.naturality ((HomotopyCategory.quotient D (.up ℤ)).map f) } :
+        DerivedCategory.Q ⋙ F ⟶ l.mapHomologicalComplex (.up ℤ) ⋙ DerivedCategory.Q) := by
+  let lc := l.mapHomologicalComplex (.up ℤ)
+  let q := HomotopyCategory.quotient D (.up ℤ)
+  let ec : DerivedCategory.Q ⋙ F ⟶ lc ⋙ DerivedCategory.Q :=
+    { app := fun P ↦ εh.app (q.obj P)
+      naturality := fun P P' f ↦ εh.naturality (q.map f) }
+  have := Functor.IsLeftDerivedFunctor.isRightKanExtension F εh
+    (HomotopyCategory.quasiIso D (.up ℤ))
+  have := ModuleCat.kan_precomp_full q DerivedCategory.Qh _ F εh
+  change F.IsRightKanExtension ec
+  let i := DerivedCategory.quotientCompQhIso
+    (D)
+  let j : q ⋙ (l.mapHomotopyCategory (.up ℤ) ⋙ DerivedCategory.Qh) ≅ lc ⋙ DerivedCategory.Q :=
+    (Functor.associator _ _ _).symm ≪≫
+      Functor.isoWhiskerRight (l.mapHomotopyCategoryFactors (.up ℤ)) _ ≪≫
+      Functor.associator _ _ _ ≪≫
+      Functor.isoWhiskerLeft lc (DerivedCategory.quotientCompQhIso _)
+  let b := Functor.whiskerRight i.hom F ≫ ec
+  have hb : F.IsRightKanExtension b := by
+    apply (Functor.isRightKanExtension_iff_of_iso₂ _ b j (Iso.refl _) ?_).mp this
+    ext P
+    dsimp [b, j, i, ec]
+    change 𝟙 _ ≫ F.map (𝟙 _) ≫ εh.app (q.obj P) =
+      (𝟙 _ ≫ εh.app (q.obj P)) ≫ 𝟙 _ ≫
+        DerivedCategory.Qh.map (𝟙 _) ≫ 𝟙 _ ≫ 𝟙 _
+    erw [Functor.map_id, Functor.map_id]
+    simp only [Category.id_comp, Category.comp_id]
+    erw [Category.comp_id]
+  apply (Functor.isRightKanExtension_iff_postcomp₁
+    (𝟭 _) ((Functor.rightUnitor (q ⋙ DerivedCategory.Qh)) ≪≫ i) ec).mpr
+  apply Functor.isRightKanExtension_of_iso
+    (Functor.leftUnitor F).symm b _
+  ext P
+  simp only [Functor.comp_obj, Iso.symm_hom, Iso.trans_hom,
+    Functor.whiskerRight_comp, Category.assoc, NatTrans.comp_app, Functor.id_obj,
+    Functor.whiskerLeft_app, Functor.leftUnitor_inv_app, Functor.associator_inv_app,
+    Functor.whiskerRight_app, Functor.rightUnitor_hom_app, Functor.map_id,
+    Category.id_comp]
+  erw [Category.id_comp]
+  rfl
+
+/-- The unit of the transported derived adjunction is normalized, given the comparison of the
+transported derived functor with `F` on cochain complexes. -/
+private theorem derivedTransport_unit
+    {A B D E : Type*} [Category A] [Category B] [Category D] [Category E]
+    [Abelian A] [Abelian B] [Abelian D] [Abelian E]
+    [HasDerivedCategory A] [HasDerivedCategory B]
+    [HasDerivedCategory D] [HasDerivedCategory E]
+    (eR : A ≌ D) (eS0 : B ≌ E)
+    [eR.functor.Additive] [eS0.functor.Additive]
+    (L : A ⥤ B) (U : B ⥤ A) [L.Additive] [U.Additive]
+    [PreservesFiniteLimits U] [PreservesFiniteColimits U]
+    (l : D ⥤ E) (u : E ⥤ D) [l.Additive] [u.Additive]
+    [PreservesFiniteLimits u] [PreservesFiniteColimits u]
+    (adjI : L ⊣ U) (adjS : l ⊣ u)
+    (F : DerivedCategory D ⥤ DerivedCategory E)
+    (εh : DerivedCategory.Qh ⋙ F ⟶ l.mapHomotopyCategory (.up ℤ) ⋙ DerivedCategory.Qh)
+    (adjD : F ⊣ u.mapDerivedCategory)
+    (hunitAll : ∀ P : CochainComplex D ℤ,
+      adjD.unit.app (DerivedCategory.Q.obj P) ≫
+        u.mapDerivedCategory.map (εh.app ((HomotopyCategory.quotient D (.up ℤ)).obj P)) ≫
+          u.mapDerivedCategoryFactors.hom.app ((l.mapHomologicalComplex (.up ℤ)).obj P) =
+        DerivedCategory.Q.map ((adjS.mapHomologicalComplex (.up ℤ)).unit.app P))
+    (restriction : U ⋙ eR.functor ≅ eS0.functor ⋙ u)
+    (extension : L ⋙ eS0.functor ≅ eR.functor ⋙ l)
+    (htranspose : ∀ (M : A) (N : B) (f : L.obj M ⟶ N),
+      eR.functor.map (adjI.homEquiv M N f) ≫ restriction.hom.app N =
+        adjS.homEquiv _ _ (extension.inv.app M ≫ eS0.functor.map f))
+    (LF : DerivedCategory A ⥤ DerivedCategory B)
+    (ε : DerivedCategory.Q ⋙ LF ⟶ L.mapHomologicalComplex (.up ℤ) ⋙ DerivedCategory.Q)
+    (de : LF ⋙ eS0.functor.mapDerivedCategory ≅ eR.functor.mapDerivedCategory ⋙ F)
+    (P : CochainComplex A ℤ)
+    (hcomparison : eS0.functor.mapDerivedCategory.map (ε.app P) ≫
+        eS0.functor.mapDerivedCategoryFactors.hom.app ((L.mapHomologicalComplex (.up ℤ)).obj P) =
+      de.hom.app (DerivedCategory.Q.obj P) ≫
+        F.map (eR.functor.mapDerivedCategoryFactors.hom.app P) ≫
+          εh.app ((HomotopyCategory.quotient D (.up ℤ)).obj
+            ((eR.functor.mapHomologicalComplex (.up ℤ)).obj P)) ≫
+            DerivedCategory.Q.map
+              (((Functor.mapHomologicalComplexCompIso (Iso.refl (L ⋙ eS0.functor)) _).symm ≪≫
+                NatIso.mapHomologicalComplex extension _ ≪≫
+                Functor.mapHomologicalComplexCompIso (Iso.refl (eR.functor ⋙ l)) _).inv.app P)) :
+    (transportedAdjunction adjD de
+      (Functor.mapDerivedCategoryCompIso U eR.functor ≪≫
+        Functor.mapDerivedCategoryNatIso restriction ≪≫
+        (Functor.mapDerivedCategoryCompIso eS0.functor u).symm :
+          U.mapDerivedCategory ⋙ eR.functor.mapDerivedCategory ≅
+            eS0.functor.mapDerivedCategory ⋙ u.mapDerivedCategory)).unit.app
+        (DerivedCategory.Q.obj P) ≫ U.mapDerivedCategory.map (ε.app P) ≫
+          U.mapDerivedCategoryFactors.hom.app ((L.mapHomologicalComplex (.up ℤ)).obj P) =
+      DerivedCategory.Q.map ((adjI.mapHomologicalComplex (.up ℤ)).unit.app P) := by
+  let ER := eR.functor
+  let ES := eS0.functor
+  let ERc := ER.mapHomologicalComplex (.up ℤ)
+  let ESc := ES.mapHomologicalComplex (.up ℤ)
+  let EX := L.mapHomologicalComplex (.up ℤ)
+  let ERd := ER.mapDerivedCategory
+  let q := HomotopyCategory.quotient D (.up ℤ)
+  let ce : EX ⋙ ESc ≅ ERc ⋙ l.mapHomologicalComplex (.up ℤ) :=
+    (Functor.mapHomologicalComplexCompIso (Iso.refl (L ⋙ ES)) _).symm ≪≫
+      NatIso.mapHomologicalComplex extension _ ≪≫
+      Functor.mapHomologicalComplexCompIso (Iso.refl (ER ⋙ l)) _
+  let dr : U.mapDerivedCategory ⋙ ERd ≅ ES.mapDerivedCategory ⋙ u.mapDerivedCategory :=
+    Functor.mapDerivedCategoryCompIso U ER ≪≫
+      Functor.mapDerivedCategoryNatIso restriction ≪≫
+      (Functor.mapDerivedCategoryCompIso ES (u)).symm
+  let RI := U
+  let RS := u
+  let RSc := RS.mapHomologicalComplex (.up ℤ)
+  let rC := (Functor.mapHomologicalComplexCompIso (Iso.refl (RI ⋙ ER)) (.up ℤ)).symm ≪≫
+    NatIso.mapHomologicalComplex restriction (.up ℤ) ≪≫
+    Functor.mapHomologicalComplexCompIso (Iso.refl (ES ⋙ RS)) (.up ℤ)
+  have hOrd (M : A) :
+      ER.map ((adjI).unit.app M) ≫
+          restriction.hom.app (L.obj M) =
+        adjS.unit.app (ER.obj M) ≫
+          RS.map (extension.inv.app M) := by
+    have h := htranspose M (L.obj M) (𝟙 _)
+    simp only [Adjunction.homEquiv_unit, Functor.map_id] at h
+    erw [Category.comp_id, Category.comp_id] at h
+    exact h
+  have hOrdC : ERc.map (((adjI).mapHomologicalComplex
+        (.up ℤ)).unit.app P) ≫ rC.hom.app (EX.obj P) =
+      (adjS.mapHomologicalComplex (.up ℤ)).unit.app (ERc.obj P) ≫
+        RSc.map (ce.inv.app P) := by
+    ext n : 1
+    dsimp only [ERc, RSc, ER, RS, RI, EX, rC, ce,
+      Functor.mapHomologicalComplexCompIso, NatIso.mapHomologicalComplex,
+      NatTrans.mapHomologicalComplex, Functor.mapHomologicalComplex,
+      Iso.trans_hom, Iso.trans_inv, Iso.symm_hom, Iso.symm_inv,
+      NatTrans.comp_app, HomologicalComplex.comp_f]
+    simp only [Adjunction.mapHomologicalComplex_unit_app_f, Iso.refl_hom,
+      Iso.refl_inv, NatTrans.id_app]
+    erw [Category.id_comp, Category.comp_id, Category.id_comp, Category.comp_id]
+    exact hOrd (P.X n)
+  have hr := derived_square_fac RI ER ES RS restriction (EX.obj P)
+  change dr.hom.app _ ≫ _ ≫ _ = _ ≫ _ ≫ DerivedCategory.Q.map
+    (rC.hom.app (EX.obj P)) at hr
+  have hs := hunitAll (ERc.obj P)
+  let r := U.mapDerivedCategoryFactors.hom.app (EX.obj P)
+  let t := ER.mapDerivedCategoryFactors.hom.app
+    ((RI.mapHomologicalComplex (.up ℤ)).obj (EX.obj P)) ≫
+      DerivedCategory.Q.map (rC.hom.app (EX.obj P))
+  have hnormal : ER.mapDerivedCategoryFactors.hom.app P ≫
+      adjD.unit.app (DerivedCategory.Q.obj (ERc.obj P)) ≫
+        (u.mapDerivedCategory).map (εh.app (q.obj (ERc.obj P))) ≫
+          (u.mapDerivedCategory).map
+            (DerivedCategory.Q.map (ce.inv.app P)) ≫
+              RS.mapDerivedCategoryFactors.hom.app (ESc.obj (EX.obj P)) =
+      ERd.map (DerivedCategory.Q.map
+        (((adjI).mapHomologicalComplex (.up ℤ)).unit.app P)) ≫
+          t := by
+    erw [RS.mapDerivedCategoryFactors.hom.naturality (ce.inv.app P)]
+    dsimp only [Functor.comp_map]
+    have hs' := congrArg (fun f ↦ f ≫ DerivedCategory.Q.map (RSc.map (ce.inv.app P))) hs
+    simp only [Category.assoc] at hs'
+    erw [hs', ← DerivedCategory.Q.map_comp, ← hOrdC, DerivedCategory.Q.map_comp]
+    erw [← ER.mapDerivedCategoryFactors.hom.naturality_assoc
+      (((adjI).mapHomologicalComplex (.up ℤ)).unit.app P)]
+    rfl
+  exact transportedAdjunction_unit_diagram adjD de dr
+    (DerivedCategory.Q.obj P) _ (DerivedCategory.Q.obj (EX.obj P)) _ _ _ _
+    (DerivedCategory.Q.map
+      (((adjI).mapHomologicalComplex (.up ℤ)).unit.app P))
+    r (ε.app P) (ER.mapDerivedCategoryFactors.hom.app P)
+    (ES.mapDerivedCategoryFactors.hom.app (EX.obj P))
+    (DerivedCategory.Q.map (ce.inv.app P)) (εh.app (q.obj (ERc.obj P)))
+    (RS.mapDerivedCategoryFactors.hom.app (ESc.obj (EX.obj P))) t
+    hr hcomparison hnormal
+
 -- The proof transports universal localization data and its normalization diagrams.
 private theorem derivedTransport
     {A B D E : Type*} [Category A] [Category B] [Category D] [Category E]
@@ -310,43 +492,7 @@ private theorem derivedTransport
   have hε : Functor.whiskerRight ε ESd = δ := W.map_preimage δ
   refine ⟨LF0, ε, ?_, ?_, ?_⟩
   · apply (Functor.isLeftDerivedFunctor_iff_isRightKanExtension LF0 ε _).mpr
-    have hu := hderived
-    have := Functor.IsLeftDerivedFunctor.isRightKanExtension
-      F εh
-        (HomotopyCategory.quasiIso
-          (D) (.up ℤ))
-    have := ModuleCat.kan_precomp_full q DerivedCategory.Qh _ F εh
-    have hec : F.IsRightKanExtension ec := by
-      let i := DerivedCategory.quotientCompQhIso
-        (D)
-      let j : q ⋙ (l.mapHomotopyCategory (.up ℤ) ⋙ DerivedCategory.Qh) ≅ lc ⋙ DerivedCategory.Q :=
-        (Functor.associator _ _ _).symm ≪≫
-          Functor.isoWhiskerRight (l.mapHomotopyCategoryFactors (.up ℤ)) _ ≪≫
-          Functor.associator _ _ _ ≪≫
-          Functor.isoWhiskerLeft lc (DerivedCategory.quotientCompQhIso _)
-      let b := Functor.whiskerRight i.hom F ≫ ec
-      have hb : F.IsRightKanExtension b := by
-        apply (Functor.isRightKanExtension_iff_of_iso₂ _ b j (Iso.refl _) ?_).mp this
-        ext P
-        dsimp [b, j, i, ec]
-        change 𝟙 _ ≫ F.map (𝟙 _) ≫ εh.app (q.obj P) =
-          (𝟙 _ ≫ εh.app (q.obj P)) ≫ 𝟙 _ ≫
-            DerivedCategory.Qh.map (𝟙 _) ≫ 𝟙 _ ≫ 𝟙 _
-        erw [Functor.map_id, Functor.map_id]
-        simp only [Category.id_comp, Category.comp_id]
-        erw [Category.comp_id]
-      apply (Functor.isRightKanExtension_iff_postcomp₁
-        (𝟭 _) ((Functor.rightUnitor (q ⋙ DerivedCategory.Qh)) ≪≫ i) ec).mpr
-      apply Functor.isRightKanExtension_of_iso
-        (Functor.leftUnitor F).symm b _
-      ext P
-      simp only [Functor.comp_obj, Iso.symm_hom, Iso.trans_hom,
-        Functor.whiskerRight_comp, Category.assoc, NatTrans.comp_app, Functor.id_obj,
-        Functor.whiskerLeft_app, Functor.leftUnitor_inv_app, Functor.associator_inv_app,
-        Functor.whiskerRight_app, Functor.rightUnitor_hom_app, Functor.map_id,
-        Category.id_comp]
-      erw [Category.id_comp]
-      rfl
+    have hec : F.IsRightKanExtension ec := derivedTransport_isRightKanExtension l F εh hderived
     apply kan_transport ERc ESd ERd DerivedCategory.Q DerivedCategory.Q
       (EX ⋙ DerivedCategory.Q) (lc ⋙ DerivedCategory.Q) LF0 F
       ER.mapDerivedCategoryFactors fe de ε ec
@@ -368,39 +514,6 @@ private theorem derivedTransport
   · let ad := transportedAdjunction adjD de dr
     refine ⟨ad, ?_, dr, rfl, de, ?_, ?_⟩
     · intro P
-      let RI := U
-      let RS := u
-      let RSc := RS.mapHomologicalComplex (.up ℤ)
-      let rC := (Functor.mapHomologicalComplexCompIso (Iso.refl (RI ⋙ ER)) (.up ℤ)).symm ≪≫
-        NatIso.mapHomologicalComplex restriction (.up ℤ) ≪≫
-        Functor.mapHomologicalComplexCompIso (Iso.refl (ES ⋙ RS)) (.up ℤ)
-      have hOrd (M : A) :
-          ER.map ((adjI).unit.app M) ≫
-              restriction.hom.app (L.obj M) =
-            adjS.unit.app (ER.obj M) ≫
-              RS.map (extension.inv.app M) := by
-        have h := htranspose M (L.obj M) (𝟙 _)
-        simp only [Adjunction.homEquiv_unit, Functor.map_id] at h
-        erw [Category.comp_id, Category.comp_id] at h
-        exact h
-      have hOrdC : ERc.map (((adjI).mapHomologicalComplex
-            (.up ℤ)).unit.app P) ≫ rC.hom.app (EX.obj P) =
-          (adjS.mapHomologicalComplex (.up ℤ)).unit.app (ERc.obj P) ≫
-            RSc.map (ce.inv.app P) := by
-        ext n : 1
-        dsimp only [ERc, RSc, ER, RS, RI, EX, rC, ce,
-          Functor.mapHomologicalComplexCompIso, NatIso.mapHomologicalComplex,
-          NatTrans.mapHomologicalComplex, Functor.mapHomologicalComplex,
-          Iso.trans_hom, Iso.trans_inv, Iso.symm_hom, Iso.symm_inv,
-          NatTrans.comp_app, HomologicalComplex.comp_f]
-        simp only [Adjunction.mapHomologicalComplex_unit_app_f, Iso.refl_hom,
-          Iso.refl_inv, NatTrans.id_app]
-        erw [Category.id_comp, Category.comp_id, Category.id_comp, Category.comp_id]
-        exact hOrd (P.X n)
-      have hr := derived_square_fac RI ER ES RS restriction (EX.obj P)
-      change dr.hom.app _ ≫ _ ≫ _ = _ ≫ _ ≫ DerivedCategory.Q.map
-        (rC.hom.app (EX.obj P)) at hr
-      have hs := hunitAll (ERc.obj P)
       have hd := NatTrans.congr_app hε P
       change ESd.map (ε.app P) = _ at hd
       have hfe : fe.hom.app P = ES.mapDerivedCategoryFactors.hom.app (EX.obj P) ≫
@@ -418,10 +531,6 @@ private theorem derivedTransport
         rw [hfe]
         simp only [Category.assoc, ← Functor.map_comp, Iso.hom_inv_id_app]
         erw [Functor.map_id, Category.comp_id]
-      let r := U.mapDerivedCategoryFactors.hom.app (EX.obj P)
-      let t := ER.mapDerivedCategoryFactors.hom.app
-        ((RI.mapHomologicalComplex (.up ℤ)).obj (EX.obj P)) ≫
-          DerivedCategory.Q.map (rC.hom.app (EX.obj P))
       have hcomparison : ESd.map (ε.app P) ≫ ES.mapDerivedCategoryFactors.hom.app
           (EX.obj P) = de.hom.app (DerivedCategory.Q.obj P) ≫
             F.map (ER.mapDerivedCategoryFactors.hom.app P) ≫
@@ -432,32 +541,8 @@ private theorem derivedTransport
           Functor.associator_inv_app]
         simp only [Category.id_comp, Category.assoc]
         rw [hfe']
-      have hnormal : ER.mapDerivedCategoryFactors.hom.app P ≫
-          adjD.unit.app (DerivedCategory.Q.obj (ERc.obj P)) ≫
-            (u.mapDerivedCategory).map (ec.app (ERc.obj P)) ≫
-              (u.mapDerivedCategory).map
-                (DerivedCategory.Q.map (ce.inv.app P)) ≫
-                  RS.mapDerivedCategoryFactors.hom.app (ESc.obj (EX.obj P)) =
-          ERd.map (DerivedCategory.Q.map
-            (((adjI).mapHomologicalComplex (.up ℤ)).unit.app P)) ≫
-              t := by
-        erw [RS.mapDerivedCategoryFactors.hom.naturality (ce.inv.app P)]
-        dsimp only [Functor.comp_map]
-        have hs' := congrArg (fun f ↦ f ≫ DerivedCategory.Q.map (RSc.map (ce.inv.app P))) hs
-        simp only [Category.assoc] at hs'
-        erw [hs', ← DerivedCategory.Q.map_comp, ← hOrdC, DerivedCategory.Q.map_comp]
-        erw [← ER.mapDerivedCategoryFactors.hom.naturality_assoc
-          (((adjI).mapHomologicalComplex (.up ℤ)).unit.app P)]
-        rfl
-      exact transportedAdjunction_unit_diagram adjD de dr
-        (DerivedCategory.Q.obj P) _ (DerivedCategory.Q.obj (EX.obj P)) _ _ _ _
-        (DerivedCategory.Q.map
-          (((adjI).mapHomologicalComplex (.up ℤ)).unit.app P))
-        r (ε.app P) (ER.mapDerivedCategoryFactors.hom.app P)
-        (ES.mapDerivedCategoryFactors.hom.app (EX.obj P))
-        (DerivedCategory.Q.map (ce.inv.app P)) (ec.app (ERc.obj P))
-        (RS.mapDerivedCategoryFactors.hom.app (ESc.obj (EX.obj P))) t
-        hr hcomparison hnormal
+      exact derivedTransport_unit eR eS0 L U l u adjI adjS F εh adjD hunitAll restriction
+        extension htranspose LF0 ε de P hcomparison
     · intro P
       have hh := NatTrans.congr_app hε P
       dsimp [δ] at hh
