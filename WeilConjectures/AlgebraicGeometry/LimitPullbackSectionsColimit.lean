@@ -30,49 +30,43 @@ open CategoryTheory CategoryTheory.Limits Opposite
 
 namespace AlgebraicGeometry.Etale
 
-/-- The transition map `ρ_{i' i}` on sections over `V₀` of the pulled-back sheaves. -/
-private noncomputable def sectionsTransition {I : Type u} [Preorder I] (D : Iᵒᵖ ⥤ Scheme.{u})
-    (Λ : Type (u + 1)) [CommRing Λ] {i₀ : I}
-    (G : Sheaf (D.obj (op i₀)).smallEtaleTopology (ModuleCat.{u + 1} Λ))
-    (V₀ : (D.obj (op i₀)).Etale) {i i' : I} (h : i₀ ≤ i) (h' : i ≤ i') :
-    ((lowerStar (ModuleCat.{u + 1} Λ) (D.map (homOfLE h).op)).obj
-        ((upperStar (ModuleCat.{u + 1} Λ) (D.map (homOfLE h).op)).obj G)).obj.obj (op V₀) ⟶
-      ((lowerStar (ModuleCat.{u + 1} Λ) (D.map (homOfLE (h.trans h')).op)).obj
-        ((upperStar (ModuleCat.{u + 1} Λ) (D.map (homOfLE (h.trans h')).op)).obj G)).obj.obj
-          (op V₀) :=
-  ((Etale.lowerStar (ModuleCat.{u + 1} Λ) (D.map (homOfLE h).op)).map
-      ((Etale.upperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ)
-        (D.map (homOfLE h').op)).unit.app
-        ((Etale.upperStar (ModuleCat.{u + 1} Λ) (D.map (homOfLE h).op)).obj G)) ≫
-    (Etale.lowerStarComp (ModuleCat.{u + 1} Λ) (D.map (homOfLE h').op)
-      (D.map (homOfLE h).op) (D.map (homOfLE (h.trans h')).op)
+/-- `transitionMap% C D G V₀ h h' k` is the transition map `ρ_{i' i}` on sections over `V₀` of
+the pulled-back sheaves, for `h : i₀ ≤ i`, `h' : i ≤ i'` and `k : i₀ ≤ i'`. -/
+local macro "transitionMap% " C:term:max D:term:max G:term:max V₀:term:max h:term:max
+    h':term:max k:term:max : term =>
+  `(((Etale.lowerStar $C (($D).map (homOfLE $h).op)).map
+      ((Etale.upperStarLowerStarAdjunction $C
+        (($D).map (homOfLE $h').op)).unit.app
+        ((Etale.upperStar $C (($D).map (homOfLE $h).op)).obj $G)) ≫
+    (Etale.lowerStarComp $C (($D).map (homOfLE $h').op)
+      (($D).map (homOfLE $h).op) (($D).map (homOfLE $k).op)
       (by rw [← Functor.map_comp]; rfl)).hom.app _ ≫
-    (Etale.lowerStar (ModuleCat.{u + 1} Λ) (D.map (homOfLE (h.trans h')).op)).map
-      ((Etale.upperStarComp (ModuleCat.{u + 1} Λ) (D.map (homOfLE h').op)
-        (D.map (homOfLE h).op) (D.map (homOfLE (h.trans h')).op)
-        (by rw [← Functor.map_comp]; rfl)).inv.app G)).hom.app (op V₀)
+    (Etale.lowerStar $C (($D).map (homOfLE $k).op)).map
+      ((Etale.upperStarComp $C (($D).map (homOfLE $h').op)
+        (($D).map (homOfLE $h).op) (($D).map (homOfLE $k).op)
+        (by rw [← Functor.map_comp]; rfl)).inv.app $G)).hom.app (op $V₀))
 
-/-- The map `ρ_i` from sections over `V_i` to sections over the limit. -/
-private noncomputable def sectionsToLimit {I : Type u} [Preorder I] {D : Iᵒᵖ ⥤ Scheme.{u}}
-    (c : Cone D) (Λ : Type (u + 1)) [CommRing Λ] {i₀ : I}
-    (G : Sheaf (D.obj (op i₀)).smallEtaleTopology (ModuleCat.{u + 1} Λ))
-    (V₀ : (D.obj (op i₀)).Etale) {i : I} (h : i₀ ≤ i) :
-    ((lowerStar (ModuleCat.{u + 1} Λ) (D.map (homOfLE h).op)).obj
-        ((upperStar (ModuleCat.{u + 1} Λ) (D.map (homOfLE h).op)).obj G)).obj.obj (op V₀) ⟶
-      ((lowerStar (ModuleCat.{u + 1} Λ) (c.π.app (op i₀))).obj
-        ((upperStar (ModuleCat.{u + 1} Λ) (c.π.app (op i₀))).obj G)).obj.obj (op V₀) :=
-  ((Etale.lowerStar (ModuleCat.{u + 1} Λ) (D.map (homOfLE h).op)).map
-      ((Etale.upperStarLowerStarAdjunction (ModuleCat.{u + 1} Λ) (c.π.app (op i))).unit.app
-        ((Etale.upperStar (ModuleCat.{u + 1} Λ) (D.map (homOfLE h).op)).obj G)) ≫
-    (Etale.lowerStarComp (ModuleCat.{u + 1} Λ) (c.π.app (op i))
-      (D.map (homOfLE h).op) (c.π.app (op i₀)) (c.w (homOfLE h).op).symm).hom.app _ ≫
-    (Etale.lowerStar (ModuleCat.{u + 1} Λ) (c.π.app (op i₀))).map
-      ((Etale.upperStarComp (ModuleCat.{u + 1} Λ) (c.π.app (op i))
-        (D.map (homOfLE h).op) (c.π.app (op i₀))
-        (c.w (homOfLE h).op).symm).inv.app G)).hom.app (op V₀)
+/-- `limitMap% C D c G V₀ i₀ i h` is the map `ρ_i` from sections over `V_i` to sections over the
+limit, for `h : i₀ ≤ i`. -/
+local macro "limitMap% " C:term:max D:term:max c:term:max G:term:max V₀:term:max i₀:term:max
+    i:term:max h:term:max : term =>
+  `(((Etale.lowerStar $C (($D).map (homOfLE $h).op)).map
+      ((Etale.upperStarLowerStarAdjunction $C (($c).π.app (op $i))).unit.app
+        ((Etale.upperStar $C (($D).map (homOfLE $h).op)).obj $G)) ≫
+    (Etale.lowerStarComp $C (($c).π.app (op $i))
+      (($D).map (homOfLE $h).op) (($c).π.app (op $i₀)) (($c).w (homOfLE $h).op).symm).hom.app _ ≫
+    (Etale.lowerStar $C (($c).π.app (op $i₀))).map
+      ((Etale.upperStarComp $C (($c).π.app (op $i))
+        (($D).map (homOfLE $h).op) (($c).π.app (op $i₀))
+        (($c).w (homOfLE $h).op).symm).inv.app $G)).hom.app (op $V₀))
 
-/-- The statement of `limit_pullback_sections_colimit`, phrased with `sectionsTransition` and
-`sectionsToLimit`. -/
+/-- `stageSections% C D G V₀ h` is the module of sections of `G_i` over `V_i`, for `h : i₀ ≤ i`. -/
+local macro "stageSections% " C:term:max D:term:max G:term:max V₀:term:max h:term:max : term =>
+  `(((Etale.lowerStar $C (($D).map (homOfLE $h).op)).obj
+      ((Etale.upperStar $C (($D).map (homOfLE $h).op)).obj $G)).obj.obj (op $V₀))
+
+/-- The statement of `limit_pullback_sections_colimit`, written with `transitionMap%`,
+`limitMap%` and `stageSections%`; it elaborates to the same term. -/
 private theorem limit_pullback_sections_colimit_aux {I : Type u} [Preorder I]
     [IsDirected I (· ≤ ·)]
     (D : Iᵒᵖ ⥤ Scheme.{u}) [∀ {i j : Iᵒᵖ} (f : i ⟶ j), IsAffineHom (D.map f)]
@@ -80,19 +74,29 @@ private theorem limit_pullback_sections_colimit_aux {I : Type u} [Preorder I]
     (c : Cone D) (hc : IsLimit c) (Λ : Type (u + 1)) [CommRing Λ] (i₀ : I)
     (G : Sheaf (D.obj (op i₀)).smallEtaleTopology (ModuleCat.{u + 1} Λ))
     (V₀ : (D.obj (op i₀)).Etale) [IsAffine V₀.left] :
-    (∀ (i : I) (h : i₀ ≤ i) s, sectionsTransition D Λ G V₀ h (le_refl i) s = s) ∧
-    (∀ (i i' i'' : I) (h : i₀ ≤ i) (h' : i ≤ i') (h'' : i' ≤ i'') s,
-      sectionsTransition D Λ G V₀ (h.trans h') h'' (sectionsTransition D Λ G V₀ h h' s) =
-        sectionsTransition D Λ G V₀ h (h'.trans h'') s) ∧
-    (∀ (i i' : I) (h : i₀ ≤ i) (h' : i ≤ i') s,
-      sectionsToLimit c Λ G V₀ (h.trans h') (sectionsTransition D Λ G V₀ h h' s) =
-        sectionsToLimit c Λ G V₀ h s) ∧
+    (∀ (i : I) (h : i₀ ≤ i) (s : stageSections% (ModuleCat.{u + 1} Λ) D G V₀ h),
+      (transitionMap% (ModuleCat.{u + 1} Λ) D G V₀ h (le_refl i) h) s = s) ∧
+    (∀ (i i' i'' : I) (h : i₀ ≤ i) (h' : i ≤ i') (h'' : i' ≤ i'')
+      (s : stageSections% (ModuleCat.{u + 1} Λ) D G V₀ h),
+      (transitionMap% (ModuleCat.{u + 1} Λ) D G V₀ (h.trans h') h'' ((h.trans h').trans h''))
+        ((transitionMap% (ModuleCat.{u + 1} Λ) D G V₀ h h' (h.trans h')) s) =
+      (transitionMap% (ModuleCat.{u + 1} Λ) D G V₀ h (h'.trans h'') ((h.trans h').trans h''))
+        s) ∧
+    (∀ (i i' : I) (h : i₀ ≤ i) (h' : i ≤ i')
+      (s : stageSections% (ModuleCat.{u + 1} Λ) D G V₀ h),
+      (limitMap% (ModuleCat.{u + 1} Λ) D c G V₀ i₀ i' (h.trans h'))
+        ((transitionMap% (ModuleCat.{u + 1} Λ) D G V₀ h h' (h.trans h')) s) =
+      (limitMap% (ModuleCat.{u + 1} Λ) D c G V₀ i₀ i h) s) ∧
     (∀ t : ((Etale.lowerStar (ModuleCat.{u + 1} Λ) (c.π.app (op i₀))).obj
         ((Etale.upperStar (ModuleCat.{u + 1} Λ) (c.π.app (op i₀))).obj G)).obj.obj (op V₀),
-      ∃ (i : I) (h : i₀ ≤ i) (s : _), sectionsToLimit c Λ G V₀ h s = t) ∧
-    (∀ (i : I) (h : i₀ ≤ i) s s', sectionsToLimit c Λ G V₀ h s = sectionsToLimit c Λ G V₀ h s' →
+      ∃ (i : I) (h : i₀ ≤ i) (s : stageSections% (ModuleCat.{u + 1} Λ) D G V₀ h),
+        (limitMap% (ModuleCat.{u + 1} Λ) D c G V₀ i₀ i h) s = t) ∧
+    (∀ (i : I) (h : i₀ ≤ i) (s s' : stageSections% (ModuleCat.{u + 1} Λ) D G V₀ h),
+      (limitMap% (ModuleCat.{u + 1} Λ) D c G V₀ i₀ i h) s =
+        (limitMap% (ModuleCat.{u + 1} Λ) D c G V₀ i₀ i h) s' →
       ∃ (i' : I) (h' : i ≤ i'),
-        sectionsTransition D Λ G V₀ h h' s = sectionsTransition D Λ G V₀ h h' s') := by
+        (transitionMap% (ModuleCat.{u + 1} Λ) D G V₀ h h' (h.trans h')) s =
+          (transitionMap% (ModuleCat.{u + 1} Λ) D G V₀ h h' (h.trans h')) s') := by
     let J := {i : I // i₀ ≤ i}
     let S : J → ModuleCat.{u + 1} Λ := fun i ↦
       ((lowerStar (ModuleCat.{u + 1} Λ) (D.map (homOfLE i.property).op)).obj
@@ -101,8 +105,10 @@ private theorem limit_pullback_sections_colimit_aux {I : Type u} [Preorder I]
     let T : ModuleCat.{u + 1} Λ := ((lowerStar (ModuleCat.{u + 1} Λ) (c.π.app (op i₀))).obj
       ((upperStar (ModuleCat.{u + 1} Λ) (c.π.app (op i₀))).obj G)).obj.obj (op V₀)
     let μ : ∀ {i j : J}, (i ⟶ j) → (S i ⟶ S j) := fun {i j} f ↦
-      sectionsTransition D Λ G V₀ i.property (show i.val ≤ j.val from leOfHom f)
-    let τ : ∀ i : J, S i ⟶ T := fun i ↦ sectionsToLimit c Λ G V₀ i.property
+      transitionMap% (ModuleCat.{u + 1} Λ) D G V₀ i.property
+        (show i.val ≤ j.val from leOfHom f) j.property
+    let τ : ∀ i : J, S i ⟶ T := fun i ↦
+      limitMap% (ModuleCat.{u + 1} Λ) D c G V₀ i₀ i.val i.property
     obtain ⟨F, B, e, eB, hm, ht⟩ := exists_pullbackSections_diagram D c Λ i₀ G V₀
     obtain ⟨hB⟩ := nonempty_isColimit_pullbackSections D c hc Λ i₀ G V₀ F B e eB hm ht
     change ∀ (i j : J) (f : i ⟶ j), (e i).inv ≫ F.map f ≫ (e j).hom = μ f at hm
@@ -126,8 +132,9 @@ private theorem limit_pullback_sections_colimit_aux {I : Type u} [Preorder I]
       rw [← Category.assoc (F.map f) (B.ι.app j) eB.hom, B.w f]
     refine ⟨?_, ?_, ?_, ?_, ?_⟩
     · intro i h s
-      change μ (𝟙 (⟨i, h⟩ : J)) s = s
-      rw [hμid]
+      have t0 : transitionMap% (ModuleCat.{u + 1} Λ) D G V₀ h (le_refl i) h = 𝟙 _ :=
+        hμid ⟨i, h⟩
+      rw [t0]
       rfl
     · intro i i' i'' h h' h'' s
       let a : J := ⟨i, h⟩
@@ -135,20 +142,23 @@ private theorem limit_pullback_sections_colimit_aux {I : Type u} [Preorder I]
       let d : J := ⟨i'', (h.trans h').trans h''⟩
       let f : a ⟶ b := homOfLE h'
       let g : b ⟶ d := homOfLE h''
-      have t1 : sectionsTransition D Λ G V₀ h h' ≫ sectionsTransition D Λ G V₀ (h.trans h') h'' =
-          sectionsTransition D Λ G V₀ h (h'.trans h'') := hμcomp f g
-      rw [← ConcreteCategory.comp_apply, t1]
+      have t1 : transitionMap% (ModuleCat.{u + 1} Λ) D G V₀ h h' (h.trans h') ≫
+          transitionMap% (ModuleCat.{u + 1} Λ) D G V₀ (h.trans h') h'' ((h.trans h').trans h'') =
+          transitionMap% (ModuleCat.{u + 1} Λ) D G V₀ h (h'.trans h'') ((h.trans h').trans h'') :=
+        hμcomp f g
+      erw [← ConcreteCategory.comp_apply, t1]
     · intro i i' h h' s
       let a : J := ⟨i, h⟩
       let b : J := ⟨i', h.trans h'⟩
       let f : a ⟶ b := homOfLE h'
-      have t2 : sectionsTransition D Λ G V₀ h h' ≫ sectionsToLimit c Λ G V₀ (h.trans h') =
-          sectionsToLimit c Λ G V₀ h := hτ f
-      rw [← ConcreteCategory.comp_apply, t2]
+      have t2 : transitionMap% (ModuleCat.{u + 1} Λ) D G V₀ h h' (h.trans h') ≫
+          limitMap% (ModuleCat.{u + 1} Λ) D c G V₀ i₀ i' (h.trans h') =
+          limitMap% (ModuleCat.{u + 1} Λ) D c G V₀ i₀ i h := hτ f
+      erw [← ConcreteCategory.comp_apply, t2]
     · intro t
       obtain ⟨i, x, hx⟩ := Concrete.isColimit_exists_rep F hB (eB.inv t)
       refine ⟨i.val, i.property, (e i).hom x, ?_⟩
-      change τ i ((e i).hom x) = t
+      rw [show limitMap% (ModuleCat.{u + 1} Λ) D c G V₀ i₀ i.val i.property = τ i from rfl]
       rw [← ht i]
       have hex : (e i).inv ((e i).hom x) = x :=
         ConcreteCategory.congr_hom (e i).hom_inv_id x
@@ -163,7 +173,7 @@ private theorem limit_pullback_sections_colimit_aux {I : Type u} [Preorder I]
         apply (ConcreteCategory.bijective_of_isIso eB.hom).1
         change (eB.hom) (B.ι.app a ((e a).inv s)) =
           (eB.hom) (B.ι.app a ((e a).inv s'))
-        change (τ a) s = (τ a) s' at hs
+        rw [show limitMap% (ModuleCat.{u + 1} Λ) D c G V₀ i₀ i h = τ a from rfl] at hs
         change ((e a).inv ≫ B.ι.app a ≫ eB.hom) s =
           ((e a).inv ≫ B.ι.app a ≫ eB.hom) s'
         rw [ht a]
@@ -172,8 +182,9 @@ private theorem limit_pullback_sections_colimit_aux {I : Type u} [Preorder I]
         (Concrete.isColimit_rep_eq_iff_exists F hB ((e a).inv s) ((e a).inv s')).mp hrep
       have hfg : f = g := Subsingleton.elim _ _
       subst g
-      refine ⟨j.val, leOfHom f, ?_⟩
-      change μ f s = μ f s'
+      have hij : i ≤ j.val := leOfHom f
+      refine ⟨j.val, hij, ?_⟩
+      rw [show transitionMap% (ModuleCat.{u + 1} Λ) D G V₀ h hij (h.trans hij) = μ f from rfl]
       rw [← hm a j f]
       exact congrArg (e j).hom hj
 
@@ -334,7 +345,6 @@ theorem limit_pullback_sections_colimit {I : Type u} [Preorder I] [IsDirected I 
             ((Etale.upperStarComp (ModuleCat.{u + 1} Λ) (D.map (homOfLE h').op)
               (D.map (homOfLE h).op) (D.map (homOfLE (h.trans h')).op)
               (by rw [← Functor.map_comp]; rfl)).inv.app G)).hom.app (op V₀) s') := by
-  set_option maxRecDepth 2000 in
-    exact limit_pullback_sections_colimit_aux D c hc Λ i₀ G V₀
+  exact limit_pullback_sections_colimit_aux D c hc Λ i₀ G V₀
 
 end AlgebraicGeometry.Etale
