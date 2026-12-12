@@ -146,7 +146,9 @@ theorem tower_chernScalar_pullback
         Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom, scalarSingleCounit,
         NatTrans.comp_app, Functor.whiskerRight_app, Functor.whiskerLeft_app,
         lineComparison] at h ⊢
-      (convert h using 1; rfl)
+      convert h using 1
+      · rfl
+      · with_unfolding_all rfl
     have hs := scalar_shift_endpoint cY.scalar.T cX.scalar.T
       d.pull.mapDerivedCategory (SpTowerShriek.pull l E b g) κ
       ((d.pull.mapDerivedCategorySingleFunctor 0).hom.app cY.rootModule ≫
