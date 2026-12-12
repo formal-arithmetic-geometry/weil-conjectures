@@ -17581,6 +17581,7 @@ public import WeilConjectures.EtaleCohomology.Purity.Smooth.DiagonalBaseChangeIs
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.DiagonalOrientation
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.DiagonalOrientationBaseChange
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.DiagonalOrientationCoefficients
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.DiagonalOrientationCoefficientsCup
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.DiagonalOrientationCoefficientsFrame
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.DiagonalOrientationCoefficientsTensor
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.DiagonalOrientationReduction
@@ -17640,7 +17641,6 @@ public import WeilConjectures.EtaleCohomology.Purity.Smooth.ProjectiveLineTraceB
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.RankOneLocal
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.Rational
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.Reduction
-public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionCupProduct
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionFrameClass
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionKummerClass
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionKummerClassIso
@@ -17654,6 +17654,7 @@ public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionTateShiftDa
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionTateTwist
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionTateTwistIntegersModPow
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionTateTwistZero
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionTensorShift
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionUnitComparison
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.RegularImmersion
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.RegularImmersionBaseChange

@@ -1,0 +1,217 @@
+/-
+Copyright (c) 2026 Claude. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Claude
+-/
+module
+
+public import WeilConjectures.CategoryTheory.Right.RightExactTensorShiftCancellation
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.DiagonalOrientationCoefficientsCup
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionFrameClass
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionMonoidalSupported
+
+/-!
+# The tensor comparison of the reduction of coefficients commutes with the shifts
+
+Let `Ψ = - ⊗ᴸ_Λ Λ'` be the derived extension of scalars along a surjection `ρ : Λ →+* Λ'` with
+principal kernel, with the shift structure of a left adjoint
+(`AlgebraicGeometry.Etale.derivedExtendScalarsCommShift`). Its tensor comparison
+`Ψ(K ⊗ᴸ M) ≅ Ψ K ⊗ᴸ Ψ M` (`AlgebraicGeometry.Etale.derivedExtendScalarsDerivedTensorIso`) is
+compatible with `K⟦a⟧ ⊗ᴸ M⟦b⟧ ≅ (K ⊗ᴸ M)⟦a + b⟧`
+(`AlgebraicGeometry.Etale.reductionMonoidalSupportedCoefficientChange_tensorIsoCommShift`): the
+counit of `Ψ` as a left derived functor commutes with the shifts
+(`CategoryTheory.Functor.commShift_leftDerivedFunctorCounit_of_adjunction`), hence so does its
+tensor comparison in each variable
+(`CategoryTheory.Functor.commShift_leftDerivedTensorComparisonLeft`).
+
+Hence the reduction commutes with the cup products with supports as soon as the identifications
+`Ψ Λ_U(m) ≅ Λ'_U(m)` are compatible with the products of the Tate twists
+(`Etale.reductionSupportedCoefficientChange_mapSupportedClass_cupWithSupportsTateObject`), and it
+preserves the Kummer boundaries if moreover its Tate shift datum is given by these identifications
+and they are compatible with the restrictions to basic opens
+(`Etale.reductionSupportedCoefficientChange_preservesKummerBoundaries_of_twistObjectAddIso`).
+-/
+
+@[expose] public section
+
+universe u
+
+open CategoryTheory Limits MonoidalCategory
+
+open scoped CategoryTheory.Functor
+
+attribute [local instance high] SymmetricCategory.toBraidedCategory
+attribute [local instance 20000] AlgebraicGeometry.Etale.sheafBraidedCategory
+attribute [local instance] CategoryTheory.Functor.postcompose_left_commShift
+  CategoryTheory.Functor.postcompose_right_commShift
+  CategoryTheory.Functor.precompose_left_commShift
+  CategoryTheory.Functor.precompose_right_commShift
+
+namespace AlgebraicGeometry.Etale
+
+open Scheme
+
+set_option hygiene false in
+/-- The derived category `D(X_ét, Λ)` of étale sheaves of `Λ`-modules on `X`. -/
+local notation "𝐃(" X ", " Λ ")" =>
+  _root_.DerivedCategory (Sheaf (Scheme.smallEtaleTopology X) (ModuleCat.{u + 1} Λ))
+
+variable {Λ Λ' : Type (u + 1)} [CommRing Λ] [CommRing Λ'] {ρ : Λ →+* Λ'} {a : Λ}
+  (hρ : Function.Surjective ρ) (ha : RingHom.ker ρ = Ideal.span {a})
+
+attribute [local instance] derivedExtendScalarsCommShift
+
+/-- The counit `Qh ⋙ Ψ ⟶ (Λ' ⊗_Λ -) ⋙ Qh` of the derived extension of scalars commutes with the
+shifts. -/
+instance commShift_derivedExtendScalarsCounit (X : Scheme.{u}) :
+    NatTrans.CommShift (derivedExtendScalarsCounit hρ ha X) ℤ :=
+  have := preservesKFlatQuasiIso_extendScalars hρ ha X
+  Functor.commShift_leftDerivedFunctorCounit_of_adjunction _ _
+    (Sheaf.extendScalarsAdjunction X.smallEtaleTopology ρ)
+
+
+open Functor.OplaxMonoidal in
+/-- The comonoidal structure of `Ψ` is the tensor comparison of the left derived functor of the
+extension of scalars. Stating it for `Ψ` with the monoidal structure of the left derived functor
+keeps the kernel from unfolding the monoidal structure. -/
+lemma δ_derivedExtendScalars (X : Scheme.{u}) (M N : 𝐃(X, Λ)) :
+    have := preservesKFlatQuasiIso_extendScalars hρ ha X
+    letI : (derivedExtendScalars hρ ha X).Monoidal :=
+      (Sheaf.extendScalars X.smallEtaleTopology ρ).leftDerivedFunctorMonoidal
+    δ (derivedExtendScalars hρ ha X) M N =
+      ((Sheaf.extendScalars X.smallEtaleTopology ρ).leftDerivedTensorComparison.app M).app N :=
+  have := preservesKFlatQuasiIso_extendScalars hρ ha X
+  (Sheaf.extendScalars X.smallEtaleTopology ρ).leftDerivedFunctorMonoidal_δ M N
+
+/-- `Ψ(M ⊗ᴸ N) ≅ Ψ M ⊗ᴸ Ψ N` is the tensor comparison of the left derived functor of the extension
+of scalars. -/
+lemma derivedExtendScalarsDerivedTensorIso_hom_eq_leftDerivedTensorComparison (X : Scheme.{u})
+    (M N : 𝐃(X, Λ)) :
+    have := preservesKFlatQuasiIso_extendScalars hρ ha X
+    (derivedExtendScalarsDerivedTensorIso hρ ha X M N).hom =
+      ((Sheaf.extendScalars X.smallEtaleTopology ρ).leftDerivedTensorComparison.app M).app N := by
+  rw [derivedExtendScalarsDerivedTensorIso_hom, derivedExtendScalarsMonoidal_eq]
+  exact δ_derivedExtendScalars hρ ha X M N
+
+section Monoidal
+
+variable [Finite Λ] [Finite Λ'] [HasTateTwist Λ] [HasTateTwist Λ']
+
+/-- **The tensor comparison of the reduction of coefficients commutes with the shifts**:
+`Ψ(K ⊗ᴸ M) ≅ Ψ K ⊗ᴸ Ψ M` is compatible with `K⟦a⟧ ⊗ᴸ M⟦b⟧ ≅ (K ⊗ᴸ M)⟦a + b⟧`. -/
+theorem reductionMonoidalSupportedCoefficientChange_tensorIsoCommShift
+    (τ : DerivedExtendScalarsTateShiftData Λ Λ' hρ ha) (U : Scheme.{u}) :
+    letI : ((reductionMonoidalSupportedCoefficientChange hρ ha τ).functor U).CommShift ℤ :=
+      derivedExtendScalarsCommShift hρ ha U
+    (reductionMonoidalSupportedCoefficientChange hρ ha τ).TensorIsoCommShift U := by
+  intro K M b c
+  have := preservesKFlatQuasiIso_extendScalars hρ ha U
+  let : (Sheaf.extendScalars U.smallEtaleTopology ρ).leftDerivedFunctor.CommShift ℤ :=
+    derivedExtendScalarsCommShift hρ ha U
+  have : NatTrans.CommShift (Sheaf.extendScalars U.smallEtaleTopology ρ).leftDerivedFunctorCounit
+      ℤ :=
+    commShift_derivedExtendScalarsCounit hρ ha U
+  have hl := Functor.commShift_leftDerivedTensorComparisonLeft
+    (Sheaf.extendScalars U.smallEtaleTopology ρ)
+  have hr := Functor.commShift_leftDerivedTensorComparisonRight
+    (Sheaf.extendScalars U.smallEtaleTopology ρ)
+  have h := Functor.comparison_tensorShift _ _ _
+    (Sheaf.extendScalars U.smallEtaleTopology ρ).leftDerivedTensorComparison hl hr K M b c
+  simp only [MonoidalSupportedCoefficientChange.tensorMap_eq, derivedTensorShiftIso, Iso.trans_hom,
+    Iso.symm_hom, Iso.app_hom, Iso.app_inv, Functor.mapIso_hom, derivedTensorHom, Category.assoc]
+  erw [derivedExtendScalarsDerivedTensorIso_hom_eq_leftDerivedTensorComparison,
+    derivedExtendScalarsDerivedTensorIso_hom_eq_leftDerivedTensorComparison]
+  exact h
+
+end Monoidal
+
+section Reduction
+
+attribute [local instance] HasInvertibleExponent.opens
+
+variable [Finite Λ] [Finite Λ'] [NeZero (ringChar Λ)] [NeZero (ringChar Λ')]
+  (τ : DerivedExtendScalarsTateShiftData Λ Λ' hρ ha)
+
+/-- **The reduction of coefficients commutes with the cup products with supports**
+(`AlgebraicGeometry.Etale.cupWithSupportsTateObject`), provided
+* `hτ`: its Tate shift datum `τ` is `Ψ(Λ_U(m)[2m]) ≅ (Ψ Λ_U(m))[2m] ≅ Λ'_U(m)[2m]`
+  (`AlgebraicGeometry.Etale.derivedExtendScalarsTateShiftIso`);
+* `hadd`: `Ψ Λ_U(m) ≅ Λ'_U(m)` (`AlgebraicGeometry.Etale.derivedExtendScalarsTateObjectIso`) is
+  compatible with the products `Λ_U(m) ⊗ᴸ Λ_U(m') ≅ Λ_U(m + m')`.
+
+This is the hypothesis `hcup` of
+`AlgebraicGeometry.Etale.reductionSupportedCoefficientChange_preservesKummerBoundaries`. -/
+theorem reductionSupportedCoefficientChange_mapSupportedClass_cupWithSupportsTateObject
+    (hτ : ∀ (U : Scheme.{u}) [HasInvertibleExponent Λ U] [HasInvertibleExponent Λ' U] (m : ℤ),
+      (τ.iso U m).hom =
+        ((derivedExtendScalars hρ ha U).commShiftIso (2 * m)).hom.app _ ≫
+          (derivedExtendScalarsTateObjectIso hρ ha U m).hom⟦2 * m⟧')
+    (hadd : ∀ (U : Scheme.{u}) [HasInvertibleExponent Λ U] [HasInvertibleExponent Λ' U]
+      (m m' : ℤ),
+      (derivedExtendScalars hρ ha U).map (HasTateTwist.twistObjectAddIso (Λ := Λ) U m m').hom ≫
+          (derivedExtendScalarsTateObjectIso hρ ha U (m + m')).hom =
+        (reductionMonoidalSupportedCoefficientChange hρ ha τ).tensorMap
+            (derivedExtendScalarsTateObjectIso hρ ha U m).hom
+            (derivedExtendScalarsTateObjectIso hρ ha U m').hom ≫
+          (HasTateTwist.twistObjectAddIso (Λ := Λ') U m m').hom)
+    {U Z₁ Z₂ Z : Scheme.{u}} [HasInvertibleExponent Λ U] [HasInvertibleExponent Λ' U]
+    (i₁ : Z₁ ⟶ U) (i₂ : Z₂ ⟶ U) (i : Z ⟶ U) [IsClosedImmersion i₁] [IsClosedImmersion i₂]
+    [IsClosedImmersion i] (h : Set.range i.base = Set.range i₁.base ∩ Set.range i₂.base)
+    (m m' : ℤ)
+    (α : constantComplex Λ U ⟶ (R(i₁)_![ModuleCat.{u + 1} Λ]).obj
+      ((R(i₁)^![Λ]).obj ((tateObject Λ U m)⟦2 * m⟧)))
+    (β : constantComplex Λ U ⟶ (R(i₂)_![ModuleCat.{u + 1} Λ]).obj
+      ((R(i₂)^![Λ]).obj ((tateObject Λ U m')⟦2 * m'⟧))) :
+    (reductionSupportedCoefficientChange hρ ha τ).mapSupportedClass i
+        ((reductionSupportedCoefficientChange hρ ha τ).tateShiftIso U (m + m'))
+        (cupWithSupportsTateObject Λ i₁ i₂ i h α β) =
+      cupWithSupportsTateObject Λ' i₁ i₂ i h
+        ((reductionSupportedCoefficientChange hρ ha τ).mapSupportedClass i₁
+          ((reductionSupportedCoefficientChange hρ ha τ).tateShiftIso U m) α)
+        ((reductionSupportedCoefficientChange hρ ha τ).mapSupportedClass i₂
+          ((reductionSupportedCoefficientChange hρ ha τ).tateShiftIso U m') β) := by
+  let Φ := reductionMonoidalSupportedCoefficientChange hρ ha τ
+  let : (Φ.functor U).CommShift ℤ := derivedExtendScalarsCommShift hρ ha U
+  exact Φ.mapSupportedClass_cupWithSupportsTateObject i₁ i₂ i h
+    (Φ.map_constantComplexDiagonal_comp_tensorMap U) m m'
+    (Φ.map_shiftTateObjectAddIso_hom_comp_tateShiftIso U (derivedExtendScalarsTateObjectIso hρ ha U)
+      (hτ U) (reductionMonoidalSupportedCoefficientChange_tensorIsoCommShift hρ ha τ U) m m'
+      (hadd U m m')) α β
+
+/-- **The reduction of coefficients preserves the Kummer boundaries**, hence carries frame classes
+to frame classes, provided
+* `hτ`: its Tate shift datum `τ` is `Ψ(Λ_U(m)[2m]) ≅ (Ψ Λ_U(m))[2m] ≅ Λ'_U(m)[2m]`;
+* `hσ`: the identifications `Ψ Λ_U(1) ≅ Λ'_U(1)` are compatible with the restrictions to the
+  basic opens `U_f`;
+* `hadd`: the identifications `Ψ Λ_U(m) ≅ Λ'_U(m)` are compatible with the products of the Tate
+  twists. -/
+theorem reductionSupportedCoefficientChange_preservesKummerBoundaries_of_twistObjectAddIso
+    (hτ : ∀ (U : Scheme.{u}) [HasInvertibleExponent Λ U] [HasInvertibleExponent Λ' U] (m : ℤ),
+      (τ.iso U m).hom =
+        ((derivedExtendScalars hρ ha U).commShiftIso (2 * m)).hom.app _ ≫
+          (derivedExtendScalarsTateObjectIso hρ ha U m).hom⟦2 * m⟧')
+    (hσ : ∀ (U : Scheme.{u}) [HasInvertibleExponent Λ U] [HasInvertibleExponent Λ' U]
+      (f : Γ(U, ⊤)), (derivedExtendScalars hρ ha (U.basicOpen f)).map
+          (leftDerivedUpperStarTateObjectIso (Λ := Λ) (U.basicOpen f).ι 1).hom ≫
+            (derivedExtendScalarsTateObjectIso hρ ha (U.basicOpen f) 1).hom =
+        (derivedExtendScalarsPullbackIso hρ ha (U.basicOpen f).ι).hom.app _ ≫
+          (L(((U.basicOpen f).ι)^*[ModuleCat.{u + 1} Λ'])).map
+            (derivedExtendScalarsTateObjectIso hρ ha U 1).hom ≫
+            (leftDerivedUpperStarTateObjectIso (Λ := Λ') (U.basicOpen f).ι 1).hom)
+    (hadd : ∀ (U : Scheme.{u}) [HasInvertibleExponent Λ U] [HasInvertibleExponent Λ' U]
+      (m m' : ℤ),
+      (derivedExtendScalars hρ ha U).map (HasTateTwist.twistObjectAddIso (Λ := Λ) U m m').hom ≫
+          (derivedExtendScalarsTateObjectIso hρ ha U (m + m')).hom =
+        (reductionMonoidalSupportedCoefficientChange hρ ha τ).tensorMap
+            (derivedExtendScalarsTateObjectIso hρ ha U m).hom
+            (derivedExtendScalarsTateObjectIso hρ ha U m').hom ≫
+          (HasTateTwist.twistObjectAddIso (Λ := Λ') U m m').hom) :
+    (reductionSupportedCoefficientChange hρ ha τ).PreservesKummerBoundaries :=
+  reductionSupportedCoefficientChange_preservesKummerBoundaries hρ ha τ
+    (fun X _ _ ↦ derivedExtendScalarsConstantComplexIso_eq hρ ha X) hτ hσ
+    (reductionSupportedCoefficientChange_mapSupportedClass_cupWithSupportsTateObject hρ ha τ hτ
+      hadd)
+
+end Reduction
+
+end AlgebraicGeometry.Etale
