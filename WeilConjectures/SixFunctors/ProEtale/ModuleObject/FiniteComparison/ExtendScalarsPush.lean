@@ -12,6 +12,7 @@ public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.ExtendScalars
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.NonFlatPullCube
 public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.RestrictScalarsMate
+public import WeilConjectures.SixFunctors.ProEtale.ModuleObject.FiniteComparison.RestrictScalarsCube
 
 /-!
 # (Push) for finite coefficient maps in the two models of finite coefficients
@@ -34,14 +35,18 @@ derived extensions of scalars are mates of the identifications of the restrictio
 (`ProEtale.mateEquiv_finiteCoefficientDerivedEquivalenceSheafExtendScalarsIso_hom`). By the
 converse cube law of mates (`CategoryTheory.mateEquiv_app_cube_converse`), the compatibility of
 the two (Pull) isomorphisms follows from the compatibility of the commutations of the
-restrictions of scalars with the derived pullbacks (`FiniteCoefficientRestrictScalarsCube`).
+restrictions of scalars with the derived pullbacks
+(`ProEtale.finiteCoefficientDerivedUpperStarIso_comap_cube`).
 
 ## Main results
 
 * `ProEtale.finiteCoefficientDerivedUpperStarExtendScalarsIso_cube`: the two (Pull)
-  isomorphisms correspond under `Φ`, given `FiniteCoefficientRestrictScalarsCube`.
+  isomorphisms correspond under `Φ`.
 * `ProEtale.nonempty_arrowIso_derivedUpperStarExtendScalarsPushHom_finiteCoefficient`: the two
-  (Push) comparisons are isomorphic arrows under `Φ`, given `FiniteCoefficientRestrictScalarsCube`.
+  (Push) comparisons are isomorphic arrows under `Φ`.
+* `ProEtale.isIso_derivedUpperStarExtendScalarsPushHom_app_finiteCoefficient_of_finiteType`:
+  (Push) for finite coefficient maps in the condensed model, for morphisms of schemes of finite
+  type over a field and complexes whose image under `Φ` lies in `Dᵇctf`.
 -/
 
 @[expose] public section
@@ -60,43 +65,15 @@ variable {T T' : Type} [TopologicalSpace T] [CommRing T] [IsTopologicalRing T]
   [DiscreteTopology T] [Finite T] [TopologicalSpace T'] [CommRing T'] [IsTopologicalRing T']
   [DiscreteTopology T'] [Finite T'] (ρ : T →+* T') {X Y : Scheme.{u}} (h : X ⟶ Y)
 
-/-- The compatibility of the commutations of the restrictions of scalars with the derived
-pullbacks along `h`, in the two models of finite coefficients, with the identifications
-`Φ = finiteCoefficientDerivedEquivalence` (which commute with the restrictions of scalars by
-`finiteCoefficientDerivedEquivalenceComapIso` and with the derived pullbacks by
-`finiteCoefficientDerivedUpperStarIso`): for every module object `K` over `T̲'_Y`, the two
-composites `Lh^* Φ_T (Res K) ⟶ Res Φ_{T'} (Lh^* K)` agree. -/
-def FiniteCoefficientRestrictScalarsCube : Prop :=
-  letI := ρ.ulift.toAlgebra
-  ∀ K : DerivedCategory (Mod (Sheaf (ProEt.topology Y) Ab.{u + 1})
-      (condensedRingObj (Profinite.continuousMapRingObj.{u} T') Y)),
-    (finiteCoefficientDerivedUpperStarIso T h).inv.app
-        (D(Mod.comap (coefficientMap (Profinite.continuousMapRingObjMap.{u} ρ
-          continuous_of_discreteTopology) Y)).obj K) ≫
-      (finiteCoefficientModEquivalence X T).functor.mapDerivedCategory.map
-        ((derivedComapLeftDerivedUpperStarIso (Profinite.continuousMapRingObjMap.{u} ρ
-          continuous_of_discreteTopology) h).hom.app K) ≫
-      (finiteCoefficientDerivedEquivalenceComapIso X ρ).hom.app
-        (L((h)^*⟦Profinite.continuousMapRingObj.{u} T'⟧).obj K) =
-    L((h)^*[ModuleCat.{u + 1} (ULift.{u + 1} T)]).map
-        ((finiteCoefficientDerivedEquivalenceComapIso Y ρ).hom.app K) ≫
-      (leftDerivedUpperStarRestrictScalarsIso
-        (algebraMap (ULift.{u + 1} T) (ULift.{u + 1} T')) h).hom.app
-          ((finiteCoefficientModEquivalence Y T').functor.mapDerivedCategory.obj K) ≫
-      D(sheafCompose (ProEt.topology X)
-        (ModuleCat.restrictScalars.{u + 1} (algebraMap (ULift.{u + 1} T) (ULift.{u + 1} T')))).map
-        ((finiteCoefficientDerivedUpperStarIso T' h).inv.app K)
 variable {ρ h}
 
-/-- **The two (Pull) isomorphisms correspond under `Φ`**: given
-`FiniteCoefficientRestrictScalarsCube ρ h`, the commutation of the derived extension of scalars
+/-- **The two (Pull) isomorphisms correspond under `Φ`**: the commutation of the derived extension of scalars
 of module objects with `Lh^*` (`derivedUpperStarExtendScalarsIso`) and that of pro-étale sheaves
 of modules (`leftDerivedUpperStarExtendScalarsIso`) are compatible with the identifications
 `finiteCoefficientDerivedUpperStarIso` and
 `finiteCoefficientDerivedEquivalenceSheafExtendScalarsIso`.
 This is the converse cube law of mates along the adjunctions `L(Ext) ⊣ Res`. -/
 theorem finiteCoefficientDerivedUpperStarExtendScalarsIso_cube
-    (H : FiniteCoefficientRestrictScalarsCube ρ h)
     (M : DerivedCategory (Mod (Sheaf (ProEt.topology Y) Ab.{u + 1})
       (condensedRingObj (Profinite.continuousMapRingObj.{u} T) Y))) :
     letI := ρ.ulift.toAlgebra
@@ -134,7 +111,7 @@ theorem finiteCoefficientDerivedUpperStarExtendScalarsIso_cube
       simp only [mateEquiv_derivedUpperStarExtendScalarsIso_hom,
         mateEquiv_finiteCoefficientDerivedEquivalenceSheafExtendScalarsIso_hom,
         mateEquiv_leftDerivedUpperStarExtendScalarsIso_inv]
-      exact H K) M
+      exact finiteCoefficientDerivedUpperStarIso_comap_cube ρ h K) M
   rw [← cancel_epi ((leftDerivedUpperStarExtendScalarsIso (ULift.{u + 1} T) (ULift.{u + 1} T')
     h).inv.app ((finiteCoefficientModEquivalence Y T).functor.mapDerivedCategory.obj M)),
     Iso.inv_hom_id_app_assoc]
@@ -142,13 +119,11 @@ theorem finiteCoefficientDerivedUpperStarExtendScalarsIso_cube
   simp [← Functor.map_comp]
 
 
-/-- **(Push) for finite coefficient maps in the two models of finite coefficients.** Given
-`FiniteCoefficientRestrictScalarsCube ρ h`, the image under `Φ_{T'}` of the comparison
+/-- **(Push) for finite coefficient maps in the two models of finite coefficients.** The image under `Φ_{T'}` of the comparison
 `(Rh_* K)_{T'} ⟶ Rh_*(K_{T'})` of module objects over `T̲`
 (`derivedUpperStarExtendScalarsPushHom`) and the comparison of pro-étale sheaves of modules
 (`rightDerivedLowerStarExtendScalarsMap`) at `Φ_T K` are isomorphic arrows. -/
 theorem nonempty_arrowIso_derivedUpperStarExtendScalarsPushHom_finiteCoefficient
-    (H : FiniteCoefficientRestrictScalarsCube ρ h)
     (K : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
       (condensedRingObj (Profinite.continuousMapRingObj.{u} T) X))) :
     letI := ρ.ulift.toAlgebra
@@ -173,10 +148,36 @@ theorem nonempty_arrowIso_derivedUpperStarExtendScalarsPushHom_finiteCoefficient
     (finiteCoefficientDerivedUpperStarIso T h) (finiteCoefficientDerivedUpperStarIso T' h)
     (finiteCoefficientDerivedEquivalenceSheafExtendScalarsIso Y ρ).symm
     (finiteCoefficientDerivedEquivalenceSheafExtendScalarsIso X ρ).symm
-    (finiteCoefficientDerivedUpperStarExtendScalarsIso_cube H)
+    (fun M ↦ finiteCoefficientDerivedUpperStarExtendScalarsIso_cube M)
     (finiteCoefficientDerivedPushHom T h) rfl (finiteCoefficientDerivedPushHom T' h) rfl K
     inferInstance inferInstance
   rw [Adjunction.exchangeRight_eq_mateEquiv, Adjunction.exchangeRight_eq_mateEquiv] at key
   exact key
+
+/-- **(Push) for finite coefficient maps in the condensed model.** Let `ρ : T →+* T'` be a
+homomorphism of finite discrete commutative rings and `h : X ⟶ Y` a morphism of schemes of finite
+type over a field `k`. For a module object `K` over `T̲` on `X` whose image under
+`Φ = finiteCoefficientDerivedEquivalence` lies in `Dᵇctf(X_proét, T)`, the comparison
+`(Rh_* K)_{T'} ⟶ Rh_*(K_{T'})` (`derivedUpperStarExtendScalarsPushHom`) is an isomorphism. Under
+`Φ` it is the comparison of pro-étale sheaves of modules
+(`nonempty_arrowIso_derivedUpperStarExtendScalarsPushHom_finiteCoefficient`), an isomorphism by
+`isIso_rightDerivedLowerStarExtendScalarsMap_app_of_finiteType`. -/
+theorem isIso_derivedUpperStarExtendScalarsPushHom_app_finiteCoefficient_of_finiteType
+    {k : Type u} [Field k] (aX : X ⟶ Spec (.of k)) (aY : Y ⟶ Spec (.of k))
+    [LocallyOfFiniteType aX] [QuasiCompact aX] [LocallyOfFiniteType aY] [QuasiCompact aY]
+    (hh : h ≫ aY = aX)
+    {K : DerivedCategory (Mod (Sheaf (ProEt.topology X) Ab.{u + 1})
+      (condensedRingObj (Profinite.continuousMapRingObj.{u} T) X))}
+    (hK : DerivedCategory.constructibleFiniteTor (ModuleCat.{u + 1} (ULift.{u + 1} T)) X
+      ((finiteCoefficientModEquivalence X T).functor.mapDerivedCategory.obj K)) :
+    IsIso ((derivedUpperStarExtendScalarsPushHom (Profinite.continuousMapRingObjMap.{u} ρ
+      continuous_of_discreteTopology) h).app K) := by
+  let := ρ.ulift.toAlgebra
+  obtain ⟨e⟩ := nonempty_arrowIso_derivedUpperStarExtendScalarsPushHom_finiteCoefficient
+    (ρ := ρ) (h := h) K
+  have := isIso_rightDerivedLowerStarExtendScalarsMap_app_of_finiteType (ULift.{u + 1} T)
+    (ULift.{u + 1} T') h aX aY hh hK
+  have := ((MorphismProperty.isomorphisms _).arrow_mk_iso_iff e).2 this
+  exact isIso_of_reflects_iso _ (finiteCoefficientModEquivalence Y T').functor.mapDerivedCategory
 
 end AlgebraicGeometry.ProEtale
