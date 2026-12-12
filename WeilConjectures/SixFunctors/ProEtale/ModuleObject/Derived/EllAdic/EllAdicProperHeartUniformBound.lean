@@ -308,19 +308,19 @@ private theorem continuous_closure_le_ind (ℓ : ℕ) [Fact ℓ.Prime]
   let P : ObjectProperty _ := IsConstantModelConstructible Λ X
   let Q := ObjectProperty.ind.{u + 1} P
   have hR : (∃ E : IntermediateField ℚ_[ℓ] (PadicAlgCl ℓ), FiniteDimensional ℚ_[ℓ] E ∧
-      Profinite.padicSubfieldCondensedRing ℓ F.1 = Profinite.padicSubfieldCondensedRing ℓ E) ∨
-      Profinite.padicSubfieldCondensedRing ℓ F.1 = Profinite.padicAlgClCondensedRing ℓ :=
-    Or.inl ⟨F.1, F.2, rfl⟩
+      Profinite.padicSubfieldCondensedRing ℓ F.val = Profinite.padicSubfieldCondensedRing ℓ E) ∨
+      Profinite.padicSubfieldCondensedRing ℓ F.val = Profinite.padicAlgClCondensedRing ℓ :=
+    Or.inl ⟨F.val, F.property, rfl⟩
   have hfp : P ≤ ObjectProperty.isFinitelyPresentable.{u + 1} _ :=
     fun M hM ↦ ((indHeart_fullFaithfulness ℓ X).1 F).1 ⟨M, hM⟩
-  have hcoeff := (coefficientHeart_closure ℓ (Profinite.padicSubfieldCondensedRing ℓ F.1) hR).2 X
+  have hcoeff := (coefficientHeart_closure ℓ (Profinite.padicSubfieldCondensedRing ℓ F.val) hR).2 X
   let : Abelian (ConstantModelConstructible Λ X) := hcoeff.2.2.2.1.some
   let : PreservesFiniteColimits P.ι := hcoeff.2.2.2.2.2.1
   have hsmall := coefficientHeart_essentiallySmall ℓ
-    (Profinite.padicSubfieldCondensedRing.{u} ℓ F.1) hR X
+    (Profinite.padicSubfieldCondensedRing.{u} ℓ F.val) hR X
   have hpres := canonicalPresentation_of_finitePresentation Λ X hsmall
     (fun A ↦ hfp A.obj A.property)
-  have hker := assertions_of_ring ℓ (Profinite.padicSubfieldCondensedRing ℓ F.1) hR X hpres
+  have hker := assertions_of_ring ℓ (Profinite.padicSubfieldCondensedRing ℓ F.val) hR X hpres
   have : Q.IsClosedUnderKernels := ⟨by
     rintro _ ⟨S, c, hc, hS⟩
     exact Q.prop_of_iso (hc.conePointUniqueUpToIso (kernelIsKernel S)).symm

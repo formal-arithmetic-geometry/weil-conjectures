@@ -138,7 +138,7 @@ theorem topologicalKrullDim_compl_add_one_le_of_dense {X : Type*} [TopologicalSp
   · rw [topologicalKrullDim_eq_krullDim_specializationOrder (X := (Uᶜ : Set X)),
       krullDim_eq_bot]
     simp
-  have : Nonempty X := ⟨hE.some.1⟩
+  have : Nonempty X := ⟨hE.some.val⟩
   rw [topologicalKrullDim_eq_krullDim_specializationOrder (X := (Uᶜ : Set X)),
     krullDim_eq_iSup_height_of_nonempty, ← WithBot.coe_one, ← WithBot.coe_add, ENat.iSup_add]
   let oX := specializationOrder X
@@ -150,12 +150,12 @@ theorem topologicalKrullDim_compl_add_one_le_of_dense {X : Type*} [TopologicalSp
     refine @lt_of_le_of_ne X oX _ _ ?_ fun h ↦ (@ne_of_lt _ oC.toPreorder _ _ hab) (Subtype.ext h)
     exact (IsInducing.subtypeVal.specializes_iff (x := b) (y := a)).2 hle
   refine WithBot.coe_le_coe.2 (iSup_le fun a ↦ ?_)
-  obtain ⟨η, -, hη, hηa⟩ := isClosed_univ.exists_maximal_specializes (Set.mem_univ a.1)
+  obtain ⟨η, -, hη, hηa⟩ := isClosed_univ.exists_maximal_specializes (Set.mem_univ a.val)
   have hηU : η ∈ U :=
     mem_of_dense_of_forall_specializes_eq hU hd fun y hy ↦ hη y trivial hy
-  have hlt : @LT.lt X oX.toLT a.1 η :=
-    @lt_of_le_of_ne X oX _ _ hηa fun h ↦ a.2 (by rw [h]; exact hηU)
-  calc @height _ oC.toPreorder a + 1 ≤ @height X oX.toPreorder a.1 + 1 := by
+  have hlt : @LT.lt X oX.toLT a.val η :=
+    @lt_of_le_of_ne X oX _ _ hηa fun h ↦ a.property (by rw [h]; exact hηU)
+  calc @height _ oC.toPreorder a + 1 ≤ @height X oX.toPreorder a.val + 1 := by
         gcongr
         exact @height_le_height_apply_of_strictMono _ X oC.toPreorder oX.toPreorder _ hmono a
     _ ≤ @height X oX.toPreorder η := @height_add_one_le X oX.toPreorder _ _ hlt

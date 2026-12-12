@@ -42,18 +42,19 @@ If `θA E n` is an isomorphism for all finite coefficient rings `𝒪_E ⧸ ℓ�
 and `θ` are isomorphisms. -/
 theorem isIso_app_of_squareCompatible_of_isIso_app_integersModPow
     {FA GA : ∀ (E : FiniteIntermediateField ℓ) (n : ℕ),
-      Dᵇc(X)⟦Profinite.integersModPowRingObj ℓ E.1 n⟧ ⥤
-        Dᵇc(Y)⟦Profinite.integersModPowRingObj ℓ E.1 n⟧}
+      Dᵇc(X)⟦Profinite.integersModPowRingObj ℓ E.val n⟧ ⥤
+        Dᵇc(Y)⟦Profinite.integersModPowRingObj ℓ E.val n⟧}
     {FO GO : ∀ E : FiniteIntermediateField ℓ,
-      Dᵇc(X)⟦Profinite.padicIntegersRingObj ℓ E.1⟧ ⥤ Dᵇc(Y)⟦Profinite.padicIntegersRingObj ℓ E.1⟧}
+      Dᵇc(X)⟦Profinite.padicIntegersRingObj ℓ E.val⟧ ⥤ Dᵇc(Y)⟦Profinite.padicIntegersRingObj ℓ
+          E.val⟧}
     {FE GE : ∀ E : FiniteIntermediateField ℓ,
       PadicSubfieldConstructible X ℓ E ⥤ PadicSubfieldConstructible Y ℓ E}
     {F G : PadicAlgClConstructible X ℓ ⥤ PadicAlgClConstructible Y ℓ}
     {θA : ∀ E n, FA E n ⟶ GA E n} {θO : ∀ E, FO E ⟶ GO E} {θE : ∀ E, FE E ⟶ GE E} {θ : F ⟶ G}
-    {ιFA : ∀ E n, FO E ⋙ boundedConstructibleIntegersModPowReduction Y ℓ E.1 n ≅
-      boundedConstructibleIntegersModPowReduction X ℓ E.1 n ⋙ FA E n}
-    {ιGA : ∀ E n, GO E ⋙ boundedConstructibleIntegersModPowReduction Y ℓ E.1 n ≅
-      boundedConstructibleIntegersModPowReduction X ℓ E.1 n ⋙ GA E n}
+    {ιFA : ∀ E n, FO E ⋙ boundedConstructibleIntegersModPowReduction Y ℓ E.val n ≅
+      boundedConstructibleIntegersModPowReduction X ℓ E.val n ⋙ FA E n}
+    {ιGA : ∀ E n, GO E ⋙ boundedConstructibleIntegersModPowReduction Y ℓ E.val n ≅
+      boundedConstructibleIntegersModPowReduction X ℓ E.val n ⋙ GA E n}
     {ιFO : ∀ E, FO E ⋙ boundedConstructibleExtendScalars Y ℓ E ≅
       boundedConstructibleExtendScalars X ℓ E ⋙ FE E}
     {ιGO : ∀ E, GO E ⋙ boundedConstructibleExtendScalars Y ℓ E ≅
@@ -66,7 +67,7 @@ theorem isIso_app_of_squareCompatible_of_isIso_app_integersModPow
     (hθA : ∀ E n K, IsIso ((θA E n).app K)) :
     (∀ E K, IsIso ((θO E).app K)) ∧ (∀ E K, IsIso ((θE E).app K)) ∧ ∀ K, IsIso (θ.app K) := by
   have hθO : ∀ E K, IsIso ((θO E).app K) := fun E ↦
-    isIso_app_of_squareCompatible_integersModPowReduction ℓ E.1 one_ne_zero (hA E 1)
+    isIso_app_of_squareCompatible_integersModPowReduction ℓ E.val one_ne_zero (hA E 1)
       fun _ ↦ hθA E 1 _
   have hθE : ∀ E K, IsIso ((θE E).app K) := fun E ↦
     isIso_app_of_squareCompatible_extendScalars ℓ E (hO E) (hθO E)

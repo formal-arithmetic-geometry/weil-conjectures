@@ -52,7 +52,7 @@ lemma exists_mem_forall_apply_eq [Algebra.IsAlgebraic F Ω] (x : Ω) :
   have : ExpChar Ω (ringExpChar F) :=
     expChar_of_injective_algebraMap (algebraMap F Ω).injective _
   obtain ⟨n, y, hy⟩ := IsPurelyInseparable.pow_mem (separableClosure F Ω) (ringExpChar F) x
-  refine ⟨_, y.2, fun τ hτ ↦ iterateFrobenius_inj Ω (ringExpChar F) n ?_⟩
+  refine ⟨_, y.property, fun τ hτ ↦ iterateFrobenius_inj Ω (ringExpChar F) n ?_⟩
   rw [iterateFrobenius_def, iterateFrobenius_def, ← map_pow, ← hy]
   exact hτ
 

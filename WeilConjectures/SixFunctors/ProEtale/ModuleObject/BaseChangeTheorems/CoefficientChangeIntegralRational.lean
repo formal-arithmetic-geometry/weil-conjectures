@@ -67,9 +67,9 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).
 `E ⊗ᴸ_{𝒪_E} BC_sq(K₀)` of the integral base-change morphism and the base-change morphism of
 `Dᵇc(-)⟦E⟧` at `E ⊗ᴸ_{𝒪_E} K₀` are isomorphic arrows. -/
 theorem nonempty_arrowIso_boundedConstructibleBaseChange_integralToRational
-    (sq : CommSq g' f' f g) (K₀ : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧) :
+    (sq : CommSq g' f' f g) (K₀ : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧) :
     Nonempty (Arrow.mk ((boundedConstructibleExtendScalars Y'.left ℓ E).map
-        ((PadicIntegersRingObj.boundedConstructibleBaseChange ℓ E.1 sq).app K₀)) ≅
+        ((PadicIntegersRingObj.boundedConstructibleBaseChange ℓ E.val sq).app K₀)) ≅
       Arrow.mk ((ContinuousMapRingObj.boundedConstructibleBaseChange ℓ E sq).app
         ((boundedConstructibleExtendScalars X.left ℓ E).obj K₀))) := by
   have : QuasiCompact f.left := by
@@ -87,20 +87,20 @@ theorem nonempty_arrowIso_boundedConstructibleBaseChange_integralToRational
   have ha := K₀.property.1.1.choose_spec
   let a := K₀.property.1.1.choose
   have : K₀.obj.IsGE a := ha
-  have : ((g'.left)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧.leftDerivedFunctor.obj
+  have : ((g'.left)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧.leftDerivedFunctor.obj
       K₀.obj).IsGE a := isGE_leftDerivedUpperStar_obj _ g'.left K₀.obj a
   have H : DerivedPullIsoCompCoherence (padicIntegersRingObjToContinuousMapRingObj.{u} ℓ E) :=
     derivedPullIsoCompCoherence _
   have key := nonempty_arrowIso_boundedConstructibleBaseChange_extendScalars
     (padicIntegersRingObjToContinuousMapRingObj ℓ E) ℓ H sq
-    (fun K ↦ PadicIntegersRingObj.boundedConstructible_rightDerivedLowerStar_obj ℓ E.1 f K)
-    (fun K ↦ PadicIntegersRingObj.boundedConstructible_rightDerivedLowerStar_obj ℓ E.1 f' K)
+    (fun K ↦ PadicIntegersRingObj.boundedConstructible_rightDerivedLowerStar_obj ℓ E.val f K)
+    (fun K ↦ PadicIntegersRingObj.boundedConstructible_rightDerivedLowerStar_obj ℓ E.val f' K)
     (fun K ↦ ContinuousMapRingObj.boundedConstructible_rightDerivedLowerStar_obj ℓ E f K)
     (fun K ↦ ContinuousMapRingObj.boundedConstructible_rightDerivedLowerStar_obj ℓ E f' K)
     (fun K ↦ boundedConstructible_derivedExtendScalars_obj X.left ℓ E K)
     (fun K ↦ boundedConstructible_derivedExtendScalars_obj Y'.left ℓ E K)
-    (PadicIntegersRingObj.boundedConstructibleBaseChange ℓ E.1 sq)
-    (PadicIntegersRingObj.boundedConstructibleBaseChange_eq_exchangeRight ℓ E.1 sq)
+    (PadicIntegersRingObj.boundedConstructibleBaseChange ℓ E.val sq)
+    (PadicIntegersRingObj.boundedConstructibleBaseChange_eq_exchangeRight ℓ E.val sq)
     (ContinuousMapRingObj.boundedConstructibleBaseChange ℓ E sq)
     (ContinuousMapRingObj.boundedConstructibleBaseChange_eq_exchangeRight ℓ E sq) K₀ ?h₁ ?h₂
   -- Compare the concrete and generic coefficient instances by proof irrelevance without
@@ -108,7 +108,7 @@ theorem nonempty_arrowIso_boundedConstructibleBaseChange_integralToRational
   case h₁ => exact_mod_proofs isIso_derivedPushHom_app_padicIntegers_of_isGE ℓ E f.left K₀.obj a
   case h₂ =>
     exact_mod_proofs isIso_derivedPushHom_app_padicIntegers_of_isGE ℓ E f'.left
-      ((g'.left)^*⟦Profinite.padicIntegersRingObj ℓ E.1⟧.leftDerivedFunctor.obj K₀.obj) a
+      ((g'.left)^*⟦Profinite.padicIntegersRingObj ℓ E.val⟧.leftDerivedFunctor.obj K₀.obj) a
   exact key
 
 end AlgebraicGeometry.ProEtale.CondensedRing

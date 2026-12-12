@@ -65,9 +65,9 @@ lemma centreMap_centreι : centreMap f I ≫ centreι X I = centreι X' (I.comap
 /-- The zero ideal of `Z'` contains the pullback of the zero ideal of `Z`. -/
 lemma siteIdeal_map_appLE_le_bot_centreMap
     ⦃U' : (centre X' (I.comap f.left)).left.AffineZariskiSite⦄
-    ⦃U : (centre X I).left.AffineZariskiSite⦄ (hU : U'.1 ≤ (centreMap f I).left ⁻¹ᵁ U.1) :
+    ⦃U : (centre X I).left.AffineZariskiSite⦄ (hU : U'.val ≤ (centreMap f I).left ⁻¹ᵁ U.val) :
     ((⊥ : (centre X I).left.IdealSheafData).siteIdeal U).map
-        ((centreMap f I).left.appLE U.1 U'.1 hU).hom ≤
+        ((centreMap f I).left.appLE U.val U'.val hU).hom ≤
       (⊥ : (centre X' (I.comap f.left)).left.IdealSheafData).siteIdeal U' :=
   IdealSheafData.siteIdeal_map_appLE_le_of_le_map bot_le hU
 
@@ -89,8 +89,8 @@ noncomputable abbrev centreDeformationModelHom :
 
 /-- The ideal `f^* I` contains the pullback of `I`, chart by chart. -/
 lemma siteIdeal_map_appLE_le_comap ⦃U' : X'.left.AffineZariskiSite⦄
-    ⦃U : X.left.AffineZariskiSite⦄ (hU : U'.1 ≤ f.left ⁻¹ᵁ U.1) :
-    (I.siteIdeal U).map (f.left.appLE U.1 U'.1 hU).hom ≤ (I.comap f.left).siteIdeal U' :=
+    ⦃U : X.left.AffineZariskiSite⦄ (hU : U'.val ≤ f.left ⁻¹ᵁ U.val) :
+    (I.siteIdeal U).map (f.left.appLE U.val U'.val hU).hom ≤ (I.comap f.left).siteIdeal U' :=
   IdealSheafData.siteIdeal_map_appLE_le_of_le_map (I.le_map_comap f.left) hU
 
 /-- The map `N_{Z'} X' ⟶ N_Z X` of special fibres of the deformations to the normal cones induced
@@ -112,7 +112,7 @@ section Generic
 variable {Y : Over (Spec (.of k))} (g : X ⟶ Y) {I : Y.left.IdealSheafData}
   {J : X.left.IdealSheafData}
   (hJ : ∀ ⦃U' : X.left.AffineZariskiSite⦄ ⦃U : Y.left.AffineZariskiSite⦄
-    (hU : U'.1 ≤ g.left ⁻¹ᵁ U.1), (I.siteIdeal U).map (g.left.appLE U.1 U'.1 hU).hom ≤
+    (hU : U'.val ≤ g.left ⁻¹ᵁ U.val), (I.siteIdeal U).map (g.left.appLE U.val U'.val hU).hom ≤
       J.siteIdeal U')
 
 /-- The morphism of geometric generic fibres lies over `Spec Ω`. -/
@@ -136,11 +136,11 @@ lemma isPullback_deformationModel_ε_deformationGenericMap :
 lemma deformationGenericMap_comp {W : Over (Spec (.of k))} (h : W ⟶ X)
     {K : W.left.IdealSheafData}
     (hK : ∀ ⦃U' : W.left.AffineZariskiSite⦄ ⦃U : X.left.AffineZariskiSite⦄
-      (hU : U'.1 ≤ h.left ⁻¹ᵁ U.1), (J.siteIdeal U).map (h.left.appLE U.1 U'.1 hU).hom ≤
+      (hU : U'.val ≤ h.left ⁻¹ᵁ U.val), (J.siteIdeal U).map (h.left.appLE U.val U'.val hU).hom ≤
         K.siteIdeal U')
     (hKI : ∀ ⦃U' : W.left.AffineZariskiSite⦄ ⦃U : Y.left.AffineZariskiSite⦄
-      (hU : U'.1 ≤ (h ≫ g).left ⁻¹ᵁ U.1),
-      (I.siteIdeal U).map ((h ≫ g).left.appLE U.1 U'.1 hU).hom ≤ K.siteIdeal U') :
+      (hU : U'.val ≤ (h ≫ g).left ⁻¹ᵁ U.val),
+      (I.siteIdeal U).map ((h ≫ g).left.appLE U.val U'.val hU).hom ≤ K.siteIdeal U') :
     deformationGenericMap h hK k' ≫ deformationGenericMap g hJ k' =
       deformationGenericMap (h ≫ g) hKI k' := by
   refine pullback.hom_ext (?_ : _ ≫ deformationGenericToTotal Y I k' =
@@ -190,10 +190,10 @@ instance [Smooth f.left] : Smooth (centreMap f I).left :=
 lemma _root_.AlgebraicGeometry.Scheme.IdealSheafData.deformationSpaceMap_eq_of_eq
     {Y Y' : Scheme.{u}} {h h' : Y' ⟶ Y} (e : h = h') {I : Y.IdealSheafData}
     {J : Y'.IdealSheafData}
-    (hJ : ∀ ⦃U' : Y'.AffineZariskiSite⦄ ⦃U : Y.AffineZariskiSite⦄ (hU : U'.1 ≤ h ⁻¹ᵁ U.1),
-      (I.siteIdeal U).map (h.appLE U.1 U'.1 hU).hom ≤ J.siteIdeal U')
-    (hJ' : ∀ ⦃U' : Y'.AffineZariskiSite⦄ ⦃U : Y.AffineZariskiSite⦄ (hU : U'.1 ≤ h' ⁻¹ᵁ U.1),
-      (I.siteIdeal U).map (h'.appLE U.1 U'.1 hU).hom ≤ J.siteIdeal U') :
+    (hJ : ∀ ⦃U' : Y'.AffineZariskiSite⦄ ⦃U : Y.AffineZariskiSite⦄ (hU : U'.val ≤ h ⁻¹ᵁ U.val),
+      (I.siteIdeal U).map (h.appLE U.val U'.val hU).hom ≤ J.siteIdeal U')
+    (hJ' : ∀ ⦃U' : Y'.AffineZariskiSite⦄ ⦃U : Y.AffineZariskiSite⦄ (hU : U'.val ≤ h' ⁻¹ᵁ U.val),
+      (I.siteIdeal U).map (h'.appLE U.val U'.val hU).hom ≤ J.siteIdeal U') :
     IdealSheafData.deformationSpaceMap h I J hJ =
       IdealSheafData.deformationSpaceMap h' I J hJ' := by
   subst e
@@ -204,10 +204,10 @@ morphism. -/
 lemma deformationTotalMap_eq_of_eq {Y Y' : Over (Spec (.of k))} {h h' : Y' ⟶ Y} (e : h = h')
     {I : Y.left.IdealSheafData} {J : Y'.left.IdealSheafData}
     (hJ : ∀ ⦃U' : Y'.left.AffineZariskiSite⦄ ⦃U : Y.left.AffineZariskiSite⦄
-      (hU : U'.1 ≤ h.left ⁻¹ᵁ U.1), (I.siteIdeal U).map (h.left.appLE U.1 U'.1 hU).hom ≤
+      (hU : U'.val ≤ h.left ⁻¹ᵁ U.val), (I.siteIdeal U).map (h.left.appLE U.val U'.val hU).hom ≤
         J.siteIdeal U')
     (hJ' : ∀ ⦃U' : Y'.left.AffineZariskiSite⦄ ⦃U : Y.left.AffineZariskiSite⦄
-      (hU : U'.1 ≤ h'.left ⁻¹ᵁ U.1), (I.siteIdeal U).map (h'.left.appLE U.1 U'.1 hU).hom ≤
+      (hU : U'.val ≤ h'.left ⁻¹ᵁ U.val), (I.siteIdeal U).map (h'.left.appLE U.val U'.val hU).hom ≤
         J.siteIdeal U') :
     deformationTotalMap h hJ k' = deformationTotalMap h' hJ' k' := by
   subst e
@@ -218,10 +218,10 @@ morphism. -/
 lemma deformationGenericMap_eq_of_eq {Y Y' : Over (Spec (.of k))} {h h' : Y' ⟶ Y} (e : h = h')
     {I : Y.left.IdealSheafData} {J : Y'.left.IdealSheafData}
     (hJ : ∀ ⦃U' : Y'.left.AffineZariskiSite⦄ ⦃U : Y.left.AffineZariskiSite⦄
-      (hU : U'.1 ≤ h.left ⁻¹ᵁ U.1), (I.siteIdeal U).map (h.left.appLE U.1 U'.1 hU).hom ≤
+      (hU : U'.val ≤ h.left ⁻¹ᵁ U.val), (I.siteIdeal U).map (h.left.appLE U.val U'.val hU).hom ≤
         J.siteIdeal U')
     (hJ' : ∀ ⦃U' : Y'.left.AffineZariskiSite⦄ ⦃U : Y.left.AffineZariskiSite⦄
-      (hU : U'.1 ≤ h'.left ⁻¹ᵁ U.1), (I.siteIdeal U).map (h'.left.appLE U.1 U'.1 hU).hom ≤
+      (hU : U'.val ≤ h'.left ⁻¹ᵁ U.val), (I.siteIdeal U).map (h'.left.appLE U.val U'.val hU).hom ≤
         J.siteIdeal U') :
     deformationGenericMap h hJ k' = deformationGenericMap h' hJ' k' := by
   subst e
@@ -230,8 +230,8 @@ lemma deformationGenericMap_eq_of_eq {Y Y' : Over (Spec (.of k))} {h h' : Y' ⟶
 /-- The zero ideal of `Z'` contains the pullback of `I` along `Z' ⟶ Z ⟶ X`. -/
 lemma siteIdeal_map_appLE_le_bot_centreMap_comp
     ⦃U' : (centre X' (I.comap f.left)).left.AffineZariskiSite⦄
-    ⦃U : X.left.AffineZariskiSite⦄ (hU : U'.1 ≤ (centreMap f I ≫ centreι X I).left ⁻¹ᵁ U.1) :
-    (I.siteIdeal U).map ((centreMap f I ≫ centreι X I).left.appLE U.1 U'.1 hU).hom ≤
+    ⦃U : X.left.AffineZariskiSite⦄ (hU : U'.val ≤ (centreMap f I ≫ centreι X I).left ⁻¹ᵁ U.val) :
+    (I.siteIdeal U).map ((centreMap f I ≫ centreι X I).left.appLE U.val U'.val hU).hom ≤
       (⊥ : (centre X' (I.comap f.left)).left.IdealSheafData).siteIdeal U' :=
   IdealSheafData.siteIdeal_map_appLE_le_of_le_map (by
     rw [IdealSheafData.map_bot, Over.comp_left, centreι_left]
@@ -241,8 +241,8 @@ lemma siteIdeal_map_appLE_le_bot_centreMap_comp
 lemma siteIdeal_map_appLE_le_bot_centreι_comp
     ⦃U' : (centre X' (I.comap f.left)).left.AffineZariskiSite⦄
     ⦃U : X.left.AffineZariskiSite⦄
-    (hU : U'.1 ≤ (centreι X' (I.comap f.left) ≫ f).left ⁻¹ᵁ U.1) :
-    (I.siteIdeal U).map ((centreι X' (I.comap f.left) ≫ f).left.appLE U.1 U'.1 hU).hom ≤
+    (hU : U'.val ≤ (centreι X' (I.comap f.left) ≫ f).left ⁻¹ᵁ U.val) :
+    (I.siteIdeal U).map ((centreι X' (I.comap f.left) ≫ f).left.appLE U.val U'.val hU).hom ≤
       (⊥ : (centre X' (I.comap f.left)).left.IdealSheafData).siteIdeal U' :=
   IdealSheafData.siteIdeal_map_appLE_le_of_le_map (by
     rw [← centreMap_centreι, IdealSheafData.map_bot, Over.comp_left, centreι_left]

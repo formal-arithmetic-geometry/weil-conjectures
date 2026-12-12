@@ -127,7 +127,8 @@ theorem exists_upperStar_iso_of_injective {t : Spec (.of (AlgebraicClosure Ω)) 
     rw [← LinearEquiv.ofInjective_apply ι (h := hi), LinearEquiv.apply_symm_apply]
   let ψ : StalkSpace t (G.upperStar l f) →ₗ[PadicAlgCl l] StalkSpace t G' :=
     (LinearEquiv.ofInjective ι hi).symm.toLinearMap ∘ₗ
-      ((e₀.toLinearMap ∘ₗ W.toSubmodule.subtype).codRestrict (LinearMap.range ι) fun w ↦ w.2) ∘ₗ
+      ((e₀.toLinearMap ∘ₗ W.toSubmodule.subtype).codRestrict (LinearMap.range ι) fun w ↦ w.property)
+          ∘ₗ
       eG.toLinearMap ∘ₗ (upperStarStalkLinearEquiv f t G).symm.toLinearMap
   have hψ (v) : ι (ψ v) = e₀ (eG ((upperStarStalkLinearEquiv f t G).symm v)) :=
     key _

@@ -45,11 +45,11 @@ walks the unshared statement trees (minutes per statement otherwise). -/
 
 /-- The ring object `𝒪̲_E` of condensed abelian groups for a finite subextension `E`. -/
 noncomputable abbrev integersRingObj : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1} :=
-  padicIntegersRingObj.{u} ℓ E.1
+  padicIntegersRingObj.{u} ℓ E.val
 
 /-- The ring object `E̲` of condensed abelian groups for a finite subextension `E`. -/
 noncomputable abbrev subfieldRingObj : Sheaf (coherentTopology Profinite.{u}) Ab.{u + 1} :=
-  continuousMapRingObj.{u} E.1
+  continuousMapRingObj.{u} E.val
 
 /-- The inclusion `𝒪̲_E ⟶ E̲`. -/
 noncomputable abbrev integersRingObjToSubfieldRingObj :

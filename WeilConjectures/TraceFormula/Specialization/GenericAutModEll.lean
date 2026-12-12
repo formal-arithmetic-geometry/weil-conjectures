@@ -106,7 +106,7 @@ theorem autAction_baseChangeAut_eq_id_of_distinguished_of_separated {ℓ : ℕ}
     (hσ : σ ∈ V) : (baseChangeAut hM b hb v hv σ).autAction Λ A = 𝟙 _ := by
   let Ψ := (baseChange hM b hb v hv).nearbyCycles Λ
   have hdivV : ∀ (m : ℕ) (τ : V), ∃ τ' : V, τ' ^ ℓ ^ m = τ := fun m τ ↦ by
-    obtain ⟨τ', hτ', h⟩ := V.exists_mem_pow_eq_of_forall_exists_pow (hdiv m) τ.2
+    obtain ⟨τ', hτ', h⟩ := V.exists_mem_pow_eq_of_forall_exists_pow (hdiv m) τ.property
     exact ⟨⟨τ', hτ'⟩, Subtype.ext (by rwa [Subgroup.coe_pow])⟩
   have hT' : Triangle.mk (Ψ.map (ℓ • 𝟙 A)) (Ψ.map π) _ ∈ distTriang _ := Ψ.map_distinguished _ hT
   have key := End.eq_one_of_distinguished_of_separated (Ψ.map π) _ hT'
@@ -114,7 +114,8 @@ theorem autAction_baseChangeAut_eq_id_of_distinguished_of_separated {ℓ : ℕ}
     ((baseChangeAutActionHom hM b hb v hv Λ A).comp V.subtype)
     (fun τ ↦ by
       dsimp only [MonoidHom.comp, baseChangeAutActionHom, MonoidHom.coe_mk, OneHom.coe_mk, Ψ]
-      rw [Hom.autAction_naturality, Subgroup.coe_subtype, hV _ τ.2, Category.comp_id]) hdivV ⟨σ, hσ⟩
+      rw [Hom.autAction_naturality, Subgroup.coe_subtype, hV _ τ.property, Category.comp_id]) hdivV
+          ⟨σ, hσ⟩
   have key' := congrArg End.asHom key
   dsimp only [MonoidHom.comp, baseChangeAutActionHom, End.one_asHom, Ψ] at key'
   exact key'

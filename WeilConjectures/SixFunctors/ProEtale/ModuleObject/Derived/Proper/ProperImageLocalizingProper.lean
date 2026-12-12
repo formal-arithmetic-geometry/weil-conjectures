@@ -414,7 +414,7 @@ private theorem properHypotheses_rational
   · intro I K hK
     obtain ⟨c, hc, c', hc', _, _, hi⟩ := hsum.2 I K (fun i ↦ hloc _ (hK i))
     have := hi
-    exact ⟨c, ⟨hc⟩, ⟨(Cofan.isColimitMapCoconeEquiv _ K c).2 hc'.ofPointIso⟩⟩
+    exact ⟨c, ⟨hc⟩, ⟨(Cofan.isColimitMapCoconeEquiv _ K c).invFun hc'.ofPointIso⟩⟩
 
 include k in
 omit [Fact (ringChar k).Prime] [X.Over (Spec (.of k))] [IsSeparated (X ↘ Spec (.of k))]

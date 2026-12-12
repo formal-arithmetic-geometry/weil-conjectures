@@ -683,11 +683,11 @@ inside `ℚ̄_ℓ` and `m ∈ ℤ`, the extension of scalars `F ⊗_E E_X(m)` of
 noncomputable def extendScalarsTateTwistConstantIso {E F : FiniteIntermediateField l}
     (h : E ≤ F) (m : ℤ) :
     (ProEtaleFieldWeilSheaf.extendScalars (continuous_inclusion_finiteIntermediateField h)
-        (continuous_algebraMap_intermediateField E.1) k₀ X).obj
-        (tateTwistConstant k₀ X E.1 m).obj ≅
-      (tateTwistConstant k₀ X F.1 m).obj :=
+        (continuous_algebraMap_intermediateField E.val) k₀ X).obj
+        (tateTwistConstant k₀ X E.val m).obj ≅
+      (tateTwistConstant k₀ X F.val m).obj :=
   ProEtaleFieldWeilSheaf.extendScalarsConstantTwistIso _ _ k₀ X _
-      (units_map_inclusion_units_map_zpow (show E.1 ≤ F.1 from h) _ m) ≪≫
+      (units_map_inclusion_units_map_zpow (show E.val ≤ F.val from h) _ m) ≪≫
     ProEtaleFieldWeilSheaf.constantTwistMapIso (extendScalarsConstantIso _ _ k₀ X) _
 
 

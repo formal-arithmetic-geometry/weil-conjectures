@@ -77,22 +77,22 @@ noncomputable def specOver.algHomEquivFieldPoints (L : Type u) [Field L] [Algebr
     ext a
     simp⟩
   invFun x :=
-    { toRingHom := (Spec.preimage x.1).hom
+    { toRingHom := (Spec.preimage x.val).hom
       commutes' := fun a ↦ by
-        have h : CommRingCat.ofHom (algebraMap k₀ K) ≫ Spec.preimage x.1 =
+        have h : CommRingCat.ofHom (algebraMap k₀ K) ≫ Spec.preimage x.val =
             CommRingCat.ofHom (algebraMap k₀ L) := by
           apply Spec.map_injective
           rw [Spec.map_comp, Spec.map_preimage]
-          exact x.2
+          exact x.property
         exact congrArg (fun f ↦ f.hom a) h }
   left_inv φ := by
     ext a
     simp [Spec.preimage_map]
-  right_inv x := Subtype.ext (Spec.map_preimage x.1)
+  right_inv x := Subtype.ext (Spec.map_preimage x.val)
 
 lemma specOver.algHomEquivFieldPoints_apply_coe (L : Type u) [Field L] [Algebra k₀ L]
     (φ : K →ₐ[k₀] L) :
-    (specOver.algHomEquivFieldPoints k₀ K L φ).1 = Spec.map (CommRingCat.ofHom φ.toRingHom) :=
+    (specOver.algHomEquivFieldPoints k₀ K L φ).val = Spec.map (CommRingCat.ofHom φ.toRingHom) :=
   rfl
 
 /-- The `L`-rational point of `Spec K` given by an isomorphism `σ : K ≃ₐ[k₀] L` is the transport
@@ -154,7 +154,7 @@ lemma AffineSpace.fieldPointsEquiv_fieldPointsCongr (σ : K ≃ₐ[k₀] L)
     (x : (affineLine k₀ ↘ Spec (CommRingCat.of k₀)).fieldPoints K) :
     AffineSpace.fieldPointsEquiv k₀ L (Scheme.Hom.fieldPointsCongr _ σ x) =
       σ (AffineSpace.fieldPointsEquiv k₀ K x) :=
-  ΓSpecIso_hom_appTop_specMap_comp _ x.1 _
+  ΓSpecIso_hom_appTop_specMap_comp _ x.val _
 
 omit [Algebra k₀ L] in
 /-- The coordinate of the product `μ(z) = x y` of the coordinates of a point `z` of the affine
@@ -176,7 +176,7 @@ lemma AffineSpace.fieldPointsEquivPi_fieldPointsCongr (σ : K ≃ₐ[k₀] L)
     (x : (𝔸(ι; Spec (CommRingCat.of k₀)) ↘ Spec (CommRingCat.of k₀)).fieldPoints K) :
     AffineSpace.fieldPointsEquivPi ι k₀ L (Scheme.Hom.fieldPointsCongr _ σ x) =
       fun i ↦ σ (AffineSpace.fieldPointsEquivPi ι k₀ K x i) :=
-  funext fun _ ↦ ΓSpecIso_hom_appTop_specMap_comp _ x.1 _
+  funext fun _ ↦ ΓSpecIso_hom_appTop_specMap_comp _ x.val _
 
 omit [Algebra k₀ L] in
 /-- The coordinate of the pairing `⟨x, y⟩ = ∑ᵢ xᵢ yᵢ` of the coordinates of a point `z` of
@@ -202,12 +202,12 @@ variable {ι : Type u} {k₀ : Type u} [Field k₀] {K : Type u} [Field K] [Alge
 `specOver K ⟶ X`. -/
 noncomputable def specOver.homOfFieldPoint {X : Scheme.{u}} [X.Over (Spec (CommRingCat.of k₀))]
     (y : (X ↘ Spec (CommRingCat.of k₀)).fieldPoints K) : specOver K ⟶ X :=
-  y.1
+  y.val
 
 instance {X : Scheme.{u}} [X.Over (Spec (CommRingCat.of k₀))]
     (y : (X ↘ Spec (CommRingCat.of k₀)).fieldPoints K) :
     (specOver.homOfFieldPoint y).IsOver (Spec (CommRingCat.of k₀)) :=
-  ⟨y.2⟩
+  ⟨y.property⟩
 
 instance [Module.Finite k₀ K] : IsFinite (specOver K ↘ Spec (CommRingCat.of k₀)) := by
   rw [specOver_over, IsFinite.SpecMap_iff]
@@ -284,11 +284,11 @@ point `φ : Spec L ⟶ Spec K`, for a `k₀`-embedding `φ : K ⟶ L` and `x ∈
 noncomputable def affinePlane.sndFiber.lift {L : Type u} [Field L] [Algebra k₀ L]
     (φ : K →ₐ[k₀] L) (x : L) : Spec (CommRingCat.of L) ⟶ affinePlane.sndFiber y :=
   pullback.lift
-    (pullback.lift ((AffineSpace.fieldPointsEquiv k₀ L).symm x).1
-      ((specOver.algHomEquivFieldPoints k₀ K L φ).1 ≫ y.1) (by
-        rw [((AffineSpace.fieldPointsEquiv k₀ L).symm x).2, Category.assoc, y.2]
-        exact (specOver.algHomEquivFieldPoints k₀ K L φ).2.symm))
-    (specOver.algHomEquivFieldPoints k₀ K L φ).1 (pullback.lift_snd _ _ _)
+    (pullback.lift ((AffineSpace.fieldPointsEquiv k₀ L).symm x).val
+      ((specOver.algHomEquivFieldPoints k₀ K L φ).val ≫ y.val) (by
+        rw [((AffineSpace.fieldPointsEquiv k₀ L).symm x).property, Category.assoc, y.property]
+        exact (specOver.algHomEquivFieldPoints k₀ K L φ).property.symm))
+    (specOver.algHomEquivFieldPoints k₀ K L φ).val (pullback.lift_snd _ _ _)
 
 section Lift
 
@@ -296,18 +296,18 @@ variable {y} {L : Type u} [Field L] [Algebra k₀ L] (φ : K →ₐ[k₀] L) (x 
 
 lemma affinePlane.sndFiber.lift_snd :
     affinePlane.sndFiber.lift φ x ≫ affinePlane.sndFiber.snd y =
-      (specOver.algHomEquivFieldPoints k₀ K L φ).1 :=
+      (specOver.algHomEquivFieldPoints k₀ K L φ).val :=
   pullback.lift_snd _ _ _
 
 lemma affinePlane.sndFiber.lift_fst_fst :
     affinePlane.sndFiber.lift φ x ≫ affinePlane.sndFiber.fst y ≫ affinePlane.fst k₀ =
-      ((AffineSpace.fieldPointsEquiv k₀ L).symm x).1 := by
+      ((AffineSpace.fieldPointsEquiv k₀ L).symm x).val := by
   rw [affinePlane.sndFiber.lift, affinePlane.sndFiber.fst, pullback.lift_fst_assoc]
   exact pullback.lift_fst _ _ _
 
 lemma affinePlane.sndFiber.lift_fst_snd :
     affinePlane.sndFiber.lift φ x ≫ affinePlane.sndFiber.fst y ≫ affinePlane.snd k₀ =
-      (specOver.algHomEquivFieldPoints k₀ K L φ).1 ≫ y.1 := by
+      (specOver.algHomEquivFieldPoints k₀ K L φ).val ≫ y.val := by
   rw [affinePlane.sndFiber.lift, affinePlane.sndFiber.fst, pullback.lift_fst_assoc]
   exact pullback.lift_snd _ _ _
 
@@ -328,7 +328,7 @@ lemma affinePlane.sndFiber.lift_over :
     affinePlane.sndFiber.lift φ x ≫ (affinePlane.sndFiber y ↘ Spec (CommRingCat.of k₀)) =
       Spec.map (CommRingCat.ofHom (algebraMap k₀ L)) := by
   rw [affinePlane.sndFiber.over, ← Category.assoc, affinePlane.sndFiber.lift_snd]
-  exact (specOver.algHomEquivFieldPoints k₀ K L φ).2
+  exact (specOver.algHomEquivFieldPoints k₀ K L φ).property
 end Lift
 
 /-- The `L`-rational points of `𝔸² ×_{pr₂, 𝔸¹, y} Spec K` are the pairs `(φ, x)` of a
@@ -339,9 +339,9 @@ noncomputable def affinePlane.sndFiber.fieldPointsEquiv (L : Type u) [Field L] [
   toFun p := ⟨affinePlane.sndFiber.lift p.1 p.2, affinePlane.sndFiber.lift_over _ _⟩
   invFun w :=
     ((specOver.algHomEquivFieldPoints k₀ K L).symm
-        ⟨w.1 ≫ affinePlane.sndFiber.snd y, (Category.assoc _ _ _).trans w.2⟩,
-      AffineSpace.fieldPointsEquiv k₀ L ⟨w.1 ≫ affinePlane.sndFiber.fst y ≫ affinePlane.fst k₀,
-        by simpa only [Category.assoc, comp_over] using w.2⟩)
+        ⟨w.val ≫ affinePlane.sndFiber.snd y, (Category.assoc _ _ _).trans w.property⟩,
+      AffineSpace.fieldPointsEquiv k₀ L ⟨w.val ≫ affinePlane.sndFiber.fst y ≫ affinePlane.fst k₀,
+        by simpa only [Category.assoc, comp_over] using w.property⟩)
   left_inv p := by
     refine Prod.ext ((Equiv.symm_apply_eq _).2 (Subtype.ext ?_))
       ((Equiv.eq_symm_apply _).1 (Subtype.ext ?_))
@@ -357,7 +357,7 @@ noncomputable def affinePlane.sndFiber.fieldPointsEquiv (L : Type u) [Field L] [
       erw [affinePlane.sndFiber.lift_fst_snd]
       rw [Equiv.apply_symm_apply]
       exact (Category.assoc _ _ _).trans
-        (congrArg (w.1 ≫ ·) (affinePlane.sndFiber.isPullback y).w).symm
+        (congrArg (w.val ≫ ·) (affinePlane.sndFiber.isPullback y).w).symm
     · erw [affinePlane.sndFiber.lift_snd]
       rw [Equiv.apply_symm_apply]
       rfl
@@ -437,11 +437,11 @@ variable {y} in
 noncomputable def affineSpacePair.sndFiber.lift {L : Type u} [Field L] [Algebra k₀ L]
     (φ : K →ₐ[k₀] L) (x : ι → L) : Spec (CommRingCat.of L) ⟶ affineSpacePair.sndFiber y :=
   pullback.lift
-    (pullback.lift ((AffineSpace.fieldPointsEquivPi ι k₀ L).symm x).1
-      ((specOver.algHomEquivFieldPoints k₀ K L φ).1 ≫ y.1) (by
-        rw [((AffineSpace.fieldPointsEquivPi ι k₀ L).symm x).2, Category.assoc, y.2]
-        exact (specOver.algHomEquivFieldPoints k₀ K L φ).2.symm))
-    (specOver.algHomEquivFieldPoints k₀ K L φ).1 (pullback.lift_snd _ _ _)
+    (pullback.lift ((AffineSpace.fieldPointsEquivPi ι k₀ L).symm x).val
+      ((specOver.algHomEquivFieldPoints k₀ K L φ).val ≫ y.val) (by
+        rw [((AffineSpace.fieldPointsEquivPi ι k₀ L).symm x).property, Category.assoc, y.property]
+        exact (specOver.algHomEquivFieldPoints k₀ K L φ).property.symm))
+    (specOver.algHomEquivFieldPoints k₀ K L φ).val (pullback.lift_snd _ _ _)
 
 section Lift
 
@@ -449,20 +449,20 @@ variable {y} {L : Type u} [Field L] [Algebra k₀ L] (φ : K →ₐ[k₀] L) (x 
 
 lemma affineSpacePair.sndFiber.lift_snd :
     affineSpacePair.sndFiber.lift φ x ≫ affineSpacePair.sndFiber.snd y =
-      (specOver.algHomEquivFieldPoints k₀ K L φ).1 :=
+      (specOver.algHomEquivFieldPoints k₀ K L φ).val :=
   pullback.lift_snd _ _ _
 
 lemma affineSpacePair.sndFiber.lift_fst_fst :
     affineSpacePair.sndFiber.lift φ x ≫ affineSpacePair.sndFiber.fst y ≫
         affineSpacePair.fst ι k₀ =
-      ((AffineSpace.fieldPointsEquivPi ι k₀ L).symm x).1 := by
+      ((AffineSpace.fieldPointsEquivPi ι k₀ L).symm x).val := by
   rw [affineSpacePair.sndFiber.lift, affineSpacePair.sndFiber.fst, pullback.lift_fst_assoc,
     affineSpacePair.fst, pullback.lift_fst]
 
 lemma affineSpacePair.sndFiber.lift_fst_snd :
     affineSpacePair.sndFiber.lift φ x ≫ affineSpacePair.sndFiber.fst y ≫
         affineSpacePair.snd ι k₀ =
-      (specOver.algHomEquivFieldPoints k₀ K L φ).1 ≫ y.1 := by
+      (specOver.algHomEquivFieldPoints k₀ K L φ).val ≫ y.val := by
   rw [affineSpacePair.sndFiber.lift, affineSpacePair.sndFiber.fst, pullback.lift_fst_assoc,
     affineSpacePair.snd, pullback.lift_snd]
 
@@ -485,7 +485,7 @@ lemma affineSpacePair.sndFiber.lift_over :
     affineSpacePair.sndFiber.lift φ x ≫ (affineSpacePair.sndFiber y ↘ Spec (CommRingCat.of k₀)) =
       Spec.map (CommRingCat.ofHom (algebraMap k₀ L)) := by
   rw [affineSpacePair.sndFiber.over, ← Category.assoc, affineSpacePair.sndFiber.lift_snd]
-  exact (specOver.algHomEquivFieldPoints k₀ K L φ).2
+  exact (specOver.algHomEquivFieldPoints k₀ K L φ).property
 
 end Lift
 
@@ -499,10 +499,10 @@ noncomputable def affineSpacePair.sndFiber.fieldPointsEquiv (L : Type u) [Field 
   toFun p := ⟨affineSpacePair.sndFiber.lift p.1 p.2, affineSpacePair.sndFiber.lift_over _ _⟩
   invFun w :=
     ((specOver.algHomEquivFieldPoints k₀ K L).symm
-        ⟨w.1 ≫ affineSpacePair.sndFiber.snd y, (Category.assoc _ _ _).trans w.2⟩,
+        ⟨w.val ≫ affineSpacePair.sndFiber.snd y, (Category.assoc _ _ _).trans w.property⟩,
       AffineSpace.fieldPointsEquivPi ι k₀ L
-        ⟨w.1 ≫ affineSpacePair.sndFiber.fst y ≫ affineSpacePair.fst ι k₀,
-          by simpa only [Category.assoc, comp_over] using w.2⟩)
+        ⟨w.val ≫ affineSpacePair.sndFiber.fst y ≫ affineSpacePair.fst ι k₀,
+          by simpa only [Category.assoc, comp_over] using w.property⟩)
   left_inv p := by
     refine Prod.ext ((Equiv.symm_apply_eq _).2 (Subtype.ext ?_))
       ((Equiv.eq_symm_apply _).1 (Subtype.ext ?_))
@@ -518,7 +518,7 @@ noncomputable def affineSpacePair.sndFiber.fieldPointsEquiv (L : Type u) [Field 
       refine (affineSpacePair.sndFiber.lift_fst_snd _ _).trans ?_
       rw [Equiv.apply_symm_apply]
       exact (Category.assoc _ _ _).trans
-        (congrArg (w.1 ≫ ·) (affineSpacePair.sndFiber.isPullback y).w).symm
+        (congrArg (w.val ≫ ·) (affineSpacePair.sndFiber.isPullback y).w).symm
     · refine (affineSpacePair.sndFiber.lift_snd _ _).trans ?_
       rw [Equiv.apply_symm_apply]
       rfl

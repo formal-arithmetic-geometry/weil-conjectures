@@ -48,8 +48,9 @@ variable {ℓ : ℕ} [Fact ℓ.Prime] {E₁ E₂ : Type} [Field E₁] [Algebra E
 /-- A field isomorphism `σ : E₁ ≃+* E₂` compatible with the embeddings into `ℚ̄_ℓ` restricts to
 an isomorphism `𝒪_{E₁} ≃+* 𝒪_{E₂}` of the rings of integers. -/
 noncomputable def integersRingEquivOfComp : integers ℓ E₁ ≃+* integers ℓ E₂ where
-  toFun x := ⟨σ x, (mem_integers_iff ℓ E₂ _).2 (by rw [hσ]; exact x.2)⟩
-  invFun y := ⟨σ.symm y, (mem_integers_iff ℓ E₁ _).2 (by rw [← hσ, σ.apply_symm_apply]; exact y.2)⟩
+  toFun x := ⟨σ x, (mem_integers_iff ℓ E₂ _).2 (by rw [hσ]; exact x.property)⟩
+  invFun y := ⟨σ.symm y, (mem_integers_iff ℓ E₁ _).2 (by rw [← hσ, σ.apply_symm_apply]; exact
+      y.property)⟩
   left_inv x := Subtype.ext (σ.symm_apply_apply x)
   right_inv y := Subtype.ext (σ.apply_symm_apply y)
   map_mul' x y := Subtype.ext (map_mul σ (x : E₁) y)
@@ -203,15 +204,15 @@ of `ℚ_ℓ`, then it is a left adjoint for every finite extension `E` of `ℚ_�
 theorem isLeftAdjoint_boundedConstructibleLowerStar_padicIntegersRingObj_of_finiteIntermediateField
     (p : Z ⟶ Y)
     (h : ∀ E' : PadicAlgCl.FiniteIntermediateField ℓ,
-      (PadicIntegersRingObj.boundedConstructibleLowerStar ℓ E'.1 p).IsLeftAdjoint)
+      (PadicIntegersRingObj.boundedConstructibleLowerStar ℓ E'.val p).IsLeftAdjoint)
     (E : Type) [Field E] [Algebra E (PadicAlgCl ℓ)] [Algebra ℚ_[ℓ] E]
     [IsScalarTower ℚ_[ℓ] E (PadicAlgCl ℓ)] [FiniteDimensional ℚ_[ℓ] E] :
     (PadicIntegersRingObj.boundedConstructibleLowerStar ℓ E p).IsLeftAdjoint := by
   let f := IsScalarTower.toAlgHom ℚ_[ℓ] E (PadicAlgCl ℓ)
   let E' : PadicAlgCl.FiniteIntermediateField ℓ :=
     ⟨f.fieldRange, (AlgEquiv.ofInjectiveField f).toLinearEquiv.finiteDimensional⟩
-  have : FiniteDimensional ℚ_[ℓ] E'.1 := E'.2
+  have : FiniteDimensional ℚ_[ℓ] E'.val := E'.property
   exact isLeftAdjoint_boundedConstructibleLowerStar_padicIntegersRingObj_of_ringEquiv ℓ
-    (E₂ := E'.1) (AlgEquiv.ofInjectiveField f).toRingEquiv (fun _ ↦ rfl) p (h E')
+    (E₂ := E'.val) (AlgEquiv.ofInjectiveField f).toRingEquiv (fun _ ↦ rfl) p (h E')
 
 end AlgebraicGeometry.ProEtale.CondensedRing

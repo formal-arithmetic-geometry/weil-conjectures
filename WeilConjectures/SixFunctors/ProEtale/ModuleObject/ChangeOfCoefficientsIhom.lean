@@ -51,24 +51,24 @@ isomorphism for all bounded constructible `A` and `B` when `Λ ⟶ Λ'` is
 theorem isIso_ihomComparison_coefficientChange {E F : PadicAlgCl.FiniteIntermediateField ℓ}
     (h : E ≤ F) (n : ℕ) :
     (∀ A B : DerivedCategory (Mod (Sheaf (ProEt.topology X.left) Ab.{u + 1})
-        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.1) X.left)),
-      letI := Mod.extendScalarsMonoidal (integersModPowReduction X.left ℓ E.1 n)
+        (condensedRingObj (Profinite.padicIntegersRingObj ℓ E.val) X.left)),
+      letI := Mod.extendScalarsMonoidal (integersModPowReduction X.left ℓ E.val n)
       letI :=
-        (Mod.extendScalars (integersModPowReduction X.left ℓ E.1 n)).leftDerivedFunctorMonoidal
+        (Mod.extendScalars (integersModPowReduction X.left ℓ E.val n)).leftDerivedFunctorMonoidal
       IsIso ((Functor.LaxMonoidal.ihomComparison
-        L(Mod.extendScalars (integersModPowReduction X.left ℓ E.1 n)) A).app B)) ∧
+        L(Mod.extendScalars (integersModPowReduction X.left ℓ E.val n)) A).app B)) ∧
     (∀ A : PadicSubfieldConstructible X.left ℓ E,
       IsIso (Functor.LaxMonoidal.ihomComparison (constructibleExtendScalars X.left ℓ h) A)) ∧
-    (∀ A : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧,
+    (∀ A : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧,
       IsIso (Functor.LaxMonoidal.ihomComparison
         (boundedConstructibleExtendScalars X.left ℓ E) A)) ∧
-    (∀ A : Dᵇc(X.left)⟦Profinite.continuousMapRingObj E.1⟧,
+    (∀ A : Dᵇc(X.left)⟦Profinite.continuousMapRingObj E.val⟧,
       IsIso (Functor.LaxMonoidal.ihomComparison (constructibleToPadicAlgCl X.left ℓ E) A)) ∧
-    (∀ A : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.1⟧,
+    (∀ A : Dᵇc(X.left)⟦Profinite.padicIntegersRingObj ℓ E.val⟧,
       IsIso (Functor.LaxMonoidal.ihomComparison
         (boundedConstructibleExtendScalars X.left ℓ E ⋙ constructibleToPadicAlgCl X.left ℓ E)
           A)) :=
-  ⟨isIso_ihomComparison_leftDerivedIntegersModPowReduction ℓ E.1 n X.left,
+  ⟨isIso_ihomComparison_leftDerivedIntegersModPowReduction ℓ E.val n X.left,
     isIso_ihomComparison_constructibleExtendScalars ℓ X h,
     isIso_ihomComparison_boundedConstructibleExtendScalars ℓ E,
     isIso_ihomComparison_constructibleToPadicAlgCl ℓ E,
