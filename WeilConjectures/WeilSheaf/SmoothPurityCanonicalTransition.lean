@@ -220,7 +220,7 @@ variable (ℓ : ℕ) [Fact ℓ.Prime] {k : Type u} [Field k] [Fact (ringChar k).
 the relative dualizing complex with `𝒪_E ⧸ ℓᵐ`-coefficients:
 `ρ_m(red_m(Rf^! 𝒪_{E,Y})) ≅ Rf^!(ρ_m(red_m 𝒪_{E,Y})) ≅ Rf^! Λ_Y = ω_f`, through
 `etaleReductionUpperShriekIso` and `etaleReductionUnitIso`. -/
-noncomputable def etaleReductionDualizingComplexIso (m : ℕ) :
+noncomputable def etaleReductionRelativeDualizingComplexIso (m : ℕ) :
     haveI := HasCompactification.of_over f
     (etaleReduction ℓ E.1 m X).obj
         ((PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.1 f).obj (𝟙_ _)) ≅
@@ -232,17 +232,17 @@ noncomputable def etaleReductionDualizingComplexIso (m : ℕ) :
 
 /-- The identification `Ψ ω_f ≅ ω'_f` of the relative dualizing complexes with `𝒪_E ⧸ ℓⁿ⁺¹`- and
 `𝒪_E ⧸ ℓⁿ`-coefficients induced by the étale change of level `β` of the reductions of
-`Rf^! 𝒪_{E,Y}`, through `etaleReductionDualizingComplexIso`. -/
-noncomputable def etaleReductionDualizingComplexExtendScalarsIso (n : ℕ) :
+`Rf^! 𝒪_{E,Y}`, through `etaleReductionRelativeDualizingComplexIso`. -/
+noncomputable def etaleReductionRelativeDualizingComplexExtendScalarsIso (n : ℕ) :
     haveI := HasCompactification.of_over f
     (integersModPowDerivedExtendScalars ℓ E.1 n X.left).obj
         (Etale.dualizingComplex (integersModPowCoeff.{u} ℓ E.1 (n + 1)) f.left) ≅
       Etale.dualizingComplex (integersModPowCoeff.{u} ℓ E.1 n) f.left :=
   ((integersModPowDerivedExtendScalars ℓ E.1 n X.left).mapIso
-      (etaleReductionDualizingComplexIso ℓ E f (n + 1))).symm ≪≫
+      (etaleReductionRelativeDualizingComplexIso ℓ E f (n + 1))).symm ≪≫
     etaleReductionExtendScalarsIsoApp ℓ E.1 n X
       ((PadicIntegersRingObj.boundedConstructibleUpperShriek ℓ E.1 f).obj (𝟙_ _)) ≪≫
-    etaleReductionDualizingComplexIso ℓ E f n
+    etaleReductionRelativeDualizingComplexIso ℓ E f n
 
 /-- **The reductions of the integral Tate twist are compatible with the change of level**: through
 the reductions `ι_m : ρ_m(red_m 𝒪_{E,X}(d)) ≅ Λ_m,X(d)` (`etaleReductionIntegralTateTwistIso`),
@@ -270,10 +270,10 @@ def EtaleReductionTateTwistCompatible (X : Over (Spec (.of k))) [LocallyOfFinite
 /-- **The étale orientations are compatible with the change of level**: the orientations
 `θ : ω_f ≅ Λ_X(d)[2d]` (`Etale.dualizingComplexTwistShiftIso`) with `𝒪_E ⧸ ℓⁿ⁺¹`- and
 `𝒪_E ⧸ ℓⁿ`-coefficients correspond under `Ψ`, for the identification `Ψ ω_f ≅ ω'_f` induced by the
-change of level `β` (`etaleReductionDualizingComplexExtendScalarsIso`) and the Tate shift datum of
-the reduction. It follows from `Etale.map_dualizingComplexTwistShiftIso_reduction` once its
-hypotheses on the frame classes, the composition isomorphisms and the section invariants are
-established. -/
+change of level `β` (`etaleReductionRelativeDualizingComplexExtendScalarsIso`) and the Tate
+shift datum of the reduction. It follows from `Etale.map_dualizingComplexTwistShiftIso_reduction`
+once its hypotheses on the frame classes, the composition isomorphisms and the section invariants
+are established. -/
 def EtaleDualizingComplexTwistShiftCompatible (n : ℕ) : Prop :=
   haveI := HasCompactification.of_over f
   haveI : HasInvertibleExponent (integersModPowCoeff.{u} ℓ E.1 (n + 1)) X.left :=
@@ -292,7 +292,7 @@ def EtaleDualizingComplexTwistShiftCompatible (n : ℕ) : Prop :=
       (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.1 n)
       (Etale.integersModPowReductionTateShiftData ℓ E.1 n)).twistShiftConstantComplexIso
         X.left d).hom =
-  (etaleReductionDualizingComplexExtendScalarsIso ℓ E f n).hom ≫
+  (etaleReductionRelativeDualizingComplexExtendScalarsIso ℓ E f n).hom ≫
     (Etale.dualizingComplexTwistShiftIso (integersModPowCoeff.{u} ℓ E.1 n) f.left d
       Y.hom).hom
 
@@ -304,7 +304,7 @@ reduction (`Etale.integersModPowReductionTateShiftData`). If
   `τ : Ψ(Λ_X(d)[2d]) ≅ Λ'_X(d)[2d]`, and
 * (orientations) the orientations `θ : ω_f ≅ Λ_X(d)[2d]` (`Etale.dualizingComplexTwistShiftIso`)
   are compatible with `Ψ` for the identification `Ψ ω_f ≅ ω'_f` induced by `β`
-  (`etaleReductionDualizingComplexExtendScalarsIso`), as in
+  (`etaleReductionRelativeDualizingComplexExtendScalarsIso`), as in
   `Etale.map_dualizingComplexTwistShiftIso_reduction`,
 
 then `Ψ(O_{n+1}) ≫ β_W = (Ψ(ρ T)⟦2d⟧ ≅ Ψ(ρ T⟦2d⟧)) ≫ β_T⟦2d⟧ ≫ O_n` for the étale orientations
@@ -333,8 +333,8 @@ theorem map_etaleReductionSmoothOrientationIso_comp_etaleReductionExtendScalarsI
     (etaleReductionIntegralTateTwistIso ℓ E.1 n X d) (λ_ _)
     ((Etale.integersModPowReductionTateShiftData ℓ E.1 n).iso X.left d) hT
   exact (integersModPowDerivedExtendScalars ℓ E.1 n X.left).map_trans_symm_symm_comp _ _
-    (etaleReductionDualizingComplexIso ℓ E f (n + 1)) _ _
-    (etaleReductionDualizingComplexIso ℓ E f n) _ _ _ _ hA hθ
+    (etaleReductionRelativeDualizingComplexIso ℓ E f (n + 1)) _ _
+    (etaleReductionRelativeDualizingComplexIso ℓ E f n) _ _ _ _ hA hθ
 
 /-- **The canonical finite orientations are compatible with the change of level** as soon as, for
 every `n ≥ 1`, the reductions of the integral Tate twist
@@ -358,8 +358,8 @@ omit [NeZero (ℓ : k)] in
 /-- **The étale orientations are compatible with the change of level** as soon as the three
 inputs of `Etale.map_dualizingComplexTwistShiftIso_reduction` hold for the reduction
 `𝒪_E ⧸ ℓⁿ⁺¹ ⟶ 𝒪_E ⧸ ℓⁿ` with its Tate shift datum `τ` and the identification
-`vω : Ψ ω_f ≅ ω'_f` induced by `β` (`etaleReductionDualizingComplexExtendScalarsIso`): the frame
-classes of the diagonal are preserved (`hframe`), the composition isomorphisms
+`vω : Ψ ω_f ≅ ω'_f` induced by `β` (`etaleReductionRelativeDualizingComplexExtendScalarsIso`):
+the frame classes of the diagonal are preserved (`hframe`), the composition isomorphisms
 `RΔ^! ω_{p₁} ≅ Λ_X` correspond (`hε`), and the section invariant construction at the diagonal is
 preserved (`hL`). -/
 theorem etaleDualizingComplexTwistShiftCompatible_of_reduction (n : ℕ)
@@ -396,7 +396,7 @@ theorem etaleDualizingComplexTwistShiftCompatible_of_reduction (n : ℕ)
             (Etale.derivedExtendScalarsDualizingComplexPullbackFstIso
               (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E.1 n)
               (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.1 n) f.left d
-              (etaleReductionDualizingComplexExtendScalarsIso ℓ E f n)).hom) ≫
+              (etaleReductionRelativeDualizingComplexExtendScalarsIso ℓ E f n)).hom) ≫
         (Etale.rightDerivedUpperShriekDualizingComplexIsoOfCompEqId
           (integersModPowCoeff.{u} ℓ E.1 n) (pullback.fst f.left f.left)
           (pullback.diagonal f.left) (pullback.diagonal_fst f.left)).hom)
@@ -413,7 +413,7 @@ theorem etaleDualizingComplexTwistShiftCompatible_of_reduction (n : ℕ)
     (PadicAlgCl.integersModPowULiftTransition_surjective.{u + 1} ℓ E.1 n)
     (PadicAlgCl.ker_integersModPowULiftTransition.{u + 1} ℓ E.1 n) f.left
     (Etale.integersModPowReductionTateShiftData ℓ E.1 n) d Y.hom
-    (etaleReductionDualizingComplexExtendScalarsIso ℓ E f n) hframe hε hL
+    (etaleReductionRelativeDualizingComplexExtendScalarsIso ℓ E f n) hframe hε hL
 
 end Orientation
 
