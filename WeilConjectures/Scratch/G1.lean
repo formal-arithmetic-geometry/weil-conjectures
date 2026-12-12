@@ -16,7 +16,7 @@ variable {C D D' : Type*} [Category C] [MonoidalCategory C] [Category D] [Monoid
 the isomorphisms `H(L'^{⊗ n}) ≅ L''^{⊗ n}` induced by `k : H L' ≅ L''`, if `β`, `h`, `h'` and `k`
 are compatible. -/
 lemma app_comp_tensorPowNatMapIso_hom (F : C ⥤ D) (H : D ⥤ D') (F' : C ⥤ D') [F.Monoidal]
-    [H.Monoidal] [F'.Monoidal] (β : F ⋙ H ⟶ F') [NatTrans.IsMonoidal β] {L : C} {L' : D}
+    [H.Monoidal] [F'.Monoidal] (β : F ⋙ H ⟶ F') [hβ : NatTrans.IsMonoidal β] {L : C} {L' : D}
     {L'' : D'} (h : F.obj L ≅ L') (h' : F'.obj L ≅ L'') (k : H.obj L' ≅ L'')
     (hk : β.app L ≫ h'.hom = H.map h.hom ≫ k.hom) (n : ℕ) :
     β.app (tensorPowNat L n) ≫ (tensorPowNatMapIso F' h' n).hom =
