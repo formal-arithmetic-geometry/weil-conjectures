@@ -67,9 +67,10 @@ variable {T T' : Type} [TopologicalSpace T] [CommRing T] [IsTopologicalRing T]
 
 variable {ρ h}
 
-/-- **The two (Pull) isomorphisms correspond under `Φ`**: the commutation of the derived extension of scalars
-of module objects with `Lh^*` (`derivedUpperStarExtendScalarsIso`) and that of pro-étale sheaves
-of modules (`leftDerivedUpperStarExtendScalarsIso`) are compatible with the identifications
+/-- **The two (Pull) isomorphisms correspond under `Φ`**: the commutation of the derived extension
+of scalars of module objects with `Lh^*` (`derivedUpperStarExtendScalarsIso`) and that of
+pro-étale sheaves of modules (`leftDerivedUpperStarExtendScalarsIso`) are compatible with the
+identifications
 `finiteCoefficientDerivedUpperStarIso` and
 `finiteCoefficientDerivedEquivalenceSheafExtendScalarsIso`.
 This is the converse cube law of mates along the adjunctions `L(Ext) ⊣ Res`. -/
@@ -119,7 +120,8 @@ theorem finiteCoefficientDerivedUpperStarExtendScalarsIso_cube
   simp [← Functor.map_comp]
 
 
-/-- **(Push) for finite coefficient maps in the two models of finite coefficients.** The image under `Φ_{T'}` of the comparison
+/-- **(Push) for finite coefficient maps in the two models of finite coefficients.** The image under
+`Φ_{T'}` of the comparison
 `(Rh_* K)_{T'} ⟶ Rh_*(K_{T'})` of module objects over `T̲`
 (`derivedUpperStarExtendScalarsPushHom`) and the comparison of pro-étale sheaves of modules
 (`rightDerivedLowerStarExtendScalarsMap`) at `Φ_T K` are isomorphic arrows. -/
