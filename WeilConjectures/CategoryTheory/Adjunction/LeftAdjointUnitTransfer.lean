@@ -159,18 +159,27 @@ variable {A₁ : Type u₁} [Category.{v₁} A₁] {A₂ : Type u₂} [Category.
 `ψ : C₂ ⋙ G' ≅ G ⋙ C₁`. Let `Q` and `Q'` be classes of objects of `A₂` and `B₂` such that every
 object of `Q'` is isomorphic to `C₂ N` for some `N` in `Q`, and such that `C₁` is bijective on
 maps `M ⟶ G N` and `C₂` on maps `F M ⟶ N` for `N` in `Q`. Then for isomorphisms `ω : K ≅ C₁ M`
-and `χ : C₂ (F M) ≅ X`, the map `u = ω ≫ C₁ η_M ≫ ψ⁻¹ ≫ G' χ : K ⟶ G' X` is a universal arrow
-from `K` to `G'` at every object of `Q'`. -/
+and `χ : C₂ (F M) ≅ X`, a map `u₁ ≫ u₂ : K ⟶ G' X` equal to `ω ≫ C₁ η_M ≫ ψ⁻¹ ≫ G' χ`, with
+`η_M` the unit written as the transpose of `𝟙 (F M)`, is a universal arrow from `K` to `G'` at
+every object of `Q'`. -/
 theorem bijective_comp_map_of_comparison {F : A₁ ⥤ A₂} {G : A₂ ⥤ A₁} (adj : F ⊣ G)
     {C₁ : A₁ ⥤ B₁} {C₂ : A₂ ⥤ B₂} {G' : B₂ ⥤ B₁} (ψ : C₂ ⋙ G' ≅ G ⋙ C₁)
     {Q : ObjectProperty A₂} {Q' : ObjectProperty B₂} {M : A₁} {K : B₁} {X : B₂}
     (ω : K ≅ C₁.obj M) (χ : C₂.obj (F.obj M) ≅ X)
     (h₁ : ∀ N, Q N → Function.Bijective (C₁.map : (M ⟶ G.obj N) → _))
     (h₂ : ∀ N, Q N → Function.Bijective (C₂.map : (F.obj M ⟶ N) → _))
-    (hQ : ∀ N', Q' N' → ∃ N, Q N ∧ Nonempty (C₂.obj N ≅ N')) {u : K ⟶ G'.obj X}
-    (hu : u = ω.hom ≫ C₁.map (adj.unit.app M) ≫ ψ.inv.app (F.obj M) ≫ G'.map χ.hom)
+    (hQ : ∀ N', Q' N' → ∃ N, Q N ∧ Nonempty (C₂.obj N ≅ N')) {Y : B₁} {u₁ : K ⟶ Y}
+    {u₂ : Y ⟶ G'.obj X}
+    (hu : u₁ ≫ u₂ = ω.hom ≫ C₁.map (adj.homEquiv M _ (𝟙 (F.obj M))) ≫ ψ.inv.app (F.obj M) ≫
+      G'.map χ.hom)
     (N' : B₂) (hN' : Q' N') :
-    Function.Bijective fun β : X ⟶ N' ↦ u ≫ G'.map β := by
+    Function.Bijective fun β : X ⟶ N' ↦ u₁ ≫ u₂ ≫ G'.map β := by
+  have e₀ : (fun β : X ⟶ N' ↦ u₁ ≫ u₂ ≫ G'.map β) = fun β ↦ (u₁ ≫ u₂) ≫ G'.map β := by
+    funext β
+    rw [Category.assoc]
+  rw [e₀]
+  generalize u₁ ≫ u₂ = u at hu ⊢
+  rw [homEquiv_id] at hu
   obtain ⟨N, hN, ⟨e⟩⟩ := hQ N' hN'
   let R : (F.obj M ⟶ N) → (X ⟶ N') := fun x ↦ χ.inv ≫ C₂.map x ≫ e.hom
   have hR : Function.Bijective R := by

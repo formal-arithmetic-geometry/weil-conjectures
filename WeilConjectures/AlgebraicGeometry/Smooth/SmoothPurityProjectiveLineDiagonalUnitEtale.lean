@@ -8,6 +8,7 @@ module
 public import WeilConjectures.AlgebraicGeometry.Smooth.SmoothPurityKernelUnitEtaleComparison
 public import WeilConjectures.AlgebraicGeometry.Etale.Origin.EtaleOriginFiniteTorComparison
 public import WeilConjectures.SixFunctors.Etale.Derived.SmoothDuality.ProjectiveLineDiagonalClass
+public import WeilConjectures.SixFunctors.Etale.Derived.SmoothDuality.ProjectiveLineAdjunction
 public import WeilConjectures.CategoryTheory.Adjunction.LeftAdjointUnitTransfer
 public import WeilConjectures.SixFunctors.ProEtale.FiniteCoefficient.Derived.EtaleLowerShriekCompactification
 public import WeilConjectures.AlgebraicGeometry.Etale.Origin.EtaleOriginBaseChangeComparison
@@ -68,14 +69,18 @@ namespace CategoryTheory
 /-- Let `u = k ≫ (T ◁ bc ≫ p)⁻¹ ≫ T ◁ n' ≫ θ ▷ X ≫ τ⁻¹` for isomorphisms `θ : T ≅ Λ₂` and
 `τ : Ts ≅ Λ₂ ⊗ -`, where `n'` is a right inverse of `n`. Then
 `k ≫ p⁻¹ ≫ θ ▷ Y ≫ τ⁻¹ = u ≫ Ts (n ≫ bc)`. -/
-lemma comp_inv_whiskerRight_comp_eq {D : Type*} [Category* D] [MonoidalCategory D]
-    {T Λ₂ M X X' Y Z : D} (Ts : D ⥤ D) (tsI : Ts ≅ tensorLeft Λ₂) (θ : T ≅ Λ₂)
-    (n : X ⟶ X') (n' : X' ⟶ X) (hn : n' ≫ n = 𝟙 X') (bc : X' ⟶ Y) [IsIso bc]
-    (p : T ⊗ Y ⟶ Z) [IsIso p] (k : M ⟶ Z) (u : M ⟶ Ts.obj X)
-    (hu : u = k ≫ inv (T ◁ bc ≫ p) ≫ T ◁ n' ≫ θ.hom ▷ X ≫ tsI.inv.app X) :
-    k ≫ inv p ≫ θ.hom ▷ Y ≫ tsI.inv.app Y = u ≫ Ts.map (n ≫ bc) := by
-  have hn₁ := tsI.inv.naturality (n ≫ bc)
-  dsimp at hn₁
+lemma comp_inv_whiskerRight_comp_eq {D₀ D : Type*} [Category* D₀] [Category* D]
+    [MonoidalCategory D] {T Λ₂ M Y Z : D} {X₀ X₀' : D₀} (Fq : D₀ ⥤ D) (Ts : D ⥤ D)
+    (tsI : Ts ≅ (curriedTensor D).obj Λ₂) (θ : T ≅ Λ₂) (n : X₀ ⟶ X₀') (n' : X₀' ⟶ X₀)
+    (hn : n' ≫ n = 𝟙 X₀') (bc : Fq.obj X₀' ⟶ Y) [IsIso bc] (p : T ⊗ Y ⟶ Z) [IsIso p]
+    (k : M ⟶ Z) (u : M ⟶ (Fq ⋙ Ts).obj X₀)
+    (hu : u = (k ≫ inv (T ◁ bc ≫ p)) ≫ (Fq ⋙ tensorLeft T).map n' ≫
+      ((curriedTensor D).map θ.hom).app (Fq.obj X₀) ≫
+        (Functor.isoWhiskerLeft Fq tsI).inv.app X₀) :
+    k ≫ inv p ≫ θ.hom ▷ Y ≫ tsI.inv.app Y = u ≫ Ts.map (Fq.map n ≫ bc) := by
+  have hn : Fq.map n' ≫ Fq.map n = 𝟙 _ := by rw [← Fq.map_comp, hn, Fq.map_id]
+  have hn₁ := tsI.inv.naturality (Fq.map n ≫ bc)
+  dsimp at hn₁ hu
   rw [hu]
   simp only [Category.assoc]
   rw [← hn₁, whisker_exchange_assoc, ← whiskerLeft_comp_assoc, reassoc_of% hn, IsIso.inv_comp,
@@ -94,7 +99,7 @@ lemma comp_inv_map_eq_of_comparison {𝒟 ℰ : Type*} [Category* 𝒟] [Categor
     (hτ : τY = C.map χ₀ ≫ ζ.app A₂ ≫ L.map πa)
     (φ : C.obj X ⟶ Z₁) (qχ : Z₁ ⟶ Z₂) (R : Z₂ ⟶ Y) (hH : C.map x ≫ πa ≫ g' = φ ≫ qχ ≫ R)
     (ρ : L.obj Z₂ ⟶ L.obj Y) (hρ : ρ = L.map R) [IsIso ρ] :
-    pre ≫ inv ρ = ((ω₁ ≫ ω₂ ≫ ω₃) ≫ C.map d) ≫ C.map u ≫ ζ.app X ≫ L.map φ ≫ L.map qχ := by
+    pre ≫ inv ρ = ((ω₁ ≫ ω₂ ≫ ω₃) ≫ C.map d) ≫ C.map u ≫ (ζ.app X ≫ L.map φ) ≫ L.map qχ := by
   subst hρ hτ
   rw [IsIso.comp_inv_eq]
   have hn := ζ.naturality x
@@ -104,7 +109,7 @@ lemma comp_inv_map_eq_of_comparison {𝒟 ℰ : Type*} [Category* 𝒟] [Categor
   rw [hpre, h₁]
   simp only [Category.assoc, C.map_comp]
   rw [← C.map_comp_assoc kU χ₀, hE, C.map_comp_assoc, reassoc_of% hn]
-  simp only [← L.map_comp]
+  simp only [Category.assoc, ← L.map_comp]
   rw [hH]
 
 /-- Abstract form of the comparison of base change maps along a transport `e = q`: if `C` carries
@@ -140,6 +145,31 @@ lemma map_comp_map_comp_eq_id {C D E : Type*} [Category* C] [Category* D] [Categ
   rw [Functor.comp_map, ← B.map_comp, ← B.map_comp, Category.assoc, reassoc_of% hf,
     ← A.map_comp, he, A.map_id, B.map_id]
 
+/-- Let `i : K ≅ K'`, and let `p : K ⟶ Y`, `p' : K' ⟶ Y'` and isomorphisms
+`r : G (F K) ⟶ Y`, `r' : G (F K') ⟶ Y'` be compatible with `i` through an isomorphism
+`h : Y ⟶ Y'`. If `β ↦ p' ≫ r'⁻¹ ≫ G β` is bijective, then so is `β ↦ p ≫ r⁻¹ ≫ G β`. -/
+lemma bijective_comp_inv_comp_map_of_iso {C D : Type*} [Category* C] [Category* D] {F : C ⥤ D}
+    {G : D ⥤ C} {K K' Y Y' : C} (i : K ≅ K') (p : K ⟶ Y) (p' : K' ⟶ Y')
+    (r : G.obj (F.obj K) ⟶ Y) (r' : G.obj (F.obj K') ⟶ Y') [IsIso r] [IsIso r'] (h : Y ⟶ Y')
+    [IsIso h] (hp : p ≫ h = i.hom ≫ p') (hr : G.map (F.map i.hom) ≫ r' = r ≫ h) (N : D)
+    (hb : Function.Bijective fun β : F.obj K' ⟶ N ↦ p' ≫ inv r' ≫ G.map β) :
+    Function.Bijective fun β : F.obj K ⟶ N ↦ p ≫ inv r ≫ G.map β := by
+  have h₁ : inv r = h ≫ inv r' ≫ G.map (F.map i.inv) := by
+    rw [IsIso.inv_eq_of_hom_inv_id]
+    rw [← reassoc_of% hr, IsIso.hom_inv_id_assoc, ← G.map_comp, ← F.map_comp,
+      Iso.hom_inv_id, F.map_id, G.map_id]
+  have key : (fun β : F.obj K ⟶ N ↦ p ≫ inv r ≫ G.map β) =
+      (fun x ↦ i.hom ≫ x) ∘ (fun β : F.obj K' ⟶ N ↦ p' ≫ inv r' ≫ G.map β) ∘
+        (fun β ↦ F.map i.inv ≫ β) := by
+    funext β
+    simp only [Function.comp_apply, G.map_comp, h₁, Category.assoc]
+    rw [reassoc_of% hp]
+  rw [key]
+  refine Function.Bijective.comp ?_ (hb.comp ?_)
+  · exact ⟨fun x y hxy ↦ by simpa using hxy, fun y ↦ ⟨i.inv ≫ y, by simp⟩⟩
+  · refine ⟨fun x y hxy ↦ ?_, fun y ↦ ⟨F.map i.hom ≫ y, by simp [← F.map_comp_assoc]⟩⟩
+    simpa [← F.map_comp_assoc] using congrArg (F.map i.hom ≫ ·) hxy
+
 end CategoryTheory
 
 namespace AlgebraicGeometry.ProEtale.SpTowerCalculus
@@ -168,6 +198,32 @@ local notation "𝚲" => ULift.{u + 1, u} (SpTowerShriek.R l E n)
 set_option hygiene false in
 /-- The étale coefficient category of finite `O_E/ℓ^{n+1}`-modules. -/
 local notation "𝐌ₙ" => ModuleCat.{u + 1} 𝚲
+
+/-- The comparison `C` from étale to pro-étale constant coefficients is bijective on maps between
+constructible complexes of finite Tor dimension. -/
+theorem bijective_map_finiteCoefficientIntrinsicDerivedComparison (X : Scheme.{u}) (A : Type u)
+    [CommRing A] [Finite A]
+    {K M : FiniteCoefficientEtaleDerivedCategory X (ULift.{u + 1, u} A)}
+    (hK : Etale.DerivedCategory.constructibleFiniteTor (ModuleCat.{u + 1} (ULift.{u + 1, u} A))
+      X K)
+    (hM : Etale.DerivedCategory.constructibleFiniteTor (ModuleCat.{u + 1} (ULift.{u + 1, u} A))
+      X M) :
+    Function.Bijective ((finiteCoefficientIntrinsicDerivedComparison X A).map :
+      (K ⟶ M) → _) := by
+  have h := (Functor.FullyFaithful.ofFullyFaithful (finiteTorComparison X A)).map_bijective
+    ⟨K, hK⟩ ⟨M, hM⟩
+  have key : ((finiteCoefficientIntrinsicDerivedComparison X A).map : (K ⟶ M) → _) =
+      (fun g : (finiteTorComparison X A).obj ⟨K, hK⟩ ⟶ (finiteTorComparison X A).obj ⟨M, hM⟩ ↦
+        g.hom) ∘ (finiteTorComparison X A).map ∘
+        (fun f : K ⟶ M ↦ (ObjectProperty.homMk f :
+          (⟨K, hK⟩ : (Etale.DerivedCategory.constructibleFiniteTor
+            (ModuleCat.{u + 1} (ULift.{u + 1, u} A)) X).FullSubcategory) ⟶ ⟨M, hM⟩)) := by
+    funext f
+    rfl
+  rw [key]
+  refine Function.Bijective.comp ?_ (h.comp ?_)
+  · exact ⟨fun g g' hg ↦ InducedCategory.hom_ext hg, fun g ↦ ⟨ObjectProperty.homMk g, rfl⟩⟩
+  · exact ⟨fun f f' hf ↦ congrArg InducedCategory.Hom.hom hf, fun g ↦ ⟨g.hom, rfl⟩⟩
 
 /-- The fibre product `W = P ×_S P` of the projective line is a fibre square of `q` with
 itself. -/
@@ -387,8 +443,8 @@ theorem levelKernelPreUnit_comp_inv_eq_of_isDiagonalClass (b : SpTowerShriek.Bas
               (Etale.derivedUpperStarLowerStarAdjunction 𝐌ₙ (𝐜).selfGraph) c).app N)) ≫
         (levelKernelTargetComparison l E S n hP ch ζ).app N)
     (M : FiniteCoefficientEtaleDerivedCategory 𝐏 𝚲)
-    (u : M ⟶ (Etale.twistShift 𝚲 𝐏 1).obj ((L(Etale.upperStar 𝐌ₙ (𝐏 ↘ S))).obj
-      ((Etale.rightDerivedLowerShriek 𝐌ₙ (𝐏 ↘ S)).obj M)))
+    (u : M ⟶ (L(Etale.upperStar 𝐌ₙ (𝐏 ↘ S)) ⋙ Etale.twistShift 𝚲 𝐏 1).obj
+      ((Etale.rightDerivedLowerShriek 𝐌ₙ (𝐏 ↘ S)).obj M))
     (hu :
       letI := Etale.leftDerivedUpperStarBraidedModuleCat 𝚲 (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))
       (Etale.derivedUpperStarLowerStarAdjunction 𝐌ₙ (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).homEquiv _ _
@@ -439,11 +495,11 @@ theorem levelKernelPreUnit_comp_inv_eq_of_isDiagonalClass (b : SpTowerShriek.Bas
         (finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n)).map
           ((Etale.leftDerivedUpperStarId 𝐌ₙ 𝐏).hom.app M)) ≫
       (finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n)).map u ≫
-      ζ.hom.app ((L(Etale.upperStar 𝐌ₙ (𝐏 ↘ S))).obj
+      (ζ.hom.app ((L(Etale.upperStar 𝐌ₙ (𝐏 ↘ S))).obj
         ((Etale.rightDerivedLowerShriek 𝐌ₙ (𝐏 ↘ S)).obj M)) ≫
       (levelTwistShift l E hP ch n).map
         ((finiteCoefficientIntrinsicDerivedComparisonPullbackIso (SpTowerShriek.R l E n)
-          (𝐏 ↘ S)).hom.app ((Etale.rightDerivedLowerShriek 𝐌ₙ (𝐏 ↘ S)).obj M)) ≫
+          (𝐏 ↘ S)).hom.app ((Etale.rightDerivedLowerShriek 𝐌ₙ (𝐏 ↘ S)).obj M))) ≫
       (levelTwistShift l E hP ch n).map
         ((proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n) (𝐏 ↘ S)).map
           ((finiteCoefficientIntrinsicDerivedComparison S (SpTowerShriek.R l E n)).map
@@ -646,6 +702,191 @@ end Level
 
 section KernelUnit
 
+/-- The level `n` kernel unit of a level kernel given by an étale diagonal class is a universal
+arrow at the comparison `C M` of every étale constructible complex `M` of finite Tor dimension. -/
+theorem bijective_levelKernelPreUnit_comparison (k : Type u) [Field k]
+    [NeZero (l : k)] (b : SpTowerShriek.Base l E) [S.Over (Spec (.of k))]
+    [IsSeparated (S ↘ Spec (.of k))] [LocallyOfFiniteType (S ↘ Spec (.of k))]
+    [QuasiCompact (S ↘ Spec (.of k))] (hP : IsUnit (l : Γ(𝐏, ⊤)))
+    (ch : SpTowerClasses.Chern l E 𝐏) (n : ℕ)
+    (κn : levelKernelSource l E 𝐜 n ⟶ levelKernelTarget l E 𝐜 hP ch n)
+    (h : letI := b.finite n
+      haveI : NeZero (ringChar 𝚲) := ⟨CharP.ringChar_ne_zero_of_finite 𝚲⟩
+      haveI : HasInvertibleExponent 𝚲 S := .of_hom (S ↘ Spec (.of k))
+      haveI : HasInvertibleExponent 𝚲 𝐏 := .of_hom (𝐏 ↘ S)
+      IsEtaleClassLevelKernel l E S n hP ch κn)
+    (M : FiniteCoefficientEtaleDerivedCategory 𝐏 𝚲)
+    (hM : Etale.DerivedCategory.constructibleFiniteTor 𝐌ₙ 𝐏 M)
+    (N : proEtaleDerivedCategory S (SpTowerShriek.R l E n))
+    (hN : spFiniteConstructibleTor S (SpTowerShriek.R l E n) N)
+    [hbc : IsIso ((levelBaseChange l E _ 𝐜 n).app ((levelOpen l E 𝐜 b n).obj
+      ((finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n)).obj M)))] :
+    Function.Bijective fun β : (proEtaleConstantRingPushforward (SpTowerShriek.R l E n)
+        (𝐜).g).rightDerivedFunctor.obj ((levelOpen l E 𝐜 b n).obj
+          ((finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n)).obj M)) ⟶
+        N ↦
+      levelKernelPreUnit l E 𝐜 b hP ch n κn
+          ((finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n)).obj M) ≫
+        inv ((eqToHom (congrArg (fun f ↦ levelTwistedPullback l E f hP ch n)
+            (Category.id_comp (𝐏 ↘ S)).symm)).app _ ≫
+          (levelTwistShift l E hP ch n).map
+            ((levelBaseChange l E _ 𝐜 n).app ((levelOpen l E 𝐜 b n).obj
+              ((finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n)).obj M)))) ≫
+        (levelTwistedPullback l E (𝐏 ↘ S) hP ch n).map β := by
+  have := b.finite n
+  have : NeZero (ringChar 𝚲) := ⟨CharP.ringChar_ne_zero_of_finite 𝚲⟩
+  have : HasInvertibleExponent 𝚲 S := .of_hom (S ↘ Spec (.of k))
+  have : HasInvertibleExponent 𝚲 𝐏 := .of_hom (𝐏 ↘ S)
+  obtain ⟨cl, ζ, hcl, hκ⟩ := h
+  obtain ⟨adj, hadj⟩ := Etale.exists_projectiveLineAdjunction_of_isDiagonalClass_unit 𝚲 S
+    (isPullback_projectiveLine S) (𝐜).selfGraph ((𝐜).selfGraph_snd.trans (𝐜).selfGraph_fst.symm)
+    cl hcl (Etale.projectiveLineLowerShriekTrace 𝚲 S)
+    (Etale.rightDerivedLowerShriekIsoRightDerivedLowerStar_inv_app_projectiveLineLowerShriekTrace 𝚲 S)
+    (Functor.isoWhiskerLeft _ (Etale.twistShiftOneIsoTensor 𝚲 𝐏))
+  have hp : IsIso ((Etale.derivedUpperStarLowerStarAdjunction 𝐌ₙ
+      (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).monoidalProjectionLeft
+      ((L(Etale.upperStar 𝐌ₙ (𝐏 ↘ S))).obj ((Etale.tateObject 𝚲 S 1)⟦(2 : ℤ)⟧))
+      ((L(Etale.upperStar 𝐌ₙ (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S)))).obj M)) := by
+    letI := Etale.leftDerivedUpperStarBraidedModuleCat 𝚲 (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))
+    infer_instance
+  have hadj' := show (adj.homEquiv M _ (𝟙 _) : M ⟶ (Etale.twistShift 𝚲 𝐏 1).obj
+      ((L(Etale.upperStar 𝐌ₙ (𝐏 ↘ S))).obj ((Etale.rightDerivedLowerShriek 𝐌ₙ (𝐏 ↘ S)).obj M))) =
+      _ from (adj.homEquiv_id M).trans (hadj M)
+  have hu :
+        letI := Etale.leftDerivedUpperStarBraidedModuleCat 𝚲 (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))
+        (Etale.derivedUpperStarLowerStarAdjunction 𝐌ₙ (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).homEquiv _ _
+            ((Etale.derivedUpperStarLowerStarAdjunction 𝐌ₙ (𝐜).selfGraph).unit.app
+                ((L(Etale.upperStar 𝐌ₙ (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S)))).obj M) ≫
+              (Etale.lowerStar 𝐌ₙ (𝐜).selfGraph).rightDerivedFunctor.map
+                ((Etale.leftDerivedUpperStarSectionSquareIso 𝐌ₙ (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))
+                  (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S)) (𝐜).selfGraph
+                  ((𝐜).selfGraph_snd.trans (𝐜).selfGraph_fst.symm)).hom.app M) ≫
+              (Adjunction.kernelOfClass
+                (Etale.derivedUpperStarLowerStarAdjunction 𝐌ₙ (𝐜).selfGraph) cl).app
+                  ((L(Etale.upperStar 𝐌ₙ (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S)))).obj M)) ≫
+          inv ((Etale.derivedUpperStarLowerStarAdjunction 𝐌ₙ
+              (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).monoidalProjectionLeft
+              ((L(Etale.upperStar 𝐌ₙ (𝐏 ↘ S))).obj ((Etale.tateObject 𝚲 S 1)⟦(2 : ℤ)⟧))
+              ((L(Etale.upperStar 𝐌ₙ (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S)))).obj M)) ≫
+          (Etale.leftDerivedUpperStarTateTwoIso 𝚲 (𝐏 ↘ S)).hom ▷
+            (Etale.lowerStar 𝐌ₙ (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).rightDerivedFunctor.obj
+              ((L(Etale.upperStar 𝐌ₙ (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S)))).obj M) ≫
+          (Etale.twistShiftOneIsoTensor 𝚲 𝐏).inv.app
+            ((Etale.lowerStar 𝐌ₙ (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).rightDerivedFunctor.obj
+              ((L(Etale.upperStar 𝐌ₙ (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S)))).obj M)) =
+        adj.homEquiv M _ (𝟙 _) ≫ (Etale.twistShift 𝚲 𝐏 1).map
+          ((L(Etale.upperStar 𝐌ₙ (𝐏 ↘ S))).map
+              ((Etale.rightDerivedLowerShriekIsoRightDerivedLowerStar 𝐌ₙ (𝐏 ↘ S)).hom.app M) ≫
+            Adjunction.kernelBaseChange (Etale.derivedUpperStarLowerStarAdjunction 𝐌ₙ (𝐏 ↘ S))
+              (Etale.derivedUpperStarLowerStarAdjunction 𝐌ₙ (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S)))
+              (Etale.leftDerivedUpperStarCompSquareIso 𝐌ₙ (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))
+                (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S)) (𝐏 ↘ S)
+                (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S) ≫ (𝐏 ↘ S)) (isPullback_projectiveLine S).w rfl)
+              M) := by
+    letI := Etale.leftDerivedUpperStarBraidedModuleCat 𝚲 (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))
+    exact comp_inv_whiskerRight_comp_eq (L(Etale.upperStar 𝐌ₙ (𝐏 ↘ S)))
+      (Etale.twistShift 𝚲 𝐏 1)
+      (Etale.twistShiftOneIsoTensor 𝚲 𝐏) (Etale.leftDerivedUpperStarTateTwoIso 𝚲 (𝐏 ↘ S))
+      ((Etale.rightDerivedLowerShriekIsoRightDerivedLowerStar 𝐌ₙ (𝐏 ↘ S)).hom.app M)
+      ((Etale.rightDerivedLowerShriekIsoRightDerivedLowerStar 𝐌ₙ (𝐏 ↘ S)).inv.app M)
+      (Iso.inv_hom_id_app _ _)
+      (Adjunction.kernelBaseChange (Etale.derivedUpperStarLowerStarAdjunction 𝐌ₙ (𝐏 ↘ S))
+        (Etale.derivedUpperStarLowerStarAdjunction 𝐌ₙ (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S)))
+        (Etale.leftDerivedUpperStarCompSquareIso 𝐌ₙ (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))
+          (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S)) (𝐏 ↘ S)
+          (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S) ≫ (𝐏 ↘ S)) (isPullback_projectiveLine S).w rfl) M)
+      ((Etale.derivedUpperStarLowerStarAdjunction 𝐌ₙ
+        (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).monoidalProjectionLeft
+        ((L(Etale.upperStar 𝐌ₙ (𝐏 ↘ S))).obj ((Etale.tateObject 𝚲 S 1)⟦(2 : ℤ)⟧))
+        ((L(Etale.upperStar 𝐌ₙ (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S)))).obj M))
+      ((Etale.derivedUpperStarLowerStarAdjunction 𝐌ₙ
+        (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))).homEquiv _ _
+          ((Etale.derivedUpperStarLowerStarAdjunction 𝐌ₙ (𝐜).selfGraph).unit.app
+              ((L(Etale.upperStar 𝐌ₙ (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S)))).obj M) ≫
+            (Etale.lowerStar 𝐌ₙ (𝐜).selfGraph).rightDerivedFunctor.map
+              ((Etale.leftDerivedUpperStarSectionSquareIso 𝐌ₙ
+                (pullback.snd (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S)) (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))
+                (𝐜).selfGraph ((𝐜).selfGraph_snd.trans (𝐜).selfGraph_fst.symm)).hom.app M) ≫
+            (Adjunction.kernelOfClass
+              (Etale.derivedUpperStarLowerStarAdjunction 𝐌ₙ (𝐜).selfGraph) cl).app
+                ((L(Etale.upperStar 𝐌ₙ (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S)))).obj M)))
+      (adj.homEquiv M _ (𝟙 _)) (by transport_exact hadj')
+  have key := levelKernelPreUnit_comp_inv_eq_of_isDiagonalClass l E S n hP ch b κn cl ζ hκ M
+    (adj.homEquiv M _ (𝟙 _)) hu
+  have hπ : IsIso ((finiteCoefficientIntrinsicDerivedComparisonPushforward (SpTowerShriek.R l E n)
+      (𝐏 ↘ S)).app M) :=
+    isIso_finiteCoefficientIntrinsicDerivedComparisonPushforward_app (SpTowerShriek.R l E n)
+      (𝐏 ↘ S) ⟨M, hM.1.1.1⟩
+  have hRM : Etale.DerivedCategory.constructibleFiniteTor 𝐌ₙ S
+      ((Etale.rightDerivedLowerShriek 𝐌ₙ (𝐏 ↘ S)).obj M) :=
+    (Etale.DerivedCategory.constructibleFiniteTor 𝐌ₙ S).prop_of_iso
+      ((Etale.rightDerivedLowerShriekIsoRightDerivedLowerStar 𝐌ₙ (𝐏 ↘ S)).app M).symm
+      (Etale.constructibleFiniteTor_rightDerivedLowerStar_of_isProper (k := k) 𝚲
+        (𝐏 ↘ S ≫ S ↘ Spec (.of k)) (S ↘ Spec (.of k)) (𝐏 ↘ S) rfl hM)
+  have h₁ : IsIso ((Functor.whiskerLeft (SpTowerShriek.finiteF l E b 𝐜 n)
+      (eqToHom (congrArg (fun f ↦ levelTwistedPullback l E f hP ch n)
+        (Category.id_comp (𝐏 ↘ S)).symm))).app
+          ((finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n)).obj M)) :=
+    inferInstance
+  have h₂ : IsIso ((Functor.whiskerLeft (levelOpen l E 𝐜 b n)
+      (Functor.whiskerRight (levelBaseChange l E _ 𝐜 n) (levelTwistShift l E hP ch n))).app
+        ((finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n)).obj M)) :=
+    Functor.map_isIso _ _
+  have hρM : IsIso ((Functor.whiskerLeft (SpTowerShriek.finiteF l E b 𝐜 n)
+      (eqToHom (congrArg (fun f ↦ levelTwistedPullback l E f hP ch n)
+        (Category.id_comp (𝐏 ↘ S)).symm)) ≫
+      Functor.whiskerLeft (levelOpen l E 𝐜 b n)
+        (Functor.whiskerRight (levelBaseChange l E _ 𝐜 n) (levelTwistShift l E hP ch n))).app
+          ((finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n)).obj M)) :=
+    @CategoryTheory.IsIso.comp_isIso _ _ _ _ _ _ _ h₁ h₂
+  have univ := Adjunction.bijective_comp_map_of_comparison adj
+    (C₁ := finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n))
+    (C₂ := finiteCoefficientIntrinsicDerivedComparison S (SpTowerShriek.R l E n))
+    (G' := levelTwistedPullback l E (𝐏 ↘ S) hP ch n)
+    (X := (proEtaleConstantRingPushforward (SpTowerShriek.R l E n) (𝐜).g).rightDerivedFunctor.obj
+      ((levelOpen l E 𝐜 b n).obj
+        ((finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n)).obj M)))
+    (Functor.isoWhiskerLeft (L(Etale.upperStar 𝐌ₙ (𝐏 ↘ S))) ζ ≪≫
+      Functor.isoWhiskerRight
+        (finiteCoefficientIntrinsicDerivedComparisonPullbackIso (SpTowerShriek.R l E n) (𝐏 ↘ S))
+        (levelTwistShift l E hP ch n)).symm
+    (Q := Etale.DerivedCategory.constructibleFiniteTor 𝐌ₙ S)
+    (Q' := spFiniteConstructibleTor S (SpTowerShriek.R l E n))
+    (asIso ((((SpTowerShriek.comparisonLevelOpenAdjunction l E b (𝐜).i n).unit.app
+          ((finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n)).obj M) ≫
+        (proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n) (𝐜).i).map
+          ((sfIntrinsicDerivedOpenId (SpTowerShriek.R l E n) 𝐏).hom.app
+            ((finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n)).obj M)) ≫
+        (finiteCoefficientIntrinsicDerivedComparisonPullbackIso (SpTowerShriek.R l E n)
+          (𝐜).i).inv.app M) ≫
+        (finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n)).map
+          ((Etale.leftDerivedUpperStarId 𝐌ₙ 𝐏).hom.app M))))
+    (asIso ((finiteCoefficientIntrinsicDerivedComparison S (SpTowerShriek.R l E n)).map
+          ((Etale.rightDerivedLowerShriekIsoRightDerivedLowerStar 𝐌ₙ (𝐏 ↘ S)).hom.app M) ≫
+        (finiteCoefficientIntrinsicDerivedComparisonPushforward (SpTowerShriek.R l E n)
+          (𝐏 ↘ S)).app M ≫
+        (proEtaleConstantRingPushforward (SpTowerShriek.R l E n) (𝐏 ↘ S)).rightDerivedFunctor.map
+          ((sfIntrinsicDerivedOpenId (SpTowerShriek.R l E n) 𝐏).inv.app
+            ((finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n)).obj M))))
+    (fun N hN ↦ bijective_map_finiteCoefficientIntrinsicDerivedComparison 𝐏
+      (SpTowerShriek.R l E n) hM
+      (Etale.DerivedCategory.boundedConstructibleFiniteTor.shift
+        (Etale.constructibleFiniteTor_tensor 𝚲 𝐏
+          (Etale.constructibleFiniteTor_leftDerivedUpperStar _ (𝐏 ↘ S) hN)
+          (Etale.boundedConstructibleFiniteTor_tateObject 𝚲 𝐏 1)) (2 * 1)))
+    (fun N hN ↦ bijective_map_finiteCoefficientIntrinsicDerivedComparison S
+      (SpTowerShriek.R l E n) hRM hN)
+    (fun N' hN' ↦ exists_constructibleFiniteTor_iso S (SpTowerShriek.R l E n) hN')
+    (u₁ := levelKernelPreUnit l E 𝐜 b hP ch n κn
+        ((finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n)).obj M))
+    (u₂ := inv ((eqToHom (congrArg (fun f ↦ levelTwistedPullback l E f hP ch n)
+          (Category.id_comp (𝐏 ↘ S)).symm)).app _ ≫
+        (levelTwistShift l E hP ch n).map
+          ((levelBaseChange l E _ 𝐜 n).app ((levelOpen l E 𝐜 b n).obj
+            ((finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n)).obj M)))))
+    (by transport_exact key) N hN
+  exact univ
+
 /-- **Level kernel units from étale diagonal classes.** Let `κn` be a level `n` diagonal kernel of
 the projective line given by an étale diagonal class (`IsEtaleClassLevelKernel`). Then for every
 constructible complex `K` of finite Tor dimension on `P` and every such complex `N` on `S`, the
@@ -674,7 +915,38 @@ theorem bijective_levelKernelPreUnit_of_isEtaleClassLevelKernel (k : Type u) [Fi
           (levelTwistShift l E hP ch n).map
             ((levelBaseChange l E _ 𝐜 n).app ((levelOpen l E 𝐜 b n).obj K))) ≫
         (levelTwistedPullback l E (𝐏 ↘ S) hP ch n).map β := by
-  sorry
+  have := b.finite n
+  obtain ⟨M, hM, ⟨e⟩⟩ := exists_constructibleFiniteTor_iso 𝐏 (SpTowerShriek.R l E n) hK
+  have hbc : IsIso ((levelBaseChange l E _ 𝐜 n).app ((levelOpen l E 𝐜 b n).obj
+      ((finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n)).obj M))) :=
+    (NatTrans.isIso_app_iff_of_iso _ ((levelOpen l E 𝐜 b n).mapIso e)).2 inferInstance
+  have univ := bijective_levelKernelPreUnit_comparison l E S k b hP ch n κn h M hM N hN
+  have hp : levelKernelPreUnit l E 𝐜 b hP ch n κn K ≫
+      (levelOpen l E 𝐜 b n ⋙ proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n)
+        (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S)) ⋙ levelKernelTarget l E 𝐜 hP ch n).map e.inv =
+      e.inv ≫ levelKernelPreUnit l E 𝐜 b hP ch n κn
+        ((finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n)).obj M) :=
+    ((levelDiagonalUnit l E 𝐜 b n ≫ Functor.whiskerLeft (levelOpen l E 𝐜 b n ⋙
+      proEtaleConstantRingDerivedPullback (SpTowerShriek.R l E n)
+        (pullback.fst (𝐜).g (𝟙 𝐏 ≫ 𝐏 ↘ S))) κn).naturality e.inv).symm
+  have hr := (Functor.whiskerLeft (SpTowerShriek.finiteF l E b 𝐜 n)
+      (eqToHom (congrArg (fun f ↦ levelTwistedPullback l E f hP ch n)
+        (Category.id_comp (𝐏 ↘ S)).symm)) ≫
+      Functor.whiskerLeft (levelOpen l E 𝐜 b n)
+        (Functor.whiskerRight (levelBaseChange l E _ 𝐜 n)
+          (levelTwistShift l E hP ch n))).naturality e.inv
+  exact bijective_comp_inv_comp_map_of_iso (F := SpTowerShriek.finiteF l E b 𝐜 n)
+    (G := levelTwistedPullback l E (𝐏 ↘ S) hP ch n) e.symm _ _
+    ((eqToHom (congrArg (fun f ↦ levelTwistedPullback l E f hP ch n)
+        (Category.id_comp (𝐏 ↘ S)).symm)).app _ ≫
+      (levelTwistShift l E hP ch n).map
+        ((levelBaseChange l E _ 𝐜 n).app ((levelOpen l E 𝐜 b n).obj K)))
+    ((eqToHom (congrArg (fun f ↦ levelTwistedPullback l E f hP ch n)
+        (Category.id_comp (𝐏 ↘ S)).symm)).app _ ≫
+      (levelTwistShift l E hP ch n).map
+        ((levelBaseChange l E _ 𝐜 n).app ((levelOpen l E 𝐜 b n).obj
+          ((finiteCoefficientIntrinsicDerivedComparison 𝐏 (SpTowerShriek.R l E n)).obj M))))
+    _ hp hr N univ
 
 end KernelUnit
 
