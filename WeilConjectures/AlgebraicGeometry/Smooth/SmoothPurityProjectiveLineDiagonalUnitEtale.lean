@@ -60,6 +60,10 @@ base change map to the level one
 then transported along the comparison, which is an equivalence on constructible complexes of
 finite Tor dimension (`CategoryTheory.Adjunction.bijective_comp_map_of_comparison`).
 
+A level `n` kernel realizing a kernel on towers is unique (`levelKernel_eq_of_realizes`): level
+`n` evaluation has a left adjoint with invertible unit, so every level `n` complex is the level `n`
+of a tower.
+
 The diagram chases are proved for abstract functors and instantiated with `transport_exact`:
 rewriting directly in the derived categories makes the kernel time out. The statements are
 spelled so that both sides of each transported equation have syntactically equal types.
@@ -886,9 +890,8 @@ end KernelUnit
 
 section Tower
 
-/-- A level `n` diagonal kernel realizing a diagonal kernel `κ` on towers at level `n` is unique:
-level `n` evaluation has a left adjoint with invertible unit, so every level `n` complex is the
-level `n` of a tower. -/
+/-- A level `n` diagonal kernel realizing a diagonal kernel `κ` on towers at level `n` is
+unique. -/
 theorem levelKernel_eq_of_realizes (b : SpTowerShriek.Base l E) (o : SpTowerShriek.Operations l E b)
     (q : Coordinates l E b) (hP : IsUnit (l : Γ(𝐏, ⊤))) {c : SpTowerClasses.Chern l E 𝐏}
     (t : SpTowerClasses.Twisting l E c)
@@ -910,8 +913,7 @@ theorem levelKernel_eq_of_realizes (b : SpTowerShriek.Base l E) (o : SpTowerShri
 /-- **The diagonal kernel of the projective line on towers, through étale diagonal classes.**
 There is a diagonal kernel `κ : a_* Δ_* Δ^* N ⟶ (a_* N)(1)[2]` on towers on `W = P ×_S P` which at
 every level `n` is realized by a level `n` diagonal kernel `κn` given by an étale diagonal class
-(`IsEtaleClassLevelKernel`). By `levelKernel_eq_of_realizes`, `κn` is the only level `n` diagonal
-kernel realizing `κ`. -/
+(`IsEtaleClassLevelKernel`). -/
 theorem exists_towerDiagonalKernel_etaleClass_projectiveLine (k : Type u) [Field k]
     [NeZero (l : k)] (b : SpTowerShriek.Base l E) (o : SpTowerShriek.Operations l E b)
     (q : Coordinates l E b) [S.Over (Spec (.of k))] [IsSeparated (S ↘ Spec (.of k))]
