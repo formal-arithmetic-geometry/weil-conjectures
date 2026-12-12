@@ -17641,6 +17641,7 @@ public import WeilConjectures.EtaleCohomology.Purity.Smooth.Reduction
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionKummerClass
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionKummerDelta
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionKummerTranspose
+public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionLocalizationBoundary
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionMonoidal
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionTateShiftData
 public import WeilConjectures.EtaleCohomology.Purity.Smooth.ReductionTateTwist
